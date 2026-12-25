@@ -3,76 +3,53 @@ import { tripLine } from "../game/cutText";
 import type { CutTrip } from "../game/cutTrips";
 import { spotAt } from "../game/spotStyle";
 import type { Lang } from "../game/text";
-import { timeSpot } from "../game/tripTime";
-import type { TripRoom, TripWay } from "../game/tripTime";
-import { ResourceIcon, TroopIcon } from "./icons";
+import type { SwimScene, SwimTrip } from "../game/tripScene";
+import { timeDown, timeSpot } from "../game/tripTime";
+import type { TripRoom } from "../game/tripTime";
+import type { Spot } from "../game/worldView";
 import { LineIcon } from "./LineIcon";
 import "./MapTrips.css";
 
-interface Spot {
-  readonly x: number;
-  readonly y: number;
+interface TimeAt {
+  readonly home: Spot;
+  readonly swim: SwimTrip;
+  readonly reach: number;
+  readonly text: string;
 }
 
-function wayStyle(home: Spot, to: Spot, reach: number): CSSProperties {
-  const long = Math.hypot(to.x - home.x, to.y - home.y);
-  const angle = Math.atan2(to.y - home.y, to.x - home.x);
-  return {
-    "--x": String(home.x),
-    "--y": String(home.y),
-    "--long": String(long),
-    "--turn": `${String(angle)}rad`,
-    "--dx": String(Math.cos(angle)),
-    "--dy": String(Math.sin(angle)),
-    "--reach": String(reach),
-  } as CSSProperties;
-}
-
-function timeStyle(way: TripWay, room: TripRoom): CSSProperties {
-  const { x, y } = timeSpot(way, room);
-  return spotAt(x, y);
+function timeStyle({ home, swim, reach, text }: TimeAt, room: TripRoom): CSSProperties {
+  const down = timeDown(swim, reach);
+  const { x, y } = timeSpot({ home, road: swim.road, reach, text, down }, room);
+  return { ...spotAt(x, y), "--down": `${String(down)}px` } as CSSProperties;
 }
 
 export function MapTrips(props: {
   readonly isTimed: (spot: Spot, id: string) => boolean;
-  readonly room?: TripRoom;
+  readonly room: TripRoom;
   readonly trips: readonly CutTrip[];
+  readonly swims: SwimScene;
   readonly lang: Lang;
   readonly home: Spot;
   readonly placed: ReadonlyMap<string, Spot>;
 }) {
-  const { home, room } = props;
+  const { home, room, swims } = props;
   return props.trips.map((trip) => {
     const to = props.placed.get(trip.target);
-    if (to === undefined) return null;
+    const swim = swims.trips.find(({ id }) => id === trip.target);
+    if (to === undefined || swim === undefined || !props.isTimed(to, trip.target)) return null;
     const line = tripLine(trip, props.lang);
     return (
-      <div
+      <span
         key={trip.target}
-        className={`map-trip is-${trip.phase}`}
-        style={wayStyle(home, to, trip.reach)}
-        data-testid="cut-trip"
+        className="map-trip-time"
+        role="timer"
+        data-id={trip.target}
+        aria-label={line.voice}
+        style={timeStyle({ home, swim, reach: trip.reach, text: line.text }, room)}
       >
-        <span className="map-trip-line" aria-hidden="true" />
-        <span className="map-trip-group" aria-hidden="true">
-          {trip.resource !== null ? (
-            <ResourceIcon id={trip.resource} />
-          ) : (
-            trip.troops.map((id) => <TroopIcon key={id} id={id} size={24} />)
-          )}
-        </span>
-        {room !== undefined && props.isTimed(to, trip.target) && (
-          <span
-            className="map-trip-time"
-            role="timer"
-            aria-label={line.voice}
-            style={timeStyle({ home, to, reach: trip.reach, text: line.text }, room)}
-          >
-            {line.icon !== null && <LineIcon name={line.icon} size={20} />}
-            {line.text}
-          </span>
-        )}
-      </div>
+        {line.icon !== null && <LineIcon name={line.icon} size={20} />}
+        {line.text}
+      </span>
     );
   });
 }

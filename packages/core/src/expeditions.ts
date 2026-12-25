@@ -80,7 +80,7 @@ export function cancelExpedition(state: PlayerState, target?: string): Outcome {
     // L'énergie est rendue tout de suite ; le filament, lui, met un instant à rentrer.
     state: updateSortie(
       { ...state, taken, energy: refundedEnergy(state.energy, expedition.energy) },
-      { ...expedition, returnsAt, cancelled: true },
+      { ...expedition, returnsAt, cancelled: true, plannedReturnsAt: expedition.returnsAt },
     ),
     events: [
       {

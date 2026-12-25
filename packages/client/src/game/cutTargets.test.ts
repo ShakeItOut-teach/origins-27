@@ -179,7 +179,7 @@ describe("les sorties sur la carte", () => {
     expect(cutTrips(ocean)).toEqual([]);
   });
 
-  it("une chasse avance vers sa proie, combat, puis revient, au plus trois silhouettes", () => {
+  it("une chasse avance vers sa proie, combat, puis revient", () => {
     const prey = cutTargets(ocean, DROP).find((target) => target.kind === "prey");
     if (prey?.kind !== "prey") throw new Error("aucune proie");
     const party = partyOf();
@@ -204,8 +204,7 @@ describe("les sorties sur la carte", () => {
     const done: Hunt = { ...hunt, outcome: { won: true, struck: true, losses: partyOf() } };
     const at = (time: number) =>
       cutTrips({ ...ocean, now: time, sorties: [time < hunt.resolveAt ? hunt : done] })[0];
-    expect(at(now)).toMatchObject({ kind: "hunt", target: prey.id, phase: "out", leftMs: 60_000 });
-    expect(at(now)?.troops.length).toBeLessThanOrEqual(3);
+    expect(at(now)).toMatchObject({ party, target: prey.id, phase: "out", leftMs: 60_000 });
     expect(at(now + 70_000)).toMatchObject({ phase: "fight", leftMs: 0 });
     expect(at(now + 120_000)).toMatchObject({ phase: "back", leftMs: 60_000 });
     expect(cutTrips({ ...ocean, now: now + 200_000, sorties: [done] })).toEqual([]);

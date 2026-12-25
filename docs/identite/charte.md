@@ -217,12 +217,17 @@ le bouton principal, qui dit combien partent. Sur la jauge, un seul chiffre est 
 garde exacte, ou la défense qu'a lue l'espion chez un autre joueur, qui laisse le verdict incertain) ;
 une garde estimée est une plage hachurée entre deux repères.
 
-Sur la carte (ADR 0143, 0169), un groupe en route montre au plus trois silhouettes, tête
-toujours à droite, sans cerne, sans rond dessous ni ombre : seules les sorties du joueur y sont
-dessinées, et le pointillé qui part de sa cellule dit le camp (corail à l'aller, or au retour). Une
-attaque qui vient se dit par la bande de l'attaque (§ 6), pas sur la carte. Une récolte avance sous
-le signe de ce qu'elle rapporte. Le groupe ne cache jamais la cellule du joueur, ni la proie qu'il
-faut toucher pendant le combat (ADR 0107).
+**Sur la carte** (ADR 0169, 0181), un groupe en route est une petite escouade qui nage : 3, 5 ou 12
+cellules de 29 px pour 3, 45 ou 2 400 envoyées, jamais plus que le vrai nombre, trois au plus de
+loin. Elles sortent une à une, la tête vers leur route, contournent les lieux, entourent la proie et
+rentrent, le signe de ce qu'elles rapportent contre elles : un hexagone or, une brique corail ou trois
+grains verts. Chacune nage comme son modèle, trois petites bulles derrière elle, sauf au combat et avec
+« réduire les animations » ; aucune ne porte son niveau (G-06). Une récolte est une seule bulle ciliée, à
+la couleur de la cellule du joueur, qui revient avec trois grains. Sans cerne ni rond dessous : seules
+les sorties du joueur y sont dessinées, et le pointillé de ce qui reste à faire dit l'étape (corail à
+l'aller, or au retour). Une attaque qui vient se dit par la bande de l'attaque (§ 6), pas sur la carte.
+Les cellules passent sous la cellule du joueur, sous les lieux et leurs noms : elles ne cachent
+jamais la proie qu'il faut toucher pendant le combat.
 
 **L'APEX en unité de combat** (ADR 0116, choix du propriétaire du 15/12/2026 : « Proposition C ») :
 au tournoi, l'APEX qui combat parmi ses cellules filles se montre par **sa gravure**, la même que
@@ -449,6 +454,10 @@ vignette de 160 points (`public/heros/medaillon/`), sa planche la grande gravure
   | Un tour complet                  | 16 s      | `--dur-spin`         | les cellules de la Sphère tournent sur elles-mêmes, sans à-coup                                                                                 |
   | Un onglet nouveau s'annonce      | 6 s       | `--dur-story`        | l'annonce reste le temps d'être lue, puis s'en va d'elle-même (ADR 0147) ; le nom du jeton date des récits en images, retirés par l'ADR 0168    |
 
+  Sur la carte, les mêmes durées mais plus d'ampleur, pour se lire sur une cellule de 29 px qui se tourne
+  (lecture de Claude, ADR 0181, décision 2) : 12,6° de chaque côté pour des cils, 20,6° pour une patte,
+  9,2° de chaque côté pour un balancement, une onde de 3,2 points pour un flagelle ou une queue.
+
   Quatre courbes : `--ease-enter` (ce qui arrive), `--ease-natural` (ce qui vit),
   `--ease-precise` (ce qui frappe), `--ease-steady` (ce qui tourne sans fin, à vitesse égale). Les effets sont rangés dans
   `packages/client/src/theme/motion.css`.
@@ -505,37 +514,37 @@ vignette de 160 points (`public/heros/medaillon/`), sa planche la grande gravure
 
 ## 11. Où sont les choses
 
-| Quoi                                   | Où                                                                                                                                                       |
-| -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Jetons (couleurs, polices, filets)     | `packages/client/src/theme/tokens.css`                                                                                                                   |
-| Les mêmes, pour les outils             | `docs/identite/jetons.json`                                                                                                                              |
-| Styles des écrans                      | `packages/client/src/theme/app.css`, `theme/buttons.css`                                                                                                 |
-| Légende de la planche                  | `packages/client/src/theme/plate.css`                                                                                                                    |
-| Effets et leurs durées                 | `packages/client/src/theme/motion.css`                                                                                                                   |
-| Icônes au trait de l'interface         | `packages/client/src/ui/LineIcon.tsx`                                                                                                                    |
-| En-tête et pastilles                   | `packages/client/src/ui/Counters.tsx`, `ui/SeasonDay.tsx`                                                                                                |
-| Barre des onglets et pages d'un onglet | `packages/client/src/ui/TabBar.tsx`, `ui/PageTabs.tsx`, `ui/EdgeTabs.tsx`, `game/tabs.ts`                                                                |
-| Figures gravées des pages              | `packages/client/public/figures/` (originaux dans `media\charte-chatgpt\`, hors du dépôt)                                                                |
-| Dessin de la cellule dans le jeu       | `packages/client/src/cell/draw.ts`, sur la lame par `ui/CellLive.tsx` (ADR 0151)                                                                         |
-| Dessin des cartes dans le jeu          | `packages/client/src/ui/MapView.tsx`, `ui/DropView.tsx`, `ui/OceanView.tsx`, `game/oceanPaint.ts` (ADR 0169)                                             |
-| Teintes de la planche noire (PixiJS)   | `packages/client/src/cell/plate.ts`                                                                                                                      |
-| Pictogrammes des organites             | `packages/client/src/game/glyphsOrganelles.ts` (gravés par `game/engrave.ts`)                                                                            |
-| Signes des ressources et des proies    | `packages/client/src/ui/icons.tsx`                                                                                                                       |
-| Silhouettes des cellules filles        | `packages/client/src/game/glyphsTroops*.ts`, montrées par `ui/TroopGlyph.tsx` (ADR 0107)                                                                 |
-| Signes du Centrosome                   | `packages/client/src/game/glyphsTroopStats.ts`, montrés par `ui/TroopFigure.tsx` (ADR 0131)                                                              |
-| Le rapport d'un combat                 | `packages/client/src/ui/BattleSheet.tsx`, `ui/BattleFacing.tsx`, `ui/BattleWhy.tsx`, réglés par `game/battleReport.ts` et `game/battleWhy.ts` (ADR 0168) |
-| Fiches d’envoi d’un groupe             | `packages/client/src/ui/SendSheet.tsx`, `ui/SendDock.tsx`, `ui/PartyPicker.tsx`, réglées par `game/partyChoice.ts` (ADR 0174)                            |
-| Rapports en icônes, légende du « ? »   | `packages/client/src/game/facts.ts`, `ui/FactView.tsx`, `ui/IconLegend.tsx` (ADR 0146, G-60)                                                             |
-| Cellules filles en route sur la carte  | `packages/client/src/ui/MapTrips.tsx`, réglées par `game/cutTrips.ts` (ADR 0143, 0169)                                                                   |
-| Outils de gravure                      | `scripts/identite/`                                                                                                                                      |
-| Figures des lignées d'APEX (jeu)       | `packages/client/public/apex/` (gravées, ADR 0065 ; chemin dans `src/game/apexFigure.ts`)                                                                |
-| Gravures des organites (la lame)       | `packages/client/public/organites/` (ADR 0134 ; originaux dans `refonte-ux\gravures\`, hors du dépôt)                                                    |
-| Gravures des lignées (film)            | `packages/client/public/planches/` (faites par `scripts/make-plates.cjs`)                                                                                |
-| Icônes de l'application                | `packages/client/public/icons/` (faites par `scripts/make-icons.cjs`, ADR 0155)                                                                          |
-| Page de présentation                   | `packages/client/public/decouvrir/` et `/discover/` (faites par `scripts/make-presentation.cjs`)                                                         |
-| Vidéo de présentation                  | `packages/client/public/decouvrir/origins27.webm` (faite par `scripts/make-video.cjs`)                                                                   |
-| Pourquoi cette charte                  | `docs/adr/0138-charte-v3-l-interface-sombre-remplace-l-atlas.md` (l'Atlas d'avant : ADR 0014)                                                            |
-| Le prototype validé                    | `refonte-ux\v3\` (hors du dépôt), son socle `refonte-ux\commun\gravure\`                                                                                 |
+| Quoi                                   | Où                                                                                                                                                                                                     |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Jetons (couleurs, polices, filets)     | `packages/client/src/theme/tokens.css`                                                                                                                                                                 |
+| Les mêmes, pour les outils             | `docs/identite/jetons.json`                                                                                                                                                                            |
+| Styles des écrans                      | `packages/client/src/theme/app.css`, `theme/buttons.css`                                                                                                                                               |
+| Légende de la planche                  | `packages/client/src/theme/plate.css`                                                                                                                                                                  |
+| Effets et leurs durées                 | `packages/client/src/theme/motion.css`                                                                                                                                                                 |
+| Icônes au trait de l'interface         | `packages/client/src/ui/LineIcon.tsx`                                                                                                                                                                  |
+| En-tête et pastilles                   | `packages/client/src/ui/Counters.tsx`, `ui/SeasonDay.tsx`                                                                                                                                              |
+| Barre des onglets et pages d'un onglet | `packages/client/src/ui/TabBar.tsx`, `ui/PageTabs.tsx`, `ui/EdgeTabs.tsx`, `game/tabs.ts`                                                                                                              |
+| Figures gravées des pages              | `packages/client/public/figures/` (originaux dans `media\charte-chatgpt\`, hors du dépôt)                                                                                                              |
+| Dessin de la cellule dans le jeu       | `packages/client/src/cell/draw.ts`, sur la lame par `ui/CellLive.tsx` (ADR 0151)                                                                                                                       |
+| Dessin des cartes dans le jeu          | `packages/client/src/ui/MapView.tsx`, `ui/DropView.tsx`, `ui/OceanView.tsx`, `game/oceanPaint.ts` (ADR 0169)                                                                                           |
+| Teintes de la planche noire (PixiJS)   | `packages/client/src/cell/plate.ts`                                                                                                                                                                    |
+| Pictogrammes des organites             | `packages/client/src/game/glyphsOrganelles.ts` (gravés par `game/engrave.ts`)                                                                                                                          |
+| Signes des ressources et des proies    | `packages/client/src/ui/icons.tsx`                                                                                                                                                                     |
+| Silhouettes des cellules filles        | `packages/client/src/game/glyphsTroops*.ts`, montrées par `ui/TroopGlyph.tsx` (ADR 0107)                                                                                                               |
+| Signes du Centrosome                   | `packages/client/src/game/glyphsTroopStats.ts`, montrés par `ui/TroopFigure.tsx` (ADR 0131)                                                                                                            |
+| Le rapport d'un combat                 | `packages/client/src/ui/BattleSheet.tsx`, `ui/BattleFacing.tsx`, `ui/BattleWhy.tsx`, réglés par `game/battleReport.ts` et `game/battleWhy.ts` (ADR 0168)                                               |
+| Fiches d’envoi d’un groupe             | `packages/client/src/ui/SendSheet.tsx`, `ui/SendDock.tsx`, `ui/PartyPicker.tsx`, réglées par `game/partyChoice.ts` (ADR 0174)                                                                          |
+| Rapports en icônes, légende du « ? »   | `packages/client/src/game/facts.ts`, `ui/FactView.tsx`, `ui/IconLegend.tsx` (ADR 0146, G-60)                                                                                                           |
+| Cellules filles en route sur la carte  | `packages/client/src/ui/MapSwim.tsx` et `game/trip*.ts`, leur temps par `ui/MapSpot.tsx` (étiquette de la cible) et `ui/MapTrips.tsx` (sur le trajet), réglées par `game/cutTrips.ts` (ADR 0169, 0181) |
+| Outils de gravure                      | `scripts/identite/`                                                                                                                                                                                    |
+| Figures des lignées d'APEX (jeu)       | `packages/client/public/apex/` (gravées, ADR 0065 ; chemin dans `src/game/apexFigure.ts`)                                                                                                              |
+| Gravures des organites (la lame)       | `packages/client/public/organites/` (ADR 0134 ; originaux dans `refonte-ux\gravures\`, hors du dépôt)                                                                                                  |
+| Gravures des lignées (film)            | `packages/client/public/planches/` (faites par `scripts/make-plates.cjs`)                                                                                                                              |
+| Icônes de l'application                | `packages/client/public/icons/` (faites par `scripts/make-icons.cjs`, ADR 0155)                                                                                                                        |
+| Page de présentation                   | `packages/client/public/decouvrir/` et `/discover/` (faites par `scripts/make-presentation.cjs`)                                                                                                       |
+| Vidéo de présentation                  | `packages/client/public/decouvrir/origins27.webm` (faite par `scripts/make-video.cjs`)                                                                                                                 |
+| Pourquoi cette charte                  | `docs/adr/0138-charte-v3-l-interface-sombre-remplace-l-atlas.md` (l'Atlas d'avant : ADR 0014)                                                                                                          |
+| Le prototype validé                    | `refonte-ux\v3\` (hors du dépôt), son socle `refonte-ux\commun\gravure\`                                                                                                                               |
 
 ## 12. Présenter le jeu
 
@@ -639,7 +648,8 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   l'en-tête, repère, bouton icône) ou 20 px (dans un texte, une pastille de ressource, une croix de
   fiche). Une gravure mesure 40 px (médaillon), 32, 24 ou
   20 px (fiche, liste, texte). Jamais entre deux. Une cellule fille : 32 px dans une fiche, 24 px
-  dans une liste, 20 px dans un texte (ADR 0107) ; au Centrosome, 40 px sur une case, 56 px si
+  dans une liste, 20 px dans un texte (ADR 0107) ; en route sur la carte, 29 px (film A, choisi par le
+  propriétaire le 24/12/2026, ADR 0181) ; au Centrosome, 40 px sur une case, 56 px si
   l'écran a au moins 800 px de haut, et dans le rond du panneau (88 px ; 112 px sur ces écrans dès
   400 px de large ; 56 px sous 360 px de large et au-dessus du clavier) un peu moins des trois quarts du rond (ADR 0163) ; dans une armée où combat un APEX, deux fois
   moins : 16, 12 et 10 px (ADR 0116). L'APEX en unité prend les tailles d'une cellule fille. La
@@ -656,7 +666,8 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   étiquette serrée au coin de sa silhouette, le chiffre à 10 px en sombre sur la couleur de son
   rang : vert tendre, bleu clair, violet clair, ocre clair, le texte clair au rang 5 (`--rank-1` à
   `--rank-5` ; choix 9A, 17A, 18A, ADR 0107). La même étiquette partout ; dans un texte, à 20 px,
-  elle se tait. Quatre exceptions. Dans le rond du panneau du Centrosome, le chiffre est à 12 px
+  elle se tait. Cinq exceptions. Sur la carte, une cellule fille en route ne porte pas son niveau
+  (propriétaire, 24/12/2026 : « On retire, ça m'a perturbé aussi », ADR 0181). Dans le rond du panneau du Centrosome, le chiffre est à 12 px
   (ADR 0163). À côté d'une cellule fille réduite (une armée où marche un APEX,
   ADR 0116), l'étiquette se pose à côté d'elle, pas au coin, pour ne pas la couvrir (accord du
   propriétaire : « Oui, à côté »). Sur la lame, pendant le chantier d'un organite, le minuteur prend
@@ -684,7 +695,10 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
 - **G-08 — Jamais une icône retouchée à la main.** Une icône au trait est dessinée une fois, dans
   `ui/LineIcon.tsx` : grille de 24, trait de 1,5, bouts et angles ronds, sans remplissage, la
   couleur du texte qui la porte. Une gravure garde ses mesures calculées par `engrave.ts`
-  (contour 2,3 ; hachures 0,75 ; ombre décalée de 1,3 et 1,4 ; lavis décalé de 2,2 et 2,5). —
+  (contour 2,3 ; hachures 0,75 ; ombre décalée de 1,3 et 1,4 ; lavis décalé de 2,2 et 2,5). Une exception (lecture de Claude, ADR 0181, décision 7) : sur la carte,
+  une cellule fille qui se tourne n'a ni trait d'ombre ni lavis décalé ; gravés d'avance, ils
+  tourneraient avec elle et passeraient du côté de la lumière (G-28). Ses hachures, posées après,
+  disent l'ombre. —
   _Machine, à construire._
 - **G-09 — Toujours les mêmes signes de ressource.** L'hexagone du sucre, les briques, les grains
   des protéines et l'éclair de l'énergie, au trait, sont les mêmes dans la pastille, le coût, le
@@ -841,7 +855,9 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   réponse du propriétaire). La carte : la goutte puis l'océan, chaque zone une eau sombre de son
   palier (`--cut-water-*`), ce qui s'y lit sur une étiquette (`--cut-pill`) (ADR 0169). — _Gardien._
 - **G-28 — Toujours la lumière d'en haut à gauche** : reflet couleur d'os à gauche, ombre portée en
-  bas à droite, hachures du côté de l'ombre. — _Gardien._
+  bas à droite, hachures du côté de l'ombre. Une cellule fille qui se tourne vers sa route garde son
+  ombre en bas à droite de l'écran : le corps tourne, les hachures se posent après, droites
+  (ADR 0181). — _Machine (`game/tripPaint.test.ts` : la cellule fille qui tourne) ; Gardien._
 - **G-29 — La profondeur se dit par paliers.** Des Abysses à la Zone éclairée, l'eau sombre passe
   d'un palier à l'autre (`--cut-water-*`) par marches nettes, un cercle après l'autre, jamais par
   un dégradé lisse (ADR 0169) ; chaque zone change sa vie (plancton, prédateurs, sources chaudes),
@@ -987,7 +1003,7 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
 - **G-50 — Toujours une durée et une courbe des jetons** (`--dur-*`, `--ease-*`, § 8). Jamais une
   durée écrite en chiffres. — _Machine, à construire._
 - **G-51 — Ce qui bouge** : la vie (la cellule respire, les cils ondulent, le cytoplasme tourne, les
-  organites flottent sur la lame, les cellules filles nagent), les retours (un bouton, un gain, un niveau, un coffre), un seul appel à la
+  organites flottent sur la lame, les cellules filles nagent, au Centrosome comme sur la carte), les retours (un bouton, un gain, un niveau, un coffre), un seul appel à la
   fois (le cadre du tuto). **Ce qui ne bouge jamais** : un texte qu'on lit, un chiffre (sauf un
   sursaut quand il change), un bouton au repos, la barre des onglets, l'écran entier. — _Gardien._
 - **G-52 — Jamais de rebond, de clignotement, de zoom (rien ne grossit), de flash, de tremblement
@@ -1000,7 +1016,12 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   endroit du code (`game/motion.ts`). — _Machine (`theme/charte.test.ts` : un seul endroit lit le réglage ; `game/motion.test.ts` : la planche figée n'est ni redessinée ni repeinte tant que le contenu de ce qu'elle montre et sa taille ne changent pas, même avec une scène neuve ; le réglage lu, et son changement annoncé ; le bloc universel de `theme/app.css` coupe animations et transitions)._
 - **G-54 — Toujours le budget du téléphone** : une animation ne fait bouger que `transform` et
   `opacity` ; jamais une animation sur une forme floutée ou mélangée ; au plus 12 choses qui bougent
-  à la fois hors de la planche ; une vue cachée arrête sa boucle (règle F-16). Seule exception : le halo du chapeau du coffre
+  à la fois hors de la planche ; une vue cachée arrête sa boucle (règle F-16). Sur la carte, les
+  troupes en route sont peintes sur une seule toile : douze cellules au plus par sortie, trente-six
+  pour trois sorties, gravées d'avance, sans flou (propriétaire, 24/12/2026 : « Oui, c'est fluide,
+  j'accepte l'exception », ADR 0181, décision 10). Chacune laisse, tant qu'elle avance, un sillage de
+  trois petites bulles au plus sur la même toile (précision de Claude : la question posée ne parlait
+  que des cellules). Seule autre exception : le halo du chapeau du coffre
   champignon (G-30), un lavis flou qui respire avec le coffre dans sa scène d'ouverture
   (propriétaire, 21/12/2026 : « Oui validés », à la recommandation « A : le garder et écrire
   l'exception », ADR 0152, décision 11). À l'ouverture d'un coffre, les essences, leurs

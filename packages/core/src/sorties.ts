@@ -110,7 +110,8 @@ export function fallen(sortie: GroupSortie, troop: TroopId): number {
 
 export function sortieArrival(sortie: Sortie): number {
   if (sortie.type !== "expedition") return sortie.arrivesAt;
-  return sortie.startedAt + (sortie.returnsAt - sortie.startedAt) / 2;
+  const { startedAt, returnsAt, plannedReturnsAt = returnsAt } = sortie;
+  return startedAt + (plannedReturnsAt - startedAt) / 2;
 }
 
 function phaseOf(sortie: Sortie, now: number): SortiePhase {

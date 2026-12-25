@@ -1,0 +1,12 @@
+.map-swim {
+  position: absolute;
+  inset: 0;
+  z-index: var(--layer-cut-trip);
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.map-ocean .map-swim {
+  z-index: auto;
+}

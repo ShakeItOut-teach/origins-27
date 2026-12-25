@@ -196,7 +196,14 @@ export function battleFacing(
       hasLost: lost > 0,
     };
   };
-  return { camps: [camp("attacker"), camp("defender")], heroes: report.kind !== "hunt" };
+  return {
+    camps: [camp("attacker"), camp("defender")],
+    heroes: report.kind !== "hunt" || leadKept(report.battle.attacker),
+  };
+}
+
+function leadKept({ hero, noHero }: BattleSide): boolean {
+  return hero !== undefined || noHero === true;
 }
 
 function campIcons(camp: Camp): (FactIcon | "level")[] {

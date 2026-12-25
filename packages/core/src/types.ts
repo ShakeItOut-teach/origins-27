@@ -4,6 +4,7 @@ export { DAY_MS, HOUR_MS, MICRO } from "./types/units";
 export type {
   Battle,
   BattleHero,
+  BattleLead,
   HeroTraining,
   BattleLine,
   BattleLineKey,

@@ -51,7 +51,7 @@ export const enStories = {
   "battle.decisive": "Without it, it was lost.",
   "battle.unkept": "The details of this fight were not kept.",
   "battle.rules.hunt":
-    "A hunt succeeds if your attack beats the prey’s strength; at equal strength, it escapes. The more you dominate it, the fewer daughter cells you lose. The prey’s strength shown here already counts your attack bonuses, your hero’s included.",
+    "A hunt succeeds if your attack beats the prey’s strength; at equal strength, it escapes. The more you dominate it, the fewer daughter cells you lose. The prey’s strength shown here already counts your attack bonuses, your hero’s included if it led the hunt.",
   "battle.rules.leviathan":
     "A defence at least equal to its strength drives it back, with no losses. Otherwise, it devours {p}% of your daughter cells and of your stores.",
   "battle.rules.giant":

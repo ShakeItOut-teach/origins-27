@@ -2,7 +2,7 @@ import { HEROES } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { applyOrder, deserializeState, serializeState } from "./index";
 import { withoutCounter } from "./save-former.fixture";
-import { SAVE_V35_FED, SAVE_V36, SAVE_V37 } from "./saves-heros.fixture";
+import { SAVE_V35_FED, SAVE_V36, SAVE_V37, SAVE_V38 } from "./saves-heros.fixture";
 
 type Raw = Record<string, unknown>;
 
@@ -53,7 +53,7 @@ describe("les héros d'une partie de la version 35 (ADR 0173, B-20)", () => {
   it("rien d'autre ne change, et la partie se réécrit dans la version neuve", () => {
     const before = parsed(SAVE_V35_FED);
     const after = parsed(serializeState(deserializeState(SAVE_V35_FED)));
-    expect([before.version, after.version]).toEqual([35, 37]);
+    expect([before.version, after.version]).toEqual([35, 38]);
     expect(without(after, "heroes", "version")).toEqual(without(before, "heroes", "version"));
   });
 
@@ -80,7 +80,7 @@ describe("l'exemple figé de la version 36", () => {
     expect(SAVE_V36).toContain('"sinceGuaranteed":2,');
     expect(SAVE_V36).toContain('"trained":{"hero":"heros-mosasaure","experience":');
     const written = serializeState(deserializeState(SAVE_V36));
-    expect(written).toBe(withoutCounter(SAVE_V36).replace('"version":36', '"version":37'));
+    expect(written).toBe(withoutCounter(SAVE_V36).replace('"version":36', '"version":38'));
     expect(written).not.toContain("sinceGuaranteed");
   });
 
@@ -217,6 +217,22 @@ describe("l'exemple figé de la version 37", () => {
   it("se relit et se réécrit à l'identique, l'expérience et le gain d'un rapport compris (B-20)", () => {
     expect(parsed(SAVE_V37).version).toBe(37);
     expect(SAVE_V37).toContain('"trained":{"hero":"heros-mosasaure","experience":');
-    expect(serializeState(deserializeState(SAVE_V37))).toBe(SAVE_V37);
+    const written = serializeState(deserializeState(SAVE_V37));
+    expect(written).toBe(SAVE_V37.replace('"version":37', '"version":38'));
+  });
+});
+
+describe("l'exemple figé de la version 38", () => {
+  it("se relit et se réécrit à l'identique, le héros d'une chasse compris (B-20)", () => {
+    expect(parsed(SAVE_V38).version).toBe(38);
+    const state = deserializeState(SAVE_V38);
+    expect(serializeState(state)).toBe(SAVE_V38);
+    const [hunt] = state.sorties;
+    expect(hunt).toMatchObject({ type: "hunt", hero: { hero: "heros-mosasaure" } });
+    const [alone, led] = state.reports.map((report) => report.battle?.attacker);
+    expect(alone).toMatchObject({ noHero: true });
+    expect(alone).not.toHaveProperty("hero");
+    expect(led).toMatchObject({ hero: { hero: "heros-mosasaure" } });
+    expect(led).not.toHaveProperty("noHero");
   });
 });

@@ -2,11 +2,8 @@ import { BALANCE } from "@o27/data";
 import type { HeroId, Order } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import {
-  DAY_MS,
-  MICRO,
   advance,
   applyOrder,
-  createPlayer,
   defensePower,
   deserializeState,
   fightingSortie,
@@ -26,7 +23,6 @@ import {
   strikeOrder,
   troopsOwned,
   visiblePlaces,
-  visiblePrey,
   cellDistance,
   escortTrip,
   gatherOffer,
@@ -39,55 +35,15 @@ import {
   raidOffer,
 } from "./index";
 import type { OceanCell, OrderErrorCode, PlayerState } from "./index";
+import { ATTACKER, HOUR, NOW, OTHER, OWNED, PREYS, led, ok, player } from "./sorties.fixture";
 import { heroPercent } from "./heroes";
-
-const HOUR = 3_600_000;
-const SEASON = 1_800_000_000_000;
-const NOW = SEASON + 8 * DAY_MS + HOUR;
-const ATTACKER: HeroId = "heros-helicoprion";
-const OTHER: HeroId = "heros-coelacanthe";
-const OWNED = { level: 10, stars: 2, experience: 0 };
-
-function player(more: Partial<PlayerState> = {}): PlayerState {
-  const base = createPlayer(7, SEASON, NOW, { worldSeed: 27, slot: 4 });
-  return advance(
-    {
-      ...base,
-      tier: 9,
-      mutations: ["fastMetabolism", "harpoon", "flagellum", "armorPlates"],
-      counters: { ...base.counters, organellesBuilt: 4, mutationsChosen: 4, mapHarvests: 5 },
-      organelles: { ...base.organelles, mitochondrion: 5, vacuole: 9, nursery: 4, symbiosome: 1 },
-      resources: { sugar: 900 * MICRO, bricks: 900 * MICRO, proteins: 0 },
-      troops: partyOf({ hunter: 60, armored: 60, swift: 60 }),
-      energy: BALANCE.energy.max,
-      shieldUntil: NOW + 20 * DAY_MS,
-      nextRaidAt: NOW + 25 * DAY_MS,
-      ...more,
-    },
-    NOW,
-  ).state;
-}
-
-function led(offense: HeroId | null, defense: HeroId | null = null): PlayerState {
-  const { heroes } = player();
-  return player({
-    heroes: { ...heroes, owned: { [ATTACKER]: OWNED, [OTHER]: OWNED }, offense, defense },
-  });
-}
 
 function refusal(state: PlayerState, order: Order, now = state.now): OrderErrorCode | null {
   const result = applyOrder(state, order, now);
   return result.ok ? null : result.error;
 }
 
-function ok(state: PlayerState, order: Order, now = state.now): PlayerState {
-  const result = applyOrder(state, order, now);
-  if (!result.ok) throw new Error(`ordre refusé : ${result.error}`);
-  return result.state;
-}
-
 const PARTY = partyOf({ hunter: 15, armored: 15, swift: 15 });
-const PREYS = visiblePrey(27, 4).map((prey) => prey.id);
 const PLACES = visiblePlaces(27, 4).map((place) => place.id);
 const RIVALS = nearRivals(player())
   .filter((rival) => !isAlly(player(), rival))

@@ -32,6 +32,7 @@ export const TROOPS_RANKS_1_TO_3 = {
     role: "defend",
     rank: 1,
     loco: "fouet",
+    isHeavy: true,
     pieces: [
       P("whip", [12.5, 26], stroke(wave([12.6, 26], [2, 31], 1.3, 4), 1.3)),
       S(
