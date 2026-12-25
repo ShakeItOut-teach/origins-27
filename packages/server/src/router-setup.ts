@@ -132,6 +132,7 @@ export function setup() {
     return { data: found === undefined ? null : { resultat: found }, error: null };
   });
   db.answer("prendre_place", () => slots++);
+  db.answer("prendre_place_ami", () => ({ place: slots++, naissance: null, hote: null }));
   db.answer("enregistrer", (a) => {
     const player = String(a.p_joueur);
     const current = states.get(player)?.version ?? 0;

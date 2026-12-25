@@ -179,7 +179,7 @@ export {
   waitsForMove,
 } from "./moves";
 export { WORLD_PLACES } from "./places";
-export { friendCell, friendPlaces, welcomeInvitee } from "./friend-places";
+export { arrivalBeside, friendCell, friendPlaces, welcomeInvitee } from "./friend-places";
 export type { FriendPlaces } from "./friend-places";
 export { seenOrganisms } from "./seen-organisms";
 export type { MigrateRefusal, MoveContext, MoveOffer, MoveRefusal } from "./moves";

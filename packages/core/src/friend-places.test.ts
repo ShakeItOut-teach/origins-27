@@ -2,6 +2,7 @@ import { BALANCE, HEROES } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import {
   WORLD_PLACES,
+  arrivalBeside,
   cellDistance,
   cellIn,
   createPlayer,
@@ -28,7 +29,7 @@ const wished = (friend: PlayerState, seed = 5, ...others: PlayerState[]) =>
   friendPlaces(seenBy(visitor, friend, ...others), friend.slot, seed);
 
 describe("les places où peut naître un ami invité", () => {
-  it.each([0, 1, 2])("toutes les places ordinaires, sauf la sienne, zone %i", (zone) => {
+  it.each([0, 1, 2, 3])("toutes les places ordinaires, sauf la sienne, zone %i", (zone) => {
     const friend = living(4, zone);
     const { near, others, guests } = wished(friend);
     expect(near.length).toBeGreaterThan(0);
@@ -116,6 +117,20 @@ describe("les places où peut naître un ami invité", () => {
       expect(place).toBeNull();
       expect(from(friend, newborn.slot)).toBeGreaterThanOrEqual(nearCells);
     }
+  });
+});
+
+describe("la distance d'une arrivée", () => {
+  it.each([
+    [nearCells - 1, "close"],
+    [nearCells, "near"],
+    [farCells, "near"],
+    [farCells + 1, "far"],
+  ])("à %i cases de l'ami : %s", (distance, arrival) => {
+    const friend = living(4, 0);
+    const { x, y } = playerCell(friend);
+    const newborn = { ...seenBy(visitor, friend), slot: 9, place: { x: x + distance, y } };
+    expect(arrivalBeside(newborn, 4)).toBe(arrival);
   });
 });
 

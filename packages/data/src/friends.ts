@@ -10,12 +10,13 @@ export type FriendRules = z.infer<typeof FriendRulesSchema>;
 
 export const FRIENDS: FriendRules = FriendRulesSchema.parse({ maxFriends: 30, inviteeChests: 1 });
 
-export const FRIEND_ARRIVALS = ["near", "far", "guest", "full", "elsewhere"] as const;
+export const FRIEND_ARRIVALS = ["near", "far", "close", "guest", "full", "elsewhere"] as const;
 export type FriendArrival = (typeof FRIEND_ARRIVALS)[number];
 
 export const FRIEND_ARRIVAL_GESTURES: Readonly<Record<FriendArrival, string>> = {
   near: "friendBornNear",
   far: "friendBornFar",
+  close: "friendBornClose",
   guest: "friendBornGuest",
   full: "friendBornFull",
   elsewhere: "friendBornElsewhere",

@@ -6,10 +6,10 @@ import {
   humanCard,
   playerCell,
 } from "@o27/core";
-import type { PlayerState } from "@o27/core";
+import type { OceanCell, PlayerState } from "@o27/core";
 import { BALANCE, FRIENDS, HEROES } from "@o27/data";
 import { describe, expect, it } from "vitest";
-import { INFO, NOW, START, setup } from "./router-setup";
+import { INFO, NOW, ORDER_ID, START, setup } from "./router-setup";
 
 const CODE = "ABC234";
 const HOST_SLOT = 7;
@@ -20,20 +20,32 @@ const host = createPlayer(3, START, NOW, { worldSeed: 27, slot: HOST_SLOT });
 
 type Seat = (places: readonly number[], guests: readonly number[]) => unknown;
 interface Asked {
+  readonly p_code: string | null;
   readonly p_places: number[];
   readonly p_numeros: number[];
 }
 
 const inOcean = (place: number) => ({ place, naissance: "ocean", hote: HOST_SLOT });
 
+const cells = (state: PlayerState, cell: OceanCell = playerCell(host)) =>
+  cellDistance(cell, playerCell(state));
+
 function linked(seat: Seat, found: unknown = { monde: 2, place: HOST_SLOT }) {
   const t = setup();
+  const base = { written: null as unknown, lost: 0 };
   t.db.answer("lire_hote_ami", () => found);
   t.db.answer("prendre_place_ami", (args) => {
+    const { p_code, p_places, p_numeros } = args as unknown as Asked;
+    if (base.written === null && p_code === null) return { place: 0, naissance: null, hote: null };
     t.worlds.set("joueur-1", 2);
-    const { p_places, p_numeros } = args as unknown as Asked;
-    return seat(p_places, p_numeros);
+    base.written ??= seat(p_places, p_numeros);
+    if (base.lost > 0) {
+      base.lost -= 1;
+      throw new Error("réponse perdue");
+    }
+    return base.written;
   });
+  t.db.answer("prendre_place", () => (base.written as { place?: number } | null)?.place ?? 0);
   t.db.answer("lire_foule_du_monde", () => ({ cards: [humanCard(host)], taken: {} }));
   const visit = async (ami: unknown = CODE) => {
     const reply = await t.post("etat", { info: INFO, ami });
@@ -43,7 +55,9 @@ function linked(seat: Seat, found: unknown = { monde: 2, place: HOST_SLOT }) {
     return { ...body, status: reply.status, state };
   };
   const asked = () => t.db.argsOf("prendre_place_ami") as Asked[];
-  return { ...t, visit, asked };
+  const counted = () =>
+    (t.db.argsOf("noter_gestes") as { p_gestes: unknown }[]).map(({ p_gestes }) => p_gestes);
+  return { ...t, base, visit, asked, counted };
 }
 
 describe("naître par le lien d'un ami", () => {
@@ -130,13 +144,103 @@ describe("naître par le lien d'un ami", () => {
     expect(t.asked()[0]).toMatchObject({ p_places: [], p_numeros: [] });
   });
 
-  it("chaque arrivée est comptée une fois, sans le joueur", async () => {
+  it("chaque arrivée est comptée une fois, sans le joueur, à moins de 25 cases aussi", async () => {
     const t = linked((places) => inOcean(places.at(-1) ?? -1));
-    expect((await t.visit()).friend).toBe("far");
+    const { friend, state } = await t.visit();
+    expect(cells(state)).toBeLessThan(nearCells);
+    expect(friend).toBe("close");
     await t.visit();
-    const counted = t.db.argsOf("noter_gestes") as { p_gestes: unknown; p_palier: number }[];
-    expect(counted.map(({ p_gestes }) => p_gestes)).toEqual([{ friendBornFar: 1 }]);
-    expect(JSON.stringify(counted)).not.toContain("joueur-1");
+    expect(t.counted()).toEqual([{ friendBornClose: 1 }]);
+    expect(JSON.stringify(t.db.argsOf("noter_gestes"))).not.toContain("joueur-1");
+  });
+
+  it("au-delà de 60 cases, il est né loin", async () => {
+    const beyond = (slot: number) => cellDistance(playerCell(host), cellIn(27, slot, 0)) > farCells;
+    const t = linked((places) => inOcean(places.find(beyond) ?? -1));
+    const { friend, state } = await t.visit();
+    expect(cells(state)).toBeGreaterThan(farCells);
+    expect(friend).toBe("far");
+    expect(t.counted()).toEqual([{ friendBornFar: 1 }]);
+  });
+
+  it("l'hôte monté d'une zone : la distance comptée est celle des deux vraies cases", async () => {
+    const t = linked((places) => inOcean(places[0] ?? -1));
+    const risen: PlayerState = { ...host, zone: 1 };
+    t.db.answer("lire_foule_du_monde", () => ({ cards: [humanCard(risen)], taken: {} }));
+    const { friend, state } = await t.visit();
+    expect(cells(state, playerCell(risen))).toBeGreaterThan(farCells);
+    expect(friend).toBe("far");
+    expect(t.counted()).toEqual([{ friendBornFar: 1 }]);
+  });
+
+  it("sa case prise, il s'installe à côté : la distance comptée est celle d'après", async () => {
+    const taken = 444;
+    const t = linked(() => inOcean(taken));
+    const squatter = createPlayer(4, START, NOW, { worldSeed: 27, slot: 499 });
+    const there = { ...squatter, place: cellIn(27, taken, 0) };
+    t.db.answer("lire_foule_du_monde", () => ({ cards: [humanCard(host), humanCard(there)] }));
+    const { friend, state } = await t.visit();
+    expect(cellDistance(playerCell(host), cellIn(27, taken, 0))).toBeLessThanOrEqual(farCells);
+    expect(cells(state)).toBeGreaterThan(farCells);
+    expect(friend).toBe("far");
+  });
+
+  it("l'hôte parti entre-temps : le coffre est là, aucune distance n'est inventée", async () => {
+    const t = linked(() => ({ ...inOcean(9), hote: null }));
+    const { friend, state } = await t.visit();
+    expect(friend).toBeUndefined();
+    expect(state.heroes.chests).toBe(WITH_GIFT);
+    expect(t.counted()).toEqual([]);
+  });
+});
+
+describe("l'invitation écrite en base n'est jamais perdue", () => {
+  it("la réponse de prendre_place_ami se perd après l'écriture : l'invité garde sa place et son coffre", async () => {
+    const t = linked((places) => inOcean(places[0] ?? -1));
+    t.base.lost = 1;
+    const { friend, state } = await t.visit();
+    expect(friend).toBe("near");
+    expect(state.slot).toBe(t.asked()[0]?.p_places[0]);
+    expect(state.heroes.chests).toBe(WITH_GIFT);
+    expect(t.asked()).toHaveLength(2);
+    expect(t.asked()[1]).toEqual(t.asked()[0]);
+    expect(t.names()).not.toContain("prendre_place");
+    expect(t.logs).toEqual([]);
+  });
+
+  it("deux réponses perdues : il entre à la place écrite, sans coffre, avec une ligne au journal", async () => {
+    const t = linked((places) => inOcean(places[0] ?? -1));
+    t.base.lost = 2;
+    const { friend, state } = await t.visit();
+    expect(friend).toBeUndefined();
+    expect(state.slot).toBe(t.asked()[0]?.p_places[0]);
+    expect(state.heroes.chests).toBe(HEROES.arrivalChests);
+    expect(t.logs).toHaveLength(1);
+  });
+
+  it("la place prise par le lien, la partie créée par une demande sans lien : le coffre est là", async () => {
+    const t = linked(() => inOcean(0));
+    t.base.written = { place: ORGANISMS, naissance: "invite", hote: HOST_SLOT };
+    const { friend, state } = await t.visit(null);
+    expect(t.names()).not.toContain("lire_hote_ami");
+    expect({ friend, slot: state.slot }).toEqual({ friend: "guest", slot: ORGANISMS });
+    expect(state.heroes.chests).toBe(WITH_GIFT);
+    expect(cells(state)).toBeGreaterThanOrEqual(nearCells);
+    expect(cells(state)).toBeLessThanOrEqual(farCells);
+  });
+
+  it("la place prise par le lien, la partie créée par un ordre : le coffre est là, et compté", async () => {
+    const t = linked(() => inOcean(0));
+    t.base.written = { place: ORGANISMS, naissance: "invite", hote: HOST_SLOT };
+    const order = { type: "harvest", taps: 1 };
+    const reply = await t.post("ordre", { orderId: ORDER_ID, order });
+    await t.settle();
+    const body = reply.body as { state: unknown };
+    const state = deserializeState(JSON.stringify(body.state));
+    expect(state.heroes.chests).toBe(WITH_GIFT);
+    expect(cells(state)).toBeGreaterThanOrEqual(nearCells);
+    expect(cells(state)).toBeLessThanOrEqual(farCells);
+    expect(t.counted()).toContainEqual({ friendBornGuest: 1 });
   });
 });
 
@@ -160,7 +264,7 @@ describe("un lien n'empêche jamais d'entrer", () => {
   it("code inconnu, ou le sien", async () => {
     const t = linked(() => inOcean(9), null);
     await plain(t);
-    expect(t.asked()).toEqual([]);
+    expect(t.asked()).toMatchObject([{ p_code: null, p_places: [], p_numeros: [] }]);
   });
 
   it("compte ancien : la base donne sa place, sans invitation ni coffre", async () => {

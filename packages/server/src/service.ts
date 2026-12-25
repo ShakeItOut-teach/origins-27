@@ -32,8 +32,8 @@ import type {
 } from "@o27/core";
 import { OrderRequestSchema } from "@o27/data";
 import type { FriendArrival } from "@o27/data";
-import { birthByLink } from "./friends";
-import type { FriendBirth, FriendDeps } from "./friends";
+import { arrivalOf, takeBirthSeat } from "./friends";
+import type { FriendDeps, FriendSeat } from "./friends";
 import { afterCommit, contextFor, settleDue } from "./war";
 import type { WarRepository } from "./war";
 import { recordPolitics } from "./politics";
@@ -100,6 +100,7 @@ export interface ServerDeps extends Pick<FriendDeps, "friends" | "crowdOfWorld">
   readonly log?: (error: unknown) => void;
   readonly onCatchUp?: (events: readonly GameEvent[]) => void;
   readonly onAccepted?: (before: PlayerState, after: PlayerState) => void;
+  readonly onFriendBorn?: (born: PlayerState, arrival: FriendArrival) => void;
 }
 
 export type OrderReply =
@@ -133,7 +134,8 @@ const MAX_ATTEMPTS = 4;
 interface Loaded {
   readonly state: PlayerState;
   readonly version: number;
-  readonly birth?: FriendBirth | null;
+  readonly seat?: FriendSeat | null;
+  readonly friend?: FriendArrival | null;
 }
 
 interface Visit {
@@ -156,13 +158,17 @@ async function loadOrCreate(
     unread && (visit !== null || born) ? deps.apexTitle?.(playerId) : null,
   ]);
   const titled = title ? withApexTitle(loaded.state, title) : loaded.state;
-  if (crowd === undefined) return { ...loaded, state: titled };
+  if (born) return settleIn(titled, loaded.seat ?? null, crowd);
   // Le moteur calcule avec les autres humains : classements, concours, océan.
-  const state = withCrowd(titled, crowd);
-  if (!born) return { ...loaded, state };
-  const hostSlot = loaded.birth?.hostSlot ?? null;
-  const friend = hostSlot === null ? undefined : friendCell(state, hostSlot);
-  return { ...loaded, state: settleNewborn(state, friend) };
+  return { ...loaded, state: crowd === undefined ? titled : withCrowd(titled, crowd) };
+}
+
+function settleIn(born: PlayerState, seat: FriendSeat | null, crowd: Crowd | undefined): Loaded {
+  const hostSlot = seat?.hostSlot ?? null;
+  const seen = crowd === undefined ? born : withCrowd(born, crowd);
+  const beside = hostSlot === null ? undefined : friendCell(seen, hostSlot);
+  const state = crowd === undefined ? seen : settleNewborn(seen, beside);
+  return { state, version: 0, friend: seat === null ? null : arrivalOf(state, seat) };
 }
 
 async function loadOrCreateAlone(
@@ -181,11 +187,11 @@ async function loadOrCreateAlone(
   }
   // Personne n'entre dans une saison fermée : ni partie neuve, ni place prise.
   if (now >= seasonEndOf(deps.seasonStart)) return null;
-  const birth = friendCode === null ? null : await birthByLink(deps, friendCode, now);
-  const world = { worldSeed: deps.worldSeed, slot: birth?.slot ?? (await deps.repo.nextSlot()) };
+  const seat = await takeBirthSeat(deps, friendCode, now);
+  const world = { worldSeed: deps.worldSeed, slot: seat?.slot ?? (await deps.repo.nextSlot()) };
   const born = createPlayer(deps.newSeed(), deps.seasonStart, now, world);
-  const invited = (birth?.arrival ?? null) !== null;
-  return { state: invited ? welcomeInvitee(born) : born, version: 0, birth };
+  const invited = (seat?.arrival ?? null) !== null;
+  return { state: invited ? welcomeInvitee(born) : born, version: 0, seat };
 }
 
 /**
@@ -215,6 +221,10 @@ async function follow(
   } catch (error) {
     deps.log?.(error);
   }
+}
+
+function tellBirth(deps: ServerDeps, { friend = null }: Loaded, born: PlayerState): void {
+  if (friend !== null) deps.onFriendBorn?.(born, friend);
 }
 
 function tell(deps: ServerDeps, accepted: boolean, step: Step, after: PlayerState): void {
@@ -268,6 +278,7 @@ export async function handleOrder(
     if (written) {
       await follow(deps, playerId, state, result.ok ? result.events : [], aimed.targetId);
       tell(deps, result.ok, step, state);
+      tellBirth(deps, loaded, state);
       return { status: "done", outcome, state };
     }
   }
@@ -304,7 +315,8 @@ export async function handleState(
     if (written) {
       await follow(deps, playerId, state, [], null);
       if (step.events.length > 0) deps.onCatchUp?.(step.events);
-      const friend = loaded.birth?.arrival ?? null;
+      tellBirth(deps, loaded, state);
+      const friend = loaded.friend ?? null;
       const created = loaded.version === 0;
       return { status: "done", state, absence, created, ...(friend === null ? {} : { friend }) };
     }

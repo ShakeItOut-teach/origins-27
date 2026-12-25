@@ -6,6 +6,7 @@
 import { humanCard } from "@o27/core";
 import { CHEAT, FRIEND_ARRIVAL_GESTURES, GESTURE_KEEP_DAYS, GESTURE_MAX } from "@o27/data";
 import type { GameEvent, PlayerState } from "@o27/core";
+import type { FriendArrival } from "@o27/data";
 import { dayOf, describeOrder, describeReturn, describeTake, describeVisit } from "./community";
 import type { FeedbackDeps } from "./community";
 import type { DbClient, DbResult } from "./db";
@@ -83,6 +84,12 @@ function noteGestures(
 function portraitNotes(deps: NoteDeps): (before: PlayerState, after: PlayerState) => void {
   return (before, after) => {
     noteGestures(deps, dayOf(after.now), after.tier, portraitMeasure(before, after));
+  };
+}
+
+function birthNotes(deps: NoteDeps): (born: PlayerState, arrival: FriendArrival) => void {
+  return (born, arrival) => {
+    noteGestures(deps, dayOf(born.now), born.tier, { [FRIEND_ARRIVAL_GESTURES[arrival]]: 1 });
   };
 }
 
@@ -173,7 +180,7 @@ export async function playState(
 ): Promise<GameResponse> {
   await closeFirst(deps, playerId);
   const reply = await handleState(
-    { ...deps, onCatchUp: catchUpNotes(deps) },
+    { ...deps, onCatchUp: catchUpNotes(deps), onFriendBorn: birthNotes(deps) },
     playerId,
     friendCodeOf(body),
   );
@@ -212,9 +219,6 @@ export async function playState(
     });
     // Les gestes faits à l'écran : des totaux par jour et par palier, sans le joueur.
     noteGestures(deps, visit.day, visit.tier, visit.gestures);
-    if (reply.friend !== undefined) {
-      noteGestures(deps, visit.day, visit.tier, { [FRIEND_ARRIVAL_GESTURES[reply.friend]]: 1 });
-    }
     if (sanction !== null) return json(STATUS[reply.status], { ...reply, sanction });
   }
   return json(STATUS[reply.status], reply);
@@ -227,7 +231,12 @@ export async function playOrder(
 ): Promise<GameResponse> {
   await closeFirst(deps, playerId);
   const reply = await handleOrder(
-    { ...deps, onCatchUp: catchUpNotes(deps), onAccepted: portraitNotes(deps) },
+    {
+      ...deps,
+      onCatchUp: catchUpNotes(deps),
+      onAccepted: portraitNotes(deps),
+      onFriendBorn: birthNotes(deps),
+    },
     playerId,
     body,
   );

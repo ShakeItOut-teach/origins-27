@@ -34,7 +34,6 @@ declare
     'podiums', 'palmares', 'planches', 'sanctions', 'signalements_comptes', 'signalements_triche',
     'places', 'sauvegardes', 'etats_joueur', 'ordres'
   ];
-  -- Ce qui reste (19 tables) : les saisons, les connexions, les avis et les mesures sans partie.
   v_gardees constant text[] := array[
     'saisons', 'gardiens', 'arrivees', 'abonnements_push', 'demenagements', 'marques_adresse',
     'debits', 'avis', 'presences', 'parts_mutations', 'mesures_terre', 'mesures_heros',

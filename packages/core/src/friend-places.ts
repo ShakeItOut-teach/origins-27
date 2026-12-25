@@ -2,10 +2,10 @@ import { BALANCE, FRIENDS } from "@o27/data";
 import { humansBySlot } from "./crowd";
 import { earnHeroChests } from "./hero-chests";
 import { guestCell } from "./moves";
-import { farEnough } from "./nearest";
-import { cellDistance, cellIn, zoneAt } from "./ocean";
+import { clearOfOthers } from "./nearest";
+import { cellDistance, cellIn, playerCell, zoneAt } from "./ocean";
 import { WORLD_PLACES } from "./places";
-import { createRng } from "./rng";
+import { createRng, shuffled } from "./rng";
 import { seenOrganisms } from "./seen-organisms";
 import type { OceanCell, PlayerState } from "./types";
 import { seasonDay } from "./unlock";
@@ -26,12 +26,6 @@ export function friendCell(state: PlayerState, friendSlot: number): OceanCell {
     ? seenOrganisms(state, seasonDay(state, state.now)).find(({ slot }) => slot === friendSlot)
     : undefined;
   return seen ?? cellIn(state.worldSeed, friendSlot, 0);
-}
-
-function shuffled(slots: readonly number[], seed: number): readonly number[] {
-  const rng = createRng(seed);
-  const left = [...slots];
-  return slots.flatMap(() => left.splice(rng.int(left.length), 1));
 }
 
 const nearest = (one: Spot, other: Spot): number =>
@@ -62,13 +56,20 @@ export function friendPlaces(visitor: PlayerState, friendSlot: number, seed: num
     if (slot === friendSlot) continue;
     const cell = cellIn(visitor.worldSeed, slot, zone);
     const distance = cellDistance(friend, cell);
-    const free = settled.every((other) => other.slot === slot || farEnough(other, cell));
+    const free = clearOfOthers(settled, slot, cell);
     if (!free || distance < nearCells) last.push({ slot, distance });
     else if (distance > farCells) beyond.push({ slot, distance });
     else near.push(slot);
   }
   const others = [...slotsOf(beyond.sort(nearest)), ...slotsOf(last.sort(nearest).reverse())];
-  return { near: shuffled(near, seed), others, guests: guestsByCell(visitor, friend) };
+  return { near: shuffled(near, createRng(seed)), others, guests: guestsByCell(visitor, friend) };
+}
+
+export function arrivalBeside(state: PlayerState, friendSlot: number): "near" | "far" | "close" {
+  const { nearCells, farCells } = BALANCE.ocean.friend;
+  const distance = cellDistance(friendCell(state, friendSlot), playerCell(state));
+  if (distance < nearCells) return "close";
+  return distance > farCells ? "far" : "near";
 }
 
 export function welcomeInvitee(state: PlayerState): PlayerState {

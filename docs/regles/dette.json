@@ -1200,7 +1200,7 @@
       "packages/server/src/router.ts": 56,
       "packages/server/src/sanction.test.ts": 2,
       "packages/server/src/sanction.ts": 15,
-      "packages/server/src/season.ts": 35,
+      "packages/server/src/season.ts": 31,
       "packages/server/src/service.test.ts": 32,
       "packages/server/src/service.ts": 48,
       "packages/server/src/stats.test.ts": 10,
@@ -1284,7 +1284,7 @@
       "supabase/migrations/20261219000005_notification_de_crise.sql": 18,
       "supabase/migrations/20261221000001_mesure_des_heros_en_un_appel.sql": 18,
       "supabase/operations/remise-a-zero-comptes.sql": 9,
-      "supabase/operations/remise-a-zero-saison-1.sql": 71,
+      "supabase/operations/remise-a-zero-saison-1.sql": 70,
       "supabase/tests/acces.sql": 451,
       "supabase/tests/remise-a-zero.sql": 48
     },
