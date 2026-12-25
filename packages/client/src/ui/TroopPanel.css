@@ -322,6 +322,10 @@
     padding-block: 0;
     visibility: hidden;
   }
+
+  .troops-summary:has(~ .is-lifted) {
+    display: none;
+  }
 }
 
 @media (max-height: 479px) {

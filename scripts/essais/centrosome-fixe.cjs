@@ -85,7 +85,7 @@ const measure = `(() => {
     out: out.map((element) => element.className || element.tagName),
     cut,
     head: summary.scrollWidth > summary.clientWidth + 1,
-    covered: line.top < above.bottom - 1 || line.bottom > inside.top + 1,
+    covered: summary.offsetParent !== null && (line.top < above.bottom - 1 || line.bottom > inside.top + 1),
     sideways: document.documentElement.scrollWidth > innerWidth,
     lines: document.querySelector(".troops-scroll").scrollWidth > document.querySelector(".troops-scroll").clientWidth,
   };
@@ -455,6 +455,7 @@ async function inQueue(browser, size) {
       await sleep(900);
       await openSheet(page);
       found.push(...(await lastLine(page)));
+      await page.evaluate(`document.querySelector(".troops-scroll").scrollTop = 0`);
       await shoot(page, OUT, size, id === "sheet-queued" ? "en-file" : "chantier");
       const where = await page.evaluate(seen(id));
       if (where !== "vu") found.push(`${id} : ${where}`);

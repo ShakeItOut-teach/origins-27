@@ -16,14 +16,14 @@
       "packages/core/src/quests.ts › gain": 69
     },
     "C-03/fichier": {
-      "packages/client/src/App.tsx": 194,
+      "packages/client/src/App.tsx": 191,
       "packages/client/src/cell/draw.ts": 190,
       "packages/core/src/player.ts": 90
     },
     "C-03/fonction": {
       "packages/bots/src/human.ts › simulateHuman": 233,
       "packages/bots/src/simulate.ts › simulate": 132,
-      "packages/client/src/App.tsx › App": 350,
+      "packages/client/src/App.tsx › App": 348,
       "packages/client/src/cell/draw.ts › drawScene": 382,
       "packages/client/src/game/store.ts › createStore": 47,
       "packages/client/src/ui/StatsPanel.tsx › StatsPanel": 42,
