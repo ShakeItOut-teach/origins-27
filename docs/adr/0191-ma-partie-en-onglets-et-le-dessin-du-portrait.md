@@ -37,8 +37,9 @@ figure gagnée ne reste pas (« Chaque saison remet ça a 0. »).
    mène où cela se gagne (G-38) : aux coffres pour un héros. **Choix de Claude** : le même lien pour la
    cuirasse, vers la défense, et pour l'APEX et ses fougères, vers la course à l'APEX.
 6. **Un refus du serveur se dit au même endroit.** La file des ordres prévient l'écran (`onRefused`,
-   `game/orderQueue.ts`) après avoir repris l'état du serveur : la phrase se lit donc sur ce que le
-   serveur sait. Si rien ne manque, elle dit : « Ce choix n'a pas été gardé. Touchez-le à nouveau. »
+   `game/orderQueue.ts`) une fois l'état du serveur repris, quand plus aucun ordre n'attend : la phrase se
+   lit donc sur ce que le serveur sait. Un choix plus récent remplace le refus d'avant, qui ne se dit plus.
+   Refusé la fiche fermée, un choix se dit à sa réouverture. Si rien ne manque, elle dit : « Ce choix n'a pas été gardé. Touchez-le à nouveau. »
    Le moteur dit lui-même ce qui manque (`figureGap`, `outlineGap`, `core/src/portrait.ts`), avec le
    calcul qui refuse (F-01).
 7. **Ce qui se montre** (F-03) : la cellule, tous les héros, sept eaux, la membrane et les cils dès le

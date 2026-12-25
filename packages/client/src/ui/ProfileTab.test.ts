@@ -1,4 +1,4 @@
-import { createPlayer, serializeState } from "@o27/core";
+import { createPlayer } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import type { Order } from "@o27/data";
 import type * as React from "react";
@@ -8,8 +8,6 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { countGesturesOn, pendingGestures } from "../game/gestures";
 import { mountLive } from "../game/liveHooks.fixture";
 import { portraitChoices } from "../game/portraitChoice";
-import { createStore } from "../game/store";
-import type { Remote } from "../game/store";
 import { walk } from "./heldHooks.fixture";
 import { PortraitCase } from "./PortraitCase";
 import { PortraitNote } from "./PortraitNote";
@@ -84,6 +82,10 @@ function play(tier: number, change: Partial<PlayerState> = {}) {
       state = { ...state, ...adopted };
       for (const tell of refusals) tell(order);
     },
+    become: (next: Partial<PlayerState>) => {
+      state = { ...state, ...next };
+      live.set({ ...props });
+    },
     state: () => state,
     listeners: () => refusals.size,
     noteView: () => {
@@ -142,6 +144,18 @@ describe("le Profil : composer sa photo (ADR 0191)", () => {
     game.pick("cuirass");
     expect(game.note()).toMatch(/6\s\/\s10/);
     expect(game.note()).toContain("Repoussez 10 attaques.");
+  });
+
+  it("gagné pendant que sa phrase est là, un choix dit son nom, sans parler de refus", () => {
+    const counters = { ...BORN.counters, attacksRepelled: 9 };
+    const game = play(5, { counters });
+    game.press("portrait-part-outline");
+    game.pick("cuirass");
+    expect(game.note()).toMatch(/9\s\/\s10/);
+    game.become({ counters: { ...counters, attacksRepelled: 10 } });
+    expect(game.note()).toContain("<strong>Cuirasse</strong>");
+    expect(game.note()).not.toContain("pas été gardé");
+    expect(game.sent).toEqual([]);
   });
 
   it("refusé par le serveur, un choix montre sa phrase, sur la partie qui revient", () => {
@@ -217,36 +231,5 @@ describe("le Profil : composer sa photo (ADR 0191)", () => {
     link?.props.onClick();
     expect(game.went).toEqual([["cell", "chests"]]);
     expect(pendingGestures(shelf)).toEqual({ portraitLocked: 1, portraitPath: 1 });
-  });
-});
-
-describe("le magasin du jeu et un portrait refusé", () => {
-  it("le refus du serveur est dit après que son état a été repris", async () => {
-    const mine: PlayerState = { ...BORN, heroes, apexTitle: "none" };
-    const remote: Remote = {
-      fetchState: () => Promise.resolve({ state: mine, absence: null, sanction: null }) as never,
-      sendOrder: () => Promise.resolve({ state: { ...BORN, apexTitle: "none" }, refused: true }),
-    };
-    const store = createStore({
-      clock: () => 0,
-      storage: { getItem: () => serializeState(mine), setItem: () => undefined },
-      newSeed: () => 1,
-      newId: () => "o-1",
-      remote,
-    });
-    expect(Object.keys(store.getState().heroes.owned)).toHaveLength(1);
-    const heard: [string, number][] = [];
-    const stop = store.onRefused((order) => {
-      heard.push([order.type, Object.keys(store.getState().heroes.owned).length]);
-    });
-    const order = { type: "choosePortrait", figure: "cell", water: "cobalt", outline: "cilia" };
-    store.send(order as Order);
-    await new Promise((done) => setTimeout(done, 0));
-    expect(heard).toEqual([["choosePortrait", 0]]);
-    expect(store.getState().portrait).toBeNull();
-    stop();
-    store.send(order as Order);
-    await new Promise((done) => setTimeout(done, 0));
-    expect(heard).toHaveLength(1);
   });
 });

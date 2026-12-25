@@ -133,6 +133,18 @@ function newGame({ clock, newSeed }: StoreDeps): PlayerState {
 
 const neverRefused: OrderQueue["onRefused"] = () => () => undefined;
 
+function hearing(
+  ticks: Set<() => void>,
+  events: Set<(events: readonly GameEvent[]) => void>,
+  orders: OrderQueue | null,
+): Pick<GameStore, "subscribe" | "onEvents" | "onRefused"> {
+  return {
+    subscribe: subscriber(ticks),
+    onEvents: subscriber(events),
+    onRefused: orders?.onRefused ?? neverRefused,
+  };
+}
+
 type VisitKind = "tell" | "leave" | "follow";
 
 /**
@@ -260,9 +272,7 @@ export function createStore(deps: StoreDeps): GameStore {
       },
     ),
     isReady: () => ready,
-    subscribe: subscriber(listeners),
-    onEvents: subscriber(eventListeners),
-    onRefused: orders?.onRefused ?? neverRefused,
+    ...hearing(listeners, eventListeners, orders),
     send(order, onlyIfPreviousAccepted) {
       const result = applyOrder(state, order, now());
       if (result.ok) {

@@ -31,8 +31,9 @@ function Lost({ lang }: { readonly lang: Lang }) {
 
 function Missing({ state, lang, aim, onGo }: Omit<Props, "told" | "chosen"> & { aim: ToldGap }) {
   const choice = portraitChoices(state, aim.part).find(({ id }) => id === aim.id);
-  if (choice === undefined || choice.gap === null) return <Lost lang={lang} />;
+  if (choice === undefined) return null;
   const { gap } = choice;
+  if (gap === null) return <strong>{translate(lang, choice.name)}</strong>;
   const { text, path, to } = gapTold(gap, aim.part);
   const n = gap.kind === "repelled" ? formatCount(gap.needed, lang) : "";
   return (
