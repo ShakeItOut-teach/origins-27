@@ -15,6 +15,8 @@ import {
   cheatWaiting,
   readCheat,
 } from "./cheat";
+import { reportKind } from "./cheat-judge";
+import { translate } from "./text";
 
 const account = (nom: string | null, role: "profite" | "pille" | null, pillages = 0) => ({
   nom,
@@ -67,8 +69,21 @@ describe("la vue de la triche relue", () => {
   it("une vue tordue n'est pas montrée", () => {
     expect(readCheat("tordu")).toBeNull();
     expect(readCheat({ signalements: [] })).toBeNull();
-    const unknownKind = { ...VIEW, signalements: [{ ...VIEW.signalements[1], sorte: "ami" }] };
+    const unknownKind = { ...VIEW, signalements: [{ ...VIEW.signalements[1], sorte: "" }] };
     expect(readCheat(unknownKind)).toBeNull();
+  });
+
+  it("un signalement d'une sorte inconnue garde l'onglet, sous un nom général (C-16)", () => {
+    const view = readCheat({
+      ...VIEW,
+      signalements: [...VIEW.signalements, { ...VIEW.signalements[0], id: 9, sorte: "ami" }],
+    });
+    expect(view?.signalements.map((one) => translate("fr", reportKind(one)))).toEqual([
+      "Même adresse IP et pillages",
+      "Même adresse IP",
+      "Autre signalement",
+    ]);
+    expect(reportKind({ sorte: "constructor" })).toBe("cheat.otherReport");
   });
 
   it("le point rouge compte les signalements à regarder", () => {

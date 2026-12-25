@@ -133,6 +133,7 @@ export const enAccount = {
   "cheat.entry": "Cheating, {n} to look at",
   "cheat.sameIp": "Same IP address",
   "cheat.sameIpRaids": "Same IP address and raids",
+  "cheat.otherReport": "Other report",
   "cheat.noName": "No name",
   "cheat.visitor": "visitor",
   "cheat.email": "linked to an e-mail",

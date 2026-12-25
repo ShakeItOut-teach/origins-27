@@ -134,6 +134,7 @@ export const frAccount = {
   "cheat.entry": "Triche, {n} à regarder",
   "cheat.sameIp": "Même adresse IP",
   "cheat.sameIpRaids": "Même adresse IP et pillages",
+  "cheat.otherReport": "Autre signalement",
   "cheat.noName": "Sans nom",
   "cheat.visitor": "visiteur",
   "cheat.email": "lié à un e-mail",

@@ -125,6 +125,15 @@ export function cheatLoot(account: CheatAccountRead, lang: Lang): string | null 
     .replace("{lost}", formatCount(account.subi, lang));
 }
 
+const REPORT_KINDS: ReadonlyMap<string, TextKey> = new Map([
+  ["meme_ip", "cheat.sameIp"],
+  ["meme_ip_pillages", "cheat.sameIpRaids"],
+]);
+
+export function reportKind({ sorte }: Pick<CheatReportRead, "sorte">): TextKey {
+  return REPORT_KINDS.get(sorte) ?? "cheat.otherReport";
+}
+
 const SANCTION_KINDS: Readonly<Record<string, TextKey>> = {
   avertissement: "cheat.sanction.avertissement",
 };

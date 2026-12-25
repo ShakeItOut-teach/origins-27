@@ -2,7 +2,7 @@ import type { CheatJudgment, CheatViewRead, TextKey } from "@o27/data";
 import { useRef, useState } from "react";
 import { cheatDate, cheatFacts, cheatName, cheatRole, cheatText } from "../game/cheat";
 import type { CheatOutcome } from "../game/cheat";
-import { canJudge, cheatLoot } from "../game/cheat-judge";
+import { canJudge, cheatLoot, reportKind } from "../game/cheat-judge";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { CheatJudge } from "./CheatJudge";
@@ -57,7 +57,7 @@ export function CheatPanel({ view, lang, onDismiss, onJudge }: Props) {
           data-testid="cheat-report"
         >
           <h3 className="sheet-title" id={`cheat-report-${String(report.id)}`}>
-            {t(report.sorte === "meme_ip" ? "cheat.sameIp" : "cheat.sameIpRaids")}
+            {t(reportKind(report))}
           </h3>
           <p className="account-note">{cheatDate(report.creeLe, lang)}</p>
           <ul className="cheat-accounts">
