@@ -88,19 +88,14 @@ export function JournalSheet({ state, lang, isNew, onClose, ...actions }: Props)
       </div>
       <IconLegend legend={legend} label={t("legend.title")} entries={legendEntries} />
       {foe !== null && (
-        <div className="story-foe-bar" data-testid="journal-foe-bar">
-          <strong>{rivalOrUnknown(lang, state, foe, "alone")}</strong>
-          <button
-            type="button"
-            className="link-button"
-            data-testid="journal-foe-all"
-            onClick={() => {
-              setFoe(null);
-            }}
-          >
-            {t("reports.foeAll")}
-          </button>
-        </div>
+        <FoeBar
+          state={state}
+          lang={lang}
+          foe={foe}
+          onAll={() => {
+            setFoe(null);
+          }}
+        />
       )}
       {entries.length === 0 && (
         <p className="story-none" data-testid="journal-none">
@@ -142,6 +137,24 @@ export function JournalSheet({ state, lang, isNew, onClose, ...actions }: Props)
         />
       )}
     </SheetFrame>
+  );
+}
+
+interface FoeBarProps {
+  readonly state: PlayerState;
+  readonly lang: Lang;
+  readonly foe: string;
+  readonly onAll: () => void;
+}
+
+export function FoeBar({ state, lang, foe, onAll }: FoeBarProps) {
+  return (
+    <div className="story-foe-bar" data-testid="journal-foe-bar">
+      <strong>{rivalOrUnknown(lang, state, foe, "alone")}</strong>
+      <button type="button" className="link-button" data-testid="journal-foe-all" onClick={onAll}>
+        {translate(lang, "reports.foeAll")}
+      </button>
+    </div>
   );
 }
 
