@@ -1203,7 +1203,7 @@
       "packages/server/src/war.test.ts": 20,
       "packages/server/src/war.ts": 37,
       "scripts/bundle-server.cjs": 3,
-      "scripts/essais/cellule-fixe.cjs": 22,
+      "scripts/essais/cellule-fixe.cjs": 21,
       "scripts/identite/anatomie.cjs": 27,
       "scripts/identite/cellule.cjs": 17,
       "scripts/identite/gravure.cjs": 19,
