@@ -20,7 +20,7 @@ export const CORS = {
 };
 export const JSON_HEADERS = { ...CORS, "Content-Type": "application/json" };
 
-const BOB = {
+export const BOB = {
   slot: 41,
   name: "Bobus maximus",
   hue: 200,

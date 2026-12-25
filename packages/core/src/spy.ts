@@ -6,6 +6,7 @@
  * Aucun hasard (règle du propriétaire du 26/11/2026).
  */
 import { BALANCE, ORGANELLE_IDS, SEASON_DAYS } from "@o27/data";
+import { occupantSince } from "./crowd";
 import { pathSpyLevels } from "./paths";
 import { raidOffer } from "./rivals";
 import type { Rival } from "./rivals";
@@ -163,10 +164,15 @@ export function humanSpied(
   return spiedEvent(at, rival, level, humanSeen(level, intel));
 }
 
+export function spyHolds(state: PlayerState, rivalId: string, now: number): boolean {
+  const until = state.spiedUntil[rivalId] ?? 0;
+  const spiedAt = Math.max(0, until - RULES.hours * HOUR_MS);
+  return until > now && spiedAt >= occupantSince(state, rivalId);
+}
+
 /** Le niveau du renseignement qu'on a sur un rival ; 0 s'il n'est pas (ou plus) espionné. */
 export function spiedLevel(state: PlayerState, rivalId: string): number {
-  if ((state.spiedUntil[rivalId] ?? 0) <= state.now) return 0;
-  return state.spyLevels[rivalId] ?? 0;
+  return spyHolds(state, rivalId, state.now) ? (state.spyLevels[rivalId] ?? 0) : 0;
 }
 
 /**

@@ -12,14 +12,19 @@ export function rivalOrUnknown(
   state: PlayerState,
   id: string,
   place: NamePlace,
+  at?: number,
 ): string {
   const fallback = place === "alone" ? "battle.camp.unknown" : "reports.someone";
-  return rivalName(state, id) || translate(lang, fallback);
+  return rivalName(state, id, at) || translate(lang, fallback);
 }
 
-function withRival(lang: Lang, state: PlayerState, id: string, text: string): string {
+export function foeTime(report: Report): number {
+  return report.kind === "turnback" ? 0 : report.at;
+}
+
+function withRival(lang: Lang, state: PlayerState, report: Report, text: string): string {
   const place = text.startsWith("{name}") ? "alone" : "inSentence";
-  return text.replace("{name}", rivalOrUnknown(lang, state, id, place));
+  return text.replace("{name}", rivalOrUnknown(lang, state, report.who, place, foeTime(report)));
 }
 
 /** Le titre d'un rapport : ce qui s'est passé, et avec qui. */
@@ -32,7 +37,7 @@ export function reportTitle(lang: Lang, state: PlayerState, report: Report): str
     case "defense":
     case "escort":
     case "spy":
-      return withRival(lang, state, report.who, t(`reports.${report.kind}.${outcome}`));
+      return withRival(lang, state, report, t(`reports.${report.kind}.${outcome}`));
     case "hunt":
       // Une chasse contre l'animal d'un événement : c'était le Léviathan.
       return t(
@@ -46,7 +51,7 @@ export function reportTitle(lang: Lang, state: PlayerState, report: Report): str
       return t("reports.famine");
     case "turnback":
       // Le demi-tour du rival annoncé : cible changée, disparue ou protégée (ADR 0105).
-      return withRival(lang, state, report.who, t(`reports.turnback.${report.reason ?? "away"}`));
+      return withRival(lang, state, report, t(`reports.turnback.${report.reason ?? "away"}`));
   }
 }
 
@@ -59,7 +64,7 @@ export function nameOf(lang: Lang, state: PlayerState, report: Report): string |
     return translate(lang, zoneEventKeys(state, "leviathan").name);
   }
   if (report.kind === "hunt" || report.kind === "harvest" || report.kind === "famine") return null;
-  return rivalOrUnknown(lang, state, report.who, "alone");
+  return rivalOrUnknown(lang, state, report.who, "alone", foeTime(report));
 }
 
 /** Pourquoi le rival annoncé a fait demi-tour ; `null` pour tout autre rapport. */

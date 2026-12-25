@@ -429,6 +429,9 @@ begin
   if toutes::text like '%00000000-0000-4000-8000%' then
     raise exception 'ECHEC : une vitrine dit à quel compte elle appartient';
   end if;
+  if toutes -> 0 ? 'since' or toutes -> 1 ? 'since' then
+    raise exception 'ECHEC : une vitrine sans place connue porte une date d''arrivée';
+  end if;
   if public.lire_foule_du_monde(saison + 1000, 1, 500, 5000) -> 'cards' <> '[]'::jsonb then
     raise exception 'ECHEC : une autre saison voit ces vitrines';
   end if;
@@ -1462,6 +1465,28 @@ begin
   if exists (select 1 from public.places p where p.joueur = joueurs[500]) then
     raise exception 'ECHEC : la place d''un compte supprimé reste';
   end if;
+
+  update public.places set pris_le = '2000-01-04 05:06:07.891999+00' where joueur = joueurs[499];
+  perform public.montrer_vitrine(joueurs[499], la_saison, 498, '{"name":"Occupant daté","since":1}');
+  foule := public.lire_foule_du_monde(la_saison, 1, 500, 5000) -> 'cards';
+  if (select c -> 'since' from jsonb_array_elements(foule) c where c ->> 'name' = 'Occupant daté')
+      is distinct from to_jsonb(946962367891) then
+    raise exception 'ECHEC : la vitrine ne dit pas depuis quand sa place est tenue : %',
+      (select c from jsonb_array_elements(foule) c where c ->> 'name' = 'Occupant daté');
+  end if;
+  delete from auth.users where id = joueurs[499];
+  insert into public.places (joueur, saison, monde, place, pris_le)
+  values (intrus, la_saison, 1, 498, '2000-01-09 00:00:00+00');
+  perform public.montrer_vitrine(intrus, la_saison, 498, '{"name":"Occupant suivant"}');
+  foule := public.lire_foule_du_monde(la_saison, 1, 500, 5000) -> 'cards';
+  if (select count(*) from jsonb_array_elements(foule) c
+        where c ->> 'name' = 'Occupant suivant' and c -> 'since' = to_jsonb(947376000000)) <> 1
+    or foule::text like '%Occupant daté%' then
+    raise exception 'ECHEC : la place reprise ne porte pas la date de son nouvel occupant';
+  end if;
+  if exists (select 1 from jsonb_array_elements(foule) c where not c ? 'since') then
+    raise exception 'ECHEC : une vitrine du monde n''a pas la date d''arrivée de son joueur';
+  end if;
 end;
 $$;
 
@@ -1659,6 +1684,11 @@ begin
     'select v.carte, v.place from public.vitrines v where v.saison = %s and v.monde = 2 '
     'order by v.place limit 500', s),
     'vitrines', 'vitrines_pkey');
+  perform pg_temp.plan_par_index(format(
+    'select v.carte, (select p.pris_le from public.places p where p.joueur = v.joueur '
+    'and p.saison = v.saison) from public.vitrines v where v.saison = %s and v.monde = 2 '
+    'order by v.place limit 500', s),
+    'places', 'places_pkey');
   -- lire_foule_du_monde, les prises d'un monde : la clé des prises (saison, monde, gisement).
   perform pg_temp.plan_par_index(format(
     'select p.gisement, p.quantite from public.prises p where p.saison = %s and p.monde = 2 '
