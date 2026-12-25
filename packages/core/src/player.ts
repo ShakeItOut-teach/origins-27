@@ -21,6 +21,7 @@ import { readPaths, writeIntels, writePaths, writeTroops } from "./save-paths";
 import { KNOWN_VERSIONS, readTraining, writeTraining } from "./save-births";
 import { migratedOrganelles, readOrganelles } from "./save-organelles";
 import { PLACE_ID, readReports, writeReports } from "./save-reports";
+import { readDonationCredits, writeDonationCredits } from "./save-donations";
 import { noDuels } from "./duels";
 import { readDuels, writeDuels } from "./save-duels";
 import { noChoices } from "./paths";
@@ -66,7 +67,7 @@ export function createPlayer(
 ): PlayerState {
   if (now < seasonStart) throw new RangeError("createPlayer : la saison n'a pas commencé");
   return {
-    version: 39,
+    version: 40,
     paths: noChoices(),
     alliance: null,
     daily: { day: 0, wins: 0, losses: 0 },
@@ -138,6 +139,7 @@ export function serializeState(state: PlayerState): string {
             credits: state.alliance.credits,
             day: state.alliance.day,
             donations: state.alliance.donations,
+            ...writeDonationCredits(state.alliance),
             helped: state.alliance.helped,
             gift: state.alliance.gift,
             tech: pick(ALLIANCE_TECH_IDS, state.alliance.tech),
@@ -288,7 +290,7 @@ function readQueue(value: unknown): QueuedBuild[] {
   });
 }
 
-function readAlliance(value: unknown): Alliance | null {
+function readAlliance(value: unknown, version: number): Alliance | null {
   if (value === null) return null;
   if (!isRecord(value)) throw new TypeError("sauvegarde invalide : alliance");
   const banner = BANNER_IDS.find((id) => id === value.banner);
@@ -315,12 +317,12 @@ function readAlliance(value: unknown): Alliance | null {
     credits,
     day,
     donations,
+    donationCredits: readDonationCredits(value.donationCredits, donations, version),
     helped,
     gift,
     tech: readCounts(ALLIANCE_TECH_IDS, value.tech),
     recommended,
     syncedAt,
-    // Avant le vote du chef : aucun vote.
     ...(isCount(value.vote) ? { vote: value.vote } : {}),
   };
 }
@@ -460,10 +462,10 @@ export function deserializeState(text: string, world?: WorldPlace): PlayerState 
   }
   const extras = readExtras(raw);
   return migratedOrganelles(version, {
-    version: 39,
+    version: 40,
     ...readPaths(raw),
     // Avant les alliances : aucune bannière (le moteur en donnera une le moment venu).
-    alliance: version < 11 ? null : readAlliance(raw.alliance),
+    alliance: version < 11 ? null : readAlliance(raw.alliance, version),
     daily: version < 11 ? { day: 0, wins: 0, losses: 0 } : readDaily(raw.daily),
     // Avant les accélérateurs et le journal : aucun en réserve, rien de raconté.
     boosts: isCount(raw.boosts) ? raw.boosts : 0,

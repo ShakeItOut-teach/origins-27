@@ -32,17 +32,15 @@ const HOUR_MS = 3_600_000;
 
 type Outcome = Step | { readonly error: OrderErrorCode };
 
-/** Les compteurs du jour d'une alliance : remis à zéro dès que le jour de saison change. */
-export function allianceToday(state: PlayerState): {
-  readonly donations: number;
-  readonly helped: number;
-  readonly gift: boolean;
-} {
+export function allianceToday(
+  state: PlayerState,
+): Pick<Alliance, "donations" | "donationCredits" | "helped" | "gift"> {
   const alliance = state.alliance;
   if (alliance === null || alliance.day !== seasonDay(state, state.now)) {
-    return { donations: 0, helped: 0, gift: false };
+    return { donations: 0, donationCredits: 0, helped: 0, gift: false };
   }
-  return { donations: alliance.donations, helped: alliance.helped, gift: alliance.gift };
+  const { donations, donationCredits, helped, gift } = alliance;
+  return { donations, donationCredits, helped, gift };
 }
 
 /** L'alliance mise au net, avec les compteurs du jour d'aujourd'hui. */
@@ -162,9 +160,7 @@ function enlist(state: PlayerState, banner: BannerId, previous: Alliance | null)
     points: free ? (previous?.points ?? 0) : 0,
     credits: free ? (previous?.credits ?? 0) : 0,
     day: seasonDay(state, state.now),
-    donations: today.donations,
-    helped: today.helped,
-    gift: today.gift,
+    ...today,
     tech: view.tech,
     recommended: view.recommended,
     syncedAt: state.now,
@@ -211,10 +207,9 @@ export function donationPoints(state: PlayerState, tech: AllianceTechId): number
     : RULES.donation.points;
 }
 
-function donate(state: PlayerState, tech: AllianceTechId): Outcome {
+export function donateOnce(state: PlayerState, tech: AllianceTechId): Outcome {
   const alliance = current(state);
   if (alliance === null) return { error: "noAlliance" };
-  // Les Jonctions ajoutent des dons au jour (ADR 0104).
   if (alliance.donations >= donationsPerDay(state)) return { error: "donationsDone" };
   // Avec les dons des autres humains, la technologie est peut-être déjà au maximum.
   const shared = allianceView(state)?.tech[tech] ?? alliance.tech[tech];
@@ -250,8 +245,23 @@ function donate(state: PlayerState, tech: AllianceTechId): Outcome {
         points: alliance.points + points,
         credits: alliance.credits + points,
         donations: alliance.donations + 1,
+        donationCredits: alliance.donationCredits + points,
       },
     },
+    events: [{ type: "allianceDonated", at: state.now, tech, points }],
+  };
+}
+
+function donate(state: PlayerState, tech: AllianceTechId, count: number): Outcome {
+  let after = state;
+  for (let index = 0; index < count; index++) {
+    const step = donateOnce(after, tech);
+    if ("error" in step) return step;
+    after = step.state;
+  }
+  const points = (after.alliance?.credits ?? 0) - (state.alliance?.credits ?? 0);
+  return {
+    state: after,
     events: [{ type: "allianceDonated", at: state.now, tech, points }],
   };
 }
@@ -410,7 +420,11 @@ export function allianceOrder(
   state: PlayerState,
   order:
     | { readonly type: "joinAlliance"; readonly banner: BannerId }
-    | { readonly type: "donate"; readonly tech: AllianceTechId }
+    | {
+        readonly type: "donate";
+        readonly tech: AllianceTechId;
+        readonly count?: number | undefined;
+      }
     | { readonly type: "recommend"; readonly tech: AllianceTechId }
     | { readonly type: "helpAllies" }
     | { readonly type: "askHelp" }
@@ -421,7 +435,7 @@ export function allianceOrder(
     case "joinAlliance":
       return join(state, order.banner);
     case "donate":
-      return donate(state, order.tech);
+      return donate(state, order.tech, order.count ?? 1);
     case "recommend":
       return recommend(state, order.tech);
     case "helpAllies":

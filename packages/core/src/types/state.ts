@@ -82,9 +82,9 @@ export interface Alliance {
   readonly points: number;
   /** Crédits à dépenser dans la boutique. */
   readonly credits: number;
-  /** Jour de saison auquel se rapportent les trois compteurs du jour qui suivent. */
   readonly day: number;
   readonly donations: number;
+  readonly donationCredits: number;
   readonly helped: number;
   readonly gift: boolean;
   /** Points versés dans chaque technologie, par tous les membres, à l'instant `syncedAt`. */
@@ -273,7 +273,7 @@ export interface PlayerState {
    * `evolutions`), les espionnages dans les rapports, le héros et le niveau de la Paroi dans un
    * combat (ADR 0146). 33 : les coffres de plus déjà ouverts (champ `bonusOpened` des héros).
    */
-  readonly version: 39;
+  readonly version: 40;
   /**
    * Les autres humains de la saison. Donnée par le serveur avant chaque calcul et renvoyée à
    * l'appareil ; jamais sauvegardée dans la partie. Absente : l'océan n'a que des organismes
