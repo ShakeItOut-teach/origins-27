@@ -30,7 +30,7 @@ communes, et il reste six noms gardés au gardien._
 ## Décision
 
 1. **`data` a une entrée de plus, `@o27/data/guard`** (`guard.ts`), comme `@o27/data/updates` et `@o27/data/legal`.
-   Elle porte 371 clés dans chaque langue, rangées en trois fichiers : `i18n/<langue>/guard-gestures.ts`,
+   Elle porte 371 clés dans chaque langue à sa création, rangées en trois fichiers : `i18n/<langue>/guard-gestures.ts`,
    `guard-stats.ts` et `guard-cheat.ts`. Aucun mot n'a changé.
 2. **Deux clés de ces trois familles restent dans les tables communes** : `stats.percent` et `cheat.entry`.
 3. **Les écrans du gardien lisent par `guardScreenText`** (`game/guardText.ts`). C'est le choix de texte de `translate`
@@ -55,7 +55,7 @@ compilateur refuse la plupart des gestes comptés sans nom ; `guardText.test.ts`
   `i18n-modules.test.ts`. La voix de la charte, le nom des organites et la promesse des coffres lisent aussi ces textes.
 - `firstLoad.test.ts` échoue si ces textes ou leurs lecteurs reviennent au premier chargement.
 - `guardText.test.ts` dessine un par un, dans les deux langues, chaque geste compté, chaque nombre de sorties et chaque
-  choix de portrait : une ligne exactement, sans clé brute ni nom vide. Il garde aussi les sept noms hors des tables communes.
+  choix de portrait : une ligne exactement, sans clé brute ni nom vide. Il garde aussi les six noms hors des tables communes.
 
 ## Mesure
 

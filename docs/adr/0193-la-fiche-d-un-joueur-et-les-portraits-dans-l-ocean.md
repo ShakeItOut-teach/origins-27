@@ -79,6 +79,7 @@ D'un passage à l'autre, une même version varie de plus d'un dixième : les éc
 **Ces chiffres remplacent ceux d'une première mesure**, qui annonçait 39 % de travail en plus en glissant de loin. Elle était
 faussée : la partie d'essai n'avait jamais récolté, et la bulle d'aide du premier toucher, sous la carte, respirait encore.
 Elle obligeait le navigateur à tout recomposer à chaque image, ce qui n'arrive plus à un joueur après sa première récolte.
+L'ouverture de la carte n'a pas été remesurée ; au premier banc, elle demandait 1 524 puis 1 658 ms de travail.
 
 Essayé puis retiré, les trois premiers mesurés avec ce premier banc :
 
@@ -98,9 +99,11 @@ voit.
 **Le gain trouvé est sur le zoom.** Pendant un zoom, la carte réécrit à chaque image la taille d'une case (`--cell`), et chaque
 morceau de chaque portrait en héritait, alors que seule la place du repère s'en sert. Une règle de `MapView.css` l'arrête
 désormais au premier enfant du repère : 4 fois moins d'éléments recalculés en s'éloignant (17 992 puis 4 081), un quart de
-travail en moins, et le zoom ne coûte plus davantage qu'avant les portraits. L'image est la même, comparée à neuf crans de
-zoom sur téléphone et sur ordinateur. Tout ce qui se place par sa case doit donc rester posé à même la couche de la carte ;
-`MapView.test.ts` garde les deux. Le glissement tenait déjà son rythme : rien n'y a été changé.
+travail en moins. Le travail d'un zoom revient à ce qu'il était avant les portraits. En s'éloignant, les images les plus
+lentes restent au-dessus : 57,8 ms contre 51,1 ; en se rapprochant, elles passent dessous : 23,5 contre 34,1. L'image est la
+même, comparée à neuf crans de zoom sur téléphone et sur ordinateur. Tout ce qui se place par sa case doit donc rester posé à
+même la couche de la carte ; `MapView.test.ts` et `MapMarks.test.ts` le gardent. Le glissement tenait déjà son rythme :
+rien n'y a été changé.
 
 ## Mesures (C-17)
 
