@@ -160,7 +160,7 @@ function isBannerId(value: unknown): value is BannerId {
 }
 
 function isSlot(value: unknown): value is number {
-  return typeof value === "number" && Number.isSafeInteger(value) && value >= 0 && value < 10_000;
+  return isCount(value) && value < 10_000;
 }
 
 /** Relit la politique venue du serveur. Ce qui n'en a pas la forme est écarté. */
