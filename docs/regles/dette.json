@@ -53,7 +53,7 @@
       "packages/bots/mondes/graine-8.test.ts": 1,
       "packages/bots/mondes/mesures.cjs": 6,
       "packages/bots/mondes/mesures.d.cts": 3,
-      "packages/bots/mondes/saison.ts": 48,
+      "packages/bots/mondes/saison.ts": 37,
       "packages/bots/src/cibles.test.ts": 23,
       "packages/bots/src/day-report.ts": 16,
       "packages/bots/src/deplacements.test.ts": 8,

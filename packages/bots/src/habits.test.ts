@@ -92,8 +92,8 @@ describe("la recherche des rangs (lot 3)", () => {
       resources: { sugar: 1000 * MICRO, bricks: 1000 * MICRO, proteins: 100 * MICRO },
     };
     expect(rankResearchReady(armed)).toBe(true);
-    expect(rankResearchReady({ ...armed, tier: 5 })).toBe(true);
-    expect(rankResearchReady({ ...armed, tier: 4 })).toBe(false);
+    expect(rankResearchReady({ ...armed, tier: 4 })).toBe(true);
+    expect(rankResearchReady({ ...armed, tier: 3 })).toBe(false);
     expect(rankResearchReady({ ...armed, organelles: { ...armed.organelles, reticulum: 0 } })).toBe(
       false,
     );

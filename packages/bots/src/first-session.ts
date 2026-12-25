@@ -18,6 +18,7 @@ import {
   placeOffer,
   plannedLevel,
   questReady,
+  rankResearchOffer,
   visiblePlaces,
 } from "@o27/core";
 import type { PlayerState } from "@o27/core";
@@ -76,6 +77,7 @@ export interface FirstSessionReport {
   readonly longestWithoutWorkSeconds: number;
   /** Plus longue période sans chantier ni filament dehors, sur les vingt premières minutes. */
   readonly longestIdleSeconds: number;
+  readonly rankOrganellesSeconds: number | null;
 }
 
 /** Les vingt premières minutes, celles que mesure le rapport. */
@@ -203,6 +205,7 @@ export function playFirstSession(options: FirstSessionOptions): FirstSessionRepo
   let fabriqueSeconds: number | null = null;
   let fabriqueStock: FirstSessionReport["fabriqueStock"] = null;
   const nucleusSeconds: number[] = [];
+  let rankOrganellesSeconds: number | null = null;
   const waits: Waits = { withoutWork: 0, idle: 0, longestWithoutWork: 0, longestIdle: 0 };
   const arrival: Mutable<ArrivalSeconds> = {
     chests: null,
@@ -236,6 +239,7 @@ export function playFirstSession(options: FirstSessionOptions): FirstSessionRepo
         bricks: Math.floor(state.resources.bricks / MICRO),
       };
     }
+    if (rankResearchOffer(state).blocked === null) rankOrganellesSeconds ??= second;
     countWaits(waits, state, second);
     noteArrival(arrival, state, second);
   }
@@ -246,5 +250,6 @@ export function playFirstSession(options: FirstSessionOptions): FirstSessionRepo
     nucleusSeconds,
     longestWithoutWorkSeconds: waits.longestWithoutWork,
     longestIdleSeconds: waits.longestIdle,
+    rankOrganellesSeconds,
   };
 }

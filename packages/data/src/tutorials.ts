@@ -180,6 +180,11 @@ export const TUTORIALS: readonly Tutorial[] = z.array(TutorialSchema).parse([
   { id: "HeroGrowth", ui: ["heroGrowth"], steps: [at("heroTeam")] },
   { id: "AutoHarvest", ui: ["autoHarvest"], steps: [at("map"), touch("autoHarvest", "cutBack")] },
   {
+    id: "RankTwo",
+    ui: ["rank2Troops"],
+    steps: [at("researchTroops"), touch("rankResearch", "openSheetAction", "rankMissing")],
+  },
+  {
     id: "Attack",
     ui: ["rivals", "raid"],
     steps: [at("rivals"), touch("rival"), touch("raidSend", "rival")],
@@ -192,11 +197,6 @@ export const TUTORIALS: readonly Tutorial[] = z.array(TutorialSchema).parse([
   },
   { id: "Night", ui: ["protections"], steps: [at("defense"), touch("nightSet")] },
   { id: "Report", ui: [], chapter: 5, steps: [at("reports")] },
-  {
-    id: "RankTwo",
-    ui: ["rank2Troops"],
-    steps: [at("researchTroops"), touch("rankResearch", "openSheetAction", "rankMissing")],
-  },
   { id: "Ocean", ui: ["worldMap"], steps: [at("map"), touch("worldOpen", "cutBack")] },
   {
     id: "Deposit",

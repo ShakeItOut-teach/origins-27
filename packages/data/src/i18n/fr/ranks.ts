@@ -16,6 +16,8 @@ export const frRanks = {
   "ranks.path": "Cellules filles de niveau {n} : recherche au {o}",
   "ranks.pathRunning": "Cellules filles de niveau {n} : recherche en cours, {d}",
   "ranks.needDay": "Un organite nécessaire s’ouvre au jour {n}.",
+  "ranks.needHunt":
+    "Un organite nécessaire s’ouvre dès le jour {n}, après une première chasse gagnée.",
   "ranks.done": "Niveau {n} des cellules filles acquis",
   "ranks.doneText": "Ses cellules filles rejoignent la liste des naissances.",
 } as const;

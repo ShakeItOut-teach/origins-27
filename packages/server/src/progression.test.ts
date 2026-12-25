@@ -134,29 +134,29 @@ describe("la recherche des rangs passe par le serveur (lot 3)", () => {
     expect(other).toMatchObject({ status: "done", outcome: { ok: false, error: "researching" } });
   });
 
-  it("au jour 2, dès les rivaux : le Réticulum se bâtit et le niveau 2 se recherche (ADR 0200)", async () => {
-    const early = (state: PlayerState): PlayerState => ({ ...state, tier: 5 });
-    const bare = await ready(early, 1);
+  it("au jour 1, dès les cellules filles : le Réticulum se bâtit et le niveau 2 se recherche (ADR 0200)", async () => {
+    const early = (state: PlayerState): PlayerState => ({ ...state, tier: 4 });
+    const bare = await ready(early, 0);
     const build = { orderId: id(7), order: { type: "build", organelle: "reticulum" } };
     const built = await handleOrder(bare.deps, ALICE, build);
     expect(built).toMatchObject({ status: "done", outcome: { ok: true } });
-    const { deps } = await ready((state) => early(armed(state)), 1);
+    const { deps } = await ready((state) => early(armed(state)), 0);
     const body = { orderId: id(8), order: { type: "researchRank" } };
     const started = await handleOrder(deps, ALICE, body);
     expect(started).toMatchObject({ status: "done", outcome: { ok: true } });
     if (started.status !== "done") throw new Error("réponse attendue");
-    expect(started.state).toMatchObject({ tier: 5, rankResearch: { rank: 2 } });
+    expect(started.state).toMatchObject({ tier: 4, rankResearch: { rank: 2 } });
     const drill = { orderId: id(9), order: { type: "drill", power: "fury" } };
     expect(await handleOrder(deps, ALICE, drill)).toMatchObject({ outcome: { error: "locked" } });
   });
 
-  it("avant les rivaux, le Réticulum et sa recherche restent fermés", async () => {
-    const bare = await ready((state) => ({ ...state, tier: 4 }), 1);
+  it("avant les cellules filles, le Réticulum et sa recherche restent fermés", async () => {
+    const bare = await ready((state) => ({ ...state, tier: 3 }), 0);
     const build = { orderId: id(11), order: { type: "build", organelle: "reticulum" } };
     expect(await handleOrder(bare.deps, ALICE, build)).toMatchObject({
       outcome: { error: "locked" },
     });
-    const { deps } = await ready((state) => ({ ...armed(state), tier: 4 }), 1);
+    const { deps } = await ready((state) => ({ ...armed(state), tier: 3 }), 0);
     const body = { orderId: id(10), order: { type: "researchRank" } };
     expect(await handleOrder(deps, ALICE, body)).toMatchObject({ outcome: { error: "locked" } });
   });

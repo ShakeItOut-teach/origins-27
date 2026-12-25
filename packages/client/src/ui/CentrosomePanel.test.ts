@@ -272,7 +272,7 @@ describe("l'aide « ? » ne parle que de ce qui est ouvert (F-03)", () => {
     expect(early).toContain('data-glyph="stat-attack"');
     expect(early).toMatch(/data-testid="centro-help-upkeep"[^]*?data-icon="upkeep"/);
     expect(early).not.toContain("centro-help-defense");
-    expect(early).not.toContain("centro-help-closed");
+    expect(help({ ...player(true, 4), troopRank: 5 })).not.toContain("centro-help-closed");
     const html = help(player(true));
     expect(html).toContain('data-testid="centro-help-closed"');
     expect(html).toContain("Réticulum");
@@ -467,11 +467,11 @@ describe("les lignes calmes, sous les cases", () => {
   });
 
   it("le chemin vers la recherche s'ouvre avec les niveaux, avant les exercices (ADR 0200, F-03)", () => {
-    expect(panel(player(true, 5))).toContain('data-testid="troops-research"');
-    expect(panel(player(true, 5))).toContain('data-testid="closed-fold"');
-    expect(panel(player(true, 4))).not.toContain('data-testid="troops-research"');
-    expect(panel(player(true, 4))).not.toContain('data-testid="closed-fold"');
-    for (const tier of [5, 7]) {
+    expect(panel(player(true, 4))).toContain('data-testid="troops-research"');
+    expect(panel(player(true, 4))).toContain('data-testid="closed-fold"');
+    expect(panel(player(true, 3))).not.toContain('data-testid="troops-research"');
+    expect(panel(player(true, 3))).not.toContain('data-testid="closed-fold"');
+    for (const tier of [4, 7]) {
       expect(panel(player(true, tier))).toContain("Niveaux des cellules filles");
       expect(panel(player(true, tier))).not.toMatch(/recherche militaire|military research/i);
     }

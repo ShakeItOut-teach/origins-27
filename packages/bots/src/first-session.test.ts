@@ -122,6 +122,15 @@ describe("la première session, au rythme de ce que l'écran montre", () => {
     }
   });
 
+  it("en une heure de jeu sans pause, les organites du niveau 2 ne sont jamais prêts : son tuto attend (ADR 0200)", () => {
+    for (const [seed, worldSeed, slot] of WORLDS) {
+      const options = { seed, worldSeed, slot, harvests: true, tapsWhenShort: 2 };
+      const report = playFirstSession({ ...options, seconds: 60 * 60 });
+      expect(report.rankOrganellesSeconds).toBeNull();
+      expect(report.arrival.hunt).not.toBeNull();
+    }
+  });
+
   it("sans récolte, jamais plus de 3 minutes sans chantier dans les 20 premières minutes", () => {
     // Le prix du Noyau 2 vient du moteur (`levelCost`, ADR 0140) : 120 ATP et 40 lipides.
     for (const [seed, worldSeed, slot] of WORLDS) {

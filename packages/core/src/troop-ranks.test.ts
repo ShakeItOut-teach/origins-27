@@ -182,17 +182,20 @@ describe("les rangs des cellules filles (lot 3)", () => {
     expect(applyOrder(early, order, early.now)).toEqual({ ok: false, error: "locked" });
   });
 
-  it("aucun jour n'est demandé au-delà du palier des rivaux : le jour 2 suffit (ADR 0200)", () => {
+  it("aucun jour n'est demandé : au palier des cellules filles, dès le jour 1 (ADR 0200)", () => {
     const base = player(4, RANKS_TIER);
-    const now = SEASON + DAY_MS + HOUR_MS;
-    const second = { ...base, now, energyAt: now };
-    const going = sent(second);
+    const now = SEASON + HOUR_MS;
+    const first = { ...base, now, energyAt: now };
+    const going = sent(first);
     expect(going.tier).toBe(RANKS_TIER);
-    const done = advance(going, now + rankResearchOffer(second).durationMs).state;
+    const done = advance(going, now + rankResearchOffer(first).durationMs).state;
     expect(done.troopRank).toBe(2);
     const order = { type: "trainTroop", troop: "toxic", count: 1 } as const;
     expect(applyOrder(done, order, done.now).ok).toBe(true);
-    expect(UNLOCKS.find((unlock) => unlock.tier === RANKS_TIER)?.minDay).toBe(2);
+    expect(RANKS_TIER).toBe(orderTier("trainTroop"));
+    for (const unlock of UNLOCKS.filter(({ tier }) => tier <= RANKS_TIER)) {
+      expect(unlock.minDay).toBeNull();
+    }
     expect(applyOrder(done, { type: "drill", power: "fury" }, done.now)).toEqual({
       ok: false,
       error: "locked",

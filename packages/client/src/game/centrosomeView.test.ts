@@ -188,12 +188,22 @@ describe("les anciennes, montrées d'un toucher (C-17)", () => {
 });
 
 describe("l'aide « ? » ne parle que de ce qui est ouvert (F-03)", () => {
-  it("au palier des cellules filles : ni défense, ni cadenas", () => {
+  it("au palier des cellules filles : le cadenas de leurs niveaux, pas la défense", () => {
     const items = helpItems(player(4), NOTHING);
-    expect(items).toEqual(["nursery", "head", "upkeep", "attack", "birth", "cost", "pick"]);
+    expect(closedRanks(player(4)).length).toBeGreaterThan(0);
+    expect(items).toEqual([
+      "nursery",
+      "head",
+      "upkeep",
+      "attack",
+      "birth",
+      "cost",
+      "pick",
+      "closed",
+    ]);
   });
 
-  it("les rivaux ouverts : la défense ; la recherche des niveaux ouverte : le cadenas", () => {
+  it("les rivaux ouverts : la défense en plus ; tous les niveaux acquis : plus de cadenas", () => {
     const open = player(5);
     expect(closedRanks(open).length).toBeGreaterThan(0);
     expect(helpItems(open, NOTHING)).toEqual([
@@ -251,8 +261,8 @@ describe("l'aide suit ce que l'écran montre", () => {
       expect(held.ids.filter((one) => one === id)).toEqual([id]);
     const free = at(4, 20, "hunter");
     expect(free.ids).toContain("levelUp");
-    expect(free.ids).not.toContain("organelle-reticulum");
-    expect(at(5, 20, "hunter").ids).toContain("organelle-reticulum");
+    expect(free.ids).toContain("organelle-reticulum");
+    expect(at(3, 20, "hunter").ids).not.toContain("organelle-reticulum");
     expect(free.ids).not.toContain("proteins");
     for (const { ids } of [held, free]) expect(new Set(ids).size).toBe(ids.length);
   });
@@ -266,6 +276,7 @@ describe("l'aide suit ce que l'écran montre", () => {
       "birth",
       "cost",
       "pick",
+      "closed",
     ]);
   });
 });

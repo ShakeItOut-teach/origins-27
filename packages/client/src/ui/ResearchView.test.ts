@@ -121,7 +121,7 @@ describe("les rubriques d'évolution, leurs aides repliées", () => {
     expect(html).toContain('data-testid="rank-research"');
     expect(html).not.toContain('data-testid="drills"');
     expect(page("troops", player(0))).toContain('data-testid="drills"');
-    for (const tier of [5, 7]) {
+    for (const tier of [4, 7]) {
       const early = page("troops", { ...player(0), tier });
       expect(early).toMatch(/data-testid="page-title">Cellules filles</);
       expect(early).not.toMatch(/recherche militaire|military research/i);
@@ -136,8 +136,8 @@ describe("les rubriques d'évolution, leurs aides repliées", () => {
     const levels = { nursery: 4, reticulum: 4, symbiosome: 4, ribosome: 4 };
     const early: PlayerState = {
       ...base,
-      tier: 5,
-      now: SEASON + DAY_MS,
+      tier: 4,
+      now: SEASON + DAY_MS / 2,
       organelles: { ...base.organelles, ...levels },
       resources: { sugar: 500 * MICRO, bricks: 500 * MICRO, proteins: 500 * MICRO },
     };
@@ -171,8 +171,22 @@ describe("les rubriques d'évolution, leurs aides repliées", () => {
         expect(html).toContain("Un organite nécessaire s’ouvre au jour 9.");
       }
     }
+    expect(page("troops", at(5))).not.toContain("chasse");
     expect(page("troops", at(9))).toContain('data-testid="need-junctions"');
     expect(page("troops", at(9))).not.toContain('data-testid="need-day"');
+  });
+
+  it("avant les rivaux, l'organite que le niveau 3 attend dit son jour et la chasse qui l'ouvre", () => {
+    const early: PlayerState = { ...player(0), tier: 4, troopRank: 2 };
+    const html = page("troops", early);
+    expect(html).not.toMatch(/need-wall|Paroi/);
+    expect(html).toContain(
+      "Un organite nécessaire s’ouvre dès le jour 2, après une première chasse gagnée.",
+    );
+    const later = page("troops", { ...early, tier: 5 });
+    expect(later).toContain('data-testid="need-wall"');
+    expect(later).not.toContain('data-testid="need-day"');
+    expect(page("troops", { ...early, troopRank: 1 })).not.toContain('data-testid="need-day"');
   });
 
   it("gènes : la fiche posée dans la page passe sous la rangée des pages", () => {

@@ -14,6 +14,7 @@ export const enRanks = {
   "ranks.path": "Level {n} daughter cells: research at the {o}",
   "ranks.pathRunning": "Level {n} daughter cells: research under way, {d}",
   "ranks.needDay": "One required organelle opens on day {n}.",
+  "ranks.needHunt": "One required organelle opens from day {n}, after a first hunt won.",
   "ranks.done": "Daughter cell level {n} reached",
   "ranks.doneText": "Its daughter cells join the list of births.",
 } as const;

@@ -59,7 +59,7 @@ describe("le « ? » d'une page où un bâtiment a mené, ouvert (ADR 0188, ADR 
   });
 
   it("avant les exercices, le « ? » du Réticulum dit ses gains et le prix du niveau (ADR 0200)", () => {
-    const early = { ...housed, tier: 5 };
+    const early = { ...housed, tier: 4 };
     const place = { tab: "evolve", rubric: "troops" } as const;
     const html = tabPage(place, "reticulum", early);
     expect(count(html, 'data-testid="legend-open"')).toBe(1);

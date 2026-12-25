@@ -12,13 +12,15 @@ interface Props {
 }
 
 export function RankNeeds({ lang, tier, missing, ...rest }: Props) {
-  const { open, opensOn } = openNeeds(missing, tier);
+  const { open, opensOn, afterHunt } = openNeeds(missing, tier);
   return (
     <>
       <MissingBuildings lang={lang} missing={open} {...rest} />
       {opensOn !== null && (
         <p className="missing-buildings" data-testid="need-day">
-          {fillText(translate(lang, "ranks.needDay"), { n: formatCount(opensOn, lang) })}
+          {fillText(translate(lang, afterHunt ? "ranks.needHunt" : "ranks.needDay"), {
+            n: formatCount(opensOn, lang),
+          })}
         </p>
       )}
     </>

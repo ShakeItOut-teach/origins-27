@@ -170,9 +170,9 @@ describe("les lignées", () => {
 
 describe("les cellules filles de rang 2", () => {
   const two: MutationId[] = ["voracity", "harpoon"];
-  const unhunted = (mutations: readonly MutationId[]): PlayerState => {
+  const unscouted = (mutations: readonly MutationId[]): PlayerState => {
     const state = player(4, mutations);
-    return { ...state, tier: 4, counters: { ...state.counters, huntsWon: 0 } };
+    return { ...state, tier: 3, counters: { ...state.counters, mapHarvests: 0 } };
   };
 
   it("il faut le palier des rangs et le rang 2 recherché, aucun gène (ADR 0112, ADR 0200)", () => {
@@ -183,15 +183,15 @@ describe("les cellules filles de rang 2", () => {
     for (const troop of ["toxic", "guardian", "scout", "carrier"] as const) {
       expect(troopShown(player(8), troop)).toBe(true);
     }
-    expect(troopShown(unhunted(two), "toxic")).toBe(false);
+    expect(troopShown(unscouted(two), "toxic")).toBe(false);
     const order: Order = { type: "trainTroop", troop: "toxic", count: 1 };
     expect(refusal(player(8), order, NOW)).toBeNull();
-    const early = unhunted(two);
+    const early = unscouted(two);
     expect(refusal(early, order, early.now)).toBe("locked");
   });
 
   it("un rang déjà recherché avant le palier : fermée, sans parler de gène (ADR 0112)", () => {
-    const early = { ...unhunted([]), troopRank: 3 };
+    const early = { ...unscouted([]), troopRank: 3 };
     const order: Order = { type: "trainTroop", troop: "toxic", count: 1 };
     expect(troopShown(early, "toxic")).toBe(false);
     expect(refusal(early, order, early.now)).toBe("locked");
