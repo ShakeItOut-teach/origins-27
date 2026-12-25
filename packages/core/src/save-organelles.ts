@@ -22,6 +22,7 @@ export const LATER_BUILDINGS: readonly OrganelleId[] = [
 ];
 
 const FIRST_VERSION_WITH_BUILDINGS = 24;
+const FIRST_VERSION_WITH_SPLICEOSOME = 42;
 const JUNCTIONS: OrganelleId = "junctions";
 
 const FORMER_TIERS: Partial<Readonly<Record<OrganelleId, number>>> = {
@@ -57,6 +58,7 @@ function readLevels(
     if (version < FIRST_VERSION_WITH_BUILDINGS && LATER_BUILDINGS.includes(id)) {
       return migratedLevel(id, tier);
     }
+    if (version < FIRST_VERSION_WITH_SPLICEOSOME && id === "spliceosome") return 0;
     const entry = value[id];
     if (entry === undefined && absent.includes(id)) return 0;
     if (!isCount(entry)) throw new TypeError(`sauvegarde invalide : ${id}`);

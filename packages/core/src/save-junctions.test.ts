@@ -8,6 +8,7 @@ import {
   seasonEndsAt,
   summarizeAbsence,
 } from "./index";
+import { renumbered } from "./save-former.fixture";
 import { SAVE_V24, SAVE_V27 } from "./saves.fixture";
 import { SAVE_V36 } from "./saves-heros.fixture";
 import { SAVE_V40_JUNCTIONS, SAVE_V41 } from "./saves-jonctions.fixture";
@@ -57,7 +58,7 @@ describe("les Jonctions quittent les sauvegardes (ADR 0201)", () => {
       bricks: back.bricks + QUEUED.bricks,
       proteins: 0,
     });
-    expect(read.version).toBe(41);
+    expect(read.version).toBe(42);
     expect(read.organelles.junctions).toBe(0);
     expect(read.presence?.organelles.junctions).toBe(0);
     expect(serializeState(read).match(/"organelle":"junctions"/)).toBeNull();
@@ -94,7 +95,7 @@ describe("les Jonctions quittent les sauvegardes (ADR 0201)", () => {
     const before = raw();
     const after = raw(serializeState(read));
     expect(rest(after)).toEqual(rest(before));
-    expect(after.organelles).toEqual({ ...before.organelles, junctions: 0 });
+    expect(after.organelles).toEqual({ ...before.organelles, junctions: 0, spliceosome: 0 });
   });
 
   it("le bilan du retour ne raconte pas le remboursement comme un gain", () => {
@@ -194,9 +195,9 @@ describe("les Jonctions quittent les sauvegardes (ADR 0201)", () => {
 });
 
 describe("l'exemple figé de la version 41 (B-20)", () => {
-  it("se relit et se réécrit à l'identique, les dons aux deux recherches compris", () => {
+  it("ne gagne que le Spliceosome, à zéro ; les dons aux deux recherches restent", () => {
     const state = deserializeState(SAVE_V41);
-    expect(serializeState(state)).toBe(SAVE_V41);
+    expect(serializeState(state)).toBe(renumbered(SAVE_V41, 41));
     expect(state.alliance?.tech.donations).toBeGreaterThan(0);
     expect(state.alliance?.tech.helping).toBeGreaterThan(0);
     expect(state.organelles.junctions).toBe(0);

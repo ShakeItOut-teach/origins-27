@@ -16,9 +16,10 @@ describe("une partie d'avant, avec un compagnon (ADR 0170, B-20)", () => {
     expect(before.companion).not.toBeNull();
     const after = again(SAVE_V34_COMPANION);
     expect(after).not.toHaveProperty("companion");
-    for (const key of ["resources", "mutations", "heroes", "troops", "organelles", "sorties"]) {
+    for (const key of ["resources", "mutations", "heroes", "troops", "sorties"]) {
       expect(after[key], key).toEqual(before[key]);
     }
+    expect(after.organelles).toEqual({ ...(before.organelles as Raw), spliceosome: 0 });
   });
 
   it("son tuto déjà récompensé est oublié, sans casser la relecture ; un tuto inconnu la casse", () => {

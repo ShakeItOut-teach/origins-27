@@ -11,7 +11,7 @@ describe("l'exemple figé de la version 39 (B-20)", () => {
   it("se relit et se réécrit à l'identique, le portrait et le titre d'APEX compris", () => {
     expect(SAVE_V39).toContain(`${PORTRAIT},${TITLE}`);
     const state = deserializeState(SAVE_V39);
-    expect(state.version).toBe(41);
+    expect(state.version).toBe(42);
     expect(state.portrait).toEqual({
       figure: "heros-mosasaure",
       water: "cobalt",

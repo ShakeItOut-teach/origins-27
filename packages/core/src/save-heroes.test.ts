@@ -1,7 +1,7 @@
 import { HEROES } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { applyOrder, deserializeState, serializeState } from "./index";
-import { renumbered, inVersion41, withoutCounter } from "./save-former.fixture";
+import { renumbered, inVersion42, withoutCounter } from "./save-former.fixture";
 import { SAVE_V35_FED, SAVE_V36, SAVE_V37, SAVE_V38 } from "./saves-heros.fixture";
 
 type Raw = Record<string, unknown>;
@@ -53,8 +53,8 @@ describe("les héros d'une partie de la version 35 (ADR 0173, B-20)", () => {
   it("rien d'autre ne change, et la partie se réécrit dans la version neuve", () => {
     const before = parsed(SAVE_V35_FED);
     const after = parsed(serializeState(deserializeState(SAVE_V35_FED)));
-    expect([before.version, after.version]).toEqual([35, 41]);
-    const former = parsed(inVersion41(SAVE_V35_FED));
+    expect([before.version, after.version]).toEqual([35, 42]);
+    const former = parsed(inVersion42(SAVE_V35_FED));
     expect(without(after, "heroes", "version")).toEqual(without(former, "heroes", "version"));
   });
 

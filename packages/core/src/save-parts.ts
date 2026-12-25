@@ -19,6 +19,7 @@ import {
 } from "@o27/data";
 import type { EvolutionId, PigmentId, TroopId, TutorialId, UndoTarget } from "@o27/data";
 import { PATH_TROOPS } from "./paths";
+import { readSplicing, writeSplicing } from "./save-splicing";
 import { readTrainingQueue, writeTrainingQueue } from "./save-births";
 import { isCount, isRecord, readCounts } from "./save-guards";
 import { readIncoming, writeIncoming } from "./save-incoming";
@@ -91,6 +92,7 @@ type Extras = Pick<
   | "undo"
   | "presence"
   | "trainingQueue"
+  | "splicing"
   | "incoming"
   | "troopRank"
   | "rankResearch"
@@ -113,6 +115,7 @@ export function writeExtras(state: PlayerState): Partial<Extras> {
     ...(state.undo === null ? {} : { undo: { ...state.undo, paid: { ...state.undo.paid } } }),
     ...(state.presence === null ? {} : { presence: writePresence(state.presence) }),
     ...writeTrainingQueue(state),
+    ...writeSplicing(state),
     ...writeIncoming(state),
     ...writeRanks(state),
     ...writeHeroes(state),
@@ -146,6 +149,7 @@ export function readExtras(raw: Readonly<Record<string, unknown>>): Extras {
     undo: readUndo(raw),
     presence: readPresence(raw),
     trainingQueue: readTrainingQueue(raw),
+    splicing: readSplicing(raw),
     incoming: readIncoming(raw),
     ...readRanks(raw),
     ...readHeroes(raw),
