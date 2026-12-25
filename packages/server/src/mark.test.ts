@@ -1,7 +1,7 @@
 // La marque brouillée de l'adresse IP (tâche R-142b, ADR 0054, section 5) : ce qu'en fait le
 // serveur, et ce qu'il n'en fait jamais (la garder, la journaliser, la renvoyer au joueur).
-import { DAY_MS } from "@o27/core";
-import { CHEAT } from "@o27/data";
+import { DAY_MS, createPlayer, serializeState } from "@o27/core";
+import { CHEAT, elementTier } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { createFakeAuth, createFakeDb } from "./fake-db";
 import { addressFrom, markOf } from "./mark";
@@ -170,6 +170,39 @@ describe("/etat garde la marque du jour", () => {
     broken.db.breakDown("noter_marque", new Error("coupure"));
     expect((await broken.visit("etat", ADDRESS)).status).toBe(200);
     expect(broken.logs).toHaveLength(1);
+  });
+
+  describe("au palier des amis", () => {
+    const withFriends = () => {
+      const t = setup(KEY);
+      const born = createPlayer(7, START, NOW, { worldSeed: 27, slot: 3 });
+      const played = serializeState({ ...born, tier: elementTier("friends") });
+      const etat = JSON.parse(played) as unknown;
+      t.db.table("etats_joueur", () => ({ data: { etat, version: 0 }, error: null }));
+      t.db.answer("compter_amis", () => null);
+      return t;
+    };
+
+    it("la marque de la visite est écrite avant de compter les amis", async () => {
+      const t = withFriends();
+      const before: string[] = [];
+      t.db.answer("noter_marque", () => {
+        before.push(...t.db.calls.map((call) => call.name));
+        return null;
+      });
+      expect((await t.visit("etat", ADDRESS)).status).toBe(200);
+      expect(before).toContain("noter_marque");
+      expect(before).not.toContain("compter_amis");
+      expect(t.db.argsOf("compter_amis")).toHaveLength(1);
+    });
+
+    it("une marque en panne n'empêche pas de compter les amis", async () => {
+      const t = withFriends();
+      t.db.fail("noter_marque", { code: "XX000" });
+      expect((await t.visit("etat", ADDRESS)).status).toBe(200);
+      expect(t.db.argsOf("compter_amis")).toHaveLength(1);
+      expect(t.logs).toEqual([{ code: "XX000" }]);
+    });
   });
 
   it("un calcul de marque qui échoue ne coûte pas la visite ; l'erreur est journalisée", async () => {

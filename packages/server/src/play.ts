@@ -4,14 +4,14 @@
  * visite porte aussi la sanction que le joueur n'a pas encore vue (`sanction`, R-142d).
  */
 import { humanCard } from "@o27/core";
-import { CHEAT, FRIENDS, FRIEND_ARRIVAL_GESTURES } from "@o27/data";
+import { CHEAT, FRIEND_ARRIVAL_GESTURES } from "@o27/data";
 import type { GameEvent, PlayerState } from "@o27/core";
 import type { FriendArrival } from "@o27/data";
 import { dayOf, describeOrder, describeReturn, describeTake, describeVisit } from "./community";
 import type { FeedbackDeps } from "./community";
 import { freezeFirst } from "./freeze";
 import type { FreezeDeps } from "./freeze";
-import { countFriends, friendChestMeasure, noteFriendCount } from "./friendChests";
+import { FRIENDS_TIER, countFriends, friendChestMeasure, noteFriendCount } from "./friendChests";
 import type { CountDeps } from "./friendChests";
 import { friendCodeOf } from "./friends";
 import { json, STATUS } from "./http";
@@ -123,6 +123,16 @@ async function noteMark(deps: PlayDeps, playerId: string, mark: string): Promise
   }
 }
 
+async function markThenCount(
+  deps: PlayDeps,
+  playerId: string,
+  mark: string | null,
+  tier: number,
+): Promise<void> {
+  if (mark !== null) await noteMark(deps, playerId, mark);
+  if (tier >= FRIENDS_TIER) await countFriends(deps, deps.seasonId, playerId);
+}
+
 /**
  * Après la fermeture (R-139), un lot de parties est figé d'abord, puis la clôture avance d'un
  * pas : un monde compté, le podium qui avance, ou un lot de rangs de la saison.
@@ -160,11 +170,8 @@ export async function playState(
     // La marque et la sanction à voir, en même temps : une marque ne fait jamais partir de
     // sanction (seulement un signalement, que le gardien regarde).
     const [, sanction] = await Promise.all([
-      mark === null ? undefined : noteMark(deps, playerId, mark),
+      markThenCount(deps, playerId, mark, reply.state.tier),
       pendingSanction(deps, playerId, deps.seasonId),
-      reply.state.tier < FRIENDS.countTier
-        ? undefined
-        : countFriends(deps, deps.seasonId, playerId),
     ]);
     showCard(deps, playerId, reply.state);
     // Les prochains instants à prévenir sur le téléphone (QV-20) ; rien sans appareil abonné.

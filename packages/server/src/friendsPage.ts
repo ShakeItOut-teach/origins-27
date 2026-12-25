@@ -10,7 +10,7 @@ import {
 } from "@o27/data";
 import type { FriendsRequest, Portrait } from "@o27/data";
 import { isCount, isRecord, mustCall, unreadable } from "./db";
-import { countFriends } from "./friendChests";
+import { FRIENDS_TIER, countFriends } from "./friendChests";
 import type { CountDeps } from "./friendChests";
 import { json, serverError, STATUS } from "./http";
 import type { GameResponse } from "./http";
@@ -59,7 +59,6 @@ type Row = Readonly<Record<string, unknown>>;
 
 const CODE_TRIES = 5;
 
-const FRIENDS_TIER = elementTier("friends");
 const MAP_TIER = elementTier("worldMap");
 
 const NEWS_KINDS: ReadonlyMap<string, NewsKind> = new Map([

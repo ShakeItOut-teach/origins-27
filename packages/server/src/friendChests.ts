@@ -1,4 +1,4 @@
-import { GESTURE_MAX } from "@o27/data";
+import { GESTURE_MAX, elementTier } from "@o27/data";
 import type { FriendChestGesture } from "@o27/data";
 import { acceptedOrder } from "./acceptedOrder";
 import { dayOf } from "./community";
@@ -8,6 +8,8 @@ import type { FriendCount } from "./friendCount";
 import { noteGestures } from "./notes";
 import type { NoteDeps } from "./notes";
 import type { OrderReply } from "./service";
+
+export const FRIENDS_TIER = elementTier("friends");
 
 export type CountDeps = NoteDeps & { readonly clock: () => number };
 
