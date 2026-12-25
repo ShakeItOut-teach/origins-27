@@ -5717,6 +5717,107 @@ $$;
 set local enable_seqscan = on;
 delete from public.demenagements;
 
+insert into auth.users (id, is_anonymous) values
+  ('00000000-0000-4000-8000-00000ab00001', true),
+  ('00000000-0000-4000-8000-00000ab00002', true),
+  ('00000000-0000-4000-8000-00000ab00003', true),
+  ('00000000-0000-4000-8000-00000ab00011', false),
+  ('00000000-0000-4000-8000-00000ab00012', false),
+  ('00000000-0000-4000-8000-00000ab00013', false);
+
+insert into public.planches (joueur, saison, planche) values
+  ('00000000-0000-4000-8000-00000ab00011', 1000, '{"lineage":"stegosaur"}');
+
+do $$
+declare
+  sans_titre constant uuid := '00000000-0000-4000-8000-00000ab00001';
+  titre constant uuid := '00000000-0000-4000-8000-00000ab00002';
+  pas_lu constant uuid := '00000000-0000-4000-8000-00000ab00003';
+  compte_apex constant uuid := '00000000-0000-4000-8000-00000ab00011';
+  compte_titre constant uuid := '00000000-0000-4000-8000-00000ab00012';
+  compte_neuf constant uuid := '00000000-0000-4000-8000-00000ab00013';
+  la_saison bigint;
+  rendu boolean;
+  lu jsonb;
+begin
+  select id into strict la_saison from public.saisons order by debut desc limit 1;
+  perform public.enregistrer(sans_titre, la_saison, 0,
+    '{"counters":{"harvests":3},"portrait":{"figure":"cell","water":"ochre","outline":"cilia"},"apexTitle":"none"}',
+    null, null);
+  perform public.enregistrer(titre, la_saison, 0,
+    '{"counters":{"harvests":4},"apexTitle":"pterosaur"}', null, null);
+  perform public.enregistrer(pas_lu, la_saison, 0, '{"counters":{"harvests":5}}', null, null);
+
+  rendu := public.transferer(sans_titre, compte_apex);
+  if rendu is distinct from true then
+    raise exception 'ECHEC : la partie sans titre d''APEX n''est pas transférée : %', rendu;
+  end if;
+  lu := (select e.etat from public.etats_joueur e where e.joueur = compte_apex);
+  if lu is distinct from '{"counters":{"harvests":3},"portrait":{"figure":"cell","water":"ochre","outline":"cilia"}}'::jsonb then
+    raise exception 'ECHEC : le titre d''APEX n''est pas à relire après le transfert, ou autre chose a bougé : %', lu;
+  end if;
+  if (select e.version from public.etats_joueur e where e.joueur = compte_apex) is distinct from 2 then
+    raise exception 'ECHEC : le transfert n''a pas relevé la version de la partie';
+  end if;
+
+  rendu := public.transferer(titre, compte_titre);
+  if rendu is distinct from true then
+    raise exception 'ECHEC : la partie au titre d''APEX n''est pas transférée : %', rendu;
+  end if;
+  lu := (select e.etat from public.etats_joueur e where e.joueur = compte_titre);
+  if lu is distinct from '{"counters":{"harvests":4},"apexTitle":"pterosaur"}'::jsonb then
+    raise exception 'ECHEC : le titre d''APEX n''a pas suivi la partie : %', lu;
+  end if;
+
+  rendu := public.transferer(pas_lu, compte_neuf);
+  if rendu is distinct from true then
+    raise exception 'ECHEC : la partie au titre pas encore lu n''est pas transférée : %', rendu;
+  end if;
+  lu := (select e.etat from public.etats_joueur e where e.joueur = compte_neuf);
+  if lu is distinct from '{"counters":{"harvests":5}}'::jsonb then
+    raise exception 'ECHEC : une partie sans titre lu a changé pendant le transfert : %', lu;
+  end if;
+end;
+$$;
+
+set local role service_role;
+do $$
+begin
+  if (select p.planche ->> 'lineage' from public.planches p
+      where p.joueur = '00000000-0000-4000-8000-00000ab00011' and p.saison = 1000)
+    is distinct from 'stegosaur' then
+    raise exception 'ECHEC : le serveur ne lit pas la planche du compte d''arrivée';
+  end if;
+end;
+$$;
+
+set local role authenticated;
+do $$
+begin
+  begin
+    perform public.transferer('00000000-0000-4000-8000-00000ab00001',
+      '00000000-0000-4000-8000-00000ab00011');
+    raise exception 'ECHEC : un joueur déplace une partie lui-même';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform 1 from public.planches;
+    raise exception 'ECHEC : un joueur lit les planches';
+  exception when insufficient_privilege then null;
+  end;
+end;
+$$;
+reset role;
+
+delete from auth.users where id in (
+  '00000000-0000-4000-8000-00000ab00001',
+  '00000000-0000-4000-8000-00000ab00002',
+  '00000000-0000-4000-8000-00000ab00003',
+  '00000000-0000-4000-8000-00000ab00011',
+  '00000000-0000-4000-8000-00000ab00012',
+  '00000000-0000-4000-8000-00000ab00013'
+);
+
 -- 9. Suppression d'un compte : tout ce qui est au joueur s'en va ; son avis reste, sans lui.
 reset role;
 do $$
