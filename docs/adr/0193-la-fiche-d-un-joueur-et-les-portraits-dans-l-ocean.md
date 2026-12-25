@@ -61,30 +61,42 @@ toute première ouverture du classement, une courte attente peut se voir ; la fi
 
 L'océan, à 375 × 812, 500 vrais joueurs qui ont tous un portrait, version compilée. À la vitesse de l'ordinateur, aucun geste
 ne ralentit : 95 images sur 100 viennent en 6,5 ms au plus, avant comme après. Processeur ralenti quatre fois, médiane de six
-passages alternés, avant puis après :
+passages alternés, travail du navigateur pour un geste :
 
-| Geste           | Image médiane | 95 images sur 100 sous | Travail du navigateur |
-| --------------- | ------------- | ---------------------- | --------------------- |
-| ouvrir la carte | 5,9 puis 5,9  | 16,8 puis 16,9 ms      | 1 524 puis 1 658 ms   |
-| glisser         | 5,9 puis 5,9  | 6,5 puis 11,5          | 1 418 puis 1 778      |
-| s'éloigner      | 6 puis 6,1    | 29,1 puis 40,5         | 1 003 puis 1 320      |
-| glisser de loin | 5,7 puis 5,9  | 6,6 puis 11,6          | 1 697 puis 2 356      |
-| se rapprocher   | 6 puis 6      | 17,1 puis 23           | 736 puis 822          |
+| Geste           | Sans portrait | Avec les portraits | Avec le correctif du zoom | 95 images sur 100 sous (dans le même ordre) |
+| --------------- | ------------- | ------------------ | ------------------------- | ------------------------------------------- |
+| s'éloigner      | 1 887 ms      | 2 603 ms           | **1 908 ms**              | 51,1, 62,9 puis 57,8 ms                     |
+| se rapprocher   | 1 402         | 1 731              | **1 293**                 | 34,1, 39,9 puis 23,5                        |
+| glisser         | 1 999         | 2 219              | 2 305                     | 6,5, 6,6 puis 7,5                           |
+| glisser de loin | 2 098         | 2 148              | 2 062                     | 6,5, 6,6 puis 6,5                           |
 
-L'image courante ne ralentit pas, mais le navigateur travaille plus : 32 % en s'éloignant, 39 % en glissant de loin. Les images
-les plus lentes d'un zoom perdent une dizaine de millisecondes.
+D'un passage à l'autre, une même version varie de plus d'un dixième : les écarts des deux glissements sont du bruit.
 
-Essayé puis retiré, parce que la revue demandait moins de 5 % sur ces deux gestes :
+**Ces chiffres remplacent ceux d'une première mesure**, qui annonçait 39 % de travail en plus en glissant de loin. Elle était
+faussée : la partie d'essai n'avait jamais récolté, et la bulle d'aide du premier toucher, sous la carte, respirait encore.
+Elle obligeait le navigateur à tout recomposer à chaque image, ce qui n'arrive plus à un joueur après sa première récolte.
 
-- **le petit portrait fabriqué une fois en image, tête comprise, et gardé en mémoire** : le surcroît descend à 22 % et 14 % ;
+Essayé puis retiré, les trois premiers mesurés avec ce premier banc :
+
+- **le petit portrait fabriqué une fois en image, tête comprise, et gardé en mémoire** : moins de travail, mais pas d'image
+  plus rapide, et une fabrique de plus à entretenir ;
 - **le même, peint sur une petite toile** : pire, chaque toile devient un calque de plus ;
-- **un calque par portrait**, et **arrêter au bord du portrait la variable qui porte le zoom** : aucun gain sur les images.
+- **un calque par portrait** : aucun gain sur les images ;
+- **le reflet du portrait sans transparence de groupe** et **le portrait sans découpe** : un peu moins de travail en glissant
+  de loin, aucune image plus rapide.
 
 Le propriétaire a essayé l'océan plein sur son téléphone. Question du 25/12/2026 : la carte suit-elle votre doigt ou
 saccade-t-elle ? Sa réponse, mot pour mot : « C'est fluide sur la carte même s'il pourrait être un tout petit peu mieux ».
 
 Ce qu'elle tranche : la carte est acceptée avec ses portraits. Un petit gain reste à chercher, sans rien changer à ce qu'on
 voit.
+
+**Le gain trouvé est sur le zoom.** Pendant un zoom, la carte réécrit à chaque image la taille d'une case (`--cell`), et chaque
+morceau de chaque portrait en héritait, alors que seule la place du repère s'en sert. Une règle de `MapView.css` l'arrête
+désormais au premier enfant du repère : 4 fois moins d'éléments recalculés en s'éloignant (17 992 puis 4 081), un quart de
+travail en moins, et le zoom ne coûte plus davantage qu'avant les portraits. L'image est la même, comparée à neuf crans de
+zoom sur téléphone et sur ordinateur. Tout ce qui se place par sa case doit donc rester posé à même la couche de la carte ;
+`MapView.test.ts` garde les deux. Le glissement tenait déjà son rythme : rien n'y a été changé.
 
 ## Mesures (C-17)
 

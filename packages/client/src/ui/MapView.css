@@ -67,6 +67,10 @@
   will-change: transform;
 }
 
+.map-layer > * > * {
+  --cell: 0px;
+}
+
 .map-spot,
 .map-dot,
 .map-home,
