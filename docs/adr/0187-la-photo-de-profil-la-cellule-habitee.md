@@ -89,3 +89,41 @@ l'ADR 0115.
 - Le titre d'APEX attend le passage à la saison suivante, qui n'est pas construit, et une relance qui garde `planches`. Rien de cela n'est écrit par cette branche.
 - Un site ouvert pendant la mise en ligne ignore les portraits (`core/src/crowd.ts`, `readCard`).
 - De petites têtes de héros et d'APEX sont à fabriquer, chargées à la demande : le premier chargement ne grandit pas.
+
+## Ce qui est construit : les données (branche `portrait-donnees`, 25/12/2026)
+
+Aucun écran de joueur : la photo se choisit et circule, rien ne la dessine encore.
+
+- **Les mots** (`data/src/portrait.ts`) : 24 figures, 7 eaux, 4 contours. L'APEX s'écrit par sa lignée (`stegosaur`…),
+  pas par un mot « apex » : les autres doivent savoir quel animal dessiner, sans lire le titre. Le seuil de la
+  cuirasse, dix attaques repoussées, vient de la question 3 ; il ne change aucun combat.
+- **L'ordre `choosePortrait`** porte toujours les trois mots. Un seul mot pas gagné refuse tout l'ordre, avec un refus
+  à lui, `notEarned` : le choix d'avant reste entier.
+- **La partie, version 39** : `portrait` (absent : pas choisi) et `apexTitle` (absent : pas encore lu ; `none` : lu,
+  aucun ; sinon la lignée). Un mot inconnu dans une partie est refusé, comme tout le reste (B-20) ; dans une vitrine, il
+  donne la cellule, et seulement pour lui.
+- **Sans choix**, l'APEX se voit dans l'eau de nuit, avec ses fougères. Un titre lu ne remplace jamais un choix déjà fait.
+- **La vitrine** gagne `portrait` et ses trois mots : 66 octets pour une cellule, 84 au plus long mesuré. Jamais
+  `apexTitle`. Une ligne de classement gagne `slot` et `portrait` ; un organisme simulé y a la cellule ordinaire.
+- **Les mesures** : les portraits changés se comptent comme tout ordre accepté ; la figure, l'eau et le contour vont dans
+  `noter_gestes`, écrits par le serveur (`server/src/portraitMeasure.ts`), et se lisent en trois listes sur l'écran du
+  gardien. Elles reprennent les noms des héros, des lignées et des pigments, sans texte en double.
+- **Le poids** : 369,8 Ko au premier chargement, contre 368,6 avant (plafond 375).
+
+### Quand le titre d'APEX est lu
+
+`server/src/apexTitle.ts` cherche la saison juste avant dans `saisons`, puis la planche du joueur : deux lectures par
+clé ou par index, en même temps que la foule. À la naissance de la partie, puis à chaque visite tant qu'il n'est pas
+connu ; jamais à un ordre d'une partie déjà née, ni après la fermeture.
+
+- **Une planche sans lignée ne veut pas dire « aucun »** : elle a pu être écrite par une visite, avant que la clôture
+  fige la partie. Le serveur ne conclut « aucun » que 30 jours après la fin de la saison d'avant
+  (`SEASON_CLOSING.keepDays`), le moment où la clôture cesse de figer.
+- **Ce que cela coûte** : une saison dure 27 jours. Un joueur sans titre garde donc ces deux lectures à chaque visite
+  presque toute la saison. Le nombre reste fixe (B-12).
+- **Écarté** : lire `podiums.pret_le` pour conclure plus tôt. Le serveur n'a pas de droit écrit sur cette table ; le lui
+  donner est un choix pour le passage de saison, qui saura aussi dire quand une clôture est finie.
+- **Une panne** va au journal, le titre reste à lire, la visite répond.
+
+`transferer` (`20261225000001_relire_le_titre_d_apex.sql`) enlève `none` de la partie déplacée ; une lignée et un titre
+pas encore lu la suivent tels quels.
