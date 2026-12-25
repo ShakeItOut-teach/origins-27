@@ -5,6 +5,10 @@
  * Tout ce qui revient de la base est `unknown` : on le vérifie avant de s'en servir (règle C-01).
  */
 
+import { isCount, isRecord } from "@o27/core";
+
+export { isCount, isRecord };
+
 /** La réponse de la base : une valeur, ou une erreur (`null` quand tout va bien). */
 export interface DbResult {
   readonly data: unknown;
@@ -39,14 +43,6 @@ export interface Account {
   readonly id: string;
   /** Un compte sans e-mail, créé à la première visite. */
   readonly anonymous: boolean;
-}
-
-export function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
-export function isCount(value: unknown): value is number {
-  return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
 }
 
 /** Le compte d'une réponse de `getUser`, ou `null` si le jeton n'a pas été reconnu. */
