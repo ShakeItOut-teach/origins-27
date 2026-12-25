@@ -15,6 +15,7 @@ import type { ComponentProps } from "react";
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { App } from "../App";
 import { cellScene } from "../cell/scene";
+import { profileTab, settingsTab } from "../game/accountTabParts";
 import { preload } from "../game/lazyPart";
 import { seasonClosed } from "../game/season-close";
 import { translate } from "../game/text";
@@ -36,7 +37,12 @@ export function SeasonGate(props: Props) {
   const { store } = game;
   const state = useSyncExternalStore(store.subscribe, store.getState);
   useEffect(() => store.start(), [store]);
-  useEffect(() => preload(accountSheet), []);
+  useEffect(() => {
+    const stops = [preload(accountSheet), preload(profileTab), preload(settingsTab)];
+    return () => {
+      for (const stop of stops) stop();
+    };
+  }, []);
   return store.isReady() && seasonClosed(state) ? (
     <Closed {...game} clock={clock} state={state} />
   ) : (

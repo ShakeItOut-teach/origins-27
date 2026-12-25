@@ -1,9 +1,10 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { PANEL_TITLE } from "../game/accountPanels";
 import type { AccountPanel, AccountTab } from "../game/accountPanels";
+import { settingsTab } from "../game/accountTabParts";
 import { noteGesture } from "../game/gestures";
 import { translate } from "../game/text";
-import { ProfileTab, SettingsTab, settingsTab } from "./AccountTabs";
+import { ProfileTab, SettingsTab } from "./AccountTabs";
 import { Dialog } from "./Dialog";
 import { GlyphClose } from "./GlyphClose";
 import { PageTabs } from "./PageTabs";

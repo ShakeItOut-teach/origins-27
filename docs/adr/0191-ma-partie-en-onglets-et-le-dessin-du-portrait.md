@@ -77,7 +77,9 @@ S'ajoutent, sans rien de personnel : `profileOpen`, `settingsOpen`, `portraitLoc
 ## Conséquences
 
 - Le premier chargement ne reçoit que le bouton, les mots et les noms des mesures. L'écran, le dessin
-  et les têtes viennent à la demande ; `firstLoad.test.ts` le garde. Mesuré : 372,5 Ko de code contre 371,6 avant
+  et les têtes viennent à la demande ; `firstLoad.test.ts` le garde. Les deux onglets se préparent avec la fiche,
+  quatre secondes après l'ouverture du jeu : sans réseau ensuite, « Ma partie » s'ouvre encore (ADR 0183).
+  « Nouveautés » vient avec Réglages. Mesuré : 372,5 Ko de code contre 371,6 avant
   (plafond 375), 18,6 Ko de styles contre 18,4 (plafond 20).
 - Le dessin sert tel quel aux branches 4 et 13 : il ne reçoit que des mots, une teinte et une place.
 - Un déménagement (`migrate`) ne doit pas changer la place `slot` d'un joueur, sinon sa membrane change :
