@@ -225,8 +225,9 @@ protéines, durée de naissance, sorte de proie contre laquelle elle compte doub
 | Éclaireuse `scout`                           | 3    | 1    | 2      | 2     | 80 / 30 / 4 | 50 s  | `fleeing`    |
 | Porteuse `carrier`                           | 1    | 2    | 6      | 2     | 70 / 50 / 2 | 60 s  | personne     |
 
-Elles s'ouvrent au jour 4, un jour avant les troupes de rang 2 à gènes (palier 8,
-`unlocks.ts`). Le jour 4 donne donc enfin une troupe neuve.
+Elles s'ouvrent au jour 4. Les cellules filles de niveau 2 s'ouvrent dès le palier 4, sans
+aucun jour (ADR 0200), selon les organites et la recherche du joueur : la fourche ne donne donc plus
+forcément sa première troupe neuve.
 
 ### Rang 3 — fourche 2 (palier 9, jour 9)
 
@@ -241,8 +242,8 @@ Elles s'ouvrent au jour 4, un jour avant les troupes de rang 2 à gènes (palier
 | Salpe `salp`                                | 2    | 5    | 14     | 3     | 180 / 140 / 8  | 150 s | personne     |
 
 Elles s'ouvrent au jour 9, avec la branche. Les troupes de rang 3 à gènes ne s'ouvrent plus au
-jour 13 (palier 10) : depuis le lot 3 (ADR 0104, décision 6B ; ADR 0106, 0108), elles sont du
-palier 8 et viennent avec le niveau 3 des cellules filles, recherché au Réticulum
+jour 13 (palier 10) : depuis le lot 3 (ADR 0104, décision 6B ; ADR 0106, 0108, 0200), elles sont
+du palier 4 et viennent avec le niveau 3 des cellules filles, recherché au Réticulum
 (`TROOP_RANKS`, `packages/data/src/progression.ts`). Selon ses organites, un joueur peut l'avoir
 avant le jour 9 ; la troupe de la perception n'est alors plus la seule de rang 3. Le risque d'une
 puissance un peu plus haute entre les jours 9 et 13 (partie 15) ne dépend plus de la date.

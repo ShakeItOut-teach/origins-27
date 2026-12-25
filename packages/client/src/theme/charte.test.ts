@@ -80,18 +80,25 @@ describe("la charte dans le code du client (docs/identite/charte.md, partie 13)"
 
   it("G-05 : les gravures d'une fiche d'envoi ont les tailles écrites pour elle", () => {
     const sizes = ["ui/SendSheet.css", "ui/PartyPicker.css"].flatMap((path) =>
-      [...sheet(path).matchAll(/ img \{\s*width: (\d+)px;\s*height: (\d+)px;/g)].map(
+      [...sheet(path).matchAll(/ (?:img|\.cut-art) \{\s*width: (\d+)px;\s*height: (\d+)px;/g)].map(
         ([, width, height]) => `${width ?? ""}x${height ?? ""}`,
       ),
     );
     expect(sizes).toEqual(["88x88", "40x40", "36x36"]);
   });
 
+  it("G-05 : la fiche d'un joueur et le classement ont les tailles écrites pour un portrait", () => {
+    const sizes = ["ui/PlayerSheet.css", "ui/RankingSheet.css"].map(
+      (path) => /-face \{\s*width: (\d+px);\s*height: \1;/.exec(sheet(path))?.[1],
+    );
+    expect(sizes).toEqual(["140px", "40px"]);
+  });
+
   it("sur une ligne de cellule fille, l'anneau du curseur reste sur sa piste", () => {
     const css = sheet("ui/TroopSlider.css");
-    expect(css).toMatch(/\.is-line \.troop-slider-range:focus-visible \{\s*outline: 0;/);
+    expect(css).toMatch(/\.is-line \.slider-track-range:focus-visible \{\s*outline: 0;/);
     expect(css).toMatch(
-      /\.is-line \.troop-slider-track:has\(\.troop-slider-range:focus-visible\) \{[^}]*outline: 2px solid var\(--accent\);\s*outline-offset: -2px;/,
+      /\.is-line \.slider-track:has\(\.slider-track-range:focus-visible\) \{[^}]*outline: 2px solid var\(--accent\);\s*outline-offset: -2px;/,
     );
   });
 });

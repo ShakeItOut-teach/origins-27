@@ -180,6 +180,11 @@ export const TUTORIALS: readonly Tutorial[] = z.array(TutorialSchema).parse([
   { id: "HeroGrowth", ui: ["heroGrowth"], steps: [at("heroTeam")] },
   { id: "AutoHarvest", ui: ["autoHarvest"], steps: [at("map"), touch("autoHarvest", "cutBack")] },
   {
+    id: "RankTwo",
+    ui: ["rank2Troops"],
+    steps: [at("researchTroops"), touch("rankResearch", "openSheetAction", "rankMissing")],
+  },
+  {
     id: "Attack",
     ui: ["rivals", "raid"],
     steps: [at("rivals"), touch("rival"), touch("raidSend", "rival")],
@@ -221,14 +226,6 @@ export const TUTORIALS: readonly Tutorial[] = z.array(TutorialSchema).parse([
     ],
   },
   { id: "Genes", ui: ["genome"], steps: [at("researchGenes")] },
-  {
-    id: "RankTwo",
-    ui: ["rank2Troops"],
-    // Le niveau se recherche au Réticulum (lot 3) : sans ses organites, le refus du bloc des
-    // niveaux les nomme, chacun en lien vers sa fiche, qui le monte ; puis le bouton s'allume.
-    // Pas le refus de la fiche d'un pouvoir, juste au-dessus : son propre repère.
-    steps: [at("researchTroops"), touch("rankResearch", "openSheetAction", "rankMissing")],
-  },
   {
     id: "Drill",
     ui: ["militaryResearch"],

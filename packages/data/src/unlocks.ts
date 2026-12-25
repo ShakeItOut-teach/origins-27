@@ -64,7 +64,16 @@ export const UNLOCKS: readonly Unlock[] = z.array(UnlockSchema).parse([
     tier: 4,
     condition: { counter: "mapHarvests", atLeast: 5 },
     minDay: null,
-    ui: ["troops", "hunt", "stock", "dailyQuests", "autoHarvest", "heroGrowth", "friends"],
+    ui: [
+      "troops",
+      "hunt",
+      "stock",
+      "dailyQuests",
+      "autoHarvest",
+      "heroGrowth",
+      "friends",
+      "rank2Troops",
+    ],
     orders: [
       "trainTroop",
       "sendHunt",
@@ -76,6 +85,7 @@ export const UNLOCKS: readonly Unlock[] = z.array(UnlockSchema).parse([
       "setAutoHarvest",
       "starUpHero",
       "devourHero",
+      "researchRank",
     ],
   },
   {
@@ -105,8 +115,8 @@ export const UNLOCKS: readonly Unlock[] = z.array(UnlockSchema).parse([
     tier: 8,
     condition: null,
     minDay: 5,
-    ui: ["genome", "rank2Troops", "militaryResearch"],
-    orders: ["drill", "researchRank"],
+    ui: ["genome", "militaryResearch"],
+    orders: ["drill"],
   },
   {
     tier: 9,

@@ -4,6 +4,7 @@ import { ZONE_COUNT, cellIn, oceanOrganisms, organismHue } from "./ocean";
 import type { OceanOrganism } from "./ocean";
 import { WORLD_PLACES } from "./places";
 import type { HumanCard, PlayerState } from "./types";
+import { seasonDay } from "./unlock";
 
 let seenKey = "";
 let seen: readonly OceanOrganism[] = [];
@@ -41,4 +42,8 @@ export function seenOrganisms(state: PlayerState, day: number): readonly OceanOr
   seen = [...settled, ...guestsSeen(state.worldSeed, humans)];
   seenKey = key;
   return seen;
+}
+
+export function seenOrganism(state: PlayerState, slot: number): OceanOrganism | undefined {
+  return seenOrganisms(state, seasonDay(state, state.now)).find((one) => one.slot === slot);
 }

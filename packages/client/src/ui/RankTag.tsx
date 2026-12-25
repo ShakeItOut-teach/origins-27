@@ -1,6 +1,12 @@
 import "./TroopGlyph.css";
 
-export function RankTag({ rank, voice }: { readonly rank: number; readonly voice?: string }) {
+interface Props {
+  readonly rank: number;
+  readonly voice?: string;
+  readonly text?: string;
+}
+
+export function RankTag({ rank, voice, text }: Props) {
   return (
     <span
       className={`troop-rank is-rank-${String(rank)}`}
@@ -8,7 +14,7 @@ export function RankTag({ rank, voice }: { readonly rank: number; readonly voice
       aria-label={voice}
       data-testid="troop-rank"
     >
-      {rank}
+      {text ?? rank}
     </span>
   );
 }

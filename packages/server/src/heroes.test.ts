@@ -174,7 +174,7 @@ describe("les ordres des héros passent par le serveur (ADR 0135)", () => {
     expect(HEROES.bonusRankPercent[chest.rank]).toBeGreaterThan(0);
     const seen = await handleState(deps, ALICE);
     if (seen.status !== "done") throw new Error("état attendu");
-    expect(seen.state.version).toBe(39);
+    expect(seen.state.version).toBe(40);
     expect(seen.state.heroes).toMatchObject({ chests: 0, bonus: 0 });
     expect(seen.state.boosts).toBe(HEROES.chestRanks[chest.rank].boosts);
   });
@@ -242,7 +242,7 @@ describe("les ordres des héros passent par le serveur (ADR 0135)", () => {
     expect(HEROES.heroes[chest.hero].rarity).not.toBe("common");
     expect(await handleOrder(deps, ALICE, body)).toMatchObject({ status: "done", replayed: true });
     const saved = String((await repo.load(ALICE))?.state);
-    expect(saved).toContain('"version":39');
+    expect(saved).toContain('"version":40');
     expect(saved).toContain(`"opened":${String(arrivalChests + guaranteedEvery)}`);
     expect(saved).not.toContain("sinceGuaranteed");
   });

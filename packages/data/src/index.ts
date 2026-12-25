@@ -75,9 +75,10 @@ export {
   GESTURE_MAX,
   GESTURES,
   GestureCountSchema,
+  DONATION_GESTURES,
   SORTIE_GESTURES,
 } from "./gestures";
-export type { Gesture, Gestures, SortieGesture } from "./gestures";
+export type { DonationGesture, Gesture, Gestures, SortieGesture } from "./gestures";
 export { SOUND_DEFAULTS, SOUND_EARLY_CUT_MS, SOUND_GESTURES } from "./sound";
 export type { SoundGesture } from "./sound";
 export { CHAT_COMFORT, MUTATION_SHARE, UNDO } from "./comfort";

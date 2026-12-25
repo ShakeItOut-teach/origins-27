@@ -9,6 +9,10 @@ export function seasonDay(state: PlayerState, at: number): number {
   return Math.floor(Math.max(0, at - state.seasonStart) / DAY_MS) + 1;
 }
 
+export function nextSeasonDayAt(state: PlayerState): number {
+  return state.seasonStart + seasonDay(state, state.now) * DAY_MS;
+}
+
 /**
  * La fermeture d'une saison qui a commencé à `start` : `SEASON_DAYS` jours de 24 h plus tard, le
  * même instant pour tous ses mondes. Le moteur ne fait jamais avancer une partie au-delà.
@@ -31,10 +35,37 @@ export function orderTier(order: OrderType): number {
   return ORDER_TIER.get(order) ?? Number.POSITIVE_INFINITY;
 }
 
+type Condition = NonNullable<Unlock["condition"]>;
+
+function dayReached(state: PlayerState, minDay: number, at: number): boolean {
+  return seasonDay(state, at) >= minDay;
+}
+
+function counterReached(state: PlayerState, { counter, atLeast }: Condition): boolean {
+  return state.counters[counter] >= atLeast;
+}
+
 function conditionMet(state: PlayerState, unlock: Unlock, at: number): boolean {
-  if (unlock.minDay !== null && seasonDay(state, at) < unlock.minDay) return false;
-  if (unlock.condition === null) return true;
-  return state.counters[unlock.condition.counter] >= unlock.condition.atLeast;
+  if (unlock.minDay !== null && !dayReached(state, unlock.minDay, at)) return false;
+  return unlock.condition === null || counterReached(state, unlock.condition);
+}
+
+export interface TierWait {
+  readonly minDay: number | null;
+  readonly conditions: readonly Condition[];
+}
+
+export function tierWait(state: PlayerState, tier: number): TierWait {
+  const ahead = UNLOCKS.filter((unlock) => unlock.tier > state.tier && unlock.tier <= tier);
+  const days = ahead.flatMap(({ minDay }) =>
+    minDay === null || dayReached(state, minDay, state.now) ? [] : [minDay],
+  );
+  return {
+    minDay: days.length === 0 ? null : Math.max(...days),
+    conditions: ahead.flatMap(({ condition }) =>
+      condition === null || counterReached(state, condition) ? [] : [condition],
+    ),
+  };
 }
 
 /**

@@ -9,7 +9,8 @@ import type { AlliancePart as Part } from "../game/tabs";
 import { translate, fillText } from "../game/text";
 import type { Lang } from "../game/text";
 import { AllianceFacts } from "./AllianceFacts";
-import { PartBanners, PartShop, PartTechs } from "./AllianceParts";
+import { PartBanners, PartShop } from "./AllianceParts";
+import { AllianceTechs } from "./AllianceTechs";
 import { PoliticsPanel } from "./PoliticsPanel";
 import { RelationMark } from "./RelationMark";
 import { ScreenLegend } from "./ScreenLegend";
@@ -55,7 +56,7 @@ export function AllianceSheet({ state, lang, part, onClose, onOrder, news, chat 
           <PartHelp state={state} lang={lang} onOrder={onOrder} />
         </>
       )}
-      {part === "techs" && <PartTechs state={state} lang={lang} onOrder={onOrder} />}
+      {part === "techs" && <AllianceTechs state={state} lang={lang} onOrder={onOrder} />}
       {part === "shop" && <PartShop state={state} lang={lang} onOrder={onOrder} />}
       {part === "politics" && (
         <>

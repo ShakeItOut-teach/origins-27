@@ -1,8 +1,15 @@
 import { MICRO, applyOrder, createPlayer } from "@o27/core";
 import type { PlayerState } from "@o27/core";
-import { BALANCE, ORGANELLE_IDS, RETIRED_ORGANELLES } from "@o27/data";
+import { BALANCE, EVOLUTION_IDS, ORGANELLE_IDS, RETIRED_ORGANELLES } from "@o27/data";
 import { describe, expect, it } from "vitest";
-import { BUILD_ORDER, buildPriority, nucleusLack, racing, rankResearchReady } from "./habits";
+import {
+  BUILD_ORDER,
+  boostTarget,
+  buildPriority,
+  nucleusLack,
+  racing,
+  rankResearchReady,
+} from "./habits";
 
 const START = 1_800_000_000_000;
 
@@ -85,8 +92,8 @@ describe("la recherche des rangs (lot 3)", () => {
       resources: { sugar: 1000 * MICRO, bricks: 1000 * MICRO, proteins: 100 * MICRO },
     };
     expect(rankResearchReady(armed)).toBe(true);
-    // Avant le palier 8, sans Réticulum, un organite en retard, trop pauvre ou déjà en recherche.
-    expect(rankResearchReady({ ...armed, tier: 7 })).toBe(false);
+    expect(rankResearchReady({ ...armed, tier: 4 })).toBe(true);
+    expect(rankResearchReady({ ...armed, tier: 3 })).toBe(false);
     expect(rankResearchReady({ ...armed, organelles: { ...armed.organelles, reticulum: 0 } })).toBe(
       false,
     );
@@ -98,5 +105,30 @@ describe("la recherche des rangs (lot 3)", () => {
     );
     expect(rankResearchReady({ ...armed, rankResearch: { rank: 2, endsAt: START } })).toBe(false);
     expect(rankResearchReady({ ...armed, troopRank: 5 })).toBe(false);
+  });
+});
+
+describe("les accélérateurs du robot (ADR 0200)", () => {
+  const minutes = (count: number): number => START + count * 60_000;
+  const research = (count: number): Partial<PlayerState> => ({
+    research: { evolution: EVOLUTION_IDS[0], toLevel: 2, endsAt: minutes(count) },
+  });
+  const construction = (count: number): Partial<PlayerState> => ({
+    construction: { organelle: "vacuole", toLevel: 2, helped: false, endsAt: minutes(count) },
+  });
+  const target = (...running: Partial<PlayerState>[]) =>
+    boostTarget(Object.assign({ ...at(8, 0), boosts: 3 }, ...running) as PlayerState, START);
+
+  it("une longue recherche d'abord, puis un chantier, puis une recherche courte", () => {
+    expect(target(research(21), construction(60))).toBe("research");
+    expect(target(research(19), construction(60))).toBe("construction");
+    expect(target(research(19))).toBe("research");
+    expect(target(research(9), construction(8))).toBe("research");
+  });
+
+  it("rien en dessous de huit minutes, ni sans accélérateur, ni sans rien en cours", () => {
+    expect(target(research(8), construction(8))).toBeNull();
+    expect(target()).toBeNull();
+    expect(target(research(60), { boosts: 0 })).toBeNull();
   });
 });

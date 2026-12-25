@@ -46,6 +46,7 @@ import { ALLIANCE_TECH_IDS, BALANCE, EVOLUTION_IDS, TROOP_IDS } from "@o27/data"
 import type { Order, TroopId } from "@o27/data";
 import {
   affordable,
+  boostTarget,
   buildPriority,
   noMilestones,
   nucleusLack,
@@ -363,13 +364,8 @@ export function simulateHuman(options: HumanOptions): HumanReport {
     // recherche part quand même, et peut la rendre impayable (revérifié plus bas).
     const moving = moveOrTrain(now, ready);
     const researched = ready ? "poor" : research(now);
-    if (state.boosts > 0) {
-      if (state.research !== null && state.research.endsAt - now > 20 * 60_000) {
-        send({ type: "useBoost", target: "research" }, now);
-      } else if (state.construction !== null && state.construction.endsAt - now > 8 * 60_000) {
-        send({ type: "useBoost", target: "construction" }, now);
-      }
-    }
+    const target = boostTarget(state, now);
+    if (target !== null) send({ type: "useBoost", target }, now);
     if (state.tier >= BALANCE.apex.tier && state.apex === null) send({ type: "leaveWater" }, now);
     if (state.tier >= 4 && !state.autoHarvest) send({ type: "setAutoHarvest", on: true }, now);
     // La recherche a pu dépenser ce que demandait la remontée : alors il sort et récolte.

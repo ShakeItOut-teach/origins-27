@@ -1,13 +1,28 @@
-import { DAY_MS, createPlayer } from "@o27/core";
+import { DAY_MS, MICRO, applyOrder, createPlayer } from "@o27/core";
 import type { PlayerState } from "@o27/core";
-import type { TextKey } from "@o27/data";
+import { UNLOCKS } from "@o27/data";
+import type { Gesture, TextKey } from "@o27/data";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ResearchPart } from "../game/research";
 import { translate } from "../game/text";
 import { tutorialText } from "../game/tutorial";
+import type * as UseLegend from "../game/useLegend";
 import { ResearchView } from "./ResearchView";
+
+const legendHeld = vi.hoisted(() => ({ open: false }));
+vi.mock("../game/useLegend", async (original) => {
+  const real = await original<typeof UseLegend>();
+  const { heldLegend } = await import("./legend.fixture");
+  return {
+    ...real,
+    useLegend: (gesture: Gesture) => (legendHeld.open ? heldLegend(true) : real.useLegend(gesture)),
+  };
+});
+afterEach(() => {
+  legendHeld.open = false;
+});
 
 const disk = (
   globalThis as unknown as {
@@ -29,9 +44,18 @@ const SEASON = 1_800_000_000_000;
 const NOW = SEASON + 12 * DAY_MS;
 
 /** Un joueur du palier 8, son Plasmide (qui exprime les évolutions, ADR 0104) au niveau donné. */
-function player(plasmid: number): PlayerState {
-  const base = createPlayer(7, SEASON, NOW, { worldSeed: 3, slot: 4 });
+function player(plasmid: number, now = NOW): PlayerState {
+  const base = createPlayer(7, SEASON, now, { worldSeed: 3, slot: 4 });
   return { ...base, tier: 8, organelles: { ...base.organelles, nucleus: 3, plasmid } };
+}
+
+const FIRST_DAY: Readonly<Record<number, number>> = { 4: 1, 5: 2, 8: 5, 9: 9 };
+
+function ranked(tier: number, troopRank: number, more: { day?: number; hunts?: number } = {}) {
+  const day = more.day ?? FIRST_DAY[tier] ?? 13;
+  const base = player(0, SEASON + (day - 1) * DAY_MS);
+  const counters = { ...base.counters, huntsWon: more.hunts ?? 0 };
+  return { ...base, tier, troopRank, counters };
 }
 
 function page(part: ResearchPart, state: PlayerState, families = false): string {
@@ -99,6 +123,79 @@ describe("les rubriques d'évolution, leurs aides repliées", () => {
     const rule = /\.tree-detail\s*\{([^}]*)\}/.exec(treeDetailCss)?.[1] ?? "";
     expect(rule).toContain("position: sticky");
     expect(rule).toContain("bottom:");
+  });
+
+  it("troupes, avant les exercices : les niveaux des cellules filles seuls (ADR 0200, F-03)", () => {
+    const html = page("troops", { ...player(0), tier: 7 });
+    expect(html).toContain('data-testid="rank-research"');
+    expect(html).not.toContain('data-testid="drills"');
+    expect(page("troops", player(0))).toContain('data-testid="drills"');
+    for (const tier of [4, 7]) {
+      const early = page("troops", { ...player(0), tier });
+      expect(early).toMatch(/data-testid="page-title">Cellules filles</);
+      expect(early).not.toMatch(/recherche militaire|military research/i);
+    }
+    expect(page("troops", player(0))).toContain("Recherche militaire");
+  });
+
+  it("troupes, avant les exercices : un seul « ? », qui nomme le prix du niveau (G-60)", () => {
+    const marks = (state: PlayerState) =>
+      page("troops", state).match(/data-testid="legend-open"/g) ?? [];
+    const base = player(0);
+    const levels = { nursery: 4, reticulum: 4, symbiosome: 4, ribosome: 4 };
+    const early: PlayerState = {
+      ...base,
+      tier: 4,
+      now: SEASON + DAY_MS / 2,
+      organelles: { ...base.organelles, ...levels },
+      resources: { sugar: 500 * MICRO, bricks: 500 * MICRO, proteins: 500 * MICRO },
+    };
+    expect(marks(early)).toHaveLength(1);
+    legendHeld.open = true;
+    const named = [...page("troops", early).matchAll(/data-legend="([^"]+)"/g)];
+    expect(named.map(([, id]) => id)).toEqual(["sugar", "bricks", "proteins", "time"]);
+    legendHeld.open = false;
+    const going = applyOrder(early, { type: "researchRank" }, early.now);
+    if (!going.ok) throw new Error(going.error);
+    expect(marks(going.state)).toHaveLength(0);
+    expect(marks({ ...early, tier: 8 })).toHaveLength(1);
+  });
+
+  it("niveau 4 : un organite encore fermé n'est pas nommé, son jour est dit (F-03)", () => {
+    for (const tier of [5, 8]) {
+      const html = page("troops", ranked(tier, 3));
+      expect(html).not.toMatch(/need-junctions|Jonctions/);
+      expect(html).toContain(">Pas avant le jour 9.<");
+    }
+    expect(page("troops", ranked(5, 3))).not.toContain("chasse");
+    expect(page("troops", ranked(9, 3))).toContain('data-testid="need-junctions"');
+    expect(page("troops", ranked(9, 3))).not.toContain('data-testid="need-day"');
+  });
+
+  it("avant les rivaux, l'organite que le niveau 3 attend dit son jour et la chasse qui l'ouvre", () => {
+    const html = page("troops", ranked(4, 2));
+    expect(html).not.toMatch(/need-wall|Paroi/);
+    expect(html).toContain(">Pas avant le jour 2 et une chasse gagnée.<");
+    const later = page("troops", ranked(5, 2));
+    expect(later).toContain('data-testid="need-wall"');
+    expect(later).not.toContain('data-testid="need-day"');
+    expect(page("troops", ranked(4, 1))).not.toContain('data-testid="need-day"');
+  });
+
+  it("la chasse déjà gagnée n'est plus demandée, un jour passé n'est plus annoncé", () => {
+    const won = page("troops", ranked(4, 2, { hunts: 1 }));
+    expect(won).toContain(">Pas avant le jour 2.<");
+    expect(won).not.toContain("chasse");
+    const late = page("troops", ranked(4, 2, { day: 5 }));
+    expect(late).toContain(">Pas avant une chasse gagnée.<");
+    expect(late).not.toMatch(/jour \d/);
+  });
+
+  it("toute condition des paliers d'après les cellules filles est une chasse, comme le disent les phrases", () => {
+    const ahead = UNLOCKS.filter(({ tier }) => tier > 4).flatMap(({ condition }) =>
+      condition === null ? [] : [condition],
+    );
+    expect(ahead).toEqual([{ counter: "huntsWon", atLeast: 1 }]);
   });
 
   it("gènes : la fiche posée dans la page passe sous la rangée des pages", () => {

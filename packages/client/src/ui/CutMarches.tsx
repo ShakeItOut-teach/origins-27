@@ -6,6 +6,7 @@ import { marchesFocus } from "../game/marchesFocus";
 import type { CutTarget } from "../game/cutTargets";
 import { fillText, formatDuration, translate } from "../game/text";
 import type { Lang } from "../game/text";
+import { CutArt } from "./CutArt";
 import { LineIcon } from "./LineIcon";
 import { ScreenLegend } from "./ScreenLegend";
 import { SheetFrame } from "./SheetFrame";
@@ -106,7 +107,7 @@ function MarchRow(props: {
 function MarchLine({ march, lang }: { readonly march: March; readonly lang: Lang }) {
   return (
     <>
-      <img src={march.art} alt="" draggable={false} loading="lazy" decoding="async" />
+      <CutArt art={march.art} size="case" />
       <span className="cut-row-name" aria-hidden="true">
         {march.name}
         <small>

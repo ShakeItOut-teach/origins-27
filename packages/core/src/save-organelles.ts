@@ -23,7 +23,10 @@ export const LATER_BUILDINGS: readonly OrganelleId[] = [
 
 const FIRST_VERSION_WITH_BUILDINGS = 24;
 
-const FORMER_HOUSE_TIER = 8;
+const FORMER_TIERS: Partial<Readonly<Record<OrganelleId, number>>> = {
+  symbiosome: 8,
+  reticulum: 8,
+};
 
 /** Les organites absents d'une sauvegarde de cette version, qui y valent alors 0. */
 function absentBefore(version: number): readonly OrganelleId[] {
@@ -37,8 +40,7 @@ function absentBefore(version: number): readonly OrganelleId[] {
 
 /** Ce qu'une partie d'avant la version 24 reçoit d'un bâtiment nouveau, d'après son palier. */
 export function migratedLevel(organelle: OrganelleId, tier: number): number {
-  const opensAt =
-    organelle === "symbiosome" ? FORMER_HOUSE_TIER : BALANCE.organelles[organelle].tier;
+  const opensAt = FORMER_TIERS[organelle] ?? BALANCE.organelles[organelle].tier;
   return tier >= opensAt ? 1 : 0;
 }
 

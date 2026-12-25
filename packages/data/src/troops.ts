@@ -108,7 +108,7 @@ export const TROOPS = {
     upkeep: 1,
   },
   toxic: {
-    tier: 8,
+    tier: 4,
     rank: 2,
     family: "predation",
     cost: { sugar: 90, bricks: 30 },
@@ -120,7 +120,7 @@ export const TROOPS = {
     upkeep: 2,
   },
   guardian: {
-    tier: 8,
+    tier: 4,
     rank: 2,
     family: "resilience",
     cost: { sugar: 60, bricks: 60 },
@@ -132,7 +132,7 @@ export const TROOPS = {
     upkeep: 2,
   },
   scout: {
-    tier: 8,
+    tier: 4,
     rank: 2,
     family: "mobility",
     cost: { sugar: 80, bricks: 30 },
@@ -144,7 +144,7 @@ export const TROOPS = {
     upkeep: 2,
   },
   carrier: {
-    tier: 8,
+    tier: 4,
     rank: 2,
     family: "metabolism",
     cost: { sugar: 70, bricks: 50 },
@@ -156,7 +156,7 @@ export const TROOPS = {
     upkeep: 2,
   },
   rotifer: {
-    tier: 8,
+    tier: 4,
     rank: 3,
     family: "predation",
     cost: { sugar: 220, bricks: 90 },
@@ -168,7 +168,7 @@ export const TROOPS = {
     upkeep: 3,
   },
   tardigrade: {
-    tier: 8,
+    tier: 4,
     rank: 3,
     family: "resilience",
     cost: { sugar: 160, bricks: 160 },
@@ -180,7 +180,7 @@ export const TROOPS = {
     upkeep: 3,
   },
   copepod: {
-    tier: 8,
+    tier: 4,
     rank: 3,
     family: "mobility",
     cost: { sugar: 200, bricks: 90 },
@@ -192,7 +192,7 @@ export const TROOPS = {
     upkeep: 3,
   },
   salp: {
-    tier: 8,
+    tier: 4,
     rank: 3,
     family: "metabolism",
     cost: { sugar: 180, bricks: 140 },
@@ -204,7 +204,7 @@ export const TROOPS = {
     upkeep: 3,
   },
   chaetognath: {
-    tier: 8,
+    tier: 4,
     rank: 4,
     family: "predation",
     cost: { sugar: 520, bricks: 220 },
@@ -216,7 +216,7 @@ export const TROOPS = {
     upkeep: 5,
   },
   ostracod: {
-    tier: 8,
+    tier: 4,
     rank: 4,
     family: "resilience",
     cost: { sugar: 380, bricks: 380 },
@@ -228,7 +228,7 @@ export const TROOPS = {
     upkeep: 5,
   },
   krill: {
-    tier: 8,
+    tier: 4,
     rank: 4,
     family: "mobility",
     cost: { sugar: 480, bricks: 220 },
@@ -240,7 +240,7 @@ export const TROOPS = {
     upkeep: 5,
   },
   larvacean: {
-    tier: 8,
+    tier: 4,
     rank: 4,
     family: "metabolism",
     cost: { sugar: 420, bricks: 320 },
@@ -252,7 +252,7 @@ export const TROOPS = {
     upkeep: 5,
   },
   eurypterid: {
-    tier: 8,
+    tier: 4,
     rank: 5,
     family: "predation",
     cost: { sugar: 1200, bricks: 500 },
@@ -264,7 +264,7 @@ export const TROOPS = {
     upkeep: 8,
   },
   trilobite: {
-    tier: 8,
+    tier: 4,
     rank: 5,
     family: "resilience",
     cost: { sugar: 900, bricks: 900 },
@@ -276,7 +276,7 @@ export const TROOPS = {
     upkeep: 8,
   },
   conodont: {
-    tier: 8,
+    tier: 4,
     rank: 5,
     family: "mobility",
     cost: { sugar: 1100, bricks: 500 },
@@ -288,7 +288,7 @@ export const TROOPS = {
     upkeep: 8,
   },
   nautiloid: {
-    tier: 8,
+    tier: 4,
     rank: 5,
     family: "metabolism",
     cost: { sugar: 1000, bricks: 750 },

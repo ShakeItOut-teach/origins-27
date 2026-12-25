@@ -4,6 +4,7 @@ Date : 2026-12-24 · État : acceptée (demandes du propriétaire du 24/12/2026)
 « Lecture de Claude » est une proposition de notre part, pas de lui.
 Change en partie, pour ces trois tutos, l'ADR 0068 (la carte « À savoir »), l'ADR 0070 (point 5 :
 où se voit la récompense) et l'ADR 0082 (« J'ai déjà joué » : où se voient les récompenses gardées). Pour tous les autres, rien ne change.
+La phrase du Réticulum (point 6) a changé le 25/12/2026, avec les mots du propriétaire (ADR 0200, décision 7).
 
 ## Contexte
 

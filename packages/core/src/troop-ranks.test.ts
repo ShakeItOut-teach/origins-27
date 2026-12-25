@@ -1,6 +1,6 @@
 // Les rangs des cellules filles (lot 3, ADR 0104, décision 6B) : chaque rang demande des organites
 // au bon niveau, puis une recherche au Réticulum, une à la fois, dans l'ordre. Plus de date.
-import { BALANCE, ORGANELLE_IDS } from "@o27/data";
+import { BALANCE, ORGANELLE_IDS, UNLOCKS } from "@o27/data";
 import type { OrganelleId } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import {
@@ -9,6 +9,7 @@ import {
   advance,
   applyOrder,
   createPlayer,
+  orderTier,
   rankNeeds,
   rankResearchOffer,
   troopShown,
@@ -20,10 +21,8 @@ const SEASON = 1_800_000_000_000;
 const HOUR_MS = 3_600_000;
 const RESEARCH = { type: "researchRank" } as const;
 
-/**
- * Un joueur riche au palier 8 (au jour 5), tous ses organites ouverts au niveau donné. Au palier
- * 7, il vit au jour 4 : le palier 8 s'ouvre au jour 5.
- */
+const RANKS_TIER = orderTier("researchRank");
+
 function player(level: number, tier = 8): PlayerState {
   const day = tier >= 8 ? 5 : 4;
   const base = createPlayer(7, SEASON, SEASON + (day - 1) * DAY_MS + HOUR_MS, {
@@ -61,9 +60,8 @@ describe("les rangs des cellules filles (lot 3)", () => {
     for (const entry of BALANCE.troopRanks) {
       expect(entry.organelles).toEqual(expect.arrayContaining(["nursery", "reticulum"]));
     }
-    // Toutes les cellules filles de rang 2 à 5 s'ouvrent au palier 8 : le rang fait le reste.
     for (const troop of Object.values(BALANCE.troops)) {
-      if (troop.rank >= 2) expect(troop.tier).toBe(8);
+      if (troop.rank >= 2) expect(troop.tier).toBe(RANKS_TIER);
     }
   });
 
@@ -88,14 +86,13 @@ describe("les rangs des cellules filles (lot 3)", () => {
         { organelle: "symbiosome", level: 4 },
       ],
     });
-    // Sans Réticulum, c'est lui qu'il faut d'abord bâtir ; avant le palier 8, l'ordre n'existe pas.
     const bare = { ...state, organelles: { ...state.organelles, reticulum: 0 } };
     expect(applyOrder(bare, RESEARCH, bare.now)).toEqual({
       ok: false,
       error: "needsOrganelle",
       missing: [{ organelle: "reticulum", level: 1 }],
     });
-    const early = player(4, 7);
+    const early = player(4, RANKS_TIER - 1);
     expect(applyOrder(early, RESEARCH, early.now)).toEqual({ ok: false, error: "locked" });
   });
 
@@ -176,13 +173,32 @@ describe("les rangs des cellules filles (lot 3)", () => {
   });
 
   it("sous son palier, une cellule d'un rang plus haut est fermée, sans chemin à montrer", () => {
-    // Palier 7 : les cellules de rang 3 (palier 8) n'existent pas encore pour le joueur.
     const early = {
-      ...player(4, 7),
+      ...player(4, RANKS_TIER - 1),
       mutations: ["digestivePouch", "harpoon", "swarming"] as const,
     };
     const order = { type: "trainTroop", troop: "rotifer", count: 1 } as const;
     expect(BALANCE.troops.rotifer.tier).toBeGreaterThan(early.tier);
     expect(applyOrder(early, order, early.now)).toEqual({ ok: false, error: "locked" });
+  });
+
+  it("aucun jour n'est demandé : au palier des cellules filles, dès le jour 1 (ADR 0200)", () => {
+    const base = player(4, RANKS_TIER);
+    const now = SEASON + HOUR_MS;
+    const first = { ...base, now, energyAt: now };
+    const going = sent(first);
+    expect(going.tier).toBe(RANKS_TIER);
+    const done = advance(going, now + rankResearchOffer(first).durationMs).state;
+    expect(done.troopRank).toBe(2);
+    const order = { type: "trainTroop", troop: "toxic", count: 1 } as const;
+    expect(applyOrder(done, order, done.now).ok).toBe(true);
+    expect(RANKS_TIER).toBe(orderTier("trainTroop"));
+    for (const unlock of UNLOCKS.filter(({ tier }) => tier <= RANKS_TIER)) {
+      expect(unlock.minDay).toBeNull();
+    }
+    expect(applyOrder(done, { type: "drill", power: "fury" }, done.now)).toEqual({
+      ok: false,
+      error: "locked",
+    });
   });
 });

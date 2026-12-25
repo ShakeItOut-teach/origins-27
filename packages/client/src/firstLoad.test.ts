@@ -77,6 +77,11 @@ describe("le premier chargement (F-15)", () => {
     "client/src/ui/Portrait.css",
     "client/src/cell/portraitShape.ts",
     "client/src/game/portraitChoice.ts",
+    "client/src/ui/RankingSheet.tsx",
+    "client/src/ui/RankLine.tsx",
+    "client/src/ui/PlayerSheet.tsx",
+    "client/src/ui/PlayerFace.tsx",
+    "client/src/game/playerFacts.ts",
     "client/src/ui/AccountLink.tsx",
     "client/src/ui/SettingsEntries.tsx",
     "client/src/ui/SoundPanel.tsx",
@@ -91,7 +96,14 @@ describe("le premier chargement (F-15)", () => {
     "data/src/i18n/en/updates.ts",
     "data/src/i18n/updates-science.ts",
     "data/src/i18n/legal.ts",
-  ])("ne porte pas %s : « Ma partie » et « Nouveautés » viennent à leur ouverture", (path) => {
+    "client/src/ui/CentrosomePanel.tsx",
+    "client/src/game/centrosome.ts",
+    "client/src/game/centrosomeView.ts",
+    "client/src/game/centrosomeText.ts",
+    "data/src/centrosome-page.ts",
+    "data/src/i18n/fr/centrosome-page.ts",
+    "data/src/i18n/en/centrosome-page.ts",
+  ])("ne porte pas %s : ces écrans viennent à leur ouverture", (path) => {
     expect(disk.existsSync(new URL(path, PACKAGES))).toBe(true);
     expect(first).not.toContain(path);
   });
@@ -113,5 +125,9 @@ describe("le premier chargement (F-15)", () => {
   ])("ne porte pas %s : les textes du gardien viennent avec ses écrans", (path) => {
     expect(disk.existsSync(new URL(path, PACKAGES))).toBe(true);
     expect(first).not.toContain(path);
+  });
+
+  it("la fiche d'un joueur vient avec le classement, sans second morceau", () => {
+    expect(loadedAtOnce("./ui/RankingSheet.tsx")).toContain("client/src/ui/PlayerSheet.tsx");
   });
 });

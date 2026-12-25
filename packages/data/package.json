@@ -5,6 +5,7 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./centrosome": "./src/centrosome-page.ts",
     "./guard": "./src/guard.ts",
     "./legal": "./src/i18n/legal.ts",
     "./updates": "./src/updates.ts"

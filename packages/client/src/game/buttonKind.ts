@@ -14,6 +14,13 @@ export const KIND_CLASS = {
   link: "link-button",
 } as const satisfies Readonly<Record<ButtonKind, string>>;
 
+export function plainButton(kind: "icon" | "link"): {
+  readonly className: string;
+  readonly "data-kind": ButtonKind;
+} {
+  return { className: KIND_CLASS[kind], "data-kind": kind };
+}
+
 /** Les deux tailles d'un bouton de texte (G-11). */
 export type ButtonSize = "normal" | "small";
 

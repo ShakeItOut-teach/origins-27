@@ -3,3 +3,8 @@
   background: var(--verdigris);
   clip-path: polygon(54% 0, 17% 58%, 42% 58%, 38% 100%, 79% 42%, 54% 42%);
 }
+
+.flight-credits {
+  border: 2px solid var(--gold);
+  border-radius: 50%;
+}

@@ -159,7 +159,6 @@ export const frCell = {
     "Vos gènes se prennent ligne après ligne, pour toujours\u00A0: ceux que vous laissez dans la ligne sont écartés. Chaque ligne coûte plus cher que la précédente.",
   "research.genes.families":
     "Une colonne par famille. {lineageGenes} gènes d’une même famille, un par ligne\u00A0: une lignée, et son avantage. Vos familles les plus fortes désignent votre APEX.",
-  "research.seeDrills": "Recherche militaire",
   "resource.sheet.cap": "Votre réserve en garde au plus {n}.",
   "resource.sheet.startReserve": "+{h}\u00A0h de production jusqu’à la fin du jour {d}",
   "resource.reserveEndsTomorrow": "Demain, votre réserve revient à sa taille ordinaire.",

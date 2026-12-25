@@ -1,9 +1,10 @@
-import type { CutSide } from "../game/cutTargets";
+import type { CutSide, TargetArt } from "../game/cutTargets";
 import type { IconLine, TripIcon } from "../game/cutText";
 import { onKeyFocus } from "../game/keyFocus";
 import { TIME_HIGH } from "../game/mapLabels";
 import type { LabelSide } from "../game/mapLabels";
 import { spotAt } from "../game/spotStyle";
+import { CutArt } from "./CutArt";
 import { LineIcon } from "./LineIcon";
 import { SideShape } from "./SideShape";
 
@@ -32,7 +33,7 @@ export function MapSpot(props: {
   readonly id: string;
   readonly testId: string;
   readonly side: CutSide;
-  readonly art: string;
+  readonly art: TargetArt;
   readonly name: string;
   readonly voice: string;
   readonly label: LabelSide | null;
@@ -63,7 +64,7 @@ export function MapSpot(props: {
       onFocus={onKeyFocus(props.onSeen)}
     >
       <span className="map-ring" aria-hidden="true">
-        <img src={props.art} alt="" draggable={false} loading="lazy" decoding="async" />
+        <CutArt art={props.art} size="icon" />
         <span className="map-ring-side">
           <SideShape side={side} />
         </span>

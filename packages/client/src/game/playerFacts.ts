@@ -1,0 +1,41 @@
+import { humansBySlot, rivalName, seenOrganism, slotBanner } from "@o27/core";
+import type { OceanCell, PlayerState } from "@o27/core";
+import type { BannerId } from "@o27/data";
+import { NO_LOOK, playerLook } from "./playerLook";
+import type { PlayerLook } from "./playerLook";
+import { isVisible } from "./unlock";
+
+export interface PlayerFacts {
+  readonly name: string | null;
+  readonly human: boolean;
+  readonly look: PlayerLook;
+  readonly place: (OceanCell & { readonly zone: number }) | null;
+  readonly banner: BannerId | null;
+}
+
+const UNKNOWN: PlayerFacts = {
+  name: null,
+  human: false,
+  look: NO_LOOK,
+  place: null,
+  banner: null,
+};
+
+function placeOf(state: PlayerState, slot: number): PlayerFacts["place"] {
+  if (!isVisible("worldMap", state.tier)) return null;
+  const seen = seenOrganism(state, slot);
+  return seen === undefined ? null : { zone: seen.zone, x: seen.x, y: seen.y };
+}
+
+export function playerFacts(state: PlayerState, slot: number): PlayerFacts {
+  const id = `o:${String(slot)}`;
+  const name = rivalName(state, id);
+  if (name === "") return UNKNOWN;
+  return {
+    name,
+    human: humansBySlot(state).has(slot),
+    look: playerLook(state, id),
+    place: placeOf(state, slot),
+    banner: isVisible("alliances", state.tier) ? slotBanner(state, slot) : null,
+  };
+}

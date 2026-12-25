@@ -189,27 +189,29 @@ est vivante (au Centrosome, au plus 12 choses à la fois). Un morceau qui bouge 
 son lavis, mais pas son flou, et la cellule fille qui nage aussi : jamais une forme floutée qui
 bouge (G-54). À 24 px, ce flou fait un demi-point.
 
-**Le Centrosome, la planche et le bassin** (ADR 0163) : en tête, d'une ligne, toutes les cellules
-filles ensemble (un total nul ne s'écrit pas) et, à droite, ce qu'elles mangent, qui suit le nombre
-réglé et passe au corail quand la production ne suit plus. Dessous, la planche : trois cases par
-ligne, sans cadre ni filet, chacune avec sa silhouette, combien on en a en grand et son nom ; celles
-qui vont naître s'ajoutent en vert au coin (« +21 »). La case choisie est sur le fond levé, son nom à
-l'accent. Puis des lignes calmes : les anciennes et les niveaux fermés, qui se déplient, et la recherche
-militaire ; l'amélioration est dans la tête, comme partout (ADR 0195). La planche défile et se fond dans le fond de la fiche sur 8 px, juste avant le
-bassin ; le bassin, lui, ne bouge pas. C'est un panneau fixe en bas, sur le
-fond levé : la silhouette choisie dans son rond d'eau, son attaque (une pointe qui perce une
-membrane) et sa défense (l'écu de la rubrique Défense), la proie qu'elle frappe plus fort, le nombre
-à taper, un curseur blanc, « Max n », le prix, le temps et « Naître × n ». Sa hauteur ne change pas
-d'une cellule à l'autre ni d'un état à l'autre ; clavier du téléphone ouvert, il se pose dessus, plus
-petit. Ouvert, un niveau fermé montre ses silhouettes grises sur un fond levé cerclé de pointillés
-(G-07, G-12), chacune sous son cadenas, sans ce qu'elle vaut ; dessous, ce qui manque pour l'ouvrir.
-Le « ? », sous le nom et à droite du niveau comme sur toutes les fiches d'organite, dit d'abord la
-vitesse des naissances d'aujourd'hui et du niveau suivant (ADR 0188), puis ce que veut dire chaque
-signe montré, et le rôle du Centrosome et de la cellule fille choisie.
+**Le Centrosome, la grande troupe** (ADR 0196) : sous la tête et son bouton de niveau (ADR 0195), une
+seule troupe en grand, dans l'eau (`--stage-water`), avec son nom, combien on en a (celles qui vont
+naître en vert, « +21 »), son attaque (une pointe qui perce une membrane), sa défense (l'écu de la
+rubrique Défense) et la proie qu'elle frappe plus fort. Dessous, une case par rôle (Attaque, Défense,
+Vitesse, Transport, et Branche pour qui en a pris une), puis une rangée de niveaux du rôle choisi, chacun avec le nombre qu'on en a ; un
+niveau fermé porte le cadenas au trait à la place du nombre et un filet en pointillé, comme un rôle dont
+aucun niveau n'est encore ouvert. Ce qui est choisi est sur le fond levé
+(`--raised`), le nom du rôle à l'accent, l'étiquette du niveau cerclée de l'accent. Un niveau fermé
+choisi montre sa silhouette grise sous un cadenas, « Niveau 3 » et ce qui manque pour l'ouvrir ; dans
+le panneau, le chemin vers le Réticulum prend la place du curseur, la phrase de l'organite encore fermé
+celle du prix, et « Naître » est éteint. La file
+des naissances tient sur une ligne ; un toucher la déplie à la place de la troupe. En bas, un panneau
+fixe sur le fond levé : un curseur blanc et le nombre à taper, le prix, ce que la naissance fait
+manger en plus (au corail quand la production ne suit plus), « +1 », et « Naître × n » avec sa durée
+dedans. Rien ne se déplace d'une troupe à l'autre ni d'un état à l'autre (ADR 0163), sauf la grande troupe, qui
+descend quand la tête dit une raison ou qu'un chantier avance (accepté par le propriétaire, ADR 0196) ; clavier du
+téléphone ouvert, le panneau se pose dessus. Les totaux de l'armée sont derrière le « ? », qui dit
+aussi la vitesse des naissances (ADR 0188) et ce que veut dire chaque signe.
 
-**Le curseur d'un nombre** (`ui/TroopSlider.tsx`) : une piste de 4 px, pleine en blanc jusqu'au pouce,
-un pouce rond et blanc de 28 px (24 sur une ligne) dans une bande de 44 px au moins ; à côté, le même
-nombre se tape. Glisser vers le haut ou le bas fait défiler la page.
+**Le curseur d'un nombre** (`ui/SliderTrack.tsx`) : une piste de 4 px, pleine en blanc jusqu'au
+pouce, un pouce rond et blanc de 28 px (24 sur une ligne) dans une bande de 44 px au moins. Glisser vers
+le haut ou le bas fait défiler la page. À côté, le même nombre se tape (`ui/TroopSlider.tsx`), ou « Max »
+va au plus grand (`ui/DonationSlider.tsx`, les dons, ADR 0203).
 
 **L'envoi d'un groupe** (`ui/SendSheet.tsx`, `ui/SendDock.tsx`, ADR 0174) : la même fiche pour une
 proie, un rival ou un renfort. En tête, l'image, le nom et une ligne de chiffres ; puis « Tout »,
@@ -291,22 +293,22 @@ rayons ni d'éclat.
 (ADR 0104), avec leur nom en mots simples ; le mode science change certains noms (Centrosome,
 Réticulum lisse, Réticulum rugueux, Jonctions communicantes…), jamais le dessin :
 
-| Organite    | Ce qu'il fait                                         | Son pictogramme                                             |
-| ----------- | ----------------------------------------------------- | ----------------------------------------------------------- |
-| Noyau       | commande la cellule, aucun ne le dépasse              | le noyau et son nucléole, couronnés                         |
-| Centrale    | fabrique du sucre                                     | une mitochondrie, ses crêtes, l'hexagone du sucre au milieu |
-| Réserve     | garde le sucre et les briques                         | un bocal, son niveau, deux briques au fond                  |
-| Cils        | font nager plus vite                                  | une cellule lancée, ses cils en arrière, son sillage        |
-| Fabrique    | fabrique des briques                                  | un atelier au toit en dents de scie, ses briques            |
-| Pouponnière | fait naître des cellules filles                       | une cellule, et sa fille qui s'en détache                   |
-| Paroi       | défend                                                | un bouclier écartelé                                        |
-| Emballeur   | rapporte plus des récoltes                            | un colis ficelé                                             |
-| Estomac     | digère les proies en protéines                        | une cellule qui avale une proie, trois grains dedans        |
-| Récepteurs  | donnent des espions                                   | une antenne plantée dans la membrane, qui capte             |
-| Plasmide    | vend les mutations, exprime les évolutions            | un anneau d'ADN, ses barreaux, et le gène qui mute          |
-| Réticulum   | ouvre la recherche militaire, accélère les évolutions | la loupe sur ses replis                                     |
-| Symbiosome  | loge les héros                                        | la poche où ils logent, et l'hôte qui y nage                |
-| Jonctions   | changent de bannière, renforcent les dons             | deux cellules voisines, les canaux où passent leurs dons    |
+| Organite    | Ce qu'il fait                                                       | Son pictogramme                                             |
+| ----------- | ------------------------------------------------------------------- | ----------------------------------------------------------- |
+| Noyau       | commande la cellule, aucun ne le dépasse                            | le noyau et son nucléole, couronnés                         |
+| Centrale    | fabrique du sucre                                                   | une mitochondrie, ses crêtes, l'hexagone du sucre au milieu |
+| Réserve     | garde le sucre et les briques                                       | un bocal, son niveau, deux briques au fond                  |
+| Cils        | font nager plus vite                                                | une cellule lancée, ses cils en arrière, son sillage        |
+| Fabrique    | fabrique des briques                                                | un atelier au toit en dents de scie, ses briques            |
+| Pouponnière | fait naître des cellules filles                                     | une cellule, et sa fille qui s'en détache                   |
+| Paroi       | défend                                                              | un bouclier écartelé                                        |
+| Emballeur   | rapporte plus des récoltes                                          | un colis ficelé                                             |
+| Estomac     | digère les proies en protéines                                      | une cellule qui avale une proie, trois grains dedans        |
+| Récepteurs  | donnent des espions                                                 | une antenne plantée dans la membrane, qui capte             |
+| Plasmide    | vend les mutations, exprime les évolutions                          | un anneau d'ADN, ses barreaux, et le gène qui mute          |
+| Réticulum   | accède aux cellules filles plus puissantes, accélère les évolutions | la loupe sur ses replis                                     |
+| Symbiosome  | loge les héros                                                      | la poche où ils logent, et l'hôte qui y nage                |
+| Jonctions   | changent de bannière, renforcent les dons                           | deux cellules voisines, les canaux où passent leurs dons    |
 
 Règles : ces pictogrammes sont gravés comme les icônes des boutons (ci-dessous), sur la même
 grille de 48 points (`packages/client/src/game/glyphsOrganelles.ts`) ; l’hexagone du sucre y est
@@ -441,7 +443,7 @@ vignette de 120 points (`public/heros/medaillon/`), sa planche la grande gravure
   | Les spores du champignon         | 2,2 s     | `--dur-spores`       | elles s'échappent des lamelles et pâlissent                                                                                                     |
   | La carte d'un héros très rare    | 1,5 s     | `--dur-hatch-grand`  | à partir de l'Épique, elle montre son dos avant sa face (ADR 0166)                                                                              |
   | Le plancton qui se rassemble     | 1,1 s     | `--dur-gather`       | avant la carte d'un Mythique (ADR 0166)                                                                                                         |
-  | Lire ce qui est sorti            | 1,1 s     | `--dur-read`         | la pause avant le coffre d'après, quand on les ouvre à la suite                                                                                 |
+  | Lire ce qui est sorti            | 1,1 s     | `--dur-read`         | la pause avant le coffre d'après, quand on les ouvre à la suite ; après un don, le temps de lire ce qui vient de bouger (ADR 0203)              |
   | La fête d'un héros               | 0,9 à 6 s | `--dur-party-…`      | étoile 0,9 ; Commun 1,2 ; Peu commun 1,8 ; Rare 2,4 ; Épique 3,2 ; Légendaire 4,2 ; Mythique 6 (ADR 0166)                                       |
   | Une victoire                     | 1,2 s     | `--dur-victory`      | la note paraît, bordée de son seul filet vert, puis le texte paraît                                                                             |
   | Le cadre d'un tuto qui respire   | 1,6 s     | `--dur-tuto-breath`  | le cadre du tuto pâlit puis revient, sans fin, sans grossir (ADR 0092)                                                                          |
@@ -472,7 +474,9 @@ vignette de 120 points (`public/heros/medaillon/`), sa planche la grande gravure
 - **Tout geste a une réponse** (demande du propriétaire, 27/11/2026 : « la vie et les retours »).
   Quand une ressource monte d'un coup (un toucher, un coffre, une récolte, un butin), des grains
   partent de l'endroit touché et volent jusqu'au compteur, qui sursaute. Le grain a le signe de
-  la ressource, au trait : hexagone, briques, grains. Un grain pour une miette, neuf au plus. La
+  la ressource, au trait : hexagone, briques, grains. Un grain pour une miette, neuf au plus. Les
+  crédits d'un don volent aussi, trois anneaux d'or, du bouton à leur compte, qui dit en vert ce qu'il
+  gagne (ADR 0203). La
   production, elle, monte sans bruit (`packages/client/src/ui/GainFlights.tsx`).
 - Un niveau qui change fait sursauter son étiquette, une fois.
 - **Le premier écran** d'une partie neuve est l'arrivée (ADR 0147), trois écrans d'un seul
@@ -656,9 +660,9 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   fiche). Une gravure mesure 40 px (médaillon), 32, 24 ou
   20 px (fiche, liste, texte). Jamais entre deux. Une cellule fille : 32 px dans une fiche, 24 px
   dans une liste, 20 px dans un texte (ADR 0107) ; en route sur la carte, 29 px (film A, choisi par le
-  propriétaire le 24/12/2026, ADR 0181) ; au Centrosome, 40 px sur une case, 56 px si
-  l'écran a au moins 800 px de haut, et dans le rond du panneau (88 px ; 112 px sur ces écrans dès
-  400 px de large ; 56 px sous 360 px de large et au-dessus du clavier) un peu moins des trois quarts du rond (ADR 0163) ; dans une armée où combat un APEX, deux fois
+  propriétaire le 24/12/2026, ADR 0181) ; au Centrosome, 40 px dans la case de son
+  rôle, 24 px sous 360 px de large ou quand une cinquième case s'ajoute, et la grande troupe prend presque toute la place entre la tête et
+  les rôles (la moitié de la largeur, 220 px au plus, ADR 0196) ; dans une armée où combat un APEX, deux fois
   moins : 16, 12 et 10 px (ADR 0116). L'APEX en unité prend les tailles d'une cellule fille. La
   gravure d'un organite sur la lame prend un sixième du petit côté de la plaque (ADR 0182), 96 px au
   plus, et 40 px dans la rangée sous la lame (ADR 0179). Sur la carte et
@@ -668,16 +672,19 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   bouton icône. Dans une fiche d'envoi, 88 px en tête et 36 px pour le héros qui mène (dessins
   acceptés par le propriétaire le 23/12/2026, « Oui les dessins me conviennent, lance le chantier »,
   ADR 0174) ; 40 px en tête d'une fiche étroite. La photo de profil (ADR 0191) : 140 px en aperçu, 60 px dans une case, 40 px dans
-  l'en-tête, 36 px dans un bouton de partie. —
+  l'en-tête, 36 px dans un bouton de partie ; 40 px dans une ligne du classement, 140 px dans la fiche d'un
+  joueur (ADR 0193). Sur la carte et dans ses fiches, le portrait d'un joueur prend la place et la taille d'une
+  gravure ; dans l'anneau de sa propre cellule, il le remplit (ADR 0193). —
   _Machine, à construire._
 - **G-06 — Toujours un niveau visible.** Ce qui a un niveau le porte sur son icône : une étiquette
   en pilule, le chiffre en Plex Mono (« 10 », « Niv. 2 »). Le rang d'une cellule fille est une
   étiquette serrée au coin de sa silhouette, le chiffre à 10 px en sombre sur la couleur de son
   rang : vert tendre, bleu clair, violet clair, ocre clair, le texte clair au rang 5 (`--rank-1` à
   `--rank-5` ; choix 9A, 17A, 18A, ADR 0107). La même étiquette partout ; dans un texte, à 20 px,
-  elle se tait. Cinq exceptions. Sur la carte, une cellule fille en route ne porte pas son niveau
-  (propriétaire, 24/12/2026 : « On retire, ça m'a perturbé aussi », ADR 0181). Dans le rond du panneau du Centrosome, le chiffre est à 12 px
-  (ADR 0163). À côté d'une cellule fille réduite (une armée où marche un APEX,
+  elle se tait. Quatre exceptions, et le Centrosome, où
+  le niveau se lit en entier (« Niv. 5 ») dans la rangée des niveaux, pas au coin de la grande troupe
+  ni des rôles (ADR 0196). Sur la carte, une cellule fille en route ne porte pas son niveau
+  (propriétaire, 24/12/2026 : « On retire, ça m'a perturbé aussi », ADR 0181). À côté d'une cellule fille réduite (une armée où marche un APEX,
   ADR 0116), l'étiquette se pose à côté d'elle, pas au coin, pour ne pas la couvrir (accord du
   propriétaire : « Oui, à côté »). Sur la lame, pendant le chantier d'un organite, le minuteur prend
   la place de son niveau, qui revient dès la fin du chantier et reste dans sa fiche (propriétaire,
@@ -691,7 +698,7 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   (`--raised`) et l'icône passe à l'accent ; sur la planche, le filet passe à l'os ; sur la lame,
   un seul anneau à l'accent (ADR 0151), et, pendant qu'on le glisse, un rond pointillé à l'accent là
   où il se posera, si ce n'est pas sous le doigt (choix de Claude, à confirmer, ADR 0182) ; au Centrosome, la silhouette choisie garde ses couleurs,
-  c'est son nom qui passe à l'accent (ADR 0163). Au Profil, la figure, l'eau ou le contour
+  c'est le nom de son rôle qui passe à l'accent, et l'étiquette de son niveau s'en cercle (ADR 0196). Au Profil, la figure, l'eau ou le contour
   porté a le fond levé et un anneau à l'accent, le cadenas touché le fond levé seul (ADR 0191). Verrouillé : le cadenas au trait et un filet en pointillé.
   En cours : le minuteur en Plex Mono ; dans la tête d'un bâtiment, une jauge or derrière lui (ADR 0195) ;
   sur la lame, d'une seule unité (« 12 min »), à la place du
@@ -767,7 +774,8 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
 - **G-13 — Jamais un bouton éteint muet.** Un bouton éteint dit, juste dessous, ce qui manque et où
   le trouver (règle F-03). Au Centrosome, rien ne bouge (propriétaire,
   23/12/2026 : « Okay pardon, B pour qu'il ne bouge », ADR 0163) ; pour cela, ce qui manque se dit
-  juste au-dessus du bouton, à la place du curseur (lecture de Claude, ADR 0163). Le bouton de niveau le dit
+  juste au-dessus du bouton, à la place du curseur (lecture de Claude, ADR 0163) ; le panneau des dons de
+  l'alliance fait de même (choix de Claude, à confirmer, ADR 0203). Le bouton de niveau le dit
   sur lui-même, l'explication longue juste dessous (ADR 0195). —
   _Gardien._
 - **G-14 — Toujours un verbe sur un bouton de texte**, qui dit ce qui va se passer (« Naître »,

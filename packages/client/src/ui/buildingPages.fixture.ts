@@ -30,6 +30,7 @@ export function allied(state: PlayerState): PlayerState {
     ...state,
     alliance: {
       ...{ banner: "aby", freeUntil: 0, points: 0, credits: 0, day: 0, donations: 0, helped: 0 },
+      donationCredits: 0,
       ...{ gift: false, tech, recommended: null, syncedAt: 0 },
     },
   } as PlayerState;

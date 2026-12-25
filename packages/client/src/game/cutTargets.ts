@@ -19,21 +19,20 @@ import {
 } from "@o27/core";
 import type { Deposit, Place, PlayerState, Predator, Prey, Rival } from "@o27/core";
 import type { TextKey } from "@o27/data";
+import { playerLook } from "./playerLook";
+import type { PlayerLook } from "./playerLook";
 import { translate } from "./text";
 import type { Lang } from "./text";
 
 /** Qui est la cible : le monde (PVE), un autre joueur (PVP), un allié. */
 export type CutSide = "pve" | "pvp" | "ally";
 
+export type TargetArt = string | PlayerLook;
+
 interface Base {
   readonly id: string;
   readonly side: CutSide;
-  /**
-   * Le chemin de sa gravure. La carte est montée cachée dès qu'elle est débloquée : ses images
-   * sont paresseuses (`loading="lazy"`), si bien qu'aucune n'est demandée tant que la carte reste
-   * cachée ; elles arrivent quand on l'ouvre (règle F-15).
-   */
-  readonly art: string;
+  readonly art: TargetArt;
   /** L'aller-retour, d'après son offre. */
   readonly durationMs: number;
   /** Le temps avant qu'on puisse y retourner (repos d'un lieu, protection d'un rival) ; 0 sinon. */
@@ -66,7 +65,6 @@ export const worldArt = (name: string): string => `/monde/${name}.webp`;
 
 export const placeArt = (kind: Place["kind"]): string => worldArt(`place-${kind}`);
 export const preyArt = (kind: Prey["kind"]): string => worldArt(`prey-${kind}`);
-export const rivalArt = (hue: number): string => worldArt(hue % 2 === 0 ? "rival-a" : "rival-b");
 export const depositArt = (kind: Deposit["kind"]): string =>
   kind === "carcass" ? placeArt(kind) : worldArt(`deposit-${kind}`);
 export const predatorArt = (level: number): string =>
@@ -115,7 +113,7 @@ export const rivalTarget = (state: PlayerState, rival: Rival): CutTarget => ({
   rival,
   id: rival.id,
   side: sideOf(state, rival),
-  art: rivalArt(rival.hue),
+  art: playerLook(state, rival.id),
   durationMs: raidOffer(state, rival, state.now).durationMs,
   restingMs: restingMs(state, rival.id),
 });

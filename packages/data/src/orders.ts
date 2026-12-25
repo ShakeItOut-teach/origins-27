@@ -37,6 +37,8 @@ const quarryTarget = z.union([preyId, predatorId, eventId]).optional();
 /** Le plus grand nombre de cellules filles qu'un ordre accepte : la borne refuse l'absurde. */
 export const TRAIN_COUNT_MAX = 1_000_000;
 
+export const DONATION_COUNT_MAX = 100;
+
 /** Un ordre envoyé par le joueur. Le serveur valide toute entrée avec ce schéma. */
 export const OrderSchema = z.discriminatedUnion("type", [
   z.strictObject({ type: z.literal("harvest"), taps: z.number().int().min(1).max(100) }),
@@ -128,8 +130,11 @@ export const OrderSchema = z.discriminatedUnion("type", [
   /** Le chef déclare la guerre à une autre bannière, ou fait la paix avec elle. */
   z.strictObject({ type: z.literal("declareWar"), banner: z.enum(BANNER_IDS) }),
   z.strictObject({ type: z.literal("makePeace"), banner: z.enum(BANNER_IDS) }),
-  /** Donner des ressources à une technologie de son alliance. */
-  z.strictObject({ type: z.literal("donate"), tech: z.enum(ALLIANCE_TECH_IDS) }),
+  z.strictObject({
+    type: z.literal("donate"),
+    tech: z.enum(ALLIANCE_TECH_IDS),
+    count: z.number().int().min(1).max(DONATION_COUNT_MAX).optional(),
+  }),
   /** Officier : choisir la technologie que l'alliance recommande. */
   z.strictObject({ type: z.literal("recommend"), tech: z.enum(ALLIANCE_TECH_IDS) }),
   /** Répondre à toutes les demandes d'aide des autres membres. */

@@ -31,7 +31,7 @@
   margin: 0;
 }
 
-.send-head .target-head img {
+.send-head .target-head .cut-art {
   width: 88px;
   height: 88px;
 }
@@ -243,7 +243,7 @@
     padding-inline: var(--space-4);
   }
 
-  .send-head .target-head img {
+  .send-head .target-head .cut-art {
     width: 40px;
     height: 40px;
   }

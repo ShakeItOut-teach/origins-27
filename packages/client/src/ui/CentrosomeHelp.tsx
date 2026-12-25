@@ -1,12 +1,13 @@
-import { closedRanks } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import type { ReactNode } from "react";
-import { TROOP_ROLE_KEYS } from "@o27/data";
-import type { TextKey, TroopId } from "@o27/data";
-import { centrosomeSheetLegend, helpItems } from "../game/centrosomeView";
+import { BALANCE, TROOP_ROLE_KEYS } from "@o27/data";
+import type { TroopId } from "@o27/data";
+import { centrosomeSheetLegend, helpItems, hungerNow } from "../game/centrosomeView";
 import type { LegendEntry } from "../game/facts";
-import type { HelpItem, Hunger } from "../game/centrosomeView";
-import { fillText, translate } from "../game/text";
+import type { HelpItem } from "../game/centrosomeView";
+import { centrosomeText } from "../game/centrosomeText";
+import type { PageTextKey } from "../game/centrosomeText";
+import { fillText } from "../game/text";
 import type { Lang } from "../game/text";
 import type { useLegend } from "../game/useLegend";
 import { useReveal } from "../game/useReveal";
@@ -16,9 +17,11 @@ import { GainList } from "./GainList";
 import { ResourceIcon, TroopIcon } from "./icons";
 import { LineIcon } from "./LineIcon";
 import type { LineIconName } from "./LineIcon";
+import { RankTag } from "./RankTag";
 import { StatGlyph } from "./TroopFigure";
+import { TroopSummary } from "./TroopSummary";
 
-const KEYS: Readonly<Record<Exclude<HelpItem, "role">, TextKey>> = {
+const KEYS: Readonly<Record<Exclude<HelpItem, "role">, PageTextKey>> = {
   nursery: "organelle.nursery.role",
   head: "centro.help.head",
   upkeep: "label.upkeepText",
@@ -28,17 +31,18 @@ const KEYS: Readonly<Record<Exclude<HelpItem, "role">, TextKey>> = {
   birth: "centro.help.birth",
   cost: "centro.help.cost",
   pick: "centro.help.pick",
-  old: "centro.help.old",
+  levels: "centro.help.levels",
   closed: "centro.help.closed",
 };
 
 function phrase(item: HelpItem, picked: TroopId | null, lang: Lang): string {
   if (item === "role") {
     const role = picked === null ? null : TROOP_ROLE_KEYS[picked];
-    return role === null ? "" : translate(lang, role);
+    return role === null ? "" : centrosomeText(lang, role);
   }
-  return fillText(translate(lang, KEYS[item]), {
-    o: translate(lang, "organelle.reticulum.name"),
+  return fillText(centrosomeText(lang, KEYS[item]), {
+    o: centrosomeText(lang, "organelle.reticulum.name"),
+    p: 100 - BALANCE.training.maxSpendPercent,
   });
 }
 
@@ -46,31 +50,17 @@ const LINES: Partial<Record<HelpItem, LineIconName>> = {
   birth: "time",
   upkeep: "upkeep",
   short: "famine",
+  closed: "lock",
 };
 
-type Examples = Readonly<Record<"role" | "old" | "closed", TroopId | undefined>>;
-
-function sign(item: HelpItem, examples: Examples): ReactNode {
+function sign(item: HelpItem, drawn: TroopId): ReactNode {
   const name = LINES[item];
   if (name !== undefined) return <LineIcon name={name} size={20} />;
   if (item === "head") return <StatGlyph name="owned" />;
   if (item === "attack" || item === "defense") return <StatGlyph name={item} />;
   if (item === "cost") return <ResourceIcon id="sugar" />;
-  if (item === "closed")
-    return (
-      <span className="troop-closed-sign">
-        {examples.closed !== undefined && <TroopIcon id={examples.closed} size={24} />}
-        <StatGlyph name="lock" />
-      </span>
-    );
-  const example = item === "role" || item === "old" ? examples[item] : undefined;
-  if (example === undefined) return null;
-  return (
-    <>
-      {item === "old" && <LineIcon name="cells" size={20} />}
-      <TroopIcon id={example} size={24} />
-    </>
-  );
+  if (item === "levels") return <RankTag rank={1} />;
+  return <TroopIcon id={drawn} size={24} />;
 }
 
 function SheetSign({ entry }: { readonly entry: LegendEntry }) {
@@ -84,32 +74,29 @@ export function CentrosomeHelp(props: {
   readonly lang: Lang;
   readonly legend: ReturnType<typeof useLegend>;
   readonly picked: TroopId | null;
-  readonly old: readonly TroopId[];
-  readonly hunger: Hunger | null;
+  readonly drawn: TroopId;
+  readonly short: boolean;
 }) {
-  const { state, lang, legend, picked, old, hunger } = props;
+  const { state, lang, legend, picked, short } = props;
+  const hunger = hungerNow(state, lang);
   const shown = useReveal(legend.open, "start");
   if (!legend.open) return null;
-  const examples: Examples = {
-    role: picked ?? undefined,
-    old: old[0],
-    closed: closedRanks(state)[0]?.troops[0],
-  };
   return (
     <div
       ref={legend.panel}
       id={legend.id}
       role="region"
-      aria-label={translate(lang, "sheet.about")}
+      aria-label={centrosomeText(lang, "sheet.about")}
       tabIndex={-1}
     >
       <div ref={shown} className="centro-help-top" />
+      <TroopSummary {...{ state, lang, hunger }} />
       <GainList state={state} id="nursery" lang={lang} />
       <FurtherNote state={state} id="nursery" lang={lang} />
       <dl className="centro-help" data-testid="centro-help">
-        {helpItems(state, { picked, hunger, old: old.length > 0 }).map((item) => (
+        {helpItems(state, { picked, short: short || hunger?.short === true }).map((item) => (
           <div key={item} data-testid={`centro-help-${item}`}>
-            <dt>{sign(item, examples)}</dt>
+            <dt>{sign(item, props.drawn)}</dt>
             <dd>{phrase(item, picked, lang)}</dd>
           </div>
         ))}

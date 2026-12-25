@@ -12,7 +12,7 @@ import {
 import type { PlayerState } from "@o27/core";
 import type { Order, TutorialId } from "@o27/data";
 import { ORGANELLE_IDS, TUTORIAL_IDS } from "@o27/data";
-import { arrivalChestOpened, tutorialGoal } from "./tutorialGoals";
+import { arrivalChestOpened, tutorialGoal, tutorialTimely } from "./tutorialGoals";
 
 /**
  * Le but de chaque tuto, lu dans la partie : un cas « atteint » et un cas « pas atteint » par but,
@@ -42,6 +42,12 @@ function nucleusOne(): PlayerState {
   // Sa ligne de rotation bâtie au niveau 1 : chaque organite à 1, le Noyau compris.
   const organelles = ORGANELLE_IDS.reduce((all, id) => ({ ...all, [id]: 1 }), state.organelles);
   return { ...state, organelles };
+}
+
+function armed(): PlayerState {
+  const state = player();
+  const levels = { nursery: 4, reticulum: 4, symbiosome: 4, ribosome: 4 };
+  return { ...state, organelles: { ...state.organelles, ...levels } };
 }
 
 /** Un joueur tout neuf : rien n'est fait. */
@@ -90,7 +96,20 @@ const CASES: Readonly<Partial<Record<TutorialId, readonly [PlayerState, PlayerSt
   ],
   Attack: [player(), after(player(), { type: "sendRaid", rival: RIVAL, party: ONE })],
   Night: [player(), after(player(), { type: "setNight", minute: 22 * 60 })],
+  RankTwo: [armed(), after(armed(), { type: "researchRank" })],
 };
+
+describe("le tuto du niveau 2 attend que sa recherche puisse partir (ADR 0200)", () => {
+  it("un organite en retard : il attend ; les organites au niveau : il peut commencer", () => {
+    expect(tutorialTimely("RankTwo", player())).toBe(false);
+    expect(tutorialTimely("RankTwo", armed())).toBe(true);
+    expect(tutorialTimely("Ocean", player())).toBe(true);
+  });
+
+  it("le niveau 2 déjà acquis : son but est atteint, il ne demande pas la recherche suivante", () => {
+    expect(tutorialGoal("RankTwo", { ...armed(), troopRank: 2 })).toBe(true);
+  });
+});
 
 describe("le but d'un tuto, lu dans la partie", () => {
   for (const [id, pair] of Object.entries(CASES)) {

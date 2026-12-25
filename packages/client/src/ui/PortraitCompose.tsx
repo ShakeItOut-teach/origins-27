@@ -1,17 +1,17 @@
-import { shownPortrait } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import type { Order } from "@o27/data";
 import { useSyncExternalStore } from "react";
 import { noteGesture } from "../game/gestures";
 import { ownCell } from "../game/ownCell";
 import type { OwnCell } from "../game/ownCell";
+import { ownLook } from "../game/playerLook";
 import { PORTRAIT_PARTS, partLook, portraitChoices, refusedGap } from "../game/portraitChoice";
 import type { PortraitChoice, PortraitPart, ToldGap } from "../game/portraitChoice";
 import type { GameStore } from "../game/store";
 import type { Rubric, Tab } from "../game/tabs";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
-import { Portrait } from "./Portrait";
+import { PlayerFace } from "./PlayerFace";
 import { PortraitCase } from "./PortraitCase";
 import { PortraitNote } from "./PortraitNote";
 
@@ -44,7 +44,7 @@ function Parts(props: {
           }}
         >
           <span className="portrait-part-image">
-            <Portrait {...partLook(state, one)} {...cell} size="icon" />
+            <PlayerFace look={{ ...partLook(state, one), ...cell }} size="icon" />
           </span>
           {translate(lang, `portrait.part.${one}`)}
         </button>
@@ -80,7 +80,7 @@ export function PortraitCompose({ lang, store, part, told, onGo, onPart, onTold 
     <>
       <div className="portrait-compose">
         <span className="portrait-preview" data-testid="portrait-preview">
-          <Portrait {...shownPortrait(state)} {...cell} size="big" />
+          <PlayerFace look={ownLook(state)} size="big" />
         </span>
         <Parts {...{ state, cell, lang, part, onPart }} />
       </div>

@@ -5,7 +5,7 @@
  * demande jamais de bâtir ce qui est déjà bâti ou en chantier. Et un geste qui ne mène pas au
  * but (le bouton d'une autre fiche) ne le valide pas. Aucune règle ici : on lit l'état.
  */
-import { firstSortie } from "@o27/core";
+import { applyOrder, firstSortie } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { HEROES } from "@o27/data";
 import type { OrganelleId, TutorialId } from "@o27/data";
@@ -50,10 +50,19 @@ const GOALS: Partial<Readonly<Record<TutorialId, (state: PlayerState) => boolean
   // départ lui-même finit le tuto par son événement (`DONE_BY`, `tutorialRun.ts`).
   Attack: (state) => firstSortie(state, "raid") !== null,
   Night: (state) => state.nightStart !== null,
+  RankTwo: (state) => state.troopRank > 1 || state.rankResearch !== null,
 };
 
 /** Le but de ce tuto est-il atteint ? `null` : son but ne se lit pas dans la partie. */
 export function tutorialGoal(id: TutorialId, state: PlayerState): boolean | null {
   const goal = GOALS[id];
   return goal === undefined ? null : goal(state);
+}
+
+export function tutorialTimely(id: TutorialId, state: PlayerState): boolean {
+  return (
+    id !== "RankTwo" ||
+    tutorialGoal(id, state) === true ||
+    applyOrder(state, { type: "researchRank" }, state.now).ok
+  );
 }

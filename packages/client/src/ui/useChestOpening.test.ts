@@ -25,6 +25,7 @@ const alliance: Alliance = {
   credits: 0,
   day: seasonDay(base, base.now),
   donations: 0,
+  donationCredits: 0,
   helped: 0,
   gift: false,
   tech: Object.fromEntries(ALLIANCE_TECH_IDS.map((id) => [id, 0])) as Alliance["tech"],

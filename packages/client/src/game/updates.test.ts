@@ -132,20 +132,23 @@ describe("la page « Nouveautés »", () => {
   });
 
   it("au palier du Plasmide, aucune note ne nomme un organite plus haut (règle n° 1)", () => {
-    const shown = updateDays("fr", 4)
-      .flatMap((day) => day.ids)
-      .map((id) => updateText("fr", id, false))
-      .join(" ");
-    expect(shown).toContain("Plasmide");
-    expect(shown).not.toMatch(/Réticulum|Jonctions/);
+    const shown = (tier: number) =>
+      updateDays("fr", tier)
+        .flatMap((day) => day.ids)
+        .map((id) => updateText("fr", id, false))
+        .join(" ");
+    expect(shown(3)).not.toMatch(/Plasmide|Réticulum|Jonctions/);
+    expect(shown(4)).toContain("Plasmide");
+    expect(shown(4)).toContain("Réticulum");
+    expect(shown(4)).not.toContain("Jonctions");
   });
 
   it("lot 3 : la rotation du Noyau à qui peut le monter, les rangs à qui a leur palier, pas avant", () => {
     const ids = (tier: number) => updateDays("fr", tier).flatMap((day) => day.ids);
     expect(ids(1)).not.toContain("nucleusRotation");
     expect(ids(2)).toContain("nucleusRotation");
-    expect(ids(7)).not.toContain("rankResearch");
-    expect(ids(8)).toContain("rankResearch");
+    expect(ids(3)).not.toContain("rankResearch");
+    expect(ids(4)).toContain("rankResearch");
     expect(updateText("fr", "nucleusRotation", false)).toMatch(/^Noyau\u00A0: /);
     expect(updateText("fr", "rankResearch", false)).toContain("au Réticulum,");
   });

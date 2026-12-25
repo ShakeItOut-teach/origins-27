@@ -15,12 +15,11 @@ function id(n: number): string {
   return `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 }
 
-/** Une partie du dixième jour, au palier 9, riche, posée en base telle que `shape` la veut. */
-async function ready(shape: (state: PlayerState) => PlayerState) {
+async function ready(shape: (state: PlayerState) => PlayerState, daysIn = 9) {
   const repo = createMemoryRepository();
   const deps: ServerDeps = {
     repo,
-    clock: () => START + 9 * DAY_MS + 60_000,
+    clock: () => START + daysIn * DAY_MS + 60_000,
     newSeed: () => 42,
     seasonStart: START,
     worldSeed: 27,
@@ -133,5 +132,32 @@ describe("la recherche des rangs passe par le serveur (lot 3)", () => {
       order: { type: "researchRank" },
     });
     expect(other).toMatchObject({ status: "done", outcome: { ok: false, error: "researching" } });
+  });
+
+  it("au jour 1, dès les cellules filles : le Réticulum se bâtit et le niveau 2 se recherche (ADR 0200)", async () => {
+    const early = (state: PlayerState): PlayerState => ({ ...state, tier: 4 });
+    const bare = await ready(early, 0);
+    const build = { orderId: id(7), order: { type: "build", organelle: "reticulum" } };
+    const built = await handleOrder(bare.deps, ALICE, build);
+    expect(built).toMatchObject({ status: "done", outcome: { ok: true } });
+    const { deps } = await ready((state) => early(armed(state)), 0);
+    const body = { orderId: id(8), order: { type: "researchRank" } };
+    const started = await handleOrder(deps, ALICE, body);
+    expect(started).toMatchObject({ status: "done", outcome: { ok: true } });
+    if (started.status !== "done") throw new Error("réponse attendue");
+    expect(started.state).toMatchObject({ tier: 4, rankResearch: { rank: 2 } });
+    const drill = { orderId: id(9), order: { type: "drill", power: "fury" } };
+    expect(await handleOrder(deps, ALICE, drill)).toMatchObject({ outcome: { error: "locked" } });
+  });
+
+  it("avant les cellules filles, le Réticulum et sa recherche restent fermés", async () => {
+    const bare = await ready((state) => ({ ...state, tier: 3 }), 0);
+    const build = { orderId: id(11), order: { type: "build", organelle: "reticulum" } };
+    expect(await handleOrder(bare.deps, ALICE, build)).toMatchObject({
+      outcome: { error: "locked" },
+    });
+    const { deps } = await ready((state) => ({ ...armed(state), tier: 3 }), 0);
+    const body = { orderId: id(10), order: { type: "researchRank" } };
+    expect(await handleOrder(deps, ALICE, body)).toMatchObject({ outcome: { error: "locked" } });
   });
 });

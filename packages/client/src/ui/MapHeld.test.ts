@@ -1,9 +1,12 @@
+import { oceanRivals, withCrowd } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import type * as React from "react";
 import type { ComponentProps } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AUTO_HARVEST_UNDERSTOOD_KEY } from "../game/autoHarvestNotice";
-import { requestMapFocus } from "../game/mapFocus";
+import { humanCard } from "../game/human.fixture";
+import { rivalAtCell } from "../game/mapBeings";
+import { requestMapCenter, requestMapFocus } from "../game/mapFocus";
 import type * as UseFrame from "../game/useFrame";
 import { AutoHarvestNotice } from "./AutoHarvestNotice";
 import { AutoHarvestWindow } from "./AutoHarvestWindow";
@@ -48,6 +51,83 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+const CALM = { preventScroll: true };
+
+function keyboard() {
+  const focused: unknown[] = [];
+  const next: (() => void)[] = [];
+  const modal = { open: false };
+  class Button {
+    constructor(readonly name: string) {}
+    focus(options?: FocusOptions): void {
+      focused.push([this.name, options]);
+    }
+  }
+  const seen: Readonly<Record<string, (tree: unknown) => boolean>> = {
+    "cut-table-back": (tree) => propsOf(tree, CutTable) !== null,
+    "cut-legend-open": (tree) => propsOf(tree, MapTools) !== null,
+  };
+  vi.stubGlobal("HTMLElement", Button);
+  vi.stubGlobal("requestAnimationFrame", (run: () => void) => next.push(run));
+  vi.stubGlobal("document", {
+    querySelector: (selector: string) => {
+      if (selector === '[aria-modal="true"]') return modal.open ? {} : null;
+      const name = /^\[data-testid="(.+)"\]$/.exec(selector)?.[1] ?? "";
+      return seen[name]?.(map(false)) === true ? new Button(name) : null;
+    },
+  });
+  const frame = (): void => {
+    for (const run of next.splice(0)) run();
+  };
+  return { focused, modal, frame };
+}
+
+describe("une case demandée depuis un rapport ou la fiche d'un joueur (ADR 0193)", () => {
+  const { state } = mapProps(true);
+  const [near] = oceanRivals(state);
+  if (near === undefined) throw new Error("aucun rival sur la carte");
+  const { x, y, zone } = near;
+
+  it("deux cellules sur la même case : la carte ouvre celle du joueur demandé", () => {
+    const met = withCrowd(state, { cards: [{ ...humanCard(300), x, y, zone }] });
+    expect(near.id).not.toBe("o:300");
+    expect(rivalAtCell(met, near)?.id).toBe(near.id);
+    const opened = (id?: string): CutOpen | null => {
+      forgetHooks();
+      map(false, { state: met });
+      playEffects();
+      requestMapFocus({ x, y }, id);
+      return found(map(false, { state: met }), MapOverlays).open;
+    };
+    expect(opened("o:300")).toEqual({ type: "target", id: "o:300" });
+    expect(opened()).toEqual({ type: "target", id: near.id });
+    expect(opened("o:509")).toBeNull();
+    expect(found(map(false, { state: met }), OceanView).mark).toEqual({ x, y });
+  });
+
+  it("une case demandée donne le focus à la carte, au clavier (F-11, F-12)", () => {
+    const { focused, modal, frame } = keyboard();
+    map(false);
+    playEffects();
+    requestMapCenter({ x, y });
+    frame();
+    expect(focused).toEqual([]);
+    requestMapFocus({ x: 60, y: -90 });
+    frame();
+    expect(focused).toEqual([["cut-legend-open", CALM]]);
+    requestMapFocus({ x, y });
+    modal.open = true;
+    frame();
+    expect(focused).toHaveLength(1);
+    modal.open = false;
+    frame();
+    expect(focused).toEqual([
+      ["cut-legend-open", CALM],
+      ["cut-legend-open", CALM],
+    ]);
+  });
+});
+
 describe("une seule vue à la fois", () => {
   it("avant l'océan, la goutte ; l'océan ouvert, l'océan seul", () => {
     expect(propsOf(map(false, { showWorld: false }), DropView)).not.toBeNull();
@@ -86,34 +166,14 @@ describe("une seule vue à la fois", () => {
   });
 
   it("du tableau à la carte et retour, au clavier (F-11)", () => {
-    const focused: unknown[] = [];
-    class Button {
-      constructor(readonly name: string) {}
-      focus(options?: FocusOptions): void {
-        focused.push([this.name, options]);
-      }
-    }
-    const seen: Readonly<Record<string, (tree: unknown) => boolean>> = {
-      "cut-table-back": (tree) => propsOf(tree, CutTable) !== null,
-      "cut-legend-open": (tree) => propsOf(tree, MapTools) !== null,
-    };
-    vi.stubGlobal("HTMLElement", Button);
-    vi.stubGlobal("requestAnimationFrame", (run: () => void) => {
-      run();
-      return 0;
-    });
-    vi.stubGlobal("document", {
-      querySelector: (selector: string) => {
-        const name = /^\[data-testid="(.+)"\]$/.exec(selector)?.[1] ?? "";
-        return seen[name]?.(map(false)) === true ? new Button(name) : null;
-      },
-    });
+    const { focused, frame } = keyboard();
     found(map(false), MapTools).onTable();
+    frame();
     found(map(false), CutTable).onBack();
-    const calm = { preventScroll: true };
+    frame();
     expect(focused).toEqual([
-      ["cut-table-back", calm],
-      ["cut-legend-open", calm],
+      ["cut-table-back", CALM],
+      ["cut-legend-open", CALM],
     ]);
   });
 

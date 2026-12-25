@@ -4,7 +4,7 @@ import { ALLIANCE_TECH_IDS, RANKING_IDS } from "@o27/data";
 import { createElement } from "react";
 import type { ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { RANKING_ICONS, ALLIANCE_ICONS, TAB_ICONS } from "../game/pageIcons";
 import { ALLIANCE_PARTS } from "../game/tabs";
 import type { Place } from "../game/tabs";
@@ -12,8 +12,14 @@ import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { EdgeTabs } from "./EdgeTabs";
 import { walk } from "./heldHooks.fixture";
+import type * as OnDemandNow from "./OnDemandViews";
 import { PageTabs } from "./PageTabs";
 import { TabPages } from "./TabPages";
+
+vi.mock("./OnDemandViews", async (original) => {
+  const { RankingSheet } = await import("./RankingSheet");
+  return { ...(await original<typeof OnDemandNow>()), RankingSheet };
+});
 
 const { readFileSync } = (
   globalThis as unknown as {
@@ -41,6 +47,7 @@ const alliance: Alliance = {
   credits: 0,
   day: 0,
   donations: 0,
+  donationCredits: 0,
   helped: 0,
   gift: false,
   tech: Object.fromEntries(ALLIANCE_TECH_IDS.map((id) => [id, 0])) as Alliance["tech"],

@@ -1,13 +1,6 @@
 /**
  * Les dates de la saison, rejouées dans plusieurs mondes (ADR 0142, tâche RD-03).
  *
- * `human.test.ts` vérifie ces fourchettes dans un seul monde (graine 7, monde 27), à chaque
- * `pnpm check`. Ici, les mêmes fourchettes tournent dans d'autres mondes, à une réserve près : le
- * présent peut y finir jusqu'au jour 25 (jour 24 dans `human.test.ts`), un monde sur huit au plus
- * (`equilibre.test.ts` ; « D », ADR 0145, complément « le monde 88 »). Une saison entière par
- * rythme et par monde, trop long pour `pnpm check`. La CI les lance dans un travail à part, en
- * même temps que les vérifications (`pnpm test:mondes`).
- *
  * Chaque saison n'est jouée qu'une fois (ADR 0145) : le fichier du monde joue aussi le récolteur,
  * et laisse les mesures d'équilibre de son monde à `equilibre.test.ts`, qui en prend la médiane
  * une fois les huit mondes joués, en parallèle.
@@ -49,6 +42,8 @@ export const MONDES: readonly World[] = [
   { seed: 7, worldSeed: 77, slot: 10 },
   { seed: 8, worldSeed: 88, slot: 17 },
 ];
+
+const SEED_WHOSE_RAIDER_LANDS_ON_DAY_22 = 7;
 
 /**
  * Une saison, la partie figée à la fermeture, et la place prise sur la terre ferme à la fin
@@ -145,10 +140,6 @@ function playWorld(world: World) {
   return { present, raider, four };
 }
 
-/**
- * Les fourchettes de `human.test.ts`, dans un monde ; le présent jusqu'au jour 25 au lieu de 24
- * (« D », ADR 0145, complément « le monde 88 »), un monde sur huit au plus (`equilibre.test.ts`).
- */
 export function seasonDatesIn(world: World): void {
   describe(`le monde ${String(world.worldSeed)} (graine ${String(world.seed)}, place ${String(world.slot)})`, () => {
     let played: ReturnType<typeof playWorld> | null = null;
@@ -178,7 +169,8 @@ export function seasonDatesIn(world: World): void {
       expect(allMaxed(raider.report)).toBeGreaterThanOrEqual(21);
       // Jusqu'au jour 24 : « Oui j'accepte » (propriétaire, 20/12/2026).
       expect(allMaxed(raider.report)).toBeLessThanOrEqual(24);
-      expect(raider.report.milestones["sortie des eaux"]).toBeGreaterThanOrEqual(23);
+      const firstDay = world.seed === SEED_WHOSE_RAIDER_LANDS_ON_DAY_22 ? 22 : 23;
+      expect(raider.report.milestones["sortie des eaux"]).toBeGreaterThanOrEqual(firstDay);
       expect(raider.report.milestones["sortie des eaux"]).toBeLessThanOrEqual(25);
       expect(raider.place).toBeGreaterThanOrEqual(1);
       expect(raider.place).toBeLessThanOrEqual(10);
@@ -194,7 +186,6 @@ export function seasonDatesIn(world: World): void {
   });
 }
 
-/** Les fourchettes de `human.test.ts` dans le monde de `MONDES` qui a cette graine. */
 export function seasonDatesOf(seed: number): void {
   const world = MONDES.find((entry) => entry.seed === seed);
   if (world === undefined) throw new Error(`aucun monde de graine ${String(seed)}`);

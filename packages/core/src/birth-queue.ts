@@ -119,13 +119,3 @@ export function birthSchedule(state: PlayerState): readonly BirthBatch[] {
   }
   return batches;
 }
-
-/**
- * L'instant où les `count` dernières cellules ajoutées commencent à naître : la naissance après
- * laquelle le dernier lot en garde moins. `null` si rien ne naît.
- */
-export function lastBirthsStartAt(state: PlayerState, count: number): number | null {
-  const last = birthSchedule(state).at(-1);
-  if (last === undefined) return null;
-  return last.endsAt - (count - 1) * trainMs(state, last.troop);
-}

@@ -78,16 +78,16 @@ function spotAt(angle: number, reach: number, r: number): Spot {
   return { x: CENTER + Math.cos(angle) * reach, y: CENTER + Math.sin(angle) * reach, r };
 }
 
-function insideOf(seed: number, radius: number, bulge: Bulge): CellInside {
+function insideOf(seed: number, radius: number, bulge: Bulge, small: boolean): CellInside {
   const rng = createRng(seed ^ 0x9e3779b9);
   const start = rng.next() * TURN;
   const nucleus = spotAt(start, radius * 0.1, radius * 0.34);
-  const vesicles = Array.from({ length: 34 }, () => {
+  const vesicles = Array.from({ length: small ? 0 : 34 }, () => {
     const angle = rng.next() * TURN;
     const reach = (0.44 + 0.4 * Math.sqrt(rng.next())) * radius * bulge(angle);
     return spotAt(angle, reach, 0.5 + rng.next() * 0.8);
   });
-  const mitochondria = [2.3, 4].map((away) => {
+  const mitochondria = (small ? [] : [2.3, 4]).map((away) => {
     const { x, y } = spotAt(start + away, radius * 0.6, 0);
     return { x, y, turn: Math.round(rng.next() * 180) };
   });
@@ -121,14 +121,14 @@ function shineOf(radius: number, bulge: Bulge): string {
   return `M${points.join("L")}`;
 }
 
-export function portraitShape(seed: number, outline: OutlineId): PortraitShape {
+export function portraitShape(seed: number, outline: OutlineId, small = false): PortraitShape {
   const bulge = bulgeOf(seed);
   const radius = RADII[outline];
   return {
     radius,
     ring: (scale) => ringPath(bulge, radius * scale),
-    inside: insideOf(seed, radius, bulge),
-    hatches: hatchesOf(radius, bulge),
+    inside: insideOf(seed, radius, bulge, small),
+    hatches: small ? "" : hatchesOf(radius, bulge),
     shine: shineOf(radius, bulge),
   };
 }

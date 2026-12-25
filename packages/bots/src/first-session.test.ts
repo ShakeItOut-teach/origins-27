@@ -10,8 +10,6 @@ import {
   playFirstSession,
 } from "./first-session";
 
-// Huit mondes joués vingt minutes, seconde par seconde : comme les autres simulations des
-// robots, le temps d'un test est large, pour tenir quand la machine est chargée.
 vi.setConfig({ testTimeout: 30_000 });
 
 const SEASON = 1_800_000_000_000;
@@ -121,6 +119,16 @@ describe("la première session, au rythme de ce que l'écran montre", () => {
       expect(hunt).toBeLessThanOrEqual(FIRST_MINUTES_SECONDS);
     }
   });
+
+  it.each(WORLDS)(
+    "en une heure sans pause, les organites du niveau 2 ne sont pas prêts : son tuto attend (graine %i, monde %i, place %i, ADR 0200)",
+    (seed, worldSeed, slot) => {
+      const options = { seed, worldSeed, slot, harvests: true, tapsWhenShort: 2 };
+      const report = playFirstSession({ ...options, seconds: 60 * 60 });
+      expect(report.rankOrganellesSeconds).toBeNull();
+      expect(report.arrival.hunt).not.toBeNull();
+    },
+  );
 
   it("sans récolte, jamais plus de 3 minutes sans chantier dans les 20 premières minutes", () => {
     // Le prix du Noyau 2 vient du moteur (`levelCost`, ADR 0140) : 120 ATP et 40 lipides.

@@ -146,14 +146,6 @@ function opensChapter(tutorial: Tutorial): boolean {
   return TUTORIALS.find((entry) => tutorialChapter(entry) === chapter) === tutorial;
 }
 
-/**
- * Le tuto qui commence maintenant, ou aucun. Toujours dans l'ordre de la table, rangée par
- * chapitre : jamais un chapitre à rebours, même quand le palier suivant s'ouvre avant que les
- * tutos du chapitre d'avant soient faits. Le premier tuto du chapitre ouvert commence tout de
- * suite ; les autres attendent `TUTORIAL_GAP_MS` après `since` (la fin du dernier tuto, ou
- * l'ouverture du jeu). Ceux du chapitre 0, l'arrivée, s'enchaînent sans attendre (ADR 0147). Un tuto que `canStart` refuse (un endroit qui n'existe pas pour ce
- * joueur, l'alliance sans alliance) attend son heure sans bloquer les suivants.
- */
 export function nextTutorial(input: {
   readonly tier: number;
   readonly memory: TutorialMemory;

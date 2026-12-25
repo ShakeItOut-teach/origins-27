@@ -367,9 +367,6 @@ describe("celui qui pille passe devant celui qui ne fait que récolter (ADR 0080
   });
 
   it("le grand pilleur prend pied vers le jour 24, parmi les dix premiers arrivés (12A)", () => {
-    // Ses mots : « Et les récompenses des premiers arrivés à l'avoir. » Jour 25 avant les
-    // accélérateurs des coffres, 19 après la fusion de l'ADR 0141, 23 à 25 dans neuf mondes avec
-    // les recherches à vingt niveaux (ADR 0145) : la même borne que `mondes/saison.ts`.
     expect(raider.milestones["sortie des eaux"]).toBeGreaterThanOrEqual(23);
     expect(raider.milestones["sortie des eaux"]).toBeLessThanOrEqual(25);
     expect(raiderPlace).toBeGreaterThanOrEqual(1);

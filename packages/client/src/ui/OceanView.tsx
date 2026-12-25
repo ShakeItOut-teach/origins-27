@@ -259,7 +259,7 @@ function Ocean(props: OceanProps) {
           hidden={props.hidden}
         />
       )}
-      <div className="map-layer" ref={layer} onClickCapture={touch.dot}>
+      <div className="map-layer" ref={layer} data-testid="map-layer" onClickCapture={touch.dot}>
         <OceanDots
           state={state}
           lang={lang}
@@ -290,6 +290,7 @@ function Ocean(props: OceanProps) {
           x={home.x}
           y={home.y}
           state={state}
+          size="icon"
           label={translate(lang, "label.backToCell")}
           testId="map-home-ocean"
           onOpen={props.onHome}

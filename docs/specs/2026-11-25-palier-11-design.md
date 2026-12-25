@@ -44,7 +44,7 @@ Vacuole donnent.
   gènes de la bonne famille (Résilience, Métabolisme ou Mobilité) divisent le malus par deux.
 - **Niveaux 11 à 15** pour les organites, sur les mêmes règles que les niveaux 6 à 10.
 - **Cellules filles de rang 4**, une par famille, avec la lignée (depuis le lot 3, ADR 0104,
-  décision 6B ; ADR 0106, 0108 : palier 8, et le niveau 4 des cellules filles recherché au
+  décision 6B ; ADR 0106, 0108, 0200 : palier 4, et le niveau 4 des cellules filles recherché au
   Réticulum, la Pouponnière (`nursery`), le Réticulum, les Récepteurs et l'Emballeur au niveau 12 ; plus de
   date) : Chétognathe (attaque × 20),
   Ostracode (défense × 26), Krill (attaque × 15, butin × 11), Appendiculaire (butin × 30).

@@ -2,7 +2,7 @@ export const enBuildings = {
   "organelle.plasmid.name": "Plasmid",
   "organelle.plasmid.role": "Opens your genes and your evolutions.",
   "organelle.reticulum.name": "Reticulum",
-  "organelle.reticulum.role": "Opens military research.",
+  "organelle.reticulum.role": "Gives access to more powerful daughter cells.",
   "lexicon.reticulum":
     "A folded network of membranes near the nucleus, where the cell puts its proteins together.",
   "organelle.symbiosome.name": "Symbiosome",

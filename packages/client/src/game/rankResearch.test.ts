@@ -8,11 +8,14 @@ import {
   canResearch,
   followRankPath,
   levelPathText,
+  openNeeds,
   rankStep,
   runningWhen,
   troopsOfRank,
+  waitText,
 } from "./rankResearch";
 import { setScience } from "./text";
+import type { Lang } from "./text";
 
 /**
  * Les rangs des cellules filles (lot 3, ADR 0104, décision 6B) : le rang acquis, la recherche en
@@ -103,6 +106,43 @@ describe("où en est le joueur", () => {
     expect(runningWhen(SEASON + 5 * HOUR_MS + 12 * 60_000, SEASON, "fr", "UTC")).toBe(
       "5 h 12 · fin vers 13:12",
     );
+  });
+});
+
+describe("un organite encore fermé, dit sans son nom (F-03, ADR 0200)", () => {
+  const wait = (closed: readonly OrganelleId[], day: number, huntsWon: number, lang: Lang) => {
+    const base = createPlayer(7, SEASON, SEASON + (day - 1) * DAY_MS, { worldSeed: 27, slot: 4 });
+    const state = { ...base, tier: 4, counters: { ...base.counters, huntsWon } };
+    const missing = closed.map((organelle) => ({ organelle, level: 8 }));
+    return waitText(openNeeds(missing, state), lang);
+  };
+  const wall = ["wall"] as const;
+  const all = ["wall", "receptor", "junctions"] as const;
+
+  it("ce qu'attendent un organite encore fermé ou plusieurs : le jour du dernier, la chasse", () => {
+    const said = (lang: Lang) => [
+      [wait(wall, 1, 0, lang), wait(all, 1, 0, lang)],
+      [wait(wall, 1, 1, lang), wait(all, 1, 1, lang)],
+      [wait(wall, 5, 0, lang), wait(all, 10, 0, lang)],
+    ];
+    expect(said("fr")).toEqual([
+      ["Pas avant le jour 2 et une chasse gagnée.", "Pas avant le jour 9 et une chasse gagnée."],
+      ["Pas avant le jour 2.", "Pas avant le jour 9."],
+      ["Pas avant une chasse gagnée.", "Pas avant une chasse gagnée."],
+    ]);
+    expect(said("en")).toEqual([
+      ["Not before day 2 and a hunt won.", "Not before day 9 and a hunt won."],
+      ["Not before day 2.", "Not before day 9."],
+      ["Not before a hunt is won.", "Not before a hunt is won."],
+    ]);
+  });
+
+  it("rien quand aucun organite n'est fermé, ou que tout est atteint", () => {
+    expect([wait(["nursery"], 1, 0, "fr"), wait([], 1, 0, "fr"), wait(all, 10, 1, "fr")]).toEqual([
+      null,
+      null,
+      null,
+    ]);
   });
 });
 

@@ -1,4 +1,4 @@
-import { applyOrder, createPlayer, tutorialLoot } from "@o27/core";
+import { MICRO, applyOrder, createPlayer, tutorialLoot } from "@o27/core";
 import type { GameEvent, PlayerState } from "@o27/core";
 import { CARDLESS_TUTORIALS, TUTORIALS } from "@o27/data";
 import type { Order, TutorialId } from "@o27/data";
@@ -137,6 +137,66 @@ describe("une fenêtre à la fois : les tutos et le petit menu du noyau (G-18)",
     menu.open = false;
     live.set({ ...input });
     expect(running()).not.toBeNull();
+    live.unmount();
+  });
+
+  const levels = { nursery: 4, reticulum: 4, symbiosome: 4, ribosome: 4 };
+
+  function begins(organelles: Partial<PlayerState["organelles"]>, proteins = 50) {
+    const done = TUTORIALS.map(({ id }) => id).filter((id) => id !== "RankTwo" && id !== "Ocean");
+    const saved = JSON.stringify({ done, skipped: [], season: 0 });
+    const base = createPlayer(7, 0, 100_000);
+    screen({ open: false }, saved);
+    const state = {
+      ...base,
+      tier: 6,
+      organelles: { ...base.organelles, ...organelles },
+      resources: { sugar: 200 * MICRO, bricks: 200 * MICRO, proteins: proteins * MICRO },
+    };
+    const props = { ...input, state, tabs: { tier: 6, inAlliance: false } };
+    const live = mountLive(useTutorial, props);
+    live.set({ ...props, state: { ...state, now: state.now + 60_000 } });
+    const id = (live.tree() as TutorialView).session.running?.id;
+    live.unmount();
+    return id;
+  }
+
+  it("le tuto du niveau 2 laisse passer les suivants tant qu'un organite est en retard (ADR 0200)", () => {
+    expect(begins({ ...levels, reticulum: 3 })).toBe("Ocean");
+    expect(begins(levels)).toBe("RankTwo");
+  });
+
+  it("les organites au niveau mais les protéines trop basses : le tuto du niveau 2 laisse passer celui de l'océan", () => {
+    expect(begins(levels, 49)).toBe("Ocean");
+  });
+
+  it("le niveau 2 acquis avant son tuto : le tuto est fait et sa récompense demandée, sans attendre les organites du niveau 3", () => {
+    const done = TUTORIALS.map(({ id }) => id).filter((id) => id !== "RankTwo");
+    screen({ open: false }, JSON.stringify({ done, skipped: [], season: 0 }));
+    const base = createPlayer(7, 0, 100_000);
+    const organelles = { ...base.organelles, ...levels };
+    let state: PlayerState = { ...base, tier: 6, troopRank: 2, organelles };
+    const claimed: string[] = [];
+    const send = (order: Order) => {
+      const result = applyOrder(state, order, state.now);
+      if (order.type === "claimTutorial") claimed.push(order.tutorial);
+      if (result.ok) state = result.state;
+      return result;
+    };
+    const props = (now: number): TutorialInput => {
+      state = { ...state, now };
+      return {
+        ...input,
+        state,
+        store: { ...input.store, send },
+        tabs: { tier: 6, inAlliance: false },
+      };
+    };
+    const live = mountLive(useTutorial, props(100_000));
+    live.set(props(160_000));
+    live.set(props(170_000));
+    expect((live.tree() as TutorialView).session.memory.done.has("RankTwo")).toBe(true);
+    expect(claimed).toEqual(["RankTwo"]);
     live.unmount();
   });
 

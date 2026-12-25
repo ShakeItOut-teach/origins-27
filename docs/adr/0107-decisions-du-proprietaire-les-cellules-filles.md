@@ -5,6 +5,9 @@ l'ADR 0131 (point 4 : les silhouettes immobiles sont celles des niveaux fermés,
 cadenas ; le geste `troopSheet` compte une cellule fille choisie) et par l'ADR 0163 (point 4 : les
 silhouettes des niveaux fermés se montrent d'un toucher)
 
+Remplacé en partie par l'ADR 0196 : au point 2, au Centrosome, le niveau se lit dans la rangée des
+niveaux, pas au coin de la grande troupe ni des rôles (choix de Claude, à confirmer).
+
 Remplacé en partie par l'ADR 0181 : au point 5, sur la carte, 3, 5 ou 12 cellules sans leur rang, qui
 se tournent vers leur route, et une bulle pour une récolte.
 

@@ -303,6 +303,7 @@ describe("« Refaire », demandé moins souvent (QV-02 bis)", () => {
       credits: 0,
       day: 0,
       donations: 0,
+      donationCredits: 0,
       helped: 0,
       gift: false,
       tech: Object.fromEntries(ALLIANCE_TECH_IDS.map((id) => [id, 0])) as Alliance["tech"],

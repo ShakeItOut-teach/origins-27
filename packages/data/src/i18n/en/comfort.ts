@@ -22,7 +22,7 @@ export const enComfort = {
   "again.other": "Not possible now: open the target to see why.",
   "action.openAllChests": "Open the {n} chests",
   "chest.allOpened": "{n} chests opened: {list}",
-  "action.undo": "Undo · everything back · {s} s",
+  "action.undo": "Undo",
   "museum.filter": "Filter the plates",
   "museum.allSeasons": "All seasons",
   "museum.stage.all": "All stages",

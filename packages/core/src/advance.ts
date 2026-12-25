@@ -29,7 +29,7 @@ import { removeSortie, sortiesOf } from "./sorties";
 import type { SortieOf, SortieType } from "./sorties";
 import type { Construction, Expedition, GameEvent, Hunt, PlayerState, Sortie, Step } from "./types";
 import { DAY_MS } from "./types";
-import { evaluateTier, seasonDay, seasonEndsAt } from "./unlock";
+import { evaluateTier, nextSeasonDayAt, seasonEndsAt } from "./unlock";
 import { spiesAt, spyHolds } from "./spy";
 import { energyAt } from "./world";
 import { closeStaleUndo } from "./undo-window";
@@ -251,7 +251,7 @@ function dueTimes(current: PlayerState): Due {
   return {
     // Chaque minuit de saison est un événement : les quêtes changent, et un palier qui
     // attendait son jour s'ouvre à cet instant précis, pas « quand le joueur revient ».
-    midnight: inSeason(current, current.seasonStart + seasonDay(current, current.now) * DAY_MS),
+    midnight: inSeason(current, nextSeasonDayAt(current)),
     build: current.construction?.endsAt ?? never,
     research: current.research?.endsAt ?? never,
     rank: current.rankResearch?.endsAt ?? never,

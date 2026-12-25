@@ -1,29 +1,23 @@
 import { trainingCost, trainingRefusal } from "@o27/core";
-import type { PlayerState } from "@o27/core";
-import type { OrganelleId, TextKey, TroopId } from "@o27/data";
+import type { ClosedRank, PlayerState } from "@o27/core";
+import type { OrganelleId, TroopId } from "@o27/data";
 import { useId, useRef, useState } from "react";
 import type { CSSProperties, RefObject } from "react";
-import { birthTime, strongLabel, troopSheet } from "../game/centrosome";
-import {
-  askedBefore,
-  birthCount,
-  birthLimit,
-  birthMax,
-  growthOf,
-  showsDefense,
-} from "../game/centrosomeView";
+import { birthTime } from "../game/centrosome";
+import { ONE_BIRTH, birthCount, birthLimit, birthMax, hungerMore } from "../game/centrosomeView";
 import type { Asked } from "../game/centrosomeView";
-import { isDoubleSend } from "../game/doubleSend";
-import type { Sent } from "../game/doubleSend";
+import { isTooSoon } from "../game/doubleSend";
+import { centrosomeText } from "../game/centrosomeText";
+import type { PageTextKey } from "../game/centrosomeText";
 import { keepKeyboard } from "../game/keyboardRoom";
-import type { Alive } from "../game/livingTroops";
 import type { Place } from "../game/tabs";
-import { fillText, formatCount, translate } from "../game/text";
+import { fillText, formatCount, formatShortCount } from "../game/text";
 import type { Lang } from "../game/text";
 import { useKeyboardRoom } from "../game/useKeyboardRoom";
+import { ClosedPath } from "./ClosedPath";
 import { LineIcon } from "./LineIcon";
-import { PreyIcon } from "./icons";
-import { TroopCost, TroopFigure } from "./TroopFigure";
+import { RankWait } from "./RankNeeds";
+import { TroopCost } from "./TroopFigure";
 import { TroopRefusal } from "./TroopRefusal";
 import { TroopSlider } from "./TroopSlider";
 import "./TroopTray.css";
@@ -32,77 +26,76 @@ interface Props {
   readonly state: PlayerState;
   readonly lang: Lang;
   readonly troop: TroopId;
-  readonly alive: Alive;
+  readonly closed: ClosedRank | null;
   readonly asked: Asked;
   readonly fieldRef: RefObject<HTMLInputElement | null>;
   readonly onAsked: (asked: Asked) => void;
   readonly onLaunch: (asked: Asked) => void;
   readonly onOpen: (id: OrganelleId) => void;
   readonly onGo: (place: Place) => void;
+  readonly onResearch: () => void;
 }
 
-function TroopWorth({ state, lang, troop }: Pick<Props, "state" | "lang" | "troop">) {
-  const sheet = troopSheet(troop);
-  const growth = growthOf(state, troop, lang);
-  const say = (key: TextKey, n: string): string => fillText(translate(lang, key), { n });
-  const attack = formatCount(sheet.attack, lang);
-  const defense = formatCount(sheet.defense, lang);
+type Births = Pick<Props, "state" | "lang" | "troop"> & { readonly count: number };
+
+function Duration({ state, lang, troop, count }: Births) {
+  const birth = birthTime(state, troop, count, lang);
   return (
-    <>
-      <span className="troop-tray-worth">
-        <TroopFigure glyph="attack" value={attack} voice={say("centro.voice.attack", attack)} />
-        {showsDefense(state) && (
-          <TroopFigure
-            glyph="defense"
-            value={defense}
-            voice={say("centro.voice.defense", defense)}
-          />
-        )}
+    <span
+      className="troop-figure"
+      role="img"
+      aria-label={fillText(centrosomeText(lang, "centro.voice.birth"), { d: birth })}
+      data-testid="troop-time"
+    >
+      <LineIcon name="time" size={20} />
+      {birth}
+    </span>
+  );
+}
+
+function Price({ state, lang, troop, count }: Births) {
+  const hunger = hungerMore(state, troop, count, lang);
+  const voice = hunger.short ? "centro.voice.famine" : "centro.voice.upkeep";
+  return (
+    <p className="troop-tray-price">
+      <TroopCost state={state} cost={trainingCost(troop, count)} lang={lang} testId="troop-cost" />
+      <span
+        className={`troop-figure troop-tray-hunger${hunger.short ? " is-missing" : ""}`}
+        role="img"
+        aria-label={fillText(centrosomeText(lang, voice), { n: hunger.said })}
+        data-testid="tray-hunger"
+      >
+        <LineIcon name={hunger.short ? "famine" : "upkeep"} size={20} />
+        {hunger.text}
       </span>
-      <span className="troop-tray-fact">
-        {sheet.strong !== null && (
-          <span className="troop-tray-strong" data-testid={`troop-strong-${troop}`}>
-            <PreyIcon kind={sheet.strong} />
-            {strongLabel(sheet.strong, lang)}
-          </span>
-        )}
-      </span>
-      <span className="troop-tray-fact">
-        {growth !== null && (
-          <span
-            className="troop-figure troop-tray-growing"
-            role="img"
-            aria-label={fillText(translate(lang, "centro.born.voice"), {
-              ...growth,
-              n: formatCount(growth.count, lang),
-              troop: translate(lang, `troop.${troop}.name`),
-            })}
-            data-testid="tray-growing"
-          >
-            {fillText(translate(lang, "centro.lot.add"), { n: formatCount(growth.count, lang) })}
-            <LineIcon name="time" size={20} />
-            {growth.d}
-          </span>
-        )}
-      </span>
-    </>
+    </p>
+  );
+}
+
+function Refusal(props: Props & { readonly id: string; readonly count: number }) {
+  const { state, lang, troop, closed, id, count, onOpen, onGo, onResearch } = props;
+  if (closed !== null)
+    return <ClosedPath {...{ lang, id, onResearch }} level={closed} now={state.now} />;
+  const full = trainingRefusal(state, troop, count) === "busy";
+  return (
+    <TroopRefusal {...{ state, lang, id, full, onOpen, onGo }} cost={trainingCost(troop, count)} />
   );
 }
 
 export function TroopTray(props: Props) {
-  const { state, lang, troop, fieldRef, onAsked, onLaunch } = props;
-  const t = (key: TextKey): string => translate(lang, key);
+  const { state, lang, troop, closed, fieldRef, asked, onAsked, onLaunch } = props;
+  const t = (key: PageTextKey): string => centrosomeText(lang, key);
   const formRef = useRef<HTMLFormElement>(null);
-  const lastSent = useRef<Sent | null>(null);
+  const lastSent = useRef<number | null>(null);
   const unslid = useRef<Asked | null>(null);
   const why = useId();
+  const wait = useId();
   const keyboard = useKeyboardRoom();
   const [quiet, setQuiet] = useState(false);
-  const max = birthMax(state, troop);
-  const count = birthCount(state, troop, props.asked);
-  const cost = trainingCost(troop, count);
-  const refusal = trainingRefusal(state, troop, count);
-  const birth = birthTime(state, troop, count, lang);
+  const count = birthCount(state, troop, asked);
+  const refused = trainingRefusal(state, troop, count) !== null;
+  const reasons = closed === null ? why : `${why} ${wait}`;
+  const held = { disabled: refused, "aria-describedby": refused ? reasons : undefined };
   return (
     <form
       ref={formRef}
@@ -113,67 +106,69 @@ export function TroopTray(props: Props) {
       data-testid="troop-tray"
       onSubmit={(event) => {
         event.preventDefault();
-        if (refusal !== null || isDoubleSend(lastSent.current, event.timeStamp)) return;
-        lastSent.current = { count, at: event.timeStamp };
-        onLaunch({ count, by: props.asked.by });
+        if (refused || isTooSoon(lastSent.current, event.timeStamp)) return;
+        lastSent.current = event.timeStamp;
+        onLaunch({ count, by: asked.by });
         setQuiet(keyboard > 0);
         if (document.activeElement === fieldRef.current)
           formRef.current?.focus({ preventScroll: true });
       }}
     >
       <TroopSlider
-        {...{ lang, troop, max, fieldRef }}
+        {...{ lang, troop, fieldRef }}
         size="large"
         value={count}
         min={1}
+        max={birthMax(state, troop)}
         limit={birthLimit(state, troop)}
         label={t("centro.lots")}
-        maxVoice={fillText(t("centro.lot.maxVoice"), { n: formatCount(max, lang) })}
-        alive={props.alive}
-        instead={
-          refusal === null ? undefined : (
-            <TroopRefusal
-              {...{ state, lang, cost }}
-              id={why}
-              full={refusal === "busy"}
-              onOpen={props.onOpen}
-              onGo={props.onGo}
-            />
-          )
-        }
-        onValue={(value, by) => {
-          if (by === "undone") {
-            onAsked(askedBefore(state, troop, props.asked, unslid.current, value));
-            return;
-          }
-          if (by === "slid" && props.asked.by !== "slid") unslid.current = props.asked;
-          onAsked({ count: value, by });
+        voice={closed === null ? undefined : fillText(t("centro.closed.voice"), { n: closed.rank })}
+        instead={refused ? <Refusal {...props} id={why} count={count} /> : undefined}
+        onHold={() => {
+          unslid.current = asked;
         }}
-      >
-        <TroopWorth {...{ state, lang, troop }} />
-      </TroopSlider>
-      <p className="troop-tray-price">
-        <TroopCost state={state} cost={cost} lang={lang} testId="troop-cost" />
-        <span
-          className="troop-figure"
-          role="img"
-          aria-label={fillText(t("centro.voice.birth"), { d: birth })}
-          data-testid="troop-time"
+        onValue={(value, by) => {
+          if (by !== "undone") onAsked({ count: value, by });
+          else onAsked(asked.by === "slid" ? (unslid.current ?? asked) : asked);
+        }}
+      />
+      {closed === null ? (
+        <Price {...{ state, lang, troop, count }} />
+      ) : (
+        <div className="troop-tray-price" id={wait}>
+          <RankWait state={state} lang={lang} missing={closed.missing} />
+        </div>
+      )}
+      <div className="troop-tray-actions">
+        <button
+          type="button"
+          className="button button-quiet troop-tray-one"
+          aria-label={fillText(t("centro.lot.go"), { n: 1 })}
+          data-testid={`troop-one-${troop}`}
+          onMouseDown={keepKeyboard}
+          onClick={() => {
+            onLaunch(ONE_BIRTH);
+          }}
+          {...held}
         >
-          <LineIcon name="time" size={20} />
-          {birth}
-        </span>
-      </p>
-      <button
-        type="submit"
-        className="button troop-tray-go"
-        disabled={refusal !== null}
-        aria-describedby={refusal === null ? undefined : why}
-        data-testid={`train-${troop}`}
-        onMouseDown={keepKeyboard}
-      >
-        {fillText(t("centro.lot.go"), { n: formatCount(count, lang) })}
-      </button>
+          {fillText(t("centro.lot.add"), { n: 1 })}
+        </button>
+        <button
+          type="submit"
+          className="button troop-tray-go"
+          data-testid={`train-${troop}`}
+          onMouseDown={keepKeyboard}
+          {...held}
+        >
+          <span
+            role="img"
+            aria-label={fillText(t("centro.lot.go"), { n: formatCount(count, lang) })}
+          >
+            {fillText(t("centro.lot.go"), { n: formatShortCount(count, lang) })}
+          </span>
+          {closed === null && <Duration {...{ state, lang, troop, count }} />}
+        </button>
+      </div>
     </form>
   );
 }

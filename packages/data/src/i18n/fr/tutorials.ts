@@ -117,7 +117,7 @@ export const frTutorials = {
   "tuto.RankTwo.title": "Cellules filles, niveau 2",
   "tuto.RankTwo.goal": "Recherchez le niveau 2 des cellules filles.",
   "tuto.RankTwo.know":
-    "Chaque niveau de cellules filles demande des organites assez hauts, puis sa recherche. Ses cellules filles, plus fortes, s’ouvrent alors.",
+    "Chaque niveau de cellules filles demande des organites assez hauts, puis sa recherche. Ses cellules filles, plus puissantes, s’ouvrent alors.",
   "tuto.Drill.title": "La recherche militaire",
   "tuto.Drill.goal": "Lancez une recherche militaire.",
   "tuto.Drill.know":
@@ -127,7 +127,7 @@ export const frTutorials = {
   "tuto.Events.know":
     "Ils secouent l’océan quelques heures : certains enrichissent, d’autres menacent.",
   "tuto.Banner.title": "Votre bannière",
-  "tuto.Banner.goal": "Versez dans une technologie d’alliance.",
+  "tuto.Banner.goal": "Donnez à une recherche d’alliance.",
   "tuto.Banner.know":
     "Partout, les alliés sont en bleu, les neutres en blanc, les ennemis en rouge.",
   "tuto.HelpAlly.title": "Aider un allié",
@@ -136,7 +136,7 @@ export const frTutorials = {
   "tuto.Gazette.title": "La Gazette",
   "tuto.Gazette.goal": "Ouvrez la Gazette du jour.",
   "tuto.Gazette.know": "Chaque jour, ce qui s’est passé dans l’océan. Copiez-la pour la partager.",
-  "tuto.RankThree.title": "Des cellules filles plus fortes",
+  "tuto.RankThree.title": "Des cellules filles plus puissantes",
   "tuto.RankThree.goal": "Ouvrez la recherche militaire.",
   "tuto.RankThree.know":
     "Chaque niveau de cellules filles demande des organites plus hauts que le précédent, puis sa recherche au {o:reticulum}, une à la fois.",

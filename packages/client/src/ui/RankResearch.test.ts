@@ -68,7 +68,6 @@ describe("les rangs des cellules filles, au Réticulum", () => {
     const html = render(player(4));
     expect(html).not.toContain('data-testid="missing-buildings"');
     expect(goButton(html)).not.toContain("disabled");
-    // Discret (G-10) : le bouton principal de la page est celui de la fiche du pouvoir.
     expect(goButton(html)).toContain('class="button button-small button-quiet"');
     expect(html).toContain("cost-time");
   });

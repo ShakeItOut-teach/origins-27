@@ -58,6 +58,24 @@ describe("le « ? » d'une page où un bâtiment a mené, ouvert (ADR 0188, ADR 
     );
   });
 
+  it("avant les exercices, le « ? » du Réticulum dit ses gains et le prix du niveau (ADR 0200)", () => {
+    const early = { ...housed, tier: 4 };
+    const place = { tab: "evolve", rubric: "troops" } as const;
+    const html = tabPage(place, "reticulum", early);
+    expect(count(html, 'data-testid="legend-open"')).toBe(1);
+    expect(count(html, 'data-testid="legend"')).toBe(1);
+    expect(count(html, 'data-testid="gains"')).toBe(1);
+    const named = [...html.matchAll(/data-legend="([^"]+)"/g)].map(([, name]) => name);
+    expect(new Set(named).size).toBe(named.length);
+    expect(named).toEqual(
+      expect.arrayContaining(["levelUp", "sugar", "bricks", "proteins", "time"]),
+    );
+    const going = { ...early, rankResearch: { rank: 2, endsAt: early.now + 60_000 } };
+    const running = tabPage(place, "reticulum", going);
+    expect(count(running, 'data-testid="legend-open"')).toBe(1);
+    expect(count(running, 'data-testid="gains"')).toBe(1);
+  });
+
   it("fond les deux légendes sans rien redire", () => {
     const own = [{ id: "sugar", icon: { kind: "line", name: "time" }, text: "déjà" }] as never[];
     for (const id of ORGANELLE_IDS) {

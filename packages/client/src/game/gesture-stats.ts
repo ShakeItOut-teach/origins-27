@@ -4,6 +4,7 @@
  * les autres gestes. Que des totaux, sans joueur.
  */
 import {
+  DONATION_GESTURES,
   FAQ_IDS,
   FRIEND_ARRIVAL_GESTURES,
   GESTURES,
@@ -13,6 +14,7 @@ import {
   TUTORIAL_TIMING_GESTURES,
 } from "@o27/data";
 import type {
+  DonationGesture,
   FriendArrivalGesture,
   Gesture,
   SortieGesture,
@@ -41,11 +43,13 @@ type OtherGesture = Exclude<
   | `faq${string}`
 >;
 
-type NamedGesture = OtherGesture | SortieGesture | FriendArrivalGesture | "tutoSkipAll";
+type NamedGesture =
+  OtherGesture | SortieGesture | DonationGesture | FriendArrivalGesture | "tutoSkipAll";
 
 const OTHERS: ReadonlySet<string> = new Set([
   ...GESTURES.filter((gesture) => !/^(tab|rub|tuto|know|help|faq)/.test(gesture)),
   ...SORTIE_GESTURES,
+  ...DONATION_GESTURES,
   ...Object.values(FRIEND_ARRIVAL_GESTURES),
   "tutoSkipAll",
 ]);

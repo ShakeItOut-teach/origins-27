@@ -170,8 +170,12 @@ describe("les lignées", () => {
 
 describe("les cellules filles de rang 2", () => {
   const two: MutationId[] = ["voracity", "harpoon"];
+  const unscouted = (mutations: readonly MutationId[]): PlayerState => {
+    const state = player(4, mutations);
+    return { ...state, tier: 3, counters: { ...state.counters, mapHarvests: 0 } };
+  };
 
-  it("il faut le palier 8 et le rang 2 recherché, aucun gène (ADR 0112)", () => {
+  it("il faut le palier des rangs et le rang 2 recherché, aucun gène (ADR 0112, ADR 0200)", () => {
     expect(troopShown(player(8), "hunter")).toBe(true);
     // Sans la recherche du rang 2 au Réticulum (lot 3), rien ne s'ouvre.
     expect(troopShown({ ...player(8, two), troopRank: 1 }, "toxic")).toBe(false);
@@ -179,16 +183,15 @@ describe("les cellules filles de rang 2", () => {
     for (const troop of ["toxic", "guardian", "scout", "carrier"] as const) {
       expect(troopShown(player(8), troop)).toBe(true);
     }
-    expect(troopShown(player(7, two), "toxic")).toBe(false);
+    expect(troopShown(unscouted(two), "toxic")).toBe(false);
     const order: Order = { type: "trainTroop", troop: "toxic", count: 1 };
     expect(refusal(player(8), order, NOW)).toBeNull();
-    // Au palier 7, la cellule n'existe pas encore pour le joueur : fermée, sans chemin à montrer.
-    const seven = player(7, two);
-    expect(refusal(seven, order, seven.now)).toBe("locked");
+    const early = unscouted(two);
+    expect(refusal(early, order, early.now)).toBe("locked");
   });
 
   it("un rang déjà recherché avant le palier : fermée, sans parler de gène (ADR 0112)", () => {
-    const early = { ...player(7), troopRank: 3 };
+    const early = { ...unscouted([]), troopRank: 3 };
     const order: Order = { type: "trainTroop", troop: "toxic", count: 1 };
     expect(troopShown(early, "toxic")).toBe(false);
     expect(refusal(early, order, early.now)).toBe("locked");
@@ -234,7 +237,7 @@ describe("les cellules filles de rang 2", () => {
     old.version = 7;
     old.troops = { hunter: 4, armored: 0, swift: 0 };
     const back = deserializeState(JSON.stringify(withSingleSorties(old)));
-    expect(back.version).toBe(39);
+    expect(back.version).toBe(40);
     expect(back.troops).toEqual(partyOf({ hunter: 4 }));
     const full = { ...player(8, two), troops: partyOf({ toxic: 3, hunter: 2 }) };
     expect(deserializeState(serializeState(full))).toEqual(full);

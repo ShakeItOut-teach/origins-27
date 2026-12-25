@@ -19,6 +19,7 @@ import type { LexiconSheet as LexiconNow } from "./LexiconSheet";
 import type { LinkArrivalSheet as LinkArrivalNow } from "./LinkArrivalSheet";
 import type { MapView as MapViewNow } from "./MapView";
 import { OnDemand } from "./OnDemand";
+import type { RankingSheet as RankingSheetNow } from "./RankingSheet";
 import type { ResearchView as ResearchViewNow } from "./ResearchView";
 import type { RivalsView as RivalsViewNow } from "./RivalsView";
 import type { SanctionSheet as SanctionSheetNow } from "./SanctionSheet";
@@ -70,6 +71,9 @@ const linkArrival = createPart(() =>
   import("./LinkArrivalSheet").then((module) => module.LinkArrivalSheet),
 );
 const mapView = createPart(() => import("./MapView").then((module) => module.MapView));
+const rankingSheet = createPart(() =>
+  import("./RankingSheet").then((module) => module.RankingSheet),
+);
 const researchView = createPart(() =>
   import("./ResearchView").then((module) => module.ResearchView),
 );
@@ -176,6 +180,10 @@ export function ResearchView(props: ComponentProps<typeof ResearchViewNow>) {
 /** Les rivaux : ils n'existent qu'à partir de leur palier. */
 export function RivalsView(props: ComponentProps<typeof RivalsViewNow>) {
   return <OnDemand part={rivalsView} props={props} />;
+}
+
+export function RankingSheet(props: ComponentProps<typeof RankingSheetNow>) {
+  return <OnDemand part={rankingSheet} props={props} />;
 }
 
 /** Les statistiques du jeu, ouvertes depuis « Ma partie ». */

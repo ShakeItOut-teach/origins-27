@@ -1,6 +1,6 @@
 import { createPlayer, DAY_MS } from "@o27/core";
 import { describe, expect, it } from "vitest";
-import { cellWash, cutCellLook } from "./cutCell";
+import { cellWash } from "./cutCell";
 import { bubbleVoice, guardText, marchStatus, tripLine } from "./cutText";
 import { signed } from "./facts";
 import type { CutTrip } from "./cutTrips";
@@ -58,16 +58,5 @@ describe("votre cellule sur la carte", () => {
     const state = { ...createPlayer(7, 0, DAY_MS), pigment: "cobalt" } as const;
     expect(cellWash(state)).toBe("--pigment-cobalt-wash");
     expect(washColor("cobalt")).toBe(`var(${cellWash(state)})`);
-  });
-
-  const SEASON = 1_800_000_000_000;
-  const base = createPlayer(7, SEASON, SEASON + 5 * DAY_MS, { worldSeed: 27, slot: 4 });
-
-  it("prend votre pigment, ou à défaut le plus proche de sa teinte", () => {
-    const own = cutCellLook({ ...base, pigment: "cobalt" });
-    expect(own).toMatchObject({ "--cell-wash": washColor("cobalt") });
-    const guessed = cutCellLook({ ...base, pigment: null });
-    expect(String(Object.values(guessed)[0])).not.toBe("");
-    expect(Object.keys(guessed)).toEqual(["--cell-wash", "--cell-edge"]);
   });
 });

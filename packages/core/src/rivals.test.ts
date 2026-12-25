@@ -21,7 +21,9 @@ import {
   spyCapacity,
   spyReveal,
   guardEstimate,
+  humanCard,
   raidForce,
+  ranking,
   raidWins,
   raidOffer,
   rivalFace,
@@ -32,6 +34,7 @@ import {
   visiblePrey,
   visibleRivals,
   partyOf,
+  withCrowd,
 } from "./index";
 import { spyOn } from "./spy";
 import type { GameEvent, OrderErrorCode, PlayerState, Rival } from "./index";
@@ -802,7 +805,7 @@ describe("garanties du moteur avec les rivaux", () => {
       organelles: Object.fromEntries(Object.entries(organelles).filter(([key]) => key !== "wall")),
     });
     const back = deserializeState(text);
-    expect(back.version).toBe(39);
+    expect(back.version).toBe(40);
     expect(back.organelles.wall).toBe(0);
     expect(back.nextRaidAt).toBeNull();
     expect(back.troops.hunter).toBe(3);
@@ -843,5 +846,26 @@ describe("le visage d'un rival, d'après son identifiant", () => {
     expect(rivalName(state, "o:12")).not.toBe("");
     expect(rivalFace(state, `o:${String(BALANCE.world.organisms)}`)).toBeNull();
     expect(rivalFace(state, "h:10:20")).toBeNull();
+  });
+
+  it("le portrait d'un rival est celui de sa ligne du classement", () => {
+    const portrait = { figure: "heros-megalodon", water: "cobalt", outline: "cilia" } as const;
+    const card = {
+      ...humanCard(createPlayer(7, SEASON, T0, { worldSeed: 27, slot: 12 })),
+      portrait,
+    };
+    const state = withCrowd(createPlayer(7, SEASON, T0, WORLD), { cards: [card] });
+    const { rows } = ranking(state, "power");
+    for (const [slot, human] of [
+      [12, true],
+      [13, false],
+    ] as const) {
+      const row = rows.find((one) => one.slot === slot);
+      if (row === undefined) throw new Error("une ligne attendue");
+      const face = rivalFace(state, `o:${String(slot)}`);
+      expect(face).toMatchObject({ human, portrait: row.portrait });
+    }
+    expect(rivalFace(state, "o:12")?.portrait).toEqual(portrait);
+    expect(rivalFace(state, visibleRivals(27, 4)[0]?.id ?? "")?.portrait.figure).toBe("cell");
   });
 });

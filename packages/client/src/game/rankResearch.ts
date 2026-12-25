@@ -3,15 +3,22 @@
  * rang acquis, la recherche en cours au Réticulum, ou le rang suivant avec ce qu'il demande. Le
  * moteur décide de tout (`rankResearchOffer`) ; ce fichier ne fait que le mettre en mots.
  */
-import { pathOf, rankResearchOffer } from "@o27/core";
-import type { ClosedRank, PlayerState, RankResearchOffer } from "@o27/core";
+import { pathOf, rankResearchOffer, tierWait } from "@o27/core";
+import type {
+  ClosedRank,
+  OrganelleNeed,
+  PlayerState,
+  RankResearchOffer,
+  TierWait,
+} from "@o27/core";
 import { BALANCE, TROOP_IDS } from "@o27/data";
 import type { TroopId } from "@o27/data";
 import { leftHoles } from "./doneAt";
 import { noteGesture } from "./gestures";
 import { shortfalls } from "./missing";
-import { fillText, formatCountdown, translate } from "./text";
+import { fillText, formatCount, formatCountdown, translate } from "./text";
 import type { Lang } from "./text";
+import { isOrganelleOpen } from "./unlock";
 
 /**
  * Les cellules filles qu'un rang ouvre. Celles des 27 chemins n'en sont pas : leur branche les
@@ -43,6 +50,24 @@ export function rankStep(state: PlayerState): RankStep {
 /** La recherche peut-elle partir d'un toucher ? Rien ne manque, ni organite ni ressource. */
 export function canResearch(step: RankStep): boolean {
   return step.kind === "offer" && step.offer.blocked === null && !step.poor;
+}
+
+export interface OpenNeeds extends TierWait {
+  readonly open: readonly OrganelleNeed[];
+}
+
+export function openNeeds(missing: readonly OrganelleNeed[], state: PlayerState): OpenNeeds {
+  const open = missing.filter(({ organelle }) => isOrganelleOpen(organelle, state.tier));
+  const closed = missing.filter((need) => !open.includes(need));
+  const last = Math.max(...closed.map(({ organelle }) => BALANCE.organelles[organelle].tier));
+  return { open, ...tierWait(state, last) };
+}
+
+export function waitText({ minDay, conditions }: TierWait, lang: Lang): string | null {
+  const hunt = conditions.length > 0;
+  if (minDay === null) return hunt ? translate(lang, "ranks.needHuntOnly") : null;
+  const text = translate(lang, hunt ? "ranks.needHunt" : "ranks.needDay");
+  return fillText(text, { n: formatCount(minDay, lang) });
 }
 
 /** Le temps qui reste et l'heure de fin d'une recherche en cours : « 5 h 12 · fin vers 14:32 ». */

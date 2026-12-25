@@ -1,8 +1,18 @@
-import { MICRO, applyOrder, createPlayer, partyOf, trainingRefusal } from "@o27/core";
+import {
+  MICRO,
+  applyOrder,
+  closedRanks,
+  createPlayer,
+  partyOf,
+  trainingRefusal,
+  troopShown,
+} from "@o27/core";
 import type { Party, PlayerState } from "@o27/core";
+import { TROOP_IDS } from "@o27/data";
 import type { TroopId } from "@o27/data";
 import { describe, expect, it } from "vitest";
-import { armyView, growingOf, keptArmy, openingPick, pickedTroop, ranksOf } from "./army";
+import { armyLines, growingOf, openTroopLike, openingPick, pickedTroop, ranksOf } from "./army";
+import type { ArmyRole } from "./army";
 
 const T0 = 1_800_000_000_000;
 
@@ -25,97 +35,117 @@ function birth(state: PlayerState, troop: TroopId): PlayerState {
   return step.state;
 }
 
-describe("l'armée d'abord : ce que le Centrosome montre à l'ouverture", () => {
-  it("celles qu'on a devant celles qu'on n'a pas ; du plus haut niveau au plus bas, puis la plus forte", () => {
-    const view = armyView(player(1, { armored: 3, swift: 8 }), null);
-    expect(view.front).toEqual(["armored", "swift", "hunter"]);
-    expect(view.old).toEqual([]);
+const lineOf = (state: PlayerState, role: ArmyRole) => {
+  const line = armyLines(state).find((one) => one.role === role);
+  if (line === undefined) throw new Error(`aucune ligne ${role}`);
+  return line;
+};
+
+describe("l'armée par rôle, puis par niveau (ADR 0196)", () => {
+  it("un rôle à la fois, toujours dans le même ordre, dès le palier des cellules filles", () => {
+    const roles = (state: PlayerState) => armyLines(state).map(({ role }) => role);
+    expect(roles({ ...player(1), tier: 4 })).toEqual(["frappe", "defend", "file", "porte"]);
+    for (const rank of [1, 2])
+      expect(roles(player(rank))).toEqual(["frappe", "defend", "file", "porte"]);
   });
 
-  it("à puissance différente, la plus forte d'abord", () => {
-    const view = armyView(player(2, { guardian: 5, toxic: 1, scout: 9 }), null);
-    expect(view.front.slice(0, 3)).toEqual(["toxic", "scout", "guardian"]);
+  it("un rôle encore fermé se montre par sa plus basse troupe, fermée, et ne s'ouvre jamais seul", () => {
+    const line = lineOf(player(1), "porte");
+    expect([line.open, line.owned]).toEqual([false, 0]);
+    expect(line.lead).toBe(line.levels[0]?.troop);
+    expect(line.levels.some(({ open }) => open)).toBe(false);
+    expect(lineOf(player(2), "porte").open).toBe(true);
+    const broke = { ...player(1), resources: { sugar: 0, bricks: 0, proteins: 0 } };
+    expect(openingPick(broke, null)).toBe("hunter");
   });
 
-  it("le niveau passe avant la puissance", () => {
-    const view = armyView(player(3, { salp: 1, toxic: 1 }), "toxic");
-    expect(view.front.slice(0, 2)).toEqual(["salp", "toxic"]);
+  it.each([1, 2, 3])(
+    "chaque cellule fille ouverte ou fermée est là une seule fois, du plus bas niveau au plus haut (rang %i)",
+    (rank) => {
+      const state = player(rank);
+      const all = armyLines(state).flatMap(({ levels }) => levels.map(({ troop }) => troop));
+      const known = TROOP_IDS.filter((id) => troopShown(state, id));
+      const closed = closedRanks(state).flatMap(({ troops }) => troops);
+      expect(new Set(all)).toEqual(new Set([...known, ...closed]));
+      expect(all).toHaveLength(known.length + closed.length);
+      for (const { levels } of armyLines(state)) {
+        const ranks = levels.map((level) => level.rank);
+        expect(ranks).toEqual([...ranks].sort((one, other) => one - other));
+      }
+    },
+  );
+
+  it("la troupe d'une branche a sa case à part : jamais deux troupes au même niveau d'un rôle", () => {
+    const paths = {
+      breath: { path: "chemosynthesis", at: T0 },
+      sense: { path: "pseudopods", at: T0 },
+      body: { path: "colony", at: T0 },
+    } as const;
+    const lines = armyLines({ ...player(5), tier: 13, paths });
+    expect(lines.map(({ role }) => role)).toEqual([
+      ...["frappe", "defend", "file", "porte", "branche"],
+    ]);
+    expect(lines.at(-1)?.levels.map(({ troop, rank }) => [troop, rank])).toEqual([
+      ["beggiatoa", 2],
+      ["foraminifer", 3],
+      ["volvox", 4],
+    ]);
+    for (const { role, levels } of lines)
+      expect(new Set(levels.map(({ rank }) => rank)).size, role).toBe(levels.length);
   });
 
-  it("un niveau qu'on a dépassé se range avec les anciennes", () => {
-    const view = armyView(player(2, { hunter: 300, toxic: 4 }), null);
-    expect(view.front).toEqual(["toxic", "scout", "guardian", "carrier"]);
-    expect(view.old).toEqual(["hunter", "armored", "swift"]);
-    const more = armyView(player(3, { hunter: 5, scout: 2, rotifer: 1 }), null);
-    expect(more.old.slice(0, 3)).toEqual(["scout", "hunter", "toxic"]);
+  it("les anciennes gardent leur nombre ; un niveau fermé se dit fermé, sans nombre", () => {
+    const { levels } = lineOf(player(2, { hunter: 300, toxic: 4 }), "frappe");
+    expect(levels.map(({ rank, owned, open }) => [rank, owned, open])).toEqual([
+      [1, 300, true],
+      [2, 4, true],
+      [3, 0, false],
+      [4, 0, false],
+      [5, 0, false],
+    ]);
   });
 
-  it("un niveau tout juste ouvert ne cache pas l'armée qu'on a", () => {
-    const view = armyView(player(2, { hunter: 300, armored: 20 }), null);
-    expect(view.front.slice(0, 2)).toEqual(["hunter", "armored"]);
-    expect(view.front.slice(2)).toEqual(["toxic", "scout", "guardian", "carrier"]);
-    expect(view.old).toEqual(["swift"]);
+  it("le rôle compte tous ses niveaux ensemble, et mène à la plus forte qu'on peut faire", () => {
+    const state = birth(birth(player(3, { hunter: 300, toxic: 4 }), "hunter"), "toxic");
+    const line = lineOf(state, "frappe");
+    expect(line.owned).toBe(304);
+    expect(line.lead).toBe(line.levels.filter(({ open }) => open).at(-1)?.troop);
   });
 
-  it("la dernière qu'on a fait naître, et celles qui naissent, ne sont jamais des anciennes", () => {
-    const state = player(3, { hunter: 40, toxic: 10, rotifer: 2 });
-    expect(armyView(state, "toxic").front).toContain("toxic");
-    expect(armyView(state, null).old).toContain("toxic");
-    expect(armyView(birth(state, "swift"), null).front).toContain("swift");
-  });
-
-  it("sans aucune cellule fille : le dernier niveau ouvert, les autres parmi les anciennes", () => {
-    expect(armyView(player(1), null)).toEqual({ front: ["hunter", "armored", "swift"], old: [] });
-    const view = armyView(player(3), null);
-    expect(ranksOf(view.front)).toEqual([3]);
-    expect(ranksOf(view.old)).toEqual([1, 2]);
-  });
-
-  it("chaque cellule fille ouverte est d'un côté ou de l'autre, une seule fois", () => {
-    const view = armyView(player(4, { hunter: 2, rotifer: 1 }), "scout");
-    const all = [...view.front, ...view.old];
-    expect(new Set(all).size).toBe(all.length);
-    expect(ranksOf(all)).toEqual([1, 2, 3, 4]);
+  it("les niveaux fermés se montrent dès le palier des cellules filles (ADR 0200)", () => {
+    const early = { ...player(1), tier: 4 };
+    const open = armyLines(early).flatMap(({ levels }) => levels.filter((level) => level.open));
+    expect(open.map(({ troop }) => troop)).toEqual(["hunter", "armored", "swift"]);
+    expect(ranksOf(armyLines(early))).toEqual([1, 2, 3, 4, 5]);
+    expect(ranksOf(armyLines(player(1)))).toEqual([1, 2, 3, 4, 5]);
   });
 });
 
-describe("écran ouvert, le rangement ne bouge plus", () => {
-  it("écran ouvert, ni une naissance ni une mort ne déplacent une case ; un niveau qui s'ouvre s'ajoute à la fin", () => {
-    const opened = armyView(player(2, { hunter: 300, armored: 20 }), null);
-    expect(keptArmy(opened, player(2, { hunter: 300, armored: 20, toxic: 1 }))).toEqual(opened);
-    expect(keptArmy(opened, player(2, { armored: 20 }))).toEqual(opened);
-    const more = keptArmy(opened, player(3, { hunter: 300, armored: 20 }));
-    expect(more.old).toEqual(opened.old);
-    expect(more.front.slice(0, opened.front.length)).toEqual(opened.front);
-    expect(ranksOf(more.front.slice(opened.front.length))).toEqual([3]);
+describe("la cellule fille montrée à l'ouverture", () => {
+  it("la dernière qu'on a fait naître", () => {
+    expect(openingPick(player(2, { scout: 9 }), "guardian")).toBe("guardian");
   });
 
-  it("la cellule choisie à l'ouverture ne change pas quand une plus forte naît", () => {
-    const before = player(2, { scout: 9 });
-    const after = player(2, { scout: 9, toxic: 1 });
-    expect(pickedTroop(armyView(after, null), openingPick(before, null), null)).toBe("scout");
-    expect(openingPick(before, "guardian")).toBe("guardian");
-    expect(openingPick({ ...before, tier: 1 }, null)).toBeNull();
+  it("jamais une cellule fille fermée, ni rien avant les cellules filles", () => {
+    expect(openingPick(player(2), "nautiloid")).toBe(lineOf(player(2), "frappe").lead);
+    expect(openingPick({ ...player(2), tier: 1 }, null)).toBeNull();
   });
-});
 
-describe("la première visite", () => {
   it("rien de retenu : la première qu'on peut faire naître tout de suite", () => {
     const poor = {
       ...player(2),
       resources: { sugar: 75 * MICRO, bricks: 100 * MICRO, proteins: 100 * MICRO },
     };
-    const payable = armyView(poor, null).front.filter(
-      (id) => trainingRefusal(poor, id, 1) === null,
-    );
+    const leads = armyLines(poor).map(({ lead }) => lead);
+    const payable = leads.filter((id) => trainingRefusal(poor, id, 1) === null);
     expect(payable.length).toBeGreaterThan(0);
-    expect(payable).not.toContain(armyView(poor, null).front[0]);
+    expect(payable).not.toContain(leads[0]);
     expect(openingPick(poor, null)).toBe(payable[0]);
   });
 
-  it("aucune n'est payable : la première de la liste, pour qu'on voie ce qui manque", () => {
+  it("aucune n'est payable : la première, pour qu'on voie ce qui manque", () => {
     const broke = { ...player(1), resources: { sugar: 0, bricks: 0, proteins: 0 } };
-    expect(openingPick(broke, null)).toBe(armyView(broke, null).front[0]);
+    expect(openingPick(broke, null)).toBe("hunter");
   });
 });
 
@@ -133,16 +163,21 @@ describe("celles qui vont naître", () => {
 });
 
 describe("la cellule fille choisie", () => {
-  const view = { front: ["toxic", "hunter"], old: ["swift"] } as const;
+  const lines = armyLines(player(2));
 
-  it("celle qu'on touche, puis la dernière qu'on a fait naître, puis la tête de l'armée", () => {
-    expect(pickedTroop(view, "swift", "hunter")).toBe("swift");
-    expect(pickedTroop(view, null, "hunter")).toBe("hunter");
-    expect(pickedTroop(view, null, null)).toBe("toxic");
+  it("celle qu'on touche, ouverte ou fermée ; sinon la tête du premier rôle", () => {
+    expect(pickedTroop(lines, "swift")).toBe("swift");
+    expect(pickedTroop(lines, "rotifer")).toBe("rotifer");
+    expect(pickedTroop(lines, null)).toBe(lines[0]?.lead);
+    expect(pickedTroop([], "hunter")).toBeNull();
   });
+});
 
-  it("une cellule fille qui n'est pas ouverte ici est ignorée", () => {
-    expect(pickedTroop(view, null, "nautiloid")).toBe("toxic");
-    expect(pickedTroop({ front: [], old: [] }, null, "hunter")).toBeNull();
+describe("la troupe qui illustre l'aide", () => {
+  it("celle qu'on a choisie ; fermée, la plus forte ouverte de son rôle, sinon une autre ouverte", () => {
+    const lines = armyLines(player(2));
+    expect(openTroopLike(lines, "hunter")).toBe("hunter");
+    expect(openTroopLike(lines, "rotifer")).toBe(lineOf(player(2), "frappe").lead);
+    expect(openTroopLike(armyLines(player(1)), "nautiloid")).toBe("hunter");
   });
 });

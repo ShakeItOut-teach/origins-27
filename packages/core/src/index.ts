@@ -51,7 +51,6 @@ export type {
   Step,
 } from "./types";
 export { advance } from "./advance";
-export { undoClosesAt } from "./undo";
 export { undoWindow } from "./undo-window";
 export {
   CROWD_MAX_TAKEN,
@@ -181,7 +180,7 @@ export {
 export { WORLD_PLACES, slotOf } from "./places";
 export { arrivalBeside, friendCell, friendPlaces, welcomeInvitee } from "./friend-places";
 export type { FriendPlaces } from "./friend-places";
-export { seenOrganisms } from "./seen-organisms";
+export { seenOrganism, seenOrganisms } from "./seen-organisms";
 export type { MigrateRefusal, MoveContext, MoveOffer, MoveRefusal } from "./moves";
 export {
   drawnFromLoot,
@@ -281,7 +280,8 @@ export {
 } from "./power";
 export type { RankRow, Ranking } from "./power";
 export { readShownPortrait, shownPortrait, withApexTitle } from "./portrait";
-export { evaluateTier, orderTier, seasonDay, seasonEndOf, seasonEndsAt } from "./unlock";
+export { evaluateTier, orderTier, seasonDay, seasonEndOf, seasonEndsAt, tierWait } from "./unlock";
+export type { TierWait } from "./unlock";
 export { familyGenes, hasLineage } from "./genes";
 export { evolutionBonus, evolutionLevels, evolutionPercent, researchOffer } from "./evolutions";
 export type { ResearchOffer } from "./evolutions";

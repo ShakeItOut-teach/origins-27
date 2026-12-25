@@ -1,0 +1,110 @@
+import { withCrowd } from "@o27/core";
+import type { HumanCard, PlayerState } from "@o27/core";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { humanCard } from "../game/human.fixture";
+import { takeFreshFocus } from "../game/mapFocus";
+import { allied } from "../game/neighbours.fixture";
+import { PageFrame } from "../game/pageFrame";
+import { translate } from "../game/text";
+import type { Lang } from "../game/text";
+import { walk } from "./heldHooks.fixture";
+import { PlayerSheet } from "./PlayerSheet";
+
+const noted = vi.hoisted(() => vi.fn());
+vi.mock("../game/gestures", () => ({ noteGesture: noted }));
+
+const state = allied();
+const card: HumanCard = {
+  ...humanCard(12, "krk"),
+  zone: 0,
+  x: 31,
+  y: -44,
+  portrait: { figure: "tyrannosaur", water: "cobalt", outline: "ferns" },
+};
+
+const at = (tier: number, ...cards: HumanCard[]): PlayerState => ({
+  ...withCrowd(state, { cards }),
+  tier,
+});
+
+const noop = (): void => undefined;
+
+const sheet = (from: PlayerState, slot = 12, lang: Lang = "fr"): string =>
+  renderToStaticMarkup(
+    createElement(
+      PageFrame.Provider,
+      { value: true },
+      createElement(PlayerSheet, { state: from, lang, slot, onClose: noop }),
+    ),
+  );
+
+const shown = (html: string): string[] =>
+  [...html.matchAll(/data-testid="player-([a-z]+)"/g)].flatMap(([, name]) => name ?? []);
+
+beforeEach(() => {
+  noted.mockClear();
+  takeFreshFocus();
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+describe("la fiche d'un joueur (ADR 0193)", () => {
+  it("ouverte depuis un onglet, c'est une fenêtre à part, qu'on ferme (F-12, G-17)", () => {
+    const html = sheet(at(9, card));
+    expect(html).toMatch(/role="dialog"[^>]*aria-modal="true"/);
+    expect(html).toContain('data-testid="glyph-close"');
+    expect(html).toMatch(/<h2[^>]*>Ragophe<\/h2>/);
+  });
+
+  it("aux paliers 4, 6 et 9, elle ne montre que ce qui est ouvert (F-03)", () => {
+    expect(shown(sheet(at(4, card)))).toEqual(["sheet", "face", "human"]);
+    expect(shown(sheet(at(6, card)))).toEqual(["sheet", "face", "human", "zone", "map"]);
+    expect(shown(sheet(at(9, card)))).toEqual(["sheet", "face", "human", "zone", "banner", "map"]);
+    expect(sheet(at(4, card))).not.toMatch(/Abysses|Kraken/);
+  });
+
+  it("la bannière s'écrit sans marque d'allié ou d'ennemi", () => {
+    const mine = state.alliance?.banner;
+    if (mine === undefined) throw new Error("une bannière attendue");
+    const html = sheet(at(9, { ...card, banner: mine }));
+    expect(html).toContain(translate("fr", `banner.${mine}.name`));
+    expect(html).not.toContain("data-relation");
+  });
+
+  it("jamais de bouton d'attaque ni d'espionnage (ADR 0187)", () => {
+    const html = sheet(at(12, card));
+    expect(html).not.toMatch(/Attaquer|Espionner/);
+    expect(html.match(/<button/g)).toHaveLength(3);
+  });
+
+  it("le portrait dit sa figure à voix haute, sans niveau ni étoiles", () => {
+    expect(sheet(at(9, card))).toMatch(/role="img" aria-label="Tyrannosaure[^"]*"/);
+    const hero = { ...card, portrait: { ...card.portrait, figure: "heros-megalodon" } } as const;
+    expect(sheet(at(9, hero))).toMatch(/role="img" aria-label="Mégalodon"/);
+    expect(sheet(at(9, hero))).not.toMatch(/niveau|étoile/i);
+  });
+
+  it("« Voir sur la carte » demande sa case, compte le geste et ferme la fiche", () => {
+    const close = vi.fn();
+    const tree = PlayerSheet({ state: at(9, card), lang: "fr", slot: 12, onClose: close });
+    const button = walk(tree).find(
+      ({ props }) => (props as { "data-testid"?: string })["data-testid"] === "player-map",
+    );
+    (button?.props as { onClick: () => void }).onClick();
+    expect(takeFreshFocus()).toEqual({ spot: { x: 31, y: -44 }, marked: true, id: "o:12" });
+    expect(noted.mock.calls).toEqual([["playerMap"]]);
+    expect(close).toHaveBeenCalledOnce();
+  });
+
+  it("un invité dont on n'a pas la vitrine : « Un rival », sans visage ni carte (ADR 0192)", () => {
+    const html = sheet(at(12), 503);
+    expect(html).toMatch(/<h2[^>]*>Un rival<\/h2>/);
+    expect(shown(html)).toEqual(["sheet", "face"]);
+    expect(html).not.toMatch(/role="img"/);
+    expect(sheet(at(12), 503, "en")).toMatch(/<h2[^>]*>A rival<\/h2>/);
+  });
+});

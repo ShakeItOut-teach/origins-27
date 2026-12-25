@@ -1,0 +1,95 @@
+.alliance-techs {
+  --day-room: 48px;
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.tech-row {
+  display: grid;
+  gap: var(--space-1);
+  width: 100%;
+  min-height: var(--touch);
+  scroll-margin-top: calc(var(--counters-room) + var(--day-room));
+  scroll-margin-bottom: calc(var(--panel-room) + var(--tabs-room, 0px) + var(--space-2));
+  padding: var(--space-2);
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.tech-row.is-picked {
+  background: var(--raised);
+}
+
+.tech-row.is-picked strong {
+  color: var(--accent);
+}
+
+.tech-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.tech-level,
+.tech-points {
+  color: var(--text-soft);
+  font-family: var(--font-number);
+  font-size: var(--font-size-1);
+}
+
+.tech-effect,
+.tech-act {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.tech-effect {
+  font-size: var(--font-size-2);
+}
+
+.tech-effect .fact-text {
+  font-family: var(--font-text);
+  font-weight: 400;
+  line-height: 1.35;
+}
+
+.tech-effect .line-icon {
+  color: var(--icon);
+}
+
+@media (max-width: 359px) {
+  .alliance-techs {
+    --day-room: 72px;
+  }
+
+  .tech-row {
+    scroll-margin-bottom: calc(var(--panel-room) + var(--tabs-room, 0px));
+    padding-block: var(--space-1);
+  }
+}
+
+@media (max-height: 700px) {
+  .edge-page:has(.donation-panel) .edge-title {
+    min-height: 32px;
+  }
+
+  .edge-page:has(.donation-panel) .edge-body,
+  .alliance-techs {
+    gap: var(--space-2);
+  }
+
+  .alliance-techs .branch h3 {
+    margin-top: 0;
+  }
+}
