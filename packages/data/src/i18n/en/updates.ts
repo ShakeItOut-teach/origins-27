@@ -40,6 +40,8 @@ export const enUpdates = {
     "Several chests opened in one move end on a list: each hero, with the essences it received.",
   "update.goldDot":
     "The golden dot sits on the button to tap, and goes out when nothing is left to take.",
+  "update.heroPurse":
+    "Under your resources, the amber and the hero stars you can add; if none, the closest hero. Their strength now shows a decimal.",
   "update.huntHero": "A hunt’s report shows the hero that led it.",
   "update.oceanAbove":
     "The ocean is seen from above: each rival and each deposit is at its true place. Tap a free spot to move there.",

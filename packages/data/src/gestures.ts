@@ -173,6 +173,7 @@ export const GESTURES = [
   "rubChests",
   "rubCollection",
   "heroSheet",
+  "heroPurse",
   "heroCapsule",
   "heroChain",
   "heroPartySkip",

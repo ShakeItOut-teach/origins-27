@@ -1,0 +1,139 @@
+import { newHeroes, starUpCost } from "@o27/core";
+import type { PlayerState } from "@o27/core";
+import { HEROES } from "@o27/data";
+import type { HeroId } from "@o27/data";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+import { readSheet, ruleOf } from "../game/tokenSheet.fixture";
+import { HeroCollection } from "./HeroCollection";
+import { HeroPurse } from "./HeroPurse";
+import { HeroPurseSheets } from "./HeroPurseSheets";
+import { HeroStarUp } from "./HeroStarUp";
+import { HeroTeam } from "./HeroTeam";
+import { button, growing, grown, rich, spy } from "./heroGrowth.fixture";
+
+const HERO = "heros-limule";
+const cost = starUpCost(HERO, grown(1));
+if (cost === null) throw new Error("une étoile attendue");
+const READY = rich(HERO, grown(1), cost.cells, cost.amber);
+const SHORT = rich(HERO, grown(1), cost.cells - 3, cost.amber);
+const nothing = (): void => undefined;
+
+const tongue = (state: PlayerState): string =>
+  renderToStaticMarkup(createElement(HeroPurse, { state, lang: "fr", onOpen: nothing }));
+
+const sheet = (state: PlayerState, open: "list" | typeof HERO = "list"): string =>
+  renderToStaticMarkup(
+    createElement(HeroPurseSheets, {
+      ...{ state, open, lang: "fr", send: spy(true).send },
+      ...{ onOpen: nothing, onChests: nothing },
+    }),
+  );
+
+const team = (state: PlayerState): string =>
+  renderToStaticMarkup(
+    createElement(HeroTeam, {
+      ...{ state, lang: "fr", help: null },
+      ...{ onOpenHero: nothing, onCollection: nothing, onChests: nothing },
+    }),
+  );
+
+const placed = (state: PlayerState): PlayerState => ({
+  ...state,
+  heroes: { ...state.heroes, offense: HERO },
+});
+
+describe("la languette sous les ressources (conseil 63)", () => {
+  it("une étoile payable s'écrit en étoile pleine et en chiffre ; sinon le héros et ses essences", () => {
+    expect(tongue(READY)).toContain('data-testid="purse-stars"');
+    expect(tongue(READY)).not.toContain('data-testid="purse-near"');
+    const near = tongue(SHORT);
+    expect(near).toContain('data-testid="purse-near"');
+    expect(near).toContain(`${String(cost.cells - 3)}<small>/${String(cost.cells)}</small>`);
+    expect(near).not.toContain('data-testid="purse-stars"');
+  });
+
+  it("elle a un nom entier pour qui ne la voit pas", () => {
+    expect(tongue(READY)).toMatch(/<button[^>]*aria-label="Ambre[^"]*1 étoile à ajouter\."/);
+  });
+
+  it("sur la carte, l'en-tête passe devant l'eau sans couvrir sa première ligne", () => {
+    const css = readSheet("../ui/Counters.css");
+    expect(ruleOf(css, ".counters.is-over-map")).toContain("var(--layer-tabs)");
+    const line = ".page:has(.is-over-map) :is(.season-day, .season-countdown, .info-rail";
+    const above = css.slice(css.indexOf(line)).split("}", 1)[0] ?? "";
+    expect(above).toContain(".account-open");
+    expect(above).toContain("var(--layer-menu)");
+  });
+
+  it("sa zone de toucher fait 44 px, et laisse le toucher aux ressources (G-48)", () => {
+    const css = readSheet("../ui/HeroPurse.css");
+    const zone = ruleOf(css, ".hero-purse-button::after");
+    expect(zone).toContain("height: var(--touch)");
+    expect(zone).toContain("z-index: -1");
+  });
+});
+
+describe("la liste des héros et de leurs essences", () => {
+  it("chaque héros se touche, et le point d'or est sur ceux qui sont prêts", () => {
+    const html = sheet(READY);
+    expect(html).toContain(`data-testid="purse-hero-${HERO}"`);
+    expect(html.match(/data-testid="purse-gauge"/g)).toHaveLength(2);
+    expect(html).toContain("wait-dot");
+    expect(html).toContain("Une étoile à ajouter");
+    expect(sheet(SHORT)).not.toContain("wait-dot");
+  });
+
+  it("sans héros, elle dit d'où ils viennent et y mène", () => {
+    const html = sheet(growing({ amber: 5 }));
+    expect(html).toContain("Aucun héros pour l’instant");
+    expect(html).toContain("Ouvrir vos coffres");
+  });
+
+  it("un héros touché remplace la liste : jamais deux fenêtres (G-18)", () => {
+    const html = sheet(READY, HERO);
+    expect(html.match(/role="dialog"/g)).toHaveLength(1);
+    expect(html).toContain('data-testid="hero-sheet"');
+  });
+});
+
+describe("le chemin du point d'or, du Symbiosome au bouton", () => {
+  it("à la place du héros prêt ; sinon à la porte de la collection, puis sur sa carte", () => {
+    const seated = team(placed(READY));
+    expect(seated).toMatch(/data-testid="hero-place-offense".*?data-testid="star-dot"/s);
+    expect(seated.match(/data-testid="star-dot"/g)).toHaveLength(1);
+    const free = team(READY);
+    expect(free).toMatch(/data-testid="hero-collection-door".*?data-testid="star-dot"/s);
+    expect(free).toMatch(/aria-label="Voir la collection[^"]*Une étoile à ajouter\."/);
+    expect(team(placed(SHORT))).not.toContain("star-dot");
+    const cards = renderToStaticMarkup(
+      createElement(HeroCollection, {
+        ...{ state: READY, lang: "fr", onOpenHero: nothing, onBack: nothing },
+      }),
+    );
+    expect(cards.match(/data-testid="star-dot"/g)).toHaveLength(1);
+  });
+
+  it("sur le bouton « Ajouter une étoile », et nulle part quand il est éteint", () => {
+    const shown = (state: PlayerState) => ({
+      ...{ state, lang: "fr" as const, hero: HERO as HeroId, send: spy(true).send },
+      ...{ ready: () => true, onStar: nothing, onChests: nothing },
+    });
+    const html = (state: PlayerState) =>
+      renderToStaticMarkup(createElement(HeroStarUp, shown(state)));
+    expect(html(READY)).toContain("star-dot");
+    expect(html(SHORT)).not.toContain("star-dot");
+    expect(button(HeroStarUp(shown(READY)), "hero-star-up")).toBeDefined();
+  });
+
+  it("rien avant le palier des étoiles, ni quand toutes sont prises (F-03)", () => {
+    const early = placed({ ...READY, tier: 3 });
+    expect(team(early)).not.toContain("star-dot");
+    const done = growing({
+      ...{ owned: { [HERO]: grown(1, HEROES.maxStars) }, amber: 10 ** 6, offense: HERO },
+      cells: { ...newHeroes().cells, [HERO]: 10 ** 4 },
+    });
+    expect(team(done)).not.toContain("star-dot");
+  });
+});

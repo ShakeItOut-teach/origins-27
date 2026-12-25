@@ -25,7 +25,12 @@ const props = {
   power: false,
   fullFlash: 0,
   attack: null,
-};
+  purse: {
+    place: { tab: "cell", rubric: "slide" },
+    send: () => ({ ok: false, error: "locked" }) as const,
+    onGo: () => undefined,
+  },
+} as const;
 
 afterEach(() => {
   countGesturesOn(null);

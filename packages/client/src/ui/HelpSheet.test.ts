@@ -193,14 +193,20 @@ describe("le « ? » de l'en-tête", () => {
     expect(first).toHaveLength(2);
     const bricks = legend(tierOf("bricksCounter"));
     expect(bricks.length).toBeGreaterThan(first.length);
-    const top = Math.max(...(["bricksCounter", "hunt", "energy", "ranking"] as const).map(tierOf));
+    const top = Math.max(
+      ...(["bricksCounter", "hunt", "energy", "ranking", "heroGrowth"] as const).map(tierOf),
+    );
     screen(true);
     const all = legend(top);
-    expect(all).toEqual(["day", "sugar", "bricks", "proteins", "energy", "power"]);
+    expect(all).toEqual([
+      ...["day", "sugar", "bricks", "proteins", "energy", "power"],
+      ...["amber", "star"],
+    ]);
     expect(new Set(all).size).toBe(all.length);
     // Chaque compteur attend son palier, comme dans l'en-tête.
     expect(legend(tierOf("energy") - 1)).not.toContain("energy");
     expect(legend(tierOf("ranking") - 1)).not.toContain("power");
+    expect(legend(tierOf("heroGrowth") - 1)).not.toContain("amber");
   });
 
   it("au téléphone, l'en-tête cache la puissance : sa légende ne la nomme pas (G-60)", () => {

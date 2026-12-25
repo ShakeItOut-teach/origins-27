@@ -183,6 +183,7 @@ export const frGuardGestures = {
   "gesture.mapTable": "Carte\u00A0: le tableau ouvert",
   "gesture.mapPickCell": "Carte\u00A0: une case touchée sur l’eau",
   "gesture.heroSheet": "Héros\u00a0: une fiche ouverte",
+  "gesture.heroPurse": "Héros\u00a0: l’ambre et les étoiles ouvertes, sous les ressources",
   "gesture.heroCapsule": "Héros\u00a0: une capsule ouverte",
   "gesture.heroChain": "Héros\u00a0: capsules ouvertes à la suite",
   "gesture.heroPartySkip": "Héros\u00a0: une fête passée d’un toucher",

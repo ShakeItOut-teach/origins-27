@@ -15,14 +15,14 @@
       "packages/core/src/quests.ts › gain": 69
     },
     "C-03/fichier": {
-      "packages/client/src/App.tsx": 183,
+      "packages/client/src/App.tsx": 182,
       "packages/client/src/cell/draw.ts": 189,
       "packages/core/src/player.ts": 90
     },
     "C-03/fonction": {
       "packages/bots/src/human.ts › simulateHuman": 228,
       "packages/bots/src/simulate.ts › simulate": 132,
-      "packages/client/src/App.tsx › App": 339,
+      "packages/client/src/App.tsx › App": 338,
       "packages/client/src/cell/draw.ts › drawScene": 380,
       "packages/client/src/game/store.ts › createStore": 47,
       "packages/client/src/ui/StatsPanel.tsx › StatsPanel": 42,
@@ -944,7 +944,7 @@
       "packages/core/src/start-reserve.test.ts": 8,
       "packages/core/src/start-reserve.ts": 10,
       "packages/core/src/stats-upkeep.test.ts": 15,
-      "packages/core/src/stats.ts": 121,
+      "packages/core/src/stats.ts": 107,
       "packages/core/src/storage.test.ts": 9,
       "packages/core/src/tier10.test.ts": 17,
       "packages/core/src/tier11.test.ts": 10,
