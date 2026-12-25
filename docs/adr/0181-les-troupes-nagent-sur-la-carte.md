@@ -131,7 +131,7 @@ Tout au bord de l'océan, les coordonnées de la grille s'écrivent par-dessus u
 ## Poids et calcul
 
 Le dessin est dans le morceau de la Carte, chargé à son ouverture : ce morceau passe de 24,5 à 35,7 Ko
-compressés. Le premier chargement pèse 374,5 Ko, sous le plafond de 375.
+compressés. Le premier chargement pèse 368,4 Ko, sous le plafond de 375.
 
 Mesuré sur un PC, processeur ralenti quatre fois, trois armées de 2 400 en même temps : de 1,2 à 2,8 ms
 par image selon la charge du PC (1,6 à 7,7 ms pour les cinq images sur cent les plus lentes), sur les
