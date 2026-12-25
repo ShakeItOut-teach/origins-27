@@ -84,7 +84,7 @@ Le serveur fait foi. Il reçoit des ordres, appelle `core`, écrit en base.
   `portraitGestures`, que le client ne peut pas envoyer). La partie d'avant et celle d'après
   viennent de `onAccepted`, appelé une fois l'ordre écrit.
 - `friends.ts` : naître par le lien d'un ami (ADR 0194) — `/etat` lit `ami` quand la partie n'existe pas ; le moteur range les places
-  (`friendPlaces`), la base donne la première libre (`lire_hote_ami`, `accueillir_joueur`, qui garde aussi 300 invitations en attente au plus). Un code inconnu ou une panne
+  (`friendPlaces`), la base donne la première libre (`lire_hote_ami`, `accueillir_joueur`, qui garde aussi 300 invitations en attente au plus ; en panne, `prendre_place_ami` seule, sans compter). Un code inconnu ou une panne
   n'empêche jamais d'entrer. L'arrivée est comptée par `play.ts` (`FRIEND_ARRIVAL_GESTURES`).
 - `friendsPage.ts` : `/amis` (ADR 0199) — `{}` la page (`lire_amis`, et un code la première fois : `donner_code_ami`), `{ regarder }` qui
   invite (`regarder_code_ami`), `{ finir }` (`finir_ami`, toujours la même réponse), `{ vues }` (`voir_nouvelles_ami`, jusqu'au numéro donné). Avant
@@ -93,7 +93,7 @@ Le serveur fait foi. Il reçoit des ordres, appelle `core`, écrit en base.
   (`purger_nouvelles_ami`) suit celle des sanctions.
 - `friendChests.ts` : les coffres d'ami (ADR 0205) — `countFriends` compte les invités arrivés au palier 4 (`compter_amis`), à chaque visite à
   partir de ce palier et avant de lire la page, sans jamais les faire échouer ; les mesures (`FRIEND_CHEST_GESTURES`). `friendCount.ts` : les
-  chiffres envoyés à la base et la lecture de sa réponse. L'ordre `takeFriendChests` lit _n_ (`coffres_ami`) dans `service.ts` ;
+  chiffres envoyés à la base et la lecture de sa réponse. L'ordre `takeFriendChests`, fermé à tous jusqu'à la page (`UNOPENED_ORDERS`), lit _n_ (`coffres_ami`) dans `service.ts` ;
   `repositories.ts` l'écrit avec la partie (`enregistrer_coffres_ami`).
 - `apexTitle.ts` : le titre d'APEX (ADR 0187) — la lignée de la planche du joueur pour la saison juste
   avant, ou « aucun », lu à la naissance de sa partie, puis à une visite suivante si la lecture a
