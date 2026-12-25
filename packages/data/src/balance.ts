@@ -8,6 +8,7 @@ import { CRISIS, EVENTS } from "./events";
 import { OCEAN } from "./ocean";
 import { RIVALS } from "./rivals";
 import { TROOPS } from "./troops";
+import { SPLICING } from "./splicing";
 import { PATHS } from "./paths";
 import { ORGANELLES } from "./organelles";
 import { EVOLUTIONS } from "./evolutions";
@@ -89,6 +90,7 @@ export const BALANCE: Balance = BalanceSchema.parse({
   troops: TROOPS,
   paths: PATHS,
   training: { maxSpendPercent: 90, queueSize: 5 },
+  splicing: SPLICING,
   troopUpkeep: { milliPerSecond: 9, famineSeconds: 60, faminePercent: 10 },
   hunt: {
     strongMultiplier: 2,

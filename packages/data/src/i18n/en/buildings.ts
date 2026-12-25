@@ -9,6 +9,8 @@ export const enBuildings = {
   "organelle.symbiosome.role": "Houses your heroes and makes your attacks stronger.",
   "organelle.junctions.name": "Junctions",
   "organelle.junctions.role": "Makes your allies’ help stronger.",
+  "organelle.spliceosome.name": "Spliceosome",
+  "organelle.spliceosome.role": "Turns your daughter cells into more powerful ones.",
   "refusal.missing": "You are missing: {list}",
   "refusal.missingItem": "{o} {n}",
   "refusal.missingJoin": ", ",

@@ -20,9 +20,10 @@ function tierOf(order: OrderType): number {
   return UNLOCKS.find((unlock) => unlock.orders.includes(order))?.tier ?? Number.NaN;
 }
 
-describe("les onze bâtiments (ADR 0104, ADR 0201)", () => {
-  it("trois bâtiments s'ajoutent aux huit organites d'origine, à leur palier d'ouverture", () => {
-    expect(ORGANELLE_IDS.filter((id) => !RETIRED_ORGANELLES.includes(id))).toHaveLength(11);
+describe("les douze bâtiments (ADR 0104, 0197 et 0201)", () => {
+  it("quatre bâtiments s'ajoutent aux huit organites d'origine, à leur palier d'ouverture", () => {
+    expect(ORGANELLE_IDS.filter((id) => !RETIRED_ORGANELLES.includes(id))).toHaveLength(12);
+    expect(BALANCE.organelles.spliceosome.tier).toBe(elementTier("rank2Troops"));
     expect(BALANCE.organelles.plasmid.tier).toBe(4);
     expect(BALANCE.organelles.reticulum.tier).toBe(elementTier("rank2Troops"));
     expect(BALANCE.organelles.symbiosome.tier).toBe(elementTier("heroes"));
@@ -78,6 +79,11 @@ describe("les onze bâtiments (ADR 0104, ADR 0201)", () => {
       "Houses your heroes and makes your attacks stronger.",
     ],
     ["junctions", "Renforce l’aide de vos alliés.", "Makes your allies’ help stronger."],
+    [
+      "spliceosome",
+      "Transforme vos cellules filles en plus puissantes.",
+      "Turns your daughter cells into more powerful ones.",
+    ],
     ["nursery", "Fait naître vos cellules filles.", "Grows your daughter cells."],
     ["receptor", "Améliore la qualité des espionnages.", "Improves the quality of your spying."],
   ] as const)(
@@ -90,13 +96,14 @@ describe("les onze bâtiments (ADR 0104, ADR 0201)", () => {
     },
   );
 
-  it("ce que chaque bâtiment abrite : quatre ordres, et jamais avant le palier du bâtiment", () => {
+  it("ce que chaque bâtiment abrite : cinq ordres, et jamais avant le palier du bâtiment", () => {
     expect(ORDER_HOMES).toEqual({
       buyMutation: "plasmid",
       research: "plasmid",
       drill: "reticulum",
       // La recherche des rangs de cellules filles (lot 3).
       researchRank: "reticulum",
+      transformTroop: "spliceosome",
     });
     for (const [order, organelle] of Object.entries(ORDER_HOMES)) {
       const type = order as OrderType;
@@ -148,7 +155,7 @@ describe("les onze bâtiments (ADR 0104, ADR 0201)", () => {
       expect(en[`organelle.${id}.role`].length).toBeGreaterThan(0);
     }
     expect(LEXICON.some(([name]) => name === "organelle.reticulum.name")).toBe(true);
-    for (const id of ["plasmid", "symbiosome", "junctions"] as const) {
+    for (const id of ["plasmid", "symbiosome", "junctions", "spliceosome"] as const) {
       expect(LEXICON.some(([name]) => name === `organelle.${id}.name`)).toBe(false);
     }
     expect(fr["organelle.reticulum.name"]).toBe("Réticulum");

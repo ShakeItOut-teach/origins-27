@@ -120,4 +120,13 @@ export const ORGANELLES = {
     maxLevel: 5,
     effect: { kind: "none" },
   },
+  spliceosome: {
+    tier: 4,
+    troopRank: 2,
+    buildCost: { sugar: 180, bricks: 480 },
+    buildSeconds: 150,
+    upgradeBricks: 480,
+    maxLevel: 5,
+    effect: { kind: "transformSpeed", percentPerLevel: 25 },
+  },
 } as const;

@@ -2,6 +2,8 @@
 import type { UpdateTextKey } from "../fr/updates";
 
 export const enUpdates = {
+  "update.spliceosomeArrives":
+    "New organelle: {organelle}. You can build it once your first research into more powerful daughter cells is done, and it transforms the ones you already have.",
   "update.alliedHelp":
     "Your daily donations and your allies’ help grow with the alliance research “Generous giving” and “Lively help”. Changing banners no longer needs an organelle; if you had built it, everything it cost comes back to you.",
   "update.strongerSooner":

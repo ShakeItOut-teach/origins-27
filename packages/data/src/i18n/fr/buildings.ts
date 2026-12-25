@@ -9,6 +9,8 @@ export const frBuildings = {
   "organelle.symbiosome.role": "Abrite vos héros et renforce vos attaques.",
   "organelle.junctions.name": "Jonctions",
   "organelle.junctions.role": "Renforce l’aide de vos alliés.",
+  "organelle.spliceosome.name": "Spliceosome",
+  "organelle.spliceosome.role": "Transforme vos cellules filles en plus puissantes.",
   "refusal.missing": "Il vous manque\u00A0: {list}",
   "refusal.missingItem": "{o} {n}",
   "refusal.missingJoin": ", ",

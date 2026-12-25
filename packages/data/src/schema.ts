@@ -18,6 +18,7 @@ import { CrisisSchema, EventsSchema } from "./events";
 import { OceanSchema } from "./ocean";
 import { RivalsSchema } from "./rivals";
 import { CostSchema, TroopsSchema } from "./troops";
+import { SplicingSchema, splicingHolds } from "./splicing";
 import { PathsSchema } from "./paths";
 import { OrganellesSchema } from "./organelle-schema";
 import { EvolutionsSchema, ResearchSchema } from "./evolution-schema";
@@ -135,6 +136,7 @@ const BalanceFields = z.strictObject({
    * le lot qui naît, au plus `queueSize` lots attendent leur tour (ADR 0096).
    */
   training: z.strictObject({ maxSpendPercent: percent, queueSize: positiveInt }),
+  splicing: SplicingSchema,
   troopUpkeep: z.strictObject({
     milliPerSecond: positiveInt,
     /**
@@ -532,6 +534,7 @@ export const BalanceSchema = BalanceFields.refine(evolutionsKeepSome)
   .refine(helpStaysShort)
   .refine(lateRanksFit)
   .refine(troopRanksHold)
+  .refine(splicingHolds)
   .refine(apexReachable)
   .refine((balance) => gridIsFull(balance.mutations));
 export type Balance = z.infer<typeof BalanceSchema>;

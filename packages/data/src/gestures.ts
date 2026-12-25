@@ -260,6 +260,14 @@ export const SORTIE_GESTURES = ["sortieOne", "sortieTwo", "sortieThree"] as cons
 export type SortieGesture = (typeof SORTIE_GESTURES)[number];
 export const DONATION_GESTURES = ["donationOne", "donationMany", "donationsGiven"] as const;
 export type DonationGesture = (typeof DONATION_GESTURES)[number];
+export const SPLICING_GESTURES = [
+  "spliceNext",
+  "spliceFar",
+  "spliceCells",
+  "spliceFarCells",
+] as const;
+export type SplicingGesture = (typeof SPLICING_GESTURES)[number];
+export const SPLICED_CELLS_MAX = 1000;
 /**
  * Au plus, pour un geste, entre deux visites : un compte plus grand serait abîmé ou inventé.
  * La base le vérifie aussi (entre 1 et 1000).

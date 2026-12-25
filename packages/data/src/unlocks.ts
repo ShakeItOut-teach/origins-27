@@ -86,6 +86,7 @@ export const UNLOCKS: readonly Unlock[] = z.array(UnlockSchema).parse([
       "starUpHero",
       "devourHero",
       "researchRank",
+      "transformTroop",
     ],
   },
   {
@@ -191,6 +192,7 @@ export const ORDER_HOMES: Readonly<Partial<Record<OrderType, OrganelleId>>> = {
   research: "plasmid",
   drill: "reticulum",
   researchRank: "reticulum",
+  transformTroop: "spliceosome",
 };
 
 export const RETIRED_ORGANELLES: readonly OrganelleId[] = ["golgi", "lysosome", "junctions"];

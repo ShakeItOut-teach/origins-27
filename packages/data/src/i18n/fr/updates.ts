@@ -1,5 +1,7 @@
 /** Textes français : les notes de mise à jour (ADR 0100, point 8). */
 export const frUpdates = {
+  "update.spliceosomeArrives":
+    "Nouvel organite\u00A0: {organelle}. Il se bâtit une fois votre première recherche de cellules filles plus puissantes finie, et transforme celles que vous avez déjà.",
   "update.alliedHelp":
     "Vos dons par jour et l’aide de vos alliés grandissent avec les recherches d’alliance «\u00A0Dons généreux\u00A0» et «\u00A0Entraide vive\u00A0». Changer de bannière ne demande plus d’organite\u00A0; si vous l’aviez bâti, tout son prix vous est rendu.",
   "update.strongerSooner":

@@ -29,6 +29,7 @@ export const enIcons = {
   "slide.withQueue": "{o}, {n} queued",
   "sheet.about": "About this organelle",
   "gain.birthSpeed": "Birth speed",
+  "gain.transformSpeed": "Transformation speed",
   "gain.spyLevel": "Level of spying reports",
   "gain.probes": "Most probes you can hold",
   "gain.genePrice": "Gene price",
