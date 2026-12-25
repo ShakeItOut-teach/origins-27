@@ -5627,3 +5627,72 @@ au plus tôt, héros 4,85 %. Bâtiment 25 % plus cher : présent 22,5 (21 à 24)
 **Suite.** Quatre décisions du propriétaire, listées dans l'ADR 0197.
 
 **Pas mesuré** : de vrais joueurs ; un joueur qui s'abrite avant une attaque ; un joueur qui transforme ses Porteuses.
+
+## 2026-12-25 — Le Spliceosome équilibré : les quatre contrôles rouges (ADR 0197)
+
+**Intention.** Avec le Spliceosome, le joueur présent a encore tout au rang 20 vers le jour 23, dans chaque monde (« Garde le jour 23 ») ;
+qui ne pille jamais, pas avant le jour 25 ; le héros pèse 5 % ou plus dans la force d'une unité ; les organismes simulés du tournoi sont des
+adversaires honnêtes. Aucun seuil ne bouge.
+
+**Cause.** Transformer prend des protéines aux recherches. Chez le présent, 183 niveaux de recherche au jour 20 au lieu de 196 quand le
+bâtiment ne sert pas. Le sucre et les briques qu'elles auraient coûtés vont aux bâtiments. C'est l'inverse exact de la cause du 23/12 : un
+joueur riche en protéines finit tard, un joueur qui en manque finit tôt. L'armée, elle, grandit : l'unité du héros est arrêtée par son
+plafond, et les simulés avaient encore des Chasseuses.
+
+**Changement.** Quatre idées, chacune dans son commit :
+
+| Donnée                                    | Avant                  | Après                  |
+| ----------------------------------------- | ---------------------- | ---------------------- |
+| `predators.levels`, protéines             | 60, 175, 440           | 72, 210, 528           |
+| `TOURNAMENT.hero.maxApexPercent`          | 40                     | 50                     |
+| `TOURNAMENT.simulated.troop`              | Chasseuse              | Euryptéride            |
+| `ranking.median.troops`, jours 21, 25, 27 | 14 000, 15 000, 16 000 | 16 800, 18 000, 19 200 |
+
+`simulated.armyPercent` (400) et `unitPercent` (25) ne bougent pas.
+
+**Un rouge venu de mes propres réglages.** Avec 20 % de protéines en plus, le présent du monde du test devenait premier du classement
+quatre jours, pour trois au plus (deux avant). L'outil de mesure ne suivait pas ce contrôle ; c'est `human.test.ts` qui l'a vu. Son armée
+grandit, celle des simulés du classement non : même cause, et même remède que l'ADR 0145. Quatre empreintes de `births.test.ts` ont été
+refaites : le rang écrit dans un message de ligue passe de 396 à 399, de 421 à 422 (deux fois) et de 400 à 402. La ligue, les gains et la sauvegarde sont les mêmes.
+
+**Mesure avant et après** : les tableaux de l'ADR 0197, « Les quatre réglages ». Tout au rang 20, monde du test puis graines 1 à 8 :
+
+| Joueur          | Borne            | Avant                                           | Après                                               |
+| --------------- | ---------------- | ----------------------------------------------- | --------------------------------------------------- |
+| Présent         | 22 à 24, un à 25 | 22 ; 23, 22, 24, 22, 22, 22, 21, 22             | 23 ; 24, 22, 24, 23, 23, 23, 23, 23                 |
+| Grand pilleur   | 21 à 24          | 23 ; 21, 22, 23, 23, 22, 22, 22, 22             | 24 ; 22, 23, 23, 23, 22, 24, 21, 23                 |
+| Quatre visites  | 19 à 23          | 22 ; 23, 22, 23, 23, 21, 23, 23, 23             | 23 ; 23, 23, 23, 23, 22, 23, 23, 23                 |
+| Ne pille jamais | 25 ou après      | 26 ; jamais, 23, jamais, 27, 23, jamais, 26, 27 | 27 ; jamais, 25, jamais, 27, 26, jamais, 27, jamais |
+
+**Écarté** (neuf mondes ; mesuré avant le quatrième réglage, donc sans le contrôle du classement ; « simulés » à part, réglés seuls) :
+
+| Piste                                               | Ce qui reste rouge                                                                                                                                  |
+| --------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Protéines des prédateurs +5 %                       | un monde sans pillage au jour 23 ; quatre visites au jour 24                                                                                        |
+| +10 %                                               | deux mondes sans pillage aux jours 23 et 24 ; un pilleur sorti au 22                                                                                |
+| +15 %                                               | un monde sans pillage au jour 24                                                                                                                    |
+| +25 %                                               | quatre visites au jour 24 dans trois mondes                                                                                                         |
+| +30 %                                               | quatre visites au jour 24 dans quatre mondes                                                                                                        |
+| Briques d'une recherche, 610                        | deux mondes sans pillage aux jours 23 et 24                                                                                                         |
+| 630                                                 | trois mondes sans pillage aux jours 23 et 24                                                                                                        |
+| Sucre d'une recherche, 430                          | deux mondes sans pillage au jour 23                                                                                                                 |
+| Sucre et briques d'une recherche, 420 et 620        | deux mondes sans pillage au jour 24                                                                                                                 |
+| Briques des rivaux, 1120 par jour                   | quatre bornes                                                                                                                                       |
+| Sucre des rivaux, 2250 par jour                     | deux mondes sans pillage au jour 23 ; un pilleur sorti au 22                                                                                        |
+| Prix des rangs 13 à 20 à 128 %                      | un monde sans pillage au jour 24                                                                                                                    |
+| Durée des rangs 13 à 20 à 127 %                     | cinq bornes                                                                                                                                         |
+| +20 % et un Spliceosome bâti un cinquième plus vite | pas essayé dans ces neuf mondes ; sur quarante autres, quatre visites en retard dans 3 au lieu de 8, mais le présent hors borne dans 4 au lieu de 1 |
+
+- **Les armées simulées du classement** à +10 % : trois jours en tête, juste la borne ; +15 % : aucun, mais un peu moins de recul ailleurs ;
+  +30 % : la meilleure lignée du présent gagne trop de duels au tournoi du monde du test.
+- **L'unité du héros à 45 %** passait aussi (5,18 %), mais à 4,81 % dans un monde. À 50 %, aucun monde sous 5,30 %.
+- **Plus de Chasseuses au lieu d'une autre cellule** : à 700 % de leur garde, le présent en bat 79 % en médiane, mais 92 % dans un monde, et
+  le grand pilleur plus de 90 % dans quatre. Avec des Euryptérides et le même 400 %, les deux restent entre 63 et 88 % partout.
+- **Faire chercher les robots avant de transformer** : pas essayé. La conduite du robot était écrite avant la première mesure ; la changer
+  pour passer mesurerait un autre joueur.
+
+**À surveiller.** Le joueur aux quatre visites touche sa borne (jour 23) dans sept mondes sur huit, et des valeurs toutes proches (70, 210 et
+520 ou 530) le font passer au jour 24 dans un ou deux mondes sur neuf. Qui ne pille jamais finit moins souvent : 24 mondes sur 40, contre 28. Hors du monde du
+test, le présent est encore premier du classement plus de trois jours dans 21 mondes sur 40 (30 avant).
+
+**Pas mesuré** : de vrais joueurs ; un joueur qui garde ses protéines pour les recherches et ne transforme presque pas.

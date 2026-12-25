@@ -6,7 +6,7 @@ de la base.
 Change en partie l'ADR 0201 (le niveau 4 des cellules filles et la sortie des eaux demandent un organite de plus). Suit
 l'ADR 0082 (la minute d'« Annuler »), l'ADR 0096 (la file de cinq lots) et l'ADR 0200 (aucun jour attendu).
 
-**Trois contrôles de la saison et un du tournoi restent rouges** : voir « Équilibre ». Aucun seuil n'a bougé.
+**Les quatre contrôles restés rouges sont verts** depuis quatre réglages : voir « Équilibre ». Aucun seuil n'a bougé.
 
 ## Contexte
 
@@ -95,7 +95,7 @@ Quarante saisons de robots, huit mondes par rythme, médiane (de la plus tôt à
 | Deux visites         | 22,5 (22 à 23)                  | 21,5 (21 à 22) | 23,5 (23 à 24)      | 25 (24 à 25)    |
 | Ne pille jamais      | après la fin (25 au mieux)      | 24 (21 à 27)   | 27 (23 au mieux)    | après la fin    |
 
-Seize contrôles étaient rouges au départ. **Il en reste quatre, et aucun seuil n'a été touché** :
+Seize contrôles étaient rouges au départ. **Il en restait quatre avant les quatre réglages plus bas, et aucun seuil n'a été touché** :
 
 | Contrôle                                                 | Voulu     | Mesuré                 |
 | -------------------------------------------------------- | --------- | ---------------------- |
@@ -112,13 +112,75 @@ que les joueurs dépassent maintenant.
 Quatre réglages ont été essayés : le prix entier au lieu de 90 %, quatre fois plus long au lieu de trois, un bâtiment moins
 rapide, un bâtiment 25 % plus cher. Aucun ne rend tout vert ; les dates bougent d'un jour, dans le bruit des mondes.
 
-**À décider par le propriétaire, un par un :**
+### Les quatre réglages qui les ont rendus verts
 
-- accepter que le présent finisse au jour 21 dans un monde sur huit ;
-- accepter que qui ne pille jamais finisse dès le jour 23 dans les mondes les plus doux ;
-- relever un peu la force des héros, ou accepter 4,8 % ;
-- donner aux organismes simulés du tournoi des troupes à la hauteur du Spliceosome : leur armée suit une courbe réglée
-  avant lui.
+**La cause des deux dates : les protéines, pas un organite.** Transformer en prend une part que les recherches prenaient. Chez le présent,
+183 niveaux de recherche au jour 20 au lieu de 196 ; chez qui ne pille jamais, 178 au lieu de 187. Le sucre et les briques que ces
+recherches auraient coûtés vont aux bâtiments, qui finissent plus tôt. Les trois mondes rouges sont ceux qui ont le moins de recherches au
+jour 21 : 177 chez le présent du monde 77, 175 et 170 chez qui ne pille jamais dans les mondes 22 et 55.
+
+**La cause des deux autres :** l'armée des joueurs a grandi, et ce à quoi on la compare n'a pas suivi. L'unité du héros est arrêtée par
+son plafond, 40 % de l'unité APEX, qui ne dépend que des bâtiments. L'armée des organismes simulés était faite de Chasseuses, les
+cellules filles du premier jour. Le contrôle du tournoi n'était vert que dans son monde à lui : bâti et jamais utilisé, le Spliceosome
+laissait déjà le présent en battre plus de 90 % dans sept des huit autres.
+
+**Choix de Claude, à confirmer :**
+
+- **Un prédateur donne 20 % de protéines de plus** : 72, 210 et 528, au lieu de 60, 175 et 440. Un nouveau besoin de protéines demande des
+  protéines en plus. Rien ne coûte plus cher, rien n'attend. L'ADR 0161 avait fait pareil pour les trois sorties.
+- **L'unité du héros au tournoi vaut au plus la moitié de l'unité APEX**, au lieu de 40 % (ADR 0173). Le plafond de 25 % de l'armée ne
+  bouge pas, et le plus haut mesuré est 17,9 %. Le combat pendant la saison ne change pas.
+- **Les organismes simulés du tournoi ont des Euryptérides**, les cellules filles de niveau 5 que les joueurs ont à la fin, au lieu de
+  Chasseuses. Leur garde compte autant qu'avant (400 %).
+- **Les armées simulées du classement grandissent de 20 % de plus à partir du jour 21** (`ranking.median.troops` : 16 800, 18 000 et
+  19 200 aux jours 21, 25 et 27, au lieu de 14 000, 15 000 et 16 000). Avec les protéines en plus, un cinquième contrôle devenait rouge :
+  dans le monde du test, le présent était premier du classement quatre jours au lieu de trois au plus. L'ADR 0145 avait relevé la même
+  courbe pour la même raison. Elle ne sert qu'au classement et à ce qui en vient (ligues, concours, bannières), jamais à un combat.
+
+Huit mondes, médiane (de la plus tôt à la plus tard), avec les quatre réglages. « 28 » : pas avant la fin.
+
+| Rythme               | Tout au rang 20, avant | après          | Sortie des eaux, avant | après          | Puissance finale, avant | après   |
+| -------------------- | ---------------------- | -------------- | ---------------------- | -------------- | ----------------------- | ------- |
+| Dix visites par jour | 22 (21 à 24)           | 23 (22 à 24)   | 23 (22 à 25)           | 24,5 (23 à 25) | 205 269                 | 208 876 |
+| Grand pilleur        | 22 (21 à 23)           | 23 (21 à 24)   | 23 (23 à 24)           | 24 (22 à 25)   | 255 456                 | 254 262 |
+| Quatre visites       | 23 (21 à 23)           | 23 (22 à 23)   | 24 (23 à 24)           | 24 (23 à 25)   | 162 687                 | 160 224 |
+| Ne pille jamais      | 27 (23 à 28)           | 27,5 (25 à 28) | 28 (24 à 28)           | 28 (27 à 28)   | 150 591                 | 152 971 |
+
+| Contrôle                                       | Voulu            | Avant                  | Après                 |
+| ---------------------------------------------- | ---------------- | ---------------------- | --------------------- |
+| Monde 77 : le présent a tout au rang 20        | jour 22 au moins | jour 21                | jour 23               |
+| Qui ne pille jamais, au plus tôt               | jour 25          | jour 23, dans 2 mondes | jour 25, dans 1 monde |
+| Unité du héros, chez le présent                | 5 % au moins     | 4,79 % (4,33 à 5,04)   | 5,82 % (5,30 à 6,27)  |
+| Présent premier du classement, monde du test   | 3 jours au plus  | 2 jours                | aucun jour            |
+| Simulés battus par le présent, monde du test   | 60 à 90 %        | 100 %                  | 71 %                  |
+| Simulés battus par le présent, les huit mondes | 60 à 90 %        | 100 % (96 à 100)       | 79 % (63 à 88)        |
+
+**Quarante autres mondes, jamais regardés pour choisir ces nombres** (mondes hors de la borne ; les deux colonnes du milieu sont sans
+le quatrième réglage) :
+
+| Borne                                          | Avant | Protéines +10 % | +20 % | Les quatre réglages |
+| ---------------------------------------------- | ----: | --------------: | ----: | ------------------: |
+| Présent fini avant le jour 22                  |     6 |               0 |     0 |                   0 |
+| Présent fini après le jour 24                  |     0 |               0 |     1 |                   0 |
+| Grand pilleur sorti des eaux avant le 23       |     6 |               2 |     0 |                   0 |
+| Quatre visites, fini après le jour 23          |     6 |               5 |     8 |                   8 |
+| Qui ne pille jamais, fini avant le jour 25     |     6 |               3 |     2 |                   1 |
+| Total                                          |    24 |              10 |    11 |                   9 |
+| Date moyenne du présent (« Garde le jour 23 ») |  22,1 |            22,6 |  23,1 |                23,1 |
+
+À +10 % de protéines, trois contrôles des neuf mondes restent rouges. À +20 %, un seul, celui du classement, que le quatrième réglage
+rend vert.
+
+**Ce qui reste fragile :**
+
+- le joueur aux quatre visites finit au jour 23, sa borne, dans sept mondes sur huit. Dans d'autres mondes, un sur cinq passe au jour 24 ;
+- qui ne pille jamais n'a pas tout au rang 20 avant la fin dans 16 mondes sur 40, contre 12 avant. Avec les Jonctions, c'était un
+  monde sur deux ;
+- le contrôle « rarement la tête du classement » ne regarde que le monde du test. Ailleurs, le présent est encore premier plus de trois
+  jours dans 21 mondes sur 40, contre 30 avant ces réglages. Le propriétaire n'a pas encore été interrogé là-dessus.
+
+Le contrôle des simulés se fait maintenant aussi sur les huit mondes (`packages/bots/mondes/equilibre.test.ts`), aux mêmes seuils : un
+seul monde avait trompé.
 
 ## Mesure (C-17)
 
