@@ -1,7 +1,7 @@
 /** Textes français : les notes de mise à jour (ADR 0100, point 8). */
 export const frUpdates = {
   "update.strongerSooner":
-    "{organelle}\u00A0: il se bâtit bien plus tôt. Les cellules filles plus fortes n’attendent plus une date, seulement vos organites, vos ressources et le temps de leur recherche.",
+    "{organelle}\u00A0: il se bâtit bien plus tôt. Les cellules filles plus puissantes n’attendent plus une date, seulement vos organites, vos ressources et le temps de leur recherche.",
   "update.oceanAbove":
     "L’océan se voit d’en haut\u00A0: chaque rival et chaque gisement est à sa vraie place. Touchez une case libre pour vous y déplacer.",
   "update.threeMarches":
@@ -55,11 +55,11 @@ export const frUpdates = {
   "update.nucleusRotation":
     "{organelle}\u00A0: pour monter d’un niveau, il demande d’autres organites au bon niveau. Sa fiche dit lesquels manquent.",
   "update.rankResearch":
-    "Les cellules filles plus fortes s’ouvrent niveau par niveau, par une recherche au {organelle}, dès que vos organites sont assez hauts, sans attendre une date.",
+    "Les cellules filles plus puissantes s’ouvrent niveau par niveau, par une recherche au {organelle}, dès que vos organites sont assez hauts, sans attendre une date.",
   "update.plasmidArrives":
     "Nouvel organite\u00A0: {organelle}. Plus son niveau est haut, moins une mutation coûte.",
   "update.reticulumArrives":
-    "Nouvel organite\u00A0: {organelle}. Il mène à des cellules filles plus fortes, et chaque niveau accélère les recherches.",
+    "Nouvel organite\u00A0: {organelle}. Il accède aux cellules filles plus puissantes, et chaque niveau accélère les recherches.",
   "update.junctionsArrives":
     "Nouvel organite\u00A0: {organelle}, pour changer de bannière et recevoir plus d’aide de vos alliés.",
   "update.missingPath":

@@ -3,7 +3,7 @@ import type { UpdateTextKey } from "../fr/updates";
 
 export const enUpdates = {
   "update.strongerSooner":
-    "{organelle}: it can be built much sooner. Stronger daughter cells no longer wait for a date, only for your organelles, your resources and the time of their research.",
+    "{organelle}: it can be built much sooner. More powerful daughter cells no longer wait for a date, only for your organelles, your resources and the time of their research.",
   "update.oceanAbove":
     "The ocean is seen from above: each rival and each deposit is at its true place. Tap a free spot to move there.",
   "update.threeMarches":
@@ -51,11 +51,11 @@ export const enUpdates = {
   "update.nucleusRotation":
     "{organelle}: to go up a level, it asks for other organelles at the right level. Its sheet says which are missing.",
   "update.rankResearch":
-    "Stronger daughter cells open level by level, through a research at the {organelle}, as soon as your organelles are high enough, without waiting for a date.",
+    "More powerful daughter cells open level by level, through a research at the {organelle}, as soon as your organelles are high enough, without waiting for a date.",
   "update.plasmidArrives":
     "New organelle: {organelle}. The higher its level, the cheaper a mutation.",
   "update.reticulumArrives":
-    "New organelle: {organelle}. It leads to stronger daughter cells, and each level speeds up research.",
+    "New organelle: {organelle}. It gives access to more powerful daughter cells, and each level speeds up research.",
   "update.junctionsArrives":
     "New organelle: {organelle}, to change banners and get more help from your allies.",
   "update.missingPath":
