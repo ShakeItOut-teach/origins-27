@@ -1,8 +1,9 @@
 # ADR 0200 — Les troupes de niveau 2 n'attendent plus le jour 5
 
 Date : 2026-12-25 · État : acceptée pour la règle, les choix de Claude restent à confirmer. Branche `troupes-sans-jour`,
-partie de `prochaine-version`. Complète l'ADR 0104 (décision 6B) et l'ADR 0112. Ni migration, ni format de partie, ni prix,
-ni durée, ni niveau demandé.
+partie de `prochaine-version`. Complète l'ADR 0104 (décision 6B) et l'ADR 0112. Change
+l'ADR 0131 (point 4 : le palier 5, plus le palier 8) et l'ADR 0176 (point 6 : la phrase du Réticulum). Ni migration, ni
+format de partie, ni prix, ni durée, ni niveau demandé.
 
 ## Contexte
 
@@ -28,12 +29,19 @@ Le propriétaire a tranché le 25/12/2026, mot pour mot :
    de Claude, à confirmer** : ouverte avec le niveau 2, elle ne rend personne plus fort au jour 5 (tableau du journal), et ce
    serait deux nouveautés à la fois (règle n° 1).
 4. **À l'écran**, la rubrique « Cellules filles » de l'onglet Évoluer, le lien du Centrosome et les niveaux sous cadenas suivent
-   `rank2Troops`. L'arbre de la recherche militaire attend toujours `militaryResearch`.
+   `rank2Troops`. L'arbre de la recherche militaire attend toujours `militaryResearch` : avant, ni la page ni
+   le lien du Centrosome ne disent « Recherche militaire », et le « ? » de la page nomme le prix du niveau (G-60). Un
+   organite encore fermé que demande un niveau n'est pas nommé : l'écran dit seulement le jour où il s'ouvre (F-03). La règle
+   du moteur ne change pas.
 5. **Le tuto du niveau 2 vient au chapitre 5, et seulement quand sa recherche peut partir** (`tutorialTimely`). Lancé plus tôt,
-   il resterait affiché un jour entier et retiendrait ceux de l'océan. Il est fait dès que la recherche court ou que le niveau
+   il resterait affiché un jour entier et retiendrait ceux de l'océan. « Peut partir » se demande au moteur : organites au
+   niveau et ressources en main. Il est fait dès que la recherche court ou que le niveau
    2 est acquis (`tutorialGoal`). **Choix de Claude, à confirmer.**
 6. **Une note de nouveauté** (`strongerSooner`) le dit aux joueurs. Celle de l'arrivée du Réticulum suit son nouveau palier et
-   dit « les recherches », les évolutions n'étant pas encore ouvertes à ce palier (F-03).
+   dit « les recherches », les évolutions n'étant pas encore ouvertes à ce palier (F-03). Elle annonce « des cellules filles plus
+   fortes », plus la recherche militaire, fermée jusqu'au palier 8. **La fiche du Réticulum aussi** : « Ouvre des cellules
+   filles plus fortes. » (« Opens stronger daughter cells. ») remplace « Ouvre la recherche militaire. », la phrase que le
+   propriétaire a acceptée à l'ADR 0176 (point 6). **Phrase de Claude, à confirmer par le propriétaire.**
 7. **Rien n'est retiré à personne.** Une partie en cours aux paliers 5 à 7 gagne l'accès. `formerTier` reste à 8 : il ne sert
    qu'à relire les parties d'avant la version 26.
 
@@ -56,9 +64,16 @@ Ce que cela change à la preuve, sans détour :
 ### Ce qui reste d'une date
 
 Le palier 5 s'ouvre au jour 2. Un joueur très présent a le niveau 2 au jour 2 à 12 h 25, au lieu du jour 5 à 9 h 06. Au palier
-4, il l'aurait au jour 1 à 14 h 02. Au palier 4, un seuil casse dans tous les réglages essayés : le grand pilleur du monde de
-graine 7 sort des eaux au jour 22, un jour avant la fourchette. Niveau demandé 5, 6, 7 ou 8, durée de 2 ou 3 heures, prix
-doublé : le même seuil casse. Prix multiplié par quatre : deux autres. Le palier 4 est aussi celui des troupes, de la chasse, des
+4, il l'aurait au jour 1 à 14 h 02. Au palier 4, des seuils cassent dans tous les réglages essayés. Chaque nombre compte des
+attentes de test cassées, monde par monde, comme dans le tableau « Réglages essayés au palier 4 » du journal :
+
+- tel quel, à 2 heures ou à 3 heures : 1, le grand pilleur du monde de graine 7 sort des eaux au jour 22, un jour avant la
+  fourchette ;
+- organites au niveau 5, 6, 7 ou 8 : 3, 2, 4 et 2, dont le même ;
+- prix doublé : 4, dont le même ;
+- prix quadruplé : 4, dont le récolteur qui a tout au jour 24, avant le pilleur.
+
+Le palier 4 est aussi celui des troupes, de la chasse, des
 quêtes, des héros et de la récolte automatique, dans la première heure de jeu.
 
 Ouvrir au palier 4 demanderait donc au propriétaire d'accepter le jour 22 pour le grand pilleur.
@@ -74,13 +89,16 @@ Ouvrir au palier 4 demanderait donc au propriétaire d'accepter le jour 22 pour 
 - `core/src/troop-ranks.test.ts` : au jour 2, recherche, niveau acquis, naissance ; la recherche militaire reste fermée.
 - `server/src/progression.test.ts` : les mêmes ordres par le serveur au jour 2 ; refusés au palier d'avant.
 - `client/src/ui/ResearchView.test.ts`, `CentrosomePanel.test.ts`, `game/research.test.ts` : ce qui se montre à chaque palier.
-- `client/src/game/useTutorial.test.ts` : le tuto du niveau 2 laisse passer celui de l'océan tant qu'un organite est en retard.
+- `client/src/game/useTutorial.test.ts` : le tuto du niveau 2 laisse passer celui de l'océan tant qu'un organite ou
+  une ressource manque ; le niveau 2 acquis avant lui, il est fait et récompensé.
 - `bots/src/habits.test.ts` : l'ordre des accélérateurs. `pnpm test:mondes` : les fourchettes, inchangées.
 - Mesures et moyen de les rejouer : `docs/equilibrage/journal.md`, au 25/12/2026.
 
 ## À surveiller
 
 - Un joueur à une ou deux visites se fait distancer plus tôt : dès le jour 4, l'armée du très présent vaut sept fois sa
-  défense, contre trois avant. La règle des 50 % de puissance le met alors hors d'atteinte du très présent (journal).
+  défense, contre trois avant (journal). La règle des 50 % de puissance le protège en partie. Pour le joueur à deux visites, l'attaque du
+  très présent est permise dans 7 mondes sur 8 au jour 3, avec 57 % de pertes au lieu de 41 % ; dans aucun aux jours 4 et 5 ; dans
+  3 sur 8 au jour 7, contre 6 avant, avec 90 % de pertes. Le joueur à une visite n'est jamais attaquable par le très présent.
 - Avec un robot qui se sert de la recherche militaire, un ou deux seuils cassent, avant comme après ce changement : les robots
   du dépôt ne s'en servent pas, et aucune fourchette ne la mesure.

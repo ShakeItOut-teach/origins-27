@@ -5,7 +5,7 @@ Date : 2026-12-16 · État : acceptée (demande du propriétaire du 15/12/2026) 
 l'ADR 0163 (points 1 et 2 : des cases à la place des lignes, leur nom écrit, un curseur et un
 nombre à taper à la place des lots ; point 3 : l'armée d'abord, du plus haut
 niveau au plus bas, la plus forte attaque d'abord à niveau égal ; points 4 et 5 : les niveaux fermés
-se montrent d'un toucher).
+se montrent d'un toucher), et par l'ADR 0200 (point 4 : le palier 5).
 Change en partie l'ADR 0087 (points 2, 3 et 4), l'ADR 0096 (points 4, 6 et 7), l'ADR 0103
 (point 1 : le nombre est celui du lot choisi) et l'ADR 0107 (point 4 : celles qui attendent ;
 le geste `troopSheet`).

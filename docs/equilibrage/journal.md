@@ -5482,7 +5482,8 @@ pillage. « Tout au rang 20 » et « sortie » : jours du monde le plus rapide e
 **Avec le robot d'hier**, sans la correction des accélérateurs : 0 fourchette cassée avant, 7 au palier 5, 5 au palier 4. Avec
 le robot corrigé et l'ancienne règle, le monde 27 de `human.test.ts` en casse deux ; avec la nouvelle règle, aucune.
 
-**Réglages essayés au palier 4** (niveau 2 au jour 1 à 14 h 02 pour le très présent), robot corrigé :
+**Réglages essayés au palier 4** (niveau 2 au jour 1 à 14 h 02 pour le très présent), robot corrigé. Chaque nombre compte des
+attentes de test cassées, monde par monde :
 
 | Réglage du niveau 2              | Fourchettes cassées                                                    |
 | -------------------------------- | ---------------------------------------------------------------------- |
