@@ -138,11 +138,17 @@
   }
 
   .troops-view:has(+ .is-lifted) .troop-stage {
-    min-height: 96px;
+    min-height: 104px;
   }
 }
 
-@media (max-width: 359px) and (min-height: 480px) {
+@media (min-height: 480px) and (max-height: 700px) {
+  .troops-view:has(+ .is-lifted) .troop-stage-strong {
+    display: none;
+  }
+}
+
+@media (max-width: 359px) and (min-height: 480px), (min-height: 480px) and (max-height: 560px) {
   .troops-view:has(+ .is-lifted) {
     visibility: hidden;
   }

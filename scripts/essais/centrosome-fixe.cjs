@@ -197,7 +197,7 @@ async function underKeyboard(browser, size) {
   let failed = 0;
   for (const [name, amounts] of [
     ["clavier-possible", undefined],
-    ["clavier-trop-cher", [900, 500, 200]],
+    ["clavier-au-plus", [900, 500, 200]],
   ]) {
     const page = await start(browser, size, { last: CALM, amounts });
     try {

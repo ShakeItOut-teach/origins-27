@@ -156,30 +156,28 @@
   color: var(--text-soft);
 }
 
-@media (max-width: 479px) {
-  .army-roles[data-many] .army-role {
-    padding-block: 0;
-  }
+.army-roles[data-many] .army-role {
+  padding-block: 0;
+}
 
-  .army-roles[data-many] .army-role-head {
-    flex-direction: column;
-    gap: 0;
-    height: 40px;
-  }
+.army-roles[data-many] .army-role-head {
+  flex-direction: column;
+  gap: 0;
+  height: 40px;
+}
 
-  .army-roles[data-many] .troop-glyph {
-    width: 24px;
-    height: 24px;
-  }
+.army-roles[data-many] .troop-glyph {
+  width: 24px;
+  height: 24px;
+}
 
-  .army-roles[data-many] .army-count {
-    font-size: var(--font-size-2);
-    line-height: 1.1;
-  }
+.army-roles[data-many] .army-count {
+  font-size: var(--font-size-2);
+  line-height: 1.1;
+}
 
-  .army-roles[data-many] .army-role-name {
-    font-size: var(--font-size-1);
-  }
+.army-roles[data-many] .army-role-name {
+  font-size: var(--font-size-1);
 }
 
 @media (max-width: 359px) {

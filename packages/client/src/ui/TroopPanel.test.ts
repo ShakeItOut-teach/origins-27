@@ -7,14 +7,25 @@ const css = OWN.map(read).join("\n");
 const rule = (selector: string): string => ruleOf(css, selector);
 const short = (name: string): string => read(name).split("@media (max-height: 479px) {")[1] ?? "";
 
-describe("clavier ouvert, écran court (ADR 0195)", () => {
+describe("clavier ouvert (ADR 0195, ADR 0196)", () => {
   it("la tête replie le bouton de niveau, et sa raison avec lui", () => {
-    const low =
-      readSheet("../ui/OrganelleSheet.css").split("@media (max-height: 700px) {")[1] ?? "";
-    expect(low).toMatch(
-      /^\s*\.sheet\.organelle-sheet\.is-full\s*> \.sheet-head:has\(~ \.troops > \.is-lifted\)\s*> \.level-button \{\s*display: none;/,
+    expect(readSheet("../ui/OrganelleSheet.css")).toMatch(
+      /\n\.sheet\.organelle-sheet\.is-full > \.sheet-head:has\(~ \.troops > \.is-lifted\) > \.level-button \{\s*display: none;/,
     );
     expect(rule(".troops-why:has(~ .is-lifted)")).toContain("display: none;");
+  });
+
+  it("la file se retire, sur tous les téléphones", () => {
+    expect(css).toMatch(/\.troops-view:has\(\+ \.is-lifted\) \.births \{\s*display: none;/);
+  });
+
+  it("la proie se tait sur un écran moyen, toute la vue sur un petit : rien ne se chevauche", () => {
+    expect(read("TroopPanel")).toMatch(
+      /\(max-height: 700px\) \{\s*\.troops-view:has\(\+ \.is-lifted\) \.troop-stage-strong \{\s*display: none;/,
+    );
+    expect(read("TroopPanel")).toMatch(
+      /\(max-width: 359px\)[^{]*\(max-height: 560px\) \{\s*\.troops-view:has\(\+ \.is-lifted\) \{\s*visibility: hidden;/,
+    );
   });
 });
 
@@ -38,6 +49,12 @@ describe("ce qu'on choisit (charte, § 3)", () => {
 
   it("un long nombre, dans la case d'un rôle, prend un cran de moins", () => {
     expect(rule(".army-role .army-count[data-long]")).toContain("font-size: var(--font-size-2);");
+  });
+
+  it("cinq rôles se resserrent sur tous les écrans, le nombre sous la silhouette", () => {
+    expect(css).toMatch(
+      /\n\.army-roles\[data-many\] \.army-role-head \{\s*flex-direction: column;/,
+    );
   });
 
   it("44 px au moins sous le doigt (F-07)", () => {
@@ -103,19 +120,12 @@ describe("rien ne bouge (ADR 0163)", () => {
   });
 });
 
-describe("un écran court, un petit téléphone au clavier", () => {
+describe("un écran court", () => {
   it("écran court : la fiche défile, le panneau reste atteignable", () => {
     expect(short("OrganelleSheet")).toMatch(/\.is-full \{\s*overflow: hidden auto;/);
     expect(short("OrganelleSheet")).toMatch(/> \.sheet-head \{\s*top: 0;/);
     expect(short("TroopPanel")).toMatch(/\.troops,\s*\.troops-view \{\s*flex: none;/);
     expect(short("TroopPanel")).toMatch(/\.troops-view \{\s*overflow: visible;/);
-  });
-
-  it("clavier ouvert : la file se retire ; sur un petit téléphone, toute la vue", () => {
-    expect(css).toMatch(/\.troops-view:has\(\+ \.is-lifted\) \.births \{\s*display: none;/);
-    expect(read("TroopPanel")).toMatch(
-      /@media \(max-width: 359px\) and \(min-height: 480px\) \{\s*\.troops-view:has\(\+ \.is-lifted\) \{\s*visibility: hidden;/,
-    );
   });
 });
 

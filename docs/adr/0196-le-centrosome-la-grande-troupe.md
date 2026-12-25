@@ -98,7 +98,9 @@ Les réponses 28, 29 et 30 parlent du Spliceosome, un bâtiment à venir qui a s
 - **Sur un écran de 320 px, quand le bouton de niveau dit une longue raison** (Vacuole trop petite,
   famine, réticulum à bâtir) ou qu'un chantier avance, la vue du haut défile : le panneau du bas, lui,
   reste à sa place.
-- **Clavier du téléphone ouvert**, la file se retire ; sous 360 px de large, toute la vue du haut.
+- **Clavier du téléphone ouvert**, la file et le bouton de niveau se retirent, sur tous les téléphones
+  (l'ADR 0195 ne repliait le bouton qu'à 700 px de haut au plus) ; à 700 px de haut au plus, la proie
+  visée aussi ; sous 360 px de large, ou à 560 px de haut au plus, toute la vue du haut.
 - **Un nombre de cinq signes et plus** (« 2,81k », « 1,23M ») s'écrit un cran plus petit dans la case
   de son rôle, pour y tenir.
 - **La raison du bouton de niveau éteint** (ADR 0195) reste sous la tête, au-dessus de la troupe.

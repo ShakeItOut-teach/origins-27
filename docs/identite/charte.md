@@ -654,7 +654,7 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   20 px (fiche, liste, texte). Jamais entre deux. Une cellule fille : 32 px dans une fiche, 24 px
   dans une liste, 20 px dans un texte (ADR 0107) ; en route sur la carte, 29 px (film A, choisi par le
   propriétaire le 24/12/2026, ADR 0181) ; au Centrosome, 40 px dans la case de son
-  rôle, 24 px sous 360 px de large ou quand une cinquième case s'ajoute sur un téléphone, et la grande troupe prend presque toute la place entre la tête et
+  rôle, 24 px sous 360 px de large ou quand une cinquième case s'ajoute, et la grande troupe prend presque toute la place entre la tête et
   les rôles (la moitié de la largeur, 220 px au plus, ADR 0196) ; dans une armée où combat un APEX, deux fois
   moins : 16, 12 et 10 px (ADR 0116). L'APEX en unité prend les tailles d'une cellule fille. La
   gravure d'un organite sur la lame prend un sixième du petit côté de la plaque (ADR 0182), 96 px au
