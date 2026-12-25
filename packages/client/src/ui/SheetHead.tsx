@@ -10,6 +10,7 @@ import { GlyphClose } from "./GlyphClose";
 import { OrganelleGlyph } from "./OrganelleGlyph";
 import { SheetLevel } from "./SheetLevel";
 import { SheetHelp, SheetLegend } from "./SlideParts";
+import { TroopHelp } from "./TroopPanel";
 
 export function SheetHead(props: {
   readonly state: PlayerState;
@@ -24,7 +25,7 @@ export function SheetHead(props: {
   const { state, lang, id, shown, legend } = props;
   const level = state.organelles[id];
   const { full } = sheetShape(id, level);
-  const helped = full || sheetHasLegend(state, id, shown);
+  const helped = !full && sheetHasLegend(state, id, shown);
   return (
     <>
       <div className="sheet-head">
@@ -34,11 +35,12 @@ export function SheetHead(props: {
         <div>
           <h2 id={props.titleId}>{translate(lang, `organelle.${id}.name`)}</h2>
           {shown.level && <SheetLevel lang={lang} level={level} />}
+          {full && <TroopHelp legend={legend} lang={lang} />}
           {helped && <SheetHelp legend={legend} lang={lang} />}
         </div>
         <GlyphClose label={translate(lang, "action.close")} onClose={props.onClose} />
       </div>
-      {helped && !full && <SheetLegend {...{ state, id, lang, shown, legend }} />}
+      {helped && <SheetLegend {...{ state, id, lang, shown, legend }} />}
     </>
   );
 }

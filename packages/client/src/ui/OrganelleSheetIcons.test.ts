@@ -3,8 +3,10 @@ import type { PlayerState } from "@o27/core";
 import type { OrganelleId, TroopId } from "@o27/data";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { queuedHereFact, queuedLevels } from "../game/cellFacts";
+import type * as LazyPart from "../game/lazyPart";
+import type { PartState } from "../game/lazyPart";
 import { sheetHasLegend, sheetLegend } from "../game/sheetLegend";
 import type { SheetShown } from "../game/sheetLegend";
 import { BuildingNote } from "./BuildingNote";
@@ -20,6 +22,20 @@ vi.mock("./SlideParts", async (original) => ({
   ...(await original<typeof SlideParts>()),
   ...(await import("./SheetLegend")),
 }));
+
+const troops = vi.hoisted((): { part: PartState<() => null> } => ({ part: { status: "waiting" } }));
+vi.mock("../game/lazyPart", async (original) => ({
+  ...(await original<typeof LazyPart>()),
+  createPart: () => ({
+    read: () => troops.part,
+    subscribe: () => () => undefined,
+    start: () => Promise.resolve(),
+  }),
+}));
+
+beforeEach(() => {
+  troops.part = { status: "ready", value: () => null };
+});
 
 const NOW = Date.UTC(2026, 11, 7, 9, 0);
 const MINUTE = 60_000;
@@ -122,7 +138,39 @@ const helpOf = (state: PlayerState): string =>
     }),
   );
 
+const all = { level: true, offer: true, capped: false };
+
+const built = (): PlayerState => player({ organelles: { ...player().organelles, nursery: 2 } });
+
+const head = (state: PlayerState, id: OrganelleId, shown: SheetShown, open = false): string =>
+  renderToStaticMarkup(
+    createElement(SheetHead, {
+      ...{ state, id, shown, lang: "fr", legend: heldLegend(open) },
+      onClose: () => undefined,
+    }),
+  );
+
 describe("le « ? » de la fiche", () => {
+  it("au Centrosome, pas de « ? » tant que son panneau n'est pas arrivé", () => {
+    for (const part of [{ status: "waiting" }, { status: "failed", tries: 1 }] as const) {
+      troops.part = part;
+      expect(head(built(), "nursery", all), part.status).not.toContain("legend-open");
+      expect(head(player(), "vacuole", all), part.status).toContain("legend-open");
+    }
+    troops.part = { status: "ready", value: () => null };
+    expect(head(built(), "nursery", all).match(/data-testid="legend-open"/g)).toHaveLength(1);
+  });
+
+  it("ouvert, le « ? », puis la croix, puis la légende", () => {
+    const html = head(player(), "vacuole", all, true);
+    const [help, close, legend] = ["legend-open", "glyph-close", "sheet-legend"].map((name) =>
+      html.indexOf(`data-testid="${name}"`),
+    );
+    expect(help).toBeGreaterThan(0);
+    expect(close).toBeGreaterThan(help ?? NaN);
+    expect(legend).toBeGreaterThan(close ?? NaN);
+  });
+
   it("pendant une naissance, l'aide du Centrosome nomme la montre et la file une seule fois", () => {
     const amount = 100_000 * MICRO;
     const base = player();
@@ -181,19 +229,12 @@ describe("le « ? » de la fiche", () => {
     expect(sheetHasLegend(player(), "vacuole", none)).toBe(false);
     expect(sheetHasLegend(player(), "vacuole", { ...none, offer: true })).toBe(true);
     expect(sheetHasLegend(player(), "vacuole", { ...none, offer: true, capped: true })).toBe(false);
-    const head = (state: PlayerState, id: OrganelleId, shown: SheetShown, open = false): string =>
-      renderToStaticMarkup(
-        createElement(SheetHead, {
-          ...{ state, id, shown, lang: "fr", legend: heldLegend(open) },
-          onClose: () => undefined,
-        }),
-      );
-    const all = { level: true, offer: true, capped: false };
     expect(head(player(), "vacuole", all)).toContain('data-testid="legend-open"');
     expect(head(player(), "vacuole", none)).not.toContain('data-testid="legend-open"');
-    const nursery = player({ organelles: { ...player().organelles, nursery: 2 } });
+    const nursery = built();
     const [others, army] = [head(player(), "vacuole", all), head(nursery, "nursery", all)];
-    const place = /<div><h2>[^<]*<\/h2><[^]*data-testid="sheet-level"[^]*?<button[^>]*sheet-help"/;
+    const place =
+      /<div><h2>[^<]*<\/h2><span[^>]*data-testid="sheet-level"[^>]*>[^<]*<\/span><button[^>]*data-testid="legend-open"/;
     expect(others).toMatch(place);
     expect(army).toMatch(place);
     expect(army.match(/data-testid="legend-open"/g)).toHaveLength(1);

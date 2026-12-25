@@ -61,9 +61,6 @@ describe("la fiche d'un organite, une fenêtre nommée", () => {
     const parts = body.slice(body.indexOf("<Dialog"));
     expect(parts.indexOf("<SheetHead")).toBeLessThan(parts.lastIndexOf("{offer}"));
     expect(parts).not.toContain("<SheetLegend");
-    const head = disk.readFileSync(new URL("./SheetHead.tsx", import.meta.url), "utf8");
-    expect(head.indexOf("<SheetHelp")).toBeLessThan(head.indexOf("<GlyphClose"));
-    expect(head.indexOf("<GlyphClose")).toBeLessThan(head.indexOf("<SheetLegend"));
   });
 
   it("la fiche d'un organite ne porte aucun lien vers sa page (ADR 0125, décision 4)", () => {
