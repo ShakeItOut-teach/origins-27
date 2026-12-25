@@ -80,24 +80,29 @@ export interface Hunger {
   readonly short: boolean;
 }
 
-function hungerOf(perHour: number, key: "centro.perHour" | "centro.addHour", lang: Lang): string[] {
+function hungerOf(
+  perHour: number,
+  key: "centro.perHour" | "centro.addHour",
+  lang: Lang,
+): Pick<Hunger, "text" | "said"> {
   const say = (write: typeof formatPerHour): string =>
     fillText(centrosomeText(lang, key), { n: write(perHour, lang) });
-  return [say(perHour < LONG_HUNGER ? formatPerHour : formatShort), say(formatPerHour)];
+  return {
+    text: say(perHour < LONG_HUNGER ? formatPerHour : formatShort),
+    said: say(formatPerHour),
+  };
 }
 
 export function hungerNow(state: PlayerState, lang: Lang): Hunger | null {
   const { perHour, outruns } = birthUpkeep(state, null, 0);
   if (perHour <= 0) return null;
-  const [text = "", said = ""] = hungerOf(perHour, "centro.perHour", lang);
-  return { text, said, short: outruns };
+  return { ...hungerOf(perHour, "centro.perHour", lang), short: outruns };
 }
 
 export function hungerMore(state: PlayerState, troop: TroopId, count: number, lang: Lang): Hunger {
   const after = birthUpkeep(state, troop, count);
   const more = after.perHour - birthUpkeep(state, null, 0).perHour;
-  const [text = "", said = ""] = hungerOf(more, "centro.addHour", lang);
-  return { text, said, short: after.outruns };
+  return { ...hungerOf(more, "centro.addHour", lang), short: after.outruns };
 }
 
 export function notePick(lines: readonly ArmyLine[], troop: TroopId): void {
