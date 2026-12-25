@@ -140,3 +140,9 @@
   padding-top: var(--space-3);
   overflow-y: auto;
 }
+
+@media (max-width: 359px) and (min-height: 660px) {
+  .cell-more {
+    margin-bottom: var(--space-4);
+  }
+}

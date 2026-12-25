@@ -109,11 +109,15 @@ describe("les réglages de la lame", () => {
     const tools = sheet("SlideTools.css");
     const stage = sheet("CellStage.css");
     const pigments = sheet("PigmentPicker.css");
-    const kept =
+    const [, low = ""] = stage.split("@media (max-height: 659px)");
+    const [, thin = ""] = stage.split("@media (max-width: 359px) {");
+    const [, slim = ""] = stage.split("@media (max-width: 359px) and (min-height: 660px) {");
+    const kept = (height: string | null, bottom: string | null): number =>
       px(declared(stage, ".cell-foot", "height")) +
       2 * px(declared(stage, ".cell-foot", "margin-block")) +
-      px(declared(stage, ".cell-more", "height")) +
-      px(declared(stage, ".cell-more", "margin-bottom"));
+      px(height) +
+      px(bottom);
+    const wide = declared(stage, ".cell-more", "margin-bottom");
     const own = spaced(declared(tools, ".sheet.slide-tools", "padding") ?? "");
     const fiche =
       1 +
@@ -123,8 +127,19 @@ describe("les réglages de la lame", () => {
       px(declared(pigments, ".pigments-dot", "height")) +
       2 * px(declared(pigments, ".pigments-row", "padding")) +
       px(own[2] ?? own[0]);
-    expect(kept).toBe(108);
-    expect(fiche).toBeLessThanOrEqual(kept);
+    const room = {
+      large: kept(declared(stage, ".cell-more", "height"), wide),
+      "moins de 360 px de large": kept(
+        declared(thin, ".cell-more", "height"),
+        declared(slim, ".cell-more", "margin-bottom") ?? wide,
+      ),
+    };
+    for (const [screen, below] of Object.entries(room)) {
+      expect(below, screen).toBe(108);
+      expect(fiche, screen).toBeLessThanOrEqual(below);
+    }
+    expect(declared(low, ".cell-more", "margin-block")).toBe("var(--space-2)");
+    expect(thin.split("}")[0]).not.toContain("margin");
     expect(declared(tools, ".slide-tools-head .link-button", "min-height")).toBe("44px");
     expect(declared(tools, ".slide-tools .pigments-dot", "display")).toBe("block");
   });
