@@ -108,7 +108,7 @@ describe("choosePortrait, par le serveur (ADR 0187)", () => {
     expect(await kept()).toEqual({ figure: "heros-limule", water: "night", outline: "cuirass" });
   });
 
-  it("rejoué, l'ordre rend sa première réponse sans défaire le choix d'après (B-02)", async () => {
+  it("rejoué, l'ordre rend sa première réponse sans défaire le choix d'après (B-05)", async () => {
     const { choose, kept } = await served(stored());
     await choose(1, { water: "ochre" });
     await choose(2, { water: "violet" });
@@ -116,7 +116,7 @@ describe("choosePortrait, par le serveur (ADR 0187)", () => {
     expect((await kept())?.water).toBe("violet");
   });
 
-  it("deux choix au même instant : les deux passent, l'un après l'autre, sans mélange (B-04)", async () => {
+  it("deux choix au même instant : les deux passent, l'un après l'autre, sans mélange (B-06)", async () => {
     const { choose, kept } = await served(stored());
     const one: Portrait = { figure: "cell", water: "ochre", outline: "cilia" };
     const other: Portrait = { figure: "cell", water: "violet", outline: "membrane" };
@@ -148,25 +148,75 @@ describe("choosePortrait, par le serveur (ADR 0187)", () => {
 });
 
 describe("les mesures de la photo (C-17)", () => {
-  it("compte la figure, l'eau et le contour d'un choix accepté, une fois, sans le joueur", async () => {
+  const measured = (p_gestes: Readonly<Record<string, number>>) => ({
+    p_jour: "2027-01-04",
+    p_palier: 0,
+    p_gestes,
+    p_plafond: GESTURE_MAX,
+    p_garder_jours: GESTURE_KEEP_DAYS,
+  });
+  function choosing() {
     const t = setup();
     const post = (n: number, change: object) =>
       t.post("ordre", { orderId: id(n), order: order(change) });
+    return { t, post };
+  }
+
+  it("ne compte que les mots changés : cinq eaux de suite, cinq eaux, et rien pour le même choix", async () => {
+    const { t, post } = choosing();
+    const waters = ["ochre", "cobalt", "violet", "madder", "sapGreen"];
+    for (const [index, water] of waters.entries()) await post(index + 1, { water });
+    await post(6, { water: "sapGreen" });
+    await t.settle();
+    expect(t.db.argsOf("noter_gestes")).toEqual(
+      ["waterOchre", "waterCobalt", "waterViolet", "waterMadder", "waterSapGreen"].map((name) =>
+        measured({ [name]: 1 }),
+      ),
+    );
+  });
+
+  it("un premier choix se compare à ce qui se montrait déjà : l'APEX dans ses fougères", async () => {
+    const { t, post } = choosing();
+    const save = stored(() => ({ apexTitle: "stegosaur" }));
+    t.states.set(ALICE, { etat: JSON.parse(save) as unknown, version: 1 });
+    await post(1, { figure: "stegosaur", outline: "ferns" });
+    await post(2, { figure: "cell", outline: "ferns" });
+    await t.settle();
+    expect(t.db.argsOf("noter_gestes")).toEqual([measured({ figureCell: 1 })]);
+  });
+
+  it("un choix dont l'écriture échoue n'est pas compté ; l'essai suivant l'est, une fois", async () => {
+    const { deps } = await served(stored());
+    const told: (string | undefined)[] = [];
+    let refusals = 1;
+    const repo = {
+      ...deps.repo,
+      commit: (change: Parameters<typeof deps.repo.commit>[0]) => {
+        refusals -= 1;
+        return refusals >= 0 ? Promise.resolve(false) : deps.repo.commit(change);
+      },
+    };
+    const watched: ServerDeps = {
+      ...deps,
+      repo,
+      onAccepted: (before, after) => told.push(before.portrait?.water, after.portrait?.water),
+    };
+    const send = (change: object) =>
+      handleOrder(watched, ALICE, { orderId: id(1), order: order(change) });
+    expect(await send({ water: "ochre" })).toMatchObject(DONE);
+    expect(await send({ water: "ochre" })).toMatchObject({ ...DONE, replayed: true });
+    expect(told).toEqual([undefined, "ochre"]);
+  });
+
+  it("compte la figure, l'eau et le contour d'un choix accepté, une fois, sans le joueur", async () => {
+    const { t, post } = choosing();
     await post(1, { water: "sapGreen", outline: "cilia" });
     await post(1, { water: "sapGreen", outline: "cilia" });
     await post(2, { outline: "ferns" });
     await post(3, { outline: "photo" });
     await t.post("ordre", { orderId: id(4), order: { type: "harvest", taps: 1 } });
     await t.settle();
-    expect(t.db.argsOf("noter_gestes")).toEqual([
-      {
-        p_jour: "2027-01-04",
-        p_palier: 0,
-        p_gestes: { figureCell: 1, waterSapGreen: 1, outlineCilia: 1 },
-        p_plafond: GESTURE_MAX,
-        p_garder_jours: GESTURE_KEEP_DAYS,
-      },
-    ]);
+    expect(t.db.argsOf("noter_gestes")).toEqual([measured({ waterSapGreen: 1, outlineCilia: 1 })]);
     expect(t.db.argsOf("noter_refus")).toEqual([{ p_jour: "2027-01-04", p_code: "notEarned" }]);
   });
 });

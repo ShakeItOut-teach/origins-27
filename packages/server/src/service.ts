@@ -26,6 +26,7 @@ import type {
   OrderErrorCode,
   OrganelleNeed,
   PlayerState,
+  Step,
 } from "@o27/core";
 import { OrderRequestSchema } from "@o27/data";
 import { afterCommit, contextFor, settleDue } from "./war";
@@ -93,6 +94,7 @@ export interface ServerDeps {
   /** Où écrire une panne qui ne doit pas arrêter le jeu (le journal du serveur). */
   readonly log?: (error: unknown) => void;
   readonly onCatchUp?: (events: readonly GameEvent[]) => void;
+  readonly onAccepted?: (before: PlayerState, after: PlayerState) => void;
 }
 
 export type OrderReply =
@@ -197,6 +199,11 @@ async function follow(
   }
 }
 
+function tell(deps: ServerDeps, accepted: boolean, step: Step, after: PlayerState): void {
+  if (accepted) deps.onAccepted?.(step.state, after);
+  else if (step.events.length > 0) deps.onCatchUp?.(step.events);
+}
+
 /** Applique un ordre pour un joueur déjà identifié. `body` vient du client : rien n'y est sûr. */
 export async function handleOrder(
   deps: ServerDeps,
@@ -242,7 +249,7 @@ export async function handleOrder(
     });
     if (written) {
       await follow(deps, playerId, state, result.ok ? result.events : [], aimed.targetId);
-      if (!result.ok && step.events.length > 0) deps.onCatchUp?.(step.events);
+      tell(deps, result.ok, step, state);
       return { status: "done", outcome, state };
     }
   }
