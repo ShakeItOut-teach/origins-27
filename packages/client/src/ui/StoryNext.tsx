@@ -1,8 +1,8 @@
-import { rivalName } from "@o27/core";
 import type { PlayerState, Report } from "@o27/core";
 import type { Order, OrganelleId, TextKey } from "@o27/data";
 import { noteGesture } from "../game/gestures";
 import { againChoiceKept, againRefusal, foeOf, missingForce } from "../game/journal";
+import { rivalOrUnknown } from "../game/reportText";
 import { translate, fillText } from "../game/text";
 import type { Lang } from "../game/text";
 import { EnergyIcon } from "./icons";
@@ -79,7 +79,7 @@ export function StoryNext({ state, lang, report, onClose, ...actions }: Props) {
             onFoe(foe);
           }}
         >
-          {fillText(t("reports.foeOnly"), { name: rivalName(state, foe) || t("reports.someone") })}
+          {fillText(t("reports.foeOnly"), { name: rivalOrUnknown(lang, state, foe, "inSentence") })}
         </button>
       )}
     </div>

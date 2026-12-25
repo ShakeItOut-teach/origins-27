@@ -27,3 +27,11 @@ it("une chasse ou une frappe ne cherche aucun visage de rival", () => {
   battleFoe(state, report("raid", "o:12"));
   expect(core.rivalFace).toHaveBeenCalledTimes(1);
 });
+
+it("une place d'invité sans vitrine est celle d'un joueur, une place ordinaire celle du monde", () => {
+  for (const kind of ["raid", "defense"] as const) {
+    expect(battleFoe(state, report(kind, "o:503")).camp).toBe("pvp");
+    expect(battleFoe(state, report(kind, "o:12")).camp).toBe("pve");
+  }
+  expect(battleFoe(state, report("escort", "o:503")).camp).toBe("ally");
+});

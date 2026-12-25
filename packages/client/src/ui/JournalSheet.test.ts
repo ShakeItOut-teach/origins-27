@@ -134,6 +134,15 @@ describe("les rapports, lot 2 du confort de jeu", () => {
     );
   });
 
+  it("un rival sans nom garde sa minuscule au milieu du bouton", () => {
+    const shown = report("spy", { who: "o:503" });
+    const state: PlayerState = { ...createPlayer(7, SEASON, NOW), reports: [shown] };
+    const props = { state, lang: "fr" as const, report: shown, onClose: noop, onFoe: noop };
+    const words = "Ne voir que les rapports avec un rival";
+    expect(renderToStaticMarkup(createElement(StoryNext, props))).toContain(words);
+    expect(render([shown])).toContain(words);
+  });
+
   it("un combat s'ouvre en rapport, depuis sa ligne (ADR 0168)", () => {
     const html = render([report("raid", { who: "o:99999", won: false, battle: lost })]);
     expect(html).not.toMatch(/cut-side-shape|data-relation/);

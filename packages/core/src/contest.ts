@@ -10,6 +10,7 @@ import { BALANCE, SEASON_DAYS } from "@o27/data";
 import type { RankingId } from "@o27/data";
 import { earnChest } from "./chests";
 import { crowdStamp, humansBySlot } from "./crowd";
+import { WORLD_PLACES, isGuestPlace } from "./places";
 import { organismScore, playerScore } from "./power";
 import { organismProfile } from "./rivals";
 import { DAY_MS, MICRO } from "./types";
@@ -86,7 +87,7 @@ function organismsProgress(state: PlayerState, week: number, day: number): reado
   const from = firstDay(week);
   const humans = humansBySlot(state);
   const found: Other[] = [];
-  for (let slot = 0; slot < BALANCE.world.organisms; slot++) {
+  for (let slot = 0; slot < WORLD_PLACES; slot++) {
     if (slot === state.slot) continue;
     const human = humans.get(slot);
     if (human !== undefined) {
@@ -95,6 +96,7 @@ function organismsProgress(state: PlayerState, week: number, day: number): reado
       found.push({ slot, name: human.name, hue: human.hue, score, human: true });
       continue;
     }
+    if (isGuestPlace(slot)) continue;
     const { name, hue } = organismProfile(state.worldSeed, slot);
     const score =
       organismScore(state.worldSeed, slot, day, theme) -

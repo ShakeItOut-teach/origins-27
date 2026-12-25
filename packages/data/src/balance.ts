@@ -377,6 +377,7 @@ export const BALANCE: Balance = BalanceSchema.parse({
   sorties: { places: 3 },
   world: {
     organisms: 500,
+    guests: 10,
     playerSpacing: 1000,
     placeCell: 400,
     placeChancePercent: 60,

@@ -6,12 +6,13 @@
  */
 import { BALANCE } from "@o27/data";
 import type { PlaceKind, ResourceId } from "@o27/data";
-import { crowdStamp, humansBySlot } from "./crowd";
+import { crowdStamp } from "./crowd";
 import { perSlot } from "./memo";
 import { filledCells } from "./nearest";
+import { WORLD_PLACES, isGuestPlace } from "./places";
 import { createRng } from "./rng";
 import { MICRO } from "./types";
-import type { HumanCard, PlayerState } from "./types";
+import type { PlayerState } from "./types";
 import { seasonDay } from "./unlock";
 import type { Point } from "./world";
 
@@ -129,10 +130,6 @@ export function ringCells(worldSeed: number, zone: number): readonly Point[] {
 let ranksSeed = -1;
 let ranks: readonly number[] = [];
 
-/**
- * Le rang d'ambition d'une place : 0 pour l'organisme qui monte le premier. Chaque place a
- * un rang différent ; il sert aussi à lui donner une case dans chaque zone.
- */
 export function rankOf(worldSeed: number, slot: number): number {
   const count = BALANCE.world.organisms;
   if (ranksSeed !== worldSeed) {
@@ -157,12 +154,11 @@ const HOMES_KEPT = 64;
 
 function homeCells(worldSeed: number, zone: number): readonly Point[] {
   const cells = ringCells(worldSeed, zone);
-  const { organisms } = BALANCE.world;
-  if (cells.length >= organisms) return cells;
+  if (cells.length >= WORLD_PLACES) return cells;
   const key = `${String(worldSeed)}/${String(zone)}`;
   const known = homesCache.get(key);
   if (known !== undefined) return known;
-  const homes = filledCells(cells, organisms, ({ x, y }) => zoneAt(x, y) === zone);
+  const homes = filledCells(cells, WORLD_PLACES, ({ x, y }) => zoneAt(x, y) === zone);
   if (homesCache.size >= HOMES_KEPT) homesCache.clear();
   homesCache.set(key, homes);
   return homes;
@@ -170,7 +166,8 @@ function homeCells(worldSeed: number, zone: number): readonly Point[] {
 
 /** La case d'une place dans une zone donnée. */
 export function cellIn(worldSeed: number, slot: number, zone: number): Point {
-  const cell = homeCells(worldSeed, zone)[rankOf(worldSeed, slot)];
+  const index = isGuestPlace(slot) ? slot : rankOf(worldSeed, slot);
+  const cell = homeCells(worldSeed, zone)[index];
   if (cell === undefined) throw new RangeError("océan : zone sans place");
   return cell;
 }
@@ -243,31 +240,6 @@ export function oceanOrganisms(worldSeed: number, day: number): readonly OceanOr
   organismsKey = key;
   organisms = found;
   return found;
-}
-
-let seenKey = "";
-let seen: readonly OceanOrganism[] = [];
-
-function humanAt(worldSeed: number, organism: OceanOrganism, card: HumanCard): OceanOrganism {
-  const { x, y, zone } = card;
-  if (zone >= ZONE_COUNT) return organism;
-  const cell =
-    x === undefined || y === undefined ? cellIn(worldSeed, organism.slot, zone) : { x, y };
-  return { ...organism, x: cell.x, y: cell.y, zone };
-}
-
-export function seenOrganisms(state: PlayerState, day: number): readonly OceanOrganism[] {
-  const all = oceanOrganisms(state.worldSeed, day);
-  const humans = humansBySlot(state);
-  if (humans.size === 0) return all;
-  const key = [state.worldSeed, state.slot, day, crowdStamp(state)].join("/");
-  if (key === seenKey) return seen;
-  seen = all.map((organism) => {
-    const card = humans.get(organism.slot);
-    return card === undefined ? organism : humanAt(state.worldSeed, organism, card);
-  });
-  seenKey = key;
-  return seen;
 }
 
 /** Un secteur d'eaux riches : un disque de l'océan où les gisements sont plus chargés. */

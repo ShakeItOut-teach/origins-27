@@ -16,6 +16,7 @@ import { offenseAtDeparture } from "./battle-hero";
 import type { DefenseParts } from "./battle-hero";
 import { NO_PATHS, rivalPaths } from "./paths";
 import type { FoePaths } from "./paths";
+import { hasOrganism, isGuestPlace } from "./places";
 import { anoxiaAt } from "./events";
 import { combatLossPercent, spared, takeLosses } from "./hunt";
 import {
@@ -28,8 +29,9 @@ import {
 import { cellRng, drawKind, drawName, drawTemper, organismDraw } from "./rival-draws";
 import type { Battle, PlayerState, Raid, Step } from "./types";
 import { seasonDay } from "./unlock";
-import { cellDistance, organismHue, playerCell, seenOrganisms, whereKey } from "./ocean";
+import { cellDistance, organismHue, playerCell, whereKey } from "./ocean";
 import type { OceanOrganism } from "./ocean";
+import { seenOrganisms } from "./seen-organisms";
 import { slotCell } from "./world";
 import type { Point } from "./world";
 
@@ -222,12 +224,17 @@ export function rivalFace(
   if (slot !== null) {
     const human = humansBySlot(state).get(slot);
     if (human !== undefined) return { hue: human.hue, human: true };
-    if (slot < BALANCE.world.organisms) {
+    if (hasOrganism(slot)) {
       return { hue: organismHue(state.worldSeed, slot), human: false };
     }
   }
   const rival = visibleRivals(state.worldSeed, state.slot).find((found) => found.id === id);
   return rival === undefined ? null : { hue: rival.hue, human: false };
+}
+
+export function isPlayerId(state: PlayerState, id: string): boolean {
+  const slot = oceanSlot(id);
+  return slot !== null && (isGuestPlace(slot) || humansBySlot(state).has(slot));
 }
 
 /** Le nom d'un organisme, d'après son identifiant ; vide s'il est inconnu. */
@@ -236,6 +243,7 @@ export function rivalName(state: PlayerState, id: string): string {
   if (slot !== null) {
     const human = humansBySlot(state).get(slot);
     if (human !== undefined) return human.name;
+    if (!hasOrganism(slot)) return "";
     return organismAt(
       state.worldSeed,
       { slot, x: 0, y: 0, zone: 0, hue: organismHue(state.worldSeed, slot) },
@@ -286,10 +294,6 @@ export function rivalWeakened(state: PlayerState, rival: Rival, at: number): boo
 let helpKey = "";
 let helpBase = 0;
 
-/**
- * Les renforts : chaque allié assez proche envoie une part de sa garde défendre la cellule du
- * joueur. La technologie « Renforts » de l'alliance les grossit.
- */
 export function reinforcements(state: PlayerState, at: number): number {
   const alliance = state.alliance;
   if (alliance === null) return 0;
@@ -300,7 +304,7 @@ export function reinforcements(state: PlayerState, at: number): number {
     const home = playerCell(state);
     let total = 0;
     for (const organism of seenOrganisms(state, day)) {
-      if (organism.slot === state.slot) continue;
+      if (organism.slot === state.slot || isGuestPlace(organism.slot)) continue;
       if (bannerOf(state.worldSeed, organism.slot) !== alliance.banner) continue;
       if (cellDistance(home, organism) > rules.cells) continue;
       total += rivalStats(organismAt(state.worldSeed, organism, home), day).guard * rules.percent;

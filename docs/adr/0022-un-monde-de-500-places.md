@@ -11,7 +11,8 @@ l'instant deux mondes ne peuvent et ne pourront jamais communiquer. » Les point
 communes) et 4 (guerres entre mondes) de « Ce qui reste à décider » sont tranchés : il n'y en
 a pas. Les six autres restent ouverts.
 
-Mise à jour du 24/12/2026 (décidé, pas encore construit) : un océan plein accueillera dix joueurs de
+Mise à jour du 24/12/2026 (construit dans le moteur et le serveur, ADR 0192 ; personne ne reçoit ces
+places avant la branche `amis-donnees`) : un océan plein accueillera dix joueurs de
 plus, 501 à 510, seulement des amis invités par un lien (ADR 0186). Le 501ᵉ joueur venu sans lien va toujours dans un autre monde.
 
 Mise à jour du 25/12/2026 : le point 8 de « Ce qui reste à décider » est tranché pour un ami invité. À « Quand un joueur supprime son compte, sa
@@ -101,7 +102,7 @@ fixe, lue dans `data`, et que la base refuse d'y placer un joueur de plus. Son c
    et relit au plus une vitrine par place du monde : plus d'humain compté mais invisible. Il reste
    pur et déterministe. `CROWD_MAX_TAKEN` (5 000, déjà dans le moteur) est exporté : le serveur
    ne demande pas plus de prises à la base que le moteur n'en relit.
-7. **Le contrôle de B-14** existe : `supabase/tests/acces.sql`, section 8 bis — 501 appels à
+7. **Le contrôle de B-14** existe : `supabase/tests/acces.sql`, « ECHEC : le joueur n° 501 » — 501 appels à
    `prendre_place` sur une saison à part, les 500 premiers au monde 1 (places 0 à 499), le 501e
    au monde 2 ; une place reprise est rendue telle quelle ; la contrainte unique refuse un
    doublon ; une place tenue d'avance est sautée, et un monde dont toutes les places restantes

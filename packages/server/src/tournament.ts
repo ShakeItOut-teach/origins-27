@@ -14,6 +14,7 @@ import {
   seasonEndOf,
   tournamentFame,
   tournamentMeasure,
+  WORLD_PLACES,
   worldTournament,
 } from "@o27/core";
 import type {
@@ -26,7 +27,6 @@ import type {
   TournamentMeeting,
   WorldTournamentInput,
 } from "@o27/core";
-import { BALANCE } from "@o27/data";
 import { isRecord, unreadable } from "./db";
 import type { DbClient } from "./db";
 import { json, serverError } from "./http";
@@ -200,7 +200,7 @@ export async function readTournament(
   const { data, error } = await deps.db.rpc("lire_tournoi", {
     p_saison: deps.seasonId,
     p_joueur: playerId,
-    p_taille_monde: BALANCE.world.organisms,
+    p_taille_monde: WORLD_PLACES,
   });
   if (error !== null) {
     deps.log(error);

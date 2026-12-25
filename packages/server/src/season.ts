@@ -5,11 +5,11 @@ import {
   CROWD_MAX_TAKEN,
   HALL_OF_FAME_LINES,
   HALL_OF_FAME_MEMBERS,
+  WORLD_PLACES,
   readCrowd,
   readHallOfFame,
 } from "@o27/core";
 import type { Crowd, HallOfFameLine } from "@o27/core";
-import { BALANCE } from "@o27/data";
 import { isRecord, unreadable } from "./db";
 import type { DbClient, DbResult } from "./db";
 
@@ -169,7 +169,7 @@ export function createCrowdCache(
     const { data, error } = await db.rpc("lire_foule_du_monde", {
       p_saison: season,
       p_monde: world,
-      p_taille: BALANCE.world.organisms,
+      p_taille: WORLD_PLACES,
       p_prises: CROWD_MAX_TAKEN,
     });
     if (error !== null) {
