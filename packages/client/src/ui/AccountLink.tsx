@@ -26,10 +26,6 @@ const RESULT_TEXT: Readonly<Record<LinkResult, TextKey>> = {
   failed: "account.failed",
 };
 
-/**
- * Le haut de « Ma partie » : l'e-mail auquel la partie est liée, ou de quoi la lier pour la
- * retrouver sur un autre appareil.
- */
 export function AccountLink({ account, lang, shown, busy, onBusy }: Props) {
   const t = (key: TextKey): string => translate(lang, key);
   const [linked, setLinked] = useState<string | null | undefined>(undefined);

@@ -7,6 +7,7 @@ import { ARRIVAL_GESTURES } from "./arrival";
 import { COMFORT_GESTURES } from "./comfort";
 import { HELP_GESTURES } from "./faq";
 import { PIGMENT_GESTURES } from "./pigments";
+import { PORTRAIT_GESTURES } from "./portrait";
 import { SOUND_GESTURES } from "./sound";
 import { TUTORIAL_GESTURES, TUTORIAL_TIMING_GESTURES } from "./tutorials";
 
@@ -248,6 +249,7 @@ export const GESTURES = [
   "updatesOpen",
   // L’arrivée, les vingt premières minutes (ADR 0147).
   ...ARRIVAL_GESTURES,
+  ...PORTRAIT_GESTURES,
 ] as const;
 export type Gesture = (typeof GESTURES)[number];
 export const SORTIE_GESTURES = ["sortieOne", "sortieTwo", "sortieThree"] as const;

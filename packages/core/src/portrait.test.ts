@@ -12,10 +12,13 @@ import { describe, expect, it } from "vitest";
 import {
   applyOrder,
   createPlayer,
+  figureGap,
   humanCard,
+  outlineGap,
   ranking,
   readCrowd,
   shownPortrait,
+  titleLineage,
   withApexTitle,
   withCrowd,
 } from "./index";
@@ -112,6 +115,41 @@ describe("choisir sa photo de profil (ADR 0187)", () => {
     const before: unknown = JSON.parse(JSON.stringify(state));
     expect(choose(state, { water: "cobalt", outline: "ferns" })).toEqual(REFUSED);
     expect(state).toEqual(before);
+  });
+});
+
+describe("ce qui manque à un choix pas encore gagné (F-01)", () => {
+  it("un héros pas trouvé, un titre pas gagné, et combien d'attaques sur combien", () => {
+    const state = having({ hero: "heros-limule", repelled: 6 });
+    expect(figureGap(state, "heros-limule")).toBeNull();
+    expect(figureGap(state, "heros-megalodon")).toEqual({ kind: "hero" });
+    expect(figureGap(state, "stegosaur")).toEqual({ kind: "title" });
+    expect(outlineGap(state, "ferns")).toEqual({ kind: "title" });
+    expect(outlineGap(state, "cuirass")).toEqual({
+      kind: "repelled",
+      done: 6,
+      needed: PORTRAIT.cuirassRepelled,
+    });
+  });
+
+  it("dit la même chose que l'ordre, pour chaque figure et chaque contour", () => {
+    const states = [
+      born(),
+      having({ hero: "heros-limule", repelled: PORTRAIT.cuirassRepelled }),
+      having({ title: "stegosaur", repelled: PORTRAIT.cuirassRepelled - 1 }),
+    ];
+    for (const state of states) {
+      for (const figure of FIGURE_IDS)
+        expect(choose(state, { figure }).ok, figure).toBe(figureGap(state, figure) === null);
+      for (const outline of OUTLINE_IDS)
+        expect(choose(state, { outline }).ok, outline).toBe(outlineGap(state, outline) === null);
+    }
+  });
+
+  it("le titre porté est une lignée, ou rien", () => {
+    expect(titleLineage(born())).toBeNull();
+    expect(titleLineage(having({ title: "none" }))).toBeNull();
+    expect(titleLineage(having({ title: "pterosaur" }))).toBe("pterosaur");
   });
 });
 

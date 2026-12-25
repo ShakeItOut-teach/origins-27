@@ -12,10 +12,10 @@
   border: var(--line);
   border-radius: var(--radius);
   background: var(--panel);
-  color: var(--ink);
+  color: var(--text);
   font-family: var(--font-text);
   font-weight: 600;
-  font-size: 16px;
+  font-size: var(--font-size-3);
   text-align: left;
   cursor: pointer;
 }

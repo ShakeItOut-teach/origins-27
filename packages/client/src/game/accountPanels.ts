@@ -1,5 +1,7 @@
 import type { TextKey } from "@o27/data";
 
+export type AccountTab = "profile" | "settings";
+
 export type AccountPanel =
   | "home"
   | "updates"

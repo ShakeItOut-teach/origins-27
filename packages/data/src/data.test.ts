@@ -391,6 +391,18 @@ describe("textes", () => {
     expect(Object.keys(enUpdatesScience)).toEqual(Object.keys(frUpdatesScience));
   });
 
+  it("un texte qui envoie dans « Ma partie » pour l'e-mail ou les notifications nomme l'onglet Réglages", () => {
+    const told = [
+      [fr["account.unlinked"], en["account.unlinked"]],
+      [frLink["link.again"], enLink["link.again"]],
+      [frAddress["address.moved.again"], enAddress["address.moved.again"]],
+    ] as const;
+    for (const [french, english] of told) {
+      expect(french).toMatch(/«\sMa partie\s», onglet Réglages/);
+      expect(english).toContain("“My game”, Settings tab");
+    }
+  });
+
   it("mêmes clés en français et en anglais, aucun texte vide", () => {
     expect(Object.keys(en).sort()).toEqual(Object.keys(fr).sort());
     for (const text of [...Object.values(fr), ...Object.values(en)]) {

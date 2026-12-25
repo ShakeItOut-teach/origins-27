@@ -1,0 +1,107 @@
+import { createPlayer, serializeState } from "@o27/core";
+import type { PlayerState } from "@o27/core";
+import type { Order, WaterId } from "@o27/data";
+import { describe, expect, it } from "vitest";
+import { createStore } from "./store";
+import type { Remote } from "./store";
+
+const BORN: PlayerState = { ...createPlayer(1, 0, 0), apexTitle: "none" };
+const OWNED = { "heros-ammonite": { level: 1, stars: 1, experience: 0 } } as const;
+const MINE: PlayerState = { ...BORN, heroes: { ...BORN.heroes, owned: OWNED } };
+
+const wear = (water: WaterId): Order => ({
+  type: "choosePortrait",
+  figure: "cell",
+  water,
+  outline: "cilia",
+});
+
+const settle = () => new Promise((done) => setTimeout(done, 0));
+
+function play() {
+  const answers: ((refused: boolean) => void)[] = [];
+  const remote: Remote = {
+    fetchState: () => Promise.reject(new Error("pas de visite")),
+    sendOrder: () =>
+      new Promise((answer) => {
+        answers.push((refused) => {
+          answer({ state: BORN, refused });
+        });
+      }),
+  };
+  let made = 0;
+  const store = createStore({
+    clock: () => 0,
+    storage: { getItem: () => serializeState(MINE), setItem: () => undefined },
+    newSeed: () => 1,
+    newId: () => `o-${String(made++)}`,
+    remote,
+  });
+  const heard: [string, number][] = [];
+  const listen = () =>
+    store.onRefused((order) => {
+      const word = order.type === "choosePortrait" ? order.water : order.type;
+      heard.push([word, Object.keys(store.getState().heroes.owned).length]);
+    });
+  const reply = async (refused: boolean): Promise<void> => {
+    answers.shift()?.(refused);
+    await settle();
+  };
+  return { store, heard, listen, reply };
+}
+
+describe("un ordre refusé par le serveur (ADR 0191)", () => {
+  it("il est dit après que l'état du serveur a été repris", async () => {
+    const { store, heard, listen, reply } = play();
+    listen();
+    store.send(wear("cobalt"));
+    await reply(true);
+    expect(heard).toEqual([["cobalt", 0]]);
+    expect(store.getState().portrait).toBeNull();
+  });
+
+  it("un choix plus récent, accepté, le remplace : rien n'est dit", async () => {
+    const { store, heard, listen, reply } = play();
+    listen();
+    store.send(wear("cobalt"));
+    store.send(wear("madder"));
+    await reply(true);
+    await reply(false);
+    expect(heard).toEqual([]);
+  });
+
+  it("un ordre d'une autre sorte attend encore : le refus se dit une fois l'état repris", async () => {
+    const { store, heard, listen, reply } = play();
+    listen();
+    store.send(wear("cobalt"));
+    store.send({ type: "choosePigment", pigment: "cobalt" });
+    await reply(true);
+    expect(heard).toEqual([]);
+    await reply(false);
+    expect(heard).toEqual([["cobalt", 0]]);
+  });
+
+  it("refusé quand personne n'écoute, il se dit une fois, à la réouverture", async () => {
+    const { store, heard, listen, reply } = play();
+    const leave = listen();
+    store.send(wear("cobalt"));
+    leave();
+    await reply(true);
+    expect(heard).toEqual([]);
+    listen();
+    expect(heard).toEqual([["cobalt", 0]]);
+    listen();
+    expect(heard).toHaveLength(1);
+  });
+
+  it("rouvrir pendant qu'un ordre attend ne dit rien d'avance", async () => {
+    const { store, heard, listen, reply } = play();
+    store.send(wear("cobalt"));
+    await reply(true);
+    store.send(wear("madder"));
+    listen();
+    expect(heard).toEqual([]);
+    await reply(false);
+    expect(heard).toEqual([]);
+  });
+});

@@ -9,7 +9,7 @@ import {
 import type { ApexLineage, Portrait } from "@o27/data";
 import type { ApexTitle, OrderErrorCode, PlayerState, Step } from "./types";
 
-function titleLineage({ apexTitle }: PlayerState): ApexLineage | null {
+export function titleLineage({ apexTitle }: PlayerState): ApexLineage | null {
   return apexTitle === "none" ? null : apexTitle;
 }
 
@@ -20,21 +20,31 @@ export function shownPortrait(state: PlayerState): Portrait {
   return { figure: lineage, water: "night", outline: "ferns" };
 }
 
-function figureEarned(state: PlayerState, figure: Portrait["figure"]): boolean {
-  if (figure === "cell") return true;
-  if (isHeroFigure(figure)) return state.heroes.owned[figure] !== undefined;
-  return state.apexTitle === figure;
+export type PortraitGap =
+  | { readonly kind: "hero" }
+  | { readonly kind: "title" }
+  | { readonly kind: "repelled"; readonly done: number; readonly needed: number };
+
+export function figureGap(state: PlayerState, figure: Portrait["figure"]): PortraitGap | null {
+  if (figure === "cell") return null;
+  if (isHeroFigure(figure)) {
+    return state.heroes.owned[figure] === undefined ? { kind: "hero" } : null;
+  }
+  return state.apexTitle === figure ? null : { kind: "title" };
 }
 
-function outlineEarned(state: PlayerState, outline: Portrait["outline"]): boolean {
+export function outlineGap(state: PlayerState, outline: Portrait["outline"]): PortraitGap | null {
   switch (outline) {
     case "membrane":
     case "cilia":
-      return true;
-    case "cuirass":
-      return state.counters.attacksRepelled >= PORTRAIT.cuirassRepelled;
+      return null;
+    case "cuirass": {
+      const done = state.counters.attacksRepelled;
+      const needed = PORTRAIT.cuirassRepelled;
+      return done >= needed ? null : { kind: "repelled", done, needed };
+    }
     case "ferns":
-      return titleLineage(state) !== null;
+      return titleLineage(state) === null ? { kind: "title" } : null;
   }
 }
 
@@ -42,7 +52,9 @@ export function choosePortrait(
   state: PlayerState,
   { figure, water, outline }: Portrait,
 ): Step | { readonly error: OrderErrorCode } {
-  if (!figureEarned(state, figure) || !outlineEarned(state, outline)) return { error: "notEarned" };
+  if (figureGap(state, figure) !== null || outlineGap(state, outline) !== null) {
+    return { error: "notEarned" };
+  }
   return { state: { ...state, portrait: { figure, water, outline } }, events: [] };
 }
 

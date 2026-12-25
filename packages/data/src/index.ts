@@ -54,6 +54,7 @@ export {
   PortraitSchema,
   WATER_IDS,
   isHeroFigure,
+  PORTRAIT_GESTURES,
   portraitGesture,
   portraitGestures,
 } from "./portrait";

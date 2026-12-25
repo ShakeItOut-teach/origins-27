@@ -8,7 +8,7 @@ export const frAddress = {
   "address.moved.text":
     "Votre partie a suivi\u00a0: elle se joue maintenant sur origins27.com. Gardez cette adresse dans vos favoris.",
   "address.moved.again":
-    "Le jeu était installé sur votre écran d’accueil, ou vous prévenait par des notifications\u00a0? Installez-le de nouveau, et rallumez les notifications depuis «\u00a0Ma partie\u00a0».",
+    "Le jeu était installé sur votre écran d’accueil, ou vous prévenait par des notifications\u00a0? Installez-le de nouveau, et rallumez les notifications depuis «\u00a0Ma partie\u00a0», onglet Réglages.",
   "address.failed.title": "Votre partie n’a pas déménagé",
   "address.failed.conflict":
     "Une autre partie est déjà ouverte à cette adresse, dans ce navigateur. Votre partie de l’ancienne adresse n’a pas bougé\u00a0: elle vous y attend.",
@@ -35,7 +35,7 @@ export const enAddress = {
   "address.moved.text":
     "Your game came along: it is now played at origins27.com. Keep this address in your bookmarks.",
   "address.moved.again":
-    "Was the game installed on your home screen, or sending you notifications? Install it again, and turn notifications back on from “My game”.",
+    "Was the game installed on your home screen, or sending you notifications? Install it again, and turn notifications back on from “My game”, Settings tab.",
   "address.failed.title": "Your game did not move",
   "address.failed.conflict":
     "Another game is already open at this address, in this browser. Your game from the old address has not moved: it is waiting for you there.",

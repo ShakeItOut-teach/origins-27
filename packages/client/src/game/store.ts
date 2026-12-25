@@ -19,7 +19,7 @@ import {
 import type { AbsenceNews, AbsenceSummary, GameEvent, OrderResult, PlayerState } from "@o27/core";
 import type { Order, SanctionNoticeRead } from "@o27/data";
 import { createOrderQueue } from "./orderQueue";
-import type { OrderReply } from "./orderQueue";
+import type { OrderQueue, OrderReply } from "./orderQueue";
 import {
   NO_VISIT,
   absenceSeen,
@@ -53,6 +53,7 @@ export interface GameStore {
   readonly getState: () => PlayerState;
   readonly subscribe: (listener: () => void) => () => void;
   readonly onEvents: (listener: (events: readonly GameEvent[]) => void) => () => void;
+  readonly onRefused: OrderQueue["onRefused"];
   readonly send: SendOrder;
   readonly start: () => () => void;
   /** Ce qui s'est passé depuis la dernière visite, s'il y a quelque chose à raconter. */
@@ -128,6 +129,20 @@ function visitReaders(
 function newGame({ clock, newSeed }: StoreDeps): PlayerState {
   const now = clock();
   return createPlayer(newSeed(), now, now);
+}
+
+const neverRefused: OrderQueue["onRefused"] = () => () => undefined;
+
+function hearing(
+  ticks: Set<() => void>,
+  events: Set<(events: readonly GameEvent[]) => void>,
+  orders: OrderQueue | null,
+): Pick<GameStore, "subscribe" | "onEvents" | "onRefused"> {
+  return {
+    subscribe: subscriber(ticks),
+    onEvents: subscriber(events),
+    onRefused: orders?.onRefused ?? neverRefused,
+  };
 }
 
 type VisitKind = "tell" | "leave" | "follow";
@@ -257,8 +272,7 @@ export function createStore(deps: StoreDeps): GameStore {
       },
     ),
     isReady: () => ready,
-    subscribe: subscriber(listeners),
-    onEvents: subscriber(eventListeners),
+    ...hearing(listeners, eventListeners, orders),
     send(order, onlyIfPreviousAccepted) {
       const result = applyOrder(state, order, now());
       if (result.ok) {

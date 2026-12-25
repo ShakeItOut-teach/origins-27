@@ -20,6 +20,7 @@ const GLOW =
   /radial-gradient|mask-image|drop-shadow|blur\((?!var\(--hero-unknown-blur\))|text-shadow|box-shadow/;
 const UNKNOWN_BLUR = "blur(var(--hero-unknown-blur))";
 const UNKNOWN = '.essence-reveal[data-known="false"] .hero-paper img, .is-unknown .hero-paper img';
+const IN_PORTRAIT = '.portrait image[data-known="false"]';
 
 function selectorsOf(css: string, declared: string): string[] {
   return [...css.matchAll(new RegExp(`([^{}]*)\\{[^{}]*${declared}`, "g"))].map(([, selector]) =>
@@ -69,7 +70,7 @@ describe("le héros pas encore découvert (propriétaire, 20/12/2026)", () => {
     const filtered = FILES.flatMap((name) => selectorsOf(readSheet(`../ui/${name}`), "\\bfilter:"));
     expect(filtered).toEqual([UNKNOWN]);
     const blurred = sheetPaths().flatMap((path) => selectorsOf(readSheet(path), "\\bblur\\("));
-    expect(blurred).toEqual([UNKNOWN]);
+    expect(blurred).toEqual([UNKNOWN, IN_PORTRAIT]);
   });
 
   it("son jeton est un flou fort, qui laisse à peine deviner la forme", () => {

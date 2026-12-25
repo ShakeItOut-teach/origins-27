@@ -16,16 +16,16 @@
       "packages/core/src/quests.ts › gain": 69
     },
     "C-03/fichier": {
-      "packages/client/src/App.tsx": 282,
+      "packages/client/src/App.tsx": 276,
       "packages/client/src/cell/draw.ts": 189,
       "packages/core/src/player.ts": 90
     },
     "C-03/fonction": {
       "packages/bots/src/human.ts › simulateHuman": 233,
       "packages/bots/src/simulate.ts › simulate": 132,
-      "packages/client/src/App.tsx › App": 352,
+      "packages/client/src/App.tsx › App": 346,
       "packages/client/src/cell/draw.ts › drawScene": 380,
-      "packages/client/src/game/store.ts › createStore": 48,
+      "packages/client/src/game/store.ts › createStore": 47,
       "packages/client/src/ui/StatsPanel.tsx › StatsPanel": 42,
       "packages/core/src/player.ts › deserializeState": 3,
       "packages/core/src/player.ts › serializeState": 47,
@@ -440,7 +440,7 @@
       "packages/client/src/sound/useSound.test.ts": 3,
       "packages/client/src/sound/useSound.ts": 25,
       "packages/client/src/sound/voices.ts": 20,
-      "packages/client/src/theme/app.css": 102,
+      "packages/client/src/theme/app.css": 101,
       "packages/client/src/theme/browserBar.test.ts": 8,
       "packages/client/src/theme/buttons.css": 5,
       "packages/client/src/theme/charte.test.ts": 7,
@@ -452,7 +452,7 @@
       "packages/client/src/theme/presentation.test.ts": 23,
       "packages/client/src/theme/tokens.css": 107,
       "packages/client/src/theme/typography.test.ts": 5,
-      "packages/client/src/ui/AccountLink.tsx": 10,
+      "packages/client/src/ui/AccountLink.tsx": 6,
       "packages/client/src/ui/AddressMoveSheet.css": 2,
       "packages/client/src/ui/AddressMoveSheet.test.ts": 1,
       "packages/client/src/ui/AddressMoveSheet.tsx": 11,
@@ -590,7 +590,6 @@
       "packages/client/src/ui/GestureStats.tsx": 6,
       "packages/client/src/ui/Glyph.css": 7,
       "packages/client/src/ui/Glyph.tsx": 16,
-      "packages/client/src/ui/GlyphButton.tsx": 4,
       "packages/client/src/ui/GlyphClose.css": 1,
       "packages/client/src/ui/GlyphClose.tsx": 4,
       "packages/client/src/ui/GoMark.css": 1,
@@ -1280,7 +1279,7 @@
       "packages/client/src/theme/app.css": 2
     },
     "F-09/taille": {
-      "packages/client/src/theme/app.css": 1147
+      "packages/client/src/theme/app.css": 1143
     }
   },
   "controles_a_construire": [

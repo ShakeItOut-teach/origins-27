@@ -2,13 +2,16 @@ import type * as React from "react";
 import type { ComponentProps, ReactElement, ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
+import type { AccountTab } from "../game/accountPanels";
+import { countGesturesOn, pendingGestures } from "../game/gestures";
 import { mountLive } from "../game/liveHooks.fixture";
 import { AccountSheet } from "./AccountSheet";
+import { ProfileTab, SettingsTab } from "./AccountTabs";
 import { Dialog } from "./Dialog";
-import { propsOf } from "./heldHooks.fixture";
+import { propsOf, walk } from "./heldHooks.fixture";
 import { OnDemand } from "./OnDemand";
+import { PageTabs } from "./PageTabs";
 import { AccountSheet as AccountOnDemand } from "./LazyAccountSheet";
-import { SettingsTab } from "./SettingsTab";
 
 vi.mock("react", async (original) => {
   const real = await original<typeof React>();
@@ -22,6 +25,7 @@ const props: ComponentProps<typeof AccountSheet> = {
   installer: { mode: () => "menu", subscribe: () => nothing, install: nothing },
   lang: "fr",
   tier: 1,
+  play: null,
   onClose: nothing,
   onSwitchLang: nothing,
   onDeleted: nothing,
@@ -29,8 +33,9 @@ const props: ComponentProps<typeof AccountSheet> = {
 
 type DialogProps = ComponentProps<typeof Dialog>;
 
-function openNotes(tree: unknown): void {
-  propsOf(tree, SettingsTab)?.onPanel("updates");
+interface Named {
+  readonly "data-testid"?: string;
+  readonly onClick?: () => void;
 }
 
 describe("« Ma partie », chargée à son ouverture (F-15)", () => {
@@ -60,28 +65,136 @@ describe("« Ma partie », chargée à son ouverture (F-15)", () => {
     expect(html).toContain("Planche en préparation…</h2>");
     expect(html).toContain('data-testid="glyph-close"');
   });
+});
 
-  it("arrivée, elle ouvre « Nouveautés » d'un toucher, sans autre attente", () => {
-    const sheet = mountLive(AccountSheet, props);
-    const html = (): string => renderToStaticMarkup(sheet.tree() as ReactNode);
-    expect(html()).toContain(">Ma partie</h2>");
-    openNotes(sheet.tree());
-    expect(html()).toContain(">Nouveautés</h2>");
-    expect(html()).toMatch(/data-testid="updates".*<li>/);
-    expect(html()).not.toContain("on-demand-wait");
+describe("« Ma partie » en onglets (ADR 0191)", () => {
+  const play = { store: {}, onGo: nothing } as unknown as NonNullable<typeof props.play>;
+  const html = (sheet: { readonly tree: () => unknown }): string =>
+    renderToStaticMarkup(sheet.tree() as ReactNode);
+  const press = (sheet: { readonly tree: () => unknown }, tab: AccountTab): void => {
+    const row = propsOf(sheet.tree(), PageTabs<AccountTab>);
+    if (row === null) throw new Error("onglets absents");
+    const button = (walk(PageTabs(row)) as ReactElement<Named>[]).find(
+      (one) => one.props["data-testid"] === `account-tab-${tab}`,
+    );
+    button?.props.onClick?.();
+  };
+  const settings = (sheet: { readonly tree: () => unknown }) =>
+    walk(sheet.tree()).find((one) => one.type === SettingsTab) as
+      ReactElement<ComponentProps<typeof SettingsTab>> | undefined;
+
+  it("deux onglets, Profil et Réglages, ouverte sur Profil ; Amis n'existe pas encore (F-03)", () => {
+    const sheet = mountLive(AccountSheet, { ...props, play });
+    const tabs = [
+      ...html(sheet).matchAll(/role="tab" aria-selected="(\w+)"[^>]*aria-label="([^"]+)"/g),
+    ];
+    expect(tabs.map(([, on, name]) => [name, on])).toEqual([
+      ["Profil", "true"],
+      ["Réglages", "false"],
+    ]);
+    expect(settings(sheet)).toBeUndefined();
+    expect(html(sheet)).not.toContain("data-page-tab");
   });
 
-  it("« Ma partie » est un dialogue du jeu : son titre le nomme, sur le menu comme sur « Nouveautés », et Échap la ferme (F-12, G-17)", () => {
+  it("Réglages reste monté quand on revient au Profil : ce qu'on y a tapé survit", () => {
+    const sheet = mountLive(AccountSheet, { ...props, play });
+    press(sheet, "settings");
+    expect(settings(sheet)).toBeDefined();
+    press(sheet, "profile");
+    expect(settings(sheet)).toBeDefined();
+    const pages = (walk(sheet.tree()) as ReactElement<{ hidden?: boolean }>[])
+      .filter((one) => one.type === "div" && one.props.hidden !== undefined)
+      .map((one) => one.props.hidden);
+    expect(pages).toEqual([false, true]);
+    expect(propsOf(sheet.tree(), ProfileTab)?.hidden).toBe(false);
+    press(sheet, "settings");
+    expect(propsOf(sheet.tree(), ProfileTab)?.hidden).toBe(true);
+  });
+
+  it("dans un écran des Réglages, son titre remplace « Ma partie » et les onglets s'effacent", () => {
+    const sheet = mountLive(AccountSheet, { ...props, play });
+    press(sheet, "settings");
+    settings(sheet)?.props.onPanel("updates");
+    expect(html(sheet)).toContain(">Nouveautés</h2>");
+    expect(html(sheet)).not.toContain('role="tab"');
+  });
+
+  it("le panneau porte le nom de l'onglet ouvert, et n'en est plus un sans onglets (F-11)", () => {
+    const sheet = mountLive(AccountSheet, { ...props, play });
+    expect(html(sheet)).toMatch(/role="tabpanel" aria-label="Profil"/);
+    press(sheet, "settings");
+    expect(html(sheet)).toMatch(/role="tabpanel" aria-label="Réglages"/);
+    settings(sheet)?.props.onPanel("updates");
+    expect(html(sheet)).not.toContain("tabpanel");
+    expect(html(mountLive(AccountSheet, props))).not.toContain("tabpanel");
+  });
+
+  it("changer d'onglet ou d'écran remonte en haut de la fiche", () => {
+    const body = { scrollTop: 240 };
+    const sheet = mountLive(AccountSheet, { ...props, play }, (tree) => {
+      for (const { props: held } of walk(tree) as ReactElement<{ ref?: { current: unknown } }>[])
+        if (held.ref !== undefined) held.ref.current = body;
+    });
+    expect(body.scrollTop).toBe(0);
+    for (const change of [
+      () => {
+        press(sheet, "settings");
+      },
+      () => settings(sheet)?.props.onPanel("updates"),
+      () => settings(sheet)?.props.onPanel("home"),
+    ]) {
+      body.scrollTop = 240;
+      change();
+      sheet.tree();
+      expect(body.scrollTop).toBe(0);
+    }
+  });
+
+  it("suivre un lien du Profil ferme « Ma partie », puis mène à la page", () => {
+    const steps: unknown[] = [];
+    const sheet = mountLive(AccountSheet, {
+      ...props,
+      onClose: () => steps.push("fermée"),
+      play: { ...play, onGo: (...to) => steps.push(to) },
+    });
+    propsOf(sheet.tree(), ProfileTab)?.onGo("cell", "chests");
+    expect(steps).toEqual(["fermée", ["cell", "chests"]]);
+  });
+
+  it("chaque onglet ouvert se compte (C-17)", () => {
+    const kept = new Map<string, string>();
+    const shelf = {
+      getItem: (key: string) => kept.get(key) ?? null,
+      setItem: (key: string, value: string) => {
+        kept.set(key, value);
+      },
+    };
+    countGesturesOn(shelf);
+    press(mountLive(AccountSheet, { ...props, play }), "settings");
+    expect(pendingGestures(shelf)).toEqual({ profileOpen: 1, settingsOpen: 1 });
+  });
+
+  it("saison close, sans partie à montrer : les Réglages seuls, sans onglets", () => {
     const sheet = mountLive(AccountSheet, props);
-    for (const title of ["Ma partie", "Nouveautés"]) {
+    expect(html(sheet)).not.toContain('role="tab"');
+    expect(settings(sheet)).toBeDefined();
+  });
+
+  it("elle reste un dialogue du jeu : son titre la nomme et Échap la ferme (F-12, G-17)", () => {
+    const sheet = mountLive(AccountSheet, { ...props, play });
+    press(sheet, "settings");
+    for (const [panel, title] of [
+      ["home", "Ma partie"],
+      ["updates", "Nouveautés"],
+    ] as const) {
+      settings(sheet)?.props.onPanel(panel);
       const dialog = sheet.tree() as ReactElement<DialogProps>;
       expect(dialog.type).toBe(Dialog);
       expect(dialog.props.modal).not.toBe(false);
       expect(dialog.props.close?.onClose).toBe(props.onClose);
-      const html = renderToStaticMarkup(dialog);
-      const id = /aria-labelledby="([^"]+)"/.exec(html)?.[1] ?? "";
-      expect(html).toContain(`<h2 id="${id}">${title}</h2>`);
-      openNotes(sheet.tree());
+      const markup = renderToStaticMarkup(dialog);
+      const id = /aria-labelledby="([^"]+)"/.exec(markup)?.[1] ?? "";
+      expect(markup).toContain(`<h2 id="${id}">${title}</h2>`);
     }
   });
 });

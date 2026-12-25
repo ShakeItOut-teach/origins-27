@@ -6,6 +6,7 @@
  */
 import type { PlayerState } from "@o27/core";
 import type { Order } from "@o27/data";
+import { subscriber } from "./subscriber";
 
 /** Les touchers sont regroupés et envoyés au plus une fois par ce délai. */
 const TAP_FLUSH_MS = 800;
@@ -22,6 +23,7 @@ export interface OrderQueue {
   /** Des ordres ou des touchers attendent : l'état du serveur ne remplace pas encore la prévision. */
   readonly busy: () => boolean;
   readonly forward: (order: Order, onlyIfPreviousAccepted?: boolean) => void;
+  readonly onRefused: (listener: (order: Order) => void) => () => void;
   /** Le jeu reprend après un arrêt. */
   readonly resume: () => void;
   /** Le jeu s'arrête : les touchers en attente partent, puis plus rien. */
@@ -38,7 +40,18 @@ export function createOrderQueue(deps: {
   let retryTimer: ReturnType<typeof setTimeout> | null = null;
   let inFlight = false;
   let stopped = false;
+  const refusals = new Set<(order: Order) => void>();
+  let untold: readonly Order[] = [];
   const queue: { readonly id: string; readonly order: Order; readonly linked: boolean }[] = [];
+
+  const busy = (): boolean => queue.length > 0 || tapBuffer > 0;
+
+  const tellRefused = (): void => {
+    if (busy() || refusals.size === 0) return;
+    const due = untold;
+    untold = [];
+    for (const order of due) for (const tell of refusals) tell(order);
+  };
 
   const pump = (): void => {
     const head = queue[0];
@@ -49,7 +62,10 @@ export function createOrderQueue(deps: {
         inFlight = false;
         queue.shift();
         if (reply.refused && queue[0]?.linked === true) queue.shift();
+        untold = untold.filter(({ type }) => type !== head.order.type);
+        if (reply.refused) untold = [...untold, head.order];
         deps.adopt(reply.state);
+        tellRefused();
         pump();
       },
       () => {
@@ -71,7 +87,7 @@ export function createOrderQueue(deps: {
   };
 
   return {
-    busy: () => queue.length > 0 || tapBuffer > 0,
+    busy,
     forward(order, onlyIfPreviousAccepted = false) {
       if (order.type === "harvest") {
         tapBuffer += order.taps;
@@ -81,6 +97,11 @@ export function createOrderQueue(deps: {
       flushTaps();
       queue.push({ id: deps.newId(), order, linked: onlyIfPreviousAccepted });
       pump();
+    },
+    onRefused(listener) {
+      const leave = subscriber(refusals)(listener);
+      tellRefused();
+      return leave;
     },
     resume() {
       stopped = false;

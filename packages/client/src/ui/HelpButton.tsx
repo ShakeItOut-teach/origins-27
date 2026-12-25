@@ -4,6 +4,7 @@ import { waitingLabel } from "../game/tabs";
 import { useHelpBadge } from "../game/useHelpBadge";
 import type { TutorialSession } from "../game/tutorialRun";
 import { GlyphButton } from "./GlyphButton";
+import { ScreenGlyph } from "./ScreenGlyph";
 import { WaitBadge } from "./WaitBadge";
 import "./HelpButton.css";
 
@@ -21,7 +22,6 @@ export function HelpButton(props: {
   const { waiting, open } = useHelpBadge(props.help.tier, props.help.session);
   return (
     <GlyphButton
-      glyph="help"
       name={name}
       voice={waitingLabel(props.lang, name, waiting)}
       className="lang help-open"
@@ -31,6 +31,7 @@ export function HelpButton(props: {
         props.onOpen();
       }}
     >
+      <ScreenGlyph id="help" />
       <WaitBadge waiting={waiting} on="help" testId="help-badge" />
     </GlyphButton>
   );

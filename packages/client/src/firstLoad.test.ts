@@ -58,6 +58,7 @@ describe("le premier chargement (F-15)", () => {
       "client/src/App.tsx",
       "client/src/ui/OnDemandViews.tsx",
       "client/src/ui/LazyAccountSheet.tsx",
+      "client/src/ui/AccountButton.tsx",
       "client/src/theme/tokens.css",
       "core/src/index.ts",
       "data/src/i18n/fr/account.ts",
@@ -67,6 +68,15 @@ describe("le premier chargement (F-15)", () => {
 
   it.each([
     "client/src/ui/AccountSheet.tsx",
+    "client/src/ui/SettingsTab.tsx",
+    "client/src/ui/SettingsMenu.tsx",
+    "client/src/ui/ProfileTab.tsx",
+    "client/src/ui/PortraitCase.tsx",
+    "client/src/ui/AccountFace.tsx",
+    "client/src/ui/Portrait.tsx",
+    "client/src/ui/Portrait.css",
+    "client/src/cell/portraitShape.ts",
+    "client/src/game/portraitChoice.ts",
     "client/src/ui/AccountLink.tsx",
     "client/src/ui/SettingsEntries.tsx",
     "client/src/ui/SoundPanel.tsx",

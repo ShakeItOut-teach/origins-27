@@ -3,7 +3,7 @@
   gap: var(--space-1);
   justify-items: start;
   padding: var(--space-3);
-  border: 2px dashed var(--ink-soft);
+  border: var(--line);
   border-radius: var(--radius);
-  font-size: 15px;
+  font-size: var(--font-size-3);
 }
