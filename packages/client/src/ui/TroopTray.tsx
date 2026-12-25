@@ -89,11 +89,13 @@ export function TroopTray(props: Props) {
   const lastSent = useRef<number | null>(null);
   const unslid = useRef<Asked | null>(null);
   const why = useId();
+  const wait = useId();
   const keyboard = useKeyboardRoom();
   const [quiet, setQuiet] = useState(false);
   const count = birthCount(state, troop, asked);
   const refused = trainingRefusal(state, troop, count) !== null;
-  const held = { disabled: refused, "aria-describedby": refused ? why : undefined };
+  const reasons = closed === null ? why : `${why} ${wait}`;
+  const held = { disabled: refused, "aria-describedby": refused ? reasons : undefined };
   return (
     <form
       ref={formRef}
@@ -133,7 +135,7 @@ export function TroopTray(props: Props) {
       {closed === null ? (
         <Price {...{ state, lang, troop, count }} />
       ) : (
-        <div className="troop-tray-price">
+        <div className="troop-tray-price" id={wait}>
           <RankWait state={state} lang={lang} missing={closed.missing} />
         </div>
       )}

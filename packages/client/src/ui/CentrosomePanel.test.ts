@@ -363,8 +363,20 @@ describe("un niveau fermé (F-03, G-13, G-22)", () => {
     const go = button(html, "train-rotifer");
     expect(go).toContain('disabled=""');
     expect(go).toContain("Naître × 1<");
-    const why = /aria-describedby="([^"]+)"/.exec(go)?.[1] ?? "absent";
-    expect(html).toContain(`id="${why}"`);
+  });
+
+  it("éteint, « Naître » est décrit par le chemin et par l'organite encore fermé", () => {
+    const html = level(player(true, 4), "rotifer", 3);
+    for (const id of ["train-rotifer", "troop-one-rotifer"]) {
+      const said = /aria-describedby="([^"]+)"/.exec(button(html, id))?.[1] ?? "";
+      const [path = "absent", wait = "absent"] = said.split(" ");
+      expect(html, id).toMatch(
+        new RegExp(`<div[^>]* id="${path}"[^>]*>(?:(?!</div>)[^])*rank-path-3`),
+      );
+      expect(html, id).toMatch(
+        new RegExp(`<div[^>]* id="${wait}"[^>]*><p[^>]*>Un organite nécessaire`),
+      );
+    }
   });
 
   it("un organite encore fermé : sa phrase dans le panneau, jamais son nom (F-03)", () => {
