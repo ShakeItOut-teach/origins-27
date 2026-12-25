@@ -115,8 +115,6 @@ export const UPDATES: readonly Update[] = UpdatesSchema.parse([
   // Le nouvel APEX (BP-04) : seulement pour qui a la course, au palier où elle existe.
   { id: "apexAllLevels", date: "2026-12-15", shows: "apexRace" },
   { id: "troopLook", date: "2026-12-14", shows: "troops" },
-  // Le lot 3 (ADR 0104) : chacune attend le palier où elle concerne le joueur — monter le Noyau
-  // (palier 2), puis les rangs des cellules filles.
   { id: "nucleusRotation", date: "2026-12-14", shows: "upgradeButton", organelle: "nucleus" },
   { id: "rankResearch", date: "2026-12-14", shows: "rank2Troops", organelle: "reticulum" },
   { id: "plasmidArrives", date: "2026-12-14", shows: "hunt", organelle: "plasmid" },

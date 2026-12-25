@@ -47,7 +47,6 @@ export interface Scene {
   readonly tier: number;
   readonly now: number;
   readonly isAt: (place: TutorialPlace) => boolean;
-  /** Ce tuto peut-il commencer (ses endroits existent, son premier repère est à l'écran) ? */
   readonly canStart: (tutorial: Tutorial) => boolean;
   /** Rien d'autre ne demande l'attention (page de titre, résumé du retour, fiche ouverte). */
   readonly free: boolean;
