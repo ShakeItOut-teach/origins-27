@@ -11,6 +11,7 @@ import {
   capacity,
   cellPower,
   seasonEndsAt,
+  simulatedEntries,
   tournamentEntry,
   tournamentMeeting,
 } from "@o27/core";
@@ -154,6 +155,14 @@ export function bestLineageWins(frozen: PlayerState): number {
     });
   });
   return Math.max(...wins);
+}
+
+export function simulatedBeatenPercent(frozen: PlayerState): number {
+  const { worldSeed, seasonStart, slot, apex } = frozen;
+  const me = { ...entryOf(frozen, slot), landedAt: apex?.endsAt ?? 0 };
+  const simulated = simulatedEntries(worldSeed, seasonStart, new Set([slot]));
+  const beaten = simulated.filter((one) => tournamentMeeting(me, one).points[0] >= 2).length;
+  return (beaten * 100) / simulated.length;
 }
 
 /** La médiane : la valeur du milieu, ou la moyenne des deux du milieu. */

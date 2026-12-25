@@ -120,5 +120,5 @@ export const TOURNAMENT: Tournament = TournamentSchema.parse({
       movement: { attackPercent: 50, defensePercent: 50 },
     },
   },
-  simulated: { belowHumans: 50, troop: "hunter", armyPercent: 400, unitPercent: 25 },
+  simulated: { belowHumans: 50, troop: "eurypterid", armyPercent: 400, unitPercent: 25 },
 });

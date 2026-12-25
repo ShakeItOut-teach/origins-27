@@ -67,6 +67,12 @@ describe("l'équilibre en médiane sur les huit mondes (ADR 0145)", () => {
     }
   });
 
+  it("les organismes simulés du tournoi sont des adversaires honnêtes : le présent en bat 60 à 90 %", () => {
+    const beaten = median(seasons.map(({ present }) => present.simulatedBeaten));
+    expect(beaten).toBeGreaterThanOrEqual(60);
+    expect(beaten).toBeLessThanOrEqual(90);
+  });
+
   it("à armée égale, aucune lignée ne gagne toutes ses rencontres (ADR 0111)", () => {
     for (const pick of ["raider", "present", "farmer"] as const) {
       const best = seasons.map((season) => season[pick].bestLineage);
