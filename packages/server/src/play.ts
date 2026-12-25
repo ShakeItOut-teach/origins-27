@@ -4,7 +4,13 @@
  * visite porte aussi la sanction que le joueur n'a pas encore vue (`sanction`, R-142d).
  */
 import { humanCard } from "@o27/core";
-import { CHEAT, FRIEND_ARRIVAL_GESTURES, GESTURE_KEEP_DAYS, GESTURE_MAX } from "@o27/data";
+import {
+  CHEAT,
+  FRIEND_ARRIVAL_GESTURES,
+  GESTURE_KEEP_DAYS,
+  GESTURE_MAX,
+  SPLICED_CELLS_MAX,
+} from "@o27/data";
 import type { GameEvent, PlayerState } from "@o27/core";
 import type { FriendArrival } from "@o27/data";
 import { dayOf, describeOrder, describeReturn, describeTake, describeVisit } from "./community";
@@ -27,6 +33,7 @@ import { portraitMeasure } from "./portraitMeasure";
 import { pendingSanction } from "./sanction";
 import { sortieMeasure } from "./sortieMeasure";
 import { donationMeasure } from "./donationMeasure";
+import { splicingMeasure } from "./splicingMeasure";
 import { handleOrder, handleState } from "./service";
 import type { ServerDeps } from "./service";
 
@@ -71,13 +78,14 @@ function noteGestures(
   day: string,
   tier: number,
   gestures: Readonly<Record<string, number>>,
+  max = GESTURE_MAX,
 ): void {
   if (Object.keys(gestures).length === 0) return;
   later(deps, "noter_gestes", {
     p_jour: day,
     p_palier: tier,
     p_gestes: gestures,
-    p_plafond: GESTURE_MAX,
+    p_plafond: max,
     p_garder_jours: GESTURE_KEEP_DAYS,
   });
 }
@@ -271,6 +279,8 @@ export async function playOrder(
   if (record !== null) {
     const counts = { ...sortieMeasure(body, reply), ...donationMeasure(body, reply) };
     noteGestures(deps, record.day, record.tier, counts);
+    const spliced = splicingMeasure(body, reply);
+    noteGestures(deps, record.day, record.tier, spliced, SPLICED_CELLS_MAX);
   }
   // Les gènes pris comptent dans la part des espèces de la saison (QV-18) : deux au plus, une
   // ligne de la grille (ADR 0112), donc deux appels au plus.

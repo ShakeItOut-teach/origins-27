@@ -73,10 +73,13 @@ Le serveur fait foi. Il reçoit des ordres, appelle `core`, écrit en base.
   VAPID (RFC 8292), écrits à la main sur `crypto.subtle`, branché par la fonction.
 - `sortieMeasure.ts` : la mesure des sorties (règle C-17, ADR 0161) — à chaque départ accepté, combien
   de sorties sont dehors (`noter_gestes`, noms `SORTIE_GESTURES` que le client ne peut pas envoyer).
-- `acceptedOrder.ts` : l'ordre d'un corps, seulement s'il est accepté et pas rejoué ; lu par `sortieMeasure.ts` et
-  `donationMeasure.ts`.
+- `acceptedOrder.ts` : l'ordre d'un corps, seulement s'il est accepté et pas rejoué ; lu par `sortieMeasure.ts`,
+  `donationMeasure.ts` et `splicingMeasure.ts`.
 - `donationMeasure.ts` : la mesure des dons (règle C-17, ADR 0203) — à chaque `donate` accepté, un don seul ou un lot,
   et combien de dons (`noter_gestes`, noms `DONATION_GESTURES` que le client ne peut pas envoyer).
+- `splicingMeasure.ts` : la mesure du Spliceosome (règle C-17, ADR 0197) — à chaque `transformTroop`
+  accepté, un lot d'un niveau ou de plusieurs, et ses cellules (`noter_gestes`, noms `SPLICING_GESTURES`
+  que le client ne peut pas envoyer, 1000 cellules comptées par lot au plus).
 - `portraitMeasure.ts` : la mesure de la photo (règle C-17, ADR 0187) — à chaque `choosePortrait`
   accepté, la figure, l'eau et le contour qui changent (`noter_gestes`, sous les noms de
   `portraitGestures`, que le client ne peut pas envoyer). La partie d'avant et celle d'après
