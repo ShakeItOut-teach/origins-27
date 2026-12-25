@@ -44,7 +44,9 @@ Le propriétaire a tranché le 25/12/2026, mot pour mot :
    gagnée. », « … après une première chasse gagnée. » ; le jour est celui du dernier. **Phrases de Claude, à confirmer.** La
    règle du moteur ne change pas.
    **Le Centrosome de l'ADR 0196 montre donc ses rôles et ses cinq niveaux dès le palier 4**, plus au palier 8 : le
-   Transport y est sous un cadenas, et l'état « un seul niveau, les cases au nom des troupes » ne se rencontre plus.
+   Transport y est sous un cadenas, et l'état « un seul niveau, les cases au nom des troupes » ne se rencontre plus. La phrase
+   de l'organite encore fermé prend la place du prix, juste au-dessus de « Naître » éteint : à côté de la grande troupe, un
+   téléphone de 320 px la cachait sous les organites à monter. **Place choisie par Claude, à confirmer.**
 5. **Le tuto du niveau 2 vient au chapitre 4, et seulement quand sa recherche peut partir** (`tutorialTimely`). « Peut partir »
    se demande au moteur : organites au niveau et ressources en main. Il est fait dès que la recherche court ou que le niveau 2
    est acquis (`tutorialGoal`). **Choix de Claude, à confirmer.** Voir « La première heure ».
@@ -115,6 +117,8 @@ Ce que cela change à la preuve, sans détour :
 - `server/src/progression.test.ts` : les mêmes ordres par le serveur au jour 1 ; refusés au palier d'avant.
 - `client/src/ui/ResearchView.test.ts`, `CentrosomePanel.test.ts`, `game/research.test.ts` : ce qui se montre à chaque palier, et
   les phrases de l'organite encore fermé.
+- `scripts/essais/centrosome-fixe.cjs` : au palier 4, au jour 1, choisir un niveau fermé ne déplace rien et la phrase se lit en
+  entier, au singulier, au pluriel et en anglais.
 - `client/src/game/useTutorial.test.ts` : le tuto du niveau 2 laisse passer les suivants tant qu'un organite ou
   une ressource manque ; le niveau 2 acquis avant lui, il est fait et récompensé.
 - `bots/src/first-session.test.ts` : une heure sans pause, dans huit mondes, sans que la recherche puisse partir.

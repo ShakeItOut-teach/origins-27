@@ -77,6 +77,14 @@
   flex-wrap: nowrap;
 }
 
+.troop-tray-price .missing-buildings {
+  display: block;
+  align-self: flex-start;
+  font-size: inherit;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
 .troop-tray-hunger {
   color: var(--text-soft);
 }

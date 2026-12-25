@@ -5,12 +5,13 @@ import { strongLabel, troopSheet } from "../game/centrosome";
 import { showsDefense } from "../game/centrosomeView";
 import { centrosomeText } from "../game/centrosomeText";
 import type { PageTextKey } from "../game/centrosomeText";
+import { openNeeds } from "../game/rankResearch";
 import { fillText, formatCount, formatShortCount } from "../game/text";
 import type { Lang } from "../game/text";
 import { GrowingCount } from "./GrowingCount";
 import { PreyIcon, TroopIcon } from "./icons";
 import { LineIcon } from "./LineIcon";
-import { RankNeeds } from "./RankNeeds";
+import { MissingBuildings } from "./MissingBuildings";
 import { TroopFigure } from "./TroopFigure";
 import "./TroopStage.css";
 
@@ -99,7 +100,7 @@ export function TroopStage({ state, lang, level, closed }: Props) {
             <Worth {...{ state, lang, troop }} />
           </>
         ) : (
-          <RankNeeds state={state} lang={lang} missing={closed.missing} limit={2} />
+          <MissingBuildings lang={lang} missing={openNeeds(closed.missing, state).open} limit={2} />
         )}
       </div>
     </section>

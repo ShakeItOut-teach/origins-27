@@ -16,6 +16,7 @@ import type { Lang } from "../game/text";
 import { useKeyboardRoom } from "../game/useKeyboardRoom";
 import { ClosedPath } from "./ClosedPath";
 import { LineIcon } from "./LineIcon";
+import { RankWait } from "./RankNeeds";
 import { TroopCost } from "./TroopFigure";
 import { TroopRefusal } from "./TroopRefusal";
 import { TroopSlider } from "./TroopSlider";
@@ -132,7 +133,9 @@ export function TroopTray(props: Props) {
       {closed === null ? (
         <Price {...{ state, lang, troop, count }} />
       ) : (
-        <p className="troop-tray-price" />
+        <div className="troop-tray-price">
+          <RankWait state={state} lang={lang} missing={closed.missing} />
+        </div>
       )}
       <div className="troop-tray-actions">
         <button

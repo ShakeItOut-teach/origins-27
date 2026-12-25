@@ -40,6 +40,7 @@ const measure = `(() => {
   const tray = document.querySelector('[data-testid="troop-tray"]');
   const edge = (element) => element.getBoundingClientRect();
   const births = document.querySelector(".birth-list");
+  const wait = document.querySelector('[data-testid="need-day"]');
   const said = [...troops.querySelectorAll("p, h3, span, small, strong, button, li")]
     .filter((one) => one.closest(".births-lots, .troop-slider-track, .troop-glyph") === null);
   const wide = said.filter((one) => one.scrollWidth > one.clientWidth + 1 && one.clientWidth > 0
@@ -67,6 +68,9 @@ const measure = `(() => {
     cut: [...inTray, ...over].map((one) => one.className || one.tagName),
     spills: getComputedStyle(view).visibility === "visible" && [...document.querySelectorAll(".troop-stage > *")].some((one) =>
       edge(one).bottom > edge(one.parentElement).bottom + 1 || edge(one).top < edge(one.parentElement).top - 1),
+    waits: wait !== null && edge(wait).height > 0,
+    covers: wait !== null && (edge(wait).bottom > edge(document.querySelector(".troop-tray-go")).top + 2
+      || edge(wait).top < edge(document.querySelector(".troop-slider")).bottom - 2),
     lost: births !== null && edge(births.firstElementChild).top < edge(births).top - 1,
     scrolls: view.scrollHeight > view.clientHeight + 1,
     sideways: document.documentElement.scrollWidth > innerWidth || view.scrollWidth > view.clientWidth,
@@ -85,6 +89,7 @@ function problems(what, seen, first) {
   if (seen.out.length > 0) found.push(`${what} : hors de la fiche (${seen.out.join(", ")})`);
   if (seen.cut.length > 0) found.push(`${what} : coupé dans le panneau (${seen.cut.join(", ")})`);
   if (seen.spills) found.push(`${what} : la troupe sort de sa place`);
+  if (seen.covers) found.push(`${what} : la phrase de l'organite fermé déborde de sa ligne`);
   if (seen.lost) found.push(`${what} : le premier lot est hors de la liste`);
   if (seen.sideways) found.push(`${what} : la fiche défile de côté`);
   return found;
@@ -270,6 +275,7 @@ async function sceneProblems(page, size, scene) {
     found.push("un niveau fermé laisse « Naître » allumé");
   await shoot(page, OUT, size, scene.name);
   const seen = await page.evaluate(measure);
+  if (scene.waits && !seen.waits) found.push("la phrase de l'organite fermé ne se voit pas");
   if (seen.scrolls && !isTall(scene, size)) found.push("la vue défile");
   return { found, seen };
 }
@@ -290,7 +296,7 @@ async function oneSize(browser, size) {
     try {
       const { found, seen } = await sceneProblems(page, size, scene);
       first ??= seen;
-      const still = scene.tier === undefined && !isTall(scene, size);
+      const still = (scene.tier === undefined || scene.closed) && !isTall(scene, size);
       const wanted = LONG_HEADS.includes(scene.name) ? { ...first, stage: undefined } : first;
       found.push(...problems(scene.name, seen, still ? wanted : null));
       if (scene.name === "repos" || scene.each === true)

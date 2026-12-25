@@ -59,6 +59,12 @@ const stateOf = ({
 
 const EARLY = { nucleus: 3, mitochondrion: 3, vacuole: 2, nursery: 1, wall: 0, junctions: 0 };
 const LOW = { nucleus: 7, mitochondrion: 7, ribosome: 6, nursery: 5, reticulum: 4, wall: 3 };
+const FIRST_DAY = {
+  ...{ tier: 4, last: "hunter", rank: 1, troops: { hunter: 45, armored: 30, swift: 12 } },
+  organelles: { ...LOW, wall: 0, receptor: 0, plasmid: 0, junctions: 0 },
+  change: `state.seasonStart = state.now - 3_600_000; state.counters.huntsWon = 0;`,
+  ...{ closed: true, waits: true },
+};
 const SCENES = [
   { name: "repos", last: CALM },
   {
@@ -98,6 +104,9 @@ const SCENES = [
     ...{ last: "hunter", rank: 1, troops: { hunter: 45, armored: 30, swift: 12 }, closed: true },
     touch: "troop-role-porte",
   },
+  { ...FIRST_DAY, name: "ferme-jour-1-un-organite", touch: "troop-pick-rotifer" },
+  { ...FIRST_DAY, name: "ferme-jour-1-plusieurs", touch: "troop-pick-chaetognath" },
+  { ...FIRST_DAY, name: "ferme-jour-1-anglais", touch: "troop-pick-eurypterid", lang: "en" },
   { name: "en-train-de-naitre", last: "trilobite", change: THREE },
   { name: "deux-lots-annuler", last: "trilobite", change: TWO_JUST_NOW },
   { name: "file-depliee", last: "trilobite", change: THREE, touch: "births-line" },

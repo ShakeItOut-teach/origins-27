@@ -328,7 +328,7 @@ describe("un niveau fermé (F-03, G-13, G-22)", () => {
     const seen = stage(level(state, "eurypterid", 5));
     for (const { organelle } of [first, second])
       expect(button(seen, `need-${organelle}`)).toMatch(/^<button type="button"/);
-    expect(count(seen, /data-testid="need-(?!day)/g)).toBe(2);
+    expect(count(seen, /data-testid="need-/g)).toBe(2);
     expect(seen).toMatch(/et (?:un autre|\d+ autres)/);
   });
 

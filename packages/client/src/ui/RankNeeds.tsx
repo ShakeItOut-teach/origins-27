@@ -9,7 +9,6 @@ interface Props {
   readonly state: PlayerState;
   readonly lang: Lang;
   readonly missing: readonly OrganelleNeed[];
-  readonly limit?: number;
 }
 
 function waitText({ closed, minDay, conditions }: OpenNeeds, lang: Lang): string | null {
@@ -20,17 +19,21 @@ function waitText({ closed, minDay, conditions }: OpenNeeds, lang: Lang): string
   return fillText(translate(lang, `${key}.${form}`), { n: formatCount(minDay, lang) });
 }
 
-export function RankNeeds({ state, lang, missing, ...rest }: Props) {
-  const needs = openNeeds(missing, state);
-  const wait = waitText(needs, lang);
+export function RankWait({ state, lang, missing }: Props) {
+  const wait = waitText(openNeeds(missing, state), lang);
+  if (wait === null) return null;
+  return (
+    <p className="missing-buildings" data-testid="need-day">
+      {wait}
+    </p>
+  );
+}
+
+export function RankNeeds({ state, lang, missing }: Props) {
   return (
     <>
-      <MissingBuildings lang={lang} missing={needs.open} {...rest} />
-      {wait !== null && (
-        <p className="missing-buildings" data-testid="need-day">
-          {wait}
-        </p>
-      )}
+      <MissingBuildings lang={lang} missing={openNeeds(missing, state).open} />
+      <RankWait {...{ state, lang, missing }} />
     </>
   );
 }
