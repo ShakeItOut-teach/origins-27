@@ -48,25 +48,27 @@ export function DrillDetail({ state, lang, id, onOrder, onOpenStore }: Props) {
       {offer.blocked === "maxLevel" && (
         <p className="tree-detail-note">{translate(lang, "sheet.maxed")}</p>
       )}
-      {offer.blocked === null && <MissingBuildings lang={lang} missing={needs} />}
-      {open && (
-        <StorageHint state={state} cost={offer.cost} lang={lang} onOpenStore={onOpenStore} />
-      )}
-      {open && <MissingHint state={state} cost={offer.cost} lang={lang} />}
-      {open && (
+      {offer.blocked === null && (
         <div className="tree-detail-act">
-          <CostLine state={state} cost={offer.cost} lang={lang} />
-          <button
-            type="button"
-            className="button button-small"
-            disabled={poor}
-            data-testid={`drill-buy-${id}`}
-            onClick={() => {
-              onOrder({ type: "drill", power: id });
-            }}
-          >
-            {translate(lang, "action.drill")}
-          </button>
+          <MissingBuildings lang={lang} missing={needs} />
+          {open && (
+            <>
+              <StorageHint state={state} cost={offer.cost} lang={lang} onOpenStore={onOpenStore} />
+              <MissingHint state={state} cost={offer.cost} lang={lang} />
+              <CostLine state={state} cost={offer.cost} lang={lang} />
+              <button
+                type="button"
+                className="button button-small"
+                disabled={poor}
+                data-testid={`drill-buy-${id}`}
+                onClick={() => {
+                  onOrder({ type: "drill", power: id });
+                }}
+              >
+                {translate(lang, "action.drill")}
+              </button>
+            </>
+          )}
         </div>
       )}
     </TreeDetail>

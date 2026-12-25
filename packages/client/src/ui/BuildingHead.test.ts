@@ -1,26 +1,27 @@
-import { MICRO, createPlayer } from "@o27/core";
 import type { PlayerState } from "@o27/core";
-import { ALLIANCE_TECH_IDS } from "@o27/data";
-import type { OrganelleId } from "@o27/data";
-import { createElement, isValidElement } from "react";
+import type { Order, OrganelleId } from "@o27/data";
+import { createElement } from "react";
 import type * as React from "react";
-import type { ReactElement, ReactNode } from "react";
+import type { ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { countGesturesOn, pendingGestures } from "../game/gestures";
-import type { LevelOrder } from "../game/levelButton";
-import { PageArrival } from "../game/pageFrame";
-import type { Place } from "../game/tabs";
+import { mountLive } from "../game/liveHooks.fixture";
 import { readSheet, ruleOf } from "../game/tokenSheet.fixture";
 import { elementTier } from "../game/unlock";
-import { arrivalLegend } from "../game/sheetLegend";
-import { ArrivalGains } from "./ArrivalGains";
 import { BuildingHead } from "./BuildingHead";
-import { HeroesView } from "./HeroesView";
+import {
+  allied,
+  buildingPages,
+  housed,
+  pagePlayer as player,
+  tabPage,
+} from "./buildingPages.fixture";
+import { propsOf, walk } from "./heldHooks.fixture";
 import { LevelHead } from "./LevelHead";
-import { ResearchView } from "./ResearchView";
+import type * as OnDemandViews from "./OnDemandViews";
+import { SheetWorks } from "./SlideParts";
 import type * as SlideParts from "./SlideParts";
-import { TabPages } from "./TabPages";
 
 vi.mock("./SlideParts", async (original) => ({
   ...(await original<typeof SlideParts>()),
@@ -28,43 +29,22 @@ vi.mock("./SlideParts", async (original) => ({
   ...(await import("./SheetWorks")),
 }));
 
-const direct = vi.hoisted((): { on: boolean; focus: () => void } => ({
-  on: false,
-  focus: () => undefined,
+vi.mock("./OnDemandViews", async (original) => ({
+  ...(await original<typeof OnDemandViews>()),
+  ...(await import("./HeroesView")),
+  ...(await import("./ResearchView")),
+  ...(await import("./AllianceSheet")),
 }));
+
 vi.mock("react", async (original) => {
   const real = await original<typeof React>();
-  return {
-    ...real,
-    useRef: (first: unknown) =>
-      direct.on ? { current: { focus: direct.focus } } : real.useRef(first),
-  };
-});
-vi.mock("../game/useLegend", async (original) => {
-  const real = await original<{ readonly useLegend: (...given: unknown[]) => unknown }>();
-  const { heldLegend } = await import("./legend.fixture");
-  return {
-    ...real,
-    useLegend: (...given: unknown[]) => (direct.on ? heldLegend(false) : real.useLegend(...given)),
-  };
+  return { ...real, ...(await import("../game/liveHooks.fixture")).liveHooks({ ...real }) };
 });
 
 afterEach(() => {
-  direct.on = false;
+  vi.unstubAllGlobals();
   countGesturesOn(null);
 });
-
-function player(more: Partial<PlayerState> = {}): PlayerState {
-  const base = createPlayer(7, 0, 1000, { worldSeed: 3, slot: 4 });
-  const rich = 900_000 * MICRO;
-  return {
-    ...base,
-    tier: 12,
-    organelles: { ...base.organelles, nucleus: 9, wall: 3, plasmid: 1 },
-    resources: { sugar: rich, bricks: rich, proteins: rich },
-    ...more,
-  };
-}
 
 const head = (state: PlayerState, id: OrganelleId): string =>
   renderToStaticMarkup(createElement(BuildingHead, { state, id, lang: "fr", onOrder: () => true }));
@@ -109,59 +89,87 @@ describe("la tête d'un bâtiment sur sa page", () => {
 });
 
 describe("un toucher suffit", () => {
-  function touch(accepted: boolean) {
-    direct.on = true;
+  const body = { matches: () => false };
+  const boost = { matches: () => false };
+  const working = player({
+    construction: { organelle: "wall", toLevel: 4, endsAt: 90_000_000, helped: false },
+    boosts: 2,
+  });
+
+  function page(state: PlayerState, accepted: boolean) {
     const items = new Map<string, string>();
     const shelf = {
       getItem: (key: string) => items.get(key) ?? null,
       setItem: (key: string, value: string) => void items.set(key, value),
     };
     countGesturesOn(shelf);
-    direct.focus = vi.fn();
-    const onOrder = vi.fn(() => accepted);
-    const page = BuildingHead({
-      ...{ state: player(), id: "wall" as const, lang: "fr" as const, onOrder },
-    }) as ReactElement<{ readonly children: ReactNode[] }>;
-    const part = page.props.children.find(
-      (child): child is ReactElement<{ readonly onAct: (order: LevelOrder) => void }> =>
-        isValidElement(child) && child.type === LevelHead,
-    );
-    part?.props.onAct({ type: "upgrade", organelle: "wall" });
-    return { onOrder, gestures: pendingGestures(shelf) };
+    const screen = { active: body as object };
+    vi.stubGlobal("document", {
+      body,
+      get activeElement() {
+        return screen.active;
+      },
+    });
+    const focus = vi.fn(() => {
+      screen.active = root;
+    });
+    const root = { focus, contains: () => true };
+    const onOrder = vi.fn((order: Order) => order.type.length > 0 && accepted);
+    const props = { state, id: "wall" as const, lang: "fr" as const, onOrder };
+    const view = mountLive(BuildingHead, props, (tree) => {
+      for (const { props: given } of walk(tree) as ReactElement<{
+        readonly ref?: { current: unknown };
+        readonly "data-testid"?: string;
+      }>[])
+        if (given["data-testid"] === "building-arrival" && given.ref !== undefined)
+          given.ref.current = root;
+    });
+    const works = (order: Order, then: object, next: PlayerState = player()): void => {
+      propsOf(view.tree(), SheetWorks)?.onOrder(order);
+      screen.active = then;
+      view.set({ ...props, state: next });
+    };
+    return { view, focus, screen, root, works, onOrder, gestures: () => pendingGestures(shelf) };
   }
 
+  const touch = (accepted: boolean) => {
+    const shown = page(player(), accepted);
+    propsOf(shown.view.tree(), LevelHead)?.onAct({ type: "upgrade", organelle: "wall" });
+    return shown;
+  };
+
   it("donne l'ordre, compte le geste et garde le focus sur la page", () => {
-    const { onOrder, gestures } = touch(true);
+    const { onOrder, gestures, focus } = touch(true);
     expect(onOrder).toHaveBeenCalledWith({ type: "upgrade", organelle: "wall" });
-    expect(gestures).toEqual({ levelFromPage: 1 });
-    expect(direct.focus).toHaveBeenCalledWith({ preventScroll: true });
+    expect(gestures()).toEqual({ levelFromPage: 1 });
+    expect(focus).toHaveBeenCalledWith({ preventScroll: true });
   });
 
   it("refusé par le jeu : ni geste compté, ni focus déplacé", () => {
-    expect(touch(false).gestures).toEqual({});
-    expect(direct.focus).not.toHaveBeenCalled();
+    const { gestures, focus } = touch(false);
+    expect(gestures()).toEqual({});
+    expect(focus).not.toHaveBeenCalled();
+  });
+
+  it("« Annuler » rend le focus à la tête, sans compter un niveau lancé", () => {
+    const done = page(working, true);
+    done.works({ type: "undoStart", target: "construction" }, body);
+    expect(done.screen.active).toBe(done.root);
+    expect(done.gestures()).toEqual({});
+    const refused = page(working, false);
+    refused.works({ type: "undoStart", target: "construction" }, body, working);
+    expect(refused.focus).not.toHaveBeenCalled();
+  });
+
+  it("« Accélérer » garde le focus tant qu'il reste à l'écran, et le rend à la tête ensuite", () => {
+    const order: Order = { type: "useBoost", target: "construction" };
+    const shown = page(working, true);
+    shown.works(order, boost, { ...working, boosts: 1 });
+    expect(shown.screen.active).toBe(boost);
+    shown.works(order, body, { ...working, boosts: 0 });
+    expect(shown.screen.active).toBe(shown.root);
   });
 });
-
-function tabPage(place: Place, arrival: OrganelleId | null, state = player()): string {
-  const nothing: ReactNode = null;
-  return renderToStaticMarkup(
-    createElement(TabPages, {
-      ...{ state, lang: "fr", place, arrival, community: null },
-      isNew: () => true,
-      waiting: {},
-      onRubric: () => undefined,
-      onScene: () => undefined,
-      feeds: { news: nothing, chat: nothing },
-      incoming: nothing,
-      onOrder: () => true,
-      send: () => ({ ok: false as const, error: "locked" as const }),
-      onOpenStore: () => undefined,
-      onOpenOrganelle: () => undefined,
-      stock: nothing,
-    }),
-  );
-}
 
 const count = (html: string, part: string): number => html.split(part).length - 1;
 const HEAD = 'data-testid="building-arrival"';
@@ -175,16 +183,8 @@ describe("la tête se pose en haut de la page où le bâtiment a mené (ADR 0125
   });
 
   it("les Jonctions : une fois, avant le titre et les icônes", () => {
-    const tech = Object.fromEntries(ALLIANCE_TECH_IDS.map((id) => [id, 0]));
     const base = player();
-    const member = {
-      ...base,
-      organelles: { ...base.organelles, junctions: 2 },
-      alliance: {
-        ...{ banner: "aby", freeUntil: 0, points: 0, credits: 0, day: 0, donations: 0, helped: 0 },
-        ...{ gift: false, tech, recommended: null, syncedAt: 0 },
-      },
-    } as PlayerState;
+    const member = allied({ ...base, organelles: { ...base.organelles, junctions: 2 } });
     const html = tabPage({ tab: "alliance", rubric: "news" }, "junctions", member);
     expect(count(html, HEAD)).toBe(1);
     expect(html.indexOf(HEAD)).toBeLessThan(html.indexOf('data-testid="edge-title"'));
@@ -192,26 +192,9 @@ describe("la tête se pose en haut de la page où le bâtiment a mené (ADR 0125
   });
 
   it("le Symbiosome : au-dessus des héros, pas une seconde fois autour de la page", () => {
-    const state = player();
-    const nope = (): void => undefined;
-    const chests = renderToStaticMarkup(
-      createElement(
-        PageArrival.Provider,
-        {
-          value: () =>
-            createElement(BuildingHead, {
-              ...{ state, id: "symbiosome", lang: "fr", onOrder: () => true },
-            }),
-        },
-        createElement(HeroesView, {
-          ...{ state, lang: "fr", view: "chests", onView: nope, onScene: nope },
-          send: () => ({ ok: false as const, error: "locked" as const }),
-        }),
-      ),
-    );
+    const chests = tabPage({ tab: "cell", rubric: "chests" }, "symbiosome", housed);
     expect(count(chests, HEAD)).toBe(1);
     expect(chests.indexOf('data-testid="hero-team"')).toBeGreaterThan(chests.indexOf(HEAD));
-    expect(tabPage({ tab: "cell", rubric: "chests" }, "symbiosome")).not.toContain(HEAD);
   });
 
   it("sans bâtiment touché, la page garde son seul titre lu", () => {
@@ -220,35 +203,36 @@ describe("la tête se pose en haut de la page où le bâtiment a mené (ADR 0125
     expect(count(plain, 'data-testid="page-title"')).toBe(1);
   });
 
-  it.each(["cell", "genes"] as const)(
-    "le Plasmide (%s) : le « ? » de la page prend la place de celui du bâtiment, un seul (G-60)",
-    (part) => {
-      const state = player();
-      const html = renderToStaticMarkup(
-        createElement(
-          PageArrival.Provider,
-          {
-            value: (help?: ReactNode) =>
-              createElement(BuildingHead, {
-                ...{ state, id: "plasmid", lang: "fr", help, onOrder: () => true },
-              }),
-          },
-          createElement(ResearchView, {
-            ...{ state, lang: "fr", part, families: false, community: null },
-            onOrder: () => undefined,
-            onOpenStore: () => undefined,
-          }),
-        ),
-      );
-      expect(count(html, 'data-testid="legend-open"')).toBe(1);
-      expect(html).not.toContain("À propos de cet organite");
+  it("un seul « ? » sur la page où mène chaque bâtiment (G-60)", () => {
+    const pages = buildingPages();
+    expect(new Set(pages.map(([id]) => id))).toEqual(
+      new Set(["vacuole", "wall", "reticulum", "plasmid", "symbiosome", "junctions"]),
+    );
+    for (const [id, place] of pages) {
+      const html = tabPage(place, id, housed);
+      const where = `${id} : ${String(place.rubric)}`;
+      expect(count(html, 'data-testid="legend-open"'), where).toBe(1);
       const from = html.indexOf('data-testid="sheet-level"');
       const help = html.indexOf('data-testid="legend-open"');
-      expect(from).toBeGreaterThan(-1);
-      expect(help).toBeGreaterThan(from);
-      expect(help).toBeLessThan(html.indexOf('data-testid="sheet-action"'));
-    },
-  );
+      expect(from, where).toBeGreaterThan(html.indexOf(HEAD));
+      expect(help, where).toBeGreaterThan(from);
+      expect(help, where).toBeLessThan(html.indexOf('data-testid="sheet-action"'));
+    }
+  });
+
+  it("sans bâtiment touché, le « ? » d'une page garde sa place", () => {
+    const heroes = tabPage({ tab: "cell", rubric: "chests" }, null, housed);
+    const troops = tabPage({ tab: "evolve", rubric: "troops" }, null, housed);
+    for (const [html, before] of [
+      [heroes, "hero-place-offense"],
+      [troops, "drills-legend"],
+    ] as const) {
+      expect(count(html, 'data-testid="legend-open"'), before).toBe(1);
+      const at = html.indexOf(`data-testid="${before}"`);
+      expect(at, before).toBeGreaterThan(-1);
+      expect(html.indexOf('data-testid="legend-open"'), before).toBeGreaterThan(at);
+    }
+  });
 });
 
 describe("la forme de la tête de page", () => {
@@ -258,30 +242,11 @@ describe("la forme de la tête de page", () => {
     expect(ruleOf(css, ".building-head")).not.toContain("flex");
     expect(ruleOf(css, ".research-head > .building-head")).toContain("flex: 1 1 100%");
   });
-});
 
-describe("le « ? » de la page du Plasmide (ADR 0188)", () => {
-  const opened = (arrived: boolean): string => {
-    const state = player();
-    return renderToStaticMarkup(
-      createElement(
-        PageArrival.Provider,
-        { value: arrived ? () => createElement("i") : null },
-        createElement(ArrivalGains, { state, lang: "fr" }),
-      ),
-    );
-  };
-
-  it("commence par les gains du bâtiment quand il y a mené, sinon non", () => {
-    expect(opened(true)).toContain('data-testid="gains"');
-    expect(opened(false)).toBe("");
-  });
-
-  it("nomme chaque icône du bouton de niveau une seule fois", () => {
-    const own = [{ id: "sugar", icon: { kind: "line", name: "time" }, text: "déjà" }] as never[];
-    const named = arrivalLegend(player(), "fr", own).map((entry) => entry.id);
-    expect(named).toContain("levelUp");
-    expect(named.filter((id) => id === "sugar")).toHaveLength(1);
-    expect(arrivalLegend(null, "fr", own)).toBe(own);
+  it("le « ? » ouvert ne remonte pas sous le bouton : seule une fiche resserre sa légende", () => {
+    const css = readSheet("../ui/SheetLegend.css");
+    const small = css.split("@media (max-width: 359px), (max-height: 719px) {")[1];
+    expect(small).toMatch(/^\s*\.sheet > \.sheet-legend \{\s*margin-top: calc\(-1/);
+    expect(css.match(/margin-top/g)).toHaveLength(2);
   });
 });

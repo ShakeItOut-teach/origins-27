@@ -22,6 +22,7 @@ export const MARK_SELECTORS: Readonly<Record<TutorialMark, string>> = {
   // sous un autre onglet, où l'onglet Cellule y ramène.
   slotWall: `.slide:not(.is-away) ${id("slot-wall")}`,
   sheetAction: id("sheet-action"),
+  openSheetAction: `.veil ${id("sheet-action")}`,
   cellTab: id("tab-cell"),
   // Le lien du refus « Il vous manque : Plasmide 1 », qui ouvre la fiche de l'organite (ADR 0104).
   missingOrganelle: `button${startsWith("need-")}`,

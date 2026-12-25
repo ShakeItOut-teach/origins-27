@@ -18,6 +18,7 @@ interface Props {
   readonly lang: Lang;
   readonly id: OrganelleId;
   readonly view: LevelView;
+  readonly enter?: boolean;
   readonly onAct: (order: LevelOrder) => void;
 }
 
@@ -61,7 +62,7 @@ function OfferNotes(props: {
   );
 }
 
-export function LevelNotes({ state, lang, id, view, onAct }: Props) {
+export function LevelNotes({ state, lang, id, view, enter = false, onAct }: Props) {
   const { step, running } = view;
   const say = (testId: string, text: string) => (
     <p className="sheet-note" data-testid={testId}>
@@ -70,7 +71,9 @@ export function LevelNotes({ state, lang, id, view, onAct }: Props) {
   );
   return (
     <>
-      {running !== null && step !== null && <LevelButton {...{ state, lang, step, onAct }} />}
+      {running !== null && step !== null && (
+        <LevelButton {...{ state, lang, step, enter, onAct }} />
+      )}
       {view.queueFull &&
         say(
           "sheet-queue-full",

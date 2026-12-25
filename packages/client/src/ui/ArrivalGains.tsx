@@ -5,11 +5,12 @@ import { FurtherNote } from "./FurtherNote";
 import { GainList } from "./GainList";
 
 export function ArrivalGains(props: { readonly state: PlayerState; readonly lang: Lang }) {
-  if (!useArrived()) return null;
+  const id = useArrived();
+  if (id === null) return null;
   return (
     <>
-      <GainList {...props} id="plasmid" />
-      <FurtherNote {...props} id="plasmid" />
+      <GainList {...props} id={id} />
+      <FurtherNote {...props} id={id} />
     </>
   );
 }

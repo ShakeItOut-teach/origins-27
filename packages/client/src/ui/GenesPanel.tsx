@@ -66,7 +66,7 @@ export function GenesPanel(props: Props) {
   const shownId = shown?.id ?? null;
   const arrived = useArrived();
   const own = legend.open ? genesLegend(lang, grid, shownId, offer) : [];
-  const entries = arrivalLegend(legend.open && arrived ? state : null, lang, own);
+  const entries = arrivalLegend(state, legend.open ? arrived : null, lang, own);
   const detail = shown !== null && (
     <GeneDetail
       state={state}

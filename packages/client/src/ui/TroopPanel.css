@@ -37,6 +37,24 @@
   font-size: var(--font-size-2);
 }
 
+.troops-why {
+  display: grid;
+  flex: 0 1 auto;
+  align-content: start;
+  gap: var(--space-2);
+  min-height: 0;
+  padding: 0 var(--space-5);
+  overflow: hidden auto;
+}
+
+.troops-why:not(:empty) {
+  padding-block: var(--space-1);
+}
+
+.troops-why:has(~ .is-lifted) {
+  display: none;
+}
+
 .troops-upkeep {
   margin-left: auto;
 }
@@ -300,6 +318,7 @@
     font-size: var(--font-size-2);
   }
 
+  .troops-why,
   .troops-scroll {
     padding-inline: var(--space-4);
   }
@@ -309,10 +328,6 @@
   .troops-scroll:has(+ .is-lifted) {
     padding-block: 0;
     visibility: hidden;
-  }
-
-  .troops-summary:has(~ .is-lifted) {
-    display: none;
   }
 }
 

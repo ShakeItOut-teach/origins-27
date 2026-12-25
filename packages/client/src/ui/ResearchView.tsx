@@ -9,7 +9,6 @@ import type { Lang } from "../game/text";
 import { DrillPanel } from "./DrillPanel";
 import { EvolutionPanel } from "./EvolutionPanel";
 import { GenesPanel } from "./GenesPanel";
-import { PageHead } from "./PageHead";
 import { RankResearch } from "./RankResearch";
 import "./ResearchView.css";
 
@@ -47,16 +46,16 @@ export function ResearchView(props: Props) {
         )}
         {part === "troops" && (
           <>
-            <div className="research-head">
-              <PageHead title={t("research.title.troops")} />
-            </div>
             {/*
              * L'arbre d'abord, et sa fiche collée en bas avec le bouton et le coût, sans défiler
              * (ADR 0085). Les niveaux des cellules filles suivent : placés au-dessus, ils
              * repousseraient l'arbre sous la fiche. Elle ne colle que dans son arbre : rien
              * de ce qui suit ne passe dessous.
              */}
-            <DrillPanel state={state} lang={lang} onOrder={onOrder} onOpenStore={onOpenStore} />
+            <DrillPanel
+              {...{ state, lang, onOrder, onOpenStore }}
+              title={t("research.title.troops")}
+            />
             <RankResearch state={state} lang={lang} onOrder={onOrder} onOpenStore={onOpenStore} />
           </>
         )}

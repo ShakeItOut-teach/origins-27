@@ -9,6 +9,7 @@ import { gainLines } from "../game/gainLines";
 import { APEX_RACE_PLACE } from "../game/landRank";
 import { levelView } from "../game/levelButton";
 import { fillText, formatShort, setScience, translate } from "../game/text";
+import { readSheet } from "../game/tokenSheet.fixture";
 import { FurtherNote } from "./FurtherNote";
 import { LevelNotes } from "./LevelNotes";
 
@@ -85,6 +86,22 @@ describe("ce que le bouton de niveau ne peut pas dire, juste dessous", () => {
     const html = notes(player({ cilia: 3 }, site("cilia", 4)), "cilia");
     expect(html).toMatch(/<button[^>]*data-testid="sheet-action"/);
     expect(words(html)).toContain("Mettre en file");
+  });
+
+  it("Entrée met en file le niveau d'après, dans une fiche", () => {
+    const state = player({ cilia: 3 }, site("cilia", 4));
+    const shown = (enter: boolean) =>
+      renderToStaticMarkup(
+        createElement(LevelNotes, {
+          ...{ state, id: "cilia", lang: "fr", view: levelView(state, "cilia"), enter },
+          onAct: () => undefined,
+        }),
+      );
+    expect(shown(true)).toMatch(/data-testid="sheet-action" data-enter=""/);
+    expect(notes(state, "cilia")).not.toContain("data-enter");
+    const file = readSheet("../ui/OrganelleSheet.tsx");
+    expect(file).toContain("enter: !shape.full");
+    expect(readSheet("../ui/BuildingHead.tsx")).not.toContain("enter");
   });
 
   it("une ressource que rien ne donne : la raison, avec son icône", () => {

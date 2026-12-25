@@ -52,6 +52,12 @@
   }
 }
 
+@media (max-height: 700px) {
+  .sheet.organelle-sheet.is-full > .sheet-head:has(~ .troops > .is-lifted) > .level-button {
+    display: none;
+  }
+}
+
 @media (max-height: 479px) {
   .sheet.organelle-sheet.is-full {
     overflow: hidden auto;

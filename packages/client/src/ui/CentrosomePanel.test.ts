@@ -42,7 +42,7 @@ function player(rich: boolean, tier = 8): PlayerState {
   };
 }
 
-const panel = (state: PlayerState, open = false): string =>
+const panel = (state: PlayerState, open = false, notes: string | null = null): string =>
   renderToStaticMarkup(
     createElement(CentrosomePanel, {
       state,
@@ -52,6 +52,7 @@ const panel = (state: PlayerState, open = false): string =>
       onResearch: nothing,
       onOpen: nothing,
       onGo: nothing,
+      notes,
       children: "chantier en cours",
     }),
   );
@@ -462,6 +463,15 @@ describe("les lignes calmes, sous les cases", () => {
     expect(html).toMatch(
       /data-testid="troops-research"[^>]*><span[^>]*><svg[^>]*data-glyph="organelle-reticulum"[^]*?>Recherche militaire<[^]*?data-icon="next"/,
     );
+  });
+
+  it("la raison du bouton éteint est sous la tête, hors de la liste", () => {
+    const html = panel(player(true), false, "la file est pleine");
+    const why = html.indexOf("la file est pleine");
+    expect(why).toBeGreaterThan(-1);
+    expect(why).toBeLessThan(html.indexOf('data-testid="troops-summary"'));
+    expect(why).toBeLessThan(html.indexOf('data-testid="troops-scroll"'));
+    expect(panel(player(true))).toMatch(/data-testid="troops-why"><\/div>/);
   });
 
   it("aucune ligne pour améliorer : le bouton est dans la tête", () => {

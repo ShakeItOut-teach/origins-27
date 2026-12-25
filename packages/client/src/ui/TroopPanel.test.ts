@@ -78,6 +78,15 @@ describe("un écran court, un petit téléphone au clavier", () => {
     expect(short("./TroopPanel.css")).toMatch(/\.troops-scroll \{\s*overflow: visible;/);
   });
 
+  it("clavier ouvert, écran court : la tête replie le bouton de niveau, les totaux restent", () => {
+    const low = read("./OrganelleSheet.css").split("@media (max-height: 700px) {")[1] ?? "";
+    expect(low).toMatch(
+      /^\s*\.sheet\.organelle-sheet\.is-full\s*> \.sheet-head:has\(~ \.troops > \.is-lifted\)\s*> \.level-button \{\s*display: none;/,
+    );
+    expect(read("./TroopPanel.css")).not.toMatch(/\.troops-summary:has/);
+    expect(rule(".troops-why:has(~ .is-lifted)")).toContain("display: none;");
+  });
+
   it("petit téléphone, clavier ouvert : la planche cachée ne garde pas sa marge", () => {
     expect(rule(".troops-scroll:has(+ .is-lifted)")).toContain("padding-block: 0;");
     expect(rule(".troops-scroll:has(+ .is-lifted)")).toContain("visibility: hidden;");

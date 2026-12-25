@@ -253,9 +253,9 @@ describe("les étapes d'un tuto", () => {
         mark: "missingOrganelle",
       });
       // … puis, sa fiche ouverte, le bouton qui le bâtit.
-      expect(ringTarget(step, (mark) => mark === "sheetAction")).toEqual({
+      expect(ringTarget(step, (mark) => mark === "openSheetAction")).toEqual({
         kind: "mark",
-        mark: "sheetAction",
+        mark: "openSheetAction",
       });
       // Sinon, l'arbre : la case qui ouvre le détail.
       expect(ringTarget(step, (mark) => mark === node)).toEqual({ kind: "mark", mark: node });

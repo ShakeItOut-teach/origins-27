@@ -11,7 +11,7 @@ export function PageHead(props: {
   const arrival = useContext(PageArrival);
   return (
     <>
-      {arrival === null ? props.help : arrival(props.help)}
+      {arrival === null ? props.help : arrival.head(props.help)}
       <h2 className="page-title" id={props.titleId} data-testid="page-title">
         {props.title}
       </h2>

@@ -34,10 +34,12 @@ export function OrganelleSheet(props: Props) {
   const legend = useLegend(shape.gesture, `${id} ${shape.gesture}`);
   const view = levelView(state, id);
   const canUpgrade = isVisible("upgradeButton", state.tier);
+  const notes = <LevelNotes {...{ state, id, lang, view, onAct, enter: !shape.full }} />;
+  const pinned = shape.full && view.running === null;
   const works = (
     <>
       <SheetWorks {...{ state, id, lang, onOrder }} />
-      <LevelNotes {...{ state, id, lang, view, onAct }} />
+      {!pinned && notes}
     </>
   );
   return (
@@ -53,6 +55,7 @@ export function OrganelleSheet(props: Props) {
           {shape.full ? (
             <TroopPanel
               {...{ state, lang, legend, onOrder, onOpen, onGo }}
+              notes={pinned ? notes : null}
               onResearch={() => {
                 props.onResearch("troops");
               }}
