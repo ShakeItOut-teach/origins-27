@@ -1,10 +1,15 @@
 import { z } from "zod";
 import { HERO_IDS } from "./heroes";
+import type { HeroId } from "./heroes";
 import { APEX_LINEAGES } from "./ids";
 import { PIGMENT_IDS } from "./pigments";
 
 export const FIGURE_IDS = ["cell", ...HERO_IDS, ...APEX_LINEAGES] as const;
 export type FigureId = (typeof FIGURE_IDS)[number];
+
+export function isHeroFigure(figure: FigureId): figure is HeroId {
+  return HERO_IDS.some((id) => id === figure);
+}
 
 export const WATER_IDS = ["night", ...PIGMENT_IDS] as const;
 export type WaterId = (typeof WATER_IDS)[number];

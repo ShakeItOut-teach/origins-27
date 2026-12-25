@@ -1,26 +1,29 @@
 import {
-  APEX_LINEAGES,
   FIGURE_IDS,
-  HERO_IDS,
   OUTLINE_IDS,
   PLAIN_PORTRAIT,
   PORTRAIT,
   WATER_IDS,
+  isHeroFigure,
 } from "@o27/data";
-import type { Portrait } from "@o27/data";
+import type { ApexLineage, Portrait } from "@o27/data";
 import type { ApexTitle, OrderErrorCode, PlayerState, Step } from "./types";
 
+function titleLineage({ apexTitle }: PlayerState): ApexLineage | null {
+  return apexTitle === "none" ? null : apexTitle;
+}
+
 export function shownPortrait(state: PlayerState): Portrait {
-  const { portrait, apexTitle } = state;
-  if (portrait !== null) return portrait;
-  if (apexTitle === null || apexTitle === "none") return PLAIN_PORTRAIT;
-  return { figure: apexTitle, water: "night", outline: "ferns" };
+  if (state.portrait !== null) return state.portrait;
+  const lineage = titleLineage(state);
+  if (lineage === null) return PLAIN_PORTRAIT;
+  return { figure: lineage, water: "night", outline: "ferns" };
 }
 
 function figureEarned(state: PlayerState, figure: Portrait["figure"]): boolean {
   if (figure === "cell") return true;
-  const hero = HERO_IDS.find((id) => id === figure);
-  return hero === undefined ? state.apexTitle === figure : state.heroes.owned[hero] !== undefined;
+  if (isHeroFigure(figure)) return state.heroes.owned[figure] !== undefined;
+  return state.apexTitle === figure;
 }
 
 function outlineEarned(state: PlayerState, outline: Portrait["outline"]): boolean {
@@ -31,7 +34,7 @@ function outlineEarned(state: PlayerState, outline: Portrait["outline"]): boolea
     case "cuirass":
       return state.counters.attacksRepelled >= PORTRAIT.cuirassRepelled;
     case "ferns":
-      return APEX_LINEAGES.some((lineage) => lineage === state.apexTitle);
+      return titleLineage(state) !== null;
   }
 }
 

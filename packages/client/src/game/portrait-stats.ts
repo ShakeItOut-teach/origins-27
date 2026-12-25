@@ -1,12 +1,4 @@
-import {
-  APEX_LINEAGES,
-  FIGURE_IDS,
-  HERO_IDS,
-  OUTLINE_IDS,
-  PIGMENT_IDS,
-  WATER_IDS,
-  portraitGesture,
-} from "@o27/data";
+import { FIGURE_IDS, OUTLINE_IDS, WATER_IDS, isHeroFigure, portraitGesture } from "@o27/data";
 import type { FigureId, Portrait, TextKey, WaterId } from "@o27/data";
 
 interface PortraitTotal {
@@ -23,15 +15,11 @@ export interface PortraitTotals {
 
 function figureLabel(figure: FigureId): TextKey {
   if (figure === "cell") return "portrait.cell";
-  const hero = HERO_IDS.find((id) => id === figure);
-  if (hero !== undefined) return `hero.${hero}.name`;
-  const lineage = APEX_LINEAGES.find((id) => id === figure);
-  return lineage === undefined ? "portrait.cell" : `lineage.${lineage}.name`;
+  return isHeroFigure(figure) ? `hero.${figure}.name` : `lineage.${figure}.name`;
 }
 
 function waterLabel(water: WaterId): TextKey {
-  const pigment = PIGMENT_IDS.find((id) => id === water);
-  return pigment === undefined ? "portrait.night" : `pigment.${pigment}`;
+  return water === "night" ? "portrait.night" : `pigment.${water}`;
 }
 
 function totals<Kind extends keyof Portrait>(

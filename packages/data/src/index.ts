@@ -53,6 +53,7 @@ export {
   PortraitRulesSchema,
   PortraitSchema,
   WATER_IDS,
+  isHeroFigure,
   portraitGesture,
   portraitGestures,
 } from "./portrait";
