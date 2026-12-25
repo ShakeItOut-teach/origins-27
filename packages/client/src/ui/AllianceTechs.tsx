@@ -2,22 +2,22 @@ import { allianceView } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { ALLIANCE_BRANCHES, ALLIANCE_TECH_IDS, BALANCE } from "@o27/data";
 import type { AllianceTechId, Order, TextKey } from "@o27/data";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import type { CSSProperties } from "react";
 import { chooseTech, gaugeParts, openingTech, techGauge } from "../game/donation";
-import { reducedMotion } from "../game/motion";
+import { sendLootHome } from "../game/lootFlight";
 import { techFact } from "../game/techText";
 import { countOf, fillText, formatCount, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { useGiven } from "../game/useGiven";
 import type { Gift } from "../game/useGiven";
-import { CreditFlight, flightPath } from "./CreditFlight";
-import type { FlightPath } from "./CreditFlight";
 import { DonationDay } from "./DonationDay";
 import { DonationPanel } from "./DonationPanel";
 import { LineFact } from "./LineFact";
 import { Voice } from "./Voice";
 import "./AllianceTechs.css";
+
+const CREDIT_GRAINS = 3;
 
 interface Shared {
   readonly state: PlayerState;
@@ -105,24 +105,20 @@ export function AllianceTechs(props: Shared & { readonly onOrder: (order: Order)
   const { state, lang, onOrder } = props;
   const [choice, setChoice] = useState(() => chooseTech(null, openingTech(state)));
   const { tech: picked, count: asked } = choice;
-  const [path, setPath] = useState<FlightPath | null>(null);
-  const credits = useRef<HTMLDivElement>(null);
   const { given, fresh, show } = useGiven();
   const shown = fresh ? given : null;
 
   const give = (gift: Gift, from: HTMLElement): void => {
     setChoice({ tech: picked, count: 1 });
     show({ ...gift, tech: picked });
-    const to = credits.current;
-    setPath(
-      to === null || reducedMotion()
-        ? null
-        : flightPath(from.getBoundingClientRect(), to.getBoundingClientRect()),
-    );
+    const { left, top, width, height } = from.getBoundingClientRect();
+    sendLootHome([
+      { kind: "credits", x: left + width / 2, y: top + height / 2, grains: CREDIT_GRAINS },
+    ]);
   };
   return (
     <div className="alliance-techs">
-      <DonationDay {...{ state, lang }} given={shown} target={credits} />
+      <DonationDay {...{ state, lang }} given={shown} />
       <TechList
         {...{ state, lang, picked }}
         onPick={(tech) => {
@@ -138,7 +134,6 @@ export function AllianceTechs(props: Shared & { readonly onOrder: (order: Order)
         }}
         onGive={give}
       />
-      {shown !== null && path !== null && <CreditFlight key={shown.key} path={path} />}
       {given !== null && (
         <Voice key={given.key}>
           {fillText(translate(lang, "alliance.give.done"), {

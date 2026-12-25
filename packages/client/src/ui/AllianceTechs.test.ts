@@ -168,7 +168,7 @@ describe("la page des recherches de l'alliance (ADR 0203)", () => {
     const given: Given = { ...lot, count: 17, tech, key: 1 };
     const after = gave(state, tech, 17);
     const day = renderToStaticMarkup(
-      createElement(DonationDay, { state: after, lang: "fr", given, target: { current: null } }),
+      createElement(DonationDay, { state: after, lang: "fr", given }),
     );
     expect(words(day)).toContain("−17");
     expect(words(day)).toContain("+1 700 +1 020");

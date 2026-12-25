@@ -5,6 +5,8 @@ import { isValidElement } from "react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mountLive } from "../game/liveHooks.fixture";
+import { onLootHome } from "../game/lootFlight";
+import type { LootLaunch } from "../game/lootFlight";
 import { readTokens } from "../game/tokenSheet.fixture";
 import { AllianceTechs } from "./AllianceTechs";
 
@@ -104,6 +106,21 @@ describe("la page des dons, au toucher (ADR 0203)", () => {
     expect(page.today()).toBe(5);
     page.press("donate-network", 1500);
     expect(page.today()).toBe(6);
+    page.close();
+  });
+
+  it("un don accepté envoie un envol de crédits depuis le bouton, un don refusé n'envoie rien", () => {
+    const flown: LootLaunch[] = [];
+    const stop = onLootHome((launches) => flown.push(...launches));
+    const refused = opened(false);
+    refused.press("donate-network");
+    expect(flown).toEqual([]);
+    refused.close();
+    const page = opened();
+    page.press("donate-network");
+    stop();
+    expect(flown).toEqual([{ kind: "credits", x: 170, y: 724, grains: 3 }]);
+    expect(page.part("counter-credits").children).toBeDefined();
     page.close();
   });
 

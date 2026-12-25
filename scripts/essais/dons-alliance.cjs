@@ -110,7 +110,7 @@ const measure = `(() => {
   const within = box(panel);
   const head = box(panel.querySelector(".donation-head"));
   for (const one of page.querySelectorAll("*")) {
-    if (one.closest("svg, .credit-flight, .voice-only") !== null || one.matches("input")) continue;
+    if (one.closest("svg, .voice-only") !== null || one.matches("input")) continue;
     const part = box(one);
     if (part.width === 0) continue;
     const limit = one.closest(".donation-panel") === null ? box(page) : within;

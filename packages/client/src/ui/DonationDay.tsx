@@ -1,7 +1,7 @@
 import { allianceToday, donationCost, donationsPerDay, givenToday } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import type { TextKey } from "@o27/data";
-import type { ReactNode, RefObject } from "react";
+import type { ReactNode } from "react";
 import { signed } from "../game/facts";
 import { shownResources } from "../game/priceIcons";
 import {
@@ -23,20 +23,21 @@ function Figure(props: {
   readonly word: string;
   readonly change: string | null;
   readonly gain?: boolean;
-  readonly target?: RefObject<HTMLDivElement | null>;
+  readonly counter?: string;
   readonly children: ReactNode;
 }) {
   const { change } = props;
   const look = change === null ? "" : props.gain === true ? " is-gain" : " is-change";
   return (
     <div
-      ref={props.target}
       className="donation-figure"
       role="img"
       aria-label={props.voice}
       data-testid={`donation-day-${props.id}`}
     >
-      <span className="donation-value">{props.children}</span>
+      <span className="donation-value" data-testid={props.counter}>
+        {props.children}
+      </span>
       <span className={`donation-word${look}`}>{change ?? props.word}</span>
     </div>
   );
@@ -46,7 +47,6 @@ export function DonationDay(props: {
   readonly state: PlayerState;
   readonly lang: Lang;
   readonly given: Given | null;
-  readonly target: RefObject<HTMLDivElement | null>;
 }) {
   const { state, lang, given } = props;
   const t = (key: TextKey): string => translate(lang, key);
@@ -96,7 +96,7 @@ export function DonationDay(props: {
         word={t("alliance.give.earned")}
         change={given === null ? null : signed(lang, given.credits)}
         gain
-        target={props.target}
+        counter="counter-credits"
       >
         <LineIcon name="credits" size={20} />
         {signed(lang, today.donationCredits)}

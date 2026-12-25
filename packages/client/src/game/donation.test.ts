@@ -12,7 +12,6 @@ import type { PlayerState } from "@o27/core";
 import { ALLIANCE_TECH_IDS, BALANCE, STAT_NAME_KEYS } from "@o27/data";
 import type { AllianceTechId } from "@o27/data";
 import { describe, expect, it } from "vitest";
-import { flightPath } from "../ui/CreditFlight";
 import { chooseTech, donationLegend, gainFacts, gaugeParts, techGauge } from "./donation";
 import { line } from "./facts";
 import { STAT_ICONS } from "./statFacts";
@@ -184,21 +183,5 @@ describe("la légende du panneau", () => {
     const seen = ids(state, other ?? "network");
     expect(seen).toContain("advise");
     expect(seen).not.toContain("officer");
-  });
-});
-
-describe("les crédits qui volent", () => {
-  const button = { left: 20, top: 700, width: 300, height: 48 };
-
-  it("partent du bouton et finissent sur le compte des crédits", () => {
-    const path = flightPath(button, { left: 240, top: 150, width: 60, height: 36 });
-    expect(path).not.toBeNull();
-    expect([(path?.x ?? 0) + (path?.dx ?? 0), (path?.y ?? 0) + (path?.dy ?? 0)]).toEqual([
-      240, 150,
-    ]);
-  });
-
-  it("rien ne vole vers un compte sorti de l'écran", () => {
-    expect(flightPath(button, { left: 240, top: -40, width: 60, height: 36 })).toBeNull();
   });
 });

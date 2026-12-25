@@ -472,7 +472,9 @@ vignette de 120 points (`public/heros/medaillon/`), sa planche la grande gravure
 - **Tout geste a une réponse** (demande du propriétaire, 27/11/2026 : « la vie et les retours »).
   Quand une ressource monte d'un coup (un toucher, un coffre, une récolte, un butin), des grains
   partent de l'endroit touché et volent jusqu'au compteur, qui sursaute. Le grain a le signe de
-  la ressource, au trait : hexagone, briques, grains. Un grain pour une miette, neuf au plus. La
+  la ressource, au trait : hexagone, briques, grains. Un grain pour une miette, neuf au plus. Les
+  crédits d'un don volent aussi, trois anneaux d'or, du bouton à leur compte, qui dit en vert ce qu'il
+  gagne (ADR 0203). La
   production, elle, monte sans bruit (`packages/client/src/ui/GainFlights.tsx`).
 - Un niveau qui change fait sursauter son étiquette, une fois.
 - **Le premier écran** d'une partie neuve est l'arrivée (ADR 0147), trois écrans d'un seul
