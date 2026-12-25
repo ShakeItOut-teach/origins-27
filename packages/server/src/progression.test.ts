@@ -16,11 +16,11 @@ function id(n: number): string {
 }
 
 /** Une partie du dixième jour, au palier 9, riche, posée en base telle que `shape` la veut. */
-async function ready(shape: (state: PlayerState) => PlayerState) {
+async function ready(shape: (state: PlayerState) => PlayerState, daysIn = 9) {
   const repo = createMemoryRepository();
   const deps: ServerDeps = {
     repo,
-    clock: () => START + 9 * DAY_MS + 60_000,
+    clock: () => START + daysIn * DAY_MS + 60_000,
     newSeed: () => 42,
     seasonStart: START,
     worldSeed: 27,
@@ -133,5 +133,27 @@ describe("la recherche des rangs passe par le serveur (lot 3)", () => {
       order: { type: "researchRank" },
     });
     expect(other).toMatchObject({ status: "done", outcome: { ok: false, error: "researching" } });
+  });
+
+  it("au jour 2, dès les rivaux : le Réticulum se bâtit et le niveau 2 se recherche (ADR 0200)", async () => {
+    const early = (state: PlayerState): PlayerState => ({ ...state, tier: 5 });
+    const bare = await ready(early, 1);
+    const build = { orderId: id(7), order: { type: "build", organelle: "reticulum" } };
+    const built = await handleOrder(bare.deps, ALICE, build);
+    expect(built).toMatchObject({ status: "done", outcome: { ok: true } });
+    const { deps } = await ready((state) => early(armed(state)), 1);
+    const body = { orderId: id(8), order: { type: "researchRank" } };
+    const started = await handleOrder(deps, ALICE, body);
+    expect(started).toMatchObject({ status: "done", outcome: { ok: true } });
+    if (started.status !== "done") throw new Error("réponse attendue");
+    expect(started.state).toMatchObject({ tier: 5, rankResearch: { rank: 2 } });
+    const drill = { orderId: id(9), order: { type: "drill", power: "fury" } };
+    expect(await handleOrder(deps, ALICE, drill)).toMatchObject({ outcome: { error: "locked" } });
+  });
+
+  it("avant les rivaux, le Réticulum et sa recherche restent fermés", async () => {
+    const { deps } = await ready((state) => ({ ...armed(state), tier: 4 }), 1);
+    const body = { orderId: id(10), order: { type: "researchRank" } };
+    expect(await handleOrder(deps, ALICE, body)).toMatchObject({ outcome: { error: "locked" } });
   });
 });

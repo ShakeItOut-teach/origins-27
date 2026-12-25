@@ -2,6 +2,8 @@
 import type { UpdateTextKey } from "../fr/updates";
 
 export const enUpdates = {
+  "update.strongerSooner":
+    "{organelle}: it can be built much sooner. Stronger daughter cells no longer wait for a date, only for your organelles, your resources and the time of their research.",
   "update.oceanAbove":
     "The ocean is seen from above: each rival and each deposit is at its true place. Tap a free spot to move there.",
   "update.threeMarches":
@@ -53,7 +55,7 @@ export const enUpdates = {
   "update.plasmidArrives":
     "New organelle: {organelle}. The higher its level, the cheaper a mutation.",
   "update.reticulumArrives":
-    "New organelle: {organelle}. It opens military research, and each level speeds up evolutions.",
+    "New organelle: {organelle}. It opens military research, and each level speeds up research.",
   "update.junctionsArrives":
     "New organelle: {organelle}, to change banners and get more help from your allies.",
   "update.missingPath":

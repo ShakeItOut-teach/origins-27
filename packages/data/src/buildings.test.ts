@@ -23,7 +23,7 @@ describe("les quatorze bâtiments (ADR 0104)", () => {
   it("quatre bâtiments s'ajoutent aux dix organites, à leur palier d'ouverture", () => {
     expect(ORGANELLE_IDS).toHaveLength(14);
     expect(BALANCE.organelles.plasmid.tier).toBe(4);
-    expect(BALANCE.organelles.reticulum.tier).toBe(8);
+    expect(BALANCE.organelles.reticulum.tier).toBe(elementTier("rank2Troops"));
     expect(BALANCE.organelles.symbiosome.tier).toBe(elementTier("heroes"));
     expect(BALANCE.organelles.junctions.tier).toBe(9);
   });
@@ -47,10 +47,10 @@ describe("les quatorze bâtiments (ADR 0104)", () => {
     expect(kinds.filter((kind) => kind === "embassy")).toHaveLength(1);
   });
 
-  it("la note du Réticulum dit qu'il accélère les évolutions (C-15)", () => {
+  it("la note du Réticulum dit qu'il accélère les recherches (C-15)", () => {
     expect(BALANCE.organelles.reticulum.effect.kind).toBe("research");
-    expect(frUpdates["update.reticulumArrives"]).toMatch(/accélère les évolutions/);
-    expect(enUpdates["update.reticulumArrives"]).toMatch(/speeds up evolutions/);
+    expect(frUpdates["update.reticulumArrives"]).toMatch(/accélère les recherches/);
+    expect(enUpdates["update.reticulumArrives"]).toMatch(/speeds up research/);
   });
 
   it.each([

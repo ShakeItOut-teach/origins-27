@@ -150,7 +150,6 @@ describe("palier 10 : les rangs supérieurs", () => {
     expect(troopShown(open, "tardigrade")).toBe(true);
     // Les gènes ne comptent plus : sans aucun, le rang acquis suffit.
     expect(troopShown({ ...player(13, []), troopRank: 3 }, "rotifer")).toBe(true);
-    // Le rang acquis, la date n'y fait rien : dès le jour 5 (palier 8).
     expect(troopShown({ ...player(5, predation), troopRank: 3 }, "rotifer")).toBe(true);
     const born = applyOrder(open, { type: "trainTroop", troop: "rotifer", count: 2 }, open.now);
     expect(born.ok).toBe(true);

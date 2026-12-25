@@ -197,6 +197,11 @@ export const TUTORIALS: readonly Tutorial[] = z.array(TutorialSchema).parse([
   },
   { id: "Night", ui: ["protections"], steps: [at("defense"), touch("nightSet")] },
   { id: "Report", ui: [], chapter: 5, steps: [at("reports")] },
+  {
+    id: "RankTwo",
+    ui: ["rank2Troops"],
+    steps: [at("researchTroops"), touch("rankResearch", "sheetAction", "rankMissing")],
+  },
   { id: "Ocean", ui: ["worldMap"], steps: [at("map"), touch("worldOpen", "cutBack")] },
   {
     id: "Deposit",
@@ -223,14 +228,6 @@ export const TUTORIALS: readonly Tutorial[] = z.array(TutorialSchema).parse([
     steps: [at("researchCell"), touch("express", "sheetAction", "missingOrganelle", "evolution")],
   },
   { id: "Genes", ui: ["genome"], steps: [at("researchGenes")] },
-  {
-    id: "RankTwo",
-    ui: ["rank2Troops"],
-    // Le niveau se recherche au Réticulum (lot 3) : sans ses organites, le refus du bloc des
-    // niveaux les nomme, chacun en lien vers sa fiche, qui le monte ; puis le bouton s'allume.
-    // Pas le refus de la fiche d'un pouvoir, juste au-dessus : son propre repère.
-    steps: [at("researchTroops"), touch("rankResearch", "sheetAction", "rankMissing")],
-  },
   {
     id: "Drill",
     ui: ["militaryResearch"],

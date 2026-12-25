@@ -5,7 +5,7 @@
 import { ZONE_COUNT, capacity, orderTier, plannedLevel, rankResearchOffer } from "@o27/core";
 import type { OrderResult, OrganelleNeed, PlayerState } from "@o27/core";
 import { BALANCE, RESOURCE_IDS } from "@o27/data";
-import type { OrganelleId, TroopId } from "@o27/data";
+import type { BoostTarget, OrganelleId, TroopId } from "@o27/data";
 
 const MICRO = 1_000_000;
 
@@ -76,6 +76,18 @@ export function rankResearchReady(state: PlayerState): boolean {
   if (state.tier < orderTier("researchRank") || state.organelles.reticulum === 0) return false;
   const offer = rankResearchOffer(state);
   return state.rankResearch === null && offer.blocked === null && affordable(state, offer.cost);
+}
+
+const LONG_RESEARCH_MS = 20 * 60_000;
+const WORTH_BOOSTING_MS = 8 * 60_000;
+
+export function boostTarget(state: PlayerState, now: number): BoostTarget | null {
+  if (state.boosts <= 0) return null;
+  const research = (state.research?.endsAt ?? now) - now;
+  const construction = (state.construction?.endsAt ?? now) - now;
+  if (research > LONG_RESEARCH_MS) return "research";
+  if (construction > WORTH_BOOSTING_MS) return "construction";
+  return research > WORTH_BOOSTING_MS ? "research" : null;
 }
 
 export function affordable(state: PlayerState, cost: Readonly<Record<string, number>>): boolean {

@@ -103,7 +103,7 @@ export const ORGANELLES = {
   // Le laboratoire : la recherche militaire. Chaque niveau au-delà du premier accélère les
   // recherches qui prennent du temps (le pourcentage qu’avait le Noyau).
   reticulum: {
-    tier: 8,
+    tier: 5,
     buildCost: { sugar: 180, bricks: 480 },
     buildSeconds: 150,
     upgradeBricks: 480,

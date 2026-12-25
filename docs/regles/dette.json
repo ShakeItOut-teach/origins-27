@@ -1,7 +1,7 @@
 {
   "ecarts": {
     "C-03/chemins": {
-      "packages/bots/src/human.ts › act": 25,
+      "packages/bots/src/human.ts › act": 21,
       "packages/bots/src/human.ts › build": 3,
       "packages/bots/src/human.ts › simulateHuman": 1,
       "packages/bots/src/human.ts › sortie": 3,
@@ -21,7 +21,7 @@
       "packages/core/src/player.ts": 90
     },
     "C-03/fonction": {
-      "packages/bots/src/human.ts › simulateHuman": 233,
+      "packages/bots/src/human.ts › simulateHuman": 228,
       "packages/bots/src/simulate.ts › simulate": 132,
       "packages/client/src/App.tsx › App": 346,
       "packages/client/src/cell/draw.ts › drawScene": 380,
@@ -62,7 +62,7 @@
       "packages/bots/src/first-session.ts": 50,
       "packages/bots/src/genes.test.ts": 2,
       "packages/bots/src/genes.ts": 13,
-      "packages/bots/src/habits.test.ts": 3,
+      "packages/bots/src/habits.test.ts": 2,
       "packages/bots/src/habits.ts": 28,
       "packages/bots/src/hero-chances.test.ts": 2,
       "packages/bots/src/hero-chances.ts": 29,
@@ -877,7 +877,7 @@
       "packages/core/src/gazette.ts": 20,
       "packages/core/src/gene-grid.test.ts": 5,
       "packages/core/src/gene-grid.ts": 34,
-      "packages/core/src/genes.test.ts": 8,
+      "packages/core/src/genes.test.ts": 7,
       "packages/core/src/genes.ts": 8,
       "packages/core/src/hall-of-fame.test.ts": 4,
       "packages/core/src/hall-of-fame.ts": 18,
@@ -975,7 +975,7 @@
       "packages/core/src/stats-upkeep.test.ts": 15,
       "packages/core/src/stats.ts": 121,
       "packages/core/src/storage.test.ts": 9,
-      "packages/core/src/tier10.test.ts": 18,
+      "packages/core/src/tier10.test.ts": 17,
       "packages/core/src/tier11.test.ts": 10,
       "packages/core/src/tier12.test.ts": 13,
       "packages/core/src/tournament-api.ts": 5,
@@ -996,7 +996,7 @@
       "packages/core/src/tournament.ts": 48,
       "packages/core/src/troop-force.test.ts": 5,
       "packages/core/src/troop-force.ts": 9,
-      "packages/core/src/troop-ranks.test.ts": 12,
+      "packages/core/src/troop-ranks.test.ts": 5,
       "packages/core/src/troop-ranks.ts": 18,
       "packages/core/src/tutorials.test.ts": 1,
       "packages/core/src/tutorials.ts": 8,
@@ -1125,7 +1125,7 @@
       "packages/data/src/tournament.ts": 26,
       "packages/data/src/troops.ts": 28,
       "packages/data/src/tutorials.test.ts": 2,
-      "packages/data/src/tutorials.ts": 52,
+      "packages/data/src/tutorials.ts": 49,
       "packages/data/src/unlocks.ts": 36,
       "packages/data/src/updates.test.ts": 1,
       "packages/data/src/updates.ts": 17,
