@@ -95,6 +95,7 @@ describe("/etat", () => {
       "etats_joueur",
       "prendre_place",
       "monde_de",
+      "saisons",
       "lire_foule_du_monde",
       "lire_palmares",
       "enregistrer",

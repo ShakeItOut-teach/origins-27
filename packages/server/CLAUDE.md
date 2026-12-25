@@ -72,6 +72,10 @@ Le serveur fait foi. Il reçoit des ordres, appelle `core`, écrit en base.
   VAPID (RFC 8292), écrits à la main sur `crypto.subtle`, branché par la fonction.
 - `sortieMeasure.ts` : la mesure des sorties (règle C-17, ADR 0161) — à chaque départ accepté, combien
   de sorties sont dehors (`noter_gestes`, noms `SORTIE_GESTURES` que le client ne peut pas envoyer).
+- `apexTitle.ts` : le titre d'APEX (ADR 0187) — la lignée de la planche du joueur pour la saison juste
+  avant, lue à la naissance de sa partie, puis à ses visites tant qu'elle n'est pas connue. Sans
+  lignée, il ne conclut « aucun » qu'une fois la saison d'avant finie depuis 30 jours : avant, elle
+  peut encore se figer. Une panne va au journal et ne coûte jamais la visite.
 - `landMeasure.ts` : la mesure de la terre ferme (règle C-17, ADR 0115) — après un ordre accepté
   d'un APEX, les rangs 21 lancés et les récoltes que les événements grossissent, en totaux par
   saison sans le joueur (`noter_terre`) ; un gardien les lit dans `/stats` (`statistiques_terre`).

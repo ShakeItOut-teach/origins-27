@@ -76,10 +76,7 @@ function setup(markKey?: string, signer: Signer = SIGNER) {
   const db = createFakeDb();
   const logs: unknown[] = [];
   let version = 0;
-  db.table("saisons", () => ({
-    data: { id: 1, debut: new Date(START).toISOString(), graine: 27 },
-    error: null,
-  }));
+  db.seasons(() => [{ id: 1, debut: new Date(START).toISOString(), graine: 27 }]);
   db.table("etats_joueur", () => ({ data: null, error: null }));
   db.table("ordres", () => ({ data: null, error: null }));
   db.answer("prendre_jeton", () => true);

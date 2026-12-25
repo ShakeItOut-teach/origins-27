@@ -26,6 +26,7 @@
 import { SERVER_ROUTES } from "@o27/data";
 import type { ServerRoute } from "@o27/data";
 import { handleDelete, handleMuseum, handleResume } from "./account";
+import { readApexTitle } from "./apexTitle";
 import { journalOf, readAccount } from "./db";
 import type { AuthClient, DbClient } from "./db";
 import { json, preflight, serverError, STATUS } from "./http";
@@ -158,6 +159,7 @@ function playing(run: (game: PlayDeps, visit: Visit) => Promise<GameResponse>): 
       // La foule du monde du joueur de la visite, jamais celle d'un autre monde.
       crowd: () => visit.crowd.read(season.id, visit.playerId),
       crowdOfWorld: (world) => visit.crowd.tryWorld(season.id, world),
+      apexTitle: (playerId) => readApexTitle(deps, season.start, playerId),
     };
     try {
       return await run(game, visit);

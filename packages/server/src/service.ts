@@ -15,10 +15,12 @@ import {
   settleNewborn,
   stampPresence,
   summarizeAbsence,
+  withApexTitle,
   withCrowd,
 } from "@o27/core";
 import type {
   AbsenceSummary,
+  ApexTitle,
   Crowd,
   GameEvent,
   OrderErrorCode,
@@ -83,6 +85,7 @@ export interface ServerDeps {
    * organismes simulés.
    */
   readonly crowd?: () => Promise<Crowd>;
+  readonly apexTitle?: (playerId: string) => Promise<ApexTitle | null>;
   /** La file des combats entre humains. Sans elle, on n'attaque ni n'espionne un humain. */
   readonly war?: WarRepository;
   /** Chefs, votes et guerres des bannières. Sans elle, rien n'est gardé. */
@@ -129,12 +132,21 @@ async function loadOrCreate(
   deps: ServerDeps,
   playerId: string,
   now: number,
+  visit: boolean,
 ): Promise<Loaded | null> {
   const loaded = await loadOrCreateAlone(deps, playerId, now);
-  if (loaded === null || deps.crowd === undefined) return loaded;
+  if (loaded === null) return null;
+  const born = loaded.version === 0;
+  const unread = loaded.state.apexTitle === null && now < seasonEndsAt(loaded.state);
+  const [crowd, title] = await Promise.all([
+    deps.crowd?.(),
+    unread && (visit || born) ? deps.apexTitle?.(playerId) : null,
+  ]);
+  const titled = title ? withApexTitle(loaded.state, title) : loaded.state;
+  if (crowd === undefined) return { ...loaded, state: titled };
   // Le moteur calcule avec les autres humains : classements, concours, océan.
-  const state = withCrowd(loaded.state, await deps.crowd());
-  return { ...loaded, state: loaded.version === 0 ? settleNewborn(state) : state };
+  const state = withCrowd(titled, crowd);
+  return { ...loaded, state: born ? settleNewborn(state) : state };
 }
 
 async function loadOrCreateAlone(
@@ -199,7 +211,7 @@ export async function handleOrder(
   for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt += 1) {
     const clock = deps.clock();
     if (clock < deps.seasonStart) return { status: "closed" };
-    const loaded = await loadOrCreate(deps, playerId, clock);
+    const loaded = await loadOrCreate(deps, playerId, clock, false);
     if (loaded === null) return { status: "closed" };
 
     const already = await deps.repo.findOutcome(playerId, orderId);
@@ -243,7 +255,7 @@ export async function handleState(deps: ServerDeps, playerId: string): Promise<S
   for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt += 1) {
     const clock = deps.clock();
     if (clock < deps.seasonStart) return { status: "closed" };
-    const loaded = await loadOrCreate(deps, playerId, clock);
+    const loaded = await loadOrCreate(deps, playerId, clock, true);
     if (loaded === null) return { status: "closed" };
     // Après la fermeture, le moteur rend la partie figée à la fin, à chaque visite.
     const now = Math.max(clock, loaded.state.now);

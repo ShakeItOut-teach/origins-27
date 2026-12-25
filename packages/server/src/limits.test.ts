@@ -23,7 +23,7 @@ function setup() {
   const time = { now: NOW };
   const logs: unknown[] = [];
   const reads = { body: 0 };
-  db.table("saisons", () => ({ data: SEASON, error: null }));
+  db.seasons(() => [SEASON]);
   const auth = createFakeAuth(db.calls, {
     JETON: { id: "joueur-1", is_anonymous: true },
     AUTRE: { id: "joueur-2", is_anonymous: true },

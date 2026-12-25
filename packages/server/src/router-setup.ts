@@ -4,7 +4,7 @@
  */
 import { DAY_MS } from "@o27/core";
 import { createFakeAuth, createFakeDb } from "./fake-db";
-import type { FakeDb } from "./fake-db";
+import type { FakeDb, SeasonRow } from "./fake-db";
 import { createGame } from "./router";
 
 export const START = Date.UTC(2027, 0, 1);
@@ -94,6 +94,20 @@ function answerTheRest(db: FakeDb, worlds: ReadonlyMap<string, number>): void {
   db.answer("regler_attaque", () => true);
 }
 
+function answerThePast(db: FakeDb) {
+  const seasons: SeasonRow[] = [SEASON];
+  const plates = new Map<string, unknown>();
+  db.seasons(() => seasons);
+  db.table("planches", ({ joueur, saison }) => {
+    const planche = plates.get(`${String(joueur)}/${String(saison)}`);
+    return { data: planche === undefined ? null : { planche }, error: null };
+  });
+  const noSeason = () => {
+    seasons.length = 0;
+  };
+  return { seasons, plates, noSeason };
+}
+
 /** Une fausse base qui se comporte comme la vraie pour une partie : versions, ordres, places. */
 export function setup() {
   const db = createFakeDb();
@@ -103,11 +117,10 @@ export function setup() {
   const states = new Map<string, { etat: unknown; version: number }>();
   const outcomes = new Map<string, unknown>();
   let slots = 0;
-  let season: unknown = SEASON;
+  const past = answerThePast(db);
   /** Le monde de chaque joueur, tel que la base le dit ; le monde 1 par défaut. */
   const worlds = new Map<string, number>();
 
-  db.table("saisons", () => ({ data: season, error: null }));
   db.table("etats_joueur", ({ joueur }) => {
     const wanted: readonly unknown[] = Array.isArray(joueur) ? joueur : [];
     const many = [...states].filter(([id]) => wanted.includes(id));
@@ -171,8 +184,5 @@ export function setup() {
     await Promise.all(waiting);
   };
   const names = () => db.calls.map((call) => call.name);
-  const noSeason = () => {
-    season = null;
-  };
-  return { db, auth, time, logs, waiting, states, worlds, post, send, settle, names, noSeason };
+  return { db, auth, time, logs, waiting, states, worlds, post, send, settle, names, ...past };
 }
