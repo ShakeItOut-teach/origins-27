@@ -82,7 +82,7 @@ import { CrisisSheet } from "./ui/SeasonSheets";
 import { SeasonDay } from "./ui/SeasonDay";
 import { TroopPanel } from "./ui/TroopPanel";
 import { HelpButton } from "./ui/HelpButton";
-import { GlyphButton } from "./ui/GlyphButton";
+import { AccountButton } from "./ui/AccountButton";
 import { TutorialLayer } from "./ui/TutorialLayer";
 import { Counters } from "./ui/Counters";
 import { ScreenNotes } from "./ui/ScreenNotes";
@@ -377,24 +377,24 @@ export function App({
             }}
           />
         )}
-        <GlyphButton
-          glyph="account"
-          name={t("account.open")}
-          className="account-open"
-          testId="account-open"
-          onClick={() => {
+        <AccountButton
+          {...{ store, lang }}
+          onOpen={() => {
             setAccountOpen(true);
           }}
         />
         {accountOpen && (
           <AccountSheet
-            account={account}
-            community={community}
-            installer={installer}
-            lang={lang}
+            {...{ account, community, installer, lang, onSwitchLang }}
             tier={state.tier}
+            play={{
+              store,
+              onGo: (tab, rubric) => {
+                setAccountOpen(false);
+                go(tab, rubric);
+              },
+            }}
             onDeleted={onAccountDeleted}
-            onSwitchLang={onSwitchLang}
             onWords={() => {
               setAccountOpen(false);
               setLexiconOpen(true);

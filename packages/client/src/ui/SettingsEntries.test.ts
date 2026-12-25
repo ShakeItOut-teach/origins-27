@@ -40,10 +40,17 @@ describe("la langue et les mots du jeu, dans « Ma partie » (retour du 13/12/
     expect(closed).not.toContain('data-testid="menu-words"');
   });
 
+  it("l'écran de jeu donne sa partie au Profil, et la fiche close n'en a pas (ADR 0191)", () => {
+    const app = read("../App.tsx");
+    expect(app).toContain("<AccountButton");
+    expect(app).toMatch(/<AccountSheet[^/]*play=\{\{/);
+    expect(read("./SeasonGate.tsx")).not.toContain("play=");
+  });
+
   it("l'écran de jeu n'a plus les boutons de langue et des mots en haut à droite", () => {
     const app = read("../App.tsx");
     expect(app).not.toContain('testId="lang"');
     expect(app).not.toContain('testId="lexicon-open"');
-    expect(read("./AccountSheet.tsx")).toContain("<SettingsEntries");
+    expect(read("./SettingsMenu.tsx")).toContain("<SettingsEntries");
   });
 });
