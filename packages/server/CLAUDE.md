@@ -86,8 +86,8 @@ Le serveur fait foi. Il reçoit des ordres, appelle `core`, écrit en base.
   n'empêche jamais d'entrer. L'arrivée est comptée par `play.ts` (`FRIEND_ARRIVAL_GESTURES`).
 - `friendsPage.ts` : `/amis` (ADR 0199) — `{}` la page (`lire_amis`, et un code la première fois : `donner_code_ami`), `{ regarder }` qui
   invite (`regarder_code_ami`), `{ finir }` (`finir_ami`, toujours la même réponse), `{ vues }` (`voir_nouvelles_ami`, jusqu'au numéro donné). Avant
-  le palier de l'élément `friends`, la page est vide et seul `{ regarder }` répond. D'un ami, une liste
-  fermée : la place seulement dans le même océan, la zone seulement si la carte est ouverte à qui regarde. La purge des nouvelles
+  le palier de l'élément `friends`, la page est vide, `{ finir }` et `{ vues }` répondent comme d'habitude mais ne changent rien ;
+  `{ regarder }` reste ouvert à tous. D'un ami, une liste fermée : la place seulement dans le même océan, la zone seulement si la carte est ouverte à qui regarde. La purge des nouvelles
   (`purger_nouvelles_ami`) suit celle des sanctions.
 - `apexTitle.ts` : le titre d'APEX (ADR 0187) — la lignée de la planche du joueur pour la saison juste
   avant, ou « aucun », lu à la naissance de sa partie, puis à une visite suivante si la lecture a
