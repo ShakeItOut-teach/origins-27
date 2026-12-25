@@ -225,7 +225,7 @@ const ringApart = `(() => {
   if (range?.dataset.testid !== "slider-range") return false;
   const box = (element) => element.getBoundingClientRect();
   const line = range.closest(".troop-slider");
-  const track = line.querySelector(".troop-slider-track");
+  const track = line.querySelector(".slider-track");
   if (getComputedStyle(track).outlineStyle !== "solid") return false;
   const ring = box(track);
   return [".troop-slider-name", ".troop-slider-value", ".troop-slider-figure"].every((name) => {

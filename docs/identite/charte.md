@@ -206,9 +206,10 @@ descend quand la tête dit une raison ou qu'un chantier avance (accepté par le 
 téléphone ouvert, le panneau se pose dessus. Les totaux de l'armée sont derrière le « ? », qui dit
 aussi la vitesse des naissances (ADR 0188) et ce que veut dire chaque signe.
 
-**Le curseur d'un nombre** (`ui/TroopSlider.tsx`) : une piste de 4 px, pleine en blanc jusqu'au pouce,
-un pouce rond et blanc de 28 px (24 sur une ligne) dans une bande de 44 px au moins ; à côté, le même
-nombre se tape. Glisser vers le haut ou le bas fait défiler la page.
+**Le curseur d'un nombre** (`ui/SliderTrack.tsx`) : une piste de 4 px, pleine en blanc jusqu'au
+pouce, un pouce rond et blanc de 28 px (24 sur une ligne) dans une bande de 44 px au moins. Glisser vers
+le haut ou le bas fait défiler la page. À côté, le même nombre se tape (`ui/TroopSlider.tsx`), ou « Max »
+va au plus grand (`ui/DonationSlider.tsx`, les dons, ADR 0203).
 
 **L'envoi d'un groupe** (`ui/SendSheet.tsx`, `ui/SendDock.tsx`, ADR 0174) : la même fiche pour une
 proie, un rival ou un renfort. En tête, l'image, le nom et une ligne de chiffres ; puis « Tout »,

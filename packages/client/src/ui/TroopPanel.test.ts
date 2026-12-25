@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { readSheet, ruleOf } from "../game/tokenSheet.fixture";
 
-const OWN = ["TroopTray", "TroopSlider", "TroopPanel", "TroopStage", "ArmyPicker", "BirthQueue"];
+const OWN = [
+  ...["TroopTray", "TroopSlider", "SliderTrack", "TroopPanel", "TroopStage"],
+  ...["ArmyPicker", "BirthQueue"],
+];
 const read = (name: string): string => readSheet(`../ui/${name}.css`);
 const css = OWN.map(read).join("\n");
 const rule = (selector: string): string => ruleOf(css, selector);
@@ -215,8 +218,8 @@ describe("le nombre qu'on tape", () => {
   });
 
   it("glisser vers le haut sur le curseur fait défiler, sans changer le nombre", () => {
-    expect(rule(".troop-slider-range")).toContain("touch-action: pan-y;");
-    expect(read("TroopSlider")).toContain("z-index: var(--layer-slider-range);");
+    expect(rule(".slider-track-range")).toContain("touch-action: pan-y;");
+    expect(read("SliderTrack")).toContain("z-index: var(--layer-slider-range);");
   });
 
   it("le panneau garde le contour du focus, sauf juste après un envoi au clavier de l'écran (F-11)", () => {
