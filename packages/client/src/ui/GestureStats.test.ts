@@ -40,7 +40,7 @@ describe("les photos de profil sur l'écran du gardien (ADR 0187)", () => {
   });
 });
 
-describe("les arrivées par un lien d'ami sur l'écran du gardien (ADR 0199)", () => {
+describe("les arrivées par un lien d'ami sur l'écran du gardien", () => {
   it("les six totaux ont leur nom, chacun le sien, dans les deux langues", () => {
     const names = FRIEND_ARRIVALS.map((arrival) => FRIEND_ARRIVAL_GESTURES[arrival]);
     const html = drawn(names.map((name, i) => [name, 101 + i]));
