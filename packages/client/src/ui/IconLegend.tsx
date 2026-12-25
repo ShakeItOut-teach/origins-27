@@ -36,11 +36,11 @@ export function LegendButton(props: {
   );
 }
 
-/** Chaque icône de l'écran, et ce qu'elle veut dire ; dessous, ce qui reste à expliquer. */
 export function IconLegend(props: {
   readonly legend: ReturnType<typeof useLegend>;
   readonly label: string;
   readonly entries: readonly LegendEntry[];
+  readonly lead?: ReactNode;
   readonly children?: ReactNode;
 }) {
   const { legend } = props;
@@ -55,7 +55,8 @@ export function IconLegend(props: {
       tabIndex={-1}
       data-testid="legend"
     >
-      <ul className="legend-list">
+      {props.lead}
+      <ul className="legend-list" data-testid="legend-entries">
         {props.entries.map((entry) => (
           <li key={entry.id} data-legend={entry.id}>
             <span className="legend-icon" aria-hidden="true">

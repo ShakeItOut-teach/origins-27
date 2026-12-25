@@ -6,6 +6,7 @@ Mise à jour du 24/12/2026 : la partie 10 (l'ami) est reprise et changée par
 `2026-12-24-amis-et-photo-de-profil-design.md` et l'ADR 0186 : 30 amis au lieu de 4. Les places
 501 à 510 (partie 13, question 2) y sont confirmées par le propriétaire et conçues. Depuis le 25/12/2026,
 deux joueurs du même océan peuvent aussi devenir amis en cours de saison (10.3 le laissait ouvert).
+Le 25/12/2026 aussi, « 21 oui ils restent amis » : les liens ne s'effacent plus avec la saison (parties 11 et 15, tâche 6).
 
 Cette spécification réunit ce que le propriétaire a décidé, du 01 au 03/12/2026, sur huit
 sujets : le « stock » à ouvrir ; son point rouge et l'effet de l'objet qui part vers lui ; les

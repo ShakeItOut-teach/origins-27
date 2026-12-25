@@ -51,7 +51,10 @@ export function legendHandlers(ways: LegendWays): {
  * `gesture`, obligatoire : le geste compté à chaque ouverture (C-17) ; un « ? » muet ne compile
  * pas. La logique est dans `legendHandlers`.
  */
-export function useLegend(gesture: Gesture): {
+export function useLegend(
+  gesture: Gesture,
+  subject?: string,
+): {
   readonly open: boolean;
   readonly toggle: () => void;
   readonly id: string;
@@ -59,6 +62,11 @@ export function useLegend(gesture: Gesture): {
   readonly panel: RefObject<HTMLDivElement | null>;
 } {
   const [open, setOpen] = useState(false);
+  const [about, setAbout] = useState(subject);
+  if (about !== subject) {
+    setAbout(subject);
+    setOpen(false);
+  }
   const id = useId();
   const button = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);

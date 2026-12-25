@@ -1,4 +1,4 @@
-import { DAY_MS, createPlayer, heroPercent, modifierPercent, newHeroes } from "@o27/core";
+import { DAY_MS, createPlayer, heroPercent, modifierPercent, newHeroes, travelMs } from "@o27/core";
 import type { OwnedHero, PlayerState } from "@o27/core";
 import { BALANCE, EVOLUTION_BRANCHES, EVOLUTION_IDS, HEROES } from "@o27/data";
 import type { EvolutionId } from "@o27/data";
@@ -231,6 +231,18 @@ describe("le gain réel sur les trajets, la part du héros après le plancher (T
   it("sans héros de mouvement, Courant porteur renforce le héros à venir : pas de plancher", () => {
     const state = { ...swimmer(grown, { current: 12 }), heroes: newHeroes() };
     expect(evolutionSteps(state, "current").floor).toBe(false);
+  });
+
+  it("Nage rapide : pas de plancher tant que le trajet raccourcit", () => {
+    const base = swimmer({ level: 1, stars: 0, experience: 0 }, { pursuit: 13 });
+    const organelles = { ...base.organelles, nucleus: 14, plasmid: 14, cilia: 10 };
+    const state = { ...base, organelles };
+    const after = { ...state, evolutions: { ...state.evolutions, pursuit: 14 } };
+    expect(travelMs(after, 3_600_000)).toBeLessThan(travelMs(state, 3_600_000));
+    const { now, next, floor } = evolutionSteps(state, "pursuit");
+    expect(floor).toBe(false);
+    expect(next).toBeLessThan(now);
+    expect(evolutionEffect(state, "fr", "pursuit")).toMatch(/−\d+,\d % → −\d+,\d %$/);
   });
 
   it("Nage rapide passé le plancher, le héros en place : la fiche dit le plancher, sans flèche", () => {

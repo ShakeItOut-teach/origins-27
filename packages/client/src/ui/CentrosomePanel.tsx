@@ -15,7 +15,7 @@ import type { Place } from "../game/tabs";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { isVisible } from "../game/unlock";
-import { useLegend } from "../game/useLegend";
+import type { useLegend } from "../game/useLegend";
 import { ArmyFolds } from "./ArmyFolds";
 import { BirthQueue } from "./BirthQueue";
 import { CentrosomeHelp } from "./CentrosomeHelp";
@@ -29,6 +29,7 @@ import "./TroopPanel.css";
 interface Props {
   readonly state: PlayerState;
   readonly lang: Lang;
+  readonly legend: ReturnType<typeof useLegend>;
   readonly onOrder: (order: Order) => void;
   readonly onResearch: () => void;
   readonly onOpen: (id: OrganelleId) => void;
@@ -38,13 +39,12 @@ interface Props {
 }
 
 export function CentrosomePanel(props: Props) {
-  const { state, lang, onOrder, onResearch, onOpen, onGo } = props;
+  const { state, lang, legend, onOrder, onResearch, onOpen, onGo } = props;
   const [last] = useState(() => readLastBirth(deviceShelf()));
   const [opened] = useState(() => armyView(state, last));
   const [chosen, setChosen] = useState(() => openingPick(state, last));
   const [touched, setTouched] = useState(false);
   const [asked, setAsked] = useState<Asked>(ONE_BIRTH);
-  const legend = useLegend("foldHelpCentrosome");
   const [oldOpen, setOldOpen] = useState(false);
   const fieldRef = useRef<HTMLInputElement>(null);
   const army = useMemo(() => keptArmy(opened, state), [opened, state]);
@@ -83,7 +83,7 @@ export function CentrosomePanel(props: Props) {
 
   return (
     <div className="troops" data-testid="troops">
-      <TroopSummary {...{ state, lang, legend, hunger }} />
+      <TroopSummary {...{ state, lang, hunger }} />
       <div className="troops-scroll" data-testid="troops-scroll">
         <CentrosomeHelp {...{ state, lang, legend, picked, hunger }} old={army.old} />
         {tiles.front}

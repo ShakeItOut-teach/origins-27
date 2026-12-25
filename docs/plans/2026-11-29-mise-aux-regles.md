@@ -164,7 +164,8 @@ voient l'un de l'autre pendant la saison reste ouvert (un classement de toute la
 exemple) ; à la fin, le podium est celui de tout le serveur (ADR 0024). Restent ouverts
 aussi : la façon de répartir les joueurs ; un classement de toute la saison en plus de celui
 du monde (une lecture possible de son « classement du server + un classement saison », ADR 0025) ; dire ou non, au Muséum, de quel monde venait l'espèce ; changer de monde pour
-rejoindre un ami (il veut une « possibilité de jouer entre amis », ADR 0025) ; redonner la place d'un compte supprimé. Rien de cela
+rejoindre un ami (il veut une « possibilité de jouer entre amis », ADR 0025) ; redonner la place d'un compte supprimé à un joueur venu sans lien (à
+un ami invité : oui, 25/12/2026, ADR 0186). Rien de cela
 ne se voit tant qu'un seul monde est ouvert.
 
 **Le serveur ferme le jour 28, et un podium s'affiche** (30/11/2026, ADR 0023). Réponse du
@@ -1262,7 +1263,8 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
   d'écart ce n'est pas grave. ce ne sont pas des tricheurs ce sont juste des amis qui jouent
   ensemble » (ADR 0061, avec notre lecture de ces 20 %).
 - **Attend :** la liste d'amis (ADR 0186, branche `amis-donnees`) pour le signal des amis (R-142g),
-  que construit la branche `amis-triche` ; le propriétaire,
+  que construit la branche `amis-triche` ; entre amis, l'ami pillé reçoit un avertissement à lui, rien de plus en attendant la
+  réponse du propriétaire, et R-142e comme R-142f le laissent de côté (ADR 0186, point 6) ; le propriétaire,
   qui retire le droit de gardien de la partie de test à la fin des vérifications de R-142
   (ADR 0055, section 4). Le reste n'attend rien.
 - **Écarts couverts :** aucun des rapports — décision du propriétaire

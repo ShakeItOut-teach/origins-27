@@ -202,8 +202,9 @@ membrane) et sa défense (l'écu de la rubrique Défense), la proie qu'elle frap
 d'une cellule à l'autre ni d'un état à l'autre ; clavier du téléphone ouvert, il se pose dessus, plus
 petit. Ouvert, un niveau fermé montre ses silhouettes grises sur un fond levé cerclé de pointillés
 (G-07, G-12), chacune sous son cadenas, sans ce qu'elle vaut ; dessous, ce qui manque pour l'ouvrir.
-Le « ? », à côté de la croix, dit ce que veut dire chaque signe montré, et le rôle du Centrosome et de
-la cellule fille choisie.
+Le « ? », sous le nom et à droite du niveau comme sur toutes les fiches d'organite, dit d'abord la
+vitesse des naissances d'aujourd'hui et du niveau suivant (ADR 0188), puis ce que veut dire chaque
+signe montré, et le rôle du Centrosome et de la cellule fille choisie.
 
 **Le curseur d'un nombre** (`ui/TroopSlider.tsx`) : une piste de 4 px, pleine en blanc jusqu'au pouce,
 un pouce rond et blanc de 28 px (24 sur une ligne) dans une bande de 44 px au moins ; à côté, le même
@@ -720,8 +721,10 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   butin », « Sans héros », « Sans cellules filles », un détail qui n'a pas été gardé). Chaque fait
   garde sa phrase entière pour les lecteurs d'écran (`aria-label`), jamais affichée. Un « ? »
   discret, bouton icône, ouvre sur place la légende de toutes les icônes de l'écran, et d'aucune
-  autre ; ce n'est pas une fenêtre de plus (G-18) : Échap la referme et rend le focus au « ? ». Les
-  icônes sont celles de `ui/LineIcon.tsx` et les gravures du monde (cellules filles, Paroi) ; une
+  autre. Une exception : le « ? » de la fiche d'un organite commence par ce que l'organite donne
+  aujourd'hui et au niveau suivant (ADR 0188 ; propriétaire, 24/12/2026 : « Gardons le "?" Pour avoir
+  ce genre d'informations »). La légende n'est pas une fenêtre de plus (G-18) : Échap la referme
+  et rend le focus au « ? ». Les icônes sont celles de `ui/LineIcon.tsx` et les gravures du monde (cellules filles, Paroi) ; une
   icône d'interface n'est jamais posée dans le monde (G-01). Rien ne disparaît : chaque chiffre
   d'avant reste. « En règle générale » : les autres écrans y viendront avec le lot qui les refait.
   — _Machine (`game/facts.test.ts`, pour l'espionnage et les gains, et `game/battleWhy.test.ts`, pour

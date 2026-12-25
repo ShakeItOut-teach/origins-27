@@ -8,7 +8,7 @@ import type { Lang } from "../game/text";
 import type { NextStep as NextStepNow } from "./NextStep";
 import type { NucleusMenu as NucleusMenuNow } from "./NucleusMenu";
 import { OnDemand } from "./OnDemand";
-import type { SheetLegend as SheetLegendNow } from "./SheetLegend";
+import type { SheetHelp as SheetHelpNow, SheetLegend as SheetLegendNow } from "./SheetLegend";
 import { SheetRefusal } from "./SheetRefusal";
 import type { SheetWorks as SheetWorksNow } from "./SheetWorks";
 import type { SlideLayer as SlideLayerNow } from "./SlideLayer";
@@ -23,6 +23,8 @@ const nucleusMenu = createPart(() => import("./NucleusMenu").then((module) => mo
 const buildQueue = createPart(() => import("./BuildQueue").then((module) => module.BuildQueue));
 const nextStep = createPart(() => import("./NextStep").then((module) => module.NextStep));
 const cellLegend = createPart(() => import("./CellLegend").then((module) => module.CellLegend));
+
+const sheetHelp = createPart(() => import("./SheetLegend").then((module) => module.SheetHelp));
 
 const sheetLegend = createPart(() => import("./SheetLegend").then((module) => module.SheetLegend));
 
@@ -99,7 +101,10 @@ export function CellLegend(props: ComponentProps<typeof CellLegendNow>) {
   return <OnDemand part={cellLegend} props={props} still={nothing} />;
 }
 
-/** Le « ? » de la fiche d’un organite et sa légende (G-60). */
+export function SheetHelp(props: ComponentProps<typeof SheetHelpNow>) {
+  return <OnDemand part={sheetHelp} props={props} still={nothing} />;
+}
+
 export function SheetLegend(props: ComponentProps<typeof SheetLegendNow>) {
   return <OnDemand part={sheetLegend} props={props} still={nothing} />;
 }
