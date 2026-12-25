@@ -165,7 +165,7 @@
       "packages/client/src/game/crash.ts": 14,
       "packages/client/src/game/cutIcons.ts": 12,
       "packages/client/src/game/cutTargets.test.ts": 3,
-      "packages/client/src/game/cutTargets.ts": 18,
+      "packages/client/src/game/cutTargets.ts": 13,
       "packages/client/src/game/cutText.ts": 18,
       "packages/client/src/game/dialogFocus.test.ts": 9,
       "packages/client/src/game/dialogFocus.ts": 24,

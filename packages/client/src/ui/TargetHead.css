@@ -6,7 +6,7 @@
   margin-bottom: var(--space-3);
 }
 
-.target-head img {
+.target-head .cut-art {
   width: 132px;
   height: 132px;
   object-fit: contain;

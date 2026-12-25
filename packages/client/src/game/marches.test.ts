@@ -4,7 +4,6 @@ import {
   oceanRivals,
   partyOf,
   recallOrder,
-  rivalFace,
   sortieAt,
   sortieSlots,
 } from "@o27/core";
@@ -18,6 +17,7 @@ import { cutTargets, targetById } from "./cutTargets";
 import type { CutShow } from "./cutTargets";
 import { cutTrips } from "./cutTrips";
 import { legendOf, line } from "./facts";
+import { playerLook } from "./playerLook";
 import {
   LEADER,
   PARTY,
@@ -206,12 +206,10 @@ describe("mes marches : toutes les sorties en cours, dites une à une (ADR 0161)
       const chasing = sent(home, raid(0));
       const sorties = chasing.sorties.map((out) => ({ ...out, rival }));
       const [row] = marches({ ...chasing, sorties }, SHOW, "fr");
-      expect(row?.art).toMatch(
-        (rivalFace(home, rival)?.hue ?? 0) % 2 === 0 ? /rival-a/ : /rival-b/,
-      );
+      expect(row?.art).toEqual(playerLook(home, rival));
       return row?.art;
     });
-    expect(new Set(arts).size).toBe(2);
+    expect(new Set(arts).size).toBe(arts.length);
   });
 
   it("ce qui reste : le nombre au singulier, au pluriel, puis quand revient la prochaine", () => {

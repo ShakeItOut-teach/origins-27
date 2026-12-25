@@ -1,15 +1,16 @@
-import { isPlayerId, recallOrder, rivalFace, sortieSlots, sortieTo, sortieViews } from "@o27/core";
+import { isPlayerId, recallOrder, sortieSlots, sortieTo, sortieViews } from "@o27/core";
 import type { PlayerState, Sortie, SortieView } from "@o27/core";
 import type { Order } from "@o27/data";
 import { ICON_NAMES, namesAt } from "./cutIcons";
 import type { TripIcon } from "./cutText";
 import { marchStatus } from "./cutText";
-import { depositArt, predatorArt, preyArt, rivalArt, targetName } from "./cutTargets";
-import type { CutSide, CutTarget } from "./cutTargets";
+import { depositArt, predatorArt, preyArt, targetName } from "./cutTargets";
+import type { CutSide, CutTarget, TargetArt } from "./cutTargets";
 import { MARCH_PHASES } from "./cutTrips";
 import type { MarchPhase } from "./cutTrips";
 import { line } from "./facts";
 import type { LegendEntry } from "./facts";
+import { playerLook } from "./playerLook";
 import { rivalOrUnknown } from "./reportText";
 import { sortiesFull } from "./sortieText";
 import { fillText, pluralForm, translate } from "./text";
@@ -20,7 +21,7 @@ type TargetOf = (id: string) => CutTarget | undefined;
 export interface March {
   readonly id: string;
   readonly name: string;
-  readonly art: string;
+  readonly art: TargetArt;
   readonly side: CutSide;
   readonly opens: boolean;
   readonly phase: MarchPhase;
@@ -45,8 +46,8 @@ function farName(state: PlayerState, sortie: Sortie, lang: Lang): string {
   return translate(lang, leviathan ? "event.leviathan.name" : `prey.${sortie.kind}.name`);
 }
 
-function farArt(state: PlayerState, sortie: Sortie): string {
-  if (sortie.type === "raid") return rivalArt(rivalFace(state, sortie.rival)?.hue ?? 0);
+function farArt(state: PlayerState, sortie: Sortie): TargetArt {
+  if (sortie.type === "raid") return playerLook(state, sortie.rival);
   if (sortie.type === "expedition") return depositArt(sortie.kind);
   return sortie.prey.startsWith("e:") ? predatorArt(2) : preyArt(sortie.kind);
 }

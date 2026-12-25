@@ -18,6 +18,7 @@ import { cutTrips } from "./cutTrips";
 import { SHOW_ALL } from "./mapFilter";
 import { beingTarget, oceanBeings } from "./mapBeings";
 import { oceanCrowd } from "./oceanScene";
+import { playerLook } from "./playerLook";
 import { sent } from "./sorties.fixture";
 
 // Les vraies offres du moteur, comptées : une fiche ne calcule que la sienne (F-16).
@@ -63,9 +64,10 @@ describe("les cibles de la carte", () => {
     );
   });
 
-  it("chaque cible a sa gravure et un nom", () => {
+  it("chaque cible a sa gravure ou son portrait, et un nom", () => {
     for (const target of cutTargets(ocean, WORLD)) {
-      expect(target.art).toMatch(/^\/monde\/[a-zA-Z0-9-]+\.webp$/);
+      if (target.kind === "rival") expect(target.art).toEqual(playerLook(ocean, target.id));
+      else expect(target.art).toMatch(/^\/monde\/[a-zA-Z0-9-]+\.webp$/);
       expect(targetName(target, "fr").length).toBeGreaterThan(0);
     }
   });

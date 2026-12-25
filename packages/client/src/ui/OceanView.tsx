@@ -290,6 +290,7 @@ function Ocean(props: OceanProps) {
           x={home.x}
           y={home.y}
           state={state}
+          size="icon"
           label={translate(lang, "label.backToCell")}
           testId="map-home-ocean"
           onOpen={props.onHome}

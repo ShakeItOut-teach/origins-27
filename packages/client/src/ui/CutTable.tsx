@@ -8,6 +8,7 @@ import { byGuard, tableVerdict } from "../game/targetForecast";
 import { translate, fillText } from "../game/text";
 import type { Lang } from "../game/text";
 import { isVisible } from "../game/unlock";
+import { CutArt } from "./CutArt";
 import { CutLegend } from "./CutLegend";
 import { CutMarchesButton } from "./CutMarchesButton";
 import type { CutOpen } from "./CutSheets";
@@ -98,7 +99,7 @@ export function CutTable(props: {
                   props.onOpen({ type: "target", id: target.id });
                 }}
               >
-                <img src={target.art} alt="" draggable={false} loading="lazy" decoding="async" />
+                <CutArt art={target.art} size="case" />
                 <span className="cut-row-name" aria-hidden="true">
                   {targetName(target, lang)}
                   <small>
