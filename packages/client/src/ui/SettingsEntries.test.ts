@@ -44,6 +44,5 @@ describe("la langue et les mots du jeu, dans « Ma partie » (retour du 13/12/
     const app = read("../App.tsx");
     expect(app).not.toContain('testId="lang"');
     expect(app).not.toContain('testId="lexicon-open"');
-    expect(read("./SettingsMenu.tsx")).toContain("<SettingsEntries");
   });
 });

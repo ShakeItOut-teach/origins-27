@@ -5,7 +5,6 @@ import type { Community } from "../game/community";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { useGuardViews } from "../game/useGuardViews";
-import type { GuardViews } from "../game/useGuardViews";
 import type { Installer } from "../game/visit";
 import { AccountLink } from "./AccountLink";
 import { DeletePanel } from "./DeletePanel";
@@ -35,7 +34,7 @@ interface Props extends SettingsProps {
   readonly onPanel: (panel: AccountPanel) => void;
 }
 
-function PlainPanel({ panel, lang, tier }: Pick<Props, "panel" | "lang" | "tier">) {
+function plainPanel({ panel, lang, tier }: Pick<Props, "panel" | "lang" | "tier">) {
   if (panel === "updates") return <UpdatesPanel lang={lang} tier={tier} />;
   if (panel === "sound") return <SoundPanel lang={lang} />;
   if (panel === "zoom") return <ZoomPanel lang={lang} />;
@@ -43,29 +42,11 @@ function PlainPanel({ panel, lang, tier }: Pick<Props, "panel" | "lang" | "tier"
   return null;
 }
 
-function GuardPanel(props: {
-  readonly panel: AccountPanel;
-  readonly guard: GuardViews;
-  readonly lang: Lang;
-}) {
-  const { panel, lang } = props;
-  const { stats, cheat, decide } = props.guard;
-  if (panel === "stats" && stats !== null) return <StatsPanel stats={stats} lang={lang} />;
-  if (panel !== "cheat" || cheat === null) return null;
-  return (
-    <CheatPanel
-      view={cheat}
-      lang={lang}
-      onDismiss={async (id) => (await decide({ ecarter: id })) === "done"}
-      onJudge={(juger) => decide({ juger })}
-    />
-  );
-}
-
 export function SettingsTab(props: Props) {
   const { account, community, installer, lang, tier, panel, onPanel } = props;
   const [busy, setBusy] = useState(false);
   const guard = useGuardViews(community);
+  const { stats, cheat, decide } = guard;
   const home = panel === "home";
   const back = (): void => {
     onPanel("home");
@@ -94,9 +75,17 @@ export function SettingsTab(props: Props) {
       {panel === "feedback" && community !== null && (
         <FeedbackPanel community={community} lang={lang} />
       )}
-      <PlainPanel {...{ panel, lang, tier }} />
+      {plainPanel({ panel, lang, tier })}
       <NotifyPanel shown={panel === "notify"} {...{ lang, tier, community }} />
-      <GuardPanel {...{ panel, guard, lang }} />
+      {panel === "stats" && stats !== null && <StatsPanel stats={stats} lang={lang} />}
+      {panel === "cheat" && cheat !== null && (
+        <CheatPanel
+          view={cheat}
+          lang={lang}
+          onDismiss={async (id) => (await decide({ ecarter: id })) === "done"}
+          onJudge={(juger) => decide({ juger })}
+        />
+      )}
       <DeletePanel
         {...{ community, lang, busy }}
         shown={panel === "delete"}

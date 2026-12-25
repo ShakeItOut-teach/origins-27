@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import { mountLive } from "../game/liveHooks.fixture";
 import { AccountSheet } from "./AccountSheet";
 import { Dialog } from "./Dialog";
-import { walk } from "./heldHooks.fixture";
+import { propsOf } from "./heldHooks.fixture";
 import { OnDemand } from "./OnDemand";
 import { AccountSheet as AccountOnDemand } from "./LazyAccountSheet";
 import { SettingsTab } from "./SettingsTab";
@@ -30,9 +30,7 @@ const props: ComponentProps<typeof AccountSheet> = {
 type DialogProps = ComponentProps<typeof Dialog>;
 
 function openNotes(tree: unknown): void {
-  const tab = walk(tree).find((one) => one.type === SettingsTab) as
-    ReactElement<ComponentProps<typeof SettingsTab>> | undefined;
-  tab?.props.onPanel("updates");
+  propsOf(tree, SettingsTab)?.onPanel("updates");
 }
 
 describe("« Ma partie », chargée à son ouverture (F-15)", () => {
