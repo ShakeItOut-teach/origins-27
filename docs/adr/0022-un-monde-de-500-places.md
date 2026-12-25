@@ -14,8 +14,9 @@ a pas. Les six autres restent ouverts.
 Mise à jour du 24/12/2026 (décidé, pas encore construit) : un océan plein accueillera dix joueurs de
 plus, 501 à 510, seulement des amis invités par un lien (ADR 0186). Le 501ᵉ joueur venu sans lien va toujours dans un autre monde.
 
-Mise à jour du 25/12/2026 : le point 8 de « Ce qui reste à décider » est tranché. À « Quand un joueur supprime son compte, sa
-place peut-elle servir à un ami invité ? », il a répondu « 24 oui » (ADR 0186). La place est rendue propre avant de servir.
+Mise à jour du 25/12/2026 : le point 8 de « Ce qui reste à décider » est tranché pour un ami invité. À « Quand un joueur supprime son compte, sa
+place peut-elle servir à un ami invité ? », il a répondu « 24 oui » (ADR 0186). Pour un joueur venu sans lien, rien
+n'est décidé : `prendre_place` ne redonne pas la place. **Choix de Claude** : la place est rendue propre avant de servir.
 
 ## Contexte
 

@@ -113,10 +113,10 @@ aussi ? » (conseil : non). La 23 : « S'envoyer des renforts toujours dans le m
     jours, dix au plus en sept jours, refusées comprises ; une demande acceptée s'efface et ne compte plus ; un refus n'est
     pas dit à qui a demandé (conception, partie 5.6).
 13. **À la saison suivante, les amis le restent** (« 21 oui ils restent amis »), sans nouveau coffre. **Lecture**, de ce « oui »
-    et de « se suivre ensemble dans la suite de l'aventure » : le jeu les remet dans le même océan, tant qu'il y reste une
-    place ordinaire.
-14. **La place d'un compte supprimé peut resservir à un ami invité** (« 24 oui »), rendue propre. C'est la réponse au point 8
-    resté ouvert de l'ADR 0022.
+    et de « se suivre ensemble dans la suite de l'aventure » : le jeu les remet dans le même océan, tant qu'il y reste de
+    la place (conception, partie 5.3). **Choix de Claude** : une place ordinaire ; les places 501 à 510 restent aux nouveaux venus.
+14. **La place d'un compte supprimé peut resservir à un ami invité** (« 24 oui ») ; **choix de Claude** : rendue propre. C'est une
+    réponse au point 8 de l'ADR 0022, pour un ami invité seulement.
 
 **Comment se posent les places 501 à 510** (**choix de Claude**, conception, partie 5.4) : la taille d'un océan reste 500, et
 dix numéros s'ajoutent à côté. Les invités vont sur des cases vides de la grille, à 25 à 60 cases de leur ami ; personne

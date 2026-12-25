@@ -269,9 +269,10 @@ autre océan » :
 7. **Qui invite n'a pas encore de place dans la saison en cours** (pas revenu depuis une remise à zéro) : l'invité naît par
    `prendre_place`, comme sans lien. L'invitation et l'amitié s'écrivent, le coffre compte, les avantages dorment tant qu'ils
    ne sont pas dans le même océan. L'arrivée ne dit pas que l'océan est plein. L'entrée n'est jamais refusée.
-8. **À la saison suivante**, les amis le restent, sans nouveau coffre (« 21 oui ils restent amis »). Le premier entre où le jeu
-   le place ; les suivants vont dans son océan, de 25 à 60 cases de lui, tant qu'il y reste une place ordinaire (**lecture**,
-   partie 1.6). Océan plein : un autre océan, et les avantages dorment ; les dix places d'invités restent aux nouveaux venus.
+8. **À la saison suivante**, les amis le restent, sans nouveau coffre (« 21 oui ils restent amis »). Qui entre va
+   dans l'océan du premier de ses amis déjà entré, de 25 à 60 cases de lui, tant qu'il y reste de la place (**lecture**, partie
+   1.6) ; aucun ami entré : le jeu le place. **Choix de Claude** : une place ordinaire ; les dix places d'invités restent aux
+   nouveaux venus. Océan plein : un autre océan, et les avantages dorment.
    Cela attend le code du passage de saison, qui n'existe pas (fait 14). À savoir : des amis d'amis se retrouvent en grand
    groupe ; la mesure de la partie 10 dira si c'est trop.
 

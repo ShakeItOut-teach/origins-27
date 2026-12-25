@@ -164,7 +164,8 @@ voient l'un de l'autre pendant la saison reste ouvert (un classement de toute la
 exemple) ; à la fin, le podium est celui de tout le serveur (ADR 0024). Restent ouverts
 aussi : la façon de répartir les joueurs ; un classement de toute la saison en plus de celui
 du monde (une lecture possible de son « classement du server + un classement saison », ADR 0025) ; dire ou non, au Muséum, de quel monde venait l'espèce ; changer de monde pour
-rejoindre un ami (il veut une « possibilité de jouer entre amis », ADR 0025) ; redonner la place d'un compte supprimé. Rien de cela
+rejoindre un ami (il veut une « possibilité de jouer entre amis », ADR 0025) ; redonner la place d'un compte supprimé à un joueur venu sans lien (à
+un ami invité : oui, 25/12/2026, ADR 0186). Rien de cela
 ne se voit tant qu'un seul monde est ouvert.
 
 **Le serveur ferme le jour 28, et un podium s'affiche** (30/11/2026, ADR 0023). Réponse du
