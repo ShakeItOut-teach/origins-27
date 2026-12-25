@@ -166,6 +166,10 @@ describe("ce que coûte et dure une transformation", () => {
     );
     expect(spent).toBe(true);
     expect(maxSpliced(many, "hunter", "guardian")).toBe(0);
+    const all = maxSpliced(many, "hunter", "toxic", 100);
+    expect(all).toBeGreaterThan(count);
+    expect(spliceOffer(many, "hunter", "toxic", all).refusal).toBeNull();
+    expect(spliceOffer(many, "hunter", "toxic", all + 1).refusal).toBe("insufficient");
   });
 });
 

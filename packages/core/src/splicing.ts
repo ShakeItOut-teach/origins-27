@@ -47,10 +47,15 @@ export function spliceMs(state: PlayerState, troop: TroopId, into: TroopId): num
   );
 }
 
-export function maxSpliced(state: PlayerState, troop: TroopId, into: TroopId): number {
+export function maxSpliced(
+  state: PlayerState,
+  troop: TroopId,
+  into: TroopId,
+  percent: number = BALANCE.splicing.maxSpendPercent,
+): number {
   const price = spliceCost(troop, into, 1);
   const paid = RESOURCE_IDS.filter((id) => price[id] > 0).map((id) =>
-    Math.floor((state.resources[id] * BALANCE.splicing.maxSpendPercent) / (100 * price[id])),
+    Math.floor((state.resources[id] * percent) / (100 * price[id])),
   );
   return paid.length === 0 ? 0 : Math.max(0, Math.min(state.troops[troop], ...paid));
 }
