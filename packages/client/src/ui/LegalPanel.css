@@ -1,0 +1,9 @@
+.legal-panel {
+  display: grid;
+  gap: var(--space-2);
+  font-size: var(--font-size-3);
+}
+
+.legal-panel p {
+  margin: var(--space-1) 0 0;
+}

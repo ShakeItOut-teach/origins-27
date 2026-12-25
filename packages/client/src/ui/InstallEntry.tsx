@@ -3,6 +3,7 @@ import { useSyncExternalStore } from "react";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import type { Installer } from "../game/visit";
+import "./InstallEntry.css";
 
 export function InstallEntry(props: { readonly installer: Installer; readonly lang: Lang }) {
   const { installer, lang } = props;
@@ -16,7 +17,7 @@ export function InstallEntry(props: { readonly installer: Installer; readonly la
     );
   }
   return (
-    <div className="menu-install" data-testid="menu-install">
+    <div className="install-entry" data-testid="menu-install">
       <strong>{t("menu.install")}</strong>
       <span>{t("install.text")}</span>
       {install === "button" && (

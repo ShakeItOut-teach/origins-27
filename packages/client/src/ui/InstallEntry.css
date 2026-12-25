@@ -1,0 +1,9 @@
+.install-entry {
+  display: grid;
+  gap: var(--space-1);
+  justify-items: start;
+  padding: var(--space-3);
+  border: var(--line);
+  border-radius: var(--radius);
+  font-size: var(--font-size-3);
+}
