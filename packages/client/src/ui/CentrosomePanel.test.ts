@@ -529,6 +529,20 @@ describe("la file des naissances (ADR 0096)", () => {
     expect(list(state)).toContain('id="births-list"');
   });
 
+  it("pendant qu'on peut annuler, la ligne commence par le lot qu'« Annuler » retire", () => {
+    const state = ordered(player(true), [
+      hunters(3),
+      { type: "trainTroop", troop: "swift", count: 1 },
+      { type: "trainTroop", troop: "armored", count: 2 },
+    ]);
+    const sorts = (html: string): (string | undefined)[] =>
+      [...html.matchAll(/data-troop-glyph="([a-z]+)"/g)].map((m) => m[1]);
+    expect(line(state)).toContain('data-testid="undo-training"');
+    expect(sorts(line(state))).toEqual(["armored", "hunter", "swift"]);
+    expect(sorts(line({ ...state, undo: null }))).toEqual(["hunter", "swift", "armored"]);
+    expect(sorts(list(state))).toEqual(["hunter", "swift", "armored"]);
+  });
+
   it("le compte d'un lot s'écrit pareil en français et en anglais", () => {
     for (const lang of ["fr", "en"] as const)
       expect(line(ordered(player(true), [hunters(3)]), false, lang)).toContain("×\u00A03</span>");

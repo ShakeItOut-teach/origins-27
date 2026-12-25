@@ -44,6 +44,8 @@ export function BirthQueue(
   const { state, lang, open, onOpen, onOrder } = props;
   const lines = birthLines(state, lang);
   const last = lines.at(-1);
+  const undoable = undoOrder(state, "training") !== null;
+  const shown = undoable && last !== undefined ? [last, ...lines.slice(0, -1)] : lines;
   return (
     <div className="births" data-testid={last === undefined ? undefined : "training"}>
       {last !== undefined && (
@@ -58,11 +60,11 @@ export function BirthQueue(
           }}
         >
           <span className="births-lots">
-            {lines.map((line, index) => (
+            {shown.map((line, index) => (
               <Lot key={index} {...{ line, lang }} />
             ))}
           </span>
-          {undoOrder(state, "training") === null && (
+          {!undoable && (
             <span className="births-left">
               <LineIcon name="time" size={20} />
               {last.holes.d}
