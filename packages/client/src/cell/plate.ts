@@ -72,3 +72,13 @@ export function cellTint(
 ): number {
   return hsl(hue + tint.shift, tint.saturation, tint.lightness);
 }
+
+export const PORTRAIT_TINTS = {
+  line: { shift: 0, saturation: 0.48, lightness: 0.74 },
+  pale: { shift: 0, saturation: 0.36, lightness: 0.82 },
+  armour: { shift: 0, saturation: 0.2, lightness: 0.34 },
+  wash: { shift: 0, saturation: 0.4, lightness: 0.42 },
+  shallow: { shift: 0, saturation: 0.26, lightness: 0.27 },
+  middle: { shift: 0, saturation: 0.3, lightness: 0.2 },
+  deep: { shift: 0, saturation: 0.34, lightness: 0.14 },
+} as const;
