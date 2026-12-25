@@ -12,7 +12,6 @@ const NOTE_ORDERS: readonly (readonly [UpdateId, OrderType])[] = [
   ["threeMarches", "sendExpedition"],
   ["quickParty", "sendHunt"],
   ["lossCuts", "sendHunt"],
-  ["birthTray", "trainTroop"],
   ["heroStars", "starUpHero"],
   ["heroMeal", "devourHero"],
   ["heroGiant", "huntLeviathan"],
@@ -81,7 +80,7 @@ describe("les notes de mise à jour (ADR 0100, point 8)", () => {
       for (const text of [fr[`update.${id}`], en[`update.${id}`]]) {
         const bare = text
           .replace(/tout, un tiers|all, a third|deux doigts|two fingers/g, "")
-          .replace(/one more level|one by one|in one move|the one you|which one/g, "");
+          .replace(/one more level|one by one|in one move|which one/g, "");
         expect(bare, id).not.toMatch(
           /\b(zéro|zero|un seul|deux|trois|quatre|cinq|dix|double|triple|moitié|tiers|one|two|three|four|five|ten|twice|half|third)\b/i,
         );

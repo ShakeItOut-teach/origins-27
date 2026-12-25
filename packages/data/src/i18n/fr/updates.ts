@@ -7,7 +7,7 @@ export const frUpdates = {
   "update.readyBirths":
     "Le nombre de naissances est proposé d’avance\u00A0: touchez «\u00A0Naître\u00A0», ou changez-le au curseur ou au clavier.",
   "update.levelButton":
-    "Pour monter un organite de niveau, le bouton est toujours juste sous son nom, avec le prix et la durée.",
+    "Le bouton pour monter de niveau est au même endroit dans tous vos organites\u00A0: juste sous le nom, avec le prix et la durée.",
   "update.levelGains":
     "Le «\u00A0?\u00A0» d’un organite dit ce qu’il vous donne, et ce que donnera le niveau suivant.",
   "update.ownPortrait":
@@ -21,7 +21,7 @@ export const frUpdates = {
   "update.rivalSheet":
     "Touchez un rival dans un classement\u00A0: sa fiche montre son portrait et mène à sa place sur la carte.",
   "update.trueHome":
-    "Une espèce humaine se voit là où elle vit vraiment. Certaines entrent à votre portée, d’autres en sortent, et les trajets durent leur vrai temps.",
+    "Une espèce humaine remonte vers la surface à son rythme\u00A0: la carte la montre là où elle vit vraiment, et les trajets durent leur vrai temps.",
   "update.exposedCell":
     "Être entouré d’espèces humaines ne vous protège plus\u00A0: d’autres rivaux, plus loin, peuvent venir vous attaquer.",
   "update.clearGifts":
@@ -33,7 +33,8 @@ export const frUpdates = {
     "La file des chantiers se lit sous la cellule. Touchez-la\u00A0: elle dit le prix, la durée et l’heure de fin de chacun.",
   "update.swimmingCells":
     "Sur la carte, vos cellules filles nagent jusqu’à leur proie, l’entourent, puis rentrent avec leur butin.",
-  "update.questChest": "Prenez le coffre d’une quête finie\u00A0: il s’ouvre aussitôt.",
+  "update.questChest":
+    "Prenez le coffre d’une quête finie\u00A0: il s’ouvre aussitôt, sauf s’il vous reste des coffres d’arrivée à ouvrir.",
   "update.chestList":
     "Plusieurs coffres ouverts d’un geste finissent sur une liste\u00A0: chaque héros, avec les essences qu’il a reçues.",
   "update.goldDot":
@@ -47,8 +48,6 @@ export const frUpdates = {
     "Un groupe se règle d’un geste\u00A0: tout, un tiers, juste assez, au curseur ou au clavier.",
   "update.humanGuard":
     "Contre une espèce humaine, «\u00A0Juste assez\u00A0» attend un rapport d’espionnage qui dit sa garde, sans promettre la victoire.",
-  "update.birthTray":
-    "{organelle}\u00A0: vos cellules filles en haut, celle que vous choisissez en bas, sous le pouce.",
   "update.heroFights":
     "Un héros gagne ses niveaux en combattant, plus avec de l’ambre. Le bonus de tous les héros baisse dès cette mise à jour.",
   "update.heroHumans":
@@ -102,7 +101,7 @@ export const frUpdates = {
   "update.missingPath":
     "Quand un organite vous manque, l’écran dit lequel\u00A0; touchez son nom pour y aller.",
   "update.birthUpkeep":
-    "Réglez le nombre de naissances\u00A0: le haut de la page dit ce que vos cellules filles mangeront par heure.",
+    "Réglez le nombre de naissances\u00A0: à côté du prix, vous lisez ce que ces cellules filles mangeront par heure.",
   "update.birthQueue": "Les naissances se mettent en file.",
   "update.hoursTimer": "Un minuteur de plus d’une heure s’écrit en heures et minutes.",
   "update.foldHelp":

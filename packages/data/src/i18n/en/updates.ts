@@ -9,7 +9,7 @@ export const enUpdates = {
   "update.readyBirths":
     "The number of births is offered in advance: tap “Grow”, or change it by slider or keyboard.",
   "update.levelButton":
-    "To raise an organelle’s level, the button is always right under its name, with the price and the time.",
+    "The button to raise a level is in the same place in all your organelles: right under the name, with the price and the time.",
   "update.levelGains":
     "An organelle’s “?” tells what it gives you, and what the next level will give.",
   "update.ownPortrait":
@@ -22,7 +22,7 @@ export const enUpdates = {
   "update.rivalSheet":
     "Tap a rival in a ranking: its sheet shows its portrait and leads to its place on the map.",
   "update.trueHome":
-    "A human species is seen where it truly lives. Some come within your reach, others leave it, and trips last their true time.",
+    "A human species rises toward the surface at its own pace: the map shows it where it truly lives, and trips last their true time.",
   "update.exposedCell":
     "Being surrounded by human species no longer protects you: other rivals, farther away, can come and attack you.",
   "update.clearGifts":
@@ -34,7 +34,8 @@ export const enUpdates = {
     "The worksite queue reads below the cell. Tap it: it tells the price, the time and the finishing hour of each.",
   "update.swimmingCells":
     "On the map, your daughter cells swim to their prey, surround it, then come home with their haul.",
-  "update.questChest": "Take the chest of a finished quest: it opens right away.",
+  "update.questChest":
+    "Take the chest of a finished quest: it opens right away, unless you still have arrival chests to open.",
   "update.chestList":
     "Several chests opened in one move end on a list: each hero, with the essences it received.",
   "update.goldDot":
@@ -48,8 +49,6 @@ export const enUpdates = {
     "A group is set in one move: all, a third, just enough, by slider or keyboard.",
   "update.humanGuard":
     "Against a human species, “Just enough” waits for a spy report that tells its guard, without promising victory.",
-  "update.birthTray":
-    "{organelle}: your daughter cells at the top, the one you pick at the bottom, under your thumb.",
   "update.heroFights":
     "A hero earns its levels by fighting, no longer with amber. Every hero’s bonus is lower from this update on.",
   "update.heroHumans":
@@ -97,7 +96,7 @@ export const enUpdates = {
   "update.missingPath":
     "When you lack an organelle, the screen says which one; tap its name to go there.",
   "update.birthUpkeep":
-    "Set the number of births: the top of the page shows what your daughter cells will eat per hour.",
+    "Set the number of births: next to the price, you read what those daughter cells will eat per hour.",
   "update.birthQueue": "Births line up in a queue.",
   "update.hoursTimer": "A timer longer than an hour reads in hours and minutes.",
   "update.foldHelp": "Evolve tab: explanations fold behind a “?”.",
