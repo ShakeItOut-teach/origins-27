@@ -6,6 +6,7 @@ import { isLandRank } from "../game/landRank";
 import { formatDuration, translate, fillText } from "../game/text";
 import type { Lang } from "../game/text";
 import { LandRankHint } from "./LandRankHint";
+import { MissingBuildings } from "./MissingBuildings";
 import { MissingHint } from "./MissingHint";
 import { SheetAction } from "./SheetAction";
 import { StorageHint } from "./StorageHint";
@@ -70,6 +71,7 @@ export function SheetOffer(props: Props) {
   // Le niveau de la terre ferme (ADR 0115) se lit comme les autres, sans « aller plus loin ».
   const land = isLandRank(state, id, toLevel);
   const order = { type: planned === 0 ? "build" : "upgrade", organelle: id } as const;
+  const missing = orderMissing(state, order);
   const openStore = (): void => {
     onOpen("vacuole");
   };
@@ -118,6 +120,7 @@ export function SheetOffer(props: Props) {
             <StorageHint state={state} cost={cost} lang={lang} onOpenStore={openStore} />
           )}
           <MissingHint state={state} cost={cost} lang={lang} />
+          <MissingBuildings lang={lang} missing={missing} />
           <SheetAction
             state={state}
             lang={lang}
@@ -125,7 +128,7 @@ export function SheetOffer(props: Props) {
             durationMs={levelDuration(state, id, toLevel)}
             label={t(actionLabel(busy && !held, planned))}
             disabled={!affordable || held}
-            missing={orderMissing(state, order)}
+            missing={missing}
             pinned={props.pinned}
             onAct={() => {
               onAct(order);

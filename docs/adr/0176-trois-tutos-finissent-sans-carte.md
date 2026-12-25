@@ -92,6 +92,8 @@ d'abord sur des dessins.
      par jour, et elles permettent de changer de bannière.
    - **Centrosome** : chaque niveau accélère les naissances.
 
+   Depuis l'ADR 0188, le « ? » de la fiche dit ce que donne le niveau suivant, en chiffres.
+
 7. **Les mesures** (C-17). `knowQuick`, `knowCalm` et `knowLong` comptent toujours la lecture des cartes
    qui restent ; ces trois tutos n'y entrent plus. `tutoReward` compte leurs récompenses comme
    avant. Un geste neuf, `tutoReread`, compte une explication dépliée dans l'aide.

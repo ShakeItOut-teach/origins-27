@@ -122,7 +122,7 @@ aussi si l'envoi au combat vous convient tel que dessiné. » Ses réponses, dan
   n'alerte donc qu'une fois lancé, si c'est cette cellule-là qui fait déborder ; la phrase est dans
   le « ? », et le lecteur d'écran la dit. L'avertissement écrit dans la barre (ADR 0103, point 1)
   disparaît.
-- **Les explications sont dans le « ? »**, posé à côté de la croix : le rôle du Centrosome et celui
+- **Les explications sont dans le « ? »**, posé à côté du niveau (ADR 0188, point 6) : le rôle du Centrosome et celui
   de la cellule choisie y sont. La proie qu'elle frappe plus fort reste écrite en mots, comme il l'a
   demandé (ADR 0096, point 5).
 - **« Recherche militaire » et « Améliorer » sont des lignes calmes** (`ui/TroopLine.tsx`). Une ligne

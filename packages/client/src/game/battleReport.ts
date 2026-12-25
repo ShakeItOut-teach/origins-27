@@ -9,7 +9,7 @@ import { preyTarget } from "./partyMemory";
 import { lootFacts } from "./reportFacts";
 import { nameOf } from "./reportText";
 import type { BattleReport } from "./reportText";
-import { changeFact } from "./statFacts";
+import { levelChangeFact } from "./statFacts";
 import { fillText, formatCount, translate } from "./text";
 import type { Lang } from "./text";
 
@@ -91,11 +91,10 @@ export function trainedFact(lang: Lang, report: Report): Fact | null {
   const gained = fillText(translate(lang, "battle.trained"), { name, n });
   const parts = [{ name }, { level: from }, { text: n }];
   if (from === level) return { label: gained, parts };
-  const [a, b] = [from, level].map((value) => formatCount(value, lang));
-  const rise = changeFact(lang, a ?? "", b ?? "", { name: translate(lang, "label.level") });
+  const rise = levelChangeFact(lang, from, level, { name: translate(lang, "label.level") });
   return {
     label: fillText(translate(lang, "story.then"), { a: gained, b: rise.label }),
-    parts: [...parts, { icon: line("then"), level }],
+    parts: [...parts, ...rise.parts.slice(1)],
   };
 }
 

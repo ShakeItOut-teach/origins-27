@@ -15,6 +15,7 @@ import type * as Missing from "../game/missing";
 import { ArmyFolds } from "./ArmyFolds";
 import { BirthQueue } from "./BirthQueue";
 import { CentrosomePanel } from "./CentrosomePanel";
+import { heldLegend } from "./legend.fixture";
 import { TroopLine } from "./TroopLine";
 import { TroopRefusal } from "./TroopRefusal";
 import { TroopSlider } from "./TroopSlider";
@@ -121,6 +122,7 @@ function screen(opened: PlayerState) {
         ...{ state, lang: "fr" as const, onOrder },
         onResearch: nothing,
         ...{ onOpen: nothing, onGo: nothing, offer: null, children: null },
+        legend: heldLegend(false),
       }),
     );
     const bar = tree.find((node) => node.type === TroopTray)?.props as unknown as Parameters<

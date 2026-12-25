@@ -425,7 +425,7 @@ async function more(page, size) {
   const found = await unfold(page, "upgrade-fold");
   await shoot(page, OUT, size, "ameliorer");
   await page.evaluate(`document.querySelector(".troops-scroll").scrollTo(0, 0)`);
-  await page.tap(".troops-help");
+  await page.tap(".sheet-help");
   await sleep(400);
   await shoot(page, OUT, size, "aide");
   return found;

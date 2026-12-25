@@ -9,6 +9,7 @@ import {
   drillMaxLevel,
   drillOffer,
   heroHundredths,
+  modifierChange,
   modifierPercent,
   researchOffer,
 } from "@o27/core";
@@ -27,7 +28,7 @@ import { BRANCH_GLYPHS, BRANCH_TONES } from "./glyphsBranches";
 import type { BranchTone } from "./glyphsBranches";
 import { EVOLUTION_GLYPHS } from "./glyphsEvolutions";
 import { missingText } from "./organelle-needs";
-import { fillText, levelOutOf, translate } from "./text";
+import { fillText, levelOutOf, localeOf, translate } from "./text";
 import type { Lang } from "./text";
 
 /** Le pictogramme dans le médaillon d’un pouvoir militaire : il dit son rôle (charte, § 7). */
@@ -85,7 +86,9 @@ export interface Tree<Id extends string = string> {
 /** Un pourcentage signé, dans la langue du joueur : « +4 % », « −5 % ». */
 export function signedPercent(lang: Lang, value: number): string {
   const key: TextKey = value >= 0 ? "tree.percent.up" : "tree.percent.down";
-  return fillText(translate(lang, key), { n: Math.abs(value) });
+  return fillText(translate(lang, key), {
+    n: Math.abs(value).toLocaleString(localeOf(lang), { useGrouping: false }),
+  });
 }
 
 /** Le libellé d'un médaillon à niveaux : nom, niveau, et l'état s'il y en a un. */
@@ -282,8 +285,7 @@ export function statSteps(
   after: PlayerState,
   stat: StatId,
 ): { readonly now: number; readonly next: number; readonly still: boolean } {
-  const now = modifierPercent(before, stat);
-  const next = modifierPercent(after, stat);
+  const { now, next } = modifierChange(before, after, stat);
   return { now, next, still: next === now && now <= BALANCE.modifierFloorPercent };
 }
 

@@ -10,6 +10,9 @@ export { higherDeposits, reachableDeposits } from "./gather";
 export { plannedLosses } from "./hunt";
 export { leviathanRefusal } from "./leviathan";
 export { zoneFacts } from "./ocean";
+export { organelleGains, soldLevel } from "./organelle-gains";
+export { modifierChange } from "./stats";
+export type { OrganelleGain } from "./organelle-gains";
 export {
   findPredator,
   oceanPredators,

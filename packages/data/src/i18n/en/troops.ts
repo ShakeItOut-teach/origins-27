@@ -13,6 +13,8 @@ export const enTroops = {
   "label.weaknessIs": "Weak spot:",
   "label.party": "Your group",
   "missing.title": "Missing:",
+  "missing.needs.one": "{n} organelle to upgrade",
+  "missing.needs.other": "{n} organelles to upgrade",
   "missing.wait": "ready in {t}",
   "missing.hunt": "earned by hunting or raiding",
   "missing.eaten": "your daughter cells eat all you make",

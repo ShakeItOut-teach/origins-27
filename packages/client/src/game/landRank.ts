@@ -1,11 +1,5 @@
-/**
- * Le rang de la terre ferme vu par l'écran (ADR 0115, décision 6) : « tous les bâtiments peuvent
- * être améliorés oui de +1 […] sauf pour le stockage qui double ». Le moteur décide (`upgradeBlock`,
- * `capacity`) ; ce module ne fait que lui poser la question pour la fiche d'un organite.
- */
-import { capacity, onLand, plannedLevel, upgradeBlock } from "@o27/core";
+import { onLand, organelleGains, plannedLevel, upgradeBlock } from "@o27/core";
 import type { PlayerState } from "@o27/core";
-import { RESOURCE_IDS } from "@o27/data";
 import type { OrganelleId, ResourceId } from "@o27/data";
 import { noteGesture } from "./gestures";
 import type { Place } from "./tabs";
@@ -45,13 +39,10 @@ export interface StorageRow {
 /** Au rang de la terre ferme, la Vacuole double la réserve : de combien, avant l'achat. */
 export function landStorage(state: PlayerState, id: OrganelleId, level: number): StorageRow[] {
   if (id !== "vacuole" || !isLandRank(state, id, level)) return [];
-  const before: PlayerState = { ...state, organelles: { ...state.organelles, [id]: level - 1 } };
-  const after: PlayerState = { ...state, organelles: { ...state.organelles, [id]: level } };
-  return RESOURCE_IDS.map((resource) => ({
-    resource,
-    now: capacity(before, resource),
-    next: capacity(after, resource),
-  })).filter((row) => row.next > row.now);
+  return organelleGains(state, id).flatMap((gain) => {
+    if (gain.id !== "storage" || gain.next === null) return [];
+    return [{ resource: gain.resource, now: gain.now, next: gain.next }];
+  });
 }
 
 /** La course à l'APEX : là où mène le refus « sortez des eaux ». */

@@ -1,6 +1,8 @@
+import { createPlayer } from "@o27/core";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { heldLegend } from "./legend.fixture";
 import { SheetHead } from "./SheetHead";
 
 const disk = (
@@ -22,14 +24,26 @@ describe("la fiche d'un organite, une fenêtre nommée", () => {
   it("le titre porte l'identifiant que la fenêtre relie", () => {
     const html = renderToStaticMarkup(
       createElement(SheetHead, {
+        state: createPlayer(7, 0, 1000),
         lang: "fr",
         id: "vacuole",
-        level: 2,
+        shown: { level: true, offer: true, capped: false },
+        legend: heldLegend(false),
         onClose: () => undefined,
         titleId: "titre-fiche",
       }),
     );
     expect(html).toMatch(/<h2 id="titre-fiche">Vacuole<\/h2>/);
+  });
+
+  it("à 320 px, « Jonctions communicantes » n'élargit pas la fiche", () => {
+    const css = disk.readFileSync(new URL("./OrganelleSheet.css", import.meta.url), "utf8");
+    const narrow = css.slice(css.indexOf("@media (max-width: 359px) {"));
+    const rule = /\.sheet\.organelle-sheet:not\(\.is-full\) > \.sheet-head \{([^}]*)\}/.exec(
+      narrow,
+    );
+    expect(rule?.[1]).toContain("grid-template-columns: auto 1fr auto minmax(0, var(--space-3));");
+    expect(rule?.[1]).toContain("padding-right: 0;");
   });
 
   it("la fiche passe par Dialog, sans voile ni rôle faits à la main", () => {
@@ -39,6 +53,14 @@ describe("la fiche d'un organite, une fenêtre nommée", () => {
     expect(body).toContain("titleId");
     expect(body).not.toContain('role="dialog"');
     expect(body).not.toContain("onClick={onClose}");
+  });
+
+  it("le « ? » de la fiche vient avant la barre du prix", () => {
+    const sheet = app.slice(app.indexOf("function OrganelleSheet("));
+    const body = sheet.slice(0, sheet.indexOf("\n}\n"));
+    const parts = body.slice(body.indexOf("<Dialog"));
+    expect(parts.indexOf("<SheetHead")).toBeLessThan(parts.lastIndexOf("{offer}"));
+    expect(parts).not.toContain("<SheetLegend");
   });
 
   it("la fiche d'un organite ne porte aucun lien vers sa page (ADR 0125, décision 4)", () => {
