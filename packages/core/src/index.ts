@@ -280,7 +280,7 @@ export {
   troopPower,
 } from "./power";
 export type { RankRow, Ranking } from "./power";
-export { shownPortrait, withApexTitle } from "./portrait";
+export { readShownPortrait, shownPortrait, withApexTitle } from "./portrait";
 export { evaluateTier, orderTier, seasonDay, seasonEndOf, seasonEndsAt } from "./unlock";
 export { familyGenes, hasLineage } from "./genes";
 export { evolutionBonus, evolutionLevels, evolutionPercent, researchOffer } from "./evolutions";

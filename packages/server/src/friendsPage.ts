@@ -1,0 +1,188 @@
+import { DAY_MS, readShownPortrait } from "@o27/core";
+import {
+  FRIENDS,
+  FRIEND_CODE_LENGTH,
+  FRIEND_CODE_SIGNS,
+  FriendCodeSchema,
+  FriendsRequestSchema,
+  SEASON_CLOSING,
+  UNLOCKS,
+} from "@o27/data";
+import type { FriendsRequest, Portrait } from "@o27/data";
+import { isCount, isRecord, mustCall, unreadable } from "./db";
+import type { DbClient } from "./db";
+import { json, serverError, STATUS } from "./http";
+import type { GameResponse } from "./http";
+
+export interface FriendsPageDeps {
+  readonly db: DbClient;
+  readonly log: (error: unknown) => void;
+  readonly newSeed: () => number;
+}
+
+interface FriendFace {
+  readonly name: string | null;
+  readonly portrait: Portrait;
+}
+
+interface FriendSpot {
+  readonly slot?: number;
+  readonly zone?: number;
+}
+
+interface Friend extends FriendFace, FriendSpot {
+  readonly id: number;
+}
+
+type NewsKind = "arrived" | "ended";
+
+interface FriendNews extends Pick<FriendSpot, "slot"> {
+  readonly kind: NewsKind;
+  readonly name: string | null;
+  readonly seen: boolean;
+}
+
+interface FriendsPage {
+  readonly code: string | null;
+  readonly friends: readonly Friend[];
+  readonly news: readonly FriendNews[];
+}
+
+type Row = Readonly<Record<string, unknown>>;
+
+const CODE_TRIES = 5;
+
+const MAP_TIER =
+  UNLOCKS.find(({ ui }) => ui.includes("worldMap"))?.tier ?? Number.POSITIVE_INFINITY;
+
+const NEWS_KINDS: ReadonlyMap<unknown, NewsKind> = new Map([
+  ["arrive", "arrived"],
+  ["fini", "ended"],
+]);
+
+const nameOf = ({ nom }: Row): string | null => (typeof nom === "string" ? nom : null);
+
+const faceOf = (row: Row): FriendFace => ({
+  name: nameOf(row),
+  portrait: readShownPortrait(row.portrait),
+});
+
+const seatOf = ({ place }: Row): Pick<FriendSpot, "slot"> =>
+  isCount(place) ? { slot: place } : {};
+
+function spotOf(row: Row, tier: number): FriendSpot {
+  const slot = seatOf(row);
+  return slot.slot !== undefined && tier >= MAP_TIER && isCount(row.zone)
+    ? { ...slot, zone: row.zone }
+    : slot;
+}
+
+function readFriend(row: unknown, tier: number): Friend {
+  if (!isRecord(row) || !isCount(row.numero)) throw unreadable("lire_amis");
+  return { id: row.numero, ...faceOf(row), ...spotOf(row, tier) };
+}
+
+function readNews(row: unknown): readonly FriendNews[] {
+  if (!isRecord(row)) throw unreadable("lire_amis");
+  const kind = NEWS_KINDS.get(row.sorte);
+  if (kind === undefined) return [];
+  return [{ kind, name: nameOf(row), ...seatOf(row), seen: row.vue === true }];
+}
+
+function readPage(value: unknown): FriendsPage {
+  if (!isRecord(value)) throw unreadable("lire_amis");
+  const { palier: tier, code, amis: friends, nouvelles: news } = value;
+  if (!isCount(tier) || !Array.isArray(friends) || !Array.isArray(news)) {
+    throw unreadable("lire_amis");
+  }
+  return {
+    code: typeof code === "string" ? code : null,
+    friends: friends.map((row) => readFriend(row, tier)),
+    news: news.flatMap(readNews),
+  };
+}
+
+const newCode = (newSeed: () => number): string =>
+  Array.from({ length: FRIEND_CODE_LENGTH }, () =>
+    FRIEND_CODE_SIGNS.charAt(newSeed() % FRIEND_CODE_SIGNS.length),
+  ).join("");
+
+async function giveCode(deps: FriendsPageDeps, playerId: string): Promise<string> {
+  const given = FriendCodeSchema.safeParse(
+    await mustCall(deps.db, "donner_code_ami", {
+      p_joueur: playerId,
+      p_codes: Array.from({ length: CODE_TRIES }, () => newCode(deps.newSeed)),
+    }),
+  );
+  if (!given.success) throw unreadable("donner_code_ami");
+  return given.data;
+}
+
+async function openPage(
+  deps: FriendsPageDeps,
+  seasonId: number,
+  playerId: string,
+): Promise<FriendsPage> {
+  const found = await mustCall(deps.db, "lire_amis", {
+    p_saison: seasonId,
+    p_joueur: playerId,
+    p_amis: FRIENDS.maxFriends,
+    p_nouvelles: FRIENDS.newsShown,
+  });
+  if (found === null) return { code: null, friends: [], news: [] };
+  const page = readPage(found);
+  return page.code === null ? { ...page, code: await giveCode(deps, playerId) } : page;
+}
+
+async function lookAtHost(
+  deps: FriendsPageDeps,
+  seasonId: number,
+  code: string,
+): Promise<FriendFace | null> {
+  const found = await mustCall(deps.db, "regarder_code_ami", { p_saison: seasonId, p_code: code });
+  if (found === null) return null;
+  if (!isRecord(found)) throw unreadable("regarder_code_ami");
+  return faceOf(found);
+}
+
+async function answer(
+  deps: FriendsPageDeps,
+  seasonId: number,
+  playerId: string,
+  request: FriendsRequest,
+): Promise<object> {
+  if ("regarder" in request) return { host: await lookAtHost(deps, seasonId, request.regarder) };
+  if ("finir" in request) {
+    await mustCall(deps.db, "finir_ami", { p_joueur: playerId, p_numero: request.finir });
+    return {};
+  }
+  if ("vues" in request) {
+    await mustCall(deps.db, "voir_nouvelles_ami", { p_joueur: playerId });
+    return {};
+  }
+  return openPage(deps, seasonId, playerId);
+}
+
+export async function handleFriends(
+  deps: FriendsPageDeps,
+  seasonId: number,
+  playerId: string,
+  body: unknown,
+): Promise<GameResponse> {
+  const request = FriendsRequestSchema.safeParse(body);
+  if (!request.success) return json(STATUS.invalid, { status: "invalid" });
+  try {
+    const reply = await answer(deps, seasonId, playerId, request.data);
+    return json(STATUS.done, { status: "done", ...reply });
+  } catch (error) {
+    deps.log(error);
+    return serverError();
+  }
+}
+
+export function friendNewsPurge(now: number): Row {
+  return {
+    p_avant: new Date(now - FRIENDS.newsKeepDays * DAY_MS).toISOString(),
+    p_limite: SEASON_CLOSING.purgeBatch,
+  };
+}

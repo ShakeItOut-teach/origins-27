@@ -36,6 +36,7 @@ import { addressFrom, markOf } from "./mark";
 import type { Signer } from "./mark";
 import { handleFeedback } from "./community";
 import { friendsOf } from "./friends";
+import { friendNewsPurge, handleFriends } from "./friendsPage";
 import { playOrder, playPodium, playState, playTournament } from "./play";
 import type { PlayDeps } from "./play";
 import { handleMove } from "./move";
@@ -172,11 +173,6 @@ function playing(run: (game: PlayDeps, visit: Visit) => Promise<GameResponse>): 
   });
 }
 
-/**
- * L'effacement, après la réponse, s'il est dû : les saisons finies, puis les signalements de
- * triche trop vieux (R-142c), puis les sanctions trop vieilles (R-142d). Chacun à son tour ;
- * une panne va au journal, le jeu continue.
- */
 function purgeLater(visit: Visit): void {
   const args = visit.purge.due();
   if (args === null) return;
@@ -194,6 +190,8 @@ function purgeLater(visit: Visit): void {
       .then(() => deps.db.rpc("purger_signalements", reportsPurge(deps.clock())))
       .then(report, fail)
       .then(() => deps.db.rpc("purger_sanctions", reportsPurge(deps.clock())))
+      .then(report, fail)
+      .then(() => deps.db.rpc("purger_nouvelles_ami", friendNewsPurge(deps.clock())))
       .then(report, fail),
   );
 }
@@ -229,6 +227,9 @@ const HANDLERS: Readonly<Record<ServerRoute, Handler>> = {
   sanction: async (v) => handleSanction(v.deps, v.playerId, await v.request.body()),
   fils: inSeason(readFeeds),
   discussion: inSeason(discuss),
+  amis: inSeason(async (v, season) =>
+    handleFriends(v.deps, season.id, v.playerId, await v.request.body()),
+  ),
   etat: playing(async (game, v) => {
     const reply = await playState(game, v.playerId, await v.request.body(), await visitMark(v));
     // Une visite lance aussi, après la réponse, l'effacement des saisons finies s'il est dû.
