@@ -87,9 +87,10 @@ aussi ? » (conseil : non). La 23 : « S'envoyer des renforts toujours dans le m
 6. **On peut attaquer un ami.** Un pillage toujours dans le même sens reste de la triche, avec les règles de l'ADR 0061 ;
    **le jeu prévient avant le troisième pillage de la semaine** sans retour (« 10 oui »). **L'ami pillé
    est puni aussi** (« 22 celui qui est pillé est puni aussi, »), contre notre conseil : les deux comptes sont jugés.
-   **Choix de Claude**, pour qu'on ne puisse pas faire punir un ami innocent en l'attaquant : il est prévenu lui aussi, par une
-   fenêtre, dès le deuxième pillage ; il n'est jugé que pour une attaque partie après qu'il l'a vue, et dont le combat a lieu
-   pendant l'amitié. Finir l'amitié le met donc à l'abri, alors que qui pille reste jugé jusqu'à sept jours après. Il reçoit un
+   **Choix de Claude** : il est prévenu lui aussi, par une fenêtre, dès le deuxième pillage. L'ami pillé n'est jugé que si, à
+   l'heure du combat, leur amitié est en cours, et s'il a fermé la fenêtre de cette amitié, cette saison, avant le départ de
+   l'attaque. Un ami prévenu a toujours une sortie sûre, finir l'amitié ; une revanche ne compte que gagnée, et déjà réglée
+   quand le pillage suivant l'est. Qui pille, lui, reste jugé jusqu'à sept jours après la fin. L'ami pillé reçoit un
    avertissement, jamais l'effacement de sa cellule. Deux comptes de la même adresse gardent la règle de l'ADR 0054.
    Seuls les pillages comptent, pas les renforts (« 23 non ») ; **choix de Claude** : des renforts rendus ne valent
    pas un retour.
