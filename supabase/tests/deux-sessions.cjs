@@ -62,6 +62,7 @@ insert into public.saisons (debut, graine) values ('2000-03-01', 9);
 insert into public.places (joueur, saison, monde, place)
 values ('${AMIS.hote}', ${SAISON_AMIS}, 1, 0);
 insert into public.codes_ami (joueur, code) values ('${AMIS.hote}', 'DEUX22');
+insert into public.amities (petit, grand) values ('${DOUBLE.compte}', '${CROISE.compte}');
 do $$
 declare
   la_saison bigint;
@@ -106,6 +107,13 @@ const arriverEnsemble = (un, deux) =>
     `begin; ${arriver(un)} ${SIGNAL} ${AUTRE_ATTEND} commit;`,
     `${AUTRE_TIENT} ${arriver(deux)}`,
   );
+
+const demanderCode = (code) =>
+  `select public.donner_code_ami('${CROISE.compte}', array['${code}']);`;
+
+const finir = (joueur) => `
+  select public.finir_ami('${joueur}', (select a.numero from public.amities a
+    where a.petit = '${DOUBLE.compte}' and a.grand = '${CROISE.compte}'));`;
 
 const ESSAIS = {
   "deux transferts en même temps : le second ne touche ni à la place ni à la partie figée": async (
@@ -159,6 +167,24 @@ const ESSAIS = {
         (select count(*) from public.invitations i where i.invite = '${AMIS.onglets}'),
         (select count(*) from public.amities a where '${AMIS.onglets}' in (a.petit, a.grand));`);
     attendu(essai, restes, "1|1|1");
+  },
+  "deux onglets demandent un code ensemble : un seul code, le même": async (essai) => {
+    const rendus = await ensemble(
+      `begin; ${demanderCode("PREM22")} ${SIGNAL} ${AUTRE_ATTEND} commit;`,
+      `${AUTRE_TIENT} ${demanderCode("SEC222")}`,
+    );
+    attendu(essai, rendus.join(", "), "PREM22, PREM22");
+  },
+  "deux amis finissent leur amitié ensemble : une seule fin, une seule nouvelle": async (essai) => {
+    const rendus = await ensemble(
+      `begin; ${finir(DOUBLE.compte)} ${SIGNAL} ${AUTRE_ATTEND} commit;`,
+      `${AUTRE_TIENT} ${finir(CROISE.compte)}`,
+    );
+    attendu(essai, rendus.join(", "), "t, f");
+    const restes = await sql(`
+      select string_agg(n.sorte, ',') from public.nouvelles_ami n
+      where n.joueur in ('${DOUBLE.compte}', '${CROISE.compte}');`);
+    attendu(essai, restes, "fini");
   },
 };
 
