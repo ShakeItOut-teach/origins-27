@@ -5,7 +5,8 @@ Origins 27 doit pouvoir accueillir des millions de joueurs et durer des années.
 changement, et que personne ne contourne.
 
 **Ces règles sont inflexibles.** Un changement qui en enfreint une ne sort pas, quelle que soit
-l'urgence, quel que soit son auteur.
+l'urgence, quel que soit son auteur. Une seule exception, à l'essai : un écart de rangement interne
+que la machine ne contrôle pas est noté et corrigé plus tard, par lots (ADR 0206).
 
 ## Les trois cahiers
 
@@ -38,7 +39,7 @@ Les deux premiers sont définis dans `.claude/agents/`, le gardien dans `.claude
   gelée. Puis on ne revérifie que ce qui a planté : les points encore ouverts, chacun contre
   son critère, et l'axe 1 sur les lignes des correctifs qui le déclenchent (serveur, base,
   ordre, ce qu'un joueur voit d'un autre, `sw.js`) (ADR 0154) ; le code qui ne corrige aucun point est relu une fois ; si ça bloque (contrôles rouges, panne
-  en ligne), toute la revue est refaite (ADR 0154). Un point avéré se corrige, quelle que soit sa gravité. Personne ne passe outre, pas même l'auteur d'une règle :
+  en ligne), toute la revue est refaite (ADR 0154). Un point avéré se corrige avant la sortie, sauf le rangement interne, noté dans une liste (à l'essai, ADR 0206). Personne ne passe outre, pas même l'auteur d'une règle :
   un désaccord revient au propriétaire. Le mot « gardien » reste dans les commandes
   (`pnpm gardien`) et dans les règles.
 

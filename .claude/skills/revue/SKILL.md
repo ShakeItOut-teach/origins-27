@@ -16,13 +16,29 @@ Arguments : `$ARGUMENTS`
   relecteurs.
 
 **Le livre de règles reste inflexible** (`docs/regles/`, charte partie 13). Cette revue change la
-façon de le faire respecter, pas les règles : un point avéré se corrige, quelle que soit sa
-gravité. La gravité sert à ordonner, jamais à écarter.
+façon de le faire respecter, pas les règles. La gravité sert à ordonner, jamais à écarter ; c'est la
+**portée** d'un point qui dit quand il se corrige.
+
+**La portée d'un point (à l'essai, ADR 0206).** Chaque point avéré en a une :
+
+- `avant` : se corrige avant la sortie. Tout point `bloquant` ou `important`, et tout ce qui suit,
+  même `mineur` :
+  - ce qu'un joueur voit, lit, entend, touche ou subit, lecteur d'écran et clavier compris ;
+  - le résultat d'une règle de jeu, une sauvegarde, le serveur, la base, la sécurité, les données
+    personnelles, un coût mesurable ;
+  - un comportement ajouté ou modifié qu'aucun essai ne tient (C-10) ;
+  - une consigne ou une décision fausse qu'un agent suivrait (`CLAUDE.md`, `.claude/`,
+    `docs/regles/`, la charte, la décision ou l'état d'un ADR).
+- `rangement` : le reste, qui ne change rien pour personne hors du code : code en double, nom, place
+  d'un fichier, forme d'un essai, commentaire en dette, détail d'un document. Il est noté
+  `reporté`, ne bloque pas la clôture et se corrige plus tard, par lots.
+
+En cas de doute : `avant`. Ce que la machine contrôle (`pnpm check`, CI) n'est jamais reporté.
 
 **On ne revérifie que ce qui a planté** (le propriétaire, 22/12/2026, ADR 0154). La recherche
 large se fait une fois, sur toute la branche (passes 1 à 3), sans plafond : un point tu
 ressortirait plus tard. Ce qu'elle a validé n'est plus relu : le code relu, chaque point
-`corrigé` ou `tranché`. Ensuite (passe 4), seuls les points encore ouverts sont revérifiés,
+`corrigé`, `tranché` ou `reporté`. Ensuite (passe 4), seuls les points encore ouverts sont revérifiés,
 chacun contre son critère ; du code que personne n'a relu passe une fois par les passes 1 à 3.
 Si ça bloque (section « Blocage »), on refait toute la revue.
 
@@ -142,7 +158,7 @@ Bloc commun (fichier de contexte) :
 > `<scratchpad>/revue-<branche>/axe-<n>-<lot>/`.
 > Rends un tableau JSON, sans limite, plus graves d'abord : `file`, `line`, `summary` (une
 > phrase), `failure_scenario`, `severity`, `incertain`. Rien : `[]`, réponse attendue. Rends aussi
-> les mineurs : chaque point avéré sera corrigé. N'en invente pas : une préférence sans règle
+> les mineurs : la contre-vérification dira lesquels se corrigent avant la sortie. N'en invente pas : une préférence sans règle
 > citable ni existant à montrer n'est pas un point.
 > Gravités : `bloquant` = triche possible, donnée de joueur perdue, dupliquée ou qui fuit, partie
 > bloquée ou écran blanc, sauvegarde ou site resté ouvert cassé, hasard dans un combat, mécanique
@@ -273,7 +289,10 @@ quel, marqué `incertain`. Le point est transmis tel quel, sans ton avis :
 > Point : <file:line, summary, failure_scenario, severity, incertain, axes ; `rule` et
 > `rule_source` pour l'axe 3 ; `famille`, `preuve`, `destination` pour l'axe 5>.
 > Rends : `À REMONTER`, `À REFORMULER` ou `À RETIRER` (avec son motif), preuves `fichier:ligne`
-> (3 à 6 lignes, une pour un mineur), gravité réévaluée. Sauf `À RETIRER` : `formulation` (une
+> (3 à 6 lignes, une pour un mineur), gravité réévaluée, `portee` : `avant` ou `rangement`, selon
+> la définition « La portée d'un point » de `.claude/skills/revue/SKILL.md` lue au commit
+> de la base (`git show <base>:.claude/skills/revue/SKILL.md`), avec sa raison en quelques mots ; en
+> cas de doute, `avant`. Sauf `À RETIRER` : `formulation` (une
 > phrase), `correctif` (le plus petit qui règle la cause, après lecture des appelants ; s'il faut
 > une refonte, le dire), `critere` (à constater par oui ou non ; pour un comportement corrigé
 > ou modifié, hors documents et forme, il inclut : le test qui échoue sans ce correctif existe,
@@ -288,7 +307,8 @@ Rédiger en français, dans `<dossier d'état>/<branche>.md`, à partir des poin
 `À REFORMULER` :
 
 - une ligne de compte : « 2 bloquants, 5 importants, 3 de fond, 9 mineurs » ;
-- sections **Bloquant**, **Important**, **Fond**, **Mineur** (sans section vide) ; rien de
+- sections **Bloquant**, **Important**, **Fond**, **Mineur** pour les points de portée `avant`, puis
+  **Rangement, plus tard** pour les autres (sans section vide) ; rien de
   retenu : « Rien à corriger sur les axes <axes lancés> » ;
 - un point par ligne, avec son identifiant (`T1-3`, qui ne change plus), le problème en une
   phrase, `fichier:ligne`, la règle, le correctif attendu (le plus petit) ; un point incertain
@@ -297,23 +317,24 @@ Rédiger en français, dans `<dossier d'état>/<branche>.md`, à partir des poin
 - un point `bloquant` dont la règle n'est pas dans `docs/regles/pieges.md` est marqué « piège
   nouveau » (ADR 0133, décision 4) : celui qui coordonne l'ajoute à cette page.
 
-**Gel.** La liste est fermée. Écrire l'état. Afficher le récap, puis les points retirés (une ligne
+**Gel.** La liste est fermée. Un point de portée `rangement` reçoit le statut `reporté`, les autres
+`ouvert`. Écrire l'état. Afficher le récap, puis les points retirés (une ligne
 chacun, avec le motif), pour qu'on puisse contester un rejet.
 
 **Dire au propriétaire**, en trois lignes de français simple : ce que fait la branche, si elle
 peut sortir, ce qui reste à faire.
 
-**Si rien n'est retenu**, la revue est close au premier passage : aller à la clôture.
+**Si aucun point n'est `ouvert`**, la revue est close au premier passage : aller à la clôture.
 
-**Correction.** L'auteur (ou un agent qui écrit du code) traite tous les points du tour, mineurs
-compris, en un lot : lire tous les correctifs avant d'en écrire un ; le plus petit changement qui
+**Correction.** L'auteur (ou un agent qui écrit du code) traite tous les points `ouvert` du tour,
+mineurs compris, en un lot, sans toucher aux points `reporté` : lire tous les correctifs avant d'en écrire un ; le plus petit changement qui
 règle la cause, sans rien ajouter que le point ne demande ; vérifier chaque `critere` et chaque
 `ne_doit_pas_casser` ; puis `pnpm check` vert et un push. Chaque commit cite dans son message les
 points qu'il règle (`T1-3`) : un commit qui ne cite aucun point ouvert est du code neuf.
 
 ## Passe 4 : revérifier ce qui a planté
 
-Ce n'est pas une nouvelle revue. Un point `corrigé` ou `tranché` n'est plus jamais relu. Pour
+Ce n'est pas une nouvelle revue. Un point `corrigé`, `tranché` ou `reporté` n'est plus jamais relu. Pour
 chaque point encore ouvert, deux questions : son `critere` est-il rempli ? son
 `ne_doit_pas_casser` tient-il ? On ne cherche pas de régression dans un correctif, et aucun tour
 ne s'ouvre sur des lignes voisines déjà validées. Seul l'axe 1 relit des correctifs (« Triche »).
@@ -388,7 +409,7 @@ au propriétaire en deux phrases (pourquoi les deux approches échouent, quelle 
 
 **Fin du tour.** Le récap commence par le compte (« 12 corrigés, 1 rouvert, 1 à arbitrer ») et
 ne reliste que les points ouverts ou à arbitrer. Des points ouverts : nouveau lot, puis nouvelle
-vérification limitée à eux. Tous les points `corrigé` ou `tranché`, et aucun code neuf en
+vérification limitée à eux. Tous les points `corrigé`, `tranché` ou `reporté`, et aucun code neuf en
 attente : clôture.
 
 ## Blocage : on refait toute la revue
@@ -465,6 +486,24 @@ Elle se fait avec l'accord de la session qui tient le dossier de la branche (rè
   rouvre rien : réafficher le récap. Tout autre commit rouvre la revue : c'est du code neuf
   (passe 4, Traitement, 4).
 
+## La liste du rangement et l'essai
+
+La liste est l'ensemble des points `reporté` de tous les états. Depuis le dossier d'état :
+
+```bash
+node -e 'const fs=require("fs");let n=0;for(const f of fs.readdirSync(".").filter(f=>f.endsWith(".json")))for(const t of JSON.parse(fs.readFileSync(f,"utf8")).tours||[])for(const p of t.points||[])if(p.statut==="reporté"){n++;console.log(f.slice(0,-5),p.id,p.file+":"+p.line,p.summary)}console.log(n+" à ranger")'
+```
+
+- À chaque clôture, dire combien de points elle compte.
+- **Plafond : 100.** Atteint, le prochain chantier proposé au propriétaire est un lot de rangement :
+  une branche courte, relue comme les autres. Un point réglé ainsi, ou disparu avec son code, passe
+  à `corrigé` dans son état d'origine.
+- **L'essai porte sur les cinq premières revues closes** avec cette règle (`tri` vrai dans l'état).
+  À la cinquième, dire au propriétaire, en français simple : le nombre de tours et de points corrigés
+  avant la sortie, face aux revues d'avant ; la taille de la liste ; les points reportés qui ont
+  fini par gêner un joueur. Il décide alors de garder, changer ou retirer la règle ; d'ici là, elle
+  s'applique.
+
 ## État
 
 `<dossier d'état>/<branche>.json`, écrit à la fin de chaque passe 3 et de chaque passe 4, et à la
@@ -475,6 +514,7 @@ clôture :
   "branche": "refonte-v3-icones",
   "base": "origin/refonte-v3",
   "statut": "ouvert | à arbitrer | clos",
+  "tri": true,
   "tours": [
     {
       "tour": 1,
@@ -488,6 +528,7 @@ clôture :
           "file": "…",
           "line": 42,
           "severity": "bloquant | important | mineur",
+          "portee": "avant | rangement",
           "famille": "duplication | placement | rustine | null",
           "rule": "C-13",
           "summary": "…",
@@ -495,7 +536,7 @@ clôture :
           "critere": "…",
           "ne_doit_pas_casser": "…",
           "essais": 0,
-          "statut": "ouvert | corrigé | à arbitrer | tranché",
+          "statut": "ouvert | corrigé | à arbitrer | tranché | reporté",
           "arbitrage": "la réponse du propriétaire, mot pour mot, ou null"
         }
       ],
@@ -513,4 +554,4 @@ clôture :
 
 À chaque passe 4 : mettre à jour `statut`, `essais`, `critere` et `arbitrage` des points en place,
 et ajouter un tour avec son `sha` et `points` vide (ou les points du nouveau tour gelé). Tout point
-qui n'est ni `corrigé` ni `tranché` empêche la clôture, mineurs compris.
+qui n'est ni `corrigé`, ni `tranché`, ni `reporté` empêche la clôture, mineurs compris.
