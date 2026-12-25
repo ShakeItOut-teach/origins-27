@@ -130,6 +130,31 @@ describe("ce qu'une recherche apporte, en icônes et en chiffres", () => {
   });
 });
 
+describe("les deux recherches de l'entraide", () => {
+  it.each([
+    ["fr", "Dons\u00A0: +6/jour", "Temps gagné par l’aide d’un allié\u00A0: +6\u00A0%"],
+    ["en", "Donations: +6/day", "Time saved by an ally’s help: +6%"],
+  ] as const)("%s : des dons par jour, et une part d'aide", (lang, donations, help) => {
+    const state = member();
+    const [more] = gainFacts(state, "donations", 3, lang);
+    expect(more?.label).toBe(donations);
+    expect(more?.parts[0]?.icon).toEqual(line("give"));
+    const [faster] = gainFacts(state, "helping", 3, lang);
+    expect(faster?.label).toBe(help);
+    expect(faster?.parts[0]?.icon).toEqual(line("aid"));
+  });
+
+  it("la légende dit les deux sens du même dessin : les dons restants, et ceux gagnés", () => {
+    const give = (tech: AllianceTechId, lang: "fr" | "en") =>
+      donationLegend(member(), tech, lang).filter(({ id }) => id === "give");
+    for (const lang of ["fr", "en"] as const) {
+      expect(give("donations", lang)).toHaveLength(1);
+      expect(give("donations", lang)[0]?.text).toBe(translate(lang, "alliance.give.leftAndMore"));
+      expect(give("helping", lang)[0]?.text).toBe(translate(lang, "alliance.give.leftToday"));
+    }
+  });
+});
+
 describe("la recherche choisie et le nombre de dons", () => {
   it("changer de recherche remet le curseur à un ; retoucher la même le garde", () => {
     const many = { tech: "network", count: 17 } as const;

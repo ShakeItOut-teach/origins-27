@@ -1,6 +1,7 @@
 import { BALANCE, RESOURCE_IDS } from "@o27/data";
 import type { AllianceTechId, ResourceId, StatId } from "@o27/data";
 import { allianceView, techThreshold } from "./banners";
+import { allianceHelpPercent, donationsPerDay } from "./buildings";
 import { crisisRate } from "./crisis";
 import { upkeepRate } from "./hunt";
 import { partyCarry } from "./loot";
@@ -16,7 +17,15 @@ type GainWhat =
   | { readonly id: "production" | "storage"; readonly resource: ResourceId }
   | {
       readonly id:
-        "attack" | "defense" | "reinforcements" | "carry" | "upkeep" | "buildTime" | "travelTime";
+        | "attack"
+        | "defense"
+        | "reinforcements"
+        | "carry"
+        | "upkeep"
+        | "buildTime"
+        | "travelTime"
+        | "donations"
+        | "help";
     };
 
 export type AllianceGain = GainWhat & { readonly amount: number };
@@ -49,9 +58,11 @@ const SOURCES: Readonly<Partial<Record<StatId, readonly Source[]>>> = {
   carry: [{ what: { id: "carry" }, read: (at) => partyCarry(at, aliveParty(at)) }],
   upkeep: [{ what: { id: "upkeep" }, read: (at) => upkeepRate(at) * HOUR_MS }],
 };
-const HELP: readonly Source[] = [
-  { what: { id: "reinforcements" }, read: (at) => reinforcements(at, at.now) },
-];
+const COOPERATION: Readonly<Partial<Record<AllianceTechId, Source>>> = {
+  reinforcements: { what: { id: "reinforcements" }, read: (at) => reinforcements(at, at.now) },
+  donations: { what: { id: "donations" }, read: donationsPerDay },
+  helping: { what: { id: "help" }, read: allianceHelpPercent },
+};
 
 function atLevel(state: PlayerState, tech: AllianceTechId, level: number): PlayerState {
   const view = allianceView(state);
@@ -69,7 +80,10 @@ export function allianceGains(
   level: number,
 ): readonly AllianceGain[] {
   const { stats } = BALANCE.alliance.techs[tech];
-  const sources = stats.length === 0 ? HELP : stats.flatMap((stat) => SOURCES[stat] ?? []);
+  const sources = [
+    ...stats.flatMap((stat) => SOURCES[stat] ?? []),
+    ...[COOPERATION[tech] ?? []].flat(),
+  ];
   const without = atLevel(state, tech, 0);
   const reached = atLevel(state, tech, level);
   return sources.map(({ what, read }) => ({ ...what, amount: read(reached) - read(without) }));

@@ -52,3 +52,11 @@ export function withExperience(former: string): string {
     },
   );
 }
+
+export function withCooperation(former: string): string {
+  return former.replace(/("sharedUpkeep":\d+)\}/, '$1,"donations":0,"helping":0}');
+}
+
+export function renumbered(former: string, version: number): string {
+  return withCooperation(former).replace(`"version":${String(version)}`, '"version":41');
+}

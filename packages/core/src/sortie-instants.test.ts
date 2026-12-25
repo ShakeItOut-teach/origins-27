@@ -2,7 +2,7 @@ import { BALANCE, HEROES, HERO_IDS, HERO_SLOTS } from "@o27/data";
 import type { BannerId, HeroId, HeroSlot, Order } from "@o27/data";
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { formerSave, withoutCounter } from "./save-former.fixture";
+import { formerSave, withCooperation, withoutCounter } from "./save-former.fixture";
 import { SAVE_V33_HALF_INSTANT } from "./saves.fixture";
 import { firstSortie } from "./sorties";
 import { slotAccepts } from "./heroes";
@@ -199,7 +199,13 @@ describe("les départs gardent des instants entiers (B-20)", () => {
   it.each(["huntPredator", "sendRaid"] as const)(
     "%s : un trajet d'une durée impaire part à la milliseconde entière et se relit (B-20)",
     (kind) => {
-      const state = depart(BASILOSAURUS, kind);
+      const odd = Array.from({ length: 20 }, (_, pick) =>
+        depart({ ...BASILOSAURUS, pick }, kind),
+      ).find((one) => {
+        const trip = firstSortie(one, tripOf(kind));
+        return trip !== null && (trip.returnsAt - trip.startedAt) % 2 === 1;
+      });
+      const state = odd ?? depart(BASILOSAURUS, kind);
       const sortie = firstSortie(state, tripOf(kind));
       if (sortie === null) throw new Error("sortie attendue");
       const { startedAt, arrivesAt, resolveAt, returnsAt } = sortie;
@@ -219,7 +225,7 @@ describe("une partie écrite avec une demi-milliseconde se relit et son groupe r
     );
     const state = deserializeState(SAVE_V33_HALF_INSTANT);
     expect(formerSave(serializeState(state), 33)).toBe(
-      withoutCounter(SAVE_V33_HALF_INSTANT)
+      withCooperation(withoutCounter(SAVE_V33_HALF_INSTANT))
         .replace("993036.5", "993036")
         .replace("1001036.5", "1001036"),
     );

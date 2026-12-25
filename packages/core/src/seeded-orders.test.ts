@@ -25,6 +25,7 @@ function ordersOf(seed: number): Readonly<Record<string, unknown>> {
     banners: mark(banners),
     techs: BANNER_IDS.map((banner) =>
       techOrder(seed, banner)
+        .slice(0, 9)
         .map((tech) => ALLIANCE_TECH_IDS.indexOf(tech))
         .join(""),
     ),
@@ -94,6 +95,17 @@ describe("les ordres tirés d'une graine ne bougent jamais en pleine saison", ()
     "graine $seed : cases, rangs, bannières, technologies et fossiles",
     ({ seed, orders }) => {
       expect(ordersOf(seed)).toEqual(orders);
+    },
+  );
+
+  it.each(FROZEN)(
+    "graine $seed : les deux recherches venues ensuite ferment la marche",
+    (world) => {
+      for (const banner of BANNER_IDS) {
+        const order = techOrder(world.seed, banner);
+        expect(order.slice(9)).toEqual(["donations", "helping"]);
+        expect(new Set(order).size).toBe(ALLIANCE_TECH_IDS.length);
+      }
     },
   );
 });

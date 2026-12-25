@@ -339,6 +339,8 @@ export const BALANCE: Balance = BalanceSchema.parse({
       membrane: { branch: "bulwark", stats: ["defense"], perLevel: 3 },
       reinforcements: { branch: "bulwark", stats: [], perLevel: 15 },
       sharedUpkeep: { branch: "bulwark", stats: ["upkeep"], perLevel: -3 },
+      donations: { branch: "growth", stats: [], perLevel: 2 },
+      helping: { branch: "growth", stats: [], perLevel: 2 },
     },
     donation: { cost: { sugar: 100, bricks: 60 }, points: 40, recommendedPercent: 150, perDay: 20 },
     officerPoints: 600,

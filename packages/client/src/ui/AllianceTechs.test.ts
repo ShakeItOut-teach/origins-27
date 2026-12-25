@@ -150,6 +150,20 @@ describe("la page des recherches de l'alliance (ADR 0203)", () => {
     }
   });
 
+  it("les deux recherches de l'entraide sont dans la liste, avec les autres", () => {
+    let state = member();
+    for (const id of ["donations", "helping"] as const)
+      state = withPoints(state, id, techThreshold(1));
+    for (const [lang, names] of [
+      ["fr", ["Dons généreux", "Entraide vive", "Dons par jour +2, puis Dons par jour +4"]],
+      ["en", ["Generous giving", "Lively help", "Donations per day +2, then Donations per day +4"]],
+    ] as const) {
+      const html = page(state, lang);
+      for (const name of names) expect(html).toContain(name);
+    }
+    expect(page(state)).toContain("Aide des alliés +2 %, puis Aide des alliés +4 %");
+  });
+
   it("changer de recherche annonce son nom et son niveau", () => {
     const html = panel(member(), "membrane");
     const live = /<div[^>]*aria-live="polite"[^>]*>(.*?)<\/div>/.exec(html);

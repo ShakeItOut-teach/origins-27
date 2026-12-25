@@ -5,7 +5,8 @@
  * donnée qui dit quel bâtiment fait quoi.
  */
 import { BALANCE, ORDER_HOMES, ORGANELLE_IDS } from "@o27/data";
-import type { OrderType, OrganelleData, OrganelleId, StatId } from "@o27/data";
+import type { AllianceTechId, OrderType, OrganelleData, OrganelleId, StatId } from "@o27/data";
+import { allianceTechLevel, techBonus } from "./banners";
 import type { OrganelleNeed, PlayerState } from "./types";
 
 type Effect = OrganelleData["effect"];
@@ -86,14 +87,17 @@ export function heroHousePercent(state: PlayerState, stat: StatId): number {
   return houseAttackPercent(state);
 }
 
-/** Les dons permis par jour : ceux de l'alliance, et un peu plus par niveau des Jonctions. */
+function researched(state: PlayerState, tech: AllianceTechId): number {
+  return techBonus(tech, allianceTechLevel(state, tech));
+}
+
 export function donationsPerDay(state: PlayerState): number {
   const embassy = holder(state, "embassy");
   const extra =
     embassy?.effect.kind === "embassy"
       ? embassy.effect.donationsPerLevel * beyondFirst(embassy.level)
       : 0;
-  return BALANCE.alliance.donation.perDay + extra;
+  return BALANCE.alliance.donation.perDay + extra + researched(state, "donations");
 }
 
 /** La part du temps restant qu'ôte l'aide des alliés sur un chantier, en pourcentage. */
@@ -103,5 +107,5 @@ export function allianceHelpPercent(state: PlayerState): number {
     embassy?.effect.kind === "embassy"
       ? embassy.effect.helpPercentPerLevel * beyondFirst(embassy.level)
       : 0;
-  return BALANCE.alliance.help.buildPercent + extra;
+  return BALANCE.alliance.help.buildPercent + extra + researched(state, "helping");
 }

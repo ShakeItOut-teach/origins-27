@@ -435,7 +435,6 @@ const BalanceFields = z.strictObject({
       z.enum(ALLIANCE_TECH_IDS),
       z.strictObject({
         branch: z.enum(ALLIANCE_BRANCHES),
-        /** Les statistiques touchées ; aucune pour les renforts, qui ont leur propre règle. */
         stats: z.array(z.enum(STAT_IDS)),
         perLevel: z.number().int(),
       }),
@@ -499,16 +498,12 @@ const BalanceFields = z.strictObject({
   }),
 });
 
-/**
- * L’aide que les Jonctions allongent : au plus haut rang, celui de la terre ferme compris, elle
- * reste sous le chantier entier.
- */
 function helpStaysShort(balance: z.infer<typeof BalanceFields>): boolean {
   const top = balance.higherRanks.maxLevel + balance.apex.landRanks.levels - 1;
+  const { help, tech, techs } = balance.alliance;
+  const most = help.buildPercent + techs.helping.perLevel * tech.maxLevel;
   return Object.values(balance.organelles).every(
-    ({ effect }) =>
-      effect.kind !== "embassy" ||
-      balance.alliance.help.buildPercent + effect.helpPercentPerLevel * top < 100,
+    ({ effect }) => most + (effect.kind === "embassy" ? effect.helpPercentPerLevel * top : 0) < 100,
   );
 }
 

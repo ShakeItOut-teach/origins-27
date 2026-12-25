@@ -99,7 +99,6 @@ export type ZoneEventKind = (typeof ZONE_EVENT_KINDS)[number];
 export const BANNER_IDS = ["aby", "krk", "mer", "tox", "lum", "nox"] as const;
 export type BannerId = (typeof BANNER_IDS)[number];
 
-/** Les technologies d'alliance : trois directions, trois technologies chacune. */
 export const ALLIANCE_BRANCHES = ["growth", "conquest", "bulwark"] as const;
 export type AllianceBranch = (typeof ALLIANCE_BRANCHES)[number];
 export const ALLIANCE_TECH_IDS = [
@@ -112,6 +111,8 @@ export const ALLIANCE_TECH_IDS = [
   "membrane",
   "reinforcements",
   "sharedUpkeep",
+  "donations",
+  "helping",
 ] as const;
 export type AllianceTechId = (typeof ALLIANCE_TECH_IDS)[number];
 

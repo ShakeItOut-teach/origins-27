@@ -156,8 +156,7 @@ describe("les Jonctions : l'ambassade", () => {
   it("chaque niveau au-delà du premier ajoute un don par jour", () => {
     const effect = BALANCE.organelles.junctions.effect;
     if (effect.kind !== "embassy") throw new Error("Jonctions : effet attendu « embassy »");
-    const perDay = BALANCE.alliance.donation.perDay;
-    expect(donationsPerDay(player({ junctions: 1 }))).toBe(perDay);
+    const perDay = donationsPerDay(player({ junctions: 1 }));
     expect(donationsPerDay(player({ junctions: 4 }))).toBe(perDay + 3 * effect.donationsPerLevel);
     // Le dernier don permis passe, le suivant non.
     const four = player({ junctions: 4 });
@@ -174,8 +173,7 @@ describe("les Jonctions : l'ambassade", () => {
   it("chaque niveau au-delà du premier renforce l'aide des alliés sur un chantier", () => {
     const effect = BALANCE.organelles.junctions.effect;
     if (effect.kind !== "embassy") throw new Error("Jonctions : effet attendu « embassy »");
-    const base = BALANCE.alliance.help.buildPercent;
-    expect(allianceHelpPercent(player({ junctions: 0 }))).toBe(base);
+    const base = allianceHelpPercent(player({ junctions: 0 }));
     expect(allianceHelpPercent(player({ junctions: 6 }))).toBe(
       base + 5 * effect.helpPercentPerLevel,
     );

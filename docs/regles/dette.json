@@ -17,7 +17,7 @@
     "C-03/fichier": {
       "packages/client/src/App.tsx": 183,
       "packages/client/src/cell/draw.ts": 189,
-      "packages/core/src/player.ts": 90
+      "packages/core/src/player.ts": 87
     },
     "C-03/fonction": {
       "packages/bots/src/human.ts › simulateHuman": 228,
@@ -817,7 +817,7 @@
       "packages/core/src/budget.test.ts": 18,
       "packages/core/src/build-queue.ts": 2,
       "packages/core/src/buildings.test.ts": 5,
-      "packages/core/src/buildings.ts": 23,
+      "packages/core/src/buildings.ts": 22,
       "packages/core/src/calendar.ts": 13,
       "packages/core/src/character.test.ts": 5,
       "packages/core/src/character.ts": 7,
@@ -1064,7 +1064,7 @@
       "packages/data/src/i18n/keys.ts": 25,
       "packages/data/src/i18n/link.ts": 5,
       "packages/data/src/i18n/science.ts": 5,
-      "packages/data/src/ids.ts": 51,
+      "packages/data/src/ids.ts": 50,
       "packages/data/src/land-events.test.ts": 5,
       "packages/data/src/limits.ts": 21,
       "packages/data/src/notify.ts": 34,
@@ -1085,7 +1085,7 @@
       "packages/data/src/requests.ts": 17,
       "packages/data/src/rivals.test.ts": 1,
       "packages/data/src/rivals.ts": 75,
-      "packages/data/src/schema.ts": 178,
+      "packages/data/src/schema.ts": 173,
       "packages/data/src/sound.ts": 17,
       "packages/data/src/start-reserve.test.ts": 1,
       "packages/data/src/tournament.test.ts": 2,

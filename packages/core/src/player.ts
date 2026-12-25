@@ -21,7 +21,7 @@ import { readPaths, writeIntels, writePaths, writeTroops } from "./save-paths";
 import { KNOWN_VERSIONS, readTraining, writeTraining } from "./save-births";
 import { migratedOrganelles, readOrganelles } from "./save-organelles";
 import { PLACE_ID, readReports, writeReports } from "./save-reports";
-import { readDonations, writeDonations } from "./save-donations";
+import { readDonations, readResearch, writeDonations } from "./save-donations";
 import { noDuels } from "./duels";
 import { readDuels, writeDuels } from "./save-duels";
 import { noChoices } from "./paths";
@@ -67,7 +67,7 @@ export function createPlayer(
 ): PlayerState {
   if (now < seasonStart) throw new RangeError("createPlayer : la saison n'a pas commencé");
   return {
-    version: 40,
+    version: 41,
     paths: noChoices(),
     alliance: null,
     daily: { day: 0, wins: 0, losses: 0 },
@@ -293,11 +293,9 @@ function readAlliance(value: unknown, version: number): Alliance | null {
   if (value === null) return null;
   if (!isRecord(value)) throw new TypeError("sauvegarde invalide : alliance");
   const banner = BANNER_IDS.find((id) => id === value.banner);
-  const recommended = ALLIANCE_TECH_IDS.find((id) => id === value.recommended) ?? null;
   const { freeUntil, points, credits, day, helped, gift, syncedAt } = value;
   if (
     banner === undefined ||
-    (value.recommended !== null && recommended === null) ||
     !isCount(freeUntil) ||
     !isCount(points) ||
     !isCount(credits) ||
@@ -317,8 +315,7 @@ function readAlliance(value: unknown, version: number): Alliance | null {
     ...readDonations(value, version),
     helped,
     gift,
-    tech: readCounts(ALLIANCE_TECH_IDS, value.tech),
-    recommended,
+    ...readResearch(value, version),
     syncedAt,
     ...(isCount(value.vote) ? { vote: value.vote } : {}),
   };
@@ -459,7 +456,7 @@ export function deserializeState(text: string, world?: WorldPlace): PlayerState 
   }
   const extras = readExtras(raw);
   return migratedOrganelles(version, {
-    version: 40,
+    version: 41,
     ...readPaths(raw),
     // Avant les alliances : aucune bannière (le moteur en donnera une le moment venu).
     alliance: version < 11 ? null : readAlliance(raw.alliance, version),

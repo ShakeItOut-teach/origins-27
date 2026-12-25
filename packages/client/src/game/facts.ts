@@ -33,6 +33,7 @@ export type FactLine =
   | "strike"
   | "heroes"
   | "ally"
+  | "aid"
   | "weakened"
   | "harvest"
   | "famine"
@@ -144,6 +145,7 @@ const LEGEND: Readonly<Record<Exclude<FactLine, ResourceId>, TextKey>> = {
   strike: "legend.strike",
   heroes: "legend.heroes",
   ally: "legend.ally",
+  aid: "gain.help",
   weakened: "legend.weakened",
   harvest: "legend.harvest",
   famine: "legend.famine",

@@ -60,6 +60,10 @@ function gainIcon(gain: AllianceGain): FactLine {
       return STAT_ICONS[gain.id][0];
     case "reinforcements":
       return "ally";
+    case "donations":
+      return "give";
+    case "help":
+      return "aid";
     case "upkeep":
       return "sugar";
     case "buildTime":
@@ -90,6 +94,10 @@ function gainText(lang: Lang, gain: AllianceGain): string {
     case "buildTime":
     case "travelTime":
       return say("alliance.give.minutes", minutesText(lang, gain.amount));
+    case "donations":
+      return say("alliance.give.perDay", String(gain.amount));
+    case "help":
+      return signed(lang, gain.amount, percent(lang, gain.amount));
   }
 }
 
@@ -101,6 +109,10 @@ function gainName(gain: AllianceGain): TextKey {
       return `resource.${gain.resource}`;
     case "reinforcements":
       return "stat.reinforcements";
+    case "donations":
+      return "alliance.give.donations";
+    case "help":
+      return "gain.help";
     case "upkeep":
       return "alliance.give.savedSugar";
     case "attack":
@@ -159,7 +171,7 @@ export function donationLegend(
   const { stats } = RULES.techs[tech];
   const words: LegendWords = {
     credits: "alliance.give.credits",
-    give: "alliance.give.leftToday",
+    give: tech === "donations" ? "alliance.give.leftAndMore" : "alliance.give.leftToday",
     time: stats.includes("buildTime") ? "alliance.give.buildTime" : "alliance.give.travelTime",
   };
   const saved = gains.some(

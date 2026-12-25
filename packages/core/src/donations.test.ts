@@ -286,7 +286,7 @@ describe("ce que j'ai donné et gagné aujourd'hui", () => {
   });
 
   it("les dons reviennent à l'instant où le jour de saison change", () => {
-    const state = member();
+    const state = withPoints(member(), "donations", TOP);
     const spent = done(state, {
       type: "donate",
       tech: plainOf(state),

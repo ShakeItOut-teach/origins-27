@@ -17,7 +17,7 @@ import {
 import type { Lang } from "./text";
 import { isResourceShown, isVisible } from "./unlock";
 
-type GainIcon = FactLine | "evolve" | "aid";
+type GainIcon = FactLine | "evolve";
 
 export interface GainLine {
   readonly id: string;

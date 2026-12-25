@@ -254,7 +254,9 @@ describe("alliances et événements", () => {
     expect(branches.size).toBe(3);
     for (const id of ALLIANCE_TECH_IDS) {
       const tech = BALANCE.alliance.techs[id];
-      expect(tech.stats.length > 0 || id === "reinforcements").toBe(true);
+      expect(tech.stats.length === 0, id).toBe(
+        ["reinforcements", "donations", "helping"].includes(id),
+      );
     }
     expect(BALANCE.alliance.tier).toBe(BALANCE.events.tier);
     expect(UNLOCKS[BALANCE.alliance.tier]?.minDay).toBe(9);
