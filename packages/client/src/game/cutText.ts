@@ -49,7 +49,6 @@ export function tripLine(trip: CutTrip, lang: Lang): IconLine {
   };
 }
 
-/** Sous la gravure : la sortie en cours vers elle, son repos, ou son trajet. */
 export function targetLine(target: CutTarget, trip: CutTrip | undefined, lang: Lang): IconLine {
   if (trip !== undefined) return tripLine(trip, lang);
   if (target.restingMs > 0) {
