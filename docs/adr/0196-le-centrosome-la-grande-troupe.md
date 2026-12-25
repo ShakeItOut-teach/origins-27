@@ -2,6 +2,9 @@
 
 Date : 2026-12-25 · État : acceptée (demande et réponses du propriétaire du 25/12/2026) ; ce qui est
 marqué « Choix de Claude, à confirmer » est une proposition de notre part, pas de lui.
+Changé en partie par l'ADR 0200 (25/12/2026) : ses rôles et ses cinq niveaux se montrent dès le palier 4,
+plus au palier 8 ; l'état d'un seul niveau est retiré ; la phrase d'un organite encore fermé prend la
+place du prix d'un niveau fermé.
 Change en partie l'ADR 0163 (points 1, 2, 4, 6 et 7), l'ADR 0082 (le texte d'« Annuler »), l'ADR 0096
 (la place de la file), l'ADR 0103 (où se lit l'entretien) et l'ADR 0107 (point 2 : l'étiquette du
 niveau au coin de chaque silhouette). Le reste de ces décisions tient : rien ne bouge, sauf le cas dit

@@ -197,7 +197,9 @@ Vitesse, Transport, et Branche pour qui en a pris une), puis une rangée de nive
 niveau fermé porte le cadenas au trait à la place du nombre et un filet en pointillé, comme un rôle dont
 aucun niveau n'est encore ouvert. Ce qui est choisi est sur le fond levé
 (`--raised`), le nom du rôle à l'accent, l'étiquette du niveau cerclée de l'accent. Un niveau fermé
-choisi montre sa silhouette grise sous un cadenas, « Niveau 3 » et ce qui manque pour l'ouvrir. La file
+choisi montre sa silhouette grise sous un cadenas, « Niveau 3 » et ce qui manque pour l'ouvrir ; dans
+le panneau, le chemin vers le Réticulum prend la place du curseur, la phrase de l'organite encore fermé
+celle du prix, et « Naître » est éteint. La file
 des naissances tient sur une ligne ; un toucher la déplie à la place de la troupe. En bas, un panneau
 fixe sur le fond levé : un curseur blanc et le nombre à taper, le prix, ce que la naissance fait
 manger en plus (au corail quand la production ne suit plus), « +1 », et « Naître × n » avec sa durée

@@ -44,7 +44,7 @@ Le propriétaire a tranché le 25/12/2026, mot pour mot :
    gagnée. », « … après une première chasse gagnée. » ; le jour est celui du dernier. **Phrases de Claude, à confirmer.** La
    règle du moteur ne change pas.
    **Le Centrosome de l'ADR 0196 montre donc ses rôles et ses cinq niveaux dès le palier 4**, plus au palier 8 : le
-   Transport y est sous un cadenas, et l'état « un seul niveau, les cases au nom des troupes » ne se rencontre plus. La phrase
+   Transport y est sous un cadenas, et l'état « un seul niveau, les cases au nom des troupes » est retiré. La phrase
    de l'organite encore fermé prend la place du prix, juste au-dessus de « Naître » éteint : à côté de la grande troupe, un
    téléphone de 320 px la cachait sous les organites à monter. **Place choisie par Claude, à confirmer.**
    **Avant les rivaux, le rôle « Défense » s'écrit « Blindage »** (« Armour ») : la défense n'existe pas encore à l'écran
