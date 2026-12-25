@@ -14,6 +14,7 @@
 import { BALANCE, PATH_FORKS, PATH_IDS, UNLOCKS, UNOPENED_ORDERS } from "@o27/data";
 import type { OrderType, PathFork, PathId, StatId, TroopId } from "@o27/data";
 import { humansBySlot } from "./crowd";
+import { slotOf } from "./places";
 import { cellRng } from "./rival-draws";
 import { seasonDay } from "./unlock";
 import { rankAcquired } from "./troop-ranks";
@@ -259,9 +260,7 @@ export function organismPaths(worldSeed: number, slot: number, day: number): Foe
  * humain non plus ici : les siennes viennent de sa vraie partie, dans un duel (`versus.ts`).
  */
 export function rivalPaths(state: PlayerState, rivalId: string, at: number): FoePaths {
-  const ocean = /^o:(\d{1,4})$/.exec(rivalId);
-  if (ocean === null) return NO_PATHS;
-  const slot = Number(ocean[1]);
-  if (humansBySlot(state).has(slot)) return NO_PATHS;
+  const slot = slotOf(rivalId);
+  if (slot === null || humansBySlot(state).has(slot)) return NO_PATHS;
   return organismPaths(state.worldSeed, slot, seasonDay(state, at));
 }

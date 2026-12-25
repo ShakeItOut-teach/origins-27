@@ -34,12 +34,11 @@ declare
     'podiums', 'palmares', 'planches', 'sanctions', 'signalements_comptes', 'signalements_triche',
     'places', 'sauvegardes', 'etats_joueur', 'ordres'
   ];
-  -- Ce qui reste (19 tables) : les saisons, les connexions, les avis et les mesures sans partie.
   v_gardees constant text[] := array[
     'saisons', 'gardiens', 'arrivees', 'abonnements_push', 'demenagements', 'marques_adresse',
     'debits', 'avis', 'presences', 'parts_mutations', 'mesures_terre', 'mesures_heros',
     'mesures_reserve', 'usage_ordres', 'usage_refus', 'usage_gestes', 'stats_notifications',
-    'stats_demenagements', 'appels_pousser'
+    'stats_demenagements', 'appels_pousser', 'codes_ami', 'invitations', 'amities'
   ];
   -- Ce qui est retiré s'il est là (3 tables du premier brouillon) : aucune ne pointe vers une
   -- autre, toutes pointent vers `auth.users`, et aucune table du jeu ne pointe vers elles.

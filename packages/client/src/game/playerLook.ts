@@ -17,8 +17,12 @@ export const NO_LOOK: PlayerLook = {
   locked: true,
 };
 
-export function playerLook(state: PlayerState, id: string): PlayerLook {
-  const face = rivalFace(state, id);
+export function playerLook(
+  state: PlayerState,
+  id: string,
+  at = Number.POSITIVE_INFINITY,
+): PlayerLook {
+  const face = rivalFace(state, id, at);
   if (face === null) return NO_LOOK;
   return { ...face.portrait, hue: face.hue, seed: slotOf(id) ?? face.hue };
 }

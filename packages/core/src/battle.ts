@@ -6,6 +6,7 @@
 import { BALANCE, STRONG_AGAINST, TROOP_IDS } from "@o27/data";
 import type { PreyKind, ReportKind, TroopId } from "@o27/data";
 import { playerCell } from "./ocean";
+import { slotOf } from "./places";
 import { seenOrganism } from "./seen-organisms";
 import { counterPercent, NO_PATHS } from "./paths";
 import type { FoePaths } from "./paths";
@@ -240,9 +241,9 @@ function cellsToWin(battle: Battle, target: number, each: number): number {
  * n'a pas de case sur la carte : le combat reste sans case.
  */
 export function withFoeAt(state: PlayerState, id: string, battle: Battle): Battle {
-  const match = /^o:(\d{1,4})$/.exec(id);
-  if (match === null) return battle;
-  const organism = seenOrganism(state, Number(match[1]));
+  const slot = slotOf(id);
+  if (slot === null) return battle;
+  const organism = seenOrganism(state, slot);
   return organism === undefined ? battle : { ...battle, foeAt: { x: organism.x, y: organism.y } };
 }
 

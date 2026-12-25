@@ -178,7 +178,9 @@ export {
   settleNewborn,
   waitsForMove,
 } from "./moves";
-export { WORLD_PLACES } from "./places";
+export { WORLD_PLACES, slotOf } from "./places";
+export { arrivalBeside, friendCell, friendPlaces, welcomeInvitee } from "./friend-places";
+export type { FriendPlaces } from "./friend-places";
 export { seenOrganism, seenOrganisms } from "./seen-organisms";
 export type { MigrateRefusal, MoveContext, MoveOffer, MoveRefusal } from "./moves";
 export {
@@ -341,7 +343,6 @@ export {
   lootable,
   releaseEscort,
   resolveDuel,
-  slotOf,
   versusBlock,
 } from "./versus";
 export type {

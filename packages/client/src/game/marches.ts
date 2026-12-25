@@ -1,4 +1,12 @@
-import { isPlayerId, recallOrder, sortieSlots, sortieTo, sortieViews } from "@o27/core";
+import {
+  heldAt,
+  isPlayerId,
+  occupantSince,
+  recallOrder,
+  sortieSlots,
+  sortieTo,
+  sortieViews,
+} from "@o27/core";
 import type { PlayerState, Sortie, SortieView } from "@o27/core";
 import type { Order } from "@o27/data";
 import { ICON_NAMES, namesAt } from "./cutIcons";
@@ -11,7 +19,7 @@ import type { MarchPhase } from "./cutTrips";
 import { line } from "./facts";
 import type { LegendEntry } from "./facts";
 import { playerLook } from "./playerLook";
-import { rivalOrUnknown } from "./reportText";
+import { raidTime, rivalOrUnknown } from "./reportText";
 import { sortiesFull } from "./sortieText";
 import { fillText, pluralForm, translate } from "./text";
 import type { Lang } from "./text";
@@ -40,20 +48,27 @@ const LEGEND_ICONS = [
 ] as const satisfies readonly (TripIcon | "cycle" | "march")[];
 
 function farName(state: PlayerState, sortie: Sortie, lang: Lang): string {
-  if (sortie.type === "raid") return rivalOrUnknown(lang, state, sortie.rival, "alone");
+  if (sortie.type === "raid")
+    return rivalOrUnknown(lang, state, sortie.rival, "alone", raidTime(sortie));
   if (sortie.type === "expedition") return translate(lang, `deposit.${sortie.kind}.name`);
   const leviathan = sortie.prey.startsWith("e:");
   return translate(lang, leviathan ? "event.leviathan.name" : `prey.${sortie.kind}.name`);
 }
 
 function farArt(state: PlayerState, sortie: Sortie): TargetArt {
-  if (sortie.type === "raid") return playerLook(state, sortie.rival);
+  if (sortie.type === "raid") return playerLook(state, sortie.rival, raidTime(sortie));
   if (sortie.type === "expedition") return depositArt(sortie.kind);
   return sortie.prey.startsWith("e:") ? predatorArt(2) : preyArt(sortie.kind);
 }
 
 function farSide(state: PlayerState, sortie: Sortie): CutSide {
-  return sortie.type === "raid" && isPlayerId(state, sortie.rival) ? "pvp" : "pve";
+  return sortie.type === "raid" && isPlayerId(state, sortie.rival, raidTime(sortie))
+    ? "pvp"
+    : "pve";
+}
+
+function isRetaken(state: PlayerState, sortie: Sortie): boolean {
+  return sortie.type === "raid" && !heldAt(occupantSince(state, sortie.rival), raidTime(sortie));
 }
 
 function marchOf(
@@ -65,7 +80,8 @@ function marchOf(
   const sortie = sortieTo(state, view.target);
   if (sortie === null) return null;
   const target = targetOf(view.target);
-  const name = target === undefined ? farName(state, sortie, lang) : targetName(target, lang);
+  const shown = isRetaken(state, sortie) ? undefined : target;
+  const name = shown === undefined ? farName(state, sortie, lang) : targetName(shown, lang);
   const phase = MARCH_PHASES[view.phase];
   const left = view.returnsAt - state.now;
   const backMs = view.phase === "waiting" && left <= 0 ? null : Math.max(0, left);
@@ -77,8 +93,8 @@ function marchOf(
   return {
     id: view.target,
     name,
-    art: target === undefined ? farArt(state, sortie) : target.art,
-    side: target?.side ?? farSide(state, sortie),
+    art: shown === undefined ? farArt(state, sortie) : shown.art,
+    side: shown?.side ?? farSide(state, sortie),
     opens: target !== undefined,
     phase,
     auto: view.auto,

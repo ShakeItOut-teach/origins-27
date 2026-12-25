@@ -4,11 +4,10 @@
  */
 import { playerCell } from "./ocean";
 import { warningMinutes } from "./paths";
+import { slotOf } from "./places";
 import { attackWarning } from "./protection";
 import { rivalName } from "./rivals";
 import type { IncomingRaid, OceanCell, PlayerState } from "./types";
-
-const OCEAN_RIVAL = /^o:\d+$/;
 
 /** Vrai si l'annonce gardée est celle de l'attaque prévue. */
 function current(state: PlayerState): IncomingRaid | null {
@@ -58,10 +57,10 @@ export function incomingRaid(state: PlayerState, at: number = state.now): Incomi
   const span = plan.arrivesAt - plan.departsAt;
   const progress = span <= 0 ? 1 : Math.min(1, Math.max(0, (at - plan.departsAt) / span));
   // Un organisme de l'océan (« o:12 ») part d'une case de l'océan ; un voisin de la goutte, non.
-  const from = OCEAN_RIVAL.test(plan.rival) ? plan.from : null;
+  const from = slotOf(plan.rival) === null ? null : plan.from;
   return {
     rival: plan.rival,
-    name: rivalName(state, plan.rival),
+    name: rivalName(state, plan.rival, 0),
     from,
     to,
     departsAt: plan.departsAt,

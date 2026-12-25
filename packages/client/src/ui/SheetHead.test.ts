@@ -14,7 +14,7 @@ const disk = (
     };
   }
 ).process.getBuiltinModule("node:fs");
-const app = disk.readFileSync(new URL("../App.tsx", import.meta.url), "utf8");
+const sheet = disk.readFileSync(new URL("./OrganelleSheet.tsx", import.meta.url), "utf8");
 
 /**
  * La fiche d'un organite est une vraie fenêtre (F-12, G-17) : elle passe par `Dialog` (focus posé,
@@ -47,8 +47,7 @@ describe("la fiche d'un organite, une fenêtre nommée", () => {
   });
 
   it("la fiche passe par Dialog, sans voile ni rôle faits à la main", () => {
-    const sheet = app.slice(app.indexOf("function OrganelleSheet("));
-    const body = sheet.slice(0, sheet.indexOf("\n}\n"));
+    const body = sheet.slice(sheet.indexOf("export function OrganelleSheet("));
     expect(body).toContain("<Dialog");
     expect(body).toContain("titleId");
     expect(body).not.toContain('role="dialog"');
@@ -56,16 +55,14 @@ describe("la fiche d'un organite, une fenêtre nommée", () => {
   });
 
   it("le « ? » de la fiche vient avant la barre du prix", () => {
-    const sheet = app.slice(app.indexOf("function OrganelleSheet("));
-    const body = sheet.slice(0, sheet.indexOf("\n}\n"));
+    const body = sheet.slice(sheet.indexOf("export function OrganelleSheet("));
     const parts = body.slice(body.indexOf("<Dialog"));
     expect(parts.indexOf("<SheetHead")).toBeLessThan(parts.lastIndexOf("{offer}"));
     expect(parts).not.toContain("<SheetLegend");
   });
 
   it("la fiche d'un organite ne porte aucun lien vers sa page (ADR 0125, décision 4)", () => {
-    const sheet = app.slice(app.indexOf("function OrganelleSheet("));
-    const body = sheet.slice(0, sheet.indexOf("\n}\n"));
+    const body = sheet.slice(sheet.indexOf("export function OrganelleSheet("));
     const parts = [...body.matchAll(/<([A-Z]\w+)/g)].map(([, name]) => name);
     expect(parts).toContain("SheetHead");
     expect(parts.filter((name) => /Link|Home|House/.test(name ?? ""))).toEqual([]);

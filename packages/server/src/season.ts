@@ -84,10 +84,6 @@ export interface CrowdCache {
    * passées, le même pour tous.
    */
   readonly read: (season: number, playerId: string) => Promise<Crowd>;
-  /**
-   * La foule d'un monde donné de la saison : celle des parties qu'on fige (R-139). `null` (et le
-   * journal) si la base ne répond pas : on ne fige pas une partie dans une foule vide.
-   */
   readonly tryWorld: (season: number, world: number) => Promise<Crowd | null>;
   /** Oublie la foule : la prochaine visite la relira (un chef élu, une guerre déclarée). */
   readonly forget: () => void;

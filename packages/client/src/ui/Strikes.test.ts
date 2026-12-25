@@ -1,10 +1,11 @@
-import { advance, sortieAt } from "@o27/core";
+import { advance, rivalName, sortieAt } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import type { Order } from "@o27/data";
 import { createElement, isValidElement } from "react";
 import type { ComponentProps, ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { humanCard } from "../game/human.fixture";
 import { PREYS, RIVALS, at, hunt, raid, sent, trip, troopPlayer } from "../game/sorties.fixture";
 import { translate } from "../game/text";
 import { LazyStrikes } from "./LazyStrikes";
@@ -100,6 +101,22 @@ describe("frapper pendant un combat, à plusieurs sorties", () => {
     expect(html(gone)).toContain(
       `Votre groupe attaque ${translate("fr", "reports.someone")} · 7 s`,
     );
+  });
+
+  it("un joueur arrivé pendant le trajet n'est pas nommé, sauf dans un duel", () => {
+    const state = together();
+    const target = at(RIVALS, 0);
+    const slot = Number(target.slice(2));
+    const card = { ...humanCard(slot), name: "Nova recens", since: state.now };
+    const taken = (versus: object): PlayerState => ({
+      ...state,
+      crowd: { cards: [card] },
+      sorties: state.sorties
+        .filter((out) => out.type === "raid")
+        .map((out) => ({ ...out, ...versus })),
+    });
+    expect(html(taken({}))).toContain(`Votre groupe attaque ${rivalName(state, target)} · 7 s`);
+    expect(html(taken({ versus: slot }))).toContain("Votre groupe attaque Nova recens · 7 s");
   });
 
   it("une chasse et une attaque en même temps : le bouton de la chasse n'est pas recouvert", () => {

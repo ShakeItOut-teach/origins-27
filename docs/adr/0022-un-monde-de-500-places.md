@@ -17,7 +17,9 @@ plus, 501 à 510, seulement des amis invités par un lien (ADR 0186). Le 501ᵉ 
 
 Mise à jour du 25/12/2026 : le point 8 de « Ce qui reste à décider » est tranché pour un ami invité. À « Quand un joueur supprime son compte, sa
 place peut-elle servir à un ami invité ? », il a répondu « 24 oui » (ADR 0186). Pour un joueur venu sans lien, rien
-n'est décidé : `prendre_place` ne redonne pas la place. **Choix de Claude** : la place est rendue propre avant de servir.
+n'est décidé. Le compteur de `prendre_place` ne revient jamais en arrière : une place qu'il a déjà passée n'est pas redonnée. Mais une
+place prise d'avance par un ami invité, puis libérée, est donnée quand il y arrive (**choix de Claude, à confirmer** ; ADR 0194,
+point 8). **Choix de Claude** : la place est rendue propre avant de servir.
 
 ## Contexte
 

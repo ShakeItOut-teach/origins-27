@@ -256,6 +256,15 @@ describe("le demi-tour dit pourquoi : cible changée (ADR 0105)", () => {
     const taken = withCrowd(announced, { cards: [{ ...human, banner: null }] });
     expect(reasons(taken)).toEqual(["human"]);
   });
+
+  it("un joueur arrivé pendant l'annonce n'est pas nommé comme l'attaquant", () => {
+    const slot = Number(plan.rival.slice(2));
+    const human = humanCard(createPlayer(9, SEASON, now, { worldSeed: 27, slot }));
+    const card = { ...human, name: "Nova recens", since: announced.now };
+    const taken = withCrowd(announced, { cards: [card] });
+    expect(rivalName(taken, plan.rival)).toBe("Nova recens");
+    expect(incomingRaid(taken)?.name).toBe(organism.name);
+  });
 });
 
 describe("l'attaque annoncée dans la sauvegarde (B-20, version 23)", () => {

@@ -128,7 +128,7 @@ describe("la porte d'entrée sert un océan de cinq cent dix", () => {
 
   it("après la fermeture, la partie d'un invité est figée comme les autres", async () => {
     const t = setup();
-    t.db.answer("prendre_place", () => GUEST);
+    t.db.answer("prendre_place_ami", () => ({ place: GUEST, naissance: "invite", hote: null }));
     await t.post("etat", { info: INFO });
     const stored = t.states.get("joueur-1");
     if (stored === undefined) throw new Error("partie attendue");

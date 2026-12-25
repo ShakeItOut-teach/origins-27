@@ -22,6 +22,7 @@ import { combatLossPercent, partyOf, partySize, spared, takeLosses } from "./hun
 import { duelRoom, partyCarry } from "./loot";
 import { missingTroops, troopsLeft } from "./party";
 import { chosenPaths } from "./paths";
+import { slotOf } from "./places";
 import { totalPower } from "./power";
 import { trackQuests } from "./quests";
 import { trackReports } from "./reports";
@@ -66,12 +67,6 @@ export interface HumanTarget {
 }
 
 export type Outcome = Step | { readonly error: OrderErrorCode };
-
-/** La place d'un organisme de l'océan d'après son identifiant ; `null` pour un voisin de la goutte. */
-export function slotOf(rivalId: string): number | null {
-  const found = /^o:(\d{1,4})$/.exec(rivalId);
-  return found === null ? null : Number(found[1]);
-}
 
 /** Une partie amenée à l'instant `at` (jamais en arrière). */
 export function at(state: PlayerState, when: number): Step {

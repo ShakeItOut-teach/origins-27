@@ -10,13 +10,13 @@ import { departing, ledBy } from "./sortie-hero";
 import { allianceTechLevel, bannerOf } from "./banners";
 import { characterAt } from "./character";
 import { along } from "./curve";
-import { humansBySlot } from "./crowd";
+import { heldAt, humansBySlot } from "./crowd";
 import { attackTroops, line, side, troopDefense, versusPower, withFoeAt } from "./battle";
 import { offenseAtDeparture } from "./battle-hero";
 import type { DefenseParts } from "./battle-hero";
 import { NO_PATHS, rivalPaths } from "./paths";
 import type { FoePaths } from "./paths";
-import { hasOrganism, isGuestPlace } from "./places";
+import { hasOrganism, isGuestPlace, slotOf } from "./places";
 import { anoxiaAt } from "./events";
 import { combatLossPercent, spared, takeLosses } from "./hunt";
 import {
@@ -27,7 +27,7 @@ import {
   withAttackBonus,
 } from "./stats";
 import { cellRng, drawKind, drawName, drawTemper, organismDraw } from "./rival-draws";
-import type { Battle, PlayerState, Raid, Step } from "./types";
+import type { Battle, HumanCard, PlayerState, Raid, Step } from "./types";
 import { seasonDay } from "./unlock";
 import { cellDistance, organismHue, playerCell, whereKey } from "./ocean";
 import type { OceanOrganism } from "./ocean";
@@ -205,10 +205,9 @@ export function nearRivals(state: PlayerState): readonly Rival[] {
   return reachableRivals(state).slice(0, BALANCE.rivals.count);
 }
 
-/** La place d'un identifiant de l'océan (« o:N ») ; `null` pour un voisin de la goutte. */
-function oceanSlot(id: string): number | null {
-  const ocean = /^o:(\d{1,4})$/.exec(id);
-  return ocean === null ? null : Number(ocean[1]);
+function occupantAt(state: PlayerState, slot: number, at: number): HumanCard | undefined {
+  const human = humansBySlot(state).get(slot);
+  return heldAt(human?.since ?? 0, at) ? human : undefined;
 }
 
 /**
@@ -219,10 +218,11 @@ function oceanSlot(id: string): number | null {
 export function rivalFace(
   state: PlayerState,
   id: string,
+  at = Number.POSITIVE_INFINITY,
 ): { readonly hue: number; readonly human: boolean; readonly portrait: Portrait } | null {
-  const slot = oceanSlot(id);
+  const slot = slotOf(id);
   if (slot !== null) {
-    const human = humansBySlot(state).get(slot);
+    const human = occupantAt(state, slot, at);
     if (human !== undefined) return { hue: human.hue, human: true, portrait: human.portrait };
     if (hasOrganism(slot)) {
       return {
@@ -236,16 +236,16 @@ export function rivalFace(
   return rival === undefined ? null : { hue: rival.hue, human: false, portrait: PLAIN_PORTRAIT };
 }
 
-export function isPlayerId(state: PlayerState, id: string): boolean {
-  const slot = oceanSlot(id);
-  return slot !== null && (isGuestPlace(slot) || humansBySlot(state).has(slot));
+export function isPlayerId(state: PlayerState, id: string, at = Number.POSITIVE_INFINITY): boolean {
+  const slot = slotOf(id);
+  return slot !== null && (isGuestPlace(slot) || occupantAt(state, slot, at) !== undefined);
 }
 
 /** Le nom d'un organisme, d'après son identifiant ; vide s'il est inconnu. */
-export function rivalName(state: PlayerState, id: string): string {
-  const slot = oceanSlot(id);
+export function rivalName(state: PlayerState, id: string, at = Number.POSITIVE_INFINITY): string {
+  const slot = slotOf(id);
   if (slot !== null) {
-    const human = humansBySlot(state).get(slot);
+    const human = occupantAt(state, slot, at);
     if (human !== undefined) return human.name;
     if (!hasOrganism(slot)) return "";
     return organismAt(
@@ -290,7 +290,7 @@ export function isAlly(state: PlayerState, rival: Rival): boolean {
 export function rivalWeakened(state: PlayerState, rival: Rival, at: number): boolean {
   return (
     state.tier >= BALANCE.events.tier &&
-    rival.id.startsWith("o:") &&
+    slotOf(rival.id) !== null &&
     anoxiaAt(state.worldSeed, rival, at)
   );
 }
