@@ -4,7 +4,7 @@
 // l'appareil (`?vitesse=60`, jamais la vraie partie), force un palier, puis mesure.
 //
 // Lancer : un serveur du jeu qui tourne (`pnpm dev`), puis
-//   node scripts/essais/cellule-fixe.cjs [adresse] [dossier des captures]
+//   node scripts/essais/cellule-fixe.cjs [adresse] [dossier des captures] [cas]
 // L'adresse par défaut est http://127.0.0.1:5173. Sort en erreur si un cas échoue.
 //
 // Chaque cas vérifie, sur la Cellule :
@@ -37,6 +37,13 @@ const TIERS = [0, 9, 12];
 // `tableau` : la vue en tableau ; `menu` : le menu du noyau ouvert ; `couleurs` : la fiche des
 // couleurs ouverte depuis ce menu.
 const VARIANTS = ["repos", "riche", "legende", "tableau", "menu", "couleurs", "file", "fiche"];
+const ROWS = [
+  [375, 812],
+  [380, 844],
+  [390, 844],
+  [393, 844],
+  [400, 844],
+];
 const SHORT = 660;
 const ORDERS = ["vacuole", "mitochondrion", "cilia", "wall"];
 const QUEUED = `
@@ -50,8 +57,22 @@ const CHANGES = {
   riche: "state.resources = { ...state.resources, sugar: 1e13, bricks: 1e13, proteins: 1e13 };",
   file: QUEUED,
   fiche: QUEUED,
+  rangee: `${QUEUED}
+    state.resources = { ...state.resources, sugar: 1e13, bricks: 1e13, proteins: 1e13 };
+    for (const id of Object.keys(state.organelles)) state.organelles[id] = 11;
+    state.organelles.nucleus = 15;
+    state.construction.toLevel = 16;
+    for (const one of state.buildQueue) one.toLevel = 12;`,
 };
 const resting = new Map();
+const CASES = [
+  ...SIZES.flatMap((size) =>
+    TIERS.flatMap((tier) =>
+      (tier === 0 ? ["repos"] : VARIANTS).map((variant) => [size, tier, variant]),
+    ),
+  ),
+  ...ROWS.map((size) => [size, 9, "rangee"]),
+].filter((one) => one.join("-").includes(process.argv[4] ?? ""));
 
 /** La boîte de la lame à l'écran, ou null si elle n'y est pas. */
 const slideBox = `(() => {
@@ -125,6 +146,37 @@ function expected(height, tier, variant) {
   };
 }
 
+const inTheRow = `(() => {
+  const box = (selector) => document.querySelector(selector)?.getBoundingClientRect() ?? null;
+  const rounds = [...document.querySelectorAll('[data-testid="queue-round"]')];
+  const last = rounds.at(-1)?.lastElementChild.getBoundingClientRect() ?? null;
+  const step = document.querySelector('[data-testid="next-step"]');
+  if (last === null || step === null) return null;
+  const row = box('[data-testid="cell-more"]');
+  const own = step.getBoundingClientRect();
+  return {
+    rounds: rounds.length,
+    digits: step.textContent.trim().length,
+    gap: own.left - last.right,
+    room: row.right - own.right,
+  };
+})()`;
+
+const underSheet = (id) => `(() => {
+  const organelle = document.querySelector('[data-testid="slot-${id}"]');
+  const own = organelle.getBoundingClientRect();
+  const sheet = document.querySelector('[data-testid="slide-tools"]').getBoundingClientRect();
+  const field = document.querySelector(".slide:not(.is-away) .slide-field").getBoundingClientRect();
+  const at = document.elementFromPoint(own.left + own.width / 2, own.bottom - 4);
+  return {
+    chosen: document.querySelector('[data-testid="slide-color-original"]') !== null,
+    over: Math.round(field.bottom - sheet.top),
+    hidden: Math.max(0, Math.round(own.bottom - sheet.top)),
+    high: Math.round(own.height),
+    touched: at !== null && organelle.contains(at),
+  };
+})()`;
+
 async function oneCase(browser, [width, height], tier, variant) {
   const page = await browser.page({ width, height, scale: 2, mobile: width < 768 });
   try {
@@ -159,6 +211,24 @@ async function oneCase(browser, [width, height], tier, variant) {
         `document.querySelector('[data-testid="slide-tools"]') !== null`,
       );
     }
+    const covered = [];
+    let hidden = "";
+    if (variant === "couleurs" && sheetOpen) {
+      await page.tap('[data-testid="slot-ribosome"]');
+      await sleep(400);
+      const seat = await page.evaluate(underSheet("ribosome"));
+      if (!seat.chosen) covered.push("l'organite du bas ne se choisit pas au toucher");
+      if (height < SHORT) hidden = `, caché ${String(seat.hidden)} px sur ${String(seat.high)}`;
+      else if (seat.over > 0 || !seat.touched)
+        covered.push(`la fiche des couleurs cache ${String(seat.over)} px de la plaque`);
+    }
+    if (variant === "rangee") {
+      const row = await page.evaluate(inTheRow);
+      if (row === null || row.rounds !== ORDERS.length || row.digits !== 2)
+        covered.push(`la rangée n'est pas pleine (${JSON.stringify(row)})`);
+      else if (row.gap <= 0 || row.room < 0)
+        covered.push(`la file et le prochain pas se touchent (${JSON.stringify(row)})`);
+    }
     const queued = variant === "file" || variant === "fiche";
     if (variant === "fiche") {
       await page.tap('[data-testid="queue-open"]');
@@ -174,7 +244,7 @@ async function oneCase(browser, [width, height], tier, variant) {
     const seen = await page.evaluate(measure);
     const name = `${String(width)}x${String(height)}-palier${String(tier)}-${variant}`;
     if (OUT !== null) fs.writeFileSync(path.join(OUT, `${name}.jpg`), await page.shot(88));
-    const failures = await tierProblems(page, tier);
+    const failures = [...(await tierProblems(page, tier)), ...covered];
     if (seen.scroll[0] > seen.scroll[1])
       failures.push(`la page défile (${seen.scroll.join(" / ")})`);
     if (seen.mainScroll[0] > seen.mainScroll[1])
@@ -196,7 +266,7 @@ async function oneCase(browser, [width, height], tier, variant) {
       if (seen[part] === false) failures.push(`${part} : coupé par le bas de l'écran`);
       if (needed && seen[part] === null) failures.push(`${part} : absent de la page`);
     }
-    return { name, note, failures };
+    return { name, note: `${note}${hidden}`, failures };
   } finally {
     await page.close();
   }
@@ -207,19 +277,13 @@ async function main() {
   const browser = await open(9351);
   let failed = 0;
   try {
-    for (const size of SIZES) {
-      for (const tier of TIERS) {
-        for (const variant of VARIANTS) {
-          // Au palier 0, ni tableau, ni menu, ni « ? » (ADR 0150) : seul le repos s'essaie.
-          if (tier === 0 && variant !== "repos") continue;
-          const result = await oneCase(browser, size, tier, variant);
-          if (result.failures.length > 0) failed += 1;
-          console.log(
-            `${result.failures.length === 0 ? "ok  " : "ÉCHEC"} ${result.name} (note ${result.note})` +
-              (result.failures.length === 0 ? "" : ` : ${result.failures.join(" ; ")}`),
-          );
-        }
-      }
+    for (const [size, tier, variant] of CASES) {
+      const result = await oneCase(browser, size, tier, variant);
+      if (result.failures.length > 0) failed += 1;
+      console.log(
+        `${result.failures.length === 0 ? "ok  " : "ÉCHEC"} ${result.name} (note ${result.note})` +
+          (result.failures.length === 0 ? "" : ` : ${result.failures.join(" ; ")}`),
+      );
     }
   } finally {
     await browser.close();

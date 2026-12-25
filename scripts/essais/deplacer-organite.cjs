@@ -17,6 +17,7 @@ const SIZES = [
 ];
 
 const BUSY = `
+  state.counters = { ...state.counters, harvests: 10 };
   state.organelles = { ...state.organelles, mitochondrion: 3, ribosome: 2, reticulum: 2,
     vacuole: 5, cilia: 4, nursery: 3, receptor: 3, nucleus: 4, symbiosome: 2 };
   const paid = { sugar: 0, bricks: 0, proteins: 0 };
@@ -54,6 +55,19 @@ const centre = (selector) => `(() => {
   const box = document.querySelector('${selector}').getBoundingClientRect();
   return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
 })()`;
+
+const arrived = (selector, dx, dy) => `new Promise((done, fail) => {
+  const organelle = document.querySelector('${selector}');
+  const late = performance.now() + 2000;
+  const look = () => {
+    const at = (name) => Number.parseFloat(organelle.style.getPropertyValue(name));
+    if (Math.abs(at("--dx") - ${String(dx)}) <= 1 && Math.abs(at("--dy") - ${String(dy)}) <= 1) done(true);
+    else if (performance.now() > late)
+      fail(new Error("l'organite n'a pas suivi le doigt en 2 s"));
+    else requestAnimationFrame(look);
+  };
+  look();
+})`;
 
 const LOOK = `(() => {
   const plate = document.querySelector(".slide-organelles").getBoundingClientRect();
@@ -240,7 +254,7 @@ async function oneSize(browser, size) {
         x: from.x + ((goal.x - from.x) * step) / 12,
         y: from.y + ((goal.y - from.y) * step) / 12,
       });
-    await sleep(120);
+    await page.evaluate(arrived(slot(id), goal.x - from.x, goal.y - from.y));
     const during = await look();
     return { before, during };
   };
