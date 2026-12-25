@@ -29,6 +29,7 @@ import {
   visitMissed,
 } from "./returnNews";
 import type { Visits } from "./returnNews";
+import { subscriber } from "./subscriber";
 
 export const SAVE_KEY = "o27.partie-locale.v1";
 const TICK_MS = 250;
@@ -121,14 +122,6 @@ function visitReaders(
     getFreshSince: () => read().freshSince,
     awaitsFirstVisit: () => awaitsFirstVisit(read()),
     dismissAbsence: seen,
-  };
-}
-
-/** Un abonnement : ajouter, et de quoi retirer. */
-function subscriber<T>(set: Set<T>): (listener: T) => () => void {
-  return (listener) => {
-    set.add(listener);
-    return () => set.delete(listener);
   };
 }
 
