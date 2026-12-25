@@ -157,7 +157,8 @@ venir qui a son propre chantier : rien à l'écran ne l'annonce ni ne lui garde 
   taille n'est plus que la piste et le nombre.
 - Les textes de cette page (`@o27/data/centrosome`, `game/centrosomeText.ts`) ne sont plus dans le
   premier chargement : ils viennent avec elle (F-15), comme les notes de mise à jour (ADR 0183).
-  374,4 Ko avant, 372,6 Ko après, pour un plafond de 375 Ko.
+  374,4 Ko avant, 372,6 Ko après, pour un plafond de 375 Ko ; avec les textes du gardien à part (ADR 0202),
+  360,9 Ko.
 - Le moteur, les prix, les durées et la sauvegarde ne changent pas.
 - La charte (§ 7, G-05, G-06, G-07) décrit cet écran.
 
