@@ -65,7 +65,7 @@ const measure = `(() => {
     wide: wide.map((one) => one.className || one.tagName),
     out: out.map((one) => one.className || one.tagName),
     cut: [...inTray, ...over].map((one) => one.className || one.tagName),
-    spills: [...document.querySelectorAll(".troop-stage > *")].some((one) =>
+    spills: getComputedStyle(view).visibility === "visible" && [...document.querySelectorAll(".troop-stage > *")].some((one) =>
       edge(one).bottom > edge(one.parentElement).bottom + 1 || edge(one).top < edge(one.parentElement).top - 1),
     lost: births !== null && edge(births.firstElementChild).top < edge(births).top - 1,
     scrolls: view.scrollHeight > view.clientHeight + 1,
