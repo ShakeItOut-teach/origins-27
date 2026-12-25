@@ -17,6 +17,7 @@ import {
   capacity,
   createPlayer,
   donationCost,
+  donationsPerDay,
   foePower,
   harvestRoom,
   helpRequests,
@@ -389,7 +390,7 @@ export function simulateHuman(options: HumanOptions): HumanReport {
       if (
         rich &&
         tech !== undefined &&
-        allianceToday(state).donations < BALANCE.alliance.donation.perDay &&
+        allianceToday(state).donations < donationsPerDay(state) &&
         affordable(state, cost)
       ) {
         send({ type: "donate", tech }, now);
