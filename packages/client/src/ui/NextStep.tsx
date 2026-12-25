@@ -22,7 +22,7 @@ export function NextStep({ step, lang, onOpen }: Props) {
   return (
     <button
       type="button"
-      className="next-step signature-ring"
+      className="button button-quiet next-step signature-ring"
       aria-label={fact.label}
       data-testid="next-step"
       onClick={() => {
@@ -31,7 +31,7 @@ export function NextStep({ step, lang, onOpen }: Props) {
       }}
     >
       <img className="next-step-figure" src={gravureUrl(step.id)} alt="" draggable={false} />
-      <FactView fact={fact} className="next-step-what" />
+      <FactView fact={fact} />
     </button>
   );
 }

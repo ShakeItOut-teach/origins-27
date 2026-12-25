@@ -25,7 +25,7 @@ export function BuildQueue(props: {
       <button
         ref={trigger}
         type="button"
-        className="build-queue"
+        className="glyph-button build-queue"
         aria-haspopup="dialog"
         aria-label={queuedNames(state, lang)}
         data-testid="queue-open"

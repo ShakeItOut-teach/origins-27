@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import { declared } from "../game/sheetRules";
 import { readSheet, readTokens } from "../game/tokenSheet.fixture";
 import { BuildQueue } from "./BuildQueue";
+import { NextStep } from "./NextStep";
 
 const paid = { sugar: 0, bricks: 0 };
 const queued = (): PlayerState => ({
@@ -48,6 +49,26 @@ describe("la file des chantiers, une rangée sous la lame (ADR 0179)", () => {
     expect(shown(queued(), "en")).toContain('aria-label="Worksite queue. ');
   });
 
+  it("les deux boutons de la rangée portent la classe de leur sorte et répondent à l'appui et au survol (G-10, G-12)", () => {
+    const step = renderToStaticMarkup(
+      createElement(NextStep, {
+        step: { id: "vacuole", toLevel: 3, build: false },
+        lang: "fr",
+        onOpen: () => undefined,
+      }),
+    );
+    const classes = (html: string): string[] =>
+      /<button[^>]*class="([^"]*)"/.exec(html)?.[1]?.split(" ") ?? [];
+    expect(classes(shown(queued()))).toEqual(expect.arrayContaining(["glyph-button"]));
+    expect(classes(step)).toEqual(expect.arrayContaining(["button", "button-quiet"]));
+    const hover = (name: string, selector: string): string | null =>
+      declared(sheet(name), `${selector}:hover`, "background");
+    expect(hover("BuildQueue.css", ".build-queue")).toBe("var(--raised)");
+    expect(hover("NextStep.css", ".button.next-step")).toBe("var(--raised)");
+    for (const side of ["min-width", "min-height"])
+      expect(declared(sheet("NextStep.css"), ".button.next-step", side), side).toBe("0");
+  });
+
   it("fermée au départ : la fiche n'est pas là", () => {
     expect(shown(queued())).not.toContain('data-testid="build-queue"');
   });
@@ -86,11 +107,11 @@ describe("la file des chantiers, une rangée sous la lame (ADR 0179)", () => {
       2 * 0.6 * px(declared(sheet("FactLevel.css"), ".fact-level", "font-size")) +
       2 * px(declared(sheet("FactLevel.css"), ".fact-level", "padding")?.split(" ")[1] ?? null) +
       2;
-    const step = declared(sheet("NextStep.css"), ".next-step", "padding")?.split(" ") ?? [];
+    const step = declared(sheet("NextStep.css"), ".button.next-step", "padding")?.split(" ") ?? [];
     const nextStep =
       px(step[3] ?? null) +
       px(declared(sheet("NextStep.css"), ".next-step-figure", "width")) +
-      px(declared(sheet("NextStep.css"), ".next-step", "gap")) +
+      px(declared(sheet("NextStep.css"), ".button.next-step", "gap")) +
       20 +
       px(declared(sheet("Facts.css"), ".fact-part", "gap")) +
       level +

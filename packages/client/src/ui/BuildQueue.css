@@ -9,7 +9,12 @@
   border-radius: var(--radius-pill);
   background: transparent;
   color: var(--text-soft);
-  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .build-queue:hover {
+    background: var(--raised);
+  }
 }
 
 .build-queue-round {
