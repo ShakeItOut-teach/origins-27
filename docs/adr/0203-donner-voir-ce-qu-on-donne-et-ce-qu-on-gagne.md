@@ -91,8 +91,8 @@ donnés). À l'écran : `legendDonate`, l'aide du panneau. On saura si le curseu
 
 ## Poids
 
-Premier chargement : code de **362,9 à 365,0 Ko** (plafond 375, inchangé), styles de **19,0 à 18,9 Ko** (plafond 20). Le
-panneau arrive avec la page de l'alliance ; seuls ses textes et le calcul du moteur sont au premier chargement.
+Premier chargement : code **363,2 Ko** (plafond 375, inchangé), styles **18,9 Ko** (plafond 20), mesurés après la fusion
+du nouveau Centrosome. Avant elle, la branche avait fait passer le code de 362,9 à 365,0 Ko. Le panneau arrive avec la page de l'alliance ; seuls ses textes et le calcul du moteur sont au premier chargement.
 
 ## Contrôles
 
