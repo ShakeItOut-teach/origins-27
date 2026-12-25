@@ -58,7 +58,26 @@ export function keepFocus(
   page: Pick<Document, "activeElement" | "body">,
 ): void {
   const { activeElement, body } = page;
-  if (activeElement === null || activeElement === body) panel.focus({ preventScroll: true });
+  const off = panel.contains(activeElement) && activeElement?.matches(":disabled") === true;
+  if (off || activeElement === null || activeElement === body) panel.focus({ preventScroll: true });
+}
+
+export function watchFocus(
+  panel: HTMLElement,
+  page: Pick<Document, "activeElement" | "body">,
+): () => void {
+  const watch = new MutationObserver(() => {
+    keepFocus(panel, page);
+  });
+  watch.observe(panel, {
+    childList: true,
+    subtree: true,
+    attributes: true,
+    attributeFilter: ["disabled"],
+  });
+  return () => {
+    watch.disconnect();
+  };
 }
 
 /** Ce qu'un dialogue ouvert tient : ses éléments, ce qui le ferme, la page où il écoute. */
