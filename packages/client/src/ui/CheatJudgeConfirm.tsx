@@ -1,7 +1,7 @@
 import type { CheatOutcome } from "../game/cheat";
 import { judgmentSummary } from "../game/cheat-judge";
 import type { CheatChoices, CheatReportRead } from "../game/cheat-judge";
-import { guardText } from "../game/guardText";
+import { guardScreenText } from "../game/guardText";
 import type { GuardKey } from "../game/guardText";
 import type { Lang } from "../game/text";
 
@@ -23,7 +23,7 @@ interface Props {
  */
 export function CheatJudgeConfirm(props: Props) {
   const { report, choices, lang, waiting, outcome } = props;
-  const t = (key: GuardKey): string => guardText(lang, key);
+  const t = (key: GuardKey): string => guardScreenText(lang, key);
   return (
     <>
       <h4 className="sheet-title">{t("cheat.judge.confirmTitle")}</h4>

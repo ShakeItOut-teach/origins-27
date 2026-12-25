@@ -6,7 +6,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it } from "vitest";
 import { GestureStatsList } from "../ui/GestureStats";
 import { readGestures } from "./gesture-stats";
-import { guardText } from "./guardText";
+import { guardScreenText } from "./guardText";
 import { setScience, translate } from "./text";
 
 const GUARD_KEYS = Object.keys(frGuard) as readonly GuardTextKey[];
@@ -29,20 +29,20 @@ afterEach(() => {
 describe("les textes des écrans du gardien (ADR 0202)", () => {
   it("chaque texte se lit dans la langue demandée", () => {
     for (const key of GUARD_KEYS) {
-      expect(guardText("fr", key), key).toBe(frGuard[key]);
-      expect(guardText("en", key), key).toBe(enGuard[key]);
+      expect(guardScreenText("fr", key), key).toBe(frGuard[key]);
+      expect(guardScreenText("en", key), key).toBe(enGuard[key]);
     }
   });
 
   it("un texte commun garde sa langue et le mode de mots du joueur", () => {
-    expect(guardText("fr", "cheat.entry")).toBe(fr["cheat.entry"]);
-    expect(guardText("en", "cheat.entry")).toBe(en["cheat.entry"]);
+    expect(guardScreenText("fr", "cheat.entry")).toBe(fr["cheat.entry"]);
+    expect(guardScreenText("en", "cheat.entry")).toBe(en["cheat.entry"]);
     for (const real of [true, false]) {
       setScience(real);
-      expect(guardText("fr", "resource.sugar")).toBe(translate("fr", "resource.sugar"));
-      expect(guardText("en", "resource.sugar")).toBe(translate("en", "resource.sugar"));
+      expect(guardScreenText("fr", "resource.sugar")).toBe(translate("fr", "resource.sugar"));
+      expect(guardScreenText("en", "resource.sugar")).toBe(translate("en", "resource.sugar"));
     }
-    expect(guardText("fr", "resource.sugar", true)).not.toBe(fr["resource.sugar"]);
+    expect(guardScreenText("fr", "resource.sugar", true)).not.toBe(fr["resource.sugar"]);
   });
 
   it.each(["fr", "en"] as const)(
@@ -51,7 +51,7 @@ describe("les textes des écrans du gardien (ADR 0202)", () => {
       const gestures = readGestures(everyGesture.map((geste) => ({ geste, nombre: 1 })));
       if (gestures === null) throw new Error("gestes attendus");
       const html = renderToStaticMarkup(
-        createElement(GestureStatsList, { t: (key) => guardText(lang, key), gestures }),
+        createElement(GestureStatsList, { t: (key) => guardScreenText(lang, key), gestures }),
       );
       const shown = html.replaceAll(/<[^>]*>/g, "\n");
       expect(shown).not.toMatch(RAW_KEY);

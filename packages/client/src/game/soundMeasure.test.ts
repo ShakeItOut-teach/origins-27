@@ -1,7 +1,7 @@
 import { SOUND_DEFAULTS, SOUND_EARLY_CUT_MS, SOUND_GESTURES } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { gestureLabel } from "./gesture-stats";
-import { guardText } from "./guardText";
+import { guardScreenText } from "./guardText";
 import { changeGestures, openingGestures, volumeStep } from "./soundMeasure";
 
 describe("les mesures du son (règle C-17)", () => {
@@ -40,8 +40,8 @@ describe("les mesures du son (règle C-17)", () => {
     for (const gesture of SOUND_GESTURES) {
       const key = gestureLabel(gesture);
       if (key === null) throw new Error("nom attendu");
-      expect(guardText("fr", key)).not.toBe(key);
-      expect(guardText("en", key)).not.toBe(key);
+      expect(guardScreenText("fr", key)).not.toBe(key);
+      expect(guardScreenText("en", key)).not.toBe(key);
     }
   });
 });

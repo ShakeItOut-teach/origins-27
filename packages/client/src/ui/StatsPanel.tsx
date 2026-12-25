@@ -1,6 +1,6 @@
 import type { TextKey } from "@o27/data";
 import type { GameStats, Share, FightStats, OceanStats } from "../game/community";
-import { guardText } from "../game/guardText";
+import { guardScreenText } from "../game/guardText";
 import type { GuardKey } from "../game/guardText";
 import { formatAmount } from "../game/text";
 import { feedbackRowText, percentText, playedText, valueOrNone } from "../game/stats-text";
@@ -17,7 +17,7 @@ interface Props {
  * ce qui est joué, d'où ils arrivent, et leurs avis. Que des totaux.
  */
 export function StatsPanel({ stats, lang }: Props) {
-  const t = (key: GuardKey): string => guardText(lang, key);
+  const t = (key: GuardKey): string => guardScreenText(lang, key);
   const totals: readonly (readonly [GuardKey, number])[] = [
     ["stats.players", stats.players],
     ["stats.today", stats.activeToday],

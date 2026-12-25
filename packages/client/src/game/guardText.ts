@@ -12,6 +12,6 @@ const GUARD_TEXTS: WordSets<GuardKey> = {
   en: { simple: { ...en, ...enGuard }, terms: enScience },
 };
 
-export function guardText(lang: Lang, key: GuardKey, real: boolean = isScience()): string {
+export function guardScreenText(lang: Lang, key: GuardKey, real: boolean = isScience()): string {
   return pickText(GUARD_TEXTS, lang, key, real);
 }

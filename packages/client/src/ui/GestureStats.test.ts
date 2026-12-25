@@ -3,14 +3,14 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { readGestures } from "../game/gesture-stats";
-import { guardText } from "../game/guardText";
+import { guardScreenText } from "../game/guardText";
 import { GestureStatsList } from "./GestureStats";
 
 function drawn(rows: readonly (readonly [string, number])[]): string {
   const gestures = readGestures(rows.map(([geste, nombre]) => ({ geste, nombre })));
   if (gestures === null) throw new Error("gestes attendus");
   return renderToStaticMarkup(
-    createElement(GestureStatsList, { t: (key) => guardText("fr", key), gestures }),
+    createElement(GestureStatsList, { t: (key) => guardScreenText("fr", key), gestures }),
   );
 }
 

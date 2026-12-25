@@ -2,7 +2,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import type { Community } from "../game/community";
-import { guardText } from "../game/guardText";
+import { guardScreenText } from "../game/guardText";
 import type { GuardKey } from "../game/guardText";
 import { translate } from "../game/text";
 import { NOTIFY } from "@o27/data";
@@ -104,7 +104,7 @@ describe("les lignes de la fiche", () => {
 });
 
 describe("la mesure sur l'écran du gardien", () => {
-  const t = (key: GuardKey): string => guardText("fr", key);
+  const t = (key: GuardKey): string => guardScreenText("fr", key);
 
   it("une ligne par sorte, sans « {…} » resté tel quel", () => {
     const html = renderToStaticMarkup(

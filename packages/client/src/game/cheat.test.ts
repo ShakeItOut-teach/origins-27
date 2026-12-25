@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { askCheat, cheatCount, cheatOutcome, cheatViewOf, cheatWaiting, readCheat } from "./cheat";
 import { reportKind } from "./cheat-judge";
 import { cheatDate, cheatFacts, cheatName, cheatRole, cheatText } from "./cheat-text";
-import { guardText } from "./guardText";
+import { guardScreenText } from "./guardText";
 
 const account = (nom: string | null, role: "profite" | "pille" | null, pillages = 0) => ({
   nom,
@@ -67,7 +67,7 @@ describe("la vue de la triche relue", () => {
       ...VIEW,
       signalements: [...VIEW.signalements, { ...VIEW.signalements[0], id: 9, sorte: "ami" }],
     });
-    expect(view?.signalements.map((one) => guardText("fr", reportKind(one)))).toEqual([
+    expect(view?.signalements.map((one) => guardScreenText("fr", reportKind(one)))).toEqual([
       "Même adresse IP et pillages",
       "Même adresse IP",
       "Autre signalement",

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { guardText } from "./guardText";
+import { guardScreenText } from "./guardText";
 import { feedbackRowText, percentText, playedText, valueOrNone } from "./stats-text";
 import { translate } from "./text";
 
@@ -27,6 +27,6 @@ describe("le temps joué un jour", () => {
   it("s'écrit en durée, en heures au-delà d'une heure, ou « rien » s'il est nul", () => {
     expect(playedText(90, "fr")).toBe("1 min 30");
     expect(playedText(2 * 3600, "en")).toBe(`2 ${translate("en", "unit.hours")}`);
-    expect(playedText(0, "fr")).toBe(guardText("fr", "stats.noValue"));
+    expect(playedText(0, "fr")).toBe(guardScreenText("fr", "stats.noValue"));
   });
 });

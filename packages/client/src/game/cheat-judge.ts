@@ -14,7 +14,7 @@ import type {
   CheatViewRead,
 } from "@o27/data";
 import { cheatDate, cheatName, cheatText } from "./cheat-text";
-import { guardText } from "./guardText";
+import { guardScreenText } from "./guardText";
 import type { GuardKey } from "./guardText";
 import { formatCount } from "./text";
 import type { Lang } from "./text";
@@ -100,7 +100,7 @@ const VERDICT_OUTCOMES: Readonly<Record<CheatVerdict, GuardKey>> = {
 };
 
 export function verdictName(verdict: CheatVerdict, lang: Lang): string {
-  return guardText(lang, VERDICT_NAMES[verdict]);
+  return guardScreenText(lang, VERDICT_NAMES[verdict]);
 }
 
 /** La confirmation : pour chaque compte, son nom, son verdict et ce qui va lui arriver. */
@@ -111,17 +111,17 @@ export function judgmentSummary(
 ): readonly string[] {
   return report.comptes.map((account) => {
     const verdict = choiceOf(choices, account);
-    return guardText(lang, "cheat.judge.line")
+    return guardScreenText(lang, "cheat.judge.line")
       .replace("{name}", cheatName(account, lang))
       .replace("{verdict}", verdictName(verdict, lang))
-      .replace("{outcome}", guardText(lang, VERDICT_OUTCOMES[verdict]));
+      .replace("{outcome}", guardScreenText(lang, VERDICT_OUTCOMES[verdict]));
   });
 }
 
 /** Le butin de la saison entre les comptes du signalement ; rien d'un serveur d'avant. */
 export function cheatLoot(account: CheatAccountRead, lang: Lang): string | null {
   if (account.pris === undefined || account.subi === undefined) return null;
-  return guardText(lang, "cheat.loot")
+  return guardScreenText(lang, "cheat.loot")
     .replace("{taken}", formatCount(account.pris, lang))
     .replace("{lost}", formatCount(account.subi, lang));
 }
@@ -146,15 +146,18 @@ const SANCTION_KINDS: Readonly<Record<string, GuardKey>> = {
 export function sanctionLine(sanction: CheatSanctionRead, lang: Lang): string {
   const kind = SANCTION_KINDS[sanction.sorte] ?? "cheat.sanction.other";
   const facts = [
-    sanction.nom ?? guardText(lang, "cheat.noName"),
-    guardText(lang, kind),
+    sanction.nom ?? guardScreenText(lang, "cheat.noName"),
+    guardScreenText(lang, kind),
     cheatDate(sanction.creeLe, lang),
-    guardText(lang, sanction.par === "jeu" ? "cheat.sanction.byGame" : "cheat.sanction.byGuard"),
-    guardText(
+    guardScreenText(
+      lang,
+      sanction.par === "jeu" ? "cheat.sanction.byGame" : "cheat.sanction.byGuard",
+    ),
+    guardScreenText(
       lang,
       sanction.etat === "annulee" ? "cheat.sanction.cancelled" : "cheat.sanction.running",
     ),
-    guardText(lang, sanction.vue ? "cheat.sanction.seen" : "cheat.sanction.unseen"),
+    guardScreenText(lang, sanction.vue ? "cheat.sanction.seen" : "cheat.sanction.unseen"),
   ];
   return facts.join(" · ");
 }

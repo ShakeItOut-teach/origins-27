@@ -3,7 +3,7 @@ import { useRef, useState } from "react";
 import type { CheatOutcome } from "../game/cheat";
 import { canJudge, cheatLoot, reportKind } from "../game/cheat-judge";
 import { cheatDate, cheatFacts, cheatName, cheatRole, cheatText } from "../game/cheat-text";
-import { guardText } from "../game/guardText";
+import { guardScreenText } from "../game/guardText";
 import type { GuardKey } from "../game/guardText";
 import type { Lang } from "../game/text";
 import { CheatJudge } from "./CheatJudge";
@@ -27,7 +27,7 @@ interface Props {
  * dit sur la carte touchée, qui reste ; une carte écartée part, et le focus reste dans l'onglet.
  */
 export function CheatPanel({ view, lang, onDismiss, onJudge }: Props) {
-  const t = (key: GuardKey): string => guardText(lang, key);
+  const t = (key: GuardKey): string => guardScreenText(lang, key);
   const [busy, setBusy] = useState<number | null>(null);
   const [failed, setFailed] = useState<number | null>(null);
   const root = useRef<HTMLDivElement>(null);
