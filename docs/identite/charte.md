@@ -144,7 +144,7 @@ fait (§ 7), jamais à l'interface.
 | Étiquette             | Petite pilule au filet, chiffres en Plex Mono (« Niv. 2 »).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | Bande de l'attaque    | Une attaque annoncée (ADR 0102) : une rangée sous les pastilles, sur chaque écran. Panneau bordé d'un filet corail, l'icône d'alerte au trait en corail, « Une attaque approche », le temps qui reste en Plex Mono. Un toucher ouvre l'océan centré sur la cellule et sa fiche.                                                                                                                                                                                                                                                                                                                                                           |
 | Focus                 | Au clavier, un contour de 2 px en accent (`--accent`), décalé de 2 px.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| Lame                  | Là où vit la cellule (ADR 0151) : une eau sombre (`--slide-water`) qui va d'un bord à l'autre de l'écran, de l'en-tête à la barre des onglets, sans cadre, sans verre ni grille (ADR 0179). Dessus, le nom latin de l'espèce en italique, la zone en capitales serrées. Au milieu, la cellule dessinée par le jeu ; autour, les organites détourés. Dessous, sa légende : « Fig. 1. — Votre cellule, vue au microscope. · 10 µm », puis une rangée de 48 px, toujours gardée : la file des chantiers à gauche, le prochain pas à droite.                                                                                                  |
+| Lame                  | Là où vit la cellule (ADR 0151) : une eau sombre (`--slide-water`) qui va d'un bord à l'autre de l'écran, de l'en-tête à la barre des onglets, sans cadre, sans verre ni grille (ADR 0179). Dessus, le nom latin de l'espèce en italique, la zone en capitales serrées. Au milieu, la cellule dessinée par le jeu ; autour, les organites détourés. Dessous, sa légende : « Fig. 1. — Votre cellule, vue au microscope. · 10 µm », puis une rangée de 48 px (44 px sous 360 px de large), toujours gardée : la file des chantiers à gauche, le prochain pas à droite.                                                                     |
 | Carte                 | La carte (ADR 0169) : la goutte, puis l'océan vu d'en haut, chaque zone une eau sombre de son palier (`--cut-water-*`). Les êtres sont des gravures dans l'anneau de leur couleur (§ 3) ; ce qui s'y lit est une étiquette (`--cut-pill`). Ni disque, ni couronne graduée, ni double filet.                                                                                                                                                                                                                                                                                                                                               |
 
 ## 7. Illustration : le monde gravé
@@ -245,8 +245,8 @@ rendu transparent et l'image est écrite en WebP, réduite à 192 points (de 9 �
 dans `packages/client/public/organites/organite-<id>.webp` (chemin dans
 `src/game/slideGravure.ts`). Les originaux sont hors du dépôt, dans `refonte-ux\gravures\`, avec
 l'outil de nettoyage (`refonte-ux\gravures\nettoyer-lot.cjs`). Ce sont, avec l'APEX en unité, les
-seules icônes qui ne sont pas gravées par `engrave.ts`, et seulement sur la lame (écart voulu à
-G-01, G-04 et G-05).
+seules icônes qui ne sont pas gravées par `engrave.ts`, et seulement sur la lame et dans la rangée sous
+elle, la file et le prochain pas (ADR 0179 ; écart voulu à G-01, G-04 et G-05).
 
 Un pictogramme gravé posé sur la planche noire s'inverse : trait couleur d'os, pas de hachures
 pleines, du pointillé, et un lavis très léger des teintes éclaircies de la planche (`--plate-*`).
@@ -310,8 +310,9 @@ Réticulum lisse, Réticulum rugueux, Jonctions communicantes…), jamais le des
 Règles : ces pictogrammes sont gravés comme les icônes des boutons (ci-dessous), sur la même
 grille de 48 points (`packages/client/src/game/glyphsOrganelles.ts`) ; l’hexagone du sucre y est
 **le même** signe que celui du compteur (G-09) ; jamais plus de deux idées dans un
-pictogramme. Un organite a le même dessin partout : médaillon sur la cellule, tête de sa fiche,
-file des chantiers, arbre, refus « Il vous manque » (G-04). Les signes des ressources sont
+pictogramme. Un organite a sa gravure sur la lame et dans la rangée sous elle (la file
+et le prochain pas), et son pictogramme, toujours le même, partout ailleurs : tête de sa fiche, fiche
+de la file, arbre, refus « Il vous manque » (G-04, ADR 0134 et 0179). Les signes des ressources sont
 au trait (`ui/LineIcon.tsx`, par `ui/icons.tsx`), ceux des proies aussi (`ui/icons.tsx`). Les cellules filles sont gravées (ADR 0107, plus bas).
 
 **Les icônes des boutons sont au trait** (ADR 0138, qui remplace sur ce point les ADR 0089 et 0090) : les onglets, les boutons de l'en-tête, les repères, la croix des fiches, les signes des
@@ -622,8 +623,9 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   le monde** (ADR 0138). Une icône d'interface (onglet, bouton de l'en-tête, repère, croix,
   ressource, action) est au trait (`ui/LineIcon.tsx`). Ce qui vit et ce qui se gagne est gravé :
   la cellule et ses organites sur la lame, la carte, les APEX, les cellules filles, les héros, les
-  coffres, les figures des pages. Jamais une gravure pour un bouton de l'interface, jamais une
-  icône au trait posée dans le monde. Écart compté, qui disparaît avec le lot qui refait chaque
+  coffres, les figures des pages. Jamais une gravure pour un bouton de l'interface,
+  sauf la file et le prochain pas, dans la rangée sous la lame, qui montrent la gravure de l'organite
+  (ADR 0179) ; jamais une icône au trait posée dans le monde. Écart compté, qui disparaît avec le lot qui refait chaque
   écran : les icônes gravées des signes du Centrosome, de
   la grille des gènes, de l'arbre des évolutions et des marques d'allié et d'ennemi dans les
   listes. — _Machine, à construire._

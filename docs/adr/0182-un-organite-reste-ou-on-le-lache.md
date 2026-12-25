@@ -10,7 +10,8 @@ de la charte (`docs/identite/charte.md`).
 Modifiée par l'ADR 0179 (24/12/2026) : l'eau va d'un bord à l'autre, la plaque n'est plus carrée,
 l'organite s'arrête à 96 px ; il ne reste sur l'eau que le minuteur (§ 7 : ni file, ni pastille réunie,
 ni nom visé). Les passages sur la file, la pastille réunie et le nom visé (§ 7, § 8, « Ce qu'on vérifie »,
-« Conséquences ») disent l'état d'avant l'ADR 0179.
+« Conséquences ») disent l'état d'avant l'ADR 0179. Depuis, le minuteur évite aussi le niveau des autres
+organites (ADR 0179, § 5).
 
 ## Contexte
 
@@ -116,7 +117,7 @@ maintenant au doigt : moins de 10 px, le seuil des appuis longs du jeu (`game/gl
 `crowding`, `edgeSpot`, `CORE_CROWDING`, `isBeside` et les formules de la feuille par case
 disparaissent en entier. À leur place, `game/slideMarks.ts` cherche pour chaque pastille (minuteur,
 file, pastille réunie, nom de l'organite visé) l'eau libre autour de son organite, en pixels : elle
-évite les autres organites, leurs points dorés, les autres pastilles, le niveau des organites et le
+évite les autres organites, leurs points dorés, les autres pastilles, le niveau de son organite et le
 médaillon du Noyau, et reste dans la plaque.
 
 Ce qui reste des décisions de l'ADR 0152 : le minuteur prend la place du niveau ; il se pose dessous

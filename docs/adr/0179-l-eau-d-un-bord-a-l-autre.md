@@ -2,10 +2,12 @@
 
 Date : 2026-12-24 · État : acceptée pour l'eau sur toute la page et ce que montraient les images
 (propriétaire) ; les choix marqués « Claude » plus bas restent à confirmer par lui.
-Modifie l'ADR 0149 (décisions 2 à 5 : la lame carrée, la file qui la serre), l'ADR 0151 (le filet de
-la lame ; le prochain pas et la file en liste), l'ADR 0152 (décision 15, la pastille réunie ;
+Modifie l'ADR 0098 (point 8 : la file en détail sous la cellule), l'ADR 0134 (la file et le prochain pas
+montrent la gravure de l'organite, plus son pictogramme), l'ADR 0149 (décisions 2 à 5 : la lame carrée,
+la file qui la serre), l'ADR 0151 (le filet de la lame ; le prochain pas et la file en liste ; § 2, le
+nom de l'organite visé), l'ADR 0152 (décision 15, la pastille réunie ;
 décision 17, sans objet) et l'ADR 0182 (§ 7, les pastilles). Change la § 6, la § 7 et les règles
-G-04, G-05 et G-07 de la charte (`docs/identite/charte.md`).
+G-01, G-04, G-05 et G-07 de la charte (`docs/identite/charte.md`).
 
 ## Contexte
 
@@ -56,7 +58,7 @@ s'étirent avec l'eau.
 ### 4. Le dessous (choix de Claude, d'après les images acceptées, à confirmer)
 
 - Une ligne de 32 px : la légende « Fig. 1 » et son « ? ».
-- Une rangée de 48 px : **la file des chantiers à gauche**, une gravure de 40 px et son niveau visé par
+- Une rangée de 48 px (44 px sous 360 px de large) : **la file des chantiers à gauche**, une gravure de 40 px et son niveau visé par
   chantier, dans l'ordre ; **le prochain pas à droite**, une pilule à l'anneau signature.
 - Toute la file est un seul bouton. Il ouvre une fiche : par chantier, le rang, l'organite, le niveau, le
   coût, la durée, l'heure de fin, et le bouton qui retire le dernier. Avant, cette liste était dans la
@@ -114,8 +116,9 @@ alors 47 px.
 - `ui/BuildQueue.test.ts`, `ui/QueueSheet.test.ts`, `game/cellFacts.test.ts` : la rangée, la fiche, et
   chaque « ? » qui nomme les icônes de son écran.
 - `scripts/essais/cellule-fixe.cjs`, dans un vrai navigateur, à la main : huit écrans, la page qui ne
-  défile pas, la plaque au même endroit et à la même taille avec quatre chantiers en file que sans, et
-  le « ? » qui s'ouvre au toucher.
+  défile pas, la plaque au même endroit et à la même taille avec quatre chantiers en file que sans, le
+  « ? » qui s'ouvre au toucher, quatre chantiers et le prochain pas qui ne se touchent pas de 375 à
+  400 px de large, et l'organite du bas qui se voit, fiche des couleurs ouverte.
 - `scripts/essais/deplacer-organite.cjs` : le glisser au doigt sur cinq écrans, puis le Noyau en chantier
   avec sa file. L'essai échoue s'il ne lit aucun minuteur.
 
@@ -129,12 +132,14 @@ alors 47 px.
 
 ## À confirmer par le propriétaire
 
-1. La file des chantiers dans la rangée du bas, et le toucher de plus pour son détail (§ 4, § 5).
+1. La file des chantiers dans la rangée du bas, et le toucher de plus pour son détail (§ 4, § 5). Le
+   13/12/2026, il avait demandé, mot pour mot : « Voir le détail de ce qu'il y a dans ma file des
+   bâtiments. » (ADR 0098).
 2. La légende « Fig. 1 » cachée sous 660 px de haut (§ 4).
 3. Le prochain pas en rond sous 660 px de haut ou sous 371 px de large (§ 4).
 4. Les plafonds de l'ordinateur : 96 px par organite, 768 px pour la plaque (§ 3).
 5. Le minuteur à 13 px (§ 3).
-6. Sous 660 px de haut, il ne reste que 60 px sous la plaque, moins qu'une croix et une rangée de
+6. Sous 660 px de haut, il ne reste que 60 à 64 px sous la plaque, moins qu'une croix et une rangée de
    pastilles : la fiche des couleurs, une fois un organite choisi, cache le bas des organites de la
    rangée du bas. Mesuré : 45 px sur 47 à 320 × 568, 41 px sur 57 à 360 × 640. À partir de 660 px de
    haut, tablette et ordinateur compris, elle n'en cache rien. Le régler demande un autre dessin.
