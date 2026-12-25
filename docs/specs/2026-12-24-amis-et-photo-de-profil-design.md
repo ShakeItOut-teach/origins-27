@@ -784,7 +784,7 @@ Des totaux par jour et par palier, sans personne :
 
 ### 9.5 Le poids
 
-- **Premier chargement** : 363,1 Ko pour 375, avec les mots et l'ordre du portrait (ADR 0187) et l'icône de « Ma partie », qui garde
+- **Premier chargement** : 363,2 Ko pour 375, avec l'ordre des coffres d'ami (ADR 0205), les mots et l'ordre du portrait (ADR 0187) et l'icône de « Ma partie », qui garde
   son dessin au trait tant que le portrait n'est pas chargé (ADR 0191) ; le classement se charge à la demande (ADR 0193). Le schéma
   des demandes de `/amis` y est entré (ADR 0199). Les six noms d'arrivée et les cinq des coffres (ADR 0205), dans les deux langues, n'y sont pas : seul le gardien les
   lit, ils viennent avec son écran (ADR 0202). La lecture de `?ami=` y entrera avec la branche 8.
