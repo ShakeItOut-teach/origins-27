@@ -4,7 +4,7 @@ import {
   donationPoints,
   recommendRefusal,
   techLevel,
-  techPercent,
+  techBonus,
   techThreshold,
 } from "@o27/core";
 import type { AllianceGain, PlayerState } from "@o27/core";
@@ -122,7 +122,7 @@ export function gainFacts(
   level: number,
   lang: Lang,
 ): readonly Fact[] {
-  const promised = techPercent(tech, level);
+  const promised = techBonus(tech, level);
   return allianceGains(state, tech, level).map((gain) => {
     const asPercent = gain.amount === 0 && !isSavedTime(gain);
     const text = asPercent

@@ -222,12 +222,11 @@ describe("les technologies d'alliance", () => {
     const alone = { ...state, alliance: null };
     expect(alliancePercent(alone, "sugarProduction")).toBe(0);
     expect(alliancePercent(state, "sugarProduction")).toBe(
-      RULES.memberBonusPercent +
-        RULES.techs.network.percentPerLevel * allianceTechLevel(state, "network"),
+      RULES.memberBonusPercent + RULES.techs.network.perLevel * allianceTechLevel(state, "network"),
     );
     expect(productionRate(state, "sugar")).toBeGreaterThan(productionRate(alone, "sugar"));
     expect(alliancePercent(state, "defense")).toBe(
-      RULES.techs.membrane.percentPerLevel * allianceTechLevel(state, "membrane"),
+      RULES.techs.membrane.perLevel * allianceTechLevel(state, "membrane"),
     );
   });
 

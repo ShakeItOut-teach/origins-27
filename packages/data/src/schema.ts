@@ -437,7 +437,7 @@ const BalanceFields = z.strictObject({
         branch: z.enum(ALLIANCE_BRANCHES),
         /** Les statistiques touchées ; aucune pour les renforts, qui ont leur propre règle. */
         stats: z.array(z.enum(STAT_IDS)),
-        percentPerLevel: z.number().int(),
+        perLevel: z.number().int(),
       }),
     ),
     donation: z.strictObject({

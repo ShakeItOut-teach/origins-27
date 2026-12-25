@@ -6,7 +6,7 @@
 export { recommendRefusal } from "./alliance";
 export { allianceGains } from "./alliance-gains";
 export type { AllianceGain } from "./alliance-gains";
-export { techPercent } from "./banners";
+export { techBonus } from "./banners";
 export { losesWithout } from "./battle";
 export { heldAt, occupantSince } from "./crowd";
 export { donationPlan, donationsBackAt, givenToday } from "./donation-plan";
