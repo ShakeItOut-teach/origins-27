@@ -16,7 +16,7 @@ import type { TroopId } from "@o27/data";
 import { leftHoles } from "./doneAt";
 import { noteGesture } from "./gestures";
 import { shortfalls } from "./missing";
-import { fillText, formatCountdown, translate } from "./text";
+import { fillText, formatCount, formatCountdown, pluralForm, translate } from "./text";
 import type { Lang } from "./text";
 import { isOrganelleOpen } from "./unlock";
 
@@ -62,6 +62,14 @@ export function openNeeds(missing: readonly OrganelleNeed[], state: PlayerState)
   const closed = missing.filter((need) => !open.includes(need));
   const last = Math.max(...closed.map(({ organelle }) => BALANCE.organelles[organelle].tier));
   return { open, closed: closed.length, ...tierWait(state, last) };
+}
+
+export function waitText({ closed, minDay, conditions }: OpenNeeds, lang: Lang): string | null {
+  const form = pluralForm(closed, lang);
+  if (minDay === null)
+    return conditions.length === 0 ? null : translate(lang, `ranks.needHuntOnly.${form}`);
+  const key = conditions.length === 0 ? "ranks.needDay" : "ranks.needHunt";
+  return fillText(translate(lang, `${key}.${form}`), { n: formatCount(minDay, lang) });
 }
 
 /** Le temps qui reste et l'heure de fin d'une recherche en cours : « 5 h 12 · fin vers 14:32 ». */

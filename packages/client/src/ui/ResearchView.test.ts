@@ -1,20 +1,15 @@
-import { DAY_MS, MICRO, applyOrder, closedRanks, createPlayer } from "@o27/core";
+import { DAY_MS, MICRO, applyOrder, createPlayer } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { UNLOCKS } from "@o27/data";
 import type { Gesture, TextKey } from "@o27/data";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { armyLines } from "../game/army";
-import { AS_OFFERED } from "../game/centrosomeView";
 import type { ResearchPart } from "../game/research";
 import { translate } from "../game/text";
-import type { Lang } from "../game/text";
 import { tutorialText } from "../game/tutorial";
 import type * as UseLegend from "../game/useLegend";
 import { ResearchView } from "./ResearchView";
-import { TroopStage } from "./TroopStage";
-import { TroopTray } from "./TroopTray";
 
 const legendHeld = vi.hoisted(() => ({ open: false }));
 vi.mock("../game/useLegend", async (original) => {
@@ -54,7 +49,6 @@ function player(plasmid: number, now = NOW): PlayerState {
   return { ...base, tier: 8, organelles: { ...base.organelles, nucleus: 3, plasmid } };
 }
 
-const nothing = (): void => undefined;
 const FIRST_DAY: Readonly<Record<number, number>> = { 4: 1, 5: 2, 8: 5, 9: 9 };
 
 function ranked(tier: number, troopRank: number, more: { day?: number; hunts?: number } = {}) {
@@ -64,28 +58,11 @@ function ranked(tier: number, troopRank: number, more: { day?: number; hunts?: n
   return { ...base, tier, troopRank, counters };
 }
 
-function closedScreen(state: PlayerState, rank: number, lang: Lang = "fr"): string {
-  const closed = closedRanks(state).find((one) => one.rank === rank);
-  const levels = armyLines(state).flatMap((line) => line.levels);
-  const level = levels.find((one) => one.rank === rank && !one.open);
-  if (closed === undefined || level === undefined) throw new Error("niveau ouvert");
-  const calls = { onAsked: nothing, onLaunch: nothing, onOpen: nothing, onGo: nothing };
-  return [
-    createElement(TroopStage, { state, lang, level, closed }),
-    createElement(TroopTray, {
-      ...{ state, lang, closed, ...calls, onResearch: nothing },
-      ...{ troop: level.troop, asked: AS_OFFERED, fieldRef: { current: null } },
-    }),
-  ]
-    .map((part) => renderToStaticMarkup(part))
-    .join("");
-}
-
-function page(part: ResearchPart, state: PlayerState, families = false, lang: Lang = "fr"): string {
+function page(part: ResearchPart, state: PlayerState, families = false): string {
   return renderToStaticMarkup(
     createElement(ResearchView, {
       state,
-      lang,
+      lang: "fr",
       part,
       families,
       community: null,
@@ -186,11 +163,9 @@ describe("les rubriques d'évolution, leurs aides repliées", () => {
 
   it("niveau 4 : un organite encore fermé n'est pas nommé, son jour est dit (F-03)", () => {
     for (const tier of [5, 8]) {
-      const state = ranked(tier, 3);
-      for (const html of [page("troops", state), closedScreen(state, 4), closedScreen(state, 5)]) {
-        expect(html).not.toMatch(/need-junctions|Jonctions/);
-        expect(html).toContain("Un organite nécessaire s’ouvre au jour 9.");
-      }
+      const html = page("troops", ranked(tier, 3));
+      expect(html).not.toMatch(/need-junctions|Jonctions/);
+      expect(html).toContain("Un organite nécessaire s’ouvre au jour 9.");
     }
     expect(page("troops", ranked(5, 3))).not.toContain("chasse");
     expect(page("troops", ranked(9, 3))).toContain('data-testid="need-junctions"');
@@ -210,39 +185,12 @@ describe("les rubriques d'évolution, leurs aides repliées", () => {
   });
 
   it("la chasse déjà gagnée n'est plus demandée, un jour passé n'est plus annoncé", () => {
-    const won = ranked(4, 2, { hunts: 1 });
-    for (const html of [page("troops", won), closedScreen(won, 3)]) {
-      expect(html).toContain("Un organite nécessaire s’ouvre au jour 2.");
-      expect(html).not.toContain("chasse");
-    }
-    const late = ranked(4, 2, { day: 5 });
-    for (const html of [page("troops", late), closedScreen(late, 3)]) {
-      expect(html).toContain("Un organite nécessaire s’ouvre après une première chasse gagnée.");
-      expect(html).not.toMatch(/jour \d/);
-    }
-  });
-
-  it("plusieurs organites encore fermés se disent au pluriel", () => {
-    const state = ranked(4, 1);
-    expect(closedScreen(state, 3)).toContain(
-      "Un organite nécessaire s’ouvre dès le jour 2, après une première chasse gagnée.",
-    );
-    for (const rank of [4, 5]) {
-      expect(closedScreen(state, rank)).toContain(
-        "Les organites nécessaires seront tous ouverts dès le jour 9, après une première chasse gagnée.",
-      );
-      expect(closedScreen(ranked(4, 1, { hunts: 1 }), rank)).toContain(
-        "Les organites nécessaires seront tous ouverts au jour 9.",
-      );
-      expect(closedScreen(state, rank, "en")).toContain(
-        "The required organelles will all be open from day 9, after a first hunt won.",
-      );
-      for (const id of ["wall", "receptor", "junctions"] as const) {
-        const name = translate("fr", `organelle.${id}.name`);
-        expect(closedScreen(state, rank)).not.toContain(name);
-        expect(closedScreen(state, rank)).not.toContain(`need-${id}`);
-      }
-    }
+    const won = page("troops", ranked(4, 2, { hunts: 1 }));
+    expect(won).toContain("Un organite nécessaire s’ouvre au jour 2.");
+    expect(won).not.toContain("chasse");
+    const late = page("troops", ranked(4, 2, { day: 5 }));
+    expect(late).toContain("Un organite nécessaire s’ouvre après une première chasse gagnée.");
+    expect(late).not.toMatch(/jour \d/);
   });
 
   it("toute condition des paliers d'après les cellules filles est une chasse, comme le disent les phrases", () => {

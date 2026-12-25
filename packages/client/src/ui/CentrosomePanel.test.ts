@@ -367,6 +367,22 @@ describe("un niveau fermé (F-03, G-13, G-22)", () => {
     expect(html).toContain(`id="${why}"`);
   });
 
+  it("un organite encore fermé : sa phrase dans le panneau, jamais son nom (F-03)", () => {
+    const one = "Un organite nécessaire s’ouvre au jour 9.";
+    const several =
+      "Les organites nécessaires seront tous ouverts dès le jour 9, après une première chasse gagnée.";
+    for (const [tier, said] of [
+      [4, several],
+      [5, one],
+      [8, one],
+    ] as const) {
+      const html = level(player(true, tier), "chaetognath", 4);
+      expect(html.slice(html.indexOf('data-testid="troop-tray"')), String(tier)).toContain(said);
+      expect(html).not.toMatch(/Jonctions|need-junctions/);
+      if (tier === 4) expect(html).not.toMatch(/Paroi|Récepteurs|need-(?:wall|receptor)/);
+    }
+  });
+
   it("tous les niveaux acquis : plus de cadenas", () => {
     expect(panel({ ...player(true), troopRank: 5 })).not.toContain('data-icon="lock"');
   });

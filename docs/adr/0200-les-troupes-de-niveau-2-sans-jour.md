@@ -117,6 +117,7 @@ Ce que cela change à la preuve, sans détour :
   recherche militaire reste fermée.
 - `core/src/unlock.test.ts` : ce qui manque encore pour atteindre un palier.
 - `server/src/progression.test.ts` : les mêmes ordres par le serveur au jour 1 ; refusés au palier d'avant.
+- `client/src/game/rankResearch.test.ts` : les six phrases de l'organite encore fermé, en français et en anglais.
 - `client/src/ui/ResearchView.test.ts`, `CentrosomePanel.test.ts`, `game/research.test.ts` : ce qui se montre à chaque palier, et
   les phrases de l'organite encore fermé.
 - `scripts/essais/centrosome-fixe.cjs` : au palier 4, au jour 1, choisir un niveau fermé ne déplace rien et la phrase se lit en

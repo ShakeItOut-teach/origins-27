@@ -8,11 +8,14 @@ import {
   canResearch,
   followRankPath,
   levelPathText,
+  openNeeds,
   rankStep,
   runningWhen,
   troopsOfRank,
+  waitText,
 } from "./rankResearch";
 import { setScience } from "./text";
+import type { Lang } from "./text";
 
 /**
  * Les rangs des cellules filles (lot 3, ADR 0104, décision 6B) : le rang acquis, la recherche en
@@ -103,6 +106,48 @@ describe("où en est le joueur", () => {
     expect(runningWhen(SEASON + 5 * HOUR_MS + 12 * 60_000, SEASON, "fr", "UTC")).toBe(
       "5 h 12 · fin vers 13:12",
     );
+  });
+});
+
+describe("un organite encore fermé, dit sans son nom (F-03, ADR 0200)", () => {
+  const wait = (closed: readonly OrganelleId[], day: number, huntsWon: number, lang: Lang) => {
+    const base = createPlayer(7, SEASON, SEASON + (day - 1) * DAY_MS, { worldSeed: 27, slot: 4 });
+    const state = { ...base, tier: 4, counters: { ...base.counters, huntsWon } };
+    const missing = closed.map((organelle) => ({ organelle, level: 8 }));
+    return waitText(openNeeds(missing, state), lang);
+  };
+  const wall = ["wall"] as const;
+  const all = ["wall", "receptor", "junctions"] as const;
+
+  it("ce qu'attend un organite encore fermé : son jour, la chasse, au singulier et au pluriel", () => {
+    expect([wait(wall, 1, 1, "fr"), wait(all, 1, 1, "fr")]).toEqual([
+      "Un organite nécessaire s’ouvre au jour 2.",
+      "Les organites nécessaires seront tous ouverts au jour 9.",
+    ]);
+    expect([wait(wall, 1, 0, "fr"), wait(all, 1, 0, "fr")]).toEqual([
+      "Un organite nécessaire s’ouvre dès le jour 2, après une première chasse gagnée.",
+      "Les organites nécessaires seront tous ouverts dès le jour 9, après une première chasse gagnée.",
+    ]);
+    expect([wait(wall, 5, 0, "fr"), wait(all, 10, 0, "fr")]).toEqual([
+      "Un organite nécessaire s’ouvre après une première chasse gagnée.",
+      "Les organites nécessaires seront tous ouverts après une première chasse gagnée.",
+    ]);
+  });
+
+  it("les mêmes en anglais ; rien quand aucun organite n'est fermé", () => {
+    expect([wait(wall, 1, 1, "en"), wait(all, 1, 1, "en")]).toEqual([
+      "One required organelle opens on day 2.",
+      "The required organelles will all be open on day 9.",
+    ]);
+    expect([wait(wall, 1, 0, "en"), wait(all, 1, 0, "en")]).toEqual([
+      "One required organelle opens from day 2, after a first hunt won.",
+      "The required organelles will all be open from day 9, after a first hunt won.",
+    ]);
+    expect([wait(wall, 5, 0, "en"), wait(all, 10, 0, "en")]).toEqual([
+      "One required organelle opens after a first hunt won.",
+      "The required organelles will all be open after a first hunt won.",
+    ]);
+    expect([wait(["nursery"], 1, 0, "fr"), wait([], 1, 0, "fr")]).toEqual([null, null]);
   });
 });
 
