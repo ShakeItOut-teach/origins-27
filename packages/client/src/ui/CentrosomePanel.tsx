@@ -80,7 +80,6 @@ export function CentrosomePanel(props: Props) {
   );
   if (picked === null || level === undefined) return null;
   const listed = queueOpen && state.training !== null;
-  const { short } = hungerMore(state, picked, birthCount(state, picked, asked), lang);
   return (
     <div className="troops" data-testid="troops">
       <div className="troops-why" data-testid="troops-why">
@@ -89,7 +88,8 @@ export function CentrosomePanel(props: Props) {
       {legend.open ? (
         <div className="troops-view is-help" data-testid="troops-view">
           <CentrosomeHelp
-            {...{ state, lang, legend, picked, short }}
+            {...{ state, lang, legend, picked }}
+            short={hungerMore(state, picked, birthCount(state, picked, asked), lang).short}
             levels={ranksOf(lines).length > 1}
           />
         </div>

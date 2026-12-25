@@ -85,7 +85,7 @@ export function TroopTray(props: Props) {
   const why = useId();
   const keyboard = useKeyboardRoom();
   const [quiet, setQuiet] = useState(false);
-  const count = props.closed === null ? birthCount(state, troop, asked) : 1;
+  const count = birthCount(state, troop, asked);
   const refused = trainingRefusal(state, troop, count) !== null;
   const birth = birthTime(state, troop, count, lang);
   const held = { disabled: refused, "aria-describedby": refused ? why : undefined };

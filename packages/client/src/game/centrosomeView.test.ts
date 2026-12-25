@@ -86,6 +86,13 @@ describe("le nombre demandé, envoyé en un ordre", () => {
     expect(birthCount(player(4, 0), "hunter", AS_OFFERED)).toBe(1);
   });
 
+  it("un niveau fermé ne compte qu'une cellule", () => {
+    const state = { ...player(8), troopRank: 2 };
+    for (const asked of [AS_OFFERED, { count: 37, by: "typed" } as const])
+      expect(birthCount(state, "rotifer", asked)).toBe(1);
+    expect(birthCount(state, "toxic", { count: 3, by: "typed" })).toBe(3);
+  });
+
   it("un seul ordre, et le geste dit d'où vient le nombre", () => {
     const shelf = memory();
     countGesturesOn(shelf);
@@ -128,6 +135,29 @@ describe("la faim : ce que l'armée mange, et ce que la naissance ajoute (ADR 01
     expect(hungerNow(state, "fr")?.short).toBe(false);
     expect(hungerMore(state, "hunter", 1, "fr").short).toBe(false);
     expect(hungerMore(state, "hunter", 1000, "fr").short).toBe(true);
+  });
+
+  it("une naissance refusée n'annonce pas la famine ; celle de l'armée reste dite", () => {
+    const lots = Array.from({ length: BALANCE.training.queueSize }, () => ({
+      ...{ troop: "swift" as const, count: 1, paid: player(8).resources },
+    }));
+    const full = (hunter: number): PlayerState => ({
+      ...player(8),
+      troops: partyOf({ hunter }),
+      training: { troop: "swift", remaining: 1, nextAt: T0 + 1000 },
+      trainingQueue: lots,
+    });
+    const all = [
+      [full(1), "hunter", 1000],
+      [{ ...player(8), troops: partyOf({ hunter: 1 }) }, "rotifer", 1000],
+    ] as const;
+    for (const [state, troop, count] of all) {
+      expect(hungerMore(state, troop, count, "fr").short, troop).toBe(false);
+      const vast = { ...state, troops: partyOf({ hunter: 9_000 }) };
+      expect(hungerMore(vast, troop, count, "fr").short, troop).toBe(true);
+    }
+    const free = { ...full(1), training: null, trainingQueue: [] };
+    expect(hungerMore(free, "hunter", 1000, "fr").short).toBe(true);
   });
 
   it("la file compte dans ce que l'armée mange", () => {

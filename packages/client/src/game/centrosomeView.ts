@@ -6,6 +6,7 @@ import {
   trainingCost,
   trainingRefusal,
   troopForce,
+  troopShown,
 } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { RESOURCE_IDS, TRAIN_COUNT_MAX, TROOP_ROLE_KEYS } from "@o27/data";
@@ -47,6 +48,7 @@ export function birthLimit(state: PlayerState, troop: TroopId): number {
 }
 
 export function birthCount(state: PlayerState, troop: TroopId, asked: Asked): number {
+  if (!troopShown(state, troop)) return 1;
   const max = asked.by === "offered" ? birthMax(state, troop) : birthLimit(state, troop);
   return withinRange(asked.count, { min: 1, max: Math.max(1, max) });
 }
@@ -101,8 +103,12 @@ export function hungerNow(state: PlayerState, lang: Lang): Hunger | null {
 
 export function hungerMore(state: PlayerState, troop: TroopId, count: number, lang: Lang): Hunger {
   const after = birthUpkeep(state, troop, count);
-  const more = after.perHour - birthUpkeep(state, null, 0).perHour;
-  return { ...hungerOf(more, "centro.addHour", lang), short: after.outruns };
+  const now = birthUpkeep(state, null, 0);
+  const born = trainingRefusal(state, troop, count) === null;
+  return {
+    ...hungerOf(after.perHour - now.perHour, "centro.addHour", lang),
+    short: born ? after.outruns : now.outruns,
+  };
 }
 
 export function notePick(lines: readonly ArmyLine[], troop: TroopId): void {
