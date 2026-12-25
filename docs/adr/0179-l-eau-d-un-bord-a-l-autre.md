@@ -24,6 +24,10 @@ Deux compositions lui ont été montrées en images. La question, mot pour mot :
 largeur. A : avec un cadre. B : toute la page devient l'eau (mon conseil) ». Sa réponse, mot pour
 mot : « Vraies moyennes, toute la page devient l'eau, oui au reste ».
 
+Le 25/12/2026, il a confirmé, mot pour mot : « Je valide l'eau partout sur la plaque ». Cette phrase
+porte sur l'eau. La question de la file rangée en bas, avec un toucher de plus pour son détail, lui est
+posée à part : il n'y a pas encore répondu.
+
 ## Décision
 
 ### 1. L'eau est toute la page (propriétaire)
@@ -56,7 +60,7 @@ s'étirent avec l'eau.
   chantier, dans l'ordre ; **le prochain pas à droite**, une pilule à l'anneau signature.
 - Toute la file est un seul bouton. Il ouvre une fiche : par chantier, le rang, l'organite, le niveau, le
   coût, la durée, l'heure de fin, et le bouton qui retire le dernier. Avant, cette liste était dans la
-  page.
+  page : son détail demande un toucher de plus (**à confirmer**, la question lui est posée).
 - **Sur un écran de moins de 660 px de haut**, la légende « Fig. 1 » se tait, et le « ? » va au bout de la
   rangée. Là, ou sous 371 px de large, le prochain pas est un rond : son niveau est au coin, son double
   chevron se tait, et sa ligne du « ? » avec lui (G-60). Sur ces écrans et sous 380 px de large, l'icône
@@ -73,6 +77,10 @@ reste et les chantiers en file.
 minuteur et la file en une seule pastille. Les images qu'il a acceptées montraient la file dans la
 rangée ; Claude y lit que la pastille réunie n'a plus lieu d'être. La question ne lui a pas été posée
 sous cette forme.
+
+Le minuteur cherche sa place autour de son organite (`game/slideMarks.ts`). Il évite les autres
+organites, le niveau de chacun, leurs points et leurs nombres d'attente, et le médaillon du Noyau. En
+chantier, il prend la place du niveau de son organite : ce niveau-là ne compte pas.
 
 ### 6. Ce qu'on mesure (C-17)
 
@@ -97,7 +105,8 @@ alors 47 px.
 ## Ce qu'on vérifie
 
 - `game/slideMarks.test.ts` : le minuteur de tout chantier, à la disposition d'origine, sur l'eau de six
-  écrans, ne couvre rien ; treize organites posés au hasard.
+  écrans et d'organites de 40 à 82 px, ne couvre rien, ni le niveau d'un voisin ; treize organites posés
+  au hasard.
 - `game/slideLayout.test.ts` : le plafond ; une disposition gardée se remontre à l'identique sur quatre
   eaux de formes différentes.
 - `ui/SlideSheet.test.ts` : la feuille et le calcul ont la même mesure et le même plafond.
@@ -106,7 +115,8 @@ alors 47 px.
   chaque « ? » qui nomme les icônes de son écran.
 - `scripts/essais/cellule-fixe.cjs`, dans un vrai navigateur, à la main : huit écrans, la page qui ne
   défile pas, et la plaque au même endroit et à la même taille avec quatre chantiers en file que sans.
-- `scripts/essais/deplacer-organite.cjs` : le glisser au doigt sur cinq écrans.
+- `scripts/essais/deplacer-organite.cjs` : le glisser au doigt sur cinq écrans, puis le Noyau en chantier
+  avec sa file. L'essai échoue s'il ne lit aucun minuteur.
 
 ## Conséquences
 
@@ -115,3 +125,11 @@ alors 47 px.
 - Des organites serrés exprès peuvent encore ne laisser aucune eau au minuteur. Sur 200 dispositions au
   hasard de treize organites : au plus 4 % à 320 × 568, 1 % ailleurs.
 - Le détail de la file demande un toucher de plus qu'avant.
+
+## À confirmer par le propriétaire
+
+1. La file des chantiers dans la rangée du bas, et le toucher de plus pour son détail (§ 4, § 5).
+2. La légende « Fig. 1 » cachée sous 660 px de haut (§ 4).
+3. Le prochain pas en rond sous 660 px de haut ou sous 371 px de large (§ 4).
+4. Les plafonds de l'ordinateur : 96 px par organite, 768 px pour la plaque (§ 3).
+5. Le minuteur à 13 px (§ 3).

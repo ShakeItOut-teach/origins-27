@@ -9,7 +9,8 @@ dans l'ADR 0178, les cases à toucher (décision 2). Change les règles G-05, G-
 de la charte (`docs/identite/charte.md`).
 Modifiée par l'ADR 0179 (24/12/2026) : l'eau va d'un bord à l'autre, la plaque n'est plus carrée,
 l'organite s'arrête à 96 px ; il ne reste sur l'eau que le minuteur (§ 7 : ni file, ni pastille réunie,
-ni nom visé).
+ni nom visé). Les passages sur la file, la pastille réunie et le nom visé (§ 7, § 8, « Ce qu'on vérifie »,
+« Conséquences ») disent l'état d'avant l'ADR 0179.
 
 ## Contexte
 
@@ -115,7 +116,7 @@ maintenant au doigt : moins de 10 px, le seuil des appuis longs du jeu (`game/gl
 `crowding`, `edgeSpot`, `CORE_CROWDING`, `isBeside` et les formules de la feuille par case
 disparaissent en entier. À leur place, `game/slideMarks.ts` cherche pour chaque pastille (minuteur,
 file, pastille réunie, nom de l'organite visé) l'eau libre autour de son organite, en pixels : elle
-évite les autres organites, leurs points dorés, les autres pastilles, le niveau de son organite et le
+évite les autres organites, leurs points dorés, les autres pastilles, le niveau des organites et le
 médaillon du Noyau, et reste dans la plaque.
 
 Ce qui reste des décisions de l'ADR 0152 : le minuteur prend la place du niveau ; il se pose dessous
@@ -177,5 +178,5 @@ déplacement, puisqu'un pas est maintenant petit. Reposé à la même place, rie
 - Le poids du premier chargement baisse : 374,3 Ko de code avant, 372,7 après (plafond 375,
   inchangé) ; le calcul des places se charge avec les organites, à la demande. 18,9 Ko de styles,
   avant comme après.
-- La plaque garde sa forme carrée : l'ADR 0179, réservé, la changera. L'essai la déforme exprès (3 / 4
+- La plaque gardait ici sa forme carrée : l'ADR 0179 l'a changée. L'essai la déforme exprès (3 / 4
   et 4 / 3) pour vérifier que les organites suivent.
