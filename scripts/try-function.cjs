@@ -668,7 +668,10 @@ async function main() {
     shares,
   );
 
+  const [[holder, held]] = states;
+  states.set(holder, { ...held, etat: { ...held.etat, tier: BOB_CARD.tier } });
   const friends = await post("amis", {});
+  states.set(holder, held);
   check(
     "amis : 200, un code de six signes tiré par le serveur, sans ami ni nouvelle",
     friends.status === 200 &&
