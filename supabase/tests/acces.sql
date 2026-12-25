@@ -6267,12 +6267,14 @@ begin
   insert into public.amities (petit, grand, finie_le) values
     (pg_temp.un(40), pg_temp.un(41), '1970-01-10'), (pg_temp.un(40), pg_temp.un(42), '1970-01-20'),
     (pg_temp.un(40), pg_temp.un(43), '1970-06-01'), (pg_temp.un(40), pg_temp.un(44), null);
-  if public.effacer_saisons_finies('1970-06-01', 1) <> 1
-    or (select count(*) from public.amities a where a.petit = pg_temp.un(40)) <> 3 then
+  n := public.effacer_saisons_finies('1970-06-01', 1);
+  if n <> 1 or (select array_agg(a.grand order by a.grand) from public.amities a
+      where a.petit = pg_temp.un(40))
+      is distinct from array[pg_temp.un(42), pg_temp.un(43), pg_temp.un(44)] then
     raise exception 'ECHEC : les amitiés finies ne s''effacent pas par lots';
   end if;
-  perform public.effacer_saisons_finies('1970-06-01', 100);
-  if exists (select 1 from public.amities a where a.finie_le < '1970-06-01') then
+  n := public.effacer_saisons_finies('1970-06-01', 100);
+  if n <> 1 or exists (select 1 from public.amities a where a.finie_le < '1970-06-01') then
     raise exception 'ECHEC : une amitié finie reste après l''effacement de sa saison';
   end if;
   if (select array_agg(a.grand order by a.grand) from public.amities a
@@ -6306,6 +6308,8 @@ declare
   attendu jsonb;
   finie timestamptz;
   derniere bigint;
+  acceptee boolean;
+  parties integer[];
 begin
   if not has_any_column_privilege(
       (select p.proowner from pg_catalog.pg_proc p
@@ -6351,8 +6355,8 @@ begin
     or exists (select 1 from public.nouvelles_ami n where n.sorte = 'fini') then
     raise exception 'ECHEC : finir l''amitié des autres change quelque chose';
   end if;
-  if public.finir_ami(moi, avec_voisine, 7)
-    or public.lire_amis(la_saison, moi, 30, 50) is distinct from attendu then
+  acceptee := public.finir_ami(moi, avec_voisine, 7);
+  if acceptee or public.lire_amis(la_saison, moi, 30, 50) is distinct from attendu then
     raise exception 'ECHEC : un joueur sous le palier des amis finit une amitié';
   end if;
 
@@ -6361,8 +6365,9 @@ begin
   end if;
   update public.amities a set finie_le = '2000-02-02' where a.numero = avec_voisine
   returning a.finie_le into finie;
-  if public.finir_ami(moi, avec_voisine, 4) or public.finir_ami(voisine, avec_voisine, 4)
-    or (select a.finie_le from public.amities a where a.numero = avec_voisine) <> finie
+  acceptee := public.finir_ami(moi, avec_voisine, 4)
+    or public.finir_ami(voisine, avec_voisine, 4);
+  if acceptee or (select a.finie_le from public.amities a where a.numero = avec_voisine) <> finie
     or (select count(*) from public.nouvelles_ami n where n.sorte = 'fini') <> 1 then
     raise exception 'ECHEC : rejouée, la fin d''une amitié change encore quelque chose';
   end if;
@@ -6380,8 +6385,8 @@ begin
   end if;
 
   insert into public.amities (petit, grand) values (moi, voisine);
-  if public.finir_ami(moi, avec_voisine, 4)
-    or jsonb_array_length(public.lire_amis(la_saison, moi, 30, 50) -> 'amis') <> 3 then
+  acceptee := public.finir_ami(moi, avec_voisine, 4);
+  if acceptee or jsonb_array_length(public.lire_amis(la_saison, moi, 30, 50) -> 'amis') <> 3 then
     raise exception 'ECHEC : l''ancien numéro finit l''amitié reprise';
   end if;
 
@@ -6417,14 +6422,18 @@ begin
   end if;
 
   if public.lire_amis(la_saison, etrangere, 30, 50) is not null
-    or public.donner_code_ami(etrangere, array['SANS22']) is not null
-    or exists (select 1 from public.codes_ami c where c.joueur = etrangere) then
+    or public.donner_code_ami(etrangere, array['SANS22']) is not null then
     raise exception 'ECHEC : un compte sans partie a une page ou un code';
   end if;
+  if exists (select 1 from public.codes_ami c where c.joueur = etrangere) then
+    raise exception 'ECHEC : le code refusé à un compte sans partie est gardé';
+  end if;
   if public.donner_code_ami(moi, array['HATE23', 'NEUF22', 'TARD22']) is distinct from 'NEUF22'
-    or public.donner_code_ami(moi, array['TARD22']) is distinct from 'NEUF22'
-    or public.lire_amis(la_saison, moi, 30, 50) ->> 'code' is distinct from 'NEUF22' then
+    or public.donner_code_ami(moi, array['TARD22']) is distinct from 'NEUF22' then
     raise exception 'ECHEC : le code n''est pas le premier libre, ou change quand on le redemande';
+  end if;
+  if public.lire_amis(la_saison, moi, 30, 50) ->> 'code' is distinct from 'NEUF22' then
+    raise exception 'ECHEC : la page ne montre pas le code donné';
   end if;
   if public.donner_code_ami(voisine, array['HATE23', 'NEUF22']) is not null then
     raise exception 'ECHEC : le code d''un autre est donné';
@@ -6455,9 +6464,10 @@ begin
   insert into public.nouvelles_ami (joueur, sorte, autre, cree_le) values
     (moi, 'arrive', lointaine, '1970-01-10'), (moi, 'arrive', lointaine, '1970-01-20'),
     (moi, 'arrive', lointaine, '1970-06-01');
-  if public.purger_nouvelles_ami('1970-06-01', 1) <> 1
-    or public.purger_nouvelles_ami('1970-06-01', 100) <> 1
-    or public.purger_nouvelles_ami('1970-06-01', 100) <> 0
+  parties[1] := public.purger_nouvelles_ami('1970-06-01', 1);
+  parties[2] := public.purger_nouvelles_ami('1970-06-01', 100);
+  parties[3] := public.purger_nouvelles_ami('1970-06-01', 100);
+  if parties <> array[1, 1, 0]
     or not exists (select 1 from public.nouvelles_ami n where n.cree_le = '1970-06-01') then
     raise exception 'ECHEC : les vieilles nouvelles ne partent pas par lots, ou d''autres partent';
   end if;
