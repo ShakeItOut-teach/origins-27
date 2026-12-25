@@ -130,8 +130,10 @@ Tout au bord de l'océan, les coordonnées de la grille s'écrivent par-dessus u
 
 ## Poids et calcul
 
-Le dessin est dans le morceau de la Carte, chargé à son ouverture : ce morceau passe de 24,5 à 35,7 Ko
-compressés. Le premier chargement pèse 368,4 Ko, sous le plafond de 375.
+Le dessin est dans le morceau de la Carte, chargé à son ouverture : le code de ce morceau passe de
+23,5 à 34,9 Ko, et celui du premier chargement de 368,2 à 368,6 Ko, sous le plafond de 375. Ces poids
+viennent du même calcul, celui de `scripts/regles/poids.cjs` (compressés, Ko de 1 024 octets), sur deux
+constructions du 25/12/2026 : sans puis avec les troupes qui nagent.
 
 Mesuré sur un PC, processeur ralenti quatre fois, trois armées de 2 400 en même temps : de 1,2 à 2,8 ms
 par image selon la charge du PC (1,6 à 7,7 ms pour les cinq images sur cent les plus lentes), sur les
