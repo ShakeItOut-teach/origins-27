@@ -678,7 +678,7 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   `--rank-5` ; choix 9A, 17A, 18A, ADR 0107). La même étiquette partout ; dans un texte, à 20 px,
   elle se tait. Quatre exceptions, et le Centrosome, où
   le niveau se lit en entier (« Niv. 5 ») dans la rangée des niveaux, pas au coin de la grande troupe
-  ni des rôles, et ne se dit pas tant qu'un seul niveau existe (ADR 0196). Sur la carte, une cellule fille en route ne porte pas son niveau
+  ni des rôles (ADR 0196). Sur la carte, une cellule fille en route ne porte pas son niveau
   (propriétaire, 24/12/2026 : « On retire, ça m'a perturbé aussi », ADR 0181). À côté d'une cellule fille réduite (une armée où marche un APEX,
   ADR 0116), l'étiquette se pose à côté d'elle, pas au coin, pour ne pas la couvrir (accord du
   propriétaire : « Oui, à côté »). Sur la lame, pendant le chantier d'un organite, le minuteur prend

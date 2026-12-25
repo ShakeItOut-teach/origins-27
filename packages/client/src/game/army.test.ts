@@ -108,7 +108,7 @@ describe("l'armée par rôle, puis par niveau (ADR 0196)", () => {
   it("le rôle compte tous ses niveaux ensemble, et mène à la plus forte qu'on peut faire", () => {
     const state = birth(birth(player(3, { hunter: 300, toxic: 4 }), "hunter"), "toxic");
     const line = lineOf(state, "frappe");
-    expect([line.owned, line.growing]).toEqual([304, 4]);
+    expect(line.owned).toBe(304);
     expect(line.lead).toBe(line.levels.filter(({ open }) => open).at(-1)?.troop);
   });
 

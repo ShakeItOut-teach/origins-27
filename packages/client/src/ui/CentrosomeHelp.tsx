@@ -75,10 +75,9 @@ export function CentrosomeHelp(props: {
   readonly legend: ReturnType<typeof useLegend>;
   readonly picked: TroopId | null;
   readonly drawn: TroopId;
-  readonly levels: boolean;
   readonly short: boolean;
 }) {
-  const { state, lang, legend, picked, levels, short } = props;
+  const { state, lang, legend, picked, short } = props;
   const hunger = hungerNow(state, lang);
   const shown = useReveal(legend.open, "start");
   if (!legend.open) return null;
@@ -95,14 +94,12 @@ export function CentrosomeHelp(props: {
       <GainList state={state} id="nursery" lang={lang} />
       <FurtherNote state={state} id="nursery" lang={lang} />
       <dl className="centro-help" data-testid="centro-help">
-        {helpItems(state, { picked, levels, short: short || hunger?.short === true }).map(
-          (item) => (
-            <div key={item} data-testid={`centro-help-${item}`}>
-              <dt>{sign(item, props.drawn)}</dt>
-              <dd>{phrase(item, picked, lang)}</dd>
-            </div>
-          ),
-        )}
+        {helpItems(state, { picked, short: short || hunger?.short === true }).map((item) => (
+          <div key={item} data-testid={`centro-help-${item}`}>
+            <dt>{sign(item, props.drawn)}</dt>
+            <dd>{phrase(item, picked, lang)}</dd>
+          </div>
+        ))}
         {centrosomeSheetLegend(state, picked, lang).map((entry) => (
           <div key={entry.id} data-testid={`centro-help-sheet-${entry.id}`}>
             <dt>

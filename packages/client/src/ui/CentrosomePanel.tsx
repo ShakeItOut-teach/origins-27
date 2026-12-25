@@ -3,7 +3,7 @@ import type { PlayerState } from "@o27/core";
 import type { Order, OrganelleId, TroopId } from "@o27/data";
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { armyLines, openTroopLike, openingPick, pickedTroop, ranksOf } from "../game/army";
+import { armyLines, openTroopLike, openingPick, pickedTroop } from "../game/army";
 import { readLastBirth, saveLastBirth } from "../game/birthMemory";
 import { AS_OFFERED, birthCount, hungerMore, notePick, sendAsked } from "../game/centrosomeView";
 import type { Asked } from "../game/centrosomeView";
@@ -98,7 +98,6 @@ export function CentrosomePanel(props: Props) {
             {...{ state, lang, legend, picked }}
             short={hungerMore(state, picked, birthCount(state, picked, asked), lang).short}
             drawn={openTroopLike(lines, picked)}
-            levels={ranksOf(lines).length > 1}
           />
         </div>
       ) : (

@@ -86,7 +86,6 @@ describe("le « ? » du Centrosome, touché", () => {
       state: player(),
       picked: null,
       drawn: "hunter" as const,
-      levels: true,
       short: false,
       legend,
     },

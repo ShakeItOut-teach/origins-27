@@ -11,6 +11,7 @@ import {
 import type { PlayerState } from "@o27/core";
 import { RESOURCE_IDS, TRAIN_COUNT_MAX, TROOP_ROLE_KEYS } from "@o27/data";
 import type { Gesture, Order, TroopId } from "@o27/data";
+import { roleOf } from "./army";
 import type { ArmyLine } from "./army";
 import { sendBirths } from "./centrosome";
 import { legendOf, line, organelleIcon } from "./facts";
@@ -128,12 +129,16 @@ export function showsDefense(state: PlayerState): boolean {
 
 export interface HelpSeen {
   readonly picked: TroopId | null;
-  readonly levels: boolean;
   readonly short: boolean;
 }
 
+function showsRole(state: PlayerState, troop: TroopId): boolean {
+  if (!troopShown(state, troop) || TROOP_ROLE_KEYS[troop] === null) return false;
+  return roleOf(troop) !== "defend" || showsDefense(state);
+}
+
 export function helpItems(state: PlayerState, seen: HelpSeen): HelpItem[] {
-  const { picked, levels, short } = seen;
+  const { picked, short } = seen;
   const here = troopForce(state).count > 0;
   const shown: readonly (readonly [HelpItem, boolean])[] = [
     ["nursery", true],
@@ -142,11 +147,11 @@ export function helpItems(state: PlayerState, seen: HelpSeen): HelpItem[] {
     ["short", short],
     ["attack", true],
     ["defense", showsDefense(state)],
-    ["role", picked !== null && troopShown(state, picked) && TROOP_ROLE_KEYS[picked] !== null],
+    ["role", picked !== null && showsRole(state, picked)],
     ["birth", true],
     ["cost", true],
     ["pick", true],
-    ["levels", levels],
+    ["levels", true],
     ["closed", closedRanks(state).length > 0],
   ];
   return shown.flatMap(([item, visible]) => (visible ? [item] : []));

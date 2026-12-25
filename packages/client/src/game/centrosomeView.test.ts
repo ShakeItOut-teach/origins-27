@@ -117,7 +117,7 @@ describe("le nombre demandé, envoyé en un ordre", () => {
   });
 });
 
-const NOTHING = { picked: null, levels: false, short: false };
+const NOTHING = { picked: null, short: false };
 
 describe("la faim : ce que l'armée mange, et ce que la naissance ajoute (ADR 0103)", () => {
   const perHour = (text: string | undefined): number => Number(text?.replace(/\D/g, "") ?? 0);
@@ -220,6 +220,7 @@ describe("l'aide « ? » ne parle que de ce qui est ouvert (F-03)", () => {
       "birth",
       "cost",
       "pick",
+      "levels",
       "closed",
     ]);
   });
@@ -237,20 +238,26 @@ describe("l'aide « ? » ne parle que de ce qui est ouvert (F-03)", () => {
       "birth",
       "cost",
       "pick",
+      "levels",
       "closed",
     ]);
     expect(helpItems({ ...open, troopRank: 5 }, NOTHING)).not.toContain("closed");
   });
+
+  it("le rôle d'une cellule qui défend attend les rivaux", () => {
+    const seen = (tier: number, picked: TroopId) =>
+      helpItems({ ...player(tier), troopRank: 2 }, { ...NOTHING, picked }).includes("role");
+    expect([seen(4, "guardian"), seen(5, "guardian")]).toEqual([false, true]);
+    expect(seen(4, "carrier")).toBe(true);
+  });
 });
 
 describe("l'aide suit ce que l'écran montre", () => {
-  it("la cellule choisie dit son rôle, si elle en a un ; les niveaux, quand il y en a plusieurs", () => {
+  it("la cellule choisie dit son rôle, si elle en a un", () => {
     expect(helpItems(player(8), { ...NOTHING, picked: "hunter" })).not.toContain("role");
     const two = { ...player(8), troopRank: 2 };
     expect(helpItems(two, { ...NOTHING, picked: "carrier" })).toContain("role");
     expect(helpItems(two, { ...NOTHING, picked: "nautiloid" })).not.toContain("role");
-    expect(helpItems(player(8), { ...NOTHING, levels: true })).toContain("levels");
-    expect(helpItems(player(8), NOTHING)).not.toContain("levels");
   });
 
   it("la famine s'ajoute à l'entretien quand le panneau la montre", () => {
@@ -310,6 +317,7 @@ describe("l'aide suit ce que l'écran montre", () => {
       "birth",
       "cost",
       "pick",
+      "levels",
       "closed",
     ]);
   });

@@ -244,7 +244,7 @@ describe("les totaux de l'armée, derrière le « ? » (ADR 0196)", () => {
 const help = (state: PlayerState, more: { picked?: TroopId; short?: boolean } = {}) =>
   renderToStaticMarkup(
     createElement(CentrosomeHelp, {
-      ...{ state, lang: "fr", levels: true, legend: heldLegend(true) },
+      ...{ state, lang: "fr", legend: heldLegend(true) },
       picked: more.picked ?? null,
       drawn: "hunter",
       short: more.short ?? false,

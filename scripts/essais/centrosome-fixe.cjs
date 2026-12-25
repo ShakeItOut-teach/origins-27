@@ -129,7 +129,7 @@ async function start(browser, size, scene, again = true) {
 }
 
 const SLIDER = { range: `document.querySelector('${byId("slider-range")}')`, thumb: 28 };
-const picked = `document.querySelector('.army-level[aria-pressed="true"], .army-role[aria-pressed="true"]:not([data-testid^="troop-role"])')?.dataset.testid.replace("troop-pick-", "")`;
+const picked = `document.querySelector('.army-level[aria-pressed="true"]')?.dataset.testid.replace("troop-pick-", "")`;
 const count = `document.querySelector('${byId("slider-field")}').value`;
 const go = `document.querySelector('.troop-tray-go').firstChild.textContent`;
 const growing = `document.querySelector('${byId("stage-growing")}')?.textContent ?? null`;

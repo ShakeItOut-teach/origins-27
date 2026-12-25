@@ -28,7 +28,6 @@ export interface ArmyLine {
   readonly lead: TroopId;
   readonly open: boolean;
   readonly owned: number;
-  readonly growing: number;
   readonly levels: readonly ArmyLevel[];
 }
 
@@ -52,8 +51,8 @@ export function growingOf(state: PlayerState): ReadonlyMap<TroopId, number> {
   return growing;
 }
 
-const totalOf = (levels: readonly ArmyLevel[], what: "owned" | "growing"): number =>
-  levels.reduce((sum, level) => sum + level[what], 0);
+const totalOf = (levels: readonly ArmyLevel[]): number =>
+  levels.reduce((sum, level) => sum + level.owned, 0);
 
 export function armyLines(state: PlayerState): ArmyLine[] {
   const open = TROOP_IDS.filter((id) => troopShown(state, id));
@@ -75,8 +74,7 @@ export function armyLines(state: PlayerState): ArmyLine[] {
         growing: growing.get(troop) ?? 0,
         open: open.includes(troop),
       }));
-    const [owned, coming] = [totalOf(levels, "owned"), totalOf(levels, "growing")];
-    return [{ role, lead, open: known.length > 0, owned, growing: coming, levels }];
+    return [{ role, lead, open: known.length > 0, owned: totalOf(levels), levels }];
   });
 }
 

@@ -44,7 +44,6 @@ const help = (state: PlayerState, open = true, lang: Lang = "fr"): string =>
         state,
         picked: null,
         drawn: "hunter",
-        levels: false,
         short: false,
         lang,
         legend: heldLegend(open),

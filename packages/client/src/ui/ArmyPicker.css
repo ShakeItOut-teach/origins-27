@@ -108,13 +108,6 @@
   font-size: var(--font-size-1);
 }
 
-.army-role .army-growing {
-  position: absolute;
-  top: 0;
-  right: var(--space-1);
-  line-height: 1;
-}
-
 .army-role-name {
   color: var(--text-soft);
   font-size: var(--font-size-2);
