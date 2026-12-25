@@ -1,4 +1,4 @@
-import { recallOrder, rivalFace, rivalName, sortieSlots, sortieTo, sortieViews } from "@o27/core";
+import { isPlayerId, recallOrder, rivalFace, sortieSlots, sortieTo, sortieViews } from "@o27/core";
 import type { PlayerState, Sortie, SortieView } from "@o27/core";
 import type { Order } from "@o27/data";
 import { ICON_NAMES, namesAt } from "./cutIcons";
@@ -10,6 +10,7 @@ import { MARCH_PHASES } from "./cutTrips";
 import type { MarchPhase } from "./cutTrips";
 import { line } from "./facts";
 import type { LegendEntry } from "./facts";
+import { rivalOrUnknown } from "./reportText";
 import { sortiesFull } from "./sortieText";
 import { fillText, pluralForm, translate } from "./text";
 import type { Lang } from "./text";
@@ -38,9 +39,7 @@ const LEGEND_ICONS = [
 ] as const satisfies readonly (TripIcon | "cycle" | "march")[];
 
 function farName(state: PlayerState, sortie: Sortie, lang: Lang): string {
-  if (sortie.type === "raid") {
-    return rivalName(state, sortie.rival) || translate(lang, "reports.someone");
-  }
+  if (sortie.type === "raid") return rivalOrUnknown(lang, state, sortie.rival, "alone");
   if (sortie.type === "expedition") return translate(lang, `deposit.${sortie.kind}.name`);
   const leviathan = sortie.prey.startsWith("e:");
   return translate(lang, leviathan ? "event.leviathan.name" : `prey.${sortie.kind}.name`);
@@ -53,8 +52,7 @@ function farArt(state: PlayerState, sortie: Sortie): string {
 }
 
 function farSide(state: PlayerState, sortie: Sortie): CutSide {
-  const isHuman = sortie.type === "raid" && rivalFace(state, sortie.rival)?.human === true;
-  return isHuman ? "pvp" : "pve";
+  return sortie.type === "raid" && isPlayerId(state, sortie.rival) ? "pvp" : "pve";
 }
 
 function marchOf(

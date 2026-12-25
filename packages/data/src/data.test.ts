@@ -438,6 +438,15 @@ describe("textes", () => {
     expect(BALANCE.ocean.move.perCell).toHaveLength(BALANCE.ocean.zones.length);
   });
 
+  it("un ami naît entre deux bornes dans l'ordre", () => {
+    const accepts = (nearCells: number, farCells: number): boolean =>
+      BalanceSchema.safeParse({
+        ...BALANCE,
+        ocean: { ...BALANCE.ocean, friend: { nearCells, farCells } },
+      }).success;
+    expect([accepts(59, 60), accepts(60, 60), accepts(61, 60)]).toEqual([true, false, false]);
+  });
+
   it("chaque zone de l'océan et la terre ferme ont leur clé de nom", () => {
     expect(ZONE_NAME_KEYS).toHaveLength(BALANCE.ocean.zones.length + 1);
     BALANCE.ocean.zones.forEach((_, zone) => {

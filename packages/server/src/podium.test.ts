@@ -8,10 +8,11 @@ import {
   PODIUM_KINDS,
   seasonResult,
   tournamentEntry,
+  WORLD_PLACES,
   worldTally,
 } from "@o27/core";
 import type { SeasonResult } from "@o27/core";
-import { BALANCE, SEASON_CLOSING, SEASON_DAYS } from "@o27/data";
+import { SEASON_CLOSING, SEASON_DAYS } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { createFakeDb } from "./fake-db";
 import { countFirst, isSeasonResult, readPodium } from "./podium";
@@ -103,7 +104,7 @@ describe("un pas de la clôture", () => {
       {
         p_saison: 9,
         p_joueur: "joueur-1",
-        p_taille_monde: BALANCE.world.organisms,
+        p_taille_monde: WORLD_PLACES,
         p_essais: SEASON_CLOSING.attempts,
       },
     ]);

@@ -1,4 +1,3 @@
-import { rivalName } from "@o27/core";
 import type { BattleSide, BattleTroop, PlayerState, Report } from "@o27/core";
 import type { HeroId, TextKey, TroopId } from "@o27/data";
 import { lostFact } from "./battleWords";
@@ -135,12 +134,7 @@ function heroOf(lang: Lang, id: CampId, side: BattleSide): CampHero | null {
 }
 
 export function foeName(lang: Lang, state: PlayerState, report: Report): string {
-  if (report.kind === "hunt") {
-    return nameOf(lang, state, report) ?? translate(lang, "battle.camp.prey");
-  }
-  const name =
-    report.kind === "leviathan" ? nameOf(lang, state, report) : rivalName(state, report.who);
-  return name === null || name === "" ? translate(lang, "battle.camp.unknown") : name;
+  return nameOf(lang, state, report) ?? translate(lang, "battle.camp.prey");
 }
 
 type Who = Pick<Camp, "name" | "mine" | "ally">;

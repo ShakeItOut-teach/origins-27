@@ -5,6 +5,23 @@ import { landWordKey, zoneEventKeys } from "./eventNames";
 import { translate } from "./text";
 import type { Lang } from "./text";
 
+type NamePlace = "alone" | "inSentence";
+
+export function rivalOrUnknown(
+  lang: Lang,
+  state: PlayerState,
+  id: string,
+  place: NamePlace,
+): string {
+  const fallback = place === "alone" ? "battle.camp.unknown" : "reports.someone";
+  return rivalName(state, id) || translate(lang, fallback);
+}
+
+function withRival(lang: Lang, state: PlayerState, id: string, text: string): string {
+  const place = text.startsWith("{name}") ? "alone" : "inSentence";
+  return text.replace("{name}", rivalOrUnknown(lang, state, id, place));
+}
+
 /** Le titre d'un rapport : ce qui s'est passé, et avec qui. */
 export function reportTitle(lang: Lang, state: PlayerState, report: Report): string {
   // Un APEX lit les frappes et la chasse du grand prédateur sous leur nom de terre (ADR 0115).
@@ -15,10 +32,7 @@ export function reportTitle(lang: Lang, state: PlayerState, report: Report): str
     case "defense":
     case "escort":
     case "spy":
-      return t(`reports.${report.kind}.${outcome}`).replace(
-        "{name}",
-        rivalName(state, report.who) || t("reports.someone"),
-      );
+      return withRival(lang, state, report.who, t(`reports.${report.kind}.${outcome}`));
     case "hunt":
       // Une chasse contre l'animal d'un événement : c'était le Léviathan.
       return t(
@@ -32,24 +46,20 @@ export function reportTitle(lang: Lang, state: PlayerState, report: Report): str
       return t("reports.famine");
     case "turnback":
       // Le demi-tour du rival annoncé : cible changée, disparue ou protégée (ADR 0105).
-      return t(`reports.turnback.${report.reason ?? "away"}`).replace(
-        "{name}",
-        rivalName(state, report.who) || t("reports.someone"),
-      );
+      return withRival(lang, state, report.who, t(`reports.turnback.${report.reason ?? "away"}`));
   }
 }
 
 /**
  * Le nom d'en face, s'il en a un : le Léviathan (ses frappes et la chasse de son animal), sinon le
- * rival, sinon « un rival » ; une proie, une récolte ou une famine n'ont pas de nom.
+ * rival, sinon « Un rival » ; une proie, une récolte ou une famine n'ont pas de nom.
  */
 export function nameOf(lang: Lang, state: PlayerState, report: Report): string | null {
-  const t = (key: TextKey): string => translate(lang, key);
   if (report.kind === "leviathan" || (report.kind === "hunt" && report.who.startsWith("e:"))) {
-    return t(zoneEventKeys(state, "leviathan").name);
+    return translate(lang, zoneEventKeys(state, "leviathan").name);
   }
   if (report.kind === "hunt" || report.kind === "harvest" || report.kind === "famine") return null;
-  return rivalName(state, report.who) || t("reports.someone");
+  return rivalOrUnknown(lang, state, report.who, "alone");
 }
 
 /** Pourquoi le rival annoncé a fait demi-tour ; `null` pour tout autre rapport. */

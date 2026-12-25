@@ -9,11 +9,10 @@
  * écrite au journal et la requête continue. Deux appels à la base au plus. Le compte d'un monde
  * joue aussi son tournoi des APEX (ADR 0111, `tournament.ts`), écrit dans le même appel.
  */
-import { DAY_MS, PODIUM_KINDS, seasonEndOf, worldTally } from "@o27/core";
+import { DAY_MS, PODIUM_KINDS, seasonEndOf, WORLD_PLACES, worldTally } from "@o27/core";
 import type { CountedPlayer, SeasonResult, TournamentEntry } from "@o27/core";
 import {
   APEX_LINEAGES,
-  BALANCE,
   BANNER_IDS,
   GENE_FAMILIES,
   MUTATION_IDS,
@@ -209,7 +208,7 @@ export async function countFirst(deps: PodiumDeps, playerId: string): Promise<vo
     const data = await mustCall(deps.db, "monde_a_compter", {
       p_saison: deps.seasonId,
       p_joueur: playerId,
-      p_taille_monde: BALANCE.world.organisms,
+      p_taille_monde: WORLD_PLACES,
       p_essais: SEASON_CLOSING.attempts,
     });
     await take(deps, readStep(data, deps.log));

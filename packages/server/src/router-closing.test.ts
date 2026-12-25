@@ -2,8 +2,8 @@
 // chaque visite (`/etat`), chaque ordre (`/ordre`) et chaque lecture du podium fige d'abord un
 // lot de parties, puis fait un pas de la clôture ; une visite lance l'effacement des saisons
 // finies depuis 30 jours. Une panne de l'un ou de l'autre ne fait jamais échouer la requête.
-import { CROWD_MAX_TAKEN, DAY_MS } from "@o27/core";
-import { BALANCE, CHEAT, SEASON_CLOSING, SEASON_DAYS } from "@o27/data";
+import { CROWD_MAX_TAKEN, DAY_MS, WORLD_PLACES } from "@o27/core";
+import { CHEAT, SEASON_CLOSING, SEASON_DAYS } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { INFO, JSON_HEADERS, NOW, ORDER_ID, setup, START } from "./router-setup";
 
@@ -117,7 +117,7 @@ describe("la clôture de la saison (R-139, tâche A2)", () => {
       {
         p_saison: 1,
         p_joueur: "joueur-1",
-        p_taille_monde: BALANCE.world.organisms,
+        p_taille_monde: WORLD_PLACES,
         p_lot: SEASON_CLOSING.batch,
         p_essais: SEASON_CLOSING.attempts,
         p_reserve_secondes: SEASON_CLOSING.reserveSeconds,
@@ -127,7 +127,7 @@ describe("la clôture de la saison (R-139, tâche A2)", () => {
     expect(t.db.argsOf("lire_foule_du_monde")).toContainEqual({
       p_saison: 1,
       p_monde: 2,
-      p_taille: BALANCE.world.organisms,
+      p_taille: WORLD_PLACES,
       p_prises: CROWD_MAX_TAKEN,
     });
     const [written] = t.db.argsOf("ecrire_lot_fige") as {
@@ -247,7 +247,7 @@ describe("le tournoi des APEX (ADR 0111)", () => {
     expect(names.indexOf("prendre_lot_a_figer")).toBeLessThan(names.indexOf("monde_a_compter"));
     expect(names.indexOf("monde_a_compter")).toBeLessThan(names.indexOf("lire_tournoi"));
     expect(t.db.argsOf("lire_tournoi")).toEqual([
-      { p_saison: 1, p_joueur: "joueur-1", p_taille_monde: BALANCE.world.organisms },
+      { p_saison: 1, p_joueur: "joueur-1", p_taille_monde: WORLD_PLACES },
     ]);
     expect(t.logs).toEqual([]);
   });

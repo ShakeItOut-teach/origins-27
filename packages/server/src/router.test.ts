@@ -2,7 +2,13 @@
 // en-têtes, appels à la base (dans l'ordre, avec leurs arguments) et travaux « après la
 // réponse ». Ces tests ont été écrits d'après `supabase/functions/jeu/index.ts` avant que sa
 // logique ne passe ici : ils prouvent que le remaniement n'a rien changé.
-import { CROWD_MAX_TAKEN, DAY_MS, HALL_OF_FAME_LINES, HALL_OF_FAME_MEMBERS } from "@o27/core";
+import {
+  CROWD_MAX_TAKEN,
+  DAY_MS,
+  HALL_OF_FAME_LINES,
+  HALL_OF_FAME_MEMBERS,
+  WORLD_PLACES,
+} from "@o27/core";
 import {
   BALANCE,
   CHEAT,
@@ -116,7 +122,7 @@ describe("/etat", () => {
     ]);
     expect(t.db.argsOf("monde_de")).toEqual([{ p_saison: 1, p_joueur: "joueur-1" }]);
     expect(t.db.argsOf("lire_foule_du_monde")).toEqual([
-      { p_saison: 1, p_monde: 1, p_taille: BALANCE.world.organisms, p_prises: CROWD_MAX_TAKEN },
+      { p_saison: 1, p_monde: 1, p_taille: WORLD_PLACES, p_prises: CROWD_MAX_TAKEN },
     ]);
     // Le Hall of Fame des saisons passées part avec la foule, borné par le moteur (ADR 0111).
     expect(t.db.argsOf("lire_palmares")).toEqual([
