@@ -2,3 +2,40 @@
 .league .cost-gain {
   color: var(--ink);
 }
+
+.rank-line {
+  grid-template-columns: 36px 40px minmax(0, 1fr) auto;
+  align-items: center;
+  width: 100%;
+  min-height: 52px;
+}
+
+button.rank-line {
+  border-width: 0 0 1px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+button.rank-line:hover {
+  background: var(--raised);
+}
+
+.rank-face {
+  width: 40px;
+  height: 40px;
+}
+
+.rank-line .rank-name {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 359px) {
+  .rank-line {
+    grid-template-columns: 28px 40px minmax(0, 1fr) auto;
+    column-gap: var(--space-1);
+    padding-inline: var(--space-1);
+  }
+}

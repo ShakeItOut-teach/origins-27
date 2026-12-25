@@ -16,6 +16,8 @@ export const enPortrait = {
   "portrait.lost": "This choice was not kept. Touch it again.",
   "gesture.portraitLocked": "Portrait: a locked choice touched",
   "gesture.portraitPath": "Portrait: the link to what is missing followed",
+  "gesture.playerOpen": "Player sheet: opened from the ranking",
+  "gesture.playerMap": "Player sheet: “Show on the map”",
   "portrait.cell": "Their cell",
   "portrait.night": "Night",
   "portrait.membrane": "Membrane",

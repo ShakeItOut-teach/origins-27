@@ -13,7 +13,7 @@ export interface PortraitTotals {
   readonly outlines: readonly PortraitTotal[];
 }
 
-function figureLabel(figure: FigureId): TextKey {
+export function figureLabel(figure: FigureId): TextKey {
   if (figure === "cell") return "portrait.cell";
   return isHeroFigure(figure) ? `hero.${figure}.name` : `lineage.${figure}.name`;
 }

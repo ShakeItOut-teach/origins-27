@@ -16,6 +16,8 @@ export const frPortrait = {
   "portrait.lost": "Ce choix n’a pas été gardé. Touchez-le à nouveau.",
   "gesture.portraitLocked": "Portrait\u00A0: un choix sous cadenas touché",
   "gesture.portraitPath": "Portrait\u00A0: le lien vers ce qui manque suivi",
+  "gesture.playerOpen": "Fiche d’un joueur\u00A0: ouverte depuis le classement",
+  "gesture.playerMap": "Fiche d’un joueur\u00A0: «\u00A0Voir sur la carte\u00A0»",
   "portrait.cell": "Sa cellule",
   "portrait.night": "Nuit",
   "portrait.membrane": "Membrane",
