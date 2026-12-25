@@ -191,3 +191,12 @@ export function rivalAtCell(
 ): Rival | null {
   return oceanRivals(state).find((rival) => rival.x === spot.x && rival.y === spot.y) ?? null;
 }
+
+export function rivalAsked(
+  state: PlayerState,
+  spot: { readonly x: number; readonly y: number },
+  id: string | undefined,
+): string | null {
+  if (id === undefined) return rivalAtCell(state, spot)?.id ?? null;
+  return oceanRivals(state).some((rival) => rival.id === id) ? id : null;
+}

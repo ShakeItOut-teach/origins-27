@@ -93,7 +93,12 @@ function mapOnRival(): string {
   const rival = oceanRivals(state).find((one) => !isAlly(state, one));
   if (rival === undefined) throw new Error("aucun rival sur la carte");
   asked.spot = { x: rival.x, y: rival.y };
-  return map(true);
+  vi.stubGlobal("requestAnimationFrame", () => 0);
+  try {
+    return map(true);
+  } finally {
+    vi.unstubAllGlobals();
+  }
 }
 
 const overlays = (more: Partial<ComponentProps<typeof MapOverlays>> = {}): string =>
