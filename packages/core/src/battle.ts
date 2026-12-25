@@ -124,10 +124,6 @@ export function bonusLine(
   return { ...line(key, value, percent), ...(whole ? {} : { hundredths }) };
 }
 
-/**
- * Un camp : ses cellules, ses lignes, et une force qui en est exactement la somme. `hero` : son
- * héros, s'il en avait un (ADR 0146) ; il ne compte pas dans la somme, son bonus y est déjà.
- */
 export function side(
   troops: readonly BattleTroop[],
   lines: readonly BattleLine[],

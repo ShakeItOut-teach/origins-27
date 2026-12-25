@@ -852,7 +852,7 @@
       "packages/core/src/battle-hero.test.ts": 16,
       "packages/core/src/battle-hero.ts": 5,
       "packages/core/src/battle.test.ts": 8,
-      "packages/core/src/battle.ts": 54,
+      "packages/core/src/battle.ts": 50,
       "packages/core/src/bench.test.ts": 5,
       "packages/core/src/birth-queue.test.ts": 11,
       "packages/core/src/birth-queue.ts": 24,
