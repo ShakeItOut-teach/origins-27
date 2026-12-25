@@ -101,7 +101,7 @@
 }
 
 .level-figure.is-missing,
-.level-figure.is-missing .line-icon {
+.level-lacking .is-missing .line-icon {
   color: var(--coral);
 }
 
@@ -122,10 +122,14 @@
   position: relative;
 }
 
+.level-button.is-running .level-figure .line-icon {
+  color: var(--text);
+}
+
 .level-gauge {
   position: absolute;
   inset: 0 auto 0 0;
-  background: color-mix(in srgb, var(--gold) 22%, transparent);
+  background: var(--level-gauge);
 }
 
 .level-button.is-top {

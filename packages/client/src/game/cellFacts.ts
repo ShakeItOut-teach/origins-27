@@ -108,8 +108,13 @@ export function doneAtFact(lang: Lang, at: number, now: number, timeZone?: strin
 }
 
 /** Ce que coûte une ressource, à voix haute : « Sucres : 12 ». Le seul endroit où la phrase se fait. */
-export function amountLabel(lang: Lang, id: ResourceId, amount: number): string {
-  return fillText(translate(lang, "fact.amount"), {
+export function amountLabel(
+  lang: Lang,
+  id: ResourceId,
+  amount: number,
+  said: "fact.amount" | "missing.amount" = "fact.amount",
+): string {
+  return fillText(translate(lang, said), {
     what: translate(lang, `resource.${id}`),
     n: formatAmount(amount, lang),
   });

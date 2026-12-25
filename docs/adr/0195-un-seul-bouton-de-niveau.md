@@ -76,8 +76,8 @@ le Centrosome et le Réticulum. Sa réponse sur ce bouton, au point 27, mot pour
 ## Conséquences
 
 - « Un chantier à la fois : le suivant peut commencer dans… » (`queue.one`) est retirée : la file s'ouvre
-  au palier 0. Rendre la file au palier 4, que l'ADR 0161 dit possible en deux lignes de
-  `packages/data`, demanderait de remettre cette phrase.
+  au palier 1, avec les premières constructions. La rendre au palier 4, que l'ADR 0161 dit possible en
+  deux lignes de `packages/data`, demanderait de remettre cette phrase.
 - `SheetAction`, `SheetOffer`, `SheetRefusal`, `TopRankNote`, `UpgradeLine` et `ArrivalBand` sont
   retirés, avec leurs textes et leurs styles (C-04).
 - Le tuto de la défense va de la Paroi à son bouton de niveau, sans étape entre les deux.
