@@ -103,9 +103,10 @@ export function conduct({ store, settings, device, page, code }: Stage): () => v
   const heard = () => (musicHeld() ? { ...last, music: 0 } : last);
   const scene = () => ({ day: watch.day, moment: musicMoment(watch, openTab()) });
 
+  const tune = (): void => (page.hidden ? undefined : engine?.apply(heard()));
   const begin = (): void => {
     const loaded = code.read();
-    if (!alive || engine !== null || loaded.status !== "ready") return;
+    if (!alive || page.hidden || engine !== null || loaded.status !== "ready") return;
     engine = loaded.value.createSoundEngine(store.getState().seed);
     if (engine === null) return;
     engine.apply(heard());
@@ -152,6 +153,7 @@ export function conduct({ store, settings, device, page, code }: Stage): () => v
         "visibilitychange",
         () => {
           hiccups.restart();
+          tune();
           if (page.hidden) engine?.sleep();
           else engine?.wake();
         },
@@ -163,7 +165,7 @@ export function conduct({ store, settings, device, page, code }: Stage): () => v
     }),
     settings.subscribe(onSettings),
     onCueAsked((cue) => engine?.play(cue)),
-    onMusicHold(() => engine?.apply(heard())),
+    onMusicHold(tune),
     onTabChange(() => engine?.setScene(scene())),
   ];
   return () => {

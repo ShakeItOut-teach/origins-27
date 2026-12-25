@@ -159,6 +159,21 @@ describe("le chef d'orchestre (ADR 0071)", () => {
     expect(loads).toHaveBeenCalledTimes(1);
   });
 
+  it("touché puis caché avant le chargement : le moteur attend le retour", async () => {
+    const { loads, code, page } = stage();
+    page.touch();
+    page.hidden = true;
+    page.dispatchEvent(new Event("visibilitychange"));
+    await code.start();
+    await Promise.resolve();
+    expect(loads).not.toHaveBeenCalled();
+    page.hidden = false;
+    page.dispatchEvent(new Event("visibilitychange"));
+    page.touch();
+    page.touch();
+    expect(loads).toHaveBeenCalledTimes(1);
+  });
+
   it("onglet caché : silence ; de retour : le son reprend", async () => {
     const { engine, log } = fakeEngine();
     const { code, page } = stage(engine);
@@ -302,6 +317,23 @@ describe("la musique du jeu se tait pendant le film de l'arrivée (ADR 0184)", (
     release();
     expect(log.settings).toEqual({ on: true, music: 0.8, effects: 0.6 });
     expect(settings.get().music).toBe(0.8);
+    stop();
+  });
+
+  it("rendue page cachée : silence ; de retour, la musique revient", async () => {
+    const { engine, log } = fakeEngine();
+    const { code, page, settings, stop } = stage(engine);
+    settings.set({ on: true, music: 0.4, effects: 0.6 });
+    const release = holdMusic();
+    await code.start();
+    page.touch();
+    page.hidden = true;
+    page.dispatchEvent(new Event("visibilitychange"));
+    release();
+    expect([log.applied, log.settings?.music, log.woken]).toEqual([1, 0, 1]);
+    page.hidden = false;
+    page.dispatchEvent(new Event("visibilitychange"));
+    expect([log.settings?.music, log.woken]).toEqual([0.4, 2]);
     stop();
   });
 
