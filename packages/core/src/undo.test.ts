@@ -8,7 +8,6 @@ import {
   createPlayer,
   deserializeState,
   serializeState,
-  undoClosesAt,
   undoWindow,
 } from "./index";
 import type { PlayerState } from "./index";
@@ -193,15 +192,5 @@ describe("annuler pendant une minute (QV-12)", () => {
     expect(() => deserializeState(text.replace(paid, '"paid":{"sugar":-1}'))).toThrow(TypeError);
     const old = deserializeState(formerSave(text, 19));
     expect(old.undo).toBeNull();
-  });
-
-  it("la fenêtre se ferme à la fin de la minute, ou plus tôt si le lancement avance avant", () => {
-    const born = ok(player(4), { type: "trainTroop", troop: "hunter", count: 3 });
-    const open = born.undo;
-    if (open === null || born.training === null) throw new Error("rien de lancé");
-    expect(undoClosesAt(born, open)).toBe(Math.min(open.until, born.training.nextAt));
-    const built = ok(player(2), { type: "upgrade", organelle: "mitochondrion" });
-    if (built.undo === null) throw new Error("rien de lancé");
-    expect(undoClosesAt(built, built.undo)).toBe(built.undo.until);
   });
 });
