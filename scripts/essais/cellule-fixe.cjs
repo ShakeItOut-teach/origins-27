@@ -73,6 +73,7 @@ const CASES = [
   ),
   ...ROWS.map((size) => [size, 9, "rangee"]),
 ].filter((one) => one.join("-").includes(process.argv[4] ?? ""));
+if (CASES.length === 0) throw new Error(`Aucun cas ne contient « ${process.argv[4] ?? ""} ».`);
 
 /** La boîte de la lame à l'écran, ou null si elle n'y est pas. */
 const slideBox = `(() => {
