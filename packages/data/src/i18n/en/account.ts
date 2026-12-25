@@ -4,6 +4,8 @@ export const enAccount = {
   "action.switchLanguage": "Passer en français",
   "account.title": "My game",
   "account.open": "My game",
+  "account.profile": "Profile",
+  "account.settings": "Settings",
   "account.keep": "Give your email to find your game on another device.",
   "account.email": "Your email",
   "account.send": "Get the link",
@@ -14,7 +16,7 @@ export const enAccount = {
   "account.invalid": "This address does not look right.",
   "account.tooMany": "Too many requests. Try again in a few minutes.",
   "account.unlinked":
-    "No game is linked to this address. On the device where you play, open “My game” and give this address.",
+    "No game is linked to this address. On the device where you play, open “My game”, Settings tab, and give this address.",
   "account.failed": "Could not send right now. Try again later.",
   "session.lost.title": "Your game no longer opens here",
   "session.lost.text":
@@ -28,6 +30,8 @@ export const enAccount = {
 
   "menu.updates": "What’s new",
   "gesture.updatesOpen": "What’s new opened",
+  "gesture.profileOpen": "“My game”: Profile opened",
+  "gesture.settingsOpen": "“My game”: Settings opened",
   "menu.feedback": "Give my opinion",
   "menu.install": "Install the game",
   "menu.legal": "Rules and privacy",

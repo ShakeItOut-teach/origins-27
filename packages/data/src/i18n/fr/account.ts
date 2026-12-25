@@ -2,6 +2,8 @@ export const frAccount = {
   "action.switchLanguage": "Switch to English",
   "account.title": "Ma partie",
   "account.open": "Ma partie",
+  "account.profile": "Profil",
+  "account.settings": "Réglages",
   "account.keep": "Donnez votre e-mail pour retrouver votre partie sur un autre appareil.",
   "account.email": "Votre e-mail",
   "account.send": "Recevoir le lien",
@@ -12,7 +14,7 @@ export const frAccount = {
   "account.invalid": "Cette adresse ne semble pas correcte.",
   "account.tooMany": "Trop de demandes. Réessayez dans quelques minutes.",
   "account.unlinked":
-    "Aucune partie n’est liée à cette adresse. Sur l’appareil où vous jouez, ouvrez «\u00A0Ma partie\u00A0» et donnez cette adresse.",
+    "Aucune partie n’est liée à cette adresse. Sur l’appareil où vous jouez, ouvrez «\u00A0Ma partie\u00A0», onglet Réglages, et donnez cette adresse.",
   "account.failed": "Envoi impossible pour l’instant. Réessayez plus tard.",
   "session.lost.title": "Votre partie ne s’ouvre plus ici",
   "session.lost.text":
@@ -27,6 +29,8 @@ export const frAccount = {
 
   "menu.updates": "Nouveautés",
   "gesture.updatesOpen": "Nouveautés ouvertes",
+  "gesture.profileOpen": "«\u00A0Ma partie\u00A0»\u00A0: Profil ouvert",
+  "gesture.settingsOpen": "«\u00A0Ma partie\u00A0»\u00A0: Réglages ouverts",
   "menu.feedback": "Donner mon avis",
   "menu.install": "Installer le jeu",
   "menu.legal": "Règles et confidentialité",

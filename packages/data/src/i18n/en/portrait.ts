@@ -1,8 +1,6 @@
 import type { frPortrait } from "../fr/portrait";
 
 export const enPortrait = {
-  "account.profile": "Profile",
-  "account.settings": "Settings",
   "portrait.part.figure": "Figure",
   "portrait.part.water": "Water",
   "portrait.part.outline": "Outline",
@@ -16,8 +14,6 @@ export const enPortrait = {
   "portrait.path.hero": "Go to the chests",
   "portrait.path.repelled": "Go to the defence",
   "portrait.lost": "This choice was not kept. Touch it again.",
-  "gesture.profileOpen": "“My game”: Profile opened",
-  "gesture.settingsOpen": "“My game”: Settings opened",
   "gesture.portraitLocked": "Portrait: a locked choice touched",
   "gesture.portraitPath": "Portrait: the link to what is missing followed",
   "portrait.cell": "Their cell",

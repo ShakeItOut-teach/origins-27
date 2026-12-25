@@ -1,6 +1,4 @@
 export const frPortrait = {
-  "account.profile": "Profil",
-  "account.settings": "Réglages",
   "portrait.part.figure": "Figure",
   "portrait.part.water": "Eau",
   "portrait.part.outline": "Contour",
@@ -16,8 +14,6 @@ export const frPortrait = {
   "portrait.path.hero": "Aller aux coffres",
   "portrait.path.repelled": "Aller à la défense",
   "portrait.lost": "Ce choix n’a pas été gardé. Touchez-le à nouveau.",
-  "gesture.profileOpen": "«\u00A0Ma partie\u00A0»\u00A0: Profil ouvert",
-  "gesture.settingsOpen": "«\u00A0Ma partie\u00A0»\u00A0: Réglages ouverts",
   "gesture.portraitLocked": "Portrait\u00A0: un choix sous cadenas touché",
   "gesture.portraitPath": "Portrait\u00A0: le lien vers ce qui manque suivi",
   "portrait.cell": "Sa cellule",
