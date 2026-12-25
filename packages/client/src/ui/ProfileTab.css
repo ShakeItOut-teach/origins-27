@@ -1,3 +1,7 @@
+.account-page:has(> .portrait-note) {
+  grid-template-rows: auto auto 1fr;
+}
+
 .portrait-compose {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -53,9 +57,9 @@
   display: grid;
   justify-items: center;
   align-content: start;
-  gap: 2px;
+  gap: var(--space-1);
   scroll-margin-bottom: 112px;
-  padding: 4px;
+  padding: var(--space-1);
   border: 0;
   border-radius: var(--radius);
   background: none;
@@ -108,7 +112,8 @@
 }
 
 .portrait-note:empty {
-  visibility: hidden;
+  background: none;
+  pointer-events: none;
 }
 
 .portrait-note strong {
