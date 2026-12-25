@@ -57,7 +57,8 @@ Le film accepté dure 63,6 s, en 720 × 1560, pour 6,1 Mo. Il ne porte aucun tex
    leur version d'avant et pour relire les totaux déjà comptés (C-16).
 10. **La musique** est « Underwater Exploration », de tcarisland, sous licence CC BY 4.0, déjà celle du jeu
     (ADR 0076), coupée sur les images, avec des tambours, des perles et des cloches calculés. La
-    licence demande de citer l'auteur et les changements : le crédit de « Son » le dit.
+    licence demande de citer l'auteur et les changements : le crédit, dans « Son » et dans
+    « Règles et confidentialité », le dit.
 
 ### Choix de Claude, à confirmer
 

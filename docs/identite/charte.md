@@ -867,7 +867,7 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
 - **G-25 — Jamais de grave continu ni de vent** (ADR 0071, 0076) : rien sous 120 Hz qui dure, pas
   de souffle. Un bruit d'eau, très faible, au plus. — _Gardien._
 - **G-26 — Toujours le crédit de la musique.** « Underwater Exploration » (tcarisland, licence CC
-  BY 4.0), qui est aussi celle du film de l'arrivée (ADR 0184), est cité dans « Son » et dans « Règles et confidentialité ». — _Machine (crédit dans « Son » : `ui/SoundPanel.test.ts`) ; Gardien (« Règles et confidentialité »)._
+  BY 4.0), qui est aussi celle du film de l'arrivée (ADR 0184), est cité dans « Son » et dans « Règles et confidentialité ». — _Machine (crédit dans « Son » : `ui/SoundPanel.test.ts` ; dans « Règles et confidentialité » : `ui/LegalPanel.test.ts`)._
 
 ### Ambiance
 
