@@ -2,6 +2,7 @@ import { figureGap, outlineGap, shownPortrait, titleLineage } from "@o27/core";
 import type { PlayerState, PortraitGap } from "@o27/core";
 import { HERO_IDS, HERO_NAME_KEYS, WATER_IDS } from "@o27/data";
 import type { FigureId, Order, OutlineId, Portrait, TextKey, WaterId } from "@o27/data";
+import { outlineLabel, waterLabel } from "./portrait-stats";
 import type { Rubric, Tab } from "./tabs";
 import { isVisible } from "./unlock";
 
@@ -56,8 +57,7 @@ function figureChoices(state: PlayerState): PortraitChoice[] {
   return [
     choice("cell", "portrait.own"),
     ...(title === null ? [] : [choice(title, `lineage.${title}.name`)]),
-    ...heroes.filter(({ gap }) => gap === null),
-    ...heroes.filter(({ gap }) => gap !== null),
+    ...heroes,
     ...(title === null && isVisible("apexRace", state.tier) ? [hidden] : []),
   ];
 }
@@ -66,7 +66,7 @@ function waterChoices(state: PlayerState): PortraitChoice[] {
   const shown = shownPortrait(state);
   return WATER_IDS.map((water) => ({
     id: water,
-    name: water === "night" ? "portrait.night" : `pigment.${water}`,
+    name: waterLabel(water),
     look: { figure: shown.figure, water, outline: "membrane" },
     wanted: { ...shown, water },
     chosen: shown.water === water,
@@ -90,7 +90,7 @@ function outlineChoices(state: PlayerState): PortraitChoice[] {
     if (gap !== null && !open) return [];
     const choice: PortraitChoice = {
       id: outline,
-      name: `portrait.${outline}`,
+      name: outlineLabel(outline),
       look: { figure: null, water: "night", outline },
       wanted: { ...shown, outline },
       chosen: shown.outline === outline,
@@ -106,8 +106,13 @@ const CHOICES: Readonly<Record<PortraitPart, (state: PlayerState) => PortraitCho
   outline: outlineChoices,
 };
 
+function ownFirst(choices: readonly PortraitChoice[]): PortraitChoice[] {
+  const own = choices.filter(({ gap }) => gap === null);
+  return [...own, ...choices.filter(({ gap }) => gap !== null)];
+}
+
 export function portraitChoices(state: PlayerState, part: PortraitPart): PortraitChoice[] {
-  return CHOICES[part](state);
+  return ownFirst(CHOICES[part](state));
 }
 
 export function partLook(state: PlayerState, part: PortraitPart): PortraitLook {

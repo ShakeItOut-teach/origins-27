@@ -1,5 +1,5 @@
 import { FIGURE_IDS, OUTLINE_IDS, WATER_IDS, isHeroFigure, portraitGesture } from "@o27/data";
-import type { FigureId, Portrait, TextKey, WaterId } from "@o27/data";
+import type { FigureId, OutlineId, Portrait, TextKey, WaterId } from "@o27/data";
 
 interface PortraitTotal {
   readonly gesture: string;
@@ -18,8 +18,12 @@ function figureLabel(figure: FigureId): TextKey {
   return isHeroFigure(figure) ? `hero.${figure}.name` : `lineage.${figure}.name`;
 }
 
-function waterLabel(water: WaterId): TextKey {
+export function waterLabel(water: WaterId): TextKey {
   return water === "night" ? "portrait.night" : `pigment.${water}`;
+}
+
+export function outlineLabel(outline: OutlineId): TextKey {
+  return `portrait.${outline}`;
 }
 
 function totals<Kind extends keyof Portrait>(
@@ -41,6 +45,6 @@ export function portraitTotals(counts: ReadonlyMap<string, number>): PortraitTot
   return {
     figures: totals(counts, "figure", FIGURE_IDS, figureLabel),
     waters: totals(counts, "water", WATER_IDS, waterLabel),
-    outlines: totals(counts, "outline", OUTLINE_IDS, (outline) => `portrait.${outline}` as const),
+    outlines: totals(counts, "outline", OUTLINE_IDS, outlineLabel),
   };
 }

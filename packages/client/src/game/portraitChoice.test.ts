@@ -68,6 +68,11 @@ describe("ce que le portrait propose (ADR 0191, F-03)", () => {
     expect(ids(crowned, "outline")).toEqual(["membrane", "cilia", "ferns"]);
   });
 
+  it("un contour gagné passe devant celui qui manque", () => {
+    const crowned = at(12, { apexTitle: "tyrannosaur" });
+    expect(ids(crowned, "outline")).toEqual(["membrane", "cilia", "ferns", "cuirass"]);
+  });
+
   it("prendre une case ne change que sa partie", () => {
     const portrait = { figure: "cell", water: "cobalt", outline: "cilia" } as const;
     const water = portraitChoices(at(0, { portrait }), "water").find(({ id }) => id === "night");
