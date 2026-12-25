@@ -116,7 +116,6 @@ export function tipPending(tip: SlideTip): boolean {
   return !(tip.lift || tip.menu);
 }
 
-/** Le fond d'une lame : le jeton de sa coloration, posée sur la lame et sur sa pastille (ADR 0151). */
 export function stainOf(stain: Stain): CSSProperties {
   return { "--slide-stain": `var(--slide-${stain})` } as CSSProperties;
 }

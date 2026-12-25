@@ -11,7 +11,6 @@
 // - la page ne défile pas, même d'un pixel (hauteur à défiler <= hauteur visible) ;
 // - une note du moment est montrée (la vraie, ou une note de la même sorte posée par l'essai) et
 //   ne cache ni le noyau ni la barre des onglets ;
-// - la lame, sa légende et le « ? » restent entiers à l'écran, au-dessus de la barre des onglets ;
 // - les couleurs ouvertes (une fiche par-dessus le bas de l'écran, ADR 0152, décision 16), la lame
 //   garde sa place et sa taille, au demi-pixel près.
 const fs = require("node:fs");
@@ -116,10 +115,6 @@ const measure = `(() => {
   };
 })()`;
 
-/**
- * Ce qui doit être à l'écran, selon le cas : la lame et sa légende hors du tableau, le tableau
- * dans sa vue, le « ? » dès le palier 1 (il vient avec les emplacements, table de déblocage).
- */
 function expected(height, tier, variant) {
   const table = variant === "tableau";
   return {

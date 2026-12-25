@@ -123,10 +123,6 @@ export function costFacts(lang: Lang, cost: Readonly<Partial<Record<ResourceId, 
   }));
 }
 
-/**
- * Le prochain pas : bâtir (le marteau) ou monter d'un niveau (le double chevron) et le niveau visé ;
- * la gravure de l'organite est à côté, dans son rond. La phrase d'avant reste à voix haute.
- */
 export function nextStepFact(lang: Lang, step: NextStep): Fact {
   const t = translate.bind(null, lang);
   const name = t(`organelle.${step.id}.name`);

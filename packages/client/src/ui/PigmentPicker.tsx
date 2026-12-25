@@ -15,11 +15,6 @@ interface Props {
   readonly labelledBy?: string;
 }
 
-/**
- * Le nuancier (ADR 0075) : six pastilles d'aquarelle sur une ligne, et le nom du pigment pris.
- * Une pastille est un bouton de 44 px ; celle qui est prise porte le double filet, et
- * `aria-pressed` le dit (règle F-11).
- */
 export function PigmentPicker({ lang, picked, onPick, labelledBy }: Props) {
   const t = (key: TextKey): string => translate(lang, key);
   const label = useId();

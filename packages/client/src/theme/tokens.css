@@ -313,8 +313,6 @@
   --layer-alarm: 30;
   /* Une légende posée sur une planche, devant ce qui s'y trouve (les lieux de la goutte). */
   --layer-plate-legend: 1;
-  /* Sur la lame (ui/SlideLayer.css), devant les organites : leur niveau et le minuteur, puis
-     l'organite soulevé par un appui long. */
   --layer-slide-mark: 1;
   --layer-slide-lifted: 2;
   /* La phrase de l'appui long (ui/Slide.css), une bulle posée sur l'en-tête de la lame, devant les
