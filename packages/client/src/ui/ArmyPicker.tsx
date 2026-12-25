@@ -52,7 +52,11 @@ export function ArmyPicker({ lang, lines, picked, living, onPick }: Props) {
             }}
           >
             <span className="army-role-head">
-              <TroopIcon id={line.lead} size={32} alive={living.get(line.lead) ?? "still"} />
+              <TroopIcon
+                id={line.lead}
+                size={32}
+                alive={line.lead === picked ? "still" : (living.get(line.lead) ?? "still")}
+              />
               <TroopCount lang={lang} owned={line.owned} growing={layered ? 0 : line.growing} />
             </span>
             <span className="army-role-name">

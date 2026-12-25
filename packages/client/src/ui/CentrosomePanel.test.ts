@@ -132,6 +132,12 @@ describe("la grande troupe, choisie par son rôle puis son niveau (ADR 0196)", (
     expect([9_999, 12_345, 1_234_567].map(long)).toEqual([true, true, false]);
   });
 
+  it("une seule silhouette nage à l'écran (G-54)", () => {
+    const html = panel(state);
+    expect(count(html, /is-swim/g)).toBe(1);
+    expect(stage(html)).toContain("is-swim");
+  });
+
   it("les anciennes restent à un toucher, sans repli ni mot « Anciennes »", () => {
     const html = panel(state);
     expect(button(html, "troop-pick-hunter")).not.toContain("disabled");
