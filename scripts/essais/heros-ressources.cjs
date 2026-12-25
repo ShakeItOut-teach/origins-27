@@ -23,12 +23,8 @@ const LOCAL = {
 };
 
 const ATTACKED = `
-  state.now = Date.now();
   state.shieldUntil = 0;
-  state.incoming = {
-    ...{ rival: "o:12", from: { x: 40, y: 40 } },
-    ...{ departsAt: state.now - 1_200_000, arrivesAt: state.now + 540_000 },
-  };`;
+  state.nextRaidAt = state.now + 540_000;`;
 
 const ALLIED = `
   state.alliance = {
@@ -108,8 +104,8 @@ const STATES = {
       [AMMONITE, 0, 999, "defense"],
       [PLESIO, 0, 999],
     ],
-    more: ATTACKED,
   }),
+  attaque: purse({ amber: 64, heroes: [[LIMULE, 0, 7, "offense"]], more: ATTACKED }),
 };
 
 const TONGUE = `document.querySelector('${byId("hero-purse")}')`;
@@ -239,11 +235,13 @@ const SCENES = [
     act: (page, size) => symbiosome(page, size, "collection", byId("hero-collection-door")),
   },
   { name: "beaucoup", state: "beaucoup", walk: true },
+  { name: "attaque", state: "attaque", walk: true, sign: ".attack-band" },
+  { name: "tuto", state: "proche", local: { "o27.tutos.v1": null } },
 ];
 
 async function play(page, size, scene) {
   const { tier, change } = STATES[scene.state];
-  await openTrial(page, { base: BASE, tier, change, local: LOCAL });
+  await openTrial(page, { base: BASE, tier, change, local: { ...LOCAL, ...scene.local } });
   await sleep(500);
   const problems = await tierProblems(page, tier);
   const places = await page.evaluate(PLACES);
@@ -253,6 +251,8 @@ async function play(page, size, scene) {
     if (there) problems.push("la languette se montre");
     return { problems, places };
   }
+  if (scene.sign !== undefined && !(await page.evaluate(has(scene.sign))))
+    problems.push(`rien pour ${scene.sign}`);
   if (!there) return { problems: [...problems, "pas de languette"], places };
   problems.push(...(await page.evaluate(HEALTH)));
   if (scene.walk === true) problems.push(...(await walk(page, size, scene.name)));
