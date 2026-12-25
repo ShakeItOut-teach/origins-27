@@ -20,7 +20,7 @@ import {
   SEASON_CLOSING,
 } from "@o27/data";
 import type { ApexLineage, BannerId } from "@o27/data";
-import { isRecord, mustCall, unreadable } from "./db";
+import { isCount, isRecord, mustCall, unreadable } from "./db";
 import type { DbClient } from "./db";
 import { json, serverError } from "./http";
 import type { GameResponse } from "./http";
@@ -50,9 +50,6 @@ type Step =
   | { readonly kind: "advance" }
   | { readonly kind: "number" }
   | { readonly kind: "none" };
-
-const isCount = (value: unknown): value is number =>
-  typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
 
 const isLineage = (value: unknown): value is ApexLineage =>
   APEX_LINEAGES.some((lineage) => lineage === value);

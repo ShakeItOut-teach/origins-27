@@ -27,7 +27,7 @@ import type {
   TournamentMeeting,
   WorldTournamentInput,
 } from "@o27/core";
-import { isRecord, unreadable } from "./db";
+import { isCount, isRecord, unreadable } from "./db";
 import type { DbClient } from "./db";
 import { json, serverError } from "./http";
 import type { GameResponse } from "./http";
@@ -140,9 +140,6 @@ function meetingView(meeting: TournamentMeeting): MeetingView {
   };
 }
 
-const isPlace = (value: unknown): value is number =>
-  typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
-
 /** Le Hall of Fame du monde, relu ; nul s'il n'y en a pas, nul et au journal s'il est abîmé. */
 function worldFame(deps: TournamentDeps, value: unknown): TournamentFame | null {
   if (value === null || value === undefined) return null;
@@ -162,7 +159,7 @@ function armyOf(entries: readonly TournamentEntry[], place: number): SentArmy | 
 function tournamentView(deps: TournamentDeps, data: unknown): TournamentView {
   if (!isRecord(data)) throw unreadable("lire_tournoi");
   const { monde: world, place } = data;
-  if (!isPlace(world) || world < 1 || !isPlace(place)) throw unreadable("lire_tournoi");
+  if (!isCount(world) || world < 1 || !isCount(place)) throw unreadable("lire_tournoi");
   if (data.classement === null) return { world, counted: false };
   const kept = readStandings(data.classement);
   if (!Array.isArray(data.entrees)) throw unreadable("lire_tournoi");

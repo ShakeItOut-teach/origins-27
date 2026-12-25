@@ -45,6 +45,10 @@ export function isRecord(value: unknown): value is Readonly<Record<string, unkno
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
+export function isCount(value: unknown): value is number {
+  return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
+}
+
 /** Le compte d'une réponse de `getUser`, ou `null` si le jeton n'a pas été reconnu. */
 export function readAccount(result: DbResult): Account | null {
   if (result.error !== null || !isRecord(result.data)) return null;
