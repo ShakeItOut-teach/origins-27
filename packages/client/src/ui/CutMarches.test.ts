@@ -11,7 +11,7 @@ import { roadTo } from "../game/tripRoad";
 import type { Road } from "../game/tripRoad";
 import { swimScene } from "../game/tripScene";
 import type { TripGround } from "../game/tripScene";
-import { timeSpot } from "../game/tripTime";
+import { timeDown, timeSpot } from "../game/tripTime";
 import type { TripRoom } from "../game/tripTime";
 import type * as UseFrame from "../game/useFrame";
 import { CutSheets } from "./CutSheets";
@@ -206,8 +206,18 @@ describe("les marches sur la carte", () => {
 
   it("une cible sur la case du joueur : le temps se pose sur sa cellule", () => {
     const home = { x: 3, y: -2 };
+    const trips = cutTrips(sent(troopPlayer(), raid(0)));
+    const placed = new Map(trips.map(({ target }) => [target, home]));
+    const [swim] = swimScene(trips, placed, { ...OPEN, home }).trips;
+    if (swim === undefined) throw new Error("trajet attendu");
+    expect(swim.road.long).toBe(0);
     for (const reach of [0, 0.5, 1]) {
-      expect(timeSpot({ home, to: home, reach, text: "3 min 53" }, ROOM)).toEqual(home);
+      const down = timeDown(swim, reach);
+      expect(down).toBeGreaterThan(0);
+      expect(down).toBeLessThan(FRAME.height / 2);
+      expect(timeSpot({ home, road: swim.road, reach, text: "3 min 53", down }, ROOM)).toEqual(
+        home,
+      );
     }
   });
 
