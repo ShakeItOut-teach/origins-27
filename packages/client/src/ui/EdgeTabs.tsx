@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { waitingLabel } from "../game/tabs";
 import type { Waiting } from "../game/tabs";
 import type { Lang } from "../game/text";
@@ -32,7 +32,12 @@ export function EdgeTabs<T extends string>(props: Props<T>) {
   const Title = props.pages === true ? "h2" : "h3";
   return (
     <div className="edge-page">
-      <div className="edge-tabs" role="tablist" aria-label={props.label}>
+      <div
+        className="edge-tabs"
+        role="tablist"
+        aria-label={props.label}
+        style={{ "--edge-count": tabs.length } as CSSProperties}
+      >
         {tabs.map((tab) => (
           <button
             key={tab.id}

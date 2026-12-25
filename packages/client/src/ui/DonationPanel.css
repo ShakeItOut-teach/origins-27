@@ -10,8 +10,10 @@
   max-height: calc(100dvh - var(--counters-room) - var(--tabs-room, 0px));
   margin-inline: auto;
   padding: var(--panel-pad);
+  border-top: var(--line);
   border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
   background: var(--raised);
+  box-shadow: var(--float);
   overflow-y: auto;
 }
 
@@ -77,10 +79,10 @@
   white-space: nowrap;
 }
 
-.donation-worth small {
-  margin-left: auto;
+.donation-gauge small {
   color: var(--text-soft);
   font-size: var(--font-size-1);
+  white-space: nowrap;
 }
 
 .donation-worth.is-later .fact {
@@ -158,7 +160,7 @@
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
-  height: calc(var(--panel-gauge) + var(--panel-slot) + var(--panel-deal) + var(--touch));
+  height: calc(var(--panel-slot) + var(--panel-deal) + var(--touch));
   color: var(--text-soft);
   font-size: var(--font-size-3);
 }
@@ -200,5 +202,9 @@
   .donation-worth {
     column-gap: var(--space-2);
     font-size: var(--font-size-2);
+  }
+
+  .donation-deal {
+    column-gap: var(--space-1);
   }
 }

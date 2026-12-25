@@ -99,12 +99,17 @@ function Worth({ state, lang, tech, level }: Shared & { readonly level: number }
       {gainFacts(state, tech, shown, lang).map((fact) => (
         <LineFact key={fact.label} fact={fact} />
       ))}
-      <small>
-        {level === 0
-          ? fillText(translate(lang, "alliance.give.atLevel"), { n: shown })
-          : translate(lang, "alliance.give.forYou")}
-      </small>
     </p>
+  );
+}
+
+function WorthWord({ lang, level }: { readonly lang: Lang; readonly level: number }) {
+  return (
+    <small>
+      {level === 0
+        ? fillText(translate(lang, "alliance.give.atLevel"), { n: 1 })
+        : translate(lang, "alliance.give.forYou")}
+    </small>
   );
 }
 
@@ -119,6 +124,7 @@ function Gauge(props: {
   const style = { "--full": full, "--added": added } as CSSProperties;
   return (
     <p className="donation-gauge" data-testid="donation-gauge">
+      <WorthWord lang={lang} level={gauge.level} />
       <span
         className={`donation-bar${fresh > 0 ? " is-fresh" : ""}`}
         style={style}
@@ -245,10 +251,15 @@ export function DonationPanel(props: Props) {
       <Head {...{ state, lang, tech, gauge, legend, onOrder }} />
       <Worth {...{ state, lang, tech }} level={gauge.level} />
       {gauge.maxed ? (
-        <p className="donation-top" data-testid="donation-top">
-          <LineIcon name="done" size={20} />
-          {t("alliance.give.top")}
-        </p>
+        <>
+          <p className="donation-gauge">
+            <WorthWord lang={lang} level={gauge.level} />
+          </p>
+          <p className="donation-top" data-testid="donation-top">
+            <LineIcon name="done" size={20} />
+            {t("alliance.give.top")}
+          </p>
+        </>
       ) : (
         <Give key={tech} {...props} gauge={gauge} />
       )}

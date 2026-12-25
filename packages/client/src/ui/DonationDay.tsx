@@ -38,7 +38,9 @@ function Figure(props: {
       <span className="donation-value" data-testid={props.counter}>
         {props.children}
       </span>
-      <span className={`donation-word${look}`}>{change ?? props.word}</span>
+      <span className={`donation-word${look}`} data-rest={change === null ? undefined : props.word}>
+        {change ?? props.word}
+      </span>
     </div>
   );
 }

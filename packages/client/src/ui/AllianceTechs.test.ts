@@ -172,7 +172,7 @@ describe("la page des recherches de l'alliance (ADR 0203)", () => {
     );
     expect(words(day)).toContain("−17");
     expect(words(day)).toContain("+1 700 +1 020");
-    expect(day).toMatch(/class="donation-word is-gain">\+680</);
+    expect(day).toMatch(/class="donation-word is-gain" data-rest="gagné ce\u00A0jour">\+680</);
     expect(panel(after, tech, 1, given)).toContain("is-fresh");
     const other = ALLIANCE_TECH_IDS.find((id) => id !== tech) ?? tech;
     expect(panel(after, other, 1, given)).not.toContain("is-fresh");
@@ -200,6 +200,16 @@ describe("la page des recherches de l'alliance (ADR 0203)", () => {
 });
 
 describe("le panneau de la recherche choisie", () => {
+  it("la mention du gain est sur la ligne de la jauge, au niveau 0 comme au dernier", () => {
+    const tech = plain(member());
+    const line = (points: number): string => {
+      const html = panel(withPoints(member(), tech, points), tech);
+      return words(/<p class="donation-gauge".*?<\/p>/.exec(html)?.[0] ?? "");
+    };
+    expect(line(0)).toContain("au niveau 1");
+    expect(line(TOP)).toContain("pour votre cellule");
+  });
+
   it("dit ce que je donne, ce que je gagne et ce qu'elle gagne, fois le nombre choisi", () => {
     const state = member();
     const tech = plain(state);
