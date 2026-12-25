@@ -14,7 +14,7 @@ import { GoMark } from "./GoMark";
 export interface RowActions {
   readonly onRead: (report: Report) => void;
   /** Ne garder que les rapports avec ce rival (QV-05). */
-  readonly onFoe?: (foe: string) => void;
+  readonly onFoe?: (report: Report) => void;
 }
 
 interface Props extends RowActions {
@@ -91,11 +91,11 @@ export function JournalRow({ state, lang, report, fresh = false, onRead, onFoe }
           className="link-button"
           data-testid="journal-foe"
           onClick={() => {
-            onFoe(rival);
+            onFoe(report);
           }}
         >
           {fillText(t("reports.foeOnly"), {
-            name: rivalOrUnknown(lang, state, rival, "inSentence"),
+            name: rivalOrUnknown(lang, state, rival, "inSentence", report.at),
           })}
         </button>
       )}

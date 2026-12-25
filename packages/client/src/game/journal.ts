@@ -83,9 +83,10 @@ export function foeOf(report: Report): string | null {
   return withRival && report.who !== "" ? report.who : null;
 }
 
-/** Les rapports échangés avec ce rival seulement. */
-export function foeReports(reports: readonly Report[], foe: string): Report[] {
-  return reports.filter((report) => foeOf(report) === foe);
+export function foeReports(reports: readonly Report[], foe: Report, since: number): Report[] {
+  return reports.filter(
+    (report) => foeOf(report) === foe.who && report.at < since === foe.at < since,
+  );
 }
 
 /**

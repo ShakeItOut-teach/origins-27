@@ -3,6 +3,7 @@ import type { PlayerState, Report } from "@o27/core";
 import type { PreyKind } from "@o27/data";
 import type { CutSide } from "./cutTargets";
 import { preyTarget } from "./partyMemory";
+import { foeTime } from "./reportText";
 
 export interface BattleFoe {
   readonly seed: string;
@@ -17,8 +18,8 @@ export function battleFoe(state: PlayerState, report: Report): BattleFoe {
     const known = preyTarget(report.who) === "prey" ? report.battle?.kind : null;
     return { seed, hue: null, camp: "pve", prey: known ?? "unseen" };
   }
-  const face = report.who === "" ? null : rivalFace(state, report.who);
+  const face = report.who === "" ? null : rivalFace(state, report.who, foeTime(report));
   if (report.kind === "escort") return { seed, hue: face?.hue ?? null, camp: "ally", prey: null };
-  const camp = isPlayerId(state, report.who) ? "pvp" : "pve";
+  const camp = isPlayerId(state, report.who, foeTime(report)) ? "pvp" : "pve";
   return { seed, hue: face?.hue ?? null, camp, prey: null };
 }

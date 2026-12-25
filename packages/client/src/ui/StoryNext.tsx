@@ -12,7 +12,7 @@ export interface StoryActions {
   readonly onOrder?: ((order: Order) => boolean) | undefined;
   readonly onOpenOrganelle?: ((id: OrganelleId) => void) | undefined;
   /** Ne garder que les rapports avec ce rival (QV-05). */
-  readonly onFoe?: ((foe: string) => void) | undefined;
+  readonly onFoe?: ((report: Report) => void) | undefined;
 }
 
 interface Props extends StoryActions {
@@ -76,10 +76,12 @@ export function StoryNext({ state, lang, report, onClose, ...actions }: Props) {
           data-testid="journal-foe"
           onClick={() => {
             onClose();
-            onFoe(foe);
+            onFoe(report);
           }}
         >
-          {fillText(t("reports.foeOnly"), { name: rivalOrUnknown(lang, state, foe, "inSentence") })}
+          {fillText(t("reports.foeOnly"), {
+            name: rivalOrUnknown(lang, state, foe, "inSentence", report.at),
+          })}
         </button>
       )}
     </div>
