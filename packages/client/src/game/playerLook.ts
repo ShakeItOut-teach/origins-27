@@ -1,6 +1,5 @@
-import { humansBySlot, rivalFace, shownPortrait, slotOf } from "@o27/core";
-import type { PlayerState } from "@o27/core";
-import { PLAIN_PORTRAIT } from "@o27/data";
+import { rivalFace, shownPortrait, slotOf } from "@o27/core";
+import type { PlayerState, RankRow } from "@o27/core";
 import { ownCell } from "./ownCell";
 import type { OwnCell } from "./ownCell";
 import type { PortraitLook } from "./portraitChoice";
@@ -21,11 +20,13 @@ export const NO_LOOK: PlayerLook = {
 export function playerLook(state: PlayerState, id: string): PlayerLook {
   const face = rivalFace(state, id);
   if (face === null) return NO_LOOK;
-  const slot = slotOf(id);
-  const card = slot === null ? undefined : humansBySlot(state).get(slot);
-  return { ...(card?.portrait ?? PLAIN_PORTRAIT), hue: face.hue, seed: slot ?? face.hue };
+  return { ...face.portrait, hue: face.hue, seed: slotOf(id) ?? face.hue };
 }
 
 export function ownLook(state: PlayerState): PlayerLook {
   return { ...shownPortrait(state), ...ownCell(state) };
+}
+
+export function rowLook(state: PlayerState, row: RankRow): PlayerLook {
+  return row.me ? ownLook(state) : { ...row.portrait, hue: row.hue, seed: row.slot };
 }

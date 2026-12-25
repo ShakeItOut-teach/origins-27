@@ -36,6 +36,10 @@ export function apexShown(state: PlayerState): Pick<HumanCard, "apex"> {
   return { apex: { lineage: apexLineage(state), at: apex.endsAt, place: apex.place } };
 }
 
+export function shownHue({ pigment, worldSeed, slot }: PlayerState): number {
+  return pigment === null ? organismHue(worldSeed, slot) : PIGMENT_HUES[pigment];
+}
+
 export function humanCard(state: PlayerState): HumanCard {
   const scores = {} as Record<RankingId, number>;
   for (const id of RANKING_IDS) scores[id] = playerScore(state, id);
@@ -43,10 +47,7 @@ export function humanCard(state: PlayerState): HumanCard {
     slot: state.slot,
     name: speciesOf(state).name,
     // Le pigment choisi se voit aussi des autres joueurs (ADR 0075).
-    hue:
-      state.pigment === null
-        ? organismHue(state.worldSeed, state.slot)
-        : PIGMENT_HUES[state.pigment],
+    hue: shownHue(state),
     tier: state.tier,
     zone: state.zone,
     scores,

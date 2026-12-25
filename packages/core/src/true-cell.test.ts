@@ -15,6 +15,7 @@ import {
   organismZone,
   playerCell,
   raidOffer,
+  seenOrganism,
   seenOrganisms,
   withCrowd,
 } from "./index";
@@ -42,6 +43,21 @@ describe("un vrai joueur est vu dans sa zone, à sa case", () => {
       (BALANCE.rivals.raid.stepSeconds * rival.steps + BALANCE.hunt.strikeWindowSeconds) * 1000,
     );
     expect(escortTrip(viewer, other.slot)).not.toBeNull();
+  });
+
+  it("une place se retrouve à la case de sa vitrine ; un invité sans vitrine, nulle part", () => {
+    const other = living(slotOfRank(0), 0);
+    const viewer = living(slotOfRank(200), 0);
+    const { slot } = other;
+    expect(seenOrganism(seenBy(viewer, other), slot)).toMatchObject({
+      slot,
+      zone: 0,
+      ...playerCell(other),
+    });
+    expect(seenOrganism(viewer, slot)).toEqual(
+      oceanOrganisms(27, LATE).find((organism) => organism.slot === slot),
+    );
+    expect(seenOrganism(viewer, ORGANISMS)).toBeUndefined();
   });
 
   it("monté plus vite que l'organisme de sa place, il est hors d'atteinte d'en bas", () => {

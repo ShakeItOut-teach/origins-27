@@ -1,10 +1,10 @@
-import { nearRivals, rivalFace, shownPortrait, withCrowd } from "@o27/core";
+import { humanCard as cardOf, nearRivals, ranking, rivalFace, withCrowd } from "@o27/core";
 import type { HumanCard, PlayerState } from "@o27/core";
 import { PLAIN_PORTRAIT } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { humanCard } from "./human.fixture";
 import { allied } from "./neighbours.fixture";
-import { NO_LOOK, ownLook, playerLook } from "./playerLook";
+import { NO_LOOK, ownLook, playerLook, rowLook } from "./playerLook";
 
 const state = allied();
 const GUEST = 503;
@@ -39,8 +39,22 @@ describe("le portrait d'un organisme (ADR 0193)", () => {
   });
 
   it("sur sa carte, le joueur se voit comme les autres le voient", () => {
-    const worn = ownLook({ ...state, portrait: { ...PLAIN_PORTRAIT, water: "violet" } });
-    expect(worn).toMatchObject({ figure: "cell", water: "violet", seed: state.slot });
-    expect(ownLook(state)).toMatchObject(shownPortrait(state));
+    for (const pigment of [null, "cobalt"] as const) {
+      const me = { ...state, pigment, portrait: { ...PLAIN_PORTRAIT, water: "violet" } as const };
+      const { portrait, hue, slot } = cardOf(me);
+      expect(ownLook(me), String(pigment)).toEqual({ ...portrait, hue, seed: slot });
+      expect(portrait.water).toBe("violet");
+    }
+  });
+
+  it("une ligne du classement a le visage de la fiche qu'elle ouvre", () => {
+    const met = beside({ ...humanCard(12), hue: 210, portrait: chosen });
+    const { rows, mine } = ranking(met, "power");
+    for (const slot of [12, 13]) {
+      const row = rows.find((one) => one.slot === slot);
+      if (row === undefined) throw new Error("une ligne attendue");
+      expect(rowLook(met, row)).toEqual(playerLook(met, `o:${String(slot)}`));
+    }
+    expect(rowLook(met, mine)).toEqual(ownLook(met));
   });
 });

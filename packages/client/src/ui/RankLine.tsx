@@ -1,7 +1,7 @@
 import { bannerRelation } from "@o27/core";
 import type { PlayerState, RankRow } from "@o27/core";
 import { noteGesture } from "../game/gestures";
-import { ownLook } from "../game/playerLook";
+import { rowLook } from "../game/playerLook";
 import { formatCount, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { PlayerFace } from "./PlayerFace";
@@ -16,12 +16,11 @@ interface Props {
 }
 
 function Cells({ state, lang, row }: Pick<Props, "state" | "lang" | "row">) {
-  const look = row.me ? ownLook(state) : { ...row.portrait, hue: row.hue, seed: row.slot };
   return (
     <>
       <span className="rank-place">{row.rank}</span>
       <span className="rank-face">
-        <PlayerFace look={look} size="icon" />
+        <PlayerFace look={rowLook(state, row)} size="icon" />
       </span>
       <span className="rank-name">
         <RelationMark relation={bannerRelation(state, row.banner)} lang={lang} />
