@@ -222,26 +222,22 @@ export function ranking(state: PlayerState, category: RankingId): Ranking {
     othersKey = key;
   }
   const score = playerScore(state, category);
-  const own = state.alliance?.banner ?? null;
   // À score égal, le joueur passe devant : il ne perd jamais une place sur une égalité.
   const ahead = others.filter((entry) => entry.score > score).length;
-  const { slot } = state;
-  const portrait = shownPortrait(state);
+  const mine: RankRow = {
+    rank: ahead + 1,
+    slot: state.slot,
+    name: "",
+    hue: 0,
+    score,
+    me: true,
+    human: true,
+    banner: state.alliance?.banner ?? null,
+    portrait: shownPortrait(state),
+  };
   const rows: RankRow[] = [];
   others.forEach((entry, index) => {
-    if (index === ahead) {
-      rows.push({
-        rank: ahead + 1,
-        slot,
-        name: "",
-        hue: 0,
-        score,
-        me: true,
-        human: true,
-        banner: own,
-        portrait,
-      });
-    }
+    if (index === ahead) rows.push(mine);
     rows.push({
       rank: index < ahead ? index + 1 : index + 2,
       slot: entry.slot,
@@ -254,17 +250,6 @@ export function ranking(state: PlayerState, category: RankingId): Ranking {
       portrait: entry.portrait,
     });
   });
-  const mine: RankRow = {
-    rank: ahead + 1,
-    slot,
-    name: "",
-    hue: 0,
-    score,
-    me: true,
-    human: true,
-    banner: own,
-    portrait,
-  };
   if (ahead >= others.length) rows.push(mine);
   return { rows, mine };
 }
