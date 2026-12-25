@@ -38,6 +38,13 @@ réponses, mot pour mot :
 
 > « 30 Et garde cette regle »
 
+Ses souhaits du 21/12/2026 valent toujours (notés le jour même par la session qui les a reçus, ADR 0163 :
+ses choix, pas ses phrases) : son armée d'abord ; le nombre voulu tapé au clavier numérique du téléphone ;
+la dernière troupe créée retenue ; « +1 » gardé ; « +10 » et « +100 » retirés ; les anciennes troupes
+cachées, mais trouvables d'un toucher. Son choix du 23/12/2026 aussi, mot pour mot :
+
+> « Okay pardon, B pour qu'il ne bouge »
+
 Les réponses 28, 29 et 30 parlent du Spliceosome, un bâtiment à venir qui a son propre chantier : rien
 à l'écran ne l'annonce ni ne lui garde de place (F-03).
 
@@ -47,21 +54,23 @@ Les réponses 28, 29 et 30 parlent du Spliceosome, un bâtiment à venir qui a s
    celles qui vont naître, son attaque, sa défense, la proie qu'elle frappe plus fort.
 2. **On la choisit par son rôle, puis par son niveau** (`ui/ArmyPicker.tsx`, `armyLines` dans
    `game/army.ts`) : une case par rôle, puis la rangée des niveaux de ce rôle, chacun avec le nombre
-   qu'on en a. Les anciennes troupes ne sont plus repliées : elles sont les niveaux plus bas, à un
-   toucher. Un rôle touché montre sa troupe la plus forte qu'on peut faire naître.
+   qu'on en a. Les cases ne montrent que la plus forte de chaque rôle, avec toute l'armée de ce rôle ;
+   les anciennes troupes sont les niveaux plus bas, à un toucher, sans repli à ouvrir.
 3. **Le nombre est déjà au plus grand** à l'ouverture, après chaque naissance et à chaque troupe
-   choisie. On le change au curseur ou au clavier. « Max » n'a plus de bouton.
+   choisie. On le change au curseur, ou on le tape : le clavier à chiffres s'ouvre. « Max » n'a plus
+   de bouton.
 4. **« Naître × n » porte sa durée.** Refaire la même troupe est un seul toucher : le Centrosome
    s'ouvre sur la dernière qu'on a fait naître (ADR 0163, point 5).
 5. **« Annuler », et rien d'autre.** Le bouton paraît dès l'ordre donné, à droite de la file, à la
    place du temps qui reste. Il rend tout ce que la naissance a coûté (`undoStart`, ADR 0082), tant
    qu'une minute n'est pas passée et qu'aucune cellule du lot n'est née ; ces règles ne changent pas.
+   Aucune phrase à l'écran ne le raconte, « ? » compris : l'aide de l'ADR 0163 perd cette ligne.
 6. **La file tient sur une ligne** (`ui/BirthQueue.tsx`) : les lots, puis le temps qui reste. Un
    toucher la déplie à la place de la troupe, avec le temps et l'heure de fin de chaque lot.
 7. **Les totaux de l'armée sont derrière le « ? »** : combien en tout, leur attaque, leur défense, ce
    qu'elles mangent.
 8. **« +1 » reste ; « +10 » et « +100 » ne reviennent pas.**
-9. **Rien ne bouge** (son choix de B, le 23/12/2026 : « Okay pardon, B pour qu'il ne bouge ») : la
+9. **Rien ne bouge** (son choix de B) : la
    troupe, les rôles, les niveaux, la file, le panneau et ses boutons gardent leur place pour toutes
    les troupes et dans tous les états. La place de la file est gardée même quand rien ne naît.
 
@@ -90,6 +99,9 @@ Les réponses 28, 29 et 30 parlent du Spliceosome, un bâtiment à venir qui a s
   famine, réticulum à bâtir) ou qu'un chantier avance, la vue du haut défile : le panneau du bas, lui,
   reste à sa place.
 - **Clavier du téléphone ouvert**, la file se retire ; sous 360 px de large, toute la vue du haut.
+- **Un nombre de cinq signes et plus** (« 2,81k », « 1,23M ») s'écrit un cran plus petit dans la case
+  de son rôle, pour y tenir.
+- **La raison du bouton de niveau éteint** (ADR 0195) reste sous la tête, au-dessus de la troupe.
 
 ## Mesure (C-17)
 
@@ -105,6 +117,9 @@ Les réponses 28, 29 et 30 parlent du Spliceosome, un bâtiment à venir qui a s
   textes et leurs styles (C-04).
 - Le curseur commun (`ui/TroopSlider.tsx`) garde sa taille de ligne pour l'envoi au combat ; sa grande
   taille n'est plus que la piste et le nombre.
+- Les textes de cette page (`@o27/data/centrosome`, `game/centrosomeText.ts`) ne sont plus dans le
+  premier chargement : ils viennent avec elle (F-15), comme les notes de mise à jour (ADR 0183).
+  374,4 Ko avant, 372,6 Ko après, pour un plafond de 375 Ko.
 - Le moteur, les prix, les durées et la sauvegarde ne changent pas.
 - La charte (§ 7, G-05, G-06, G-07) décrit cet écran.
 
@@ -114,5 +129,6 @@ Les réponses 28, 29 et 30 parlent du Spliceosome, un bâtiment à venir qui a s
 - `packages/client/src/game/centrosomeView.test.ts` : le nombre proposé, la faim, l'aide, les gestes.
 - `packages/client/src/ui/CentrosomePanel.test.ts` et `CentrosomeWiring.test.ts` : ce que dit chaque
   état, et chaque toucher.
+- `packages/client/src/firstLoad.test.ts` : la page et ses textes ne viennent qu'à son ouverture.
 - `scripts/essais/centrosome-fixe.cjs`, au navigateur, à 320 × 568, 375 × 812 et 1280 × 800 : tous les
   états, aucune pièce qui bouge, rien de coupé, « Annuler » qui rend tout ; et à 667 × 330.
