@@ -1,17 +1,14 @@
 import { ALLIANCE_TECH_IDS, BALANCE, BANNER_IDS, FOSSIL_IDS } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { bannerOf, techOrder } from "./banners";
+import { fingerprint } from "./fingerprint.fixture";
 import { fossilOfDay } from "./gazette";
 import { ZONE_COUNT, rankOf, ringCells } from "./ocean";
 
 const SLOTS = Array.from({ length: BALANCE.world.organisms }, (_, slot) => slot);
 
 function mark(values: readonly (number | string)[]): string {
-  let hash = 0x811c9dc5;
-  for (const char of values.join("|")) {
-    hash = Math.imul(hash ^ char.charCodeAt(0), 0x01000193) >>> 0;
-  }
-  return `${String(values.length)}:${hash.toString(16)}`;
+  return `${String(values.length)}:${fingerprint(values.join("|")).toString(16)}`;
 }
 
 function ordersOf(seed: number): Readonly<Record<string, unknown>> {

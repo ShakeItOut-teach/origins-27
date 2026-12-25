@@ -44,6 +44,7 @@ import {
   versusPower,
   visibleRivals,
 } from "./index";
+import { fingerprint } from "./fingerprint.fixture";
 import { organismDraw } from "./rival-draws";
 import type { FoePaths, OrderErrorCode, PlayerState } from "./index";
 
@@ -425,7 +426,7 @@ describe("les branches des organismes simulés", () => {
         ),
       )
       .join("#");
-    expect(fnv(digest)).toBe(BREATH_DIGEST);
+    expect(fingerprint(digest)).toBe(BREATH_DIGEST);
   });
 
   it("le corps ne change pas la perception déjà tirée : la même branche, place par place", () => {
@@ -437,7 +438,7 @@ describe("les branches des organismes simulés", () => {
         ),
       )
       .join("#");
-    expect(fnv(digest)).toBe(SENSE_DIGEST);
+    expect(fingerprint(digest)).toBe(SENSE_DIGEST);
   });
 
   it("aucun autre tirage d'organisme ne bouge : noms, sortes, teintes, tempéraments, caractères", () => {
@@ -449,18 +450,9 @@ describe("les branches des organismes simulés", () => {
         ).join("|"),
       )
       .join("#");
-    expect(fnv(digest)).toBe(DRAWS_DIGEST);
+    expect(fingerprint(digest)).toBe(DRAWS_DIGEST);
   });
 });
-
-/** Une empreinte courte et stable d'un long texte (FNV-1a sur 32 bits). */
-function fnv(text: string): number {
-  let hash = 0x811c9dc5;
-  for (let index = 0; index < text.length; index += 1) {
-    hash = Math.imul(hash ^ text.charCodeAt(index), 0x01000193) >>> 0;
-  }
-  return hash;
-}
 
 const DRAWS_DIGEST = 3_452_433_780;
 const BREATH_DIGEST = 2_043_559_635;
