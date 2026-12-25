@@ -250,6 +250,15 @@ describe("le Profil : composer sa photo (ADR 0191)", () => {
     expect(moved).toHaveBeenCalledWith({ block: "nearest" });
   });
 
+  it("chaque bouton du Profil répond à l'appui comme les autres (G-12)", () => {
+    const buttons =
+      play(12)
+        .html()
+        .match(/<button[^>]*>/g) ?? [];
+    expect(buttons.length).toBeGreaterThan(3);
+    for (const button of buttons) expect(button).toContain('class="glyph-button ');
+  });
+
   it("changer de partie efface la phrase d'avant", () => {
     const game = play(0);
     game.pick("heros-mosasaure");

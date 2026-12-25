@@ -106,6 +106,9 @@ describe("« Ma partie » en onglets (ADR 0191)", () => {
       .filter((one) => one.type === "div" && one.props.hidden !== undefined)
       .map((one) => one.props.hidden);
     expect(pages).toEqual([false, true]);
+    expect(propsOf(sheet.tree(), ProfileTab)?.hidden).toBe(false);
+    press(sheet, "settings");
+    expect(propsOf(sheet.tree(), ProfileTab)?.hidden).toBe(true);
   });
 
   it("dans un écran des Réglages, son titre remplace « Ma partie » et les onglets s'effacent", () => {
