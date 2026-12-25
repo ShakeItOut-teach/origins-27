@@ -209,7 +209,7 @@ describe("mes marches : toutes les sorties en cours, dites une à une (ADR 0161)
       expect(row?.art).toEqual(playerLook(home, rival));
       return row?.art;
     });
-    expect(new Set(arts).size).toBe(arts.length);
+    expect(new Set(arts.map((art) => JSON.stringify(art))).size).toBe(arts.length);
   });
 
   it("ce qui reste : le nombre au singulier, au pluriel, puis quand revient la prochaine", () => {
