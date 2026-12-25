@@ -8,6 +8,7 @@ import {
   applyOrder,
   createPlayer,
   deserializeState,
+  friendCell,
   needsWorldPlace,
   seasonEndOf,
   seasonEndsAt,
@@ -15,6 +16,7 @@ import {
   settleNewborn,
   stampPresence,
   summarizeAbsence,
+  welcomeInvitee,
   withApexTitle,
   withCrowd,
 } from "@o27/core";
@@ -29,6 +31,9 @@ import type {
   Step,
 } from "@o27/core";
 import { OrderRequestSchema } from "@o27/data";
+import type { FriendArrival } from "@o27/data";
+import { birthByLink } from "./friends";
+import type { FriendBirth, FriendDeps } from "./friends";
 import { afterCommit, contextFor, settleDue } from "./war";
 import type { WarRepository } from "./war";
 import { recordPolitics } from "./politics";
@@ -72,7 +77,7 @@ export interface Repository {
   readonly nextSlot: () => Promise<number>;
 }
 
-export interface ServerDeps {
+export interface ServerDeps extends Pick<FriendDeps, "friends" | "crowdOfWorld"> {
   readonly repo: Repository;
   /** L'heure du serveur. Celle du client n'est jamais lue. */
   readonly clock: () => number;
@@ -118,6 +123,7 @@ export type StateReply =
       readonly state: PlayerState;
       readonly absence: AbsenceSummary;
       readonly created: boolean;
+      readonly friend?: FriendArrival;
     }
   | { readonly status: "closed" }
   | { readonly status: "busy" };
@@ -127,6 +133,11 @@ const MAX_ATTEMPTS = 4;
 interface Loaded {
   readonly state: PlayerState;
   readonly version: number;
+  readonly birth?: FriendBirth | null;
+}
+
+interface Visit {
+  readonly friendCode: string | null;
 }
 
 /** La partie du joueur ; `null` pour un nouveau venu dans une saison déjà fermée. */
@@ -134,27 +145,31 @@ async function loadOrCreate(
   deps: ServerDeps,
   playerId: string,
   now: number,
-  visit: boolean,
+  visit: Visit | null,
 ): Promise<Loaded | null> {
-  const loaded = await loadOrCreateAlone(deps, playerId, now);
+  const loaded = await loadOrCreateAlone(deps, playerId, now, visit?.friendCode ?? null);
   if (loaded === null) return null;
   const born = loaded.version === 0;
   const unread = loaded.state.apexTitle === null && now < seasonEndsAt(loaded.state);
   const [crowd, title] = await Promise.all([
     deps.crowd?.(),
-    unread && (visit || born) ? deps.apexTitle?.(playerId) : null,
+    unread && (visit !== null || born) ? deps.apexTitle?.(playerId) : null,
   ]);
   const titled = title ? withApexTitle(loaded.state, title) : loaded.state;
   if (crowd === undefined) return { ...loaded, state: titled };
   // Le moteur calcule avec les autres humains : classements, concours, océan.
   const state = withCrowd(titled, crowd);
-  return { ...loaded, state: born ? settleNewborn(state) : state };
+  if (!born) return { ...loaded, state };
+  const hostSlot = loaded.birth?.hostSlot ?? null;
+  const friend = hostSlot === null ? undefined : friendCell(state, hostSlot);
+  return { ...loaded, state: settleNewborn(state, friend) };
 }
 
 async function loadOrCreateAlone(
   deps: ServerDeps,
   playerId: string,
   now: number,
+  friendCode: string | null,
 ): Promise<Loaded | null> {
   const stored = await deps.repo.load(playerId);
   if (stored !== null) {
@@ -166,8 +181,11 @@ async function loadOrCreateAlone(
   }
   // Personne n'entre dans une saison fermée : ni partie neuve, ni place prise.
   if (now >= seasonEndOf(deps.seasonStart)) return null;
-  const world = { worldSeed: deps.worldSeed, slot: await deps.repo.nextSlot() };
-  return { state: createPlayer(deps.newSeed(), deps.seasonStart, now, world), version: 0 };
+  const birth = friendCode === null ? null : await birthByLink(deps, friendCode, now);
+  const world = { worldSeed: deps.worldSeed, slot: birth?.slot ?? (await deps.repo.nextSlot()) };
+  const born = createPlayer(deps.newSeed(), deps.seasonStart, now, world);
+  const invited = (birth?.arrival ?? null) !== null;
+  return { state: invited ? welcomeInvitee(born) : born, version: 0, birth };
 }
 
 /**
@@ -218,7 +236,7 @@ export async function handleOrder(
   for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt += 1) {
     const clock = deps.clock();
     if (clock < deps.seasonStart) return { status: "closed" };
-    const loaded = await loadOrCreate(deps, playerId, clock, false);
+    const loaded = await loadOrCreate(deps, playerId, clock, null);
     if (loaded === null) return { status: "closed" };
 
     const already = await deps.repo.findOutcome(playerId, orderId);
@@ -257,12 +275,16 @@ export async function handleOrder(
 }
 
 /** Renvoie l'état à jour. Crée le joueur à sa première visite. */
-export async function handleState(deps: ServerDeps, playerId: string): Promise<StateReply> {
+export async function handleState(
+  deps: ServerDeps,
+  playerId: string,
+  friendCode: string | null = null,
+): Promise<StateReply> {
   await settleFirst(deps, playerId);
   for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt += 1) {
     const clock = deps.clock();
     if (clock < deps.seasonStart) return { status: "closed" };
-    const loaded = await loadOrCreate(deps, playerId, clock, true);
+    const loaded = await loadOrCreate(deps, playerId, clock, { friendCode });
     if (loaded === null) return { status: "closed" };
     // Après la fermeture, le moteur rend la partie figée à la fin, à chaque visite.
     const now = Math.max(clock, loaded.state.now);
@@ -282,7 +304,9 @@ export async function handleState(deps: ServerDeps, playerId: string): Promise<S
     if (written) {
       await follow(deps, playerId, state, [], null);
       if (step.events.length > 0) deps.onCatchUp?.(step.events);
-      return { status: "done", state, absence, created: loaded.version === 0 };
+      const friend = loaded.birth?.arrival ?? null;
+      const created = loaded.version === 0;
+      return { status: "done", state, absence, created, ...(friend === null ? {} : { friend }) };
     }
   }
   return { status: "busy" };

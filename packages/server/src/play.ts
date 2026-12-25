@@ -4,13 +4,14 @@
  * visite porte aussi la sanction que le joueur n'a pas encore vue (`sanction`, R-142d).
  */
 import { humanCard } from "@o27/core";
-import { CHEAT, GESTURE_KEEP_DAYS, GESTURE_MAX } from "@o27/data";
+import { CHEAT, FRIEND_ARRIVAL_GESTURES, GESTURE_KEEP_DAYS, GESTURE_MAX } from "@o27/data";
 import type { GameEvent, PlayerState } from "@o27/core";
 import { dayOf, describeOrder, describeReturn, describeTake, describeVisit } from "./community";
 import type { FeedbackDeps } from "./community";
 import type { DbClient, DbResult } from "./db";
 import { freezeFirst } from "./freeze";
 import type { FreezeDeps } from "./freeze";
+import { friendCodeOf } from "./friends";
 import { json, STATUS } from "./http";
 import type { GameResponse } from "./http";
 import { catchUpMeasures, heroMeasures } from "./heroMeasure";
@@ -171,7 +172,11 @@ export async function playState(
   mark: string | null = null,
 ): Promise<GameResponse> {
   await closeFirst(deps, playerId);
-  const reply = await handleState({ ...deps, onCatchUp: catchUpNotes(deps) }, playerId);
+  const reply = await handleState(
+    { ...deps, onCatchUp: catchUpNotes(deps) },
+    playerId,
+    friendCodeOf(body),
+  );
   if (reply.status === "done") {
     // La marque et la sanction à voir, en même temps : une marque ne fait jamais partir de
     // sanction (seulement un signalement, que le gardien regarde).
@@ -207,6 +212,9 @@ export async function playState(
     });
     // Les gestes faits à l'écran : des totaux par jour et par palier, sans le joueur.
     noteGestures(deps, visit.day, visit.tier, visit.gestures);
+    if (reply.friend !== undefined) {
+      noteGestures(deps, visit.day, visit.tier, { [FRIEND_ARRIVAL_GESTURES[reply.friend]]: 1 });
+    }
     if (sanction !== null) return json(STATUS[reply.status], { ...reply, sanction });
   }
   return json(STATUS[reply.status], reply);

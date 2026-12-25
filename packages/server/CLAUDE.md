@@ -76,6 +76,9 @@ Le serveur fait foi. Il reçoit des ordres, appelle `core`, écrit en base.
   accepté, la figure, l'eau et le contour qui changent (`noter_gestes`, sous les noms de
   `portraitGestures`, que le client ne peut pas envoyer). La partie d'avant et celle d'après
   viennent de `onAccepted`, appelé une fois l'ordre écrit.
+- `friends.ts` : naître par le lien d'un ami (ADR 0194) — `/etat` lit `ami` quand la partie n'existe pas ; le moteur range les places
+  (`friendPlaces`), la base donne la première libre (`lire_hote_ami`, `prendre_place_ami`). Un code inconnu ou une panne
+  n'empêche jamais d'entrer. L'arrivée est comptée par `play.ts` (`FRIEND_ARRIVAL_GESTURES`).
 - `apexTitle.ts` : le titre d'APEX (ADR 0187) — la lignée de la planche du joueur pour la saison juste
   avant, ou « aucun », lu à la naissance de sa partie, puis à une visite suivante si la lecture a
   échoué. Une erreur de la base va au journal et la visite répond ; une base qui ne répond pas la
