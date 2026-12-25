@@ -1,3 +1,4 @@
+import { slotOf } from "./places";
 import type { Duels, PlayerState } from "./types";
 import { seasonDay } from "./unlock";
 
@@ -27,7 +28,8 @@ export function oneMore(slots: Slots, slot: number): Slots {
 }
 
 export function guardsToday(state: PlayerState, rival: string): number {
-  return state.duels.guarded[rival.slice(2)] ?? 0;
+  const slot = slotOf(rival);
+  return slot === null ? 0 : (state.duels.guarded[String(slot)] ?? 0);
 }
 
 export function attacksToday(state: PlayerState, slot: number): number {

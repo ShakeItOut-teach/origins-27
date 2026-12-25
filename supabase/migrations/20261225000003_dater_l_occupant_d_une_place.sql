@@ -17,7 +17,7 @@ as $$
         select v.carte, v.place, (
           select jsonb_build_object('since', floor(extract(epoch from p.pris_le) * 1000)::bigint)
           from public.places p
-          where p.joueur = v.joueur and p.saison = v.saison
+          where p.saison = v.saison and p.monde = v.monde and p.place = v.place
         ) as arrivee
         from public.vitrines v
         where v.saison = p_saison and v.monde = p_monde

@@ -5,17 +5,23 @@ import {
   advance,
   applyOrder,
   createPlayer,
+  deserializeState,
   humanCard,
   isPlayerId,
   occupantSince,
   oceanRivals,
+  partyOf,
   readCrowd,
+  resolveDuel,
   rivalFace,
   rivalName,
+  serializeState,
   spiedLevel,
   withCrowd,
 } from "./index";
-import type { HumanCard, PlayerState } from "./index";
+import type { HumanCard, PlayerState, Raid } from "./index";
+import { firstSortie } from "./sorties";
+import { pair, send } from "./versus.fixture";
 
 const SEASON = 1_800_000_000_000;
 const NOW = SEASON + 9 * DAY_MS;
@@ -131,11 +137,53 @@ describe("ce qu'on savait de l'ancien occupant", () => {
       expect(Object.keys(kept.intel)).toEqual([id]);
     }
   });
+});
 
-  it("un joueur arrivé depuis la dernière visite n'a encore jamais été pillé", () => {
-    const beaten = player({ beatenRivals: ["o:12", "o:13"] });
-    expect(beside(beaten, 12, NOW + 1).beatenRivals).toEqual(["o:13"]);
-    expect(beside(beaten, 12, NOW).beatenRivals).toEqual(["o:12", "o:13"]);
-    expect(beside(beaten, 12).beatenRivals).toEqual(["o:12", "o:13"]);
+describe("l'accélération du premier pillage, contre le joueur qui a pris la place", () => {
+  const { a, d } = pair(40, 10);
+  const id = `o:${String(d.slot)}`;
+  const boosts = BALANCE.rivals.raid.newFoeBoosts;
+  const arrived = (state: PlayerState, since: number): PlayerState =>
+    withCrowd(state, { cards: [{ ...humanCard(d), since }] });
+
+  function duelWon(state: PlayerState): PlayerState {
+    const sent = send(state, d, state.troops.hunter);
+    if (!sent.ok) throw new Error(sent.error);
+    const duel = { attack: "x", attacker: sent.state, defender: d, helpers: [] };
+    const fought = resolveDuel(duel).attacker.state;
+    const raid = firstSortie(fought, "raid");
+    if (raid?.outcome?.won !== true) throw new Error("duel gagné attendu");
+    return advance(fought, raid.returnsAt).state;
+  }
+
+  const rested = (state: PlayerState): PlayerState => ({
+    ...state,
+    placeReadyAt: {},
+    troops: a.troops,
+  });
+
+  it("un ennemi battu avant l'arrivée du joueur ne le compte pas comme battu, même si la partie a été enregistrée depuis", () => {
+    const saved = deserializeState(serializeState({ ...a, beatenRivals: [id] }));
+    const first = duelWon(arrived(saved, a.now - HOUR));
+    expect(first.boosts).toBe(a.boosts + boosts);
+    const reread = deserializeState(serializeState(first));
+    expect(reread.beatenRivals).toEqual(first.beatenRivals);
+    const second = duelWon(arrived(rested(reread), a.now - HOUR));
+    expect(second.boosts).toBe(first.boosts);
+    expect(second.beatenRivals).toEqual(first.beatenRivals);
+  });
+
+  it("un pillage de l'organisme rentré après l'arrivée laisse le joueur nouveau", () => {
+    const alone = withCrowd(a, { cards: [] });
+    const party = partyOf({ hunter: 1 });
+    const sent = applyOrder(alone, { type: "sendRaid", rival: id, party }, alone.now);
+    if (!sent.ok) throw new Error(sent.error);
+    const outcome = { won: true, struck: false, losses: partyOf() };
+    const sorties = sent.state.sorties.map((sortie) => ({ ...sortie, outcome }) as Raid);
+    const back = sorties[0]?.returnsAt ?? 0;
+    const home = advance(arrived({ ...sent.state, sorties }, back - 1), back).state;
+    expect(home.beatenRivals).toEqual([id]);
+    expect(home.boosts).toBe(a.boosts + boosts);
+    expect(duelWon(rested(home)).boosts).toBe(home.boosts + boosts);
   });
 });

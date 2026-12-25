@@ -34,17 +34,16 @@ async function visitAfter(arrival: number) {
 }
 
 describe("un joueur prend la place d'un organisme déjà connu", () => {
-  it("sa date d'arrivée va jusqu'à l'écran, et la partie gardée oublie l'ancien occupant", async () => {
+  it("sa date d'arrivée va jusqu'à l'écran, et la partie gardée oublie l'espionnage de l'ancien", async () => {
     const { t, reply, since } = await visitAfter(60_000);
     expect(reply.status).toBe(200);
     expect(reply.body).toMatchObject({ state: { crowd: { cards: [{ slot: 41, since }] } } });
-    expect(kept(t)).toMatchObject({ beatenRivals: [], spiedUntil: {}, spyLevels: {} });
+    expect(kept(t)).toMatchObject({ beatenRivals: [FOE], spiedUntil: {}, spyLevels: {} });
     expect(t.logs).toEqual([]);
   });
 
-  it("déjà là avant l'espionnage et le pillage : rien n'est oublié", async () => {
+  it("déjà là avant l'espionnage : rien n'est oublié", async () => {
     const { t } = await visitAfter(-60_000);
-    expect(kept(t).beatenRivals).toEqual([FOE]);
     expect(kept(t).spyLevels).toEqual({ [FOE]: 3 });
   });
 });

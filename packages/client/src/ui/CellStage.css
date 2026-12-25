@@ -1,28 +1,32 @@
-/*
- * La page de la Cellule ne défile jamais (ADR 0149). Le propriétaire, le 20/12/2026 : « pas de
- * défilement possible lorsque l'on est sur la page principale (noyau). » La page a la hauteur de
- * l'écran ; dedans, la lame prend ce qui reste (ui/Slide.css), et le reste se pose dessous, à sa
- * taille : la légende et son « ? », le prochain pas et la file. L'astuce de l'appui long, elle, se
- * pose sur la lame et ne prend aucune place (ADR 0152).
- */
 .page:has(> .cell-stage:not(.is-away)) {
+  gap: 0;
   height: 100dvh;
   min-height: 0;
+  padding: var(--counters-room) var(--page-side, 0px)
+    max(var(--tabs-room), env(safe-area-inset-bottom));
 }
 
 .cell-stage {
+  position: relative;
   display: flex;
   flex: 1 1 0;
   flex-direction: column;
   align-items: center;
-  gap: var(--space-2);
   width: 100%;
   min-height: 0;
 }
 
-/* Ailleurs que sur la Cellule, le conteneur ne prend aucune place : la cellule y garde son rang. */
 .cell-stage.is-away {
   display: contents;
+}
+
+.cell-stage:not(.is-away)::before {
+  content: "";
+  position: absolute;
+  inset: 0 calc(-1 * var(--page-side, 0px));
+  background: var(--slide-water);
+  box-shadow: inset 0 0 0 100vmax var(--slide-stain);
+  pointer-events: none;
 }
 
 /* L'échelle de la cellule, dans sa légende (ADR 0150, 0151) : un trait et sa longueur. */
@@ -33,24 +37,22 @@
   white-space: nowrap;
 }
 
-/*
- * La légende « Fig. 1. — … · 10 µm » et, juste après, le « ? » de l'écran, sur une seule ligne,
- * au milieu (G-60). La légende ouverte se pose au-dessus de la ligne, sur un panneau qui flotte :
- * elle ne pousse rien.
- */
 .cell-foot {
   position: relative;
   display: flex;
   flex: none;
   align-items: center;
   justify-content: center;
-  gap: var(--space-2);
+  gap: var(--space-1);
   width: 100%;
+  height: var(--space-6);
+  margin-block: var(--space-2);
 }
 
 .cell-foot .lens-caption {
   flex: 0 1 auto;
   max-width: none;
+  margin: 0;
   font-size: var(--font-size-2);
 }
 
@@ -60,9 +62,9 @@
 
 .cell-foot .legend {
   position: absolute;
-  right: 0;
+  right: var(--space-4);
   bottom: 100%;
-  left: 0;
+  left: var(--space-4);
   z-index: var(--layer-notes);
   max-width: 420px;
   margin-inline: auto;
@@ -75,30 +77,72 @@
   box-shadow: var(--float);
 }
 
-/*
- * Le prochain pas et la file des chantiers : à leur taille, jusqu'à un tiers de la page. Une file
- * de cinq chantiers sur un petit téléphone défile alors dans sa propre place : la page, elle, ne
- * bouge pas, et la lame garde de quoi se voir.
- */
 .cell-more {
-  display: grid;
-  flex: 0 1 auto;
-  gap: var(--space-2);
-  justify-items: center;
-  width: 100%;
-  min-height: 0;
-  max-height: 33%;
-  overflow-y: auto;
+  position: relative;
+  display: flex;
+  flex: none;
+  justify-content: space-between;
+  width: min(100% - 2 * var(--space-4), 560px);
+  height: var(--touch);
+  margin-bottom: var(--space-3);
 }
 
-.cell-more:empty {
-  display: none;
+.cell-more > button:only-of-type {
+  margin-inline: auto;
 }
 
-/* Le tableau, à la place de la lame : il tient sans défiler ; s'il manque de place, il défile
-   seul, la page jamais. */
+@media (max-height: 659px) {
+  .cell-foot {
+    position: absolute;
+    bottom: 0;
+    justify-content: flex-end;
+    width: calc(100% - 2 * var(--space-3));
+    pointer-events: none;
+  }
+
+  .cell-foot > .screen-legend {
+    pointer-events: auto;
+  }
+
+  .cell-foot .legend {
+    right: 0;
+    bottom: calc(var(--touch) + var(--space-1));
+    left: 0;
+  }
+
+  .cell-foot .lens-caption {
+    display: none;
+  }
+
+  .cell-more {
+    margin-block: var(--space-2);
+    padding-right: var(--touch);
+    pointer-events: none;
+  }
+
+  .cell-more > * {
+    pointer-events: auto;
+  }
+}
+
+@media (max-width: 359px) {
+  .cell-more {
+    height: 44px;
+  }
+}
+
 .cell-stage > .slide-table {
-  flex: 0 1 auto;
+  position: relative;
+  flex: 1 1 0;
+  align-content: start;
+  width: min(100% - 2 * var(--space-4), 560px);
   min-height: 0;
+  padding-top: var(--space-3);
   overflow-y: auto;
+}
+
+@media (max-width: 359px) and (min-height: 660px) {
+  .cell-more {
+    margin-bottom: var(--space-4);
+  }
 }

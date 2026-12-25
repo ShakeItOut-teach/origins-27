@@ -2,8 +2,8 @@ import type { PlayerState, Report } from "@o27/core";
 import type { Order, OrganelleId, TextKey } from "@o27/data";
 import { noteGesture } from "../game/gestures";
 import { againChoiceKept, againRefusal, foeOf, missingForce } from "../game/journal";
-import { rivalOrUnknown } from "../game/reportText";
-import { translate, fillText } from "../game/text";
+import { foeOnlyText } from "../game/reportText";
+import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { EnergyIcon } from "./icons";
 import { LineIcon } from "./LineIcon";
@@ -26,7 +26,6 @@ export function StoryNext({ state, lang, report, onClose, ...actions }: Props) {
   const t = (key: TextKey): string => translate(lang, key);
   const missing = missingForce(report);
   const again = againChoiceKept(state, report, actions.onOrder !== undefined);
-  const foe = foeOf(report);
   const { onOrder, onOpenOrganelle, onFoe } = actions;
   return (
     <div className="story-next" data-testid="story-next">
@@ -69,7 +68,7 @@ export function StoryNext({ state, lang, report, onClose, ...actions }: Props) {
           {t("reports.missingGo")}
         </button>
       )}
-      {foe !== null && onFoe !== undefined && (
+      {foeOf(report) !== null && onFoe !== undefined && (
         <button
           type="button"
           className="link-button"
@@ -79,9 +78,7 @@ export function StoryNext({ state, lang, report, onClose, ...actions }: Props) {
             onFoe(report);
           }}
         >
-          {fillText(t("reports.foeOnly"), {
-            name: rivalOrUnknown(lang, state, foe, "inSentence", report.at),
-          })}
+          {foeOnlyText(lang, state, report)}
         </button>
       )}
     </div>

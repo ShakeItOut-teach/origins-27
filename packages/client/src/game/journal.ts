@@ -9,12 +9,15 @@ import {
   applyOrder,
   battleAdvice,
   crowdStamp,
+  heldAt,
   higherRivals,
+  occupantSince,
   partyOf,
   totalPower,
   sortieTarget,
 } from "@o27/core";
 import type { OrderErrorCode, PlayerState, Report } from "@o27/core";
+import { foeTime } from "./reportText";
 import { TROOP_IDS } from "@o27/data";
 import type { Order, TextKey } from "@o27/data";
 import { preyTarget } from "./partyMemory";
@@ -84,9 +87,8 @@ export function foeOf(report: Report): string | null {
 }
 
 export function foeReports(reports: readonly Report[], foe: Report, since: number): Report[] {
-  return reports.filter(
-    (report) => foeOf(report) === foe.who && report.at < since === foe.at < since,
-  );
+  const met = (report: Report): boolean => heldAt(since, foeTime(report));
+  return reports.filter((report) => foeOf(report) === foe.who && met(report) === met(foe));
 }
 
 /**
@@ -132,6 +134,9 @@ export function againChoice(
 ): AgainChoice | null {
   const order = canOrder ? againOrder(report) : null;
   if (order === null) return null;
+  if (report.kind === "raid" && !heldAt(occupantSince(state, report.who), foeTime(report))) {
+    return { order: null, refusal: "unknownRival" };
+  }
   const result = applyOrder(state, order, state.now);
   // L'énergie dépensée, lue dans l'état que rend le moteur : l'écran ne refait pas le prix.
   if (result.ok) return { order, refusal: null, energy: state.energy - result.state.energy };

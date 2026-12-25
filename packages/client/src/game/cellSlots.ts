@@ -6,7 +6,7 @@ import type { PlayerState } from "@o27/core";
 import { ORGANELLE_IDS } from "@o27/data";
 import type { OrganelleId } from "@o27/data";
 import { canAfford } from "./afford";
-import type { Movable } from "./slideLayout";
+import type { Movable } from "./slidePlace";
 import { isOrganelleOpen, isVisible } from "./unlock";
 
 /** Ce que montre un médaillon. */
@@ -27,6 +27,11 @@ export function ringSlots(state: PlayerState): RingSlot[] {
   const ring = cellSlots(state).filter((slot): slot is RingSlot => slot.id !== "nucleus");
   if (isVisible("buildSlots", state.tier)) return ring;
   return isVisible("heroes", state.tier) ? ring.filter((slot) => slot.id === "symbiosome") : [];
+}
+
+export function coreSlots(state: PlayerState): SlotLook[] {
+  if (!isVisible("buildSlots", state.tier)) return [];
+  return cellSlots(state).filter((slot) => slot.id === "nucleus");
 }
 
 /** Les médaillons à poser : seuls les bâtiments que le palier a ouverts existent à l'écran. */

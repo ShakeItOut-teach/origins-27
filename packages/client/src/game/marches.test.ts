@@ -169,6 +169,28 @@ describe("mes marches : toutes les sorties en cours, dites une à une (ADR 0161)
     expect(marches({ ...away, crowd: { cards } }, SHOW, "fr")[0]?.side).toBe("pvp");
   });
 
+  it("un joueur arrivé pendant le trajet : la ligne garde l'organisme visé, un duel garde le joueur", () => {
+    const chasing = sent(troopPlayer(), raid(0));
+    const slot = Number(at(RIVALS, 0).slice(2));
+    const hue = (rivalFace(chasing, at(RIVALS, 0))?.hue ?? 0) + 1;
+    const card = {
+      ...humanCard(slot),
+      name: "Nova recens",
+      hue,
+      zone: chasing.zone,
+      since: chasing.now,
+    };
+    const row = (state: PlayerState) => marches(state, SHOW, "fr")[0];
+    const known = row(chasing);
+    const taken = { ...chasing, crowd: { cards: [card] } };
+    expect(known).toMatchObject({ side: "pve", opens: true });
+    expect(row(taken)).toEqual(known);
+    const sorties = chasing.sorties.map((out) => ({ ...out, versus: slot }));
+    const duelling = row({ ...taken, sorties });
+    expect(duelling).toMatchObject({ name: "Nova recens", side: "pvp", opens: true });
+    expect(duelling?.art).not.toBe(known?.art);
+  });
+
   it("un invité dont la vitrine a disparu garde le camp des joueurs, et se dit « Un rival »", () => {
     const chasing = sent(troopPlayer(), raid(0));
     const sorties = chasing.sorties.map((out) => ({ ...out, rival: "o:503" }));

@@ -1,7 +1,7 @@
 import { APEX_LINEAGES, BANNER_IDS, GENE_FAMILIES, RANKING_IDS } from "@o27/data";
 import type { BannerId, RankingId } from "@o27/data";
 import { readHallOfFame } from "./hall-of-fame";
-import { WORLD_PLACES, oceanSlot } from "./places";
+import { WORLD_PLACES, slotOf } from "./places";
 import { readShownPortrait } from "./portrait";
 import { isCount, isRecord } from "./save-guards";
 import type { Crowd, HumanCard, PlayerState, Politics } from "./types";
@@ -59,8 +59,12 @@ export function crowdStamp(state: PlayerState): string {
   return lastStamp;
 }
 
+export function heldAt(since: number, at: number): boolean {
+  return since <= at;
+}
+
 export function occupantSince(state: PlayerState, id: string): number {
-  const slot = oceanSlot(id);
+  const slot = slotOf(id);
   return slot === null ? 0 : (humansBySlot(state).get(slot)?.since ?? 0);
 }
 
@@ -243,11 +247,8 @@ export function othersTaken(state: PlayerState, depositId: string): number {
   return Math.max(0, all - (state.taken[depositId] ?? 0));
 }
 
-/** Le même état, avec cette foule. */
 export function withCrowd(state: PlayerState, crowd: Crowd): PlayerState {
-  const next = { ...state, crowd };
-  const beatenRivals = state.beatenRivals.filter((id) => occupantSince(next, id) <= state.now);
-  return beatenRivals.length === state.beatenRivals.length ? next : { ...next, beatenRivals };
+  return { ...state, crowd };
 }
 
 /** Les autres espèces humaines d'une bannière : son banc, le joueur mis à part. */

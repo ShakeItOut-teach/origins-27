@@ -1,5 +1,5 @@
-import { createPlayer, rivalName, withCrowd } from "@o27/core";
-import type { PlayerState, Report } from "@o27/core";
+import { createPlayer, rivalName, totalPower, withCrowd } from "@o27/core";
+import type { Battle, PlayerState, Report } from "@o27/core";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
@@ -10,6 +10,7 @@ import { humanCard } from "./human.fixture";
 import { foeReports } from "./journal";
 import { nameOf, reportTitle } from "./reportText";
 import { spyFoiled } from "./rivalView";
+import { RIVALS, at, troopPlayer } from "./sorties.fixture";
 
 const ARRIVED = 5_000;
 const alone = createPlayer(7, 0, 9_000, { worldSeed: 27, slot: 4 });
@@ -58,6 +59,83 @@ describe("un rapport d'avant l'arrivée d'un joueur sur cette place", () => {
       const fight = report("defense", at);
       expect(reportTitle("fr", state, fight)).toBe(`${PLAYER} vous a pillé`);
       expect(battleFoe(state, fight).camp).toBe("pvp");
+    }
+  });
+});
+
+function battle(foeLoss: number | null, mine: Battle["mine"]): Battle {
+  const camp = (lossPercent: number | null) => ({ troops: [], lines: [], total: 9, lossPercent });
+  const [attacker, defender] = [camp(20), camp(20)];
+  const foe = camp(foeLoss);
+  return mine === "attacker"
+    ? { mine, attacker, defender: foe, attackerWon: false, kind: null }
+    : { mine, attacker: foe, defender, attackerWon: true, kind: null };
+}
+
+function next(state: PlayerState, shown: Report): string {
+  const nothing = (): void => undefined;
+  const actions = { onOrder: () => true, onFoe: nothing, onClose: nothing };
+  return renderToStaticMarkup(
+    createElement(StoryNext, { state, lang: "fr", report: shown, ...actions }),
+  );
+}
+
+describe("un combat daté de son retour, après l'arrivée d'un joueur", () => {
+  const state = seen(12, ARRIVED);
+  const human = report("raid", ARRIVED + 2, { battle: battle(20, "attacker") });
+  const bar = (foe: Report): string =>
+    renderToStaticMarkup(createElement(FoeBar, { state, lang: "fr", foe, onAll: () => undefined }));
+
+  it("un combat contre l'organisme, daté après l'arrivée du joueur, nomme l'organisme", () => {
+    const fights = [
+      report("raid", ARRIVED + 1, { battle: battle(null, "attacker") }),
+      report("defense", ARRIVED + 1, { battle: battle(null, "defender") }),
+    ];
+    for (const fight of fights) {
+      expect(reportTitle("fr", state, fight)).toContain(ORGANISM);
+      expect(nameOf("fr", state, fight)).toBe(ORGANISM);
+      expect(battleFoe(state, fight)).toEqual(battleFoe(alone, fight));
+      expect(battleFoe(state, fight).camp).toBe("pve");
+      expect(next(state, fight)).toContain(`Ne voir que les rapports avec ${ORGANISM}`);
+      expect(bar(fight)).toContain(ORGANISM);
+      expect(foeReports([human, fight], fight, ARRIVED)).toEqual([fight]);
+      expect(foeReports([human, fight], human, ARRIVED)).toEqual([human]);
+    }
+  });
+
+  it("un combat contre le joueur garde son nom et son camp", () => {
+    const defended = report("defense", ARRIVED + 1, { battle: battle(20, "defender") });
+    for (const fight of [human, defended]) {
+      expect(nameOf("fr", state, fight)).toBe(PLAYER);
+      expect(battleFoe(state, fight).camp).toBe("pvp");
+      expect(bar(fight)).toContain(PLAYER);
+    }
+  });
+});
+
+describe("« Refaire », quand la place a changé de mains", () => {
+  const ready = troopPlayer({ shieldUntil: 0 });
+  const who = at(RIVALS, 0);
+  const troops = [{ troop: "hunter", count: 5, each: 9, strong: false, lost: 0 }] as const;
+  const sentBy = battle(20, "attacker");
+  const fought = { ...sentBy, attacker: { ...sentBy.attacker, troops } };
+  const raid = report("raid", ready.now - 10, { who, battle: fought });
+  const held = (since?: number): PlayerState => {
+    const card = { ...humanCard(Number(who.slice(2))), name: PLAYER, tier: 9, zone: ready.zone };
+    const scores = { ...card.scores, power: totalPower(ready) };
+    const dated = since === undefined ? {} : { since };
+    return withCrowd(ready, { cards: [{ ...card, scores, ...dated }] });
+  };
+
+  it("Refaire, sous un rapport d'avant son arrivée, n'attaque pas le joueur", () => {
+    const html = next(held(ready.now - 5), raid);
+    expect(html).toContain("La cible n’est plus là.");
+    expect(html).not.toContain('data-testid="journal-again"');
+  });
+
+  it("depuis son arrivée, ou sans date, le bouton reste", () => {
+    for (const since of [raid.at, undefined]) {
+      expect(next(held(since), { ...raid })).toContain('data-testid="journal-again"');
     }
   });
 });

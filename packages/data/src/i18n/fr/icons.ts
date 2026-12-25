@@ -59,5 +59,6 @@ export const frIcons = {
   "gesture.legendDefend": "Renfort\u00A0: légende du «\u00A0?\u00A0» ouverte",
   "gesture.legendAlliance": "Alliance\u00A0: légende du «\u00A0?\u00A0» ouverte",
   "gesture.legendDrills": "Pouvoirs\u00A0: légende du «\u00A0?\u00A0» ouverte",
+  "gesture.legendQueue": "File des chantiers\u00A0: légende du «\u00A0?\u00A0» ouverte",
   "gesture.legendCell": "Cellule\u00A0: légende du «\u00A0?\u00A0» ouverte",
 } as const;

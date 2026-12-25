@@ -8,11 +8,11 @@ export function isGuestPlace(slot: number): boolean {
   return slot >= organisms && slot < WORLD_PLACES;
 }
 
-export function hasOrganism(slot: number): boolean {
-  return slot < organisms;
+export function slotOf(rivalId: string): number | null {
+  const found = /^o:(\d{1,4})$/.exec(rivalId);
+  return found === null ? null : Number(found[1]);
 }
 
-export function oceanSlot(id: string): number | null {
-  const ocean = /^o:(\d{1,4})$/.exec(id);
-  return ocean === null ? null : Number(ocean[1]);
+export function hasOrganism(slot: number): boolean {
+  return slot < organisms;
 }

@@ -10,6 +10,8 @@ charte v3 (`docs/identite/charte.md`, ADR 0138), les règles G-07, G-27 et G-51 
 
 Remplacé en partie par l'ADR 0170 (23/12/2026) : plus aucun compagnon ne tourne autour de la
 cellule.
+Modifié par l'ADR 0179 (24/12/2026) : la lame n'a plus de filet, l'eau est toute la page ; le prochain
+pas et la file sont dans une rangée sous la lame ; le nom de l'organite visé (§ 2) a disparu de la lame.
 
 ## Contexte
 

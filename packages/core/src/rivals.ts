@@ -10,13 +10,13 @@ import { departing, ledBy } from "./sortie-hero";
 import { allianceTechLevel, bannerOf } from "./banners";
 import { characterAt } from "./character";
 import { along } from "./curve";
-import { humansBySlot } from "./crowd";
+import { heldAt, humansBySlot } from "./crowd";
 import { attackTroops, line, side, troopDefense, versusPower, withFoeAt } from "./battle";
 import { offenseAtDeparture } from "./battle-hero";
 import type { DefenseParts } from "./battle-hero";
 import { NO_PATHS, rivalPaths } from "./paths";
 import type { FoePaths } from "./paths";
-import { hasOrganism, isGuestPlace, oceanSlot } from "./places";
+import { hasOrganism, isGuestPlace, slotOf } from "./places";
 import { anoxiaAt } from "./events";
 import { combatLossPercent, spared, takeLosses } from "./hunt";
 import {
@@ -205,9 +205,9 @@ export function nearRivals(state: PlayerState): readonly Rival[] {
   return reachableRivals(state).slice(0, BALANCE.rivals.count);
 }
 
-function humanAt(state: PlayerState, slot: number, at: number): HumanCard | undefined {
+function occupantAt(state: PlayerState, slot: number, at: number): HumanCard | undefined {
   const human = humansBySlot(state).get(slot);
-  return (human?.since ?? 0) > at ? undefined : human;
+  return heldAt(human?.since ?? 0, at) ? human : undefined;
 }
 
 /**
@@ -220,9 +220,9 @@ export function rivalFace(
   id: string,
   at = Number.POSITIVE_INFINITY,
 ): { readonly hue: number; readonly human: boolean } | null {
-  const slot = oceanSlot(id);
+  const slot = slotOf(id);
   if (slot !== null) {
-    const human = humanAt(state, slot, at);
+    const human = occupantAt(state, slot, at);
     if (human !== undefined) return { hue: human.hue, human: true };
     if (hasOrganism(slot)) {
       return { hue: organismHue(state.worldSeed, slot), human: false };
@@ -233,15 +233,15 @@ export function rivalFace(
 }
 
 export function isPlayerId(state: PlayerState, id: string, at = Number.POSITIVE_INFINITY): boolean {
-  const slot = oceanSlot(id);
-  return slot !== null && (isGuestPlace(slot) || humanAt(state, slot, at) !== undefined);
+  const slot = slotOf(id);
+  return slot !== null && (isGuestPlace(slot) || occupantAt(state, slot, at) !== undefined);
 }
 
 /** Le nom d'un organisme, d'après son identifiant ; vide s'il est inconnu. */
 export function rivalName(state: PlayerState, id: string, at = Number.POSITIVE_INFINITY): string {
-  const slot = oceanSlot(id);
+  const slot = slotOf(id);
   if (slot !== null) {
-    const human = humanAt(state, slot, at);
+    const human = occupantAt(state, slot, at);
     if (human !== undefined) return human.name;
     if (!hasOrganism(slot)) return "";
     return organismAt(
@@ -286,7 +286,7 @@ export function isAlly(state: PlayerState, rival: Rival): boolean {
 export function rivalWeakened(state: PlayerState, rival: Rival, at: number): boolean {
   return (
     state.tier >= BALANCE.events.tier &&
-    rival.id.startsWith("o:") &&
+    slotOf(rival.id) !== null &&
     anoxiaAt(state.worldSeed, rival, at)
   );
 }
