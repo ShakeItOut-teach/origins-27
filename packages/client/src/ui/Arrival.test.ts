@@ -1,7 +1,8 @@
 import { BALANCE, SEASON_DAYS } from "@o27/data";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { FILM_FILES } from "../game/arrivalFilm";
 import { formatCount } from "../game/text";
 import { Arrival } from "./Arrival";
 
@@ -20,70 +21,95 @@ const render = (lang: "fr" | "en" = "fr"): string =>
     createElement(Arrival, { lang, suggested: "cobalt", onBorn: () => undefined, clock: () => 0 }),
   );
 
-const pitchOf = (html: string): string =>
-  /data-testid="arrival-pitch"[^>]*>(.*?)<\/div>/su.exec(html)?.[1] ?? "";
+const lessMotion = (): void => {
+  vi.stubGlobal("matchMedia", () => ({ matches: true }));
+};
 
-/** L'arrivée (ADR 0147) : le premier écran d'une partie neuve dit l'objectif, tout de suite. */
-describe("l'arrivée, devant l'APEX", () => {
-  it("dit l'objectif, montre un APEX et un seul geste : descendre", () => {
+const inside = (html: string, testId: string): string =>
+  new RegExp(`data-testid="${testId}"[^>]*>(.*?)</(?:div|p|button)>`, "su").exec(html)?.[1] ?? "";
+
+const titled = (html: string): string => {
+  const id = /aria-labelledby="([^"]+)"/u.exec(html)?.[1] ?? "aucun";
+  return new RegExp(`<h1[^>]*id="${id}"[^>]*>(.*?)</h1>`, "su").exec(html)?.[1] ?? "";
+};
+
+const words = (html: string): string => html.replace(/<[^>]*>/gu, "").trim();
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+describe("l'arrivée, le film du jeu (ADR 0184)", () => {
+  it("un seul geste, « C'est parti », et le bouton du son, éteint au départ", () => {
     const html = render();
-    expect(html).toContain("Sortir de l’eau, devenir l’APEX");
-    expect(html).toContain('src="/apex/tyrannosaur.webp"');
-    expect(html.match(/<button[^>]*class="button"/gu)).toHaveLength(1);
-    expect(html).toContain('data-testid="arrival-descend"');
+    expect(html.match(/<button[^>]*class="button[ "]/gu)).toHaveLength(1);
+    expect(inside(html, "arrival-descend")).toBe("C’est parti");
+    expect(inside(render("en"), "arrival-descend")).toBe("Let’s go");
+    expect(html).toMatch(/aria-label="Son" aria-pressed="false" data-testid="arrival-sound"/u);
     expect(html).not.toContain('data-testid="opening-start"');
   });
 
-  it("le but en icônes et en chiffres, avec le « ? » qui les explique (G-60)", () => {
+  it("le film est muet, en boucle, dans la page, et la page ouverte ne le demande pas encore", () => {
+    const video = /<video[^>]*>/u.exec(render())?.[0] ?? "";
+    for (const mark of ["muted", "loop", "playsInline", 'tabindex="-1"'])
+      expect(video.toLowerCase()).toContain(mark.toLowerCase());
+    expect(video).toContain(`poster="${FILM_FILES.wait}"`);
+    expect(video).not.toContain(" src=");
+    expect(render()).not.toContain(FILM_FILES.film);
+  });
+
+  it("le film et ses textes passagers se taisent aux lecteurs d'écran ; tout son sens s'y lit", () => {
     const html = render();
-    expect(html).toContain('data-testid="arrival-facts"');
-    expect(html).toContain(`>${String(BALANCE.apex.allBuildingsLevel)}<`);
-    expect(html).toContain(`>${String(SEASON_DAYS)}<`);
-    expect(html).toContain('data-testid="legend-open"');
-  });
-
-  it("dit l'enjeu en trois paragraphes, le mot « LE » appuyé, et parle anglais", () => {
-    const html = pitchOf(render());
-    expect(html.match(/<p[\s>]/gu)).toHaveLength(3);
-    expect(html).toContain(
-      "joueurs qui ne veulent qu’une chose\u00a0: être <strong>LE</strong> plus fort.",
+    expect(html).toMatch(/class="film-screen" aria-hidden="true"/u);
+    expect(html).toMatch(/class="film-step" aria-hidden="true"/u);
+    expect(html).not.toContain("aria-live");
+    const pitch = /class="voice-only" data-testid="film-pitch".*?<\/h1>/su.exec(html)?.[0] ?? "";
+    expect(pitch.match(/<li>/gu)).toHaveLength(6);
+    for (const said of ["Créez votre base", "Dominez le monde", "Gratuit", "Sans pay to win"])
+      expect(pitch).toContain(said);
+    expect(words(titled(html))).toBe(
+      `Collectionnez et évoluez pour devenir l’APEX en ${String(SEASON_DAYS)} jours parmi les ${String(BALANCE.world.organisms - 1)} autres`,
     );
-    expect(html).toContain("le plus puissant APEX que la Terre ait connu.");
-    expect(html).toContain("votre réussite ne dépend pas de votre porte-monnaie.");
-    expect(html).not.toContain("*");
-    expect(html).not.toContain("naissez");
-    const english = render("en");
-    expect(english).toContain("Leave the water, become the APEX");
-    expect(pitchOf(english)).toContain("to be <strong>THE</strong> strongest.");
   });
 
-  it("son seul bouton dit « C’est parti », et « Let’s go » en anglais", () => {
-    const label = (html: string) => /data-testid="arrival-descend"[^>]*>([^<]*)</u.exec(html)?.[1];
-    expect(label(render())).toBe("C’est parti");
-    expect(label(render("en"))).toBe("Let’s go");
-  });
-
-  it("annonce le nombre de places du monde", () => {
+  it("la phrase de l'enjeu, le mot « LE » appuyé, le nombre de places du monde", () => {
     const places = (lang: "fr" | "en") => formatCount(BALANCE.world.organisms, lang);
-    expect(pitchOf(render())).toContain(`>${places("fr")} joueurs`);
-    expect(pitchOf(render("en"))).toContain(`>${places("en")} players`);
+    expect(inside(render(), "arrival-pitch")).toBe(
+      `${places("fr")} joueurs qui ne veulent qu’une chose\u00a0: être <strong>LE</strong> plus fort.`,
+    );
+    expect(inside(render("en"), "arrival-pitch")).toBe(
+      `${places("en")} players who want only one thing: to be <strong>THE</strong> strongest.`,
+    );
   });
 
   it("est une fenêtre qui garde le focus (F-12)", () => {
     expect(render()).toMatch(/role="dialog"[^>]*aria-modal="true"/u);
   });
+});
 
-  it("l'APEX de l'objectif rétrécit quand la hauteur manque", () => {
-    const css = disk.readFileSync(new URL("./Arrival.css", import.meta.url), "utf8");
-    const short = /@media \(max-height: \d+px\) \{(.*?)\n\}/su.exec(css)?.[1] ?? "";
-    expect(short).toMatch(/\.arrival-apex \{[^}]*max-width:[^;]*100dvh/u);
+describe("l'arrivée sans film", () => {
+  it("une image, les six étapes, la phrase entière et le bouton ; ni vidéo, ni bouton du son", () => {
+    lessMotion();
+    const html = render();
+    expect(html).not.toContain("<video");
+    expect(html).not.toContain('data-testid="arrival-sound"');
+    expect(html).toContain(`src="${FILM_FILES.still}"`);
+    expect(html).toMatch(/class="film-pitch" data-testid="film-pitch"/u);
+    expect(html.match(/<li>/gu)).toHaveLength(6);
+    expect(words(titled(html))).toContain("pour devenir l’APEX");
+    expect(inside(html, "arrival-descend")).toBe("C’est parti");
   });
+});
 
-  it("ses couleurs et ses durées viennent des jetons, et la descente se passe d'animation", () => {
-    const css = disk.readFileSync(new URL("./Arrival.css", import.meta.url), "utf8");
-    expect(css).not.toMatch(/#[0-9a-f]{3,8}\b|rgba?\(|hsl\(/iu);
+describe("les feuilles de l'arrivée", () => {
+  const css = ["Arrival", "ArrivalFilm"]
+    .map((name) => disk.readFileSync(new URL(`./${name}.css`, import.meta.url), "utf8"))
+    .join("\n");
+
+  it("leurs couleurs, leurs dégradés et leurs durées viennent des jetons", () => {
+    expect(css).not.toMatch(/#[0-9a-f]{3,8}\b|rgba?\(|hsl\(|gradient\(/iu);
     expect(css).toContain("var(--dur-descent)");
     expect(css).toContain("prefers-reduced-motion: reduce");
-    expect(css).not.toMatch(/box-shadow|drop-shadow/u);
+    expect(css).not.toMatch(/box-shadow|drop-shadow|text-shadow/u);
   });
 });

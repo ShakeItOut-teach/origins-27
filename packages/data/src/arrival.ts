@@ -18,9 +18,17 @@ export type ArrivalStep = (typeof ARRIVAL_STEPS)[number];
 export const ARRIVAL_PACES = ["Fast", "Slow", "Late"] as const;
 export type ArrivalPace = (typeof ARRIVAL_PACES)[number];
 
+export const ARRIVAL_FILM_GESTURES = [
+  "arriveFilmStart",
+  "arriveFilmEnd",
+  "arriveFilmSound",
+  "arriveFilmStill",
+] as const;
+
 /** `arriveSkip` : la descente passée d'un toucher ; puis chaque pas, à chacune de ses allures. */
 export const ARRIVAL_GESTURES = [
   "arriveSkip",
+  ...ARRIVAL_FILM_GESTURES,
   ...ARRIVAL_STEPS.flatMap(
     (step) =>
       [

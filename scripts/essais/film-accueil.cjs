@@ -1,0 +1,332 @@
+const fs = require("node:fs");
+const path = require("node:path");
+const { open, sleep } = require("../video/navigateur.cjs");
+const { load } = require("./partie.cjs");
+
+const BASE = process.argv[2] ?? "http://127.0.0.1:5173";
+const OUT = process.argv[3] ?? null;
+const PORT = Number(process.argv[4] ?? 9391);
+
+const SIZES = [
+  [320, 568],
+  [375, 667],
+  [375, 812],
+  [667, 375],
+  [812, 375],
+  [768, 1024],
+  [1280, 800],
+];
+const MOMENTS = [
+  ["etape-heros", 24],
+  ["titre-gratuit", 39.5],
+  ["titre-nuits", 46.5],
+  ["titre-collection", 50],
+  ["titre-apex", 54],
+  ["titre-autres", 61],
+];
+
+const seen = `(() => {
+  const at = (selector) => {
+    const element = document.querySelector(selector);
+    if (element === null) return null;
+    const box = element.getBoundingClientRect();
+    return [box.left, box.top, box.right, box.bottom].map(Math.round);
+  };
+  const video = document.querySelector(".film video");
+  return {
+    still: document.querySelector(".film.is-still") !== null,
+    go: at(".film-go"),
+    stake: at(".film-stake"),
+    sound: at(".film-sound"),
+    step: at(".film-step.is-lit .film-step-text"),
+    title: at(".film-title.is-lit"),
+    lines: [...document.querySelectorAll(".film-title.is-lit span")].map((line) => {
+      const range = document.createRange();
+      range.selectNodeContents(line);
+      return Math.round(range.getBoundingClientRect().width);
+    }),
+    room: document.querySelector(".film-screen")?.clientWidth ?? 0,
+    list: at(".film-pitch .film-steps"),
+    goal: at(".film-pitch .film-goal"),
+    scrolls: (() => {
+      const box = document.querySelector(".arrival");
+      return box !== null && box.scrollHeight > box.clientHeight;
+    })(),
+    video: video && {
+      at: video.currentTime,
+      paused: video.paused,
+      muted: video.muted,
+      src: video.getAttribute("src"),
+    },
+    focus: document.activeElement?.dataset.testid ?? null,
+  };
+})()`;
+
+const meets = (a, b) =>
+  a !== null && b !== null && a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
+
+function layoutProblems(shown, width, height) {
+  const problems = [];
+  const { go } = shown;
+  if (go === null || go[1] < 0 || go[3] > height || go[0] < 0 || go[2] > width)
+    problems.push("le bouton n'est pas tout entier à l'écran");
+  if (go !== null && go[3] - go[1] < 44) problems.push("le bouton fait moins de 44 px");
+  if (shown.scrolls) problems.push("la page défile");
+  const boxes = ["go", "stake", "sound", "step", "title", "list", "goal"];
+  for (const [index, one] of boxes.entries())
+    for (const other of boxes.slice(index + 1))
+      if (meets(shown[one], shown[other])) problems.push(`${one} touche ${other}`);
+  for (const wide of shown.lines)
+    if (wide > shown.room) problems.push(`un titre de ${wide} px pour ${shown.room} px`);
+  return problems;
+}
+
+async function until(page, test, limit) {
+  const start = Date.now();
+  while (Date.now() - start < limit) {
+    const shown = await page.evaluate(seen);
+    if (test(shown)) return shown;
+    await sleep(100);
+  }
+  return null;
+}
+
+const playing = (shown) => shown.video !== null && shown.video.at > 0;
+
+async function arrive(
+  browser,
+  { width, height, lang = "fr", still = false, before = "", network },
+) {
+  const small = Math.min(width, height) < 600;
+  const page = await browser.page({ width, height, scale: small ? 2 : 1, mobile: small });
+  if (still)
+    await page.call("Emulation.setEmulatedMedia", {
+      features: [{ name: "prefers-reduced-motion", value: "reduce" }],
+    });
+  await page.call("Network.enable");
+  if (network !== undefined) await network(page);
+  await page.before(
+    `performance.setResourceTimingBufferSize(5000); localStorage.clear(); localStorage.setItem("o27.langue", "${lang}"); ${before}`,
+  );
+  await load(page, `${BASE}/?vitesse=60`);
+  if ((await until(page, (shown) => shown.go !== null, 8000)) === null)
+    throw new Error("l'arrivée ne paraît pas");
+  return page;
+}
+
+async function keep(page, name) {
+  if (OUT !== null) fs.writeFileSync(path.join(OUT, `${name}.jpg`), await page.shot(88));
+}
+
+const seek = (at) => `new Promise((done) => {
+  const video = document.querySelector(".film video");
+  video.addEventListener("seeked", () => done(true), { once: true });
+  video.currentTime = ${String(at)};
+})`;
+
+const blockFilm = (page) => page.call("Network.setBlockedURLs", { urls: ["*/film/*.mp4"] });
+
+const holdFilm = (page) =>
+  page.call("Fetch.enable", { patterns: [{ urlPattern: "*/film/*.mp4" }] });
+
+async function looks(browser, report) {
+  for (const lang of ["fr", "en"])
+    for (const [width, height] of SIZES) {
+      const name = `${width}x${height}-${lang}`;
+      const page = await arrive(browser, { width, height, lang });
+      if ((await until(page, playing, 8000)) === null) report(name, ["le film ne part pas"]);
+      else
+        for (const [moment, at] of MOMENTS) {
+          await page.evaluate(seek(at));
+          await sleep(500);
+          const shown = await page.evaluate(seen);
+          const problems = layoutProblems(shown, width, height);
+          if (shown.step === null && shown.title === null) problems.push("aucun texte");
+          report(`${name} ${moment}`, problems);
+          await keep(page, `${moment}-${name}`);
+        }
+      await page.close();
+
+      const wait = await arrive(browser, { width, height, lang, network: holdFilm });
+      await sleep(600);
+      report(`${name} attente`, layoutProblems(await wait.evaluate(seen), width, height));
+      await keep(wait, `attente-${name}`);
+      await wait.close();
+
+      const fixed = await arrive(browser, { width, height, lang, still: true });
+      await sleep(600);
+      const shown = await fixed.evaluate(seen);
+      const problems = layoutProblems(shown, width, height);
+      if (!shown.still || shown.list === null) problems.push("pas de page sans film");
+      report(`${name} sans film`, problems);
+      await keep(fixed, `sans-film-${name}`);
+      await fixed.close();
+    }
+}
+
+const PHONE = { width: 375, height: 812 };
+
+async function leaves(page) {
+  await page.tap('[data-testid="arrival-descend"]');
+  await sleep(300);
+  return page.evaluate(`document.querySelector(".film, .arrival-scene.is-film") === null`);
+}
+
+const TAB = { key: "Tab", code: "Tab", windowsVirtualKeyCode: 9 };
+
+async function falls(browser, report, name, options, { limit, asked, onSound = false }) {
+  const page = await arrive(browser, {
+    ...PHONE,
+    ...options,
+    before: `${options.before ?? ""};
+      new PerformanceObserver((list) => {
+        for (const entry of list.getEntries())
+          if (entry.name.endsWith(".mp4")) window.filmAsked = true;
+      }).observe({ type: "resource", buffered: true });`,
+  });
+  if (onSound) await page.press(TAB);
+  const start = Date.now();
+  const shown = await until(page, (now) => now.still, limit);
+  const problems = [];
+  if (shown === null) problems.push("la page sans film ne paraît pas");
+  else {
+    if (shown.go === null || shown.list === null) problems.push("il manque le bouton ou la liste");
+    if (shown.focus !== "arrival-descend") problems.push("le focus est perdu");
+    const wasAsked = (await page.evaluate("window.filmAsked === true")) === true;
+    if (asked === false && wasAsked) problems.push("le film a été demandé");
+    if (!(await leaves(page))) problems.push("le bouton ne mène pas à la suite");
+  }
+  report(`${name} (${((Date.now() - start) / 1000).toFixed(1)} s)`, problems);
+  await page.close();
+}
+
+const saver = (value) =>
+  `Object.defineProperty(navigator, "connection", { value: ${JSON.stringify(value)} })`;
+const refusing = `HTMLMediaElement.prototype.play = function () {
+  return Promise.reject(new DOMException("non", "NotAllowedError"));
+}`;
+
+async function failures(browser, report) {
+  const quick = { limit: 1500, asked: false };
+  await falls(browser, report, "moins d'animations", { still: true }, quick);
+  await falls(browser, report, "données économisées", { before: saver({ saveData: true }) }, quick);
+  await falls(browser, report, "réseau 3g", { before: saver({ effectiveType: "3g" }) }, quick);
+  await falls(browser, report, "lecture refusée", { before: refusing }, { limit: 4000 });
+  await falls(browser, report, "film absent", { network: blockFilm }, { limit: 4000 });
+  await falls(
+    browser,
+    report,
+    "film qui n'arrive jamais",
+    { network: holdFilm },
+    { limit: 11_000, onSound: true },
+  );
+}
+
+const speed = (page, offline) =>
+  page.call("Network.emulateNetworkConditions", {
+    offline,
+    latency: 5,
+    downloadThroughput: 1_500_000,
+    uploadThroughput: 1_500_000,
+  });
+
+async function cutMidway(browser, report) {
+  const page = await arrive(browser, { ...PHONE, network: (one) => speed(one, false) });
+  const started = await until(page, playing, 12_000);
+  await speed(page, true);
+  const start = Date.now();
+  let last = 0;
+  const shown = await until(
+    page,
+    (now) => {
+      last = Math.max(last, now.video?.at ?? 0);
+      return now.still;
+    },
+    75_000,
+  );
+  const problems = [];
+  if (started === null) problems.push("le film ne part pas");
+  if (shown === null) problems.push("la page sans film ne paraît pas");
+  const waited = ((Date.now() - start) / 1000).toFixed(1);
+  report(
+    `réseau coupé en route (lu jusqu'à ${last.toFixed(1)} s, remplacé en ${waited} s)`,
+    problems,
+  );
+  if (shown !== null) await keep(page, "coupe-en-route-375x812-fr");
+  await page.close();
+}
+
+const hide = (hidden) => `(() => {
+  Object.defineProperty(document, "hidden", { value: ${String(hidden)}, configurable: true });
+  document.dispatchEvent(new Event("visibilitychange"));
+})()`;
+
+const asked = (part) => `performance.getEntriesByType("resource").some((entry) =>
+  entry.name.includes("${part}"))`;
+
+async function living(browser, report) {
+  const page = await arrive(browser, {
+    ...PHONE,
+    before: `const play = HTMLMediaElement.prototype.play;
+      HTMLMediaElement.prototype.play = function () { window.film = this; return play.call(this); };`,
+  });
+  const problems = [];
+  const check = (ok, text) => {
+    if (!ok) problems.push(text);
+  };
+  const first = await until(page, playing, 8000);
+  check(first?.video.muted === true, "le film ne part pas muet");
+  check(first?.focus === "arrival-descend", "le focus n'est pas sur le bouton");
+
+  await page.press(TAB);
+  check((await page.evaluate(seen)).focus === "arrival-sound", "Tab ne mène pas au son");
+  await keep(page, "clavier-sur-le-son-375x812-fr");
+  await page.press({ key: " ", code: "Space", text: " ", windowsVirtualKeyCode: 32 });
+  await sleep(300);
+  const heard = await page.evaluate(seen);
+  check(heard.video?.muted === false, "la barre d'espace ne met pas le son");
+  await keep(page, "son-mis-375x812-fr");
+
+  await page.evaluate(hide(true));
+  await sleep(200);
+  const away = (await page.evaluate(seen)).video;
+  check(away?.paused === true, "onglet caché, le film continue");
+  await page.evaluate(hide(false));
+  await sleep(600);
+  const back = (await page.evaluate(seen)).video;
+  check(back?.paused === false && back.at > away.at, "au retour, le film ne reprend pas");
+
+  await page.evaluate(seek(62.2));
+  await sleep(2500);
+  const again = await page.evaluate(seen);
+  check(again.video !== null && again.video.at < 5, "le film ne recommence pas");
+  check(await page.evaluate(asked("/film/arrivee-")), "la mesure des demandes ne voit pas le film");
+  check(!(await page.evaluate(asked("/musique/"))), "la musique du jeu part pendant le film");
+  check(await leaves(page), "le bouton ne mène pas à la suite");
+  await sleep(1500);
+  check(await page.evaluate(asked("/musique/")), "la musique du jeu ne revient pas après le film");
+  const gone = await page.evaluate(
+    `({ src: window.film.getAttribute("src"), paused: window.film.paused })`,
+  );
+  check(gone.src === null && gone.paused, "la vidéo n'est pas rendue");
+  report("vie du film : muet, clavier, son, onglet caché, boucle, départ", problems);
+  await page.close();
+}
+
+(async () => {
+  const browser = await open(PORT);
+  let failed = 0;
+  const report = (name, problems) => {
+    if (problems.length > 0) failed += 1;
+    console.log(`${problems.length === 0 ? "✓" : "✗"} ${name} ${problems.join(" ; ")}`);
+  };
+  try {
+    await living(browser, report);
+    await failures(browser, report);
+    await cutMidway(browser, report);
+    if (process.argv[5] !== "sans-tailles") await looks(browser, report);
+  } finally {
+    await browser.close();
+  }
+  process.exitCode = failed === 0 ? 0 : 1;
+})();

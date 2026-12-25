@@ -1,4 +1,3 @@
-import { ZONE_COUNT } from "@o27/core";
 import { describe, expect, it } from "vitest";
 import { ARRIVAL_SCENES, descentStops, sceneBar } from "../game/arrivalScreen";
 import { waterToken } from "../game/tokens";
@@ -53,8 +52,7 @@ describe("la barre du navigateur a la couleur du haut du jeu (G-27)", () => {
   });
 
   it("à l'arrivée, l'écran et la barre ont l'eau de la zone, un jeton qui existe", () => {
-    // L'objectif est sur la terre ferme, la naissance tout au fond.
-    expect(sceneBar("apex")).toBe(waterToken(ZONE_COUNT));
+    expect(sceneBar("film")).toBe(waterToken(0));
     expect(sceneBar("birth")).toBe(waterToken(0));
     for (const scene of ARRIVAL_SCENES) {
       const bar = sceneBar(scene);

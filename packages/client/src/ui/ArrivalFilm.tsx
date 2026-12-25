@@ -1,0 +1,192 @@
+import { BALANCE } from "@o27/data";
+import { useEffect, useMemo, useRef, useState } from "react";
+import type { CSSProperties, RefObject } from "react";
+import {
+  FILM_FILES,
+  FILM_HEIGHT,
+  FILM_WIDTH,
+  filmGoal,
+  filmPromises,
+  filmStepAt,
+  filmSteps,
+  filmTitleAt,
+} from "../game/arrivalFilm";
+import { emphasisParts } from "../game/emphasis";
+import { FILM_START, FILM_STILL, runFilm } from "../game/filmPlayer";
+import type { FilmControl, FilmShown } from "../game/filmPlayer";
+import { filmFits, filmStage } from "../game/filmStage";
+import { noteGesture } from "../game/gestures";
+import { holdMusic } from "../game/musicHold";
+import { fillText, formatCount, translate } from "../game/text";
+import type { Lang } from "../game/text";
+import { GlyphButton } from "./GlyphButton";
+import { LineIcon } from "./LineIcon";
+import "./ArrivalFilm.css";
+
+interface Props {
+  readonly lang: Lang;
+  readonly titleId: string;
+  readonly onDescend: () => void;
+}
+
+function useFilm() {
+  const video = useRef<HTMLVideoElement>(null);
+  const control = useRef<FilmControl | null>(null);
+  const [shown, setShown] = useState<FilmShown>(() => (filmFits() ? FILM_START : FILM_STILL));
+  useEffect(() => {
+    if (video.current === null) {
+      noteGesture("arriveFilmStill");
+      return undefined;
+    }
+    const film = runFilm(video.current, filmStage(setShown));
+    control.current = film;
+    return film.stop;
+  }, []);
+  useEffect(() => (shown.still ? undefined : holdMusic()), [shown.still]);
+  return { video, control, shown };
+}
+
+export function ArrivalFilm({ lang, titleId, onDescend }: Props) {
+  const { video, control, shown } = useFilm();
+  const page = useRef<HTMLDivElement>(null);
+  const go = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (shown.still && page.current?.contains(document.activeElement) !== true) go.current?.focus();
+  }, [shown.still]);
+  return (
+    <div ref={page} className={shown.still ? "film is-still" : "film"} data-testid="arrival-film">
+      {shown.still ? <FilmPicture /> : <FilmScreen lang={lang} video={video} shown={shown} />}
+      <div className="film-words">
+        <FilmPitch lang={lang} titleId={titleId} still={shown.still} />
+        {!shown.still && <FilmStep lang={lang} shown={shown} />}
+        <p className="film-stake" data-testid="arrival-pitch">
+          {emphasisParts(
+            fillText(translate(lang, "arrival.pitchStrongest"), {
+              n: formatCount(BALANCE.world.organisms, lang),
+            }),
+          ).map((part, index) =>
+            part.strong ? <strong key={index}>{part.text}</strong> : part.text,
+          )}
+        </p>
+        <button
+          ref={go}
+          type="button"
+          className="button film-go"
+          data-testid="arrival-descend"
+          data-arrival-go=""
+          onClick={onDescend}
+        >
+          {translate(lang, "arrival.descend")}
+        </button>
+      </div>
+      {!shown.still && (
+        <GlyphButton
+          name={translate(lang, "sound.toggle")}
+          className="glyph-round film-sound"
+          testId="arrival-sound"
+          pressed={shown.sound}
+          onClick={() => {
+            control.current?.toggleSound();
+          }}
+        >
+          <LineIcon name={shown.sound ? "sound" : "mute"} />
+        </GlyphButton>
+      )}
+    </div>
+  );
+}
+
+function FilmPicture() {
+  const [lost, setLost] = useState(false);
+  return (
+    <div className="film-screen">
+      <img
+        className="film-picture"
+        src={lost ? FILM_FILES.wait : FILM_FILES.still}
+        alt=""
+        width={FILM_WIDTH}
+        height={FILM_HEIGHT}
+        onError={() => {
+          setLost(true);
+        }}
+      />
+    </div>
+  );
+}
+
+function FilmScreen(props: {
+  readonly lang: Lang;
+  readonly video: RefObject<HTMLVideoElement | null>;
+  readonly shown: FilmShown;
+}) {
+  const { lang, shown } = props;
+  const lines = useMemo(() => filmTitleAt(lang, shown.moment), [lang, shown.moment]);
+  const lit = shown.lit && lines.length > 0;
+  return (
+    <div className="film-screen" aria-hidden="true">
+      <video
+        ref={props.video}
+        className="film-picture"
+        poster={FILM_FILES.wait}
+        width={FILM_WIDTH}
+        height={FILM_HEIGHT}
+        preload="auto"
+        tabIndex={-1}
+        muted
+        loop
+        playsInline
+        disablePictureInPicture
+        disableRemotePlayback
+      />
+      <p className={lit ? "film-title is-lit" : "film-title"} data-testid="film-title">
+        {lines.map((line) => (
+          <span key={line.text} style={{ "--film-size": line.size } as CSSProperties}>
+            {line.text}
+          </span>
+        ))}
+      </p>
+    </div>
+  );
+}
+
+function FilmStep({ lang, shown }: { readonly lang: Lang; readonly shown: FilmShown }) {
+  const step = useMemo(() => filmStepAt(lang, shown.moment), [lang, shown.moment]);
+  return (
+    <p
+      className={shown.lit && step !== null ? "film-step is-lit" : "film-step"}
+      aria-hidden="true"
+      data-testid="film-step"
+    >
+      <span className="film-rank">{step?.rank}</span>
+      <span className="film-step-text">{step?.text}</span>
+    </p>
+  );
+}
+
+function FilmPitch(props: {
+  readonly lang: Lang;
+  readonly titleId: string;
+  readonly still: boolean;
+}) {
+  const { lang, still } = props;
+  return (
+    <div className={still ? "film-pitch" : "voice-only"} data-testid="film-pitch">
+      <ol className="film-steps">
+        {filmSteps(lang).map((step, index) => (
+          <li key={step.text}>
+            <span className="film-rank" aria-hidden="true">
+              {index + 1}
+            </span>
+            {step.text}
+          </li>
+        ))}
+      </ol>
+      <p className="voice-only">{filmPromises(lang).join(", ")}</p>
+      <h1 className="film-goal" id={props.titleId}>
+        {filmGoal(lang).map((line) => (
+          <span key={line}>{`${line} `}</span>
+        ))}
+      </h1>
+    </div>
+  );
+}

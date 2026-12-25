@@ -1,39 +1,20 @@
-import { BALANCE } from "@o27/data";
 import type { PigmentId, TextKey } from "@o27/data";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import { screenGesture } from "../game/arrival";
-import {
-  GOAL_WORDS,
-  depthText,
-  descentStops,
-  goalFacts,
-  sceneBar,
-  slideEnded,
-} from "../game/arrivalScreen";
+import { depthText, descentStops, sceneBar, slideEnded } from "../game/arrivalScreen";
 import type { ArrivalScene, DescentSlide } from "../game/arrivalScreen";
-import { ARRIVAL_APEX } from "../game/apexFigure";
-import { emphasisParts } from "../game/emphasis";
 import { useBrowserBar } from "../game/browserBar";
-import { factIcons, legendOf } from "../game/facts";
 import { noteGesture } from "../game/gestures";
 import { reducedMotion } from "../game/motion";
 import { washColor } from "../game/pigment";
-import { fillText, formatCount, translate } from "../game/text";
+import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { waterToken } from "../game/tokens";
-import { useLegend } from "../game/useLegend";
+import { ArrivalFilm } from "./ArrivalFilm";
 import { Dialog } from "./Dialog";
-import { FactView } from "./FactView";
-import { IconLegend, LegendButton } from "./IconLegend";
 import { PigmentPicker } from "./PigmentPicker";
 import "./Arrival.css";
-
-const PITCH = [
-  "arrival.pitchStrongest",
-  "arrival.pitchAbyss",
-  "arrival.pitchTalent",
-] as const satisfies readonly TextKey[];
 
 interface Props {
   readonly lang: Lang;
@@ -47,12 +28,11 @@ interface Props {
 
 /**
  * L'arrivée (lot 5 de la refonte v3, ADR 0147) : la première chose que voit une partie neuve.
- * D'abord l'objectif, tout en haut, devant un APEX sur la terre ferme ; puis la descente, zone
- * après zone, jusqu'à la cellule, tout en bas ; enfin la naissance, la teinte et « Naître ». Un
- * écran, une idée ; un geste suffit à chacun. Elle remplace la page de titre (ADR 0075).
+ * D'abord le film (ADR 0184) ; puis la descente, zone après zone, jusqu'à la cellule, tout en
+ * bas ; enfin la naissance, la teinte et « Naître ». Un écran, une idée ; un geste suffit. Elle remplace la page de titre (ADR 0075).
  */
 export function Arrival({ lang, suggested, onBorn, clock }: Props) {
-  const [scene, setScene] = useState<ArrivalScene>("apex");
+  const [scene, setScene] = useState<ArrivalScene>("film");
   const [shownAt] = useState(clock);
   const since = useRef(shownAt);
   // Le geste d'un écran, selon le temps qu'il est resté affiché (C-17).
@@ -76,8 +56,8 @@ export function Arrival({ lang, suggested, onBorn, clock }: Props) {
           style={water === null ? undefined : ({ "--cut-field": `var(${water})` } as CSSProperties)}
           data-scene={scene}
         >
-          {scene === "apex" && (
-            <Goal
+          {scene === "film" && (
+            <ArrivalFilm
               lang={lang}
               titleId={titleId}
               onDescend={() => {
@@ -112,59 +92,6 @@ export function Arrival({ lang, suggested, onBorn, clock }: Props) {
         </div>
       )}
     </Dialog>
-  );
-}
-
-/** L'objectif, tout en haut : l'APEX, sortir de l'eau, en icônes et en chiffres (G-60). */
-function Goal(props: { lang: Lang; titleId: string; onDescend: () => void }) {
-  const { lang } = props;
-  const t = (key: TextKey): string => translate(lang, key);
-  const legend = useLegend("legendArrival");
-  const facts = useMemo(() => goalFacts(lang), [lang]);
-  const places = formatCount(BALANCE.world.organisms, lang);
-  // La légende ne se calcule qu'ouverte (F-16).
-  const entries = legend.open ? legendOf(lang, factIcons(facts), t, GOAL_WORDS) : [];
-  return (
-    <>
-      <p className="arrival-kicker">{t("cut.goal")}</p>
-      <img
-        className="arrival-apex"
-        src={ARRIVAL_APEX.src}
-        srcSet={ARRIVAL_APEX.srcSet}
-        sizes={ARRIVAL_APEX.sizes}
-        alt={t("arrival.apexAlt")}
-        width="320"
-        height="200"
-      />
-      <h1 className="arrival-title" id={props.titleId}>
-        {t("cut.goalTitle")}
-      </h1>
-      <p className="arrival-facts" data-testid="arrival-facts">
-        {facts.map((fact) => (
-          <FactView key={fact.label} fact={fact} />
-        ))}
-        <LegendButton legend={legend} label={t("legend.open")} />
-      </p>
-      <IconLegend legend={legend} label={t("legend.title")} entries={entries} />
-      <div className="arrival-pitch" data-testid="arrival-pitch">
-        {PITCH.map((key) => (
-          <p key={key} className="arrival-pitch-line">
-            {emphasisParts(fillText(t(key), { n: places })).map((part, index) =>
-              part.strong ? <strong key={index}>{part.text}</strong> : part.text,
-            )}
-          </p>
-        ))}
-      </div>
-      <button
-        type="button"
-        className="button"
-        data-testid="arrival-descend"
-        data-arrival-go=""
-        onClick={props.onDescend}
-      >
-        {t("arrival.descend")}
-      </button>
-    </>
   );
 }
 

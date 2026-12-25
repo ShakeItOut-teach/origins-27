@@ -26,17 +26,16 @@
   text-align: center;
 }
 
-/* L'eau de l'écran, posée par Arrival.tsx (`sceneBar`), celle que prend la barre du navigateur :
-   la terre ferme pour l'objectif, l'eau la plus profonde pour la naissance. */
 .arrival-scene {
   background: var(--cut-field);
 }
 
+.arrival-scene.is-film,
 .arrival-scene.is-descent {
   padding: 0;
 }
 
-.arrival-scene > * {
+.arrival-scene.is-birth > * {
   max-width: 440px;
 }
 
@@ -54,78 +53,11 @@
   text-transform: uppercase;
 }
 
-.arrival-apex {
-  display: block;
-  width: min(80vw, 320px);
-  height: auto;
-}
-
-@media (min-width: 768px) {
-  .arrival-apex {
-    width: 440px;
-  }
-}
-
-@media (max-height: 719px) {
-  .arrival-scene.is-apex {
-    gap: var(--space-3);
-    padding-block: max(var(--space-4), env(safe-area-inset-top))
-      max(var(--space-4), env(safe-area-inset-bottom));
-  }
-
-  .arrival-apex {
-    max-width: max(8rem, calc((100dvh - 29rem) * 1.6));
-  }
-}
-
-.arrival-title {
-  margin: 0;
-  font-family: var(--font-title);
-  font-size: var(--font-size-6);
-  font-weight: 600;
-  line-height: 1.1;
-}
-
-.arrival-facts {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-4);
-  margin: 0;
-}
-
-/* La légende du « ? » se lit comme partout : alignée à gauche, sur toute la largeur. */
-.arrival-scene .legend {
-  width: 100%;
-  text-align: left;
-}
-
-.arrival-pitch {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-}
-
-.arrival-pitch-line {
-  margin: 0;
-  color: var(--text-soft);
-  font-size: var(--font-size-3);
-  line-height: 1.35;
-  text-wrap: balance;
-}
-
-.arrival-pitch-line:first-child {
-  color: var(--text);
-  font-size: var(--font-size-4);
-}
-
 /* La descente : un toucher la passe. Les eaux glissent d'un palier à l'autre. */
 .arrival-descent {
   position: fixed;
   inset: 0;
   display: block;
-  max-width: none;
   overflow: hidden;
   padding: 0;
   border: 0;
