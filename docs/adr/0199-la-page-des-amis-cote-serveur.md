@@ -111,8 +111,7 @@ inconnu. La migration passe avant le serveur ; un serveur d'avant ne voit pas la
 **Le SQL n'a pas tourné sur le poste qui l'a écrit**, faute de base : la CI est la première à le jouer.
 
 Fichier de la barrière touché (C-02) : `docs/regles/dette.json`, seulement pour y noter les lignes de commentaire retirées de
-`packages/server/src/router.ts`, fausses ou incomplètes depuis ce
-changement.
+`packages/server/src/router.ts` et de `packages/data/src/requests.ts`, fausses ou incomplètes depuis ce changement.
 
 **Mesure** (C-17) : les codes donnés et les amitiés finies se comptent dans la branche 8 (`amis-page`), la première qui les offre à
 l'écran (conception, 9.4).

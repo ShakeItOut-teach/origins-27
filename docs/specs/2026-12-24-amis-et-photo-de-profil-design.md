@@ -503,7 +503,7 @@ Cinq, pour les amis seulement : la photo n'en a plus besoin (7.6). Toutes : RLS 
 | ordre `reinforceAlly`                    | inchangé                                                            | la même                      | accepte un ami en plus d'un allié                                    |
 | ordre `choosePortrait`                   | `figure`, `water`, `outline` : des mots de listes fermées de `data` | la même                      | change son portrait ; refusé si ce n'est pas gagné                   |
 
-- `ami` est **à côté** de `info`, pas dedans : `VisitInfoSchema` est strict (`data/src/requests.ts:30-38`), un
+- `ami` est **à côté** de `info`, pas dedans : `VisitInfoSchema` est strict (`data/src/requests.ts`), un
   serveur d'avant laisserait tout `info` de côté. À côté, il l'ignore.
 - **La réponse de `/etat` porte l'avertissement** (5.2), à côté de `sanction` : les places des amis pour qui le prochain
   pillage ferait partir la détection. La base les calcule avec la condition même d'`amis_pillages` (partie 8, triche 4), et

@@ -1082,7 +1082,7 @@
       "packages/data/src/progression.test.ts": 2,
       "packages/data/src/progression.ts": 34,
       "packages/data/src/report-ids.ts": 8,
-      "packages/data/src/requests.ts": 17,
+      "packages/data/src/requests.ts": 13,
       "packages/data/src/rivals.test.ts": 1,
       "packages/data/src/rivals.ts": 75,
       "packages/data/src/schema.ts": 178,

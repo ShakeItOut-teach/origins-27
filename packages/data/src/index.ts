@@ -67,9 +67,8 @@ export {
   FRIEND_CODE_SIGNS,
   FriendCodeSchema,
   FriendRulesSchema,
-  FriendsRequestSchema,
 } from "./friends";
-export type { FriendArrival, FriendArrivalGesture, FriendRules, FriendsRequest } from "./friends";
+export type { FriendArrival, FriendArrivalGesture, FriendRules } from "./friends";
 export {
   GESTURE_KEEP_DAYS,
   GESTURE_MAX,
