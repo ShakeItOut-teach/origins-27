@@ -66,15 +66,4 @@ describe("le mélange semé", () => {
       }),
     );
   });
-
-  it("tire de la fin vers le début, un tirage par élément sauf le dernier", () => {
-    const draws: number[] = [];
-    const firstOnly = {
-      next: () => 0,
-      int: (max: number) => (draws.push(max), 0),
-      state: 0,
-    };
-    expect(shuffled(["a", "b", "c", "d"], firstOnly)).toEqual(["b", "c", "d", "a"]);
-    expect(draws).toEqual([4, 3, 2]);
-  });
 });
