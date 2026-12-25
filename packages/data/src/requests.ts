@@ -1,8 +1,7 @@
-/**
- * Les demandes au serveur qui ne sont pas des ordres de jeu : la discussion d'alliance, la
- * visite, l'avis d'un joueur. Validées comme le reste (règle B-02).
- */
 import { z } from "zod";
+import { FriendCodeSchema } from "./friends";
+
+const RowNumberSchema = z.number().int().positive().max(Number.MAX_SAFE_INTEGER);
 
 /**
  * Une demande à la discussion d'alliance : écrire (`texte`), signaler un message (`signaler`),
@@ -11,13 +10,21 @@ import { z } from "zod";
  */
 export const ChatRequestSchema = z.union([
   z.strictObject({ texte: z.string().max(4000) }),
-  z.strictObject({ signaler: z.number().int().positive().max(Number.MAX_SAFE_INTEGER) }),
-  z.strictObject({ masquer: z.number().int().positive().max(Number.MAX_SAFE_INTEGER) }),
+  z.strictObject({ signaler: RowNumberSchema }),
+  z.strictObject({ masquer: RowNumberSchema }),
   z.strictObject({ demasquer: z.number().int().min(0).max(100_000) }),
-  z.strictObject({ retirer: z.number().int().positive().max(Number.MAX_SAFE_INTEGER) }),
+  z.strictObject({ retirer: RowNumberSchema }),
   z.strictObject({}),
 ]);
 export type ChatRequest = z.infer<typeof ChatRequestSchema>;
+
+export const FriendsRequestSchema = z.union([
+  z.strictObject({ regarder: FriendCodeSchema }),
+  z.strictObject({ finir: RowNumberSchema }),
+  z.strictObject({ vues: RowNumberSchema }),
+  z.strictObject({}),
+]);
+export type FriendsRequest = z.infer<typeof FriendsRequestSchema>;
 
 /** Les sortes d'appareil que la mesure d'audience distingue. */
 export const DEVICE_KINDS = ["phone", "tablet", "desktop"] as const;

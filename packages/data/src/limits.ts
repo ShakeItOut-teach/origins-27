@@ -28,6 +28,7 @@ export const SERVER_ROUTES = [
   "notifications",
   "tournoi",
   "demenagement",
+  "amis",
 ] as const;
 export type ServerRoute = (typeof SERVER_ROUTES)[number];
 
@@ -66,6 +67,7 @@ const LIMITS = {
   // Le déménagement vers la nouvelle adresse du jeu (ADR 0132) : une fois par appareil, et un
   // nouvel essai de temps en temps ; quelques demandes par minute suffisent largement.
   demenagement: { max: 10, windowSeconds: MINUTE },
+  amis: { max: 30, windowSeconds: MINUTE },
 } satisfies Record<ServerRoute, RateLimit>;
 
 export const RATE_LIMITS: Readonly<Record<ServerRoute, RateLimit>> = z

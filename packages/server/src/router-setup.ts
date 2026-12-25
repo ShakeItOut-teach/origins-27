@@ -83,6 +83,7 @@ function answerTheRest(db: FakeDb, worlds: ReadonlyMap<string, number>): void {
   db.answer("effacer_saisons_finies", () => 0);
   db.answer("purger_signalements", () => 0);
   db.answer("purger_sanctions", () => 0);
+  db.answer("purger_nouvelles_ami", () => 0);
   db.answer("sanction_a_voir", () => null);
   db.answer("prendre_lot_a_figer", () => null);
   db.answer("ecrire_lot_fige", () => 0);

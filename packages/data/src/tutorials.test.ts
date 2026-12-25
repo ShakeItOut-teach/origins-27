@@ -14,10 +14,12 @@ import {
   fr,
   tutorialChapter,
 } from "./index";
+import type { UiElementId } from "./index";
 
 const french: Readonly<Record<string, string>> = fr;
 const english: Readonly<Record<string, string>> = en;
 const texts = [french, english];
+const WITHOUT_SCREEN_YET: ReadonlySet<UiElementId> = new Set(["friends"]);
 const words = (text: string): number => text.split(/\s+/).filter(Boolean).length;
 
 describe("les tutos", () => {
@@ -30,7 +32,7 @@ describe("les tutos", () => {
       expect(
         taught.filter((entry) => entry === element),
         `tuto pour ${element}`,
-      ).toHaveLength(1);
+      ).toHaveLength(WITHOUT_SCREEN_YET.has(element) ? 0 : 1);
     }
   });
 

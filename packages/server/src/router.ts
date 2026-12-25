@@ -1,22 +1,5 @@
 /**
  * La porte d'entrée du jeu : reconnaître le joueur, choisir le chemin, répondre.
- *   POST …/etat       → l'état à jour du joueur (le crée à sa première visite)
- *   POST …/ordre      → applique un ordre { orderId, order }
- *   POST …/reprendre  → après connexion à un compte, y amène la partie anonyme { ancien }
- *   POST …/avis       → garde l'avis du joueur { rating, text, lang }
- *   POST …/musee      → les planches du Muséum du joueur
- *   POST …/fils       → les fils d'alliance du joueur : attaques et espionnages de son banc
- *   POST …/discussion → la discussion de son banc : lire, écrire { texte }, signaler { signaler },
- *                       masquer { masquer }, démasquer { demasquer }, retirer { retirer }
- *   POST …/mutations  → la part des espèces qui ont choisi chaque mutation (QV-18)
- *   POST …/notifications → la clé du serveur, abonner ou désabonner un appareil (QV-20)
- *   POST …/podium     → le podium de la saison, après la fermeture
- *   POST …/tournoi    → le tournoi des APEX du monde du joueur, après la fermeture (ADR 0111)
- *   POST …/stats      → les statistiques du jeu, pour un gardien seulement
- *   POST …/triche     → les signalements de triche, pour un gardien seulement { ecarter }
- *   POST …/supprimer  → supprime le compte du joueur et tout ce qui est à lui { confirm }
- *   POST …/demenagement → emporter sa partie vers la nouvelle adresse du jeu (ADR 0132) :
- *                       { donner }, { prendre }, { reprendre }
  * La fonction Supabase ne fait que brancher la base et traduire la réponse en HTTP.
  *
  * Chaque chemin a sa limite de débit (règle B-08), prise dans la base juste après avoir reconnu
@@ -36,6 +19,7 @@ import { addressFrom, markOf } from "./mark";
 import type { Signer } from "./mark";
 import { handleFeedback } from "./community";
 import { friendsOf } from "./friends";
+import { friendNewsPurge, handleFriends } from "./friendsPage";
 import { playOrder, playPodium, playState, playTournament } from "./play";
 import type { PlayDeps } from "./play";
 import { handleMove } from "./move";
@@ -137,6 +121,12 @@ async function discuss(visit: Visit, season: Season): Promise<GameResponse> {
   }
 }
 
+async function showFriends(visit: Visit, season: Season): Promise<GameResponse> {
+  const { deps, playerId } = visit;
+  const { repo } = createSupabaseRepositories(deps.db, season.id, playerId, visit.crowd.forget);
+  return handleFriends({ ...deps, repo }, season.id, playerId, await visit.request.body());
+}
+
 /** Le jeu lui-même : l'état, les ordres, les avis. Une panne ici répond 500. */
 function playing(run: (game: PlayDeps, visit: Visit) => Promise<GameResponse>): Handler {
   return inSeason(async (visit, season) => {
@@ -172,11 +162,6 @@ function playing(run: (game: PlayDeps, visit: Visit) => Promise<GameResponse>): 
   });
 }
 
-/**
- * L'effacement, après la réponse, s'il est dû : les saisons finies, puis les signalements de
- * triche trop vieux (R-142c), puis les sanctions trop vieilles (R-142d). Chacun à son tour ;
- * une panne va au journal, le jeu continue.
- */
 function purgeLater(visit: Visit): void {
   const args = visit.purge.due();
   if (args === null) return;
@@ -194,6 +179,8 @@ function purgeLater(visit: Visit): void {
       .then(() => deps.db.rpc("purger_signalements", reportsPurge(deps.clock())))
       .then(report, fail)
       .then(() => deps.db.rpc("purger_sanctions", reportsPurge(deps.clock())))
+      .then(report, fail)
+      .then(() => deps.db.rpc("purger_nouvelles_ami", friendNewsPurge(deps.clock())))
       .then(report, fail),
   );
 }
@@ -229,6 +216,7 @@ const HANDLERS: Readonly<Record<ServerRoute, Handler>> = {
   sanction: async (v) => handleSanction(v.deps, v.playerId, await v.request.body()),
   fils: inSeason(readFeeds),
   discussion: inSeason(discuss),
+  amis: inSeason(showFriends),
   etat: playing(async (game, v) => {
     const reply = await playState(game, v.playerId, await v.request.body(), await visitMark(v));
     // Une visite lance aussi, après la réponse, l'effacement des saisons finies s'il est dû.
