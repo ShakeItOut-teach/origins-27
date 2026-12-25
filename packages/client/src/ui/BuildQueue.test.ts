@@ -4,6 +4,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { declared } from "../game/sheetRules";
+import { readSheet } from "../game/tokenSheet.fixture";
 import { BuildQueue } from "./BuildQueue";
 
 const paid = { sugar: 0, bricks: 0 };
@@ -21,17 +22,7 @@ const shown = (state: PlayerState, lang: "fr" | "en" = "fr"): string =>
 
 const seen = (markup: string): string => markup.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ");
 
-const node = globalThis as unknown as {
-  process: {
-    getBuiltinModule: (name: "node:fs") => {
-      readFileSync: (path: URL, encoding: "utf8") => string;
-    };
-  };
-};
-const sheet = (name: string): string =>
-  node.process
-    .getBuiltinModule("node:fs")
-    .readFileSync(new URL(`./${name}`, import.meta.url), "utf8");
+const sheet = (name: string): string => readSheet(`../ui/${name}`);
 
 describe("la file des chantiers, une rangée sous la lame (ADR 0179)", () => {
   it("n'existe pas quand rien n'attend", () => {
@@ -61,8 +52,8 @@ describe("la file des chantiers, une rangée sous la lame (ADR 0179)", () => {
   });
 
   it("aucune hauteur à elle : elle prend celle de la rangée, donc rien ne pousse la lame", () => {
-    expect(declared(sheet("BuildQueue.css"), ".queue-strip", "height")).toBe("100%");
-    expect(declared(sheet("BuildQueue.css"), ".queue-round", "height")).toBe("100%");
+    expect(declared(sheet("BuildQueue.css"), ".build-queue", "height")).toBe("100%");
+    expect(declared(sheet("BuildQueue.css"), ".build-queue-round", "height")).toBe("100%");
   });
 
   it("sur un petit écran, une icône qui se tait quitte aussi la légende du « ? » (G-60)", () => {
@@ -71,7 +62,7 @@ describe("la file des chantiers, une rangée sous la lame (ADR 0179)", () => {
       expect(quiet, name).toContain(icon);
       expect(quiet, name).toContain(`[data-legend="${line}"]`);
     };
-    together("BuildQueue.css", ".queue-strip:has(> :nth-child(5)) > .line-icon", "queue");
+    together("BuildQueue.css", ".build-queue:has(> :nth-child(5)) > .line-icon", "queue");
     together("NextStep.css", ".next-step .fact:has(.fact-level) .line-icon", "levelUp");
   });
 });

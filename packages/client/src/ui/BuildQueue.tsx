@@ -25,7 +25,7 @@ export function BuildQueue(props: {
       <button
         ref={trigger}
         type="button"
-        className="queue-strip"
+        className="build-queue"
         aria-haspopup="dialog"
         aria-label={queuedNames(state, lang)}
         data-testid="queue-open"
@@ -36,7 +36,7 @@ export function BuildQueue(props: {
       >
         <LineIcon name="queue" />
         {queue.map(({ organelle, toLevel }, rank) => (
-          <span key={rank} className="queue-round" data-testid="queue-round">
+          <span key={rank} className="build-queue-round" data-testid="queue-round">
             <img src={gravureUrl(organelle)} alt="" draggable={false} />
             <FactLevel level={toLevel} />
           </span>

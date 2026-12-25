@@ -1,4 +1,4 @@
-.queue-strip {
+.build-queue {
   display: flex;
   flex: none;
   align-items: center;
@@ -12,7 +12,7 @@
   cursor: pointer;
 }
 
-.queue-round {
+.build-queue-round {
   position: relative;
   flex: none;
   display: grid;
@@ -23,13 +23,13 @@
   background: var(--raised);
 }
 
-.queue-round img {
+.build-queue-round img {
   width: 40px;
   height: 40px;
   object-fit: contain;
 }
 
-.queue-round .fact-level {
+.build-queue-round .fact-level {
   position: absolute;
   right: calc(-1 * var(--space-1));
   bottom: calc(-1 * var(--space-1));
@@ -37,14 +37,14 @@
 }
 
 @media (max-width: 379px), (max-height: 659px) {
-  .queue-strip:has(> :nth-child(5)) > .line-icon,
-  .cell-stage:has(.queue-strip > :nth-child(5)):not(:has(> .slide-table)) [data-legend="queue"] {
+  .build-queue:has(> :nth-child(5)) > .line-icon,
+  .cell-stage:has(.build-queue > :nth-child(5)):not(:has(> .slide-table)) [data-legend="queue"] {
     display: none;
   }
 }
 
 @media (max-width: 359px) {
-  .queue-strip {
+  .build-queue {
     gap: var(--space-1);
   }
 }
