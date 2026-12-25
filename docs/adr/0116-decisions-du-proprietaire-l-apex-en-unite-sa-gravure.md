@@ -35,8 +35,10 @@ Ce qui n'est pas entre guillemets n'est pas de lui.
    une silhouette de cellule fille, aux tailles des cellules filles : 32 px dans une fiche, 24 px
    dans une liste, 20 px dans un texte (`game/apexUnit.ts`, `ui/ApexUnitIcon.tsx`). Le recadrage,
    la réduction et le retournement sont faits à l'avance, dans une vignette de 64 px par lignée
-   (`public/apex/icon/`, environ 2 Ko, `scripts/make-apex-icons.cjs`). Aucune silhouette gravée
-   n'est faite pour lui.
+   (`public/apex/icon/`, environ 2 Ko, `scripts/make-apex-icons.cjs`). La réduction se fait par moitiés
+   successives, puis à la taille voulue : une seule grande réduction perdrait le trait fin de la gravure
+   (`scripts/reduire-image.cjs`, partagé avec `scripts/make-small-gravures.cjs`). Aucune silhouette
+   gravée n'est faite pour lui.
 2. **Quand un APEX est dans l'armée, ses cellules filles sont deux fois plus petites** : 16, 12 et
    10 px au lieu de 32, 24 et 20 (`TroopIcon`, `small`). Leur rang garde son étiquette, chiffre à
    10 px ; plus large que la cellule réduite, elle se pose à côté d'elle, jamais dessus (proposé
