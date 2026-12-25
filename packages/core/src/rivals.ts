@@ -16,7 +16,7 @@ import { offenseAtDeparture } from "./battle-hero";
 import type { DefenseParts } from "./battle-hero";
 import { NO_PATHS, rivalPaths } from "./paths";
 import type { FoePaths } from "./paths";
-import { hasOrganism, isGuestPlace } from "./places";
+import { hasOrganism, isGuestPlace, slotOf } from "./places";
 import { anoxiaAt } from "./events";
 import { combatLossPercent, spared, takeLosses } from "./hunt";
 import {
@@ -205,12 +205,6 @@ export function nearRivals(state: PlayerState): readonly Rival[] {
   return reachableRivals(state).slice(0, BALANCE.rivals.count);
 }
 
-/** La place d'un identifiant de l'océan (« o:N ») ; `null` pour un voisin de la goutte. */
-function oceanSlot(id: string): number | null {
-  const ocean = /^o:(\d{1,4})$/.exec(id);
-  return ocean === null ? null : Number(ocean[1]);
-}
-
 /**
  * La teinte d'un rival sur la carte, et s'il est humain, d'après son identifiant ; `null` s'il
  * est inconnu. Les mêmes branches que `rivalName` : un humain à sa place, l'organisme de la
@@ -220,7 +214,7 @@ export function rivalFace(
   state: PlayerState,
   id: string,
 ): { readonly hue: number; readonly human: boolean } | null {
-  const slot = oceanSlot(id);
+  const slot = slotOf(id);
   if (slot !== null) {
     const human = humansBySlot(state).get(slot);
     if (human !== undefined) return { hue: human.hue, human: true };
@@ -233,13 +227,13 @@ export function rivalFace(
 }
 
 export function isPlayerId(state: PlayerState, id: string): boolean {
-  const slot = oceanSlot(id);
+  const slot = slotOf(id);
   return slot !== null && (isGuestPlace(slot) || humansBySlot(state).has(slot));
 }
 
 /** Le nom d'un organisme, d'après son identifiant ; vide s'il est inconnu. */
 export function rivalName(state: PlayerState, id: string): string {
-  const slot = oceanSlot(id);
+  const slot = slotOf(id);
   if (slot !== null) {
     const human = humansBySlot(state).get(slot);
     if (human !== undefined) return human.name;
