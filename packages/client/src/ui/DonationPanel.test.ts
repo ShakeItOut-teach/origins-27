@@ -56,6 +56,21 @@ describe("chaque feuille ne porte que son composant (F-09)", () => {
     expect(list).not.toMatch(/^\s*--panel-/m);
     expect(list).not.toMatch(/^\s*\.donation-/m);
   });
+
+  it("chaque composant importe la feuille qui définit ses classes", () => {
+    const sheets = ["DonationPanel", "DonationFigure"];
+    for (const part of ["AllianceTechs", "DonationDay", "DonationDeal", "DonationPanel"]) {
+      const code = readSheet(`../ui/${part}.tsx`);
+      const names = [...code.matchAll(/className="(donation-[a-z]+)/g)].map(([, name]) => name);
+      expect(names.length).toBeGreaterThan(0);
+      for (const name of names) {
+        const home = sheets.find((sheet) =>
+          new RegExp(`\\.${String(name)}(?:,| \\{)`).test(readSheet(`../ui/${sheet}.css`)),
+        );
+        expect(code, `${part} : ${String(name)}`).toContain(`import "./${String(home)}.css";`);
+      }
+    }
+  });
 });
 
 describe("ses mesures viennent de l'échelle", () => {

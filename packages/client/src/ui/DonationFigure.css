@@ -105,6 +105,15 @@
   opacity: 1;
 }
 
+.donation-deal {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  justify-content: space-between;
+  gap: 0 var(--space-2);
+  height: var(--panel-deal);
+  align-content: center;
+}
+
 @media (max-width: 399px) {
   .donation-day {
     column-gap: var(--space-1);
@@ -112,6 +121,12 @@
 
   .donation-day .donation-value {
     font-size: var(--font-size-2);
+  }
+}
+
+@media (max-width: 374px) {
+  .donation-deal {
+    column-gap: var(--space-1);
   }
 }
 

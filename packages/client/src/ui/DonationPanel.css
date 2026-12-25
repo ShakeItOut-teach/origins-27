@@ -184,15 +184,6 @@
   font-size: var(--font-size-3);
 }
 
-.donation-deal {
-  display: grid;
-  grid-template-columns: repeat(3, auto);
-  justify-content: space-between;
-  gap: 0 var(--space-2);
-  height: var(--panel-deal);
-  align-content: center;
-}
-
 .donation-go {
   width: 100%;
 }
@@ -226,12 +217,6 @@
   gap: var(--space-1) var(--space-3);
   margin-bottom: var(--space-2);
   color: var(--text);
-}
-
-@media (max-width: 374px) {
-  .donation-deal {
-    column-gap: var(--space-1);
-  }
 }
 
 @media (max-width: 359px) {
