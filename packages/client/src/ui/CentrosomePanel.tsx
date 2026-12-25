@@ -39,6 +39,7 @@ export function CentrosomePanel(props: Props) {
   const [touched, setTouched] = useState(false);
   const [asked, setAsked] = useState<Asked>(AS_OFFERED);
   const [queueOpen, setQueueOpen] = useState(false);
+  if (queueOpen && state.training === null) setQueueOpen(false);
   const fieldRef = useRef<HTMLInputElement>(null);
   const lines = useMemo(() => armyLines(state), [state]);
   const picked = pickedTroop(lines, chosen);
@@ -59,6 +60,7 @@ export function CentrosomePanel(props: Props) {
     sendAsked(state, troop, sent, onOrder);
     saveLastBirth(deviceShelf(), troop);
     if (sent.by !== "one") setAsked(AS_OFFERED);
+    if (legend.open) legend.toggle();
   };
   const picker = useMemo(() => {
     if (picked === null) return null;

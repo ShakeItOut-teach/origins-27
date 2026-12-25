@@ -352,6 +352,29 @@ describe("les touchers", () => {
     expect(field.select).toHaveBeenCalledOnce();
   });
 
+  it("la file vidée se referme : la naissance suivante garde la troupe", () => {
+    const training = { troop: "toxic", remaining: 4, nextAt: T0 + 9_000 } as const;
+    const { render } = screen({ ...player({ toxic: 3 }), training });
+    const queue = render().tree.find((node) => node.type === BirthQueue)?.props;
+    (queue as unknown as Parameters<typeof BirthQueue>[0]).onOpen(true);
+    expect(render().tree.some((node) => node.type === BirthList)).toBe(true);
+    render(player({ toxic: 7 }));
+    const { tree } = render();
+    expect(tree.some((node) => node.type === BirthList)).toBe(false);
+    expect(tree.some((node) => node.type === TroopStage)).toBe(true);
+  });
+
+  it("lancer depuis l'aide la referme : la file et « Annuler » se voient", () => {
+    const toggle = vi.fn();
+    const helped = screen(player({ toxic: 3 }), heldLegend(true, toggle));
+    helped.render().bar.onLaunch(ONE_BIRTH);
+    expect(toggle).toHaveBeenCalledOnce();
+    slots.length = 0;
+    const shut = screen(player({ toxic: 3 }), heldLegend(false, toggle));
+    shut.render().bar.onLaunch(ONE_BIRTH);
+    expect(toggle).toHaveBeenCalledOnce();
+  });
+
   it("glisser le nombre ne redessine ni les choix ni la file (F-16)", () => {
     const { render } = screen(player({ toxic: 3, hunter: 2 }));
     const still = () => {
