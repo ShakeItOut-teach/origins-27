@@ -15,6 +15,8 @@ plus au compagnon.
 Remplacé en partie par l'ADR 0172 (23/12/2026) : les Cils, les Récepteurs, l'appareil de Golgi et
 le Lysosome ouvrent leur fiche, plus la carte ni les rivaux.
 
+Remplacé en partie par l'ADR 0201 (25/12/2026) : les Jonctions n'existent plus, aucun bâtiment ne mène à l'alliance.
+
 Remplacé en partie par l'ADR 0195 (25/12/2026) : le bandeau d'arrivée (point 2) laisse la place à la tête
 du bâtiment, qui porte le bouton de niveau lui-même ; le tuto de la défense (point 6) ne passe plus par lui.
 

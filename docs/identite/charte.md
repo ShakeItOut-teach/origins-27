@@ -291,7 +291,8 @@ rayons ni d'éclat.
 **Un pictogramme dit ce que fait la chose**, pour qu'on le retienne (demande du propriétaire,
 26/11/2026). Il ne montre pas l'organite tel qu'il est, mais son rôle. Les quatorze organites
 (ADR 0104), avec leur nom en mots simples ; le mode science change certains noms (Centrosome,
-Réticulum lisse, Réticulum rugueux, Jonctions communicantes…), jamais le dessin :
+Réticulum lisse, Réticulum rugueux…), jamais le dessin. L'Emballeur, l'Estomac et les Jonctions ne sont plus dans le
+jeu (ADR 0135 et 0201) ; leur dessin reste ici, personne d'autre ne le prend (G-04) :
 
 | Organite    | Ce qu'il fait                                                       | Son pictogramme                                             |
 | ----------- | ------------------------------------------------------------------- | ----------------------------------------------------------- |

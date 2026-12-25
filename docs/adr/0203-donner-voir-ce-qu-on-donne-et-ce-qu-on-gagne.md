@@ -4,6 +4,8 @@ Date : 2026-12-25 · État : le panneau et le curseur sont **décidés par le pr
 **choix de Claude, à confirmer** partout où c'est écrit. Complète l'ADR 0038 (dons et recherche conseillée). Le curseur
 remplace le bouton « Donner ×5 » de la spécification `docs/specs/2026-12-01-arbre-d-alliance-design.md`.
 Branche `dons-lisibles`, partie de `prochaine-version`. Sauvegarde : version 40.
+Complété par l'ADR 0201 (25/12/2026) : deux recherches de plus, « Dons généreux » et « Entraide vive » ; le plus grand
+nombre de dons d'un jour passe de quarante à trente.
 
 ## Contexte
 

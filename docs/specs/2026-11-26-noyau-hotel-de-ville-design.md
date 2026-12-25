@@ -44,22 +44,22 @@ faut au moins 6 (+ ou - 1) bâtiments au bon niveau, et cela fait une rotation �
   moteur la lit (`nucleusNeeds`, `packages/core/src/rotation.ts`), le serveur la rejoue, les
   robots montent d'abord ce que le refus nomme.
 
-| Rang du Noyau  | Organites demandés au rang d'avant                                             |
-| -------------- | ------------------------------------------------------------------------------ |
-| 2              | Centrale, Réserve, Cils                                                        |
-| 3              | Centrale, Réserve, Fabrique                                                    |
-| 4              | Centrale, Cils, Fabrique                                                       |
-| 5              | Réserve, Cils, Fabrique                                                        |
-| 6              | Centrale, Réserve, Cils, Fabrique                                              |
-| 7              | Centrale, Fabrique, Pouponnière, Plasmide                                      |
-| 8              | Réserve, Cils, Fabrique, Pouponnière, Plasmide                                 |
-| 9              | Centrale, Fabrique, Pouponnière, Paroi, Récepteurs, Plasmide                   |
-| 10             | Centrale, Réserve, Cils, Paroi, Emballeur, Plasmide                            |
-| 11             | Réserve, Fabrique, Pouponnière, Récepteurs, Emballeur, Estomac                 |
-| 12             | Centrale, Cils, Paroi, Estomac, Réticulum, Symbiosome, Plasmide                |
-| 13             | Réserve, Fabrique, Pouponnière, Récepteurs, Emballeur, Plasmide, Réticulum     |
-| 14, 16, 18, 20 | A : Centrale, Cils, Paroi, Estomac, Symbiosome, Emballeur                      |
-| 15, 17, 19     | B : Réserve, Fabrique, Pouponnière, Récepteurs, Plasmide, Réticulum, Jonctions |
+| Rang du Noyau  | Organites demandés au rang d'avant                                         |
+| -------------- | -------------------------------------------------------------------------- |
+| 2              | Centrale, Réserve, Cils                                                    |
+| 3              | Centrale, Réserve, Fabrique                                                |
+| 4              | Centrale, Cils, Fabrique                                                   |
+| 5              | Réserve, Cils, Fabrique                                                    |
+| 6              | Centrale, Réserve, Cils, Fabrique                                          |
+| 7              | Centrale, Fabrique, Pouponnière, Plasmide                                  |
+| 8              | Réserve, Cils, Fabrique, Pouponnière, Plasmide                             |
+| 9              | Centrale, Fabrique, Pouponnière, Paroi, Récepteurs, Plasmide               |
+| 10             | Centrale, Réserve, Cils, Paroi, Emballeur, Plasmide                        |
+| 11             | Réserve, Fabrique, Pouponnière, Récepteurs, Emballeur, Estomac             |
+| 12             | Centrale, Cils, Paroi, Estomac, Réticulum, Symbiosome, Plasmide            |
+| 13             | Réserve, Fabrique, Pouponnière, Récepteurs, Emballeur, Plasmide, Réticulum |
+| 14, 16, 18, 20 | A : Centrale, Cils, Paroi, Estomac, Symbiosome, Emballeur                  |
+| 15, 17, 19     | B : Réserve, Fabrique, Pouponnière, Récepteurs, Plasmide, Réticulum        |
 
 ## À l'écran
 

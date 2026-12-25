@@ -5534,3 +5534,46 @@ composition que choisirait un vrai joueur pour ces attaques ; de vrais joueurs.
 `{ sessionsPerDay: 2, raidsPerDay: 1 }` et `{ raidsPerDay: 0 }` par-dessus `HUMAN_TEN_A_DAY`, et noter dans `observe.order` l’heure où
 `troopRank` passe à 2. Pour l'avant, remettre au palier 8 `reticulum.tier`, le `tier` des troupes de niveau 2 à 5,
 `rank2Troops` et `researchRank`. Pour la première heure, `playFirstSession` et `rankOrganellesSeconds`.
+
+## 2026-12-25 — Les Jonctions retirées, deux recherches d'alliance à la place (ADR 0201)
+
+**Intention.** Le propriétaire : « Donc on retire jonction et les aides etc dépendent de l'avancement des recherches de
+l'alliance maintenant » ; et « 42 oui », pour ouvrir « Dons généreux » et « Entraide vive » dès le début.
+
+**Changement.** Le bâtiment Jonctions n'existe plus : il quitte les rangs impairs du Noyau dès le 15, le niveau 4 des cellules
+filles et la sortie des eaux (11 organites au lieu de 12). « Dons généreux » : +2 dons par jour et par niveau, de 20 à 30.
+« Entraide vive » : +2 points d'aide par niveau, de 20 % à 30 %. Mêmes paliers de points que les neuf autres recherches.
+
+**Mesure avant et après.** Quarante saisons : cinq rythmes, huit mondes. Médiane, puis la plus tôt et la plus tard.
+
+| Rythme               | Tout au rang 20, avant | après          | Sortie des eaux, avant | après          | Puissance finale, avant | après   |
+| -------------------- | ---------------------- | -------------- | ---------------------- | -------------- | ----------------------- | ------- |
+| Dix visites par jour | 23 (22 à 24)           | 21,5 (20 à 22) | 25 (23 à 25)           | 22,5 (21 à 23) | 192 301                 | 201 907 |
+| Grand pilleur        | 23 (21 à 24)           | 20,5 (19 à 22) | 24 (22 à 25)           | 22 (20 à 23)   | 239 732                 | 250 292 |
+| Quatre visites       | 22 (22 à 23)           | 20,5 (20 à 21) | 23 (23 à 24)           | 21,5 (21 à 23) | 153 796                 | 161 890 |
+| Deux visites         | 22,5 (22 à 23)         | 21,5 (21 à 22) | 24 (23 à 25)           | 22,5 (22 à 23) | 53 060                  | 63 429  |
+| Ne pille jamais      | 4 mondes sur 8, dès 25 | 24 (21 à 27)   | 2 mondes sur 8, dès 26 | 25 ; 7 sur 8   | 148 929                 | 161 826 |
+
+| Jour                             | 10  | 12  | 15  | 20  | 25  | 27  |
+| -------------------------------- | --- | --- | --- | --- | --- | --- |
+| Aide (%) et dons par jour, avant | 33  | 34  | 35  | 38  | 39  | 40  |
+| Aide (%) et dons par jour, après | 22  | 24  | 26  | 26  | 28  | 28  |
+
+**D'où vient l'écart.** Deux essais sur les mêmes quarante saisons :
+
+- les deux recherches, Jonctions gardées : 23, 23, 22, 22 et 26,5, comme avant ;
+- les Jonctions remplacées par un douzième bâtiment sans effet, au même prix et à la même place : 24, 24, 23, 24 et 27.
+
+C'est le bâtiment en moins qui avance la fin de saison, pas les recherches.
+
+**Contrôles rouges, laissés tels quels.** Aucun seuil n'a bougé.
+
+- `packages/bots/src/human.test.ts` : le présent a tout au jour 21 (attendu 22 à 24) ; celui qui ne pille jamais au jour 23
+  (attendu 25 au plus tôt) ; le grand pilleur sort des eaux au jour 22 (attendu 23 à 25).
+- `pnpm test:mondes` : 30 réussis sur 30 avant, 17 sur 30 après. Le présent finit trop tôt dans les mondes 22, 66, 77 et 88 ;
+  le grand pilleur dans les mondes 11, 22, 33, 44, 66, 77 et 88 ; celui qui ne pille jamais a tout au jour 23 au plus tôt
+  (attendu 25) ; la part du héros du présent est à 4,7 % (attendu 5 % au moins).
+
+**Suite.** À remesurer avec le Spliceosome, qui rend un douzième bâtiment. Les deux branches partent en ligne ensemble.
+
+**Pas mesuré** : de vrais joueurs ; une partie en cours qui reçoit le remboursement.

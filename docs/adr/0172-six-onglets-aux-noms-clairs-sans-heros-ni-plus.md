@@ -7,6 +7,7 @@ dans Héros, l'ordre où les onglets paraissent) ; l'ADR 0125 (les Cils, les Ré
 Golgi et le Lysosome n'ouvrent plus la carte) ; l'ADR 0128 (point 3, le titre des pages dont les
 icônes sont sur le bord droit). Complète l'ADR 0170 (le Symbiosome, maison des héros)
 et suit l'ADR 0130 (la rangée des pages est fixe).
+Changé en partie par l'ADR 0201 (25/12/2026) : les Jonctions n'existent plus et ne mènent plus aux Nouvelles.
 
 ## Contexte
 
