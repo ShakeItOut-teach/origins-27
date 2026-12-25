@@ -6508,6 +6508,18 @@ begin
   perform pg_temp.plan_par_index(
     'select w.id from public.nouvelles_ami w where w.cree_le < ''2000-01-01'' '
     'order by w.cree_le, w.id limit 100', 'nouvelles_ami', 'nouvelles_ami_par_date');
+  perform pg_temp.plan_par_index(format(
+    'select 1 from auth.users u where u.id in ('
+    'select unnest(array[a.petit, a.grand]) from public.amities a '
+    'where a.numero = %1$s and a.finie_le is null and (a.petit = %2$L or a.grand = %2$L)) '
+    'order by u.id for key share of u',
+    (select max(a.numero) from public.amities a where a.finie_le is null), pg_temp.un(1)),
+    'users', 'users_pkey');
+  perform pg_temp.plan_par_index(format(
+    'update public.nouvelles_ami n set vue_le = now() where n.joueur = %L and n.vue_le is null '
+    'and n.id <= %s and n.sorte = any (array[''arrive'', ''fini''])',
+    pg_temp.un(50), (select max(n.id) from public.nouvelles_ami n)),
+    'nouvelles_ami', 'nouvelles_ami_par_joueur');
 end;
 $$;
 set local enable_seqscan = on;
