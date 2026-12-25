@@ -25,7 +25,6 @@ export const enHeroes = {
   "heroRole.movement": "Movement",
   "heroSlot.offense": "Attack",
   "heroSlot.defense": "Defence",
-  "rub.team": "Team",
   "rub.chests": "Chests",
   "rub.collection": "Collection",
 

@@ -1,4 +1,14 @@
-import { FAQ_IDS, TUTORIAL_IDS, en, fr } from "@o27/data";
+import {
+  FIGURE_IDS,
+  GESTURES,
+  OUTLINE_IDS,
+  PLAIN_PORTRAIT,
+  SORTIE_GESTURES,
+  WATER_IDS,
+  en,
+  fr,
+  portraitGestures,
+} from "@o27/data";
 import { enGuard, frGuard } from "@o27/data/guard";
 import type { GuardTextKey } from "@o27/data/guard";
 import { createElement } from "react";
@@ -8,19 +18,39 @@ import { GestureStatsList } from "../ui/GestureStats";
 import { readGestures } from "./gesture-stats";
 import { guardScreenText } from "./guardText";
 import { setScience, translate } from "./text";
+import type { Lang } from "./text";
 
 const GUARD_KEYS = Object.keys(frGuard) as readonly GuardTextKey[];
-const RAW_KEY = /\b(?:gesture|stats|cheat|tab|rub|tuto|faq|portrait|pigment|hero)\.[A-Za-z]/;
+const RAW_KEY =
+  /\b(?:gesture|stats|cheat|tab|rub|tuto|faq|portrait|pigment|hero|lineage)\.[A-Za-z]/;
 
-const everyGesture = [
-  ...GUARD_KEYS.filter((key) => key.startsWith("gesture.")).map((key) => key.slice(8)),
-  ...TUTORIAL_IDS.map((id) => `tutoGo${id}`),
-  ...FAQ_IDS.map((id) => `faq${id}`),
-  "tabMap",
-  "figureHerosLimule",
-  "waterNight",
-  "outlineCuirass",
+const portraitChoices = [
+  ...FIGURE_IDS.map((figure) => ({ ...PLAIN_PORTRAIT, figure })),
+  ...WATER_IDS.map((water) => ({ ...PLAIN_PORTRAIT, water })),
+  ...OUTLINE_IDS.map((outline) => ({ ...PLAIN_PORTRAIT, outline })),
 ];
+
+const COUNTED: readonly string[] = [
+  ...new Set([...GESTURES, ...SORTIE_GESTURES, ...portraitChoices.flatMap(portraitGestures)]),
+];
+
+const GUARD_ONLY_NAMES = [
+  "tab.heroes",
+  "tab.more",
+  "rub.quests",
+  "rub.team",
+  "rub.companion",
+  "tuto.Companion.title",
+  "portrait.cell",
+];
+
+function drawn(gesture: string, lang: Lang): string {
+  const gestures = readGestures([{ geste: gesture, nombre: 1 }]);
+  if (gestures === null) throw new Error("gestes attendus");
+  return renderToStaticMarkup(
+    createElement(GestureStatsList, { t: (key) => guardScreenText(lang, key), gestures }),
+  );
+}
 
 afterEach(() => {
   setScience(true);
@@ -45,18 +75,22 @@ describe("les textes des écrans du gardien (ADR 0202)", () => {
     expect(guardScreenText("fr", "resource.sugar", true)).not.toBe(fr["resource.sugar"]);
   });
 
-  it.each(["fr", "en"] as const)(
-    "%s : la liste des gestes ne montre ni clé brute ni nom qui manque",
-    (lang) => {
-      const gestures = readGestures(everyGesture.map((geste) => ({ geste, nombre: 1 })));
-      if (gestures === null) throw new Error("gestes attendus");
-      const html = renderToStaticMarkup(
-        createElement(GestureStatsList, { t: (key) => guardScreenText(lang, key), gestures }),
-      );
-      const shown = html.replaceAll(/<[^>]*>/g, "\n");
-      expect(shown).not.toMatch(RAW_KEY);
-      expect(html).not.toContain("<span></span>");
-      expect(html.match(/<li>/g)?.length).toBeGreaterThan(everyGesture.length / 2);
-    },
-  );
+  it("les noms des onglets, du tuto et de la figure que seul le gardien lit restent hors des tables communes", () => {
+    for (const [common, guard] of [
+      [fr, frGuard],
+      [en, enGuard],
+    ] as const) {
+      expect(GUARD_ONLY_NAMES.filter((key) => key in common)).toEqual([]);
+      expect(GUARD_ONLY_NAMES.filter((key) => !(key in guard))).toEqual([]);
+    }
+  });
+
+  it.each(["fr", "en"] as const)("%s : chaque geste compté a sa ligne et son nom", (lang) => {
+    for (const gesture of COUNTED) {
+      const html = drawn(gesture, lang);
+      expect(html.match(/<li>/g)?.length ?? 0, gesture).toBe(1);
+      expect(html.replaceAll(/<[^>]*>/g, "\n"), gesture).not.toMatch(RAW_KEY);
+      expect(html, gesture).not.toContain("<span></span>");
+    }
+  });
 });

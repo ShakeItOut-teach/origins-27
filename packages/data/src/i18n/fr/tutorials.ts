@@ -118,7 +118,6 @@ export const frTutorials = {
   "tuto.RankTwo.goal": "Recherchez le niveau 2 des cellules filles.",
   "tuto.RankTwo.know":
     "Chaque niveau de cellules filles demande des organites assez hauts, puis sa recherche. Ses cellules filles, plus fortes, s’ouvrent alors.",
-  "tuto.Companion.title": "Le compagnon",
   "tuto.Drill.title": "La recherche militaire",
   "tuto.Drill.goal": "Lancez une recherche militaire.",
   "tuto.Drill.know":

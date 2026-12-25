@@ -1642,7 +1642,7 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
   déjà à la demande, et le premier chargement pèse 225,1 Ko. Restent ici : l'ADR et la descente
   du plafond de `budgets.json` à 250 Ko, la police `opsz-italic.css`, les fiches encore dans
   le premier chargement. Le 25/12/2026, les textes des écrans du gardien viennent avec eux
-  (ADR 0202) : 363,0 Ko, contre 374,5.
+  (ADR 0202) : 362,9 Ko, contre 374,5.
 - **Attend :** rien (R-04 est faite)
 - **Écarts couverts :** écrans n° 28 ; socle n° 15
 

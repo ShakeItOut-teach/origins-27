@@ -25,7 +25,6 @@ export const frHeroes = {
   "heroRole.movement": "Mouvement",
   "heroSlot.offense": "Offensif",
   "heroSlot.defense": "Défensif",
-  "rub.team": "Équipe",
   "rub.chests": "Coffres",
   "rub.collection": "Collection",
 

@@ -224,4 +224,11 @@ export const enGuardGestures = {
   "gesture.arriveHuntFast": "First hunt: under 5 min",
   "gesture.arriveHuntSlow": "First hunt: 5 to 20 min",
   "gesture.arriveHuntLate": "First hunt: over 20 min",
+  "tab.heroes": "Heroes",
+  "tab.more": "More",
+  "rub.quests": "Today",
+  "rub.team": "Team",
+  "rub.companion": "Companion",
+  "tuto.Companion.title": "The companion",
+  "portrait.cell": "Their cell",
 } as const satisfies Record<keyof typeof frGuardGestures, string>;

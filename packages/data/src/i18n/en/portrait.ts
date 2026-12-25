@@ -14,7 +14,6 @@ export const enPortrait = {
   "portrait.path.hero": "Go to the chests",
   "portrait.path.repelled": "Go to the defence",
   "portrait.lost": "This choice was not kept. Touch it again.",
-  "portrait.cell": "Their cell",
   "portrait.night": "Night",
   "portrait.membrane": "Membrane",
   "portrait.cilia": "Cilia",

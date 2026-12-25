@@ -222,4 +222,11 @@ export const frGuardGestures = {
   "gesture.arriveHuntFast": "Première chasse : moins de 5 min",
   "gesture.arriveHuntSlow": "Première chasse : 5 à 20 min",
   "gesture.arriveHuntLate": "Première chasse : plus de 20 min",
+  "tab.heroes": "Héros",
+  "tab.more": "Plus",
+  "rub.quests": "Du jour",
+  "rub.team": "Équipe",
+  "rub.companion": "Compagnon",
+  "tuto.Companion.title": "Le compagnon",
+  "portrait.cell": "Sa cellule",
 } as const;

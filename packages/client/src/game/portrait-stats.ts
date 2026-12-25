@@ -1,10 +1,11 @@
 import { FIGURE_IDS, OUTLINE_IDS, WATER_IDS, isHeroFigure, portraitGesture } from "@o27/data";
 import type { FigureId, OutlineId, Portrait, TextKey, WaterId } from "@o27/data";
+import type { GuardKey } from "./guardText";
 
 interface PortraitTotal {
   readonly gesture: string;
   readonly count: number;
-  readonly label: TextKey;
+  readonly label: GuardKey;
 }
 
 export interface PortraitTotals {
@@ -13,7 +14,7 @@ export interface PortraitTotals {
   readonly outlines: readonly PortraitTotal[];
 }
 
-function figureLabel(figure: FigureId): TextKey {
+function figureLabel(figure: FigureId): GuardKey {
   if (figure === "cell") return "portrait.cell";
   return isHeroFigure(figure) ? `hero.${figure}.name` : `lineage.${figure}.name`;
 }
@@ -30,7 +31,7 @@ function totals<Kind extends keyof Portrait>(
   counts: ReadonlyMap<string, number>,
   kind: Kind,
   words: readonly Portrait[Kind][],
-  labelOf: (word: Portrait[Kind]) => TextKey,
+  labelOf: (word: Portrait[Kind]) => GuardKey,
 ): PortraitTotal[] {
   return words
     .flatMap((word) => {
