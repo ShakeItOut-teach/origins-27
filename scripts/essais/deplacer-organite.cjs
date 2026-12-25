@@ -1,7 +1,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { open, sleep } = require("../video/navigateur.cjs");
-const { closeWindows, load, openTrial, tierProblems } = require("./partie.cjs");
+const { NO_TUTORIAL, closeWindows, load, openTrial, tierProblems } = require("./partie.cjs");
 
 const BASE = process.argv[2] ?? "http://127.0.0.1:5173";
 const OUT = process.argv[3] ?? null;
@@ -38,13 +38,8 @@ const CORE = `${BUSY}
     { organelle: "nucleus", toLevel: 6, paid },
   ];`;
 
-const TUTORIALS = fs
-  .readFileSync(path.join(__dirname, "../../packages/data/src/ids.ts"), "utf8")
-  .match(/TUTORIAL_IDS = \[([^\]]*)\]/)[1]
-  .match(/\w+/g);
-
 const LOCAL = {
-  "o27.tutos.v1": JSON.stringify({ done: TUTORIALS, skipped: [] }),
+  ...NO_TUTORIAL,
   "o27.onglets.v2": JSON.stringify(["cell", "evolve", "map", "stories", "season", "alliance"]),
 };
 

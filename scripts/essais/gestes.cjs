@@ -1,6 +1,6 @@
 const fs = require("node:fs");
 const path = require("node:path");
-const { sleep } = require("../video/navigateur.cjs");
+const { open, sleep } = require("../video/navigateur.cjs");
 const { openTrial } = require("./partie.cjs");
 
 const TIER = 12;
@@ -113,6 +113,15 @@ async function shoot(page, out, size, name) {
   fs.writeFileSync(path.join(out, file), await page.shot(90));
 }
 
+async function alone(port, run) {
+  const browser = await open(port);
+  try {
+    return await run(browser);
+  } finally {
+    await browser.close();
+  }
+}
+
 const closeSheet = (page) => touch(page, byId("glyph-close"));
 
 async function openBuilding(page, id) {
@@ -171,6 +180,7 @@ module.exports = {
   SLOW,
   TRIPS,
   TIER,
+  alone,
   openArmy,
   openMap,
   openTool,

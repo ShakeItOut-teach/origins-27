@@ -1,8 +1,9 @@
 const fs = require("node:fs");
-const { open, sleep } = require("../video/navigateur.cjs");
+const { sleep } = require("../video/navigateur.cjs");
 const {
   FROZEN,
   SIZES,
+  alone,
   byId,
   closeSheet,
   drag,
@@ -554,20 +555,15 @@ async function onShortScreen(browser) {
 
 async function main() {
   if (OUT !== null) fs.mkdirSync(OUT, { recursive: true });
-  const browser = await open(PORT);
   let failed = 0;
-  try {
-    for (const size of [...SIZES, LOW].filter((one) => ONLY === null || one.width === ONLY)) {
-      failed += await oneSize(browser, size);
-      failed += await inQueue(browser, size);
-      failed += await pictures(browser, size);
-      failed += await longNames(browser, size);
-    }
-    if (ONLY === null || ONLY === TALL.width) failed += await longNames(browser, TALL);
-    if (ONLY === null || ONLY === SHORT.width) failed += await onShortScreen(browser);
-  } finally {
-    await browser.close();
-  }
+  const run = async (step, size) => {
+    failed += await alone(PORT, (browser) => step(browser, size));
+  };
+  const asked = (size) => ONLY === null || size.width === ONLY;
+  for (const size of [...SIZES, LOW].filter(asked))
+    for (const step of [oneSize, inQueue, pictures, longNames]) await run(step, size);
+  if (asked(TALL)) await run(longNames, TALL);
+  if (asked(SHORT)) await run(onShortScreen, SHORT);
   console.log(failed === 0 ? "Rien ne bouge." : `${String(failed)} cas en échec.`);
   process.exitCode = failed === 0 ? 0 : 1;
 }

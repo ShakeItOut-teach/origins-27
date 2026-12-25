@@ -1,7 +1,7 @@
 const fs = require("node:fs");
-const { open, sleep } = require("../video/navigateur.cjs");
-const { byId, closeSheet, openBuilding, shoot, touch } = require("./gestes.cjs");
-const { openTrial } = require("./partie.cjs");
+const { sleep } = require("../video/navigateur.cjs");
+const { SLOW, alone, byId, closeSheet, openBuilding, shoot, touch } = require("./gestes.cjs");
+const { NO_TUTORIAL, openTrial } = require("./partie.cjs");
 
 const BASE = process.argv[2] ?? "http://127.0.0.1:5173";
 const OUT = process.argv[3] ?? null;
@@ -33,12 +33,13 @@ const LEVELS = {
 };
 const RICH = [900_000, 900_000, 40_000];
 
-const stateOf = ({ levels = {}, amounts = RICH, change = "", day = 19 }) => `
+const stateOf = ({ levels = {}, amounts = RICH, change = "", day = 19 }) => `${SLOW}
   state.now = Date.now();
   state.seasonStart = state.now - ${String(day)} * 86_400_000 - ${String(5 * HOUR)};
   state.zone = 0;
   state.energy = 10;
   state.troopRank = 5;
+  state.mutations = ["swiftCilia", "thickWall"];
   state.construction = null;
   state.buildQueue = [];
   state.boosts = 0;
@@ -185,6 +186,8 @@ async function start(browser, size, scene) {
     tier: scene.tier ?? 12,
     change: stateOf(scene),
     local: {
+      ...NO_TUTORIAL,
+      "o27.plus-loin.vu": "1",
       "o27.onglets.v2": JSON.stringify(["cell", "evolve", "map", "stories", "season", "alliance"]),
     },
   });
@@ -277,7 +280,8 @@ async function touches(browser, size) {
     await sleep(400);
     await expect(
       "annulé, le bouton revient",
-      `!!document.querySelector('${byId("sheet-action")}')`,
+      `!!document.querySelector('${byId("sheet-action")}')
+        && document.querySelector('${byId("sheet-building")}') === null`,
       true,
     );
     await page.tap(byId("legend-open"));
@@ -300,15 +304,6 @@ async function touches(browser, size) {
   return found.length > 0;
 }
 
-async function alone(run) {
-  const browser = await open(PORT);
-  try {
-    return await run(browser);
-  } finally {
-    await browser.close();
-  }
-}
-
 async function main() {
   if (OUT !== null) fs.mkdirSync(OUT, { recursive: true });
   let failed = 0;
@@ -316,12 +311,12 @@ async function main() {
     let rest = null;
     for (const scene of SCENES.filter((one) => ONLY === null || one.name === ONLY)) {
       const first = rest;
-      const result = await alone((browser) => oneScene(browser, size, scene, first));
+      const result = await alone(PORT, (browser) => oneScene(browser, size, scene, first));
       rest = result.rest;
       failed += result.failed ? 1 : 0;
     }
     if (ONLY === null || ONLY === "touchers")
-      failed += (await alone((browser) => touches(browser, size))) ? 1 : 0;
+      failed += (await alone(PORT, (browser) => touches(browser, size))) ? 1 : 0;
   }
   console.log(
     failed === 0 ? "Un seul bouton, une seule place." : `${String(failed)} cas en échec.`,
