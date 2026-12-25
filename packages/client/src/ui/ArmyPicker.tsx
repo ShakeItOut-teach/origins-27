@@ -5,7 +5,6 @@ import { centrosomeText } from "../game/centrosomeText";
 import type { PageTextKey } from "../game/centrosomeText";
 import { keepKeyboard } from "../game/keyboardRoom";
 import type { Alive } from "../game/livingTroops";
-
 import type { Lang } from "../game/text";
 import { TroopIcon } from "./icons";
 import { LevelPick } from "./LevelPick";

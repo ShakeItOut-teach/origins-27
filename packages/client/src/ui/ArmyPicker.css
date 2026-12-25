@@ -95,6 +95,10 @@
   font-variant-numeric: tabular-nums;
 }
 
+.army-role .army-count[data-long] {
+  font-size: var(--font-size-2);
+}
+
 .army-count[data-none] {
   color: var(--text-soft);
 }

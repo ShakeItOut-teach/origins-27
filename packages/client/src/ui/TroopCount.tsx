@@ -20,6 +20,7 @@ export function TroopCount({ lang, owned, growing }: Props) {
         role="img"
         aria-label={say("centro.voice.owned", owned)}
         data-none={owned === 0 ? "" : undefined}
+        data-long={here.length > 4 ? "" : undefined}
       >
         {here}
       </span>

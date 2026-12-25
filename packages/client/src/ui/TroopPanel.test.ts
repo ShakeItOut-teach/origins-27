@@ -36,6 +36,10 @@ describe("ce qu'on choisit (charte, § 3)", () => {
     );
   });
 
+  it("un long nombre, dans la case d'un rôle, prend un cran de moins", () => {
+    expect(rule(".army-role .army-count[data-long]")).toContain("font-size: var(--font-size-2);");
+  });
+
   it("44 px au moins sous le doigt (F-07)", () => {
     expect(rule(".army-level")).toMatch(/min-height: var\(--touch\);/);
     expect(rule(".births-line")).toContain("height: var(--touch);");

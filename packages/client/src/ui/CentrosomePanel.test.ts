@@ -124,6 +124,14 @@ describe("la grande troupe, choisie par son rôle puis son niveau (ADR 0196)", (
     expect(button(html, "troop-pick-toxic")).toMatch(/aria-label="Niveau 2"[^]*?>12</);
   });
 
+  it("un nombre de cinq signes et plus s'écrit plus petit dans la case de son rôle, pour y tenir", () => {
+    const long = (hunter: number): boolean =>
+      button(panel(withTroops(player(true), { hunter })), "troop-role-frappe").includes(
+        "data-long",
+      );
+    expect([9_999, 12_345, 1_234_567].map(long)).toEqual([true, true, false]);
+  });
+
   it("les anciennes restent à un toucher, sans repli ni mot « Anciennes »", () => {
     const html = panel(state);
     expect(button(html, "troop-pick-hunter")).not.toContain("disabled");
