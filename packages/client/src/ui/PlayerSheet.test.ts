@@ -7,6 +7,7 @@ import { humanCard } from "../game/human.fixture";
 import { takeFreshFocus } from "../game/mapFocus";
 import { allied } from "../game/neighbours.fixture";
 import { PageFrame } from "../game/pageFrame";
+import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { walk } from "./heldHooks.fixture";
 import { PlayerSheet } from "./PlayerSheet";
@@ -57,7 +58,6 @@ describe("la fiche d'un joueur (ADR 0193)", () => {
     expect(html).toMatch(/role="dialog"[^>]*aria-modal="true"/);
     expect(html).toContain('data-testid="glyph-close"');
     expect(html).toMatch(/<h2[^>]*>Ragophe<\/h2>/);
-    expect(html).toContain("sheet-side");
   });
 
   it("aux paliers 4, 6 et 9, elle ne montre que ce qui est ouvert (F-03)", () => {
@@ -65,6 +65,14 @@ describe("la fiche d'un joueur (ADR 0193)", () => {
     expect(shown(sheet(at(6, card)))).toEqual(["sheet", "face", "human", "zone", "map"]);
     expect(shown(sheet(at(9, card)))).toEqual(["sheet", "face", "human", "zone", "banner", "map"]);
     expect(sheet(at(4, card))).not.toMatch(/Abysses|Kraken/);
+  });
+
+  it("la bannière s'écrit sans marque d'allié ou d'ennemi", () => {
+    const mine = state.alliance?.banner;
+    if (mine === undefined) throw new Error("une bannière attendue");
+    const html = sheet(at(9, { ...card, banner: mine }));
+    expect(html).toContain(translate("fr", `banner.${mine}.name`));
+    expect(html).not.toContain("data-relation");
   });
 
   it("jamais de bouton d'attaque ni d'espionnage (ADR 0187)", () => {
@@ -87,7 +95,7 @@ describe("la fiche d'un joueur (ADR 0193)", () => {
       ({ props }) => (props as { "data-testid"?: string })["data-testid"] === "player-map",
     );
     (button?.props as { onClick: () => void }).onClick();
-    expect(takeFreshFocus()).toEqual({ spot: { x: 31, y: -44 }, marked: true });
+    expect(takeFreshFocus()).toEqual({ spot: { x: 31, y: -44 }, marked: true, id: "o:12" });
     expect(noted.mock.calls).toEqual([["playerMap"]]);
     expect(close).toHaveBeenCalledOnce();
   });

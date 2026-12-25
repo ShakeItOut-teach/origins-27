@@ -1,4 +1,3 @@
-import { bannerRelation } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { zoneNameKey } from "@o27/data";
 import type { TextKey } from "@o27/data";
@@ -11,7 +10,6 @@ import type { PlayerFacts } from "../game/playerFacts";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { PlayerFace } from "./PlayerFace";
-import { RelationMark } from "./RelationMark";
 import { SheetFrame } from "./SheetFrame";
 import "./PlayerSheet.css";
 
@@ -22,7 +20,7 @@ interface Props {
   readonly onClose: () => void;
 }
 
-function Told({ state, lang, facts }: Omit<Props, "slot" | "onClose"> & { facts: PlayerFacts }) {
+function Told({ lang, facts }: Pick<Props, "lang"> & { readonly facts: PlayerFacts }) {
   const { human, place, banner } = facts;
   if (!human && place === null && banner === null) return null;
   return (
@@ -36,10 +34,7 @@ function Told({ state, lang, facts }: Omit<Props, "slot" | "onClose"> & { facts:
         <span data-testid="player-zone">{translate(lang, zoneNameKey(place.zone))}</span>
       )}
       {banner !== null && (
-        <span data-testid="player-banner">
-          <RelationMark relation={bannerRelation(state, banner)} lang={lang} />
-          {translate(lang, `banner.${banner}.name`)}
-        </span>
+        <span data-testid="player-banner">{translate(lang, `banner.${banner}.name`)}</span>
       )}
     </p>
   );
@@ -64,7 +59,7 @@ export function PlayerSheet({ state, lang, slot, onClose }: Props) {
           <span className="player-face" data-testid="player-face" {...face}>
             <PlayerFace look={look} size="big" />
           </span>
-          <Told {...{ state, lang, facts }} />
+          <Told {...{ lang, facts }} />
           {place !== null && (
             <button
               type="button"
@@ -72,7 +67,7 @@ export function PlayerSheet({ state, lang, slot, onClose }: Props) {
               data-testid="player-map"
               onClick={() => {
                 noteGesture("playerMap");
-                requestMapFocus({ x: place.x, y: place.y });
+                requestMapFocus({ x: place.x, y: place.y }, `o:${String(slot)}`);
                 onClose();
               }}
             >

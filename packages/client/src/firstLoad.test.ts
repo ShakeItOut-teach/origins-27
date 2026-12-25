@@ -100,4 +100,8 @@ describe("le premier chargement (F-15)", () => {
     expect(disk.existsSync(new URL(path, PACKAGES))).toBe(true);
     expect(first).not.toContain(path);
   });
+
+  it("la fiche d'un joueur vient avec le classement, sans second morceau", () => {
+    expect(loadedAtOnce("./ui/RankingSheet.tsx")).toContain("client/src/ui/PlayerSheet.tsx");
+  });
 });

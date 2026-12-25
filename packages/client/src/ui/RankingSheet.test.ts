@@ -8,7 +8,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { humanCard } from "../game/human.fixture";
 import { allied } from "../game/neighbours.fixture";
 import { forgetHooks, propsOf, renderHeld, walk } from "./heldHooks.fixture";
-import { PlayerSheet } from "./LazyPlayerSheet";
+import { PlayerSheet } from "./PlayerSheet";
 import { RankingSheet } from "./RankingSheet";
 import { RankLine } from "./RankLine";
 
@@ -71,10 +71,11 @@ describe("toucher un nom au classement (ADR 0187, ADR 0193)", () => {
   });
 
   it("la ligne du joueur montre son portrait et ne se touche pas", () => {
-    const { mine } = ranking(state, "power");
-    const html = drawn({ row: mine });
+    const headed = { ...state, portrait: card.portrait };
+    const { mine } = ranking(headed, "power");
+    const html = drawn({ state: headed, row: mine });
     expect(html).toContain('data-testid="ranking-me"');
-    expect(html).toContain('class="portrait is-small"');
+    expect(html).toContain("/portrait/petit/heros-megalodon.webp");
     expect(html).toContain("Votre cellule");
     expect(html).not.toContain("<button");
   });

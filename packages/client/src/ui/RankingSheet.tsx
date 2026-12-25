@@ -8,7 +8,7 @@ import type { Lang } from "../game/text";
 import { EdgeTabs } from "./EdgeTabs";
 import { ResourceIcon } from "./icons";
 import { RANKING_ICONS } from "../game/pageIcons";
-import { PlayerSheet } from "./LazyPlayerSheet";
+import { PlayerSheet } from "./PlayerSheet";
 import { RankLine } from "./RankLine";
 import { SheetFrame } from "./SheetFrame";
 import "./RankingSheet.css";
