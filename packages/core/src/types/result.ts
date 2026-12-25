@@ -128,6 +128,8 @@ export type OrderErrorCode =
   | "moving"
   /** Une branche est déjà prise à cette fourche : le choix est sans retour (27 chemins). */
   | "alreadyChosen"
+  | "wrongTroop"
+  | "needsResearch"
   /** Cette troupe est celle d'une branche que le joueur n'a pas prise : elle est fermée. */
   | "pathClosed";
 

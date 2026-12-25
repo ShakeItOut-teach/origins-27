@@ -10,6 +10,7 @@ import { BALANCE, GENE_FAMILIES, ORGANELLE_IDS, RESOURCE_IDS, RETIRED_ORGANELLES
 import type { ApexLineage, GeneFamily, OrganelleId, ResourceId } from "@o27/data";
 import { familyGenes } from "./genes";
 import { ZONE_COUNT, rankOf } from "./ocean";
+import { awaitsRank } from "./open-organelles";
 import { DAY_MS, MICRO } from "./types";
 import type { GameEvent, OrderErrorCode, OrganelleNeed, PlayerState, Step } from "./types";
 
@@ -83,7 +84,9 @@ export const APEX_ORGANELLES: readonly OrganelleId[] = ORGANELLE_IDS.filter(
  */
 export function apexNeeds(state: PlayerState): OrganelleNeed[] {
   const level = RULES.allBuildingsLevel;
-  return APEX_ORGANELLES.filter((id) => state.organelles[id] < level)
+  const low = APEX_ORGANELLES.filter((id) => state.organelles[id] < level);
+  const open = low.filter((id) => !awaitsRank(state, id));
+  return (open.length > 0 ? open : low)
     .sort((one, other) => state.organelles[one] - state.organelles[other])
     .map((organelle) => ({ organelle, level }));
 }

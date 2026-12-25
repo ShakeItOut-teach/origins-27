@@ -5,6 +5,8 @@
 import { BALANCE } from "@o27/data";
 import type { Order, OrganelleId } from "@o27/data";
 import { orderNeeds } from "./buildings";
+import { awaitsRank, organelleOpen } from "./open-organelles";
+import { spliceSteps } from "./splice-steps";
 import { maxLevelOf, plannedLevel } from "./stats";
 import { rankNeeds } from "./troop-ranks";
 import type { OrganelleNeed, PlayerState } from "./types";
@@ -29,7 +31,7 @@ export function nucleusNeeds(state: PlayerState): OrganelleNeed[] {
   if (target > maxLevelOf(state, "nucleus")) return [];
   const level = target - 1;
   return rotationRow(target)
-    .filter((id) => BALANCE.organelles[id].tier <= state.tier && state.organelles[id] < level)
+    .filter((id) => organelleOpen(state, id) && state.organelles[id] < level)
     .map((organelle) => ({ organelle, level }));
 }
 
@@ -40,11 +42,15 @@ export function nucleusNeeds(state: PlayerState): OrganelleNeed[] {
  */
 export function orderMissing(state: PlayerState, order: Order): OrganelleNeed[] {
   const home = orderNeeds(state, order.type);
-  if (home.length > 0) return home;
+  if (home.length > 0) return home.filter(({ organelle }) => !awaitsRank(state, organelle));
   // Sous son palier, la cellule fille n'existe pas encore : refusée (« locked »), pas un chemin.
   if (order.type === "trainTroop") {
     const troop = BALANCE.troops[order.troop];
     return troop.tier <= state.tier ? rankNeeds(state, troop.rank) : [];
+  }
+  if (order.type === "transformTroop") {
+    const reached = spliceSteps(order.troop, order.into).length > 0;
+    return reached ? rankNeeds(state, BALANCE.troops[order.into].rank) : [];
   }
   return order.type === "upgrade" && order.organelle === "nucleus" ? nucleusNeeds(state) : [];
 }

@@ -52,6 +52,13 @@ export function researchSpeedPercent(state: PlayerState): number {
   return lab?.effect.kind === "research" ? lab.effect.percentPerLevel * beyondFirst(lab.level) : 0;
 }
 
+export function transformSpeedPercent(state: PlayerState): number {
+  const tool = holder(state, "transformSpeed");
+  return tool?.effect.kind === "transformSpeed"
+    ? tool.effect.percentPerLevel * beyondFirst(tool.level)
+    : 0;
+}
+
 /** La durée d'une recherche, que le Réticulum accélère : jamais moins d'une seconde. */
 export function researchMs(state: PlayerState, rawMs: number): number {
   return Math.max(1000, Math.floor((rawMs * 100) / (100 + researchSpeedPercent(state))));

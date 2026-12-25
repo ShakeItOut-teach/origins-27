@@ -8,6 +8,7 @@ import { BALANCE, TROOP_IDS } from "@o27/data";
 import type { TroopId } from "@o27/data";
 import { fallen, groupsOut } from "./sorties";
 import type { GroupSortie } from "./sorties";
+import { lockedIn } from "./splice-lots";
 import { partyDefense } from "./battle";
 import { partyOf, partySize } from "./hunt";
 import type { Party } from "./hunt";
@@ -41,7 +42,7 @@ export function awayParty(state: PlayerState): Record<TroopId, number> {
 
 export function aliveParty(state: PlayerState): Party {
   const alive = awayParty(state);
-  for (const id of TROOP_IDS) alive[id] += state.troops[id];
+  for (const id of TROOP_IDS) alive[id] += state.troops[id] + lockedIn(state, id);
   return alive;
 }
 

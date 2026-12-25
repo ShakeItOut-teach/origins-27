@@ -6,6 +6,7 @@ import {
   houseAttackPercent,
   mutationCostPercent,
   researchSpeedPercent,
+  transformSpeedPercent,
 } from "./buildings";
 import { crisisRate } from "./crisis";
 import { openRow } from "./gene-grid";
@@ -31,6 +32,7 @@ type GainWhat =
   | {
       readonly id:
         | "birthSpeed"
+        | "transformSpeed"
         | "defense"
         | "spyLevel"
         | "probes"
@@ -95,6 +97,8 @@ function sourcesOf(state: PlayerState, organelle: OrganelleId): readonly Source[
     }
     case "trainingSpeed":
       return [{ what: { id: "birthSpeed" }, read: (at) => trainingBonus(at) ?? 0 }];
+    case "transformSpeed":
+      return [{ what: { id: "transformSpeed" }, read: transformSpeedPercent }];
     case "defense":
       return [{ what: { id: "defense" }, read: defensePower }];
     case "spy":

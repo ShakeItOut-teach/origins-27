@@ -129,6 +129,40 @@ describe("B-22 : le temps avance d'un bond, à coût borné", () => {
     expect(caught.construction).toBeNull();
   });
 
+  function splicingToo(state: PlayerState, count: number): PlayerState {
+    const lot = {
+      troop: "hunter",
+      into: "toxic",
+      count,
+      remaining: count,
+      at: state.now,
+      price: { sugar: 0, bricks: 0, proteins: 0 },
+    } as const;
+    const lots = Array.from({ length: BALANCE.splicing.queueSize + 1 }, () => lot);
+    const organelles = { ...state.organelles, spliceosome: 1 };
+    return { ...state, troopRank: 5, organelles, splicing: { nextAt: state.now + 1000, lots } };
+  }
+
+  it.each([1, 7, 20, 21, 3000])(
+    "27 jours d'absence, naissances et transformations ensemble, lots de %i : dans le budget",
+    (count) => {
+      const state = splicingToo(army(1, BIGGEST_FILE), count);
+      const now = state.now + SEASON_DAYS * DAY_MS;
+      expect(turns(state, now)).toBeLessThanOrEqual(TURN_BUDGET);
+    },
+  );
+
+  it("les petits lots finissent tous pendant l'absence, les naissances aussi", () => {
+    const state = splicingToo(army(1, 3000), 40);
+    const now = state.now + SEASON_DAYS * DAY_MS;
+    const { state: after, events } = advance(state, now);
+    const total = (type: "troopSpliced" | "troopBorn"): number =>
+      events.reduce((sum, event) => sum + (event.type === type ? (event.count ?? 1) : 0), 0);
+    expect(after.splicing).toBeNull();
+    expect(after.training).toBeNull();
+    expect([total("troopSpliced"), total("troopBorn")]).toEqual([240, 3000]);
+  });
+
   it("une absence d'un an après la fin de la saison : dans le même budget", () => {
     const state = army(SEASON_DAYS - 1, 2000);
     expect(turns(state, state.now + 365 * DAY_MS)).toBeLessThanOrEqual(TURN_BUDGET);

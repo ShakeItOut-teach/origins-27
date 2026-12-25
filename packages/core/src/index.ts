@@ -42,6 +42,8 @@ export type {
   PathChoices,
   GameEvent,
   Hunt,
+  SpliceLot,
+  Splicing,
   Training,
   OrderErrorCode,
   OrganelleNeed,

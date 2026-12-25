@@ -205,9 +205,9 @@ function asVersion11(state: PlayerState): string {
   delete parsed.heroes;
   const { version, place, move, undo, ...rest } = parsed;
   const organelles = rest.organelles;
-  if (version !== 41) throw new Error("une autre version");
+  if (version !== 42) throw new Error("une autre version");
   if (typeof organelles !== "object" || organelles === null) throw new Error("sans organites");
-  const { plasmid, reticulum, symbiosome, junctions, ...older } = organelles as Record<
+  const { plasmid, reticulum, symbiosome, junctions, spliceosome, ...older } = organelles as Record<
     string,
     unknown
   >;
@@ -221,7 +221,7 @@ function asVersion11(state: PlayerState): string {
   if ([ferocity, rampart, current].some((level) => level !== 0)) {
     throw new Error("une recherche des héros exprimée");
   }
-  if ([plasmid, reticulum, symbiosome, junctions].some((level) => level !== 0)) {
+  if ([plasmid, reticulum, symbiosome, junctions, spliceosome].some((level) => level !== 0)) {
     throw new Error("un bâtiment de l’ADR 0104 bâti");
   }
   if (place !== null || move !== null) throw new Error("une absence sans déplacement");

@@ -138,6 +138,13 @@ export type GameEvent =
       readonly count?: number;
     }
   | {
+      readonly type: "troopSpliced";
+      readonly at: number;
+      readonly troop: TroopId;
+      readonly into: TroopId;
+      readonly count: number;
+    }
+  | {
       readonly type: "huntSent";
       readonly at: number;
       readonly prey: string;

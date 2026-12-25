@@ -97,11 +97,6 @@ function bornIn(event: { readonly count?: number }): number {
   return event.count ?? 1;
 }
 
-/**
- * Ce qui ne fait avancer aucune quête : se déplacer (R-141), recevoir la récompense d'un tuto,
- * prendre une branche des 27 chemins, voir le rival annoncé faire demi-tour (ADR 0105),
- * acquérir un niveau de cellules filles (lot 3), tout ce qui touche aux héros (ADR 0135).
- */
 type Idle =
   | "moveStarted"
   | "cellMoved"
@@ -114,7 +109,8 @@ type Idle =
   | "heroDoubled"
   | "heroStarred"
   | "heroDevoured"
-  | "heroChestsEarned";
+  | "heroChestsEarned"
+  | "troopSpliced";
 type QuestEvent = Exclude<GameEvent, { readonly type: Idle }>;
 
 function forQuests(event: GameEvent): event is QuestEvent {
@@ -131,6 +127,7 @@ function forQuests(event: GameEvent): event is QuestEvent {
     "heroStarred",
     "heroDevoured",
     "heroChestsEarned",
+    "troopSpliced",
   ] satisfies Idle[];
   return !idle.includes(event.type);
 }

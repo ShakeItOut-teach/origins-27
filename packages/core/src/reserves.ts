@@ -7,6 +7,7 @@ import { BALANCE } from "@o27/data";
 import type { ResourceId, TroopId } from "@o27/data";
 import { crisisRate } from "./crisis";
 import { upkeepRate } from "./hunt";
+import { spliceEnding } from "./splice-lots";
 import { capacity, productionRate } from "./stats";
 import type { PlayerState } from "./types";
 
@@ -38,11 +39,11 @@ export interface BirthUpkeep {
 }
 
 export function birthUpkeep(state: PlayerState, troop: TroopId | null, count: number): BirthUpkeep {
-  const coming: Record<TroopId, number> = { ...state.troops };
+  const coming = spliceEnding(state.troops, state);
   if (state.training !== null) coming[state.training.troop] += state.training.remaining;
   for (const lot of state.trainingQueue) coming[lot.troop] += lot.count;
   if (troop !== null) coming[troop] += Math.max(0, count);
-  const after = upkeepRate({ ...state, troops: coming });
+  const after = upkeepRate({ ...state, troops: coming, splicing: null });
   const made = crisisRate(state, productionRate(state, "sugar"));
   return { perHour: after * HOUR_MS, outruns: after > made };
 }

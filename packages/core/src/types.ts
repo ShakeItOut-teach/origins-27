@@ -49,6 +49,8 @@ export type {
   RankResearch,
   Research,
   RewardChest,
+  SpliceLot,
+  Splicing,
   Training,
   UndoWindow,
 } from "./types/state";

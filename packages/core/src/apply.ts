@@ -11,6 +11,7 @@ import { trackFights } from "./amber";
 import { cancelExpedition, gather, sendExpedition } from "./expeditions";
 import { research } from "./evolutions";
 import { undoStart } from "./undo";
+import { transformTroop } from "./splicing";
 import { useBoost } from "./boost";
 import { choosePath, previewed } from "./paths";
 import { trainTroop } from "./births";
@@ -82,7 +83,9 @@ type CellOrder = Exclude<
   Order,
   | GeneOrder
   | HeroOrder
-  | { readonly type: "moveCell" | "choosePath" | "undoStart" | "researchRank" }
+  | {
+      readonly type: "moveCell" | "choosePath" | "undoStart" | "researchRank" | "transformTroop";
+    }
 >;
 
 /** Où va un ordre : se déplacer, prendre une branche, annuler, un rang, des gènes, ou le reste. */
@@ -95,6 +98,9 @@ function dispatch(
   if (order.type === "choosePath") return choosePath(state, order.path);
   if (order.type === "undoStart") return undoStart(state, order.target);
   if (order.type === "researchRank") return researchRank(state);
+  if (order.type === "transformTroop") {
+    return transformTroop(state, order.troop, order.into, order.count);
+  }
   if (isGeneOrder(order)) return geneOrder(state, order);
   if (isHeroOrder(order)) return heroOrder(state, order);
   return execute(state, order, context);

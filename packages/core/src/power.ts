@@ -7,6 +7,7 @@
 import { BALANCE, ORGANELLE_IDS, PLAIN_PORTRAIT, SEASON_DAYS, TROOP_IDS } from "@o27/data";
 import type { BannerId, Portrait, RankingId, ResourceId } from "@o27/data";
 import { groupsOut } from "./sorties";
+import { lockedIn } from "./splice-lots";
 import { bannerOf } from "./banners";
 import { earnChest } from "./chests";
 import { crowdStamp, humansBySlot } from "./crowd";
@@ -43,7 +44,8 @@ export function troopPower(state: PlayerState): number {
   for (const id of TROOP_IDS) {
     const count =
       groupsOut(state).reduce((sum, sortie) => sum + sortie.party[id], state.troops[id]) +
-      (state.escort?.party[id] ?? 0);
+      (state.escort?.party[id] ?? 0) +
+      lockedIn(state, id);
     // Une cellule vaut la moyenne de ce qu'elle apporte à l'attaque et à la défense.
     weight += count * (BALANCE.troops[id].power + BALANCE.troops[id].defense);
   }
