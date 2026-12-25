@@ -186,6 +186,14 @@ describe("le bouton de niveau", () => {
     expect(words(draw(poor, "mitochondrion"))).toContain("Il manque");
   });
 
+  it("ce qui manque s'arrondit au-dessus : une part de ressource en compte une", () => {
+    const { step } = levelView(player(), "mitochondrion");
+    if (step?.kind !== "offer") throw new Error("pas de prix");
+    const resources = { ...step.cost, bricks: step.cost.bricks - 1.5 * MICRO };
+    const html = draw({ ...player(), resources }, "mitochondrion");
+    expect(html).toMatch(/data-testid="missing-bricks"[^>]*>.*?<\/svg>2</);
+  });
+
   it("seuls des organites manquent : éteint, sans un « Il manque » que rien ne suit", () => {
     const html = draw(at(player(), { ribosome: 2 }), "nucleus");
     expect(html).toMatch(/^<button[^>]*disabled=""/);

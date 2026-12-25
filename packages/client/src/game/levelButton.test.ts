@@ -115,6 +115,7 @@ describe("le bouton de niveau pendant un chantier", () => {
     const view = levelView({ ...last, ...site("ribosome", top), ...fullQueue }, "ribosome");
     expect(view.queueFull).toBe(false);
     expect(view.step).toBeNull();
+    expect(levelView({ ...last, ...site("ribosome", top) }, "ribosome").step).toBeNull();
   });
 
   it("le dernier niveau en file derrière un autre chantier : la tête garde sa ligne", () => {
