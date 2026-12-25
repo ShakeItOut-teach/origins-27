@@ -1,5 +1,5 @@
 import type { CheatViewRead, TextKey } from "@o27/data";
-import { useEffect, useId, useState, useSyncExternalStore } from "react";
+import { useEffect, useId, useState } from "react";
 import { PANEL_TITLE } from "../game/accountPanels";
 import type { AccountPanel } from "../game/accountPanels";
 import type { Account } from "../game/api";
@@ -9,11 +9,12 @@ import type { Community, GameStats } from "../game/community";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { openUpdates } from "../game/updates";
-import type { InstallMode, Installer } from "../game/visit";
+import type { Installer } from "../game/visit";
 import { AccountLink } from "./AccountLink";
 import { CountDot } from "./CountDot";
 import { DeletePanel } from "./DeletePanel";
 import { Dialog } from "./Dialog";
+import { InstallEntry } from "./InstallEntry";
 import { LegalPanel } from "./LegalPanel";
 import { NotifyEntry, NotifyPanel } from "./NotifyPanel";
 import { SettingsEntries } from "./SettingsEntries";
@@ -56,41 +57,6 @@ function PlainPanel(props: {
   return null;
 }
 
-/** Installer le jeu sur l'écran d'accueil : un bouton quand le navigateur le permet, sinon le chemin. */
-function InstallEntry(props: {
-  readonly install: InstallMode;
-  readonly installer: Installer;
-  readonly lang: Lang;
-}) {
-  const { install, installer, lang } = props;
-  const t = (key: TextKey): string => translate(lang, key);
-  if (install === "done") {
-    return (
-      <p className="account-note" data-testid="install-done">
-        {t("install.done")}
-      </p>
-    );
-  }
-  return (
-    <div className="menu-install" data-testid="menu-install">
-      <strong>{t("menu.install")}</strong>
-      <span>{t("install.text")}</span>
-      {install === "button" && (
-        <button
-          type="button"
-          className="button button-small"
-          data-testid="install-button"
-          onClick={installer.install}
-        >
-          {t("install.button")}
-        </button>
-      )}
-      {install === "ios" && <span data-testid="install-ios">{t("install.ios")}</span>}
-      {install === "menu" && <span data-testid="install-menu">{t("install.menu")}</span>}
-    </div>
-  );
-}
-
 /**
  * La fiche « Ma partie » : retrouver sa partie par e-mail, la langue et les mots du jeu, puis
  * tout ce qui entoure le jeu.
@@ -110,7 +76,6 @@ export function AccountSheet(props: Props) {
   const [stats, setStats] = useState<GameStats | null | undefined>(undefined);
   /** La triche : `null` tant qu'on ne sait pas, et pour un compte ordinaire. */
   const [cheat, setCheat] = useState<CheatViewRead | null>(null);
-  const install = useSyncExternalStore(installer.subscribe, installer.mode);
 
   // Seul un gardien voit l'entrée des statistiques et celle de la triche : on le demande au
   // serveur, une fois.
@@ -212,7 +177,7 @@ export function AccountSheet(props: Props) {
           <ZoomEntry lang={lang} onOpen={setPanel} />
           <NotifyEntry lang={lang} tier={tier} community={community} onOpen={setPanel} />
           {community !== null && entry("feedback", "menu.feedback")}
-          <InstallEntry install={install} installer={installer} lang={lang} />
+          <InstallEntry installer={installer} lang={lang} />
           {entry("legal", "menu.legal")}
           {stats !== null && stats !== undefined && entry("stats", "menu.stats")}
           {cheat !== null && entry("cheat", "menu.cheat", cheatWaiting(cheat, lang))}

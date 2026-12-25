@@ -460,7 +460,7 @@
       "packages/client/src/theme/tokens.css": 109,
       "packages/client/src/theme/typography.test.ts": 5,
       "packages/client/src/ui/AccountLink.tsx": 10,
-      "packages/client/src/ui/AccountSheet.tsx": 24,
+      "packages/client/src/ui/AccountSheet.tsx": 23,
       "packages/client/src/ui/AddressMoveSheet.css": 2,
       "packages/client/src/ui/AddressMoveSheet.test.ts": 1,
       "packages/client/src/ui/AddressMoveSheet.tsx": 11,
