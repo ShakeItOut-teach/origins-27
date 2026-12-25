@@ -29,6 +29,7 @@ import { LineIcon } from "./LineIcon";
 import { SheetLevel } from "./SheetLevel";
 import { TroopRefusal } from "./TroopRefusal";
 import "./TroopTray.css";
+import "./DonationFigure.css";
 import "./DonationPanel.css";
 
 interface Shared {

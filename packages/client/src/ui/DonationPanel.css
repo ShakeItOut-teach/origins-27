@@ -1,3 +1,38 @@
+.page:has(.donation-panel) {
+  --panel-pad: var(--space-2) var(--space-5) var(--space-3);
+  --panel-head: 36px;
+  --panel-worth: 24px;
+  --panel-gauge: 26px;
+  --panel-slot: var(--touch);
+  --panel-deal: 48px;
+  --panel-room: 253px;
+
+  padding-bottom: calc(
+    max(var(--space-5), env(safe-area-inset-bottom)) + var(--tabs-room) + var(--panel-room)
+  );
+}
+
+.edge-page:has(.donation-panel) .edge-tabs {
+  --rail: calc(
+    100dvh - var(--counters-room) - var(--space-4) - var(--tabs-room, 0px) - var(--panel-room)
+  );
+
+  max-height: var(--rail);
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+@supports (height: round(down, 1px, 1px)) {
+  .edge-page:has(.donation-panel) .edge-tabs {
+    --rail-half: calc(var(--touch) / 2);
+
+    max-height: max(
+      round(down, var(--rail) - var(--rail-half), var(--touch)) + var(--rail-half),
+      round(down, var(--rail), var(--edge-count) * var(--touch))
+    );
+  }
+}
+
 .donation-panel {
   position: fixed;
   z-index: var(--layer-page-action);
@@ -48,6 +83,13 @@
   font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.donation-times {
+  color: var(--green);
+  font-family: var(--font-number);
+  font-size: var(--font-size-2);
+  font-weight: 500;
 }
 
 .donation-advise {
@@ -206,5 +248,33 @@
 
   .donation-deal {
     column-gap: var(--space-1);
+  }
+}
+
+@media (max-height: 700px) {
+  .page:has(.donation-panel) {
+    --panel-pad: var(--space-1) var(--space-5) var(--space-2);
+    --panel-head: 32px;
+    --panel-worth: 22px;
+    --panel-gauge: 16px;
+    --panel-slot: 44px;
+    --panel-deal: 40px;
+    --panel-room: 217px;
+  }
+}
+
+@media (max-height: 479px) {
+  .page:has(.donation-panel) {
+    --panel-room: 0px;
+  }
+
+  .donation-panel {
+    position: static;
+    max-height: none;
+    margin-inline: 0;
+    border-top: 0;
+    border-radius: var(--radius-sheet);
+    box-shadow: none;
+    z-index: auto;
   }
 }

@@ -16,6 +16,7 @@ import type { Lang } from "../game/text";
 import type { Given } from "../game/useGiven";
 import { ResourceIcon } from "./icons";
 import { LineIcon } from "./LineIcon";
+import "./DonationFigure.css";
 
 function Figure(props: {
   readonly id: string;

@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { readSheet, ruleOf } from "../game/tokenSheet.fixture";
 
-const css = ["DonationPanel", "AllianceTechs"].map((name) => readSheet(`../ui/${name}.css`));
+const css = ["DonationPanel", "DonationFigure", "AllianceTechs"].map((name) =>
+  readSheet(`../ui/${name}.css`),
+);
 const rule = (selector: string): string => ruleOf(css.join("\n"), selector);
 const under = (query: string): string =>
   css.map((sheet) => sheet.split(`@media (${query}) {`)[1]?.split("\n}")[0] ?? "").join("\n");
@@ -45,6 +47,14 @@ describe("le panneau du don sur la page (ADR 0203)", () => {
     const rail = css.join("\n").split("@supports (height: round(down, 1px, 1px)) {")[1] ?? "";
     expect(rail).toMatch(/round\(down, var\(--rail\) - var\(--rail-half\), var\(--touch\)\)/);
     expect(rail).toMatch(/round\(down, var\(--rail\), var\(--edge-count\) \* var\(--touch\)\)/);
+  });
+});
+
+describe("chaque feuille ne porte que son composant (F-09)", () => {
+  it("la liste ne règle ni le panneau ni ses chiffres", () => {
+    const list = readSheet("../ui/AllianceTechs.css");
+    expect(list).not.toMatch(/^\s*--panel-/m);
+    expect(list).not.toMatch(/^\s*\.donation-/m);
   });
 });
 

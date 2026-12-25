@@ -8,6 +8,7 @@ import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { LineIcon } from "./LineIcon";
 import { PriceFigure } from "./PriceFigure";
+import "./DonationFigure.css";
 
 function Part(props: { readonly id: string; readonly word: string; readonly children: ReactNode }) {
   return (

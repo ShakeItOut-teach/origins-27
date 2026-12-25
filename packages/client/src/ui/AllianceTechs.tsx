@@ -15,6 +15,7 @@ import { DonationDay } from "./DonationDay";
 import { DonationPanel } from "./DonationPanel";
 import { LineFact } from "./LineFact";
 import { Voice } from "./Voice";
+import "./DonationFigure.css";
 import "./AllianceTechs.css";
 
 const CREDIT_GRAINS = 3;
