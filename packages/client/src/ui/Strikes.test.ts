@@ -6,6 +6,7 @@ import type { ComponentProps, ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { PREYS, RIVALS, at, hunt, raid, sent, trip, troopPlayer } from "../game/sorties.fixture";
+import { translate } from "../game/text";
 import { LazyStrikes } from "./LazyStrikes";
 import { OnDemand } from "./OnDemand";
 import { HuntStrike, RaidStrike, Strikes } from "./Strikes";
@@ -88,6 +89,17 @@ describe("frapper pendant un combat, à plusieurs sorties", () => {
     const state = together();
     const alone = { ...state, sorties: state.sorties.filter((out) => out.type === "raid") };
     expect(html(alone)).toMatch(/data-testid="strike-raid".*Votre groupe attaque [^{}<]+ · 7 s</);
+  });
+
+  it("un invité dont la vitrine a disparu : « quelqu'un », jamais un blanc", () => {
+    const state = together();
+    const sorties = state.sorties
+      .filter((out) => out.type === "raid")
+      .map((out) => ({ ...out, rival: "o:503" }));
+    const gone = { ...state, sorties };
+    expect(html(gone)).toContain(
+      `Votre groupe attaque ${translate("fr", "reports.someone")} · 7 s`,
+    );
   });
 
   it("une chasse et une attaque en même temps : le bouton de la chasse n'est pas recouvert", () => {

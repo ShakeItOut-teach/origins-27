@@ -40,7 +40,7 @@ export function RaidStrike({ state, lang, onOrder }: Props) {
           <strong>{translate(lang, "action.strikeRaid")}</strong>
           <span>
             {fillText(statusTime(lang, "raid.strikeHint", raid.resolveAt - state.now), {
-              n: rivalName(state, raid.rival),
+              n: rivalName(state, raid.rival) || translate(lang, "reports.someone"),
             })}
           </span>
         </div>
