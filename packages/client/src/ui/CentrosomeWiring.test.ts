@@ -117,7 +117,7 @@ function screen(opened: PlayerState) {
     at = 0;
     const tree = walk(
       CentrosomePanel({
-        ...{ state, lang: "fr" as const, onOrder },
+        ...{ state, lang: "fr" as const, onOrder, notes: null },
         onResearch: nothing,
         ...{ onOpen: nothing, onGo: nothing, children: null },
         legend: heldLegend(false),

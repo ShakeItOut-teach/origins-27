@@ -3,6 +3,7 @@
  * (version 22 de l'état, ADR 0096). Une forme inattendue est refusée (règle B-20).
  */
 import { BALANCE, RESOURCE_IDS, TRAIN_COUNT_MAX, TROOP_IDS } from "@o27/data";
+import { isCount, isRecord } from "./save-guards";
 import { SAVE_VERSION } from "./save-version";
 import type { PlayerState, QueuedTraining, Training } from "./types";
 
@@ -11,14 +12,6 @@ export const KNOWN_VERSIONS: readonly number[] = Array.from(
   { length: SAVE_VERSION },
   (_, index) => index + 1,
 );
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
-function isCount(value: unknown): value is number {
-  return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
-}
 
 export function writeTraining(training: Training | null): Training | null {
   return training === null

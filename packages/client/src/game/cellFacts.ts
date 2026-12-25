@@ -84,14 +84,6 @@ export function spokenLeft(
   return ms === null ? null : formatTimer(Math.max(ms, SPOKEN_STEP), lang);
 }
 
-/**
- * Le minuteur et la file ne font-ils qu'une pastille ? En chantier (`left`), avec d'autres
- * chantiers en file, là où elle a son eau (`room`, game/slideLayout.ts) (ADR 0152, décision 15).
- */
-export function joinedMarks(left: string | null, queued: number, room: boolean): boolean {
-  return left !== null && queued > 0 && room;
-}
-
 /** Les niveaux de cet organite qui attendent dans la file, dans l'ordre. */
 export function queuedLevels(state: PlayerState, id: OrganelleId): number[] {
   return state.buildQueue.filter((entry) => entry.organelle === id).map((entry) => entry.toLevel);
@@ -116,8 +108,13 @@ export function doneAtFact(lang: Lang, at: number, now: number, timeZone?: strin
 }
 
 /** Ce que coûte une ressource, à voix haute : « Sucres : 12 ». Le seul endroit où la phrase se fait. */
-export function amountLabel(lang: Lang, id: ResourceId, amount: number): string {
-  return fillText(translate(lang, "fact.amount"), {
+export function amountLabel(
+  lang: Lang,
+  id: ResourceId,
+  amount: number,
+  said: "fact.amount" | "missing.amount" = "fact.amount",
+): string {
+  return fillText(translate(lang, said), {
     what: translate(lang, `resource.${id}`),
     n: formatAmount(amount, lang),
   });
@@ -131,10 +128,6 @@ export function costFacts(lang: Lang, cost: Readonly<Partial<Record<ResourceId, 
   }));
 }
 
-/**
- * Le prochain pas : bâtir (le marteau) ou monter d'un niveau (le double chevron) et le niveau visé ;
- * la gravure de l'organite est à côté, dans son rond. La phrase d'avant reste à voix haute.
- */
 export function nextStepFact(lang: Lang, step: NextStep): Fact {
   const t = translate.bind(null, lang);
   const name = t(`organelle.${step.id}.name`);

@@ -70,6 +70,10 @@
   background: var(--panel);
 }
 
+.tree-detail-act > :not(.costs, .button) {
+  flex: 1 1 100%;
+}
+
 .tree-detail-family {
   display: grid;
   gap: var(--space-1);
@@ -89,6 +93,10 @@
     gap: var(--space-1);
     max-height: 30dvh;
     padding-top: var(--space-2);
+  }
+
+  .tree-detail:not(.is-still):has(.button:disabled) {
+    max-height: calc(30dvh + var(--space-1));
   }
 
   .tree-detail:not(.is-still) .costs {

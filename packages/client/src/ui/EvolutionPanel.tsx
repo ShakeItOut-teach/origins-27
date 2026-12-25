@@ -56,7 +56,7 @@ export function EvolutionPanel({ state, lang, onOrder, onOpenStore, title, help 
   const entries = useMemo(() => {
     if (!shown) return [];
     const own = evolutionLegend(state, lang, chosenId);
-    return arrivalLegend(arrived ? state : null, lang, own);
+    return arrivalLegend(state, arrived, lang, own);
   }, [shown, chosenId, state, lang, arrived]);
   return (
     <div className="evolutions" data-testid="evolutions">

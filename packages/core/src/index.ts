@@ -178,7 +178,9 @@ export {
   settleNewborn,
   waitsForMove,
 } from "./moves";
-export { WORLD_PLACES } from "./places";
+export { WORLD_PLACES, slotOf } from "./places";
+export { arrivalBeside, friendCell, friendPlaces, welcomeInvitee } from "./friend-places";
+export type { FriendPlaces } from "./friend-places";
 export { seenOrganisms } from "./seen-organisms";
 export type { MigrateRefusal, MoveContext, MoveOffer, MoveRefusal } from "./moves";
 export {
@@ -331,7 +333,7 @@ export {
   guardEstimate,
 } from "./spy";
 export type { SpyReveal } from "./spy";
-export { nucleusCap, nucleusPercent, ordinaryCapacity, upgradeBlock } from "./stats";
+export { nucleusCap, nucleusFor, nucleusPercent, ordinaryCapacity, upgradeBlock } from "./stats";
 export type { QueuedPlan } from "./stats";
 // Les combats entre humains : garde-fous, espionnage, renforts, et le combat joué par le serveur.
 export { attacksToday, duelsAt } from "./duels";
@@ -341,7 +343,6 @@ export {
   lootable,
   releaseEscort,
   resolveDuel,
-  slotOf,
   versusBlock,
 } from "./versus";
 export type {
@@ -399,3 +400,4 @@ export * from "./tournament-api";
 export * from "./heroes-api";
 // Les règles que l'écran lit au lieu de les refaire (F-01).
 export * from "./screen-api";
+export { isCount, isRecord } from "./save-guards";

@@ -33,7 +33,7 @@ function seen<T>(hook: () => readonly [T, (next: T) => void], next: T): T[] {
 }
 
 const ARRANGED: SlideLook = {
-  layout: { cilia: 0 },
+  layout: { cilia: { x: 0.2, y: 0.71 } },
   wash: { mitochondrion: "cobalt" },
   stain: "eosin",
 };

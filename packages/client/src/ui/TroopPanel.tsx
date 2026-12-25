@@ -22,6 +22,7 @@ export function TroopPanel(props: ComponentProps<typeof CentrosomePanel>) {
   return (
     <div className="troops-wait">
       {part}
+      {props.notes}
       {props.children}
     </div>
   );

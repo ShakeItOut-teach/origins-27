@@ -9,6 +9,7 @@ import {
   tutorialTabs,
 } from "./tutorialMarks";
 import { shownTabs } from "./tabsMet";
+import { ringTarget } from "./tutorial";
 import type { Tab } from "./tabs";
 
 /** Le code de l'interface, tests exclus. */
@@ -78,8 +79,32 @@ describe("les rangs des cellules filles, au Réticulum (lot 3)", () => {
     const rankTwo = TUTORIALS.find((tutorial) => tutorial.id === "RankTwo");
     expect(rankTwo?.steps).toEqual([
       { at: "researchTroops" },
-      { touch: "rankResearch", via: ["sheetAction", "rankMissing"] },
+      { touch: "rankResearch", via: ["openSheetAction", "rankMissing"] },
     ]);
+  });
+
+  it("un tuto de page ne prend jamais le bouton de la tête pour celui de la fiche", () => {
+    expect(MARK_SELECTORS.openSheetAction).toBe('.veil [data-testid="sheet-action"]');
+    for (const [id, refusal] of [
+      ["RankTwo", "rankMissing"],
+      ["Evolve", "missingOrganelle"],
+      ["Drill", "missingOrganelle"],
+    ] as const) {
+      const step = TUTORIALS.find((one) => one.id === id)?.steps.find((one) => "touch" in one);
+      if (step === undefined) throw new Error(id);
+      const page = ["sheetAction", refusal];
+      expect(
+        ringTarget(step, (mark) => page.includes(mark)),
+        id,
+      ).toMatchObject({ mark: refusal });
+      const sheet = [...page, "openSheetAction"];
+      expect(
+        ringTarget(step, (mark) => sheet.includes(mark)),
+        id,
+      ).toMatchObject({
+        mark: "openSheetAction",
+      });
+    }
   });
 
   it("le refus visé est celui du bloc des niveaux, pas celui de la fiche d'un pouvoir au-dessus", () => {
@@ -131,9 +156,6 @@ describe("les repères des tutos à l'écran", () => {
             tag.startsWith("<LegendButton") ||
             tag.startsWith("<SendDock"),
         );
-        // Un sélecteur qui commence par `button` écarte lui-même les autres éléments du même
-        // préfixe (`slot-queue-…`) : il suffit qu'un bouton porte la marque, si elle est écrite
-        // dans un composant (les arbres de recherche la posent par `testId`, sur un bouton).
         const byList = [name, `${name.slice(0, name.indexOf("-") + 1)}\${id}`].some((written) =>
           code.includes(`testId: \`${written}\``),
         );

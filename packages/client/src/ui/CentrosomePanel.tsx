@@ -28,6 +28,7 @@ interface Props {
   readonly onResearch: () => void;
   readonly onOpen: (id: OrganelleId) => void;
   readonly onGo: (place: Place) => void;
+  readonly notes: ReactNode;
   readonly children: ReactNode;
 }
 
@@ -82,6 +83,9 @@ export function CentrosomePanel(props: Props) {
   const { short } = hungerMore(state, picked, birthCount(state, picked, asked), lang);
   return (
     <div className="troops" data-testid="troops">
+      <div className="troops-why" data-testid="troops-why">
+        {props.notes}
+      </div>
       {legend.open ? (
         <div className="troops-view is-help" data-testid="troops-view">
           <CentrosomeHelp

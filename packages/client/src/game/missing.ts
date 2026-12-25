@@ -1,4 +1,5 @@
 import {
+  MICRO,
   advance,
   capacity,
   crisisRate,
@@ -118,6 +119,8 @@ export function lackReason(state: PlayerState, lack: Shortfall, lang: Lang): str
   const o = translate(lang, `organelle.${path.organelle}.name`);
   return fillText(translate(lang, "missing.build"), { o });
 }
+
+export const wholeLack = (missing: number): number => Math.ceil(missing / MICRO) * MICRO;
 
 export function longestWait(lacks: readonly Shortfall[]): number | null {
   const known = lacks.flatMap((lack) => (lack.waitMs === null ? [] : [lack.waitMs]));

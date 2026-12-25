@@ -1,90 +1,42 @@
 import type { PlayerState } from "@o27/core";
-import { MICRO } from "@o27/core";
-import type { ResourceId } from "@o27/data";
-import type { MouseEvent, ReactNode } from "react";
-import { amountLabel, doneAtFact, durationFact } from "../game/cellFacts";
+import { useRef } from "react";
+import type { MouseEvent } from "react";
+import { amountLabel, durationFact } from "../game/cellFacts";
+import { doneAtText } from "../game/doneAt";
+import { isTooSoon } from "../game/doubleSend";
 import { followApexRace } from "../game/landRank";
 import type { LevelOffer, LevelOrder, LevelRunning, LevelStep } from "../game/levelButton";
 import { useLevelPaths } from "../game/levelWays";
+import { wholeLack } from "../game/missing";
 import { useOpenOrganelle } from "../game/organelleOpener";
 import { shownResources } from "../game/priceIcons";
-import { fillText, formatDuration, formatShort, translate } from "../game/text";
+import { fillText, formatDuration, translate } from "../game/text";
 import type { Lang } from "../game/text";
-import { ResourceIcon } from "./icons";
 import { LineIcon } from "./LineIcon";
+import { PriceFigure, TimeFigure } from "./PriceFigure";
 import "./LevelButton.css";
 
-interface FigureProps {
-  readonly label: string;
-  readonly testId?: string;
-  readonly className?: string;
-  readonly children: ReactNode;
-}
-
-function Figure({ label, testId, className = "", children }: FigureProps) {
-  return (
-    <span
-      className={`level-figure ${className}`}
-      role="img"
-      aria-label={label}
-      data-testid={testId}
-    >
-      {children}
-    </span>
-  );
-}
-
-interface AmountProps {
-  readonly id: ResourceId;
-  readonly amount: number;
-  readonly lang: Lang;
-  readonly testId: string;
-  readonly missing: boolean;
-}
-
-function Amount({ id, amount, lang, testId, missing }: AmountProps) {
-  return (
-    <Figure
-      label={amountLabel(lang, id, amount)}
-      testId={`${testId}-${id}`}
-      className={missing ? "is-missing" : ""}
-    >
-      <ResourceIcon id={id} />
-      {formatShort(amount, lang)}
-    </Figure>
-  );
-}
-
-interface TimeProps {
-  readonly ms: number;
-  readonly label: string;
-  readonly lang: Lang;
-  readonly testId: string;
-}
-
-function Time({ ms, label, lang, testId }: TimeProps) {
-  return (
-    <Figure label={label} testId={testId} className="is-soft">
-      <LineIcon name="time" size={20} />
-      {formatDuration(ms, lang)}
-    </Figure>
-  );
-}
+type Fresh = (event: MouseEvent) => boolean;
 
 function Lacking({ offer, lang }: { readonly offer: LevelOffer; readonly lang: Lang }) {
   const { waitMs } = offer;
   return (
-    <span className="level-row" data-testid="missing-brief">
-      {offer.lacks.map(({ resource, missing }) => (
-        <Amount
-          key={resource}
-          {...{ lang, id: resource, testId: "missing", missing: true }}
-          amount={Math.ceil(missing / MICRO) * MICRO}
-        />
-      ))}
+    <span className="level-row level-lacking" data-testid="missing-brief">
+      {offer.lacks.map(({ resource, missing }) => {
+        const amount = wholeLack(missing);
+        return (
+          <PriceFigure
+            key={resource}
+            {...{ lang, amount, id: resource, missing: true, brief: true }}
+            className="level-figure"
+            testId={`missing-${resource}`}
+            label={amountLabel(lang, resource, amount, "missing.amount")}
+          />
+        );
+      })}
       {waitMs !== null && (
-        <Time
-          {...{ ms: waitMs, lang, testId: "missing-wait" }}
+        <TimeFigure
+          {...{ lang, when: waitMs, className: "level-figure is-soft", testId: "missing-wait" }}
           label={fillText(translate(lang, "missing.wait"), { t: formatDuration(waitMs, lang) })}
         />
       )}
@@ -103,19 +55,21 @@ function Price(props: {
     <span className="level-side">
       <span className="level-row">
         {shownResources(cost, true).map((id) => (
-          <Amount
+          <PriceFigure
             key={id}
-            {...{ id, lang, amount: cost[id], testId: "sheet-cost" }}
+            {...{ id, lang, amount: cost[id], brief: true, className: "level-figure" }}
             missing={state.resources[id] < cost[id]}
+            testId={`sheet-cost-${id}`}
           />
         ))}
       </span>
       {offer.lacks.length > 0 ? (
         <Lacking {...{ offer, lang }} />
       ) : (
-        <Time
-          {...{ ms: durationMs, lang, testId: "sheet-cost-time" }}
+        <TimeFigure
+          {...{ lang, when: durationMs, className: "level-figure is-soft" }}
           label={durationFact(lang, durationMs).label}
+          testId="sheet-cost-time"
         />
       )}
     </span>
@@ -128,8 +82,9 @@ function ActButton(props: {
   readonly offer: LevelOffer;
   readonly enter: boolean;
   readonly onAct: (order: LevelOrder) => void;
+  readonly isFresh: Fresh;
 }) {
-  const { state, lang, offer, onAct } = props;
+  const { state, lang, offer, onAct, isFresh } = props;
   return (
     <button
       type="button"
@@ -137,14 +92,16 @@ function ActButton(props: {
       disabled={offer.blocked}
       data-testid="sheet-action"
       data-enter={props.enter ? "" : undefined}
-      onClick={(event: MouseEvent) => {
-        if (event.detail < 2) onAct(offer.order);
+      onClick={(event) => {
+        if (isFresh(event)) onAct(offer.order);
       }}
     >
       <LineIcon name={offer.icon} />
       <span className="level-words">
         <strong>{translate(lang, offer.verb)}</strong>
-        {offer.lacks.length > 0 && <small>{translate(lang, "missing.title")}</small>}
+        {offer.lacks.length > 0 && (
+          <small aria-hidden="true">{translate(lang, "missing.title")}</small>
+        )}
       </span>
       <Price {...{ state, offer, lang }} />
     </button>
@@ -155,6 +112,7 @@ function PathButton(props: {
   readonly lang: Lang;
   readonly text: string;
   readonly testId: string;
+  readonly isFresh: Fresh;
   readonly onClick: () => void;
 }) {
   return (
@@ -162,7 +120,9 @@ function PathButton(props: {
       type="button"
       className="button button-quiet level-button is-shut"
       data-testid={props.testId}
-      onClick={props.onClick}
+      onClick={(event) => {
+        if (props.isFresh(event)) props.onClick();
+      }}
     >
       <LineIcon name="levelUp" />
       <span className="level-words">
@@ -187,8 +147,17 @@ export function LevelButton(props: {
   const { state, lang, step, onAct } = props;
   const open = useOpenOrganelle();
   const { go } = useLevelPaths();
+  const last = useRef<number | null>(null);
+  const isFresh: Fresh = ({ detail, timeStamp }) => {
+    if (detail === 0) return true;
+    if (detail > 1 || isTooSoon(last.current, timeStamp)) return false;
+    last.current = timeStamp;
+    return true;
+  };
   if (step.kind === "offer")
-    return <ActButton {...{ state, lang, onAct }} offer={step} enter={props.enter === true} />;
+    return (
+      <ActButton {...{ state, lang, onAct, isFresh }} offer={step} enter={props.enter === true} />
+    );
   if (step.kind === "top")
     return (
       <p className="level-button is-top" data-testid="sheet-maxed">
@@ -199,7 +168,7 @@ export function LevelButton(props: {
   if (step.kind === "land")
     return (
       <PathButton
-        {...{ lang, testId: "land-rank-go", text: translate(lang, "level.landFirst") }}
+        {...{ lang, isFresh, testId: "land-rank-go", text: translate(lang, "level.landFirst") }}
         onClick={() => {
           followApexRace(go);
         }}
@@ -208,7 +177,7 @@ export function LevelButton(props: {
   const nucleus = translate(lang, "organelle.nucleus.name");
   return (
     <PathButton
-      {...{ lang, testId: "sheet-open-nucleus" }}
+      {...{ lang, isFresh, testId: "sheet-open-nucleus" }}
       text={fillText(translate(lang, "level.nucleusFirst"), { o: nucleus, n: step.level })}
       onClick={() => {
         open("nucleus");
@@ -224,7 +193,7 @@ export function LevelProgress(props: {
 }) {
   const { running, now, lang } = props;
   const left = running.endsAt - now;
-  const end = doneAtFact(lang, running.endsAt, now);
+  const end = doneAtText(running.endsAt, now, lang);
   return (
     <div className="level-button is-running" data-testid="sheet-building">
       <span
@@ -237,14 +206,14 @@ export function LevelProgress(props: {
         {fillText(translate(lang, "level.toward"), { n: running.toLevel })}
       </strong>
       <span className="level-side">
-        <Time
-          {...{ ms: left, lang, testId: "sheet-building-left" }}
+        <TimeFigure
+          {...{ lang, when: left, className: "level-figure", testId: "sheet-building-left" }}
           label={fillText(translate(lang, "fact.building"), { d: formatDuration(left, lang) })}
         />
-        <Figure label={end.label} className="is-soft">
-          <LineIcon name="clock" size={20} />
-          {end.parts[0]?.text}
-        </Figure>
+        <TimeFigure
+          {...{ lang, when: end, className: "level-figure" }}
+          label={fillText(translate(lang, "fact.doneAt"), { at: end })}
+        />
       </span>
     </div>
   );

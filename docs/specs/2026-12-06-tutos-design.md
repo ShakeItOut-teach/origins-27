@@ -107,7 +107,8 @@ Le tuto « Le compagnon » n'existe plus depuis l'ADR 0170 (23/12/2026).
    Évoluer · Troupes, sur le bouton « Rechercher le niveau 2 » (repère `rankResearch`) ; tant
    qu'un organite manque, le refus du bloc des niveaux le nomme, et le cadre passe par son lien
    (`rankMissing` : ce refus-là seulement, pas celui de la fiche du pouvoir militaire juste
-   au-dessus), puis par le bouton de sa fiche (`sheetAction`). « Des cellules filles
+   au-dessus), puis par le bouton de sa fiche
+   ouverte (`openSheetAction`, jamais celui de la tête de la page). « Des cellules filles
    plus fortes » mène au même endroit, où les niveaux suivants se recherchent un à la fois.
    « Attaquer un rival » et « Espionner » n'entourent jamais un rival qu'on ne
    peut pas attaquer : un allié, un organisme encore sur ses gardes, ou une espèce humaine

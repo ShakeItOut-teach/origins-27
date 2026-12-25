@@ -14,6 +14,7 @@ import {
   CHEAT,
   GESTURE_KEEP_DAYS,
   GESTURE_MAX,
+  FRIENDS,
   NOTIFY,
   RATE_LIMITS,
   SEASON_DAYS,
@@ -99,7 +100,7 @@ describe("/etat", () => {
       "saisons",
       "attaques_dues",
       "etats_joueur",
-      "prendre_place",
+      "prendre_place_ami",
       "monde_de",
       "saisons",
       "lire_foule_du_monde",
@@ -117,8 +118,17 @@ describe("/etat", () => {
     ]);
     // La place est prise pour ce joueur, dans un monde de la taille écrite dans data ; puis la
     // foule lue est celle de son monde, bornée.
-    expect(t.db.argsOf("prendre_place")).toEqual([
-      { p_saison: 1, p_joueur: "joueur-1", p_taille: BALANCE.world.organisms },
+    expect(t.db.argsOf("prendre_place_ami")).toEqual([
+      {
+        p_saison: 1,
+        p_joueur: "joueur-1",
+        p_taille: BALANCE.world.organisms,
+        p_invites: BALANCE.world.guests,
+        p_amis: FRIENDS.maxFriends,
+        p_code: null,
+        p_places: [],
+        p_numeros: [],
+      },
     ]);
     expect(t.db.argsOf("monde_de")).toEqual([{ p_saison: 1, p_joueur: "joueur-1" }]);
     expect(t.db.argsOf("lire_foule_du_monde")).toEqual([

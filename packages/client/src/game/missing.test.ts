@@ -1,7 +1,7 @@
 import { DAY_MS, MICRO, capacity, createPlayer, maxLevelOf } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { describe, expect, it } from "vitest";
-import { lackPath, netRate, shortfalls, storePath } from "./missing";
+import { lackPath, netRate, shortfalls, storePath, wholeLack } from "./missing";
 
 const SEASON = 1_800_000_000_000;
 const NOW = SEASON + 6 * DAY_MS;
@@ -21,6 +21,11 @@ describe("ce qui manque pour payer un prix", () => {
   it("rien quand le joueur a de quoi payer", () => {
     const cost = { sugar: 10 * MICRO, bricks: 10 * MICRO, proteins: MICRO };
     expect(shortfalls(player(), cost)).toEqual([]);
+  });
+
+  it("se montre en unités entières, arrondi au-dessus", () => {
+    expect(wholeLack(MICRO / 5)).toBe(MICRO);
+    expect(wholeLack(3 * MICRO)).toBe(3 * MICRO);
   });
 
   it("une ressource que la cellule produit : on dit combien de temps attendre", () => {

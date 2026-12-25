@@ -10,6 +10,7 @@ import { HEROES, HERO_IDS, HERO_SLOTS } from "@o27/data";
 import type { HeroId, HeroRarity } from "@o27/data";
 import { ordinaryOpened } from "./hero-chests";
 import { newHeroes } from "./heroes";
+import { isCount, isRecord } from "./save-guards";
 import type { Heroes, OwnedHero, PlayerState } from "./types";
 
 const FORMER_LEVEL_STRENGTH: Readonly<Record<HeroRarity, number>> = {
@@ -22,14 +23,6 @@ const FORMER_LEVEL_STRENGTH: Readonly<Record<HeroRarity, number>> = {
 };
 const FORMER_AMBER_PER_STRENGTH = 2;
 const FORMER_GUARANTEED_EVERY = 100;
-
-function isCount(value: unknown): value is number {
-  return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
 
 function invalid(): never {
   throw new TypeError("sauvegarde invalide : héros");

@@ -72,6 +72,7 @@ const live = {
     const { owner, key } = slot(() => ({ current: first }));
     return owner.slots[key];
   },
+  useContext: (context: { readonly _currentValue: unknown }) => context._currentValue,
   useId: () => {
     const { key } = slot(() => null);
     return `id-${String(key)}`;

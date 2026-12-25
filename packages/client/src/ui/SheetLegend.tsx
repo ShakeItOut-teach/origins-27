@@ -16,7 +16,7 @@ export function SheetHelp(props: {
 }) {
   const { legend, lang } = props;
   const label = translate(lang, "sheet.about");
-  return <LegendButton legend={legend} label={label} className="legend-button sheet-help" />;
+  return <LegendButton legend={legend} label={label} />;
 }
 
 export function SheetLegend(props: {

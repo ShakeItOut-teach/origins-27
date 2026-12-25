@@ -20,7 +20,8 @@ Le serveur fait foi. Il reçoit des ordres, appelle `core`, écrit en base.
 - `repositories.ts` (`createSupabaseRepositories`) : les adaptateurs vers les fonctions SQL.
 - `season.ts` (saison en cours ; foule du monde du joueur, gardée une minute par monde —
   un monde a 500 places, ADR 0022, et dix d'invités, ADR 0192 —, avec le Hall of Fame des saisons passées, `lire_palmares`,
-  relu au plus toutes les dix minutes, ADR 0111), `account.ts` (`/reprendre`,
+  relu au plus toutes les dix minutes, ADR 0111 ; chaque vitrine dit depuis quand sa place est tenue, `since`, ADR 0198),
+  `account.ts` (`/reprendre`,
   `/supprimer`, `/musee`), `stats.ts`, `play.ts` (`/etat`, `/ordre` et les travaux d'après la
   réponse), `http.ts` (CORS, codes).
 - `rate.ts` (`takeToken`) : la limite de débit de chaque chemin (règle B-08), prise dans la base
@@ -76,6 +77,9 @@ Le serveur fait foi. Il reçoit des ordres, appelle `core`, écrit en base.
   accepté, la figure, l'eau et le contour qui changent (`noter_gestes`, sous les noms de
   `portraitGestures`, que le client ne peut pas envoyer). La partie d'avant et celle d'après
   viennent de `onAccepted`, appelé une fois l'ordre écrit.
+- `friends.ts` : naître par le lien d'un ami (ADR 0194) — `/etat` lit `ami` quand la partie n'existe pas ; le moteur range les places
+  (`friendPlaces`), la base donne la première libre (`lire_hote_ami`, `prendre_place_ami`). Un code inconnu ou une panne
+  n'empêche jamais d'entrer. L'arrivée est comptée par `play.ts` (`FRIEND_ARRIVAL_GESTURES`).
 - `apexTitle.ts` : le titre d'APEX (ADR 0187) — la lignée de la planche du joueur pour la saison juste
   avant, ou « aucun », lu à la naissance de sa partie, puis à une visite suivante si la lecture a
   échoué. Une erreur de la base va au journal et la visite répond ; une base qui ne répond pas la

@@ -43,6 +43,7 @@ import {
   tabsOf,
   tabsWaiting,
 } from "./game/tabs";
+import { levelWays } from "./game/levelWays";
 import type { Place, Rubric, Tab } from "./game/tabs";
 import { TabBar } from "./ui/TabBar";
 import { TabPages } from "./ui/TabPages";
@@ -227,20 +228,9 @@ export function App({
   useMapTabOnFocus(go);
   // Les fils d'alliance : lus quand on regarde l'alliance, ou les rivaux depuis l'océan.
   const { feeds, refresh: refreshFeeds } = useFeeds(community, readsFeeds(here, show("worldMap")));
-  // Les chemins vers un bâtiment (ADR 0125) : le toucher mène à sa page, sous son bandeau
-  // d'arrivée, ou à sa fiche ; la fiche s'ouvre sur la cellule, depuis n'importe quelle page.
   const arrived = useBuildingArrival(state, here, { go, select: setSelected });
   const openOrganelle = arrived.open;
-  const paths = {
-    further: () => {
-      setSelected(null);
-      setAdvancedOpen(true);
-    },
-    go: (to: Place) => {
-      setSelected(null);
-      go(to.tab, to.rubric);
-    },
-  };
+  const paths = levelWays({ go, setSelected, setAdvancedOpen });
   const openResearch = (next: ResearchPart): void => {
     setSelected(null);
     setAdvancedOpen(false);

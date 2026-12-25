@@ -60,6 +60,14 @@ export {
 } from "./portrait";
 export type { FigureId, OutlineId, Portrait, PortraitRules, WaterId } from "./portrait";
 export {
+  FRIENDS,
+  FRIEND_ARRIVALS,
+  FRIEND_ARRIVAL_GESTURES,
+  FriendCodeSchema,
+  FriendRulesSchema,
+} from "./friends";
+export type { FriendArrival, FriendRules } from "./friends";
+export {
   GESTURE_KEEP_DAYS,
   GESTURE_MAX,
   GESTURES,

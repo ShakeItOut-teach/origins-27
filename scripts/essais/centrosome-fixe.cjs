@@ -1,8 +1,17 @@
 const fs = require("node:fs");
-const { open, sleep } = require("../video/navigateur.cjs");
+const { sleep } = require("../video/navigateur.cjs");
 const { CALM, SCENES, stateOf } = require("./centrosome-etats.cjs");
-const { byId, drag, key, keyboard, shoot } = require("./gestes.cjs");
-const { load, openTrial, tierProblems } = require("./partie.cjs");
+const {
+  alone,
+  byId,
+  closeSheet,
+  drag,
+  key,
+  keyboard,
+  openBuilding,
+  shoot,
+} = require("./gestes.cjs");
+const { NO_TUTORIAL, load, openTrial, tierProblems } = require("./partie.cjs");
 
 const BASE = process.argv[2] ?? "http://127.0.0.1:5173";
 const OUT = process.argv[3] ?? null;
@@ -11,6 +20,7 @@ const NAMED = process.argv[5] ?? null;
 const PORT = 9456;
 const TIER = 12;
 const LAST = "o27.derniere-naissance.v1";
+const LOW = { width: 375, height: 553, keyboard: 260 };
 const SHORT = { width: 667, height: 330, keyboard: 0 };
 const SIZES = [
   { width: 320, height: 568, keyboard: 253 },
@@ -50,6 +60,7 @@ const measure = `(() => {
     go: box(".troop-tray-go"),
     first: box(".troop-slider, .troop-tray > :first-child"),
     bottom: innerHeight - edge(tray).bottom,
+    over: edge(tray).top < edge(document.querySelector(".sheet > .sheet-head")).bottom - 1,
     wide: wide.map((one) => one.className || one.tagName),
     out: out.map((one) => one.className || one.tagName),
     cut: [...inTray, ...over].map((one) => one.className || one.tagName),
@@ -79,13 +90,6 @@ const isTall = (scene, size) =>
   ["chantier", "aide"].includes(scene.name) ||
   (size.width < 360 && TALL_ON_SMALL.includes(scene.name));
 
-async function openSheet(page) {
-  await page.tap(byId("tab-cell"));
-  await sleep(900);
-  await page.evaluate(`document.querySelector('${byId("slot-nursery")}').click()`);
-  await sleep(1600);
-}
-
 async function start(browser, size, scene, again = true) {
   const page = await browser.page({ ...size, scale: 2, mobile: size.width < 768 });
   const opened = openTrial(page, {
@@ -93,6 +97,8 @@ async function start(browser, size, scene, again = true) {
     tier: scene.tier ?? TIER,
     change: stateOf(scene),
     local: {
+      ...NO_TUTORIAL,
+      "o27.plus-loin.vu": "1",
       "o27.onglets.v2": JSON.stringify(["cell", "evolve", "map", "stories"]),
       ...(scene.lang === undefined ? {} : { "o27.langue": scene.lang }),
       ...(scene.last === undefined ? {} : { [LAST]: JSON.stringify(scene.last) }),
@@ -105,7 +111,7 @@ async function start(browser, size, scene, again = true) {
     if (!again) throw error;
     return start(browser, size, scene, false);
   }
-  await openSheet(page);
+  await openBuilding(page, "nursery");
   return page;
 }
 
@@ -176,18 +182,41 @@ async function numbers(page, size, first) {
   return found;
 }
 
+async function liftTray(page, size, name) {
+  await keyboard(page, size.keyboard);
+  const lifted = await page.evaluate(measure);
+  const found = problems(name, lifted, null);
+  if (Math.abs(lifted.bottom - size.keyboard) > 1)
+    found.push("le panneau n'est pas sur le clavier");
+  if (lifted.over) found.push("la tête et le panneau se couvrent");
+  await shoot(page, OUT, size, name);
+  return found;
+}
+
+async function underKeyboard(browser, size) {
+  let failed = 0;
+  for (const [name, amounts] of [
+    ["clavier-possible", undefined],
+    ["clavier-trop-cher", [900, 500, 200]],
+  ]) {
+    const page = await start(browser, size, { last: CALM, amounts });
+    try {
+      await type(page, "3");
+      failed += report(size, name, await liftTray(page, size, name));
+    } finally {
+      await page.close();
+    }
+  }
+  return failed;
+}
+
 async function births(page, size, first) {
   const found = [];
   const expect = asking(page, found);
   const owned = `JSON.parse(localStorage.getItem("o27.partie-essai.v1")).resources.sugar`;
   const before = await page.evaluate(owned);
   if (size.keyboard > 0) {
-    await keyboard(page, size.keyboard);
-    const lifted = await page.evaluate(measure);
-    if (Math.abs(lifted.bottom - size.keyboard) > 1)
-      found.push("le panneau n'est pas sur le clavier");
-    found.push(...problems("clavier", lifted, null));
-    await shoot(page, OUT, size, "clavier");
+    found.push(...(await liftTray(page, size, "clavier")));
   }
   await page.press(ENTER);
   await sleep(200);
@@ -211,9 +240,8 @@ async function births(page, size, first) {
   await page.tap(".troop-tray-one");
   await sleep(100);
   if ((await page.evaluate(growing)) === again) found.push("« +1 » n'ajoute rien");
-  await page.tap('.sheet [data-testid="glyph-close"]');
-  await sleep(600);
-  await openSheet(page);
+  await closeSheet(page);
+  await openBuilding(page, "nursery");
   await expect("rouvrir garde la troupe", picked, CALM);
   await page.press(key("Escape", 27));
   await sleep(500);
@@ -287,12 +315,13 @@ async function whileLoading(browser, size) {
       await stop(page);
       await load(page, `${BASE}/`);
       await sleep(2500);
-      await openSheet(page);
+      await openBuilding(page, "nursery");
       await shoot(page, OUT, size, name);
     } finally {
       await page.close();
     }
   }
+  return 0;
 }
 
 async function onShortScreen(browser) {
@@ -323,17 +352,18 @@ async function onShortScreen(browser) {
 
 async function main() {
   if (OUT !== null) fs.mkdirSync(OUT, { recursive: true });
-  const browser = await open(PORT);
   let failed = 0;
-  try {
-    for (const size of SIZES.filter((one) => ONLY === null || one.width === ONLY)) {
-      failed += await oneSize(browser, size);
-      if (NAMED === null) await whileLoading(browser, size);
-    }
-    if (ONLY === null || ONLY === SHORT.width) failed += await onShortScreen(browser);
-  } finally {
-    await browser.close();
+  const run = async (step, size) => {
+    failed += await alone(PORT, (browser) => step(browser, size));
+  };
+  const asked = (size) => ONLY === null || size.width === ONLY;
+  for (const size of SIZES.filter(asked)) {
+    await run(oneSize, size);
+    if (NAMED === null) await run(whileLoading, size);
   }
+  if (NAMED === null)
+    for (const size of [SIZES[0], LOW].filter(asked)) await run(underKeyboard, size);
+  if (asked(SHORT)) await run(onShortScreen, SHORT);
   console.log(failed === 0 ? "Rien ne bouge." : `${String(failed)} cas en échec.`);
   process.exitCode = failed === 0 ? 0 : 1;
 }

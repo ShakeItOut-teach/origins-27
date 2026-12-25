@@ -145,7 +145,7 @@ fait (§ 7), jamais à l'interface.
 | Étiquette             | Petite pilule au filet, chiffres en Plex Mono (« Niv. 2 »).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | Bande de l'attaque    | Une attaque annoncée (ADR 0102) : une rangée sous les pastilles, sur chaque écran. Panneau bordé d'un filet corail, l'icône d'alerte au trait en corail, « Une attaque approche », le temps qui reste en Plex Mono. Un toucher ouvre l'océan centré sur la cellule et sa fiche.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | Focus                 | Au clavier, un contour de 2 px en accent (`--accent`), décalé de 2 px.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| Lame                  | Là où vit la cellule (ADR 0151) : une eau sombre (`--slide-water`), bordée d'un seul filet, sans verre ni grille. Dessus, le nom latin de l'espèce en italique, la zone en capitales serrées. Au milieu, la cellule dessinée par le jeu ; autour, les organites détourés. Dessous, sa légende : « Fig. 1. — Votre cellule, vue au microscope. · 10 µm ».                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| Lame                  | Là où vit la cellule (ADR 0151) : une eau sombre (`--slide-water`) qui va d'un bord à l'autre de l'écran, de l'en-tête à la barre des onglets, sans cadre, sans verre ni grille (ADR 0179). Dessus, le nom latin de l'espèce en italique, la zone en capitales serrées. Au milieu, la cellule dessinée par le jeu ; autour, les organites détourés. Dessous, sa légende : « Fig. 1. — Votre cellule, vue au microscope. · 10 µm », puis une rangée de 48 px (44 px sous 360 px de large), toujours gardée : la file des chantiers à gauche, le prochain pas à droite.                                                                                                                                                                                                     |
 | Carte                 | La carte (ADR 0169) : la goutte, puis l'océan vu d'en haut, chaque zone une eau sombre de son palier (`--cut-water-*`). Les êtres sont des gravures dans l'anneau de leur couleur (§ 3) ; ce qui s'y lit est une étiquette (`--cut-pill`). Ni disque, ni couronne graduée, ni double filet.                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 
 ## 7. Illustration : le monde gravé
@@ -243,8 +243,8 @@ rendu transparent et l'image est écrite en WebP, réduite à 192 points (de 9 �
 dans `packages/client/public/organites/organite-<id>.webp` (chemin dans
 `src/game/slideGravure.ts`). Les originaux sont hors du dépôt, dans `refonte-ux\gravures\`, avec
 l'outil de nettoyage (`refonte-ux\gravures\nettoyer-lot.cjs`). Ce sont, avec l'APEX en unité, les
-seules icônes qui ne sont pas gravées par `engrave.ts`, et seulement sur la lame (écart voulu à
-G-01, G-04 et G-05).
+seules icônes qui ne sont pas gravées par `engrave.ts`, et seulement sur la lame et dans la rangée sous
+elle, la file et le prochain pas (ADR 0179 ; écart voulu à G-01, G-04 et G-05).
 
 Un pictogramme gravé posé sur la planche noire s'inverse : trait couleur d'os, pas de hachures
 pleines, du pointillé, et un lavis très léger des teintes éclaircies de la planche (`--plate-*`).
@@ -308,8 +308,9 @@ Réticulum lisse, Réticulum rugueux, Jonctions communicantes…), jamais le des
 Règles : ces pictogrammes sont gravés comme les icônes des boutons (ci-dessous), sur la même
 grille de 48 points (`packages/client/src/game/glyphsOrganelles.ts`) ; l’hexagone du sucre y est
 **le même** signe que celui du compteur (G-09) ; jamais plus de deux idées dans un
-pictogramme. Un organite a le même dessin partout : médaillon sur la cellule, tête de sa fiche,
-file des chantiers, arbre, refus « Il vous manque » (G-04). Les signes des ressources sont
+pictogramme. Un organite a sa gravure sur la lame et dans la rangée sous elle (la file
+et le prochain pas), et son pictogramme, toujours le même, partout ailleurs : tête de sa fiche, fiche
+de la file, arbre, refus « Il vous manque » (G-04, ADR 0134 et 0179). Les signes des ressources sont
 au trait (`ui/LineIcon.tsx`, par `ui/icons.tsx`), ceux des proies aussi (`ui/icons.tsx`). Les cellules filles sont gravées (ADR 0107, plus bas).
 
 **Les icônes des boutons sont au trait** (ADR 0138, qui remplace sur ce point les ADR 0089 et 0090) : les onglets, les boutons de l'en-tête, les repères, la croix des fiches, les signes des
@@ -342,18 +343,18 @@ sa page, jamais au premier chargement (règle F-15). La cellule du jeu, elle, re
 dessinée en direct : une image ne la remplace jamais (le propriétaire, le 19/12/2026 : « je
 préfère l'ancienne cellule que celle proposée » ; ADR 0151).
 
-**La cellule du joueur sur la lame** (ADR 0151). Au centre de la lame, sur les 4 × 4 cases du
-milieu, la cellule dessinée par le jeu (`cell/draw.ts`), à la teinte du joueur, sans cercle
+**La cellule du joueur sur la lame** (ADR 0151). Au centre de la lame, large des deux
+tiers de son petit côté, 384 px au plus (ADR 0179), la cellule dessinée par le jeu (`cell/draw.ts`), à la teinte du joueur, sans cercle
 gradué autour (§ 2). Elle respire, ses cils ondulent ; touchée, elle récolte et frissonne, une fois
 (`ui/CellLive.tsx`).
 
 **La lame elle-même** (ADR 0151) : une eau sombre (`--slide-water`), la nuit de la charte teintée
 de mer, un peu plus claire au milieu ; le propriétaire l'a préférée à la lame claire, et a écarté
 le quadrillage (« le quadrillage n'est qu'une surcouche du fond pas fofolle »). Ni verre, ni
-biseau, ni grille : un seul filet la borde. Le fond choisi par le joueur est une coloration de
+biseau, ni grille, ni cadre : l'eau est toute la page de la Cellule, d'un bord à l'autre (propriétaire,
+24/12/2026, ADR 0179). Le fond choisi par le joueur est une coloration de
 laboratoire posée sur l'eau (`--slide-gram`, `--slide-methylene`, `--slide-eosin`). Ce qui s'y
-lit (niveau, minuteur, « en file », le nom de l'organite visé) est une étiquette : une pilule sur
-`--panel`, au filet.
+lit est un minuteur, une pilule sur `--panel`, au filet, et les niveaux, des chiffres détourés (G-06).
 
 **La carte** n'a qu'une vue à la fois (ADR 0169) : la goutte, la cellule au centre ; puis, l'océan
 ouvert, l'océan seul, vu d'en haut, chaque être à sa vraie case. Les lieux et les proies de la goutte
@@ -428,7 +429,7 @@ vignette de 120 points (`public/heros/medaillon/`), sa planche la grande gravure
   | -------------------------------- | --------- | -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
   | Toucher un bouton                | 0,1 s     | `--dur-press`        | il descend d'un point                                                                                                                           |
   | Une fiche, une note qui apparaît | 0,3 s     | `--dur-appear`       | elle monte de 8 points en paraissant                                                                                                            |
-  | La carte qui file vers un point  | 0,26 s    | `--dur-glide`        | l'océan glisse jusqu'à la case demandée, ou d'un cran de zoom, vite puis doucement                                                              |
+  | La carte qui file vers un point  | 0,26 s    | `--dur-glide`        | l'océan glisse jusqu'à la case demandée, ou d'un cran de zoom, vite puis doucement ; l'organite lâché ailleurs glisse à sa place (ADR 0182)     |
   | Un niveau qui monte              | 0,9 s     | `--dur-level`        | l'étiquette part d'un cran plus haut et se repose, sans anneau ni couleur qui passe                                                             |
   | Une attaque reçue                | 0,42 s    | `--dur-hit`          | la planche bouge de 3 points, une fois, cerclée de corail                                                                                       |
   | Un coffre qui s'ouvre            | 0,85 s    | `--dur-chest`        | la capsule ou le chapeau s'ouvre, puis la carte, les essences ou les gains en sortent (ADR 0166)                                                |
@@ -622,8 +623,9 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   le monde** (ADR 0138). Une icône d'interface (onglet, bouton de l'en-tête, repère, croix,
   ressource, action) est au trait (`ui/LineIcon.tsx`). Ce qui vit et ce qui se gagne est gravé :
   la cellule et ses organites sur la lame, la carte, les APEX, les cellules filles, les héros, les
-  coffres, les figures des pages. Jamais une gravure pour un bouton de l'interface, jamais une
-  icône au trait posée dans le monde. Écart compté, qui disparaît avec le lot qui refait chaque
+  coffres, les figures des pages. Jamais une gravure pour un bouton de l'interface,
+  sauf la file et le prochain pas, dans la rangée sous la lame, qui montrent la gravure de l'organite
+  (ADR 0179) ; jamais une icône au trait posée dans le monde. Écart compté, qui disparaît avec le lot qui refait chaque
   écran : les icônes gravées des signes du Centrosome, de
   la grille des gènes, de l'arbre des évolutions et des marques d'allié et d'ennemi dans les
   listes. — _Machine, à construire._
@@ -645,7 +647,7 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   choses différentes n'ont jamais le même dessin ; une même chose a le même dessin partout (le
   Centrosome dans la cellule, dans sa fiche, dans l'arbre). Le pictogramme montre ce que fait la
   chose, pas ce qu'elle est (§ 7). Dans l'arbre des évolutions, chaque évolution a son propre dessin
-  (choix 3A) ; chaque branche a aussi son icône, près de son nom (ADR 0120). Un APEX a sa planche et son icône d'unité : la même gravure, recadrée (ADR 0116). Un organite a sa gravure sur la lame, son pictogramme partout ailleurs (ADR 0134). — _Machine, à construire (deux noms ne partagent pas le même dessin) ; Gardien (le dessin dit le rôle)._
+  (choix 3A) ; chaque branche a aussi son icône, près de son nom (ADR 0120). Un APEX a sa planche et son icône d'unité : la même gravure, recadrée (ADR 0116). Un organite a sa gravure sur la lame, son pictogramme partout ailleurs (ADR 0134), sauf dans la rangée sous la lame, où la file et le prochain pas reprennent sa gravure (ADR 0179). — _Machine, à construire (deux noms ne partagent pas le même dessin) ; Gardien (le dessin dit le rôle)._
 - **G-05 — Toujours une taille permise.** Une icône au trait mesure 24 px (onglet, bouton de
   l'en-tête, repère, bouton icône) ou 20 px (dans un texte, une pastille de ressource, une croix de
   fiche). Une gravure mesure 40 px (médaillon), 32, 24 ou
@@ -655,7 +657,8 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   rôle, 24 px sous 360 px de large ou quand une cinquième case s'ajoute sur un téléphone, et la grande troupe prend presque toute la place entre la tête et
   les rôles (la moitié de la largeur, 220 px au plus, ADR 0196) ; dans une armée où combat un APEX, deux fois
   moins : 16, 12 et 10 px (ADR 0116). L'APEX en unité prend les tailles d'une cellule fille. La
-  gravure d'un organite sur la lame prend la taille de sa case de la grille (ADR 0134). Sur la carte et
+  gravure d'un organite sur la lame prend un sixième du petit côté de la plaque (ADR 0182), 96 px au
+  plus, et 40 px dans la rangée sous la lame (ADR 0179). Sur la carte et
   dans ses fiches (ADR 0143, propriétaire, 21/12/2026, « 8. Ok », ADR 0152), une gravure prend
   42 px dans l'anneau de 52 px d'une cible de l'océan, 38 px dans celui de 48 px de la goutte, 36 px dans celui de 44 px d'un lieu ou d'une proie de l'océan (ADR 0169), 52 px dans une ligne du
   tableau et 132 px en tête de fiche ; les boutons de zoom gardent l'icône au trait de 24 px d'un
@@ -679,24 +682,23 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   21/12/2026, « B », ADR 0152, décision 12) ; le Noyau garde les deux. Sur la lame encore, le
   niveau d'un organite et celui du Noyau n'ont pas de pilule : le chiffre seul, en Plex Mono,
   détouré d'un trait net de la nuit (`--detour`, ni flou ni halo, G-30), posé sur le dessin, en
-  bas à droite de la case de l'organite, au milieu du médaillon du Noyau (propriétaire, 21/12/2026,
+  bas à droite de l'organite, au milieu du médaillon du Noyau (propriétaire, 21/12/2026,
   ADR 0152, décision 13). Le tableau de la lame et la fiche gardent l'étiquette. — _Machine
   (`ui/TroopGlyph.test.ts`, `ui/Slide.test.ts`) ; Gardien._
 - **G-07 — Toujours les mêmes états, dits de la même façon.** Actif ou choisi : le fond se lève
   (`--raised`) et l'icône passe à l'accent ; sur la planche, le filet passe à l'os ; sur la lame,
-  un seul anneau à l'accent (ADR 0151) ; au Centrosome, la silhouette choisie garde ses couleurs,
+  un seul anneau à l'accent (ADR 0151), et, pendant qu'on le glisse, un rond pointillé à l'accent là
+  où il se posera, si ce n'est pas sous le doigt (choix de Claude, à confirmer, ADR 0182) ; au Centrosome, la silhouette choisie garde ses couleurs,
   c'est le nom de son rôle qui passe à l'accent, et l'étiquette de son niveau s'en cercle (ADR 0196). Au Profil, la figure, l'eau ou le contour
   porté a le fond levé et un anneau à l'accent, le cadenas touché le fond levé seul (ADR 0191). Verrouillé : le cadenas au trait et un filet en pointillé.
   En cours : le minuteur en Plex Mono ; dans la tête d'un bâtiment, une jauge or derrière lui (ADR 0195) ;
   sur la lame, d'une seule unité (« 12 min »), à la place du
-  niveau de l'organite (G-06), là où ses voisins lui laissent de l'eau. Si d'autres chantiers de
-  cet organite attendent, le minuteur et la file ne font qu'une pastille : « 12 min », « · »,
-  l'icône de la file et leur nombre ; en long sur une rangée, centrée sur l'organite, sauf au bout
-  d'une rangée quand la case de côté qui la borde est occupée (alignée sur le bord extérieur), en
-  biais aux coins du haut ; en hauteur, sans le point, à côté d'une colonne et aux coins du bas ;
-  la file d'un voisin à cette place la sépare en deux (propriétaire,
-  21/12/2026, « Oui », ADR 0152, décision 15). Celle du Noyau se pose sous la cellule, son niveau
-  reste au milieu du médaillon. Prêt : le point or sur un
+  niveau de l'organite (G-06), là où ses voisins lui laissent de l'eau. Il se pose selon la place
+  réelle : dessous, centré tant que rien ne gêne, sans couvrir un voisin ni sortir de la plaque
+  (ADR 0182). Celui du Noyau se pose sous la cellule, son niveau reste au milieu du médaillon. Les
+  chantiers qui attendent ne se montrent plus sur l'eau : ils sont dans la rangée sous la lame, une
+  gravure et son niveau visé par chantier, et leur détail dans la fiche qu'elle ouvre (ADR 0179, à la
+  place de la décision 15 de l'ADR 0152). Prêt : le point or sur un
   onglet, sur le bouton à toucher et sur chaque gène à toucher (ADR 0177) ; sur une case du tableau de la lame, le « + » sombre sur l'or (ADR 0151). Un état ne se dit jamais par la couleur seule. — _Gardien._
 - **G-08 — Jamais une icône retouchée à la main.** Une icône au trait est dessinée une fois, dans
   `ui/LineIcon.tsx` : grille de 24, trait de 1,5, bouts et angles ronds, sans remplissage, la
@@ -807,7 +809,9 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   lame : il soulève un organite et, sur le noyau, ouvre le menu de la lame (ADR 0150) :
   « Voir en tableau », « Changer les couleurs des organites », « Changer le fond de la lame »,
   « Remettre en place ». Une ligne l'explique tant qu'il n'a pas servi, et le clavier y mène aussi (les
-  flèches, la touche Menu). Sur la carte, plus aucun appui long : chaque action a son bouton (ADR 0169). — _Gardien._
+  flèches, la touche Menu). Un organite reste où on le lâche, n'importe où sur la plaque (ADR 0182) ;
+  soulevé puis lâché sur place, il reste pris, et un toucher sur la plaque l'y pose, sans glisser
+  (choix de Claude, à confirmer, ADR 0178 et 0182). Sur la carte, plus aucun appui long : chaque action a son bouton (ADR 0169). — _Gardien._
 - **G-20 — Toujours le coût avant l'action** : le signe de la ressource et son chiffre sont sur le
   bouton ou juste au-dessus, en corail s'il manque. — _Gardien._
 
@@ -996,7 +1000,8 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   (`--radius-sheet`), le rond (50 %) pour un bouton icône ou un médaillon ; 2 px pour le
   repère et la plage de la jauge d'un envoi (mêmes dessins acceptés, ADR 0174). — _Machine, à construire._
 - **G-46 — Toujours un seul filet** : 1 px, couleur du bord (`--line`), qui sépare deux lignes ou
-  borde un panneau ; le pointillé de ce qui est éteint ou verrouillé ; le filet corail de la bande
+  borde un panneau ; le pointillé de ce qui est éteint ou verrouillé ; le rond pointillé
+  à l'accent là où un organite se posera (G-07, ADR 0182) ; le filet corail de la bande
   de l'attaque (§ 6, ADR 0102). Jamais de double filet, de filet double horizontal, de couronne
   graduée ni de trait qui ne sépare rien (épuré, ADR 0138). — _Machine, à construire._
 - **G-47 — Toujours une seule ombre.** `--float` sous ce qui flotte au-dessus de la page (une

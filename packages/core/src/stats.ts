@@ -42,15 +42,20 @@ export function nucleusPercent(state: PlayerState, stat: StatId): number {
   return LOWER_IS_BETTER.has(stat) ? -percent : percent;
 }
 
+const storageLead = (organelle: OrganelleId): number =>
+  BALANCE.organelles[organelle].effect.kind === "storage" ? BALANCE.nucleusRule.storageAhead : 0;
+
 /**
  * Le niveau qu'un organite ne peut pas dépasser à cause du Noyau : celui du Noyau (prévu,
  * chantiers compris), un de plus pour la réserve. Le Noyau lui-même n'a pas cette limite.
  */
 export function nucleusCap(state: PlayerState, organelle: OrganelleId): number {
   if (organelle === "nucleus") return Number.POSITIVE_INFINITY;
-  const nucleus = plannedLevel(state, "nucleus");
-  const storage = BALANCE.organelles[organelle].effect.kind === "storage";
-  return nucleus + (storage ? BALANCE.nucleusRule.storageAhead : 0);
+  return plannedLevel(state, "nucleus") + storageLead(organelle);
+}
+
+export function nucleusFor(organelle: OrganelleId, level: number): number {
+  return organelle === "nucleus" ? 0 : level - storageLead(organelle);
 }
 
 function otherParts(state: PlayerState, stat: StatId): number[] {

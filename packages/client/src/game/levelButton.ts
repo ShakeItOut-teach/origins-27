@@ -3,25 +3,23 @@ import {
   levelDuration,
   isHigherLevel,
   maxLevelOf,
-  nucleusCap,
+  nucleusFor,
   orderMissing,
   plannedLevel,
   queueHasRoom,
+  upgradeBlock,
 } from "@o27/core";
 import type { OrganelleNeed, PlayerState } from "@o27/core";
-import { BALANCE } from "@o27/data";
-import type { OrganelleId, ResourceId, TextKey } from "@o27/data";
+import type { Order, OrganelleId, ResourceId, TextKey } from "@o27/data";
 import { queuedLevels } from "./cellFacts";
 import type { FactLine } from "./facts";
 import { isLandRank, topRankNote } from "./landRank";
 import { longestWait, shortfalls } from "./missing";
 import type { Shortfall } from "./missing";
 import { buildProgress } from "./slideSteps";
-import { isTierOpen, isVisible } from "./unlock";
+import { isVisible } from "./unlock";
 
-export type LevelOrder =
-  | { readonly type: "build"; readonly organelle: OrganelleId }
-  | { readonly type: "upgrade"; readonly organelle: OrganelleId };
+export type LevelOrder = Extract<Order, { readonly type: "build" | "upgrade" }>;
 
 export interface LevelOffer {
   readonly kind: "offer";
@@ -56,12 +54,12 @@ export interface LevelView {
   readonly running: LevelRunning | null;
   readonly step: LevelStep | null;
   readonly queueFull: boolean;
-  readonly nextIn: number | null;
 }
 
 interface Site {
   readonly busy: boolean;
   readonly held: boolean;
+  readonly own: boolean;
 }
 
 function look(site: Site, planned: number): Pick<LevelOffer, "verb" | "icon"> {
@@ -98,14 +96,12 @@ function stepOf(
 ): LevelStep | null {
   const canUpgrade = isVisible("upgradeButton", state.tier);
   if (planned > 0 && !canUpgrade) return null;
-  if (planned >= maxLevelOf(state, id)) {
-    if (planned > state.organelles[id]) return null;
+  const block = upgradeBlock(state, id, planned);
+  if (block === "needsNucleus") return { kind: "nucleus", level: nucleusFor(id, planned + 1) };
+  if (block !== null) {
+    if (site.own) return null;
     const note = topRankNote(state, id);
     return note.kind === "needsLand" ? { kind: "land", level: note.level } : { kind: "top" };
-  }
-  if (planned > 0 && planned + 1 > nucleusCap(state, id)) {
-    const ahead = id === "vacuole" ? BALANCE.nucleusRule.storageAhead : 0;
-    return { kind: "nucleus", level: planned + 1 - ahead };
   }
   return offerOf(state, id, planned, site);
 }
@@ -116,27 +112,28 @@ function runningOf(state: PlayerState, id: OrganelleId): LevelRunning | null {
   return { toLevel: site.toLevel, endsAt: site.endsAt, done: buildProgress(state, id) ?? 0 };
 }
 
-function whyHeld(state: PlayerState, more: boolean): Pick<LevelView, "queueFull" | "nextIn"> {
-  if (!more) return { queueFull: false, nextIn: null };
-  if (isTierOpen(BALANCE.buildQueue.tier, state.tier)) return { queueFull: true, nextIn: null };
-  const left = (state.construction?.endsAt ?? state.now) - state.now;
-  return { queueFull: false, nextIn: left > 0 ? left : null };
-}
-
-export function levelView(state: PlayerState, id: OrganelleId): LevelView {
+function viewOf(state: PlayerState, id: OrganelleId): LevelView {
   const busy = state.construction !== null;
   const held = busy && !queueHasRoom(state);
   const running = runningOf(state, id);
   const planned = plannedLevel(state, id);
   const waits = held && running !== null;
-  const step = waits ? null : stepOf(state, id, planned, { busy, held });
+  const step = waits ? null : stepOf(state, id, planned, { busy, held, own: running !== null });
   const more = waits ? planned < maxLevelOf(state, id) : step?.kind === "offer";
   return {
     shown: state.organelles[id] > 0 && isVisible("upgradeButton", state.tier),
     running,
     step,
-    ...whyHeld(state, held && more),
+    queueFull: held && more,
   };
+}
+
+const views = new WeakMap<PlayerState, Partial<Record<OrganelleId, LevelView>>>();
+
+export function levelView(state: PlayerState, id: OrganelleId): LevelView {
+  const known = views.get(state) ?? {};
+  views.set(state, known);
+  return (known[id] ??= viewOf(state, id));
 }
 
 export function hasLevelLegend(state: PlayerState, id: OrganelleId, view: LevelView): boolean {

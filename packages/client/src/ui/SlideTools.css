@@ -19,8 +19,8 @@
 }
 
 .sheet.slide-tools {
-  gap: var(--space-2);
-  padding: var(--space-2) var(--space-4) var(--space-3);
+  gap: 0;
+  padding: var(--space-1) var(--space-4);
   color: var(--text);
 }
 
@@ -32,23 +32,38 @@
 }
 
 .slide-hint {
+  flex: 1;
   margin: 0;
   font-size: var(--font-size-3);
   line-height: 1.35;
 }
 
-.slide-panel {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-2);
+.slide-tools-head .link-button {
+  flex: none;
+  min-height: 44px;
+}
+
+.slide-tools .pigments-dot {
+  display: block;
+}
+
+@media (max-width: 359px) {
+  .slide-hint {
+    font-size: var(--font-size-2);
+  }
+
+  .slide-tools .pigments-row {
+    gap: var(--space-1);
+    padding-inline: 0;
+  }
 }
 
 /* Les quatre fonds, deux par rangée : chacun montre sa teinte sur l'eau de la lame. */
-.slide-panel[role="group"] {
+.slide-panel {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+  padding-block: var(--space-2);
 }
 
 /* Un fond : un bouton discret (G-10), son échantillon, puis son nom. */

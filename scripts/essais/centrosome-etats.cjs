@@ -40,6 +40,7 @@ const stateOf = ({
   state.now = Date.now();
   state.seasonStart = state.now - 19 * 86_400_000;
   state.zone = 0;
+  state.mutations = ["swiftCilia", "thickWall"];
   state.troopRank = ${String(rank)};
   Object.assign(state.organelles, {
     nucleus: 18, mitochondrion: 17, vacuole: 18, cilia: 16, ribosome: 17, nursery: 16, wall: 16,

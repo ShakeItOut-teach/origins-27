@@ -41,7 +41,7 @@ function player(rich: boolean, tier = 8): PlayerState {
   };
 }
 
-const panel = (state: PlayerState, open = false): string =>
+const panel = (state: PlayerState, open = false, notes: string | null = null): string =>
   renderToStaticMarkup(
     createElement(CentrosomePanel, {
       state,
@@ -51,6 +51,7 @@ const panel = (state: PlayerState, open = false): string =>
       onResearch: nothing,
       onOpen: nothing,
       onGo: nothing,
+      notes,
       children: "chantier en cours",
     }),
   );
@@ -389,6 +390,20 @@ describe("le panneau du bas : la cellule choisie, son nombre, son prix, « Naît
       /data-testid="centro-help-role"[^]*?Porte six fois plus de butin/,
     );
     expect(help(player(true))).toMatch(/data-testid="centro-help-nursery"[^]*?<dd>[^<]{10,}/);
+  });
+});
+
+describe("la raison du bouton de niveau éteint (ADR 0195)", () => {
+  it("est sous la tête, avant la vue, qui garde le chantier ; l'aide ouverte ne la cache pas", () => {
+    const html = panel(player(true), false, "la file est pleine");
+    const why = html.indexOf("la file est pleine");
+    expect(why).toBeGreaterThan(-1);
+    expect(why).toBeLessThan(html.indexOf('data-testid="troops-view"'));
+    expect(html.indexOf("chantier en cours")).toBeGreaterThan(
+      html.indexOf('data-testid="troops-view"'),
+    );
+    expect(panel(player(true), true, "la file est pleine")).toContain("la file est pleine");
+    expect(panel(player(true))).toMatch(/data-testid="troops-why"><\/div>/);
   });
 });
 

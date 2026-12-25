@@ -4,10 +4,16 @@
  * une page, son titre lu à voix haute seulement (ADR 0128).
  */
 import { createContext, useContext } from "react";
+import type { OrganelleId } from "@o27/data";
 import type { ReactElement, ReactNode } from "react";
 
 export const PageFrame = createContext(false);
 
-export const PageArrival = createContext<((help?: ReactNode) => ReactElement) | null>(null);
+interface ArrivedPage {
+  readonly id: OrganelleId;
+  readonly head: (help?: ReactNode) => ReactElement;
+}
 
-export const useArrived = (): boolean => useContext(PageArrival) !== null;
+export const PageArrival = createContext<ArrivedPage | null>(null);
+
+export const useArrived = (): OrganelleId | null => useContext(PageArrival)?.id ?? null;

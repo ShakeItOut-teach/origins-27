@@ -58,7 +58,6 @@ interface Props {
   readonly onOpenOrganelle: (id: OrganelleId) => void;
   /** La rubrique « Stock », montée ailleurs : elle garde la mémoire de ce qui est nouveau. */
   readonly stock: ReactNode;
-  /** Le bâtiment touché dans la cellule pour arriver ici : son bandeau, en haut (ADR 0125). */
   readonly arrival: OrganelleId | null;
 }
 
@@ -75,13 +74,16 @@ export function TabPages(props: Props) {
   const arrival =
     id === null
       ? null
-      : (help?: ReactNode) => (
-          <BuildingHead {...{ state, lang, id, help }} onOrder={props.onOrder} />
-        );
+      : {
+          id,
+          head: (help?: ReactNode) => (
+            <BuildingHead {...{ state, lang, id, help }} onOrder={props.onOrder} />
+          ),
+        };
   const above = place.tab === "alliance";
   return (
     <>
-      {above && arrival?.()}
+      {above && arrival?.head()}
       <PageRow {...props} rubric={rubric}>
         <PageFrame.Provider value={true}>
           <PageArrival.Provider value={above ? null : arrival}>

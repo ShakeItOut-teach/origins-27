@@ -1,7 +1,6 @@
-import { MICRO } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import type { ResourceId, TextKey } from "@o27/data";
-import { lackReason, longestWait, shortfalls } from "../game/missing";
+import { lackReason, longestWait, shortfalls, wholeLack } from "../game/missing";
 import { formatAmount, formatDuration, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { ResourceIcon } from "./icons";
@@ -35,7 +34,7 @@ export function MissingHint({ state, cost, lang, brief = false }: Props) {
           >
             <span className="cost is-missing">
               <ResourceIcon id={lack.resource} />
-              {formatAmount(Math.ceil(lack.missing / MICRO) * MICRO, lang)}
+              {formatAmount(wholeLack(lack.missing), lang)}
             </span>
             {why !== null && <small>{why}</small>}
           </span>

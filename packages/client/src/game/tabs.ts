@@ -309,6 +309,11 @@ export function badgeNumber(count: number): number {
   return Math.min(count, BADGE_MAX);
 }
 
+export function badgeText(waiting: Waiting | undefined): string | null {
+  if (waiting === undefined || waiting.count <= 0) return null;
+  return waiting.tone === "reward" ? "" : String(badgeNumber(waiting.count));
+}
+
 /**
  * Le nom d'un onglet ou d'une rubrique, lu à voix haute : avec ce qui l'attend, s'il y en a. Une
  * récompense se dit « à prendre », une tâche ou une menace « en attente » : la voix distingue ce

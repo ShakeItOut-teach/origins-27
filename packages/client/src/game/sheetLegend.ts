@@ -8,9 +8,15 @@ import type { LevelStep } from "./levelButton";
 import type { Lang } from "./text";
 
 function stepIcons(step: LevelStep | null, lang: Lang): (FactIcon | "level")[] {
-  if (step === null || step.kind === "top") return [];
+  if (step === null) return [];
+  if (step.kind === "top") return [line("done")];
   if (step.kind !== "offer") return [line("levelUp"), line("lock")];
-  return [line(step.icon), ...factIcons(costFacts(lang, step.cost)), line("time")];
+  const timed = step.lacks.length === 0 || step.waitMs !== null;
+  return [
+    line(step.icon),
+    ...factIcons(costFacts(lang, step.cost)),
+    ...(timed ? [line("time")] : []),
+  ];
 }
 
 export function sheetLegend(state: PlayerState, id: OrganelleId, lang: Lang): LegendEntry[] {
@@ -23,16 +29,17 @@ export function sheetLegend(state: PlayerState, id: OrganelleId, lang: Lang): Le
   }
   if (queuedLevels(state, id).length > 0) icons.push(line("queue"), "level");
   icons.push(...stepIcons(step, lang));
-  return legendOf(lang, icons, undefined, { lock: "legend.closed" });
+  return legendOf(lang, icons, undefined, { lock: "legend.closed", done: "level.top" });
 }
 
 export function arrivalLegend(
-  arrived: PlayerState | null,
+  state: PlayerState,
+  arrived: OrganelleId | null,
   lang: Lang,
   entries: LegendEntry[],
 ): LegendEntry[] {
   if (arrived === null) return entries;
-  const own = sheetLegend(arrived, "plasmid", lang);
+  const own = sheetLegend(state, arrived, lang);
   const named = new Set(own.map((entry) => entry.id));
   return [...own, ...entries.filter((entry) => !named.has(entry.id))];
 }

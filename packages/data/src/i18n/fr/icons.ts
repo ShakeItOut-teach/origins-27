@@ -19,6 +19,7 @@ export const frIcons = {
   "fact.duration": "Durée\u00A0: {d}",
   "fact.doneAt": "Fin vers {at}",
   "fact.amount": "{what}\u00A0: {n}",
+  "missing.amount": "Il manque {what}\u00A0: {n}",
   "fact.depth": "Profondeur\u00A0: {n} m",
   "fact.endsIn": "Fin dans {d}",
   "fact.level": "Niveau {n}",
@@ -59,5 +60,6 @@ export const frIcons = {
   "gesture.legendDefend": "Renfort\u00A0: légende du «\u00A0?\u00A0» ouverte",
   "gesture.legendAlliance": "Alliance\u00A0: légende du «\u00A0?\u00A0» ouverte",
   "gesture.legendDrills": "Pouvoirs\u00A0: légende du «\u00A0?\u00A0» ouverte",
+  "gesture.legendQueue": "File des chantiers\u00A0: légende du «\u00A0?\u00A0» ouverte",
   "gesture.legendCell": "Cellule\u00A0: légende du «\u00A0?\u00A0» ouverte",
 } as const;

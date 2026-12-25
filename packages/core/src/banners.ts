@@ -13,7 +13,7 @@ import { ALLIANCE_TECH_IDS, BALANCE, BANNER_IDS, UNLOCKS } from "@o27/data";
 import type { AllianceTechId, BannerId, StatId } from "@o27/data";
 import { benchPoints } from "./crowd";
 import { cellIn } from "./ocean";
-import { createRng } from "./rng";
+import { createRng, shuffled } from "./rng";
 import { DAY_MS } from "./types";
 import type { Alliance, PlayerState } from "./types";
 
@@ -81,16 +81,7 @@ function assign(worldSeed: number): void {
   const world = createRng((worldSeed ^ 0x27d4eb2f) >>> 0);
   world.next();
   world.next();
-  // Chaque bannière tient un sixième de l'océan.
-  const sectors: BannerId[] = [...BANNER_IDS];
-  for (let index = sectors.length - 1; index > 0; index--) {
-    const other = world.int(index + 1);
-    const moved = sectors[index];
-    const swapped = sectors[other];
-    if (moved === undefined || swapped === undefined) continue;
-    sectors[index] = swapped;
-    sectors[other] = moved;
-  }
+  const sectors = shuffled(BANNER_IDS, world);
   const found: BannerId[] = [];
   const counts: Record<BannerId, number> = { aby: 0, krk: 0, mer: 0, tox: 0, lum: 0, nox: 0 };
   for (let slot = 0; slot < BALANCE.world.organisms; slot++) {
@@ -134,15 +125,7 @@ export function techOrder(worldSeed: number, banner: BannerId): readonly Allianc
   );
   rng.next();
   rng.next();
-  const order: AllianceTechId[] = [...ALLIANCE_TECH_IDS];
-  for (let index = order.length - 1; index > 0; index--) {
-    const other = rng.int(index + 1);
-    const moved = order[index];
-    const swapped = order[other];
-    if (moved === undefined || swapped === undefined) continue;
-    order[index] = swapped;
-    order[other] = moved;
-  }
+  const order = shuffled(ALLIANCE_TECH_IDS, rng);
   if (orders.size > 600) orders.clear();
   orders.set(key, order);
   return order;

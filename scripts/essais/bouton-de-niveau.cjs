@@ -1,7 +1,7 @@
 const fs = require("node:fs");
-const { open, sleep } = require("../video/navigateur.cjs");
-const { byId, shoot } = require("./gestes.cjs");
-const { openTrial } = require("./partie.cjs");
+const { sleep } = require("../video/navigateur.cjs");
+const { SLOW, alone, byId, closeSheet, openBuilding, shoot, touch } = require("./gestes.cjs");
+const { NO_TUTORIAL, openTrial } = require("./partie.cjs");
 
 const BASE = process.argv[2] ?? "http://127.0.0.1:5173";
 const OUT = process.argv[3] ?? null;
@@ -33,12 +33,13 @@ const LEVELS = {
 };
 const RICH = [900_000, 900_000, 40_000];
 
-const stateOf = ({ levels = {}, amounts = RICH, change = "" }) => `
+const stateOf = ({ levels = {}, amounts = RICH, change = "", day = 19 }) => `${SLOW}
   state.now = Date.now();
-  state.seasonStart = state.now - 19 * 86_400_000 - ${String(5 * HOUR)};
+  state.seasonStart = state.now - ${String(day)} * 86_400_000 - ${String(5 * HOUR)};
   state.zone = 0;
   state.energy = 10;
   state.troopRank = 5;
+  state.mutations = ["swiftCilia", "thickWall"];
   state.construction = null;
   state.buildQueue = [];
   state.boosts = 0;
@@ -61,7 +62,17 @@ const AT_REST = ["possible", "trop-cher"];
 const EVERY = Object.keys(LEVELS);
 const SCENES = [
   { name: "possible", ids: EVERY },
-  { name: "trop-cher", ids: ["mitochondrion", "nursery", "reticulum"], amounts: [900, 900, 20] },
+  {
+    name: "trop-cher",
+    ids: ["mitochondrion", "nursery", "reticulum", "plasmid"],
+    of: (id) => ({ amounts: [900, 900, id === "plasmid" ? 0 : 20] }),
+  },
+  {
+    name: "une-autre-s-exprime",
+    ids: ["plasmid"],
+    pick: "evolution-venom",
+    change: `state.research = { evolution: "frenzy", toLevel: 1, endsAt: state.now + ${String(5 * HOUR)} };`,
+  },
   {
     name: "en-chantier",
     ids: ["mitochondrion", "nursery", "reticulum", "plasmid"],
@@ -94,6 +105,19 @@ const SCENES = [
     levels: { nucleus: 20, mitochondrion: 20, nursery: 20, reticulum: 20 },
   },
   {
+    name: "niveau-maximum",
+    ids: ["mitochondrion", "nursery", "reticulum"],
+    tier: 10,
+    day: 14,
+    levels: { nucleus: 20, mitochondrion: 20, nursery: 20, reticulum: 20 },
+  },
+  {
+    name: "reserve-petite",
+    ids: ["mitochondrion", "nursery", "reticulum"],
+    levels: { vacuole: 4 },
+    amounts: [900, 900, 20],
+  },
+  {
     name: "a-batir",
     ids: ["mitochondrion", "nursery", "wall"],
     of: (id) => ({ levels: { [id]: 0 } }),
@@ -119,17 +143,31 @@ const measure = `(() => {
     document.elementFromPoint(seen.x + 60, seen.y + down)?.closest(".level-button") === pill);
   return {
     under: Math.round(seen.top - Math.max(...above.map((one) => box(one).bottom))),
-    left: Math.round(seen.left - box(head).left),
+    left: Math.round(seen.left - box(above[0]).left),
+    right: Math.round(box(head).right - seen.right - (box(above[0]).left - box(head).left)),
     height: Math.round(seen.height),
-    width: Math.round(seen.width),
     bottom: Math.round(seen.bottom),
     high: innerHeight,
     out: inside.map((one) => one.className || one.tagName),
     apart: side === null || box(words).right <= box(side).left + 1,
     top: free,
     sideways: document.documentElement.scrollWidth > innerWidth,
-    text: pill.textContent,
   };
+})()`;
+
+const whyHidden = `(() => {
+  const act = document.querySelector(".tree-detail .tree-detail-act");
+  if (act === null) return [];
+  const bar = document.querySelector(".tabbar").getBoundingClientRect();
+  const limit = innerWidth < 1100 ? bar.top : innerHeight;
+  const reasons = [...act.children].filter((one) => !one.matches(".costs, .button"));
+  if (reasons.length === 0) return ["aucune raison à côté de « Rechercher »"];
+  return reasons.flatMap((one) => {
+    const { left, top, bottom, width } = one.getBoundingClientRect();
+    const seen = [top + 2, bottom - 2].every((y) =>
+      one.contains(document.elementFromPoint(left + Math.min(20, width / 2), y)));
+    return seen && bottom <= limit ? [] : ["caché : " + one.textContent];
+  });
 })()`;
 
 const pinned = (scroll) => `(() => {
@@ -141,27 +179,15 @@ const pinned = (scroll) => `(() => {
   return { top, bottom, limit: innerWidth < 1100 ? bar.getBoundingClientRect().top : innerHeight };
 })()`;
 
-async function openBuilding(page, id) {
-  await page.tap('[data-testid="tab-cell"]');
-  await sleep(700);
-  await page.evaluate(`document.querySelector('[data-testid="slot-${id}"]').click()`);
-  await sleep(1300);
-  await page.evaluate("scrollTo(0, 0)");
-  await sleep(150);
-}
-
-async function leave(page) {
-  await page.evaluate(`document.querySelector('.sheet [data-testid="glyph-close"]')?.click()`);
-  await sleep(400);
-}
-
 async function start(browser, size, scene) {
   const page = await browser.page({ ...size, scale: 2, mobile: size.width < 768 });
   await openTrial(page, {
     base: BASE,
-    tier: 12,
+    tier: scene.tier ?? 12,
     change: stateOf(scene),
     local: {
+      ...NO_TUTORIAL,
+      "o27.plus-loin.vu": "1",
       "o27.onglets.v2": JSON.stringify(["cell", "evolve", "map", "stories", "season", "alliance"]),
     },
   });
@@ -176,6 +202,11 @@ function wrong(id, seen, first) {
   if (!seen.top) found.push(`${id} : autre chose couvre le bouton`);
   if (seen.sideways) found.push(`${id} : la page défile de côté`);
   if (seen.bottom > seen.high) found.push(`${id} : le bouton est hors de l'écran`);
+  if (Math.abs(seen.left) > 1 || Math.abs(seen.right) > 1)
+    found.push(
+      `${id} : ${String(seen.left)} px à gauche, ${String(seen.right)} px à droite, pas 0`,
+    );
+  if (seen.height < 48) found.push(`${id} : ${String(seen.height)} px de haut, moins de 48`);
   if (Math.abs(seen.under - first.under) > 1)
     found.push(`${id} : ${String(seen.under)} px sous la tête, pas ${String(first.under)}`);
   return found;
@@ -193,13 +224,17 @@ async function oneScene(browser, size, scene, first) {
         const seen = await page.evaluate(measure);
         rest ??= seen;
         found.push(...wrong(id, seen, rest));
+        if (scene.pick !== undefined && !(await touch(page, byId(scene.pick))))
+          found.push(`${id} : pas de case ${scene.pick}`);
         await shoot(page, OUT, size, `${scene.name}-${id}`);
         const act = await page.evaluate(pinned(!AT_REST.includes(scene.name)));
         if (act !== null && (act.bottom > act.limit + 1 || act.top < 0))
           found.push(
             `${id} : « Rechercher » passe sous la barre (${String(act.bottom)} > ${String(act.limit)})`,
           );
-        await leave(page);
+        if (["trop-cher", "une-autre-s-exprime"].includes(scene.name))
+          found.push(...(await page.evaluate(whyHidden)).map((why) => `${id} : ${why}`));
+        await closeSheet(page);
       }
     } finally {
       await page.close();
@@ -245,7 +280,8 @@ async function touches(browser, size) {
     await sleep(400);
     await expect(
       "annulé, le bouton revient",
-      `!!document.querySelector('${byId("sheet-action")}')`,
+      `!!document.querySelector('${byId("sheet-action")}')
+        && document.querySelector('${byId("sheet-building")}') === null`,
       true,
     );
     await page.tap(byId("legend-open"));
@@ -268,15 +304,6 @@ async function touches(browser, size) {
   return found.length > 0;
 }
 
-async function alone(run) {
-  const browser = await open(PORT);
-  try {
-    return await run(browser);
-  } finally {
-    await browser.close();
-  }
-}
-
 async function main() {
   if (OUT !== null) fs.mkdirSync(OUT, { recursive: true });
   let failed = 0;
@@ -284,12 +311,12 @@ async function main() {
     let rest = null;
     for (const scene of SCENES.filter((one) => ONLY === null || one.name === ONLY)) {
       const first = rest;
-      const result = await alone((browser) => oneScene(browser, size, scene, first));
+      const result = await alone(PORT, (browser) => oneScene(browser, size, scene, first));
       rest = result.rest;
       failed += result.failed ? 1 : 0;
     }
     if (ONLY === null || ONLY === "touchers")
-      failed += (await alone((browser) => touches(browser, size))) ? 1 : 0;
+      failed += (await alone(PORT, (browser) => touches(browser, size))) ? 1 : 0;
   }
   console.log(
     failed === 0 ? "Un seul bouton, une seule place." : `${String(failed)} cas en échec.`,

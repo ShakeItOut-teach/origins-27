@@ -13,7 +13,7 @@ import {
   hungerMore,
 } from "../game/centrosomeView";
 import type { Asked } from "../game/centrosomeView";
-import { isDoubleSend } from "../game/doubleSend";
+import { isTooSoon } from "../game/doubleSend";
 import { keepKeyboard } from "../game/keyboardRoom";
 import type { Place } from "../game/tabs";
 import { fillText, formatShortCount, translate } from "../game/text";
@@ -97,7 +97,7 @@ export function TroopTray(props: Props) {
       data-testid="troop-tray"
       onSubmit={(event) => {
         event.preventDefault();
-        if (refused || isDoubleSend(lastSent.current, event.timeStamp)) return;
+        if (refused || isTooSoon(lastSent.current, event.timeStamp)) return;
         lastSent.current = event.timeStamp;
         onLaunch({ count, by: asked.by });
         setQuiet(keyboard > 0);

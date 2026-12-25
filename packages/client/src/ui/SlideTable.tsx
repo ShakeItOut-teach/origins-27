@@ -16,7 +16,7 @@ import { isVisible } from "../game/unlock";
 import type { MenuTrigger } from "../game/nucleusMenu";
 import type { HoldHandlers } from "../game/useHold";
 import type { OrganelleGlyph } from "./OrganelleGlyph";
-import { QueueMark } from "./SlotMarks";
+import { LineIcon } from "./LineIcon";
 import { WaitBadge } from "./WaitBadge";
 import "./SlideTable.css";
 
@@ -98,7 +98,12 @@ function SlideTile({ lang, facts, hold, trigger, onPick, Glyph }: TileProps) {
           </span>
         )}
         {ready && <span className="slide-tile-ready">{t("slide.readyMark")}</span>}
-        {slot.queued > 0 && <QueueMark queued={slot.queued} className="slide-tile-queue" />}
+        {slot.queued > 0 && (
+          <span className="slide-tile-queue">
+            <LineIcon name="queue" size={20} />
+            {slot.queued}
+          </span>
+        )}
         {timer !== null && <span className="slide-tile-level">{timer}</span>}
         {timer === null && slot.level > 0 && slot.endsAt === null && (
           <span className="slide-tile-level">{slot.level}</span>

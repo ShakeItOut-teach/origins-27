@@ -29,7 +29,7 @@ import {
 } from "@o27/core";
 import type { Crowd } from "@o27/core";
 import { SEASON_CLOSING, SEASON_DAYS } from "@o27/data";
-import { isRecord, mustCall, unreadable } from "./db";
+import { isCount, isRecord, mustCall, unreadable } from "./db";
 import type { DbClient } from "./db";
 
 export interface FreezeDeps {
@@ -53,10 +53,6 @@ export interface Taken {
   readonly takenAt: number;
   readonly state: unknown;
   readonly version: number;
-}
-
-function isCount(value: unknown): value is number {
-  return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
 }
 
 function readTaken(row: unknown): Taken | null {

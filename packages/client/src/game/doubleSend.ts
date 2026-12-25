@@ -1,5 +1,4 @@
 const DOUBLE_MS = 400;
 
-export function isDoubleSend(last: number | null, at: number): boolean {
-  return last !== null && at - last < DOUBLE_MS;
-}
+export const isTooSoon = (last: number | null, at: number): boolean =>
+  last !== null && at - last < DOUBLE_MS;

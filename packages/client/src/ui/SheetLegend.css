@@ -3,7 +3,7 @@
 }
 
 @media (max-width: 359px), (max-height: 719px) {
-  .sheet-legend {
+  .sheet > .sheet-legend {
     margin-top: calc(-1 * var(--space-4));
   }
 }

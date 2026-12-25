@@ -6,20 +6,13 @@
  */
 import { HERO_IDS, REPORT_KINDS, TURNBACK_REASONS } from "@o27/data";
 import { readBattle, writeBattle } from "./save-battle";
+import { isCount, isRecord } from "./save-guards";
 import { readSpySeen, writeSpySeen } from "./save-spy";
 import type { HeroTraining, Report } from "./types";
 
 /** Un lieu, une proie, un rival ou un événement : ce que peut nommer un rapport ou une sortie. */
 export const PLACE_ID =
   /^((h:|r:)?-?\d{1,6}:-?\d{1,6}|o:\d{1,4}|[dpe]:-?\d{1,4}:-?\d{1,4}:\d{1,9}|v:-?\d{1,4}:-?\d{1,4}:\d{1,9}:\d)$/;
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
-function isCount(value: unknown): value is number {
-  return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
-}
 
 export function writeReports(reports: readonly Report[]): readonly Record<string, unknown>[] {
   return reports.map((report) => ({

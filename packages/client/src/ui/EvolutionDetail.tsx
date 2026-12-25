@@ -55,7 +55,9 @@ export function EvolutionDetail({ state, lang, id, onOrder, onOpenStore }: Props
       <EvolutionEffect state={state} lang={lang} id={id} />
       {/* Le Plasmide manque, ou n'est pas assez haut : le refus nomme l'organite, en lien (ADR 0104). */}
       {offer.blocked === "needsOrganelle" && (
-        <MissingBuildings lang={lang} missing={offer.missing} />
+        <div className="tree-detail-act">
+          <MissingBuildings lang={lang} missing={offer.missing} />
+        </div>
       )}
       {offer.blocked === "maxLevel" && blocked !== null && (
         <FactView
@@ -78,19 +80,15 @@ export function EvolutionDetail({ state, lang, id, onOrder, onOpenStore }: Props
           className="tree-detail-note"
         />
       )}
-      {blocked === null && running !== null && running.evolution !== id && (
-        <p className="tree-detail-note">
-          {tutorialText(translate(lang, "state.researching"), (key) => translate(lang, key))}
-        </p>
-      )}
-      {blocked === null && (
-        <StorageHint state={state} cost={offer.cost} lang={lang} onOpenStore={onOpenStore} />
-      )}
-      {blocked === null && running === null && (
-        <MissingHint state={state} cost={offer.cost} lang={lang} />
-      )}
       {blocked === null && (
         <div className="tree-detail-act">
+          {running !== null && running.evolution !== id && (
+            <p className="tree-detail-note">
+              {tutorialText(translate(lang, "state.researching"), (key) => translate(lang, key))}
+            </p>
+          )}
+          <StorageHint state={state} cost={offer.cost} lang={lang} onOpenStore={onOpenStore} />
+          {running === null && <MissingHint state={state} cost={offer.cost} lang={lang} />}
           <CostLine state={state} cost={offer.cost} lang={lang} durationMs={offer.durationMs} />
           <button
             type="button"

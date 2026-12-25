@@ -7,6 +7,17 @@ const css = OWN.map(read).join("\n");
 const rule = (selector: string): string => ruleOf(css, selector);
 const short = (name: string): string => read(name).split("@media (max-height: 479px) {")[1] ?? "";
 
+describe("clavier ouvert, écran court (ADR 0195)", () => {
+  it("la tête replie le bouton de niveau, et sa raison avec lui", () => {
+    const low =
+      readSheet("../ui/OrganelleSheet.css").split("@media (max-height: 700px) {")[1] ?? "";
+    expect(low).toMatch(
+      /^\s*\.sheet\.organelle-sheet\.is-full\s*> \.sheet-head:has\(~ \.troops > \.is-lifted\)\s*> \.level-button \{\s*display: none;/,
+    );
+    expect(rule(".troops-why:has(~ .is-lifted)")).toContain("display: none;");
+  });
+});
+
 describe("ce qu'on choisit (charte, § 3)", () => {
   it("se marque par son fond et l'accent, sans trait ni cadre (G-07, G-46, G-49)", () => {
     expect(css).toContain('.army-level[aria-pressed="true"] {\n  background: var(--empty);');

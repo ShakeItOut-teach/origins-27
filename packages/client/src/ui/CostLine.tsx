@@ -1,11 +1,9 @@
 import type { PlayerState } from "@o27/core";
 import type { ResourceId } from "@o27/data";
-import { amountLabel, durationFact } from "../game/cellFacts";
+import { durationFact } from "../game/cellFacts";
 import { shownResources } from "../game/priceIcons";
-import { formatAmount, formatDuration } from "../game/text";
 import type { Lang } from "../game/text";
-import { ResourceIcon } from "./icons";
-import { LineIcon } from "./LineIcon";
+import { PriceFigure, TimeFigure } from "./PriceFigure";
 
 interface Props {
   readonly state: PlayerState;
@@ -28,28 +26,19 @@ export function CostLine({ state, cost, lang, durationMs, paidOnly, testId }: Pr
   return (
     <span className="costs">
       {shown.map((key) => (
-        <span
+        <PriceFigure
           key={key}
-          className={`cost${state.resources[key] < cost[key] ? " is-missing" : ""}`}
-          data-testid={testId === undefined ? undefined : `${testId}-${key}`}
-          data-missing={state.resources[key] < cost[key] ? "" : undefined}
-          role="img"
-          aria-label={amountLabel(lang, key, cost[key])}
-        >
-          <ResourceIcon id={key} />
-          {formatAmount(cost[key], lang)}
-        </span>
+          {...{ lang, id: key, amount: cost[key], className: "cost" }}
+          missing={state.resources[key] < cost[key]}
+          testId={testId === undefined ? undefined : `${testId}-${key}`}
+        />
       ))}
       {durationMs !== undefined && (
-        <span
-          className="cost cost-time"
-          data-testid={testId === undefined ? undefined : `${testId}-time`}
-          role="img"
-          aria-label={durationFact(lang, durationMs).label}
-        >
-          <LineIcon name="time" size={20} />
-          {formatDuration(durationMs, lang)}
-        </span>
+        <TimeFigure
+          {...{ lang, when: durationMs, className: "cost cost-time" }}
+          label={durationFact(lang, durationMs).label}
+          testId={testId === undefined ? undefined : `${testId}-time`}
+        />
       )}
     </span>
   );

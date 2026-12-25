@@ -205,7 +205,7 @@ describe("le « ? » de la fiche", () => {
     }
   });
 
-  it("nomme le cadenas quand un chemin remplace le prix, et rien au plus haut niveau", () => {
+  it("nomme la coche au plus haut niveau, le cadenas quand un chemin remplace le prix", () => {
     const base = player();
     const closed = { ...base, organelles: { ...base.organelles, mitochondrion: 4 } };
     expect(sheetLegend(closed, "mitochondrion", "fr").map(({ id }) => id)).toEqual([
@@ -215,7 +215,21 @@ describe("le « ? » de la fiche", () => {
     ]);
     const top = BALANCE.higherRanks.maxLevel;
     const full = { ...base, organelles: { ...base.organelles, nucleus: top, mitochondrion: top } };
-    expect(sheetLegend(full, "mitochondrion", "fr").map(({ id }) => id)).toEqual(["level"]);
+    const named = sheetLegend(full, "mitochondrion", "fr");
+    expect(named.map(({ id }) => id)).toEqual(["done", "level"]);
+    expect(named[0]?.text).toBe("Niveau maximum");
+  });
+
+  it("ne nomme pas le chronomètre quand rien ne dit l'attente", () => {
+    const base = player();
+    const named = (state: PlayerState) =>
+      sheetLegend(state, "mitochondrion", "fr").map(({ id }) => id);
+    const never = { ...base, organelles: { ...base.organelles, ribosome: 0, mitochondrion: 0 } };
+    const poor = { ...never, resources: { sugar: 0, bricks: 0, proteins: 0 } };
+    const { step } = levelView(poor, "mitochondrion");
+    expect(step).toMatchObject({ kind: "offer", waitMs: null, blocked: true });
+    expect(named(poor)).not.toContain("time");
+    expect(named(never)).toContain("time");
   });
 
   it("rien à nommer, pas de « ? » ; au Centrosome bâti, un seul « ? », celui de son aide", () => {
