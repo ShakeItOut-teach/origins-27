@@ -177,6 +177,7 @@ export {
   settleNewborn,
   waitsForMove,
 } from "./moves";
+export { WORLD_PLACES } from "./places";
 export { seenOrganisms } from "./seen-organisms";
 export type { MigrateRefusal, MoveContext, MoveOffer, MoveRefusal } from "./moves";
 export {

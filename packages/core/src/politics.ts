@@ -10,6 +10,7 @@ import { BALANCE, BANNER_IDS, UNLOCKS } from "@o27/data";
 import type { BannerId } from "@o27/data";
 import { bannerOf } from "./banners";
 import { humansBySlot } from "./crowd";
+import { isGuestPlace } from "./places";
 import { DAY_MS } from "./types";
 import type { GameEvent, OrderErrorCode, Politics, PlayerState, Step } from "./types";
 
@@ -53,11 +54,10 @@ export function bannerRelation(state: PlayerState, banner: BannerId | null): Rel
   return atWar(state, mine, banner) ? "enemy" : "neutral";
 }
 
-/** La bannière d'un organisme de l'océan : celle de l'humain qui tient sa place, sinon la sienne. */
 export function slotBanner(state: PlayerState, slot: number): BannerId | null {
   const human = humansBySlot(state).get(slot);
   if (human !== undefined) return human.banner;
-  return bannerOf(state.worldSeed, slot);
+  return isGuestPlace(slot) ? null : bannerOf(state.worldSeed, slot);
 }
 
 export function slotRelation(state: PlayerState, slot: number): Relation | null {

@@ -2,6 +2,7 @@ import { BALANCE, PLAIN_PORTRAIT } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import {
   DAY_MS,
+  WORLD_PLACES,
   advance,
   applyOrder,
   cellDistance,
@@ -127,18 +128,16 @@ describe("relire une foule venue du réseau", () => {
   });
 
   it("une vitrine hors du monde n'est pas un humain : elle ne prendrait la place de personne", () => {
-    const outside = readCrowd([card(BALANCE.world.organisms, 10), card(9, 10)]);
+    const outside = readCrowd([card(WORLD_PLACES, 10), card(9, 10)]);
     expect(outside.cards.map((entry) => entry.slot)).toEqual([9]);
     expect(humanCount(withCrowd(player(10, { tier: 9 }), outside))).toBe(2);
   });
 
   it("aucun humain invisible : chaque humain gardé est dans le classement", () => {
-    const many = Array.from({ length: BALANCE.world.organisms * 2 + 200 }, (_, slot) =>
-      card(slot, 10 + slot),
-    );
+    const many = Array.from({ length: WORLD_PLACES * 2 + 200 }, (_, slot) => card(slot, 10 + slot));
     const state = withCrowd(player(10, { tier: 9 }), readCrowd(many));
     const shown = ranking(state, "power").rows.filter((row) => row.human && !row.me);
-    expect(humanCount(state)).toBe(BALANCE.world.organisms);
+    expect(humanCount(state)).toBe(WORLD_PLACES);
     expect(shown).toHaveLength(humanCount(state) - 1);
   });
 

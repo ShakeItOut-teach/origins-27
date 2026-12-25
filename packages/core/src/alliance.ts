@@ -19,6 +19,7 @@ import {
 import { allianceHelpPercent, donationsPerDay } from "./buildings";
 import { humansPerBanner } from "./crowd";
 import { cellDistance, playerCell } from "./ocean";
+import { isGuestPlace } from "./places";
 import { organismScore, totalPower } from "./power";
 import { raiseShield } from "./protection";
 import { seenOrganisms } from "./seen-organisms";
@@ -56,12 +57,12 @@ export function isOfficer(state: PlayerState): boolean {
   return state.alliance !== null && state.alliance.points >= RULES.officerPoints;
 }
 
-/** Nombre de membres d'une bannière proches de la cellule du joueur. */
 function nearMembers(state: PlayerState, radius: number): Record<BannerId, number> {
   const counts: Record<BannerId, number> = { aby: 0, krk: 0, mer: 0, tox: 0, lum: 0, nox: 0 };
   const home = playerCell(state);
   for (const organism of seenOrganisms(state, seasonDay(state, state.now))) {
-    if (organism.slot === state.slot || cellDistance(home, organism) > radius) continue;
+    if (organism.slot === state.slot || isGuestPlace(organism.slot)) continue;
+    if (cellDistance(home, organism) > radius) continue;
     counts[bannerOf(state.worldSeed, organism.slot)] += 1;
   }
   return counts;
