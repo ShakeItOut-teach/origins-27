@@ -1,6 +1,6 @@
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { createRng } from "./rng";
+import { createRng, shuffled } from "./rng";
 
 describe("hasard semé", () => {
   it("même graine, même suite", () => {
@@ -52,5 +52,29 @@ describe("hasard semé", () => {
 
   it("deux graines différentes donnent des suites différentes", () => {
     expect(createRng(1).next()).not.toBe(createRng(2).next());
+  });
+});
+
+describe("le mélange semé", () => {
+  it("rend les mêmes éléments, sans toucher à la liste reçue", () => {
+    fc.assert(
+      fc.property(fc.integer(), fc.array(fc.integer()), (seed, list) => {
+        const before = [...list];
+        const mixed = shuffled(list, createRng(seed));
+        expect(list).toEqual(before);
+        expect([...mixed].sort((a, b) => a - b)).toEqual(before.sort((a, b) => a - b));
+      }),
+    );
+  });
+
+  it("tire de la fin vers le début, un tirage par élément sauf le dernier", () => {
+    const draws: number[] = [];
+    const firstOnly = {
+      next: () => 0,
+      int: (max: number) => (draws.push(max), 0),
+      state: 0,
+    };
+    expect(shuffled(["a", "b", "c", "d"], firstOnly)).toEqual(["b", "c", "d", "a"]);
+    expect(draws).toEqual([4, 3, 2]);
   });
 });

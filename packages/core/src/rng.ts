@@ -34,3 +34,14 @@ export function createRng(seed: number): Rng {
     },
   };
 }
+
+export function shuffled<T>(list: readonly T[], rng: Rng): T[] {
+  const mixed = [...list];
+  for (let index = mixed.length - 1; index > 0; index -= 1) {
+    const other = rng.int(index + 1);
+    const moved = mixed[index] as T;
+    mixed[index] = mixed[other] as T;
+    mixed[other] = moved;
+  }
+  return mixed;
+}
