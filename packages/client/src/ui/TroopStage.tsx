@@ -8,6 +8,7 @@ import type { PageTextKey } from "../game/centrosomeText";
 import { missingText } from "../game/organelle-needs";
 import { fillText, formatCount, formatShortCount } from "../game/text";
 import type { Lang } from "../game/text";
+import { GrowingCount } from "./GrowingCount";
 import { PreyIcon, TroopIcon } from "./icons";
 import { StatGlyph, TroopFigure } from "./TroopFigure";
 import "./TroopStage.css";
@@ -20,28 +21,17 @@ interface Props {
 }
 
 function Owned({ lang, level }: { readonly lang: Lang; readonly level: ArmyLevel }) {
-  const say = (key: PageTextKey, n: number): string =>
-    fillText(centrosomeText(lang, key), { n: formatCount(n, lang) });
   return (
     <p className="troop-stage-owned">
       <TroopFigure
         glyph="owned"
         value={formatShortCount(level.owned, lang)}
-        voice={say("centro.voice.owned", level.owned)}
+        voice={fillText(centrosomeText(lang, "centro.voice.owned"), {
+          n: formatCount(level.owned, lang),
+        })}
         testId="stage-owned"
       />
-      {level.growing > 0 && (
-        <span
-          className="troop-growing"
-          role="img"
-          aria-label={say("centro.voice.growing", level.growing)}
-          data-testid="stage-growing"
-        >
-          {fillText(centrosomeText(lang, "centro.lot.add"), {
-            n: formatShortCount(level.growing, lang),
-          })}
-        </span>
-      )}
+      <GrowingCount lang={lang} growing={level.growing} testId="stage-growing" />
     </p>
   );
 }

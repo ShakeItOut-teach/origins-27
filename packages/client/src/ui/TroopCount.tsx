@@ -1,7 +1,7 @@
 import { centrosomeText } from "../game/centrosomeText";
-import type { PageTextKey } from "../game/centrosomeText";
 import { fillText, formatCount, formatShortCount } from "../game/text";
 import type { Lang } from "../game/text";
+import { GrowingCount } from "./GrowingCount";
 
 interface Props {
   readonly lang: Lang;
@@ -10,31 +10,21 @@ interface Props {
 }
 
 export function TroopCount({ lang, owned, growing }: Props) {
-  const say = (key: PageTextKey, n: number): string =>
-    fillText(centrosomeText(lang, key), { n: formatCount(n, lang) });
-  const [here, coming] = [formatShortCount(owned, lang), formatShortCount(growing, lang)];
+  const here = formatShortCount(owned, lang);
   return (
     <>
       <span
         className="army-count"
         role="img"
-        aria-label={say("centro.voice.owned", owned)}
+        aria-label={fillText(centrosomeText(lang, "centro.voice.owned"), {
+          n: formatCount(owned, lang),
+        })}
         data-none={owned === 0 ? "" : undefined}
         data-long={here.length > 4 ? "" : undefined}
       >
         {here}
       </span>
-      {growing > 0 && (
-        <span
-          className="army-growing troop-growing"
-          role="img"
-          aria-label={say("centro.voice.growing", growing)}
-        >
-          {here.length + coming.length > 5
-            ? "+"
-            : fillText(centrosomeText(lang, "centro.lot.add"), { n: coming })}
-        </span>
-      )}
+      <GrowingCount {...{ lang, growing }} beside={here} className="army-growing" />
     </>
   );
 }
