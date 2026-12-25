@@ -132,6 +132,7 @@ describe("une silhouette fermée, touchée", () => {
   };
   const props = (asked: boolean, onAsk: (rank: number) => void = nothing) => ({
     level: level(),
+    tier: 8,
     now: T0,
     lang: "fr" as const,
     onResearch: nothing,

@@ -7,8 +7,8 @@ import { fillText, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { CostLine } from "./CostLine";
 import { TroopIcon } from "./icons";
-import { MissingBuildings } from "./MissingBuildings";
 import { MissingHint } from "./MissingHint";
+import { RankNeeds } from "./RankNeeds";
 import { StorageHint } from "./StorageHint";
 import "./RankResearch.css";
 
@@ -63,17 +63,13 @@ function RankOffer({ state, lang, step, onOrder, onOpenStore }: Props & { readon
         </ul>
         {after}
       </div>
-      <MissingBuildings lang={lang} missing={offer.missing} />
+      <RankNeeds lang={lang} tier={state.tier} missing={offer.missing} />
       {free && (
         <StorageHint state={state} cost={offer.cost} lang={lang} onOpenStore={onOpenStore} />
       )}
       {free && <MissingHint state={state} cost={offer.cost} lang={lang} />}
       <div className="rank-research-act">
         <CostLine state={state} cost={offer.cost} lang={lang} durationMs={offer.durationMs} />
-        {/*
-         * Discret (G-10) : le bouton principal de la page est celui de la fiche du pouvoir, collée
-         * en bas, au-dessus (ADR 0085) ; un niveau se recherche quatre fois par saison au plus.
-         */}
         <button
           type="button"
           className="button button-small button-quiet"
@@ -90,11 +86,6 @@ function RankOffer({ state, lang, step, onOrder, onOpenStore }: Props & { readon
   );
 }
 
-/**
- * Les rangs des cellules filles, au Réticulum (lot 3, ADR 0104, décision 6B) : le rang acquis,
- * puis la recherche en cours avec son temps qui reste, ou le rang suivant avec ce qu'il demande.
- * Chaque organite qui manque est un lien vers sa fiche (G-38) ; un bouton éteint dit pourquoi.
- */
 export function RankResearch(props: Props) {
   const { state, lang } = props;
   const t = (key: TextKey): string => translate(lang, key);

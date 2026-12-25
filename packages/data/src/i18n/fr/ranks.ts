@@ -15,6 +15,7 @@ export const frRanks = {
   "ranks.all": "Tous les niveaux sont acquis.",
   "ranks.path": "Cellules filles de niveau {n} : recherche au {o}",
   "ranks.pathRunning": "Cellules filles de niveau {n} : recherche en cours, {d}",
+  "ranks.needDay": "Un organite nécessaire s’ouvre au jour {n}.",
   "ranks.done": "Niveau {n} des cellules filles acquis",
   "ranks.doneText": "Ses cellules filles rejoignent la liste des naissances.",
   "gesture.rankPathLink": "Cellules filles : chemin du niveau suivant touché",

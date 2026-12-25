@@ -4,14 +4,15 @@
  * moteur décide de tout (`rankResearchOffer`) ; ce fichier ne fait que le mettre en mots.
  */
 import { pathOf, rankResearchOffer } from "@o27/core";
-import type { ClosedRank, PlayerState, RankResearchOffer } from "@o27/core";
-import { BALANCE, TROOP_IDS } from "@o27/data";
+import type { ClosedRank, OrganelleNeed, PlayerState, RankResearchOffer } from "@o27/core";
+import { BALANCE, TROOP_IDS, chapterDay } from "@o27/data";
 import type { TroopId } from "@o27/data";
 import { leftHoles } from "./doneAt";
 import { noteGesture } from "./gestures";
 import { shortfalls } from "./missing";
 import { fillText, formatCountdown, translate } from "./text";
 import type { Lang } from "./text";
+import { isOrganelleOpen } from "./unlock";
 
 /**
  * Les cellules filles qu'un rang ouvre. Celles des 27 chemins n'en sont pas : leur branche les
@@ -43,6 +44,17 @@ export function rankStep(state: PlayerState): RankStep {
 /** La recherche peut-elle partir d'un toucher ? Rien ne manque, ni organite ni ressource. */
 export function canResearch(step: RankStep): boolean {
   return step.kind === "offer" && step.offer.blocked === null && !step.poor;
+}
+
+export function openNeeds(
+  missing: readonly OrganelleNeed[],
+  tier: number,
+): { readonly open: readonly OrganelleNeed[]; readonly opensOn: number | null } {
+  const open = missing.filter((need) => isOrganelleOpen(need.organelle, tier));
+  const days = missing
+    .filter((need) => !open.includes(need))
+    .flatMap((need) => chapterDay(BALANCE.organelles[need.organelle].tier) ?? []);
+  return { open, opensOn: days.length === 0 ? null : Math.max(...days) };
 }
 
 /** Le temps qui reste et l'heure de fin d'une recherche en cours : « 5 h 12 · fin vers 14:32 ». */

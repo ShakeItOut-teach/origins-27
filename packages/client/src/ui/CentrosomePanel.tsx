@@ -95,7 +95,10 @@ export function CentrosomePanel(props: Props) {
           {isVisible("rank2Troops", state.tier) && (
             <TroopLine
               icon={organelleIcon("reticulum")}
-              label={translate(lang, "research.seeDrills")}
+              label={translate(
+                lang,
+                isVisible("militaryResearch", state.tier) ? "research.seeDrills" : "ranks.title",
+              )}
               testId="troops-research"
               onClick={onResearch}
             />

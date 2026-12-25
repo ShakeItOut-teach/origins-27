@@ -84,6 +84,7 @@ export function ArmyFolds({ state, lang, old, oldOpen, onOld, onResearch, childr
                 <ClosedLevel
                   key={level.rank}
                   {...{ level, lang, onResearch }}
+                  tier={state.tier}
                   now={state.now}
                   asked={asked === level.rank}
                   onAsk={setAsked}

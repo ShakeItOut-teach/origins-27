@@ -3,14 +3,15 @@ import { touchClosed } from "../game/centrosomeView";
 import { followRankPath, levelPathText } from "../game/rankResearch";
 import { fillText, translate } from "../game/text";
 import type { Lang } from "../game/text";
-import { MissingBuildings } from "./MissingBuildings";
 import { OrganelleGlyph } from "./OrganelleGlyph";
+import { RankNeeds } from "./RankNeeds";
 import { TroopIcon } from "./icons";
 import { StatGlyph } from "./TroopFigure";
 import "./ClosedLevel.css";
 
 interface Props {
   readonly level: ClosedRank;
+  readonly tier: number;
   readonly now: number;
   readonly lang: Lang;
   readonly onResearch: () => void;
@@ -20,7 +21,7 @@ interface Props {
   readonly onAsk: (rank: number) => void;
 }
 
-export function ClosedLevel({ level, now, lang, onResearch, asked, onAsk }: Props) {
+export function ClosedLevel({ level, tier, now, lang, onResearch, asked, onAsk }: Props) {
   const why = `closed-why-${String(level.rank)}`;
   return (
     <li
@@ -49,7 +50,7 @@ export function ClosedLevel({ level, now, lang, onResearch, asked, onAsk }: Prop
         ))}
       </span>
       <span className="troop-closed-why" id={why}>
-        <MissingBuildings lang={lang} missing={level.missing} limit={2} />
+        <RankNeeds lang={lang} tier={tier} missing={level.missing} limit={2} />
         <button
           type="button"
           className="link-button troop-closed-path"

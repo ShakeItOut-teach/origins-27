@@ -293,6 +293,7 @@ describe("les niveaux fermés, rangés sous un cadenas (F-03, G-13, G-22)", () =
         renderToStaticMarkup(
           createElement(ClosedLevel, {
             level,
+            tier: state.tier,
             now: state.now,
             lang: "fr",
             onResearch: nothing,
@@ -482,6 +483,11 @@ describe("les lignes calmes, sous les cases", () => {
     expect(panel(player(true, 5))).toContain('data-testid="closed-fold"');
     expect(panel(player(true, 4))).not.toContain('data-testid="troops-research"');
     expect(panel(player(true, 4))).not.toContain('data-testid="closed-fold"');
+    for (const tier of [5, 7]) {
+      expect(panel(player(true, tier))).toContain("Niveaux des cellules filles");
+      expect(panel(player(true, tier))).not.toMatch(/recherche militaire|military research/i);
+    }
+    expect(panel(player(true, 8))).toContain("Recherche militaire");
   });
 
   it("améliorer se déplie sur place ; son prix n'est pas montré avant", () => {

@@ -1,6 +1,9 @@
 import type { PlayerState } from "@o27/core";
 import type { Order, TextKey } from "@o27/data";
 import type { ShareSource } from "../game/geneShares";
+import { legendOf } from "../game/facts";
+import { rankPriceIcons } from "../game/priceIcons";
+import { rankStep } from "../game/rankResearch";
 import { researchHelp } from "../game/research";
 import type { ResearchPart } from "../game/research";
 import { translate } from "../game/text";
@@ -12,6 +15,7 @@ import { EvolutionPanel } from "./EvolutionPanel";
 import { GenesPanel } from "./GenesPanel";
 import { PageHead } from "./PageHead";
 import { RankResearch } from "./RankResearch";
+import { ScreenLegend } from "./ScreenLegend";
 import "./ResearchView.css";
 
 interface Props {
@@ -29,6 +33,7 @@ interface Props {
 export function ResearchView(props: Props) {
   const { state, lang, part, families, community, onOrder, onOpenStore } = props;
   const t = (key: TextKey): string => translate(lang, key);
+  const drills = isVisible("militaryResearch", state.tier);
   const help = researchHelp(part, state, families);
   const said =
     help === null ? null : { text: tutorialText(t(help.text), t), gesture: help.gesture };
@@ -49,16 +54,18 @@ export function ResearchView(props: Props) {
         {part === "troops" && (
           <>
             <div className="research-head">
-              <PageHead title={t("research.title.troops")} />
+              <PageHead title={t(drills ? "research.title.troops" : "rub.troops")} />
             </div>
-            {/*
-             * L'arbre d'abord, et sa fiche collée en bas avec le bouton et le coût, sans défiler
-             * (ADR 0085). Les niveaux des cellules filles suivent : placés au-dessus, ils
-             * repousseraient l'arbre sous la fiche. Elle ne colle que dans son arbre : rien
-             * de ce qui suit ne passe dessous.
-             */}
-            {isVisible("militaryResearch", state.tier) && (
+            {drills && (
               <DrillPanel state={state} lang={lang} onOrder={onOrder} onOpenStore={onOpenStore} />
+            )}
+            {!drills && rankStep(state).kind === "offer" && (
+              <ScreenLegend
+                lang={lang}
+                gesture="legendDrills"
+                entries={() => legendOf(lang, rankPriceIcons(state))}
+                testId="ranks-legend"
+              />
             )}
             <RankResearch state={state} lang={lang} onOrder={onOrder} onOpenStore={onOpenStore} />
           </>
