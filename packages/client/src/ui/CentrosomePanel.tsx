@@ -92,7 +92,7 @@ export function CentrosomePanel(props: Props) {
           <ArmyFolds {...{ state, lang, oldOpen, onResearch }} old={army.old} onOld={setOldOpen}>
             {tiles.old}
           </ArmyFolds>
-          {isVisible("militaryResearch", state.tier) && (
+          {isVisible("rank2Troops", state.tier) && (
             <TroopLine
               icon={organelleIcon("reticulum")}
               label={translate(lang, "research.seeDrills")}

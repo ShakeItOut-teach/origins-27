@@ -140,6 +140,25 @@ describe("une fenêtre à la fois : les tutos et le petit menu du noyau (G-18)",
     live.unmount();
   });
 
+  it("le tuto du niveau 2 laisse passer les suivants tant qu'un organite est en retard (ADR 0200)", () => {
+    const done = TUTORIALS.map(({ id }) => id).filter((id) => id !== "RankTwo" && id !== "Ocean");
+    const saved = JSON.stringify({ done, skipped: [], season: 0 });
+    const base = createPlayer(7, 0, 100_000);
+    const levels = { nursery: 4, reticulum: 4, symbiosome: 4, ribosome: 4 };
+    const runs = (organelles: Partial<PlayerState["organelles"]>) => {
+      screen({ open: false }, saved);
+      const state = { ...base, tier: 6, organelles: { ...base.organelles, ...organelles } };
+      const props = { ...input, state, tabs: { tier: 6, inAlliance: false } };
+      const live = mountLive(useTutorial, props);
+      live.set({ ...props, state: { ...state, now: state.now + 60_000 } });
+      const id = (live.tree() as TutorialView).session.running?.id;
+      live.unmount();
+      return id;
+    };
+    expect(runs({ ...levels, reticulum: 3 })).toBe("Ocean");
+    expect(runs(levels)).toBe("RankTwo");
+  });
+
   it("le toucher qui ferme le menu, ou qui y choisit une entrée, laisse « À savoir » ; le suivant le ferme", () => {
     const menu = { open: false };
     const touch = screen(menu);

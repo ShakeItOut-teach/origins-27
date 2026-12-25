@@ -5,6 +5,7 @@ import { researchHelp } from "../game/research";
 import type { ResearchPart } from "../game/research";
 import { translate } from "../game/text";
 import { tutorialText } from "../game/tutorial";
+import { isVisible } from "../game/unlock";
 import type { Lang } from "../game/text";
 import { DrillPanel } from "./DrillPanel";
 import { EvolutionPanel } from "./EvolutionPanel";
@@ -56,7 +57,9 @@ export function ResearchView(props: Props) {
              * repousseraient l'arbre sous la fiche. Elle ne colle que dans son arbre : rien
              * de ce qui suit ne passe dessous.
              */}
-            <DrillPanel state={state} lang={lang} onOrder={onOrder} onOpenStore={onOpenStore} />
+            {isVisible("militaryResearch", state.tier) && (
+              <DrillPanel state={state} lang={lang} onOrder={onOrder} onOpenStore={onOpenStore} />
+            )}
             <RankResearch state={state} lang={lang} onOrder={onOrder} onOpenStore={onOpenStore} />
           </>
         )}

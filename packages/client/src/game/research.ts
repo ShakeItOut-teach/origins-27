@@ -9,7 +9,7 @@ export type ResearchPart = "cell" | "troops" | "genes";
 export function researchParts(tier: number): ResearchPart[] {
   const parts: ResearchPart[] = [];
   if (isVisible("evolutions", tier)) parts.push("cell");
-  if (isVisible("militaryResearch", tier)) parts.push("troops");
+  if (isVisible("rank2Troops", tier)) parts.push("troops");
   if (isVisible("mutationChoice", tier)) parts.push("genes");
   return parts;
 }

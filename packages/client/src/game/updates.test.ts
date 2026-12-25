@@ -144,8 +144,8 @@ describe("la page « Nouveautés »", () => {
     const ids = (tier: number) => updateDays("fr", tier).flatMap((day) => day.ids);
     expect(ids(1)).not.toContain("nucleusRotation");
     expect(ids(2)).toContain("nucleusRotation");
-    expect(ids(7)).not.toContain("rankResearch");
-    expect(ids(8)).toContain("rankResearch");
+    expect(ids(4)).not.toContain("rankResearch");
+    expect(ids(5)).toContain("rankResearch");
     expect(updateText("fr", "nucleusRotation", false)).toMatch(/^Noyau\u00A0: /);
     expect(updateText("fr", "rankResearch", false)).toContain("au Réticulum,");
   });

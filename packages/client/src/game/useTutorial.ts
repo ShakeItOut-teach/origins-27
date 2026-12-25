@@ -5,7 +5,7 @@
  */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { currentStep, readTutorialMemory, ringTarget, saveTutorialMemory } from "./tutorial";
-import { tutorialGoal } from "./tutorialGoals";
+import { tutorialGoal, tutorialTimely } from "./tutorialGoals";
 import { MARK_SELECTORS, isAtPlace, placeSelector } from "./tutorialMarks";
 import { revealTarget, roomOnScreen } from "./tutorialReveal";
 import { moveFrame } from "./tutorialFrame";
@@ -91,7 +91,9 @@ function sceneOf(input: TutorialInput): Scene {
       announcing: input.announcing,
       veilOpen: panelOpen(document),
     }),
-    canStart: (tutorial) => startable(tutorial, { tabs: input.tabs, shown: markShown }),
+    canStart: (tutorial) =>
+      tutorialTimely(tutorial.id, input.state) &&
+      startable(tutorial, { tabs: input.tabs, shown: markShown }),
     achieved: (id) => tutorialGoal(id, input.state),
   };
 }

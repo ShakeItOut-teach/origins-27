@@ -101,6 +101,13 @@ describe("les rubriques d'évolution, leurs aides repliées", () => {
     expect(rule).toContain("bottom:");
   });
 
+  it("troupes, avant les exercices : les niveaux des cellules filles seuls (ADR 0200, F-03)", () => {
+    const html = page("troops", { ...player(0), tier: 7 });
+    expect(html).toContain('data-testid="rank-research"');
+    expect(html).not.toContain('data-testid="drills"');
+    expect(page("troops", player(0))).toContain('data-testid="drills"');
+  });
+
   it("gènes : la fiche posée dans la page passe sous la rangée des pages", () => {
     const rule = /\.tree-detail\.is-still\s*\{([^}]*)\}/.exec(treeDetailCss)?.[1] ?? "";
     expect(rule).toContain("z-index: auto");

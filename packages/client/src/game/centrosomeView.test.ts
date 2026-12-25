@@ -194,11 +194,9 @@ describe("l'aide « ? » ne parle que de ce qui est ouvert (F-03)", () => {
   });
 
   it("les rivaux ouverts : la défense ; la recherche des niveaux ouverte : le cadenas", () => {
-    expect(helpItems(player(5), NOTHING)).toContain("defense");
-    expect(helpItems(player(5), NOTHING)).not.toContain("closed");
-    const eight = player(8);
-    expect(closedRanks(eight).length).toBeGreaterThan(0);
-    expect(helpItems(eight, NOTHING)).toEqual([
+    const open = player(5);
+    expect(closedRanks(open).length).toBeGreaterThan(0);
+    expect(helpItems(open, NOTHING)).toEqual([
       "nursery",
       "head",
       "upkeep",
@@ -210,7 +208,7 @@ describe("l'aide « ? » ne parle que de ce qui est ouvert (F-03)", () => {
       "pick",
       "closed",
     ]);
-    expect(helpItems({ ...eight, troopRank: 5 }, NOTHING)).not.toContain("closed");
+    expect(helpItems({ ...open, troopRank: 5 }, NOTHING)).not.toContain("closed");
   });
 });
 
@@ -254,6 +252,7 @@ describe("l'aide suit ce que l'écran montre", () => {
     const free = at(4, 20, "hunter");
     expect(free.ids).toContain("levelUp");
     expect(free.ids).not.toContain("organelle-reticulum");
+    expect(at(5, 20, "hunter").ids).toContain("organelle-reticulum");
     expect(free.ids).not.toContain("proteins");
     for (const { ids } of [held, free]) expect(new Set(ids).size).toBe(ids.length);
   });

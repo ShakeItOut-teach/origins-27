@@ -477,6 +477,13 @@ describe("les lignes calmes, sous les cases", () => {
     );
   });
 
+  it("le chemin vers la recherche s'ouvre avec les niveaux, avant les exercices (ADR 0200, F-03)", () => {
+    expect(panel(player(true, 5))).toContain('data-testid="troops-research"');
+    expect(panel(player(true, 5))).toContain('data-testid="closed-fold"');
+    expect(panel(player(true, 4))).not.toContain('data-testid="troops-research"');
+    expect(panel(player(true, 4))).not.toContain('data-testid="closed-fold"');
+  });
+
   it("améliorer se déplie sur place ; son prix n'est pas montré avant", () => {
     const html = line(20);
     expect(html).toMatch(

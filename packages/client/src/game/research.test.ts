@@ -14,12 +14,13 @@ describe("les rubriques d'évolution : une rubrique par façon de faire évoluer
     expect(researchParts(4)).toEqual(["genes"]);
   });
 
-  it("palier 7 : les évolutions de la cellule passent devant", () => {
-    expect(researchParts(7)).toEqual(["cell", "genes"]);
+  it("palier 5 : les niveaux des cellules filles, avant toute date (ADR 0200)", () => {
+    expect(researchParts(5)).toEqual(["troops", "genes"]);
+    expect(researchParts(6)).toEqual(["troops", "genes"]);
   });
 
-  it("palier 8 : la recherche militaire complète l'onglet", () => {
-    expect(researchParts(8)).toEqual(["cell", "troops", "genes"]);
+  it("palier 7 : les évolutions de la cellule passent devant", () => {
+    expect(researchParts(7)).toEqual(["cell", "troops", "genes"]);
   });
 
   it("aucune rubrique n'apparaît deux fois, à aucun palier", () => {

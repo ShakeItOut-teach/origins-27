@@ -181,7 +181,7 @@ export function centrosomeSheetLegend(
   if (cost !== null)
     icons.push(...RESOURCE_IDS.filter((id) => id !== "sugar" && cost[id] > 0).map(line));
   if (state.trainingQueue.length > 0) icons.push(line("queue"));
-  if (isVisible("militaryResearch", state.tier)) icons.push(organelleIcon("reticulum"));
+  if (isVisible("rank2Troops", state.tier)) icons.push(organelleIcon("reticulum"));
   if (shown.offer) icons.push(line("levelUp"));
   const births = legendOf(lang, icons, undefined, { queue: "centro.help.queue" });
   const named = ["sugar", "time", ...births.map((entry) => entry.id)];
