@@ -205,6 +205,18 @@ describe("le Profil : composer sa photo (ADR 0191)", () => {
     expect(game.note()).not.toContain("pas été gardé");
   });
 
+  it("refusé, un choix qui n'est plus dans la liste le dit quand même (G-38)", () => {
+    const counters = { ...BORN.counters, attacksRepelled: 10 };
+    const game = play(5, { counters });
+    game.press("portrait-part-outline");
+    game.pick("cuirass");
+    const [order] = game.sent;
+    if (order === undefined) throw new Error("rien d'envoyé");
+    game.refuse(order, { tier: 0, counters: BORN.counters });
+    expect(game.html()).not.toContain('data-testid="portrait-choice-cuirass"');
+    expect(game.note()).toContain("pas été gardé");
+  });
+
   it("fermée, la fiche n'écoute plus les refus (F-16)", () => {
     const game = play(0);
     expect(game.listeners()).toBe(1);

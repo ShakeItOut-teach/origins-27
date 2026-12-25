@@ -124,9 +124,13 @@ export function partLook(state: PlayerState, part: PortraitPart): PortraitLook {
 
 export function refusedGap(state: PlayerState, order: Order): ToldGap | "lost" | null {
   if (order.type !== "choosePortrait") return null;
-  if (figureGap(state, order.figure) !== null) return { part: "figure", id: order.figure };
-  if (outlineGap(state, order.outline) !== null) return { part: "outline", id: order.outline };
-  return "lost";
+  const told = [
+    { part: "figure", id: order.figure },
+    { part: "outline", id: order.outline },
+  ] as const;
+  const missing = ({ part, id }: ToldGap): boolean =>
+    portraitChoices(state, part).some((choice) => choice.id === id && choice.gap !== null);
+  return told.find(missing) ?? "lost";
 }
 
 export interface GapTold {

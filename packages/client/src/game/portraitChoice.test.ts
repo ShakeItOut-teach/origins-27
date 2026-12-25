@@ -110,6 +110,15 @@ describe("un choix refusé dit ce qui manque et où le gagner (G-38)", () => {
     expect(refusedGap(at(0), { type: "harvest" } as Order)).toBeNull();
   });
 
+  it("un refus ne nomme pas une mécanique pas encore ouverte (F-03)", () => {
+    expect(refusedGap(at(0), order("cell", "cuirass"))).toBe("lost");
+    expect(refusedGap(at(0), order("tyrannosaur"))).toBe("lost");
+    expect(refusedGap(at(12), order("tyrannosaur", "ferns"))).toEqual({
+      part: "outline",
+      id: "ferns",
+    });
+  });
+
   it("chaque manque a sa phrase et son chemin", () => {
     expect(gapTold({ kind: "hero" }, "figure").to).toEqual(["cell", "chests"]);
     expect(gapTold({ kind: "repelled", done: 6, needed: 10 }, "outline").to).toEqual([
