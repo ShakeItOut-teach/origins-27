@@ -268,6 +268,10 @@ function chestLoot(state: PlayerState, day: number, index: number, challenge: bo
   return loot;
 }
 
+export function questReady(quest: Quest): boolean {
+  return !quest.claimed && quest.progress >= quest.target;
+}
+
 /** Les tâches du jour : les quêtes qui ne sont pas des défis (ADR 0135). */
 function tasks(items: readonly Quest[]): readonly Quest[] {
   return items.filter((quest) => !quest.challenge);
@@ -296,7 +300,7 @@ function heroChestsOnClaim(items: readonly Quest[], index: number): HeroChests {
  * coffre de plus non plus si toutes étaient faites.
  */
 function heroChestsAtMidnight(items: readonly Quest[]): HeroChests {
-  const pending = tasks(items).filter((quest) => !quest.claimed && quest.progress >= quest.target);
+  const pending = tasks(items).filter(questReady);
   const allDone = tasks(items).every((quest) => quest.claimed || quest.progress >= quest.target);
   if (pending.length === 0) return { count: 0, bonus: 0 };
   return taskHeroChests(pending.length, allDone);
@@ -340,7 +344,7 @@ export function claimQuest(
   const quest = state.quests?.items[index];
   if (quest === undefined) return { error: "noQuest" };
   if (quest.claimed) return { error: "alreadyClaimed" };
-  if (quest.progress < quest.target) return { error: "questNotDone" };
+  if (!questReady(quest)) return { error: "questNotDone" };
   return openChest(state, index, state.now);
 }
 
@@ -353,7 +357,7 @@ export function renewQuests(state: PlayerState, at: number): Step {
   const events: GameEvent[] = [];
   const quests = state.quests;
   (quests?.items ?? []).forEach((quest, index) => {
-    if (quests === null || quest.claimed || quest.progress < quest.target) return;
+    if (quests === null || !questReady(quest)) return;
     const loot = chestLoot(state, quests.day, index, quest.challenge);
     const step = earnChest(current, {
       kind: quest.challenge ? "challenge" : "quest",

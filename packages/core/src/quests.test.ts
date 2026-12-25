@@ -13,6 +13,7 @@ import {
   placeOffer,
   preyOffer,
   questIsAmount,
+  questReady,
   questsRenewAt,
   serializeState,
   visiblePlaces,
@@ -294,6 +295,21 @@ describe("progression des quêtes", () => {
     );
     const order: Order = { type: "chooseGenes", genes: ["fastMetabolism", "thickWall"] };
     expect(quest(ok(start, order, T0)).progress).toBe(1);
+  });
+});
+
+describe("une quête à prendre", () => {
+  it("finie et pas prise : elle attend ; prise ou pas finie : non", () => {
+    const quest: Quest = {
+      id: "tapSugar",
+      target: 2,
+      progress: 2,
+      challenge: false,
+      claimed: false,
+    };
+    expect(questReady(quest)).toBe(true);
+    expect(questReady({ ...quest, claimed: true })).toBe(false);
+    expect(questReady({ ...quest, progress: 1 })).toBe(false);
   });
 });
 

@@ -9,7 +9,6 @@ import { HELP_GESTURES } from "./faq";
 import { PIGMENT_GESTURES } from "./pigments";
 import { SOUND_GESTURES } from "./sound";
 import { TUTORIAL_GESTURES, TUTORIAL_TIMING_GESTURES } from "./tutorials";
-import { UPDATE_GESTURES } from "./updates";
 
 /**
  * `goTo` : le champ « Aller à » de la carte ; `stockOpen` : le stock ouvert ; `stockNewSeen` :
@@ -174,6 +173,7 @@ export const GESTURES = [
   "heroCapsule",
   "heroChain",
   "heroPartySkip",
+  "heroSummary",
   "heroChances",
   "heroDevourPreview",
   "legendHeroes",
@@ -243,7 +243,7 @@ export const GESTURES = [
   ...SOUND_GESTURES,
   ...PIGMENT_GESTURES,
   ...COMFORT_GESTURES,
-  ...UPDATE_GESTURES,
+  "updatesOpen",
   // L’arrivée, les vingt premières minutes (ADR 0147).
   ...ARRIVAL_GESTURES,
 ] as const;

@@ -51,6 +51,16 @@
   position: static;
 }
 
+.button:has(> .wait-dot) {
+  position: relative;
+}
+
+.wait-dot.on-button {
+  top: calc(-1 * var(--space-1));
+  right: var(--space-4);
+  outline: 2px solid var(--night);
+}
+
 /* Sur un écran large, la barre est une colonne : la pastille se range au bout de la ligne. */
 @media (min-width: 1100px) {
   .wait-badge.on-tab,

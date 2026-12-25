@@ -132,6 +132,18 @@ function lazyAccount(load: () => Promise<Account>): Account {
   };
 }
 
+function readState(payload: unknown): PlayerState {
+  if (!isRecord(payload)) throw new Error("réponse illisible");
+  refuseNewerState(payload.state);
+  const state = deserializeState(JSON.stringify(payload.state));
+  const crowd = isRecord(payload.state) ? payload.state.crowd : undefined;
+  return crowd === undefined ? state : withCrowd(state, readCrowd(crowd));
+}
+
+function refusedIn(payload: unknown): boolean {
+  return isRecord(payload) && isRecord(payload.outcome) && payload.outcome.ok === false;
+}
+
 export function createApi(deps: ApiDeps): Api {
   const request = (
     method: "GET" | "POST" | "PUT",
@@ -170,16 +182,6 @@ export function createApi(deps: ApiDeps): Api {
     return post(`/functions/v1/jeu/${path}`, body, renewed.access);
   };
 
-  const readState = (payload: unknown): PlayerState => {
-    if (!isRecord(payload)) throw new Error("réponse illisible");
-    // Une partie d'un serveur plus récent que ce site : inutile de réessayer (R-06).
-    refuseNewerState(payload.state);
-    const state = deserializeState(JSON.stringify(payload.state));
-    // Les autres humains de la saison : le serveur les envoie avec l'état, hors sauvegarde.
-    const crowd = isRecord(payload.state) ? payload.state.crowd : undefined;
-    return crowd === undefined ? state : withCrowd(state, readCrowd(crowd));
-  };
-
   const fetchState: Remote["fetchState"] = async () => {
     await link;
     await bringPreviousGame({ storage: deps.storage, post, call, keeper });
@@ -203,10 +205,15 @@ export function createApi(deps: ApiDeps): Api {
 
   const sendOrder: Remote["sendOrder"] = async (orderId: string, order: Order) => {
     const response = await call("ordre", { orderId, order });
-    if (response.ok) return { state: readState(await response.json()) };
+    if (response.ok) {
+      const payload: unknown = await response.json();
+      return { state: readState(payload), refused: refusedIn(payload) };
+    }
     // Demande refusée pour de bon (mal formée, saison fermée) : inutile d'insister,
     // on reprend simplement l'état du serveur.
-    if (response.status === 400 || response.status === 403) return fetchState();
+    if (response.status === 400 || response.status === 403) {
+      return { state: (await fetchState()).state, refused: true };
+    }
     throw new Error(`ordre : ${String(response.status)}`);
   };
 

@@ -1,15 +1,17 @@
-import type { OrderResult, PlayerState } from "@o27/core";
-import type { HeroId, Order, TextKey } from "@o27/data";
+import type { PlayerState } from "@o27/core";
+import type { HeroId, TextKey } from "@o27/data";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { lootOf } from "../game/chestLoot";
 import type { ChestLoot } from "../game/chestLoot";
 import { noteGesture } from "../game/gestures";
 import { homeLegend, homeNotes } from "../game/heroFacts";
 import { revealsOf } from "../game/heroReveal";
 import type { Reveal } from "../game/heroReveal";
 import type { HeroView } from "../game/heroView";
+import { takeQuest } from "../game/questChest";
+import type { SendOrder } from "../game/store";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
+import { useWaitingView } from "../game/waitingView";
 import { CapsuleOpening } from "./CapsuleOpening";
 import { HeroChests } from "./HeroChests";
 import { HeroCollection } from "./HeroCollection";
@@ -26,8 +28,14 @@ interface Props {
   readonly lang: Lang;
   readonly view: HeroView;
   /** Envoie un ordre et rend ce que le moteur en a fait (les événements d'une ouverture). */
-  readonly send: (order: Order) => OrderResult;
+  readonly send: SendOrder;
   readonly onView: (view: HeroView) => void;
+  readonly onScene: (open: boolean) => void;
+}
+
+interface Opening {
+  readonly reveals: readonly Reveal[];
+  readonly taken: ChestLoot | null;
 }
 
 function HeroesHome(
@@ -92,15 +100,27 @@ function HeroesHome(
 }
 
 export function HeroesView(props: Props) {
-  const { state, lang, send } = props;
+  const { state, lang, send, onScene } = props;
   const [sheet, setSheet] = useState<HeroId | null>(null);
-  const [opening, setOpening] = useState<readonly Reveal[] | null>(null);
+  const [opening, setOpening] = useState<Opening | null>(null);
   const [taken, setTaken] = useState<ChestLoot | null>(null);
   const [takes, setTakes] = useState(0);
   const [toChests, setToChests] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  const waiting = useWaitingView(root);
   const chestsShown = useCallback(() => {
     setToChests(false);
   }, []);
+  const show = (scene: Opening | null): void => {
+    setOpening(scene);
+    onScene(scene !== null);
+  };
+  useEffect(
+    () => () => {
+      onScene(false);
+    },
+    [onScene],
+  );
   const openHero = (hero: HeroId): void => {
     noteGesture("heroSheet");
     setSheet(hero);
@@ -108,17 +128,19 @@ export function HeroesView(props: Props) {
   const open = (count: number): void => {
     const before = state;
     const result = send({ type: "openHeroChest", count });
-    if (result.ok) setOpening(revealsOf(result.events, before));
+    if (result.ok) show({ reveals: revealsOf(result.events, before), taken: null });
   };
   const claim = (index: number): ChestLoot | null => {
-    const result = send({ type: "claimQuest", index });
-    const loot = result.ok ? lootOf(result.events) : null;
+    const { loot, opened } = takeQuest(send, index);
+    const reveals = revealsOf(opened, state);
+    if (reveals.length > 0) show({ reveals, taken: loot });
     setTaken(loot);
     if (loot !== null) setTakes((count) => count + 1);
+    if (loot !== null && reveals.length === 0) root.current?.focus({ preventScroll: true });
     return loot;
   };
   return (
-    <div className="heroes-view">
+    <div className="heroes-view" ref={root} tabIndex={-1}>
       {props.view === "chests" && (
         <HeroesHome
           {...props}
@@ -139,6 +161,7 @@ export function HeroesView(props: Props) {
             lang={lang}
             onOpenHero={openHero}
             onBack={() => {
+              waiting.closed();
               props.onView("chests");
             }}
           />
@@ -162,14 +185,13 @@ export function HeroesView(props: Props) {
       )}
       {opening !== null && (
         <CapsuleOpening
-          reveals={opening}
+          reveals={opening.reveals}
+          taken={opening.taken}
           lang={lang}
+          returnFocus={waiting.focusBack}
           onClose={() => {
-            setOpening(null);
-          }}
-          onSeeHeroes={() => {
-            setOpening(null);
-            props.onView("chests");
+            show(null);
+            waiting.closed();
           }}
         />
       )}

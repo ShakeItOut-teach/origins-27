@@ -120,7 +120,10 @@ export interface BattleSide {
   readonly total: number;
   readonly lossPercent: number | null;
   readonly hero?: BattleHero;
+  readonly noHero?: true;
 }
+
+export type BattleLead = Pick<BattleSide, "hero" | "noHero">;
 
 /** Le détail d'un combat, pour la page du rapport : qui avait quoi, et pourquoi l'un l'a emporté. */
 export interface Battle {
@@ -168,6 +171,7 @@ export interface Hunt {
   /** Rappelée avant d'atteindre la proie. */
   readonly cancelled: boolean;
   readonly leader?: HeroId;
+  readonly hero?: BattleHero;
 }
 
 /** Une attaque contre un rival : comme une chasse, mais le butin se prend chez lui. */

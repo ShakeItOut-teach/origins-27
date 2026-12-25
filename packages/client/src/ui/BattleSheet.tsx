@@ -12,7 +12,7 @@ import {
 } from "../game/battleReport";
 import type { BattleNames, Spoils } from "../game/battleReport";
 import { battleRules, battleWhy, whyIcons } from "../game/battleWhy";
-import { factIcons, legendOf, line, sideShape } from "../game/facts";
+import { factIcons, legendOf, line } from "../game/facts";
 import type { FactIcon } from "../game/facts";
 import { noteGesture } from "../game/gestures";
 import { againChoiceKept } from "../game/journal";
@@ -64,7 +64,6 @@ export function BattleSheet({ state, lang, report, known, names, onClose, ...act
     t(trained !== null && key === "label.level" ? "legend.experience" : key);
   const icons = (): (FactIcon | "level")[] => [
     line(won ? "won" : "beaten"),
-    ...(foe === null ? [] : [sideShape(foe.camp)]),
     ...factIcons([...(spoils?.facts ?? []), ...own]),
     ...(fight === null
       ? []
@@ -90,7 +89,9 @@ export function BattleSheet({ state, lang, report, known, names, onClose, ...act
               <Verdict id={titleId} {...{ state, lang, report, names }} />
               <p className="battle-when">
                 {names === undefined && (
-                  <span className="battle-foe">{foeName(lang, state, report)}</span>
+                  <span className="battle-foe" data-testid="battle-foe">
+                    {foeName(lang, state, report)}
+                  </span>
                 )}
                 <FactView fact={reportAgo(lang, state, report.at)} />
               </p>

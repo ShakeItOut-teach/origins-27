@@ -1,13 +1,7 @@
 import type { GeneRowOffer, PlayerState } from "@o27/core";
 import type { MutationId, TextKey } from "@o27/data";
 import { useId, useState } from "react";
-import {
-  discardedCount,
-  pickMoreText,
-  rowAffordable,
-  swapPicks,
-  takeLabel,
-} from "../game/geneGrid";
+import { discardedCount, geneRowReady, pickMoreText, swapPicks, takeLabel } from "../game/geneGrid";
 import { useTakeFocus } from "../game/geneTakeFocus";
 import { noteGesture } from "../game/gestures";
 import { fillText, formatCount, translate } from "../game/text";
@@ -15,6 +9,7 @@ import type { Lang } from "../game/text";
 import { CostLine } from "./CostLine";
 import { MissingBuildings } from "./MissingBuildings";
 import { MissingHint } from "./MissingHint";
+import { WaitBadge } from "./WaitBadge";
 import "../theme/buttons.css";
 import "./GeneRowTake.css";
 
@@ -41,7 +36,7 @@ export function GeneRowTake(props: Props) {
   const [sureFor, setSureFor] = useState<string | null>(null);
   const titleId = useId();
   const left = offer.take - picks.length;
-  const ready = left <= 0 && offer.blocked === null && rowAffordable(state, offer);
+  const ready = left <= 0 && geneRowReady(state);
   const sure = ready && sureFor === picks.join();
   if (sureFor !== null && !sure) setSureFor(null);
   const buttons = useTakeFocus(sure ? "sure" : "take");
@@ -133,6 +128,13 @@ export function GeneRowTake(props: Props) {
         }}
       >
         {takeLabel(offer.take, lang)}
+        {ready && (
+          <WaitBadge
+            waiting={{ count: 1, tone: "reward" }}
+            on="button"
+            testId="mutation-take-dot"
+          />
+        )}
       </button>
     </div>
   );

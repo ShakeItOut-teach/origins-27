@@ -40,6 +40,7 @@ autrement ; rien ne disparaît.
    titre, la sorte et l'heure, le butin ou les pertes (« 1 cellule perdue », accordé au nombre), et
    la pastille d'attente corail (`wait-badge is-alert`, la même que sur l'onglet, jamais le point
    or d'une récompense) tant qu'il n'a pas été vu, avec « Nouveau » dit aux lecteurs d'écran.
+   Depuis l'ADR 0177, elle part à l'ouverture du rapport, et ne se pose que sur ce qui s'ouvre.
    Ce « déjà vu » est figé par l'application à l'ouverture de la page, avant qu'elle ne marque
    tout comme lu : la page, chargée à la demande, le reçoit (`reportsOpening`,
    `game/reports-seen.ts`). Les onglets Tous, Combats et Récoltes, le filtre « seulement les

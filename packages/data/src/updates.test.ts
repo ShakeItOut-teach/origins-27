@@ -1,11 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { en, fr } from "./index";
 import { BALANCE } from "./balance";
 import { HEROES } from "./heroes";
 import { ORGANELLES } from "./organelles";
 import type { OrderType } from "./ids";
 import { BIRTH_ORGANELLES, elementTier, UNLOCKS } from "./unlocks";
-import { UPDATES, UpdatesSchema } from "./updates";
+import { enUpdates as en, frUpdates as fr, UPDATES, UpdatesSchema } from "./updates";
 import type { UpdateId } from "./updates";
 
 const NOTE_ORDERS: readonly (readonly [UpdateId, OrderType])[] = [
@@ -47,9 +46,7 @@ describe("les notes de mise à jour (ADR 0100, point 8)", () => {
 
   it("aucun texte de note sans note : une note retirée emporte son texte", () => {
     const ids = new Set<string>(UPDATES.map((note) => note.id));
-    const orphans = Object.keys(fr)
-      .filter((key) => key.startsWith("update."))
-      .filter((key) => !ids.has(key.slice("update.".length)));
+    const orphans = Object.keys(fr).filter((key) => !ids.has(key.slice("update.".length)));
     expect(orphans).toEqual([]);
   });
 

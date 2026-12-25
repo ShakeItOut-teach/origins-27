@@ -1,15 +1,18 @@
-import { MICRO, questIsAmount, questsRenewAt } from "@o27/core";
+import { MICRO, questIsAmount, questReady, questsRenewAt } from "@o27/core";
 import type { PlayerState, Quest } from "@o27/core";
-import { CHEST_REWARDS } from "@o27/data";
 import type { TextKey } from "@o27/data";
+import { useState } from "react";
 import type { ChestLoot } from "../game/chestLoot";
 import { bonusChestFact, renewFact, takenFact, taskChestFact } from "../game/heroFacts";
-import { countOf, fillText, formatSigned, translate } from "../game/text";
+import { readyFirst, rowsIn } from "../game/questOrder";
+import { countOf, fillText, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { FactView } from "./FactView";
 import { HeroBar } from "./HeroGauge";
-import { EnergyIcon, ResourceIcon } from "./icons";
 import { LineIcon } from "./LineIcon";
+import { TakenLoot } from "./TakenLoot";
+import { WaitBadge } from "./WaitBadge";
+import "./HeroCaps.css";
 
 interface Props {
   readonly state: PlayerState;
@@ -33,11 +36,10 @@ function Task(props: Props & { readonly quest: Quest; readonly index: number }) 
   const { quest, index, lang } = props;
   const t = (key: TextKey): string => translate(lang, key);
   const target = inUnits(quest, quest.target);
-  const done = quest.progress >= quest.target;
   const now = inUnits(quest, Math.min(quest.progress, quest.target));
   const asked = fillText(t(`quest.${quest.id}`), { n: String(target) });
   return (
-    <li className={`hero-task${done && !quest.claimed ? " is-ready" : ""}`}>
+    <li className={`hero-task${questReady(quest) ? " is-ready" : ""}`}>
       <span className="hero-task-text">
         <strong>{asked}</strong>
         <span className="hero-task-count">{countOf(lang, now, target)}</span>
@@ -45,15 +47,21 @@ function Task(props: Props & { readonly quest: Quest; readonly index: number }) 
       </span>
       {quest.claimed ? (
         <FactView fact={takenFact(lang)} className="hero-task-taken" />
-      ) : done ? (
+      ) : questReady(quest) ? (
         <button
           type="button"
           className="button button-quiet hero-take"
           data-testid={`claim-${String(index)}`}
+          data-waits=""
           onClick={() => props.onClaim(index)}
         >
           <LineIcon name="chest" size={20} />
           {t("hero.take")}
+          <WaitBadge
+            waiting={{ count: 1, tone: "reward" }}
+            on="button"
+            testId={`quest-dot-${String(index)}`}
+          />
         </button>
       ) : quest.challenge ? null : (
         <FactView fact={taskChestFact(lang)} className="hero-task-chest" />
@@ -62,31 +70,17 @@ function Task(props: Props & { readonly quest: Quest; readonly index: number }) 
   );
 }
 
-/** Ce que le dernier coffre pris a donné en ressources : la coche, puis chaque ressource. */
-function Taken({ loot, lang }: { readonly loot: ChestLoot; readonly lang: Lang }) {
+function TaskList(props: Props & { readonly quests: readonly Quest[] }) {
+  const { quests } = props;
+  const [order] = useState(() => readyFirst(quests));
   return (
-    <>
-      <span className="voice-only">{translate(lang, "hero.tookChest")}</span>
-      <LineIcon name="done" size={20} />
-      {CHEST_REWARDS.filter((id) => loot[id] > 0).map((id) => {
-        const energy = id === "energy";
-        const amount = formatSigned(energy ? loot.energy * MICRO : loot[id], lang);
-        return (
-          <span
-            key={id}
-            className="hero-taken-res"
-            role="img"
-            aria-label={fillText(translate(lang, "hero.lootLine"), {
-              resource: translate(lang, energy ? "label.energy" : `resource.${id}`),
-              n: amount,
-            })}
-          >
-            {energy ? <EnergyIcon /> : <ResourceIcon id={id} />}
-            {amount}
-          </span>
-        );
-      })}
-    </>
+    <ul>
+      {rowsIn(order, quests)
+        .filter(({ quest }) => !quest.challenge)
+        .map(({ quest, index }) => (
+          <Task key={index} {...props} quest={quest} index={index} />
+        ))}
+    </ul>
   );
 }
 
@@ -108,14 +102,10 @@ export function HeroTasks(props: Props) {
         <h3 className="hero-caps">{t("hero.tasks")}</h3>
         <FactView fact={renewFact(lang, questsRenewAt(state) - state.now)} />
       </div>
-      <ul>
-        {tasks.map(({ quest, index }) => (
-          <Task key={index} {...props} quest={quest} index={index} />
-        ))}
-      </ul>
+      <TaskList key={quests.day} {...props} quests={quests.items} />
       <FactView fact={bonusChestFact(lang, finished, tasks.length)} className="hero-bonus-chest" />
       <div className="hero-taken" role="status">
-        {props.taken !== null && <Taken key={props.takes} loot={props.taken} lang={lang} />}
+        {props.taken !== null && <TakenLoot key={props.takes} loot={props.taken} lang={lang} />}
       </div>
       <h3 className="hero-caps hero-section">{t("label.challenge")}</h3>
       <ul>

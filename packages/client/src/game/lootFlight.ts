@@ -55,6 +55,15 @@ export function onLootHome(listener: Listener): () => void {
   };
 }
 
+export function sendLootFrom(loot: ChestLoot, written: ParentNode | null): void {
+  sendLootHome(
+    lootLaunches(loot, (kind) => {
+      const box = written?.querySelector(`[data-flight="${kind}"]`)?.getBoundingClientRect();
+      return box === undefined ? null : { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+    }),
+  );
+}
+
 /** Fait partir un butin vers ses compteurs. */
 export function sendLootHome(launches: readonly LootLaunch[]): void {
   if (launches.length === 0) return;

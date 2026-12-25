@@ -5,6 +5,9 @@ l'APEX (`apex.rewards`, ADR 0106) et précisent la réponse du cahier du 14/12 �
 récompenses des premiers arrivés à l'avoir. ». Le tournoi des APEX et son Hall of Fame sont
 l'ADR 0111.
 
+Mise à jour du 24/12/2026 : l'icône de profil et le contour (décisions 2 et 3) sont conçus par
+l'ADR 0187. L'animal et le contour se portent pendant la saison suivante, puis se perdent.
+
 ## Contexte
 
 Le 15/12, le propriétaire a écrit, mot pour mot :

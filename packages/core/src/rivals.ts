@@ -12,7 +12,7 @@ import { characterAt } from "./character";
 import { along } from "./curve";
 import { humansBySlot } from "./crowd";
 import { attackTroops, line, side, troopDefense, versusPower, withFoeAt } from "./battle";
-import { heroSide } from "./battle-hero";
+import { offenseAtDeparture } from "./battle-hero";
 import type { DefenseParts } from "./battle-hero";
 import { NO_PATHS, rivalPaths } from "./paths";
 import type { FoePaths } from "./paths";
@@ -168,7 +168,6 @@ function rivalsIn(state: PlayerState, within: (zone: number) => boolean): readon
   const found: (Rival & { readonly distance: number })[] = [];
   for (const organism of seenOrganisms(state, seasonDay(state, state.now))) {
     if (organism.slot === state.slot || !within(organism.zone)) continue;
-    if (organism.x === home.x && organism.y === home.y) continue;
     const simulated = organismAt(state.worldSeed, organism, home);
     const human = humans.get(organism.slot);
     if (human === undefined) found.push(simulated);
@@ -200,7 +199,6 @@ export function reachableRivals(state: PlayerState): readonly Rival[] {
     : visibleRivals(state.worldSeed, state.slot);
 }
 
-/** Les plus proches voisins : ceux de la liste « Les rivaux », et ceux qui viennent attaquer. */
 export function nearRivals(state: PlayerState): readonly Rival[] {
   return reachableRivals(state).slice(0, BALANCE.rivals.count);
 }
@@ -445,8 +443,8 @@ function guardSide(state: PlayerState, raid: Raid): Battle["defender"] {
  * bonus-là, pas ceux du retour.
  */
 export function atDeparture(state: PlayerState): Pick<Raid, "hero" | "attackPercent"> {
-  const group = departing(state);
-  return { ...heroSide(group, "offense"), attackPercent: modifierPercent(group, "attack") };
+  const attackPercent = modifierPercent(departing(state), "attack");
+  return { ...offenseAtDeparture(state), attackPercent };
 }
 
 /** Le détail d'une attaque du joueur contre un organisme, pour le rapport. */

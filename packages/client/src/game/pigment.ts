@@ -44,9 +44,11 @@ export function swatchEdge(id: PigmentId): string {
   return `var(${PIGMENT_TOKEN[id]}-edge)`;
 }
 
+export const washToken = (id: PigmentId): string => `${PIGMENT_TOKEN[id]}-wash`;
+
 /** Le lavis de la cellule sur la planche noire de la page de naissance. */
 export function washColor(id: PigmentId): string {
-  return `var(${PIGMENT_TOKEN[id]}-wash)`;
+  return `var(${washToken(id)})`;
 }
 
 const PIGMENT_GESTURE: Readonly<Record<PigmentId, Gesture>> = {

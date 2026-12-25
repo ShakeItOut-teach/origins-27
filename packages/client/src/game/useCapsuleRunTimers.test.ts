@@ -21,6 +21,8 @@ const MYTHIC = revealFor("mythic", "new");
 const ESSENCES = revealFor("rare", "cells");
 const DOUBLE = revealFor("rare", "double");
 const SHAKE = readTokens().seconds("--dur-chest-shake") * 1000;
+const READ = readTokens().seconds("--dur-read") * 1000;
+const onEnd = vi.fn();
 
 let heard: Cue[] = [];
 let deaf: () => void = () => undefined;
@@ -33,7 +35,7 @@ function open(reveals: readonly Reveal[]): {
   readonly pass: (ms: number) => void;
   readonly close: () => void;
 } {
-  const live = mountLive(useCapsuleRun as (props: readonly Reveal[]) => unknown, reveals);
+  const live = mountLive((given: readonly Reveal[]) => useCapsuleRun(given, onEnd), reveals);
   held = live;
   const run = () => live.tree() as CapsuleRun;
   return {
@@ -73,6 +75,7 @@ beforeEach(() => {
     removeEventListener: () => undefined,
   }));
   vi.mocked(noteGesture).mockClear();
+  onEnd.mockClear();
   heard = [];
   deaf = onCueAsked((cue) => heard.push(cue));
 });
@@ -104,6 +107,72 @@ describe("les minuteries d'une ouverture (ADR 0166)", () => {
     expect(run().calm).toBe(false);
     pass(1);
     expect(run().calm).toBe(true);
+  });
+});
+
+describe("rien ne se ferme avant d'avoir pu être lu (ADR 0185)", () => {
+  const twice = (act: () => void) => {
+    act();
+    act();
+  };
+
+  it("réduire les animations : un double toucher ouvre un coffre seul sans le fermer", () => {
+    still = true;
+    const { run, pass } = open([ESSENCES]);
+    twice(() => {
+      run().touch();
+    });
+    expect(run()).toMatchObject({ calm: true, steps: { moment: "open" } });
+    run().touch();
+    pass(READ - 1);
+    run().touch();
+    expect(onEnd).not.toHaveBeenCalled();
+    pass(1);
+    run().touch();
+    expect(onEnd).toHaveBeenCalledTimes(1);
+  });
+
+  it("une fête posée d'un toucher se lit aussi : le délai part de là", () => {
+    const { run, pass } = opened([MYTHIC]);
+    twice(() => {
+      run().touch();
+    });
+    expect(run().calm).toBe(true);
+    expect(onEnd).not.toHaveBeenCalled();
+    pass(READ);
+    run().touch();
+    expect(onEnd).toHaveBeenCalledTimes(1);
+  });
+
+  it("un double toucher sur « Voir le bilan » ne ferme pas le bilan", () => {
+    const { run, pass } = opened([ESSENCES, ESSENCES]);
+    run().next();
+    run().touch();
+    pass(READ);
+    run().next();
+    expect(run().steps.done).toBe(true);
+    run().end();
+    pass(READ - 1);
+    run().end();
+    expect(onEnd).not.toHaveBeenCalled();
+    pass(1);
+    run().end();
+    expect(onEnd).toHaveBeenCalledTimes(1);
+  });
+
+  it("à la suite, un toucher juste après l'arrivée du bilan ne le ferme pas", () => {
+    const { run, pass } = opened([ESSENCES, ESSENCES]);
+    run().chain();
+    run();
+    for (let turn = 0; turn < 200 && !run().steps.done; turn++) pass(100);
+    expect(run().steps.done).toBe(true);
+    run().end();
+    pass(READ - 1);
+    run().end();
+    expect(onEnd).not.toHaveBeenCalled();
+    pass(1);
+    run().end();
+    expect(onEnd).toHaveBeenCalledTimes(1);
   });
 });
 
@@ -162,6 +231,25 @@ describe("le son d'une capsule (G-22, ADR 0166)", () => {
     expect(run().calm).toBe(true);
     pass(20_000);
     expect(heard).toEqual(["harvest"]);
+  });
+});
+
+describe("le bilan montré se compte (C-17, ADR 0185)", () => {
+  it("une fois par ouverture de plusieurs coffres, jamais pour un seul", () => {
+    const { run } = opened([ESSENCES, ESSENCES]);
+    run().next();
+    run().touch();
+    run();
+    expect(gestures()).not.toContain("heroSummary");
+    run().next();
+    expect(run().steps.done).toBe(true);
+    run();
+    expect(gestures().filter((one) => one === "heroSummary")).toHaveLength(1);
+    held?.unmount();
+    vi.mocked(noteGesture).mockClear();
+    opened([ESSENCES]).run().next();
+    held?.tree();
+    expect(gestures()).not.toContain("heroSummary");
   });
 });
 

@@ -3,11 +3,18 @@
  * le jour le plus récent d'abord, chaque jour avec ses notes dans l'ordre de la liste. Une note
  * dont l'élément n'est pas encore débloqué n'existe pas pour le joueur (règle F-03).
  */
-import { BALANCE, HEROES, UPDATES } from "@o27/data";
-import type { UpdateId } from "@o27/data";
+import { BALANCE, HEROES } from "@o27/data";
+import {
+  UPDATES,
+  enUpdates,
+  enUpdatesScience,
+  frUpdates,
+  frUpdatesScience,
+} from "@o27/data/updates";
+import type { UpdateId, UpdateTextKey } from "@o27/data/updates";
 import { noteGesture } from "./gestures";
-import { fillText, isScience, translate } from "./text";
-import type { Lang } from "./text";
+import { fillText, isScience, pickText, translate } from "./text";
+import type { Lang, WordSets } from "./text";
 import { isVisible } from "./unlock";
 
 export interface UpdateDay {
@@ -44,6 +51,11 @@ export function updateDays(lang: Lang, tier: number): UpdateDay[] {
 
 const NOTES = new Map(UPDATES.map((note) => [note.id, note] as const));
 
+const NOTE_TEXTS: WordSets<UpdateTextKey> = {
+  fr: { simple: frUpdates, terms: frUpdatesScience },
+  en: { simple: enUpdates, terms: enUpdatesScience },
+};
+
 const FIGURES = {
   marches: BALANCE.sorties.places,
   human: HEROES.experience.timesHuman,
@@ -56,7 +68,7 @@ const FIGURES = {
  * dans le mode de mots du joueur : « Réticulum » ou « Réticulum rugueux » (G-34).
  */
 export function updateText(lang: Lang, id: UpdateId, real: boolean = isScience()): string {
-  const text = fillText(translate(lang, `update.${id}`, real), FIGURES);
+  const text = fillText(pickText(NOTE_TEXTS, lang, `update.${id}`, real), FIGURES);
   const organelle = NOTES.get(id)?.organelle;
   if (organelle === undefined) return text;
   return text.replace("{organelle}", translate(lang, `organelle.${organelle}.name`, real));

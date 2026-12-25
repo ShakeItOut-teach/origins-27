@@ -1,11 +1,17 @@
 import { MICRO, createPlayer, geneRowOffer } from "@o27/core";
+import type { PlayerState } from "@o27/core";
 import type { MutationId } from "@o27/data";
 import type * as React from "react";
-import type { ReactElement } from "react";
+import { createElement } from "react";
+import type { ReactElement, ReactNode } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { geneGrid } from "../game/geneGrid";
 import { mountLive } from "../game/liveHooks.fixture";
+import { GeneGrid } from "./GeneGrid";
 import { GeneRowTake } from "./GeneRowTake";
 import { GenesPanel } from "./GenesPanel";
+import { WaitBadge } from "./WaitBadge";
 import { propsOf, walk } from "./heldHooks.fixture";
 
 vi.mock("react", async (original) => {
@@ -28,6 +34,7 @@ interface Marked {
 const T0 = 1_800_000_000_000;
 const base = createPlayer(7, T0, T0, { worldSeed: 27, slot: 4 });
 const state = { ...base, tier: 2, resources: { sugar: 1_000 * MICRO, bricks: 0, proteins: 0 } };
+const rich = { sugar: 10 ** 6 * MICRO, bricks: 0, proteins: 0 };
 const body = { name: "body" };
 let active: unknown = body;
 let preventScroll = true;
@@ -87,6 +94,60 @@ beforeEach(() => {
 });
 afterEach(() => {
   vi.unstubAllGlobals();
+});
+
+describe("le point or des gènes se pose sur ce qu'il faut toucher (ADR 0177)", () => {
+  const html = (picks: readonly MutationId[], sugar = state.resources.sugar): string => {
+    const props = takeProps(picks);
+    const purse = { ...state, resources: { ...state.resources, sugar } };
+    return renderToStaticMarkup(createElement(GeneRowTake, { ...props, state: purse }));
+  };
+
+  const dots = (start: PlayerState, touched: readonly MutationId[]): readonly string[] => {
+    const panel = mountLive(GenesPanel, {
+      state: start,
+      lang: "fr" as const,
+      families: false,
+      community: null,
+      title: "Gènes",
+      help: { text: "La règle.", gesture: "foldHelpGenes" as const },
+      onOrder: () => undefined,
+    });
+    for (const id of touched) {
+      const cell = geneGrid(start, [])
+        .flatMap((row) => row.cells)
+        .find((one) => one.id === id);
+      if (cell === undefined) throw new Error("gène absent");
+      propsOf(panel.tree(), GeneGrid)?.onTouch(cell);
+    }
+    const page = renderToStaticMarkup(createElement("div", null, panel.tree() as ReactNode));
+    return [...page.matchAll(/data-testid="([\w-]*-dot\b[\w-]*)"/g)].map(([, id]) => id ?? "");
+  };
+
+  it("tant qu'il manque un gène, le point est sur chaque gène à toucher ; ensuite, sur « Prendre »", () => {
+    const row = takeProps().offer.genes.map((id) => `gene-dot-${id}`);
+    expect(row).toHaveLength(4);
+    expect([...dots(state, [])].sort()).toEqual([...row].sort());
+    expect([...dots(state, ["swiftCilia"])].sort()).toEqual(
+      row.filter((id) => id !== "gene-dot-swiftCilia").sort(),
+    );
+    expect(dots(state, pair)).toEqual(["mutation-take-dot"]);
+  });
+
+  it("une ligne trop chère, ou qui attend un organite, n'a aucun point, comme l'onglet", () => {
+    const poor = { ...state, resources: { ...state.resources, sugar: 0 } };
+    for (const touched of [[], pair]) expect(dots(poor, touched)).toEqual([]);
+    const blocked = { ...state, tier: 8, mutations: pair, resources: { ...rich } };
+    expect(dots(blocked, [])).toEqual([]);
+    expect(html(pair, 0)).not.toContain('data-testid="mutation-take-dot"');
+  });
+
+  it("la confirmation définitive ne porte pas de point", () => {
+    const view = mountLive(GeneRowTake, takeProps(), attach);
+    press(view, "mutation-take");
+    expect(part(view.tree(), "mutation-confirm")).toBeDefined();
+    expect(propsOf(view.tree(), WaitBadge)).toBeNull();
+  });
 });
 
 describe("la confirmation des gènes au clavier (F-11)", () => {

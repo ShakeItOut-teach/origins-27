@@ -3,6 +3,7 @@ import type { NameSpot, NameWords } from "./oceanNames";
 import { buttonBoxes, farNames, hitsAny, shownTicks, writtenBox } from "./oceanLabels";
 import type { LabelScene, OceanShot, Written } from "./oceanLabels";
 import type { Box } from "./mapBoxes";
+import { FULL } from "./numbers";
 import { cellSize, project, rulerTicks } from "./worldView";
 import type { ScreenPoint, WorldCamera, WorldFrame } from "./worldView";
 import { tokenValue, waterToken } from "./tokens";
@@ -62,7 +63,6 @@ interface Brush {
   readonly ink: Ink;
 }
 
-const FULL = 2 * Math.PI;
 const LABEL_HALF = 10;
 const LABEL_PAD = 6;
 const CAPS_SPACING = "0.96px";

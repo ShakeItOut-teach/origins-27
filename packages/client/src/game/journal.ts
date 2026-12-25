@@ -9,6 +9,7 @@ import {
   applyOrder,
   battleAdvice,
   crowdStamp,
+  higherRivals,
   partyOf,
   totalPower,
   sortieTarget,
@@ -133,7 +134,9 @@ export function againChoice(
   const result = applyOrder(state, order, state.now);
   // L'énergie dépensée, lue dans l'état que rend le moteur : l'écran ne refait pas le prix.
   if (result.ok) return { order, refusal: null, energy: state.energy - result.state.energy };
-  return { order: null, refusal: result.error };
+  const isHigher =
+    result.error === "unknownRival" && higherRivals(state).some(({ id }) => id === report.who);
+  return { order: null, refusal: isHigher ? "zoneClosed" : result.error };
 }
 
 const keptAgain = keptPer<AgainChoice | null>();
@@ -209,6 +212,7 @@ const REFUSALS: Partial<Record<OrderErrorCode, TextKey>> = {
   unknownPredator: "again.gone",
   unknownEvent: "again.gone",
   unknownRival: "again.gone",
+  zoneClosed: "state.zoneClosed",
   placeResting: "again.resting",
   rivalClosed: "again.resting",
 };

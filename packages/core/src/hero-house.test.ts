@@ -177,7 +177,7 @@ describe("une partie de la version 34 reçoit son Symbiosome (B-20)", () => {
   it("une fois reçue, la partie se relit telle quelle", () => {
     for (const save of [SAVE_V34_COMPANION, SAVE_V34_TAMING, SAVE_V34_SITE]) {
       const state = deserializeState(save);
-      expect(state.version).toBe(36);
+      expect(state.version).toBe(38);
       expect(deserializeState(serializeState(state))).toEqual(state);
     }
   });

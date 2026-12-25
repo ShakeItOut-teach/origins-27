@@ -1,4 +1,6 @@
-import { describe, expect, it } from "vitest";
+import type * as React from "react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { mountLive } from "./liveHooks.fixture";
 import {
   REPORTS_SEEN_KEY,
   freshReports,
@@ -6,7 +8,13 @@ import {
   readThrough,
   readReportsSeen,
   saveReportsSeen,
+  useNewReports,
 } from "./reports-seen";
+
+vi.mock("react", async (original) => {
+  const real = await original<typeof React>();
+  return { ...real, ...(await import("./liveHooks.fixture")).liveHooks({ ...real }) };
+});
 
 /** Un petit stockage en mémoire, comme celui du navigateur. */
 function shelf(start: Record<string, string> = {}) {
@@ -115,5 +123,53 @@ describe("les rapports lus sur une carte de combat", () => {
 
   it("rien de montré : rien ne change", () => {
     expect(readThrough(REPORTS, 100, () => false)).toBe(100);
+  });
+});
+
+describe("un combat lu sur sa carte, une récolte pas encore vue (ADR 0177)", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+  interface Row {
+    readonly at: number;
+    readonly kind: string;
+  }
+  const HARVEST: Row = { at: 100, kind: "harvest" };
+  const BATTLE: Row = { at: 200, kind: "raid" };
+  const FRESH: Row = { at: 300, kind: "raid" };
+
+  function visit(reports: readonly Row[]) {
+    const storage = shelf();
+    vi.stubGlobal("window", { localStorage: storage });
+    const read = (reading: boolean) => ({
+      reading,
+      now: 400,
+      shown: (row: Row) => row === BATTLE,
+    });
+    const useVisit = (reading: boolean) => useNewReports(reports, read(reading));
+    const live = mountLive<boolean>(useVisit, false);
+    const now = () => live.tree() as ReturnType<typeof useNewReports<Row>>;
+    return {
+      storage,
+      now,
+      open: () => {
+        live.set(true);
+      },
+    };
+  }
+
+  it("un combat lu sur sa carte n'a plus la marque, même après une récolte pas vue", () => {
+    const { now, open } = visit([FRESH, BATTLE, HARVEST]);
+    open();
+    expect([HARVEST, BATTLE, FRESH].map((row) => now().isNew(row))).toEqual([true, false, true]);
+  });
+
+  it("la pastille ne compte pas un combat montré après une récolte pas vue", () => {
+    const { storage, now, open } = visit([BATTLE, HARVEST]);
+    expect(now().fresh).toBe(1);
+    expect(storage.items.size).toBe(0);
+    open();
+    expect(now().fresh).toBe(0);
+    expect(storage.items.get(REPORTS_SEEN_KEY)).toBe("400");
   });
 });

@@ -1,7 +1,7 @@
 /** English texts: the update notes (ADR 0100, point 8). */
+import type { UpdateTextKey } from "../fr/updates";
+
 export const enUpdates = {
-  "menu.updates": "What’s new",
-  "gesture.updatesOpen": "What’s new opened",
   "update.oceanAbove":
     "The ocean is seen from above: each rival and each deposit is at its true place. Tap a free spot to move there.",
   "update.threeMarches":
@@ -76,4 +76,4 @@ export const enUpdates = {
   "update.undoLaunch": "“Undo” right after a launch: you get everything back.",
   "update.mapLayers": "Ocean layers: show or hide what is in it.",
   "update.notifications": "Notifications are set in “My game”.",
-} as const;
+} as const satisfies Record<UpdateTextKey, string>;

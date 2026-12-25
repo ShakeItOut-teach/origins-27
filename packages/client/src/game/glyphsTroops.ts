@@ -30,6 +30,7 @@ export interface TroopLook {
   readonly parts: readonly GlyphPart[];
   readonly rank: 1 | 2 | 3 | 4 | 5;
   readonly loco: Loco;
+  readonly isHeavy: boolean;
 }
 
 /** Calculé une fois : la même silhouette garde les mêmes couches (et sa gravure en mémoire). */
@@ -50,6 +51,7 @@ export function troopLook(id: TroopId): TroopLook {
     })),
     rank: drawing.rank,
     loco: drawing.loco,
+    isHeavy: drawing.isHeavy === true,
   };
   LOOKS.set(id, look);
   return look;

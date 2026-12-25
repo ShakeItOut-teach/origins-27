@@ -1,20 +1,14 @@
 import { createPlayer, DAY_MS } from "@o27/core";
 import { describe, expect, it } from "vitest";
-import { cutCellLook } from "./cutCell";
+import { cellWash, cutCellLook } from "./cutCell";
 import { bubbleVoice, guardText, marchStatus, tripLine } from "./cutText";
 import { signed } from "./facts";
 import type { CutTrip } from "./cutTrips";
 import { washColor } from "./pigment";
+import { tripTo } from "./tripSwim.fixture";
 
-const trip = (phase: CutTrip["phase"], leftMs: number): CutTrip => ({
-  kind: "hunt",
-  target: "p:1",
-  phase,
-  reach: 0.5,
-  leftMs,
-  troops: [],
-  resource: null,
-});
+const trip = (phase: CutTrip["phase"], leftMs: number): CutTrip =>
+  tripTo("p:1", { phase, reach: 0.5, leftMs });
 
 describe("le minuteur d'une sortie", () => {
   it("à l'aller : l'icône de l'aller, le temps, et la phrase qui le dit", () => {
@@ -60,6 +54,12 @@ describe("les lignes d'une fiche, assemblées par les textes", () => {
 });
 
 describe("votre cellule sur la carte", () => {
+  it("la bulle d'une récolte prend le jeton du même lavis", () => {
+    const state = { ...createPlayer(7, 0, DAY_MS), pigment: "cobalt" } as const;
+    expect(cellWash(state)).toBe("--pigment-cobalt-wash");
+    expect(washColor("cobalt")).toBe(`var(${cellWash(state)})`);
+  });
+
   const SEASON = 1_800_000_000_000;
   const base = createPlayer(7, SEASON, SEASON + 5 * DAY_MS, { worldSeed: 27, slot: 4 });
 

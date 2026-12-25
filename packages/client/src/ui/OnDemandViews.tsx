@@ -11,6 +11,7 @@ import { createPart } from "../game/lazyPart";
 import type { FeedbackPanel as FeedbackPanelNow } from "./FeedbackPanel";
 import type { GazetteSheet as GazetteSheetNow } from "./GazetteSheet";
 import type { GenesOpenSheet as GenesOpenNow } from "./GenesOpenSheet";
+import type { HelpSheet as HelpSheetNow } from "./HelpSheet";
 import type { HeroesView as HeroesViewNow } from "./HeroesView";
 import type { JournalSheet as JournalSheetNow } from "./JournalSheet";
 import type { KnowFacts as KnowFactsNow } from "./KnowFacts";
@@ -53,6 +54,7 @@ const feedbackPanel = createPart(() =>
 const gazetteSheet = createPart(() =>
   import("./GazetteSheet").then((module) => module.GazetteSheet),
 );
+const helpSheet = createPart(() => import("./HelpSheet").then((module) => module.HelpSheet));
 const heroesView = createPart(() => import("./HeroesView").then((module) => module.HeroesView));
 const genesOpen = createPart(() =>
   import("./GenesOpenSheet").then((module) => module.GenesOpenSheet),
@@ -222,6 +224,10 @@ export function Arrival(props: ComponentProps<typeof ArrivalNow>) {
  */
 export function KnowFacts(props: ComponentProps<typeof KnowFactsNow>) {
   return <OnDemand part={knowFacts} props={props} still={() => null} />;
+}
+
+export function HelpSheet(props: ComponentProps<typeof HelpSheetNow>) {
+  return <OnDemand part={helpSheet} props={props} sheet onDismiss={props.onClose} />;
 }
 
 export function LexiconSheet(props: ComponentProps<typeof LexiconNow>) {

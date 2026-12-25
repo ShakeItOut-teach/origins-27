@@ -43,8 +43,6 @@ export const enHeroes = {
   "hero.chestsNote": "A hero, or essences of a hero.",
   "hero.openOne": "Open",
   "hero.openMany": "Open all {n}",
-  "hero.guaranteedOne": "Uncommon or better guaranteed in the next chest",
-  "hero.guaranteedMany": "Uncommon or better guaranteed within {n} chests",
   "hero.arrival": "Arrival chests: Common only, and a whole hero in the first one.",
   "hero.chestRule":
     "Chests are won by playing. What they give is a surprise; in battle, a hero’s bonus is always known in advance.",
@@ -58,7 +56,7 @@ export const enHeroes = {
   "hero.take": "Take",
   "hero.taskChest.one": "One hero chest",
   "hero.taskChest.other": "{n} hero chests",
-  "hero.tookChest": "Hero chest taken",
+  "hero.tookChest": "Reward taken",
   "hero.challengeNote": "The challenge gives resources, not a hero chest.",
 
   "hero.collectionCount.one": "{n} hero out of {max}",
@@ -110,8 +108,7 @@ export const enHeroes = {
   "hero.guaranteedHit": "The guarantee",
   "hero.summary": "See the summary",
   "hero.summaryTitle": "Summary",
-  "hero.summaryCells": "Essences gathered: {n}",
-  "hero.seeHeroes": "See my heroes",
+  "hero.summaryUnlocked": "Unlocked",
 
   "hero.levelLabel": "Level {n}",
   "hero.levelOfLabel": "Level {n} of {max}",
@@ -120,7 +117,6 @@ export const enHeroes = {
   "hero.legendaryMany": "Legendary or better guaranteed within {n} chests",
   "hero.rankLine": "Chest rank: {n} of {max}",
   "hero.boostsLine": "Boosters gained: {n}",
-  "hero.summaryHeroes": "New heroes: {n}",
   "hero.summaryAmber": "Amber gained: {n}",
   "hero.helpLevel": "By fighting, a hero gains experience and levels up on its own.",
   "hero.helpHuman":
@@ -151,6 +147,7 @@ export const enHeroes = {
   "gesture.heroCapsule": "Heroes: a capsule opened",
   "gesture.heroChain": "Heroes: capsules opened in a row",
   "gesture.heroPartySkip": "Heroes: a celebration skipped by a touch",
+  "gesture.heroSummary": "Heroes: the summary of several chests seen",
   "gesture.heroChances": "Heroes: chest chances read",
   "gesture.heroDevourPreview": "Heroes: devour preview seen",
   "gesture.legendHeroes": "Heroes: icon legend opened",

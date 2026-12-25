@@ -46,6 +46,8 @@ import {
   PigmentHuesSchema,
 } from "./index";
 import { gridIsFull } from "./gene-grid";
+import { enLegal, frLegal } from "./i18n/legal";
+import { enUpdates, enUpdatesScience, frUpdates, frUpdatesScience } from "./updates";
 
 describe("table de déblocage", () => {
   it("les paliers se suivent à partir de 0", () => {
@@ -354,24 +356,34 @@ describe("gestes comptés", () => {
   });
 });
 
-describe("textes", () => {
-  it("les textes du retour d'un lien : mêmes clés, aucun texte vide, aucune clé partagée", () => {
-    expect(Object.keys(enLink).sort()).toEqual(Object.keys(frLink).sort());
-    for (const text of [...Object.values(frLink), ...Object.values(enLink)]) {
-      expect(text.trim().length).toBeGreaterThan(0);
-    }
-    for (const key of Object.keys(frLink)) expect(Object.keys(fr)).not.toContain(key);
-  });
+const APART: readonly (readonly [
+  string,
+  Readonly<Record<string, string>>,
+  Readonly<Record<string, string>>,
+])[] = [
+  ["du retour d'un lien", frLink, enLink],
+  ["du déménagement (ADR 0132)", frAddress, enAddress],
+  ["des règles et de la confidentialité", frLegal, enLegal],
+  ["des notes de mise à jour", frUpdates, enUpdates],
+];
 
-  it("les textes du déménagement (ADR 0132) : mêmes clés, aucun texte vide, aucune clé partagée", () => {
-    expect(Object.keys(enAddress).sort()).toEqual(Object.keys(frAddress).sort());
-    for (const text of [...Object.values(frAddress), ...Object.values(enAddress)]) {
-      expect(text.trim().length).toBeGreaterThan(0);
-    }
-    for (const key of Object.keys(frAddress)) {
-      expect(Object.keys(fr)).not.toContain(key);
-      expect(Object.keys(frLink)).not.toContain(key);
-    }
+describe("textes", () => {
+  it.each(APART)(
+    "les textes %s : mêmes clés, aucun texte vide, aucune apostrophe droite, aucune clé partagée",
+    (name, french, english) => {
+      expect(Object.keys(english).sort()).toEqual(Object.keys(french).sort());
+      for (const text of [...Object.values(french), ...Object.values(english)]) {
+        expect(text.trim().length).toBeGreaterThan(0);
+        expect(text).not.toContain("'");
+      }
+      const others = [fr, ...APART.filter(([other]) => other !== name).map(([, texts]) => texts)];
+      const taken = new Set(others.flatMap((texts) => Object.keys(texts)));
+      expect(Object.keys(french).filter((key) => taken.has(key))).toEqual([]);
+    },
+  );
+
+  it("les vrais termes des notes : mêmes clés dans les deux langues", () => {
+    expect(Object.keys(enUpdatesScience)).toEqual(Object.keys(frUpdatesScience));
   });
 
   it("mêmes clés en français et en anglais, aucun texte vide", () => {

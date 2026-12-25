@@ -1,7 +1,7 @@
 import { HERO_IDS, PLACE_KINDS, PREY_KINDS, TROOP_IDS } from "@o27/data";
 import type { HeroId } from "@o27/data";
 import { findPredator } from "./predators";
-import { readBattle, writeBattle } from "./save-battle";
+import { heroOf, readBattle, writeBattle } from "./save-battle";
 import { isCount, isRecord, readCounts } from "./save-guards";
 import { LATER_TROOPS } from "./save-parts";
 import { writeTroops } from "./save-paths";
@@ -14,6 +14,7 @@ import type { Expedition, Hunt, Raid, Sortie } from "./types";
 type Raw = Readonly<Record<string, unknown>>;
 
 const TRIP = ["loot", "energy", "restMs", "startedAt", "returnsAt"] as const;
+const PLANNED = ["plannedReturnsAt"] as const;
 const HUNT = ["power", "proteins", "energy", "restMs"] as const;
 const RAID = ["power", "sugar", "bricks", "proteins", "energy", "restMs"] as const;
 const TIMES = ["startedAt", "arrivesAt", "resolveAt", "returnsAt"] as const;
@@ -46,6 +47,7 @@ function readExpedition(value: Raw): Expedition {
     ...readCounts(TRIP, value, [], what),
     cancelled: flag(value.cancelled, what),
     ...(value.auto === true ? { auto: true } : {}),
+    ...(value.plannedReturnsAt === undefined ? {} : readCounts(PLANNED, value, [], what)),
   };
 }
 
@@ -87,6 +89,7 @@ function readHunt(former: Raw, worldSeed: unknown): Hunt {
     type: "hunt",
     prey: targetOf(value.prey, what),
     ...readGroup(value, what, HUNT),
+    ...heroOf(value.hero, () => invalid(what)),
   };
 }
 

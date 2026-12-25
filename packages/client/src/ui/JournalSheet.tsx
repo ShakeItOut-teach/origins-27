@@ -4,17 +4,17 @@ import type { TextKey } from "@o27/data";
 import { useMemo, useState } from "react";
 import { noteGesture } from "../game/gestures";
 import { legendOf } from "../game/facts";
-import type { FactIcon } from "../game/facts";
 import { foeReports, groupHarvests, inTab } from "../game/journal";
-import { groupTotal, journalCamps, journalIcons } from "../game/journalLegend";
+import { groupTotal, journalIcons } from "../game/journalLegend";
 import { harvestGroupHead, reportAgo } from "../game/reportFacts";
 import type { JournalEntry, JournalTab } from "../game/journal";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { FactView } from "./FactView";
 import { useLegend } from "../game/useLegend";
+import { useUnreadReports } from "../game/unreadReports";
 import { IconLegend, LegendButton } from "./IconLegend";
-import { JournalRow, ReportGains } from "./JournalRow";
+import { JournalRow, NewMark, ReportGains } from "./JournalRow";
 import { BattleSheet } from "./LazyBattleSheet";
 import { SheetFrame } from "./SheetFrame";
 import type { StoryActions } from "./StoryNext";
@@ -25,21 +25,14 @@ const TABS: readonly JournalTab[] = ["all", "fights", "harvests"];
 
 type HarvestEntry = Extract<JournalEntry, { kind: "harvests" }>;
 
-/** La légende fermée ne lit aucun camp : un seul tableau vide, le même à chaque rendu. */
-const NO_ICONS: FactIcon[] = [];
-
 interface Props extends Omit<StoryActions, "onFoe"> {
   readonly state: PlayerState;
   readonly lang: Lang;
-  /**
-   * L'instant du dernier rapport vu avant cette visite : ce qui est plus récent est « nouveau ».
-   * Figé par l'application à l'ouverture de la page, avant qu'elle ne marque tout comme lu.
-   */
-  readonly seen: number;
+  readonly isNew: (report: Report) => boolean;
   readonly onClose: () => void;
 }
 
-export function JournalSheet({ state, lang, seen, onClose, ...actions }: Props) {
+export function JournalSheet({ state, lang, isNew, onClose, ...actions }: Props) {
   const t = (key: TextKey): string => translate(lang, key);
   const [tab, setTab] = useState<JournalTab>("all");
   // QV-05 : les rapports d'un seul rival, quand le joueur a touché son nom.
@@ -54,15 +47,17 @@ export function JournalSheet({ state, lang, seen, onClose, ...actions }: Props) 
     setFoe(id);
     noteGesture("reportsFoe");
   };
-  const row = { state, lang, onRead: setOpen, ...(foe === null ? { onFoe } : {}) };
+  const { unread, read } = useUnreadReports(isNew);
+  const onRead = (report: Report): void => {
+    read([report]);
+    setOpen(report);
+  };
+  const row = { state, lang, onRead, ...(foe === null ? { onFoe } : {}) };
   const legend = useLegend("legendReports");
-  // La légende ne se calcule qu'ouverte, une fois par liste (F-16) ; le « ? » dès une ligne. Les
-  // icônes ne lisent que les rapports ; le camp d'en face, la foule, gardée d'un tic à l'autre.
   const shown = legend.open;
-  const camps = shown ? journalCamps(state, entries) : NO_ICONS;
   const legendEntries = useMemo(
-    () => (shown ? legendOf(lang, [...journalIcons(lang, entries), ...camps]) : []),
-    [shown, entries, lang, camps],
+    () => (shown ? legendOf(lang, journalIcons(lang, entries)) : []),
+    [shown, entries, lang],
   );
   return (
     <SheetFrame
@@ -117,15 +112,18 @@ export function JournalSheet({ state, lang, seen, onClose, ...actions }: Props) 
           const first = entry.kind === "one" ? entry.report : entry.reports[0];
           const key = `${String(first?.at)}-${first?.kind ?? ""}-${String(index)}`;
           return entry.kind === "one" ? (
-            <JournalRow key={key} report={entry.report} fresh={entry.report.at > seen} {...row} />
+            <JournalRow key={key} report={entry.report} fresh={unread(entry.report)} {...row} />
           ) : (
             <HarvestGroup
               key={key}
               state={state}
               lang={lang}
               group={entry}
-              seen={seen}
-              onRead={setOpen}
+              fresh={entry.reports.some(unread)}
+              onUnfold={() => {
+                read(entry.reports);
+              }}
+              onRead={onRead}
             />
           );
         })}
@@ -151,13 +149,13 @@ interface GroupProps {
   readonly state: PlayerState;
   readonly lang: Lang;
   readonly group: HarvestEntry;
-  /** Le dernier rapport vu : ce qui est plus récent porte la marque « nouveau » (ADR 0144). */
-  readonly seen: number;
+  readonly fresh: boolean;
+  readonly onUnfold: () => void;
   readonly onRead: (report: Report) => void;
 }
 
 /** Les récoltes rentrées à la suite, sur une ligne qui fait les comptes (QV-04) ; elle se déplie. */
-function HarvestGroup({ state, lang, group, seen, onRead }: GroupProps) {
+function HarvestGroup({ state, lang, group, fresh, onUnfold, onRead }: GroupProps) {
   const t = (key: TextKey): string => translate(lang, key);
   const [open, setOpen] = useState(false);
   const latest = group.reports[0]?.at ?? state.now;
@@ -169,11 +167,6 @@ function HarvestGroup({ state, lang, group, seen, onRead }: GroupProps) {
         <FactView className="story-row-time" fact={reportAgo(lang, state, latest)} />
         <ReportGains report={total} lang={lang} />
       </span>
-      {latest > seen && (
-        <span className="wait-badge is-alert" data-testid="journal-new">
-          <span className="voice-only">{t("story.unread")}</span>
-        </span>
-      )}
       <button
         type="button"
         className="button button-quiet button-small"
@@ -181,10 +174,17 @@ function HarvestGroup({ state, lang, group, seen, onRead }: GroupProps) {
         data-testid="journal-group-open"
         onClick={() => {
           if (!open) noteGesture("harvestGroupOpen");
+          onUnfold();
           setOpen(!open);
         }}
       >
         {t(open ? "reports.harvestsHide" : "reports.harvestsShow")}
+        {fresh && (
+          <>
+            {" "}
+            <NewMark lang={lang} />
+          </>
+        )}
       </button>
       {open && (
         <ol className="story-list">
@@ -194,7 +194,6 @@ function HarvestGroup({ state, lang, group, seen, onRead }: GroupProps) {
               state={state}
               lang={lang}
               report={report}
-              fresh={report.at > seen}
               onRead={onRead}
             />
           ))}

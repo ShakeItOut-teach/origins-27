@@ -347,12 +347,12 @@ describe("ce qu'un pouvoir a épargné", () => {
 });
 
 describe("les règles que dit la légende", () => {
-  it("la règle d'une chasse dit que la force de la proie compte déjà vos bonus d'attaque", () => {
+  it("la règle d'une chasse dit que la force de la proie compte déjà vos bonus d'attaque, ceux du héros seulement s'il menait", () => {
     expect(battleRules("fr", report("hunt", lost))[0]).toMatch(
-      /compte déjà vos bonus d’attaque, ceux de votre héros compris/,
+      /compte déjà vos bonus d’attaque, ceux de votre héros compris s’il menait la chasse\.$/,
     );
     expect(battleRules("en", report("hunt", lost))[0]).toMatch(
-      /already counts your attack bonuses, your hero’s included/,
+      /already counts your attack bonuses, your hero’s included if it led the hunt\.$/,
     );
   });
 

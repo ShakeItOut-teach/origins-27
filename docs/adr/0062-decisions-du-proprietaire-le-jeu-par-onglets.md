@@ -95,7 +95,9 @@ lui.
    petit à droite quand un autre onglet est ouvert ; la toucher y ramène.
 3. Tant qu'un seul onglet existe (le tout début), il n'y a pas de barre : la cellule seule.
 4. Une pastille sur un onglet dit qu'une chose attend : un coffre prêt, une attaque, un
-   rapport neuf, une mutation à portée, une tâche d'alliance.
+   rapport neuf, une mutation à portée, une tâche d'alliance. Depuis l'ADR 0177, une
+   récompense porte aussi son point sur le bouton à toucher ; ce qui éteint chaque point est dans
+   son tableau, et l'onglet Cellule reste à trancher.
 5. **La recherche est dessinée en arbre** : le tronc en bas, une branche par famille, un
    médaillon par évolution avec son niveau ; toucher un médaillon montre sa fiche et son
    bouton.

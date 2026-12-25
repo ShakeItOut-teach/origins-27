@@ -51,7 +51,7 @@ export const enStories = {
   "battle.decisive": "Without it, it was lost.",
   "battle.unkept": "The details of this fight were not kept.",
   "battle.rules.hunt":
-    "A hunt succeeds if your attack beats the prey’s strength; at equal strength, it escapes. The more you dominate it, the fewer daughter cells you lose. The prey’s strength shown here already counts your attack bonuses, your hero’s included.",
+    "A hunt succeeds if your attack beats the prey’s strength; at equal strength, it escapes. The more you dominate it, the fewer daughter cells you lose. The prey’s strength shown here already counts your attack bonuses, your hero’s included if it led the hunt.",
   "battle.rules.leviathan":
     "A defence at least equal to its strength drives it back, with no losses. Otherwise, it devours {p}% of your daughter cells and of your stores.",
   "battle.rules.giant":
@@ -85,6 +85,7 @@ export const enStories = {
   "legend.chest": "Hero chests",
   "legend.amber": "Amber: with its essences, gives a hero a star",
   "legend.star": "Hero stars",
+  "legend.heroCellsGained": "Essences gained for a hero",
   "legend.heroCells": "A hero’s essences: gathered, out of what it takes",
   "legend.levelUp": "Level up",
   "legend.experience": "Level, and the experience that raises it",

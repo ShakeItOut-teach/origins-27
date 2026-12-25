@@ -32,9 +32,9 @@ Ce qui n'est pas entre guillemets n'est pas de lui.
 ## Décision
 
 1. **Ouvrir l'aide efface la pastille de la bouée.** Les tutos qu'elle comptait, et celui qui se
-   joue, sont retenus comme vus (`helpShown`, `game/help.ts` ; `game/helpSeen.ts` ;
+   joue, sont retenus comme vus (`helpShown`, `game/helpSeen.ts` ;
    `game/useHelpBadge.ts`) ; elle ne compte plus que ceux qu'elle n'a pas encore montrés
-   (`helpWaiting`, `game/help.ts`).
+   (`helpWaiting`, `game/helpSeen.ts`).
 2. **Elle revient quand un nouveau tuto s'ouvre**, et ne compte que lui : un chapitre qui
    s'ouvre ajoute ses tutos, pas ceux déjà vus. Le tuto en cours, passé après avoir ouvert
    l'aide, ne la rallume pas.

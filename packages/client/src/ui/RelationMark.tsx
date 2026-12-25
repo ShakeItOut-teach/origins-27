@@ -38,7 +38,6 @@ export function RelationMark({
   );
 }
 
-/** La légende des deux marques : un neutre n'en porte pas. */
 export function RelationLegend({ lang }: { readonly lang: Lang }) {
   const relations = ["ally", "enemy"] as const;
   return (

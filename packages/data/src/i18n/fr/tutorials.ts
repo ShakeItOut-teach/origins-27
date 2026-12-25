@@ -1,8 +1,3 @@
-/**
- * Textes français des tutos (ADR 0068) : le nom, l'objectif en une ligne, « À savoir » à la fin.
- * `{o:…}` et `{r:…}` prennent le nom d'un organite ou d'une ressource ; `{harvests}` et les autres
- * trous prennent un chiffre de l'équilibrage (`TUTORIAL_VALUES`).
- */
 export const frTutorials = {
   "tuto.kicker": "Chap. {n} · Objectif",
   "tuto.skip": "Passer",
@@ -31,6 +26,7 @@ export const frTutorials = {
   "gesture.tutoScrolled": "Écran défilé jusqu’à l’élément montré",
   "tuto.reward": "Récompense",
   "tuto.gain": "+{n} {name}",
+  "tuto.rewardVoice": "{title}, récompense : {list}",
 
   "chapter.0.name": "Naître",
   "chapter.1.name": "Construire",
@@ -77,7 +73,8 @@ export const frTutorials = {
   "tuto.Hunt.know": "La chasse rapporte des {r:proteins}. Touchez la bulle pour aider.",
   "tuto.Chest.title": "Ouvrir un coffre",
   "tuto.Chest.goal": "Réussissez une quête, ouvrez son coffre.",
-  "tuto.Chest.know": "Chaque jour, de nouvelles quêtes. Les coffres attendent dans la {o:vacuole}.",
+  "tuto.Chest.know":
+    "Chaque jour, de nouvelles quêtes. Leurs coffres de héros attendent dans le {o:symbiosome} ; un coffre oublié à minuit, dans la {o:vacuole}.",
   "tuto.HeroGrowth.title": "Faire grandir un héros",
   "tuto.HeroGrowth.goal": "Ouvrez l’équipe de vos héros, dans le {o:symbiosome}.",
   "tuto.HeroGrowth.know":
@@ -93,7 +90,7 @@ export const frTutorials = {
   "tuto.Attack.know": "Votre attaque doit dépasser sa garde. Le bon type de cellule compte plus.",
   "tuto.Spy.title": "Espionner",
   "tuto.Spy.goal": "Espionnez un rival.",
-  "tuto.Spy.know": "Plus votre {o:receptor} est haut, plus le rapport est précis.",
+  "tuto.Spy.know": "Plus vos {o:receptor} sont hauts, plus le rapport est précis.",
   "tuto.Defend.title": "Se défendre",
   "tuto.Defend.goal": "Construisez l’organite {o:wall}.",
   "tuto.Defend.know":

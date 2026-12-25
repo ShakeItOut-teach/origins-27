@@ -101,6 +101,11 @@ describe("les rubriques d'évolution, leurs aides repliées", () => {
     expect(rule).toContain("bottom:");
   });
 
+  it("gènes : la fiche posée dans la page passe sous la rangée des pages", () => {
+    const rule = /\.tree-detail\.is-still\s*\{([^}]*)\}/.exec(treeDetailCss)?.[1] ?? "";
+    expect(rule).toContain("z-index: auto");
+  });
+
   it("troupes : un seul « ? », celui de la légende", () => {
     const html = page("troops", player(2));
     expect(html).toContain('data-testid="drills"');

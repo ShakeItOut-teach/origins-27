@@ -14,6 +14,7 @@ import {
   collectionShelves,
   heroImage,
   heroMedalImage,
+  openingImages,
 } from "./heroView";
 import { bonusText } from "./statFacts";
 import { houseBonusFact, placeBonusFact, slotBonusFact } from "./heroFacts";
@@ -21,6 +22,18 @@ import { houseBonusFact, placeBonusFact, slotBonusFact } from "./heroFacts";
 const idle = (): void => undefined;
 
 describe("les pages des héros rangent et écrivent, sans calculer (ADR 0139)", () => {
+  it("plusieurs coffres : les médaillons du bilan sont préchargés ; un seul : non (ADR 0185)", () => {
+    const heroes = ["heros-ammonite", "heros-limule", "heros-ammonite"] as const;
+    const images = openingImages(heroes);
+    expect(images).toHaveLength(5);
+    for (const hero of heroes)
+      expect(images).toEqual(expect.arrayContaining([heroImage(hero), heroMedalImage(hero)]));
+    expect(openingImages(["heros-limule"])).toEqual([
+      "/heros/capsule-oeufs-ouverte.webp",
+      heroImage("heros-limule"),
+    ]);
+  });
+
   it("la collection va du Mythique au Commun et compte les quatorze héros", () => {
     const shelves = collectionShelves(createPlayer(1, 0, 1000).heroes);
     expect(shelves.map((shelf) => shelf.rarity)).toEqual([...HERO_RARITIES].reverse());

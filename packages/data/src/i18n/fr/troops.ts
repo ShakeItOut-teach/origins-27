@@ -1,7 +1,6 @@
 export const frTroops = {
   "organelle.nursery.name": "Pouponnière",
-  "organelle.nursery.role":
-    "Fait naître des cellules filles, autant que vous pouvez en nourrir. Chaque niveau accélère les naissances.",
+  "organelle.nursery.role": "Fait naître vos cellules filles.",
 
   "troop.hunter.name": "Chasseuse",
   "troop.armored.name": "Cuirassée",
@@ -84,8 +83,7 @@ export const frTroops = {
   "lexicon.carrier": "Une cellule gonflée comme un ballon, qui luit dans la nuit.",
 
   "organelle.receptor.name": "Récepteurs",
-  "organelle.receptor.role":
-    "Ils sentent les voisines et logent vos sondes. Plus ils sont hauts, plus un espionnage en apprend, et mieux ils déjouent les espions.",
+  "organelle.receptor.role": "Améliore la qualité des espionnages.",
 
   "troop.rotifer.name": "Dévoreuse",
   "troop.rotifer.role": "Niveau 3. Frappe neuf fois plus fort qu’une cellule de niveau 1.",

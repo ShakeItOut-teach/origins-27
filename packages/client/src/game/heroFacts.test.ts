@@ -15,9 +15,10 @@ import {
   chestsLabel,
   collectionFact,
   collectionLegend,
-  guaranteedFacts,
   homeLegend,
   homeNotes,
+  legendaryFact,
+  legendaryTicks,
   levelFact,
   renewFact,
   roleFact,
@@ -74,7 +75,7 @@ describe("les pages des héros en icônes et en chiffres (G-60)", () => {
         chestsFact(lang, 0),
         chestsFact(lang, 1),
         chestsFact(lang, 5),
-        ...guaranteedFacts(lang, state.heroes),
+        legendaryFact(lang, state.heroes),
         bonusChestFact(lang, 2, 3),
         renewFact(lang, 3_600_000),
         capsuleFact(lang, 1, 10, true),
@@ -105,13 +106,33 @@ describe("les pages des héros en icônes et en chiffres (G-60)", () => {
     expect(labels[2]).toContain("5");
   });
 
-  it("le garanti nomme sa rareté par son nom, pas par une phrase à l'écran", () => {
+  it("le garanti nomme le Légendaire et son nombre de coffres, au singulier au dernier", () => {
+    const { every } = HEROES.legendaryGuaranteed;
     const { state } = opened(8);
-    for (const fact of guaranteedFacts("fr", state.heroes)) {
-      const [part] = fact.parts;
-      expect(part?.name?.length).toBeGreaterThan(0);
-      expect(part?.icon).toEqual({ kind: "line", name: "guaranteed" });
-    }
+    const after = (ordinary: number) => ({
+      ...state.heroes,
+      opened: HEROES.arrivalChests + ordinary,
+    });
+    expect(legendaryFact("fr", after(0)).parts).toEqual([
+      { icon: line("guaranteed"), name: "Légendaire", text: String(every) },
+    ]);
+    expect(legendaryFact("fr", after(0)).label).toBe(
+      `Légendaire ou mieux garanti dans ${String(every)} coffres`,
+    );
+    expect(legendaryFact("en", after(every - 1)).label).toBe(
+      "Legendary or better guaranteed in the next chest",
+    );
+  });
+
+  it("la barre suit le Légendaire : vide après l'arrivée, à moitié au 25e, vide de nouveau au 50e", () => {
+    const { every } = HEROES.legendaryGuaranteed;
+    const { state } = opened(8);
+    const ticksAt = (ordinary: number) =>
+      legendaryTicks({ ...state.heroes, opened: HEROES.arrivalChests + ordinary });
+    expect([0, 4, 5, every / 2, every - 1, every].map(ticksAt)).toEqual([0, 0, 1, 5, 9, 0]);
+    const born = createPlayer(7, 0, 1000).heroes;
+    expect(legendaryTicks(born)).toBeNull();
+    expect(legendaryFact("fr", born).parts[0]?.text).toBe(String(HEROES.arrivalChests + every));
   });
 });
 

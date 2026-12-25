@@ -6,7 +6,7 @@
 import { useEffect } from "react";
 import type { DeviceKind } from "@o27/data";
 import { noteGesture } from "../game/gestures";
-import { createPart } from "../game/lazyPart";
+import { createPart, preload } from "../game/lazyPart";
 import type { Part } from "../game/lazyPart";
 import { onTabChange, openTab } from "../game/noteMove";
 import { onCueAsked } from "../game/soundAsk";
@@ -25,9 +25,6 @@ export interface EngineCode {
 export interface Page extends EventTarget {
   readonly hidden: boolean;
 }
-
-/** Le moteur est préparé en arrière-plan peu après l'ouverture, pour sonner dès le premier geste. */
-export const PRELOAD_MS = 4000;
 
 /** Toutes les 30 secondes, le jeu demande au navigateur si la carte son a manqué de son. */
 export const HICCUP_CHECK_MS = 30_000;
@@ -134,7 +131,7 @@ export function conduct({ store, settings, device, page, code }: Stage): () => v
     engine?.apply(next);
   };
 
-  const preload = setTimeout(() => void code.start(), PRELOAD_MS);
+  const stopPreload = preload(code);
   const hiccupCheck = setInterval(() => {
     hiccups.check(engine);
   }, HICCUP_CHECK_MS);
@@ -168,7 +165,7 @@ export function conduct({ store, settings, device, page, code }: Stage): () => v
   ];
   return () => {
     alive = false;
-    clearTimeout(preload);
+    stopPreload();
     clearInterval(hiccupCheck);
     for (const stop of stops) stop();
     engine?.close();

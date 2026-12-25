@@ -3,7 +3,8 @@
 Date : 2026-12-23 · État : accepté. Remplace, dans l'ADR 0143, les points 1, 2, 7 (la carte du seuil), 8 (le menu), 10, 11, 16
 et 17, et, en partie, les points 6 (où s'écrit le temps, `ui/MapTrips.tsx`), 13 (le menu, « Aller à »,
 la place du « ? », les cartes du seuil) et 15 (les gestes du menu). Reprend le fonctionnement des ADR 0063, 0090, 0091 et 0130. Change la charte v3 :
-G-05, G-19, G-27, G-29 et la partie « La carte ».
+G-05, G-19, G-27, G-29 et la partie « La carte ». Précisé par l'ADR 0181 : au point 5, le groupe nage
+sur une route qui contourne les lieux.
 
 ## Ce que le propriétaire a dit
 

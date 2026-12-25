@@ -5,11 +5,7 @@
  */
 import { FAQS, TUTORIALS, chapterDay, faqTier, tutorialChapter } from "@o27/data";
 import type { Faq, Gesture, TutorialId } from "@o27/data";
-import { unseenLeft } from "./helpSeen";
-import type { HelpSeen } from "./helpSeen";
-import type { Waiting } from "./tabs";
 import type { TutorialMemory } from "./tutorial";
-import type { TutorialSession } from "./tutorialRun";
 import { isTierOpen } from "./unlock";
 
 /** Un tuto dans la liste : fait (« Rejouer ») ou pas encore (« Commencer »). */
@@ -57,37 +53,6 @@ export function helpChapters(tier: number, memory: TutorialMemory): HelpChapter[
       left: tutorials.filter((tutorial) => !tutorial.done).length,
     };
   });
-}
-
-/** Les tutos ouverts pas encore faits, sauf celui qui se joue déjà. Un tuto passé reste à faire. */
-export function helpLeft(tier: number, session: TutorialSession): TutorialId[] {
-  const running = session.running?.id ?? null;
-  return TUTORIALS.filter(
-    (tutorial) =>
-      isTierOpen(tutorialChapter(tutorial), tier) &&
-      !session.memory.done.has(tutorial.id) &&
-      tutorial.id !== running,
-  ).map((tutorial) => tutorial.id);
-}
-
-/**
- * Ce que montre la pastille quand l'aide s'ouvre, et qui devient vu : les tutos qui attendent, et
- * celui qui se joue (passé plus tard, il ne la rallume pas : elle revient seulement pour un tuto
- * nouveau, ADR 0137).
- */
-export function helpShown(tier: number, session: TutorialSession): TutorialId[] {
-  const running = session.running?.id;
-  return running === undefined ? helpLeft(tier, session) : [...helpLeft(tier, session), running];
-}
-
-/**
- * La pastille garance de la bouée (l'aide) : les tutos ouverts pas encore faits, sauf celui qui se joue
- * déjà. Un tuto passé compte : il reste à faire. Ceux qu'elle a déjà montrés, l'aide ouverte, ne
- * comptent plus (ADR 0137).
- */
-export function helpWaiting(tier: number, session: TutorialSession, seen: HelpSeen): Waiting {
-  const season = session.memory.season ?? null;
-  return { count: unseenLeft(helpLeft(tier, session), seen, season).length, tone: "alert" };
 }
 
 /** Le geste compté quand une question s'ouvre (règle C-17). */

@@ -144,5 +144,7 @@ export const UPDATES: readonly Update[] = UpdatesSchema.parse([
   { id: "notifications", date: "2026-12-08", shows: "constructionTimer" },
 ]);
 
-/** La mesure (règle C-17) : la page des notes ouverte. */
-export const UPDATE_GESTURES = ["updatesOpen"] as const;
+export { frUpdates } from "./i18n/fr/updates";
+export type { UpdateTextKey } from "./i18n/fr/updates";
+export { enUpdates } from "./i18n/en/updates";
+export { enUpdatesScience, frUpdatesScience } from "./i18n/updates-science";

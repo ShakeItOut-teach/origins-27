@@ -115,6 +115,9 @@ async function shoot(page, out, size, name) {
 
 const closeSheet = (page) => touch(page, byId("glyph-close"));
 
+const TRIPS = `(document.querySelector('[data-testid="map-swim"]') === null ? 0
+  : new Set([...document.querySelectorAll(".map-spot.is-aimed, .map-trip-time")].map((e) => e.dataset.id)).size)`;
+
 const layout = `(() => {
   const box = (element) => element.getBoundingClientRect();
   const small = [...document.querySelectorAll(".sheet button, .map-tools button, .map-dock button, .map-zoom button")]
@@ -123,7 +126,7 @@ const layout = `(() => {
   return {
     small,
     sideways: document.documentElement.scrollWidth > innerWidth,
-    trips: document.querySelectorAll('[data-testid="cut-trip"]').length,
+    trips: ${TRIPS},
   };
 })()`;
 
@@ -157,6 +160,7 @@ module.exports = {
   FROZEN,
   SIZES,
   SLOW,
+  TRIPS,
   TIER,
   openArmy,
   openMap,

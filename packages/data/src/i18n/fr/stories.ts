@@ -48,7 +48,7 @@ export const frStories = {
   "battle.decisive": "Sans cela, c’était perdu.",
   "battle.unkept": "Le détail de ce combat n’a pas été gardé.",
   "battle.rules.hunt":
-    "Une chasse réussit si votre attaque dépasse la force de la proie\u00A0; à force égale, elle s’échappe. Plus vous la dominez, moins vous perdez de cellules filles. La force affichée de la proie compte déjà vos bonus d’attaque, ceux de votre héros compris.",
+    "Une chasse réussit si votre attaque dépasse la force de la proie\u00A0; à force égale, elle s’échappe. Plus vous la dominez, moins vous perdez de cellules filles. La force affichée de la proie compte déjà vos bonus d’attaque, ceux de votre héros compris s’il menait la chasse.",
   "battle.rules.leviathan":
     "Une défense au moins égale à sa force le repousse, sans perte. Sinon, il dévore {p}\u00A0% de vos cellules filles et de vos réserves.",
   "battle.rules.giant":
@@ -83,6 +83,7 @@ export const frStories = {
   "legend.chest": "Coffres de héros",
   "legend.amber": "Ambre\u00A0: avec ses essences, donne une étoile à un héros",
   "legend.star": "Étoiles du héros",
+  "legend.heroCellsGained": "Essences gagnées pour un héros",
   "legend.heroCells": "Essences d’un héros\u00A0: réunies, sur ce qu’il en faut",
   "legend.levelUp": "Monter d’un niveau",
   "legend.experience": "Niveau, et l’expérience qui le fait monter",
