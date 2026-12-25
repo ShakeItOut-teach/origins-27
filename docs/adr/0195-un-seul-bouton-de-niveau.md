@@ -41,7 +41,7 @@ le Centrosome et le Réticulum. Sa réponse sur ce bouton, au point 27, mot pour
    | Noyau trop bas            | Pointillé : « Améliorer », un cadenas, « Noyau 17 d'abord » ; un toucher ouvre le Noyau                 |
    | Des organites manquent    | Éteint, avec son prix ; dessous, chacun en lien                                                         |
    | Niveau 20, avant la terre | Pointillé : « Terre ferme d'abord » ; un toucher ouvre la course à l'APEX                               |
-   | Plus rien au-dessus       | Une ligne sans bouton : « Niveau maximum »                                                              |
+   | Plus rien au-dessus       | Une ligne sans bouton : « Niveau maximum », le dernier niveau atteint, ou déjà en file                  |
    | Pas encore débloqué       | Rien (F-03)                                                                                             |
 
 4. **« Au-delà : un long chantier. Aller plus loin »** se lit derrière le « ? » du bâtiment
@@ -75,6 +75,9 @@ le Centrosome et le Réticulum. Sa réponse sur ce bouton, au point 27, mot pour
 
 ## Conséquences
 
+- « Un chantier à la fois : le suivant peut commencer dans… » (`queue.one`) est retirée : la file s'ouvre
+  au palier 0. Rendre la file au palier 4, que l'ADR 0161 dit possible en deux lignes de
+  `packages/data`, demanderait de remettre cette phrase.
 - `SheetAction`, `SheetOffer`, `SheetRefusal`, `TopRankNote`, `UpgradeLine` et `ArrivalBand` sont
   retirés, avec leurs textes et leurs styles (C-04).
 - Le tuto de la défense va de la Paroi à son bouton de niveau, sans étape entre les deux.

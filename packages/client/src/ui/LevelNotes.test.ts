@@ -75,16 +75,6 @@ describe("ce que le bouton de niveau ne peut pas dire, juste dessous", () => {
     expect(notes(ready, "nucleus")).toBe("");
   });
 
-  it("avant la file : quand le suivant pourra partir", () => {
-    const state = player(
-      { ribosome: 0 },
-      { tier: BALANCE.buildQueue.tier - 1, ...site("mitochondrion", 1) },
-    );
-    expect(words(notes(state, "ribosome"))).toContain(
-      "Un chantier à la fois\u00A0: le suivant peut commencer dans 1 min 30",
-    );
-  });
-
   it("la file pleine se dit, et le Centrosome la dit aussi", () => {
     const state = player({ vacuole: 4, nursery: 4 }, { ...site("wall", 1), ...full });
     for (const id of ["vacuole", "nursery"] as const)

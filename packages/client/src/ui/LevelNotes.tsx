@@ -4,7 +4,7 @@ import type { OrganelleId } from "@o27/data";
 import type { LevelOffer, LevelOrder, LevelView } from "../game/levelButton";
 import { lackReason } from "../game/missing";
 import { useOpenOrganelle } from "../game/organelleOpener";
-import { fillText, formatDuration, translate } from "../game/text";
+import { fillText, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { ResourceIcon } from "./icons";
 import { LandRankHint } from "./LandRankHint";
@@ -61,7 +61,7 @@ function OfferNotes(props: {
 }
 
 export function LevelNotes({ state, lang, id, view, onAct }: Props) {
-  const { step, running, nextIn } = view;
+  const { step, running } = view;
   const say = (testId: string, text: string) => (
     <p className="sheet-note" data-testid={testId}>
       {text}
@@ -70,11 +70,6 @@ export function LevelNotes({ state, lang, id, view, onAct }: Props) {
   return (
     <>
       {running !== null && step !== null && <LevelButton {...{ state, lang, step, onAct }} />}
-      {nextIn !== null &&
-        say(
-          "sheet-one-build",
-          fillText(translate(lang, "queue.one"), { t: formatDuration(nextIn, lang) }),
-        )}
       {view.queueFull &&
         say(
           "sheet-queue-full",

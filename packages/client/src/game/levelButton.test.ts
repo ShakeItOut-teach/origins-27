@@ -9,7 +9,6 @@ import type { LevelOffer } from "./levelButton";
 const NOW = 1_800_000_000_000;
 const RICH = 1_000_000 * MICRO;
 const FREE = { sugar: 0, bricks: 0, proteins: 0 };
-const QUEUE_TIER = BALANCE.buildQueue.tier;
 
 function player(more: Partial<PlayerState> = {}): PlayerState {
   const base = createPlayer(7, NOW, NOW, { worldSeed: 27, slot: 4 });
@@ -96,24 +95,11 @@ describe("le bouton de niveau pendant un chantier", () => {
     expect(view.step).toMatchObject({ kind: "offer", verb: "action.queue", toLevel: 6 });
   });
 
-  it("avant la file : éteint, et l'instant où le suivant pourra partir ; jamais « dans 0 s »", () => {
-    const early = levels(player({ tier: QUEUE_TIER - 1 }), { ribosome: 0 });
-    const view = levelView({ ...early, ...site("mitochondrion", 5) }, "ribosome");
-    expect(view.step).toMatchObject({ kind: "offer", verb: "action.build", blocked: true });
-    expect(view.nextIn).toBe(59_000);
-    expect(view.queueFull).toBe(false);
-    for (const left of [0, -5])
-      expect(
-        levelView({ ...early, ...site("mitochondrion", 5, left) }, "ribosome").nextIn,
-      ).toBeNull();
-  });
-
   it("la file pleine : éteint, et c'est la file pleine qui parle", () => {
     const state = player({ ...site("ribosome", 5), ...fullQueue });
     const view = levelView(state, "mitochondrion");
     expect(view.step).toMatchObject({ kind: "offer", blocked: true });
     expect(view.queueFull).toBe(true);
-    expect(view.nextIn).toBeNull();
   });
 
   it("la file pleine et son propre chantier : la jauge seule, pas un second bouton éteint", () => {
@@ -129,6 +115,21 @@ describe("le bouton de niveau pendant un chantier", () => {
     const view = levelView({ ...last, ...site("ribosome", top), ...fullQueue }, "ribosome");
     expect(view.queueFull).toBe(false);
     expect(view.step).toBeNull();
+  });
+
+  it("le dernier niveau en file derrière un autre chantier : la tête garde sa ligne", () => {
+    const waits = (tier: number): PlayerState => {
+      const top = maxLevelOf(player(), "ribosome");
+      const last = levels(player({ tier }), { nucleus: top, ribosome: top - 1 });
+      const buildQueue = [{ organelle: "ribosome" as const, toLevel: top, paid: FREE }];
+      return { ...last, ...site("wall", 1), buildQueue };
+    };
+    const { apex, higherRanks } = BALANCE;
+    expect(levelView(waits(apex.tier - 1), "ribosome").step).toEqual({ kind: "top" });
+    expect(levelView(waits(apex.tier), "ribosome").step).toEqual({
+      kind: "land",
+      level: higherRanks.maxLevel + 1,
+    });
   });
 });
 
@@ -167,6 +168,16 @@ describe("le bouton de niveau qui montre le chemin", () => {
       ribosome: top,
     });
     expect(offer(land, "ribosome")).toMatchObject({ toLevel: top + 1, land: true, further: false });
+  });
+});
+
+describe("la vue gardée par état", () => {
+  it("ne calcule qu'une fois la vue d'un même état", () => {
+    const state = player();
+    const view = levelView(state, "ribosome");
+    expect(levelView(state, "ribosome")).toBe(view);
+    expect(levelView(state, "mitochondrion")).not.toBe(view);
+    expect(levelView({ ...state }, "ribosome")).not.toBe(view);
   });
 });
 
