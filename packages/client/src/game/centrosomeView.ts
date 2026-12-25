@@ -153,7 +153,7 @@ export function helpItems(state: PlayerState, seen: HelpSeen): HelpItem[] {
     ["short", short],
     ["attack", true],
     ["defense", showsDefense(state)],
-    ["role", picked !== null && TROOP_ROLE_KEYS[picked] !== null],
+    ["role", picked !== null && troopShown(state, picked) && TROOP_ROLE_KEYS[picked] !== null],
     ["birth", true],
     ["cost", true],
     ["pick", true],
@@ -168,7 +168,7 @@ export function centrosomeSheetLegend(
   picked: TroopId | null,
   lang: Lang,
 ): LegendEntry[] {
-  const cost = picked === null ? null : trainingCost(picked, 1);
+  const cost = picked === null || !troopShown(state, picked) ? null : trainingCost(picked, 1);
   const icons: FactIcon[] = [];
   if (cost !== null)
     icons.push(...RESOURCE_IDS.filter((id) => id !== "sugar" && cost[id] > 0).map(line));

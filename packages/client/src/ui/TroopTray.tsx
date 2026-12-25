@@ -42,12 +42,24 @@ interface Props {
   readonly onResearch: () => void;
 }
 
-function Price({
-  state,
-  lang,
-  troop,
-  count,
-}: Pick<Props, "state" | "lang" | "troop"> & { readonly count: number }) {
+type Births = Pick<Props, "state" | "lang" | "troop"> & { readonly count: number };
+
+function Duration({ state, lang, troop, count }: Births) {
+  const birth = birthTime(state, troop, count, lang);
+  return (
+    <span
+      className="troop-figure"
+      role="img"
+      aria-label={fillText(centrosomeText(lang, "centro.voice.birth"), { d: birth })}
+      data-testid="troop-time"
+    >
+      <LineIcon name="time" size={20} />
+      {birth}
+    </span>
+  );
+}
+
+function Price({ state, lang, troop, count }: Births) {
   const hunger = hungerMore(state, troop, count, lang);
   const voice = hunger.short ? "centro.voice.famine" : "centro.voice.upkeep";
   return (
@@ -77,7 +89,7 @@ function Refusal(props: Props & { readonly id: string; readonly count: number })
 }
 
 export function TroopTray(props: Props) {
-  const { state, lang, troop, fieldRef, asked, onAsked, onLaunch } = props;
+  const { state, lang, troop, closed, fieldRef, asked, onAsked, onLaunch } = props;
   const t = (key: PageTextKey): string => centrosomeText(lang, key);
   const formRef = useRef<HTMLFormElement>(null);
   const lastSent = useRef<number | null>(null);
@@ -87,7 +99,6 @@ export function TroopTray(props: Props) {
   const [quiet, setQuiet] = useState(false);
   const count = birthCount(state, troop, asked);
   const refused = trainingRefusal(state, troop, count) !== null;
-  const birth = birthTime(state, troop, count, lang);
   const held = { disabled: refused, "aria-describedby": refused ? why : undefined };
   return (
     <form
@@ -115,6 +126,7 @@ export function TroopTray(props: Props) {
         max={birthMax(state, troop)}
         limit={birthLimit(state, troop)}
         label={t("centro.lots")}
+        voice={closed === null ? undefined : fillText(t("centro.closed.voice"), { n: closed.rank })}
         instead={refused ? <Refusal {...props} id={why} count={count} /> : undefined}
         onValue={(value, by) => {
           if (by === "undone") {
@@ -125,7 +137,11 @@ export function TroopTray(props: Props) {
           onAsked({ count: value, by });
         }}
       />
-      <Price {...{ state, lang, troop, count }} />
+      {closed === null ? (
+        <Price {...{ state, lang, troop, count }} />
+      ) : (
+        <p className="troop-tray-price" />
+      )}
       <div className="troop-tray-actions">
         <button
           type="button"
@@ -148,15 +164,7 @@ export function TroopTray(props: Props) {
           {...held}
         >
           {fillText(t("centro.lot.go"), { n: formatShortCount(count, lang) })}
-          <span
-            className="troop-figure"
-            role="img"
-            aria-label={fillText(t("centro.voice.birth"), { d: birth })}
-            data-testid="troop-time"
-          >
-            <LineIcon name="time" size={20} />
-            {birth}
-          </span>
+          {closed === null && <Duration {...{ state, lang, troop, count }} />}
         </button>
       </div>
     </form>

@@ -18,6 +18,7 @@ interface Props {
   readonly max: number;
   readonly limit?: number;
   readonly label: string;
+  readonly voice?: string | undefined;
   readonly children?: ReactNode;
   readonly instead?: ReactNode;
   readonly fieldRef?: RefObject<HTMLInputElement | null>;
@@ -45,7 +46,7 @@ export function TroopSlider(props: Props) {
     <div
       className={`troop-slider is-${size}`}
       role="group"
-      aria-label={name}
+      aria-label={props.voice ?? name}
       data-none={line && value === 0 ? "" : undefined}
     >
       {line && (

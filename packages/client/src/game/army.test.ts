@@ -11,7 +11,7 @@ import type { Party, PlayerState } from "@o27/core";
 import { TROOP_IDS } from "@o27/data";
 import type { TroopId } from "@o27/data";
 import { describe, expect, it } from "vitest";
-import { armyLines, growingOf, openingPick, pickedTroop, ranksOf } from "./army";
+import { armyLines, growingOf, openTroopLike, openingPick, pickedTroop, ranksOf } from "./army";
 import type { ArmyRole } from "./army";
 
 const T0 = 1_800_000_000_000;
@@ -163,5 +163,14 @@ describe("la cellule fille choisie", () => {
     expect(pickedTroop(lines, "rotifer")).toBe("rotifer");
     expect(pickedTroop(lines, null)).toBe(lines[0]?.lead);
     expect(pickedTroop([], "hunter")).toBeNull();
+  });
+});
+
+describe("la troupe qui illustre l'aide", () => {
+  it("celle qu'on a choisie ; fermée, la plus forte ouverte de son rôle, sinon une autre ouverte", () => {
+    const lines = armyLines(player(2));
+    expect(openTroopLike(lines, "hunter")).toBe("hunter");
+    expect(openTroopLike(lines, "rotifer")).toBe(lineOf(player(2), "frappe").lead);
+    expect(openTroopLike(armyLines(player(1)), "nautiloid")).toBe("hunter");
   });
 });

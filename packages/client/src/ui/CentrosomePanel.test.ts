@@ -237,6 +237,7 @@ const help = (state: PlayerState, more: { picked?: TroopId; short?: boolean } = 
     createElement(CentrosomeHelp, {
       ...{ state, lang: "fr", levels: true, legend: heldLegend(true) },
       picked: more.picked ?? null,
+      drawn: "hunter",
       short: more.short ?? false,
     }),
   );
@@ -279,7 +280,19 @@ describe("un niveau fermé (F-03, G-13, G-22)", () => {
     expect(html).toContain('data-glyph="screen-lock"');
     expect(html).toContain(">Niveau 3<");
     expect(html).toMatch(/data-testid="stage-missing">Il vous manque\u00A0: \S/);
-    expect(stage(html)).not.toMatch(/Attaque|Rotifère/);
+    expect(stage(html)).toContain('aria-label="Cellule fille fermée, niveau 3"');
+    expect(html).toContain('role="group" aria-label="Cellule fille fermée, niveau 3"');
+    expect(html).not.toMatch(/Attaque|Rotifère|troop-cost|tray-hunger|troop-time/);
+  });
+
+  it("l'aide d'un niveau fermé ne dit rien de lui, et chaque ligne garde son dessin", () => {
+    const state = player(true);
+    const closed = help(state, { picked: "nautiloid" });
+    expect(help(state, { picked: "carrier" })).toContain("centro-help-role");
+    expect(closed).not.toMatch(/centro-help-(?:role|sheet-proteins)/);
+    expect(help(state, { picked: "toxic" })).toContain("centro-help-sheet-proteins");
+    expect(count(closed, /data-testid="centro-help-/g)).toBeGreaterThan(8);
+    expect(closed).not.toContain("<dt></dt>");
   });
 
   it("le chemin vers le Réticulum prend la place du curseur ; « Naître » est éteint et dit pourquoi", () => {

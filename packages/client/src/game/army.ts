@@ -92,3 +92,10 @@ export function pickedTroop(lines: readonly ArmyLine[], chosen: TroopId | null):
   const known = lines.some((line) => line.levels.some((level) => level.troop === chosen));
   return known ? chosen : (lines[0]?.lead ?? null);
 }
+
+export function openTroopLike(lines: readonly ArmyLine[], picked: TroopId): TroopId {
+  const known = lines.flatMap(({ levels }) => levels).filter(({ open }) => open);
+  const own = lines.find(({ role }) => role === roleOf(picked))?.lead;
+  const ids = known.map(({ troop }) => troop);
+  return [picked, own, ...ids].find((id) => id !== undefined && ids.includes(id)) ?? picked;
+}

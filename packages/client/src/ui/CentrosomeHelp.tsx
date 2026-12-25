@@ -52,14 +52,14 @@ const LINES: Partial<Record<HelpItem, LineIconName>> = {
   closed: "lock",
 };
 
-function sign(item: HelpItem, picked: TroopId | null): ReactNode {
+function sign(item: HelpItem, drawn: TroopId): ReactNode {
   const name = LINES[item];
   if (name !== undefined) return <LineIcon name={name} size={20} />;
   if (item === "head") return <StatGlyph name="owned" />;
   if (item === "attack" || item === "defense") return <StatGlyph name={item} />;
   if (item === "cost") return <ResourceIcon id="sugar" />;
   if (item === "levels") return <RankTag rank={1} />;
-  return picked === null ? null : <TroopIcon id={picked} size={24} />;
+  return <TroopIcon id={drawn} size={24} />;
 }
 
 function SheetSign({ entry }: { readonly entry: LegendEntry }) {
@@ -73,6 +73,7 @@ export function CentrosomeHelp(props: {
   readonly lang: Lang;
   readonly legend: ReturnType<typeof useLegend>;
   readonly picked: TroopId | null;
+  readonly drawn: TroopId;
   readonly levels: boolean;
   readonly short: boolean;
 }) {
@@ -96,7 +97,7 @@ export function CentrosomeHelp(props: {
         {helpItems(state, { picked, levels, short: short || hunger?.short === true }).map(
           (item) => (
             <div key={item} data-testid={`centro-help-${item}`}>
-              <dt>{sign(item, picked)}</dt>
+              <dt>{sign(item, props.drawn)}</dt>
               <dd>{phrase(item, picked, lang)}</dd>
             </div>
           ),

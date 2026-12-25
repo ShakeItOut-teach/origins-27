@@ -238,7 +238,9 @@ describe("l'aide « ? » ne parle que de ce qui est ouvert (F-03)", () => {
 describe("l'aide suit ce que l'écran montre", () => {
   it("la cellule choisie dit son rôle, si elle en a un ; les niveaux, quand il y en a plusieurs", () => {
     expect(helpItems(player(8), { ...NOTHING, picked: "hunter" })).not.toContain("role");
-    expect(helpItems(player(8), { ...NOTHING, picked: "carrier" })).toContain("role");
+    const two = { ...player(8), troopRank: 2 };
+    expect(helpItems(two, { ...NOTHING, picked: "carrier" })).toContain("role");
+    expect(helpItems(two, { ...NOTHING, picked: "nautiloid" })).not.toContain("role");
     expect(helpItems(player(8), { ...NOTHING, levels: true })).toContain("levels");
     expect(helpItems(player(8), NOTHING)).not.toContain("levels");
   });
@@ -269,7 +271,8 @@ describe("l'aide suit ce que l'écran montre", () => {
   it("le prix de la cellule choisie est nommé, même quand le Noyau commande", () => {
     const at = (tier: number, nucleus: number, picked: TroopId) => {
       const base = player(tier);
-      const state = { ...base, organelles: { ...base.organelles, nursery: 9, nucleus } };
+      const organelles = { ...base.organelles, nursery: 9, nucleus };
+      const state = { ...base, troopRank: 2, organelles };
       return {
         step: levelView(state, "nursery").step?.kind,
         ids: centrosomeSheetLegend(state, picked, "fr").map(({ id }) => id),

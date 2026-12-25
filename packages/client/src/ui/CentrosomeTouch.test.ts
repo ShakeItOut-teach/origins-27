@@ -82,7 +82,14 @@ describe("le « ? » du Centrosome, touché", () => {
     );
   type Legend = ReturnType<typeof legendOf>;
   const props = (legend: Legend) => ({
-    ...{ state: player(), picked: null, levels: true, short: false, legend },
+    ...{
+      state: player(),
+      picked: null,
+      drawn: "hunter" as const,
+      levels: true,
+      short: false,
+      legend,
+    },
     lang: "fr" as const,
   });
 

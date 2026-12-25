@@ -72,14 +72,16 @@ function Worth(props: {
 
 export function TroopStage({ state, lang, level, closed }: Props) {
   const { troop } = level;
+  const ranked = (key: PageTextKey, n: number): string =>
+    fillText(centrosomeText(lang, key), { n });
   const name =
     closed === null
       ? centrosomeText(lang, `troop.${troop}.name`)
-      : fillText(centrosomeText(lang, "fact.level"), { n: closed.rank });
+      : ranked("fact.level", closed.rank);
   return (
     <section
       className={`troop-stage${closed === null ? "" : " is-closed"}`}
-      aria-label={name}
+      aria-label={closed === null ? name : ranked("centro.closed.voice", closed.rank)}
       data-testid="troop-stage"
     >
       <span className="troop-stage-figure">
