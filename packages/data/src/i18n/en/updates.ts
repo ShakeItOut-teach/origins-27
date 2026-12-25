@@ -4,6 +4,42 @@ import type { UpdateTextKey } from "../fr/updates";
 export const enUpdates = {
   "update.strongerSooner":
     "{organelle}: it can be built much sooner. More powerful daughter cells no longer wait for a date, only for your organelles, your resources and the time of their research.",
+  "update.bigTroop":
+    "{organelle}: pick a role, then a level, and the daughter cell shows in full size.",
+  "update.readyBirths":
+    "The number of births is offered in advance: tap “Grow”, or change it by slider or keyboard.",
+  "update.levelButton":
+    "To raise an organelle’s level, the button is always right under its name, with the price and the time.",
+  "update.levelGains":
+    "An organelle’s “?” tells what it gives you, and what the next level will give.",
+  "update.ownPortrait":
+    "The “My game” icon becomes your portrait. Show your cell or a hero you have found, and choose the water and the outline.",
+  "update.accountTabs": "“My game” has its tabs: Profile for your portrait, Settings for the rest.",
+  "update.cuirassOutline":
+    "An outline is earned in defence: repel {repelled} attacks, and the Cuirass can frame your portrait.",
+  "update.rivalPortraits":
+    "In the ocean, your rivals show their portrait. Human species see yours there.",
+  "update.rivalSheet":
+    "Tap a rival in a ranking: its sheet shows its portrait and leads to its place on the map.",
+  "update.trueHome":
+    "A human species is seen where it truly lives. Some come within your reach, others leave it, and trips last their true time.",
+  "update.exposedCell":
+    "Being surrounded by human species no longer protects you: other rivals, farther away, can come and attack you.",
+  "update.clearGifts":
+    "Before a donation, tap an alliance research: you read what you give and what you earn. A slider sends several donations at once.",
+  "update.freePlaces":
+    "Your organelles go wherever you like in the water, with no slots: press and hold, then slide.",
+  "update.wideWater": "Your cell has more room: its water fills the whole page.",
+  "update.queueRow":
+    "The worksite queue reads below the cell. Tap it: it tells the price, the time and the finishing hour of each.",
+  "update.swimmingCells":
+    "On the map, your daughter cells swim to their prey, surround it, then come home with their haul.",
+  "update.questChest": "Take the chest of a finished quest: it opens right away.",
+  "update.chestList":
+    "Several chests opened in one move end on a list: each hero, with the essences it received.",
+  "update.goldDot":
+    "The golden dot sits on the button to tap, and goes out when nothing is left to take.",
+  "update.huntHero": "A hunt’s report shows the hero that led it.",
   "update.oceanAbove":
     "The ocean is seen from above: each rival and each deposit is at its true place. Tap a free spot to move there.",
   "update.threeMarches":

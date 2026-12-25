@@ -2,6 +2,43 @@
 export const frUpdates = {
   "update.strongerSooner":
     "{organelle}\u00A0: il se bâtit bien plus tôt. Les cellules filles plus puissantes n’attendent plus une date, seulement vos organites, vos ressources et le temps de leur recherche.",
+  "update.bigTroop":
+    "{organelle}\u00A0: choisissez un rôle, puis un niveau, et la cellule fille se montre en grand.",
+  "update.readyBirths":
+    "Le nombre de naissances est proposé d’avance\u00A0: touchez «\u00A0Naître\u00A0», ou changez-le au curseur ou au clavier.",
+  "update.levelButton":
+    "Pour monter un organite de niveau, le bouton est toujours juste sous son nom, avec le prix et la durée.",
+  "update.levelGains":
+    "Le «\u00A0?\u00A0» d’un organite dit ce qu’il vous donne, et ce que donnera le niveau suivant.",
+  "update.ownPortrait":
+    "L’icône «\u00A0Ma partie\u00A0» devient votre portrait. Montrez votre cellule ou un héros trouvé, et choisissez l’eau et le contour.",
+  "update.accountTabs":
+    "«\u00A0Ma partie\u00A0» a ses onglets\u00A0: Profil pour votre portrait, Réglages pour le reste.",
+  "update.cuirassOutline":
+    "Un contour se gagne en défense\u00A0: repoussez {repelled} attaques, et la Cuirasse peut entourer votre portrait.",
+  "update.rivalPortraits":
+    "Dans l’océan, vos rivaux montrent leur portrait. Les espèces humaines y voient le vôtre.",
+  "update.rivalSheet":
+    "Touchez un rival dans un classement\u00A0: sa fiche montre son portrait et mène à sa place sur la carte.",
+  "update.trueHome":
+    "Une espèce humaine se voit là où elle vit vraiment. Certaines entrent à votre portée, d’autres en sortent, et les trajets durent leur vrai temps.",
+  "update.exposedCell":
+    "Être entouré d’espèces humaines ne vous protège plus\u00A0: d’autres rivaux, plus loin, peuvent venir vous attaquer.",
+  "update.clearGifts":
+    "Avant un don, touchez une recherche d’alliance\u00A0: vous lisez ce que vous donnez et ce que vous gagnez. Un curseur envoie plusieurs dons d’un coup.",
+  "update.freePlaces":
+    "Vos organites se posent où vous voulez dans l’eau, sans cases\u00A0: appuyez longuement, puis glissez.",
+  "update.wideWater": "Votre cellule a plus de place\u00A0: son eau remplit toute la page.",
+  "update.queueRow":
+    "La file des chantiers se lit sous la cellule. Touchez-la\u00A0: elle dit le prix, la durée et l’heure de fin de chacun.",
+  "update.swimmingCells":
+    "Sur la carte, vos cellules filles nagent jusqu’à leur proie, l’entourent, puis rentrent avec leur butin.",
+  "update.questChest": "Prenez le coffre d’une quête finie\u00A0: il s’ouvre aussitôt.",
+  "update.chestList":
+    "Plusieurs coffres ouverts d’un geste finissent sur une liste\u00A0: chaque héros, avec les essences qu’il a reçues.",
+  "update.goldDot":
+    "Le point doré se pose sur le bouton à toucher, et s’éteint quand il ne reste rien à prendre.",
+  "update.huntHero": "Le rapport d’une chasse montre le héros qui l’a menée.",
   "update.oceanAbove":
     "L’océan se voit d’en haut\u00A0: chaque rival et chaque gisement est à sa vraie place. Touchez une case libre pour vous y déplacer.",
   "update.threeMarches":

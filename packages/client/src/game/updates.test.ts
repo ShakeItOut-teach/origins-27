@@ -1,9 +1,10 @@
-import { BALANCE, HEROES, MAX_RELEASED_TIER } from "@o27/data";
+import { BALANCE, HEROES, MAX_RELEASED_TIER, PORTRAIT } from "@o27/data";
 import { UPDATES } from "@o27/data/updates";
 import type { UpdateId } from "@o27/data/updates";
 import { afterEach, describe, expect, it } from "vitest";
 import { countGesturesOn, pendingGestures } from "./gestures";
 import { researchParts } from "./research";
+import { ARRANGE_OPENS_WITH } from "./slideLook";
 import { rubricsOf } from "./tabs";
 import { isOrderOpen, isVisible } from "./unlock";
 import { openUpdates, updateDayLabel, updateDays, updateText } from "./updates";
@@ -80,6 +81,11 @@ describe("la page « Nouveautés »", () => {
       ["heroHumans", `${String(timesHuman)} fois`, `${String(timesHuman)} times`],
       ["heroGiant", `${String(timesLeviathan)} fois`, `${String(timesLeviathan)} times`],
       ["heroMeal", `${share} de son niveau`, `${share} of its level`],
+      [
+        "cuirassOutline",
+        `repoussez ${String(PORTRAIT.cuirassRepelled)} attaques`,
+        `repel ${String(PORTRAIT.cuirassRepelled)} attacks`,
+      ],
     ] as const) {
       expect(updateText("fr", id), id).toContain(french);
       expect(updateText("en", id), id).toContain(english);
@@ -102,6 +108,31 @@ describe("la page « Nouveautés »", () => {
     expect(newest(1)).toEqual(["chestParty", "earlyQueue"]);
   });
 
+  it("la mise à jour du 26 décembre ne montre à une partie neuve que ce qu'elle a déjà (F-03)", () => {
+    const newest = (tier: number) =>
+      updateDays("fr", tier).find((day) => day.date === "2026-12-26")?.ids ?? [];
+    const born = ["ownPortrait", "accountTabs", "wideWater", "chestList", "goldDot"];
+    expect(newest(0)).toEqual(born);
+    expect(newest(1).filter((id) => !born.includes(id))).toEqual(["queueRow"]);
+  });
+
+  it("les notes de l'océan, des classements et de la défense attendent chacune leur palier (F-03)", () => {
+    const from = (order: Parameters<typeof isOrderOpen>[0]) =>
+      TIERS.filter((tier) => isOrderOpen(order, tier));
+    for (const id of ["rivalPortraits", "trueHome", "exposedCell"] as const)
+      expect(tiersShowing(id), id).toEqual(from("moveCell"));
+    expect(tiersShowing("rivalSheet")).toEqual(TIERS.filter((tier) => isVisible("ranking", tier)));
+    expect(tiersShowing("cuirassOutline")).toEqual(
+      TIERS.filter((tier) => isVisible("defense", tier)),
+    );
+  });
+
+  it("la pose libre est annoncée quand les organites se déplacent (F-03, ADR 0182)", () => {
+    expect(tiersShowing("freePlaces")).toEqual(
+      TIERS.filter((tier) => isVisible(ARRANGE_OPENS_WITH, tier)),
+    );
+  });
+
   it("les notes des gènes suivent la rubrique Gènes (F-03, ADR 0112)", () => {
     const open = TIERS.filter((tier) => researchParts(tier).includes("genes"));
     expect(tiersShowing("genesGrid")).toEqual(open);
@@ -113,6 +144,7 @@ describe("la page « Nouveautés »", () => {
       rubricsOf("stories", { tier, inAlliance: false }).includes("reports"),
     );
     expect(tiersShowing("battleReport")).toEqual(open);
+    expect(tiersShowing("huntHero")).toEqual(open);
   });
 
   it("les combats du retour ne s'annoncent qu'avec l'attaque (F-03)", () => {

@@ -19,6 +19,18 @@ const NOTE_ORDERS: readonly (readonly [UpdateId, OrderType])[] = [
   ["earlyQueue", "unqueue"],
   ["genesPage", "chooseGenes"],
   ["evolutionPrice", "research"],
+  ["strongerSooner", "researchRank"],
+  ["bigTroop", "trainTroop"],
+  ["readyBirths", "trainTroop"],
+  ["levelButton", "upgrade"],
+  ["levelGains", "upgrade"],
+  ["ownPortrait", "choosePortrait"],
+  ["clearGifts", "donate"],
+  ["queueRow", "unqueue"],
+  ["swimmingCells", "sendHunt"],
+  ["questChest", "claimQuest"],
+  ["chestList", "openHeroChest"],
+  ["goldDot", "openHeroChest"],
 ];
 
 const orderTier = (order: OrderType) =>
