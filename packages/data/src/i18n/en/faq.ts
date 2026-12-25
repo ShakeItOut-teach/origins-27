@@ -14,12 +14,6 @@ export const enFaq: Record<keyof typeof frFaq, string> = {
   "help.done": "Done",
   "help.notDone": "To do",
   "help.lexicon": "Words of the game",
-  "stats.help.title": "Help: opened, tutorials replayed, questions read",
-  "gesture.tutoReread": "Tutorial explanation read again",
-  "gesture.helpOpen": "Help opened",
-  "gesture.helpInTuto": "Help opened during a tutorial",
-  "gesture.helpOnBadge": "Help opened from its badge",
-  "gesture.tutoReplay": "Tutorial replayed",
   "faq.Offline.q": "What does my cell do while I’m away?",
   "faq.Offline.a":
     "Its organelles keep producing until the store is full. When you return, a summary tells you what happened.",

@@ -1,7 +1,8 @@
-import { FIGURE_IDS, OUTLINE_IDS, WATER_IDS, fr, portraitGestures } from "@o27/data";
+import { FIGURE_IDS, OUTLINE_IDS, WATER_IDS, portraitGestures } from "@o27/data";
 import type { Portrait } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { gestureShare, readGestures } from "./gesture-stats";
+import { guardScreenText } from "./guardText";
 import { portraitTotals } from "./portrait-stats";
 
 const row = (geste: string, nombre: number) => ({ jour: "2027-01-04", palier: 0, geste, nombre });
@@ -42,6 +43,8 @@ describe("les photos de profil, sur l'écran du gardien (C-17, ADR 0187)", () =>
     const { figures, waters, outlines } = portraitTotals(stats.counts);
     const shown = [...figures, ...waters, ...outlines];
     expect(shown.map((total) => total.gesture).sort()).toEqual([...names].sort());
-    expect(new Set(figures.map((total) => fr[total.label])).size).toBe(FIGURE_IDS.length);
+    expect(new Set(figures.map((total) => guardScreenText("fr", total.label))).size).toBe(
+      FIGURE_IDS.length,
+    );
   });
 });

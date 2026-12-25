@@ -42,9 +42,4 @@ export const frGenes = {
   "genes.detail.lineageHow": "{n} gènes de cette famille, un par ligne, ouvrent sa lignée.",
   "genes.apex.title": "Votre APEX",
   "genes.apex.text": "Vos gènes sont tous choisis. Voici la lignée qui sortira des eaux.",
-  "gesture.geneGrid": "Grille des gènes ouverte",
-  "gesture.genesOpen": "Gènes : annonce montrée",
-  "gesture.genesOpenGo": "Gènes : page ouverte depuis l’annonce",
-  "gesture.geneRowConfirm": "Gènes : choix définitif montré",
-  "gesture.geneTraitsSwap": "Gènes : traits croisés",
 } as const;

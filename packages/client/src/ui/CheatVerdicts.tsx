@@ -1,6 +1,6 @@
-import { cheatName } from "../game/cheat";
 import { choiceOf, choose, verdictName, verdictsFor } from "../game/cheat-judge";
 import type { CheatChoices, CheatReportRead } from "../game/cheat-judge";
+import { cheatName } from "../game/cheat-text";
 import type { Lang } from "../game/text";
 
 interface Props {

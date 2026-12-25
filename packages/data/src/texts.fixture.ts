@@ -1,0 +1,30 @@
+import { enCentrosomePage, frCentrosomePage } from "./centrosome-page";
+import { enGuard, frGuard } from "./guard";
+import { enLegal, frLegal } from "./i18n/legal";
+import { enScience, frScience } from "./i18n/science";
+import { en, enAddress, enLink, fr, frAddress, frLink } from "./index";
+import { enUpdates, enUpdatesScience, frUpdates, frUpdatesScience } from "./updates";
+
+export const TEXT_SETS: readonly (readonly [
+  string,
+  Readonly<Record<string, string | undefined>>,
+])[] = [
+  ["fr", fr],
+  ["en", en],
+  ["frLink", frLink],
+  ["enLink", enLink],
+  ["frAddress", frAddress],
+  ["enAddress", enAddress],
+  ["frLegal", frLegal],
+  ["enLegal", enLegal],
+  ["frCentrosomePage", frCentrosomePage],
+  ["enCentrosomePage", enCentrosomePage],
+  ["frGuard", frGuard],
+  ["enGuard", enGuard],
+  ["frScience", frScience],
+  ["enScience", enScience],
+  ["frUpdates", frUpdates],
+  ["enUpdates", enUpdates],
+  ["frUpdatesScience", frUpdatesScience],
+  ["enUpdatesScience", enUpdatesScience],
+];

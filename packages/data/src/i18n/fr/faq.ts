@@ -12,12 +12,6 @@ export const frFaq = {
   "help.done": "Fait",
   "help.notDone": "À faire",
   "help.lexicon": "Les mots du jeu",
-  "stats.help.title": "Aide : ouverte, tutos rejoués, questions lues",
-  "gesture.tutoReread": "Explication d’un tuto relue",
-  "gesture.helpOpen": "Aide ouverte",
-  "gesture.helpInTuto": "Aide ouverte pendant un tuto",
-  "gesture.helpOnBadge": "Aide ouverte sur sa pastille",
-  "gesture.tutoReplay": "Tuto rejoué",
   "faq.Offline.q": "Que fait ma cellule quand je ne joue pas ?",
   "faq.Offline.a":
     "Ses organites produisent seuls, jusqu’à remplir la réserve. À votre retour, un résumé dit ce qui s’est passé.",

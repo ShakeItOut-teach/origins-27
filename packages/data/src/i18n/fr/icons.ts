@@ -1,7 +1,3 @@
-/**
- * Textes français de G-60 partout : ce que dit la légende du « ? » de chaque écran pour ses icônes
- * (la Cellule, ses fiches, sa file…), et les gestes qui comptent son ouverture (C-17).
- */
 export const frIcons = {
   "legend.clock": "Heure de fin",
   "legend.queue": "En file\u00A0: le chantier attend son tour",
@@ -45,21 +41,4 @@ export const frIcons = {
   "gain.storage.proteins": "Réserve de protéines",
   "gain.next": "Au niveau suivant",
   "gain.nextLevel": "Au niveau {n}",
-  "gesture.legendSheet": "Fiche d’un organite\u00A0: légende du «\u00A0?\u00A0» ouverte",
-  "gesture.legendEvents": "Événements\u00A0: légende du «\u00A0?\u00A0» ouverte",
-  "gesture.eventSheet": "Événements\u00A0: fiche d’un événement ouverte",
-  "gesture.legendHeader": "En-tête\u00A0: légende du «\u00A0?\u00A0» ouverte, dans l’aide",
-  "gesture.legendRail": "Alertes et événements\u00A0: légende du «\u00A0?\u00A0» ouverte",
-  "gesture.legendApex": "Sortir des eaux\u00A0: légende du «\u00A0?\u00A0» ouverte",
-  "gesture.legendArrival": "Arrivée\u00A0: légende du «\u00A0?\u00A0» ouverte",
-  "gesture.legendBattle": "Fiche d’un combat\u00A0: légende du «\u00A0?\u00A0» ouverte",
-  "gesture.legendReports": "Récits\u00A0: légende du «\u00A0?\u00A0» ouverte",
-  "gesture.legendStory": "Récit lu\u00A0: légende du «\u00A0?\u00A0» ouverte",
-  "gesture.legendMap": "Carte\u00A0: légende du «\u00A0?\u00A0» ouverte",
-  "gesture.legendForecast": "Prévision d’un combat\u00A0: légende du «\u00A0?\u00A0» ouverte",
-  "gesture.legendDefend": "Renfort\u00A0: légende du «\u00A0?\u00A0» ouverte",
-  "gesture.legendAlliance": "Alliance\u00A0: légende du «\u00A0?\u00A0» ouverte",
-  "gesture.legendDrills": "Pouvoirs\u00A0: légende du «\u00A0?\u00A0» ouverte",
-  "gesture.legendQueue": "File des chantiers\u00A0: légende du «\u00A0?\u00A0» ouverte",
-  "gesture.legendCell": "Cellule\u00A0: légende du «\u00A0?\u00A0» ouverte",
 } as const;

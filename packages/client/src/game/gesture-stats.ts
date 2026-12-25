@@ -11,7 +11,8 @@ import {
   TUTORIAL_IDS,
   TUTORIAL_TIMING_GESTURES,
 } from "@o27/data";
-import type { Gesture, SortieGesture, TextKey, RetiredTutorial, TutorialId } from "@o27/data";
+import type { Gesture, SortieGesture, RetiredTutorial, TutorialId } from "@o27/data";
+import type { GuardKey } from "./guardText";
 import { num, rows, text } from "./read";
 import { gestureName } from "./tabs";
 
@@ -19,7 +20,7 @@ export interface GestureTotal {
   readonly gesture: string;
   readonly count: number;
   /** Le nom à montrer, en français ou en anglais. */
-  readonly label: TextKey;
+  readonly label: GuardKey;
 }
 
 /** Les gestes comptés qui ne sont ni un onglet ni une rubrique. */
@@ -46,14 +47,14 @@ function isOther(gesture: string): gesture is NamedGesture {
 }
 
 /** Le nom d'un geste compté ; `null` pour un nom que le jeu ne connaît pas. */
-export function gestureLabel(gesture: string): TextKey | null {
+export function gestureLabel(gesture: string): GuardKey | null {
   return gestureName(gesture) ?? (isOther(gesture) ? `gesture.${gesture}` : null);
 }
 
 /** Un tuto sur 30 jours : combien de fois commencé, fini, passé. */
 export interface TutorialTotal {
   readonly id: TutorialId | RetiredTutorial;
-  readonly label: TextKey;
+  readonly label: GuardKey;
   readonly started: number;
   readonly done: number;
   readonly skipped: number;
@@ -78,7 +79,7 @@ export function tutorialTotals(counts: ReadonlyMap<string, number>): TutorialTot
     const done = counts.get(`tutoOk${id}`) ?? 0;
     const skipped = counts.get(`tutoNo${id}`) ?? 0;
     if (started + done + skipped === 0) return [];
-    const label: TextKey = `tuto.${id}.title`;
+    const label: GuardKey = `tuto.${id}.title`;
     return [{ id, label, started, done, skipped }];
   });
 }
@@ -87,12 +88,12 @@ export function tutorialTotals(counts: ReadonlyMap<string, number>): TutorialTot
 function tutorialTiming(counts: ReadonlyMap<string, number>): GestureTotal[] {
   return TUTORIAL_TIMING_GESTURES.flatMap((gesture) => {
     const count = counts.get(gesture) ?? 0;
-    const label: TextKey = `gesture.${gesture}`;
+    const label: GuardKey = `gesture.${gesture}`;
     return count > 0 ? [{ gesture, count, label }] : [];
   });
 }
 
-const HELP_NAMES: readonly (readonly [Gesture, TextKey])[] = [
+const HELP_NAMES: readonly (readonly [Gesture, GuardKey])[] = [
   ["helpOpen", "gesture.helpOpen"],
   ["helpInTuto", "gesture.helpInTuto"],
   ["helpOnBadge", "gesture.helpOnBadge"],

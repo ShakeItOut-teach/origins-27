@@ -42,7 +42,6 @@ export const frRivals = {
     "Nouveau joueur : personne ne vous attaque jusqu’au palier 6, tant que vous n’attaquez pas.",
 
   "raid.newFoe": "Nouvel ennemi vaincu, accélérateurs : +{n}",
-  "gesture.newFoeBoost": "Accélérateur gagné contre un nouvel ennemi",
 
   "state.leviathanNear": "Un Léviathan tient votre cellule à sa portée",
 
@@ -169,19 +168,6 @@ export const frRivals = {
   "feed.tooLate": "Trop loin : vos cellules arriveraient après le combat.",
   "feed.busy": "Vos renforts sont déjà partis ailleurs.",
   "feed.send": "Envoyer en renfort",
-  "stats.fights.title": "Combats entre humains (7 jours)",
-  "stats.fights.attacks": "Attaques envoyées",
-  "stats.fights.season": "{n} cette saison",
-  "stats.fights.wins": "Victoires de l’attaque",
-  "stats.fights.of": "sur {n} combats",
-  "stats.fights.losses": "Pertes moyennes",
-  "stats.fights.lossesRow": "attaque {a} · défense {d}",
-  "stats.fights.other": "Rebonds et rappels",
-  "stats.fights.otherRow": "{b} à l’abri · {r} rappelées",
-  "stats.fights.helpers": "Renforts venus à temps",
-  "stats.fights.loot": "Butin pris entre humains",
-  "stats.fights.spies": "Espionnages réussis",
-  "stats.fights.spiesRow": "sur {n}",
   "label.defense": "Défense",
   "feed.pendingYou": "{a} vous attaque · combat dans {t}",
   "feed.landingYou": "{a} vous attaque · combat en cours",

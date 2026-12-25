@@ -24,5 +24,4 @@ export const enLand = {
   "landRank.storage": "At level {n}, your reserve doubles:",
   "landRank.needsLand": "Level {n} opens on dry land: leave the water to reach it.",
   "landRank.goApex": "See the race to the APEX",
-  "gesture.landRankLink": "Top level under the sea: race to the APEX tapped",
 } as const;
