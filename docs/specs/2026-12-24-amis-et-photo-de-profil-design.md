@@ -766,7 +766,7 @@ Des totaux par jour et par palier, sans personne :
 
 ### 9.5 Le poids
 
-- **Premier chargement** : 372,5 Ko pour 375, avec les mots et l'ordre du portrait (ADR 0187) et l'icône de « Ma partie », qui garde
+- **Premier chargement** : 374,7 Ko pour 375, avec les mots et l'ordre du portrait (ADR 0187) et l'icône de « Ma partie », qui garde
   son dessin au trait tant que le portrait n'est pas chargé (ADR 0191). N'y entrera plus que la lecture de `?ami=`.
 - **À la demande** : le QR code (1,8 Ko compressé dans la maquette, écrit à la main, donc aucune dépendance, C-07) ;
   le dessin du portrait ; les petites têtes de héros et d'APEX (4 Ko en moyenne, 5,5 au plus).

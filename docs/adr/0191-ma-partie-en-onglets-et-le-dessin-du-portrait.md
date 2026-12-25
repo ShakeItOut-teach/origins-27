@@ -2,7 +2,7 @@
 
 Date : 2026-12-25 · État : acceptée pour ce qui vient des ADR 0186 et 0187 et des planches qu'il a
 acceptées ; ce qui est marqué « Choix de Claude » est à confirmer par le propriétaire. Branche
-`profil-onglets`, ligne 3 du tableau de la partie 12 de
+`profil-onglets`, dans le tableau de la partie 12 de
 `docs/specs/2026-12-24-amis-et-photo-de-profil-design.md`.
 
 Construit l'écran que l'**ADR 0187** attendait (ses données existent) et les onglets de l'**ADR 0186**.
