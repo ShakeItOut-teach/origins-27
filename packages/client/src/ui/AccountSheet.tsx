@@ -1,5 +1,7 @@
 import type { CheatViewRead, TextKey } from "@o27/data";
 import { useEffect, useId, useState, useSyncExternalStore } from "react";
+import { PANEL_TITLE } from "../game/accountPanels";
+import type { AccountPanel } from "../game/accountPanels";
 import type { Account } from "../game/api";
 import { cheatOutcome, cheatViewOf, cheatWaiting } from "../game/cheat";
 import type { CheatOutcome, CheatRequest, CheatWaiting } from "../game/cheat";
@@ -40,33 +42,12 @@ interface Props {
   readonly onDeleted: () => void;
 }
 
-type Panel =
-  | "home"
-  | "updates"
-  | "sound"
-  | "zoom"
-  | "notify"
-  | "feedback"
-  | "legal"
-  | "stats"
-  | "cheat"
-  | "delete";
-
-const PANEL_TITLE: Readonly<Record<Panel, TextKey>> = {
-  home: "account.title",
-  updates: "menu.updates",
-  sound: "menu.sound",
-  zoom: "menu.zoom",
-  notify: "menu.notify",
-  feedback: "feedback.title",
-  legal: "menu.legal",
-  stats: "menu.stats",
-  cheat: "menu.cheat",
-  delete: "menu.delete",
-};
-
 /** Les écrans qui n'ont besoin que de la langue et du palier : les nouveautés, le son, le zoom, les règles. */
-function PlainPanel(props: { readonly panel: Panel; readonly lang: Lang; readonly tier: number }) {
+function PlainPanel(props: {
+  readonly panel: AccountPanel;
+  readonly lang: Lang;
+  readonly tier: number;
+}) {
   const { panel, lang, tier } = props;
   if (panel === "updates") return <UpdatesPanel lang={lang} tier={tier} />;
   if (panel === "sound") return <SoundPanel lang={lang} />;
@@ -123,7 +104,7 @@ export function AccountSheet(props: Props) {
     props;
   const t = (key: TextKey): string => translate(lang, key);
   const titleId = useId();
-  const [panel, setPanel] = useState<Panel>("home");
+  const [panel, setPanel] = useState<AccountPanel>("home");
   const [busy, setBusy] = useState(false);
   /** Les statistiques : `undefined` tant qu'on ne sait pas, `null` pour un compte ordinaire. */
   const [stats, setStats] = useState<GameStats | null | undefined>(undefined);
@@ -159,7 +140,12 @@ export function AccountSheet(props: Props) {
    * Une entrée du menu ; `waiting` y met un point rouge qui compte, et le dit dans son nom ;
    * `open` remplace l'ouverture ordinaire (pour compter un geste, par exemple).
    */
-  const entry = (target: Panel, label: TextKey, waiting?: CheatWaiting, open?: () => void) => (
+  const entry = (
+    target: AccountPanel,
+    label: TextKey,
+    waiting?: CheatWaiting,
+    open?: () => void,
+  ) => (
     <button
       type="button"
       className="menu-entry"
