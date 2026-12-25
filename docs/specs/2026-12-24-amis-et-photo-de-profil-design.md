@@ -344,7 +344,7 @@ premières servent, le reste est vide. Mesuré sur huit graines, et la 4e zone s
   bouge, et la branche le prouve en relançant `pnpm test:mondes`.
 - **Tests à changer** : ces dix bornes passent de 500 à 510 : `crowd.test.ts:128` et `139`, `memo.test.ts:39`, et côté serveur
   `freeze.test.ts:136`, `podium.test.ts:106`, `router-closing.test.ts:120`, `130` et `250`, `router.test.ts:118`,
-  `tournament.test.ts:183`. `rivals.test.ts:844` reste à 500 : une place d'invité vide n'a pas de visage.
+  `tournament.test.ts:183`. `scripts/try-function.cjs:392`, oublié ici, comptait autant de vitrines que de places. `rivals.test.ts:844` reste à 500 : une place d'invité vide n'a pas de visage.
   `supabase/tests/acces.sql` garde ses 501 appels et gagne le cas des dix invités, du onzième et d'une foule de 510.
 - **Règle B-14** : son contrôle dit « les 500 premiers au monde 1, le 501e dans un deuxième monde ». Cela reste vrai sans
   lien d'ami. La règle, énoncé et contrôle, gagne les dix places d'invités, avec un ADR nouveau ajouté par la branche

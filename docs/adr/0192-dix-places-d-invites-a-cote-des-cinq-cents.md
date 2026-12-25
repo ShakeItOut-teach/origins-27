@@ -26,7 +26,8 @@ La façon de poser ces places est un **choix de Claude, à confirmer**, au servi
    L'océan vu (`seenOrganisms`, `humanAt`) quitte `ocean.ts`, trop long (C-03), pour ce fichier, sans autre changement.
 3. **Personne d'autre ne bouge.** Le rang des 500 (`rankOf`) se tire comme avant. L'invité prend la case de la grille qui
    porte son propre numéro (`cellIn`) : elle était vide dans les trois premières zones. Dans la quatrième, qui a 476 cases,
-   `homeCells` va jusqu'à 510 : les 500 premières sont déjà posées quand il cherche les dix autres.
+   `homeCells` va jusqu'à 510 : les 500 premières sont déjà posées quand il cherche les dix autres. Une partie abîmée au
+   numéro 510 ou plus garde la case qu'elle avait, sans erreur (B-31).
 4. **L'invité naît près de son ami** (`guestCell`, `core/src/moves.ts`) : parmi les cases de la première zone qui ne sont qu'à
    son numéro (500, 510, 520… pour le premier), la première libre de 25 à 60 cases de l'ami, sinon la plus proche au-delà.
    Jamais à moins de 25. Deux invités ne visent jamais la même case, sans verrou. L'ami est déjà monté : la case
@@ -67,6 +68,7 @@ premiers au monde 1, le 501e dans un deuxième monde » reste vrai, avec ou sans
 - `core/src/tournament-fame.test.ts` : un tournoi de 510 joueurs et son Hall of Fame relu.
 - `server/src/guest-place.test.ts` : par le serveur, une naissance au numéro 503, une attaque dans chaque sens, une place vide
   refusée sans rien dépenser, une foule de 510, une partie d'invité figée après la fermeture.
+- `scripts/try-function.cjs` : le serveur assemblé prend une place parmi 500 et lit une foule de dix de plus.
 - `supabase/tests/acces.sql`, section 8 bis : dix invités ne changent rien aux 501 appels, un onzième ne prend pas la place du
   dixième, une foule de 510 garde les dix et écarte le numéro 510.
 - **Les 500 autres n'ont pas bougé** : même programme avant et après, comparé à l'octet. Les cases et les rangs de 300 mondes
