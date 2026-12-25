@@ -11,6 +11,7 @@ export const enSlide = {
   "slide.tip":
     "Hold your finger on an organelle to move it, or on the nucleus for the slide settings.",
   "slide.place": "Touch the place where it should go.",
+  "slide.held": "Organelle picked up. The “Move” buttons, at the end of the slide, push it.",
   "slide.at": "{x}% from the left, {y}% from the top",
   "slide.settled": "{o}: {at}",
   "slide.goLeft": "Move left",

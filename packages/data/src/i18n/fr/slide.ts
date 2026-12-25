@@ -9,6 +9,8 @@ export const frSlide = {
   "slide.tip":
     "Gardez le doigt sur un organite pour le déplacer, sur le noyau pour les réglages de la lame.",
   "slide.place": "Touchez l’endroit où le poser.",
+  "slide.held":
+    "Organite pris. Les boutons «\u00A0Déplacer\u00A0», à la fin de la lame, le poussent.",
   "slide.at": "{x}\u00A0% depuis la gauche, {y}\u00A0% depuis le haut",
   "slide.settled": "{o}\u00A0: {at}",
   "slide.goLeft": "Déplacer vers la gauche",

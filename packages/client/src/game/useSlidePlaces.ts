@@ -46,9 +46,10 @@ export function useSlidePlaces(
   state: PlayerState,
   slots: readonly { readonly id: Movable }[],
   saved: Layout,
+  onScreen: boolean,
 ): SlidePlaces {
   const plate = useRef<HTMLDivElement>(null);
-  const measured = useFrame(plate);
+  const measured = useFrame(plate, onScreen);
   const { width, height } = measured.width === 0 ? UNMEASURED : measured;
   const field = useMemo(() => fieldOf(width, height), [width, height]);
   const { zone, body } = useCellShape(state);
