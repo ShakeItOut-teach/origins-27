@@ -9,7 +9,7 @@ import { describe, expect, it } from "vitest";
 import { foeName } from "./battleReport";
 import { newsText } from "./gazetteText";
 import { reportHead } from "./reportFacts";
-import { reportTitle } from "./reportText";
+import { reportTitle, rivalOrUnknown } from "./reportText";
 import { weakenedKey } from "./rivalGuard";
 import { chestName } from "./stock";
 import { translate } from "./text";
@@ -77,5 +77,30 @@ describe("les mots de la terre ferme, hors de la carte (ADR 0115)", () => {
     expect(newsText("en", { ...news, event: "bloom" }, true)).toBe(
       `The meadow blooms: ${translate("en", "zone.2.name")}`,
     );
+  });
+});
+
+describe("un adversaire dont la vitrine a disparu", () => {
+  it("il ouvre la phrase avec une majuscule, et n'en prend pas au milieu", () => {
+    expect(reportTitle("fr", sea, report("defense", false, "o:503"))).toBe("Un rival vous a pillé");
+    expect(reportTitle("en", sea, report("defense", false, "o:503"))).toBe("A rival looted you");
+    expect(reportTitle("fr", sea, report("raid", true, "o:503"))).toBe(
+      "Attaque réussie contre un rival",
+    );
+    expect(reportTitle("fr", sea, report("escort", false, "o:503"))).toBe(
+      "Un rival a été pillé malgré vos renforts",
+    );
+  });
+
+  it("seul, il garde sa majuscule, sur la ligne comme dans le rapport ouvert", () => {
+    for (const [lang, name] of [
+      ["fr", "Un rival"],
+      ["en", "A rival"],
+    ] as const) {
+      const shown = report("raid", true, "o:503");
+      expect(reportHead(lang, sea, shown).parts.at(-1)).toEqual({ name });
+      expect(foeName(lang, sea, shown)).toBe(name);
+      expect(rivalOrUnknown(lang, sea, "o:503", "alone")).toBe(name);
+    }
   });
 });

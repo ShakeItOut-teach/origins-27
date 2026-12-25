@@ -485,6 +485,7 @@ const BalanceFields = z.strictObject({
   world: z.strictObject({
     /** Nombre d'organismes dans une goutte. */
     organisms: positiveInt,
+    guests: positiveInt,
     /** Écart entre deux joueurs voisins. */
     playerSpacing: positiveInt,
     /** Côté des cases invisibles qui contiennent chacune au plus un lieu. */

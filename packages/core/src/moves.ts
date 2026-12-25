@@ -12,10 +12,12 @@ import {
   cellIn,
   migrateOffer,
   playerCell,
-  seenOrganisms,
+  ringCells,
   zoneAt,
 } from "./ocean";
+import { isGuestPlace } from "./places";
 import { attackImminent } from "./protection";
+import { seenOrganisms } from "./seen-organisms";
 import { SORTIE_ORDERS } from "./sorties";
 import { MICRO } from "./types";
 import type { GameEvent, OceanCell, OrderErrorCode, PlayerState, Step } from "./types";
@@ -70,12 +72,31 @@ function hasRoom(state: PlayerState, cell: OceanCell, at: number): boolean {
   return true;
 }
 
+function freeFrom(state: PlayerState, wanted: OceanCell): OceanCell {
+  return nearestCell(wanted, MOVE.searchCells, (cell) => hasRoom(state, cell, state.now)) ?? wanted;
+}
+
 function arrivalIn(state: PlayerState, zone: number): OceanCell {
-  const usual = cellIn(state.worldSeed, state.slot, zone);
-  const arriving = { ...state, zone };
-  return (
-    nearestCell(usual, MOVE.searchCells, (cell) => hasRoom(arriving, cell, state.now)) ?? usual
-  );
+  return freeFrom({ ...state, zone }, cellIn(state.worldSeed, state.slot, zone));
+}
+
+export function guestCell(state: PlayerState, friend: OceanCell): OceanCell | null {
+  if (!isGuestPlace(state.slot) || zoneAt(friend.x, friend.y) !== state.zone) return null;
+  const { nearCells, farCells } = BALANCE.ocean.friend;
+  const cells = ringCells(state.worldSeed, state.zone);
+  let closest: OceanCell | null = null;
+  let closestDistance = Number.POSITIVE_INFINITY;
+  for (let index = state.slot; index < cells.length; index += BALANCE.world.guests) {
+    const cell = cells[index];
+    if (cell === undefined) break;
+    const distance = cellDistance(friend, cell);
+    if (distance < nearCells || distance >= closestDistance) continue;
+    if (!hasRoom(state, cell, state.now)) continue;
+    if (distance <= farCells) return cell;
+    closest = cell;
+    closestDistance = distance;
+  }
+  return closest;
 }
 
 export interface MoveOffer {
@@ -199,8 +220,10 @@ function placeOnArrival(state: PlayerState, zone: number, arrival: OceanCell): O
   return arrival.x === usual.x && arrival.y === usual.y ? null : arrival;
 }
 
-export function settleNewborn(state: PlayerState): PlayerState {
-  return { ...state, place: placeOnArrival(state, state.zone, arrivalIn(state, state.zone)) };
+export function settleNewborn(state: PlayerState, friend?: OceanCell): PlayerState {
+  const near = friend === undefined ? null : guestCell(state, friend);
+  const arrival = near ?? arrivalIn(state, state.zone);
+  return { ...state, place: placeOnArrival(state, state.zone, arrival) };
 }
 
 /** Remonter d'une zone : la cellule s'installe plus près de la surface, pour de bon. */

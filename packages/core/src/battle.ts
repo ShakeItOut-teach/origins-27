@@ -5,7 +5,8 @@
  */
 import { BALANCE, STRONG_AGAINST, TROOP_IDS } from "@o27/data";
 import type { PreyKind, ReportKind, TroopId } from "@o27/data";
-import { playerCell, seenOrganisms } from "./ocean";
+import { playerCell } from "./ocean";
+import { seenOrganisms } from "./seen-organisms";
 import { counterPercent, NO_PATHS } from "./paths";
 import type { FoePaths } from "./paths";
 import type { Battle, BattleLead, BattleLine, BattleSide, BattleTroop, PlayerState } from "./types";

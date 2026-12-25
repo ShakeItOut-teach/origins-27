@@ -384,12 +384,12 @@ async function main() {
   const world = rpcCall("monde_de");
   const crowd = rpcCall("lire_foule_du_monde");
   check(
-    "etat : la foule lue est celle du monde du joueur, bornée",
+    "etat : la foule lue est celle du monde du joueur, bornée à sa taille et ses dix invités",
     world?.p_joueur === "joueur-1" &&
       world.p_saison === 1 &&
       crowd?.p_saison === 1 &&
       crowd.p_monde === 2 &&
-      crowd.p_taille === placed?.p_taille &&
+      crowd.p_taille - placed?.p_taille === 10 &&
       Number.isSafeInteger(crowd.p_prises) &&
       crowd.p_prises > 0,
     { world, crowd },

@@ -1,20 +1,10 @@
-/**
- * La foule : les autres humains de la saison. Un humain prend, aux yeux des autres, la place de
- * l'organisme simulé qui occupait la sienne (monde partagé, étape 1).
- * La foule est une entrée du calcul, donnée par le serveur : le moteur reste pur.
- */
-import { APEX_LINEAGES, BALANCE, BANNER_IDS, GENE_FAMILIES, RANKING_IDS } from "@o27/data";
+import { APEX_LINEAGES, BANNER_IDS, GENE_FAMILIES, RANKING_IDS } from "@o27/data";
 import type { BannerId, RankingId } from "@o27/data";
 import { readHallOfFame } from "./hall-of-fame";
+import { WORLD_PLACES } from "./places";
 import { readShownPortrait } from "./portrait";
 import type { Crowd, HumanCard, PlayerState, Politics } from "./types";
 
-/**
- * Un monde a autant de places que d'organismes : une vitrine par place, jamais plus. Une vitrine
- * hors de ces places ne prendrait la place d'aucun organisme : elle est écartée, pour qu'aucun
- * humain compté ne soit invisible.
- */
-const WORLD_PLACES = BALANCE.world.organisms;
 const NAME_MAX = 60;
 /** Au plus autant de prises relues ; le serveur n'en demande pas plus à la base. */
 export const CROWD_MAX_TAKEN = 5000;
@@ -81,7 +71,6 @@ function isCount(value: unknown): value is number {
   return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
 }
 
-/** Une place du monde : celle d'un organisme que l'humain remplace. */
 function isWorldPlace(value: unknown): value is number {
   return isCount(value) && value < WORLD_PLACES;
 }

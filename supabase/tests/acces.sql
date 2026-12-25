@@ -1154,10 +1154,6 @@ begin
 end;
 $$;
 
--- 8 bis. Un monde a 500 places (règle B-14, ADR 0022) : la base refuse un joueur de plus dans
--- un monde plein et le place dans un autre monde de la même saison. Deux mondes ne se voient pas
--- et ne se touchent pas : foule, gisements, attaques, renforts, espionnages, fils, votes, guerres
--- et discussion restent chacun dans son monde.
 reset role;
 insert into auth.users (id, is_anonymous) values
   ('00000000-0000-4000-8000-0000000005a1', true),
@@ -1288,7 +1284,6 @@ begin
       jsonb_build_object('name', case when i = 501 then 'Monde deux' else 'Monde un' end,
         'banner', case when i <= 3 or i = 501 then 'tox' end, 'tier', 9));
   end loop;
-  -- Cent vitrines de trop dans le monde 1 (places 500 à 599) : la foule reste bornée.
   insert into public.vitrines (saison, monde, place, joueur, carte)
   select la_saison, 1, 499 + g, intrus, '{"name":"De trop"}' from generate_series(1, 100) g;
 
@@ -1501,6 +1496,69 @@ begin
     raise exception 'ECHEC : un visiteur se donne une place';
   exception when insufficient_privilege then null;
   end;
+end;
+$$;
+
+reset role;
+
+do $$
+declare
+  la_saison bigint;
+  joueurs uuid[];
+  invites uuid[];
+  onzieme uuid;
+  rendue integer;
+  foule jsonb;
+begin
+  insert into public.saisons (debut, graine) values ('2000-01-03', 7) returning id into la_saison;
+  select array_agg(gen_random_uuid()) into joueurs from generate_series(1, 501);
+  select array_agg(gen_random_uuid()) into invites from generate_series(1, 11);
+  insert into auth.users (id) select unnest(joueurs || invites);
+  onzieme := invites[11];
+
+  insert into public.places (joueur, saison, monde, place)
+  select invites[g], la_saison, 1, 499 + g from generate_series(1, 10) g;
+
+  for i in 1..500 loop
+    if public.prendre_place(la_saison, joueurs[i], 500) <> i - 1 then
+      raise exception 'ECHEC : avec dix invités, la place n° % n''est pas donnée dans l''ordre', i;
+    end if;
+  end loop;
+  rendue := public.prendre_place(la_saison, joueurs[501], 500);
+  if rendue <> 0 or public.monde_de(la_saison, joueurs[501]) <> 2 then
+    raise exception 'ECHEC : dix invités changent où va le 501e joueur (place %, monde %)',
+      rendue, public.monde_de(la_saison, joueurs[501]);
+  end if;
+  if (select count(*) from public.places p where p.saison = la_saison and p.monde = 1) <> 510
+    or (select max(p.place) from public.places p where p.saison = la_saison and p.monde = 1) <> 509
+  then
+    raise exception 'ECHEC : le monde 1 ne tient pas ses 500 places et ses dix places d''invités';
+  end if;
+
+  begin
+    insert into public.places (joueur, saison, monde, place) values (onzieme, la_saison, 1, 509);
+    raise exception 'ECHEC : un onzième invité prend la place du dixième';
+  exception when unique_violation then null;
+  end;
+
+  for i in 1..500 loop
+    perform public.montrer_vitrine(joueurs[i], la_saison, i - 1, '{"name":"Du monde"}');
+  end loop;
+  for i in 1..10 loop
+    perform public.montrer_vitrine(invites[i], la_saison, 499 + i,
+      jsonb_build_object('name', 'Invité ' || i));
+  end loop;
+  insert into public.vitrines (saison, monde, place, joueur, carte)
+  values (la_saison, 1, 510, onzieme, '{"name":"De trop"}');
+
+  foule := public.lire_foule_du_monde(la_saison, 1, 510, 5000) -> 'cards';
+  if jsonb_array_length(foule) <> 510 then
+    raise exception 'ECHEC : la foule d''un océan de 510 compte % vitrines', jsonb_array_length(foule);
+  end if;
+  if (select count(*) from jsonb_array_elements(foule) c where c ->> 'name' like 'Invité %') <> 10
+    or foule::text like '%De trop%' then
+    raise exception 'ECHEC : la foule perd un invité, ou montre une vitrine hors de l''océan';
+  end if;
 end;
 $$;
 
