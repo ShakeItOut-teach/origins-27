@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { LENS_IN_ORGANELLES } from "../cell/reach";
 import { SLIDE_SIZE } from "../game/slideLayout";
 import { MARK_PX } from "../game/slideMarks";
 import { declared } from "../game/sheetRules";
@@ -93,6 +94,10 @@ describe("la plaque libre (ADR 0182)", () => {
       "calc(100cqmin / var(--slide-size))",
     );
     expect(declared(slide, ".slide-field", "container-type")).toBe("size");
+    expect(LENS_IN_ORGANELLES).toBe(SLIDE_SIZE - 2);
+    expect(declared(slide, ".slide-field", "--slide-lens")).toBe(
+      "calc(100cqmin * (var(--slide-size) - 2) / var(--slide-size))",
+    );
     const where = ".slide-organelle, .slide-landing";
     const layer = sheet("SlideLayer.css");
     expect(declared(layer, where, "left")).toBe("calc(var(--x) * (100% - var(--slide-unit)))");
@@ -109,6 +114,10 @@ describe("la plaque libre (ADR 0182)", () => {
     expect(MARK_PX.queue).toBe(MARK_PX.icon + 2 * MARK_PX.edge);
     expect(MARK_PX.name).toBe(small + 2 * step + 2 * MARK_PX.edge);
     expect(MARK_PX.core).toBe(tokenPx("--touch") / 2);
+    const badge = sheet("WaitBadge.css");
+    expect(declared(badge, ".wait-badge", "height")).toBe(`${String(MARK_PX.badge)}px`);
+    expect(declared(badge, ".wait-badge", "min-width")).toBe(`${String(MARK_PX.badge)}px`);
+    expect(declared(TOKENS, ":root", "--line")).toMatch(new RegExp(`^${String(MARK_PX.edge)}px `));
     expect(MARK_PX.level).toEqual({
       right: step,
       bottom: tokenPx("--space-2"),
