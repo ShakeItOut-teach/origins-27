@@ -3,7 +3,7 @@ import type { UpdateTextKey } from "../fr/updates";
 
 export const enUpdates = {
   "update.strongerSooner":
-    "{organelle}: it can be built much sooner. More powerful daughter cells no longer wait for a date, only for your organelles, your resources and the time of their research.",
+    "{organelle}: it can be built much sooner. Your first more powerful daughter cells no longer wait for a date, only for your organelles, your resources and the time of their research.",
   "update.bigTroop":
     "{organelle}: pick a role, then a level, and the daughter cell shows in full size.",
   "update.readyBirths":
@@ -87,7 +87,7 @@ export const enUpdates = {
   "update.nucleusRotation":
     "{organelle}: to go up a level, it asks for other organelles at the right level. Its sheet says which are missing.",
   "update.rankResearch":
-    "More powerful daughter cells open level by level, through a research at the {organelle}, as soon as your organelles are high enough, without waiting for a date.",
+    "More powerful daughter cells open level by level, through a research at the {organelle}, as soon as your organelles are high enough.",
   "update.plasmidArrives":
     "New organelle: {organelle}. The higher its level, the cheaper a mutation.",
   "update.reticulumArrives":

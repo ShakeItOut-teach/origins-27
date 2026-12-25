@@ -89,6 +89,21 @@ describe("les notes de mise à jour (ADR 0100, point 8)", () => {
     }
   });
 
+  it("seules les premières cellules filles plus puissantes n'attendent pas de date (ADR 0200)", () => {
+    const later = BALANCE.troopRanks.filter(({ organelles }) =>
+      organelles.some((id) => ORGANELLES[id].tier > elementTier("rank2Troops")),
+    );
+    expect(later.map(({ rank }) => rank)).toEqual([3, 4]);
+    expect(fr["update.strongerSooner"]).toContain(
+      "Vos premières cellules filles plus puissantes n’attendent plus une date",
+    );
+    expect(en["update.strongerSooner"]).toContain(
+      "Your first more powerful daughter cells no longer wait for a date",
+    );
+    expect(fr["update.rankResearch"]).not.toMatch(/date/);
+    expect(en["update.rankResearch"]).not.toMatch(/date/);
+  });
+
   it("l'expérience gagnée contre une espèce humaine est dite comme un maximum (ADR 0173)", () => {
     expect(fr["update.heroHumans"]).toContain("jusqu’à {human} fois plus");
     expect(en["update.heroHumans"]).toContain("up to {human} times more");
