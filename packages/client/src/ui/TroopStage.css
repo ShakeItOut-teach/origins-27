@@ -159,7 +159,6 @@
   .troop-stage-name {
     height: 2em;
     font-size: var(--font-size-5);
-    line-height: 1;
   }
 
   .troop-stage-name[data-long] {

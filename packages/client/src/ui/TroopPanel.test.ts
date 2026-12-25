@@ -31,7 +31,7 @@ describe("clavier ouvert (ADR 0195, ADR 0196)", () => {
 
 describe("ce qu'on choisit (charte, § 3)", () => {
   it("se marque par son fond et l'accent, sans trait ni cadre (G-07, G-46, G-49)", () => {
-    expect(css).toContain('.army-level[aria-pressed="true"] {\n  background: var(--empty);');
+    expect(css).toContain('.army-level[aria-pressed="true"] {\n  background: var(--raised);');
     expect(rule('.army-role[aria-pressed="true"] .army-role-name')).toContain(
       "color: var(--accent);",
     );
@@ -84,7 +84,7 @@ describe("chaque feuille ne porte que son composant (F-08, F-09)", () => {
 
   it("tailles de texte et espacements : des jetons, jamais un chiffre écrit", () => {
     expect(css).not.toMatch(/font-size: \d/);
-    expect(css).not.toMatch(/(?:gap|padding|margin)[a-z-]*: [^;]*\b(?:[2-9]|\d{2,})px/);
+    expect(css).not.toMatch(/(?:gap|padding|margin)[a-z-]*: [^;]*\b[1-9]\d*px/);
     expect(css).not.toMatch(/#[0-9a-f]{3,6}|rgb/);
   });
 
@@ -95,8 +95,22 @@ describe("chaque feuille ne porte que son composant (F-08, F-09)", () => {
       expect(["1", "1.1", "1.35"]).toContain(height);
   });
 
+  it("une ligne seule est à 1, un nom sur deux lignes à l'interligne de son rang (G-42)", () => {
+    for (const selector of [".army-count", ".army-role .army-growing"])
+      expect(rule(selector), selector).toContain("line-height: 1;");
+    expect(rule(".army-role-name")).toContain("line-height: 1.35;");
+    expect(read("ArmyPicker")).not.toContain("line-height: 1.1;");
+    expect(rule(".troop-stage-name")).toContain("line-height: 1.1;");
+    expect(read("TroopStage")).not.toMatch(/line-height: 1;/);
+  });
+
+  it("l'étiquette d'un niveau garde la police et la graisse communes (G-06, G-41)", () => {
+    expect(rule(".army-level .troop-rank")).toContain("font-size: var(--font-size-1);");
+    expect(rule(".army-level .troop-rank")).not.toMatch(/font-family|font-weight/);
+  });
+
   it("une silhouette prend les tailles de la charte, sauf la grande troupe (G-05)", () => {
-    for (const [, width] of css.matchAll(/glyph \{[^}]*?\swidth: ([^;]+);/g))
+    for (const [, width] of css.matchAll(/(?:glyph|line-icon) \{[^}]*?\swidth: ([^;]+);/g))
       expect(["20px", "24px", "32px", "40px", "min(96cqw, 96cqh)"]).toContain(width);
   });
 

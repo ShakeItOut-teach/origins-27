@@ -43,7 +43,7 @@
 
 .army-role[aria-pressed="true"],
 .army-level[aria-pressed="true"] {
-  background: var(--empty);
+  background: var(--raised);
 }
 
 .army-role:active,
@@ -93,6 +93,7 @@
   font-size: var(--font-size-3);
   font-weight: 500;
   font-variant-numeric: tabular-nums;
+  line-height: 1;
 }
 
 .army-role .army-count[data-long] {
@@ -111,13 +112,13 @@
   position: absolute;
   top: 0;
   right: var(--space-1);
-  line-height: 1.1;
+  line-height: 1;
 }
 
 .army-role-name {
   color: var(--text-soft);
   font-size: var(--font-size-2);
-  line-height: 1.1;
+  line-height: 1.35;
   text-align: center;
 }
 
@@ -129,9 +130,7 @@
 .army-level .troop-rank {
   padding: 0 var(--space-2);
   border: 0;
-  font-family: var(--font-text);
   font-size: var(--font-size-1);
-  font-weight: 600;
   line-height: 1.35;
 }
 
@@ -189,7 +188,6 @@
 
 .army-roles[data-many] .army-count {
   font-size: var(--font-size-2);
-  line-height: 1.1;
 }
 
 .army-roles[data-many] .army-role-name {

@@ -125,12 +125,7 @@
   }
 
   .troop-tray-price .troop-figure {
-    gap: 1px;
-  }
-
-  .troop-tray-price .line-icon {
-    width: 16px;
-    height: 16px;
+    gap: 0;
   }
 
   .troop-tray-go {
