@@ -17,7 +17,13 @@ import {
 } from "../game/nucleusMenu";
 import type { MenuEntry, OpenMenu, SlidePanel } from "../game/nucleusMenu";
 import { useKeptOpen } from "../game/keptOpen";
-import { ARRANGE_OPENS_WITH, TABLE_OPENS_WITH, cellParts, tipPending } from "../game/slideLook";
+import {
+  ARRANGE_OPENS_WITH,
+  TABLE_OPENS_WITH,
+  cellParts,
+  stainOf,
+  tipPending,
+} from "../game/slideLook";
 import { cellSlots } from "../game/cellSlots";
 import { AimedSlot } from "../game/aimedSlot";
 import { canStep, nextStep } from "../game/slideSteps";
@@ -105,6 +111,7 @@ export function CellStage(props: Props) {
         <AimedSlot value={step?.id ?? null}>
           <div
             className={`cell-stage ${away.className}`.trim()}
+            style={stainOf(look.stain)}
             data-testid="cell-stage"
             {...away.data}
           >

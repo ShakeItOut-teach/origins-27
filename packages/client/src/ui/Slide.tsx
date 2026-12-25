@@ -15,7 +15,7 @@ import { isVisible } from "../game/unlock";
 import { flagLook } from "../game/flagLook";
 import { noteGesture } from "../game/gestures";
 import type { SlideLook } from "../game/slideLook";
-import { ARRANGE_OPENS_WITH, stainOf } from "../game/slideLook";
+import { ARRANGE_OPENS_WITH } from "../game/slideLook";
 import { PigmentPicker } from "./PigmentPicker";
 import { SlideLayer, SlideTools } from "./SlideParts";
 import "./Slide.css";
@@ -69,7 +69,6 @@ export function Slide(props: Props) {
       <section
         className={`slide ${away.className}`.trim()}
         {...away.data}
-        style={stainOf(look.stain)}
         aria-label={t("slide.label")}
         data-testid="slide"
       >

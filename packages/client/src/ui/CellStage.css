@@ -20,17 +20,12 @@
   display: contents;
 }
 
-.cell-stage:not(.is-away)::before,
-.slide:not(.is-away)::before {
+.cell-stage:not(.is-away)::before {
   content: "";
   position: absolute;
   inset: 0 calc(-1 * var(--page-side, 0px));
-  background: var(--slide-water);
+  background: linear-gradient(var(--slide-stain), var(--slide-stain)), var(--slide-water);
   pointer-events: none;
-}
-
-.slide:not(.is-away)::before {
-  background: var(--slide-stain, var(--slide-plain));
 }
 
 /* L'échelle de la cellule, dans sa légende (ADR 0150, 0151) : un trait et sa longueur. */

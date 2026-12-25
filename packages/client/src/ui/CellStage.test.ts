@@ -3,7 +3,12 @@ import type { PlayerState } from "@o27/core";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { SLIDE_TIP_KEY } from "../game/slideLook";
+import {
+  CELL_VIEW_KEY,
+  SLIDE_LOOK_DEFAULT,
+  SLIDE_LOOK_KEY,
+  SLIDE_TIP_KEY,
+} from "../game/slideLook";
 import { declared } from "../game/sheetRules";
 import { CellStage } from "./CellStage";
 import { MomentNotes } from "./MomentNotes";
@@ -58,16 +63,32 @@ describe("la page de la Cellule tient dans l'écran, à tout palier (ADR 0149)",
 
   it("l'eau va d'un bord à l'autre, sur la lame comme sur le tableau (ADR 0179)", () => {
     const water = (name: string): string | null =>
-      declared(
-        file("./CellStage.css"),
-        ".cell-stage:not(.is-away)::before, .slide:not(.is-away)::before",
-        name,
-      );
+      declared(file("./CellStage.css"), ".cell-stage:not(.is-away)::before", name);
     expect(water("position")).toBe("absolute");
     expect(water("inset")).toBe("0 calc(-1 * var(--page-side, 0px))");
-    expect(water("background")).toBe("var(--slide-water)");
+    expect(water("background")).toContain("var(--slide-water)");
     expect(water("pointer-events")).toBe("none");
     expect(declared(file("./CellStage.css"), ".cell-stage", "width")).toBe("100%");
+  });
+
+  it("le fond choisi teinte l'eau de la même façon sur la lame et derrière le tableau (ADR 0179)", () => {
+    for (const view of ["world", "table"]) {
+      vi.stubGlobal("window", {
+        localStorage: device({
+          [CELL_VIEW_KEY]: view,
+          [SLIDE_LOOK_KEY]: JSON.stringify({ ...SLIDE_LOOK_DEFAULT, stain: "gram" }),
+        }),
+      });
+      const [own = ""] = /^<div[^>]*>/.exec(stage(player(9))) ?? [];
+      expect(own, view).toContain('data-testid="cell-stage"');
+      expect(own, view).toContain("--slide-stain:var(--slide-gram)");
+    }
+    vi.unstubAllGlobals();
+    const sheet = file("./CellStage.css");
+    expect(declared(sheet, ".cell-stage:not(.is-away)::before", "background")).toBe(
+      "linear-gradient(var(--slide-stain), var(--slide-stain)), var(--slide-water)",
+    );
+    expect(sheet).not.toContain(".slide:not(.is-away)::before");
   });
 
   it("la plaque prend toute la place entre son nom et la rangée du bas, sans rester carrée (ADR 0179)", () => {
