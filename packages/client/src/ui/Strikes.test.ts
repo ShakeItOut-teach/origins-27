@@ -91,7 +91,7 @@ describe("frapper pendant un combat, à plusieurs sorties", () => {
     expect(html(alone)).toMatch(/data-testid="strike-raid".*Votre groupe attaque [^{}<]+ · 7 s</);
   });
 
-  it("un invité dont la vitrine a disparu : « quelqu'un », jamais un blanc", () => {
+  it("un invité dont la vitrine a disparu : « un rival », jamais un blanc", () => {
     const state = together();
     const sorties = state.sorties
       .filter((out) => out.type === "raid")

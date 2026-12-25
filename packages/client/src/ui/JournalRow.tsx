@@ -1,9 +1,8 @@
-import { rivalName } from "@o27/core";
 import type { PlayerState, Report } from "@o27/core";
 import type { TextKey } from "@o27/data";
 import { foeOf } from "../game/journal";
 import { reportAgo, reportGains, reportHead, turnbackFact } from "../game/reportFacts";
-import { isFight } from "../game/reportText";
+import { isFight, rivalOrUnknown } from "../game/reportText";
 import { spyFacts } from "../game/spyText";
 import { battleFoe } from "../game/battleFoe";
 import { translate, fillText } from "../game/text";
@@ -96,7 +95,7 @@ export function JournalRow({ state, lang, report, fresh = false, onRead, onFoe }
           }}
         >
           {fillText(t("reports.foeOnly"), {
-            name: rivalName(state, rival) || t("reports.someone"),
+            name: rivalOrUnknown(lang, state, rival, "inSentence"),
           })}
         </button>
       )}
