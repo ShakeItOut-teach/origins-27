@@ -20,6 +20,7 @@ import {
 } from "./ids";
 import { HERO_IDS, HERO_SLOTS, HEROES } from "./heroes";
 import { PIGMENT_IDS } from "./pigments";
+import { PortraitOrderSchema } from "./portrait";
 import { PartySchema } from "./party";
 
 const RIVAL_ID = /^(r:-?\d{1,6}:-?\d{1,6}|o:\d{1,4})$/;
@@ -141,6 +142,7 @@ export const OrderSchema = z.discriminatedUnion("type", [
   z.strictObject({ type: z.literal("claimTutorial"), tutorial: z.enum(TUTORIAL_IDS) }),
   /** Donner à sa cellule la teinte d'un pigment, gratuitement et quand on veut (ADR 0075). */
   z.strictObject({ type: z.literal("choosePigment"), pigment: z.enum(PIGMENT_IDS) }),
+  PortraitOrderSchema,
   /** Recherche militaire : prendre le niveau suivant d'un pouvoir. */
   z.strictObject({ type: z.literal("drill"), power: z.enum(DRILL_IDS) }),
   /** Rechercher au Réticulum le rang suivant des cellules filles (lot 3, ADR 0104). */

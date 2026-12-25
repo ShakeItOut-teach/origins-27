@@ -24,6 +24,7 @@ import { readCounts } from "./save-guards";
 import { readIncoming, writeIncoming } from "./save-incoming";
 import { readPresenceOrganelles } from "./save-organelles";
 import { readHeroes, writeHeroes } from "./save-heroes";
+import { readPortrait, writePortrait } from "./save-portrait";
 import { readRanks, writeRanks } from "./save-ranks";
 import type {
   CellMove,
@@ -92,6 +93,8 @@ type Extras = Pick<
   | "chests"
   | "tutorialRewards"
   | "pigment"
+  | "portrait"
+  | "apexTitle"
   | "beatenRivals"
   | "undo"
   | "presence"
@@ -121,6 +124,7 @@ export function writeExtras(state: PlayerState): Partial<Extras> {
     ...writeIncoming(state),
     ...writeRanks(state),
     ...writeHeroes(state),
+    ...writePortrait(state),
   };
 }
 
@@ -153,6 +157,7 @@ export function readExtras(raw: Readonly<Record<string, unknown>>): Extras {
     incoming: readIncoming(raw),
     ...readRanks(raw),
     ...readHeroes(raw),
+    ...readPortrait(raw),
   };
 }
 

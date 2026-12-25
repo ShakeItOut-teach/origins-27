@@ -12,6 +12,7 @@ export type { Rng } from "./rng";
 export { MICRO, DAY_MS } from "./types";
 export type {
   Alliance,
+  ApexTitle,
   Battle,
   BattleLine,
   BattleLineKey,
@@ -275,6 +276,7 @@ export {
   troopPower,
 } from "./power";
 export type { RankRow, Ranking } from "./power";
+export { shownPortrait, withApexTitle } from "./portrait";
 export { evaluateTier, orderTier, seasonDay, seasonEndOf, seasonEndsAt } from "./unlock";
 export { familyGenes, hasLineage } from "./genes";
 export { evolutionBonus, evolutionLevels, evolutionPercent, researchOffer } from "./evolutions";
