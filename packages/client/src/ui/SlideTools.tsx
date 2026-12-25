@@ -45,6 +45,7 @@ export function SlideTools(props: Props) {
   const { lang, look, panel, picked, onLook, onClose, Picker } = props;
   const t = (key: TextKey): string => translate(lang, key);
   const closeLabel = t("action.close");
+  const chosen = panel === "colors" ? picked : null;
   return (
     <Dialog
       veilClassName="veil veil-bottom slide-tools-veil"
@@ -59,32 +60,34 @@ export function SlideTools(props: Props) {
         <>
           <div className="slide-tools-head">
             <p className="slide-hint" id={titleId} role="status">
-              {t(panel === "stain" ? "slide.stainTitle" : "slide.colors.hint")}
+              {chosen === null
+                ? t(panel === "stain" ? "slide.stainTitle" : "slide.colors.hint")
+                : fillText(t("slide.colorOf"), { o: t(`organelle.${chosen}.name`) })}
             </p>
-            <GlyphClose label={closeLabel} onClose={onClose} />
-          </div>
-          {panel === "colors" && picked !== null && (
-            <div className="slide-panel">
-              <Picker
-                lang={lang}
-                title={fillText(t("slide.colorOf"), { o: t(`organelle.${picked}.name`) })}
-                picked={look.wash[picked] ?? null}
-                onPick={(pigment) => {
-                  onLook(withWash(look, picked, pigment));
-                }}
-              />
+            {chosen !== null && (
               <button
                 type="button"
                 className="link-button"
-                aria-pressed={look.wash[picked] === undefined}
+                aria-pressed={look.wash[chosen] === undefined}
                 data-testid="slide-color-original"
                 onClick={() => {
-                  onLook(withWash(look, picked, null));
+                  onLook(withWash(look, chosen, null));
                 }}
               >
                 {t("slide.colorOriginal")}
               </button>
-            </div>
+            )}
+            <GlyphClose label={closeLabel} onClose={onClose} />
+          </div>
+          {chosen !== null && (
+            <Picker
+              lang={lang}
+              labelledBy={titleId}
+              picked={look.wash[chosen] ?? null}
+              onPick={(pigment) => {
+                onLook(withWash(look, chosen, pigment));
+              }}
+            />
           )}
           {panel === "stain" && (
             <div className="slide-panel" role="group" aria-label={t("slide.stainTitle")}>

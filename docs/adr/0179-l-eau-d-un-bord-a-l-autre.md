@@ -134,3 +134,7 @@ alors 47 px.
 3. Le prochain pas en rond sous 660 px de haut ou sous 371 px de large (§ 4).
 4. Les plafonds de l'ordinateur : 96 px par organite, 768 px pour la plaque (§ 3).
 5. Le minuteur à 13 px (§ 3).
+6. Sous 660 px de haut, il ne reste que 60 px sous la plaque, moins qu'une croix et une rangée de
+   pastilles : la fiche des couleurs, une fois un organite choisi, cache le bas des organites de la
+   rangée du bas. Mesuré : 45 px sur 47 à 320 × 568, 41 px sur 57 à 360 × 640. À partir de 660 px de
+   haut, tablette et ordinateur compris, elle n'en cache rien. Le régler demande un autre dessin.

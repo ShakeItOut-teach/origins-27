@@ -397,6 +397,11 @@ geste et de l'écrire dans la charte comme une règle. » :
       l'écran (`.sheet`), juste au-dessus des onglets, par-dessus la légende, le prochain pas et
       la file (`ui/SlideTools.tsx`, `ui/SlideTools.css`, couche du voile, `--layer-veil`). Son voile
       ne voile rien : la lame reste visible, et le choix s'y voit en direct.
+    - Depuis l'ADR 0179 (25/12/2026), l'eau descend plus bas : la fiche des couleurs se serre à
+      105 px, organite choisi ou non, dans les 108 px gardés sous la plaque. Une ligne de 44 px (« La
+      couleur de … », « D'origine », la croix), puis les six pastilles, dont la prise n'a plus son nom
+      écrit dessous (il reste dit à voix haute). Sous 660 px de haut, la place gardée n'est que de
+      60 px : ce qui reste caché est mesuré dans l'ADR 0179, « À confirmer ».
     - Elle passe par le seul dialogue du jeu (F-12, `ui/Dialog.tsx`) : la phrase la nomme, le focus
       va à sa croix à l'ouverture (`ui/Dialog.tsx`, `holdDialog` de `game/dialogFocus.ts`), Échap et
       la croix la ferment, et le focus revient au noyau. Pour le fond, elle est modale : toucher à

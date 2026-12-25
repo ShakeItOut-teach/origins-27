@@ -4,10 +4,13 @@ import { describe, expect, it } from "vitest";
 import { declared, spaced } from "../game/sheetRules";
 import { SLIDE_LOOK_DEFAULT } from "../game/slideLook";
 import type { SlidePanel } from "../game/nucleusMenu";
+import type { Movable } from "../game/slidePlace";
+import { readTokens } from "../game/tokenSheet.fixture";
 import { PigmentPicker } from "./PigmentPicker";
 import { SlideTools as SlideToolsOnDemand } from "./SlideParts";
 import { SlideTools } from "./SlideTools";
 
+const TOKENS = readTokens();
 const noop = (): void => undefined;
 const disk = (
   globalThis as unknown as {
@@ -28,13 +31,13 @@ const paddingBottom = (css: string, selector: string): string | null => {
   return short[short.length >= 3 ? 2 : 0] ?? null;
 };
 
-const render = (panel: SlidePanel): string =>
+const render = (panel: SlidePanel, picked: Movable | null = null): string =>
   renderToStaticMarkup(
     createElement(SlideTools, {
       lang: "fr",
       look: SLIDE_LOOK_DEFAULT,
       panel,
-      picked: null,
+      picked,
       onLook: noop,
       onClose: noop,
       Picker: PigmentPicker,
@@ -84,6 +87,54 @@ describe("les réglages de la lame", () => {
     const colors = render("colors");
     expect(colors).not.toContain("aria-modal");
     expect(colors).not.toContain("dialog-backdrop");
+  });
+
+  it("les couleurs, un organite choisi : son nom en titre, « D'origine », la croix, puis les six pastilles", () => {
+    const html = render("colors", "ribosome");
+    expect(html).not.toContain("Touchez un organite");
+    expect(html.replace(/<[^>]*>/g, "|").replace(/\|+/g, "|")).toBe(
+      "|La couleur de Réticulum lisse|D’origine|",
+    );
+    const id = /aria-labelledby="([^"]+)"/.exec(html)?.[1] ?? "";
+    expect(html).toContain(`role="group" aria-labelledby="${id}"`);
+    expect(html.match(/data-testid="pigment-/g)).toHaveLength(6);
+  });
+
+  it("la fiche des couleurs tient dans la place gardée sous la plaque : l'organite du bas reste à voir et à toucher (ADR 0152, décision 16)", () => {
+    const px = (value: string | null | undefined): number => {
+      const token = /var\((--[\w-]+)\)/.exec(value ?? "")?.[1];
+      const found = token === undefined ? (value ?? "") : TOKENS.value(token);
+      return Number.parseFloat(found);
+    };
+    const tools = sheet("SlideTools.css");
+    const stage = sheet("CellStage.css");
+    const pigments = sheet("PigmentPicker.css");
+    const kept =
+      px(declared(stage, ".cell-foot", "height")) +
+      2 * px(declared(stage, ".cell-foot", "margin-block")) +
+      px(declared(stage, ".cell-more", "height")) +
+      px(declared(stage, ".cell-more", "margin-bottom"));
+    const own = spaced(declared(tools, ".sheet.slide-tools", "padding") ?? "");
+    const fiche =
+      1 +
+      px(own[0]) +
+      px(declared(sheet("GlyphClose.css"), ".glyph-close", "height")) +
+      px(declared(tools, ".sheet.slide-tools", "gap")) +
+      px(declared(pigments, ".pigments-dot", "height")) +
+      2 * px(declared(pigments, ".pigments-row", "padding")) +
+      px(own[2] ?? own[0]);
+    expect(kept).toBe(108);
+    expect(fiche).toBeLessThanOrEqual(kept);
+    expect(declared(tools, ".slide-tools-head .link-button", "min-height")).toBe("44px");
+    expect(declared(tools, ".slide-tools .pigments-dot", "display")).toBe("block");
+  });
+
+  it("à 320 px de large, les six pastilles et la croix tiennent dans la fiche", () => {
+    const [, narrow = ""] = sheet("SlideTools.css").split("@media (max-width: 359px)");
+    expect(declared(narrow, ".slide-tools .pigments-row", "gap")).toBe("var(--space-1)");
+    expect(declared(narrow, ".slide-tools .pigments-row", "padding-inline")).toBe("0");
+    const row = 6 * 44 + 5 * TOKENS.seconds("--space-1");
+    expect(row).toBeLessThanOrEqual(320 - 2 - 2 * TOKENS.seconds("--space-4"));
   });
 
   it("le voile ne cache ni ne pousse la lame : transparent, au-dessus des onglets, à la couche des fiches (F-08, ADR 0149)", () => {
