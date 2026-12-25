@@ -3,25 +3,20 @@ import { useId, useState } from "react";
 import { PANEL_TITLE } from "../game/accountPanels";
 import type { AccountPanel } from "../game/accountPanels";
 import type { Account } from "../game/api";
-import { cheatWaiting } from "../game/cheat";
-import type { CheatWaiting } from "../game/cheat";
 import type { Community } from "../game/community";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
-import { openUpdates } from "../game/updates";
 import { useGuardViews } from "../game/useGuardViews";
 import type { Installer } from "../game/visit";
 import { AccountLink } from "./AccountLink";
-import { CountDot } from "./CountDot";
 import { DeletePanel } from "./DeletePanel";
 import { Dialog } from "./Dialog";
-import { InstallEntry } from "./InstallEntry";
 import { LegalPanel } from "./LegalPanel";
-import { NotifyEntry, NotifyPanel } from "./NotifyPanel";
-import { SettingsEntries } from "./SettingsEntries";
+import { NotifyPanel } from "./NotifyPanel";
+import { SettingsMenu } from "./SettingsMenu";
 import { SoundPanel } from "./SoundPanel";
 import { UpdatesPanel } from "./UpdatesPanel";
-import { ZoomEntry, ZoomPanel } from "./ZoomPanel";
+import { ZoomPanel } from "./ZoomPanel";
 import { CheatPanel, FeedbackPanel, StatsPanel } from "./OnDemandViews";
 import { GlyphClose } from "./GlyphClose";
 import { GoMark } from "./GoMark";
@@ -75,31 +70,6 @@ export function AccountSheet(props: Props) {
   const [busy, setBusy] = useState(false);
   const { stats, cheat, decide } = useGuardViews(community);
 
-  /**
-   * Une entrée du menu ; `waiting` y met un point rouge qui compte, et le dit dans son nom ;
-   * `open` remplace l'ouverture ordinaire (pour compter un geste, par exemple).
-   */
-  const entry = (
-    target: AccountPanel,
-    label: TextKey,
-    waiting?: CheatWaiting,
-    open?: () => void,
-  ) => (
-    <button
-      type="button"
-      className="menu-entry"
-      data-testid={`menu-${target}`}
-      aria-label={waiting?.name}
-      onClick={() => {
-        if (open === undefined) setPanel(target);
-        else open();
-      }}
-    >
-      {t(label)} <CountDot count={waiting?.count} lang={lang} testId={`menu-${target}-count`} />
-      <GoMark />
-    </button>
-  );
-
   return (
     <Dialog
       veilClassName="veil veil-bottom"
@@ -138,25 +108,11 @@ export function AccountSheet(props: Props) {
       />
 
       {panel === "home" && (
-        <nav className="menu" data-testid="menu">
-          <SettingsEntries
-            lang={lang}
-            onSwitchLang={onSwitchLang}
-            {...(onWords === undefined ? {} : { onWords })}
-          />
-          {entry("updates", "menu.updates", undefined, () => {
-            openUpdates(setPanel);
-          })}
-          {entry("sound", "menu.sound")}
-          <ZoomEntry lang={lang} onOpen={setPanel} />
-          <NotifyEntry lang={lang} tier={tier} community={community} onOpen={setPanel} />
-          {community !== null && entry("feedback", "menu.feedback")}
-          <InstallEntry installer={installer} lang={lang} />
-          {entry("legal", "menu.legal")}
-          {stats !== null && entry("stats", "menu.stats")}
-          {cheat !== null && entry("cheat", "menu.cheat", cheatWaiting(cheat, lang))}
-          {community !== null && entry("delete", "menu.delete")}
-        </nav>
+        <SettingsMenu
+          {...{ community, installer, lang, tier, onSwitchLang, onWords }}
+          guard={{ stats, cheat }}
+          onPanel={setPanel}
+        />
       )}
 
       {panel === "feedback" && community !== null && (
