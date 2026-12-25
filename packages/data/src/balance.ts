@@ -215,9 +215,9 @@ export const BALANCE: Balance = BalanceSchema.parse({
     epochHours: 12,
     energy: 2,
     levels: [
-      { power: 30, proteins: 60 },
-      { power: 80, proteins: 175 },
-      { power: 180, proteins: 440 },
+      { power: 30, proteins: 72 },
+      { power: 80, proteins: 210 },
+      { power: 180, proteins: 528 },
     ],
   },
   events: EVENTS,
