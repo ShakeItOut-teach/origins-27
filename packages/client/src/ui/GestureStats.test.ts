@@ -1,4 +1,4 @@
-import { fr } from "@o27/data";
+import { en, fr } from "@o27/data";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
@@ -25,6 +25,13 @@ describe("les photos de profil sur l'écran du gardien (ADR 0187)", () => {
     ] as const) {
       const from = html.slice(html.indexOf(`data-testid="${list}"`));
       expect(from.slice(0, from.indexOf("</section>"))).toContain(name);
+    }
+  });
+
+  it("chaque liste dit sa période de 30 jours, dans les deux langues", () => {
+    for (const list of ["figures", "waters", "outlines"] as const) {
+      expect(fr[`stats.portrait.${list}`]).toContain("(30 jours)");
+      expect(en[`stats.portrait.${list}`]).toContain("(30 days)");
     }
   });
 

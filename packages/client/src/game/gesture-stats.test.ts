@@ -72,7 +72,7 @@ describe("les gestes sur l'écran du gardien", () => {
   it("ne montre rien quand le serveur n'a rien donné", () => {
     expect(readGestures(null)).toBeNull();
     expect(readGestures([])).toEqual({
-      portrait: { figures: [], waters: [], outlines: [] },
+      counts: new Map(),
       tabs: [],
       rubrics: [],
       tutorials: [],

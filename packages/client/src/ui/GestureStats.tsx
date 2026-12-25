@@ -1,6 +1,7 @@
 import type { TextKey } from "@o27/data";
 import { gestureShare } from "../game/gesture-stats";
 import type { GestureStats, GestureTotal, TutorialTotal } from "../game/gesture-stats";
+import { portraitTotals } from "../game/portrait-stats";
 import { fillText } from "../game/text";
 
 /** Chaque tuto : commencé, fini, passé (ADR 0068). */
@@ -61,6 +62,7 @@ export function GestureStatsList({
         </ul>
       </section>
     );
+  const { figures, waters, outlines } = portraitTotals(gestures.counts);
   return (
     <>
       {block("stats.gestures.tabs", gestures.tabs, "stats-tabs")}
@@ -68,9 +70,9 @@ export function GestureStatsList({
       <TutorialStatsList t={t} tutorials={gestures.tutorials} />
       {block("stats.tutorials.timing", gestures.tutorialTiming, "stats-tutorial-timing")}
       {block("stats.help.title", gestures.help, "stats-help")}
-      {block("stats.portrait.figures", gestures.portrait.figures, "stats-figures")}
-      {block("stats.portrait.waters", gestures.portrait.waters, "stats-waters")}
-      {block("stats.portrait.outlines", gestures.portrait.outlines, "stats-outlines")}
+      {block("stats.portrait.figures", figures, "stats-figures")}
+      {block("stats.portrait.waters", waters, "stats-waters")}
+      {block("stats.portrait.outlines", outlines, "stats-outlines")}
       {block("stats.gestures.others", gestures.others, "stats-gestures")}
     </>
   );

@@ -2,6 +2,7 @@ import { FIGURE_IDS, OUTLINE_IDS, WATER_IDS, fr, portraitGestures } from "@o27/d
 import type { Portrait } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { gestureShare, readGestures } from "./gesture-stats";
+import { portraitTotals } from "./portrait-stats";
 
 const row = (geste: string, nombre: number) => ({ jour: "2027-01-04", palier: 0, geste, nombre });
 const PLAIN: Portrait = { figure: "cell", water: "night", outline: "membrane" };
@@ -18,7 +19,7 @@ describe("les photos de profil, sur l'écran du gardien (C-17, ADR 0187)", () =>
       row("goTo", 9),
     ]);
     if (stats === null) throw new Error("gestes attendus");
-    const { figures, waters, outlines } = stats.portrait;
+    const { figures, waters, outlines } = portraitTotals(stats.counts);
     expect(figures.map((total) => [total.label, gestureShare(total, figures)])).toEqual([
       ["hero.heros-ammonite.name", 50],
       ["portrait.cell", 25],
@@ -38,7 +39,7 @@ describe("les photos de profil, sur l'écran du gardien (C-17, ADR 0187)", () =>
     const names = [...new Set(every.flatMap(portraitGestures))];
     const stats = readGestures([...names, "figureLicorne"].map((name) => row(name, 1)));
     if (stats === null) throw new Error("gestes attendus");
-    const { figures, waters, outlines } = stats.portrait;
+    const { figures, waters, outlines } = portraitTotals(stats.counts);
     const shown = [...figures, ...waters, ...outlines];
     expect(shown.map((total) => total.gesture).sort()).toEqual([...names].sort());
     expect(new Set(figures.map((total) => fr[total.label])).size).toBe(FIGURE_IDS.length);

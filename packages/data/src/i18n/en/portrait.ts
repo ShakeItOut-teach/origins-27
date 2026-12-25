@@ -7,7 +7,7 @@ export const enPortrait = {
   "portrait.cilia": "Cilia",
   "portrait.cuirass": "Cuirass",
   "portrait.ferns": "Ferns",
-  "stats.portrait.figures": "Profile pictures: figure chosen",
-  "stats.portrait.waters": "Profile pictures: water chosen",
-  "stats.portrait.outlines": "Profile pictures: outline chosen",
+  "stats.portrait.figures": "Profile pictures: figure chosen (30 days)",
+  "stats.portrait.waters": "Profile pictures: water chosen (30 days)",
+  "stats.portrait.outlines": "Profile pictures: outline chosen (30 days)",
 } as const satisfies Record<keyof typeof frPortrait, string>;
