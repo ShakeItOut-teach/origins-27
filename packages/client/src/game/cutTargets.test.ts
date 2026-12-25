@@ -18,6 +18,7 @@ import { cutTrips } from "./cutTrips";
 import { SHOW_ALL } from "./mapFilter";
 import { beingTarget, oceanBeings } from "./mapBeings";
 import { oceanCrowd } from "./oceanScene";
+import { playerLook } from "./playerLook";
 import { sent } from "./sorties.fixture";
 
 // Les vraies offres du moteur, comptées : une fiche ne calcule que la sienne (F-16).
@@ -37,7 +38,22 @@ const WORLD = { prey: true, world: true, predators: true };
 const everyTarget = (state: PlayerState): CutTarget[] =>
   oceanBeings(state, WORLD, SHOW_ALL).map((being) => beingTarget(state, being));
 
+const disk = (
+  globalThis as unknown as {
+    process: {
+      getBuiltinModule: (name: "node:fs") => { existsSync: (path: URL) => boolean };
+    };
+  }
+).process.getBuiltinModule("node:fs");
+
 describe("les cibles de la carte", () => {
+  it("les gravures que le site d'avant demande encore sont servies (C-16)", () => {
+    for (const name of ["rival-a", "rival-b"])
+      expect(disk.existsSync(new URL(`../../public/monde/${name}.webp`, import.meta.url))).toBe(
+        true,
+      );
+  });
+
   it("avant l'océan, il n'y a que la goutte : des lieux et des proies, tous du monde", () => {
     const targets = cutTargets(ocean, DROP);
     expect(targets.length).toBeGreaterThan(0);
@@ -63,9 +79,10 @@ describe("les cibles de la carte", () => {
     );
   });
 
-  it("chaque cible a sa gravure et un nom", () => {
+  it("chaque cible a sa gravure ou son portrait, et un nom", () => {
     for (const target of cutTargets(ocean, WORLD)) {
-      expect(target.art).toMatch(/^\/monde\/[a-zA-Z0-9-]+\.webp$/);
+      if (target.kind === "rival") expect(target.art).toEqual(playerLook(ocean, target.id));
+      else expect(target.art).toMatch(/^\/monde\/[a-zA-Z0-9-]+\.webp$/);
       expect(targetName(target, "fr").length).toBeGreaterThan(0);
     }
   });

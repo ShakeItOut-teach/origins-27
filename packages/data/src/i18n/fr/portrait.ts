@@ -14,6 +14,7 @@ export const frPortrait = {
   "portrait.path.hero": "Aller aux coffres",
   "portrait.path.repelled": "Aller à la défense",
   "portrait.lost": "Ce choix n’a pas été gardé. Touchez-le à nouveau.",
+  "portrait.cell": "Sa cellule",
   "portrait.night": "Nuit",
   "portrait.membrane": "Membrane",
   "portrait.cilia": "Cils",

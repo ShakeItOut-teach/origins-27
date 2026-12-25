@@ -29,4 +29,16 @@ describe("la case marquée", () => {
     expect(html).toContain('data-testid="cut-mark"');
     expect(html).toContain("12\u00a0E");
   });
+
+  it("touchable ou non, c'est la marque elle-même qui porte sa case, sans rien autour (F-16)", () => {
+    for (const [tag, html] of [
+      ["span", marks(null)],
+      ["button", marks(() => undefined)],
+    ] as const) {
+      const root = /^<[^>]*>/.exec(html)?.[0] ?? "";
+      expect(root).toMatch(new RegExp(`^<${tag} `));
+      expect(root).toContain('style="--x:12;--y:-40"');
+      expect(root).toContain('data-testid="cut-mark"');
+    }
+  });
 });

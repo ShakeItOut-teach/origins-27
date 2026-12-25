@@ -180,7 +180,7 @@ export {
 export { WORLD_PLACES, slotOf } from "./places";
 export { arrivalBeside, friendCell, friendPlaces, welcomeInvitee } from "./friend-places";
 export type { FriendPlaces } from "./friend-places";
-export { seenOrganisms } from "./seen-organisms";
+export { seenOrganism, seenOrganisms } from "./seen-organisms";
 export type { MigrateRefusal, MoveContext, MoveOffer, MoveRefusal } from "./moves";
 export {
   drawnFromLoot,

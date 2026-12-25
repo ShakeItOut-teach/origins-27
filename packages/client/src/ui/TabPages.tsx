@@ -24,6 +24,7 @@ import {
   HeroesView,
   JournalSheet,
   MuseumSheet,
+  RankingSheet,
   ResearchView,
   RivalsView,
 } from "./OnDemandViews";
@@ -31,7 +32,6 @@ import { EdgeTabs } from "./EdgeTabs";
 import { PageHead } from "./PageHead";
 import { PageTabs } from "./PageTabs";
 import { ALLIANCE_ICONS } from "../game/pageIcons";
-import { RankingSheet } from "./RankingSheet";
 import { useRememberedScroll } from "../game/placeScroll";
 import { SpeciesSheet } from "./SeasonSheets";
 

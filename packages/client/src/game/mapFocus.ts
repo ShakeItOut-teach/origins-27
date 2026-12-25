@@ -10,6 +10,7 @@ type Listener = () => void;
 export interface FocusRequest {
   readonly spot: Spot;
   readonly marked: boolean;
+  readonly id?: string;
 }
 
 let focus: FocusRequest | null = null;
@@ -29,8 +30,8 @@ export function onMapFocusRequest(listener: Listener): () => void {
 }
 
 /** Demande à la carte de l'océan de montrer cette case, marquée. */
-export function requestMapFocus(spot: Spot): void {
-  ask({ spot, marked: true });
+export function requestMapFocus(spot: Spot, id?: string): void {
+  ask({ spot, marked: true, ...(id === undefined ? {} : { id }) });
 }
 
 /**
@@ -71,12 +72,15 @@ export function useMapTabOnFocus(go: (tab: "map", rubric: "chart") => void): voi
   useEffect(() => onMapFocusRequest(mapTabOnFocus(go)), [go]);
 }
 
-export function useFocusSpot(shown: (spot: Spot, marked: boolean) => void, hidden = false): void {
+export function useFocusSpot(
+  shown: (spot: Spot, marked: boolean, id?: string) => void,
+  hidden = false,
+): void {
   useLayoutEffect(() => {
     if (hidden) return;
     const take = (): void => {
       const taken = takeFreshFocus();
-      if (taken !== null) shown(taken.spot, taken.marked);
+      if (taken !== null) shown(taken.spot, taken.marked, taken.id);
     };
     take();
     return onMapFocusRequest(take);

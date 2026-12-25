@@ -176,27 +176,3 @@
   color: var(--accent);
   font: 500 var(--font-size-1) var(--font-number);
 }
-
-.cut-cell {
-  position: relative;
-  border-radius: 50%;
-  background: var(--slide-water);
-}
-
-.cut-cell::before,
-.cut-cell::after {
-  content: "";
-  position: absolute;
-  border-radius: 50%;
-}
-
-.cut-cell::before {
-  inset: 20%;
-  border: 3px solid var(--cell-edge);
-  background: var(--cell-wash);
-}
-
-.cut-cell::after {
-  inset: 41%;
-  background: var(--cell-edge);
-}

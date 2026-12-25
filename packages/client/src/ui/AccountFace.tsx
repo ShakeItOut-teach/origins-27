@@ -1,7 +1,6 @@
-import { shownPortrait } from "@o27/core";
-import type { FigureId } from "@o27/data";
-import { useState, useSyncExternalStore } from "react";
-import { ownCell } from "../game/ownCell";
+import { useSyncExternalStore } from "react";
+import { useMissingHead } from "../game/missingHead";
+import { ownLook } from "../game/playerLook";
 import type { GameStore } from "../game/store";
 import type { Lang } from "../game/text";
 import { Portrait } from "./Portrait";
@@ -15,12 +14,12 @@ export function AccountFace({
   readonly lang: Lang;
 }) {
   const state = useSyncExternalStore(store.subscribe, store.getState, store.getState);
-  const [missing, setMissing] = useState<FigureId | null>(null);
-  const worn = shownPortrait(state);
+  const [missing, setMissing] = useMissingHead();
+  const worn = ownLook(state);
   if (worn.figure === missing) return <ScreenGlyph id="account" />;
   return (
     <span className="account-face" data-testid="account-face">
-      <Portrait {...worn} {...ownCell(state)} size="icon" onMissing={setMissing} />
+      <Portrait {...worn} size="icon" onMissing={setMissing} />
     </span>
   );
 }

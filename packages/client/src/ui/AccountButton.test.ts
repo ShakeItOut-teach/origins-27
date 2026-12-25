@@ -3,8 +3,9 @@ import type { ComponentProps, ReactElement, ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { createPlayer } from "@o27/core";
 import type { PlayerState } from "@o27/core";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { mountLive } from "../game/liveHooks.fixture";
+import { networkLine } from "../game/network.fixture";
 import { AccountButton } from "./AccountButton";
 import { AccountFace } from "./AccountFace";
 import { GlyphButton } from "./GlyphButton";
@@ -20,6 +21,10 @@ vi.mock("react", async (original) => {
 
 const state = createPlayer(1, 0, 0);
 const store = { getState: () => state, subscribe: () => () => undefined };
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
 
 describe("l'icône « Ma partie » (ADR 0191)", () => {
   it("tant que le portrait n'est pas là, ou s'il ne vient pas, elle garde son dessin", () => {
@@ -48,7 +53,30 @@ describe("l'icône « Ma partie » (ADR 0191)", () => {
     expect(propsOf(face.tree(), Portrait)).toMatchObject({ ...worn.portrait, size: "icon" });
   });
 
+  it("la tête de l'icône est redemandée quand le réseau revient", () => {
+    const line = networkLine();
+    const worn = {
+      ...state,
+      portrait: { figure: "heros-ammonite", water: "night", outline: "membrane" } as const,
+    };
+    const face = mountLive(AccountFace, {
+      store: { ...store, getState: () => worn },
+      lang: "fr",
+    });
+    expect(line.heard()).toBe(0);
+    propsOf(face.tree(), Portrait)?.onMissing?.("heros-ammonite");
+    expect(propsOf(face.tree(), Portrait)).toBeNull();
+    line.back();
+    expect(propsOf(face.tree(), Portrait)?.figure).toBe("heros-ammonite");
+    propsOf(face.tree(), Portrait)?.onMissing?.("heros-ammonite");
+    face.tree();
+    expect(line.heard()).toBe(1);
+    face.unmount();
+    expect(line.heard()).toBe(0);
+  });
+
   it("une tête qui ne vient pas rend son icône au trait, jusqu'à la figure suivante", () => {
+    networkLine();
     let worn = {
       ...state,
       portrait: { figure: "heros-ammonite", water: "night", outline: "membrane" },

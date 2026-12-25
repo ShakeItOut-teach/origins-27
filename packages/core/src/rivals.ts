@@ -3,8 +3,8 @@
  * Ce sont des organismes simulés. Rien n'est stocké : leur nom, leur tempérament, leur force
  * et leur butin se calculent à partir de la graine du monde, de leur place et du jour de saison.
  */
-import { BALANCE, ORGANELLE_IDS, TROOP_IDS } from "@o27/data";
-import type { BannerId, PreyKind, RivalCharacter, TroopId } from "@o27/data";
+import { BALANCE, ORGANELLE_IDS, PLAIN_PORTRAIT, TROOP_IDS } from "@o27/data";
+import type { BannerId, Portrait, PreyKind, RivalCharacter, TroopId } from "@o27/data";
 import { updateSortie } from "./sorties";
 import { departing, ledBy } from "./sortie-hero";
 import { allianceTechLevel, bannerOf, techPercent } from "./banners";
@@ -219,17 +219,21 @@ export function rivalFace(
   state: PlayerState,
   id: string,
   at = Number.POSITIVE_INFINITY,
-): { readonly hue: number; readonly human: boolean } | null {
+): { readonly hue: number; readonly human: boolean; readonly portrait: Portrait } | null {
   const slot = slotOf(id);
   if (slot !== null) {
     const human = occupantAt(state, slot, at);
-    if (human !== undefined) return { hue: human.hue, human: true };
+    if (human !== undefined) return { hue: human.hue, human: true, portrait: human.portrait };
     if (hasOrganism(slot)) {
-      return { hue: organismHue(state.worldSeed, slot), human: false };
+      return {
+        hue: organismHue(state.worldSeed, slot),
+        human: false,
+        portrait: PLAIN_PORTRAIT,
+      };
     }
   }
   const rival = visibleRivals(state.worldSeed, state.slot).find((found) => found.id === id);
-  return rival === undefined ? null : { hue: rival.hue, human: false };
+  return rival === undefined ? null : { hue: rival.hue, human: false, portrait: PLAIN_PORTRAIT };
 }
 
 export function isPlayerId(state: PlayerState, id: string, at = Number.POSITIVE_INFINITY): boolean {
