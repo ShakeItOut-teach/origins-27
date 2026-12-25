@@ -121,6 +121,12 @@ async function discuss(visit: Visit, season: Season): Promise<GameResponse> {
   }
 }
 
+async function showFriends(visit: Visit, season: Season): Promise<GameResponse> {
+  const { deps, playerId } = visit;
+  const { repo } = createSupabaseRepositories(deps.db, season.id, playerId, visit.crowd.forget);
+  return handleFriends({ ...deps, repo }, season.id, playerId, await visit.request.body());
+}
+
 /** Le jeu lui-même : l'état, les ordres, les avis. Une panne ici répond 500. */
 function playing(run: (game: PlayDeps, visit: Visit) => Promise<GameResponse>): Handler {
   return inSeason(async (visit, season) => {
@@ -210,9 +216,7 @@ const HANDLERS: Readonly<Record<ServerRoute, Handler>> = {
   sanction: async (v) => handleSanction(v.deps, v.playerId, await v.request.body()),
   fils: inSeason(readFeeds),
   discussion: inSeason(discuss),
-  amis: inSeason(async (v, season) =>
-    handleFriends(v.deps, season.id, v.playerId, await v.request.body()),
-  ),
+  amis: inSeason(showFriends),
   etat: playing(async (game, v) => {
     const reply = await playState(game, v.playerId, await v.request.body(), await visitMark(v));
     // Une visite lance aussi, après la réponse, l'effacement des saisons finies s'il est dû.

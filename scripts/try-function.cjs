@@ -55,7 +55,7 @@ async function main() {
     prendre_jeton: () => !full,
     prendre_place: () => slots++,
     prendre_place_ami: () => ({ place: slots++, naissance: null, hote: null }),
-    lire_amis: () => ({ palier: 6, code: null, amis: [], nouvelles: [] }),
+    lire_amis: () => ({ code: null, amis: [], nouvelles: [] }),
     donner_code_ami: (a) => a.p_codes[0],
     purger_nouvelles_ami: () => 0,
     // Le joueur est dans le monde 2 : la foule lue doit être celle de ce monde-là.

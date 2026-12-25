@@ -77,7 +77,6 @@ begin
     '{"counters":{"harvests":7}}', null, null);
   perform public.enregistrer('${CROISE.compte}', la_saison, 0,
     '{"counters":{"harvests":0}}', null, null);
-  perform public.enregistrer('${DEPART.reste}', la_saison, 0, '{"tier":4}', null, null);
   insert into public.places (joueur, saison, monde, place)
   values ('${DOUBLE.visiteur}', la_saison, 98, 41);
   insert into public.fins_de_saison (saison, joueur, monde, place, pris_le)
@@ -117,7 +116,7 @@ const demanderCode = (code) =>
 
 const finir = (joueur, petit, grand) => `
   select public.finir_ami('${joueur}', (select a.numero from public.amities a
-    where a.petit = '${petit}' and a.grand = '${grand}'), 0);`;
+    where a.petit = '${petit}' and a.grand = '${grand}'));`;
 
 const ESSAIS = {
   "deux transferts en même temps : le second ne touche ni à la place ni à la partie figée": async (

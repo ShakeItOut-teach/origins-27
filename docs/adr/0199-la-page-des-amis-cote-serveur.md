@@ -21,8 +21,9 @@ finir une amitié, et prévenir de ce qui arrive. Le propriétaire a dit (ADR 01
 1. **Un chemin, `/amis`**, 30 demandes par minute, quatre corps stricts : `{}` lit la page, `{ regarder }` dit qui invite, `{ finir }`
    finit une amitié, `{ vues }` éteint les nouvelles jusqu'au numéro donné. Tout autre corps est refusé (400) avant de toucher aux amis.
 2. **La page s'ouvre au palier 4**, par l'élément `friends` de la table de déblocage (conception, 5.5). Avant, elle est vide et sans code, et
-   `{ finir }` et `{ vues }` ne font rien : la base compare le palier de la partie à celui que le serveur lui passe. `{ regarder }` reste ouvert à
-   tous, puisqu'il sert à qui arrive. L'élément n'a pas encore de tuto : il montrerait un onglet qui n'existe pas. L'essai des tutos
+   `{ finir }` et `{ vues }` ne font rien. Le palier est celui de la partie avancée à l'heure du serveur, sans rien enregistrer : une
+   expédition rentrée, ou le jour de la carte arrivé, comptent sans attendre une visite ni un ordre. La base, elle, ne juge aucun palier.
+   `{ regarder }` reste ouvert à tous, puisqu'il sert à qui arrive. L'élément n'a pas encore de tuto : il montrerait un onglet qui n'existe pas. L'essai des tutos
    le nomme à part jusqu'à la branche 8, qui livre l'onglet.
 3. **Le code est donné à la première lecture de la page ouverte.** Le serveur tire cinq codes de six signes avec
    `newSeed`, qui vient de `crypto` en ligne ; la base garde le premier que personne n'a, et rend toujours le même ensuite. Un compte sans
@@ -93,7 +94,8 @@ inconnu. La migration passe avant le serveur ; un serveur d'avant ne voit pas la
 
 ## Contrôles
 
-- `packages/server/src/friendsPage.test.ts` : ce que montre un ami du même océan, d'un autre, absent ; la zone fermée avant la carte ;
+- `packages/server/src/friendsPage.test.ts` : ce que montre un ami du même océan, d'un autre, absent ; la zone fermée avant la carte ; le
+  palier ouvert par le temps, sans visite ni ordre ;
   aucun champ de plus ; le code ; les corps refusés ; chaque fonction en panne ou illisible ; la purge.
 - `packages/data/src/tutorials.test.ts` : `friends` n'a pas de tuto tant qu'il n'a pas d'écran.
 - `packages/data/src/friends.test.ts` : les signes tirés sont exactement ceux qu'un code accepte.
@@ -114,7 +116,8 @@ changement.
 **Mesure** (C-17) : les codes donnés et les amitiés finies se comptent dans la branche 8 (`amis-page`), la première qui les offre à
 l'écran (conception, 9.4).
 
-**Coût** (B-12 à B-14) : un appel pour lire la page, un second la première fois. 30 amis et 50 nouvelles au plus, chacun lu par sa clé. Une
+**Coût** (B-12 à B-14) : la partie du joueur, lue par sa clé, sauf pour `{ regarder }` ; puis un appel pour lire la page, un second la
+première fois. 30 amis et 50 nouvelles au plus, chacun lu par sa clé. Une
 purge de plus par période, avec les autres.
 
 ## Ce qui reste

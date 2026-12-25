@@ -84,7 +84,6 @@ security definer
 set search_path = ''
 as $$
   select jsonb_build_object(
-    'palier', e.etat -> 'tier',
     'code', (select c.code from public.codes_ami c where c.joueur = e.joueur),
     'amis', (
       select coalesce(
@@ -134,7 +133,7 @@ as $$
   where c.code = p_code;
 $$;
 
-create function public.finir_ami (p_joueur uuid, p_numero bigint, p_palier integer) returns boolean
+create function public.finir_ami (p_joueur uuid, p_numero bigint) returns boolean
 language plpgsql
 security definer
 set search_path = ''
@@ -142,10 +141,6 @@ as $$
 declare
   v_autre uuid;
 begin
-  if not exists (select 1 from public.etats_joueur e
-      where e.joueur = p_joueur and coalesce((e.etat ->> 'tier')::integer, 0) >= p_palier) then
-    return false;
-  end if;
   perform 1 from auth.users u
   where u.id in (
     select unnest(array[a.petit, a.grand]) from public.amities a
@@ -169,8 +164,7 @@ begin
 end;
 $$;
 
-create function public.voir_nouvelles_ami (p_joueur uuid, p_derniere bigint, p_palier integer)
-returns void
+create function public.voir_nouvelles_ami (p_joueur uuid, p_derniere bigint) returns void
 language sql
 security definer
 set search_path = ''
@@ -179,9 +173,7 @@ as $$
   set vue_le = now()
   where n.joueur = p_joueur
     and n.vue_le is null
-    and n.id <= p_derniere
-    and exists (select 1 from public.etats_joueur e
-      where e.joueur = p_joueur and coalesce((e.etat ->> 'tier')::integer, 0) >= p_palier);
+    and n.id <= p_derniere;
 $$;
 
 create function public.purger_nouvelles_ami (p_avant timestamptz, p_limite integer)
@@ -218,15 +210,15 @@ revoke all on function
   public.fiche_ami (bigint, integer, uuid),
   public.lire_amis (bigint, uuid, integer, integer),
   public.regarder_code_ami (bigint, text),
-  public.finir_ami (uuid, bigint, integer),
-  public.voir_nouvelles_ami (uuid, bigint, integer),
+  public.finir_ami (uuid, bigint),
+  public.voir_nouvelles_ami (uuid, bigint),
   public.purger_nouvelles_ami (timestamptz, integer)
 from public, anon, authenticated;
 grant execute on function
   public.donner_code_ami (uuid, text[]),
   public.lire_amis (bigint, uuid, integer, integer),
   public.regarder_code_ami (bigint, text),
-  public.finir_ami (uuid, bigint, integer),
-  public.voir_nouvelles_ami (uuid, bigint, integer),
+  public.finir_ami (uuid, bigint),
+  public.voir_nouvelles_ami (uuid, bigint),
   public.purger_nouvelles_ami (timestamptz, integer)
 to service_role;
