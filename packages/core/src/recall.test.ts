@@ -63,7 +63,7 @@ describe("l'heure d'un rappel", () => {
     }
   });
 
-  it("une récolte rappelée avant la version 37 est comptée comme rappelée à l'aller", () => {
+  it("une récolte rappelée avant la version 38 est comptée comme rappelée à l'aller", () => {
     const state = ok(player(), HARVEST, NOW);
     const { startedAt } = first(state.sorties);
     const now = startedAt + 10_000;

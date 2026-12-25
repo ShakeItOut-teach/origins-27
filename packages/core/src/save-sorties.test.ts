@@ -12,7 +12,7 @@ import type { PlayerState } from "./index";
 import { findPredator } from "./predators";
 import { withExperience, withSingleSorties, withoutCounter } from "./save-former.fixture";
 import { SAVE_V37 } from "./saves-heros.fixture";
-import { RECALLED_V37, SAVE_V33_RAID, SAVE_V33_TAMING, SAVE_V34 } from "./saves-sorties.fixture";
+import { RECALLED_TRIP, SAVE_V33_RAID, SAVE_V33_TAMING, SAVE_V34 } from "./saves-sorties.fixture";
 import { firstSortie, sortieArrival } from "./sorties";
 
 const HOUR = 3_600_000;
@@ -121,15 +121,16 @@ describe("la liste des sorties dans la sauvegarde (version 34)", () => {
     expect(deserializeState(written)).toEqual(state);
   });
 
-  it("une récolte rappelée garde l'heure de retour prévue au départ, absente avant la version 37", () => {
-    const save = SAVE_V37.replace('"sorties":[]', `"sorties":[${RECALLED_V37}]`);
+  it("une récolte rappelée garde l'heure de retour prévue au départ, absente avant la version 38", () => {
+    const current = SAVE_V37.replace('"version":37', '"version":38');
+    const save = current.replace('"sorties":[]', `"sorties":[${RECALLED_TRIP}]`);
     const state = deserializeState(save);
     expect(serializeState(state)).toBe(save);
     const trip = firstSortie(state, "expedition");
     if (trip === null) throw new Error("récolte attendue");
     expect(sortieArrival(trip)).toBe(trip.startedAt + 300_000);
     const former = save.replace(',"plannedReturnsAt":1800782900000', "");
-    const old = deserializeState(former.replace('"version":37', '"version":36'));
+    const old = deserializeState(former.replace('"version":38', '"version":37'));
     expect(firstSortie(old, "expedition")).not.toHaveProperty("plannedReturnsAt");
     expect(serializeState(old)).toBe(former);
     for (const bad of ["-1", "1.5", '"demain"', "null"]) {
