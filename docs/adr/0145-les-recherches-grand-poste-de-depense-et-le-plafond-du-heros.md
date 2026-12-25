@@ -222,7 +222,7 @@ de 2 %. Les accélérateurs se partagent : 222 sur les recherches, 374 sur les c
 - `packages/bots/src/human.test.ts` et `packages/bots/mondes/saison.ts`, bornes revues :
   présent 22 à 24 (dans les mondes, depuis le 21/12/2026, jusqu'au jour 25 dans un monde sur huit
   au plus : complément « le monde 88 ») ; grand pilleur 21 à 24 (au lieu de 21 à 23) et
-  sortie 23 à 25 (inchangée) ; récolteur au jour 25 au plus tôt et après le grand pilleur (au
+  sortie 23 à 25 (inchangée ; dès le jour 22 dans le monde 77 depuis le 25/12/2026, ADR 0200) ; récolteur au jour 25 au plus tôt et après le grand pilleur (au
   lieu de jamais ; accepté par le propriétaire le 21/12/2026, complément plus bas) ; quatre connexions
   19 à 23 (au lieu de 24 à 26) ; au plus 60 connexions à court sur 270 (au lieu de 3 sur main ;
   45 dans l'ADR 0139 ; accepté par le propriétaire le 21/12/2026, complément plus bas). Les bornes du pilleur, du récolteur et du joueur à

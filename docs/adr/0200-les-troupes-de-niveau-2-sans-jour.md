@@ -2,8 +2,8 @@
 
 Date : 2026-12-25 · État : acceptée pour la règle, le palier 4 et la phrase du Réticulum ; les autres choix de Claude
 restent à confirmer. Branche `troupes-sans-jour`, partie de `prochaine-version`. Complète l'ADR 0104 (décision 6B) et
-l'ADR 0112. Change l'ADR 0131 (point 4 : le palier 4, plus le palier 8), l'ADR 0142 (le grand pilleur du monde de graine 7)
-et l'ADR 0176 (point 6 : la phrase du Réticulum). Ni migration, ni format de partie, ni prix, ni durée, ni niveau demandé.
+l'ADR 0112. Change l'ADR 0131 (point 4 : le palier 4, plus le palier 8), l'ADR 0142 et
+l'ADR 0145 (la sortie du grand pilleur du monde 77, graine 7) et l'ADR 0176 (point 6 : la phrase du Réticulum). Ni migration, ni format de partie, ni prix, ni durée, ni niveau demandé.
 
 ## Contexte
 
