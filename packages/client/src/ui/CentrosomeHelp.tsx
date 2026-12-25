@@ -1,11 +1,13 @@
 import type { PlayerState } from "@o27/core";
 import type { ReactNode } from "react";
 import { TROOP_ROLE_KEYS } from "@o27/data";
-import type { TextKey, TroopId } from "@o27/data";
+import type { TroopId } from "@o27/data";
 import { centrosomeSheetLegend, helpItems, hungerNow } from "../game/centrosomeView";
 import type { LegendEntry } from "../game/facts";
 import type { HelpItem } from "../game/centrosomeView";
-import { fillText, translate } from "../game/text";
+import { centrosomeText } from "../game/centrosomeText";
+import type { PageTextKey } from "../game/centrosomeText";
+import { fillText } from "../game/text";
 import type { Lang } from "../game/text";
 import type { useLegend } from "../game/useLegend";
 import { useReveal } from "../game/useReveal";
@@ -19,7 +21,7 @@ import { RankTag } from "./RankTag";
 import { StatGlyph } from "./TroopFigure";
 import { TroopSummary } from "./TroopSummary";
 
-const KEYS: Readonly<Record<Exclude<HelpItem, "role">, TextKey>> = {
+const KEYS: Readonly<Record<Exclude<HelpItem, "role">, PageTextKey>> = {
   nursery: "organelle.nursery.role",
   head: "centro.help.head",
   upkeep: "label.upkeepText",
@@ -36,10 +38,10 @@ const KEYS: Readonly<Record<Exclude<HelpItem, "role">, TextKey>> = {
 function phrase(item: HelpItem, picked: TroopId | null, lang: Lang): string {
   if (item === "role") {
     const role = picked === null ? null : TROOP_ROLE_KEYS[picked];
-    return role === null ? "" : translate(lang, role);
+    return role === null ? "" : centrosomeText(lang, role);
   }
-  return fillText(translate(lang, KEYS[item]), {
-    o: translate(lang, "organelle.reticulum.name"),
+  return fillText(centrosomeText(lang, KEYS[item]), {
+    o: centrosomeText(lang, "organelle.reticulum.name"),
   });
 }
 
@@ -83,7 +85,7 @@ export function CentrosomeHelp(props: {
       ref={legend.panel}
       id={legend.id}
       role="region"
-      aria-label={translate(lang, "sheet.about")}
+      aria-label={centrosomeText(lang, "sheet.about")}
       tabIndex={-1}
     >
       <div ref={shown} className="centro-help-top" />

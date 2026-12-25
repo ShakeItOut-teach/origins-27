@@ -1,16 +1,18 @@
-import type { TextKey, TroopId } from "@o27/data";
+import type { TroopId } from "@o27/data";
 import { ranksOf, roleOf } from "../game/army";
 import type { ArmyLine, ArmyRole } from "../game/army";
+import { centrosomeText } from "../game/centrosomeText";
+import type { PageTextKey } from "../game/centrosomeText";
 import { keepKeyboard } from "../game/keyboardRoom";
 import type { Alive } from "../game/livingTroops";
-import { translate } from "../game/text";
+
 import type { Lang } from "../game/text";
 import { TroopIcon } from "./icons";
 import { LevelPick } from "./LevelPick";
 import { TroopCount } from "./TroopCount";
 import "./ArmyPicker.css";
 
-const ROLE_KEYS: Readonly<Record<ArmyRole, TextKey>> = {
+const ROLE_KEYS: Readonly<Record<ArmyRole, PageTextKey>> = {
   frappe: "stat.attack",
   defend: "stat.defense",
   file: "centro.role.file",
@@ -55,7 +57,7 @@ export function ArmyPicker({ lang, lines, picked, living, onPick }: Props) {
               <TroopCount lang={lang} owned={line.owned} growing={layered ? 0 : line.growing} />
             </span>
             <span className="army-role-name">
-              {translate(lang, layered ? ROLE_KEYS[line.role] : `troop.${line.lead}.name`)}
+              {centrosomeText(lang, layered ? ROLE_KEYS[line.role] : `troop.${line.lead}.name`)}
             </span>
           </button>
         ))}

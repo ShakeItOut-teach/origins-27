@@ -14,10 +14,11 @@ import type { ArmyLine } from "./army";
 import { sendBirths } from "./centrosome";
 import { legendOf, line, organelleIcon } from "./facts";
 import type { FactIcon, LegendEntry } from "./facts";
+import { centrosomeText } from "./centrosomeText";
 import { noteGesture } from "./gestures";
 import { sheetLegend } from "./sheetLegend";
 import { withinRange } from "./sliderCount";
-import { fillText, formatPerHour, formatShort, translate } from "./text";
+import { fillText, formatPerHour, formatShort } from "./text";
 import type { Lang } from "./text";
 import { isVisible } from "./unlock";
 
@@ -81,7 +82,7 @@ export interface Hunger {
 
 function hungerOf(perHour: number, key: "centro.perHour" | "centro.addHour", lang: Lang): string[] {
   const say = (write: typeof formatPerHour): string =>
-    fillText(translate(lang, key), { n: write(perHour, lang) });
+    fillText(centrosomeText(lang, key), { n: write(perHour, lang) });
   return [say(perHour < LONG_HUNGER ? formatPerHour : formatShort), say(formatPerHour)];
 }
 

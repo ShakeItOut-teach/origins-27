@@ -2,7 +2,8 @@ import type { PlayerState } from "@o27/core";
 import type { Order } from "@o27/data";
 import { birthLines } from "../game/centrosome";
 import type { BirthLine } from "../game/centrosome";
-import { fillText, formatCount, formatShortCount, translate } from "../game/text";
+import { centrosomeText } from "../game/centrosomeText";
+import { fillText, formatCount, formatShortCount } from "../game/text";
 import type { Lang } from "../game/text";
 import { undoOrder } from "../game/undo";
 import { LineIcon } from "./LineIcon";
@@ -16,10 +17,10 @@ interface Props {
 }
 
 function lotVoice(line: BirthLine, lang: Lang): string {
-  return fillText(translate(lang, "centro.born.voice"), {
+  return fillText(centrosomeText(lang, "centro.born.voice"), {
     ...line.holes,
     n: formatCount(line.count, lang),
-    troop: translate(lang, `troop.${line.troop}.name`),
+    troop: centrosomeText(lang, `troop.${line.troop}.name`),
   });
 }
 
@@ -28,7 +29,7 @@ function Lot({ line, lang }: { readonly line: BirthLine; readonly lang: Lang }) 
   return (
     <span className="birth-lot" role="img" aria-label={lotVoice(line, lang)}>
       <TroopIcon id={line.troop} size={24} />
-      {fillText(translate(lang, "centro.born.lot"), { n })}
+      {fillText(centrosomeText(lang, "centro.born.lot"), { n })}
     </span>
   );
 }
@@ -80,7 +81,7 @@ export function BirthList({ state, lang }: Props) {
     <ol
       className="birth-list"
       id="births-list"
-      aria-label={translate(lang, "centro.born.title")}
+      aria-label={centrosomeText(lang, "centro.born.title")}
       data-testid="births-list"
     >
       {birthLines(state, lang).map((line, index) => (
@@ -91,7 +92,7 @@ export function BirthList({ state, lang }: Props) {
         >
           <Lot {...{ line, lang }} />
           <span className="birth-left" aria-hidden="true">
-            {fillText(translate(lang, "centro.born.left"), line.holes)}
+            {fillText(centrosomeText(lang, "centro.born.left"), line.holes)}
           </span>
         </li>
       ))}

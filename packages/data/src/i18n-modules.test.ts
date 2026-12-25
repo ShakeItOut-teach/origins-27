@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { en, fr } from "./index";
+import { enCentrosomePage, frCentrosomePage } from "./centrosome-page";
 import { enUpdates, frUpdates } from "./updates";
 
 /** Le disque, pour lister les modules de textes (Node, dans un essai seulement). */
@@ -37,8 +38,8 @@ async function moduleKeys(lang: "fr" | "en"): Promise<Map<string, string[]>> {
  */
 describe("une clé de texte, un seul module", () => {
   for (const [lang, texts] of [
-    ["fr", { ...fr, ...frUpdates }],
-    ["en", { ...en, ...enUpdates }],
+    ["fr", { ...fr, ...frUpdates, ...frCentrosomePage }],
+    ["en", { ...en, ...enUpdates, ...enCentrosomePage }],
   ] as const) {
     it(`${lang} : aucune clé n'est écrite dans deux modules`, async () => {
       const keys = await moduleKeys(lang);

@@ -1,6 +1,6 @@
 import { trainingCost, trainingRefusal } from "@o27/core";
 import type { ClosedRank, PlayerState } from "@o27/core";
-import type { OrganelleId, TextKey, TroopId } from "@o27/data";
+import type { OrganelleId, TroopId } from "@o27/data";
 import { useId, useRef, useState } from "react";
 import type { CSSProperties, RefObject } from "react";
 import { birthTime } from "../game/centrosome";
@@ -14,9 +14,11 @@ import {
 } from "../game/centrosomeView";
 import type { Asked } from "../game/centrosomeView";
 import { isTooSoon } from "../game/doubleSend";
+import { centrosomeText } from "../game/centrosomeText";
+import type { PageTextKey } from "../game/centrosomeText";
 import { keepKeyboard } from "../game/keyboardRoom";
 import type { Place } from "../game/tabs";
-import { fillText, formatShortCount, translate } from "../game/text";
+import { fillText, formatShortCount } from "../game/text";
 import type { Lang } from "../game/text";
 import { useKeyboardRoom } from "../game/useKeyboardRoom";
 import { ClosedPath } from "./ClosedPath";
@@ -54,7 +56,7 @@ function Price({
       <span
         className={`troop-figure troop-tray-hunger${hunger.short ? " is-missing" : ""}`}
         role="img"
-        aria-label={fillText(translate(lang, voice), { n: hunger.said })}
+        aria-label={fillText(centrosomeText(lang, voice), { n: hunger.said })}
         data-testid="tray-hunger"
       >
         <LineIcon name={hunger.short ? "famine" : "upkeep"} size={20} />
@@ -76,7 +78,7 @@ function Refusal(props: Props & { readonly id: string; readonly count: number })
 
 export function TroopTray(props: Props) {
   const { state, lang, troop, fieldRef, asked, onAsked, onLaunch } = props;
-  const t = (key: TextKey): string => translate(lang, key);
+  const t = (key: PageTextKey): string => centrosomeText(lang, key);
   const formRef = useRef<HTMLFormElement>(null);
   const lastSent = useRef<number | null>(null);
   const unslid = useRef<Asked | null>(null);

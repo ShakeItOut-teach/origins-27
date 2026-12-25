@@ -3,7 +3,7 @@ import type { PlayerState } from "@o27/core";
 import { BALANCE, PREY_KINDS } from "@o27/data";
 import type { Order } from "@o27/data";
 import { afterEach, describe, expect, it } from "vitest";
-import { birthLines, birthsWaiting, sendBirths, strongLabel, troopSheet } from "./centrosome";
+import { birthLines, sendBirths, strongLabel, troopSheet } from "./centrosome";
 import { countGesturesOn, pendingGestures } from "./gestures";
 import { formatDuration } from "./text";
 
@@ -48,14 +48,6 @@ function ordered(state: PlayerState, orders: readonly Order[]): PlayerState {
 }
 
 describe("le Centrosome : ce qu'on a, ce qui naît", () => {
-  it("les cellules qui vont naître se comptent : le lot en cours et la file", () => {
-    const state = ordered(player(), [
-      { type: "trainTroop", troop: "hunter", count: 3 },
-      { type: "trainTroop", troop: "armored", count: 2 },
-    ]);
-    expect(birthsWaiting(state)).toBe(5);
-  });
-
   it("chaque lot dit le temps qui reste et son heure de fin ; le premier naît", () => {
     const state = ordered(player(), [
       { type: "trainTroop", troop: "hunter", count: 2 },

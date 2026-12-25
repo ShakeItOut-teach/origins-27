@@ -30,11 +30,6 @@ export function troopSheet(troop: TroopId): TroopSheet {
   };
 }
 
-/** Les cellules filles qui vont naître : le lot en cours et la file. */
-export function birthsWaiting(state: PlayerState): number {
-  return birthSchedule(state).reduce((sum, batch) => sum + batch.count, 0);
-}
-
 /** Un temps qui reste : « 45 s », « 12 min 30 » sous l'heure, « 5 h 12 », « 2 j 3 h » au-delà. */
 function leftText(ms: number, lang: Lang): string {
   return ms < HOUR_MS ? formatDuration(ms, lang) : formatCountdown(ms, lang);

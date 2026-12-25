@@ -1,10 +1,12 @@
 import type { ClosedRank, PlayerState } from "@o27/core";
-import type { TextKey, TroopId } from "@o27/data";
+import type { TroopId } from "@o27/data";
 import type { ArmyLevel } from "../game/army";
 import { strongLabel, troopSheet } from "../game/centrosome";
 import { showsDefense } from "../game/centrosomeView";
+import { centrosomeText } from "../game/centrosomeText";
+import type { PageTextKey } from "../game/centrosomeText";
 import { missingText } from "../game/organelle-needs";
-import { fillText, formatCount, formatShortCount, translate } from "../game/text";
+import { fillText, formatCount, formatShortCount } from "../game/text";
 import type { Lang } from "../game/text";
 import { PreyIcon, TroopIcon } from "./icons";
 import { StatGlyph, TroopFigure } from "./TroopFigure";
@@ -18,8 +20,8 @@ interface Props {
 }
 
 function Owned({ lang, level }: { readonly lang: Lang; readonly level: ArmyLevel }) {
-  const say = (key: TextKey, n: number): string =>
-    fillText(translate(lang, key), { n: formatCount(n, lang) });
+  const say = (key: PageTextKey, n: number): string =>
+    fillText(centrosomeText(lang, key), { n: formatCount(n, lang) });
   return (
     <p className="troop-stage-owned">
       <TroopFigure
@@ -35,7 +37,7 @@ function Owned({ lang, level }: { readonly lang: Lang; readonly level: ArmyLevel
           aria-label={say("centro.voice.growing", level.growing)}
           data-testid="stage-growing"
         >
-          {fillText(translate(lang, "centro.lot.add"), {
+          {fillText(centrosomeText(lang, "centro.lot.add"), {
             n: formatShortCount(level.growing, lang),
           })}
         </span>
@@ -53,7 +55,7 @@ function Worth(props: {
   const sheet = troopSheet(troop);
   const attack = formatCount(sheet.attack, lang);
   const defense = formatCount(sheet.defense, lang);
-  const say = (key: TextKey, n: string): string => fillText(translate(lang, key), { n });
+  const say = (key: PageTextKey, n: string): string => fillText(centrosomeText(lang, key), { n });
   return (
     <>
       <p className="troop-stage-worth">
@@ -82,8 +84,8 @@ export function TroopStage({ state, lang, level, closed }: Props) {
   const { troop } = level;
   const name =
     closed === null
-      ? translate(lang, `troop.${troop}.name`)
-      : fillText(translate(lang, "fact.level"), { n: closed.rank });
+      ? centrosomeText(lang, `troop.${troop}.name`)
+      : fillText(centrosomeText(lang, "fact.level"), { n: closed.rank });
   return (
     <section
       className={`troop-stage${closed === null ? "" : " is-closed"}`}

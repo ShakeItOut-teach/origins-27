@@ -1,7 +1,8 @@
-import type { TextKey } from "@o27/data";
 import type { ArmyLevel } from "../game/army";
+import { centrosomeText } from "../game/centrosomeText";
+import type { PageTextKey } from "../game/centrosomeText";
 import { keepKeyboard } from "../game/keyboardRoom";
-import { fillText, translate } from "../game/text";
+import { fillText } from "../game/text";
 import type { Lang } from "../game/text";
 import { LineIcon } from "./LineIcon";
 import { TroopCount } from "./TroopCount";
@@ -16,7 +17,7 @@ interface Props {
 
 export function LevelPick({ lang, level, column, picked, onPick }: Props) {
   const { rank, owned, growing, open } = level;
-  const say = (key: TextKey): string => fillText(translate(lang, key), { n: rank });
+  const say = (key: PageTextKey): string => fillText(centrosomeText(lang, key), { n: rank });
   return (
     <button
       type="button"
