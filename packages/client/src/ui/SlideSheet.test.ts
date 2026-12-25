@@ -45,8 +45,31 @@ describe("une lame cachée ne bouge plus (règle F-16)", () => {
     }
   });
 
-  it("l'anneau du prochain pas reste dans la case de l'organite visé (F-10)", () => {
+  it("l'anneau du prochain pas ne dépasse pas de l'organite visé (F-10)", () => {
     expect(declared(sheet("SlotMarks.css"), ".slot-aimed::before", "inset")).toBe("0");
+  });
+
+  it("pris ou choisi, l'anneau signature s'efface : un seul anneau (G-07, G-46)", () => {
+    expect(
+      declared(
+        sheet("SlideLayer.css"),
+        ".slide-organelle.is-picked::before, .slide-organelle.is-dragged::before",
+        "content",
+      ),
+    ).toBe("none");
+  });
+
+  it("un organite qui se déplace garde tous les gestes ; sa gravure ne reçoit pas le doigt (ADR 0178)", () => {
+    const layer = sheet("SlideLayer.css");
+    expect(declared(layer, ".slide-organelle.is-movable", "touch-action")).toBe("none");
+    expect(declared(layer, ".slide-sea", "touch-action")).toBe("none");
+    expect(declared(layer, ".slide-disc", "pointer-events")).toBe("none");
+  });
+
+  it("ailleurs, la plaque cachée n'est plus un conteneur : la cellule en petit se cale sur l'écran", () => {
+    expect(declared(sheet("Slide.css"), ".slide.is-away .slide-field", "container-type")).toBe(
+      "normal",
+    );
   });
 
   it("les couches de la lame sont des jetons, jamais un chiffre (F-08)", () => {

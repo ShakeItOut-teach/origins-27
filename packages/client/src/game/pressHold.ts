@@ -1,9 +1,3 @@
-/**
- * L'appui long sur la lame (ADR 0150) : un doigt gardé sur place un peu moins d'une demi-seconde
- * soulève un organite, ou ouvre le menu du noyau. Un doigt qui bouge avant reste un défilement de
- * la page ; un doigt levé avant reste un toucher. Le clic qui suit un appui long n'ouvre rien.
- * Sans React et sans minuterie à lui : l'attente est passée, pour que les essais n'attendent pas.
- */
 import { NAME_PRESS_MS, slid } from "./glyphName";
 
 /** Le temps d'appui : le même que celui qui montre le nom d'une icône (ADR 0089). */
@@ -23,7 +17,6 @@ export const browserWait: Wait = (ms, then) => {
 export interface PressHold {
   /** Le doigt posé : l'attente commence. */
   readonly down: (x: number, y: number) => void;
-  /** Le doigt bouge : au-delà du seuil, ce n'est plus un appui long, c'est un défilement. */
   readonly move: (x: number, y: number) => void;
   /** Le doigt levé, ou le geste repris par le navigateur : l'attente s'arrête. */
   readonly up: () => void;
