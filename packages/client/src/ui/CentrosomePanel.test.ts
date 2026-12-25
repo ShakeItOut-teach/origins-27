@@ -374,6 +374,18 @@ describe("le panneau du bas : la cellule choisie, son nombre, son prix, « Naît
     expect(button(html, "train-hunter")).toContain(">Naître × 37<");
   });
 
+  it("un grand nombre s'abrège sur « Naître » et se dit en entier, la durée avec lui", () => {
+    const amount = 100_000_000 * MICRO;
+    const state = {
+      ...player(true),
+      resources: { sugar: amount, bricks: amount, proteins: amount },
+    };
+    const go = button(bar(state, "hunter", typed(12_345)), "train-hunter");
+    expect(go).toMatch(/role="img" aria-label="Naître × 12\s345">Naître × 12,3k</u);
+    expect(go).toContain('data-testid="troop-time"');
+    expect(go.slice(0, go.indexOf(">"))).not.toContain("aria-label");
+  });
+
   it("à l'ouverture, le nombre proposé est déjà le plus grand", () => {
     const state = player(true);
     const most = String(maxTrainable(state, "hunter"));

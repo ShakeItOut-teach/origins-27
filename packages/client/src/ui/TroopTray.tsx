@@ -11,7 +11,7 @@ import { centrosomeText } from "../game/centrosomeText";
 import type { PageTextKey } from "../game/centrosomeText";
 import { keepKeyboard } from "../game/keyboardRoom";
 import type { Place } from "../game/tabs";
-import { fillText, formatShortCount } from "../game/text";
+import { fillText, formatCount, formatShortCount } from "../game/text";
 import type { Lang } from "../game/text";
 import { useKeyboardRoom } from "../game/useKeyboardRoom";
 import { ClosedPath } from "./ClosedPath";
@@ -155,7 +155,12 @@ export function TroopTray(props: Props) {
           onMouseDown={keepKeyboard}
           {...held}
         >
-          {fillText(t("centro.lot.go"), { n: formatShortCount(count, lang) })}
+          <span
+            role="img"
+            aria-label={fillText(t("centro.lot.go"), { n: formatCount(count, lang) })}
+          >
+            {fillText(t("centro.lot.go"), { n: formatShortCount(count, lang) })}
+          </span>
           {closed === null && <Duration {...{ state, lang, troop, count }} />}
         </button>
       </div>
