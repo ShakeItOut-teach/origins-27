@@ -57,7 +57,7 @@ gravures, la même pour des centaines de cellules. Une ligne du classement ne se
 Le premier chargement était à 374,7 Ko pour 375. Pour faire de la place, **le
 classement se charge à la demande**, comme la Gazette et la carte, et la fiche vient avec lui, dans le même morceau : à la
 toute première ouverture du classement, une courte attente peut se voir ; la fiche, elle, s'ouvre aussitôt. Mesuré :
-374,3 Ko de code (plafond 375) et 18,9 Ko de styles (plafond 20). `firstLoad.test.ts` le garde.
+373,1 Ko de code (plafond 375) et 18,8 Ko de styles (plafond 20). `firstLoad.test.ts` le garde.
 
 L'océan, à 375 × 812, 500 vrais joueurs qui ont tous un portrait, version compilée. À la vitesse de l'ordinateur, aucun geste
 ne ralentit : 95 images sur 100 viennent en 6,5 ms au plus, avant comme après. Processeur ralenti quatre fois, médiane de six
