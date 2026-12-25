@@ -54,6 +54,7 @@ const BY_EVENT: Partial<Record<GameEvent["type"], Cue>> = {
   drillLearned: "buildDone",
   genesChosen: "buildDone",
   troopBorn: "ready",
+  troopSpliced: "ready",
   huntSent: "attack",
   raidSent: "attack",
   escortSent: "attack",

@@ -1,4 +1,4 @@
-import { MICRO, createPlayer, speciesOf } from "@o27/core";
+import { MICRO, createPlayer, organelleOpen, speciesOf } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { ORGANELLE_IDS } from "@o27/data";
 import type { OrganelleId } from "@o27/data";
@@ -19,7 +19,7 @@ import {
   TABLE_OPENS_WITH,
 } from "../game/slideLook";
 import { formatTimer, translate } from "../game/text";
-import { elementTier, isOrganelleOpen } from "../game/unlock";
+import { elementTier } from "../game/unlock";
 import { CellStage } from "./CellStage";
 import { nextStep } from "../game/slideSteps";
 import { NextStep } from "./NextStep";
@@ -210,7 +210,7 @@ describe("la lame de la cellule (ADR 0134)", () => {
         expect(markup).not.toContain('data-testid="slot-nucleus"');
         continue;
       }
-      const open = isOrganelleOpen(id, state.tier);
+      const open = organelleOpen(state, id);
       expect(markup.includes(`data-testid="slot-${id}"`), id).toBe(open);
       if (open) expect(markup).toContain(`/organites/organite-${id}.webp`);
     }

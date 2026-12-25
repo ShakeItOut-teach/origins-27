@@ -6,7 +6,7 @@ import { ORGANELLE_GLYPHS } from "./glyphsOrganelles";
 /** Toutes les rubriques, comme à un palier sans fin, dans une alliance. */
 const RUBRIC_DRAWINGS = ENGRAVED_RUBRICS.map((rubric) => rubricGlyph(rubric).layers);
 
-describe("les icônes gravées des quatorze bâtiments (G-01, G-04, ADR 0104)", () => {
+describe("les icônes gravées des quinze bâtiments (G-01, G-04, ADR 0104)", () => {
   it("dessine chaque bâtiment, gravé, dans la grille de 48 points", () => {
     expect(Object.keys(ORGANELLE_GLYPHS).sort()).toEqual([...ORGANELLE_IDS].sort());
     for (const id of ORGANELLE_IDS) {

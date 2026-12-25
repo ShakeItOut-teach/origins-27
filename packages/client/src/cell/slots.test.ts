@@ -31,8 +31,8 @@ function touches(
   return Math.hypot(nx - c.x, ny - c.y) < MEDALLION + GAP / 2;
 }
 
-describe("la cellule à quatorze bâtiments (ADR 0104)", () => {
-  it("chaque bâtiment a sa place : le Noyau au centre, les treize autres autour", () => {
+describe("la cellule à quinze bâtiments (ADR 0104, ADR 0197)", () => {
+  it("chaque bâtiment a sa place : le Noyau au centre, les quatorze autres autour", () => {
     expect([...RING_ORDER].sort()).toEqual(ORGANELLE_IDS.filter((id) => id !== "nucleus").sort());
     expect(SLOT_POSITION.nucleus).toEqual({ left: "50%", top: "50%" });
     const places = ORGANELLE_IDS.map((id) => `${SLOT_POSITION[id].left} ${SLOT_POSITION[id].top}`);

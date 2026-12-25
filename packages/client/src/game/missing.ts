@@ -3,6 +3,7 @@ import {
   advance,
   capacity,
   crisisRate,
+  organelleOpen,
   plannedLevel,
   productionRate,
   upgradeBlock,
@@ -13,7 +14,6 @@ import { BALANCE, ORGANELLE_IDS, RESOURCE_IDS } from "@o27/data";
 import type { OrganelleId, ResourceId } from "@o27/data";
 import { fillText, translate } from "./text";
 import type { Lang } from "./text";
-import { isOrganelleOpen } from "./unlock";
 
 export interface Shortfall {
   readonly resource: ResourceId;
@@ -76,7 +76,7 @@ export function producerToBuild(state: PlayerState, resource: ResourceId): Organ
       return (
         effect.kind === "production" &&
         effect.resource === resource &&
-        isOrganelleOpen(id, state.tier) &&
+        organelleOpen(state, id) &&
         state.organelles[id] === 0 &&
         state.construction?.organelle !== id &&
         !state.buildQueue.some((entry) => entry.organelle === id)

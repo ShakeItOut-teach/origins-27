@@ -61,6 +61,7 @@ const FROM_THE_LEFT_UP: readonly (readonly [number, number])[] = [
   [4, 5],
   [3, 5],
   [2, 5],
+  [1, 5],
 ];
 
 export const DEFAULT_LAYOUT = Object.fromEntries(

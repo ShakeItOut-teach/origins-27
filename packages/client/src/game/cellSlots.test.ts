@@ -7,13 +7,14 @@ const start = createPlayer(7, 0, 0);
 
 describe("les médaillons de la cellule (ADR 0104, complexité progressive)", () => {
   it("à chaque palier, seuls les bâtiments ouverts existent à l'écran", () => {
-    for (let tier = 0; tier <= 12; tier += 1) {
-      const shown = cellSlots({ ...start, tier }).map((slot) => slot.id);
-      expect(shown).toEqual(
-        ORGANELLE_IDS.filter(
-          (id) => BALANCE.organelles[id].tier <= tier && !RETIRED_ORGANELLES.includes(id),
-        ),
-      );
+    for (const troopRank of [1, 2]) {
+      const closed = troopRank === 1 ? [...RETIRED_ORGANELLES, "spliceosome"] : RETIRED_ORGANELLES;
+      for (let tier = 0; tier <= 12; tier += 1) {
+        const shown = cellSlots({ ...start, tier, troopRank }).map((slot) => slot.id);
+        expect(shown).toEqual(
+          ORGANELLE_IDS.filter((id) => BALANCE.organelles[id].tier <= tier && !closed.includes(id)),
+        );
+      }
     }
     expect(cellSlots({ ...start, tier: 3 }).map((slot) => slot.id)).not.toContain("plasmid");
     expect(cellSlots({ ...start, tier: 4 }).map((slot) => slot.id)).toContain("plasmid");

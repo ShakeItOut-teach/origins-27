@@ -1,10 +1,3 @@
-/**
- * Les icônes gravées des quatorze organites de la cellule (charte Atlas, § 7 ; G-01, choix 2A ;
- * ADR 0104). Chacune dit **ce que fait** l’organite, pas ce qu'il est : on la retient sans la
- * lire. Les mêmes dessins servent partout (médaillon sur la cellule, fiche, file des chantiers,
- * arbre) : un rôle, un pictogramme (G-04). Les formes sont sur une grille de 48 points ; la
- * gravure (ombre, lavis, hachures, pointillé) est ajoutée par `game/engrave`.
- */
 import type { OrganelleId } from "@o27/data";
 import type { Layer } from "./engrave";
 import { body, circle, dot, ellipse, spokes, stroke } from "./engrave";
@@ -185,5 +178,18 @@ export const ORGANELLE_GLYPHS: Readonly<Record<OrganelleId, readonly Layer[]>> =
     dot(21, 14, 1.1),
     dot(27, 24, 1.1),
     dot(22, 34, 1.1),
+  ],
+
+  spliceosome: [
+    body(circle(11.5, 35.5, 6.5), { box: [5, 29, 18, 42], wash: "verdigris", line: 1.9 }),
+    dot(11.5, 35.5, 1.7),
+    stroke("M18 30.5l3-2.6", 1.2, { dash: "1 1.6" }),
+    body(circle(30, 19.5, 13), {
+      box: [17, 6, 43, 33],
+      wash: "madder",
+      hatch: { from: 56, cross: 68 },
+      stipple: 1.2,
+    }),
+    stroke("M23.5 20.5l6.5-6.5 6.5 6.5M23.5 27l6.5-6.5 6.5 6.5", 2.1),
   ],
 };

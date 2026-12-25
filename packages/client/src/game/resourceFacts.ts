@@ -6,11 +6,11 @@
  * en trouver. Rien de ce qui n'est pas encore débloqué n'y paraît. Aucune règle de jeu ici : on lit le moteur et les
  * données.
  */
-import { capacity, netRate } from "@o27/core";
+import { capacity, netRate, organelleOpen } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { BALANCE, ORGANELLE_IDS, PLACE_RESOURCE, RESOURCE_IDS } from "@o27/data";
 import type { OrganelleId, ResourceId, TextKey, UiElementId } from "@o27/data";
-import { isOrganelleOpen, isVisible } from "./unlock";
+import { isVisible } from "./unlock";
 
 export interface ResourceFacts {
   /** Ce qu'on a, en millionièmes. */
@@ -60,7 +60,7 @@ const WAYS: readonly {
 ];
 
 export function resourceFacts(state: PlayerState, id: ResourceId): ResourceFacts {
-  const open = ORGANELLE_IDS.filter((organelle) => isOrganelleOpen(organelle, state.tier));
+  const open = ORGANELLE_IDS.filter((organelle) => organelleOpen(state, organelle));
   return {
     amount: state.resources[id],
     cap: capacity(state, id),

@@ -2,7 +2,7 @@ import type { OrganelleId } from "@o27/data";
 
 export type DrawnOrganelle = Exclude<
   OrganelleId,
-  "plasmid" | "reticulum" | "symbiosome" | "junctions"
+  "plasmid" | "reticulum" | "symbiosome" | "junctions" | "spliceosome"
 >;
 
 /** Où chaque organite dessiné se loge dans la cellule (angle en radians). */

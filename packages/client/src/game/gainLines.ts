@@ -38,6 +38,11 @@ type Plain = Exclude<OrganelleGain["id"], "production" | "storage" | "stat">;
 
 const LOOKS: Readonly<Record<Plain, Look>> = {
   birthSpeed: { icons: STAT_ICONS.trainTime, text: "gain.birthSpeed", write: "signed" },
+  transformSpeed: {
+    icons: ["cells", "evolve", "time"],
+    text: "gain.transformSpeed",
+    write: "signed",
+  },
   defense: { icons: ["defense"], text: "label.yourDefense", write: "count" },
   spyLevel: { icons: ["spy"], text: "gain.spyLevel", write: "level" },
   probes: { icons: [], text: "gain.probes", write: "count" },

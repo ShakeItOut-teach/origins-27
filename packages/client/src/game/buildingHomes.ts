@@ -30,6 +30,7 @@ const HOMES: Readonly<Record<OrganelleId, readonly Home[]>> = {
   ],
   symbiosome: [["cell", "chests"]],
   junctions: [],
+  spliceosome: [],
 };
 
 /**

@@ -1,4 +1,12 @@
-import { DAY_MS, MICRO, createPlayer, maxLevelOf, organelleGains, productionRate } from "@o27/core";
+import {
+  DAY_MS,
+  MICRO,
+  createPlayer,
+  maxLevelOf,
+  organelleGains,
+  organelleOpen,
+  productionRate,
+} from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { MAX_RELEASED_TIER, ORGANELLE_IDS, STAT_NAME_KEYS } from "@o27/data";
 import type { OrganelleId } from "@o27/data";
@@ -8,7 +16,7 @@ import type { GainLine } from "./gainLines";
 import { STAT_ICONS } from "./statFacts";
 import { setScience, translate } from "./text";
 import type { Lang } from "./text";
-import { elementTier, isOrganelleOpen } from "./unlock";
+import { elementTier } from "./unlock";
 
 const SEASON = 1_800_000_000_000;
 const NOW = SEASON + 11 * DAY_MS;
@@ -197,7 +205,8 @@ describe("rien de ce qui n'est pas débloqué (F-03)", () => {
   });
 
   it("au dernier palier, aucun effet du moteur n'est oublié", () => {
-    for (const id of ORGANELLE_IDS.filter((one) => isOrganelleOpen(one, MAX_RELEASED_TIER))) {
+    const whole = { tier: MAX_RELEASED_TIER, troopRank: 5 };
+    for (const id of ORGANELLE_IDS.filter((one) => organelleOpen(whole, one))) {
       const state = player(MAX_RELEASED_TIER, { [id]: 3 });
       expect(gainLines(state, id, "fr"), id).toHaveLength(organelleGains(state, id).length);
       expect(organelleGains(state, id).length, id).toBeGreaterThan(0);
