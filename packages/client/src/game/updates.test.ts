@@ -1,12 +1,14 @@
+import { createPlayer } from "@o27/core";
 import { BALANCE, HEROES, MAX_RELEASED_TIER, PORTRAIT } from "@o27/data";
 import { UPDATES } from "@o27/data/updates";
 import type { UpdateId } from "@o27/data/updates";
 import { afterEach, describe, expect, it } from "vitest";
 import { countGesturesOn, pendingGestures } from "./gestures";
+import { portraitChoices } from "./portraitChoice";
 import { researchParts } from "./research";
 import { ARRANGE_OPENS_WITH } from "./slideLook";
 import { rubricsOf } from "./tabs";
-import { isOrderOpen, isVisible } from "./unlock";
+import { isVisible } from "./unlock";
 import { openUpdates, updateDayLabel, updateDays, updateText } from "./updates";
 
 function memory() {
@@ -23,6 +25,9 @@ const TIERS = Array.from({ length: MAX_RELEASED_TIER + 1 }, (_, tier) => tier);
 
 const tiersShowing = (id: UpdateId): number[] =>
   TIERS.filter((tier) => updateDays("fr", tier).some((day) => day.ids.includes(id)));
+
+const notesOf = (date: string, tier: number): readonly UpdateId[] =>
+  updateDays("fr", tier).find((day) => day.date === date)?.ids ?? [];
 
 afterEach(() => {
   countGesturesOn(null);
@@ -102,28 +107,25 @@ describe("la page « Nouveautés »", () => {
   });
 
   it("une partie neuve ne lit de la grande mise à jour que les coffres, puis la file des chantiers (F-03)", () => {
-    const newest = (tier: number) =>
-      updateDays("fr", tier).find((day) => day.date === "2026-12-24")?.ids ?? [];
-    expect(newest(0)).toEqual(["chestParty"]);
-    expect(newest(1)).toEqual(["chestParty", "earlyQueue"]);
+    expect(notesOf("2026-12-24", 0)).toEqual(["chestParty"]);
+    expect(notesOf("2026-12-24", 1)).toEqual(["chestParty", "earlyQueue"]);
   });
 
   it("la mise à jour du 26 décembre ne montre à une partie neuve que ce qu'elle a déjà (F-03)", () => {
-    const newest = (tier: number) =>
-      updateDays("fr", tier).find((day) => day.date === "2026-12-26")?.ids ?? [];
     const born = ["ownPortrait", "accountTabs", "wideWater", "chestList", "goldDot"];
-    expect(newest(0)).toEqual(born);
-    expect(newest(1).filter((id) => !born.includes(id))).toEqual(["queueRow"]);
+    expect(notesOf("2026-12-26", 0)).toEqual(born);
+    expect(notesOf("2026-12-26", 1).filter((id) => !born.includes(id))).toEqual(["queueRow"]);
   });
 
-  it("les notes de l'océan, des classements et de la défense attendent chacune leur palier (F-03)", () => {
-    const from = (order: Parameters<typeof isOrderOpen>[0]) =>
-      TIERS.filter((tier) => isOrderOpen(order, tier));
-    for (const id of ["rivalPortraits", "trueHome", "exposedCell"] as const)
-      expect(tiersShowing(id), id).toEqual(from("moveCell"));
-    expect(tiersShowing("rivalSheet")).toEqual(TIERS.filter((tier) => isVisible("ranking", tier)));
+  it("la fiche d'un rival attend les classements, le contour de défense attend la Cuirasse (F-03)", () => {
+    expect(tiersShowing("rivalSheet")).toEqual(
+      TIERS.filter((tier) => rubricsOf("season", { tier, inAlliance: false }).includes("power")),
+    );
+    const born = createPlayer(1, 0, 0);
     expect(tiersShowing("cuirassOutline")).toEqual(
-      TIERS.filter((tier) => isVisible("defense", tier)),
+      TIERS.filter((tier) =>
+        portraitChoices({ ...born, tier }, "outline").some(({ id }) => id === "cuirass"),
+      ),
     );
   });
 
@@ -145,11 +147,6 @@ describe("la page « Nouveautés »", () => {
     );
     expect(tiersShowing("battleReport")).toEqual(open);
     expect(tiersShowing("huntHero")).toEqual(open);
-  });
-
-  it("les combats du retour ne s'annoncent qu'avec l'attaque (F-03)", () => {
-    const open = TIERS.filter((tier) => isOrderOpen("sendRaid", tier));
-    expect(tiersShowing("returnFights")).toEqual(open);
   });
 
   it("la fin de l'apprivoisement ne se dit qu'au palier où il s'ouvrait (F-03, ADR 0170)", () => {

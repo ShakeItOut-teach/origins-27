@@ -30,6 +30,10 @@ const NOTE_ORDERS: readonly (readonly [UpdateId, OrderType])[] = [
   ["questChest", "claimQuest"],
   ["chestList", "openHeroChest"],
   ["goldDot", "openHeroChest"],
+  ["rivalPortraits", "moveCell"],
+  ["trueHome", "moveCell"],
+  ["exposedCell", "moveCell"],
+  ["returnFights", "sendRaid"],
 ];
 
 const orderTier = (order: OrderType) =>
