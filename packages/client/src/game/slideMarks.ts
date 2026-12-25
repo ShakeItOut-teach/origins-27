@@ -10,6 +10,7 @@ export const MARK_PX = {
   timer: 23,
   badge: 18,
   badgePad: 4,
+  level: { right: 4, bottom: 8, digit: 7.8, high: 13 },
   core: 24,
 } as const;
 
@@ -17,6 +18,7 @@ export interface Carrier {
   readonly id: OrganelleId;
   readonly at: Point;
   readonly r: number;
+  readonly level: number;
   readonly badge: string | null;
 }
 
@@ -26,7 +28,7 @@ const BESIDE = 6;
 const ABOVE = 2;
 const BLOCKED = 100;
 const ON_BODY = 10;
-const TURNS = 8;
+const TURNS = 12;
 const SIDEWAYS = 0.3;
 const OTHER_SIDE = 6;
 
@@ -36,6 +38,12 @@ export const timerSize = (chars: number): { readonly width: number; readonly hei
   width: 2 * (MARK_PX.edge + MARK_PX.pad) + chars * MARK_PX.digit,
   height: MARK_PX.timer,
 });
+
+export function levelBox({ at, r, level }: Carrier): Box {
+  const { right, bottom, digit, high } = MARK_PX.level;
+  const width = String(level).length * digit;
+  return { x: at.x + r - right - width / 2, y: at.y + r - bottom - high / 2, width, height: high };
+}
 
 export function badgeBox({ at, r, badge }: Carrier): Box {
   const width = Math.max(MARK_PX.badge, 2 * MARK_PX.badgePad + (badge ?? "").length * LETTER_PX);
@@ -110,18 +118,21 @@ export function seatTimer(
   if (carrier === undefined) return null;
   const size = timerSize(chars);
   const discs = rims(carriers, carrier);
-  const badges = carriers.filter((one) => one.badge !== null).map(badgeBox);
+  const boxes = [
+    ...carriers.filter((one) => one.badge !== null).map(badgeBox),
+    ...carriers.filter((one) => one.level > 0).map(levelBox),
+  ];
   let best: Point = carrier.at;
   let least = Infinity;
-  for (const [box, cost] of around(size, carrier)) {
+  for (const [spot, cost] of around(size, carrier)) {
     const at = {
       ...size,
-      x: within(box.x, size.width / 2, plate.width, BESIDE),
-      y: within(box.y, size.height / 2, plate.height, ABOVE),
+      x: within(spot.x, size.width / 2, plate.width, BESIDE),
+      y: within(spot.y, size.height / 2, plate.height, ABOVE),
     };
     let total = cost + pressed(fromDisc(at, { ...carrier.at, r: carrier.r }));
     for (const disc of discs) total += disc.hard * pressed(fromDisc(at, disc));
-    for (const badge of badges) total += BLOCKED * pressed(fromBox(at, badge));
+    for (const box of boxes) total += BLOCKED * pressed(fromBox(at, box));
     if (total < least) {
       least = total;
       best = at;

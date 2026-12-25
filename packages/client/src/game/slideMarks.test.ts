@@ -8,6 +8,7 @@ import {
   badgeBox,
   fromBox,
   fromDisc,
+  levelBox,
   seatTimer,
   timerChars,
   timerSize,
@@ -32,17 +33,29 @@ const SCREENS: readonly (readonly [string, Size])[] = [
   ["1280 × 800", [664, 567]],
   ["1920 × 1080", [768, 768]],
 ];
+const PLATES: readonly (readonly [number, Size])[] = [
+  ...[40, 47, 55, 60, 70, 82].map((unit) => [unit, [6 * unit, 6 * unit]] as const),
+  [47, [7 * 47, 6 * 47]],
+  [55, [6 * 55, 7.5 * 55]],
+];
 
 function carriersOf(shown: Shown, [wide, tall]: Size, waiting: readonly Movable[]): Carrier[] {
   const field = fieldOf(wide, tall);
   return [
-    { id: "nucleus", at: { x: wide / 2, y: tall / 2 }, r: BODY * field.unit, badge: null },
+    {
+      id: "nucleus",
+      at: { x: wide / 2, y: tall / 2 },
+      r: BODY * field.unit,
+      level: 0,
+      badge: null,
+    },
     ...(Object.keys(shown) as Movable[]).map((id) => {
       const at = toPoint(shown[id], field);
       return {
         id,
         at: { x: at.x * field.unit, y: at.y * field.unit },
         r: field.unit / 2,
+        level: 12,
         badge: waiting.includes(id) ? "" : null,
       };
     }),
@@ -50,7 +63,8 @@ function carriersOf(shown: Shown, [wide, tall]: Size, waiting: readonly Movable[
 }
 
 function boxOf(carriers: readonly Carrier[], building: Works, [width, height]: Size): Box {
-  const seat = seatTimer(carriers, building, LONGEST, { width, height });
+  const busy = carriers.map((one) => (one.id === building ? { ...one, level: 0 } : one));
+  const seat = seatTimer(busy, building, LONGEST, { width, height });
   const at = carriers.find((one) => one.id === building)?.at;
   if (seat === null || at === undefined) throw new Error(`${building} : pas de minuteur`);
   return { ...timerSize(LONGEST), x: at.x + seat.x, y: at.y + seat.y };
@@ -69,6 +83,8 @@ function covered(carriers: readonly Carrier[], building: Works, size: Size): str
     if (other.badge !== null && fromBox(box, badgeBox(other)) < 0)
       wrong.push(`le point de ${other.id}`);
     if (other.id === building) continue;
+    if (other.level > 0 && fromBox(box, levelBox(other)) < 0)
+      wrong.push(`le niveau de ${other.id}`);
     const r = other.id === "nucleus" ? MARK_PX.core : other.r;
     if (fromDisc(box, { ...other.at, r }) < 1) wrong.push(other.id);
   }
@@ -87,6 +103,15 @@ describe("le minuteur du chantier se pose selon la place réelle (ADR 0179, 0182
     (_, size) => {
       const carriers = carriersOf(settle({}, size), size, ["symbiosome", "vacuole"]);
       for (const building of ["nucleus", ...RING_ORDER] as const)
+        expect(covered(carriers, building, size), building).toEqual([]);
+    },
+  );
+
+  it.each(PLATES)(
+    "disposition d'origine, organites de %s px, plaque de %s : ni un voisin, ni son niveau",
+    (_, size) => {
+      const carriers = carriersOf(settle({}, size), size, []);
+      for (const building of RING_ORDER)
         expect(covered(carriers, building, size), building).toEqual([]);
     },
   );
@@ -121,14 +146,20 @@ describe("le minuteur du chantier se pose selon la place réelle (ADR 0179, 0182
   });
 
   it("avec de l'eau autour, il se pose juste dessous, centré", () => {
-    const alone: Carrier = { id: "cilia", at: { x: 80, y: 80 }, r: 24, badge: null };
+    const alone: Carrier = { id: "cilia", at: { x: 80, y: 80 }, r: 24, level: 0, badge: null };
     const seat = seatTimer([alone], "cilia", LONGEST, { width: 400, height: 400 });
     expect(seat).toEqual<Point>({ x: 0, y: 24 + 2 + MARK_PX.timer / 2 });
   });
 
   it("la pastille d'attente s'élargit avec son nombre, une récompense reste un point, bord droit fixe", () => {
     const of = (count: number, tone: Waiting["tone"]): Box =>
-      badgeBox({ id: "vacuole", at: { x: 80, y: 80 }, r: 24, badge: badgeText({ count, tone }) });
+      badgeBox({
+        id: "vacuole",
+        at: { x: 80, y: 80 },
+        r: 24,
+        level: 0,
+        badge: badgeText({ count, tone }),
+      });
     const twelve = of(12, "alert");
     expect(twelve.width).toBeCloseTo(22.4);
     expect(of(9, "alert").width).toBe(18);

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { LENS_IN_ORGANELLES } from "../cell/reach";
 import { SLIDE_SIZE, UNIT_MOST } from "../game/slideLayout";
+import { LETTER_PX } from "../game/mapBoxes";
 import { MARK_PX } from "../game/slideMarks";
 import { declared } from "../game/sheetRules";
 
@@ -117,6 +118,14 @@ describe("la plaque libre (ADR 0182)", () => {
     expect(MARK_PX.pad).toBe(tokenPx("--space-2"));
     expect(MARK_PX.timer).toBe(type + 2 * tokenPx("--space-1") + 2 * MARK_PX.edge);
     expect(MARK_PX.core).toBe(tokenPx("--touch") / 2);
+    expect(MARK_PX.badgePad).toBe(tokenPx("--space-1"));
+    expect(LETTER_PX).toBeCloseTo(tokenPx("--font-size-1") * 0.6);
+    expect(MARK_PX.level).toEqual({
+      right: tokenPx("--space-1"),
+      bottom: tokenPx("--space-2"),
+      digit: type * 0.6,
+      high: type,
+    });
     const badge = sheet("WaitBadge.css");
     expect(declared(badge, ".wait-badge", "height")).toBe(`${String(MARK_PX.badge)}px`);
     expect(declared(badge, ".wait-badge", "min-width")).toBe(`${String(MARK_PX.badge)}px`);
