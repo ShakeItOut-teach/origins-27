@@ -7,7 +7,7 @@ export const frBuildings = {
   "organelle.plasmid.name": "Plasmide",
   "organelle.plasmid.role": "Ouvre vos gènes et vos évolutions.",
   "organelle.reticulum.name": "Réticulum",
-  "organelle.reticulum.role": "Ouvre la recherche militaire.",
+  "organelle.reticulum.role": "Ouvre des cellules filles plus fortes.",
   "lexicon.reticulum":
     "Un réseau de membranes replié près du noyau, où la cellule assemble ses protéines.",
   "organelle.symbiosome.name": "Symbiosome",

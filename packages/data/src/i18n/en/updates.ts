@@ -55,7 +55,7 @@ export const enUpdates = {
   "update.plasmidArrives":
     "New organelle: {organelle}. The higher its level, the cheaper a mutation.",
   "update.reticulumArrives":
-    "New organelle: {organelle}. It opens military research, and each level speeds up research.",
+    "New organelle: {organelle}. It leads to stronger daughter cells, and each level speeds up research.",
   "update.junctionsArrives":
     "New organelle: {organelle}, to change banners and get more help from your allies.",
   "update.missingPath":

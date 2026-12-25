@@ -290,22 +290,22 @@ rayons ni d'éclat.
 (ADR 0104), avec leur nom en mots simples ; le mode science change certains noms (Centrosome,
 Réticulum lisse, Réticulum rugueux, Jonctions communicantes…), jamais le dessin :
 
-| Organite    | Ce qu'il fait                                         | Son pictogramme                                             |
-| ----------- | ----------------------------------------------------- | ----------------------------------------------------------- |
-| Noyau       | commande la cellule, aucun ne le dépasse              | le noyau et son nucléole, couronnés                         |
-| Centrale    | fabrique du sucre                                     | une mitochondrie, ses crêtes, l'hexagone du sucre au milieu |
-| Réserve     | garde le sucre et les briques                         | un bocal, son niveau, deux briques au fond                  |
-| Cils        | font nager plus vite                                  | une cellule lancée, ses cils en arrière, son sillage        |
-| Fabrique    | fabrique des briques                                  | un atelier au toit en dents de scie, ses briques            |
-| Pouponnière | fait naître des cellules filles                       | une cellule, et sa fille qui s'en détache                   |
-| Paroi       | défend                                                | un bouclier écartelé                                        |
-| Emballeur   | rapporte plus des récoltes                            | un colis ficelé                                             |
-| Estomac     | digère les proies en protéines                        | une cellule qui avale une proie, trois grains dedans        |
-| Récepteurs  | donnent des espions                                   | une antenne plantée dans la membrane, qui capte             |
-| Plasmide    | vend les mutations, exprime les évolutions            | un anneau d'ADN, ses barreaux, et le gène qui mute          |
-| Réticulum   | ouvre la recherche militaire, accélère les évolutions | la loupe sur ses replis                                     |
-| Symbiosome  | loge les héros                                        | la poche où ils logent, et l'hôte qui y nage                |
-| Jonctions   | changent de bannière, renforcent les dons             | deux cellules voisines, les canaux où passent leurs dons    |
+| Organite    | Ce qu'il fait                                                  | Son pictogramme                                             |
+| ----------- | -------------------------------------------------------------- | ----------------------------------------------------------- |
+| Noyau       | commande la cellule, aucun ne le dépasse                       | le noyau et son nucléole, couronnés                         |
+| Centrale    | fabrique du sucre                                              | une mitochondrie, ses crêtes, l'hexagone du sucre au milieu |
+| Réserve     | garde le sucre et les briques                                  | un bocal, son niveau, deux briques au fond                  |
+| Cils        | font nager plus vite                                           | une cellule lancée, ses cils en arrière, son sillage        |
+| Fabrique    | fabrique des briques                                           | un atelier au toit en dents de scie, ses briques            |
+| Pouponnière | fait naître des cellules filles                                | une cellule, et sa fille qui s'en détache                   |
+| Paroi       | défend                                                         | un bouclier écartelé                                        |
+| Emballeur   | rapporte plus des récoltes                                     | un colis ficelé                                             |
+| Estomac     | digère les proies en protéines                                 | une cellule qui avale une proie, trois grains dedans        |
+| Récepteurs  | donnent des espions                                            | une antenne plantée dans la membrane, qui capte             |
+| Plasmide    | vend les mutations, exprime les évolutions                     | un anneau d'ADN, ses barreaux, et le gène qui mute          |
+| Réticulum   | ouvre des cellules filles plus fortes, accélère les évolutions | la loupe sur ses replis                                     |
+| Symbiosome  | loge les héros                                                 | la poche où ils logent, et l'hôte qui y nage                |
+| Jonctions   | changent de bannière, renforcent les dons                      | deux cellules voisines, les canaux où passent leurs dons    |
 
 Règles : ces pictogrammes sont gravés comme les icônes des boutons (ci-dessous), sur la même
 grille de 48 points (`packages/client/src/game/glyphsOrganelles.ts`) ; l’hexagone du sucre y est

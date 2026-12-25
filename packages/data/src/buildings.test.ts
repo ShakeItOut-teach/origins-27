@@ -51,6 +51,8 @@ describe("les quatorze bâtiments (ADR 0104)", () => {
     expect(BALANCE.organelles.reticulum.effect.kind).toBe("research");
     expect(frUpdates["update.reticulumArrives"]).toMatch(/accélère les recherches/);
     expect(enUpdates["update.reticulumArrives"]).toMatch(/speeds up research/);
+    expect(frUpdates["update.reticulumArrives"]).not.toMatch(/militaire/);
+    expect(enUpdates["update.reticulumArrives"]).not.toMatch(/military/);
   });
 
   it.each([
@@ -60,7 +62,7 @@ describe("les quatorze bâtiments (ADR 0104)", () => {
       "Sets the highest level of the other organelles.",
     ],
     ["plasmid", "Ouvre vos gènes et vos évolutions.", "Opens your genes and your evolutions."],
-    ["reticulum", "Ouvre la recherche militaire.", "Opens military research."],
+    ["reticulum", "Ouvre des cellules filles plus fortes.", "Opens stronger daughter cells."],
     [
       "symbiosome",
       "Abrite vos héros et renforce vos attaques.",
