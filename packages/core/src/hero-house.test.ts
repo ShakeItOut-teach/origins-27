@@ -82,8 +82,8 @@ describe("le Symbiosome, maison des héros dès le début (ADR 0170)", () => {
       modifierPercent(player(4, LEADING), "attack") - modifierPercent(player(1, LEADING), "attack");
     expect(gained).toBe(3 * perLevel());
     const shown = (level: number) => heroSlotBonusIn(player(level, LEADING), "offense");
-    expect((shown(4)?.counted ?? 0) - (shown(1)?.counted ?? 0)).toBe(3 * perLevel());
-    expect(shown(4)?.percent).toBe(shown(4)?.counted);
+    const [low, high] = [shown(1)?.hundredths ?? 0, shown(4)?.hundredths ?? 0];
+    expect(high - low).toBe(3 * perLevel() * 100);
   });
 
   it("sans héros d'attaque, il ne donne rien : ni place vide, ni héros gardé en défense", () => {

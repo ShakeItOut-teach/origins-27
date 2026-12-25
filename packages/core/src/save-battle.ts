@@ -33,18 +33,19 @@ export function heroOf(value: unknown, bad: () => never): { hero?: BattleHero } 
   if (value === undefined) return {};
   if (!isRecord(value)) return bad();
   const hero = HERO_IDS.find((id) => id === value.hero);
-  const { level, stars, percent } = value;
-  const isPercent = typeof percent === "number" && Number.isSafeInteger(percent);
-  if (hero === undefined || !isCount(level) || level < 1 || !isCount(stars) || !isPercent) {
-    return bad();
-  }
-  return { hero: { hero, level, stars, percent } };
+  const { level, stars, percent, hundredths } = value;
+  if (hero === undefined || !isCount(level) || level < 1 || !isCount(stars)) return bad();
+  if (!isInteger(percent) || (hundredths !== undefined && !isInteger(hundredths))) return bad();
+  const rest = hundredths === undefined ? {} : { hundredths };
+  return { hero: { hero, level, stars, percent, ...rest } };
 }
 
 /** Le héros d'un camp ou d'une attaque en route, dans un ordre de clés fixe ; rien sans héros. */
 export function writeHero(hero: BattleHero | undefined): { hero?: BattleHero } {
   if (hero === undefined) return {};
-  return { hero: { hero: hero.hero, level: hero.level, stars: hero.stars, percent: hero.percent } };
+  const { level, stars, percent, hundredths } = hero;
+  const rest = hundredths === undefined ? {} : { hundredths };
+  return { hero: { hero: hero.hero, level, stars, percent, ...rest } };
 }
 
 function readLead({ hero, noHero }: Record<string, unknown>): BattleLead {

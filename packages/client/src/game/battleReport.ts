@@ -1,7 +1,7 @@
 import type { BattleSide, BattleTroop, PlayerState, Report } from "@o27/core";
 import type { HeroId, TextKey, TroopId } from "@o27/data";
 import { lostFact } from "./battleWords";
-import { factIcons, line, overflowFact, percent, signed, troopIcon } from "./facts";
+import { factIcons, line, overflowFact, signed, troopIcon } from "./facts";
 import type { Fact, FactIcon } from "./facts";
 import { heroName, rarityName, rarityOf } from "./heroView";
 import { preyTarget } from "./partyMemory";
@@ -9,7 +9,7 @@ import { lootFacts } from "./reportFacts";
 import { nameOf } from "./reportText";
 import type { BattleReport } from "./reportText";
 import { levelChangeFact } from "./statFacts";
-import { fillText, formatCount, translate } from "./text";
+import { fillText, formatCount, formatTenths, translate } from "./text";
 import type { Lang } from "./text";
 
 export type CampId = "attacker" | "defender";
@@ -107,14 +107,17 @@ function byCount(troops: readonly BattleTroop[]): BattleTroop[] {
   return [...troops].sort((a, b) => b.count - a.count || b.each - a.each);
 }
 
-function bonusOf(lang: Lang, id: CampId, value: number): Fact | null {
+function bonusOf(lang: Lang, id: CampId, hero: NonNullable<BattleSide["hero"]>): Fact | null {
+  const { percent, hundredths } = hero;
+  const value = hundredths ?? percent;
   if (value === 0) return null;
+  const p = hundredths === undefined ? formatCount(percent, lang) : formatTenths(hundredths, lang);
   return {
-    label: fillText(translate(lang, `battle.hero.${id}`), { p: formatCount(value, lang) }),
+    label: fillText(translate(lang, `battle.hero.${id}`), { p }),
     parts: [
       {
         icon: line(id === "attacker" ? "attack" : "defense"),
-        text: signed(lang, value, percent(lang, value)),
+        text: signed(lang, value, fillText(translate(lang, "stats.percent"), { n: p })),
       },
     ],
   };
@@ -129,7 +132,7 @@ function heroOf(lang: Lang, id: CampId, side: BattleSide): CampHero | null {
     rarity: rarityName(lang, rarityOf(hero.hero)),
     level: hero.level,
     stars: hero.stars,
-    bonus: bonusOf(lang, id, hero.percent),
+    bonus: bonusOf(lang, id, hero),
   };
 }
 
