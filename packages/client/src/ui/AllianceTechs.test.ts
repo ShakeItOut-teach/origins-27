@@ -14,11 +14,18 @@ import { ALLIANCE_TECH_IDS, BALANCE, SEASON_DAYS } from "@o27/data";
 import type { AllianceTechId } from "@o27/data";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { gainFacts } from "../game/donation";
+import type * as Donation from "../game/donation";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { AllianceTechs } from "./AllianceTechs";
 import { DonationPanel } from "./DonationPanel";
+
+vi.mock("../game/donation", async (original) => {
+  const real = await original<typeof Donation>();
+  return { ...real, gainFacts: vi.fn(real.gainFacts) };
+});
 
 const SEASON = 1_800_000_000_000;
 const NOW = SEASON + 10 * DAY_MS + 3_600_000;
@@ -237,6 +244,12 @@ describe("le panneau de la recherche choisie", () => {
     expect(panel(officer, advised)).not.toContain("recommend-");
     expect(panel(withPoints(officer, tech, TOP), tech)).not.toContain("recommend-");
     expect(panel(officer, tech).match(/data-kind="main"/g)).toHaveLength(1);
+  });
+
+  it("le « ? » fermé ne calcule pas le niveau suivant", () => {
+    vi.mocked(gainFacts).mockClear();
+    expect(panel(member(), "membrane")).not.toContain("donation-next");
+    expect(gainFacts).toHaveBeenCalledOnce();
   });
 
   it("en anglais aussi, rien ne manque", () => {

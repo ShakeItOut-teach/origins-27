@@ -4,13 +4,15 @@ import {
   donationPoints,
   recommendRefusal,
   techLevel,
+  techPercent,
   techThreshold,
 } from "@o27/core";
 import type { AllianceGain, PlayerState } from "@o27/core";
-import { BALANCE } from "@o27/data";
+import { ALLIANCE_TECH_IDS, BALANCE } from "@o27/data";
 import type { AllianceTechId, TextKey } from "@o27/data";
 import { legendOf, line, percent, signed } from "./facts";
 import type { Fact, FactLine, LegendEntry } from "./facts";
+import { shareOf } from "./sliderCount";
 import { fillText, formatCount, formatShort, localeOf, translate } from "./text";
 import type { Lang } from "./text";
 
@@ -40,12 +42,9 @@ export interface GaugeParts {
   readonly added: number;
 }
 
-const share = (value: number, need: number): number =>
-  need <= 0 ? 1 : Math.min(1, Math.max(0, value / need));
-
 export function gaugeParts({ points, need }: TechGauge, adding: number, fresh = 0): GaugeParts {
-  const full = share(points - fresh, need);
-  const reach = share(points + adding, need);
+  const full = shareOf(points - fresh, need);
+  const reach = shareOf(points + adding, need);
   return { full, added: Math.max(0, reach - full) };
 }
 
@@ -112,7 +111,7 @@ export function gainFacts(
   level: number,
   lang: Lang,
 ): readonly Fact[] {
-  const promised = RULES.techs[tech].percentPerLevel * level;
+  const promised = techPercent(tech, level);
   return allianceGains(state, tech, level).map((gain) => {
     const text =
       gain.amount === 0
@@ -127,7 +126,7 @@ export function gainFacts(
 
 export function advisedTimes(lang: Lang): string {
   const n = (RULES.donation.recommendedPercent / 100).toLocaleString(localeOf(lang));
-  return fillText(translate(lang, "alliance.give.times"), { n });
+  return fillText(translate(lang, "cut.times"), { n });
 }
 
 export function canAdvise(state: PlayerState, tech: AllianceTechId): boolean {
@@ -162,9 +161,6 @@ export function donationLegend(
   return [...entries, { id: "advised", icon: null, mark, look: "donation-times", text }];
 }
 
-export function openingTech(state: PlayerState, ids: readonly AllianceTechId[]): AllianceTechId {
-  const [first] = ids;
-  const advised = allianceView(state)?.recommended ?? first;
-  if (advised === undefined) throw new Error("aucune recherche d'alliance");
-  return advised;
+export function openingTech(state: PlayerState): AllianceTechId {
+  return allianceView(state)?.recommended ?? ALLIANCE_TECH_IDS[0];
 }

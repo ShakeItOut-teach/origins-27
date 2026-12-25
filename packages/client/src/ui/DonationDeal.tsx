@@ -1,14 +1,13 @@
 import { donationCost } from "@o27/core";
 import type { DonationLot, PlayerState } from "@o27/core";
-import type { ResourceId, TextKey } from "@o27/data";
+import type { TextKey } from "@o27/data";
 import type { ReactNode } from "react";
 import { signed } from "../game/facts";
+import { shownResources } from "../game/priceIcons";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { LineIcon } from "./LineIcon";
 import { PriceFigure } from "./PriceFigure";
-
-const PAID: readonly ResourceId[] = ["sugar", "bricks"];
 
 function Part(props: { readonly id: string; readonly word: string; readonly children: ReactNode }) {
   return (
@@ -30,7 +29,7 @@ export function DonationDeal(props: {
   return (
     <div className="donation-deal">
       <Part id="cost" word={t("alliance.give.youGive")}>
-        {PAID.map((id) => (
+        {shownResources(cost, true).map((id) => (
           <PriceFigure
             key={id}
             {...{ lang, id }}

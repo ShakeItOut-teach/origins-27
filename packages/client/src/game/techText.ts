@@ -1,3 +1,4 @@
+import { techPercent } from "@o27/core";
 import { BALANCE } from "@o27/data";
 import type { AllianceTechId } from "@o27/data";
 import { translate } from "./text";
@@ -7,7 +8,7 @@ const RULES = BALANCE.alliance;
 
 function techEffect(lang: Lang, tech: AllianceTechId, level: number): string {
   const data = RULES.techs[tech];
-  const percent = data.percentPerLevel * level;
+  const percent = techPercent(tech, level);
   const first = data.stats[0];
   const name =
     first === undefined

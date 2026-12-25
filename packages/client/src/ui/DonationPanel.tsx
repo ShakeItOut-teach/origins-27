@@ -3,6 +3,7 @@ import type { DonationPlan, PlayerState } from "@o27/core";
 import type { AllianceTechId, Order, TextKey } from "@o27/data";
 import { useId, useRef } from "react";
 import type { CSSProperties, ReactNode } from "react";
+import { pillButton, plainButton } from "../game/buttonKind";
 import {
   advisedTimes,
   canAdvise,
@@ -25,8 +26,8 @@ import { DonationSlider } from "./DonationSlider";
 import { IconLegend, LegendButton } from "./IconLegend";
 import { LineFact } from "./LineFact";
 import { LineIcon } from "./LineIcon";
+import { SheetLevel } from "./SheetLevel";
 import { TroopRefusal } from "./TroopRefusal";
-import "./FactLevel.css";
 import "./TroopTray.css";
 import "./DonationPanel.css";
 
@@ -52,20 +53,14 @@ function Head(
   },
 ) {
   const { state, lang, tech, gauge, legend } = props;
+  const advise = plainButton("icon");
   const t = (key: TextKey): string => translate(lang, key);
   return (
     <div className="donation-head">
       <strong className="donation-name" data-testid="donation-name">
         {t(`alliance.tech.${tech}.name`)}
       </strong>
-      <span
-        className="fact-level"
-        role="img"
-        aria-label={fillText(t("fact.level"), { n: gauge.level })}
-        data-testid="donation-level"
-      >
-        {gauge.level}
-      </span>
+      <SheetLevel lang={lang} level={gauge.level} testId="donation-level" />
       {allianceView(state)?.recommended === tech && (
         <span
           className="donation-times"
@@ -79,8 +74,8 @@ function Head(
       {canAdvise(state, tech) && (
         <button
           type="button"
-          className="glyph-button donation-advise"
-          data-kind="icon"
+          {...advise}
+          className={`${advise.className} donation-advise`}
           aria-label={t("action.recommend")}
           data-testid={`recommend-${tech}`}
           onClick={() => {
@@ -188,6 +183,7 @@ function Give(props: Props & { readonly gauge: TechGauge }) {
   const most = plan.lots.length;
   const count = withinRange(props.asked, { min: 1, max: Math.max(1, most) });
   const lot = plan.lots[count - 1];
+  const go = pillButton("main");
   return (
     <>
       <Gauge
@@ -199,8 +195,8 @@ function Give(props: Props & { readonly gauge: TechGauge }) {
       <DonationDeal {...{ state, lang }} deal={lot ?? plan.single} />
       <button
         type="button"
-        className="button donation-go"
-        data-kind="main"
+        {...go}
+        className={`${go.className} donation-go`}
         disabled={lot === undefined}
         aria-describedby={lot === undefined ? why : undefined}
         data-testid={`donate-${tech}`}
@@ -233,7 +229,7 @@ export function DonationPanel(props: Props) {
         label={t("legend.title")}
         entries={legend.open ? donationLegend(state, tech, lang) : []}
       >
-        {!gauge.maxed && (
+        {legend.open && !gauge.maxed && (
           <p className="donation-next" data-testid="donation-next">
             {fillText(t("gain.nextLevel"), { n: gauge.level + 1 })}
             {gainFacts(state, tech, gauge.level + 1, lang).map((fact) => (

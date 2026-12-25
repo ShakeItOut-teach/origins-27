@@ -307,7 +307,6 @@
      moment (ui/Notes.css) et la légende ouverte du « ? » (ui/CellStage.css). Devant la page,
      derrière l'en-tête (4) et la bulle de ses repères (5), où se lit l'objectif du tuto. */
   --layer-notes: 3;
-  --layer-donation: 3;
   /* Le voile des fiches et des fenêtres (`.veil`, theme/app.css), devant l'en-tête et les
      onglets. Les réglages de la lame (ui/SlideTools.css), une fiche par-dessus le bas de la page de
      la Cellule, le prennent aussi (ADR 0152, décision 16). */

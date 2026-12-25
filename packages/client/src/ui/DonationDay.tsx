@@ -1,15 +1,21 @@
-import { allianceToday, donationsPerDay, givenToday } from "@o27/core";
+import { allianceToday, donationCost, donationsPerDay, givenToday } from "@o27/core";
 import type { PlayerState } from "@o27/core";
-import type { ResourceId, TextKey } from "@o27/data";
+import type { TextKey } from "@o27/data";
 import type { ReactNode, RefObject } from "react";
 import { signed } from "../game/facts";
-import type { Given } from "../game/useGiven";
-import { fillText, formatAmount, formatCount, formatShort, translate } from "../game/text";
+import { shownResources } from "../game/priceIcons";
+import {
+  fillText,
+  formatAmount,
+  formatCount,
+  formatShort,
+  formatSigned,
+  translate,
+} from "../game/text";
 import type { Lang } from "../game/text";
+import type { Given } from "../game/useGiven";
 import { ResourceIcon } from "./icons";
 import { LineIcon } from "./LineIcon";
-
-const PAID: readonly ResourceId[] = ["sugar", "bricks"];
 
 function Figure(props: {
   readonly id: string;
@@ -47,6 +53,7 @@ export function DonationDay(props: {
   const today = allianceToday(state);
   const most = donationsPerDay(state);
   const left = Math.max(0, most - today.donations);
+  const resources = shownResources(donationCost(), true);
   const paid = givenToday(state);
   const credits = formatCount(today.donationCredits, lang);
   return (
@@ -71,12 +78,10 @@ export function DonationDay(props: {
         change={
           given === null
             ? null
-            : PAID.map((id) =>
-                signed(lang, given.paid[id], formatAmount(given.paid[id], lang)),
-              ).join("  ")
+            : resources.map((id) => formatSigned(given.paid[id], lang)).join("  ")
         }
       >
-        {PAID.map((id) => (
+        {resources.map((id) => (
           <span key={id} className="donation-amount">
             <ResourceIcon id={id} />
             {formatShort(paid[id], lang)}

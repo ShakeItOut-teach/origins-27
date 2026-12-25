@@ -102,7 +102,7 @@ function TechList(
 
 export function AllianceTechs(props: Shared & { readonly onOrder: (order: Order) => boolean }) {
   const { state, lang, onOrder } = props;
-  const [picked, setPicked] = useState(() => openingTech(state, ALLIANCE_TECH_IDS));
+  const [picked, setPicked] = useState(() => openingTech(state));
   const [asked, setAsked] = useState(1);
   const [path, setPath] = useState<FlightPath | null>(null);
   const credits = useRef<HTMLDivElement>(null);

@@ -1,6 +1,6 @@
 .donation-panel {
   position: fixed;
-  z-index: var(--layer-donation);
+  z-index: var(--layer-page-action);
   right: var(--page-side, 0px);
   bottom: var(--tabs-room, 0px);
   left: var(--page-side, 0px);

@@ -1,8 +1,7 @@
 import type { DonationLot } from "@o27/core";
 import type { AllianceTechId } from "@o27/data";
 import { useEffect, useState } from "react";
-
-export const GIVEN_MS = 1100;
+import { tokenMs } from "./tokens";
 
 export interface Gift extends DonationLot {
   readonly count: number;
@@ -23,7 +22,7 @@ export function useGiven(): {
   const key = given?.key;
   useEffect(() => {
     if (key === undefined) return;
-    const timer = setTimeout(setFresh, GIVEN_MS, false);
+    const timer = setTimeout(setFresh, tokenMs("--dur-read"), false);
     return () => {
       clearTimeout(timer);
     };

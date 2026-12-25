@@ -37,7 +37,6 @@ export const enAlliance = {
   "alliance.give.top": "At its maximum",
   "alliance.give.done": "Donations made: {n}. Credits earned: {c}.",
   "alliance.give.max": "Max {n}",
-  "alliance.give.times": "×{n}",
   "alliance.give.perHour": "+{n}/h",
   "alliance.give.minutes": "−{n} min/h",
   "alliance.give.advised": "Advised research: each donation earns {m} points there, instead of {n}",

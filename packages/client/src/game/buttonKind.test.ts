@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { KIND_CLASS, pillButton } from "./buttonKind";
+import { KIND_CLASS, pillButton, plainButton } from "./buttonKind";
 
 describe("les sortes de bouton (G-10)", () => {
   it("chaque sorte a la classe que la charte lui donne, et deux sortes n'en partagent jamais", () => {
@@ -26,5 +26,6 @@ describe("les sortes de bouton (G-10)", () => {
       className: "button button-danger",
       "data-kind": "danger",
     });
+    expect(plainButton("icon")).toEqual({ className: "glyph-button", "data-kind": "icon" });
   });
 });

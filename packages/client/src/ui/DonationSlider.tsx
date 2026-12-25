@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { CSSProperties } from "react";
+import { pillButton } from "../game/buttonKind";
 import { shareOf } from "../game/sliderCount";
 import { fillText, formatCount, translate } from "../game/text";
 import type { Lang } from "../game/text";
@@ -47,8 +48,7 @@ export function DonationSlider(props: {
       </span>
       <button
         type="button"
-        className="button button-small button-quiet"
-        data-kind="quiet"
+        {...pillButton("quiet", "small")}
         data-testid="donation-max"
         onClick={() => {
           onValue(max);
