@@ -100,7 +100,7 @@ describe("/etat", () => {
       "saisons",
       "attaques_dues",
       "etats_joueur",
-      "prendre_place_ami",
+      "accueillir_joueur",
       "monde_de",
       "saisons",
       "lire_foule_du_monde",
@@ -118,7 +118,7 @@ describe("/etat", () => {
     ]);
     // La place est prise pour ce joueur, dans un monde de la taille écrite dans data ; puis la
     // foule lue est celle de son monde, bornée.
-    expect(t.db.argsOf("prendre_place_ami")).toEqual([
+    expect(t.db.argsOf("accueillir_joueur")).toEqual([
       {
         p_saison: 1,
         p_joueur: "joueur-1",
@@ -128,6 +128,12 @@ describe("/etat", () => {
         p_code: null,
         p_places: [],
         p_numeros: [],
+        p_en_attente: FRIENDS.pendingInvitations,
+        p_palier: FRIENDS.countTier,
+        p_payes: FRIENDS.paidPerSeason,
+        p_coffres: FRIENDS.chestsPerFriend,
+        p_dixieme: FRIENDS.bonusAt,
+        p_bonus: FRIENDS.bonusChests,
       },
     ]);
     expect(t.db.argsOf("monde_de")).toEqual([{ p_saison: 1, p_joueur: "joueur-1" }]);

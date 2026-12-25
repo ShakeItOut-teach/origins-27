@@ -34,7 +34,7 @@ function linked(seat: Seat, found: unknown = { monde: 2, place: HOST_SLOT }) {
   const t = setup();
   const base = { written: null as unknown, lost: 0 };
   t.db.answer("lire_hote_ami", () => found);
-  t.db.answer("prendre_place_ami", (args) => {
+  t.db.answer("accueillir_joueur", (args) => {
     const { p_code, p_places, p_numeros } = args as unknown as Asked;
     if (base.written === null && p_code === null) return { place: 0, naissance: null, hote: null };
     t.worlds.set("joueur-1", 2);
@@ -54,7 +54,7 @@ function linked(seat: Seat, found: unknown = { monde: 2, place: HOST_SLOT }) {
     const state: PlayerState = deserializeState(JSON.stringify(body.state));
     return { ...body, status: reply.status, state };
   };
-  const asked = () => t.db.argsOf("prendre_place_ami") as Asked[];
+  const asked = () => t.db.argsOf("accueillir_joueur") as Asked[];
   const counted = () =>
     (t.db.argsOf("noter_gestes") as { p_gestes: unknown }[]).map(({ p_gestes }) => p_gestes);
   return { ...t, base, visit, asked, counted };
@@ -195,7 +195,7 @@ describe("naître par le lien d'un ami", () => {
 });
 
 describe("l'invitation écrite en base n'est jamais perdue", () => {
-  it("la réponse de prendre_place_ami se perd après l'écriture : l'invité garde sa place et son coffre", async () => {
+  it("la réponse de accueillir_joueur se perd après l'écriture : l'invité garde sa place et son coffre", async () => {
     const t = linked((places) => inOcean(places[0] ?? -1));
     t.base.lost = 1;
     const { friend, state } = await t.visit();
@@ -271,7 +271,7 @@ describe("un lien n'empêche jamais d'entrer", () => {
     await plain(linked(() => ({ place: 0, naissance: null, hote: null })));
   });
 
-  it.each(["lire_hote_ami", "prendre_place_ami"])(
+  it.each(["lire_hote_ami", "accueillir_joueur"])(
     "%s en panne : journal, puis place ordinaire",
     async (name) => {
       const t = linked(() => inOcean(9));
@@ -284,10 +284,10 @@ describe("un lien n'empêche jamais d'entrer", () => {
   it.each([
     ["lire_hote_ami", { monde: 0, place: 3 }],
     ["lire_hote_ami", { monde: 1, place: null }],
-    ["prendre_place_ami", { place: 3, naissance: "toString", hote: null }],
-    ["prendre_place_ami", { place: 3, naissance: "autre", hote: null }],
-    ["prendre_place_ami", { place: -1, naissance: "ocean", hote: null }],
-    ["prendre_place_ami", { place: 3, naissance: "ocean", hote: "x" }],
+    ["accueillir_joueur", { place: 3, naissance: "toString", hote: null }],
+    ["accueillir_joueur", { place: 3, naissance: "autre", hote: null }],
+    ["accueillir_joueur", { place: -1, naissance: "ocean", hote: null }],
+    ["accueillir_joueur", { place: 3, naissance: "ocean", hote: "x" }],
   ])("%s illisible %j : journal, puis place ordinaire", async (name, value) => {
     const t = linked(() => inOcean(9));
     t.db.answer(name, () => value);

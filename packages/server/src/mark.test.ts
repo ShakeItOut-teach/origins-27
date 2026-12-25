@@ -80,7 +80,7 @@ function setup(markKey?: string, signer: Signer = SIGNER) {
   db.table("etats_joueur", () => ({ data: null, error: null }));
   db.table("ordres", () => ({ data: null, error: null }));
   db.answer("prendre_jeton", () => true);
-  db.answer("prendre_place_ami", () => ({ place: 0, naissance: null, hote: null }));
+  db.answer("accueillir_joueur", () => ({ place: 0, naissance: null, hote: null }));
   db.answer("monde_de", () => 1);
   db.answer("lire_foule_du_monde", () => ({ cards: [], taken: {} }));
   // Le Hall of Fame des saisons passées part avec la foule (ADR 0111).

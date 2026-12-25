@@ -4,13 +4,15 @@
  * visite porte aussi la sanction que le joueur n'a pas encore vue (`sanction`, R-142d).
  */
 import { humanCard } from "@o27/core";
-import { CHEAT, FRIEND_ARRIVAL_GESTURES } from "@o27/data";
+import { CHEAT, FRIENDS, FRIEND_ARRIVAL_GESTURES } from "@o27/data";
 import type { GameEvent, PlayerState } from "@o27/core";
 import type { FriendArrival } from "@o27/data";
 import { dayOf, describeOrder, describeReturn, describeTake, describeVisit } from "./community";
 import type { FeedbackDeps } from "./community";
 import { freezeFirst } from "./freeze";
 import type { FreezeDeps } from "./freeze";
+import { countFriends, friendChestMeasure, noteFriendCount } from "./friendChests";
+import type { CountDeps } from "./friendChests";
 import { friendCodeOf } from "./friends";
 import { json, STATUS } from "./http";
 import type { GameResponse } from "./http";
@@ -52,9 +54,14 @@ function portraitNotes(deps: NoteDeps): (before: PlayerState, after: PlayerState
   };
 }
 
-function birthNotes(deps: NoteDeps): (born: PlayerState, arrival: FriendArrival) => void {
-  return (born, arrival) => {
-    noteGestures(deps, dayOf(born.now), born.tier, { [FRIEND_ARRIVAL_GESTURES[arrival]]: 1 });
+function birthNotes(deps: CountDeps): Pick<ServerDeps, "onFriendBorn" | "onFriendsCounted"> {
+  return {
+    onFriendBorn: (born: PlayerState, arrival: FriendArrival) => {
+      noteGestures(deps, dayOf(born.now), born.tier, { [FRIEND_ARRIVAL_GESTURES[arrival]]: 1 });
+    },
+    onFriendsCounted: (count) => {
+      noteFriendCount(deps, count);
+    },
   };
 }
 
@@ -145,7 +152,7 @@ export async function playState(
 ): Promise<GameResponse> {
   await closeFirst(deps, playerId);
   const reply = await handleState(
-    { ...deps, onCatchUp: catchUpNotes(deps), onFriendBorn: birthNotes(deps) },
+    { ...deps, onCatchUp: catchUpNotes(deps), ...birthNotes(deps) },
     playerId,
     friendCodeOf(body),
   );
@@ -155,6 +162,9 @@ export async function playState(
     const [, sanction] = await Promise.all([
       mark === null ? undefined : noteMark(deps, playerId, mark),
       pendingSanction(deps, playerId, deps.seasonId),
+      reply.state.tier < FRIENDS.countTier
+        ? undefined
+        : countFriends(deps, deps.seasonId, playerId),
     ]);
     showCard(deps, playerId, reply.state);
     // Les prochains instants à prévenir sur le téléphone (QV-20) ; rien sans appareil abonné.
@@ -200,7 +210,7 @@ export async function playOrder(
       ...deps,
       onCatchUp: catchUpNotes(deps),
       onAccepted: portraitNotes(deps),
-      onFriendBorn: birthNotes(deps),
+      ...birthNotes(deps),
     },
     playerId,
     body,
@@ -233,7 +243,11 @@ export async function playOrder(
   }
   noteHeroes(deps, heroMeasures(body, reply));
   if (record !== null) {
-    const counts = { ...sortieMeasure(body, reply), ...donationMeasure(body, reply) };
+    const counts = {
+      ...sortieMeasure(body, reply),
+      ...donationMeasure(body, reply),
+      ...friendChestMeasure(body, reply),
+    };
     noteGestures(deps, record.day, record.tier, counts);
   }
   // Les gènes pris comptent dans la part des espèces de la saison (QV-18) : deux au plus, une

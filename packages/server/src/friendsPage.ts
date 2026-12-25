@@ -10,16 +10,14 @@ import {
 } from "@o27/data";
 import type { FriendsRequest, Portrait } from "@o27/data";
 import { isCount, isRecord, mustCall, unreadable } from "./db";
-import type { DbClient } from "./db";
+import { countFriends } from "./friendChests";
+import type { CountDeps } from "./friendChests";
 import { json, serverError, STATUS } from "./http";
 import type { GameResponse } from "./http";
 import type { Repository } from "./service";
 
-export interface FriendsPageDeps {
-  readonly db: DbClient;
-  readonly log: (error: unknown) => void;
+export interface FriendsPageDeps extends CountDeps {
   readonly newSeed: () => number;
-  readonly clock: () => number;
   readonly repo: Pick<Repository, "load">;
 }
 
@@ -35,6 +33,7 @@ interface FriendSpot {
 
 interface Friend extends FriendFace, FriendSpot {
   readonly id: number;
+  readonly counted?: boolean;
 }
 
 type NewsKind = "arrived" | "ended";
@@ -48,11 +47,13 @@ interface FriendNews extends Pick<FriendSpot, "slot"> {
 
 interface FriendsPage {
   readonly code: string | null;
+  readonly counted: number;
+  readonly chests: number;
   readonly friends: readonly Friend[];
   readonly news: readonly FriendNews[];
 }
 
-const CLOSED_PAGE: FriendsPage = { code: null, friends: [], news: [] };
+const CLOSED_PAGE: FriendsPage = { code: null, counted: 0, chests: 0, friends: [], news: [] };
 
 type Row = Readonly<Record<string, unknown>>;
 
@@ -85,7 +86,8 @@ function spotOf(row: Row, tier: number): FriendSpot {
 
 function readFriend(row: unknown, tier: number): Friend {
   if (!isRecord(row) || !isCount(row.numero)) throw unreadable("lire_amis");
-  return { id: row.numero, ...faceOf(row), ...spotOf(row, tier) };
+  const invited = typeof row.compte === "boolean" ? { counted: row.compte } : {};
+  return { id: row.numero, ...faceOf(row), ...spotOf(row, tier), ...invited };
 }
 
 function readNews(row: unknown): readonly FriendNews[] {
@@ -98,10 +100,13 @@ function readNews(row: unknown): readonly FriendNews[] {
 function readPage(value: unknown, tier: number): FriendsPage | null {
   if (value === null) return null;
   if (!isRecord(value)) throw unreadable("lire_amis");
-  const { code, amis: friends, nouvelles: news } = value;
-  if (!Array.isArray(friends) || !Array.isArray(news)) throw unreadable("lire_amis");
+  const { code, comptes: counted, coffres: chests, amis: friends, nouvelles: news } = value;
+  if (!Array.isArray(friends) || !Array.isArray(news) || !isCount(counted) || !isCount(chests))
+    throw unreadable("lire_amis");
   return {
     code: typeof code === "string" ? code : null,
+    counted,
+    chests,
     friends: friends.map((row) => readFriend(row, tier)),
     news: news.flatMap(readNews),
   };
@@ -136,6 +141,7 @@ async function openPage(
   playerId: string,
   tier: number,
 ): Promise<FriendsPage> {
+  await countFriends(deps, seasonId, playerId);
   const page = readPage(
     await mustCall(deps.db, "lire_amis", {
       p_saison: seasonId,
