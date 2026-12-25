@@ -176,6 +176,7 @@ export const CheatViewReadSchema = z.object({
     .array(
       z.object({
         ...reportFields,
+        sorte: word,
         comptes: z.array(CheatAccountReadSchema).max(CHEAT_REPORT_ACCOUNTS),
       }),
     )

@@ -5,9 +5,10 @@ import { describe, expect, it, vi } from "vitest";
 import { mountLive } from "../game/liveHooks.fixture";
 import { AccountSheet } from "./AccountSheet";
 import { Dialog } from "./Dialog";
-import { walk } from "./heldHooks.fixture";
+import { propsOf } from "./heldHooks.fixture";
 import { OnDemand } from "./OnDemand";
 import { AccountSheet as AccountOnDemand } from "./LazyAccountSheet";
+import { SettingsTab } from "./SettingsTab";
 
 vi.mock("react", async (original) => {
   const real = await original<typeof React>();
@@ -28,16 +29,8 @@ const props: ComponentProps<typeof AccountSheet> = {
 
 type DialogProps = ComponentProps<typeof Dialog>;
 
-interface Named {
-  readonly "data-testid"?: string;
-  readonly onClick?: () => void;
-}
-
 function openNotes(tree: unknown): void {
-  const entry = (walk(tree) as ReactElement<Named>[]).find(
-    (one) => one.props["data-testid"] === "menu-updates",
-  );
-  entry?.props.onClick?.();
+  propsOf(tree, SettingsTab)?.onPanel("updates");
 }
 
 describe("« Ma partie », chargée à son ouverture (F-15)", () => {

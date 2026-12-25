@@ -29,6 +29,7 @@ import {
   visitMissed,
 } from "./returnNews";
 import type { Visits } from "./returnNews";
+import { subscriber } from "./subscriber";
 
 export const SAVE_KEY = "o27.partie-locale.v1";
 const TICK_MS = 250;
@@ -124,12 +125,9 @@ function visitReaders(
   };
 }
 
-/** Un abonnement : ajouter, et de quoi retirer. */
-function subscriber<T>(set: Set<T>): (listener: T) => () => void {
-  return (listener) => {
-    set.add(listener);
-    return () => set.delete(listener);
-  };
+function newGame({ clock, newSeed }: StoreDeps): PlayerState {
+  const now = clock();
+  return createPlayer(newSeed(), now, now);
 }
 
 type VisitKind = "tell" | "leave" | "follow";
@@ -170,8 +168,7 @@ function followClock(): {
 export function createStore(deps: StoreDeps): GameStore {
   const { remote } = deps;
   const saved = loadSaved(deps);
-  const firstNow = deps.clock();
-  let state = saved ?? createPlayer(deps.newSeed(), firstNow, firstNow);
+  let state = saved ?? newGame(deps);
   let ready = remote === undefined || saved !== null;
   let lastSave = 0;
   let started = false;

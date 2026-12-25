@@ -165,6 +165,16 @@ describe("ce que voit le gardien", () => {
     expect(CheatViewReadSchema.safeParse(negatif).success).toBe(false);
   });
 
+  it("le client lit un signalement d'une sorte qu'il ne connaît pas encore ; le serveur la refuse", () => {
+    const neuf = { ...vue, signalements: [{ ...vue.signalements[0], sorte: "amis_pillages" }] };
+    expect(CheatViewSchema.safeParse(neuf).success).toBe(false);
+    expect(CheatViewReadSchema.parse(neuf)).toEqual(neuf);
+    for (const sorte of ["", "a".repeat(41), 3]) {
+      const tordu = { ...vue, signalements: [{ ...vue.signalements[0], sorte }] };
+      expect(CheatViewReadSchema.safeParse(tordu).success, String(sorte)).toBe(false);
+    }
+  });
+
   it("le client lit une sanction d'une sorte qu'il ne connaît pas encore ; le serveur la refuse", () => {
     const banni = { ...vue, sanctions: [{ ...sanction, sorte: "bannissement", etat: "annulee" }] };
     expect(CheatViewSchema.safeParse(banni).success).toBe(false);
