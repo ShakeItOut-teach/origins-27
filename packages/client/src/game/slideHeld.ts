@@ -1,3 +1,6 @@
+import { hasClosest } from "./closest";
+import { WINDOW_SELECTOR } from "./screenBusy";
+
 export type TouchedPlace = "spot" | "through" | "elsewhere";
 
 export interface HeldTouch {
@@ -8,17 +11,12 @@ export interface HeldTouch {
 
 const TOUCHES = ["pointerdown", "click", "contextmenu"] as const;
 
-interface Near {
-  readonly closest: (selector: string) => unknown;
-}
-
-const isNear = (target: unknown): target is Near =>
-  typeof target === "object" && target !== null && "closest" in target;
+const THROUGH = `[role=tablist], ${WINDOW_SELECTOR}`;
 
 export function touchedPlace(target: unknown): TouchedPlace {
-  if (!isNear(target)) return "elsewhere";
+  if (!hasClosest(target)) return "elsewhere";
   if (target.closest("[data-slide-spot]") !== null) return "spot";
-  return target.closest("[role=tablist], [role=dialog]") === null ? "elsewhere" : "through";
+  return target.closest(THROUGH) === null ? "elsewhere" : "through";
 }
 
 export interface HeldWays {
@@ -51,6 +49,10 @@ export function keepHeld(
   };
   const key = (event: KeyboardEvent): void => {
     if (event.key !== "Escape") return;
+    if (touchedPlace(event.target) === "through") {
+      ways.release();
+      return;
+    }
     event.stopPropagation();
     ways.leave();
   };

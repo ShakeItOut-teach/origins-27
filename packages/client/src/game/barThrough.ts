@@ -5,6 +5,7 @@
  * en fonctions simples, testées ; le hook ne fait que la brancher.
  */
 import { useEffect } from "react";
+import { hasClosest } from "./closest";
 import { noteGesture } from "./gestures";
 
 /** Ce qu'il faut savoir de la barre : où elle est à l'écran. */
@@ -35,8 +36,8 @@ export function barToucher(bar: () => BarBox | null, note: () => void): (touch: 
   return (touch) => {
     const box = bar();
     if (box === null) return;
-    const target = touch.target as { closest?: (selector: string) => unknown } | null;
-    const onPlate = typeof target?.closest === "function" && target.closest(PLATE) !== null;
+    const { target } = touch;
+    const onPlate = hasClosest(target) && target.closest(PLATE) !== null;
     if (throughBar(touch.clientX, touch.clientY, box, onPlate)) note();
   };
 }
