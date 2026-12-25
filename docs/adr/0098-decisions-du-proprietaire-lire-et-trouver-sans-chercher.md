@@ -2,7 +2,8 @@
 
 Date : 2026-12-13 · État : acceptée (retours du propriétaire du 13/12/2026, après une partie) ·
 changée en partie par l'ADR 0130 (point 5 : la rangée des rubriques est fixe, elle ne défile plus,
-et elle est en haut sur la carte aussi)
+et elle est en haut sur la carte aussi) et par l'ADR 0179 (point 8 : la file se lit dans une rangée
+sous la lame, et son détail dans une fiche, d'un toucher)
 
 ## Contexte
 

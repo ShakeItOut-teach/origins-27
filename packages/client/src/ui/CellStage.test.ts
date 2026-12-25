@@ -3,20 +3,17 @@ import type { PlayerState } from "@o27/core";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { SLIDE_TIP_KEY } from "../game/slideLook";
+import {
+  CELL_VIEW_KEY,
+  SLIDE_LOOK_DEFAULT,
+  SLIDE_LOOK_KEY,
+  SLIDE_TIP_KEY,
+} from "../game/slideLook";
 import { declared } from "../game/sheetRules";
 import { CellStage } from "./CellStage";
 import { MomentNotes } from "./MomentNotes";
 import type { Moments } from "./MomentNotes";
 
-/**
- * La page de la Cellule ne défile jamais (ADR 0149). Le propriétaire, le 20/12/2026 : « pas de
- * défilement possible lorsque l'on est sur la page principale (noyau). » Le vrai contrôle se fait
- * dans un navigateur (`scripts/essais/cellule-fixe.cjs` : six tailles d'écran, trois paliers, une
- * note montrée) ; ce test garde, à chaque `pnpm check`, ce qui le rend possible : la page à la
- * hauteur de l'écran, la lame qui prend la place qui reste en restant carrée, les notes qui
- * flottent au lieu de pousser, et rien de coupé par un `overflow: hidden`.
- */
 const NOW = Date.UTC(2026, 11, 20, 9, 0);
 const player = (tier: number): PlayerState => ({
   ...createPlayer(3, NOW - 86_400_000, NOW),
@@ -64,23 +61,71 @@ describe("la page de la Cellule tient dans l'écran, à tout palier (ADR 0149)",
     expect(sheet).not.toMatch(/overflow(-y)?:\s*(hidden|clip)/);
   });
 
-  it("la lame prend la place qui reste : le plus petit de la largeur et de la hauteur, carrée", () => {
-    const sheet = file("./Slide.css");
-    expect(declared(sheet, ".slide-room.is-here", "container-type")).toBe("size");
-    expect(declared(sheet, ".slide-room.is-here .slide", "width")).toBe(
-      "min(100cqw, 100cqh - var(--slide-top))",
-    );
-    expect(declared(sheet, ".slide-field", "aspect-ratio")).toBe("1");
-    // Plus de largeur écrite en dur pour la lame, et rien de coupé autour d'elle.
-    expect(declared(sheet, ".slide", "width") ?? "").not.toMatch(/\d+px/);
-    for (const selector of [
-      ".slide",
-      ".slide-room.is-here",
-      ".slide-room.is-here .slide",
-      ".slide-field",
-    ]) {
-      expect(rule(sheet, selector)).not.toMatch(/overflow(-y)?:\s*(hidden|clip)/);
+  it("l'eau va d'un bord à l'autre, sur la lame comme sur le tableau (ADR 0179)", () => {
+    const water = (name: string): string | null =>
+      declared(file("./CellStage.css"), ".cell-stage:not(.is-away)::before", name);
+    expect(water("position")).toBe("absolute");
+    expect(water("inset")).toBe("0 calc(-1 * var(--page-side, 0px))");
+    expect(water("background")).toContain("var(--slide-water)");
+    expect(water("pointer-events")).toBe("none");
+    expect(declared(file("./CellStage.css"), ".cell-stage", "width")).toBe("100%");
+  });
+
+  it("le fond choisi teinte l'eau de la même façon sur la lame et derrière le tableau (ADR 0179)", () => {
+    for (const view of ["world", "table"]) {
+      vi.stubGlobal("window", {
+        localStorage: device({
+          [CELL_VIEW_KEY]: view,
+          [SLIDE_LOOK_KEY]: JSON.stringify({ ...SLIDE_LOOK_DEFAULT, stain: "gram" }),
+        }),
+      });
+      const [own = ""] = /^<div[^>]*>/.exec(stage(player(9))) ?? [];
+      expect(own, view).toContain('data-testid="cell-stage"');
+      expect(own, view).toContain("--slide-stain:var(--slide-gram)");
     }
+    vi.unstubAllGlobals();
+    const sheet = file("./CellStage.css");
+    const water = (name: string): string | null =>
+      declared(sheet, ".cell-stage:not(.is-away)::before", name);
+    expect(water("background")).toBe("var(--slide-water)");
+    expect(water("box-shadow")).toBe("inset 0 0 0 100vmax var(--slide-stain)");
+    expect(sheet).not.toContain(".slide:not(.is-away)::before");
+  });
+
+  it("la plaque prend toute la place entre son nom et la rangée du bas, sans rester carrée (ADR 0179)", () => {
+    const sheet = file("./Slide.css");
+    expect(declared(sheet, ".slide", "flex")).toBe("1 1 0");
+    expect(declared(sheet, ".slide-field", "flex")).toBe("1 1 0");
+    expect(declared(sheet, ".slide-field", "aspect-ratio")).toBeNull();
+    expect(declared(sheet, ".slide-field", "container-type")).toBe("size");
+    for (const selector of [".slide", ".slide-field"])
+      expect(rule(sheet, selector)).not.toMatch(/overflow(-y)?:\s*(hidden|clip)/);
+  });
+
+  it("une file qui arrive ou qui part ne change pas la taille de la plaque : la place du dessous est gardée (ADR 0179)", () => {
+    const sheet = file("./CellStage.css");
+    expect(declared(sheet, ".cell-more", "height")).toBe("var(--touch)");
+    expect(declared(sheet, ".cell-more", "flex")).toBe("none");
+    expect(declared(sheet, ".cell-foot", "height")).toBe("var(--space-6)");
+    expect(declared(sheet, ".cell-foot", "flex")).toBe("none");
+    for (const empty of [player(0), player(4)])
+      expect(stage(empty)).toContain('data-testid="cell-more"');
+  });
+
+  it("sous 660 px de haut, la rangée du bas laisse passer le doigt jusqu'au « ? » (ADR 0179)", () => {
+    const [, short = ""] = file("./CellStage.css").split("@media (max-height: 659px)");
+    expect(declared(short, ".cell-more", "pointer-events")).toBe("none");
+    expect(declared(short, ".cell-more > *", "pointer-events")).toBe("auto");
+    expect(declared(short, ".cell-foot > .screen-legend", "pointer-events")).toBe("auto");
+  });
+
+  it("la légende ouverte garde une marge de côté, au téléphone comme sur un petit écran (ADR 0179)", () => {
+    const [tall = "", short = ""] = file("./CellStage.css").split("@media (max-height: 659px)");
+    for (const side of ["left", "right"]) {
+      expect(declared(tall, ".cell-foot .legend", side), side).toBe("var(--space-4)");
+      expect(declared(short, ".cell-foot .legend", side), side).toBe("0");
+    }
+    expect(declared(short, ".cell-foot", "width")).toBe("calc(100% - 2 * var(--space-3))");
   });
 
   it("la page s'assemble dans un seul conteneur ; la légende et son « ? » sur une ligne", () => {
@@ -88,17 +133,16 @@ describe("la page de la Cellule tient dans l'écran, à tout palier (ADR 0149)",
     expect(markup).toMatch(/^<div[^>]*data-testid="cell-stage">/);
     expect(markup).toMatch(/<div[^>]*data-testid="cell-foot"><p[^>]*data-testid="cell-caption">/);
     // Le « ? » se charge à la demande (SlideParts) : CellStageLegend.test le voit rangé dans la ligne.
-    expect(markup).toMatch(/data-testid="slide-room" data-here="true"/);
   });
 
   it("ailleurs que sur la Cellule, le conteneur et la lame ne prennent aucune place", () => {
     const markup = stage(player(2), false);
     expect(markup).toMatch(/^<div[^>]*data-testid="cell-stage" data-away="true">/);
-    expect(markup).toMatch(/data-testid="slide-room">/);
+    expect(markup).toMatch(/data-away="true"[^>]*data-testid="slide"/);
     expect(markup).not.toContain("cell-foot");
     const sheet = file("./CellStage.css");
     expect(declared(sheet, ".cell-stage.is-away", "display")).toBe("contents");
-    expect(declared(file("./Slide.css"), ".slide-room", "display")).toBe("contents");
+    expect(declared(file("./Slide.css"), ".slide.is-away", "position")).toBe("fixed");
   });
 
   it("les notes du moment flottent sur la Cellule au téléphone : elles ne poussent pas la page", () => {
@@ -183,6 +227,13 @@ describe("la phrase de l'appui long (propriétaire, 21/12/2026, ADR 0152)", () =
     expect(markup).toMatch(/<header[^>]*>[\s\S]*<p[^>]*data-testid="slide-tip">Gardez le doigt/);
   });
 
+  it("l'astuce n'est pas dans une zone vocale, qui naît vide (F-11, ADR 0164)", () => {
+    vi.stubGlobal("window", { localStorage: device() });
+    expect(stage(player(4))).toMatch(
+      /<div role="status"><\/div><p[^>]*data-testid="slide-tip">Gardez le doigt/,
+    );
+  });
+
   it("après un seul appui long, sur un organite ou sur le noyau, elle ne revient plus", () => {
     for (const done of [
       { lift: true, menu: false },
@@ -197,5 +248,9 @@ describe("la phrase de l'appui long (propriétaire, 21/12/2026, ADR 0152)", () =
     // Sortie du flux, la phrase ne compte pas dans la place de la lame.
     expect(declared(file("./Slide.css"), ".slide-tip", "position")).toBe("absolute");
     expect(declared(file("./Slide.css"), ".slide-tip", "box-shadow")).toBe("var(--float)");
+  });
+
+  it("elle ne touche pas les bords de l'écran (ADR 0179)", () => {
+    expect(declared(file("./Slide.css"), ".slide-tip", "inset")).toBe("0 var(--space-2) auto");
   });
 });

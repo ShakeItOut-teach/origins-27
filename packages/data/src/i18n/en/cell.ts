@@ -122,6 +122,7 @@ export const enCell = {
   "sheet.storeTop": "Your {o} is at its highest: the {r} research makes it bigger.",
   "action.queue": "Queue it",
   "queue.label": "Worksite queue",
+  "queue.open": "Worksite queue: {list}",
   "queue.what": "{o}, to level {n}",
   "queue.here": "Queued: level {n}.",
   "queue.full": "The queue is full: {n} worksites are already waiting.",

@@ -20,7 +20,7 @@ import {
 import type { EvolutionId, PigmentId, TroopId, TutorialId, UndoTarget } from "@o27/data";
 import { PATH_TROOPS } from "./paths";
 import { readTrainingQueue, writeTrainingQueue } from "./save-births";
-import { readCounts } from "./save-guards";
+import { isCount, isRecord, readCounts } from "./save-guards";
 import { readIncoming, writeIncoming } from "./save-incoming";
 import { readPresenceOrganelles } from "./save-organelles";
 import { readHeroes, writeHeroes } from "./save-heroes";
@@ -35,14 +35,6 @@ import type {
   RewardChest,
   UndoWindow,
 } from "./types";
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
-function isCount(value: unknown): value is number {
-  return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
-}
 
 /** Une coordonnée de case : un entier, dans les bornes de l'ordre de déplacement. */
 function isCoord(value: unknown): value is number {

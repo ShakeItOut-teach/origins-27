@@ -1,0 +1,67 @@
+import { createPlayer } from "@o27/core";
+import type { PlayerState } from "@o27/core";
+import type * as React from "react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { countGesturesOn, pendingGestures } from "../game/gestures";
+import { BuildQueue } from "./BuildQueue";
+import { forgetHooks, propsOf, renderHeld, walk } from "./heldHooks.fixture";
+import { QueueSheet } from "./QueueSheet";
+
+vi.mock("react", async (original) => ({
+  ...(await original<typeof React>()),
+  ...(await import("./heldHooks.fixture")).heldHooks,
+}));
+
+const empty = { ...createPlayer(7, 0, 1000), tier: 4 };
+const queued: PlayerState = {
+  ...empty,
+  buildQueue: [{ organelle: "vacuole", toLevel: 7, paid: { sugar: 0, bricks: 0 } }],
+};
+const rendered = (state: PlayerState): unknown =>
+  renderHeld(BuildQueue, { state, lang: "fr", onUnqueue: () => undefined });
+const sheetOf = (state: PlayerState) => propsOf(rendered(state), QueueSheet);
+const touch = (state: PlayerState): void => {
+  const button = walk(rendered(state)).find(({ type }) => type === "button");
+  (button?.props as { readonly onClick?: () => void } | undefined)?.onClick?.();
+};
+
+const items = new Map<string, string>();
+const shelf = {
+  getItem: (key: string) => items.get(key) ?? null,
+  setItem: (key: string, value: string) => {
+    items.set(key, value);
+  },
+};
+
+beforeEach(() => {
+  countGesturesOn(shelf);
+});
+
+afterEach(() => {
+  countGesturesOn(null);
+  items.clear();
+  forgetHooks();
+});
+
+describe("la fiche de la file, ouverte depuis la rangée (ADR 0179)", () => {
+  it("s'ouvre au toucher de la rangée, et se ferme par sa croix", () => {
+    expect(sheetOf(queued)).toBeNull();
+    touch(queued);
+    const sheet = sheetOf(queued);
+    expect(sheet).not.toBeNull();
+    sheet?.onClose();
+    expect(sheetOf(queued)).toBeNull();
+  });
+
+  it("compte le geste « file ouverte » (C-17)", () => {
+    touch(queued);
+    expect(pendingGestures(shelf)).toEqual({ queueSheet: 1 });
+  });
+
+  it("se ferme pour de bon quand la file se vide : elle ne revient pas seule", () => {
+    touch(queued);
+    expect(sheetOf(queued)).not.toBeNull();
+    expect(sheetOf(empty)).toBeNull();
+    expect(sheetOf(queued)).toBeNull();
+  });
+});
