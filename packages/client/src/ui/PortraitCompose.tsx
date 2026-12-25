@@ -36,7 +36,7 @@ function Parts(props: {
         <button
           key={one}
           type="button"
-          className={`portrait-part${one === part ? " is-on" : ""}`}
+          className={`glyph-button portrait-part${one === part ? " is-on" : ""}`}
           aria-pressed={one === part}
           data-testid={`portrait-part-${one}`}
           onClick={() => {

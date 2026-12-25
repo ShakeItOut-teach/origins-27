@@ -17,4 +17,10 @@ describe("la feuille du Profil", () => {
       "auto auto 1fr",
     );
   });
+
+  it("une partie et une case répondent au survol, seulement à la souris (G-12, G-15)", () => {
+    expect(css).toMatch(
+      /@media \(hover: hover\) \{\s*\.portrait-part:hover,\s*\.portrait-case:hover \{\s*background: var\(--raised\);/,
+    );
+  });
 });

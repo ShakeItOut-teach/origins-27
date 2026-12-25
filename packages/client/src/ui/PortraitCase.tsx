@@ -1,8 +1,8 @@
-import { useEffect, useRef } from "react";
 import type { OwnCell } from "../game/ownCell";
 import type { PortraitChoice } from "../game/portraitChoice";
 import { fillText, translate } from "../game/text";
 import type { Lang } from "../game/text";
+import { useReveal } from "../game/useReveal";
 import { LineIcon } from "./LineIcon";
 import { Portrait } from "./Portrait";
 
@@ -18,15 +18,12 @@ export function PortraitCase(props: {
   const { id, look, chosen, gap } = choice;
   const locked = gap !== null;
   const name = translate(lang, choice.name);
-  const button = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
-    if (aimed) button.current?.scrollIntoView({ block: "nearest" });
-  }, [aimed]);
+  const button = useReveal<HTMLButtonElement>(aimed);
   return (
     <button
       ref={button}
       type="button"
-      className={`portrait-case${chosen ? " is-on" : ""}${aimed ? " is-aimed" : ""}`}
+      className={`glyph-button portrait-case${chosen ? " is-on" : ""}${aimed ? " is-aimed" : ""}`}
       aria-label={locked ? fillText(translate(lang, "portrait.locked"), { name }) : name}
       aria-pressed={chosen}
       data-testid={`portrait-choice-${id}`}

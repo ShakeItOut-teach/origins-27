@@ -69,6 +69,13 @@
   cursor: pointer;
 }
 
+@media (hover: hover) {
+  .portrait-part:hover,
+  .portrait-case:hover {
+    background: var(--raised);
+  }
+}
+
 .portrait-case.is-on {
   background: var(--raised);
   box-shadow: inset 0 0 0 2px var(--accent);

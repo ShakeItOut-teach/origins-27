@@ -7,6 +7,7 @@ import { describe, expect, it, vi } from "vitest";
 import { mountLive } from "../game/liveHooks.fixture";
 import { AccountButton } from "./AccountButton";
 import { AccountFace } from "./AccountFace";
+import { GlyphButton } from "./GlyphButton";
 import { propsOf, walk } from "./heldHooks.fixture";
 import { OnDemand } from "./OnDemand";
 import { Portrait } from "./Portrait";
@@ -23,7 +24,9 @@ const store = { getState: () => state, subscribe: () => () => undefined };
 describe("l'icône « Ma partie » (ADR 0191)", () => {
   it("tant que le portrait n'est pas là, ou s'il ne vient pas, elle garde son dessin", () => {
     const button = mountLive(AccountButton, { store, lang: "fr", onOpen: () => undefined });
-    expect(renderToStaticMarkup(button.tree() as ReactNode)).toContain('aria-label="Ma partie"');
+    const drawn = renderToStaticMarkup(button.tree() as ReactNode);
+    expect(drawn).toContain('aria-label="Ma partie"');
+    expect(drawn).toContain('class="glyph-button account-open"');
     const part = walk(button.tree()).find((node) => node.type === OnDemand) as
       ReactElement<ComponentProps<typeof OnDemand>> | undefined;
     const missing = part?.props.still?.({ kind: "missing", tries: 1, retry: () => undefined });
@@ -81,9 +84,7 @@ describe("l'icône « Ma partie » (ADR 0191)", () => {
   it("un toucher ouvre « Ma partie »", () => {
     const opened = vi.fn();
     const button = mountLive(AccountButton, { store, lang: "fr", onOpen: opened });
-    const found = walk(button.tree()).find((node) => node.type === "button") as
-      ReactElement<{ onClick: () => void }> | undefined;
-    found?.props.onClick();
+    propsOf(button.tree(), GlyphButton)?.onClick();
     expect(opened).toHaveBeenCalledTimes(1);
   });
 });
