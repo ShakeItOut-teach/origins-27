@@ -310,21 +310,25 @@ const BLOCKS = {
 };
 
 async function whileLoading(browser, size) {
+  let failed = 0;
   for (const [name, stop] of Object.entries(BLOCKS)) {
     const page = await start(browser, size, { last: CALM });
     try {
       await page.call("Network.enable");
       await page.call("Network.setCacheDisabled", { cacheDisabled: true });
+      await page.call("Network.setBypassServiceWorker", { bypass: true });
       await stop(page);
       await load(page, `${BASE}/`);
       await sleep(2500);
       await openBuilding(page, "nursery");
       await shoot(page, OUT, size, name);
+      const come = await page.evaluate(shown("troop-tray"));
+      failed += report(size, name, come ? ["la page est venue malgré tout"] : []);
     } finally {
       await page.close();
     }
   }
-  return 0;
+  return failed;
 }
 
 async function onShortScreen(browser) {
@@ -362,7 +366,7 @@ async function main() {
   const asked = (size) => ONLY === null || size.width === ONLY;
   for (const size of SIZES.filter(asked)) {
     await run(oneSize, size);
-    if (NAMED === null) await run(whileLoading, size);
+    if (NAMED === null || NAMED in BLOCKS) await run(whileLoading, size);
   }
   if (NAMED === null)
     for (const size of [SIZES[0], LOW].filter(asked)) await run(underKeyboard, size);
