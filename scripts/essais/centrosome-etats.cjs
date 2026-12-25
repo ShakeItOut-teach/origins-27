@@ -19,6 +19,8 @@ const THREE = lots(
     ["nautiloid", 5],
   ],
 );
+const TWO_JUST_NOW = `${lots(["trilobite", 12], [["eurypterid", 20]])}
+  state.undo = { target: "training", what: "eurypterid", level: 20, until: state.now + 600_000, paid };`;
 const SIX = lots(
   ["copepod", 40],
   [
@@ -56,6 +58,7 @@ const stateOf = ({
   ${change}`;
 
 const EARLY = { nucleus: 3, mitochondrion: 3, vacuole: 2, nursery: 1, wall: 0, junctions: 0 };
+const LOW = { nucleus: 7, mitochondrion: 7, ribosome: 6, nursery: 5, reticulum: 4, wall: 3 };
 const SCENES = [
   { name: "repos", last: CALM },
   {
@@ -82,9 +85,21 @@ const SCENES = [
   {
     name: "ferme-loin",
     ...{ last: "toxic", rank: 2, troops: YOUNG, touch: "troop-pick-rotifer", closed: true },
-    organelles: { nucleus: 7, mitochondrion: 7, ribosome: 6, nursery: 5, reticulum: 4, wall: 3 },
+    organelles: LOW,
+  },
+  {
+    name: "ferme-tout-au-bout",
+    ...{ last: "hunter", rank: 1, troops: { hunter: 45, armored: 30, swift: 12 }, closed: true },
+    touch: "troop-pick-eurypterid",
+    organelles: LOW,
+  },
+  {
+    name: "transport-ferme",
+    ...{ last: "hunter", rank: 1, troops: { hunter: 45, armored: 30, swift: 12 }, closed: true },
+    touch: "troop-role-porte",
   },
   { name: "en-train-de-naitre", last: "trilobite", change: THREE },
+  { name: "deux-lots-annuler", last: "trilobite", change: TWO_JUST_NOW },
   { name: "file-depliee", last: "trilobite", change: THREE, touch: "births-line" },
   { name: "file-pleine", last: CALM, change: SIX, path: "birth-full" },
   { name: "file-pleine-depliee", last: CALM, change: SIX, touch: "births-line" },
@@ -123,6 +138,8 @@ const SCENES = [
   },
   { name: "aide", last: CALM, touch: "legend-open" },
   { name: "anglais", last: "chaetognath", lang: "en", change: THREE },
+  { name: "mots-simples", last: CALM, terms: "simples", each: true },
+  { name: "mots-simples-anglais", last: CALM, terms: "simples", lang: "en", each: true },
 ];
 
 module.exports = { CALM, SCENES, stateOf };

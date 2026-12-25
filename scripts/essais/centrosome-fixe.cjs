@@ -65,6 +65,8 @@ const measure = `(() => {
     wide: wide.map((one) => one.className || one.tagName),
     out: out.map((one) => one.className || one.tagName),
     cut: [...inTray, ...over].map((one) => one.className || one.tagName),
+    spills: [...document.querySelectorAll(".troop-stage > *")].some((one) =>
+      edge(one).bottom > edge(one.parentElement).bottom + 1 || edge(one).top < edge(one.parentElement).top - 1),
     lost: births !== null && edge(births.firstElementChild).top < edge(births).top - 1,
     scrolls: view.scrollHeight > view.clientHeight + 1,
     sideways: document.documentElement.scrollWidth > innerWidth || view.scrollWidth > view.clientWidth,
@@ -82,16 +84,18 @@ function problems(what, seen, first) {
   if (seen.wide.length > 0) found.push(`${what} : texte trop large (${seen.wide.join(", ")})`);
   if (seen.out.length > 0) found.push(`${what} : hors de la fiche (${seen.out.join(", ")})`);
   if (seen.cut.length > 0) found.push(`${what} : coupé dans le panneau (${seen.cut.join(", ")})`);
+  if (seen.spills) found.push(`${what} : la troupe sort de sa place`);
   if (seen.lost) found.push(`${what} : le premier lot est hors de la liste`);
   if (seen.sideways) found.push(`${what} : la fiche défile de côté`);
   return found;
 }
 
-const LONG_HEADS = ["rien", "affame", "attente", "reserve-petite", "a-batir"];
-const TALL_ON_SMALL = ["affame", "reserve-petite", "a-batir"];
+const LONG_HEADS = ["rien", "affame", "attente", "reserve-petite", "a-batir", "chantier"];
+const TALL_ON_SMALL = ["affame", "reserve-petite", "a-batir", "chantier"];
 const isTall = (scene, size) =>
-  ["chantier", "aide"].includes(scene.name) ||
-  (size.width < 360 && TALL_ON_SMALL.includes(scene.name));
+  scene.name === "aide" || (size.width < 360 && TALL_ON_SMALL.includes(scene.name));
+const STILL =
+  "Rien ne bouge, sauf la grande troupe : elle descend quand la tête dit une raison ou qu'un chantier avance (ADR 0196, point 9).";
 
 async function start(browser, size, scene, again = true) {
   const page = await browser.page({ ...size, scale: 2, mobile: size.width < 768 });
@@ -104,6 +108,7 @@ async function start(browser, size, scene, again = true) {
       "o27.plus-loin.vu": "1",
       "o27.onglets.v2": JSON.stringify(["cell", "evolve", "map", "stories"]),
       ...(scene.lang === undefined ? {} : { "o27.langue": scene.lang }),
+      ...(scene.terms === undefined ? {} : { "o27.termes": scene.terms }),
       ...(scene.last === undefined ? {} : { [LAST]: JSON.stringify(scene.last) }),
     },
   });
@@ -288,8 +293,9 @@ async function oneSize(browser, size) {
       const still = scene.tier === undefined && !isTall(scene, size);
       const wanted = LONG_HEADS.includes(scene.name) ? { ...first, stage: undefined } : first;
       found.push(...problems(scene.name, seen, still ? wanted : null));
-      if (scene.name === "repos") {
+      if (scene.name === "repos" || scene.each === true)
         found.push(...(await everyTroop(page, first)));
+      if (scene.name === "repos") {
         await page.tap(byId("troop-role-frappe"));
         await pick(page, CALM);
         found.push(...(await numbers(page, size, first)));
@@ -371,7 +377,7 @@ async function main() {
   if (NAMED === null)
     for (const size of [SIZES[0], LOW].filter(asked)) await run(underKeyboard, size);
   if (asked(SHORT)) await run(onShortScreen, SHORT);
-  console.log(failed === 0 ? "Rien ne bouge." : `${String(failed)} cas en échec.`);
+  console.log(failed === 0 ? STILL : `${String(failed)} cas en échec.`);
   process.exitCode = failed === 0 ? 0 : 1;
 }
 
