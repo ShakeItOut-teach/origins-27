@@ -220,13 +220,6 @@ describe("l'aide suit ce que l'écran montre", () => {
     );
   });
 
-  it("« Annuler » ne s'explique que tant qu'il est là", () => {
-    const step = applyOrder(player(8), { type: "trainTroop", troop: "hunter", count: 9 }, T0);
-    if (!step.ok) throw new Error(step.error);
-    expect(helpItems(step.state, NOTHING)).toContain("undo");
-    expect(helpItems({ ...step.state, now: T0 + 61_000 }, NOTHING)).not.toContain("undo");
-  });
-
   it("la file se nomme quand un lot attend, jamais avant", () => {
     const births = (state: PlayerState, troop: "hunter" | "swift"): PlayerState => {
       const step = applyOrder(state, { type: "trainTroop", troop, count: 2 }, state.now);

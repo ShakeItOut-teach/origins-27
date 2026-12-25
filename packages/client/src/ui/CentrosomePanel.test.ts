@@ -407,6 +407,14 @@ describe("la raison du bouton de niveau éteint (ADR 0195)", () => {
   });
 });
 
+describe("« Annuler » (propriétaire, 25/12/2026)", () => {
+  it("marque juste son mot, et l'aide n'en dit rien", () => {
+    const born = ordered(player(true), [hunters(3)]);
+    expect(button(panel(born), "undo-training")).toMatch(/>Annuler<\/button>$/);
+    expect(panel(born, true)).not.toMatch(/annuler|\brend\b/i);
+  });
+});
+
 describe("la file des naissances (ADR 0096)", () => {
   const line = (state: PlayerState, open = false, lang: "fr" | "en" = "fr"): string =>
     renderToStaticMarkup(

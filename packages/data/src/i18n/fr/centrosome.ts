@@ -33,8 +33,6 @@ export const frCentrosome = {
   "centro.help.pick":
     "Glissez ou écrivez combien, puis «\u00A0Naître\u00A0». Le nombre proposé garde un dixième de vos réserves si possible.",
   "centro.help.levels": "Un niveau, et combien vous en avez. Touchez pour en refaire.",
-  "centro.help.undo":
-    "«\u00A0Annuler\u00A0» rend tout pendant une minute, tant qu’aucune n’est née.",
   "centro.help.queue": "En file\u00A0: ce qui attend son tour.",
   "centro.help.closed":
     "Les niveaux fermés. Touchez pour lire ce qui manque : montez les organites nommés, puis lancez la recherche du niveau au {o}.",

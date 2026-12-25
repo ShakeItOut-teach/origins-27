@@ -30,7 +30,6 @@ const KEYS: Readonly<Record<Exclude<HelpItem, "role">, TextKey>> = {
   cost: "centro.help.cost",
   pick: "centro.help.pick",
   levels: "centro.help.levels",
-  undo: "centro.help.undo",
   closed: "centro.help.closed",
 };
 

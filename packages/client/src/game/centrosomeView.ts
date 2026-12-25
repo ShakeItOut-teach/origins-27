@@ -19,7 +19,6 @@ import { sheetLegend } from "./sheetLegend";
 import { withinRange } from "./sliderCount";
 import { fillText, formatPerHour, formatShort, translate } from "./text";
 import type { Lang } from "./text";
-import { undoOrder } from "./undo";
 import { isVisible } from "./unlock";
 
 export interface Asked {
@@ -120,7 +119,6 @@ export type HelpItem =
   | "cost"
   | "pick"
   | "levels"
-  | "undo"
   | "closed";
 
 export function showsDefense(state: PlayerState): boolean {
@@ -148,7 +146,6 @@ export function helpItems(state: PlayerState, seen: HelpSeen): HelpItem[] {
     ["cost", true],
     ["pick", true],
     ["levels", levels],
-    ["undo", undoOrder(state, "training") !== null],
     ["closed", closedRanks(state).length > 0],
   ];
   return shown.flatMap(([item, visible]) => (visible ? [item] : []));
