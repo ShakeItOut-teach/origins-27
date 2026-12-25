@@ -268,11 +268,19 @@ describe("un niveau fermé (F-03, G-13, G-22)", () => {
     );
   };
 
+  it("un niveau fermé touché sonne `refuse`", () => {
+    const html = panel(player(true));
+    const three = button(html, "troop-pick-rotifer");
+    expect(three).toContain('aria-disabled="true"');
+    expect(three).not.toContain('disabled=""');
+    expect(button(html, "troop-pick-toxic")).not.toContain("disabled");
+  });
+
   it("un cadenas à la place du nombre, et un toucher pour le voir", () => {
     const three = button(panel(player(true)), "troop-pick-rotifer");
     expect(three).toContain('data-icon="lock"');
     expect(three).toContain('aria-label="Cellule fille fermée, niveau 3"');
-    expect(three).not.toMatch(/disabled|Vous en avez/);
+    expect(three).not.toContain("Vous en avez");
   });
 
   it("choisi : sa silhouette sous un cadenas, son niveau, ce qui manque ; ni nom ni force", () => {

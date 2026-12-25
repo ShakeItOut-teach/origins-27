@@ -25,6 +25,7 @@ export function LevelPick({ lang, level, column, picked, onPick }: Props) {
       className="army-level"
       style={{ gridColumn: column }}
       aria-pressed={picked}
+      aria-disabled={open ? undefined : "true"}
       data-closed={open ? undefined : ""}
       data-testid={`troop-pick-${level.troop}`}
       onMouseDown={keepKeyboard}
