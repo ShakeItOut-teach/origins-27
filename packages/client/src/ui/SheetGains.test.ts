@@ -7,6 +7,7 @@ import { describe, expect, it, vi } from "vitest";
 import { sheetShownFor } from "../game/sheetLegend";
 import type { Lang } from "../game/text";
 import { CentrosomeHelp } from "./CentrosomeHelp";
+import { heldLegend } from "./legend.fixture";
 import { SheetHelp, SheetLegend } from "./SheetLegend";
 
 const reveal = vi.hoisted(() => vi.fn(() => ({ current: null })));
@@ -22,11 +23,6 @@ const disk = (
   }
 ).process.getBuiltinModule("node:fs");
 
-const legendOf = (open: boolean) => ({
-  ...{ open, id: "aide", button: { current: null }, panel: { current: null } },
-  toggle: () => undefined,
-});
-
 const SEASON = 1_800_000_000_000;
 const NOW = SEASON + 11 * DAY_MS;
 
@@ -38,14 +34,14 @@ function player(organelles: Partial<Record<OrganelleId, number>>): PlayerState {
 const sheet = (state: PlayerState, id: OrganelleId, open = true, lang: Lang = "fr"): string =>
   renderToStaticMarkup(
     createElement(SheetLegend, {
-      ...{ state, id, lang, shown: sheetShownFor(state, id), legend: legendOf(open) },
+      ...{ state, id, lang, shown: sheetShownFor(state, id), legend: heldLegend(open) },
     }),
   );
 
 const help = (state: PlayerState, open = true, lang: Lang = "fr"): string =>
   renderToStaticMarkup(
     createElement(CentrosomeHelp, {
-      ...{ state, picked: null, old: [], hunger: null, lang, legend: legendOf(open) },
+      ...{ state, picked: null, old: [], hunger: null, lang, legend: heldLegend(open) },
     }),
   );
 
@@ -97,7 +93,7 @@ describe("le « ? » d'une fiche dit ce que donne le niveau", () => {
       ["en", "About this organelle"],
     ] as const) {
       const button = renderToStaticMarkup(
-        createElement(SheetHelp, { legend: legendOf(false), lang }),
+        createElement(SheetHelp, { legend: heldLegend(false), lang }),
       );
       for (const html of [button, sheet(state, "junctions", true, lang), help(state, true, lang)])
         expect(html).toContain(`aria-label="${name}"`);

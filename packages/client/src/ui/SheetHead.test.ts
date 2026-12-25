@@ -2,6 +2,7 @@ import { createPlayer } from "@o27/core";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { heldLegend } from "./legend.fixture";
 import { SheetHead } from "./SheetHead";
 
 const disk = (
@@ -27,10 +28,7 @@ describe("la fiche d'un organite, une fenêtre nommée", () => {
         lang: "fr",
         id: "vacuole",
         shown: { level: true, offer: true, capped: false },
-        legend: {
-          ...{ open: false, id: "aide", button: { current: null }, panel: { current: null } },
-          toggle: () => undefined,
-        },
+        legend: heldLegend(false),
         onClose: () => undefined,
         titleId: "titre-fiche",
       }),

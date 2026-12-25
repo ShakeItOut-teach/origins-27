@@ -9,6 +9,7 @@ import { legendHandlers } from "../game/useLegend";
 import { ClosedLevel } from "./ClosedLevel";
 import { CentrosomeHelp } from "./CentrosomeHelp";
 import { LegendButton } from "./IconLegend";
+import { heldLegend } from "./legend.fixture";
 import { SheetHelp } from "./SheetLegend";
 
 /**
@@ -77,13 +78,14 @@ afterEach(() => {
 });
 
 describe("le « ? » du Centrosome, touché", () => {
-  const legendOf = (open: boolean, setOpen: (open: boolean) => void = nothing) => ({
-    ...{ open, id: "aide", button: { current: null }, panel: { current: null } },
-    toggle: legendHandlers({
-      ...{ open, setOpen, focusButton: nothing, note: noteGesture },
-      gesture: "foldHelpCentrosome",
-    }).toggle,
-  });
+  const legendOf = (open: boolean, setOpen: (open: boolean) => void = nothing) =>
+    heldLegend(
+      open,
+      legendHandlers({
+        ...{ open, setOpen, focusButton: nothing, note: noteGesture },
+        gesture: "foldHelpCentrosome",
+      }).toggle,
+    );
   type Legend = ReturnType<typeof legendOf>;
   const props = (legend: Legend) => ({
     ...{ state: player(), picked: null, old: ["hunter"] as const, legend, hunger: null },

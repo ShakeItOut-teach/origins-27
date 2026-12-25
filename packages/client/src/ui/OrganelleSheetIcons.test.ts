@@ -10,6 +10,7 @@ import type { SheetShown } from "../game/sheetLegend";
 import { BuildingNote } from "./BuildingNote";
 import { CentrosomeHelp } from "./CentrosomeHelp";
 import { CostLine } from "./CostLine";
+import { heldLegend } from "./legend.fixture";
 import { LineFact } from "./LineFact";
 import { SheetHead } from "./SheetHead";
 import { SheetLevel } from "./SheetLevel";
@@ -117,17 +118,9 @@ const helpOf = (state: PlayerState): string =>
     createElement(CentrosomeHelp, {
       ...{ state, picked: null, old: [], hunger: null },
       lang: "fr",
-      legend: {
-        ...{ open: true, id: "aide", button: { current: null }, panel: { current: null } },
-        toggle: () => undefined,
-      },
+      legend: heldLegend(true),
     }),
   );
-
-const legendOf = (open: boolean) => ({
-  ...{ open, id: "aide", button: { current: null }, panel: { current: null } },
-  toggle: () => undefined,
-});
 
 describe("le « ? » de la fiche", () => {
   it("pendant une naissance, l'aide du Centrosome nomme la montre et la file une seule fois", () => {
@@ -191,7 +184,7 @@ describe("le « ? » de la fiche", () => {
     const head = (state: PlayerState, id: OrganelleId, shown: SheetShown, open = false): string =>
       renderToStaticMarkup(
         createElement(SheetHead, {
-          ...{ state, id, shown, lang: "fr", legend: legendOf(open) },
+          ...{ state, id, shown, lang: "fr", legend: heldLegend(open) },
           onClose: () => undefined,
         }),
       );
@@ -229,7 +222,7 @@ describe("le « ? » de la fiche", () => {
         id: "mitochondrion",
         lang: "fr",
         shown: { level: true, offer: true, capped: false },
-        legend: legendOf(false),
+        legend: heldLegend(false),
         onClose: () => undefined,
       }),
     );

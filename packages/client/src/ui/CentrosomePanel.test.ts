@@ -22,6 +22,7 @@ import { BirthQueue } from "./BirthQueue";
 import { CentrosomeHelp } from "./CentrosomeHelp";
 import { CentrosomePanel } from "./CentrosomePanel";
 import { ClosedLevel } from "./ClosedLevel";
+import { heldLegend } from "./legend.fixture";
 import { TroopTile } from "./TroopTile";
 import { TroopTray } from "./TroopTray";
 import { UpgradeLine } from "./UpgradeLine";
@@ -42,16 +43,11 @@ function player(rich: boolean, tier = 8): PlayerState {
   };
 }
 
-const legendOf = (open: boolean) => ({
-  ...{ open, id: "aide", button: { current: null }, panel: { current: null } },
-  toggle: () => undefined,
-});
-
 const panel = (state: PlayerState, open = false): string =>
   renderToStaticMarkup(
     createElement(CentrosomePanel, {
       state,
-      legend: legendOf(open),
+      legend: heldLegend(open),
       lang: "fr",
       onOrder: nothing,
       onResearch: nothing,
@@ -258,7 +254,7 @@ const help = (
         more.short === undefined
           ? null
           : { text: "−9\u00A0/\u00A0h", said: "−9\u00A0/\u00A0h", short: more.short },
-      legend: legendOf(true),
+      legend: heldLegend(true),
     }),
   );
 
@@ -503,7 +499,7 @@ describe("les lignes calmes, sous les cases", () => {
     const html = renderToStaticMarkup(
       createElement(CentrosomePanel, {
         ...{ state: player(true), lang: "fr", offer: null, children: null },
-        legend: legendOf(false),
+        legend: heldLegend(false),
         ...{ onOrder: nothing, onResearch: nothing, onOpen: nothing, onGo: nothing },
       }),
     );
