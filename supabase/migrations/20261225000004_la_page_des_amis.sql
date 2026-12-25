@@ -164,7 +164,8 @@ begin
 end;
 $$;
 
-create function public.voir_nouvelles_ami (p_joueur uuid, p_derniere bigint) returns void
+create function public.voir_nouvelles_ami (p_joueur uuid, p_derniere bigint, p_sortes text[])
+returns void
 language sql
 security definer
 set search_path = ''
@@ -173,7 +174,8 @@ as $$
   set vue_le = now()
   where n.joueur = p_joueur
     and n.vue_le is null
-    and n.id <= p_derniere;
+    and n.id <= p_derniere
+    and n.sorte = any (p_sortes);
 $$;
 
 create function public.purger_nouvelles_ami (p_avant timestamptz, p_limite integer)
@@ -211,7 +213,7 @@ revoke all on function
   public.lire_amis (bigint, uuid, integer, integer),
   public.regarder_code_ami (bigint, text),
   public.finir_ami (uuid, bigint),
-  public.voir_nouvelles_ami (uuid, bigint),
+  public.voir_nouvelles_ami (uuid, bigint, text[]),
   public.purger_nouvelles_ami (timestamptz, integer)
 from public, anon, authenticated;
 grant execute on function
@@ -219,6 +221,6 @@ grant execute on function
   public.lire_amis (bigint, uuid, integer, integer),
   public.regarder_code_ami (bigint, text),
   public.finir_ami (uuid, bigint),
-  public.voir_nouvelles_ami (uuid, bigint),
+  public.voir_nouvelles_ami (uuid, bigint, text[]),
   public.purger_nouvelles_ami (timestamptz, integer)
 to service_role;

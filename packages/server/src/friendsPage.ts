@@ -61,7 +61,7 @@ const CODE_TRIES = 5;
 const FRIENDS_TIER = elementTier("friends");
 const MAP_TIER = elementTier("worldMap");
 
-const NEWS_KINDS: ReadonlyMap<unknown, NewsKind> = new Map([
+const NEWS_KINDS: ReadonlyMap<string, NewsKind> = new Map([
   ["arrive", "arrived"],
   ["fini", "ended"],
 ]);
@@ -90,7 +90,7 @@ function readFriend(row: unknown, tier: number): Friend {
 
 function readNews(row: unknown): readonly FriendNews[] {
   if (!isRecord(row) || !isCount(row.numero)) throw unreadable("lire_amis");
-  const kind = NEWS_KINDS.get(row.sorte);
+  const kind = typeof row.sorte === "string" ? NEWS_KINDS.get(row.sorte) : undefined;
   if (kind === undefined) return [];
   return [{ id: row.numero, kind, name: nameOf(row), ...seatOf(row), seen: row.vue === true }];
 }
@@ -180,6 +180,7 @@ async function answer(
       await mustCall(deps.db, "voir_nouvelles_ami", {
         p_joueur: playerId,
         p_derniere: request.vues,
+        p_sortes: [...NEWS_KINDS.keys()],
       });
     }
     return {};

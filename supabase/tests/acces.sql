@@ -6309,6 +6309,7 @@ declare
   finie timestamptz;
   derniere bigint;
   acceptee boolean;
+  les_sortes constant text[] := array['arrive', 'fini'];
   parties integer[];
 begin
   if not has_any_column_privilege(
@@ -6395,15 +6396,20 @@ begin
     raise exception 'ECHEC : l''arrivée d''un invité n''est pas la dernière nouvelle : %', rendu;
   end if;
   insert into public.nouvelles_ami (joueur, sorte, autre) values (voisine, 'arrive', lointaine);
-  perform public.voir_nouvelles_ami(voisine, derniere);
+  perform public.voir_nouvelles_ami(voisine, derniere, array['arrive']);
+  if jsonb_path_query_array(public.lire_amis(la_saison, voisine, 30, 50), '$.nouvelles[*].vue')
+      <> '[false, true, false]'::jsonb then
+    raise exception 'ECHEC : une nouvelle d''une sorte que le serveur ne montre pas s''éteint';
+  end if;
+  perform public.voir_nouvelles_ami(voisine, derniere, les_sortes);
   if jsonb_path_query_array(public.lire_amis(la_saison, voisine, 30, 50), '$.nouvelles[*].vue')
       <> '[false, true, true]'::jsonb then
     raise exception 'ECHEC : une nouvelle arrivée après la lecture s''éteint sans avoir été montrée';
   end if;
   select max(n.id) into derniere from public.nouvelles_ami n;
-  perform public.voir_nouvelles_ami(voisine, derniere);
+  perform public.voir_nouvelles_ami(voisine, derniere, les_sortes);
   update public.nouvelles_ami n set vue_le = '2000-02-02' where n.joueur = voisine;
-  perform public.voir_nouvelles_ami(voisine, derniere);
+  perform public.voir_nouvelles_ami(voisine, derniere, les_sortes);
   if exists (select 1 from public.nouvelles_ami n
       where n.joueur = voisine and n.vue_le is distinct from '2000-02-02')
     or public.lire_amis(la_saison, voisine, 30, 50) #> '{nouvelles,1,vue}' <> 'true'::jsonb
@@ -6519,7 +6525,8 @@ begin
     or public.purger_nouvelles_ami('1970-01-01', 1) <> 0 then
     raise exception 'ECHEC : le serveur ne tient pas la page des amis';
   end if;
-  perform public.voir_nouvelles_ami('00000000-0000-4000-8000-0000a1000050', 0);
+  perform public.voir_nouvelles_ami('00000000-0000-4000-8000-0000a1000050', 0,
+    array['arrive', 'fini']);
 end;
 $$;
 reset role;
@@ -6545,7 +6552,7 @@ begin
       'select public.lire_amis(1, gen_random_uuid(), 30, 50)',
       'select public.regarder_code_ami(1, ''HATE23'')',
       'select public.finir_ami(gen_random_uuid(), 1)',
-      'select public.voir_nouvelles_ami(gen_random_uuid(), 1)',
+      'select public.voir_nouvelles_ami(gen_random_uuid(), 1, ''{arrive}'')',
       'select public.purger_nouvelles_ami(now(), 1)'
     ] loop
       begin

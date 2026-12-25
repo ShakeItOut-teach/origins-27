@@ -48,7 +48,8 @@ finir une amitié, et prévenir de ce qui arrive. Le propriétaire a dit (ADR 01
    **choix de Claude, à confirmer.** Chacune porte son numéro. L'écran renvoie celui de la plus récente montrée, et seules celle-là et les
    précédentes s'éteignent : une nouvelle arrivée pendant la lecture reste neuve. Limite : un numéro est pris avant la fin de sa
    transaction ; une nouvelle de numéro plus petit, validée juste après la lecture, s'éteint sans avoir été montrée. Une
-   sorte de nouvelle que le serveur ne connaît pas est passée : une base d'après ne casse pas un serveur d'avant.
+   sorte de nouvelle que le serveur ne connaît pas est passée : une base d'après ne casse pas un serveur d'avant. Elle reste neuve : le
+   serveur dit à la base les sortes qu'il sait montrer, et elle n'éteint que celles-là.
 10. **Les six totaux d'arrivée de l'ADR 0194 ont leur nom** à l'écran du gardien, dans « Autres gestes », en français et en anglais.
     Seul un gardien les lit : ils sont dans `guard-gestures.ts` et arrivent avec son écran (ADR 0202).
 11. **Remise à zéro** : `nouvelles_ami` est gardée, comme les trois autres tables d'amis.

@@ -302,7 +302,9 @@ describe("/amis { finir } et { vues }", () => {
     const t = started();
     t.db.answer("voir_nouvelles_ami", () => null);
     expect(await t.post("amis", { vues: 31 })).toEqual(done({}));
-    expect(t.db.argsOf("voir_nouvelles_ami")).toEqual([{ p_joueur: "joueur-1", p_derniere: 31 }]);
+    expect(t.db.argsOf("voir_nouvelles_ami")).toEqual([
+      { p_joueur: "joueur-1", p_derniere: 31, p_sortes: ["arrive", "fini"] },
+    ]);
   });
 });
 
