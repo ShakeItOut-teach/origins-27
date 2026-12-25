@@ -30,6 +30,28 @@ describe("l'océan annoncé", () => {
   });
 });
 
+describe("votre cellule, le jour où la carte change", () => {
+  it("la cellule du moment porte le portrait du joueur", () => {
+    const worn = {
+      ...state,
+      zone: 1,
+      portrait: { figure: "heros-megalodon", water: "cobalt", outline: "cilia" } as const,
+    };
+    for (const moment of [{ type: "ocean" }, { type: "ascent", from: 0, to: 1 }] as const) {
+      const html = renderToStaticMarkup(
+        createElement(CutMomentCard, {
+          state: worn,
+          lang: "fr",
+          moment,
+          onClose: noop,
+          onHome: noop,
+        }),
+      );
+      expect(html, moment.type).toContain("/portrait/heros-megalodon.webp");
+    }
+  });
+});
+
 describe("la remontée mise en scène", () => {
   it("la zone nommée, sa richesse et sa garde en icônes, deux boutons ronds, une croix", () => {
     const html = renderToStaticMarkup(
