@@ -12,7 +12,7 @@ function id(n: number): string {
 }
 
 /** Une partie du dixième jour, au palier 9, riche, posée en base sans rejouer toute la saison. */
-async function ready(built: Partial<Record<"golgi" | "lysosome", number>> = {}) {
+async function ready(built: Partial<Record<"golgi" | "lysosome" | "junctions", number>> = {}) {
   const repo = createMemoryRepository();
   const deps: ServerDeps = {
     repo,
@@ -42,8 +42,8 @@ async function ready(built: Partial<Record<"golgi" | "lysosome", number>> = {}) 
 }
 
 describe("les bâtiments de l'ADR 0104 passent par le serveur", () => {
-  it("le Plasmide, le Réticulum et les Jonctions se construisent par un ordre du serveur, que son schéma accepte", async () => {
-    for (const organelle of ["plasmid", "reticulum", "junctions"] as const) {
+  it("le Plasmide et le Réticulum se construisent par un ordre du serveur, que son schéma accepte", async () => {
+    for (const organelle of ["plasmid", "reticulum"] as const) {
       const { deps } = await ready();
       const reply = await handleOrder(deps, ALICE, {
         orderId: id(1),
@@ -106,12 +106,12 @@ describe("les bâtiments de l'ADR 0104 passent par le serveur", () => {
   });
 });
 
-describe("l'Emballeur et l'Estomac, retirés, sont refusés par le serveur (ADR 0135)", () => {
+describe("l'Emballeur, l'Estomac et les Jonctions, retirés, sont refusés par le serveur (ADR 0135, ADR 0201)", () => {
   it("ni bâtis ni améliorés, même par une partie riche qui les a déjà, et rien ne bouge", async () => {
     let n = 10;
-    for (const organelle of ["golgi", "lysosome"] as const) {
+    for (const organelle of ["golgi", "lysosome", "junctions"] as const) {
       for (const type of ["build", "upgrade"] as const) {
-        const { deps } = await ready({ golgi: 2, lysosome: 2 });
+        const { deps } = await ready({ golgi: 2, lysosome: 2, junctions: 2 });
         n += 1;
         const reply = await handleOrder(deps, ALICE, {
           orderId: id(n),

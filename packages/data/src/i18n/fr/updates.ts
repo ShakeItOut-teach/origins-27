@@ -1,5 +1,7 @@
 /** Textes français : les notes de mise à jour (ADR 0100, point 8). */
 export const frUpdates = {
+  "update.alliedHelp":
+    "Vos dons par jour et l’aide de vos alliés grandissent avec les recherches d’alliance «\u00A0Dons généreux\u00A0» et «\u00A0Entraide vive\u00A0». Changer de bannière ne demande plus d’organite\u00A0; si vous l’aviez bâti, tout son prix vous est rendu.",
   "update.strongerSooner":
     "{organelle}\u00A0: il se bâtit bien plus tôt. Les cellules filles plus puissantes n’attendent plus une date, seulement vos organites, vos ressources et le temps de leur recherche.",
   "update.oceanAbove":
@@ -60,8 +62,6 @@ export const frUpdates = {
     "Nouvel organite\u00A0: {organelle}. Plus son niveau est haut, moins une mutation coûte.",
   "update.reticulumArrives":
     "Nouvel organite\u00A0: {organelle}. Il accède aux cellules filles plus puissantes, et chaque niveau accélère les recherches.",
-  "update.junctionsArrives":
-    "Nouvel organite\u00A0: {organelle}, pour changer de bannière et recevoir plus d’aide de vos alliés.",
   "update.missingPath":
     "Quand un organite vous manque, l’écran dit lequel\u00A0; touchez son nom pour y aller.",
   "update.birthUpkeep":

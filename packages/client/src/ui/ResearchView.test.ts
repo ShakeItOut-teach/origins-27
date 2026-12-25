@@ -161,15 +161,15 @@ describe("les rubriques d'évolution, leurs aides repliées", () => {
     expect(marks({ ...early, tier: 8 })).toHaveLength(1);
   });
 
-  it("niveau 4 : un organite encore fermé n'est pas nommé, son jour est dit (F-03)", () => {
-    for (const tier of [5, 8]) {
+  it("niveau 4 : ses trois organites, tous ouverts dès les rivaux, et plus les Jonctions (ADR 0201)", () => {
+    for (const tier of [5, 8, 9]) {
       const html = page("troops", ranked(tier, 3));
-      expect(html).not.toMatch(/need-junctions|Jonctions/);
-      expect(html).toContain(">Pas avant le jour 9.<");
+      expect(html).toContain('data-testid="need-receptor"');
+      expect(html).not.toMatch(/need-junctions|Jonctions|need-day/);
     }
-    expect(page("troops", ranked(5, 3))).not.toContain("chasse");
-    expect(page("troops", ranked(9, 3))).toContain('data-testid="need-junctions"');
-    expect(page("troops", ranked(9, 3))).not.toContain('data-testid="need-day"');
+    const early = page("troops", ranked(4, 3));
+    expect(early).not.toMatch(/need-receptor|Récepteurs/);
+    expect(early).toContain(">Pas avant le jour 2 et une chasse gagnée.<");
   });
 
   it("avant les rivaux, l'organite que le niveau 3 attend dit son jour et la chasse qui l'ouvre", () => {

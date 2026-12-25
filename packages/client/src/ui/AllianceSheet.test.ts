@@ -18,7 +18,7 @@ function member(): PlayerState {
     {
       ...base,
       tier: 9,
-      organelles: { ...base.organelles, nucleus: 6, junctions: 1 },
+      organelles: { ...base.organelles, nucleus: 6 },
       resources: { sugar: 100_000 * MICRO, bricks: 100_000 * MICRO, proteins: 100 * MICRO },
       shieldUntil: 0,
       nextRaidAt: NOW + 30 * DAY_MS,

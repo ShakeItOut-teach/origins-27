@@ -46,15 +46,7 @@ export const OrganelleEffectSchema = z.discriminatedUnion("kind", [
     mutationCostPercentPerLevel: z.number().int().min(-20).max(-1),
   }),
   z.strictObject({ kind: z.literal("heroHouse"), attackPercentPerLevel: positiveInt }),
-  /**
-   * Ouvre l’alliance ; chaque niveau au-delà du premier ajoute des dons par jour, et ce
-   * pourcentage à l’aide reçue sur un chantier.
-   */
-  z.strictObject({
-    kind: z.literal("embassy"),
-    donationsPerLevel: positiveInt,
-    helpPercentPerLevel: positiveInt,
-  }),
+  z.strictObject({ kind: z.literal("none") }),
   /** Loge et forme les sondes d'espionnage ; son niveau fixe ce qu'un espionnage révèle. */
   z.strictObject({ kind: z.literal("spy"), spiesPerLevel: positiveInt }),
 ]);

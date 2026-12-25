@@ -62,16 +62,4 @@ describe("le rang de la terre ferme (ADR 0115, décision 6)", () => {
     expect(at({ levels: 1, storageGrowthPercent: 99 })).toBe(false);
     expect(at({ levels: 1, storageGrowthPercent: 100 })).toBe(true);
   });
-
-  it("l'aide des Jonctions reste sous le chantier entier, rang de la terre compris", () => {
-    const junctions = BALANCE.organelles.junctions.effect;
-    if (junctions.kind !== "embassy") throw new Error("les Jonctions portent l'ambassade");
-    const { help, tech, techs } = BALANCE.alliance;
-    const room = 100 - help.buildPercent - techs.helping.perLevel * tech.maxLevel;
-    // Au plus haut rang de la mer, l'aide passe encore ; avec assez de rangs de terre, plus.
-    const levels =
-      Math.ceil(room / junctions.helpPercentPerLevel) - BALANCE.higherRanks.maxLevel + 1;
-    expect(at({ levels, storageGrowthPercent: 200 })).toBe(false);
-    expect(at({ levels: levels - 1, storageGrowthPercent: 200 })).toBe(true);
-  });
 });

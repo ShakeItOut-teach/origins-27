@@ -192,11 +192,10 @@ describe("la page des recherches de l'alliance (ADR 0203)", () => {
     expect(panel(after, other, 1, given)).not.toContain("is-fresh");
   });
 
-  it("les Jonctions ajoutent leurs dons du jour", () => {
-    const base = member();
-    const state = { ...base, organelles: { ...base.organelles, junctions: 4 } };
+  it("« Dons généreux » ajoute ses dons du jour", () => {
+    const state = withPoints(member(), "donations", techThreshold(3));
     const most = donationsPerDay(state);
-    expect(most).toBeGreaterThan(BALANCE.alliance.donation.perDay);
+    expect(most).toBe(BALANCE.alliance.donation.perDay + 6);
     expect(tag(page(state), "donation-day-left")).toContain(`sur ${String(most)}`);
   });
 

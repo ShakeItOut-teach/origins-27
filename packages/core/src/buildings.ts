@@ -1,9 +1,3 @@
-/**
- * Les quatre bâtiments venus avec l'ADR 0104 : ce qu'ils abritent (un ordre demande son bâtiment
- * au niveau 1, en plus du palier) et ce que fait chacun de leurs niveaux au-delà du premier.
- * Chaque effet est cherché par sa sorte dans `data`, comme ceux des autres organites : c'est la
- * donnée qui dit quel bâtiment fait quoi.
- */
 import { BALANCE, ORDER_HOMES, ORGANELLE_IDS } from "@o27/data";
 import type { AllianceTechId, OrderType, OrganelleData, OrganelleId, StatId } from "@o27/data";
 import { allianceTechLevel, techBonus } from "./banners";
@@ -92,20 +86,9 @@ function researched(state: PlayerState, tech: AllianceTechId): number {
 }
 
 export function donationsPerDay(state: PlayerState): number {
-  const embassy = holder(state, "embassy");
-  const extra =
-    embassy?.effect.kind === "embassy"
-      ? embassy.effect.donationsPerLevel * beyondFirst(embassy.level)
-      : 0;
-  return BALANCE.alliance.donation.perDay + extra + researched(state, "donations");
+  return BALANCE.alliance.donation.perDay + researched(state, "donations");
 }
 
-/** La part du temps restant qu'ôte l'aide des alliés sur un chantier, en pourcentage. */
 export function allianceHelpPercent(state: PlayerState): number {
-  const embassy = holder(state, "embassy");
-  const extra =
-    embassy?.effect.kind === "embassy"
-      ? embassy.effect.helpPercentPerLevel * beyondFirst(embassy.level)
-      : 0;
-  return BALANCE.alliance.help.buildPercent + extra + researched(state, "helping");
+  return BALANCE.alliance.help.buildPercent + researched(state, "helping");
 }

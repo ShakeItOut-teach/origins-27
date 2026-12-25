@@ -170,7 +170,6 @@ export const ORGANELLE_GLYPHS: Readonly<Record<OrganelleId, readonly Layer[]>> =
     dot(17.4, 25, 1.2),
   ],
 
-  // Les Jonctions, l'ambassade : deux cellules voisines, les canaux où passent leurs dons.
   junctions: [
     body("M4 7h10c3 6 3 28 0 34H4z", {
       box: [4, 7, 16, 41],

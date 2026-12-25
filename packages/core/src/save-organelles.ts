@@ -1,4 +1,4 @@
-import { BALANCE, ORGANELLE_IDS, RETIRED_ORGANELLES } from "@o27/data";
+import { BALANCE, ORGANELLE_IDS } from "@o27/data";
 import type { OrganelleId, ResourceId } from "@o27/data";
 import { contestTheme } from "./contest";
 import { playerScore } from "./power";
@@ -22,6 +22,7 @@ export const LATER_BUILDINGS: readonly OrganelleId[] = [
 ];
 
 const FIRST_VERSION_WITH_BUILDINGS = 24;
+const JUNCTIONS: OrganelleId = "junctions";
 
 const FORMER_TIERS: Partial<Readonly<Record<OrganelleId, number>>> = {
   symbiosome: 8,
@@ -40,6 +41,7 @@ function absentBefore(version: number): readonly OrganelleId[] {
 
 /** Ce qu'une partie d'avant la version 24 reçoit d'un bâtiment nouveau, d'après son palier. */
 export function migratedLevel(organelle: OrganelleId, tier: number): number {
+  if (organelle === JUNCTIONS) return 0;
   const opensAt = FORMER_TIERS[organelle] ?? BALANCE.organelles[organelle].tier;
   return tier >= opensAt ? 1 : 0;
 }
@@ -94,18 +96,20 @@ export function readPresenceOrganelles(
 
 /** La première version de l'état sans l'Emballeur ni l'Estomac (ADR 0136). */
 const FIRST_VERSION_WITHOUT_RETIRED = 28;
+const FIRST_RETIRED: readonly OrganelleId[] = ["golgi", "lysosome"];
+const FIRST_VERSION_WITHOUT_JUNCTIONS = 41;
 
 const FIRST_VERSION_WITH_HOUSE = 35;
 
 function isRetired(id: string): boolean {
-  return RETIRED_ORGANELLES.some((retired) => retired === id);
+  return FIRST_RETIRED.some((retired) => retired === id);
 }
 
 function withoutRetiredLevels(
   levels: Readonly<Record<OrganelleId, number>>,
 ): Record<OrganelleId, number> {
   const kept = { ...levels };
-  for (const id of RETIRED_ORGANELLES) kept[id] = 0;
+  for (const id of FIRST_RETIRED) kept[id] = 0;
   return kept;
 }
 
@@ -137,16 +141,26 @@ interface Change {
   readonly levels: (
     levels: Readonly<Record<OrganelleId, number>>,
   ) => Readonly<Record<OrganelleId, number>>;
+  readonly built?: Price;
 }
 
-function refund(state: PlayerState, dropped: Change["dropped"]): Price {
-  const paid = state.buildQueue.filter(dropped).map((entry) => entry.paid);
-  const current = state.construction;
-  if (current !== null && dropped(current)) paid.push(constructionPaid(state, current));
+function sumOf(paid: readonly Price[]): Price {
   return {
     sugar: paid.reduce((sum, entry) => sum + entry.sugar, 0),
     bricks: paid.reduce((sum, entry) => sum + entry.bricks, 0),
   };
+}
+
+function refund(state: PlayerState, { dropped, built }: Change): Price {
+  const paid = state.buildQueue.filter(dropped).map((entry) => entry.paid);
+  const current = state.construction;
+  if (current !== null && dropped(current)) paid.push(constructionPaid(state, current));
+  return sumOf(built === undefined ? paid : [...paid, built]);
+}
+
+function levelsPaid(state: PlayerState, organelle: OrganelleId): Price {
+  const built = Math.min(state.organelles[organelle], topLevel(organelle));
+  return sumOf(Array.from({ length: built }, (_, index) => levelCost(state, organelle, index + 1)));
 }
 
 /**
@@ -216,12 +230,28 @@ function withHeroHouse(version: number, state: PlayerState): PlayerState {
   });
 }
 
-export function migratedOrganelles(version: number, state: PlayerState): PlayerState {
-  return withHeroHouse(version, withoutRetired(version, state));
+function withoutJunctions(version: number, state: PlayerState): PlayerState {
+  const closed = state.now >= seasonEndsAt(state);
+  if (version >= FIRST_VERSION_WITHOUT_JUNCTIONS || closed) return state;
+  const planned = [state.construction, ...state.buildQueue].some(
+    (works) => works?.organelle === JUNCTIONS,
+  );
+  if (state.organelles[JUNCTIONS] === 0 && !planned) return state;
+  return changed(state, {
+    dropped: (works) => works.organelle === JUNCTIONS,
+    levels: (levels) => ({ ...levels, [JUNCTIONS]: 0 }),
+    built: levelsPaid(state, JUNCTIONS),
+  });
 }
 
-function changed(state: PlayerState, { dropped, levels }: Change): PlayerState {
-  const back = refund(state, dropped);
+export function migratedOrganelles(version: number, state: PlayerState): PlayerState {
+  const kept = withoutJunctions(version, withHeroHouse(version, withoutRetired(version, state)));
+  return kept === state ? state : startQueued(kept);
+}
+
+function changed(state: PlayerState, change: Change): PlayerState {
+  const { dropped, levels } = change;
+  const back = refund(state, change);
   const current = state.construction;
   const undo = state.undo;
   const cleared: PlayerState = {
@@ -243,5 +273,5 @@ function changed(state: PlayerState, { dropped, levels }: Change): PlayerState {
         ? null
         : undo,
   };
-  return startQueued({ ...cleared, contest: keptContest(state, cleared) });
+  return { ...cleared, contest: keptContest(state, cleared) };
 }

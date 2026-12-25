@@ -380,15 +380,15 @@ describe("un niveau fermé (F-03, G-13, G-22)", () => {
   });
 
   it("un organite encore fermé : sa phrase dans le panneau, jamais son nom (F-03)", () => {
-    for (const [tier, said] of [
-      [4, ">Pas avant le jour 9 et une chasse gagnée.<"],
-      [5, ">Pas avant le jour 9.<"],
-      [8, ">Pas avant le jour 9.<"],
-    ] as const) {
+    const early = level(player(true, 4), "chaetognath", 4);
+    expect(early.slice(early.indexOf('data-testid="troop-tray"'))).toContain(
+      ">Pas avant le jour 2 et une chasse gagnée.<",
+    );
+    expect(early).not.toMatch(/Paroi|Récepteurs|need-(?:wall|receptor)/);
+    for (const tier of [5, 8]) {
       const html = level(player(true, tier), "chaetognath", 4);
-      expect(html.slice(html.indexOf('data-testid="troop-tray"')), String(tier)).toContain(said);
-      expect(html).not.toMatch(/Jonctions|need-junctions/);
-      if (tier === 4) expect(html).not.toMatch(/Paroi|Récepteurs|need-(?:wall|receptor)/);
+      expect(html, String(tier)).not.toMatch(/Pas avant|Jonctions|need-junctions/);
+      expect(html, String(tier)).toContain('data-testid="rank-path-');
     }
   });
 

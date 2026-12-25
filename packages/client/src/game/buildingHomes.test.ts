@@ -36,7 +36,6 @@ describe("toucher un bâtiment mène à sa page (ADR 0125)", () => {
     expect(page("plasmid")).toEqual({ tab: "evolve", rubric: "cell" });
     expect(page("reticulum")).toEqual({ tab: "evolve", rubric: "troops" });
     expect(page("symbiosome")).toEqual({ tab: "cell", rubric: "chests" });
-    expect(page("junctions")).toEqual({ tab: "alliance", rubric: "news" });
     expect(page("wall")).toEqual({ tab: "stories", rubric: "defense" });
     expect(page("vacuole")).toEqual({ tab: "cell", rubric: "stock" });
   });
@@ -71,8 +70,7 @@ describe("toucher un bâtiment mène à sa page (ADR 0125)", () => {
       tab: "evolve",
       rubric: "genes",
     });
-    // Sans alliance, les rubriques de l'alliance n'existent pas.
-    expect(page("junctions", { tier: 12, inAlliance: false })).toBeNull();
+    expect(page("junctions")).toBeNull();
     for (const id of ORGANELLE_IDS.filter((one) => one !== "symbiosome")) {
       expect(page(id, { tier: 0, inAlliance: false }), id).toBeNull();
     }

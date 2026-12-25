@@ -29,7 +29,6 @@ const LEVELS = {
   plasmid: 16,
   reticulum: 16,
   symbiosome: 16,
-  junctions: 13,
 };
 const RICH = [900_000, 900_000, 40_000];
 
@@ -89,7 +88,7 @@ const SCENES = [
     change: `${building("cilia", 17)} ${queue([
       ["wall", 17],
       ["receptor", 15],
-      ["junctions", 14],
+      ["plasmid", 17],
       ["wall", 18],
       ["receptor", 16],
     ])}`,

@@ -39,10 +39,6 @@ describe("ce que donne un organite, derrière son « ? »", () => {
     expect(shown(player(9, { nursery: 3 }), "nursery")).toEqual([
       "Vitesse des naissances +50 % > +75 %",
     ]);
-    expect(shown(player(9, { junctions: 3 }), "junctions")).toEqual([
-      "Dons par jour 22 > 23",
-      "Temps gagné par l’aide d’un allié 22 % > 23 %",
-    ]);
     expect(shown(player(9, { receptor: 2 }), "receptor")).toEqual([
       "Niveau des rapports d’espionnage [2] > [3]",
       "Nombre maximum de sondes 4 > 6",
@@ -139,10 +135,7 @@ describe("ce que donne un organite, derrière son « ? »", () => {
   });
 
   it("en anglais aussi", () => {
-    expect(shown(player(9, { junctions: 3 }), "junctions", "en")).toEqual([
-      "Donations per day 22 > 23",
-      "Time saved by an ally’s help 22% > 23%",
-    ]);
+    expect(shown(player(9, { nursery: 3 }), "nursery", "en")).toEqual(["Birth speed +50% > +75%"]);
   });
 });
 

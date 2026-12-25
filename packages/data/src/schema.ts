@@ -499,12 +499,8 @@ const BalanceFields = z.strictObject({
 });
 
 function helpStaysShort(balance: z.infer<typeof BalanceFields>): boolean {
-  const top = balance.higherRanks.maxLevel + balance.apex.landRanks.levels - 1;
   const { help, tech, techs } = balance.alliance;
-  const most = help.buildPercent + techs.helping.perLevel * tech.maxLevel;
-  return Object.values(balance.organelles).every(
-    ({ effect }) => most + (effect.kind === "embassy" ? effect.helpPercentPerLevel * top : 0) < 100,
-  );
+  return help.buildPercent + techs.helping.perLevel * tech.maxLevel < 100;
 }
 
 /**

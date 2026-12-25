@@ -13,6 +13,7 @@ import { z } from "zod";
 import { ORGANELLE_IDS, UI_ELEMENT_IDS } from "./ids";
 
 const UPDATE_IDS = [
+  "alliedHelp",
   "strongerSooner",
   "oceanAbove",
   "threeMarches",
@@ -42,7 +43,6 @@ const UPDATE_IDS = [
   "rankResearch",
   "plasmidArrives",
   "reticulumArrives",
-  "junctionsArrives",
   "missingPath",
   "birthUpkeep",
   "stillMotion",
@@ -87,6 +87,7 @@ export const UpdatesSchema = z
 export type Update = z.infer<typeof UpdatesSchema>[number];
 
 export const UPDATES: readonly Update[] = UpdatesSchema.parse([
+  { id: "alliedHelp", date: "2026-12-25", shows: "alliances" },
   { id: "strongerSooner", date: "2026-12-25", shows: "rank2Troops", organelle: "reticulum" },
   { id: "oceanAbove", date: "2026-12-24", shows: "worldMap" },
   { id: "threeMarches", date: "2026-12-24", shows: "map" },
@@ -124,7 +125,6 @@ export const UPDATES: readonly Update[] = UpdatesSchema.parse([
     shows: "rank2Troops",
     organelle: "reticulum",
   },
-  { id: "junctionsArrives", date: "2026-12-14", shows: "alliances", organelle: "junctions" },
   { id: "missingPath", date: "2026-12-14", shows: "evolutions" },
   { id: "birthUpkeep", date: "2026-12-14", shows: "troops" },
   { id: "stillMotion", date: "2026-12-14", shows: "cell" },

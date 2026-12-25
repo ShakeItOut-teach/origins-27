@@ -28,16 +28,7 @@ export type NucleusRotation = z.infer<typeof NucleusRotationSchema>;
 type Demand = Exclude<OrganelleId, "nucleus">;
 
 const EVEN: Demand[] = ["mitochondrion", "cilia", "wall", "symbiosome"];
-/** Rangs impairs à partir du 15 : garder, bâtir, l'armée, espionner, les gènes, la recherche, l'alliance. */
-const ODD: Demand[] = [
-  "vacuole",
-  "ribosome",
-  "nursery",
-  "receptor",
-  "plasmid",
-  "reticulum",
-  "junctions",
-];
+const ODD: Demand[] = ["vacuole", "ribosome", "nursery", "receptor", "plasmid", "reticulum"];
 
 /**
  * La rotation mesurée (lot 3, § 1.4) : les rangs 2 à 6 ne demandent que les quatre organites du
@@ -108,7 +99,7 @@ export const TROOP_RANKS = [
   {
     rank: 4,
     level: 12,
-    organelles: ["nursery", "reticulum", "receptor", "junctions"],
+    organelles: ["nursery", "reticulum", "receptor"],
     cost: { sugar: 20000, bricks: 20000, proteins: 2000 },
     hours: 36,
     formerTier: 11,

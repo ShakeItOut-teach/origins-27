@@ -29,7 +29,7 @@ const HOMES: Readonly<Record<OrganelleId, readonly Home[]>> = {
     ["evolve", "genes"],
   ],
   symbiosome: [["cell", "chests"]],
-  junctions: [["alliance", "news"]],
+  junctions: [],
 };
 
 /**

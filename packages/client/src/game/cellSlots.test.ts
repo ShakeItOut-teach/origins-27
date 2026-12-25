@@ -17,8 +17,8 @@ describe("les médaillons de la cellule (ADR 0104, complexité progressive)", ()
     }
     expect(cellSlots({ ...start, tier: 3 }).map((slot) => slot.id)).not.toContain("plasmid");
     expect(cellSlots({ ...start, tier: 4 }).map((slot) => slot.id)).toContain("plasmid");
-    // Quatorze bâtiments, moins l'Emballeur et l'Estomac, retirés (ADR 0135).
-    expect(cellSlots({ ...start, tier: 9 })).toHaveLength(12);
+    expect(cellSlots({ ...start, tier: 9 })).toHaveLength(11);
+    expect(cellSlots({ ...start, tier: 9 }).map((slot) => slot.id)).not.toContain("junctions");
   });
 
   it("au cœur de la cellule, le Noyau seul, à partir du palier des organites", () => {
@@ -49,7 +49,7 @@ describe("les médaillons de la cellule (ADR 0104, complexité progressive)", ()
     expect(of("nucleus")?.looks).toBe("is-core is-built");
     expect(of("plasmid")).toMatchObject({ level: 1, queued: 1, looks: "is-built" });
     expect(of("reticulum")).toMatchObject({ endsAt: 5000, looks: "is-building" });
-    // Un chantier en cours : aucune case libre n'appelle le doigt.
-    expect(of("junctions")?.looks).toBe("");
+    expect(of("receptor")?.looks).toBe("");
+    expect(of("junctions")).toBeUndefined();
   });
 });

@@ -180,17 +180,11 @@ export const UNOPENED_ORDERS: readonly OrderType[] = ["choosePath"];
 export const ORDER_HOMES: Readonly<Partial<Record<OrderType, OrganelleId>>> = {
   buyMutation: "plasmid",
   research: "plasmid",
-  joinAlliance: "junctions",
   drill: "reticulum",
   researchRank: "reticulum",
 };
 
-/**
- * Les organites retirés (ADR 0135) : l'Emballeur et l'Estomac ne se bâtissent plus, ne
- * s'améliorent plus et n'agissent plus. Un niveau déjà bâti reste écrit dans la partie, sans
- * effet ; aucun rang du Noyau, aucun rang de cellules filles, ni l'APEX ne les demande.
- */
-export const RETIRED_ORGANELLES: readonly OrganelleId[] = ["golgi", "lysosome"];
+export const RETIRED_ORGANELLES: readonly OrganelleId[] = ["golgi", "lysosome", "junctions"];
 
 export const BIRTH_ORGANELLES: readonly OrganelleId[] = ["nucleus", "symbiosome"];
 

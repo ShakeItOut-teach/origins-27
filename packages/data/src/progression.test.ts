@@ -18,9 +18,9 @@ describe("la rotation des prérequis du Noyau (lot 3, ADR 0104)", () => {
     expect(ROTATION.cycle).toHaveLength(2);
     expect(row(14)).toEqual(row(16));
     expect(row(20)).toEqual(row(14));
-    expect(row(15)).toEqual(row(19));
+    expect(row(15)).toEqual(["vacuole", "ribosome", "nursery", "receptor", "plasmid", "reticulum"]);
     expect(row(14)).toContain("symbiosome");
-    expect(row(15)).toContain("junctions");
+    expect(row(15)).toEqual(["vacuole", "ribosome", "nursery", "receptor", "plasmid", "reticulum"]);
   });
 
   it("3 à 5 organites aux rangs 2 à 8, 4 à 7 dès le rang 9 ; l'ensemble change à chaque rang", () => {

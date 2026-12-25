@@ -42,7 +42,7 @@ const stateOf = ({ stock = [8640, 6180], tech = {}, given = 5, points = 460, cha
   Object.assign(state, { construction: null, buildQueue: [], rankResearch: null, training: null });
   Object.assign(state.organelles, {
     ...{ nucleus: 12, mitochondrion: 11, vacuole: 11, cilia: 10, ribosome: 11, nursery: 10 },
-    ...{ wall: 10, receptor: 8, plasmid: 10, reticulum: 9, symbiosome: 9, junctions: 3 },
+    ...{ wall: 10, receptor: 8, plasmid: 10, reticulum: 9, symbiosome: 9 },
   });
   for (const troop of Object.keys(state.troops)) state.troops[troop] = 0;
   Object.assign(state.troops, { hunter: 60, armored: 45, toxic: 70, guardian: 48, rotifer: 40 });

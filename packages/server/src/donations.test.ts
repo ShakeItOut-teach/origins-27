@@ -7,7 +7,7 @@ import {
   deserializeState,
   donationCost,
   donationsPerDay,
-  maxLevelOf,
+  techThreshold,
   serializeState,
 } from "@o27/core";
 import type { PlayerState } from "@o27/core";
@@ -171,10 +171,13 @@ describe("donner plusieurs fois, par le serveur (ADR 0203)", () => {
 
   it("le plus grand lot d'un jour tient dans la borne de l'ordre et dans celle du compte", () => {
     const born = createPlayer(7, START, AT, { worldSeed: 27, slot: 3 });
-    const landed: PlayerState = { ...born, apex: { endsAt: AT - DAY_MS, place: 3 } };
-    const junctions = maxLevelOf(landed, "junctions");
-    const most = donationsPerDay({ ...landed, organelles: { ...landed.organelles, junctions } });
-    expect(most).toBe(40);
+    const landed: PlayerState = { ...born, tier: 9, apex: { endsAt: AT - DAY_MS, place: 3 } };
+    const { alliance } = advance(landed, AT).state;
+    if (alliance === null) throw new Error("alliance attendue");
+    const donations = techThreshold(BALANCE.alliance.tech.maxLevel);
+    const tech = { ...alliance.tech, donations };
+    const most = donationsPerDay({ ...landed, alliance: { ...alliance, tech } });
+    expect(most).toBe(30);
     expect(most).toBeLessThanOrEqual(Math.min(DONATION_COUNT_MAX, GESTURE_MAX));
   });
 });

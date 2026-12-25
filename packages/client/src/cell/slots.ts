@@ -1,12 +1,5 @@
 import type { OrganelleId } from "@o27/data";
 
-/**
- * Les treize bâtiments autour du Noyau (ADR 0104), dans le sens des aiguilles d'une montre, du
- * bas à gauche au bas à droite. Chacun garde à peu près la place qu'il avait parmi les dix
- * organites ; les nouveaux se logent près de leurs voisins de rôle : les Jonctions près des
- * Récepteurs (les autres espèces), le Plasmide près de la Centrale (chacun son ADN), le
- * Réticulum près de la Fabrique (les deux réticulums), le Symbiosome sous la Paroi.
- */
 export const RING_ORDER = [
   "receptor",
   "junctions",

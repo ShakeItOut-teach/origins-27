@@ -24,7 +24,6 @@ export const BUILD_ORDER: readonly OrganelleId[] = [
   "plasmid",
   "reticulum",
   "symbiosome",
-  "junctions",
 ];
 
 /**

@@ -12,7 +12,7 @@ import type { PlayerState } from "./index";
 import { findPredator } from "./predators";
 import {
   renumbered,
-  withCooperation,
+  inVersion41,
   withExperience,
   withSingleSorties,
   withoutCounter,
@@ -64,7 +64,7 @@ describe("les sorties en cours d'une partie de la version 33 (B-20, ADR 0161)", 
     });
     const single = withSingleSorties(JSON.parse(serializeState(state)) as Record<string, unknown>);
     expect(single).toEqual({
-      ...JSON.parse(withCooperation(withExperience(withoutCounter(SAVE_V33_TAMING)))),
+      ...JSON.parse(inVersion41(withExperience(withoutCounter(SAVE_V33_TAMING)))),
       version: 41,
       taming: null,
       hunt: { ...before.hunt, proteins },
@@ -117,7 +117,7 @@ describe("la liste des sorties dans la sauvegarde (version 34)", () => {
     expect(state.sorties.map((sortie) => sortie.type)).toEqual(["hunt", "expedition", "hunt"]);
     const written = serializeState(state);
     const { companion, sorties, ...before } = JSON.parse(
-      withCooperation(withExperience(withoutCounter(SAVE_V34))),
+      inVersion41(withExperience(withoutCounter(SAVE_V34))),
     ) as Record<string, unknown>;
     expect(companion).toBeNull();
     const kept = (sorties as readonly Record<string, unknown>[]).map(({ taming, ...sortie }) =>

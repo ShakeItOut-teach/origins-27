@@ -30,7 +30,7 @@ export interface GainLine {
 interface Look {
   readonly icons: readonly GainIcon[];
   readonly text: TextKey;
-  readonly write: "signed" | "percent" | "count" | "level";
+  readonly write: "signed" | "count" | "level";
   readonly needs?: UiElementId | undefined;
 }
 
@@ -50,8 +50,6 @@ const LOOKS: Readonly<Record<Plain, Look>> = {
   },
   researchSpeed: { icons: ["evolve", "time"], text: "gain.researchSpeed", write: "signed" },
   heroAttack: { icons: ["attack"], text: "gain.heroAttack", write: "signed", needs: "troops" },
-  donations: { icons: ["give"], text: "gain.donations", write: "count" },
-  help: { icons: ["aid"], text: "gain.help", write: "percent" },
   nucleusCap: { icons: [], text: "gain.nucleusCap", write: "level" },
   storageCap: { icons: [], text: "gain.storageCap", write: "level" },
   nucleusBonus: { icons: [], text: "gain.nucleusBonus", write: "signed" },
@@ -87,7 +85,6 @@ function written(lang: Lang, write: Look["write"], now: number, next: number): F
   if (write === "level") return levelChangeFact(lang, now, next);
   const say = (value: number): string => {
     if (write === "count") return formatCount(value, lang);
-    if (write === "percent") return percent(lang, value);
     return value === 0 ? percent(lang, value) : signedPercent(lang, value);
   };
   return changeFact(lang, say(now), say(next));

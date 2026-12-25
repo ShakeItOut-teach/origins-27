@@ -53,9 +53,9 @@ const help = (state: PlayerState, open = true, lang: Lang = "fr"): string =>
 
 describe("le « ? » d'une fiche dit ce que donne le niveau", () => {
   it("au-dessus des icônes, et la flèche expliquée", () => {
-    const html = sheet(player({ junctions: 2 }), "junctions");
-    expect(html).toContain('data-gain="donations"');
-    expect(html).toContain("Dons par jour");
+    const html = sheet(player({ receptor: 2 }), "receptor");
+    expect(html).toContain('data-gain="probes"');
+    expect(html).toContain("Nombre maximum de sondes");
     expect(html.indexOf('data-testid="gains"')).toBeLessThan(
       html.indexOf('data-testid="legend-entries"'),
     );
@@ -74,14 +74,14 @@ describe("le « ? » d'une fiche dit ce que donne le niveau", () => {
   });
 
   it("fermé, rien ne se montre", () => {
-    expect(sheet(player({ junctions: 2 }), "junctions", false)).toBe("");
+    expect(sheet(player({ receptor: 2 }), "receptor", false)).toBe("");
     expect(help(player({ nursery: 2 }), false)).toBe("");
   });
 
   it("au plus haut niveau, ni flèche ni « Au niveau suivant »", () => {
-    const top = maxLevelOf(player({}), "junctions");
-    const html = sheet(player({ junctions: top }), "junctions");
-    expect(html).toContain('data-gain="donations"');
+    const top = maxLevelOf(player({}), "receptor");
+    const html = sheet(player({ receptor: top }), "receptor");
+    expect(html).toContain('data-gain="probes"');
     expect(html).not.toContain('data-icon="then"');
     expect(html).not.toContain('data-testid="gains-next"');
   });
@@ -93,7 +93,7 @@ describe("le « ? » d'une fiche dit ce que donne le niveau", () => {
   });
 
   it("le « ? » d'une fiche s'annonce comme l'aide de l'organite", () => {
-    const state = player({ junctions: 2, nursery: 2 });
+    const state = player({ receptor: 2, nursery: 2 });
     for (const [lang, name] of [
       ["fr", "À propos de cet organite"],
       ["en", "About this organelle"],
@@ -101,7 +101,7 @@ describe("le « ? » d'une fiche dit ce que donne le niveau", () => {
       const button = renderToStaticMarkup(
         createElement(SheetHelp, { legend: heldLegend(false), lang }),
       );
-      for (const html of [button, sheet(state, "junctions", true, lang), help(state, true, lang)])
+      for (const html of [button, sheet(state, "receptor", true, lang), help(state, true, lang)])
         expect(html).toContain(`aria-label="${name}"`);
       expect(button).toContain('aria-expanded="false"');
     }
@@ -109,7 +109,7 @@ describe("le « ? » d'une fiche dit ce que donne le niveau", () => {
 
   it("ouverte, la légende vient à l'écran", () => {
     reveal.mockClear();
-    sheet(player({ junctions: 2 }), "junctions");
+    sheet(player({ receptor: 2 }), "receptor");
     expect(reveal).toHaveBeenCalledWith(true, "start");
     const css = disk.readFileSync(new URL("./SheetLegend.css", import.meta.url), "utf8");
     expect(css).toMatch(/\.sheet-legend \{\s*scroll-margin-top: 100vh;/);

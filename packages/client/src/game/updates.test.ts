@@ -60,7 +60,7 @@ describe("la page « Nouveautés »", () => {
   it("une note qui présente un organite le nomme par sa clé, dans le mode de mots du joueur (G-34)", () => {
     expect(updateText("fr", "reticulumArrives", true)).toContain("Réticulum rugueux");
     expect(updateText("fr", "reticulumArrives", false)).toContain("Réticulum.");
-    expect(updateText("en", "junctionsArrives", true)).toContain("Gap junctions");
+    expect(updateText("en", "reticulumArrives", true)).toContain("Rough reticulum");
     expect(updateText("fr", "plasmidArrives", false)).toContain("Plasmide");
     for (const note of UPDATES) {
       expect(updateText("fr", note.id, true), note.id).not.toContain("{");

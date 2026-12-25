@@ -36,15 +36,15 @@ import {
   SAVE_V32,
   SAVE_V33,
 } from "./saves.fixture";
-import { renumbered, withCooperation, withExperience, withoutCounter } from "./save-former.fixture";
+import { renumbered, inVersion41, withExperience, withoutCounter } from "./save-former.fixture";
 import { compoundPercent } from "./stats";
 import { LATER_BUILDINGS } from "./save-organelles";
 
 function rewritten(former: string, version: number): string {
-  const save = withCooperation(withSorties(former));
+  const save = inVersion41(withSorties(former));
   const { tier } = JSON.parse(save) as { tier: number };
   const added = LATER_BUILDINGS.map(
-    (id) => `"${id}":${String(tier >= BALANCE.organelles[id].tier ? 1 : 0)}`,
+    (id) => `"${id}":${String(id !== "junctions" && tier >= BALANCE.organelles[id].tier ? 1 : 0)}`,
   ).join(",");
   const rank = BALANCE.troopRanks.filter((entry) => entry.formerTier <= tier).length + 1;
   const ranked = save
@@ -307,13 +307,13 @@ describe("les sauvegardes figées se relisent toujours (B-20)", () => {
       plasmid: 3,
       reticulum: 2,
       symbiosome: 1,
-      junctions: 1,
+      junctions: 0,
     });
     expect(state.presence?.organelles).toMatchObject({
       plasmid: 3,
       reticulum: 2,
       symbiosome: 1,
-      junctions: 1,
+      junctions: 0,
     });
     // Récrite, elle reçoit le rang de cellules filles de son palier 11, le rang 4 ; aucun de ses
     // rapports n’est un demi-tour.
@@ -490,14 +490,14 @@ describe("les sauvegardes figées se relisent toujours (B-20)", () => {
       plasmid: 1,
       reticulum: 1,
       symbiosome: 1,
-      junctions: 1,
+      junctions: 0,
     });
     // Le cliché prend les mêmes niveaux : le bilan d’absence ne les raconte pas comme bâtis.
     expect(late.presence?.organelles).toMatchObject({
       plasmid: 1,
       reticulum: 1,
       symbiosome: 1,
-      junctions: 1,
+      junctions: 0,
     });
     // Une partie de la version 23 (l’attaque annoncée) les reçoit de même, et garde son annonce.
     const announced = deserializeState(SAVE_V23);

@@ -121,9 +121,9 @@ describe("les notes de mise à jour (ADR 0100, point 8)", () => {
     }
   });
 
-  it("les trois organites qui s'ouvrent après la naissance ont chacun leur note, à leur palier (ADR 0104)", () => {
+  it("les deux organites qui s'ouvrent après la naissance ont chacun leur note, à leur palier (ADR 0104)", () => {
     const arrivals = UPDATES.filter((note) => note.id.endsWith("Arrives"));
-    expect(arrivals.map((note) => note.organelle)).toEqual(["plasmid", "reticulum", "junctions"]);
+    expect(arrivals.map((note) => note.organelle)).toEqual(["plasmid", "reticulum"]);
     for (const { id, shows, organelle } of arrivals) {
       const opens = organelle === undefined ? Number.NaN : ORGANELLES[organelle].tier;
       expect(elementTier(shows), id).toBe(Math.max(opens, elementTier("buildSlots")));

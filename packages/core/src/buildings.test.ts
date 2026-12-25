@@ -5,10 +5,8 @@ import {
   DAY_MS,
   MICRO,
   advance,
-  allianceHelpPercent,
   applyOrder,
   createPlayer,
-  donationsPerDay,
   orderNeeds,
   partyOf,
   researchOffer,
@@ -74,7 +72,6 @@ const missing = (
 const GATED: readonly (readonly [Order, OrganelleId])[] = [
   [{ type: "buyMutation" }, "plasmid"],
   [{ type: "research", evolution: "venom" }, "plasmid"],
-  [{ type: "joinAlliance", banner: "krk" }, "junctions"],
   [{ type: "drill", power: "fury" }, "reticulum"],
 ];
 
@@ -88,7 +85,7 @@ describe("ce que chaque bâtiment abrite (ADR 0104, décision 3A)", () => {
   });
 
   it("le bâtiment au niveau 1 lève le refus : l'ordre va jusqu'à ses propres règles", () => {
-    const built = player({ plasmid: 1, junctions: 1, reticulum: 1 });
+    const built = player({ plasmid: 1, reticulum: 1 });
     for (const [order] of GATED) {
       expect(orderNeeds(built, order.type)).toEqual([]);
       expect(refusal(built, order)?.error, order.type).not.toBe("needsOrganelle");
@@ -116,6 +113,13 @@ describe("ce que chaque bâtiment abrite (ADR 0104, décision 3A)", () => {
     expect(applyOrder(first, genes, NOW).ok).toBe(true);
     const types: readonly OrderType[] = ["chooseGenes", "donate"];
     for (const type of types) expect(ORDER_HOMES[type]).toBeUndefined();
+  });
+
+  it("changer de bannière ne demande aucun bâtiment (ADR 0201)", () => {
+    const bare = player();
+    expect(orderNeeds(bare, "joinAlliance")).toEqual([]);
+    const banner = bare.alliance?.banner === "krk" ? "aby" : "krk";
+    expect(applyOrder(bare, { type: "joinAlliance", banner }, NOW).ok).toBe(true);
   });
 });
 
@@ -149,46 +153,5 @@ describe("le Réticulum : le laboratoire", () => {
     expect(researchOffer(player({ plasmid: 1, reticulum: 1 }), "venom").durationMs).toBe(slow);
     const three = researchOffer(player({ plasmid: 1, reticulum: 3 }), "venom").durationMs;
     expect(three).toBe(Math.floor((slow * 100) / (100 + 2 * effect.percentPerLevel)));
-  });
-});
-
-describe("les Jonctions : l'ambassade", () => {
-  it("chaque niveau au-delà du premier ajoute un don par jour", () => {
-    const effect = BALANCE.organelles.junctions.effect;
-    if (effect.kind !== "embassy") throw new Error("Jonctions : effet attendu « embassy »");
-    const perDay = donationsPerDay(player({ junctions: 1 }));
-    expect(donationsPerDay(player({ junctions: 4 }))).toBe(perDay + 3 * effect.donationsPerLevel);
-    // Le dernier don permis passe, le suivant non.
-    const four = player({ junctions: 4 });
-    const alliance = four.alliance;
-    if (alliance === null) throw new Error("le joueur du palier 9 a une bannière");
-    const almost = { ...four, alliance: { ...alliance, donations: perDay + 2 } };
-    const last = applyOrder(almost, { type: "donate", tech: "network" }, NOW);
-    if (!last.ok) throw new Error(last.error);
-    expect(refusal(last.state, { type: "donate", tech: "network" })).toEqual({
-      error: "donationsDone",
-    });
-  });
-
-  it("chaque niveau au-delà du premier renforce l'aide des alliés sur un chantier", () => {
-    const effect = BALANCE.organelles.junctions.effect;
-    if (effect.kind !== "embassy") throw new Error("Jonctions : effet attendu « embassy »");
-    const base = allianceHelpPercent(player({ junctions: 0 }));
-    expect(allianceHelpPercent(player({ junctions: 6 }))).toBe(
-      base + 5 * effect.helpPercentPerLevel,
-    );
-    const started = applyOrder(
-      player({ junctions: 6 }),
-      { type: "upgrade", organelle: "mitochondrion" },
-      NOW,
-    );
-    if (!started.ok) throw new Error(started.error);
-    const helped = started.events.find((event) => event.type === "buildHelped");
-    const left = (started.state.construction?.endsAt ?? 0) - NOW;
-    if (helped?.type !== "buildHelped") throw new Error("l'aide part toute seule");
-    // Ce qui a été retiré, rapporté à la durée d'avant l'aide.
-    expect(Math.round((helped.savedMs * 100) / (left + helped.savedMs))).toBe(
-      base + 5 * effect.helpPercentPerLevel,
-    );
   });
 });

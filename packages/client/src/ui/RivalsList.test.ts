@@ -14,13 +14,11 @@ import { RivalsView } from "./RivalsView";
 const SEASON = 1_800_000_000_000;
 const NOW = SEASON + 12 * DAY_MS;
 
-/** Un joueur entré dans l'alliance de son plus proche voisin, ses Jonctions bâties (ADR 0104). */
 function allied(): PlayerState {
   const start = createPlayer(7, SEASON, NOW, { worldSeed: 27, slot: 4 });
   const base: PlayerState = {
     ...start,
     tier: 9,
-    organelles: { ...start.organelles, junctions: 1 },
   };
   const banner = nearRivals(base).find((rival) => rival.banner !== null)?.banner;
   if (banner === undefined || banner === null) throw new Error("un voisin à bannière attendu");
