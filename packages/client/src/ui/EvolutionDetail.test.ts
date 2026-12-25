@@ -38,6 +38,35 @@ describe("le détail d'une évolution, une autre déjà en cours", () => {
   });
 });
 
+describe("ce qui empêche une évolution, collé à son bouton", () => {
+  const act = (state: PlayerState): string =>
+    renderToStaticMarkup(
+      createElement(EvolutionDetail, {
+        ...{ state, lang: "fr", id: "frenzy" },
+        onOrder: () => undefined,
+        onOpenStore: () => undefined,
+      }),
+    ).split('class="tree-detail-act"')[1] ?? "";
+
+  it("une autre s'exprime, ou elle est trop chère : la raison est au-dessus du prix", () => {
+    const busy = act(expressingVenom());
+    expect(busy).toContain("exprime déjà une évolution");
+    const poor = act({
+      ...expressingVenom(),
+      research: null,
+      resources: { sugar: 0, bricks: 0, proteins: 0 },
+    });
+    expect(poor).toContain('data-testid="missing-hint"');
+    for (const [html, why] of [
+      [busy, "exprime déjà"],
+      [poor, "missing-hint"],
+    ] as const) {
+      expect(html.indexOf(why)).toBeLessThan(html.indexOf('class="costs"'));
+      expect(html).toMatch(/<button[^>]*disabled=""[^>]*data-testid="express-frenzy"/);
+    }
+  });
+});
+
 describe("le détail d'une évolution au plancher (T1-63)", () => {
   /** Le Noyau poussé très haut : les chantiers sont déjà au plancher, Réparation rapide au 10. */
   function floored(): PlayerState {

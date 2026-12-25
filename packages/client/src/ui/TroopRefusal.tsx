@@ -1,9 +1,8 @@
-import { MICRO } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import type { OrganelleId, ResourceId } from "@o27/data";
 import { birthPath } from "../game/birthPath";
 import type { BirthPath } from "../game/birthPath";
-import { shortfalls } from "../game/missing";
+import { shortfalls, wholeLack } from "../game/missing";
 import type { Shortfall } from "../game/missing";
 import type { Place } from "../game/tabs";
 import { fillText, formatAmount, formatDuration, translate } from "../game/text";
@@ -51,7 +50,7 @@ function Lacks(props: { readonly lacks: readonly Shortfall[]; readonly lang: Lan
     <p className="is-missing">
       {translate(lang, "missing.title")}
       {lacks.map(({ resource, missing }) => {
-        const n = formatAmount(Math.ceil(missing / MICRO) * MICRO, lang);
+        const n = formatAmount(wholeLack(missing), lang);
         const r = translate(lang, `resource.${resource}`);
         return (
           <span

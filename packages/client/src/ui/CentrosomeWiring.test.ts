@@ -23,7 +23,6 @@ import { TroopSummary } from "./TroopSummary";
 import { TroopTile } from "./TroopTile";
 import { TroopTiles } from "./TroopTiles";
 import { TroopTray } from "./TroopTray";
-import { UpgradeLine } from "./UpgradeLine";
 
 const phone = vi.hoisted(() => ({ keyboard: 0 }));
 vi.mock("../game/useKeyboardRoom", () => ({ useKeyboardRoom: () => phone.keyboard }));
@@ -119,9 +118,9 @@ function screen(opened: PlayerState) {
     at = 0;
     const tree = walk(
       CentrosomePanel({
-        ...{ state, lang: "fr" as const, onOrder },
+        ...{ state, lang: "fr" as const, onOrder, notes: null },
         onResearch: nothing,
-        ...{ onOpen: nothing, onGo: nothing, offer: null, children: null },
+        ...{ onOpen: nothing, onGo: nothing, children: null },
         legend: heldLegend(false),
       }),
     );
@@ -297,17 +296,6 @@ describe("les touchers", () => {
     expect(after.queue).toBe(before.queue);
   });
 
-  it("améliorer, le Noyau trop bas : mène à la fiche du Noyau", () => {
-    const base = player({});
-    const opened = vi.fn();
-    const line = UpgradeLine({
-      state: { ...base, organelles: { ...base.organelles, nursery: 9, nucleus: 9 } },
-      ...{ lang: "fr" as const, onOpen: opened, children: null },
-    });
-    byId(walk(line), "upgrade-nucleus").onClick?.();
-    expect(opened).toHaveBeenCalledWith("nucleus");
-  });
-
   const refused = (state: PlayerState, cost: Partial<PlayerState["resources"]>) => {
     const went = vi.fn();
     const opened = vi.fn();
@@ -373,22 +361,6 @@ describe("les touchers", () => {
     vi.mocked(shortfalls).mockClear();
     text("fr");
     expect(shortfalls).toHaveBeenCalledOnce();
-  });
-
-  it("déplier « Améliorer » compte `upgradeShown` ; le replier ne compte rien", () => {
-    const base = player({});
-    const touch = (): void => {
-      at = 0;
-      const drawn = UpgradeLine({
-        state: { ...base, organelles: { ...base.organelles, nursery: 9, nucleus: 20 } },
-        ...{ lang: "fr" as const, onOpen: nothing, children: null },
-      });
-      byId(walk(drawn), "upgrade-fold").onClick?.();
-    };
-    touch();
-    expect(pendingGestures(shelf)).toEqual({ upgradeShown: 1 });
-    touch();
-    expect(pendingGestures(shelf)).toEqual({ upgradeShown: 1 });
   });
 
   it("montrer les niveaux fermés compte `closedTroops` ; les ranger ne compte rien", () => {

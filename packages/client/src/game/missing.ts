@@ -1,4 +1,5 @@
 import {
+  MICRO,
   advance,
   capacity,
   crisisRate,
@@ -10,6 +11,8 @@ import {
 import type { PlayerState } from "@o27/core";
 import { BALANCE, ORGANELLE_IDS, RESOURCE_IDS } from "@o27/data";
 import type { OrganelleId, ResourceId } from "@o27/data";
+import { fillText, translate } from "./text";
+import type { Lang } from "./text";
 import { isOrganelleOpen } from "./unlock";
 
 export interface Shortfall {
@@ -106,4 +109,20 @@ export function lackPath(state: PlayerState, { resource }: Pick<Shortfall, "reso
   if (resource === "sugar" && upkeepRate(state) > 0) return { kind: "eaten" };
   const organelle = producerToBuild(state, resource);
   return organelle === null ? { kind: "idle" } : { kind: "build", organelle };
+}
+
+export function lackReason(state: PlayerState, lack: Shortfall, lang: Lang): string | null {
+  if (lack.waitMs !== null) return null;
+  if (lack.missing + state.resources[lack.resource] > capacity(state, lack.resource)) return null;
+  const path = lackPath(state, lack);
+  if (path.kind !== "build") return translate(lang, `missing.${path.kind}`);
+  const o = translate(lang, `organelle.${path.organelle}.name`);
+  return fillText(translate(lang, "missing.build"), { o });
+}
+
+export const wholeLack = (missing: number): number => Math.ceil(missing / MICRO) * MICRO;
+
+export function longestWait(lacks: readonly Shortfall[]): number | null {
+  const known = lacks.flatMap((lack) => (lack.waitMs === null ? [] : [lack.waitMs]));
+  return known.length > 0 && known.length === lacks.length ? Math.max(...known) : null;
 }

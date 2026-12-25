@@ -13,6 +13,8 @@ dans `docs/regles/interface.md` ne citent plus l'apprivoisement ni le compagnon,
 
 Remplacé en partie par l'ADR 0173 (23/12/2026) : le Symbiosome ajoute 1 % d'attaque par niveau, et
 l'unité du héros au tournoi est une part de l'armée, au plus 40 % de l'unité APEX.
+Remplacé en partie par l'ADR 0195 (25/12/2026) : au point 2, le bandeau de la page des coffres n'ouvre plus
+une fiche ; la page porte la tête du Symbiosome, avec son bouton de niveau.
 Complété par l'ADR 0172 (23/12/2026) : le Symbiosome est le seul chemin vers les héros et les coffres.
 
 ## Contexte

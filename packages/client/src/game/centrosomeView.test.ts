@@ -26,7 +26,7 @@ import {
   touchClosed,
   turnFold,
 } from "./centrosomeView";
-import { sheetShownFor } from "./sheetLegend";
+import { levelView } from "./levelButton";
 import { countGesturesOn, pendingGestures } from "./gestures";
 
 function memory() {
@@ -241,12 +241,12 @@ describe("l'aide suit ce que l'écran montre", () => {
       const base = player(tier);
       const state = { ...base, organelles: { ...base.organelles, nursery: 9, nucleus } };
       return {
-        capped: sheetShownFor(state, "nursery").capped,
+        step: levelView(state, "nursery").step?.kind,
         ids: centrosomeSheetLegend(state, picked, "fr").map(({ id }) => id),
       };
     };
     const held = at(8, 9, "toxic");
-    expect(held.capped).toBe(true);
+    expect(held.step).toBe("nucleus");
     for (const id of ["bricks", "proteins", "levelUp", "organelle-reticulum"])
       expect(held.ids.filter((one) => one === id)).toEqual([id]);
     const free = at(4, 20, "hunter");
@@ -273,19 +273,10 @@ describe("l'aide suit ce que l'écran montre", () => {
 describe("l'unique « ? » du Centrosome bâti nomme aussi sa partie organite (G-60)", () => {
   it("le niveau et le prix de montée ; ni l'ATP ni la durée, déjà nommés par l'armée", () => {
     const state = player(8);
-    const shown = sheetShownFor(state, "nursery");
     const ids = centrosomeSheetLegend(state, null, "fr").map((entry) => entry.id);
-    expect(shown).toEqual({ level: true, offer: true, capped: false });
     expect(ids).toEqual(expect.arrayContaining(["level"]));
     expect(ids).not.toContain("sugar");
     expect(ids).not.toContain("time");
-  });
-
-  it("ce que la fiche montre, décidé comme elle : sans organite bâti, pas de niveau", () => {
-    const bare = player(8);
-    const none = { ...bare, organelles: { ...bare.organelles, nursery: 0 } };
-    expect(sheetShownFor(none, "nursery").level).toBe(false);
-    expect(sheetShownFor(none, "nursery").capped).toBe(false);
   });
 });
 

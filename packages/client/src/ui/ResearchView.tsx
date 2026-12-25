@@ -53,11 +53,15 @@ export function ResearchView(props: Props) {
         )}
         {part === "troops" && (
           <>
-            <div className="research-head">
-              <PageHead title={t(drills ? "research.title.troops" : "rub.troops")} />
-            </div>
-            {drills && (
-              <DrillPanel state={state} lang={lang} onOrder={onOrder} onOpenStore={onOpenStore} />
+            {drills ? (
+              <DrillPanel
+                {...{ state, lang, onOrder, onOpenStore }}
+                title={t("research.title.troops")}
+              />
+            ) : (
+              <div className="research-head">
+                <PageHead title={t("rub.troops")} />
+              </div>
             )}
             {!drills && rankStep(state).kind === "offer" && (
               <ScreenLegend

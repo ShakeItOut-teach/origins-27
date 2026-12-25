@@ -11,8 +11,3 @@
   font-size: var(--font-size-4);
   font-weight: 600;
 }
-
-.arrival-band ~ .genes-intro {
-  order: 1;
-  flex-basis: 100%;
-}

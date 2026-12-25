@@ -11,6 +11,7 @@ import type { Lang } from "../game/text";
 import type { useLegend } from "../game/useLegend";
 import { useReveal } from "../game/useReveal";
 import { FactGlyph, FactLevel } from "./FactView";
+import { FurtherNote } from "./FurtherNote";
 import { GainList } from "./GainList";
 import { ResourceIcon, TroopIcon } from "./icons";
 import { LineIcon } from "./LineIcon";
@@ -104,6 +105,7 @@ export function CentrosomeHelp(props: {
     >
       <div ref={shown} className="centro-help-top" />
       <GainList state={state} id="nursery" lang={lang} />
+      <FurtherNote state={state} id="nursery" lang={lang} />
       <dl className="centro-help" data-testid="centro-help">
         {helpItems(state, { picked, hunger, old: old.length > 0 }).map((item) => (
           <div key={item} data-testid={`centro-help-${item}`}>

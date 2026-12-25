@@ -169,8 +169,7 @@ describe("un pouvoir militaire en icônes (G-60)", () => {
   it("l'écran : l'effet sans phrase, un « ? » fermé", () => {
     const html = renderToStaticMarkup(
       createElement(DrillPanel, {
-        state: player({ fury: 2 }),
-        lang: "fr",
+        ...{ state: player({ fury: 2 }), lang: "fr", title: "Cellules filles" },
         onOrder: () => undefined,
         onOpenStore: () => undefined,
       }),

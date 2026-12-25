@@ -4,7 +4,6 @@ import type { OrganelleId } from "@o27/data";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
-import { sheetShownFor } from "../game/sheetLegend";
 import type { Lang } from "../game/text";
 import { CentrosomeHelp } from "./CentrosomeHelp";
 import { heldLegend } from "./legend.fixture";
@@ -34,7 +33,7 @@ function player(organelles: Partial<Record<OrganelleId, number>>): PlayerState {
 const sheet = (state: PlayerState, id: OrganelleId, open = true, lang: Lang = "fr"): string =>
   renderToStaticMarkup(
     createElement(SheetLegend, {
-      ...{ state, id, lang, shown: sheetShownFor(state, id), legend: heldLegend(open) },
+      ...{ state, id, lang, legend: heldLegend(open) },
     }),
   );
 
@@ -119,8 +118,10 @@ describe("le « ? » d'une fiche dit ce que donne le niveau", () => {
   });
 
   it("le « ? » se pose sous le nom sans rien déplacer", () => {
-    const css = disk.readFileSync(new URL("./SheetLegend.css", import.meta.url), "utf8");
-    expect(css).toMatch(/\.sheet-head \.sheet-help \{\s*position: absolute;/);
+    const css = disk.readFileSync(new URL("./LevelHead.css", import.meta.url), "utf8");
+    const rule = /^\.sheet-head \.legend-button \{([^}]*)\}/.exec(css)?.[1];
+    expect(rule).toContain("position: absolute;");
+    expect(rule).toContain("margin-top: calc(-1 * (var(--space-4) + var(--space-1)));");
   });
 
   it("rien à dire, pas de liste vide", () => {

@@ -4,7 +4,8 @@ Date : 2026-12-23 · État : acceptée (demandes du propriétaire des 21 et 22/1
 la proposition B du 23/12/2026) ; ce qui est marqué « Lecture de Claude » est une proposition de notre
 part, pas de lui.
 Change en partie l'ADR 0087 (points 2 et 3), l'ADR 0096 (la place de la file), l'ADR 0103 (point 1),
-l'ADR 0107 (point 4) et l'ADR 0131 (points 1 à 5). Le reste de ces décisions tient : l'écran entier,
+l'ADR 0107 (point 4) et l'ADR 0131 (points 1 à 5). Changée en partie par l'ADR 0195 (« Améliorer » n'est
+plus une ligne calme : le bouton de niveau est dans la tête, sous le nom). Le reste de ces décisions tient : l'écran entier,
 des signes plutôt que des mots, l'entretien annoncé avant de faire naître, la file.
 
 ## Contexte

@@ -11,7 +11,9 @@ import {
   maxLevelOf,
   modifierPercent,
   nucleusCap,
+  nucleusFor,
   serializeState,
+  upgradeBlock,
 } from "./index";
 import type { PlayerState } from "./index";
 
@@ -53,6 +55,17 @@ describe("le Noyau, hôtel de ville de la cellule", () => {
     );
     expect(refusal(state, "nucleus")).toBeNull();
     expect(nucleusCap(state, "nucleus")).toBe(Number.POSITIVE_INFINITY);
+  });
+
+  it("le Noyau exigé pour un niveau est le plus petit qui lève needsNucleus", () => {
+    for (const id of ORGANELLE_IDS)
+      for (const level of [5, 9, 14]) {
+        const need = nucleusFor(id, level + 1);
+        const blocked = (nucleus: number) =>
+          upgradeBlock(player({ [id]: level, nucleus }), id, level) === "needsNucleus";
+        expect(blocked(id === "nucleus" ? level : need)).toBe(false);
+        expect(blocked(id === "nucleus" ? level : need - 1)).toBe(id !== "nucleus");
+      }
   });
 
   it("un Noyau en chantier ouvre déjà le niveau suivant (file comprise)", () => {

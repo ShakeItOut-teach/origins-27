@@ -19,7 +19,10 @@ import { HeroSheet } from "./HeroSheet";
 import { HeroTeam } from "./HeroTeam";
 import { IconLegend, LegendButton } from "./IconLegend";
 import { PageHead } from "./PageHead";
+import { useArrived } from "../game/pageFrame";
+import { arrivalLegend } from "../game/sheetLegend";
 import { useLegend } from "../game/useLegend";
+import { ArrivalGains } from "./ArrivalGains";
 import "./Heroes.css";
 import "./HeroLists.css";
 
@@ -52,10 +55,11 @@ function HeroesHome(
   const { state, lang, taken, toChests, onChestsShown } = props;
   const t = (key: TextKey): string => translate(lang, key);
   const legend = useLegend("legendHeroes");
+  const arrived = useArrived();
   const shown = legend.open;
   const entries = useMemo(
-    () => (shown ? homeLegend(lang, state, taken) : []),
-    [shown, lang, state, taken],
+    () => (shown ? arrivalLegend(state, arrived, lang, homeLegend(lang, state, taken)) : []),
+    [shown, arrived, lang, state, taken],
   );
   const notes = useMemo(() => (shown ? homeNotes(lang, state) : []), [shown, lang, state]);
   const chests = useRef<HTMLDivElement>(null);
@@ -64,9 +68,22 @@ function HeroesHome(
     chests.current?.scrollIntoView();
     onChestsShown();
   }, [toChests, onChestsShown]);
+  const help = <LegendButton legend={legend} label={t("legend.open")} />;
+  const signs = (
+    <IconLegend
+      {...{ legend, entries }}
+      label={t("legend.title")}
+      lead={<ArrivalGains {...{ state, lang }} />}
+    >
+      {notes.map((note) => (
+        <p key={note}>{note}</p>
+      ))}
+    </IconLegend>
+  );
   return (
     <>
-      <PageHead title={t("rub.chests")} />
+      <PageHead title={t("rub.chests")} help={arrived === null ? null : help} />
+      {arrived !== null && signs}
       <HeroTeam
         state={state}
         lang={lang}
@@ -77,13 +94,9 @@ function HeroesHome(
         onChests={() => {
           chests.current?.scrollIntoView();
         }}
-        help={<LegendButton legend={legend} label={t("legend.open")} />}
+        help={arrived === null ? help : null}
       >
-        <IconLegend legend={legend} label={t("legend.title")} entries={entries}>
-          {notes.map((note) => (
-            <p key={note}>{note}</p>
-          ))}
-        </IconLegend>
+        {arrived === null && signs}
       </HeroTeam>
       <div ref={chests} className="hero-chests-place">
         <HeroChests

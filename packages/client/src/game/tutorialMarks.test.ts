@@ -9,6 +9,7 @@ import {
   tutorialTabs,
 } from "./tutorialMarks";
 import { shownTabs } from "./tabsMet";
+import { ringTarget } from "./tutorial";
 import type { Tab } from "./tabs";
 
 /** Le code de l'interface, tests exclus. */
@@ -78,8 +79,32 @@ describe("les rangs des cellules filles, au Réticulum (lot 3)", () => {
     const rankTwo = TUTORIALS.find((tutorial) => tutorial.id === "RankTwo");
     expect(rankTwo?.steps).toEqual([
       { at: "researchTroops" },
-      { touch: "rankResearch", via: ["sheetAction", "rankMissing"] },
+      { touch: "rankResearch", via: ["openSheetAction", "rankMissing"] },
     ]);
+  });
+
+  it("un tuto de page ne prend jamais le bouton de la tête pour celui de la fiche", () => {
+    expect(MARK_SELECTORS.openSheetAction).toBe('.veil [data-testid="sheet-action"]');
+    for (const [id, refusal] of [
+      ["RankTwo", "rankMissing"],
+      ["Evolve", "missingOrganelle"],
+      ["Drill", "missingOrganelle"],
+    ] as const) {
+      const step = TUTORIALS.find((one) => one.id === id)?.steps.find((one) => "touch" in one);
+      if (step === undefined) throw new Error(id);
+      const page = ["sheetAction", refusal];
+      expect(
+        ringTarget(step, (mark) => page.includes(mark)),
+        id,
+      ).toMatchObject({ mark: refusal });
+      const sheet = [...page, "openSheetAction"];
+      expect(
+        ringTarget(step, (mark) => sheet.includes(mark)),
+        id,
+      ).toMatchObject({
+        mark: "openSheetAction",
+      });
+    }
   });
 
   it("le refus visé est celui du bloc des niveaux, pas celui de la fiche d'un pouvoir au-dessus", () => {
@@ -87,14 +112,13 @@ describe("les rangs des cellules filles, au Réticulum (lot 3)", () => {
   });
 });
 
-describe("la Paroi mène à la défense : son tuto passe par le bandeau d'arrivée (ADR 0125)", () => {
-  it("la Paroi, puis « Améliorer » de sa fiche, que le bandeau ouvre ; ailleurs, l'onglet Cellule", () => {
+describe("la Paroi mène à la défense : son tuto passe par sa page (ADR 0195)", () => {
+  it("la Paroi, puis son bouton de niveau, déjà là ; ailleurs, l'onglet Cellule", () => {
     const defend = TUTORIALS.find((tutorial) => tutorial.id === "Defend");
     expect(defend?.steps).toEqual([
       { touch: "slotWall", via: ["cellTab"] },
-      { touch: "sheetAction", via: ["arrivalBand", "slotWall", "cellTab"] },
+      { touch: "sheetAction", via: ["slotWall", "cellTab"] },
     ]);
-    expect(MARK_SELECTORS.arrivalBand).toBe('[data-testid="building-arrival"]');
     expect(MARK_SELECTORS.cellTab).toBe('[data-testid="tab-cell"]');
   });
 

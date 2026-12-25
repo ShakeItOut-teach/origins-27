@@ -16,7 +16,7 @@ import { birthHoles, sendBirths } from "./centrosome";
 import { legendOf, line, organelleIcon } from "./facts";
 import type { FactIcon, LegendEntry } from "./facts";
 import { noteGesture } from "./gestures";
-import { sheetLegend, sheetShownFor } from "./sheetLegend";
+import { sheetLegend } from "./sheetLegend";
 import { withinRange } from "./sliderCount";
 import { fillText, formatPerHour, formatShort, translate } from "./text";
 import type { Lang } from "./text";
@@ -119,7 +119,7 @@ export function touchClosed(): void {
 
 export function turnFold(
   open: boolean,
-  gesture: "oldTroops" | "closedTroops" | "upgradeShown",
+  gesture: "oldTroops" | "closedTroops",
   onOpen: (open: boolean) => void,
 ): void {
   if (!open) noteGesture(gesture);
@@ -175,16 +175,14 @@ export function centrosomeSheetLegend(
   picked: TroopId | null,
   lang: Lang,
 ): LegendEntry[] {
-  const shown = sheetShownFor(state, "nursery");
   const cost = picked === null ? null : trainingCost(picked, 1);
   const icons: FactIcon[] = [];
   if (cost !== null)
     icons.push(...RESOURCE_IDS.filter((id) => id !== "sugar" && cost[id] > 0).map(line));
   if (state.trainingQueue.length > 0) icons.push(line("queue"));
   if (isVisible("rank2Troops", state.tier)) icons.push(organelleIcon("reticulum"));
-  if (shown.offer) icons.push(line("levelUp"));
   const births = legendOf(lang, icons, undefined, { queue: "centro.help.queue" });
   const named = ["sugar", "time", ...births.map((entry) => entry.id)];
-  const sheet = sheetLegend(state, "nursery", lang, shown);
+  const sheet = sheetLegend(state, "nursery", lang);
   return [...births, ...sheet.filter((entry) => !named.includes(entry.id))];
 }
