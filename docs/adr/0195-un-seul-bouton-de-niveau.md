@@ -62,6 +62,11 @@ le Centrosome et le Réticulum. Sa réponse sur ce bouton, au point 27, mot pour
   prend la place de celui de la page ; il commence par ses gains et nomme aussi les icônes de la page.
 - **Au clavier ouvert, sur un écran court** (700 px de haut au plus), le bouton de niveau du Centrosome
   se replie : les totaux et la faim restent au-dessus du nombre qu'on tape. Il revient ensuite.
+- **Au clavier ouvert, entre 480 et 560 px de haut**, la tête du Centrosome et les totaux se resserrent
+  en plus : moins de marge au-dessus et au-dessous de la tête, une ligne de totaux plus basse, et la
+  liste cachée derrière. À 320 × 568 et à 375 × 553, le panneau tient ainsi entier entre la tête et le
+  clavier. Tout reprend sa taille quand le clavier se ferme. L'ADR 0196 déplace ensuite les totaux
+  derrière le « ? » ; la tête, elle, se resserre toujours.
 - **Au Centrosome, « Accélérer », « Annuler » et la file du bâtiment passent en haut de la liste**,
   sous le bouton : ils étaient après les cases.
 - **Une explication longue ne tient pas dans le bouton** (la chasse, l'entretien, la Vacuole trop
