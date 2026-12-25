@@ -5,6 +5,7 @@ import { keepKeyboard } from "../game/keyboardRoom";
 import { fillText } from "../game/text";
 import type { Lang } from "../game/text";
 import { LineIcon } from "./LineIcon";
+import { RankTag } from "./RankTag";
 import { TroopCount } from "./TroopCount";
 
 interface Props {
@@ -29,13 +30,11 @@ export function LevelPick({ lang, level, column, picked, onPick }: Props) {
       onMouseDown={keepKeyboard}
       onClick={onPick}
     >
-      <span
-        className={`troop-rank is-rank-${String(rank)}`}
-        role="img"
-        aria-label={say(open ? "fact.level" : "centro.closed.voice")}
-      >
-        {say("closing.levelTag")}
-      </span>
+      <RankTag
+        rank={rank}
+        voice={say(open ? "fact.level" : "centro.closed.voice")}
+        text={say("closing.levelTag")}
+      />
       <span className="army-level-count">
         {open ? <TroopCount {...{ lang, owned, growing }} /> : <LineIcon name="lock" size={20} />}
       </span>
