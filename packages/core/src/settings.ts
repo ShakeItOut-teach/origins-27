@@ -1,8 +1,3 @@
-/**
- * Les réglages que le joueur choisit pour sa partie : le mode absent, l'heure de la nuit, la
- * récolte automatique, le pigment de sa cellule. Ils ne coûtent rien et ne touchent à aucune
- * ressource.
- */
 import type { PigmentId, Portrait } from "@o27/data";
 import { choosePortrait } from "./portrait";
 import { raidsBackAt } from "./sorties";
