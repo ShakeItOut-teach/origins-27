@@ -132,6 +132,11 @@ function subscriber<T>(set: Set<T>): (listener: T) => () => void {
   };
 }
 
+function newGame({ clock, newSeed }: StoreDeps): PlayerState {
+  const now = clock();
+  return createPlayer(newSeed(), now, now);
+}
+
 type VisitKind = "tell" | "leave" | "follow";
 
 /**
@@ -170,8 +175,7 @@ function followClock(): {
 export function createStore(deps: StoreDeps): GameStore {
   const { remote } = deps;
   const saved = loadSaved(deps);
-  const firstNow = deps.clock();
-  let state = saved ?? createPlayer(deps.newSeed(), firstNow, firstNow);
+  let state = saved ?? newGame(deps);
   let ready = remote === undefined || saved !== null;
   let lastSave = 0;
   let started = false;
