@@ -33,10 +33,13 @@ Le film accepté dure 63,6 s, en 720 × 1560, pour 6,1 Mo. Il ne porte aucun tex
 4. **Tout échec mène à la page sans film** : une image, les six étapes, la phrase de fin entière, la même
    phrase et le même bouton. Le film n'est pas même demandé avec les données économisées, un réseau 2g
    ou 3g, ou « réduire les animations ». Il laisse la place si le navigateur le refuse, si le fichier ne
-   vient pas, ou s'il n'avance plus pendant huit secondes, au départ comme en route.
+   vient pas, ou s'il n'avance plus pendant huit secondes, au départ comme en route. Les huit secondes
+   repartent quand le film est demandé ; une page qui n'a pas fini de charger en huit secondes passe
+   aussi à la page sans film, sans demander le film.
 5. **Le son.** Le film part muet. Un seul bouton, en haut à droite, le met et le coupe. La musique du
    jeu se tait tant que le film est à l'écran (`game/musicHold.ts`), puis revient au réglage du joueur ;
-   ce réglage n'est jamais écrit. Son coupé, il le reste.
+   ce réglage n'est jamais écrit. Son coupé, il le reste. Si le téléphone ou le joueur met le film en
+   pause pendant que le son est mis, il reprend muet, et le bouton le dit.
 6. **L'onglet caché** arrête le film ; revenu, il reprend. Quitter l'écran rend la vidéo et son
    téléchargement (F-16).
 7. **Les fichiers sont dans `public/film/`, leur empreinte dans leur nom**, vérifiée par un essai : un

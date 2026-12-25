@@ -52,8 +52,8 @@ export function mayPlayFilm(connection: unknown, lessMotion: boolean): boolean {
   return !/2g|3g/u.test(String(Reflect.get(connection, "effectiveType")));
 }
 
-const wasInterrupted = (error: unknown): boolean =>
-  error instanceof Error && error.name === "AbortError";
+const isNamed = (error: unknown, name: string): boolean =>
+  error instanceof Error && error.name === name;
 
 class FilmPlayer implements FilmControl {
   private shown = FILM_START;
@@ -101,26 +101,30 @@ class FilmPlayer implements FilmControl {
 
   private readonly begin = (): void => {
     this.ready = true;
-    this.video.src = FILM_FILES.film;
+    this.quietSeconds = 0;
     this.play();
   };
 
   private play(): void {
     if (!this.ready || this.stage.page.hidden) return;
+    if (this.video.src === "") this.video.src = FILM_FILES.film;
     this.frame ??= this.stage.nextFrame(this.read);
     this.video.play().catch(this.refused);
   }
 
   private readonly refused = (error: unknown): void => {
-    if (this.over || wasInterrupted(error)) return;
-    if (this.video.muted) {
-      this.fail();
-      return;
-    }
+    if (this.over || isNamed(error, "AbortError")) return;
+    if (!this.video.muted) {
+      this.mute();
+      this.play();
+    } else if (isNamed(error, "NotAllowedError")) this.freeze();
+    else this.fail();
+  };
+
+  private mute(): void {
     this.video.muted = true;
     this.show({ sound: false });
-    this.play();
-  };
+  }
 
   private readonly read = (): void => {
     this.frame = this.stage.nextFrame(this.read);
@@ -139,7 +143,10 @@ class FilmPlayer implements FilmControl {
     this.quietSeconds = at === this.lastTime ? this.quietSeconds + 1 : 0;
     this.lastTime = at;
     if (this.quietSeconds >= FILM_PATIENCE_SECONDS) this.freeze();
-    else if (this.video.paused) this.play();
+    else if (this.video.paused) {
+      if (this.ready && !this.video.muted) this.mute();
+      this.play();
+    }
   };
 
   private readonly follow = (isShown: boolean): void => {

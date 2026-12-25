@@ -5,12 +5,20 @@ import { takeCrashes } from "./crash";
 import { FILM_PATIENCE_SECONDS, FILM_STILL, mayPlayFilm, runFilm } from "./filmPlayer";
 import type { FilmShown, FilmVideo } from "./filmPlayer";
 
-type Refusal = "NotAllowedError" | "AbortError";
+type Refusal = "NotAllowedError" | "NotSupportedError" | "AbortError";
 
 const refusal = (name: Refusal): Error => Object.assign(new Error(name), { name });
 
 class FakeVideo implements FilmVideo {
-  src = "";
+  readonly asked: string[] = [];
+  private from = "";
+  get src(): string {
+    return this.from;
+  }
+  set src(next: string) {
+    this.asked.push(next);
+    this.from = next;
+  }
   muted = false;
   paused = true;
   currentTime = 0;
@@ -32,7 +40,7 @@ class FakeVideo implements FilmVideo {
     this.loads += 1;
   };
   readonly removeAttribute = (): void => {
-    this.src = "";
+    this.from = "";
   };
   readonly addEventListener = (_: "error", listener: () => void): void => {
     this.listeners.add(listener);
@@ -192,20 +200,24 @@ describe("tout échec mène à la page sans film", () => {
     expect(stage.video.listeners.size + stage.page.listeners.size).toBe(0);
   };
 
-  it("le fichier ne vient pas : l'erreur est notée, une seule fois", async () => {
-    const stage = theatre(() => "NotAllowedError");
-    stage.calm();
-    for (const listener of [...stage.video.listeners]) listener();
-    await settle();
-    isStill(stage);
-    expect(takeCrashes()).toEqual(["film_absent"]);
-  });
+  it.each([true, false])(
+    "le fichier ne vient pas (événement d'erreur : %s) : l'erreur est notée, une seule fois",
+    async (told) => {
+      const stage = theatre(() => "NotSupportedError");
+      stage.calm();
+      if (told) for (const listener of [...stage.video.listeners]) listener();
+      await settle();
+      isStill(stage);
+      expect(takeCrashes()).toEqual(["film_absent"]);
+    },
+  );
 
   it("le navigateur refuse la lecture, même muette (iPhone en économie d'énergie)", async () => {
     const stage = theatre(() => "NotAllowedError");
     stage.calm();
     await settle();
     isStill(stage);
+    expect(takeCrashes()).toEqual([]);
   });
 
   it("le film ne part jamais : au bout de quelques secondes, plus d'attente", () => {
@@ -215,6 +227,23 @@ describe("tout échec mène à la page sans film", () => {
     expect(stage.told).toEqual([]);
     stage.seconds(1);
     isStill(stage);
+  });
+
+  it("la page lente à charger ne prend rien sur la patience du film", () => {
+    const stage = theatre();
+    stage.seconds(FILM_PATIENCE_SECONDS - 1);
+    stage.calm();
+    stage.seconds(FILM_PATIENCE_SECONDS - 1);
+    expect(stage.told).toEqual([]);
+    stage.seconds(1);
+    isStill(stage);
+  });
+
+  it("la page ne finit jamais de charger : la page sans film paraît, le film n'est pas demandé", () => {
+    const stage = theatre();
+    stage.seconds(FILM_PATIENCE_SECONDS);
+    isStill(stage);
+    expect([stage.video.asked, stage.video.plays]).toEqual([[], 0]);
   });
 
   it("le réseau se coupe en route : l'image figée ne dure pas", () => {
@@ -268,6 +297,25 @@ describe("le son du film", () => {
     expect([video.muted, video.plays]).toEqual([false, 1]);
   });
 
+  it("touché avant que le film soit demandé, il reste mis pendant l'attente", () => {
+    const { video, calm, control, seconds, shown } = theatre();
+    control.toggleSound();
+    seconds(1);
+    calm();
+    expect([video.muted, shown()?.sound, video.paused]).toEqual([false, true, false]);
+  });
+
+  it("mis en pause du dehors, son mis : le film reprend muet, et le bouton le dit", () => {
+    const { video, calm, control, seconds, shown } = theatre();
+    calm();
+    control.toggleSound();
+    video.pause();
+    seconds(1);
+    expect([video.paused, video.muted, shown()?.sound]).toEqual([false, true, false]);
+    control.toggleSound();
+    expect([video.muted, shown()?.sound]).toEqual([false, true]);
+  });
+
   it("le navigateur refuse le son au retour : le film reprend muet, et le bouton le dit", async () => {
     const { video, page, calm, control, shown } = theatre();
     calm();
@@ -301,9 +349,9 @@ describe("la page cachée, la page quittée (F-16)", () => {
     const { video, page, calm } = theatre();
     page.turn(true);
     calm();
-    expect(video.plays).toBe(0);
+    expect([video.src, video.plays]).toEqual(["", 0]);
     page.turn(false);
-    expect(video.plays).toBe(1);
+    expect([video.src, video.plays]).toEqual([FILM_FILES.film, 1]);
   });
 
   it("quittée, la vidéo est rendue, plus rien n'écoute, et rien n'est compté", async () => {
