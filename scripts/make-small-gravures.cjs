@@ -7,14 +7,10 @@ const PUBLIC = path.resolve(__dirname, "..", "packages", "client", "public");
 const QUALITY = 0.86;
 
 /** Ce qu'il faut fabriquer : la gravure source, la copie, sa largeur. */
-const heroes = fs
+const JOBS = fs
   .readdirSync(path.join(PUBLIC, "heros"))
   .filter((name) => name.startsWith("heros-") && name.endsWith(".webp"))
   .map((name) => ({ from: `heros/${name}`, to: `heros/medaillon/${name}`, width: 120 }));
-const JOBS = [
-  ...heroes,
-  { from: "apex/tyrannosaur.webp", to: "apex/640/tyrannosaur.webp", width: 640 },
-];
 
 const frame = (image, reduce, { width, quality }) => {
   const [w, h] = [image.naturalWidth, image.naturalHeight];
