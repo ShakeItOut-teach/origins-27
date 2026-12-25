@@ -19,6 +19,7 @@ import { frTutorials } from "./fr/tutorials";
 import { frSound } from "./fr/sound";
 import { frPigments } from "./fr/pigments";
 import { frPortrait } from "./fr/portrait";
+import { frFriends } from "./fr/friends";
 import { frPaths } from "./fr/paths";
 import { frComfort } from "./fr/comfort";
 import { frReturns } from "./fr/returns";
@@ -54,6 +55,7 @@ export const fr = {
   ...frSound,
   ...frPigments,
   ...frPortrait,
+  ...frFriends,
   ...frPaths,
   ...frComfort,
   ...frReturns,

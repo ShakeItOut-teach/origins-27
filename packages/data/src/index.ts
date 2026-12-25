@@ -63,10 +63,13 @@ export {
   FRIENDS,
   FRIEND_ARRIVALS,
   FRIEND_ARRIVAL_GESTURES,
+  FRIEND_CODE_LENGTH,
+  FRIEND_CODE_SIGNS,
   FriendCodeSchema,
   FriendRulesSchema,
+  FriendsRequestSchema,
 } from "./friends";
-export type { FriendArrival, FriendRules } from "./friends";
+export type { FriendArrival, FriendArrivalGesture, FriendRules, FriendsRequest } from "./friends";
 export {
   GESTURE_KEEP_DAYS,
   GESTURE_MAX,

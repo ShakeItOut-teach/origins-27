@@ -5,13 +5,21 @@
  */
 import {
   FAQ_IDS,
+  FRIEND_ARRIVAL_GESTURES,
   GESTURES,
   SORTIE_GESTURES,
   RETIRED_TUTORIALS,
   TUTORIAL_IDS,
   TUTORIAL_TIMING_GESTURES,
 } from "@o27/data";
-import type { Gesture, SortieGesture, TextKey, RetiredTutorial, TutorialId } from "@o27/data";
+import type {
+  FriendArrivalGesture,
+  Gesture,
+  SortieGesture,
+  TextKey,
+  RetiredTutorial,
+  TutorialId,
+} from "@o27/data";
 import { num, rows, text } from "./read";
 import { gestureName } from "./tabs";
 
@@ -33,11 +41,12 @@ type OtherGesture = Exclude<
   | `faq${string}`
 >;
 
-type NamedGesture = OtherGesture | SortieGesture | "tutoSkipAll";
+type NamedGesture = OtherGesture | SortieGesture | FriendArrivalGesture | "tutoSkipAll";
 
 const OTHERS: ReadonlySet<string> = new Set([
   ...GESTURES.filter((gesture) => !/^(tab|rub|tuto|know|help|faq)/.test(gesture)),
   ...SORTIE_GESTURES,
+  ...Object.values(FRIEND_ARRIVAL_GESTURES),
   "tutoSkipAll",
 ]);
 
