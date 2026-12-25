@@ -35,7 +35,7 @@ describe("l'exemple figé de la version 40 (B-20)", () => {
 describe("une partie de la version 39, sans le compte du jour", () => {
   const former = SAVE_V39.replace('"donations":0', '"donations":7');
 
-  it("retrouve au moins ce que ses dons d'aujourd'hui ont rapporté", () => {
+  it("retrouve, pour ses dons d'aujourd'hui, le moins qu'ils aient pu rapporter", () => {
     expect(former).not.toBe(SAVE_V39);
     const state = deserializeState(former);
     expect(allianceToday(state)).toMatchObject({

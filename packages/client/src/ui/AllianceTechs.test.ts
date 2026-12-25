@@ -10,7 +10,7 @@ import {
   techThreshold,
 } from "@o27/core";
 import type { PlayerState } from "@o27/core";
-import { ALLIANCE_TECH_IDS, BALANCE } from "@o27/data";
+import { ALLIANCE_TECH_IDS, BALANCE, SEASON_DAYS } from "@o27/data";
 import type { AllianceTechId } from "@o27/data";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -183,6 +183,23 @@ describe("le panneau de la recherche choisie", () => {
     expect(off(html, `donate-${tech}`)).toBe(true);
     expect(words(html)).toContain("Vos dons du jour sont faits.");
     expect(words(html)).toContain("Donner dans 23 h 00");
+  });
+
+  it("le dernier jour, dons finis : le bouton ne promet plus leur retour", () => {
+    const base = { ...member(), now: SEASON + (SEASON_DAYS - 1) * DAY_MS + 3_600_000 };
+    const tech = plain(base);
+    const html = panel(gave(base, tech, donationsPerDay(base)), tech);
+    expect(off(html, `donate-${tech}`)).toBe(true);
+    expect(words(html)).toContain("Vos dons du jour sont faits.");
+    expect(words(html)).toMatch(/ Donner $/);
+  });
+
+  it("refusé, le don dit quand même ce que la recherche prendrait, plafond compris", () => {
+    const base = member();
+    const tech = plain(base);
+    const near = withPoints(base, tech, TOP - 20);
+    const short = { ...near, resources: { ...near.resources, bricks: 0 } };
+    expect(words(panel(short, tech))).toContain("+20 elle gagne");
   });
 
   it("au maximum : plus de prix, de curseur ni de bouton, et le gain reste", () => {

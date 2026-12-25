@@ -1,4 +1,4 @@
-import { allianceView, donationCost } from "@o27/core";
+import { allianceView } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { ALLIANCE_BRANCHES, ALLIANCE_TECH_IDS, BALANCE } from "@o27/data";
 import type { AllianceTechId, Order, TextKey } from "@o27/data";
@@ -110,17 +110,8 @@ export function AllianceTechs(props: Shared & { readonly onOrder: (order: Order)
   const shown = fresh ? given : null;
 
   const give = (gift: Gift, from: HTMLElement): void => {
-    const cost = donationCost();
     setAsked(1);
-    show({
-      ...gift,
-      tech: picked,
-      paid: {
-        sugar: gift.count * cost.sugar,
-        bricks: gift.count * cost.bricks,
-        proteins: gift.count * cost.proteins,
-      },
-    });
+    show({ ...gift, tech: picked });
     const to = credits.current;
     setPath(
       to === null || reducedMotion()

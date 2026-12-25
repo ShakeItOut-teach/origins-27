@@ -1,5 +1,5 @@
 import type { DonationLot } from "@o27/core";
-import type { AllianceTechId, ResourceId } from "@o27/data";
+import type { AllianceTechId } from "@o27/data";
 import { useEffect, useState } from "react";
 
 export const GIVEN_MS = 1100;
@@ -11,7 +11,6 @@ export interface Gift extends DonationLot {
 export interface Given extends Gift {
   readonly key: number;
   readonly tech: AllianceTechId;
-  readonly paid: Readonly<Record<ResourceId, number>>;
 }
 
 export function useGiven(): {

@@ -6,10 +6,11 @@ import {
   deserializeState,
   donationCost,
   donationsPerDay,
+  maxLevelOf,
   serializeState,
 } from "@o27/core";
 import type { PlayerState } from "@o27/core";
-import { BALANCE, DONATION_COUNT_MAX, GESTURE_KEEP_DAYS, GESTURE_MAX } from "@o27/data";
+import { DONATION_COUNT_MAX, GESTURE_KEEP_DAYS, GESTURE_MAX } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { START, setup } from "./router-setup";
 
@@ -123,9 +124,10 @@ describe("donner plusieurs fois, par le serveur (ADR 0203)", () => {
 
   it("le plus grand lot d'un jour tient dans la borne de l'ordre et dans celle du compte", () => {
     const born = createPlayer(7, START, AT, { worldSeed: 27, slot: 3 });
-    const top = BALANCE.organelles.junctions.maxLevel;
-    const most = donationsPerDay({ ...born, organelles: { ...born.organelles, junctions: top } });
-    expect(most).toBeGreaterThan(BALANCE.alliance.donation.perDay);
+    const landed: PlayerState = { ...born, apex: { endsAt: AT - DAY_MS, place: 3 } };
+    const junctions = maxLevelOf(landed, "junctions");
+    const most = donationsPerDay({ ...landed, organelles: { ...landed.organelles, junctions } });
+    expect(most).toBe(40);
     expect(most).toBeLessThanOrEqual(Math.min(DONATION_COUNT_MAX, GESTURE_MAX));
   });
 });

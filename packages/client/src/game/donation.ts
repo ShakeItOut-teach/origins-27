@@ -2,7 +2,7 @@ import {
   allianceGains,
   allianceView,
   donationPoints,
-  isOfficer,
+  recommendRefusal,
   techLevel,
   techThreshold,
 } from "@o27/core";
@@ -131,9 +131,7 @@ export function advisedTimes(lang: Lang): string {
 }
 
 export function canAdvise(state: PlayerState, tech: AllianceTechId): boolean {
-  const view = allianceView(state);
-  if (view === null || !isOfficer(state)) return false;
-  return view.recommended !== tech && techLevel(view.tech[tech]) < TOP;
+  return recommendRefusal(state, tech) === null && allianceView(state)?.recommended !== tech;
 }
 
 export function donationLegend(

@@ -3,6 +3,7 @@
  * l'emporte, ce qu'un combat prend, qui est à portée, le visage d'un rival. Les mêmes fonctions
  * que le moteur, rangées à part pour que `index.ts` reste sous sa taille (règle C-03).
  */
+export { recommendRefusal } from "./alliance";
 export { allianceGains } from "./alliance-gains";
 export type { AllianceGain } from "./alliance-gains";
 export { techPercent } from "./banners";

@@ -1,4 +1,4 @@
-import { ALLIANCE_TECH_IDS, BALANCE } from "@o27/data";
+import { ALLIANCE_TECH_IDS, BALANCE, SEASON_DAYS } from "@o27/data";
 import type { AllianceTechId, Order } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import {
@@ -14,8 +14,11 @@ import {
   donationsBackAt,
   donationsPerDay,
   givenToday,
+  humanCard,
+  recommendRefusal,
   serializeState,
   techThreshold,
+  withCrowd,
 } from "./index";
 import type { PlayerState } from "./index";
 
@@ -65,6 +68,15 @@ function withStock(state: PlayerState, sugar: number, bricks: number): PlayerSta
     resources: { ...state.resources, sugar: sugar * MICRO, bricks: bricks * MICRO },
   };
 }
+
+function amongHumans(state: PlayerState, given: number): PlayerState {
+  const banner = state.alliance?.banner ?? null;
+  const other = createPlayer(8, SEASON, NOW, { worldSeed: 27, slot: 11 });
+  return withCrowd(state, { cards: [{ ...humanCard(other), banner, given }] });
+}
+
+const researchGained = (before: PlayerState, after: PlayerState, tech: AllianceTechId): number =>
+  (allianceView(after)?.tech[tech] ?? 0) - (allianceView(before)?.tech[tech] ?? 0);
 
 function done(state: PlayerState, order: Order): PlayerState {
   const step = applyOrder(state, order, state.now);
@@ -158,9 +170,71 @@ describe("ce qu'un lot de dons fera, avant de le donner", () => {
       const after = done(close, { type: "donate", tech, count });
       const lot = plan.lots[count - 1];
       expect((after.alliance?.credits ?? 0) - (close.alliance?.credits ?? 0)).toBe(lot?.credits);
-      expect((allianceView(after)?.tech[tech] ?? 0) - (allianceView(close)?.tech[tech] ?? 0)).toBe(
-        lot?.research,
-      );
+      expect(researchGained(close, after, tech)).toBe(lot?.research);
+    }
+  });
+
+  it("avec les dons des autres humains, annonce ce que la recherche gagne vraiment", () => {
+    for (const given of [130, 1000, 5000]) {
+      const state = amongHumans(member(), given);
+      for (const tech of ALLIANCE_TECH_IDS) {
+        const { lots } = donationPlan(state, tech);
+        for (const count of [1, 2, 5, 12, lots.length]) {
+          const after = done(state, { type: "donate", tech, count });
+          expect(lots[count - 1]?.research, `${tech} × ${String(count)}, ${String(given)}`).toBe(
+            researchGained(state, after, tech),
+          );
+        }
+      }
+    }
+  });
+
+  it("dit ce que chaque lot coûte", () => {
+    const state = member();
+    const tech = plainOf(state);
+    const { lots } = donationPlan(state, tech);
+    for (const count of [1, 3, lots.length]) {
+      const { resources } = done(state, { type: "donate", tech, count });
+      expect(lots[count - 1]?.paid).toEqual({
+        sugar: state.resources.sugar - resources.sugar,
+        bricks: state.resources.bricks - resources.bricks,
+        proteins: 0,
+      });
+    }
+  });
+
+  it("même refusé, dit ce qu'un don seul ferait", () => {
+    const paid = donationCost();
+    const base = member();
+    const plain = plainOf(base);
+    const near = withPoints(base, plain, TOP - 20);
+    const spent = (state: PlayerState): PlayerState =>
+      state.alliance === null
+        ? state
+        : {
+            ...state,
+            alliance: { ...state.alliance, donations: donationsPerDay(state), day: 11 },
+          };
+    for (const [refusal, stop] of [
+      ["donationsDone", spent],
+      ["insufficient", (state: PlayerState) => withStock(state, 99, 0)],
+    ] as const) {
+      expect(donationPlan(stop(near), plain)).toEqual({
+        refusal,
+        lots: [],
+        single: { credits: 40, research: 20, paid },
+      });
+      for (const given of [0, 1000, 5000]) {
+        const open = amongHumans(base, given);
+        for (const tech of ALLIANCE_TECH_IDS) {
+          const plan = donationPlan(stop(open), tech);
+          const research = researchGained(open, done(open, { type: "donate", tech }), tech);
+          expect(plan, `${tech}, ${String(given)}`).toMatchObject({
+            refusal,
+            single: { research },
+          });
+        }
+      }
     }
   });
 
@@ -169,8 +243,8 @@ describe("ce qu'un lot de dons fera, avant de le donner", () => {
     const tech = plainOf(state);
     const plan = donationPlan(withPoints(state, tech, TOP - 50), tech);
     expect(plan.lots).toEqual([
-      { credits: 40, research: 40 },
-      { credits: 80, research: 50 },
+      { credits: 40, research: 40, paid: { sugar: 100 * MICRO, bricks: 60 * MICRO, proteins: 0 } },
+      { credits: 80, research: 50, paid: { sugar: 200 * MICRO, bricks: 120 * MICRO, proteins: 0 } },
     ]);
   });
 
@@ -178,7 +252,7 @@ describe("ce qu'un lot de dons fera, avant de le donner", () => {
     const state = member();
     const tech = plainOf(state);
     const all = done(state, { type: "donate", tech, count: donationsPerDay(state) });
-    expect(donationPlan(all, tech)).toEqual({ refusal: "donationsDone", lots: [] });
+    expect(donationPlan(all, tech)).toMatchObject({ refusal: "donationsDone", lots: [] });
     expect(donationPlan(withStock(state, 99, 60), tech).refusal).toBe("insufficient");
     expect(donationPlan(withPoints(state, tech, TOP), tech).refusal).toBe("maxLevel");
     expect(donationPlan({ ...state, alliance: null }, tech).refusal).toBe("noAlliance");
@@ -219,9 +293,19 @@ describe("ce que j'ai donné et gagné aujourd'hui", () => {
       count: donationsPerDay(state),
     });
     const back = donationsBackAt(spent);
+    if (back === null) throw new Error("retour attendu");
     expect(back).toBeGreaterThan(spent.now);
     expect(donationPlan(advance(spent, back - 1).state, "membrane").refusal).toBe("donationsDone");
     expect(donationPlan(advance(spent, back).state, "membrane").refusal).toBeNull();
+  });
+
+  it("le dernier jour, les dons ne reviennent plus", () => {
+    const on = (day: number): PlayerState => ({
+      ...member(),
+      now: SEASON + (day - 1) * DAY_MS + 3_600_000,
+    });
+    expect(donationsBackAt(on(SEASON_DAYS - 1))).toBe(SEASON + (SEASON_DAYS - 1) * DAY_MS);
+    expect(donationsBackAt(on(SEASON_DAYS))).toBeNull();
   });
 
   it("acheter ou changer de bannière n'efface pas ce qui a été gagné aujourd'hui", () => {
@@ -238,5 +322,30 @@ describe("ce que j'ai donné et gagné aujourd'hui", () => {
     for (const after of [bought, moved]) {
       expect(allianceToday(after)).toMatchObject({ donations: 2, donationCredits: 80 });
     }
+  });
+});
+
+describe("conseiller une recherche", () => {
+  const officer = (state: PlayerState): PlayerState =>
+    state.alliance === null
+      ? state
+      : { ...state, alliance: { ...state.alliance, points: RULES.officerPoints } };
+
+  it("une recherche que les dons du banc ont portée au maximum ne se conseille plus", () => {
+    const base = officer(member());
+    const tech = recommendedOf(base);
+    const near = withPoints(base, tech, TOP - 20);
+    expect(recommendRefusal(near, tech)).toBeNull();
+    const shared = amongHumans(near, 1000);
+    expect(allianceView(shared)?.tech[tech]).toBe(TOP);
+    expect(recommendRefusal(shared, tech)).toBe("maxLevel");
+    const step = applyOrder(shared, { type: "recommend", tech }, shared.now);
+    expect(step.ok ? null : step.error).toBe("maxLevel");
+  });
+
+  it("sans alliance ou sans être officier, le refus le dit", () => {
+    const state = member();
+    expect(recommendRefusal(state, "network")).toBe("notOfficer");
+    expect(recommendRefusal({ ...state, alliance: null }, "network")).toBe("noAlliance");
   });
 });

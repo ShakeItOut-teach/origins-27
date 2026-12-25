@@ -207,17 +207,16 @@ export function donationPoints(state: PlayerState, tech: AllianceTechId): number
   return allianceView(state)?.recommended === tech ? ADVISED_POINTS : RULES.donation.points;
 }
 
-export function donateOnce(state: PlayerState, tech: AllianceTechId): Outcome {
+function isMaxed(state: PlayerState, alliance: Alliance, tech: AllianceTechId): boolean {
+  const shared = allianceView(state)?.tech[tech] ?? 0;
+  return techLevel(Math.max(shared, alliance.tech[tech])) >= RULES.tech.maxLevel;
+}
+
+export function oneDonation(state: PlayerState, tech: AllianceTechId): Outcome {
   const alliance = current(state);
   if (alliance === null) return { error: "noAlliance" };
-  if (alliance.donations >= donationsPerDay(state)) return { error: "donationsDone" };
-  // Avec les dons des autres humains, la technologie est peut-être déjà au maximum.
-  const shared = allianceView(state)?.tech[tech] ?? alliance.tech[tech];
-  if (techLevel(Math.max(shared, alliance.tech[tech])) >= RULES.tech.maxLevel) {
-    return { error: "maxLevel" };
-  }
+  if (isMaxed(state, alliance, tech)) return { error: "maxLevel" };
   const cost = donationCost();
-  if (RESOURCE_IDS.some((id) => state.resources[id] < cost[id])) return { error: "insufficient" };
   const points = donationPoints(state, tech);
   const before = techLevel(alliance.tech[tech]);
   const pool = {
@@ -252,6 +251,17 @@ export function donateOnce(state: PlayerState, tech: AllianceTechId): Outcome {
   };
 }
 
+export function donateOnce(state: PlayerState, tech: AllianceTechId): Outcome {
+  if (state.alliance !== null && allianceToday(state).donations >= donationsPerDay(state)) {
+    return { error: "donationsDone" };
+  }
+  const given = oneDonation(state, tech);
+  if ("error" in given) return given;
+  const cost = donationCost();
+  const lacking = RESOURCE_IDS.some((id) => state.resources[id] < cost[id]);
+  return lacking ? { error: "insufficient" } : given;
+}
+
 function donate(state: PlayerState, tech: AllianceTechId, count: number): Outcome {
   let after = state;
   for (let index = 0; index < count; index++) {
@@ -266,11 +276,21 @@ function donate(state: PlayerState, tech: AllianceTechId, count: number): Outcom
   };
 }
 
+export function recommendRefusal(
+  state: PlayerState,
+  tech: AllianceTechId,
+): "noAlliance" | "notOfficer" | "maxLevel" | null {
+  const alliance = current(state);
+  if (alliance === null) return "noAlliance";
+  if (!isOfficer(state)) return "notOfficer";
+  return isMaxed(state, alliance, tech) ? "maxLevel" : null;
+}
+
 function recommend(state: PlayerState, tech: AllianceTechId): Outcome {
   const alliance = current(state);
   if (alliance === null) return { error: "noAlliance" };
-  if (alliance.points < RULES.officerPoints) return { error: "notOfficer" };
-  if (techLevel(alliance.tech[tech]) >= RULES.tech.maxLevel) return { error: "maxLevel" };
+  const refusal = recommendRefusal(state, tech);
+  if (refusal !== null) return { error: refusal };
   return { state: { ...state, alliance: { ...alliance, recommended: tech } }, events: [] };
 }
 

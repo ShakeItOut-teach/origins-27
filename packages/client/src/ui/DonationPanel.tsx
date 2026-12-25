@@ -1,10 +1,4 @@
-import {
-  allianceView,
-  donationCost,
-  donationPlan,
-  donationPoints,
-  donationsBackAt,
-} from "@o27/core";
+import { allianceView, donationCost, donationPlan, donationsBackAt } from "@o27/core";
 import type { DonationPlan, PlayerState } from "@o27/core";
 import type { AllianceTechId, Order, TextKey } from "@o27/data";
 import { useId, useRef } from "react";
@@ -177,9 +171,10 @@ function Slot(
 }
 
 function goText(state: PlayerState, lang: Lang, plan: DonationPlan, count: number): string {
-  if (plan.refusal === "donationsDone")
+  const back = plan.refusal === "donationsDone" ? donationsBackAt(state) : null;
+  if (back !== null)
     return fillText(translate(lang, "alliance.give.later"), {
-      t: formatCountdown(donationsBackAt(state) - state.now, lang),
+      t: formatCountdown(back - state.now, lang),
     });
   if (count === 1) return translate(lang, "action.donate");
   return fillText(translate(lang, "alliance.give.many"), { n: formatCount(count, lang) });
@@ -193,8 +188,6 @@ function Give(props: Props & { readonly gauge: TechGauge }) {
   const most = plan.lots.length;
   const count = withinRange(props.asked, { min: 1, max: Math.max(1, most) });
   const lot = plan.lots[count - 1];
-  const points = donationPoints(state, tech);
-  const deal = lot ?? { credits: points, research: points };
   return (
     <>
       <Gauge
@@ -203,7 +196,7 @@ function Give(props: Props & { readonly gauge: TechGauge }) {
         fresh={given?.tech === tech ? given.research : 0}
       />
       <Slot {...{ state, lang, tech, plan, count }} id={why} onAsked={props.onAsked} />
-      <DonationDeal {...{ state, lang, count, deal }} />
+      <DonationDeal {...{ state, lang }} deal={lot ?? plan.single} />
       <button
         type="button"
         className="button donation-go"

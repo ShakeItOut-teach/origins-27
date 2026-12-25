@@ -22,10 +22,9 @@ function Part(props: { readonly id: string; readonly word: string; readonly chil
 export function DonationDeal(props: {
   readonly state: PlayerState;
   readonly lang: Lang;
-  readonly count: number;
   readonly deal: DonationLot;
 }) {
-  const { state, lang, count, deal } = props;
+  const { state, lang, deal } = props;
   const t = (key: TextKey): string => translate(lang, key);
   const cost = donationCost();
   return (
@@ -35,7 +34,7 @@ export function DonationDeal(props: {
           <PriceFigure
             key={id}
             {...{ lang, id }}
-            amount={count * cost[id]}
+            amount={deal.paid[id]}
             missing={state.resources[id] < cost[id]}
             className="donation-amount"
             testId={`donation-cost-${id}`}
