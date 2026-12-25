@@ -13,6 +13,7 @@ import { crowdStamp, humansBySlot } from "./crowd";
 import { evolutionLevels } from "./evolutions";
 import { perSlot } from "./memo";
 import { organismZone, rankOf } from "./ocean";
+import { WORLD_PLACES, isGuestPlace } from "./places";
 import { shownPortrait } from "./portrait";
 import { organismProfile } from "./rivals";
 import { along } from "./curve";
@@ -201,9 +202,8 @@ export function ranking(state: PlayerState, category: RankingId): Ranking {
   if (key !== othersKey) {
     const humans = humansBySlot(state);
     const found: Other[] = [];
-    for (let slot = 0; slot < BALANCE.world.organisms; slot++) {
+    for (let slot = 0; slot < WORLD_PLACES; slot++) {
       if (slot === state.slot) continue;
-      // Un vrai joueur prend la place de l'organisme simulé : son nom, son score.
       const human = humans.get(slot);
       if (human !== undefined) {
         const { name, hue, banner, portrait } = human;
@@ -211,6 +211,7 @@ export function ranking(state: PlayerState, category: RankingId): Ranking {
         found.push({ slot, name, hue, score, human: true, banner, portrait });
         continue;
       }
+      if (isGuestPlace(slot)) continue;
       const { name, hue } = organismProfile(state.worldSeed, slot);
       const score = organismScore(state.worldSeed, slot, day, category);
       const banner = bannerOf(state.worldSeed, slot);

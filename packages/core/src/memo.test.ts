@@ -2,6 +2,7 @@ import { BALANCE } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { perSlot } from "./memo";
 import { organismHue } from "./ocean";
+import { WORLD_PLACES } from "./places";
 import { organismHabits } from "./power";
 import { organismProfile } from "./rivals";
 
@@ -36,11 +37,18 @@ describe("la mémoire des organismes", () => {
 
   it("calcule sans la retenir une place hors du monde", () => {
     const { calls, read } = counted();
-    for (const slot of [-1, 1.5, BALANCE.world.organisms]) {
+    for (const slot of [-1, 1.5, WORLD_PLACES]) {
       read(3, slot);
       read(3, slot);
     }
     expect(calls).toHaveLength(6);
+  });
+
+  it("retient la dernière place d'invité comme les autres", () => {
+    const { calls, read } = counted();
+    read(3, WORLD_PLACES - 1);
+    read(3, WORLD_PLACES - 1);
+    expect(calls).toEqual([WORLD_PLACES - 1]);
   });
 
   it("gèle ce qu'elle retient : personne ne peut le changer pour les autres", () => {

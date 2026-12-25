@@ -22,6 +22,6 @@ export {
 } from "./predators";
 export type { Predator } from "./predators";
 export { attackEndsShield } from "./protection";
-export { forceAgainst, higherRivals, rivalFace } from "./rivals";
+export { forceAgainst, higherRivals, isPlayerId, rivalFace } from "./rivals";
 export { marginSpan } from "./span";
 export { humanSeen, nextSpyAt } from "./spy";

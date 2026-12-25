@@ -149,7 +149,7 @@ describe("mes marches : toutes les sorties en cours, dites une à une (ADR 0161)
     const names = rows.map((row) => row.name);
     expect(names).toContain(translate("fr", "deposit.debris.name"));
     expect(names).toContain(translate("fr", "event.leviathan.name"));
-    expect(names).toContain(translate("fr", "reports.someone"));
+    expect(names).toContain(translate("fr", "battle.camp.unknown"));
   });
 
   it("un joueur sorti de portée garde le camp des autres joueurs", () => {
@@ -167,6 +167,14 @@ describe("mes marches : toutes les sorties en cours, dites une à une (ADR 0161)
     expect(marches(away, SHOW, "fr")[0]?.side).toBe("pve");
     const cards = [humanCard(slot)];
     expect(marches({ ...away, crowd: { cards } }, SHOW, "fr")[0]?.side).toBe("pvp");
+  });
+
+  it("un invité dont la vitrine a disparu garde le camp des joueurs, et se dit « Un rival »", () => {
+    const chasing = sent(troopPlayer(), raid(0));
+    const sorties = chasing.sorties.map((out) => ({ ...out, rival: "o:503" }));
+    const state = { ...chasing, sorties };
+    expect(marches(state, SHOW, "fr")[0]).toMatchObject({ side: "pvp", name: "Un rival" });
+    expect(marches(state, SHOW, "en")[0]?.name).toBe("A rival");
   });
 
   it("un prédateur parti, un gisement vidé, un rival sorti de la liste gardent leur nom et leur gravure", () => {

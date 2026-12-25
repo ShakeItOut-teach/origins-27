@@ -5423,3 +5423,18 @@ c'est une parure.
 - **Mesure avant** : aucune, le contour n'existait pas.
 - **Mesure après** : pas faite. Le jour où un joueur atteint dix attaques repoussées n'est pas connu ; les robots comptent déjà
   `attacksRepelled` par journée (`packages/bots/src/day-report.ts`).
+
+## 2026-12-25 — Dix places d'invités, et la distance où naît un ami (ADR 0192, aucun chiffre d'équilibre changé)
+
+Trois chiffres nouveaux : `BALANCE.world.guests: 10` (`packages/data/src/balance.ts`), `BALANCE.ocean.friend.nearCells: 25` et
+`farCells: 60` (`packages/data/src/ocean.ts`).
+
+- **Intention** : un ami invité naît dans l'océan de qui l'invite, même plein, et un peu éloigné de lui.
+- **D'où ils viennent** : « 11 : 510 » (24/12/2026) pour les dix places ; « Oui, pour commencer » à « entre 25 et 60 cases »
+  (décembre, spécification R-141, partie 13).
+- **`BALANCE.world.organisms` reste à 500** : organismes simulés, ambitions, jours de montée et ligues d'un océan sans invité
+  ne changent pas.
+- **Mesure avant et après** : 32 saisons entières (huit mondes, quatre rythmes de jeu) identiques à l'octet ;
+  `pnpm test:mondes` vert, aucun seuil touché.
+
+**À surveiller** quand les amis arriveront : à 510, les quatre ligues du bas gagnent d'une à quatre places.

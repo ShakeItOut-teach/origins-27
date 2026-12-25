@@ -950,8 +950,8 @@ qu'il ne connaît pas, ou propose de recharger, sans jamais boucler).
    perte ; l'heure de `F` de la saison 1 est lue et écrite dans le plan.
 2. **Une place par joueur et par saison** — `backend-senior`. Avant les tâches 7 et 8.
    Fichiers : migration nouvelle (`places` à clé `(joueur, saison)`, `prendre_place`,
-   `monde_de`, `transferer`), `supabase/tests/acces.sql`. Terminé quand : la section 8 bis
-   reste verte (501 appels, le 501e dans un deuxième monde ; une place tenue est sautée ; un
+   `monde_de`, `transferer`), `supabase/tests/acces.sql`. Terminé quand : l'essai
+   « ECHEC : le joueur n° 501 » reste vert (501 appels, le 501e dans un deuxième monde ; une place tenue est sautée ; un
    joueur qui a déjà sa place la retrouve) et `B-14` reste tenue ; test SQL nouveau, un joueur
    qui prend une place dans la saison 2 garde sa ligne de la saison 1, et `monde_de` rend le
    bon monde pour chacune ; `transferer` déplace toutes ses lignes ; le serveur d'avant marche
@@ -1046,8 +1046,8 @@ Chaque tâche ajoute sa mesure (partie 13) à l'écran du gardien.
 - **Les clients anciens.** Un joueur resté sur une ancienne version verrait encore des boutons
   et recevrait `closed`. La version qui sait fermer doit être en ligne quelques jours avant
   `F`, et un client qui ne comprend pas la réponse doit proposer de recharger, jamais boucler.
-- **Changer la clé de `places`.** C'est la table qui tient la limite de 500 par monde : la
-  section 8 bis de `supabase/tests/acces.sql` doit rester verte, compteur compris.
+- **Changer la clé de `places`.** C'est la table qui tient la limite de 500 par monde : l'essai
+  « ECHEC : le joueur n° 501 » de `supabase/tests/acces.sql` doit rester vert, compteur compris.
 - **Plusieurs comptes pour une médaille.** Un joueur pourrait nourrir son compte principal avec
   d'autres comptes (pillages arrangés). Les garde-fous entre humains existent déjà (écart de
   puissance, trois attaques par jour contre une même cible, la moitié de la réserve par semaine

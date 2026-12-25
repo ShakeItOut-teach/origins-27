@@ -87,6 +87,9 @@ export const OceanSchema = z.strictObject({
     /** Arrivé sur une case prise entre-temps : on cherche une case libre jusqu'à cette distance. */
     searchCells: positiveInt,
   }),
+  friend: z
+    .strictObject({ nearCells: positiveInt, farCells: positiveInt })
+    .refine(({ nearCells, farCells }) => nearCells < farCells),
   /**
    * Les eaux riches : dans chaque zone, quelques grands secteurs ronds où les gisements sont
    * plus chargés. Ils changent de place chaque semaine de la saison ; les mêmes pour tout un monde.
@@ -190,5 +193,6 @@ export const OCEAN = {
     clearance: 2,
     searchCells: 10,
   },
+  friend: { nearCells: 25, farCells: 60 },
   richWaters: { sectors: 3, coverPercent: 13, loadPercent: 150, days: 7 },
 } satisfies z.input<typeof OceanSchema>;

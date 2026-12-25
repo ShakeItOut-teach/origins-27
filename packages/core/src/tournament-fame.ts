@@ -10,9 +10,10 @@
  * La mesure (règle C-17) : de quoi voir, monde par monde, si le tournoi est serré et si une
  * lignée écrase les autres.
  */
-import { APEX_LINEAGES, BALANCE, BANNER_IDS } from "@o27/data";
+import { APEX_LINEAGES, BANNER_IDS } from "@o27/data";
 import type { ApexLineage, BannerId } from "@o27/data";
 import { readFameApex } from "./hall-of-fame";
+import { WORLD_PLACES } from "./places";
 import type { TournamentStanding, WorldTournament } from "./tournament-world";
 import type { FameApex } from "./types";
 
@@ -126,7 +127,7 @@ function readFameWinner(raw: unknown): TournamentFame["winner"] | undefined {
     !isBanner(raw.banner) ||
     !isCount(raw.points) ||
     !Array.isArray(raw.members) ||
-    raw.members.length > BALANCE.world.organisms
+    raw.members.length > WORLD_PLACES
   ) {
     return undefined;
   }

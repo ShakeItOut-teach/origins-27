@@ -3,6 +3,7 @@
 // chiffres pour l'équilibrage. Ni place ni instant de personne : ce qui reste pour toujours.
 import { describe, expect, it } from "vitest";
 import { partyOf } from "./hunt";
+import { WORLD_PLACES } from "./places";
 import { crowded, entry } from "./tournament.fixture";
 import { readTournamentFame, tournamentFame, tournamentMeasure } from "./tournament-fame";
 import { worldTournament } from "./tournament-world";
@@ -64,6 +65,35 @@ describe("le Hall of Fame d'un monde", () => {
     expect(fame.champion?.name).toBe("Espèce 499");
     expect(fame.winner?.members.map((one) => one.name)).toEqual(["Espèce 499"]);
     expect(fame.apexes.simulated).toBe(world.standings.length - 1);
+  });
+});
+
+describe("un océan de cinq cent dix joueurs", () => {
+  const everyone = Array.from({ length: WORLD_PLACES }, (_, slot) => slot);
+  const full = worldTournament({
+    entries: everyone.map((slot) => entry(slot, { banner: "aby" })),
+    worldSeed: 27,
+    seasonStart: 0,
+    humanSlots: everyone,
+  });
+
+  it("les dix invités y jouent comme les autres, et personne d'autre", () => {
+    expect(full.standings).toHaveLength(510);
+    expect(full.standings.every((row) => row.human)).toBe(true);
+    expect(full.meetings).toBe((510 * 509) / 2);
+  });
+
+  it("son Hall of Fame se relit entier ; un membre de plus, il est refusé (C-01)", () => {
+    const fame = tournamentFame(full);
+    expect(fame.winner?.members).toHaveLength(510);
+    expect(readTournamentFame(JSON.parse(JSON.stringify(fame)))).toEqual(fame);
+    const { winner } = fame;
+    if (winner === null) throw new Error("bannière attendue");
+    const crowdedBanner = {
+      ...winner,
+      members: [...winner.members, ...winner.members.slice(0, 1)],
+    };
+    expect(readTournamentFame({ ...fame, winner: crowdedBanner })).toBeNull();
   });
 });
 

@@ -1,7 +1,8 @@
-import { fightingSortie, rivalName, strikeOrder } from "@o27/core";
+import { fightingSortie, strikeOrder } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import type { Order } from "@o27/data";
 import { statusTime } from "../game/cutText";
+import { rivalOrUnknown } from "../game/reportText";
 import { fillText, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { RaidBubble } from "./RaidBubble";
@@ -40,7 +41,7 @@ export function RaidStrike({ state, lang, onOrder }: Props) {
           <strong>{translate(lang, "action.strikeRaid")}</strong>
           <span>
             {fillText(statusTime(lang, "raid.strikeHint", raid.resolveAt - state.now), {
-              n: rivalName(state, raid.rival),
+              n: rivalOrUnknown(lang, state, raid.rival, "inSentence"),
             })}
           </span>
         </div>

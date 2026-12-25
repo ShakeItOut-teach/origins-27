@@ -3,7 +3,8 @@ import type { PlayerState, Rival } from "./index";
 import { BALANCE } from "@o27/data";
 
 const SEASON = 1_800_000_000_000;
-const ORGANISMS = BALANCE.world.organisms;
+const { organisms: ORGANISMS, guests: GUESTS } = BALANCE.world;
+export const GUEST_SLOTS = Array.from({ length: GUESTS }, (_, index) => ORGANISMS + index);
 export const LATE = 21;
 
 export function slotOfRank(rank: number): number {

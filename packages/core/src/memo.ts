@@ -7,7 +7,7 @@
  * taille d'un monde (B-14). Une place hors du monde est calculée sans être retenue. Ce qui est
  * retenu est gelé : il est partagé par tous ceux qui le lisent.
  */
-import { BALANCE } from "@o27/data";
+import { WORLD_PLACES } from "./places";
 
 export function perSlot<T>(
   draw: (worldSeed: number, slot: number) => T,
@@ -15,7 +15,7 @@ export function perSlot<T>(
   let seed = -1;
   let known: (T | undefined)[] = [];
   return (worldSeed, slot) => {
-    if (!Number.isInteger(slot) || slot < 0 || slot >= BALANCE.world.organisms) {
+    if (!Number.isInteger(slot) || slot < 0 || slot >= WORLD_PLACES) {
       return draw(worldSeed, slot);
     }
     if (seed !== worldSeed) {

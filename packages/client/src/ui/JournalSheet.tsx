@@ -1,4 +1,3 @@
-import { rivalName } from "@o27/core";
 import type { PlayerState, Report } from "@o27/core";
 import type { TextKey } from "@o27/data";
 import { useMemo, useState } from "react";
@@ -7,6 +6,7 @@ import { legendOf } from "../game/facts";
 import { foeReports, groupHarvests, inTab } from "../game/journal";
 import { groupTotal, journalIcons } from "../game/journalLegend";
 import { harvestGroupHead, reportAgo } from "../game/reportFacts";
+import { rivalOrUnknown } from "../game/reportText";
 import type { JournalEntry, JournalTab } from "../game/journal";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
@@ -89,7 +89,7 @@ export function JournalSheet({ state, lang, isNew, onClose, ...actions }: Props)
       <IconLegend legend={legend} label={t("legend.title")} entries={legendEntries} />
       {foe !== null && (
         <div className="story-foe-bar" data-testid="journal-foe-bar">
-          <strong>{rivalName(state, foe) || t("reports.someone")}</strong>
+          <strong>{rivalOrUnknown(lang, state, foe, "alone")}</strong>
           <button
             type="button"
             className="link-button"
