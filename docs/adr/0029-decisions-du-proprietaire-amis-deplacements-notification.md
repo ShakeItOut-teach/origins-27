@@ -2,6 +2,9 @@
 
 Date : 2026-12-01 · État : acceptée (réponses du propriétaire du 01/12/2026)
 
+Mise à jour du 24/12/2026 : les amis sont conçus par l'ADR 0186 : un lien, 30 amis au plus, le même
+océan, avec dix places de plus, 501 à 510, quand il est plein.
+
 Mise à jour du 01/12/2026 : le propriétaire a précisé ensuite le déplacement léger et ajouté la
 téléportation près du chef (ADR 0030). Sa réponse « Non » écarte la lecture selon laquelle le
 déplacement léger remplace celui d'une fois par saison. La liste « Ce qui reste à préciser
