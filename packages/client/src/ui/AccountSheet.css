@@ -10,16 +10,8 @@
   max-height: none;
 }
 
-.sheet.account-sheet:has(> .account-tabs) {
+.sheet.account-sheet:has(> [role="tablist"]) {
   grid-template-rows: auto auto minmax(0, 1fr);
-}
-
-.page-tabs.account-tabs {
-  position: static;
-  width: 100%;
-  margin: 0;
-  background: none;
-  box-shadow: none;
 }
 
 .account-body {

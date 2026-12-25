@@ -2,13 +2,15 @@ import type * as React from "react";
 import type { ComponentProps, ReactElement, ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
+import type { AccountTab } from "../game/accountPanels";
 import { countGesturesOn, pendingGestures } from "../game/gestures";
 import { mountLive } from "../game/liveHooks.fixture";
 import { AccountSheet } from "./AccountSheet";
 import { SettingsTab } from "./AccountTabs";
 import { Dialog } from "./Dialog";
-import { walk } from "./heldHooks.fixture";
+import { propsOf, walk } from "./heldHooks.fixture";
 import { OnDemand } from "./OnDemand";
+import { PageTabs } from "./PageTabs";
 import { AccountSheet as AccountOnDemand } from "./LazyAccountSheet";
 
 vi.mock("react", async (original) => {
@@ -68,14 +70,12 @@ describe("« Ma partie » en onglets (ADR 0191)", () => {
   const play = { store: {}, onGo: nothing } as unknown as NonNullable<typeof props.play>;
   const html = (sheet: { readonly tree: () => unknown }): string =>
     renderToStaticMarkup(sheet.tree() as ReactNode);
-  const press = (sheet: { readonly tree: () => unknown }, tab: string): void => {
-    const row = walk(sheet.tree()).find(
-      (one) => typeof one.type === "function" && one.type.name === "Tabs",
+  const press = (sheet: { readonly tree: () => unknown }, tab: AccountTab): void => {
+    const row = propsOf(sheet.tree(), PageTabs<AccountTab>);
+    if (row === null) throw new Error("onglets absents");
+    const button = (walk(PageTabs(row)) as ReactElement<Named>[]).find(
+      (one) => one.props["data-testid"] === `account-tab-${tab}`,
     );
-    if (row === undefined) throw new Error("onglets absents");
-    const button = (
-      walk((row.type as (props: unknown) => unknown)(row.props)) as ReactElement<Named>[]
-    ).find((one) => one.props["data-testid"] === `account-tab-${tab}`);
     button?.props.onClick?.();
   };
   const settings = (sheet: { readonly tree: () => unknown }) =>
@@ -84,12 +84,15 @@ describe("« Ma partie » en onglets (ADR 0191)", () => {
 
   it("deux onglets, Profil et Réglages, ouverte sur Profil ; Amis n'existe pas encore (F-03)", () => {
     const sheet = mountLive(AccountSheet, { ...props, play });
-    const tabs = [...html(sheet).matchAll(/role="tab" aria-selected="(\w+)"[^>]*>([^<]+)</g)];
+    const tabs = [
+      ...html(sheet).matchAll(/role="tab" aria-selected="(\w+)"[^>]*aria-label="([^"]+)"/g),
+    ];
     expect(tabs.map(([, on, name]) => [name, on])).toEqual([
       ["Profil", "true"],
       ["Réglages", "false"],
     ]);
     expect(settings(sheet)).toBeUndefined();
+    expect(html(sheet)).not.toContain("data-page-tab");
   });
 
   it("Réglages reste monté quand on revient au Profil : ce qu'on y a tapé survit", () => {

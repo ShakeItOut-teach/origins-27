@@ -1,16 +1,14 @@
-import type { TextKey } from "@o27/data";
 import { useEffect, useId, useRef, useState } from "react";
 import { PANEL_TITLE } from "../game/accountPanels";
 import type { AccountPanel, AccountTab } from "../game/accountPanels";
 import { noteGesture } from "../game/gestures";
 import { translate } from "../game/text";
-import type { Lang } from "../game/text";
 import { ProfileTab, SettingsTab, settingsTab } from "./AccountTabs";
 import { Dialog } from "./Dialog";
 import { GlyphClose } from "./GlyphClose";
+import { PageTabs } from "./PageTabs";
 import type { ProfilePlay } from "./ProfileTab";
 import type { SettingsProps } from "./SettingsTab";
-import "./PageTabs.css";
 import "./AccountSheet.css";
 
 interface Props extends SettingsProps {
@@ -18,43 +16,7 @@ interface Props extends SettingsProps {
   readonly onClose: () => void;
 }
 
-const TABS: readonly (readonly [AccountTab, TextKey])[] = [
-  ["profile", "account.profile"],
-  ["settings", "account.settings"],
-];
-
-function Tabs(props: {
-  readonly lang: Lang;
-  readonly current: AccountTab;
-  readonly panelId: string;
-  readonly onPick: (tab: AccountTab) => void;
-}) {
-  const { lang, current, onPick } = props;
-  return (
-    <div
-      className="page-tabs account-tabs"
-      role="tablist"
-      aria-label={translate(lang, "account.title")}
-    >
-      {TABS.map(([tab, name]) => (
-        <button
-          key={tab}
-          type="button"
-          role="tab"
-          aria-selected={tab === current}
-          aria-controls={props.panelId}
-          className={`page-tab${tab === current ? " is-on" : ""}`}
-          data-testid={`account-tab-${tab}`}
-          onClick={() => {
-            if (tab !== current) onPick(tab);
-          }}
-        >
-          {translate(lang, name)}
-        </button>
-      ))}
-    </div>
-  );
-}
+const TABS = ["profile", "settings"] as const satisfies readonly AccountTab[];
 
 export function AccountSheet({ play, onClose, ...settings }: Props) {
   const { lang } = settings;
@@ -73,10 +35,16 @@ export function AccountSheet({ play, onClose, ...settings }: Props) {
     if (body.current !== null) body.current.scrollTop = 0;
   }, [tab, panel]);
   const pick = (next: AccountTab): void => {
+    if (next === tab) return;
     setTab(next);
     if (next === "settings") setSeen(true);
     noteGesture(next === "settings" ? "settingsOpen" : "profileOpen");
   };
+  const tabs = TABS.map((id) => ({
+    id,
+    name: translate(lang, `account.${id}`),
+    testId: `account-tab-${id}`,
+  }));
   const close = { label: translate(lang, "action.close"), onClose };
   return (
     <Dialog
@@ -91,7 +59,13 @@ export function AccountSheet({ play, onClose, ...settings }: Props) {
         <GlyphClose {...close} />
       </div>
       {tabbed && panel === "home" && (
-        <Tabs lang={lang} current={tab} panelId={panelId} onPick={pick} />
+        <PageTabs
+          {...{ lang, tabs }}
+          label={translate(lang, "account.title")}
+          current={tab}
+          onPick={pick}
+          sheetPanel={panelId}
+        />
       )}
       <div className="account-body" ref={body} id={panelId} role={tabbed ? "tabpanel" : undefined}>
         {play !== undefined && (

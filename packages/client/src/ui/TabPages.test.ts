@@ -115,9 +115,11 @@ describe("les pages d'un onglet, en une seule rangée (ADR 0172)", () => {
     const row = PageTabs({
       lang: "fr",
       label: "Saison",
-      pages: ["power", "apex"],
+      tabs: [
+        { id: "power", name: "Puissance", testId: "rubric-power" },
+        { id: "apex", name: "APEX", testId: "rubric-apex" },
+      ],
       current: "power",
-      waiting: {},
       onPick: (rubric) => asked.push(rubric),
     });
     (walk(row) as ReactElement<Marked>[])

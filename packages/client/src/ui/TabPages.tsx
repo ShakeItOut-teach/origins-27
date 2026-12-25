@@ -94,14 +94,14 @@ function PageRow(props: Props & { readonly rubric: Rubric; readonly children: Re
   const { state, lang, place, rubric, waiting, onRubric, children } = props;
   const pages = pageRow(place.tab, { tier: state.tier, inAlliance: state.alliance !== null });
   const label = translate(lang, `tab.${place.tab}`);
+  const tabOf = <T extends Rubric>(id: T) => ({
+    id,
+    name: translate(lang, `rub.${id}`),
+    testId: `rubric-${id}`,
+    waiting: waiting[id],
+  });
   if (place.tab === "alliance") {
-    const tabs = ALLIANCE_PARTS.map((id) => ({
-      id,
-      icon: ALLIANCE_ICONS[id],
-      name: translate(lang, `rub.${id}`),
-      testId: `rubric-${id}`,
-      waiting: waiting[id],
-    }));
+    const tabs = ALLIANCE_PARTS.map((id) => ({ ...tabOf(id), icon: ALLIANCE_ICONS[id] }));
     return (
       <EdgeTabs {...{ lang, label, tabs }} pages current={rubric} onPick={onRubric}>
         {children}
@@ -111,7 +111,7 @@ function PageRow(props: Props & { readonly rubric: Rubric; readonly children: Re
   return (
     <>
       {pages.includes(rubric) && (
-        <PageTabs {...{ lang, label, pages, waiting }} current={rubric} onPick={onRubric} />
+        <PageTabs {...{ lang, label }} tabs={pages.map(tabOf)} current={rubric} onPick={onRubric} />
       )}
       {children}
     </>
