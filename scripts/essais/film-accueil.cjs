@@ -1,4 +1,5 @@
 const fs = require("node:fs");
+const http = require("node:http");
 const path = require("node:path");
 const { open, sleep } = require("../video/navigateur.cjs");
 const { load } = require("./partie.cjs");
@@ -95,7 +96,7 @@ const playing = (shown) => shown.video !== null && shown.video.at > 0;
 
 async function arrive(
   browser,
-  { width, height, lang = "fr", still = false, before = "", network },
+  { width, height, lang = "fr", still = false, before = "", network, base = BASE },
 ) {
   const small = Math.min(width, height) < 600;
   const page = await browser.page({ width, height, scale: small ? 2 : 1, mobile: small });
@@ -108,7 +109,7 @@ async function arrive(
   await page.before(
     `performance.setResourceTimingBufferSize(5000); localStorage.clear(); localStorage.setItem("o27.langue", "${lang}"); ${before}`,
   );
-  await load(page, `${BASE}/?vitesse=60`);
+  await load(page, `${base}/?vitesse=60`);
   if ((await until(page, (shown) => shown.go !== null, 8000)) === null)
     throw new Error("l'arrivée ne paraît pas");
   return page;
@@ -222,19 +223,53 @@ async function failures(browser, report) {
   );
 }
 
-const speed = (page, offline) =>
-  page.call("Network.emulateNetworkConditions", {
-    offline,
-    latency: 5,
-    downloadThroughput: 1_500_000,
-    uploadThroughput: 1_500_000,
+const FILM_KEPT = 2_000_000;
+
+function cutFilm(request, response) {
+  const bytes = fs.readFileSync(
+    path.join(__dirname, "../../packages/client/public", new URL(request.url, BASE).pathname),
+  );
+  const from = Number(/bytes=(\d+)/.exec(request.headers.range ?? "")?.[1] ?? 0);
+  if (from >= FILM_KEPT) {
+    response.destroy();
+    return;
+  }
+  response.writeHead(206, {
+    "accept-ranges": "bytes",
+    "content-type": "video/mp4",
+    "content-length": bytes.length - from,
+    "content-range": `bytes ${from}-${bytes.length - 1}/${bytes.length}`,
   });
+  response.write(bytes.subarray(from, FILM_KEPT));
+  setTimeout(() => response.destroy(), 1000);
+}
+
+function cuttingServer() {
+  const server = http.createServer((request, response) => {
+    if (request.url.includes(".mp4")) {
+      cutFilm(request, response);
+      return;
+    }
+    const passed = http.request(
+      new URL(request.url, BASE),
+      { method: request.method, headers: { ...request.headers, host: new URL(BASE).host } },
+      (answer) => {
+        response.writeHead(answer.statusCode, answer.headers);
+        answer.pipe(response);
+      },
+    );
+    passed.on("error", () => response.destroy());
+    request.pipe(passed);
+  });
+  return new Promise((resolve) => server.listen(0, "127.0.0.1", () => resolve(server)));
+}
 
 async function cutMidway(browser, report) {
-  const page = await arrive(browser, { ...PHONE, network: (one) => speed(one, false) });
-  const started = await until(page, playing, 12_000);
-  await speed(page, true);
-  const start = Date.now();
+  const server = await cuttingServer();
+  const page = await arrive(browser, {
+    ...PHONE,
+    base: `http://127.0.0.1:${server.address().port}`,
+  });
   let last = 0;
   const shown = await until(
     page,
@@ -242,18 +277,16 @@ async function cutMidway(browser, report) {
       last = Math.max(last, now.video?.at ?? 0);
       return now.still;
     },
-    75_000,
+    60_000,
   );
   const problems = [];
-  if (started === null) problems.push("le film ne part pas");
+  if (last < 5) problems.push("le film ne part pas");
   if (shown === null) problems.push("la page sans film ne paraît pas");
-  const waited = ((Date.now() - start) / 1000).toFixed(1);
-  report(
-    `réseau coupé en route (lu jusqu'à ${last.toFixed(1)} s, remplacé en ${waited} s)`,
-    problems,
-  );
+  report(`réseau coupé en route, film lu jusqu'à ${last.toFixed(1)} s`, problems);
   if (shown !== null) await keep(page, "coupe-en-route-375x812-fr");
   await page.close();
+  server.closeAllConnections();
+  server.close();
 }
 
 const hide = (hidden) => `(() => {
