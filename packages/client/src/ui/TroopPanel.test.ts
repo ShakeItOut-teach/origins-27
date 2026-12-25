@@ -120,6 +120,15 @@ describe("rien ne bouge (ADR 0163)", () => {
   });
 });
 
+describe("la file dépliée", () => {
+  it("se centre, et reste entière à faire défiler quand elle dépasse : le premier lot n'est jamais perdu", () => {
+    expect(rule(".birth-list")).toContain("overflow-y: auto;");
+    expect(rule(".birth-list")).not.toContain("center");
+    expect(rule(".birth-list li:first-child")).toContain("margin-top: auto;");
+    expect(rule(".birth-list li:last-child")).toContain("margin-bottom: auto;");
+  });
+});
+
 describe("un écran court", () => {
   it("écran court : la fiche défile, le panneau reste atteignable", () => {
     expect(short("OrganelleSheet")).toMatch(/\.is-full \{\s*overflow: hidden auto;/);

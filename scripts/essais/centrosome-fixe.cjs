@@ -39,6 +39,7 @@ const measure = `(() => {
   const view = document.querySelector('[data-testid="troops-view"]');
   const tray = document.querySelector('[data-testid="troop-tray"]');
   const edge = (element) => element.getBoundingClientRect();
+  const births = document.querySelector(".birth-list");
   const said = [...troops.querySelectorAll("p, h3, span, small, strong, button, li")]
     .filter((one) => one.closest(".births-lots, .troop-slider-track, .troop-glyph") === null);
   const wide = said.filter((one) => one.scrollWidth > one.clientWidth + 1 && one.clientWidth > 0
@@ -64,6 +65,7 @@ const measure = `(() => {
     wide: wide.map((one) => one.className || one.tagName),
     out: out.map((one) => one.className || one.tagName),
     cut: [...inTray, ...over].map((one) => one.className || one.tagName),
+    lost: births !== null && edge(births.firstElementChild).top < edge(births).top - 1,
     scrolls: view.scrollHeight > view.clientHeight + 1,
     sideways: document.documentElement.scrollWidth > innerWidth || view.scrollWidth > view.clientWidth,
     ends: document.querySelectorAll('[data-testid="undo-training"], .births-left').length,
@@ -80,6 +82,7 @@ function problems(what, seen, first) {
   if (seen.wide.length > 0) found.push(`${what} : texte trop large (${seen.wide.join(", ")})`);
   if (seen.out.length > 0) found.push(`${what} : hors de la fiche (${seen.out.join(", ")})`);
   if (seen.cut.length > 0) found.push(`${what} : coupé dans le panneau (${seen.cut.join(", ")})`);
+  if (seen.lost) found.push(`${what} : le premier lot est hors de la liste`);
   if (seen.sideways) found.push(`${what} : la fiche défile de côté`);
   return found;
 }
