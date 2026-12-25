@@ -551,7 +551,6 @@
       "packages/client/src/ui/DoneNote.tsx": 4,
       "packages/client/src/ui/DrillDetail.tsx": 5,
       "packages/client/src/ui/DrillPanel.test.ts": 4,
-      "packages/client/src/ui/DrillPanel.tsx": 5,
       "packages/client/src/ui/ErrorBoundary.test.ts": 10,
       "packages/client/src/ui/ErrorBoundary.tsx": 6,
       "packages/client/src/ui/EventsSheet.css": 7,

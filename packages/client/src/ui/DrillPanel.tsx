@@ -19,11 +19,6 @@ interface Props {
   readonly title: string;
 }
 
-/**
- * La recherche militaire : de petits pouvoirs pour toutes les cellules filles, dessinés en
- * arbre, le Centrosome en tronc. Toucher un pouvoir montre son détail dessous : ce qu'il fait,
- * plutôt qu'une phrase générale (demande du propriétaire, 09/12/2026).
- */
 export function DrillPanel({ state, lang, onOrder, onOpenStore, title }: Props) {
   const [touched, setTouched] = useTreeChoice("drills");
   const tree = drillTree(state, lang);
