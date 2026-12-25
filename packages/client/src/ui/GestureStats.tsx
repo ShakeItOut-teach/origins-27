@@ -68,6 +68,9 @@ export function GestureStatsList({
       <TutorialStatsList t={t} tutorials={gestures.tutorials} />
       {block("stats.tutorials.timing", gestures.tutorialTiming, "stats-tutorial-timing")}
       {block("stats.help.title", gestures.help, "stats-help")}
+      {block("stats.portrait.figures", gestures.portrait.figures, "stats-figures")}
+      {block("stats.portrait.waters", gestures.portrait.waters, "stats-waters")}
+      {block("stats.portrait.outlines", gestures.portrait.outlines, "stats-outlines")}
       {block("stats.gestures.others", gestures.others, "stats-gestures")}
     </>
   );

@@ -72,6 +72,9 @@ Le serveur fait foi. Il reçoit des ordres, appelle `core`, écrit en base.
   VAPID (RFC 8292), écrits à la main sur `crypto.subtle`, branché par la fonction.
 - `sortieMeasure.ts` : la mesure des sorties (règle C-17, ADR 0161) — à chaque départ accepté, combien
   de sorties sont dehors (`noter_gestes`, noms `SORTIE_GESTURES` que le client ne peut pas envoyer).
+- `portraitMeasure.ts` : la mesure de la photo (règle C-17, ADR 0187) — à chaque `choosePortrait`
+  accepté, sa figure, son eau et son contour (`noter_gestes`, sous les noms de
+  `portraitGestures`, que le client ne peut pas envoyer).
 - `apexTitle.ts` : le titre d'APEX (ADR 0187) — la lignée de la planche du joueur pour la saison juste
   avant, lue à la naissance de sa partie, puis à ses visites tant qu'elle n'est pas connue. Sans
   lignée, il ne conclut « aucun » qu'une fois la saison d'avant finie depuis 30 jours : avant, elle

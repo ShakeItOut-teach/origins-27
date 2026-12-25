@@ -19,6 +19,7 @@ import { enTabs } from "./en/tabs";
 import { enTutorials } from "./en/tutorials";
 import { enSound } from "./en/sound";
 import { enPigments } from "./en/pigments";
+import { enPortrait } from "./en/portrait";
 import { enPaths } from "./en/paths";
 import { enComfort } from "./en/comfort";
 import { enReturns } from "./en/returns";
@@ -53,6 +54,7 @@ export const en = {
   ...enTutorials,
   ...enSound,
   ...enPigments,
+  ...enPortrait,
   ...enPaths,
   ...enComfort,
   ...enReturns,

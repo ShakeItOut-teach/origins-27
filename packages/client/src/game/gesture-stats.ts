@@ -13,6 +13,8 @@ import {
 } from "@o27/data";
 import type { Gesture, SortieGesture, TextKey, RetiredTutorial, TutorialId } from "@o27/data";
 import { num, rows, text } from "./read";
+import { portraitTotals } from "./portrait-stats";
+import type { PortraitTotals } from "./portrait-stats";
 import { gestureName } from "./tabs";
 
 export interface GestureTotal {
@@ -67,6 +69,7 @@ export interface GestureStats {
   readonly tutorialTiming: readonly GestureTotal[];
   /** L'aide (la bouée, « ? » avant l'ADR 0089) : ouvert, ouvert pendant un tuto, un tuto rejoué, chaque question ouverte. */
   readonly help: readonly GestureTotal[];
+  readonly portrait: PortraitTotals;
   readonly others: readonly GestureTotal[];
 }
 
@@ -131,6 +134,7 @@ export function readGestures(value: unknown): GestureStats | null {
     tutorials: tutorialTotals(counts),
     tutorialTiming: tutorialTiming(counts),
     help: helpTotals(counts),
+    portrait: portraitTotals(counts),
     others: all.filter((total) => !place(total)),
   };
 }

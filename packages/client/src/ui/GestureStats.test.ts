@@ -1,0 +1,34 @@
+import { fr } from "@o27/data";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+import { readGestures } from "../game/gesture-stats";
+import { GestureStatsList } from "./GestureStats";
+
+function drawn(rows: readonly (readonly [string, number])[]): string {
+  const gestures = readGestures(rows.map(([geste, nombre]) => ({ geste, nombre })));
+  if (gestures === null) throw new Error("gestes attendus");
+  return renderToStaticMarkup(createElement(GestureStatsList, { t: (key) => fr[key], gestures }));
+}
+
+describe("les photos de profil sur l'écran du gardien (ADR 0187)", () => {
+  it("montre la figure, l'eau et le contour choisis, chacun dans sa liste", () => {
+    const html = drawn([
+      ["figureHerosLimule", 3],
+      ["waterNight", 3],
+      ["outlineCuirass", 3],
+    ]);
+    for (const [list, name] of [
+      ["stats-figures", "Limule"],
+      ["stats-waters", "Nuit"],
+      ["stats-outlines", "Cuirasse"],
+    ] as const) {
+      const from = html.slice(html.indexOf(`data-testid="${list}"`));
+      expect(from.slice(0, from.indexOf("</section>"))).toContain(name);
+    }
+  });
+
+  it("sans photo choisie, aucune des trois listes", () => {
+    expect(drawn([["goTo", 1]])).not.toMatch(/stats-(figures|waters|outlines)/);
+  });
+});
