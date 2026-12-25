@@ -127,7 +127,7 @@ export const frTutorials = {
   "tuto.Events.know":
     "Ils secouent l’océan quelques heures : certains enrichissent, d’autres menacent.",
   "tuto.Banner.title": "Votre bannière",
-  "tuto.Banner.goal": "Versez dans une technologie d’alliance.",
+  "tuto.Banner.goal": "Donnez à une recherche d’alliance.",
   "tuto.Banner.know":
     "Partout, les alliés sont en bleu, les neutres en blanc, les ennemis en rouge.",
   "tuto.HelpAlly.title": "Aider un allié",

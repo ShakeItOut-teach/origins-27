@@ -1,6 +1,8 @@
 import { techPercent } from "@o27/core";
 import { BALANCE } from "@o27/data";
 import type { AllianceTechId } from "@o27/data";
+import type { Fact } from "./facts";
+import { changeFact } from "./statFacts";
 import { translate } from "./text";
 import type { Lang } from "./text";
 
@@ -21,10 +23,8 @@ function techEffect(lang: Lang, tech: AllianceTechId, level: number): string {
     .replace("{n}", String(Math.abs(percent)));
 }
 
-export function techLine(lang: Lang, tech: AllianceTechId, level: number, maxed: boolean): string {
-  if (level === 0) return techEffect(lang, tech, 1);
-  if (maxed) return techEffect(lang, tech, level);
-  return translate(lang, "alliance.techNext")
-    .replace("{now}", techEffect(lang, tech, level))
-    .replace("{next}", techEffect(lang, tech, level + 1));
+export function techFact(lang: Lang, tech: AllianceTechId, level: number): Fact {
+  const now = Math.max(1, level);
+  const next = level === 0 ? now : Math.min(RULES.tech.maxLevel, level + 1);
+  return changeFact(lang, techEffect(lang, tech, now), techEffect(lang, tech, next));
 }

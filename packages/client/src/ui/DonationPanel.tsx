@@ -57,10 +57,12 @@ function Head(
   const t = (key: TextKey): string => translate(lang, key);
   return (
     <div className="donation-head">
-      <strong className="donation-name" data-testid="donation-name">
-        {t(`alliance.tech.${tech}.name`)}
-      </strong>
-      <SheetLevel lang={lang} level={gauge.level} testId="donation-level" />
+      <div className="donation-title" aria-live="polite" aria-atomic="true">
+        <h3 className="donation-name" data-testid="donation-name">
+          {t(`alliance.tech.${tech}.name`)}
+        </h3>
+        <SheetLevel lang={lang} level={gauge.level} testId="donation-level" />
+      </div>
       {allianceView(state)?.recommended === tech && (
         <span
           className="donation-times"

@@ -5,6 +5,7 @@ import {
   allianceView,
   applyOrder,
   createPlayer,
+  donationPlan,
   donationsPerDay,
   partyOf,
   techThreshold,
@@ -19,7 +20,10 @@ import { gainFacts } from "../game/donation";
 import type * as Donation from "../game/donation";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
+import { readSheet, ruleOf } from "../game/tokenSheet.fixture";
+import type { Given } from "../game/useGiven";
 import { AllianceTechs } from "./AllianceTechs";
+import { DonationDay } from "./DonationDay";
 import { DonationPanel } from "./DonationPanel";
 
 vi.mock("../game/donation", async (original) => {
@@ -69,10 +73,15 @@ function gave(state: PlayerState, tech: AllianceTechId, count: number): PlayerSt
 const page = (state: PlayerState, lang: Lang = "fr"): string =>
   renderToStaticMarkup(createElement(AllianceTechs, { state, lang, onOrder: () => true }));
 
-function panel(state: PlayerState, tech: AllianceTechId, asked = 1): string {
+function panel(
+  state: PlayerState,
+  tech: AllianceTechId,
+  asked = 1,
+  given: Given | null = null,
+): string {
   return renderToStaticMarkup(
     createElement(DonationPanel, {
-      ...{ state, tech, asked, lang: "fr", given: null },
+      ...{ state, tech, asked, lang: "fr", given },
       onAsked: () => undefined,
       onOrder: () => true,
       onGive: () => undefined,
@@ -115,9 +124,58 @@ describe("la page des recherches de l'alliance (ADR 0203)", () => {
     );
     const html = page(gave(state, plain(state), 5));
     expect(tag(html, "donation-day-left")).toContain(`: ${String(most - 5)} sur ${String(most)}`);
-    expect(tag(html, "donation-day-given")).toContain("500 de sucre, 300 de briques");
+    expect(tag(html, "donation-day-given")).toContain("500 d’ATP, 300 de lipides");
     expect(tag(html, "donation-day-earned")).toContain(`vos dons${NB}: 200`);
     expect(words(html)).toContain("+200 gagné ce jour");
+  });
+
+  it("le compte des dons restants s'écrit collé, dans les deux langues (G-35)", () => {
+    const state = gave(member(), "membrane", 3);
+    const most = donationsPerDay(state);
+    for (const lang of ["fr", "en"] as const)
+      expect(page(state, lang)).toContain(`>${String(most - 3)}<small>/${String(most)}</small>`);
+  });
+
+  it("ce qui change au niveau suivant se dit par une icône, jamais par une flèche tapée (G-03)", () => {
+    let state = member();
+    for (const [index, tech] of ALLIANCE_TECH_IDS.entries())
+      state = withPoints(state, tech, techThreshold(index % 6));
+    for (const [lang, then] of [
+      ["fr", "Attaque +6 %, puis Attaque +9 %"],
+      ["en", "Attack +6 %, then Attack +9 %"],
+    ] as const) {
+      const html = page(withPoints(state, "pack", techThreshold(2)), lang);
+      expect(html).not.toMatch(/[→←↑↓]/);
+      expect(html).toContain(then);
+    }
+  });
+
+  it("changer de recherche annonce son nom et son niveau", () => {
+    const html = panel(member(), "membrane");
+    const live = /<div[^>]*aria-live="polite"[^>]*>(.*?)<\/div>/.exec(html);
+    expect(live?.[0]).toContain('aria-atomic="true"');
+    expect(live?.[1]).toContain("<h3");
+    expect(live?.[1]).toContain("Membrane commune</h3>");
+    expect(live?.[1]).toContain('data-testid="donation-level"');
+    expect(live?.[1]).not.toContain("<button");
+  });
+
+  it("juste après un don, la page dit ce qui vient de bouger", () => {
+    const state = member();
+    const tech = plain(state);
+    const lot = donationPlan(state, tech).lots[16];
+    if (lot === undefined) throw new Error("lot attendu");
+    const given: Given = { ...lot, count: 17, tech, key: 1 };
+    const after = gave(state, tech, 17);
+    const day = renderToStaticMarkup(
+      createElement(DonationDay, { state: after, lang: "fr", given, target: { current: null } }),
+    );
+    expect(words(day)).toContain("−17");
+    expect(words(day)).toContain("+1 700 +1 020");
+    expect(day).toMatch(/class="donation-word is-gain">\+680</);
+    expect(panel(after, tech, 1, given)).toContain("is-fresh");
+    const other = ALLIANCE_TECH_IDS.find((id) => id !== tech) ?? tech;
+    expect(panel(after, other, 1, given)).not.toContain("is-fresh");
   });
 
   it("les Jonctions ajoutent leurs dons du jour", () => {
@@ -166,6 +224,20 @@ describe("le panneau de la recherche choisie", () => {
     expect(tag(html, "donation-range")).toContain("3 sur 3");
     expect(words(html)).toContain("Max 3");
     expect(words(html)).toContain("Donner × 3");
+  });
+
+  it("un seul don possible : le curseur et « Max » sont éteints", () => {
+    const base = member();
+    const state = { ...base, resources: { ...base.resources, sugar: 150 * MICRO } };
+    const html = panel(state, plain(state));
+    expect(off(html, "donation-range")).toBe(true);
+    expect(off(html, "donation-max")).toBe(true);
+    expect(words(html)).toContain("Max 1");
+    const thumb = "background: var(--text-soft);";
+    const sheet = readSheet("../ui/SliderTrack.css");
+    expect(ruleOf(sheet, ".slider-track-range:disabled")).toContain("cursor: default;");
+    for (const part of ["-webkit-slider-thumb", "-moz-range-thumb"])
+      expect(ruleOf(sheet, `.slider-track-range:disabled::${part}`)).toContain(thumb);
   });
 
   it("il manque une ressource : le bouton s'éteint, elle est en corail, et le chemin est dit", () => {

@@ -13,7 +13,7 @@ import { ALLIANCE_TECH_IDS, BALANCE, STAT_NAME_KEYS } from "@o27/data";
 import type { AllianceTechId } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { flightPath } from "../ui/CreditFlight";
-import { donationLegend, gainFacts, gaugeParts, techGauge } from "./donation";
+import { chooseTech, donationLegend, gainFacts, gaugeParts, techGauge } from "./donation";
 import { line } from "./facts";
 import { STAT_ICONS } from "./statFacts";
 import { translate } from "./text";
@@ -78,8 +78,8 @@ describe("ce qu'une recherche apporte, en icônes et en chiffres", () => {
     const state = member();
     const none = { ...state, troops: partyOf() };
     for (const [lang, saved, upkeep] of [
-      ["fr", "Sucre économisé sur l’entretien", "Entretien des cellules filles"],
-      ["en", "Sugar saved on upkeep", "Daughter cell upkeep"],
+      ["fr", "ATP économisé sur l’entretien", "Entretien des cellules filles"],
+      ["en", "ATP saved on upkeep", "Daughter cell upkeep"],
     ] as const) {
       const [fact] = gainFacts(state, "sharedUpkeep", 3, lang);
       expect(fact?.label).toMatch(new RegExp(`^${saved}\\s?: \\+\\d+/h$`));
@@ -128,6 +128,15 @@ describe("ce qu'une recherche apporte, en icônes et en chiffres", () => {
     const [fact] = gainFacts(member(), "looting", 3, "fr");
     expect(fact?.parts.map(({ icon }) => icon)).toEqual(STAT_ICONS.carry.map(line));
     expect(fact?.label).toContain(translate("fr", STAT_NAME_KEYS.carry));
+  });
+});
+
+describe("la recherche choisie et le nombre de dons", () => {
+  it("changer de recherche remet le curseur à un ; retoucher la même le garde", () => {
+    const many = { tech: "network", count: 17 } as const;
+    expect(chooseTech(null, "network")).toEqual({ tech: "network", count: 1 });
+    expect(chooseTech(many, "pack")).toEqual({ tech: "pack", count: 1 });
+    expect(chooseTech(many, "network")).toBe(many);
   });
 });
 

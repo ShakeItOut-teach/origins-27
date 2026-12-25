@@ -4,9 +4,9 @@ import { ALLIANCE_BRANCHES, ALLIANCE_TECH_IDS, BALANCE } from "@o27/data";
 import type { AllianceTechId, Order, TextKey } from "@o27/data";
 import { useRef, useState } from "react";
 import type { CSSProperties } from "react";
-import { gaugeParts, openingTech, techGauge } from "../game/donation";
+import { chooseTech, gaugeParts, openingTech, techGauge } from "../game/donation";
 import { reducedMotion } from "../game/motion";
-import { techLine } from "../game/techText";
+import { techFact } from "../game/techText";
 import { countOf, fillText, formatCount, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { useGiven } from "../game/useGiven";
@@ -15,6 +15,7 @@ import { CreditFlight, flightPath } from "./CreditFlight";
 import type { FlightPath } from "./CreditFlight";
 import { DonationDay } from "./DonationDay";
 import { DonationPanel } from "./DonationPanel";
+import { LineFact } from "./LineFact";
 import { Voice } from "./Voice";
 import "./AllianceTechs.css";
 
@@ -57,7 +58,7 @@ function TechRow(
         </span>
       </span>
       <span className="tech-effect">
-        {techLine(lang, tech, gauge.level, gauge.maxed)}
+        <LineFact fact={techFact(lang, tech, gauge.level)} />
         {props.advised && <span className="badge">{t("label.recommended")}</span>}
       </span>
       {!gauge.maxed && (
@@ -102,15 +103,15 @@ function TechList(
 
 export function AllianceTechs(props: Shared & { readonly onOrder: (order: Order) => boolean }) {
   const { state, lang, onOrder } = props;
-  const [picked, setPicked] = useState(() => openingTech(state));
-  const [asked, setAsked] = useState(1);
+  const [choice, setChoice] = useState(() => chooseTech(null, openingTech(state)));
+  const { tech: picked, count: asked } = choice;
   const [path, setPath] = useState<FlightPath | null>(null);
   const credits = useRef<HTMLDivElement>(null);
   const { given, fresh, show } = useGiven();
   const shown = fresh ? given : null;
 
   const give = (gift: Gift, from: HTMLElement): void => {
-    setAsked(1);
+    setChoice({ tech: picked, count: 1 });
     show({ ...gift, tech: picked });
     const to = credits.current;
     setPath(
@@ -122,12 +123,19 @@ export function AllianceTechs(props: Shared & { readonly onOrder: (order: Order)
   return (
     <div className="alliance-techs">
       <DonationDay {...{ state, lang }} given={shown} target={credits} />
-      <TechList {...{ state, lang, picked }} onPick={setPicked} />
+      <TechList
+        {...{ state, lang, picked }}
+        onPick={(tech) => {
+          setChoice((last) => chooseTech(last, tech));
+        }}
+      />
       <DonationPanel
         {...{ state, lang, asked, onOrder }}
         tech={picked}
         given={shown}
-        onAsked={setAsked}
+        onAsked={(count) => {
+          setChoice({ tech: picked, count });
+        }}
         onGive={give}
       />
       {shown !== null && path !== null && <CreditFlight key={shown.key} path={path} />}

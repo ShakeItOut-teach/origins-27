@@ -26,6 +26,7 @@ export function DonationSlider(props: {
       <button
         type="button"
         {...pillButton("quiet", "small")}
+        disabled={max === 1}
         data-testid="donation-max"
         onClick={() => {
           onValue(max);

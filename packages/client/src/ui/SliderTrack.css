@@ -53,6 +53,18 @@
   background: var(--white);
 }
 
+.slider-track-range:disabled {
+  cursor: default;
+}
+
+.slider-track-range:disabled::-webkit-slider-thumb {
+  background: var(--text-soft);
+}
+
+.slider-track-range:disabled::-moz-range-thumb {
+  background: var(--text-soft);
+}
+
 .slider-track-range:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: -2px;

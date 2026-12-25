@@ -182,3 +182,12 @@ export function donationLegend(
 export function openingTech(state: PlayerState): AllianceTechId {
   return allianceView(state)?.recommended ?? ALLIANCE_TECH_IDS[0];
 }
+
+export interface DonationChoice {
+  readonly tech: AllianceTechId;
+  readonly count: number;
+}
+
+export function chooseTech(last: DonationChoice | null, tech: AllianceTechId): DonationChoice {
+  return last?.tech === tech ? last : { tech, count: 1 };
+}

@@ -65,8 +65,10 @@ export function DonationDay(props: {
         change={given === null ? null : signed(lang, -given.count)}
       >
         <LineIcon name="give" size={20} />
-        {formatCount(left, lang)}
-        <small>{fillText(t("slider.most"), { n: most })}</small>
+        <span>
+          {formatCount(left, lang)}
+          <small>{fillText(t("counter.of"), { n: most })}</small>
+        </span>
       </Figure>
       <Figure
         id="given"

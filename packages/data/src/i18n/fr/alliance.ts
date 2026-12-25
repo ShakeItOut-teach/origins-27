@@ -136,7 +136,6 @@ export const frAlliance = {
   "alliance.plus": "+{n}",
   "alliance.techUp": "{stat} +{n} %",
   "alliance.techDown": "{stat} −{n} %",
-  "alliance.techNext": "{now} → {next}",
   "alliance.techLevel": "Niveau {n}\u00A0/\u00A0{max}",
   "alliance.bannerLine": "Niveau {level} · {members} membres · {near} près de vous",
   "alliance.bannerLineHumans":
