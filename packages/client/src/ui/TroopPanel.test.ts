@@ -122,6 +122,13 @@ describe("rien ne bouge (ADR 0163)", () => {
       expect(rule(row), row).toContain("height: var(--touch);");
   });
 
+  it("ce qui manque à un niveau fermé défile sur place : la troupe ne grandit pas", () => {
+    expect(rule(".troop-stage.is-closed")).toContain("grid-template-rows: minmax(0, 1fr);");
+    const words = rule(".troop-stage.is-closed .troop-stage-words");
+    expect(words).toContain("max-height: 100%;");
+    expect(words).toContain("overflow-y: auto;");
+  });
+
   it("la liste des lots prend la place exacte de la grande troupe", () => {
     for (const row of [".troop-stage", ".birth-list"]) {
       expect(rule(row), row).toContain("flex: 1 1 0;");

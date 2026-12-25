@@ -89,10 +89,37 @@
   gap: var(--space-1);
 }
 
-.troop-stage-missing {
+.troop-stage .missing-buildings {
   color: var(--coral);
   font-size: var(--font-size-2);
   line-height: 1.35;
+}
+
+.troop-stage .missing-buildings-item,
+.troop-stage .missing-buildings-link {
+  min-width: 0;
+  font-size: var(--font-size-2);
+  text-align: start;
+  white-space: normal;
+}
+
+.troop-stage.is-closed {
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.troop-stage.is-closed .troop-stage-words {
+  display: flex;
+  flex-direction: column;
+  max-height: 100%;
+  overflow-y: auto;
+}
+
+.troop-stage.is-closed .troop-stage-words > :first-child {
+  margin-top: auto;
+}
+
+.troop-stage.is-closed .troop-stage-words > :last-child {
+  margin-bottom: auto;
 }
 
 .troop-stage.is-closed .troop-stage-name {

@@ -288,7 +288,7 @@ describe("un niveau fermé (F-03, G-13, G-22)", () => {
     expect(stage(html)).toContain('data-icon="lock"');
     expect(html).not.toContain('data-glyph="screen-lock"');
     expect(html).toContain(">Niveau 3<");
-    expect(html).toMatch(/data-testid="stage-missing">Il vous manque\u00A0: \S/);
+    expect(stage(html)).toMatch(/Il vous manque\u00A0: \S/);
     expect(stage(html)).toContain('aria-label="Cellule fille fermée, niveau 3"');
     expect(html).toContain('role="group" aria-label="Cellule fille fermée, niveau 3"');
     expect(html).not.toMatch(/Attaque|Rotifère|troop-cost|tray-hunger|troop-time/);
@@ -298,6 +298,18 @@ describe("un niveau fermé (F-03, G-13, G-22)", () => {
     const kept = 100 - BALANCE.training.maxSpendPercent;
     expect(help(player(true))).toContain(`garde ${String(kept)}\u00A0% de vos réserves`);
     expect(help(player(true))).not.toMatch(/dixième|\{[a-z]\}/);
+  });
+
+  it("chaque organite qui manque est un lien vers sa fiche", () => {
+    const state = player(true);
+    const closed = closedRanks(state).find(({ rank }) => rank === 5);
+    const [first, second] = closed?.missing ?? [];
+    if (first === undefined || second === undefined) throw new Error("rien ne manque");
+    const seen = stage(level(state, "eurypterid", 5));
+    for (const { organelle } of [first, second])
+      expect(button(seen, `need-${organelle}`)).toMatch(/^<button type="button"/);
+    expect(count(seen, /data-testid="need-/g)).toBe(2);
+    expect(seen).toMatch(/et (?:un autre|\d+ autres)/);
   });
 
   it("l'aide d'un niveau fermé ne dit rien de lui, et chaque ligne garde son dessin", () => {
