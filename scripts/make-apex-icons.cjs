@@ -7,6 +7,7 @@
 // À relancer si une gravure change : `node scripts/make-apex-icons.cjs`.
 const fs = require("node:fs");
 const path = require("node:path");
+const { kilobytes, writeReduced } = require("./reduire-image.cjs");
 const { open } = require("./video/navigateur.cjs");
 
 const PUBLIC = path.resolve(__dirname, "..", "packages", "client", "public", "apex");
@@ -18,61 +19,52 @@ const FILL = 44 / 48;
 const SOLID = 90;
 const QUALITY = 0.9;
 
-/** Le dessin, dans la page : mesurer l'animal, le recadrer, le réduire par moitiés, le retourner. */
-const draw = (dataUrl) => `(async () => {
-  const img = new Image();
-  img.src = ${JSON.stringify(dataUrl)};
-  await img.decode();
-  const W = img.naturalWidth, H = img.naturalHeight;
+const frame = (image, reduce, { side, fill, solid, quality }) => {
+  const W = image.naturalWidth;
+  const H = image.naturalHeight;
   const full = document.createElement("canvas");
-  full.width = W; full.height = H;
-  const g = full.getContext("2d", { willReadFrequently: true });
-  g.drawImage(img, 0, 0);
-  const a = g.getImageData(0, 0, W, H).data;
-  let x0 = W, y0 = H, x1 = -1, y1 = -1;
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    if (a[(y * W + x) * 4 + 3] > ${SOLID}) {
-      if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+  full.width = W;
+  full.height = H;
+  const drawn = full.getContext("2d", { willReadFrequently: true });
+  drawn.drawImage(image, 0, 0);
+  const pixels = drawn.getImageData(0, 0, W, H).data;
+  let [x0, y0, x1, y1] = [W, H, -1, -1];
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      if (pixels[(y * W + x) * 4 + 3] <= solid) continue;
+      x0 = Math.min(x0, x);
+      x1 = Math.max(x1, x);
+      y0 = Math.min(y0, y);
+      y1 = Math.max(y1, y);
     }
   }
-  const w = x1 - x0 + 1, h = y1 - y0 + 1;
-  const scale = (${SIDE} * ${FILL}) / Math.max(w, h);
-  // Réduire par moitiés : une seule grande réduction perdrait le trait fin de la gravure.
-  const dw = w * scale, dh = h * scale;
-  let source = full, sx = x0, sy = y0, sw = w, sh = h;
-  while (sw / 2 >= dw) {
-    const half = document.createElement("canvas");
-    half.width = Math.ceil(sw / 2); half.height = Math.ceil(sh / 2);
-    const hg = half.getContext("2d");
-    hg.imageSmoothingQuality = "high";
-    hg.drawImage(source, sx, sy, sw, sh, 0, 0, half.width, half.height);
-    source = half; sx = 0; sy = 0; sw = half.width; sh = half.height;
-  }
-  const out = document.createElement("canvas");
-  out.width = ${SIDE}; out.height = ${SIDE};
-  const og = out.getContext("2d");
-  og.imageSmoothingQuality = "high";
-  og.translate(${SIDE}, 0);
-  og.scale(-1, 1);
-  og.drawImage(source, sx, sy, sw, sh, (${SIDE} - dw) / 2, (${SIDE} - dh) / 2, dw, dh);
-  return out.toDataURL("image/webp", ${QUALITY});
-})()`;
+  const [aw, ah] = [x1 - x0 + 1, y1 - y0 + 1];
+  const scale = (side * fill) / Math.max(aw, ah);
+  const [w, h] = [aw * scale, ah * scale];
+  const place = { x: (side - w) / 2, y: (side - h) / 2, w, h };
+  return reduce(full, [x0, y0, aw, ah], {
+    ...{ width: side, height: side, mirror: true, quality },
+    ...place,
+  });
+};
 
 (async () => {
   const lineages = fs
     .readdirSync(PUBLIC)
     .filter((name) => name.endsWith(".webp"))
     .map((name) => name.replace(/\.webp$/, ""));
-  fs.mkdirSync(OUT, { recursive: true });
   const browser = await open(9361);
   try {
     const page = await browser.page({ width: 200, height: 200 });
     for (const lineage of lineages) {
-      const bytes = fs.readFileSync(path.join(PUBLIC, `${lineage}.webp`));
-      const made = await page.evaluate(draw(`data:image/webp;base64,${bytes.toString("base64")}`));
-      const webp = Buffer.from(made.replace(/^data:image\/webp;base64,/, ""), "base64");
-      fs.writeFileSync(path.join(OUT, `${lineage}.webp`), webp);
-      console.log(`${lineage} : ${String(Math.round(webp.length / 102.4) / 10)} Ko`);
+      const length = await writeReduced(
+        page,
+        path.join(PUBLIC, `${lineage}.webp`),
+        path.join(OUT, `${lineage}.webp`),
+        frame,
+        { side: SIDE, fill: FILL, solid: SOLID, quality: QUALITY },
+      );
+      console.log(`${lineage} : ${kilobytes(length)} Ko`);
     }
   } finally {
     await browser.close();
