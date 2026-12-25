@@ -59,7 +59,7 @@ export function keepHeld(
   for (const type of TOUCHES) screen.addEventListener(type, touch, true);
   screen.addEventListener("keydown", key, true);
   return () => {
-    for (const type of TOUCHES) screen.removeEventListener(type, touch, true);
-    screen.removeEventListener("keydown", key, true);
+    for (const type of TOUCHES) screen.removeEventListener(type, touch, { capture: true });
+    screen.removeEventListener("keydown", key, { capture: true });
   };
 }
