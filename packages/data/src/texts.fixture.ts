@@ -1,3 +1,4 @@
+import { enArrivalFilm, frArrivalFilm } from "./arrival-film";
 import { enCentrosomePage, frCentrosomePage } from "./centrosome-page";
 import { enGuard, frGuard } from "./guard";
 import { enLegal, frLegal } from "./i18n/legal";
@@ -19,6 +20,8 @@ export const TEXT_SETS: readonly (readonly [
   ["enLegal", enLegal],
   ["frCentrosomePage", frCentrosomePage],
   ["enCentrosomePage", enCentrosomePage],
+  ["frArrivalFilm", frArrivalFilm],
+  ["enArrivalFilm", enArrivalFilm],
   ["frGuard", frGuard],
   ["enGuard", enGuard],
   ["frScience", frScience],

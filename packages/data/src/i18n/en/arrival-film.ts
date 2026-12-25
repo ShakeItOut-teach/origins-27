@@ -1,0 +1,15 @@
+import type { ArrivalFilmTextKey } from "../fr/arrival-film";
+
+export const enArrivalFilm: Readonly<Record<ArrivalFilmTextKey, string>> = {
+  "film.rank": "{n}\u00A0/\u00A0{of}",
+  "film.base": "Build your base",
+  "film.harvest": "Harvest",
+  "film.army": "Raise an army",
+  "film.hero": "Strengthen your hero",
+  "film.zone": "Rule your zone",
+  "film.world": "Rule the world",
+  "film.free": "Free",
+  "film.fair": "No\npay to win",
+  "film.nights": "Your nights\nprotected",
+  "film.goal": "Collect\nand evolve|to become\nthe APEX|in\n{days} days|among\nthe {others} others",
+};
