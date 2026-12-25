@@ -85,9 +85,13 @@ aussi ? » (conseil : non). La 23 : « S'envoyer des renforts toujours dans le m
    (« C'est bien ça »). **Lecture** : elles ne servent qu'à des amis invités. **Choix de Claude** : né ailleurs, son
    coffre compte quand même, et les avantages dorment.
 6. **On peut attaquer un ami.** Un pillage toujours dans le même sens reste de la triche, avec les règles de l'ADR 0061 ;
-   **le jeu prévient avant le troisième pillage de la semaine** sans retour (« 10 oui »). **Choix de Claude**, à confirmer par
-   lui : seul celui qui profite est jugé ; l'ami pillé reçoit `pas_concerne`, sauf si les deux comptes ont aussi la même
-   adresse. Seuls les pillages comptent, pas les renforts (« 23 non ») ; **choix de Claude** : des renforts rendus ne valent
+   **le jeu prévient avant le troisième pillage de la semaine** sans retour (« 10 oui »). **L'ami pillé
+   est puni aussi** (« 22 celui qui est pillé est puni aussi, »), contre notre conseil : les deux comptes sont jugés.
+   **Choix de Claude**, pour qu'on ne puisse pas faire punir un ami innocent en l'attaquant : il est prévenu lui aussi, par une
+   fenêtre, dès le deuxième pillage ; il n'est jugé que pour une attaque partie après qu'il l'a vue, et dont le combat a lieu
+   pendant l'amitié. Finir l'amitié le met donc à l'abri, alors que qui pille reste jugé jusqu'à sept jours après. Il reçoit un
+   avertissement, jamais l'effacement de sa cellule. Deux comptes de la même adresse gardent la règle de l'ADR 0054.
+   Seuls les pillages comptent, pas les renforts (« 23 non ») ; **choix de Claude** : des renforts rendus ne valent
    pas un retour.
 7. **« Ne plus être amis »** : un seul suffit, en deux temps, et l'autre est prévenu. Aucun message libre.
 8. **Un espion aux Récepteurs de niveau 3 voit les amis** de sa cible. **Lecture** : le niveau du bâtiment ; tous les
@@ -125,6 +129,8 @@ signalement de même adresse reste, même entre amis.
 
 ## Contradictions
 
+- **Ouverte** : « puni aussi » (22) ne dit pas de quelle punition. « avertissement, puis bannissement, puis effacement » (ADR 0055)
+  face à la cellule effacée dès la première fois pour les comptes « nourrissière » (ADR 0042, section 8).
 - **Tranchée** (« 10 oui ») : « 5 oui » (attaquer un ami) face à « Les liens amis aussi, s'ils sont à sens unique c'est de la
   triche. » (ADR 0054), puni « toute seule » (ADR 0055). Les deux restent, avec un avertissement.
 - **Tranchée** (« 11 : 510 ») : l'ami qui naît ailleurs, règle venue avec la commande de la conception sans phrase de lui,
@@ -136,7 +142,8 @@ signalement de même adresse reste, même entre amis.
 
 ## Ce qui reste à décider
 
-- L'ami pillé toujours dans le même sens est-il puni aussi ? Conseil : non. Bloque `amis-triche`.
+De quelle punition l'ami pillé est-il puni ? Conseil : un avertissement, comme celui qui pille ; l'effacement reste aux comptes de
+la même adresse (conception, partie 11). Ne bloque aucune branche : seule R-142f, les effacements, attend cette réponse.
 
 ## Écarté
 

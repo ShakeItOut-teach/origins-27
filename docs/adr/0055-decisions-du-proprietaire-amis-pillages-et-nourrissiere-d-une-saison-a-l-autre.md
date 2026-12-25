@@ -6,6 +6,9 @@ Mise à jour du 24/12/2026 : le lien d'ami de la section 1 est conçu par l'ADR 
 dit depuis qu'on peut attaquer un ami ; la règle reste, et le jeu préviendra avant le troisième pillage de la
 semaine sans retour.
 
+Mise à jour du 25/12/2026 : à « Quand un joueur pille son ami toujours dans le même sens, l'ami pillé est-il puni aussi ? », il a
+répondu « 22 celui qui est pillé est puni aussi, ». Ce qui protège un ami innocent est dans l'ADR 0186 (point 6).
+
 ## Contexte
 
 L'ADR 0054 laissait trois points à préciser pour la lutte contre la triche (tâche R-142,
