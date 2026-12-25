@@ -38,7 +38,22 @@ const WORLD = { prey: true, world: true, predators: true };
 const everyTarget = (state: PlayerState): CutTarget[] =>
   oceanBeings(state, WORLD, SHOW_ALL).map((being) => beingTarget(state, being));
 
+const disk = (
+  globalThis as unknown as {
+    process: {
+      getBuiltinModule: (name: "node:fs") => { existsSync: (path: URL) => boolean };
+    };
+  }
+).process.getBuiltinModule("node:fs");
+
 describe("les cibles de la carte", () => {
+  it("les gravures que le site d'avant demande encore sont servies (C-16)", () => {
+    for (const name of ["rival-a", "rival-b"])
+      expect(disk.existsSync(new URL(`../../public/monde/${name}.webp`, import.meta.url))).toBe(
+        true,
+      );
+  });
+
   it("avant l'océan, il n'y a que la goutte : des lieux et des proies, tous du monde", () => {
     const targets = cutTargets(ocean, DROP);
     expect(targets.length).toBeGreaterThan(0);
