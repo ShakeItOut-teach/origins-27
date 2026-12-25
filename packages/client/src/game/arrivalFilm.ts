@@ -1,7 +1,7 @@
 import { BALANCE, SEASON_DAYS } from "@o27/data";
 import { enArrivalFilm, frArrivalFilm } from "@o27/data/arrival-film";
 import type { ArrivalFilmTextKey } from "@o27/data/arrival-film";
-import { fillText, formatCount } from "./text";
+import { countOf, fillText, formatCount } from "./text";
 import type { Lang } from "./text";
 
 export const FILM_FILES = {
@@ -79,7 +79,7 @@ export interface FilmStepText {
 
 export function filmSteps(lang: Lang): FilmStepText[] {
   return FILM_STEPS.map(({ key }, index) => ({
-    rank: fillText(TEXTS[lang]["film.rank"], { n: index + 1, of: FILM_STEPS.length }),
+    rank: countOf(lang, index + 1, FILM_STEPS.length),
     text: TEXTS[lang][key],
   }));
 }

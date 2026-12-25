@@ -72,6 +72,11 @@ describe("l'arrivée, le film du jeu (ADR 0184)", () => {
     );
   });
 
+  it("chaque promesse se lit à part, sans signe écrit par l'écran", () => {
+    for (const promise of ["Gratuit", "Sans pay to win", "Protection de vos nuits"])
+      expect(render()).toContain(`<p class="voice-only">${promise}</p>`);
+  });
+
   it("la phrase de l'enjeu, le mot « LE » appuyé, le nombre de places du monde", () => {
     const places = (lang: "fr" | "en") => formatCount(BALANCE.world.organisms, lang);
     expect(inside(render(), "arrival-pitch")).toBe(

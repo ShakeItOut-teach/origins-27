@@ -1,5 +1,4 @@
 export const frArrivalFilm = {
-  "film.rank": "{n}\u00A0/\u00A0{of}",
   "film.base": "Créez votre base",
   "film.harvest": "Récoltez",
   "film.army": "Créez une armée",

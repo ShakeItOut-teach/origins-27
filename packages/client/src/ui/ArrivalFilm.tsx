@@ -206,7 +206,11 @@ function FilmPitch(props: {
           </li>
         ))}
       </ol>
-      <p className="voice-only">{filmPromises(lang).join(", ")}</p>
+      {filmPromises(lang).map((promise) => (
+        <p key={promise} className="voice-only">
+          {promise}
+        </p>
+      ))}
       <h1 className="film-goal" id={props.titleId}>
         {filmGoal(lang).map((line) => (
           <span key={line}>{`${line} `}</span>
