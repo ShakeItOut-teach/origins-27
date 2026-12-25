@@ -154,8 +154,18 @@ combats touchés se compare avant et après la mise en ligne.
 - Nouveaux fichiers, dans `packages/client/src/` : `game/tripCrew.ts`, `game/tripRoad.ts`,
   `game/tripSeats.ts`, `game/tripGait.ts`, `game/tripPose.ts`, `game/tripScene.ts`,
   `game/tripGround.ts`, `game/tripStage.ts`, `game/tripStamp.ts`, `game/tripMotes.ts`,
-  `game/tripPaint.ts`, `game/numbers.ts`, `game/useTripSwim.ts`, `game/useStillness.ts`, `game/readyBoard.ts`, `game/useTripLeaves.ts`, `ui/MapSwim.tsx` et sa feuille.
+  `game/tripPaint.ts`, `game/numbers.ts`, `game/useTripSwim.ts`, `game/useStillness.ts`, `game/useTripLeaves.ts`, `ui/MapSwim.tsx` et sa feuille.
 - `game/cutTrips.ts` ne choisit plus trois images : il donne les heures, le groupe, les survivantes et
   ce qu'elles rapportent. `game/tripTime.ts` écrit le temps sous le groupe, le long de sa route.
 - Le test « le groupe avance sur la droite qui le relie à sa cible » disparaît avec la ligne droite ;
   ceux de `game/tripRoad.test.ts` et `game/tripPose.test.ts` le remplacent.
+- **Écart à C-13, refusé par le propriétaire et réparé.** Le commit `91673899` mêle à la nage des
+  troupes un remaniement sans effet à l'écran : la préparation d'une toile sort de `ui/OceanView.tsx`
+  vers `game/readyBoard.ts`, et `ui/MapView.tsx` regroupe ses propriétés communes dans `shared`. La
+  question, mot pour mot : « Troupes : un petit rangement de code peut-il rester avec les troupes en
+  mouvement ? » Sa réponse, le 25/12/2026, mot pour mot : « Non fais comme c'est demandé ». Le
+  rangement est donc entré d'abord, seul, par sa propre branche `carte-toile-prete` (commits
+  `8c1bf9a9` et `945499d1`), fusionnée ensuite dans celle-ci. L'historique n'est pas réécrit : le
+  commit `91673899` y reste, mais ces deux rangements n'arrivent plus avec les troupes. La nage
+  n'ajoute à ces deux fichiers que ce dont elle a besoin : `spareBoard` dans le premier, `hidden` et
+  `useTripLeaves` dans le second.
