@@ -30,7 +30,7 @@ import type { SortieOf, SortieType } from "./sorties";
 import type { Construction, Expedition, GameEvent, Hunt, PlayerState, Sortie, Step } from "./types";
 import { DAY_MS } from "./types";
 import { evaluateTier, seasonDay, seasonEndsAt } from "./unlock";
-import { spiesAt } from "./spy";
+import { spiesAt, spyHolds } from "./spy";
 import { energyAt } from "./world";
 import { closeStaleUndo } from "./undo-window";
 import { rankResearchDone } from "./troop-ranks";
@@ -176,11 +176,10 @@ function settle(state: PlayerState, now: number): PlayerState {
   const energy = energyAt(state, now);
   const spies = spiesAt(state, now);
   const resting = Object.entries(state.placeReadyAt).filter(([, readyAt]) => readyAt > now);
-  const spied = Object.entries(state.spiedUntil).filter(([, until]) => until > now);
-  const intel = Object.entries(state.intel).filter(([id]) => (state.spiedUntil[id] ?? 0) > now);
-  const levels = Object.entries(state.spyLevels).filter(
-    ([id]) => (state.spiedUntil[id] ?? 0) > now,
-  );
+  const isSpied = ([id]: readonly [string, unknown]): boolean => spyHolds(state, id, now);
+  const spied = Object.entries(state.spiedUntil).filter(isSpied);
+  const intel = Object.entries(state.intel).filter(isSpied);
+  const levels = Object.entries(state.spyLevels).filter(isSpied);
   const pruned =
     resting.length !== Object.keys(state.placeReadyAt).length ||
     spied.length !== Object.keys(state.spiedUntil).length ||

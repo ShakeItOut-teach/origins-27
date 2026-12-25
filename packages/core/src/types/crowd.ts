@@ -28,6 +28,7 @@ export interface HumanCard {
   readonly given: number;
   /** Il est à l'abri des attaques jusqu'à cet instant (bouclier, mode absent, nuit) ; 0 sinon. */
   readonly shield: number;
+  readonly since?: number;
   readonly x?: number;
   readonly y?: number;
   /**

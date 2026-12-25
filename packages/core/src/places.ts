@@ -11,3 +11,8 @@ export function isGuestPlace(slot: number): boolean {
 export function hasOrganism(slot: number): boolean {
   return slot < organisms;
 }
+
+export function oceanSlot(id: string): number | null {
+  const ocean = /^o:(\d{1,4})$/.exec(id);
+  return ocean === null ? null : Number(ocean[1]);
+}
