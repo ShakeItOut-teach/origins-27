@@ -1,0 +1,73 @@
+.births {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+  height: var(--touch);
+  padding: 0 var(--space-5);
+}
+
+.births-line {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  height: var(--touch);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--text-soft);
+  font-family: var(--font-number);
+  font-size: var(--font-size-2);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.births-line:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.births-lots {
+  display: flex;
+  flex: 1 1 0;
+  flex-wrap: wrap;
+  gap: 0 var(--space-3);
+  height: 28px;
+  overflow: hidden;
+}
+
+.birth-lot {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 28px;
+  white-space: nowrap;
+}
+
+.births-lots .troop-rank {
+  display: none;
+}
+
+.births-lots .birth-lot:first-child {
+  color: var(--text);
+}
+
+.births-left {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.births-line[aria-expanded="true"] .births-mark {
+  transform: rotate(180deg);
+}
+
+@media (max-width: 359px) {
+  .births {
+    padding-inline: var(--space-4);
+  }
+}

@@ -93,12 +93,3 @@ export function sendBirths(
   if (birthUpkeep(state, troop, count).outruns) noteGesture("birthsOutrun");
   onOrder({ type: "trainTroop", troop, count });
 }
-
-/**
- * Un toucher sur une cellule fille : elle est choisie, sa fiche ne s’ouvre plus (ADR 0131) ; la
- * barre du bas la fait naître. Compté (geste `troopSheet`, C-17).
- */
-export function pickTroop(troop: TroopId, choose: (troop: TroopId) => void): void {
-  choose(troop);
-  noteGesture("troopSheet");
-}

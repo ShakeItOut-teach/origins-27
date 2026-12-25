@@ -1,58 +1,100 @@
 import type { PlayerState } from "@o27/core";
 import type { Order } from "@o27/data";
 import { birthLines } from "../game/centrosome";
-import { fillText, formatCount, translate } from "../game/text";
+import type { BirthLine } from "../game/centrosome";
+import { fillText, formatCount, formatShortCount, translate } from "../game/text";
 import type { Lang } from "../game/text";
+import { undoOrder } from "../game/undo";
 import { LineIcon } from "./LineIcon";
 import { TroopIcon } from "./icons";
 import { UndoButton } from "./UndoButton";
+import "./BirthQueue.css";
 
 interface Props {
   readonly state: PlayerState;
   readonly lang: Lang;
-  readonly onOrder: (order: Order) => void;
 }
 
-export function BirthQueue({ state, lang, onOrder }: Props) {
-  const lines = birthLines(state, lang);
-  if (lines.length === 0) return null;
+function lotVoice(line: BirthLine, lang: Lang): string {
+  return fillText(translate(lang, "centro.born.voice"), {
+    ...line.holes,
+    n: formatCount(line.count, lang),
+    troop: translate(lang, `troop.${line.troop}.name`),
+  });
+}
+
+function Lot({ line, lang }: { readonly line: BirthLine; readonly lang: Lang }) {
+  const n = formatShortCount(line.count, lang);
   return (
-    <section
-      className="births"
+    <span className="birth-lot" role="img" aria-label={lotVoice(line, lang)}>
+      <TroopIcon id={line.troop} size={24} />
+      {fillText(translate(lang, "centro.born.lot"), { n })}
+    </span>
+  );
+}
+
+export function BirthQueue(
+  props: Props & {
+    readonly open: boolean;
+    readonly onOpen: (open: boolean) => void;
+    readonly onOrder: (order: Order) => void;
+  },
+) {
+  const { state, lang, open, onOpen, onOrder } = props;
+  const lines = birthLines(state, lang);
+  const last = lines.at(-1);
+  return (
+    <div className="births" data-testid={last === undefined ? undefined : "training"}>
+      {last !== undefined && (
+        <button
+          type="button"
+          className="births-line"
+          aria-expanded={open}
+          aria-controls={open ? "births-list" : undefined}
+          data-testid="births-line"
+          onClick={() => {
+            onOpen(!open);
+          }}
+        >
+          <span className="births-lots">
+            {lines.map((line, index) => (
+              <Lot key={index} {...{ line, lang }} />
+            ))}
+          </span>
+          {undoOrder(state, "training") === null && (
+            <span className="births-left">
+              <LineIcon name="time" size={20} />
+              {last.holes.d}
+            </span>
+          )}
+          <LineIcon name="unfold" size={20} className="births-mark" />
+        </button>
+      )}
+      <UndoButton {...{ state, lang, onOrder }} target="training" />
+    </div>
+  );
+}
+
+export function BirthList({ state, lang }: Props) {
+  return (
+    <ol
+      className="birth-list"
+      id="births-list"
       aria-label={translate(lang, "centro.born.title")}
-      data-testid="training"
+      data-testid="births-list"
     >
-      <ol className="birth-list">
-        {lines.map((line, index) => {
-          const n = formatCount(line.count, lang);
-          const troop = translate(lang, `troop.${line.troop}.name`);
-          return (
-            <li
-              key={index}
-              aria-current={line.running ? "true" : undefined}
-              data-testid={`birth-${String(index)}`}
-            >
-              <span
-                className="birth-line"
-                role="img"
-                aria-label={fillText(translate(lang, "centro.born.voice"), {
-                  ...line.holes,
-                  n,
-                  troop,
-                })}
-              >
-                <TroopIcon id={line.troop} size={24} />
-                <strong>{fillText(translate(lang, "centro.born.lot"), { n })}</strong>
-                <LineIcon name={line.running ? "time" : "queue"} size={20} />
-                <span className="birth-left">
-                  {fillText(translate(lang, "centro.born.left"), line.holes)}
-                </span>
-              </span>
-            </li>
-          );
-        })}
-      </ol>
-      <UndoButton state={state} lang={lang} target="training" onOrder={onOrder} />
-    </section>
+      {birthLines(state, lang).map((line, index) => (
+        <li
+          key={index}
+          aria-current={line.running ? "true" : undefined}
+          data-testid={`birth-${String(index)}`}
+        >
+          <Lot {...{ line, lang }} />
+          <span className="birth-left" aria-hidden="true">
+            {fillText(translate(lang, "centro.born.left"), line.holes)}
+          </span>
+        </li>
+      ))}
+    </ol>
   );
 }

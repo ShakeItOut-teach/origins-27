@@ -15,6 +15,7 @@ interface Props {
 
 export function TroopSummary({ state, lang, hunger }: Props) {
   const force = troopForce(state);
+  if (force.count === 0 && hunger === null) return null;
   const say = (key: Parameters<typeof translate>[1], n: string): string =>
     fillText(translate(lang, key), { n });
   const brief = (n: number): string => formatShortCount(n, lang);

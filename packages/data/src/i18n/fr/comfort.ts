@@ -39,7 +39,7 @@ export const frComfort = {
   "action.openAllChests": "Ouvrir les {n} coffres",
   "chest.allOpened": "{n} coffres ouverts\u00a0: {list}",
   "gesture.undo": "Lancement annulé dans la minute",
-  "action.undo": "Annuler · tout est rendu · {s} s",
+  "action.undo": "Annuler",
   "gesture.museumFilter": "Muséum filtré (saison ou stade)",
   "museum.filter": "Filtrer les planches",
   "museum.allSeasons": "Toutes les saisons",

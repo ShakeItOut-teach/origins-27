@@ -37,7 +37,7 @@ export const enComfort = {
   "action.openAllChests": "Open the {n} chests",
   "chest.allOpened": "{n} chests opened: {list}",
   "gesture.undo": "Launch undone within the minute",
-  "action.undo": "Undo · everything back · {s} s",
+  "action.undo": "Undo",
   "gesture.museumFilter": "Museum filtered (season or stage)",
   "museum.filter": "Filter the plates",
   "museum.allSeasons": "All seasons",

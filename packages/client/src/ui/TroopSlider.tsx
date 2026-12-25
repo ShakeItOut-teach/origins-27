@@ -1,15 +1,13 @@
 import type { TroopId } from "@o27/data";
 import { useState } from "react";
 import type { CSSProperties, ReactNode, RefObject } from "react";
-import { keepKeyboard } from "../game/keyboardRoom";
-import type { Alive } from "../game/livingTroops";
 import { readCount, shareOf, withinRange } from "../game/sliderCount";
 import { fillText, formatCount, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { TroopIcon } from "./icons";
 import "./TroopSlider.css";
 
-export type SliderSource = "typed" | "slid" | "max" | "undone";
+export type SliderSource = "typed" | "slid" | "undone";
 
 interface Props {
   readonly lang: Lang;
@@ -20,8 +18,6 @@ interface Props {
   readonly max: number;
   readonly limit?: number;
   readonly label: string;
-  readonly maxVoice?: string;
-  readonly alive?: Alive;
   readonly children?: ReactNode;
   readonly instead?: ReactNode;
   readonly fieldRef?: RefObject<HTMLInputElement | null>;
@@ -45,14 +41,6 @@ export function TroopSlider(props: Props) {
   const text = typing ? draft.text : String(value);
   const locked = instead !== undefined;
   const line = size === "line";
-  const title = (
-    <>
-      <strong className="troop-slider-name" data-long={name.length > 15 ? "" : undefined}>
-        {name}
-      </strong>
-      {props.children}
-    </>
-  );
   return (
     <div
       className={`troop-slider is-${size}`}
@@ -60,10 +48,17 @@ export function TroopSlider(props: Props) {
       aria-label={name}
       data-none={line && value === 0 ? "" : undefined}
     >
-      <span className="troop-slider-figure">
-        <TroopIcon id={troop} size={32} alive={props.alive ?? "still"} />
-      </span>
-      {line ? <span className="troop-slider-title">{title}</span> : title}
+      {line && (
+        <>
+          <span className="troop-slider-figure">
+            <TroopIcon id={troop} size={32} />
+          </span>
+          <span className="troop-slider-title">
+            <strong className="troop-slider-name">{name}</strong>
+            {props.children}
+          </span>
+        </>
+      )}
       <label
         className="troop-slider-value"
         data-long={text.length > 4 ? "" : undefined}
@@ -105,55 +100,39 @@ export function TroopSlider(props: Props) {
         )}
       </label>
       {instead ?? (
-        <>
-          <span
-            className="troop-slider-track"
-            style={{ "--share": shareOf(value, max) } as CSSProperties}
-          >
-            <input
-              className="troop-slider-range"
-              type="range"
-              min={0}
-              max={max}
-              step={1}
-              value={Math.min(value, max)}
-              aria-label={label}
-              aria-valuetext={
-                value > max ? said : fillText(translate(lang, "slider.voice"), { n: said, m: most })
-              }
-              data-testid="slider-range"
-              onPointerDown={() => {
-                setHeld(value);
-              }}
-              onPointerCancel={() => {
-                if (held !== null) onValue(held, "undone");
-              }}
-              onKeyDown={(event) => {
-                if (event.key !== "Enter") return;
-                event.preventDefault();
-                if (event.repeat) return;
-                event.currentTarget.form?.requestSubmit();
-              }}
-              onChange={(event) => {
-                onValue(withinRange(Number(event.target.value), { min, max }), "slid");
-              }}
-            />
-          </span>
-          {!line && (
-            <button
-              type="button"
-              className="button button-small button-quiet troop-slider-max"
-              aria-label={props.maxVoice}
-              data-testid="slider-max"
-              onMouseDown={keepKeyboard}
-              onClick={() => {
-                onValue(max, "max");
-              }}
-            >
-              {fillText(translate(lang, "slider.max"), { n: most })}
-            </button>
-          )}
-        </>
+        <span
+          className="troop-slider-track"
+          style={{ "--share": shareOf(value, max) } as CSSProperties}
+        >
+          <input
+            className="troop-slider-range"
+            type="range"
+            min={0}
+            max={max}
+            step={1}
+            value={Math.min(value, max)}
+            aria-label={label}
+            aria-valuetext={
+              value > max ? said : fillText(translate(lang, "slider.voice"), { n: said, m: most })
+            }
+            data-testid="slider-range"
+            onPointerDown={() => {
+              setHeld(value);
+            }}
+            onPointerCancel={() => {
+              if (held !== null) onValue(held, "undone");
+            }}
+            onKeyDown={(event) => {
+              if (event.key !== "Enter") return;
+              event.preventDefault();
+              if (event.repeat) return;
+              event.currentTarget.form?.requestSubmit();
+            }}
+            onChange={(event) => {
+              onValue(withinRange(Number(event.target.value), { min, max }), "slid");
+            }}
+          />
+        </span>
       )}
     </div>
   );

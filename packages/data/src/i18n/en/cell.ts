@@ -159,7 +159,6 @@ export const enCell = {
     "Your genes are taken row after row, for good: the ones you leave in the row are set aside. Each row costs more than the one before.",
   "research.genes.families":
     "One column per family. {lineageGenes} genes of one family, one per row: a lineage, and its advantage. Your strongest families pick your APEX.",
-  "research.seeDrills": "Military research",
   "resource.sheet.cap": "Your store holds at most {n}.",
   "resource.sheet.startReserve": "+{h}\u00A0h of production until the end of day {d}",
   "resource.reserveEndsTomorrow": "Tomorrow, your store goes back to its usual size.",

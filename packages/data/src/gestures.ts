@@ -144,6 +144,8 @@ export const GESTURES = [
   "closedTroops",
   "upgradeShown",
   "birthLast",
+  "birthOffered",
+  "birthOne",
   "birthTyped",
   "birthSlid",
   "birthLotTen",

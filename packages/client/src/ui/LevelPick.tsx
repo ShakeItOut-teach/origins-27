@@ -1,0 +1,43 @@
+import type { TextKey } from "@o27/data";
+import type { ArmyLevel } from "../game/army";
+import { keepKeyboard } from "../game/keyboardRoom";
+import { fillText, translate } from "../game/text";
+import type { Lang } from "../game/text";
+import { LineIcon } from "./LineIcon";
+import { TroopCount } from "./TroopCount";
+
+interface Props {
+  readonly lang: Lang;
+  readonly level: ArmyLevel;
+  readonly column: number;
+  readonly picked: boolean;
+  readonly onPick: () => void;
+}
+
+export function LevelPick({ lang, level, column, picked, onPick }: Props) {
+  const { rank, owned, growing, open } = level;
+  const say = (key: TextKey): string => fillText(translate(lang, key), { n: rank });
+  return (
+    <button
+      type="button"
+      className="army-level"
+      style={{ gridColumn: column }}
+      aria-pressed={picked}
+      data-closed={open ? undefined : ""}
+      data-testid={`troop-pick-${level.troop}`}
+      onMouseDown={keepKeyboard}
+      onClick={onPick}
+    >
+      <span
+        className={`troop-rank is-rank-${String(rank)}`}
+        role="img"
+        aria-label={say(open ? "fact.level" : "centro.closed.voice")}
+      >
+        {say("closing.levelTag")}
+      </span>
+      <span className="army-level-count">
+        {open ? <TroopCount {...{ lang, owned, growing }} /> : <LineIcon name="lock" size={20} />}
+      </span>
+    </button>
+  );
+}
