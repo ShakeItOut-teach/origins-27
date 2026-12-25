@@ -101,6 +101,7 @@
 }
 
 .hero-place {
+  position: relative;
   display: grid;
   gap: var(--space-2);
   align-content: start;
@@ -171,6 +172,7 @@
 }
 
 .hero-door {
+  position: relative;
   display: inline-flex;
   gap: var(--space-2);
   align-items: center;

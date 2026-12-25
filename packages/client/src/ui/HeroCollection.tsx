@@ -3,6 +3,7 @@ import type { HeroId, TextKey } from "@o27/data";
 import { useMemo } from "react";
 import { cardFacts, collectionFact, collectionLegend } from "../game/heroFacts";
 import { collectionCount, collectionShelves, heroName, rarityName } from "../game/heroView";
+import { starReady } from "../game/starList";
 import { countOf, fillText, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { FactView } from "./FactView";
@@ -10,6 +11,7 @@ import { HeroMedal } from "./HeroPlate";
 import { IconLegend, LegendButton } from "./IconLegend";
 import { useLegend } from "../game/useLegend";
 import { LineIcon } from "./LineIcon";
+import { StarDot } from "./StarDot";
 import "./HeroCaps.css";
 
 interface Props {
@@ -48,6 +50,7 @@ function Card({
         {facts.map((fact) => (
           <FactView key={fact.label} fact={fact} className="hero-card-fact" />
         ))}
+        <StarDot shown={starReady(state, hero)} lang={lang} on="page" />
       </button>
     </li>
   );

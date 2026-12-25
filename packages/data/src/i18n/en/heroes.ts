@@ -141,4 +141,12 @@ export const enHeroes = {
   "legend.slotOffense": "Attack: the offensive place, and what it adds",
   "legend.slotDefense": "Defence: the defensive place, and what it adds",
   "legend.heroesFound": "Heroes",
+  "purse.title": "Hero stars",
+  "purse.amber": "Amber: {n}",
+  "purse.stars.one": "{n} star to add",
+  "purse.stars.other": "{n} stars to add",
+  "purse.near": "The closest: {name}, {cells}",
+  "purse.both": "{a}. {b}.",
+  "purse.none": "No hero yet. They come from chests.",
+  "purse.ready": "A star to add",
 } as const;
