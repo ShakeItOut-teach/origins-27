@@ -5438,3 +5438,14 @@ Trois chiffres nouveaux : `BALANCE.world.guests: 10` (`packages/data/src/balance
   `pnpm test:mondes` vert, aucun seuil touché.
 
 **À surveiller** quand les amis arriveront : à 510, les quatre ligues du bas gagnent d'une à quatre places.
+
+## 2026-12-25 — Trente amis, un coffre pour l'invité (ADR 0194, aucun chiffre existant changé)
+
+Deux chiffres nouveaux dans `FRIENDS` (`packages/data/src/friends.ts`) : `maxFriends: 30` et `inviteeChests: 1`.
+
+- **D'où ils viennent** : « On laisse 30 amis maintenant » et « 4 oui llinvité reçoit aussi un coffre » (24/12/2026, ADR 0186).
+- **Ce que cela change** : un invité ouvre 11 coffres à l'arrivée au lieu de 10. Le onzième est ordinaire. Rien pour les autres.
+- **Mesure avant et après** : aucune. Les robots n'arrivent pas par un lien, et personne n'a encore de code.
+
+**À surveiller** quand les liens seront ouverts : la part des arrivées de 25 à 60 cases (`friendBornNear`), au-delà (`friendBornFar`),
+et dans un autre océan (`friendBornFull`, `friendBornElsewhere`).
