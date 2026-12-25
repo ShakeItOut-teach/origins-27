@@ -118,7 +118,8 @@ alors 47 px.
 - `scripts/essais/cellule-fixe.cjs`, dans un vrai navigateur, à la main : huit écrans, la page qui ne
   défile pas, la plaque au même endroit et à la même taille avec quatre chantiers en file que sans, le
   « ? » qui s'ouvre au toucher, quatre chantiers et le prochain pas qui ne se touchent pas de 375 à
-  400 px de large, et l'organite du bas qui se voit, fiche des couleurs ouverte.
+  400 px de large, et, à partir de 660 px de haut, l'organite du bas qui se voit, fiche des couleurs
+  ouverte. En dessous, l'essai écrit ce qui reste caché, sans échouer (« À confirmer », point 6).
 - `scripts/essais/deplacer-organite.cjs` : le glisser au doigt sur cinq écrans, puis le Noyau en chantier
   avec sa file. L'essai échoue s'il ne lit aucun minuteur.
 
