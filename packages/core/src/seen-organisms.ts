@@ -8,12 +8,11 @@ import type { HumanCard, PlayerState } from "./types";
 let seenKey = "";
 let seen: readonly OceanOrganism[] = [];
 
-function humanAt(worldSeed: number, organism: OceanOrganism, card: HumanCard): OceanOrganism {
-  const { x, y, zone } = card;
-  if (zone >= ZONE_COUNT) return organism;
-  const cell =
-    x === undefined || y === undefined ? cellIn(worldSeed, organism.slot, zone) : { x, y };
-  return { ...organism, x: cell.x, y: cell.y, zone };
+function humanAt(worldSeed: number, card: HumanCard): OceanOrganism | null {
+  const { slot, x, y, zone } = card;
+  if (zone >= ZONE_COUNT) return null;
+  const cell = x === undefined || y === undefined ? cellIn(worldSeed, slot, zone) : { x, y };
+  return { slot, x: cell.x, y: cell.y, zone, hue: organismHue(worldSeed, slot) };
 }
 
 function guestsSeen(
@@ -23,9 +22,8 @@ function guestsSeen(
   const found: OceanOrganism[] = [];
   for (let slot = BALANCE.world.organisms; slot < WORLD_PLACES; slot++) {
     const card = humans.get(slot);
-    if (card === undefined || card.zone >= ZONE_COUNT) continue;
-    const absent = { slot, x: 0, y: 0, zone: card.zone, hue: organismHue(worldSeed, slot) };
-    found.push(humanAt(worldSeed, absent, card));
+    const guest = card === undefined ? null : humanAt(worldSeed, card);
+    if (guest !== null) found.push(guest);
   }
   return found;
 }
@@ -38,7 +36,7 @@ export function seenOrganisms(state: PlayerState, day: number): readonly OceanOr
   if (key === seenKey) return seen;
   const settled = all.map((organism) => {
     const card = humans.get(organism.slot);
-    return card === undefined ? organism : humanAt(state.worldSeed, organism, card);
+    return card === undefined ? organism : (humanAt(state.worldSeed, card) ?? organism);
   });
   seen = [...settled, ...guestsSeen(state.worldSeed, humans)];
   seenKey = key;

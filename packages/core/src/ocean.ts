@@ -166,8 +166,7 @@ function homeCells(worldSeed: number, zone: number): readonly Point[] {
 
 /** La case d'une place dans une zone donnée. */
 export function cellIn(worldSeed: number, slot: number, zone: number): Point {
-  const isGuest = isGuestPlace(slot) && slot < WORLD_PLACES;
-  const index = isGuest ? slot : rankOf(worldSeed, slot);
+  const index = isGuestPlace(slot) ? slot : rankOf(worldSeed, slot);
   const cell = homeCells(worldSeed, zone)[index];
   if (cell === undefined) throw new RangeError("océan : zone sans place");
   return cell;

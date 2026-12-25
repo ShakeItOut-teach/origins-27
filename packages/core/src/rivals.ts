@@ -16,7 +16,7 @@ import { offenseAtDeparture } from "./battle-hero";
 import type { DefenseParts } from "./battle-hero";
 import { NO_PATHS, rivalPaths } from "./paths";
 import type { FoePaths } from "./paths";
-import { isGuestPlace } from "./places";
+import { hasOrganism, isGuestPlace } from "./places";
 import { anoxiaAt } from "./events";
 import { combatLossPercent, spared, takeLosses } from "./hunt";
 import {
@@ -224,12 +224,17 @@ export function rivalFace(
   if (slot !== null) {
     const human = humansBySlot(state).get(slot);
     if (human !== undefined) return { hue: human.hue, human: true };
-    if (!isGuestPlace(slot)) {
+    if (hasOrganism(slot)) {
       return { hue: organismHue(state.worldSeed, slot), human: false };
     }
   }
   const rival = visibleRivals(state.worldSeed, state.slot).find((found) => found.id === id);
   return rival === undefined ? null : { hue: rival.hue, human: false };
+}
+
+export function isPlayerId(state: PlayerState, id: string): boolean {
+  const slot = oceanSlot(id);
+  return slot !== null && (isGuestPlace(slot) || humansBySlot(state).has(slot));
 }
 
 /** Le nom d'un organisme, d'après son identifiant ; vide s'il est inconnu. */
@@ -238,7 +243,7 @@ export function rivalName(state: PlayerState, id: string): string {
   if (slot !== null) {
     const human = humansBySlot(state).get(slot);
     if (human !== undefined) return human.name;
-    if (isGuestPlace(slot)) return "";
+    if (!hasOrganism(slot)) return "";
     return organismAt(
       state.worldSeed,
       { slot, x: 0, y: 0, zone: 0, hue: organismHue(state.worldSeed, slot) },

@@ -12,11 +12,11 @@ import {
   zoneAt,
 } from "./index";
 import type { OceanCell, PlayerState } from "./index";
-import { living, seenBy } from "./true-cell.fixture";
+import { rivalFace } from "./rivals";
+import { GUEST_SLOTS, living, seenBy } from "./true-cell.fixture";
 
 const { organisms: ORGANISMS, guests: GUESTS } = BALANCE.world;
 const { nearCells, farCells } = BALANCE.ocean.friend;
-const GUEST_SLOTS = Array.from({ length: GUESTS }, (_, index) => ORGANISMS + index);
 const SEASON = 1_800_000_000_000;
 
 function newborn(slot: number, worldSeed = 27): PlayerState {
@@ -80,6 +80,11 @@ describe("un invité naît près de son ami", () => {
     expect(guestCell(newborn(7), playerCell(friend))).toBeNull();
   });
 
+  it("un numéro hors de l'océan : aucune case choisie, aucun visage", () => {
+    expect(guestCell(newborn(ORGANISMS + GUESTS), playerCell(friend))).toBeNull();
+    expect(rivalFace(seenBy(friend), "o:600")).toBeNull();
+  });
+
   it("dans huit mondes et autour de quarante joueurs, jamais à moins de 25 cases", () => {
     for (const world of [1, 11, 22, 33, 44, 55, 66, 88]) {
       for (let host = 0; host < ORGANISMS; host += 100) {
@@ -94,25 +99,30 @@ describe("un invité naît près de son ami", () => {
   });
 });
 
-describe("la naissance part de la case choisie", () => {
+describe("la naissance choisit la case et s'y installe d'un seul geste", () => {
   const friend = living(4, 0);
-  const chosen = born(503, friend);
 
-  it("libre : il y naît", () => {
-    const state = settleNewborn({ ...seenBy(newborn(503), friend), place: chosen });
-    expect(state.place).toEqual(chosen);
+  it("libre : la case choisie", () => {
+    const state = settleNewborn(seenBy(newborn(503), friend), playerCell(friend));
+    expect(state.place).toEqual(born(503, friend));
   });
 
-  it("prise entre-temps : la case libre la plus proche", () => {
-    const squatter = { ...living(77, 0), place: chosen };
-    const state = settleNewborn({ ...seenBy(newborn(503), friend, squatter), place: chosen });
-    expect(state.place).not.toEqual(chosen);
-    expect(cellDistance(playerCell(state), chosen)).toBe(BALANCE.ocean.move.clearance);
+  it("prise par un autre : une autre case, jamais à moins de 25 cases de l'ami", () => {
+    const wanted = born(503, friend);
+    const home = { x: wanted.x - nearCells, y: wanted.y };
+    const host = { ...friend, place: home };
+    expect(born(503, host)).toEqual(wanted);
+    const squatter = { ...living(77, 0), place: wanted };
+    const state = settleNewborn(seenBy(newborn(503), host, squatter), home);
+    expect(state.place).not.toEqual(wanted);
+    expect(cellDistance(home, playerCell(state))).toBeGreaterThanOrEqual(nearCells);
   });
 
-  it("sans case choisie : sa case habituelle, sans rien écrire", () => {
-    const state = settleNewborn(newborn(503));
-    expect(state.place).toBeNull();
-    expect(playerCell(state)).toEqual(cellIn(27, 503, 0));
+  it("sans ami, ou l'ami déjà monté : sa case habituelle, sans rien écrire", () => {
+    for (const near of [undefined, playerCell(living(4, 1))]) {
+      const state = settleNewborn(newborn(503), near);
+      expect(state.place).toBeNull();
+      expect(playerCell(state)).toEqual(cellIn(27, 503, 0));
+    }
   });
 });

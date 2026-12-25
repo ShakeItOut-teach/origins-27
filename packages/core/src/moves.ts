@@ -220,8 +220,9 @@ function placeOnArrival(state: PlayerState, zone: number, arrival: OceanCell): O
   return arrival.x === usual.x && arrival.y === usual.y ? null : arrival;
 }
 
-export function settleNewborn(state: PlayerState): PlayerState {
-  const arrival = freeFrom(state, playerCell(state));
+export function settleNewborn(state: PlayerState, friend?: OceanCell): PlayerState {
+  const near = friend === undefined ? null : guestCell(state, friend);
+  const arrival = near ?? arrivalIn(state, state.zone);
   return { ...state, place: placeOnArrival(state, state.zone, arrival) };
 }
 
