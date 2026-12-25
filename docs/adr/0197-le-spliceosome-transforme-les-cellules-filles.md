@@ -4,7 +4,8 @@ Date : 2026-12-25 · État : les règles sont **décidées par le propriétaire*
 une proposition de notre part. Branche `spliceosome`, partie de `jonctions-retirees`. Sauvegarde : version 42. Pas de migration
 de la base.
 Change en partie l'ADR 0201 (le niveau 4 des cellules filles et la sortie des eaux demandent un organite de plus). Suit
-l'ADR 0082 (la minute d'« Annuler »), l'ADR 0096 (la file de cinq lots) et l'ADR 0200 (aucun jour attendu).
+l'ADR 0082 (la minute d'« Annuler »), l'ADR 0096 (la file de cinq lots), l'ADR 0196 (la page du Centrosome) et l'ADR 0200 (aucun
+jour attendu).
 
 **Trois contrôles de la saison et un du tournoi restent rouges** : voir « Équilibre ». Aucun seuil n'a bougé.
 
@@ -78,10 +79,41 @@ Enfermer ses troupes les met à l'abri. C'est permis, et ça se paie :
 - `SAVE_VERSION` 42 : `splicing` vide et un Spliceosome au niveau 0. Les parties en version 36, 40 et 41 s'ouvrent et gardent tout.
 - Un site resté ouvert pendant la mise en ligne (C-16) ne sait pas lire la version 42 : il s'arrête et propose de recharger (R-06),
   comme pour la version 41.
-- L'organite est sur la cellule, à gauche du Centrosome, et s'améliore comme les autres. **Son écran n'est pas fait** : il vient
-  ensuite, sur la même branche. Sa gravure est provisoire, tirée du dessin de la planche.
+- L'organite est sur la cellule, à gauche du Centrosome, et s'améliore comme les autres. Son écran est décrit plus bas.
+- Sa gravure (`organites/organite-spliceosome.webp`, 192 px, 14 Ko) remplace la provisoire : des lobes de protéines autour d'une
+  ouverture, traversée par un brin qui ressort en boucle. Encre, hachures, pointillé et lavis rosé sont ceux des onze autres.
 - Le cercle de la cellule d'une saison fermée a une place de plus : il part plus près du bas et grandit d'un centième, pour qu'aucune
   étiquette n'en touche une autre à 320 px.
+
+## L'écran
+
+La planche acceptée est la proposition 1, « la grande troupe », comme au Centrosome. La page réemploie ses morceaux : la rangée des
+rôles et des niveaux (`ArmyPicker`), le curseur, le prix et le bouton du bas (`useTray`, `TrayParts`), la file (`LotQueue`), l'aide
+(`HelpPage`). Elle est chargée à la demande, à part de celle du Centrosome.
+
+- **La scène** : la cellule fille de départ, petite, une flèche au trait, celle qu'elle devient, en grand. Leur niveau sous leur
+  nom, puis l'attaque et la défense avant et après, en vert quand elles montent.
+- **Les rangées** ne montrent que ce qui peut monter, et ne comptent que les cellules libres. Une rangée d'un seul niveau ne
+  s'affiche pas.
+- **« Lvl max »** est à la place du « +1 » du Centrosome. Éteint, on monte d'un niveau ; choisi, on vise le plus haut niveau
+  recherché. Il n'existe pas tant qu'un seul pas est possible. Aucun bouton n'ajoute une cellule à la fois.
+- **Le nombre proposé** est tout ce qui est libre, sans dépasser 90 % des réserves. Au clavier, on peut aller jusqu'à tout le payable.
+- **Le prix, l'entretien en plus et la durée** sont ceux du lot entier. Un prix à virgule s'affiche arrondi au-dessus.
+- **Un refus prend la place du curseur et montre le chemin** : ce qui manque et où le trouver ; « Toutes se transforment déjà », vers
+  la file ; « Aucune à la maison », vers le Centrosome ; « Toutes sont en route », vers la carte ; la file pleine, sous « Annuler ».
+- **« Annuler » marque juste son mot**, toujours là tant qu'un lot existe. Ni la page ni son « ? » ne parlent de la moitié rendue. Deux
+  touchers en moins de 0,4 s n'annulent qu'un lot.
+- **Les enfermées se voient** avec le pictogramme du Spliceosome et leur nombre : au Spliceosome, au Centrosome (la troupe, son
+  niveau, le total derrière le « ? ») et dans la fiche d'envoi. Si toutes le sont, l'envoi dit quand la première est prête. Le
+  cadenas n'est pas repris : il veut déjà dire « niveau fermé » (G-04).
+
+**Choix de Claude, à confirmer :**
+
+14. **« Transformer » dans la page du Centrosome**, sous la troupe choisie quand elle peut monter, ouvre le Spliceosome sur elle. Il ne
+    se montre que si l'écran a la place : pas sur un téléphone de 320 px, où rien ne doit bouger.
+15. **La page s'ouvre toujours sur « un niveau »**, jamais sur « Lvl max », qui coûte plus cher.
+16. **La dernière cellule fille transformée** se retrouve choisie à la prochaine ouverture, s'il en reste de libres.
+17. **La ligne de la file commence par le lot qu'« Annuler » retire**, comme au Centrosome.
 
 ## Équilibre
 
@@ -125,6 +157,10 @@ rapide, un bâtiment 25 % plus cher. Aucun ne rend tout vert ; les dates bougent
 À chaque envoi réussi : `spliceNext` ou `spliceFar` (un niveau, ou plusieurs d'un coup), et `spliceCells` ou `spliceFarCells`, le nombre
 de cellules. Le compteur s'arrête à 1 000 cellules par envoi ; la limite habituelle de 100 aurait caché les gros lots. Cela dira si le
 bâtiment sert, et si « Lvl max » vaut sa place.
+
+À l'écran, six gestes de plus : `spliceTroop` (une cellule fille choisie), `spliceTopOn` (« Lvl max » choisi), `splicesOpen` (la file
+dépliée), `spliceUndo` (un lot annulé, à part des autres « Annuler »), `spliceFromNursery` (le chemin depuis le Centrosome) et
+`foldHelpSpliceosome` (le « ? »).
 
 ## Comment jouent les robots
 

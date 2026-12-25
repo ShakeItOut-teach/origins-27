@@ -208,6 +208,13 @@ descend quand la tête dit une raison ou qu'un chantier avance (accepté par le 
 téléphone ouvert, le panneau se pose dessus. Les totaux de l'armée sont derrière le « ? », qui dit
 aussi la vitesse des naissances (ADR 0188) et ce que veut dire chaque signe.
 
+**Le Spliceosome** (ADR 0197) est la même page, avec deux cellules filles dans l'eau : celle de départ,
+petite et immobile, une flèche au trait en vert-de-gris, et celle qu'elle devient, en grand, qui nage. Sous
+chaque nom, l'étiquette de son niveau ; puis l'attaque et la défense, avant et après, en vert quand elles
+montent. À la place du « +1 », « Lvl max » se choisit et reste choisi : contour et texte à l'accent. La file
+garde toujours « Annuler ». Des cellules enfermées se disent partout par le pictogramme du Spliceosome et
+leur nombre, en texte secondaire, jamais par le cadenas (G-04).
+
 **Le curseur d'un nombre** (`ui/SliderTrack.tsx`) : une piste de 4 px, pleine en blanc jusqu'au
 pouce, un pouce rond et blanc de 28 px (24 sur une ligne) dans une bande de 44 px au moins. Glisser vers
 le haut ou le bas fait défiler la page. À côté, le même nombre se tape (`ui/TroopSlider.tsx`), ou « Max »
@@ -289,8 +296,8 @@ plancton de tout l'écran, et la bête passe derrière sa carte. Jamais de confe
 rayons ni d'éclat.
 
 **Un pictogramme dit ce que fait la chose**, pour qu'on le retienne (demande du propriétaire,
-26/11/2026). Il ne montre pas l'organite tel qu'il est, mais son rôle. Les quatorze organites
-(ADR 0104), avec leur nom en mots simples ; le mode science change certains noms (Centrosome,
+26/11/2026). Il ne montre pas l'organite tel qu'il est, mais son rôle. Les quinze organites
+(ADR 0104 et 0197), avec leur nom en mots simples ; le mode science change certains noms (Centrosome,
 Réticulum lisse, Réticulum rugueux…), jamais le dessin. L'Emballeur, l'Estomac et les Jonctions ne sont plus dans le
 jeu (ADR 0135 et 0201) ; leur dessin reste ici, personne d'autre ne le prend (G-04) :
 
@@ -310,6 +317,7 @@ jeu (ADR 0135 et 0201) ; leur dessin reste ici, personne d'autre ne le prend (G-
 | Réticulum   | accède aux cellules filles plus puissantes, accélère les évolutions | la loupe sur ses replis                                     |
 | Symbiosome  | loge les héros                                                      | la poche où ils logent, et l'hôte qui y nage                |
 | Jonctions   | changent de bannière, renforcent les dons                           | deux cellules voisines, les canaux où passent leurs dons    |
+| Spliceosome | transforme les cellules filles en plus puissantes                   | une petite cellule, la grande qui en sort, deux chevrons    |
 
 Règles : ces pictogrammes sont gravés comme les icônes des boutons (ci-dessous), sur la même
 grille de 48 points (`packages/client/src/game/glyphsOrganelles.ts`) ; l’hexagone du sucre y est
@@ -663,7 +671,7 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   dans une liste, 20 px dans un texte (ADR 0107) ; en route sur la carte, 29 px (film A, choisi par le
   propriétaire le 24/12/2026, ADR 0181) ; au Centrosome, 40 px dans la case de son
   rôle, 24 px sous 360 px de large ou quand une cinquième case s'ajoute, et la grande troupe prend presque toute la place entre la tête et
-  les rôles (la moitié de la largeur, 220 px au plus, ADR 0196) ; dans une armée où combat un APEX, deux fois
+  les rôles (la moitié de la largeur, 220 px au plus, ADR 0196), ou les trois cinquièmes au Spliceosome (ADR 0197) ; dans une armée où combat un APEX, deux fois
   moins : 16, 12 et 10 px (ADR 0116). L'APEX en unité prend les tailles d'une cellule fille. La
   gravure d'un organite sur la lame prend un sixième du petit côté de la plaque (ADR 0182), 96 px au
   plus, et 40 px dans la rangée sous la lame (ADR 0179). Sur la carte et
@@ -684,7 +692,7 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   `--rank-5` ; choix 9A, 17A, 18A, ADR 0107). La même étiquette partout ; dans un texte, à 20 px,
   elle se tait. Quatre exceptions, et le Centrosome, où
   le niveau se lit en entier (« Niv. 5 ») dans la rangée des niveaux, pas au coin de la grande troupe
-  ni des rôles (ADR 0196). Sur la carte, une cellule fille en route ne porte pas son niveau
+  ni des rôles (ADR 0196), comme au Spliceosome, où il est aussi sous chaque nom (ADR 0197). Sur la carte, une cellule fille en route ne porte pas son niveau
   (propriétaire, 24/12/2026 : « On retire, ça m'a perturbé aussi », ADR 0181). À côté d'une cellule fille réduite (une armée où marche un APEX,
   ADR 0116), l'étiquette se pose à côté d'elle, pas au coin, pour ne pas la couvrir (accord du
   propriétaire : « Oui, à côté »). Sur la lame, pendant le chantier d'un organite, le minuteur prend
@@ -775,7 +783,7 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
 - **G-13 — Jamais un bouton éteint muet.** Un bouton éteint dit, juste dessous, ce qui manque et où
   le trouver (règle F-03). Au Centrosome, rien ne bouge (propriétaire,
   23/12/2026 : « Okay pardon, B pour qu'il ne bouge », ADR 0163) ; pour cela, ce qui manque se dit
-  juste au-dessus du bouton, à la place du curseur (lecture de Claude, ADR 0163) ; le panneau des dons de
+  juste au-dessus du bouton, à la place du curseur (lecture de Claude, ADR 0163), au Spliceosome aussi (ADR 0197) ; le panneau des dons de
   l'alliance fait de même (choix de Claude, à confirmer, ADR 0203). Le bouton de niveau le dit
   sur lui-même, l'explication longue juste dessous (ADR 0195). —
   _Gardien._
