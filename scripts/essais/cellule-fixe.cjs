@@ -4,7 +4,7 @@
 // l'appareil (`?vitesse=60`, jamais la vraie partie), force un palier, puis mesure.
 //
 // Lancer : un serveur du jeu qui tourne (`pnpm dev`), puis
-//   node scripts/essais/cellule-fixe.cjs [adresse] [dossier des captures] [cas]
+//   node scripts/essais/cellule-fixe.cjs [adresse] [dossier des captures]
 // L'adresse par défaut est http://127.0.0.1:5173. Sort en erreur si un cas échoue.
 //
 // Chaque cas vérifie, sur la Cellule :
@@ -72,8 +72,7 @@ const CASES = [
     ),
   ),
   ...ROWS.map((size) => [size, 9, "rangee"]),
-].filter((one) => one.join("-").includes(process.argv[4] ?? ""));
-if (CASES.length === 0) throw new Error(`Aucun cas ne contient « ${process.argv[4] ?? ""} ».`);
+];
 
 /** La boîte de la lame à l'écran, ou null si elle n'y est pas. */
 const slideBox = `(() => {
