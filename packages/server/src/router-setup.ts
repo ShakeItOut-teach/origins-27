@@ -107,18 +107,9 @@ function answerThePast(db: FakeDb) {
   return { seasons, plates, noSeason };
 }
 
-/** Une fausse base qui se comporte comme la vraie pour une partie : versions, ordres, places. */
-export function setup() {
-  const db = createFakeDb();
-  const time = { now: NOW };
-  const logs: unknown[] = [];
-  const waiting: Promise<unknown>[] = [];
+function answerGames(db: FakeDb) {
   const states = new Map<string, { etat: unknown; version: number }>();
   const outcomes = new Map<string, unknown>();
-  let slots = 0;
-  const past = answerThePast(db);
-  /** Le monde de chaque joueur, tel que la base le dit ; le monde 1 par défaut. */
-  const worlds = new Map<string, number>();
 
   db.table("etats_joueur", ({ joueur }) => {
     const wanted: readonly unknown[] = Array.isArray(joueur) ? joueur : [];
@@ -133,8 +124,6 @@ export function setup() {
     const found = outcomes.get(`${String(f.joueur)}/${String(f.id)}`);
     return { data: found === undefined ? null : { resultat: found }, error: null };
   });
-  db.answer("prendre_place", () => slots++);
-  db.answer("accueillir_joueur", () => ({ place: slots++, naissance: null, hote: null }));
   const write = (a: Readonly<Record<string, unknown>>): boolean => {
     const player = String(a.p_joueur);
     const current = states.get(player)?.version ?? 0;
@@ -148,6 +137,23 @@ export function setup() {
     return true;
   };
   db.answer("enregistrer", write);
+  return { states, write };
+}
+
+/** Une fausse base qui se comporte comme la vraie pour une partie : versions, ordres, places. */
+export function setup() {
+  const db = createFakeDb();
+  const time = { now: NOW };
+  const logs: unknown[] = [];
+  const waiting: Promise<unknown>[] = [];
+  const { states, write } = answerGames(db);
+  let slots = 0;
+  const past = answerThePast(db);
+  /** Le monde de chaque joueur, tel que la base le dit ; le monde 1 par défaut. */
+  const worlds = new Map<string, number>();
+
+  db.answer("prendre_place", () => slots++);
+  db.answer("accueillir_joueur", () => ({ place: slots++, naissance: null, hote: null }));
   answerTheRest(db, worlds);
 
   const auth = createFakeAuth(db.calls, {
