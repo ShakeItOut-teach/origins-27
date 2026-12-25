@@ -242,6 +242,7 @@
 }
 
 .hero-card {
+  position: relative;
   display: grid;
   gap: var(--space-1);
   justify-items: center;

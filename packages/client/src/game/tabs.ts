@@ -7,6 +7,7 @@ import { researchParts } from "./research";
 import type { ResearchPart } from "./research";
 import { fillText, translate } from "./text";
 import type { Lang } from "./text";
+import { starsReady } from "./starPurse";
 import { isVisible } from "./unlock";
 
 export const TABS = ["cell", "evolve", "map", "stories", "season", "alliance"] as const;
@@ -267,7 +268,7 @@ export function rubricsWaiting(facts: WaitingFacts): Partial<Record<Rubric, Wait
   const found: Partial<Record<Rubric, Waiting>> = {};
   if (facts.mutationReady) found.genes = { count: 1, tone: "reward" };
   // Les coffres de héros à ouvrir et les tâches du jour à prendre (ADR 0139).
-  const chests = facts.chestsReady + facts.state.heroes.chests;
+  const chests = facts.chestsReady + facts.state.heroes.chests + starsReady(facts.state);
   if (isVisible("heroes", facts.state.tier) && chests > 0) {
     found.chests = { count: chests, tone: "reward" };
   }

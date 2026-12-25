@@ -1,0 +1,97 @@
+import { payableStars, starUpCost, starsInOrder } from "@o27/core";
+import type { PlayerState, StarCost } from "@o27/core";
+import { starUpRefusal } from "@o27/core/hero-page";
+import { HERO_IDS, HERO_SLOTS } from "@o27/data";
+import type { HeroId } from "@o27/data";
+import { starGauges } from "./heroGrowthFacts";
+import type { GaugeFact } from "./heroGrowthFacts";
+import { cellsFact } from "./heroPurse";
+import { heroName } from "./heroView";
+import { countOf, fillText, formatCount, formatShortCount, pluralForm, translate } from "./text";
+import type { Lang } from "./text";
+import { isVisible } from "./unlock";
+
+export interface NearStar {
+  readonly hero: HeroId;
+  readonly cells: { readonly now: number; readonly max: number } | null;
+}
+
+export interface PurseFace {
+  readonly label: string;
+  readonly amber: string;
+  readonly amberMax: string | null;
+  readonly stars: number;
+  readonly near: NearStar | null;
+}
+
+export interface StarRow {
+  readonly hero: HeroId;
+  readonly ready: boolean;
+  readonly gauges: readonly GaugeFact[];
+}
+
+export function starReady(state: PlayerState, hero: HeroId): boolean {
+  return isVisible("heroGrowth", state.tier) && starUpRefusal(state.heroes, hero) === null;
+}
+
+export function starReadyAway(state: PlayerState): boolean {
+  const placed = HERO_SLOTS.map((slot) => state.heroes[slot]);
+  return HERO_IDS.some((hero) => !placed.includes(hero) && starReady(state, hero));
+}
+
+function amberHeld(lang: Lang, amber: number, max: number | null): string {
+  const n = max === null ? formatCount(amber, lang) : countOf(lang, amber, max);
+  return fillText(translate(lang, "purse.amber"), { n });
+}
+
+function nearFace(state: PlayerState, lang: Lang, hero: HeroId, cost: StarCost): PurseFace {
+  const { cells, amber } = state.heroes;
+  const full = cells[hero] >= cost.cells;
+  const near = fillText(translate(lang, "purse.near"), {
+    name: heroName(lang, hero),
+    cells: cellsFact(lang, cells[hero], cost.cells).label,
+  });
+  return {
+    label: fillText(translate(lang, "purse.both"), {
+      a: amberHeld(lang, amber, full ? cost.amber : null),
+      b: near,
+    }),
+    amber: formatShortCount(amber, lang),
+    amberMax: full ? formatCount(cost.amber, lang) : null,
+    stars: 0,
+    near: { hero, cells: full ? null : { now: cells[hero], max: cost.cells } },
+  };
+}
+
+export function purseFace(state: PlayerState, lang: Lang): PurseFace {
+  const { heroes } = state;
+  const stars = payableStars(heroes);
+  const [hero] = starsInOrder(heroes);
+  const owned = hero === undefined ? undefined : heroes.owned[hero];
+  const cost = hero === undefined || owned === undefined ? null : starUpCost(hero, owned);
+  if (stars === 0 && hero !== undefined && cost !== null) return nearFace(state, lang, hero, cost);
+  const held = amberHeld(lang, heroes.amber, null);
+  const many = fillText(translate(lang, `purse.stars.${pluralForm(stars, lang)}`), { n: stars });
+  return {
+    label: stars === 0 ? held : fillText(translate(lang, "purse.both"), { a: held, b: many }),
+    amber: formatShortCount(heroes.amber, lang),
+    amberMax: null,
+    stars,
+    near: null,
+  };
+}
+
+export function starRows(state: PlayerState, lang: Lang): readonly StarRow[] {
+  const { heroes } = state;
+  const next = starsInOrder(heroes);
+  const done = HERO_IDS.filter((hero) => heroes.owned[hero] !== undefined && !next.includes(hero));
+  return [...next, ...done].map((hero) => {
+    const owned = heroes.owned[hero];
+    const cost = owned === undefined ? null : starUpCost(hero, owned);
+    return {
+      hero,
+      ready: starReady(state, hero),
+      gauges: cost === null ? [] : starGauges(lang, heroes, hero, cost),
+    };
+  });
+}

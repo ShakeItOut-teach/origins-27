@@ -9,6 +9,7 @@ import type { Lang } from "../game/text";
 import { FactGlyph, FactView } from "./FactView";
 import { HeroGauge } from "./HeroGauge";
 import { LineIcon } from "./LineIcon";
+import { WaitBadge } from "./WaitBadge";
 
 interface Props {
   readonly state: PlayerState;
@@ -61,6 +62,11 @@ export function HeroStarUp(props: Props) {
       >
         <LineIcon name="star" size={20} />
         {t("hero.starUp")}
+        <WaitBadge
+          waiting={short ? undefined : { count: 1, tone: "reward" }}
+          on="button"
+          testId="star-dot"
+        />
       </button>
       {short && (
         <div className="hero-star-short" data-testid="hero-star-short">

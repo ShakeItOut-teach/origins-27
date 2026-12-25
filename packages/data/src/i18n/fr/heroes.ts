@@ -143,4 +143,12 @@ export const frHeroes = {
   "legend.slotOffense": "Attaque\u00a0: la place offensive, et ce qu’elle ajoute",
   "legend.slotDefense": "Défense\u00a0: la place défensive, et ce qu’elle ajoute",
   "legend.heroesFound": "Héros",
+  "purse.title": "Étoiles des héros",
+  "purse.amber": "Ambre\u00a0: {n}",
+  "purse.stars.one": "{n} étoile à ajouter",
+  "purse.stars.other": "{n} étoiles à ajouter",
+  "purse.near": "Le plus proche\u00a0: {name}, {cells}",
+  "purse.both": "{a}. {b}.",
+  "purse.none": "Aucun héros pour l’instant. Ils viennent des coffres.",
+  "purse.ready": "Une étoile à ajouter",
 } as const;
