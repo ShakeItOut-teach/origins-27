@@ -123,5 +123,6 @@ Ce que cela change à la preuve, sans détour :
   attaquable par le très présent ; sa défense baisse au jour 3 (140 au lieu de 197) et se rattrape au jour 5.
 - **Les niveaux 3 et 4 gardent un jour de fait**, par leurs organites : la Paroi (jour 2) pour le niveau 3, les Récepteurs (jour 2)
   et les Jonctions (jour 9) pour le niveau 4. Rien ne change là.
-- Avec un robot qui se sert de la recherche militaire, un ou deux seuils cassent, avant comme après ce changement : les robots
-  du dépôt ne s'en servent pas, et aucune fourchette ne la mesure.
+- Avec un robot qui se sert de la recherche militaire, deux seuils cassent, avec l'ancienne règle comme avec le niveau 2 au
+  palier 5 (journal) ; ce n'est pas mesuré au palier 4. Les robots du dépôt ne s'en servent pas, et aucune fourchette ne la
+  mesure.
