@@ -2,7 +2,6 @@ import { BALANCE, SEASON_DAYS } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import {
   FILM_FILES,
-  FILM_LAST_MOMENT,
   FILM_STEPS,
   FILM_TITLES,
   filmFit,
@@ -29,8 +28,15 @@ const { createHash } = node.getBuiltinModule("node:crypto") as {
   };
 };
 const PUBLIC = new URL("../../public/", import.meta.url);
-const FILM_SECONDS = 63.6;
 const LANGS = ["fr", "en"] as const;
+
+function filmSeconds(): number {
+  const bytes = readFileSync(new URL(`.${FILM_FILES.film}`, PUBLIC));
+  const at = String.fromCharCode(...bytes.slice(0, 128)).indexOf("mvhd");
+  const view = new DataView(bytes.buffer, bytes.byteOffset);
+  return view.getUint32(at + 20) / view.getUint32(at + 16);
+}
+
 const moments = [...FILM_STEPS, ...FILM_TITLES];
 
 describe("les fichiers du film (ADR 0184)", () => {
@@ -65,7 +71,7 @@ describe("les textes du film et leurs instants", () => {
       expect(to - from).toBeGreaterThan(2.5);
       end = to;
     }
-    expect(end).toBeLessThan(FILM_SECONDS);
+    expect(end).toBeLessThan(filmSeconds());
   });
 
   it("chaque instant trouve son texte ; entre deux, rien", () => {
@@ -75,7 +81,7 @@ describe("les textes du film et leurs instants", () => {
       expect(filmMomentAt(to - 0.01)).toBe(index);
       expect(filmMomentAt(to)).toBeNull();
     });
-    expect(filmMomentAt(FILM_LAST_MOMENT === moments.length - 1 ? 63.3 : 0)).toBeNull();
+    expect(filmMomentAt(filmSeconds())).toBeNull();
   });
 
   it.each(LANGS)("en %s, chaque ligne d'un gros titre a sa taille", (lang) => {
