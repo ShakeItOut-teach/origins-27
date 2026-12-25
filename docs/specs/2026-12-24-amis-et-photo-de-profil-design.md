@@ -307,12 +307,12 @@ premières servent, le reste est vide. Mesuré sur huit graines, et la 4e zone s
 - Autour d'un joueur, 28 ou 29 de ces cases sont à la bonne distance le plus souvent (14 au moins). Même si un seul
   joueur remplit les dix places, 95 % de ses invités y tombent.
 - Une case où un joueur s'est déplacé est sautée (`hasRoom`, `core/src/moves.ts:64-71`).
-- **`settleNewborn` est à adapter** (`core/src/moves.ts:202-204`, appelée par `loadOrCreate`, `server/src/service.ts:137`).
-  Depuis l'ADR 0189, toute naissance écrit `place` en partant de la case habituelle : elle effacerait la case choisie près
-  de l'ami. Elle partira de la case choisie quand il y en a une, avec la même règle : libre, sinon la plus proche.
+- **`settleNewborn`** (`core/src/moves.ts`, appelée par `loadOrCreate`, `server/src/service.ts`) reçoit la case de l'ami,
+  choisit celle de l'invité (`guestCell`) et l'y installe d'un seul geste : prise par un autre joueur, il a la suivante,
+  jamais à moins de 25. Sans ami, elle part de la case habituelle (ADR 0189). La branche 6 lui donnera cette case.
 - De même pour une place ordinaire (5.3) : le moteur met après les autres celles dont la case est prise. Sinon l'arrivée se
   décalerait, de dix cases au plus, et l'ami pourrait tomber à moins de 25.
-- **Dans la quatrième zone**, `homeCells` (`ocean.ts:158-169`) donne déjà une case à chacune des 500 places. On l'allonge à 510. Essai avec le vrai code, 1 500 mondes : les 500 premières ne bougent pas, les dix autres sont à 2 cases de la
+- **Dans la quatrième zone**, `homeCells` (`core/src/ocean.ts`) donne une case à chacune des 510 places. Essai avec le vrai code, 1 500 mondes : les 500 premières ne bougent pas, les dix autres sont à 2 cases de la
   case qu'elles auraient partagée, jamais à moins de 2 cases d'une autre. C'est un calcul de la graine seule : rien à
   chercher, rien à écrire.
 - La case est rangée dans `place`, qui existe déjà dans la partie et que la vitrine montre

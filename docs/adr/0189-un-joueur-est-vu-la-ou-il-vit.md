@@ -137,5 +137,4 @@ Pas de mesure d'usage nouvelle (C-17) : aucune mécanique n'arrive.
   monter est encore vu où il était. Comme avant pour les déplacements.
 - **L'aide passive et la bannière d'office** lisent la bannière de l'organisme simulé de la place, pas celle du joueur
   qui la tient. Défaut d'avant, à part : il change des résultats de combat et demande sa décision.
-- **Les dix places d'invités** (branche `places-invitees`) ne sont pas commencées. `homeCells` s'arrête au compte
-  de `BALANCE.world.organisms` : il suffira de l'allonger, les 500 premières ne bougeront pas.
+- **Les dix places d'invités** : construites depuis (ADR 0192).

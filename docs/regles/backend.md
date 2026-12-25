@@ -150,10 +150,10 @@ numéros 500 à 509, lues dans `data` aussi : elles ne vont qu'à des amis invit
 n'en donne jamais (ADR 0192). Le coût d'une requête dépend de ce monde, jamais du nombre de mondes.
 
 - **Pourquoi :** c'est ce qui permet d'ajouter des joueurs en ajoutant des mondes.
-- **Contrôle :** Machine (`supabase/tests/acces.sql`, section 8 bis : 501 appels à
-  `prendre_place`, les 500 premiers au monde 1, le 501e dans un deuxième monde ; deux joueurs
-  jamais à la même place d'un monde, une place tenue est sautée ; les mêmes 501 appels dans un
-  monde qui a ses dix invités ; `lire_foule_du_monde` bornée, à 510 avec eux, et d'un seul monde ;
+- **Contrôle :** Machine (`supabase/tests/acces.sql`, les deux essais « ECHEC : le joueur n° 501 » et
+  « ECHEC : dix invités changent où va le 501e joueur » : 501 appels à `prendre_place`, les 500
+  premiers au monde 1, le 501e dans un deuxième monde ; deux joueurs jamais à la même place d'un
+  monde, une place tenue est sautée ; les mêmes 501 appels dans un monde qui a ses dix invités ; `lire_foule_du_monde` bornée, à 510 avec eux, et d'un seul monde ;
   rien ne passe d'un monde à l'autre ; `packages/server/src/router.test.ts` : la foule gardée en mémoire par
   monde ; `packages/core/src/guest-places.test.ts` : dix invités ne déplacent personne ; ADR 0022,
   ADR 0192) ; Gardien (une fonction nouvelle entre joueurs reste dans son monde).
