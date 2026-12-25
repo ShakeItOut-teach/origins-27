@@ -22,7 +22,10 @@ vi.mock("react", async (original) => {
 
 const nothing = (): void => undefined;
 const STATS = { players: 3 };
-const VIEW = { reports: [], accounts: [], waiting: 0 };
+const VIEW = {
+  signalements: [{ id: 7, sorte: "meme_ip", creeLe: 0, comptes: [] }],
+  marquesDuJour: 1,
+};
 
 function community(guard: boolean) {
   const asked: unknown[] = [];
@@ -35,12 +38,6 @@ function community(guard: boolean) {
   };
   return { service: service as unknown as Community, asked };
 }
-
-vi.mock("../game/cheat", async (original) => ({
-  ...(await original<object>()),
-  cheatViewOf: (found: unknown) => (typeof found === "string" ? null : found),
-  cheatWaiting: () => undefined,
-}));
 
 type Props = ComponentProps<typeof SettingsTab>;
 
@@ -64,11 +61,9 @@ function open(change: Partial<Props> = {}) {
   const live = mountLive(SettingsTab, base);
   const menu = (): ReactElement<ComponentProps<typeof SettingsMenu>> | undefined =>
     walk(live.tree()).find((node) => node.type === SettingsMenu) as never;
+  const html = (): string => renderToStaticMarkup(menu() as ReactNode);
   const entries = (): string[] => {
-    const shown = menu();
-    if (shown === undefined) return [];
-    const html = renderToStaticMarkup(shown as ReactNode);
-    return [...html.matchAll(/data-testid="menu-([a-z]+)"/g)].map(([, id]) => id ?? "");
+    return [...html().matchAll(/data-testid="menu-([a-z]+)"/g)].map(([, id]) => id ?? "");
   };
   const press = (target: AccountPanel): void => {
     const shown = menu();
@@ -101,12 +96,12 @@ function open(change: Partial<Props> = {}) {
       .some((node) => node.type === component);
   const props = (component: unknown) =>
     walk(live.tree()).find((node) => node.type === component)?.props as { shown?: boolean };
-  return { live, entries, press, back, has, props, panel: () => panel };
+  return { live, html, entries, press, back, has, props, panel: () => panel };
 }
 
 const settle = () => new Promise((done) => setTimeout(done, 0));
 
-describe("Réglages : tout l'ancien menu y est (ADR 0191)", () => {
+describe("Réglages : tout l'ancien menu y est", () => {
   it("un joueur ordinaire garde ses entrées, sans statistiques ni triche", async () => {
     const tab = open({ community: community(false).service, onWords: nothing });
     await settle();
@@ -145,6 +140,13 @@ describe("Réglages : tout l'ancien menu y est (ADR 0191)", () => {
     tab.press("stats");
     expect(tab.has(StatsPanel)).toBe(true);
     expect(asked).toEqual([{}]);
+  });
+
+  it("l'entrée Triche compte ce qui reste à regarder", async () => {
+    const tab = open({ community: community(true).service });
+    await settle();
+    expect(tab.html()).toMatch(/data-testid="menu-cheat-count"[^>]*>1</);
+    expect(tab.html()).toMatch(/data-testid="menu-cheat" aria-label="Triche, 1 à regarder"/);
   });
 
   it("chaque entrée ouvre son écran, et « Retour » ramène au menu", async () => {
