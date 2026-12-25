@@ -93,10 +93,10 @@ venir qui a son propre chantier : rien à l'écran ne l'annonce ni ne lui garde 
 9. **Rien ne bouge** (son choix de B) : les rôles, les niveaux, la file, le panneau et ses boutons
    gardent leur place pour toutes les troupes et dans tous les états (à 320 px, sous une longue raison ou
    un chantier, la vue du haut défile : voir plus bas) ; la place de la file est gardée même quand rien
-   ne naît. La grande troupe garde la sienne d'une troupe à l'autre
-   et d'une naissance à l'autre. Elle ne descend que dans deux cas, à toutes les tailles : la tête dit la raison d'un bouton
-   de niveau éteint (ADR 0195), ou un chantier du Centrosome avance ; de 29 à 40 px à 375 × 812. Cette
-   exception est un choix de Claude, à confirmer par le propriétaire.
+   ne naît. La grande troupe garde la sienne d'une troupe à l'autre et d'une naissance à l'autre. Elle
+   ne descend que dans deux cas, à toutes les tailles : la tête dit la raison d'un bouton de niveau
+   éteint (ADR 0195), ou un chantier du Centrosome avance ; de 29 à 40 px à 375 × 812. Cette exception
+   est un choix de Claude, à confirmer par le propriétaire.
 
 ## Choix de Claude, à confirmer
 
@@ -108,7 +108,6 @@ venir qui a son propre chantier : rien à l'écran ne l'annonce ni ne lui garde 
   rôles, où l'ADR 0107 (point 2) le mettait. Tant qu'un seul niveau existe, il ne se dit pas.
 - **Un rôle encore fermé se montre** : au palier 8, avant la recherche du niveau 2, le Transport a déjà sa
   case, grise, sous un cadenas. Les quatre rôles gardent ainsi leur place, et on voit ce qui attend.
-
 - **« +1 » est un petit bouton à gauche de « Naître »** : il en fait naître une seule, tout de suite,
   sans changer le nombre réglé ; deux touchers font deux ordres (ADR 0096). La planche ne le dessinait
   pas.
