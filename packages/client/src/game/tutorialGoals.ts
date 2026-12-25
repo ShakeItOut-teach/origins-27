@@ -5,7 +5,7 @@
  * demande jamais de bâtir ce qui est déjà bâti ou en chantier. Et un geste qui ne mène pas au
  * but (le bouton d'une autre fiche) ne le valide pas. Aucune règle ici : on lit l'état.
  */
-import { firstSortie, rankResearchOffer } from "@o27/core";
+import { applyOrder, firstSortie } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { HEROES } from "@o27/data";
 import type { OrganelleId, TutorialId } from "@o27/data";
@@ -60,5 +60,9 @@ export function tutorialGoal(id: TutorialId, state: PlayerState): boolean | null
 }
 
 export function tutorialTimely(id: TutorialId, state: PlayerState): boolean {
-  return id !== "RankTwo" || rankResearchOffer(state).missing.length === 0;
+  return (
+    id !== "RankTwo" ||
+    tutorialGoal(id, state) === true ||
+    applyOrder(state, { type: "researchRank" }, state.now).ok
+  );
 }
