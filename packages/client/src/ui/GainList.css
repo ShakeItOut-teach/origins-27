@@ -1,0 +1,39 @@
+.legend-list.gains {
+  margin-bottom: var(--space-4);
+}
+
+.legend-list.gains li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+}
+
+.gains .legend-icon {
+  flex: 0 0 var(--space-6);
+}
+
+.gain-text {
+  flex: 1 1 33%;
+}
+
+.gain-value {
+  flex: none;
+  flex-wrap: nowrap;
+  gap: var(--space-2);
+  margin-left: auto;
+  color: var(--text);
+}
+
+.troops-scroll .legend-list.gains {
+  margin-block: var(--space-2) var(--space-3);
+  font-size: var(--font-size-2);
+  line-height: 1.35;
+}
+
+.troops-scroll .legend-list.gains li {
+  column-gap: var(--space-2);
+}
+
+.troops-scroll .gains .legend-icon {
+  color: inherit;
+}

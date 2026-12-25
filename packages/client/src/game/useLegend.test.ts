@@ -1,9 +1,16 @@
 import type { Gesture } from "@o27/data";
+import type * as React from "react";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { mountLive } from "./liveHooks.fixture";
 import { legendHandlers, useLegend } from "./useLegend";
 import type { LegendWays } from "./useLegend";
+
+vi.mock("react", async (original) => {
+  const real = await original<typeof React>();
+  return { ...real, ...(await import("./liveHooks.fixture")).liveHooks({ ...real }) };
+});
 
 /** Une légende d'essai : ce qu'elle a fait, compté. */
 function harness(open: boolean, gesture?: Gesture) {
@@ -81,5 +88,22 @@ describe("la légende du « ? » (ADR 0146, G-60)", () => {
     renderToStaticMarkup(createElement(Probe));
     expect(seen.open).toBe(false);
     expect(seen.id).not.toBe("");
+  });
+
+  it("changer de fiche referme le « ? »", () => {
+    const sheet = mountLive(
+      (props: { readonly subject: string }) => useLegend(GESTURE, props.subject),
+      { subject: "nucleus" },
+    );
+    const legend = () => sheet.tree() as ReturnType<typeof useLegend>;
+    legend().toggle();
+    sheet.set({ subject: "nucleus" });
+    expect(legend().open).toBe(true);
+    sheet.set({ subject: "nursery" });
+    expect(legend().open).toBe(false);
+    sheet.set({ subject: "nucleus" });
+    expect(legend().open).toBe(false);
+    legend().toggle();
+    expect(legend().open).toBe(true);
   });
 });

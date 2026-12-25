@@ -24,7 +24,6 @@ export const enCentrosome = {
   "centro.closed": "Locked",
   "centro.upgrade": "Upgrade the Nursery",
   "centro.old": "Older ones",
-  "centro.help.open": "What do these signs mean?",
   "centro.help.head": "At the top: all your daughter cells together.",
   "centro.help.attack": "Its attack: how hard it strikes.",
   "centro.help.defense": "Its defence: what it holds when a rival attacks your cell.",

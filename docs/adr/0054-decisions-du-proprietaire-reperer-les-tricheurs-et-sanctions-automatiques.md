@@ -6,6 +6,10 @@ Mise à jour du 03/12/2026 : la décision de la section 3 (« dès sa dernière 
 léviathans s'en vont ») est remplacée par l'ADR 0058, section 3 : ils partent quand la dernière
 troupe est détruite et que tout le préjudice est repris.
 
+Mise à jour du 25/12/2026 : dans « tout ce qui passe entre eux (pillages, aide) » (section 1), l'aide
+ne compte plus. À « S'envoyer des renforts toujours dans le même sens, sans se piller, est-ce de la
+triche ? », le propriétaire a répondu « 23 non » (ADR 0186).
+
 ## Contexte
 
 La première version de la spécification de la lutte contre la triche (tâche R-142) laissait six

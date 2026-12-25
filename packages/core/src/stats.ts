@@ -232,11 +232,36 @@ export function withAttackBonus(attacker: PlayerState, force: number): number {
   return applyHundredths(force, armyHundredths(departing(attacker), "attack"));
 }
 
-export function travelMs(state: PlayerState, ms: number): number {
-  const hero = Math.max(HEROES.movementFloorPercent * 100, heroHundredths(state, "travelTime"));
+function travelCuts(state: PlayerState): { readonly ground: number; readonly hero: number } {
   const others = compoundPercent(otherParts(state, "travelTime"));
-  const ground = applyPercent(ms, Math.max(BALANCE.modifierFloorPercent, others));
-  return Math.max(1000, applyHundredths(ground, hero));
+  return {
+    ground: Math.max(BALANCE.modifierFloorPercent, others),
+    hero: Math.max(HEROES.movementFloorPercent * 100, heroHundredths(state, "travelTime")),
+  };
+}
+
+export function travelMs(state: PlayerState, ms: number): number {
+  const { ground, hero } = travelCuts(state);
+  return Math.max(1000, applyHundredths(applyPercent(ms, ground), hero));
+}
+
+function travelHundredths(state: PlayerState): number {
+  const { ground, hero } = travelCuts(state);
+  return Math.round(((100 + ground) * (10_000 + hero)) / 100) - 10_000;
+}
+
+export function modifierChange(
+  before: PlayerState,
+  after: PlayerState,
+  stat: StatId,
+): { readonly now: number; readonly next: number } {
+  const now = modifierPercent(before, stat);
+  const next = modifierPercent(after, stat);
+  if (stat !== "travelTime") return { now, next };
+  const exact = { now: travelHundredths(before), next: travelHundredths(after) };
+  if (exact.now === exact.next) return { now, next: now };
+  if (now !== next) return { now, next };
+  return { now: Math.round(exact.now / 10) / 10, next: Math.round(exact.next / 10) / 10 };
 }
 
 /** Le plus haut rang d'un organite sous la mer : celui des rangs supérieurs. */

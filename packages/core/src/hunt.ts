@@ -171,7 +171,7 @@ export function plannedLosses(size: number, percent: number, keepOne: boolean): 
 }
 
 /** Accélération des naissances, en pourcentage ; `null` tant que rien ne fait naître de cellules. */
-function trainingBonus(state: PlayerState): number | null {
+export function trainingBonus(state: PlayerState): number | null {
   let bonus: number | null = null;
   for (const id of ORGANELLE_IDS) {
     const effect = BALANCE.organelles[id].effect;

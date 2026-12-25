@@ -74,12 +74,16 @@ export function mutationCostPercent(state: PlayerState): number {
   return Math.max(BALANCE.modifierFloorPercent, percent);
 }
 
-export function heroHousePercent(state: PlayerState, stat: StatId): number {
-  const { offense, owned } = state.heroes;
-  if (stat !== "attack" || offense === null || owned[offense] === undefined) return 0;
+export function houseAttackPercent(state: PlayerState): number {
   const home = holder(state, "heroHouse");
   if (home?.effect.kind !== "heroHouse") return 0;
   return home.effect.attackPercentPerLevel * beyondFirst(home.level);
+}
+
+export function heroHousePercent(state: PlayerState, stat: StatId): number {
+  const { offense, owned } = state.heroes;
+  if (stat !== "attack" || offense === null || owned[offense] === undefined) return 0;
+  return houseAttackPercent(state);
 }
 
 /** Les dons permis par jour : ceux de l'alliance, et un peu plus par niveau des Jonctions. */
