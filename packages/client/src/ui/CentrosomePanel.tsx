@@ -71,14 +71,16 @@ export function CentrosomePanel(props: Props) {
       setQueueOpen(false);
       if (troop !== picked) setAsked(AS_OFFERED);
     };
-    const leads = lines.map((line) => line.lead).filter((id) => id !== picked);
+    const known = lines
+      .filter((line) => line.open && line.lead !== picked)
+      .map((line) => line.lead);
     return (
       <ArmyPicker
         {...{ lang, lines, picked, onPick }}
-        living={livingTroops([picked, ...leads], picked)}
+        living={livingTroops(level?.open === true ? [picked, ...known] : known, picked)}
       />
     );
-  }, [lang, lines, picked]);
+  }, [lang, lines, picked, level]);
   const queue = useMemo(
     () => <BirthQueue {...{ state, lang, onOrder }} open={queueOpen} onOpen={setQueueOpen} />,
     [state, lang, onOrder, queueOpen],

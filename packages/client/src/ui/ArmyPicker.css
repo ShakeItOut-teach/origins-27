@@ -145,9 +145,15 @@
   color: var(--text-soft);
 }
 
-.army-level[data-closed]:not([aria-pressed="true"]) .troop-rank {
+.army-level[data-closed]:not([aria-pressed="true"]) .troop-rank,
+.army-role.is-closed:not([aria-pressed="true"]) .army-role-name {
   outline: 1px dashed var(--text-soft);
   outline-offset: -1px;
+}
+
+.army-role.is-closed .army-role-name {
+  padding-inline: var(--space-2);
+  border-radius: var(--radius);
 }
 
 .army-level-count {
@@ -157,8 +163,13 @@
   height: 20px;
 }
 
+.army-closed,
 .army-level-count .line-icon {
   color: var(--text-soft);
+}
+
+.army-closed {
+  display: inline-flex;
 }
 
 .army-roles[data-many] .army-role {

@@ -98,8 +98,8 @@ describe("chaque feuille ne porte que son composant (F-08, F-09)", () => {
   });
 
   it("un niveau fermé a un filet en pointillé ; choisi, il garde le cercle à l'accent (G-07)", () => {
-    expect(rule('.army-level[data-closed]:not([aria-pressed="true"]) .troop-rank')).toContain(
-      "outline: 1px dashed var(--text-soft);",
+    expect(css).toMatch(
+      /\.army-level\[data-closed\]:not\(\[aria-pressed="true"\]\) \.troop-rank,\n\.army-role\.is-closed:not\(\[aria-pressed="true"\]\) \.army-role-name \{\s*outline: 1px dashed var\(--text-soft\);/,
     );
     expect(rule('.army-level[aria-pressed="true"] .troop-rank')).toContain(
       "outline: 2px solid var(--accent);",

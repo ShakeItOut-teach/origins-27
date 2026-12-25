@@ -42,28 +42,38 @@ const lineOf = (state: PlayerState, role: ArmyRole) => {
 };
 
 describe("l'armée par rôle, puis par niveau (ADR 0196)", () => {
-  it("un rôle à la fois, toujours dans le même ordre ; la vitesse et le transport quand ils sont ouverts", () => {
-    expect(armyLines(player(1)).map(({ role }) => role)).toEqual(["frappe", "defend", "file"]);
-    expect(armyLines(player(2)).map(({ role }) => role)).toEqual([
-      "frappe",
-      "defend",
-      "file",
-      "porte",
-    ]);
+  it("un rôle à la fois, toujours dans le même ordre ; la vitesse et le transport quand ils se voient", () => {
+    const roles = (state: PlayerState) => armyLines(state).map(({ role }) => role);
+    expect(roles({ ...player(1), tier: 4 })).toEqual(["frappe", "defend", "file"]);
+    for (const rank of [1, 2])
+      expect(roles(player(rank))).toEqual(["frappe", "defend", "file", "porte"]);
   });
 
-  it("chaque cellule fille ouverte ou fermée est là une seule fois, du plus bas niveau au plus haut", () => {
-    const state = player(3);
-    const all = armyLines(state).flatMap(({ levels }) => levels.map(({ troop }) => troop));
-    const known = TROOP_IDS.filter((id) => troopShown(state, id));
-    const closed = closedRanks(state).flatMap(({ troops }) => troops);
-    expect(new Set(all)).toEqual(new Set([...known, ...closed]));
-    expect(all).toHaveLength(known.length + closed.length);
-    for (const { levels } of armyLines(state)) {
-      const ranks = levels.map(({ rank }) => rank);
-      expect(ranks).toEqual([...ranks].sort((one, other) => one - other));
-    }
+  it("un rôle encore fermé se montre par sa plus basse troupe, fermée, et ne s'ouvre jamais seul", () => {
+    const line = lineOf(player(1), "porte");
+    expect([line.open, line.owned]).toEqual([false, 0]);
+    expect(line.lead).toBe(line.levels[0]?.troop);
+    expect(line.levels.some(({ open }) => open)).toBe(false);
+    expect(lineOf(player(2), "porte").open).toBe(true);
+    const broke = { ...player(1), resources: { sugar: 0, bricks: 0, proteins: 0 } };
+    expect(openingPick(broke, null)).toBe("hunter");
   });
+
+  it.each([1, 2, 3])(
+    "chaque cellule fille ouverte ou fermée est là une seule fois, du plus bas niveau au plus haut (rang %i)",
+    (rank) => {
+      const state = player(rank);
+      const all = armyLines(state).flatMap(({ levels }) => levels.map(({ troop }) => troop));
+      const known = TROOP_IDS.filter((id) => troopShown(state, id));
+      const closed = closedRanks(state).flatMap(({ troops }) => troops);
+      expect(new Set(all)).toEqual(new Set([...known, ...closed]));
+      expect(all).toHaveLength(known.length + closed.length);
+      for (const { levels } of armyLines(state)) {
+        const ranks = levels.map((level) => level.rank);
+        expect(ranks).toEqual([...ranks].sort((one, other) => one - other));
+      }
+    },
+  );
 
   it("la troupe d'une branche a sa case à part : jamais deux troupes au même niveau d'un rôle", () => {
     const paths = {

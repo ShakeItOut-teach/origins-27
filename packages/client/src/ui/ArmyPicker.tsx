@@ -5,9 +5,11 @@ import { centrosomeText } from "../game/centrosomeText";
 import type { PageTextKey } from "../game/centrosomeText";
 import { keepKeyboard } from "../game/keyboardRoom";
 import type { Alive } from "../game/livingTroops";
+import { fillText } from "../game/text";
 import type { Lang } from "../game/text";
 import { TroopIcon } from "./icons";
 import { LevelPick } from "./LevelPick";
+import { LineIcon } from "./LineIcon";
 import { TroopCount } from "./TroopCount";
 import "./ArmyPicker.css";
 
@@ -27,6 +29,18 @@ interface Props {
   readonly onPick: (troop: TroopId) => void;
 }
 
+function ClosedCount({ lang, rank }: { readonly lang: Lang; readonly rank: number }) {
+  return (
+    <span
+      className="army-closed"
+      role="img"
+      aria-label={fillText(centrosomeText(lang, "centro.closed.voice"), { n: rank })}
+    >
+      <LineIcon name="lock" size={20} />
+    </span>
+  );
+}
+
 export function ArmyPicker({ lang, lines, picked, living, onPick }: Props) {
   const ranks = ranksOf(lines);
   const layered = ranks.length > 1;
@@ -43,8 +57,9 @@ export function ArmyPicker({ lang, lines, picked, living, onPick }: Props) {
           <button
             key={line.role}
             type="button"
-            className="army-role"
+            className={`army-role${line.open ? "" : " is-closed"}`}
             aria-pressed={line.role === role}
+            aria-disabled={line.open ? undefined : "true"}
             data-testid={layered ? `troop-role-${line.role}` : `troop-pick-${line.lead}`}
             onMouseDown={keepKeyboard}
             onClick={() => {
@@ -57,7 +72,11 @@ export function ArmyPicker({ lang, lines, picked, living, onPick }: Props) {
                 size={32}
                 alive={line.lead === picked ? "still" : (living.get(line.lead) ?? "still")}
               />
-              <TroopCount lang={lang} owned={line.owned} growing={layered ? 0 : line.growing} />
+              {line.open ? (
+                <TroopCount lang={lang} owned={line.owned} growing={layered ? 0 : line.growing} />
+              ) : (
+                <ClosedCount lang={lang} rank={line.levels[0]?.rank ?? 1} />
+              )}
             </span>
             <span className="army-role-name">
               {centrosomeText(lang, layered ? ROLE_KEYS[line.role] : `troop.${line.lead}.name`)}

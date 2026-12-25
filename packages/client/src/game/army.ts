@@ -26,6 +26,7 @@ export interface ArmyLevel {
 export interface ArmyLine {
   readonly role: ArmyRole;
   readonly lead: TroopId;
+  readonly open: boolean;
   readonly owned: number;
   readonly growing: number;
   readonly levels: readonly ArmyLevel[];
@@ -60,10 +61,12 @@ export function armyLines(state: PlayerState): ArmyLine[] {
   const alive = aliveParty(state);
   const growing = growingOf(state);
   return ARMY_ROLES.flatMap((role) => {
-    const lead = open.filter((id) => roleOf(id) === role).sort(strongestFirst)[0];
+    const mine = (ids: readonly TroopId[]): TroopId[] =>
+      ids.filter((id) => roleOf(id) === role).sort(strongestFirst);
+    const [known, locked] = [mine(open), mine(closed)];
+    const lead = known[0] ?? locked.at(-1);
     if (lead === undefined) return [];
-    const levels = [...open, ...closed]
-      .filter((id) => roleOf(id) === role)
+    const levels = [...known, ...locked]
       .sort((one, other) => strongestFirst(other, one))
       .map((troop) => ({
         troop,
@@ -73,7 +76,7 @@ export function armyLines(state: PlayerState): ArmyLine[] {
         open: open.includes(troop),
       }));
     const [owned, coming] = [totalOf(levels, "owned"), totalOf(levels, "growing")];
-    return [{ role, lead, owned, growing: coming, levels }];
+    return [{ role, lead, open: known.length > 0, owned, growing: coming, levels }];
   });
 }
 
@@ -84,7 +87,7 @@ export function ranksOf(lines: readonly ArmyLine[]): number[] {
 
 export function openingPick(state: PlayerState, last: TroopId | null): TroopId | null {
   if (last !== null && troopShown(state, last)) return last;
-  const leads = armyLines(state).map((line) => line.lead);
+  const leads = armyLines(state).flatMap((line) => (line.open ? [line.lead] : []));
   return leads.find((id) => trainingRefusal(state, id, 1) === null) ?? leads[0] ?? null;
 }
 

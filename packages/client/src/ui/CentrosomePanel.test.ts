@@ -282,6 +282,17 @@ describe("un niveau fermé (F-03, G-13, G-22)", () => {
     expect(button(html, "troop-pick-toxic")).not.toContain("disabled");
   });
 
+  it("un rôle encore fermé porte un cadenas, immobile, et sonne `refuse`", () => {
+    const html = panel({ ...player(true), troopRank: 1 });
+    const role = button(html, "troop-role-porte");
+    expect(role).toContain('data-icon="lock"');
+    expect(role).toContain('aria-label="Cellule fille fermée, niveau 2"');
+    expect(role).toContain(">Transport<");
+    expect(role).toContain('aria-disabled="true"');
+    expect(role).not.toMatch(/Vous en avez|is-calm|is-swim/);
+    expect(button(html, "troop-role-frappe")).not.toMatch(/disabled|data-icon="lock"/);
+  });
+
   it("un cadenas à la place du nombre, et un toucher pour le voir", () => {
     const three = button(panel(player(true)), "troop-pick-rotifer");
     expect(three).toContain('data-icon="lock"');
