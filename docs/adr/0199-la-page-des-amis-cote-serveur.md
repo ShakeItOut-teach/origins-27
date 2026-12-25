@@ -49,6 +49,7 @@ finir une amitié, et prévenir de ce qui arrive. Le propriétaire a dit (ADR 01
    transaction ; une nouvelle de numéro plus petit, validée juste après la lecture, s'éteint sans avoir été montrée. Une
    sorte de nouvelle que le serveur ne connaît pas est passée : une base d'après ne casse pas un serveur d'avant.
 10. **Les six totaux d'arrivée de l'ADR 0194 ont leur nom** à l'écran du gardien, dans « Autres gestes », en français et en anglais.
+    Seul un gardien les lit : ils sont dans `guard-gestures.ts` et arrivent avec son écran (ADR 0202).
 11. **Remise à zéro** : `nouvelles_ami` est gardée, comme les trois autres tables d'amis.
 
 ### Les verrous (B-29)

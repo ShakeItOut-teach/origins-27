@@ -1,9 +1,4 @@
-import {
-  FRIEND_ARRIVALS,
-  FRIEND_ARRIVAL_GESTURES,
-  en as enCommon,
-  fr as frCommon,
-} from "@o27/data";
+import { FRIEND_ARRIVALS, FRIEND_ARRIVAL_GESTURES } from "@o27/data";
 import { enGuard as en, frGuard as fr } from "@o27/data/guard";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -56,10 +51,10 @@ describe("les arrivées par un lien d'ami sur l'écran du gardien", () => {
     const list = html.slice(html.indexOf('data-testid="stats-gestures"'));
     names.forEach((name, i) => {
       expect(list).toContain(
-        `<span>${frCommon[`gesture.${name}`]}</span><strong>${String(101 + i)}</strong>`,
+        `<span>${fr[`gesture.${name}`]}</span><strong>${String(101 + i)}</strong>`,
       );
     });
-    for (const texts of [frCommon, enCommon]) {
+    for (const texts of [fr, en]) {
       expect(new Set(names.map((name) => texts[`gesture.${name}`])).size).toBe(names.length);
     }
   });
