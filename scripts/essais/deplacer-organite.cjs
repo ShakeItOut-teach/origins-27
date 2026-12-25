@@ -28,7 +28,22 @@ const BUSY = `
     { organelle: "mitochondrion", toLevel: 5, paid },
   ];`;
 
-const TABS = {
+const CORE = `${BUSY}
+  state.construction = {
+    organelle: "nucleus", toLevel: 5, endsAt: Date.now() + 3_600_000, helped: false,
+  };
+  state.buildQueue = [
+    { organelle: "ribosome", toLevel: 3, paid },
+    { organelle: "nucleus", toLevel: 6, paid },
+  ];`;
+
+const TUTORIALS = fs
+  .readFileSync(path.join(__dirname, "../../packages/data/src/ids.ts"), "utf8")
+  .match(/TUTORIAL_IDS = \[([^\]]*)\]/)[1]
+  .match(/\w+/g);
+
+const LOCAL = {
+  "o27.tutos.v1": JSON.stringify({ done: TUTORIALS, skipped: [] }),
   "o27.onglets.v2": JSON.stringify(["cell", "evolve", "map", "stories", "season", "alliance"]),
 };
 
@@ -167,6 +182,34 @@ function dice(seed) {
   };
 }
 
+async function settleIn(page, change) {
+  await openTrial(page, { base: BASE, tier: TIER, change, local: LOCAL });
+  await page.evaluate(`document.querySelectorAll(".notes button").forEach((one) => one.click())`);
+  await sleep(1200);
+  await closeWindows(page);
+}
+
+async function coreAtWork(browser, { width, height }) {
+  const page = await browser.page({ width, height, scale: 2, mobile: width < 768 });
+  await settleIn(page, CORE);
+  const now = await page.evaluate(LOOK);
+  const rounds = await page.evaluate(
+    `document.querySelectorAll('[data-testid="queue-round"]').length`,
+  );
+  const wrong = [...crowded(now), ...covered(now)].map((one) => `Noyau en chantier, ${one}`);
+  if (!now.marks.some((one) => one.what === "slot-timer" && one.of === "nucleus"))
+    wrong.push("Noyau en chantier, son minuteur manque");
+  if (rounds !== 2)
+    wrong.push(`Noyau en chantier, ${String(rounds)} chantiers en file au lieu de 2`);
+  if (OUT !== null)
+    fs.writeFileSync(
+      path.join(OUT, `5-noyau-en-chantier-${String(width)}x${String(height)}.jpg`),
+      await page.shot(88),
+    );
+  await page.close();
+  return wrong;
+}
+
 async function oneSize(browser, size) {
   const { width, height } = size;
   const wide = width >= 768;
@@ -273,10 +316,7 @@ async function oneSize(browser, size) {
     return look();
   };
 
-  await openTrial(page, { base: BASE, tier: TIER, change: BUSY, local: TABS });
-  await page.evaluate(`document.querySelectorAll(".notes button").forEach((one) => one.click())`);
-  await sleep(1200);
-  await closeWindows(page);
+  await settleIn(page, BUSY);
   problems.push(...(await tierProblems(page, TIER)));
 
   const scrolls = await page.evaluate(
@@ -490,6 +530,7 @@ async function oneSize(browser, size) {
   check(now.dialog || now.tab !== "tab-cell", "un toucher simple n'ouvre plus la page");
 
   await page.close();
+  problems.push(...(await coreAtWork(browser, size)));
   console.log(
     `${problems.length === 0 ? "✓" : "✗"} ${String(width)} × ${String(height)}, organite de ${String(Math.round(now.unit))} px`,
   );
