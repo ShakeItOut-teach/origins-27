@@ -81,7 +81,7 @@ function* around(
 ): Generator<readonly [Box, number]> {
   const round = size.height / 2;
   const flat = size.width / 2 - round;
-  for (const gap of [CLEAR, 4 * CLEAR, 9 * CLEAR, -round]) {
+  for (const gap of [CLEAR, 4 * CLEAR, 9 * CLEAR, 14 * CLEAR, -round]) {
     const reach = carrier.r + gap + round;
     for (let turn = -TURNS; turn <= TURNS; turn++) {
       const dx = (turn / TURNS) * (flat + reach);
