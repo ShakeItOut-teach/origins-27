@@ -56,7 +56,7 @@ export function SettingsTab(props: Props) {
       {!home && (
         <button
           type="button"
-          className="link-button menu-back"
+          className="link-button settings-tab-back"
           data-testid="menu-back"
           onClick={back}
         >

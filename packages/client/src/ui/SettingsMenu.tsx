@@ -14,6 +14,7 @@ import { InstallEntry } from "./InstallEntry";
 import { NotifyEntry } from "./NotifyPanel";
 import { SettingsEntries } from "./SettingsEntries";
 import { ZoomEntry } from "./ZoomPanel";
+import "./SettingsMenu.css";
 
 interface Props {
   readonly community: Community | null;

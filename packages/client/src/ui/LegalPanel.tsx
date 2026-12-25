@@ -5,6 +5,7 @@ import { DISCORD_URL } from "../game/config";
 import { fillText } from "../game/text";
 import type { Lang } from "../game/text";
 import { GoMark } from "./GoMark";
+import "./LegalPanel.css";
 
 const PARTS = ["game", "fair", "age", "data", "mark", "where", "rights"] as const;
 
@@ -12,7 +13,7 @@ const PARTS = ["game", "fair", "age", "data", "mark", "where", "rights"] as cons
 export function LegalPanel({ lang }: { readonly lang: Lang }) {
   const texts: Readonly<Record<LegalTextKey, string>> = lang === "fr" ? frLegal : enLegal;
   return (
-    <div className="legal" data-testid="legal">
+    <div className="legal-panel" data-testid="legal">
       {PARTS.map((part) => (
         <section key={part}>
           <h3 className="sheet-title">{texts[`legal.${part}.title`]}</h3>
