@@ -18,7 +18,7 @@ Sa demande, mot pour mot :
 > problème reste encore le centrosome. »
 
 Deux propositions dessinées lui ont été montrées, avec les vrais prix et les vraies durées du jeu, puis
-des questions numérotées, le 25/12/2026 à 04:11 UTC. Les questions sont de Claude, notées ici par la
+des questions numérotées, le 25/12/2026 à 04:11 UTC. Les questions sont de Claude, résumées ici par la
 session qui les a posées ; les réponses sont à lui, mot pour mot.
 
 - Question 26, « Centrosome « La grande troupe ». », et le choix entre les deux propositions :
