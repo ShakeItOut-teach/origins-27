@@ -286,7 +286,7 @@ export function isAlly(state: PlayerState, rival: Rival): boolean {
 export function rivalWeakened(state: PlayerState, rival: Rival, at: number): boolean {
   return (
     state.tier >= BALANCE.events.tier &&
-    rival.id.startsWith("o:") &&
+    slotOf(rival.id) !== null &&
     anoxiaAt(state.worldSeed, rival, at)
   );
 }
