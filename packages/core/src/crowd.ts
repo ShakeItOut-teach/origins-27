@@ -3,6 +3,7 @@ import type { BannerId, RankingId } from "@o27/data";
 import { readHallOfFame } from "./hall-of-fame";
 import { WORLD_PLACES } from "./places";
 import { readShownPortrait } from "./portrait";
+import { isCount, isRecord } from "./save-guards";
 import type { Crowd, HumanCard, PlayerState, Politics } from "./types";
 
 const NAME_MAX = 60;
@@ -61,14 +62,6 @@ export function crowdStamp(state: PlayerState): string {
 /** Le nombre d'humains dans l'océan de son monde, le joueur compris. */
 export function humanCount(state: PlayerState): number {
   return humansBySlot(state).size + 1;
-}
-
-function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
-function isCount(value: unknown): value is number {
-  return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
 }
 
 function isWorldPlace(value: unknown): value is number {

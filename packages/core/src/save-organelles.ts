@@ -2,6 +2,7 @@ import { BALANCE, ORGANELLE_IDS, RETIRED_ORGANELLES } from "@o27/data";
 import type { OrganelleId, ResourceId } from "@o27/data";
 import { contestTheme } from "./contest";
 import { playerScore } from "./power";
+import { isCount, isRecord } from "./save-guards";
 import { levelCost, levelDuration, topLevel } from "./stats";
 import type { Construction, PlayerState } from "./types";
 import { seasonEndsAt } from "./unlock";
@@ -23,14 +24,6 @@ export const LATER_BUILDINGS: readonly OrganelleId[] = [
 const FIRST_VERSION_WITH_BUILDINGS = 24;
 
 const FORMER_HOUSE_TIER = 8;
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
-function isCount(value: unknown): value is number {
-  return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
-}
 
 /** Les organites absents d'une sauvegarde de cette version, qui y valent alors 0. */
 function absentBefore(version: number): readonly OrganelleId[] {
