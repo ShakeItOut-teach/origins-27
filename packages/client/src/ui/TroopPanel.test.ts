@@ -83,7 +83,10 @@ describe("un écran court, un petit téléphone au clavier", () => {
     expect(low).toMatch(
       /^\s*\.sheet\.organelle-sheet\.is-full\s*> \.sheet-head:has\(~ \.troops > \.is-lifted\)\s*> \.level-button \{\s*display: none;/,
     );
-    expect(read("./TroopPanel.css")).not.toMatch(/\.troops-summary:has/);
+    const lifted = [
+      ...read("./TroopPanel.css").matchAll(/\.troops-summary:has\(~ \.is-lifted\) \{([^}]*)\}/g),
+    ];
+    expect(lifted.map(([, body]) => body?.trim())).toEqual(["height: var(--space-5);"]);
     expect(rule(".troops-why:has(~ .is-lifted)")).toContain("display: none;");
   });
 
