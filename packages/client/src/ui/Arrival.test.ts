@@ -93,11 +93,16 @@ describe("l'arrivée sans film", () => {
     const html = render();
     expect(html).not.toContain("<video");
     expect(html).not.toContain('data-testid="arrival-sound"');
-    expect(html).toContain(`src="${FILM_FILES.still}"`);
+    expect(html).toContain(`class="film-picture" src="${FILM_FILES.still}"`);
     expect(html).toMatch(/class="film-pitch" data-testid="film-pitch"/u);
     expect(html.match(/<li>/gu)).toHaveLength(6);
     expect(words(titled(html))).toContain("pour devenir l’APEX");
     expect(inside(html, "arrival-descend")).toBe("C’est parti");
+  });
+
+  it("données économisées : l'image d'attente, avec son décalage", () => {
+    vi.stubGlobal("navigator", { connection: { saveData: true } });
+    expect(render()).toContain(`class="film-picture is-wait" src="${FILM_FILES.wait}"`);
   });
 });
 
@@ -109,6 +114,13 @@ describe("les feuilles de l'arrivée", () => {
 
   it("sous l'arrivée, la cellule est cachée : sa boucle s'arrête (F-16)", () => {
     expect(rule(".page:has(> .arrival-veil) > .cell-stage")).toContain("visibility: hidden;");
+  });
+
+  it("l'image d'attente a son propre décalage, remis à zéro sur deux colonnes", () => {
+    expect(rule(".is-still .is-wait")).toContain("margin-top: -42%;");
+    const after = css.slice(css.indexOf("\n.is-still .is-wait {"));
+    expect(after).toMatch(/\.is-still \.film-picture \{\s*height: 100%;\s*margin-top: 0;/u);
+    expect(after).not.toContain("margin-top: -62%;");
   });
 
   it("le rang d'une étape a son voile au téléphone (G-56)", () => {

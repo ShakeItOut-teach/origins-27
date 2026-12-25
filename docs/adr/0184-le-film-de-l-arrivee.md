@@ -35,7 +35,8 @@ Le film accepté dure 63,6 s, en 720 × 1560, pour 6,1 Mo. Il ne porte aucun tex
    ou 3g, ou « réduire les animations ». Il laisse la place si le navigateur le refuse, si le fichier ne
    vient pas, ou s'il n'avance plus pendant huit secondes, au départ comme en route. Les huit secondes
    repartent quand le film est demandé ; une page qui n'a pas fini de charger en huit secondes passe
-   aussi à la page sans film, sans demander le film.
+   aussi à la page sans film, sans demander le film. Réseau faible, données économisées ou film
+   abandonné en route : c'est l'image d'attente (30 Ko), déjà là quand le film a été tenté.
 5. **Le son.** Le film part muet. Un seul bouton, en haut à droite, le met et le coupe. La musique du
    jeu se tait tant que le film est à l'écran (`game/musicHold.ts`), puis revient au réglage du joueur ;
    ce réglage n'est jamais écrit. Son coupé, il le reste. Si le téléphone ou le joueur met le film en

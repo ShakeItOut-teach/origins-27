@@ -12,7 +12,7 @@ import {
   filmTitleAt,
 } from "../game/arrivalFilm";
 import { emphasisParts } from "../game/emphasis";
-import { FILM_START, FILM_STILL, runFilm } from "../game/filmPlayer";
+import { FILM_START, FILM_STILL, runFilm, stillPicture } from "../game/filmPlayer";
 import type { FilmControl, FilmShown } from "../game/filmPlayer";
 import { filmFits, filmStage } from "../game/filmStage";
 import { noteGesture } from "../game/gestures";
@@ -48,6 +48,7 @@ function useFilm() {
 
 export function ArrivalFilm({ lang, titleId, onDescend }: Props) {
   const { video, control, shown } = useFilm();
+  const [tried] = useState(() => !shown.still);
   const page = useRef<HTMLDivElement>(null);
   const go = useRef<HTMLButtonElement>(null);
   useEffect(() => {
@@ -55,7 +56,11 @@ export function ArrivalFilm({ lang, titleId, onDescend }: Props) {
   }, [shown.still]);
   return (
     <div ref={page} className={shown.still ? "film is-still" : "film"} data-testid="arrival-film">
-      {shown.still ? <FilmPicture /> : <FilmScreen lang={lang} video={video} shown={shown} />}
+      {shown.still ? (
+        <FilmPicture first={stillPicture(tried, Reflect.get(navigator, "connection"))} />
+      ) : (
+        <FilmScreen lang={lang} video={video} shown={shown} />
+      )}
       <div className="film-words">
         <FilmPitch lang={lang} titleId={titleId} still={shown.still} />
         {!shown.still && <FilmStep lang={lang} shown={shown} />}
@@ -96,18 +101,18 @@ export function ArrivalFilm({ lang, titleId, onDescend }: Props) {
   );
 }
 
-function FilmPicture() {
-  const [lost, setLost] = useState(false);
+function FilmPicture({ first }: { readonly first: string }) {
+  const [picture, setPicture] = useState(first);
   return (
     <div className="film-screen">
       <img
-        className="film-picture"
-        src={lost ? FILM_FILES.wait : FILM_FILES.still}
+        className={picture === FILM_FILES.wait ? "film-picture is-wait" : "film-picture"}
+        src={picture}
         alt=""
         width={FILM_WIDTH}
         height={FILM_HEIGHT}
         onError={() => {
-          setLost(true);
+          setPicture(FILM_FILES.wait);
         }}
       />
     </div>

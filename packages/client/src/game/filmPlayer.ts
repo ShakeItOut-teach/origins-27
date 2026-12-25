@@ -45,11 +45,18 @@ export interface FilmControl {
   readonly stop: () => void;
 }
 
+function isWeak(connection: unknown): boolean {
+  if (typeof connection !== "object" || connection === null) return false;
+  if (Reflect.get(connection, "saveData") === true) return true;
+  return /2g|3g/u.test(String(Reflect.get(connection, "effectiveType")));
+}
+
 export function mayPlayFilm(connection: unknown, lessMotion: boolean): boolean {
-  if (lessMotion) return false;
-  if (typeof connection !== "object" || connection === null) return true;
-  if (Reflect.get(connection, "saveData") === true) return false;
-  return !/2g|3g/u.test(String(Reflect.get(connection, "effectiveType")));
+  return !lessMotion && !isWeak(connection);
+}
+
+export function stillPicture(tried: boolean, connection: unknown): string {
+  return tried || isWeak(connection) ? FILM_FILES.wait : FILM_FILES.still;
 }
 
 const isNamed = (error: unknown, name: string): boolean =>

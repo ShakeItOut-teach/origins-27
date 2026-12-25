@@ -2,7 +2,13 @@ import type { Gesture } from "@o27/data";
 import { beforeEach, describe, expect, it } from "vitest";
 import { FILM_FILES, FILM_LAST_MOMENT } from "./arrivalFilm";
 import { takeCrashes } from "./crash";
-import { FILM_PATIENCE_SECONDS, FILM_STILL, mayPlayFilm, runFilm } from "./filmPlayer";
+import {
+  FILM_PATIENCE_SECONDS,
+  FILM_STILL,
+  mayPlayFilm,
+  runFilm,
+  stillPicture,
+} from "./filmPlayer";
 import type { FilmShown, FilmVideo } from "./filmPlayer";
 
 type Refusal = "NotAllowedError" | "NotSupportedError" | "AbortError";
@@ -145,6 +151,15 @@ describe("le film ne se demande qu'à qui le verra", () => {
     expect(mayPlayFilm({ effectiveType: "4g", saveData: false }, false)).toBe(true);
     expect(mayPlayFilm(undefined, false)).toBe(true);
     expect(mayPlayFilm({}, false)).toBe(true);
+  });
+
+  it("réseau faible ou film tenté : l'image d'attente ; sinon l'image fixe", () => {
+    expect(stillPicture(false, { saveData: true })).toBe(FILM_FILES.wait);
+    for (const effectiveType of ["slow-2g", "2g", "3g"])
+      expect(stillPicture(false, { effectiveType })).toBe(FILM_FILES.wait);
+    expect(stillPicture(true, { effectiveType: "4g" })).toBe(FILM_FILES.wait);
+    expect(stillPicture(false, { effectiveType: "4g" })).toBe(FILM_FILES.still);
+    expect(stillPicture(false, undefined)).toBe(FILM_FILES.still);
   });
 
   it("rien n'est téléchargé avant que la page soit au repos, puis il part muet", () => {

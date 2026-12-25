@@ -204,6 +204,10 @@
   }
 }
 
+.is-still .is-wait {
+  margin-top: -42%;
+}
+
 @media (min-width: 768px), (min-width: 540px) and (orientation: landscape) {
   .film {
     --film-height: min(100dvh, 100vw);
