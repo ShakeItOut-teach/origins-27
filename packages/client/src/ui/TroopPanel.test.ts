@@ -47,6 +47,17 @@ describe("ce qu'on choisit (charte, § 3)", () => {
     );
   });
 
+  it("la ligne de la file répond comme les cases (G-12, G-15)", () => {
+    const queue = read("BirthQueue");
+    expect(queue).toMatch(
+      /@media \(hover: hover\) \{\s*\.births-line:hover \{\s*background: var\(--raised\);/,
+    );
+    expect(queue).toMatch(/\.births-line:active \{\s*transform: translateY\(1px\)/);
+    expect(queue).toMatch(
+      /prefers-reduced-motion: reduce\) \{\s*\.births-line:active \{\s*transform: none;/,
+    );
+  });
+
   it("un long nombre, dans la case d'un rôle, prend un cran de moins", () => {
     expect(rule(".army-role .army-count[data-long]")).toContain("font-size: var(--font-size-2);");
   });
@@ -135,6 +146,20 @@ describe("rien ne bouge (ADR 0163)", () => {
       expect(rule(row), row).toContain("min-height: 132px;");
       expect(rule(row), row).toMatch(/margin(?:-top)?: var\(--space-2\)/);
     }
+  });
+});
+
+describe("la file sur une ligne", () => {
+  it("la ligne de la file dit qu'il reste des lots", () => {
+    expect(rule(".births-lots")).toContain("text-overflow: ellipsis;");
+    expect(rule(".births-lots")).toContain("white-space: nowrap;");
+    expect(rule(".births-lots")).toContain("display: block;");
+  });
+
+  it("la file garde l'étiquette de niveau de chaque lot (G-06)", () => {
+    expect(read("BirthQueue")).not.toContain(".troop-rank");
+    for (const row of [".births-lots", ".births-lots .birth-lot"])
+      expect(rule(row), row).toContain("height: var(--touch);");
   });
 });
 

@@ -30,13 +30,32 @@
   outline-offset: -2px;
 }
 
+.births-line:active {
+  transform: translateY(1px);
+  transition: transform var(--dur-press) var(--ease-precise);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .births-line:active {
+    transform: none;
+  }
+}
+
+@media (hover: hover) {
+  .births-line:hover {
+    background: var(--raised);
+  }
+}
+
 .births-lots {
-  display: flex;
+  display: block;
   flex: 1 1 0;
-  flex-wrap: wrap;
-  gap: 0 var(--space-3);
-  height: 28px;
+  height: var(--touch);
   overflow: hidden;
+  line-height: 1;
+  text-align: start;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .birth-lot {
@@ -47,8 +66,13 @@
   white-space: nowrap;
 }
 
-.births-lots .troop-rank {
-  display: none;
+.births-lots .birth-lot {
+  height: var(--touch);
+  vertical-align: top;
+}
+
+.births-lots .birth-lot + .birth-lot {
+  margin-inline-start: var(--space-3);
 }
 
 .births-lots .birth-lot:first-child {
