@@ -79,7 +79,8 @@ ligne par compte ; les amitiés finies partent avec leur saison, lues par leur i
 
 ## Ce qui reste, en trois branches (choix de Claude, à confirmer)
 
-Tant qu'elles n'y sont pas, personne n'a de code : **cette branche ne change rien au jeu**.
+Seule, cette branche ne changeait rien au jeu : personne n'avait de code. Depuis `amis-serveur` (ADR 0199), `/amis` en donne un ; aucun écran ne
+le montre avant la branche 8 (`amis-page`).
 
 1. **`amis-serveur`** (fait, ADR 0199) : donner un code, `/amis` (lire, regarder, finir, vues), les nouvelles et leur purge ; les noms des six totaux d'arrivée
    à l'écran du gardien.
