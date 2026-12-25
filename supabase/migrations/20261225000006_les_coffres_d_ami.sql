@@ -52,18 +52,19 @@ begin
     set compte_le = now()
     where i.inviteur = p_joueur
       and i.compte_le is null
-      and exists (
-        select 1 from public.etats_joueur e
-        where e.joueur = i.invite and (e.etat ->> 'tier')::integer >= p_palier
-      )
+      and (
+        select (e.etat ->> 'tier')::integer from public.etats_joueur e where e.joueur = i.invite
+      ) >= p_palier
     returning i.invite
   )
   select count(*), count(*) filter (
     where exists (
       select 1
       from public.marques_adresse m
-      join public.marques_adresse n on n.marque = m.marque
-      where m.joueur = c.invite and n.joueur = p_joueur
+      where m.joueur = c.invite
+        and m.marque = any (
+          array(select n.marque from public.marques_adresse n where n.joueur = p_joueur)
+        )
     )
   ) into v_amis, v_meme_adresse
   from comptees c;
@@ -141,12 +142,26 @@ begin
     return v_arrivee;
   end if;
 
-  v_compte := public.compter_amis(
-    p_saison, v_inviteur, p_palier, p_payes, p_coffres, p_dixieme, p_bonus
-  );
-  select count(*) - p_en_attente into v_trop
-  from public.invitations i
-  where i.inviteur = v_inviteur and i.compte_le is null;
+  if exists (
+    select 1
+    from (
+      select i.invite
+      from public.invitations i
+      where i.inviteur = v_inviteur and i.compte_le is null and i.invite <> p_joueur
+      order by i.cree_le, i.invite
+      limit v_trop
+    ) m
+    where (
+      select (e.etat ->> 'tier')::integer from public.etats_joueur e where e.joueur = m.invite
+    ) >= p_palier
+  ) then
+    v_compte := public.compter_amis(
+      p_saison, v_inviteur, p_palier, p_payes, p_coffres, p_dixieme, p_bonus
+    );
+    select count(*) - p_en_attente into v_trop
+    from public.invitations i
+    where i.inviteur = v_inviteur and i.compte_le is null;
+  end if;
   delete from public.invitations d
   where d.invite in (
     select i.invite

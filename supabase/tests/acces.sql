@@ -1606,8 +1606,7 @@ $$;
 -- est dans le message d'échec, lisible dans l'annotation de la CI.
 reset role;
 
-create function pg_temp.plan_par_index (p_requete text, p_table text, p_index text)
-returns void
+create function pg_temp.plan_de (p_requete text) returns text
 language plpgsql
 as $$
 declare
@@ -1617,6 +1616,17 @@ begin
   for v_ligne in execute 'explain (costs off) ' || p_requete loop
     v_plan := v_plan || v_ligne || chr(10);
   end loop;
+  return v_plan;
+end;
+$$;
+
+create function pg_temp.plan_par_index (p_requete text, p_table text, p_index text)
+returns void
+language plpgsql
+as $$
+declare
+  v_plan text := pg_temp.plan_de(p_requete);
+begin
   -- Sans index nommé (`p_index` nul) : n'importe quel index de cette table convient, pourvu que
   -- la table ne soit pas parcourue en entier.
   if v_plan ~ ('Seq Scan on ' || p_table || '\M')
@@ -6790,12 +6800,37 @@ begin
     raise exception 'ECHEC : la page ne dit pas qui compte, combien, et ce qui reste à prendre : %',
       rendu -> 'amis';
   end if;
+
+  update public.etats_joueur e set etat = '{"tier":4}' where e.joueur = pg_temp.co(200);
+  rendu := pg_temp.par_lien(la_saison, pg_temp.co(404), 'CAFE55', '{}');
+  if rendu -> 'compte' is distinct from 'null'::jsonb
+    or (select i.compte_le is null from public.invitations i where i.invite = pg_temp.co(200))
+      is distinct from true
+    or exists (select 1 from public.invitations i where i.invite = pg_temp.co(403))
+    or pg_temp.compteurs(hote) is distinct from array[2, 2, 2, 0] then
+    raise exception 'ECHEC : la 301e invitation relit tous les invités en attente : %, %',
+      rendu, pg_temp.compteurs(hote);
+  end if;
+  rendu := pg_temp.compter(la_saison, hote);
+  if rendu -> 'amis' is distinct from '1'::jsonb
+    or pg_temp.compteurs(hote) is distinct from array[3, 3, 3, 0] then
+    raise exception 'ECHEC : un arrivé que la 301e invitation n''a pas compté se perd : %, %',
+      rendu, pg_temp.compteurs(hote);
+  end if;
 end;
 $$;
 
-analyze public.codes_ami, public.invitations, public.amities, public.nouvelles_ami;
+insert into public.marques_adresse (joueur, jour, marque)
+select pg_temp.co(n), date '2000-05-01' + j, repeat('c', 64)
+from unnest(5 || array(select generate_series(100, 399))) n, generate_series(0, 9) j;
+analyze public.codes_ami, public.invitations, public.amities, public.nouvelles_ami,
+  public.etats_joueur, public.marques_adresse;
 set local enable_seqscan = off;
 do $$
+declare
+  compte text;
+  menaces text;
+  adresse text;
 begin
   perform pg_temp.plan_par_index(
     'select c.joueur from public.codes_ami c where c.code = ''HATE23''', 'codes_ami', null);
@@ -6832,11 +6867,39 @@ begin
     'select i.invite from public.invitations i where i.inviteur = %L and i.compte_le is null '
     'and i.invite <> %L order by i.cree_le, i.invite limit 1',
     pg_temp.co(5), pg_temp.co(403)), 'invitations', 'invitations_en_attente');
-  perform pg_temp.plan_par_index(format(
+
+  compte := format(
     'update public.invitations i set compte_le = now() where i.inviteur = %L '
-    'and i.compte_le is null and exists (select 1 from public.etats_joueur e '
-    'where e.joueur = i.invite and (e.etat ->> ''tier'')::integer >= 4)',
-    pg_temp.co(1)), 'invitations', null);
+    'and i.compte_le is null and (select (e.etat ->> ''tier'')::integer '
+    'from public.etats_joueur e where e.joueur = i.invite) >= 4 returning i.invite',
+    pg_temp.co(5));
+  if pg_temp.plan_de(compte) ~ 'Join|Nested Loop' then
+    raise exception 'ECHEC : compter les amis joint toutes les parties (B-12) : %',
+      pg_temp.plan_de(compte);
+  end if;
+  perform pg_temp.plan_par_index(compte, 'invitations', 'invitations_en_attente');
+  perform pg_temp.plan_par_index(compte, 'etats_joueur', 'etats_joueur_pkey');
+
+  menaces := format(
+    'select 1 from (select i.invite from public.invitations i where i.inviteur = %L '
+    'and i.compte_le is null and i.invite <> %L order by i.cree_le, i.invite limit 1) m '
+    'where (select (e.etat ->> ''tier'')::integer from public.etats_joueur e '
+    'where e.joueur = m.invite) >= 4',
+    pg_temp.co(5), pg_temp.co(404));
+  perform pg_temp.plan_par_index(menaces, 'invitations', 'invitations_en_attente');
+  perform pg_temp.plan_par_index(menaces, 'etats_joueur', 'etats_joueur_pkey');
+
+  adresse := format(
+    'select count(*) filter (where exists (select 1 from public.marques_adresse m '
+    'where m.joueur = c.invite and m.marque = any (array(select n.marque '
+    'from public.marques_adresse n where n.joueur = %1$L)))) '
+    'from public.invitations c where c.inviteur = %1$L and c.compte_le is null',
+    pg_temp.co(5));
+  if pg_temp.plan_de(adresse) ~ 'Join|Nested Loop|marques_adresse_par_marque' then
+    raise exception 'ECHEC : la mesure de même adresse lit toute une adresse partagée (B-12) : %',
+      pg_temp.plan_de(adresse);
+  end if;
+  perform pg_temp.plan_par_index(adresse, 'marques_adresse', 'marques_adresse_pkey');
 end;
 $$;
 set local enable_seqscan = on;
