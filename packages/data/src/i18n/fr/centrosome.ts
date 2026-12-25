@@ -1,7 +1,7 @@
 export const frCentrosome = {
-  "centro.strong.soft": "×{n} contre les proies molles",
-  "centro.strong.aggressive": "×{n} contre les proies agressives",
-  "centro.strong.fleeing": "×{n} contre les proies fuyantes",
+  "centro.strong.soft": "×{n} proies molles",
+  "centro.strong.aggressive": "×{n} proies agressives",
+  "centro.strong.fleeing": "×{n} proies fuyantes",
   "centro.voice.cost": "{r} : {n}",
   "centro.lot.add": "+{n}",
   "slider.most": "/\u00A0{n}",
