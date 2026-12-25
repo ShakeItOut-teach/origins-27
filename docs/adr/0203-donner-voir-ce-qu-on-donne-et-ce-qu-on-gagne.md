@@ -74,6 +74,11 @@ Aucun prix, aucun plafond et aucun gain ne change.
 Au serveur, à chaque ordre accepté : `donationOne` (un don seul), `donationMany` (un lot) et `donationsGiven` (les dons
 donnés). À l'écran : `legendDonate`, l'aide du panneau. On saura si le curseur sert, et combien de dons partent par toucher.
 
+## Poids
+
+Premier chargement : code de **362,9 à 365,0 Ko** (plafond 375, inchangé), styles de **19,0 à 18,9 Ko** (plafond 20). Le
+panneau arrive avec la page de l'alliance ; seuls ses textes et le calcul du moteur sont au premier chargement.
+
 ## Contrôles
 
 - `donations.test.ts` et `save-donations.test.ts` (moteur), `donations.test.ts` (serveur, par la porte des ordres : lot,
