@@ -86,6 +86,7 @@ export const UNLOCKS: readonly Unlock[] = z.array(UnlockSchema).parse([
       "starUpHero",
       "devourHero",
       "researchRank",
+      "takeFriendChests",
     ],
   },
   {

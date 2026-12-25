@@ -199,6 +199,7 @@ export const OrderSchema = z.discriminatedUnion("type", [
     eater: z.enum(HERO_IDS),
     eaten: z.enum(HERO_IDS),
   }),
+  z.strictObject({ type: z.literal("takeFriendChests") }),
 ]);
 export type Order = z.infer<typeof OrderSchema>;
 

@@ -800,7 +800,7 @@
       "packages/core/src/apex-journal.test.ts": 4,
       "packages/core/src/apex-needs.test.ts": 3,
       "packages/core/src/apex.ts": 38,
-      "packages/core/src/apply.ts": 19,
+      "packages/core/src/apply.ts": 12,
       "packages/core/src/auto-need.test.ts": 4,
       "packages/core/src/banners.ts": 48,
       "packages/core/src/battle-hero.test.ts": 16,
