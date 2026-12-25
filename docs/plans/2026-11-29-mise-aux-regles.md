@@ -760,7 +760,7 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
 - **Attend :** R-11 en ligne
 - **Écarts couverts :** aucun des rapports — relecture de R-11
 
-### R-143 — `transferer` verrouille les deux parties dans un ordre fixe
+### R-143 — `transferer` verrouille les deux parties dans un ordre fixe — fait le 25/12/2026
 
 - **Règles :** B-29
 - **Gravité :** mineur
@@ -775,6 +775,9 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
   gardien, 03/12/2026).
 - **Terminé quand :** `transferer` verrouille d'abord les deux parties par identifiant
   croissant, avant toute écriture ; même signature et même réponse (B-11) ; test SQL.
+- **Fait :** `20261225000001_relire_le_titre_d_apex.sql` (ADR 0187), avec un défaut trouvé en le relisant : deux demandes
+  en même temps effaçaient la place et la partie figée que la première venait d'amener. Essais à deux sessions dans
+  `supabase/tests/deux-sessions.cjs`.
 - **Attend :** rien
 - **Écarts couverts :** aucun des rapports — relecture de la tâche A2 de R-139
 
@@ -2467,11 +2470,11 @@ ADR 0054, 0055, 0057 et 0058).
 - **Gravité :** mineur
 - **Rôle :** backend-senior
 - **Fichiers :** migration (`transferer`), `supabase/tests/acces.sql`
-- **Constat :** `transferer` ne déplace que l'état et les ordres (`mig/20261123000003`:35-38).
+- **Constat :** `transferer` ne déplaçait que l'état et les ordres (`mig/20261123000003`:35-38).
 - **Terminé quand :** tout ce qui est au joueur suit sa partie. Aujourd'hui seuls
-  `etats_joueur`, `ordres` et `places` suivent ; restent sur l'ancien compte `planches`,
-  `sauvegardes`, `presences`, `arrivees`, `avis`, `vitrines`, `attaques`, `renforts`,
-  `espionnages`, `votes_chef`, `messages_alliance`, `signalements_messages` et `debits`. Pour
+  `etats_joueur`, `ordres`, `places`, `fins_de_saison` et `planches` (ADR 0187) suivent ; restent
+  sur l'ancien compte `sauvegardes`, `presences`, `arrivees`, `avis`, `vitrines`, `attaques`,
+  `renforts`, `espionnages`, `votes_chef`, `messages_alliance`, `signalements_messages` et `debits`. Pour
   chaque table : elle suit, ou la raison pour laquelle elle ne suit pas est écrite. Puis, dans
   la même opération, l'ancien compte de visiteur est effacé seulement si plus aucune ligne ne
   lui est rattachée (ADR 0024) ; sinon il reste. Test SQL qui compare table par table, avant
