@@ -73,6 +73,15 @@ La question, mot pour mot (ADR 0163) : « Centrosome : A ou B ? » Il a d'abord 
 
 > « Okay pardon, B pour qu'il ne bouge »
 
+Question 46, le 25/12/2026, mot pour mot : « acceptez-vous cette petite descente ? » Juste avant, Claude
+disait : « la grande troupe descend de 10 à 40 pixels », soit « Il manque une ressource pour améliorer :
+10 pixels », « Un chantier est en cours : 29 pixels », « La Vacuole est trop petite : 40 pixels », et
+« Les niveaux, les rôles et le bouton « Naître » ne bougent pas ». Sa réponse, mot pour mot :
+
+> « Oui pour le centrosome »
+
+Elle ne porte que sur cette descente (point 9).
+
 Les réponses 28, 29 et 30, « Ok pour le placement » et « lvl max » parlent du Spliceosome, un bâtiment à
 venir qui a son propre chantier : rien à l'écran ne l'annonce ni ne lui garde de place (F-03).
 
@@ -105,13 +114,11 @@ venir qui a son propre chantier : rien à l'écran ne l'annonce ni ne lui garde 
    un chantier, la vue du haut défile : voir plus bas) ; la place de la file est gardée même quand rien
    ne naît. La grande troupe garde la sienne d'une troupe à l'autre et d'une naissance à l'autre. Elle
    ne descend que dans deux cas, à toutes les tailles : la tête dit la raison d'un bouton de niveau
-   éteint (ADR 0195), ou un chantier du Centrosome avance ; de 10 à 40 px à 375 × 812. Cette exception
-   est un choix de Claude, à confirmer par le propriétaire.
+   éteint (ADR 0195), ou un chantier du Centrosome avance ; de 10 à 40 px à 375 × 812. Il a
+   accepté cette exception (question 46).
 
 ## Choix de Claude, à confirmer
 
-- **La grande troupe descend** quand la tête dit une raison ou qu'un chantier avance (point 9). Garder
-  toujours la place de cette raison prendrait environ 50 px à la troupe en permanence.
 - **Aucune phrase sur ce que rend « Annuler »**, « ? » compris : l'aide de l'ADR 0163 perd cette ligne.
   Sa phrase parlait du Spliceosome ; l'étendre au Centrosome est un choix de Claude.
 - **Le niveau se lit dans la rangée des niveaux** (« Niv. 3 »), pas au coin de la grande troupe ni des

@@ -202,7 +202,7 @@ des naissances tient sur une ligne ; un toucher la déplie à la place de la tro
 fixe sur le fond levé : un curseur blanc et le nombre à taper, le prix, ce que la naissance fait
 manger en plus (au corail quand la production ne suit plus), « +1 », et « Naître × n » avec sa durée
 dedans. Rien ne se déplace d'une troupe à l'autre ni d'un état à l'autre (ADR 0163), sauf la grande troupe, qui
-descend quand la tête dit une raison ou qu'un chantier avance (à confirmer, ADR 0196) ; clavier du
+descend quand la tête dit une raison ou qu'un chantier avance (accepté par le propriétaire, ADR 0196) ; clavier du
 téléphone ouvert, le panneau se pose dessus. Les totaux de l'armée sont derrière le « ? », qui dit
 aussi la vitesse des naissances (ADR 0188) et ce que veut dire chaque signe.
 
