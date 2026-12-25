@@ -2,10 +2,10 @@ import type { PlayerState, Report } from "@o27/core";
 import type { TextKey } from "@o27/data";
 import { foeOf } from "../game/journal";
 import { reportAgo, reportGains, reportHead, turnbackFact } from "../game/reportFacts";
-import { isFight, rivalOrUnknown } from "../game/reportText";
+import { foeOnlyText, isFight } from "../game/reportText";
 import { spyFacts } from "../game/spyText";
 import { battleFoe } from "../game/battleFoe";
-import { translate, fillText } from "../game/text";
+import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { FactView } from "./FactView";
 import { FoeFace } from "./FoeFace";
@@ -14,7 +14,7 @@ import { GoMark } from "./GoMark";
 export interface RowActions {
   readonly onRead: (report: Report) => void;
   /** Ne garder que les rapports avec ce rival (QV-05). */
-  readonly onFoe?: (foe: string) => void;
+  readonly onFoe?: (report: Report) => void;
 }
 
 interface Props extends RowActions {
@@ -77,7 +77,6 @@ export function JournalRow({ state, lang, report, fresh = false, onRead, onFoe }
     );
   }
   const why = turnbackFact(lang, report);
-  const rival = foeOf(report);
   return (
     <li className={rowClass} data-testid="journal-row" data-kind={report.kind}>
       <div className="story-row-still">{text}</div>
@@ -85,18 +84,16 @@ export function JournalRow({ state, lang, report, fresh = false, onRead, onFoe }
       {spyFacts(lang, report).map((fact) => (
         <FactView key={fact.label} className="story-row-note" fact={fact} testId="journal-spy" />
       ))}
-      {rival !== null && onFoe !== undefined && (
+      {foeOf(report) !== null && onFoe !== undefined && (
         <button
           type="button"
           className="link-button"
           data-testid="journal-foe"
           onClick={() => {
-            onFoe(rival);
+            onFoe(report);
           }}
         >
-          {fillText(t("reports.foeOnly"), {
-            name: rivalOrUnknown(lang, state, rival, "inSentence"),
-          })}
+          {foeOnlyText(lang, state, report)}
         </button>
       )}
     </li>

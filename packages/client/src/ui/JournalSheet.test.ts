@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import { battleFacing } from "../game/battleReport";
 import { battleWhy } from "../game/battleWhy";
 import { human } from "./battleSheet.fixture";
-import { JournalSheet } from "./JournalSheet";
+import { FoeBar, JournalSheet } from "./JournalSheet";
 import { StoryNext } from "./StoryNext";
 
 const { readFileSync } = (
@@ -132,6 +132,15 @@ describe("les rapports, lot 2 du confort de jeu", () => {
     expect(renderToStaticMarkup(createElement(StoryNext, props))).toContain(
       'data-testid="journal-foe"',
     );
+  });
+
+  it("la barre du filtre nomme le rival et propose tous les rapports", () => {
+    const crowd = { cards: [{ ...human(), name: "Nova recens" }], taken: {} };
+    const state: PlayerState = { ...createPlayer(7, SEASON, NOW), crowd };
+    const props = { state, lang: "fr" as const, foe: report("raid", { who: "o:12" }), onAll: noop };
+    const html = renderToStaticMarkup(createElement(FoeBar, props));
+    expect(html).toContain("<strong>Nova recens</strong>");
+    expect(html).toMatch(/data-testid="journal-foe-all"[^>]*>Tous les rapports</);
   });
 
   it("un rival sans nom garde sa minuscule au milieu du bouton", () => {

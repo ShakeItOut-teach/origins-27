@@ -1,3 +1,4 @@
+import { occupantSince } from "@o27/core";
 import type { PlayerState, Report } from "@o27/core";
 import type { TextKey } from "@o27/data";
 import { useMemo, useState } from "react";
@@ -6,7 +7,7 @@ import { legendOf } from "../game/facts";
 import { foeReports, groupHarvests, inTab } from "../game/journal";
 import { groupTotal, journalIcons } from "../game/journalLegend";
 import { harvestGroupHead, reportAgo } from "../game/reportFacts";
-import { rivalOrUnknown } from "../game/reportText";
+import { nameOf } from "../game/reportText";
 import type { JournalEntry, JournalTab } from "../game/journal";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
@@ -36,15 +37,15 @@ export function JournalSheet({ state, lang, isNew, onClose, ...actions }: Props)
   const t = (key: TextKey): string => translate(lang, key);
   const [tab, setTab] = useState<JournalTab>("all");
   // QV-05 : les rapports d'un seul rival, quand le joueur a touché son nom.
-  const [foe, setFoe] = useState<string | null>(null);
+  const [foe, setFoe] = useState<Report | null>(null);
+  const since = foe === null ? 0 : occupantSince(state, foe.who);
   const [open, setOpen] = useState<Report | null>(null);
-  // Les lignes ne changent qu'avec les rapports, l'onglet ou le rival choisi (F-16).
   const entries = useMemo(() => {
-    const reports = foe === null ? state.reports : foeReports(state.reports, foe);
+    const reports = foe === null ? state.reports : foeReports(state.reports, foe, since);
     return groupHarvests(reports.filter((report) => inTab(tab, report)));
-  }, [state.reports, foe, tab]);
-  const onFoe = (id: string): void => {
-    setFoe(id);
+  }, [state.reports, foe, tab, since]);
+  const onFoe = (report: Report): void => {
+    setFoe(report);
     noteGesture("reportsFoe");
   };
   const { unread, read } = useUnreadReports(isNew);
@@ -88,19 +89,14 @@ export function JournalSheet({ state, lang, isNew, onClose, ...actions }: Props)
       </div>
       <IconLegend legend={legend} label={t("legend.title")} entries={legendEntries} />
       {foe !== null && (
-        <div className="story-foe-bar" data-testid="journal-foe-bar">
-          <strong>{rivalOrUnknown(lang, state, foe, "alone")}</strong>
-          <button
-            type="button"
-            className="link-button"
-            data-testid="journal-foe-all"
-            onClick={() => {
-              setFoe(null);
-            }}
-          >
-            {t("reports.foeAll")}
-          </button>
-        </div>
+        <FoeBar
+          state={state}
+          lang={lang}
+          foe={foe}
+          onAll={() => {
+            setFoe(null);
+          }}
+        />
       )}
       {entries.length === 0 && (
         <p className="story-none" data-testid="journal-none">
@@ -142,6 +138,24 @@ export function JournalSheet({ state, lang, isNew, onClose, ...actions }: Props)
         />
       )}
     </SheetFrame>
+  );
+}
+
+interface FoeBarProps {
+  readonly state: PlayerState;
+  readonly lang: Lang;
+  readonly foe: Report;
+  readonly onAll: () => void;
+}
+
+export function FoeBar({ state, lang, foe, onAll }: FoeBarProps) {
+  return (
+    <div className="story-foe-bar" data-testid="journal-foe-bar">
+      <strong>{nameOf(lang, state, foe)}</strong>
+      <button type="button" className="link-button" data-testid="journal-foe-all" onClick={onAll}>
+        {translate(lang, "reports.foeAll")}
+      </button>
+    </div>
   );
 }
 

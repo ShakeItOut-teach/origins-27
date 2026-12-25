@@ -35,6 +35,7 @@ import { handleChat } from "./chat";
 import { addressFrom, markOf } from "./mark";
 import type { Signer } from "./mark";
 import { handleFeedback } from "./community";
+import { friendsOf } from "./friends";
 import { playOrder, playPodium, playState, playTournament } from "./play";
 import type { PlayDeps } from "./play";
 import { handleMove } from "./move";
@@ -148,6 +149,7 @@ function playing(run: (game: PlayDeps, visit: Visit) => Promise<GameResponse>): 
     );
     const game: PlayDeps = {
       ...repos,
+      friends: friendsOf(deps.db, season.id, visit.playerId),
       db: deps.db,
       log: deps.log,
       waitUntil: deps.waitUntil,

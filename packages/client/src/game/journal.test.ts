@@ -97,7 +97,7 @@ describe("les rapports d'un seul rival (QV-05)", () => {
       report("raid", { who: "o:2" }),
       report("hunt", { who: "o:1" }),
     ];
-    expect(foeReports(all, "o:1")).toHaveLength(2);
+    expect(foeReports(all, report("raid", { who: "o:1" }), 0)).toHaveLength(2);
   });
 });
 

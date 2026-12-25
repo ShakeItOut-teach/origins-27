@@ -5,7 +5,9 @@ const BASE = process.argv[2];
 const id = (n) => `00000000-0000-4000-8000-00000ab000${n}`;
 const DOUBLE = { visiteur: id(21), compte: id(22) };
 const CROISE = { visiteur: id(31), compte: id(32) };
-const TOUS = [DOUBLE.visiteur, DOUBLE.compte, CROISE.visiteur, CROISE.compte];
+const AMIS = { hote: id(41), un: id(42), deux: id(43), onglets: id(44) };
+const TOUS = [...Object.values(DOUBLE), ...Object.values(CROISE), ...Object.values(AMIS)];
+const SAISON_AMIS = `(select s.id from public.saisons s where s.debut = '2000-03-01')`;
 
 function sql(texte) {
   return new Promise((resolve, reject) => {
@@ -52,7 +54,14 @@ const AUTRE_TIENT = jusqua(
 const PREPARER = `
 insert into auth.users (id, is_anonymous) values
   ('${DOUBLE.visiteur}', true), ('${DOUBLE.compte}', false),
-  ('${CROISE.visiteur}', true), ('${CROISE.compte}', false);
+  ('${CROISE.visiteur}', true), ('${CROISE.compte}', false),
+  ${Object.values(AMIS)
+    .map((un) => `('${un}', true)`)
+    .join(", ")};
+insert into public.saisons (debut, graine) values ('2000-03-01', 9);
+insert into public.places (joueur, saison, monde, place)
+values ('${AMIS.hote}', ${SAISON_AMIS}, 1, 0);
+insert into public.codes_ami (joueur, code) values ('${AMIS.hote}', 'DEUX22');
 do $$
 declare
   la_saison bigint;
@@ -71,7 +80,8 @@ begin
 end;
 $$;`;
 
-const NETTOYER = `delete from auth.users where id in (${TOUS.map((un) => `'${un}'`).join(", ")});`;
+const NETTOYER = `delete from auth.users where id in (${TOUS.map((un) => `'${un}'`).join(", ")});
+delete from public.saisons s where s.debut = '2000-03-01';`;
 
 async function ensemble(premiere, seconde) {
   const fins = await Promise.allSettled([sql(premiere), sql(seconde)]);
@@ -86,6 +96,16 @@ function attendu(essai, rendu, voulu) {
 
 const transferer = ({ visiteur, compte }) =>
   `select public.transferer('${visiteur}', '${compte}');`;
+
+const arriver = (joueur) => `
+  select r ->> 'place', r ->> 'naissance' from public.prendre_place_ami(${SAISON_AMIS},
+    '${joueur}', 2, 1, 30, 'DEUX22', array[1], array[2]) r;`;
+
+const arriverEnsemble = (un, deux) =>
+  ensemble(
+    `begin; ${arriver(un)} ${SIGNAL} ${AUTRE_ATTEND} commit;`,
+    `${AUTRE_TIENT} ${arriver(deux)}`,
+  );
 
 const ESSAIS = {
   "deux transferts en même temps : le second ne touche ni à la place ni à la partie figée": async (
@@ -123,6 +143,22 @@ const ESSAIS = {
       `${AUTRE_TIENT} ${transferer(CROISE)}`,
     );
     attendu(essai, rendus.join(", "), ", t");
+  },
+  "deux invités arrivent ensemble : la dernière place ordinaire à l'un, celle d'invité à l'autre":
+    async (essai) => {
+      const rendus = await arriverEnsemble(AMIS.un, AMIS.deux);
+      attendu(essai, rendus.join(", "), "1|ocean, 2|invite");
+    },
+  "un invité ouvre le lien dans deux onglets : une seule place, une seule invitation": async (
+    essai,
+  ) => {
+    const rendus = await arriverEnsemble(AMIS.onglets, AMIS.onglets);
+    attendu(essai, rendus.join(", "), "0|plein, 0|plein");
+    const restes = await sql(`
+      select (select count(*) from public.places p where p.joueur = '${AMIS.onglets}'),
+        (select count(*) from public.invitations i where i.invite = '${AMIS.onglets}'),
+        (select count(*) from public.amities a where '${AMIS.onglets}' in (a.petit, a.grand));`);
+    attendu(essai, restes, "1|1|1");
   },
 };
 

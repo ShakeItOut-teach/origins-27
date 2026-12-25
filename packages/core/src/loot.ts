@@ -4,6 +4,7 @@
  */
 import { BALANCE, PLACE_RESOURCE, TROOP_IDS } from "@o27/data";
 import type { ResourceId, TroopId } from "@o27/data";
+import { occupantSince } from "./crowd";
 import { partyOf, partySize } from "./hunt";
 import type { Party } from "./hunt";
 import { pathWonLoot } from "./paths";
@@ -98,8 +99,13 @@ function isNewFoe(state: PlayerState, raid: Raid, won: boolean): boolean {
     won &&
     !raid.cancelled &&
     orderTier("useBoost") <= state.tier &&
-    !state.beatenRivals.includes(raid.rival)
+    !state.beatenRivals.includes(foeMark(state, raid))
   );
+}
+
+function foeMark(state: PlayerState, raid: Raid): string {
+  const since = raid.versus === undefined ? 0 : occupantSince(state, raid.rival);
+  return since === 0 ? raid.rival : `${raid.rival}@${String(since)}`;
 }
 
 /** Le groupe d'attaque est rentré : survivantes à la maison, butin dans la réserve. */
@@ -151,7 +157,9 @@ export function raidBack(
       ...removeSortie(state, raid),
       troops,
       boosts: state.boosts + boosts,
-      beatenRivals: newFoe ? [...state.beatenRivals, raid.rival].sort() : state.beatenRivals,
+      beatenRivals: newFoe
+        ? [...state.beatenRivals, foeMark(state, raid)].sort()
+        : state.beatenRivals,
       resources: {
         sugar: state.resources.sugar + gained.sugar,
         bricks: state.resources.bricks + gained.bricks,
