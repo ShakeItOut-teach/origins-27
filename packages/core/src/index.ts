@@ -236,8 +236,6 @@ export {
   nearestBanner,
 } from "./alliance";
 export type { BannerRow } from "./alliance";
-export { allianceGains, donationPlan, donationsBackAt, givenToday } from "./donations";
-export type { AllianceGain, DonationLot, DonationPlan } from "./donations";
 export { HARVESTS_KEPT, REPORTS_KEPT, SPIES_KEPT } from "./reports";
 export { drillBonus, drillMaxLevel, drillOffer, drillPercent } from "./drills";
 export type { DrillOffer } from "./drills";

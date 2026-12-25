@@ -248,6 +248,10 @@ export function allianceTechLevel(state: PlayerState, tech: AllianceTechId): num
   return view === null ? 0 : techLevel(view.tech[tech]);
 }
 
+export function techPercent(tech: AllianceTechId, level: number): number {
+  return RULES.techs[tech].percentPerLevel * level;
+}
+
 /** Ce que l'alliance ajoute (ou retire) à une statistique du joueur, en pourcentage. */
 export function alliancePercent(state: PlayerState, stat: StatId): number {
   const view = allianceView(state);
@@ -256,8 +260,7 @@ export function alliancePercent(state: PlayerState, stat: StatId): number {
   let total =
     stat === "sugarProduction" || stat === "bricksProduction" ? RULES.memberBonusPercent : 0;
   for (const id of ALLIANCE_TECH_IDS) {
-    const data = RULES.techs[id];
-    if (data.stats.includes(stat)) total += data.percentPerLevel * techLevel(view.tech[id]);
+    if (RULES.techs[id].stats.includes(stat)) total += techPercent(id, techLevel(view.tech[id]));
   }
   return total;
 }

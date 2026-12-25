@@ -1,4 +1,5 @@
 import { BALANCE } from "@o27/data";
+import { isCount } from "./save-guards";
 import type { Alliance } from "./types";
 
 const SINCE = 40;
@@ -10,9 +11,7 @@ export function writeDonations({ donations, donationCredits }: Donations): Parti
 }
 
 function readCount(value: unknown): number {
-  if (typeof value !== "number" || !Number.isSafeInteger(value) || value < 0) {
-    throw new TypeError("sauvegarde invalide : dons du jour");
-  }
+  if (!isCount(value)) throw new TypeError("sauvegarde invalide : dons du jour");
   return value;
 }
 

@@ -7,9 +7,9 @@ import { partyCarry } from "./loot";
 import { defensePower, reinforcements } from "./rivals";
 import { capacity, modifierPercent, productionRate, withAttackBonus } from "./stats";
 import { aliveParty, troopForce } from "./troop-force";
+import { HOUR_MS } from "./types";
 import type { PlayerState } from "./types";
 
-const HOUR_MS = 3_600_000;
 const HOUR_MINUTES = 60;
 
 type GainWhat =
