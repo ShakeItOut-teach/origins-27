@@ -85,9 +85,10 @@ describe("la page de la Cellule tient dans l'écran, à tout palier (ADR 0149)",
     }
     vi.unstubAllGlobals();
     const sheet = file("./CellStage.css");
-    expect(declared(sheet, ".cell-stage:not(.is-away)::before", "background")).toBe(
-      "linear-gradient(var(--slide-stain), var(--slide-stain)), var(--slide-water)",
-    );
+    const water = (name: string): string | null =>
+      declared(sheet, ".cell-stage:not(.is-away)::before", name);
+    expect(water("background")).toBe("var(--slide-water)");
+    expect(water("box-shadow")).toBe("inset 0 0 0 100vmax var(--slide-stain)");
     expect(sheet).not.toContain(".slide:not(.is-away)::before");
   });
 
