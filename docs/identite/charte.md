@@ -418,10 +418,8 @@ gauche, de profil (le ptéranodon, en vol, est vu de dessous), dans la posture d
 fond est retiré, toutes les couleurs sont ramenées à la même force (« passé »), l'animal est
 centré sur une figure de 1200 × 760 points, en WebP, dans `packages/client/public/apex/`. Les
 originaux sont hors du dépôt, dans `media\charte-gemini\`, avec l'outil de nettoyage
-(`identite-directions\gravures-apex.html`). L'écran d'objectif de l'arrivée sert au téléphone une copie réduite
-à 640 points de large (`public/apex/640/`, `scripts/make-small-gravures.cjs`) ; la figure de
-1200 × 760 reste la source et sert au grand écran. De même, le médaillon d'un héros charge une
-vignette de 120 points (`public/heros/medaillon/`), sa planche la grande gravure.
+(`identite-directions\gravures-apex.html`). Le médaillon d'un héros charge une vignette de 120 points
+(`public/heros/medaillon/`, `scripts/make-small-gravures.cjs`), sa planche la grande gravure.
 
 ## 8. Mouvement
 
@@ -480,9 +478,10 @@ vignette de 120 points (`public/heros/medaillon/`), sa planche la grande gravure
   production, elle, monte sans bruit (`packages/client/src/ui/GainFlights.tsx`).
 - Un niveau qui change fait sursauter son étiquette, une fois.
 - **Le premier écran** d'une partie neuve est l'arrivée (ADR 0147), trois écrans d'un seul
-  geste chacun. **L'objectif d'abord** : sur la terre ferme, un APEX gravé, « Sortir de l'eau,
-  devenir l'APEX », le but en icônes et en chiffres (tous les organites au niveau 20, 27 jours)
-  avec son « ? », l'accroche en trois paragraphes et « C'est parti » (ADR 0159). **La descente** : l'eau passe
+  geste chacun. **Le film d'abord** (ADR 0184) : une minute du vrai jeu, muette au départ, son bouton de
+  son en haut à droite ; six étapes en bas, puis sept gros titres blancs au milieu, l'accroche et
+  « C'est parti », là dès la première seconde. Sans film (réseau faible, données économisées,
+  « réduire les animations »), une image, les six étapes et la phrase de fin. **La descente** : l'eau passe
   d'une zone à l'autre par paliers (G-29), la profondeur à chacun, jusqu'aux abysses ; un toucher
   la passe, et « réduire les animations » n'y entre jamais. **La naissance** : la bactérie gravée,
   le nuancier « Votre teinte » (six pastilles, un pigment proposé d'office, ADR 0075) et
@@ -780,7 +779,7 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   _Gardien._
 - **G-14 — Toujours un verbe sur un bouton de texte**, qui dit ce qui va se passer (« Naître »,
   « Ouvrir le coffre »). Jamais « OK », « Valider », « Cliquez ici ».
-  Deux exceptions : le bouton de la fiche de l'objectif, à l'arrivée (`arrival.descend`), qui dit
+  Deux exceptions : le bouton du premier écran, à l'arrivée (`arrival.descend`), qui dit
   « C'est parti » (« Let's go » en anglais) sans dire qu'il lance la descente (propriétaire,
   23/12/2026 : « Le bouton pour aller dans le jeu serait "c'est parti" », ADR 0159) ; et « Tout »,
   « 1/3 » et « Juste assez », qui choisissent un groupe sans l'envoyer (propriétaire, 23/12/2026, sur
@@ -868,7 +867,7 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
 - **G-25 — Jamais de grave continu ni de vent** (ADR 0071, 0076) : rien sous 120 Hz qui dure, pas
   de souffle. Un bruit d'eau, très faible, au plus. — _Gardien._
 - **G-26 — Toujours le crédit de la musique.** « Underwater Exploration » (tcarisland, licence CC
-  BY 4.0) est cité dans « Son » et dans « Règles et confidentialité ». — _Machine (crédit dans « Son » : `ui/SoundPanel.test.ts`) ; Gardien (« Règles et confidentialité »)._
+  BY 4.0), qui est aussi celle du film de l'arrivée (ADR 0184), est cité dans « Son » et dans « Règles et confidentialité ». — _Machine (crédit dans « Son » : `ui/SoundPanel.test.ts`) ; Gardien (« Règles et confidentialité »)._
 
 ### Ambiance
 
@@ -916,13 +915,13 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   plus assidus », « nous lisons tout »), ni l'annonce de ce qui viendra (« plus tard, on les
   apprivoise ») : ce qui arrive dans le jeu s'écrit dans les notes de mise à jour (ADR 0100,
   point 8). Une règle dont le joueur a besoin pour décider reste (« à égalité, la garde tient »).
-  Seule exception : l'accroche de la fiche de l'objectif, à l'arrivée (`arrival.pitch*`), écrite
-  par le propriétaire le 23/12/2026, qui dit que le jeu se joue à armes égales (ADR 0159). —
+  Seule exception : les textes du film de l'arrivée (`film.*`), acceptés par le propriétaire le
+  25/12/2026, qui promettent un jeu gratuit, sans « pay to win » (ADR 0184). —
   _Machine (`packages/data/src/charte.test.ts` : le point d'exclamation, et une liste de mots des
   coulisses qui grandit avec chaque phrase retirée) ; Gardien (le reste)._
 - **G-33 — Jamais de capitales écrites dans un texte pour crier.** Les capitales des
   étiquettes viennent du style, jamais du texte ; les titres n'en ont pas (ADR 0117). Seuls les sigles s'écrivent en capitales : ATP, ADN, APEX.
-  Seule exception : le mot « LE » (« THE » en anglais) de l'accroche de la fiche de l'objectif
+  Seule exception : le mot « LE » (« THE » en anglais) de l'accroche de l'arrivée
   (`arrival.pitchStrongest`), en gras et en capitales (propriétaire, 23/12/2026 : « Le en gras et
   en majuscule c'est bien », ADR 0159). —
   _Machine (`packages/data/src/charte.test.ts`)._
@@ -949,8 +948,8 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   | une adresse           | courriel                                                              | courriel        | e-mail, mail                        |
 
   Les noms des organites passent toujours par `{o:…}` (Centrale / Mitochondrie, Réserve / Vacuole…).
-  Deux exceptions : l'accroche de la fiche de l'objectif, à l'arrivée (`arrival.pitch*`), garde les
-  mots du propriétaire, « joueurs » et « armée » (ADR 0159) ; la fiche du Noyau
+  Deux exceptions : l'accroche de l'arrivée (`arrival.pitchStrongest`) et les textes du film (`film.*`)
+  gardent les mots du propriétaire, « joueurs » et « armée » (ADR 0159, 0184) ; la fiche du Noyau
   (`organelle.nucleus.role`) garde « bâtiments » en français (ADR 0176, point 6).
   — _Machine (ADR 0118) pour le nom des lignées : chaque mot qui commence comme le nom d'une
   lignée est ce nom, dans les textes du jeu (`charte.test.ts` de `data`) et sur la page de
@@ -989,13 +988,15 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   gardent l'Atlas, Spectral et le Bodoni. — _Machine (une police écrite dans une feuille de style passe par un jeton : `pnpm regles`, règle F-08 ; `theme/typography.test.ts` : seul Plex Mono est téléchargé) ; Gardien (le reste)._
 - **G-40 — Toujours une taille de l'échelle** : 12 · 13 · 15 · 17 · 19 · 23 · 34 · 40 px
   (`--font-size-1` à `--font-size-8`, ADR 0098). Jamais une taille écrite en chiffres, jamais sous
-  12 px. Une seule exception : le chiffre de l'étiquette du rang d'une cellule fille, à 10 px
-  (`--font-size-tag`, choix 18A, ADR 0107), jamais un texte.
+  12 px. Deux exceptions : le chiffre de l'étiquette du rang d'une cellule fille, à 10 px
+  (`--font-size-tag`, choix 18A, ADR 0107), jamais un texte ; les gros titres du film de l'arrivée, à
+  l'échelle du film (`game/arrivalFilm.ts`, ADR 0184).
   — _Machine (`theme/typography.test.ts` : rien sous 12 px, hors de l'étiquette du rang, seule à employer `--font-size-tag`) ; à construire : seulement les tailles de l'échelle._
 - **G-41 — Toujours une graisse permise** : 400 pour le texte, 600 pour les titres et les
   intitulés, 700 pour un bouton et un mot appuyé ; Plex Mono 500. Dans une fiche d'envoi, 600 pour
   les choix « Tout », « 1/3 » et « Juste assez » (dessins acceptés le 23/12/2026, « Oui les dessins me
-  conviennent, lance le chantier », ADR 0174). — _Machine (`theme/typography.test.ts` : le texte en 400, les titres en 600) ; à construire : le reste._
+  conviennent, lance le chantier », ADR 0174). Les gros titres du film de l'arrivée sont en 700 (ADR
+  0184). — _Machine (`theme/typography.test.ts` : le texte en 400, les titres en 600) ; à construire : le reste._
 - **G-42 — Toujours un interligne permis** : 1,35 pour le texte, 1,1 pour les titres, 1 pour une
   ligne seule (chiffre, étiquette). — _Machine, à construire._
 - **G-43 — L'interlettrage n'est que pour les capitales** : 0,08 à 0,12 em pour une étiquette ;

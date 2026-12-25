@@ -13,6 +13,9 @@ d'astuce laisse la place à l'accroche du propriétaire, et le bouton dit « C'e
 Remplacé en partie par l'ADR 0172 (23/12/2026) : à la naissance la Cellule seule, ouverte sur les
 coffres ; les onglets paraissent ensuite dans l'ordre de la barre.
 
+Remplacé en partie par l'ADR 0184 (25/12/2026) : le premier écran (décision 1) est un film du jeu, à la
+place de l'APEX, du titre et des icônes de l'objectif.
+
 ## Contexte
 
 Ce qui n'est pas entre guillemets n'est pas de lui.

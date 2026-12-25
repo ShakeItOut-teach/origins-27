@@ -6,6 +6,9 @@ Remplace, dans la décision 1 de l'ADR 0147, la ligne d'astuce de l'écran de l'
 naissez tout en bas, à 6 000 m de fond. ») et le texte de son bouton (« Descendre jusqu'à vous »).
 Écrit quatre exceptions dans la charte (`docs/identite/charte.md`, règles G-14, G-32, G-33 et G-34).
 
+Remplacé en partie par l'ADR 0184 (25/12/2026) : l'écran devient un film ; de l'accroche, il garde la
+première phrase et le bouton « C'est parti ».
+
 ## Contexte
 
 Ce qui n'est pas entre guillemets n'est pas de lui.
