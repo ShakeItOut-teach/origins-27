@@ -55,9 +55,8 @@ Une idée qu'il ajoute, sans qu'on la lui ait demandée :
 
 > « 30 Et garde cette regle »
 
-Sur ce que rend « Annuler », question 38 : « Moitié du prix rendue après la première minute ? » Elle
-parlait du Spliceosome, et lui expliquait la phrase prévue à l'écran pour le dire. C'est à cette phrase
-qu'il répond :
+Sur ce que rend « Annuler » : à la question 38, « Moitié du prix rendue après la première minute ? », qui
+parlait du Spliceosome, il a répondu « Oui ». Il a ajouté ensuite, sans qu'on lui ait proposé de phrase :
 
 > « Pas besoin d'expliquer cela avec une phrase. Les joueurs le découvriront s'ils annulent dans ce
 > bâtiment et c'est comme ça »
