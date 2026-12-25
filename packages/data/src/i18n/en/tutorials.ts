@@ -119,7 +119,7 @@ export const enTutorials = {
   "tuto.RankTwo.title": "Daughter cells, level 2",
   "tuto.RankTwo.goal": "Research daughter cell level 2.",
   "tuto.RankTwo.know":
-    "Each daughter cell level asks for organelles high enough, then its research. Its stronger daughter cells then open.",
+    "Each daughter cell level asks for organelles high enough, then its research. Its more powerful daughter cells then open.",
   "tuto.Drill.title": "Military research",
   "tuto.Drill.goal": "Start a military research.",
   "tuto.Drill.know": "More strength, fewer losses. Each level costs more than the last.",
@@ -135,7 +135,7 @@ export const enTutorials = {
   "tuto.Gazette.title": "The Gazette",
   "tuto.Gazette.goal": "Open today’s Gazette.",
   "tuto.Gazette.know": "Every day, what happened in the ocean. Copy it to share it.",
-  "tuto.RankThree.title": "Stronger daughter cells",
+  "tuto.RankThree.title": "More powerful daughter cells",
   "tuto.RankThree.goal": "Open military research.",
   "tuto.RankThree.know":
     "Each daughter cell level asks for higher organelles than the last, then its research at the {o:reticulum}, one at a time.",

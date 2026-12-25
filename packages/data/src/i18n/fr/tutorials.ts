@@ -117,7 +117,7 @@ export const frTutorials = {
   "tuto.RankTwo.title": "Cellules filles, niveau 2",
   "tuto.RankTwo.goal": "Recherchez le niveau 2 des cellules filles.",
   "tuto.RankTwo.know":
-    "Chaque niveau de cellules filles demande des organites assez hauts, puis sa recherche. Ses cellules filles, plus fortes, s’ouvrent alors.",
+    "Chaque niveau de cellules filles demande des organites assez hauts, puis sa recherche. Ses cellules filles, plus puissantes, s’ouvrent alors.",
   "tuto.Drill.title": "La recherche militaire",
   "tuto.Drill.goal": "Lancez une recherche militaire.",
   "tuto.Drill.know":
@@ -136,7 +136,7 @@ export const frTutorials = {
   "tuto.Gazette.title": "La Gazette",
   "tuto.Gazette.goal": "Ouvrez la Gazette du jour.",
   "tuto.Gazette.know": "Chaque jour, ce qui s’est passé dans l’océan. Copiez-la pour la partager.",
-  "tuto.RankThree.title": "Des cellules filles plus fortes",
+  "tuto.RankThree.title": "Des cellules filles plus puissantes",
   "tuto.RankThree.goal": "Ouvrez la recherche militaire.",
   "tuto.RankThree.know":
     "Chaque niveau de cellules filles demande des organites plus hauts que le précédent, puis sa recherche au {o:reticulum}, une à la fois.",
