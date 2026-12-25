@@ -91,7 +91,6 @@ export function SlideTable(props: ComponentProps<typeof SlideTableNow>) {
   return <OnDemand part={slideTable} props={props} />;
 }
 
-/** La file des chantiers, sous le prochain pas. */
 export function BuildQueue(props: ComponentProps<typeof BuildQueueNow>) {
   return <OnDemand part={buildQueue} props={props} still={nothing} />;
 }

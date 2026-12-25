@@ -2,28 +2,39 @@ import { MICRO, createPlayer, speciesOf } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { ORGANELLE_IDS } from "@o27/data";
 import type { OrganelleId } from "@o27/data";
+import type * as React from "react";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cellSlots, ringSlots } from "../game/cellSlots";
 import { cellLegend } from "../game/cellLegend";
-import { ARROW_KEYS, SPOTS, queuedSpots, settleLayout } from "../game/slideLayout";
-import type { Movable } from "../game/slideLayout";
+import { mountLive } from "../game/liveHooks.fixture";
+import { HOLD_MS } from "../game/pressHold";
+import { ARROW_KEYS } from "../game/slideLayout";
+import type { Layout, Movable } from "../game/slidePlace";
 import {
   ARRANGE_OPENS_WITH,
   CELL_VIEW_KEY,
   SLIDE_LOOK_DEFAULT,
   TABLE_OPENS_WITH,
 } from "../game/slideLook";
-import { formatTimer } from "../game/text";
+import { formatTimer, translate } from "../game/text";
 import { elementTier, isOrganelleOpen } from "../game/unlock";
 import { CellStage } from "./CellStage";
 import { nextStep } from "../game/slideSteps";
 import { NextStep } from "./NextStep";
 import { OrganelleGlyph } from "./OrganelleGlyph";
+import { Slide } from "./Slide";
 import { SlideLayer } from "./SlideLayer";
 import { SlideOrganelle } from "./SlideOrganelle";
+import { SlideLayer as SlideLayerPart } from "./SlideParts";
 import { SlideTable } from "./SlideTable";
+import { propsOf, walk } from "./heldHooks.fixture";
+
+vi.mock("react", async (original) => {
+  const real = await original<typeof React>();
+  return { ...real, ...(await import("../game/liveHooks.fixture")).liveHooks({ ...real }) };
+});
 
 /**
  * La lame de la cellule (ADR 0134, 0151) : la cellule dessinée au milieu, les organites gravés
@@ -73,31 +84,25 @@ const HANDLERS = {
 function layer(
   state: PlayerState,
   picked: Movable | null = null,
-  saved: Readonly<Partial<Record<Movable, number>>> = {},
+  saved: Layout = {},
   waiting?: Parameters<typeof SlideLayer>[0]["waiting"],
 ): string {
   const slots = ringSlots(state);
-  const layout = settleLayout(
-    slots.map((slot) => slot.id),
-    saved,
-  );
   return renderToStaticMarkup(
     createElement(SlideLayer, {
       state,
       lang: "fr",
+      shown: true,
       slots,
-      layout,
-      queued: queuedSpots(slots, layout),
-      look: SLIDE_LOOK_DEFAULT,
+      look: { ...SLIDE_LOOK_DEFAULT, layout: saved },
+      onLook: noop,
       movable: true,
       choosing: picked !== null,
       picked,
-      drag: null,
-      bind: () => HANDLERS,
-      lifting: () => false,
       onPick: noop,
       onChoose: noop,
-      onMove: noop,
+      onLift: noop,
+      onHold: noop,
       aimed: nextStep(state)?.id ?? null,
       waiting,
     }),
@@ -218,41 +223,36 @@ describe("la lame de la cellule (ADR 0134)", () => {
     expect(markup).not.toContain("aria-pressed");
   });
 
-  it("la pastille réunie d'un chantier se sépare quand la file d'un voisin attend là où elle se poserait (ADR 0152, décision 15)", () => {
-    const index = (col: number, row: number): number =>
-      SPOTS.findIndex((spot) => spot.col === col && spot.row === row);
-    const tier = Math.max(
-      tierOf("constructionTimer"),
-      tierOf("buildQueue"),
-      elementTier(ARRANGE_OPENS_WITH),
+  it("posé n'importe où, il y reste, en part de la plaque ; sa place se dit à voix haute (ADR 0182, F-11)", () => {
+    const markup = layer(player(SLOTS_TIER), null, { mitochondrion: { x: 0.123, y: 0.02 } });
+    const mito = /<button[^>]*data-testid="slot-mitochondrion"[^>]*>/.exec(markup)?.[0] ?? "";
+    expect(mito).toContain("--x:0.123;--y:0.02");
+    expect(mito).toContain(
+      'aria-description="12\u00A0% depuis la gauche, 2\u00A0% depuis le haut"',
     );
+  });
+
+  it("le Noyau en chantier, un autre en file : un seul minuteur, et la file n'est pas sur l'eau (ADR 0179)", () => {
+    const tier = Math.max(tierOf("constructionTimer"), tierOf("buildQueue"));
     const paid = { sugar: 0, bricks: 0 };
-    const building = (neighbour: boolean): string => {
-      const base = player(tier);
-      return layer(
-        {
-          ...base,
-          construction: {
-            organelle: "mitochondrion",
-            toLevel: 5,
-            endsAt: NOW + 90_000,
-            helped: false,
-          },
-          buildQueue: [
-            { organelle: "mitochondrion", toLevel: 6, paid },
-            ...(neighbour ? [{ organelle: "ribosome" as const, toLevel: 2, paid }] : []),
-          ],
-        },
-        null,
-        // Au bout de la rangée du haut, et la case de la colonne de côté juste dessous.
-        { mitochondrion: index(1, 0), ribosome: index(0, 1) },
-      );
-    };
-    const mito = (markup: string): string =>
-      /<button[^>]*data-testid="slot-mitochondrion"[^>]*>/.exec(markup)?.[0] ?? "";
-    expect(mito(building(false))).toContain('data-joined="true"');
-    expect(mito(building(false))).toContain('data-edge="true"');
-    expect(mito(building(true))).not.toContain("data-joined");
+    const markup = layer({
+      ...player(tier),
+      construction: { organelle: "nucleus", toLevel: 3, endsAt: NOW + 90_000, helped: false },
+      buildQueue: [{ organelle: "nucleus", toLevel: 4, paid }],
+    });
+    expect(markup).toMatch(/data-testid="slide-core"><span[^>]*data-testid="slot-timer"/);
+    expect(markup).not.toContain('data-icon="queue"');
+    expect(markup.match(/data-testid="slot-timer"/g)).toHaveLength(1);
+  });
+
+  it("avant les organites, le Noyau n'a aucune pastille", () => {
+    const early = player(SLOTS_TIER - 1);
+    expect(
+      layer({
+        ...early,
+        construction: { organelle: "nucleus", toLevel: 3, endsAt: NOW + 90_000, helped: false },
+      }),
+    ).not.toContain('data-testid="slide-core"');
   });
 
   it("pendant le réglage des couleurs, l'organite choisi le dit, à voix haute et d'un anneau", () => {
@@ -274,7 +274,6 @@ describe("la lame de la cellule (ADR 0134)", () => {
           step: nextStep(state),
           lang: "fr",
           onOpen: noop,
-          Glyph: OrganelleGlyph,
         }),
       );
     expect(card(player(tier, true))).toContain('data-testid="next-step"');
@@ -296,41 +295,40 @@ describe("un organite sur la lame", () => {
     more: {
       readonly aimed?: boolean;
       readonly queued?: number;
-      readonly row?: number;
       readonly endsAt?: number;
-      readonly joined?: boolean;
-      readonly col?: number;
     } = {},
-  ): string =>
-    slot === undefined
-      ? ""
-      : renderToStaticMarkup(
-          createElement(SlideOrganelle, {
-            levels: true,
-            lang: "fr",
-            slot: {
-              ...slot,
-              queued: more.queued ?? slot.queued,
-              endsAt: more.endsAt ?? slot.endsAt,
-            },
-            spot: { col: more.col ?? SPOTS[3]?.col ?? 0, row: more.row ?? 0 },
-            now: NOW,
-            progress,
-            wash,
-            timers: true,
-            aimed: more.aimed ?? false,
-            joined: more.joined ?? true,
-            edge: false,
-            pace: 0.37,
-            picked: false,
-            movable: false,
-            drag: null,
-            onClick: noop,
-            onKeyDown: noop,
-            handlers: HANDLERS,
-            lifting: () => false,
-          }),
-        );
+  ): string => {
+    if (slot === undefined) return "";
+    const queued = more.queued ?? slot.queued;
+    const left = more.endsAt === undefined ? null : formatTimer(more.endsAt - NOW, "fr");
+    return renderToStaticMarkup(
+      createElement(SlideOrganelle, {
+        levels: true,
+        lang: "fr",
+        marked: {
+          slot: { ...slot, queued, endsAt: more.endsAt ?? null },
+          left,
+          badge: null,
+        },
+        seat: left === null ? null : { x: 3.25, y: 30 },
+        place: { x: 0.4, y: 0 },
+        from: null,
+        now: NOW,
+        progress,
+        wash,
+        timers: true,
+        aimed: more.aimed ?? false,
+        pace: 0.37,
+        picked: false,
+        movable: false,
+        drag: null,
+        onClick: noop,
+        onKeyDown: noop,
+        onBlur: noop,
+        handlers: HANDLERS,
+      }),
+    );
+  };
 
   it("en chantier, le minuteur d'une seule unité prend la place du niveau ; sans chantier, le niveau (ADR 0152, G-06, G-07)", () => {
     if (slot === undefined || slot.level === 0) return;
@@ -371,58 +369,26 @@ describe("un organite sur la lame", () => {
     );
   });
 
-  it("visé par le prochain pas : l'anneau signature et son nom ; en bas de la lame, le nom passe au-dessus", () => {
+  it("visé par le prochain pas : l'anneau signature, sans un mot sur l'eau (ADR 0179)", () => {
+    const seen = (markup: string): string => markup.replace(/<[^>]*>/g, "");
     expect(drawn(undefined, null, { aimed: true })).toContain('data-aimed="true"');
-    expect(drawn(undefined, null, { aimed: true })).toMatch(/data-testid="slot-aim">Mitochondrie</);
+    expect(seen(drawn(undefined, null, { aimed: true }))).toBe(seen(drawn(undefined, null)));
     expect(drawn(undefined, null)).not.toContain("data-aimed");
-    expect(drawn(undefined, null)).not.toContain("slot-aim");
-    expect(drawn(undefined, null, { aimed: true, row: 5 })).toMatch(
-      /data-aimed="true" data-low="true"/,
-    );
   });
 
-  it("des chantiers qui attendent leur tour : l'icône de la file et leur nombre (G-60)", () => {
-    const markup = drawn(undefined, null, { queued: 2 });
-    // Le seul chiffre, comme le niveau : la pastille tient dans la largeur d'une case (T1-322).
-    expect(markup).toMatch(/data-testid="slot-queue-mitochondrion">.*data-icon="queue".*<\/svg>2</);
-    // L'organite le dit à voix haute.
-    expect(markup).toContain(", 2 en file");
-    expect(drawn(undefined, null)).not.toContain("slot-queue-");
+  it("ses chantiers qui attendent se disent à voix haute ; la file, elle, est sous la lame (ADR 0179)", () => {
+    const resting = drawn(undefined, null, { queued: 2 });
+    expect(resting).toMatch(/aria-label="[^"]*, 2 en file"/);
+    expect(resting).not.toContain('data-icon="queue"');
+    const building = drawn(undefined, 0.5, { endsAt: NOW + 90_000, queued: 2 });
+    expect(building).toContain(`fini dans ${formatTimer(90_000, "fr")}, 2 en file"`);
+    expect(building).not.toContain('data-icon="queue"');
     expect(drawn(undefined, null)).not.toContain("en file");
   });
 
-  it("en chantier, le minuteur et la file ne font qu'une pastille : « 12 min · », l'icône de la file, leur nombre (propriétaire, 21/12/2026, « Oui », ADR 0152, décision 15)", () => {
-    const left = formatTimer(90_000, "fr");
-    const markup = drawn(undefined, 0.5, { endsAt: NOW + 90_000, queued: 2 });
-    expect(markup).toMatch(
-      new RegExp(
-        `data-testid="slot-joined"><span data-testid="slot-timer">${left}</span>` +
-          `<span[^>]*>·</span><span[^>]*data-testid="slot-queue-mitochondrion">` +
-          `<svg[^>]*data-icon="queue"[\\s\\S]*?</svg>2</span></span>`,
-      ),
-    );
-    // Ni seconde file, ni second minuteur.
-    expect(markup.match(/data-testid="slot-queue-mitochondrion"/g)).toHaveLength(1);
-    expect(markup.match(/data-testid="slot-timer"/g)).toHaveLength(1);
-    expect(markup).toContain('data-joined="true"');
-    // L'organite dit toujours, à voix haute, le temps qui reste et les chantiers en file.
-    expect(markup).toContain(`fini dans ${left}, 2 en file"`);
-    // Là où la file d'un voisin occupe l'eau, les deux pastilles d'avant.
-    const apart = drawn(undefined, 0.5, { endsAt: NOW + 90_000, queued: 2, joined: false });
-    expect(apart).toContain('data-testid="slot-queue-mitochondrion"');
-    expect(apart).toContain('data-testid="slot-timer"');
-    expect(apart).not.toContain("slot-joined");
-    expect(apart).not.toContain("data-joined");
-    // Sans file, le minuteur seul.
-    expect(drawn(undefined, 0.5, { endsAt: NOW + 90_000 })).not.toContain("slot-joined");
-  });
-
-  it("à côté d'une colonne, la pastille réunie se range en hauteur (la place que dit le rendu)", () => {
-    expect(drawn(undefined, 0.5, { endsAt: NOW + 90_000, queued: 1, col: 0, row: 2 })).toContain(
-      'data-beside="true"',
-    );
-    expect(drawn(undefined, 0.5, { endsAt: NOW + 90_000, queued: 1, row: 0 })).not.toContain(
-      "data-beside",
+  it("le minuteur se pose là où le calcul le met, en pixels depuis le milieu de l'organite", () => {
+    expect(drawn(undefined, 0.5, { endsAt: NOW + 90_000 })).toContain(
+      "--mark-x:3.3px;--mark-y:30.0px",
     );
   });
 
@@ -464,5 +430,80 @@ describe("le tableau de la Cellule", () => {
     const before = stage(player(tierOf(TABLE_OPENS_WITH) - 1));
     expect(before).not.toContain("data-away");
     expect(before).toContain('data-testid="cell-caption"');
+  });
+});
+
+describe("un organite pris (ADR 0178, 0182)", () => {
+  const state = player(tierOf(ARRANGE_OPENS_WITH));
+
+  it("pris, le lecteur d'écran apprend les quatre boutons ; à l'œil, la bulle dit de toucher la plaque", () => {
+    const mounted = mountLive(Slide, {
+      state,
+      lang: "fr",
+      shown: true,
+      onPick: noop,
+      look: SLIDE_LOOK_DEFAULT,
+      onLook: noop,
+      panel: null,
+      onPanel: noop,
+      aimed: null,
+      onLift: noop,
+      tip: "L'astuce",
+      children: null,
+    });
+    const said = (): string => {
+      const zone = walk(mounted.tree()).find(
+        (one) => (one.props as { readonly role?: string }).role === "status",
+      );
+      return renderToStaticMarkup(zone);
+    };
+    expect(said()).toBe('<div role="status"></div>');
+    propsOf(mounted.tree(), SlideLayerPart)?.onHold(true);
+    expect(said()).toContain(
+      `aria-hidden="true" data-testid="slide-tip">${translate("fr", "slide.place")}</p>`,
+    );
+    expect(said()).toContain(`class="voice-only">${translate("fr", "slide.held")}</span>`);
+    for (const way of ["slide.goLeft", "slide.goRight", "slide.goUp", "slide.goDown"] as const)
+      expect(translate("fr", way)).toMatch(/^Déplacer/);
+    expect(translate("fr", "slide.held")).toContain("Déplacer");
+    propsOf(mounted.tree(), SlideLayerPart)?.onHold(false);
+    expect(said()).toBe('<div role="status"></div>');
+  });
+
+  it("démonté pendant la prise, il dit qu'il ne tient plus rien", () => {
+    vi.useFakeTimers();
+    vi.stubGlobal("window", globalThis);
+    const holds: boolean[] = [];
+    const mounted = mountLive(SlideLayer, {
+      state,
+      lang: "fr",
+      shown: true,
+      slots: ringSlots(state),
+      look: SLIDE_LOOK_DEFAULT,
+      onLook: noop,
+      movable: true,
+      choosing: false,
+      picked: null,
+      aimed: null,
+      onPick: noop,
+      onChoose: noop,
+      onLift: noop,
+      onHold: (held) => holds.push(held),
+    });
+    const finger = {
+      button: 0,
+      pointerId: 1,
+      clientX: 100,
+      clientY: 100,
+      currentTarget: { setPointerCapture: noop },
+    };
+    propsOf(mounted.tree(), SlideOrganelle)?.handlers.onPointerDown(finger);
+    vi.advanceTimersByTime(HOLD_MS);
+    propsOf(mounted.tree(), SlideOrganelle)?.handlers.onPointerUp(finger);
+    mounted.tree();
+    expect(holds).toEqual([true]);
+    mounted.unmount();
+    expect(holds).toEqual([true, false]);
+    vi.useRealTimers();
   });
 });

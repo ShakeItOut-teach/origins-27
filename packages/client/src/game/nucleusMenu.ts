@@ -10,6 +10,7 @@ import { createContext } from "react";
 import { bubbleCenter } from "./glyphName";
 import { ARRANGE_OPENS_WITH, TABLE_OPENS_WITH } from "./slideLook";
 import type { CellView, SlideLook } from "./slideLook";
+import { MARK_SELECTORS } from "./tutorialMarks";
 import { isVisible } from "./unlock";
 
 export type MenuEntry = "table" | "slide" | "colors" | "stain" | "reset";
@@ -82,6 +83,18 @@ export interface MenuTrigger {
 export function menuTrigger(open: OpenMenu | null, shown: boolean): MenuTrigger {
   if (open === null) return {};
   return { "aria-haspopup": "menu", "aria-expanded": shown, "aria-keyshortcuts": "Shift+F10" };
+}
+
+export const NUCLEUS_AT = {
+  table: '[data-testid="table-nucleus"]',
+  slide: MARK_SELECTORS.slotNucleus,
+} as const;
+
+export function shownNucleus(page: Pick<Document, "querySelector">): HTMLElement | null {
+  return (
+    page.querySelector<HTMLElement>(NUCLEUS_AT.table) ??
+    page.querySelector<HTMLElement>(NUCLEUS_AT.slide)
+  );
 }
 
 interface Rect {

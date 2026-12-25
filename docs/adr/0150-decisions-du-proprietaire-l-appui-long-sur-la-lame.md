@@ -8,6 +8,10 @@ Tableau et le tableau en lignes), le point 6 (les paliers, gardés) et le point 
 comptés). Change la règle G-19 de la charte (plus bas).
 Modifiée par l'ADR 0151 (la Cellule en v3) : le double filet couleur d'os de l'organite soulevé ou
 choisi devient un seul anneau à l'accent (G-46) ; l'encre du chantier monte de bas en haut.
+Modifiée par l'ADR 0178 (24/12/2026) : le doigt posé sur un organite ne fait plus défiler, et un
+organite lâché sur sa case, ou coupé par le navigateur, reste pris et se pose d'un toucher.
+Modifiée par l'ADR 0182 (24/12/2026) : plus de grille ni d'aimant, plus d'échange ; les flèches
+déplacent d'un petit pas.
 
 ## Contexte
 
@@ -68,7 +72,9 @@ fiche de l'organite (ADR 0125). Le clic qui suit un appui long n'ouvre rien.
 Le défilement n'est bloqué qu'une fois l'organite soulevé : un écouteur `touchmove` déclaré actif
 (`passive: false`) est posé sur chaque organite et ne refuse le défilement que pendant le glisser ;
 la feuille de style passe l'organite soulevé en `touch-action: none`. Le menu du navigateur (appui
-long, clic droit), la sélection et la bulle d'iOS ne s'ouvrent pas sur un organite.
+long, clic droit), la sélection et la bulle d'iOS ne s'ouvrent pas sur un organite. _Changé le
+24/12/2026 (ADR 0178) : `touch-action: none` dès le toucher, sans écouteur ; la gravure ne reçoit plus
+le doigt._
 
 **Au clavier** (G-19, F-11) : les flèches déplacent l'organite qui a le focus d'une case à la
 voisine, sans rien ouvrir d'abord ; l'organite l'annonce (`aria-keyshortcuts`).
