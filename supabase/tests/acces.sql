@@ -6021,7 +6021,6 @@ declare
   gens uuid[];
   rendu jsonb;
   encore jsonb;
-  rendue integer;
 begin
   insert into public.saisons (debut, graine) values ('2000-02-01', 8) returning id into la_saison;
   select array_agg(gen_random_uuid()) into gens from generate_series(1, 499);
@@ -6049,6 +6048,10 @@ begin
     raise exception 'ECHEC : une arrivée rejouée ne rend pas la même chose, ou écrit deux fois : %',
       encore;
   end if;
+  encore := public.prendre_place_ami(la_saison, pg_temp.un(2), 500, 10, 30, null, '{}', '{}');
+  if encore is distinct from rendu then
+    raise exception 'ECHEC : redemandée sans le lien, l''invitation déjà écrite se perd : %', encore;
+  end if;
   if (select (p.saison, p.monde, p.place) from public.places p where p.joueur = pg_temp.un(2))
       is distinct from (la_saison, 1, 250)
     or (select (i.inviteur, i.saison, i.naissance) from public.invitations i
@@ -6073,9 +6076,11 @@ begin
   if encore is distinct from rendu then
     raise exception 'ECHEC : rejouée, l''arrivée du onzième invité change : %', encore;
   end if;
-  rendue := public.prendre_place(la_saison, pg_temp.un(14), 500);
-  if rendue <> 1 then
-    raise exception 'ECHEC : le 501e joueur sans lien a la place %', rendue;
+  rendu := public.prendre_place_ami(la_saison, pg_temp.un(14), 500, 10, 30, null, '{}', '{}');
+  if rendu is distinct from '{"place":1,"naissance":null,"hote":null}'::jsonb
+    or public.prendre_place(la_saison, pg_temp.un(14), 500) <> 1
+    or exists (select 1 from public.invitations i where i.invite = pg_temp.un(14)) then
+    raise exception 'ECHEC : le 501e joueur, sans lien, ne naît pas comme avant : %', rendu;
   end if;
   if (select array_agg(p.monde order by p.joueur) from public.places p
       where p.joueur in (pg_temp.un(13), pg_temp.un(14))) is distinct from array[2, 2]
@@ -6250,6 +6255,22 @@ begin
   exception when check_violation then null;
   end;
 
+  insert into public.amities (petit, grand, finie_le) values
+    (pg_temp.un(40), pg_temp.un(41), '1970-01-10'), (pg_temp.un(40), pg_temp.un(42), '1970-01-20'),
+    (pg_temp.un(40), pg_temp.un(43), '1970-06-01'), (pg_temp.un(40), pg_temp.un(44), null);
+  if public.effacer_saisons_finies('1970-06-01', 1) <> 1
+    or (select count(*) from public.amities a where a.petit = pg_temp.un(40)) <> 3 then
+    raise exception 'ECHEC : les amitiés finies ne s''effacent pas par lots';
+  end if;
+  perform public.effacer_saisons_finies('1970-06-01', 100);
+  if exists (select 1 from public.amities a where a.finie_le < '1970-06-01') then
+    raise exception 'ECHEC : une amitié finie reste après l''effacement de sa saison';
+  end if;
+  if (select array_agg(a.grand order by a.grand) from public.amities a
+      where a.petit = pg_temp.un(40)) is distinct from array[pg_temp.un(43), pg_temp.un(44)] then
+    raise exception 'ECHEC : une amitié en cours, ou finie depuis peu, est effacée';
+  end if;
+
   delete from auth.users where id = absent;
   if exists (select 1 from public.codes_ami c where c.joueur = absent)
     or exists (select 1 from public.invitations i where i.inviteur = absent)
@@ -6268,6 +6289,9 @@ begin
   perform pg_temp.plan_par_index(format(
     'select count(*) from public.amities a where a.finie_le is null '
     'and (a.petit = %L or a.grand = %L)', pg_temp.un(1), pg_temp.un(1)), 'amities', null);
+  perform pg_temp.plan_par_index(
+    'select a.numero from public.amities a where a.finie_le < ''2000-01-01'' '
+    'order by a.finie_le, a.numero limit 100', 'amities', 'amities_finies');
 end;
 $$;
 set local enable_seqscan = on;

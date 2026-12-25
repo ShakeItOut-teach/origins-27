@@ -26,6 +26,7 @@ create table public.amities (
 create unique index amities_en_cours on public.amities (petit, grand) where finie_le is null;
 create index amities_par_petit on public.amities (petit);
 create index amities_par_grand on public.amities (grand);
+create index amities_finies on public.amities (finie_le) where finie_le is not null;
 
 alter table public.codes_ami enable row level security;
 alter table public.invitations enable row level security;
@@ -234,16 +235,104 @@ begin
 end;
 $$;
 
+create or replace function public.effacer_saisons_finies (p_debut_avant timestamptz, p_limite integer)
+returns integer
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_parties integer;
+  v_mondes integer;
+  v_lignes integer;
+  v_lignees integer;
+  v_amities integer;
+begin
+  if p_debut_avant is null or p_limite is null or p_limite not between 1 and 10000 then
+    raise exception 'effacer_saisons_finies : paramètres hors bornes';
+  end if;
+
+  with vieilles as (
+    select f.saison, f.joueur
+    from public.fins_de_saison f
+    where f.saison in (select s.id from public.saisons s where s.debut < p_debut_avant)
+    order by f.saison, f.joueur
+    limit p_limite
+    for update skip locked
+  )
+  delete from public.fins_de_saison f
+  using vieilles v
+  where f.saison = v.saison and f.joueur = v.joueur;
+  get diagnostics v_parties = row_count;
+
+  with vides as (
+    select c.saison, c.monde
+    from public.clotures_monde c
+    where c.saison in (select s.id from public.saisons s where s.debut < p_debut_avant)
+      and not exists (select 1 from public.fins_de_saison f where f.saison = c.saison)
+    order by c.saison, c.monde
+    limit p_limite
+  )
+  delete from public.clotures_monde c
+  using vides v
+  where c.saison = v.saison and c.monde = v.monde;
+  get diagnostics v_mondes = row_count;
+
+  with vieilles as (
+    select l.saison, l.sorte, l.cle
+    from public.podium_lignes l
+    where l.saison in (select s.id from public.saisons s where s.debut < p_debut_avant)
+    order by l.saison, l.sorte, l.cle
+    limit p_limite
+    for update skip locked
+  )
+  delete from public.podium_lignes l
+  using vieilles v
+  where l.saison = v.saison and l.sorte = v.sorte and l.cle = v.cle;
+  get diagnostics v_lignes = row_count;
+
+  with vieilles as (
+    select g.saison, g.lignee
+    from public.podium_lignees g
+    where g.saison in (select s.id from public.saisons s where s.debut < p_debut_avant)
+    order by g.saison, g.lignee
+    limit p_limite
+    for update skip locked
+  )
+  delete from public.podium_lignees g
+  using vieilles v
+  where g.saison = v.saison and g.lignee = v.lignee;
+  get diagnostics v_lignees = row_count;
+
+  with vieilles as (
+    select a.numero
+    from public.amities a
+    where a.finie_le < p_debut_avant
+    order by a.finie_le, a.numero
+    limit p_limite
+    for update skip locked
+  )
+  delete from public.amities a
+  using vieilles v
+  where a.numero = v.numero;
+  get diagnostics v_amities = row_count;
+
+  return v_parties + v_mondes + v_lignes + v_lignees + v_amities;
+end;
+$$;
+
 revoke all on function
   public.lire_hote_ami (bigint, uuid, text),
   public.prendre_place_ami (
     bigint, uuid, integer, integer, integer, text, integer[], integer[]
   ),
-  public.effacer_voix_de_la_place ()
+  public.effacer_voix_de_la_place (),
+  public.effacer_saisons_finies (timestamptz, integer)
 from public, anon, authenticated;
 grant execute on function
   public.lire_hote_ami (bigint, uuid, text),
   public.prendre_place_ami (
     bigint, uuid, integer, integer, integer, text, integer[], integer[]
-  )
+  ),
+  public.effacer_saisons_finies (timestamptz, integer)
 to service_role;
