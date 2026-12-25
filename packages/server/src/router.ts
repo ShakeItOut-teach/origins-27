@@ -1,22 +1,5 @@
 /**
  * La porte d'entrée du jeu : reconnaître le joueur, choisir le chemin, répondre.
- *   POST …/etat       → l'état à jour du joueur (le crée à sa première visite)
- *   POST …/ordre      → applique un ordre { orderId, order }
- *   POST …/reprendre  → après connexion à un compte, y amène la partie anonyme { ancien }
- *   POST …/avis       → garde l'avis du joueur { rating, text, lang }
- *   POST …/musee      → les planches du Muséum du joueur
- *   POST …/fils       → les fils d'alliance du joueur : attaques et espionnages de son banc
- *   POST …/discussion → la discussion de son banc : lire, écrire { texte }, signaler { signaler },
- *                       masquer { masquer }, démasquer { demasquer }, retirer { retirer }
- *   POST …/mutations  → la part des espèces qui ont choisi chaque mutation (QV-18)
- *   POST …/notifications → la clé du serveur, abonner ou désabonner un appareil (QV-20)
- *   POST …/podium     → le podium de la saison, après la fermeture
- *   POST …/tournoi    → le tournoi des APEX du monde du joueur, après la fermeture (ADR 0111)
- *   POST …/stats      → les statistiques du jeu, pour un gardien seulement
- *   POST …/triche     → les signalements de triche, pour un gardien seulement { ecarter }
- *   POST …/supprimer  → supprime le compte du joueur et tout ce qui est à lui { confirm }
- *   POST …/demenagement → emporter sa partie vers la nouvelle adresse du jeu (ADR 0132) :
- *                       { donner }, { prendre }, { reprendre }
  * La fonction Supabase ne fait que brancher la base et traduire la réponse en HTTP.
  *
  * Chaque chemin a sa limite de débit (règle B-08), prise dans la base juste après avoir reconnu

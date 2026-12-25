@@ -1184,7 +1184,7 @@
       "packages/server/src/router-closing.test.ts": 6,
       "packages/server/src/router-setup.ts": 11,
       "packages/server/src/router.test.ts": 15,
-      "packages/server/src/router.ts": 51,
+      "packages/server/src/router.ts": 34,
       "packages/server/src/sanction.test.ts": 2,
       "packages/server/src/sanction.ts": 15,
       "packages/server/src/season.ts": 31,
