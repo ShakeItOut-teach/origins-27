@@ -977,7 +977,9 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
 - **G-36 — Toujours une majuscule au début de la phrase et aux noms propres, et nulle part
   ailleurs.** — _Gardien._
 - **G-37 — Toujours le français et l'anglais.** Chaque texte a ses deux langues dans `@o27/data`
-  (règle F-07). — _Machine (tests de `data` : mêmes clés en français et en anglais, aucun texte vide)._
+  (règle F-07). Seule exception : les écrans du jeu filmés dans le film de l'arrivée, en français pour
+  tous (ADR 0184). —
+  _Machine (tests de `data` : mêmes clés en français et en anglais, aucun texte vide)._
 - **G-38 — Toujours un refus qui dit ce qui manque et où le trouver.** — _Gardien._
 
 ### Polices

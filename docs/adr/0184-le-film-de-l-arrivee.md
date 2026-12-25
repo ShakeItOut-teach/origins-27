@@ -31,7 +31,11 @@ leurs mots exacts n'ont pas été gardés :
   donné. » ;
 - le montage suivant (25/12) : « Sauté toute la partie du tournois c'est pas assez dynamique. Et les
   héros du début sont pas dynamiques voir même coupés » ;
-- le montage refait (25/12) : « Le film est top maintenant on peut le mettre en ligne ».
+- le montage refait (25/12) : « Le film est top maintenant on peut le mettre en ligne » ;
+- les écrans du jeu filmés en français, montrés aussi aux joueurs anglais (25/12) : « On met en ligne
+  et on verra pour une version anglaise » ;
+- un petit bouton pour arrêter le film, à côté de celui du son (25/12) : « Non on laisse défiler et
+  basta ».
 
 Le mot « armée » (G-34) et les promesses « Gratuit » et « Sans pay to win » (G-32) viennent de sa
 demande ; les gros titres blancs, de sa réponse sur le film B. Leurs tailles et leur graisse (G-40,
@@ -61,6 +65,8 @@ en français, et ce même film sert aux joueurs anglais.
    repartent quand le film est demandé ; une page qui n'a pas fini de charger en huit secondes passe
    aussi à la page sans film, sans demander le film. Réseau faible, données économisées ou film
    abandonné en route : c'est l'image d'attente (30 Ko), déjà là quand le film a été tenté.
+   Aucun bouton n'arrête le film : le propriétaire l'a refusé.
+   « Réduire les animations » donne la page sans film.
 5. **Le son.** Le film part muet. Un seul bouton, en haut à droite, le met et le coupe. La musique du
    jeu se tait tant que le film est à l'écran (`game/musicHold.ts`), puis revient au réglage du joueur ;
    ce réglage n'est jamais écrit. Son coupé, il le reste. Si le téléphone ou le joueur met le film en
@@ -116,13 +122,12 @@ reprend toutes les tailles et tous les échecs dans un vrai navigateur.
 - L'image de l'APEX réduite à 640 points, son code et ses textes sont retirés. `tyrannosaur.webp` reste :
   la fiche de l'APEX et le Muséum s'en servent.
 - Le dépôt grossit de 6,5 Mo, et de presque autant à chaque film refait.
-- La charte gagne six exceptions : G-32, G-34, G-40 et G-41 pour les seuls textes du film, G-21 et G-23
-  pour sa bande son.
+- La charte gagne sept exceptions : G-32, G-34, G-40 et G-41 pour les seuls textes du film, G-21 et G-23
+  pour sa bande son, G-37 pour les écrans du jeu qu'il montre.
 - Un seul fichier de la barrière (règle C-02) est touché : `docs/regles/dette.json`, à la baisse, par
   `pnpm dette` : des commentaires partis avec le code retiré, aucun ajouté.
 
 ## Reste ouvert
 
-- Aucun bouton n'arrête l'image. « Réduire les animations » donne la page sans film ; les règles
-  d'accessibilité (WCAG 2.2.2) demandent aussi une pause pour ce qui bouge plus de cinq secondes.
+- Une version anglaise du film, plus tard.
 - Rien n'a été essayé sur un vrai iPhone.
