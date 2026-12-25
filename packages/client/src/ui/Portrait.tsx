@@ -1,22 +1,24 @@
 import { isHeroFigure } from "@o27/data";
-import type { FigureId, OutlineId, Portrait as PortraitWords } from "@o27/data";
+import type { OutlineId } from "@o27/data";
 import { memo, useId, useMemo } from "react";
-import { heroMedalImage } from "../game/heroView";
 import {
   PORTRAIT_SIDE,
   ciliaPath,
   cuirassPath,
   fernFronds,
   portraitShape,
-} from "../game/portraitShape";
-import type { CellInside, PortraitShape } from "../game/portraitShape";
+} from "../cell/portraitShape";
+import type { CellInside, PortraitShape } from "../cell/portraitShape";
+import { heroMedalImage } from "../game/heroView";
+import type { PortraitLook } from "../game/portraitChoice";
+import { portraitHead } from "../game/portraitHead";
+import type { HeadFigure } from "../game/portraitHead";
 import { portraitTints } from "../game/portraitTint";
 import "./Portrait.css";
 
 type Size = "icon" | "case" | "big";
 
-interface PortraitProps extends Omit<PortraitWords, "figure"> {
-  readonly figure: FigureId | null;
+interface PortraitProps extends PortraitLook {
   readonly hue: number;
   readonly seed: number;
   readonly size: Size;
@@ -37,9 +39,9 @@ function Cell({ inside, small }: { readonly inside: CellInside; readonly small: 
               <circle key={index} cx={x} cy={y} r={r} />
             ))}
           </g>
-          {inside.mitochondria.map(({ x, y, turn }) => (
+          {inside.mitochondria.map(({ x, y, turn }, index) => (
             <g
-              key={turn}
+              key={index}
               className="portrait-mitochondrion"
               transform={`translate(${String(x)} ${String(y)}) rotate(${String(turn)})`}
             >
@@ -59,12 +61,8 @@ function Cell({ inside, small }: { readonly inside: CellInside; readonly small: 
   );
 }
 
-function headImage(figure: Exclude<FigureId, "cell">, size: Size): string {
-  return `/portrait/${size === "big" ? "" : "petit/"}${figure}.webp`;
-}
-
 function Head(props: {
-  readonly figure: Exclude<FigureId, "cell">;
+  readonly figure: HeadFigure;
   readonly radius: number;
   readonly size: Size;
   readonly locked: boolean;
@@ -72,10 +70,12 @@ function Head(props: {
   const { figure, radius, locked } = props;
   const half = radius * (locked ? 0.8 : HEAD_SPREAD);
   const href =
-    locked && isHeroFigure(figure) ? heroMedalImage(figure) : headImage(figure, props.size);
+    locked && isHeroFigure(figure)
+      ? heroMedalImage(figure)
+      : portraitHead(figure, props.size === "big");
   return (
     <image
-      className={locked ? "portrait-shadow" : undefined}
+      data-known={locked ? "false" : undefined}
       href={href}
       x={PORTRAIT_SIDE / 2 - half}
       y={PORTRAIT_SIDE / 2 - half + (locked ? 0 : 1)}

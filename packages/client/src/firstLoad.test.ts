@@ -75,7 +75,7 @@ describe("le premier chargement (F-15)", () => {
     "client/src/ui/AccountFace.tsx",
     "client/src/ui/Portrait.tsx",
     "client/src/ui/Portrait.css",
-    "client/src/game/portraitShape.ts",
+    "client/src/cell/portraitShape.ts",
     "client/src/game/portraitChoice.ts",
     "client/src/ui/AccountLink.tsx",
     "client/src/ui/SettingsEntries.tsx",

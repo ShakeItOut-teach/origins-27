@@ -1,8 +1,8 @@
 import { useEffect, useRef } from "react";
+import type { OwnCell } from "../game/ownCell";
 import type { PortraitChoice } from "../game/portraitChoice";
 import { fillText, translate } from "../game/text";
 import type { Lang } from "../game/text";
-import type { OwnCell } from "../game/useOwnCell";
 import { LineIcon } from "./LineIcon";
 import { Portrait } from "./Portrait";
 

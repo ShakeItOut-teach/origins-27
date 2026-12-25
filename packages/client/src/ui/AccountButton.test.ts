@@ -6,8 +6,10 @@ import { describe, expect, it, vi } from "vitest";
 import { mountLive } from "../game/liveHooks.fixture";
 import { AccountButton } from "./AccountButton";
 import { AccountFace } from "./AccountFace";
-import { walk } from "./heldHooks.fixture";
+import { propsOf, walk } from "./heldHooks.fixture";
 import { OnDemand } from "./OnDemand";
+import { Portrait } from "./Portrait";
+import { ScreenGlyph } from "./ScreenGlyph";
 
 vi.mock("react", async (original) => {
   const real = await original<typeof React>();
@@ -20,15 +22,14 @@ const store = { getState: () => state, subscribe: () => () => undefined };
 describe("l'icône « Ma partie » (ADR 0191)", () => {
   it("tant que le portrait n'est pas là, ou s'il ne vient pas, elle garde son dessin", () => {
     const button = mountLive(AccountButton, { store, lang: "fr", onOpen: () => undefined });
-    const html = renderToStaticMarkup(button.tree() as ReactNode);
-    expect(html).toContain("screen-glyph is-account");
-    expect(html).toContain('aria-label="Ma partie"');
+    expect(renderToStaticMarkup(button.tree() as ReactNode)).toContain('aria-label="Ma partie"');
     const part = walk(button.tree()).find((node) => node.type === OnDemand) as
       ReactElement<ComponentProps<typeof OnDemand>> | undefined;
     const missing = part?.props.still?.({ kind: "missing", tries: 1, retry: () => undefined });
     const crashed = part?.props.still?.({ kind: "crashed" });
-    for (const view of [missing, crashed])
-      expect(renderToStaticMarkup(view)).toContain("is-account");
+    const waiting = part?.props.still?.({ kind: "waiting" });
+    for (const view of [missing, crashed, waiting])
+      expect(propsOf(view, ScreenGlyph)?.id).toBe("account");
   });
 
   it("arrivé, le portrait montre la figure, l'eau et le contour portés", () => {
@@ -40,9 +41,7 @@ describe("l'icône « Ma partie » (ADR 0191)", () => {
       store: { ...store, getState: () => worn },
       lang: "fr",
     });
-    const html = renderToStaticMarkup(face.tree() as ReactNode);
-    expect(html).toContain("/portrait/petit/heros-ammonite.webp");
-    expect(html).toContain("portrait-cilia");
+    expect(propsOf(face.tree(), Portrait)).toMatchObject({ ...worn.portrait, size: "icon" });
   });
 
   it("un toucher ouvre « Ma partie »", () => {

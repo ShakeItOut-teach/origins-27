@@ -1,6 +1,7 @@
 import { createRng } from "@o27/core";
 import type { OutlineId } from "@o27/data";
-import { MEMBRANE_WAVES } from "../cell/membrane";
+import { f as round } from "../game/troopKit";
+import { MEMBRANE_WAVES } from "./membrane";
 
 export const PORTRAIT_SIDE = 100;
 const CENTER = PORTRAIT_SIDE / 2;
@@ -45,7 +46,6 @@ export interface PortraitShape {
   readonly shine: string;
 }
 
-const round = (value: number): string => String(Math.round(value * 100) / 100);
 const point = (x: number, y: number): string => `${round(x)} ${round(y)}`;
 
 function polar(angle: number, reach: number): string {

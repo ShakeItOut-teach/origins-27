@@ -3,14 +3,14 @@ import type { PlayerState } from "@o27/core";
 import type { Order } from "@o27/data";
 import { useSyncExternalStore } from "react";
 import { noteGesture } from "../game/gestures";
+import { ownCell } from "../game/ownCell";
+import type { OwnCell } from "../game/ownCell";
 import { PORTRAIT_PARTS, partLook, portraitChoices, refusedGap } from "../game/portraitChoice";
 import type { PortraitChoice, PortraitPart, ToldGap } from "../game/portraitChoice";
 import type { GameStore } from "../game/store";
 import type { Rubric, Tab } from "../game/tabs";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
-import { useOwnCell } from "../game/useOwnCell";
-import type { OwnCell } from "../game/useOwnCell";
 import { Portrait } from "./Portrait";
 import { PortraitCase } from "./PortraitCase";
 import { PortraitNote } from "./PortraitNote";
@@ -63,7 +63,7 @@ interface Props extends ProfilePlay {
 
 export function PortraitCompose({ lang, store, part, told, onGo, onPart, onTold }: Props) {
   const state = useSyncExternalStore(store.subscribe, store.getState, store.getState);
-  const cell = useOwnCell(state);
+  const cell = ownCell(state);
   const choices = portraitChoices(state, part);
   const pick = ({ id, wanted, chosen, gap }: PortraitChoice): void => {
     if (gap !== null || wanted === null) {

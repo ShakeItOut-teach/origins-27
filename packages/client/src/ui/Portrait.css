@@ -145,7 +145,7 @@
   fill-opacity: 0.4;
 }
 
-.portrait-shadow {
+.portrait image[data-known="false"] {
   filter: brightness(0) blur(var(--hero-unknown-blur));
   opacity: 0.85;
 }

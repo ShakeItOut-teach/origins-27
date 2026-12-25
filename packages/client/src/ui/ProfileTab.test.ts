@@ -156,7 +156,10 @@ describe("le Profil : composer sa photo (ADR 0191)", () => {
     expect(game.note()).toContain("Mosasaure");
     expect(game.note()).toContain("À trouver dans un coffre de héros.");
     expect(game.note()).toContain("Aller aux coffres");
-    expect(game.html()).toMatch(/is-aimed"[^>]*data-testid="portrait-choice-heros-mosasaure"/);
+    const aimed = (walk(game.view()) as ReactElement<ComponentProps<typeof PortraitCase>>[])
+      .filter((node) => node.type === PortraitCase && node.props.aimed)
+      .map((node) => node.props.choice.id);
+    expect(aimed).toEqual(["heros-mosasaure"]);
   });
 
   it("la cuirasse dit où l'on en est", () => {

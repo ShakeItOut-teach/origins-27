@@ -20,7 +20,7 @@ const GLOW =
   /radial-gradient|mask-image|drop-shadow|blur\((?!var\(--hero-unknown-blur\))|text-shadow|box-shadow/;
 const UNKNOWN_BLUR = "blur(var(--hero-unknown-blur))";
 const UNKNOWN = '.essence-reveal[data-known="false"] .hero-paper img, .is-unknown .hero-paper img';
-const IN_PORTRAIT = ".portrait-shadow";
+const IN_PORTRAIT = '.portrait image[data-known="false"]';
 
 function selectorsOf(css: string, declared: string): string[] {
   return [...css.matchAll(new RegExp(`([^{}]*)\\{[^{}]*${declared}`, "g"))].map(([, selector]) =>

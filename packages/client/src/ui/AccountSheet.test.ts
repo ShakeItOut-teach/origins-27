@@ -102,8 +102,8 @@ describe("« Ma partie » en onglets (ADR 0191)", () => {
     expect(settings(sheet)).toBeDefined();
     press(sheet, "profile");
     expect(settings(sheet)).toBeDefined();
-    const pages = (walk(sheet.tree()) as ReactElement<{ className?: string; hidden?: boolean }>[])
-      .filter((one) => one.props.className === "account-page")
+    const pages = (walk(sheet.tree()) as ReactElement<{ hidden?: boolean }>[])
+      .filter((one) => one.type === "div" && one.props.hidden !== undefined)
       .map((one) => one.props.hidden);
     expect(pages).toEqual([false, true]);
   });

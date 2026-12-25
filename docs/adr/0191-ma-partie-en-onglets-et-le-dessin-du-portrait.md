@@ -28,7 +28,7 @@ figure gagnée ne reste pas (« Chaque saison remet ça a 0. »).
    refusé.
 3. **Le portrait** est un dessin du code (`ui/Portrait.tsx`), sauf les têtes : la membrane du joueur, sa
    figure, son eau, son contour. La forme de la membrane se calcule sur sa place dans l'océan
-   (`game/portraitShape.ts`), une forme par place ; sa couleur est la teinte de sa cellule. **Choix de
+   (`cell/portraitShape.ts`), une forme par place ; sa couleur est la teinte de sa cellule. **Choix de
    Claude** : la place, que les autres reçoivent déjà avec sa vitrine ; ils verront donc la même forme
    que lui sans un octet de plus.
 4. **Un toucher prend.** L'aperçu, l'icône et la case changent aussitôt. L'ordre porte les trois mots ;
