@@ -6,7 +6,8 @@ const id = (n) => `00000000-0000-4000-8000-00000ab000${n}`;
 const DOUBLE = { visiteur: id(21), compte: id(22) };
 const CROISE = { visiteur: id(31), compte: id(32) };
 const AMIS = { hote: id(41), un: id(42), deux: id(43), onglets: id(44) };
-const TOUS = [...Object.values(DOUBLE), ...Object.values(CROISE), ...Object.values(AMIS)];
+const DEPART = { reste: id(51), part: id(52) };
+const TOUS = [DOUBLE, CROISE, AMIS, DEPART].flatMap((comptes) => Object.values(comptes));
 const SAISON_AMIS = `(select s.id from public.saisons s where s.debut = '2000-03-01')`;
 
 function sql(texte) {
@@ -57,12 +58,14 @@ insert into auth.users (id, is_anonymous) values
   ('${CROISE.visiteur}', true), ('${CROISE.compte}', false),
   ${Object.values(AMIS)
     .map((un) => `('${un}', true)`)
-    .join(", ")};
+    .join(", ")},
+  ('${DEPART.reste}', false), ('${DEPART.part}', false);
 insert into public.saisons (debut, graine) values ('2000-03-01', 9);
 insert into public.places (joueur, saison, monde, place)
 values ('${AMIS.hote}', ${SAISON_AMIS}, 1, 0);
 insert into public.codes_ami (joueur, code) values ('${AMIS.hote}', 'DEUX22');
-insert into public.amities (petit, grand) values ('${DOUBLE.compte}', '${CROISE.compte}');
+insert into public.amities (petit, grand) values
+  ('${DOUBLE.compte}', '${CROISE.compte}'), ('${DEPART.reste}', '${DEPART.part}');
 do $$
 declare
   la_saison bigint;
@@ -74,6 +77,7 @@ begin
     '{"counters":{"harvests":7}}', null, null);
   perform public.enregistrer('${CROISE.compte}', la_saison, 0,
     '{"counters":{"harvests":0}}', null, null);
+  perform public.enregistrer('${DEPART.reste}', la_saison, 0, '{"tier":4}', null, null);
   insert into public.places (joueur, saison, monde, place)
   values ('${DOUBLE.visiteur}', la_saison, 98, 41);
   insert into public.fins_de_saison (saison, joueur, monde, place, pris_le)
@@ -111,9 +115,9 @@ const arriverEnsemble = (un, deux) =>
 const demanderCode = (code) =>
   `select public.donner_code_ami('${CROISE.compte}', array['${code}']);`;
 
-const finir = (joueur) => `
+const finir = (joueur, petit, grand) => `
   select public.finir_ami('${joueur}', (select a.numero from public.amities a
-    where a.petit = '${DOUBLE.compte}' and a.grand = '${CROISE.compte}'));`;
+    where a.petit = '${petit}' and a.grand = '${grand}'), 0);`;
 
 const ESSAIS = {
   "deux transferts en même temps : le second ne touche ni à la place ni à la partie figée": async (
@@ -177,8 +181,8 @@ const ESSAIS = {
   },
   "deux amis finissent leur amitié ensemble : une seule fin, une seule nouvelle": async (essai) => {
     const rendus = await ensemble(
-      `begin; ${finir(DOUBLE.compte)} ${SIGNAL} ${AUTRE_ATTEND} commit;`,
-      `${AUTRE_TIENT} ${finir(CROISE.compte)}`,
+      `begin; ${finir(DOUBLE.compte, DOUBLE.compte, CROISE.compte)} ${SIGNAL} ${AUTRE_ATTEND} commit;`,
+      `${AUTRE_TIENT} ${finir(CROISE.compte, DOUBLE.compte, CROISE.compte)}`,
     );
     attendu(essai, rendus.join(", "), "t, f");
     const restes = await sql(`
@@ -186,6 +190,21 @@ const ESSAIS = {
       where n.joueur in ('${DOUBLE.compte}', '${CROISE.compte}');`);
     attendu(essai, restes, "fini");
   },
+  "un ami supprime son compte pendant que l'autre finit l'amitié : ni blocage croisé, ni nouvelle":
+    async (essai) => {
+      const rendus = await ensemble(
+        `begin;
+        do $$ begin perform 1 from auth.users where id = '${DEPART.part}' for update; end; $$;
+        ${SIGNAL} ${AUTRE_ATTEND}
+        delete from auth.users where id = '${DEPART.part}'; commit;`,
+        `${AUTRE_TIENT} ${finir(DEPART.reste, DEPART.reste, DEPART.part)}`,
+      );
+      attendu(essai, rendus.join(", "), ", f");
+      const restes = await sql(`
+        select count(*) from public.nouvelles_ami n
+        where '${DEPART.reste}' in (n.joueur, n.autre);`);
+      attendu(essai, restes, "0");
+    },
 };
 
 async function lancer() {

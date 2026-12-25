@@ -1,11 +1,12 @@
 import { DAY_MS } from "@o27/core";
-import { FRIENDS, FriendCodeSchema, PLAIN_PORTRAIT, SEASON_CLOSING, UNLOCKS } from "@o27/data";
+import { FRIENDS, FriendCodeSchema, PLAIN_PORTRAIT, SEASON_CLOSING, elementTier } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { handleFriends } from "./friendsPage";
 import { INFO, JSON_HEADERS, NOW, setup } from "./router-setup";
 
 const PORTRAIT = { figure: "heros-limule", water: "night", outline: "cilia" };
-const MAP_TIER = UNLOCKS.find(({ ui }) => ui.includes("worldMap"))?.tier ?? 0;
+const FRIENDS_TIER = elementTier("friends");
+const MAP_TIER = elementTier("worldMap");
 const SECRET = "courriel@exemple.test";
 
 const LEAKS = {
@@ -98,14 +99,14 @@ describe("/amis {} : la page d'un joueur", () => {
 
   it("les nouvelles disent qui, sans l'heure ; une sorte d'une version suivante est passée", async () => {
     const news = [
-      { ...NEIGHBOUR, sorte: "arrive", vue: false },
-      { ...NEIGHBOUR, sorte: "sorte-future", vue: false },
-      { ...FARAWAY, sorte: "fini", vue: true },
+      { ...NEIGHBOUR, numero: 31, sorte: "arrive", vue: false },
+      { ...NEIGHBOUR, numero: 30, sorte: "sorte-future", vue: false },
+      { ...FARAWAY, numero: 12, sorte: "fini", vue: true },
     ];
     const reply = await opened(page({ nouvelles: news })).post("amis", {});
     expect(reply.body).toHaveProperty("news", [
-      { kind: "arrived", name: "Vorticella", slot: 0, seen: false },
-      { kind: "ended", name: "Lointaine", seen: true },
+      { id: 31, kind: "arrived", name: "Vorticella", slot: 0, seen: false },
+      { id: 12, kind: "ended", name: "Lointaine", seen: true },
     ]);
     expect(JSON.stringify(reply.body)).not.toContain(SECRET);
   });
@@ -127,6 +128,7 @@ describe("/amis {} : la page d'un joueur", () => {
     [page({ amis: ["ami"] })],
     [page({ amis: [{ ...NEIGHBOUR, numero: null }] })],
     [page({ nouvelles: ["nouvelle"] })],
+    [page({ nouvelles: [{ ...NEIGHBOUR, numero: null, sorte: "arrive", vue: false }] })],
   ])("une page illisible %j : 500 et le journal", async (found) => {
     const t = opened(found);
     expect(await t.post("amis", {})).toEqual(FAILED);
@@ -135,6 +137,18 @@ describe("/amis {} : la page d'un joueur", () => {
 });
 
 describe("/amis {} : donner un code", () => {
+  it("avant le palier des amis : une page vide, et aucun code donné", async () => {
+    for (const palier of [0, FRIENDS_TIER - 1]) {
+      const t = opened(page({ palier, code: null, amis: [NEIGHBOUR] }));
+      expect(await t.post("amis", {})).toEqual(done({ code: null, friends: [], news: [] }));
+      expect(t.names()).not.toContain("donner_code_ami");
+    }
+    const t = opened(page({ palier: FRIENDS_TIER, code: null, amis: [NEIGHBOUR] }));
+    t.db.answer("donner_code_ami", () => "ABC234");
+    const reply = await t.post("amis", {});
+    expect(reply.body).toMatchObject({ code: "ABC234", friends: [{ id: 4 }] });
+  });
+
   it("un joueur sans code en reçoit un, choisi par la base parmi plusieurs tirés", async () => {
     const t = opened(page({ code: null }));
     let seed = 0;
@@ -190,22 +204,26 @@ describe("/amis { regarder } : qui invite", () => {
   });
 });
 
-describe("/amis { finir } et { vues: true }", () => {
+describe("/amis { finir } et { vues }", () => {
   it.each([true, false])(
     "finie, déjà finie, inconnue ou celle d'un autre (%j) : la même réponse",
     async (ended) => {
       const t = setup();
       t.db.answer("finir_ami", () => ended);
       expect(await t.post("amis", { finir: 4 })).toEqual(done({}));
-      expect(t.db.argsOf("finir_ami")).toEqual([{ p_joueur: "joueur-1", p_numero: 4 }]);
+      expect(t.db.argsOf("finir_ami")).toEqual([
+        { p_joueur: "joueur-1", p_numero: 4, p_palier: FRIENDS_TIER },
+      ]);
     },
   );
 
-  it("les nouvelles vues sont celles de ce joueur", async () => {
+  it("les nouvelles vues sont celles de ce joueur, jusqu'à la dernière montrée", async () => {
     const t = setup();
     t.db.answer("voir_nouvelles_ami", () => null);
-    expect(await t.post("amis", { vues: true })).toEqual(done({}));
-    expect(t.db.argsOf("voir_nouvelles_ami")).toEqual([{ p_joueur: "joueur-1" }]);
+    expect(await t.post("amis", { vues: 31 })).toEqual(done({}));
+    expect(t.db.argsOf("voir_nouvelles_ami")).toEqual([
+      { p_joueur: "joueur-1", p_derniere: 31, p_palier: FRIENDS_TIER },
+    ]);
   });
 });
 
@@ -220,8 +238,10 @@ describe("/amis : ce qui est refusé", () => {
     [{ finir: 1.5 }],
     [{ finir: "4" }],
     [{ finir: 2 ** 53 }],
-    [{ vues: false }],
-    [{ finir: 4, vues: true }],
+    [{ vues: true }],
+    [{ vues: 0 }],
+    [{ vues: 1.5 }],
+    [{ finir: 4, vues: 31 }],
     [{ finir: 4, joueur: "joueur-2" }],
     [{ demander: 3 }],
     [{ compris: 3 }],
@@ -236,7 +256,7 @@ describe("/amis : ce qui est refusé", () => {
     ["lire_amis", {}],
     ["regarder_code_ami", { regarder: "ABC234" }],
     ["finir_ami", { finir: 4 }],
-    ["voir_nouvelles_ami", { vues: true }],
+    ["voir_nouvelles_ami", { vues: 31 }],
   ])("%s en panne : 500 et le journal", async (name, body) => {
     const t = setup();
     t.db.fail(name, { message: "panne" });

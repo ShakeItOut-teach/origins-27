@@ -6,7 +6,7 @@ import {
   FriendCodeSchema,
   FriendsRequestSchema,
   SEASON_CLOSING,
-  UNLOCKS,
+  elementTier,
 } from "@o27/data";
 import type { FriendsRequest, Portrait } from "@o27/data";
 import { isCount, isRecord, mustCall, unreadable } from "./db";
@@ -37,6 +37,7 @@ interface Friend extends FriendFace, FriendSpot {
 type NewsKind = "arrived" | "ended";
 
 interface FriendNews extends Pick<FriendSpot, "slot"> {
+  readonly id: number;
   readonly kind: NewsKind;
   readonly name: string | null;
   readonly seen: boolean;
@@ -48,12 +49,14 @@ interface FriendsPage {
   readonly news: readonly FriendNews[];
 }
 
+const CLOSED_PAGE: FriendsPage = { code: null, friends: [], news: [] };
+
 type Row = Readonly<Record<string, unknown>>;
 
 const CODE_TRIES = 5;
 
-const MAP_TIER =
-  UNLOCKS.find(({ ui }) => ui.includes("worldMap"))?.tier ?? Number.POSITIVE_INFINITY;
+const FRIENDS_TIER = elementTier("friends");
+const MAP_TIER = elementTier("worldMap");
 
 const NEWS_KINDS: ReadonlyMap<unknown, NewsKind> = new Map([
   ["arrive", "arrived"],
@@ -83,18 +86,20 @@ function readFriend(row: unknown, tier: number): Friend {
 }
 
 function readNews(row: unknown): readonly FriendNews[] {
-  if (!isRecord(row)) throw unreadable("lire_amis");
+  if (!isRecord(row) || !isCount(row.numero)) throw unreadable("lire_amis");
   const kind = NEWS_KINDS.get(row.sorte);
   if (kind === undefined) return [];
-  return [{ kind, name: nameOf(row), ...seatOf(row), seen: row.vue === true }];
+  return [{ id: row.numero, kind, name: nameOf(row), ...seatOf(row), seen: row.vue === true }];
 }
 
-function readPage(value: unknown): FriendsPage {
+function readPage(value: unknown): FriendsPage | null {
+  if (value === null) return null;
   if (!isRecord(value)) throw unreadable("lire_amis");
   const { palier: tier, code, amis: friends, nouvelles: news } = value;
   if (!isCount(tier) || !Array.isArray(friends) || !Array.isArray(news)) {
     throw unreadable("lire_amis");
   }
+  if (tier < FRIENDS_TIER) return null;
   return {
     code: typeof code === "string" ? code : null,
     friends: friends.map((row) => readFriend(row, tier)),
@@ -123,14 +128,15 @@ async function openPage(
   seasonId: number,
   playerId: string,
 ): Promise<FriendsPage> {
-  const found = await mustCall(deps.db, "lire_amis", {
-    p_saison: seasonId,
-    p_joueur: playerId,
-    p_amis: FRIENDS.maxFriends,
-    p_nouvelles: FRIENDS.newsShown,
-  });
-  if (found === null) return { code: null, friends: [], news: [] };
-  const page = readPage(found);
+  const page = readPage(
+    await mustCall(deps.db, "lire_amis", {
+      p_saison: seasonId,
+      p_joueur: playerId,
+      p_amis: FRIENDS.maxFriends,
+      p_nouvelles: FRIENDS.newsShown,
+    }),
+  );
+  if (page === null) return CLOSED_PAGE;
   return page.code === null ? { ...page, code: await giveCode(deps, playerId) } : page;
 }
 
@@ -153,11 +159,19 @@ async function answer(
 ): Promise<object> {
   if ("regarder" in request) return { host: await lookAtHost(deps, seasonId, request.regarder) };
   if ("finir" in request) {
-    await mustCall(deps.db, "finir_ami", { p_joueur: playerId, p_numero: request.finir });
+    await mustCall(deps.db, "finir_ami", {
+      p_joueur: playerId,
+      p_numero: request.finir,
+      p_palier: FRIENDS_TIER,
+    });
     return {};
   }
   if ("vues" in request) {
-    await mustCall(deps.db, "voir_nouvelles_ami", { p_joueur: playerId });
+    await mustCall(deps.db, "voir_nouvelles_ami", {
+      p_joueur: playerId,
+      p_derniere: request.vues,
+      p_palier: FRIENDS_TIER,
+    });
     return {};
   }
   return openPage(deps, seasonId, playerId);

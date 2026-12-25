@@ -64,7 +64,7 @@ export const UNLOCKS: readonly Unlock[] = z.array(UnlockSchema).parse([
     tier: 4,
     condition: { counter: "mapHarvests", atLeast: 5 },
     minDay: null,
-    ui: ["troops", "hunt", "stock", "dailyQuests", "autoHarvest", "heroGrowth"],
+    ui: ["troops", "hunt", "stock", "dailyQuests", "autoHarvest", "heroGrowth", "friends"],
     orders: [
       "trainTroop",
       "sendHunt",

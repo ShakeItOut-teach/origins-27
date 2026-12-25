@@ -4,10 +4,12 @@ export const FRIEND_CODE_SIGNS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 export const FRIEND_CODE_LENGTH = 6;
 export const FriendCodeSchema = z.string().regex(/^[A-HJKMNP-Z2-9]{6}$/);
 
+const RowNumberSchema = z.number().int().positive().max(Number.MAX_SAFE_INTEGER);
+
 export const FriendsRequestSchema = z.union([
   z.strictObject({ regarder: FriendCodeSchema }),
-  z.strictObject({ finir: z.number().int().positive().max(Number.MAX_SAFE_INTEGER) }),
-  z.strictObject({ vues: z.literal(true) }),
+  z.strictObject({ finir: RowNumberSchema }),
+  z.strictObject({ vues: RowNumberSchema }),
   z.strictObject({}),
 ]);
 export type FriendsRequest = z.infer<typeof FriendsRequestSchema>;
