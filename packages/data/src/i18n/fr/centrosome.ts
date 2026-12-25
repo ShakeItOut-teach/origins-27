@@ -22,7 +22,6 @@ export const frCentrosome = {
   "centro.voice.cost": "{r} : {n}",
   "centro.closed.voice": "Cellule fille fermée, niveau {n}",
   "centro.closed": "Fermées",
-  "centro.upgrade": "Améliorer la Pouponnière",
   "centro.old": "Anciennes",
   "centro.help.head": "En tête : toutes vos cellules filles ensemble.",
   "centro.help.attack": "Son attaque : la force de ses coups.",

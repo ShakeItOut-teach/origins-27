@@ -156,6 +156,7 @@ export const GESTURES = [
   "buildingHomeLink",
   "buildingToHome",
   "arrivalBand",
+  "levelFromPage",
   "missingBuildingLink",
   "missingMoreLink",
   "rankPathLink",

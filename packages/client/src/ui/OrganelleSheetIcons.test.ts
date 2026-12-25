@@ -1,5 +1,6 @@
 import { MICRO, applyOrder, createPlayer } from "@o27/core";
 import type { PlayerState } from "@o27/core";
+import { BALANCE } from "@o27/data";
 import type { OrganelleId, TroopId } from "@o27/data";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -7,8 +8,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { queuedHereFact, queuedLevels } from "../game/cellFacts";
 import type * as LazyPart from "../game/lazyPart";
 import type { PartState } from "../game/lazyPart";
-import { sheetHasLegend, sheetLegend } from "../game/sheetLegend";
-import type { SheetShown } from "../game/sheetLegend";
+import { levelView } from "../game/levelButton";
+import { sheetLegend } from "../game/sheetLegend";
 import { BuildingNote } from "./BuildingNote";
 import { CentrosomeHelp } from "./CentrosomeHelp";
 import { CostLine } from "./CostLine";
@@ -71,23 +72,17 @@ describe("la fiche d'un organite en icônes (G-60)", () => {
     );
   });
 
-  it("le chantier en cours : le marteau, le temps qui reste, l'heure de fin ; pas un mot", () => {
-    const html = renderToStaticMarkup(
-      createElement(BuildingNote, {
-        state: player({ construction: building, boosts: 0 }),
-        lang: "fr",
-        building,
-        onOrder: () => undefined,
-      }),
-    );
-    expect(html).toContain('data-icon="build"');
-    expect(html).toContain('data-icon="time"');
-    expect(html).toContain('data-icon="clock"');
-    expect(html).toContain('aria-label="Chantier en cours, encore 24 min"');
-    expect(html).toMatch(/aria-label="Fin vers \d\d:\d\d"/);
-    const text = seen(html.replace(/<button[\s\S]*<\/button>/, ""));
-    expect(text).not.toMatch(/[A-Za-zÀ-ÿ]{4,}/);
-    expect(html).not.toContain("boost-construction");
+  it("l'accélérateur ne se montre que s'il en reste en réserve", () => {
+    const tools = (boosts: number): string =>
+      renderToStaticMarkup(
+        createElement(BuildingNote, {
+          state: player({ construction: building, boosts }),
+          lang: "fr",
+          onOrder: () => undefined,
+        }),
+      );
+    expect(tools(0)).not.toContain("boost-construction");
+    expect(tools(1)).toContain("boost-construction");
   });
 
   it("l'accélérateur : son verbe, puis l'icône et le nombre en réserve, dits ensemble", () => {
@@ -95,7 +90,6 @@ describe("la fiche d'un organite en icônes (G-60)", () => {
       createElement(BuildingNote, {
         state: player({ construction: building, boosts: 3 }),
         lang: "fr",
-        building,
         onOrder: () => undefined,
       }),
     );
@@ -138,14 +132,13 @@ const helpOf = (state: PlayerState): string =>
     }),
   );
 
-const all = { level: true, offer: true, capped: false };
-
 const built = (): PlayerState => player({ organelles: { ...player().organelles, nursery: 2 } });
 
-const head = (state: PlayerState, id: OrganelleId, shown: SheetShown, open = false): string =>
+const head = (state: PlayerState, id: OrganelleId, open = false): string =>
   renderToStaticMarkup(
     createElement(SheetHead, {
-      ...{ state, id, shown, lang: "fr", legend: heldLegend(open) },
+      ...{ state, id, view: levelView(state, id), lang: "fr", legend: heldLegend(open) },
+      onAct: () => undefined,
       onClose: () => undefined,
     }),
   );
@@ -154,15 +147,15 @@ describe("le « ? » de la fiche", () => {
   it("au Centrosome, pas de « ? » tant que son panneau n'est pas arrivé", () => {
     for (const part of [{ status: "waiting" }, { status: "failed", tries: 1 }] as const) {
       troops.part = part;
-      expect(head(built(), "nursery", all), part.status).not.toContain("legend-open");
-      expect(head(player(), "vacuole", all), part.status).toContain("legend-open");
+      expect(head(built(), "nursery"), part.status).not.toContain("legend-open");
+      expect(head(player(), "vacuole"), part.status).toContain("legend-open");
     }
     troops.part = { status: "ready", value: () => null };
-    expect(head(built(), "nursery", all).match(/data-testid="legend-open"/g)).toHaveLength(1);
+    expect(head(built(), "nursery").match(/data-testid="legend-open"/g)).toHaveLength(1);
   });
 
   it("ouvert, le « ? », puis la croix, puis la légende", () => {
-    const html = head(player(), "vacuole", all, true);
+    const html = head(player(), "vacuole", true);
     const [help, close, legend] = ["legend-open", "glyph-close", "sheet-legend"].map((name) =>
       html.indexOf(`data-testid="${name}"`),
     );
@@ -191,7 +184,7 @@ describe("le « ? » de la fiche", () => {
       return signs.split(`data-icon="${icon}"`).length - 1;
     };
     const alone = born(rich, "hunter");
-    expect([times(alone, "time"), times(alone, "queue")]).toEqual([1, 0]);
+    expect([times(alone, "time"), times(alone, "queue")]).toEqual([1, 1]);
     const full: PlayerState = {
       ...born(born(alone, "swift"), "hunter"),
       buildQueue: [{ organelle: "nursery", toLevel: 4, paid: { sugar: 0, bricks: 0 } }],
@@ -202,44 +195,41 @@ describe("le « ? » de la fiche", () => {
   });
 
   it("nomme le niveau, le chantier, l'accélérateur et le prix, une fois chacun", () => {
-    const state = player({ construction: building, boosts: 2 });
-    const ids = sheetLegend(state, "mitochondrion", "fr", {
-      level: true,
-      offer: true,
-      capped: false,
-    }).map((entry) => entry.id);
+    const base = player();
+    const organelles = { ...base.organelles, nucleus: 9 };
+    const state = player({ organelles, construction: building, boosts: 2 });
+    const ids = sheetLegend(state, "mitochondrion", "fr").map((entry) => entry.id);
     expect(new Set(ids).size).toBe(ids.length);
-    for (const id of ["build", "time", "clock", "boost", "sugar", "level"]) {
+    for (const id of ["levelUp", "time", "clock", "boost", "queue", "sugar", "level"]) {
       expect(ids).toContain(id);
     }
-    expect(ids).not.toContain("queue");
   });
 
-  it("et aucune autre : sans chantier ni bouton, rien que le niveau", () => {
-    const ids = sheetLegend(player(), "mitochondrion", "fr", {
-      level: true,
-      offer: false,
-      capped: false,
-    }).map((entry) => entry.id);
-    expect(ids).toEqual(["level"]);
+  it("nomme le cadenas quand un chemin remplace le prix, et rien au plus haut niveau", () => {
+    const base = player();
+    const closed = { ...base, organelles: { ...base.organelles, mitochondrion: 4 } };
+    expect(sheetLegend(closed, "mitochondrion", "fr").map(({ id }) => id)).toEqual([
+      "levelUp",
+      "lock",
+      "level",
+    ]);
+    const top = BALANCE.higherRanks.maxLevel;
+    const full = { ...base, organelles: { ...base.organelles, nucleus: top, mitochondrion: top } };
+    expect(sheetLegend(full, "mitochondrion", "fr").map(({ id }) => id)).toEqual(["level"]);
   });
 
   it("rien à nommer, pas de « ? » ; au Centrosome bâti, un seul « ? », celui de son aide", () => {
-    const none = { level: false, offer: false, capped: false };
-    expect(sheetHasLegend(player(), "vacuole", none)).toBe(false);
-    expect(sheetHasLegend(player(), "vacuole", { ...none, offer: true })).toBe(true);
-    expect(sheetHasLegend(player(), "vacuole", { ...none, offer: true, capped: true })).toBe(false);
-    expect(head(player(), "vacuole", all)).toContain('data-testid="legend-open"');
-    expect(head(player(), "vacuole", none)).not.toContain('data-testid="legend-open"');
+    expect(head(player(), "vacuole")).toContain('data-testid="legend-open"');
+    expect(head(player({ tier: 1 }), "mitochondrion")).not.toContain('data-testid="legend-open"');
     const nursery = built();
-    const [others, army] = [head(player(), "vacuole", all), head(nursery, "nursery", all)];
+    const [others, army] = [head(player(), "mitochondrion"), head(nursery, "nursery")];
     const place =
       /<div><h2>[^<]*<\/h2><span[^>]*data-testid="sheet-level"[^>]*>[^<]*<\/span><button[^>]*data-testid="legend-open"/;
     expect(others).toMatch(place);
     expect(army).toMatch(place);
     expect(army.match(/data-testid="legend-open"/g)).toHaveLength(1);
-    expect(head(player(), "vacuole", all, true)).toContain('data-testid="sheet-legend"');
-    expect(head(nursery, "nursery", all, true)).not.toContain('data-testid="sheet-legend"');
+    expect(head(player(), "vacuole", true)).toContain('data-testid="sheet-legend"');
+    expect(head(nursery, "nursery", true)).not.toContain('data-testid="sheet-legend"');
     // L'unique « ? » du Centrosome nomme aussi la partie organite : niveau, chantier, file, prix.
     const busy: PlayerState = {
       ...nursery,
@@ -247,7 +237,7 @@ describe("le « ? » de la fiche", () => {
       boosts: 2,
     };
     const help = helpOf(busy);
-    for (const id of ["level", "build", "clock", "boost"]) {
+    for (const id of ["level", "levelUp", "clock", "boost"]) {
       expect(help).toContain(`data-testid="centro-help-sheet-${id}"`);
     }
     expect(help).toMatch(/data-testid="centro-help-birth"[^]*?data-icon="time"/);
@@ -259,11 +249,10 @@ describe("le « ? » de la fiche", () => {
   it("fermé, il n'est qu'un bouton icône qui dit son nom", () => {
     const html = renderToStaticMarkup(
       createElement(SheetHead, {
-        state: player(),
-        id: "mitochondrion",
-        lang: "fr",
-        shown: { level: true, offer: true, capped: false },
+        ...{ state: player(), id: "mitochondrion", lang: "fr" },
+        view: levelView(player(), "mitochondrion"),
         legend: heldLegend(false),
+        onAct: () => undefined,
         onClose: () => undefined,
       }),
     );

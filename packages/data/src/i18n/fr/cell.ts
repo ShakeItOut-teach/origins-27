@@ -35,8 +35,6 @@ export const frCell = {
   "organelle.nucleus.role": "Fixe le niveau maximum des autres bâtiments.",
   "nucleus.bonus":
     "Le Noyau donne +{n} % à tout : production, réserve, attaque, défense… et retire autant aux durées et aux coûts.",
-  "nucleus.needed": "Le Noyau commande la cellule : montez-le d’abord au niveau {n}.",
-  "nucleus.open": "Voir le Noyau",
   "organelle.lysosome.name": "Estomac",
   "organelle.lysosome.role":
     "Digère les proies : un dixième de protéines en plus par niveau, à chaque chasse.",

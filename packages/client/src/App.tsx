@@ -1,6 +1,5 @@
 import {
   crisisOf,
-  plannedLevel,
   allianceToday,
   attackWarning,
   helpRequests,
@@ -11,14 +10,12 @@ import {
   describeCreature,
   netRate,
 } from "@o27/core";
-import type { PlayerState } from "@o27/core";
 import { BALANCE } from "@o27/data";
-import type { Order, OrganelleId, ResourceId, TextKey } from "@o27/data";
+import type { OrganelleId, ResourceId, TextKey } from "@o27/data";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { GainFlights } from "./ui/GainFlights";
 import { ApexAnnounce } from "./ui/ApexAnnounce";
 import { geneRowReady, useFirstRowOpen } from "./game/geneWindow";
-import { Dialog } from "./ui/Dialog";
 import { MomentNotes } from "./ui/MomentNotes";
 import type { Moments } from "./ui/MomentNotes";
 import { doneNoteOf } from "./game/doneNote";
@@ -51,16 +48,11 @@ import { TabBar } from "./ui/TabBar";
 import { TabPages } from "./ui/TabPages";
 import type { ResearchPart } from "./game/research";
 import { isVisible } from "./game/unlock";
-import { NucleusPart } from "./ui/NucleusPart";
 import { AccountSheet } from "./ui/LazyAccountSheet";
 import { BattleWindow } from "./ui/BattleWindow";
 import type { BattleReport } from "./game/reportText";
 import { CellStage } from "./ui/CellStage";
-import { SheetHead } from "./ui/SheetHead";
-import { SheetWorks } from "./ui/SlideParts";
 import { CellSlots } from "./ui/CellSlots";
-import { canAfford } from "./game/afford";
-import { OrganelleOpener } from "./game/organelleOpener";
 import { Arrival, HelpSheet, LexiconSheet, MapView } from "./ui/OnDemandViews";
 import { GenesOpen } from "./ui/GenesOpen";
 import { useArrival } from "./game/useArrival";
@@ -68,11 +60,8 @@ import { CellLive } from "./ui/CellLive";
 import { LensBack } from "./ui/LensBack";
 import { useChestOpening } from "./ui/useChestOpening";
 import { Stock } from "./ui/Stock";
-import { sheetShape } from "./game/sheetShape";
-import { sheetShownFor } from "./game/sheetLegend";
-import { sheetOffer } from "./game/sheetOffer";
-import { useLegend } from "./game/useLegend";
-import { SheetOffer } from "./ui/SheetOffer";
+import { Ways } from "./ui/Ways";
+import { OrganelleSheet } from "./ui/OrganelleSheet";
 import { AdvancedSheet, ordinaryPathDone } from "./ui/AdvancedSheet";
 import { LazyStrikes } from "./ui/LazyStrikes";
 import { FeedsPanel, IncomingAttacks, useFeeds } from "./ui/FeedsPanel";
@@ -80,7 +69,6 @@ import { ChatPanel } from "./ui/ChatPanel";
 import type { feedReport } from "./ui/FeedsPanel";
 import { CrisisSheet } from "./ui/SeasonSheets";
 import { SeasonDay } from "./ui/SeasonDay";
-import { TroopPanel } from "./ui/TroopPanel";
 import { HelpButton } from "./ui/HelpButton";
 import { AccountButton } from "./ui/AccountButton";
 import { TutorialLayer } from "./ui/TutorialLayer";
@@ -243,6 +231,16 @@ export function App({
   // d'arrivée, ou à sa fiche ; la fiche s'ouvre sur la cellule, depuis n'importe quelle page.
   const arrived = useBuildingArrival(state, here, { go, select: setSelected });
   const openOrganelle = arrived.open;
+  const paths = {
+    further: () => {
+      setSelected(null);
+      setAdvancedOpen(true);
+    },
+    go: (to: Place) => {
+      setSelected(null);
+      go(to.tab, to.rubric);
+    },
+  };
   const openResearch = (next: ResearchPart): void => {
     setSelected(null);
     setAdvancedOpen(false);
@@ -333,7 +331,7 @@ export function App({
   }
 
   return (
-    <OrganelleOpener.Provider value={setSelected}>
+    <Ways open={setSelected} paths={paths}>
       <main className="page" data-tier={state.tier}>
         <SeasonDay state={state} lang={lang} />
         {show("buildSlots") && (
@@ -624,20 +622,12 @@ export function App({
             state={state}
             id={selected}
             lang={lang}
-            canUpgrade={show("upgradeButton")}
             onClose={() => {
               setSelected(null);
             }}
             onOpen={setSelected}
-            onGoFurther={() => {
-              setSelected(null);
-              setAdvancedOpen(true);
-            }}
             onResearch={openResearch}
-            onGo={(to) => {
-              setSelected(null);
-              go(to.tab, to.rubric);
-            }}
+            onGo={paths.go}
             onAct={(order) => {
               if (store.send(order).ok) setSelected(null);
             }}
@@ -652,94 +642,6 @@ export function App({
         {announcing && <GenesOpen lang={lang} season={state.seasonStart} onGo={go} />}
         <ApexAnnounce {...{ store, state, lang }} />
       </main>
-    </OrganelleOpener.Provider>
-  );
-}
-
-interface SheetProps {
-  readonly state: PlayerState;
-  readonly id: OrganelleId;
-  readonly lang: Lang;
-  readonly canUpgrade: boolean;
-  /** Un ordre qui laisse la fiche ouverte (faire naître une cellule fille). */
-  readonly onOrder: (order: Order) => void;
-  readonly onClose: () => void;
-  /** Ouvre la fiche d'un autre organite (la Vacuole, quand la réserve est trop petite). */
-  readonly onOpen: (id: OrganelleId) => void;
-  /** Ouvre la fenêtre « Aller plus loin ». */
-  readonly onGoFurther: () => void;
-  readonly onResearch: (part: ResearchPart) => void;
-  /** Ferme la fiche et ouvre l'onglet visé (la course à l'APEX, au plus haut niveau). */
-  readonly onGo: (place: Place) => void;
-  readonly onAct: (
-    order: { type: "build"; organelle: OrganelleId } | { type: "upgrade"; organelle: OrganelleId },
-  ) => void;
-}
-
-function OrganelleSheet({
-  state,
-  id,
-  lang,
-  canUpgrade,
-  onClose,
-  onOpen,
-  onGoFurther,
-  onResearch,
-  onGo,
-  onAct,
-  onOrder,
-}: SheetProps) {
-  const t = (key: TextKey): string => translate(lang, key);
-  const level = state.organelles[id];
-  // Ce que la fiche montre (niveau, prix, chemin du Noyau) : décidé au même endroit que son « ? ».
-  const shown = sheetShownFor(state, id);
-  // Le Centrosome bâti prend tout l'écran : on y choisit ses cellules filles (ADR 0087).
-  const shape = sheetShape(id, level);
-  const legend = useLegend(shape.gesture, `${id} ${shape.gesture}`);
-  // Le niveau une fois achevés le chantier en cours et la file : on prévoit à partir de lui.
-  const planned = plannedLevel(state, id);
-  // Un chantier en cours sans place dans la file : le prix et le bouton restent, éteints, et la
-  // fiche dit quand le suivant pourra partir (jamais une fiche muette).
-  const { offers, held, nextIn } = sheetOffer(state, id, canUpgrade);
-
-  const offer = offers ? (
-    <SheetOffer
-      {...{ state, lang, id, level, planned, held, nextIn, onGoFurther, onOpen, onAct }}
-      {...{ busy: state.construction !== null, capped: shown.capped }}
-      affordable={canAfford(state, id, planned + 1)}
-      pinned={shape.pinned}
-    />
-  ) : null;
-
-  return (
-    <Dialog
-      veilClassName="veil veil-bottom"
-      className={`sheet organelle-sheet${shape.full ? " is-full" : ""}`}
-      testId="sheet"
-      close={{ label: t("action.close"), onClose }}
-    >
-      {(titleId) => (
-        <>
-          <SheetHead {...{ state, lang, id, shown, legend, onClose, titleId }} />
-          {shape.full ? (
-            <TroopPanel
-              {...{ state, lang, legend, offer, onOrder, onOpen, onGo }}
-              onResearch={() => {
-                onResearch("troops");
-              }}
-            >
-              <SheetWorks {...{ state, id, lang, canUpgrade, onOrder, onGo }} />
-            </TroopPanel>
-          ) : (
-            <>
-              <p className="sheet-role">{t(`organelle.${id}.role`)}</p>
-              {id === "nucleus" && <NucleusPart {...{ state, lang, canUpgrade, onOrder }} />}
-              <SheetWorks {...{ state, id, lang, canUpgrade, onOrder, onGo }} />
-              {offer}
-            </>
-          )}
-        </>
-      )}
-    </Dialog>
+    </Ways>
   );
 }

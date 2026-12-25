@@ -87,14 +87,13 @@ describe("les rangs des cellules filles, au Réticulum (lot 3)", () => {
   });
 });
 
-describe("la Paroi mène à la défense : son tuto passe par le bandeau d'arrivée (ADR 0125)", () => {
-  it("la Paroi, puis « Améliorer » de sa fiche, que le bandeau ouvre ; ailleurs, l'onglet Cellule", () => {
+describe("la Paroi mène à la défense : son tuto passe par sa page (ADR 0195)", () => {
+  it("la Paroi, puis son bouton de niveau, déjà là ; ailleurs, l'onglet Cellule", () => {
     const defend = TUTORIALS.find((tutorial) => tutorial.id === "Defend");
     expect(defend?.steps).toEqual([
       { touch: "slotWall", via: ["cellTab"] },
-      { touch: "sheetAction", via: ["arrivalBand", "slotWall", "cellTab"] },
+      { touch: "sheetAction", via: ["slotWall", "cellTab"] },
     ]);
-    expect(MARK_SELECTORS.arrivalBand).toBe('[data-testid="building-arrival"]');
     expect(MARK_SELECTORS.cellTab).toBe('[data-testid="tab-cell"]');
   });
 

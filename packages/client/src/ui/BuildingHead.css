@@ -1,0 +1,23 @@
+.building-head {
+  display: grid;
+  align-content: start;
+  gap: var(--space-3);
+  width: min(100%, 640px);
+  min-width: 0;
+}
+
+.research-head > .building-head {
+  flex: 1 1 100%;
+}
+
+.building-head .sheet-name {
+  margin: 0;
+  font-family: var(--font-title);
+  font-size: var(--font-size-6);
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.building-head ~ .genes-intro {
+  flex-basis: 100%;
+}

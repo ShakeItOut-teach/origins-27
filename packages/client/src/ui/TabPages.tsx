@@ -11,7 +11,7 @@ import type { Place, Rubric, Waiting } from "../game/tabs";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { isVisible } from "../game/unlock";
-import { ArrivalBand } from "./ArrivalBand";
+import { BuildingHead } from "./BuildingHead";
 import type { AlliancePart } from "./AllianceSheet";
 import { CalendarSheet } from "./CalendarSheet";
 import { ContestSheet } from "./ContestSheet";
@@ -71,14 +71,17 @@ export function TabPages(props: Props) {
   useRememberedScroll(place);
   const rubric = place.rubric;
   if (rubric === null) return null;
+  const id = props.arrival;
   const arrival =
-    props.arrival === null ? null : (
-      <ArrivalBand state={state} lang={lang} id={props.arrival} onOpen={props.onOpenOrganelle} />
-    );
+    id === null
+      ? null
+      : (help?: ReactNode) => (
+          <BuildingHead {...{ state, lang, id, help }} onOrder={props.onOrder} />
+        );
   const above = place.tab === "alliance";
   return (
     <>
-      {above && arrival}
+      {above && arrival?.()}
       <PageRow {...props} rubric={rubric}>
         <PageFrame.Provider value={true}>
           <PageArrival.Provider value={above ? null : arrival}>

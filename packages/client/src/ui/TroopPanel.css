@@ -252,11 +252,6 @@
   gap: var(--space-3);
 }
 
-.troop-line-open .sheet-action {
-  padding-top: 0;
-  border-top: 0;
-}
-
 .troop-list {
   display: grid;
   margin: 0;

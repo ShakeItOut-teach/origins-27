@@ -1,3 +1,4 @@
+import type * as PageFrames from "../game/pageFrame";
 import { MICRO, createPlayer, geneRowOffer } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import type { MutationId } from "@o27/data";
@@ -18,6 +19,11 @@ vi.mock("react", async (original) => {
   const real = await original<typeof React>();
   return { ...real, ...(await import("../game/liveHooks.fixture")).liveHooks({ ...real }) };
 });
+
+vi.mock("../game/pageFrame", async (original) => ({
+  ...(await original<typeof PageFrames>()),
+  useArrived: () => false,
+}));
 
 interface Marked {
   readonly ref?: { current: unknown };

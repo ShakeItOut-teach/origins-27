@@ -1,6 +1,3 @@
-/* La fiche d'un organite ne monte pas plus haut que la moitié de l'écran : le pouce la ferme
-   sans remonter (décision du propriétaire, 08/12/2026). Le reste défile dedans ; le titre et sa
-   croix restent en place en haut, le prix et le bouton en bas (SheetAction.css, ADR 0086). */
 .sheet.organelle-sheet {
   max-height: 50vh;
   max-height: 50dvh;
@@ -13,6 +10,22 @@
   margin: calc(-1 * var(--space-5)) calc(-1 * var(--space-5)) 0;
   padding: var(--space-5) var(--space-5) var(--space-3);
   background: var(--panel);
+}
+
+.sheet-head .legend-button {
+  position: absolute;
+  display: inline-grid;
+  place-items: end start;
+  margin-top: calc(-1 * var(--space-5));
+  padding: 0 var(--space-2);
+}
+
+.sheet-head :is(h2, .sheet-name) + .legend-button {
+  margin-left: calc(-1 * var(--space-2));
+}
+
+.sheet-head .legend-button:is(*, :hover, [aria-expanded="true"]) {
+  background: none;
 }
 
 .sheet.organelle-sheet.is-full {

@@ -21,6 +21,9 @@ import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { useTreeChoice } from "../game/treeChoice";
 import { useLegend } from "../game/useLegend";
+import { arrivalLegend } from "../game/sheetLegend";
+import { useArrived } from "../game/pageFrame";
+import { ArrivalGains } from "./ArrivalGains";
 import { GeneDetail } from "./GeneDetail";
 import { GeneGrid } from "./GeneGrid";
 import { GeneRowTake } from "./GeneRowTake";
@@ -61,6 +64,9 @@ export function GenesPanel(props: Props) {
   }, [shareRead]);
   const legend = useLegend(help.gesture);
   const shownId = shown?.id ?? null;
+  const arrived = useArrived();
+  const own = legend.open ? genesLegend(lang, grid, shownId, offer) : [];
+  const entries = arrivalLegend(legend.open && arrived ? state : null, lang, own);
   const detail = shown !== null && (
     <GeneDetail
       state={state}
@@ -77,14 +83,17 @@ export function GenesPanel(props: Props) {
   return (
     <div className="genes" data-testid="genes" ref={root} tabIndex={-1}>
       <div className="research-head">
-        <PageHead title={title} />
+        <PageHead
+          title={title}
+          help={<LegendButton legend={legend} label={translate(lang, "legend.open")} />}
+        />
         {offer !== null && <GenesIntro offer={offer} lang={lang} />}
-        <LegendButton legend={legend} label={translate(lang, "legend.open")} />
       </div>
       <IconLegend
         legend={legend}
         label={translate(lang, "legend.title")}
-        entries={legend.open ? genesLegend(lang, grid, shownId, offer) : []}
+        entries={entries}
+        lead={<ArrivalGains {...{ state, lang }} />}
       >
         <p>{help.text}</p>
       </IconLegend>

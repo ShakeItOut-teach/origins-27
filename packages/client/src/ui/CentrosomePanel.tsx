@@ -23,7 +23,6 @@ import { TroopLine } from "./TroopLine";
 import { TroopSummary } from "./TroopSummary";
 import { TroopTiles } from "./TroopTiles";
 import { TroopTray } from "./TroopTray";
-import { UpgradeLine } from "./UpgradeLine";
 import "./TroopPanel.css";
 
 interface Props {
@@ -34,7 +33,6 @@ interface Props {
   readonly onResearch: () => void;
   readonly onOpen: (id: OrganelleId) => void;
   readonly onGo: (place: Place) => void;
-  readonly offer: ReactNode;
   readonly children: ReactNode;
 }
 
@@ -86,6 +84,7 @@ export function CentrosomePanel(props: Props) {
       <TroopSummary {...{ state, lang, hunger }} />
       <div className="troops-scroll" data-testid="troops-scroll">
         <CentrosomeHelp {...{ state, lang, legend, picked, hunger }} old={army.old} />
+        {props.children}
         {tiles.front}
         {queue}
         <div className="troop-lines">
@@ -100,11 +99,7 @@ export function CentrosomePanel(props: Props) {
               onClick={onResearch}
             />
           )}
-          {props.offer !== null && (
-            <UpgradeLine {...{ state, lang, onOpen }}>{props.offer}</UpgradeLine>
-          )}
         </div>
-        {props.children}
       </div>
       {picked !== null && (
         <TroopTray

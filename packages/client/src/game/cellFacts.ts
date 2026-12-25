@@ -149,21 +149,6 @@ export function nextStepFact(lang: Lang, step: NextStep): Fact {
   };
 }
 
-/**
- * Le chantier en cours, dans la fiche : le marteau et le temps qui reste, puis l'heure de fin. La
- * phrase d'avant (« En construction · 24 min · fin : 16:08 ») reste à voix haute, en deux faits.
- */
-export function buildingFacts(lang: Lang, endsAt: number, now: number, timeZone?: string): Fact[] {
-  const d = formatDuration(endsAt - now, lang);
-  return [
-    {
-      label: fillText(translate(lang, "fact.building"), { d }),
-      parts: [{ icon: line("build") }, { icon: line("time"), text: d }],
-    },
-    doneAtFact(lang, endsAt, now, timeZone),
-  ];
-}
-
 /** Les niveaux de cet organite qui attendent dans la file : l'icône de la file, chaque niveau. */
 export function queuedHereFact(lang: Lang, levels: readonly number[]): Fact {
   return {

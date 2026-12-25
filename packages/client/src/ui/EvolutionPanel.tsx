@@ -6,6 +6,9 @@ import { evolutionLegend, runningFact } from "../game/evolutionFacts";
 import { chosenNode, evolutionTree } from "../game/researchTree";
 import { fillText, formatAway, translate } from "../game/text";
 import type { Lang } from "../game/text";
+import { arrivalLegend } from "../game/sheetLegend";
+import { useArrived } from "../game/pageFrame";
+import { ArrivalGains } from "./ArrivalGains";
 import { EvolutionDetail } from "./EvolutionDetail";
 import { FactView } from "./FactView";
 import { IconLegend, LegendButton } from "./IconLegend";
@@ -45,21 +48,26 @@ export function EvolutionPanel({ state, lang, onOrder, onOpenStore, title, help 
   const runLine = useMemo(() => runningFact(state, lang), [state, lang]);
   const boostTime = formatAway(BALANCE.boost.minutes * 60_000, lang);
   const boostLabel = fillText(t("tree.boost"), { t: boostTime, n: state.boosts });
+  const arrived = useArrived();
   const legend = useLegend(help?.gesture ?? "legendResearch");
   const shown = legend.open;
   const chosenId = chosen?.id ?? null;
   // La légende ne se calcule qu'ouverte (F-16).
-  const entries = useMemo(
-    () => (shown ? evolutionLegend(state, lang, chosenId) : []),
-    [shown, chosenId, state, lang],
-  );
+  const entries = useMemo(() => {
+    if (!shown) return [];
+    const own = evolutionLegend(state, lang, chosenId);
+    return arrivalLegend(arrived ? state : null, lang, own);
+  }, [shown, chosenId, state, lang, arrived]);
   return (
     <div className="evolutions" data-testid="evolutions">
       <div className="research-head">
-        <PageHead title={title} />
-        <LegendButton legend={legend} label={t("legend.open")} />
+        <PageHead title={title} help={<LegendButton legend={legend} label={t("legend.open")} />} />
       </div>
-      <IconLegend legend={legend} label={t("legend.title")} entries={entries}>
+      <IconLegend
+        {...{ legend, entries }}
+        label={t("legend.title")}
+        lead={<ArrivalGains {...{ state, lang }} />}
+      >
         {help !== null && <p>{help.text}</p>}
       </IconLegend>
       {runLine !== null && (

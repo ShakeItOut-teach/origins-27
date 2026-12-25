@@ -36,8 +36,6 @@ export const enCell = {
   "organelle.nucleus.role": "Sets the highest level of the other organelles.",
   "nucleus.bonus":
     "The Nucleus gives +{n}% to everything: production, storage, attack, defence… and takes as much off times and costs.",
-  "nucleus.needed": "The Nucleus rules the cell: raise it to level {n} first.",
-  "nucleus.open": "See the Nucleus",
   "organelle.lysosome.name": "Stomach",
   "organelle.lysosome.role": "Digests prey: a tenth more proteins per level, on every hunt.",
   "action.express": "Express",
