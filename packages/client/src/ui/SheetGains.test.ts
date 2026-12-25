@@ -109,6 +109,15 @@ describe("le « ? » d'une fiche dit ce que donne le niveau", () => {
     expect(css).toMatch(/\.sheet-legend \{\s*scroll-margin-top: 100vh;/);
   });
 
+  it("au Centrosome aussi, l'aide ouverte ramène la fiche tout en haut", () => {
+    reveal.mockClear();
+    const html = help(player({ nursery: 2 }));
+    expect(reveal).toHaveBeenCalledWith(true, "start");
+    expect(html).toMatch(/role="region"[^>]*><div class="centro-help-top"><\/div><[^>]*gains"/);
+    const css = disk.readFileSync(new URL("./TroopPanel.css", import.meta.url), "utf8");
+    expect(css).toMatch(/\n\.centro-help-top \{\s*scroll-margin-top: 100vh;/);
+  });
+
   it("le « ? » se pose sous le nom sans rien déplacer", () => {
     const css = disk.readFileSync(new URL("./SheetLegend.css", import.meta.url), "utf8");
     expect(css).toMatch(/\.sheet-head \.sheet-help \{\s*position: absolute;/);

@@ -52,6 +52,10 @@
   scroll-padding-bottom: var(--space-5);
 }
 
+.centro-help-top {
+  scroll-margin-top: 100vh;
+}
+
 .centro-help {
   display: grid;
   gap: var(--space-2);

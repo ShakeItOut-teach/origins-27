@@ -67,9 +67,13 @@ Lecture de Claude : rien ne s'ajoute sur la fiche ; ces informations se lisent d
 
 - **Le « ? » se pose sous le nom, à droite du niveau**, par-dessus la ligne et hors du flux : il ne pousse
   rien. Sa zone à toucher fait 44 px (G-11), sans couvrir le nom ni la croix.
-- **Au Centrosome, l'aide s'ouvre en haut de la partie qui défile**, sous la ligne de l'armée : sa fiche
-  prend tout l'écran sans défiler elle-même, et une aide posée au-dessus de cette ligne pousserait le
-  reste sous le panneau du bas.
+- **Au Centrosome, l'aide s'ouvre en haut de la partie qui défile**, sous la ligne de l'armée : dès
+  480 px de haut, sa fiche prend tout l'écran sans défiler elle-même, et une aide posée au-dessus de
+  cette ligne pousserait le reste sous le panneau du bas. Plus bas, la fiche entière défile (ADR 0163) :
+  l'aide garde la même place, et l'ouvrir ramène la fiche tout en haut.
+- **Le « ? » se referme quand la fiche change de sujet**, par un lien ou parce que le Centrosome finit de
+  se bâtir : le Centrosome s'ouvre toujours sur son armée (ADR 0163, point 1). Il n'y paraît qu'une fois
+  l'aide arrivée, pour ne jamais s'ouvrir sur rien.
 - **Le prix et le bouton restent collés en bas**, « ? » ouvert ou fermé (ADR 0086, point 1). La liste
   des organites que le Noyau demande sort de la barre : elle se lit juste au-dessus, dans la fiche, en
   défilant, chacun en lien. Collée, elle prenait jusqu'à trois rangées et poussait le prix sous le nom

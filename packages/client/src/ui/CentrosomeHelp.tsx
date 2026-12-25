@@ -102,7 +102,7 @@ export function CentrosomeHelp(props: {
       aria-label={translate(lang, "sheet.about")}
       tabIndex={-1}
     >
-      <div ref={shown} />
+      <div ref={shown} className="centro-help-top" />
       <GainList state={state} id="nursery" lang={lang} />
       <dl className="centro-help" data-testid="centro-help">
         {helpItems(state, { picked, hunger, old: old.length > 0 }).map((item) => (
