@@ -1,6 +1,7 @@
 import { plannedLevel } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import type { Order, OrganelleId, TextKey } from "@o27/data";
+import type { ComponentProps } from "react";
 import { canAfford } from "../game/afford";
 import type { ResearchPart } from "../game/research";
 import { sheetShownFor } from "../game/sheetLegend";
@@ -28,9 +29,7 @@ interface Props {
   readonly onGoFurther: () => void;
   readonly onResearch: (part: ResearchPart) => void;
   readonly onGo: (place: Place) => void;
-  readonly onAct: (
-    order: { type: "build"; organelle: OrganelleId } | { type: "upgrade"; organelle: OrganelleId },
-  ) => void;
+  readonly onAct: ComponentProps<typeof SheetOffer>["onAct"];
 }
 
 export function OrganelleSheet({
