@@ -37,19 +37,19 @@ security definer
 set search_path = ''
 as $$
 declare
-  v_essai text;
   v_code text;
 begin
   if p_joueur is null or p_codes is null or cardinality(p_codes) not between 1 and 20 then
     raise exception 'donner_code_ami : paramètres hors bornes' using errcode = '22023';
   end if;
-  foreach v_essai in array p_codes loop
-    insert into public.codes_ami (joueur, code)
-    select e.joueur, v_essai from public.etats_joueur e where e.joueur = p_joueur
-    on conflict do nothing;
-    select c.code into v_code from public.codes_ami c where c.joueur = p_joueur;
-    exit when v_code is not null;
-  end loop;
+  insert into public.codes_ami (joueur, code)
+  select e.joueur, t.code
+  from public.etats_joueur e
+  cross join unnest(p_codes) with ordinality as t (code, rang)
+  where e.joueur = p_joueur
+  order by t.rang
+  on conflict do nothing;
+  select c.code into v_code from public.codes_ami c where c.joueur = p_joueur;
   return v_code;
 end;
 $$;
