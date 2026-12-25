@@ -122,6 +122,7 @@ const human = (id, { banner = null, spied = false, sent = false, defense = 1840 
     scores: { power: most, cell: most, troops: most, loot: 0, defense: most, duel: 0 },
     ...{ week: 0, contest: 0, seenAt: now, family: null, banner: ${JSON.stringify(banner)} },
     ...{ given: 0, shield: 0 },
+    portrait: { figure: "cell", water: "night", outline: "membrane" },
   };
   const intel = {
     ...{ at: now, level: 11, total: 412_360_000_000, sugar: 38_120_000_000 },
