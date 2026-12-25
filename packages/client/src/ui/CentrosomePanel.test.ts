@@ -285,6 +285,12 @@ describe("un niveau fermé (F-03, G-13, G-22)", () => {
     expect(html).not.toMatch(/Attaque|Rotifère|troop-cost|tray-hunger|troop-time/);
   });
 
+  it("l'aide dit la part des réserves que le nombre proposé garde, tirée de l'équilibrage", () => {
+    const kept = 100 - BALANCE.training.maxSpendPercent;
+    expect(help(player(true))).toContain(`garde ${String(kept)}\u00A0% de vos réserves`);
+    expect(help(player(true))).not.toMatch(/dixième|\{[a-z]\}/);
+  });
+
   it("l'aide d'un niveau fermé ne dit rien de lui, et chaque ligne garde son dessin", () => {
     const state = player(true);
     const closed = help(state, { picked: "nautiloid" });

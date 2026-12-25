@@ -29,7 +29,7 @@ export const enCentrosomePage: Readonly<Record<CentrosomeTextKey, string>> = {
   "centro.help.birth": "How long it will take.",
   "centro.help.cost": "The price of those you are about to grow.",
   "centro.help.pick":
-    "Slide or type how many, then “Grow”. The suggested number keeps a tenth of your reserves if possible.",
+    "Slide or type how many, then “Grow”. The suggested number keeps {p}% of your reserves if possible.",
   "centro.help.levels": "A level, and how many you have. Tap to make more.",
   "centro.help.closed":
     "The locked levels. Touch to read what is missing: raise the organelles named there, then start the research of the level in the {o}.",

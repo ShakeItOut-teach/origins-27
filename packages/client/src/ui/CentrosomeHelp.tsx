@@ -1,6 +1,6 @@
 import type { PlayerState } from "@o27/core";
 import type { ReactNode } from "react";
-import { TROOP_ROLE_KEYS } from "@o27/data";
+import { BALANCE, TROOP_ROLE_KEYS } from "@o27/data";
 import type { TroopId } from "@o27/data";
 import { centrosomeSheetLegend, helpItems, hungerNow } from "../game/centrosomeView";
 import type { LegendEntry } from "../game/facts";
@@ -42,6 +42,7 @@ function phrase(item: HelpItem, picked: TroopId | null, lang: Lang): string {
   }
   return fillText(centrosomeText(lang, KEYS[item]), {
     o: centrosomeText(lang, "organelle.reticulum.name"),
+    p: 100 - BALANCE.training.maxSpendPercent,
   });
 }
 

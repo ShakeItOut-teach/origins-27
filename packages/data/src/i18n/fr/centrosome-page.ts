@@ -27,7 +27,7 @@ export const frCentrosomePage = {
   "centro.help.birth": "Le temps que cela prendra.",
   "centro.help.cost": "Le prix de celles que vous faites naître.",
   "centro.help.pick":
-    "Glissez ou écrivez combien, puis «\u00A0Naître\u00A0». Le nombre proposé garde un dixième de vos réserves si possible.",
+    "Glissez ou écrivez combien, puis «\u00A0Naître\u00A0». Le nombre proposé garde {p}\u00A0% de vos réserves si possible.",
   "centro.help.levels": "Un niveau, et combien vous en avez. Touchez pour en refaire.",
   "centro.help.closed":
     "Les niveaux fermés. Touchez pour lire ce qui manque : montez les organites nommés, puis lancez la recherche du niveau au {o}.",
