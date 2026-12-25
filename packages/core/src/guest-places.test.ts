@@ -83,6 +83,14 @@ describe("dix places d'invités à côté des cinq cents", () => {
     }
   });
 
+  it("une partie au numéro hors de l'océan garde une case dans chaque zone, sans erreur (B-31)", () => {
+    for (const zone of ZONES) {
+      for (const slot of [WORLD_PLACES, 600, 9999]) {
+        expect(cellIn(27, slot, zone)).toEqual(cellIn(27, slot % ORGANISMS, zone));
+      }
+    }
+  });
+
   it("la mémoire vidée, un invité retrouve sa case au bord de la surface (B-30)", () => {
     const surface = ZONE_COUNT - 1;
     const first = cellIn(27, 509, surface);
