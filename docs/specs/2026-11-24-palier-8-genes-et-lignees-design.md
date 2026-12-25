@@ -10,7 +10,7 @@ et la règle « trois gènes d'une même famille ouvrent une lignée ».
 > ligne ; les cellules filles de rang 2 ne demandent plus de gènes, seulement leur palier et
 > leur rang. Les lignées (trois gènes d'une famille) restent. Les points 3 et 4 de « Ce que le
 > joueur vit » et la règle « Mêler ou se spécialiser » ci-dessous ne valent plus. Depuis
-> l'ADR 0200 (25/12/2026), les cellules filles de rang 2 sont du palier 5 : « Avant le palier 8 […]
+> l'ADR 0200 (25/12/2026), les cellules filles de rang 2 sont du palier 4 : « Avant le palier 8 […]
 > ni cellule de rang 2 », dans les règles ci-dessous, ne vaut plus pour elles.
 
 ## Ce que le joueur vit

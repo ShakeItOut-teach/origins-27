@@ -3,6 +3,8 @@
 Date : 2026-12-19 · État : proposé par l'agent `tests-qualite` (tâche RD-03 de
 `docs/plans/2026-12-19-reserve-de-depart-suite.md`). Il ajoute un contrôle ; il n'en retire ni
 n'en affaiblit aucun.
+Changé par l'ADR 0200 (25/12/2026) : dans le monde de graine 7, et lui seul, le grand pilleur peut sortir des eaux au jour 22
+(« 43 B », propriétaire).
 
 ## Contexte
 
