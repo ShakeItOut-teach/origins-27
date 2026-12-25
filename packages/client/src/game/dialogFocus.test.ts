@@ -106,12 +106,18 @@ let made = 0;
 class FakeElement extends FakePage {
   isConnected = true;
   readonly order = made++;
+  hidden = false;
+  parent: FakeElement | null = null;
   constructor(
     readonly page: FakePage,
     readonly focusable: boolean,
     readonly children: readonly FakeElement[] = [],
   ) {
     super();
+    for (const child of children) child.parent = this;
+  }
+  closest(): FakeElement | null {
+    return this.hidden ? this : (this.parent?.closest() ?? null);
   }
   calm: boolean | undefined;
   focus(options?: FocusOptions): void {
@@ -262,6 +268,28 @@ describe("un dialogue qui laisse la lame libre (F-12)", () => {
     panel.fire("keydown", last.event);
     expect(last.seen.prevented).toBe(true);
     expect(page.activeElement === croix).toBe(true);
+  });
+
+  it("ce qui est caché ne compte pas : Tab et Maj+Tab tournent entre les boutons visibles (F-12)", () => {
+    const { page } = open();
+    const croix = new FakeElement(page, true);
+    const visible = new FakeElement(page, true);
+    const caché = new FakeElement(page, false, [new FakeElement(page, true)]);
+    caché.hidden = true;
+    const panel = new FakeElement(page, false, [croix, visible, caché]);
+    open({
+      panel: panel as unknown as HTMLElement,
+      page: page as unknown as Document,
+      around: null,
+    });
+    visible.focus();
+    const forward = key("Tab");
+    panel.fire("keydown", forward.event);
+    expect(page.activeElement === croix).toBe(true);
+    const back = key("Tab", true);
+    panel.fire("keydown", back.event);
+    expect(page.activeElement === visible).toBe(true);
+    expect([forward.seen.prevented, back.seen.prevented]).toEqual([true, true]);
   });
 
   it("Échap la ferme depuis la lame comme depuis la fiche", () => {

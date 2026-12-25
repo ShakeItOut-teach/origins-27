@@ -39,7 +39,9 @@ export function dialogKey(key: string, closable: boolean): "close" | "tab" | nul
 
 /** Les éléments focalisables des anneaux d'un dialogue, dans l'ordre : la région libre, puis lui. */
 export function focusablesIn(rings: readonly HTMLElement[]): HTMLElement[] {
-  return rings.flatMap((ring) => Array.from(ring.querySelectorAll<HTMLElement>(FOCUSABLE)));
+  return rings
+    .flatMap((ring) => Array.from(ring.querySelectorAll<HTMLElement>(FOCUSABLE)))
+    .filter((element) => element.closest("[hidden]") === null);
 }
 
 const PRECEDING = 2;
