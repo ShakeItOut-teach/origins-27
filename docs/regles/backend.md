@@ -145,16 +145,18 @@ de purge ou d'archivage écrite dans la migration qui la crée, et testée.
 Le serveur ne garde en mémoire rien dont la justesse du jeu dépende : une instance peut
 disparaître à tout moment, et il y en a plusieurs en même temps. Une mémoire d'instance n'est
 permise que comme accélérateur, bornée en taille et en durée. Un monde a une taille fixe, lue
-dans `data` ; la base refuse d'y placer un joueur de plus. Le coût d'une requête dépend de ce
-monde, jamais du nombre de mondes.
+dans `data` ; la base refuse d'y placer un joueur de plus. Dix places d'invités s'y ajoutent,
+numéros 500 à 509, lues dans `data` aussi : elles ne vont qu'à des amis invités, `prendre_place`
+n'en donne jamais (ADR 0192). Le coût d'une requête dépend de ce monde, jamais du nombre de mondes.
 
 - **Pourquoi :** c'est ce qui permet d'ajouter des joueurs en ajoutant des mondes.
 - **Contrôle :** Machine (`supabase/tests/acces.sql`, section 8 bis : 501 appels à
   `prendre_place`, les 500 premiers au monde 1, le 501e dans un deuxième monde ; deux joueurs
-  jamais à la même place d'un monde, une place tenue est sautée ; `lire_foule_du_monde` bornée et
-  d'un seul monde ; rien ne passe
-  d'un monde à l'autre ; `packages/server/src/router.test.ts` : la foule gardée en mémoire par
-  monde ; ADR 0022) ; Gardien (une fonction nouvelle entre joueurs reste dans son monde).
+  jamais à la même place d'un monde, une place tenue est sautée ; les mêmes 501 appels dans un
+  monde qui a ses dix invités ; `lire_foule_du_monde` bornée, à 510 avec eux, et d'un seul monde ;
+  rien ne passe d'un monde à l'autre ; `packages/server/src/router.test.ts` : la foule gardée en mémoire par
+  monde ; `packages/core/src/guest-places.test.ts` : dix invités ne déplacent personne ; ADR 0022,
+  ADR 0192) ; Gardien (une fonction nouvelle entre joueurs reste dans son monde).
 
 ## Tenir la charge et les pannes
 
