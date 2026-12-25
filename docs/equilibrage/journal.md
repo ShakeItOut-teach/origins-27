@@ -5451,3 +5451,69 @@ Deux chiffres nouveaux dans `FRIENDS` (`packages/data/src/friends.ts`) : `maxFri
 au-delà (`friendBornFar`), à moins de 25 (`friendBornClose`), à une place d'invité (`friendBornGuest`), et dans un autre océan, parce que le
 sien est plein (`friendBornFull`) ou parce qu'il n'y a pas de place (`friendBornElsewhere`). La distance est celle des deux vraies cases. Un
 invité naît dans la première zone : si son ami a déjà monté, l'arrivée est presque toujours « au-delà ».
+
+## 2026-12-25 — Les cellules filles de niveau 2 sans attendre le jour 5 (ADR 0200)
+
+- **Intention** : qui a les organites, les ressources et le temps a ses cellules filles de niveau 2, sans date. « non c'est trop
+  long si on est actif on est sans possibilité de monter nos troupes » (propriétaire, 25/12/2026).
+- **Changement** : le Réticulum, `researchRank`, `rank2Troops` et les cellules de niveau 2 à 5 passent du palier 8 (jour 5) au
+  palier 5 (première chasse gagnée, jour 2). Niveaux demandés, prix et durée inchangés. Les gènes et la recherche militaire
+  gardent le jour 5.
+- **Robot** : un accélérateur va aussi, en dernier, à une recherche de plus de 8 minutes (`boostTarget`). Les deux colonnes
+  ci-dessous sont jouées par ce même robot.
+
+Médianes de huit mondes, saisons entières. « Pilleur » : dix visites, six pillages par jour. « Récolteur » : dix visites, aucun
+pillage. « Tout au rang 20 » et « sortie » : jours du monde le plus rapide et du plus lent.
+
+| Mesure                                     | Avant                         | Après                         |
+| ------------------------------------------ | ----------------------------- | ----------------------------- |
+| Niveau 2 recherché, très présent           | jour 5, 9 h 06                | jour 2, 12 h 25               |
+| Niveau 2 recherché, 4 visites              | jour 5, 11 h 27               | jour 2, 15 h 38               |
+| Niveau 2 recherché, 2 visites              | jour 5, 15 h 30               | jour 3, 15 h 38               |
+| Première naissance, présent / 4 / 2        | j5 10 h / j5 15 h / j6 7 h    | j2 23 h / j2 19 h / j4 7 h    |
+| Puissance jour 5, présent / 4 / 2          | 11 045 / 8 281 / 5 438        | 12 916 / 8 984 / 5 994        |
+| Puissance jour 15, présent / 4 / 2         | 62 251 / 54 019 / 28 650      | 60 676 / 51 863 / 30 179      |
+| Puissance finale, présent / 4 / 2          | 180 185 / 155 611 / 39 811    | 196 161 / 148 597 / 58 706    |
+| Tout au rang 20, présent / pilleur / 4     | 22-25 / 22-24 / 22-23         | 23-25 / 22-24 / 22-23         |
+| Sortie des eaux, présent / pilleur / 4 / 2 | 23-26 / 23-25 / 23-24 / 24-25 | 24-26 / 23-25 / 23-24 / 23-25 |
+| Pilleur contre récolteur, puissance finale | 172 %                         | 167 %                         |
+| Fourchettes cassées sur les huit mondes    | 0                             | 0                             |
+
+**Avec le robot d'hier**, sans la correction des accélérateurs : 0 fourchette cassée avant, 7 au palier 5, 5 au palier 4. Avec
+le robot corrigé et l'ancienne règle, le monde 27 de `human.test.ts` en casse deux ; avec la nouvelle règle, aucune.
+
+**Réglages essayés au palier 4** (niveau 2 au jour 1 à 14 h 02 pour le très présent), robot corrigé :
+
+| Réglage du niveau 2              | Fourchettes cassées                                                    |
+| -------------------------------- | ---------------------------------------------------------------------- |
+| tel quel, ou 2 h, ou 3 h         | 1 : le pilleur du monde de graine 7 sort au jour 22, au lieu du 23     |
+| organites au niveau 5, 6, 7 ou 8 | 3, 2, 4, 2, dont la même à chaque fois                                 |
+| prix doublé, prix quadruplé      | 4 (dont la même), 4 (le récolteur a tout au jour 24, avant le pilleur) |
+
+**La recherche militaire, avec un robot qui s'en sert** (hors dépôt), le niveau 2 au palier 5 : puissance du très présent au
+jour 5 de 12 499 si elle garde le jour 5, 11 828 si elle s'ouvre avec le niveau 2 ; finale de 193 778 et 198 841. Deux
+fourchettes cassent dans chaque cas, et deux aussi avec l'ancienne règle : on ne peut donc rien conclure des dates. L'avancer
+n'apporte rien au joueur : elle garde sa date.
+
+**Un débutant attaqué tôt par des cellules de niveau 2.** Le très présent attaque, avec toute son armée, un joueur à deux
+visites. « Permise » : mondes sur huit où sa puissance, la moitié au moins de celle de l'attaquant, le laisse attaquable.
+« Pertes » : part de ses cellules perdues si l'attaque a lieu.
+
+| Jour | Attaque et défense, avant | Attaque et défense, après | Permise, avant et après | Pertes, avant et après |
+| ---- | ------------------------- | ------------------------- | ----------------------- | ---------------------- |
+| 3    | 975 et 383                | 1 172 et 378              | 8 et 7                  | 41 % et 57 %           |
+| 4    | 1 730 et 531              | 2 951 et 427              | 7 et 0                  | 53 % et 90 %           |
+| 5    | 3 394 et 735              | 5 349 et 557              | 1 et 0                  | 88 % et 90 %           |
+| 7    | 7 642 et 1 013            | 8 991 et 870              | 6 et 3                  | 90 % et 90 %           |
+
+L'attaquant gagnait déjà toujours. L'attaque est plus dure au jour 3, et permise bien moins souvent ensuite. Un joueur à une
+visite n'est jamais attaquable par le très présent, avant comme après. Aucune attaque humaine n'est possible avant le jour 3.
+
+**Pas mesuré** : l'attaque d'un joueur à deux visites par un joueur à quatre visites, plus proche de lui en puissance ; la
+composition que choisirait un vrai joueur pour ces attaques ; de vrais joueurs.
+
+**Pour rejouer** : `pnpm test:mondes` pour les fourchettes. Pour le reste, jouer dans les huit `MONDES` de
+`packages/bots/mondes/saison.ts` les rythmes `{}`, `{ raidsPerDay: 6 }`, `{ sessionsPerDay: 4, raidsPerDay: 1 }`,
+`{ sessionsPerDay: 2, raidsPerDay: 1 }` et `{ raidsPerDay: 0 }` par-dessus `HUMAN_TEN_A_DAY`, et noter dans `observe.order` l’heure où
+`troopRank` passe à 2. Pour l'avant, remettre au palier 8 `reticulum.tier`, le `tier` des troupes de niveau 2 à 5,
+`rank2Troops` et `researchRank`.

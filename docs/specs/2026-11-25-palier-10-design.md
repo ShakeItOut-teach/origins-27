@@ -18,7 +18,7 @@ l'armée faite le premier jour, et le joueur premier du serveur sans effort.
   double.
 - **Cellules filles de rang 3**, une par famille, avec trois gènes de la famille (la lignée).
   **Depuis le lot 3** (ADR 0104, décision 6B ; ADR 0106, 0108), elles ne s'ouvrent plus au
-  jour 13 : elles sont du palier 8, et s'ouvrent avec le niveau 3 des cellules filles, recherché
+  jour 13 : elles sont du palier 5 (ADR 0200), et s'ouvrent avec le niveau 3 des cellules filles, recherché
   au Réticulum une fois la Pouponnière (`nursery`), le Réticulum, la Paroi et la Réserve au niveau 8
   (`TROOP_RANKS`). Les textes du jeu disent « niveau 3 », jamais « rang » (ADR 0107).
 
