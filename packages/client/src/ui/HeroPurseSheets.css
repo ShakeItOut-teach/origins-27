@@ -29,7 +29,12 @@
 }
 
 .hero-purse-price {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-3);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+}
+
+.hero-purse-price > * {
+  flex: 1 1 0;
+  min-width: max-content;
 }
