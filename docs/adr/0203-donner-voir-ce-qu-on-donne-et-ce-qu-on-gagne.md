@@ -1,7 +1,8 @@
 # ADR 0203 — Donner à l'alliance : voir ce qu'on donne et ce qu'on gagne
 
 Date : 2026-12-25 · État : le panneau et le curseur sont **décidés par le propriétaire** (points 1 et 2) ; le détail est
-**choix de Claude, à confirmer** partout où c'est écrit. Complète l'ADR 0038 (dons et recherche conseillée).
+**choix de Claude, à confirmer** partout où c'est écrit. Complète l'ADR 0038 (dons et recherche conseillée). Le curseur
+remplace le bouton « Donner ×5 » de la spécification `docs/specs/2026-12-01-arbre-d-alliance-design.md`.
 Branche `dons-lisibles`, partie de `prochaine-version`. Sauvegarde : version 40.
 
 ## Contexte
@@ -11,7 +12,7 @@ Le propriétaire, le 25/12/2026 :
 > On ne voit pas les ressources données ni celles gagnées avec notre alliance quand on fait des dons
 
 Chaque recherche avait son bouton « Donner ». Le prix était dit une fois, en haut de la page ; les crédits gagnés, nulle
-part ; après un toucher, seule la barre avançait un peu. Donner les dix-sept dons du jour demandait dix-sept touchers.
+part ; après un toucher, seule la barre avançait un peu. Donner les vingt dons du jour demandait vingt touchers.
 
 Il a choisi sur une planche :
 
@@ -30,8 +31,12 @@ titre viendront avec la nouvelle planche. Le panneau ne suppose rien du nombre d
 2. **Un curseur choisit combien de dons partent ensemble**, de un à ce qui est possible maintenant ; « Max » y va d'un
    toucher.
 3. **Trois chiffres en haut de la page** : les dons restants, ce que j'ai donné aujourd'hui, les crédits que mes dons
-   ont rapportés aujourd'hui. Juste après un don, ils disent ce qui vient de bouger, et des crédits volent du bouton
-   jusqu'au compte. Avec « réduire les animations », rien ne vole, les chiffres suffisent.
+   ont rapportés aujourd'hui. Ils restent sous l'en-tête quand la page défile. Juste après un don, ils disent ce qui
+   vient de bouger, et trois grains de crédits volent du bouton jusqu'au compte (`GainFlights`, charte § 8). Avec « réduire les animations », rien ne vole, les chiffres suffisent.
+
+Le mot est **« Conseillée »** à la place de « Recommandée ». Le propriétaire l'a décidé le 02/12/2026 (ADR 0038,
+section 1). Question : « Les noms « L'arbre de l'alliance », « Symbiose » et « recherche conseillée » (à la place de
+« recommandée ») vous vont-ils ? » Réponse : « oui ».
 
 **Choix de Claude, à confirmer :**
 
@@ -41,19 +46,28 @@ titre viendront avec la nouvelle planche. Le panneau ne suppose rien du nombre d
    bannière dans la journée ne le remet pas à zéro.
 6. **Le gain est celui de ma cellule** : « +1 188/h » de sucre plutôt que « production +6 % ». Il se calcule en
    retirant la recherche et en comparant. S'il vaut zéro (aucune cellule fille, par exemple), le pour cent le remplace.
-   Au niveau 0, c'est le gain du niveau 1, en grisé. Le gain du niveau suivant est dans le « ? ».
+   Sous dix, il garde une décimale. Au niveau 0, c'est le gain du niveau 1, en grisé, et la ligne de la jauge l'écrit.
+   Le gain du niveau suivant est dans le « ? ».
 7. **Un chantier ou un trajet plus court se dit en minutes gagnées par heure**, parce que la durée dépend de ce qu'on
-   lance.
-8. **« Conseillée » remplace « Recommandée »**, le mot de l'ADR 0038. Un officier conseille par une icône à côté du nom,
-   pas par un second bouton.
+   lance. Quand la durée est déjà au plancher du jeu, le gain est vraiment de 0 min/h et le panneau le dit.
+8. **Un officier conseille par une icône à côté du nom**, un mégaphone, pas par un second bouton.
 9. **Le refus prend la place du curseur.** S'il manque une ressource, son prix passe en corail et le panneau dit
    combien il manque, dans combien de temps, et par où passer. Dons finis : le bouton dit dans combien de temps ils
-   reviennent. Au maximum, il n'y a plus ni prix ni bouton.
+   reviennent, sauf le dernier jour de la saison. Au maximum, il n'y a plus ni prix ni bouton. C'est un écart à la règle
+   G-13, qui met la raison sous le bouton : comme au Centrosome (ADR 0163), elle est ici au-dessus, pour que le panneau
+   garde sa hauteur (point 1). La planche B l'écrivait dans le bouton (« Donner, manque 38 »).
 10. **La recherche choisie ne change pas toute seule**, même quand la conseillée change : le doigt est peut-être déjà
-    sur le bouton. La page s'ouvre sur la conseillée.
+    sur le bouton. La page s'ouvre sur la conseillée. En choisir une autre remet le curseur à un.
+11. **Sur un écran bas (700 px ou moins), le panneau se serre** de 36 px. Les icônes de droite défilent au-dessus de lui ;
+    quand elles ne tiennent pas toutes, la dernière est coupée en son milieu, signe qu'il y en a d'autres.
+12. **Sous 480 px de haut (téléphone couché), le panneau suit la liste** au lieu de rester en bas : fixe, il prendrait
+    toute la place. C'est la règle du Centrosome (ADR 0163).
 
-11. **Sur un écran bas (moins de 700 px), le panneau se serre** de 36 px, et les icônes de droite défilent au-dessus de lui :
-    aucune rubrique de l'alliance ne reste cachée dessous.
+**Question au propriétaire, à confirmer.** « Quand les autres membres ont déjà rempli un niveau, votre don pousse la
+recherche suivante et celle que vous avez choisie ne gagne rien. Gardons-nous ce partage ? » Rien n'a changé dans le
+moteur : les points des autres remplissent d'abord les paliers, puis les miens. Le panneau dit le vrai chiffre, donc
+parfois « 0 ». Dans une alliance avec un autre humain donateur, 43 942 lots essayés sur 151 073 (29 %) annoncent 0 ;
+aucun n'est négatif, aucun ne dépasse les crédits du lot.
 
 ## L'ordre et la sauvegarde
 
@@ -65,7 +79,7 @@ titre viendront avec la nouvelle planche. Le panneau ne suppose rien du nombre d
 - **`donationPlan` calcule chaque lot possible** en jouant les dons un à un dans le moteur : si la recherche conseillée
   change en route, les crédits annoncés sont encore les bons. L'écran ne calcule rien (F-01).
 - **La version 40 garde `donationCredits`**, les crédits que les dons du jour ont rapportés. Une partie plus ancienne reçoit
-  au moins ce que ses dons du jour ont rapporté : 40 par don. Le bonus des recherches conseillées n'était pas gardé.
+  40 crédits par don du jour, le moins qu'ils aient pu rapporter : le bonus des recherches conseillées n'était pas gardé.
 
 Aucun prix, aucun plafond et aucun gain ne change.
 
@@ -85,11 +99,14 @@ panneau arrive avec la page de l'alliance ; seuls ses textes et le calcul du mot
   ancien ordre, rejeu, nombres absurdes, tout ou rien, mesure).
 - `alliance-gains.test.ts` : le gain est la différence réelle avec et sans la recherche.
 - `AllianceTechs.test.ts` et `donation.test.ts` (client) : chaque état du panneau, un seul bouton principal.
-- `scripts/essais/dons-alliance.cjs` : quinze états dans le vrai jeu, à quatre tailles. Il échoue si le panneau change de
-  hauteur, si une ligne est coupée ou se touche, si un bouton fait moins de 44 px, ou si la dernière recherche reste dessous.
+- `donationWiring.test.ts` et `useGiven.test.ts` : le double toucher, l'envol des crédits, ce qui suit un don.
+- `DonationPanel.test.ts` : la place du panneau, l'écran court, le clavier, les mesures de l'échelle.
+- `scripts/essais/dons-alliance.cjs` : vingt et un états, le clavier et les touchers dans le vrai jeu, à six tailles. Il
+  échoue si le panneau change de hauteur, si une ligne est coupée ou se touche, si un bouton fait moins de 44 px, si une
+  recherche, une note du moment ou le focus passe dessous, ou si des rubriques sont cachées sans signe.
 
 ## Écarté
 
-- **Un champ où taper le nombre** : le clavier cacherait le panneau, pour vingt-deux dons au plus.
+- **Un champ où taper le nombre** : le clavier cacherait le panneau, pour quarante dons au plus.
 - **Donner ce qui passe quand le lot est trop grand** : le joueur aurait donné autre chose que ce qu'il a lu.
 - **Compter aussi l'entraide dans les crédits du jour** : la page des dons dirait un chiffre qui ne vient pas des dons.

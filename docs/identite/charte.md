@@ -770,7 +770,8 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
 - **G-13 — Jamais un bouton éteint muet.** Un bouton éteint dit, juste dessous, ce qui manque et où
   le trouver (règle F-03). Au Centrosome, rien ne bouge (propriétaire,
   23/12/2026 : « Okay pardon, B pour qu'il ne bouge », ADR 0163) ; pour cela, ce qui manque se dit
-  juste au-dessus du bouton, à la place du curseur (lecture de Claude, ADR 0163). Le bouton de niveau le dit
+  juste au-dessus du bouton, à la place du curseur (lecture de Claude, ADR 0163) ; le panneau des dons de
+  l'alliance fait de même (choix de Claude, à confirmer, ADR 0203). Le bouton de niveau le dit
   sur lui-même, l'explication longue juste dessous (ADR 0195). —
   _Gardien._
 - **G-14 — Toujours un verbe sur un bouton de texte**, qui dit ce qui va se passer (« Naître »,
