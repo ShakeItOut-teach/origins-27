@@ -123,6 +123,7 @@ export const frCell = {
   "sheet.storeTop": "Votre {o} est au plus haut\u00a0: la recherche {r} l’agrandit encore.",
   "action.queue": "Mettre en file",
   "queue.label": "File des chantiers",
+  "queue.open": "File des chantiers\u00A0: {list}",
   "queue.what": "{o}, vers le niveau {n}",
   "queue.here": "En file : niveau {n}.",
   "queue.full": "La file est pleine : {n} chantiers attendent déjà.",

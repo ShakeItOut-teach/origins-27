@@ -44,9 +44,11 @@ describe("la file des chantiers, une rangée sous la lame (ADR 0179)", () => {
 
   it("il dit la file et chaque chantier à voix haute, en français et en anglais", () => {
     expect(shown(queued())).toContain(
-      'aria-label="File des chantiers. Vacuole, vers le niveau 7. Mitochondrie, vers le niveau 5"',
+      'aria-label="File des chantiers\u00A0: Vacuole, vers le niveau 7 et Mitochondrie, vers le niveau 5"',
     );
-    expect(shown(queued(), "en")).toContain('aria-label="Worksite queue. ');
+    expect(shown(queued(), "en")).toContain(
+      'aria-label="Worksite queue: Vacuole, to level 7, Mitochondrion, to level 5"',
+    );
   });
 
   it("les deux boutons de la rangée portent la classe de leur sorte et répondent à l'appui et au survol (G-10, G-12)", () => {

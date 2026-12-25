@@ -35,7 +35,9 @@ const queuedName = (lang: Lang, organelle: OrganelleId, toLevel: number): string
 
 export function queuedNames(state: PlayerState, lang: Lang): string {
   const names = state.buildQueue.map((one) => queuedName(lang, one.organelle, one.toLevel));
-  return [translate(lang, "queue.label"), ...names].join(". ");
+  return fillText(translate(lang, "queue.open"), {
+    list: new Intl.ListFormat(lang, { type: "unit" }).format(names),
+  });
 }
 
 export function queueLines(state: PlayerState, lang: Lang, timeZone?: string): QueueLine[] {
