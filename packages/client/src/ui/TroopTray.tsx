@@ -4,14 +4,7 @@ import type { OrganelleId, TroopId } from "@o27/data";
 import { useId, useRef, useState } from "react";
 import type { CSSProperties, RefObject } from "react";
 import { birthTime } from "../game/centrosome";
-import {
-  ONE_BIRTH,
-  askedBefore,
-  birthCount,
-  birthLimit,
-  birthMax,
-  hungerMore,
-} from "../game/centrosomeView";
+import { ONE_BIRTH, birthCount, birthLimit, birthMax, hungerMore } from "../game/centrosomeView";
 import type { Asked } from "../game/centrosomeView";
 import { isTooSoon } from "../game/doubleSend";
 import { centrosomeText } from "../game/centrosomeText";
@@ -128,13 +121,12 @@ export function TroopTray(props: Props) {
         label={t("centro.lots")}
         voice={closed === null ? undefined : fillText(t("centro.closed.voice"), { n: closed.rank })}
         instead={refused ? <Refusal {...props} id={why} count={count} /> : undefined}
+        onHold={() => {
+          unslid.current = asked;
+        }}
         onValue={(value, by) => {
-          if (by === "undone") {
-            onAsked(askedBefore(state, troop, asked, unslid.current, value));
-            return;
-          }
-          if (by === "slid" && asked.by !== "slid") unslid.current = asked;
-          onAsked({ count: value, by });
+          if (by !== "undone") onAsked({ count: value, by });
+          else onAsked(asked.by === "slid" ? (unslid.current ?? asked) : asked);
         }}
       />
       {closed === null ? (

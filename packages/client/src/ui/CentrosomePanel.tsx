@@ -46,10 +46,13 @@ export function CentrosomePanel(props: Props) {
   const closed =
     closedRanks(state).find((rank) => picked !== null && rank.troops.includes(picked)) ?? null;
 
+  const offered =
+    picked !== null && asked.by === "offered" ? birthCount(state, picked, asked) : null;
+
   useLayoutEffect(() => {
     const field = fieldRef.current;
-    if (field !== null && document.activeElement === field) field.select();
-  }, [picked]);
+    if (offered !== null && field !== null && document.activeElement === field) field.select();
+  }, [picked, offered]);
 
   const launch = (troop: TroopId, sent: Asked): void => {
     if (!touched && troop === last) noteGesture("birthLast");

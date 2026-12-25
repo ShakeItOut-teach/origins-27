@@ -47,7 +47,12 @@ vi.mock("react", async (original) => ({
     return slots[key];
   },
   useEffect: () => undefined,
-  useLayoutEffect: () => undefined,
+  useLayoutEffect: (run: () => void, needs: readonly unknown[]) => {
+    const key = at++;
+    const kept = slots[key] as readonly unknown[] | undefined;
+    slots[key] = needs;
+    if (kept?.every((need, index) => Object.is(need, needs[index])) !== true) run();
+  },
   useId: () => "aide",
   useMemo: (make: () => unknown, needs: readonly unknown[]) => {
     const key = at++;
@@ -109,7 +114,7 @@ function memory(kept?: string) {
   };
 }
 
-function screen(opened: PlayerState) {
+function screen(opened: PlayerState, legend = heldLegend(false)) {
   const sent: Order[] = [];
   const field = { focus: vi.fn(), select: vi.fn() };
   const onOrder = (order: Order): void => void sent.push(order);
@@ -120,7 +125,7 @@ function screen(opened: PlayerState) {
         ...{ state, lang: "fr" as const, onOrder, notes: null },
         onResearch: nothing,
         ...{ onOpen: nothing, onGo: nothing, children: null },
-        legend: heldLegend(false),
+        legend,
       }),
     );
     const bar = tree.find((node) => node.type === TroopTray)?.props as unknown as Parameters<
@@ -137,6 +142,7 @@ beforeEach(() => {
   slots.length = 0;
   shelf.items.clear();
   countGesturesOn(shelf);
+  vi.stubGlobal("document", { activeElement: null });
 });
 afterEach(() => {
   countGesturesOn(null);
@@ -295,14 +301,16 @@ describe("les touchers", () => {
     "un glissement annulé par le défilement rend le nombre d'avant et la façon dont il avait été choisi",
     (before) => {
       const page = screen(player({}));
+      const slider = () =>
+        walk(TroopTray(page.render().bar)).find((node) => node.type === TroopSlider)
+          ?.props as unknown as Parameters<typeof TroopSlider>[0];
       const slide = (value: number, by: "slid" | "undone"): void => {
-        const { bar } = page.render();
-        const slider = walk(TroopTray(bar)).find((node) => node.type === TroopSlider)?.props;
-        (slider as unknown as Parameters<typeof TroopSlider>[0]).onValue(value, by);
+        slider().onValue(value, by);
       };
       page.render().bar.onAsked(before);
       const { bar } = page.render();
       const shown = birthCount(bar.state, bar.troop, before);
+      slider().onHold?.();
       slide(shown, "undone");
       expect(page.render().bar.asked).toEqual(before);
       slide(20, "slid");
@@ -312,6 +320,37 @@ describe("les touchers", () => {
       expect(page.render().bar.asked).toEqual(before);
     },
   );
+
+  it("un glissement annulé rend le nombre proposé, même si les réserves ont changé pendant le geste", () => {
+    const page = screen(player({}));
+    const richer = player({}, 120_000);
+    const slider = (state?: PlayerState) =>
+      walk(TroopTray(page.render(state).bar)).find((node) => node.type === TroopSlider)
+        ?.props as unknown as Parameters<typeof TroopSlider>[0];
+    const touched = slider();
+    touched.onHold?.();
+    slider(richer).onValue(24, "slid");
+    slider(richer).onValue(touched.value, "undone");
+    expect(page.render(richer).bar.asked).toEqual(AS_OFFERED);
+    slider(richer).onHold?.();
+    slider(richer).onValue(24, "slid");
+    slider(richer).onHold?.();
+    slider(richer).onValue(31, "slid");
+    slider(richer).onValue(24, "undone");
+    expect(page.render(richer).bar.asked).toEqual({ count: 24, by: "slid" });
+  });
+
+  it("le nombre proposé change pendant que le champ est touché : il reste tout sélectionné", () => {
+    const { field, render } = screen(player({}));
+    render();
+    vi.stubGlobal("document", { activeElement: field });
+    const richer = player({}, 120_000);
+    render(richer);
+    expect(field.select).toHaveBeenCalledOnce();
+    render(richer).bar.onAsked({ count: 3, by: "typed" });
+    for (const amount of [120_000, 140_000]) render(player({}, amount));
+    expect(field.select).toHaveBeenCalledOnce();
+  });
 
   it("glisser le nombre ne redessine ni les choix ni la file (F-16)", () => {
     const { render } = screen(player({ toxic: 3, hunter: 2 }));

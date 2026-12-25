@@ -197,7 +197,9 @@ describe("ses deux tailles, et ce qui prend sa place", () => {
 
 describe("poser le doigt sur la piste pour faire défiler la page", () => {
   it("le nombre d'avant revient quand le navigateur prend le geste pour lui", () => {
-    part("slider-range", { value: 24 }).onPointerDown?.();
+    const onHold = vi.fn();
+    part("slider-range", { value: 24, onHold }).onPointerDown?.();
+    expect(onHold).toHaveBeenCalledOnce();
     part("slider-range", { value: 24 }).onChange?.({ target: { value: "9" } });
     part("slider-range", { value: 9 }).onPointerCancel?.();
     expect(heard).toEqual([

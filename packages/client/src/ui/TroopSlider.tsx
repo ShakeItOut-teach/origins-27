@@ -22,6 +22,7 @@ interface Props {
   readonly children?: ReactNode;
   readonly instead?: ReactNode;
   readonly fieldRef?: RefObject<HTMLInputElement | null>;
+  readonly onHold?: () => void;
   readonly onValue: (value: number, by: SliderSource) => void;
 }
 
@@ -119,6 +120,7 @@ export function TroopSlider(props: Props) {
             data-testid="slider-range"
             onPointerDown={() => {
               setHeld(value);
+              props.onHold?.();
             }}
             onPointerCancel={() => {
               if (held !== null) onValue(held, "undone");
