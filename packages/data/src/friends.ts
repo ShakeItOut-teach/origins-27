@@ -11,6 +11,12 @@ export const FriendRulesSchema = z.strictObject({
   inviteeChests: z.number().int().positive().max(10),
   newsKeepDays: z.number().int().positive().max(400),
   newsShown: z.number().int().positive().max(100),
+  countTier: z.number().int().positive().max(20),
+  chestsPerFriend: z.number().int().positive().max(10),
+  paidPerSeason: z.number().int().positive().max(100),
+  bonusAt: z.number().int().positive().max(100),
+  bonusChests: z.number().int().positive().max(100),
+  pendingInvitations: z.number().int().positive().max(1000),
 });
 export type FriendRules = z.infer<typeof FriendRulesSchema>;
 
@@ -19,6 +25,12 @@ export const FRIENDS: FriendRules = FriendRulesSchema.parse({
   inviteeChests: 1,
   newsKeepDays: 30,
   newsShown: 50,
+  countTier: 4,
+  chestsPerFriend: 1,
+  paidPerSeason: 30,
+  bonusAt: 10,
+  bonusChests: 10,
+  pendingInvitations: 300,
 });
 
 export const FRIEND_ARRIVALS = ["near", "far", "close", "guest", "full", "elsewhere"] as const;
@@ -33,3 +45,12 @@ export const FRIEND_ARRIVAL_GESTURES = {
   elsewhere: "friendBornElsewhere",
 } as const satisfies Readonly<Record<FriendArrival, string>>;
 export type FriendArrivalGesture = (typeof FRIEND_ARRIVAL_GESTURES)[FriendArrival];
+
+export const FRIEND_CHEST_GESTURES = [
+  "friendCounted",
+  "friendSameAddress",
+  "friendTenth",
+  "friendThirtieth",
+  "friendChestsTaken",
+] as const;
+export type FriendChestGesture = (typeof FRIEND_CHEST_GESTURES)[number];
