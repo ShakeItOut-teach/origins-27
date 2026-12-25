@@ -108,6 +108,10 @@
     pointer-events: auto;
   }
 
+  .cell-foot .legend {
+    bottom: calc(var(--touch) + var(--space-1));
+  }
+
   .cell-foot .lens-caption {
     display: none;
   }
@@ -115,6 +119,11 @@
   .cell-more {
     margin-block: var(--space-2);
     padding-right: var(--touch);
+    pointer-events: none;
+  }
+
+  .cell-more > * {
+    pointer-events: auto;
   }
 }
 

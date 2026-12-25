@@ -142,9 +142,13 @@ async function oneCase(browser, [width, height], tier, variant) {
     const note = await page.evaluate(ensureNote);
     await sleep(400);
     let legendTapped = true;
+    let legendOpen = true;
     if (variant === "legende") {
       legendTapped = await page.tap('[data-testid="cell-legend"] .legend-button');
       await sleep(300);
+      legendOpen = await page.evaluate(
+        `document.querySelector('[data-testid="cell-legend"] .legend') !== null`,
+      );
     }
     const before = await page.evaluate(slideBox);
     if (variant === "menu" || variant === "couleurs") {
@@ -184,6 +188,7 @@ async function oneCase(browser, [width, height], tier, variant) {
     if (seen.nucleusHidden) failures.push("une note cache le noyau");
     if (seen.overTabs) failures.push("une note cache la barre des onglets");
     if (!legendTapped) failures.push("le « ? » de la légende est absent : rien à ouvrir");
+    if (!legendOpen) failures.push("le « ? » de la légende ne s'ouvre pas au toucher");
     if (!sheetOpen) failures.push("la fiche des couleurs ne s'est pas ouverte");
     if (queued && lines !== ORDERS.length) failures.push(`${String(lines)} chantiers montrés`);
     const moved =

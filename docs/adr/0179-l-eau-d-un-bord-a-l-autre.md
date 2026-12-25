@@ -114,7 +114,8 @@ alors 47 px.
 - `ui/BuildQueue.test.ts`, `ui/QueueSheet.test.ts`, `game/cellFacts.test.ts` : la rangée, la fiche, et
   chaque « ? » qui nomme les icônes de son écran.
 - `scripts/essais/cellule-fixe.cjs`, dans un vrai navigateur, à la main : huit écrans, la page qui ne
-  défile pas, et la plaque au même endroit et à la même taille avec quatre chantiers en file que sans.
+  défile pas, la plaque au même endroit et à la même taille avec quatre chantiers en file que sans, et
+  le « ? » qui s'ouvre au toucher.
 - `scripts/essais/deplacer-organite.cjs` : le glisser au doigt sur cinq écrans, puis le Noyau en chantier
   avec sa file. L'essai échoue s'il ne lit aucun minuteur.
 

@@ -90,6 +90,13 @@ describe("la page de la Cellule tient dans l'écran, à tout palier (ADR 0149)",
       expect(stage(empty)).toContain('data-testid="cell-more"');
   });
 
+  it("sous 660 px de haut, la rangée du bas laisse passer le doigt jusqu'au « ? » (ADR 0179)", () => {
+    const [, short = ""] = file("./CellStage.css").split("@media (max-height: 659px)");
+    expect(declared(short, ".cell-more", "pointer-events")).toBe("none");
+    expect(declared(short, ".cell-more > *", "pointer-events")).toBe("auto");
+    expect(declared(short, ".cell-foot > .screen-legend", "pointer-events")).toBe("auto");
+  });
+
   it("la page s'assemble dans un seul conteneur ; la légende et son « ? » sur une ligne", () => {
     const markup = stage(player(4));
     expect(markup).toMatch(/^<div[^>]*data-testid="cell-stage">/);
