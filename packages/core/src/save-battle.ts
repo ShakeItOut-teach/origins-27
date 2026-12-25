@@ -5,6 +5,7 @@
  * Paroi (ADR 0146), se relit tel quel.
  */
 import { HERO_IDS, PREY_KINDS, TROOP_IDS } from "@o27/data";
+import { isCount, isRecord } from "./save-guards";
 import type {
   Battle,
   BattleHero,
@@ -14,14 +15,6 @@ import type {
   BattleSide,
   BattleTroop,
 } from "./types";
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
-function isCount(value: unknown): value is number {
-  return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
-}
 
 /** Une case de l'océan : deux entiers, dans les bornes de l'ordre de déplacement. */
 function isCoord(value: unknown): value is number {

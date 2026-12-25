@@ -6,7 +6,7 @@
  */
 import { BALANCE, MUTATION_IDS, MUTATION_SHARE } from "@o27/data";
 import type { MutationId } from "@o27/data";
-import { isRecord } from "./db";
+import { isCount, isRecord } from "./db";
 import type { DbClient } from "./db";
 import { json, serverError } from "./http";
 import type { GameResponse } from "./http";
@@ -34,9 +34,6 @@ export function chosenGenes(reply: OrderReply): MutationPick[] {
 export interface MutationShares {
   readonly shares: Readonly<Partial<Record<MutationId, number>>>;
 }
-
-const isCount = (value: unknown): value is number =>
-  typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
 
 /**
  * Les parts, depuis les compteurs de la base ({ "": total, mutation: joueurs }). Sous le seuil,

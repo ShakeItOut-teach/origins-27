@@ -9,6 +9,7 @@
  */
 import { APEX_LINEAGES, BANNER_IDS } from "@o27/data";
 import type { BannerId } from "@o27/data";
+import { isCount, isRecord } from "./save-guards";
 import type { FameApex, HallOfFameLine, PlayerState } from "./types";
 
 /** Au plus autant de lignes (une par saison et par monde) : le serveur n'en lit pas plus. */
@@ -16,12 +17,6 @@ export const HALL_OF_FAME_LINES = 20;
 /** Au plus autant d'APEX de la bannière gagnante par ligne, les mieux classés. */
 export const HALL_OF_FAME_MEMBERS = 5;
 const NAME_MAX = 60;
-
-const isCount = (value: unknown): value is number =>
-  typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
-
-const isRecord = (value: unknown): value is Readonly<Record<string, unknown>> =>
-  typeof value === "object" && value !== null && !Array.isArray(value);
 
 const isBanner = (value: unknown): value is BannerId =>
   BANNER_IDS.some((banner) => banner === value);

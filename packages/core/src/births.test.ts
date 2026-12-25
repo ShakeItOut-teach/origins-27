@@ -12,6 +12,7 @@ import {
   serializeState,
 } from "./index";
 import type { GameEvent, PlayerState, Step } from "./index";
+import { fingerprint } from "./fingerprint.fixture";
 import { withSingleSorties } from "./save-former.fixture";
 
 const SEASON = 1_800_000_000_000;
@@ -145,15 +146,6 @@ function filled(state: PlayerState, cost: number, belowCap: number | null): Play
   return { ...state, resources: { ...state.resources, sugar: Math.max(0, sugar) } };
 }
 
-/** Empreinte courte d'un texte (FNV-1a, 32 bits). */
-function fingerprint(text: string): string {
-  let hash = 0x811c9dc5;
-  for (let index = 0; index < text.length; index++) {
-    hash = Math.imul(hash ^ text.charCodeAt(index), 0x01000193) >>> 0;
-  }
-  return hash.toString(16).padStart(8, "0");
-}
-
 /**
  * Sans la case de l'autre camp dans le détail des combats : c'est tout ce que la version 13 ajoute
  * (ADR 0063). Les événements la portent aussi, depuis le même jour. Sans le niveau de la Paroi ni
@@ -252,7 +244,8 @@ function digest(step: Step): string {
     (sum, event) => sum + (event.type === "troopBorn" ? (event.count ?? 1) : 0),
     0,
   );
-  return `${fingerprint(asVersion11(step.state))} ${fingerprint(withoutFoeAt(others))} ${String(total)}`;
+  const hex = (text: string): string => fingerprint(text).toString(16).padStart(8, "0");
+  return `${hex(asVersion11(step.state))} ${hex(withoutFoeAt(others))} ${String(total)}`;
 }
 
 function caught(absence: Absence, extra: Extra = NO_EXTRA): Step {

@@ -5,7 +5,7 @@
  */
 import { BALANCE, RESOURCE_IDS } from "@o27/data";
 import type { OrderType } from "@o27/data";
-import { farEnough, nearestCell } from "./nearest";
+import { clearOfOthers, nearestCell } from "./nearest";
 import {
   ZONE_COUNT,
   cellDistance,
@@ -65,11 +65,7 @@ export function cellFree(state: PlayerState, cell: OceanCell, at: number): boole
 
 function hasRoom(state: PlayerState, cell: OceanCell, at: number): boolean {
   if (zoneAt(cell.x, cell.y) !== state.zone) return false;
-  for (const organism of seenOrganisms(state, seasonDay(state, at))) {
-    if (organism.slot === state.slot) continue;
-    if (!farEnough(organism, cell)) return false;
-  }
-  return true;
+  return clearOfOthers(seenOrganisms(state, seasonDay(state, at)), state.slot, cell);
 }
 
 function freeFrom(state: PlayerState, wanted: OceanCell): OceanCell {

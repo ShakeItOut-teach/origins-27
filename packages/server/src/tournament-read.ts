@@ -7,7 +7,7 @@ import { NO_PATHS, partyOf } from "@o27/core";
 import type { BannerStanding, FoePaths, TournamentEntry, TournamentUnit } from "@o27/core";
 import { APEX_LINEAGES, BANNER_IDS, HERO_IDS, PATH_FORKS, PATH_IDS, TROOP_IDS } from "@o27/data";
 import type { ApexLineage, BannerId, PathFork, PathId } from "@o27/data";
-import { isRecord, unreadable } from "./db";
+import { isCount, isRecord, unreadable } from "./db";
 
 /** Une ligne du classement, telle qu'elle est gardée et lue : ni instant ni entrée. */
 export interface StandingView {
@@ -33,9 +33,6 @@ export interface TournamentStandings {
 
 /** Le nom d'une espèce : fabriqué par le jeu, jamais plus long. */
 const NAME_MAX = 200;
-
-const isCount = (value: unknown): value is number =>
-  typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
 
 const isLineage = (value: unknown): value is ApexLineage =>
   APEX_LINEAGES.some((lineage) => lineage === value);

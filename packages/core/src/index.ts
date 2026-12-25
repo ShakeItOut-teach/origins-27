@@ -401,3 +401,4 @@ export * from "./tournament-api";
 export * from "./heroes-api";
 // Les règles que l'écran lit au lieu de les refaire (F-01).
 export * from "./screen-api";
+export { isCount, isRecord } from "./save-guards";
