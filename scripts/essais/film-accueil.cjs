@@ -1,7 +1,8 @@
 const fs = require("node:fs");
 const http = require("node:http");
 const path = require("node:path");
-const { open, sleep } = require("../video/navigateur.cjs");
+const { sleep } = require("../video/navigateur.cjs");
+const { alone, key, shoot } = require("./gestes.cjs");
 const { load } = require("./partie.cjs");
 
 const BASE = process.argv[2] ?? "http://127.0.0.1:5173";
@@ -18,6 +19,7 @@ const SIZES = [
   [1280, 800],
 ];
 const MOMENTS = [
+  ["etape-armee", 18],
   ["etape-heros", 24],
   ["titre-gratuit", 39.5],
   ["titre-nuits", 46.5],
@@ -49,6 +51,9 @@ const seen = `(() => {
     room: document.querySelector(".film-screen")?.clientWidth ?? 0,
     list: at(".film-pitch .film-steps"),
     goal: at(".film-pitch .film-goal"),
+    screen: at(".film-screen"),
+    picture: at(".is-still .film-picture"),
+    file: document.querySelector(".is-still .film-picture")?.currentSrc ?? "",
     scrolls: (() => {
       const box = document.querySelector(".arrival");
       return box !== null && box.scrollHeight > box.clientHeight;
@@ -115,10 +120,6 @@ async function arrive(
   return page;
 }
 
-async function keep(page, name) {
-  if (OUT !== null) fs.writeFileSync(path.join(OUT, `${name}.jpg`), await page.shot(88));
-}
-
 const seek = (at) => `new Promise((done) => {
   const video = document.querySelector(".film video");
   video.addEventListener("seeked", () => done(true), { once: true });
@@ -144,14 +145,14 @@ async function looks(browser, report) {
           const problems = layoutProblems(shown, width, height);
           if (shown.step === null && shown.title === null) problems.push("aucun texte");
           report(`${name} ${moment}`, problems);
-          await keep(page, `${moment}-${name}`);
+          await shoot(page, OUT, { width, height }, `${moment}-${lang}`);
         }
       await page.close();
 
       const wait = await arrive(browser, { width, height, lang, network: holdFilm });
       await sleep(600);
       report(`${name} attente`, layoutProblems(await wait.evaluate(seen), width, height));
-      await keep(wait, `attente-${name}`);
+      await shoot(wait, OUT, { width, height }, `attente-${lang}`);
       await wait.close();
 
       const fixed = await arrive(browser, { width, height, lang, still: true });
@@ -160,7 +161,7 @@ async function looks(browser, report) {
       const problems = layoutProblems(shown, width, height);
       if (!shown.still || shown.list === null) problems.push("pas de page sans film");
       report(`${name} sans film`, problems);
-      await keep(fixed, `sans-film-${name}`);
+      await shoot(fixed, OUT, { width, height }, `sans-film-${lang}`);
       await fixed.close();
     }
 }
@@ -173,7 +174,7 @@ async function leaves(page) {
   return page.evaluate(`document.querySelector(".film, .arrival-scene.is-film") === null`);
 }
 
-const TAB = { key: "Tab", code: "Tab", windowsVirtualKeyCode: 9 };
+const TAB = key("Tab", 9);
 
 async function falls(browser, report, name, options, { limit, asked, onSound = false }) {
   const page = await arrive(browser, {
@@ -183,6 +184,7 @@ async function falls(browser, report, name, options, { limit, asked, onSound = f
       new PerformanceObserver((list) => {
         for (const entry of list.getEntries())
           if (entry.name.endsWith(".mp4")) window.filmAsked = true;
+          else if (entry.name.includes("/film/image-fixe-")) window.stillAsked = true;
       }).observe({ type: "resource", buffered: true });`,
   });
   if (onSound) await page.press(TAB);
@@ -195,6 +197,11 @@ async function falls(browser, report, name, options, { limit, asked, onSound = f
     if (shown.focus !== "arrival-descend") problems.push("le focus est perdu");
     const wasAsked = (await page.evaluate("window.filmAsked === true")) === true;
     if (asked === false && wasAsked) problems.push("le film a été demandé");
+    const stillAsked = (await page.evaluate("window.stillAsked === true")) === true;
+    if (stillAsked !== (options.still === true))
+      problems.push(`image fixe demandée : ${stillAsked}`);
+    if (!shown.file.includes(options.still === true ? "/image-fixe-" : "/attente-"))
+      problems.push(`image montrée : ${shown.file}`);
     if (!(await leaves(page))) problems.push("le bouton ne mène pas à la suite");
   }
   report(`${name} (${((Date.now() - start) / 1000).toFixed(1)} s)`, problems);
@@ -283,10 +290,36 @@ async function cutMidway(browser, report) {
   if (last < 5) problems.push("le film ne part pas");
   if (shown === null) problems.push("la page sans film ne paraît pas");
   report(`réseau coupé en route, film lu jusqu'à ${last.toFixed(1)} s`, problems);
-  if (shown !== null) await keep(page, "coupe-en-route-375x812-fr");
+  if (shown !== null) await shoot(page, OUT, PHONE, "coupe-en-route-fr");
   await page.close();
   server.closeAllConnections();
   server.close();
+}
+
+const TURTLE = [248 / 1170, 580 / 1170];
+
+async function lostPicture(browser, report) {
+  for (const [width, height] of [...SIZES.slice(0, 3), SIZES[5]]) {
+    const page = await arrive(browser, {
+      width,
+      height,
+      still: true,
+      network: (one) => one.call("Network.setBlockedURLs", { urls: ["*/film/image-fixe-*"] }),
+    });
+    await until(page, (now) => now.file.includes("/attente-"), 4000);
+    await sleep(400);
+    const { screen, picture, file, list } = await page.evaluate(seen);
+    const [top, bottom] = TURTLE.map((part) => picture[1] + (picture[3] - picture[1]) * part);
+    const problems = [];
+    if (!file.includes("/attente-")) problems.push("l'image d'attente ne paraît pas");
+    if (top < 0) problems.push(`la tortue est coupée de ${Math.round(-top)} px`);
+    if (width < 768 && bottom > list[1]) problems.push("la tortue touche les étapes");
+    if (width >= 768 && picture[1] !== screen[1])
+      problems.push("l'image est décalée sur deux colonnes");
+    report(`${width}x${height} image fixe absente`, problems);
+    await shoot(page, OUT, { width, height }, "image-fixe-absente-fr");
+    await page.close();
+  }
 }
 
 const hide = (hidden) => `(() => {
@@ -297,9 +330,9 @@ const hide = (hidden) => `(() => {
 const asked = (part) => `performance.getEntriesByType("resource").some((entry) =>
   entry.name.includes("${part}"))`;
 
-async function living(browser, report) {
+async function living(browser, report, size) {
   const page = await arrive(browser, {
-    ...PHONE,
+    ...size,
     before: `const play = HTMLMediaElement.prototype.play;
       HTMLMediaElement.prototype.play = function () { window.film = this; return play.call(this); };`,
   });
@@ -313,12 +346,12 @@ async function living(browser, report) {
 
   await page.press(TAB);
   check((await page.evaluate(seen)).focus === "arrival-sound", "Tab ne mène pas au son");
-  await keep(page, "clavier-sur-le-son-375x812-fr");
+  await shoot(page, OUT, size, "clavier-sur-le-son-fr");
   await page.press({ key: " ", code: "Space", text: " ", windowsVirtualKeyCode: 32 });
   await sleep(300);
   const heard = await page.evaluate(seen);
   check(heard.video?.muted === false, "la barre d'espace ne met pas le son");
-  await keep(page, "son-mis-375x812-fr");
+  await shoot(page, OUT, size, "son-mis-fr");
 
   await page.evaluate(hide(true));
   await sleep(200);
@@ -342,24 +375,24 @@ async function living(browser, report) {
     `({ src: window.film.getAttribute("src"), paused: window.film.paused })`,
   );
   check(gone.src === null && gone.paused, "la vidéo n'est pas rendue");
-  report("vie du film : muet, clavier, son, onglet caché, boucle, départ", problems);
+  report(
+    `${size.width}x${size.height} vie du film : muet, clavier, son, onglet caché, boucle, départ`,
+    problems,
+  );
   await page.close();
 }
 
-(async () => {
-  const browser = await open(PORT);
+alone(PORT, async (browser) => {
   let failed = 0;
   const report = (name, problems) => {
     if (problems.length > 0) failed += 1;
     console.log(`${problems.length === 0 ? "✓" : "✗"} ${name} ${problems.join(" ; ")}`);
   };
-  try {
-    await living(browser, report);
-    await failures(browser, report);
-    await cutMidway(browser, report);
-    if (process.argv[5] !== "sans-tailles") await looks(browser, report);
-  } finally {
-    await browser.close();
-  }
+  await living(browser, report, PHONE);
+  await living(browser, report, { width: 1280, height: 800 });
+  await failures(browser, report);
+  await cutMidway(browser, report);
+  await lostPicture(browser, report);
+  if (process.argv[5] !== "sans-tailles") await looks(browser, report);
   process.exitCode = failed === 0 ? 0 : 1;
-})();
+});
