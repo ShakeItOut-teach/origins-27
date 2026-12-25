@@ -39,7 +39,8 @@ figure gagnée ne reste pas (« Chaque saison remet ça a 0. »).
 6. **Un refus du serveur se dit au même endroit.** La file des ordres prévient l'écran (`onRefused`,
    `game/orderQueue.ts`) une fois l'état du serveur repris, quand plus aucun ordre n'attend : la phrase se
    lit donc sur ce que le serveur sait. Un choix plus récent remplace le refus d'avant, qui ne se dit plus.
-   Refusé la fiche fermée, un choix se dit à sa réouverture. Si rien ne manque, elle dit : « Ce choix n'a pas été gardé. Touchez-le à nouveau. »
+   Refusé la fiche fermée, un choix se dit à sa réouverture. Si rien ne manque, elle dit : « Ce choix n'a
+   pas été gardé. Touchez-le à nouveau. »
    Le moteur dit lui-même ce qui manque (`figureGap`, `outlineGap`, `core/src/portrait.ts`), avec le
    calcul qui refuse (F-01).
 7. **Ce qui se montre** (F-03) : la cellule, tous les héros, sept eaux, la membrane et les cils dès le
@@ -47,10 +48,7 @@ figure gagnée ne reste pas (« Chaque saison remet ça a 0. »).
    Ce qui est déjà gagné se montre toujours. Une lignée pas gagnée n'est jamais nommée. Ce qui est à
    soi vient d'abord.
 8. **L'icône « Ma partie » devient le portrait**, 40 px dans la même case de 44. Elle garde son icône au
-   trait tant qu'il n'est pas chargé, ou s'il ne vient pas : rien ne bouge.
-9. **Un signalement d'une sorte inconnue** ne ferme plus l'onglet « Triche » : le site lit un mot et
-   affiche « Autre signalement » ; le serveur, lui, refuse toujours une sorte qu'il ne connaît pas
-   (partie 9.2 de la spécification).
+   trait tant qu'il n'est pas chargé, s'il ne vient pas, ou si l'image de la tête manque : rien ne bouge.
 
 ## Les images
 
@@ -79,8 +77,8 @@ S'ajoutent, sans rien de personnel : `profileOpen`, `settingsOpen`, `portraitLoc
 - Le premier chargement ne reçoit que le bouton, les mots et les noms des mesures. L'écran, le dessin
   et les têtes viennent à la demande ; `firstLoad.test.ts` le garde. Les deux onglets se préparent avec la fiche,
   quatre secondes après l'ouverture du jeu : sans réseau ensuite, « Ma partie » s'ouvre encore (ADR 0183).
-  « Nouveautés » vient avec Réglages. Mesuré : 372,5 Ko de code contre 371,6 avant
-  (plafond 375), 18,6 Ko de styles contre 18,4 (plafond 20).
+  « Nouveautés » vient avec Réglages. Mesuré : 374,6 Ko de code contre 371,8 avant
+  (plafond 375), 18,7 Ko de styles contre 18,4 (plafond 20).
 - Le dessin sert tel quel aux branches 4 et 13 : il ne reçoit que des mots, une teinte et une place.
 - Un déménagement (`migrate`) ne doit pas changer la place `slot` d'un joueur, sinon sa membrane change :
   aujourd'hui il ne change que sa case.
