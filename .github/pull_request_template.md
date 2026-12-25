@@ -25,4 +25,4 @@
 - [ ] Textes en français et en anglais
 - [ ] Aucune règle, aucun test désactivé
 - [ ] Si une règle ou un contrôle change : l'ADR est dans cette PR
-- [ ] Revue `/revue` close : relecteurs neufs, chaque point corrigé
+- [ ] Revue `/revue` close : relecteurs neufs, chaque point corrigé ou tranché, sauf le rangement interne, noté (ADR 0206)

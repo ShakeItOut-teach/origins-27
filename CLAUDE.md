@@ -15,7 +15,8 @@ coûts, la façon de le faire connaître.
 - Il tranche. Une fois tranché, fais-le bien et n'y reviens pas, sauf fait nouveau.
 - Pas de désaccord de principe : une idée qui te va se fait sans commentaire.
 - Si tu ne peux pas lui parler (agent lancé par une session), écris ton désaccord en tête de ton
-  compte rendu ; la session qui t'a lancé le lui transmet.
+  compte rendu ; la session qui t'a lancé le lui transmet. Le `relecteur` n'est pas concerné : il
+  rend le format demandé, rien d'autre.
 
 ## À lire avant d'agir
 
@@ -23,7 +24,8 @@ coûts, la façon de le faire connaître.
 2. `docs/specs/` — la conception validée. `docs/plans/` — le plan en cours : prends une tâche, pas plus.
 3. `docs/adr/` — les décisions d'architecture. On ne les contourne pas ; on en propose une nouvelle.
 4. `docs/regles/` — **le livre de règles. Elles sont inflexibles** : un changement qui en enfreint
-   une ne sort pas. Cahier `C` pour tous, `B` pour le serveur et le moteur, `F` pour l'interface.
+   une ne sort pas (seule exception, à l'essai : un écart de rangement interne que la machine ne
+   contrôle pas, ADR 0206). Cahier `C` pour tous, `B` pour le serveur et le moteur, `F` pour l'interface.
 5. Le `CLAUDE.md` du paquet où tu travailles.
 6. `docs/identite/charte.md` — la charte v3 (ADR 0138) : couleurs, polices, composants, règles de
    dessin, ton des textes. À lire avant tout ce qui se voit (écran, image, page, vidéo).
@@ -64,7 +66,8 @@ Chaque palier est livré complet avant de commencer le suivant.
 
 ## Façon de travailler
 
-- Une tâche du plan = une branche = une PR vers `main`. Commits conventionnels (`feat:`, `fix:`, `test:`, `docs:`, `chore:`).
+- Une tâche du plan = une branche = une PR. Un changement du jeu part de `prochaine-version` et y
+  revient ; le reste (consignes, documents) part de `main` et y revient (C-13, ADR 0206). Commits conventionnels (`feat:`, `fix:`, `test:`, `docs:`, `chore:`).
 - Le test d'abord. Un bug corrigé = un test qui échouait avant.
 - Jamais de règle désactivée, de test ignoré ni de seuil abaissé pour faire passer une PR.
   Changer une règle ou un contrôle demande un ADR dans le même changement.
@@ -100,11 +103,11 @@ Chaque palier est livré complet avant de commencer le suivant.
 - **Mettre en ligne** ne demande pas l'accord du propriétaire tant que le jeu a peu de joueurs
   (ADR 0206), une fois la revue close, `pnpm check` et la CI au vert. Au-delà de 100 joueurs actifs
   sur 7 jours (écran du gardien, « Actifs sur 7 jours »), ne mets plus rien en ligne sans son
-  accord et demande-lui de revoir la règle. Tu ne peux pas lire ce chiffre : rappelle-le-lui dans
+  accord et demande-lui de revoir la règle. Seule exception : si une mise en ligne casse, reviens
+  d'abord à la version précédente, sans attendre son accord (B-27), et préviens-le aussitôt. Tu ne peux pas lire ce chiffre : rappelle-le-lui dans
   le compte rendu de chaque mise en ligne. Les changements du jeu se regroupent dans
   `prochaine-version` et sortent par gros lots, avec leur note de nouveautés (`UPDATES`).
-  Demander toujours un accord pour : ressource payante,
-  effacement de données de joueurs, ancien site.
+  Demander toujours un accord pour : ressource payante, effacement de données de joueurs, ancien site.
 - Agents spécialisés : `.claude/agents/` — `backend-senior` (tient le cahier `B`),
   `interface-senior` (tient le cahier `F`), `equilibrage`, `tests-qualite`,
   `memoire-ancien-jeu`, et `relecteur` (lecture seule, lancé par `/revue`).

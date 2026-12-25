@@ -2,12 +2,14 @@
 
 Date : 2026-12-25 · État : décidé par le propriétaire (25/12/2026) ; ce qui n'est pas entre guillemets
 est de Claude. Remplace en partie l'ADR 0148 et l'ADR 0154 (un point avéré se corrigeait toujours avant
-la sortie). Précise la règle C-14.
+la sortie), et l'ADR 0008 (mettre en ligne sans accord, maintenant sous 100 joueurs actifs seulement).
+Change les règles C-13 (d'où part une branche) et C-14.
 
 Fichiers de la barrière touchés :
 
 - `.claude/skills/revue/SKILL.md` : la portée d'un point, la liste du rangement, l'essai ;
-- `docs/regles/README.md` et `docs/regles/communes.md` (C-14) : la même règle ;
+- `docs/regles/README.md` et `docs/regles/communes.md` (C-14) : la même règle ; C-13 et « Le chemin
+  d'un changement » : un changement du jeu part de `prochaine-version` ;
 - `.claude/agents/backend-senior.md`, `.claude/agents/interface-senior.md`,
   `.claude/agents/tests-qualite.md` et `.claude/agents/equilibrage.md` : quand mettre en ligne.
 
@@ -55,19 +57,24 @@ Sa réponse, le même jour, mot pour mot : « oui pour les deux, garde les gros 
    à l'écran du gardien : le nombre de comptes compte aussi ceux qui ne reviennent pas (choix de Claude).
    Seul un gardien peut lire ce chiffre : chaque compte rendu de mise en ligne le lui rappelle.
    La revue close, `pnpm check` et la CI au vert restent exigés, comme son accord pour une ressource
-   payante, l'effacement de données de joueurs ou l'ancien site.
+   payante, l'effacement de données de joueurs ou l'ancien site. Même au-delà de 100, une mise en ligne
+   qui casse se défait d'abord, sans attendre son accord, et il en est prévenu aussitôt (B-27 ; choix de
+   Claude).
    Cela lève l'accord qu'il demandait depuis le 23/12/2026. Les changements continuent de se regrouper
-   dans `prochaine-version` et sortent par gros lots, avec leur note de nouveautés.
+   dans `prochaine-version` et sortent par gros lots, avec leur note de nouveautés. Un changement du jeu
+   part donc de `prochaine-version` et y revient ; le reste (consignes, documents) part de `main` et y
+   revient (C-13).
 3. **La relecture trie par portée**, à l'essai sur cinq revues. La définition est dans
    `.claude/skills/revue/SKILL.md`, « La portée d'un point ». La gravité seule ne suffisait pas : elle
-   range dans `mineur` des défauts que le joueur voit. Un plafond de 100 points évite que la liste
-   grossisse sans fin (choix de Claude).
+   range dans `mineur` des défauts que le joueur voit. À 100 points, le prochain chantier proposé au
+   propriétaire est un lot de rangement (choix de Claude) ; rien n'empêche la liste de grossir s'il
+   préfère autre chose.
 
 ## Ce qu'on risque
 
 - Un défaut mal classé sort. En cas de doute, le point se corrige avant ; le relecteur neuf qui le
   contre-vérifie donne sa portée, jamais l'auteur.
-- Le code se salit si la liste n'est jamais vidée : d'où le plafond et le bilan de l'essai.
+- Le code se salit si la liste n'est jamais vidée : d'où ce seuil et le bilan de l'essai.
 - La liste vit dans les états de revue, sur ce poste seulement : perdue avec lui, elle ne coûte que du
   rangement.
 - Le seuil de 100 dépend d'un rappel et non d'un contrôle automatique.

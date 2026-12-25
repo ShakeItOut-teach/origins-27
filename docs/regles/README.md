@@ -47,7 +47,8 @@ Celui qui écrit un changement n'est jamais celui qui le déclare bon à sortir.
 
 ## Le chemin d'un changement
 
-1. Une tâche, une branche courte qui part de `main`.
+1. Une tâche, une branche courte. Un changement du jeu part de `prochaine-version` ; le reste
+   (consignes, documents) part de `main` (C-13).
 2. Le test d'abord, puis le code. L'auteur lit [pieges.md](pieges.md) avant d'écrire, et attaque
    son travail avant de le remettre (ADR 0133).
 3. `pnpm check` au vert : format, lint, types, frontières, **règles** (`pnpm regles`), essai de
@@ -64,8 +65,9 @@ Celui qui écrit un changement n'est jamais celui qui le déclare bon à sortir.
    tout (ADR 0154). Ce qui ne change que
    des documents depuis le dernier commit relu (hors règles, décisions, identité et consignes
    d'agents) part sans verdict (ADR 0127).
-5. La branche rejoint `main` par avance rapide ou par un commit de fusion, jamais en écrasant
-   ses commits : le verdict doit rester le dernier commit de la branche.
+5. La branche rejoint sa base par avance rapide ou par un commit de fusion, jamais en écrasant
+   ses commits. `prochaine-version` rejoint `main` par gros lots, avec son verdict et sa note de
+   nouveautés (ADR 0206). Vers `main`, le verdict doit rester le dernier commit de la branche.
 6. La CI rejoue tous les contrôles et vérifie le verdict. Verte : le changement part en ligne.
    Rouge : rien ne part.
 

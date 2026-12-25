@@ -10,7 +10,8 @@ Arguments : `$ARGUMENTS`
 
 - 1er : la branche à relire (poussée sur `origin`). Obligatoire, sinon demander.
 - 2e, facultatif : sa base. Par défaut `origin/main` ; `origin/refonte-v3` pour une branche
-  `refonte-v3-*`. En cas de doute, la base est celle dont la branche est partie
+  `refonte-v3-*` ; `origin/prochaine-version` pour une branche qui en est partie (tout changement du
+  jeu, C-13). En cas de doute, la base est celle dont la branche est partie
   (`git merge-base`).
 - Reste : contexte libre (décision du propriétaire, point à creuser), transmis tel quel à tous les
   relecteurs.
@@ -28,9 +29,10 @@ façon de le faire respecter, pas les règles. La gravité sert à ordonner, jam
     personnelles, un coût mesurable ;
   - un comportement ajouté ou modifié qu'aucun essai ne tient (C-10) ;
   - une consigne ou une décision fausse qu'un agent suivrait (`CLAUDE.md`, `.claude/`,
-    `docs/regles/`, la charte, la décision ou l'état d'un ADR).
+    `docs/regles/`, la charte, la décision ou l'état d'un ADR, `docs/CONCEPT.md`, `docs/specs/`,
+    `docs/plans/`).
 - `rangement` : le reste, qui ne change rien pour personne hors du code : code en double, nom, place
-  d'un fichier, forme d'un essai, commentaire en dette, détail d'un document. Il est noté
+  d'un fichier, forme d'un essai, commentaire en dette, détail d'un document qui ne trompe personne. Il est noté
   `reporté`, ne bloque pas la clôture et se corrige plus tard, par lots.
 
 En cas de doute : `avant`. Ce que la machine contrôle (`pnpm check`, CI) n'est jamais reporté.
@@ -266,6 +268,11 @@ Les axes :
 2. Écarter ce qui se rattache aux exclusions.
 3. Ne rien écarter pour sa gravité.
 4. Regrouper ce qui touche la même fonction ou le même mécanisme : un seul correctif.
+5. Comparer aux points `reporté` de tous les états (« La liste du rangement »), par défaut et par
+   fonction, pas par numéro de ligne. Un défaut déjà `reporté` garde son point d'origine : ni
+   contre-vérifié, ni gelé à nouveau. Sauf si le nouveau scénario peut le faire passer en `avant` :
+   il est contre-vérifié ; retenu `avant`, il entre dans le tour, et le point d'origine passe à
+   `corrigé` en même temps que lui.
 
 **Contre-vérification de tous les points, sans plafond**, par vagues de 10 relecteurs opus au
 plus, enchaînées sans demander. `bloquant`, `important` et points de fond : un relecteur par point
@@ -290,8 +297,8 @@ quel, marqué `incertain`. Le point est transmis tel quel, sans ton avis :
 > `rule_source` pour l'axe 3 ; `famille`, `preuve`, `destination` pour l'axe 5>.
 > Rends : `À REMONTER`, `À REFORMULER` ou `À RETIRER` (avec son motif), preuves `fichier:ligne`
 > (3 à 6 lignes, une pour un mineur), gravité réévaluée, `portee` : `avant` ou `rangement`, selon
-> la définition « La portée d'un point » de `.claude/skills/revue/SKILL.md` lue au commit
-> de la base (`git show <base>:.claude/skills/revue/SKILL.md`), avec sa raison en quelques mots ; en
+> la définition « La portée d'un point » de `.claude/skills/revue/SKILL.md` lue sur
+> `main` (`git show origin/main:.claude/skills/revue/SKILL.md`), avec sa raison en quelques mots ; en
 > cas de doute, `avant`. Sauf `À RETIRER` : `formulation` (une
 > phrase), `correctif` (le plus petit qui règle la cause, après lecture des appelants ; s'il faut
 > une refonte, le dire), `critere` (à constater par oui ou non ; pour un comportement corrigé
@@ -319,7 +326,7 @@ Rédiger en français, dans `<dossier d'état>/<branche>.md`, à partir des poin
 
 **Gel.** La liste est fermée. Un point de portée `rangement` reçoit le statut `reporté`, les autres
 `ouvert`. Écrire l'état. Afficher le récap, puis les points retirés (une ligne
-chacun, avec le motif), pour qu'on puisse contester un rejet.
+chacun, avec le motif), pour qu'on puisse contester un rejet ou un report.
 
 **Dire au propriétaire**, en trois lignes de français simple : ce que fait la branche, si elle
 peut sortir, ce qui reste à faire.
@@ -407,6 +414,9 @@ au propriétaire en deux phrases (pourquoi les deux approches échouent, quelle 
   point devient `tranché` quand cet ADR est dans la branche. Un point `tranché` permet la
   clôture ; sans ADR à écrire, elle se fait au même `<sha>`, sans commit.
 
+Un point `reporté` que le propriétaire veut voir corrigé avant la sortie passe à `ouvert`, `portee`
+`avant`, `essais` inchangé, sa réponse citée dans `arbitrage`. Lui seul en décide, jamais l'auteur.
+
 **Fin du tour.** Le récap commence par le compte (« 12 corrigés, 1 rouvert, 1 à arbitrer ») et
 ne reliste que les points ouverts ou à arbitrer. Des points ouverts : nouveau lot, puis nouvelle
 vérification limitée à eux. Tous les points `corrigé`, `tranché` ou `reporté`, et aucun code neuf en
@@ -449,7 +459,8 @@ relance sans rien changer (machine saturée), noté dans l'état (`relances`).
 Le fait constaté devient un point `bloquant` du nouveau tour : la sortie du contrôle, écrite
 aussi dans le contexte des relecteurs ; `critere` « le contrôle passe au `<sha>` corrigé » ;
 `ne_doit_pas_casser` « rien ». Les points `tranché` le restent : leurs arbitrages, cités mot pour
-mot, vont dans le contexte libre. Le fait va aussi dans l'état (`blocage`).
+mot, vont dans le contexte libre. Les points `reporté` le restent aussi, sauf si le tri (passe 2, 5)
+en fait passer un en `avant`. Le fait va aussi dans l'état (`blocage`).
 
 ## Clôture
 
@@ -473,11 +484,14 @@ Elle se fait avec l'accord de la session qui tient le dossier de la branche (rè
   le verrou (C-14). Elle refuse si HEAD bouge pendant les contrôles. Si elle échoue, la revue n'est pas close : le dire,
   avec la sortie, sans écrire `clos` ; un contrôle qui échoue est un blocage. Après son succès,
   `git -C <dossier> rev-parse HEAD~1` doit donner `<sha>` ; sinon, ne rien pousser et le dire.
+  Avant de pousser, suivre la règle « Mettre en ligne » du `CLAUDE.md` racine (l'accord du
+  propriétaire au-delà de 100 joueurs actifs).
   Puis pousser la branche ou la fusionner sur `main` par avance rapide ou commit de fusion,
   jamais en écrasant les commits. Push refusé : le dire, avec la sortie, sans écrire `clos` ;
   refusé sur un contrôle, c'est un blocage. Push réussi : attendre la CI « CI » du commit en tête de `main`
   (API publique, `repos/ShakeItOut-teach/origins-27/actions/runs?head_sha=<commit>` : `status`,
-  `conclusion`). `success` : écrire `clos` dans l'état, avec le `<sha>` final. Rouge :
+  `conclusion`). `success` : écrire `clos` dans l'état, avec le `<sha>` final, et rappeler au
+  propriétaire, dans le compte rendu, de regarder « Actifs sur 7 jours » à l'écran du gardien. Rouge :
   « Blocage ».
 - **Vers une branche d'intégration** (`refonte-v3`…) : rien à inscrire ; l'entrée se fait par
   avance rapide, après `git merge-base --is-ancestor <base> <sha>`. Écrire `clos` une fois
@@ -491,14 +505,16 @@ Elle se fait avec l'accord de la session qui tient le dossier de la branche (rè
 La liste est l'ensemble des points `reporté` de tous les états. Depuis le dossier d'état :
 
 ```bash
-node -e 'const fs=require("fs");let n=0;for(const f of fs.readdirSync(".").filter(f=>f.endsWith(".json")))for(const t of JSON.parse(fs.readFileSync(f,"utf8")).tours||[])for(const p of t.points||[])if(p.statut==="reporté"){n++;console.log(f.slice(0,-5),p.id,p.file+":"+p.line,p.summary)}console.log(n+" à ranger")'
+node -e 'const fs=require("fs");let n=0,c=0;for(const f of fs.readdirSync(".").filter(f=>f.endsWith(".json"))){const e=JSON.parse(fs.readFileSync(f,"utf8"));if(e.tri&&e.statut==="clos")c++;for(const t of e.tours||[])for(const p of t.points||[])if(p.statut==="reporté"){n++;console.log(f.slice(0,-5),p.id,p.file+(p.line?":"+p.line:""),p.summary)}}console.log(n+" à ranger, "+c+" revues closes à l’essai")'
 ```
 
-- À chaque clôture, dire combien de points elle compte.
-- **Plafond : 100.** Atteint, le prochain chantier proposé au propriétaire est un lot de rangement :
+- À chaque clôture, une fois `clos` écrit, lancer la commande et dire combien de points la liste
+  compte et combien de revues de l'essai sont closes ; à cinq, faire le bilan.
+- **Seuil : 100.** Atteint, le prochain chantier proposé au propriétaire est un lot de rangement :
   une branche courte, relue comme les autres. Un point réglé ainsi, ou disparu avec son code, passe
   à `corrigé` dans son état d'origine.
-- **L'essai porte sur les cinq premières revues closes** avec cette règle (`tri` vrai dans l'état).
+- **L'essai porte sur les cinq premières revues closes** avec cette règle. `tri` s'écrit vrai
+  au gel de la première passe 3 menée avec elle ; un état sans `tri` ne compte pas.
   À la cinquième, dire au propriétaire, en français simple : le nombre de tours et de points corrigés
   avant la sortie, face aux revues d'avant ; la taille de la liste ; les points reportés qui ont
   fini par gêner un joueur. Il décide alors de garder, changer ou retirer la règle ; d'ici là, elle

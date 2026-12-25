@@ -161,7 +161,8 @@ Un test instable est un bug : on le répare ou on le supprime, on ne le relance 
 
 ### C-13 — Une tâche, une branche, une PR, une idée
 
-Une branche courte qui part de `main` ; une PR qui fait une seule chose et se relit en dix
+Une branche courte : un changement du jeu part de `prochaine-version` et y revient, le reste
+(consignes, documents) part de `main` et y revient (ADR 0206) ; une PR qui fait une seule chose et se relit en dix
 minutes ; des commits conventionnels. Un remaniement et un changement de comportement ne
 voyagent pas dans le même commit, et en règle générale pas dans la même PR. Une seule
 exception : quand une correction touche un fichier en dette, qui n'a pas le droit de grossir,
