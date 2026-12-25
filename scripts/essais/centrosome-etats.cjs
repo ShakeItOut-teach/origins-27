@@ -21,6 +21,15 @@ const THREE = lots(
 );
 const TWO_JUST_NOW = `${lots(["trilobite", 12], [["eurypterid", 20]])}
   state.undo = { target: "training", what: "eurypterid", level: 20, until: state.now + 600_000, paid };`;
+const LONG = lots(
+  ["trilobite", 98_700],
+  [
+    ["copepod", 1200],
+    ["eurypterid", 98_700],
+  ],
+);
+const LONG_JUST_NOW = `${LONG}
+  state.undo = { target: "training", what: "eurypterid", level: 98_700, until: state.now + 600_000, paid };`;
 const SIX = lots(
   ["copepod", 40],
   [
@@ -140,6 +149,10 @@ const SCENES = [
     troops: { hunter: 98_765, rotifer: 1_234_567, copepod: 9_876, trilobite: 45_678 },
     change: lots(["rotifer", 123_456], [["copepod", 98_765]]),
   },
+  { name: "longue-file", last: CALM, change: LONG },
+  { name: "longue-file-depliee", last: CALM, change: LONG, touch: "births-line" },
+  { name: "longue-file-annuler", last: CALM, change: LONG_JUST_NOW },
+  { name: "longue-file-annuler-depliee", last: CALM, change: LONG_JUST_NOW, touch: "births-line" },
   {
     name: "chantier",
     last: CALM,

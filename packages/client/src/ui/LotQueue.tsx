@@ -54,10 +54,11 @@ export function LotQueue(props: {
 }) {
   const { lang, lines, lastFirst, timed, open, onOpen } = props;
   const last = lines.at(-1);
-  const shown = lastFirst && last !== undefined ? [last, ...lines.slice(0, -1)] : lines;
+  const [first, ...others] =
+    lastFirst && last !== undefined ? [last, ...lines.slice(0, -1)] : lines;
   return (
     <div className="births" data-testid={last === undefined ? undefined : props.testId}>
-      {last !== undefined && (
+      {first !== undefined && last !== undefined && (
         <button
           type="button"
           className="births-line"
@@ -69,16 +70,23 @@ export function LotQueue(props: {
           }}
         >
           <span className="births-lots">
-            {shown.map((line, index) => (
-              <Lot key={index} {...{ line, lang }} />
-            ))}
+            <Lot line={first} lang={lang} />
+            {others.length > 0 && (
+              <span className="births-others">
+                <span className="births-rest">
+                  {others.map((line, index) => (
+                    <Lot key={index} {...{ line, lang }} />
+                  ))}
+                </span>
+              </span>
+            )}
+            {timed && (
+              <span className="births-left">
+                <LineIcon name="time" size={20} />
+                {last.holes.d}
+              </span>
+            )}
           </span>
-          {timed && (
-            <span className="births-left">
-              <LineIcon name="time" size={20} />
-              {last.holes.d}
-            </span>
-          )}
           <LineIcon name="unfold" size={20} className="births-mark" />
         </button>
       )}

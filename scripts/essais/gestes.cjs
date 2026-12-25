@@ -174,7 +174,34 @@ async function openTool(page, id) {
   return touch(page, byId(id));
 }
 
+const cropped = `(() => {
+  const edge = (element) => element.getBoundingClientRect();
+  const inside = (one, box) => one.left >= box.left - 0.5 && one.right <= box.right + 0.5
+    && one.top >= box.top - 0.5 && one.bottom <= box.bottom + 0.5;
+  const apart = (one, box) => one.left >= box.right || one.right <= box.left
+    || one.top >= box.bottom - 0.5 || one.bottom <= box.top + 0.5;
+  const line = document.querySelector(".births-lots");
+  const lots = line === null ? [] : [...line.querySelectorAll(".birth-lot, .births-left")];
+  const said = (one) => one.textContent.trim();
+  const found = lots.filter((one) => {
+    const boxes = [line, one.closest(".births-others") ?? line].map(edge);
+    return !boxes.some((box) => apart(edge(one), box)) && !boxes.every((box) => inside(edge(one), box));
+  }).map((one) => said(one) + " coupé");
+  if (lots.length > 0 && !inside(edge(lots[0]), edge(line))) found.push(said(lots[0]) + " pas en entier");
+  const rest = document.querySelector(".births-rest");
+  if (rest !== null) {
+    const hidden = [...rest.querySelectorAll(".birth-lot")].some((one) => apart(edge(one), edge(line)));
+    if ((getComputedStyle(rest, "::after").top === "0px") !== hidden) found.push("« … » ne dit pas les lots cachés");
+  }
+  for (const row of document.querySelectorAll(".birth-list li")) {
+    const [lot, left] = [...row.children].map(edge);
+    if (lot.right > left.left || left.right > edge(row).right + 0.5) found.push(said(row) + " déborde");
+  }
+  return found;
+})()`;
+
 module.exports = {
+  cropped,
   FROZEN,
   SIZES,
   SLOW,

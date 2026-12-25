@@ -1,7 +1,7 @@
 const fs = require("node:fs");
 const { sleep } = require("../video/navigateur.cjs");
 const { stateOf } = require("./centrosome-etats.cjs");
-const { FROZEN, alone, byId, drag, openBuilding } = require("./gestes.cjs");
+const { FROZEN, alone, byId, cropped, drag, openBuilding } = require("./gestes.cjs");
 const { key, openMap, shoot, textOf, touch } = require("./gestes.cjs");
 const { NO_TUTORIAL, openTrial } = require("./partie.cjs");
 
@@ -33,6 +33,11 @@ const TWO = [
   ["armored", "tardigrade", 12],
 ];
 const SIX = [...TWO, ...TWO, ...TWO];
+const LONG = [
+  ["hunter", "eurypterid", 98_700],
+  ["armored", "trilobite", 1200],
+  ["hunter", "toxic", 98_700],
+];
 const BIRTHS = `
   state.training = { troop: "swift", remaining: 8, nextAt: state.now + 60_000 };`;
 
@@ -43,6 +48,8 @@ const SCENES = [
   { name: "ressources-manquantes", rank: 3, amounts: [165_000, 150_000, 0], why: "birth-missing" },
   { name: "file-en-cours", rank: 3, change: lots(TWO) },
   { name: "file-depliee", rank: 3, change: lots(TWO), touch: "births-line" },
+  { name: "longue-file", rank: 5, change: lots(LONG) },
+  { name: "longue-file-depliee", rank: 5, change: lots(LONG), touch: "births-line" },
   { name: "file-pleine", rank: 3, change: lots(SIX), why: "splice-why-busy" },
   {
     name: "toutes-enfermees",
@@ -209,7 +216,7 @@ async function oneScene(browser, size, scene) {
     await sleep(500);
     await shoot(page, OUT, size, `${scene.name}${scene.lang === undefined ? "" : "-en"}`);
     const seen = await page.evaluate(measure);
-    const found = problems(scene.name, seen, null);
+    const found = [...problems(scene.name, seen, null), ...(await page.evaluate(cropped))];
     if (seen.scrolls && scene.tall !== true) found.push("la vue défile");
     if (scene.into !== undefined && (await page.evaluate(target)) !== scene.into)
       found.push(`la cible n'est pas ${scene.into}`);

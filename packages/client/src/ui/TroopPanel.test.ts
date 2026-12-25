@@ -170,10 +170,11 @@ describe("rien ne bouge (ADR 0163)", () => {
 });
 
 describe("la file sur une ligne", () => {
-  it("la ligne de la file dit qu'il reste des lots", () => {
-    expect(rule(".births-lots")).toContain("text-overflow: ellipsis;");
-    expect(rule(".births-lots")).toContain("white-space: nowrap;");
-    expect(rule(".births-lots")).toContain("display: block;");
+  it("la ligne de la file dit qu'il reste des lots, à part, jamais dans un nombre", () => {
+    expect(read("BirthQueue")).not.toContain("text-overflow");
+    expect(rule(".births-rest::after")).toContain('content: "…";');
+    expect(rule(".births-rest::after")).toContain("top: min(0px, 100% - 2 * var(--touch));");
+    expect(rule(".births-rest")).toContain("padding-inline-end: 1ch;");
   });
 
   it("un lot qui ne tient pas disparaît en entier, sa silhouette avec lui", () => {
@@ -183,7 +184,7 @@ describe("la file sur une ligne", () => {
 
   it("la file garde l'étiquette de niveau de chaque lot (G-06)", () => {
     expect(read("BirthQueue")).not.toMatch(/\.troop-rank[^{]*\{[^}]*display: none/);
-    for (const row of [".births-lots", ".births-lots .birth-lot"])
+    for (const row of [".births-lots", ".births-others", ".births-lots .birth-lot"])
       expect(rule(row), row).toContain("height: var(--touch);");
   });
 });

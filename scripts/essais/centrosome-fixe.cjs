@@ -5,6 +5,7 @@ const {
   alone,
   byId,
   closeSheet,
+  cropped,
   drag,
   key,
   keyboard,
@@ -279,6 +280,7 @@ async function sceneProblems(page, size, scene) {
     found.push("un niveau fermé laisse « Naître » allumé");
   await shoot(page, OUT, size, scene.name);
   const seen = await page.evaluate(measure);
+  for (const lot of await page.evaluate(cropped)) found.push(lot);
   if (scene.waits && !seen.waits) found.push("la phrase de l'organite fermé ne se voit pas");
   if (seen.scrolls && !isTall(scene, size)) found.push("la vue défile");
   return { found, seen };
