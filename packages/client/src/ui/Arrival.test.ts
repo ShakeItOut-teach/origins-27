@@ -111,6 +111,18 @@ describe("les feuilles de l'arrivée", () => {
     expect(rule(".page:has(> .arrival-veil) > .cell-stage")).toContain("visibility: hidden;");
   });
 
+  it("le rang d'une étape a son voile au téléphone (G-56)", () => {
+    expect(rule(".film-screen::before")).toContain("background: var(--film-dusk);");
+    const wide = css.split("@media (min-width: 768px), (min-width: 540px)")[1] ?? "";
+    expect(wide).toMatch(/\.film-screen::before,[^{]*\{\s*content: none;/u);
+  });
+
+  it("le bouton du son actif a l'état de la charte (G-07)", () => {
+    const pressed = rule('.film-sound[aria-pressed="true"]');
+    expect(pressed).toContain("background: var(--raised);");
+    expect(pressed).toContain("color: var(--accent);");
+  });
+
   it("leurs couleurs, leurs dégradés et leurs durées viennent des jetons", () => {
     expect(css).not.toMatch(/#[0-9a-f]{3,8}\b|rgba?\(|hsl\(|gradient\(/iu);
     expect(css).toContain("var(--dur-descent)");

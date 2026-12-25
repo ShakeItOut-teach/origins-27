@@ -245,6 +245,7 @@
 
   --dock-fade: linear-gradient(transparent, var(--panel));
   --film-shade: linear-gradient(transparent 34%, var(--cut-water-0) 58%);
+  --film-dusk: linear-gradient(transparent, var(--cut-water-0) 60%);
   --film-fade-x: linear-gradient(90deg, transparent, #000 3% 97%, transparent);
   --film-fade-y: linear-gradient(transparent, #000 3% 97%, transparent);
   --guard-hatch: repeating-linear-gradient(

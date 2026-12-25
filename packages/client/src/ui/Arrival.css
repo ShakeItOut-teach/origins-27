@@ -27,11 +27,8 @@
   min-height: 100%;
   padding: max(var(--space-5), env(safe-area-inset-top)) var(--space-5)
     max(var(--space-5), env(safe-area-inset-bottom));
-  text-align: center;
-}
-
-.arrival-scene {
   background: var(--cut-field);
+  text-align: center;
 }
 
 .arrival-scene.is-film,
