@@ -6,16 +6,9 @@
 import { BALANCE, RESOURCE_IDS } from "@o27/data";
 import type { OrderType } from "@o27/data";
 import { farEnough, nearestCell } from "./nearest";
-import {
-  ZONE_COUNT,
-  cellDistance,
-  cellIn,
-  migrateOffer,
-  playerCell,
-  seenOrganisms,
-  zoneAt,
-} from "./ocean";
+import { ZONE_COUNT, cellDistance, cellIn, migrateOffer, playerCell, zoneAt } from "./ocean";
 import { attackImminent } from "./protection";
+import { seenOrganisms } from "./seen-organisms";
 import { SORTIE_ORDERS } from "./sorties";
 import { MICRO } from "./types";
 import type { GameEvent, OceanCell, OrderErrorCode, PlayerState, Step } from "./types";

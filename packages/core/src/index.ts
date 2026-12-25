@@ -162,7 +162,6 @@ export {
   richWaters,
   richWeek,
   ringCells,
-  seenOrganisms,
   zoneAt,
   zoneInner,
   zoneOpenDay,
@@ -178,6 +177,7 @@ export {
   settleNewborn,
   waitsForMove,
 } from "./moves";
+export { seenOrganisms } from "./seen-organisms";
 export type { MigrateRefusal, MoveContext, MoveOffer, MoveRefusal } from "./moves";
 export {
   drawnFromLoot,

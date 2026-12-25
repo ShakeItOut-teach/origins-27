@@ -6,12 +6,12 @@
  */
 import { BALANCE } from "@o27/data";
 import type { PlaceKind, ResourceId } from "@o27/data";
-import { crowdStamp, humansBySlot } from "./crowd";
+import { crowdStamp } from "./crowd";
 import { perSlot } from "./memo";
 import { filledCells } from "./nearest";
 import { createRng } from "./rng";
 import { MICRO } from "./types";
-import type { HumanCard, PlayerState } from "./types";
+import type { PlayerState } from "./types";
 import { seasonDay } from "./unlock";
 import type { Point } from "./world";
 
@@ -243,31 +243,6 @@ export function oceanOrganisms(worldSeed: number, day: number): readonly OceanOr
   organismsKey = key;
   organisms = found;
   return found;
-}
-
-let seenKey = "";
-let seen: readonly OceanOrganism[] = [];
-
-function humanAt(worldSeed: number, organism: OceanOrganism, card: HumanCard): OceanOrganism {
-  const { x, y, zone } = card;
-  if (zone >= ZONE_COUNT) return organism;
-  const cell =
-    x === undefined || y === undefined ? cellIn(worldSeed, organism.slot, zone) : { x, y };
-  return { ...organism, x: cell.x, y: cell.y, zone };
-}
-
-export function seenOrganisms(state: PlayerState, day: number): readonly OceanOrganism[] {
-  const all = oceanOrganisms(state.worldSeed, day);
-  const humans = humansBySlot(state);
-  if (humans.size === 0) return all;
-  const key = [state.worldSeed, state.slot, day, crowdStamp(state)].join("/");
-  if (key === seenKey) return seen;
-  seen = all.map((organism) => {
-    const card = humans.get(organism.slot);
-    return card === undefined ? organism : humanAt(state.worldSeed, organism, card);
-  });
-  seenKey = key;
-  return seen;
 }
 
 /** Un secteur d'eaux riches : un disque de l'océan où les gisements sont plus chargés. */

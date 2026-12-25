@@ -28,8 +28,9 @@ import {
 import { cellRng, drawKind, drawName, drawTemper, organismDraw } from "./rival-draws";
 import type { Battle, PlayerState, Raid, Step } from "./types";
 import { seasonDay } from "./unlock";
-import { cellDistance, organismHue, playerCell, seenOrganisms, whereKey } from "./ocean";
+import { cellDistance, organismHue, playerCell, whereKey } from "./ocean";
 import type { OceanOrganism } from "./ocean";
+import { seenOrganisms } from "./seen-organisms";
 import { slotCell } from "./world";
 import type { Point } from "./world";
 

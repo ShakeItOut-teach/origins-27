@@ -18,9 +18,10 @@ import {
 } from "./banners";
 import { allianceHelpPercent, donationsPerDay } from "./buildings";
 import { humansPerBanner } from "./crowd";
-import { cellDistance, playerCell, seenOrganisms } from "./ocean";
+import { cellDistance, playerCell } from "./ocean";
 import { organismScore, totalPower } from "./power";
 import { raiseShield } from "./protection";
+import { seenOrganisms } from "./seen-organisms";
 import { DAY_MS, MICRO } from "./types";
 import type { Alliance, GameEvent, OrderErrorCode, PlayerState, Step } from "./types";
 import { seasonDay } from "./unlock";
