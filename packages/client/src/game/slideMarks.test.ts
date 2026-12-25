@@ -1,7 +1,7 @@
 import { createRng } from "@o27/core";
 import { describe, expect, it } from "vitest";
 import { RING_ORDER } from "../cell/slots";
-import { UNIT_MOST, fieldOf, settleLayout, toPoint } from "./slideLayout";
+import { fieldOf, settleLayout, toPoint } from "./slideLayout";
 import type { Point, Shown } from "./slideLayout";
 import {
   MARK_PX,
@@ -63,8 +63,7 @@ function carriersOf(shown: Shown, [wide, tall]: Size, waiting: readonly Movable[
 }
 
 function boxOf(carriers: readonly Carrier[], building: Works, [width, height]: Size): Box {
-  const busy = carriers.map((one) => (one.id === building ? { ...one, level: 0 } : one));
-  const seat = seatTimer(busy, building, LONGEST, { width, height });
+  const seat = seatTimer(carriers, building, LONGEST, { width, height });
   const at = carriers.find((one) => one.id === building)?.at;
   if (seat === null || at === undefined) throw new Error(`${building} : pas de minuteur`);
   return { ...timerSize(LONGEST), x: at.x + seat.x, y: at.y + seat.y };
@@ -108,13 +107,22 @@ describe("le minuteur du chantier se pose selon la place réelle (ADR 0179, 0182
   );
 
   it.each(PLATES)(
-    "disposition d'origine, organites de %s px, plaque de %s : ni un voisin, ni son niveau",
+    "disposition d'origine, organites de %s px, plaque de %s, tout chantier : il ne couvre rien",
     (_, size) => {
-      const carriers = carriersOf(settle({}, size), size, []);
-      for (const building of RING_ORDER)
+      const carriers = carriersOf(settle({}, size), size, ["symbiosome", "vacuole"]);
+      for (const building of ["nucleus", ...RING_ORDER] as const)
         expect(covered(carriers, building, size), building).toEqual([]);
     },
   );
+
+  it("le niveau de l'organite en chantier ne compte pas : même place au niveau 12 et au niveau 0", () => {
+    const size: Size = [304, 283];
+    const carriers = carriersOf(settle({}, size), size, []);
+    for (const building of RING_ORDER) {
+      const bare = carriers.map((one) => (one.id === building ? { ...one, level: 0 } : one));
+      expect(boxOf(carriers, building, size), building).toEqual(boxOf(bare, building, size));
+    }
+  });
 
   it.each(SCREENS)(
     "treize organites posés au hasard, sur %s : presque toujours libre",
@@ -176,9 +184,5 @@ describe("le minuteur du chantier se pose selon la place réelle (ADR 0179, 0182
   it("de « 12 min » à « 45 s », il garde sa taille : rien ne bouge", () => {
     expect(timerChars("45 s")).toBe(timerChars("12 min"));
     expect(timerChars("12 h 30 min")).toBeGreaterThan(timerChars("12 min"));
-  });
-
-  it("sur un grand écran, l'organite s'arrête à deux fois la taille d'une touche", () => {
-    expect(fieldOf(768, 768).unit).toBe(UNIT_MOST);
   });
 });

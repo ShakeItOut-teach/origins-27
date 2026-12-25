@@ -78,7 +78,7 @@ export interface Marked {
   readonly badge: string | null;
 }
 
-function carrierOf({ slot, left, badge }: Marked, places: SlidePlaces): Carrier {
+function carrierOf({ slot, badge }: Marked, places: SlidePlaces): Carrier {
   const { field, width, height, body } = places;
   const at =
     slot.id === "nucleus" ? { x: field.cols / 2, y: field.rows / 2 } : places.pointOf(slot.id);
@@ -86,7 +86,7 @@ function carrierOf({ slot, left, badge }: Marked, places: SlidePlaces): Carrier 
     id: slot.id,
     at: { x: (at.x * width) / field.cols, y: (at.y * height) / field.rows },
     r: field.unit * (slot.id === "nucleus" ? body : 0.5),
-    level: slot.id === "nucleus" || left !== null ? 0 : slot.level,
+    level: slot.id === "nucleus" ? 0 : slot.level,
     badge,
   };
 }

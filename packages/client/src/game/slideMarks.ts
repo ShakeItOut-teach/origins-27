@@ -120,7 +120,7 @@ export function seatTimer(
   const discs = rims(carriers, carrier);
   const boxes = [
     ...carriers.filter((one) => one.badge !== null).map(badgeBox),
-    ...carriers.filter((one) => one.level > 0).map(levelBox),
+    ...carriers.filter((one) => one !== carrier && one.level > 0).map(levelBox),
   ];
   let best: Point = carrier.at;
   let least = Infinity;
