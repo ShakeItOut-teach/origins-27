@@ -1,0 +1,28 @@
+import type { TextKey } from "@o27/data";
+
+export type AccountTab = "profile" | "settings";
+
+export type AccountPanel =
+  | "home"
+  | "updates"
+  | "sound"
+  | "zoom"
+  | "notify"
+  | "feedback"
+  | "legal"
+  | "stats"
+  | "cheat"
+  | "delete";
+
+export const PANEL_TITLE: Readonly<Record<AccountPanel, TextKey>> = {
+  home: "account.title",
+  updates: "menu.updates",
+  sound: "menu.sound",
+  zoom: "menu.zoom",
+  notify: "menu.notify",
+  feedback: "feedback.title",
+  legal: "menu.legal",
+  stats: "menu.stats",
+  cheat: "menu.cheat",
+  delete: "menu.delete",
+};

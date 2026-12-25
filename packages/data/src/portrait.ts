@@ -44,6 +44,13 @@ export type PortraitRules = z.infer<typeof PortraitRulesSchema>;
 
 export const PORTRAIT: PortraitRules = PortraitRulesSchema.parse({ cuirassRepelled: 10 });
 
+export const PORTRAIT_GESTURES = [
+  "profileOpen",
+  "settingsOpen",
+  "portraitLocked",
+  "portraitPath",
+] as const;
+
 export function portraitGesture<Kind extends keyof Portrait>(
   kind: Kind,
   word: Portrait[Kind],

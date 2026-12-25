@@ -1,0 +1,41 @@
+.sheet.account-sheet {
+  grid-template-rows: auto minmax(0, 1fr);
+  overflow: hidden;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-4) 0;
+}
+
+.sheet.account-sheet.is-tabbed {
+  height: min(660px, calc(100dvh - 20px));
+  max-height: none;
+}
+
+.sheet.account-sheet:has(> .account-tabs) {
+  grid-template-rows: auto auto minmax(0, 1fr);
+}
+
+.page-tabs.account-tabs {
+  position: static;
+  width: 100%;
+  margin: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.account-body {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin: 0 calc(-1 * var(--space-4));
+  padding: 0 var(--space-4) max(var(--space-4), env(safe-area-inset-bottom));
+}
+
+.account-page {
+  display: grid;
+  align-content: start;
+  gap: var(--space-4);
+  min-height: 100%;
+}
+
+.account-page[hidden] {
+  display: none;
+}
