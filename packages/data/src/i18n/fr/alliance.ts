@@ -19,6 +19,7 @@ export const frAlliance = {
   "label.yourRank": "Votre rang",
   "label.officer": "Officier",
   "alliance.give.left": "dons restants",
+  "alliance.give.leftToday": "Dons restants aujourd’hui",
   "alliance.give.given": "donné ce jour",
   "alliance.give.earned": "gagné ce jour",
   "alliance.give.leftVoice": "Dons restants aujourd’hui\u00A0: {n} sur {max}",
@@ -37,7 +38,8 @@ export const frAlliance = {
   "alliance.give.done": "Dons faits\u00A0: {n}. Crédits gagnés\u00A0: {c}.",
   "alliance.give.max": "Max {n}",
   "alliance.give.perHour": "+{n}/h",
-  "alliance.give.minutes": "−{n} min/h",
+  "alliance.give.minutes": "{n} min/h",
+  "alliance.give.savedSugar": "Sucre économisé sur l’entretien",
   "alliance.give.advised":
     "Recherche conseillée\u00A0: chaque don y rapporte {m} points, au lieu de {n}",
   "alliance.give.credits": "Crédits d’alliance, à dépenser dans la boutique",

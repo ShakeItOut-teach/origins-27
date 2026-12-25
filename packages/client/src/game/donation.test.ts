@@ -1,9 +1,22 @@
-import { DAY_MS, MICRO, advance, createPlayer, partyOf, techThreshold } from "@o27/core";
+import {
+  DAY_MS,
+  MICRO,
+  advance,
+  allianceView,
+  createPlayer,
+  partyOf,
+  techLevel,
+  techThreshold,
+} from "@o27/core";
 import type { PlayerState } from "@o27/core";
-import { ALLIANCE_TECH_IDS, BALANCE } from "@o27/data";
+import { ALLIANCE_TECH_IDS, BALANCE, STAT_NAME_KEYS } from "@o27/data";
+import type { AllianceTechId } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { flightPath } from "../ui/CreditFlight";
 import { donationLegend, gainFacts, gaugeParts, techGauge } from "./donation";
+import { line } from "./facts";
+import { STAT_ICONS } from "./statFacts";
+import { translate } from "./text";
 
 const SEASON = 1_800_000_000_000;
 const NOW = SEASON + 10 * DAY_MS;
@@ -61,16 +74,107 @@ describe("ce qu'une recherche apporte, en icônes et en chiffres", () => {
     }
   });
 
-  it("la légende explique le temps gagné et la recherche conseillée, avec les vrais points", () => {
+  it("un entretien plus court se dit en sucre économisé, jamais en hausse d'entretien", () => {
     const state = member();
-    const ids = (tech: "network" | "worksites") =>
-      donationLegend(state, tech, "fr").map((entry) => entry.id);
-    expect(ids("network")).toEqual(["credits", "advised"]);
-    expect(ids("worksites")).toEqual(["credits", "time", "advised"]);
-    const [, advised] = donationLegend(state, "network", "fr");
-    expect(advised?.mark).toBe("×1,5");
-    expect(advised?.text).toContain("60 points, au lieu de 40");
-    expect(donationLegend(state, "network", "en")[1]?.mark).toBe("×1.5");
+    const none = { ...state, troops: partyOf() };
+    for (const [lang, saved, upkeep] of [
+      ["fr", "Sucre économisé sur l’entretien", "Entretien des cellules filles"],
+      ["en", "Sugar saved on upkeep", "Daughter cell upkeep"],
+    ] as const) {
+      const [fact] = gainFacts(state, "sharedUpkeep", 3, lang);
+      expect(fact?.label).toMatch(new RegExp(`^${saved}\\s?: \\+\\d+/h$`));
+      expect(fact?.parts[0]?.icon).toEqual({ kind: "line", name: "sugar" });
+      expect(
+        donationLegend(state, "sharedUpkeep", lang).find(({ id }) => id === "sugar")?.text,
+      ).toBe(saved);
+      const [repli] = gainFacts(none, "sharedUpkeep", 3, lang);
+      expect(repli?.label).toMatch(new RegExp(`^${upkeep}\\s?: −9\\s?%$`));
+      expect(repli?.parts[0]?.icon).toEqual({ kind: "line", name: "upkeep" });
+      expect(donationLegend(none, "sharedUpkeep", lang).map(({ id }) => id)).toContain("upkeep");
+      expect(donationLegend(none, "sharedUpkeep", lang)).toContainEqual(
+        expect.objectContaining({ id: "sugar", text: translate(lang, "resource.sugar") }),
+      );
+    }
+  });
+
+  it("des trajets déjà au plus court ne gagnent rien, et le panneau le dit", () => {
+    const base = member();
+    const state = { ...base, organelles: { ...base.organelles, cilia: 19 } };
+    for (const lang of ["fr", "en"] as const)
+      expect(gainFacts(state, "currents", 3, lang).map(({ parts }) => parts[0]?.text)).toEqual([
+        "0 min/h",
+      ]);
+  });
+
+  it("deux niveaux de chantiers communs disent deux gains, à la décimale", () => {
+    const base = member();
+    const state: PlayerState = {
+      ...base,
+      organelles: { ...base.organelles, nucleus: 13 },
+      evolutions: { ...base.evolutions, repair: 9 },
+      mutations: ["quickDivision"],
+    };
+    const said = (level: number, lang: "fr" | "en") =>
+      gainFacts(state, "worksites", level, lang)[0]?.parts[0]?.text;
+    expect([1, 2, 5].map((level) => said(level, "fr"))).toEqual([
+      "−0,6 min/h",
+      "−1,2 min/h",
+      "−4,2 min/h",
+    ]);
+    expect(said(1, "en")).toBe("−0.6 min/h");
+  });
+
+  it("le butin porté a l'icône qu'il a partout", () => {
+    const [fact] = gainFacts(member(), "looting", 3, "fr");
+    expect(fact?.parts.map(({ icon }) => icon)).toEqual(STAT_ICONS.carry.map(line));
+    expect(fact?.label).toContain(translate("fr", STAT_NAME_KEYS.carry));
+  });
+});
+
+describe("la légende du panneau", () => {
+  const ids = (state: PlayerState, tech: AllianceTechId): string[] =>
+    donationLegend(state, tech, "fr").map((entry) => entry.id);
+
+  it("nomme toutes les icônes montrées, et le « ×1,5 » seulement sur la conseillée", () => {
+    const base = member();
+    const advised = allianceView(base)?.recommended;
+    for (const state of [base, { ...base, troops: partyOf() }]) {
+      for (const tech of ALLIANCE_TECH_IDS) {
+        const level = Math.max(1, techLevel(allianceView(state)?.tech[tech] ?? 0));
+        const shown = gainFacts(state, tech, level, "fr").flatMap(({ parts }) =>
+          parts.flatMap(({ icon }) => (icon?.kind === "line" ? [icon.name] : [])),
+        );
+        const wanted = new Set([...shown, "sugar", "bricks", "credits", "techs", "give"]);
+        if (tech === advised) wanted.add("advised");
+        expect(new Set(ids(state, tech)), tech).toEqual(wanted);
+      }
+    }
+  });
+
+  it("dit ce que rapporte la conseillée, avec les vrais points, et de quel temps il s'agit", () => {
+    const state = member();
+    const advised = allianceView(state)?.recommended ?? "network";
+    const last = (lang: "fr" | "en") => donationLegend(state, advised, lang).at(-1);
+    expect(last("fr")).toMatchObject({ id: "advised", mark: "×1,5" });
+    expect(last("fr")?.text).toContain("60 points, au lieu de 40");
+    expect(last("en")?.mark).toBe("×1.5");
+    const timeOf = (tech: AllianceTechId) =>
+      donationLegend(state, tech, "fr").find(({ id }) => id === "time")?.text;
+    expect(timeOf("worksites")).toContain("chantier");
+    expect(timeOf("currents")).toContain("trajet");
+  });
+
+  it("l'icône pour conseiller n'est pas celle du rang", () => {
+    const base = member();
+    const points = BALANCE.alliance.officerPoints;
+    const state: PlayerState = {
+      ...base,
+      alliance: base.alliance === null ? null : { ...base.alliance, points },
+    };
+    const other = ALLIANCE_TECH_IDS.find((tech) => tech !== allianceView(state)?.recommended);
+    const seen = ids(state, other ?? "network");
+    expect(seen).toContain("advise");
+    expect(seen).not.toContain("officer");
   });
 });
 

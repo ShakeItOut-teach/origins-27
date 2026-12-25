@@ -82,7 +82,7 @@ function Head(
             props.onOrder({ type: "recommend", tech });
           }}
         >
-          <LineIcon name="officer" />
+          <LineIcon name="advise" />
         </button>
       )}
       <LegendButton legend={legend} label={t("legend.open")} />
@@ -228,16 +228,18 @@ export function DonationPanel(props: Props) {
         legend={legend}
         label={t("legend.title")}
         entries={legend.open ? donationLegend(state, tech, lang) : []}
-      >
-        {legend.open && !gauge.maxed && (
-          <p className="donation-next" data-testid="donation-next">
-            {fillText(t("gain.nextLevel"), { n: gauge.level + 1 })}
-            {gainFacts(state, tech, gauge.level + 1, lang).map((fact) => (
-              <LineFact key={fact.label} fact={fact} />
-            ))}
-          </p>
-        )}
-      </IconLegend>
+        lead={
+          legend.open &&
+          !gauge.maxed && (
+            <p className="donation-next" data-testid="donation-next">
+              {fillText(t("gain.nextLevel"), { n: gauge.level + 1 })}
+              {gainFacts(state, tech, gauge.level + 1, lang).map((fact) => (
+                <LineFact key={fact.label} fact={fact} />
+              ))}
+            </p>
+          )
+        }
+      />
       <Head {...{ state, lang, tech, gauge, legend, onOrder }} />
       <Worth {...{ state, lang, tech }} level={gauge.level} />
       {gauge.maxed ? (

@@ -8,6 +8,7 @@ export const enIcons = {
   "legend.members": "Members of the banner",
   "legend.give": "Your contribution; after the slash, what it takes to become an officer",
   "legend.officer": "You are an officer of the banner",
+  "legend.techs": "Points the research earns, to level up",
   "legend.day": "Day of the season",
   "legend.eventTrip": "Trip to it, in spots",
   "legend.nextStrike": "Next strike: the time before it",

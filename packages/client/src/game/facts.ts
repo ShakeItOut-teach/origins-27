@@ -76,6 +76,8 @@ export type FactLine =
   | "give"
   | "credits"
   | "officer"
+  | "advise"
+  | "techs"
   // L'en-tête : le jour de la saison, l'énergie, la puissance.
   | "day"
   | "energy"
@@ -183,6 +185,8 @@ const LEGEND: Readonly<Record<Exclude<FactLine, ResourceId>, TextKey>> = {
   give: "legend.give",
   credits: "label.credits",
   officer: "legend.officer",
+  advise: "alliance.give.officer",
+  techs: "legend.techs",
   day: "legend.day",
   energy: "label.energy",
   power: "ranking.power",
