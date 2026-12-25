@@ -3,9 +3,15 @@
  * rang acquis, la recherche en cours au Réticulum, ou le rang suivant avec ce qu'il demande. Le
  * moteur décide de tout (`rankResearchOffer`) ; ce fichier ne fait que le mettre en mots.
  */
-import { pathOf, rankResearchOffer } from "@o27/core";
-import type { ClosedRank, OrganelleNeed, PlayerState, RankResearchOffer } from "@o27/core";
-import { BALANCE, TROOP_IDS, UNLOCKS } from "@o27/data";
+import { pathOf, rankResearchOffer, tierWait } from "@o27/core";
+import type {
+  ClosedRank,
+  OrganelleNeed,
+  PlayerState,
+  RankResearchOffer,
+  TierWait,
+} from "@o27/core";
+import { BALANCE, TROOP_IDS } from "@o27/data";
 import type { TroopId } from "@o27/data";
 import { leftHoles } from "./doneAt";
 import { noteGesture } from "./gestures";
@@ -46,22 +52,16 @@ export function canResearch(step: RankStep): boolean {
   return step.kind === "offer" && step.offer.blocked === null && !step.poor;
 }
 
-export function openNeeds(
-  missing: readonly OrganelleNeed[],
-  tier: number,
-): {
+export interface OpenNeeds extends TierWait {
   readonly open: readonly OrganelleNeed[];
-  readonly opensOn: number | null;
-  readonly afterHunt: boolean;
-} {
-  const open = missing.filter((need) => isOrganelleOpen(need.organelle, tier));
-  const last = Math.max(...missing.map((need) => BALANCE.organelles[need.organelle].tier));
-  const ahead = UNLOCKS.filter((unlock) => unlock.tier > tier && unlock.tier <= last);
-  return {
-    open,
-    opensOn: ahead.length === 0 ? null : Math.max(...ahead.map((unlock) => unlock.minDay ?? 1)),
-    afterHunt: ahead.some((unlock) => unlock.condition?.counter === "huntsWon"),
-  };
+  readonly closed: number;
+}
+
+export function openNeeds(missing: readonly OrganelleNeed[], state: PlayerState): OpenNeeds {
+  const open = missing.filter(({ organelle }) => isOrganelleOpen(organelle, state.tier));
+  const closed = missing.filter((need) => !open.includes(need));
+  const last = Math.max(...closed.map(({ organelle }) => BALANCE.organelles[organelle].tier));
+  return { open, closed: closed.length, ...tierWait(state, last) };
 }
 
 /** Le temps qui reste et l'heure de fin d'une recherche en cours : « 5 h 12 · fin vers 14:32 ». */

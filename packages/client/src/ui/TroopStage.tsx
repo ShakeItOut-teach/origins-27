@@ -99,7 +99,7 @@ export function TroopStage({ state, lang, level, closed }: Props) {
             <Worth {...{ state, lang, troop }} />
           </>
         ) : (
-          <RankNeeds lang={lang} tier={state.tier} missing={closed.missing} limit={2} />
+          <RankNeeds state={state} lang={lang} missing={closed.missing} limit={2} />
         )}
       </div>
     </section>

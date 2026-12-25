@@ -2,7 +2,7 @@
 
 Date : 2026-12-25 · État : acceptée pour la règle, le palier 4 et la phrase du Réticulum ; les autres choix de Claude
 restent à confirmer. Branche `troupes-sans-jour`, partie de `prochaine-version`. Complète l'ADR 0104 (décision 6B) et
-l'ADR 0112. Change l'ADR 0131 (point 4 : le palier 4, plus le palier 8), l'ADR 0142 et
+l'ADR 0112. Change l'ADR 0131 (point 4) et l'ADR 0196 (le Transport fermé, le niveau unique) : le palier 4, plus le palier 8 ; l'ADR 0142 et
 l'ADR 0145 (la sortie du grand pilleur du monde 77, graine 7) et l'ADR 0176 (point 6 : la phrase du Réticulum). Ni migration, ni format de partie, ni prix, ni durée, ni niveau demandé.
 
 ## Contexte
@@ -31,14 +31,20 @@ Le propriétaire a tranché le 25/12/2026, mot pour mot :
 3. **La grille des gènes et la recherche militaire (`drill`) gardent le jour 5.** Pour la recherche militaire, c'est un **choix
    de Claude, à confirmer** : avancée elle aussi, elle ne rend personne plus fort au jour 5 (journal, mesuré avec le niveau 2
    au palier 5), et ce serait deux nouveautés à la fois (règle n° 1).
-4. **À l'écran**, la rubrique « Cellules filles » de l'onglet Évoluer, le lien du Centrosome et les niveaux sous cadenas suivent
+4. **À l'écran**, la rubrique « Cellules filles » de l'onglet Évoluer, les niveaux fermés du Centrosome et leur chemin suivent
    `rank2Troops`. L'arbre de la recherche militaire attend toujours `militaryResearch` : avant, ni la page ni
-   le lien du Centrosome ne disent « Recherche militaire », et le seul « ? » de la page nomme le prix du niveau, et les gains
+   le Centrosome ne disent « Recherche militaire », et le seul « ? » de la page nomme le prix du niveau, et les gains
    du Réticulum à qui vient de lui (G-60). Un organite encore fermé que demande un niveau n'est pas nommé (F-03) : l'écran dit
    seulement le jour où il s'ouvre. **Avant les rivaux, il dit aussi la chasse qui les ouvre** : « Un organite nécessaire
    s'ouvre dès le jour 2, après une première chasse gagnée. » Le niveau 3 demande la Paroi, qui vient avec eux ; sans cette
-   phrase, un joueur au niveau 2 lirait une liste où il manque un nom. **Phrase de Claude, à confirmer.** La règle du moteur ne
-   change pas.
+   phrase, un joueur au niveau 2 lirait une liste où il manque un nom. L'écran ne demande que ce qui manque encore
+   (`tierWait`, `core/src/unlock.ts`) : une chasse gagnée ne se demande plus, un jour passé ne s'annonce plus, et sans chasse
+   après le jour 2 il dit « Un organite nécessaire s'ouvre après une première chasse gagnée. » À partir de deux organites
+   fermés : « Les organites nécessaires seront tous ouverts au jour 9. », « … dès le jour 9, après une première chasse
+   gagnée. », « … après une première chasse gagnée. » ; le jour est celui du dernier. **Phrases de Claude, à confirmer.** La
+   règle du moteur ne change pas.
+   **Le Centrosome de l'ADR 0196 montre donc ses rôles et ses cinq niveaux dès le palier 4**, plus au palier 8 : le
+   Transport y est sous un cadenas, et l'état « un seul niveau, les cases au nom des troupes » ne se rencontre plus.
 5. **Le tuto du niveau 2 vient au chapitre 4, et seulement quand sa recherche peut partir** (`tutorialTimely`). « Peut partir »
    se demande au moteur : organites au niveau et ressources en main. Il est fait dès que la recherche court ou que le niveau 2
    est acquis (`tutorialGoal`). **Choix de Claude, à confirmer.** Voir « La première heure ».
@@ -70,7 +76,7 @@ minutes après l'arrivée. Vérifié :
 - **les notes ne s'ouvrent jamais d'elles-mêmes** : elles se lisent dans Profil, Réglages, « Nouveautés ». Celles du Réticulum y
   sont dès le palier 4 (F-03), sans rien annoncer ;
 - **ce qui change quand même dans la première heure** : le Réticulum prend sa case dans la cellule, le Centrosome montre les
-  niveaux fermés sous un cadenas et le lien vers leur page, l'onglet Évoluer s'ouvre sur « Cellules filles », devant « Gènes »,
+  niveaux fermés sous un cadenas et le chemin vers leur page, l'onglet Évoluer s'ouvre sur « Cellules filles », devant « Gènes »,
   et la carte « prochain pas » propose de bâtir le Réticulum (180 ATP,
   480 lipides), au même titre que les autres organites neufs. L'aide montre aussi le tuto du niveau 2, avec « Commencer », et la
   pastille de la bouée le compte jusqu'à ce qu'on ouvre l'aide (ADR 0137). Les vingt premières minutes sont identiques dans les huit
@@ -105,9 +111,10 @@ Ce que cela change à la preuve, sans détour :
 
 - `core/src/troop-ranks.test.ts` : au jour 1, recherche, niveau acquis, naissance ; aucun palier jusque-là ne demande un jour ; la
   recherche militaire reste fermée.
+- `core/src/unlock.test.ts` : ce qui manque encore pour atteindre un palier.
 - `server/src/progression.test.ts` : les mêmes ordres par le serveur au jour 1 ; refusés au palier d'avant.
 - `client/src/ui/ResearchView.test.ts`, `CentrosomePanel.test.ts`, `game/research.test.ts` : ce qui se montre à chaque palier, et
-  la phrase de l'organite que les rivaux ouvrent.
+  les phrases de l'organite encore fermé.
 - `client/src/game/useTutorial.test.ts` : le tuto du niveau 2 laisse passer les suivants tant qu'un organite ou
   une ressource manque ; le niveau 2 acquis avant lui, il est fait et récompensé.
 - `bots/src/first-session.test.ts` : une heure sans pause, dans huit mondes, sans que la recherche puisse partir.

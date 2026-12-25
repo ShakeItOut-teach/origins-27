@@ -15,9 +15,15 @@ export const frRanks = {
   "ranks.all": "Tous les niveaux sont acquis.",
   "ranks.path": "Cellules filles de niveau {n} : recherche au {o}",
   "ranks.pathRunning": "Cellules filles de niveau {n} : recherche en cours, {d}",
-  "ranks.needDay": "Un organite nécessaire s’ouvre au jour {n}.",
-  "ranks.needHunt":
+  "ranks.needDay.one": "Un organite nécessaire s’ouvre au jour {n}.",
+  "ranks.needDay.other": "Les organites nécessaires seront tous ouverts au jour {n}.",
+  "ranks.needHunt.one":
     "Un organite nécessaire s’ouvre dès le jour {n}, après une première chasse gagnée.",
+  "ranks.needHunt.other":
+    "Les organites nécessaires seront tous ouverts dès le jour {n}, après une première chasse gagnée.",
+  "ranks.needHuntOnly.one": "Un organite nécessaire s’ouvre après une première chasse gagnée.",
+  "ranks.needHuntOnly.other":
+    "Les organites nécessaires seront tous ouverts après une première chasse gagnée.",
   "ranks.done": "Niveau {n} des cellules filles acquis",
   "ranks.doneText": "Ses cellules filles rejoignent la liste des naissances.",
 } as const;

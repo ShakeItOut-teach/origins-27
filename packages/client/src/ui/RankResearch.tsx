@@ -63,7 +63,7 @@ function RankOffer({ state, lang, step, onOrder, onOpenStore }: Props & { readon
         </ul>
         {after}
       </div>
-      <RankNeeds lang={lang} tier={state.tier} missing={offer.missing} />
+      <RankNeeds state={state} lang={lang} missing={offer.missing} />
       {free && (
         <StorageHint state={state} cost={offer.cost} lang={lang} onOpenStore={onOpenStore} />
       )}

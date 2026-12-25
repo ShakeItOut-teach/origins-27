@@ -1,5 +1,6 @@
 import { DAY_MS, MICRO, applyOrder, closedRanks, createPlayer } from "@o27/core";
 import type { PlayerState } from "@o27/core";
+import { UNLOCKS } from "@o27/data";
 import type { Gesture, TextKey } from "@o27/data";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -7,6 +8,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { armyLines } from "../game/army";
 import type { ResearchPart } from "../game/research";
 import { translate } from "../game/text";
+import type { Lang } from "../game/text";
 import { tutorialText } from "../game/tutorial";
 import type * as UseLegend from "../game/useLegend";
 import { ResearchView } from "./ResearchView";
@@ -45,16 +47,33 @@ const SEASON = 1_800_000_000_000;
 const NOW = SEASON + 12 * DAY_MS;
 
 /** Un joueur du palier 8, son Plasmide (qui exprime les évolutions, ADR 0104) au niveau donné. */
-function player(plasmid: number): PlayerState {
-  const base = createPlayer(7, SEASON, NOW, { worldSeed: 3, slot: 4 });
+function player(plasmid: number, now = NOW): PlayerState {
+  const base = createPlayer(7, SEASON, now, { worldSeed: 3, slot: 4 });
   return { ...base, tier: 8, organelles: { ...base.organelles, nucleus: 3, plasmid } };
 }
 
-function page(part: ResearchPart, state: PlayerState, families = false): string {
+const FIRST_DAY: Readonly<Record<number, number>> = { 4: 1, 5: 2, 8: 5, 9: 9 };
+
+function ranked(tier: number, troopRank: number, more: { day?: number; hunts?: number } = {}) {
+  const day = more.day ?? FIRST_DAY[tier] ?? 13;
+  const base = player(0, SEASON + (day - 1) * DAY_MS);
+  const counters = { ...base.counters, huntsWon: more.hunts ?? 0 };
+  return { ...base, tier, troopRank, counters };
+}
+
+function closedStage(state: PlayerState, rank: number, lang: Lang = "fr"): string {
+  const closed = closedRanks(state).find((one) => one.rank === rank);
+  const levels = armyLines(state).flatMap((line) => line.levels);
+  const level = levels.find((one) => one.rank === rank && !one.open);
+  if (closed === undefined || level === undefined) throw new Error("niveau ouvert");
+  return renderToStaticMarkup(createElement(TroopStage, { state, lang, level, closed }));
+}
+
+function page(part: ResearchPart, state: PlayerState, families = false, lang: Lang = "fr"): string {
   return renderToStaticMarkup(
     createElement(ResearchView, {
       state,
-      lang: "fr",
+      lang,
       part,
       families,
       community: null,
@@ -154,40 +173,71 @@ describe("les rubriques d'évolution, leurs aides repliées", () => {
   });
 
   it("niveau 4 : un organite encore fermé n'est pas nommé, son jour est dit (F-03)", () => {
-    const at = (tier: number): PlayerState => ({ ...player(0), tier, troopRank: 3 });
-    const closedLevels = (state: PlayerState) =>
-      closedRanks(state)
-        .map((closed) => {
-          const levels = armyLines(state).flatMap((line) => line.levels);
-          const level = levels.find(({ rank, open }) => rank === closed.rank && !open);
-          if (level === undefined) throw new Error("niveau ouvert");
-          return renderToStaticMarkup(
-            createElement(TroopStage, { state, lang: "fr", level, closed }),
-          );
-        })
-        .join("");
     for (const tier of [5, 8]) {
-      for (const html of [page("troops", at(tier)), closedLevels(at(tier))]) {
+      const state = ranked(tier, 3);
+      for (const html of [page("troops", state), closedStage(state, 4), closedStage(state, 5)]) {
         expect(html).not.toMatch(/need-junctions|Jonctions/);
         expect(html).toContain("Un organite nécessaire s’ouvre au jour 9.");
       }
     }
-    expect(page("troops", at(5))).not.toContain("chasse");
-    expect(page("troops", at(9))).toContain('data-testid="need-junctions"');
-    expect(page("troops", at(9))).not.toContain('data-testid="need-day"');
+    expect(page("troops", ranked(5, 3))).not.toContain("chasse");
+    expect(page("troops", ranked(9, 3))).toContain('data-testid="need-junctions"');
+    expect(page("troops", ranked(9, 3))).not.toContain('data-testid="need-day"');
   });
 
   it("avant les rivaux, l'organite que le niveau 3 attend dit son jour et la chasse qui l'ouvre", () => {
-    const early: PlayerState = { ...player(0), tier: 4, troopRank: 2 };
-    const html = page("troops", early);
+    const html = page("troops", ranked(4, 2));
     expect(html).not.toMatch(/need-wall|Paroi/);
     expect(html).toContain(
       "Un organite nécessaire s’ouvre dès le jour 2, après une première chasse gagnée.",
     );
-    const later = page("troops", { ...early, tier: 5 });
+    const later = page("troops", ranked(5, 2));
     expect(later).toContain('data-testid="need-wall"');
     expect(later).not.toContain('data-testid="need-day"');
-    expect(page("troops", { ...early, troopRank: 1 })).not.toContain('data-testid="need-day"');
+    expect(page("troops", ranked(4, 1))).not.toContain('data-testid="need-day"');
+  });
+
+  it("la chasse déjà gagnée n'est plus demandée, un jour passé n'est plus annoncé", () => {
+    const won = ranked(4, 2, { hunts: 1 });
+    for (const html of [page("troops", won), closedStage(won, 3)]) {
+      expect(html).toContain("Un organite nécessaire s’ouvre au jour 2.");
+      expect(html).not.toContain("chasse");
+    }
+    const late = ranked(4, 2, { day: 5 });
+    for (const html of [page("troops", late), closedStage(late, 3)]) {
+      expect(html).toContain("Un organite nécessaire s’ouvre après une première chasse gagnée.");
+      expect(html).not.toMatch(/jour \d/);
+    }
+  });
+
+  it("plusieurs organites encore fermés se disent au pluriel", () => {
+    const state = ranked(4, 1);
+    expect(closedStage(state, 3)).toContain(
+      "Un organite nécessaire s’ouvre dès le jour 2, après une première chasse gagnée.",
+    );
+    for (const rank of [4, 5]) {
+      expect(closedStage(state, rank)).toContain(
+        "Les organites nécessaires seront tous ouverts dès le jour 9, après une première chasse gagnée.",
+      );
+      expect(closedStage(ranked(4, 1, { hunts: 1 }), rank)).toContain(
+        "Les organites nécessaires seront tous ouverts au jour 9.",
+      );
+      expect(closedStage(state, rank, "en")).toContain(
+        "The required organelles will all be open from day 9, after a first hunt won.",
+      );
+      for (const id of ["wall", "receptor", "junctions"] as const) {
+        const name = translate("fr", `organelle.${id}.name`);
+        expect(closedStage(state, rank)).not.toContain(name);
+        expect(closedStage(state, rank)).not.toContain(`need-${id}`);
+      }
+    }
+  });
+
+  it("toute condition des paliers d'après les cellules filles est une chasse, comme le disent les phrases", () => {
+    const ahead = UNLOCKS.filter(({ tier }) => tier > 4).flatMap(({ condition }) =>
+      condition === null ? [] : [condition],
+    );
+    expect(ahead).toEqual([{ counter: "huntsWon", atLeast: 1 }]);
   });
 
   it("gènes : la fiche posée dans la page passe sous la rangée des pages", () => {
