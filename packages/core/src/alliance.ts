@@ -431,7 +431,6 @@ function buy(state: PlayerState, item: AllianceShopId): Outcome {
   }
 }
 
-/** Applique un ordre d'alliance. */
 type AllianceOrder = Extract<
   Order,
   {
