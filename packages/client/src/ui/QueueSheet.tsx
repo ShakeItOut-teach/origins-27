@@ -1,9 +1,9 @@
 import type { PlayerState } from "@o27/core";
 import { queueLines } from "../game/buildQueue";
 import { queueLegend } from "../game/cellLegend";
+import { shownNucleus } from "../game/nucleusMenu";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
-import { MARK_SELECTORS } from "../game/tutorialMarks";
 import { Dialog } from "./Dialog";
 import { FactView } from "./FactView";
 import { GlyphClose } from "./GlyphClose";
@@ -26,11 +26,7 @@ export function QueueSheet(props: {
       className="sheet queue-sheet"
       testId="build-queue"
       close={{ label: closeLabel, onClose }}
-      returnFocus={() =>
-        props.returnFocus() ??
-        document.querySelector<HTMLElement>('[data-testid="table-nucleus"]') ??
-        document.querySelector<HTMLElement>(MARK_SELECTORS.slotNucleus)
-      }
+      returnFocus={() => props.returnFocus() ?? shownNucleus(document)}
     >
       {(titleId) => (
         <>
