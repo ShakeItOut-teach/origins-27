@@ -10,13 +10,4 @@ export const enPigments = {
   "pigment.verdigris": "Verdigris",
   "pigment.cobalt": "Cobalt",
   "pigment.violet": "Mars violet",
-  "gesture.pigKept": "Suggested colour kept at birth",
-  "gesture.pigBorn": "Another colour chosen at birth",
-  "gesture.pigChanged": "Colour changed after birth",
-  "gesture.pigMadder": "Madder chosen",
-  "gesture.pigOchre": "Ochre chosen",
-  "gesture.pigSapGreen": "Sap green chosen",
-  "gesture.pigVerdigris": "Verdigris chosen",
-  "gesture.pigCobalt": "Cobalt chosen",
-  "gesture.pigViolet": "Mars violet chosen",
 } as const satisfies Record<keyof typeof frPigments, string>;

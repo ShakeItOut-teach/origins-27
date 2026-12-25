@@ -18,5 +18,4 @@ export const frRanks = {
   "ranks.needDay": "Un organite nécessaire s’ouvre au jour {n}.",
   "ranks.done": "Niveau {n} des cellules filles acquis",
   "ranks.doneText": "Ses cellules filles rejoignent la liste des naissances.",
-  "gesture.rankPathLink": "Cellules filles : chemin du niveau suivant touché",
 } as const;

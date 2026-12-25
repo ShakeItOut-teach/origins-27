@@ -1,35 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { en, enAddress, enLink, fr, frAddress, frLink } from "./index";
-import { enLegal, frLegal } from "./i18n/legal";
-import { enScience, frScience } from "./i18n/science";
-import { enUpdates, enUpdatesScience, frUpdates, frUpdatesScience } from "./updates";
+import { en, fr } from "./index";
+import { TEXT_SETS } from "./texts.fixture";
 
 /**
  * La voix de la charte (docs/identite/charte.md, partie 13 ; règle F-14 du cahier F) : chaque
  * texte du jeu, en mots simples, en mode science et au retour d'un lien, en français et en
  * anglais. Un texte qui crie, tutoie, met un pluriel entre parenthèses ou arrive abîmé ne sort pas.
  */
-const ALL: readonly (readonly [string, Readonly<Record<string, string | undefined>>])[] = [
-  ["fr", fr],
-  ["en", en],
-  ["frLink", frLink],
-  ["enLink", enLink],
-  ["frAddress", frAddress],
-  ["enAddress", enAddress],
-  ["frLegal", frLegal],
-  ["enLegal", enLegal],
-  ["frScience", frScience],
-  ["enScience", enScience],
-  ["frUpdates", frUpdates],
-  ["enUpdates", enUpdates],
-  ["frUpdatesScience", frUpdatesScience],
-  ["enUpdatesScience", enUpdatesScience],
-];
 
 /** Les clés (préfixées de leur recueil) dont le texte vérifie `bad`. */
 function offenders(bad: (text: string) => boolean, only?: (set: string) => boolean): string[] {
   const found: string[] = [];
-  for (const [set, texts] of ALL) {
+  for (const [set, texts] of TEXT_SETS) {
     if (only !== undefined && !only(set)) continue;
     for (const [key, text] of Object.entries(texts)) {
       if (text !== undefined && bad(text)) found.push(`${set}:${key}`);
@@ -265,7 +247,7 @@ describe("la voix de la charte", () => {
 
   it("G-34 : une lignée porte toujours son nom du jeu, en français et en anglais", () => {
     const found: string[] = [];
-    for (const [set, texts] of ALL) {
+    for (const [set, texts] of TEXT_SETS) {
       const names = set.startsWith("fr") ? fr : en;
       const misnamed = lineageMisnamed(names);
       for (const [key, text] of Object.entries(texts)) {
@@ -285,7 +267,7 @@ describe("la voix de la charte", () => {
       /cellules? filles?|daughter cells?|organites?|organelles?/i.test(text) && RANG.test(text);
     const keys = /^(troop\.\w+\.role|ranks\.|chapter\.10\.|advanced\.levels\.)/;
     const found: string[] = [];
-    for (const [set, texts] of ALL) {
+    for (const [set, texts] of TEXT_SETS) {
       for (const [key, text] of Object.entries(texts)) {
         if (text === undefined) continue;
         if (height(text) || (keys.test(key) && RANG.test(text))) {
@@ -306,7 +288,7 @@ const isChecked = (key: string): boolean => /^(quest|tuto|know|cut|map|ranking|u
 describe("G-34 : les mots du jeu dans les tâches, la carte, les classements et les nouveautés", () => {
   it("les tâches, leurs « À savoir », la carte, les classements et les nouveautés n'emploient aucun mot banni, en français et en anglais", () => {
     const found: string[] = [];
-    for (const [set, texts] of ALL) {
+    for (const [set, texts] of TEXT_SETS) {
       const banned = set.startsWith("fr") ? BANNED_FR : BANNED_EN;
       for (const [key, text] of Object.entries(texts)) {
         const word = text === undefined || !isChecked(key) ? null : banned.exec(withoutHoles(text));
@@ -325,7 +307,7 @@ describe("G-34 : les mots du jeu dans les tâches, la carte, les classements et 
   });
 
   it("aucune quête, aucun but de tuto ne parle de la goutte", () => {
-    const found = ALL.flatMap(([set, texts]) =>
+    const found = TEXT_SETS.flatMap(([set, texts]) =>
       Object.entries(texts)
         .filter(([key]) => /^(quest|tuto)\./.test(key))
         .filter(([, text]) => text !== undefined && /\b(goutte|drop)\b/i.test(text))

@@ -1,6 +1,7 @@
 import type { PlayerState } from "@o27/core";
-import type { Gesture, TextKey } from "@o27/data";
+import type { Gesture } from "@o27/data";
 import { apexReady } from "./apexRace";
+import type { GuardKey } from "./guardText";
 import { constructionIdleKept, researchIdleKept } from "./idle";
 import { researchParts } from "./research";
 import type { ResearchPart } from "./research";
@@ -135,7 +136,7 @@ const TAB_GESTURES: Readonly<Record<Tab, Gesture>> = {
   alliance: "tabAlliance",
 };
 
-const FORMER_TABS: ReadonlyMap<string, TextKey> = new Map([
+const FORMER_TABS: ReadonlyMap<string, GuardKey> = new Map([
   ["tabQuests", "tab.heroes"],
   ["tabRanking", "tab.more"],
   ["rubQuests", "rub.quests"],
@@ -189,7 +190,7 @@ const ALL_RUBRICS: readonly Rubric[] = TABS.flatMap((tab) =>
 );
 
 /** Le nom d'un geste d'onglet ou de rubrique, pour l'écran des statistiques ; `null` sinon. */
-export function gestureName(gesture: string): TextKey | null {
+export function gestureName(gesture: string): GuardKey | null {
   const tab = TABS.find((one) => TAB_GESTURES[one] === gesture);
   if (tab !== undefined) return `tab.${tab}`;
   const former = FORMER_TABS.get(gesture);

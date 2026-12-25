@@ -16,9 +16,4 @@ export const frSorties = {
   "hero.leads": "{h} mène déjà un autre groupe\u00A0: celui-ci part sans son bonus.",
   "hero.away":
     "En route avec un groupe, de retour dans {t}\u00A0: jusque-là, il ne mène aucun autre groupe et ne garde pas la cellule.",
-  "gesture.legendMarches": "Mes marches\u00A0: légende du «\u00A0?\u00A0» ouverte",
-  "gesture.cutMarches": "Carte\u00A0: mes marches ouvertes",
-  "gesture.sortieOne": "Une marche en cours",
-  "gesture.sortieTwo": "Deux marches en cours",
-  "gesture.sortieThree": "Trois marches en cours",
 } as const;

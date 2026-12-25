@@ -1,8 +1,3 @@
-/**
- * Textes français des quatre bâtiments venus avec l’ADR 0104 (Plasmide, Réticulum, Symbiosome,
- * Jonctions), du refus qui dit ce qui manque pour jouer une mécanique, et des gestes comptés
- * sur leurs liens (règle C-17).
- */
 export const frBuildings = {
   "organelle.plasmid.name": "Plasmide",
   "organelle.plasmid.role": "Ouvre vos gènes et vos évolutions.",
@@ -26,10 +21,4 @@ export const frBuildings = {
   "level.nucleusFirst": "{o} {n} d’abord",
   "level.landFirst": "Terre ferme d’abord",
   "legend.closed": "Fermé\u00A0: ce qui l’ouvre est écrit à côté",
-  "gesture.buildingHomeLink": "Fiche d’un organite\u00A0: «\u00A0On y trouve\u00A0» touché",
-  "gesture.buildingToHome": "Organite touché\u00A0: sa page ouverte",
-  "gesture.arrivalBand": "Bandeau d’arrivée touché\u00A0: la fiche ouverte",
-  "gesture.levelFromPage": "Organite amélioré depuis sa page, en un toucher",
-  "gesture.missingBuildingLink": "Refus\u00A0: organite manquant touché",
-  "gesture.missingMoreLink": "Refus\u00A0: «\u00A0et n autres\u00A0» touché",
 } as const;

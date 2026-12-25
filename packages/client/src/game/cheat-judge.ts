@@ -12,10 +12,11 @@ import type {
   CheatSanctionRead,
   CheatVerdict,
   CheatViewRead,
-  TextKey,
 } from "@o27/data";
-import { cheatDate, cheatName, cheatText } from "./cheat";
-import { formatCount, translate } from "./text";
+import { cheatDate, cheatName, cheatText } from "./cheat-text";
+import { guardScreenText } from "./guardText";
+import type { GuardKey } from "./guardText";
+import { formatCount } from "./text";
 import type { Lang } from "./text";
 
 export type CheatReportRead = CheatViewRead["signalements"][number];
@@ -86,20 +87,20 @@ export function judgmentOf(report: CheatReportRead, choices: CheatChoices): Chea
   return possible && someone ? { id: report.id, comptes } : null;
 }
 
-const VERDICT_NAMES: Readonly<Record<CheatVerdict, TextKey>> = {
+const VERDICT_NAMES: Readonly<Record<CheatVerdict, GuardKey>> = {
   tricheur: "cheat.verdict.tricheur",
   nourrissiere: "cheat.verdict.nourrissiere",
   pas_concerne: "cheat.verdict.pasConcerne",
 };
 
-const VERDICT_OUTCOMES: Readonly<Record<CheatVerdict, TextKey>> = {
+const VERDICT_OUTCOMES: Readonly<Record<CheatVerdict, GuardKey>> = {
   tricheur: "cheat.outcome.tricheur",
   nourrissiere: "cheat.outcome.nourrissiere",
   pas_concerne: "cheat.outcome.pasConcerne",
 };
 
 export function verdictName(verdict: CheatVerdict, lang: Lang): string {
-  return translate(lang, VERDICT_NAMES[verdict]);
+  return guardScreenText(lang, VERDICT_NAMES[verdict]);
 }
 
 /** La confirmation : pour chaque compte, son nom, son verdict et ce qui va lui arriver. */
@@ -110,31 +111,31 @@ export function judgmentSummary(
 ): readonly string[] {
   return report.comptes.map((account) => {
     const verdict = choiceOf(choices, account);
-    return translate(lang, "cheat.judge.line")
+    return guardScreenText(lang, "cheat.judge.line")
       .replace("{name}", cheatName(account, lang))
       .replace("{verdict}", verdictName(verdict, lang))
-      .replace("{outcome}", translate(lang, VERDICT_OUTCOMES[verdict]));
+      .replace("{outcome}", guardScreenText(lang, VERDICT_OUTCOMES[verdict]));
   });
 }
 
 /** Le butin de la saison entre les comptes du signalement ; rien d'un serveur d'avant. */
 export function cheatLoot(account: CheatAccountRead, lang: Lang): string | null {
   if (account.pris === undefined || account.subi === undefined) return null;
-  return translate(lang, "cheat.loot")
+  return guardScreenText(lang, "cheat.loot")
     .replace("{taken}", formatCount(account.pris, lang))
     .replace("{lost}", formatCount(account.subi, lang));
 }
 
-const REPORT_KINDS: ReadonlyMap<string, TextKey> = new Map([
+const REPORT_KINDS: ReadonlyMap<string, GuardKey> = new Map([
   ["meme_ip", "cheat.sameIp"],
   ["meme_ip_pillages", "cheat.sameIpRaids"],
 ]);
 
-export function reportKind({ sorte }: Pick<CheatReportRead, "sorte">): TextKey {
+export function reportKind({ sorte }: Pick<CheatReportRead, "sorte">): GuardKey {
   return REPORT_KINDS.get(sorte) ?? "cheat.otherReport";
 }
 
-const SANCTION_KINDS: Readonly<Record<string, TextKey>> = {
+const SANCTION_KINDS: Readonly<Record<string, GuardKey>> = {
   avertissement: "cheat.sanction.avertissement",
 };
 
@@ -145,15 +146,18 @@ const SANCTION_KINDS: Readonly<Record<string, TextKey>> = {
 export function sanctionLine(sanction: CheatSanctionRead, lang: Lang): string {
   const kind = SANCTION_KINDS[sanction.sorte] ?? "cheat.sanction.other";
   const facts = [
-    sanction.nom ?? translate(lang, "cheat.noName"),
-    translate(lang, kind),
+    sanction.nom ?? guardScreenText(lang, "cheat.noName"),
+    guardScreenText(lang, kind),
     cheatDate(sanction.creeLe, lang),
-    translate(lang, sanction.par === "jeu" ? "cheat.sanction.byGame" : "cheat.sanction.byGuard"),
-    translate(
+    guardScreenText(
+      lang,
+      sanction.par === "jeu" ? "cheat.sanction.byGame" : "cheat.sanction.byGuard",
+    ),
+    guardScreenText(
       lang,
       sanction.etat === "annulee" ? "cheat.sanction.cancelled" : "cheat.sanction.running",
     ),
-    translate(lang, sanction.vue ? "cheat.sanction.seen" : "cheat.sanction.unseen"),
+    guardScreenText(lang, sanction.vue ? "cheat.sanction.seen" : "cheat.sanction.unseen"),
   ];
   return facts.join(" · ");
 }

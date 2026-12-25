@@ -6,16 +6,11 @@ import { evolutionLegend, runningFact } from "../game/evolutionFacts";
 import { chosenNode, evolutionTree } from "../game/researchTree";
 import { fillText, formatAway, translate } from "../game/text";
 import type { Lang } from "../game/text";
-import { arrivalLegend } from "../game/sheetLegend";
-import { useArrived } from "../game/pageFrame";
-import { ArrivalGains } from "./ArrivalGains";
 import { EvolutionDetail } from "./EvolutionDetail";
 import { FactView } from "./FactView";
-import { IconLegend, LegendButton } from "./IconLegend";
-import { useLegend } from "../game/useLegend";
 import { OrganelleGlyph } from "./OrganelleGlyph";
-import { PageHead } from "./PageHead";
 import { useTreeChoice } from "../game/treeChoice";
+import { ResearchHead } from "./ResearchHead";
 import { ResearchTree } from "./ResearchTree";
 import { UndoButton } from "./UndoButton";
 
@@ -48,28 +43,16 @@ export function EvolutionPanel({ state, lang, onOrder, onOpenStore, title, help 
   const runLine = useMemo(() => runningFact(state, lang), [state, lang]);
   const boostTime = formatAway(BALANCE.boost.minutes * 60_000, lang);
   const boostLabel = fillText(t("tree.boost"), { t: boostTime, n: state.boosts });
-  const arrived = useArrived();
-  const legend = useLegend(help?.gesture ?? "legendResearch");
-  const shown = legend.open;
-  const chosenId = chosen?.id ?? null;
-  // La légende ne se calcule qu'ouverte (F-16).
-  const entries = useMemo(() => {
-    if (!shown) return [];
-    const own = evolutionLegend(state, lang, chosenId);
-    return arrivalLegend(state, arrived, lang, own);
-  }, [shown, chosenId, state, lang, arrived]);
   return (
     <div className="evolutions" data-testid="evolutions">
-      <div className="research-head">
-        <PageHead title={title} help={<LegendButton legend={legend} label={t("legend.open")} />} />
-      </div>
-      <IconLegend
-        {...{ legend, entries }}
-        label={t("legend.title")}
-        lead={<ArrivalGains {...{ state, lang }} />}
+      <ResearchHead
+        {...{ state, lang, title }}
+        gesture={help?.gesture ?? "legendResearch"}
+        helped
+        own={() => evolutionLegend(state, lang, chosen?.id ?? null)}
       >
         {help !== null && <p>{help.text}</p>}
-      </IconLegend>
+      </ResearchHead>
       {runLine !== null && (
         <p className="sheet-building" data-testid="research">
           <FactView fact={runLine} />

@@ -1,12 +1,12 @@
-import type { TextKey } from "@o27/data";
 import type { AllianceStats } from "../game/alliance-stats";
+import type { GuardKey } from "../game/guardText";
 
 /** Les alliances sur l'écran du gardien : discussion, chefs, guerres. Que des totaux. */
 export function AllianceStatsList({
   t,
   alliances,
 }: {
-  readonly t: (key: TextKey) => string;
+  readonly t: (key: GuardKey) => string;
   readonly alliances: AllianceStats;
 }) {
   return (
