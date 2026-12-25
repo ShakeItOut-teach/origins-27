@@ -5447,5 +5447,7 @@ Deux chiffres nouveaux dans `FRIENDS` (`packages/data/src/friends.ts`) : `maxFri
 - **Ce que cela change** : un invité ouvre 11 coffres à l'arrivée au lieu de 10. Le onzième est ordinaire. Rien pour les autres.
 - **Mesure avant et après** : aucune. Les robots n'arrivent pas par un lien, et personne n'a encore de code.
 
-**À surveiller** quand les liens seront ouverts : la part des arrivées de 25 à 60 cases (`friendBornNear`), au-delà (`friendBornFar`),
-et dans un autre océan (`friendBornFull`, `friendBornElsewhere`).
+**À surveiller** quand les liens seront ouverts : la part des arrivées de 25 à 60 cases de l'ami (`friendBornNear`),
+au-delà (`friendBornFar`), à moins de 25 (`friendBornClose`), à une place d'invité (`friendBornGuest`), et dans un autre océan, parce que le
+sien est plein (`friendBornFull`) ou parce qu'il n'y a pas de place (`friendBornElsewhere`). La distance est celle des deux vraies cases. Un
+invité naît dans la première zone : si son ami a déjà monté, l'arrivée est presque toujours « au-delà ».
