@@ -129,7 +129,8 @@ héros. Les essences paient 27 à 34 étoiles sur 70 (mesuré avant l'ADR 0175, 
   c'était un nombre fixe : une petite armée arrivait à 25 % sans avoir combattu. Elle dépend surtout du
   Symbiosome, le même pour toutes les raretés : c'est par son bonus qu'un Légendaire ou un Mythique va
   plus haut qu'un Rare ou un Épique.
-- Elle vaut au plus 40 % de l'unité APEX, au lieu de 75 %.
+- Elle vaut au plus 40 % de l'unité APEX, au lieu de 75 %. 50 % depuis l'ADR 0197 (25/12/2026) : l'armée des joueurs a
+  grandi avec le Spliceosome.
 - Le Symbiosome ajoute 1 % d'attaque par niveau, au lieu de 2 %.
 
 ### Les parties en cours (version 36, B-20)

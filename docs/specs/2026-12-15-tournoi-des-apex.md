@@ -317,7 +317,8 @@ Leur entrée vient des courbes de `data`, sans état (règle `B-26`) :
 
 - ceux qui ont pris pied avant la fermeture (`simulatedLandingAt`), sur une place qu'aucun humain
   ne tient : 36 dans un monde sans humain (douze par jour, des jours 25 à 27) ;
-- leur armée : des cellules d'une seule sorte (`TOURNAMENT.simulated.troop`, sans branche),
+- leur armée : des cellules d'une seule sorte (`TOURNAMENT.simulated.troop`, sans branche, du plus haut
+  niveau, comme celles des joueurs en fin de saison, ADR 0197),
   autant que leur garde au jour 27 (`rivalStats`, dans la dernière zone) le permet, multipliée par
   `armyPercent` ;
 - leur unité APEX : une part (`unitPercent`) de leur attaque et de leur garde au jour 27 ;

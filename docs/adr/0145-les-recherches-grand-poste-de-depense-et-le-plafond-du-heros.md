@@ -165,7 +165,8 @@ l'APEX »). Un malus n'est pas plafonné. Le calcul est dans `modifierPercent`
 
 ### 5. Ce qu'il a fallu régler avec (choix de Claude, acceptés par le propriétaire le 20/12/2026 : « ok »)
 
-- **Les armées des organismes simulés** (`ranking.median.troops`, jours 9 à 27, ×1,3 à ×2,3) :
+- **Les armées des organismes simulés** (`ranking.median.troops`, jours 9 à 27, ×1,3 à ×2,3 ; encore ×1,2 à
+  partir du jour 21 depuis l'ADR 0197) :
   depuis les coffres, le présent était premier du classement 8 à 11 jours sur 19 (le test en
   permet 3). Après : 0 (graine 7).
 - **La charge d'une Porteuse** (`rivals.raid.carryPerCell` 50 → 65) : depuis les coffres, le
