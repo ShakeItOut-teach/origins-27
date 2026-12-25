@@ -15,7 +15,6 @@ function id(n: number): string {
   return `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 }
 
-/** Une partie du dixième jour, au palier 9, riche, posée en base telle que `shape` la veut. */
 async function ready(shape: (state: PlayerState) => PlayerState, daysIn = 9) {
   const repo = createMemoryRepository();
   const deps: ServerDeps = {
@@ -152,6 +151,11 @@ describe("la recherche des rangs passe par le serveur (lot 3)", () => {
   });
 
   it("avant les rivaux, le Réticulum et sa recherche restent fermés", async () => {
+    const bare = await ready((state) => ({ ...state, tier: 4 }), 1);
+    const build = { orderId: id(11), order: { type: "build", organelle: "reticulum" } };
+    expect(await handleOrder(bare.deps, ALICE, build)).toMatchObject({
+      outcome: { error: "locked" },
+    });
     const { deps } = await ready((state) => ({ ...armed(state), tier: 4 }), 1);
     const body = { orderId: id(10), order: { type: "researchRank" } };
     expect(await handleOrder(deps, ALICE, body)).toMatchObject({ outcome: { error: "locked" } });
