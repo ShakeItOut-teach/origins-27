@@ -5,6 +5,10 @@
   background: var(--night);
 }
 
+.page:has(> .arrival-veil) > .cell-stage {
+  visibility: hidden;
+}
+
 .arrival {
   height: 100%;
   overflow: auto;

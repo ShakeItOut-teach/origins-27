@@ -105,6 +105,11 @@ describe("les feuilles de l'arrivée", () => {
   const css = ["Arrival", "ArrivalFilm"]
     .map((name) => disk.readFileSync(new URL(`./${name}.css`, import.meta.url), "utf8"))
     .join("\n");
+  const rule = (selector: string): string => css.split(`\n${selector} {`)[1]?.split("}")[0] ?? "";
+
+  it("sous l'arrivée, la cellule est cachée : sa boucle s'arrête (F-16)", () => {
+    expect(rule(".page:has(> .arrival-veil) > .cell-stage")).toContain("visibility: hidden;");
+  });
 
   it("leurs couleurs, leurs dégradés et leurs durées viennent des jetons", () => {
     expect(css).not.toMatch(/#[0-9a-f]{3,8}\b|rgba?\(|hsl\(|gradient\(/iu);

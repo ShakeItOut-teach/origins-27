@@ -41,7 +41,7 @@ Le film accepté dure 63,6 s, en 720 × 1560, pour 6,1 Mo. Il ne porte aucun tex
    ce réglage n'est jamais écrit. Son coupé, il le reste. Si le téléphone ou le joueur met le film en
    pause pendant que le son est mis, il reprend muet, et le bouton le dit.
 6. **L'onglet caché** arrête le film ; revenu, il reprend. Quitter l'écran rend la vidéo et son
-   téléchargement (F-16).
+   téléchargement (F-16). Sous l'arrivée, la cellule est cachée : sa boucle de dessin s'arrête (F-16).
 7. **Les fichiers sont dans `public/film/`, leur empreinte dans leur nom**, vérifiée par un essai : un
    film refait change de nom, et personne ne garde l'ancien. Le programme de mise en réserve (`sw.js`)
    ne touche pas à ce dossier, y compris dans sa version déjà installée : il ne garde que `/assets/` et
