@@ -774,7 +774,7 @@ Des totaux par jour et par palier, sans personne :
 
 ### 9.5 Le poids
 
-- **Premier chargement** : 374,1 Ko pour 375, avec les mots et l'ordre du portrait (ADR 0187) et l'icône de « Ma partie », qui garde
+- **Premier chargement** : 374,9 Ko pour 375, avec les mots et l'ordre du portrait (ADR 0187) et l'icône de « Ma partie », qui garde
   son dessin au trait tant que le portrait n'est pas chargé (ADR 0191). Y sont entrés les six noms d'arrivée à l'écran du gardien, dans les deux
   langues, et le schéma des demandes de `/amis` (ADR 0199). La lecture de `?ami=` y entrera avec la branche 8.
 - **À la demande** : le QR code (1,8 Ko compressé dans la maquette, écrit à la main, donc aucune dépendance, C-07) ;
