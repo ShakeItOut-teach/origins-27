@@ -283,6 +283,7 @@ describe("la saison", () => {
     expect(readSeason({ id: 3, debut: start, graine: "" })).toBeNull();
     expect(readSeason({ id: true, debut: start, graine: 1 })).toBeNull();
     expect(readSeason({ id: 3, graine: 1 })).toBeNull();
+    expect(readSeason({ id: 3, debut: "pas une date", graine: 1 })).toBeNull();
     expect(readSeason("saison")).toBeNull();
   });
 });

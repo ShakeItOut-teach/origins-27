@@ -98,10 +98,7 @@ function answerThePast(db: FakeDb) {
   const seasons: SeasonRow[] = [SEASON];
   const plates = new Map<string, unknown>();
   db.seasons(() => seasons);
-  db.table("planches", ({ joueur, saison }) => {
-    const planche = plates.get(`${String(joueur)}/${String(saison)}`);
-    return { data: planche === undefined ? null : { planche }, error: null };
-  });
+  db.plates(() => plates);
   const noSeason = () => {
     seasons.length = 0;
   };

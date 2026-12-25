@@ -1,6 +1,6 @@
 import { DAY_MS, createPlayer, seasonEndOf, serializeState, withApexTitle } from "@o27/core";
 import type { ApexTitle } from "@o27/core";
-import { SEASON_CLOSING, SEASON_DAYS } from "@o27/data";
+import { SEASON_DAYS } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { readApexTitle } from "./apexTitle";
 import { createFakeDb } from "./fake-db";
@@ -21,15 +21,10 @@ const row = (id: number, start: number) => ({
 function reading(plates: Readonly<Record<string, unknown>>, starts = [PREVIOUS, START]) {
   const db = createFakeDb();
   const logs: unknown[] = [];
-  const time = { now: NOW };
   db.seasons(() => starts.map((start, index) => row(index + 1, start)));
-  db.table("planches", ({ joueur, saison }) => {
-    const planche = plates[`${String(joueur)}/${String(saison)}`];
-    return { data: planche === undefined ? null : { planche }, error: null };
-  });
-  const read = () =>
-    readApexTitle({ db, clock: () => time.now, log: (error) => logs.push(error) }, START, PLAYER);
-  return { db, logs, time, read };
+  db.plates(() => new Map(Object.entries(plates)));
+  const read = () => readApexTitle({ db, log: (error) => logs.push(error) }, START, PLAYER);
+  return { db, logs, read };
 }
 
 describe("le titre d'APEX, lu dans les planches (ADR 0187)", () => {
@@ -44,7 +39,7 @@ describe("le titre d'APEX, lu dans les planches (ADR 0187)", () => {
         kind: "from",
         name: "saisons",
         args: [
-          ["select", "debut"],
+          ["select", "id, debut, graine"],
           ["lte", "debut", new Date(START - 1).toISOString()],
           ["order", "debut", { ascending: false }],
           ["limit", 1],
@@ -70,8 +65,6 @@ describe("le titre d'APEX, lu dans les planches (ADR 0187)", () => {
       },
       [OLDER, PREVIOUS, START],
     );
-    expect(await t.read()).toBeNull();
-    t.time.now = seasonEndOf(PREVIOUS) + SEASON_CLOSING.keepDays * DAY_MS;
     expect(await t.read()).toBe("none");
   });
 
@@ -81,13 +74,9 @@ describe("le titre d'APEX, lu dans les planches (ADR 0187)", () => {
     expect(t.db.argsOf("planches")).toEqual([]);
   });
 
-  it("tant que la saison d'avant peut encore se figer, on ne conclut pas ; ensuite, aucun", async () => {
+  it("sans lignée dans la planche de la saison d'avant, aucun titre dès la première lecture", async () => {
     for (const plates of [{}, { [`${PLAYER}/${String(PREVIOUS)}`]: { lineage: "" } }]) {
       const t = reading(plates);
-      const last = seasonEndOf(PREVIOUS) + SEASON_CLOSING.keepDays * DAY_MS;
-      t.time.now = last - 1;
-      expect(await t.read()).toBeNull();
-      t.time.now = last;
       expect(await t.read()).toBe("none");
       expect(t.logs).toEqual([]);
     }
@@ -95,7 +84,8 @@ describe("le titre d'APEX, lu dans les planches (ADR 0187)", () => {
 
   it("une planche abîmée, d'une lignée inconnue, ne donne jamais de titre", async () => {
     for (const planche of [null, "stegosaur", [], { lineage: 3 }, { lineage: "licorne" }]) {
-      expect(await reading({ [`${PLAYER}/${String(PREVIOUS)}`]: planche }).read()).toBeNull();
+      const t = reading({ [`${PLAYER}/${String(PREVIOUS)}`]: planche });
+      expect(await t.read()).toBe("none");
     }
   });
 
@@ -114,10 +104,12 @@ describe("le titre d'APEX, lu dans les planches (ADR 0187)", () => {
       expect(await down.read()).toBeNull();
       expect(down.logs).toEqual([new Error("réseau")]);
     }
-    const odd = reading({});
-    odd.db.table("saisons", () => ({ data: { debut: 7 }, error: null }));
-    expect(await odd.read()).toBeNull();
-    expect(odd.logs).toHaveLength(1);
+    for (const debut of [7, "pas une date"]) {
+      const odd = reading({});
+      odd.db.table("saisons", () => ({ data: { id: 1, debut, graine: 27 }, error: null }));
+      expect(await odd.read()).toBeNull();
+      expect(odd.logs).toHaveLength(1);
+    }
   });
 });
 
@@ -159,7 +151,7 @@ describe("quand le serveur lit le titre", () => {
     }
   });
 
-  it("à une visite suivante si la clôture n'était pas finie ; un ordre ne le redemande pas", async () => {
+  it("à une visite suivante si la lecture a échoué ; un ordre ne le redemande pas", async () => {
     const t = playing([null, null, "triceratops"]);
     expect(await t.harvest(1)).toMatchObject({ status: "done", state: { apexTitle: null } });
     await t.harvest(2);
@@ -208,10 +200,20 @@ describe("le titre d'APEX, par la porte d'entrée", () => {
     const t = setup();
     t.seasons.push(row(9, PREVIOUS));
     t.plates.set(`compte-3/${String(PREVIOUS)}`, PLATE);
-    expect((await t.post("etat")).body).toMatchObject({ state: { apexTitle: null } });
+    expect((await t.post("etat")).body).toMatchObject({ state: { apexTitle: "none" } });
     expect((await t.post("etat", null, "COMPTE")).body).toMatchObject({
       state: { apexTitle: "ankylosaur" },
     });
+  });
+
+  it("sans titre, la première visite conclut et la deuxième ne cherche plus rien", async () => {
+    const t = setup();
+    t.seasons.push(row(9, PREVIOUS));
+    const reads = () => ["saisons", "planches"].map((table) => t.db.argsOf(table).length);
+    expect((await t.post("etat")).body).toMatchObject({ state: { apexTitle: "none" } });
+    expect(reads()).toEqual([2, 1]);
+    expect((await t.post("etat")).body).toMatchObject({ state: { apexTitle: "none" } });
+    expect(reads()).toEqual([3, 1]);
   });
 
   it("une partie anonyme sans titre, rendue à relire par le transfert, prend celui du compte", async () => {

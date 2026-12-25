@@ -44,8 +44,9 @@ export function readSeason(row: unknown): Season | null {
   if (!isRecord(row) || typeof row.debut !== "string") return null;
   const id = numberOf(row.id);
   const seed = numberOf(row.graine);
-  if (id === null || seed === null) return null;
-  return { id, start: Date.parse(row.debut), seed };
+  const start = Date.parse(row.debut);
+  if (id === null || seed === null || Number.isNaN(start)) return null;
+  return { id, start, seed };
 }
 
 export type SeasonReply =

@@ -31,9 +31,9 @@ export interface FakeDb extends DbClient {
   readonly fail: (name: string, error: unknown) => void;
   /** Une fonction SQL dont l'appel lui-même échoue (la base ne répond pas). */
   readonly breakDown: (name: string, error: unknown) => void;
-  /** Ce que renvoie la lecture d'une table, selon ses filtres `eq`. */
   readonly table: (name: string, row: Row) => void;
   readonly seasons: (list: () => readonly SeasonRow[]) => void;
+  readonly plates: (list: () => ReadonlyMap<string, unknown>) => void;
   /** Les appels à une fonction SQL, dans l'ordre. */
   readonly argsOf: (name: string) => unknown[];
 }
@@ -112,6 +112,11 @@ export function createFakeDb(): FakeDb {
         const started = list().filter((season) => Date.parse(season.debut) <= limit);
         started.sort((one, other) => Date.parse(other.debut) - Date.parse(one.debut));
         return { data: started[0] ?? null, error: null };
+      }),
+    plates: (list) =>
+      rows.set("planches", ({ joueur, saison }) => {
+        const planche = list().get(`${String(joueur)}/${String(saison)}`);
+        return { data: planche === undefined ? null : { planche }, error: null };
       }),
     argsOf: (name) => calls.filter((call) => call.name === name).map((call) => call.args),
     rpc(name, args) {
