@@ -12,7 +12,7 @@ import { characterAt } from "./character";
 import { along } from "./curve";
 import { humansBySlot } from "./crowd";
 import { attackTroops, line, side, troopDefense, versusPower, withFoeAt } from "./battle";
-import { heroSide } from "./battle-hero";
+import { offenseAtDeparture } from "./battle-hero";
 import type { DefenseParts } from "./battle-hero";
 import { NO_PATHS, rivalPaths } from "./paths";
 import type { FoePaths } from "./paths";
@@ -443,8 +443,8 @@ function guardSide(state: PlayerState, raid: Raid): Battle["defender"] {
  * bonus-là, pas ceux du retour.
  */
 export function atDeparture(state: PlayerState): Pick<Raid, "hero" | "attackPercent"> {
-  const group = departing(state);
-  return { ...heroSide(group, "offense"), attackPercent: modifierPercent(group, "attack") };
+  const attackPercent = modifierPercent(departing(state), "attack");
+  return { ...offenseAtDeparture(state), attackPercent };
 }
 
 /** Le détail d'une attaque du joueur contre un organisme, pour le rapport. */

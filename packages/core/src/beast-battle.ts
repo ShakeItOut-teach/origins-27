@@ -1,7 +1,7 @@
 import type { TroopId } from "@o27/data";
 import { BALANCE } from "@o27/data";
 import { attackTroops, defenseTroops, line, side, troopsTotal } from "./battle";
-import { defenseLines, heroSide } from "./battle-hero";
+import { defenseLines, heroSide, leadOf } from "./battle-hero";
 import { huntForce, huntWins, partyOf } from "./hunt";
 import { defenseParts, reinforcements } from "./rivals";
 import type { Battle, Hunt, PlayerState } from "./types";
@@ -18,6 +18,7 @@ export function huntBattle(hunt: Hunt): { readonly battle?: Battle } {
       troops,
       [line("strike", force - troopsTotal(troops), BALANCE.hunt.strikeAttackPercent)],
       null,
+      leadOf(hunt),
     ),
     defender: side([], [line("guard", hunt.power)], null),
     attackerWon: outcome.won,
