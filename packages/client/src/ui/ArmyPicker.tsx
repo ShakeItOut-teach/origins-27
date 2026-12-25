@@ -21,11 +21,16 @@ const ROLE_KEYS: Readonly<Record<ArmyRole, PageTextKey>> = {
   branche: "centro.role.branche",
 };
 
+function roleKey(role: ArmyRole, defends: boolean): PageTextKey {
+  return role === "defend" && !defends ? "centro.role.shell" : ROLE_KEYS[role];
+}
+
 interface Props {
   readonly lang: Lang;
   readonly lines: readonly ArmyLine[];
   readonly picked: TroopId;
   readonly living: ReadonlyMap<TroopId, Alive>;
+  readonly defends: boolean;
   readonly onPick: (troop: TroopId) => void;
 }
 
@@ -41,7 +46,7 @@ function ClosedCount({ lang, rank }: { readonly lang: Lang; readonly rank: numbe
   );
 }
 
-export function ArmyPicker({ lang, lines, picked, living, onPick }: Props) {
+export function ArmyPicker({ lang, lines, picked, living, defends, onPick }: Props) {
   const ranks = ranksOf(lines);
   const role = roleOf(picked);
   const levels = lines.find((line) => line.role === role)?.levels ?? [];
@@ -77,7 +82,9 @@ export function ArmyPicker({ lang, lines, picked, living, onPick }: Props) {
                 <ClosedCount lang={lang} rank={line.levels[0]?.rank ?? 1} />
               )}
             </span>
-            <span className="army-role-name">{centrosomeText(lang, ROLE_KEYS[line.role])}</span>
+            <span className="army-role-name">
+              {centrosomeText(lang, roleKey(line.role, defends))}
+            </span>
           </button>
         ))}
       </div>

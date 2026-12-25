@@ -18,6 +18,7 @@ import type { Asked } from "../game/centrosomeView";
 import { AS_OFFERED } from "../game/centrosomeView";
 import { birthLines } from "../game/centrosome";
 import { formatCount, formatPerHour } from "../game/text";
+import type { Lang } from "../game/text";
 import { BirthList, BirthQueue } from "./BirthQueue";
 import { CentrosomeHelp } from "./CentrosomeHelp";
 import { CentrosomePanel } from "./CentrosomePanel";
@@ -41,12 +42,17 @@ function player(rich: boolean, tier = 8): PlayerState {
   };
 }
 
-const panel = (state: PlayerState, open = false, notes: string | null = null): string =>
+const panel = (
+  state: PlayerState,
+  open = false,
+  notes: string | null = null,
+  lang: Lang = "fr",
+): string =>
   renderToStaticMarkup(
     createElement(CentrosomePanel, {
       state,
       legend: heldLegend(open),
-      lang: "fr",
+      lang,
       onOrder: nothing,
       onResearch: nothing,
       onOpen: nothing,
@@ -194,14 +200,20 @@ describe("la grande troupe, choisie par son rôle puis son niveau (ADR 0196)", (
 });
 
 describe("rien en avance (F-03)", () => {
-  it("avant les rivaux : pas de défense", () => {
-    const html = panel(withTroops(player(true, 4), { hunter: 3 }));
-    expect(html).not.toContain('aria-label="Défense');
+  it("avant les rivaux : pas de défense, ni son mot, aide fermée ou ouverte", () => {
+    const early = withTroops(player(true, 4), { hunter: 3 });
+    for (const open of [false, true]) {
+      expect(panel(early, open)).not.toMatch(/défense/i);
+      expect(panel(early, open, null, "en")).not.toMatch(/defence/i);
+    }
+    expect(button(panel(early), "troop-role-defend")).toContain(">Blindage<");
+    expect(button(panel(early, false, null, "en"), "troop-role-defend")).toContain(">Armour<");
   });
 
   it("les rivaux ouverts : la défense", () => {
     const html = panel(withTroops(player(true, 5), { hunter: 3 }));
     expect(stage(html)).toContain('aria-label="Défense');
+    expect(button(html, "troop-role-defend")).toContain(">Défense<");
   });
 });
 

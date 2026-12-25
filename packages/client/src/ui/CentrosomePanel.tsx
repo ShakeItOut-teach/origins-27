@@ -5,7 +5,14 @@ import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { armyLines, openTroopLike, openingPick, pickedTroop } from "../game/army";
 import { readLastBirth, saveLastBirth } from "../game/birthMemory";
-import { AS_OFFERED, birthCount, hungerMore, notePick, sendAsked } from "../game/centrosomeView";
+import {
+  AS_OFFERED,
+  birthCount,
+  hungerMore,
+  notePick,
+  sendAsked,
+  showsDefense,
+} from "../game/centrosomeView";
 import type { Asked } from "../game/centrosomeView";
 import { noteGesture } from "../game/gestures";
 import { livingTroops } from "../game/livingTroops";
@@ -62,6 +69,7 @@ export function CentrosomePanel(props: Props) {
     if (sent.by !== "one") setAsked(AS_OFFERED);
     if (legend.open) legend.toggle();
   };
+  const defends = showsDefense(state);
   const picker = useMemo(() => {
     if (picked === null) return null;
     const onPick = (troop: TroopId): void => {
@@ -76,11 +84,11 @@ export function CentrosomePanel(props: Props) {
       .map((line) => line.lead);
     return (
       <ArmyPicker
-        {...{ lang, lines, picked, onPick }}
+        {...{ lang, lines, picked, defends, onPick }}
         living={livingTroops(level?.open === true ? [picked, ...known] : known, picked)}
       />
     );
-  }, [lang, lines, picked, level]);
+  }, [lang, lines, picked, defends, level]);
   const queue = useMemo(
     () => <BirthQueue {...{ state, lang, onOrder }} open={queueOpen} onOpen={setQueueOpen} />,
     [state, lang, onOrder, queueOpen],

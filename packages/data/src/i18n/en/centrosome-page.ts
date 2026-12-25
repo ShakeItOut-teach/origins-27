@@ -6,6 +6,7 @@ export const enCentrosomePage: Readonly<Record<CentrosomeTextKey, string>> = {
   "centro.role.file": "Speed",
   "centro.role.porte": "Transport",
   "centro.role.branche": "Branch",
+  "centro.role.shell": "Armour",
   "centro.upkeepOutruns": "Production falls short: without harvests, famine will kill some.",
   "centro.born.title": "Births",
   "centro.born.lot": "×\u00A0{n}",

@@ -4,6 +4,7 @@ export const frCentrosomePage = {
   "centro.role.file": "Vitesse",
   "centro.role.porte": "Transport",
   "centro.role.branche": "Branche",
+  "centro.role.shell": "Blindage",
   "centro.upkeepOutruns": "La production ne suit plus\u00A0: sans récolte, la famine en tuera.",
   "centro.born.title": "Naissances",
   "centro.born.lot": "×\u00A0{n}",

@@ -47,6 +47,8 @@ Le propriétaire a tranché le 25/12/2026, mot pour mot :
    Transport y est sous un cadenas, et l'état « un seul niveau, les cases au nom des troupes » ne se rencontre plus. La phrase
    de l'organite encore fermé prend la place du prix, juste au-dessus de « Naître » éteint : à côté de la grande troupe, un
    téléphone de 320 px la cachait sous les organites à monter. **Place choisie par Claude, à confirmer.**
+   **Avant les rivaux, le rôle « Défense » s'écrit « Blindage »** (« Armour ») : la défense n'existe pas encore à l'écran
+   (F-03). Il redevient « Défense » au palier 5. **Choix de Claude, à confirmer.**
 5. **Le tuto du niveau 2 vient au chapitre 4, et seulement quand sa recherche peut partir** (`tutorialTimely`). « Peut partir »
    se demande au moteur : organites au niveau et ressources en main. Il est fait dès que la recherche court ou que le niveau 2
    est acquis (`tutorialGoal`). **Choix de Claude, à confirmer.** Voir « La première heure ».
