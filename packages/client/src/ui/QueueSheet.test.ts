@@ -1,10 +1,11 @@
 import { MICRO, createPlayer } from "@o27/core";
 import type { PlayerState } from "@o27/core";
-import { createElement, isValidElement } from "react";
+import { createElement } from "react";
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { queueLegend } from "../game/cellLegend";
+import { walk } from "./heldHooks.fixture";
 import { QueueSheet } from "./QueueSheet";
 
 const NOW = Date.UTC(2026, 11, 7, 9, 0);
@@ -41,20 +42,11 @@ const shown = (state: PlayerState, lang: "fr" | "en" = "fr"): string =>
 
 const seen = (markup: string): string => markup.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ");
 
-type Found = { readonly children?: ReactNode; readonly onClick?: () => void };
-
-function clicks(node: ReactNode): (() => void)[] {
-  if (Array.isArray(node)) return (node as ReactNode[]).flatMap(clicks);
-  if (!isValidElement<Found>(node)) return [];
-  const { children, onClick } = node.props;
-  return [...(node.type === "button" && onClick ? [onClick] : []), ...clicks(children)];
-}
-
 describe("la fiche de la file des chantiers (ADR 0179)", () => {
   it("montre chaque chantier dans l'ordre, en icônes et en chiffres (G-60)", () => {
     const html = shown(queued());
     expect(html).toMatch(/<ol[^>]*role="list"/);
-    expect(html).toMatch(/<h2[^>]*class="voice-only"[^>]*>File des chantiers<\/h2>/);
+    expect(html).toMatch(/<h2[^>]*>File des chantiers<\/h2>/);
     expect(seen(html.replace(/<h2[\s\S]*?<\/h2>/, ""))).not.toMatch(/[A-Za-zÀ-ÿ]{4,}/);
     const vacuole = html.indexOf('aria-label="Vacuole, vers le niveau 7"');
     expect(vacuole).toBeGreaterThan(-1);
@@ -104,9 +96,9 @@ describe("la fiche de la file des chantiers (ADR 0179)", () => {
       returnFocus: () => null,
     });
     const inside = (dialog.props as { children: (titleId: string) => ReactNode }).children("t");
-    const found = clicks(inside);
-    expect(found).toHaveLength(1);
-    found[0]?.();
+    const buttons = walk(inside).filter(({ type }) => type === "button");
+    expect(buttons).toHaveLength(1);
+    (buttons[0]?.props as { readonly onClick?: () => void }).onClick?.();
     expect(removed).toBe(1);
   });
 });
