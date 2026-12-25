@@ -72,6 +72,11 @@
   .alliance-techs {
     --day-room: 72px;
   }
+
+  .tech-row {
+    scroll-margin-bottom: calc(var(--panel-room) + var(--tabs-room, 0px));
+    padding-block: var(--space-1);
+  }
 }
 
 @media (max-height: 700px) {

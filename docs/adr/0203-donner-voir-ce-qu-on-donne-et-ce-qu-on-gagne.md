@@ -32,7 +32,8 @@ titre viendront avec la nouvelle planche. Le panneau ne suppose rien du nombre d
    toucher.
 3. **Trois chiffres en haut de la page** : les dons restants, ce que j'ai donné aujourd'hui, les crédits que mes dons
    ont rapportés aujourd'hui. Ils restent sous l'en-tête quand la page défile. Juste après un don, ils disent ce qui
-   vient de bouger, et trois grains de crédits volent du bouton jusqu'au compte (`GainFlights`, charte § 8). Avec « réduire les animations », rien ne vole, les chiffres suffisent.
+   vient de bouger, et trois grains de crédits volent du bouton jusqu'au compte (`GainFlights`, charte § 8). Avec
+   « réduire les animations », rien ne vole, les chiffres suffisent.
 
 Le mot est **« Conseillée »** à la place de « Recommandée ». Le propriétaire l'a décidé le 02/12/2026 (ADR 0038,
 section 1). Question : « Les noms « L'arbre de l'alliance », « Symbiose » et « recherche conseillée » (à la place de
