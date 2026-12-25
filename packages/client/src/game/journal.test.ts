@@ -364,4 +364,20 @@ describe("« Refaire » quand des marches sont en cours (ADR 0161)", () => {
     const dead = { ...troopPlayer(), troops: partyOf({ hunter: 2, armored: 2 }) };
     expect(story(dead, again(0))).toContain(translate("fr", "again.noTroops"));
   });
+
+  it("les cellules demandées se transforment : le refus parle de transformation, pas de route", () => {
+    const { now } = troopPlayer();
+    const price = { sugar: 1, bricks: 1, proteins: 1 };
+    const lot = {
+      troop: "hunter",
+      into: "toxic",
+      count: 60,
+      remaining: 60,
+      at: now,
+      price,
+    } as const;
+    const troops = partyOf({ armored: 60, swift: 60 });
+    const locked = troopPlayer({ troops, splicing: { nextAt: now + 60_000, lots: [lot] } });
+    expect(story(locked, again(0))).toContain(translate("fr", "again.cellsSplicing"));
+  });
 });

@@ -6,6 +6,7 @@
  */
 import {
   aliveParty,
+  lockedIn,
   applyOrder,
   battleAdvice,
   crowdStamp,
@@ -194,7 +195,8 @@ export function againRefusal(
   const text = out ? sortieBlocked(state, report.who, lang) : null;
   if (text !== null) return text;
   const order = againOrder(report);
-  if (refusal === "noTroops" && cellsOut(state, order)) return translate(lang, "again.cellsOut");
+  if (refusal === "noTroops" && cellsOut(state, order))
+    return translate(lang, lacksLocked(state, order) ? "again.cellsSplicing" : "again.cellsOut");
   const beaten = refusal === "placeResting" && order !== null ? BEATEN[order.type] : undefined;
   return translate(lang, beaten ?? REFUSALS[refusal] ?? "again.other");
 }
@@ -203,6 +205,11 @@ function cellsOut(state: PlayerState, order: Order | null): boolean {
   if (order === null || !("party" in order)) return false;
   const alive = aliveParty(state);
   return TROOP_IDS.every((id) => alive[id] >= order.party[id]);
+}
+
+function lacksLocked(state: PlayerState, order: Order | null): boolean {
+  if (order === null || !("party" in order)) return false;
+  return TROOP_IDS.every((id) => state.troops[id] + lockedIn(state, id) >= order.party[id]);
 }
 
 const BEATEN: Partial<Record<Order["type"], TextKey>> = {

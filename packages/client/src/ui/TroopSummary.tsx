@@ -1,4 +1,4 @@
-import { troopForce } from "@o27/core";
+import { lockedSize, troopForce } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { showsDefense } from "../game/centrosomeView";
 import type { Hunger } from "../game/centrosomeView";
@@ -6,6 +6,7 @@ import { centrosomeText } from "../game/centrosomeText";
 import { fillText, formatCount, formatShortCount } from "../game/text";
 import type { Lang } from "../game/text";
 import { LineIcon } from "./LineIcon";
+import { LockedCount } from "./LockedCount";
 import { TroopFigure } from "./TroopFigure";
 
 interface Props {
@@ -46,6 +47,7 @@ export function TroopSummary({ state, lang, hunger }: Props) {
           )}
         </>
       )}
+      <LockedCount lang={lang} locked={lockedSize(state)} testId="troops-locked" />
       {hunger !== null && (
         <span
           className={`troop-figure troops-upkeep${hunger.short ? " is-missing" : ""}`}

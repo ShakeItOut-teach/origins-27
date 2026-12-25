@@ -1,4 +1,4 @@
-import { leaderAway } from "@o27/core";
+import { leaderAway, lockedSize } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import type { TroopId } from "@o27/data";
 import { useId } from "react";
@@ -11,6 +11,7 @@ import { fillText, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import type { PartyPick } from "../game/useParty";
 import { LineIcon } from "./LineIcon";
+import { LockedCount } from "./LockedCount";
 import { TroopSlider } from "./TroopSlider";
 import "./PartyPicker.css";
 
@@ -96,6 +97,7 @@ export function PartyRows(props: {
   readonly counter?: ((troop: TroopId) => number | null) | undefined;
 }) {
   const { state, lang, pick } = props;
+  const locked = lockedSize(state);
   return (
     <div className="party-rows" data-testid="party-rows">
       {rowsOf(state.troops).map((id) => {
@@ -122,6 +124,12 @@ export function PartyRows(props: {
           </TroopSlider>
         );
       })}
+      {locked > 0 && (
+        <p className="party-locked">
+          <LockedCount lang={lang} locked={locked} testId="party-locked" />
+          <span aria-hidden="true">{translate(lang, "party.locked")}</span>
+        </p>
+      )}
     </div>
   );
 }

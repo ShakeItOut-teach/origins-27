@@ -9,6 +9,11 @@ export const frSorties = {
     "Toutes vos cellules filles défendent un allié\u00A0: elles rentrent après le combat.",
   "again.cellsOut":
     "Des cellules de la dernière fois sont encore en route\u00A0: attendez leur retour.",
+  "splice.voice.locked": "En transformation\u00A0: {n}",
+  "party.locked": "en transformation",
+  "state.allSplicing":
+    "Vos cellules filles se transforment au {o}\u00A0: la première est prête dans {t}.",
+  "again.cellsSplicing": "Des cellules de la dernière fois se transforment\u00A0: attendez la fin.",
   "march.left.one": "Encore {n} marche possible en même temps.",
   "march.left.other": "Encore {n} marches possibles en même temps.",
   "hero.leading": "mène le groupe",

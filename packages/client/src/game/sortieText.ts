@@ -30,7 +30,12 @@ export function cellsBlocked(state: PlayerState, lang: Lang): string | null {
   if (partySize(state.troops) > 0) return null;
   if (partySize(aliveParty(state)) === 0)
     return tutorialText(translate(lang, "state.noTroops"), (key) => translate(lang, key));
-  const { escort, now } = state;
+  const { escort, now, splicing } = state;
+  if (splicing !== null)
+    return fillText(translate(lang, "state.allSplicing"), {
+      o: translate(lang, "organelle.spliceosome.name"),
+      t: backIn(splicing.nextAt, now, lang),
+    });
   const groups = groupsOut(state).map((group) => group.returnsAt);
   const alive = escort !== null && partySize(escort.party) > partySize(escort.losses);
   const first = Math.min(
