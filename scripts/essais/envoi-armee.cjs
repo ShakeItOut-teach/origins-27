@@ -385,7 +385,7 @@ const SCENES = [
   },
   {
     name: "rival-main",
-    seen: `document.querySelector(".send-sheet [aria-pressed=true]") === null`,
+    seen: `document.querySelector('.send-sheet [data-testid^="party-"][aria-pressed=true]') === null`,
     kind: "rival",
     troops: HUGE,
     change: LATER,
@@ -705,7 +705,7 @@ async function show(page, size, scene) {
 }
 
 const go = `document.querySelector(".send-go").textContent`;
-const pressed = `document.querySelector('.send-sheet [aria-pressed="true"]')?.dataset.testid ?? null`;
+const pressed = `document.querySelector('.send-sheet [data-testid^="party-"][aria-pressed="true"]')?.dataset.testid ?? null`;
 async function using(browser, size) {
   const page = await start(browser, size, { troops: SMALL });
   const found = await tierProblems(page, TIER);
