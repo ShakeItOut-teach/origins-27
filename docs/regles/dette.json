@@ -95,7 +95,7 @@
       "packages/client/src/cell/pixiHost.ts": 20,
       "packages/client/src/cell/plate.ts": 15,
       "packages/client/src/cell/scene.ts": 1,
-      "packages/client/src/cell/slots.test.ts": 10,
+      "packages/client/src/cell/slots.test.ts": 6,
       "packages/client/src/cell/slots.ts": 2,
       "packages/client/src/game/accountLinks.ts": 26,
       "packages/client/src/game/addressServer.fixture.ts": 21,

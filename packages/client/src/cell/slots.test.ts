@@ -10,10 +10,6 @@ const CORE = 30;
 const LABEL = { half: 13, top: -9, bottom: -9 + 18 };
 /** Ce qu'il reste au moins entre deux médaillons, pour que deux doigts ne se trompent pas. */
 const GAP = 4;
-/**
- * Les largeurs de la planche (89 % de l'écran), avec le rayon des médaillons : un téléphone de 320 px
- * de large, saison fermée, un de 360 px, un de 375 px, et la plus grande planche, sur un écran large.
- */
 const BOARDS: readonly (readonly [width: number, medallion: number])[] = [
   [284, 20],
   [320, MEDALLION],
