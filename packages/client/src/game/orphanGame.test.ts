@@ -1,0 +1,74 @@
+import { createPlayer, serializeState } from "@o27/core";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { createApi } from "./api";
+import { ARRIVAL_STEPS_KEY } from "./arrival";
+import { dropOrphanGame } from "./orphanGame";
+import { ACCOUNT_RETRY_MS } from "./retry";
+import { SESSION_KEY } from "./session";
+import { SAVE_KEY, createStore } from "./store";
+
+const START = 1_000_000;
+const KEPT = {
+  [SAVE_KEY]: serializeState(createPlayer(7, START, START)),
+  [ARRIVAL_STEPS_KEY]: "{}",
+};
+
+function opened(initial: Record<string, string>) {
+  const items = new Map(Object.entries(initial));
+  const storage = {
+    getItem: (key: string) => items.get(key) ?? null,
+    setItem: (key: string, value: string) => {
+      items.set(key, value);
+    },
+    removeItem: (key: string) => {
+      items.delete(key);
+    },
+  };
+  const asked: string[] = [];
+  const fetchFull = ((url: string) => {
+    asked.push(url.replace("https://serveur.test", ""));
+    return Promise.resolve(new Response("{}", { status: 429 }));
+  }) as typeof fetch;
+  const api = createApi({
+    ...{ url: "https://serveur.test", key: "k", fetch: fetchFull, storage },
+    now: () => Date.now(),
+  });
+  dropOrphanGame(storage);
+  const store = createStore({ clock: () => Date.now(), storage, newSeed: () => 1, remote: api });
+  return { api, store, items, asked };
+}
+
+let stop = (): void => undefined;
+beforeEach(() => {
+  vi.useFakeTimers();
+  vi.setSystemTime(START);
+});
+afterEach(() => {
+  stop();
+  vi.useRealTimers();
+});
+
+it.each([
+  ["aucune", {}],
+  ["effacée", { [SESSION_KEY]: "" }],
+  ["abîmée", { [SESSION_KEY]: "{" }],
+])(
+  "une partie gardée sans session ne s'ouvre pas : le refus se dit, aucun ordre ne part (%s)",
+  async (_, session) => {
+    const t = opened({ ...KEPT, ...session });
+    expect(t.store.isReady()).toBe(false);
+    expect(t.items.has(ARRIVAL_STEPS_KEY)).toBe(false);
+    stop = t.store.start();
+    await vi.advanceTimersByTimeAsync(ACCOUNT_RETRY_MS);
+    expect(t.api.session.crowded()).toBe(true);
+    expect(t.store.isReady()).toBe(false);
+    expect(t.asked).toEqual(["/auth/v1/signup", "/auth/v1/signup"]);
+  },
+);
+
+it("avec une session lisible, la partie gardée reste", () => {
+  const t = opened({ ...KEPT, [SESSION_KEY]: JSON.stringify({ access: "A", refresh: "R" }) });
+  expect(t.store.isReady()).toBe(true);
+  expect(t.store.getState().seed).toBe(7);
+  expect(t.items.has(ARRIVAL_STEPS_KEY)).toBe(true);
+});
