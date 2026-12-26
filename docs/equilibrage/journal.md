@@ -5696,3 +5696,18 @@ refaites : le rang écrit dans un message de ligue passe de 396 à 399, de 421 �
 test, le présent est encore premier du classement plus de trois jours dans 21 mondes sur 40 (30 avant).
 
 **Pas mesuré** : de vrais joueurs ; un joueur qui garde ses protéines pour les recherches et ne transforme presque pas.
+
+## 2026-12-25 — Les coffres gagnés avec ses amis (ADR 0205, aucun chiffre existant changé)
+
+Six chiffres nouveaux dans `FRIENDS` (`packages/data/src/friends.ts`) : `countTier: 4`, `chestsPerFriend: 1`, `paidPerSeason: 30`,
+`bonusAt: 10`, `bonusChests: 10` et `pendingInvitations: 300`.
+
+- **D'où ils viennent** : « 2 oui un ami au palier 4 compte si non non. » pour le palier ; « Chaque nouvel utilisateur donne un coffre et au
+  dizieme ya un bonus de +10 coffres offert » et « 3 oui 10 et 30. » pour les coffres (24/12/2026, ADR 0186) ; les 300 invitations en
+  attente, de la conception (7.3).
+- **Ce que cela change** : qui invite gagne jusqu'à 30 coffres de héros par saison, plus 10 une seule fois par compte. Rien aujourd'hui :
+  l'ordre qui les prend est fermé à tous jusqu'à la page des amis.
+- **Mesure avant et après** : aucune. Les robots n'invitent personne, et aucun écran ne montre encore le lien.
+
+**À surveiller** quand la page sera là : amis comptés (`friendCounted`), venus de la même adresse (`friendSameAddress`), joueurs arrivés au
+dixième (`friendTenth`) et à trente payés (`friendThirtieth`), coffres pris (`friendChestsTaken`).

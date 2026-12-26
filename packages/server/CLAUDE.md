@@ -73,8 +73,10 @@ Le serveur fait foi. Il reçoit des ordres, appelle `core`, écrit en base.
   VAPID (RFC 8292), écrits à la main sur `crypto.subtle`, branché par la fonction.
 - `sortieMeasure.ts` : la mesure des sorties (règle C-17, ADR 0161) — à chaque départ accepté, combien
   de sorties sont dehors (`noter_gestes`, noms `SORTIE_GESTURES` que le client ne peut pas envoyer).
+- `notes.ts` (`later`, `noteGestures`) : un travail d'après la réponse, qui ne la retarde ni ne la fait échouer ; lu par `play.ts` et
+  `friendChests.ts`.
 - `acceptedOrder.ts` : l'ordre d'un corps, seulement s'il est accepté et pas rejoué ; lu par `sortieMeasure.ts`,
-  `donationMeasure.ts` et `splicingMeasure.ts`.
+  `donationMeasure.ts`, `splicingMeasure.ts` et `friendChests.ts`.
 - `donationMeasure.ts` : la mesure des dons (règle C-17, ADR 0203) — à chaque `donate` accepté, un don seul ou un lot,
   et combien de dons (`noter_gestes`, noms `DONATION_GESTURES` que le client ne peut pas envoyer).
 - `splicingMeasure.ts` : la mesure du Spliceosome (règle C-17, ADR 0197) — à chaque `transformTroop`
@@ -85,13 +87,17 @@ Le serveur fait foi. Il reçoit des ordres, appelle `core`, écrit en base.
   `portraitGestures`, que le client ne peut pas envoyer). La partie d'avant et celle d'après
   viennent de `onAccepted`, appelé une fois l'ordre écrit.
 - `friends.ts` : naître par le lien d'un ami (ADR 0194) — `/etat` lit `ami` quand la partie n'existe pas ; le moteur range les places
-  (`friendPlaces`), la base donne la première libre (`lire_hote_ami`, `prendre_place_ami`). Un code inconnu ou une panne
+  (`friendPlaces`), la base donne la première libre (`lire_hote_ami`, `accueillir_joueur`, qui garde aussi 300 invitations en attente au plus ; en panne, `prendre_place_ami` seule, sans compter). Un code inconnu ou une panne
   n'empêche jamais d'entrer. L'arrivée est comptée par `play.ts` (`FRIEND_ARRIVAL_GESTURES`).
 - `friendsPage.ts` : `/amis` (ADR 0199) — `{}` la page (`lire_amis`, et un code la première fois : `donner_code_ami`), `{ regarder }` qui
   invite (`regarder_code_ami`), `{ finir }` (`finir_ami`, toujours la même réponse), `{ vues }` (`voir_nouvelles_ami`, jusqu'au numéro donné). Avant
   le palier de l'élément `friends`, la page est vide, `{ finir }` et `{ vues }` répondent comme d'habitude mais ne changent rien ;
   `{ regarder }` reste ouvert à tous. D'un ami, une liste fermée : la place seulement dans le même océan, la zone seulement si la carte est ouverte à qui regarde. La purge des nouvelles
   (`purger_nouvelles_ami`) suit celle des sanctions.
+- `friendChests.ts` : les coffres d'ami (ADR 0205) — `countFriends` compte les invités arrivés au palier 4 (`compter_amis`), à chaque visite à
+  partir de ce palier et avant de lire la page, sans jamais les faire échouer ; les mesures (`FRIEND_CHEST_GESTURES`). `friendCount.ts` : les
+  chiffres envoyés à la base et la lecture de sa réponse. L'ordre `takeFriendChests`, fermé à tous jusqu'à la page (`UNOPENED_ORDERS`), lit _n_ (`coffres_ami`) dans `service.ts` ;
+  `repositories.ts` l'écrit avec la partie (`enregistrer_coffres_ami`).
 - `apexTitle.ts` : le titre d'APEX (ADR 0187) — la lignée de la planche du joueur pour la saison juste
   avant, ou « aucun », lu à la naissance de sa partie, puis à une visite suivante si la lecture a
   échoué. Une erreur de la base va au journal et la visite répond ; une base qui ne répond pas la

@@ -4,20 +4,15 @@
  * visite porte aussi la sanction que le joueur n'a pas encore vue (`sanction`, R-142d).
  */
 import { humanCard } from "@o27/core";
-import {
-  CHEAT,
-  FRIEND_ARRIVAL_GESTURES,
-  GESTURE_KEEP_DAYS,
-  GESTURE_MAX,
-  SPLICED_CELLS_MAX,
-} from "@o27/data";
+import { CHEAT, FRIEND_ARRIVAL_GESTURES, SPLICED_CELLS_MAX } from "@o27/data";
 import type { GameEvent, PlayerState } from "@o27/core";
 import type { FriendArrival } from "@o27/data";
 import { dayOf, describeOrder, describeReturn, describeTake, describeVisit } from "./community";
 import type { FeedbackDeps } from "./community";
-import type { DbClient, DbResult } from "./db";
 import { freezeFirst } from "./freeze";
 import type { FreezeDeps } from "./freeze";
+import { FRIENDS_TIER, countFriends, friendChestMeasure, noteFriendCount } from "./friendChests";
+import type { CountDeps } from "./friendChests";
 import { friendCodeOf } from "./friends";
 import { json, STATUS } from "./http";
 import type { GameResponse } from "./http";
@@ -25,6 +20,8 @@ import { catchUpMeasures, heroMeasures } from "./heroMeasure";
 import type { HeroMeasure } from "./heroMeasure";
 import { landMeasures } from "./landMeasure";
 import { chosenGenes } from "./mutationShare";
+import { later, noteGestures } from "./notes";
+import type { NoteDeps } from "./notes";
 import { plannedNotifications } from "./notify";
 import { countFirst, readPodium } from "./podium";
 import { readTournament } from "./tournament";
@@ -39,54 +36,16 @@ import type { ServerDeps } from "./service";
 
 export type PlayDeps = ServerDeps &
   FeedbackDeps &
-  Pick<FreezeDeps, "crowdOfWorld"> & {
-    readonly db: DbClient;
-    readonly log: (error: unknown) => void;
-    readonly waitUntil: (work: Promise<unknown>) => void;
-    readonly seasonId: number;
-  };
+  Pick<FreezeDeps, "crowdOfWorld"> &
+  NoteDeps & { readonly seasonId: number };
 
-type NoteDeps = Pick<PlayDeps, "db" | "log" | "waitUntil" | "seasonId">;
+type SeasonNotes = NoteDeps & Pick<PlayDeps, "seasonId">;
 
-/**
- * Un travail qui ne doit ni retarder la réponse ni la faire échouer. S'il échoue, on l'écrit
- * dans le journal du serveur et le jeu continue.
- */
-function later(deps: NoteDeps, name: string, args: Readonly<Record<string, unknown>>): void {
-  const work: PromiseLike<DbResult> = deps.db.rpc(name, args);
-  const safe = Promise.resolve(work).then(
-    (result) => {
-      if (result.error !== null) deps.log(result.error);
-    },
-    (error: unknown) => {
-      deps.log(error);
-    },
-  );
-  deps.waitUntil(safe);
-}
-
-function noteHeroes(deps: NoteDeps, heroes: readonly HeroMeasure[]): void {
+function noteHeroes(deps: SeasonNotes, heroes: readonly HeroMeasure[]): void {
   if (heroes.length === 0) return;
   later(deps, "noter_heros_lot", {
     p_saison: deps.seasonId,
     p_mesures: Object.fromEntries(heroes.map((added) => [added.measure, added.amount])),
-  });
-}
-
-function noteGestures(
-  deps: NoteDeps,
-  day: string,
-  tier: number,
-  gestures: Readonly<Record<string, number>>,
-  max = GESTURE_MAX,
-): void {
-  if (Object.keys(gestures).length === 0) return;
-  later(deps, "noter_gestes", {
-    p_jour: day,
-    p_palier: tier,
-    p_gestes: gestures,
-    p_plafond: max,
-    p_garder_jours: GESTURE_KEEP_DAYS,
   });
 }
 
@@ -96,13 +55,18 @@ function portraitNotes(deps: NoteDeps): (before: PlayerState, after: PlayerState
   };
 }
 
-function birthNotes(deps: NoteDeps): (born: PlayerState, arrival: FriendArrival) => void {
-  return (born, arrival) => {
-    noteGestures(deps, dayOf(born.now), born.tier, { [FRIEND_ARRIVAL_GESTURES[arrival]]: 1 });
+function birthNotes(deps: CountDeps): Pick<ServerDeps, "onFriendBorn" | "onFriendsCounted"> {
+  return {
+    onFriendBorn: (born: PlayerState, arrival: FriendArrival) => {
+      noteGestures(deps, dayOf(born.now), born.tier, { [FRIEND_ARRIVAL_GESTURES[arrival]]: 1 });
+    },
+    onFriendsCounted: (count) => {
+      noteFriendCount(deps, count);
+    },
   };
 }
 
-export function catchUpNotes(deps: NoteDeps): (events: readonly GameEvent[]) => void {
+export function catchUpNotes(deps: SeasonNotes): (events: readonly GameEvent[]) => void {
   return (events) => {
     noteHeroes(deps, catchUpMeasures(events));
   };
@@ -160,6 +124,16 @@ async function noteMark(deps: PlayDeps, playerId: string, mark: string): Promise
   }
 }
 
+async function markThenCount(
+  deps: PlayDeps,
+  playerId: string,
+  mark: string | null,
+  tier: number,
+): Promise<void> {
+  if (mark !== null) await noteMark(deps, playerId, mark);
+  if (tier >= FRIENDS_TIER) await countFriends(deps, deps.seasonId, playerId);
+}
+
 /**
  * Après la fermeture (R-139), un lot de parties est figé d'abord, puis la clôture avance d'un
  * pas : un monde compté, le podium qui avance, ou un lot de rangs de la saison.
@@ -189,7 +163,7 @@ export async function playState(
 ): Promise<GameResponse> {
   await closeFirst(deps, playerId);
   const reply = await handleState(
-    { ...deps, onCatchUp: catchUpNotes(deps), onFriendBorn: birthNotes(deps) },
+    { ...deps, onCatchUp: catchUpNotes(deps), ...birthNotes(deps) },
     playerId,
     friendCodeOf(body),
   );
@@ -197,7 +171,7 @@ export async function playState(
     // La marque et la sanction à voir, en même temps : une marque ne fait jamais partir de
     // sanction (seulement un signalement, que le gardien regarde).
     const [, sanction] = await Promise.all([
-      mark === null ? undefined : noteMark(deps, playerId, mark),
+      markThenCount(deps, playerId, mark, reply.state.tier),
       pendingSanction(deps, playerId, deps.seasonId),
     ]);
     showCard(deps, playerId, reply.state);
@@ -244,7 +218,7 @@ export async function playOrder(
       ...deps,
       onCatchUp: catchUpNotes(deps),
       onAccepted: portraitNotes(deps),
-      onFriendBorn: birthNotes(deps),
+      ...birthNotes(deps),
     },
     playerId,
     body,
@@ -277,7 +251,11 @@ export async function playOrder(
   }
   noteHeroes(deps, heroMeasures(body, reply));
   if (record !== null) {
-    const counts = { ...sortieMeasure(body, reply), ...donationMeasure(body, reply) };
+    const counts = {
+      ...sortieMeasure(body, reply),
+      ...donationMeasure(body, reply),
+      ...friendChestMeasure(body, reply),
+    };
     noteGestures(deps, record.day, record.tier, counts);
     const spliced = splicingMeasure(body, reply);
     noteGestures(deps, record.day, record.tier, spliced, SPLICED_CELLS_MAX);

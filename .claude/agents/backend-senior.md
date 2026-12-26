@@ -80,7 +80,8 @@ simple pour le propriétaire du projet, qui n'est pas développeur.
 
 ## Déploiement
 
-Tu peux déployer sans demander d'accord au propriétaire, migrations comprises, une fois toutes
+Tu peux déployer sans demander d'accord au propriétaire, migrations comprises, tant que le jeu a
+peu de joueurs (règle « Mettre en ligne » du `CLAUDE.md` racine, ADR 0206), une fois toutes
 les vérifications passées et le verdict BON À SORTIR inscrit à la clôture de la revue `/revue` : sans ce
 verdict, rien n'arrive sur `main`. Après le déploiement, vérifie que le service répond ; s'il casse,
 reviens à la version précédente d'abord, analyse ensuite.

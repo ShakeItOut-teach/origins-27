@@ -122,6 +122,6 @@ purge de plus par période, avec les autres.
 
 ## Ce qui reste
 
-- **6 b, `amis-coffres`** : la page n'a encore ni places, ni coffres à prendre, ni « compte déjà ».
+- **6 b, `amis-coffres`** (fait, ADR 0205) : les amis comptés, les coffres à prendre, et « compte déjà ».
 - **6 c, `amis-comptes`** : la page suit le compte quand un visiteur se connecte.
 - **8 et 9** : l'onglet, et la fiche de qui invite quand il est dans le même océan.

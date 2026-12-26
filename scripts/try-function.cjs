@@ -54,8 +54,9 @@ async function main() {
   const rpc = {
     prendre_jeton: () => !full,
     prendre_place: () => slots++,
-    prendre_place_ami: () => ({ place: slots++, naissance: null, hote: null }),
-    lire_amis: () => ({ code: null, amis: [], nouvelles: [] }),
+    accueillir_joueur: () => ({ place: slots++, naissance: null, hote: null }),
+    compter_amis: () => null,
+    lire_amis: () => ({ code: null, comptes: 0, coffres: 0, amis: [], nouvelles: [] }),
     donner_code_ami: (a) => a.p_codes[0],
     purger_nouvelles_ami: () => 0,
     // Le joueur est dans le monde 2 : la foule lue doit être celle de ce monde-là.
@@ -376,7 +377,7 @@ async function main() {
       !JSON.stringify(shown.p_carte).includes("joueur-1"),
     shown,
   );
-  const placed = rpcCall("prendre_place_ami");
+  const placed = rpcCall("accueillir_joueur");
   check(
     "etat : la place est prise pour ce joueur, avec la taille d'un monde",
     placed?.p_joueur === "joueur-1" &&

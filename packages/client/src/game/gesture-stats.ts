@@ -7,6 +7,7 @@ import {
   DONATION_GESTURES,
   FAQ_IDS,
   FRIEND_ARRIVAL_GESTURES,
+  FRIEND_CHEST_GESTURES,
   GESTURES,
   SORTIE_GESTURES,
   SPLICING_GESTURES,
@@ -17,6 +18,7 @@ import {
 import type {
   DonationGesture,
   FriendArrivalGesture,
+  FriendChestGesture,
   Gesture,
   SortieGesture,
   SplicingGesture,
@@ -51,6 +53,7 @@ type NamedGesture =
   | DonationGesture
   | SplicingGesture
   | FriendArrivalGesture
+  | FriendChestGesture
   | "tutoSkipAll";
 
 const OTHERS: ReadonlySet<string> = new Set([
@@ -59,6 +62,7 @@ const OTHERS: ReadonlySet<string> = new Set([
   ...DONATION_GESTURES,
   ...SPLICING_GESTURES,
   ...Object.values(FRIEND_ARRIVAL_GESTURES),
+  ...FRIEND_CHEST_GESTURES,
   "tutoSkipAll",
 ]);
 

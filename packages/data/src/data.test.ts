@@ -72,7 +72,7 @@ describe("table de déblocage", () => {
     for (const order of UNOPENED_ORDERS) expect(all.has(order)).toBe(false);
     // Les 27 chemins, tant que RJ-09 ne les ouvre pas. Les héros sont ouverts avec leur écran
     // (ADR 0139).
-    expect(UNOPENED_ORDERS).toEqual(["choosePath"]);
+    expect(UNOPENED_ORDERS).toEqual(["choosePath", "takeFriendChests"]);
   });
 
   it("chaque élément d'interface appartient à exactement un palier", () => {

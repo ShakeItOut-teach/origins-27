@@ -1,4 +1,4 @@
-import { FRIEND_ARRIVALS, FRIEND_ARRIVAL_GESTURES } from "@o27/data";
+import { FRIEND_ARRIVALS, FRIEND_ARRIVAL_GESTURES, FRIEND_CHEST_GESTURES } from "@o27/data";
 import { enGuard as en, frGuard as fr } from "@o27/data/guard";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -44,9 +44,11 @@ describe("les photos de profil sur l'écran du gardien (ADR 0187)", () => {
   });
 });
 
-describe("les arrivées par un lien d'ami sur l'écran du gardien", () => {
-  it("les six totaux ont leur nom, chacun le sien, dans les deux langues", () => {
-    const names = FRIEND_ARRIVALS.map((arrival) => FRIEND_ARRIVAL_GESTURES[arrival]);
+describe("les amis invités sur l'écran du gardien", () => {
+  it.each([
+    ["six arrivées", FRIEND_ARRIVALS.map((arrival) => FRIEND_ARRIVAL_GESTURES[arrival])],
+    ["cinq mesures des coffres", FRIEND_CHEST_GESTURES],
+  ])("les %s ont leur nom, chacune le sien, dans les deux langues", (_, names) => {
     const html = drawn(names.map((name, i) => [name, 101 + i]));
     const list = html.slice(html.indexOf('data-testid="stats-gestures"'));
     names.forEach((name, i) => {

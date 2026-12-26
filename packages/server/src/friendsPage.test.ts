@@ -38,6 +38,8 @@ const FARAWAY = { ...NEIGHBOUR, numero: 9, nom: "Lointaine", place: null, zone: 
 
 const page = (changes: object = {}) => ({
   code: "ABC234",
+  comptes: 0,
+  coffres: 0,
   amis: [],
   nouvelles: [],
   ...changes,
@@ -81,7 +83,9 @@ const FAILED = { status: 500, headers: JSON_HEADERS, body: { error: "server" } }
 describe("/amis {} : la page d'un joueur", () => {
   it("demande sa page pour ce joueur et cette saison, avec les bornes de data", async () => {
     const t = opened();
-    expect(await t.post("amis", {})).toEqual(done({ code: "ABC234", friends: [], news: [] }));
+    expect(await t.post("amis", {})).toEqual(
+      done({ code: "ABC234", counted: 0, chests: 0, friends: [], news: [] }),
+    );
     expect(t.db.argsOf("lire_amis")).toEqual([
       {
         p_saison: 1,
@@ -98,6 +102,8 @@ describe("/amis {} : la page d'un joueur", () => {
     expect(reply.body).toEqual({
       status: "done",
       code: "ABC234",
+      counted: 0,
+      chests: 0,
       friends: [{ id: 4, name: "Vorticella", portrait: PORTRAIT, slot: 0, zone: 2 }],
       news: [],
     });
@@ -152,8 +158,16 @@ describe("/amis {} : la page d'un joueur", () => {
 
   it("un compte sans partie : une page vide, sans code, et aucune partie créée", async () => {
     const t = setup();
-    expect(await t.post("amis", {})).toEqual(done({ code: null, friends: [], news: [] }));
-    for (const name of ["lire_amis", "donner_code_ami", "prendre_place_ami", "enregistrer"]) {
+    expect(await t.post("amis", {})).toEqual(
+      done({ code: null, counted: 0, chests: 0, friends: [], news: [] }),
+    );
+    for (const name of [
+      "lire_amis",
+      "donner_code_ami",
+      "accueillir_joueur",
+      "compter_amis",
+      "enregistrer",
+    ]) {
       expect(t.names()).not.toContain(name);
     }
   });
@@ -162,6 +176,8 @@ describe("/amis {} : la page d'un joueur", () => {
     [42],
     ["page"],
     [page({ amis: null })],
+    [page({ comptes: null })],
+    [page({ coffres: -1 })],
     [page({ nouvelles: {} })],
     [page({ amis: ["ami"] })],
     [page({ amis: [{ ...NEIGHBOUR, numero: null }] })],
@@ -183,7 +199,9 @@ describe("/amis : le palier, à l'heure du serveur", () => {
     t.db.answer("voir_nouvelles_ami", () => null);
 
     t.time.now = back - 1;
-    expect(await t.post("amis", {})).toEqual(done({ code: null, friends: [], news: [] }));
+    expect(await t.post("amis", {})).toEqual(
+      done({ code: null, counted: 0, chests: 0, friends: [], news: [] }),
+    );
     expect(await t.post("amis", { finir: 4 })).toEqual(done({}));
     expect(await t.post("amis", { vues: 31 })).toEqual(done({}));
     for (const name of ["donner_code_ami", "finir_ami", "voir_nouvelles_ami"]) {
@@ -218,7 +236,9 @@ describe("/amis {} : donner un code", () => {
   it("avant le palier des amis : une page vide, et aucun code donné", async () => {
     for (const tier of [0, FRIENDS_TIER - 1]) {
       const t = opened(page({ code: null, amis: [NEIGHBOUR] }), saved(tier));
-      expect(await t.post("amis", {})).toEqual(done({ code: null, friends: [], news: [] }));
+      expect(await t.post("amis", {})).toEqual(
+        done({ code: null, counted: 0, chests: 0, friends: [], news: [] }),
+      );
       expect(t.names()).not.toContain("donner_code_ami");
     }
     const t = opened(page({ code: null, amis: [NEIGHBOUR] }), saved(FRIENDS_TIER));
@@ -240,6 +260,7 @@ describe("/amis {} : donner un code", () => {
       log: (error: unknown) => t.logs.push(error),
       newSeed: () => (seed += 2 ** 29 + 7) % 2 ** 32,
       clock: () => NOW,
+      waitUntil: () => undefined,
       repo: {
         load: () => Promise.resolve({ state: serializeState(saved(MAP_TIER)), version: 1 }),
       },
