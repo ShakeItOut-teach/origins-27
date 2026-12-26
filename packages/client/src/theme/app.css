@@ -451,8 +451,7 @@ p {
  * La sorte « icône » (G-10) : chaque bouton garde sa forme dans sa feuille ; tous descendent d'un
  * point à l'appui (G-12, G-15), immobiles avec « réduire les animations ».
  */
-.glyph-button,
-.link-button {
+:is(.glyph-button, .link-button) {
   cursor: pointer;
   transition: transform var(--dur-press) var(--ease-precise);
 }

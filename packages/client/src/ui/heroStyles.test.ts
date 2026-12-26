@@ -66,7 +66,7 @@ describe("ce qui se touche répond, dans les pages des héros (G-12, G-15)", () 
   it("un bouton-lien répond à l'appui (G-12, G-15)", () => {
     const css = readSheet("../theme/app.css");
     expect(css).toMatch(
-      /\n\.glyph-button,\n\.link-button \{[^}]*transition: transform var\(--dur-press\)/,
+      /\n:is\(\.glyph-button, \.link-button\) \{[^}]*transition: transform var\(--dur-press\)/,
     );
     expect(css).toMatch(
       /\n:is\(\.glyph-button, \.link-button\):active:not\(:disabled\) \{\s*transform: translateY\(1px\)/,
