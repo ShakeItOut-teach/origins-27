@@ -244,6 +244,38 @@ async function under(page, size) {
   return found;
 }
 
+async function legend(page, size, name) {
+  const opened = await touch(page, byId("legend-open"));
+  await page.evaluate(
+    `document.querySelector('${byId("legend")}')?.scrollIntoView({ block: "center" })`,
+  );
+  await sleep(300);
+  await photo(page, size, `${LANG}-${name}-legende`);
+  return opened ? [] : ["le « ? » du Symbiosome manque"];
+}
+
+async function gone(page, size) {
+  const found = [];
+  await openPrey(page);
+  await touch(page, byId("party-third"));
+  await touch(page, strip("offense", DUNK));
+  await touch(page, byId("prey-send"));
+  await sleep(700);
+  await openBuilding(page, "symbiosome");
+  found.push(...layoutProblems(await page.evaluate(LAYOUT)));
+  if (!(await page.evaluate(has(byId("hero-away-offense"))))) found.push("le départ n'est pas dit");
+  if (!(await page.evaluate(`document.querySelector('${strip("offense", DUNK)}').disabled`)))
+    found.push("le héros parti se touche encore");
+  await photo(page, size, `${LANG}-meneur-parti`);
+  await page.evaluate(`document.querySelector('.hero-team-line').scrollIntoView({ block: "end" })`);
+  await page.evaluate("scrollBy(0, 80)");
+  await photo(page, size, `${LANG}-meneur-parti-bas`);
+  found.push(...(await legend(page, size, "meneur-parti")));
+  if (await page.evaluate(`/Choisir|Choose/.test(document.body.innerText)`))
+    found.push("« Choisir » se lit encore");
+  return found;
+}
+
 const only = (offense, defense) => async (page) => {
   const seen = await page.evaluate(
     `[${has(byId("strip-offense"))}, ${has(byId("strip-defense"))}]`,
@@ -256,6 +288,7 @@ const SCENES = [
   { name: "parti", state: {}, act: away },
   { name: "rival", state: {}, act: rival },
   { name: "symbiosome", state: {}, act: home("symbiosome", under) },
+  { name: "meneur", state: {}, act: gone },
   { name: "souris", mouse: true, state: {}, act: home("souris", only(true, true)) },
   {
     name: "libre",
