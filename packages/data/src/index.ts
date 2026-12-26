@@ -2,6 +2,7 @@ export * from "./ids";
 export * from "./schema";
 export * from "./orders";
 export * from "./requests";
+export { AbsenceReadSchema } from "./absence";
 export { BALANCE } from "./balance";
 export { STRONG_AGAINST } from "./troops";
 export { RIVAL_CHARACTERS } from "./rivals";

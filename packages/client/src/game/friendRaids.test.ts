@@ -2,6 +2,7 @@ import { createPlayer, summarizeAbsence } from "@o27/core";
 import type { FriendRaidsRead } from "@o27/data";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createApi } from "./api";
+import { countGesturesOn, pendingGestures } from "./gestures";
 import { answersIn } from "./liveHooks.fixture";
 import { NO_VISIT, heardVisit, raiderClosed } from "./returnNews";
 import type { Visits } from "./returnNews";
@@ -87,6 +88,26 @@ describe("l'appel au serveur", () => {
       expect((await t.api.fetchState()).friendRaids).toEqual({ raiding: [], raidedBy: [] });
     more = { friendRaids: null };
     expect((await t.api.fetchState()).friendRaids).toBeNull();
+  });
+
+  it("un envoi de { compris } en échec est compté, une réussite ne l'est pas (C-05)", async () => {
+    const counted = shelf();
+    countGesturesOn(counted);
+    try {
+      const failed = (status: number): Response => new Response("", { status });
+      for (const [answer, count] of [
+        [new Response("{}"), undefined],
+        [failed(500), 1],
+        [failed(429), 2],
+        [new Error("réseau"), 3],
+      ] as const) {
+        api(() => answer).api.raiderSeen?.(4);
+        await answersIn();
+        expect(pendingGestures(counted).friendRaidedUnsent).toBe(count);
+      }
+    } finally {
+      countGesturesOn(null);
+    }
   });
 
   it("fermer la fenêtre envoie { compris } à /amis ; une panne n'arrête rien (F-05)", async () => {

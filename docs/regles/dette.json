@@ -114,7 +114,7 @@
       "packages/client/src/game/apexRace.ts": 15,
       "packages/client/src/game/apexUnit.test.ts": 2,
       "packages/client/src/game/apexUnit.ts": 19,
-      "packages/client/src/game/api.ts": 40,
+      "packages/client/src/game/api.ts": 38,
       "packages/client/src/game/arrival.ts": 30,
       "packages/client/src/game/arrivalScreen.ts": 12,
       "packages/client/src/game/attack.ts": 21,

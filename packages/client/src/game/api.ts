@@ -2,13 +2,13 @@
  * Dialogue avec le serveur : les appels du jeu et du compte. La session du joueur est tenue
  * par `session.ts`. Aucune bibliothèque : quelques appels HTTP suffisent.
  */
-import { deserializeState, readCrowd, withCrowd } from "@o27/core";
-import type { AbsenceSummary, PlayerState } from "@o27/core";
-import { FriendRaidsReadSchema } from "@o27/data";
+import { deserializeState, readCrowd, summarizeAbsence, withCrowd } from "@o27/core";
+import type { PlayerState } from "@o27/core";
+import { AbsenceReadSchema, FriendRaidsReadSchema } from "@o27/data";
 import type { Order, VisitInfo } from "@o27/data";
 import type { Account } from "./accountLinks";
 import { createCommunity } from "./community";
-import { gesturesSent, pendingGestures } from "./gestures";
+import { gesturesSent, noteGesture, pendingGestures } from "./gestures";
 import { isLinkReturn } from "./linkAddress";
 import type { LinkArrival, PageAddress } from "./linkAddress";
 import type { Community } from "./community";
@@ -143,12 +143,11 @@ function readState(payload: unknown): PlayerState {
 
 function readVisit(payload: unknown): Awaited<ReturnType<Remote["fetchState"]>> {
   const state = readState(payload);
-  // Le résumé d'absence vient de notre serveur, déjà calculé par le moteur.
-  const { absence, friendRaids } = payload as { absence: AbsenceSummary; friendRaids?: unknown };
-  // La sanction pas encore vue (R-142d) : absente d'un serveur d'avant, ou de qui n'en a pas.
+  const { absence, friendRaids }: Record<string, unknown> = isRecord(payload) ? payload : {};
+  const told = AbsenceReadSchema.safeParse(absence);
   return {
     state,
-    absence,
+    absence: told.success ? told.data : summarizeAbsence(state, state),
     sanction: readSanctionNotice(payload),
     friendRaids: friendRaids === null ? null : FriendRaidsReadSchema.parse(friendRaids),
   };
@@ -161,7 +160,12 @@ function refusedIn(payload: unknown): boolean {
 const tellRaiderSeen =
   (call: GameCall) =>
   (id: number): void => {
-    void call("amis", { compris: id }).catch(() => undefined);
+    const missed = (): void => {
+      noteGesture("friendRaidedUnsent");
+    };
+    void call("amis", { compris: id }).then(({ ok }) => {
+      if (!ok) missed();
+    }, missed);
   };
 
 export function createApi(deps: ApiDeps): Api {

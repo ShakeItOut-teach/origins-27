@@ -120,6 +120,8 @@ export const enGuardGestures = {
   "gesture.friendChestsTaken": "Invited friends: chests taken",
   "gesture.friendRaiderWarned": "Raids between friends: the raider told, before the third",
   "gesture.friendRaidedWarned": "Raids between friends: the raided friend told",
+  "gesture.friendRaidedUnsent":
+    "Raids between friends: raided friend’s window closed, sending failed",
   "gesture.sortieOne": "One march out",
   "gesture.sortieTwo": "Two marches out",
   "gesture.sortieThree": "Three marches out",

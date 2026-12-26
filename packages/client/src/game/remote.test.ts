@@ -331,6 +331,33 @@ describe("dialogue avec le serveur", () => {
     expect((await api.fetchState()).sanction).toBeNull();
   });
 
+  it("un bilan absent ou abîmé n'empêche pas d'adopter la partie (F-04)", async () => {
+    let told: object = {};
+    const { fetchLike } = fakeFetch(() => [200, { state, ...told }]);
+    const visited = async (more: object) => {
+      told = more;
+      const storage = memory({ "o27.session.v1": JSON.stringify({ access: "A", refresh: "R" }) });
+      const api = createApi({
+        ...{ url: "https://serveur.test", key: "k", fetch: fetchLike, storage, now: () => START },
+      });
+      const deps = { clock: () => START, storage: memory(), newSeed: () => 1 };
+      const store = createStore({ ...deps, remote: api });
+      const stop = store.start();
+      await vi.advanceTimersByTimeAsync(10);
+      stop();
+      return { ready: store.isReady(), seed: store.getState().seed, absence: store.getAbsence() };
+    };
+    const adopted = { ready: true, seed: 5, absence: null };
+    for (const broken of [undefined, null, {}, "x", 3, [], { ...absence, troops: 4 }])
+      expect(await visited({ absence: broken })).toEqual(adopted);
+    const raided = { ...absence, attacksSuffered: 2 };
+    expect(await visited({ absence: raided })).toEqual({ ...adopted, absence: raided });
+    const { since, lost, raidsWon, raidsLost, escortsFought, lostOther, troops, ...old } = raided;
+    expect(await visited({ absence: old })).toMatchObject({
+      absence: { since, lost, raidsWon, raidsLost, escortsFought, lostOther, troops, ...old },
+    });
+  });
+
   it("un refus « dormant » d'un serveur d'avant RJ-03 : la partie suit le serveur (C-16)", async () => {
     // Le nouveau site exprime une évolution que l'ancien tirage endormait ; un serveur pas encore
     // à jour la refuse. Sa réponse se lit : la partie reprend l'état du serveur, sans panne.
