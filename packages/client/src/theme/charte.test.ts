@@ -152,7 +152,9 @@ describe("la charte dans le code du client (docs/identite/charte.md, partie 13)"
   });
 
   it("le QR code garde une taille lisible en paysage", () => {
-    expect(sheet("ui/FriendQr.css")).toContain("width: min(100%, max(240px, 100dvh - 280px));");
+    expect(sheet("ui/FriendQr.css")).toContain(
+      "width: min(100%, max(clamp(160px, 100dvh - 156px, 240px), 100dvh - 280px));",
+    );
   });
 
   it("sur une ligne de cellule fille, l'anneau du curseur reste sur sa piste", () => {
