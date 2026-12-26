@@ -211,7 +211,8 @@ aussi la vitesse des naissances (ADR 0188) et ce que veut dire chaque signe.
 **Le Spliceosome** (ADR 0197) est la même page, avec deux cellules filles dans l'eau : celle de départ,
 petite et immobile, une flèche au trait en vert-de-gris, et celle qu'elle devient, en grand, qui nage. Sous
 chaque nom, l'étiquette de son niveau ; puis l'attaque et la défense, avant et après, en vert quand elles
-montent. À la place du « +1 », « Lvl max » se choisit et reste choisi : contour et texte à l'accent. La file
+montent. À la place du « +1 », « Lvl max » se choisit et reste choisi : fond levé, texte à l'accent,
+et un trait de 2 px à l'accent au lieu de 1 px, qui se voit sans la couleur. La file
 garde toujours « Annuler ». Des cellules enfermées se disent partout par le pictogramme du Spliceosome et
 leur nombre, en texte secondaire, jamais par le cadenas (G-04).
 
