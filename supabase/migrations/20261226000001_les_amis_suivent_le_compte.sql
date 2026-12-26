@@ -1,4 +1,11 @@
-create or replace function public.transferer (p_de uuid, p_vers uuid) returns boolean
+create function public.porter_la_partie (
+  p_de uuid,
+  p_vers uuid,
+  p_amis integer,
+  p_payes integer,
+  p_coffres integer,
+  p_bonus integer
+) returns boolean
 language plpgsql
 security definer
 set search_path = ''
@@ -9,6 +16,7 @@ declare
   v_neuf boolean;
   v_un uuid;
   v_code public.codes_ami%rowtype;
+  v_recues bigint[];
 begin
   if p_de = p_vers then
     return false;
@@ -80,6 +88,19 @@ begin
     end;
   delete from public.planches where joueur = p_de;
 
+  insert into public.marques_adresse (joueur, jour, marque)
+  select p_vers, m.jour, m.marque
+  from public.marques_adresse m
+  where m.joueur = p_de
+  on conflict do nothing;
+  delete from public.marques_adresse m where m.joueur = p_de;
+  update public.sanctions s
+  set joueur = p_vers
+  where s.joueur = p_de
+    and not exists (
+      select 1 from public.sanctions d where d.joueur = p_vers and d.saison = s.saison
+    );
+
   for v_un in select u.joueur from unnest(array[p_de, p_vers]) u (joueur) order by 1 loop
     perform pg_advisory_xact_lock(27003, hashtext(v_un::text));
   end loop;
@@ -101,20 +122,33 @@ begin
       set comptes = garde.comptes + excluded.comptes,
         payes = case
           when garde.saison_payes is not distinct from excluded.saison_payes then
-            garde.payes + excluded.payes
+            least(garde.payes + excluded.payes, p_payes)
           when coalesce(excluded.saison_payes, 0) > coalesce(garde.saison_payes, 0) then
             excluded.payes
           else garde.payes
         end,
         saison_payes = greatest(garde.saison_payes, excluded.saison_payes),
-        coffres_gagnes = garde.coffres_gagnes + excluded.coffres_gagnes,
+        coffres_gagnes = greatest(
+          garde.coffres_pris + excluded.coffres_pris,
+          garde.coffres_gagnes + excluded.coffres_gagnes
+            - case
+              when garde.saison_payes is not distinct from excluded.saison_payes then
+                coalesce(greatest(garde.payes + excluded.payes - p_payes, 0) * p_coffres, 0)
+              else 0
+            end
+            - case
+              when garde.bonus_gagne_le is not null and excluded.bonus_gagne_le is not null then
+                coalesce(p_bonus, 0)
+              else 0
+            end
+        ),
         coffres_pris = garde.coffres_pris + excluded.coffres_pris,
         bonus_gagne_le = least(garde.bonus_gagne_le, excluded.bonus_gagne_le);
   end if;
 
   delete from public.invitations i where i.invite = p_vers and i.inviteur = p_de;
   update public.invitations i set inviteur = p_vers where i.inviteur = p_de;
-  if v_neuf then
+  if v_neuf and not exists (select 1 from public.invitations i where i.invite = p_vers) then
     update public.invitations i set invite = p_vers
     where i.invite = p_de and i.inviteur <> p_vers;
   end if;
@@ -132,6 +166,28 @@ begin
         and b.petit = least(p_vers, case when a.petit = p_de then a.grand else a.petit end)
         and b.grand = greatest(p_vers, case when a.petit = p_de then a.grand else a.petit end)
     );
+  delete from public.nouvelles_ami n
+  where n.sorte = 'fini'
+    and (n.joueur = p_de or n.autre = p_de)
+    and exists (
+      select 1
+      from public.amities b
+      where b.finie_le is null
+        and b.petit = least(p_vers, case when n.joueur = p_de then n.autre else n.joueur end)
+        and b.grand = greatest(p_vers, case when n.joueur = p_de then n.autre else n.joueur end)
+    );
+  delete from public.nouvelles_ami n
+  where n.sorte = 'arrive'
+    and n.autre = p_de
+    and exists (
+      select 1
+      from public.nouvelles_ami d
+      where d.joueur = n.joueur and d.sorte = 'arrive' and d.autre = p_vers
+    );
+  v_recues := array(
+    select a.numero from public.amities a
+    where a.finie_le is null and (a.petit = p_de or a.grand = p_de)
+  );
   update public.amities a
   set petit = least(p_vers, case when a.petit = p_de then a.grand else a.petit end),
     grand = greatest(p_vers, case when a.petit = p_de then a.grand else a.petit end)
@@ -141,43 +197,49 @@ begin
   where (n.joueur = p_de and n.autre = p_vers) or (n.joueur = p_vers and n.autre = p_de);
   update public.nouvelles_ami n set joueur = p_vers where n.joueur = p_de;
   update public.nouvelles_ami n set autre = p_vers where n.autre = p_de;
+
+  if p_amis is not null then
+    perform public.finir_ami(p_vers, t.numero)
+    from (
+      select a.numero
+      from public.amities a
+      where a.finie_le is null and (a.petit = p_vers or a.grand = p_vers)
+      order by a.numero = any (v_recues), a.numero
+      offset p_amis
+    ) t;
+  end if;
   return true;
 end;
 $$;
 
-create function public.reprendre_partie (p_de uuid, p_vers uuid, p_amis integer) returns boolean
+create or replace function public.transferer (p_de uuid, p_vers uuid) returns boolean
+language sql
+security definer
+set search_path = ''
+as $$
+  select public.porter_la_partie(p_de, p_vers, null, null, null, null);
+$$;
+
+create function public.reprendre_partie (
+  p_de uuid,
+  p_vers uuid,
+  p_amis integer,
+  p_payes integer,
+  p_coffres integer,
+  p_bonus integer
+) returns boolean
 language plpgsql
 security definer
 set search_path = ''
 as $$
-declare
-  v_recues bigint[];
 begin
-  if p_amis is null or p_amis not between 0 and 1000 then
+  if p_amis is null or p_amis not between 0 and 1000
+    or p_payes is null or p_payes not between 1 and 1000
+    or p_coffres is null or p_coffres not between 1 and 100
+    or p_bonus is null or p_bonus not between 1 and 100 then
     raise exception 'reprendre_partie : paramètres hors bornes' using errcode = '22023';
   end if;
-  v_recues := array(
-    select a.numero from public.amities a
-    where a.finie_le is null and (a.petit = p_de or a.grand = p_de)
-  );
-  if not public.transferer(p_de, p_vers) then
-    return false;
-  end if;
-  with en_trop as (
-    update public.amities a
-    set finie_le = now()
-    where a.numero in (
-      select b.numero
-      from public.amities b
-      where b.finie_le is null and (b.petit = p_vers or b.grand = p_vers)
-      order by b.numero = any (v_recues), b.numero
-      offset p_amis
-    )
-    returning case when a.petit = p_vers then a.grand else a.petit end as autre
-  )
-  insert into public.nouvelles_ami (joueur, sorte, autre)
-  select t.autre, 'fini', p_vers from en_trop t;
-  return true;
+  return public.porter_la_partie(p_de, p_vers, p_amis, p_payes, p_coffres, p_bonus);
 end;
 $$;
 
@@ -266,48 +328,16 @@ begin
 end;
 $$;
 
-create function public.compter_tous_les_amis (
-  p_saison bigint,
-  p_palier integer,
-  p_payes integer,
-  p_coffres integer,
-  p_dixieme integer,
-  p_bonus integer
-) returns integer
-language plpgsql
-security definer
-set search_path = ''
-as $$
-declare
-  v_inviteur uuid;
-  v_compte jsonb;
-  v_amis integer := 0;
-begin
-  for v_inviteur in
-    select distinct i.inviteur
-    from public.invitations i
-    where i.compte_le is null
-    order by i.inviteur
-  loop
-    v_compte := public.compter_amis(
-      p_saison, v_inviteur, p_palier, p_payes, p_coffres, p_dixieme, p_bonus
-    );
-    v_amis := v_amis + coalesce((v_compte ->> 'amis')::integer, 0);
-  end loop;
-  return v_amis;
-end;
-$$;
-
 revoke all on function
   public.transferer (uuid, uuid),
-  public.reprendre_partie (uuid, uuid, integer),
+  public.reprendre_partie (uuid, uuid, integer, integer, integer, integer),
   public.compter_amis (bigint, uuid, integer, integer, integer, integer, integer)
 from public, anon, authenticated;
 grant execute on function
   public.transferer (uuid, uuid),
-  public.reprendre_partie (uuid, uuid, integer),
+  public.reprendre_partie (uuid, uuid, integer, integer, integer, integer),
   public.compter_amis (bigint, uuid, integer, integer, integer, integer, integer)
 to service_role;
 revoke all on function
-  public.compter_tous_les_amis (bigint, integer, integer, integer, integer, integer)
+  public.porter_la_partie (uuid, uuid, integer, integer, integer, integer)
 from public, anon, authenticated, service_role;

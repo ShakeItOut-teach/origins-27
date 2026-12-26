@@ -194,6 +194,13 @@ describe("compter les amis arrivés au palier 4", () => {
     expect(await t.gestures()).toContainEqual(noted(totals, 7));
   });
 
+  it("le bonus de deux comptes réunis, sans ami nouveau : seul le dixième est mesuré", async () => {
+    const t = served(0);
+    t.db.answer("compter_amis", () => ({ ...COUNTED, amis: 0, meme_adresse: 0 }));
+    expect((await t.post("etat", { info: INFO })).status).toBe(200);
+    expect(await t.gestures()).toEqual([noted({ friendTenth: 1 }, 7)]);
+  });
+
   it.each(visits)("%s avant le palier 4 ne compte rien", async (_, route, body) => {
     const t = served(0, FRIENDS_TIER - 1);
     expect((await t.post(route, body)).status).toBe(200);

@@ -670,7 +670,14 @@ describe("/reprendre", () => {
       {
         kind: "rpc",
         name: "reprendre_partie",
-        args: { p_de: "anonyme-2", p_vers: "compte-3", p_amis: 30 },
+        args: {
+          p_de: "anonyme-2",
+          p_vers: "compte-3",
+          p_amis: FRIENDS.maxFriends,
+          p_payes: FRIENDS.paidPerSeason,
+          p_coffres: FRIENDS.chestsPerFriend,
+          p_bonus: FRIENDS.bonusChests,
+        },
       },
     ]);
     t.db.answer("reprendre_partie", () => null);

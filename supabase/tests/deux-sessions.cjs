@@ -13,8 +13,10 @@ const MELE = { hote: id(64), invite: id(65) };
 const COFFRES = [PRISE, COMPTE, MELE];
 const DISPARU = { visiteur: id(81), compte: id(82) };
 const PERDU = { visiteur: id(83), ami: id(84), compte: id(85) };
-const TOUS = [DOUBLE, CROISE, AMIS, DEPART, ...COFFRES, DISPARU, PERDU].flatMap((comptes) =>
-  Object.values(comptes),
+const NE = { visiteur: id(86), hote: id(87), compte: id(88) };
+const VENU = { visiteur: id(89), ancien: id(90), dernier: id(91), compte: id(92), venu: id(93) };
+const TOUS = [DOUBLE, CROISE, AMIS, DEPART, ...COFFRES, DISPARU, PERDU, NE, VENU].flatMap(
+  (comptes) => Object.values(comptes),
 );
 const SAISON_AMIS = `(select s.id from public.saisons s where s.debut = '2000-03-01')`;
 
@@ -70,16 +72,23 @@ insert into auth.users (id, is_anonymous) values
   ('${DEPART.reste}', false), ('${DEPART.part}', false),
   ('${DISPARU.visiteur}', true), ('${DISPARU.compte}', false),
   ('${PERDU.visiteur}', true), ('${PERDU.ami}', false), ('${PERDU.compte}', false),
+  ('${NE.visiteur}', true), ('${NE.hote}', false), ('${NE.compte}', false),
+  ('${VENU.visiteur}', true), ('${VENU.ancien}', false), ('${VENU.dernier}', false),
+  ('${VENU.compte}', false), ('${VENU.venu}', true),
   ${COFFRES.flatMap((comptes) => Object.values(comptes))
     .map((un) => `('${un}', true)`)
     .join(", ")};
 insert into public.saisons (debut, graine) values ('2000-03-01', 9);
 insert into public.places (joueur, saison, monde, place)
 values ('${AMIS.hote}', ${SAISON_AMIS}, 1, 0);
-insert into public.codes_ami (joueur, code) values ('${AMIS.hote}', 'DEUX22');
+insert into public.codes_ami (joueur, code) values
+  ('${AMIS.hote}', 'DEUX22'), ('${VENU.visiteur}', 'VENU22');
+insert into public.invitations (invite, inviteur, saison, naissance)
+values ('${NE.visiteur}', '${NE.hote}', ${SAISON_AMIS}, 'ailleurs');
 insert into public.amities (petit, grand) values
   ('${DOUBLE.compte}', '${CROISE.compte}'), ('${DEPART.reste}', '${DEPART.part}'),
-  ('${PERDU.visiteur}', '${PERDU.ami}');
+  ('${PERDU.visiteur}', '${PERDU.ami}'), ('${VENU.visiteur}', '${VENU.ancien}');
+insert into public.amities (petit, grand) values ('${VENU.visiteur}', '${VENU.dernier}');
 do $$
 declare
   la_saison bigint;
@@ -97,6 +106,10 @@ begin
     '{"counters":{"harvests":0}}', null, null);
   perform public.enregistrer('${PERDU.visiteur}', la_saison, 0,
     '{"counters":{"harvests":9}}', null, null);
+  perform public.enregistrer('${NE.visiteur}', la_saison, 0,
+    '{"counters":{"harvests":4}}', null, null);
+  perform public.enregistrer('${VENU.visiteur}', la_saison, 0,
+    '{"counters":{"harvests":5}}', null, null);
   insert into public.places (joueur, saison, monde, place)
   values ('${DOUBLE.visiteur}', la_saison, 98, 41);
   insert into public.fins_de_saison (saison, joueur, monde, place, pris_le)
@@ -140,9 +153,9 @@ const supprimerPendant = (parti, autre) =>
     `${AUTRE_TIENT} ${autre}`,
   );
 
-const arriver = (joueur) => `
+const arriver = (joueur, code = "DEUX22") => `
   select r ->> 'place', r ->> 'naissance' from public.accueillir_joueur(${SAISON_AMIS},
-    '${joueur}', 2, 1, 30, 'DEUX22', array[1], array[2], 300, 4, 30, 1, 10, 10) r;`;
+    '${joueur}', 2, 1, 30, '${code}', array[1], array[2], 300, 4, 30, 1, 10, 10) r;`;
 
 const arriverEnsemble = (un, deux) =>
   ensemble(
@@ -241,6 +254,37 @@ const ESSAIS = {
         (select count(*) from public.invitations i where i.invite = '${AMIS.onglets}'),
         (select count(*) from public.amities a where '${AMIS.onglets}' in (a.petit, a.grand));`);
     attendu(essai, restes, "1|1|1");
+  },
+  "le compte d'arrivée naît par un lien pendant le transfert : la partie suit, son invitation reste":
+    async (essai) => {
+      const rendus = await ensemble(
+        `begin; ${arriver(NE.compte)} ${SIGNAL} ${AUTRE_ATTEND} commit;`,
+        `${AUTRE_TIENT} ${transferer(NE)}`,
+      );
+      attendu(essai, rendus[1], "t");
+      const restes = await sql(`
+        select (select e.etat -> 'counters' ->> 'harvests' from public.etats_joueur e
+            where e.joueur = '${NE.compte}'),
+          (select i.inviteur = '${AMIS.hote}' from public.invitations i
+            where i.invite = '${NE.compte}'),
+          (select count(*) from public.invitations i where i.invite = '${NE.visiteur}');`);
+      attendu(essai, restes, "4|t|0");
+    },
+  "un ami naît par le lien du visiteur pendant la reprise : c'est lui qui passe la borne": async (
+    essai,
+  ) => {
+    const rendus = await ensemble(
+      `begin; ${arriver(VENU.venu, "VENU22")} ${SIGNAL} ${AUTRE_ATTEND} commit;`,
+      `${AUTRE_TIENT}
+      select public.reprendre_partie('${VENU.visiteur}', '${VENU.compte}', 2, 30, 1, 10);`,
+    );
+    attendu(essai, rendus[1], "t");
+    const restes = await sql(`
+      select string_agg(right(a.petit::text, 2) || ' ' || right(a.grand::text, 2), ','
+        order by a.petit, a.grand)
+      from public.amities a
+      where a.finie_le is null and '${VENU.compte}' in (a.petit, a.grand);`);
+    attendu(essai, restes, "90 92,91 92");
   },
   "deux onglets demandent un code ensemble : un seul code, le même": async (essai) => {
     const rendus = await ensemble(

@@ -34,6 +34,9 @@ export async function handleResume(
     p_de: previous.id,
     p_vers: playerId,
     p_amis: FRIENDS.maxFriends,
+    p_payes: FRIENDS.paidPerSeason,
+    p_coffres: FRIENDS.chestsPerFriend,
+    p_bonus: FRIENDS.bonusChests,
   });
   if (error !== null) {
     deps.log(error);
