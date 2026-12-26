@@ -131,7 +131,7 @@ export async function handleCheat(
     return serverError();
   }
   const season = isRecord(found.data) ? found.data.id : null;
-  const { data, error } = await deps.db.rpc("lire_triche_et_sanctions", {
+  const { data, error } = await deps.db.rpc("lire_triche_et_amis", {
     p_joueur: playerId,
     p_saison: season,
     p_aujourdhui: dayOf(now),
@@ -145,7 +145,7 @@ export async function handleCheat(
   if (data === null) return json(403, { error: "gardien" });
   const view = CheatViewSchema.safeParse(data);
   if (!view.success) {
-    deps.log(new Error("lire_triche_et_sanctions : réponse illisible"));
+    deps.log(new Error("lire_triche_et_amis : réponse illisible"));
     return serverError();
   }
   return json(200, view.data);

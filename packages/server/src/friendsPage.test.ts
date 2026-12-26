@@ -197,6 +197,7 @@ describe("/amis : le palier, à l'heure du serveur", () => {
     t.db.answer("donner_code_ami", () => "ABC234");
     t.db.answer("finir_ami", () => true);
     t.db.answer("voir_nouvelles_ami", () => null);
+    t.db.answer("voir_avertissement_ami", () => true);
 
     t.time.now = back - 1;
     expect(await t.post("amis", {})).toEqual(
@@ -204,7 +205,13 @@ describe("/amis : le palier, à l'heure du serveur", () => {
     );
     expect(await t.post("amis", { finir: 4 })).toEqual(done({}));
     expect(await t.post("amis", { vues: 31 })).toEqual(done({}));
-    for (const name of ["donner_code_ami", "finir_ami", "voir_nouvelles_ami"]) {
+    expect(await t.post("amis", { compris: 4 })).toEqual(done({}));
+    for (const name of [
+      "donner_code_ami",
+      "finir_ami",
+      "voir_nouvelles_ami",
+      "voir_avertissement_ami",
+    ]) {
       expect(t.names()).not.toContain(name);
     }
 
@@ -213,6 +220,8 @@ describe("/amis : le palier, à l'heure du serveur", () => {
     expect(reply.body).toMatchObject({ code: "ABC234", friends: [{ id: 4 }] });
     await t.post("amis", { finir: 4 });
     await t.post("amis", { vues: 31 });
+    await t.post("amis", { compris: 4 });
+    expect(t.db.argsOf("voir_avertissement_ami")).toHaveLength(1);
     expect(t.db.argsOf("finir_ami")).toHaveLength(1);
     expect(t.db.argsOf("voir_nouvelles_ami")).toHaveLength(1);
     expect(t.names()).not.toContain("enregistrer");
@@ -346,7 +355,9 @@ describe("/amis : ce qui est refusé", () => {
     [{ finir: 4, vues: 31 }],
     [{ finir: 4, joueur: "joueur-2" }],
     [{ demander: 3 }],
-    [{ compris: 3 }],
+    [{ compris: 0 }],
+    [{ compris: "4" }],
+    [{ compris: 4, finir: 4 }],
   ])("%j : 400, sans toucher à la base", async (body) => {
     const t = setup();
     const reply = await t.post("amis", body);
@@ -359,6 +370,7 @@ describe("/amis : ce qui est refusé", () => {
     ["regarder_code_ami", { regarder: "ABC234" }],
     ["finir_ami", { finir: 4 }],
     ["voir_nouvelles_ami", { vues: 31 }],
+    ["voir_avertissement_ami", { compris: 4 }],
   ])("%s en panne : 500 et le journal", async (name, body) => {
     const t = started();
     t.db.fail(name, { message: "panne" });

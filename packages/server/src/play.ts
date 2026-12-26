@@ -13,6 +13,7 @@ import { freezeFirst } from "./freeze";
 import type { FreezeDeps } from "./freeze";
 import { FRIENDS_TIER, countFriends, friendChestMeasure, noteFriendCount } from "./friendChests";
 import type { CountDeps } from "./friendChests";
+import { friendRaidWarning } from "./friendRaids";
 import { friendCodeOf } from "./friends";
 import { json, STATUS } from "./http";
 import type { GameResponse } from "./http";
@@ -170,9 +171,10 @@ export async function playState(
   if (reply.status === "done") {
     // La marque et la sanction à voir, en même temps : une marque ne fait jamais partir de
     // sanction (seulement un signalement, que le gardien regarde).
-    const [, sanction] = await Promise.all([
+    const [, sanction, friendRaids] = await Promise.all([
       markThenCount(deps, playerId, mark, reply.state.tier),
       pendingSanction(deps, playerId, deps.seasonId),
+      reply.state.tier >= FRIENDS_TIER ? friendRaidWarning(deps, deps.seasonId, playerId) : null,
     ]);
     showCard(deps, playerId, reply.state);
     // Les prochains instants à prévenir sur le téléphone (QV-20) ; rien sans appareil abonné.
@@ -202,7 +204,11 @@ export async function playState(
     });
     // Les gestes faits à l'écran : des totaux par jour et par palier, sans le joueur.
     noteGestures(deps, visit.day, visit.tier, visit.gestures);
-    if (sanction !== null) return json(STATUS[reply.status], { ...reply, sanction });
+    return json(STATUS[reply.status], {
+      ...reply,
+      ...(sanction === null ? {} : { sanction }),
+      ...(friendRaids === null ? {} : { friendRaids }),
+    });
   }
   return json(STATUS[reply.status], reply);
 }

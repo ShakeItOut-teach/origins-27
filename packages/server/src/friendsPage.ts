@@ -12,6 +12,7 @@ import type { FriendsRequest, Portrait } from "@o27/data";
 import { isCount, isRecord, mustCall, unreadable } from "./db";
 import { FRIENDS_TIER, countFriends } from "./friendChests";
 import type { CountDeps } from "./friendChests";
+import { closeRaidWarning } from "./friendRaids";
 import { json, serverError, STATUS } from "./http";
 import type { GameResponse } from "./http";
 import type { Repository } from "./service";
@@ -188,6 +189,10 @@ async function answer(
         p_sortes: [...NEWS_KINDS.keys()],
       });
     }
+    return {};
+  }
+  if ("compris" in request) {
+    if (open) await closeRaidWarning(deps, seasonId, playerId, tier, request.compris);
     return {};
   }
   return open ? openPage(deps, seasonId, playerId, tier) : CLOSED_PAGE;

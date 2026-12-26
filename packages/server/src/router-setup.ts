@@ -86,6 +86,7 @@ function answerTheRest(db: FakeDb, worlds: ReadonlyMap<string, number>): void {
   db.answer("purger_nouvelles_ami", () => 0);
   db.answer("sanction_a_voir", () => null);
   db.answer("compter_amis", () => null);
+  db.answer("avertissements_ami", () => null);
   db.answer("prendre_lot_a_figer", () => null);
   db.answer("ecrire_lot_fige", () => 0);
   // Le pas de la clôture (R-139, tâche A4) : rien à compter tant que le test ne le dit pas.

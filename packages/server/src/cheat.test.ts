@@ -5,7 +5,7 @@
 import { describe, expect, it } from "vitest";
 import { JSON_HEADERS, NOW, setup } from "./router-setup";
 
-const MESURES = { ecartes: 0, juges: 0, avertissements: 0, parLeJeu: 0, vues: 0 };
+const MESURES = { ecartes: 0, juges: 0, avertissements: 0, parLeJeu: 0, vues: 0, amisPilles: 0 };
 const COMPTE = {
   numero: 41,
   nom: "Amibe",
@@ -19,6 +19,7 @@ const COMPTE = {
   pris: 15,
   subi: 0,
   tricheurPossible: true,
+  ami: false,
 };
 const SANCTION = {
   id: 3,
@@ -53,7 +54,7 @@ const JUGER = {
 
 function cheat(guardian: boolean, view: unknown = VUE, judged: unknown = "ok") {
   const t = setup();
-  t.db.answer("lire_triche_et_sanctions", () => (guardian ? view : null));
+  t.db.answer("lire_triche_et_amis", () => (guardian ? view : null));
   t.db.answer("ecarter_signalement", () => (guardian ? true : null));
   t.db.answer("juger_signalement", () => (guardian ? judged : null));
   return t;
@@ -64,15 +65,15 @@ describe("/triche", () => {
     const t = cheat(false);
     const reply = await t.post("triche", {});
     expect(reply).toEqual({ status: 403, headers: JSON_HEADERS, body: { error: "gardien" } });
-    expect(t.db.argsOf("lire_triche_et_sanctions")).toEqual([READ]);
+    expect(t.db.argsOf("lire_triche_et_amis")).toEqual([READ]);
   });
 
   it("un gardien : 200, les signalements de la saison et ses marques du jour", async () => {
     const t = cheat(true);
     const reply = await t.post("triche");
     expect(reply).toEqual({ status: 200, headers: JSON_HEADERS, body: VUE });
-    expect(t.names()).toEqual(["getUser", "prendre_jeton", "saisons", "lire_triche_et_sanctions"]);
-    expect(t.db.argsOf("lire_triche_et_sanctions")).toEqual([READ]);
+    expect(t.names()).toEqual(["getUser", "prendre_jeton", "saisons", "lire_triche_et_amis"]);
+    expect(t.db.argsOf("lire_triche_et_amis")).toEqual([READ]);
   });
 
   it("« Pas de triche » : le signalement est écarté, puis la liste est relue", async () => {
@@ -84,16 +85,14 @@ describe("/triche", () => {
       { p_joueur: "joueur-1", p_signalement: 7 },
     ]);
     const names = t.names();
-    expect(names.indexOf("ecarter_signalement")).toBeLessThan(
-      names.indexOf("lire_triche_et_sanctions"),
-    );
+    expect(names.indexOf("ecarter_signalement")).toBeLessThan(names.indexOf("lire_triche_et_amis"));
   });
 
   it("un compte ordinaire ne peut rien écarter : 403, et rien n'est lu", async () => {
     const t = cheat(false);
     const reply = await t.post("triche", { ecarter: 7 });
     expect(reply).toEqual({ status: 403, headers: JSON_HEADERS, body: { error: "gardien" } });
-    expect(t.names()).not.toContain("lire_triche_et_sanctions");
+    expect(t.names()).not.toContain("lire_triche_et_amis");
   });
 
   it("« Triche » : le signalement est jugé compte par compte, à 20 % d'écart, puis relu", async () => {
@@ -104,9 +103,7 @@ describe("/triche", () => {
       { p_joueur: "joueur-1", p_signalement: 7, p_choix: JUGER.comptes, p_ecart: 20 },
     ]);
     const names = t.names();
-    expect(names.indexOf("juger_signalement")).toBeLessThan(
-      names.indexOf("lire_triche_et_sanctions"),
-    );
+    expect(names.indexOf("juger_signalement")).toBeLessThan(names.indexOf("lire_triche_et_amis"));
   });
 
   it("« Triche » rejoué sur un signalement déjà décidé : rien ne change, la liste est relue", async () => {
@@ -119,14 +116,14 @@ describe("/triche", () => {
     const t = cheat(true, VUE, "choix");
     const reply = await t.post("triche", { juger: JUGER });
     expect(reply).toEqual({ status: 400, headers: JSON_HEADERS, body: { status: "invalid" } });
-    expect(t.names()).not.toContain("lire_triche_et_sanctions");
+    expect(t.names()).not.toContain("lire_triche_et_amis");
   });
 
   it("un compte ordinaire ne peut rien juger : 403, et rien n'est lu", async () => {
     const t = cheat(false);
     const reply = await t.post("triche", { juger: JUGER });
     expect(reply).toEqual({ status: 403, headers: JSON_HEADERS, body: { error: "gardien" } });
-    expect(t.names()).not.toContain("lire_triche_et_sanctions");
+    expect(t.names()).not.toContain("lire_triche_et_amis");
   });
 
   it("une erreur de la base en jugeant : 500, journalisée, rien n'est relu", async () => {
@@ -134,7 +131,7 @@ describe("/triche", () => {
     t.db.fail("juger_signalement", { message: "juger" });
     expect((await t.post("triche", { juger: JUGER })).status).toBe(500);
     expect(t.logs).toEqual([{ message: "juger" }]);
-    expect(t.names()).not.toContain("lire_triche_et_sanctions");
+    expect(t.names()).not.toContain("lire_triche_et_amis");
   });
 
   it("« Triche » avec un choix que le schéma refuse : la même réponse que la base, sans elle", async () => {
@@ -186,12 +183,12 @@ describe("/triche", () => {
 
   it("une erreur de la base : 500 { error: server }, journalisée", async () => {
     const t = cheat(true);
-    t.db.fail("lire_triche_et_sanctions", { message: "triche" });
+    t.db.fail("lire_triche_et_amis", { message: "triche" });
     expect((await t.post("triche")).status).toBe(500);
     const u = cheat(true);
     u.db.fail("ecarter_signalement", { message: "triche" });
     expect((await u.post("triche", { ecarter: 7 })).status).toBe(500);
-    expect(u.names()).not.toContain("lire_triche_et_sanctions");
+    expect(u.names()).not.toContain("lire_triche_et_amis");
     expect([...t.logs, ...u.logs]).toHaveLength(2);
   });
 
@@ -202,13 +199,13 @@ describe("/triche", () => {
     const reply = await t.post("triche");
     expect(reply).toEqual({ status: 500, headers: JSON_HEADERS, body: { error: "server" } });
     expect(t.logs).toEqual([failure]);
-    expect(t.names()).not.toContain("lire_triche_et_sanctions");
+    expect(t.names()).not.toContain("lire_triche_et_amis");
   });
 
   it("sans saison : la liste est lue quand même, pour la saison nulle", async () => {
     const t = cheat(true, VIDE);
     t.noSeason();
     expect((await t.post("triche")).status).toBe(200);
-    expect(t.db.argsOf("lire_triche_et_sanctions")).toEqual([{ ...READ, p_saison: null }]);
+    expect(t.db.argsOf("lire_triche_et_amis")).toEqual([{ ...READ, p_saison: null }]);
   });
 });
