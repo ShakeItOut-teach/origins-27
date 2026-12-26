@@ -199,4 +199,6 @@ function principal() {
   console.log("Règles : rien d'enfreint.");
 }
 
-principal();
+if (require.main === module) principal();
+
+module.exports = { ecartsSansDette };

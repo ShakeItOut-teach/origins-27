@@ -1,6 +1,6 @@
 const fs = require("node:fs");
 const path = require("node:path");
-const { REMPLACEE, lireDecisions, numerosDans } = require("./controles/decisions.cjs");
+const { lireDecisions } = require("./controles/decisions.cjs");
 
 const DOSSIER = "docs/adr";
 
@@ -8,38 +8,51 @@ const simplifier = (texte) =>
   texte
     .normalize("NFD")
     .replace(/\p{Diacritic}/gu, "")
-    .toLowerCase();
+    .toLowerCase()
+    .replaceAll("œ", "oe")
+    .replaceAll("’", "'");
 
 function lire(fichiers) {
   const textes = new Map(fichiers.map((f) => [f.chemin, f.texte]));
   const lues = lireDecisions(fichiers);
+  const connus = new Set(lues.map((d) => d.numero));
   return lues.map((d) => {
     const texte = textes.get(d.chemin);
-    const suites = new Set([
-      ...lues.filter((autre) => autre.changees.includes(d.numero)).map((autre) => autre.numero),
-      ...d.phrases.filter((p) => REMPLACEE.test(p)).flatMap(numerosDans),
-    ]);
+    const annoncees = lues.filter((autre) => autre.changees.includes(d.numero));
+    const suites = new Set([...annoncees.map((autre) => autre.numero), ...d.changeePar]);
+    const remplaceePar = d.remplaceePar.filter((n) => connus.has(n)).sort();
     return {
       ...d,
       titre: /^# (?:ADR \d{4} — )?(.*)$/m.exec(texte)?.[1] ?? d.chemin,
-      suites: [...suites].filter((n) => n > d.numero && lues.some((a) => a.numero === n)).sort(),
-      entiere: d.phrases.some((p) => /^Remplacée? par l'ADR \d{4}/.test(p)),
+      remplaceePar,
+      changeePar: [...suites].filter((n) => connus.has(n) && !remplaceePar.includes(n)).sort(),
       texte,
     };
   });
 }
 
-function ligne({ numero, date, titre, suites, entiere }) {
+function ligne({ numero, date, titre, remplaceePar, changeePar }) {
+  const marques = [
+    ["REMPLACÉE", remplaceePar],
+    ["changée", changeePar],
+  ]
+    .filter(([, numeros]) => numeros.length > 0)
+    .map(([mot, numeros]) => `${mot} par ${numeros.join(", ")}`);
   const debut = `${numero}  ${date}  ${titre}`;
-  if (suites.length === 0) return debut;
-  return `${debut}  [${entiere ? "REMPLACÉE" : "changée"} par ${suites.join(", ")}]`;
+  return marques.length === 0 ? debut : `${debut}  [${marques.join(" ; ")}]`;
 }
 
 function chercher(decisions, mots) {
-  const voulus = mots.map(simplifier);
+  const voulus = mots.map(
+    (mot) =>
+      new RegExp(
+        `(?<![\\p{L}\\p{N}])${simplifier(mot).replace(/[\\^$.*+?()[\]{}|]/g, "\\$&")}`,
+        "u",
+      ),
+  );
   const contient = (texte) => {
     const simple = simplifier(texte);
-    return voulus.every((mot) => simple.includes(mot));
+    return voulus.every((motif) => motif.test(simple));
   };
   const titres = decisions.filter((d) => contient(d.titre));
   const textes = decisions.filter((d) => !titres.includes(d) && contient(d.texte));
