@@ -1,4 +1,5 @@
-import { BALANCE } from "@o27/data";
+import { advance } from "@o27/core";
+import { BALANCE, UNDO } from "@o27/data";
 import type { Order } from "@o27/data";
 import { createElement } from "react";
 import type { ComponentProps } from "react";
@@ -145,8 +146,10 @@ describe("la file des transformations", () => {
     );
 
   it("« Annuler » marque juste son mot, une minute ou une heure après", () => {
-    for (const now of [state, { ...state, undo: null, now: state.now + 1 }])
-      expect(button(queue(now), "undo-splicing")).toMatch(/>Annuler<\/button>$/);
+    for (const after of [0, UNDO.seconds * 1000 + 1, 3_600_000]) {
+      const later = advance(state, state.now + after).state;
+      expect(button(queue(later), "undo-splicing"), String(after)).toMatch(/>Annuler<\/button>$/);
+    }
   });
 
   it("ni la page ni son aide ne parlent de la moitié rendue", () => {

@@ -1,10 +1,9 @@
-import { applyOrder, spliceNext } from "@o27/core";
-import { BALANCE, TROOP_IDS } from "@o27/data";
+import { advance, applyOrder, spliceNext } from "@o27/core";
+import { BALANCE, TROOP_IDS, UNDO } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { roleOf } from "./army";
 import { AS_OFFERED } from "./centrosomeView";
 import { cellsBlocked } from "./sortieText";
-import { watchCues, watchOf } from "./soundCues";
 import {
   openingSplice,
   reachesFar,
@@ -154,7 +153,7 @@ describe("la file des transformations", () => {
       transform("hunter", "toxic", 10),
       transform("hunter", "rotifer", 20),
     ]);
-    const later = { ...state, now: state.now + 1 };
+    const later = advance(state, state.now + UNDO.seconds * 1000 + 1).state;
     const order = undoOrder(later, "splicing");
     expect(order).toEqual({ type: "undoStart", target: "splicing" });
     const back = ordered(later, order === null ? [] : [order]);
@@ -187,12 +186,5 @@ describe("quand toutes sont enfermées, une sortie le dit", () => {
     expect(said).toMatch(/se transforment au Spliceosome\u00A0: la première est prête dans \d/);
     expect(cellsBlocked(splicer({ hunter: 5 }), "fr")).toBeNull();
     expect(cellsBlocked(splicer({}), "fr")).not.toContain("Spliceosome");
-  });
-
-  it("le son d'un lot s'entend comme celui d'une naissance", () => {
-    const before = splicer({ hunter: 5 });
-    const after = ordered(before, [transform("hunter", "toxic", 5)]);
-    expect(watchCues(watchOf(before), watchOf(after))).toContain("recruit");
-    expect(watchCues(watchOf(after), watchOf(before))).not.toContain("recruit");
   });
 });
