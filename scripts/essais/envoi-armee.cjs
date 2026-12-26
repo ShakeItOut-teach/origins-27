@@ -113,7 +113,7 @@ const FEED = reach(`
 
 const RIVAL = `document.querySelector('${target("rival")}')?.dataset.id`;
 
-const human = (id, { banner = null, spied = false, sent = false, defense = 1840 }) =>
+const human = (id, { banner = null, spied = false, sent = false, defense = 1840, shield = 0 }) =>
   reach(`
   const id = ${JSON.stringify(id)};
   const most = 9_000;
@@ -121,7 +121,8 @@ const human = (id, { banner = null, spied = false, sent = false, defense = 1840 
     ...{ slot: Number(id.slice(2)), name: "Cyclotella benthica", hue: 200, tier: 9, zone: 2 },
     scores: { power: most, cell: most, troops: most, loot: 0, defense: most, duel: 0 },
     ...{ week: 0, contest: 0, seenAt: now, family: null, banner: ${JSON.stringify(banner)} },
-    ...{ given: 0, shield: 0 },
+    given: 0,
+    shield: ${shield === 0 ? "0" : `now + ${String(shield)}`},
     portrait: { figure: "cell", water: "night", outline: "membrane" },
   };
   const intel = {
@@ -240,6 +241,40 @@ const ringApart = `(() => {
 })()`;
 
 const dockTop = `Math.round(document.querySelector('${byId("send-dock")}').getBoundingClientRect().top)`;
+
+const spyFree = all(
+  `document.querySelector('${byId("rival-spy")}').disabled === false`,
+  `document.querySelector('${byId("rival-raid")}').disabled`,
+);
+const besideSpy = `(() => {
+  const box = (id) => document.querySelector('[data-testid="' + id + '"]').getBoundingClientRect();
+  const [said, spy, raid] = ["rival-status", "rival-spy", "rival-raid"].map(box);
+  return said.left >= spy.right && said.left === raid.left && said.bottom <= raid.top
+    && Math.abs(spy.top - raid.top) < 1;
+})()`;
+const saysWhy = (words) =>
+  `(${textOf("rival-status")})?.includes(${JSON.stringify(words)}) === true`;
+
+const sendOut = (trips) => async (page) => {
+  for (const [kind, index, part] of trips) {
+    await touch(page, target(kind), index);
+    await touch(page, byId(part));
+    await touch(page, byId("prey-send"));
+    await sleep(600);
+  }
+};
+const ALL_OUT = sendOut([["prey", 0, "party-all"]]);
+const THREE_OUT = sendOut([
+  ["prey", 0, "party-third"],
+  ["prey", 1, "party-third"],
+  ["prey", 2, "party-third"],
+]);
+const spied = async (page) => {
+  await touch(page, byId("rival-spy"));
+  return (await page.evaluate(inSheet(byId("rival-report"))))
+    ? []
+    : ["l'espionnage n'est pas parti"];
+};
 
 async function oneLess(page) {
   await touch(page, byId("forecast-just"));
@@ -444,6 +479,63 @@ const SCENES = [
     seen: all(shown("rival-status"), `document.querySelector('${byId("rival-spy")}').disabled`),
   },
   {
+    name: "rival-tout-dehors",
+    kind: "rival",
+    troops: SMALL,
+    change: LATER,
+    before: ALL_OUT,
+    seen: all(spyFree, besideSpy, saysWhy("en route")),
+    after: spied,
+  },
+  {
+    name: "rival-trois-marches",
+    kind: "rival",
+    troops: SMALL,
+    change: LATER,
+    before: THREE_OUT,
+    seen: all(spyFree, besideSpy, saysWhy("marches")),
+    after: spied,
+  },
+  {
+    name: "rival-sans-energie",
+    kind: "rival",
+    troops: SMALL,
+    change: `${LATER} state.energy = 0;`,
+    seen: all(spyFree, besideSpy, saysWhy("énergie")),
+  },
+  {
+    name: "rival-tout-dehors-sans-sonde",
+    kind: "rival",
+    troops: SMALL,
+    change: onDay(17, 0),
+    before: ALL_OUT,
+    seen: all(`document.querySelector('${byId("rival-spy")}').disabled`, besideSpy),
+  },
+  {
+    name: "rival-parti",
+    kind: "rival",
+    troops: SMALL,
+    change: LATER,
+    before: async (page) => {
+      await touch(page, target("rival"));
+      await touch(page, byId("party-all"));
+      await touch(page, byId("rival-raid"));
+      await sleep(600);
+    },
+    seen: all(
+      hidden("rival-raid"),
+      `document.querySelector('${byId("rival-spy")}').disabled === false`,
+    ),
+    after: spied,
+  },
+  {
+    name: "humain-protege",
+    troops: SMALL,
+    change: LATER,
+    open: openHuman({ shield: 7_500_000 }),
+    seen: all(shown("rival-human"), spyFree, besideSpy, saysWhy("À l’abri")),
+  },
+  {
     name: "rival-espionne-bas",
     open: openFromTable,
     troops: { hunter: 600, swift: 80 },
@@ -602,6 +694,15 @@ const SCENES = [
     troops: SMALL,
     lang: "en",
     act: (page) => touch(page, byId("party-third")),
+  },
+  {
+    name: "anglais-trois-marches",
+    seen: all(spyFree, besideSpy, saysWhy("marches")),
+    kind: "rival",
+    troops: SMALL,
+    change: LATER,
+    before: THREE_OUT,
+    lang: "en",
   },
   {
     name: "anglais-rival",

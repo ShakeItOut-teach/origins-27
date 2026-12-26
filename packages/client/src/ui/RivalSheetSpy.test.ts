@@ -1,4 +1,4 @@
-import { partyOf } from "@o27/core";
+import { applyOrder, partyOf } from "@o27/core";
 import type { HumanIntel, PlayerState, Rival } from "@o27/core";
 import type { Order } from "@o27/data";
 import type * as React from "react";
@@ -10,6 +10,7 @@ import { countGesturesOn, pendingGestures } from "../game/gestures";
 import { mountLive } from "../game/liveHooks.fixture";
 import { allied, neighbour, withHuman } from "../game/neighbours.fixture";
 import { notEnoughText } from "../game/sendText";
+import { PREYS, at, sent } from "../game/sorties.fixture";
 import type { PartyPick } from "../game/useParty";
 import { walk } from "./heldHooks.fixture";
 import { RivalSheet } from "./RivalSheet";
@@ -128,6 +129,26 @@ describe("toucher « Espionner »", () => {
     expect(page.top()).toContain(FAILED);
     page.give(report(true));
     expect(page.top()).not.toContain(FAILED);
+  });
+
+  it("trois marches en cours et plus une cellule fille : l'ordre part, le moteur l'accepte", () => {
+    const ready = { ...state, troops: partyOf({ hunter: 60 }) };
+    const party = partyOf({ hunter: 20 });
+    const full = [0, 1, 2].reduce(
+      (one, index) => sent(one, { type: "sendHunt", prey: at(PREYS, index), party }),
+      ready,
+    );
+    expect(full.troops).toEqual(partyOf());
+    let spied: PlayerState | null = null;
+    const page = open((order) => {
+      const result = applyOrder(full, order, full.now);
+      if (result.ok) spied = result.state;
+      return result.ok;
+    });
+    page.give(full);
+    expect(page.dock()).toMatch(/disabled=""[^>]*data-testid="rival-raid"/);
+    page.touch();
+    expect(spied).toMatchObject({ spies: 1, sorties: full.sorties });
   });
 
   it("contre un vrai joueur, un espionnage déjoué laisse « Juste assez » éteint et mène aux Récepteurs", () => {

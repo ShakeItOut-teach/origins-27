@@ -83,9 +83,10 @@ va au plus grand (`ui/DonationSlider.tsx`, les dons, ADR 0203).
 proie, un rival ou un renfort. En tête, l'image, le nom et une ligne de chiffres ; puis « Tout »,
 « 1/3 » et « Juste assez », celui du groupe montré au filet et au texte à l'accent sur le fond levé ;
 puis une ligne par cellule fille, éteinte à zéro, qui défile. En bas, fixe : le verdict, la jauge et
-le bouton principal, qui dit combien partent. Sur la jauge, un seul chiffre est un repère blanc (la
-garde exacte, ou la défense qu'a lue l'espion chez un autre joueur, qui laisse le verdict incertain) ;
-une garde estimée est une plage hachurée entre deux repères.
+le bouton principal, qui dit combien partent. Empêché, la raison en corail prend la place du verdict,
+dans la seule colonne de ce bouton, jamais au-dessus d'« Espionner » (ADR 0220). Sur la jauge, un seul
+chiffre est un repère blanc (la garde exacte, ou la défense qu'a lue l'espion chez un autre joueur, qui
+laisse le verdict incertain) ; une garde estimée est une plage hachurée entre deux repères.
 
 ## La lame
 
