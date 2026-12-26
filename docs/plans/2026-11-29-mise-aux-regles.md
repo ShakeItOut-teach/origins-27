@@ -443,7 +443,11 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
   après deux échecs ; badge d'envoi toujours visible ; test avec un `Remote` qui rejette.
   Suite de R-10 : un refus pour trop de demandes (429) suit la même attente croissante, et la
   discussion n'affiche plus son message `chat.tooMany` (« Trop de messages d’un coup : attendez
-  une minute. ») quand c'est une simple lecture qui est limitée.
+  une minute. ») quand c'est une simple lecture qui est limitée. Exception : le 429 de la
+  création d'un compte garde ses 15 s fixes (ADR 0218, décision 3).
+- **Fait le 27/12/2026 (ADR 0218) :** la panne à la première visite se dit, avec « Recharger » ;
+  la visite repart au retour du réseau. Restent l'attente croissante, `getStatus()`, l'écran
+  avant la première réponse et le badge d'envoi.
 - **Attend :** rien
 - **Écarts couverts :** écrans n° 2, 18 ; socle n° 4
 
@@ -1397,7 +1401,9 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
   Une réponse ancienne peut remplacer un état plus récent (`store.ts:143-150`). Rien ne relit
   l'état au retour de l'onglet (`store.ts:228-250`). Le 11/12/2026, l'ADR 0094 fait relire
   l'état au retour de la page (`client/game/pageVisibility.ts`, testé dans
-  `store-return.test.ts`) : ce point est fait ; le délai maximal et l'ordre des réponses restent.
+  `store-return.test.ts`) : ce point est fait. Le 27/12/2026, l'ADR 0218 coupe chaque appel de
+  `api.ts` après dix secondes, échange du lien compris (`client/game/callTime.test.ts`) : ce point
+  est fait aussi ; l'ordre des réponses et le verrou entre onglets restent.
 - **Terminé quand :** tests « requête muette abandonnée », « réponse lente puis rapide »,
   « `visibilitychange` relit l'état ». Suite de R-01 : le verrou entre onglets de
   `client/game/session.ts` a lui aussi une durée maximale, avec son test. Suites de R-02 :
