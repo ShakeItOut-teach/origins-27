@@ -109,6 +109,12 @@ describe("la rangée des héros (conseil 62)", () => {
     expect(ids(band({ defense: null }))).toEqual([]);
   });
 
+  it("à la souris, une rangée courte ne s'étire pas à côté d'une longue", () => {
+    const [, mouse = ""] = readSheet("../ui/HeroStrip.css").split("@media (hover: hover)");
+    expect(mouse).toContain("flex-wrap: wrap");
+    expect(mouse).toContain("align-content: flex-start");
+  });
+
   it("chaque médaillon fait au moins 44 px pour le doigt (G-48)", () => {
     const rule = ruleOf(readSheet("../ui/HeroStrip.css"), ".hero-strip-one");
     expect(rule).toContain("max(56px, 22%)");

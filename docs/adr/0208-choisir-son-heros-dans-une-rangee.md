@@ -52,7 +52,7 @@ ligne du héros, dans l'envoi, ne se touchait pas. Des planches lui ont été mo
 8. **Un héros pas encore trouvé n'est pas dans la rangée** : il n'ajoute rien et ne se choisit pas. Il reste
    flouté sous son cadenas dans la collection. Choix de Claude, à confirmer.
 9. **Au doigt**, la rangée glisse de côté : celui qui mène s'y montre en entier, et un médaillon coupé au bord
-   dit qu'il y en a d'autres. À la souris, elle passe à la ligne : tous se voient, sans barre à tirer.
+   dit qu'il y en a d'autres. À la souris, elle passe à la ligne : tous se voient, sans barre à tirer, et les lignes des deux places restent en face.
 10. **Sur la carte, choisir le héros laisse la fiche ouverte.** Tout ordre accepté la fermait ; l'essai du
     navigateur l'a montré. Seul le départ la ferme.
 

@@ -92,6 +92,20 @@ const LAYOUT = `(() => {
     .filter((e) => box(e).width < 44 || box(e).height < 44).length;
   const cut = [...document.querySelectorAll(".hero-strip-value")]
     .filter((e) => box(e).width > box(e.parentElement).width).length;
+  const tall = [...document.querySelectorAll(".hero-strip-one")].map((e) => Math.round(box(e).height));
+  const uneven = tall.length > 0 && Math.max(...tall) - Math.min(...tall) > 1;
+  const stretched = [...document.querySelectorAll("body *")].filter((e) => {
+    const style = getComputedStyle(e);
+    if (!style.display.endsWith("flex") || style.flexWrap !== "wrap") return false;
+    const last = e.lastElementChild;
+    if (last === null || box(last).top < box(e.firstElementChild).bottom) return false;
+    const before = box(last).top;
+    const kept = e.style.alignContent;
+    e.style.alignContent = "flex-start";
+    const moved = Math.abs(box(last).top - before) > 1;
+    e.style.alignContent = kept;
+    return moved;
+  }).map((e) => e.className);
   const hint = matchMedia("(pointer: fine)").matches ? [] : [...document.querySelectorAll(".hero-strip")]
     .filter((row) => row.scrollWidth > row.clientWidth + 1)
     .filter((row) => ![...row.children].some((one) => {
@@ -103,7 +117,7 @@ const LAYOUT = `(() => {
     return e === null ? null : Math.round(box(e).top);
   };
   return {
-    small, cut, hint: hint.length,
+    small, cut, uneven, stretched, hint: hint.length,
     sideways: document.documentElement.scrollWidth > innerWidth,
     tops: { sheet: at("prey-sheet"), rows: at("party-rows"), dock: at("send-dock") },
   };
@@ -119,10 +133,12 @@ async function seenOrder(page, slot) {
     .map((e) => e.dataset.testid.slice(${String(`strip-${slot}-`.length)}))`);
 }
 
-function layoutProblems({ small, cut, hint, sideways }) {
+function layoutProblems({ small, cut, uneven, stretched, hint, sideways }) {
   return [
     ...(small > 0 ? [`${String(small)} médaillons sous 44 px`] : []),
     ...(cut > 0 ? [`${String(cut)} forces plus larges que leur médaillon`] : []),
+    ...(uneven ? ["une rangée s'étire : ses lignes ne suivent plus l'autre"] : []),
+    ...stretched.map((name) => `${name} : ses lignes s'écartent`),
     ...(hint > 0 ? ["rien ne montre que la rangée continue"] : []),
     ...(sideways ? ["la page dépasse en largeur"] : []),
   ];
@@ -240,6 +256,7 @@ const SCENES = [
   { name: "parti", state: {}, act: away },
   { name: "rival", state: {}, act: rival },
   { name: "symbiosome", state: {}, act: home("symbiosome", under) },
+  { name: "souris", mouse: true, state: {}, act: home("souris", only(true, true)) },
   {
     name: "libre",
     state: { offense: null, defense: null },
@@ -259,7 +276,7 @@ async function main() {
     const browser = await open(PORT);
     for (const scene of SCENES) {
       if (ONLY !== null && !ONLY.split(",").includes(scene.name)) continue;
-      const mobile = size.width < 600;
+      const mobile = size.width < 600 && scene.mouse !== true;
       const page = await browser.page({ ...size, mobile });
       await page.call("Emulation.setTouchEmulationEnabled", { enabled: mobile, maxTouchPoints: 5 });
       const run = async () => {
