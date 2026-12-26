@@ -13,7 +13,7 @@ export { earnHeroChests, nucleusHeroChests, openHeroChests, taskHeroChests } fro
 export { FIGHT_FOES, amberOf, experienceOf } from "./experience";
 export type { FightExperience, FightFoe } from "./experience";
 export { experienceNeeded } from "./hero-growth";
-export { starUpCost } from "./hero-stars";
+export { payableStars, starUpCost, starsInOrder } from "./hero-stars";
 export type { StarCost } from "./hero-stars";
 export { heroArmyHundredths, heroArmyPercent, heroSlotBonusIn } from "./stats";
 export type { Heroes, OwnedHero } from "./types";

@@ -1,4 +1,4 @@
-import { HEROES } from "@o27/data";
+import { HEROES, HERO_IDS } from "@o27/data";
 import type { HeroId } from "@o27/data";
 import { heroCellsNeeded } from "./heroes";
 import type { Heroes, OrderErrorCode, OwnedHero, PlayerState, Step } from "./types";
@@ -30,6 +30,39 @@ export function starPlan(
   if (cost === null) return { error: "maxStars" };
   if (heroes.cells[hero] < cost.cells) return { error: "noCells" };
   return heroes.amber < cost.amber ? { error: "insufficient" } : { owned, cost };
+}
+
+export function payableStars(heroes: Heroes): number {
+  const prices = HERO_IDS.flatMap((hero) => {
+    const owned = heroes.owned[hero];
+    if (owned === undefined) return [];
+    const lots = Math.floor(heroes.cells[hero] / heroCellsNeeded(hero));
+    const missing = HEROES.maxStars - owned.stars;
+    return Array.from({ length: Math.max(0, Math.min(lots, missing)) }, (_, done) => {
+      const next = { ...owned, stars: owned.stars + done };
+      return starUpCost(hero, next)?.amber ?? Infinity;
+    });
+  }).sort((a, b) => a - b);
+  let left = heroes.amber;
+  let stars = 0;
+  for (const price of prices) {
+    if (price > left) break;
+    left -= price;
+    stars += 1;
+  }
+  return stars;
+}
+
+export function starsInOrder(heroes: Heroes): readonly HeroId[] {
+  return HERO_IDS.flatMap((hero) => {
+    const owned = heroes.owned[hero];
+    const cost = owned === undefined ? null : starUpCost(hero, owned);
+    if (cost === null) return [];
+    const near = Math.min(1, heroes.cells[hero] / cost.cells);
+    return [{ hero, near: near + Math.min(1, heroes.amber / cost.amber), amber: cost.amber }];
+  })
+    .sort((a, b) => b.near - a.near || a.amber - b.amber)
+    .map(({ hero }) => hero);
 }
 
 export function starUpHero(
