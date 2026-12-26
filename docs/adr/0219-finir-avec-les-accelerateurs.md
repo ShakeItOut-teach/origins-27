@@ -1,11 +1,11 @@
 # ADR 0219 — « Finir » avec les accélérateurs, dépensés au temps utile
 
 Date : 2026-12-27 · État : proposée ; ce que le propriétaire a dit est cité entre guillemets, le reste est marqué « choix de Claude, à
-confirmer ». **Un choix du propriétaire est attendu avant la mise en ligne** : voir « En attente du propriétaire ». Branche
-`finir-avec-accelerateurs`, partie de `prochaine-version`.
+confirmer ». Branche `finir-avec-accelerateurs`, partie de `prochaine-version`.
 
-Change en partie l'ADR 0139 : un coffre donne toujours des heures, mais une heure entamée ne se perd plus. Suit l'ADR 0082 (la minute
-d'« Annuler ») et l'ADR 0118 (les gestes comptés).
+Change en partie l'ADR 0139 : un coffre donne toujours des heures, mais une heure entamée ne se perd plus. Change en partie l'ADR 0145 : trois
+contrôles du grand pilleur se jugent en médiane, avec les mêmes limites. Suit l'ADR 0082 (la minute d'« Annuler ») et l'ADR 0062 (les gestes
+comptés).
 
 **La sauvegarde passe de la version 44 à la 45** (B-20, C-16). Pas de migration de la base, aucun chiffre d'équilibre changé, aucune règle du
 livre changée, aucune dépendance.
@@ -69,7 +69,7 @@ Le même jour, sur la première forme proposée, qui aurait dépensé des heures
 
 ### La mesure (C-17)
 
-12. Trois compteurs par palier, sans nom de joueur, dans la table des gestes (ADR 0118), écrits par le serveur à chaque ordre accepté :
+12. Trois compteurs par palier, sans nom de joueur, dans la table des gestes (ADR 0062), écrits par le serveur à chaque ordre accepté :
     `boostHour`, `boostFinish` et `boostAll`. On lira si « Finir » remplace les touchers répétés, et combien de joueurs manquent d'accélérateurs.
 
 ## Choix de Claude, à confirmer
@@ -81,10 +81,9 @@ Le même jour, sur la première forme proposée, qui aurait dépensé des heures
 - Le temps ne s'écrit pas à côté de « Finir » sur la fiche ni sur la page d'une évolution : il y est déjà, juste au-dessus. Le stock ne le montre
   nulle part, il l'écrit donc dans son bouton.
 
-## En attente du propriétaire
+## Le grand pilleur jugé sur plusieurs parties d'essai
 
-**Trois contrôles de `packages/bots/src/human.test.ts` sont rouges**, tous sur le grand pilleur du monde 27 (graine 7). Aucun seuil, aucun chiffre
-et aucun robot n'a été changé pour les faire passer.
+Après ce changement, **trois contrôles de `packages/bots/src/human.test.ts` étaient rouges**, tous sur le grand pilleur du monde 27 (graine 7) :
 
 | Contrôle                                   | Borne         | Avant | Après |
 | ------------------------------------------ | ------------- | ----- | ----- |
@@ -92,8 +91,37 @@ et aucun robot n'a été changé pour les faire passer.
 | Jour de sa sortie des eaux                 | 25 au plus    | 25    | 26    |
 | Sa puissance face à qui ne pille jamais    | plus de 125 % | 150 % | 124 % |
 
-**Cause.** Une heure entamée ne se perd plus : la même réserve accélère environ un sixième de temps en plus. La question posée au propriétaire est
-celle de l'équilibre, pas de l'écran.
+Une heure entamée ne se perd plus : la même réserve accélère environ un sixième de temps en plus, et cette partie-là en sort perdante, à un jour près. Dans
+les huit mondes de la CI, aucun contrôle ne tombait.
+
+La session qui coordonne a montré ces trois écarts au propriétaire et lui a posé la question, mot pour mot :
+
+> « es-tu d'accord pour juger les trois contrôles du gros pilleur sur plusieurs parties d'essai, avec les mêmes limites ? »
+
+Elle lui a dit l'inconvénient : « cette partie-là ne sera plus surveillée sur ces trois points ». Sa réponse, le 27/12/2026, mot pour mot :
+
+> « Oui pour les contrôles du pilleur et la règle réparer »
+
+La fin de sa phrase répond à une autre question, sans rapport avec celle-ci.
+
+**Ce qui change, et rien de plus :**
+
+- Ces trois contrôles, pour le grand pilleur seulement, quittent le monde 27 de `human.test.ts` pour la médiane des huit mondes de
+  `packages/bots/mondes/equilibre.test.ts`, comme l'ADR 0145 l'a fait pour d'autres. **Les limites sont les mêmes** : 21 à 24, 25 au plus, plus de 125 %. Les
+  médianes du jour : 23, 24 et 154 %.
+- La puissance y était déjà jugée ainsi. Les deux dates l'étaient déjà dans chacun des huit mondes (`saison.ts`), ce qui reste vrai et reste plus sévère que
+  la médiane.
+- `human.test.ts` garde, dans le monde 27, tout le reste sur le grand pilleur : son rang au moins égal à celui de qui ne pille jamais, sa sortie au jour 23 au
+  plus tôt et parmi les dix premiers, et le récolteur qui finit après lui. Les contrôles du présent et des autres rythmes ne bougent pas.
+- **Ce que l'on perd** : le monde 27 n'est plus surveillé sur ces trois points, et `pnpm check` ne les joue plus. La CI les joue à chaque envoi
+  (`pnpm test:mondes`), et rien ne part en ligne sans elle.
+
+**Contre-épreuve**, sur une copie des mesures falsifiée hors du dépôt : le contrôle échoue quand la médiane du rang 20 passe à 25, à 20 ou à jamais, quand
+celle de la sortie passe à 26 ou à jamais, et quand celle de la puissance tombe à 116 %. Un seul monde hors borne ne le fait pas échouer.
+
+Fichier de la barrière touché : `docs/regles/dette.json`, qui baisse (des commentaires retirés, une fonction plus courte). Rien n'y est ajouté.
+
+### La mesure sur 41 mondes
 
 Sur 41 mondes, avant et après (`docs/equilibrage/journal.md`, entrée du 27/12/2026) :
 

@@ -5743,8 +5743,9 @@ La puissance du grand pilleur face à qui ne pille jamais passe de 163 à 160 % 
 celui du test.
 
 **Trois contrôles rouges**, tous dans `human.test.ts`, sur le grand pilleur du monde du test : rang 20 au jour 25 (24 au plus), sortie des eaux au jour 26 (25 au
-plus), puissance à 124 % (plus de 125). `pnpm test:mondes` passe. Rien n'a été réglé : le choix est au propriétaire (ADR 0219, « En attente du
-propriétaire », avec l'essai de deux autres conduites du robot).
+plus), puissance à 124 % (plus de 125). `pnpm test:mondes` passe. Aucun chiffre n'a été réglé. Le propriétaire, le 27/12/2026 : « Oui pour les contrôles
+du pilleur ». Ces trois contrôles se jugent désormais en médiane sur les huit mondes, avec les mêmes limites : 23, 24 et 154 % aujourd'hui. L'ADR 0219 donne la
+question, l'inconvénient et l'essai de deux autres conduites du robot.
 
 **Pas mesuré** : de vrais joueurs, et le rythme « Deux visites ».
 

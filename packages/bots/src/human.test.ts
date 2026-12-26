@@ -339,24 +339,11 @@ describe("celui qui pille passe devant celui qui ne fait que récolter (ADR 0080
   });
   const farmer = simulateHuman({ ...HUMAN_TEN_A_DAY, ...world, raidsPerDay: 0 });
 
-  it("à présence égale, six pillages par jour finissent devant aucun", () => {
-    // Au moins au même rang : à rang égal (le rang sature quand les deux finissent premiers), un
-    // rang strictement meilleur n'est plus exigé, avec au moins 25 % de puissance en plus :
-    // « 1.2.3.4.5.6. ok pour tes recommandations. » (propriétaire, 21/12/2026, question 3,
-    // ADR 0145).
+  it("à présence égale, six pillages par jour finissent au moins au même rang qu'aucun", () => {
     expect(raider.closing.rank).toBeLessThanOrEqual(farmer.closing.rank);
-    // Avant RA-03 : 8 % de puissance de plus que le récolteur ; après : 36 %.
-    expect(raider.closing.power * 100).toBeGreaterThan(farmer.closing.power * 125);
   });
 
-  it("le pilleur a tout au rang 20 aux jours 21 à 24 (ADR 0145), le récolteur après lui", () => {
-    // Jours 24 (graines 7 et 1) avant les accélérateurs des coffres, 18 après la fusion de
-    // l'ADR 0141 ; 24 et 22 avec les recherches à vingt niveaux (22 à 24 dans neuf mondes) : son
-    // butin paie d'abord son armée, puis plus de recherches que le présent (ADR 0145). « tant
-    // mieux pour les super actifs pilleurs » (propriétaire, 19/12/2026).
-    expect(allMaxed(raider)).toBeGreaterThanOrEqual(21);
-    // Jusqu'au jour 24 : « Oui j'accepte » (propriétaire, 20/12/2026).
-    expect(allMaxed(raider)).toBeLessThanOrEqual(24);
+  it("le récolteur a tout au rang 20 au jour 25 au plus tôt, après le grand pilleur (ADR 0145)", () => {
     // Le récolteur n'y arrivait jamais ; avec les coffres et les recherches, au jour 25 au plus
     // tôt et après le pilleur (vérifié ; jours 25 à 27 mesurés, sa fin avant la fermeture n'est
     // pas vérifiée) : « 1.2.3.4.5.6. ok pour tes recommandations. »
@@ -366,9 +353,8 @@ describe("celui qui pille passe devant celui qui ne fait que récolter (ADR 0080
     expect(farmed).toBeGreaterThan(allMaxed(raider) ?? SEASON_DAYS);
   });
 
-  it("le grand pilleur prend pied vers le jour 24, parmi les dix premiers arrivés (12A)", () => {
+  it("le grand pilleur prend pied au jour 23 au plus tôt, parmi les dix premiers arrivés (12A)", () => {
     expect(raider.milestones["sortie des eaux"]).toBeGreaterThanOrEqual(23);
-    expect(raider.milestones["sortie des eaux"]).toBeLessThanOrEqual(25);
     expect(raiderPlace).toBeGreaterThanOrEqual(1);
     expect(raiderPlace).toBeLessThanOrEqual(10);
   });

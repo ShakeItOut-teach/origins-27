@@ -18,6 +18,9 @@ tournoi.
 
 Changé en partie par l'ADR 0200 (25/12/2026) : la sortie du grand pilleur du monde 77 (graine 7).
 
+Changé en partie par l'ADR 0219 (27/12/2026) : les dates et la puissance du grand pilleur ne se jugent plus dans le monde 27, mais
+en médiane sur les huit mondes, avec les mêmes limites.
+
 ## Contexte : les mots du propriétaire
 
 La session qui coordonne la refonte a posé trois questions le 19/12/2026 et a transmis ses

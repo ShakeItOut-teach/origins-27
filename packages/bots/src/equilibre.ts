@@ -1,9 +1,3 @@
-/**
- * Les mesures d'équilibre que les tests des robots prennent sur une saison (ADR 0145). Chacune se
- * joue dans un monde à chaque `pnpm check`, et dans les huit mondes de `packages/bots/mondes` en
- * CI, où l'on en prend la médiane : sur une seule graine, une retouche minime faisait passer ces
- * mesures d'un côté à l'autre de leur seuil. Les seuils sont les mêmes partout.
- */
 import {
   APEX_ORGANELLES,
   DAY_MS,
