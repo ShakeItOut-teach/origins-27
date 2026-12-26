@@ -85,7 +85,8 @@ travail. La création de comptes est limitée par adresse. Au-delà : réponse �
   `SERVER_ROUTES` prend son jeton en premier, avec la limite de `data`, et refuse au-delà ;
   `supabase/tests/acces.sql` : `prendre_jeton`, ses droits et ses refus comptés ;
   `scripts/regles/mise-en-ligne.test.cjs` : la limite de comptes par adresse, écrite dans
-  `supabase/config.toml`, est posée et vérifiée à chaque mise en ligne ; ADR 0021, 0214) ; Gardien.
+  `supabase/config.toml`, est posée et vérifiée à chaque mise en ligne, et la passerelle vérifie
+  le jeton (`verify_jwt`) ; ADR 0021, 0214) ; Gardien.
 
 ## La base de données
 

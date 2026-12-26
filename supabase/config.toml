@@ -12,7 +12,6 @@ enable_anonymous_sign_ins = true
 anonymous_users = 60
 
 [functions.jeu]
-# La fonction vérifie elle-même le jeton du joueur.
 verify_jwt = true
 
 [functions.pousser]

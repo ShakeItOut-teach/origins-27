@@ -7,8 +7,8 @@ préalable de la page Amis (ADR 0186, 0205).
 Change en partie l'ADR 0021 (points 2, 3 et 5 : le jeton est pris avant de vérifier la session ; ce que la purge efface des débits).
 
 Fichiers de la barrière touchés (C-02) : `.github/workflows/ci.yml` (une étape qui pose la limite), `docs/regles/backend.md` (le contrôle de
-B-08), `docs/regles/dette.json` (des lignes de commentaire en moins), `scripts/regles/mise-en-ligne.test.cjs` (nouveau : l'essai de cette
-étape), `package.json` (cet essai ajouté à `pnpm regles:essais`).
+B-08), `docs/regles/dette.json` (des lignes de commentaire en moins), `scripts/regles/mise-en-ligne.test.cjs` (nouveau : les essais de cette
+étape et de `verify_jwt`), `package.json` (cet essai ajouté à `pnpm regles:essais`).
 
 ## Contexte
 
@@ -83,11 +83,17 @@ Une session fermée est limitée comme une session ouverte. Un compte disparu ou
 - Aucune adresse n'entre dans ce compte : un voisin de Wi-Fi n'est jamais refusé (conception des amis, partie 8).
 - **Ce sur quoi cela repose** : la passerelle de Supabase refuse un jeton mal signé avant notre code (`verify_jwt = true`,
   <https://supabase.com/docs/guides/functions/auth-headers>). Si ce réglage tombait, quelqu'un qui connaît l'identifiant d'un joueur
-  pourrait user son débit à sa place, sans jamais jouer pour lui. Les demandes que la passerelle refuse ne nous coûtent rien et ne sont pas
-  comptées ici.
+  pourrait user son débit à sa place, sans jamais jouer pour lui : `scripts/regles/mise-en-ligne.test.cjs` refuse ce changement. Les demandes
+  que la passerelle refuse ne nous coûtent rien et ne sont pas comptées ici.
 
-À vérifier après la mise en ligne, avec un jeton dont la signature est fausse : la réponse doit être 401 et ne **pas** être
-`{"error":"auth"}`, qui viendrait de notre code.
+**Essayé en ligne le 26/12/2026**, par la session qui coordonne ce travail : trois jetons mal signés, sans titulaire, envoyés avec la clé
+publique dans `apikey`. La passerelle les a refusés tous les trois en 401, avant notre code :
+
+| Jeton                                          | Réponse de la passerelle                   | Sans `apikey` |
+| ---------------------------------------------- | ------------------------------------------ | ------------- |
+| HS256                                          | `UNAUTHORIZED_LEGACY_JWT`                  | refusé aussi  |
+| ES256, avec le vrai identifiant de clé (`kid`) | `UNAUTHORIZED_ASYMMETRIC_JWT`              | non essayé    |
+| `alg: none`                                    | `UNAUTHORIZED_UNSUPPORTED_TOKEN_ALGORITHM` | refusé aussi  |
 
 ### 4. Les refus pour trop de demandes sont comptés
 
@@ -132,7 +138,8 @@ avant ce changement. À écrire avec l'interface : cette branche ne touche pas �
 - `packages/server/src/limits.test.ts` : aucun appel sans jeton lisible ; une session fermée est limitée ; un voisin ne l'est pas ; un compte
   disparu ; un jeton qui ne rend pas le joueur annoncé.
 - `packages/server/src/visitors.test.ts`, `packages/data/src/visitors.test.ts` : l'appel, ses chiffres, sa panne.
-- `scripts/regles/mise-en-ligne.test.cjs` : la valeur du fichier, et l'étape qui la pose et la vérifie.
+- `scripts/regles/mise-en-ligne.test.cjs` : la valeur du fichier, l'étape qui la pose et la vérifie, et `verify_jwt = true` pour la
+  fonction du jeu.
 - `supabase/tests/acces.sql`, bloc à part : seul le compte vide part ; chaque lien retiré un par un ; l'ancien compte d'une liaison ; les lots ;
   les bornes ; les colonnes sans clé ; les index ; les refus par jour et par chemin ; les droits.
 - `supabase/tests/deux-sessions.cjs` : une partie naît pendant la purge.
