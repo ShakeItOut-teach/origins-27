@@ -7,6 +7,8 @@ Change en partie l'ADR 0214 (« Ce qu'un joueur refusé voit » : il lit mainten
 
 Aucune migration, aucun changement du serveur, aucune règle du livre changée, aucune dépendance, aucune clé de stockage nouvelle.
 
+Fichier de la barrière touché (C-02) : `docs/regles/dette.json`, à la baisse seulement (des lignes de commentaire en moins dans `CrashScreen.tsx`).
+
 ## Contexte
 
 La création de comptes de visiteurs est limitée à 60 par heure et par adresse (ADR 0214). Au-delà, le service des comptes répond **429**, avec
