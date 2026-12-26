@@ -8,8 +8,7 @@ export const enSlide = {
   "slide.readyMark": "+",
   "slide.organelle": "{o}, level {n}",
   "slide.organelleNew": "{o}, to build",
-  "slide.tip":
-    "Hold your finger on an organelle to move it, or on the nucleus for the slide settings.",
+  "slide.tip": "Hold your finger on an organelle, or the nucleus.",
   "slide.place": "Touch the place where it should go.",
   "slide.held": "Organelle picked up. The “Move” buttons, at the end of the slide, push it.",
   "slide.at": "{x}% from the left, {y}% from the top",

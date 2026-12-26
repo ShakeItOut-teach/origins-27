@@ -6,8 +6,7 @@ export const frSlide = {
   "slide.readyMark": "+",
   "slide.organelle": "{o}, niveau {n}",
   "slide.organelleNew": "{o}, à construire",
-  "slide.tip":
-    "Gardez le doigt sur un organite pour le déplacer, sur le noyau pour les réglages de la lame.",
+  "slide.tip": "Gardez le doigt sur un organite, ou sur le noyau.",
   "slide.place": "Touchez l’endroit où le poser.",
   "slide.held":
     "Organite pris. Les boutons «\u00A0Déplacer\u00A0», à la fin de la lame, le poussent.",

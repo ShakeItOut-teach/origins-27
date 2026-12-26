@@ -161,6 +161,17 @@ const HEALTH = `(() => {
       found.push("la languette vole le toucher de " + (button.dataset.testid ?? button.className));
   }
   if (document.documentElement.scrollWidth > innerWidth) found.push("la page dépasse en largeur");
+  const tip = document.querySelector(".slide:not(.is-away) .slide-tip")?.getBoundingClientRect();
+  for (const e of tip ? document.querySelectorAll('[data-testid^="slot-"]') : []) {
+    const one = e.getBoundingClientRect();
+    const apart =
+      one.width === 0 ||
+      one.top >= tip.bottom ||
+      one.bottom <= tip.top ||
+      one.left >= tip.right ||
+      one.right <= tip.left;
+    if (!apart) found.push("l'astuce couvre un organite : " + e.dataset.testid);
+  }
   return found;
 })()`;
 
@@ -233,6 +244,28 @@ async function longName(page) {
   })()`);
 }
 
+async function tips(page, size) {
+  const tip = text(".slide-tip");
+  const first = await page.evaluate(tip);
+  const found = first === null ? ["l'astuce ne se montre pas"] : [];
+  const at = await page.evaluate(`(() => {
+    const box = document.querySelector('${byId("slot-mitochondrion")}').getBoundingClientRect();
+    return [{ x: box.x + box.width / 2, y: box.y + box.height / 2 }];
+  })()`);
+  const finger = (type, touchPoints) =>
+    page.call("Input.dispatchTouchEvent", { type, touchPoints });
+  await page.call("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 5 });
+  await finger("touchStart", at);
+  await sleep(900);
+  await finger("touchEnd", []);
+  await sleep(500);
+  const held = await page.evaluate(tip);
+  if (held === null || held === first) found.push("aucune phrase pour l'organite pris");
+  found.push(...(await page.evaluate(HEALTH)).map((one) => `organite pris : ${one}`));
+  await shoot(page, OUT, size, `${LANG}-astuce-pris`);
+  return found;
+}
+
 const SCENES = [
   { name: "rien", state: "rien", gone: true },
   { name: "avant", state: "avant", gone: true },
@@ -257,6 +290,7 @@ const SCENES = [
     local: { "o27.lame-astuce.v1": '{"lift":true,"menu":true}' },
     act: longName,
   },
+  { name: "astuce", state: "prete", act: tips },
   { name: "tuto", state: "proche", local: { "o27.tutos.v1": null } },
 ];
 

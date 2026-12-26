@@ -10,6 +10,7 @@ import {
   SLIDE_TIP_KEY,
 } from "../game/slideLook";
 import { declared } from "../game/sheetRules";
+import { translate } from "../game/text";
 import { CellStage } from "./CellStage";
 import { MomentNotes } from "./MomentNotes";
 import type { Moments } from "./MomentNotes";
@@ -248,6 +249,15 @@ describe("la phrase de l'appui long (propriétaire, 21/12/2026, ADR 0152)", () =
     // Sortie du flux, la phrase ne compte pas dans la place de la lame.
     expect(declared(file("./Slide.css"), ".slide-tip", "position")).toBe("absolute");
     expect(declared(file("./Slide.css"), ".slide-tip", "box-shadow")).toBe("var(--float)");
+  });
+
+  it("sous la languette, la phrase tient dans l'en-tête de la lame", () => {
+    const css = file("./Slide.css");
+    expect(declared(css, ".has-purse .slide-tip", "top")).toBe("var(--space-3)");
+    expect(declared(css, ".has-purse .slide-tip", "min-height")).toBe("0");
+    for (const lang of ["fr", "en"] as const)
+      for (const key of ["slide.tip", "slide.place"] as const)
+        expect(translate(lang, key).length, `${lang} ${key}`).toBeLessThanOrEqual(50);
   });
 
   it("elle ne touche pas les bords de l'écran (ADR 0179)", () => {

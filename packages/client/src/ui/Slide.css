@@ -85,7 +85,8 @@
   }
 
   .has-purse .slide-tip {
-    top: var(--space-4);
+    top: var(--space-3);
+    min-height: 0;
   }
 
   .has-purse .slide-head:has(.slide-tip) .slide-tag {

@@ -63,8 +63,11 @@ avec sept conseils numérotés. Sa réponse : « Oui aux conseils 62 a 68 ». Ce
 9. **« Abysses » s'efface sur la lame**, à droite du nom de l'espèce, jusqu'à 1099 px, quand la languette
    est là. La zone reste écrite en haut à gauche de l'en-tête. Un nom d'espèce trop long finit par des
    points de suspension avant la languette, dont la largeur est mesurée.
-10. **L'astuce « Gardez le doigt… »** et la phrase de la pose descendent de 16 px sous la languette ; le
-    nom de l'espèce se cache pendant qu'elles sont là, comme avant (elles le couvraient).
+10. **L'astuce « Gardez le doigt… »** et la phrase de la pose se posent sous la languette, sur une seule
+    ligne, entre elle et la lame : elles ne couvrent aucun organite, même à 320 px. L'astuce est donc plus
+    courte, dans les deux langues : elle nomme les deux gestes (un organite, le noyau), sans dire ce que
+    chacun fait. Le nom de l'espèce se cache pendant qu'elles sont là, comme avant (elles le couvraient).
+    Choix de Claude, à confirmer.
 11. **Sur la carte**, et sur une page à icônes de bord sans rangée d'onglets (l'Alliance), la languette se
     décale de 68 px à gauche, à côté du bouton rond. Sur la carte seulement, l'en-tête passe devant l'eau.
 12. **Le toucher** : 48 px de haut. Il déborde vers le haut, derrière les pastilles de ressource, qui
