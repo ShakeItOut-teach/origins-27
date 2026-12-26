@@ -94,6 +94,7 @@ function HeroesHome(
         onChests={() => {
           chests.current?.scrollIntoView();
         }}
+        onOrder={(order) => props.send(order).ok}
         help={arrived === null ? help : null}
       >
         {arrived === null && signs}

@@ -11,8 +11,6 @@ export const frSorties = {
     "Des cellules de la dernière fois sont encore en route\u00A0: attendez leur retour.",
   "march.left.one": "Encore {n} marche possible en même temps.",
   "march.left.other": "Encore {n} marches possibles en même temps.",
-  "hero.leading": "mène le groupe",
-  "hero.out": "déjà en route",
   "hero.leads": "{h} mène déjà un autre groupe\u00A0: celui-ci part sans son bonus.",
   "hero.away":
     "En route avec un groupe, de retour dans {t}\u00A0: jusque-là, il ne mène aucun autre groupe et ne garde pas la cellule.",

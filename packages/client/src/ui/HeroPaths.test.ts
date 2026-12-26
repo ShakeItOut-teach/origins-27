@@ -24,6 +24,7 @@ const team = (state: PlayerState): string =>
       onOpenHero: () => undefined,
       onCollection: () => undefined,
       onChests: () => undefined,
+      onOrder: () => true,
       help: null,
     }),
   );
@@ -53,14 +54,16 @@ describe("un héros pour cette place ?", () => {
 });
 
 describe("une place vide de l'équipe dit son chemin (G-38)", () => {
-  it("sans héros qui y va : vers les coffres ; avec : choisir dans la collection", () => {
+  it("sans héros qui y va : vers les coffres ; avec : la rangée dessous", () => {
     const html = team(withHeroes({ owned: { [ATTACKER]: OWN } }));
     const offense = place(html, "offense");
     const defense = place(html, "defense");
     const label = (key: "hero.slotFreeFits" | "hero.slotFreeNone", slot: string) =>
       `aria-label="${translate("fr", key)}" data-testid="hero-place-${slot}"`;
     expect(html).toContain(label("hero.slotFreeFits", "offense"));
-    expect(offense.slice(0, offense.indexOf("</div>"))).toContain(translate("fr", "hero.choose"));
+    expect(offense.slice(0, offense.indexOf("</div>"))).toContain(translate("fr", "hero.free"));
+    expect(html).toContain(`data-testid="strip-offense-${ATTACKER}"`);
+    expect(html).not.toContain('data-testid="strip-defense"');
     expect(html).toContain(label("hero.slotFreeNone", "defense"));
     expect(defense).toContain(translate("fr", "hero.toChests"));
   });

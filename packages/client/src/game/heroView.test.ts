@@ -150,7 +150,7 @@ describe("une place de l'équipe dit la force réelle de son héros", () => {
     };
     const shown = (state: PlayerState) => {
       const props = { state, lang: "fr", help: null } as const;
-      const act = { onOpenHero: idle, onCollection: idle, onChests: idle };
+      const act = { onOpenHero: idle, onCollection: idle, onChests: idle, onOrder: () => true };
       return renderToStaticMarkup(createElement(HeroTeam, { ...props, ...act }));
     };
     const travel = placeBonusFact("fr", at(5), "offense")?.label ?? "";

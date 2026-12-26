@@ -8,6 +8,7 @@ import { raidBlocked } from "../game/blocked";
 import { placeLine } from "../game/coords";
 import { guardText } from "../game/cutText";
 import { sendLegend } from "../game/forecastLegend";
+import { stripLegend } from "../game/heroStrip";
 import { noteGesture } from "../game/gestures";
 import { keepKeyboard } from "../game/keyboardRoom";
 import { weakenedKey } from "../game/rivalGuard";
@@ -91,15 +92,16 @@ export function RivalSheet({ state, rival, lang, onClose, onOrder }: Props) {
           <RivalTag {...known} />
         </>
       }
-      entries={() =>
-        sendLegend(
+      entries={() => [
+        ...sendLegend(
           lang,
           state.tier,
           mine === null ? ["time", "energy"] : [],
           rivalSigns(rival, spying, fight.guard, choosing, pick.count),
           report,
-        )
-      }
+        ),
+        ...(choosing ? stripLegend(lang, state, "offense") : []),
+      ]}
       quick={choosing && <PartyShortcuts {...{ lang, pick, why }} just />}
       dock={
         <RivalDock
@@ -121,7 +123,7 @@ export function RivalSheet({ state, rival, lang, onClose, onOrder }: Props) {
       </RivalReport>
       {choosing && (
         <div>
-          <PartyLeader {...{ state, lang }} />
+          <PartyLeader {...{ state, lang, onOrder }} />
           <PartyRows {...{ state, lang, pick }} counter={counterFor(fight, rival, spying)} />
         </div>
       )}

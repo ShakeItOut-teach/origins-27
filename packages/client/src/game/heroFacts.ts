@@ -9,6 +9,7 @@ import { boostsFact, chestGains } from "./chestGains";
 import type { ChestLoot } from "./chestLoot";
 import type { RevealSummary, SummaryHero } from "./heroReveal";
 import { awayFact } from "./heroAway";
+import { stripIcons, stripShown } from "./heroStrip";
 import { amberFact, cellsFact, gainedAmberFact } from "./heroPurse";
 import {
   cellsProgress,
@@ -283,12 +284,13 @@ export function homeLegend(lang: Lang, state: PlayerState, taken: ChestLoot | nu
   const grows = isVisible("heroGrowth", state.tier);
   for (const slot of HERO_SLOTS) {
     facts.push(slotFact(lang, slot));
+    if (stripShown(state, slot)) extra.push(...stripIcons(lang, state, slot));
     const hero = state.heroes[slot];
     const owned = hero === null ? undefined : state.heroes.owned[hero];
     if (owned === undefined) continue;
     facts.push(levelFact(lang, owned.level));
     if (grows) extra.push(line("star"));
-    const bonus = placeBonusFact(lang, state, slot);
+    const bonus = stripShown(state, slot) ? null : placeBonusFact(lang, state, slot);
     if (bonus !== null) facts.push(bonus);
     const away = hero === null ? null : awayFact(lang, state, hero);
     if (away !== null) facts.push(away);

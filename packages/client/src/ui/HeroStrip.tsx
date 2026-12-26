@@ -1,0 +1,88 @@
+import type { PlayerState } from "@o27/core";
+import type { Gesture, HeroId, HeroSlot, Order } from "@o27/data";
+import { useEffect, useRef } from "react";
+import { noteGesture } from "../game/gestures";
+import { stripHeroes } from "../game/heroStrip";
+import type { StripHero } from "../game/heroStrip";
+import { keepKeyboard } from "../game/keyboardRoom";
+import { translate } from "../game/text";
+import type { Lang } from "../game/text";
+import { HeroMedal } from "./HeroPlate";
+import { LineIcon } from "./LineIcon";
+import "./HeroStrip.css";
+
+interface Props {
+  readonly state: PlayerState;
+  readonly lang: Lang;
+  readonly slot: HeroSlot;
+  readonly gesture: Gesture;
+  readonly onOrder: (order: Order) => boolean;
+}
+
+function StripButton(props: {
+  readonly one: StripHero;
+  readonly slot: HeroSlot;
+  readonly onPick: (hero: HeroId) => void;
+}) {
+  const { one, slot } = props;
+  return (
+    <button
+      type="button"
+      className="hero-strip-one"
+      aria-pressed={one.here}
+      aria-label={one.label}
+      disabled={one.away}
+      data-testid={`strip-${slot}-${one.hero}`}
+      onMouseDown={keepKeyboard}
+      onClick={() => {
+        if (!one.here) props.onPick(one.hero);
+      }}
+    >
+      <span className="hero-strip-medal">
+        <HeroMedal hero={one.hero} />
+        {one.badge !== null && (
+          <span className="hero-strip-badge" data-testid={`strip-badge-${one.badge}`}>
+            <LineIcon name={one.badge} />
+          </span>
+        )}
+      </span>
+      <span className="hero-strip-value">
+        {one.moves && <LineIcon name="route" />}
+        {one.value}
+      </span>
+    </button>
+  );
+}
+
+export function HeroStrip({ state, lang, slot, gesture, onOrder }: Props) {
+  const strip = useRef<HTMLDivElement>(null);
+  const heroes = stripHeroes(lang, state, slot);
+  const chosen = heroes.find((one) => one.here)?.hero;
+  useEffect(() => {
+    const row = strip.current;
+    const here = row?.querySelector<HTMLElement>('[aria-pressed="true"]') ?? null;
+    if (row === null || here === null) return;
+    const end = here.offsetLeft + here.offsetWidth - row.clientWidth;
+    row.scrollLeft = Math.min(Math.max(row.scrollLeft, end), here.offsetLeft);
+  }, [chosen]);
+  return (
+    <div
+      className="hero-strip"
+      ref={strip}
+      role="group"
+      aria-label={translate(lang, slot === "offense" ? "hero.placeOffense" : "hero.placeDefense")}
+      data-testid={`strip-${slot}`}
+    >
+      {heroes.map((one) => (
+        <StripButton
+          key={one.hero}
+          one={one}
+          slot={slot}
+          onPick={(hero) => {
+            if (onOrder({ type: "assignHero", slot, hero })) noteGesture(gesture);
+          }}
+        />
+      ))}
+    </div>
+  );
+}

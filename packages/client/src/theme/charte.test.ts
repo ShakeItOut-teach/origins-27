@@ -84,7 +84,9 @@ describe("la charte dans le code du client (docs/identite/charte.md, partie 13)"
         ([, width, height]) => `${width ?? ""}x${height ?? ""}`,
       ),
     );
-    expect(sizes).toEqual(["88x88", "40x40", "36x36"]);
+    expect(sizes).toEqual(["88x88", "40x40"]);
+    expect(sheet("ui/HeroMedal.css")).toMatch(/\.hero-medal \{[^}]*width: 40px;\s*height: 40px;/);
+    expect(sheet("ui/HeroStrip.css")).not.toContain(".hero-medal {\n  width");
   });
 
   it("G-05 : la fiche d'un joueur et le classement ont les tailles écrites pour un portrait", () => {
