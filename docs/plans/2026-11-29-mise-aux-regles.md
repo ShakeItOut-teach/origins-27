@@ -719,7 +719,8 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
   service des comptes, sans limite) ; les refus pour trop de demandes sont comptés par jour
   et par chemin, sans donnée personnelle (C-17).
 - **Fait :** 60 comptes par heure et par adresse, posés par la mise en ligne ; `purger_visiteurs` ;
-  le jeton de débit pris avant la vérification de la session ; les refus dans `usage_refus`. Livrée
+  le jeton de débit pris avant la vérification de la session ; un joueur
+  arrêté compte une fois par fenêtre et par chemin dans `usage_refus`. Livrée
   sans attendre R-12 : `purger()` n'existe pas encore, la purge suit celles qui existent.
 - **Reste :** ce que lit un nouveau joueur refusé (F-05, écran de chargement vide) ; les comptes
   créés avant cette mise en ligne ne sont jamais purgés ; l'ancien compte d'une liaison est

@@ -27,7 +27,7 @@ Le serveur fait foi. Il reçoit des ordres, appelle `core`, écrit en base.
 - `rate.ts` (`takeToken`) : la limite de débit de chaque chemin (règle B-08), prise dans la base
   (`prendre_jeton`) avant tout autre travail, avec les chiffres de `data` (`RATE_LIMITS`), avant même de vérifier la session :
   `token.ts` (`claimedPlayer`) lit qui le jeton dit être, sans le croire, puis `getUser` doit rendre le même joueur (ADR 0214). Un
-  refus est compté par jour et par chemin dans `usage_refus`. La
+  joueur arrêté compte une fois par fenêtre et par chemin dans `usage_refus`. La
   table des chemins du routeur a les mêmes clés que `SERVER_ROUTES` : un chemin sans limite ne
   se compile pas, et `limits.test.ts` les essaie tous.
 - `freeze.ts` : la clôture de la saison (R-139) — après la fermeture, chaque visite (`/etat`) et

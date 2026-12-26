@@ -128,17 +128,18 @@ begin
     end,
     nombre = case
       when d.debut + p_fenetre_ms <= excluded.debut then 1
-      else least(d.nombre, p_max) + 1
+      else d.nombre + 1
     end
+  where d.nombre <= p_max or d.debut + p_fenetre_ms <= excluded.debut
   returning d.nombre into v_nombre;
   if v_nombre <= p_max then
     return true;
   end if;
-  insert into public.usage_refus as r (jour, code, nombre)
-  values (
-    (to_timestamp(p_maintenant / 1000.0) at time zone 'UTC')::date, 'tooMany:' || p_chemin, 1
-  )
-  on conflict (jour, code) do update set nombre = r.nombre + 1;
+  if v_nombre is not null then
+    perform public.noter_refus(
+      (to_timestamp(p_maintenant / 1000.0) at time zone 'UTC')::date, 'tooMany:' || p_chemin
+    );
+  end if;
   return false;
 end;
 $$;

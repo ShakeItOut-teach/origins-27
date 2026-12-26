@@ -8661,11 +8661,18 @@ begin
   for i in 1..5 loop
     passes := passes + public.prendre_jeton(pg_temp.vi(19), 'essai', 2, 60000, minuit - 1)::integer;
   end loop;
-  perform public.prendre_jeton(pg_temp.vi(19), 'essai', 2, 60000, minuit + 60000);
   if passes <> 2
     or (select string_agg(r.jour || ' ' || r.nombre, ', ') from public.usage_refus r
-      where r.code = 'tooMany:essai') is distinct from '2001-02-03 3' then
+      where r.code = 'tooMany:essai') is distinct from '2001-02-03 1' then
     raise exception 'ECHEC : les refus pour trop de demandes sont mal comptés, par jour et par chemin';
+  end if;
+  for i in 1..4 loop
+    perform public.prendre_jeton(pg_temp.vi(12), 'essai', 2, 60000, minuit - 1);
+    perform public.prendre_jeton(pg_temp.vi(19), 'essai', 2, 60000, minuit + 60000);
+  end loop;
+  if (select string_agg(r.jour || ' ' || r.nombre, ', ' order by r.jour) from public.usage_refus r
+      where r.code = 'tooMany:essai') is distinct from '2001-02-03 2, 2001-02-04 1' then
+    raise exception 'ECHEC : un joueur arrêté ne compte pas une fois par fenêtre';
   end if;
   begin
     perform public.prendre_jeton('fffffff0-0000-4000-8000-000000000000', 'essai', 2, 60000, minuit);

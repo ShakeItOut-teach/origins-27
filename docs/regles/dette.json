@@ -745,7 +745,7 @@
       "packages/client/src/ui/SpeedBadge.tsx": 1,
       "packages/client/src/ui/SporeChest.tsx": 17,
       "packages/client/src/ui/StartReserve.test.ts": 2,
-      "packages/client/src/ui/StatsPanel.tsx": 6,
+      "packages/client/src/ui/StatsPanel.tsx": 5,
       "packages/client/src/ui/StillPlate.css": 8,
       "packages/client/src/ui/StillPlate.test.ts": 6,
       "packages/client/src/ui/StillPlate.tsx": 15,

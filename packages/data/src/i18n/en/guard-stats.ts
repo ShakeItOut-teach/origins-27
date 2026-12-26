@@ -44,9 +44,9 @@ export const enGuardStats = {
   "stats.ocean.top": "strongest: {n}",
   "stats.ocean.taken": "Taken from deposits",
   "stats.ocean.noGenes": "No genes",
-  "stats.refusals.title": "Refused orders, by reason (7 days)",
+  "stats.refusals.title": "Refusals, by reason (7 days)",
   "stats.refusals.text":
-    "“newcomer”, “tooWeak”, “tooOften”, “shielded”: an attack between humans stopped by a safeguard.",
+    "“newcomer”, “tooWeak”, “tooOften”, “shielded”: an attack between humans stopped by a safeguard. “tooMany” followed by a path: a player stopped for too many requests, counted once per minute.",
   "stats.devices.title": "Devices",
   "stats.languages.title": "Languages",
   "stats.sources.title": "Where they come from",

@@ -97,12 +97,16 @@ publique dans `apikey`. La passerelle les a refusés tous les trois en 401, avan
 
 ### 4. Les refus pour trop de demandes sont comptés
 
-`prendre_jeton` ajoute un au compteur du jour quand il refuse, dans `usage_refus`, sous `tooMany:` suivi du chemin. Aucun joueur, aucune adresse.
-La table existait et `/stats` la lisait déjà (C-17) : aucune table ni lecture nouvelle. Sa durée, 400 jours (ADR 0023), reste l'affaire de R-12.
+Un joueur arrêté compte **une fois par fenêtre et par chemin**, dans `usage_refus`, sous `tooMany:` suivi du chemin (`noter_refus`). Aucun
+joueur, aucune adresse. La table existait et `/stats` la lisait déjà (C-17) : aucune table ni lecture nouvelle ; son titre dit maintenant
+« Refus », et son aide explique `tooMany`. Sa durée, 400 jours (ADR 0023), reste l'affaire de R-12.
+
+Seul le premier refus d'une fenêtre écrit. Les suivants répondent sans rien écrire : `usage_refus` a une ligne commune à tous les joueurs d'un
+chemin, et une rafale de refus ne doit ni les mettre en file, ni charger le journal de la base (B-08).
 
 ## Avant et après
 
-Le client ne change pas. La migration passe avant le serveur : un serveur d'avant ne voit que `prendre_jeton`, dont la forme est la même.
+Du client, seuls deux textes de la page du gardien changent. La migration passe avant le serveur : un serveur d'avant ne voit que `prendre_jeton`, dont la forme est la même.
 
 Avant de mettre en ligne, vérifier que le propriétaire des fonctions peut effacer un compte. Les quatre réponses doivent être vraies ; si la
 première est fausse, la purge échoue, l'erreur va au journal et personne n'est effacé.
@@ -141,7 +145,7 @@ avant ce changement. À écrire avec l'interface : cette branche ne touche pas �
 - `scripts/regles/mise-en-ligne.test.cjs` : la valeur du fichier, l'étape qui la pose et la vérifie, et `verify_jwt = true` pour la
   fonction du jeu.
 - `supabase/tests/acces.sql`, bloc à part : seul le compte vide part ; chaque lien retiré un par un ; l'ancien compte d'une liaison ; les lots ;
-  les bornes ; les colonnes sans clé ; les index ; les refus par jour et par chemin ; les droits.
+  les bornes ; les colonnes sans clé ; les index ; un joueur arrêté compté une fois par fenêtre et par chemin ; les droits.
 - `supabase/tests/deux-sessions.cjs` : une partie naît pendant la purge.
 
 **Le SQL n'a pas tourné sur le poste qui l'a écrit**, faute de base : la CI est la première à le jouer. L'étape qui pose la limite en ligne n'a
