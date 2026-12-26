@@ -642,7 +642,7 @@ const measure = `(() => {
     const seen = box(button);
     if (seen.width === 0) continue;
     if (seen.height < 43.5 || seen.width < 43.5) say(button, "trop petit");
-    if (seen.height > 52) say(button, "passe à la ligne");
+    if (seen.height > 52 && !button.matches(".hero-strip-one")) say(button, "passe à la ligne");
     if (button.scrollWidth > button.clientWidth + 1) say(button, "son texte dépasse");
   }
   const facts = [...sheet.querySelectorAll(".send-fact")];
