@@ -12,7 +12,7 @@ interface SheetProps {
   readonly state: PlayerState;
   readonly lang: Lang;
   readonly onClose: () => void;
-  readonly onOrder: (order: Order) => void;
+  readonly onOrder: (order: Order) => boolean;
 }
 
 /** Fiche d'un lieu : un gain, une durée, un coût, un bouton. */
@@ -65,7 +65,7 @@ export function PlaceSheet({
             disabled={blocked !== null}
             data-testid="place-send"
             onClick={() => {
-              onOrder({ type: "sendExpedition", place: place.id });
+              if (onOrder({ type: "sendExpedition", place: place.id })) onClose();
             }}
           >
             {t("action.send")}

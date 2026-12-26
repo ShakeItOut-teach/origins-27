@@ -90,7 +90,7 @@ export function PreySheet(props: Props) {
             label={translate(lang, "action.hunt")}
             testId="prey-send"
             onSend={() => {
-              pick.sent(onOrder(props.order(pick.party)));
+              if (pick.sent(onOrder(props.order(pick.party)))) props.onClose();
             }}
           />
         )
