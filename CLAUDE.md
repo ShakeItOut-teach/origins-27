@@ -26,8 +26,8 @@ coûts, la façon de le faire connaître.
    Ne lis pas tout le dossier : `pnpm decisions` en donne l'index, `pnpm decisions carte océan`
    celles qui parlent d'un sujet, avec ce qui les a changées depuis (ADR 0210).
 4. `docs/regles/` — **le livre de règles. Elles sont inflexibles** : un changement qui en enfreint
-   une ne sort pas (seule exception, à l'essai : un écart de rangement interne que la machine ne
-   contrôle pas, ADR 0206). Cahier `C` pour tous, `B` pour le serveur et le moteur, `F` pour l'interface.
+   une ne sort pas (seule exception : un écart de rangement interne que la machine ne
+   contrôle pas, ADR 0206 et 0213). Cahier `C` pour tous, `B` pour le serveur et le moteur, `F` pour l'interface.
 5. Le `CLAUDE.md` du paquet où tu travailles.
 6. `docs/identite/charte.md` — la charte v3 (ADR 0138) : couleurs, polices, composants, règles de
    dessin, ton des textes. À lire avant tout ce qui se voit (écran, image, page, vidéo).
@@ -82,7 +82,7 @@ Chaque palier est livré complet avant de commencer le suivant.
   déclenchent (serveur, base, ordre, ce qu'un joueur voit d'un autre, `sw.js`) (ADR 0154), et
   une fois le code qui ne corrige aucun point ; si ça bloque
   (contrôles rouges, panne en ligne), on refait toute la revue (ADR 0154). Un point avéré se
-  corrige avant la sortie, sauf le rangement interne, noté dans une liste (à l'essai, ADR 0206).
+  corrige avant la sortie, sauf le rangement interne, noté dans une liste (ADR 0206, 0213).
   À la clôture,
   `pnpm gardien bon "…"` inscrit le verdict : un commit ajouté ensuite l'annule. Une branche
   seulement remise à jour sur `main`, aux fichiers identiques, le garde par

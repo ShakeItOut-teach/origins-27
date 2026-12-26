@@ -20,7 +20,7 @@ Arguments : `$ARGUMENTS`
 façon de le faire respecter, pas les règles. La gravité sert à ordonner, jamais à écarter ; c'est la
 **portée** d'un point qui dit quand il se corrige.
 
-**La portée d'un point (à l'essai, ADR 0206).** Chaque point avéré en a une :
+**La portée d'un point (ADR 0206, 0213).** Chaque point avéré en a une :
 
 - `avant` : se corrige avant la sortie. Tout point `bloquant` ou `important`, et tout ce qui suit,
   même `mineur` :
@@ -502,25 +502,19 @@ Elle se fait avec l'accord de la session qui tient le dossier de la branche (rè
   rouvre rien : réafficher le récap. Tout autre commit rouvre la revue : c'est du code neuf
   (passe 4, Traitement, 4).
 
-## La liste du rangement et l'essai
+## La liste du rangement
 
 La liste est l'ensemble des points `reporté` de tous les états. Depuis le dossier d'état :
 
 ```bash
-node -e 'const fs=require("fs");let n=0,c=0;for(const f of fs.readdirSync(".").filter(f=>f.endsWith(".json"))){const e=JSON.parse(fs.readFileSync(f,"utf8"));if(e.tri&&e.statut==="clos")c++;for(const t of e.tours||[])for(const p of t.points||[])if(p.statut==="reporté"){n++;console.log(f.slice(0,-5),p.id,p.file+(p.line?":"+p.line:""),p.summary)}}console.log(n+" à ranger, "+c+" revues closes à l’essai")'
+node -e 'const fs=require("fs");let n=0;for(const f of fs.readdirSync(".").filter(f=>f.endsWith(".json"))){const e=JSON.parse(fs.readFileSync(f,"utf8"));for(const t of e.tours||[])for(const p of t.points||[])if(p.statut==="reporté"){n++;console.log(f.slice(0,-5),p.id,p.file+(p.line?":"+p.line:""),p.summary)}}console.log(n+" à ranger")'
 ```
 
 - À chaque clôture, une fois `clos` écrit, lancer la commande et dire combien de points la liste
-  compte et combien de revues de l'essai sont closes ; à cinq, faire le bilan.
+  compte.
 - **Seuil : 100.** Atteint, le prochain chantier proposé au propriétaire est un lot de rangement :
   une branche courte, relue comme les autres. Un point réglé ainsi, ou disparu avec son code, passe
   à `corrigé` dans son état d'origine.
-- **L'essai porte sur les cinq premières revues closes** avec cette règle. `tri` s'écrit vrai
-  au gel de la première passe 3 menée avec elle ; un état sans `tri` ne compte pas.
-  À la cinquième, dire au propriétaire, en français simple : le nombre de tours et de points corrigés
-  avant la sortie, face aux revues d'avant ; la taille de la liste ; les points reportés qui ont
-  fini par gêner un joueur. Il décide alors de garder, changer ou retirer la règle ; d'ici là, elle
-  s'applique.
 
 ## État
 
@@ -532,7 +526,6 @@ clôture :
   "branche": "refonte-v3-icones",
   "base": "origin/refonte-v3",
   "statut": "ouvert | à arbitrer | clos",
-  "tri": true,
   "tours": [
     {
       "tour": 1,
