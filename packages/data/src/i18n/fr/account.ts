@@ -71,6 +71,8 @@ export const frAccount = {
   "sanction.warning.title": "Avertissement",
   "sanction.warning.text":
     "Votre cellule a reçu des ressources d’un autre compte par des pillages arrangés. C’est interdit. Si cela recommence, votre cellule redescendra à la première zone, et des léviathans détruiront vos troupes et reprendront tout ce que ces pillages vous ont rapporté, plus une part de vos réserves à chaque frappe.",
+  "sanction.raided.text":
+    "Un ami vous a pillé toujours dans le même sens. Entre amis, c’est de la triche, pour les deux.",
   "sanction.understood": "J’ai compris",
   "sanction.failed": "Pas de réponse du serveur. Réessayez.",
 } as const;

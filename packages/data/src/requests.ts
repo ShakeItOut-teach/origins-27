@@ -22,6 +22,7 @@ export const FriendsRequestSchema = z.union([
   z.strictObject({ regarder: FriendCodeSchema }),
   z.strictObject({ finir: RowNumberSchema }),
   z.strictObject({ vues: RowNumberSchema }),
+  z.strictObject({ compris: RowNumberSchema }),
   z.strictObject({}),
 ]);
 export type FriendsRequest = z.infer<typeof FriendsRequestSchema>;

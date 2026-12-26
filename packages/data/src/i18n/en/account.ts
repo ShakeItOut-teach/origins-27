@@ -70,6 +70,8 @@ export const enAccount = {
   "sanction.warning.title": "Warning",
   "sanction.warning.text":
     "Your cell received resources from another account through arranged raids. This is forbidden. If it happens again, your cell will go back down to the first zone, and leviathans will destroy your troops and take back everything these raids brought you, plus a share of your reserves at each strike.",
+  "sanction.raided.text":
+    "A friend has kept raiding you, always one way. Between friends, that is cheating, for both.",
   "sanction.understood": "I understand",
   "sanction.failed": "No answer from the server. Try again.",
 } as const satisfies Record<keyof typeof frAccount, string>;

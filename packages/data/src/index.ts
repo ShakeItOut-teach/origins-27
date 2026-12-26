@@ -66,6 +66,7 @@ export {
   FRIEND_CHEST_GESTURES,
   FRIEND_CODE_LENGTH,
   FRIEND_CODE_SIGNS,
+  FRIEND_RAIDED_GESTURE,
   FriendCodeSchema,
   FriendRulesSchema,
 } from "./friends";

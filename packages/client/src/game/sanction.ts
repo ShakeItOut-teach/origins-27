@@ -21,6 +21,7 @@ export interface SanctionTexts {
 
 const TEXTS: Readonly<Record<string, SanctionTexts>> = {
   avertissement: { title: "sanction.warning.title", text: "sanction.warning.text" },
+  avertissement_pille: { title: "sanction.warning.title", text: "sanction.raided.text" },
 };
 
 /**

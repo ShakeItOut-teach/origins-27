@@ -19,6 +19,10 @@ describe("la sanction jointe à la visite", () => {
       title: "sanction.warning.title",
       text: "sanction.warning.text",
     });
+    expect(sanctionTexts({ id: 3, sorte: "avertissement_pille" })).toEqual({
+      title: "sanction.warning.title",
+      text: "sanction.raided.text",
+    });
     expect(sanctionTexts({ id: 3, sorte: "bannissement" })).toBeNull();
     expect(sanctionTexts(null)).toBeNull();
   });

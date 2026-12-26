@@ -37,6 +37,7 @@ export const enGuardCheat = {
   "cheat.outcome.tricheur":
     "a warning, seen on the next visit. If they already had one this season, the verdict is kept for the ban, which does not exist yet.",
   "cheat.outcome.nourrissiere": "the verdict is kept. Erasing the cell does not exist yet.",
+  "cheat.outcome.amiPille": "a warning, if they had been told beforehand; otherwise, nothing.",
   "cheat.outcome.pasConcerne": "nothing.",
   "cheat.loot": "loot taken from the others: {taken} · lost: {lost}",
   "cheat.sanctions": "Sanctions this season",

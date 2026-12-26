@@ -116,6 +116,8 @@ export const frGuardGestures = {
   "gesture.friendTenth": "Amis invités\u00A0: joueurs arrivés à leur dixième",
   "gesture.friendThirtieth": "Amis invités\u00A0: joueurs arrivés à trente payés dans la saison",
   "gesture.friendChestsTaken": "Amis invités\u00A0: coffres pris",
+  "gesture.friendRaiderWarned": "Pillage entre amis\u00A0: prévenu avant le troisième, qui pille",
+  "gesture.friendRaidedWarned": "Pillage entre amis\u00A0: prévenu, l’ami pillé",
   "gesture.sortieOne": "Une marche en cours",
   "gesture.sortieTwo": "Deux marches en cours",
   "gesture.sortieThree": "Trois marches en cours",

@@ -988,7 +988,7 @@
       "packages/data/src/buildings.test.ts": 8,
       "packages/data/src/charte.test.ts": 36,
       "packages/data/src/cheat.test.ts": 2,
-      "packages/data/src/cheat.ts": 78,
+      "packages/data/src/cheat.ts": 76,
       "packages/data/src/closing.test.ts": 1,
       "packages/data/src/closing.ts": 26,
       "packages/data/src/comfort.ts": 34,

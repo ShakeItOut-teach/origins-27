@@ -36,6 +36,7 @@ export const frGuardCheat = {
     "un avertissement, qu’il verra à sa prochaine visite. S’il en a déjà eu un cette saison, le verdict est gardé pour le bannissement, qui n’existe pas encore.",
   "cheat.outcome.nourrissiere":
     "le verdict est gardé. L’effacement de sa cellule n’existe pas encore.",
+  "cheat.outcome.amiPille": "un avertissement, s’il avait été prévenu\u00A0; sinon, rien.",
   "cheat.outcome.pasConcerne": "rien.",
   "cheat.loot": "butin pris aux autres : {taken} · perdu : {lost}",
   "cheat.sanctions": "Sanctions de la saison",

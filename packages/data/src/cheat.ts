@@ -81,20 +81,20 @@ const accountFields = {
   subi: z.number().int().min(0),
   /** « Tricheur » lui est-il possible (ADR 0058, section 5 ; ADR 0061) ? */
   tricheurPossible: z.boolean(),
+  ami: z.boolean(),
 };
 const reportFields = {
   id: z.number().int().min(1),
-  /** `meme_ip` : la même adresse seule ; `meme_ip_pillages` : avec des pillages où un seul profite. */
-  sorte: z.enum(["meme_ip", "meme_ip_pillages"]),
+  sorte: z.enum(["meme_ip", "meme_ip_pillages", "amis_pillages"]),
   /** Heure du serveur, en millisecondes. */
   creeLe: z.number().int(),
 };
-/** Une sanction de la saison (spécification, partie 6.1). Seul l'avertissement existe encore. */
+const SANCTION_KINDS = ["avertissement", "avertissement_pille"] as const;
 const sanctionFields = {
   id: z.number().int().min(1),
   nom: z.string().max(60).nullable(),
-  sorte: z.enum(["avertissement"]),
-  role: z.enum(["tricheur"]),
+  sorte: z.enum(SANCTION_KINDS),
+  role: z.enum(["tricheur", "nourrissiere"]),
   etat: z.enum(["en_cours", "annulee"]),
   /** Qui l'a fait partir : le jeu (une triche vue par lui) ou un gardien. */
   par: z.enum(["jeu", "gardien"]),
@@ -112,6 +112,7 @@ const measureFields = {
   /** Les sanctions que le joueur a vues (« J'ai compris »). */
   vues: z.number().int().min(0),
 };
+const strictMeasureFields = { ...measureFields, amisPilles: z.number().int().min(0) };
 /** Les marques de son propre compte pour le jour : sert au contrôle de l'en-tête fabriqué. */
 const marksField = { marquesDuJour: z.number().int().min(0) };
 
@@ -135,7 +136,7 @@ export type CheatSanction = z.infer<typeof CheatSanctionSchema>;
 export const CheatViewSchema = z.strictObject({
   signalements: z.array(strict.report).max(50),
   sanctions: z.array(strict.sanction).max(50),
-  mesures: z.strictObject(measureFields),
+  mesures: z.strictObject(strictMeasureFields),
   ...marksField,
 });
 export type CheatView = z.infer<typeof CheatViewSchema>;
@@ -151,6 +152,7 @@ const CheatAccountReadSchema = z.object({
   pris: accountFields.pris.optional(),
   subi: accountFields.subi.optional(),
   tricheurPossible: accountFields.tricheurPossible.optional(),
+  ami: accountFields.ami.optional(),
 });
 export type CheatAccountRead = z.infer<typeof CheatAccountReadSchema>;
 
@@ -168,7 +170,10 @@ const CheatSanctionReadSchema = z.object({
   par: word,
 });
 export type CheatSanctionRead = z.infer<typeof CheatSanctionReadSchema>;
-const CheatMeasuresReadSchema = z.object(measureFields);
+const CheatMeasuresReadSchema = z.object({
+  ...measureFields,
+  amisPilles: strictMeasureFields.amisPilles.optional(),
+});
 export type CheatMeasuresRead = z.infer<typeof CheatMeasuresReadSchema>;
 
 export const CheatViewReadSchema = z.object({
@@ -210,7 +215,7 @@ export type CheatJudgment = z.infer<typeof CheatJudgmentSchema>;
  */
 export const SanctionNoticeSchema = z.strictObject({
   id: z.number().int().min(1),
-  sorte: z.enum(["avertissement"]),
+  sorte: z.enum(SANCTION_KINDS),
 });
 export type SanctionNotice = z.infer<typeof SanctionNoticeSchema>;
 

@@ -4,6 +4,7 @@ import {
   FRIEND_ARRIVALS,
   FRIEND_ARRIVAL_GESTURES,
   FRIEND_CHEST_GESTURES,
+  FRIEND_RAIDED_GESTURE,
   FRIEND_CODE_LENGTH,
   FRIEND_CODE_SIGNS,
   FriendCodeSchema,
@@ -53,9 +54,9 @@ describe("les amis : réglages et code", () => {
     expect(accepted).toHaveLength(31);
   });
 
-  it("chaque arrivée et chaque coffre ont leur mesure, que l'appareil ne peut pas envoyer", () => {
+  it("chaque arrivée, chaque coffre et l'ami pillé prévenu ont leur mesure, que l'appareil ne peut pas envoyer", () => {
     const arrivals = FRIEND_ARRIVALS.map((arrival) => FRIEND_ARRIVAL_GESTURES[arrival]);
-    const names = [...arrivals, ...FRIEND_CHEST_GESTURES];
+    const names = [...arrivals, ...FRIEND_CHEST_GESTURES, FRIEND_RAIDED_GESTURE];
     expect(new Set(names).size).toBe(names.length);
     for (const name of names) {
       expect(name).toMatch(/^[a-zA-Z]{1,24}$/);

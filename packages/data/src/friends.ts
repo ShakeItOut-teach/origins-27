@@ -54,3 +54,5 @@ export const FRIEND_CHEST_GESTURES = [
   "friendChestsTaken",
 ] as const;
 export type FriendChestGesture = (typeof FRIEND_CHEST_GESTURES)[number];
+
+export const FRIEND_RAIDED_GESTURE = "friendRaidedWarned";

@@ -67,6 +67,7 @@ describe("ce que voit le gardien", () => {
     pris: 15,
     subi: 0,
     tricheurPossible: true,
+    ami: false,
   };
   const sanction = {
     id: 3,
@@ -81,7 +82,7 @@ describe("ce que voit le gardien", () => {
   const vue = {
     signalements: [{ id: 1, sorte: "meme_ip_pillages", creeLe: 1, comptes: [compte] }],
     sanctions: [sanction],
-    mesures: { ecartes: 1, juges: 2, avertissements: 1, parLeJeu: 1, vues: 0 },
+    mesures: { ecartes: 1, juges: 2, avertissements: 1, parLeJeu: 1, vues: 0, amisPilles: 0 },
     marquesDuJour: 1,
   };
 
@@ -149,8 +150,8 @@ describe("ce que voit le gardien", () => {
   });
 
   it("le client lit la réponse d'un serveur d'avant, sans les champs de R-142d (R-142d2)", () => {
-    const { numero, pris, subi, tricheurPossible, ...connu } = compte;
-    expect([numero, pris, subi, tricheurPossible]).toEqual([41, 15, 0, true]);
+    const { numero, pris, subi, tricheurPossible, ami, ...connu } = compte;
+    expect([numero, pris, subi, tricheurPossible, ami]).toEqual([41, 15, 0, true, false]);
     const avant = {
       signalements: [{ ...vue.signalements[0], comptes: [connu] }],
       marquesDuJour: vue.marquesDuJour,
@@ -166,13 +167,39 @@ describe("ce que voit le gardien", () => {
   });
 
   it("le client lit un signalement d'une sorte qu'il ne connaît pas encore ; le serveur la refuse", () => {
-    const neuf = { ...vue, signalements: [{ ...vue.signalements[0], sorte: "amis_pillages" }] };
+    const neuf = { ...vue, signalements: [{ ...vue.signalements[0], sorte: "sorte_future" }] };
     expect(CheatViewSchema.safeParse(neuf).success).toBe(false);
     expect(CheatViewReadSchema.parse(neuf)).toEqual(neuf);
     for (const sorte of ["", "a".repeat(41), 3]) {
       const tordu = { ...vue, signalements: [{ ...vue.signalements[0], sorte }] };
       expect(CheatViewReadSchema.safeParse(tordu).success, String(sorte)).toBe(false);
     }
+  });
+
+  it("entre amis : le signalement, la sanction de l'ami pillé et leur mesure se lisent partout", () => {
+    const amis = {
+      ...vue,
+      signalements: [
+        { ...vue.signalements[0], sorte: "amis_pillages", comptes: [{ ...compte, ami: true }] },
+      ],
+      sanctions: [{ ...sanction, sorte: "avertissement_pille", role: "nourrissiere" }],
+      mesures: { ...vue.mesures, amisPilles: 1 },
+    };
+    expect(CheatViewSchema.parse(amis)).toEqual(amis);
+    expect(CheatViewReadSchema.parse(amis)).toEqual(amis);
+  });
+
+  it("le site neuf lit la vue d'un serveur d'avant, sans « ami » ni « amisPilles »", () => {
+    const { ami, ...sansAmi } = compte;
+    const { amisPilles, ...mesures } = vue.mesures;
+    expect([ami, amisPilles]).toEqual([false, 0]);
+    const avant = {
+      ...vue,
+      signalements: [{ ...vue.signalements[0], comptes: [sansAmi] }],
+      mesures,
+    };
+    expect(CheatViewReadSchema.parse(avant)).toEqual(avant);
+    expect(CheatViewSchema.safeParse(avant).success).toBe(false);
   });
 
   it("le client lit une sanction d'une sorte qu'il ne connaît pas encore ; le serveur la refuse", () => {
@@ -222,8 +249,11 @@ describe("« Triche » et la fenêtre du joueur", () => {
     );
   });
 
-  it("la sanction à voir : un avertissement, rien d'autre", () => {
+  it("la sanction à voir : l'avertissement de qui pille ou celui de l'ami pillé, rien d'autre", () => {
     expect(SanctionNoticeSchema.safeParse({ id: 3, sorte: "avertissement" }).success).toBe(true);
+    expect(SanctionNoticeSchema.safeParse({ id: 3, sorte: "avertissement_pille" }).success).toBe(
+      true,
+    );
     expect(SanctionNoticeSchema.safeParse({ id: 3, sorte: "bannissement" }).success).toBe(false);
     expect(SanctionNoticeSchema.safeParse({ id: 3, sorte: "avertissement", x: 1 }).success).toBe(
       false,

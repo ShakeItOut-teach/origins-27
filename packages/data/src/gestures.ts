@@ -133,6 +133,7 @@ export const GESTURES = [
   "foldHelpFamilies",
   "foldHelpCompanion",
   "foldHelpCentrosome",
+  "friendRaiderWarned",
   "combatCard",
   "combatDetail",
   "returnSummary",
