@@ -211,10 +211,11 @@ dossier `.claude`). La machine le prouve au push et dans la CI.
 On ne contourne pas un ADR : on en propose un nouveau. Le code, les `CLAUDE.md`, les
 spécifications et le journal d'équilibrage sont mis à jour dans le même changement que ce
 qu'ils décrivent. Un document qui annonce un contrôle dit s'il existe déjà ou s'il reste à
-construire.
+construire. Un ADR qui en remplace ou en change un autre le dit dans son en-tête (« Remplace »,
+« Change », « Modifie »), et l'en-tête de l'ancien le dit aussi, dans le même changement (ADR 0210).
 
 - **Pourquoi :** un document faux est pire qu'un document absent.
-- **Contrôle :** Gardien.
+- **Contrôle :** Machine pour les renvois entre ADR, leur date et leur état (`pnpm regles`) ; gardien pour le reste.
 
 ### C-16 — Compatible avec ce qui est déjà en ligne
 

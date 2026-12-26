@@ -4,6 +4,9 @@ Date : 2026-12-24 · État : proposé par l'agent `interface-senior`. Applique l
 l'ADR 0173 (une seconde entrée de paquet) et prépare le chantier de l'ADR 0152, décision 8 (les
 textes hors du premier chargement). Aucune décision du propriétaire n'est changée.
 
+Remplacé en partie par l'ADR 0202 (25/12/2026) : au point 3, le nom d'un geste compté n'est plus
+dans les tables communes.
+
 ## Contexte
 
 Le premier chargement pesait 374,1 Ko de code pour un plafond de 375 (F-15,

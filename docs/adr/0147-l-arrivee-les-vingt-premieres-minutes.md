@@ -16,6 +16,8 @@ coffres ; les onglets paraissent ensuite dans l'ordre de la barre.
 Remplacé en partie par l'ADR 0184 (25/12/2026) : le premier écran (décision 1) est un film du jeu, à la
 place de l'APEX, du titre et des icônes de l'objectif.
 
+Remplacé en partie par l'ADR 0161 (23/12/2026) : au point 4, la file n'attend plus le palier 4.
+
 ## Contexte
 
 Ce qui n'est pas entre guillemets n'est pas de lui.

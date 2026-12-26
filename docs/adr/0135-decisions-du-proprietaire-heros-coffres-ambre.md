@@ -22,6 +22,8 @@ compte aussi les visites, les ordres refusés et les duels.
 Remplacé en partie par l'ADR 0170 (23/12/2026) : la partie 7 est faite, le compagnon et
 l'apprivoisement sont retirés.
 
+Changé en partie par l'ADR 0177 (24/12/2026) : la façon de prendre le coffre d'une quête.
+
 ## Contexte : les mots du propriétaire
 
 Recopiés de la conversation, mot pour mot, fautes comprises. Quand il a choisi une réponse

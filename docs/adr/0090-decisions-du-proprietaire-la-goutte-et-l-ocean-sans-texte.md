@@ -4,6 +4,9 @@ Date : 2026-12-10 · État : acceptée (demande du propriétaire du 10/12/2026) 
 par l'ADR 0097 (le point 4, la goutte à la place du microscope). La récolte auto, écrite en mots
 sous la goutte par l'ADR 0097, est revenue en bouton gravé, sans coche (ADR 0101)
 
+Remplacé pour l'onglet Carte par l'ADR 0143 (19/12/2026), qui y montrait une coupe de l'océan ;
+l'ADR 0169 (23/12/2026) a remis la goutte.
+
 ## Contexte
 
 Après la mise en ligne des icônes gravées (ADR 0089), le propriétaire, le 10/12/2026, avec deux

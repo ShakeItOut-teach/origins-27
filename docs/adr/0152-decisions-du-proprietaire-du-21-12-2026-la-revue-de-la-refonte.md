@@ -14,6 +14,8 @@ le propriétaire y a choisi reste.
 Modifiée par l'ADR 0179 (24/12/2026) : la pastille réunie de la décision 15 disparaît, la file passe
 dans une rangée sous la lame ; la décision 17 n'a plus d'objet, LP-01 est fait.
 
+Remplacé en partie par l'ADR 0177 (24/12/2026) : au point 2, le camp d'en face dans les Récits.
+
 ## Contexte
 
 Ce qui n'est pas entre guillemets n'est pas de lui.

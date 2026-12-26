@@ -2,6 +2,9 @@
 
 Date : 2026-12-11 · État : acceptée (réponses du propriétaire du 10/12 et du 11/12/2026)
 
+Remplacé en partie par l'ADR 0141 (19/12/2026) : dans la version B, le chiffre de Sobriété (−2 %
+par niveau).
+
 ## Contexte
 
 Chaque cellule fille mange du sucre : c'est l'entretien, qui limite la taille d'une armée.

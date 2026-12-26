@@ -2,6 +2,9 @@
 
 Date : 2026-12-02 · État : acceptée (réponses du propriétaire du 02/12/2026)
 
+Remplacé en partie par l'ADR 0046 (02/12/2026) : à la section 2, un joueur sans alliance qui
+revient n'est plus placé par le jeu, il postule lui-même.
+
 ## Contexte
 
 L'ADR 0040 laissait trois points ouverts (« Ce qui reste à préciser pour R-140 »). Notre message

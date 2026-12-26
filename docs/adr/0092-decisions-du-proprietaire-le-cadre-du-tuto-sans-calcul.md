@@ -2,6 +2,8 @@
 
 Date : 2026-12-11 · État : acceptée (demande du propriétaire du 10/12/2026)
 
+Changé en partie par l'ADR 0137 (19/12/2026) : aux points 2 et 3, la petite main.
+
 ## Contexte
 
 Un tuto montre l'élément à toucher par un anneau et une flèche (ADR 0068, ADR 0085). Ils étaient

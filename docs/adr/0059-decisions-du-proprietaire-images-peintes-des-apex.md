@@ -2,6 +2,9 @@
 
 Date : 2026-12-04 · État : acceptée (demande du propriétaire du 03/12/2026, accord du 04/12/2026)
 
+Remplacé en partie par l'ADR 0065 (05/12/2026) : la partie 3, des images peintes dans le jeu,
+laisse la place à des gravures.
+
 ## Contexte
 
 La charte Atlas (`docs/identite/charte.md`, section 7) dit : « Tout dessin est une gravure. »

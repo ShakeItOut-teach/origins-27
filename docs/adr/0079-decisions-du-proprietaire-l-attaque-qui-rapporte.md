@@ -2,6 +2,9 @@
 
 Date : 2026-12-08 · État : acceptée (réponse du propriétaire du 08/12/2026).
 
+Changé en partie par l'ADR 0129 (16/12/2026) : à la décision 3, le bonus de butin du Grand
+prédateur ne vaut que contre les rivaux simulés.
+
 ## Contexte
 
 Les trois fourches des 27 chemins sont construites dans le moteur et fermées en ligne

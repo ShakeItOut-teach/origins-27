@@ -2,6 +2,9 @@
 
 Date : 2026-11-25 · État : acceptée
 
+Remplacé par l'ADR 0138 (19/12/2026) : la charte v3 prend la place de l'identité « Atlas » pour
+tout ce qui se voit dans le jeu.
+
 ## Contexte
 
 Le bilan des jeux comparables (`docs/veille/2026-11-25-bilan-jeux-comparables.md`) conclut que

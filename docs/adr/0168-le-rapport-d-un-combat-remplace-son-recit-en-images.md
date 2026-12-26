@@ -12,6 +12,8 @@ L'ADR 0190 (25/12/2026) ajoute le héros au rapport d'une chasse (décision 4).
 
 L'apprivoisement dont parlent ses conséquences est retiré par l'ADR 0170 (23/12/2026).
 
+Remplacé en partie par l'ADR 0177 (24/12/2026) : à la décision 4, le portrait d'une bête inconnue.
+
 ## Contexte
 
 Ce qui n'est pas entre guillemets n'est pas de lui.

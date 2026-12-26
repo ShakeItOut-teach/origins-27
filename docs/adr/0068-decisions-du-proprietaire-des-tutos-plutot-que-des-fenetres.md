@@ -4,6 +4,13 @@ Date : 2026-12-06 · État : acceptée (réponse du propriétaire du 06/12/2026)
 des nouveautés (fiches « Nouveau », annonces de palier, page « Le guide ») et l'ouverture
 d'office de « Les mots du jeu » au premier palier.
 
+Changé en partie par l'ADR 0085 (09/12/2026) : le bandeau d'objectif est dans l'icône « Tuto en
+cours ».
+
+Changé en partie par l'ADR 0137 (19/12/2026) : le compte de la bouée.
+
+Changé en partie par l'ADR 0176 (24/12/2026) : la carte « À savoir », pour trois tutos seulement.
+
 ## Contexte
 
 Le 06/12/2026, le propriétaire a demandé, mot pour mot :

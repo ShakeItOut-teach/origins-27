@@ -3,6 +3,8 @@
 Date : 2026-12-14 · État : choix du propriétaire du 14/12/2026. Ce changement écrit la décision.
 Elle complète l'ADR 0104 (quatorze bâtiments, un APEX sans calendrier).
 
+Remplacé en partie par l'ADR 0115 (15/12/2026) : le coffre de l'APEX (`apex.rewards`).
+
 ## Contexte
 
 L'ADR 0104 a fixé le but : les meilleurs ont tous leurs bâtiments au rang 20, puis l'APEX, vers

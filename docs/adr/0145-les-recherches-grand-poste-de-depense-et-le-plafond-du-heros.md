@@ -13,6 +13,8 @@ Remplacé en partie par l'ADR 0170 (23/12/2026) : le compagnon n'existe plus, ni
 part au tournoi ; le plafond de 25 % des héros compte aussi le Symbiosome, et leur unité au
 tournoi.
 
+Changé en partie par l'ADR 0200 (25/12/2026) : la sortie du grand pilleur du monde 77 (graine 7).
+
 ## Contexte : les mots du propriétaire
 
 La session qui coordonne la refonte a posé trois questions le 19/12/2026 et a transmis ses

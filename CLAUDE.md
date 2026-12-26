@@ -23,6 +23,8 @@ coûts, la façon de le faire connaître.
 1. `docs/CONCEPT.md` — l'intention du jeu.
 2. `docs/specs/` — la conception validée. `docs/plans/` — le plan en cours : prends une tâche, pas plus.
 3. `docs/adr/` — les décisions d'architecture. On ne les contourne pas ; on en propose une nouvelle.
+   Ne lis pas tout le dossier : `pnpm decisions` en donne l'index, `pnpm decisions carte océan`
+   celles qui parlent d'un sujet, avec ce qui les a changées depuis (ADR 0210).
 4. `docs/regles/` — **le livre de règles. Elles sont inflexibles** : un changement qui en enfreint
    une ne sort pas (seule exception, à l'essai : un écart de rangement interne que la machine ne
    contrôle pas, ADR 0206). Cahier `C` pour tous, `B` pour le serveur et le moteur, `F` pour l'interface.
@@ -58,6 +60,7 @@ Chaque palier est livré complet avant de commencer le suivant.
 - `docs/regles/pieges.md` — les pièges qui font refuser le plus souvent, et comment attaquer son
   travail avant le gardien (ADR 0133).
 - `pnpm regles` — les contrôles du livre de règles, et ce qu'il reste de dette.
+- `pnpm decisions [mots]` — l'index des décisions (`docs/adr`), et ce qui a été remplacé.
 - `pnpm dette` — met les registres de dette à jour après une correction (à la baisse seulement).
 - `pnpm gardien` — le verdict du gardien : ce qu'il y a à relire, et si c'est bon à sortir.
 - `pnpm build` puis `pnpm poids` — le budget de poids du premier chargement.

@@ -9,6 +9,15 @@ Remplacé en partie par l'ADR 0170 (23/12/2026) : il n'y a plus de page du compa
 
 Remplacé en partie par l'ADR 0172 (23/12/2026) : six onglets, et chaque page a le sien.
 
+Remplacé en partie par l'ADR 0067 (06/12/2026) : la conséquence « Changer de vue ramène en haut de
+la page » ne vaut plus.
+
+Remplacé en partie par l'ADR 0085 (09/12/2026) : au point 6, les alertes ne sont plus en bandeau
+sous les compteurs, mais dans l'icône « Alertes ».
+
+Remplacé en partie par l'ADR 0177 (24/12/2026) : à la décision 4, la pastille d'un onglet ne
+suffit plus, l'élément à toucher porte le point.
+
 ## Contexte
 
 Le 04/12/2026, le propriétaire a écrit, mot pour mot :

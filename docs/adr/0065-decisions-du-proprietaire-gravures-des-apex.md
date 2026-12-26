@@ -4,6 +4,9 @@ Date : 2026-12-05 · État : acceptée (choix du propriétaire du 05/12/2026). R
 de l'ADR 0059 (des images peintes dans le jeu) ; le reste de l'ADR 0059 reste vrai pour
 l'histoire.
 
+Changé en partie par l'ADR 0113 (15/12/2026) : il complète les gravures des lignées et change,
+dans la charte, « Une planche d'APEX ».
+
 ## Contexte
 
 Depuis l'ADR 0059 (03-04/12/2026), les figures des neuf lignées d'APEX sont des images

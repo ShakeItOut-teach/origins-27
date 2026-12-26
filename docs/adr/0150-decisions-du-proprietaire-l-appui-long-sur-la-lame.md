@@ -13,6 +13,9 @@ organite lâché sur sa case, ou coupé par le navigateur, reste pris et se pose
 Modifiée par l'ADR 0182 (24/12/2026) : plus de grille ni d'aimant, plus d'échange ; les flèches
 déplacent d'un petit pas.
 
+Changé en partie par l'ADR 0152 (21/12/2026) : la phrase de l'appui long se pose sur la lame, plus
+dessous, et se tait après le premier appui.
+
 ## Contexte
 
 Ce qui n'est pas entre guillemets n'est pas de lui.

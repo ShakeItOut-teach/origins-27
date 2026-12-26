@@ -4,6 +4,8 @@ Date : 2026-12-10 · État : acceptée (demande du propriétaire du 10/12/2026) 
 l'ADR 0128 (points 4 et 5 : les repères ne sont plus « de gauche » mais dans la barre du haut ; les
 rubriques n'ont plus de colonne à laisser à côté d'elles)
 
+Changé en partie par l'ADR 0137 (19/12/2026) : le compte de la bouée.
+
 ## Contexte
 
 Le propriétaire, le 10/12/2026, en montrant un autre jeu pour téléphone : « On a un gros travail

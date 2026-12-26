@@ -9,6 +9,11 @@ hauteur au lieu d'être cachée dessous », la mesure `--rail-pop-room` et « la
 épinglée descend d'autant quand la page a défilé ». L'ADR 0062, qui a fait les rubriques, ne disait
 pas où poser leur rangée : sa place est dite ici.
 
+Changé en partie par l'ADR 0138 (19/12/2026) : la rangée fixe des rubriques disparaît.
+
+Remplacé pour la grande carte de l'océan par l'ADR 0143 (19/12/2026) ; l'ADR 0169 (23/12/2026) est
+revenu à l'océan vu d'en haut.
+
 ## Contexte
 
 Le 16/12/2026, juste après avoir vu le gain de place (ADR 0128), le propriétaire a écrit, mot pour

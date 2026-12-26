@@ -18,6 +18,11 @@ Remplacé en partie par l'ADR 0170 (23/12/2026) : Plus n'a plus de porte vers le
 Remplacé en partie par l'ADR 0172 (23/12/2026) : « Plus » et ses portes n'existent plus, les pages
 d'un onglet sont dans une rangée.
 
+Changé en partie par l'ADR 0143 (19/12/2026) : les règles G-01, G-27 et G-29 de la charte.
+
+Changé en partie par l'ADR 0151 (19/12/2026) : pour la lame, les règles G-07, G-27 et G-51, les §
+6 et 7 et les durées de la § 8.
+
 ## Contexte
 
 Ce qui n'est pas entre guillemets n'est pas de lui.
