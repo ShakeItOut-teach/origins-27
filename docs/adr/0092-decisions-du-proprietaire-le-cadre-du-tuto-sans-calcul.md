@@ -2,6 +2,9 @@
 
 Date : 2026-12-11 · État : acceptée (demande du propriétaire du 10/12/2026)
 
+Changé en partie par l'ADR 0137 (19/12/2026) : la petite main (réponse 2, et point 3 de la
+décision) est remplacée par une petite bactérie ; le cadre (point 2 de la décision) ne change pas.
+
 ## Contexte
 
 Un tuto montre l'élément à toucher par un anneau et une flèche (ADR 0068, ADR 0085). Ils étaient

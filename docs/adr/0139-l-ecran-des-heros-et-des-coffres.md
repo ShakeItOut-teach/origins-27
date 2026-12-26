@@ -18,6 +18,10 @@ n'existe plus.
 Remplacé en partie par l'ADR 0172 (23/12/2026) : plus d'onglet Héros, son écran s'ouvre depuis le
 Symbiosome.
 
+Changé en partie par l'ADR 0177 (24/12/2026) : la façon de prendre le coffre d'une quête.
+
+Changé en partie par l'ADR 0207 (26/12/2026) : l'affichage des forces d'un héros.
+
 ## Contexte : les mots du propriétaire
 
 Recopiés mot pour mot, fautes comprises, tels que la session qui coordonne la refonte les a

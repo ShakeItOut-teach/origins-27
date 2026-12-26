@@ -11,6 +11,9 @@ et 6, les tailles de la décision 7 et le geste `storyEnd` de la décision 8. Un
 plus en images : il se lit en un rapport. La liste (décision 1) et la suite (décision 5) restent ;
 la règle « rien n'est inventé » (décision 3) aussi, portée par d'autres fichiers.
 
+Remplacé en partie par l'ADR 0177 (24/12/2026) : à la décision 1, la marque « nouveau » d'une
+ligne des Récits.
+
 ## Contexte
 
 Ce qui n'est pas entre guillemets n'est pas de lui.

@@ -3,6 +3,9 @@
 Date : 2026-12-10 · État : acceptée (demande du propriétaire du 08/12/2026) ; changée en partie
 par l'ADR 0098 (point 1 : les compteurs de ressource se touchent et ouvrent leur fiche)
 
+Remplacé pour l'onglet Carte par l'ADR 0143 (19/12/2026), qui y montrait une coupe de l'océan ;
+l'ADR 0169 (23/12/2026) a remis l'océan vu d'en haut.
+
 ## Contexte
 
 Les compteurs sont épinglés en haut de l'écran depuis l'ADR 0085 : une barre de papier, devant

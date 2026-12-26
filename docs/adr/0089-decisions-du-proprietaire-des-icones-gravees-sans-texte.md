@@ -4,6 +4,16 @@ Date : 2026-12-10 · État : acceptée (demande du propriétaire du 10/12/2026) 
 l'ADR 0128 (points 4 et 5 : les repères ne sont plus « de gauche » mais dans la barre du haut ; les
 rubriques n'ont plus de colonne à laisser à côté d'elles)
 
+Changé en partie par l'ADR 0137 (19/12/2026) : la pastille du bouton d'aide (la bouée) ne compte
+plus que les tutos pas encore faits que l'aide n'a pas encore montrés.
+
+Remplacé en partie par l'ADR 0138 (19/12/2026) : les icônes des onglets, de l'en-tête et des
+repères sont au trait, plus gravées (points 1 et 2), et le nom des onglets est écrit sous leur
+icône (point 3).
+
+Changé en partie par l'ADR 0098 (13/12/2026) : au point 1, la langue et les mots du jeu ne sont
+plus des boutons du haut mais des entrées de « Ma partie ».
+
 ## Contexte
 
 Le propriétaire, le 10/12/2026, en montrant un autre jeu pour téléphone : « On a un gros travail

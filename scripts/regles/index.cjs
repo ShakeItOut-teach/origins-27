@@ -78,6 +78,7 @@ function ecartsSansDette(fichiers, base, changements, adrs) {
     ...controles.migrations(git.fichiersAvant(base, "supabase/migrations"), changements),
     ...controles.dependances({ paquets, verrouChange, adrs }),
     ...controles.gardeFous(changements, adrs),
+    ...controles.renvoisManquants(fichiers),
   ];
 }
 
@@ -198,4 +199,6 @@ function principal() {
   console.log("Règles : rien d'enfreint.");
 }
 
-principal();
+if (require.main === module) principal();
+
+module.exports = { ecartsSansDette };

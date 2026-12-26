@@ -2,6 +2,8 @@
 
 Date : 2026-12-07 · État : acceptée (choix du propriétaire du 07/12/2026).
 
+Remplacé en partie par l'ADR 0147 (20/12/2026) : la page de titre. Le nuancier reste.
+
 ## Contexte
 
 Jusqu'ici, chaque joueur recevait une teinte tirée une fois pour toutes de sa graine

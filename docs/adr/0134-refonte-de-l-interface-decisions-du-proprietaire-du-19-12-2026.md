@@ -24,6 +24,9 @@ le lâche (le propriétaire revient sur « Libre, aimanté à la grille »).
 Changé en partie par l'ADR 0179 (24/12/2026) : dans la rangée sous la lame, la file des chantiers et le
 prochain pas montrent la gravure de l'organite, plus son pictogramme.
 
+Remplacé en partie par l'ADR 0138 (19/12/2026) : la partie charte (§ 6 « Onglets ») et, au point
+1, la façon de ranger les rubriques.
+
 ## Contexte
 
 Ce qui n'est pas entre guillemets n'est pas de lui.

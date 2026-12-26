@@ -9,6 +9,9 @@ icônes sont sur le bord droit). Complète l'ADR 0170 (le Symbiosome, maison des
 et suit l'ADR 0130 (la rangée des pages est fixe).
 Changé en partie par l'ADR 0201 (25/12/2026) : les Jonctions n'existent plus et ne mènent plus aux Nouvelles.
 
+Remplacé en partie par l'ADR 0177 (24/12/2026) : à la décision 7, le point du Symbiosome s'éteint
+au toucher ; et la pastille de la Vacuole.
+
 ## Contexte
 
 Ce qui n'est pas entre guillemets n'est pas de lui.

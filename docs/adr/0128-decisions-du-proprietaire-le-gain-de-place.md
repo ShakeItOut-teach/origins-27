@@ -18,6 +18,8 @@ Change aussi, dans la charte, la règle G-46 (« le filet double de 3 px en têt
 est sous la barre du haut et sous le titre d'un écran qui en a un (fin de saison, panne), plus sous
 le titre d'une page d'onglet, qui n'est plus écrit.
 
+Changé en partie par l'ADR 0177 (24/12/2026) : la place des repères.
+
 ## Contexte
 
 Le propriétaire a écrit, le 15/12/2026, mot pour mot, en commentaire sur des photos des pages du

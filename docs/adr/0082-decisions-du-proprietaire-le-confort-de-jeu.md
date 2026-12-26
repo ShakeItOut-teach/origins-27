@@ -3,6 +3,9 @@
 Date : 2026-12-08 · État : acceptée (réponse du propriétaire du 08/12/2026) · changée en partie par
 l'ADR 0196 (le bouton « Annuler » ne dit plus que « Annuler » ; ce qu'il fait ne change pas)
 
+Changé en partie par l'ADR 0176 (24/12/2026) : dans « J'ai déjà joué », où se voient les
+récompenses gardées, pour trois tutos seulement.
+
 ## Contexte
 
 Le 08/12/2026, le propriétaire a demandé, mot pour mot :

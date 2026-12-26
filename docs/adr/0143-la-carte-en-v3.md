@@ -11,6 +11,9 @@ G-01 (l'écart des boutons gravés de la goutte et de l'océan est soldé), G-27
 > L'**ADR 0181** (24/12/2026) change le point 6 : 3, 5 ou 12 cellules nagent sur une route qui
 > contourne les lieux, une bulle pour une récolte.
 
+Changé en partie par l'ADR 0174 (23/12/2026) : aux points 5, 13 et 15, la prévision d'une fiche,
+les mots de ses boutons et ce qu'on y compte.
+
 ## Contexte
 
 Le prototype v3 (`refonte-ux\v3\carte.js`, `attaque.js`, hors du dépôt), validé par le

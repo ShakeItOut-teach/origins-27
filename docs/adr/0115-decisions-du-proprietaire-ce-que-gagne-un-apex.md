@@ -1,7 +1,6 @@
 # ADR 0115 — Les décisions du propriétaire : ce que gagne un APEX
 
-Date : 2026-12-15 · État : décisions du propriétaire du 15/12/2026. Elles remplacent le coffre de
-l'APEX (`apex.rewards`, ADR 0106) et précisent la réponse du cahier du 14/12 « Et les
+Date : 2026-12-15 · État : décisions du propriétaire du 15/12/2026. Elles retirent le coffre de l'APEX (`apex.rewards`), complètent l'ADR 0106 et précisent la réponse du cahier du 14/12 « Et les
 récompenses des premiers arrivés à l'avoir. ». Le tournoi des APEX et son Hall of Fame sont
 l'ADR 0111.
 

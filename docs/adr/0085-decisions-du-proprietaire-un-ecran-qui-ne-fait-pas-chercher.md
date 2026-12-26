@@ -5,6 +5,15 @@ l'ADR 0128 (point 4 : les repères sont dans la barre du haut, à gauche de la b
 ouvrent se pose sous la barre ; la lecture « Sur ordinateur, la colonne d'icônes se pose à droite
 de la colonne des onglets » ne vaut plus)
 
+Changé en partie par l'ADR 0091 (10/12/2026) : au point 3, la barre des ressources vaut aussi dans
+l'océan et laisse passer le doigt.
+
+Changé en partie par l'ADR 0092 (11/12/2026) : au point 5, le cadre et son guide remplacent
+l'anneau et la flèche, et la colonne des repères dit si le tuto cacherait l'élément.
+
+Changé en partie par l'ADR 0102 (14/12/2026) : au point 4, l'attaque qui vient n'est plus dans
+l'icône « Alertes », elle a sa bande sous les ressources.
+
 ## Contexte
 
 Le 09/12/2026, en jouant sur son téléphone, le propriétaire a envoyé une capture de la

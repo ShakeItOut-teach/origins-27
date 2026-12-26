@@ -2,6 +2,9 @@
 
 Date : 2026-11-29 · État : acceptée (demandée par le propriétaire le 29/11/2026)
 
+Remplacé en partie par l'ADR 0148 (20/12/2026) : la revue `/revue` et ses relecteurs remplacent le
+gardien `chef-de-projet` (décision 2) ; le livre de règles, la barrière et le verrou restent.
+
 ## Contexte
 
 Le propriétaire veut un jeu qui puisse accueillir des millions de joueurs et durer : « il faut

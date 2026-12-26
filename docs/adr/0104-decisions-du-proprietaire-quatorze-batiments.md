@@ -13,6 +13,9 @@ dès le début ; il n'y a plus de compagnon.
 Remplacé en partie par l'ADR 0201 (25/12/2026) : les Jonctions sont retirées ; les dons et l'aide suivent deux
 recherches d'alliance, et changer de bannière ne demande plus de bâtiment.
 
+Remplacé en partie par l'ADR 0108 (14/12/2026) : la décision 1A, l'APEX vers le jour 22 à 24 ; les
+dates qui valent sont celles de l'ADR 0141 (19/12/2026).
+
 ## Contexte
 
 Le 14/12/2026, le propriétaire a fixé de nouvelles règles de progression

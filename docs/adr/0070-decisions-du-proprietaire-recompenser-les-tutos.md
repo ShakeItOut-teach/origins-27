@@ -3,6 +3,9 @@
 Date : 2026-12-07 · État : acceptée (demande du propriétaire du 07/12/2026). Complète
 l'ADR 0068 (des tutos plutôt que des fenêtres).
 
+Changé en partie par l'ADR 0176 (24/12/2026) : au point 5, où se voit la récompense, pour trois
+tutos seulement.
+
 ## Contexte
 
 Les tutos (ADR 0068, `docs/specs/2026-12-06-tutos-design.md`) apprennent une mécanique à la

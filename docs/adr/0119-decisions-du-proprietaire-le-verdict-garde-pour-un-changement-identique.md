@@ -3,6 +3,9 @@
 Date : 2026-12-15 · État : décision du propriétaire du 15/12/2026. Elle complète la règle C-14
 (rien ne sort sans le gardien).
 
+Changé en partie par l'ADR 0123 (16/12/2026) : l'essai du dépôt jetable de
+`scripts/regles/regles.test.cjs`.
+
 ## Contexte
 
 Le propriétaire a écrit, mot pour mot :
