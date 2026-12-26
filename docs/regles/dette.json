@@ -81,7 +81,7 @@
       "packages/bots/src/tournoi.test.ts": 14,
       "packages/client/public/sw.js": 17,
       "packages/client/src/addressBoot.test.ts": 5,
-      "packages/client/src/addressBoot.ts": 40,
+      "packages/client/src/addressBoot.ts": 39,
       "packages/client/src/adr.test.ts": 1,
       "packages/client/src/App.tsx": 35,
       "packages/client/src/cell/angles.ts": 2,
