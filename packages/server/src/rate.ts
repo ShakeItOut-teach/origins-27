@@ -15,11 +15,9 @@ export type TokenOutcome =
   | { readonly kind: "failed"; readonly error: unknown };
 
 const FOREIGN_KEY_VIOLATION = "23503";
-const NOT_AN_IDENTIFIER = "22P02";
 
 function namesNoAccount(error: unknown): boolean {
-  if (!isRecord(error)) return false;
-  return error.code === FOREIGN_KEY_VIOLATION || error.code === NOT_AN_IDENTIFIER;
+  return isRecord(error) && error.code === FOREIGN_KEY_VIOLATION;
 }
 
 export async function takeToken(

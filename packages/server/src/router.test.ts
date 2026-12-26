@@ -751,6 +751,15 @@ describe("/reprendre", () => {
     ]);
   });
 
+  it("le service des comptes en panne pour l'ancien jeton : 500 et le journal, rien ne bouge", async () => {
+    const t = setup();
+    t.auth.failUser("ANCIEN", { message: "comptes", status: 503 });
+    const reply = await t.post("reprendre", { ancien: "ANCIEN" }, "COMPTE");
+    expect(reply).toEqual({ status: 500, headers: JSON_HEADERS, body: { error: "server" } });
+    expect(t.logs).toEqual([{ message: "comptes", status: 503 }]);
+    expect(t.db.argsOf("reprendre_partie")).toEqual([]);
+  });
+
   it("une erreur de la base : 500 { error: server }", async () => {
     const t = setup();
     t.db.fail("reprendre_partie", { message: "transfert" });

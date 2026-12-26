@@ -147,21 +147,28 @@ export function signedToken(accounts: FakeAccounts, name: string): string {
 export function createFakeAuth(
   calls: FakeCall[],
   accounts: FakeAccounts,
-): AuthClient & { failDelete: (error: unknown) => void } {
+): AuthClient & {
+  failDelete: (error: unknown) => void;
+  failUser: (name: string, error: unknown) => void;
+} {
   let deleteError: unknown = null;
+  const down = new Map<string, unknown>();
   return {
     failDelete: (error) => {
       deleteError = error;
+    },
+    failUser: (name, error) => {
+      down.set(name, error);
     },
     getUser(token) {
       const name = token.split(".")[2] ?? token;
       calls.push({ kind: "auth", name: "getUser", args: name });
       const user = accounts[name];
-      return Promise.resolve(
-        user === undefined
-          ? { data: { user: null }, error: { message: "inconnu" } }
-          : { data: { user }, error: null },
-      );
+      if (user !== undefined && !down.has(name)) {
+        return Promise.resolve({ data: { user }, error: null });
+      }
+      const error = down.has(name) ? down.get(name) : { message: "inconnu", status: 403 };
+      return Promise.resolve({ data: { user: null }, error });
     },
     deleteUser(playerId) {
       calls.push({ kind: "auth", name: "deleteUser", args: playerId });

@@ -282,7 +282,7 @@ async function main() {
                 data: { user: { id: "10000000-0000-4000-8000-000000000001", is_anonymous: true } },
                 error: null,
               }
-            : { data: { user: null }, error: { message: "inconnu" } },
+            : { data: { user: null }, error: { message: "inconnu", status: 403 } },
         ),
       admin: {
         deleteUser(id) {

@@ -251,8 +251,13 @@ async function answer(door: Door): Promise<GameResponse> {
   }
   if (token.kind === "tooMany") return json(STATUS.tooMany, { status: "tooMany" });
   if (token.kind === "unknownPlayer") return noSession();
-  const account = readAccount(await deps.auth.getUser(access));
-  if (account?.id !== claimed) return noSession();
+  const reading = readAccount(await deps.auth.getUser(access));
+  if (reading.kind === "failed") {
+    deps.log(reading.error);
+    return serverError();
+  }
+  if (reading.kind === "refused" || reading.account.id !== claimed) return noSession();
+  const { account } = reading;
   return HANDLERS[route]({
     ...door,
     playerId: account.id,

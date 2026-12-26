@@ -45,12 +45,23 @@ export interface Account {
   readonly anonymous: boolean;
 }
 
-/** Le compte d'une réponse de `getUser`, ou `null` si le jeton n'a pas été reconnu. */
-export function readAccount(result: DbResult): Account | null {
-  if (result.error !== null || !isRecord(result.data)) return null;
-  const user = result.data.user;
-  if (!isRecord(user) || typeof user.id !== "string") return null;
-  return { id: user.id, anonymous: user.is_anonymous === true };
+export type AccountReading =
+  | { readonly kind: "known"; readonly account: Account }
+  | { readonly kind: "refused" }
+  | { readonly kind: "failed"; readonly error: unknown };
+
+const REFUSALS: readonly unknown[] = [400, 401, 403, 404];
+
+export function readAccount({ data, error }: DbResult): AccountReading {
+  if (error !== null) {
+    const refused = isRecord(error) && REFUSALS.includes(error.status);
+    return refused ? { kind: "refused" } : { kind: "failed", error };
+  }
+  const user = isRecord(data) ? data.user : null;
+  if (!isRecord(user) || typeof user.id !== "string") {
+    return { kind: "failed", error: unreadable("getUser") };
+  }
+  return { kind: "known", account: { id: user.id, anonymous: user.is_anonymous === true } };
 }
 
 /**

@@ -73,7 +73,7 @@ function setup() {
     db.calls.length = 0;
   }
   const names = () => db.calls.map((call) => call.name);
-  return { db, time, logs, reads, post, send, exhaust, names };
+  return { auth, db, time, logs, reads, post, send, exhaust, names };
 }
 
 describe("B-08 : chaque chemin du serveur a sa limite de débit", () => {
@@ -191,6 +191,7 @@ describe("sans session valide", () => {
       `Bearer e30.${segment({ sub: "10000000-0000-4000-8000-000000000001" })}`,
     ],
     ["un joueur vide", bearing(segment({ sub: "" }))],
+    ["un joueur qui n'est pas un identifiant", bearing(segment({ sub: "joueur-1" }))],
     ["un joueur démesuré", bearing(segment({ sub: "a".repeat(65) }))],
     ["un joueur qui n'est pas un texte", bearing(segment({ sub: 12 }))],
     ["une charge qui n'est pas un objet", bearing(segment("10000000-0000-4000-8000-000000000001"))],
@@ -227,16 +228,44 @@ describe("sans session valide", () => {
     expect((await t.post("musee", {}, "JETON")).status).toBe(200);
   });
 
-  it.each(["23503", "22P02"])(
-    "un compte qui n'existe plus (%s) : 401, ni panne au journal, ni appel au service des comptes",
-    async (code) => {
+  it("un compte qui n'existe plus : 401, ni panne au journal, ni appel au service des comptes", async () => {
+    const t = setup();
+    t.db.fail("prendre_jeton", { code: "23503", message: "compte disparu" });
+    expect(await t.post("etat")).toEqual(REFUSED);
+    expect(t.names()).toEqual(["prendre_jeton"]);
+    expect(t.logs).toEqual([]);
+  });
+
+  it.each([400, 401, 403, 404])(
+    "un jeton refusé par le service des comptes (%i) : 401, rien au journal",
+    async (status) => {
       const t = setup();
-      t.db.fail("prendre_jeton", { code, message: "compte disparu" });
+      t.auth.failUser("JETON", { message: "refus", status });
       expect(await t.post("etat")).toEqual(REFUSED);
-      expect(t.names()).toEqual(["prendre_jeton"]);
       expect(t.logs).toEqual([]);
     },
   );
+
+  it.each([
+    ["coupé", { message: "réseau", status: 0 }],
+    ["débordé", { message: "trop", status: 429 }],
+    ["en panne", { message: "panne", status: 503 }],
+    ["illisible", { message: "inconnue" }],
+  ])("le service des comptes %s : 500 et le journal", async (_, error) => {
+    const t = setup();
+    t.auth.failUser("JETON", error);
+    const down = { status: 500, headers: JSON_HEADERS, body: { error: "server" } };
+    expect(await t.post("etat")).toEqual(down);
+    expect(t.logs).toEqual([error]);
+    expect(t.names()).toEqual(["prendre_jeton", "getUser"]);
+  });
+
+  it("une réponse du service des comptes sans joueur : 500 et le journal", async () => {
+    const t = setup();
+    t.auth.failUser("JETON", null);
+    expect((await t.post("etat")).status).toBe(500);
+    expect(t.logs).toHaveLength(1);
+  });
 
   it("un jeton qui dit un joueur et en prouve un autre : 401", async () => {
     const t = setup();
