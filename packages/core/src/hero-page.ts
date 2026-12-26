@@ -1,4 +1,4 @@
-import { HEROES, HERO_RARITIES } from "@o27/data";
+import { HEROES, HERO_IDS, HERO_RARITIES } from "@o27/data";
 import type { HeroId, HeroRarity, HeroSlot } from "@o27/data";
 import { MILLION, ordinaryOpened } from "./hero-chests";
 import { devourPlan } from "./hero-devour";
@@ -6,7 +6,9 @@ import type { DevourRefusal, DevourState } from "./hero-devour";
 import { experienceNeeded } from "./hero-growth";
 import { starPlan } from "./hero-stars";
 import type { StarRefusal } from "./hero-stars";
-import { heroPower } from "./heroes";
+import { heroPower, slotAccepts } from "./heroes";
+import type { SlotForce } from "./heroes";
+import { isHeroAway } from "./sortie-hero";
 import { heroSlotBonusIn } from "./stats";
 import type { Heroes, OwnedHero, PlayerState } from "./types";
 
@@ -83,7 +85,7 @@ export function slotBonusWith(
   slot: HeroSlot,
   hero: HeroId,
   owned: OwnedHero,
-): ReturnType<typeof heroSlotBonusIn> {
+): SlotForce | null {
   const { heroes } = state;
   const other: HeroSlot = slot === "offense" ? "defense" : "offense";
   const placed: Heroes = {
@@ -93,6 +95,37 @@ export function slotBonusWith(
     [slot]: hero,
   };
   return heroSlotBonusIn({ ...state, heroes: placed }, slot);
+}
+
+export interface Contender {
+  readonly hero: HeroId;
+  readonly bonus: SlotForce;
+  readonly holds: HeroSlot | null;
+  readonly away: boolean;
+}
+
+function holdsOf(heroes: Heroes, hero: HeroId): HeroSlot | null {
+  if (heroes.offense === hero) return "offense";
+  return heroes.defense === hero ? "defense" : null;
+}
+
+export function contenders(state: PlayerState, slot: HeroSlot): readonly Contender[] {
+  const found = HERO_IDS.flatMap((hero) => {
+    const owned = state.heroes.owned[hero];
+    if (owned === undefined || !slotAccepts(HEROES.heroes[hero].role, slot)) return [];
+    const bonus = slotBonusWith(state, slot, hero, owned);
+    if (bonus === null) return [];
+    const one = { hero, bonus, holds: holdsOf(state.heroes, hero), away: isHeroAway(state, hero) };
+    return [{ one, moves: bonus.stat === "travelTime", power: heroPower(hero, owned) }];
+  });
+  return found
+    .sort(
+      (a, b) =>
+        Number(a.moves) - Number(b.moves) ||
+        Math.abs(b.one.bonus.hundredths) - Math.abs(a.one.bonus.hundredths) ||
+        b.power - a.power,
+    )
+    .map(({ one }) => one);
 }
 
 export interface ChestChance {
