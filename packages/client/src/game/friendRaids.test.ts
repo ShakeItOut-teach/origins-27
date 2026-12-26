@@ -30,8 +30,12 @@ function shelf(initial: Record<string, string> = {}) {
 }
 
 describe("les pillages entre amis, joints à la visite (R-142g, C-16)", () => {
-  const visit = (known: Visits, friendRaids: FriendRaidsRead | undefined, tell: boolean): Visits =>
-    heardVisit(known, { state, absence, ...(friendRaids && { friendRaids }) }, tell);
+  const visit = (
+    known: Visits,
+    friendRaids: FriendRaidsRead | null | undefined,
+    tell: boolean,
+  ): Visits =>
+    heardVisit(known, { state, absence, ...(friendRaids !== undefined && { friendRaids }) }, tell);
 
   it("les places suivent chaque visite ; la fenêtre, seulement une visite qui raconte", () => {
     const followed = visit(NO_VISIT, both, false);
@@ -47,7 +51,15 @@ describe("les pillages entre amis, joints à la visite (R-142g, C-16)", () => {
     expect(closed.raiders).toEqual([bo]);
     expect(visit(closed, both, false).raiders).toEqual([bo]);
     expect(visit(closed, { raiding: [], raidedBy: [bo] }, true).raiders).toEqual([bo]);
-    expect(visit(closed, both, true).raiders).toEqual([ala, bo]);
+    expect(visit(closed, both, true).raiders).toEqual([bo, ala]);
+  });
+
+  it("une panne de la base garde l'avertissement déjà connu", () => {
+    const told = visit(NO_VISIT, both, true);
+    for (const tell of [true, false])
+      expect(visit(told, null, tell)).toMatchObject({ raiding: [12], raiders: [ala, bo] });
+    expect(visit(raiderClosed(told, 4), null, true).raiders).toEqual([bo]);
+    expect(visit(told, undefined, true)).toMatchObject({ raiding: [], raiders: [] });
   });
 });
 
@@ -71,8 +83,10 @@ describe("l'appel au serveur", () => {
     let more: object = { friendRaids: both };
     const t = api(() => new Response(JSON.stringify({ state, absence, ...more })));
     expect((await t.api.fetchState()).friendRaids).toEqual(both);
-    for (more of [{}, { friendRaids: null }, { friendRaids: "x" }, { friendRaids: { raiding: 3 } }])
+    for (more of [{}, { friendRaids: "x" }, { friendRaids: { raiding: 3 } }])
       expect((await t.api.fetchState()).friendRaids).toEqual({ raiding: [], raidedBy: [] });
+    more = { friendRaids: null };
+    expect((await t.api.fetchState()).friendRaids).toBeNull();
   });
 
   it("fermer la fenêtre envoie { compris } à /amis ; une panne n'arrête rien (F-05)", async () => {
@@ -97,6 +111,56 @@ describe("ce que l'écran en lit", () => {
   afterEach(() => {
     stop();
     vi.useRealTimers();
+  });
+
+  function playing(answer: () => Promise<FriendRaidsRead>) {
+    const store = createStore({
+      ...{ clock: () => Date.now(), storage: shelf(), newSeed: () => 1 },
+      remote: {
+        fetchState: async () => ({ state, absence, friendRaids: await answer() }),
+        sendOrder: () => Promise.reject(new Error("aucun ordre attendu")),
+      },
+    });
+    stop = store.start();
+    return store;
+  }
+
+  it("fermée pendant une visite, elle ne se rouvre pas à sa réponse", async () => {
+    let answer = Promise.resolve(both);
+    const store = playing(() => answer);
+    await answersIn();
+    let release: (reply: FriendRaidsRead) => void = () => undefined;
+    answer = new Promise((resolve) => {
+      release = resolve;
+    });
+    store.back();
+    store.closeRaider(4, true);
+    release(both);
+    await answersIn();
+    expect(store.getRaider()).toEqual(bo);
+    store.closeRaider(9, false);
+    expect(store.getRaider()).toBeNull();
+    answer = Promise.resolve({ raiding: [], raidedBy: [ala] });
+    store.back();
+    await answersIn();
+    expect(store.getRaider()).toEqual(ala);
+  });
+
+  it("l'ami à l'écran le reste quand une visite en apporte un autre", async () => {
+    let sent: FriendRaidsRead = { raiding: [], raidedBy: [bo] };
+    const store = playing(() => Promise.resolve(sent));
+    await answersIn();
+    expect(store.getRaider()).toEqual(bo);
+    sent = both;
+    store.back();
+    await answersIn();
+    expect(store.getRaider()).toEqual(bo);
+    store.closeRaider(9, true);
+    expect(store.getRaider()).toEqual(ala);
+    sent = { raiding: [], raidedBy: [{ ...ala, id: 5 }] };
+    store.back();
+    await answersIn();
+    expect(store.getRaider()?.id).toBe(5);
   });
 
   it("un ami après l'autre ; ce que le serveur renvoie revient à la visite suivante", async () => {

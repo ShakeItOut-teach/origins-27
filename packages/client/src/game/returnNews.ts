@@ -151,6 +151,22 @@ function told(visits: Visits, summary: AbsenceSummary): AbsenceSummary | null {
   return visits.absence === null ? summary : mergeAbsence(visits.absence, summary);
 }
 
+function heardRaids(
+  { raiding, raiders }: Visits,
+  sent: FriendRaidsRead | null | undefined,
+  tell: boolean,
+  closed: readonly number[],
+): Pick<Visits, "raiding" | "raiders"> {
+  if (sent === null) return { raiding, raiders };
+  if (!tell) return { raiding: sent?.raiding ?? [], raiders };
+  const open = (sent?.raidedBy ?? []).filter(({ id }) => !closed.includes(id));
+  const front = raiders[0]?.id;
+  return {
+    raiding: sent?.raiding ?? [],
+    raiders: [...open.filter(({ id }) => id === front), ...open.filter(({ id }) => id !== front)],
+  };
+}
+
 /**
  * Une visite au serveur a répondu. `tell` : faux quand le joueur était là — la visite du départ
  * (la page se cache) et le suivi des combats joués chez le serveur — : elle ne pose que le
@@ -162,17 +178,17 @@ export function heardVisit(
     readonly state: PlayerState;
     readonly absence: AbsenceNews;
     readonly sanction?: SanctionNoticeRead | null;
-    readonly friendRaids?: FriendRaidsRead;
+    readonly friendRaids?: FriendRaidsRead | null;
   },
   tell: boolean,
+  closed: readonly number[] = [],
 ): Visits {
   const summary = completeAbsence(reply.absence, reply.state.now);
   return {
     ...visits,
     absence: tell ? told(visits, summary) : visits.absence,
     sanction: reply.sanction ?? null,
-    raiding: reply.friendRaids?.raiding ?? [],
-    raiders: tell ? (reply.friendRaids?.raidedBy ?? []) : visits.raiders,
+    ...heardRaids(visits, reply.friendRaids, tell, closed),
     freshSince: freshFrom(visits, summary.since),
   };
 }

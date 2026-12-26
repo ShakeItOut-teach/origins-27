@@ -150,7 +150,7 @@ function readVisit(payload: unknown): Awaited<ReturnType<Remote["fetchState"]>> 
     state,
     absence,
     sanction: readSanctionNotice(payload),
-    friendRaids: FriendRaidsReadSchema.parse(friendRaids),
+    friendRaids: friendRaids === null ? null : FriendRaidsReadSchema.parse(friendRaids),
   };
 }
 

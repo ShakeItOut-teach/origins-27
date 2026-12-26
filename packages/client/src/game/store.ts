@@ -88,7 +88,7 @@ export interface Remote {
     readonly absence: AbsenceNews;
     /** Absente d'un site d'essai sans serveur. */
     readonly sanction?: SanctionNoticeRead | null;
-    readonly friendRaids?: FriendRaidsRead;
+    readonly friendRaids?: FriendRaidsRead | null;
   }>;
   readonly sendOrder: (orderId: string, order: Order) => Promise<OrderReply>;
   readonly raiderSeen?: (id: number) => void;
@@ -115,9 +115,14 @@ function loadSaved(deps: StoreDeps): PlayerState | null {
   }
 }
 
+interface Heard {
+  visits: Visits;
+  readonly closed: number[];
+}
+
 /** Ce que l'écran lit des visites, et le bilan vu qui s'efface. */
 function visitReaders(
-  heard: { visits: Visits },
+  heard: Heard,
   remote: Remote | undefined,
   notify: () => void,
 ): Pick<
@@ -146,6 +151,7 @@ function visitReaders(
     getRaiding: () => heard.visits.raiding,
     getRaider: () => heard.visits.raiders[0] ?? null,
     closeRaider(id, understood) {
+      heard.closed.push(id);
       write(raiderClosed(heard.visits, id));
       if (understood) remote?.raiderSeen?.(id);
     },
@@ -171,6 +177,18 @@ function hearing(
   };
 }
 
+function visitAsked(
+  heard: Heard,
+): (reply: Awaited<ReturnType<Remote["fetchState"]>>, tell: boolean) => void {
+  const before = heard.closed.length;
+  return (reply, tell) => {
+    heard.visits = heardVisit(heard.visits, reply, tell, heard.closed.slice(before));
+  };
+}
+
+const duelsAwaited = (state: PlayerState): number =>
+  sortiesOf(state, "raid").filter(awaitsDuel).length;
+
 type VisitKind = "tell" | "leave" | "follow";
 
 /**
@@ -182,14 +200,20 @@ function followClock(): {
   readonly asked: (at: number) => void;
   readonly answered: () => void;
   readonly reset: (at: number) => void;
-  readonly due: (at: number) => boolean;
+  readonly due: (at: number, state: PlayerState) => boolean;
+  readonly watching: (
+    count: () => number,
+    adopt: (server: PlayerState) => void,
+  ) => (server: PlayerState) => void;
 } {
   let last = 0;
   let telling = 0;
+  let owed = false;
   return {
     asked(at) {
       telling += 1;
       last = at;
+      owed = false;
     },
     answered() {
       telling = Math.max(0, telling - 1);
@@ -197,11 +221,19 @@ function followClock(): {
     reset(at) {
       telling = 0;
       last = at;
+      owed = false;
     },
-    due(at) {
+    due(at, state) {
+      if (!owed && !awaitsServer(state, at)) return false;
       if (telling > 0 || at - last < DUEL_POLL_MS) return false;
       last = at;
+      owed = false;
       return true;
+    },
+    watching: (count, adopt) => (server) => {
+      const before = count();
+      adopt(server);
+      owed ||= count() < before;
     },
   };
 }
@@ -213,7 +245,7 @@ export function createStore(deps: StoreDeps): GameStore {
   let ready = remote === undefined || saved !== null;
   let lastSave = 0;
   let started = false;
-  const heard = { visits: NO_VISIT };
+  const heard: Heard = { visits: NO_VISIT, closed: [] };
   /** La page est cachée : un départ que le réseau n'a pas porté se redit. */
   let away = false;
   /** Écart entre l'horloge du serveur et celle de l'appareil. */
@@ -261,7 +293,7 @@ export function createStore(deps: StoreDeps): GameStore {
       : createOrderQueue({
           send: (id, order) => remote.sendOrder(id, order),
           newId: deps.newId ?? (() => crypto.randomUUID()),
-          adopt,
+          adopt: follow.watching(() => duelsAwaited(state), adopt),
         });
 
   /**
@@ -273,10 +305,11 @@ export function createStore(deps: StoreDeps): GameStore {
     // Sans serveur, rien à demander : l'appareil raconte lui-même.
     if (remote === undefined || stopped || (kind === "leave" && !away)) return;
     if (kind === "tell" && !again) follow.asked(now());
+    const hear = visitAsked(heard);
     remote.fetchState().then(
       (reply) => {
         if (kind === "tell") follow.answered();
-        heard.visits = heardVisit(heard.visits, reply, kind === "tell");
+        hear(reply, kind === "tell");
         adopt(reply.state);
         notify();
       },
@@ -331,9 +364,8 @@ export function createStore(deps: StoreDeps): GameStore {
           if (remote === undefined) [heard.visits, step] = localVisit(heard.visits, before, step);
         }
         commit(step.state, step.events, step.events.length > 0);
-        const at = now();
         // Page cachée, pas de suivi : le retour redemandera tout, bilan compris.
-        if (!away && awaitsServer(state, at) && follow.due(at)) visit("follow");
+        if (!away && follow.due(now(), state)) visit("follow");
       };
       // Une visite d'avant l'arrêt ne répondra plus ; celle d'ouverture tient lieu de premier suivi.
       follow.reset(now());

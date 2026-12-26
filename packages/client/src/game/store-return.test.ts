@@ -12,6 +12,7 @@ import {
 import type { AbsenceNews, PlayerState, Report } from "@o27/core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { enqueueCombats, NO_COMBATS } from "./combatQueue";
+import { duel } from "./sorties.fixture";
 import { SAVE_KEY, createStore } from "./store";
 import type { Remote } from "./store";
 
@@ -369,6 +370,68 @@ describe("avec le serveur : le suivi pendant que le joueur est là", () => {
     await vi.advanceTimersByTimeAsync(10);
     expect(store.getAbsence()?.attacksSuffered).toBe(1);
     stop();
+  });
+});
+
+describe("un duel réglé pendant que le joueur est là (R-142g)", () => {
+  const begun = duel();
+  const FRIEND = 12;
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.setSystemTime(begun.now);
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  async function played(answered: PlayerState) {
+    let state = duel({ resolveAt: begun.now + 1_000 });
+    let raiding: readonly number[] = [];
+    let visits = 0;
+    const store = createStore({
+      ...{ clock: () => Date.now(), storage: memory(), newSeed: () => 1 },
+      remote: {
+        fetchState: () => {
+          visits += 1;
+          const absence = summarizeAbsence(state, state);
+          return Promise.resolve({
+            state,
+            absence,
+            friendRaids: { raiding: [...raiding], raidedBy: [] },
+          });
+        },
+        sendOrder: () => {
+          state = answered;
+          raiding = [FRIEND];
+          return Promise.resolve({ state, refused: false });
+        },
+      },
+    });
+    const stop = store.start();
+    await vi.advanceTimersByTimeAsync(10);
+    store.send({ type: "harvest", taps: 1 });
+    await vi.advanceTimersByTimeAsync(5_000);
+    const early = { visits, raiding: store.getRaiding() };
+    await vi.advanceTimersByTimeAsync(11_000);
+    const late = { visits, raiding: store.getRaiding() };
+    await vi.advanceTimersByTimeAsync(40_000);
+    stop();
+    return { early, late, end: visits };
+  }
+
+  it("un duel réglé par la réponse d'un ordre : une visite suit, et l'avertissement arrive", async () => {
+    const outcome = { won: true, struck: true, losses: partyOf() };
+    const done = duel({ outcome, resolveAt: begun.now + 1_000, returnsAt: begun.now + HOUR });
+    expect(await played(done)).toEqual({
+      early: { visits: 1, raiding: [] },
+      late: { visits: 2, raiding: [FRIEND] },
+      end: 2,
+    });
+  });
+
+  it("aucune visite de plus quand l'ordre n'apporte aucune issue", async () => {
+    const waiting = duel({ resolveAt: begun.now + HOUR });
+    expect(await played(waiting)).toMatchObject({ late: { visits: 1 }, end: 1 });
   });
 });
 
