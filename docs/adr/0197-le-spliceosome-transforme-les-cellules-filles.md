@@ -175,10 +175,12 @@ de trois jours en fin de saison, à ajuster après les premières vraies parties
   bouge pas, et le plus haut mesuré est 17,9 %. Le combat pendant la saison ne change pas.
 - **Les organismes simulés du tournoi ont des Euryptérides**, les cellules filles de niveau 5 que les joueurs ont à la fin, au lieu de
   Chasseuses. Leur garde compte autant qu'avant (400 %).
-- **Les armées simulées du classement grandissent de 20 % de plus à partir du jour 21** (`ranking.median.troops` : 16 800, 18 000 et
-  19 200 aux jours 21, 25 et 27, au lieu de 14 000, 15 000 et 16 000). Avec les protéines en plus, un cinquième contrôle devenait rouge :
+- **Les armées simulées du classement grandissent de 20 % de plus en fin de saison** : la hausse commence après le jour 17, monte peu à
+  peu dès le jour 18 et atteint 20 % au jour 21 (`ranking.median.troops` : 16 800, 18 000 et 19 200 aux jours 21, 25 et 27, au lieu
+  de 14 000, 15 000 et 16 000). Avec les protéines en plus, un cinquième contrôle devenait rouge :
   dans le monde du test, le présent était premier du classement quatre jours au lieu de trois au plus. L'ADR 0145 avait relevé la même
-  courbe pour la même raison. Elle ne sert qu'au classement et à ce qui en vient (ligues, concours, bannières), jamais à un combat.
+  courbe pour la même raison. Elle ne sert qu'au classement et à ce qui en vient (ligues, concours, bannières, et la crise du jour 19 : un joueur
+  dépassé y perd un peu moins de production), jamais à un combat.
 
 Huit mondes, médiane (de la plus tôt à la plus tard), avec les quatre réglages. « 28 » : pas avant la fin.
 
@@ -188,6 +190,8 @@ Huit mondes, médiane (de la plus tôt à la plus tard), avec les quatre réglag
 | Grand pilleur        | 22 (21 à 23)           | 23 (21 à 24)   | 23 (23 à 24)           | 24 (22 à 25)   | 255 456                 | 254 262 |
 | Quatre visites       | 23 (21 à 23)           | 23 (22 à 23)   | 24 (23 à 24)           | 24 (23 à 25)   | 162 687                 | 160 224 |
 | Ne pille jamais      | 27 (23 à 28)           | 27,5 (25 à 28) | 28 (24 à 28)           | 28 (27 à 28)   | 150 591                 | 152 971 |
+
+« Deux visites » n'a pas été rejoué après les quatre réglages. Sa dernière mesure, juste avant : 23,5, et sortie des eaux au jour 25.
 
 | Contrôle                                       | Voulu            | Avant                  | Après                 |
 | ---------------------------------------------- | ---------------- | ---------------------- | --------------------- |

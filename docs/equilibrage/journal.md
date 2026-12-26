@@ -5695,7 +5695,8 @@ refaites : le rang écrit dans un message de ligue passe de 396 à 399, de 421 �
 520 ou 530) le font passer au jour 24 dans un ou deux mondes sur neuf. Qui ne pille jamais finit moins souvent : 24 mondes sur 40, contre 28. Hors du monde du
 test, le présent est encore premier du classement plus de trois jours dans 21 mondes sur 40 (30 avant).
 
-**Pas mesuré** : de vrais joueurs ; un joueur qui garde ses protéines pour les recherches et ne transforme presque pas.
+**Pas mesuré** : de vrais joueurs ; un joueur qui garde ses protéines pour les recherches et ne transforme presque pas ; le rythme
+« Deux visites », pas rejoué après les quatre réglages (dernière mesure, juste avant : 23,5, et sortie des eaux au jour 25).
 
 ## 2026-12-25 — Les coffres gagnés avec ses amis (ADR 0205, aucun chiffre existant changé)
 
