@@ -83,12 +83,12 @@ function withoutJunctions(former: string): string {
   return JSON.stringify(presence ? { ...kept, presence: refunded(presence, back) } : kept);
 }
 
-export function inVersion42(former: string): string {
+export function inVersion43(former: string): string {
   return withoutJunctions(
     former.replace(/("sharedUpkeep":\d+)\}/, '$1,"donations":0,"helping":0}'),
   ).replace(/("junctions":\d+)\}/g, '$1,"spliceosome":0}');
 }
 
 export function renumbered(former: string, version: number): string {
-  return inVersion42(former).replace(`"version":${String(version)}`, '"version":42');
+  return inVersion43(former).replace(`"version":${String(version)}`, '"version":43');
 }

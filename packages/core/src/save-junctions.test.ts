@@ -58,7 +58,7 @@ describe("les Jonctions quittent les sauvegardes (ADR 0201)", () => {
       bricks: back.bricks + QUEUED.bricks,
       proteins: 0,
     });
-    expect(read.version).toBe(42);
+    expect(read.version).toBe(43);
     expect(read.organelles.junctions).toBe(0);
     expect(read.presence?.organelles.junctions).toBe(0);
     expect(serializeState(read).match(/"organelle":"junctions"/)).toBeNull();

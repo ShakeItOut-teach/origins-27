@@ -78,7 +78,7 @@ describe("les deux recherches de l'entraide, par le serveur (ADR 0201)", () => {
       const order = { type: "donate", tech, count: 3 };
       expect(await send(1, order)).toMatchObject(DONE);
       const once = kept();
-      expect(once.version).toBe(42);
+      expect(once.version).toBe(43);
       expect(once.alliance?.tech[tech]).toBeGreaterThan(0);
       expect(allianceToday(once).donations).toBe(3);
       expect(await send(1, order)).toMatchObject({ replayed: true });

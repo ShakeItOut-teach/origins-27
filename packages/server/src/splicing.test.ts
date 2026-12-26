@@ -121,7 +121,7 @@ describe("transformTroop, par le serveur (ADR 0197)", () => {
       t.states.set(PLAYER, { etat: { ...saved, organelles, version }, version: 1 });
       expect((await send(1, { type: "harvest", taps: 1 })).status).toBe(200);
       expect(kept()).toMatchObject({
-        version: 42,
+        version: 43,
         organelles: { ...organelles, spliceosome: 0 },
         troops: saved.troops,
       });

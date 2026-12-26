@@ -91,7 +91,10 @@ avec sept conseils numérotés. Sa réponse : « Oui aux conseils 62 a 68 ». Ce
 
 `hundredths`, facultatif, dans le héros d'un camp et d'une sortie en route, à côté de `percent`, comme la
 ligne du bonus d'attaque le fait depuis l'ADR 0173. Un ancien rapport se relit tel quel ; une valeur non
-entière est refusée. La version de sauvegarde ne change pas. Aucune table, aucune migration.
+entière est refusée. La forme change, donc la version de sauvegarde passe à 43, après la 42 du
+Spliceosome (ADR 0197) ; un exemple figé, `SAVE_V43`, la garde. Une partie d'avant (36, 40, 41 ou 42) se
+relit telle quelle, sans centième inventé. Un site resté ouvert pendant la mise en ligne s'arrête et propose
+de recharger (R-06). Aucune table, aucune migration.
 
 ## La mesure (C-17)
 

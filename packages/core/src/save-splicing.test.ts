@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { DAY_MS, advance, deserializeState, lockedSize, serializeState } from "./index";
 import type { PlayerState } from "./index";
+import { renumbered } from "./save-former.fixture";
 import { SAVE_V36 } from "./saves-heros.fixture";
 import { SAVE_V40_JUNCTIONS, SAVE_V41 } from "./saves-jonctions.fixture";
 import { SAVE_V42 } from "./saves-spliceosome.fixture";
@@ -16,8 +17,8 @@ const changed = (change: (splicing: { nextAt: unknown; lots: Raw[] }) => void): 
 describe("l'exemple figé de la version 42 (B-20)", () => {
   const state = deserializeState(SAVE_V42);
 
-  it("se relit et se réécrit à l'identique, deux lots en cours compris", () => {
-    expect(serializeState(state)).toBe(SAVE_V42);
+  it("ne change que de numéro, deux lots en cours compris", () => {
+    expect(serializeState(state)).toBe(renumbered(SAVE_V42, 42));
     expect(state.organelles.spliceosome).toBe(3);
     expect(state.splicing?.lots.map((lot) => [lot.into, lot.remaining])).toEqual([
       ["toxic", 14],
@@ -67,7 +68,7 @@ describe("une partie d'avant le Spliceosome (B-20, ADR 0197)", () => {
   ])("version %s : troupes gardées, bâtiment à zéro, rien en transformation", (_name, save) => {
     const before = raw(save) as unknown as PlayerState;
     const state = deserializeState(save);
-    expect(state.version).toBe(42);
+    expect(state.version).toBe(43);
     expect(state.troops).toMatchObject(before.troops);
     expect(state.organelles.spliceosome).toBe(0);
     expect(state.presence?.organelles.spliceosome ?? 0).toBe(0);
