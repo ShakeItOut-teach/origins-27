@@ -1,5 +1,6 @@
 import { attackEndsShield, attacksToday, isAlly, raidOffer, sortieAt } from "@o27/core";
 import type { PlayerState, Rival, Sortie } from "@o27/core";
+import { contenders } from "@o27/core/hero-page";
 import { BALANCE } from "@o27/data";
 import type { Order, TextKey, TroopId } from "@o27/data";
 import { useState } from "react";
@@ -92,19 +93,20 @@ export function RivalSheet({ state, rival, lang, onClose, onOrder }: Props) {
           <RivalTag {...known} />
         </>
       }
-      entries={() =>
-        joinLegend(
+      entries={() => {
+        const asked = { choosing, going: pick.count, led: contenders(state, "offense").length > 0 };
+        return joinLegend(
           lang,
           sendLegend(
             lang,
             state.tier,
             mine === null ? ["time", "energy"] : [],
-            rivalSigns(rival, spying, fight.guard, choosing, pick.count),
+            rivalSigns(rival, spying, fight.guard, asked),
             report,
           ),
           choosing ? stripLegend(lang, state, "offense") : [],
-        )
-      }
+        );
+      }}
       quick={choosing && <PartyShortcuts {...{ lang, pick, why }} just />}
       dock={
         <RivalDock
