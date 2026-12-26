@@ -63,7 +63,7 @@ describe("le héros d'une chasse, dans son rapport (ADR 0190)", () => {
       modifierPercent({ ...state, heroes: { ...state.heroes, offense: null } }, "attack");
     expect(percent).toBeGreaterThan(0);
     const { attacker, defender } = camps(sent, prey(0));
-    expect(attacker.hero).toEqual({ hero: LEADER, level: 10, stars: 2, percent });
+    expect(attacker.hero).toMatchObject({ hero: LEADER, level: 10, stars: 2, percent });
     expect(attacker.hero).toEqual(heroSide(state, "offense").hero);
     expect(attacker.noHero).toBeUndefined();
     expect(defender).not.toHaveProperty("hero");

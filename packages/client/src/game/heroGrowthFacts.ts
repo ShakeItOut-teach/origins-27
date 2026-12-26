@@ -8,8 +8,7 @@ import type { Fact, FactPart } from "./facts";
 import { amberFact, cellsFact } from "./heroPurse";
 import { humanNote } from "./heroTimes";
 import { heroName, slotFits, slotOf } from "./heroView";
-import { signedPercent } from "./researchTree";
-import { bonusText, changeFact, statFact } from "./statFacts";
+import { changeFact, heroBonusSigned, heroBonusText, statFact } from "./statFacts";
 import { countOf, fillText, formatCount, translate } from "./text";
 import type { Lang } from "./text";
 import { isTierOpen, isVisible } from "./unlock";
@@ -84,14 +83,14 @@ function slotGains(lang: Lang, state: PlayerState, { hero, from, to }: Growth): 
   const slots = held === null ? HERO_SLOTS.filter((slot) => slotFits(hero, slot)) : [held];
   return slots.flatMap((slot) => {
     const now = slotBonusWith(state, slot, hero, from);
-    const later = slotBonusWith(state, slot, hero, to)?.counted ?? 0;
-    if (now === null) return [];
-    const { stat, counted: percent } = now;
-    if (seen.has(stat) || percent === later) return [];
+    const later = slotBonusWith(state, slot, hero, to)?.hundredths ?? 0;
+    if (now === null || seen.has(now.stat)) return [];
+    const { stat, hundredths } = now;
+    const [a, b] = [heroBonusSigned(lang, hundredths), heroBonusSigned(lang, later)];
+    if (a === b) return [];
     seen.add(stat);
-    const [a, b] = [bonusText(lang, stat, percent), signedPercent(lang, later)];
-    const label = fillText(t(lang, "hero.becomes"), { a, b });
-    return [statFact(label, stat, signedPercent(lang, percent), b)];
+    const words = { a: heroBonusText(lang, stat, hundredths), b };
+    return [statFact(fillText(t(lang, "hero.becomes"), words), stat, a, b)];
   });
 }
 

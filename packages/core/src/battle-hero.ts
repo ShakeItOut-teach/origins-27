@@ -2,7 +2,7 @@ import type { HeroSlot } from "@o27/data";
 import { bonusLine, line } from "./battle";
 import { leftDefense } from "./heroes";
 import { departing } from "./sortie-hero";
-import { modifierPercent } from "./stats";
+import { armyHundredths, modifierPercent } from "./stats";
 import type { BattleHero, BattleLead, BattleLine, Hunt, PlayerState } from "./types";
 
 export function heroSide(state: PlayerState, slot: HeroSlot): { readonly hero?: BattleHero } {
@@ -12,7 +12,8 @@ export function heroSide(state: PlayerState, slot: HeroSlot): { readonly hero?: 
   const stat = slot === "offense" ? "attack" : "defense";
   const without: PlayerState = { ...state, heroes: { ...state.heroes, [slot]: null } };
   const percent = modifierPercent(state, stat) - modifierPercent(without, stat);
-  return { hero: { hero, level: owned.level, stars: owned.stars, percent } };
+  const hundredths = armyHundredths(state, stat) - armyHundredths(without, stat);
+  return { hero: { hero, level: owned.level, stars: owned.stars, percent, hundredths } };
 }
 
 export function offenseAtDeparture(state: PlayerState): { readonly hero?: BattleHero } {

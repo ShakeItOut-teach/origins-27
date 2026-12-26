@@ -9,7 +9,7 @@ import type { EvolutionId, StatId } from "@o27/data";
 import { line } from "./facts";
 import type { Fact, FactLine, FactPart, LegendWords } from "./facts";
 import { evolutionEffect, evolutionSteps, shownSteps, signedPercent } from "./researchTree";
-import { fillText, formatCount, translate } from "./text";
+import { fillText, formatCount, formatTenths, translate } from "./text";
 import type { Lang } from "./text";
 
 /** Les icônes de chaque effet : deux effets n'ont jamais les mêmes (G-04). */
@@ -79,16 +79,33 @@ export function levelChangeFact(lang: Lang, from: number, to: number, head: Fact
   return changed(lang, said, [{ level: from }, { level: to }], head);
 }
 
-export function bonusText(lang: Lang, stat: StatId, percent: number): string {
-  const key = percent < 0 ? "hero.bonusDown" : "hero.bonusUp";
-  return fillText(translate(lang, key), {
+function statText(lang: Lang, stat: StatId, down: boolean, n: string): string {
+  return fillText(translate(lang, down ? "hero.bonusDown" : "hero.bonusUp"), {
     stat: translate(lang, STAT_NAME_KEYS[stat]),
-    n: formatCount(Math.abs(percent), lang),
+    n,
   });
+}
+
+export function bonusText(lang: Lang, stat: StatId, percent: number): string {
+  return statText(lang, stat, percent < 0, formatCount(Math.abs(percent), lang));
 }
 
 export function bonusFact(lang: Lang, stat: StatId, percent: number): Fact {
   return statFact(bonusText(lang, stat, percent), stat, signedPercent(lang, percent));
+}
+
+export function heroBonusSigned(lang: Lang, hundredths: number): string {
+  return fillText(translate(lang, hundredths < 0 ? "tree.percent.down" : "tree.percent.up"), {
+    n: formatTenths(hundredths, lang),
+  });
+}
+
+export function heroBonusText(lang: Lang, stat: StatId, hundredths: number): string {
+  return statText(lang, stat, hundredths < 0, formatTenths(hundredths, lang));
+}
+
+export function heroBonusFact(lang: Lang, stat: StatId, hundredths: number): Fact {
+  return statFact(heroBonusText(lang, stat, hundredths), stat, heroBonusSigned(lang, hundredths));
 }
 
 /** L'effet d'une évolution en icônes : ce qu'elle donne, puis ce que donnera le niveau suivant. */

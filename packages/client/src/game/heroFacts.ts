@@ -1,4 +1,4 @@
-import { heroArmyPercent, heroSlotBonusIn, starUpCost } from "@o27/core";
+import { heroArmyHundredths, heroSlotBonusIn, starUpCost } from "@o27/core";
 import { chestChances, chestsToLegendary, slotBonusWith } from "@o27/core/hero-page";
 import type { Heroes, PlayerState } from "@o27/core";
 import { CHEST_RANKS, HEROES, HERO_SLOTS, HERO_SLOT_KEYS, SEASON_DAYS } from "@o27/data";
@@ -19,7 +19,7 @@ import {
   slotFits,
   slotOf,
 } from "./heroView";
-import { STAT_WORDS, bonusFact } from "./statFacts";
+import { STAT_WORDS, bonusFact, heroBonusFact } from "./statFacts";
 import { countOf, fillText, formatAway, formatCount, pluralForm, translate } from "./text";
 import type { Lang } from "./text";
 import { isVisible } from "./unlock";
@@ -72,13 +72,13 @@ export function levelFact(lang: Lang, level: number, max?: number): Fact {
 /** Ce que donne vraiment le héros en place (le moteur le plafonne) ; rien si elle est libre. */
 export function placeBonusFact(lang: Lang, state: PlayerState, slot: HeroSlot): Fact | null {
   const bonus = heroSlotBonusIn(state, slot);
-  return bonus === null ? null : bonusFact(lang, bonus.stat, bonus.counted);
+  return bonus === null ? null : heroBonusFact(lang, bonus.stat, bonus.hundredths);
 }
 
 export function houseBonusFact(lang: Lang, state: PlayerState, slot: HeroSlot): Fact | null {
   if (slot !== "offense" || heroSlotBonusIn(state, slot)?.stat === "attack") return null;
-  const house = heroArmyPercent(state, "attack");
-  return house > 0 ? bonusFact(lang, "attack", house) : null;
+  const house = heroArmyHundredths(state, "attack");
+  return house > 0 ? heroBonusFact(lang, "attack", house) : null;
 }
 
 export function slotBonusFact(
@@ -90,7 +90,7 @@ export function slotBonusFact(
   const owned = state.heroes.owned[hero];
   if (owned === undefined || !slotFits(hero, slot)) return null;
   const bonus = slotBonusWith(state, slot, hero, owned);
-  return bonus === null ? null : bonusFact(lang, bonus.stat, bonus.counted);
+  return bonus === null ? null : heroBonusFact(lang, bonus.stat, bonus.hundredths);
 }
 
 /** Le bonus propre du héros, tant qu'il tient une place : ce qu'il touche et son chiffre. */

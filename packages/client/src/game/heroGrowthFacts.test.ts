@@ -73,9 +73,13 @@ describe("ce qu'une étoile change (ADR 0173)", () => {
         }
   });
 
-  it("le bonus de la place ne se montre que s'il change", () => {
-    expect(starGains("fr", growing({}), "heros-limule", grown(1))).toHaveLength(1);
-    expect(starGains("fr", growing({}), "heros-mosasaure", grown(14, 1))).toHaveLength(2);
+  it("le bonus de la place ne se montre que s'il change, au dixième près (conseil 66)", () => {
+    const [, small] = starGains("fr", growing({}), "heros-limule", grown(1));
+    const texts = small?.parts.slice(-2).map((part) => part.text);
+    expect(new Set(texts).size).toBe(2);
+    expect(texts?.every((text) => /^\+\d+,\d\s%$/.test(text ?? ""))).toBe(true);
+    const capped = growing({ owned: { "heros-megalodon": grown(30, 4) }, offense: null });
+    expect(starGains("fr", capped, "heros-megalodon", grown(30, 4))).toHaveLength(1);
   });
 
   it("le gain d'une étoile est celui que l'équipe montrera, recherches et plafond compris", () => {
@@ -89,7 +93,7 @@ describe("ce qu'une étoile change (ADR 0173)", () => {
     const [, bonus] = starGains("fr", state, hero, grown(10));
     const shown = bonus?.parts.slice(-2).map((part) => part.text);
     expect(shown).toEqual([seen(0), seen(1)]);
-    expect(shown?.map((text) => text?.replace(/\D/g, ""))).toEqual(["8", "11"]);
+    expect(shown?.map((text) => text?.replace(/\D/g, ""))).toEqual(["87", "113"]);
     const big = "heros-megalodon";
     const full = growing({ owned: { [big]: grown(30, 4) }, offense: big });
     expect(starGains("fr", full, big, grown(30, 4))).toHaveLength(1);

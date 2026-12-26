@@ -1,7 +1,7 @@
 // Les trois recherches qui renforcent les héros (propriétaire, 19/12/2026) passent par le serveur :
 // le schéma des ordres les connaît, le moteur partagé les exprime, et la force du héros en place
 // grandit dans la partie que le serveur garde.
-import { DAY_MS, MICRO, heroSlotBonusIn, researchOffer } from "@o27/core";
+import { DAY_MS, MICRO, heroHundredths, researchOffer } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { describe, expect, it } from "vitest";
 import { createMemoryRepository } from "./memory";
@@ -72,9 +72,9 @@ describe("les recherches des héros passent par le serveur", () => {
     const after = await handleState(deps, ALICE);
     if (after.status !== "done") throw new Error("état attendu");
     expect(after.state.evolutions.ferocity).toBe(1);
-    const weak = heroSlotBonusIn(before.state, "offense");
-    const strong = heroSlotBonusIn(after.state, "offense");
-    expect(strong?.percent).toBeGreaterThan(weak?.percent ?? Number.POSITIVE_INFINITY);
+    const weak = heroHundredths(before.state, "attack");
+    const strong = heroHundredths(after.state, "attack");
+    expect(strong).toBeGreaterThan(weak);
   });
 
   it("la Ténacité et le Courant porteur sont acceptés ; une recherche inconnue est refusée par le schéma", async () => {

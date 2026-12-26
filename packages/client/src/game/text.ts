@@ -170,6 +170,13 @@ function formatSmall(micro: number, lang: Lang): string {
   });
 }
 
+export function formatTenths(hundredths: number, lang: Lang): string {
+  return (Math.trunc(Math.abs(hundredths) / 10) / 10).toLocaleString(localeOf(lang), {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  });
+}
+
 /** Une profondeur en mètres, avec l'espace des milliers de la langue. */
 export function formatDepth(metres: number, lang: Lang): string {
   return new Intl.NumberFormat(lang === "fr" ? "fr-FR" : "en-US").format(metres);

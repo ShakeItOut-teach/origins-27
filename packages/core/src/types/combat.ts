@@ -111,6 +111,7 @@ export interface BattleHero {
   readonly stars: number;
   /** Ce que ce héros ajoutait à l'attaque (ou à la défense) du camp, en points de pour cent. */
   readonly percent: number;
+  readonly hundredths?: number;
 }
 
 export interface BattleSide {
