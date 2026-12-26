@@ -13,10 +13,17 @@ const MOVER = "heros-ichtyosaure";
 
 type Team = Partial<Record<HeroId, number>>;
 
-function player(team: Team, places: Partial<Record<HeroSlot, HeroId>> = {}): PlayerState {
+function player(
+  team: Team,
+  places: Partial<Record<HeroSlot, HeroId | null>> = {},
+  stars: Team = {},
+): PlayerState {
   const base = createPlayer(7, T0, T0, { worldSeed: 27, slot: 4 });
   const owned = Object.fromEntries(
-    Object.entries(team).map(([hero, level]) => [hero, { level, stars: 0, experience: 0 }]),
+    Object.entries(team).map(([hero, level]) => [
+      hero,
+      { level, stars: stars[hero as HeroId] ?? 0, experience: 0 },
+    ]),
   );
   return { ...base, tier: 9, heroes: { ...base.heroes, owned, ...places } };
 }
@@ -47,14 +54,30 @@ describe("les prétendants d'une place (conseil 62)", () => {
   });
 
   it("ce qu'il annonce est ce que la place donne une fois l'ordre passé", () => {
-    const levels = fc.integer({ min: 0, max: HEROES.maxLevel });
-    const teams = fc.record(Object.fromEntries(HERO_IDS.map((hero) => [hero, levels])));
+    const each = (max: number) =>
+      fc.record(Object.fromEntries(HERO_IDS.map((hero) => [hero, fc.integer({ min: 0, max })])));
     const slots = fc.constantFrom<HeroSlot>("offense", "defense");
+    const level = fc.integer({ min: 0, max: 20 });
+    const scene = fc.record({
+      ...{ all: each(HEROES.maxLevel), stars: each(HEROES.maxStars), slot: slots },
+      evolutions: fc.record({ ferocity: level, rampart: level, current: level }),
+      symbiosome: fc.integer({ min: 1, max: 20 }),
+      picks: fc.record({ offense: fc.nat(), defense: fc.nat() }),
+    });
     fc.assert(
-      fc.property(teams, slots, fc.integer({ min: 0, max: 20 }), (all, slot, ferocity) => {
+      fc.property(scene, ({ all, stars, slot, evolutions, symbiosome, picks }) => {
         const team = Object.fromEntries(Object.entries(all).filter(([, level]) => level > 0));
-        const base = player(team);
-        const state = { ...base, evolutions: { ...base.evolutions, ferocity } };
+        const pick = (place: HeroSlot, taken: HeroId | null): HeroId | null => {
+          const fits = names(player(team), place).filter((hero) => hero !== taken);
+          return [...fits, null][picks[place] % (fits.length + 1)] ?? null;
+        };
+        const offense = pick("offense", null);
+        const base = player(team, { offense, defense: pick("defense", offense) }, stars);
+        const state = {
+          ...base,
+          evolutions: { ...base.evolutions, ...evolutions },
+          organelles: { ...base.organelles, symbiosome },
+        };
         for (const one of contenders(state, slot)) {
           const step = applyOrder(state, { type: "assignHero", slot, hero: one.hero }, T0);
           if (!step.ok) throw new Error("ordre attendu");
@@ -66,6 +89,17 @@ describe("les prétendants d'une place (conseil 62)", () => {
       }),
       { numRuns: 60 },
     );
+  });
+
+  it("un héros déjà à l'autre place n'y compte plus", () => {
+    const whale = "heros-basilosaurus";
+    const base = player({ [whale]: 20 }, { offense: whale }, { [whale]: 5 });
+    const state = { ...base, evolutions: { ...base.evolutions, current: 20 } };
+    const announced = contenders(state, "defense")[0]?.bonus;
+    const step = applyOrder(state, { type: "assignHero", slot: "defense", hero: whale }, T0);
+    if (!step.ok) throw new Error("ordre attendu");
+    expect(announced).toEqual({ stat: "travelTime", hundredths: -6200 });
+    expect(heroSlotBonusIn(step.state, "defense")).toEqual(announced);
   });
 });
 
