@@ -123,20 +123,20 @@ describe("la page « Nouveautés »", () => {
     expect(notesOf("2026-12-26", 1).filter((id) => !born.includes(id))).toEqual(["queueRow"]);
   });
 
-  it("la mise à jour du 27 décembre annonce aussi les héros, dès la première chasse (F-03)", () => {
-    const heroNotes = (tier: number) =>
-      notesOf("2026-12-27", tier).filter((id) => id === "heroPurse" || id === "heroStrip");
+  it("la mise à jour du 26 décembre annonce aussi les héros, dès la première chasse (F-03)", () => {
+    const first = [
+      ["spliceosomeArrives", "rank2Troops"],
+      ["alliedHelp", "alliances"],
+      ["heroPurse", "heroGrowth"],
+      ["heroStrip", "hunt"],
+    ] as const;
+    const ids: readonly UpdateId[] = first.map(([id]) => id);
     for (const tier of TIERS)
-      expect(heroNotes(tier), `palier ${String(tier)}`).toEqual([
-        ...(isVisible("heroGrowth", tier) ? ["heroPurse"] : []),
-        ...(isVisible("hunt", tier) ? ["heroStrip"] : []),
-      ]);
-    expect(notesOf("2026-12-27", MAX_RELEASED_TIER)).toEqual([
-      "spliceosomeArrives",
-      "alliedHelp",
-      "heroPurse",
-      "heroStrip",
-    ]);
+      expect(
+        notesOf("2026-12-26", tier).filter((id) => ids.includes(id)),
+        `palier ${String(tier)}`,
+      ).toEqual(first.filter(([, shows]) => isVisible(shows, tier)).map(([id]) => id));
+    expect(notesOf("2026-12-26", MAX_RELEASED_TIER).slice(0, first.length)).toEqual(ids);
   });
 
   it("la rangée des héros attend la première chasse (F-03, ADR 0208)", () => {
