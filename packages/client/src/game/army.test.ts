@@ -13,6 +13,7 @@ import type { TroopId } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { armyLines, growingOf, openTroopLike, openingPick, pickedTroop, ranksOf } from "./army";
 import type { ArmyRole } from "./army";
+import { ordered, splicer, transform } from "./splice.fixture";
 
 const T0 = 1_800_000_000_000;
 
@@ -103,6 +104,15 @@ describe("l'armée par rôle, puis par niveau (ADR 0196)", () => {
       [4, 0, false],
       [5, 0, false],
     ]);
+  });
+
+  it("les enfermées ne sont pas comptées deux fois au Centrosome", () => {
+    const line = lineOf(
+      ordered(splicer({ hunter: 67 }), [transform("hunter", "toxic", 25)]),
+      "frappe",
+    );
+    expect(line.levels[0]).toMatchObject({ troop: "hunter", owned: 42, locked: 25 });
+    expect(line.owned).toBe(42);
   });
 
   it("le rôle compte tous ses niveaux ensemble, et mène à la plus forte qu'on peut faire", () => {

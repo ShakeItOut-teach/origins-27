@@ -67,7 +67,8 @@ lances jamais toi-même, et sans revue close, rien ne sort.
 
 ## Déploiement
 
-Tu peux déployer sans demander d'accord au propriétaire, une fois toutes les vérifications
+Tu peux déployer sans demander d'accord au propriétaire tant que le jeu a peu de joueurs
+(règle « Mettre en ligne » du `CLAUDE.md` racine, ADR 0206), une fois toutes les vérifications
 passées et le verdict BON À SORTIR inscrit à la clôture de la revue `/revue` : sans ce verdict, rien
 n'arrive sur `main`. Après le déploiement, ouvre le site en ligne et confirme qu'il fonctionne.
 

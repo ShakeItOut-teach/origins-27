@@ -36,6 +36,15 @@ describe("le chemin de l'APEX : « le 20 sur 20 » (BP-04)", () => {
     ]);
   });
 
+  it("un organite qui attend sa recherche n'est pas compté au niveau", () => {
+    const none = Object.fromEntries(ORGANELLE_IDS.map((id) => [id, 1]));
+    expect(apexPath(racer({ troopRank: 1 }, { ...none, spliceosome: 0 })).done).toBe(0);
+    for (const troopRank of [1, 2])
+      expect(apexPath(racer({ troopRank }, { spliceosome: 0 })).done, String(troopRank)).toBe(
+        APEX_ORGANELLES.length - 1,
+      );
+  });
+
   it("garde le chemin quand la zone retient encore le joueur", () => {
     const low = racer({ zone: ZONE_COUNT - 2 }, { wall: 9 });
     expect(apexPath(low).missing).toEqual([{ organelle: "wall", level: LEVEL }]);

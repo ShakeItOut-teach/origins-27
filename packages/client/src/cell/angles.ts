@@ -1,12 +1,8 @@
 import type { OrganelleId } from "@o27/data";
 
-/**
- * Les organites dessinés dans le cytoplasme. Les quatre organites de l'ADR 0104 (Plasmide,
- * Réticulum, Symbiosome, Jonctions) n'y sont pas dessinés : leur médaillon les montre.
- */
 export type DrawnOrganelle = Exclude<
   OrganelleId,
-  "plasmid" | "reticulum" | "symbiosome" | "junctions"
+  "plasmid" | "reticulum" | "symbiosome" | "junctions" | "spliceosome"
 >;
 
 /** Où chaque organite dessiné se loge dans la cellule (angle en radians). */

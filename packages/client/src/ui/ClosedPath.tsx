@@ -3,6 +3,7 @@ import { followRankPath, levelPathText } from "../game/rankResearch";
 import type { Lang } from "../game/text";
 import { GoMark } from "./GoMark";
 import { OrganelleGlyph } from "./OrganelleGlyph";
+import "./TroopTray.css";
 
 interface Props {
   readonly level: ClosedRank;

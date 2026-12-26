@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { applyOrder, createPlayer, deserializeState, serializeState, shownPortrait } from "./index";
+import { renumbered } from "./save-former.fixture";
 import { SAVE_V38 } from "./saves-heros.fixture";
 import { SAVE_V39 } from "./saves-portrait.fixture";
 
@@ -10,14 +11,14 @@ describe("l'exemple figé de la version 39 (B-20)", () => {
   it("se relit et se réécrit à l'identique, le portrait et le titre d'APEX compris", () => {
     expect(SAVE_V39).toContain(`${PORTRAIT},${TITLE}`);
     const state = deserializeState(SAVE_V39);
-    expect(state.version).toBe(40);
+    expect(state.version).toBe(42);
     expect(state.portrait).toEqual({
       figure: "heros-mosasaure",
       water: "cobalt",
       outline: "ferns",
     });
     expect(state.apexTitle).toBe("stegosaur");
-    expect(serializeState(state)).toBe(SAVE_V39.replace('"version":39', '"version":40'));
+    expect(serializeState(state)).toBe(renumbered(SAVE_V39, 39));
   });
 
   it("sans choix ni titre lu, rien n'est écrit ; « lu, aucun » se garde", () => {

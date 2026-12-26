@@ -1,7 +1,17 @@
-import { DAY_MS, MICRO, capacity, createPlayer, maxLevelOf } from "@o27/core";
+import { DAY_MS, MICRO, advance, capacity, createPlayer, maxLevelOf } from "@o27/core";
+import type * as Core from "@o27/core";
 import type { PlayerState } from "@o27/core";
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { lackPath, netRate, shortfalls, storePath, wholeLack } from "./missing";
+
+vi.mock("@o27/core", async (original) => {
+  const real = await original<typeof Core>();
+  return { ...real, advance: vi.fn(real.advance) };
+});
+
+beforeEach(() => {
+  vi.mocked(advance).mockClear();
+});
 
 const SEASON = 1_800_000_000_000;
 const NOW = SEASON + 6 * DAY_MS;
@@ -85,6 +95,55 @@ describe("un producteur en chantier", () => {
     };
     const [bricks] = shortfalls(state, { sugar: 0, bricks: 80 * MICRO, proteins: 0 });
     expect(bricks?.waitMs).toBeNull();
+  });
+});
+
+describe("ce que coûte l'attente annoncée, quatre fois par seconde (F-16)", () => {
+  const DAY = 24 * 3_600_000;
+  const site = (organelle: "nursery" | "mitochondrion", toLevel: number) => ({
+    construction: { organelle, toLevel, endsAt: NOW + DAY, helped: false },
+  });
+  const price = { sugar: 0, bricks: 0, proteins: 0 };
+
+  it("un chantier qui ne produit pas ce qui manque ne rejoue pas la partie (F-16)", () => {
+    const state: PlayerState = { ...player(), ...site("nursery", 4) };
+    const [lack] = shortfalls(state, { ...price, proteins: 40 * MICRO });
+    expect(lack).toMatchObject({ resource: "proteins", waitMs: null });
+    expect(advance).not.toHaveBeenCalled();
+  });
+
+  it("un chantier qui rendra du sucre n'est rejoué qu'une fois tant que rien ne change (F-16)", () => {
+    const base: PlayerState = { ...player(), ...site("mitochondrion", 12) };
+    const fed = (hunter: number): PlayerState => ({
+      ...base,
+      troops: { ...base.troops, hunter },
+      resources: { ...base.resources, sugar: 90 * MICRO },
+    });
+    let hunter = 1;
+    while (netRate(fed(hunter), "sugar") > 0) hunter++;
+    const state = fed(hunter);
+    const cost = { ...price, sugar: 95 * MICRO };
+    const wait = (at: PlayerState): number => {
+      const [sugar] = shortfalls(at, cost);
+      if (typeof sugar?.waitMs !== "number") throw new Error("attente attendue");
+      return sugar.waitMs;
+    };
+    const soon = advance(state, NOW + 250).state;
+    vi.mocked(advance).mockClear();
+    const first = wait(state);
+    expect(first).toBeGreaterThanOrEqual(DAY);
+    expect(Math.abs(first - wait(soon) - 250)).toBeLessThanOrEqual(1);
+    expect(advance).toHaveBeenCalledTimes(1);
+    const { construction } = site("mitochondrion", 12);
+    const sooner = { ...soon, construction: { ...construction, endsAt: NOW + DAY / 2 } };
+    expect(wait(sooner)).toBeLessThan(first);
+    expect(advance).toHaveBeenCalledTimes(2);
+    const hungrier = { ...sooner, troops: { ...soon.troops, hunter: hunter + 1 } };
+    wait(hungrier);
+    wait(hungrier);
+    expect(advance).toHaveBeenCalledTimes(3);
+    wait({ ...hungrier, now: hungrier.now + 6000 });
+    expect(advance).toHaveBeenCalledTimes(4);
   });
 });
 

@@ -374,7 +374,7 @@ export function App({
         {accountOpen && (
           <AccountSheet
             {...{ account, community, installer, lang, onSwitchLang }}
-            tier={state.tier}
+            {...{ tier: state.tier, troopRank: state.troopRank }}
             play={{ store, onGo: go }}
             onDeleted={onAccountDeleted}
             onWords={() => {

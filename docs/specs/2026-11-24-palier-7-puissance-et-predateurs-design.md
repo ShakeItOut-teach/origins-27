@@ -29,8 +29,8 @@ la biologie, et un dessin de la carte inspiré du réel.
   3 pour un Superprédateur, 2, 1,5, 1,1, 0,8, et 0,5 pour le Plancton.
 - **Prédateurs** : environ 130 sur la carte, visibles par tous, remplacés toutes les
   12 heures. Trois animaux réels du Cambrien, du plus faible au plus fort : Ottoia,
-  Opabinia, Anomalocaris. Force 30, 80 et 180 dans les abysses, pour 60, 175 et 440
-  protéines (ADR 0161) ; plus haut, ils sont plus forts et plus nourrissants, comme les rivaux. Le combat est celui
+  Opabinia, Anomalocaris. Force 30, 80 et 180 dans les abysses, pour 72, 210 et 528
+  protéines (ADR 0197) ; plus haut, ils sont plus forts et plus nourrissants, comme les rivaux. Le combat est celui
   d'une chasse ; un prédateur vaincu ne revient pas pour ce joueur.
 
 ## Les vrais termes

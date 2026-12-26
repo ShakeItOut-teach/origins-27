@@ -86,6 +86,7 @@ export const UNLOCKS: readonly Unlock[] = z.array(UnlockSchema).parse([
       "starUpHero",
       "devourHero",
       "researchRank",
+      "transformTroop",
     ],
   },
   {
@@ -184,22 +185,17 @@ export const MAX_RELEASED_TIER = 12;
  * l'ouvre quand les trois fourches sont prêtes (ADR 0069). Les quatre ordres des héros sont
  * rangés depuis l'écran des héros (ADR 0139).
  */
-export const UNOPENED_ORDERS: readonly OrderType[] = ["choosePath"];
+export const UNOPENED_ORDERS: readonly OrderType[] = ["choosePath", "takeFriendChests"];
 
 export const ORDER_HOMES: Readonly<Partial<Record<OrderType, OrganelleId>>> = {
   buyMutation: "plasmid",
   research: "plasmid",
-  joinAlliance: "junctions",
   drill: "reticulum",
   researchRank: "reticulum",
+  transformTroop: "spliceosome",
 };
 
-/**
- * Les organites retirés (ADR 0135) : l'Emballeur et l'Estomac ne se bâtissent plus, ne
- * s'améliorent plus et n'agissent plus. Un niveau déjà bâti reste écrit dans la partie, sans
- * effet ; aucun rang du Noyau, aucun rang de cellules filles, ni l'APEX ne les demande.
- */
-export const RETIRED_ORGANELLES: readonly OrganelleId[] = ["golgi", "lysosome"];
+export const RETIRED_ORGANELLES: readonly OrganelleId[] = ["golgi", "lysosome", "junctions"];
 
 export const BIRTH_ORGANELLES: readonly OrganelleId[] = ["nucleus", "symbiosome"];
 

@@ -12,6 +12,7 @@
 import { ORGANELLE_IDS, RESOURCE_IDS, TROOP_IDS } from "@o27/data";
 import type { OrganelleId, ReportKind, ResourceId, TroopId } from "@o27/data";
 import { partyOf } from "./hunt";
+import { lockedIn } from "./splice-lots";
 import { awayParty } from "./troop-force";
 import type { PlayerState, Presence, Report } from "./types";
 
@@ -123,7 +124,10 @@ function troopTallies(
   const away = awayParty(after);
   const { byTroop, lostOther } = troopLosses(reports);
   const troops = Object.fromEntries(
-    TROOP_IDS.map((id) => [id, { home: after.troops[id], away: away[id], lost: byTroop[id] }]),
+    TROOP_IDS.map((id) => {
+      const home = after.troops[id] + lockedIn(after, id);
+      return [id, { home, away: away[id], lost: byTroop[id] }];
+    }),
   ) as Record<TroopId, TroopTally>;
   return { troops, lostOther };
 }

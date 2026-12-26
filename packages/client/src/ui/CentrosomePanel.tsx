@@ -17,6 +17,7 @@ import type { Asked } from "../game/centrosomeView";
 import { noteGesture } from "../game/gestures";
 import { livingTroops } from "../game/livingTroops";
 import { deviceShelf } from "../game/shelf";
+import { saveLastSplice } from "../game/spliceMemory";
 import type { Place } from "../game/tabs";
 import type { Lang } from "../game/text";
 import type { useLegend } from "../game/useLegend";
@@ -69,6 +70,11 @@ export function CentrosomePanel(props: Props) {
     if (sent.by !== "one") setAsked(AS_OFFERED);
     if (legend.open) legend.toggle();
   };
+  const onSplice = (troop: TroopId): void => {
+    noteGesture("spliceFromNursery");
+    saveLastSplice(deviceShelf(), troop);
+    onOpen("spliceosome");
+  };
   const defends = showsDefense(state);
   const picker = useMemo(() => {
     if (picked === null) return null;
@@ -114,7 +120,7 @@ export function CentrosomePanel(props: Props) {
           {listed ? (
             <BirthList {...{ state, lang }} />
           ) : (
-            <TroopStage {...{ state, lang, level, closed }} />
+            <TroopStage {...{ state, lang, level, closed, onSplice }} />
           )}
           {picker}
           {queue}

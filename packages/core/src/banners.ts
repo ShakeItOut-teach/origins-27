@@ -114,6 +114,8 @@ export function bannerMembers(worldSeed: number, banner: BannerId): number {
 }
 
 const orders = new Map<string, readonly AllianceTechId[]>();
+export const JOINED_TECHS: readonly AllianceTechId[] = ["donations", "helping"];
+const FIRST_TECHS = ALLIANCE_TECH_IDS.filter((id) => !JOINED_TECHS.includes(id));
 
 /** L'ordre de préférence d'une bannière entre ses technologies : il départage les égalités. */
 export function techOrder(worldSeed: number, banner: BannerId): readonly AllianceTechId[] {
@@ -125,7 +127,7 @@ export function techOrder(worldSeed: number, banner: BannerId): readonly Allianc
   );
   rng.next();
   rng.next();
-  const order = shuffled(ALLIANCE_TECH_IDS, rng);
+  const order = [...shuffled(FIRST_TECHS, rng), ...JOINED_TECHS];
   if (orders.size > 600) orders.clear();
   orders.set(key, order);
   return order;
@@ -248,8 +250,8 @@ export function allianceTechLevel(state: PlayerState, tech: AllianceTechId): num
   return view === null ? 0 : techLevel(view.tech[tech]);
 }
 
-export function techPercent(tech: AllianceTechId, level: number): number {
-  return RULES.techs[tech].percentPerLevel * level;
+export function techBonus(tech: AllianceTechId, level: number): number {
+  return RULES.techs[tech].perLevel * level;
 }
 
 /** Ce que l'alliance ajoute (ou retire) à une statistique du joueur, en pourcentage. */
@@ -260,7 +262,7 @@ export function alliancePercent(state: PlayerState, stat: StatId): number {
   let total =
     stat === "sugarProduction" || stat === "bricksProduction" ? RULES.memberBonusPercent : 0;
   for (const id of ALLIANCE_TECH_IDS) {
-    if (RULES.techs[id].stats.includes(stat)) total += techPercent(id, techLevel(view.tech[id]));
+    if (RULES.techs[id].stats.includes(stat)) total += techBonus(id, techLevel(view.tech[id]));
   }
   return total;
 }
@@ -272,16 +274,22 @@ export function alliancePercent(state: PlayerState, stat: StatId): number {
  */
 export function allianceDue(state: PlayerState): number {
   const alliance = state.alliance;
-  const view = allianceView(state);
-  if (alliance === null || view === null || view.recommended === null) {
-    return Number.POSITIVE_INFINITY;
-  }
+  let view = allianceView(state);
+  if (alliance === null || view === null) return Number.POSITIVE_INFINITY;
   const rate = bannerRate(state.worldSeed, alliance.banner);
   if (rate <= 0) return Number.POSITIVE_INFINITY;
-  const recommended = view.recommended;
-  const need = techThreshold(techLevel(view.tech[recommended]) + 1) - view.tech[recommended];
-  const target = pendingPoints(state, alliance) + need;
-  return alliance.syncedAt + Math.ceil((target * DAY_MS) / rate);
+  const order = techOrder(state.worldSeed, alliance.banner);
+  let target = pendingPoints(state, alliance);
+  while (view.recommended !== null) {
+    const { tech, recommended } = view;
+    const need = techThreshold(techLevel(tech[recommended]) + 1) - tech[recommended];
+    target += need;
+    if (!JOINED_TECHS.includes(recommended)) {
+      return alliance.syncedAt + Math.ceil((target * DAY_MS) / rate);
+    }
+    view = pour(view, order, need);
+  }
+  return Number.POSITIVE_INFINITY;
 }
 
 /** L'alliance du joueur mise au net à l'instant de son état : les points en attente sont versés. */

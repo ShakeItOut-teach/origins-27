@@ -1,4 +1,13 @@
-import { DAY_MS, MICRO, advance, allianceToday, applyOrder, createPlayer } from "@o27/core";
+import {
+  DAY_MS,
+  MICRO,
+  advance,
+  allianceToday,
+  allianceView,
+  applyOrder,
+  createPlayer,
+  donationsPerDay,
+} from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import type { Order } from "@o27/data";
 import { isValidElement } from "react";
@@ -55,6 +64,9 @@ function member(): PlayerState {
   ).state;
 }
 
+const ADVISED = allianceView(member())?.recommended ?? "network";
+const MOST = donationsPerDay(member());
+
 function opened(accepts = true) {
   let state = member();
   const sent: Order[] = [];
@@ -100,11 +112,11 @@ describe("la page des dons, au toucher (ADR 0203)", () => {
     const page = opened();
     slide(page.part("donation-range"), 5);
     expect(page.part("donation-range").value).toBe(5);
-    page.press("donate-network", 1000);
-    page.press("donate-network", 1150);
-    expect(page.sent).toEqual([{ type: "donate", tech: "network", count: 5 }]);
+    page.press(`donate-${ADVISED}`, 1000);
+    page.press(`donate-${ADVISED}`, 1150);
+    expect(page.sent).toEqual([{ type: "donate", tech: ADVISED, count: 5 }]);
     expect(page.today()).toBe(5);
-    page.press("donate-network", 1500);
+    page.press(`donate-${ADVISED}`, 1500);
     expect(page.today()).toBe(6);
     page.close();
   });
@@ -113,11 +125,11 @@ describe("la page des dons, au toucher (ADR 0203)", () => {
     const flown: LootLaunch[] = [];
     const stop = onLootHome((launches) => flown.push(...launches));
     const refused = opened(false);
-    refused.press("donate-network");
+    refused.press(`donate-${ADVISED}`);
     expect(flown).toEqual([]);
     refused.close();
     const page = opened();
-    page.press("donate-network");
+    page.press(`donate-${ADVISED}`);
     stop();
     expect(flown).toEqual([{ kind: "credits", x: 170, y: 724, grains: 3 }]);
     expect(page.part("counter-credits").children).toBeDefined();
@@ -126,8 +138,8 @@ describe("la page des dons, au toucher (ADR 0203)", () => {
 
   it("un don seul touché deux fois en fait deux", () => {
     const page = opened();
-    page.press("donate-network", 1000);
-    page.press("donate-network", 1150);
+    page.press(`donate-${ADVISED}`, 1000);
+    page.press(`donate-${ADVISED}`, 1150);
     expect(page.sent).toHaveLength(2);
     expect(page.today()).toBe(2);
     page.close();
@@ -136,9 +148,9 @@ describe("la page des dons, au toucher (ADR 0203)", () => {
   it("après « Max » sur une recherche, une autre s'ouvre sur un seul don", () => {
     const page = opened();
     page.press("donation-max");
-    expect(page.part("donation-range").value).toBe(20);
-    page.press("tech-network");
-    expect(page.part("donation-range").value).toBe(20);
+    expect(page.part("donation-range").value).toBe(MOST);
+    page.press(`tech-${ADVISED}`);
+    expect(page.part("donation-range").value).toBe(MOST);
     page.press("tech-membrane");
     expect(page.part("donation-range").value).toBe(1);
     expect(page.part("donate-membrane").children).toBe("Donner");

@@ -6,6 +6,7 @@
 import { BALANCE, RESOURCE_IDS } from "@o27/data";
 import type { OrganelleId, ResourceId, TroopId } from "@o27/data";
 import { researchMs } from "./buildings";
+import { awaitsRank } from "./open-organelles";
 import { MICRO } from "./types";
 import type { OrderErrorCode, OrganelleNeed, PlayerState, Step } from "./types";
 
@@ -24,7 +25,7 @@ export function rankNeeds(state: PlayerState, rank: number): OrganelleNeed[] {
   for (const entry of BALANCE.troopRanks) {
     if (entry.rank <= state.troopRank || entry.rank > rank) continue;
     for (const organelle of entry.organelles) {
-      if (state.organelles[organelle] >= entry.level) continue;
+      if (state.organelles[organelle] >= entry.level || awaitsRank(state, organelle)) continue;
       needs.set(organelle, Math.max(needs.get(organelle) ?? 0, entry.level));
     }
   }

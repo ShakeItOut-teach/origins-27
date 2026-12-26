@@ -1,14 +1,19 @@
-import { APEX_ORGANELLES, simulatedEntries, tournamentEntry, tournamentMeeting } from "@o27/core";
+import { APEX_ORGANELLES, tournamentEntry, tournamentMeeting } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { APEX_LINEAGES, BALANCE } from "@o27/data";
 import type { HeroId } from "@o27/data";
 import { describe, expect, it } from "vitest";
-import { bestLineageWins, closedSeason, entryOf, heroShares } from "./equilibre";
+import {
+  bestLineageWins,
+  closedSeason,
+  entryOf,
+  heroShares,
+  simulatedBeatenPercent,
+} from "./equilibre";
 import { HUMAN_TEN_A_DAY } from "./profiles";
 import type { HumanProfile } from "./profiles";
 
 const WORLD = { seed: 7, worldSeed: 27, slot: 4 };
-const SEASON_START = 1_800_000_000_000;
 const MINUTE = 60_000;
 
 /** Une connexion du joueur et ce qu'elle a fait, après que tout est au rang 20. */
@@ -112,15 +117,9 @@ describe("le tournoi des APEX joué par les robots (BP-05)", () => {
   });
 
   it("les organismes simulés sont des adversaires honnêtes : le présent en bat 60 à 90 %", () => {
-    const me = {
-      ...entryOf(present.frozen, WORLD.slot),
-      landedAt: present.frozen.apex?.endsAt ?? 0,
-    };
-    const simulated = simulatedEntries(WORLD.worldSeed, SEASON_START, new Set([WORLD.slot]));
-    expect(simulated.length).toBeGreaterThan(0);
-    const won = simulated.filter((one) => tournamentMeeting(me, one).points[0] >= 2).length;
-    expect(won * 100).toBeGreaterThanOrEqual(simulated.length * 60);
-    expect(won * 100).toBeLessThanOrEqual(simulated.length * 90);
+    const beaten = simulatedBeatenPercent(present.frozen);
+    expect(beaten).toBeGreaterThanOrEqual(60);
+    expect(beaten).toBeLessThanOrEqual(90);
   });
 
   it("après tout au rang 20, chaque connexion des APEX a encore quelque chose d'utile à faire", () => {

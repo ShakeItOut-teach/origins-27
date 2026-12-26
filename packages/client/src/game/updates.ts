@@ -3,6 +3,8 @@
  * le jour le plus récent d'abord, chaque jour avec ses notes dans l'ordre de la liste. Une note
  * dont l'élément n'est pas encore débloqué n'existe pas pour le joueur (règle F-03).
  */
+import { organelleOpen } from "@o27/core";
+import type { PlayerState } from "@o27/core";
 import { BALANCE, HEROES, PORTRAIT } from "@o27/data";
 import {
   UPDATES,
@@ -35,10 +37,14 @@ export function updateDayLabel(date: string, lang: Lang): string {
 }
 
 /** Les notes que le joueur peut lire à son palier, un groupe par jour. */
-export function updateDays(lang: Lang, tier: number): UpdateDay[] {
+export function updateDays(
+  lang: Lang,
+  player: Pick<PlayerState, "tier" | "troopRank">,
+): UpdateDay[] {
   const days: UpdateDay[] = [];
   for (const note of UPDATES) {
-    if (!isVisible(note.shows, tier)) continue;
+    if (!isVisible(note.shows, player.tier)) continue;
+    if (note.organelle !== undefined && !organelleOpen(player, note.organelle)) continue;
     const last = days.at(-1);
     if (last?.date === note.date) {
       days[days.length - 1] = { ...last, ids: [...last.ids, note.id] };

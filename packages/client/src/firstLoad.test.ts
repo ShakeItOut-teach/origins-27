@@ -97,6 +97,7 @@ describe("le premier chargement (F-15)", () => {
     "data/src/i18n/updates-science.ts",
     "data/src/i18n/legal.ts",
     "client/src/ui/CentrosomePanel.tsx",
+    "client/src/ui/SplicePanel.tsx",
     "client/src/game/centrosome.ts",
     "client/src/game/centrosomeView.ts",
     "client/src/game/centrosomeText.ts",

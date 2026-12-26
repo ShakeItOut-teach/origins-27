@@ -1,10 +1,9 @@
-import { drillMaxLevel, maxLevelOf } from "@o27/core";
+import { drillMaxLevel, maxLevelOf, organelleOpen } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { BALANCE, DRILL_IDS, EVOLUTION_IDS, ORGANELLE_IDS } from "@o27/data";
 import type { OrganelleId, TextKey } from "@o27/data";
 import type { ResearchPart } from "../game/research";
 import { translate } from "../game/text";
-import { isOrganelleOpen } from "../game/unlock";
 import type { Lang } from "../game/text";
 import { SheetFrame } from "./SheetFrame";
 
@@ -23,7 +22,7 @@ interface Props {
 
 /** Les organites que le palier du joueur a ouverts (ni l'Emballeur ni l'Estomac, retirés : ADR 0135). */
 export function openOrganelles(state: PlayerState): OrganelleId[] {
-  return ORGANELLE_IDS.filter((id) => isOrganelleOpen(id, state.tier));
+  return ORGANELLE_IDS.filter((id) => organelleOpen(state, id));
 }
 
 /** Vrai quand tous les organites ouverts ont atteint leur niveau d'origine le plus haut. */

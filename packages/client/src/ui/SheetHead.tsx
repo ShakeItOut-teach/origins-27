@@ -31,7 +31,7 @@ export function SheetHead(props: {
         title={<h2 id={props.titleId}>{translate(lang, `organelle.${id}.name`)}</h2>}
         help={
           <>
-            {full && <TroopHelp legend={legend} lang={lang} />}
+            {full && <TroopHelp id={id} legend={legend} lang={lang} />}
             {helped && <SheetHelp legend={legend} lang={lang} />}
           </>
         }

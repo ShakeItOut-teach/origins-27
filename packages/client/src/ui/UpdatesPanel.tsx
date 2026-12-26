@@ -7,10 +7,15 @@ import "./UpdatesPanel.css";
  * jour par jour, en lignes séparées d'un filet (charte G-49). Seulement ce que le joueur a
  * débloqué (règle F-03).
  */
-export function UpdatesPanel({ lang, tier }: { readonly lang: Lang; readonly tier: number }) {
+export function UpdatesPanel(props: {
+  readonly lang: Lang;
+  readonly tier: number;
+  readonly troopRank: number;
+}) {
+  const { lang, tier, troopRank } = props;
   return (
     <div className="updates" data-testid="updates">
-      {updateDays(lang, tier).map((day) => (
+      {updateDays(lang, { tier, troopRank }).map((day) => (
         <section key={day.date} className="updates-day">
           <h3 className="updates-date">
             <time dateTime={day.date}>{day.label}</time>

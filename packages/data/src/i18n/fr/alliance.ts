@@ -39,6 +39,10 @@ export const frAlliance = {
   "alliance.give.max": "Max {n}",
   "alliance.give.perHour": "+{n}/h",
   "alliance.give.minutes": "{n} min/h",
+  "alliance.give.perDay": "+{n}/jour",
+  "alliance.give.donations": "Dons",
+  "alliance.give.leftAndMore":
+    "Dons\u00A0: ceux qui restent aujourd’hui, et ceux que la recherche ajoute chaque jour",
   "alliance.give.savedSugar": "Sucre économisé sur l’entretien",
   "alliance.give.advised":
     "Recherche conseillée\u00A0: chaque don y rapporte {m} points, au lieu de {n}",
@@ -59,8 +63,11 @@ export const frAlliance = {
   "alliance.tech.membrane.name": "Membrane commune",
   "alliance.tech.reinforcements.name": "Renforts",
   "alliance.tech.sharedUpkeep.name": "Entretien partagé",
+  "alliance.tech.donations.name": "Dons généreux",
+  "alliance.tech.helping.name": "Entraide vive",
   "stat.production": "Production",
   "stat.reinforcements": "Renforts des alliés",
+  "stat.help": "Aide des alliés",
   "label.recommended": "Conseillée",
   "action.recommend": "Conseiller cette recherche",
   "action.donate": "Donner",
@@ -136,6 +143,7 @@ export const frAlliance = {
   "alliance.plus": "+{n}",
   "alliance.techUp": "{stat} +{n} %",
   "alliance.techDown": "{stat} −{n} %",
+  "alliance.techMore": "{stat} +{n}",
   "alliance.techLevel": "Niveau {n}\u00A0/\u00A0{max}",
   "alliance.bannerLine": "Niveau {level} · {members} membres · {near} près de vous",
   "alliance.bannerLineHumans":

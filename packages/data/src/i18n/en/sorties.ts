@@ -7,6 +7,15 @@ export const enSorties = {
   "state.allGuarding":
     "All your daughter cells are defending an ally: they return after the fight.",
   "again.cellsOut": "Some of last time’s cells are still out: wait for them to return.",
+  "splice.voice.locked": "Transforming: {n}",
+  "party.locked": "transforming",
+  "state.allSplicing":
+    "Your daughter cells are transforming in the {o}: the first is ready in {t}.",
+  "again.cellsSplicing": "Some of last time’s cells are transforming: wait until it is done.",
+  "state.outOrSplicing":
+    "Your daughter cells are out or transforming: the first ones are free in {t}.",
+  "again.cellsBoth":
+    "Some of last time’s cells are out, others are transforming: wait for them all.",
   "march.left.one": "{n} more march can leave.",
   "march.left.other": "{n} more marches can leave.",
   "hero.leads": "{h} is already leading another group: this one leaves without the bonus.",

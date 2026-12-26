@@ -1,0 +1,126 @@
+.splice-stage {
+  display: grid;
+  flex: 1 1 0;
+  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 2fr) 24px minmax(0, 3fr);
+  gap: 0 var(--space-2);
+  min-height: 132px;
+  margin-top: var(--space-2);
+  padding: 0 var(--space-3);
+  background: var(--stage-water);
+  background-size: 180% 100%;
+}
+
+.splice-side {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  min-width: 0;
+  min-height: 0;
+}
+
+.splice-figure {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  container-type: size;
+}
+
+.splice-figure .troop-glyph {
+  width: min(96cqw, 96cqh);
+  height: min(96cqw, 96cqh);
+}
+
+.splice-side:not(.is-target) .troop-glyph {
+  width: min(72cqw, 72cqh);
+  height: min(72cqw, 72cqh);
+}
+
+.splice-figure .troop-rank {
+  display: none;
+}
+
+.splice-arrow {
+  align-self: center;
+  color: var(--green);
+}
+
+.splice-words {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-1);
+  text-align: center;
+}
+
+.splice-name {
+  color: var(--text-soft);
+  font-size: var(--font-size-3);
+  font-weight: 400;
+  line-height: 1.35;
+}
+
+.is-target .splice-name {
+  color: var(--text);
+  font-family: var(--font-title);
+  font-size: var(--font-size-5);
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.is-target .splice-name[data-long] {
+  font-size: var(--font-size-4);
+}
+
+.splice-words .troop-rank {
+  position: static;
+  padding: 0 var(--space-2);
+  border: 0;
+  font-size: var(--font-size-1);
+  line-height: 1.35;
+}
+
+.splice-worth {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  height: 32px;
+  margin: 0;
+  font-size: var(--font-size-3);
+}
+
+.splice-worth .line-icon {
+  color: var(--text-soft);
+}
+
+.splice-better {
+  color: var(--green);
+}
+
+@media (max-width: 359px) {
+  .splice-stage {
+    min-height: 104px;
+    margin-top: var(--space-1);
+    padding-inline: var(--space-2);
+  }
+
+  .splice-name,
+  .is-target .splice-name[data-long] {
+    font-size: var(--font-size-2);
+  }
+
+  .is-target .splice-name {
+    font-size: var(--font-size-4);
+  }
+
+  .splice-words {
+    gap: 0;
+  }
+
+  .splice-worth {
+    height: 22px;
+  }
+}

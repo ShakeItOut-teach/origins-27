@@ -2,7 +2,14 @@
  * Les habitudes du joueur au rythme humain (`human.ts`) : ce qu'il bâtit d'abord, ce qu'il
  * peut payer (organites, cellules filles), et les étapes de la saison dont il note le jour.
  */
-import { ZONE_COUNT, capacity, orderTier, plannedLevel, rankResearchOffer } from "@o27/core";
+import {
+  ZONE_COUNT,
+  capacity,
+  orderTier,
+  organelleOpen,
+  plannedLevel,
+  rankResearchOffer,
+} from "@o27/core";
 import type { OrderResult, OrganelleNeed, PlayerState } from "@o27/core";
 import { BALANCE, RESOURCE_IDS } from "@o27/data";
 import type { BoostTarget, OrganelleId, TroopId } from "@o27/data";
@@ -24,7 +31,7 @@ export const BUILD_ORDER: readonly OrganelleId[] = [
   "plasmid",
   "reticulum",
   "symbiosome",
-  "junctions",
+  "spliceosome",
 ];
 
 /**
@@ -54,7 +61,7 @@ export function buildPriority(
   readonly first: readonly OrganelleId[];
   readonly open: readonly OrganelleId[];
 } {
-  const even = BUILD_ORDER.filter((id) => BALANCE.organelles[id].tier <= state.tier).sort(
+  const even = BUILD_ORDER.filter((id) => organelleOpen(state, id)).sort(
     (one, other) => plannedLevel(state, one) - plannedLevel(state, other),
   );
   // Pour sortir des eaux, il faut tous les organites au rang 20 (ADR 0104) : monter le moins

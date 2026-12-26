@@ -5,7 +5,8 @@ Origins 27 doit pouvoir accueillir des millions de joueurs et durer des années.
 changement, et que personne ne contourne.
 
 **Ces règles sont inflexibles.** Un changement qui en enfreint une ne sort pas, quelle que soit
-l'urgence, quel que soit son auteur.
+l'urgence, quel que soit son auteur. Une seule exception, à l'essai : un écart de rangement interne
+que la machine ne contrôle pas est noté et corrigé plus tard, par lots (ADR 0206).
 
 ## Les trois cahiers
 
@@ -38,7 +39,7 @@ Les deux premiers sont définis dans `.claude/agents/`, le gardien dans `.claude
   gelée. Puis on ne revérifie que ce qui a planté : les points encore ouverts, chacun contre
   son critère, et l'axe 1 sur les lignes des correctifs qui le déclenchent (serveur, base,
   ordre, ce qu'un joueur voit d'un autre, `sw.js`) (ADR 0154) ; le code qui ne corrige aucun point est relu une fois ; si ça bloque (contrôles rouges, panne
-  en ligne), toute la revue est refaite (ADR 0154). Un point avéré se corrige, quelle que soit sa gravité. Personne ne passe outre, pas même l'auteur d'une règle :
+  en ligne), toute la revue est refaite (ADR 0154). Un point avéré se corrige avant la sortie, sauf le rangement interne, noté dans une liste (à l'essai, ADR 0206). Personne ne passe outre, pas même l'auteur d'une règle :
   un désaccord revient au propriétaire. Le mot « gardien » reste dans les commandes
   (`pnpm gardien`) et dans les règles.
 
@@ -46,7 +47,8 @@ Celui qui écrit un changement n'est jamais celui qui le déclare bon à sortir.
 
 ## Le chemin d'un changement
 
-1. Une tâche, une branche courte qui part de `main`.
+1. Une tâche, une branche courte. Un changement du jeu part de `prochaine-version` ; le reste
+   (consignes, documents) part de `main` (C-13).
 2. Le test d'abord, puis le code. L'auteur lit [pieges.md](pieges.md) avant d'écrire, et attaque
    son travail avant de le remettre (ADR 0133).
 3. `pnpm check` au vert : format, lint, types, frontières, **règles** (`pnpm regles`), essai de
@@ -63,8 +65,9 @@ Celui qui écrit un changement n'est jamais celui qui le déclare bon à sortir.
    tout (ADR 0154). Ce qui ne change que
    des documents depuis le dernier commit relu (hors règles, décisions, identité et consignes
    d'agents) part sans verdict (ADR 0127).
-5. La branche rejoint `main` par avance rapide ou par un commit de fusion, jamais en écrasant
-   ses commits : le verdict doit rester le dernier commit de la branche.
+5. La branche rejoint sa base par avance rapide ou par un commit de fusion, jamais en écrasant
+   ses commits. `prochaine-version` rejoint `main` par gros lots, avec son verdict et sa note de
+   nouveautés (ADR 0206). Vers `main`, le verdict doit rester le dernier commit de la branche.
 6. La CI rejoue tous les contrôles et vérifie le verdict. Verte : le changement part en ligne.
    Rouge : rien ne part.
 

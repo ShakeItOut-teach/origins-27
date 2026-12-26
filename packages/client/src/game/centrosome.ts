@@ -31,7 +31,7 @@ export function troopSheet(troop: TroopId): TroopSheet {
 }
 
 /** Un temps qui reste : « 45 s », « 12 min 30 » sous l'heure, « 5 h 12 », « 2 j 3 h » au-delà. */
-function leftText(ms: number, lang: Lang): string {
+export function leftText(ms: number, lang: Lang): string {
   return ms < HOUR_MS ? formatDuration(ms, lang) : formatCountdown(ms, lang);
 }
 
@@ -51,6 +51,7 @@ export function birthHoles(
 /** Une ligne de la file : le lot, le temps qui reste avant sa dernière naissance, et l'heure. */
 export interface BirthLine {
   readonly troop: TroopId;
+  readonly from?: TroopId;
   readonly count: number;
   /** Le premier lot, celui qui naît en ce moment. */
   readonly running: boolean;

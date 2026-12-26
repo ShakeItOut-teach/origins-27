@@ -247,8 +247,8 @@ describe("« Voir la lame » : le focus du clavier suit la vue (F-11)", () => {
     vi.stubGlobal("HTMLElement", Focusable);
     vi.stubGlobal("requestAnimationFrame", (run: () => void) => frames.push(run));
     vi.stubGlobal("document", {
+      querySelectorAll: () => [],
       querySelector: (selector: string) => {
-        if (selector === '[aria-modal="true"]') return null;
         said.push(selector);
         return posed ? new Focusable() : null;
       },

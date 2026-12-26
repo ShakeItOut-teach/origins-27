@@ -59,7 +59,8 @@ des points bloquants, chacun avec la façon de le reproduire.
 
 ## Déploiement
 
-Tu peux déployer sans demander d'accord au propriétaire, une fois toutes les vérifications
+Tu peux déployer sans demander d'accord au propriétaire tant que le jeu a peu de joueurs
+(règle « Mettre en ligne » du `CLAUDE.md` racine, ADR 0206), une fois toutes les vérifications
 passées et le verdict BON À SORTIR inscrit à la clôture de la revue `/revue` : sans ce verdict, rien
 n'arrive sur `main`. Après chaque déploiement, le tien ou celui d'un autre agent, joue la première session
 sur le site en ligne. Si elle casse, reviens à la version précédente d'abord, analyse ensuite.

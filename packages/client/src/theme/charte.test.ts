@@ -64,6 +64,19 @@ describe("la charte dans le code du client (docs/identite/charte.md, partie 13)"
     expect(missing).toEqual([]);
   });
 
+  it("chaque jeton lu par une feuille de style existe", () => {
+    const all = files.map(({ text }) => text).join("\n");
+    const known = new Set([...all.matchAll(/(--[\w-]+)["']?\]?\s*[:,]/g)].map(([, name]) => name));
+    const lost = files
+      .filter(({ path }) => path.endsWith(".css"))
+      .flatMap(({ path, text }) =>
+        [...text.matchAll(/var\(\s*(--[\w-]+)\s*\)/g)]
+          .filter(([, name]) => !known.has(name))
+          .map(([, name]) => `${path.replaceAll("\\", "/")} ${name ?? ""}`),
+      );
+    expect(lost).toEqual([]);
+  });
+
   it("G-59 : aucun dégradé hors de tokens.css", () => {
     const found = files
       .filter(({ path, text }) => path.endsWith(".css") && text.includes("gradient("))

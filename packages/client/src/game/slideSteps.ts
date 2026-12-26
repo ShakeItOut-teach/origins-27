@@ -3,11 +3,10 @@
  * vivant », la gravure s'encre au rythme du minuteur) et le prochain pas, la seule carte sous la
  * lame. Aucune règle ici : on demande au moteur ce qu'il accepterait, et combien dure un niveau.
  */
-import { applyOrder, levelDuration, plannedLevel } from "@o27/core";
+import { applyOrder, levelDuration, organelleOpen, plannedLevel } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { ORGANELLE_IDS } from "@o27/data";
 import type { OrganelleId } from "@o27/data";
-import { isOrganelleOpen } from "./unlock";
 
 /**
  * La part faite du chantier de cet organite, de 0 à 1 ; `null` s'il n'est pas en chantier. Un
@@ -36,7 +35,7 @@ export interface NextStep {
  * moteur : un premier chantier en cours ou en file se poursuit par « Améliorer ».
  */
 export function canStep(state: PlayerState, id: OrganelleId): boolean {
-  if (!isOrganelleOpen(id, state.tier)) return false;
+  if (!organelleOpen(state, id)) return false;
   const type = plannedLevel(state, id) === 0 ? "build" : "upgrade";
   return applyOrder(state, { type, organelle: id }, state.now).ok;
 }

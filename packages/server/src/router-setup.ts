@@ -85,6 +85,7 @@ function answerTheRest(db: FakeDb, worlds: ReadonlyMap<string, number>): void {
   db.answer("purger_sanctions", () => 0);
   db.answer("purger_nouvelles_ami", () => 0);
   db.answer("sanction_a_voir", () => null);
+  db.answer("compter_amis", () => null);
   db.answer("prendre_lot_a_figer", () => null);
   db.answer("ecrire_lot_fige", () => 0);
   // Le pas de la clôture (R-139, tâche A4) : rien à compter tant que le test ne le dit pas.
@@ -106,18 +107,9 @@ function answerThePast(db: FakeDb) {
   return { seasons, plates, noSeason };
 }
 
-/** Une fausse base qui se comporte comme la vraie pour une partie : versions, ordres, places. */
-export function setup() {
-  const db = createFakeDb();
-  const time = { now: NOW };
-  const logs: unknown[] = [];
-  const waiting: Promise<unknown>[] = [];
+function answerGames(db: FakeDb) {
   const states = new Map<string, { etat: unknown; version: number }>();
   const outcomes = new Map<string, unknown>();
-  let slots = 0;
-  const past = answerThePast(db);
-  /** Le monde de chaque joueur, tel que la base le dit ; le monde 1 par défaut. */
-  const worlds = new Map<string, number>();
 
   db.table("etats_joueur", ({ joueur }) => {
     const wanted: readonly unknown[] = Array.isArray(joueur) ? joueur : [];
@@ -132,9 +124,7 @@ export function setup() {
     const found = outcomes.get(`${String(f.joueur)}/${String(f.id)}`);
     return { data: found === undefined ? null : { resultat: found }, error: null };
   });
-  db.answer("prendre_place", () => slots++);
-  db.answer("prendre_place_ami", () => ({ place: slots++, naissance: null, hote: null }));
-  db.answer("enregistrer", (a) => {
+  const write = (a: Readonly<Record<string, unknown>>): boolean => {
     const player = String(a.p_joueur);
     const current = states.get(player)?.version ?? 0;
     if (current !== a.p_version_attendue) return false;
@@ -145,7 +135,25 @@ export function setup() {
     }
     states.set(player, { etat: a.p_etat, version: current + 1 });
     return true;
-  });
+  };
+  db.answer("enregistrer", write);
+  return { states, write };
+}
+
+/** Une fausse base qui se comporte comme la vraie pour une partie : versions, ordres, places. */
+export function setup() {
+  const db = createFakeDb();
+  const time = { now: NOW };
+  const logs: unknown[] = [];
+  const waiting: Promise<unknown>[] = [];
+  const { states, write } = answerGames(db);
+  let slots = 0;
+  const past = answerThePast(db);
+  /** Le monde de chaque joueur, tel que la base le dit ; le monde 1 par défaut. */
+  const worlds = new Map<string, number>();
+
+  db.answer("prendre_place", () => slots++);
+  db.answer("accueillir_joueur", () => ({ place: slots++, naissance: null, hote: null }));
   answerTheRest(db, worlds);
 
   const auth = createFakeAuth(db.calls, {
@@ -183,5 +191,19 @@ export function setup() {
     await Promise.all(waiting);
   };
   const names = () => db.calls.map((call) => call.name);
-  return { db, auth, time, logs, waiting, states, worlds, post, send, settle, names, ...past };
+  return {
+    db,
+    auth,
+    time,
+    logs,
+    waiting,
+    states,
+    worlds,
+    write,
+    post,
+    send,
+    settle,
+    names,
+    ...past,
+  };
 }

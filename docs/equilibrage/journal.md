@@ -5541,3 +5541,174 @@ composition que choisirait un vrai joueur pour ces attaques ; de vrais joueurs.
 `{ sessionsPerDay: 2, raidsPerDay: 1 }` et `{ raidsPerDay: 0 }` par-dessus `HUMAN_TEN_A_DAY`, et noter dans `observe.order` l’heure où
 `troopRank` passe à 2. Pour l'avant, remettre au palier 8 `reticulum.tier`, le `tier` des troupes de niveau 2 à 5,
 `rank2Troops` et `researchRank`. Pour la première heure, `playFirstSession` et `rankOrganellesSeconds`.
+
+## 2026-12-25 — Les Jonctions retirées, deux recherches d'alliance à la place (ADR 0201)
+
+**Intention.** Le propriétaire : « Donc on retire jonction et les aides etc dépendent de l'avancement des recherches de
+l'alliance maintenant » ; et « 42 oui », pour ouvrir « Dons généreux » et « Entraide vive » dès le début.
+
+**Changement.** Le bâtiment Jonctions n'existe plus : il quitte les rangs impairs du Noyau dès le 15, le niveau 4 des cellules
+filles et la sortie des eaux (11 organites au lieu de 12). « Dons généreux » : +2 dons par jour et par niveau, de 20 à 30.
+« Entraide vive » : +2 points d'aide par niveau, de 20 % à 30 %. Mêmes paliers de points que les neuf autres recherches.
+
+**Mesure avant et après.** Quarante saisons : cinq rythmes, huit mondes. Médiane, puis la plus tôt et la plus tard.
+
+| Rythme               | Tout au rang 20, avant | après          | Sortie des eaux, avant | après          | Puissance finale, avant | après   |
+| -------------------- | ---------------------- | -------------- | ---------------------- | -------------- | ----------------------- | ------- |
+| Dix visites par jour | 23 (22 à 24)           | 21,5 (20 à 22) | 25 (23 à 25)           | 22,5 (21 à 23) | 192 301                 | 201 907 |
+| Grand pilleur        | 23 (21 à 24)           | 20,5 (19 à 22) | 24 (22 à 25)           | 22 (20 à 23)   | 239 732                 | 250 292 |
+| Quatre visites       | 22 (22 à 23)           | 20,5 (20 à 21) | 23 (23 à 24)           | 21,5 (21 à 23) | 153 796                 | 161 890 |
+| Deux visites         | 22,5 (22 à 23)         | 21,5 (21 à 22) | 24 (23 à 25)           | 22,5 (22 à 23) | 53 060                  | 63 429  |
+| Ne pille jamais      | 4 mondes sur 8, dès 25 | 24 (21 à 27)   | 2 mondes sur 8, dès 26 | 25 ; 7 sur 8   | 148 929                 | 161 826 |
+
+| Jour                             | 10  | 12  | 15  | 20  | 25  | 27  |
+| -------------------------------- | --- | --- | --- | --- | --- | --- |
+| Aide (%) et dons par jour, avant | 33  | 34  | 35  | 38  | 39  | 40  |
+| Aide (%) et dons par jour, après | 22  | 24  | 26  | 26  | 28  | 28  |
+
+**D'où vient l'écart.** Deux essais sur les mêmes quarante saisons :
+
+- les deux recherches, Jonctions gardées : 23, 23, 22, 22 et 26,5, comme avant ;
+- les Jonctions remplacées par un douzième bâtiment sans effet, au même prix et à la même place : 24, 24, 23, 24 et 27.
+
+C'est le bâtiment en moins qui avance la fin de saison, pas les recherches.
+
+**Contrôles rouges, laissés tels quels.** Aucun seuil n'a bougé.
+
+- `packages/bots/src/human.test.ts` : le présent a tout au jour 21 (attendu 22 à 24) ; celui qui ne pille jamais au jour 23
+  (attendu 25 au plus tôt) ; le grand pilleur sort des eaux au jour 22 (attendu 23 à 25).
+- `pnpm test:mondes` : 30 réussis sur 30 avant, 17 sur 30 après. Le présent finit trop tôt dans les mondes 22, 66, 77 et 88 ;
+  le grand pilleur dans les mondes 11, 22, 33, 44, 66, 77 et 88 ; celui qui ne pille jamais a tout au jour 23 au plus tôt
+  (attendu 25) ; la part du héros du présent est à 4,7 % (attendu 5 % au moins).
+
+**Suite.** À remesurer avec le Spliceosome, qui rend un douzième bâtiment. Les deux branches partent en ligne ensemble.
+
+**Pas mesuré** : de vrais joueurs ; une partie en cours qui reçoit le remboursement.
+
+## 2026-12-25 — Le Spliceosome, à la place des Jonctions (ADR 0197)
+
+**Intention.** Faire servir les anciennes cellules filles, et rendre le douzième bâtiment que la fin de saison a perdu avec les
+Jonctions. Le propriétaire : « 37. Remplacer les Jonctions par le Spliceosome ? Oui mais qui arrive au bon moment. »
+
+**Changement.** Un organite de plus, aux prix et durées du Réticulum, ouvert à la fin de la première recherche de cellules filles.
+Demandé au niveau 12 par leur niveau 4, au niveau 20 par la sortie des eaux. Une étape de transformation : 90 % du prix et 300 % de
+la durée d'une naissance de la cellule visée. Moitié du prix rendue après la minute. Aucun autre chiffre n'a bougé.
+
+**Mesure avant et après.** Quarante saisons : cinq rythmes, huit mondes. Médiane, puis la plus tôt et la plus tard. « Avant » : sans
+Jonctions ni Spliceosome.
+
+| Rythme               | Tout au rang 20, avant | bâti, pas utilisé | bâti et utilisé  | Sortie des eaux, avant | après          | Puissance finale, avant | après   |
+| -------------------- | ---------------------- | ----------------- | ---------------- | ---------------------- | -------------- | ----------------------- | ------- |
+| Dix visites par jour | 21,5 (20 à 22)         | 23,5 (22 à 24)    | 22 (21 à 24)     | 22,5 (21 à 23)         | 23 (22 à 25)   | 201 907                 | 205 269 |
+| Grand pilleur        | 20,5 (19 à 22)         | 23 (21 à 25)      | 22 (21 à 23)     | 22 (20 à 23)           | 23 (23 à 24)   | 250 292                 | 255 456 |
+| Quatre visites       | 20,5 (20 à 21)         | 22 (22 à 24)      | 23 (21 à 23)     | 21,5 (21 à 23)         | 24 (23 à 24)   | 161 890                 | 162 687 |
+| Deux visites         | 21,5 (21 à 22)         | 23,5 (23 à 24)    | 23,5 (23 à 24)   | 22,5 (22 à 23)         | 25 (24 à 25)   | 63 429                  | 71 299  |
+| Ne pille jamais      | 24 (21 à 27)           | 27 (24 au mieux)  | 27 (23 au mieux) | 25 ; 7 sur 8           | 3 mondes sur 8 | 161 826                 | 150 591 |
+
+| Usage par saison, médiane           | Dix visites | Grand pilleur | Quatre visites | Deux visites | Ne pille jamais |
+| ----------------------------------- | ----------- | ------------- | -------------- | ------------ | --------------- |
+| Lots                                | 115         | 86            | 61,5           | 9            | 151             |
+| Cellules transformées               | 1 963       | 1 784         | 1 580          | 449          | 1 837           |
+| dont de plusieurs niveaux d'un coup | 79          | 0             | 247            | 90           | 264             |
+| Bâti au jour                        | 1           | 1             | 2              | 4            | 1               |
+
+Seize autres mondes : le présent finit au jour 21 dans 2 sur 16, qui ne pille jamais avant le jour 25 dans 2 sur 16.
+
+**Réglages essayés, pas gardés.** Prix entier : présent 22, qui ne pille jamais au jour 24 au plus tôt, héros 4,83 %. Bâtiment à 10 % de
+vitesse par niveau : présent 23 (22 à 24), mais quatre visites au jour 24 dans deux mondes, héros 4,82 %. Quatre fois plus long : jour 21
+au plus tôt, héros 4,85 %. Bâtiment 25 % plus cher : présent 22,5 (21 à 24), héros 4,86 %. Aucun ne rend tout vert.
+
+**Contrôles rouges, laissés tels quels.** Seize avant, quatre après. Aucun seuil n'a bougé.
+
+- `packages/bots/src/tournoi.test.ts` : le présent bat 100 % des organismes simulés (attendu 60 à 90 %). **Il était vert avant.**
+- `pnpm test:mondes`, 27 réussis sur 30 : le présent du monde 77 au jour 21 (attendu 22) ; qui ne pille jamais au jour 23 dans deux
+  mondes (attendu 25) ; la part du héros du présent à 4,79 % (attendu 5 %).
+
+**Suite.** Quatre décisions du propriétaire, listées dans l'ADR 0197.
+
+**Pas mesuré** : de vrais joueurs ; un joueur qui s'abrite avant une attaque ; un joueur qui transforme ses Porteuses.
+
+## 2026-12-25 — Le Spliceosome équilibré : les quatre contrôles rouges (ADR 0197)
+
+**Intention.** Avec le Spliceosome, le joueur présent a encore tout au rang 20 vers le jour 23, dans chaque monde (« Garde le jour 23 ») ;
+qui ne pille jamais, pas avant le jour 25 ; le héros pèse 5 % ou plus dans la force d'une unité ; les organismes simulés du tournoi sont des
+adversaires honnêtes. Aucun seuil ne bouge.
+
+**Cause.** Transformer prend des protéines aux recherches. Chez le présent, 183 niveaux de recherche au jour 20 au lieu de 196 quand le
+bâtiment ne sert pas. Le sucre et les briques qu'elles auraient coûtés vont aux bâtiments. C'est l'inverse exact de la cause du 23/12 : un
+joueur riche en protéines finit tard, un joueur qui en manque finit tôt. L'armée, elle, grandit : l'unité du héros est arrêtée par son
+plafond, et les simulés avaient encore des Chasseuses.
+
+**Changement.** Quatre idées, chacune dans son commit :
+
+| Donnée                                    | Avant                  | Après                  |
+| ----------------------------------------- | ---------------------- | ---------------------- |
+| `predators.levels`, protéines             | 60, 175, 440           | 72, 210, 528           |
+| `TOURNAMENT.hero.maxApexPercent`          | 40                     | 50                     |
+| `TOURNAMENT.simulated.troop`              | Chasseuse              | Euryptéride            |
+| `ranking.median.troops`, jours 21, 25, 27 | 14 000, 15 000, 16 000 | 16 800, 18 000, 19 200 |
+
+`simulated.armyPercent` (400) et `unitPercent` (25) ne bougent pas.
+
+**Un rouge venu de mes propres réglages.** Avec 20 % de protéines en plus, le présent du monde du test devenait premier du classement
+quatre jours, pour trois au plus (deux avant). L'outil de mesure ne suivait pas ce contrôle ; c'est `human.test.ts` qui l'a vu. Son armée
+grandit, celle des simulés du classement non : même cause, et même remède que l'ADR 0145. Quatre empreintes de `births.test.ts` ont été
+refaites : le rang écrit dans un message de ligue passe de 396 à 399, de 421 à 422 (deux fois) et de 400 à 402. La ligue, les gains et la sauvegarde sont les mêmes.
+
+**Mesure avant et après** : les tableaux de l'ADR 0197, « Les quatre réglages ». Tout au rang 20, monde du test puis graines 1 à 8 :
+
+| Joueur          | Borne            | Avant                                           | Après                                               |
+| --------------- | ---------------- | ----------------------------------------------- | --------------------------------------------------- |
+| Présent         | 22 à 24, un à 25 | 22 ; 23, 22, 24, 22, 22, 22, 21, 22             | 23 ; 24, 22, 24, 23, 23, 23, 23, 23                 |
+| Grand pilleur   | 21 à 24          | 23 ; 21, 22, 23, 23, 22, 22, 22, 22             | 24 ; 22, 23, 23, 23, 22, 24, 21, 23                 |
+| Quatre visites  | 19 à 23          | 22 ; 23, 22, 23, 23, 21, 23, 23, 23             | 23 ; 23, 23, 23, 23, 22, 23, 23, 23                 |
+| Ne pille jamais | 25 ou après      | 26 ; jamais, 23, jamais, 27, 23, jamais, 26, 27 | 27 ; jamais, 25, jamais, 27, 26, jamais, 27, jamais |
+
+**Écarté** (neuf mondes ; mesuré avant le quatrième réglage, donc sans le contrôle du classement ; « simulés » à part, réglés seuls) :
+
+| Piste                                               | Ce qui reste rouge                                                                                                                                  |
+| --------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Protéines des prédateurs +5 %                       | un monde sans pillage au jour 23 ; quatre visites au jour 24                                                                                        |
+| +10 %                                               | deux mondes sans pillage aux jours 23 et 24 ; un pilleur sorti au 22                                                                                |
+| +15 %                                               | un monde sans pillage au jour 24                                                                                                                    |
+| +25 %                                               | quatre visites au jour 24 dans trois mondes                                                                                                         |
+| +30 %                                               | quatre visites au jour 24 dans quatre mondes                                                                                                        |
+| Briques d'une recherche, 610                        | deux mondes sans pillage aux jours 23 et 24                                                                                                         |
+| 630                                                 | trois mondes sans pillage aux jours 23 et 24                                                                                                        |
+| Sucre d'une recherche, 430                          | deux mondes sans pillage au jour 23                                                                                                                 |
+| Sucre et briques d'une recherche, 420 et 620        | deux mondes sans pillage au jour 24                                                                                                                 |
+| Briques des rivaux, 1120 par jour                   | quatre bornes                                                                                                                                       |
+| Sucre des rivaux, 2250 par jour                     | deux mondes sans pillage au jour 23 ; un pilleur sorti au 22                                                                                        |
+| Prix des rangs 13 à 20 à 128 %                      | un monde sans pillage au jour 24                                                                                                                    |
+| Durée des rangs 13 à 20 à 127 %                     | cinq bornes                                                                                                                                         |
+| +20 % et un Spliceosome bâti un cinquième plus vite | pas essayé dans ces neuf mondes ; sur quarante autres, quatre visites en retard dans 3 au lieu de 8, mais le présent hors borne dans 4 au lieu de 1 |
+
+- **Les armées simulées du classement** à +10 % : trois jours en tête, juste la borne ; +15 % : aucun, mais un peu moins de recul ailleurs ;
+  +30 % : la meilleure lignée du présent gagne trop de duels au tournoi du monde du test.
+- **L'unité du héros à 45 %** passait aussi (5,18 %), mais à 4,81 % dans un monde. À 50 %, aucun monde sous 5,30 %.
+- **Plus de Chasseuses au lieu d'une autre cellule** : à 700 % de leur garde, le présent en bat 79 % en médiane, mais 92 % dans un monde, et
+  le grand pilleur plus de 90 % dans quatre. Avec des Euryptérides et le même 400 %, les deux restent entre 63 et 88 % partout.
+- **Faire chercher les robots avant de transformer** : pas essayé. La conduite du robot était écrite avant la première mesure ; la changer
+  pour passer mesurerait un autre joueur.
+
+**À surveiller.** Le joueur aux quatre visites touche sa borne (jour 23) dans sept mondes sur huit, et des valeurs toutes proches (70, 210 et
+520 ou 530) le font passer au jour 24 dans un ou deux mondes sur neuf. Qui ne pille jamais finit moins souvent : 24 mondes sur 40, contre 28. Hors du monde du
+test, le présent est encore premier du classement plus de trois jours dans 21 mondes sur 40 (30 avant).
+
+**Pas mesuré** : de vrais joueurs ; un joueur qui garde ses protéines pour les recherches et ne transforme presque pas ; le rythme
+« Deux visites », pas rejoué après les quatre réglages (dernière mesure, juste avant : 23,5, et sortie des eaux au jour 25).
+
+## 2026-12-25 — Les coffres gagnés avec ses amis (ADR 0205, aucun chiffre existant changé)
+
+Six chiffres nouveaux dans `FRIENDS` (`packages/data/src/friends.ts`) : `countTier: 4`, `chestsPerFriend: 1`, `paidPerSeason: 30`,
+`bonusAt: 10`, `bonusChests: 10` et `pendingInvitations: 300`.
+
+- **D'où ils viennent** : « 2 oui un ami au palier 4 compte si non non. » pour le palier ; « Chaque nouvel utilisateur donne un coffre et au
+  dizieme ya un bonus de +10 coffres offert » et « 3 oui 10 et 30. » pour les coffres (24/12/2026, ADR 0186) ; les 300 invitations en
+  attente, de la conception (7.3).
+- **Ce que cela change** : qui invite gagne jusqu'à 30 coffres de héros par saison, plus 10 une seule fois par compte. Rien aujourd'hui :
+  l'ordre qui les prend est fermé à tous jusqu'à la page des amis.
+- **Mesure avant et après** : aucune. Les robots n'invitent personne, et aucun écran ne montre encore le lien.
+
+**À surveiller** quand la page sera là : amis comptés (`friendCounted`), venus de la même adresse (`friendSameAddress`), joueurs arrivés au
+dixième (`friendTenth`) et à trente payés (`friendThirtieth`), coffres pris (`friendChestsTaken`).

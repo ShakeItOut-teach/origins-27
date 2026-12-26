@@ -75,7 +75,7 @@ const ALLIED = `
     ...{ gift: false, recommended: null, syncedAt: state.now },
     tech: {
       ...{ network: 0, reserves: 0, worksites: 0, pack: 0, looting: 0, currents: 0 },
-      ...{ membrane: 0, reinforcements: 0, sharedUpkeep: 0 },
+      ...{ membrane: 0, reinforcements: 0, sharedUpkeep: 0, donations: 0, helping: 0 },
     },
   };`;
 

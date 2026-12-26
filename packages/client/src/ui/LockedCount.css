@@ -1,0 +1,21 @@
+.locked-count {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--text-soft);
+  font-family: var(--font-number);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.locked-count .organelle-glyph {
+  width: 20px;
+  height: 20px;
+}
+
+@media (max-width: 359px) {
+  .army-level .locked-count {
+    gap: 0;
+    font-size: var(--font-size-1);
+  }
+}

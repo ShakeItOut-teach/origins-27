@@ -8,7 +8,12 @@ import { BALANCE, RETIRED_ORGANELLES } from "@o27/data";
 import { deserializeState, serializeState, summarizeAbsence } from "./index";
 import { SAVE_V27, SAVE_V27_RETIRED } from "./saves.fixture";
 import { levelCost, levelDuration, topLevel } from "./stats";
-import { withExperience, withSingleSorties, withoutCounter } from "./save-former.fixture";
+import {
+  inVersion42,
+  withExperience,
+  withSingleSorties,
+  withoutCounter,
+} from "./save-former.fixture";
 
 type Raw = Record<string, unknown> & {
   now: number;
@@ -16,6 +21,7 @@ type Raw = Record<string, unknown> & {
 };
 
 const raw = (): Raw => JSON.parse(SAVE_V27_RETIRED) as Raw;
+const JUNCTIONS = levelCost(deserializeState(SAVE_V27_RETIRED), "junctions", 1);
 
 /** La partie figée, changée par `edit` : une autre forme de la même partie de la version 27. */
 function variant(edit: (save: Raw) => void): string {
@@ -28,7 +34,7 @@ describe("l'Emballeur et l'Estomac quittent les sauvegardes (ADR 0136)", () => {
   it("une partie de la version 27 perd leurs niveaux, et retrouve ce qu'elle avait payé", () => {
     const before = raw();
     const state = deserializeState(SAVE_V27_RETIRED);
-    expect(state.version).toBe(40);
+    expect(state.version).toBe(42);
     expect(state.organelles.golgi).toBe(0);
     expect(state.organelles.lysosome).toBe(0);
     expect(state.presence?.organelles.golgi).toBe(0);
@@ -45,14 +51,16 @@ describe("l'Emballeur et l'Estomac quittent les sauvegardes (ADR 0136)", () => {
     const building = levelCost(state, "golgi", 5);
     expect(building.sugar).toBeGreaterThan(0);
     expect(state.resources).toEqual({
-      sugar: before.resources.sugar + 1_200_000_000 + 2_500_000_000 + building.sugar,
-      bricks: before.resources.bricks + 800_000_000 + 1_700_000_000 + building.bricks,
+      sugar:
+        before.resources.sugar + 1_200_000_000 + 2_500_000_000 + building.sugar + JUNCTIONS.sugar,
+      bricks:
+        before.resources.bricks + 800_000_000 + 1_700_000_000 + building.bricks + JUNCTIONS.bricks,
       proteins: before.resources.proteins,
     });
   });
 
   it("tout le reste de la partie est identique avant et après", () => {
-    const before = raw();
+    const before = JSON.parse(inVersion42(SAVE_V27_RETIRED)) as Raw;
     const written = JSON.parse(serializeState(deserializeState(SAVE_V27_RETIRED))) as Raw;
     const after = { ...written, ...withSingleSorties(written) } as Raw;
     const changed = [
@@ -147,8 +155,12 @@ describe("l'Emballeur et l'Estomac quittent les sauvegardes (ADR 0136)", () => {
     const before = raw();
     const state = deserializeState(text);
     expect(state.undo).toBeNull();
-    expect(state.resources.sugar).toBe(before.resources.sugar + 3_700_000_000 + 777_000_000);
-    expect(state.resources.bricks).toBe(before.resources.bricks + 2_500_000_000 + 555_000_000);
+    expect(state.resources.sugar).toBe(
+      before.resources.sugar + 3_700_000_000 + 777_000_000 + JUNCTIONS.sugar,
+    );
+    expect(state.resources.bricks).toBe(
+      before.resources.bricks + 2_500_000_000 + 555_000_000 + JUNCTIONS.bricks,
+    );
   });
 
   it("une fenêtre d'annulation d'autre chose reste ouverte", () => {
@@ -172,8 +184,8 @@ describe("l'Emballeur et l'Estomac quittent les sauvegardes (ADR 0136)", () => {
     expect(state.buildQueue).toEqual([
       { organelle: "receptor", toLevel: 6, paid: { sugar: 30_000, bricks: 40_000 } },
     ]);
-    expect(state.resources.sugar).toBe(before.resources.sugar + 1_500);
-    expect(state.resources.bricks).toBe(before.resources.bricks + 2_600);
+    expect(state.resources.sugar).toBe(before.resources.sugar + 1_500 + JUNCTIONS.sugar);
+    expect(state.resources.bricks).toBe(before.resources.bricks + 2_600 + JUNCTIONS.bricks);
   });
 
   it("sans rien d'autre dans la file, le chantier retiré laisse la cellule au repos", () => {
@@ -186,16 +198,20 @@ describe("l'Emballeur et l'Estomac quittent les sauvegardes (ADR 0136)", () => {
   });
 
   it("le concours de la semaine garde la progression du joueur", () => {
-    const lost = (4 + 3) * BALANCE.power.perOrganelleLevel;
-    const house = BALANCE.power.perOrganelleLevel;
+    const level = BALANCE.power.perOrganelleLevel;
+    const lost = (4 + 3) * level;
+    const [house, junctions] = [level, level];
     // Semaine 0 : le concours de la puissance, où comptent les organites.
     const power = (base: number): string =>
       variant((save) => {
         save.contest = { week: 0, base };
       });
-    expect(deserializeState(power(lost + 500)).contest).toEqual({ week: 0, base: 500 + house });
+    expect(deserializeState(power(lost + 500)).contest).toEqual({
+      week: 0,
+      base: 500 + house - junctions,
+    });
     // Une base plus basse que ce qui est retiré s'arrête à zéro.
-    expect(deserializeState(power(lost - 1)).contest).toEqual({ week: 0, base: house });
+    expect(deserializeState(power(lost - 1)).contest).toEqual({ week: 0, base: house - junctions });
     // Semaine 1 : le concours des cellules filles, que les organites ne touchent pas.
     const troops = variant((save) => {
       save.contest = { week: 1, base: 900 };

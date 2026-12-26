@@ -161,7 +161,8 @@ Un test instable est un bug : on le répare ou on le supprime, on ne le relance 
 
 ### C-13 — Une tâche, une branche, une PR, une idée
 
-Une branche courte qui part de `main` ; une PR qui fait une seule chose et se relit en dix
+Une branche courte : un changement du jeu part de `prochaine-version` et y revient, le reste
+(consignes, documents) part de `main` et y revient (ADR 0206) ; une PR qui fait une seule chose et se relit en dix
 minutes ; des commits conventionnels. Un remaniement et un changement de comportement ne
 voyagent pas dans le même commit, et en règle générale pas dans la même PR. Une seule
 exception : quand une correction touche un fichier en dette, qui n'a pas le droit de grossir,
@@ -190,6 +191,9 @@ contre son critère, et l'axe 1 sur les lignes des correctifs qui le déclenchen
 ordre, ce qu'un joueur voit d'un autre, `sw.js`) (ADR 0154) ; le code qui ne corrige aucun point est relu une fois. Si ça bloque (`pnpm check`,
 crochet, CI ou `pnpm gardien bon` rouges, panne en ligne), toute la revue est refaite
 (ADR 0154).
+
+Un point avéré de rangement interne n'empêche pas la sortie : il est noté dans une liste et corrigé
+plus tard, par lots (à l'essai, ADR 0206). Tout autre point avéré se corrige avant.
 
 Ce qui ne change que des documents depuis le dernier commit relu part sans verdict (ADR 0127) :
 des fichiers sous `docs/`, hors de `docs/regles`, `docs/adr` et `docs/identite`, et qui ne

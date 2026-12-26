@@ -24,6 +24,7 @@ export interface SettingsProps {
   readonly installer: Installer;
   readonly lang: Lang;
   readonly tier: number;
+  readonly troopRank: number;
   readonly onSwitchLang: () => void;
   readonly onWords?: () => void;
   readonly onDeleted: () => void;
@@ -34,8 +35,9 @@ interface Props extends SettingsProps {
   readonly onPanel: (panel: AccountPanel) => void;
 }
 
-function plainPanel({ panel, lang, tier }: Pick<Props, "panel" | "lang" | "tier">) {
-  if (panel === "updates") return <UpdatesPanel lang={lang} tier={tier} />;
+function plainPanel(props: Pick<Props, "panel" | "lang" | "tier" | "troopRank">) {
+  const { panel, lang, tier, troopRank } = props;
+  if (panel === "updates") return <UpdatesPanel {...{ lang, tier, troopRank }} />;
   if (panel === "sound") return <SoundPanel lang={lang} />;
   if (panel === "zoom") return <ZoomPanel lang={lang} />;
   if (panel === "legal") return <LegalPanel lang={lang} />;
@@ -43,7 +45,7 @@ function plainPanel({ panel, lang, tier }: Pick<Props, "panel" | "lang" | "tier"
 }
 
 export function SettingsTab(props: Props) {
-  const { account, community, installer, lang, tier, panel, onPanel } = props;
+  const { account, community, installer, lang, tier, troopRank, panel, onPanel } = props;
   const [busy, setBusy] = useState(false);
   const guard = useGuardViews(community);
   const { stats, cheat, decide } = guard;
@@ -75,7 +77,7 @@ export function SettingsTab(props: Props) {
       {panel === "feedback" && community !== null && (
         <FeedbackPanel community={community} lang={lang} />
       )}
-      {plainPanel({ panel, lang, tier })}
+      {plainPanel({ panel, lang, tier, troopRank })}
       <NotifyPanel shown={panel === "notify"} {...{ lang, tier, community }} />
       {panel === "stats" && stats !== null && <StatsPanel stats={stats} lang={lang} />}
       {panel === "cheat" && cheat !== null && (

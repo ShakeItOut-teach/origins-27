@@ -128,7 +128,7 @@ describe("une partie de la version 34 reçoit son Symbiosome (B-20)", () => {
   it("déjà bâti, il garde son niveau, et rien n'est rendu ni repris", () => {
     const before = JSON.parse(SAVE_V34_COMPANION) as PlayerState;
     const state = deserializeState(SAVE_V34_COMPANION);
-    expect(state.organelles).toEqual(before.organelles);
+    expect(state.organelles).toEqual({ ...before.organelles, spliceosome: 0 });
     expect(state.organelles.symbiosome).toBe(3);
     expect(state.resources).toEqual(before.resources);
     expect(state.contest).toEqual(before.contest);
@@ -170,14 +170,14 @@ describe("une partie de la version 34 reçoit son Symbiosome (B-20)", () => {
     const before = JSON.parse(SAVE_V34_SITE) as PlayerState;
     const now = before.seasonStart + SEASON_DAYS * DAY_MS;
     const state = deserializeState(JSON.stringify({ ...before, now }));
-    expect(state.organelles).toEqual(before.organelles);
+    expect(state.organelles).toEqual({ ...before.organelles, spliceosome: 0 });
     expect(state.resources).toEqual(before.resources);
   });
 
   it("une fois reçue, la partie se relit telle quelle", () => {
     for (const save of [SAVE_V34_COMPANION, SAVE_V34_TAMING, SAVE_V34_SITE]) {
       const state = deserializeState(save);
-      expect(state.version).toBe(40);
+      expect(state.version).toBe(42);
       expect(deserializeState(serializeState(state))).toEqual(state);
     }
   });

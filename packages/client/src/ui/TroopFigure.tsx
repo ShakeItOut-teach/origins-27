@@ -3,6 +3,7 @@ import { RESOURCE_IDS } from "@o27/data";
 import type { ResourceId } from "@o27/data";
 import { STAT_GLYPHS } from "../game/glyphsTroopStats";
 import type { StatGlyphName } from "../game/glyphsTroopStats";
+import { wholeLack } from "../game/missing";
 import { fillText, formatAmount, formatShort, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { Glyph } from "./Glyph";
@@ -59,13 +60,13 @@ export function TroopCost(props: {
             role="img"
             aria-label={fillText(translate(lang, "centro.voice.cost"), {
               r: translate(lang, `resource.${id}`),
-              n: formatAmount(cost[id], lang),
+              n: formatAmount(wholeLack(cost[id]), lang),
             })}
             data-testid={`${props.testId}-${id}`}
             data-missing={missing ? "" : undefined}
           >
             <ResourceIcon id={id} />
-            {formatShort(cost[id], lang)}
+            {formatShort(wholeLack(cost[id]), lang)}
           </span>
         );
       })}

@@ -1,4 +1,12 @@
-import { DAY_MS, MICRO, createPlayer, maxLevelOf, organelleGains, productionRate } from "@o27/core";
+import {
+  DAY_MS,
+  MICRO,
+  createPlayer,
+  maxLevelOf,
+  organelleGains,
+  organelleOpen,
+  productionRate,
+} from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { MAX_RELEASED_TIER, ORGANELLE_IDS, STAT_NAME_KEYS } from "@o27/data";
 import type { OrganelleId } from "@o27/data";
@@ -8,7 +16,7 @@ import type { GainLine } from "./gainLines";
 import { STAT_ICONS } from "./statFacts";
 import { setScience, translate } from "./text";
 import type { Lang } from "./text";
-import { elementTier, isOrganelleOpen } from "./unlock";
+import { elementTier } from "./unlock";
 
 const SEASON = 1_800_000_000_000;
 const NOW = SEASON + 11 * DAY_MS;
@@ -38,10 +46,6 @@ describe("ce que donne un organite, derrière son « ? »", () => {
   it("la valeur actuelle, puis celle du niveau suivant", () => {
     expect(shown(player(9, { nursery: 3 }), "nursery")).toEqual([
       "Vitesse des naissances +50 % > +75 %",
-    ]);
-    expect(shown(player(9, { junctions: 3 }), "junctions")).toEqual([
-      "Dons par jour 22 > 23",
-      "Temps gagné par l’aide d’un allié 22 % > 23 %",
     ]);
     expect(shown(player(9, { receptor: 2 }), "receptor")).toEqual([
       "Niveau des rapports d’espionnage [2] > [3]",
@@ -139,10 +143,7 @@ describe("ce que donne un organite, derrière son « ? »", () => {
   });
 
   it("en anglais aussi", () => {
-    expect(shown(player(9, { junctions: 3 }), "junctions", "en")).toEqual([
-      "Donations per day 22 > 23",
-      "Time saved by an ally’s help 22% > 23%",
-    ]);
+    expect(shown(player(9, { nursery: 3 }), "nursery", "en")).toEqual(["Birth speed +50% > +75%"]);
   });
 });
 
@@ -204,7 +205,8 @@ describe("rien de ce qui n'est pas débloqué (F-03)", () => {
   });
 
   it("au dernier palier, aucun effet du moteur n'est oublié", () => {
-    for (const id of ORGANELLE_IDS.filter((one) => isOrganelleOpen(one, MAX_RELEASED_TIER))) {
+    const whole = { tier: MAX_RELEASED_TIER, troopRank: 5 };
+    for (const id of ORGANELLE_IDS.filter((one) => organelleOpen(whole, one))) {
       const state = player(MAX_RELEASED_TIER, { [id]: 3 });
       expect(gainLines(state, id, "fr"), id).toHaveLength(organelleGains(state, id).length);
       expect(organelleGains(state, id).length, id).toBeGreaterThan(0);

@@ -22,6 +22,7 @@ export const ORGANELLE_IDS = [
   "reticulum",
   "symbiosome",
   "junctions",
+  "spliceosome",
 ] as const;
 export type OrganelleId = (typeof ORGANELLE_IDS)[number];
 
@@ -99,7 +100,6 @@ export type ZoneEventKind = (typeof ZONE_EVENT_KINDS)[number];
 export const BANNER_IDS = ["aby", "krk", "mer", "tox", "lum", "nox"] as const;
 export type BannerId = (typeof BANNER_IDS)[number];
 
-/** Les technologies d'alliance : trois directions, trois technologies chacune. */
 export const ALLIANCE_BRANCHES = ["growth", "conquest", "bulwark"] as const;
 export type AllianceBranch = (typeof ALLIANCE_BRANCHES)[number];
 export const ALLIANCE_TECH_IDS = [
@@ -112,6 +112,8 @@ export const ALLIANCE_TECH_IDS = [
   "membrane",
   "reinforcements",
   "sharedUpkeep",
+  "donations",
+  "helping",
 ] as const;
 export type AllianceTechId = (typeof ALLIANCE_TECH_IDS)[number];
 
@@ -162,6 +164,8 @@ export type BoostTarget = (typeof BOOST_TARGETS)[number];
 /** Ce qu'on peut annuler dans la minute qui suit son lancement, tout rendu (QV-12, ADR 0082). */
 export const UNDO_TARGETS = ["construction", "research", "training"] as const;
 export type UndoTarget = (typeof UNDO_TARGETS)[number];
+export const CANCEL_TARGETS = [...UNDO_TARGETS, "splicing"] as const;
+export type CancelTarget = (typeof CANCEL_TARGETS)[number];
 
 /** La recherche militaire : de petits pouvoirs pour les cellules filles, de plus en plus chers. */
 export const DRILL_IDS = ["fury", "guard", "survival", "haste"] as const;
@@ -258,6 +262,7 @@ export const ORDER_TYPES = [
   "openReward",
   "drill",
   "researchRank",
+  "transformTroop",
   "setAutoHarvest",
   "leaveWater",
   "unqueue",
@@ -275,6 +280,7 @@ export const ORDER_TYPES = [
   "assignHero",
   "starUpHero",
   "devourHero",
+  "takeFriendChests",
 ] as const;
 export type OrderType = (typeof ORDER_TYPES)[number];
 

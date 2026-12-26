@@ -3,11 +3,9 @@ import type { OrganelleId } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import {
   DAY_MS,
-  allianceHelpPercent,
   capacity,
   createPlayer,
   defensePower,
-  donationsPerDay,
   heroArmyPercent,
   maxLevelOf,
   modifierPercent,
@@ -142,20 +140,11 @@ describe("ce que donne un niveau d'un organite", () => {
     expect(ratio).toBeCloseTo(1.25, 2);
   });
 
-  it("les Jonctions : les dons par jour, et l'aide des alliés", () => {
-    const state = player({ junctions: 3 });
-    const next = player({ junctions: 4 });
-    expect(steps(state, "junctions")).toEqual({
-      donations: [donationsPerDay(state), donationsPerDay(next)],
-      help: [allianceHelpPercent(state), allianceHelpPercent(next)],
-    });
-  });
-
   it("à bâtir : ce que donnera le premier niveau, et rien de ce qu'il ne change pas", () => {
     expect(steps(player({ ribosome: 0 }), "ribosome")["production:bricks"]?.[0]).toBe(0);
     expect(organelleGains(player({ nursery: 0 }), "nursery")).toEqual([]);
     expect(organelleGains(player({ reticulum: 0 }), "reticulum")).toEqual([]);
-    expect(organelleGains(player({ junctions: 0 }), "junctions")).toEqual([]);
+    expect(organelleGains(player({ junctions: 3 }), "junctions")).toEqual([]);
     expect(steps(player({ plasmid: 0 }), "plasmid")).toEqual({ evolutionLevel: [0, 1] });
   });
 

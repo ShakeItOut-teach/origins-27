@@ -1,6 +1,6 @@
 import { MICRO, createPlayer, maxTrainable, partyOf } from "@o27/core";
 import type { Party, PlayerState } from "@o27/core";
-import type { Order } from "@o27/data";
+import type { Order, OrganelleId } from "@o27/data";
 import type * as React from "react";
 import { isValidElement } from "react";
 import type { ReactElement, ReactNode } from "react";
@@ -12,12 +12,14 @@ import type { Asked } from "../game/centrosomeView";
 import { countGesturesOn, pendingGestures } from "../game/gestures";
 import { shortfalls } from "../game/missing";
 import type * as Missing from "../game/missing";
+import { LAST_SPLICE_KEY } from "../game/spliceMemory";
 import { ArmyPicker } from "./ArmyPicker";
 import { BirthList, BirthQueue } from "./BirthQueue";
 import { CentrosomePanel } from "./CentrosomePanel";
 import { ClosedPath } from "./ClosedPath";
 import { heldLegend } from "./legend.fixture";
 import { LevelPick } from "./LevelPick";
+import { LotQueue } from "./LotQueue";
 import { TroopRefusal } from "./TroopRefusal";
 import { TroopSlider } from "./TroopSlider";
 import { TroopStage } from "./TroopStage";
@@ -85,7 +87,7 @@ interface Anything {
   readonly "aria-pressed"?: boolean;
   readonly onClick?: () => void;
 }
-const stateless = [ArmyPicker, LevelPick] as readonly unknown[];
+const stateless = [ArmyPicker, LevelPick, LotQueue] as readonly unknown[];
 
 function walk(node: unknown, found: ReactElement<Anything>[] = []): ReactElement<Anything>[] {
   if (Array.isArray(node)) node.forEach((child) => walk(child, found));
@@ -114,7 +116,9 @@ function memory(kept?: string) {
   };
 }
 
-function screen(opened: PlayerState, legend = heldLegend(false)) {
+type Way = (id: OrganelleId) => void;
+
+function screen(opened: PlayerState, legend = heldLegend(false), onOpen: Way = nothing) {
   const sent: Order[] = [];
   const field = { focus: vi.fn(), select: vi.fn() };
   const onOrder = (order: Order): void => void sent.push(order);
@@ -124,7 +128,7 @@ function screen(opened: PlayerState, legend = heldLegend(false)) {
       CentrosomePanel({
         ...{ state, lang: "fr" as const, onOrder, notes: null },
         onResearch: nothing,
-        ...{ onOpen: nothing, onGo: nothing, children: null },
+        ...{ onOpen, onGo: nothing, children: null },
         legend,
       }),
     );
@@ -147,6 +151,20 @@ beforeEach(() => {
 afterEach(() => {
   countGesturesOn(null);
   vi.unstubAllGlobals();
+});
+
+it("Transformer ouvre le Spliceosome sur la troupe choisie", () => {
+  const device = memory();
+  vi.stubGlobal("window", { localStorage: device });
+  const onOpen = vi.fn();
+  const { tree } = screen(player({ armored: 3 }), heldLegend(false), onOpen).render();
+  const stage = tree.find((node) => node.type === TroopStage)?.props as unknown as Parameters<
+    typeof TroopStage
+  >[0];
+  stage.onSplice?.("armored");
+  expect(device.items.get(LAST_SPLICE_KEY)).toBe('"armored"');
+  expect(onOpen).toHaveBeenCalledExactlyOnceWith("spliceosome");
+  expect(pendingGestures(shelf)).toEqual({ spliceFromNursery: 1 });
 });
 
 describe("la dernière cellule fille qu'on a fait naître", () => {

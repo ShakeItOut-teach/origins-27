@@ -364,4 +364,35 @@ describe("« Refaire » quand des marches sont en cours (ADR 0161)", () => {
     const dead = { ...troopPlayer(), troops: partyOf({ hunter: 2, armored: 2 }) };
     expect(story(dead, again(0))).toContain(translate("fr", "again.noTroops"));
   });
+
+  it("les cellules demandées se transforment : le refus parle de transformation, pas de route", () => {
+    const { now } = troopPlayer();
+    const price = { sugar: 1, bricks: 1, proteins: 1 };
+    const lot = {
+      troop: "hunter",
+      into: "toxic",
+      count: 60,
+      remaining: 60,
+      at: now,
+      price,
+    } as const;
+    const troops = partyOf({ armored: 60, swift: 60 });
+    const locked = troopPlayer({ troops, splicing: { nextAt: now + 60_000, lots: [lot] } });
+    expect(story(locked, again(0))).toContain(translate("fr", "again.cellsSplicing"));
+  });
+
+  it("une partie en route, une partie en transformation : le refus dit les deux", () => {
+    const { now } = troopPlayer();
+    const price = { sugar: 1, bricks: 1, proteins: 1 };
+    const pair = { troop: "hunter", into: "toxic" } as const;
+    const lot = { ...pair, count: 2, remaining: 2, at: now, price };
+    const chase = (hunter: number): PlayerState => {
+      const troops = partyOf({ hunter, armored: 2 });
+      const order: Order = { type: "sendHunt", prey: at(PREYS, 0), party: troops };
+      const splicing = { nextAt: now + 60_000, lots: [lot] };
+      return { ...sent(troopPlayer({ troops }), order), splicing };
+    };
+    expect(story(chase(1), again(0))).toContain(translate("fr", "again.cellsBoth"));
+    expect(story(chase(3), again(0))).toContain(translate("fr", "again.cellsOut"));
+  });
 });

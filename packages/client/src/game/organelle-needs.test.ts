@@ -64,9 +64,9 @@ describe("le refus en morceaux, chaque bâtiment un lien (ADR 0104)", () => {
       after: "",
       more: null,
     });
-    const english = missingParts("en", [{ organelle: "junctions", level: 1 }]);
+    const english = missingParts("en", [{ organelle: "reticulum", level: 1 }]);
     expect(english?.before).toBe("You are missing: ");
-    expect(english?.items[0]?.text).toBe("Junctions 1");
+    expect(english?.items[0]?.text).toBe("Reticulum 1");
   });
 
   it("ne dit rien quand rien ne manque", () => {

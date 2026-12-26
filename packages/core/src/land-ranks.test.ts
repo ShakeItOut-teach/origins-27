@@ -43,6 +43,7 @@ function apex(
   const state: PlayerState = {
     ...base,
     tier: BALANCE.apex.tier,
+    troopRank: 5,
     organelles: { ...organelles, ...levels },
     resources: { sugar: 10 ** 15, bricks: 10 ** 15, proteins: 10 ** 12 },
     apex: where === "land" ? LANDED : where === "leaving" ? LEAVING : null,

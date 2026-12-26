@@ -14,7 +14,7 @@ Date : 2026-11-23 · État : **à valider par le propriétaire**
 | 5   | Repris du brouillon      | Espèce unique et planche à partager ; Gazette ; énergie, coffres et quêtes du jour. **Les souches de départ ne sont pas reprises** |
 | 6   | Rivaux simulés           | Ils complètent le serveur jusqu'à 500 et cèdent leur place aux vrais joueurs                                                       |
 | 7   | Supabase                 | Réutiliser le projet existant ; les anciennes tables de sauvegarde sont retirées                                                   |
-| 8   | Déploiement              | Sans accord préalable, dès que toutes les vérifications passent                                                                    |
+| 8   | Déploiement              | Sans accord préalable tant que le jeu a peu de joueurs (ADR 0206), une fois la revue close et toutes les vérifications passées     |
 | 9   | Développement            | Entièrement par agents ; quatre agents spécialisés (backend, interface, équilibrage, tests)                                        |
 
 ## 2. Le pilier : la complexité progressive
@@ -141,7 +141,8 @@ Chaque nuit : robots qui jouent des saisons entières et robot qui clique au has
 - Migrations Supabase appliquées automatiquement après fusion sur `main`.
 - Commits conventionnels ; numéro de version et journal des changements générés automatiquement.
 - Après chaque déploiement : la première session est rejouée sur le site en ligne ;
-  en cas d'échec, retour automatique à la version précédente.
+  en cas d'échec, retour automatique à la version précédente. À construire (B-27, R-16) : d'ici là,
+  un agent rejoue la session et revient en arrière à la main.
 
 ## 8. Conséquences à connaître avant de valider
 

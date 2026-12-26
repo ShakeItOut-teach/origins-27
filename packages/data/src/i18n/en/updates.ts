@@ -2,6 +2,10 @@
 import type { UpdateTextKey } from "../fr/updates";
 
 export const enUpdates = {
+  "update.spliceosomeArrives":
+    "New organelle: {organelle}. You can build it once your first research into more powerful daughter cells is done, and it transforms the ones you already have.",
+  "update.alliedHelp":
+    "Your daily donations and your allies’ help grow with the alliance research “Generous giving” and “Lively help”. Changing banners no longer needs an organelle; if you had built it, everything it cost comes back to you.",
   "update.strongerSooner":
     "{organelle}: it can be built much sooner. Your first more powerful daughter cells no longer wait for a date, only for your organelles, your resources and the time of their research.",
   "update.bigTroop":
@@ -95,8 +99,6 @@ export const enUpdates = {
     "New organelle: {organelle}. The higher its level, the cheaper a mutation.",
   "update.reticulumArrives":
     "New organelle: {organelle}. It gives access to more powerful daughter cells, and each level speeds up research.",
-  "update.junctionsArrives":
-    "New organelle: {organelle}, to change banners and get more help from your allies.",
   "update.missingPath":
     "When you lack an organelle, the screen says which one; tap its name to go there.",
   "update.birthUpkeep":

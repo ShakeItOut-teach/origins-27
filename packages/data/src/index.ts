@@ -63,12 +63,18 @@ export {
   FRIENDS,
   FRIEND_ARRIVALS,
   FRIEND_ARRIVAL_GESTURES,
+  FRIEND_CHEST_GESTURES,
   FRIEND_CODE_LENGTH,
   FRIEND_CODE_SIGNS,
   FriendCodeSchema,
   FriendRulesSchema,
 } from "./friends";
-export type { FriendArrival, FriendArrivalGesture, FriendRules } from "./friends";
+export type {
+  FriendArrival,
+  FriendArrivalGesture,
+  FriendChestGesture,
+  FriendRules,
+} from "./friends";
 export {
   GESTURE_KEEP_DAYS,
   GESTURE_MAX,
@@ -76,8 +82,16 @@ export {
   GestureCountSchema,
   DONATION_GESTURES,
   SORTIE_GESTURES,
+  SPLICED_CELLS_MAX,
+  SPLICING_GESTURES,
 } from "./gestures";
-export type { DonationGesture, Gesture, Gestures, SortieGesture } from "./gestures";
+export type {
+  DonationGesture,
+  Gesture,
+  Gestures,
+  SortieGesture,
+  SplicingGesture,
+} from "./gestures";
 export { SOUND_DEFAULTS, SOUND_EARLY_CUT_MS, SOUND_GESTURES } from "./sound";
 export type { SoundGesture } from "./sound";
 export { CHAT_COMFORT, MUTATION_SHARE, UNDO } from "./comfort";
@@ -106,6 +120,7 @@ export {
   HeroRulesSchema,
 } from "./heroes";
 export type { ChestRank, HeroId, HeroRarity, HeroRole, HeroSlot } from "./heroes";
+export { TROOP_NEXT } from "./splicing";
 export { PATHS, PathsSchema } from "./paths";
 export { GENE_ROWS } from "./gene-grid";
 export type { Paths } from "./paths";

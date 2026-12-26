@@ -105,7 +105,8 @@ venir qui a son propre chantier : rien à l'écran ne l'annonce ni ne lui garde 
    qu'une minute n'est pas passée et qu'aucune cellule du lot n'est née ; ces règles ne changent pas.
    Le bouton ne porte que son mot.
 6. **La file tient sur une ligne** (`ui/BirthQueue.tsx`) : les lots qui tiennent, puis « … »
-   s'il en reste, puis le temps de toute la file. Tant qu'on peut annuler, le lot qu'« Annuler » retire,
+   s'il en reste, puis le temps de toute la file. Un nombre ne s'y coupe jamais : faute de place, c'est
+   le temps qui disparaît (ADR 0197, point 18). Tant qu'on peut annuler, le lot qu'« Annuler » retire,
    le dernier, passe en premier. Un toucher la déplie à la place de la troupe, dans l'ordre des
    naissances, avec le temps et l'heure de fin de chaque lot ; vidée, elle se replie d'elle-même.
 7. **Les totaux de l'armée sont derrière le « ? »** : combien en tout, leur attaque, leur défense, ce

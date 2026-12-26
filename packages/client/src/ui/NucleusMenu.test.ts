@@ -17,8 +17,6 @@ vi.mock("../game/closeAway", () => ({ useCloseAway: () => undefined }));
 
 type Item = Pick<PopItem, "testId" | "kind" | "onClick">;
 
-const MODAL = '[aria-modal="true"]';
-
 /** Un bouton de la page, qu'on sait focaliser. */
 class Focusable {
   focused = 0;
@@ -63,8 +61,8 @@ describe("le menu du noyau", () => {
       return 0;
     });
     vi.stubGlobal("document", {
+      querySelectorAll: () => [],
       querySelector: (selector: string) => {
-        if (selector === MODAL) return null;
         asked.push(selector);
         return table;
       },
@@ -111,7 +109,8 @@ describe("le menu du noyau", () => {
     vi.stubGlobal("HTMLElement", Focusable);
     vi.stubGlobal("requestAnimationFrame", (run: () => void) => frames.push(run));
     vi.stubGlobal("document", {
-      querySelector: (selector: string) => (posed && selector !== MODAL ? table : null),
+      querySelectorAll: () => [],
+      querySelector: () => (posed ? table : null),
     });
     click(
       items(new Focusable(), () => undefined),

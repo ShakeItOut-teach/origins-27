@@ -1,13 +1,15 @@
-import { apexOffer } from "@o27/core";
+import { apexOffer, closedRanks } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import type { Order, TextKey } from "@o27/data";
 import { useId } from "react";
 import { apexPath, apexReady } from "../game/apexRace";
+import { useLevelPaths } from "../game/levelWays";
 import { fillText, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { costLineIcons } from "../game/priceIcons";
 import { legendOf } from "../game/facts";
 import { CostLine } from "./CostLine";
+import { ClosedPath } from "./ClosedPath";
 import { MissingBuildings } from "./MissingBuildings";
 import { MissingHint } from "./MissingHint";
 import { ScreenLegend } from "./ScreenLegend";
@@ -76,7 +78,10 @@ export function ApexDeparture(
 ) {
   const { state, lang, onOpenStore } = props;
   const offer = apexOffer(state);
-  const missing = apexPath(state).missing;
+  const { missing, done, total } = apexPath(state);
+  const waited = missing.length === 0 && done < total ? closedRanks(state)[0] : undefined;
+  const { go } = useLevelPaths();
+  const wayId = useId();
   const ready = apexReady(state);
   return (
     <div className="apex-departure" data-testid="apex-departure">
@@ -92,6 +97,16 @@ export function ApexDeparture(
         limit={NAMED}
         {...(props.onMoreMissing === undefined ? {} : { onMore: props.onMoreMissing })}
       />
+      {waited !== undefined && (
+        <ClosedPath
+          {...{ lang, id: wayId }}
+          level={waited}
+          now={state.now}
+          onResearch={() => {
+            go({ tab: "evolve", rubric: "troops" });
+          }}
+        />
+      )}
       <StorageHint state={state} cost={offer.cost} lang={lang} onOpenStore={onOpenStore} />
       {offer.blocked === null && <MissingHint state={state} cost={offer.cost} lang={lang} brief />}
       <CostLine

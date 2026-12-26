@@ -7,11 +7,12 @@ export function refocus(
   tries = FOCUS_TRIES,
 ): void {
   requestAnimationFrame(() => {
-    if (document.querySelector(MODAL) !== null) {
+    const found = typeof target === "string" ? document.querySelector(target) : target;
+    const windows = [...document.querySelectorAll(MODAL)];
+    if (!windows.every((modal) => modal.contains(found))) {
       refocus(target, options, tries);
       return;
     }
-    const found = typeof target === "string" ? document.querySelector(target) : target;
     if (found instanceof HTMLElement) found.focus(options);
     else if (tries > 1) refocus(target, options, tries - 1);
   });

@@ -25,6 +25,7 @@ export const OrganelleEffectSchema = z.discriminatedUnion("kind", [
    * accélère les naissances de ce pourcentage.
    */
   z.strictObject({ kind: z.literal("trainingSpeed"), percentPerLevel: positiveInt }),
+  z.strictObject({ kind: z.literal("transformSpeed"), percentPerLevel: positiveInt }),
   /** Points de défense ajoutés par niveau, contre les attaques des rivaux. */
   z.strictObject({ kind: z.literal("defense"), perLevel: positiveInt }),
   /** Un pourcentage ajouté à une statistique, par niveau (récolte, chasse…). */
@@ -46,15 +47,7 @@ export const OrganelleEffectSchema = z.discriminatedUnion("kind", [
     mutationCostPercentPerLevel: z.number().int().min(-20).max(-1),
   }),
   z.strictObject({ kind: z.literal("heroHouse"), attackPercentPerLevel: positiveInt }),
-  /**
-   * Ouvre l’alliance ; chaque niveau au-delà du premier ajoute des dons par jour, et ce
-   * pourcentage à l’aide reçue sur un chantier.
-   */
-  z.strictObject({
-    kind: z.literal("embassy"),
-    donationsPerLevel: positiveInt,
-    helpPercentPerLevel: positiveInt,
-  }),
+  z.strictObject({ kind: z.literal("none") }),
   /** Loge et forme les sondes d'espionnage ; son niveau fixe ce qu'un espionnage révèle. */
   z.strictObject({ kind: z.literal("spy"), spiesPerLevel: positiveInt }),
 ]);
@@ -62,6 +55,7 @@ export const OrganelleEffectSchema = z.discriminatedUnion("kind", [
 export const OrganelleSchema = z.strictObject({
   /** Palier à partir duquel l'organite peut être construit. */
   tier: nonNegativeInt,
+  troopRank: z.number().int().min(2).optional(),
   buildCost: CostSchema,
   buildSeconds: positiveInt,
   /** Briques demandées pour passer au niveau 2 ; grandit ensuite comme le reste. */
@@ -70,7 +64,6 @@ export const OrganelleSchema = z.strictObject({
   effect: OrganelleEffectSchema,
 });
 
-/** Les quatorze bâtiments, chacun décrit une fois. */
 export const OrganellesSchema = z.strictObject({
   mitochondrion: OrganelleSchema,
   vacuole: OrganelleSchema,
@@ -86,4 +79,5 @@ export const OrganellesSchema = z.strictObject({
   reticulum: OrganelleSchema,
   symbiosome: OrganelleSchema,
   junctions: OrganelleSchema,
+  spliceosome: OrganelleSchema,
 } satisfies Record<(typeof ORGANELLE_IDS)[number], unknown>);

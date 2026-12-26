@@ -27,6 +27,7 @@ import type {
   DuelSummary,
   FoePaths,
   GameEvent,
+  FriendChestContext,
   MoveContext,
   PlayerState,
   VersusContext,
@@ -257,7 +258,7 @@ function humanAimed(state: PlayerState, order: Order): number | null {
 }
 
 export interface OrderContext {
-  readonly context: (VersusContext & MoveContext) | undefined;
+  readonly context: (VersusContext & MoveContext & FriendChestContext) | undefined;
   /** Le joueur visé, quand l'ordre touche un autre humain. */
   readonly targetId: string | null;
 }

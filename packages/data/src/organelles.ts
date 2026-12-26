@@ -1,9 +1,3 @@
-/**
- * Les bâtiments de la cellule (sortis de balance.ts, au-dessus du plafond de lignes) : dix
- * organites d’origine et quatre venus avec l’ADR 0104 (Réticulum, Plasmide, Symbiosome,
- * Jonctions). Validés avec tout l’équilibrage par `BalanceSchema`.
- * Tout changement se note dans docs/equilibrage/journal.md, avec la mesure avant et après.
- */
 export const ORGANELLES = {
   mitochondrion: {
     tier: 1,
@@ -118,14 +112,21 @@ export const ORGANELLES = {
     maxLevel: 5,
     effect: { kind: "heroHouse", attackPercentPerLevel: 1 },
   },
-  // L’ambassade : l’alliance. Chaque niveau au-delà du premier ajoute un don par jour et
-  // allonge l’aide reçue sur un chantier.
   junctions: {
     tier: 9,
     buildCost: { sugar: 200, bricks: 480 },
     buildSeconds: 180,
     upgradeBricks: 480,
     maxLevel: 5,
-    effect: { kind: "embassy", donationsPerLevel: 1, helpPercentPerLevel: 1 },
+    effect: { kind: "none" },
+  },
+  spliceosome: {
+    tier: 4,
+    troopRank: 2,
+    buildCost: { sugar: 180, bricks: 480 },
+    buildSeconds: 150,
+    upgradeBricks: 480,
+    maxLevel: 5,
+    effect: { kind: "transformSpeed", percentPerLevel: 25 },
   },
 } as const;

@@ -9,6 +9,9 @@ un point (décision 7).
 Remplacé en partie par l'ADR 0154 (22/12/2026) : après le premier passage, la revue ne revérifie
 plus que ce qui a planté, et refait tout si ça bloque (décisions 3 et 9 ci-dessous).
 
+Remplacé en partie par l'ADR 0206 (25/12/2026), à l'essai : un point avéré de rangement interne est
+noté et ne bloque plus la clôture.
+
 Fichiers de la barrière touchés :
 
 - `.claude/agents/chef-de-projet.md` (retiré) et `.claude/agents/relecteur.md` (ajouté) ;

@@ -172,6 +172,20 @@ export interface QueuedTraining {
   readonly paid: Readonly<Record<ResourceId, number>>;
 }
 
+export interface SpliceLot {
+  readonly troop: TroopId;
+  readonly into: TroopId;
+  readonly count: number;
+  readonly remaining: number;
+  readonly at: number;
+  readonly price: Readonly<Record<ResourceId, number>>;
+}
+
+export interface Splicing {
+  readonly nextAt: number;
+  readonly lots: readonly SpliceLot[];
+}
+
 export interface Quest {
   readonly id: QuestId;
   /** Objectif et avancement : un nombre de fois, ou une quantité en millionièmes d'unité. */
@@ -273,7 +287,7 @@ export interface PlayerState {
    * `evolutions`), les espionnages dans les rapports, le héros et le niveau de la Paroi dans un
    * combat (ADR 0146). 33 : les coffres de plus déjà ouverts (champ `bonusOpened` des héros).
    */
-  readonly version: 40;
+  readonly version: 42;
   /**
    * Les autres humains de la saison. Donnée par le serveur avant chaque calcul et renvoyée à
    * l'appareil ; jamais sauvegardée dans la partie. Absente : l'océan n'a que des organismes
@@ -360,6 +374,7 @@ export interface PlayerState {
   readonly training: Training | null;
   /** Les lots de naissances qui attendent derrière celui en cours, dans l'ordre (ADR 0096). */
   readonly trainingQueue: readonly QueuedTraining[];
+  readonly splicing: Splicing | null;
   /** Quêtes du jour ; `null` tant que le joueur n'y a pas droit. */
   readonly quests: DailyQuests | null;
   /** Des cellules parties défendre un allié humain ; `null` sinon. */

@@ -154,14 +154,19 @@ function playersOf(db: DbClient, season: number, player: string): Repository {
       return data.resultat;
     },
     async commit(change) {
-      const done = await mustCall(db, "enregistrer", {
+      const written = {
         p_joueur: change.playerId,
         p_saison: season,
         p_version_attendue: change.expectedVersion,
         p_etat: JSON.parse(change.state) as unknown,
         p_ordre: change.order?.id ?? null,
         p_resultat: change.order?.outcome ?? null,
-      });
+      };
+      const { friendChests = 0 } = change;
+      const done =
+        friendChests > 0
+          ? await mustCall(db, "enregistrer_coffres_ami", { ...written, p_coffres: friendChests })
+          : await mustCall(db, "enregistrer", written);
       return done === true;
     },
   };

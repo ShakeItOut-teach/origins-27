@@ -20,6 +20,7 @@ import {
 import type { AbsenceSummary, PlayerState, Report } from "./index";
 import { firstSortie } from "./sorties";
 import { formerSave } from "./save-former.fixture";
+import { splice, splicer } from "./splicing.fixture";
 import { NOW, SEASON, banner, human } from "./versus.fixture";
 
 const HOUR = 3_600_000;
@@ -201,6 +202,15 @@ describe("le bilan d'une absence", () => {
       if (id !== "hunter") expect(summary.troops[id]).toEqual({ home: 0, away: 0, lost: 0 });
     }
     expect(worthTelling(summary)).toBe(true);
+  });
+
+  it("les cellules enfermées au Spliceosome comptent à la maison", () => {
+    for (const count of [40, 100]) {
+      const locked = splice(splicer({ hunter: 100 }), "hunter", "toxic", count);
+      expect(locked.troops.hunter).toBe(100 - count);
+      const { troops } = summarizeAbsence(locked, locked);
+      expect(troops.hunter).toEqual({ home: 100, away: 0, lost: 0 });
+    }
   });
 
   it("des pertes sans détail par type : une chasse, une attaque d'avant les rapports détaillés", () => {

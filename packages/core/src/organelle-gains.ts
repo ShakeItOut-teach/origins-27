@@ -1,13 +1,12 @@
 import { BALANCE, ORGANELLE_IDS, RESOURCE_IDS } from "@o27/data";
 import type { OrganelleId, ResourceId, StatId } from "@o27/data";
 import {
-  allianceHelpPercent,
-  donationsPerDay,
   genomeLevel,
   heroHousePercent,
   houseAttackPercent,
   mutationCostPercent,
   researchSpeedPercent,
+  transformSpeedPercent,
 } from "./buildings";
 import { crisisRate } from "./crisis";
 import { openRow } from "./gene-grid";
@@ -33,6 +32,7 @@ type GainWhat =
   | {
       readonly id:
         | "birthSpeed"
+        | "transformSpeed"
         | "defense"
         | "spyLevel"
         | "probes"
@@ -40,8 +40,6 @@ type GainWhat =
         | "evolutionLevel"
         | "researchSpeed"
         | "heroAttack"
-        | "donations"
-        | "help"
         | "nucleusCap"
         | "storageCap"
         | "nucleusBonus";
@@ -99,6 +97,8 @@ function sourcesOf(state: PlayerState, organelle: OrganelleId): readonly Source[
     }
     case "trainingSpeed":
       return [{ what: { id: "birthSpeed" }, read: (at) => trainingBonus(at) ?? 0 }];
+    case "transformSpeed":
+      return [{ what: { id: "transformSpeed" }, read: transformSpeedPercent }];
     case "defense":
       return [{ what: { id: "defense" }, read: defensePower }];
     case "spy":
@@ -120,11 +120,8 @@ function sourcesOf(state: PlayerState, organelle: OrganelleId): readonly Source[
       return [{ what: { id: "researchSpeed" }, read: researchSpeedPercent }];
     case "heroHouse":
       return [{ what: { id: "heroAttack" }, read: (at) => houseAttack(at, organelle) }];
-    case "embassy":
-      return [
-        { what: { id: "donations" }, read: donationsPerDay },
-        { what: { id: "help" }, read: allianceHelpPercent },
-      ];
+    case "none":
+      return [];
     case "command":
       return [
         { what: { id: "nucleusCap" }, read: (at) => highestLevel(at, ORDINARY) },

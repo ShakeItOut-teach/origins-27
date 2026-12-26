@@ -470,32 +470,32 @@ async function oneSize(browser, size) {
   check(now.held === null && !now.dialog, "repris au doigt, il reste pris ou ouvre une page");
   check(near("wall", open), "repris au doigt, il ne suit pas jusqu'où on le lâche");
 
-  const cut = now.organelles.junctions;
-  await hand.lift(slot("junctions"));
+  const cut = now.organelles.receptor;
+  await hand.lift(slot("receptor"));
   await hand.move(onScreen(now, { x: cut.x + 1, y: cut.y }));
   await hand.cut();
   await sleep(300);
   now = await look();
   check(
-    now.held === "slot-junctions" && near("junctions", cut),
+    now.held === "slot-receptor" && near("receptor", cut),
     "un geste repris par le navigateur perd l'organite",
   );
-  const { spot: next } = clear(now, "junctions");
-  now = await regrip("junctions", next);
+  const { spot: next } = clear(now, "receptor");
+  now = await regrip("receptor", next);
   check(
-    now.held === null && near("junctions", next),
+    now.held === null && near("receptor", next),
     "un organite coupé par le navigateur ne se reprend pas au doigt",
   );
-  await hold("junctions");
+  await hold("receptor");
   await page.press(ESCAPE);
   await sleep(200);
   check((await look()).held === null, "Échap ne le repose pas");
 
   if (wide) {
-    const { spot: last } = clear(now, "junctions");
-    now = await byMouse("junctions", last);
+    const { spot: last } = clear(now, "receptor");
+    now = await byMouse("receptor", last);
     check(now.held === null && !now.dialog, "repris à la souris, il reste pris ou ouvre une page");
-    check(near("junctions", last), "repris à la souris, il ne suit pas jusqu'où on le lâche");
+    check(near("receptor", last), "repris à la souris, il ne suit pas jusqu'où on le lâche");
   }
 
   await hold("cilia");

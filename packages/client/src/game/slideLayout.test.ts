@@ -91,7 +91,7 @@ describe("la plaque, mesurée en organites (ADR 0182)", () => {
 });
 
 describe("la disposition d'origine", () => {
-  it("celle d'avant : treize organites sur le tour de la grille, sans coin", () => {
+  it("quatorze organites sur le tour de la grille, sans coin ; le Spliceosome à gauche du Centrosome", () => {
     const spots = Object.fromEntries(
       ALL.map((id) => [id, [DEFAULT_LAYOUT[id].x * 5, DEFAULT_LAYOUT[id].y * 5]]),
     );
@@ -109,6 +109,7 @@ describe("la disposition d'origine", () => {
       ribosome: [4, 5],
       reticulum: [3, 5],
       nursery: [2, 5],
+      spliceosome: [1, 5],
     });
   });
 
