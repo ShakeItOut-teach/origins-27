@@ -21,5 +21,7 @@ export const AbsenceReadSchema = z.object({
   raidsLost: LaterCountSchema,
   escortsFought: LaterCountSchema,
   lostOther: LaterCountSchema,
-  troops: z.record(z.enum(TROOP_IDS), TallySchema).exactOptional(),
+  troops: z
+    .record(z.enum(TROOP_IDS), TallySchema.default({ home: 0, away: 0, lost: 0 }))
+    .exactOptional(),
 });

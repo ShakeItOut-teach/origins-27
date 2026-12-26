@@ -85,7 +85,7 @@ export interface Remote {
   readonly fetchState: () => Promise<{
     readonly state: PlayerState;
     /** Le bilan ; celui d'un serveur d'avant n'a pas tous les champs (règle C-16). */
-    readonly absence: AbsenceNews;
+    readonly absence: AbsenceNews | null;
     /** Absente d'un site d'essai sans serveur. */
     readonly sanction?: SanctionNoticeRead | null;
     readonly friendRaids?: FriendRaidsRead | null;
@@ -245,7 +245,7 @@ export function createStore(deps: StoreDeps): GameStore {
   let ready = remote === undefined || saved !== null;
   let lastSave = 0;
   let started = false;
-  const heard: Heard = { visits: NO_VISIT, closed: [] };
+  const heard: Heard = { visits: { ...NO_VISIT, seenAt: saved?.presence?.at ?? null }, closed: [] };
   /** La page est cachée : un départ que le réseau n'a pas porté se redit. */
   let away = false;
   /** Écart entre l'horloge du serveur et celle de l'appareil. */

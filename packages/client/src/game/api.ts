@@ -2,7 +2,7 @@
  * Dialogue avec le serveur : les appels du jeu et du compte. La session du joueur est tenue
  * par `session.ts`. Aucune bibliothèque : quelques appels HTTP suffisent.
  */
-import { deserializeState, readCrowd, summarizeAbsence, withCrowd } from "@o27/core";
+import { deserializeState, readCrowd, withCrowd } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { AbsenceReadSchema, FriendRaidsReadSchema } from "@o27/data";
 import type { Order, VisitInfo } from "@o27/data";
@@ -147,7 +147,7 @@ function readVisit(payload: unknown): Awaited<ReturnType<Remote["fetchState"]>> 
   const told = AbsenceReadSchema.safeParse(absence);
   return {
     state,
-    absence: told.success ? told.data : summarizeAbsence(state, state),
+    absence: told.success ? told.data : null,
     sanction: readSanctionNotice(payload),
     friendRaids: friendRaids === null ? null : FriendRaidsReadSchema.parse(friendRaids),
   };

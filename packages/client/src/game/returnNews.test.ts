@@ -154,6 +154,16 @@ describe("les visites", () => {
     expect(again.freshSince).toBe(9_000);
   });
 
+  it("un bilan illisible garde le repère connu et le bilan qui attendait", () => {
+    const told = heardVisit(
+      { ...NO_VISIT, seenAt: 1_000 },
+      { state, absence: summary({ since: 9_000, attacksSuffered: 1 }) },
+      true,
+    );
+    for (const tell of [true, false])
+      expect(heardVisit(told, { state, absence: null }, tell)).toEqual(told);
+  });
+
   it("un bilan qui vaut d'être raconté attend d'être vu, puis s'efface", () => {
     const told = heardVisit(NO_VISIT, { state, absence: summary({ attacksSuffered: 1 }) }, true);
     expect(told.absence?.attacksSuffered).toBe(1);

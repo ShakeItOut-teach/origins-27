@@ -86,6 +86,8 @@ pillages de la saison d'avant.
   adresse, où il apprend quelque chose. Avant de confirmer, il lit que l'ami pillé reçoit un avertissement, un seul par saison, s'il
   avait été prévenu à temps et était encore ami au combat ; « Nourrissière » pour qui pille ne donne rien.
 - `friendRaids` absent, inconnu ou abîmé : le jeu continue, sans rien montrer (C-16). `null`, une panne de la base : il garde l'avertissement déjà connu.
+- **Un bilan de retour illisible** : la partie est adoptée sans bilan, et les cartes des combats de l'absence s'ouvrent quand même. Le repère connu ne bouge pas ; sans repère, il part
+  de la dernière présence de la partie gardée sur l'appareil, sinon de l'heure reçue. Une sorte de cellule absente du bilan vaut zéro (C-16).
 
 ### Les verrous (B-29)
 

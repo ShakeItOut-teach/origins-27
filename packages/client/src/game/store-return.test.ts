@@ -232,6 +232,63 @@ describe("avec le serveur : la page cachée, puis revenue", () => {
     stop();
   });
 
+  describe("un bilan illisible ne perd pas les cartes des combats de l'absence (F-04)", () => {
+    const left = 10 * HOUR;
+    const unread = (server: ReturnType<typeof fakeServer>, saved?: PlayerState) => {
+      const remote: Remote = {
+        ...server.remote,
+        fetchState: async () => ({ ...(await server.remote.fetchState()), absence: null }),
+      };
+      const storage = memory(saved && { [SAVE_KEY]: serializeState(saved) });
+      return createStore({ clock: () => Date.now(), storage, newSeed: () => 1, remote });
+    };
+    const cards = (store: ReturnType<typeof unread>) =>
+      enqueueCombats(NO_COMBATS, store.getState().reports, store.getFreshSince()).waiting.length;
+
+    it("à l'ouverture, le repère part de la partie gardée ; au retour, il ne bouge pas", async () => {
+      const saved = stampPresence(createPlayer(99, 0, left), left);
+      const server = fakeServer({ initial: saved });
+      vi.setSystemTime(left + HOUR);
+      server.attack();
+      vi.setSystemTime(left + 2 * HOUR);
+      const store = unread(server, saved);
+      const stop = store.start();
+      expect(store.send({ type: "harvest", taps: 1 }).ok).toBe(true);
+      await vi.advanceTimersByTimeAsync(5_000);
+      expect(server.presence()).toBeGreaterThan(left + HOUR);
+      expect(store.getFreshSince()).toBe(left);
+      expect(cards(store)).toBe(1);
+      expect(store.getAbsence()).toBeNull();
+
+      store.leave();
+      await vi.advanceTimersByTimeAsync(HOUR);
+      server.attack();
+      store.back();
+      await vi.advanceTimersByTimeAsync(10);
+      expect(store.getFreshSince()).toBe(left);
+      expect(cards(store)).toBe(2);
+      expect(store.getAbsence()).toBeNull();
+      stop();
+    });
+
+    it("sans partie gardée, aucun ancien combat ne s'ouvre", async () => {
+      const server = fakeServer();
+      server.attack();
+      vi.setSystemTime(left + HOUR);
+      const store = unread(server);
+      const stop = store.start();
+      expect(store.awaitsFirstVisit()).toBe(true);
+      await vi.advanceTimersByTimeAsync(10);
+      expect(store.isReady()).toBe(true);
+      expect(store.awaitsFirstVisit()).toBe(false);
+      expect(store.getFreshSince()).toBe(left + HOUR);
+      expect(store.getState().reports).toHaveLength(1);
+      expect(cards(store)).toBe(0);
+      expect(store.getAbsence()).toBeNull();
+      stop();
+    });
+  });
+
   it("la page cachée prévient le serveur sans rien raconter ; revenue, l'attaque subie arrive", async () => {
     const server = fakeServer();
     const store = setup(server);
