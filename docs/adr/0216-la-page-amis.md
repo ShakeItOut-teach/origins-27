@@ -34,8 +34,10 @@ La planche disait « quand il revient jouer un autre jour ». C'est périmé : l
 
 ### La page
 
-3. **Dix places, puis trente.** Une place se remplit d'un ami invité par le lien : son portrait s'il compte, le même en retrait s'il ne compte pas encore. Une fois les
-   coffres du dixième pris, la page montre les dix places suivantes, et le compteur passe de « 10/10 » à « 10/30 ». Une fois le bonus gagné, une place montre un ami compté
+3. **Dix places, puis trente.** Une place se remplit d'un ami invité par le lien : son portrait s'il compte, le même en retrait s'il ne compte pas encore.
+   Jusqu'au dixième ami compté, la page compte sur dix, toutes saisons confondues, comme le bonus (ADR 0205) : une place peut montrer un ami compté la saison d'avant. Elle
+   passe à trente quand les coffres du dixième sont pris, ou dès qu'un onzième ami compte. Elle ne compte alors que les amis payés cette saison : si les dix le sont,
+   « 10/10 » devient « 10/30 » et les dix places suivantes se montrent ; si un seul l'est, « 10/10 » devient « 1/30 ». À partir de là, une place montre un ami compté
    cette saison, jamais celui de la saison d'avant : la base le dit pour chaque ami. Une place gagnée par quelqu'un qui a supprimé son compte, ou qui n'est
    plus un ami, reste remplie, sans portrait : rien n'est repris.
 4. **Un seul bouton « Prendre »** prend tout ce qui attend, avec le point jaune. Il est posé sur la dernière place gagnée. **Choix de Claude, à confirmer** : la planche en montrait un par coffre,
@@ -50,7 +52,8 @@ La planche disait « quand il revient jouer un autre jour ». C'est périmé : l
    part, qui ne partage rien avec l'écrivain, le relit dans les essais, portrait compris.
 8. _**Vos amis**_ est une vue de la même fiche, avec « Retour » : le compte sur trente, les nouvelles neuves et les cinq dernières déjà vues, puis chaque ami, avec « Vous a invité » pour celui qui l'a fait et
    « Pas encore compté » pour un invité qui commence. La base dit qui a invité (`hote`, `lire_amis`), l'appareil ne le déduit pas : un ami dont l'invitation a été effacée n'est ni l'un ni
-   l'autre, et sa ligne montre sa zone. **Le dessin de cette vue n'a pas été montré au propriétaire : choix de Claude, à confirmer.**
+   l'autre, et sa ligne montre sa zone, si l'océan est ouvert à qui regarde (`worldMap`, F-03) et si l'ami est dans le même océan, avec une vitrine cette saison ; sinon, elle
+   ne montre que son portrait et son nom. **Le dessin de cette vue n'a pas été montré au propriétaire : choix de Claude, à confirmer.**
 9. **Le point jaune du dehors** (l'icône « Ma partie », puis l'onglet) ne s'allume que pour des coffres. Une nouvelle ne met que la pastille corail, avec son nombre, sur
    _Vos amis_, dite à voix haute, et s'éteint dès que la vue s'ouvre. **Choix de Claude, à confirmer** : une nouvelle se lit, elle ne se prend pas.
 10. **« Ne plus être amis »** est sur la fiche d'un ami, ouverte depuis la page ou depuis la fenêtre de l'ami pillé (ADR 0211), en deux temps, avec ce qui est perdu (F-13). Le bouton
@@ -113,8 +116,11 @@ La planche disait « quand il revient jouer un autre jour ». C'est périmé : l
 **Le SQL n'a pas tourné sur le poste qui l'a écrit**, faute de base : la CI est la première à le jouer.
 
 **Avant et après** (C-16) : la migration passe d'abord. Un serveur d'avant lit la page sans les champs nouveaux ; un site d'avant ignore `friendChests` et n'a pas d'onglet ; devant une partie
-en version 44, il voit qu'il est trop ancien, s'arrête et propose de recharger. Un site neuf devant un serveur d'avant, ce qui n'arrive qu'après un retour arrière du serveur seul : le point du
-dehors manque (`friendChests` absent de `/etat`), la page montre les coffres gagnés, et « Prendre » est refusé sans effet ; rien n'est perdu.
+en version 44, il voit qu'il est trop ancien, s'arrête et propose de recharger. Un site neuf devant un serveur d'avant n'arrive qu'après un retour arrière du serveur seul. Ce
+serveur refuse une partie en version 44 au lieu d'en effacer quelque chose sans rien dire (B-20, comme l'ADR 0063) : toute partie que le serveur neuf a déjà réécrite, par une
+visite, un ordre ou un combat, ne s'ouvre plus, ni le jeu ni la page Amis, jusqu'à ce qu'un serveur qui lit la version 44 soit remis en ligne. La base la garde telle quelle :
+rien n'est perdu. Une partie restée en version 43 s'ouvre : le point du dehors manque (`friendChests` absent de `/etat`), la page montre les coffres gagnés, et « Prendre » est
+refusé sans effet.
 
 **Poids** : la page, le QR code, la fiche et leurs textes se chargent à la demande. Au premier chargement n'entrent que la lecture de `?ami=` et de `friendChests`, l'onglet et l'envoi de l'ordre.
 
