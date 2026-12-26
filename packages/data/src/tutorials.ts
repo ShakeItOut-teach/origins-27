@@ -82,6 +82,8 @@ export const TUTORIAL_MARKS = [
   "crisis",
   "alerts",
   "heroOpen",
+  "accountOpen",
+  "friendsTab",
 ] as const;
 export type TutorialMark = (typeof TUTORIAL_MARKS)[number];
 
@@ -179,6 +181,7 @@ export const TUTORIALS: readonly Tutorial[] = z.array(TutorialSchema).parse([
   // Monter un héros et dévorer s'ouvrent avec les troupes (ADR 0135, 0139) : la fiche d'un héros.
   { id: "HeroGrowth", ui: ["heroGrowth"], steps: [at("heroTeam")] },
   { id: "AutoHarvest", ui: ["autoHarvest"], steps: [at("map"), touch("autoHarvest", "cutBack")] },
+  { id: "Friends", ui: ["friends"], steps: [touch("friendsTab", "accountOpen")] },
   {
     id: "RankTwo",
     ui: ["rank2Troops"],

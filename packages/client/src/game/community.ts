@@ -5,7 +5,7 @@
  */
 import { parseBattle } from "@o27/core";
 import type { Battle, DuelSummary, MuseumPlate } from "@o27/core";
-import type { Feedback } from "@o27/data";
+import type { Feedback, FriendsRequest } from "@o27/data";
 import { readAlliances } from "./alliance-stats";
 import { askChat } from "./chat";
 import type { ChatRequest, ChatResult } from "./chat";
@@ -309,6 +309,7 @@ export interface Community {
   readonly mutationShares: () => Promise<MutationShares>;
   /** Les notifications sur le téléphone de cet appareil (QV-20) : lire, s'abonner, se désabonner. */
   readonly notify: NotifyServer;
+  readonly friends: (request: FriendsRequest) => Promise<Response>;
 }
 
 function shares(value: unknown): Share[] {
@@ -381,6 +382,7 @@ export function createCommunity(
   forget: () => void,
 ): Community {
   return {
+    friends: (request) => call("amis", request),
     async sendFeedback(feedback) {
       try {
         const response = await call("avis", feedback);

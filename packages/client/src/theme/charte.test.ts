@@ -109,7 +109,7 @@ describe("la charte dans le code du client (docs/identite/charte.md, partie 13)"
   });
 
   it("G-05 : la fiche d'un joueur et le classement ont les tailles écrites pour un portrait", () => {
-    const sizes = ["ui/PlayerSheet.css", "ui/RankingSheet.css"].map(
+    const sizes = ["ui/PlayerCard.css", "ui/RankingSheet.css"].map(
       (path) => /-face \{\s*width: (\d+px);\s*height: \1;/.exec(sheet(path))?.[1],
     );
     expect(sizes).toEqual(["140px", "40px"]);

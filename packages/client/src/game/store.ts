@@ -76,6 +76,8 @@ export interface GameStore {
   readonly getRaiding: () => readonly number[];
   readonly getRaider: () => RaidingFriendRead | null;
   readonly closeRaider: (id: number, understood: boolean) => void;
+  readonly getFriendChests: () => number;
+  readonly takeFriendChests: () => Promise<boolean>;
 }
 
 export type SendOrder = (order: Order, onlyIfPreviousAccepted?: boolean) => OrderResult;
@@ -89,6 +91,7 @@ export interface Remote {
     /** Absente d'un site d'essai sans serveur. */
     readonly sanction?: SanctionNoticeRead | null;
     readonly friendRaids?: FriendRaidsRead | null;
+    readonly friendChests?: number;
   }>;
   readonly sendOrder: (orderId: string, order: Order) => Promise<OrderReply>;
   readonly raiderSeen?: (id: number) => void;
@@ -117,13 +120,21 @@ function loadSaved(deps: StoreDeps): PlayerState | null {
 
 interface Heard {
   visits: Visits;
+  takes: number;
   readonly closed: number[];
 }
+
+const nothingHeard = (seenAt: number | null): Heard => ({
+  visits: { ...NO_VISIT, seenAt },
+  takes: 0,
+  closed: [],
+});
 
 /** Ce que l'écran lit des visites, et le bilan vu qui s'efface. */
 function visitReaders(
   heard: Heard,
   remote: Remote | undefined,
+  orders: OrderQueue | null,
   notify: () => void,
 ): Pick<
   GameStore,
@@ -135,6 +146,8 @@ function visitReaders(
   | "getFreshSince"
   | "awaitsFirstVisit"
   | "dismissAbsence"
+  | "getFriendChests"
+  | "takeFriendChests"
 > {
   const write = (visits: Visits): void => {
     heard.visits = visits;
@@ -154,6 +167,12 @@ function visitReaders(
       heard.closed.push(id);
       write(raiderClosed(heard.visits, id));
       if (understood) remote?.raiderSeen?.(id);
+    },
+    getFriendChests: () => heard.visits.friendChests,
+    takeFriendChests() {
+      heard.takes += 1;
+      write({ ...heard.visits, friendChests: 0 });
+      return orders?.ask({ type: "takeFriendChests" }) ?? Promise.resolve(false);
     },
   };
 }
@@ -181,8 +200,10 @@ function visitAsked(
   heard: Heard,
 ): (reply: Awaited<ReturnType<Remote["fetchState"]>>, tell: boolean) => void {
   const before = heard.closed.length;
+  const { takes } = heard;
   return (reply, tell) => {
-    heard.visits = heardVisit(heard.visits, reply, tell, heard.closed.slice(before));
+    const told = takes === heard.takes ? reply : { ...reply, friendChests: 0 };
+    heard.visits = heardVisit(heard.visits, told, tell, heard.closed.slice(before));
   };
 }
 
@@ -245,7 +266,7 @@ export function createStore(deps: StoreDeps): GameStore {
   let ready = remote === undefined || saved !== null;
   let lastSave = 0;
   let started = false;
-  const heard: Heard = { visits: { ...NO_VISIT, seenAt: saved?.presence?.at ?? null }, closed: [] };
+  const heard = nothingHeard(saved?.presence?.at ?? null);
   /** La page est cachée : un départ que le réseau n'a pas porté se redit. */
   let away = false;
   /** Écart entre l'horloge du serveur et celle de l'appareil. */
@@ -323,7 +344,7 @@ export function createStore(deps: StoreDeps): GameStore {
 
   return {
     getState: () => state,
-    ...visitReaders(heard, remote, notify),
+    ...visitReaders(heard, remote, orders, notify),
     isReady: () => ready,
     ...hearing(listeners, eventListeners, orders),
     send(order, onlyIfPreviousAccepted) {

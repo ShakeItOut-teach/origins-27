@@ -7,6 +7,7 @@
     ".": "./src/index.ts",
     "./arrival-film": "./src/arrival-film.ts",
     "./centrosome": "./src/centrosome-page.ts",
+    "./friends-page": "./src/friends-page.ts",
     "./guard": "./src/guard.ts",
     "./legal": "./src/i18n/legal.ts",
     "./updates": "./src/updates.ts"

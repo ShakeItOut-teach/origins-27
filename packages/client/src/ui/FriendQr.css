@@ -1,0 +1,32 @@
+.friend-qr {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+}
+
+.friend-qr-paper {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(100%, 100dvh - 280px);
+  border-radius: var(--radius);
+  background: var(--white);
+  color: var(--on-light);
+}
+
+.friend-qr-paper canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.friend-qr-face {
+  position: absolute;
+  aspect-ratio: 1;
+}
+
+.friend-qr p {
+  margin: 0;
+  color: var(--text-soft);
+  font-size: var(--font-size-3);
+}

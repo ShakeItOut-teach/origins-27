@@ -5,6 +5,7 @@ export const enAccount = {
   "account.title": "My game",
   "account.open": "My game",
   "account.profile": "Profile",
+  "account.friends": "Friends",
   "account.settings": "Settings",
   "account.keep": "Give your email to find your game on another device.",
   "account.email": "Your email",

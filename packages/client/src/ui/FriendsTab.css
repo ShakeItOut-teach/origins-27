@@ -1,0 +1,61 @@
+.friends {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.friends-told {
+  display: grid;
+  gap: var(--space-4);
+  color: var(--text-soft);
+}
+
+.friends-told p,
+.friends-stored {
+  margin: 0;
+}
+
+.friends-stored {
+  color: var(--text-soft);
+  font-size: var(--font-size-3);
+}
+
+.friends-all {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-self: start;
+  gap: var(--space-2);
+  margin-left: calc(-1 * var(--space-2));
+  padding-right: var(--space-5);
+}
+
+.friends-all .wait-dot.on-page {
+  top: calc(50% - 4px);
+  right: 0;
+}
+
+.friends-back {
+  display: flex;
+  align-items: center;
+  justify-self: start;
+  gap: var(--space-1);
+  margin-left: calc(-1 * var(--space-3) - var(--space-1));
+  text-decoration: none;
+}
+
+.friends-name {
+  margin: 0;
+  font-size: var(--font-size-5);
+  text-align: center;
+}
+
+@media (max-width: 359px) {
+  .friends {
+    gap: var(--space-2);
+    margin-bottom: calc(-1 * var(--space-2));
+  }
+
+  .friends-all {
+    margin-top: calc(-1 * var(--space-2));
+  }
+}

@@ -116,6 +116,9 @@ export const enTutorials = {
   "tuto.Genes.goal": "Open your genes.",
   "tuto.Genes.know":
     "One column per family. {lineageGenes} genes of one family, one per row: a lineage, and its advantage.",
+  "tuto.Friends.title": "Your friends",
+  "tuto.Friends.goal": "Open the Friends tab.",
+  "tuto.Friends.know": "Share your link: each friend it brings earns you a hero chest.",
   "tuto.RankTwo.title": "Daughter cells, level 2",
   "tuto.RankTwo.goal": "Research daughter cell level 2.",
   "tuto.RankTwo.know":

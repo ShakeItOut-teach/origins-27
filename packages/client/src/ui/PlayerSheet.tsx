@@ -1,83 +1,65 @@
 import { humansBySlot } from "@o27/core";
 import type { PlayerState } from "@o27/core";
-import { zoneNameKey } from "@o27/data";
-import type { TextKey } from "@o27/data";
+import { useState } from "react";
+import { endFriendship } from "../game/friendsBook";
+import type { AskFriends } from "../game/friendsBook";
 import { noteGesture } from "../game/gestures";
 import { requestMapFocus } from "../game/mapFocus";
 import { PageFrame } from "../game/pageFrame";
-import { figureLabel } from "../game/portrait-stats";
 import { UNKNOWN, playerFacts } from "../game/playerFacts";
-import type { PlayerFacts } from "../game/playerFacts";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
-import { PlayerFace } from "./PlayerFace";
+import { EndFriendship } from "./EndFriendship";
+import { PlayerCard } from "./PlayerCard";
 import { SheetFrame } from "./SheetFrame";
-import "./PlayerSheet.css";
+
+export interface MetFriend {
+  readonly id: number;
+  readonly ask: AskFriends;
+}
 
 interface Props {
   readonly state: PlayerState;
   readonly lang: Lang;
   readonly slot: number;
   readonly toldName?: string;
+  readonly friend?: MetFriend | undefined;
   readonly onClose: () => void;
 }
 
-function Told({ lang, facts }: Pick<Props, "lang"> & { readonly facts: PlayerFacts }) {
-  const { human, place, banner } = facts;
-  if (!human && place === null && banner === null) return null;
-  return (
-    <p className="player-told">
-      {human && (
-        <span className="human-tag" data-testid="player-human">
-          {translate(lang, "label.human")}
-        </span>
-      )}
-      {place !== null && (
-        <span data-testid="player-zone">{translate(lang, zoneNameKey(place.zone))}</span>
-      )}
-      {banner !== null && (
-        <span data-testid="player-banner">{translate(lang, `banner.${banner}.name`)}</span>
-      )}
-    </p>
-  );
-}
-
-export function PlayerSheet({ state, lang, slot, toldName, onClose }: Props) {
-  const t = (key: TextKey): string => translate(lang, key);
+export function PlayerSheet({ state, lang, slot, toldName, friend, onClose }: Props) {
+  const [ending, setEnding] = useState(false);
   const told = toldName !== undefined && !humansBySlot(state).has(slot);
   const facts = told ? UNKNOWN : playerFacts(state, slot);
-  const { look, place } = facts;
-  const face =
-    look.figure === null ? {} : { role: "img", "aria-label": t(figureLabel(look.figure)) };
+  const { place } = facts;
+  const name = facts.name ?? toldName ?? translate(lang, "battle.camp.unknown");
+  const onMap =
+    place === null || ending
+      ? null
+      : (): void => {
+          noteGesture("playerMap");
+          requestMapFocus({ x: place.x, y: place.y }, `o:${String(slot)}`);
+          onClose();
+        };
   return (
     <PageFrame.Provider value={false}>
       <SheetFrame
-        title={facts.name ?? toldName ?? t("battle.camp.unknown")}
+        title={name}
         testId="player-sheet"
-        closeLabel={t("action.close")}
+        closeLabel={translate(lang, "action.close")}
         onClose={onClose}
         side
       >
-        <div className="player" data-testid="player">
-          <span className="player-face" data-testid="player-face" {...face}>
-            <PlayerFace look={look} size="big" />
-          </span>
-          <Told {...{ lang, facts }} />
-          {place !== null && (
-            <button
-              type="button"
-              className="button"
-              data-testid="player-map"
-              onClick={() => {
-                noteGesture("playerMap");
-                requestMapFocus({ x: place.x, y: place.y }, `o:${String(slot)}`);
-                onClose();
-              }}
-            >
-              {t("battle.foeAt.show")}
-            </button>
+        <PlayerCard {...{ lang, facts, onMap }}>
+          {friend !== undefined && (
+            <EndFriendship
+              {...{ lang, name }}
+              onAsk={setEnding}
+              onEnd={() => endFriendship(friend.ask, friend.id)}
+              onEnded={onClose}
+            />
           )}
-        </div>
+        </PlayerCard>
       </SheetFrame>
     </PageFrame.Provider>
   );

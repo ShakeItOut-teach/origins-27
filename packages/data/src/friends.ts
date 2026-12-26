@@ -58,7 +58,20 @@ export type FriendChestGesture = (typeof FRIEND_CHEST_GESTURES)[number];
 export const FRIEND_LINK_GESTURES = ["friendCodeGiven", "friendEnded"] as const;
 export type FriendLinkGesture = (typeof FRIEND_LINK_GESTURES)[number];
 
+export const FRIEND_SCREEN_GESTURES = [
+  "friendsOpen",
+  "friendLinkCopied",
+  "friendLinkShared",
+  "friendQrOpen",
+  "friendListOpen",
+  "friendSheet",
+  "friendRaidedSheet",
+  "legendFriends",
+] as const;
+
 export const FRIEND_RAIDED_GESTURE = "friendRaidedWarned";
+
+export const FriendChestsReadSchema = z.number().int().min(0).catch(0);
 
 const NO_FRIEND_RAIDS = { raiding: [], raidedBy: [] };
 const PlaceNumberSchema = z.number().int().min(0);

@@ -154,10 +154,12 @@ describe("les repères des tutos à l'écran", () => {
             tag.startsWith("<MapSpot") ||
             tag.startsWith("<RoundTool") ||
             tag.startsWith("<LegendButton") ||
+            tag.startsWith("<GlyphButton") ||
             tag.startsWith("<SendDock"),
         );
-        const byList = [name, `${name.slice(0, name.indexOf("-") + 1)}\${id}`].some((written) =>
-          code.includes(`testId: \`${written}\``),
+        const cuts = [name.indexOf("-"), name.lastIndexOf("-")];
+        const byList = [name, ...cuts.map((at) => `${name.slice(0, at + 1)}\${id}`)].some(
+          (written) => code.includes(`testId: \`${written}\``),
         );
         if (byList && touchable.length === 0) continue;
         if (selector.startsWith("button")) {

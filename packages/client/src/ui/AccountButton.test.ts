@@ -3,6 +3,7 @@ import type { ComponentProps, ReactElement, ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { createPlayer } from "@o27/core";
 import type { PlayerState } from "@o27/core";
+import { elementTier } from "@o27/data";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { mountLive } from "../game/liveHooks.fixture";
 import { networkLine } from "../game/network.fixture";
@@ -20,7 +21,11 @@ vi.mock("react", async (original) => {
 });
 
 const state = createPlayer(1, 0, 0);
-const store = { getState: () => state, subscribe: () => () => undefined };
+const store = {
+  getState: () => state,
+  getFriendChests: () => 0,
+  subscribe: () => () => undefined,
+};
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -107,6 +112,23 @@ describe("l'icône « Ma partie » (ADR 0191)", () => {
     );
     image.props.onError();
     expect(missing).toHaveBeenCalledWith("tyrannosaur");
+  });
+
+  it("son point s'allume pour des coffres d'ami, jamais avant le palier de l'onglet (F-03)", () => {
+    const shown = (tier: number, chests: number): string =>
+      renderToStaticMarkup(
+        mountLive(AccountButton, {
+          store: { ...store, getState: () => ({ ...state, tier }), getFriendChests: () => chests },
+          ...{ lang: "fr" as const, onOpen: () => undefined },
+        }).tree() as ReactNode,
+      );
+    const open = elementTier("friends");
+    expect(shown(open, 2)).toContain('data-testid="account-waits"');
+    expect(shown(open, 2)).not.toContain('aria-label="Ma partie"');
+    for (const quiet of [shown(open, 0), shown(open - 1, 2)]) {
+      expect(quiet).not.toContain("account-waits");
+      expect(quiet).toContain('aria-label="Ma partie"');
+    }
   });
 
   it("un toucher ouvre « Ma partie »", () => {

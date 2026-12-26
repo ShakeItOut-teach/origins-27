@@ -5,6 +5,7 @@
 import { z } from "zod";
 import { ARRIVAL_GESTURES } from "./arrival";
 import { COMFORT_GESTURES } from "./comfort";
+import { FRIEND_SCREEN_GESTURES } from "./friends";
 import { HELP_GESTURES } from "./faq";
 import { PIGMENT_GESTURES } from "./pigments";
 import { PORTRAIT_GESTURES } from "./portrait";
@@ -265,6 +266,7 @@ export const GESTURES = [
   // L’arrivée, les vingt premières minutes (ADR 0147).
   ...ARRIVAL_GESTURES,
   ...PORTRAIT_GESTURES,
+  ...FRIEND_SCREEN_GESTURES,
 ] as const;
 export type Gesture = (typeof GESTURES)[number];
 export const SORTIE_GESTURES = ["sortieOne", "sortieTwo", "sortieThree"] as const;

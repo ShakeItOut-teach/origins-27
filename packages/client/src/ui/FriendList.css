@@ -1,0 +1,63 @@
+.friends-title {
+  margin: 0;
+  font-size: var(--font-size-4);
+}
+
+.friends-number {
+  font-family: var(--font-number);
+  font-weight: 500;
+}
+
+.friend-news {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  color: var(--text-soft);
+  font-size: var(--font-size-2);
+  line-height: 1.35;
+  list-style: none;
+}
+
+.friend-news [data-seen="false"] {
+  color: var(--text);
+}
+
+.friend-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.friend-row {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 56px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.friend-row-face {
+  width: 40px;
+  height: 40px;
+}
+
+.friend-row-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.friend-row-beside {
+  color: var(--text-soft);
+  font-size: var(--font-size-2);
+}

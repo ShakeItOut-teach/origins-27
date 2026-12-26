@@ -1,3 +1,4 @@
+import { elementTier } from "@o27/data";
 import type * as React from "react";
 import type { ComponentProps, ReactElement, ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -6,7 +7,7 @@ import type { AccountTab } from "../game/accountPanels";
 import { countGesturesOn, pendingGestures } from "../game/gestures";
 import { mountLive } from "../game/liveHooks.fixture";
 import { AccountSheet } from "./AccountSheet";
-import { ProfileTab, SettingsTab } from "./AccountTabs";
+import { FriendOpening, FriendsTab, ProfileTab, SettingsTab } from "./AccountTabs";
 import { Dialog } from "./Dialog";
 import { propsOf, walk } from "./heldHooks.fixture";
 import { OnDemand } from "./OnDemand";
@@ -84,7 +85,7 @@ describe("« Ma partie » en onglets (ADR 0191)", () => {
     walk(sheet.tree()).find((one) => one.type === SettingsTab) as
       ReactElement<ComponentProps<typeof SettingsTab>> | undefined;
 
-  it("deux onglets, Profil et Réglages, ouverte sur Profil ; Amis n'existe pas encore (F-03)", () => {
+  it("deux onglets, Profil et Réglages, ouverte sur Profil ; Amis attend son palier (F-03)", () => {
     const sheet = mountLive(AccountSheet, { ...props, play });
     const tabs = [
       ...html(sheet).matchAll(/role="tab" aria-selected="(\w+)"[^>]*aria-label="([^"]+)"/g),
@@ -197,5 +198,56 @@ describe("« Ma partie » en onglets (ADR 0191)", () => {
       const id = /aria-labelledby="([^"]+)"/.exec(markup)?.[1] ?? "";
       expect(markup).toContain(`<h2 id="${id}">${title}</h2>`);
     }
+  });
+});
+
+describe("l'onglet Amis de « Ma partie » (ADR 0216)", () => {
+  function stage(tier: number, chests: number) {
+    const store = {
+      subscribe: () => nothing,
+      getFriendChests: () => chests,
+      getState: () => ({ heroes: { chests: 0, arrival: 0 } }),
+    };
+    const community = { friends: vi.fn(() => new Promise<Response>(nothing)) };
+    const play = { store, onGo: nothing } as unknown as NonNullable<typeof props.play>;
+    const sheet = mountLive(AccountSheet, {
+      ...props,
+      ...{ tier, play },
+      community: community as unknown as NonNullable<typeof props.community>,
+    });
+    const tabs = () => propsOf(sheet.tree(), PageTabs<AccountTab>);
+    return { sheet, tabs, community };
+  }
+
+  it("au palier d'avant, ni onglet ni point, même avec des coffres (F-03)", () => {
+    const { tabs } = stage(elementTier("friends") - 1, 4);
+    expect(tabs()?.tabs.map(({ id }) => id)).toEqual(["profile", "settings"]);
+  });
+
+  it("à son palier : l'onglet au milieu, son point seulement s'il y a des coffres", () => {
+    const { tabs } = stage(elementTier("friends"), 4);
+    expect(tabs()?.tabs.map(({ id }) => id)).toEqual(["profile", "friends", "settings"]);
+    expect(tabs()?.tabs[1]?.waiting).toEqual({ count: 4, tone: "reward" });
+    expect(tabs()?.tabs[0]?.waiting).toBeUndefined();
+    expect(stage(elementTier("friends"), 0).tabs()?.tabs[1]?.waiting?.count).toBe(0);
+  });
+
+  it("rien n'est demandé au serveur tant que l'onglet n'est pas ouvert", () => {
+    const { sheet, tabs, community } = stage(elementTier("friends"), 0);
+    expect(propsOf(sheet.tree(), FriendsTab)).toBeNull();
+    expect(community.friends).not.toHaveBeenCalled();
+    tabs()?.onPick("friends");
+    expect(propsOf(sheet.tree(), FriendsTab)).toMatchObject({ hidden: false, lang: "fr" });
+  });
+
+  it("des coffres pris : leur ouverture remplace la fiche, une seule fenêtre à la fois (G-16)", () => {
+    const { sheet, tabs } = stage(elementTier("friends"), 2);
+    tabs()?.onPick("friends");
+    propsOf(sheet.tree(), FriendsTab)?.onScene({ reveals: [], left: 0 });
+    const node = sheet.tree() as ReactElement<ComponentProps<typeof FriendOpening>>;
+    expect(node.type).toBe(FriendOpening);
+    node.props.onClose();
+    expect((sheet.tree() as ReactElement).type).not.toBe(FriendOpening);
+    expect(tabs()?.current).toBe("friends");
   });
 });

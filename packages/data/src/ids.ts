@@ -442,6 +442,7 @@ export const TUTORIAL_IDS = [
   "Chest",
   "HeroGrowth",
   "AutoHarvest",
+  "Friends",
   "RankTwo",
   "Attack",
   "Spy",

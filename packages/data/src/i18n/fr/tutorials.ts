@@ -114,6 +114,10 @@ export const frTutorials = {
   "tuto.Genes.goal": "Ouvrez vos gènes.",
   "tuto.Genes.know":
     "Une colonne par famille. {lineageGenes} gènes d’une même famille, un par ligne\u00A0: une lignée, et son avantage.",
+  "tuto.Friends.title": "Vos amis",
+  "tuto.Friends.goal": "Ouvrez l’onglet Amis.",
+  "tuto.Friends.know":
+    "Partagez votre lien\u00A0: chaque ami qu’il amène vous vaut un coffre de héros.",
   "tuto.RankTwo.title": "Cellules filles, niveau 2",
   "tuto.RankTwo.goal": "Recherchez le niveau 2 des cellules filles.",
   "tuto.RankTwo.know":

@@ -1,5 +1,6 @@
 import { withCrowd } from "@o27/core";
 import type { HumanCard, PlayerState } from "@o27/core";
+import type * as React from "react";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -9,9 +10,15 @@ import { allied } from "../game/neighbours.fixture";
 import { PageFrame } from "../game/pageFrame";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
-import { walk } from "./heldHooks.fixture";
+import { mountLive } from "../game/liveHooks.fixture";
+import { propsOf, walk } from "./heldHooks.fixture";
+import { PlayerCard } from "./PlayerCard";
 import { PlayerSheet } from "./PlayerSheet";
 
+vi.mock("react", async (original) => {
+  const real = await original<typeof React>();
+  return { ...real, ...(await import("../game/liveHooks.fixture")).liveHooks({ ...real }) };
+});
 const noted = vi.hoisted(() => vi.fn());
 vi.mock("../game/gestures", () => ({ noteGesture: noted }));
 
@@ -90,14 +97,30 @@ describe("la fiche d'un joueur (ADR 0193)", () => {
 
   it("« Voir sur la carte » demande sa case, compte le geste et ferme la fiche", () => {
     const close = vi.fn();
-    const tree = PlayerSheet({ state: at(9, card), lang: "fr", slot: 12, onClose: close });
-    const button = walk(tree).find(
+    const live = mountLive(PlayerSheet, {
+      ...{ state: at(9, card), lang: "fr" as const, slot: 12, onClose: close },
+    });
+    const inner = propsOf(live.tree(), PlayerCard);
+    if (inner === null) throw new Error("fiche absente");
+    const button = walk(PlayerCard(inner)).find(
       ({ props }) => (props as { "data-testid"?: string })["data-testid"] === "player-map",
     );
     (button?.props as { onClick: () => void }).onClick();
     expect(takeFreshFocus()).toEqual({ spot: { x: 31, y: -44 }, marked: true, id: "o:12" });
     expect(noted.mock.calls).toEqual([["playerMap"]]);
     expect(close).toHaveBeenCalledOnce();
+  });
+
+  it("« Ne plus être amis » n'y est que pour un ami dont on connaît l'amitié (ADR 0216)", () => {
+    const ask = (): Promise<Response> => Promise.resolve(Response.json({ status: "done" }));
+    const met = renderToStaticMarkup(
+      createElement(PlayerSheet, {
+        ...{ state: at(9, card), lang: "fr", slot: 12, onClose: noop },
+        friend: { id: 4, ask },
+      }),
+    );
+    expect(met).toContain("Ne plus être amis");
+    expect(sheet(at(9, card))).not.toContain("Ne plus être amis");
   });
 
   it("un invité dont on n'a pas la vitrine : « Un rival », sans visage ni carte (ADR 0192)", () => {

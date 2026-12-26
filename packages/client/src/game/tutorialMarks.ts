@@ -66,6 +66,8 @@ export const MARK_SELECTORS: Readonly<Record<TutorialMark, string>> = {
   // Le bouton de la crise est rangé dans le repère « Alertes », dans la barre du haut (ADR 0085, ADR 0128).
   alerts: id("rail-alerts"),
   heroOpen: id("hero-open-many"),
+  accountOpen: id("account-open"),
+  friendsTab: id("account-tab-friends"),
 };
 
 /** L'onglet et la rubrique de chaque endroit des tutos. */

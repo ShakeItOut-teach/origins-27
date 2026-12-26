@@ -1,11 +1,18 @@
-import { useEffect, useId, useRef, useState } from "react";
+import type { Gesture } from "@o27/data";
+import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { PANEL_TITLE } from "../game/accountPanels";
 import type { AccountPanel, AccountTab } from "../game/accountPanels";
-import { settingsTab } from "../game/accountTabParts";
+import { capsuleOpening, settingsTab } from "../game/accountTabParts";
+import { openFriendChests } from "../game/friendTake";
+import type { FriendScene } from "../game/friendTake";
+import { createFriendsBook } from "../game/friendsBook";
 import { noteGesture } from "../game/gestures";
+import type { GameStore } from "../game/store";
 import { translate } from "../game/text";
-import { ProfileTab, SettingsTab } from "./AccountTabs";
+import { isVisible } from "../game/unlock";
+import { FriendOpening, FriendsTab, ProfileTab, SettingsTab } from "./AccountTabs";
 import { Dialog } from "./Dialog";
+import type { FriendsPlay } from "./FriendsTab";
 import { GlyphClose } from "./GlyphClose";
 import { PageTabs } from "./PageTabs";
 import type { ProfilePlay } from "./PortraitCompose";
@@ -13,14 +20,27 @@ import type { SettingsProps } from "./SettingsTab";
 import "./AccountSheet.css";
 
 interface Props extends SettingsProps {
-  readonly play: ProfilePlay | null;
+  readonly play: (ProfilePlay & FriendsPlay) | null;
   readonly onClose: () => void;
 }
 
-const TABS = ["profile", "settings"] as const satisfies readonly AccountTab[];
+const TABS = ["profile", "friends", "settings"] as const satisfies readonly AccountTab[];
+const OPENED = {
+  profile: "profileOpen",
+  friends: "friendsOpen",
+  settings: "settingsOpen",
+} as const satisfies Readonly<Record<AccountTab, Gesture>>;
+
+const NEVER = () => () => undefined;
+const NONE = (): number => 0;
+
+function useFriendChests(store: Pick<GameStore, "subscribe" | "getFriendChests"> | undefined) {
+  const read = store?.getFriendChests ?? NONE;
+  return useSyncExternalStore(store?.subscribe ?? NEVER, read, read);
+}
 
 export function AccountSheet({ play, onClose, ...settings }: Props) {
-  const { lang } = settings;
+  const { lang, tier, community } = settings;
   const titleId = useId();
   const panelId = useId();
   const body = useRef<HTMLDivElement>(null);
@@ -28,6 +48,9 @@ export function AccountSheet({ play, onClose, ...settings }: Props) {
   const [tab, setTab] = useState<AccountTab>(tabbed ? "profile" : "settings");
   const [seen, setSeen] = useState(!tabbed);
   const [panel, setPanel] = useState<AccountPanel>("home");
+  const [scene, setScene] = useState<FriendScene | null>(null);
+  const [book] = useState(() => (community === null ? null : createFriendsBook(community.friends)));
+  const chests = useFriendChests(play?.store);
   const inTabs = tabbed && panel === "home";
   useEffect(() => {
     if (tabbed) noteGesture("profileOpen");
@@ -40,14 +63,26 @@ export function AccountSheet({ play, onClose, ...settings }: Props) {
     if (next === tab) return;
     setTab(next);
     if (next === "settings") setSeen(true);
-    noteGesture(next === "settings" ? "settingsOpen" : "profileOpen");
+    if (next === "friends") void capsuleOpening.start();
+    noteGesture(OPENED[next]);
   };
-  const tabs = TABS.map((id) => ({
+  const tabs = TABS.filter((id) => id !== "friends" || isVisible("friends", tier)).map((id) => ({
     id,
     name: translate(lang, `account.${id}`),
     testId: `account-tab-${id}`,
+    waiting: id === "friends" ? ({ count: chests, tone: "reward" } as const) : undefined,
   }));
   const close = { label: translate(lang, "action.close"), onClose };
+  if (scene !== null && play !== null)
+    return (
+      <FriendOpening
+        key={scene.left}
+        {...{ lang, reveals: scene.reveals }}
+        onClose={() => {
+          setScene(openFriendChests(play.store, scene.left));
+        }}
+      />
+    );
   return (
     <Dialog
       veilClassName="veil veil-bottom"
@@ -85,6 +120,16 @@ export function AccountSheet({ play, onClose, ...settings }: Props) {
                 onClose();
                 play.onGo(to, rubric);
               }}
+            />
+          </div>
+        )}
+        {play !== null && tab === "friends" && (
+          <div className="account-page">
+            <FriendsTab
+              {...{ lang, book, store: play.store }}
+              hidden={false}
+              onScene={setScene}
+              onLeave={onClose}
             />
           </div>
         )}

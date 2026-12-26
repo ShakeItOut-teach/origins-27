@@ -73,6 +73,9 @@ const PATHS = {
     "M12 3.5c3.5 4.6 5.5 7.6 5.5 10.5a5.5 5.5 0 0 1-11 0c0-2.9 2-5.9 5.5-10.5z",
     "M12 11v6M9 14h6",
   ],
+  sendLink: ["M12 15V3.5M8 7.5l4-4 4 4", "M7 11H5v9.5h14V11h-2"],
+  copy: ["M8.5 8.5h11v12h-11z", "M15.5 8.5v-5h-11v12h4"],
+  qr: ["M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4z", "M14 14h2.5v2.5M20 14v3M14 20h2M19.5 20h.5"],
   next: ["M9 5l7 7-7 7"],
   unfold: ["M5 9l7 7 7-7"],
   // « Puis », « devient » dans un fait : la hampe et sa pointe (le chevron seul dit « aller », G-04).

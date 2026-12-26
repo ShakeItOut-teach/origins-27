@@ -4,7 +4,7 @@
  */
 import { deserializeState, readCrowd, withCrowd } from "@o27/core";
 import type { PlayerState } from "@o27/core";
-import { AbsenceReadSchema, FriendRaidsReadSchema } from "@o27/data";
+import { AbsenceReadSchema, FriendChestsReadSchema, FriendRaidsReadSchema } from "@o27/data";
 import type { Order, VisitInfo } from "@o27/data";
 import type { Account } from "./accountLinks";
 import { createCommunity } from "./community";
@@ -143,13 +143,15 @@ function readState(payload: unknown): PlayerState {
 
 function readVisit(payload: unknown): Awaited<ReturnType<Remote["fetchState"]>> {
   const state = readState(payload);
-  const { absence, friendRaids }: Record<string, unknown> = isRecord(payload) ? payload : {};
+  const visit: Record<string, unknown> = isRecord(payload) ? payload : {};
+  const { absence, friendRaids, friendChests } = visit;
   const told = AbsenceReadSchema.safeParse(absence);
   return {
     state,
     absence: told.success ? told.data : null,
     sanction: readSanctionNotice(payload),
     friendRaids: friendRaids === null ? null : FriendRaidsReadSchema.parse(friendRaids),
+    friendChests: FriendChestsReadSchema.parse(friendChests),
   };
 }
 

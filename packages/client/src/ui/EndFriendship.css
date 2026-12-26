@@ -1,0 +1,17 @@
+.friend-end {
+  display: grid;
+  justify-self: stretch;
+  gap: var(--space-3);
+}
+
+.friend-end p {
+  margin: 0;
+  color: var(--text-soft);
+  font-size: var(--font-size-3);
+  line-height: 1.35;
+  text-align: center;
+}
+
+.friend-end .friend-end-note {
+  color: var(--coral);
+}

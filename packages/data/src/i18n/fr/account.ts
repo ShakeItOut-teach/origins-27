@@ -3,6 +3,7 @@ export const frAccount = {
   "account.title": "Ma partie",
   "account.open": "Ma partie",
   "account.profile": "Profil",
+  "account.friends": "Amis",
   "account.settings": "Réglages",
   "account.keep": "Donnez votre e-mail pour retrouver votre partie sur un autre appareil.",
   "account.email": "Votre e-mail",

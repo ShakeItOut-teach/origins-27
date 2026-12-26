@@ -26,6 +26,7 @@ export interface Visits {
   readonly sanction: SanctionNoticeRead | null;
   readonly raiding: readonly number[];
   readonly raiders: readonly RaidingFriendRead[];
+  readonly friendChests: number;
   /** `null` tant que la première visite n'a pas répondu : aucun combat n'est neuf. */
   readonly freshSince: number | null;
   readonly seenAt: number | null;
@@ -38,6 +39,7 @@ export const NO_VISIT: Visits = {
   sanction: null,
   raiding: [],
   raiders: [],
+  friendChests: 0,
   freshSince: null,
   seenAt: null,
   missed: false,
@@ -181,6 +183,7 @@ export function heardVisit(
     readonly absence: AbsenceNews | null;
     readonly sanction?: SanctionNoticeRead | null;
     readonly friendRaids?: FriendRaidsRead | null;
+    readonly friendChests?: number;
   },
   tell: boolean,
   closed: readonly number[] = [],
@@ -188,6 +191,7 @@ export function heardVisit(
   const heard = {
     ...visits,
     sanction: reply.sanction ?? null,
+    friendChests: reply.friendChests ?? 0,
     ...heardRaids(visits, reply.friendRaids, tell, closed),
   };
   if (reply.absence === null)
