@@ -9,7 +9,8 @@ import { allied } from "../game/neighbours.fixture";
 import { PageFrame } from "../game/pageFrame";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
-import { walk } from "./heldHooks.fixture";
+import { propsOf, walk } from "./heldHooks.fixture";
+import { PlayerCard } from "./PlayerCard";
 import { PlayerSheet } from "./PlayerSheet";
 
 const noted = vi.hoisted(() => vi.fn());
@@ -91,7 +92,9 @@ describe("la fiche d'un joueur (ADR 0193)", () => {
   it("« Voir sur la carte » demande sa case, compte le geste et ferme la fiche", () => {
     const close = vi.fn();
     const tree = PlayerSheet({ state: at(9, card), lang: "fr", slot: 12, onClose: close });
-    const button = walk(tree).find(
+    const inner = propsOf(tree, PlayerCard);
+    if (inner === null) throw new Error("fiche absente");
+    const button = walk(PlayerCard(inner)).find(
       ({ props }) => (props as { "data-testid"?: string })["data-testid"] === "player-map",
     );
     (button?.props as { onClick: () => void }).onClick();

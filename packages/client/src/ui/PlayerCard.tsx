@@ -1,0 +1,53 @@
+import { zoneNameKey } from "@o27/data";
+import { figureLabel } from "../game/portrait-stats";
+import type { PlayerFacts } from "../game/playerFacts";
+import { translate } from "../game/text";
+import type { Lang } from "../game/text";
+import { PlayerFace } from "./PlayerFace";
+import "./PlayerCard.css";
+
+function Told({ lang, facts }: { readonly lang: Lang; readonly facts: PlayerFacts }) {
+  const { human, place, banner } = facts;
+  if (!human && place === null && banner === null) return null;
+  return (
+    <p className="player-told">
+      {human && (
+        <span className="human-tag" data-testid="player-human">
+          {translate(lang, "label.human")}
+        </span>
+      )}
+      {place !== null && (
+        <span data-testid="player-zone">{translate(lang, zoneNameKey(place.zone))}</span>
+      )}
+      {banner !== null && (
+        <span data-testid="player-banner">{translate(lang, `banner.${banner}.name`)}</span>
+      )}
+    </p>
+  );
+}
+
+export function PlayerCard(props: {
+  readonly lang: Lang;
+  readonly facts: PlayerFacts;
+  readonly onMap: (() => void) | null;
+}) {
+  const { lang, facts, onMap } = props;
+  const { look } = facts;
+  const face =
+    look.figure === null
+      ? {}
+      : { role: "img", "aria-label": translate(lang, figureLabel(look.figure)) };
+  return (
+    <div className="player" data-testid="player">
+      <span className="player-face" data-testid="player-face" {...face}>
+        <PlayerFace look={look} size="big" />
+      </span>
+      <Told {...{ lang, facts }} />
+      {onMap !== null && facts.place !== null && (
+        <button type="button" className="button" data-testid="player-map" onClick={onMap}>
+          {translate(lang, "battle.foeAt.show")}
+        </button>
+      )}
+    </div>
+  );
+}
