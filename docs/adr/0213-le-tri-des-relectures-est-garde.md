@@ -5,7 +5,7 @@ l'essai est fini, le tri devient la règle).
 
 Fichiers de la barrière touchés :
 
-- `.claude/skills/revue/SKILL.md` : l'essai et son bilan retirés ; la portée d'un point, le champ `tri`,
+- `.claude/skills/revue/SKILL.md` : l'essai, son bilan et le champ `tri` retirés ; la portée d'un point,
   la liste du rangement et le seuil de 100 restent ;
 - `docs/regles/README.md` et `docs/regles/communes.md` (C-14) : la même règle, sans « à l'essai ».
 

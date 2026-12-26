@@ -515,8 +515,6 @@ node -e 'const fs=require("fs");let n=0;for(const f of fs.readdirSync(".").filte
 - **Seuil : 100.** Atteint, le prochain chantier proposé au propriétaire est un lot de rangement :
   une branche courte, relue comme les autres. Un point réglé ainsi, ou disparu avec son code, passe
   à `corrigé` dans son état d'origine.
-- `tri` s'écrit vrai au premier gel (passe 3) : il dit que les points de cette revue ont une portée. Un
-  état sans `tri` date d'avant l'ADR 0206.
 
 ## État
 
@@ -528,7 +526,6 @@ clôture :
   "branche": "refonte-v3-icones",
   "base": "origin/refonte-v3",
   "statut": "ouvert | à arbitrer | clos",
-  "tri": true,
   "tours": [
     {
       "tour": 1,
