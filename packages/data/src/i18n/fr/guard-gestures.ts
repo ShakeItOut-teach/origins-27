@@ -14,6 +14,7 @@ export const frGuardGestures = {
   "gesture.stockOpen": "Stock ouvert",
   "gesture.stockNewSeen": "Objet nouveau vu au stock",
   "gesture.tooOldSeen": "Site trop ancien : rechargement proposé",
+  "gesture.crowdedSeen": "Trop de nouveaux comptes sur la connexion\u00A0: attente montrée",
   "gesture.foeAtSeen": "Position de l’autre camp vue dans un rapport",
   "gesture.foeAtMap": "« Voir sur la carte » depuis un rapport",
   "gesture.spotBack": "Page rouverte là où on l’avait laissée",

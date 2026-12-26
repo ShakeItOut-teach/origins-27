@@ -525,7 +525,7 @@
       "packages/client/src/ui/Counters.css": 18,
       "packages/client/src/ui/Counters.tsx": 17,
       "packages/client/src/ui/CrashScreen.css": 2,
-      "packages/client/src/ui/CrashScreen.tsx": 10,
+      "packages/client/src/ui/CrashScreen.tsx": 3,
       "packages/client/src/ui/CutGoTo.test.ts": 1,
       "packages/client/src/ui/CutGoTo.tsx": 4,
       "packages/client/src/ui/CutLegend.test.ts": 2,

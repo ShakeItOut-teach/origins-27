@@ -308,6 +308,7 @@ function Root() {
           <SeasonGate
             store={store}
             clock={clock}
+            session={api?.session ?? null}
             account={api?.account ?? null}
             community={api?.community ?? null}
             installer={installer}

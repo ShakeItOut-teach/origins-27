@@ -31,12 +31,12 @@ import {
   visitMissed,
 } from "./returnNews";
 import type { Visits } from "./returnNews";
+import { createRetry } from "./retry";
 import { subscriber } from "./subscriber";
 
 export const SAVE_KEY = "o27.partie-locale.v1";
 const TICK_MS = 250;
 const SAVE_EVERY_MS = 5000;
-const RETRY_MS = 3000;
 /**
  * Un combat entre humains se joue chez le serveur : passé son heure, l'appareil lui redemande
  * l'état au plus une fois par ce délai, jusqu'à recevoir le résultat.
@@ -313,9 +313,9 @@ export function createStore(deps: StoreDeps): GameStore {
   let away = false;
   /** Écart entre l'horloge du serveur et celle de l'appareil. */
   let clockOffset = 0;
-  let retryTimer: ReturnType<typeof setTimeout> | null = null;
   let stopped = false;
   const follow = followClock();
+  const retry = createRetry();
   const listeners = new Set<() => void>();
   const eventListeners = new Set<(events: readonly GameEvent[]) => void>();
 
@@ -376,10 +376,10 @@ export function createStore(deps: StoreDeps): GameStore {
         adopt(reply.state);
         notify();
       },
-      () => {
+      (error: unknown) => {
         heard.visits = visitMissed(heard.visits);
         notify();
-        retryTimer = setTimeout(visit, RETRY_MS, kind, true);
+        if (retry.after(error, visit, kind)) follow.reset(now());
       },
     );
   };
@@ -439,7 +439,7 @@ export function createStore(deps: StoreDeps): GameStore {
         clearInterval(timer);
         orders?.stop();
         stopped = true;
-        if (retryTimer !== null) clearTimeout(retryTimer);
+        retry.stop();
         save();
       };
     },

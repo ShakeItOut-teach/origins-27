@@ -723,7 +723,8 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
   le jeton de débit pris avant la vérification de la session ; un joueur
   arrêté compte une fois par fenêtre et par chemin dans `usage_refus`. Livrée
   sans attendre R-12 : `purger()` n'existe pas encore, la purge suit celles qui existent.
-- **Reste :** ce que lit un nouveau joueur refusé (F-05, écran de chargement vide) ; un
+- **Fait ensuite :** un nouveau joueur refusé lit pourquoi il attend (F-05, ADR 0218).
+- **Reste :** un
   visiteur effacé qui revient lit que sa partie ne s'ouvre plus, alors qu'il n'en a jamais eu :
   côté client, retenir si l'appareil a déjà reçu une partie, et sinon ouvrir un compte neuf sans
   cette fiche ; les comptes créés avant cette mise en ligne ne sont pas dans

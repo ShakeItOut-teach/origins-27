@@ -4,6 +4,8 @@
  * l'appareil.
  */
 
+import { noteGesture } from "./gestures";
+
 export const SESSION_KEY = "o27.session.v1";
 /** La session anonyme d'avant la connexion à un compte : sa partie doit suivre le joueur. */
 export const PREVIOUS_KEY = "o27.session.precedente";
@@ -88,9 +90,17 @@ export class SessionLostError extends Error {
   }
 }
 
+export class AccountsFullError extends Error {
+  constructor() {
+    super("trop de comptes créés depuis cette adresse");
+    this.name = "AccountsFullError";
+  }
+}
+
 export interface SessionStatus {
   /** Vrai quand la session de l'appareil a été refusée et qu'aucun onglet n'en a de neuve. */
   readonly lost: () => boolean;
+  readonly crowded: () => boolean;
   readonly subscribe: (listener: () => void) => () => void;
   /**
    * Le joueur choisit une nouvelle partie : l'appareil oublie la session refusée. Rien ne
@@ -125,6 +135,8 @@ export const SESSION_LOCK = "o27.session";
 /** Le chemin qui renouvelle une session avec son jeton de renouvellement. */
 export const REFRESH_PATH = "/auth/v1/token?grant_type=refresh_token";
 
+const TOO_MANY = 429;
+
 /** Ce qu'un onglet sait de la session. */
 interface Tab {
   readonly deps: KeeperDeps;
@@ -137,13 +149,25 @@ interface Tab {
    * la mémoire est alors plus récente que celle du stockage, et c'est elle qui fait foi.
    */
   unsaved: boolean;
+  crowded: boolean;
   readonly listeners: Set<() => void>;
+}
+
+const tell = (tab: Tab): void => {
+  for (const listener of tab.listeners) listener();
+};
+
+function setCrowded(tab: Tab, crowded: boolean): void {
+  if (tab.crowded === crowded) return;
+  tab.crowded = crowded;
+  if (crowded) noteGesture("crowdedSeen");
+  tell(tab);
 }
 
 function setLost(tab: Tab, refresh: string | null): void {
   if (tab.lostRefresh === refresh) return;
   tab.lostRefresh = refresh;
-  for (const listener of tab.listeners) listener();
+  tell(tab);
 }
 
 /** Relit la session sur l'appareil ; une session neuve rangée par un autre onglet lève la perte. */
@@ -174,6 +198,7 @@ function write(tab: Tab, session: Session): boolean {
 function save(tab: Tab, next: Session): Session {
   tab.session = next;
   write(tab, next);
+  setCrowded(tab, false);
   return next;
 }
 
@@ -185,6 +210,10 @@ function giveUp(tab: Tab, refresh: string): never {
 /** Toute première visite : un compte anonyme, gardé sur l'appareil. */
 async function signUp(tab: Tab): Promise<Session> {
   const created = await tab.deps.post("/auth/v1/signup", {}, null);
+  if (created.status === TOO_MANY) {
+    setCrowded(tab, true);
+    throw new AccountsFullError();
+  }
   const next = created.ok ? readSession(await created.json()) : null;
   if (next === null) throw new Error("connexion impossible");
   return save(tab, next);
@@ -232,6 +261,7 @@ function withLock<T>(locks: SessionLocks | undefined, run: () => Promise<T>): Pr
 function statusOf(tab: Tab, forget: () => void): SessionStatus {
   return {
     lost: () => tab.lostRefresh !== null,
+    crowded: () => tab.crowded,
     subscribe(listener) {
       tab.listeners.add(listener);
       return () => tab.listeners.delete(listener);
@@ -248,6 +278,7 @@ export function createSessionKeeper(deps: KeeperDeps): SessionKeeper {
     session: loadSession(deps.storage, SESSION_KEY),
     lostRefresh: null,
     unsaved: false,
+    crowded: false,
     listeners: new Set(),
   };
   deps.watch?.((key) => {

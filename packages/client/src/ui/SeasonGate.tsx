@@ -18,13 +18,17 @@ import { cellScene } from "../cell/scene";
 import { profileTab, settingsTab } from "../game/accountTabParts";
 import { preload } from "../game/lazyPart";
 import { seasonClosed } from "../game/season-close";
+import type { SessionStatus } from "../game/session";
 import { translate } from "../game/text";
 import { ChatPanel } from "./ChatPanel";
 import { ClosedSeason } from "./ClosedSeason";
+import { CrashScreen } from "./CrashScreen";
 import { AccountSheet, accountSheet } from "./LazyAccountSheet";
 
 /** Ce que reçoit le jeu, dont l'heure de l'appareil, celle que suit le magasin du jeu. */
-type Props = ComponentProps<typeof App>;
+type Props = ComponentProps<typeof App> & { readonly session: Entry | null };
+type Entry = Pick<SessionStatus, "crowded" | "subscribe">;
+const OPEN: Entry = { crowded: () => false, subscribe: () => () => undefined };
 
 /**
  * La partie figée garde l'heure de la fermeture ; la discussion, elle, continue : le temps
@@ -33,9 +37,11 @@ type Props = ComponentProps<typeof App>;
 const CHAT_CLOCK_MS = 60_000;
 
 export function SeasonGate(props: Props) {
-  const { clock, ...game } = props;
+  const { clock, session, ...game } = props;
+  const entry = session ?? OPEN;
   const { store } = game;
   const state = useSyncExternalStore(store.subscribe, store.getState);
+  const crowded = useSyncExternalStore(entry.subscribe, entry.crowded);
   useEffect(() => store.start(), [store]);
   useEffect(() => {
     const stops = [preload(accountSheet), preload(profileTab), preload(settingsTab)];
@@ -43,6 +49,7 @@ export function SeasonGate(props: Props) {
       for (const stop of stops) stop();
     };
   }, []);
+  if (crowded && !store.isReady()) return <CrashScreen lang={game.lang} reason="crowded" />;
   return store.isReady() && seasonClosed(state) ? (
     <Closed {...game} clock={clock} state={state} />
   ) : (
@@ -59,7 +66,7 @@ function Closed({
   community,
   installer,
   onAccountDeleted,
-}: Props & { readonly state: PlayerState }) {
+}: ComponentProps<typeof App> & { readonly state: PlayerState }) {
   const [accountOpen, setAccountOpen] = useState(false);
   const [now, setNow] = useState(clock);
   useEffect(() => {

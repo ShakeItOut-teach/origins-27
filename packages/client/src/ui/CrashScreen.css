@@ -26,6 +26,10 @@
   border-bottom: var(--line);
 }
 
+.crash.crash-wait {
+  z-index: auto;
+}
+
 .crash-title {
   margin: 0;
   padding-bottom: var(--space-2);

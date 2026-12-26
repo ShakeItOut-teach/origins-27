@@ -1,5 +1,6 @@
 import type * as React from "react";
 import type { ComponentProps } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { profileTab, settingsTab } from "../game/accountTabParts";
 import { PRELOAD_MS } from "../game/lazyPart";
@@ -64,5 +65,34 @@ describe("la porte du jeu", () => {
     mountLive(SeasonGate, props).unmount();
     vi.advanceTimersByTime(PRELOAD_MS);
     for (const part of asked) expect(part).not.toHaveBeenCalled();
+  });
+});
+
+describe("trop de comptes créés sur cette connexion (F-05, ADR 0218)", () => {
+  const html = (crowded: boolean, ready: boolean, lang: "fr" | "en" = "fr") => {
+    season.closed = false;
+    const gate = mountLive(SeasonGate, {
+      ...props,
+      lang,
+      store: { ...props.store, isReady: () => ready },
+      session: { crowded: () => crowded, subscribe: () => nothing },
+    });
+    return renderToStaticMarkup(gate.tree() as React.ReactElement);
+  };
+
+  it("dit ce qui se passe et quoi faire, dans les deux langues", () => {
+    const fr = html(true, false);
+    expect(fr).toContain('data-testid="crowded"');
+    expect(fr).toContain("Votre partie attend son tour");
+    expect(fr).toContain("la vôtre s’ouvrira toute seule");
+    expect(fr).toContain(">Recharger</button>");
+    const en = html(true, false, "en");
+    expect(en).toContain("Your game is waiting its turn");
+    expect(en).toContain("yours will open by itself");
+  });
+
+  it("jamais sans ce refus, ni par-dessus une partie déjà ouverte", () => {
+    expect(html(false, false)).not.toContain("crowded");
+    expect(html(true, true)).not.toContain("crowded");
   });
 });

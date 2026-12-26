@@ -11,6 +11,9 @@ export const enDisplay = {
   "crash.text": "Your game is safe. Reload the page to get back to it.",
   "outdated.title": "A new version of the game is here",
   "outdated.text": "Your game is safe. Reload the page to carry on with the new version.",
+  "crowded.title": "Your game is waiting its turn",
+  "crowded.text":
+    "Many games have just started on this connection. Keep this page open and yours will open by itself; or switch to another connection, such as mobile data, then reload.",
   "plate.still.cell": "Fig. 1. — A cell, as a still plate: yours cannot move here.",
   "plate.still.map": "Still plate: the map cannot move here.",
 } as const satisfies Record<keyof typeof frDisplay, string>;

@@ -2,6 +2,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { layerNumber } from "../game/sheetRules";
+import { CrashScreen } from "./CrashScreen";
 import { SanctionSheet } from "./SanctionSheet";
 
 /**
@@ -118,6 +119,14 @@ describe("la fenêtre d'une sanction est la fiche du dessus", () => {
         .map((rule) => `${sheet.path} ${rule.selector}`),
     );
     expect(above).toEqual([]);
+  });
+
+  it("l'attente d'un compte (ADR 0218) reste sous les fiches de la racine", () => {
+    const html = renderToStaticMarkup(
+      createElement(CrashScreen, { lang: "fr", reason: "crowded" }),
+    );
+    expect(html).toContain('class="crash crash-wait"');
+    expect(read("ui/CrashScreen.css")).toMatch(/\.crash\.crash-wait \{\s*z-index: auto;\s*\}/);
   });
 
   it("à la racine, elle vient après la fiche du lien et avant la session perdue", () => {

@@ -7,6 +7,8 @@ préalable de la page Amis (ADR 0186, 0205).
 Change en partie l'ADR 0021 (points 2, 3 et 5 : le jeton est pris avant de vérifier la session ; quels débits la purge
 efface) et ce qu'il dit du coût d'un refus.
 
+Changée en partie par l'ADR 0218 (26/12/2026) : un joueur refusé à la création de compte lit ce qui se passe, et son appareil redemande toutes les quinze secondes.
+
 Fichiers de la barrière touchés (C-02) : `.github/workflows/ci.yml` (une étape qui pose la limite), `docs/regles/backend.md` (le contrôle de
 B-08), `docs/regles/dette.json` (des lignes de commentaire en moins), `scripts/regles/mise-en-ligne.test.cjs` (nouveau : les essais de cette
 étape et de `verify_jwt`), `package.json` (cet essai ajouté à `pnpm regles:essais`).
@@ -138,9 +140,8 @@ aux listes gardées de `supabase/operations/remise-a-zero-saison-1.sql` et de `s
 
 ## Ce qu'un joueur refusé voit
 
-Rien d'écrit : la page de chargement reste vide, et le client redemande toutes les trois secondes (`packages/client/src/game/session.ts`,
-`store.ts`, `App.tsx`). Il entre seul dès qu'une place se libère, une par minute. F-05 demande un message ; il manquait déjà
-avant ce changement. À écrire avec l'interface : cette branche n'écrit pas de code client.
+Avant l'ADR 0218, rien d'écrit : la page de chargement reste vide, et le client redemande toutes les trois secondes (`packages/client/src/game/session.ts`,
+`store.ts`, `App.tsx`). Depuis, un écran le dit. Il entre seul dès qu'une place se libère, une par minute.
 
 **Un visiteur effacé qui revient** avec l'ancienne session de son appareil lit « Votre partie ne s'ouvre plus ici », et qu'une partie sans e-mail
 sera perdue, alors qu'il n'en a jamais eu. Il n'est pas bloqué : « Commencer une nouvelle partie », puis « Oui, commencer ». Le code exact que
