@@ -87,7 +87,7 @@ pas. Aucune colonne de la base ne contient une recherche d'alliance : tout est d
 
 À cette heure commence le jour 9 de la saison 2, celui où les alliances s'ouvrent, et les Jonctions avec elles. Avant, aucune partie
 du serveur n'a ni l'une ni les autres : la relecture n'a rien à repartager ni à rembourser. Le nouveau serveur doit donc écrire la
-version 42 avant cette heure. Une partie écrite avant se relit juste, même des jours plus tard.
+version 41 ou une plus récente avant cette heure. Une partie écrite avant se relit juste, même des jours plus tard.
 
 Si l'ancien serveur écrit encore après, deux corrections du code sont à faire **avant** la mise en ligne :
 
@@ -98,8 +98,8 @@ Si l'ancien serveur écrit encore après, deux corrections du code sont à faire
 2. **Le remboursement des Jonctions** (`save-organelles.ts`). Il arrive à l'heure de la dernière visite : la réserve peut
    dépasser son plafond, donc l'absence ne produit plus rien et les récoltes rentrées sont perdues ; une attaque peut aussi en
    prendre une part avant que le joueur l'ait vu. Il faut le garder à part jusqu'à la visite, par exemple dans un coffre de
-   récompense, qui entre en entier et ne se pille pas. Déplacer l'appel après `advance` ne suffit pas : la partie relue est déjà en
-   version 42, et ses Jonctions sont effacées.
+   récompense, qui entre en entier et ne se pille pas. Déplacer l'appel après `advance` ne suffit pas : la partie relue est déjà à
+   la version du moteur, et ses Jonctions sont effacées.
 
 ## Équilibre
 
