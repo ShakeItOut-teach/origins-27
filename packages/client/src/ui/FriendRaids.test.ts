@@ -19,6 +19,7 @@ import type { ReturnNews } from "../game/useReturnNews";
 import { Dialog } from "./Dialog";
 import { FriendRaidedSheet } from "./FriendRaidedSheet";
 import { OnDemand } from "./OnDemand";
+import { NoteHead } from "./NoteHead";
 import { FriendRaidedSheet as LazyRaided, PlayerSheet } from "./OnDemandViews";
 import { PlayerSheet as PlayerSheetNow } from "./PlayerSheet";
 import { RaiderWarning } from "./RaiderWarning";
@@ -26,7 +27,7 @@ import { ReturnSummary } from "./ReturnSummary";
 import { ReturnWindows } from "./ReturnWindows";
 import { RivalSheet } from "./RivalSheet";
 import { StoryNext } from "./StoryNext";
-import { propsOf } from "./heldHooks.fixture";
+import { propsOf, walk } from "./heldHooks.fixture";
 
 vi.mock("react", async (original) => {
   const real = await original<typeof React>();
@@ -36,7 +37,9 @@ vi.mock("react", async (original) => {
 const nothing = (): void => undefined;
 const FRIENDS_TIER = elementTier("friends");
 const WARNING = 'data-testid="friend-raider"';
-const FR = "Entre amis, piller toujours dans le même sens est de la triche.";
+const FR =
+  "Entre amis, piller toujours dans le même sens est de la triche. Laissez-lui sa revanche.";
+const EN = "Between friends, always raiding one way is cheating. Leave them their revenge.";
 
 const among = (raiding: readonly number[], inside: ReactElement): string =>
   renderToStaticMarkup(createElement(Raiding.Provider, { value: raiding }, inside));
@@ -57,8 +60,8 @@ describe("prévenir avant le pillage de trop (R-142g)", () => {
   it("la fiche d'envoi le dit, et l'attaque reste possible", () => {
     const html = sheet(state, [slot]);
     expect(html).toContain(WARNING);
-    expect(html).toContain(FR);
-    expect(sheet(state, [slot], "en")).toContain("Between friends, always raiding one way");
+    expect(html).toContain(`>${FR}</p>`);
+    expect(sheet(state, [slot], "en")).toContain(`>${EN}</p>`);
     const button = /<button[^>]*data-testid="rival-raid"[^>]*>/.exec(html)?.[0] ?? "";
     expect(button).toBe(
       /<button[^>]*data-testid="rival-raid"[^>]*>/.exec(sheet(state, []))?.[0] ?? "absent",
@@ -178,12 +181,37 @@ describe("la fenêtre de l'ami pillé (R-142g)", () => {
       createElement(FriendRaidedSheet, { lang, name, onOpen: nothing, onClose: nothing }),
     );
 
-  it("nomme l'ami, dit ce qui se passe, et n'a qu'un bouton", () => {
+  const said = (html: string): string | undefined => /<p id="[^"]+">(.*?)<\/p>/.exec(html)?.[1];
+
+  it("nomme l'ami, dit ce qui se passe, ne conseille que de finir l'amitié, et n'a qu'un bouton", () => {
     const html = draw("Vorticella");
-    expect(html).toContain("Vorticella vous pille toujours dans le même sens.");
+    expect(said(html)).toBe(
+      "Vorticella vous pille toujours dans le même sens. Entre amis, c’est de la triche, pour les deux. Pour ne rien risquer, ne soyez plus amis.",
+    );
     expect(html).toMatch(/data-testid="friend-raided-open"[^>]*>Voir sa fiche</);
     expect(html.match(/class="button/g)).toHaveLength(1);
-    expect(draw("Vorticella", "en")).toContain("Vorticella keeps raiding you, always one way.");
+    expect(said(draw("Vorticella", "en"))).toBe(
+      "Vorticella keeps raiding you, always one way. Between friends, that is cheating, for both. To take no risk, stop being friends.",
+    );
+  });
+
+  it("croix, voile, Échap et Voir sa fiche appellent chacun leur sortie", () => {
+    const heard: string[] = [];
+    const window = mountLive(FriendRaidedSheet, {
+      ...{ lang: "fr" as const, name: "Ala" },
+      onOpen: () => heard.push("fiche"),
+      onClose: () => heard.push("fermée"),
+    });
+    const dialog = propsOf(window.tree(), Dialog);
+    if (typeof dialog?.children !== "function") throw new Error("fenêtre attendue");
+    dialog.close?.onClose();
+    expect(heard).toEqual(["fermée"]);
+    const inside = dialog.children("titre", "texte");
+    propsOf(inside, NoteHead)?.onClose();
+    expect(heard).toEqual(["fermée", "fermée"]);
+    const button = walk(inside).find(({ type }) => type === "button");
+    (button?.props as ComponentProps<"button">).onClick?.({} as never);
+    expect(heard).toEqual(["fermée", "fermée", "fiche"]);
   });
 
   it("sans nom, « Un ami » ; jamais un trou", () => {

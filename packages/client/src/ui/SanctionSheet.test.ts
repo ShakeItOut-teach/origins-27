@@ -51,6 +51,17 @@ describe("la fenêtre d'une sanction", () => {
     expect(render("avertissement", "en")).toContain(">I understand</button>");
   });
 
+  it("l'ami pillé lit son texte, jamais « a reçu des ressources »", () => {
+    const fr = render("avertissement_pille");
+    expect(fr).toContain("Un ami vous a pillé toujours dans le même sens.");
+    expect(fr).not.toContain("a reçu des ressources");
+    const en = render("avertissement_pille", "en");
+    expect(en).toContain("A friend has kept raiding you");
+    expect(en).not.toContain("received resources");
+    expect(render("avertissement")).toContain("a reçu des ressources");
+    expect(render("avertissement", "en")).toContain("received resources");
+  });
+
   it("une sorte que le site ne connaît pas encore : pas de fenêtre", () => {
     expect(render("bannissement")).toBe("");
   });
