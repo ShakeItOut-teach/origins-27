@@ -14,6 +14,8 @@ import { mountLive } from "../game/liveHooks.fixture";
 import { NOW, allied, neighbour, withHuman } from "../game/neighbours.fixture";
 import type { GameStore } from "../game/store";
 import type { Lang } from "../game/text";
+import type * as Tokens from "../game/tokens";
+import { readTokens } from "../game/tokenSheet.fixture";
 import { useReturnGate, useReturnNews } from "../game/useReturnNews";
 import type { ReturnNews } from "../game/useReturnNews";
 import { Dialog } from "./Dialog";
@@ -34,6 +36,12 @@ vi.mock("react", async (original) => {
   return { ...real, ...(await import("../game/liveHooks.fixture")).liveHooks({ ...real }) };
 });
 
+vi.mock("../game/tokens", async (original) => ({
+  ...(await original<typeof Tokens>()),
+  tokenMs: (name: string) => readTokens().seconds(name) * 1000,
+}));
+
+const APPEAR = readTokens().seconds("--dur-appear") * 1000;
 const nothing = (): void => undefined;
 const FRIENDS_TIER = elementTier("friends");
 const WARNING = 'data-testid="friend-raider"';
@@ -195,7 +203,8 @@ describe("la fenêtre de l'ami pillé (R-142g)", () => {
     );
   });
 
-  it("croix, voile, Échap et Voir sa fiche appellent chacun leur sortie", () => {
+  function exits() {
+    vi.useFakeTimers();
     const heard: string[] = [];
     const window = mountLive(FriendRaidedSheet, {
       ...{ lang: "fr" as const, name: "Ala" },
@@ -204,14 +213,37 @@ describe("la fenêtre de l'ami pillé (R-142g)", () => {
     });
     const dialog = propsOf(window.tree(), Dialog);
     if (typeof dialog?.children !== "function") throw new Error("fenêtre attendue");
-    dialog.close?.onClose();
-    expect(heard).toEqual(["fermée"]);
     const inside = dialog.children("titre", "texte");
-    propsOf(inside, NoteHead)?.onClose();
-    expect(heard).toEqual(["fermée", "fermée"]);
     const button = walk(inside).find(({ type }) => type === "button");
-    (button?.props as ComponentProps<"button">).onClick?.({} as never);
+    return {
+      heard,
+      veil: () => dialog.close?.onClose(),
+      cross: () => propsOf(inside, NoteHead)?.onClose(),
+      sheet: () => (button?.props as ComponentProps<"button">).onClick?.({} as never),
+    };
+  }
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("croix, voile, Échap et Voir sa fiche appellent chacun leur sortie", () => {
+    const { heard, veil, cross, sheet } = exits();
+    vi.advanceTimersByTime(APPEAR);
+    veil();
+    expect(heard).toEqual(["fermée"]);
+    cross();
+    expect(heard).toEqual(["fermée", "fermée"]);
+    sheet();
     expect(heard).toEqual(["fermée", "fermée", "fiche"]);
+  });
+
+  it("un toucher sur une fenêtre à peine ouverte ne la ferme pas", () => {
+    const { heard, veil, cross, sheet } = exits();
+    for (const wait of [0, APPEAR - 1]) {
+      vi.advanceTimersByTime(wait);
+      for (const leave of [veil, cross, sheet]) leave();
+      expect(heard).toEqual([]);
+    }
   });
 
   it("sans nom, « Un ami » ; jamais un trou", () => {
@@ -358,6 +390,24 @@ describe("la fenêtre attend son tour (G-18), et chaque sortie prévient le serv
     propsOf(tree, ReturnSummary)?.onContinue();
     expect(raided(t.tick())?.name).toBeNull();
     expect(t.closed).toEqual([]);
+  });
+
+  it("remplacée par un autre ami dans la même visite, elle repasse par la file", () => {
+    const t = screen([ala, bo]);
+    expect(raided(t.tick())?.name).toBe("Ala");
+    t.heard([bo]);
+    t.absent();
+    const tree = t.tick();
+    expect(raided(tree)).toBeNull();
+    const summary = propsOf(tree, ReturnSummary);
+    expect(summary).not.toBeNull();
+    summary?.onContinue();
+    expect(raided(t.tick())?.name).toBeNull();
+    expect(t.closed).toEqual([]);
+    busy = true;
+    t.heard([ala]);
+    expect(raided(t.tick())).toBeNull();
+    expect(t.read()).toMatchObject({ pending: true, shown: false });
   });
 
   it("« Voir sa fiche » la ferme, le dit au serveur, et ouvre la fiche de cet ami à sa place", () => {

@@ -104,24 +104,29 @@ export function useReturnNews(store: GameStore, state: PlayerState): ReturnNews 
   const raider = isVisible("friends", state.tier) ? sent : null;
   const [queue, setQueue] = useState(NO_COMBATS);
   const [showing, setShowing] = useState<ReturnShowing>(null);
+  const [shownRaider, setShownRaider] = useState<number | null>(null);
   const foeBoosts = useFoeBoosts(store);
   const reports = state.reports;
   useEffect(() => {
     setQueue((known) => enqueueCombats(known, reports, freshSince));
   }, [reports, freshSince]);
 
+  const raided = showing === "raider" && raider?.id === shownRaider ? raider : null;
   useEffect(() => {
-    if (showing === "raider" && raider === null) setShowing(null);
-  }, [showing, raider]);
+    if (showing === "raider" && raided === null) setShowing(null);
+  }, [showing, raided]);
 
   const waiting = queue.waiting.length;
   const card = showing === "card" ? (queue.waiting[0] ?? null) : null;
   const summary = showing === "summary" ? absence : null;
   const boosts = card?.kind === "raid" ? shownBoosts(foeBoosts.get(card.at) ?? 0, state.tier) : 0;
   const seen = useShownCount(card, boosts, summary);
-  const raided = showing === "raider" ? raider : null;
   const after = (cards: number): ReturnShowing =>
     nextShowing(cards, absence !== null, raider !== null);
+  const show = (cards: number): void => {
+    setShowing(after(cards));
+    setShownRaider(raider?.id ?? null);
+  };
   // Avant la première visite, ou un combat neuf pas encore enfilé : on ne sait pas encore ce qui
   // s'ouvrira, aucun tuto ne doit le devancer. Une première visite ratée ne retient plus rien :
   // aucun combat n'est neuf, le reste du jeu passe.
@@ -138,7 +143,7 @@ export function useReturnNews(store: GameStore, state: PlayerState): ReturnNews 
     cardShown: (report) => seen.has(combatKey(report)),
     next() {
       setQueue(dropCombat);
-      setShowing(after(waiting - 1));
+      show(waiting - 1);
     },
     detail() {
       noteGesture("combatDetail");
@@ -154,7 +159,7 @@ export function useReturnNews(store: GameStore, state: PlayerState): ReturnNews 
       setShowing(null);
     },
     open() {
-      setShowing(after(waiting));
+      show(waiting);
     },
   };
 }

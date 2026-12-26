@@ -76,7 +76,7 @@ pillages de la saison d'avant.
   l'avertissement arrive sans quitter la page.
 - **L'ami pillé** : la fenêtre « Pillages entre amis » (titre : **choix de Claude, à confirmer**), un seul bouton, _Voir sa fiche_. Croix, Échap, voile et bouton la ferment
   et envoient `{ compris }`. Elle passe après la sanction, les cartes de combat et le résumé d'absence, une à la fois. L'envoi en échec est compté (`friendRaidedUnsent`), mais ne
-  se dit pas au joueur (**choix de Claude, à confirmer**) : la fenêtre revient à la visite suivante. L'ami à l'écran y reste quand une visite en apporte un autre. Si son morceau n'a pas pu se charger, elle n'a pas été lue, donc rien ne part. Sans nom, elle dit « Un ami ».
+  se dit pas au joueur (**choix de Claude, à confirmer**) : la fenêtre revient à la visite suivante. L'ami à l'écran y reste quand une visite en apporte un autre. Si la visite le retire, le suivant repasse par la file ; et aucune sortie ne marche avant `--dur-appear`, pour qu'un toucher destiné à l'un ne ferme pas la fenêtre de l'autre. Si son morceau n'a pas pu se charger, elle n'a pas été lue, donc rien ne part. Sans nom, elle dit « Un ami ».
 - **_Voir sa fiche_ n'a pas de compteur à elle** : la fenêtre fermée est déjà comptée par le serveur. La fiche s'ouvre ici sans le classement, donc elle a son
   propre morceau ; le classement le charge avec lui. Son attente se voit et se ferme. Si la vitrine de l'ami manque, elle garde le nom de la fenêtre, sans rien
   montrer d'un organisme simulé.

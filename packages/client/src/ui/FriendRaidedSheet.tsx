@@ -1,6 +1,7 @@
 import type { TextKey } from "@o27/data";
 import { fillText, translate } from "../game/text";
 import type { Lang } from "../game/text";
+import { useSettled } from "../game/useSettled";
 import { Dialog } from "./Dialog";
 import { NoteHead } from "./NoteHead";
 
@@ -10,7 +11,14 @@ export function FriendRaidedSheet(props: {
   readonly onOpen: () => void;
   readonly onClose: () => void;
 }) {
-  const { lang, onOpen, onClose } = props;
+  const { lang } = props;
+  const ready = useSettled("friend-raided");
+  const onOpen = (): void => {
+    if (ready()) props.onOpen();
+  };
+  const onClose = (): void => {
+    if (ready()) props.onClose();
+  };
   const t = (key: TextKey): string => translate(lang, key);
   const name = props.name ?? t("friends.raided.someone");
   return (
