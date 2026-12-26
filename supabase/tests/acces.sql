@@ -7685,6 +7685,15 @@ begin
 end;
 $$;
 
+create function pg_temp.cellule (n integer) returns text
+language sql
+as $$
+  select concat_ws(' ', e.etat ->> 'tier', e.version, p.place)
+  from public.etats_joueur e
+  join public.places p on p.joueur = e.joueur and p.saison = e.saison
+  where e.joueur = pg_temp.tr(n) and e.saison = pg_temp.saison_t()
+$$;
+
 create function pg_temp.heures_de (n integer) returns text
 language sql
 as $$
@@ -7701,11 +7710,13 @@ as $$
   ) t
 $$;
 
-insert into auth.users (id, is_anonymous) select pg_temp.tr(n), n = 81 from generate_series(1, 99) n;
+insert into auth.users (id, is_anonymous) select pg_temp.tr(n), n in (81, 95) from generate_series(1, 99) n;
 insert into public.places (joueur, saison, monde, place)
 select pg_temp.tr(n), pg_temp.saison_t(), 91, n from generate_series(1, 80) n;
 insert into public.vitrines (saison, monde, place, joueur, carte)
 values (pg_temp.saison_t(), 91, 1, pg_temp.tr(1), '{"name":"Vorticella","tier":6}');
+insert into public.etats_joueur (joueur, saison, etat, version)
+select pg_temp.tr(n), pg_temp.saison_t(), '{"tier":6}', 4 from unnest(array[1, 2, 37, 38]) n;
 insert into public.gardiens (joueur) values (pg_temp.tr(99));
 
 do $$
@@ -7767,6 +7778,8 @@ begin
     pg_temp.verdicts(1, 2), 'juge tricheur nourrissiere 4');
   perform pg_temp.egal('l''ami pillé est averti', pg_temp.peines(2), p);
   perform pg_temp.egal('qui pille n''a pas de deuxième sanction', pg_temp.peines(1), a);
+  perform pg_temp.egal('aucune cellule effacée : qui pille, jugé par le jeu', pg_temp.cellule(1), '6 4 1');
+  perform pg_temp.egal('aucune cellule effacée : l''ami pillé, jugé par le jeu', pg_temp.cellule(2), '6 4 2');
   perform pg_temp.piller(1, 2, 7.5);
   perform pg_temp.egal('un pillage de plus : rien de plus pour qui pille', pg_temp.peines(1), a);
   perform pg_temp.egal('un pillage de plus : rien de plus pour l''ami pillé', pg_temp.peines(2), p);
@@ -8053,6 +8066,8 @@ begin
       pg_temp.verdicts(v_paire.de, v_paire.vers), 'juge tricheur ' || v_paire.verdict || ' 4');
     perform pg_temp.egal('un pillage de plus : aucune sanction de plus', pg_temp.peines(v_paire.vers), v_paire.attendu);
   end loop;
+  perform pg_temp.egal('aucune cellule effacée : qui pille, jugé par le gardien', pg_temp.cellule(37), '6 4 37');
+  perform pg_temp.egal('aucune cellule effacée : l''ami pillé, jugé par le gardien', pg_temp.cellule(38), '6 4 38');
 
   if public.ecarter_signalement(g, pg_temp.signalement_de(41)) is distinct from true then
     raise exception 'ECHEC : le gardien n''écarte pas des pillages entre amis';
@@ -8319,6 +8334,15 @@ begin
     pg_temp.heures_de(85), '80 soi 4 ami 3,83 soi 4 ami 3,87 soi 4 ami 3,88 soi ami 5');
   perform pg_temp.egal('les deux sortes de sanction suivent la partie, une de chaque',
     pg_temp.peines(85), 'avertissement_pille nourrissiere jeu,avertissement tricheur gardien');
+
+  insert into public.etats_joueur (joueur, saison, etat, version)
+  values (pg_temp.tr(95), s, '{"tier":4,"counters":{"harvests":3}}', 1);
+  insert into public.amities (petit, grand, cree_le, petit_vu_le, grand_vu_le)
+  values (pg_temp.tr(93), pg_temp.tr(95), pg_temp.jour_t(1), pg_temp.jour_t(2), pg_temp.jour_t(3));
+  rendu := pg_temp.reprendre(pg_temp.tr(95), pg_temp.tr(91), 30);
+  perform pg_temp.egal('la partie passe à un compte rangé avant l''ami', rendu::text, 'true');
+  perform pg_temp.egal('chacun garde son heure de fenêtre, le visiteur passé de grand à petit',
+    pg_temp.heures_de(91), '93 soi 4 ami 3');
 end;
 $$;
 
