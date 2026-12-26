@@ -23,8 +23,10 @@ cette attente, elle écrivait quand même l'invitation et l'amitié sous P. Plus
 2. **Le code est resté à P** : rien ne change. Un transfert qui commence ensuite attend N, puis emporte cet ami avec les autres (ADR 0209).
 3. **Le code est passé à Q** : l'invitation, l'amitié et la nouvelle vont à Q, donc le coffre aussi, quand N atteint le palier 4. La borne de trente amis se
    compte sur Q. La place ne bouge pas : la partie de P, et sa place, sont passées à Q dans la même transaction que le code.
-4. **Le code ne marche plus** (Q avait déjà le sien, ou P a supprimé son compte) : N garde la place prise et finit comme avec un code inconnu, sans
-   ami, ni invitation, ni coffre, pour lui comme pour qui l'invitait. Cette place peut être une des dix d'invités. **Choix de Claude, à confirmer.**
+4. **Le code ne marche plus** (Q avait déjà le sien, ou P a fini de supprimer son compte avant la relecture) : N garde la place prise et finit comme avec un code inconnu, sans
+   ami, ni invitation, ni coffre, pour lui comme pour qui l'invitait. Cette place peut être une des dix d'invités. B-14 reste respectée : elle se
+   juge quand la place est donnée (conception, 7.3), et N arrivait alors par un code valide. La place compte toujours parmi les dix, et `prendre_place` n'en
+   donne toujours aucune. **Choix de Claude, à confirmer.**
 5. **À qui est le code, et la place de cette personne, se lisent en une seule instruction.** En deux, un transfert fini entre les deux faisait
    chercher la place de P, déjà partie : l'ami naissait dans un autre océan.
 
@@ -75,6 +77,8 @@ identifiants n'est plus celui des clés. PostgreSQL arrêterait alors l'une des 
   - la naissance qui attend le verrou du compte ne tient plus celui du visiteur. Avec le verrou ajouté après les deux autres, cet essai doit échouer ;
     personne ne l'a encore vu.
 - `packages/server/src/friends.test.ts` : une place d'invité rendue sans naissance : la partie y naît, sans coffre, et rien n'est compté.
+- **La décision 5 n'est tenue par aucun essai** : avec deux lectures au lieu d'une, les trois essais passeraient encore. Deux sessions ne peuvent pas s'arrêter
+  entre deux lectures qui n'attendent rien. Elle tient par la lecture unique du code et de la place, à vérifier en relecture.
 
 **Le SQL n'a pas tourné sur le poste qui l'a écrit**, faute de base : la CI est la première à le jouer. Les droits sont déjà essayés par `supabase/tests/acces.sql`.
 
@@ -89,4 +93,7 @@ identifiants n'est plus celui des clés. PostgreSQL arrêterait alors l'une des 
 - **Un croisement possible avec la suppression d'un compte, d'avant ce changement.** Si l'ami prend la place d'un joueur disparu pour qui son hôte avait voté, et si
   l'hôte supprime son compte au même instant, la naissance tient cette voix et demande le compte, et la suppression fait l'inverse. PostgreSQL arrête l'une des
   deux : le serveur redemande la naissance ; la suppression répond par une erreur, à recommencer. Prendre les comptes avant les places le fermerait.
+- **L'hôte supprime son compte, et la suppression est encore ouverte à la relecture.** Le code se lit encore ; l'invitation attend la fin de la suppression, puis la clé
+  étrangère la refuse. Tout est annulé, la place de N comprise, et une ligne va au journal. Le serveur redemande aussitôt : le code n'existe plus, et N reçoit une
+  place ordinaire, sans ami ni coffre. C'était déjà ainsi avant ce changement.
 - **`repondre_ami` et `demander_ami` (branche 9)** prennent les verrous d'amis par identifiant croissant, sans exception.
