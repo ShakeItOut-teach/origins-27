@@ -83,6 +83,24 @@ Un site resté ouvert (C-16) : ses dons aux neuf recherches passent ; bâtir ou 
 pas lire la version 41 et propose de recharger (R-06). Le serveur part avant le site (ADR 0180), donc le cas inverse n'existe
 pas. Aucune colonne de la base ne contient une recherche d'alliance : tout est dans la partie du joueur, il n'y a rien à migrer.
 
+### À mettre en ligne avant le 30/12/2026 à 15 h 54 UTC
+
+À cette heure commence le jour 9 de la saison 2, celui où les alliances s'ouvrent, et les Jonctions avec elles. Avant, aucune partie
+du serveur n'a ni l'une ni les autres : la relecture n'a rien à repartager ni à rembourser. Le nouveau serveur doit donc écrire la
+version 42 avant cette heure. Une partie écrite avant se relit juste, même des jours plus tard.
+
+Si l'ancien serveur écrit encore après, deux corrections du code sont à faire **avant** la mise en ligne :
+
+1. **Les points d'alliance en attente** (`readResearch`, `save-donations.ts`). La relecture d'une version plus ancienne que 41
+   repartage entre onze recherches des points déjà comptés dans neuf : des recherches déjà montées perdraient un niveau. Il faut
+   d'abord verser ces points jusqu'au `now` de la partie, dans l'ordre des neuf seules (`techOrder` sans `JOINED_TECHS`), poser
+   `syncedAt` à ce `now`, puis ajouter les deux recherches à zéro. À faire dans `player.ts`, là où `worldSeed` et `now` sont connus.
+2. **Le remboursement des Jonctions** (`save-organelles.ts`). Il arrive à l'heure de la dernière visite : la réserve peut
+   dépasser son plafond, donc l'absence ne produit plus rien et les récoltes rentrées sont perdues ; une attaque peut aussi en
+   prendre une part avant que le joueur l'ait vu. Il faut le garder à part jusqu'à la visite, par exemple dans un coffre de
+   récompense, qui entre en entier et ne se pille pas. Déplacer l'appel après `advance` ne suffit pas : la partie relue est déjà en
+   version 42, et ses Jonctions sont effacées.
+
 ## Équilibre
 
 Quarante saisons de robots, huit mondes par rythme, médiane (de la plus tôt à la plus tard). « Neutre » : un essai hors du
