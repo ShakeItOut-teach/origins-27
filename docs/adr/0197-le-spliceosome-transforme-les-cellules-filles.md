@@ -88,6 +88,10 @@ Enfermer ses troupes les met à l'abri. C'est permis, et ça se paie :
 
 ## L'écran
 
+**Dessin et écran validés par le propriétaire le 26/12/2026.** La question : « le dessin du Spliceosome (la boule à pétales traversée
+par un brin) et son écran te plaisent-ils ? » Sa réponse, mot pour mot : « Oui ça me va ». Elle vaut pour le dessin et l'écran,
+pas pour les autres choix « à confirmer » de cet ADR.
+
 La planche acceptée est la proposition 1, « la grande troupe », comme au Centrosome. La page réemploie ses morceaux : la rangée des
 rôles et des niveaux (`ArmyPicker`), le curseur, le prix et le bouton du bas (`useTray`, `TrayParts`), la file (`LotQueue`), l'aide
 (`HelpPage`). Elle est chargée à la demande, à part de celle du Centrosome.
