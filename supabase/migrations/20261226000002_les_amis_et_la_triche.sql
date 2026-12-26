@@ -21,6 +21,9 @@ alter table public.amities
   add column petit_vu_le timestamptz,
   add column grand_vu_le timestamptz;
 
+alter table public.attaques
+  add column meme_adresse boolean not null default false;
+
 create function public.pillages_sans_retour (
   p_saison bigint,
   p_sorte text,
@@ -70,18 +73,19 @@ as $$
               )
           )
         )
+        and not (p_sorte = 'amis_pillages' and a.meme_adresse)
         and not exists (
           select 1
           from public.signalements_comptes c
           join public.signalements_comptes d on d.signalement = c.signalement
           join public.signalements_triche s on s.id = c.signalement
-          where c.joueur = p_attaquant
+          where p_sorte = 'meme_ip_pillages'
+            and c.joueur = p_attaquant
             and c.role = 'profite'
             and d.joueur = p_defenseur
             and d.role = 'pille'
             and s.saison = p_saison
-            and s.sorte in ('meme_ip_pillages', 'amis_pillages')
-            and s.sorte <> p_sorte
+            and s.sorte = 'amis_pillages'
             and a.regle_le <= coalesce(s.decide_le, now())
         )
     )
@@ -374,6 +378,14 @@ begin
           jsonb_build_object('joueur', v_defenseur, 'role', 'pille', 'pillages', v_compte)
         )
       );
+      update public.attaques a
+      set meme_adresse = true
+      where a.attaquant = v_attaquant
+        and a.defenseur = v_defenseur
+        and a.saison = v_saison
+        and a.combat > v_combat - p_fenetre_ms
+        and a.etat = 'resolue'
+        and not a.meme_adresse;
     else
       v_compte := public.pillages_sans_retour(
         v_saison, 'amis_pillages', v_attaquant, v_defenseur, v_combat, p_fenetre_ms

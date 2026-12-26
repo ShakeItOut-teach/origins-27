@@ -8226,6 +8226,38 @@ begin
     pg_temp.verdicts(73, 74), 'rien');
   perform pg_temp.egal('à regarder à la même adresse, puis sans elle : il reste à regarder',
     pg_temp.verdicts(73, 74, 'meme_ip_pillages'), 'a_regarder 3');
+
+  perform pg_temp.lier(79, 80, 0.5);
+  perform pg_temp.piller(82, 79, 1);
+  perform pg_temp.meme_adresse(79, 'd');
+  perform pg_temp.meme_adresse(82, 'd');
+  foreach jour in array array[9, 10, 11] loop
+    perform pg_temp.piller(79, 82, jour);
+  end loop;
+  perform pg_temp.meme_adresse(82, 'e');
+  perform pg_temp.meme_adresse(80, 'e');
+  perform pg_temp.piller(82, 80, 11.2);
+  perform pg_temp.piller(82, 80, 11.4);
+  perform pg_temp.piller(82, 80, 11.6);
+  perform pg_temp.egal('trois comptes, un signalement ouvert : l''un profite',
+    pg_temp.verdicts(79, 80, 'meme_ip_pillages'), 'a_regarder 3');
+  perform pg_temp.egal('trois comptes, un signalement ouvert : le troisième profite aussi',
+    pg_temp.verdicts(82, 80, 'meme_ip_pillages'), 'a_regarder 3');
+  perform pg_temp.piller(79, 80, 12);
+  perform pg_temp.piller(79, 80, 13);
+  perform pg_temp.egal('voisins d''un signalement, l''un profite et l''autre est pillé, sans adresse commune : qui pille est prévenu',
+    pg_temp.prevenu(79, 13.1), '[80] []');
+  perform pg_temp.egal('voisins d''un signalement, l''un profite et l''autre est pillé, sans adresse commune : l''ami pillé aussi',
+    pg_temp.prevenu(80, 13.1), '[] [79]');
+  perform pg_temp.piller(79, 80, 14);
+  perform pg_temp.egal('voisins d''un signalement, l''un profite et l''autre est pillé, sans adresse commune : signalés entre amis',
+    pg_temp.verdicts(79, 80), 'juge tricheur pas_concerne 3');
+
+  delete from public.marques_adresse m where m.joueur in (pg_temp.tr(79), pg_temp.tr(82));
+  perform pg_temp.lier(79, 82, 0.5);
+  perform pg_temp.piller(79, 82, 14.5);
+  perform pg_temp.egal('trois comptes, marques effacées, un pillage de plus : ceux de la même adresse ne recomptent pas entre amis',
+    pg_temp.verdicts(79, 82), 'rien');
 end;
 $$;
 
