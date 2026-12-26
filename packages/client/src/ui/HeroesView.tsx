@@ -2,6 +2,7 @@ import type { PlayerState } from "@o27/core";
 import type { HeroId, TextKey } from "@o27/data";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ChestLoot } from "../game/chestLoot";
+import { useChestsRequest } from "../game/chestsFocus";
 import { noteGesture } from "../game/gestures";
 import { homeLegend, homeNotes } from "../game/heroFacts";
 import { revealsOf } from "../game/heroReveal";
@@ -122,6 +123,10 @@ export function HeroesView(props: Props) {
   const [toChests, setToChests] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const waiting = useWaitingView(root);
+  const askChests = useCallback(() => {
+    setToChests(true);
+  }, []);
+  useChestsRequest(askChests);
   const chestsShown = useCallback(() => {
     setToChests(false);
   }, []);
@@ -192,7 +197,7 @@ export function HeroesView(props: Props) {
           }}
           onChests={() => {
             setSheet(null);
-            setToChests(true);
+            askChests();
             props.onView("chests");
           }}
         />

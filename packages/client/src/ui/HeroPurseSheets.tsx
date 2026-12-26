@@ -3,6 +3,7 @@ import type { HeroId, Order, TextKey } from "@o27/data";
 import { noteGesture } from "../game/gestures";
 import { amberFact } from "../game/heroPurse";
 import { heroName } from "../game/heroView";
+import { purseFocus } from "../game/purseFocus";
 import { starRows } from "../game/starList";
 import type { StarRow } from "../game/starList";
 import { translate } from "../game/text";
@@ -105,7 +106,14 @@ export function HeroPurseSheets(props: {
     onOpen(null);
   };
   if (open !== "list")
-    return <HeroSheet {...{ state, lang, onClose, onChests }} hero={open} send={props.send} />;
+    return (
+      <HeroSheet
+        {...{ state, lang, onClose, onChests }}
+        hero={open}
+        send={props.send}
+        returnFocus={() => purseFocus(document)}
+      />
+    );
   return (
     <StarList
       {...{ state, lang, onClose, onChests }}

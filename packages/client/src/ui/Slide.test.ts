@@ -156,6 +156,13 @@ describe("la pastille d'un organite sur la lame (ADR 0172)", () => {
 });
 
 describe("la lame de la cellule (ADR 0134)", () => {
+  it("la lame laisse la place de la languette", () => {
+    const base = player(9);
+    const held = { ...base, heroes: { ...base.heroes, amber: 5 } };
+    expect(stage(held)).toMatch(/class="slide has-purse[ "]/);
+    expect(stage(base)).not.toContain("has-purse");
+  });
+
   it("dès le premier toucher, la lame et la cellule au milieu (ADR 0151)", () => {
     const tier = SLOTS_TIER - 1;
     const state = player(tier);

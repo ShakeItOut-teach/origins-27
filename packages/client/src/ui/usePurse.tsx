@@ -2,10 +2,12 @@ import type { OrderResult, PlayerState } from "@o27/core";
 import type { HeroId, Order } from "@o27/data";
 import { useState } from "react";
 import type { ReactNode } from "react";
+import { requestChests } from "../game/chestsFocus";
 import { noteGesture } from "../game/gestures";
 import { purseShown } from "../game/starPurse";
 import type { Place, Rubric, Tab } from "../game/tabs";
 import type { Lang } from "../game/text";
+import { isVisible } from "../game/unlock";
 import { HeroPurse, HeroPurseSheets } from "./OnDemandViews";
 
 export interface PurseWays {
@@ -20,9 +22,9 @@ export function usePurse(
   ways: PurseWays,
 ): { readonly tongue: ReactNode; readonly sheets: ReactNode } {
   const [open, setOpen] = useState<HeroId | "list" | null>(null);
-  if (!purseShown(state)) return { tongue: null, sheets: null };
+  if (open !== null && !isVisible("heroGrowth", state.tier)) setOpen(null);
   return {
-    tongue: (
+    tongue: purseShown(state) && (
       <HeroPurse
         {...{ state, lang }}
         onOpen={() => {
@@ -38,6 +40,7 @@ export function usePurse(
         onOpen={setOpen}
         onChests={() => {
           setOpen(null);
+          requestChests();
           ways.onGo("cell", "chests");
         }}
       />
