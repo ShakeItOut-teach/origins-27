@@ -9,6 +9,8 @@ Une migration, un appel du serveur, rien à l'écran, aucun format de partie cha
 Mise à jour du 26/12/2026 : l'ADR 0211 ajoute `petit_vu_le` et `grand_vu_le`, les échange ici avec `petit` et `grand`, et fait suivre les deux
 sortes d'avertissement. Un ami commun garde la ligne de Q, avec l'heure de Q.
 
+Mise à jour du 26/12/2026, plus tard : l'ADR 0216 redéfinit `porter_la_partie` pour qu'une personne déjà comptée ne compte plus (points 5 et 8).
+
 Changée en partie par l'ADR 0215 (26/12/2026) : `prendre_place_ami` relit à qui est le code après avoir obtenu le verrou d'amis, donc un ami né pendant le
 transfert suit le compte lui aussi (« Ce qui reste », deuxième point).
 
@@ -44,6 +46,9 @@ P est le visiteur, Q le compte par courriel.
 5. **L'invitation reçue par P** ne suit que si Q est un compte neuf (ni partie, ni place, ni première visite, ni invitation) et si ce n'est pas Q qui
    l'a invité. Sinon elle s'efface, même si P est au palier 4 et pas encore compté : la personne n'était pas nouvelle. La partie garde
    son coffre d'invité et sa place, même d'invité. **Choix de Claude, à confirmer.**
+   **Une personne déjà comptée ne compte plus jamais**, quel que soit l'hôte du compte rejoint. Si P a déjà compté, son invitation passe à Q,
+   à la place de celle de Q quand elle attend encore ; si celle de Q a déjà compté, elle reste seule. L'hôte qui a gagné le coffre garde donc la place remplie et le
+   portrait ; l'autre hôte garde l'ami, sans coffre ni place. **Choix de Claude, à confirmer.**
 6. **Les invitations faites par P** passent à Q ; celle de Q lui-même s'efface. Q peut alors en avoir plus de 300 en attente : la prochaine
    naissance par son lien ramène à 300 (ADR 0205, point 6).
 7. **Les amitiés de P passent à Q**, `petit` et `grand` remis dans l'ordre, les finies comprises : la détection de triche les lira. Celle entre P et Q
@@ -51,7 +56,7 @@ P est le visiteur, Q le compte par courriel.
    (`amis-triche`), qui les ajoute, les échangera ici avec `petit` et `grand`.
 8. **Les nouvelles d'ami suivent** : celles de P, et celles qui parlent de P. Entre P et Q, elles s'effacent : la table refuse une nouvelle de soi à
    soi. S'effacent aussi une fin d'amitié entre P et quelqu'un qui est encore l'ami de Q, dans les deux sens, et l'arrivée de P chez un hôte à qui
-   celle de Q est déjà annoncée. **Choix de Claude, à confirmer.**
+   celle de Q est déjà annoncée ; de même « a compté », dit une seule fois à un hôte. **Choix de Claude, à confirmer.**
 9. **Trente amis au plus, par `reprendre_partie`.** Les chiffres viennent de `data` et doivent arriver en paramètre (B-03) ; or `transferer` garde
    sa signature. Le corps vit donc dans `porter_la_partie`, fermée à tous, serveur compris. `reprendre_partie` reçoit quatre bornes (amis, amis
    payés, coffres par ami, bonus) et les lui passe ; `transferer` l'appelle sans borne. Q garde tous ses amis, puis les plus anciens de P, lus sous

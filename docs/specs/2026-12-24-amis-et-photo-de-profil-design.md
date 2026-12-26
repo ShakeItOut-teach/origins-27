@@ -197,14 +197,15 @@ autre océan » :
 ## 4. Ce que les deux chantiers partagent
 
 - **« Ma partie » a trois onglets : Profil · Amis · Réglages** (`client/src/ui/AccountSheet.tsx`). Profil
-  (`ProfileTab.tsx`) et Réglages (`SettingsTab.tsx`) existent (ADR 0191) ; Amis s'y ajoute à la branche 8. La
+  (`ProfileTab.tsx`) et Réglages (`SettingsTab.tsx`) existent (ADR 0191) ; Amis aussi (`FriendsTab.tsx`, ADR 0216). La
   barre est `PageTabs.tsx`. Chaque onglet se charge à la demande (`AccountTabs.tsx`), comme la fiche (ADR 0183).
 - **Le portrait** : l'onglet Amis montre celui de chaque ami, l'arrivée celui de qui invite, la fiche d'un
   joueur le sien.
 - **Deux sortes de données.** Les amis durent plus qu'une saison (« 21 oui ils restent amis ») : leurs tables sont par compte, hors de la partie.
   La photo repart à zéro à chaque saison : elle vit **dans la partie**, comme le pigment.
-- **Une fiche de joueur** (`client/src/ui/PlayerSheet.tsx`, ADR 0193) : portrait, nom, « Humain », zone, bannière, « Voir sur
-  la carte », sans bouton d'attaque. Le classement l'ouvre ; l'onglet Amis l'ouvrira à la branche 8. L'océan garde sa fiche d'envoi, avec le portrait en plus. Pour qui regarde, la zone et
+- **Une fiche de joueur** (son contenu est `client/src/ui/PlayerCard.tsx`, ADR 0193) : portrait, nom, « Humain », zone, bannière, « Voir sur
+  la carte », sans bouton d'attaque. `PlayerSheet.tsx` le montre dans une fenêtre, depuis le classement et la fenêtre de l'ami pillé ; l'onglet Amis le montre
+  dans sa propre page (ADR 0216). L'océan garde sa fiche d'envoi, avec le portrait en plus. Pour qui regarde, la zone et
   « Voir sur la carte » n'existent qu'une fois l'océan ouvert (`worldMap`, palier 6), la bannière une fois les alliances
   ouvertes (`alliances`, palier 9) ; avant, la fiche montre le portrait, le nom et ce qui touche à l'amitié (F-03).
 
@@ -382,7 +383,7 @@ prévoyait pas ce dessin. **Construit (ADR 0216)**, au plus simple, sans l'avoir
 **Quand elle apparaît (choix de Claude)** : au palier 4, par un élément `friends` de la table de déblocage
 (`data/src/unlocks.ts`), avec l'ordre `takeFriendChests`. C'est le palier où un ami
 compte : on invite à ce qu'on a déjà vécu. Avant, ni onglet, ni lien (F-03). **Élément construit (ADR 0199)**. L'ordre
-(ADR 0205) s'ouvre au même palier (ADR 0216) ; R-22 est faite (ADR 0214). Le mot « palier » ne s'écrit pas au joueur : l'aide dit le nombre de récoltes qui l'ouvre, lu dans
+(ADR 0205) s'ouvre au même palier (ADR 0216) ; R-22 est faite (ADR 0214). La page Amis n'écrit pas « palier » : un numéro ne dit pas quoi faire, l'aide dit le nombre de récoltes qui l'ouvre, lu dans
 la table de déblocage.
 
 ### 5.6 Devenir amis quand on joue déjà
@@ -555,6 +556,7 @@ places voulues et celle des numéros d'invités, dans l'ordre préféré :
 
 **La 301e invitation en attente** : sous le verrou de la ligne `codes_ami` de l'inviteur, elle compte d'abord celles arrivées au
 palier 4 (7.4), si la plus ancienne en est une. S'il en reste 300, la plus ancienne encore en attente s'efface, et la nouvelle s'écrit.
+Seule exception : un arrivé au palier 4 dont le compte est tenu un instant n'est ni compté ni effacé ; il attend, au-delà de 300, la visite suivante (ADR 0216).
 L'invité effacé garde sa partie et son amitié. Un arrivé qui n'est pas menacé attend la prochaine visite de l'inviteur. **Construit
 (ADR 0205)** dans `accueillir_joueur`, qui appelle `prendre_place_ami` puis fait ce compte. Le serveur n'appelle `prendre_place_ami`
 lui-même que si `accueillir_joueur` échoue : une panne du compte ne coûte à l'invité ni sa place, ni son coffre.
@@ -578,9 +580,9 @@ palier 4 (`etat ->> 'tier'`, déjà lu ainsi dans `mig/20261125000001_autour_du_
 saison. Quand `comptes` atteint dix sans bonus déjà gagné, même en réunissant deux comptes (9.1), elle écrit `bonus_gagne_le` et ajoute dix à `coffres_gagnes`. Rien
 ne s'ajoute aux ordres de l'invité. Rien ne se perd tant que sa partie existe : la vérité est sa partie, et une remise à zéro
 compte d'abord (9.1). Un compte supprimé avant d'être compté ne compte pas. Seule `invitations` compte : une amitié par
-accord n'y écrit rien, donc elle ne peut donner ni coffre ni bonus. Coût : un appel de plus par visite d'un joueur au palier 4 ou
-plus, après la marque d'adresse et en même temps que celui des sanctions (`playState`, `server/src/play.ts`) ; sans code, la base
-répond tout de suite.
+accord n'y écrit rien, donc elle ne peut donner ni coffre ni bonus. Coût : deux appels de plus par visite d'un joueur au palier 4 ou
+plus, l'un après l'autre, après la marque d'adresse et en même temps que celui des sanctions (`playState`, `server/src/play.ts`) : `compter_amis`, puis
+`coffres_ami`, qui lit par sa clé la ligne de `codes_ami`, pour annoncer le coffre tout juste gagné (ADR 0216) ; sans code, la base répond tout de suite.
 
 **Prendre** passe par le moteur (B-01 à B-06) :
 
@@ -595,7 +597,7 @@ répond tout de suite.
 Deux téléphones en même temps : le premier passe ; le second trouve une autre version, relit, et ne trouve plus
 rien. Le même ordre rejoué rend la première réponse.
 
-**Construit (ADR 0205)**, ouvert par la page (ADR 0216) ; `/etat` rend `friendChests`, les coffres à prendre, absent s'il n'y en a pas. Le palier lu est celui de la partie enregistrée de l'invité. Les trente
+**Construit (ADR 0205)**, ouvert par la page (ADR 0216) ; `/etat` rend `friendChests`, les coffres à prendre, absent s'il n'y en a pas, `null` si la base n'a pas répondu. Le palier lu est celui de la partie enregistrée de l'invité. Les trente
 repartent quand la saison en cours avance, jamais quand elle recule.
 
 **L'ordre des verrous** (B-29) :
@@ -750,6 +752,8 @@ Même Wi-Fi : jamais un refus. Le nombre d'amis comptés venus de la même adres
   - si Q a déjà un code, celui de P cesse de marcher : son lien ouvre le jeu comme un code inconnu (7.2), et l'onglet montre
     celui du compte. Sinon, celui de P suit ;
   - l'invitation reçue par P ne suit que si Q est un compte neuf (7.3, point 2) et n'a pas la sienne ; sinon elle s'efface ;
+  - une personne déjà comptée ne compte plus jamais, quel que soit l'hôte : l'invitation de P qui a compté passe à Q, à la place de celle qu'il avait encore en
+    attente (ADR 0209, point 5 ; **choix de Claude, à confirmer**) ;
   - passée à un compte ancien, la partie de P garde son coffre d'invité et sa place, même d'invité : seule l'invitation s'efface (**choix de
     Claude, à confirmer**) ;
   - les invitations faites par P passent à Q, sauf celle de Q lui-même, qui s'efface ;
@@ -757,7 +761,7 @@ Même Wi-Fi : jamais un refus. Le nombre d'amis comptés venus de la même adres
     `vu_le` s'échangent avec eux (ADR 0211) ; Q garde
     ses amis et reçoit ceux de P, 30 au plus : l'amitié en trop est finie, et l'ami le lit (**choix de Claude, à confirmer**) ;
   - les nouvelles de P, et celles qui parlent de lui, passent à Q ; entre P et Q, elles s'effacent, comme une fin d'amitié avec un ami de Q
-    et une arrivée annoncée deux fois ;
+    et une arrivée ou un « a compté » annoncés deux fois ;
   - ses marques d'adresse passent à Q avec leur jour ; son avertissement de triche aussi, et celui de l'ami pillé, sauf si Q a déjà le
     même cette saison.
 - Le portrait suit la partie ; le titre d'APEX se relit si elle n'en a pas (7.6).

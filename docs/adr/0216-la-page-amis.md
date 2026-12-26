@@ -8,7 +8,8 @@ Change en partie l'ADR 0205 (l'ordre `takeFriendChests` sort de `UNOPENED_ORDERS
 saison et la teinte de chaque ami ; une sorte de nouvelle de plus). Change les annexes de la charte `docs/identite/charte-ecrans.md` (les tailles d'un
 portrait) et `docs/identite/charte-controles.md` (G-05).
 
-Une migration, un ordre ouvert, un onglet, un bandeau d'arrivée ; aucun format de partie changé, aucune règle du livre changée, aucune dépendance.
+Une migration, un ordre ouvert, un onglet, un bandeau d'arrivée ; **la sauvegarde passe de la version 43 à la 44**, parce que `tutorialRewards` peut contenir `Friends`, qu'un
+site d'avant ne sait pas lire (B-20, C-16). Une partie 43 se relit telle quelle. Aucune règle du livre changée, aucune dépendance.
 
 ## Contexte
 
@@ -28,27 +29,30 @@ La planche disait « quand il revient jouer un autre jour ». C'est périmé : l
 
 1. **L'onglet Amis et l'ordre `takeFriendChests` s'ouvrent ensemble au palier 4**, par l'élément `friends` de la table de déblocage. Avant, ni onglet, ni
    lien, ni point (F-03). `UNOPENED_ORDERS` ne garde que `choosePath`.
-2. **On ne dit jamais « palier 4 » au joueur** : ce mot n'est écrit nulle part ailleurs dans le jeu. L'aide dit la condition du palier, un nombre de
+2. **La page Amis ne dit pas « palier 4 »** : un numéro de palier ne dit pas quoi faire, un nombre de récoltes, si. L'aide dit la condition du palier, un nombre de
    récoltes sur la carte, lue dans `UNLOCKS` : si l'équilibrage la change, la phrase suit.
 
 ### La page
 
-3. **Dix places, puis trente.** Une place se remplit d'un ami invité par le lien : son portrait s'il compte, le même en retrait s'il ne compte pas encore. Après dix comptés,
-   la page montre les dix places suivantes, et le compteur passe de « 10/10 » à « 11/30 ». Une place gagnée par quelqu'un qui a supprimé son compte, ou qui n'est
+3. **Dix places, puis trente.** Une place se remplit d'un ami invité par le lien : son portrait s'il compte, le même en retrait s'il ne compte pas encore. Une fois les
+   coffres du dixième pris, la page montre les dix places suivantes, et le compteur passe de « 10/10 » à « 10/30 ». Une fois le bonus gagné, une place montre un ami compté
+   cette saison, jamais celui de la saison d'avant : la base le dit pour chaque ami. Une place gagnée par quelqu'un qui a supprimé son compte, ou qui n'est
    plus un ami, reste remplie, sans portrait : rien n'est repris.
 4. **Un seul bouton « Prendre »** prend tout ce qui attend, avec le point jaune. Il est posé sur la dernière place gagnée. **Choix de Claude, à confirmer** : la planche en montrait un par coffre,
    mais l'ordre les prend tous.
 5. **Prendre n'est jamais prévu par l'appareil** (ADR 0205) : l'ordre part, et la scène d'ouverture des coffres du Symbiosome s'ouvre quand le serveur a dit oui, par dix au
    plus à la fois. Le point s'éteint au toucher, sans attendre. Qui quitte l'onglet pendant l'envoi garde ses coffres au Symbiosome : rien ne s'ouvre dans son dos.
-   S'il reste des coffres d'arrivée à ouvrir, la page dit où sont les nouveaux, sans les ouvrir avant eux.
+   S'il reste des coffres d'arrivée à ouvrir, la page dit où sont les nouveaux, sans les ouvrir avant eux. Un refus dit que les coffres sont déjà pris ; sans réponse du serveur, la
+   page dit qu'ils sont gardés et que la prise repart seule. L'attente et la panne vivent dans le magasin : quitter l'onglet ne les fait pas oublier.
 6. **Partager** est le bouton principal quand l'appareil sait partager, sinon « Copier le lien ». « Montrer le QR code » l'ouvre en grand. Le lien se lit en entier et se sélectionne à la main :
    si l'appareil refuse la copie, la page le dit.
 7. **Le QR code est écrit à la main** (C-07) : la correction la plus forte (H), qui laisse la place du portrait, dessiné sur une toile avec le portrait au centre. Un lecteur écrit à
    part, qui ne partage rien avec l'écrivain, le relit dans les essais, portrait compris.
-8. _**Vos amis**_ est une vue de la même fiche, avec « Retour » : le compte sur trente, les nouvelles neuves, puis chaque ami, avec « Vous a invité » pour celui qui l'a fait et « Pas encore compté »
-   pour un invité qui commence. **Le dessin de cette vue n'a pas été montré au propriétaire : choix de Claude, à confirmer.**
-9. **Le point jaune du dehors** (l'icône « Ma partie », puis l'onglet) ne s'allume que pour des coffres. Une nouvelle n'allume qu'un point sur _Vos amis_. **Choix de Claude, à
-   confirmer** : une nouvelle se lit, elle ne se prend pas.
+8. _**Vos amis**_ est une vue de la même fiche, avec « Retour » : le compte sur trente, les nouvelles neuves et les cinq dernières déjà vues, puis chaque ami, avec « Vous a invité » pour celui qui l'a fait et
+   « Pas encore compté » pour un invité qui commence. La base dit qui a invité (`hote`, `lire_amis`), l'appareil ne le déduit pas : un ami dont l'invitation a été effacée n'est ni l'un ni
+   l'autre, et sa ligne montre sa zone. **Le dessin de cette vue n'a pas été montré au propriétaire : choix de Claude, à confirmer.**
+9. **Le point jaune du dehors** (l'icône « Ma partie », puis l'onglet) ne s'allume que pour des coffres. Une nouvelle ne met que la pastille corail, avec son nombre, sur
+   _Vos amis_, dite à voix haute, et s'éteint dès que la vue s'ouvre. **Choix de Claude, à confirmer** : une nouvelle se lit, elle ne se prend pas.
 10. **« Ne plus être amis »** est sur la fiche d'un ami, ouverte depuis la page ou depuis la fenêtre de l'ami pillé (ADR 0211), en deux temps, avec ce qui est perdu (F-13). Le bouton
     principal est « Rester amis ». La fiche ouverte depuis le classement ne l'a pas : la branche 9 y mettra tout ce qui se fait entre amis (5.6).
 11. **Les trois états** (F-05) : en attente, une ligne ; en panne, une phrase et « Réessayer » ; sans serveur, la page le dit. Un compte que la base n'a pas su
@@ -59,12 +63,13 @@ La planche disait « quand il revient jouer un autre jour ». C'est périmé : l
 12. **`?ami=` se lit au démarrage**, se range sous `o27.ami.v1` et quitte l'adresse. L'ancienne adresse (`pages.dev`) renvoie déjà avec ses paramètres. Le code part dans `/etat`, à
     côté d'`info`, et s'oublie quand une partie est rendue. Il ne crée ni ne remplace jamais une session (F-06) : une session perdue le reste, une partie commencée s'ouvre telle quelle.
 13. **Qui arrive voit qui l'invite**, au-dessus du film : son portrait, son nom, et une ligne qui dit où il naît. Les phrases évitent « de » devant un nom de joueur, qu'on
-    ne sait pas élider. Un code inconnu, ou qui cesse de marcher pendant l'arrivée (ADR 0215), n'affiche rien et n'empêche jamais d'entrer. Une panne du portrait non plus : le bandeau manque, l'arrivée continue.
+    ne sait pas élider. Un code inconnu, ou qui cesse de marcher pendant l'arrivée (ADR 0215), n'affiche rien et n'empêche jamais d'entrer. Une panne du portrait non plus : le
+    bandeau dit « Un ami », sans portrait, et l'arrivée continue ; de même si le compte de qui invite est parti depuis.
 
 ### Ce que disent les textes
 
 14. **« Règles et confidentialité »** dit, en français et en anglais, que piller toujours dans le même sens entre amis est de la triche pour les deux et ce que chacun reçoit ; que la
-    cellule perdue dès la première fois vaut pour deux comptes de la même adresse ; et ce que le lien garde : le code, qui a invité qui, les amitiés, leurs
+    cellule perdue dès la première fois vaut pour deux comptes de la même adresse ; et ce que le lien garde : le code, dès que l'onglet Amis s'ouvre ; puis qui a invité qui, les amitiés, leurs
     nouvelles et pendant combien de jours, lu dans `FRIENDS`. Elle dit aussi qu'un compte neuf qui ne commence aucune partie est effacé, et après combien de jours sans visite,
     lu dans `VISITORS` (ADR 0214) : **choix de Claude, à confirmer**. « Neuf » compte : les comptes d'avant cette purge restent tous.
 15. **Une note de nouveautés** et un guidage au premier passage, comme pour chaque écran neuf. Le guidage donne la même petite récompense que les autres.
@@ -73,14 +78,22 @@ La planche disait « quand il revient jouer un autre jour ». C'est périmé : l
 
 16. **Dire qui a compté cite deux comptes** : la nouvelle a une clé vers qui invite et vers l'invité. `compter_amis` prend donc le compte de qui invite (`for key share`) **avant** sa ligne de
     `codes_ami`, comme la suppression d'un compte, puis ceux des invités à compter, sans jamais attendre (`skip locked`). Un invité en train de supprimer son compte n'est pas compté ; un compte
-    tenu un instant par autre chose l'est à la visite suivante. La purge des visiteurs (ADR 0214) ne tient jamais un invité arrivé au palier 4 : il a une partie. Pendant une
-    naissance, `accueillir_joueur` appelle `compter_amis` après les verrous d'amis : le compte de qui invite est alors déjà tenu, par l'invitation qui vient d'être écrite.
-    Rejouée, une naissance ne l'écrit plus, mais elle ne trouve rien en trop : la première a déjà ramené les invitations à 300.
+    tenu un instant par autre chose l'est à la visite suivante. La purge des visiteurs (ADR 0214) peut tenir un instant un invité au palier 4, si c'est un
+    visiteur de plus de 30 jours ; elle ne l'efface jamais, puisqu'il a joué. `compter_amis` le saute, et il compte à la visite suivante. À la 301e invitation, `accueillir_joueur`
+    n'efface donc qu'un invité dont la partie n'est pas au palier 4 : l'arrivé tenu ailleurs reste en attente, au-delà de 300 pour un moment.
+    `accueillir_joueur` prend lui aussi le compte de qui invite avant `codes_ami`. Une première naissance le tient déjà, par l'invitation qu'elle vient d'écrire ; une naissance
+    rejouée ne l'écrit plus et peut trouver des invitations en trop : sans ce verrou, elle croiserait la suppression du compte de qui invite.
 
 ### Mesures (C-17)
 
 17. Envoyées par l'écran : onglet ouvert, lien copié, lien partagé (un partage abandonné ne compte pas), QR code ouvert, _Vos amis_ ouvert, fiche d'un ami ouverte, « Voir sa fiche » depuis la fenêtre de
     l'ami pillé, « ? » ouvert. Comptées par le serveur : codes donnés, amitiés finies.
+
+### Ce que coûte une visite
+
+18. **À partir du palier 4, `/etat` fait deux appels de plus à la base, l'un après l'autre** : `compter_amis`, puis `coffres_ami`, qui lit par sa clé la ligne de `codes_ami`. Le second
+    attend le premier, pour annoncer dès cette visite le coffre tout juste gagné. Un joueur sans code les fait aussi ; la base lui répond tout de suite. Si `coffres_ami` échoue,
+    `friendChests` vaut `null` et l'appareil garde le compte qu'il savait.
 
 ## Écarté
 
@@ -99,12 +112,20 @@ La planche disait « quand il revient jouer un autre jour ». C'est périmé : l
 
 **Le SQL n'a pas tourné sur le poste qui l'a écrit**, faute de base : la CI est la première à le jouer.
 
-**Avant et après** (C-16) : la migration passe d'abord. Un serveur d'avant lit la page sans les champs nouveaux ; un site d'avant ignore `friendChests` et n'a pas d'onglet. Un site neuf devant
-un serveur d'avant montre la page sans coffre à prendre.
+**Avant et après** (C-16) : la migration passe d'abord. Un serveur d'avant lit la page sans les champs nouveaux ; un site d'avant ignore `friendChests` et n'a pas d'onglet ; devant une partie
+en version 44, il voit qu'il est trop ancien, s'arrête et propose de recharger. Un site neuf devant un serveur d'avant, ce qui n'arrive qu'après un retour arrière du serveur seul : le point du
+dehors manque (`friendChests` absent de `/etat`), la page montre les coffres gagnés, et « Prendre » est refusé sans effet ; rien n'est perdu.
 
 **Poids** : la page, le QR code, la fiche et leurs textes se chargent à la demande. Au premier chargement n'entrent que la lecture de `?ami=` et de `friendChests`, l'onglet et l'envoi de l'ordre.
 
+**Écart réparé (C-13).** Le commit `80fb67ad` mêlait à la page deux rangements sans effet : `createRefusals` sorti de `createOrderQueue`, et `PlayerCard`, avec sa feuille, sorti de
+`PlayerSheet`. Ces rangements sont entrés d'abord, seuls, par leur propre branche `fiche-et-refus-ranges` (commit `73bde0b2`), fusionnée ensuite dans celle-ci. L'historique n'est
+pas réécrit : le commit `80fb67ad` y reste, mais ces rangements n'arrivent plus avec la page.
+
 ## Ce qui reste
+
+- **Avant la mise en ligne de cette branche, un gardien lit les totaux `friendCounted` et `friendSameAddress`** (ADR 0205). Aucun écran ne montrait le lien : tout ami déjà compté vient
+  d'un appel à la main. S'ils ne sont pas à zéro, on lit `codes_ami.comptes` dans la base avant d'ouvrir l'ordre.
 
 - **Un appareil refusé à la création de compte ne lit rien** (60 comptes par heure et par adresse, ADR 0214) : la page de chargement reste, et redemande toutes les trois secondes. Le lien
   n'est pas perdu : le code reste rangé jusqu'à la première partie rendue (`friendVisit.test.ts`). F-05 demande un message ; il manquait déjà avant, et cette branche ne l'écrit pas.

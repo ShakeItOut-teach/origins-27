@@ -5712,3 +5712,12 @@ Six chiffres nouveaux dans `FRIENDS` (`packages/data/src/friends.ts`) : `countTi
 
 **À surveiller** quand la page sera là : amis comptés (`friendCounted`), venus de la même adresse (`friendSameAddress`), joueurs arrivés au
 dixième (`friendTenth`) et à trente payés (`friendThirtieth`), coffres pris (`friendChestsTaken`).
+
+## 2026-12-26 — La page Amis ouvre les coffres d'ami (ADR 0216, aucun chiffre existant changé)
+
+- **Ce qui s'ouvre** : l'ordre `takeFriendChests`, au palier 4 avec l'onglet Amis. Qui invite peut donc prendre jusqu'à 30 coffres de héros par
+  saison, et 10 de plus une seule fois par compte. Les chiffres sont ceux de l'entrée du 25/12 (ADR 0205).
+- **Un tuto de plus**, `Friends`, avec la récompense d'un tuto de son palier : 40 ATP, 20 lipides et 3 protéines, une seule fois par partie.
+- **Mesure avant et après** : aucune. Les robots n'invitent personne et ne font pas de tutos.
+
+**À surveiller** : les cinq totaux de l'entrée du 25/12, et le nombre de coffres pris par joueur et par saison.
