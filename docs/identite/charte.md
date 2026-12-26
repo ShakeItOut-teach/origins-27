@@ -702,7 +702,8 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   un seul anneau à l'accent (ADR 0151), et, pendant qu'on le glisse, un rond pointillé à l'accent là
   où il se posera, si ce n'est pas sous le doigt (choix de Claude, à confirmer, ADR 0182) ; au Centrosome, la silhouette choisie garde ses couleurs,
   c'est le nom de son rôle qui passe à l'accent, et l'étiquette de son niveau s'en cercle (ADR 0196). Au Profil, la figure, l'eau ou le contour
-  porté a le fond levé et un anneau à l'accent, le cadenas touché le fond levé seul (ADR 0191). Verrouillé : le cadenas au trait et un filet en pointillé.
+  porté a le fond levé et un anneau à l'accent, le cadenas touché le fond levé seul (ADR 0191). Dans la rangée des héros,
+  celui qui tient la place a un anneau à l'accent et sa force à l'accent, sans fond levé (ADR 0208). Verrouillé : le cadenas au trait et un filet en pointillé.
   En cours : le minuteur en Plex Mono ; dans la tête d'un bâtiment, une jauge or derrière lui (ADR 0195) ;
   sur la lame, d'une seule unité (« 12 min »), à la place du
   niveau de l'organite (G-06), là où ses voisins lui laissent de l'eau. Il se pose selon la place
