@@ -20,6 +20,8 @@ Symbiosome.
 
 Changé en partie par l'ADR 0177 (24/12/2026) : la façon de prendre le coffre d'une quête.
 
+Changé en partie par l'ADR 0207 (26/12/2026) : l'affichage des forces d'un héros.
+
 ## Contexte : les mots du propriétaire
 
 Recopiés mot pour mot, fautes comprises, tels que la session qui coordonne la refonte les a
