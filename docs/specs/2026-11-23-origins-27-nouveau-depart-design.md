@@ -142,7 +142,8 @@ Chaque nuit : robots qui jouent des saisons entières et robot qui clique au has
 - Commits conventionnels ; numéro de version et journal des changements générés automatiquement.
 - Après chaque déploiement : la première session est rejouée sur le site en ligne ;
   en cas d'échec, retour automatique à la version précédente. À construire (B-27, R-16) : d'ici là,
-  un agent rejoue la session et revient en arrière à la main.
+  un agent rejoue la session et revient en arrière à la main, ou répare aussitôt si la version de
+  sauvegarde a été relevée (ADR 0217).
 
 ## 8. Conséquences à connaître avant de valider
 

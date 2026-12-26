@@ -7,6 +7,9 @@ Change les règles C-13 (d'où part une branche) et C-14.
 
 Changé en partie par l'ADR 0213 (26/12/2026) : l'essai du tri est fini, le tri est gardé (décision 3).
 
+Changé en partie par l'ADR 0217 (26/12/2026) : une mise en ligne qui relève la version de sauvegarde et qui
+casse se répare, au lieu de se défaire d'abord (décision 2).
+
 Fichiers de la barrière touchés :
 
 - `.claude/skills/revue/SKILL.md` : la portée d'un point, la liste du rangement, l'essai ;

@@ -291,7 +291,11 @@ calculées par `core`, sans état propre.
 
 Dans l'ordre : migrations, fonction du serveur, contrôle que le service répond à un vrai joueur
 de test, puis le site. Si le contrôle échoue : retour à la version précédente d'abord, analyse
-ensuite. Aucune opération qui efface des données de joueurs sans accord écrit du propriétaire.
+ensuite. Seule exception (ADR 0217) : une mise en ligne qui relève la version de sauvegarde se
+répare aussitôt par une correction ; retour arrière seulement si la panne est pire que le blocage
+des parties déjà converties, que le serveur d'avant refuse d'ouvrir (B-20). Dans les deux cas, le
+propriétaire est prévenu aussitôt. Aucune opération qui efface des données de joueurs sans accord
+écrit du propriétaire.
 
 - **Pourquoi :** une mise en ligne ratée doit coûter des minutes, pas des parties.
 - **Contrôle :** Machine (CI ; `pnpm regles:essais` pour le site après le serveur). À construire : le
