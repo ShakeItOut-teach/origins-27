@@ -21,6 +21,8 @@ place libérée peut resservir.
 Mise à jour du 26/12/2026 : à la question de la partie 11, il a répondu « Avertissement ». La première fois, l'ami pillé reçoit un
 avertissement, comme celui qui pille. La branche 7 est écrite, écrans compris (ADR 0211).
 
+Mise à jour du 26/12/2026, plus tard : `prendre_place_ami` relit à qui est le code après le verrou d'amis (ADR 0215, parties 7.3, 7.4 et 12).
+
 Comment la lire :
 
 - **Entre guillemets, dans les parties 1 et 2** : le propriétaire, mot pour mot, fautes comprises ; ou, précédé de « il a
@@ -538,7 +540,9 @@ places voulues et celle des numéros d'invités, dans l'ordre préféré :
    libre, de 500 à 509 ; sinon elle passe par `prendre_place`. Si l'inviteur n'a pas de place dans la saison en cours, elle
    passe tout de suite par `prendre_place` (5.3) ;
 4. elle prend le verrou d'amis des deux joueurs (7.4), **puis** compte leurs amis, et écrit l'invitation, l'amitié (si aucun
-   des deux n'est à 30) et la nouvelle, **dans la même transaction** ;
+   des deux n'est à 30) et la nouvelle, **dans la même transaction**. Une fois le verrou obtenu, elle relit à qui est le code. S'il est passé au compte
+   du visiteur, elle rend ses verrous, prend ceux du compte et du nouveau venu, et écrit tout au compte. S'il ne marche plus, l'arrivée garde sa place et
+   se finit comme avec un code inconnu : ni ami, ni invitation, ni coffre (**choix de Claude, à confirmer**). **Construit (ADR 0215)** ;
 5. elle rend la place, et où l'invité est né, gardé dans `invitations.naissance` (ADR 0194) : dans l'océan de l'hôte, à une place
    d'invité, ailleurs parce qu'il est plein, ou ailleurs parce que l'hôte n'a pas de place dans la saison. Rejouée, elle rend la
    même chose, même sans le lien : une réponse perdue est redemandée une fois, et la partie créée plus tard par une autre
@@ -596,7 +600,8 @@ repartent quand la saison en cours avance, jamais quand elle recule.
    écrite puis en écrit une qui cite un compte ;
 3. les parties, par identifiant croissant ;
 4. **le verrou d'amis de chaque joueur**, `pg_advisory_xact_lock(<clé à lui>, hashtext(joueur))`, par identifiant croissant,
-   comme `donner_avis` et `ecrire_message` : il ne demande aucune ligne déjà écrite ;
+   comme `donner_avis` et `ecrire_message` : il ne demande aucune ligne déjà écrite. S'il en faut un autre après coup, on rend ceux qu'on tient et
+   on les reprend tous dans l'ordre, jamais un de plus à la fin (`prendre_place_ami`, ADR 0215) ;
 5. `codes_ami`, par identifiant croissant ;
 6. les autres tables d'amis.
 
@@ -909,12 +914,12 @@ Chacune part de `prochaine-version`, se livre seule et passe par `/revue`.
 - Les branches livrées jusqu'à `amis-comptes` sont sur `main`, en ligne depuis le 26/12/2026 (641f1abf). `amis-triche` ne l'est pas encore :
   serveur et écrans sont écrits, sur la même branche.
 - **La prochaine est la 8.**
-- **À corriger avant la 8, comme R-22 : `prendre_place_ami`** relit le propriétaire du code après avoir obtenu le verrou d'amis (ADR 0209).
-  Aujourd'hui, un ami né par le lien du visiteur pendant que celui-ci passe à son compte peut rester inscrit sous l'ancien. Si le code
-  est passé au compte, l'ami, l'invitation et le coffre vont au compte ; son verrou s'ajoute alors après les deux autres, donc l'ordre du 7.4 est à
-  revoir. Si le code a cessé de marcher, parce que le compte avait déjà le sien, l'arrivée garde sa place et se finit comme avec un code
-  inconnu : ni ami, ni invitation, ni coffre (**choix de Claude, à confirmer**). Terminé quand un essai de `deux-sessions.cjs` tient le transfert
-  ouvert pendant la naissance et trouve l'ami sous le compte, puis, avec un code qui a cessé de marcher, ne trouve aucune ligne sous l'ancien.
+- **Écrit, pas encore en ligne, à livrer avant la 8 comme R-22 : `prendre_place_ami`** relit le propriétaire du code après avoir obtenu le verrou
+  d'amis (branche `place-ami-relue`, ADR 0215). Avant, un ami né par le lien du visiteur pendant que celui-ci passait à son compte pouvait rester
+  inscrit sous l'ancien. Si le code est passé au compte, l'ami, l'invitation et le coffre vont au compte. Son verrou ne s'ajoute pas après les deux
+  autres, comme prévu ici d'abord : ils sont rendus, puis repris avec le sien dans l'ordre du 7.4, qui ne change pas. Si le code a cessé de marcher,
+  parce que le compte avait déjà le sien, l'arrivée garde sa place et se finit comme avec un code inconnu : ni ami, ni invitation, ni coffre
+  (**choix de Claude, à confirmer**). `deux-sessions.cjs` essaie les deux, le transfert ouvert pendant la naissance.
 - La 9 vient après la 4 et la 8 : on demande sur la fiche, on reçoit dans l'onglet. La 11 leur permet de se suivre.
 - La 7 passe avant la 8 : sinon des amis se pilleraient sans même l'avertissement de l'ADR 0055. La suite des sanctions
   attend R-142e, le bannissement, qui ne passe pas avant la 8 (**choix de Claude**) : l'avertissement et les garde-fous de tous

@@ -287,6 +287,19 @@ describe("un lien n'empêche jamais d'entrer", () => {
     await plain(linked(() => ({ place: 0, naissance: null, hote: null })));
   });
 
+  it("code qui cesse de marcher pendant l'arrivée : la place reste, même d'invité, sans coffre", async () => {
+    const t = linked((_, guests) => ({ place: guests[0], naissance: null, hote: null }));
+    const { state, status, friend } = await t.visit();
+    expect({ status, friend, slot: state.slot }).toEqual({
+      status: 200,
+      friend: undefined,
+      slot: ORGANISMS,
+    });
+    expect(state.heroes.chests).toBe(HEROES.arrivalChests);
+    expect(JSON.stringify(t.counted())).not.toContain("friendBorn");
+    expect(t.logs).toEqual([]);
+  });
+
   it.each([[["lire_hote_ami"]], [BIRTH]])(
     "%j en panne : journal, puis place ordinaire",
     async (names) => {

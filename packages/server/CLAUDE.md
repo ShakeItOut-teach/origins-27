@@ -88,7 +88,8 @@ Le serveur fait foi. Il reçoit des ordres, appelle `core`, écrit en base.
   `portraitGestures`, que le client ne peut pas envoyer). La partie d'avant et celle d'après
   viennent de `onAccepted`, appelé une fois l'ordre écrit.
 - `friends.ts` : naître par le lien d'un ami (ADR 0194) — `/etat` lit `ami` quand la partie n'existe pas ; le moteur range les places
-  (`friendPlaces`), la base donne la première libre (`lire_hote_ami`, `accueillir_joueur`, qui garde aussi 300 invitations en attente au plus ; en panne, `prendre_place_ami` seule, sans compter). Un code inconnu ou une panne
+  (`friendPlaces`), la base donne la première libre (`lire_hote_ami`, `accueillir_joueur`, qui garde aussi 300 invitations en attente au plus ; en panne, `prendre_place_ami` seule, sans compter ; le code passé au compte
+  pendant l'arrivée : l'ami va au compte ; le code qui ne marche plus : la place reste, sans ami ni coffre, ADR 0215). Un code inconnu ou une panne
   n'empêche jamais d'entrer. L'arrivée est comptée par `play.ts` (`FRIEND_ARRIVAL_GESTURES`).
 - `friendsPage.ts` : `/amis` (ADR 0199) — `{}` la page (`lire_amis`, et un code la première fois : `donner_code_ami`), `{ regarder }` qui
   invite (`regarder_code_ami`), `{ finir }` (`finir_ami`, toujours la même réponse), `{ vues }` (`voir_nouvelles_ami`, jusqu'au numéro donné). Avant
