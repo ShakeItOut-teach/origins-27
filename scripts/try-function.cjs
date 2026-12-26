@@ -12,6 +12,7 @@ const root = path.resolve(__dirname, "..");
 /** La clé de la tâche planifiée, de la forme que la base tire : 64 signes hexadécimaux. */
 const TASK_KEY = "0123456789abcdef".repeat(4);
 const ts = require(path.join(root, "node_modules/typescript"));
+const JETON = `e30.${Buffer.from('{"sub":"10000000-0000-4000-8000-000000000001"}').toString("base64url")}.signature`;
 
 async function main() {
   const source = fs.readFileSync(path.join(root, "supabase/functions/jeu/index.ts"), "utf8");
@@ -60,6 +61,7 @@ async function main() {
     lire_amis: () => ({ code: null, comptes: 0, coffres: 0, amis: [], nouvelles: [] }),
     donner_code_ami: (a) => a.p_codes[0],
     purger_nouvelles_ami: () => 0,
+    purger_visiteurs: () => 0,
     // Le joueur est dans le monde 2 : la foule lue doit être celle de ce monde-là.
     monde_de: () => 2,
     enregistrer(a) {
@@ -217,7 +219,14 @@ async function main() {
   let bench = true;
   const chat = [];
   const hidden = [];
-  const due = [{ id: "attaque-1", attacker: "joueur-1", defender: "joueur-parti", resolveAt: 1 }];
+  const due = [
+    {
+      id: "attaque-1",
+      attacker: "10000000-0000-4000-8000-000000000001",
+      defender: "joueur-parti",
+      resolveAt: 1,
+    },
+  ];
   const builder = (table) => {
     const filters = {};
     const api = {
@@ -268,9 +277,12 @@ async function main() {
     auth: {
       getUser: (token) =>
         Promise.resolve(
-          token === "JETON"
-            ? { data: { user: { id: "joueur-1", is_anonymous: true } }, error: null }
-            : { data: { user: null }, error: { message: "inconnu" } },
+          token === JETON
+            ? {
+                data: { user: { id: "10000000-0000-4000-8000-000000000001", is_anonymous: true } },
+                error: null,
+              }
+            : { data: { user: null }, error: { message: "inconnu", status: 403 } },
         ),
       admin: {
         deleteUser(id) {
@@ -304,7 +316,7 @@ async function main() {
   await import(pathToFileURL(out).href);
   if (handler === null) throw new Error("la fonction ne s'est pas branchée");
 
-  const post = async (route, body, token = "JETON") => {
+  const post = async (route, body, token = JETON) => {
     const response = await handler(
       new Request(`https://faux.test/functions/v1/jeu/${route}`, {
         method: "POST",
@@ -338,7 +350,7 @@ async function main() {
   check(
     "etat : un jeton de débit est pris avant toute autre fonction de la base",
     first === "prendre_jeton" &&
-      token.p_joueur === "joueur-1" &&
+      token.p_joueur === "10000000-0000-4000-8000-000000000001" &&
       token.p_chemin === "etat" &&
       token.p_max > 0 &&
       token.p_fenetre_ms > 0 &&
@@ -348,7 +360,7 @@ async function main() {
   const noted = rpcCall("noter_visite");
   check(
     "etat : la visite est notée, avec ce que dit l'appareil",
-    noted?.p_joueur === "joueur-1" &&
+    noted?.p_joueur === "10000000-0000-4000-8000-000000000001" &&
       /^\d{4}-\d\d-\d\d$/.test(noted.p_jour) &&
       noted.p_jour_saison === 4 &&
       noted.p_palier === 0 &&
@@ -370,18 +382,18 @@ async function main() {
   const shown = rpcCall("montrer_vitrine");
   check(
     "etat : la vitrine du joueur est mise à jour, sans son compte dedans",
-    shown?.p_joueur === "joueur-1" &&
+    shown?.p_joueur === "10000000-0000-4000-8000-000000000001" &&
       shown.p_place === visit.body.state.slot &&
       shown.p_carte?.slot === visit.body.state.slot &&
       typeof shown.p_carte.name === "string" &&
       shown.p_carte.scores?.power >= 0 &&
-      !JSON.stringify(shown.p_carte).includes("joueur-1"),
+      !JSON.stringify(shown.p_carte).includes("10000000-0000-4000-8000-000000000001"),
     shown,
   );
   const placed = rpcCall("accueillir_joueur");
   check(
     "etat : la place est prise pour ce joueur, avec la taille d'un monde",
-    placed?.p_joueur === "joueur-1" &&
+    placed?.p_joueur === "10000000-0000-4000-8000-000000000001" &&
       placed.p_saison === 1 &&
       Number.isSafeInteger(placed.p_taille) &&
       placed.p_taille > 0,
@@ -391,7 +403,7 @@ async function main() {
   const crowd = rpcCall("lire_foule_du_monde");
   check(
     "etat : la foule lue est celle du monde du joueur, bornée à sa taille et ses dix invités",
-    world?.p_joueur === "joueur-1" &&
+    world?.p_joueur === "10000000-0000-4000-8000-000000000001" &&
       world.p_saison === 1 &&
       crowd?.p_saison === 1 &&
       crowd.p_monde === 2 &&
@@ -404,7 +416,9 @@ async function main() {
   const asked = rpcCall("attaques_dues");
   check(
     "etat : les attaques arrivées à l'heure du combat sont cherchées, celles du joueur d'abord",
-    asked?.p_joueur === "joueur-1" && asked.p_saison === 1 && asked.p_limite > 0,
+    asked?.p_joueur === "10000000-0000-4000-8000-000000000001" &&
+      asked.p_saison === 1 &&
+      asked.p_limite > 0,
     asked,
   );
   const closedFight = rpcCall("regler_attaque");
@@ -540,7 +554,7 @@ async function main() {
     help.status === 200 &&
       help.body.outcome?.ok === false &&
       rpcCall("trouver_attaque")?.p_attaque === "00000000-0000-4000-8000-0000000000aa" &&
-      rpcCall("trouver_attaque")?.p_joueur === "joueur-1",
+      rpcCall("trouver_attaque")?.p_joueur === "10000000-0000-4000-8000-000000000001",
     { help: help.body, cherche: rpcCall("trouver_attaque") },
   );
 
@@ -553,7 +567,7 @@ async function main() {
     "déplacement : le serveur demande à la file si le joueur est attaqué (R-141)",
     moved.status === 200 &&
       moved.body.outcome?.ok === false &&
-      rpcCall("attaque_en_attente")?.p_joueur === "joueur-1" &&
+      rpcCall("attaque_en_attente")?.p_joueur === "10000000-0000-4000-8000-000000000001" &&
       typeof rpcCall("attaque_en_attente")?.p_saison === "number",
     { moved: moved.body, demande: rpcCall("attaque_en_attente") },
   );
@@ -564,7 +578,7 @@ async function main() {
     feeds.status === 200 &&
       feeds.body.attacks?.[0]?.id === "a-1" &&
       Array.isArray(feeds.body.spies) &&
-      rpcCall("lire_fils")?.p_joueur === "joueur-1" &&
+      rpcCall("lire_fils")?.p_joueur === "10000000-0000-4000-8000-000000000001" &&
       typeof rpcCall("lire_fils")?.p_maintenant === "number",
     feeds,
   );
@@ -719,7 +733,7 @@ async function main() {
   );
   check(
     "notifications : chaque visite prévoit les instants à prévenir",
-    rpcCall("prevoir_notifications")?.p_joueur === "joueur-1",
+    rpcCall("prevoir_notifications")?.p_joueur === "10000000-0000-4000-8000-000000000001",
     rpcCall("prevoir_notifications"),
   );
   // Le déménagement (ADR 0132), par la vraie fonction : empreintes et chiffrement de Deno.
@@ -752,7 +766,7 @@ async function main() {
     "déménagement : avec le secret de l'appareil, la session confiée revient déchiffrée",
     taken.status === 200 &&
       taken.body.status === "moved" &&
-      taken.body.session?.access === "JETON" &&
+      taken.body.session?.access === JETON &&
       taken.body.session?.refresh === "RENOUVELLEMENT",
     taken,
   );
@@ -802,7 +816,8 @@ async function main() {
   const gone = await post("supprimer", { confirm: true });
   check(
     "supprimer avec confirmation : 200, le compte du joueur est effacé",
-    gone.status === 200 && calls.some(([n, id]) => n === "deleteUser" && id === "joueur-1"),
+    gone.status === 200 &&
+      calls.some(([n, id]) => n === "deleteUser" && id === "10000000-0000-4000-8000-000000000001"),
     gone,
   );
   // La fonction pousser (supabase/functions/pousser/index.ts), avec la même fausse base.

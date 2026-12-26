@@ -42,9 +42,9 @@ describe("/stats", () => {
     const t = stats(false);
     const reply = await t.post("stats");
     expect(reply).toEqual({ status: 403, headers: JSON_HEADERS, body: { error: "gardien" } });
-    expect(t.names()).toEqual(["getUser", "prendre_jeton", "statistiques"]);
+    expect(t.names()).toEqual(["prendre_jeton", "getUser", "statistiques"]);
     expect(t.db.argsOf("statistiques")).toEqual([
-      { p_joueur: "joueur-1", p_aujourdhui: "2027-01-04" },
+      { p_joueur: "10000000-0000-4000-8000-000000000001", p_aujourdhui: "2027-01-04" },
     ]);
   });
 
@@ -71,23 +71,39 @@ describe("/stats", () => {
       },
     });
     expect(t.db.calls[3]).toEqual({ kind: "from", name: "saisons", args: SEASON_QUERY("id") });
-    const day = { p_joueur: "joueur-1", p_saison: 1, p_aujourdhui: "2027-01-04" };
+    const day = {
+      p_joueur: "10000000-0000-4000-8000-000000000001",
+      p_saison: 1,
+      p_aujourdhui: "2027-01-04",
+    };
     expect(t.db.argsOf("statistiques_ocean")).toEqual([day]);
     expect(t.db.argsOf("statistiques_combats")).toEqual([day]);
-    expect(t.db.argsOf("statistiques_alliances")).toEqual([{ p_joueur: "joueur-1", p_saison: 1 }]);
+    expect(t.db.argsOf("statistiques_alliances")).toEqual([
+      { p_joueur: "10000000-0000-4000-8000-000000000001", p_saison: 1 },
+    ]);
     // La clôture de la saison (R-139, tâche A4).
     expect(t.db.argsOf("statistiques_cloture")).toEqual([
-      { p_joueur: "joueur-1", p_saison: 1, p_essais: SEASON_CLOSING.attempts },
+      {
+        p_joueur: "10000000-0000-4000-8000-000000000001",
+        p_saison: 1,
+        p_essais: SEASON_CLOSING.attempts,
+      },
     ]);
     // La terre ferme (ADR 0115) : les mesures de la saison.
-    expect(t.db.argsOf("statistiques_terre")).toEqual([{ p_joueur: "joueur-1", p_saison: 1 }]);
+    expect(t.db.argsOf("statistiques_terre")).toEqual([
+      { p_joueur: "10000000-0000-4000-8000-000000000001", p_saison: 1 },
+    ]);
     // Les héros (ADR 0135) : les mesures de la saison.
-    expect(t.db.argsOf("statistiques_heros")).toEqual([{ p_joueur: "joueur-1", p_saison: 1 }]);
+    expect(t.db.argsOf("statistiques_heros")).toEqual([
+      { p_joueur: "10000000-0000-4000-8000-000000000001", p_saison: 1 },
+    ]);
     // La réserve de départ (ADR 0141) : les mesures de la saison.
-    expect(t.db.argsOf("statistiques_reserve")).toEqual([{ p_joueur: "joueur-1", p_saison: 1 }]);
+    expect(t.db.argsOf("statistiques_reserve")).toEqual([
+      { p_joueur: "10000000-0000-4000-8000-000000000001", p_saison: 1 },
+    ]);
     // Les gestes ne dépendent pas de la saison : des totaux par jour.
     expect(t.db.argsOf("statistiques_gestes")).toEqual([
-      { p_joueur: "joueur-1", p_aujourdhui: "2027-01-04" },
+      { p_joueur: "10000000-0000-4000-8000-000000000001", p_aujourdhui: "2027-01-04" },
     ]);
     // Les notifications (QV-20) : les 7 derniers jours.
     expect(t.db.argsOf("lire_stats_notifications")).toEqual([{ p_depuis: "2026-12-28" }]);
@@ -115,8 +131,8 @@ describe("/stats", () => {
       },
     });
     expect(t.names()).toEqual([
-      "getUser",
       "prendre_jeton",
+      "getUser",
       "statistiques",
       "saisons",
       "statistiques_gestes",

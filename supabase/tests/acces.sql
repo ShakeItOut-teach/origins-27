@@ -1724,7 +1724,7 @@ begin
     'join public.vitrines vv on vv.saison = v.saison and vv.monde = v.monde and vv.joueur = v.votant '
     'join public.vitrines vc on vc.saison = v.saison and vc.monde = v.monde and vc.place = v.candidat '
     'where v.saison = %s and v.monde = 2 group by 1, 2', s),
-    'votes_chef', 'votes_par_monde|votes_chef_pkey');
+    'votes_chef', 'votes_par_monde|votes_chef_pkey|votes_par_votant');
   perform pg_temp.plan_par_index(format(
     'select vc.carte ->> ''banner'', v.candidat, count(*) from public.votes_chef v '
     'join public.vitrines vv on vv.saison = v.saison and vv.monde = v.monde and vv.joueur = v.votant '
@@ -4191,11 +4191,11 @@ begin
   perform pg_temp.plan_par_index(format(
     'select 1 from public.masques_discussion k where k.saison = %s and k.joueur = %L '
     'and k.auteur = %L', s, j, j),
-    'masques_discussion', 'masques_discussion_pkey');
+    'masques_discussion', 'masques_discussion_pkey|masques_par_joueur');
   perform pg_temp.plan_par_index(format(
     'select k.place, k.nom from public.masques_discussion k where k.saison = %s '
     'and k.joueur = %L order by k.cree_le limit 50', s, j),
-    'masques_discussion', 'masques_discussion_pkey');
+    'masques_discussion', 'masques_discussion_pkey|masques_par_joueur');
   perform pg_temp.plan_par_index(format(
     'select k.joueur from public.masques_discussion k where k.saison = %s limit 100', s),
     'masques_discussion', 'masques_par_saison|masques_discussion_pkey');
@@ -8502,6 +8502,242 @@ begin
 end;
 $$;
 set local enable_seqscan = on;
+
+reset role;
+create function pg_temp.vi (n integer) returns uuid
+language sql
+as $$ select ('ffffffff-0000-4000-8000-' || lpad(n::text, 12, '0'))::uuid $$;
+
+create function pg_temp.restes () returns text
+language sql
+as $$
+  select string_agg(right(u.id::text, 2), ' ' order by u.id)
+  from auth.users u
+  where u.id > 'ffffffff-0000-4000-8000-000000000000'
+$$;
+
+create function pg_temp.purger_les_essais (p_avant timestamptz) returns integer
+language plpgsql
+as $$
+begin
+  update public.passage_visiteurs set dernier = 'fffffffe-ffff-ffff-ffff-ffffffffffff' where seul;
+  return public.purger_visiteurs(p_avant, 10000);
+end;
+$$;
+
+create table public.essai_lien (joueur uuid references auth.users (id) on delete cascade);
+
+do $$
+declare
+  avant constant timestamptz := now() - interval '30 days';
+  il_y_a_30_jours constant bigint := (extract(epoch from avant) * 1000)::bigint;
+  garde text;
+  la_saison bigint;
+  essais integer[];
+  lignes text;
+begin
+  if not has_table_privilege(
+      (select p.proowner from pg_catalog.pg_proc p
+        where p.oid = 'public.purger_visiteurs(timestamptz, integer)'::regprocedure),
+      'auth.users', 'DELETE') then
+    raise exception 'ECHEC : le propriétaire de purger_visiteurs n''a pas le droit DELETE sur auth.users';
+  end if;
+  if (select depuis from public.passage_visiteurs) < now() - interval '1 day' then
+    raise exception 'ECHEC : la purge vise des comptes créés avant la trace des parties';
+  end if;
+
+  select s.id into strict la_saison from public.saisons s order by s.debut desc limit 1;
+  update public.passage_visiteurs set depuis = now() - interval '60 days' where seul;
+  insert into auth.users (id, is_anonymous, created_at)
+  select pg_temp.vi(n), n not in (4, 19), avant - interval '10 days' from generate_series(1, 12) n
+  union all select pg_temp.vi(n), true, avant - interval '10 days' from generate_series(15, 18) n
+  union all select pg_temp.vi(19), false, avant - interval '10 days';
+  update auth.users set created_at = avant where id = pg_temp.vi(2);
+  update auth.users set created_at = now() - interval '61 days' where id = pg_temp.vi(3);
+  update auth.users set email = 'cinq@exemple.fr' where id = pg_temp.vi(5);
+  update auth.users set email_change = 'six@exemple.fr' where id = pg_temp.vi(6);
+  update auth.users set phone = '33600000016' where id = pg_temp.vi(16);
+  update auth.users set phone_change = '33600000017' where id = pg_temp.vi(17);
+  insert into auth.identities (provider_id, user_id, identity_data, provider)
+  values ('dix-huit', pg_temp.vi(18), '{"sub":"dix-huit"}', 'google');
+  insert into auth.users (id, is_anonymous, created_at) values (pg_temp.vi(14), true, null);
+
+  perform public.enregistrer(pg_temp.vi(7), la_saison, 0, '{"counters":{"harvests":1}}', null, null);
+  insert into public.planches (joueur, saison, planche) values (pg_temp.vi(8), 1000, '{}');
+  perform public.enregistrer(pg_temp.vi(9), la_saison, 0, '{"counters":{"harvests":1}}', null, null);
+  if public.transferer(pg_temp.vi(9), pg_temp.vi(19)) is distinct from true then
+    raise exception 'ECHEC : la liaison de l''essai n''a pas eu lieu';
+  end if;
+  insert into public.invitations (invite, inviteur, saison, naissance)
+  values (pg_temp.vi(10), pg_temp.vi(19), la_saison, 'ailleurs');
+  perform public.prendre_jeton(pg_temp.vi(11), 'ordre', 3, 60000, il_y_a_30_jours - 1);
+  perform public.prendre_jeton(pg_temp.vi(11), 'etat', 3, 60000, il_y_a_30_jours + 1);
+  perform public.donner_avis(pg_temp.vi(12), '2027-01-12', 12, 9, 4::smallint, 'Bien', 'fr', 5);
+  insert into public.essai_lien (joueur) values (pg_temp.vi(15));
+
+  essais[1] := pg_temp.purger_les_essais(avant);
+  garde := '02 03 04 05 06 07 08 09 10 11 12 14 15 16 17 18 19';
+  if essais[1] <> 1 or pg_temp.restes() <> garde then
+    raise exception 'ECHEC : la purge des visiteurs devait effacer le compte vide seul : % effacés, restent %',
+      essais[1], pg_temp.restes();
+  end if;
+  essais[1] := pg_temp.purger_les_essais(now());
+  if essais[1] <> 0 or pg_temp.restes() <> garde then
+    raise exception 'ECHEC : un visiteur part avant trente jours';
+  end if;
+
+  insert into auth.users (id, is_anonymous, created_at)
+  values (pg_temp.vi(13), true, avant - interval '10 days');
+  perform public.prendre_jeton(pg_temp.vi(13), 'etat', 3, 60000, il_y_a_30_jours - 1);
+  essais[1] := pg_temp.purger_les_essais(avant);
+  if essais[1] <> 1 or pg_temp.restes() <> garde then
+    raise exception 'ECHEC : un appel de plus de trente jours retient un visiteur : % effacés, restent %',
+      essais[1], pg_temp.restes();
+  end if;
+
+  delete from public.comptes_ayant_joue where joueur = pg_temp.vi(9);
+  essais[1] := pg_temp.purger_les_essais(avant);
+  delete from public.planches where joueur = pg_temp.vi(8);
+  essais[2] := pg_temp.purger_les_essais(avant);
+  delete from public.debits where joueur = pg_temp.vi(11);
+  essais[3] := pg_temp.purger_les_essais(avant);
+  delete from public.essai_lien;
+  essais[4] := pg_temp.purger_les_essais(avant);
+  update auth.users set email_change = '' where id = pg_temp.vi(6);
+  essais[5] := pg_temp.purger_les_essais(avant);
+  update public.passage_visiteurs set depuis = now() - interval '62 days' where seul;
+  essais[6] := pg_temp.purger_les_essais(avant);
+  update auth.users set phone = null where id = pg_temp.vi(16);
+  essais[7] := pg_temp.purger_les_essais(avant);
+  update auth.users set phone_change = '' where id = pg_temp.vi(17);
+  essais[8] := pg_temp.purger_les_essais(avant);
+  delete from auth.identities where user_id = pg_temp.vi(18);
+  essais[9] := pg_temp.purger_les_essais(avant);
+  if essais <> array[1, 1, 1, 1, 1, 1, 1, 1, 1] or pg_temp.restes() <> '02 04 05 07 10 12 14 19' then
+    raise exception 'ECHEC : chaque compte devait tenir par un seul lien : %, restent %',
+      essais, pg_temp.restes();
+  end if;
+
+  insert into auth.users (id, is_anonymous, created_at)
+  select pg_temp.vi(n), true, avant - interval '1 day' from generate_series(21, 23) n;
+  update public.passage_visiteurs set dernier = 'fffffffe-ffff-ffff-ffff-ffffffffffff' where seul;
+  essais := '{}';
+  essais[1] := public.purger_visiteurs(avant, 4);
+  if (select dernier from public.passage_visiteurs) <> pg_temp.vi(7) then
+    raise exception 'ECHEC : le passage ne reprend pas où il s''est arrêté';
+  end if;
+  essais[2] := public.purger_visiteurs(avant, 4);
+  essais[3] := public.purger_visiteurs(avant, 4);
+  if essais <> array[0, 0, 3]
+    or (select dernier from public.passage_visiteurs) <> '00000000-0000-0000-0000-000000000000' then
+    raise exception 'ECHEC : la purge des visiteurs ne va pas par lots : %', essais;
+  end if;
+  begin
+    perform public.purger_visiteurs(avant, 0);
+    raise exception 'ECHEC : une purge des visiteurs sans borne est acceptée';
+  exception when invalid_parameter_value then null;
+  end;
+  begin
+    perform public.purger_visiteurs(null, 10);
+    raise exception 'ECHEC : une purge des visiteurs sans date est acceptée';
+  exception when invalid_parameter_value then null;
+  end;
+
+  select string_agg(r.relname || '.' || a.attname, ', ' order by r.relname, a.attname) into lignes
+  from pg_catalog.pg_attribute a
+  join pg_catalog.pg_class r on r.oid = a.attrelid
+  where r.relnamespace = 'public'::regnamespace and r.relkind in ('r', 'p')
+    and a.attnum > 0 and not a.attisdropped and a.atttypid in ('uuid'::regtype, 'uuid[]'::regtype)
+    and not exists (
+      select 1 from pg_catalog.pg_constraint c
+      where c.contype = 'f' and c.conrelid = r.oid and a.attnum = any (c.conkey)
+    );
+  if lignes <> 'attaques.id, ordres.id, passage_visiteurs.dernier' then
+    raise exception 'ECHEC : la purge des visiteurs ne voit pas ces colonnes, sans clé vers auth.users : %',
+      lignes;
+  end if;
+  select string_agg(r.relname || '.' || a.attname, ', ' order by r.relname, a.attname) into lignes
+  from pg_catalog.pg_constraint c
+  join pg_catalog.pg_class r on r.oid = c.conrelid
+  join pg_catalog.pg_attribute a on a.attrelid = r.oid and a.attnum = any (c.conkey)
+  where c.contype = 'f' and c.confrelid = 'auth.users'::regclass
+    and r.relnamespace = 'public'::regnamespace and r.relname <> 'essai_lien'
+    and not exists (
+      select 1 from pg_catalog.pg_index i
+      where i.indrelid = r.oid and i.indkey[0] = a.attnum and i.indpred is null
+    );
+  if lignes is not null then
+    raise exception 'ECHEC : effacer un compte parcourt ces tables en entier, faute d''index : %', lignes;
+  end if;
+end;
+$$;
+
+drop table public.essai_lien;
+
+do $$
+declare
+  minuit constant bigint := extract(epoch from timestamptz '2001-02-04 00:00+00')::bigint * 1000;
+  passes integer := 0;
+begin
+  for i in 1..5 loop
+    passes := passes + public.prendre_jeton(pg_temp.vi(19), 'essai', 2, 60000, minuit - 1)::integer;
+  end loop;
+  if passes <> 2
+    or (select string_agg(r.jour || ' ' || r.nombre, ', ') from public.usage_refus r
+      where r.code = 'tooMany:essai') is distinct from '2001-02-03 1' then
+    raise exception 'ECHEC : les refus pour trop de demandes sont mal comptés, par jour et par chemin';
+  end if;
+  for i in 1..4 loop
+    perform public.prendre_jeton(pg_temp.vi(12), 'essai', 2, 60000, minuit - 1);
+    perform public.prendre_jeton(pg_temp.vi(19), 'essai', 2, 60000, minuit + 60000);
+  end loop;
+  if (select string_agg(r.jour || ' ' || r.nombre, ', ' order by r.jour) from public.usage_refus r
+      where r.code = 'tooMany:essai') is distinct from '2001-02-03 2, 2001-02-04 1' then
+    raise exception 'ECHEC : un joueur arrêté ne compte pas une fois par fenêtre';
+  end if;
+  begin
+    perform public.prendre_jeton('fffffff0-0000-4000-8000-000000000000', 'essai', 2, 60000, minuit);
+    raise exception 'ECHEC : un compte inconnu prend un jeton';
+  exception when foreign_key_violation then null;
+  end;
+end;
+$$;
+
+do $$
+declare
+  un_role text;
+  demande text;
+begin
+  foreach un_role in array array['authenticated', 'anon'] loop
+    foreach demande in array array[
+      'select 1 from public.comptes_ayant_joue',
+      'delete from public.comptes_ayant_joue',
+      'select 1 from public.passage_visiteurs',
+      'update public.passage_visiteurs set depuis = ''2000-01-01'' where seul',
+      'select public.purger_visiteurs(now(), 1)',
+      'select public.prendre_jeton(gen_random_uuid(), ''etat'', 1, 1, 1)'
+    ] loop
+      begin
+        execute format('set local role %I', un_role);
+        execute demande;
+        raise exception 'ECHEC : % peut faire : %', un_role, demande;
+      exception when insufficient_privilege then null;
+      end;
+      reset role;
+    end loop;
+  end loop;
+end;
+$$;
+
+set local role service_role;
+do $$
+begin
+  if public.purger_visiteurs(now() - interval '30 days', 1) is distinct from 0 then
+    raise exception 'ECHEC : le serveur ne tient pas la purge des visiteurs';
+  end if;
+end;
+$$;
+reset role;
 
 -- 9. Suppression d'un compte : tout ce qui est au joueur s'en va ; son avis reste, sans lui.
 reset role;

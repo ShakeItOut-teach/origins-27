@@ -8,7 +8,7 @@ import { NOW, START, setup } from "./router-setup";
 import { handleOrder, handleState } from "./service";
 import type { ServerDeps } from "./service";
 
-const ALICE = "joueur-1";
+const ALICE = "10000000-0000-4000-8000-000000000001";
 const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 const order = (change: object = {}) => ({
   type: "choosePortrait",

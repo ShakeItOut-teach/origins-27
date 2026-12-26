@@ -294,7 +294,6 @@ function FightsList({
   );
 }
 
-/** Les motifs de refus des ordres, s'il y en a. */
 function RefusalsList({
   t,
   refusals,

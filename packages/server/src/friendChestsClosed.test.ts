@@ -3,7 +3,7 @@ import { MAX_RELEASED_TIER, elementTier } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { NOW, ORDER_ID, START, setup } from "./router-setup";
 
-const PLAYER = "joueur-1";
+const PLAYER = "10000000-0000-4000-8000-000000000001";
 
 describe("prendre les coffres d'ami, tant que la page n'existe pas", () => {
   it.each([elementTier("friends"), MAX_RELEASED_TIER])(

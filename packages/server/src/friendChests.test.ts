@@ -16,7 +16,7 @@ vi.mock(import("@o27/data"), async (original) => {
 
 const FRIENDS_TIER = elementTier("friends");
 
-const PLAYER = "joueur-1";
+const PLAYER = "10000000-0000-4000-8000-000000000001";
 const TAKE = { type: "takeFriendChests" };
 const OWNED = 3;
 const DAY = new Date(NOW).toISOString().slice(0, 10);

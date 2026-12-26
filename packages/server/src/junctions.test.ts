@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { START, setup } from "./router-setup";
 
 const AT = START + 10 * DAY_MS;
-const PLAYER = "joueur-1";
+const PLAYER = "10000000-0000-4000-8000-000000000001";
 const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 const STOCK = { sugar: 9_000_000_000, bricks: 8_000_000_000, proteins: 7_000_000 };
 const PAID = { sugar: 123_000_000, bricks: 456_000_000 };

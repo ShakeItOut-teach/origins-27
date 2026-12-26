@@ -523,7 +523,7 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
   travail, réponse `tooMany` ; verrou avant le comptage ; livre le contrôle **B-08 « un test de
   limite de débit par chemin du serveur »**.
 - **Suites, rangées dans d'autres tâches :** une demande sans session valide n'a pas de limite,
-  et les refus pour trop de demandes ne sont pas comptés (R-22) ; aucun essai à deux sessions
+  et les refus pour trop de demandes ne sont pas comptés (R-22, faite) ; aucun essai à deux sessions
   ne lance deux envois en même temps, et le test du verrou de `ecrire_message` passe même
   sans l'appel qu'il vise (R-15) ; l'attente du client sur un refus (R-05) ; les étapes de la
   CI que `pnpm check` ne lance pas (R-122). Les chiffres des limites sont une proposition
@@ -703,7 +703,7 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
 - **Attend :** R-12
 - **Écarts couverts :** serveur n° 14
 
-### R-22 — Les comptes anonymes sont limités et nettoyés
+### R-22 — Les comptes anonymes sont limités et nettoyés — fait le 26/12/2026 (ADR 0214)
 
 - **Règles :** B-08, B-13, C-09
 - **Gravité :** majeur
@@ -718,7 +718,19 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
   demande sans session valide est limitée elle aussi (aujourd'hui elle coûte un appel au
   service des comptes, sans limite) ; les refus pour trop de demandes sont comptés par jour
   et par chemin, sans donnée personnelle (C-17).
-- **Attend :** R-12
+- **Fait :** 60 comptes par heure et par adresse, posés par la mise en ligne ; `purger_visiteurs`,
+  30 jours après la création et après le dernier appel connu ;
+  le jeton de débit pris avant la vérification de la session ; un joueur
+  arrêté compte une fois par fenêtre et par chemin dans `usage_refus`. Livrée
+  sans attendre R-12 : `purger()` n'existe pas encore, la purge suit celles qui existent.
+- **Reste :** ce que lit un nouveau joueur refusé (F-05, écran de chargement vide) ; un
+  visiteur effacé qui revient lit que sa partie ne s'ouvre plus, alors qu'il n'en a jamais eu :
+  côté client, retenir si l'appareil a déjà reçu une partie, et sinon ouvrir un compte neuf sans
+  cette fiche ; les comptes créés avant cette mise en ligne ne sont pas dans
+  `comptes_ayant_joue`, la date `depuis` seule les protège, et ils ne sont jamais purgés ;
+  l'ancien compte d'une liaison est l'affaire de R-106, et n'est marqué que si sa partie est née
+  après cette mise en ligne.
+- **Attend :** rien
 - **Écarts couverts :** serveur n° 15
 
 ### R-23 — Supprimer son compte efface aussi le texte de ses avis
@@ -2483,7 +2495,9 @@ ADR 0054, 0055, 0057 et 0058).
   `signalements_comptes`, qui suit en même temps que `attaques`, jamais avant. Pour
   chaque table : elle suit, ou la raison pour laquelle elle ne suit pas est écrite. Puis, dans
   la même opération, l'ancien compte de visiteur est effacé seulement si plus aucune ligne ne
-  lui est rattachée (ADR 0024) ; sinon il reste. Test SQL qui compare table par table, avant
+  lui est rattachée (ADR 0024) ; sinon il reste. La trace `comptes_ayant_joue` (ADR 0214) n'est pas
+  au joueur : elle ne suit pas, ne compte pas parmi les lignes rattachées, et part avec l'ancien
+  compte ; si une autre ligne le retient, elle reste aussi. `debits` : même traitement. Test SQL qui compare table par table, avant
   et après : rien de ce qui était au joueur n'a disparu ; si le déplacement échoue, rien n'est
   effacé. Les anciens comptes des liaisons passées ne sont pas touchés.
 - **Attend :** rien

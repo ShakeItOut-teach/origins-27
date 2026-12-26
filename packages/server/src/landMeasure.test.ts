@@ -61,7 +61,10 @@ describe("la mesure des rangs 21 lancés par les APEX", () => {
   it("le premier rang 21 d'un APEX compte l'organite, et l'APEX une seule fois", async () => {
     const t = setup();
     t.time.now = START + 25 * DAY_MS;
-    t.states.set("joueur-1", { etat: racer(t.time.now, true), version: 1 });
+    t.states.set("10000000-0000-4000-8000-000000000001", {
+      etat: racer(t.time.now, true),
+      version: 1,
+    });
     const reply = await t.post("ordre", upgrade("nucleus"));
     expect(reply.body).toMatchObject({ status: "done", outcome: { ok: true } });
     await t.settle();
@@ -75,7 +78,7 @@ describe("la mesure des rangs 21 lancés par les APEX", () => {
     const t = setup();
     t.time.now = START + 25 * DAY_MS;
     const ready = racer(t.time.now, true, { nucleus: LAND_TOP });
-    t.states.set("joueur-1", { etat: ready, version: 1 });
+    t.states.set("10000000-0000-4000-8000-000000000001", { etat: ready, version: 1 });
     const reply = await t.post("ordre", upgrade("receptor"));
     expect(reply.body).toMatchObject({ status: "done", outcome: { ok: true } });
     await t.settle();
@@ -87,7 +90,10 @@ describe("la mesure des rangs 21 lancés par les APEX", () => {
   it("un refus, un ordre rejoué ou un rang sous la mer ne comptent pas", async () => {
     const t = setup();
     t.time.now = START + 25 * DAY_MS;
-    t.states.set("joueur-1", { etat: racer(t.time.now, true), version: 1 });
+    t.states.set("10000000-0000-4000-8000-000000000001", {
+      etat: racer(t.time.now, true),
+      version: 1,
+    });
     // Le Noyau commande : sans lui au rang 21, les Récepteurs sont refusés.
     const refused = await t.post("ordre", upgrade("receptor"));
     expect(refused.body).toMatchObject({ status: "done", outcome: { ok: false } });
@@ -95,7 +101,10 @@ describe("la mesure des rangs 21 lancés par les APEX", () => {
     expect(t.db.argsOf("noter_terre")).toEqual([]);
     const u = setup();
     u.time.now = START + 25 * DAY_MS;
-    u.states.set("joueur-1", { etat: racer(u.time.now, false, { nucleus: 19 }), version: 1 });
+    u.states.set("10000000-0000-4000-8000-000000000001", {
+      etat: racer(u.time.now, false, { nucleus: 19 }),
+      version: 1,
+    });
     const sea = await u.post("ordre", upgrade("nucleus"));
     expect(sea.body).toMatchObject({ status: "done", outcome: { ok: true } });
     await u.settle();
@@ -108,7 +117,7 @@ describe("la mesure de ce que rapportent les événements de terre", () => {
     const { at, deposit } = eruption();
     const t = setup();
     t.time.now = at;
-    t.states.set("joueur-1", { etat: racer(at, true), version: 1 });
+    t.states.set("10000000-0000-4000-8000-000000000001", { etat: racer(at, true), version: 1 });
     const body = { orderId: ORDER_ID, order: { type: "gather", deposit } };
     const reply = await t.post("ordre", body);
     expect(reply.body).toMatchObject({ status: "done", outcome: { ok: true } });
@@ -127,7 +136,7 @@ describe("la mesure de ce que rapportent les événements de terre", () => {
     const { at, deposit } = eruption();
     const t = setup();
     t.time.now = at;
-    t.states.set("joueur-1", { etat: racer(at, false), version: 1 });
+    t.states.set("10000000-0000-4000-8000-000000000001", { etat: racer(at, false), version: 1 });
     const reply = await t.post("ordre", { orderId: ORDER_ID, order: { type: "gather", deposit } });
     expect(reply.body).toMatchObject({ status: "done", outcome: { ok: true } });
     await t.settle();

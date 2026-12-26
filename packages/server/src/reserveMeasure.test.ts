@@ -102,7 +102,10 @@ describe("la mesure de la réserve de départ passe par le serveur", () => {
     const state = on(4, 0);
     t.time.now = state.now;
     const full = { ...state, resources: { ...state.resources, sugar: capacity(state, "sugar") } };
-    t.states.set("joueur-1", { etat: JSON.parse(serializeState(full)) as unknown, version: 1 });
+    t.states.set("10000000-0000-4000-8000-000000000001", {
+      etat: JSON.parse(serializeState(full)) as unknown,
+      version: 1,
+    });
     const reply = await t.post("etat", {});
     expect(reply.body).toMatchObject({ status: "done" });
     await t.settle();

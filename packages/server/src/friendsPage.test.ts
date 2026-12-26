@@ -51,7 +51,10 @@ function saved(tier: number, at = NOW): PlayerState {
 
 function started(state: PlayerState = saved(MAP_TIER)) {
   const t = setup();
-  t.states.set("joueur-1", { etat: JSON.parse(serializeState(state)) as unknown, version: 1 });
+  t.states.set("10000000-0000-4000-8000-000000000001", {
+    etat: JSON.parse(serializeState(state)) as unknown,
+    version: 1,
+  });
   return t;
 }
 
@@ -89,7 +92,7 @@ describe("/amis {} : la page d'un joueur", () => {
     expect(t.db.argsOf("lire_amis")).toEqual([
       {
         p_saison: 1,
-        p_joueur: "joueur-1",
+        p_joueur: "10000000-0000-4000-8000-000000000001",
         p_amis: FRIENDS.maxFriends,
         p_nouvelles: FRIENDS.newsShown,
       },
@@ -235,7 +238,7 @@ describe("/amis : le palier, à l'heure du serveur", () => {
 
   it("une partie illisible : 500 et le journal", async () => {
     const t = opened();
-    t.states.set("joueur-1", { etat: { version: 0 }, version: 1 });
+    t.states.set("10000000-0000-4000-8000-000000000001", { etat: { version: 0 }, version: 1 });
     expect(await t.post("amis", {})).toEqual(FAILED);
     expect(t.logs).toHaveLength(1);
   });
@@ -274,11 +277,13 @@ describe("/amis {} : donner un code", () => {
         load: () => Promise.resolve({ state: serializeState(saved(MAP_TIER)), version: 1 }),
       },
     };
-    const reply = await handleFriends(deps, 1, "joueur-1", {});
+    const reply = await handleFriends(deps, 1, "10000000-0000-4000-8000-000000000001", {});
     expect(JSON.parse(reply.body ?? "")).toMatchObject({ code: asked[1] });
     expect(new Set(asked).size).toBe(asked.length);
     expect(asked.length).toBeGreaterThan(1);
-    expect(t.db.argsOf("donner_code_ami")).toMatchObject([{ p_joueur: "joueur-1" }]);
+    expect(t.db.argsOf("donner_code_ami")).toMatchObject([
+      { p_joueur: "10000000-0000-4000-8000-000000000001" },
+    ]);
     expect(t.logs).toEqual([]);
   });
 
@@ -324,7 +329,9 @@ describe("/amis { finir } et { vues }", () => {
       const t = started();
       t.db.answer("finir_ami", () => ended);
       expect(await t.post("amis", { finir: 4 })).toEqual(done({}));
-      expect(t.db.argsOf("finir_ami")).toEqual([{ p_joueur: "joueur-1", p_numero: 4 }]);
+      expect(t.db.argsOf("finir_ami")).toEqual([
+        { p_joueur: "10000000-0000-4000-8000-000000000001", p_numero: 4 },
+      ]);
     },
   );
 
@@ -333,7 +340,11 @@ describe("/amis { finir } et { vues }", () => {
     t.db.answer("voir_nouvelles_ami", () => null);
     expect(await t.post("amis", { vues: 31 })).toEqual(done({}));
     expect(t.db.argsOf("voir_nouvelles_ami")).toEqual([
-      { p_joueur: "joueur-1", p_derniere: 31, p_sortes: ["arrive", "fini"] },
+      {
+        p_joueur: "10000000-0000-4000-8000-000000000001",
+        p_derniere: 31,
+        p_sortes: ["arrive", "fini"],
+      },
     ]);
   });
 });
@@ -353,7 +364,7 @@ describe("/amis : ce qui est refusé", () => {
     [{ vues: 0 }],
     [{ vues: 1.5 }],
     [{ finir: 4, vues: 31 }],
-    [{ finir: 4, joueur: "joueur-2" }],
+    [{ finir: 4, joueur: "20000000-0000-4000-8000-000000000001" }],
     [{ demander: 3 }],
     [{ compris: 0 }],
     [{ compris: "4" }],
@@ -362,7 +373,7 @@ describe("/amis : ce qui est refusé", () => {
     const t = setup();
     const reply = await t.post("amis", body);
     expect(reply).toEqual({ status: 400, headers: JSON_HEADERS, body: { status: "invalid" } });
-    expect(t.names()).toEqual(["getUser", "prendre_jeton", "saisons"]);
+    expect(t.names()).toEqual(["prendre_jeton", "getUser", "saisons"]);
   });
 
   it.each([
