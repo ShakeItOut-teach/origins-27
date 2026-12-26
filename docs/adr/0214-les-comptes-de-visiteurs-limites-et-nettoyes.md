@@ -125,8 +125,8 @@ from pg_catalog.pg_proc p join pg_catalog.pg_roles r on r.oid = p.proowner
 where p.pronamespace = 'public'::regnamespace and p.proname = 'prendre_place';
 ```
 
-Les deux tables nouvelles sont à **garder** lors d'une prochaine remise à zéro : effacer `comptes_ayant_joue` ferait partir des joueurs.
-`supabase/operations/remise-a-zero-saison-1.sql` a déjà servi et ne change pas.
+Les deux tables nouvelles sont **gardées** par une remise à zéro : effacer `comptes_ayant_joue` ferait partir des joueurs. Elles sont ajoutées
+aux listes gardées de `supabase/operations/remise-a-zero-saison-1.sql` et de `supabase/tests/remise-a-zero.sql` (ADR 0153).
 
 ## Ce qu'un joueur refusé voit
 
