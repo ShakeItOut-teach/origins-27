@@ -55,6 +55,9 @@ export const FRIEND_CHEST_GESTURES = [
 ] as const;
 export type FriendChestGesture = (typeof FRIEND_CHEST_GESTURES)[number];
 
+export const FRIEND_LINK_GESTURES = ["friendCodeGiven", "friendEnded"] as const;
+export type FriendLinkGesture = (typeof FRIEND_LINK_GESTURES)[number];
+
 export const FRIEND_RAIDED_GESTURE = "friendRaidedWarned";
 
 const NO_FRIEND_RAIDS = { raiding: [], raidedBy: [] };

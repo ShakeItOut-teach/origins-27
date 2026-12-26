@@ -1,4 +1,4 @@
-import { MAX_RELEASED_TIER, elementTier } from "@o27/data";
+import { elementTier } from "@o27/data";
 import type { Order } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import {
@@ -26,7 +26,7 @@ function opened(state: PlayerState, count: number): readonly [PlayerState, reado
 }
 
 function taken(state: PlayerState, friendChests: number): PlayerState {
-  const result = applyOrder(state, TAKE, state.now, { preview: true, friendChests });
+  const result = applyOrder(state, TAKE, state.now, { friendChests });
   if (!result.ok) throw new Error(result.error);
   return result.state;
 }
@@ -34,7 +34,7 @@ function taken(state: PlayerState, friendChests: number): PlayerState {
 describe("prendre les coffres gagnés avec ses amis", () => {
   it("tous d'un coup, rangés avec les autres, sans rien changer d'autre", () => {
     const state = taken(player(), 1);
-    const result = applyOrder(state, TAKE, T0, { preview: true, friendChests: 11 });
+    const result = applyOrder(state, TAKE, T0, { friendChests: 11 });
     expect(result).toEqual({
       ok: true,
       state: { ...state, heroes: { ...state.heroes, chests: 15 } },
@@ -46,18 +46,14 @@ describe("prendre les coffres gagnés avec ses amis", () => {
     "rien à prendre (%s) : refusé, comme sur l'appareil qui ne sait pas",
     (friendChests) => {
       const given = friendChests === undefined ? {} : { friendChests };
-      const context = { preview: true, ...given };
-      expect(applyOrder(player(), TAKE, T0, context)).toEqual({ ok: false, error: "noChest" });
+      expect(applyOrder(player(), TAKE, T0, given)).toEqual({ ok: false, error: "noChest" });
     },
   );
 
-  it.each([FRIENDS_TIER, MAX_RELEASED_TIER])(
-    "refusé à tous sans aperçu, même avec des coffres à prendre (palier %i)",
-    (tier) => {
-      const refused = applyOrder(player(tier), TAKE, T0, { friendChests: 1 });
-      expect(refused).toEqual({ ok: false, error: "locked" });
-    },
-  );
+  it("avant le palier des amis : refusé, même avec des coffres à prendre", () => {
+    const refused = applyOrder(player(FRIENDS_TIER - 1), TAKE, T0, { friendChests: 1 });
+    expect(refused).toEqual({ ok: false, error: "locked" });
+  });
 
   it("choisir quand les prendre ne change aucun tirage", () => {
     const [, before] = opened(taken(player(), 4), 7);

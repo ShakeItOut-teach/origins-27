@@ -57,7 +57,7 @@ async function main() {
     accueillir_joueur: () => ({ place: slots++, naissance: null, hote: null }),
     compter_amis: () => null,
     avertissements_ami: () => null,
-    lire_amis: () => ({ code: null, comptes: 0, coffres: 0, amis: [], nouvelles: [] }),
+    lire_amis: () => ({ code: null, comptes: 0, payes: 0, coffres: 0, amis: [], nouvelles: [] }),
     donner_code_ami: (a) => a.p_codes[0],
     purger_nouvelles_ami: () => 0,
     // Le joueur est dans le monde 2 : la foule lue doit être celle de ce monde-là.

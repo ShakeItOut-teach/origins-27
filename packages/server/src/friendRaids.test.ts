@@ -145,6 +145,7 @@ describe("/amis { compris } : la fenêtre de l'ami pillé est fermée", () => {
     t.db.answer("lire_amis", () => ({
       code: "ABC234",
       comptes: 0,
+      payes: 0,
       coffres: 0,
       amis: [],
       nouvelles: [],

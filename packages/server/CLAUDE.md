@@ -101,8 +101,8 @@ Le serveur fait foi. Il reçoit des ordres, appelle `core`, écrit en base.
   Le signalement et les sanctions sont écrits par la base, dans `regler_attaque` (`signaler_amis`).
 - `friendChests.ts` : les coffres d'ami (ADR 0205) — `countFriends` compte les invités arrivés au palier 4 (`compter_amis`), à chaque visite à
   partir de ce palier et avant de lire la page, sans jamais les faire échouer ; les mesures (`FRIEND_CHEST_GESTURES`). `friendCount.ts` : les
-  chiffres envoyés à la base et la lecture de sa réponse. L'ordre `takeFriendChests`, fermé à tous jusqu'à la page (`UNOPENED_ORDERS`), lit _n_ (`coffres_ami`) dans `service.ts` ;
-  `repositories.ts` l'écrit avec la partie (`enregistrer_coffres_ami`).
+  chiffres envoyés à la base et la lecture de sa réponse. L'ordre `takeFriendChests`, ouvert au palier 4 (ADR 0216), lit _n_ (`coffres_ami`) dans `service.ts` ;
+  `repositories.ts` l'écrit avec la partie (`enregistrer_coffres_ami`). `/etat` rend `friendChests`, les coffres à prendre, absent s'il n'y en a pas.
 - `apexTitle.ts` : le titre d'APEX (ADR 0187) — la lignée de la planche du joueur pour la saison juste
   avant, ou « aucun », lu à la naissance de sa partie, puis à une visite suivante si la lecture a
   échoué. Une erreur de la base va au journal et la visite répond ; une base qui ne répond pas la

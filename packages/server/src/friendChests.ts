@@ -5,6 +5,7 @@ import { dayOf } from "./community";
 import { mustCall } from "./db";
 import { COUNT_RULES, readFriendCount } from "./friendCount";
 import type { FriendCount } from "./friendCount";
+import type { FriendRepository } from "./friends";
 import { noteGestures } from "./notes";
 import type { NoteDeps } from "./notes";
 import type { OrderReply } from "./service";
@@ -48,6 +49,18 @@ export async function countFriends(
     if (count !== null) noteFriendCount(deps, count);
   } catch (error) {
     deps.log(error);
+  }
+}
+
+export async function friendChestsWaiting(
+  deps: CountDeps,
+  friends: Pick<FriendRepository, "chestsToTake"> | undefined,
+): Promise<number> {
+  try {
+    return (await friends?.chestsToTake()) ?? 0;
+  } catch (error) {
+    deps.log(error);
+    return 0;
   }
 }
 

@@ -8,13 +8,15 @@ import {
   SEASON_CLOSING,
   elementTier,
 } from "@o27/data";
-import type { FriendsRequest, Portrait } from "@o27/data";
+import type { FriendLinkGesture, FriendsRequest, Portrait } from "@o27/data";
+import { dayOf } from "./community";
 import { isCount, isRecord, mustCall, unreadable } from "./db";
 import { FRIENDS_TIER, countFriends } from "./friendChests";
 import type { CountDeps } from "./friendChests";
 import { closeRaidWarning } from "./friendRaids";
 import { json, serverError, STATUS } from "./http";
 import type { GameResponse } from "./http";
+import { noteGestures } from "./notes";
 import type { Repository } from "./service";
 
 export interface FriendsPageDeps extends CountDeps {
@@ -25,6 +27,7 @@ export interface FriendsPageDeps extends CountDeps {
 interface FriendFace {
   readonly name: string | null;
   readonly portrait: Portrait;
+  readonly hue?: number;
 }
 
 interface FriendSpot {
@@ -37,7 +40,7 @@ interface Friend extends FriendFace, FriendSpot {
   readonly counted?: boolean;
 }
 
-type NewsKind = "arrived" | "ended";
+type NewsKind = "arrived" | "counted" | "ended";
 
 interface FriendNews extends Pick<FriendSpot, "slot"> {
   readonly id: number;
@@ -49,12 +52,20 @@ interface FriendNews extends Pick<FriendSpot, "slot"> {
 interface FriendsPage {
   readonly code: string | null;
   readonly counted: number;
+  readonly paid: number;
   readonly chests: number;
   readonly friends: readonly Friend[];
   readonly news: readonly FriendNews[];
 }
 
-const CLOSED_PAGE: FriendsPage = { code: null, counted: 0, chests: 0, friends: [], news: [] };
+const CLOSED_PAGE: FriendsPage = {
+  code: null,
+  counted: 0,
+  paid: 0,
+  chests: 0,
+  friends: [],
+  news: [],
+};
 
 type Row = Readonly<Record<string, unknown>>;
 
@@ -64,6 +75,7 @@ const MAP_TIER = elementTier("worldMap");
 
 const NEWS_KINDS: ReadonlyMap<string, NewsKind> = new Map([
   ["arrive", "arrived"],
+  ["compte", "counted"],
   ["fini", "ended"],
 ]);
 
@@ -72,6 +84,7 @@ const nameOf = ({ nom }: Row): string | null => (typeof nom === "string" ? nom :
 const faceOf = (row: Row): FriendFace => ({
   name: nameOf(row),
   portrait: readShownPortrait(row.portrait),
+  ...(isCount(row.teinte) && row.teinte < 360 ? { hue: row.teinte } : {}),
 });
 
 const seatOf = ({ place }: Row): Pick<FriendSpot, "slot"> =>
@@ -100,16 +113,22 @@ function readNews(row: unknown): readonly FriendNews[] {
 function readPage(value: unknown, tier: number): FriendsPage | null {
   if (value === null) return null;
   if (!isRecord(value)) throw unreadable("lire_amis");
-  const { code, comptes: counted, coffres: chests, amis: friends, nouvelles: news } = value;
-  if (!Array.isArray(friends) || !Array.isArray(news) || !isCount(counted) || !isCount(chests))
-    throw unreadable("lire_amis");
+  const { code, comptes: counted, payes: paid, coffres: chests } = value;
+  const { amis: friends, nouvelles: news } = value;
+  if (!isCount(counted) || !isCount(paid) || !isCount(chests)) throw unreadable("lire_amis");
+  if (!Array.isArray(friends) || !Array.isArray(news)) throw unreadable("lire_amis");
   return {
     code: typeof code === "string" ? code : null,
     counted,
+    paid,
     chests,
     friends: friends.map((row) => readFriend(row, tier)),
     news: news.flatMap(readNews),
   };
+}
+
+function noteLink(deps: FriendsPageDeps, tier: number, gesture: FriendLinkGesture): void {
+  noteGestures(deps, dayOf(deps.clock()), tier, { [gesture]: 1 });
 }
 
 const newCode = (newSeed: () => number): string =>
@@ -117,7 +136,7 @@ const newCode = (newSeed: () => number): string =>
     FRIEND_CODE_SIGNS.charAt(newSeed() % FRIEND_CODE_SIGNS.length),
   ).join("");
 
-async function giveCode(deps: FriendsPageDeps, playerId: string): Promise<string> {
+async function giveCode(deps: FriendsPageDeps, playerId: string, tier: number): Promise<string> {
   const given = FriendCodeSchema.safeParse(
     await mustCall(deps.db, "donner_code_ami", {
       p_joueur: playerId,
@@ -125,6 +144,7 @@ async function giveCode(deps: FriendsPageDeps, playerId: string): Promise<string
     }),
   );
   if (!given.success) throw unreadable("donner_code_ami");
+  noteLink(deps, tier, "friendCodeGiven");
   return given.data;
 }
 
@@ -152,7 +172,7 @@ async function openPage(
     tier,
   );
   if (page === null) return CLOSED_PAGE;
-  return page.code === null ? { ...page, code: await giveCode(deps, playerId) } : page;
+  return page.code === null ? { ...page, code: await giveCode(deps, playerId, tier) } : page;
 }
 
 async function lookAtHost(
@@ -177,7 +197,9 @@ async function answer(
   const open = tier !== null && tier >= FRIENDS_TIER;
   if ("finir" in request) {
     if (open) {
-      await mustCall(deps.db, "finir_ami", { p_joueur: playerId, p_numero: request.finir });
+      const args = { p_joueur: playerId, p_numero: request.finir };
+      const ended = await mustCall(deps.db, "finir_ami", args);
+      if (ended === true) noteLink(deps, tier, "friendEnded");
     }
     return {};
   }

@@ -1,18 +1,8 @@
 import { DAY_MS, createPlayer, deserializeState, serializeState } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { GESTURE_KEEP_DAYS, GESTURE_MAX, elementTier } from "@o27/data";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { INFO, NOW, START, setup } from "./router-setup";
-
-vi.mock(import("@o27/data"), async (original) => {
-  const data = await original();
-  const opened = data.UNLOCKS.map((unlock) =>
-    unlock.ui.includes("friends")
-      ? { ...unlock, orders: [...unlock.orders, "takeFriendChests" as const] }
-      : unlock,
-  );
-  return { ...data, UNLOCKS: opened };
-});
 
 const FRIENDS_TIER = elementTier("friends");
 
@@ -177,8 +167,37 @@ describe("prendre les coffres d'ami, par le serveur", () => {
 
 const COUNTED = { amis: 2, meme_adresse: 1, dixieme: true, trentieme: false, palier: 7 };
 
+describe("une visite dit les coffres d'ami à prendre", () => {
+  const visit = async (t: ReturnType<typeof served>) => t.post("etat", { info: INFO });
+
+  it("celui tout juste gagné compris : elle compte d'abord, elle lit ensuite", async () => {
+    const t = served(0);
+    t.db.answer("compter_amis", () => {
+      t.code.earned = 12;
+      return COUNTED;
+    });
+    expect((await visit(t)).body).toMatchObject({ status: "done", friendChests: 12 });
+  });
+
+  it("rien à prendre, ou avant le palier des amis : le champ n'y est pas", async () => {
+    expect((await visit(served(0))).body).not.toHaveProperty("friendChests");
+    const young = served(5, FRIENDS_TIER - 1);
+    expect((await visit(young)).body).not.toHaveProperty("friendChests");
+    expect(young.names()).not.toContain("coffres_ami");
+  });
+
+  it("une lecture en panne ne coûte pas la visite", async () => {
+    const t = served(3);
+    t.db.fail("coffres_ami", FAILURE);
+    const { status, body } = await visit(t);
+    expect(status).toBe(200);
+    expect(body).not.toHaveProperty("friendChests");
+    expect(t.logs).toEqual([FAILURE]);
+  });
+});
+
 describe("compter les amis arrivés au palier 4", () => {
-  const page = { code: "ABC234", comptes: 10, coffres: 20, amis: [], nouvelles: [] };
+  const page = { code: "ABC234", comptes: 10, payes: 10, coffres: 20, amis: [], nouvelles: [] };
   const visits = [
     ["une visite", "etat", { info: INFO }],
     ["l'ouverture de la page", "amis", {}],

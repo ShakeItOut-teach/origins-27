@@ -180,6 +180,7 @@ describe("/etat garde la marque du jour", () => {
       const etat = JSON.parse(played) as unknown;
       t.db.table("etats_joueur", () => ({ data: { etat, version: 0 }, error: null }));
       t.db.answer("compter_amis", () => null);
+      t.db.answer("coffres_ami", () => 0);
       t.db.answer("avertissements_ami", () => null);
       return t;
     };

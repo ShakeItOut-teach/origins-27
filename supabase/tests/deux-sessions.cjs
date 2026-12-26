@@ -10,7 +10,8 @@ const DEPART = { reste: id(51), part: id(52) };
 const PRISE = { hote: id(61) };
 const COMPTE = { hote: id(62), invite: id(63) };
 const MELE = { hote: id(64), invite: id(65) };
-const COFFRES = [PRISE, COMPTE, MELE];
+const QUITTE = { hote: id(66), parti: id(67), reste: id(68) };
+const COFFRES = [PRISE, COMPTE, MELE, QUITTE];
 const DISPARU = { visiteur: id(81), compte: id(82) };
 const PERDU = { visiteur: id(83), ami: id(84), compte: id(85) };
 const NE = { visiteur: id(86), hote: id(87), compte: id(88) };
@@ -145,10 +146,13 @@ begin
     .map((un) => `'${un}'`)
     .join(", ")}]::uuid[]) u (joueur);
   insert into public.codes_ami (joueur, code, coffres_gagnes) values
-    ('${PRISE.hote}', 'PRSE22', 3), ('${COMPTE.hote}', 'CMPT22', 0), ('${MELE.hote}', 'MEXE22', 3);
+    ('${PRISE.hote}', 'PRSE22', 3), ('${COMPTE.hote}', 'CMPT22', 0), ('${MELE.hote}', 'MEXE22', 3),
+    ('${QUITTE.hote}', 'QTTE22', 0);
   insert into public.invitations (invite, inviteur, saison, naissance) values
     ('${COMPTE.invite}', '${COMPTE.hote}', la_saison, 'ailleurs'),
-    ('${MELE.invite}', '${MELE.hote}', la_saison, 'ailleurs');
+    ('${MELE.invite}', '${MELE.hote}', la_saison, 'ailleurs'),
+    ('${QUITTE.parti}', '${QUITTE.hote}', la_saison, 'ailleurs'),
+    ('${QUITTE.reste}', '${QUITTE.hote}', la_saison, 'ailleurs');
 end;
 $$;`;
 
@@ -373,6 +377,27 @@ const ESSAIS = {
     );
     attendu(essai, rendus.join(", "), "1, t");
     attendu(essai, await coffres(MELE.hote), "1|4|3|2|73");
+  },
+  "un invité supprime son compte pendant qu'on le compte : l'autre compte, sans attendre": async (
+    essai,
+  ) => {
+    const rendus = await ensemble(
+      `begin;
+      do $$ begin perform 1 from auth.users where id = '${QUITTE.parti}' for update; end; $$;
+      ${SIGNAL}
+      ${jusqua(
+        `exists (select 1 from public.codes_ami c where c.joueur = '${QUITTE.hote}' and c.comptes > 0)`,
+        "compter attend le compte qui se supprime",
+      )}
+      delete from auth.users where id = '${QUITTE.parti}'; commit;`,
+      `${AUTRE_TIENT} ${compter(QUITTE.hote)}`,
+    );
+    attendu(essai, rendus.join(", "), ", 1");
+    attendu(essai, await coffres(QUITTE.hote), "1|1|0|1|");
+    const restes = await sql(`
+      select string_agg(n.sorte, ',' order by n.id) from public.nouvelles_ami n
+      where n.joueur = '${QUITTE.hote}';`);
+    attendu(essai, restes, "arrive,compte");
   },
   "l'ami pillé supprime son compte pendant le troisième pillage : ni blocage croisé, ni triche":
     async (essai) => {

@@ -87,6 +87,7 @@ export const UNLOCKS: readonly Unlock[] = z.array(UnlockSchema).parse([
       "devourHero",
       "researchRank",
       "transformTroop",
+      "takeFriendChests",
     ],
   },
   {
@@ -185,7 +186,7 @@ export const MAX_RELEASED_TIER = 12;
  * l'ouvre quand les trois fourches sont prêtes (ADR 0069). Les quatre ordres des héros sont
  * rangés depuis l'écran des héros (ADR 0139).
  */
-export const UNOPENED_ORDERS: readonly OrderType[] = ["choosePath", "takeFriendChests"];
+export const UNOPENED_ORDERS: readonly OrderType[] = ["choosePath"];
 
 export const ORDER_HOMES: Readonly<Partial<Record<OrderType, OrganelleId>>> = {
   buyMutation: "plasmid",

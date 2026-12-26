@@ -118,6 +118,8 @@ export const enGuardGestures = {
   "gesture.friendTenth": "Invited friends: players who reached their tenth",
   "gesture.friendThirtieth": "Invited friends: players who reached thirty paid in the season",
   "gesture.friendChestsTaken": "Invited friends: chests taken",
+  "gesture.friendCodeGiven": "Friend link: given to a player",
+  "gesture.friendEnded": "Friends: friendships ended",
   "gesture.friendRaiderWarned": "Raids between friends: the raider told, before the third",
   "gesture.friendRaidedWarned": "Raids between friends: the raided friend told",
   "gesture.friendRaidedUnsent":

@@ -11,7 +11,13 @@ import { dayOf, describeOrder, describeReturn, describeTake, describeVisit } fro
 import type { FeedbackDeps } from "./community";
 import { freezeFirst } from "./freeze";
 import type { FreezeDeps } from "./freeze";
-import { FRIENDS_TIER, countFriends, friendChestMeasure, noteFriendCount } from "./friendChests";
+import {
+  FRIENDS_TIER,
+  countFriends,
+  friendChestMeasure,
+  friendChestsWaiting,
+  noteFriendCount,
+} from "./friendChests";
 import type { CountDeps } from "./friendChests";
 import { friendRaidWarning } from "./friendRaids";
 import { friendCodeOf } from "./friends";
@@ -130,9 +136,11 @@ async function markThenCount(
   playerId: string,
   mark: string | null,
   tier: number,
-): Promise<void> {
+): Promise<number> {
   if (mark !== null) await noteMark(deps, playerId, mark);
-  if (tier >= FRIENDS_TIER) await countFriends(deps, deps.seasonId, playerId);
+  if (tier < FRIENDS_TIER) return 0;
+  await countFriends(deps, deps.seasonId, playerId);
+  return friendChestsWaiting(deps, deps.friends);
 }
 
 /**
@@ -171,7 +179,7 @@ export async function playState(
   if (reply.status === "done") {
     // La marque et la sanction à voir, en même temps : une marque ne fait jamais partir de
     // sanction (seulement un signalement, que le gardien regarde).
-    const [, sanction, friendRaids] = await Promise.all([
+    const [friendChests, sanction, friendRaids] = await Promise.all([
       markThenCount(deps, playerId, mark, reply.state.tier),
       pendingSanction(deps, playerId, deps.seasonId),
       reply.state.tier >= FRIENDS_TIER
@@ -210,6 +218,7 @@ export async function playState(
       ...reply,
       ...(sanction === null ? {} : { sanction }),
       ...(friendRaids === undefined ? {} : { friendRaids }),
+      ...(friendChests === 0 ? {} : { friendChests }),
     });
   }
   return json(STATUS[reply.status], reply);

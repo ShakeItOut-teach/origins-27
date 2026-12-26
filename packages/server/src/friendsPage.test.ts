@@ -7,7 +7,15 @@ import {
   visiblePlaces,
 } from "@o27/core";
 import type { PlayerState } from "@o27/core";
-import { FRIENDS, FriendCodeSchema, PLAIN_PORTRAIT, SEASON_CLOSING, elementTier } from "@o27/data";
+import {
+  FRIENDS,
+  FriendCodeSchema,
+  GESTURE_KEEP_DAYS,
+  GESTURE_MAX,
+  PLAIN_PORTRAIT,
+  SEASON_CLOSING,
+  elementTier,
+} from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { handleFriends } from "./friendsPage";
 import { INFO, JSON_HEADERS, NOW, START, setup } from "./router-setup";
@@ -31,6 +39,7 @@ const NEIGHBOUR = {
   numero: 4,
   nom: "Vorticella",
   portrait: { ...PORTRAIT, heros: SECRET },
+  teinte: 210,
   place: 0,
   zone: 2,
 };
@@ -39,6 +48,7 @@ const FARAWAY = { ...NEIGHBOUR, numero: 9, nom: "Lointaine", place: null, zone: 
 const page = (changes: object = {}) => ({
   code: "ABC234",
   comptes: 0,
+  payes: 0,
   coffres: 0,
   amis: [],
   nouvelles: [],
@@ -73,6 +83,14 @@ function exploring() {
   return { state: sent.state, back: trip.returnsAt };
 }
 
+const noted = (gesture: string, tier: number) => ({
+  p_jour: new Date(NOW).toISOString().slice(0, 10),
+  p_palier: tier,
+  p_gestes: { [gesture]: 1 },
+  p_plafond: GESTURE_MAX,
+  p_garder_jours: GESTURE_KEEP_DAYS,
+});
+
 const done = (body: object) => ({
   status: 200,
   headers: JSON_HEADERS,
@@ -84,7 +102,7 @@ describe("/amis {} : la page d'un joueur", () => {
   it("demande sa page pour ce joueur et cette saison, avec les bornes de data", async () => {
     const t = opened();
     expect(await t.post("amis", {})).toEqual(
-      done({ code: "ABC234", counted: 0, chests: 0, friends: [], news: [] }),
+      done({ code: "ABC234", counted: 0, paid: 0, chests: 0, friends: [], news: [] }),
     );
     expect(t.db.argsOf("lire_amis")).toEqual([
       {
@@ -103,8 +121,9 @@ describe("/amis {} : la page d'un joueur", () => {
       status: "done",
       code: "ABC234",
       counted: 0,
+      paid: 0,
       chests: 0,
-      friends: [{ id: 4, name: "Vorticella", portrait: PORTRAIT, slot: 0, zone: 2 }],
+      friends: [{ id: 4, name: "Vorticella", portrait: PORTRAIT, hue: 210, slot: 0, zone: 2 }],
       news: [],
     });
     expect(JSON.stringify(reply.body)).not.toContain(SECRET);
@@ -112,7 +131,7 @@ describe("/amis {} : la page d'un joueur", () => {
 
   it("d'un ami d'un autre océan : son nom et son portrait, jamais sa place", async () => {
     const reply = await opened(page({ amis: [FARAWAY, { ...FARAWAY, zone: 1 }] })).post("amis", {});
-    const friend = { id: 9, name: "Lointaine", portrait: PORTRAIT };
+    const friend = { id: 9, name: "Lointaine", portrait: PORTRAIT, hue: 210 };
     expect(reply.body).toMatchObject({ friends: [friend, friend] });
     expect(JSON.stringify(reply.body)).not.toMatch(/slot|zone/);
   });
@@ -120,7 +139,7 @@ describe("/amis {} : la page d'un joueur", () => {
   it("la zone d'un ami attend que la carte soit ouverte à qui regarde", async () => {
     const reply = await opened(page({ amis: [NEIGHBOUR] }), saved(FRIENDS_TIER)).post("amis", {});
     expect(reply.body).toHaveProperty("friends", [
-      { id: 4, name: "Vorticella", portrait: PORTRAIT, slot: 0 },
+      { id: 4, name: "Vorticella", portrait: PORTRAIT, hue: 210, slot: 0 },
     ]);
   });
 
@@ -142,15 +161,26 @@ describe("/amis {} : la page d'un joueur", () => {
     ]);
   });
 
+  it.each([[null], [undefined], [-1], [360], [1.5], ["210"]])(
+    "une teinte illisible (%j) n'est pas inventée : elle n'y est pas",
+    async (teinte) => {
+      const reply = await opened(page({ amis: [{ ...NEIGHBOUR, teinte }] })).post("amis", {});
+      expect(reply.body).toMatchObject({ friends: [{ id: 4 }] });
+      expect(JSON.stringify(reply.body)).not.toContain("hue");
+    },
+  );
+
   it("les nouvelles disent qui, sans l'heure ; une sorte d'une version suivante est passée", async () => {
     const news = [
       { ...NEIGHBOUR, numero: 31, sorte: "arrive", vue: false },
       { ...NEIGHBOUR, numero: 30, sorte: "sorte-future", vue: false },
+      { ...NEIGHBOUR, numero: 20, sorte: "compte", vue: false },
       { ...FARAWAY, numero: 12, sorte: "fini", vue: true },
     ];
     const reply = await opened(page({ nouvelles: news })).post("amis", {});
     expect(reply.body).toHaveProperty("news", [
       { id: 31, kind: "arrived", name: "Vorticella", slot: 0, seen: false },
+      { id: 20, kind: "counted", name: "Vorticella", slot: 0, seen: false },
       { id: 12, kind: "ended", name: "Lointaine", seen: true },
     ]);
     expect(JSON.stringify(reply.body)).not.toContain(SECRET);
@@ -159,7 +189,7 @@ describe("/amis {} : la page d'un joueur", () => {
   it("un compte sans partie : une page vide, sans code, et aucune partie créée", async () => {
     const t = setup();
     expect(await t.post("amis", {})).toEqual(
-      done({ code: null, counted: 0, chests: 0, friends: [], news: [] }),
+      done({ code: null, counted: 0, paid: 0, chests: 0, friends: [], news: [] }),
     );
     for (const name of [
       "lire_amis",
@@ -177,6 +207,7 @@ describe("/amis {} : la page d'un joueur", () => {
     ["page"],
     [page({ amis: null })],
     [page({ comptes: null })],
+    [page({ payes: null })],
     [page({ coffres: -1 })],
     [page({ nouvelles: {} })],
     [page({ amis: ["ami"] })],
@@ -201,7 +232,7 @@ describe("/amis : le palier, à l'heure du serveur", () => {
 
     t.time.now = back - 1;
     expect(await t.post("amis", {})).toEqual(
-      done({ code: null, counted: 0, chests: 0, friends: [], news: [] }),
+      done({ code: null, counted: 0, paid: 0, chests: 0, friends: [], news: [] }),
     );
     expect(await t.post("amis", { finir: 4 })).toEqual(done({}));
     expect(await t.post("amis", { vues: 31 })).toEqual(done({}));
@@ -246,7 +277,7 @@ describe("/amis {} : donner un code", () => {
     for (const tier of [0, FRIENDS_TIER - 1]) {
       const t = opened(page({ code: null, amis: [NEIGHBOUR] }), saved(tier));
       expect(await t.post("amis", {})).toEqual(
-        done({ code: null, counted: 0, chests: 0, friends: [], news: [] }),
+        done({ code: null, counted: 0, paid: 0, chests: 0, friends: [], news: [] }),
       );
       expect(t.names()).not.toContain("donner_code_ami");
     }
@@ -254,6 +285,15 @@ describe("/amis {} : donner un code", () => {
     t.db.answer("donner_code_ami", () => "ABC234");
     const reply = await t.post("amis", {});
     expect(reply.body).toMatchObject({ code: "ABC234", friends: [{ id: 4 }] });
+    await t.settle();
+    expect(t.db.argsOf("noter_gestes")).toEqual([noted("friendCodeGiven", FRIENDS_TIER)]);
+  });
+
+  it("un code déjà donné n'est pas mesuré une seconde fois", async () => {
+    const t = opened();
+    await t.post("amis", {});
+    await t.settle();
+    expect(t.names()).not.toContain("noter_gestes");
   });
 
   it("un joueur sans code en reçoit un, choisi par la base parmi plusieurs tirés", async () => {
@@ -298,7 +338,7 @@ describe("/amis { regarder } : qui invite", () => {
     const t = setup();
     t.db.answer("regarder_code_ami", () => ({ ...NEIGHBOUR, monde: 3 }));
     const reply = await t.post("amis", { regarder: "ABC234" });
-    expect(reply).toEqual(done({ host: { name: "Vorticella", portrait: PORTRAIT } }));
+    expect(reply).toEqual(done({ host: { name: "Vorticella", portrait: PORTRAIT, hue: 210 } }));
     expect(t.db.argsOf("regarder_code_ami")).toEqual([{ p_saison: 1, p_code: "ABC234" }]);
     expect(t.names()).not.toContain("etats_joueur");
   });
@@ -321,10 +361,13 @@ describe("/amis { finir } et { vues }", () => {
   it.each([true, false])(
     "finie, déjà finie, inconnue ou celle d'un autre (%j) : la même réponse",
     async (ended) => {
-      const t = started();
+      const t = started(saved(FRIENDS_TIER));
       t.db.answer("finir_ami", () => ended);
       expect(await t.post("amis", { finir: 4 })).toEqual(done({}));
       expect(t.db.argsOf("finir_ami")).toEqual([{ p_joueur: "joueur-1", p_numero: 4 }]);
+      await t.settle();
+      const measured = ended ? [noted("friendEnded", FRIENDS_TIER)] : [];
+      expect(t.db.argsOf("noter_gestes")).toEqual(measured);
     },
   );
 
@@ -333,7 +376,7 @@ describe("/amis { finir } et { vues }", () => {
     t.db.answer("voir_nouvelles_ami", () => null);
     expect(await t.post("amis", { vues: 31 })).toEqual(done({}));
     expect(t.db.argsOf("voir_nouvelles_ami")).toEqual([
-      { p_joueur: "joueur-1", p_derniere: 31, p_sortes: ["arrive", "fini"] },
+      { p_joueur: "joueur-1", p_derniere: 31, p_sortes: ["arrive", "compte", "fini"] },
     ]);
   });
 });

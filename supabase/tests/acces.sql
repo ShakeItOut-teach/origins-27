@@ -6309,7 +6309,7 @@ declare
   absente constant uuid := pg_temp.un(53);
   etrangere constant uuid := pg_temp.un(54);
   visage constant jsonb := '{"figure":"heros-limule","water":"night","outline":"cilia"}';
-  ailleurs constant jsonb := '{"place":null,"zone":null}';
+  ailleurs constant jsonb := '{"teinte":null,"place":null,"zone":null}';
   la_saison bigint;
   avec_voisine bigint;
   avec_lointaine bigint;
@@ -6319,14 +6319,18 @@ declare
   finie timestamptz;
   derniere bigint;
   acceptee boolean;
-  les_sortes constant text[] := array['arrive', 'fini'];
+  les_sortes constant text[] := array['arrive', 'compte', 'fini'];
   parties integer[];
 begin
-  if not has_any_column_privilege(
-      (select p.proowner from pg_catalog.pg_proc p
-        where p.oid = 'public.finir_ami(uuid, bigint)'::regprocedure),
-      'auth.users', 'UPDATE') then
-    raise exception 'ECHEC : le propriétaire de finir_ami n''a pas le droit UPDATE sur auth.users';
+  if exists (
+    select 1 from pg_catalog.pg_proc p
+    where p.oid = any (array[
+        'public.finir_ami(uuid, bigint)'::regprocedure,
+        'public.compter_amis(bigint, uuid, integer, integer, integer, integer, integer)'::regprocedure
+      ]::oid[])
+      and not has_any_column_privilege(p.proowner, 'auth.users', 'UPDATE')
+  ) then
+    raise exception 'ECHEC : le propriétaire de finir_ami ou de compter_amis n''a pas le droit UPDATE sur auth.users';
   end if;
   select p.saison into strict la_saison from public.places p where p.joueur = pg_temp.un(1);
   insert into public.etats_joueur (joueur, saison, etat, version) values
@@ -6336,7 +6340,7 @@ begin
   perform public.montrer_vitrine(moi, la_saison, 10,
     jsonb_build_object('name', 'Moi', 'zone', 0, 'portrait', visage, 'seenAt', 5));
   perform public.montrer_vitrine(voisine, la_saison, 11,
-    jsonb_build_object('name', 'Voisine', 'zone', 2, 'portrait', visage, 'seenAt', 5));
+    jsonb_build_object('name', 'Voisine', 'zone', 2, 'hue', 210, 'portrait', visage, 'seenAt', 5));
   perform public.montrer_vitrine(lointaine, la_saison, 11,
     jsonb_build_object('name', 'Lointaine', 'zone', 1, 'portrait', visage, 'seenAt', 5));
   insert into public.amities (petit, grand) values (moi, voisine) returning numero into avec_voisine;
@@ -6346,11 +6350,12 @@ begin
   insert into public.amities (petit, grand) values (voisine, lointaine);
 
   rendu := public.lire_amis(la_saison, moi, 30, 50);
-  attendu := jsonb_build_object('code', null, 'comptes', 0, 'coffres', 0, 'nouvelles', '[]'::jsonb, 'amis',
+  attendu := jsonb_build_object('code', null, 'comptes', 0, 'payes', 0, 'coffres', 0,
+    'nouvelles', '[]'::jsonb, 'amis',
     jsonb_build_array(
       jsonb_build_object('numero', avec_voisine, 'compte', null, 'nom', 'Voisine',
         'portrait', visage,
-        'place', 11, 'zone', 2),
+        'teinte', 210, 'place', 11, 'zone', 2),
       jsonb_build_object('numero', avec_lointaine, 'compte', null, 'nom', 'Lointaine', 'portrait', visage)
         || ailleurs,
       jsonb_build_object('numero', avec_absente, 'compte', null, 'nom', null, 'portrait', null) || ailleurs));
@@ -6385,7 +6390,8 @@ begin
   if jsonb_array_length(rendu -> 'amis') <> 1
     or rendu -> 'nouvelles' is distinct from jsonb_build_array(jsonb_build_object(
       'numero', (select n.id from public.nouvelles_ami n where n.joueur = voisine),
-      'sorte', 'fini', 'vue', false, 'nom', 'Moi', 'portrait', visage, 'place', 10, 'zone', 0))
+      'sorte', 'fini', 'vue', false, 'nom', 'Moi', 'portrait', visage,
+      'teinte', null, 'place', 10, 'zone', 0))
   then
     raise exception 'ECHEC : l''autre n''apprend pas la fin de l''amitié : %', rendu;
   end if;
@@ -6567,6 +6573,12 @@ begin
   if rendu is not null or pg_temp.compteurs(hote) is distinct from array[9, 9, 9, 0] then
     raise exception 'ECHEC : un invité compte deux fois : %', rendu;
   end if;
+  if (select array_agg(n.autre order by n.autre) from public.nouvelles_ami n
+      where n.joueur = hote and n.sorte = 'compte' and n.vue_le is null)
+      is distinct from (select array_agg(pg_temp.co(n) order by n) from generate_series(10, 18) n)
+    or exists (select 1 from public.nouvelles_ami n where n.sorte = 'compte' and n.joueur <> hote) then
+    raise exception 'ECHEC : qui invite n''apprend pas, une seule fois chacun, qui a compté';
+  end if;
 
   update public.etats_joueur e set etat = '{"tier":4}' where e.joueur = pg_temp.co(19);
   rendu := pg_temp.compter(la_saison, hote);
@@ -6615,6 +6627,11 @@ begin
   if pg_temp.compteurs(hote) is distinct from array[32, 1, 41, 0] then
     raise exception 'ECHEC : une nouvelle saison ne repart pas de zéro payé : %',
       pg_temp.compteurs(hote);
+  end if;
+  if public.lire_amis(la_saison + 1, hote, 30, 50) -> 'payes' is distinct from '1'::jsonb
+    or public.lire_amis(la_saison + 2, hote, 30, 50) -> 'payes' is distinct from '0'::jsonb
+    or public.lire_amis(la_saison + 2, hote, 30, 50) -> 'comptes' is distinct from '32'::jsonb then
+    raise exception 'ECHEC : la page ne repart pas de zéro place remplie à la saison nouvelle';
   end if;
   perform pg_temp.inviter(la_saison, hote, 43, 43, 4);
   perform pg_temp.compter(la_saison, hote);
@@ -6794,6 +6811,7 @@ begin
 
   rendu := public.lire_amis(la_saison, hote, 30, 50);
   if rendu -> 'comptes' is distinct from '2'::jsonb
+    or rendu -> 'payes' is distinct from '2'::jsonb
     or rendu -> 'coffres' is distinct from '2'::jsonb
     or jsonb_path_query_array(rendu, '$.amis[*].compte')
       is distinct from '[null, true, false, false, false, false]'::jsonb then
@@ -6860,7 +6878,7 @@ begin
     'users', 'users_pkey');
   perform pg_temp.plan_par_index(format(
     'update public.nouvelles_ami n set vue_le = now() where n.joueur = %L and n.vue_le is null '
-    'and n.id <= %s and n.sorte = any (array[''arrive'', ''fini''])',
+    'and n.id <= %s and n.sorte = any (array[''arrive'', ''compte'', ''fini''])',
     pg_temp.un(50), (select max(n.id) from public.nouvelles_ami n)),
     'nouvelles_ami', 'nouvelles_ami_par_joueur');
   perform pg_temp.plan_par_index(format(
@@ -6869,9 +6887,9 @@ begin
     pg_temp.co(5), pg_temp.co(403)), 'invitations', 'invitations_en_attente');
 
   compte := format(
-    'update public.invitations i set compte_le = now() where i.inviteur = %L '
+    'select i.invite from public.invitations i where i.inviteur = %L '
     'and i.compte_le is null and (select (e.etat ->> ''tier'')::integer '
-    'from public.etats_joueur e where e.joueur = i.invite) >= 4 returning i.invite',
+    'from public.etats_joueur e where e.joueur = i.invite) >= 4',
     pg_temp.co(5));
   if pg_temp.plan_de(compte) ~ 'Join|Nested Loop' then
     raise exception 'ECHEC : compter les amis joint toutes les parties (B-12) : %',
@@ -6879,6 +6897,14 @@ begin
   end if;
   perform pg_temp.plan_par_index(compte, 'invitations', 'invitations_en_attente');
   perform pg_temp.plan_par_index(compte, 'etats_joueur', 'etats_joueur_pkey');
+  perform pg_temp.plan_par_index(format(
+    'select u.id from auth.users u where u.id = any (array[%L, %L]::uuid[]) '
+    'order by u.id for key share of u skip locked', pg_temp.co(100), pg_temp.co(150)),
+    'users', 'users_pkey');
+  perform pg_temp.plan_par_index(format(
+    'update public.invitations i set compte_le = now() where i.invite = any (array[%L, %L]::uuid[]) '
+    'and i.inviteur = %L and i.compte_le is null returning i.invite',
+    pg_temp.co(100), pg_temp.co(150), pg_temp.co(5)), 'invitations', null);
 
   menaces := format(
     'select 1 from (select i.invite from public.invitations i where i.inviteur = %L '
@@ -6918,7 +6944,7 @@ begin
     raise exception 'ECHEC : le serveur ne tient pas la page des amis';
   end if;
   perform public.voir_nouvelles_ami('00000000-0000-4000-8000-0000a1000050', 0,
-    array['arrive', 'fini']);
+    array['arrive', 'compte', 'fini']);
   if public.coffres_ami('00000000-0000-4000-8000-0000c0ffe001') <> 1
     or public.compter_amis(1, '00000000-0000-4000-8000-0000c0ffe001', 4, 30, 1, 10, 10) is not null
     or public.enregistrer_coffres_ami('00000000-0000-4000-8000-0000c0ffe001', 1, 0, '{}',
