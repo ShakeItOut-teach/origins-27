@@ -115,6 +115,15 @@ describe("la charte dans le code du client (docs/identite/charte.md, partie 13)"
     expect(sizes).toEqual(["140px", "40px"]);
   });
 
+  it("G-05 : une place de l'onglet Amis, une ligne de « Vos amis » et l'arrivée ont les leurs", () => {
+    const place = [
+      ...sheet("ui/FriendPlaces.css").matchAll(/-image[^{}]*\{[^{}]*?width: (\d+)px;/g),
+    ];
+    expect(place.map(([, width]) => width)).toEqual(["52", "48"]);
+    expect(sheet("ui/FriendList.css")).toMatch(/-face \{[^}]*width: 40px;\s*height: 40px;/);
+    expect(sheet("ui/InvitedBy.css")).toMatch(/-face \{[^}]*width: 60px;\s*height: 60px;/);
+  });
+
   it("sur une ligne de cellule fille, l'anneau du curseur reste sur sa piste", () => {
     const css = sheet("ui/TroopSlider.css");
     expect(css).toMatch(/\.is-line \.slider-track-range:focus-visible \{\s*outline: 0;/);

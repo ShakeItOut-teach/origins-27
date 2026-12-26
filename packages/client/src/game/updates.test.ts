@@ -125,6 +125,7 @@ describe("la page « Nouveautés »", () => {
 
   it("la mise à jour du 26 décembre annonce aussi les héros, dès la première chasse (F-03)", () => {
     const first = [
+      ["friendsTab", "friends"],
       ["spliceosomeArrives", "rank2Troops"],
       ["alliedHelp", "alliances"],
       ["heroPurse", "heroGrowth"],

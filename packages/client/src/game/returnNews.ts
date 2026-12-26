@@ -20,6 +20,7 @@ import type {
   TroopId,
 } from "@o27/data";
 import { ORGANELLE_IDS, TROOP_IDS } from "@o27/data";
+import type { Invited } from "./friendLink";
 
 export interface Visits {
   readonly absence: AbsenceSummary | null;
@@ -27,6 +28,7 @@ export interface Visits {
   readonly raiding: readonly number[];
   readonly raiders: readonly RaidingFriendRead[];
   readonly friendChests: number;
+  readonly invited: Invited | null;
   /** `null` tant que la première visite n'a pas répondu : aucun combat n'est neuf. */
   readonly freshSince: number | null;
   readonly seenAt: number | null;
@@ -40,6 +42,7 @@ export const NO_VISIT: Visits = {
   raiding: [],
   raiders: [],
   friendChests: 0,
+  invited: null,
   freshSince: null,
   seenAt: null,
   missed: false,
@@ -184,6 +187,7 @@ export function heardVisit(
     readonly sanction?: SanctionNoticeRead | null;
     readonly friendRaids?: FriendRaidsRead | null;
     readonly friendChests?: number;
+    readonly invited?: Invited | null;
   },
   tell: boolean,
   closed: readonly number[] = [],
@@ -192,6 +196,7 @@ export function heardVisit(
     ...visits,
     sanction: reply.sanction ?? null,
     friendChests: reply.friendChests ?? 0,
+    invited: reply.invited ?? visits.invited,
     ...heardRaids(visits, reply.friendRaids, tell, closed),
   };
   if (reply.absence === null)

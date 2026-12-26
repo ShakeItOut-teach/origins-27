@@ -1,5 +1,7 @@
 /** Textes français : les notes de mise à jour (ADR 0100, point 8). */
 export const frUpdates = {
+  "update.friendsTab":
+    "«\u00A0Ma partie\u00A0» a un onglet Amis\u00A0: partagez votre lien ou votre QR code. Chaque ami qu’il amène reçoit un coffre de héros, et vous en vaut un dès qu’il est bien lancé.",
   "update.spliceosomeArrives":
     "Nouvel organite\u00A0: {organelle}. Il se bâtit une fois votre première recherche de cellules filles plus puissantes finie, et transforme celles que vous avez déjà.",
   "update.alliedHelp":

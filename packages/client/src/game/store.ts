@@ -18,6 +18,7 @@ import {
 } from "@o27/core";
 import type { AbsenceNews, AbsenceSummary, GameEvent, OrderResult, PlayerState } from "@o27/core";
 import type { FriendRaidsRead, Order, RaidingFriendRead, SanctionNoticeRead } from "@o27/data";
+import type { Invited } from "./friendLink";
 import { createOrderQueue } from "./orderQueue";
 import type { OrderQueue, OrderReply } from "./orderQueue";
 import {
@@ -78,6 +79,7 @@ export interface GameStore {
   readonly closeRaider: (id: number, understood: boolean) => void;
   readonly getFriendChests: () => number;
   readonly takeFriendChests: () => Promise<boolean>;
+  readonly getInvited: () => Invited | null;
 }
 
 export type SendOrder = (order: Order, onlyIfPreviousAccepted?: boolean) => OrderResult;
@@ -92,6 +94,7 @@ export interface Remote {
     readonly sanction?: SanctionNoticeRead | null;
     readonly friendRaids?: FriendRaidsRead | null;
     readonly friendChests?: number;
+    readonly invited?: Invited | null;
   }>;
   readonly sendOrder: (orderId: string, order: Order) => Promise<OrderReply>;
   readonly raiderSeen?: (id: number) => void;
@@ -148,6 +151,7 @@ function visitReaders(
   | "dismissAbsence"
   | "getFriendChests"
   | "takeFriendChests"
+  | "getInvited"
 > {
   const write = (visits: Visits): void => {
     heard.visits = visits;
@@ -168,6 +172,7 @@ function visitReaders(
       write(raiderClosed(heard.visits, id));
       if (understood) remote?.raiderSeen?.(id);
     },
+    getInvited: () => heard.visits.invited,
     getFriendChests: () => heard.visits.friendChests,
     takeFriendChests() {
       heard.takes += 1;

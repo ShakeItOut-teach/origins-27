@@ -21,6 +21,7 @@ import { keepSoundSettingsOn } from "./game/soundSettings";
 import { TRIAL_SAVE_KEY, readSpeed, resetTrial, trialClock } from "./game/speed";
 import { SAVE_KEY, createStore } from "./game/store";
 import { forgetArrival } from "./game/arrival";
+import { friendAddress, keepFriend } from "./game/friendLink";
 import { sanctionTexts } from "./game/sanction";
 import { stopWhenTooOld } from "./game/tooOld";
 import { initialLang, saveLang } from "./game/text";
@@ -68,6 +69,13 @@ const source = rememberSource(
   window.localStorage,
   sourceOf(window.location.search, document.referrer, window.location.hostname),
 );
+
+const friend = friendAddress(window.location.search);
+if (friend.given) {
+  if (friend.code !== null) keepFriend(window.localStorage, friend.code);
+  const { pathname, hash } = window.location;
+  window.history.replaceState(null, "", pathname + friend.search + hash);
+}
 
 // Installé sur l'écran d'accueil ? Android et ordinateur le disent par le mode d'affichage,
 // l'iPhone par un drapeau à lui.

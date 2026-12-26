@@ -3,13 +3,13 @@ export const frLegal = {
   "legal.game.text": "Origins 27 est gratuit. Rien ne s’y achète : aucun avantage ne se paie.",
   "legal.fair.title": "Jouer franc",
   "legal.fair.text":
-    "Un seul compte par personne. Pas de robot ni de programme qui joue à votre place. Piller un compte qu’on tient soi-même, ou se laisser piller pour nourrir quelqu’un, c’est tricher. Un tricheur reçoit d’abord un avertissement ; s’il recommence, sa cellule redescend à la première zone ; la fois d’après, elle est effacée. Un compte qui en nourrit un autre perd sa cellule dès la première fois. Rien ne se donne ni ne s’échange entre joueurs.",
+    "Un seul compte par personne. Pas de robot ni de programme qui joue à votre place. Piller un compte qu’on tient soi-même, ou se laisser piller pour nourrir quelqu’un, c’est tricher. Entre amis, piller toujours dans le même sens est de la triche pour les deux\u00A0: qui pille est un tricheur, et l’ami pillé, prévenu par le jeu, reçoit un avertissement. Un tricheur reçoit d’abord un avertissement ; s’il recommence, sa cellule redescend à la première zone ; la fois d’après, elle est effacée. À la même adresse internet, un compte qui en nourrit un autre perd sa cellule dès la première fois. Rien ne se donne ni ne s’échange entre joueurs.",
   "legal.age.title": "Âge",
   "legal.age.text":
     "Le jeu s’adresse aux personnes de 15 ans et plus. Plus jeune, jouez avec l’accord d’un parent.",
   "legal.data.title": "Ce que nous gardons",
   "legal.data.text":
-    "Votre partie. Votre e-mail, seulement si vous le donnez pour retrouver votre partie. Les jours où vous venez, la sorte d’appareil, la langue et ce qui est joué, pour savoir si le jeu plaît. Vos avis, si vous en donnez. Si vous allumez les notifications, l’adresse d’envoi de votre appareil et les sortes choisies, jusqu’à ce que vous les éteigniez. Aucune publicité, aucun traceur d’un autre site ; rien n’est vendu ni partagé.",
+    "Votre partie. Votre e-mail, seulement si vous le donnez pour retrouver votre partie. Les jours où vous venez, la sorte d’appareil, la langue et ce qui est joué, pour savoir si le jeu plaît. Vos avis, si vous en donnez. Si vous avez des amis dans le jeu\u00A0: le code de votre lien, qui a invité qui, vos amitiés, et leurs nouvelles pendant {newsDays} jours. Si vous allumez les notifications, l’adresse d’envoi de votre appareil et les sortes choisies, jusqu’à ce que vous les éteigniez. Aucune publicité, aucun traceur d’un autre site ; rien n’est vendu ni partagé.",
   "legal.mark.title": "Contre la triche",
   "legal.mark.text":
     "Pour repérer les comptes multiples, nous gardons une marque brouillée de votre adresse IP : on ne peut pas retrouver l’adresse avec. Elle est effacée au bout de {days} jours.",
@@ -29,13 +29,13 @@ export const enLegal = {
   "legal.game.text": "Origins 27 is free. Nothing is for sale: no advantage can be bought.",
   "legal.fair.title": "Fair play",
   "legal.fair.text":
-    "One account per person. No bot or program playing for you. Raiding an account you hold yourself, or letting yourself be raided to feed someone, is cheating. A cheater first gets a warning; if it happens again, their cell goes back down to the first zone; the time after that, it is erased. An account that feeds another loses its cell the first time. Nothing can be given or traded between players.",
+    "One account per person. No bot or program playing for you. Raiding an account you hold yourself, or letting yourself be raided to feed someone, is cheating. Between friends, always raiding in the same direction is cheating for both: the raider is a cheater, and the raided friend, once told by the game, gets a warning. A cheater first gets a warning; if it happens again, their cell goes back down to the first zone; the time after that, it is erased. At the same internet address, an account that feeds another loses its cell the first time. Nothing can be given or traded between players.",
   "legal.age.title": "Age",
   "legal.age.text":
     "The game is meant for people aged 15 and over. If you are younger, play with a parent’s agreement.",
   "legal.data.title": "What we keep",
   "legal.data.text":
-    "Your game. Your e-mail, only if you give it to find your game again. The days you come, the kind of device, the language and what is played, to know whether the game is enjoyed. Your opinions, if you give any. If you turn on notifications, your device’s delivery address and the kinds you chose, until you turn them off. No advertising, no tracker from another site; nothing is sold or shared.",
+    "Your game. Your e-mail, only if you give it to find your game again. The days you come, the kind of device, the language and what is played, to know whether the game is enjoyed. Your opinions, if you give any. If you have friends in the game: the code of your link, who invited whom, your friendships, and their news for {newsDays} days. If you turn on notifications, your device’s delivery address and the kinds you chose, until you turn them off. No advertising, no tracker from another site; nothing is sold or shared.",
   "legal.mark.title": "Against cheating",
   "legal.mark.text":
     "To spot multiple accounts, we keep a scrambled mark of your IP address: the address cannot be recovered from it. It is deleted after {days} days.",

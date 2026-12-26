@@ -28,7 +28,12 @@ describe("le QR code du lien, écrit à la main et relu par un autre lecteur (C-
     for (const count of read.repaired) expect(count).toBeLessThanOrEqual(read.limit - 2);
   });
 
-  it("un carré blanc de huit cases au milieu, et rien des repères", () => {
+  it("le masque se choisit pour chaque lien, le plus facile à lire", () => {
+    const masks = codes.map((code) => readQr(qrGrid(friendUrl(code))).mask);
+    expect(new Set(masks).size).toBeGreaterThan(2);
+  });
+
+  it("un carré blanc de neuf cases au milieu, et rien des repères", () => {
     const grid = qrGrid(friendUrl("K7PM2Q"));
     const holes = grid.flatMap((row, r) => row.filter((_, c) => qrHole(grid, r, c)));
     expect(holes).toHaveLength(QR_FACE * QR_FACE);

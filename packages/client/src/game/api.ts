@@ -8,6 +8,7 @@ import { AbsenceReadSchema, FriendChestsReadSchema, FriendRaidsReadSchema } from
 import type { Order, VisitInfo } from "@o27/data";
 import type { Account } from "./accountLinks";
 import { createCommunity } from "./community";
+import { forgetFriend, invitedIn, keptFriend } from "./friendLink";
 import { gesturesSent, noteGesture, pendingGestures } from "./gestures";
 import { isLinkReturn } from "./linkAddress";
 import type { LinkArrival, PageAddress } from "./linkAddress";
@@ -141,7 +142,10 @@ function readState(payload: unknown): PlayerState {
   return crowd === undefined ? state : withCrowd(state, readCrowd(crowd));
 }
 
-function readVisit(payload: unknown): Awaited<ReturnType<Remote["fetchState"]>> {
+function readVisit(
+  payload: unknown,
+  friend: string | null,
+): Awaited<ReturnType<Remote["fetchState"]>> {
   const state = readState(payload);
   const visit: Record<string, unknown> = isRecord(payload) ? payload : {};
   const { absence, friendRaids, friendChests } = visit;
@@ -152,6 +156,7 @@ function readVisit(payload: unknown): Awaited<ReturnType<Remote["fetchState"]>> 
     sanction: readSanctionNotice(payload),
     friendRaids: friendRaids === null ? null : FriendRaidsReadSchema.parse(friendRaids),
     friendChests: FriendChestsReadSchema.parse(friendChests),
+    invited: invitedIn(visit, friend),
   };
 }
 
@@ -169,6 +174,12 @@ const tellRaiderSeen =
       if (!ok) missed();
     }, missed);
   };
+
+function visitHeard(payload: unknown, friend: string | null, storage: ApiDeps["storage"]) {
+  const visit = readVisit(payload, friend);
+  if (friend !== null) forgetFriend(storage);
+  return visit;
+}
 
 export function createApi(deps: ApiDeps): Api {
   const request = (
@@ -215,13 +226,15 @@ export function createApi(deps: ApiDeps): Api {
     // quittent l'appareil.
     const gestures = pendingGestures(deps.storage);
     const counted = Object.keys(gestures).length > 0;
+    const friend = keptFriend(deps.storage);
     const response = await call("etat", {
       ...(deps.visitInfo === undefined ? {} : { info: deps.visitInfo() }),
+      ...(friend === null ? {} : { ami: friend }),
       ...(counted ? { gestures } : {}),
     });
     if (!response.ok) throw new Error(`état : ${String(response.status)}`);
     if (counted) gesturesSent(deps.storage, gestures);
-    return readVisit(await response.json());
+    return visitHeard(await response.json(), friend, deps.storage);
   };
 
   const sendOrder: Remote["sendOrder"] = async (orderId: string, order: Order) => {

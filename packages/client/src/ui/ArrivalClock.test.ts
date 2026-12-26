@@ -23,6 +23,8 @@ function descendAt(shownAt: number, leftAt: number): void {
     suggested: "cobalt",
     onBorn: () => undefined,
     clock: () => now,
+    store: { getInvited: () => null },
+    community: null,
   }) as ReactElement<{ children: (titleId: string) => ReactElement<{ children: ReactNode[] }> }>;
   const scene = dialog.props.children("titre");
   const film = scene.props.children.find(

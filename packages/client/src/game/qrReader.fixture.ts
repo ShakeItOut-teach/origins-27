@@ -146,6 +146,7 @@ function unweave(words: readonly number[], sizes: readonly number[], check: numb
 export interface QrRead {
   readonly text: string;
   readonly level: string;
+  readonly mask: number;
   readonly repaired: readonly number[];
   readonly limit: number;
 }
@@ -169,6 +170,7 @@ export function readQr(grid: readonly (readonly boolean[])[]): QrRead {
   return {
     text: new TextDecoder().decode(Uint8Array.from(bytes)),
     level,
+    mask,
     repaired,
     limit: Math.floor(check / 2),
   };

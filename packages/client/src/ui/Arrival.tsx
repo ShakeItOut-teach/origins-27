@@ -5,19 +5,24 @@ import { screenGesture } from "../game/arrival";
 import { depthText, descentStops, sceneBar, slideEnded } from "../game/arrivalScreen";
 import type { ArrivalScene, DescentSlide } from "../game/arrivalScreen";
 import { useBrowserBar } from "../game/browserBar";
+import type { Community } from "../game/community";
 import { noteGesture } from "../game/gestures";
 import { reducedMotion } from "../game/motion";
 import { washColor } from "../game/pigment";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
+import type { GameStore } from "../game/store";
 import { waterToken } from "../game/tokens";
 import { ArrivalFilm } from "./ArrivalFilm";
 import { Dialog } from "./Dialog";
+import { InvitedBy } from "./LazyInvitedBy";
 import { PigmentPicker } from "./PigmentPicker";
 import "./Arrival.css";
 
 interface Props {
   readonly lang: Lang;
+  readonly store: Pick<GameStore, "getInvited">;
+  readonly community: Pick<Community, "friends"> | null;
   /** Le pigment proposé d'office : le plus proche de la teinte que la cellule a déjà. */
   readonly suggested: PigmentId;
   /** « Naître » touché : la cellule naît de ce pigment, l'arrivée se lève. */
@@ -26,9 +31,10 @@ interface Props {
   readonly clock: () => number;
 }
 
-export function Arrival({ lang, suggested, onBorn, clock }: Props) {
+export function Arrival({ lang, store, community, suggested, onBorn, clock }: Props) {
   const [scene, setScene] = useState<ArrivalScene>("film");
   const [shownAt] = useState(clock);
+  const [invited] = useState(store.getInvited);
   const since = useRef(shownAt);
   // Le geste d'un écran, selon le temps qu'il est resté affiché (C-17).
   const noteScreen = (step: "Apex" | "Born"): void => {
@@ -55,6 +61,10 @@ export function Arrival({ lang, suggested, onBorn, clock }: Props) {
             <ArrivalFilm
               lang={lang}
               titleId={titleId}
+              top={
+                invited !== null &&
+                community !== null && <InvitedBy {...{ lang, invited }} ask={community.friends} />
+              }
               onDescend={() => {
                 noteScreen("Apex");
                 since.current = clock();

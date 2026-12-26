@@ -1,4 +1,4 @@
-import { CHEAT } from "@o27/data";
+import { CHEAT, FRIENDS } from "@o27/data";
 import { enLegal, frLegal } from "@o27/data/legal";
 import type { LegalTextKey } from "@o27/data/legal";
 import { DISCORD_URL } from "../game/config";
@@ -8,6 +8,7 @@ import { GoMark } from "./GoMark";
 import { SoundCredit } from "./SoundPanel";
 import "./LegalPanel.css";
 
+const HOLES = { days: CHEAT.markDays, newsDays: FRIENDS.newsKeepDays };
 const PARTS = ["game", "fair", "age", "data", "mark", "where", "rights"] as const;
 
 /** Les règles du jeu et ce que nous gardons des joueurs, en mots simples. */
@@ -18,7 +19,7 @@ export function LegalPanel({ lang }: { readonly lang: Lang }) {
       {PARTS.map((part) => (
         <section key={part}>
           <h3 className="sheet-title">{texts[`legal.${part}.title`]}</h3>
-          <p>{fillText(texts[`legal.${part}.text`], { days: String(CHEAT.markDays) })}</p>
+          <p>{fillText(texts[`legal.${part}.text`], HOLES)}</p>
         </section>
       ))}
       <section>

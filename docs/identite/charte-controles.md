@@ -13,7 +13,7 @@ général.
 - **G-02** — Machine, à construire.
 - **G-03** — Machine, à construire.
 - **G-04** — Machine (`ui/LineIcon.test.ts` : les icônes au trait) ; à construire : deux noms ne partagent pas le même dessin ; Gardien (le dessin dit le rôle).
-- **G-05** — Machine (`theme/charte.test.ts` : les tailles d'une fiche d'envoi, de la marque de la rangée des héros, d'un portrait dans la fiche d'un joueur et le classement ; `ui/OrganelleGlyph.test.ts` : le pictogramme d'un organite ; `ui/TroopPanel.test.ts` : la silhouette d'une cellule fille) ; à construire : le reste.
+- **G-05** — Machine (`theme/charte.test.ts` : les tailles d'une fiche d'envoi, de la marque de la rangée des héros, d'un portrait dans la fiche d'un joueur, le classement et l'onglet Amis ; `ui/OrganelleGlyph.test.ts` : le pictogramme d'un organite ; `ui/TroopPanel.test.ts` : la silhouette d'une cellule fille) ; à construire : le reste.
 - **G-06** — Machine (`game/heroView.test.ts`, `game/battleReport.test.ts`, `ui/TroopGlyph.test.ts`, `ui/Slide.test.ts`) ; Gardien.
 - **G-07** — Gardien.
 - **G-08** — Machine, à construire.

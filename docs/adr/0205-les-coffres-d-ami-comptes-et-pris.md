@@ -4,6 +4,8 @@ Date : 2026-12-25 · État : proposée ; ce que le propriétaire a dit est cité
 à confirmer ». Branche `amis-coffres`, partie de `prochaine-version`. Suite des ADR 0194 et 0199. Conception :
 `docs/specs/2026-12-24-amis-et-photo-de-profil-design.md`, parties 5.1, 7.1 à 7.4, 9.4 et la ligne 6 b de la partie 12.
 
+Changée en partie par l'ADR 0216 (26/12/2026) : l'ordre est ouvert au palier 4 et la page le propose.
+
 Une migration, un ordre nouveau qui reste fermé à tous jusqu'à la branche 8, rien à l'écran d'un joueur, aucun format de partie changé,
 aucune règle du livre changée.
 

@@ -1,4 +1,4 @@
-import { CHEAT } from "@o27/data";
+import { CHEAT, FRIENDS } from "@o27/data";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
@@ -24,6 +24,23 @@ describe("la page de confidentialité", () => {
     expect(html).toContain(">Against cheating</h3>");
     expect(html).toContain(`${String(CHEAT.markDays)} days`);
     expect(html).not.toContain("{days}");
+  });
+
+  it("dit ce que le lien d'ami garde, combien de temps, et la triche entre amis (ADR 0216)", () => {
+    const [fr, en] = (["fr", "en"] as const).map((lang) =>
+      renderToStaticMarkup(createElement(LegalPanel, { lang })),
+    );
+    const days = String(FRIENDS.newsKeepDays);
+    expect(fr).toContain(`leurs nouvelles pendant ${days} jours`);
+    expect(en).toContain(`their news for ${days} days`);
+    expect(fr).toContain(
+      "Entre amis, piller toujours dans le même sens est de la triche pour les deux",
+    );
+    expect(en).toContain(
+      "Between friends, always raiding in the same direction is cheating for both",
+    );
+    expect(fr).toContain("À la même adresse internet, un compte qui en nourrit un autre");
+    for (const html of [fr, en]) expect(html).not.toContain("{newsDays}");
   });
 
   it("le crédit de la musique y est, dans les deux langues", () => {

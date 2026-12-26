@@ -490,7 +490,7 @@ export function App({
         />
         {here.rubric !== "stock" && show("stock") && stock(false)}
 
-        {arrival.covered && <Arrival lang={lang} {...arrival.screen} />}
+        {arrival.covered && <Arrival {...{ lang, store, community }} {...arrival.screen} />}
 
         <CellStage
           state={state}

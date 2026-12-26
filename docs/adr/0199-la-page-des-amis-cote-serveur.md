@@ -6,6 +6,8 @@ Date : 2026-12-25 · État : proposée ; ce que le propriétaire a dit est cité
 
 Changée en partie par l'ADR 0211 (26/12/2026) : `/amis` a un cinquième corps, `{ compris }`, qui ferme la fenêtre de l'ami pillé (point 1).
 
+Changée en partie par l'ADR 0216 (26/12/2026) : la page rend aussi les payés de la saison et la teinte de chaque ami, et une nouvelle dit qui a compté (point 1).
+
 Une migration, rien de neuf à l'écran d'un joueur, aucun format de partie changé, aucune règle du livre changée.
 
 ## Contexte

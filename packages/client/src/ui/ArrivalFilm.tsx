@@ -1,6 +1,6 @@
 import { BALANCE } from "@o27/data";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import type { CSSProperties, RefObject } from "react";
+import type { CSSProperties, ReactNode, RefObject } from "react";
 import {
   FILM_FILES,
   FILM_HEIGHT,
@@ -27,6 +27,7 @@ import "./ArrivalFilm.css";
 interface Props {
   readonly lang: Lang;
   readonly titleId: string;
+  readonly top?: ReactNode;
   readonly onDescend: () => void;
 }
 
@@ -47,7 +48,7 @@ function useFilm() {
   return { video, control, shown };
 }
 
-export function ArrivalFilm({ lang, titleId, onDescend }: Props) {
+export function ArrivalFilm({ lang, titleId, top, onDescend }: Props) {
   const { video, control, shown } = useFilm();
   const [tried] = useState(() => !shown.still);
   const page = useRef<HTMLDivElement>(null);
@@ -67,6 +68,7 @@ export function ArrivalFilm({ lang, titleId, onDescend }: Props) {
       ) : (
         <FilmScreen lang={lang} video={video} shown={shown} />
       )}
+      {top}
       <div className="film-words">
         <FilmPitch lang={lang} titleId={titleId} still={shown.still} />
         {!shown.still && <FilmStep lang={lang} shown={shown} />}

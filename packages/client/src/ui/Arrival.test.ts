@@ -3,6 +3,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { FILM_FILES, FILM_HEIGHT, FILM_WIDTH } from "../game/arrivalFilm";
+import type { Invited } from "../game/friendLink";
 import { formatCount } from "../game/text";
 import { Arrival } from "./Arrival";
 
@@ -16,9 +17,13 @@ const disk = (
   }
 ).process.getBuiltinModule("node:fs");
 
-const render = (lang: "fr" | "en" = "fr"): string =>
+const friends = (): Promise<Response> => new Promise(() => undefined);
+const render = (lang: "fr" | "en" = "fr", invited: Invited | null = null): string =>
   renderToStaticMarkup(
-    createElement(Arrival, { lang, suggested: "cobalt", onBorn: () => undefined, clock: () => 0 }),
+    createElement(Arrival, {
+      ...{ lang, suggested: "cobalt", onBorn: () => undefined, clock: () => 0 },
+      ...{ store: { getInvited: () => invited }, community: { friends } },
+    }),
   );
 
 const lessMotion = (): void => {
@@ -47,6 +52,10 @@ describe("l'arrivée, le film du jeu (ADR 0184)", () => {
     expect(inside(render("en"), "arrival-descend")).toBe("Let’s go");
     expect(html).toMatch(/aria-label="Son" aria-pressed="false" data-testid="arrival-sound"/u);
     expect(html).not.toContain('data-testid="opening-start"');
+  });
+
+  it("arrivé par un lien : tant que qui invite n'est pas connu, l'arrivée reste la même", () => {
+    expect(render("fr", { code: "K7PM2Q", arrival: "near" })).toBe(render());
   });
 
   it("le film est muet, en boucle, dans la page, et la page ouverte ne le demande pas encore", () => {
