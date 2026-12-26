@@ -6,6 +6,9 @@ Date : 2026-12-26 · État : proposée ; ce que le propriétaire a dit est cité
 
 Une migration, un appel du serveur, rien à l'écran, aucun format de partie changé, aucune règle du livre changée.
 
+Mise à jour du 26/12/2026 : l'ADR 0211 ajoute `petit_vu_le` et `grand_vu_le`, les échange ici avec `petit` et `grand`, et fait suivre les deux
+sortes d'avertissement. Un ami commun garde la ligne de Q, avec l'heure de Q.
+
 ## Contexte
 
 Un visiteur qui se connecte à un compte par courriel y amène sa partie (`transferer`). Ses amis, son code, ses invitations et ses coffres

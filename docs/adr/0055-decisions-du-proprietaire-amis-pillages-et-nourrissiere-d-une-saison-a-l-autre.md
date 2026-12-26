@@ -9,6 +9,9 @@ semaine sans retour.
 Mise à jour du 25/12/2026 : à « Quand un joueur pille son ami toujours dans le même sens, l'ami pillé est-il puni aussi ? », il a
 répondu « 22 celui qui est pillé est puni aussi, ». Ce qui protège un ami innocent est dans l'ADR 0186 (point 6).
 
+Mise à jour du 26/12/2026 : la liste d'amis existe, et le signal de la section 1 est écrit (ADR 0211). Pour la première fois, il a répondu
+« Avertissement » : les deux amis sont avertis.
+
 ## Contexte
 
 L'ADR 0054 laissait trois points à préciser pour la lutte contre la triche (tâche R-142,

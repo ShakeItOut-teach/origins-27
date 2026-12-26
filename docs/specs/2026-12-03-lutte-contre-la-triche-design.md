@@ -9,8 +9,9 @@ de l'en-tête fabriqué réussi en ligne le 04/12/2026 (partie 13).** Tâche R-1
 du plan `docs/plans/2026-11-29-mise-aux-regles.md`.
 
 Mise à jour du 25/12/2026 : entre amis (signalement `amis_pillages`), l'ami pillé est puni aussi, mais pas comme la
-« nourrissière » de ce document : il reçoit un avertissement à lui, rien de plus en attendant la réponse du propriétaire.
-R-142e et R-142f le laissent de côté (ADR 0186, point 6).
+« nourrissière » de ce document : il reçoit un avertissement à lui. Le 26/12/2026, le propriétaire a répondu « Avertissement » pour la
+première fois ; rien de plus ensuite est un choix de Claude, à confirmer. R-142e et R-142f le laissent de côté (ADR 0211). Le signal des
+amis (R-142g) est écrit côté serveur et base par la branche `amis-triche`.
 
 Ce qui est entre guillemets et attribué au propriétaire est copié de l'ADR cité. Tout le reste
 est marqué : un **fait** se vérifie dans le dépôt ; une **lecture** est notre façon de
@@ -153,12 +154,12 @@ compte qu'une fois prouvé que le client ne peut pas la fabriquer (partie 5.1).
 
 ## 4. Qui décide
 
-| Ce que le jeu voit                                           | Qui décide          | Ce qui se passe                                                                                                       |
-| ------------------------------------------------------------ | ------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| La même IP et des pillages où un seul profite                | le jeu, tout seul   | **Triche** : la sanction suivante de chaque compte part (voir plus bas).                                              |
-| Deux amis liés, et un seul profite                           | le jeu, tout seul   | **Triche**, comme ci-dessus, quand le lien d'amis existera. L'ami pillé : un avertissement à lui (ADR 0186, point 6). |
-| La même IP seule                                             | **le propriétaire** | Un **signalement**. Personne n'est puni ; le joueur ne voit rien.                                                     |
-| Des pillages où un seul profite, sans même IP ni lien d'amis | personne            | **Rien** : c'est le jeu. Ni signalement ni sanction.                                                                  |
+| Ce que le jeu voit                                           | Qui décide          | Ce qui se passe                                                                                   |
+| ------------------------------------------------------------ | ------------------- | ------------------------------------------------------------------------------------------------- |
+| La même IP et des pillages où un seul profite                | le jeu, tout seul   | **Triche** : la sanction suivante de chaque compte part (voir plus bas).                          |
+| Deux amis liés, et un seul profite                           | le jeu, tout seul   | **Triche**, comme ci-dessus. L'ami pillé, s'il était prévenu : un avertissement à lui (ADR 0211). |
+| La même IP seule                                             | **le propriétaire** | Un **signalement**. Personne n'est puni ; le joueur ne voit rien.                                 |
+| Des pillages où un seul profite, sans même IP ni lien d'amis | personne            | **Rien** : c'est le jeu. Ni signalement ni sanction.                                              |
 
 - Décision : la même IP avec des pillages, c'est de la triche ; la même IP seule, un
   signalement (ADR 0054, section 1).
@@ -278,12 +279,11 @@ combat (règle `B-06`), la base regarde la paire et écrit le signalement ou la 
 IP seule est regardée quand une marque nouvelle est écrite pour le joueur. Le coût est fixe :
 une paire, ou une marque, des index (règle `B-12`). Rien ne tourne en tâche de fond.
 
-### 5.5 Ce que le jeu ne cherche pas encore
+### 5.5 Le lien d'amis, et ce que le jeu ne cherche pas encore
 
-- **Le lien d'amis** : il viendra avec la liste d'amis (ADR 0037, section 7). Décision
+- **Le lien d'amis** : cherché depuis l'ADR 0211 (signalement `amis_pillages`). Décision
   (ADR 0055, section 1) : deux amis liés où un seul profite, c'est de la triche, et la sanction
-  part toute seule. Proposition : « un seul profite » se lit alors comme en 5.2, sur deux amis
-  liés.
+  part toute seule. « Un seul profite » se lit comme en 5.2, sur deux amis liés, cette saison.
 - Proposition : un compte de plus peut aussi servir à voter pour un chef, ou à donner à
   l'alliance de son compte principal. Ces signaux viendront après, s'ils se voient dans les
   mesures (partie 12).
@@ -627,8 +627,8 @@ vérification en ligne.
    ou sans troupes.
 6. **R-142f — Les effacements** : la cellule du tricheur qui récidive, la cellule de la
    « nourrissière », puis la suppression de la « nourrissière » qui récidive ; la fenêtre de la
-   cellule neuve. Les verdicts venus d'`amis_pillages` en sont exclus pour l'ami pillé (ADR 0186, point 6).
-7. **R-142g — Le signal des amis** : attend la liste d'amis.
+   cellule neuve. Les verdicts venus d'`amis_pillages` en sont exclus pour l'ami pillé (ADR 0211).
+7. **R-142g — Le signal des amis** : écrit côté serveur et base (ADR 0211, branche `amis-triche`) ; ses écrans suivent sur la même branche.
 
 ## 14. Risques
 

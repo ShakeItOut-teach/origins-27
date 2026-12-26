@@ -145,6 +145,8 @@ signalement de même adresse reste, même entre amis.
 
 ## Ce qui reste à décider
 
+**Répondu le 26/12/2026 : « Avertissement » (ADR 0211).** Ce qui suit est la question telle qu'elle se posait.
+
 De quelle punition l'ami pillé est-il puni ? Conseil : un avertissement, comme celui qui pille ; l'effacement reste aux comptes de
 la même adresse (conception, partie 11). Ne bloque aucune branche : la règle d'attente du point 6 sert d'ici là. R-142e (le
 bannissement) et R-142f (les effacements) laissent de côté l'ami pillé d'`amis_pillages` jusqu'à sa réponse.

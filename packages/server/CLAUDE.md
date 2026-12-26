@@ -58,7 +58,7 @@ Le serveur fait foi. Il reçoit des ordres, appelle `core`, écrit en base.
   Les vieux signalements partent avec l'effacement des saisons finies (`purger_signalements`,
   lancé par `router.ts` après une visite). R-142d : « Triche » juge un signalement compte par
   compte, chaque compte désigné par son numéro dans le signalement (`juger_signalement`), et la
-  vue se lit par `lire_triche_et_sanctions` ; la même IP avec des pillages est jugée par la base
+  vue se lit par `lire_triche_et_amis` (ADR 0211 ; `lire_triche_et_sanctions` reste pour le serveur d'avant) ; la même IP avec des pillages est jugée par la base
   elle-même (`signaler`), si le butin de la saison va dans un seul sens entre tous les comptes
   du signalement (rien pris à un compte qui profite, rien pris par un compte pillé), et celui
   qui profite est averti (table `sanctions`, purgée par `purger_sanctions`) ; sinon, le
@@ -93,8 +93,12 @@ Le serveur fait foi. Il reçoit des ordres, appelle `core`, écrit en base.
 - `friendsPage.ts` : `/amis` (ADR 0199) — `{}` la page (`lire_amis`, et un code la première fois : `donner_code_ami`), `{ regarder }` qui
   invite (`regarder_code_ami`), `{ finir }` (`finir_ami`, toujours la même réponse), `{ vues }` (`voir_nouvelles_ami`, jusqu'au numéro donné). Avant
   le palier de l'élément `friends`, la page est vide, `{ finir }` et `{ vues }` répondent comme d'habitude mais ne changent rien ;
-  `{ regarder }` reste ouvert à tous. D'un ami, une liste fermée : la place seulement dans le même océan, la zone seulement si la carte est ouverte à qui regarde. La purge des nouvelles
+  `{ regarder }` reste ouvert à tous. `{ compris }` ferme la fenêtre de l'ami pillé (`friendRaids.ts`), au même palier. D'un ami, une liste fermée : la place seulement dans le même océan, la zone seulement si la carte est ouverte à qui regarde. La purge des nouvelles
   (`purger_nouvelles_ami`) suit celle des sanctions.
+- `friendRaids.ts` : le pillage à sens unique entre amis (ADR 0211) — `friendRaidWarning` lit `avertissements_ami` à chaque visite dès le palier des
+  amis, et `/etat` rend `friendRaids` (`raiding` : les places des amis à ne plus piller ; `raidedBy` : qui vous pille), absent s'il n'y a rien ; une
+  panne va au journal, la visite répond. `closeRaidWarning` (`voir_avertissement_ami`) note que la fenêtre est fermée, et la compte (`FRIEND_RAIDED_GESTURE`).
+  Le signalement et les sanctions sont écrits par la base, dans `regler_attaque` (`signaler_amis`).
 - `friendChests.ts` : les coffres d'ami (ADR 0205) — `countFriends` compte les invités arrivés au palier 4 (`compter_amis`), à chaque visite à
   partir de ce palier et avant de lire la page, sans jamais les faire échouer ; les mesures (`FRIEND_CHEST_GESTURES`). `friendCount.ts` : les
   chiffres envoyés à la base et la lecture de sa réponse. L'ordre `takeFriendChests`, fermé à tous jusqu'à la page (`UNOPENED_ORDERS`), lit _n_ (`coffres_ami`) dans `service.ts` ;
