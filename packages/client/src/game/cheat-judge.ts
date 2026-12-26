@@ -103,9 +103,13 @@ export function betweenFriends({ sorte }: Pick<CheatReportRead, "sorte">): boole
   return sorte === "amis_pillages";
 }
 
-function outcomeOf(report: CheatReportRead, verdict: CheatVerdict): GuardKey {
-  if (verdict === "nourrissiere" && betweenFriends(report)) return "cheat.outcome.amiPille";
-  return VERDICT_OUTCOMES[verdict];
+function outcomeOf(
+  report: CheatReportRead,
+  { role }: CheatAccountRead,
+  verdict: CheatVerdict,
+): GuardKey {
+  if (verdict !== "nourrissiere" || !betweenFriends(report)) return VERDICT_OUTCOMES[verdict];
+  return role === "pille" ? "cheat.outcome.amiPille" : "cheat.outcome.pasConcerne";
 }
 
 export function verdictName(verdict: CheatVerdict, lang: Lang): string {
@@ -123,7 +127,7 @@ export function judgmentSummary(
     return guardScreenText(lang, "cheat.judge.line")
       .replace("{name}", cheatName(account, lang))
       .replace("{verdict}", verdictName(verdict, lang))
-      .replace("{outcome}", guardScreenText(lang, outcomeOf(report, verdict)));
+      .replace("{outcome}", guardScreenText(lang, outcomeOf(report, account, verdict)));
   });
 }
 

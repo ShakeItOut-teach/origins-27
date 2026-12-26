@@ -107,13 +107,25 @@ describe("entre amis (R-142g, ADR 0211)", () => {
 
   it("la confirmation dit ce qui attend l'ami pillé, et rien ne change pour la même adresse", () => {
     expect(judgmentSummary(FRIENDS, both, "fr")[1]).toBe(
-      "Bo — Nourrissière : un avertissement, s’il avait été prévenu\u00a0; sinon, rien.",
+      "Bo — Nourrissière : un avertissement d’ami pillé, un seul par saison, s’il avait été prévenu à temps et était encore ami au combat\u00a0; sinon, rien.",
     );
     expect(judgmentSummary(FRIENDS, both, "en")[1]).toBe(
-      "Bo — Feeder: a warning, if they had been told beforehand; otherwise, nothing.",
+      "Bo — Feeder: a raided friend’s warning, one per season, if they had been told in time and were still friends at the time of the fight; otherwise, nothing.",
     );
     expect(judgmentSummary(REPORT, both, "fr")[1]).toContain("L’effacement de sa cellule");
     expect(judgmentSummary(FRIENDS, both, "fr")[0]).toBe(judgmentSummary(REPORT, both, "fr")[0]);
+  });
+
+  it("entre amis, « Nourrissière » pour qui pille n'annonce aucun avertissement", () => {
+    const fed = { 1: "nourrissiere", 2: "nourrissiere" } as const;
+    expect(judgmentSummary(FRIENDS, fed, "fr")[0]).toBe("Ala — Nourrissière\u00a0: rien.");
+    expect(judgmentSummary(FRIENDS, fed, "en")[0]).toBe("Ala — Feeder: nothing.");
+    for (const lang of ["fr", "en"] as const) {
+      expect(judgmentSummary(FRIENDS, fed, lang)[1]).toBe(judgmentSummary(FRIENDS, both, lang)[1]);
+      expect(judgmentSummary(REPORT, fed, lang)[0]).toContain(
+        lang === "fr" ? "L’effacement de sa cellule" : "Erasing the cell",
+      );
+    }
   });
 
   it("l'avertissement de l'ami pillé a son nom, et sa mesure se lit quand elle est là", () => {
