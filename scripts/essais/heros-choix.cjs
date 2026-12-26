@@ -46,7 +46,18 @@ const BAND = {
   "heros-archelon": 5,
 };
 
-const stateOf = ({ owned = BAND, offense = LIMULE, defense = TIKTAALIK }) => `
+const LOCKED = (left) => `
+  state.troopRank = 2;
+  state.organelles.spliceosome = 3;
+  for (const troop of Object.keys(state.troops)) state.troops[troop] = 0;
+  Object.assign(state.troops, ${JSON.stringify(left)});
+  state.splicing = {
+    nextAt: state.now + 240_000,
+    lots: [{ troop: "hunter", into: "toxic", count: 30, remaining: 30, at: state.now,
+      price: { sugar: 81e6, bricks: 27e6, proteins: 36e5 } }],
+  };`;
+
+const stateOf = ({ owned = BAND, offense = LIMULE, defense = TIKTAALIK, more = "" }) => `
   ${FROZEN}
   state.now = Date.now();
   state.worldSeed = 27;
@@ -67,7 +78,8 @@ const stateOf = ({ owned = BAND, offense = LIMULE, defense = TIKTAALIK }) => `
   for (const [id, level] of Object.entries(${JSON.stringify(owned)}))
     state.heroes.owned[id] = { level, stars: 1, experience: 0 };
   state.heroes.offense = ${JSON.stringify(offense)};
-  state.heroes.defense = ${JSON.stringify(defense)};`;
+  state.heroes.defense = ${JSON.stringify(defense)};
+  ${more}`;
 
 const photo = (page, size, name) =>
   size === null ? Promise.resolve() : shoot(page, OUT, size, name);
@@ -202,6 +214,34 @@ async function away(page, size) {
   return found;
 }
 
+async function partLocked(page, size) {
+  if (!(await openPrey(page))) return ["la fiche de la proie ne s'ouvre pas"];
+  const found = layoutProblems(await page.evaluate(LAYOUT));
+  if (!(await page.evaluate(has(byId("party-locked"))))) found.push("rien ne dit les enfermées");
+  await touch(page, strip("offense", DUNK));
+  if (!(await page.evaluate(pressed("offense", DUNK)))) found.push("un toucher ne le choisit pas");
+  await photo(page, size, `${LANG}-envoi-enfermees`);
+  await touch(page, byId("prey-send"));
+  await sleep(700);
+  const { led } = await page.evaluate(HEROES_NOW);
+  if (JSON.stringify(led) !== JSON.stringify([DUNK])) found.push("le groupe libre n'est pas parti");
+  if (await page.evaluate(has(byId("prey-sheet")))) found.push("le départ ne ferme pas la fiche");
+  return found;
+}
+
+async function allLocked(page, size) {
+  if (!(await openPrey(page))) return ["la fiche de la proie ne s'ouvre pas"];
+  const found = layoutProblems(await page.evaluate(LAYOUT));
+  if (await page.evaluate(has(byId("strip-offense"))))
+    found.push("une rangée sans personne à mener");
+  if (!(await page.evaluate(`document.querySelector('${byId("prey-send")}').disabled`)))
+    found.push("le bouton reste allumé");
+  const why = await page.evaluate(`document.querySelector('${byId("prey-status")}')?.textContent`);
+  if (!/Spl[ei]/i.test(why ?? "")) found.push(`le refus ne dit pas le bâtiment : ${String(why)}`);
+  await photo(page, size, `${LANG}-envoi-tout-enferme`);
+  return found;
+}
+
 async function rival(page, size) {
   await openMap(page);
   await openTool(page, "map-to-table");
@@ -287,6 +327,8 @@ const SCENES = [
   { name: "envoi", state: {}, act: choose },
   { name: "parti", state: {}, act: away },
   { name: "rival", state: {}, act: rival },
+  { name: "enfermees", state: { more: LOCKED({ hunter: 30, swift: 12 }) }, act: partLocked },
+  { name: "tout-enferme", state: { more: LOCKED({}) }, act: allLocked },
   { name: "symbiosome", state: {}, act: home("symbiosome", under) },
   { name: "meneur", state: {}, act: gone },
   { name: "souris", mouse: true, state: {}, act: home("souris", only(true, true)) },
