@@ -10,6 +10,9 @@ jusqu'à G-60, ajoutée ici (les rapports en icônes et en chiffres). Ce qu'on r
 en icônes se lit moins vite qu'une phrase tant qu'on ne connaît pas ses signes ; le « ? » de la
 légende les nomme, et la mesure des gestes dit s'il est ouvert.
 
+Remplacé en partie par l'ADR 0207 (26/12/2026) : l'apport d'un héros (point 1) se garde aussi en
+centièmes, et le rapport l'écrit au dixième de pour cent, coupé.
+
 ## Contexte
 
 Ce qui n'est pas entre guillemets n'est pas de lui.

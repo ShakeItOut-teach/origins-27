@@ -8,6 +8,10 @@ l'ADR 0145 (l'ambre des victoires, la force des héros) ; l'ADR 0161 (le prix de
 l'ADR 0166 (l'étoile et l'ambre d'un doublon) ; l'ADR 0170 (le bonus du Symbiosome, l'unité du héros
 au tournoi). Garde le plafond de 25 % de l'armée (ADR 0145) et les combats sans hasard (ADR 0018).
 
+Remplacé en partie par l'ADR 0207 (26/12/2026) : la force d'une place et le bonus d'un héros se lisent au
+dixième de pour cent, coupés, et non plus arrondis au pour cent (« Le combat et le tournoi… » et « À
+l'écran »).
+
 ## Contexte
 
 Ce qui n'est pas entre guillemets n'est pas du propriétaire. Le 23/12/2026, mot pour mot :

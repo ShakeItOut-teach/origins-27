@@ -6,6 +6,9 @@ valider » sont des choix de Claude. Lot « Héros et coffres » de la refonte v
 jour 23 »). Chiffres et robots : agent `equilibrage` ; moteur : agent `backend-senior` ; dessins des
 trois recherches nouvelles : agent `interface-senior`.
 
+Remplacé en partie par l'ADR 0207 (26/12/2026) : `heroSlotBonusIn` rend `{ stat, hundredths }`, plafonds
+compris ; `counted` n'existe plus, et la place se lit au dixième.
+
 Remplacé en partie par l'ADR 0173 (23/12/2026) : la force des héros est recalée, l'ambre vient des
 coffres et des unités tuées, une recherche coûte 590 briques au niveau 1. Le plafond de 25 % reste.
 

@@ -9,6 +9,9 @@ de 580.
 Remplacé en partie par l'ADR 0170 (23/12/2026) : il n'y a plus d'apprivoisement (point 6, robots)
 ni de compagnon au tournoi (la force du héros, T1-41) ; le héros du joueur y combat.
 
+Remplacé en partie par l'ADR 0208 (26/12/2026) : dans la fiche d'envoi, un héros parti se dit par son
+médaillon éteint dans la rangée, et non plus par la ligne « déjà en route ».
+
 ## Ce que le propriétaire a dit
 
 Le 23/12/2026, mot pour mot, dans l'ordre :

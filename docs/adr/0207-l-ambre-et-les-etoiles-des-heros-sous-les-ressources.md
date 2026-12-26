@@ -4,7 +4,8 @@ Date : 2026-12-26 · État : acceptée pour ce que le propriétaire a demandé e
 ce qui est marqué « Choix de Claude, à confirmer » attend sa réponse. Branche `heros-ressources`, partie
 de `prochaine-version`. Complète l'ADR 0098 (les pastilles de ressource), l'ADR 0173 (les étoiles) et
 l'ADR 0177 (le point or se pose sur ce qu'il faut toucher). Change l'ADR 0146 (l'apport d'un héros dans
-un rapport gagne ses centièmes) et l'affichage des forces d'un héros (ADR 0139, ADR 0173).
+un rapport gagne ses centièmes), l'ADR 0145 (`heroSlotBonusIn` rend `{ stat, hundredths }`, sans
+`counted`) et l'affichage des forces d'un héros (ADR 0139, ADR 0173).
 
 ## Contexte
 
