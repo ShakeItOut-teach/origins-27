@@ -1,3 +1,4 @@
+import { humansBySlot } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { zoneNameKey } from "@o27/data";
 import type { TextKey } from "@o27/data";
@@ -5,7 +6,7 @@ import { noteGesture } from "../game/gestures";
 import { requestMapFocus } from "../game/mapFocus";
 import { PageFrame } from "../game/pageFrame";
 import { figureLabel } from "../game/portrait-stats";
-import { playerFacts } from "../game/playerFacts";
+import { UNKNOWN, playerFacts } from "../game/playerFacts";
 import type { PlayerFacts } from "../game/playerFacts";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
@@ -17,6 +18,7 @@ interface Props {
   readonly state: PlayerState;
   readonly lang: Lang;
   readonly slot: number;
+  readonly toldName?: string;
   readonly onClose: () => void;
 }
 
@@ -40,16 +42,17 @@ function Told({ lang, facts }: Pick<Props, "lang"> & { readonly facts: PlayerFac
   );
 }
 
-export function PlayerSheet({ state, lang, slot, onClose }: Props) {
+export function PlayerSheet({ state, lang, slot, toldName, onClose }: Props) {
   const t = (key: TextKey): string => translate(lang, key);
-  const facts = playerFacts(state, slot);
+  const told = toldName !== undefined && !humansBySlot(state).has(slot);
+  const facts = told ? UNKNOWN : playerFacts(state, slot);
   const { look, place } = facts;
   const face =
     look.figure === null ? {} : { role: "img", "aria-label": t(figureLabel(look.figure)) };
   return (
     <PageFrame.Provider value={false}>
       <SheetFrame
-        title={facts.name ?? t("battle.camp.unknown")}
+        title={facts.name ?? toldName ?? t("battle.camp.unknown")}
         testId="player-sheet"
         closeLabel={t("action.close")}
         onClose={onClose}

@@ -1,4 +1,4 @@
-import { applyOrder, createPlayer, nearRivals, partyOf } from "@o27/core";
+import { applyOrder, createPlayer, nearRivals, partyOf, rivalName } from "@o27/core";
 import type { PlayerState, Report } from "@o27/core";
 import { elementTier } from "@o27/data";
 import type { RaidingFriendRead } from "@o27/data";
@@ -16,9 +16,11 @@ import type { GameStore } from "../game/store";
 import type { Lang } from "../game/text";
 import { useReturnGate, useReturnNews } from "../game/useReturnNews";
 import type { ReturnNews } from "../game/useReturnNews";
+import { Dialog } from "./Dialog";
 import { FriendRaidedSheet } from "./FriendRaidedSheet";
-import type { OnDemand } from "./OnDemand";
+import { OnDemand } from "./OnDemand";
 import { FriendRaidedSheet as LazyRaided, PlayerSheet } from "./OnDemandViews";
+import { PlayerSheet as PlayerSheetNow } from "./PlayerSheet";
 import { RaiderWarning } from "./RaiderWarning";
 import { ReturnSummary } from "./ReturnSummary";
 import { ReturnWindows } from "./ReturnWindows";
@@ -258,6 +260,10 @@ describe("la fenêtre attend son tour (G-18), et chaque sortie prévient le serv
     });
     return {
       closed,
+      heard: (raiders: readonly RaidingFriendRead[]) => {
+        waiting = raiders;
+        tell();
+      },
       absent: () => {
         summary = { since: 0 };
         tell();
@@ -308,6 +314,24 @@ describe("la fenêtre attend son tour (G-18), et chaque sortie prévient le serv
     expect(t.read().pending).toBe(false);
   });
 
+  it("retirée par une visite, elle attend de nouveau son tour", () => {
+    const t = screen([ala]);
+    expect(raided(t.tick())?.name).toBe("Ala");
+    t.heard([]);
+    expect(raided(t.tick())).toBeNull();
+    busy = true;
+    t.heard([bo]);
+    expect(raided(t.tick())).toBeNull();
+    expect(t.read()).toMatchObject({ pending: true, shown: false });
+    t.absent();
+    busy = false;
+    const tree = t.tick();
+    expect(raided(tree)).toBeNull();
+    propsOf(tree, ReturnSummary)?.onContinue();
+    expect(raided(t.tick())?.name).toBeNull();
+    expect(t.closed).toEqual([]);
+  });
+
   it("« Voir sa fiche » la ferme, le dit au serveur, et ouvre la fiche de cet ami à sa place", () => {
     const t = screen([ala, bo]);
     raided(t.tick())?.onOpen();
@@ -321,6 +345,56 @@ describe("la fenêtre attend son tour (G-18), et chaque sortie prévient le serv
     busy = false;
     expect(propsOf(t.tick(), PlayerSheet)).toBeNull();
     expect(raided(t.tick())?.name).toBeNull();
+  });
+
+  type Lazy<P> = ReactElement<P, FunctionComponent<P>>;
+  const opened = (friend: RaidingFriendRead): Lazy<ComponentProps<typeof PlayerSheet>> => {
+    const t = screen([friend]);
+    raided(t.tick())?.onOpen();
+    return t.tick() as Lazy<ComponentProps<typeof PlayerSheet>>;
+  };
+
+  it("« Voir sa fiche » : l'attente de la fiche se voit et se ferme (F-05)", () => {
+    const tree = opened(ala);
+    const lazy = tree.type(tree.props) as ReactElement<ComponentProps<typeof OnDemand>>;
+    const part = {
+      read: () => ({ status: "waiting" }),
+      subscribe: () => nothing,
+      start: () => Promise.resolve(),
+    } as unknown as ComponentProps<typeof OnDemand>["part"];
+    const closed = vi.fn();
+    vi.stubGlobal("window", { addEventListener: nothing, removeEventListener: nothing });
+    const wait = mountLive(OnDemand, { ...lazy.props, part, onDismiss: closed });
+    const dialog = propsOf(wait.tree(), Dialog);
+    expect(dialog?.testId).toBe("on-demand-wait");
+    expect(renderToStaticMarkup(wait.tree() as ReactElement)).toContain(
+      'data-testid="glyph-close"',
+    );
+    dialog?.close?.onClose();
+    expect(closed).toHaveBeenCalledOnce();
+    expect(lazy.props.onDismiss).toBe(tree.props.onClose);
+  });
+
+  it("sans vitrine, la fiche garde le nom de la fenêtre", () => {
+    const drawn = (friend: RaidingFriendRead, known: PlayerState = state): string =>
+      renderToStaticMarkup(
+        createElement(PlayerSheetNow, { ...opened(friend).props, state: known }),
+      );
+    const alone = { ...state, tier: 12 };
+    expect(rivalName(alone, "o:7")).not.toBe("");
+    for (const [friend, name] of [
+      [ala, "Ala"],
+      [{ ...ala, name: null }, "Un ami"],
+    ] as const) {
+      const html = drawn(friend, alone);
+      expect(html).toContain(`>${name}</h2>`);
+      expect(html).not.toMatch(/player-(human|zone|banner|map)|role="img"/);
+      expect(html).not.toContain(rivalName(alone, "o:7"));
+    }
+    const { state: crowded, rival } = withHuman(allied(), neighbour(allied()));
+    const seen = { ...ala, slot: Number(rival.id.slice(2)) };
+    expect(drawn(seen, crowded)).toContain(`>${rivalName(crowded, rival.id)}</h2>`);
+    expect(drawn(seen, crowded)).toContain('data-testid="player-human"');
   });
 
   it("si elle n'a pas pu venir, la fermer ne dit rien au serveur (F-05)", () => {

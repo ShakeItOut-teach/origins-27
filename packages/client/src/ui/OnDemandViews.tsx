@@ -204,7 +204,7 @@ export function FriendRaidedSheet(
 }
 
 export function PlayerSheet(props: ComponentProps<typeof PlayerSheetNow>) {
-  return <OnDemand part={playerSheet} props={props} sheet onDismiss={props.onClose} />;
+  return <OnDemand part={playerSheet} props={props} sheet showWait onDismiss={props.onClose} />;
 }
 
 export function RankingSheet(props: ComponentProps<typeof RankingSheetNow>) {

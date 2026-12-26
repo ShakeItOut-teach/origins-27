@@ -110,6 +110,10 @@ export function useReturnNews(store: GameStore, state: PlayerState): ReturnNews 
     setQueue((known) => enqueueCombats(known, reports, freshSince));
   }, [reports, freshSince]);
 
+  useEffect(() => {
+    if (showing === "raider" && raider === null) setShowing(null);
+  }, [showing, raider]);
+
   const waiting = queue.waiting.length;
   const card = showing === "card" ? (queue.waiting[0] ?? null) : null;
   const summary = showing === "summary" ? absence : null;

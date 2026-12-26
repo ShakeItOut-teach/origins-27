@@ -1,8 +1,10 @@
 import type { PlayerState } from "@o27/core";
+import type { RaidingFriendRead } from "@o27/data";
 import { useState } from "react";
 import { combatKey } from "../game/combatQueue";
 import { hasBattle } from "../game/reportText";
 import type { BattleReport } from "../game/reportText";
+import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import type { ReturnNews } from "../game/useReturnNews";
 import { CombatCard } from "./CombatCard";
@@ -19,7 +21,7 @@ interface Props {
 
 /** Ce qui s'ouvre de soi-même : la carte d'un combat, ou le bilan du retour. */
 export function ReturnWindows({ news, state, lang, onBattle }: Props) {
-  const [met, setMet] = useState<number | null>(null);
+  const [met, setMet] = useState<RaidingFriendRead | null>(null);
   const { card, summary, raider } = news;
   if (card !== null) {
     return (
@@ -55,7 +57,7 @@ export function ReturnWindows({ news, state, lang, onBattle }: Props) {
         key={raider.id}
         {...{ lang, name: raider.name }}
         onOpen={() => {
-          setMet(raider.slot);
+          setMet(raider);
           understood();
         }}
         onClose={understood}
@@ -68,7 +70,8 @@ export function ReturnWindows({ news, state, lang, onBattle }: Props) {
   if (met === null) return null;
   return (
     <PlayerSheet
-      {...{ state, lang, slot: met }}
+      {...{ state, lang, slot: met.slot }}
+      toldName={met.name ?? translate(lang, "friends.raided.someone")}
       onClose={() => {
         setMet(null);
       }}

@@ -13,7 +13,7 @@ export interface PlayerFacts {
   readonly banner: BannerId | null;
 }
 
-const UNKNOWN: PlayerFacts = {
+export const UNKNOWN: PlayerFacts = {
   name: null,
   human: false,
   look: NO_LOOK,
