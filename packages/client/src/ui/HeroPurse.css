@@ -92,3 +92,9 @@
     inset: calc(-1 * var(--space-2)) 0 auto;
   }
 }
+
+@media (hover: hover) {
+  .hero-purse-button:hover:not(:disabled) {
+    background: var(--raised);
+  }
+}

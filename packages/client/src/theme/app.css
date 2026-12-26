@@ -451,12 +451,13 @@ p {
  * La sorte « icône » (G-10) : chaque bouton garde sa forme dans sa feuille ; tous descendent d'un
  * point à l'appui (G-12, G-15), immobiles avec « réduire les animations ».
  */
-.glyph-button {
+.glyph-button,
+.link-button {
   cursor: pointer;
   transition: transform var(--dur-press) var(--ease-precise);
 }
 
-.glyph-button:active:not(:disabled) {
+:is(.glyph-button, .link-button):active:not(:disabled) {
   transform: translateY(1px);
 }
 
@@ -478,7 +479,7 @@ p {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .glyph-button:active:not(:disabled) {
+  :is(.glyph-button, .link-button):active:not(:disabled) {
     transform: none;
   }
 }

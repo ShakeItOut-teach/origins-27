@@ -94,3 +94,9 @@
     flex-basis: 56px;
   }
 }
+
+@media (hover: hover) {
+  .hero-strip-one:hover:not(:disabled) {
+    background: var(--raised);
+  }
+}

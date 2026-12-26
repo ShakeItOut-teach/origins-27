@@ -157,6 +157,14 @@ describe("la rangée des héros (conseil 62)", () => {
     expect(mouse).toContain("align-content: flex-start");
   });
 
+  it("le médaillon répond à l'appui et au survol, pas celui d'un héros parti (G-10, G-12)", () => {
+    expect(one(html(band()), HUNTER)).toContain('class="glyph-button hero-strip-one"');
+    const css = readSheet("../ui/HeroStrip.css");
+    expect(css).toMatch(
+      /@media \(hover: hover\) \{\s*\.hero-strip-one:hover:not\(:disabled\) \{\s*background: var\(--raised\);/,
+    );
+  });
+
   it("chaque médaillon fait au moins 44 px pour le doigt (G-48)", () => {
     const rule = ruleOf(readSheet("../ui/HeroStrip.css"), ".hero-strip-one");
     expect(rule).toContain("max(56px, 22%)");

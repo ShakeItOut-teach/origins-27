@@ -76,7 +76,7 @@ export function HeroPurse(props: Props) {
       <button
         type="button"
         ref={tongue}
-        className="hero-purse-button"
+        className="glyph-button hero-purse-button"
         aria-label={face.label}
         data-testid="hero-purse"
         onClick={props.onOpen}

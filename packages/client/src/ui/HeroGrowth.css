@@ -190,6 +190,23 @@
 
 button.hero-row {
   cursor: pointer;
+  transition: transform var(--dur-press) var(--ease-precise);
+}
+
+@media (hover: hover) {
+  button.hero-row:hover {
+    background: var(--raised);
+  }
+}
+
+button.hero-row:active {
+  transform: translateY(1px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button.hero-row:active {
+    transform: none;
+  }
 }
 
 .hero-row > strong,

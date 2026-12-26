@@ -81,6 +81,19 @@ describe("la languette sous les ressources (conseil 63)", () => {
   });
 });
 
+describe("la languette sous le doigt et la souris", () => {
+  it("la languette répond à l'appui et au survol, au téléphone comme à l'ordinateur (G-10, G-12)", () => {
+    expect(tongue(READY)).toContain('class="glyph-button hero-purse-button"');
+    const css = readSheet("../ui/HeroPurse.css");
+    const wide = css.indexOf("@media (min-width: 1100px)");
+    expect(css.slice(wide)).toMatch(
+      /@media \(hover: hover\) \{\s*\.hero-purse-button:hover:not\(:disabled\) \{\s*background: var\(--raised\);/,
+    );
+    for (const still of ["transform", "z-index"])
+      expect(ruleOf(css, ".hero-purse-button")).not.toContain(still);
+  });
+});
+
 describe("la languette qui ne vient pas (F-05)", () => {
   afterEach(() => {
     vi.unstubAllGlobals();

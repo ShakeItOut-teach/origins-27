@@ -28,7 +28,7 @@ function StripButton(props: {
   return (
     <button
       type="button"
-      className="hero-strip-one"
+      className="glyph-button hero-strip-one"
       aria-pressed={one.here}
       aria-label={one.label}
       disabled={one.away}

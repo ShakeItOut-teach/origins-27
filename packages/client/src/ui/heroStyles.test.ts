@@ -38,6 +38,45 @@ describe("les pages des héros sans lumière qui brille (G-30)", () => {
   });
 });
 
+const answers = (css: string, selector: string): readonly boolean[] => {
+  const own = selector.replaceAll(".", "\\.");
+  return [
+    `@media \\(hover: hover\\) \\{\\s*${own}:hover \\{\\s*background: var\\(--raised\\);`,
+    `\\n${own} \\{[^}]*transition: transform var\\(--dur-press\\)`,
+    `\\n${own}:active \\{\\s*transform: translateY\\(1px\\);`,
+    `prefers-reduced-motion: reduce\\) \\{\\s*${own}:active \\{\\s*transform: none;`,
+  ].map((pattern) => new RegExp(pattern).test(css));
+};
+const ALL = [true, true, true, true];
+
+describe("ce qui se touche répond, dans les pages des héros (G-12, G-15)", () => {
+  it("une ligne de héros se lève au survol et descend à l'appui (G-12)", () => {
+    expect(answers(readSheet("../ui/HeroGrowth.css"), "button.hero-row")).toEqual(ALL);
+  });
+
+  it("la place d'un héros et la carte de la collection répondent au survol et à l'appui (G-12)", () => {
+    expect(answers(readSheet("../ui/Heroes.css"), "button.hero-place")).toEqual(ALL);
+    const lists = readSheet("../ui/HeroLists.css");
+    expect(answers(lists, ".hero-card")).toEqual(ALL);
+    expect(lists.indexOf(".hero-card:hover")).toBeGreaterThan(
+      lists.indexOf(".hero-card.is-unknown"),
+    );
+  });
+
+  it("un bouton-lien répond à l'appui (G-12, G-15)", () => {
+    const css = readSheet("../theme/app.css");
+    expect(css).toMatch(
+      /\n\.glyph-button,\n\.link-button \{[^}]*transition: transform var\(--dur-press\)/,
+    );
+    expect(css).toMatch(
+      /\n:is\(\.glyph-button, \.link-button\):active:not\(:disabled\) \{\s*transform: translateY\(1px\)/,
+    );
+    expect(css).toMatch(
+      /reduce\) \{\s*:is\(\.glyph-button, \.link-button\):active:not\(:disabled\) \{\s*transform: none;/,
+    );
+  });
+});
+
 describe("la fête d'une étoile, autour du portrait (ADR 0173)", () => {
   const css = readSheet("../ui/HeroGrowth.css");
   const ruleOf = (selector: string): string => {
