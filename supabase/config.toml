@@ -8,6 +8,9 @@ major_version = 17
 # Un joueur arrive sans rien remplir : il reçoit un compte anonyme.
 enable_anonymous_sign_ins = true
 
+[auth.rate_limit]
+anonymous_users = 60
+
 [functions.jeu]
 # La fonction vérifie elle-même le jeton du joueur.
 verify_jwt = true

@@ -17,6 +17,7 @@ const NE = { visiteur: id(86), hote: id(87), compte: id(88) };
 const VENU = { visiteur: id(89), ancien: id(90), dernier: id(91), compte: id(92), venu: id(93) };
 const PILLAGE = { pilleur: id(94), pille: id(95) };
 const FENETRE = { pilleur: id(96), pille: id(97) };
+const NAISSANCE = { naissant: id(98), vide: id(99) };
 const TOUS = [
   DOUBLE,
   CROISE,
@@ -29,6 +30,7 @@ const TOUS = [
   VENU,
   PILLAGE,
   FENETRE,
+  NAISSANCE,
 ].flatMap((comptes) => Object.values(comptes));
 const BUTIN = '{"fought":true,"attackerWon":true,"loot":5}';
 const SAISON_AMIS = `(select s.id from public.saisons s where s.debut = '2000-03-01')`;
@@ -63,6 +65,7 @@ end;
 $$;`;
 
 const VERROU = 143;
+const PURGE_FAITE = 144;
 const SIGNAL = `do $$ begin perform pg_advisory_xact_lock(${String(VERROU)}); end; $$;`;
 const AUTRE_ATTEND = jusqua(
   `exists (select 1 from pg_locks l
@@ -74,6 +77,9 @@ const AUTRE_TIENT = jusqua(
       where l.locktype = 'advisory' and l.objid = ${String(VERROU)} and l.granted)`,
   "la première session n''a rien verrouillé",
 );
+
+const verrouTenu = (cle) => `exists (select 1 from pg_locks l
+  where l.locktype = 'advisory' and l.objid = ${String(cle)} and l.granted)`;
 
 const PREPARER = `
 insert into auth.users (id, is_anonymous) values
@@ -92,6 +98,8 @@ insert into auth.users (id, is_anonymous) values
     .flatMap((comptes) => Object.values(comptes))
     .map((un) => `('${un}', true)`)
     .join(", ")};
+insert into auth.users (id, is_anonymous, created_at) values
+  ('${NAISSANCE.naissant}', true, '2000-03-02'), ('${NAISSANCE.vide}', true, '2000-03-02');
 insert into public.saisons (debut, graine) values ('2000-03-01', 9);
 insert into public.places (joueur, saison, monde, place)
 values ('${AMIS.hote}', ${SAISON_AMIS}, 1, 0);
@@ -216,7 +224,28 @@ const coffres = (joueur) =>
     from public.codes_ami c join public.etats_joueur e on e.joueur = c.joueur
     where c.joueur = '${joueur}';`);
 
+const naitre = (joueur) => `select public.enregistrer('${joueur}', ${SAISON_AMIS}, 0,
+    '{"counters":{"harvests":0}}', null, null);`;
+
 const ESSAIS = {
+  "un visiteur commence sa partie pendant la purge : il reste, et la purge n'attend pas": async (
+    essai,
+  ) => {
+    const rendus = await ensemble(
+      `begin; ${naitre(NAISSANCE.naissant)} ${SIGNAL}
+      ${jusqua(verrouTenu(PURGE_FAITE), "la purge attend la naissance")} commit;`,
+      `${AUTRE_TIENT}
+      update public.passage_visiteurs set depuis = '2000-03-01' where seul;
+      select public.purger_visiteurs('2000-04-01', 10000);
+      do $$ begin perform pg_advisory_lock(${String(PURGE_FAITE)}); end; $$;
+      ${jusqua(`not ${verrouTenu(VERROU)}`, "la naissance ne finit pas")}`,
+    );
+    attendu(essai, rendus.join(", "), "t, 1");
+    const restes = await sql(`
+      select string_agg(right(u.id::text, 2), ' ') from auth.users u
+      where u.id in ('${NAISSANCE.naissant}', '${NAISSANCE.vide}');`);
+    attendu(essai, restes, "98");
+  },
   "deux transferts en même temps : le second ne touche ni à la place ni à la partie figée": async (
     essai,
   ) => {

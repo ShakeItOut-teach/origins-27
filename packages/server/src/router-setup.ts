@@ -3,8 +3,8 @@
  * vraie pour une partie, et les valeurs connues des tests. Sert aux tests seulement.
  */
 import { DAY_MS } from "@o27/core";
-import { createFakeAuth, createFakeDb } from "./fake-db";
-import type { FakeDb, SeasonRow } from "./fake-db";
+import { createFakeAuth, createFakeDb, signedToken } from "./fake-db";
+import type { FakeAccounts, FakeDb, SeasonRow } from "./fake-db";
 import { createGame } from "./router";
 
 export const START = Date.UTC(2027, 0, 1);
@@ -46,6 +46,13 @@ export const MESSAGE = {
   reported: false,
 };
 
+const ACCOUNTS: FakeAccounts = {
+  JETON: { id: "joueur-1", is_anonymous: true },
+  ANCIEN: { id: "anonyme-2", is_anonymous: true },
+  COMPTE: { id: "compte-3", is_anonymous: false },
+  AUTRE: { id: "compte-4", is_anonymous: false },
+};
+
 /** Les fonctions de la base qui ne font que noter, et celles du monde, des combats et de la clôture. */
 function answerTheRest(db: FakeDb, worlds: ReadonlyMap<string, number>): void {
   for (const name of [
@@ -84,6 +91,7 @@ function answerTheRest(db: FakeDb, worlds: ReadonlyMap<string, number>): void {
   db.answer("purger_signalements", () => 0);
   db.answer("purger_sanctions", () => 0);
   db.answer("purger_nouvelles_ami", () => 0);
+  db.answer("purger_visiteurs", () => 0);
   db.answer("sanction_a_voir", () => null);
   db.answer("compter_amis", () => null);
   db.answer("avertissements_ami", () => null);
@@ -157,12 +165,7 @@ export function setup() {
   db.answer("accueillir_joueur", () => ({ place: slots++, naissance: null, hote: null }));
   answerTheRest(db, worlds);
 
-  const auth = createFakeAuth(db.calls, {
-    JETON: { id: "joueur-1", is_anonymous: true },
-    ANCIEN: { id: "anonyme-2", is_anonymous: true },
-    COMPTE: { id: "compte-3", is_anonymous: false },
-    AUTRE: { id: "compte-4", is_anonymous: false },
-  });
+  const auth = createFakeAuth(db.calls, ACCOUNTS);
   const game = createGame({
     db,
     auth,
@@ -176,7 +179,7 @@ export function setup() {
     const reply = await game({
       method,
       path: `/functions/v1/jeu/${route}`,
-      authorization: token === null ? null : `Bearer ${token}`,
+      authorization: token === null ? null : `Bearer ${signedToken(ACCOUNTS, token)}`,
       body: () => Promise.resolve(body),
     });
     return {

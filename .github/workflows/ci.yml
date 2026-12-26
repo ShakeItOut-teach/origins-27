@@ -256,6 +256,21 @@ jobs:
             echo "Mise à jour des adresses autorisées : $code"
             test "$code" = "200"
           fi
+      - name: Limiter la création de comptes de visiteurs par adresse
+        if: steps.secrets.outputs.ready == 'true'
+        run: |
+          api="https://api.supabase.com/v1/projects/$SUPABASE_PROJECT/config/auth"
+          wanted=$(sed -n 's/^anonymous_users = \([0-9][0-9]*\)$/\1/p' supabase/config.toml)
+          test -n "$wanted"
+          limit=$(curl -sf -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" "$api" | jq -r '.rate_limit_anonymous_users')
+          echo "Comptes de visiteurs par heure et par adresse : $limit, voulu : $wanted"
+          if [ "$limit" != "$wanted" ]; then
+            limit=$(curl -sf -X PATCH "$api" \
+              -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" -H "Content-Type: application/json" \
+              -d "{\"rate_limit_anonymous_users\": $wanted}" | jq -r '.rate_limit_anonymous_users')
+            echo "Limite posée : $limit"
+          fi
+          test "$limit" = "$wanted"
       - name: Déployer la fonction du jeu
         if: steps.secrets.outputs.ready == 'true'
         run: npx --yes supabase@2 functions deploy jeu --project-ref "$SUPABASE_PROJECT" --use-api

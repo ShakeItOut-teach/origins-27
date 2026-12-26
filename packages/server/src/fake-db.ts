@@ -2,6 +2,7 @@
  * Une fausse base Supabase : elle note chaque appel, avec ses arguments, et répond ce qu'on lui
  * dit. Comme le vrai client, un appel ne part que quand on l'attend. Sert aux tests.
  */
+import { toB64url, utf8 } from "./push";
 import type { AuthClient, DbClient, DbQuery, DbResult } from "./db";
 
 /** Un appel reçu : `rpc` d'une fonction SQL, ou lecture d'une table (`from`, filtres compris). */
@@ -129,10 +130,23 @@ export function createFakeDb(): FakeDb {
   };
 }
 
+export type FakeAccounts = Readonly<
+  Record<string, { readonly id: string; readonly is_anonymous: boolean }>
+>;
+
+export function segment(value: unknown): string {
+  return toB64url(utf8(JSON.stringify(value)));
+}
+
+export function signedToken(accounts: FakeAccounts, name: string): string {
+  const sub = accounts[name]?.id ?? "compte-inconnu";
+  return [segment({ alg: "ES256" }), segment({ sub }), name].join(".");
+}
+
 /** Des comptes connus par leur jeton ; les suppressions sont notées dans `calls`. */
 export function createFakeAuth(
   calls: FakeCall[],
-  accounts: Readonly<Record<string, { readonly id: string; readonly is_anonymous: boolean }>>,
+  accounts: FakeAccounts,
 ): AuthClient & { failDelete: (error: unknown) => void } {
   let deleteError: unknown = null;
   return {
@@ -140,8 +154,9 @@ export function createFakeAuth(
       deleteError = error;
     },
     getUser(token) {
-      calls.push({ kind: "auth", name: "getUser", args: token });
-      const user = accounts[token];
+      const name = token.split(".")[2] ?? token;
+      calls.push({ kind: "auth", name: "getUser", args: name });
+      const user = accounts[name];
       return Promise.resolve(
         user === undefined
           ? { data: { user: null }, error: { message: "inconnu" } }

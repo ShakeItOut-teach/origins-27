@@ -1,0 +1,141 @@
+# ADR 0214 — Les comptes de visiteurs, limités à la création et nettoyés après trente jours
+
+Date : 2026-12-26 · État : proposée ; ce que le propriétaire a dit est cité entre guillemets, le reste est marqué « choix de Claude, à
+confirmer ». Branche `visiteurs-limites`, partie de `main` (a3d369a5). Tâche R-22 du plan `docs/plans/2026-11-29-mise-aux-regles.md`,
+préalable de la page Amis (ADR 0186, 0205).
+
+Change en partie l'ADR 0021 (points 2, 3 et 5 : le jeton est pris avant de vérifier la session ; ce que la purge efface des débits).
+
+Fichiers de la barrière touchés (C-02) : `.github/workflows/ci.yml` (une étape qui pose la limite), `docs/regles/backend.md` (le contrôle de
+B-08), `docs/regles/dette.json` (des lignes de commentaire en moins), `scripts/regles/mise-en-ligne.test.cjs` (nouveau : l'essai de cette
+étape), `package.json` (cet essai ajouté à `pnpm regles:essais`).
+
+## Contexte
+
+R-22 demande trois choses : une limite par adresse à la création de comptes, la purge des visiteurs qui n'ont jamais joué, et les deux suites
+de R-10 (une demande sans session valide n'a pas de limite ; les refus pour trop de demandes ne sont pas comptés).
+
+Ce que le propriétaire a déjà décidé, mot pour mot :
+
+- ADR 0020. Question : « Les comptes de visiteurs qui n'ont jamais joué (aucune partie enregistrée) : les effacer après 30 jours ? »
+  Réponse : « Oui, après 30 jours ».
+- ADR 0024. Question : « Après liaison à un e-mail, j'efface l'ancien compte vide, une fois ses trophées déplacés ? » Réponse : « Oui,
+  efface-le ». Cet accord ne vise pas les anciens comptes déjà laissés par des liaisons, et n'autorise jamais à effacer un compte auquel une
+  ligne de la base est rattachée. L'effacement de l'ancien compte d'une liaison reste la tâche R-106.
+
+Le constat du plan, « comptes anonymes illimités », était en partie faux. La documentation de Supabase dit qu'une limite existe d'office :
+**30 comptes anonymes par heure et par adresse**. Elle est décrite pour `/auth/v1/signup` sans e-mail ni téléphone, et se règle.
+
+- <https://supabase.com/docs/guides/auth/rate-limits>
+- <https://supabase.com/docs/guides/auth/auth-anonymous>
+- <https://supabase.com/docs/guides/local-development/cli/config> (`auth.rate_limit.anonymous_users`)
+- <https://api.supabase.com/api/v1-json> (`PATCH /v1/projects/{ref}/config/auth`, `rate_limit_anonymous_users`, entier d'au moins 1)
+
+La valeur en ligne n'a pas été lue : elle demande un jeton que ce poste n'a pas à employer. L'étape de la CI l'écrira dans son journal.
+
+## Décision
+
+### 1. Soixante comptes par heure et par adresse (choix de Claude, à confirmer)
+
+- La réserve d'une adresse contient 60 comptes et se remplit d'un compte par minute. Une classe de 35 élèves sur le même Wi-Fi entre d'un
+  coup, essais ratés compris. Avec 30, le 31e élève attendait.
+- Seule la **création** est comptée. Un joueur qui revient garde sa session : jouer à cinquante sur un Wi-Fi ne consomme rien.
+- Plus haut servirait surtout aux scripts. Avec 60, une adresse peut encore créer 1 440 comptes par jour : la limite ralentit, elle
+  n'arrête pas quelqu'un de décidé. Les 30 amis payés par saison (ADR 0186) restent la seconde barrière.
+- Le chiffre est écrit une fois, dans `supabase/config.toml`. Ce fichier ne règle que la base de développement ; en ligne, l'étape « Limiter
+  la création de comptes de visiteurs par adresse » le lit, compare, n'envoie que si la valeur diffère, puis exige que la réponse porte la
+  valeur voulue. Elle passe avant la fonction du jeu et avant le site : si le réglage échoue, rien d'autre ne sort.
+
+### 2. La purge des visiteurs qui n'ont jamais joué
+
+`purger_visiteurs(p_cree_avant, p_limite)`, appelée avec les autres purges après une visite. Chiffres dans `data` (`VISITORS`) : 30 jours, 500
+comptes examinés par passage. La base refuse elle-même moins de 30 jours.
+
+Un compte part seulement si **tout** est vrai :
+
+- il est anonyme, sans e-mail ni téléphone, même en attente de confirmation, et sans identité liée ;
+- il a plus de 30 jours, et il a été créé **après** la mise en ligne de cette purge ;
+- aucune ligne, dans aucune table, ne pointe vers lui. La liste des tables n'est pas écrite : elle est lue dans le catalogue de la base, par
+  les clés étrangères vers `auth.users`. Une table ajoutée demain protège ses comptes sans rien changer ici.
+
+**Pourquoi une trace nouvelle.** `transferer` et la remise à zéro retirent d'un compte tout ce qui prouvait qu'il a joué. Sans rien de plus,
+l'ancien compte d'une liaison serait pris pour un compte vide. `comptes_ayant_joue` garde donc une ligne par compte qui a eu une partie, écrite
+par un déclencheur sur `etats_joueur`, effacée avec le compte. Pour les comptes d'avant, rien ne permet de le savoir : `passage_visiteurs.depuis`
+les écarte tous, pour toujours. Le premier effacement aura donc lieu au plus tôt trente jours après la mise en ligne.
+
+**Un compte qui a appelé le serveur reste** : il a une ligne dans `debits`, et l'ADR 0024 dit « une ligne rattachée, quelle qu'elle soit ». En
+pratique la purge vise les comptes créés et jamais servis, ce que laisse un script. C'est la lecture prudente (choix de Claude, à confirmer).
+
+**Coût** (B-12 à B-14). Un passage lit au plus 500 comptes par la clé primaire, à partir du dernier vu, et repart du début une fois au bout.
+Deux passages en même temps : le second rend 0. Deux colonnes vers `auth.users` n'avaient pas d'index qui commence par elles
+(`votes_chef.votant`, `masques_discussion.joueur`) ; effacer un compte parcourait ces tables. Elles en ont un, et un essai refuse la prochaine
+qui l'oublierait. Trois essais de plan acceptent désormais ces deux index à côté de la clé : l'un ou l'autre répond à la même condition.
+
+**Une partie qui naît pendant la purge.** Les candidats sont verrouillés en sautant ceux qu'une autre session tient ; l'effacement est une
+seconde instruction, qui relit les liens avec une vue neuve. Le compte en train de naître reste.
+
+### 3. Une demande sans session valide est limitée
+
+L'ordre du routeur devient : lire qui le jeton dit être, sans le croire et sans aucun appel ; le chemin ; le jeton de débit ; puis seulement la
+vérification auprès du service des comptes, qui doit rendre le même joueur. Une demande sans jeton lisible reçoit 401 et ne coûte aucun appel.
+Une session fermée est limitée comme une session ouverte. Un compte disparu ou un identifiant illisible reçoit 401.
+
+- Aucune adresse n'entre dans ce compte : un voisin de Wi-Fi n'est jamais refusé (conception des amis, partie 8).
+- **Ce sur quoi cela repose** : la passerelle de Supabase refuse un jeton mal signé avant notre code (`verify_jwt = true`,
+  <https://supabase.com/docs/guides/functions/auth-headers>). Si ce réglage tombait, quelqu'un qui connaît l'identifiant d'un joueur
+  pourrait user son débit à sa place, sans jamais jouer pour lui. Les demandes que la passerelle refuse ne nous coûtent rien et ne sont pas
+  comptées ici.
+
+À vérifier après la mise en ligne, avec un jeton dont la signature est fausse : la réponse doit être 401 et ne **pas** être
+`{"error":"auth"}`, qui viendrait de notre code.
+
+### 4. Les refus pour trop de demandes sont comptés
+
+`prendre_jeton` ajoute un au compteur du jour quand il refuse, dans `usage_refus`, sous `tooMany:` suivi du chemin. Aucun joueur, aucune adresse.
+La table existait et `/stats` la lisait déjà (C-17) : aucune table ni lecture nouvelle. Sa durée, 400 jours (ADR 0023), reste l'affaire de R-12.
+
+## Avant et après
+
+Le client ne change pas. La migration passe avant le serveur : un serveur d'avant ne voit que `prendre_jeton`, dont la forme est la même.
+
+Avant de mettre en ligne, vérifier que le propriétaire des fonctions peut effacer un compte. Les quatre réponses doivent être vraies ; si la
+première est fausse, la purge échoue, l'erreur va au journal et personne n'est effacé.
+
+```sql
+select has_table_privilege(p.proowner, 'auth.users', 'DELETE') as efface,
+  has_any_column_privilege(p.proowner, 'auth.users', 'UPDATE') as verrouille,
+  has_table_privilege(p.proowner, 'auth.identities', 'SELECT') as lit_les_identites,
+  r.rolsuper or r.rolbypassrls as voit_tous_les_comptes
+from pg_catalog.pg_proc p join pg_catalog.pg_roles r on r.oid = p.proowner
+where p.pronamespace = 'public'::regnamespace and p.proname = 'prendre_place';
+```
+
+Les deux tables nouvelles sont à **garder** lors d'une prochaine remise à zéro : effacer `comptes_ayant_joue` ferait partir des joueurs.
+`supabase/operations/remise-a-zero-saison-1.sql` a déjà servi et ne change pas.
+
+## Ce qu'un joueur refusé voit
+
+Rien d'écrit : la page de chargement reste vide, et le client redemande toutes les trois secondes (`packages/client/src/game/session.ts`,
+`store.ts`, `App.tsx`). Il entre seul dès qu'une place se libère, une par minute. F-05 demande un message ; il manquait déjà
+avant ce changement. À écrire avec l'interface : cette branche ne touche pas à `packages/client`.
+
+## Écarté
+
+- **Une limite par adresse dans notre propre base** : la création de compte ne passe pas par notre serveur, et il faudrait garder des adresses.
+- **Écrire la liste des tables dans la purge** : la prochaine table oubliée ferait perdre des données.
+- **Deviner qu'un compte d'avant n'a jamais joué** : la remise à zéro du 22/12/2026 a effacé les preuves.
+- **Compter les demandes sans jeton par adresse** : un café partagerait un compteur ; et ces demandes ne coûtent plus rien.
+- **Un captcha** : une gêne pour chaque nouveau joueur, et un service de plus.
+
+## Contrôles
+
+- `packages/server/src/limits.test.ts` : aucun appel sans jeton lisible ; une session fermée est limitée ; un voisin ne l'est pas ; un compte
+  disparu ; un jeton qui ne rend pas le joueur annoncé.
+- `packages/server/src/visitors.test.ts`, `packages/data/src/visitors.test.ts` : l'appel, ses chiffres, sa panne.
+- `scripts/regles/mise-en-ligne.test.cjs` : la valeur du fichier, et l'étape qui la pose et la vérifie.
+- `supabase/tests/acces.sql`, bloc à part : seul le compte vide part ; chaque lien retiré un par un ; l'ancien compte d'une liaison ; les lots ;
+  les bornes ; les colonnes sans clé ; les index ; les refus par jour et par chemin ; les droits.
+- `supabase/tests/deux-sessions.cjs` : une partie naît pendant la purge.
+
+**Le SQL n'a pas tourné sur le poste qui l'a écrit**, faute de base : la CI est la première à le jouer. L'étape qui pose la limite en ligne n'a
+jamais tourné non plus.

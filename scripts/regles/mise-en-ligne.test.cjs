@@ -1,0 +1,20 @@
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const test = require("node:test");
+
+test("B-08 : la mise en ligne pose la limite de comptes de visiteurs par adresse", () => {
+  const lire = (nom) =>
+    fs.readFileSync(path.join(__dirname, "../..", nom), "utf8").replaceAll("\r\n", "\n");
+  const bloc = lire("supabase/config.toml").split("[auth.rate_limit]\n")[1]?.split("\n[")[0];
+  const limite = Number(/^anonymous_users = (\d+)$/m.exec(bloc ?? "")?.[1]);
+  assert.ok(limite >= 1 && limite <= 100, `limite lue : ${String(limite)}`);
+
+  const serveur = lire(".github/workflows/ci.yml").split(/^ {2}(?=deploy-server:)/m)[1] ?? "";
+  const etape = serveur
+    .split(/^ {6}- (?=name:)/m)
+    .find((texte) => texte.startsWith("name: Limiter la création de comptes de visiteurs"));
+  assert.ok(etape?.includes("supabase/config.toml"), "la limite posée n'est pas celle du fichier");
+  assert.ok(etape.includes('{\\"rate_limit_anonymous_users\\": $wanted}'));
+  assert.ok(etape.trimEnd().endsWith('test "$limit" = "$wanted"'));
+});

@@ -12,6 +12,7 @@ const root = path.resolve(__dirname, "..");
 /** La clé de la tâche planifiée, de la forme que la base tire : 64 signes hexadécimaux. */
 const TASK_KEY = "0123456789abcdef".repeat(4);
 const ts = require(path.join(root, "node_modules/typescript"));
+const JETON = `e30.${Buffer.from('{"sub":"joueur-1"}').toString("base64url")}.signature`;
 
 async function main() {
   const source = fs.readFileSync(path.join(root, "supabase/functions/jeu/index.ts"), "utf8");
@@ -60,6 +61,7 @@ async function main() {
     lire_amis: () => ({ code: null, comptes: 0, coffres: 0, amis: [], nouvelles: [] }),
     donner_code_ami: (a) => a.p_codes[0],
     purger_nouvelles_ami: () => 0,
+    purger_visiteurs: () => 0,
     // Le joueur est dans le monde 2 : la foule lue doit être celle de ce monde-là.
     monde_de: () => 2,
     enregistrer(a) {
@@ -268,7 +270,7 @@ async function main() {
     auth: {
       getUser: (token) =>
         Promise.resolve(
-          token === "JETON"
+          token === JETON
             ? { data: { user: { id: "joueur-1", is_anonymous: true } }, error: null }
             : { data: { user: null }, error: { message: "inconnu" } },
         ),
@@ -304,7 +306,7 @@ async function main() {
   await import(pathToFileURL(out).href);
   if (handler === null) throw new Error("la fonction ne s'est pas branchée");
 
-  const post = async (route, body, token = "JETON") => {
+  const post = async (route, body, token = JETON) => {
     const response = await handler(
       new Request(`https://faux.test/functions/v1/jeu/${route}`, {
         method: "POST",
@@ -752,7 +754,7 @@ async function main() {
     "déménagement : avec le secret de l'appareil, la session confiée revient déchiffrée",
     taken.status === 200 &&
       taken.body.status === "moved" &&
-      taken.body.session?.access === "JETON" &&
+      taken.body.session?.access === JETON &&
       taken.body.session?.refresh === "RENOUVELLEMENT",
     taken,
   );

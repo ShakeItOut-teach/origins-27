@@ -6,7 +6,7 @@
 // le chiffrement est le vrai, celui de la plateforme.
 import { RATE_LIMITS } from "@o27/data";
 import { describe, expect, it } from "vitest";
-import { createFakeAuth, createFakeDb } from "./fake-db";
+import { createFakeAuth, createFakeDb, signedToken } from "./fake-db";
 import { MOVE_CODE_MS, readMoveRequest } from "./move";
 import type { MoveCrypto } from "./move";
 import { platformCrypto, platformSubtle } from "./push.fixture";
@@ -131,7 +131,7 @@ function setup(withCrypto = true) {
     const reply = await game({
       method: "POST",
       path: "/functions/v1/jeu/demenagement",
-      authorization: `Bearer ${token}`,
+      authorization: `Bearer ${signedToken(ACCOUNTS, token)}`,
       body: () => Promise.resolve(body),
     });
     return {
@@ -199,7 +199,7 @@ describe("le corps de /demenagement", () => {
       status: 400,
       body: { status: "invalid" },
     });
-    expect(t.db.calls.map((call) => call.name)).toEqual(["getUser", "prendre_jeton"]);
+    expect(t.db.calls.map((call) => call.name)).toEqual(["prendre_jeton", "getUser"]);
   });
 });
 
@@ -219,7 +219,7 @@ describe("/demenagement : donner", () => {
     const stored = JSON.stringify(args);
     expect(stored).not.toContain(code);
     expect(stored).not.toContain(REFRESH);
-    expect(stored).not.toContain("ANCIEN");
+    expect(stored).not.toContain(signedToken(ACCOUNTS, "ANCIEN"));
   });
 
   it("deux codes ne se ressemblent pas", async () => {
@@ -230,7 +230,7 @@ describe("/demenagement : donner", () => {
   it("le jeton de débit est pris avant tout (règle B-08)", async () => {
     const t = setup();
     await t.give();
-    expect(t.db.calls[1]).toMatchObject({
+    expect(t.db.calls[0]).toMatchObject({
       name: "prendre_jeton",
       args: { p_chemin: "demenagement", p_max: RATE_LIMITS.demenagement.max },
     });
@@ -244,7 +244,10 @@ describe("/demenagement : prendre", () => {
     const taken = await t.take(code, "NEUF");
     expect(taken).toEqual({
       status: 200,
-      body: { status: "moved", session: { access: "ANCIEN", refresh: REFRESH } },
+      body: {
+        status: "moved",
+        session: { access: signedToken(ACCOUNTS, "ANCIEN"), refresh: REFRESH },
+      },
     });
     // Rejoué par le même compte (une réponse perdue en route) : la même session.
     expect(await t.take(code, "NEUF")).toEqual(taken);

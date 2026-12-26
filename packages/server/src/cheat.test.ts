@@ -72,7 +72,7 @@ describe("/triche", () => {
     const t = cheat(true);
     const reply = await t.post("triche");
     expect(reply).toEqual({ status: 200, headers: JSON_HEADERS, body: VUE });
-    expect(t.names()).toEqual(["getUser", "prendre_jeton", "saisons", "lire_triche_et_amis"]);
+    expect(t.names()).toEqual(["prendre_jeton", "getUser", "saisons", "lire_triche_et_amis"]);
     expect(t.db.argsOf("lire_triche_et_amis")).toEqual([READ]);
   });
 
@@ -147,7 +147,7 @@ describe("/triche", () => {
       const t = cheat(true);
       const reply = await t.post("triche", { juger });
       expect(reply).toEqual({ status: 400, headers: JSON_HEADERS, body: { status: "invalid" } });
-      expect(t.names()).toEqual(["getUser", "prendre_jeton"]);
+      expect(t.names()).toEqual(["prendre_jeton", "getUser"]);
     }
   });
 
@@ -165,7 +165,7 @@ describe("/triche", () => {
       const t = cheat(true);
       const reply = await t.post("triche", body);
       expect(reply).toEqual({ status: 400, headers: JSON_HEADERS, body: { error: "body" } });
-      expect(t.names()).toEqual(["getUser", "prendre_jeton"]);
+      expect(t.names()).toEqual(["prendre_jeton", "getUser"]);
     }
   });
 

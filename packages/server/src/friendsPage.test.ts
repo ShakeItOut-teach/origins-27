@@ -362,7 +362,7 @@ describe("/amis : ce qui est refusé", () => {
     const t = setup();
     const reply = await t.post("amis", body);
     expect(reply).toEqual({ status: 400, headers: JSON_HEADERS, body: { status: "invalid" } });
-    expect(t.names()).toEqual(["getUser", "prendre_jeton", "saisons"]);
+    expect(t.names()).toEqual(["prendre_jeton", "getUser", "saisons"]);
   });
 
   it.each([

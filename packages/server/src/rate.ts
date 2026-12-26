@@ -6,13 +6,21 @@
 import { RATE_LIMITS } from "@o27/data";
 import type { ServerRoute } from "@o27/data";
 import type { DbClient } from "./db";
-import { DbFailure, unreadable } from "./db";
+import { DbFailure, isRecord, unreadable } from "./db";
 
-/** Passer, être refusé, ou une panne à écrire au journal. */
 export type TokenOutcome =
   | { readonly kind: "pass" }
   | { readonly kind: "tooMany" }
+  | { readonly kind: "unknownPlayer" }
   | { readonly kind: "failed"; readonly error: unknown };
+
+const FOREIGN_KEY_VIOLATION = "23503";
+const NOT_AN_IDENTIFIER = "22P02";
+
+function namesNoAccount(error: unknown): boolean {
+  if (!isRecord(error)) return false;
+  return error.code === FOREIGN_KEY_VIOLATION || error.code === NOT_AN_IDENTIFIER;
+}
 
 export async function takeToken(
   db: DbClient,
@@ -28,6 +36,7 @@ export async function takeToken(
     p_fenetre_ms: windowSeconds * 1000,
     p_maintenant: now,
   });
+  if (namesNoAccount(error)) return { kind: "unknownPlayer" };
   if (error !== null) return { kind: "failed", error: new DbFailure(error) };
   if (typeof data !== "boolean") return { kind: "failed", error: unreadable("prendre_jeton") };
   return data ? { kind: "pass" } : { kind: "tooMany" };

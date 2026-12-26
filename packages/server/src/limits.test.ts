@@ -4,7 +4,8 @@
 import { DAY_MS } from "@o27/core";
 import { RATE_LIMITS, SERVER_ROUTES } from "@o27/data";
 import { describe, expect, it } from "vitest";
-import { createFakeAuth, createFakeDb } from "./fake-db";
+import { createFakeAuth, createFakeDb, segment, signedToken } from "./fake-db";
+import { toB64url, utf8 } from "./push";
 import { createGame } from "./router";
 
 const START = Date.UTC(2027, 0, 1);
@@ -18,16 +19,18 @@ const JSON_HEADERS = {
 };
 const TOO_MANY = { status: 429, headers: JSON_HEADERS, body: { status: "tooMany" } };
 
+const ACCOUNTS = {
+  JETON: { id: "joueur-1", is_anonymous: true },
+  AUTRE: { id: "joueur-2", is_anonymous: true },
+};
+
 function setup() {
   const db = createFakeDb();
   const time = { now: NOW };
   const logs: unknown[] = [];
   const reads = { body: 0 };
   db.seasons(() => [SEASON]);
-  const auth = createFakeAuth(db.calls, {
-    JETON: { id: "joueur-1", is_anonymous: true },
-    AUTRE: { id: "joueur-2", is_anonymous: true },
-  });
+  const auth = createFakeAuth(db.calls, ACCOUNTS);
   const game = createGame({
     db,
     auth,
@@ -36,11 +39,13 @@ function setup() {
     log: (error) => logs.push(error),
     waitUntil: () => undefined,
   });
-  async function post(route: string, body: unknown = {}, token = "JETON") {
+  const post = (route: string, body: unknown = {}, name = "JETON") =>
+    send(route, body, `Bearer ${signedToken(ACCOUNTS, name)}`);
+  async function send(route: string, body: unknown, authorization: string) {
     const reply = await game({
       method: "POST",
       path: `/functions/v1/jeu/${route}`,
-      authorization: `Bearer ${token}`,
+      authorization,
       body: () => {
         reads.body += 1;
         return Promise.resolve(body);
@@ -65,7 +70,7 @@ function setup() {
     db.calls.length = 0;
   }
   const names = () => db.calls.map((call) => call.name);
-  return { db, time, logs, reads, post, exhaust, names };
+  return { db, time, logs, reads, post, send, exhaust, names };
 }
 
 describe("B-08 : chaque chemin du serveur a sa limite de débit", () => {
@@ -80,7 +85,7 @@ describe("B-08 : chaque chemin du serveur a sa limite de débit", () => {
       t.db.answer("prendre_jeton", () => false);
       const reply = await t.post(route);
       expect(reply).toEqual(TOO_MANY);
-      expect(t.names()).toEqual(["getUser", "prendre_jeton"]);
+      expect(t.names()).toEqual(["prendre_jeton"]);
       expect(t.db.argsOf("prendre_jeton")).toEqual([
         {
           p_joueur: "joueur-1",
@@ -101,7 +106,7 @@ describe("B-08 : chaque chemin du serveur a sa limite de débit", () => {
       const t = setup();
       await t.exhaust(route);
       expect(await t.post(route)).toEqual(TOO_MANY);
-      expect(t.names()).toEqual(["getUser", "prendre_jeton"]);
+      expect(t.names()).toEqual(["prendre_jeton"]);
       expect(t.reads.body).toBe(0);
     },
   );
@@ -146,7 +151,7 @@ describe("le jeton qui ne vient pas", () => {
     const t = setup();
     const reply = await t.post("ailleurs");
     expect(reply).toEqual({ status: 404, headers: JSON_HEADERS, body: { error: "path" } });
-    expect(t.names()).toEqual(["getUser"]);
+    expect(t.names()).toEqual([]);
     expect(t.reads.body).toBe(0);
   });
 
@@ -156,7 +161,7 @@ describe("le jeton qui ne vient pas", () => {
     t.db.fail("prendre_jeton", failure);
     const reply = await t.post("etat");
     expect(reply).toEqual({ status: 500, headers: JSON_HEADERS, body: { error: "server" } });
-    expect(t.names()).toEqual(["getUser", "prendre_jeton"]);
+    expect(t.names()).toEqual(["prendre_jeton"]);
     expect(t.logs).toEqual([failure]);
   });
 
@@ -165,7 +170,66 @@ describe("le jeton qui ne vient pas", () => {
     t.db.answer("prendre_jeton", () => "oui");
     const reply = await t.post("ordre");
     expect(reply.status).toBe(500);
-    expect(t.names()).toEqual(["getUser", "prendre_jeton"]);
+    expect(t.names()).toEqual(["prendre_jeton"]);
     expect(t.logs).toHaveLength(1);
+  });
+});
+
+describe("sans session valide", () => {
+  const REFUSED = { status: 401, headers: JSON_HEADERS, body: { error: "auth" } };
+  const bearing = (payload: string) => `Bearer ${segment({ alg: "ES256" })}.${payload}.signature`;
+
+  it.each([
+    ["rien", ""],
+    ["la clé publique d'aujourd'hui", "Bearer sb_publishable_abc"],
+    ["la clé publique d'avant, un jeton sans joueur", bearing(segment({ role: "anon" }))],
+    ["un jeton sans signature", `Bearer e30.${segment({ sub: "joueur-1" })}`],
+    ["un joueur vide", bearing(segment({ sub: "" }))],
+    ["un joueur démesuré", bearing(segment({ sub: "a".repeat(65) }))],
+    ["un joueur qui n'est pas un texte", bearing(segment({ sub: 12 }))],
+    ["une charge qui n'est pas un objet", bearing(segment("joueur-1"))],
+    ["une charge illisible", bearing("%%%")],
+    ["du texte qui n'est pas du JSON", bearing(toB64url(utf8("joueur-1")))],
+    ["un jeton démesuré", bearing(segment({ sub: "joueur-1", trop: "a".repeat(10_000) }))],
+  ])("%s : 401, sans appel ni à la base ni au service des comptes", async (_, authorization) => {
+    const t = setup();
+    expect(await t.send("etat", {}, authorization)).toEqual(REFUSED);
+    expect(t.names()).toEqual([]);
+    expect(t.reads.body).toBe(0);
+    expect(t.logs).toEqual([]);
+  });
+
+  it("une session fermée est refusée, puis limitée sans plus rien demander au service des comptes", async () => {
+    const t = setup();
+    const { max } = RATE_LIMITS.avis;
+    for (let i = 0; i < max; i += 1) expect(await t.post("avis", {}, "FERME")).toEqual(REFUSED);
+    for (let i = 0; i < 20; i += 1) expect(await t.post("avis", {}, "FERME")).toEqual(TOO_MANY);
+    expect(t.names().filter((name) => name === "getUser")).toHaveLength(max);
+    expect(t.reads.body).toBe(0);
+  });
+
+  it("une session fermée ne ferme la porte à personne d'autre", async () => {
+    const t = setup();
+    t.db.answer("lire_planches", () => []);
+    for (let i = 0; i < RATE_LIMITS.musee.max + 5; i += 1) await t.post("musee", {}, "FERME");
+    expect((await t.post("musee", {}, "JETON")).status).toBe(200);
+  });
+
+  it.each(["23503", "22P02"])(
+    "un compte qui n'existe plus (%s) : 401, ni panne au journal, ni appel au service des comptes",
+    async (code) => {
+      const t = setup();
+      t.db.fail("prendre_jeton", { code, message: "compte disparu" });
+      expect(await t.post("etat")).toEqual(REFUSED);
+      expect(t.names()).toEqual(["prendre_jeton"]);
+      expect(t.logs).toEqual([]);
+    },
+  );
+
+  it("un jeton qui dit un joueur et en prouve un autre : 401", async () => {
+    const t = setup();
+    const said = signedToken(ACCOUNTS, "AUTRE").replace("AUTRE", "JETON");
+    expect(await t.send("musee", {}, `Bearer ${said}`)).toEqual(REFUSED);
+    expect(t.names()).toEqual(["prendre_jeton", "getUser"]);
   });
 });

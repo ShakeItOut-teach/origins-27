@@ -42,7 +42,7 @@ describe("/stats", () => {
     const t = stats(false);
     const reply = await t.post("stats");
     expect(reply).toEqual({ status: 403, headers: JSON_HEADERS, body: { error: "gardien" } });
-    expect(t.names()).toEqual(["getUser", "prendre_jeton", "statistiques"]);
+    expect(t.names()).toEqual(["prendre_jeton", "getUser", "statistiques"]);
     expect(t.db.argsOf("statistiques")).toEqual([
       { p_joueur: "joueur-1", p_aujourdhui: "2027-01-04" },
     ]);
@@ -115,8 +115,8 @@ describe("/stats", () => {
       },
     });
     expect(t.names()).toEqual([
-      "getUser",
       "prendre_jeton",
+      "getUser",
       "statistiques",
       "saisons",
       "statistiques_gestes",

@@ -60,11 +60,11 @@ describe("la porte d'entrée : méthode et jeton", () => {
     expect(t.db.calls).toEqual([]);
   });
 
-  it("sans jeton : 401 { error: auth }, le jeton vide est quand même vérifié", async () => {
+  it("sans jeton : 401 { error: auth }, sans aucun appel", async () => {
     const t = setup();
     const reply = await t.post("etat", null, null);
     expect(reply).toEqual({ status: 401, headers: JSON_HEADERS, body: { error: "auth" } });
-    expect(t.db.calls).toEqual([{ kind: "auth", name: "getUser", args: "" }]);
+    expect(t.db.calls).toEqual([]);
   });
 
   it("un jeton refusé : 401 { error: auth } ; « Bearer » est retiré avant la vérification", async () => {
@@ -72,7 +72,10 @@ describe("la porte d'entrée : méthode et jeton", () => {
     const reply = await t.post("etat", null, "MAUVAIS");
     expect(reply.status).toBe(401);
     expect(reply.body).toEqual({ error: "auth" });
-    expect(t.db.calls).toEqual([{ kind: "auth", name: "getUser", args: "MAUVAIS" }]);
+    expect(t.db.calls).toEqual([
+      TOKEN("etat", "compte-inconnu"),
+      { kind: "auth", name: "getUser", args: "MAUVAIS" },
+    ]);
   });
 });
 
@@ -88,15 +91,15 @@ describe("/etat", () => {
       // Aucune saison finie : le Hall of Fame part vide, avec la foule (ADR 0111).
       state: { tier: 0, crowd: { hallOfFame: [] } },
     });
-    expect(t.db.calls[1]).toEqual(TOKEN("etat"));
+    expect(t.db.calls[0]).toEqual(TOKEN("etat"));
     expect(t.db.calls[2]).toEqual({
       kind: "from",
       name: "saisons",
       args: SEASON_QUERY("id, debut, graine"),
     });
     expect(t.names()).toEqual([
-      "getUser",
       "prendre_jeton",
+      "getUser",
       "saisons",
       "attaques_dues",
       "etats_joueur",
@@ -297,7 +300,7 @@ describe("la saison", () => {
       t.noSeason();
       const reply = await t.post(route);
       expect(reply).toEqual({ status: 403, headers: JSON_HEADERS, body: { status: "closed" } });
-      expect(t.names()).toEqual(["getUser", "prendre_jeton", "saisons"]);
+      expect(t.names()).toEqual(["prendre_jeton", "getUser", "saisons"]);
     }
   });
 
@@ -323,7 +326,7 @@ describe("la saison", () => {
     const t = setup();
     const reply = await t.post("ailleurs");
     expect(reply).toEqual({ status: 404, headers: JSON_HEADERS, body: { error: "path" } });
-    expect(t.names()).toEqual(["getUser"]);
+    expect(t.names()).toEqual([]);
     t.noSeason();
     expect((await t.post("ailleurs")).status).toBe(404);
   });
@@ -407,7 +410,7 @@ describe("/ordre", () => {
     const reply = await t.post("ordre", { n: 1 });
     expect(reply).toEqual({ status: 400, headers: JSON_HEADERS, body: { status: "invalid" } });
     expect(t.waiting).toHaveLength(0);
-    expect(t.names()).toEqual(["getUser", "prendre_jeton", "saisons"]);
+    expect(t.names()).toEqual(["prendre_jeton", "getUser", "saisons"]);
   });
 
   it("des renforts : l'attaque visée est cherchée dans la file, sa ligne est vérifiée", async () => {
@@ -492,7 +495,7 @@ describe("/musee", () => {
       headers: JSON_HEADERS,
       body: { plates: [{ season: 1, name: "Protomonas originis" }] },
     });
-    expect(t.names()).toEqual(["getUser", "prendre_jeton", "lire_planches"]);
+    expect(t.names()).toEqual(["prendre_jeton", "getUser", "lire_planches"]);
     expect(t.db.argsOf("lire_planches")).toEqual([{ p_joueur: "joueur-1" }]);
     t.db.answer("lire_planches", () => null);
     expect((await t.post("musee")).body).toEqual({ plates: [] });
@@ -664,8 +667,8 @@ describe("/reprendre", () => {
     const reply = await t.post("reprendre", { ancien: "ANCIEN" }, "COMPTE");
     expect(reply).toEqual({ status: 200, headers: JSON_HEADERS, body: { moved: true } });
     expect(t.db.calls).toEqual([
-      { kind: "auth", name: "getUser", args: "COMPTE" },
       TOKEN("reprendre", "compte-3"),
+      { kind: "auth", name: "getUser", args: "COMPTE" },
       { kind: "auth", name: "getUser", args: "ANCIEN" },
       {
         kind: "rpc",
@@ -746,8 +749,8 @@ describe("/supprimer", () => {
     const reply = await t.post("supprimer", { confirm: true });
     expect(reply).toEqual({ status: 200, headers: JSON_HEADERS, body: { deleted: true } });
     expect(t.db.calls).toEqual([
-      { kind: "auth", name: "getUser", args: "JETON" },
       TOKEN("supprimer"),
+      { kind: "auth", name: "getUser", args: "JETON" },
       { kind: "auth", name: "deleteUser", args: "joueur-1" },
     ]);
   });

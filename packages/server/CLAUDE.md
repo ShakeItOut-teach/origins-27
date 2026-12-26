@@ -25,7 +25,9 @@ Le serveur fait foi. Il reçoit des ordres, appelle `core`, écrit en base.
   `/supprimer`, `/musee`), `stats.ts`, `play.ts` (`/etat`, `/ordre` et les travaux d'après la
   réponse), `http.ts` (CORS, codes).
 - `rate.ts` (`takeToken`) : la limite de débit de chaque chemin (règle B-08), prise dans la base
-  (`prendre_jeton`) avant tout autre travail, avec les chiffres de `data` (`RATE_LIMITS`). La
+  (`prendre_jeton`) avant tout autre travail, avec les chiffres de `data` (`RATE_LIMITS`), avant même de vérifier la session :
+  `token.ts` (`claimedPlayer`) lit qui le jeton dit être, sans le croire, puis `getUser` doit rendre le même joueur (ADR 0214). Un
+  refus est compté par jour et par chemin dans `usage_refus`. La
   table des chemins du routeur a les mêmes clés que `SERVER_ROUTES` : un chemin sans limite ne
   se compile pas, et `limits.test.ts` les essaie tous.
 - `freeze.ts` : la clôture de la saison (R-139) — après la fermeture, chaque visite (`/etat`) et
@@ -95,6 +97,8 @@ Le serveur fait foi. Il reçoit des ordres, appelle `core`, écrit en base.
   le palier de l'élément `friends`, la page est vide, `{ finir }` et `{ vues }` répondent comme d'habitude mais ne changent rien ;
   `{ regarder }` reste ouvert à tous. `{ compris }` ferme la fenêtre de l'ami pillé (`friendRaids.ts`), au même palier. D'un ami, une liste fermée : la place seulement dans le même océan, la zone seulement si la carte est ouverte à qui regarde. La purge des nouvelles
   (`purger_nouvelles_ami`) suit celle des sanctions.
+- `visitors.ts` : la purge des visiteurs qui n'ont jamais joué (`purger_visiteurs`, 30 jours, ADR 0214), après celle des nouvelles. Tout
+  compte vers lequel une ligne pointe reste : une table nouvelle qui nomme un joueur a donc une clé vers `auth.users`, et son index.
 - `friendRaids.ts` : le pillage à sens unique entre amis (ADR 0211) — `friendRaidWarning` lit `avertissements_ami` à chaque visite dès le palier des
   amis, et `/etat` rend `friendRaids` (`raiding` : les places des amis à ne plus piller ; `raidedBy` : qui vous pille), absent s'il n'y a rien ; une
   panne va au journal et rend `friendRaids: null` (la base n'a pas répondu, l'appareil garde ce qu'il savait), la visite répond. `closeRaidWarning` (`voir_avertissement_ami`) note que la fenêtre est fermée, et la compte (`FRIEND_RAIDED_GESTURE`).
