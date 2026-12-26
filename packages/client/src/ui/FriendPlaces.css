@@ -12,6 +12,10 @@
   line-height: 1;
 }
 
+.legend .friends-rule {
+  margin: 0 0 var(--space-3);
+}
+
 .friend-places {
   display: grid;
   grid-template-columns: repeat(5, 1fr);

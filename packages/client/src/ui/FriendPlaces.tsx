@@ -165,7 +165,11 @@ export function FriendPlaces(props: Props) {
       <IconLegend
         {...{ legend, entries }}
         label={translate(lang, "legend.title")}
-        lead={<p>{friendsText(lang, "friends.help.chest", { n: harvestsToCount() })}</p>}
+        lead={
+          <p className="friends-rule">
+            {friendsText(lang, "friends.help.chest", { n: harvestsToCount() })}
+          </p>
+        }
       >
         <p>{friendsText(lang, "friends.help.season", { n: FRIENDS.paidPerSeason })}</p>
         {HELP_LINES.map((line) => (
