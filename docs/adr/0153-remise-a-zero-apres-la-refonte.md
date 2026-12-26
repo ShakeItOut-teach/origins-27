@@ -177,8 +177,15 @@ sauvegarde sont retirées à la bascule »), qui ne l'avait jamais été.
 
 ## Ce qui reste (19 tables, et tout `auth`)
 
-La prochaine remise à zéro, un autre bloc, devra appeler `compter_tous_les_amis` après ses verrous et avant d'effacer
-`etats_joueur` (ADR 0209, point 10) : sinon, un ami arrivé au palier 4 et pas encore compté serait perdu.
+La prochaine remise à zéro, un autre bloc, devra compter les amis en attente (ADR 0209, « Ce qui efface les parties
+aujourd'hui ») : sinon, un ami arrivé au palier 4 et pas encore compté serait perdu. Dans sa transaction, elle devra :
+
+1. verrouiller aussi `codes_ami`, en mode `exclusive`, après `places` et juste avant `etats_joueur` ;
+2. après ses verrous et avant d'effacer `etats_joueur`, appeler `compter_amis` pour chaque inviteur qui a une
+   invitation en attente, avec les chiffres de `data` et la saison qui finit, sans borne (écart à B-12, dit dans
+   l'ADR 0209) ;
+3. écrire chaque réponse par `noter_gestes` : `friendCounted`, `friendSameAddress`, `friendTenth`,
+   `friendThirtieth`.
 
 Depuis le 25/12/2026 (ADR 0194, point 10), le bloc garde aussi `codes_ami`, `invitations` et `amities`, et
 `nouvelles_ami` (ADR 0199, point 11).
@@ -214,7 +221,9 @@ le donne de toute façon. Les fichiers SQL du brouillon n'ont ni déclencheur ni
     `attaques_prevenir` ;
   - `noter_attaque` prend `places` et `vitrines`, puis `attaques`, puis `saisons` par le
     contrôle de clé ;
-  - `transferer` prend `etats_joueur`, puis `places` et `fins_de_saison` ;
+  - `transferer` et `reprendre_partie` prennent `auth.users`, puis `etats_joueur`, puis `ordres`, `places`,
+    `fins_de_saison` et `planches`, puis `codes_ami` (ADR 0209) ;
+  - `enregistrer_coffres_ami` prend `etats_joueur`, puis `codes_ami` (ADR 0205) ;
   - la première écriture d'une partie (`enregistrer` insère dans `etats_joueur`, puis sa clé
     vers `saisons`, déjà verrouillée par le bloc, la fait attendre) peut se bloquer avec le bloc,
     qui attend `etats_joueur` ;

@@ -85,6 +85,6 @@ le montre avant la branche 8 (`amis-page`).
 1. **`amis-serveur`** (fait, ADR 0199) : donner un code, `/amis` (lire, regarder, finir, vues), les nouvelles et leur purge ; les noms des six totaux d'arrivée
    à l'écran du gardien.
 2. **`amis-coffres`** (fait, ADR 0205) : compter au palier 4, 300 invitations en attente, trente payés, le bonus du dixième, `takeFriendChests`.
-3. **`amis-comptes`** (fait, ADR 0209) : `transferer` (amis, code et invitations suivent le compte), de quoi compter avant une remise à zéro. **Avant la
+3. **`amis-comptes`** (fait, ADR 0209) : `transferer` (amis, code et invitations suivent le compte), et la consigne pour compter avant une remise à zéro. **Avant la
    branche 8 (`amis-page`), qui montre le lien** : sans elle, un visiteur invité qui se connecte à un compte perdait son ami. La partie passée à un compte ancien garde
    son coffre et sa place, même d'invité ; seule l'invitation s'efface (conception, 9.1). **Choix de Claude, à confirmer.**

@@ -95,8 +95,8 @@ B-13, B-18, B-23 (l'ordre attend son écran), B-24, B-29, C-16, C-17.
 **Un site resté ouvert** ne connaît ni l'ordre ni les nouveaux champs de la page : rien ne change pour lui. **Un serveur d'avant** sur la base
 d'après marche : aucune fonction qu'il appelle n'a changé de signature.
 
-**Coût** (B-12 à B-14) : un appel de plus par visite à partir du palier 4, qui lit au plus 300 invitations par leur index et le palier de
-leur partie par sa clé, une par une et sans jointure ; quand la visite porte une marque d'adresse, le compte attend son écriture. À la
+**Coût** (B-12 à B-14) : un appel de plus par visite à partir du palier 4, qui lit au plus 300 invitations (environ 600 après la réunion de deux
+comptes, jusqu'à la naissance suivante, ADR 0209) par leur index et le palier de leur partie par sa clé, une par une et sans jointure ; quand la visite porte une marque d'adresse, le compte attend son écriture. À la
 visite où un ami est compté, et seulement là, la mesure « même adresse » lit les marques de qui invite une fois, puis celles de chaque ami
 compté, toutes par leur clé, jamais toutes les visites d'une adresse partagée. Une naissance par lien compte les invitations en attente par
 le même index ; au-delà de 300, elle lit la partie de celle qui va s'effacer, et les 300 seulement si celle-là est arrivée au palier 4. Les
@@ -107,8 +107,8 @@ contrôle des dates refuserait ensuite `000005`. Les deux partent ensemble avec 
 
 ## Ce qui reste
 
-- **6 c, `amis-comptes`** (fait, ADR 0209) : les coffres d'ami suivent le visiteur qui se connecte à un compte ; `compter_tous_les_amis` compte tout le
-  monde avant une remise à zéro. Depuis, `compter_amis` donne aussi le bonus que deux comptes réunis ont atteint, sans attendre un ami de plus.
+- **6 c, `amis-comptes`** (fait, ADR 0209) : les coffres d'ami suivent le visiteur qui se connecte à un compte ; l'ADR 0209 dit comment la prochaine
+  remise à zéro devra compter tout le monde. Depuis, `compter_amis` donne aussi le bonus que deux comptes réunis ont atteint, sans attendre un ami de plus.
 - **R-22, la limite de création de comptes par adresse (B-08), n'est pas construite.** Elle est à faire avant la branche 8 (ADR 0186, conception,
   partie 8). D'ici là, `/amis` donne déjà un code à un joueur du palier 4 qui appelle le serveur à la main ; un faux ami compté le reste, avec au
   plus 40 coffres la première saison, dus à l'ouverture de l'ordre. **Avant la branche 8, regarder `friendCounted` et `friendSameAddress`** à

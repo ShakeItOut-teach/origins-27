@@ -2476,9 +2476,11 @@ ADR 0054, 0055, 0057 et 0058).
 - **Fichiers :** migration (`transferer`), `supabase/tests/acces.sql`
 - **Constat :** `transferer` ne déplaçait que l'état et les ordres (`mig/20261123000003`:35-38).
 - **Terminé quand :** tout ce qui est au joueur suit sa partie. Aujourd'hui seuls
-  `etats_joueur`, `ordres`, `places`, `fins_de_saison` et `planches` (ADR 0187) suivent ; restent
+  `etats_joueur`, `ordres`, `places`, `fins_de_saison`, `planches` (ADR 0187), `codes_ami`,
+  `invitations`, `amities`, `nouvelles_ami`, `marques_adresse` et `sanctions` (ADR 0209) suivent ; restent
   sur l'ancien compte `sauvegardes`, `presences`, `arrivees`, `avis`, `vitrines`, `attaques`,
-  `renforts`, `espionnages`, `votes_chef`, `messages_alliance`, `signalements_messages` et `debits`. Pour
+  `renforts`, `espionnages`, `votes_chef`, `messages_alliance`, `signalements_messages`, `debits` et
+  `signalements_comptes`, qui suit en même temps que `attaques`, jamais avant. Pour
   chaque table : elle suit, ou la raison pour laquelle elle ne suit pas est écrite. Puis, dans
   la même opération, l'ancien compte de visiteur est effacé seulement si plus aucune ligne ne
   lui est rattachée (ADR 0024) ; sinon il reste. Test SQL qui compare table par table, avant
