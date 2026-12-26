@@ -84,25 +84,23 @@ export const APEX_ORGANELLES: readonly OrganelleId[] = ORGANELLE_IDS.filter(
  */
 export function apexNeeds(state: PlayerState): OrganelleNeed[] {
   const level = RULES.allBuildingsLevel;
-  const low = APEX_ORGANELLES.filter((id) => state.organelles[id] < level);
-  const open = low.filter((id) => !awaitsRank(state, id));
-  return (open.length > 0 ? open : low)
+  return APEX_ORGANELLES.filter((id) => state.organelles[id] < level && !awaitsRank(state, id))
     .sort((one, other) => state.organelles[one] - state.organelles[other])
     .map((organelle) => ({ organelle, level }));
 }
 
 /** Ce qui empêche de sortir des eaux, dans l'ordre : palier, sortie en cours, zone, organites. */
-function apexBlock(state: PlayerState, missing: readonly OrganelleNeed[]): ApexOffer["blocked"] {
+function apexBlock(state: PlayerState): ApexOffer["blocked"] {
   if (state.tier < RULES.tier) return "locked";
   if (state.apex !== null) return "busy";
   if (state.zone < ZONE_COUNT - 1) return "zoneClosed";
-  return missing.length > 0 ? "needsOrganelle" : null;
+  const low = APEX_ORGANELLES.some((id) => state.organelles[id] < RULES.allBuildingsLevel);
+  return low ? "needsOrganelle" : null;
 }
 
 /** Ce qu'il faut pour sortir des eaux. */
 export function apexOffer(state: PlayerState): ApexOffer {
-  const needs = apexNeeds(state);
-  const blocked = apexBlock(state, needs);
+  const blocked = apexBlock(state);
   return {
     cost: {
       sugar: RULES.cost.sugar * MICRO,
@@ -111,7 +109,7 @@ export function apexOffer(state: PlayerState): ApexOffer {
     },
     durationMs: RULES.hours * HOUR_MS,
     blocked,
-    missing: blocked === "needsOrganelle" ? needs : [],
+    missing: blocked === "needsOrganelle" ? apexNeeds(state) : [],
   };
 }
 

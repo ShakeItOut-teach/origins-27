@@ -11,6 +11,7 @@ import { describe, expect, it } from "vitest";
 import {
   APEX_ORGANELLES,
   MICRO,
+  ZONE_COUNT,
   advance,
   aliveParty,
   apexNeeds,
@@ -94,7 +95,22 @@ describe("le Spliceosome s'ouvre après la première recherche (ADR 0197)", () =
     const levels = Object.fromEntries(APEX_ORGANELLES.map((id) => [id, 20]));
     const almost = { ...state, organelles: { ...state.organelles, ...levels, spliceosome: 19 } };
     expect(apexNeeds(almost)).toEqual([{ organelle: "spliceosome", level: 20 }]);
-    expect(apexNeeds({ ...almost, troopRank: 1 })).toHaveLength(1);
+  });
+
+  it("sans la première recherche, la sortie des eaux le refuse encore sans le nommer (F-03)", () => {
+    const levels = Object.fromEntries(APEX_ORGANELLES.map((id) => [id, 20]));
+    const { apex } = BALANCE;
+    const state = splicer({}, { tier: apex.tier, zone: ZONE_COUNT - 1, troopRank: 1 });
+    const almost = { ...state, organelles: { ...state.organelles, ...levels, spliceosome: 0 } };
+    expect(apexNeeds(almost)).toEqual([]);
+    expect(applyOrder(almost, { type: "leaveWater" }, almost.now)).toEqual({
+      ok: false,
+      error: "needsOrganelle",
+      missing: [],
+    });
+    expect(apexNeeds({ ...almost, troopRank: 2 })).toEqual([
+      { organelle: "spliceosome", level: apex.allBuildingsLevel },
+    ]);
   });
 });
 

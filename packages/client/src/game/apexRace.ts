@@ -21,12 +21,12 @@ export interface ApexPath {
 
 /** Où en est le joueur sur le chemin de l'APEX, même quand la zone le retient encore. */
 export function apexPath(state: PlayerState): ApexPath {
-  const missing = apexNeeds(state);
+  const level = BALANCE.apex.allBuildingsLevel;
   return {
-    done: APEX_ORGANELLES.length - missing.length,
+    done: APEX_ORGANELLES.filter((id) => state.organelles[id] >= level).length,
     total: APEX_ORGANELLES.length,
-    level: BALANCE.apex.allBuildingsLevel,
-    missing,
+    level,
+    missing: apexNeeds(state),
   };
 }
 
