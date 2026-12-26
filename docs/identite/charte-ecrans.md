@@ -80,7 +80,8 @@ le haut ou le bas fait défiler la page. À côté, le même nombre se tape (`ui
 va au plus grand (`ui/DonationSlider.tsx`, les dons, ADR 0203).
 
 **L'envoi d'un groupe** (`ui/SendSheet.tsx`, `ui/SendDock.tsx`, ADR 0174) : la même fiche pour une
-proie, un rival ou un renfort. En tête, l'image, le nom et une ligne de chiffres ; puis « Tout »,
+proie, un rival ou un renfort. En tête, l'image, le nom et une ligne de chiffres (chez un rival,
+le temps et l'énergie seulement si l'on peut l'attaquer, ADR 0220) ; puis « Tout »,
 « 1/3 » et « Juste assez », celui du groupe montré au filet et au texte à l'accent sur le fond levé ;
 puis une ligne par cellule fille, éteinte à zéro, qui défile. En bas, fixe : le verdict, la jauge et
 le bouton principal, qui dit combien partent. Empêché, la raison en corail prend la place du verdict,

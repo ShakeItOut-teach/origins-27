@@ -4,13 +4,17 @@ import { BALANCE } from "@o27/data";
 import type { TextKey } from "@o27/data";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { allied, neighbour, withHuman } from "../game/neighbours.fixture";
 import { noProbeText } from "../game/sendText";
 import { PREYS, at, sent } from "../game/sorties.fixture";
 import { translate } from "../game/text";
 import { readSheet } from "../game/tokenSheet.fixture";
+import { heldLegend } from "./legend.fixture";
 import { RivalSheet } from "./RivalSheet";
+
+const legend = vi.hoisted(() => ({ open: false }));
+vi.mock("../game/useLegend", () => ({ useLegend: () => heldLegend(legend.open) }));
 
 const HOUR = 3_600_000;
 const base = allied();
@@ -142,5 +146,58 @@ describe("ce qui empêche d'attaquer ne vaut que pour « Attaquer »", () => {
     const css = readSheet("../ui/SendSheet.css");
     expect(/\.send-actions \{([^}]*)\}/.exec(css)?.[1]).toContain("align-items: end");
     expect(css).toMatch(/\.send-side,\s*\.send-actions \.send-spy:only-child \{\s*flex: 1;/);
+  });
+});
+
+describe("ce que l'en-tête d'un rival montre (charte : une ligne de chiffres)", () => {
+  afterEach(() => {
+    legend.open = false;
+  });
+
+  const NAMES = {
+    guard: "label.guard",
+    trip: "cut.sort.trip",
+    energy: "label.energy",
+    probes: "label.probes",
+  } as const satisfies Record<string, TextKey>;
+
+  function headOf(state: PlayerState, target: Rival, lang: "fr" | "en"): string[] {
+    const head = /<header[^>]*>([^]*?)<\/header>/.exec(sheet(state, target, lang))?.[1] ?? "";
+    const spoken = [...head.matchAll(/ aria-label="([^"]*)"/g)].map((found) => found[1] ?? "");
+    return Object.entries(NAMES).flatMap(([id, key]) =>
+      spoken.some((label) => label.startsWith(translate(lang, key))) ? [id] : [],
+    );
+  }
+
+  function legendIds(state: PlayerState, target: Rival): string[] {
+    legend.open = true;
+    return [...sheet(state, target).matchAll(/data-legend="([^"]*)"/g)].map(
+      (found) => found[1] ?? "",
+    );
+  }
+
+  it("attaque empêchée : l'en-tête ne garde que la garde et les sondes", () => {
+    for (const lang of ["fr", "en"] as const)
+      for (const [name, state, target] of CASES)
+        expect([name, ...headOf(state, target, lang)]).toEqual([
+          name,
+          ...(target.human ? [] : ["guard"]),
+          "probes",
+        ]);
+  });
+
+  it("attaque empêchée : le « ? » ne nomme ni le trajet ni l'énergie", () => {
+    for (const [, state, target] of CASES) {
+      const ids = legendIds(state, target);
+      expect(ids).toContain("spy");
+      expect(ids).not.toContain("time");
+      expect(ids).not.toContain("energy");
+    }
+  });
+
+  it("attaque possible : le trajet et l'énergie sont dans l'en-tête et dans le « ? »", () => {
+    for (const lang of ["fr", "en"] as const)
+      expect(headOf(ready, rival, lang)).toEqual(["trip", "energy", "probes"]);
+    expect(legendIds(ready, rival)).toEqual(expect.arrayContaining(["time", "energy"]));
   });
 });

@@ -10,7 +10,8 @@ chantier.
 Remplacé en partie par l'ADR 0208 (26/12/2026) : la ligne du héros (point 5) devient une rangée de
 médaillons à toucher, de 40 px au lieu de 36 (point 9).
 Changé en partie par l'ADR 0220 (26/12/2026) : ce qui empêche d'envoyer se lit au-dessus du bouton
-d'envoi, dans sa seule colonne, plus au-dessus d'« Espionner » (point 6).
+d'envoi, dans sa seule colonne, plus au-dessus d'« Espionner » (point 6) ; en tête d'un rival, le temps et
+l'énergie ne se lisent que si l'on peut attaquer.
 
 ## Contexte
 
