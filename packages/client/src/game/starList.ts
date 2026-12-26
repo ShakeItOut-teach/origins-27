@@ -3,12 +3,15 @@ import type { PlayerState, StarCost } from "@o27/core";
 import { starUpRefusal } from "@o27/core/hero-page";
 import { HERO_IDS, HERO_SLOTS } from "@o27/data";
 import type { HeroId } from "@o27/data";
+import { legendOf, line } from "./facts";
+import type { LegendEntry } from "./facts";
 import { starGauges } from "./heroGrowthFacts";
 import type { GaugeFact } from "./heroGrowthFacts";
 import { amberFact, cellsFact } from "./heroPurse";
 import { heroName } from "./heroView";
 import { fillText, formatCount, formatShortCount, pluralForm, translate } from "./text";
 import type { Lang } from "./text";
+import { purseShown } from "./starPurse";
 import { isVisible } from "./unlock";
 
 export interface NearStar {
@@ -74,6 +77,18 @@ export function purseFace(state: PlayerState, lang: Lang): PurseFace {
     stars,
     near: null,
   };
+}
+
+export function purseLegend(state: PlayerState, lang: Lang): LegendEntry[] {
+  if (!purseShown(state)) return [];
+  const { stars, near } = purseFace(state, lang);
+  const signs = legendOf(lang, [line("amber"), ...(stars > 0 ? [line("star")] : [])]);
+  const cells = near?.cells ?? null;
+  if (cells === null) return signs;
+  const max = fillText(translate(lang, "counter.of"), { n: formatCount(cells.max, lang) });
+  const mark = `${formatCount(cells.now, lang)}${max}`;
+  const text = translate(lang, "legend.heroCells");
+  return [...signs, { id: "purse-cells", icon: null, mark, look: "legend-count", text }];
 }
 
 export function starRows(state: PlayerState, lang: Lang): readonly StarRow[] {

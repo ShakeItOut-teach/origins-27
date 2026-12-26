@@ -85,6 +85,12 @@
   line-height: 1;
 }
 
+.legend-count {
+  color: var(--text);
+  font: 500 var(--font-size-1) / 1 var(--font-number);
+  white-space: nowrap;
+}
+
 .legend p {
   margin: var(--space-3) 0 0;
 }

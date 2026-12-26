@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { chapterNameKey } from "@o27/data";
+import type { PlayerState } from "@o27/core";
 import type { Faq, FaqId, TextKey, TutorialId } from "@o27/data";
 import { faqGesture, headerShowsPower, helpChapters, helpFaqs } from "../game/help";
 import type { HelpChapter } from "../game/help";
@@ -8,6 +9,7 @@ import { tutorialText } from "../game/tutorial";
 import type { TutorialMemory } from "../game/tutorial";
 import { chapterNumeral } from "../game/roman";
 import { legendOf, line } from "../game/facts";
+import { purseLegend } from "../game/starList";
 import { fillText } from "../game/text";
 import type { Lang } from "../game/text";
 import { isVisible } from "../game/unlock";
@@ -103,6 +105,7 @@ export function HelpSheet(props: {
   readonly t: Translate;
   readonly lang: Lang;
   readonly tier: number;
+  readonly state: PlayerState;
   readonly memory: TutorialMemory;
   readonly onStart: (id: TutorialId) => void;
   readonly onLexicon: () => void;
@@ -122,17 +125,17 @@ export function HelpSheet(props: {
       <ScreenLegend
         lang={props.lang}
         gesture="legendHeader"
-        entries={() =>
-          legendOf(props.lang, [
+        entries={() => [
+          ...legendOf(props.lang, [
             line("day"),
             line("sugar"),
             ...(isVisible("bricksCounter", props.tier) ? [line("bricks")] : []),
             ...(isVisible("hunt", props.tier) ? [line("proteins")] : []),
             ...(isVisible("energy", props.tier) ? [line("energy")] : []),
             ...(isVisible("ranking", props.tier) && headerShowsPower() ? [line("power")] : []),
-            ...(isVisible("heroGrowth", props.tier) ? [line("amber"), line("star")] : []),
-          ])
-        }
+          ]),
+          ...purseLegend(props.state, props.lang),
+        ]}
         testId="header-legend"
       />
       <h3 className="help-heading">{t("help.faq")}</h3>
