@@ -33,6 +33,7 @@ import {
 import type { Visits } from "./returnNews";
 import { createRetry } from "./retry";
 import type { VisitKind } from "./retry";
+import { AccountsFullError, SessionLostError } from "./session";
 import { subscriber } from "./subscriber";
 
 export const SAVE_KEY = "o27.partie-locale.v1";
@@ -75,6 +76,7 @@ export interface GameStore {
   readonly back: () => void;
   /** Faux tant qu'on attend le premier état du serveur pour un joueur sans partie connue. */
   readonly isReady: () => boolean;
+  readonly isSilent: () => boolean;
   /** La sanction que le joueur n'a pas encore vue, jointe à la dernière visite (R-142d). */
   readonly getSanction: () => SanctionNoticeRead | null;
   readonly getRaiding: () => readonly number[];
@@ -131,6 +133,7 @@ interface Heard {
   visits: Visits;
   takes: number;
   taking: FriendTaking;
+  silent: boolean;
   readonly closed: number[];
 }
 
@@ -138,6 +141,7 @@ const nothingHeard = (seenAt: number | null): Heard => ({
   visits: { ...NO_VISIT, seenAt },
   takes: 0,
   taking: "none",
+  silent: false,
   closed: [],
 });
 
@@ -189,6 +193,7 @@ function visitReaders(
   | "closeRaider"
   | "getFreshSince"
   | "awaitsFirstVisit"
+  | "isSilent"
   | "dismissAbsence"
   | "getFriendChests"
   | "takeFriendChests"
@@ -205,6 +210,7 @@ function visitReaders(
     getSanction: () => heard.visits.sanction,
     getFreshSince: () => heard.visits.freshSince,
     awaitsFirstVisit: () => awaitsFirstVisit(heard.visits),
+    isSilent: () => heard.silent,
     dismissAbsence() {
       write(absenceSeen(heard.visits));
     },
@@ -248,7 +254,13 @@ function visitAsked(
     const current = takes === heard.takes && heard.taking === "none";
     const told = current ? reply : { ...reply, friendChests: 0 };
     heard.visits = heardVisit(heard.visits, told, tell, heard.closed.slice(before));
+    heard.silent = false;
   };
+}
+
+function visitFailed(heard: Heard, error: unknown): void {
+  heard.visits = visitMissed(heard.visits);
+  heard.silent = !(error instanceof AccountsFullError || error instanceof SessionLostError);
 }
 
 const duelsAwaited = (state: PlayerState): number =>
@@ -377,7 +389,7 @@ export function createStore(deps: StoreDeps): GameStore {
         notify();
       },
       (error: unknown) => {
-        heard.visits = visitMissed(heard.visits);
+        visitFailed(heard, error);
         notify();
         retry.after(error, visit, kind);
       },

@@ -9,12 +9,12 @@ interface Props {
   readonly lang: Lang;
   /** À la place d'une seule vue plutôt que de toute la page. */
   readonly inline?: boolean;
-  readonly reason?: "crash" | "outdated" | "crowded";
+  readonly reason?: "crash" | "outdated" | "crowded" | "silent";
 }
 
 export function CrashScreen({ lang, inline = false, reason = "crash" }: Props) {
   const t = (key: TextKey): string => translate(lang, key);
-  const waits = reason === "crowded";
+  const waits = reason === "crowded" || reason === "silent";
   const titleId = useId();
   const reload = useRef<HTMLButtonElement>(null);
   useEffect(() => {

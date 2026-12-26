@@ -42,6 +42,7 @@ export function SeasonGate(props: Props) {
   const { store } = game;
   const state = useSyncExternalStore(store.subscribe, store.getState);
   const crowded = useSyncExternalStore(entry.subscribe, entry.crowded);
+  const silent = useSyncExternalStore(store.subscribe, store.isSilent);
   useEffect(() => store.start(), [store]);
   useEffect(() => {
     const stops = [preload(accountSheet), preload(profileTab), preload(settingsTab)];
@@ -49,7 +50,8 @@ export function SeasonGate(props: Props) {
       for (const stop of stops) stop();
     };
   }, []);
-  if (crowded && !store.isReady()) return <CrashScreen lang={game.lang} reason="crowded" />;
+  if ((crowded || silent) && !store.isReady())
+    return <CrashScreen lang={game.lang} reason={crowded ? "crowded" : "silent"} />;
   return store.isReady() && seasonClosed(state) ? (
     <Closed {...game} clock={clock} state={state} />
   ) : (

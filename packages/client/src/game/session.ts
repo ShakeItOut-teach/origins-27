@@ -178,6 +178,7 @@ function reread(tab: Tab): Session | null {
   const stored = loadSession(tab.deps.storage, SESSION_KEY);
   if (stored === null) return null;
   tab.session = stored;
+  setCrowded(tab, false);
   if (stored.refresh !== tab.lostRefresh) setLost(tab, null);
   return stored;
 }

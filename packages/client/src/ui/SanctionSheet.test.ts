@@ -121,11 +121,11 @@ describe("la fenêtre d'une sanction est la fiche du dessus", () => {
     expect(above).toEqual([]);
   });
 
-  it("l'attente d'un compte (ADR 0218) reste sous les fiches de la racine", () => {
-    const html = renderToStaticMarkup(
-      createElement(CrashScreen, { lang: "fr", reason: "crowded" }),
-    );
-    expect(html).toContain('class="crash crash-wait"');
+  it("l'attente d'un compte ou du jeu (ADR 0218) reste sous les fiches de la racine", () => {
+    for (const reason of ["crowded", "silent"] as const) {
+      const html = renderToStaticMarkup(createElement(CrashScreen, { lang: "fr", reason }));
+      expect(html).toContain('class="crash crash-wait"');
+    }
     expect(read("ui/CrashScreen.css")).toMatch(/\.crash\.crash-wait \{\s*z-index: auto;\s*\}/);
   });
 

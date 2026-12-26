@@ -1,4 +1,4 @@
-import { AccountsFullError } from "./session";
+import { AccountsFullError, SESSION_KEY } from "./session";
 
 export const RETRY_MS = 3_000;
 export const ACCOUNT_RETRY_MS = 15_000;
@@ -50,14 +50,19 @@ export function createRetry(
       const cancel = (): void => {
         clearTimeout(timer);
         page?.removeEventListener("online", go);
+        page?.removeEventListener("storage", stored);
         waits.delete(kind);
       };
       const go = (): void => {
         cancel();
         run(kind, true);
       };
+      const stored = (event: Event): void => {
+        if ((event as StorageEvent).key === SESSION_KEY) go();
+      };
       const timer = setTimeout(go, alone ? ACCOUNT_RETRY_MS : RETRY_MS);
       page?.addEventListener("online", go);
+      page?.addEventListener("storage", stored);
       waits.set(kind, cancel);
     },
     stop,

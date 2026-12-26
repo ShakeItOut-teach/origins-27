@@ -26,9 +26,8 @@ function shelf(initial: Record<string, string> = {}) {
   };
 }
 
-function visitor(first: Answer, initial: Record<string, string> = {}) {
-  const storage = shelf(initial);
-  const line = { answer: first, visits: true, state };
+function visitor(first: Answer, initial: Record<string, string> = {}, storage = shelf(initial)) {
+  const line = { answer: first, visits: true, mute: false, lost: false, state };
   const signups: number[] = [];
   const bodies: unknown[] = [];
   const reply = (path: string): Response => {
@@ -48,7 +47,10 @@ function visitor(first: Answer, initial: Record<string, string> = {}) {
   };
   const fetchLike = ((path: string, init: RequestInit) => {
     if (path.includes("/etat")) bodies.push(JSON.parse(init.body as string));
-    return Promise.resolve(reply(path));
+    if (line.lost) return Promise.resolve(new Response("{}", { status: 401 }));
+    return line.mute && path.includes("/etat")
+      ? new Promise<Response>(() => undefined)
+      : Promise.resolve(reply(path));
   }) as typeof fetch;
   const api = createApi({
     ...{ url: "https://serveur.test", key: "k", fetch: fetchLike, storage },
@@ -127,6 +129,32 @@ describe("trop de comptes créés sur cette connexion (ADR 0214, 0218)", () => {
     await vi.advanceTimersByTimeAsync(ACCOUNT_RETRY_MS);
     expect(t.store.isReady()).toBe(false);
     expect(t.api.session.crowded()).toBe(false);
+    expect(t.store.isSilent()).toBe(true);
+    t.line.visits = true;
+    await vi.advanceTimersByTimeAsync(RETRY_MS);
+    expect(t.store.isReady()).toBe(true);
+    expect(t.store.isSilent()).toBe(false);
+  });
+
+  it("le compte créé, sa première visite en route ne passe pas pour une panne", async () => {
+    const t = visitor("full");
+    stop = t.store.start();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(t.store.isSilent()).toBe(false);
+    Object.assign(t.line, { answer: "open", mute: true });
+    await vi.advanceTimersByTimeAsync(ACCOUNT_RETRY_MS);
+    expect(t.bodies).toHaveLength(1);
+    expect(t.api.session.crowded()).toBe(false);
+    expect(t.store.isSilent()).toBe(false);
+  });
+
+  it("une session perdue ne passe pas pour une panne : sa fiche parle", async () => {
+    const t = visitor("open", PLAYER);
+    t.line.lost = true;
+    stop = t.store.start();
+    await vi.advanceTimersByTimeAsync(RETRY_MS);
+    expect(t.api.session.lost()).toBe(true);
+    expect(t.store.isSilent()).toBe(false);
   });
 
   it("aller et revenir redemande tout de suite, sans multiplier les essais suivants", async () => {
@@ -218,6 +246,26 @@ describe("trop de comptes créés sur cette connexion (ADR 0214, 0218)", () => {
     t.page.dispatchEvent(new Event("online"));
     await vi.advanceTimersByTimeAsync(ACCOUNT_RETRY_MS);
     expect(t.signups).toHaveLength(4);
+  });
+
+  it("un autre onglet a obtenu le compte : ce refus ne se dit plus, même si le jeu est en panne", async () => {
+    const first = visitor("full");
+    const second = visitor("full", {}, first.storage);
+    const stops = [first.store.start(), second.store.start()];
+    stop = () => {
+      for (const each of stops) each();
+    };
+    await vi.advanceTimersByTimeAsync(1_000);
+    Object.assign(first.line, { answer: "open", visits: false });
+    second.line.visits = false;
+    first.store.back();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(second.api.session.crowded()).toBe(true);
+    second.page.dispatchEvent(Object.assign(new Event("storage"), { key: SESSION_KEY }));
+    await vi.advanceTimersByTimeAsync(0);
+    expect(second.api.session.crowded()).toBe(false);
+    expect(second.store.isSilent()).toBe(true);
+    expect(second.signups).toEqual([0]);
   });
 
   it("après cette attente, le suivi des combats du serveur marche comme avant", async () => {
