@@ -100,7 +100,7 @@ gradué autour (§ 2). Elle respire, ses cils ondulent ; touchée, elle récolte
 
 **La lame elle-même** (ADR 0151) : une eau sombre (`--slide-water`), la nuit de la charte teintée
 de mer, un peu plus claire au milieu ; le propriétaire l'a préférée à la lame claire, et a écarté
-le quadrillage (« le quadrillage n'est qu'une surcouche du fond pas fofolle »). Ni verre, ni
+le quadrillage. Ni verre, ni
 biseau, ni grille, ni cadre : l'eau est toute la page de la Cellule, d'un bord à l'autre (propriétaire,
 24/12/2026, ADR 0179). Le fond choisi par le joueur est une coloration de
 laboratoire posée sur l'eau (`--slide-gram`, `--slide-methylene`, `--slide-eosin`). Ce qui s'y
@@ -152,3 +152,20 @@ les sorties du joueur y sont dessinées, et le pointillé de ce qui reste à fai
 l'aller, or au retour). Une attaque qui vient se dit par la bande de l'attaque (§ 6), pas sur la carte.
 Les cellules passent sous la cellule du joueur, sous les lieux et leurs noms : elles ne cachent
 jamais la proie qu'il faut toucher pendant le combat.
+
+## Les tailles propres à un écran (suite de G-05)
+
+- Centrosome : 40 px dans la case d'un rôle, 24 sous 360 px de large ou à cinq cases ; la grande
+  troupe, la moitié de la largeur, 220 px au plus (ADR 0196), les trois cinquièmes au Spliceosome
+  (ADR 0197).
+- Lame : un organite, un sixième du petit côté de la plaque (ADR 0182), 96 px au plus ; 40 px dans la
+  rangée dessous (ADR 0179).
+- Carte (ADR 0143, 0152, 0169) : 42 px dans l'anneau de 52 d'une cible de l'océan, 38 dans celui de 48
+  de la goutte, 36 dans celui de 44 d'un lieu ou d'une proie de l'océan ; 52 px dans une ligne du
+  tableau, 132 en tête de fiche.
+- Envoi (ADR 0174) : 88 px en tête, 40 en tête d'une fiche étroite. Rangée des héros (ADR 0208) :
+  40 px, sa marque de 14 dans un rond de 20.
+- Photo de profil (ADR 0191, 0193) : 140 px en aperçu et dans la fiche d'un joueur, 60 dans une case,
+  40 dans l'en-tête et une ligne du classement, 36 dans un bouton de partie. Sur la carte et dans ses
+  fiches, un portrait prend la place et la taille d'une gravure ; il remplit l'anneau de sa propre
+  cellule.

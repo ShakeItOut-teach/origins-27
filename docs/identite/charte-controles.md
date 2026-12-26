@@ -9,7 +9,7 @@ tranche.
 - **G-02** — Machine, à construire.
 - **G-03** — Machine, à construire.
 - **G-04** — Machine, à construire (deux noms ne partagent pas le même dessin) ; Gardien (le dessin dit le rôle).
-- **G-05** — Machine, à construire.
+- **G-05** — Machine (`theme/charte.test.ts` : les tailles d'une fiche d'envoi, de la marque de la rangée des héros, d'un portrait dans la fiche d'un joueur et le classement) ; à construire : le reste.
 - **G-06** — Machine (`game/heroView.test.ts`, `game/battleReport.test.ts`, `ui/TroopGlyph.test.ts`, `ui/Slide.test.ts`) ; Gardien.
 - **G-07** — Gardien.
 - **G-08** — Machine, à construire.
@@ -47,7 +47,7 @@ tranche.
 - **G-40** — Machine (`theme/typography.test.ts` : rien sous 12 px, hors de l'étiquette du rang, seule à employer `--font-size-tag`) ; à construire : seulement les tailles de l'échelle.
 - **G-41** — Machine (`theme/typography.test.ts` : le texte en 400, les titres en 600) ; à construire : le reste.
 - **G-42** — Machine, à construire.
-- **G-43** — Machine, à construire.
+- **G-43** — Machine (`theme/typography.test.ts` : un titre n'a pas d'interlettrage) ; à construire : le reste.
 - **G-44** — Machine, à construire.
 - **G-45** — Machine, à construire.
 - **G-46** — Machine, à construire.

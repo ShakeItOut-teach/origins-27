@@ -79,6 +79,7 @@ function ecartsSansDette(fichiers, base, changements, adrs) {
     ...controles.dependances({ paquets, verrouChange, adrs }),
     ...controles.gardeFous(changements, adrs),
     ...controles.renvoisManquants(fichiers),
+    ...controles.charteRangee(fichiers),
   ];
 }
 

@@ -50,7 +50,7 @@ tranche.
   Pas de halo, pas de clignotement. Une attaque annoncée l'épaissit (6 px) jusqu'au combat,
   et pose sa bande sous les compteurs : le temps qui reste, sur chaque écran (ADR 0102).
 
-- **Tout geste a une réponse** (demande du propriétaire, 27/11/2026 : « la vie et les retours »).
+- **Tout geste a une réponse** (propriétaire, ADR 0212).
   Quand une ressource monte d'un coup (un toucher, un coffre, une récolte, un butin), des grains
   partent de l'endroit touché et volent jusqu'au compteur, qui sursaute. Le grain a le signe de
   la ressource, au trait : hexagone, briques, grains. Un grain pour une miette, neuf au plus. Les

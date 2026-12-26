@@ -165,11 +165,14 @@ Un pictogramme dit un rôle. Les niveaux se voient. La cellule n'est jamais cach
 ce qui manque et où le trouver. Toute image, tout écran, tout texte suit
 `docs/identite/charte.md`, et d'abord ses **règles numérotées G-01 à G-60** (partie 13) : chacune
 dit « toujours » ou « jamais » et dit qui la vérifie. Une session qui touche à l'interface lit
-la charte avant d'écrire.
+la charte avant d'écrire, puis l'annexe de son travail (un écran, un dessin, un mouvement ou un son, la
+présentation), que la charte nomme en tête. La charte tient en 6 500 mots ; un détail de plus va dans une
+annexe, une phrase du propriétaire va dans un ADR (ADR 0212).
 
 - **Pourquoi :** décisions du propriétaire (ADR 0014, 0100, et la charte v3 de l'ADR 0138) ; l'identité est ce que le joueur
   retient, et elle doit tenir d'une session à l'autre.
-- **Contrôle :** Machine, pour ce que la charte nomme après chaque règle : la voix des textes
+- **Contrôle :** Machine, pour la longueur de la charte, ses soixante règles et ses annexes
+  (`pnpm regles`, ADR 0212), et pour ce que `docs/identite/charte-controles.md` nomme pour chaque règle : la voix des textes
   (`charte.test.ts` de `data` et du client : G-31 pour les pronoms de la deuxième personne, G-32,
   G-33, G-34 pour le nom des lignées, G-35 pour le pluriel entre parenthèses, le texte abîmé, la
   ponctuation française, et un compte sur une seule ligne, en français et en anglais, ADR 0171), la page de présentation telle que la fabrique son script, et des contrôles qui existaient

@@ -5,11 +5,11 @@ tranche.
 
 ## Les règles de dessin
 
-Cette partie dit comment on dessine **le monde** : la cellule, ses organites, la carte, les APEX,
+Cette page dit comment on dessine **le monde** : la cellule, ses organites, la carte, les APEX,
 les cellules filles, les coffres. L'interface autour (barres, boutons, fiches) suit les parties 3 à 6.
 
 **Tout dessin du monde est une gravure**, les figures des APEX comprises : faites avec Gemini, elles
-sont redevenues des gravures au choix du propriétaire (ADR 0065, plus bas). **Dans la v3, le monde
+sont redevenues des gravures au choix du propriétaire (ADR 0065, « Les figures »). **Dans la v3, le monde
 est fait des gravures du propriétaire** : des images au trait d'encre, fond retiré, posées sur la
 nuit ou sur la lame (les organites, les APEX, puis la carte, les héros et les coffres, lot après
 lot). **La cellule, elle, est dessinée par le jeu**, en direct.
@@ -37,7 +37,7 @@ Les parties à l'arrière-plan (membres du fond) sont entièrement hachurées et
 Un pictogramme gravé posé sur la planche noire s'inverse : trait couleur d'os, pas de hachures
 pleines, du pointillé, et un lavis très léger des teintes éclaircies de la planche (`--plate-*`).
 
-**Le relief** (gardé par le propriétaire le 26/11/2026 : « c'est mieux »), un reste de l'Atlas qui
+**Le relief** (gardé par le propriétaire, ADR 0212), un reste de l'Atlas qui
 ne vaut que sur la planche noire, jusqu'à son lot. Là, tout a du volume, comme une gravure éclairée de côté :
 
 - **La lumière vient d'en haut à gauche**, partout et toujours.
@@ -52,6 +52,12 @@ ne vaut que sur la planche noire, jusqu'à son lot. Là, tout a du volume, comme
 Le relief ne vaut que sur la planche noire. Dans l'interface, il n'y a qu'une ombre, `--float`,
 sous ce qui flotte (§ 5).
 
+**Le monde garde ses teintes de planche** : `--plate` (la planche noire), `--bone` (le trait d'os),
+les teintes éclaircies `--plate-prussian`, `--plate-madder`, `--plate-gamboge`,
+`--plate-verdigris`, `--plate-moss`, lues par PixiJS dans `packages/client/src/cell/plate.ts`, et
+le nuancier de la cellule (`--pigment-*`, ADR 0075). Elles ne servent qu'aux dessins que le code
+fait (cette page), jamais à l'interface.
+
 ## Les cellules filles et l'APEX en unité
 
 **Les cellules filles** (ADR 0107) : une silhouette gravée par cellule fille, fidèle à son modèle
@@ -64,19 +70,19 @@ est vivante (au Centrosome, au plus 12 choses à la fois). Un morceau qui bouge 
 son lavis, mais pas son flou, et la cellule fille qui nage aussi : jamais une forme floutée qui
 bouge (G-54). À 24 px, ce flou fait un demi-point.
 
-**L'APEX en unité de combat** (ADR 0116, choix du propriétaire du 15/12/2026 : « Proposition C ») :
+**L'APEX en unité de combat** (propriétaire, ADR 0116) :
 au tournoi, l'APEX qui combat parmi ses cellules filles se montre par **sa gravure**, la même que
 sa planche, recadrée sur l'animal et réduite à la taille d'une cellule fille (32, 24 ou 20 px),
 tête à droite comme elles (`ui/ApexUnitIcon.tsx`). Elle bouge comme elles, selon sa posture. Les
 cellules filles de son armée se montrent alors **deux fois plus petites** : 16, 12 ou 10 px, leur
 rang à côté d'elles, jamais dessus. C'est la seule icône qui n'est pas gravée par `engrave.ts`
 (écart voulu à G-01, G-04, G-05 et G-06). Sur la planche noire, sa gravure est cernée d'un trait net
-couleur d'os, sans flou (choix du propriétaire : « 2, cerne couleur d'os »).
+couleur d'os, sans flou (propriétaire, ADR 0116).
 
 ## Les organites
 
 **Les organites sur la lame** (ADR 0134) : une gravure par organite, faite par le propriétaire
-avec Gemini et ChatGPT, dans le style d'atlas de cette section, sur fond blanc. Le fond blanc est
+avec Gemini et ChatGPT, dans le style d'atlas de cette page, sur fond blanc. Le fond blanc est
 rendu transparent et l'image est écrite en WebP, réduite à 192 points (de 9 à 16 Ko chacune),
 dans `packages/client/public/organites/organite-<id>.webp` (chemin dans
 `src/game/slideGravure.ts`). Les originaux sont hors du dépôt, dans `refonte-ux\gravures\`, avec
@@ -85,7 +91,7 @@ seules icônes qui ne sont pas gravées par `engrave.ts`, et seulement sur la la
 elle, la file et le prochain pas (ADR 0179 ; écart voulu à G-01, G-04 et G-05).
 
 **Un pictogramme dit ce que fait la chose**, pour qu'on le retienne (demande du propriétaire,
-26/11/2026). Il ne montre pas l'organite tel qu'il est, mais son rôle. Les quinze organites
+26/11/2026). Il ne montre pas l'organite tel qu'il est, mais son rôle. Les douze organites du jeu et trois anciens
 (ADR 0104 et 0197), avec leur nom en mots simples ; le mode science change certains noms (Centrosome,
 Réticulum lisse, Réticulum rugueux…), jamais le dessin. L'Emballeur, l'Estomac et les Jonctions ne sont plus dans le
 jeu (ADR 0135 et 0201) ; leur dessin reste ici, personne d'autre ne le prend (G-04) :
@@ -108,13 +114,13 @@ jeu (ADR 0135 et 0201) ; leur dessin reste ici, personne d'autre ne le prend (G-
 | Jonctions   | changent de bannière, renforcent les dons                           | deux cellules voisines, les canaux où passent leurs dons    |
 | Spliceosome | transforme les cellules filles en plus puissantes                   | une petite cellule, la grande qui en sort, deux chevrons    |
 
-Règles : ces pictogrammes sont gravés comme les icônes des boutons (ci-dessous), sur la même
+Règles : ces pictogrammes sont gravés comme les icônes des boutons (« Les icônes »), sur la même
 grille de 48 points (`packages/client/src/game/glyphsOrganelles.ts`) ; l’hexagone du sucre y est
 **le même** signe que celui du compteur (G-09) ; jamais plus de deux idées dans un
 pictogramme. Un organite a sa gravure sur la lame et dans la rangée sous elle (la file
 et le prochain pas), et son pictogramme, toujours le même, partout ailleurs : tête de sa fiche, fiche
 de la file, arbre, refus « Il vous manque » (G-04, ADR 0134 et 0179). Les signes des ressources sont
-au trait (`ui/LineIcon.tsx`, par `ui/icons.tsx`), ceux des proies aussi (`ui/icons.tsx`). Les cellules filles sont gravées (ADR 0107, plus bas).
+au trait (`ui/LineIcon.tsx`, par `ui/icons.tsx`), ceux des proies aussi (`ui/icons.tsx`). Les cellules filles sont gravées (ADR 0107).
 
 ## Les icônes
 
@@ -168,8 +174,7 @@ originaux sont hors du dépôt, dans `media\charte-chatgpt\`. Avant d'entrer dan
 figure est nettoyée : fond retiré, liserés de couleur effacés sur le bord, recadrée, 400 × 400
 points en WebP, dans `packages/client/public/figures/`. Elle n'est chargée qu'à l'ouverture de
 sa page, jamais au premier chargement (règle F-15). La cellule du jeu, elle, reste toujours
-dessinée en direct : une image ne la remplace jamais (le propriétaire, le 19/12/2026 : « je
-préfère l'ancienne cellule que celle proposée » ; ADR 0151).
+dessinée en direct : une image ne la remplace jamais (propriétaire, ADR 0151).
 
 **Une planche d'APEX** porte toujours : un numéro (« Pl. I »), le nom en titre, le
 nom latin en italique, la figure principale, et les faits réels (époque, âge, longueur). La
@@ -201,5 +206,5 @@ originaux sont hors du dépôt, dans `media\charte-gemini\`, avec l'outil de net
   règles.
 
 Si une image peinte est voulue (ce que le code ne sait pas faire), on écrit d'abord un cahier
-des charges à partir de cette section, et on demande l'accord du propriétaire : c'est une
+des charges à partir de cette page, et on demande l'accord du propriétaire : c'est une
 ressource peut-être payante.

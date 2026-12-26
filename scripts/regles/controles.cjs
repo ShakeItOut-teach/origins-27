@@ -9,4 +9,5 @@ module.exports = {
   ...require("./controles/dette.cjs"),
   ...require("./controles/commentaires.cjs"),
   ...require("./controles/decisions.cjs"),
+  ...require("./controles/charte.cjs"),
 };
