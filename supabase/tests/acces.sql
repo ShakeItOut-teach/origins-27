@@ -8161,6 +8161,14 @@ begin
   perform pg_temp.piller(67, 68, 13);
   perform pg_temp.egal('même adresse, écartés, puis deux pillages : qui pille n''est pas prévenu', pg_temp.prevenu(67, 13.1), 'personne');
   perform pg_temp.egal('même adresse, écartés, puis deux pillages : l''ami pillé non plus', pg_temp.prevenu(68, 13.1), 'personne');
+  perform pg_temp.piller(67, 68, 14);
+  perform pg_temp.egal('même adresse, écartés, puis trois pillages : rien entre amis', pg_temp.verdicts(67, 68), 'rien');
+  perform pg_temp.egal('même adresse, écartés, puis trois pillages : le signalement écarté ne bouge pas',
+    pg_temp.verdicts(67, 68, 'meme_ip_pillages'), 'ecarte 3');
+  delete from public.marques_adresse m where m.joueur in (pg_temp.tr(67), pg_temp.tr(68));
+  perform pg_temp.piller(67, 68, 14.5);
+  perform pg_temp.egal('écartés à la même adresse, puis pillages neufs, puis sans elle : signalés entre amis',
+    pg_temp.verdicts(67, 68), 'a_regarder 4');
 
   perform pg_temp.lier(69, 70, 1);
   foreach jour in array array[2, 3, 4, 5, 6] loop
@@ -8170,6 +8178,10 @@ begin
     'juge tricheur nourrissiere 5');
   perform pg_temp.egal('même adresse, jugés, puis deux pillages : qui pille n''est pas prévenu', pg_temp.prevenu(69, 6.1), 'personne');
   perform pg_temp.egal('même adresse, jugés, puis deux pillages : l''ami pillé non plus', pg_temp.prevenu(70, 6.1), 'personne');
+  delete from public.marques_adresse m where m.joueur in (pg_temp.tr(69), pg_temp.tr(70));
+  perform pg_temp.piller(69, 70, 6.5);
+  perform pg_temp.egal('jugés à la même adresse, puis sans elle : leurs pillages ne recomptent pas entre amis',
+    pg_temp.verdicts(69, 70), 'rien');
 
   insert into public.signalements_triche (saison, sorte) values (s, 'meme_ip_pillages')
   returning id into ident;
@@ -8258,6 +8270,35 @@ begin
   perform pg_temp.piller(79, 82, 14.5);
   perform pg_temp.egal('trois comptes, marques effacées, un pillage de plus : ceux de la même adresse ne recomptent pas entre amis',
     pg_temp.verdicts(79, 82), 'rien');
+
+  perform pg_temp.meme_adresse(n, 'f') from unnest(array[84, 86, 89, 90]) n;
+  perform pg_temp.lier(84, 86, 0.5);
+  perform pg_temp.piller(90, 84, 1);
+  perform pg_temp.piller(86, 89, 1);
+  foreach jour in array array[9, 10, 11] loop
+    perform pg_temp.piller(84, 90, jour);
+    perform pg_temp.piller(89, 86, jour);
+  end loop;
+  perform pg_temp.piller(84, 89, 11.2);
+  perform pg_temp.piller(84, 89, 11.4);
+  perform pg_temp.piller(84, 89, 11.6);
+  select t.id into strict ident
+  from public.signalements_triche t
+  join public.signalements_comptes c on c.signalement = t.id
+  where t.saison = s and t.sorte = 'meme_ip_pillages' and c.joueur = pg_temp.tr(86);
+  perform pg_temp.ecarter(ident, 12);
+  perform pg_temp.piller(90, 86, 12.2);
+  perform pg_temp.piller(90, 86, 12.4);
+  perform pg_temp.piller(90, 86, 12.6);
+  perform pg_temp.egal('une paire dans un signalement ouvert, et dans un autre plus récent, écarté',
+    pg_temp.verdicts(84, 86, 'meme_ip_pillages'), 'a_regarder 3,ecarte 3');
+  perform pg_temp.piller(84, 86, 13);
+  perform pg_temp.piller(84, 86, 13.2);
+  perform pg_temp.piller(84, 86, 13.4);
+  delete from public.marques_adresse m where m.joueur in (pg_temp.tr(84), pg_temp.tr(86));
+  perform pg_temp.piller(84, 86, 13.6);
+  perform pg_temp.egal('un signalement ouvert passe devant un écarté plus récent : ses pillages ne recomptent pas entre amis',
+    pg_temp.verdicts(84, 86), 'rien');
 end;
 $$;
 

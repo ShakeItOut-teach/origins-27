@@ -52,7 +52,9 @@ pillages de la saison d'avant.
 7. **La même adresse passe avant** : un combat n'écrit qu'un signalement. Si les deux conditions sont vraies, c'est `meme_ip_pillages`, avec sa règle
    d'avant, sans fenêtre. Un pillage déjà dans un signalement de l'autre sorte pour cette paire et ce sens, à regarder, jugé ou écarté, ne compte plus :
    le gardien ne décide pas deux fois des mêmes faits. Un pillage signalé à la même adresse en porte lui-même la marque (`attaques.meme_adresse`, jamais
-   envoyée) : un signalement réunit parfois plus de deux comptes, et deux voisins sans adresse commune ne la partagent pas. Un signalement de même adresse dit au gardien que deux
+   envoyée) : un signalement réunit parfois plus de deux comptes, et deux voisins sans adresse commune ne la partagent pas. La marque se pose, sauf si le dernier signalement de la
+   paire est écarté ; un signalement encore ouvert qui tient les deux comptes passe devant, même plus ancien. Les pillages livrés après un écart ne portent donc
+   pas la marque : si l'adresse commune disparaît, ils comptent entre amis. Un signalement de même adresse dit au gardien que deux
    comptes sont ou ont été amis cette saison (`ami`).
 8. **Prévenir** : la réponse de `/etat` porte `friendRaids` dès le palier 4, absent s'il n'y a rien. `null` : la base n'a pas répondu, l'appareil garde ce
    qu'il savait.

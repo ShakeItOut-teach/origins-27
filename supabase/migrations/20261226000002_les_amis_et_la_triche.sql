@@ -385,7 +385,19 @@ begin
         and a.saison = v_saison
         and a.combat > v_combat - p_fenetre_ms
         and a.etat = 'resolue'
-        and not a.meme_adresse;
+        and not a.meme_adresse
+        and (
+          select s.etat
+          from public.signalements_comptes c
+          join public.signalements_comptes d on d.signalement = c.signalement
+          join public.signalements_triche s on s.id = c.signalement
+          where c.joueur = v_attaquant
+            and d.joueur = v_defenseur
+            and s.saison = v_saison
+            and s.sorte = 'meme_ip_pillages'
+          order by s.etat = 'a_regarder' desc, s.id desc
+          limit 1
+        ) <> 'ecarte';
     else
       v_compte := public.pillages_sans_retour(
         v_saison, 'amis_pillages', v_attaquant, v_defenseur, v_combat, p_fenetre_ms
