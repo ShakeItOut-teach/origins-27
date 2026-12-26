@@ -43,7 +43,7 @@ describe("un site resté ouvert avant le retrait du compagnon (C-16, ADR 0170)",
     t.states.set(PLAYER, { etat: formerSave(), version: 1 });
     const reply = await t.post("etat", {});
     expect(reply.status).toBe(200);
-    expect(reply.body).toMatchObject({ state: { version: 43, tier: 9 } });
+    expect(reply.body).toMatchObject({ state: { version: 44, tier: 9 } });
     expect(JSON.stringify(reply.body)).not.toContain("companion");
   });
 
@@ -55,7 +55,7 @@ describe("un site resté ouvert avant le retrait du compagnon (C-16, ADR 0170)",
     const reply = await t.post("ordre", { orderId, order });
     expect(reply.body).toMatchObject({ status: "done", outcome: { ok: true } });
     const saved = JSON.stringify(t.states.get(PLAYER)?.etat);
-    expect(saved).toContain('"version":43');
+    expect(saved).toContain('"version":44');
     expect(saved).not.toContain("companion");
   });
 });

@@ -1,7 +1,7 @@
 import { HEROES } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { applyOrder, deserializeState, serializeState } from "./index";
-import { renumbered, inVersion43, withoutCounter } from "./save-former.fixture";
+import { renumbered, inVersion44, withoutCounter } from "./save-former.fixture";
 import { SAVE_V43 } from "./saves-centiemes.fixture";
 import { SAVE_V35_FED, SAVE_V36, SAVE_V37, SAVE_V38 } from "./saves-heros.fixture";
 import { SAVE_V42 } from "./saves-spliceosome.fixture";
@@ -55,8 +55,8 @@ describe("les héros d'une partie de la version 35 (ADR 0173, B-20)", () => {
   it("rien d'autre ne change, et la partie se réécrit dans la version neuve", () => {
     const before = parsed(SAVE_V35_FED);
     const after = parsed(serializeState(deserializeState(SAVE_V35_FED)));
-    expect([before.version, after.version]).toEqual([35, 43]);
-    const former = parsed(inVersion43(SAVE_V35_FED));
+    expect([before.version, after.version]).toEqual([35, 44]);
+    const former = parsed(inVersion44(SAVE_V35_FED));
     expect(without(after, "heroes", "version")).toEqual(without(former, "heroes", "version"));
   });
 
@@ -247,10 +247,10 @@ describe("l'exemple figé de la version 43 (B-20)", () => {
     return led.flatMap((one) => (one !== undefined && "hero" in one ? [one.hero] : []));
   };
 
-  it("se relit et se réécrit à l'identique, les centièmes d'un héros compris", () => {
+  it("se relit et se réécrit en version 44, les centièmes d'un héros compris", () => {
     expect(parsed(SAVE_V43).version).toBe(43);
     const state = deserializeState(SAVE_V43);
-    expect(serializeState(state)).toBe(SAVE_V43);
+    expect(serializeState(state)).toBe(renumbered(SAVE_V43, 43));
     expect(state.sorties).toMatchObject([
       { type: "hunt", hero: { hero: "heros-dunkleosteus", percent: 6, hundredths: 690 } },
       { type: "raid", hero: { hero: "heros-tiktaalik", percent: 3, hundredths: 380 } },
