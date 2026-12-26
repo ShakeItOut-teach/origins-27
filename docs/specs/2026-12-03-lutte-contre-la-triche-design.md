@@ -11,7 +11,7 @@ du plan `docs/plans/2026-11-29-mise-aux-regles.md`.
 Mise à jour du 25/12/2026 : entre amis (signalement `amis_pillages`), l'ami pillé est puni aussi, mais pas comme la
 « nourrissière » de ce document : il reçoit un avertissement à lui. Le 26/12/2026, le propriétaire a répondu « Avertissement » pour la
 première fois ; rien de plus ensuite est un choix de Claude, à confirmer. R-142e et R-142f le laissent de côté (ADR 0211). Le signal des
-amis (R-142g) est écrit côté serveur et base par la branche `amis-triche`.
+amis (R-142g) est écrit, écrans compris, par la branche `amis-triche`.
 
 Ce qui est entre guillemets et attribué au propriétaire est copié de l'ADR cité. Tout le reste
 est marqué : un **fait** se vérifie dans le dépôt ; une **lecture** est notre façon de

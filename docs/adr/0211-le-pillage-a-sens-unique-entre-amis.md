@@ -4,7 +4,7 @@ Date : 2026-12-26 · État : proposée ; ce que le propriétaire a dit est cité
 confirmer ». Branche `amis-triche`, partie de `main` (641f1abf). Suite des ADR 0054, 0055, 0057, 0061, 0186 et 0209. Conception :
 `docs/specs/2026-12-24-amis-et-photo-de-profil-design.md`, parties 5.2, 7.2, 8 (triches 4 à 6), 9 et 11.
 
-Une migration, le serveur, les textes ; aucun écran, aucun format de partie changé, aucune règle du livre changée.
+Une migration, le serveur, les textes et les écrans ; aucun format de partie changé, aucune règle du livre changée.
 
 ## Contexte
 
@@ -53,6 +53,20 @@ pillages de la saison d'avant.
 10. **`porter_la_partie`** échange les deux heures avec `petit` et `grand` ; pour un ami commun, la ligne du compte reste, avec son heure. Les deux sortes de
     sanction suivent, une de chaque.
 
+### Les écrans
+
+- **Qui pille** : la phrase d'avertissement se lit sans défiler sur la fiche d'envoi, ouverte depuis la liste ou la carte, quand l'attaque est possible, et au-dessus de
+  « Refaire » dans un rapport, le seul autre endroit d'où part une attaque. Elle n'empêche rien. Le geste `friendRaiderWarned` part une fois par affichage.
+- **L'ami pillé** : la fenêtre « Pillages entre amis » (titre : **choix de Claude, à confirmer**), un seul bouton, _Voir sa fiche_. Croix, Échap, voile et bouton la ferment
+  et envoient `{ compris }`. Elle passe après la sanction, les cartes de combat et le résumé d'absence, une à la fois. L'envoi en échec ne se dit pas : la fenêtre revient à la
+  visite suivante. Si son morceau n'a pas pu se charger, elle n'a pas été lue, donc rien ne part. Sans nom, elle dit « Un ami ».
+- **_Voir sa fiche_ n'a pas de compteur à elle** : la fenêtre fermée est déjà comptée par le serveur.
+- **« Ne plus être amis »** vient avec la page Amis (branche 8), et la phrase de la fenêtre le conseille déjà : les deux branches sortent dans cet ordre, et personne n'a d'ami
+  avant la 8.
+- **Le gardien** : les noms d'`amis_pillages` et de `avertissement_pille`, la mesure des amis pillés jugés, et « ami » à côté d'un compte seulement sur un signalement de même
+  adresse, où il apprend quelque chose. Avant de confirmer, il lit que l'ami pillé reçoit un avertissement s'il était prévenu.
+- `friendRaids` absent, inconnu ou abîmé : le jeu continue, sans rien montrer (C-16).
+
 ### Les verrous (B-29)
 
 `regler_attaque` et `juger_signalement` prennent d'abord les comptes (`for key share`, par identifiant croissant), puis leurs lignes. Écrire un signalement ou
@@ -76,24 +90,24 @@ la moitié ; les heures comparées (combat, départ) sont passées depuis plus l
   la même adresse, un pillage jamais compté deux fois, la partie portée, les bornes, les droits, les index.
 - `supabase/tests/deux-sessions.cjs` : l'ami pillé supprime son compte pendant le troisième pillage ; la fenêtre fermée dans deux onglets.
 - `packages/server/src/friendRaids.test.ts` : la réponse de `/etat`, les pannes, le palier, `{ compris }`, rien de plus que les champs prévus.
+- `packages/data/src/friends.test.ts`, `packages/client/src/game/friendRaids.test.ts`, `packages/client/src/ui/FriendRaids.test.ts` : la réponse abîmée ou absente, chaque chemin
+  d'attaque, chaque façon de fermer, l'envoi en échec, l'ordre des fenêtres, le nom absent. `CheatPanel.test.ts` et `cheat-judge.test.ts` : l'onglet « Triche ».
 - `packages/data/src/cheat.test.ts`, `packages/client/src/game/sanction.test.ts` : les sortes nouvelles, et le texte de l'ami pillé.
 
 **Le SQL n'a pas tourné sur le poste qui l'a écrit**, faute de base : la CI est la première à le jouer.
 
 **Avant et après** (C-16) : la migration passe d'abord. Un serveur d'avant garde sa vue du gardien, sans rien d'entre amis ; il ne sait pas lire la sanction
-`avertissement_pille` : il l'écrit au journal et répond sans elle. Un site ancien ignore `friendRaids`, et n'ouvre pas de fenêtre pour une sorte de sanction inconnue. Tant que
-l'écran n'existe pas, personne ne ferme la fenêtre : aucun ami pillé ne peut être jugé par le jeu.
+`avertissement_pille` : il l'écrit au journal et répond sans elle. Un site ancien ignore `friendRaids`, et n'ouvre pas de fenêtre pour une sorte de sanction inconnue. Qui
+garde un site ancien ne ferme pas la fenêtre : il ne peut pas être jugé comme ami pillé.
 
 **Mesures** (C-17) : fenêtres d'ami pillé fermées (`friendRaidedWarned`, comptées par le serveur) ; amis pillés jugés (`amisPilles`) ; avertissements montrés à qui pille
-(`friendRaiderWarned`, que l'écran enverra). Dans l'onglet « Triche », `avertissements` compte les deux sortes.
+(`friendRaiderWarned`, envoyé par l'écran). Dans l'onglet « Triche », `avertissements` compte les deux sortes.
 
 **Coût** (B-12) : à chaque visite dès le palier 4, une lecture. Trente amis en cours et trente finis depuis moins de sept jours au plus, puis deux recherches par index
 pour chacun de ceux du même océan. Sans ami, elle s'arrête aux amitiés.
 
 ## Ce qui reste
 
-- **Les écrans**, sur la même branche : la fenêtre de l'ami pillé, la phrase sur la fiche d'envoi, les noms de l'onglet « Triche ». La branche ne sort pas sans eux : qui pille
-  serait averti sans avoir été prévenu.
 - **Un visiteur qui passe à son compte remet son compteur à zéro** : `porter_la_partie` ne porte ni `attaques` ni `signalements_comptes`, pour aucune des deux sortes. Ses sanctions,
   elles, suivent. Déjà vrai avant cette branche.
 - **Retirer `lire_triche_et_sanctions`** à la mise en ligne suivante, quand plus aucun serveur ne l'appelle, et `lire_triche`, que plus rien n'appelle.
