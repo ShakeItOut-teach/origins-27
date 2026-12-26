@@ -660,16 +660,20 @@ describe("/discussion", () => {
 describe("/reprendre", () => {
   it("la partie d'un compte anonyme, prouvée par son jeton, est amenée : 200 { moved }", async () => {
     const t = setup();
-    t.db.answer("transferer", () => true);
+    t.db.answer("reprendre_partie", () => true);
     const reply = await t.post("reprendre", { ancien: "ANCIEN" }, "COMPTE");
     expect(reply).toEqual({ status: 200, headers: JSON_HEADERS, body: { moved: true } });
     expect(t.db.calls).toEqual([
       { kind: "auth", name: "getUser", args: "COMPTE" },
       TOKEN("reprendre", "compte-3"),
       { kind: "auth", name: "getUser", args: "ANCIEN" },
-      { kind: "rpc", name: "transferer", args: { p_de: "anonyme-2", p_vers: "compte-3" } },
+      {
+        kind: "rpc",
+        name: "reprendre_partie",
+        args: { p_de: "anonyme-2", p_vers: "compte-3", p_amis: 30 },
+      },
     ]);
-    t.db.answer("transferer", () => null);
+    t.db.answer("reprendre_partie", () => null);
     const again = await t.post("reprendre", { ancien: "ANCIEN" }, "COMPTE");
     expect(again.body).toEqual({ moved: false });
   });
@@ -678,21 +682,21 @@ describe("/reprendre", () => {
     // Une partie ne part que vers un compte lié à un e-mail : jamais vers un compte de visiteur,
     // qu'un lien piégé aurait pu poser sur l'appareil.
     const t = setup();
-    t.db.answer("transferer", () => true);
+    t.db.answer("reprendre_partie", () => true);
     const reply = await t.post("reprendre", { ancien: "ANCIEN" });
     expect(reply).toEqual({ status: 200, headers: JSON_HEADERS, body: { moved: false } });
-    expect(t.db.argsOf("transferer")).toEqual([]);
+    expect(t.db.argsOf("reprendre_partie")).toEqual([]);
   });
 
   it("le même compte, ou un compte avec e-mail : 200 { moved: false }, rien ne bouge", async () => {
     // Le compte d'arrivée a un e-mail : seules ces deux gardes-là peuvent refuser.
     const t = setup();
-    t.db.answer("transferer", () => true);
+    t.db.answer("reprendre_partie", () => true);
     const same = await t.post("reprendre", { ancien: "COMPTE" }, "COMPTE");
     expect(same.body).toEqual({ moved: false });
     const linked = await t.post("reprendre", { ancien: "AUTRE" }, "COMPTE");
     expect(linked.body).toEqual({ moved: false });
-    expect(t.db.argsOf("transferer")).toEqual([]);
+    expect(t.db.argsOf("reprendre_partie")).toEqual([]);
   });
 
   it("un ancien jeton faux ou absent : 400 { error: ancien }", async () => {
@@ -713,7 +717,7 @@ describe("/reprendre", () => {
 
   it("une erreur de la base : 500 { error: server }", async () => {
     const t = setup();
-    t.db.fail("transferer", { message: "transfert" });
+    t.db.fail("reprendre_partie", { message: "transfert" });
     const reply = await t.post("reprendre", { ancien: "ANCIEN" }, "COMPTE");
     expect(reply).toEqual({ status: 500, headers: JSON_HEADERS, body: { error: "server" } });
     expect(t.logs).toHaveLength(1);

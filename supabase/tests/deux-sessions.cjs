@@ -11,7 +11,9 @@ const PRISE = { hote: id(61) };
 const COMPTE = { hote: id(62), invite: id(63) };
 const MELE = { hote: id(64), invite: id(65) };
 const COFFRES = [PRISE, COMPTE, MELE];
-const TOUS = [DOUBLE, CROISE, AMIS, DEPART, ...COFFRES].flatMap((comptes) =>
+const DISPARU = { visiteur: id(81), compte: id(82) };
+const PERDU = { visiteur: id(83), ami: id(84), compte: id(85) };
+const TOUS = [DOUBLE, CROISE, AMIS, DEPART, ...COFFRES, DISPARU, PERDU].flatMap((comptes) =>
   Object.values(comptes),
 );
 const SAISON_AMIS = `(select s.id from public.saisons s where s.debut = '2000-03-01')`;
@@ -66,6 +68,8 @@ insert into auth.users (id, is_anonymous) values
     .map((un) => `('${un}', true)`)
     .join(", ")},
   ('${DEPART.reste}', false), ('${DEPART.part}', false),
+  ('${DISPARU.visiteur}', true), ('${DISPARU.compte}', false),
+  ('${PERDU.visiteur}', true), ('${PERDU.ami}', false), ('${PERDU.compte}', false),
   ${COFFRES.flatMap((comptes) => Object.values(comptes))
     .map((un) => `('${un}', true)`)
     .join(", ")};
@@ -74,7 +78,8 @@ insert into public.places (joueur, saison, monde, place)
 values ('${AMIS.hote}', ${SAISON_AMIS}, 1, 0);
 insert into public.codes_ami (joueur, code) values ('${AMIS.hote}', 'DEUX22');
 insert into public.amities (petit, grand) values
-  ('${DOUBLE.compte}', '${CROISE.compte}'), ('${DEPART.reste}', '${DEPART.part}');
+  ('${DOUBLE.compte}', '${CROISE.compte}'), ('${DEPART.reste}', '${DEPART.part}'),
+  ('${PERDU.visiteur}', '${PERDU.ami}');
 do $$
 declare
   la_saison bigint;
@@ -86,6 +91,12 @@ begin
     '{"counters":{"harvests":7}}', null, null);
   perform public.enregistrer('${CROISE.compte}', la_saison, 0,
     '{"counters":{"harvests":0}}', null, null);
+  perform public.enregistrer('${DISPARU.visiteur}', la_saison, 0,
+    '{"counters":{"harvests":8}}', null, null);
+  perform public.enregistrer('${DISPARU.compte}', la_saison, 0,
+    '{"counters":{"harvests":0}}', null, null);
+  perform public.enregistrer('${PERDU.visiteur}', la_saison, 0,
+    '{"counters":{"harvests":9}}', null, null);
   insert into public.places (joueur, saison, monde, place)
   values ('${DOUBLE.visiteur}', la_saison, 98, 41);
   insert into public.fins_de_saison (saison, joueur, monde, place, pris_le)
@@ -119,6 +130,15 @@ function attendu(essai, rendu, voulu) {
 
 const transferer = ({ visiteur, compte }) =>
   `select public.transferer('${visiteur}', '${compte}');`;
+
+const supprimerPendant = (parti, autre) =>
+  ensemble(
+    `begin;
+    do $$ begin perform 1 from auth.users where id = '${parti}' for update; end; $$;
+    ${SIGNAL} ${AUTRE_ATTEND}
+    delete from auth.users where id = '${parti}'; commit;`,
+    `${AUTRE_TIENT} ${autre}`,
+  );
 
 const arriver = (joueur) => `
   select r ->> 'place', r ->> 'naissance' from public.accueillir_joueur(${SAISON_AMIS},
@@ -186,6 +206,26 @@ const ESSAIS = {
     );
     attendu(essai, rendus.join(", "), ", t");
   },
+  "le compte d'arrivée supprimé pendant le transfert : ni blocage croisé, ni partie perdue": async (
+    essai,
+  ) => {
+    const rendus = await supprimerPendant(DISPARU.compte, transferer(DISPARU));
+    attendu(essai, rendus.join(", "), ", f");
+    const restes = await sql(`
+      select e.etat -> 'counters' ->> 'harvests' from public.etats_joueur e
+      where e.joueur = '${DISPARU.visiteur}';`);
+    attendu(essai, restes, "8");
+  },
+  "un ami du visiteur supprime son compte pendant le transfert : la partie suit, sans cet ami":
+    async (essai) => {
+      const rendus = await supprimerPendant(PERDU.ami, transferer(PERDU));
+      attendu(essai, rendus.join(", "), ", t");
+      const restes = await sql(`
+        select (select e.etat -> 'counters' ->> 'harvests' from public.etats_joueur e
+            where e.joueur = '${PERDU.compte}'),
+          (select count(*) from public.amities a where '${PERDU.compte}' in (a.petit, a.grand));`);
+      attendu(essai, restes, "9|0");
+    },
   "deux invités arrivent ensemble : la dernière place ordinaire à l'un, celle d'invité à l'autre":
     async (essai) => {
       const rendus = await arriverEnsemble(AMIS.un, AMIS.deux);
@@ -222,12 +262,9 @@ const ESSAIS = {
   },
   "un ami supprime son compte pendant que l'autre finit l'amitié : ni blocage croisé, ni nouvelle":
     async (essai) => {
-      const rendus = await ensemble(
-        `begin;
-        do $$ begin perform 1 from auth.users where id = '${DEPART.part}' for update; end; $$;
-        ${SIGNAL} ${AUTRE_ATTEND}
-        delete from auth.users where id = '${DEPART.part}'; commit;`,
-        `${AUTRE_TIENT} ${finir(DEPART.reste, DEPART.reste, DEPART.part)}`,
+      const rendus = await supprimerPendant(
+        DEPART.part,
+        finir(DEPART.reste, DEPART.reste, DEPART.part),
       );
       attendu(essai, rendus.join(", "), ", f");
       const restes = await sql(`

@@ -6959,6 +6959,8 @@ begin
       'select public.coffres_ami(gen_random_uuid())',
       'select public.enregistrer_coffres_ami(gen_random_uuid(), 1, 1, ''{}'', gen_random_uuid(), ''{}'', 1)',
       'select public.accueillir_joueur(1, gen_random_uuid(), 500, 10, 30, ''HATE23'', ''{}'', ''{}'', 300, 4, 30, 1, 10, 10)',
+      'select public.reprendre_partie(gen_random_uuid(), gen_random_uuid(), 30)',
+      'select public.compter_tous_les_amis(1, 4, 30, 1, 10, 10)',
       'update public.codes_ami set coffres_gagnes = 99'
     ] loop
       begin
@@ -6972,6 +6974,421 @@ begin
   end loop;
 end;
 $$;
+
+create function pg_temp.tc (n integer) returns uuid
+language sql
+as $$ select ('00000000-0000-4000-8000-0000c0de0' || lpad(n::text, 3, '0'))::uuid $$;
+
+create function pg_temp.court (p_joueur uuid) returns text
+language sql
+as $$ select right(p_joueur::text, 2) $$;
+
+create function pg_temp.amis_de (p_joueur uuid) returns text
+language sql
+as $$
+  select string_agg(t.ami, ',' order by t.ami)
+  from (
+    select pg_temp.court(case when a.petit = p_joueur then a.grand else a.petit end) as ami
+    from public.amities a
+    where a.finie_le is null and (a.petit = p_joueur or a.grand = p_joueur)
+  ) t
+$$;
+
+create function pg_temp.nouvelles_de (p_joueur uuid) returns text
+language sql
+as $$
+  select string_agg(
+    pg_temp.court(n.joueur) || ' ' || n.sorte || ' ' || pg_temp.court(n.autre), ',' order by n.id
+  )
+  from public.nouvelles_ami n
+  where n.joueur = p_joueur or n.autre = p_joueur
+$$;
+
+create function pg_temp.restes_d_ami (p_joueur uuid) returns bigint
+language sql
+as $$
+  select (select count(*) from public.codes_ami c where c.joueur = p_joueur)
+    + (select count(*) from public.invitations i where p_joueur in (i.invite, i.inviteur))
+    + (select count(*) from public.amities a where p_joueur in (a.petit, a.grand))
+    + (select count(*) from public.nouvelles_ami n where p_joueur in (n.joueur, n.autre))
+$$;
+
+create function pg_temp.vient_de (p_joueur uuid) returns text
+language sql
+as $$ select pg_temp.court(i.inviteur) from public.invitations i where i.invite = p_joueur $$;
+
+insert into auth.users (id, is_anonymous)
+select pg_temp.tc(n), n = 8 or n between 10 and 19 from generate_series(1, 99) n;
+insert into public.etats_joueur (joueur, saison, etat, version)
+select pg_temp.tc(n), s.id, '{"tier":4,"counters":{"harvests":3}}', 1
+from public.saisons s, generate_series(8, 19) n
+where s.debut = '2000-04-01' and n <> 9;
+
+do $$
+declare
+  v_visiteur constant uuid := pg_temp.tc(10);
+  v_compte constant uuid := pg_temp.tc(30);
+  v_hote constant uuid := pg_temp.tc(20);
+  v_invite constant uuid := pg_temp.tc(40);
+  v_fini constant uuid := pg_temp.tc(5);
+  la_saison bigint;
+  rendu boolean;
+  lu jsonb;
+begin
+  select s.id into strict la_saison from public.saisons s where s.debut = '2000-04-01';
+  insert into public.codes_ami
+    (joueur, code, comptes, payes, saison_payes, coffres_gagnes, coffres_pris)
+  values (v_visiteur, 'TRAN22', 3, 3, la_saison, 3, 1), (v_hote, 'HTRA22', 0, 0, null, 0, 0);
+  insert into public.invitations (invite, inviteur, saison, naissance) values
+    (v_visiteur, v_hote, la_saison, 'ocean'), (v_invite, v_visiteur, la_saison, 'ocean');
+  insert into public.amities (petit, grand, finie_le) values
+    (v_visiteur, v_hote, null), (v_visiteur, v_invite, null), (v_fini, v_visiteur, now());
+
+  rendu := public.reprendre_partie(v_visiteur, v_compte, 30);
+  if rendu is distinct from true or pg_temp.restes_d_ami(v_visiteur) <> 0 then
+    raise exception 'ECHEC : la part d''amis reste sous l''ancien compte : %, %',
+      rendu, pg_temp.restes_d_ami(v_visiteur);
+  end if;
+  if (select c.code from public.codes_ami c where c.joueur = v_compte) is distinct from 'TRAN22'
+    or pg_temp.compteurs(v_compte) is distinct from array[3, 3, 3, 1] then
+    raise exception 'ECHEC : le code et ses coffres ne suivent pas vers un compte sans code : %',
+      pg_temp.compteurs(v_compte);
+  end if;
+  if pg_temp.vient_de(v_compte) is distinct from '20'
+    or pg_temp.vient_de(v_invite) is distinct from '30' then
+    raise exception 'ECHEC : les invitations ne suivent pas vers un compte neuf : %, %',
+      pg_temp.vient_de(v_compte), pg_temp.vient_de(v_invite);
+  end if;
+  lu := (select jsonb_agg(
+      jsonb_build_array(pg_temp.court(a.petit), pg_temp.court(a.grand), a.finie_le is null)
+      order by a.petit, a.grand)
+    from public.amities a where v_compte in (a.petit, a.grand));
+  if lu is distinct from '[["05","30",false],["20","30",true],["30","40",true]]'::jsonb then
+    raise exception 'ECHEC : les amitiés ne suivent pas, rangées dans l''ordre, les finies comprises : %', lu;
+  end if;
+  if pg_temp.nouvelles_de(v_compte) is distinct from '20 arrive 30,30 arrive 40' then
+    raise exception 'ECHEC : les nouvelles d''ami ne suivent pas le compte : %',
+      pg_temp.nouvelles_de(v_compte);
+  end if;
+
+  lu := pg_temp.compter(la_saison, v_hote);
+  if lu -> 'amis' is distinct from '1'::jsonb then
+    raise exception 'ECHEC : l''invité passé à un compte neuf ne compte plus pour qui l''a invité : %', lu;
+  end if;
+  insert into public.etats_joueur (joueur, saison, etat, version)
+  values (v_invite, la_saison, '{"tier":4}', 1);
+  perform pg_temp.compter(la_saison, v_compte);
+  if pg_temp.compteurs(v_compte) is distinct from array[4, 4, 4, 1] then
+    raise exception 'ECHEC : l''invité du visiteur ne compte pas pour son compte : %',
+      pg_temp.compteurs(v_compte);
+  end if;
+end;
+$$;
+
+do $$
+declare
+  v_visiteur constant uuid := pg_temp.tc(11);
+  v_compte constant uuid := pg_temp.tc(31);
+  v_hote constant uuid := pg_temp.tc(21);
+  v_partie constant jsonb := '{"tier":4,"counters":{"harvests":3},"heroes":{"chests":11}}';
+  la_saison bigint;
+  rendu boolean;
+  lu jsonb;
+begin
+  select s.id into strict la_saison from public.saisons s where s.debut = '2000-04-01';
+  update public.etats_joueur e set etat = v_partie where e.joueur = v_visiteur;
+  insert into public.etats_joueur (joueur, saison, etat, version)
+  values (v_compte, la_saison, '{"counters":{"harvests":0}}', 1);
+  insert into public.places (joueur, saison, monde, place) values (v_visiteur, la_saison, 90, 505);
+  insert into public.codes_ami (joueur, code, comptes, payes, saison_payes, coffres_gagnes,
+    coffres_pris, bonus_gagne_le)
+  values (v_visiteur, 'BNUS22', 4, 4, la_saison, 4, 1, null),
+    (v_compte, 'VECX22', 12, 12, la_saison, 22, 20, now());
+  insert into public.invitations (invite, inviteur, saison, naissance)
+  values (v_visiteur, v_hote, la_saison, 'invite');
+  insert into public.amities (petit, grand) values (v_visiteur, v_hote);
+
+  rendu := public.reprendre_partie(v_visiteur, v_compte, 30);
+  if rendu is distinct from true or pg_temp.restes_d_ami(v_visiteur) <> 0 then
+    raise exception 'ECHEC : la part d''amis reste sous l''ancien compte, vers un compte ancien : %, %',
+      rendu, pg_temp.restes_d_ami(v_visiteur);
+  end if;
+  if (select c.code from public.codes_ami c where c.joueur = v_compte) is distinct from 'VECX22'
+    or public.regarder_code_ami(la_saison, 'BNUS22') is not null then
+    raise exception 'ECHEC : le compte perd son code, ou celui du visiteur marche encore';
+  end if;
+  if pg_temp.compteurs(v_compte) is distinct from array[16, 16, 26, 21] then
+    raise exception 'ECHEC : les compteurs de deux codes ne s''additionnent pas : %',
+      pg_temp.compteurs(v_compte);
+  end if;
+  if pg_temp.vient_de(v_compte) is not null or pg_temp.amis_de(v_compte) is distinct from '21' then
+    raise exception 'ECHEC : passée à un compte ancien, l''invitation reste, ou l''ami se perd : %, %',
+      pg_temp.vient_de(v_compte), pg_temp.amis_de(v_compte);
+  end if;
+  if (select e.etat from public.etats_joueur e where e.joueur = v_compte) is distinct from v_partie
+    or (select p.place from public.places p where p.joueur = v_compte) is distinct from 505 then
+    raise exception 'ECHEC : passée à un compte ancien, la partie perd son coffre ou sa place d''invité';
+  end if;
+
+  insert into public.invitations (invite, inviteur, saison, naissance)
+  values (pg_temp.tc(41), v_compte, la_saison, 'ocean');
+  insert into public.etats_joueur (joueur, saison, etat, version)
+  values (pg_temp.tc(41), la_saison, '{"tier":4}', 1);
+  lu := pg_temp.compter(la_saison, v_compte);
+  if lu -> 'dixieme' is distinct from 'false'::jsonb
+    or pg_temp.compteurs(v_compte) is distinct from array[17, 17, 27, 21] then
+    raise exception 'ECHEC : le bonus déjà gagné d''un côté est donné encore : %, %',
+      lu, pg_temp.compteurs(v_compte);
+  end if;
+end;
+$$;
+
+do $$
+declare
+  la_saison bigint;
+  rendu boolean;
+  lu jsonb;
+begin
+  select s.id into strict la_saison from public.saisons s where s.debut = '2000-04-01';
+  insert into public.codes_ami (joueur, code, comptes, payes, saison_payes, coffres_gagnes,
+    coffres_pris, bonus_gagne_le)
+  values (pg_temp.tc(12), 'CEXA22', 5, 5, la_saison, 5, 0, null),
+    (pg_temp.tc(32), 'CEXB22', 30, 30, la_saison - 1, 40, 40, now()),
+    (pg_temp.tc(13), 'CEXC22', 9, 9, la_saison - 1, 9, 0, null),
+    (pg_temp.tc(33), 'CEXD22', 2, 2, la_saison, 2, 0, null);
+
+  rendu := public.reprendre_partie(pg_temp.tc(12), pg_temp.tc(32), 30);
+  if rendu is distinct from true
+    or pg_temp.compteurs(pg_temp.tc(32)) is distinct from array[35, 5, 45, 40]
+    or (select c.saison_payes from public.codes_ami c where c.joueur = pg_temp.tc(32))
+      is distinct from la_saison then
+    raise exception 'ECHEC : les amis payés du compte la saison d''avant comptent dans les trente : %',
+      pg_temp.compteurs(pg_temp.tc(32));
+  end if;
+  rendu := public.reprendre_partie(pg_temp.tc(13), pg_temp.tc(33), 30);
+  if rendu is distinct from true
+    or pg_temp.compteurs(pg_temp.tc(33)) is distinct from array[11, 2, 11, 0]
+    or (select c.saison_payes from public.codes_ami c where c.joueur = pg_temp.tc(33))
+      is distinct from la_saison then
+    raise exception 'ECHEC : les amis payés du visiteur la saison d''avant comptent dans les trente : %',
+      pg_temp.compteurs(pg_temp.tc(33));
+  end if;
+
+  lu := pg_temp.compter(la_saison, pg_temp.tc(33));
+  if lu -> 'dixieme' is distinct from 'true'::jsonb or lu -> 'amis' is distinct from '0'::jsonb
+    or pg_temp.compteurs(pg_temp.tc(33)) is distinct from array[11, 2, 21, 0] then
+    raise exception 'ECHEC : dix amis atteints en réunissant deux comptes ne donnent pas le bonus : %, %',
+      lu, pg_temp.compteurs(pg_temp.tc(33));
+  end if;
+  lu := pg_temp.compter(la_saison, pg_temp.tc(33));
+  if lu is not null or pg_temp.compteurs(pg_temp.tc(33)) is distinct from array[11, 2, 21, 0] then
+    raise exception 'ECHEC : le bonus de deux comptes réunis est donné deux fois : %', lu;
+  end if;
+end;
+$$;
+
+do $$
+declare
+  v_visiteur constant uuid := pg_temp.tc(14);
+  v_compte constant uuid := pg_temp.tc(34);
+  v_hote constant uuid := pg_temp.tc(24);
+  v_commun constant uuid := pg_temp.tc(44);
+  la_saison bigint;
+  rendu boolean;
+begin
+  select s.id into strict la_saison from public.saisons s where s.debut = '2000-04-01';
+  insert into public.invitations (invite, inviteur, saison, naissance) values
+    (v_compte, v_visiteur, la_saison, 'ocean'), (v_visiteur, v_hote, la_saison, 'ocean');
+  insert into public.amities (petit, grand, finie_le) values
+    (v_visiteur, v_compte, now()), (v_visiteur, v_compte, null), (v_visiteur, v_hote, null),
+    (v_visiteur, v_commun, null), (v_compte, v_commun, null);
+  insert into public.nouvelles_ami (joueur, sorte, autre) values (v_compte, 'fini', v_visiteur);
+
+  rendu := public.reprendre_partie(v_visiteur, v_compte, 30);
+  if rendu is distinct from true or pg_temp.restes_d_ami(v_visiteur) <> 0 then
+    raise exception 'ECHEC : deux comptes amis ne se réunissent pas : %, %',
+      rendu, pg_temp.restes_d_ami(v_visiteur);
+  end if;
+  if pg_temp.vient_de(v_compte) is not null then
+    raise exception 'ECHEC : le compte invité par le visiteur garde une invitation : %',
+      pg_temp.vient_de(v_compte);
+  end if;
+  if pg_temp.amis_de(v_compte) is distinct from '24,44' then
+    raise exception 'ECHEC : un ami commun a deux liens, ou un ami se perd : %',
+      pg_temp.amis_de(v_compte);
+  end if;
+  if pg_temp.nouvelles_de(v_compte) is distinct from '24 arrive 34' then
+    raise exception 'ECHEC : une nouvelle entre les deux comptes reste : %',
+      pg_temp.nouvelles_de(v_compte);
+  end if;
+end;
+$$;
+
+do $$
+declare
+  la_saison bigint;
+  rendu boolean;
+  v_paire record;
+begin
+  select s.id into strict la_saison from public.saisons s where s.debut = '2000-04-01';
+  insert into public.invitations (invite, inviteur, saison, naissance) values
+    (pg_temp.tc(35), pg_temp.tc(25), la_saison, 'ocean'),
+    (pg_temp.tc(15), pg_temp.tc(45), la_saison, 'ocean'),
+    (pg_temp.tc(16), pg_temp.tc(36), la_saison, 'ocean'),
+    (pg_temp.tc(46), pg_temp.tc(16), la_saison, 'ocean'),
+    (pg_temp.tc(17), pg_temp.tc(27), la_saison, 'ocean'),
+    (pg_temp.tc(18), pg_temp.tc(28), la_saison, 'ocean');
+  insert into public.amities (petit, grand) values (pg_temp.tc(16), pg_temp.tc(36));
+  insert into public.codes_ami (joueur, code) values (pg_temp.tc(36), 'FAMA22');
+  insert into public.arrivees (joueur, jour) values (pg_temp.tc(37), '2000-04-02');
+  insert into public.places (joueur, saison, monde, place)
+  values (pg_temp.tc(38), la_saison, 90, 38);
+
+  for v_paire in
+    select * from (values
+      (15, '25', 'deux invitations reçues : celle du compte ne reste pas seule'),
+      (16, null, 'le visiteur invité par le compte lui-même : l''invitation reste'),
+      (17, null, 'un compte déjà arrivé un jour reçoit une invitation'),
+      (18, null, 'un compte qui a déjà une place reçoit une invitation')
+    ) t (visiteur, attendu, echec)
+  loop
+    rendu := public.reprendre_partie(
+      pg_temp.tc(v_paire.visiteur), pg_temp.tc(v_paire.visiteur + 20), 30
+    );
+    if rendu is distinct from true
+      or pg_temp.vient_de(pg_temp.tc(v_paire.visiteur + 20)) is distinct from v_paire.attendu
+      or pg_temp.restes_d_ami(pg_temp.tc(v_paire.visiteur)) <> 0 then
+      raise exception 'ECHEC : % : %, %', v_paire.echec,
+        pg_temp.vient_de(pg_temp.tc(v_paire.visiteur + 20)),
+        pg_temp.restes_d_ami(pg_temp.tc(v_paire.visiteur));
+    end if;
+  end loop;
+  if exists (select 1 from public.invitations i where i.inviteur = pg_temp.tc(45))
+    or pg_temp.amis_de(pg_temp.tc(36)) is not null
+    or pg_temp.vient_de(pg_temp.tc(46)) is distinct from '36' then
+    raise exception 'ECHEC : l''invitation du visiteur reste chez qui l''a invité, le compte est son propre ami, ou l''invité du visiteur se perd';
+  end if;
+end;
+$$;
+
+do $$
+declare
+  v_visiteur constant uuid := pg_temp.tc(19);
+  v_compte constant uuid := pg_temp.tc(39);
+  la_saison bigint;
+  rendu boolean;
+begin
+  select s.id into strict la_saison from public.saisons s where s.debut = '2000-04-01';
+  insert into public.amities (petit, grand) values
+    (v_visiteur, pg_temp.tc(51)), (v_visiteur, pg_temp.tc(52)), (v_visiteur, pg_temp.tc(53));
+  insert into public.amities (petit, grand) values
+    (v_compte, pg_temp.tc(51)), (v_compte, pg_temp.tc(54));
+  begin
+    perform public.reprendre_partie(v_visiteur, v_compte, null);
+    raise exception 'ECHEC : une reprise sans borne d''amis est acceptée';
+  exception when invalid_parameter_value then null;
+  end;
+  rendu := public.reprendre_partie(v_visiteur, v_compte, 3);
+  if rendu is distinct from true or pg_temp.amis_de(v_compte) is distinct from '51,52,54' then
+    raise exception 'ECHEC : trop d''amis après une reprise, ou le compte perd les siens : %, %',
+      rendu, pg_temp.amis_de(v_compte);
+  end if;
+  if pg_temp.nouvelles_de(v_compte) is distinct from '53 fini 39'
+    or not exists (select 1 from public.amities a
+      where a.petit = v_compte and a.grand = pg_temp.tc(53) and a.finie_le is not null) then
+    raise exception 'ECHEC : l''ami en trop n''est pas prévenu, ou sa ligne ne reste pas : %',
+      pg_temp.nouvelles_de(v_compte);
+  end if;
+
+  insert into public.etats_joueur (joueur, saison, etat, version)
+  values (pg_temp.tc(9), la_saison, '{"counters":{"harvests":2}}', 1);
+  insert into public.codes_ami (joueur, code) values (pg_temp.tc(8), 'RFUS22');
+  insert into public.amities (petit, grand) values (pg_temp.tc(8), pg_temp.tc(55));
+  if public.reprendre_partie(pg_temp.tc(8), pg_temp.tc(9), 30)
+    or public.reprendre_partie(pg_temp.tc(8), gen_random_uuid(), 30)
+    or public.reprendre_partie(v_compte, pg_temp.tc(1), 30) then
+    raise exception 'ECHEC : une reprise passe vers un compte qui a joué, vers un compte disparu, ou depuis un compte par courriel';
+  end if;
+  if pg_temp.restes_d_ami(pg_temp.tc(8)) <> 2 or pg_temp.restes_d_ami(pg_temp.tc(9)) <> 0
+    or pg_temp.amis_de(v_compte) is distinct from '51,52,54' then
+    raise exception 'ECHEC : une reprise refusée déplace des amis';
+  end if;
+end;
+$$;
+
+do $$
+declare
+  la_saison bigint;
+  v_comptes integer;
+begin
+  select s.id into strict la_saison from public.saisons s where s.debut = '2000-04-01';
+  perform public.compter_tous_les_amis(la_saison, 4, 30, 1, 10, 10);
+  insert into public.codes_ami (joueur, code) values
+    (pg_temp.tc(60), 'TVSA22'), (pg_temp.tc(61), 'TVSB22'), (pg_temp.tc(62), 'TVSC22');
+  insert into public.invitations (invite, inviteur, saison, naissance)
+  select pg_temp.tc(n), pg_temp.tc(case n when 83 then 61 when 84 then 62 else 60 end), la_saison, 'ocean'
+  from generate_series(70, 84) n;
+  insert into public.etats_joueur (joueur, saison, etat, version)
+  select pg_temp.tc(n), la_saison,
+    jsonb_build_object('tier', case n when 82 then 3 when 83 then 5 when 84 then 1 else 4 end), 1
+  from generate_series(70, 84) n;
+
+  v_comptes := public.compter_tous_les_amis(la_saison, 4, 30, 1, 10, 10);
+  delete from public.etats_joueur e
+  where e.joueur in (select pg_temp.tc(n) from generate_series(70, 84) n);
+  if v_comptes is distinct from 13
+    or pg_temp.compteurs(pg_temp.tc(60)) is distinct from array[12, 12, 22, 0]
+    or pg_temp.compteurs(pg_temp.tc(61)) is distinct from array[1, 1, 1, 0]
+    or pg_temp.compteurs(pg_temp.tc(62)) is distinct from array[0, 0, 0, 0] then
+    raise exception 'ECHEC : les arrivés de tous les joueurs ne sont pas comptés avant l''effacement des parties : %, %, %, %',
+      v_comptes, pg_temp.compteurs(pg_temp.tc(60)), pg_temp.compteurs(pg_temp.tc(61)),
+      pg_temp.compteurs(pg_temp.tc(62));
+  end if;
+  if (select c.saison_payes from public.codes_ami c where c.joueur = pg_temp.tc(60))
+      is distinct from la_saison then
+    raise exception 'ECHEC : ces amis ne sont pas payés dans la saison qui finit';
+  end if;
+  v_comptes := public.compter_tous_les_amis(la_saison + 1, 4, 30, 1, 10, 10);
+  if v_comptes is distinct from 0
+    or pg_temp.compteurs(pg_temp.tc(60)) is distinct from array[12, 12, 22, 0] then
+    raise exception 'ECHEC : compter tous les amis deux fois compte deux fois : %', v_comptes;
+  end if;
+end;
+$$;
+
+set local enable_seqscan = off;
+do $$
+declare
+  v_verrou text := format(
+    'select 1 from auth.users u where u.id = any (array[%1$L, %2$L]::uuid[] || array('
+    'select case when a.petit = %1$L then a.grand else a.petit end from public.amities a '
+    'where a.petit = %1$L or a.grand = %1$L)) order by u.id for key share of u',
+    pg_temp.tc(39), pg_temp.tc(1));
+begin
+  perform pg_temp.plan_par_index(v_verrou, 'users', 'users_pkey');
+  perform pg_temp.plan_par_index(v_verrou, 'amities', null);
+  perform pg_temp.plan_par_index(format(
+    'delete from public.nouvelles_ami n where (n.joueur = %1$L and n.autre = %2$L) '
+    'or (n.joueur = %2$L and n.autre = %1$L)', pg_temp.tc(39), pg_temp.tc(1)),
+    'nouvelles_ami', null);
+end;
+$$;
+set local enable_seqscan = on;
+
+set local role service_role;
+do $$
+begin
+  if public.reprendre_partie(gen_random_uuid(), gen_random_uuid(), 30) is distinct from false then
+    raise exception 'ECHEC : le serveur ne peut pas reprendre une partie';
+  end if;
+  begin
+    perform public.compter_tous_les_amis(1, 4, 30, 1, 10, 10);
+    raise exception 'ECHEC : le serveur peut compter les amis de tout le jeu';
+  exception when insufficient_privilege then null;
+  end;
+end;
+$$;
+reset role;
 
 -- 9. Suppression d'un compte : tout ce qui est au joueur s'en va ; son avis reste, sans lui.
 reset role;
