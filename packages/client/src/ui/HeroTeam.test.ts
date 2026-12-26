@@ -3,11 +3,13 @@ import type { Heroes, PlayerState } from "@o27/core";
 import { HEROES } from "@o27/data";
 import type { HeroId, Order } from "@o27/data";
 import { createElement } from "react";
+import type { ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { HeroStars } from "./HeroPlate";
 import { HeroSheetBody } from "./HeroSheetBody";
 import { HeroTeam } from "./HeroTeam";
+import { walk } from "./heldHooks.fixture";
 
 const ATTACKER: HeroId = "heros-limule";
 const nothing = (): void => undefined;
@@ -47,6 +49,29 @@ describe("ce que l'équipe montre d'un héros en place", () => {
     expect(shown(HEROES.growTier - 1)).toContain("Limule");
     expect(shown(HEROES.growTier - 1)).not.toContain('class="hero-stars"');
     expect(shown(HEROES.growTier)).toContain('class="hero-stars"');
+  });
+});
+
+describe("le bouton d'une place vide", () => {
+  it("vers les coffres quand aucun héros trouvé n'y va, ou qu'aucun n'est trouvé", () => {
+    type Part = ReactElement<{ readonly slot?: string; readonly onClick?: () => void }>;
+    const drawn = (part: Part): Part[] =>
+      walk((part.type as (props: unknown) => unknown)(part.props)) as Part[];
+    const press = (state: PlayerState): readonly string[] => {
+      const went: string[] = [];
+      const page = HeroTeam({
+        ...team(state),
+        onChests: () => went.push("chests"),
+        onCollection: () => went.push("collection"),
+      });
+      const columns = (walk(page) as Part[]).filter((one) => one.props.slot === "defense");
+      const places = columns.flatMap(drawn).filter((one) => one.props.slot === "defense");
+      const buttons = places.flatMap(drawn).filter((one) => one.type === "button");
+      for (const button of buttons) button.props.onClick?.();
+      return went;
+    };
+    expect(press(player([ATTACKER]))).toEqual(["chests"]);
+    expect(press(player([]))).toEqual(["chests"]);
   });
 });
 
