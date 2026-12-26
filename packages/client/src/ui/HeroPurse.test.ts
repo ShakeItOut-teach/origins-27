@@ -96,6 +96,12 @@ describe("la liste des héros et de leurs essences", () => {
     expect(missing(READY)).toEqual([false, false]);
   });
 
+  it("dans une liste étroite, deux jauges passent à la ligne plutôt que de se toucher", () => {
+    const css = readSheet("../ui/HeroPurseSheets.css");
+    expect(ruleOf(css, ".hero-purse-price")).toContain("flex-wrap: wrap");
+    expect(ruleOf(css, ".hero-purse-price > *")).toContain("min-width: max-content");
+  });
+
   it("sans héros, elle dit d'où ils viennent et y mène", () => {
     const html = sheet(growing({ amber: 5 }));
     expect(html).toContain("Aucun héros pour l’instant");
