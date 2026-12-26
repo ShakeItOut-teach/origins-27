@@ -68,13 +68,16 @@ export {
   FRIEND_CODE_SIGNS,
   FRIEND_RAIDED_GESTURE,
   FriendCodeSchema,
+  FriendRaidsReadSchema,
   FriendRulesSchema,
 } from "./friends";
 export type {
   FriendArrival,
   FriendArrivalGesture,
   FriendChestGesture,
+  FriendRaidsRead,
   FriendRules,
+  RaidingFriendRead,
 } from "./friends";
 export {
   GESTURE_KEEP_DAYS,

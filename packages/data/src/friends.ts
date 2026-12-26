@@ -56,3 +56,20 @@ export const FRIEND_CHEST_GESTURES = [
 export type FriendChestGesture = (typeof FRIEND_CHEST_GESTURES)[number];
 
 export const FRIEND_RAIDED_GESTURE = "friendRaidedWarned";
+
+const NO_FRIEND_RAIDS = { raiding: [], raidedBy: [] };
+const PlaceNumberSchema = z.number().int().min(0);
+const RaidingFriendReadSchema = z.object({
+  id: z.number().int().min(1),
+  name: z.string().min(1).nullable().catch(null),
+  slot: PlaceNumberSchema,
+});
+export type RaidingFriendRead = z.infer<typeof RaidingFriendReadSchema>;
+
+export const FriendRaidsReadSchema = z
+  .object({
+    raiding: z.array(PlaceNumberSchema).catch([]),
+    raidedBy: z.array(RaidingFriendReadSchema).catch([]),
+  })
+  .catch(NO_FRIEND_RAIDS);
+export type FriendRaidsRead = z.infer<typeof FriendRaidsReadSchema>;

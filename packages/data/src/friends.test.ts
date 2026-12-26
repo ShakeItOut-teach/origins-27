@@ -8,6 +8,7 @@ import {
   FRIEND_CODE_LENGTH,
   FRIEND_CODE_SIGNS,
   FriendCodeSchema,
+  FriendRaidsReadSchema,
   FriendRulesSchema,
   GESTURES,
   elementTier,
@@ -61,6 +62,36 @@ describe("les amis : réglages et code", () => {
     for (const name of names) {
       expect(name).toMatch(/^[a-zA-Z]{1,24}$/);
       expect(GESTURES).not.toContain(name);
+    }
+  });
+});
+
+describe("les pillages entre amis, relus par le site (R-142g, C-16)", () => {
+  const friend = { id: 4, name: "Vorticella", slot: 7 };
+  const none = { raiding: [], raidedBy: [] };
+
+  it("les places à prévenir et l'ami qui pille, avec ou sans nom, sans un champ de plus", () => {
+    const sent = { raiding: [0, 12], raidedBy: [friend, { id: 9, name: null, slot: 8 }] };
+    expect(FriendRaidsReadSchema.parse(sent)).toEqual(sent);
+    const newer = { ...sent, plus: 1, raidedBy: [{ ...friend, plus: 1 }] };
+    expect(FriendRaidsReadSchema.parse(newer)).toEqual({ raiding: [0, 12], raidedBy: [friend] });
+  });
+
+  it.each([[undefined], [null], ["tordu"], [[]], [3], [{}], [{ raiding: ["12"], raidedBy: [{}] }]])(
+    "absent, inconnu ou abîmé : rien (%j)",
+    (sent) => {
+      expect(FriendRaidsReadSchema.parse(sent)).toEqual(none);
+    },
+  );
+
+  it("une moitié abîmée laisse l'autre, et un nom abîmé n'est qu'un nom absent", () => {
+    expect(FriendRaidsReadSchema.parse({ raiding: -1, raidedBy: [friend] })).toEqual({
+      raiding: [],
+      raidedBy: [friend],
+    });
+    for (const name of [undefined, "", 3]) {
+      const read = FriendRaidsReadSchema.parse({ raiding: [1], raidedBy: [{ ...friend, name }] });
+      expect(read).toEqual({ raiding: [1], raidedBy: [{ ...friend, name: null }] });
     }
   });
 });
