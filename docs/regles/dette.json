@@ -248,7 +248,7 @@
       "packages/client/src/game/mapLayout.test.ts": 1,
       "packages/client/src/game/mapLayout.ts": 5,
       "packages/client/src/game/missing.test.ts": 1,
-      "packages/client/src/game/missing.ts": 20,
+      "packages/client/src/game/missing.ts": 19,
       "packages/client/src/game/motion.test.ts": 5,
       "packages/client/src/game/motion.ts": 31,
       "packages/client/src/game/move-stats.ts": 7,

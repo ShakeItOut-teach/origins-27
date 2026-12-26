@@ -191,7 +191,7 @@ const cropped = `(() => {
   const rest = document.querySelector(".births-rest");
   if (rest !== null) {
     const hidden = [...rest.querySelectorAll(".birth-lot")].some((one) => apart(edge(one), edge(line)));
-    if ((getComputedStyle(rest, "::after").top === "0px") !== hidden) found.push("« … » ne dit pas les lots cachés");
+    if ((getComputedStyle(rest.querySelector(".births-more")).top === "0px") !== hidden) found.push("« … » ne dit pas les lots cachés");
   }
   for (const row of document.querySelectorAll(".birth-list li")) {
     const [lot, left] = [...row.children].map(edge);

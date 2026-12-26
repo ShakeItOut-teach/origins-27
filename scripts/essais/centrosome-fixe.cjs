@@ -12,7 +12,7 @@ const {
   openBuilding,
   shoot,
 } = require("./gestes.cjs");
-const { NO_TUTORIAL, load, openTrial, tierProblems } = require("./partie.cjs");
+const { BLOCKS, NO_TUTORIAL, loadWithout, openTrial, tierProblems } = require("./partie.cjs");
 
 const BASE = process.argv[2] ?? "http://127.0.0.1:5173";
 const OUT = process.argv[3] ?? null;
@@ -321,23 +321,12 @@ async function oneSize(browser, size) {
   return failed;
 }
 
-const BLOCKS = {
-  panne: (page) => page.call("Network.setBlockedURLs", { urls: ["*CentrosomePanel*"] }),
-  chargement: (page) =>
-    page.call("Fetch.enable", { patterns: [{ urlPattern: "*CentrosomePanel*" }] }),
-};
-
 async function whileLoading(browser, size) {
   let failed = 0;
-  for (const [name, stop] of Object.entries(BLOCKS)) {
+  for (const name of Object.keys(BLOCKS)) {
     const page = await start(browser, size, { last: CALM });
     try {
-      await page.call("Network.enable");
-      await page.call("Network.setCacheDisabled", { cacheDisabled: true });
-      await page.call("Network.setBypassServiceWorker", { bypass: true });
-      await stop(page);
-      await load(page, `${BASE}/`);
-      await sleep(2500);
+      await loadWithout(page, BASE, { how: name, part: "CentrosomePanel" });
       await openBuilding(page, "nursery");
       await shoot(page, OUT, size, name);
       const come = await page.evaluate(shown("troop-tray"));

@@ -1,9 +1,10 @@
 const fs = require("node:fs");
 const { sleep } = require("../video/navigateur.cjs");
 const { stateOf } = require("./centrosome-etats.cjs");
-const { FROZEN, alone, byId, cropped, drag, openBuilding } = require("./gestes.cjs");
+const { FROZEN, alone, byId, cropped, drag, keyboard, openBuilding } = require("./gestes.cjs");
 const { key, openMap, shoot, textOf, touch } = require("./gestes.cjs");
-const { NO_TUTORIAL, openTrial } = require("./partie.cjs");
+const { BLOCKS, NO_TUTORIAL, loadWithout, openTrial } = require("./partie.cjs");
+const { ARMY, BIRTHS, CLOSED, SCENES, TWO, YOUNG, lots } = require("./spliceosome-etats.cjs");
 
 const BASE = process.argv[2] ?? "http://127.0.0.1:5173";
 const OUT = process.argv[3] ?? null;
@@ -12,63 +13,11 @@ const NAMED = process.argv[5] ?? null;
 const PORT = 9472;
 const TIER = 12;
 const SIZES = [
-  { width: 320, height: 568 },
-  { width: 375, height: 812 },
-  { width: 1280, height: 800 },
+  { width: 320, height: 568, keyboard: 253 },
+  { width: 375, height: 812, keyboard: 291 },
+  { width: 1280, height: 800, keyboard: 0 },
 ];
 const PARTY = "o27.partie-essai.v1";
-const YOUNG = { hunter: 42, armored: 30, swift: 20 };
-const ARMY = { ...YOUNG, toxic: 60, guardian: 24, scout: 18, rotifer: 36, tardigrade: 9 };
-
-const lots = (list) => `${FROZEN}
-  state.splicing = {
-    nextAt: state.now + 60_000,
-    lots: ${JSON.stringify(list)}.map(([troop, into, count]) => ({
-      troop, into, count, remaining: count, at: state.now - 600_000,
-      price: { sugar: 100_000_000, bricks: 60_000_000, proteins: 5_000_000 },
-    })),
-  };`;
-const TWO = [
-  ["hunter", "toxic", 25],
-  ["armored", "tardigrade", 12],
-];
-const SIX = [...TWO, ...TWO, ...TWO];
-const LONG = [
-  ["hunter", "eurypterid", 98_700],
-  ["armored", "trilobite", 1200],
-  ["hunter", "toxic", 98_700],
-];
-const BIRTHS = `
-  state.training = { troop: "swift", remaining: 8, nextAt: state.now + 60_000 };`;
-
-const SCENES = [
-  { name: "choix", into: "toxic", rank: 3 },
-  { name: "ouverture", into: "toxic", rank: 2, troops: YOUNG, lone: true },
-  { name: "lvl-max", rank: 5, touch: "splice-top", into: "eurypterid" },
-  { name: "ressources-manquantes", rank: 3, amounts: [165_000, 150_000, 0], why: "birth-missing" },
-  { name: "file-en-cours", rank: 3, change: lots(TWO) },
-  { name: "file-depliee", rank: 3, change: lots(TWO), touch: "births-line" },
-  { name: "longue-file", rank: 5, change: lots(LONG) },
-  { name: "longue-file-depliee", rank: 5, change: lots(LONG), touch: "births-line" },
-  { name: "file-pleine", rank: 3, change: lots(SIX), why: "splice-why-busy" },
-  {
-    name: "toutes-enfermees",
-    ...{ rank: 3, troops: { swift: 5 }, change: lots(TWO), touch: "troop-role-frappe" },
-    why: "splice-why-locked",
-  },
-  { name: "aucune", rank: 3, troops: { swift: 0 }, why: "splice-why-none" },
-  { name: "aide", rank: 3, touch: "legend-open", tall: true },
-  {
-    name: "immense",
-    ...{ rank: 5, amounts: [90_000_000, 80_000_000, 9_000_000] },
-    troops: { hunter: 1_234_567, toxic: 98_765, armored: 45_678, rotifer: 9_876 },
-    change: lots([
-      ["hunter", "eurypterid", 123_456],
-      ["armored", "trilobite", 98_765],
-    ]),
-  },
-];
-
 const measure = `(() => {
   const edge = (element) => element.getBoundingClientRect();
   const box = (selector) => {
@@ -88,7 +37,7 @@ const measure = `(() => {
   return {
     stage: box(".splice-stage, .birth-list"), roles: box(".army-roles"), levels: box(".army-levels"),
     queue: box(".births"), tray: box('[data-testid="troop-tray"]'), go: box(".troop-tray-go"),
-    first: box(".troop-slider"),
+    first: box(".troop-slider"), bottom: innerHeight - edge(tray).bottom,
     wide: said.filter((one) => one.clientWidth > 0 && one.scrollWidth > one.clientWidth + 1
       && getComputedStyle(one).display !== "inline").map(named),
     out: said.filter((one) => edge(one).width > 0
@@ -208,6 +157,19 @@ async function numbers(page, size, first) {
   return found;
 }
 
+async function toTheQueue(page) {
+  await page.tap(byId("splice-way-locked"));
+  await sleep(300);
+  const found = [];
+  if ((await page.evaluate("document.activeElement?.id")) !== "births-list")
+    found.push("« Voir la file » ne donne pas le focus à la liste");
+  if (await page.evaluate(shown("splice-way-locked")))
+    found.push("« Voir la file » reste, file ouverte");
+  if (!(await page.evaluate(shown("splice-why-locked"))))
+    found.push("la phrase du refus disparaît");
+  return found;
+}
+
 async function oneScene(browser, size, scene) {
   const page = await start(browser, size, scene);
   try {
@@ -220,6 +182,12 @@ async function oneScene(browser, size, scene) {
     if (seen.scrolls && scene.tall !== true) found.push("la vue défile");
     if (scene.into !== undefined && (await page.evaluate(target)) !== scene.into)
       found.push(`la cible n'est pas ${scene.into}`);
+    if (
+      scene.locked !== undefined &&
+      (await page.evaluate(textOf("splice-locked"))) !== scene.locked[scene.lang ?? "fr"]
+    )
+      found.push(`les ${scene.locked.fr} enfermées ne sont pas écrites`);
+    if (scene.why === "splice-why-locked") found.push(...(await toTheQueue(page)));
     if (scene.lone && (await page.evaluate(shown("splice-top"))))
       found.push("« Lvl max » sans second niveau");
     if (scene.why !== undefined && !(await page.evaluate(shown(scene.why))))
@@ -247,6 +215,9 @@ async function elsewhere(browser, size) {
     await shoot(page, OUT, size, "enfermees-centrosome");
     if ((await page.evaluate(textOf("stage-locked"))) !== "25")
       found.push("le Centrosome ne dit pas les 25 enfermées");
+    await page.tap(byId("troop-role-defend"));
+    await page.tap(byId("troop-pick-armored"));
+    await sleep(100);
     if (
       await page.evaluate(
         `(document.querySelector('${byId("stage-splice")}')?.offsetHeight ?? 0) > 0`,
@@ -254,7 +225,7 @@ async function elsewhere(browser, size) {
     ) {
       await page.tap(byId("stage-splice"));
       await sleep(1200);
-      if ((await page.evaluate(target)) !== "toxic") found.push("le lien n'ouvre pas la troupe");
+      if ((await page.evaluate(target)) !== "guardian") found.push("le lien n'ouvre pas la troupe");
     }
     await touch(page, `[role="dialog"] ${byId("glyph-close")}`);
     if (await page.evaluate(shown("troops-view"))) found.push("la fiche ne se ferme pas");
@@ -301,6 +272,103 @@ async function closedBefore(browser, size) {
   }
 }
 
+const still = `(() => {
+  const box = (one) => one.getBoundingClientRect();
+  const board = box(document.querySelector(".page-closed .lens"));
+  const slots = [...document.querySelectorAll(".slot.is-still")];
+  const name = (one) => one.dataset.testid.slice(13);
+  const found = [];
+  for (const one of slots) {
+    const [round, label] = [box(one), box(one.querySelector(".slot-level"))];
+    if (round.left < board.left || round.right > board.right || round.top < board.top)
+      found.push(name(one) + " sort de la planche");
+    for (const other of slots.filter((two) => two !== one)) {
+      const { left, top, width } = box(other);
+      const [x, y] = [left + width / 2, top + width / 2];
+      const near = [Math.max(label.left, Math.min(x, label.right)), Math.max(label.top, Math.min(y, label.bottom))];
+      if (Math.hypot(near[0] - x, near[1] - y) < width / 2)
+        found.push("le niveau de " + name(one) + " couvre " + name(other));
+    }
+  }
+  if (slots.length !== 12) found.push(slots.length + " médaillons au lieu de 12");
+  if (document.documentElement.scrollWidth > innerWidth) found.push("la page défile de côté");
+  return found;
+})()`;
+
+async function closedSeason(browser, size) {
+  const page = await start(browser, size, { rank: 5, change: CLOSED });
+  try {
+    await shoot(page, OUT, size, "saison-fermee");
+    return await page.evaluate(still);
+  } finally {
+    await page.close();
+  }
+}
+
+async function withoutPage(browser, size) {
+  const found = [];
+  for (const how of Object.keys(BLOCKS)) {
+    const page = await start(browser, size, { rank: 3 });
+    try {
+      await loadWithout(page, BASE, { how, part: "SplicePanel" });
+      await openBuilding(page, "spliceosome");
+      await shoot(page, OUT, size, how);
+      if (await page.evaluate(shown("troop-tray"))) found.push(`${how} : la page est venue`);
+    } finally {
+      await page.close();
+    }
+  }
+  return found;
+}
+
+async function unbuilt(browser, size) {
+  const page = await start(browser, size, { rank: 3, built: 0 });
+  try {
+    await openBuilding(page, "spliceosome");
+    await shoot(page, OUT, size, "niveau-0");
+    const found = (await page.evaluate(shown("splices"))) ? ["la page avant le bâtiment"] : [];
+    if (!(await page.evaluate(shown("sheet")))) found.push("aucune fiche");
+    return found;
+  } finally {
+    await page.close();
+  }
+}
+
+async function allLocked(browser, size) {
+  const change = lots([["hunter", "toxic", 25]]);
+  const page = await start(browser, size, { rank: 3, troops: {}, change });
+  try {
+    await openMap(page);
+    await touch(page, PREY, 1);
+    await shoot(page, OUT, size, "envoi-toutes-enfermees");
+    const said = await page.evaluate(
+      `document.querySelector('[role="dialog"]')?.textContent ?? ""`,
+    );
+    return /Spliceosome/.test(said) ? [] : [`l'envoi ne dit pas où elles sont : ${said}`];
+  } finally {
+    await page.close();
+  }
+}
+
+async function typing(browser, size) {
+  if (size.keyboard === 0) return [];
+  const page = await start(browser, size, { rank: 3 });
+  try {
+    await openBuilding(page, "spliceosome");
+    await page.tap(byId("slider-field"));
+    await page.call("Input.insertText", { text: "3" });
+    await keyboard(page, size.keyboard);
+    const seen = await page.evaluate(measure);
+    await shoot(page, OUT, size, "clavier");
+    const found = problems("clavier", { ...seen, figure: 48 }, null);
+    if (Math.abs(seen.bottom - size.keyboard) > 1)
+      found.push("le panneau n'est pas sur le clavier");
+    return found;
+  } finally {
+    await page.close();
+  }
+}
+
 function report(size, name, found) {
   const label = `${String(size.width)}x${String(size.height)}-${name}`;
   console.log(found.length === 0 ? `ok    ${label}` : `ÉCHEC ${label}\n  ${found.join("\n  ")}`);
@@ -322,6 +390,11 @@ async function main() {
         ["avant-la-recherche", closedBefore],
         ["ailleurs", elsewhere],
         ["deux-files", together],
+        ["saison-fermee", closedSeason],
+        ["sans-la-page", withoutPage],
+        ["niveau-0", unbuilt],
+        ["envoi-toutes-enfermees", allLocked],
+        ["clavier", typing],
       ])
         if (wanted(name)) failed += report(size, name, await step(browser, size));
     });
