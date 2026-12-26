@@ -8530,6 +8530,7 @@ create table public.essai_lien (joueur uuid references auth.users (id) on delete
 do $$
 declare
   avant constant timestamptz := now() - interval '30 days';
+  il_y_a_30_jours constant bigint := (extract(epoch from avant) * 1000)::bigint;
   garde text;
   la_saison bigint;
   essais integer[];
@@ -8549,12 +8550,16 @@ begin
   update public.passage_visiteurs set depuis = now() - interval '60 days' where seul;
   insert into auth.users (id, is_anonymous, created_at)
   select pg_temp.vi(n), n not in (4, 19), avant - interval '10 days' from generate_series(1, 12) n
-  union all select pg_temp.vi(15), true, avant - interval '10 days'
+  union all select pg_temp.vi(n), true, avant - interval '10 days' from generate_series(15, 18) n
   union all select pg_temp.vi(19), false, avant - interval '10 days';
   update auth.users set created_at = avant where id = pg_temp.vi(2);
   update auth.users set created_at = now() - interval '61 days' where id = pg_temp.vi(3);
   update auth.users set email = 'cinq@exemple.fr' where id = pg_temp.vi(5);
   update auth.users set email_change = 'six@exemple.fr' where id = pg_temp.vi(6);
+  update auth.users set phone = '33600000016' where id = pg_temp.vi(16);
+  update auth.users set phone_change = '33600000017' where id = pg_temp.vi(17);
+  insert into auth.identities (provider_id, user_id, identity_data, provider)
+  values ('dix-huit', pg_temp.vi(18), '{"sub":"dix-huit"}', 'google');
   insert into auth.users (id, is_anonymous, created_at) values (pg_temp.vi(14), true, null);
 
   perform public.enregistrer(pg_temp.vi(7), la_saison, 0, '{"counters":{"harvests":1}}', null, null);
@@ -8565,12 +8570,13 @@ begin
   end if;
   insert into public.invitations (invite, inviteur, saison, naissance)
   values (pg_temp.vi(10), pg_temp.vi(19), la_saison, 'ailleurs');
-  perform public.prendre_jeton(pg_temp.vi(11), 'etat', 3, 60000, 1000);
+  perform public.prendre_jeton(pg_temp.vi(11), 'ordre', 3, 60000, il_y_a_30_jours - 1);
+  perform public.prendre_jeton(pg_temp.vi(11), 'etat', 3, 60000, il_y_a_30_jours + 1);
   perform public.donner_avis(pg_temp.vi(12), '2027-01-12', 12, 9, 4::smallint, 'Bien', 'fr', 5);
   insert into public.essai_lien (joueur) values (pg_temp.vi(15));
 
   essais[1] := pg_temp.purger_les_essais(avant);
-  garde := '02 03 04 05 06 07 08 09 10 11 12 14 15 19';
+  garde := '02 03 04 05 06 07 08 09 10 11 12 14 15 16 17 18 19';
   if essais[1] <> 1 or pg_temp.restes() <> garde then
     raise exception 'ECHEC : la purge des visiteurs devait effacer le compte vide seul : % effacés, restent %',
       essais[1], pg_temp.restes();
@@ -8578,6 +8584,15 @@ begin
   essais[1] := pg_temp.purger_les_essais(now());
   if essais[1] <> 0 or pg_temp.restes() <> garde then
     raise exception 'ECHEC : un visiteur part avant trente jours';
+  end if;
+
+  insert into auth.users (id, is_anonymous, created_at)
+  values (pg_temp.vi(13), true, avant - interval '10 days');
+  perform public.prendre_jeton(pg_temp.vi(13), 'etat', 3, 60000, il_y_a_30_jours - 1);
+  essais[1] := pg_temp.purger_les_essais(avant);
+  if essais[1] <> 1 or pg_temp.restes() <> garde then
+    raise exception 'ECHEC : un appel de plus de trente jours retient un visiteur : % effacés, restent %',
+      essais[1], pg_temp.restes();
   end if;
 
   delete from public.comptes_ayant_joue where joueur = pg_temp.vi(9);
@@ -8592,7 +8607,13 @@ begin
   essais[5] := pg_temp.purger_les_essais(avant);
   update public.passage_visiteurs set depuis = now() - interval '62 days' where seul;
   essais[6] := pg_temp.purger_les_essais(avant);
-  if essais <> array[1, 1, 1, 1, 1, 1] or pg_temp.restes() <> '02 04 05 07 10 12 14 19' then
+  update auth.users set phone = null where id = pg_temp.vi(16);
+  essais[7] := pg_temp.purger_les_essais(avant);
+  update auth.users set phone_change = '' where id = pg_temp.vi(17);
+  essais[8] := pg_temp.purger_les_essais(avant);
+  delete from auth.identities where user_id = pg_temp.vi(18);
+  essais[9] := pg_temp.purger_les_essais(avant);
+  if essais <> array[1, 1, 1, 1, 1, 1, 1, 1, 1] or pg_temp.restes() <> '02 04 05 07 10 12 14 19' then
     raise exception 'ECHEC : chaque compte devait tenir par un seul lien : %, restent %',
       essais, pg_temp.restes();
   end if;

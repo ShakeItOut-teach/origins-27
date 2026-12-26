@@ -4,7 +4,8 @@ Date : 2026-12-26 · État : proposée ; ce que le propriétaire a dit est cité
 confirmer ». Branche `visiteurs-limites`, partie de `main` (a3d369a5). Tâche R-22 du plan `docs/plans/2026-11-29-mise-aux-regles.md`,
 préalable de la page Amis (ADR 0186, 0205).
 
-Change en partie l'ADR 0021 (points 2, 3 et 5 : le jeton est pris avant de vérifier la session ; ce que la purge efface des débits).
+Change en partie l'ADR 0021 (points 2, 3 et 5 : le jeton est pris avant de vérifier la session ; quels débits la purge
+efface) et ce qu'il dit du coût d'un refus.
 
 Fichiers de la barrière touchés (C-02) : `.github/workflows/ci.yml` (une étape qui pose la limite), `docs/regles/backend.md` (le contrôle de
 B-08), `docs/regles/dette.json` (des lignes de commentaire en moins), `scripts/regles/mise-en-ligne.test.cjs` (nouveau : les essais de cette
@@ -55,7 +56,8 @@ Un compte part seulement si **tout** est vrai :
 
 - il est anonyme, sans e-mail ni téléphone, même en attente de confirmation, et sans identité liée ;
 - il a plus de 30 jours, et il a été créé **après** la mise en ligne de cette purge ;
-- aucune ligne, dans aucune table, ne pointe vers lui. La liste des tables n'est pas écrite : elle est lue dans le catalogue de la base, par
+- son dernier appel connu a plus de 30 jours ;
+- aucune autre ligne, dans aucune table, ne pointe vers lui. La liste des tables n'est pas écrite : elle est lue dans le catalogue de la base, par
   les clés étrangères vers `auth.users`. Une table ajoutée demain protège ses comptes sans rien changer ici.
 
 **Pourquoi une trace nouvelle.** `transferer` et la remise à zéro retirent d'un compte tout ce qui prouvait qu'il a joué. Sans rien de plus,
@@ -63,8 +65,11 @@ l'ancien compte d'une liaison serait pris pour un compte vide. `comptes_ayant_jo
 par un déclencheur sur `etats_joueur`, effacée avec le compte. Pour les comptes d'avant, rien ne permet de le savoir : `passage_visiteurs.depuis`
 les écarte tous, pour toujours. Le premier effacement aura donc lieu au plus tôt trente jours après la mise en ligne.
 
-**Un compte qui a appelé le serveur reste** : il a une ligne dans `debits`, et l'ADR 0024 dit « une ligne rattachée, quelle qu'elle soit ». En
-pratique la purge vise les comptes créés et jamais servis, ce que laisse un script. C'est la lecture prudente (choix de Claude, à confirmer).
+**Un visiteur sans partie reste tant que son dernier appel connu a moins de trente jours** (choix de Claude, à confirmer). Sa ligne de
+`debits` compte les demandes, elle n'est pas à lui : la purge efface d'abord les lignes de plus de trente jours de ses candidats, puis cherche
+s'il leur reste un lien. Un visiteur venu quand la saison est fermée part donc trente jours après son dernier passage. Après un arrêt brutal de
+la base, `debits` repart vide (table `unlogged`, ADR 0021) et seul l'âge du compte compte ; un compte qui a joué, lui, tient par
+`comptes_ayant_joue`, une table ordinaire.
 
 **Coût** (B-12 à B-14). Un passage lit au plus 500 comptes par la clé primaire, à partir du dernier vu, et repart du début une fois au bout.
 Deux passages en même temps : le second rend 0. Deux colonnes vers `auth.users` n'avaient pas d'index qui commence par elles
@@ -144,7 +149,8 @@ avant ce changement. À écrire avec l'interface : cette branche ne touche pas �
 - `packages/server/src/visitors.test.ts`, `packages/data/src/visitors.test.ts` : l'appel, ses chiffres, sa panne.
 - `scripts/regles/mise-en-ligne.test.cjs` : la valeur du fichier, l'étape qui la pose et la vérifie, et `verify_jwt = true` pour la
   fonction du jeu.
-- `supabase/tests/acces.sql`, bloc à part : seul le compte vide part ; chaque lien retiré un par un ; l'ancien compte d'une liaison ; les lots ;
+- `supabase/tests/acces.sql`, bloc à part : seul le compte vide part ; un appel de plus de trente jours ne retient pas, un appel récent
+  retient ; chaque lien retiré un par un, téléphone et identité compris ; l'ancien compte d'une liaison ; les lots ;
   les bornes ; les colonnes sans clé ; les index ; un joueur arrêté compté une fois par fenêtre et par chemin ; les droits.
 - `supabase/tests/deux-sessions.cjs` : une partie naît pendant la purge.
 

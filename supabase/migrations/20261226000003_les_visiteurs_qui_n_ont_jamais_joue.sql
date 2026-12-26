@@ -88,6 +88,12 @@ begin
     return 0;
   end if;
 
+  delete from public.debits d
+  where d.joueur = any (v_vides)
+    and d.debut < (
+      extract(epoch from least(p_cree_avant, now() - interval '30 days')) * 1000
+    )::bigint;
+
   select string_agg(
     format(' and not exists (select 1 from %I.%I t where t.%I = u.id)',
       n.nspname, r.relname, a.attname),

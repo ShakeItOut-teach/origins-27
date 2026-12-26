@@ -7,7 +7,10 @@ corriger les failles graves du lot 1, dont celle-ci ; il n'a pas lu cet ADR et n
 sur les chiffres, qui sont une proposition technique qu'il peut changer.
 
 Changé en partie par l'ADR 0214 (26/12/2026) : le jeton de débit est pris avant de vérifier la session (points 2 et 3) ; la purge des
-visiteurs garde tout compte qui a une ligne dans `debits` (point 5) ; la limite par adresse et le compte des refus existent.
+visiteurs garde un compte sans partie tant que son dernier appel connu dans `debits` a moins de trente jours, et après un arrêt brutal de la
+base, qui vide `debits`, seul l'âge du compte compte (point 5) ; la limite par adresse et le compte des refus existent. « Le coût d'un refus »
+n'est plus celui écrit plus bas : aucun appel au service des comptes ; le premier refus d'une fenêtre écrit dans `debits` et dans `usage_refus`,
+les suivants ne coûtent qu'un appel à la base, sans rien écrire.
 
 ## Contexte
 

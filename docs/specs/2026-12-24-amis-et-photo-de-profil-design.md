@@ -177,8 +177,9 @@ autre océan » :
     (`supabase/tests/remise-a-zero.sql`, l. 144-154).
 16. **`?ami=` survit au renvoi vers origins27.com** : `homeUrl` recopie les paramètres de l'adresse
     (`client/src/game/newAddress.ts:151-157`).
-17. **Fait depuis (R-22, ADR 0214)** : la création de comptes est limitée à 60 par heure et par adresse, et les
-    visiteurs qui n'ont jamais joué partent après 30 jours.
+17. **Fait depuis (R-22, ADR 0214)** : la création de comptes est limitée à 60 par heure et par adresse. Sont
+    effacés les visiteurs créés depuis cette mise en ligne il y a plus de 30 jours, sans e-mail ni téléphone, sans partie, sans
+    aucune ligne à eux, et sans appel depuis 30 jours. Les comptes créés avant restent tous.
 18. **Réparé depuis (ADR 0189)** : un vrai joueur était montré dans la zone de l'organisme simulé dont il tient la place.
     Il est maintenant à la zone et à la case de sa vitrine (`humanAt`, `core/src/seen-organisms.ts`). La distance entre deux
     amis est donc la vraie.
