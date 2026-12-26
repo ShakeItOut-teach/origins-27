@@ -723,9 +723,13 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
   le jeton de débit pris avant la vérification de la session ; un joueur
   arrêté compte une fois par fenêtre et par chemin dans `usage_refus`. Livrée
   sans attendre R-12 : `purger()` n'existe pas encore, la purge suit celles qui existent.
-- **Reste :** ce que lit un nouveau joueur refusé (F-05, écran de chargement vide) ; les comptes
-  créés avant cette mise en ligne ne sont jamais purgés ; l'ancien compte d'une liaison est
-  l'affaire de R-106, qui le trouvera marqué dans `comptes_ayant_joue`.
+- **Reste :** ce que lit un nouveau joueur refusé (F-05, écran de chargement vide) ; un
+  visiteur effacé qui revient lit que sa partie ne s'ouvre plus, alors qu'il n'en a jamais eu :
+  côté client, retenir si l'appareil a déjà reçu une partie, et sinon ouvrir un compte neuf sans
+  cette fiche ; les comptes créés avant cette mise en ligne ne sont pas dans
+  `comptes_ayant_joue`, la date `depuis` seule les protège, et ils ne sont jamais purgés ;
+  l'ancien compte d'une liaison est l'affaire de R-106, et n'est marqué que si sa partie est née
+  après cette mise en ligne.
 - **Attend :** rien
 - **Écarts couverts :** serveur n° 15
 
@@ -2491,7 +2495,9 @@ ADR 0054, 0055, 0057 et 0058).
   `signalements_comptes`, qui suit en même temps que `attaques`, jamais avant. Pour
   chaque table : elle suit, ou la raison pour laquelle elle ne suit pas est écrite. Puis, dans
   la même opération, l'ancien compte de visiteur est effacé seulement si plus aucune ligne ne
-  lui est rattachée (ADR 0024) ; sinon il reste. Test SQL qui compare table par table, avant
+  lui est rattachée (ADR 0024) ; sinon il reste. La trace `comptes_ayant_joue` (ADR 0214) n'est pas
+  au joueur : elle ne suit pas, ne compte pas parmi les lignes rattachées, et part avec l'ancien
+  compte ; si une autre ligne le retient, elle reste aussi. `debits` : même traitement. Test SQL qui compare table par table, avant
   et après : rien de ce qui était au joueur n'a disparu ; si le déplacement échoue, rien n'est
   effacé. Les anciens comptes des liaisons passées ne sont pas touchés.
 - **Attend :** rien

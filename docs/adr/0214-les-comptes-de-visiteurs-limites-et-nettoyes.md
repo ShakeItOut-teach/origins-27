@@ -21,8 +21,10 @@ Ce que le propriétaire a déjà décidé, mot pour mot :
 - ADR 0020. Question : « Les comptes de visiteurs qui n'ont jamais joué (aucune partie enregistrée) : les effacer après 30 jours ? »
   Réponse : « Oui, après 30 jours ».
 - ADR 0024. Question : « Après liaison à un e-mail, j'efface l'ancien compte vide, une fois ses trophées déplacés ? » Réponse : « Oui,
-  efface-le ». Cet accord ne vise pas les anciens comptes déjà laissés par des liaisons, et n'autorise jamais à effacer un compte auquel une
-  ligne de la base est rattachée. L'effacement de l'ancien compte d'une liaison reste la tâche R-106.
+  efface-le ».
+
+Lecture retenue par l'ADR 0024, pas ses mots : ce second accord ne vise pas les anciens comptes déjà laissés par des liaisons, qui ont joué, et
+un ancien compte ne part que si plus rien ne lui est rattaché. Cet effacement reste la tâche R-106 ; il n'est pas fait ici.
 
 Le constat du plan, « comptes anonymes illimités », était en partie faux. La documentation de Supabase dit qu'une limite existe d'office :
 **30 comptes anonymes par heure et par adresse**. Elle est décrite pour `/auth/v1/signup` sans e-mail ni téléphone, et se règle.
@@ -55,15 +57,19 @@ comptes examinés par passage. La base refuse elle-même moins de 30 jours.
 Un compte part seulement si **tout** est vrai :
 
 - il est anonyme, sans e-mail ni téléphone, même en attente de confirmation, et sans identité liée ;
-- il a plus de 30 jours, et il a été créé **après** la mise en ligne de cette purge ;
+- il a plus de 30 jours, et il a été créé **après** la mise en ligne de cette purge (choix de Claude, à confirmer) ;
 - son dernier appel connu a plus de 30 jours ;
 - aucune autre ligne, dans aucune table, ne pointe vers lui. La liste des tables n'est pas écrite : elle est lue dans le catalogue de la base, par
   les clés étrangères vers `auth.users`. Une table ajoutée demain protège ses comptes sans rien changer ici.
 
-**Pourquoi une trace nouvelle.** `transferer` et la remise à zéro retirent d'un compte tout ce qui prouvait qu'il a joué. Sans rien de plus,
-l'ancien compte d'une liaison serait pris pour un compte vide. `comptes_ayant_joue` garde donc une ligne par compte qui a eu une partie, écrite
-par un déclencheur sur `etats_joueur`, effacée avec le compte. Pour les comptes d'avant, rien ne permet de le savoir : `passage_visiteurs.depuis`
-les écarte tous, pour toujours. Le premier effacement aura donc lieu au plus tôt trente jours après la mise en ligne.
+**Pourquoi une trace nouvelle.** Une liaison et la remise à zéro retirent d'un compte sa partie, mais lui laissent ses lignes d'`arrivees` et de
+`presences`. Elles ne suffisent pas : elles s'écrivent après la réponse, leur échec va seulement au journal, et une règle ne doit pas dépendre
+d'un travail qui peut se perdre (B-07). Sans elles, l'ancien compte d'une liaison serait pris pour un compte vide. `comptes_ayant_joue` garde
+donc une ligne par compte dont la partie est créée ou reçue **après** cette mise en ligne, écrite avec la partie par un déclencheur sur
+`etats_joueur`, effacée avec le compte.
+
+Les comptes d'avant n'y sont pas, même s'ils ont une partie : `passage_visiteurs.depuis` seul les protège, et les écarte tous, pour toujours. Le
+premier effacement aura donc lieu au plus tôt trente jours après la mise en ligne.
 
 **Un visiteur sans partie reste tant que son dernier appel connu a moins de trente jours** (choix de Claude, à confirmer). Sa ligne de
 `debits` compte les demandes, elle n'est pas à lui : la purge efface d'abord les lignes de plus de trente jours de ses candidats, puis cherche
@@ -79,11 +85,13 @@ qui l'oublierait. Trois essais de plan acceptent désormais ces deux index à c�
 **Une partie qui naît pendant la purge.** Les candidats sont verrouillés en sautant ceux qu'une autre session tient ; l'effacement est une
 seconde instruction, qui relit les liens avec une vue neuve. Le compte en train de naître reste.
 
-### 3. Une demande sans session valide est limitée
+### 3. Une demande sans session valide est limitée, avant de vérifier la session (choix de Claude, à confirmer)
 
 L'ordre du routeur devient : lire qui le jeton dit être, sans le croire et sans aucun appel ; le chemin ; le jeton de débit ; puis seulement la
 vérification auprès du service des comptes, qui doit rendre le même joueur. Une demande sans jeton lisible reçoit 401 et ne coûte aucun appel.
 Une session fermée est limitée comme une session ouverte. Un compte disparu ou un identifiant illisible reçoit 401.
+Une panne du service des comptes répond 500 et va au journal, elle ne passe plus pour un refus ; pendant `/reprendre`, le client garde ainsi
+la clé de l'ancienne partie et réessaie.
 
 - Aucune adresse n'entre dans ce compte : un voisin de Wi-Fi n'est jamais refusé (conception des amis, partie 8).
 - **Ce sur quoi cela repose** : la passerelle de Supabase refuse un jeton mal signé avant notre code (`verify_jwt = true`,
@@ -132,20 +140,27 @@ aux listes gardées de `supabase/operations/remise-a-zero-saison-1.sql` et de `s
 
 Rien d'écrit : la page de chargement reste vide, et le client redemande toutes les trois secondes (`packages/client/src/game/session.ts`,
 `store.ts`, `App.tsx`). Il entre seul dès qu'une place se libère, une par minute. F-05 demande un message ; il manquait déjà
-avant ce changement. À écrire avec l'interface : cette branche ne touche pas à `packages/client`.
+avant ce changement. À écrire avec l'interface : cette branche n'écrit pas de code client.
+
+**Un visiteur effacé qui revient** avec l'ancienne session de son appareil lit « Votre partie ne s'ouvre plus ici », et qu'une partie sans e-mail
+sera perdue, alors qu'il n'en a jamais eu. Il n'est pas bloqué : « Commencer une nouvelle partie », puis « Oui, commencer ». Le code exact que
+rend le service des comptes pour un compte effacé n'a pas été essayé ; la fiche ne sort que sur 400 ou 401. Suite côté client : retenir sur
+l'appareil si une partie y a déjà été reçue ; si aucune ne l'a été, ouvrir un compte neuf sans cette fiche (`packages/client/src/game/session.ts`).
 
 ## Écarté
 
 - **Une limite par adresse dans notre propre base** : la création de compte ne passe pas par notre serveur, et il faudrait garder des adresses.
 - **Écrire la liste des tables dans la purge** : la prochaine table oubliée ferait perdre des données.
-- **Deviner qu'un compte d'avant n'a jamais joué** : la remise à zéro du 22/12/2026 a effacé les preuves.
+- **Deviner qu'un compte d'avant n'a jamais joué** : `arrivees` et `presences` ont survécu à la remise à zéro du
+  22/12/2026, mais elles peuvent manquer. Aucun compte d'avant n'est donc purgé.
 - **Compter les demandes sans jeton par adresse** : un café partagerait un compteur ; et ces demandes ne coûtent plus rien.
 - **Un captcha** : une gêne pour chaque nouveau joueur, et un service de plus.
 
 ## Contrôles
 
 - `packages/server/src/limits.test.ts` : aucun appel sans jeton lisible ; une session fermée est limitée ; un voisin ne l'est pas ; un compte
-  disparu ; un jeton qui ne rend pas le joueur annoncé.
+  disparu ; un jeton qui ne rend pas le joueur annoncé ; le service des comptes en panne. `router.test.ts` : la même panne pendant
+  `/reprendre`.
 - `packages/server/src/visitors.test.ts`, `packages/data/src/visitors.test.ts` : l'appel, ses chiffres, sa panne.
 - `scripts/regles/mise-en-ligne.test.cjs` : la valeur du fichier, l'étape qui la pose et la vérifie, et `verify_jwt = true` pour la
   fonction du jeu.
