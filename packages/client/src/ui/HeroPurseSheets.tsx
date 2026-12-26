@@ -51,7 +51,7 @@ function Row({ state, lang, row, onHero }: Props & { readonly row: StarRow }) {
           {gauges.length > 0 && (
             <span className="hero-purse-price">
               {gauges.map((gauge) => (
-                <HeroGauge key={gauge.fact.label} gauge={gauge} testId="purse-gauge" />
+                <HeroGauge key={gauge.fact.label} gauge={gauge} testId="purse-gauge" price />
               ))}
             </span>
           )}

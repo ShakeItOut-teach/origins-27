@@ -86,6 +86,16 @@ describe("la liste des héros et de leurs essences", () => {
     expect(sheet(SHORT)).not.toContain("wait-dot");
   });
 
+  it("dans la liste, le prix qui manque est marqué, l'autre non (G-20)", () => {
+    const missing = (state: PlayerState): readonly boolean[] =>
+      [...sheet(state).matchAll(/<span[^>]*data-testid="purse-gauge"[^>]*>/g)].map(([tag]) =>
+        tag.includes("data-missing"),
+      );
+    expect(missing(SHORT)).toEqual([true, false]);
+    expect(missing(rich(HERO, grown(1), cost.cells, cost.amber - 1))).toEqual([false, true]);
+    expect(missing(READY)).toEqual([false, false]);
+  });
+
   it("sans héros, elle dit d'où ils viennent et y mène", () => {
     const html = sheet(growing({ amber: 5 }));
     expect(html).toContain("Aucun héros pour l’instant");
