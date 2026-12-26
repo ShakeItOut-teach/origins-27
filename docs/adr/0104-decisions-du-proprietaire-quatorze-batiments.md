@@ -10,6 +10,9 @@ Le code arrive par lots (cahier du 14/12/2026, parties 2 à 5).
 Remplacé en partie par l'ADR 0170 (23/12/2026) : le Symbiosome est la maison des héros, présent
 dès le début ; il n'y a plus de compagnon.
 
+Remplacé en partie par l'ADR 0201 (25/12/2026) : les Jonctions sont retirées ; les dons et l'aide suivent deux
+recherches d'alliance, et changer de bannière ne demande plus de bâtiment.
+
 ## Contexte
 
 Le 14/12/2026, le propriétaire a fixé de nouvelles règles de progression

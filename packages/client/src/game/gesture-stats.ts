@@ -7,8 +7,10 @@ import {
   DONATION_GESTURES,
   FAQ_IDS,
   FRIEND_ARRIVAL_GESTURES,
+  FRIEND_CHEST_GESTURES,
   GESTURES,
   SORTIE_GESTURES,
+  SPLICING_GESTURES,
   RETIRED_TUTORIALS,
   TUTORIAL_IDS,
   TUTORIAL_TIMING_GESTURES,
@@ -16,8 +18,10 @@ import {
 import type {
   DonationGesture,
   FriendArrivalGesture,
+  FriendChestGesture,
   Gesture,
   SortieGesture,
+  SplicingGesture,
   RetiredTutorial,
   TutorialId,
 } from "@o27/data";
@@ -44,13 +48,21 @@ type OtherGesture = Exclude<
 >;
 
 type NamedGesture =
-  OtherGesture | SortieGesture | DonationGesture | FriendArrivalGesture | "tutoSkipAll";
+  | OtherGesture
+  | SortieGesture
+  | DonationGesture
+  | SplicingGesture
+  | FriendArrivalGesture
+  | FriendChestGesture
+  | "tutoSkipAll";
 
 const OTHERS: ReadonlySet<string> = new Set([
   ...GESTURES.filter((gesture) => !/^(tab|rub|tuto|know|help|faq)/.test(gesture)),
   ...SORTIE_GESTURES,
   ...DONATION_GESTURES,
+  ...SPLICING_GESTURES,
   ...Object.values(FRIEND_ARRIVAL_GESTURES),
+  ...FRIEND_CHEST_GESTURES,
   "tutoSkipAll",
 ]);
 

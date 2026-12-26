@@ -3,7 +3,7 @@
  * rang acquis, la recherche en cours au Réticulum, ou le rang suivant avec ce qu'il demande. Le
  * moteur décide de tout (`rankResearchOffer`) ; ce fichier ne fait que le mettre en mots.
  */
-import { pathOf, rankResearchOffer, tierWait } from "@o27/core";
+import { organelleOpen, pathOf, rankResearchOffer, tierWait } from "@o27/core";
 import type {
   ClosedRank,
   OrganelleNeed,
@@ -18,7 +18,6 @@ import { noteGesture } from "./gestures";
 import { shortfalls } from "./missing";
 import { fillText, formatCount, formatCountdown, translate } from "./text";
 import type { Lang } from "./text";
-import { isOrganelleOpen } from "./unlock";
 
 /**
  * Les cellules filles qu'un rang ouvre. Celles des 27 chemins n'en sont pas : leur branche les
@@ -57,7 +56,7 @@ export interface OpenNeeds extends TierWait {
 }
 
 export function openNeeds(missing: readonly OrganelleNeed[], state: PlayerState): OpenNeeds {
-  const open = missing.filter(({ organelle }) => isOrganelleOpen(organelle, state.tier));
+  const open = missing.filter(({ organelle }) => organelleOpen(state, organelle));
   const closed = missing.filter((need) => !open.includes(need));
   const last = Math.max(...closed.map(({ organelle }) => BALANCE.organelles[organelle].tier));
   return { open, ...tierWait(state, last) };

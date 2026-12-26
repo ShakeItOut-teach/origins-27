@@ -24,7 +24,7 @@ import {
 import type { Battle, PlayerState, Rival } from "./index";
 import { trackReports } from "./reports";
 import { readBattle, writeBattle } from "./save-battle";
-import { heroArmyPercent } from "./stats";
+import { armyHundredths, heroArmyPercent } from "./stats";
 import { firstSortie } from "./sorties";
 
 const HOUR = 3_600_000;
@@ -73,7 +73,10 @@ describe("le héros et la Paroi dans le rapport d'une défense (ADR 0146)", () =
     const without = { ...state, heroes: { ...state.heroes, defense: null } };
     const percent = modifierPercent(state, "defense") - modifierPercent(without, "defense");
     expect(percent).toBeGreaterThan(0);
-    expect(battle.defender.hero).toEqual({ hero: "heros-limule", level: 3, stars: 1, percent });
+    const hundredths = armyHundredths(state, "defense") - armyHundredths(without, "defense");
+    expect(Math.trunc(hundredths / 100)).toBe(percent);
+    const seen = { hero: "heros-limule", level: 3, stars: 1, percent, hundredths };
+    expect(battle.defender.hero).toEqual(seen);
     expect(battle.attacker.hero).toBeUndefined();
   });
 
@@ -109,7 +112,7 @@ describe("le héros et la Paroi dans le rapport d'une défense (ADR 0146)", () =
       },
     };
     expect(heroSide(moving, "offense")).toEqual({
-      hero: { hero: "heros-ichtyosaure", level: 3, stars: 1, percent: 0 },
+      hero: { hero: "heros-ichtyosaure", level: 3, stars: 1, percent: 0, hundredths: 0 },
     });
     expect(heroSide(moving, "defense")).toEqual({});
   });
@@ -265,6 +268,7 @@ describe("un héros parti puis mis en défense (ADR 0161)", () => {
       level: 3,
       stars: 1,
       percent: 0,
+      hundredths: 0,
     });
   });
 });
@@ -303,6 +307,7 @@ describe("le héros et la Paroi dans la sauvegarde (B-20)", () => {
     );
     expect(() => readBattle(withSide({ hero: { ...hero, level: 0 } }))).toThrow(TypeError);
     expect(() => readBattle(withSide({ hero: { ...hero, percent: 1.5 } }))).toThrow(TypeError);
+    expect(() => readBattle(withSide({ hero: { ...hero, hundredths: 1.5 } }))).toThrow(TypeError);
     expect(() => readBattle(withSide({ hero: "heros-limule" }))).toThrow(TypeError);
     const lines = good.defender?.lines as Record<string, unknown>[];
     // Un niveau sur une autre ligne que la Paroi, ou un niveau négatif.

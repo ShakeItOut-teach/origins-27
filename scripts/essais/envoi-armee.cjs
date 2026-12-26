@@ -75,7 +75,7 @@ const ALLIED = `
     ...{ gift: false, recommended: null, syncedAt: state.now },
     tech: {
       ...{ network: 0, reserves: 0, worksites: 0, pack: 0, looting: 0, currents: 0 },
-      ...{ membrane: 0, reinforcements: 0, sharedUpkeep: 0 },
+      ...{ membrane: 0, reinforcements: 0, sharedUpkeep: 0, donations: 0, helping: 0 },
     },
   };`;
 
@@ -385,7 +385,7 @@ const SCENES = [
   },
   {
     name: "rival-main",
-    seen: `document.querySelector(".send-sheet [aria-pressed=true]") === null`,
+    seen: `document.querySelector('.send-sheet [data-testid^="party-"][aria-pressed=true]') === null`,
     kind: "rival",
     troops: HUGE,
     change: LATER,
@@ -642,7 +642,7 @@ const measure = `(() => {
     const seen = box(button);
     if (seen.width === 0) continue;
     if (seen.height < 43.5 || seen.width < 43.5) say(button, "trop petit");
-    if (seen.height > 52) say(button, "passe à la ligne");
+    if (seen.height > 52 && !button.matches(".hero-strip-one")) say(button, "passe à la ligne");
     if (button.scrollWidth > button.clientWidth + 1) say(button, "son texte dépasse");
   }
   const facts = [...sheet.querySelectorAll(".send-fact")];
@@ -705,7 +705,7 @@ async function show(page, size, scene) {
 }
 
 const go = `document.querySelector(".send-go").textContent`;
-const pressed = `document.querySelector('.send-sheet [aria-pressed="true"]')?.dataset.testid ?? null`;
+const pressed = `document.querySelector('.send-sheet [data-testid^="party-"][aria-pressed="true"]')?.dataset.testid ?? null`;
 async function using(browser, size) {
   const page = await start(browser, size, { troops: SMALL });
   const found = await tierProblems(page, TIER);

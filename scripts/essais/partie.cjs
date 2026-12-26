@@ -89,9 +89,32 @@ async function openTrial(page, { base, tier, change = "", local = {} }) {
   await closeWindows(page);
 }
 
+const BLOCKS = {
+  panne: (page, part) => page.call("Network.setBlockedURLs", { urls: [`*${part}*`] }),
+  chargement: (page, part) =>
+    page.call("Fetch.enable", { patterns: [{ urlPattern: `*${part}*` }] }),
+};
+
+async function loadWithout(page, base, { how, part }) {
+  await page.call("Network.enable");
+  await page.call("Network.setCacheDisabled", { cacheDisabled: true });
+  await page.call("Network.setBypassServiceWorker", { bypass: true });
+  await BLOCKS[how](page, part);
+  await load(page, `${base}/`);
+  await sleep(2500);
+}
+
 async function tierProblems(page, tier) {
   const seen = await page.evaluate(`document.querySelector("main.page")?.dataset.tier`);
   return seen === String(tier) ? [] : [`palier ${String(seen)} au lieu de ${String(tier)}`];
 }
 
-module.exports = { NO_TUTORIAL, closeWindows, load, openTrial, tierProblems };
+module.exports = {
+  BLOCKS,
+  NO_TUTORIAL,
+  closeWindows,
+  load,
+  loadWithout,
+  openTrial,
+  tierProblems,
+};

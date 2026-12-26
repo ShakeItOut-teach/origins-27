@@ -7,6 +7,11 @@
   padding: 0 var(--space-5);
 }
 
+.births > .button {
+  flex: none;
+  min-width: 0;
+}
+
 .births-line {
   display: flex;
   flex: 1 1 0;
@@ -47,20 +52,54 @@
   }
 }
 
+.births-lots,
+.births-rest {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  align-items: center;
+}
+
 .births-lots {
-  display: block;
   flex: 1 1 0;
+  column-gap: var(--space-1);
+  min-width: 0;
   height: var(--touch);
   overflow: hidden;
   line-height: 1;
-  text-align: start;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+}
+
+.births-others {
+  flex: 1 1 1ch;
+  height: var(--touch);
+  overflow: hidden;
+}
+
+.births-rest {
+  position: relative;
+  column-gap: var(--space-2);
+  padding-inline-end: 1ch;
+}
+
+.births-rest::before {
+  width: 0;
+  height: var(--touch);
+  content: "";
+}
+
+.births-more {
+  position: absolute;
+  inset-inline-end: 0;
+  top: min(0px, 100% - 2 * var(--touch));
+  display: grid;
+  align-items: center;
+  height: var(--touch);
 }
 
 .birth-lot {
   display: inline-flex;
   align-items: center;
+  flex: none;
   gap: var(--space-2);
   height: 28px;
   white-space: nowrap;
@@ -68,7 +107,6 @@
 
 .births-lots .birth-lot {
   height: var(--touch);
-  vertical-align: middle;
 }
 
 .births-lots .troop-glyph {
@@ -86,11 +124,7 @@
   margin: 0 calc(-1 * var(--space-1)) calc(-1 * var(--space-1)) 0;
 }
 
-.births-lots .birth-lot + .birth-lot {
-  margin-inline-start: var(--space-3);
-}
-
-.births-lots .birth-lot:first-child {
+.births-lots > .birth-lot {
   color: var(--text);
 }
 
@@ -99,6 +133,8 @@
   flex: none;
   align-items: center;
   gap: var(--space-1);
+  height: var(--touch);
+  margin-inline-start: auto;
 }
 
 .births-line[aria-expanded="true"] .births-mark {
@@ -136,6 +172,10 @@
   margin-bottom: auto;
 }
 
+.birth-list .birth-left {
+  text-align: end;
+}
+
 .birth-list [aria-current] {
   color: var(--text);
 }
@@ -143,6 +183,14 @@
 @media (max-width: 359px) {
   .births {
     padding-inline: var(--space-4);
+  }
+
+  .births-line {
+    gap: var(--space-1);
+  }
+
+  .births:has(> .button) .births-left .line-icon {
+    display: none;
   }
 
   .birth-list {

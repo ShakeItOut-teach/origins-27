@@ -32,6 +32,8 @@ const TECH = {
   membrane: REACHED[3] + 80,
   reinforcements: REACHED[2] + 560,
   sharedUpkeep: REACHED[3] + 240,
+  donations: REACHED[1] + 260,
+  helping: REACHED[2] + 300,
 };
 
 const stateOf = ({ stock = [8640, 6180], tech = {}, given = 5, points = 460, change = "" }) => `
@@ -42,7 +44,7 @@ const stateOf = ({ stock = [8640, 6180], tech = {}, given = 5, points = 460, cha
   Object.assign(state, { construction: null, buildQueue: [], rankResearch: null, training: null });
   Object.assign(state.organelles, {
     ...{ nucleus: 12, mitochondrion: 11, vacuole: 11, cilia: 10, ribosome: 11, nursery: 10 },
-    ...{ wall: 10, receptor: 8, plasmid: 10, reticulum: 9, symbiosome: 9, junctions: 3 },
+    ...{ wall: 10, receptor: 8, plasmid: 10, reticulum: 9, symbiosome: 9 },
   });
   for (const troop of Object.keys(state.troops)) state.troops[troop] = 0;
   Object.assign(state.troops, { hunter: 60, armored: 45, toxic: 70, guardian: 48, rotifer: 40 });
@@ -118,6 +120,9 @@ const SCENES = [
   },
   { name: "grandes-reserves", with: BIG, act: inTurn(pick("reserves"), press("donation-max")) },
   { name: "aide", act: press("legend-open") },
+  { name: "dons-genereux", act: pick("donations") },
+  { name: "dons-genereux-aide", act: inTurn(pick("donations"), press("legend-open")) },
+  { name: "entraide-vive", act: pick("helping") },
   { name: "officier", with: { points: 900 }, act: pick("reinforcements") },
   {
     name: "officier-aide",
@@ -125,6 +130,7 @@ const SCENES = [
     act: inTurn(pick("worksites"), press("legend-open")),
   },
   { name: "anglais", lang: "en", act: press("donation-max") },
+  { name: "anglais-dons-genereux", lang: "en", act: pick("donations") },
   { name: "anglais-reserves", lang: "en", with: BIG, act: pick("reserves") },
 ];
 

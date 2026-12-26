@@ -1,4 +1,4 @@
-import type { ComponentProps } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import type { AddressMoveSheet as AddressMoveNow } from "./AddressMoveSheet";
 import type { AllianceSheet as AllianceSheetNow } from "./AllianceSheet";
 import type { ApexAnnounceSheet as ApexAnnounceNow } from "./ApexAnnounceSheet";
@@ -7,11 +7,16 @@ import type { ApexSheet as ApexSheetNow, MuseumSheet as MuseumSheetNow } from ".
 import type { CellCanvas as CellCanvasNow } from "../cell/CellCanvas";
 import type { CheatPanel as CheatPanelNow } from "./CheatPanel";
 import type { EventsSheet as EventsSheetNow } from "./EventsSheet";
-import { createPart } from "../game/lazyPart";
+import { createPart, failedAction } from "../game/lazyPart";
+import type { PartGap } from "../game/lazyPart";
+import { translate } from "../game/text";
+import type { Lang } from "../game/text";
 import type { FeedbackPanel as FeedbackPanelNow } from "./FeedbackPanel";
 import type { GazetteSheet as GazetteSheetNow } from "./GazetteSheet";
 import type { GenesOpenSheet as GenesOpenNow } from "./GenesOpenSheet";
 import type { HelpSheet as HelpSheetNow } from "./HelpSheet";
+import type { HeroPurse as HeroPurseNow } from "./HeroPurse";
+import type { HeroPurseSheets as HeroPurseSheetsNow } from "./HeroPurseSheets";
 import type { HeroesView as HeroesViewNow } from "./HeroesView";
 import type { JournalSheet as JournalSheetNow } from "./JournalSheet";
 import type { KnowFacts as KnowFactsNow } from "./KnowFacts";
@@ -56,6 +61,10 @@ const gazetteSheet = createPart(() =>
   import("./GazetteSheet").then((module) => module.GazetteSheet),
 );
 const helpSheet = createPart(() => import("./HelpSheet").then((module) => module.HelpSheet));
+const heroPurse = createPart(() => import("./HeroPurse").then((module) => module.HeroPurse));
+const heroPurseSheets = createPart(() =>
+  import("./HeroPurseSheets").then((module) => module.HeroPurseSheets),
+);
 const heroesView = createPart(() => import("./HeroesView").then((module) => module.HeroesView));
 const genesOpen = createPart(() =>
   import("./GenesOpenSheet").then((module) => module.GenesOpenSheet),
@@ -203,6 +212,35 @@ export function SanctionSheet(props: ComponentProps<typeof SanctionSheetNow>) {
 /** Le tournoi des APEX, sur l'écran de fermeture : il ne sert qu'après la fermeture (ADR 0111). */
 export function TournamentSection(props: ComponentProps<typeof TournamentSectionNow>) {
   return <OnDemand part={tournamentSection} props={props} />;
+}
+
+function noTongue(gap: PartGap, lang: Lang): ReactNode {
+  if (gap.kind === "waiting") return null;
+  const retry = gap.kind === "missing" && failedAction(gap.tries) === "retry" ? gap.retry : null;
+  return (
+    <button
+      type="button"
+      className="button button-small hero-purse-gap"
+      data-testid="hero-purse-gap"
+      onClick={() => {
+        if (retry === null) window.location.reload();
+        else retry();
+      }}
+    >
+      {translate(lang, retry === null ? "action.reload" : "action.retry")}
+    </button>
+  );
+}
+
+export function HeroPurse(props: ComponentProps<typeof HeroPurseNow>) {
+  return <OnDemand part={heroPurse} props={props} still={(gap) => noTongue(gap, props.lang)} />;
+}
+
+export function HeroPurseSheets(props: ComponentProps<typeof HeroPurseSheetsNow>) {
+  const close = (): void => {
+    props.onOpen(null);
+  };
+  return <OnDemand part={heroPurseSheets} props={props} sheet showWait onDismiss={close} />;
 }
 
 export function HeroesView(props: ComponentProps<typeof HeroesViewNow>) {

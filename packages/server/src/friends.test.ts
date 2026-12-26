@@ -13,6 +13,7 @@ import { INFO, NOW, ORDER_ID, START, setup } from "./router-setup";
 
 const CODE = "ABC234";
 const HOST_SLOT = 7;
+const BIRTH = ["accueillir_joueur", "prendre_place_ami"] as const;
 const { nearCells, farCells } = BALANCE.ocean.friend;
 const { organisms: ORGANISMS, guests: GUESTS } = BALANCE.world;
 const WITH_GIFT = HEROES.arrivalChests + FRIENDS.inviteeChests;
@@ -34,7 +35,7 @@ function linked(seat: Seat, found: unknown = { monde: 2, place: HOST_SLOT }) {
   const t = setup();
   const base = { written: null as unknown, lost: 0 };
   t.db.answer("lire_hote_ami", () => found);
-  t.db.answer("prendre_place_ami", (args) => {
+  const seated = (args: Readonly<Record<string, unknown>>): unknown => {
     const { p_code, p_places, p_numeros } = args as unknown as Asked;
     if (base.written === null && p_code === null) return { place: 0, naissance: null, hote: null };
     t.worlds.set("joueur-1", 2);
@@ -44,7 +45,8 @@ function linked(seat: Seat, found: unknown = { monde: 2, place: HOST_SLOT }) {
       throw new Error("réponse perdue");
     }
     return base.written;
-  });
+  };
+  for (const name of BIRTH) t.db.answer(name, seated);
   t.db.answer("prendre_place", () => (base.written as { place?: number } | null)?.place ?? 0);
   t.db.answer("lire_foule_du_monde", () => ({ cards: [humanCard(host)], taken: {} }));
   const visit = async (ami: unknown = CODE) => {
@@ -54,7 +56,7 @@ function linked(seat: Seat, found: unknown = { monde: 2, place: HOST_SLOT }) {
     const state: PlayerState = deserializeState(JSON.stringify(body.state));
     return { ...body, status: reply.status, state };
   };
-  const asked = () => t.db.argsOf("prendre_place_ami") as Asked[];
+  const asked = () => t.db.argsOf("accueillir_joueur") as Asked[];
   const counted = () =>
     (t.db.argsOf("noter_gestes") as { p_gestes: unknown }[]).map(({ p_gestes }) => p_gestes);
   return { ...t, base, visit, asked, counted };
@@ -195,27 +197,41 @@ describe("naître par le lien d'un ami", () => {
 });
 
 describe("l'invitation écrite en base n'est jamais perdue", () => {
-  it("la réponse de prendre_place_ami se perd après l'écriture : l'invité garde sa place et son coffre", async () => {
+  it("la réponse de accueillir_joueur se perd après l'écriture : l'invité garde sa place et son coffre", async () => {
     const t = linked((places) => inOcean(places[0] ?? -1));
     t.base.lost = 1;
     const { friend, state } = await t.visit();
     expect(friend).toBe("near");
     expect(state.slot).toBe(t.asked()[0]?.p_places[0]);
     expect(state.heroes.chests).toBe(WITH_GIFT);
-    expect(t.asked()).toHaveLength(2);
-    expect(t.asked()[1]).toEqual(t.asked()[0]);
+    expect(t.asked()).toHaveLength(1);
+    const again = t.db.argsOf("prendre_place_ami");
+    expect(again).toHaveLength(1);
+    expect(t.asked()[0]).toMatchObject(again[0] as object);
+    expect(Object.keys(again[0] as object)).toHaveLength(8);
     expect(t.names()).not.toContain("prendre_place");
-    expect(t.logs).toEqual([]);
+    expect(t.logs).toHaveLength(1);
   });
 
-  it("deux réponses perdues : il entre à la place écrite, sans coffre, avec une ligne au journal", async () => {
+  it("le compte des amis en panne à la naissance : l'invité garde son invitation et son coffre", async () => {
+    const t = linked((places) => inOcean(places[0] ?? -1));
+    t.db.fail("accueillir_joueur", { message: "panne" });
+    const { friend, state } = await t.visit();
+    expect(friend).toBe("near");
+    expect(state.slot).toBe(t.asked()[0]?.p_places[0]);
+    expect(state.heroes.chests).toBe(WITH_GIFT);
+    expect(t.names()).not.toContain("prendre_place");
+    expect(t.logs).toEqual([{ message: "panne" }]);
+  });
+
+  it("deux réponses perdues : il entre à la place écrite, sans coffre, avec deux lignes au journal", async () => {
     const t = linked((places) => inOcean(places[0] ?? -1));
     t.base.lost = 2;
     const { friend, state } = await t.visit();
     expect(friend).toBeUndefined();
     expect(state.slot).toBe(t.asked()[0]?.p_places[0]);
     expect(state.heroes.chests).toBe(HEROES.arrivalChests);
-    expect(t.logs).toHaveLength(1);
+    expect(t.logs).toHaveLength(2);
   });
 
   it("la place prise par le lien, la partie créée par une demande sans lien : le coffre est là", async () => {
@@ -271,28 +287,28 @@ describe("un lien n'empêche jamais d'entrer", () => {
     await plain(linked(() => ({ place: 0, naissance: null, hote: null })));
   });
 
-  it.each(["lire_hote_ami", "prendre_place_ami"])(
-    "%s en panne : journal, puis place ordinaire",
-    async (name) => {
+  it.each([[["lire_hote_ami"]], [BIRTH]])(
+    "%j en panne : journal, puis place ordinaire",
+    async (names) => {
       const t = linked(() => inOcean(9));
-      t.db.fail(name, { message: "panne" });
+      for (const name of names) t.db.fail(name, { message: "panne" });
       await plain(t);
-      expect(t.logs).toEqual([{ message: "panne" }]);
+      expect(t.logs).toEqual(names.map(() => ({ message: "panne" })));
     },
   );
 
   it.each([
-    ["lire_hote_ami", { monde: 0, place: 3 }],
-    ["lire_hote_ami", { monde: 1, place: null }],
-    ["prendre_place_ami", { place: 3, naissance: "toString", hote: null }],
-    ["prendre_place_ami", { place: 3, naissance: "autre", hote: null }],
-    ["prendre_place_ami", { place: -1, naissance: "ocean", hote: null }],
-    ["prendre_place_ami", { place: 3, naissance: "ocean", hote: "x" }],
-  ])("%s illisible %j : journal, puis place ordinaire", async (name, value) => {
+    [["lire_hote_ami"], { monde: 0, place: 3 }],
+    [["lire_hote_ami"], { monde: 1, place: null }],
+    [BIRTH, { place: 3, naissance: "toString", hote: null }],
+    [BIRTH, { place: 3, naissance: "autre", hote: null }],
+    [BIRTH, { place: -1, naissance: "ocean", hote: null }],
+    [BIRTH, { place: 3, naissance: "ocean", hote: "x" }],
+  ])("%j illisible %j : journal, puis place ordinaire", async (names, value) => {
     const t = linked(() => inOcean(9));
-    t.db.answer(name, () => value);
+    for (const name of names) t.db.answer(name, () => value);
     await plain(t);
-    expect(t.logs).toHaveLength(1);
+    expect(t.logs).toHaveLength(names.length);
   });
 
   it("une partie déjà là s'ouvre telle quelle, sans lire le lien", async () => {

@@ -1,16 +1,19 @@
-import { leaderAway } from "@o27/core";
+import { leaderAway, lockedSize } from "@o27/core";
 import type { PlayerState } from "@o27/core";
-import type { TroopId } from "@o27/data";
+import { contenders } from "@o27/core/hero-page";
+import type { Order, TroopId } from "@o27/data";
 import { useId } from "react";
 import { rowsOf } from "../game/army";
 import { formatFactor } from "../game/cutText";
-import { heroMedalImage, heroName } from "../game/heroView";
+import { heroName } from "../game/heroView";
 import { keepKeyboard } from "../game/keyboardRoom";
 import type { Shortcut } from "../game/partyChoice";
 import { fillText, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import type { PartyPick } from "../game/useParty";
+import { HeroStrip } from "./HeroStrip";
 import { LineIcon } from "./LineIcon";
+import { LockedCount } from "./LockedCount";
 import { TroopSlider } from "./TroopSlider";
 import "./PartyPicker.css";
 
@@ -66,26 +69,25 @@ export function PartyShortcuts(props: {
   );
 }
 
-export function PartyLeader({ state, lang }: { readonly state: PlayerState; readonly lang: Lang }) {
+export function PartyLeader(props: {
+  readonly state: PlayerState;
+  readonly lang: Lang;
+  readonly onOrder: (order: Order) => boolean;
+}) {
+  const { state, lang } = props;
   const hero = state.heroes.offense;
-  if (hero === null) return null;
   const away = leaderAway(state);
-  const name = heroName(lang, hero);
+  if (contenders(state, "offense").length === 0) return null;
   return (
-    <p
-      className="party-leader"
-      data-away={away ? "" : undefined}
-      data-testid={away ? "leader-away" : "party-leader"}
-    >
-      <img src={heroMedalImage(hero)} alt="" draggable={false} />
-      <strong>{name}</strong>
-      <span aria-hidden={away ? true : undefined}>
-        {translate(lang, away ? "hero.out" : "hero.leading")}
-      </span>
-      {away && (
-        <span className="voice-only">{fillText(translate(lang, "hero.leads"), { h: name })}</span>
+    <div className="party-leader" data-testid={away ? "leader-away" : "party-leader"}>
+      <LineIcon name="attack" size={20} />
+      <HeroStrip {...props} slot="offense" gesture="heroPicked" />
+      {away && hero !== null && (
+        <p className="voice-only">
+          {fillText(translate(lang, "hero.leads"), { h: heroName(lang, hero) })}
+        </p>
       )}
-    </p>
+    </div>
   );
 }
 
@@ -96,6 +98,7 @@ export function PartyRows(props: {
   readonly counter?: ((troop: TroopId) => number | null) | undefined;
 }) {
   const { state, lang, pick } = props;
+  const locked = lockedSize(state);
   return (
     <div className="party-rows" data-testid="party-rows">
       {rowsOf(state.troops).map((id) => {
@@ -122,6 +125,12 @@ export function PartyRows(props: {
           </TroopSlider>
         );
       })}
+      {locked > 0 && (
+        <p className="party-locked">
+          <LockedCount lang={lang} locked={locked} testId="party-locked" />
+          <span aria-hidden="true">{translate(lang, "party.locked")}</span>
+        </p>
+      )}
     </div>
   );
 }

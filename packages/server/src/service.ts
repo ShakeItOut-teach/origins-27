@@ -31,11 +31,11 @@ import type {
   Step,
 } from "@o27/core";
 import { OrderRequestSchema } from "@o27/data";
-import type { FriendArrival } from "@o27/data";
+import type { FriendArrival, Order } from "@o27/data";
 import { arrivalOf, takeBirthSeat } from "./friends";
 import type { FriendDeps, FriendSeat } from "./friends";
 import { afterCommit, contextFor, settleDue } from "./war";
-import type { WarRepository } from "./war";
+import type { OrderContext, WarRepository } from "./war";
 import { recordPolitics } from "./politics";
 import type { PoliticsRepository } from "./politics";
 
@@ -62,6 +62,7 @@ export interface Commit {
   readonly expectedVersion: number;
   readonly state: string;
   readonly order: { readonly id: string; readonly outcome: Outcome } | null;
+  readonly friendChests?: number;
 }
 
 export interface Repository {
@@ -77,7 +78,10 @@ export interface Repository {
   readonly nextSlot: () => Promise<number>;
 }
 
-export interface ServerDeps extends Pick<FriendDeps, "friends" | "crowdOfWorld"> {
+export interface ServerDeps extends Pick<
+  FriendDeps,
+  "friends" | "crowdOfWorld" | "onFriendsCounted"
+> {
   readonly repo: Repository;
   /** L'heure du serveur. Celle du client n'est jamais lue. */
   readonly clock: () => number;
@@ -227,6 +231,16 @@ function tellBirth(deps: ServerDeps, { friend = null }: Loaded, born: PlayerStat
   if (friend !== null) deps.onFriendBorn?.(born, friend);
 }
 
+async function readContext(
+  deps: ServerDeps,
+  state: PlayerState,
+  order: Order,
+  playerId: string,
+): Promise<OrderContext> {
+  if (order.type !== "takeFriendChests") return contextFor(deps, state, order, playerId);
+  return { context: { friendChests: (await deps.friends?.chestsToTake()) ?? 0 }, targetId: null };
+}
+
 function tell(deps: ServerDeps, accepted: boolean, step: Step, after: PlayerState): void {
   if (accepted) deps.onAccepted?.(step.state, after);
   else if (step.events.length > 0) deps.onCatchUp?.(step.events);
@@ -260,7 +274,7 @@ export async function handleOrder(
     if (now >= seasonEndsAt(loaded.state)) return { status: "closed" };
     const step = advance(loaded.state, now);
     // Contre un autre humain : sa vraie partie, ou l'attaque visée, lues par le serveur.
-    const aimed = await contextFor(deps, step.state, order, playerId);
+    const aimed = await readContext(deps, step.state, order, playerId);
     const result = applyOrder(step.state, order, now, aimed.context);
     // Accepté ou refusé, l'ordre dit que le joueur était là : son bilan repartira d'ici.
     const kept = result.ok ? result.state : step.state;
@@ -274,6 +288,7 @@ export async function handleOrder(
       expectedVersion: loaded.version,
       state: serializeState(state),
       order: { id: orderId, outcome },
+      friendChests: result.ok ? (aimed.context?.friendChests ?? 0) : 0,
     });
     if (written) {
       await follow(deps, playerId, state, result.ok ? result.events : [], aimed.targetId);

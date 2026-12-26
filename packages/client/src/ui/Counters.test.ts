@@ -1,10 +1,20 @@
 import { createPlayer } from "@o27/core";
+import type * as React from "react";
 import { createElement, isValidElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { countGesturesOn, pendingGestures } from "../game/gestures";
+import { mountLive } from "../game/liveHooks.fixture";
 import { translate } from "../game/text";
 import { Counter, Counters } from "./Counters";
+import { HeroPurse, HeroPurseSheets } from "./OnDemandViews";
+import { propsOf } from "./heldHooks.fixture";
+import { growing } from "./heroGrowth.fixture";
+
+vi.mock("react", async (original) => {
+  const real = await original<typeof React>();
+  return { ...real, ...(await import("../game/liveHooks.fixture")).liveHooks({ ...real }) };
+});
 
 function memory() {
   const items = new Map<string, string>();
@@ -25,10 +35,16 @@ const props = {
   power: false,
   fullFlash: 0,
   attack: null,
-};
+  purse: {
+    place: { tab: "cell", rubric: "slide" },
+    send: () => ({ ok: false, error: "locked" }) as const,
+    onGo: () => undefined,
+  },
+} as const;
 
 afterEach(() => {
   countGesturesOn(null);
+  vi.unstubAllGlobals();
 });
 
 describe("un compteur de ressource qu'on touche (ADR 0098)", () => {
@@ -60,5 +76,29 @@ describe("la bande de l'attaque dans la barre (ADR 0102, choix 14A et 15A)", () 
     const html = bar(null);
     expect(html).not.toContain("attack-band");
     expect(html).not.toContain("alarm");
+  });
+});
+
+describe("la languette sous les ressources (ADR 0207)", () => {
+  const bar = (amber: number) => {
+    vi.stubGlobal("window", new EventTarget());
+    const live = mountLive(Counters, { ...props, state: growing({ amber }) });
+    return {
+      tongue: () => propsOf(live.tree(), HeroPurse),
+      sheets: () => propsOf(live.tree(), HeroPurseSheets),
+    };
+  };
+
+  it("l'en-tête porte la languette et sa fiche dès qu'il y a de l'ambre", () => {
+    const { tongue, sheets } = bar(5);
+    expect(sheets()).toBeNull();
+    tongue()?.onOpen();
+    expect(sheets()?.open).toBe("list");
+  });
+
+  it("sans ambre ni héros, rien", () => {
+    const { tongue, sheets } = bar(0);
+    expect(tongue()).toBeNull();
+    expect(sheets()).toBeNull();
   });
 });

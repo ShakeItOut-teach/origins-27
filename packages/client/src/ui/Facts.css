@@ -67,6 +67,16 @@
   gap: var(--space-3);
 }
 
+.legend-list:has(.legend-count) {
+  grid-template-columns: minmax(32px, max-content) 1fr;
+  column-gap: var(--space-3);
+}
+
+.legend-list:has(.legend-count) li {
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+}
+
 .legend-icon {
   display: grid;
   place-items: center;
@@ -83,6 +93,12 @@
   font-weight: 500;
   font-size: var(--font-size-1);
   line-height: 1;
+}
+
+.legend-count {
+  color: var(--text);
+  font: 500 var(--font-size-1) / 1 var(--font-number);
+  white-space: nowrap;
 }
 
 .legend p {

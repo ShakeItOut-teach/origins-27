@@ -2,12 +2,13 @@
  * Les médaillons des bâtiments sur la cellule (ADR 0104) : lesquels existent à ce palier, et ce
  * que chacun montre. Le dessin est dans `ui/CellSlots.tsx`.
  */
+import { organelleOpen } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { ORGANELLE_IDS } from "@o27/data";
 import type { OrganelleId } from "@o27/data";
 import { canAfford } from "./afford";
 import type { Movable } from "./slidePlace";
-import { isOrganelleOpen, isVisible } from "./unlock";
+import { isVisible } from "./unlock";
 
 /** Ce que montre un médaillon. */
 export interface SlotLook {
@@ -36,7 +37,7 @@ export function coreSlots(state: PlayerState): SlotLook[] {
 
 /** Les médaillons à poser : seuls les bâtiments que le palier a ouverts existent à l'écran. */
 export function cellSlots(state: PlayerState): SlotLook[] {
-  return ORGANELLE_IDS.filter((id) => isOrganelleOpen(id, state.tier)).map((id) => {
+  return ORGANELLE_IDS.filter((id) => organelleOpen(state, id)).map((id) => {
     const level = state.organelles[id];
     const building = state.construction?.organelle === id ? state.construction : null;
     // Une case libre que l'on peut payer tout de suite appelle le doigt.

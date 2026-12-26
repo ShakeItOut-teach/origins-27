@@ -1,0 +1,100 @@
+.hero-purse {
+  position: absolute;
+  top: calc(100% - var(--space-2) - 1px);
+  right: var(--space-2);
+}
+
+.is-over-map .hero-purse,
+.page:has(.edge-tabs):not(:has(.page-tabs)) .hero-purse {
+  right: calc(var(--touch) + 2 * var(--space-2) + var(--space-1));
+}
+
+.hero-purse-button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  height: 22px;
+  padding: 0 var(--space-2);
+  border: var(--line);
+  border-top: 0;
+  border-radius: 0 0 var(--radius) var(--radius);
+  background: var(--bar);
+  color: var(--text);
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.hero-purse-button::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: auto calc(-1 * var(--space-1)) 0;
+  height: var(--touch);
+}
+
+.counters:is(.is-over-map, :has(.attack-band)) .hero-purse-button::after,
+.page:has(.edge-tabs):not(:has(.page-tabs)) .hero-purse-button::after {
+  inset: 0 calc(-1 * var(--space-1)) auto;
+}
+
+.hero-purse-part {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font: 500 var(--font-size-2) / 1 var(--font-number);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.hero-purse-part > .line-icon {
+  color: var(--icon);
+}
+
+.hero-purse-part small {
+  color: var(--text-soft);
+  font-size: var(--font-size-1);
+}
+
+.hero-purse-part.is-ready,
+.hero-purse-part.is-ready > .line-icon {
+  color: var(--gold);
+}
+
+.hero-purse .hero-medal {
+  width: 20px;
+  height: 20px;
+  padding: 2px;
+}
+
+@media (min-width: 1100px) {
+  .hero-purse.hero-purse,
+  .page:has(.edge-tabs):not(:has(.page-tabs)) .hero-purse {
+    position: relative;
+    inset: auto;
+    width: 0;
+    height: 32px;
+    margin-left: calc(-1 * var(--space-1));
+  }
+
+  .hero-purse-button {
+    position: absolute;
+    left: var(--space-1);
+    height: 32px;
+    padding: 0 var(--space-3);
+    border: var(--line);
+    border-radius: var(--radius-pill);
+    background: var(--panel);
+  }
+
+  .counters .hero-purse.hero-purse .hero-purse-button::after,
+  .page:has(.edge-tabs):not(:has(.page-tabs)) .hero-purse-button::after {
+    inset: calc(-1 * var(--space-2)) 0 auto;
+  }
+}
+
+@media (hover: hover) {
+  .hero-purse-button:hover:not(:disabled) {
+    background: var(--raised);
+  }
+}

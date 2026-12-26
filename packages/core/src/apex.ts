@@ -10,6 +10,7 @@ import { BALANCE, GENE_FAMILIES, ORGANELLE_IDS, RESOURCE_IDS, RETIRED_ORGANELLES
 import type { ApexLineage, GeneFamily, OrganelleId, ResourceId } from "@o27/data";
 import { familyGenes } from "./genes";
 import { ZONE_COUNT, rankOf } from "./ocean";
+import { awaitsRank } from "./open-organelles";
 import { DAY_MS, MICRO } from "./types";
 import type { GameEvent, OrderErrorCode, OrganelleNeed, PlayerState, Step } from "./types";
 
@@ -83,23 +84,23 @@ export const APEX_ORGANELLES: readonly OrganelleId[] = ORGANELLE_IDS.filter(
  */
 export function apexNeeds(state: PlayerState): OrganelleNeed[] {
   const level = RULES.allBuildingsLevel;
-  return APEX_ORGANELLES.filter((id) => state.organelles[id] < level)
+  return APEX_ORGANELLES.filter((id) => state.organelles[id] < level && !awaitsRank(state, id))
     .sort((one, other) => state.organelles[one] - state.organelles[other])
     .map((organelle) => ({ organelle, level }));
 }
 
 /** Ce qui empêche de sortir des eaux, dans l'ordre : palier, sortie en cours, zone, organites. */
-function apexBlock(state: PlayerState, missing: readonly OrganelleNeed[]): ApexOffer["blocked"] {
+function apexBlock(state: PlayerState): ApexOffer["blocked"] {
   if (state.tier < RULES.tier) return "locked";
   if (state.apex !== null) return "busy";
   if (state.zone < ZONE_COUNT - 1) return "zoneClosed";
-  return missing.length > 0 ? "needsOrganelle" : null;
+  const low = APEX_ORGANELLES.some((id) => state.organelles[id] < RULES.allBuildingsLevel);
+  return low ? "needsOrganelle" : null;
 }
 
 /** Ce qu'il faut pour sortir des eaux. */
 export function apexOffer(state: PlayerState): ApexOffer {
-  const needs = apexNeeds(state);
-  const blocked = apexBlock(state, needs);
+  const blocked = apexBlock(state);
   return {
     cost: {
       sugar: RULES.cost.sugar * MICRO,
@@ -108,7 +109,7 @@ export function apexOffer(state: PlayerState): ApexOffer {
     },
     durationMs: RULES.hours * HOUR_MS,
     blocked,
-    missing: blocked === "needsOrganelle" ? needs : [],
+    missing: blocked === "needsOrganelle" ? apexNeeds(state) : [],
   };
 }
 

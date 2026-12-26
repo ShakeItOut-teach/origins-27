@@ -6,6 +6,7 @@ import {
   LEXICON,
   ORDER_HOMES,
   ORGANELLE_IDS,
+  RETIRED_ORGANELLES,
   UNLOCKS,
   en,
   fr,
@@ -19,17 +20,17 @@ function tierOf(order: OrderType): number {
   return UNLOCKS.find((unlock) => unlock.orders.includes(order))?.tier ?? Number.NaN;
 }
 
-describe("les quatorze bâtiments (ADR 0104)", () => {
-  it("quatre bâtiments s'ajoutent aux dix organites, à leur palier d'ouverture", () => {
-    expect(ORGANELLE_IDS).toHaveLength(14);
+describe("les douze bâtiments (ADR 0104, 0197 et 0201)", () => {
+  it("quatre bâtiments s'ajoutent aux huit organites d'origine, à leur palier d'ouverture", () => {
+    expect(ORGANELLE_IDS.filter((id) => !RETIRED_ORGANELLES.includes(id))).toHaveLength(12);
+    expect(BALANCE.organelles.spliceosome.tier).toBe(elementTier("rank2Troops"));
     expect(BALANCE.organelles.plasmid.tier).toBe(4);
     expect(BALANCE.organelles.reticulum.tier).toBe(elementTier("rank2Troops"));
     expect(BALANCE.organelles.symbiosome.tier).toBe(elementTier("heroes"));
-    expect(BALANCE.organelles.junctions.tier).toBe(9);
   });
 
   it("chacun monte comme les autres : niveau d'origine 5, puis les rangs supérieurs", () => {
-    for (const id of ["plasmid", "reticulum", "symbiosome", "junctions"] as const) {
+    for (const id of ["plasmid", "reticulum", "symbiosome"] as const) {
       expect(BALANCE.organelles[id].maxLevel).toBe(5);
       expect(BALANCE.organelles[id].buildCost.bricks).toBeGreaterThan(0);
     }
@@ -44,7 +45,6 @@ describe("les quatorze bâtiments (ADR 0104)", () => {
     expect(kinds.filter((kind) => kind === "research")).toHaveLength(1);
     expect(kinds.filter((kind) => kind === "genome")).toHaveLength(1);
     expect(kinds.filter((kind) => kind === "heroHouse")).toHaveLength(1);
-    expect(kinds.filter((kind) => kind === "embassy")).toHaveLength(1);
   });
 
   it("la note du Réticulum dit qu'il accélère les recherches (C-15)", () => {
@@ -79,6 +79,11 @@ describe("les quatorze bâtiments (ADR 0104)", () => {
       "Houses your heroes and makes your attacks stronger.",
     ],
     ["junctions", "Renforce l’aide de vos alliés.", "Makes your allies’ help stronger."],
+    [
+      "spliceosome",
+      "Transforme vos cellules filles en plus puissantes.",
+      "Turns your daughter cells into more powerful ones.",
+    ],
     ["nursery", "Fait naître vos cellules filles.", "Grows your daughter cells."],
     ["receptor", "Améliore la qualité des espionnages.", "Improves the quality of your spying."],
   ] as const)(
@@ -95,10 +100,10 @@ describe("les quatorze bâtiments (ADR 0104)", () => {
     expect(ORDER_HOMES).toEqual({
       buyMutation: "plasmid",
       research: "plasmid",
-      joinAlliance: "junctions",
       drill: "reticulum",
       // La recherche des rangs de cellules filles (lot 3).
       researchRank: "reticulum",
+      transformTroop: "spliceosome",
     });
     for (const [order, organelle] of Object.entries(ORDER_HOMES)) {
       const type = order as OrderType;
@@ -110,19 +115,20 @@ describe("les quatorze bâtiments (ADR 0104)", () => {
     expect(ORDER_HOMES.chooseGenes).toBeUndefined();
   });
 
-  it("l'aide des Jonctions reste sous le temps entier d'un chantier, même au plus haut rang", () => {
-    const effect = BALANCE.organelles.junctions.effect;
-    if (effect.kind !== "embassy") throw new Error("Jonctions : effet attendu « embassy »");
-    const top = BALANCE.alliance.help.buildPercent;
-    expect(top + effect.helpPercentPerLevel * (BALANCE.higherRanks.maxLevel - 1)).toBeLessThan(100);
-    const junctions = {
-      ...BALANCE.organelles.junctions,
-      effect: { ...effect, helpPercentPerLevel: 10 },
-    };
-    const broken = { ...BALANCE, organelles: { ...BALANCE.organelles, junctions } };
-    expect(BalanceSchema.safeParse(broken).success).toBe(false);
-    // Le même équilibrage, aide raisonnable : accepté.
-    expect(BalanceSchema.safeParse(BALANCE).success).toBe(true);
+  it("l'aide des alliés reste sous le temps entier d'un chantier, « Entraide vive » au maximum", () => {
+    const { help, tech, techs } = BALANCE.alliance;
+    expect(help.buildPercent + techs.helping.perLevel * tech.maxLevel).toBe(30);
+    const accepted = (perLevel: number): boolean =>
+      BalanceSchema.safeParse({
+        ...BALANCE,
+        alliance: {
+          ...BALANCE.alliance,
+          techs: { ...techs, helping: { ...techs.helping, perLevel } },
+        },
+      }).success;
+    expect(accepted(2)).toBe(true);
+    expect(accepted(15)).toBe(true);
+    expect(accepted(16)).toBe(false);
   });
 
   it("le premier rang du Noyau a son prix et sa durée, puis l'ordinaire revient à un rang donné (ADR 0140)", () => {
@@ -144,22 +150,17 @@ describe("les quatorze bâtiments (ADR 0104)", () => {
   });
 
   it("chaque bâtiment a son nom et son rôle ; ceux dont le nom savant change, leur mot du lexique", () => {
-    for (const id of ["plasmid", "reticulum", "symbiosome", "junctions"] as const) {
+    for (const id of ["plasmid", "reticulum", "symbiosome"] as const) {
       expect(fr[`organelle.${id}.name`].length).toBeGreaterThan(0);
       expect(en[`organelle.${id}.role`].length).toBeGreaterThan(0);
     }
-    // Le lexique met un vrai terme à côté du mot simple : le Réticulum et les Jonctions en ont un.
-    for (const id of ["reticulum", "junctions"] as const) {
-      expect(LEXICON.some(([name]) => name === `organelle.${id}.name`)).toBe(true);
-    }
-    // Le Plasmide et le Symbiosome gardent le même nom dans les deux vocabulaires : pas de mot.
-    for (const id of ["plasmid", "symbiosome"] as const) {
+    expect(LEXICON.some(([name]) => name === "organelle.reticulum.name")).toBe(true);
+    for (const id of ["plasmid", "symbiosome", "junctions", "spliceosome"] as const) {
       expect(LEXICON.some(([name]) => name === `organelle.${id}.name`)).toBe(false);
     }
     expect(fr["organelle.reticulum.name"]).toBe("Réticulum");
     expect(fr["organelle.plasmid.name"]).toBe("Plasmide");
     expect(fr["organelle.symbiosome.name"]).toBe("Symbiosome");
-    expect(fr["organelle.junctions.name"]).toBe("Jonctions");
     expect(fr["refusal.missing"]).toContain("{list}");
     expect(en["refusal.missingItem"]).toContain("{o}");
   });

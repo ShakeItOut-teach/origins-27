@@ -42,6 +42,8 @@ export type {
   PathChoices,
   GameEvent,
   Hunt,
+  SpliceLot,
+  Splicing,
   Training,
   OrderErrorCode,
   OrganelleNeed,
@@ -80,8 +82,6 @@ export {
 } from "./gene-grid";
 export type { GeneRowOffer } from "./gene-grid";
 export {
-  allianceHelpPercent,
-  donationsPerDay,
   genomeLevel,
   heroHousePercent,
   mutationCostPercent,
@@ -93,8 +93,8 @@ export { rankAcquired, rankNeeds, rankResearchOffer } from "./troop-ranks";
 export type { RankResearchOffer } from "./troop-ranks";
 export { closedRanks } from "./closed-ranks";
 export type { ClosedRank } from "./closed-ranks";
-export { aliveParty, groupLeft, troopForce } from "./troop-force";
-export type { TroopForce } from "./troop-force";
+export { aliveParty, cellsMissing, groupLeft, troopForce } from "./troop-force";
+export type { CellsMissing, TroopForce } from "./troop-force";
 export {
   combatLossPercent,
   lossesFor,
@@ -180,6 +180,7 @@ export {
 export { WORLD_PLACES, slotOf } from "./places";
 export { arrivalBeside, friendCell, friendPlaces, welcomeInvitee } from "./friend-places";
 export type { FriendPlaces } from "./friend-places";
+export type { FriendChestContext } from "./friend-chests";
 export { seenOrganism, seenOrganisms } from "./seen-organisms";
 export type { MigrateRefusal, MoveContext, MoveOffer, MoveRefusal } from "./moves";
 export {
@@ -401,3 +402,4 @@ export * from "./heroes-api";
 // Les règles que l'écran lit au lieu de les refaire (F-01).
 export * from "./screen-api";
 export { isCount, isRecord } from "./save-guards";
+export { allianceHelpPercent, donationsPerDay } from "./cooperation";

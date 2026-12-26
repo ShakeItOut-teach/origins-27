@@ -336,7 +336,7 @@ export function App({
         )}
         {helpOpen && (
           <HelpSheet
-            {...{ t, lang }}
+            {...{ t, lang, state }}
             tier={state.tier}
             memory={tutorial.session.memory}
             onStart={(id) => {
@@ -374,7 +374,7 @@ export function App({
         {accountOpen && (
           <AccountSheet
             {...{ account, community, installer, lang, onSwitchLang }}
-            tier={state.tier}
+            {...{ tier: state.tier, troopRank: state.troopRank }}
             play={{ store, onGo: go }}
             onDeleted={onAccountDeleted}
             onWords={() => {
@@ -395,14 +395,13 @@ export function App({
         />
         <TutorialLayer t={t} lang={lang} view={tutorial} />
         <Counters
-          state={state}
-          lang={lang}
-          t={t}
+          {...{ state, lang, t }}
           ids={counters}
           energy={show("energy")}
           power={show("ranking")}
           fullFlash={fullFlash}
           attack={warning}
+          purse={{ place: here, send: store.send, onGo: go }}
         />
         <ScreenNotes
           t={t}

@@ -1,7 +1,8 @@
 /** Faire passer le temps : production passive, fin des chantiers, retour des expéditions, paliers. */
 import { autoHelp, ensureAlliance } from "./alliance";
 import { allianceDue } from "./banners";
-import { born, bornBatch, hungerAt, produce, starve } from "./births";
+import { born, hungerAt, produce, starve } from "./births";
+import { growsTogether, growth } from "./growth";
 import { trackFights } from "./amber";
 import { awaitsDuel, bounceRaid, escortBack, escortDue, holdMs } from "./escort";
 import { apexDue, apexLand } from "./apex";
@@ -17,7 +18,7 @@ import { leagueStep } from "./power";
 import { trackReports } from "./reports";
 import { BALANCE, PLACE_RESOURCE, SEASON_DAYS, TROOP_IDS } from "@o27/data";
 import { capacity, levelDuration, modifierPercent } from "./stats";
-import { partyOf, partySize, resolveHunt, trainMs } from "./hunt";
+import { partyOf, partySize, resolveHunt } from "./hunt";
 import { ensureQuests, renewQuests, trackQuests } from "./quests";
 import { announceRaid, resolveIncoming } from "./incoming";
 import { announceDue } from "./incoming-raid";
@@ -32,6 +33,7 @@ import { DAY_MS } from "./types";
 import { evaluateTier, nextSeasonDayAt, seasonEndsAt } from "./unlock";
 import { spiesAt, spyHolds } from "./spy";
 import { energyAt } from "./world";
+import { spliceDue, spliced } from "./splicing";
 import { closeStaleUndo } from "./undo-window";
 import { rankResearchDone } from "./troop-ranks";
 
@@ -218,6 +220,7 @@ const KINDS = [
   "research",
   "rank",
   "birth",
+  "splice",
   "trip",
   "hunt",
   "raid",
@@ -256,6 +259,7 @@ function dueTimes(current: PlayerState): Due {
     research: current.research?.endsAt ?? never,
     rank: current.rankResearch?.endsAt ?? never,
     birth: current.training?.nextAt ?? never,
+    splice: spliceDue(current),
     trip: nextDue(current, "expedition"),
     hunt: nextDue(current, "hunt"),
     raid: nextDue(current, "raid"),
@@ -350,6 +354,7 @@ const HANDLERS: Readonly<Record<Kind, (ready: PlayerState, at: number) => Step>>
   research: researchDone,
   rank: rankResearchDone,
   birth: born,
+  splice: spliced,
   trip: tripBack,
   hunt: huntStep,
   raid: raidStep,
@@ -398,7 +403,7 @@ export function advanceTurn(current: PlayerState, now: number): Step | null {
     }
   }
   if (at > now) return null;
-  const batch = kind === "birth" ? births(current, due, now) : null;
+  const batch = kind === "birth" || kind === "splice" ? grown(current, due, now) : null;
   if (batch !== null) return batch;
   const ready = produce(current, at);
   return settleTurn(kind === undefined ? idle(ready) : HANDLERS[kind](ready, at), at);
@@ -413,20 +418,14 @@ function settled(current: PlayerState, at: number): boolean {
   return settleTurn(idle(current), at).state === current;
 }
 
-/**
- * Les naissances échues d'un coup, jusqu'au prochain autre événement. Ceux qui passent avant
- * une naissance à la même milliseconde l'arrêtent juste avant ; les autres, juste après.
- * `null` quand une seule naissance tombe d'ici là : elle suit le chemin ordinaire.
- */
-function births(current: PlayerState, due: Due, now: number): Step | null {
-  const training = current.training;
-  if (training === null || training.remaining < 2) return null;
+function grown(current: PlayerState, due: Due, now: number): Step | null {
   const { trip, hunt, raid, escort, move, announce, attack, apex, leviathan } = due;
   const until = Math.min(now, trip, hunt, raid, escort, move, announce, attack, apex, leviathan);
   const before = Math.min(due.midnight, due.build, due.research, due.rank, due.edge);
-  const second = training.nextAt + trainMs(current, training.troop);
-  if (second > until || second >= before || !settled(current, training.nextAt)) return null;
-  const step = bornBatch(current, { until, before });
+  const limits = { until, before };
+  const first = Math.min(due.birth, due.splice);
+  if (!growsTogether(current, limits) || !settled(current, first)) return null;
+  const step = growth(current, limits);
   return settleTurn(step, step.state.now);
 }
 

@@ -5,8 +5,9 @@
  * file derrière lui, ou qu'un accélérateur y a été dépensé, il n'y a plus rien à annuler.
  */
 import { RESOURCE_IDS } from "@o27/data";
-import type { UndoTarget } from "@o27/data";
+import type { CancelTarget } from "@o27/data";
 import { dropLastBirths } from "./birth-queue";
+import { cancelSplicing } from "./splicing";
 import type { OrderErrorCode, PlayerState, Step, UndoWindow } from "./types";
 import { undoWindow } from "./undo-window";
 
@@ -24,8 +25,9 @@ function withdraw(state: PlayerState, undo: UndoWindow): Step {
 /** L'ordre « annuler » : tout ce qui a été payé revient, ce qui a été lancé disparaît. */
 export function undoStart(
   state: PlayerState,
-  target: UndoTarget,
+  target: CancelTarget,
 ): Step | { readonly error: OrderErrorCode } {
+  if (target === "splicing") return cancelSplicing(state);
   const undo = undoWindow(state);
   if (undo === null || undo.target !== target) return { error: "nothingToUndo" };
   const resources = { ...state.resources };

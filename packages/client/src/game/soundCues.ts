@@ -6,6 +6,7 @@ import {
   MICRO,
   attackWarning,
   birthSchedule,
+  lockedSize,
   leviathanThreat,
   nightEnd,
   seasonDay,
@@ -54,6 +55,7 @@ const BY_EVENT: Partial<Record<GameEvent["type"], Cue>> = {
   drillLearned: "buildDone",
   genesChosen: "buildDone",
   troopBorn: "ready",
+  troopSpliced: "ready",
   huntSent: "attack",
   raidSent: "attack",
   escortSent: "attack",
@@ -145,7 +147,7 @@ const birthsWaiting = (state: PlayerState): number =>
 
 export function watchOf(state: PlayerState): Watch {
   return {
-    births: birthsWaiting(state),
+    births: birthsWaiting(state) + lockedSize(state),
     danger: inDanger(state),
     day: dayOf(state),
     asleep: nightEnd(state, state.now) > state.now,

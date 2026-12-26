@@ -25,12 +25,16 @@ function roleKey(role: ArmyRole, defends: boolean): PageTextKey {
   return role === "defend" && !defends ? "centro.role.shell" : ROLE_KEYS[role];
 }
 
+const figureOf = (line: ArmyLine): TroopId => line.figure ?? line.lead;
+
 interface Props {
   readonly lang: Lang;
   readonly lines: readonly ArmyLine[];
   readonly picked: TroopId;
   readonly living: ReadonlyMap<TroopId, Alive>;
   readonly defends: boolean;
+  readonly hideLone?: boolean;
+  readonly owned?: PageTextKey;
   readonly onPick: (troop: TroopId) => void;
 }
 
@@ -46,7 +50,9 @@ function ClosedCount({ lang, rank }: { readonly lang: Lang; readonly rank: numbe
   );
 }
 
-export function ArmyPicker({ lang, lines, picked, living, defends, onPick }: Props) {
+export function ArmyPicker(props: Props) {
+  const { lang, lines, picked, living, defends, onPick } = props;
+  const said = props.owned ?? "centro.voice.owned";
   const ranks = ranksOf(lines);
   const role = roleOf(picked);
   const levels = lines.find((line) => line.role === role)?.levels ?? [];
@@ -72,12 +78,14 @@ export function ArmyPicker({ lang, lines, picked, living, defends, onPick }: Pro
           >
             <span className="army-role-head">
               <TroopIcon
-                id={line.lead}
+                id={figureOf(line)}
                 size={32}
-                alive={line.lead === picked ? "still" : (living.get(line.lead) ?? "still")}
+                alive={
+                  figureOf(line) === picked ? "still" : (living.get(figureOf(line)) ?? "still")
+                }
               />
               {line.open ? (
-                <TroopCount lang={lang} owned={line.owned} growing={0} />
+                <TroopCount {...{ lang, said }} owned={line.owned} growing={0} />
               ) : (
                 <ClosedCount lang={lang} rank={line.levels[0]?.rank ?? 1} />
               )}
@@ -88,23 +96,25 @@ export function ArmyPicker({ lang, lines, picked, living, defends, onPick }: Pro
           </button>
         ))}
       </div>
-      <div
-        className="army-levels"
-        style={{ gridTemplateColumns: `repeat(${String(ranks.length)}, minmax(0, 1fr))` }}
-        data-testid="army-levels"
-      >
-        {levels.map((level) => (
-          <LevelPick
-            key={level.troop}
-            {...{ lang, level }}
-            column={ranks.indexOf(level.rank) + 1}
-            picked={level.troop === picked}
-            onPick={() => {
-              onPick(level.troop);
-            }}
-          />
-        ))}
-      </div>
+      {(ranks.length > 1 || props.hideLone !== true) && (
+        <div
+          className="army-levels"
+          style={{ gridTemplateColumns: `repeat(${String(ranks.length)}, minmax(0, 1fr))` }}
+          data-testid="army-levels"
+        >
+          {levels.map((level) => (
+            <LevelPick
+              key={level.troop}
+              {...{ lang, level, said }}
+              column={ranks.indexOf(level.rank) + 1}
+              picked={level.troop === picked}
+              onPick={() => {
+                onPick(level.troop);
+              }}
+            />
+          ))}
+        </div>
+      )}
     </>
   );
 }

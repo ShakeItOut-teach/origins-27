@@ -13,7 +13,9 @@ import {
   defensePower,
   evolutionBonus,
   gatherOffer,
+  heroArmyHundredths,
   heroArmyPercent,
+  heroHundredths,
   heroPercent,
   heroPower,
   heroSlotBonus,
@@ -60,6 +62,14 @@ function placed(
 /** La part des héros dans la force finale de l'armée, en fraction : héros / (100 + tout). */
 function armyShare(state: PlayerState, stat: "attack" | "defense"): number {
   return heroArmyPercent(state, stat) / (100 + modifierPercent(state, stat));
+}
+
+const FLOOR = HEROES.movementFloorPercent * 100;
+
+function travelOf(state: PlayerState, slot: HeroSlot): number {
+  const other = slot === "offense" ? "defense" : "offense";
+  const alone = { ...state, heroes: { ...state.heroes, [other]: null } };
+  return heroHundredths(alone, "travelTime");
 }
 
 describe("les recherches renforcent le héros de leur place", () => {
@@ -265,23 +275,26 @@ describe("le plafond : le héros ne pèse jamais plus de 25 % de l'armée, hors 
     const offense = heroSlotBonusIn(state, "offense");
     expect(offense).toEqual({
       stat: "attack",
-      percent: heroPercent(state, "attack"),
-      counted: heroArmyPercent(state, "attack"),
+      hundredths: heroArmyHundredths(state, "attack"),
     });
+    expect(offense?.hundredths).toBeLessThan(heroHundredths(state, "attack"));
+    expect(Math.trunc((offense?.hundredths ?? 0) / 100)).toBe(heroArmyPercent(state, "attack"));
     const weak = placed({ offense: ["heros-limule", OWN] }, { ferocity: 4 });
     const shown = heroSlotBonusIn(weak, "offense");
     expect(shown).toEqual({
       stat: "attack",
-      percent: heroSlotBonus("heros-limule", OWN, "offense", weak).percent,
-      counted: heroSlotBonus("heros-limule", OWN, "offense", weak).percent,
+      hundredths: heroHundredths(weak, "attack"),
     });
+    expect(Math.trunc((shown?.hundredths ?? 0) / 100)).toBe(
+      heroSlotBonus("heros-limule", OWN, "offense", weak).percent,
+    );
     // Un héros de mouvement n'a pas le plafond de l'armée : loin du plancher des trajets, ce qui
     // compte est ce qu'il donne (au plancher, voir le test suivant).
     const swift = placed({ defense: ["heros-ichtyosaure", OWN] });
     const move = heroSlotBonusIn(swift, "defense");
     expect(move?.stat).toBe("travelTime");
-    expect(move?.percent).toBeLessThan(0);
-    expect(move?.counted).toBe(move?.percent);
+    expect(move?.hundredths).toBeLessThan(0);
+    expect(move?.hundredths).toBe(heroHundredths(swift, "travelTime"));
   });
 
   it("un héros de mouvement compte en entier, même au plancher des durées, jusqu'à son plancher à lui", () => {
@@ -289,8 +302,8 @@ describe("le plafond : le héros ne pèse jamais plus de 25 % de l'armée, hors 
     // 21/12/2026 : « Ok pour 550 sucres et Courant porteur au-delà de la limite », ADR 0145).
     const plain = placed({ defense: ["heros-ichtyosaure", OWN] });
     const shown = heroSlotBonusIn(plain, "defense");
-    expect(shown?.percent).toBeLessThan(0);
-    expect(shown?.counted).toBe(shown?.percent);
+    expect(shown?.hundredths).toBeLessThan(0);
+    expect(shown?.hundredths).toBe(heroHundredths(plain, "travelTime"));
     // Les Cils au plus haut mettent les trajets au plancher sans lui : il compte encore en entier.
     const grown: OwnedHero = { level: HEROES.maxLevel, stars: HEROES.maxStars, experience: 0 };
     const swift = placed({ defense: ["heros-ichtyosaure", grown] }, { current: TOP });
@@ -298,17 +311,16 @@ describe("le plafond : le héros ne pèse jamais plus de 25 % de l'armée, hors 
     const alone = { ...floored, heroes: { ...floored.heroes, defense: null } };
     expect(modifierPercent(alone, "travelTime")).toBe(BALANCE.modifierFloorPercent);
     const part = heroSlotBonusIn(floored, "defense");
-    expect(part?.percent).toBeGreaterThan(HEROES.movementFloorPercent);
-    expect(part?.counted).toBe(part?.percent);
+    expect(part?.hundredths).toBeGreaterThan(FLOOR);
+    expect(part?.hundredths).toBe(heroHundredths(floored, "travelTime"));
     expect(modifierPercent(floored, "travelTime")).toBeLessThan(BALANCE.modifierFloorPercent);
     const two = placed(
       { offense: ["heros-basilosaurus", BEST], defense: ["heros-ichtyosaure", BEST] },
       { current: TOP },
     );
     const guard = heroSlotBonusIn(two, "defense");
-    const lead = heroSlotBonusIn(two, "offense");
-    expect((guard?.percent ?? 0) + (lead?.percent ?? 0)).toBeLessThan(HEROES.movementFloorPercent);
-    expect(guard?.counted).toBe(HEROES.movementFloorPercent - (lead?.percent ?? 0));
+    expect(heroHundredths(two, "travelTime")).toBeLessThan(FLOOR);
+    expect(guard?.hundredths).toBe(FLOOR - travelOf(two, "offense"));
   });
 
   it("les trajets ne passent jamais sous les deux planchers : jamais instantanés", () => {
@@ -326,9 +338,9 @@ describe("le plafond : le héros ne pèse jamais plus de 25 % de l'armée, hors 
     // Chaque place dit ce qu'elle retire en plus de l'autre, sans passer le plancher des héros.
     const offense = heroSlotBonusIn(state, "offense");
     const defense = heroSlotBonusIn(state, "defense");
-    expect(offense?.counted).toBe(HEROES.movementFloorPercent - (defense?.percent ?? 0));
-    expect(defense?.counted).toBe(HEROES.movementFloorPercent - (offense?.percent ?? 0));
-    expect(defense?.counted).toBeLessThan(0);
+    expect(offense?.hundredths).toBe(FLOOR - travelOf(state, "defense"));
+    expect(defense?.hundredths).toBe(FLOOR - travelOf(state, "offense"));
+    expect(defense?.hundredths).toBeLessThan(0);
   });
 
   it("chaque niveau de Courant porteur raccourcit une récolte et un pillage, même avec les Cils au rang 20 (T1-64)", () => {

@@ -7,6 +7,7 @@ import { PlaceSheet } from "./PlaceSheet";
 
 const NOW = 1_800_000_000_000;
 const noop = (): void => undefined;
+const refused = (): boolean => false;
 
 describe("la fiche d'un lieu", () => {
   it("sans énergie, la raison du bouton éteint vient juste dessous (G-13)", () => {
@@ -14,7 +15,7 @@ describe("la fiche d'un lieu", () => {
     const place = visiblePlaces(27, 4)[0];
     if (place === undefined) throw new Error("un lieu attendu");
     const html = renderToStaticMarkup(
-      createElement(PlaceSheet, { state, place, lang: "fr", onClose: noop, onOrder: noop }),
+      createElement(PlaceSheet, { state, place, lang: "fr", onClose: noop, onOrder: refused }),
     );
     expect(html).toMatch(
       /data-testid="place-send"[^>]*>[^<]*<\/button><p[^>]*data-testid="place-status"/,
@@ -41,7 +42,7 @@ describe("la fiche d'un lieu", () => {
           place: second,
           lang: "fr",
           onClose: noop,
-          onOrder: noop,
+          onOrder: refused,
         }),
       );
     expect(sheet(home)).not.toContain('data-testid="place-warning"');

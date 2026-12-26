@@ -1,9 +1,7 @@
-import { BALANCE, ORGANELLE_IDS, RETIRED_ORGANELLES } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import {
   elementTier,
   isOrderOpen,
-  isOrganelleOpen,
   isResourceShown,
   isTierOpen,
   isVisible,
@@ -107,17 +105,6 @@ describe("les ressources montrées", () => {
     expect(isResourceShown("bricks", 2)).toBe(true);
     expect(isResourceShown("proteins", 3)).toBe(false);
     expect(isResourceShown("proteins", 4)).toBe(true);
-  });
-});
-
-describe("les organites ouverts", () => {
-  it("un organite existe à partir du palier de sa case, jamais avant ; un retiré, jamais", () => {
-    for (const id of RETIRED_ORGANELLES) expect(isOrganelleOpen(id, 12)).toBe(false);
-    for (const id of ORGANELLE_IDS.filter((one) => !RETIRED_ORGANELLES.includes(one))) {
-      const tier = BALANCE.organelles[id].tier;
-      expect(isOrganelleOpen(id, tier)).toBe(true);
-      if (tier > 0) expect(isOrganelleOpen(id, tier - 1)).toBe(false);
-    }
   });
 });
 

@@ -11,6 +11,7 @@ import { troopRefusal, troopShown } from "./paths";
 import type { UpkeepSeries } from "./hunt";
 import { capacity, productionRate } from "./stats";
 import type { OrderErrorCode, PlayerState, Step, Training } from "./types";
+import { lockedSize, starveLocked } from "./splice-lots";
 import { openUndo } from "./undo-window";
 
 /** Ce que la cellule produit vraiment : la production, une fois la crise de saison comptée. */
@@ -43,7 +44,7 @@ export function produce(state: PlayerState, to: number): PlayerState {
  */
 export function hungerAt(state: PlayerState): number {
   // Personne à la maison : personne ne peut mourir de faim. On le vérifie d'abord, c'est le cas le plus courant.
-  if (partySize(state.troops) === 0) return Number.POSITIVE_INFINITY;
+  if (partySize(state.troops) + lockedSize(state) === 0) return Number.POSITIVE_INFINITY;
   const rate = made(state, "sugar") - upkeepRate(state);
   if (rate >= 0) return Number.POSITIVE_INFINITY;
   const emptyAt = state.now + Math.ceil(state.resources.sugar / -rate);
@@ -60,19 +61,20 @@ export function starve(state: PlayerState, at: number): Step {
   const data = BALANCE.troopUpkeep;
   const deficit = upkeepRate(state) - made(state, "sugar");
   const troops: Record<(typeof TROOP_IDS)[number], number> = { ...state.troops };
-  const home = partySize(troops);
+  const free = partySize(troops);
+  const home = free + lockedSize(state);
   const count = Math.min(
     home,
     Math.ceil(deficit / data.milliPerSecond),
     Math.max(1, Math.ceil((home * data.faminePercent) / 100)),
   );
-  for (let left = count; left > 0; left--) {
+  for (let left = Math.min(free, count); left > 0; left--) {
     let biggest: (typeof TROOP_IDS)[number] = "hunter";
     for (const id of TROOP_IDS) if (troops[id] > troops[biggest]) biggest = id;
     troops[biggest] -= 1;
   }
   return {
-    state: { ...state, troops },
+    state: starveLocked({ ...state, troops }, count - free),
     events: count > 0 ? [{ type: "troopsStarved", at, count }] : [],
   };
 }

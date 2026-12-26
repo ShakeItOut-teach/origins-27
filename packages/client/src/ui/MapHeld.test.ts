@@ -70,8 +70,8 @@ function keyboard() {
   vi.stubGlobal("HTMLElement", Button);
   vi.stubGlobal("requestAnimationFrame", (run: () => void) => next.push(run));
   vi.stubGlobal("document", {
+    querySelectorAll: () => (modal.open ? [{ contains: () => false }] : []),
     querySelector: (selector: string) => {
-      if (selector === '[aria-modal="true"]') return modal.open ? {} : null;
       const name = /^\[data-testid="(.+)"\]$/.exec(selector)?.[1] ?? "";
       return seen[name]?.(map(false)) === true ? new Button(name) : null;
     },

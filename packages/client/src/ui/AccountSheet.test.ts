@@ -25,6 +25,7 @@ const props: ComponentProps<typeof AccountSheet> = {
   installer: { mode: () => "menu", subscribe: () => nothing, install: nothing },
   lang: "fr",
   tier: 1,
+  troopRank: 1,
   play: null,
   onClose: nothing,
   onSwitchLang: nothing,

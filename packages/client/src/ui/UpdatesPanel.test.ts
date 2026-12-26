@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { UpdatesPanel } from "./UpdatesPanel";
 
 const page = (lang: "fr" | "en", tier = MAX_RELEASED_TIER) =>
-  renderToStaticMarkup(createElement(UpdatesPanel, { lang, tier }));
+  renderToStaticMarkup(createElement(UpdatesPanel, { lang, tier, troopRank: 2 }));
 
 describe("la page « Nouveautés » (ADR 0100, point 8)", () => {
   it("un titre par jour, sa date lisible par la machine, une liste de lignes", () => {

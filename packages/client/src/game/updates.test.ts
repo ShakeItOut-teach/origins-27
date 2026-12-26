@@ -24,10 +24,12 @@ function memory() {
 const TIERS = Array.from({ length: MAX_RELEASED_TIER + 1 }, (_, tier) => tier);
 
 const tiersShowing = (id: UpdateId): number[] =>
-  TIERS.filter((tier) => updateDays("fr", tier).some((day) => day.ids.includes(id)));
+  TIERS.filter((tier) =>
+    updateDays("fr", { tier, troopRank: 2 }).some((day) => day.ids.includes(id)),
+  );
 
 const notesOf = (date: string, tier: number): readonly UpdateId[] =>
-  updateDays("fr", tier).find((day) => day.date === date)?.ids ?? [];
+  updateDays("fr", { tier, troopRank: 2 }).find((day) => day.date === date)?.ids ?? [];
 
 afterEach(() => {
   countGesturesOn(null);
@@ -40,19 +42,23 @@ describe("la page « Nouveautés »", () => {
   });
 
   it("tout débloqué : un groupe par jour, le plus récent d'abord, et aucune note perdue", () => {
-    const days = updateDays("fr", MAX_RELEASED_TIER);
+    const days = updateDays("fr", { tier: MAX_RELEASED_TIER, troopRank: 2 });
     expect(new Set(days.map((day) => day.date)).size).toBe(days.length);
     expect(days.flatMap((day) => day.ids)).toEqual(UPDATES.map((note) => note.id));
   });
 
   it("à chaque palier, seulement les notes de ce qui est débloqué (règle F-03)", () => {
     for (let tier = 0; tier <= MAX_RELEASED_TIER; tier += 1) {
-      const shown = updateDays("fr", tier).flatMap((day) => day.ids);
+      const shown = updateDays("fr", { tier, troopRank: 2 }).flatMap((day) => day.ids);
       const expected = UPDATES.filter((note) => isVisible(note.shows, tier)).map((note) => note.id);
       expect(shown).toEqual(expected);
     }
-    expect(updateDays("fr", 0).flatMap((day) => day.ids)).not.toContain("birthQueue");
-    expect(updateDays("fr", 0).flatMap((day) => day.ids)).toContain("stillMotion");
+    expect(updateDays("fr", { tier: 0, troopRank: 1 }).flatMap((day) => day.ids)).not.toContain(
+      "birthQueue",
+    );
+    expect(updateDays("fr", { tier: 0, troopRank: 1 }).flatMap((day) => day.ids)).toContain(
+      "stillMotion",
+    );
   });
   it("l'entrée du menu ouvre la page et compte son ouverture (règle C-17)", () => {
     const shelf = memory();
@@ -66,7 +72,7 @@ describe("la page « Nouveautés »", () => {
   it("une note qui présente un organite le nomme par sa clé, dans le mode de mots du joueur (G-34)", () => {
     expect(updateText("fr", "reticulumArrives", true)).toContain("Réticulum rugueux");
     expect(updateText("fr", "reticulumArrives", false)).toContain("Réticulum.");
-    expect(updateText("en", "junctionsArrives", true)).toContain("Gap junctions");
+    expect(updateText("en", "reticulumArrives", true)).toContain("Rough reticulum");
     expect(updateText("fr", "plasmidArrives", false)).toContain("Plasmide");
     for (const note of UPDATES) {
       expect(updateText("fr", note.id, true), note.id).not.toContain("{");
@@ -117,6 +123,26 @@ describe("la page « Nouveautés »", () => {
     expect(notesOf("2026-12-26", 1).filter((id) => !born.includes(id))).toEqual(["queueRow"]);
   });
 
+  it("la mise à jour du 26 décembre annonce aussi les héros, dès la première chasse (F-03)", () => {
+    const first = [
+      ["spliceosomeArrives", "rank2Troops"],
+      ["alliedHelp", "alliances"],
+      ["heroPurse", "heroGrowth"],
+      ["heroStrip", "hunt"],
+    ] as const;
+    const ids: readonly UpdateId[] = first.map(([id]) => id);
+    for (const tier of TIERS)
+      expect(
+        notesOf("2026-12-26", tier).filter((id) => ids.includes(id)),
+        `palier ${String(tier)}`,
+      ).toEqual(first.filter(([, shows]) => isVisible(shows, tier)).map(([id]) => id));
+    expect(notesOf("2026-12-26", MAX_RELEASED_TIER).slice(0, first.length)).toEqual(ids);
+  });
+
+  it("la rangée des héros attend la première chasse (F-03, ADR 0208)", () => {
+    expect(tiersShowing("heroStrip")).toEqual(TIERS.filter((tier) => isVisible("hunt", tier)));
+  });
+
   it("la fiche d'un rival attend les classements, le contour de défense attend la Cuirasse (F-03)", () => {
     expect(tiersShowing("rivalSheet")).toEqual(
       TIERS.filter((tier) => rubricsOf("season", { tier, inAlliance: false }).includes("power")),
@@ -154,26 +180,39 @@ describe("la page « Nouveautés »", () => {
   });
 
   it("au palier 0, aucune note ne nomme un organite", () => {
-    const shown = (tier: number) => updateDays("fr", tier).flatMap((day) => day.ids);
+    const shown = (tier: number) =>
+      updateDays("fr", { tier, troopRank: 2 }).flatMap((day) => day.ids);
     const named = UPDATES.filter((note) => note.organelle !== undefined).map((note) => note.id);
     expect(shown(0).filter((id) => named.includes(id))).toEqual([]);
     expect(shown(2)).toContain("heroHome");
   });
 
   it("au palier du Plasmide, aucune note ne nomme un organite plus haut (règle n° 1)", () => {
-    const shown = (tier: number) =>
-      updateDays("fr", tier)
+    const shown = (tier: number, troopRank = 1) =>
+      updateDays("fr", { tier, troopRank })
         .flatMap((day) => day.ids)
         .map((id) => updateText("fr", id, false))
         .join(" ");
-    expect(shown(3)).not.toMatch(/Plasmide|Réticulum|Jonctions/);
+    expect(shown(3)).not.toMatch(/Plasmide|Réticulum|Spliceosome/);
     expect(shown(4)).toContain("Plasmide");
     expect(shown(4)).toContain("Réticulum");
-    expect(shown(4)).not.toContain("Jonctions");
+    expect(shown(4)).not.toContain("Spliceosome");
+    expect(shown(4, 2)).toContain("Spliceosome");
+  });
+
+  it("le Spliceosome ne s'annonce qu'une fois la première recherche de cellules filles finie (F-03, ADR 0197)", () => {
+    const told = (tier: number, troopRank: number) =>
+      updateDays("fr", { tier, troopRank }).flatMap((day) => day.ids);
+    for (const tier of [4, MAX_RELEASED_TIER]) {
+      expect(told(tier, 1)).not.toContain("spliceosomeArrives");
+      expect(told(tier, 2)).toContain("spliceosomeArrives");
+    }
+    expect(told(3, 1)).not.toContain("spliceosomeArrives");
   });
 
   it("lot 3 : la rotation du Noyau à qui peut le monter, les rangs à qui a leur palier, pas avant", () => {
-    const ids = (tier: number) => updateDays("fr", tier).flatMap((day) => day.ids);
+    const ids = (tier: number) =>
+      updateDays("fr", { tier, troopRank: 2 }).flatMap((day) => day.ids);
     expect(ids(1)).not.toContain("nucleusRotation");
     expect(ids(2)).toContain("nucleusRotation");
     expect(ids(3)).not.toContain("rankResearch");

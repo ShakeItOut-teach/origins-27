@@ -16,7 +16,7 @@ import {
   heroMedalImage,
   openingImages,
 } from "./heroView";
-import { bonusText } from "./statFacts";
+import { bonusText, heroBonusText } from "./statFacts";
 import { houseBonusFact, placeBonusFact, slotBonusFact } from "./heroFacts";
 
 const idle = (): void => undefined;
@@ -84,14 +84,23 @@ describe("une place de l'équipe dit la force réelle de son héros", () => {
     };
   }
 
+  it("une force garde toujours un dixième, jamais plus que ce que le moteur donne", () => {
+    expect(heroBonusText("fr", "attack", 1089)).toBe("Attaque +10,8\u00a0%");
+    expect(heroBonusText("en", "attack", 1000)).toBe("Attack +10.0%");
+    expect(heroBonusText("fr", "travelTime", -1229)).toMatch(/−12,2\u00a0%$/);
+    expect(heroBonusText("fr", "attack", 29)).toBe("Attaque +0,2\u00a0%");
+  });
+
   it("la recherche de la place renforce le chiffre ; c'est le moteur qui le donne", () => {
     const strong = seated(BALANCE.research.bonusAnchorLevel);
     const real = heroSlotBonusIn(strong, "offense");
     expect(real).not.toBeNull();
     expect(placeBonusFact("fr", strong, "offense")?.label).toBe(
-      bonusText("fr", "attack", real?.counted ?? 0),
+      heroBonusText("fr", "attack", real?.hundredths ?? 0),
     );
-    expect(real?.counted ?? 0).toBeGreaterThan(heroSlotBonusIn(seated(0), "offense")?.counted ?? 0);
+    expect(real?.hundredths ?? 0).toBeGreaterThan(
+      heroSlotBonusIn(seated(0), "offense")?.hundredths ?? 0,
+    );
   });
 
   it("la fiche dit le même bonus que l'équipe, recherches, Symbiosome et plafond compris", () => {
@@ -119,7 +128,7 @@ describe("une place de l'équipe dit la force réelle de son héros", () => {
       );
       expect(sheet).toContain(team?.label);
     }
-    expect(slotBonusFact("fr", state, hero, "offense")?.label).toBe("Attaque +17\u00a0%");
+    expect(slotBonusFact("fr", state, hero, "offense")?.label).toBe("Attaque +17,7\u00a0%");
   });
 
   it("une place vide ne dit rien", () => {
@@ -141,13 +150,13 @@ describe("une place de l'équipe dit la force réelle de son héros", () => {
     };
     const shown = (state: PlayerState) => {
       const props = { state, lang: "fr", help: null } as const;
-      const act = { onOpenHero: idle, onCollection: idle, onChests: idle };
+      const act = { onOpenHero: idle, onCollection: idle, onChests: idle, onOrder: () => true };
       return renderToStaticMarkup(createElement(HeroTeam, { ...props, ...act }));
     };
     const travel = placeBonusFact("fr", at(5), "offense")?.label ?? "";
     expect(travel).toBe(placeBonusFact("fr", at(1), "offense")?.label);
     expect(shown(at(5))).toContain(travel);
-    expect(shown(at(5))).toContain("Attaque +4\u00a0%");
+    expect(shown(at(5))).toContain("Attaque +4,0\u00a0%");
     expect(shown(at(1))).toContain(travel);
     expect(shown(at(1))).not.toContain("Attaque +");
     expect(

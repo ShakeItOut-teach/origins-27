@@ -2,6 +2,7 @@
  * Autour du compte, hors de la saison : reprendre une partie anonyme après connexion, supprimer
  * son compte, lire ses planches du Muséum. Chaque réponse est déjà celle que voit le joueur.
  */
+import { FRIENDS } from "@o27/data";
 import { isRecord, readAccount } from "./db";
 import type { Account, AuthClient, DbClient } from "./db";
 import { json, serverError } from "./http";
@@ -29,7 +30,14 @@ export async function handleResume(
   if (previous === null) return json(400, { error: "ancien" });
   const kept = previous.id === playerId || !previous.anonymous || account.anonymous;
   if (kept) return json(200, { moved: false });
-  const { data, error } = await deps.db.rpc("transferer", { p_de: previous.id, p_vers: playerId });
+  const { data, error } = await deps.db.rpc("reprendre_partie", {
+    p_de: previous.id,
+    p_vers: playerId,
+    p_amis: FRIENDS.maxFriends,
+    p_payes: FRIENDS.paidPerSeason,
+    p_coffres: FRIENDS.chestsPerFriend,
+    p_bonus: FRIENDS.bonusChests,
+  });
   if (error !== null) {
     deps.log(error);
     return serverError();

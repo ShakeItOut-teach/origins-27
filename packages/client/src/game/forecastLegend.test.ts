@@ -72,7 +72,7 @@ describe("le « ? » d'une fiche ne nomme que ce que cette fiche peut montrer (G
 
   function named(
     level: number,
-    { choosing = true, crowd = false, receptor = 11, going = 1 } = {},
+    { choosing = true, crowd = false, receptor = 11, going = 1, led = false } = {},
     intel: Partial<HumanIntel> = {},
   ): string[] {
     const from = crowd ? human.state : state;
@@ -106,7 +106,7 @@ describe("le « ? » d'une fiche ne nomme que ce que cette fiche peut montrer (G
     };
     const report = rivalFacts(seen, "fr", rival, raidOffer(seen, rival, seen.now));
     const guard = rivalFight(seen, rival).guard;
-    const signs = rivalSigns(rival, spyingOn(seen, rival), guard, choosing, going);
+    const signs = rivalSigns(rival, spyingOn(seen, rival), guard, { choosing, going, led });
     return sendLegend("fr", 9, ["time", "energy"], signs, report).map((one) => one.id);
   }
 
@@ -129,6 +129,15 @@ describe("le « ? » d'une fiche ne nomme que ce que cette fiche peut montrer (G
     expect(named(0, { ...blind, going: 0 })).toEqual(["time", "energy", "cells", "fit"]);
     expect(named(0, { ...blind, going: 24 })).toEqual(["time", "energy", "cells", "spy", "fit"]);
     expect(named(0, { crowd: true, going: 0 })).toContain("spy");
+  });
+
+  it("un autre joueur sans rapport : les épées de la rangée des héros sont nommées, une fois", () => {
+    const attacks = (led: boolean): number =>
+      named(0, { crowd: true, led }).filter((id) => id === "attack").length;
+    expect(attacks(true)).toBe(1);
+    expect(attacks(false)).toBe(0);
+    expect(named(0, { crowd: true, choosing: false, led: true })).not.toContain("attack");
+    expect(named(9, { crowd: true, led: true }).filter((id) => id === "attack")).toHaveLength(1);
   });
 
   it("un rival simulé : les ressources du rapport, et « ×2 » seulement quand il compte", () => {

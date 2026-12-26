@@ -10,7 +10,7 @@ import { TEXT_SETS } from "./texts.fixture";
  * qui écrivent encore leur nom en dur (« Noyau de niveau {n} ») : ils ne sont pas couverts ici.
  */
 const NEW_NAMES =
-  /\b(?:Plasmide|Plasmid|Réticulum|Reticulum|Symbiosome|Jonctions|Junctions|junctions)\b/u;
+  /\b(?:Plasmide|Plasmid|Réticulum|Reticulum|Symbiosome|Jonctions|Junctions|junctions|[Ss]pliceosome)\b/u;
 
 /** Les clés où le nom est chez lui : le nom même de l'organite. */
 const isNameKey = (key: string) => /^organelle\.\w+\.name$/.test(key);

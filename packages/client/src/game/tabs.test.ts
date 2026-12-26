@@ -335,6 +335,17 @@ describe("d'où viennent les pastilles", () => {
     );
   });
 
+  it("une étoile payable attend au Symbiosome, à partir de son palier (conseil 63)", () => {
+    const ready = (tier: number) => {
+      const state = { ...calm.state, tier };
+      const owned = { "heros-limule": { level: 1, stars: 0, experience: 0 } };
+      const cells = { ...state.heroes.cells, "heros-limule": 10 ** 4 };
+      return { ...state, heroes: { ...state.heroes, owned, cells, amber: 10 ** 6 } };
+    };
+    expect(rubricsWaiting({ ...calm, state: ready(9) }).chests?.tone).toBe("reward");
+    expect(rubricsWaiting({ ...calm, state: ready(3) }).chests).toBeUndefined();
+  });
+
   it("chaque chose attend dans sa rubrique, avec sa teinte", () => {
     expect(
       rubricsWaiting({

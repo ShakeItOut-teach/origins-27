@@ -2,6 +2,10 @@
 import type { UpdateTextKey } from "../fr/updates";
 
 export const enUpdates = {
+  "update.spliceosomeArrives":
+    "New organelle: {organelle}. You can build it once your first research into more powerful daughter cells is done, and it transforms the ones you already have.",
+  "update.alliedHelp":
+    "Your daily donations and your allies’ help grow with the alliance research “Generous giving” and “Lively help”. Changing banners no longer needs an organelle; if you had built it, everything it cost comes back to you.",
   "update.strongerSooner":
     "{organelle}: it can be built much sooner. Your first more powerful daughter cells no longer wait for a date, only for your organelles, your resources and the time of their research.",
   "update.bigTroop":
@@ -40,6 +44,10 @@ export const enUpdates = {
     "Several chests opened in one move end on a list: each hero, with the essences it received.",
   "update.goldDot":
     "The golden dot sits on the button to tap, and goes out when nothing is left to take.",
+  "update.heroPurse":
+    "Under your resources, the amber and the hero stars you can add; if none, the closest hero. Their strength now shows a decimal.",
+  "update.heroStrip":
+    "Tap a hero while sending your daughter cells: it leads. Its strength is written below, the strongest first. The same row sits under each place, at your heroes’ home.",
   "update.huntHero": "A hunt’s report shows the hero that led it.",
   "update.oceanAbove":
     "The ocean is seen from above: each rival and each deposit is at its true place. Tap a free spot to move there.",
@@ -91,8 +99,6 @@ export const enUpdates = {
     "New organelle: {organelle}. The higher its level, the cheaper a mutation.",
   "update.reticulumArrives":
     "New organelle: {organelle}. It gives access to more powerful daughter cells, and each level speeds up research.",
-  "update.junctionsArrives":
-    "New organelle: {organelle}, to change banners and get more help from your allies.",
   "update.missingPath":
     "When you lack an organelle, the screen says which one; tap its name to go there.",
   "update.birthUpkeep":

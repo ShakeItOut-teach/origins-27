@@ -158,6 +158,9 @@ est tenue.
 | **Entraide vive** `helping`   | Banc élargi, 2   | l'aide des alliés raccourcit davantage le chantier    |
 | **Bourse du banc** `credits`  | Dons généreux, 3 | crédits d'alliance gagnés en plus                     |
 
+(Depuis l'ADR 0201, « Dons généreux » et « Entraide vive » n'attendent plus cette branche : elles sont ouvertes dès le
+début, dans Croissance.)
+
 La branche Symbiose **s'ouvre quand l'alliance atteint le niveau 25** (voir 6) : c'est la
 récompense d'une alliance qui a déjà travaillé ensemble, et elle n'encombre pas les premiers
 jours.

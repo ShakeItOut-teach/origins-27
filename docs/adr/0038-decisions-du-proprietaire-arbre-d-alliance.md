@@ -15,6 +15,9 @@ message : « Un don coûte du sucre et des briques, plus cher quand la cellule g
 rapporte toujours autant. Ou bien le joueur choisit-il lui-même quoi donner et combien ? ».
 Elle reste ouverte.
 
+Complété par l'ADR 0201 (25/12/2026) : « Dons généreux » et « Entraide vive » s'ouvrent dès le début (« 42 oui »), sans
+attendre le niveau 25 de l'alliance.
+
 Cet ADR garde ses réponses mot pour mot, avec ce qu'elles décident et ce qu'elles laissent
 ouvert. Ce qui n'est pas entre guillemets n'est pas de lui. Une **lecture** est une façon de
 comprendre ses mots : elle reste à lui faire confirmer.

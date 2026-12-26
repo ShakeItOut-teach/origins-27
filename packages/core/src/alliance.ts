@@ -16,7 +16,7 @@ import {
   techOrder,
   techThreshold,
 } from "./banners";
-import { allianceHelpPercent, donationsPerDay } from "./buildings";
+import { allianceHelpPercent, donationsPerDay } from "./cooperation";
 import { humansPerBanner } from "./crowd";
 import { cellDistance, playerCell } from "./ocean";
 import { isGuestPlace } from "./places";
@@ -340,7 +340,6 @@ export function autoHelp(state: PlayerState, at: number): Step {
     return { state, events: [] };
   }
   const left = Math.max(0, construction.endsAt - at);
-  // Les Jonctions renforcent l’aide (ADR 0104).
   const savedMs = Math.floor((left * allianceHelpPercent(state)) / 100);
   return {
     state: {

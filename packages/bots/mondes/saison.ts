@@ -12,6 +12,7 @@ import {
   closedSeason,
   heroShares,
   reserveWatch,
+  simulatedBeatenPercent,
 } from "../src/equilibre";
 import type { HeroShares } from "../src/equilibre";
 import { HUMAN_TEN_A_DAY } from "../src/profiles";
@@ -78,6 +79,7 @@ export interface Measure {
   /** À armée égale, le plus de rencontres qu'une lignée gagne (ADR 0111). */
   readonly bestLineage: number;
   readonly hero: HeroShares;
+  readonly simulatedBeaten: number;
 }
 
 /** Les mesures d'équilibre d'un monde, pour les médianes des huit (ADR 0145). */
@@ -98,6 +100,7 @@ function measure(played: ReturnType<typeof season>): Measure {
     maxed: allMaxed(played.report) ?? null,
     bestLineage: bestLineageWins(played.frozen),
     hero: heroShares(played.frozen),
+    simulatedBeaten: simulatedBeatenPercent(played.frozen),
   };
 }
 

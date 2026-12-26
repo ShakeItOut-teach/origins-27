@@ -7,6 +7,9 @@ et ce qu'on y compte) et le point QV-07 du plan `docs/plans/2026-12-08-qualite-d
 « Comme la dernière fois. »). Suit l'ADR 0163, point 4, qui réservait le curseur commun à ce
 chantier.
 
+Remplacé en partie par l'ADR 0208 (26/12/2026) : la ligne du héros (point 5) devient une rangée de
+médaillons à toucher, de 40 px au lieu de 36 (point 9).
+
 ## Contexte
 
 Pour chasser ou attaquer, on partait avec toute son armée, ou avec le dernier groupe envoyé contre

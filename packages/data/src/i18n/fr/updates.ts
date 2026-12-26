@@ -1,5 +1,9 @@
 /** Textes français : les notes de mise à jour (ADR 0100, point 8). */
 export const frUpdates = {
+  "update.spliceosomeArrives":
+    "Nouvel organite\u00A0: {organelle}. Il se bâtit une fois votre première recherche de cellules filles plus puissantes finie, et transforme celles que vous avez déjà.",
+  "update.alliedHelp":
+    "Vos dons par jour et l’aide de vos alliés grandissent avec les recherches d’alliance «\u00A0Dons généreux\u00A0» et «\u00A0Entraide vive\u00A0». Changer de bannière ne demande plus d’organite\u00A0; si vous l’aviez bâti, tout son prix vous est rendu.",
   "update.strongerSooner":
     "{organelle}\u00A0: il se bâtit bien plus tôt. Vos premières cellules filles plus puissantes n’attendent plus une date, seulement vos organites, vos ressources et le temps de leur recherche.",
   "update.bigTroop":
@@ -39,6 +43,10 @@ export const frUpdates = {
     "Plusieurs coffres ouverts d’un geste finissent sur une liste\u00A0: chaque héros, avec les essences qu’il a reçues.",
   "update.goldDot":
     "Le point doré se pose sur le bouton à toucher, et s’éteint quand il ne reste rien à prendre.",
+  "update.heroPurse":
+    "Sous vos ressources, l’ambre et les étoiles de héros que vous pouvez ajouter\u00A0; sinon, le héros le plus proche. Leur force se lit au dixième.",
+  "update.heroStrip":
+    "Touchez un héros en envoyant vos cellules filles\u00A0: il les mène. Sa force est écrite dessous, le plus fort d’abord. La même rangée est sous chaque place, chez vos héros.",
   "update.huntHero": "Le rapport d’une chasse montre le héros qui l’a menée.",
   "update.oceanAbove":
     "L’océan se voit d’en haut\u00A0: chaque rival et chaque gisement est à sa vraie place. Touchez une case libre pour vous y déplacer.",
@@ -96,8 +104,6 @@ export const frUpdates = {
     "Nouvel organite\u00A0: {organelle}. Plus son niveau est haut, moins une mutation coûte.",
   "update.reticulumArrives":
     "Nouvel organite\u00A0: {organelle}. Il accède aux cellules filles plus puissantes, et chaque niveau accélère les recherches.",
-  "update.junctionsArrives":
-    "Nouvel organite\u00A0: {organelle}, pour changer de bannière et recevoir plus d’aide de vos alliés.",
   "update.missingPath":
     "Quand un organite vous manque, l’écran dit lequel\u00A0; touchez son nom pour y aller.",
   "update.birthUpkeep":

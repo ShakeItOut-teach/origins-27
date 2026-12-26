@@ -152,6 +152,12 @@ export const GESTURES = [
   "birthQueued",
   "birthsOutrun",
   "birthsOpen",
+  "spliceTroop",
+  "spliceTopOn",
+  "splicesOpen",
+  "spliceUndo",
+  "spliceFromNursery",
+  "foldHelpSpliceosome",
   "autoHarvestNotice",
   "autoHarvestUnderstood",
   "buildingHomeLink",
@@ -173,6 +179,9 @@ export const GESTURES = [
   "rubChests",
   "rubCollection",
   "heroSheet",
+  "heroPurse",
+  "heroPicked",
+  "heroPlaced",
   "heroCapsule",
   "heroChain",
   "heroPartySkip",
@@ -227,6 +236,7 @@ export const GESTURES = [
   "legendCell",
   "legendSheet",
   "legendQueue",
+  "legendPurse",
   "legendEvents",
   "legendDrills",
   "legendAlliance",
@@ -257,8 +267,22 @@ export const GESTURES = [
 export type Gesture = (typeof GESTURES)[number];
 export const SORTIE_GESTURES = ["sortieOne", "sortieTwo", "sortieThree"] as const;
 export type SortieGesture = (typeof SORTIE_GESTURES)[number];
-export const DONATION_GESTURES = ["donationOne", "donationMany", "donationsGiven"] as const;
+export const DONATION_GESTURES = [
+  "donationOne",
+  "donationMany",
+  "donationsGiven",
+  "givenToDonations",
+  "givenToHelping",
+] as const;
 export type DonationGesture = (typeof DONATION_GESTURES)[number];
+export const SPLICING_GESTURES = [
+  "spliceNext",
+  "spliceFar",
+  "spliceCells",
+  "spliceFarCells",
+] as const;
+export type SplicingGesture = (typeof SPLICING_GESTURES)[number];
+export const SPLICED_CELLS_MAX = 1000;
 /**
  * Au plus, pour un geste, entre deux visites : un compte plus grand serait abîmé ou inventé.
  * La base le vérifie aussi (entre 1 et 1000).

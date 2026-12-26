@@ -2,15 +2,16 @@ import {
   MICRO,
   birthUpkeep,
   closedRanks,
+  lockedSize,
   maxTrainable,
   trainingCost,
   trainingRefusal,
   troopForce,
   troopShown,
 } from "@o27/core";
-import type { PlayerState } from "@o27/core";
+import type { BirthUpkeep, PlayerState } from "@o27/core";
 import { RESOURCE_IDS, TRAIN_COUNT_MAX, TROOP_ROLE_KEYS } from "@o27/data";
-import type { Gesture, Order, TroopId } from "@o27/data";
+import type { Gesture, Order, OrganelleId, ResourceId, TroopId } from "@o27/data";
 import { roleOf } from "./army";
 import type { ArmyLine } from "./army";
 import { sendBirths } from "./centrosome";
@@ -91,14 +92,22 @@ export function hungerNow(state: PlayerState, lang: Lang): Hunger | null {
   return { ...hungerOf(perHour, "centro.perHour", lang), short: outruns };
 }
 
-export function hungerMore(state: PlayerState, troop: TroopId, count: number, lang: Lang): Hunger {
-  const after = birthUpkeep(state, troop, count);
+export function hungerAdded(
+  state: PlayerState,
+  after: BirthUpkeep,
+  allowed: boolean,
+  lang: Lang,
+): Hunger {
   const now = birthUpkeep(state, null, 0);
-  const born = trainingRefusal(state, troop, count) === null;
   return {
     ...hungerOf(after.perHour - now.perHour, "centro.addHour", lang),
-    short: born ? after.outruns : now.outruns,
+    short: allowed ? after.outruns : now.outruns,
   };
+}
+
+export function hungerMore(state: PlayerState, troop: TroopId, count: number, lang: Lang): Hunger {
+  const allowed = trainingRefusal(state, troop, count) === null;
+  return hungerAdded(state, birthUpkeep(state, troop, count), allowed, lang);
 }
 
 export function notePick(lines: readonly ArmyLine[], troop: TroopId): void {
@@ -121,7 +130,8 @@ export type HelpItem =
   | "cost"
   | "pick"
   | "levels"
-  | "closed";
+  | "closed"
+  | "locked";
 
 export function showsDefense(state: PlayerState): boolean {
   return isVisible("defense", state.tier);
@@ -153,8 +163,24 @@ export function helpItems(state: PlayerState, seen: HelpSeen): HelpItem[] {
     ["pick", true],
     ["levels", true],
     ["closed", closedRanks(state).length > 0],
+    ["locked", lockedSize(state) > 0],
   ];
   return shown.flatMap(([item, visible]) => (visible ? [item] : []));
+}
+
+export const paidIcons = (cost: Readonly<Record<ResourceId, number>>): FactIcon[] =>
+  RESOURCE_IDS.filter((id) => id !== "sugar" && cost[id] > 0).map(line);
+
+export function sheetAfter(
+  state: PlayerState,
+  organelle: OrganelleId,
+  lang: Lang,
+  icons: readonly FactIcon[],
+): LegendEntry[] {
+  const own = legendOf(lang, icons);
+  const named = ["sugar", "time", ...own.map((entry) => entry.id)];
+  const sheet = sheetLegend(state, organelle, lang);
+  return [...own, ...sheet.filter((entry) => !named.includes(entry.id))];
 }
 
 export function centrosomeSheetLegend(
@@ -164,12 +190,7 @@ export function centrosomeSheetLegend(
 ): LegendEntry[] {
   const closed = picked !== null && !troopShown(state, picked);
   const cost = picked === null || closed ? null : trainingCost(picked, 1);
-  const icons: FactIcon[] = [];
-  if (cost !== null)
-    icons.push(...RESOURCE_IDS.filter((id) => id !== "sugar" && cost[id] > 0).map(line));
+  const icons = cost === null ? [] : paidIcons(cost);
   if (closed) icons.push(organelleIcon("reticulum"));
-  const births = legendOf(lang, icons);
-  const named = ["sugar", "time", ...births.map((entry) => entry.id)];
-  const sheet = sheetLegend(state, "nursery", lang);
-  return [...births, ...sheet.filter((entry) => !named.includes(entry.id))];
+  return sheetAfter(state, "nursery", lang, icons);
 }

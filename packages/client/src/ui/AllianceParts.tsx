@@ -1,4 +1,4 @@
-import { bannerList, bannerRelation, orderNeeds, shopRefusal } from "@o27/core";
+import { bannerList, bannerRelation, shopRefusal } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { ALLIANCE_SHOP_IDS, BALANCE } from "@o27/data";
 import type { AllianceShopId, Order, TextKey } from "@o27/data";
@@ -6,7 +6,6 @@ import { DISCORD_URL } from "../game/config";
 import { formatCountdown, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { bannerLabel } from "../game/banner";
-import { MissingBuildings } from "./MissingBuildings";
 import { RelationMark } from "./RelationMark";
 
 const RULES = BALANCE.alliance;
@@ -79,8 +78,6 @@ export function PartBanners({ state, lang, onOrder }: PartProps) {
   if (alliance === null) return null;
   const free = alliance.freeUntil - state.now;
   const banners = bannerList(state);
-  // Changer de bannière se fait aux Jonctions, l'ambassade : sans elles, le refus les nomme.
-  const needs = orderNeeds(state, "joinAlliance");
   return (
     <>
       <h3 className="sheet-title">{t("label.banners")}</h3>
@@ -89,7 +86,6 @@ export function PartBanners({ state, lang, onOrder }: PartProps) {
           ? t("alliance.free").replace("{t}", formatCountdown(free, lang))
           : t("alliance.switchCost")}
       </p>
-      <MissingBuildings lang={lang} missing={needs} />
       <ul className="banner-list" data-testid="banner-list">
         {banners.map((row) => (
           <li
@@ -116,7 +112,6 @@ export function PartBanners({ state, lang, onOrder }: PartProps) {
               <button
                 type="button"
                 className="button button-small button-quiet"
-                disabled={needs.length > 0}
                 data-testid={`join-${row.banner}`}
                 onClick={() => {
                   onOrder({ type: "joinAlliance", banner: row.banner });

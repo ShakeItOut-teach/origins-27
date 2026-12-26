@@ -1,8 +1,10 @@
 import { HEROES } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { applyOrder, deserializeState, serializeState } from "./index";
-import { withoutCounter } from "./save-former.fixture";
+import { renumbered, inVersion43, withoutCounter } from "./save-former.fixture";
+import { SAVE_V43 } from "./saves-centiemes.fixture";
 import { SAVE_V35_FED, SAVE_V36, SAVE_V37, SAVE_V38 } from "./saves-heros.fixture";
+import { SAVE_V42 } from "./saves-spliceosome.fixture";
 
 type Raw = Record<string, unknown>;
 
@@ -53,8 +55,9 @@ describe("les héros d'une partie de la version 35 (ADR 0173, B-20)", () => {
   it("rien d'autre ne change, et la partie se réécrit dans la version neuve", () => {
     const before = parsed(SAVE_V35_FED);
     const after = parsed(serializeState(deserializeState(SAVE_V35_FED)));
-    expect([before.version, after.version]).toEqual([35, 40]);
-    expect(without(after, "heroes", "version")).toEqual(without(before, "heroes", "version"));
+    expect([before.version, after.version]).toEqual([35, 43]);
+    const former = parsed(inVersion43(SAVE_V35_FED));
+    expect(without(after, "heroes", "version")).toEqual(without(former, "heroes", "version"));
   });
 
   it("une force absorbée abîmée est refusée", () => {
@@ -80,7 +83,7 @@ describe("l'exemple figé de la version 36", () => {
     expect(SAVE_V36).toContain('"sinceGuaranteed":2,');
     expect(SAVE_V36).toContain('"trained":{"hero":"heros-mosasaure","experience":');
     const written = serializeState(deserializeState(SAVE_V36));
-    expect(written).toBe(withoutCounter(SAVE_V36).replace('"version":36', '"version":40'));
+    expect(written).toBe(renumbered(withoutCounter(SAVE_V36), 36));
     expect(written).not.toContain("sinceGuaranteed");
   });
 
@@ -218,7 +221,7 @@ describe("l'exemple figé de la version 37", () => {
     expect(parsed(SAVE_V37).version).toBe(37);
     expect(SAVE_V37).toContain('"trained":{"hero":"heros-mosasaure","experience":');
     const written = serializeState(deserializeState(SAVE_V37));
-    expect(written).toBe(SAVE_V37.replace('"version":37', '"version":40'));
+    expect(written).toBe(renumbered(SAVE_V37, 37));
   });
 });
 
@@ -226,7 +229,7 @@ describe("l'exemple figé de la version 38", () => {
   it("se relit et se réécrit à l'identique, le héros d'une chasse compris (B-20)", () => {
     expect(parsed(SAVE_V38).version).toBe(38);
     const state = deserializeState(SAVE_V38);
-    expect(serializeState(state)).toBe(SAVE_V38.replace('"version":38', '"version":40'));
+    expect(serializeState(state)).toBe(renumbered(SAVE_V38, 38));
     const [hunt] = state.sorties;
     expect(hunt).toMatchObject({ type: "hunt", hero: { hero: "heros-mosasaure" } });
     const [alone, led] = state.reports.map((report) => report.battle?.attacker);
@@ -234,5 +237,32 @@ describe("l'exemple figé de la version 38", () => {
     expect(alone).not.toHaveProperty("hero");
     expect(led).toMatchObject({ hero: { hero: "heros-mosasaure" } });
     expect(led).not.toHaveProperty("noHero");
+  });
+});
+
+describe("l'exemple figé de la version 43 (B-20)", () => {
+  const heroes = (save: string) => {
+    const { sorties, reports } = deserializeState(save);
+    const led = [...sorties, ...reports.map((report) => report.battle?.attacker)];
+    return led.flatMap((one) => (one !== undefined && "hero" in one ? [one.hero] : []));
+  };
+
+  it("se relit et se réécrit à l'identique, les centièmes d'un héros compris", () => {
+    expect(parsed(SAVE_V43).version).toBe(43);
+    const state = deserializeState(SAVE_V43);
+    expect(serializeState(state)).toBe(SAVE_V43);
+    expect(state.sorties).toMatchObject([
+      { type: "hunt", hero: { hero: "heros-dunkleosteus", percent: 6, hundredths: 690 } },
+      { type: "raid", hero: { hero: "heros-tiktaalik", percent: 3, hundredths: 380 } },
+    ]);
+    expect(state.reports[0]?.battle?.attacker.hero).toMatchObject({ percent: 6, hundredths: 690 });
+  });
+
+  it("une partie de la version 42 s'ouvre et garde ses entiers : aucun centième inventé", () => {
+    expect(parsed(SAVE_V42).version).toBe(42);
+    expect(serializeState(deserializeState(SAVE_V42))).toBe(renumbered(SAVE_V42, 42));
+    const former = heroes(SAVE_V42);
+    expect(former.length).toBeGreaterThan(0);
+    for (const hero of former) expect(hero).not.toHaveProperty("hundredths");
   });
 });

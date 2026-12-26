@@ -37,29 +37,30 @@ faut au moins 6 (+ ou - 1) bâtiments au bon niveau, et cela fait une rotation �
   demandée est celle du rang qui suit le Noyau prévu, chantiers compris.
 - **Un organite que le palier du joueur n'a pas encore ouvert est ignoré** : la rotation n'est
   jamais une date déguisée.
-- Les rangs 2 à 6 ne demandent que les quatre organites du tout début ; 5 à 7 organites dès le
-  rang 9 ; la ligne change à chaque rang. Au-delà du rang 13, deux lignes tournent : A aux rangs
+- Les rangs 2 à 6 ne demandent que les quatre organites du tout début ; 4 à 7 organites dès le
+  rang 9 (l'Emballeur et l'Estomac retirés, ADR 0135 ; le Spliceosome à la place des Jonctions, une fois la première
+  recherche de cellules filles finie, ADR 0197) ; la ligne change à chaque rang. Au-delà du rang 13, deux lignes tournent : A aux rangs
   pairs, B aux rangs impairs.
 - La table est dans `data` (`NUCLEUS_ROTATION`, `packages/data/src/progression.ts`) ; le
   moteur la lit (`nucleusNeeds`, `packages/core/src/rotation.ts`), le serveur la rejoue, les
   robots montent d'abord ce que le refus nomme.
 
-| Rang du Noyau  | Organites demandés au rang d'avant                                             |
-| -------------- | ------------------------------------------------------------------------------ |
-| 2              | Centrale, Réserve, Cils                                                        |
-| 3              | Centrale, Réserve, Fabrique                                                    |
-| 4              | Centrale, Cils, Fabrique                                                       |
-| 5              | Réserve, Cils, Fabrique                                                        |
-| 6              | Centrale, Réserve, Cils, Fabrique                                              |
-| 7              | Centrale, Fabrique, Pouponnière, Plasmide                                      |
-| 8              | Réserve, Cils, Fabrique, Pouponnière, Plasmide                                 |
-| 9              | Centrale, Fabrique, Pouponnière, Paroi, Récepteurs, Plasmide                   |
-| 10             | Centrale, Réserve, Cils, Paroi, Emballeur, Plasmide                            |
-| 11             | Réserve, Fabrique, Pouponnière, Récepteurs, Emballeur, Estomac                 |
-| 12             | Centrale, Cils, Paroi, Estomac, Réticulum, Symbiosome, Plasmide                |
-| 13             | Réserve, Fabrique, Pouponnière, Récepteurs, Emballeur, Plasmide, Réticulum     |
-| 14, 16, 18, 20 | A : Centrale, Cils, Paroi, Estomac, Symbiosome, Emballeur                      |
-| 15, 17, 19     | B : Réserve, Fabrique, Pouponnière, Récepteurs, Plasmide, Réticulum, Jonctions |
+| Rang du Noyau  | Organites demandés au rang d'avant                                               |
+| -------------- | -------------------------------------------------------------------------------- |
+| 2              | Centrale, Réserve, Cils                                                          |
+| 3              | Centrale, Réserve, Fabrique                                                      |
+| 4              | Centrale, Cils, Fabrique                                                         |
+| 5              | Réserve, Cils, Fabrique                                                          |
+| 6              | Centrale, Réserve, Cils, Fabrique                                                |
+| 7              | Centrale, Fabrique, Pouponnière, Plasmide                                        |
+| 8              | Réserve, Cils, Fabrique, Pouponnière, Plasmide                                   |
+| 9              | Centrale, Fabrique, Pouponnière, Paroi, Récepteurs, Plasmide                     |
+| 10             | Centrale, Réserve, Cils, Paroi, Plasmide                                         |
+| 11             | Réserve, Fabrique, Pouponnière, Récepteurs                                       |
+| 12             | Centrale, Cils, Paroi, Réticulum, Symbiosome, Plasmide                           |
+| 13             | Réserve, Fabrique, Pouponnière, Récepteurs, Plasmide, Réticulum                  |
+| 14, 16, 18, 20 | A : Centrale, Cils, Paroi, Symbiosome                                            |
+| 15, 17, 19     | B : Réserve, Fabrique, Pouponnière, Récepteurs, Plasmide, Réticulum, Spliceosome |
 
 ## À l'écran
 

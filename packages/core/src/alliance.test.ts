@@ -5,6 +5,7 @@ import {
   DAY_MS,
   MICRO,
   advance,
+  allianceHelpPercent,
   allianceLevel,
   alliancePercent,
   allianceTechLevel,
@@ -19,6 +20,7 @@ import {
   deserializeState,
   donationCost,
   donationPoints,
+  donationsPerDay,
   fossilOfDay,
   gazette,
   giftFor,
@@ -70,8 +72,6 @@ function player(patch: Partial<PlayerState> = {}, now = NOW, slot = 4): PlayerSt
         nursery: 1,
         receptor: 3,
         nucleus: 6,
-        // Les Jonctions abritent le changement de bannière (ADR 0104).
-        junctions: 1,
       },
       spies: 6,
       resources: { sugar: 100_000 * MICRO, bricks: 100_000 * MICRO, proteins: 100 * MICRO },
@@ -205,8 +205,8 @@ describe("les technologies d'alliance", () => {
     expect(two.tech[second]).toBe(50);
     expect(two.recommended).toBe(second);
     // Tout finit au maximum, et plus rien n'est recommandé.
-    const full = pour(start, order, 9 * 12_400 + 5);
-    expect(allianceLevel(full)).toBe(1 + 9 * RULES.tech.maxLevel);
+    const full = pour(start, order, ALLIANCE_TECH_IDS.length * 12_400 + 5);
+    expect(allianceLevel(full)).toBe(1 + ALLIANCE_TECH_IDS.length * RULES.tech.maxLevel);
     expect(full.recommended).toBeNull();
   });
 
@@ -222,12 +222,11 @@ describe("les technologies d'alliance", () => {
     const alone = { ...state, alliance: null };
     expect(alliancePercent(alone, "sugarProduction")).toBe(0);
     expect(alliancePercent(state, "sugarProduction")).toBe(
-      RULES.memberBonusPercent +
-        RULES.techs.network.percentPerLevel * allianceTechLevel(state, "network"),
+      RULES.memberBonusPercent + RULES.techs.network.perLevel * allianceTechLevel(state, "network"),
     );
     expect(productionRate(state, "sugar")).toBeGreaterThan(productionRate(alone, "sugar"));
     expect(alliancePercent(state, "defense")).toBe(
-      RULES.techs.membrane.percentPerLevel * allianceTechLevel(state, "membrane"),
+      RULES.techs.membrane.perLevel * allianceTechLevel(state, "membrane"),
     );
   });
 
@@ -291,13 +290,15 @@ describe("donner", () => {
     expect(deserializeState(serializeState(best))).toEqual(best);
   });
 
-  it("vingt dons par jour, pas un de plus ; le lendemain, on recommence", () => {
+  it("les dons permis par jour, pas un de plus ; le lendemain, on recommence", () => {
     let state = player();
     const tech = other(state);
-    for (let index = 0; index < RULES.donation.perDay; index++) {
+    const most = donationsPerDay(state);
+    expect(most).toBeGreaterThanOrEqual(RULES.donation.perDay);
+    for (let index = 0; index < most; index++) {
       state = ok(state, { type: "donate", tech });
     }
-    expect(allianceToday(state).donations).toBe(RULES.donation.perDay);
+    expect(allianceToday(state).donations).toBe(most);
     expect(refusal(state, { type: "donate", tech })).toBe("donationsDone");
     const tomorrow = advance(state, state.now + DAY_MS).state;
     expect(allianceToday(tomorrow).donations).toBe(0);
@@ -374,7 +375,7 @@ describe("l'entraide, le cadeau et la boutique", () => {
     const started = step.events.find((event) => event.type === "constructionStarted");
     if (started?.type !== "constructionStarted") throw new Error("chantier attendu");
     const left = started.endsAt - NOW;
-    const saved = Math.floor((left * RULES.help.buildPercent) / 100);
+    const saved = Math.floor((left * allianceHelpPercent(state)) / 100);
     expect(step.events).toContainEqual({ type: "buildHelped", at: NOW, savedMs: saved });
     expect(step.state.construction).toMatchObject({ endsAt: started.endsAt - saved, helped: true });
     // Le bouton n'a plus rien à faire : l'aide est déjà venue.
@@ -492,7 +493,7 @@ describe("alliés et ennemis", () => {
       version: 10,
     };
     const back = deserializeState(JSON.stringify(withSingleSorties(old)));
-    expect(back.version).toBe(40);
+    expect(back.version).toBe(43);
     expect(back.alliance).toBeNull();
     expect(back.daily).toEqual({ day: 0, wins: 0, losses: 0 });
     expect(back.construction?.helped).toBe(false);

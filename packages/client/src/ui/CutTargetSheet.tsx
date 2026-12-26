@@ -20,11 +20,6 @@ interface Props {
 }
 
 export function CutTargetSheet({ state, lang, target, onClose, onOrder }: Props) {
-  const leave = (order: Order): boolean => {
-    const sent = onOrder(order);
-    if (sent) onClose();
-    return sent;
-  };
   switch (target.kind) {
     case "place":
       return (
@@ -33,7 +28,7 @@ export function CutTargetSheet({ state, lang, target, onClose, onOrder }: Props)
           lang={lang}
           place={target.place}
           onClose={onClose}
-          onOrder={leave}
+          onOrder={onOrder}
         />
       );
     case "prey":
@@ -46,7 +41,7 @@ export function CutTargetSheet({ state, lang, target, onClose, onOrder }: Props)
           title={targetName(target, lang)}
           order={(party) => ({ type: "sendHunt", prey: target.prey.id, party })}
           onClose={onClose}
-          onOrder={leave}
+          onOrder={onOrder}
         />
       );
     case "predator":
@@ -55,7 +50,7 @@ export function CutTargetSheet({ state, lang, target, onClose, onOrder }: Props)
           {...{ state, lang, onClose }}
           predator={target.predator}
           restingMs={target.restingMs}
-          onOrder={leave}
+          onOrder={onOrder}
         />
       );
     case "rival":
@@ -75,7 +70,7 @@ export function CutTargetSheet({ state, lang, target, onClose, onOrder }: Props)
           deposit={target.deposit}
           lang={lang}
           onClose={onClose}
-          onOrder={leave}
+          onOrder={onOrder}
         />
       );
   }

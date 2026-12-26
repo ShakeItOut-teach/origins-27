@@ -101,6 +101,16 @@ describe("la sortie des eaux, collée en bas (ADR 0085, G-13, G-20)", () => {
     expect(departure(racer())).not.toContain("missing-buildings");
   });
 
+  it("la première recherche manque : la page mène à elle, sans nommer le Spliceosome (F-03, G-38)", () => {
+    const html = departure(racer({ troopRank: 1 }, { spliceosome: 0 }));
+    expect(html).toContain('data-testid="rank-path-2"');
+    expect(html).not.toMatch(/spliceosome/i);
+    expect(html).toMatch(/<button[^>]*disabled=""[^>]*data-testid="apex-go"/);
+    const open = departure(racer({ troopRank: 2 }, { spliceosome: 0 }));
+    expect(words(open)).toContain("Spliceosome 20");
+    expect(open).not.toContain("rank-path-");
+  });
+
   it("la zone retient : elle est dite d'abord", () => {
     const html = departure(racer({ zone: ZONE_COUNT - 2 }, { wall: 9 }));
     expect(words(html)).toContain("Il faut d’abord atteindre la zone éclairée.");

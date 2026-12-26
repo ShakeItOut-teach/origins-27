@@ -13,6 +13,8 @@ import { z } from "zod";
 import { ORGANELLE_IDS, UI_ELEMENT_IDS } from "./ids";
 
 const UPDATE_IDS = [
+  "spliceosomeArrives",
+  "alliedHelp",
   "strongerSooner",
   "bigTroop",
   "readyBirths",
@@ -33,6 +35,8 @@ const UPDATE_IDS = [
   "questChest",
   "chestList",
   "goldDot",
+  "heroPurse",
+  "heroStrip",
   "huntHero",
   "oceanAbove",
   "threeMarches",
@@ -61,7 +65,6 @@ const UPDATE_IDS = [
   "rankResearch",
   "plasmidArrives",
   "reticulumArrives",
-  "junctionsArrives",
   "missingPath",
   "birthUpkeep",
   "stillMotion",
@@ -106,6 +109,10 @@ export const UpdatesSchema = z
 export type Update = z.infer<typeof UpdatesSchema>[number];
 
 export const UPDATES: readonly Update[] = UpdatesSchema.parse([
+  { id: "spliceosomeArrives", date: "2026-12-26", shows: "rank2Troops", organelle: "spliceosome" },
+  { id: "alliedHelp", date: "2026-12-26", shows: "alliances" },
+  { id: "heroPurse", date: "2026-12-26", shows: "heroGrowth" },
+  { id: "heroStrip", date: "2026-12-26", shows: "hunt" },
   { id: "strongerSooner", date: "2026-12-26", shows: "rank2Troops", organelle: "reticulum" },
   { id: "bigTroop", date: "2026-12-26", shows: "troops", organelle: "nursery" },
   { id: "readyBirths", date: "2026-12-26", shows: "troops" },
@@ -162,7 +169,6 @@ export const UPDATES: readonly Update[] = UpdatesSchema.parse([
     shows: "rank2Troops",
     organelle: "reticulum",
   },
-  { id: "junctionsArrives", date: "2026-12-14", shows: "alliances", organelle: "junctions" },
   { id: "missingPath", date: "2026-12-14", shows: "evolutions" },
   { id: "birthUpkeep", date: "2026-12-14", shows: "troops" },
   { id: "stillMotion", date: "2026-12-14", shows: "cell" },

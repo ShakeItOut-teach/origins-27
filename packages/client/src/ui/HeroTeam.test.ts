@@ -1,14 +1,15 @@
 import { createPlayer } from "@o27/core";
 import type { Heroes, PlayerState } from "@o27/core";
 import { HEROES } from "@o27/data";
-import type { HeroId } from "@o27/data";
-import { createElement, isValidElement } from "react";
-import type { ReactNode } from "react";
+import type { HeroId, Order } from "@o27/data";
+import { createElement } from "react";
+import type { ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { HeroStars } from "./HeroPlate";
 import { HeroSheetBody } from "./HeroSheetBody";
 import { HeroTeam } from "./HeroTeam";
+import { walk } from "./heldHooks.fixture";
 
 const ATTACKER: HeroId = "heros-limule";
 const nothing = (): void => undefined;
@@ -23,36 +24,10 @@ function player(owned: readonly HeroId[]): PlayerState {
   return { ...base, tier: 8, heroes };
 }
 
-/** Le bouton de la place libre : à qui il mène, dans l'arbre rendu par `Place`. */
-function freePlaceTarget(state: PlayerState, slot: "offense" | "defense"): string {
-  const toCollection = (): string => "collection";
-  const toChests = (): string => "chests";
-  const tree = HeroTeam({
-    state,
-    lang: "fr",
-    onOpenHero: nothing,
-    onCollection: toCollection,
-    onChests: toChests,
-    help: null,
-  });
-  const places = (
-    isValidElement<{ children: ReactNode }>(tree) ? tree.props.children : []
-  ) as ReactNode[];
-  const grid = places[0];
-  if (!isValidElement<{ children: ReactNode[] }>(grid)) throw new Error("pas de places");
-  const place = grid.props.children.find(
-    (child) => isValidElement<{ slot: string }>(child) && child.props.slot === slot,
-  );
-  if (!isValidElement<Parameters<typeof HeroTeam>[0] & { slot: "offense" }>(place))
-    throw new Error("pas de place");
-  const rendered = (place.type as (props: unknown) => ReactNode)(place.props);
-  if (!isValidElement<{ children: ReactNode[] }>(rendered)) throw new Error("pas de rendu");
-  const free = rendered.props.children.find(
-    (child) => isValidElement(child) && child.type === "button",
-  );
-  if (!isValidElement<{ onClick: () => string }>(free)) throw new Error("pas de bouton");
-  return free.props.onClick();
-}
+const team = (state: PlayerState, onOrder: (order: Order) => boolean = () => true) => ({
+  ...{ state, lang: "fr" as const, help: null, onOrder },
+  ...{ onOpenHero: nothing, onCollection: nothing, onChests: nothing },
+});
 
 const body = (state: PlayerState, hero: HeroId): string =>
   renderToStaticMarkup(
@@ -68,31 +43,56 @@ const body = (state: PlayerState, hero: HeroId): string =>
 describe("ce que l'équipe montre d'un héros en place", () => {
   it("l'équipe ne montre les étoiles qu'au palier qui les ouvre (F-03)", () => {
     const base = player([ATTACKER]);
-    const team = (tier: number): string =>
-      renderToStaticMarkup(
-        createElement(HeroTeam, {
-          state: { ...base, tier, heroes: { ...base.heroes, offense: ATTACKER } },
-          lang: "fr",
-          onOpenHero: nothing,
-          onCollection: nothing,
-          onChests: nothing,
-          help: null,
-        }),
-      );
-    expect(team(HEROES.growTier - 1)).toContain("Limule");
-    expect(team(HEROES.growTier - 1)).not.toContain('class="hero-stars"');
-    expect(team(HEROES.growTier)).toContain('class="hero-stars"');
+    const heroes = { ...base.heroes, offense: ATTACKER };
+    const shown = (tier: number): string =>
+      renderToStaticMarkup(createElement(HeroTeam, team({ ...base, tier, heroes })));
+    expect(shown(HEROES.growTier - 1)).toContain("Limule");
+    expect(shown(HEROES.growTier - 1)).not.toContain('class="hero-stars"');
+    expect(shown(HEROES.growTier)).toContain('class="hero-stars"');
   });
 });
 
-describe("une place libre de l'équipe dit le chemin (G-38)", () => {
-  it("vers la collection quand un héros trouvé y va", () => {
-    expect(freePlaceTarget(player([ATTACKER]), "offense")).toBe("collection");
+describe("le bouton d'une place vide", () => {
+  it("vers les coffres quand aucun héros trouvé n'y va, ou qu'aucun n'est trouvé", () => {
+    type Part = ReactElement<{ readonly slot?: string; readonly onClick?: () => void }>;
+    const drawn = (part: Part): Part[] =>
+      walk((part.type as (props: unknown) => unknown)(part.props)) as Part[];
+    const press = (state: PlayerState): readonly string[] => {
+      const went: string[] = [];
+      const page = HeroTeam({
+        ...team(state),
+        onChests: () => went.push("chests"),
+        onCollection: () => went.push("collection"),
+      });
+      const columns = (walk(page) as Part[]).filter((one) => one.props.slot === "defense");
+      const places = columns.flatMap(drawn).filter((one) => one.props.slot === "defense");
+      const buttons = places.flatMap(drawn).filter((one) => one.type === "button");
+      for (const button of buttons) button.props.onClick?.();
+      return went;
+    };
+    expect(press(player([ATTACKER]))).toEqual(["chests"]);
+    expect(press(player([]))).toEqual(["chests"]);
+  });
+});
+
+describe("la rangée sous une place (conseil 62)", () => {
+  const html = (state: PlayerState): string =>
+    renderToStaticMarkup(createElement(HeroTeam, team(state)));
+
+  it("elle attend un choix : rien quand le seul héros tient déjà sa place", () => {
+    const base = player([ATTACKER]);
+    expect(html(base)).toContain('data-testid="strip-offense"');
+    expect(html(base)).not.toContain('data-testid="strip-defense"');
+    const held = { ...base, heroes: { ...base.heroes, offense: ATTACKER } } as const;
+    expect(html(held)).not.toContain('data-testid="strip-offense"');
+    expect(html(held)).toContain("Attaque +");
   });
 
-  it("vers les coffres quand aucun héros trouvé n'y va, ou qu'aucun n'est trouvé", () => {
-    expect(freePlaceTarget(player([ATTACKER]), "defense")).toBe("chests");
-    expect(freePlaceTarget(player([]), "offense")).toBe("chests");
+  it("la force ne se lit qu'une fois : sous la place, plus dedans", () => {
+    const base = player([ATTACKER, "heros-plesiosaure"]);
+    const held = { ...base, heroes: { ...base.heroes, offense: ATTACKER } } as const;
+    expect(html(held)).toContain('data-testid="strip-offense-heros-plesiosaure"');
+    expect(html(held)).not.toContain('class="fact hero-bonus"');
   });
 });
 

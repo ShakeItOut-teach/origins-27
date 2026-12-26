@@ -69,7 +69,7 @@ export const housed: PlayerState = allied(
   pagePlayer({
     organelles: {
       ...pagePlayer().organelles,
-      ...{ vacuole: 3, reticulum: 3, plasmid: 3, symbiosome: 3, junctions: 3 },
+      ...{ vacuole: 3, reticulum: 3, plasmid: 3, symbiosome: 3 },
     },
   }),
 );

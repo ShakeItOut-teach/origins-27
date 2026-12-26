@@ -86,6 +86,22 @@ function slotHundredths(stat: StatId, power: number, grown: number): number {
     : Math.trunc((power * grown) / 10);
 }
 
+export interface SlotForce {
+  readonly stat: StatId;
+  readonly hundredths: number;
+}
+
+export function heroSlotForce(
+  state: PlayerState,
+  slot: HeroSlot,
+  hero: HeroId,
+  owned: OwnedHero,
+): SlotForce {
+  const stat = mainStat(HEROES.heroes[hero].role, slot);
+  const grown = 100 + heroStrengthPercent(state, stat);
+  return { stat, hundredths: slotHundredths(stat, heroPower(hero, owned), grown) };
+}
+
 export function leftDefense(state: PlayerState, slot: HeroSlot): boolean {
   return slot === "defense" && isHeroAway(state, state.heroes.defense);
 }
@@ -96,10 +112,8 @@ export function heroHundredths(state: PlayerState, stat: StatId): number {
     const hero = state.heroes[slot];
     const owned = hero === null ? undefined : state.heroes.owned[hero];
     if (hero === null || owned === undefined || leftDefense(state, slot)) continue;
-    if (mainStat(HEROES.heroes[hero].role, slot) === stat) {
-      const grown = 100 + heroStrengthPercent(state, stat);
-      total += slotHundredths(stat, heroPower(hero, owned), grown);
-    }
+    const force = heroSlotForce(state, slot, hero, owned);
+    if (force.stat === stat) total += force.hundredths;
     const unique = HEROES.heroes[hero].unique;
     if (unique.stat === stat) total += unique.percent * 100;
   }

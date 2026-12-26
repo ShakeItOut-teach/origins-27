@@ -26,6 +26,7 @@ export const frIcons = {
   "slide.withQueue": "{o}, {n} en file",
   "sheet.about": "À propos de cet organite",
   "gain.birthSpeed": "Vitesse des naissances",
+  "gain.transformSpeed": "Vitesse des transformations",
   "gain.spyLevel": "Niveau des rapports d’espionnage",
   "gain.probes": "Nombre maximum de sondes",
   "gain.genePrice": "Prix des gènes",

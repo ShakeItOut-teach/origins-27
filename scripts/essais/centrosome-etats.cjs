@@ -21,6 +21,15 @@ const THREE = lots(
 );
 const TWO_JUST_NOW = `${lots(["trilobite", 12], [["eurypterid", 20]])}
   state.undo = { target: "training", what: "eurypterid", level: 20, until: state.now + 600_000, paid };`;
+const LONG = lots(
+  ["trilobite", 98_700],
+  [
+    ["copepod", 1200],
+    ["eurypterid", 98_700],
+  ],
+);
+const LONG_JUST_NOW = `${LONG}
+  state.undo = { target: "training", what: "eurypterid", level: 98_700, until: state.now + 600_000, paid };`;
 const SIX = lots(
   ["copepod", 40],
   [
@@ -46,7 +55,7 @@ const stateOf = ({
   state.troopRank = ${String(rank)};
   Object.assign(state.organelles, {
     nucleus: 18, mitochondrion: 17, vacuole: 18, cilia: 16, ribosome: 17, nursery: 16, wall: 16,
-    receptor: 14, plasmid: 16, reticulum: 16, symbiosome: 16, junctions: 13,
+    receptor: 14, plasmid: 16, reticulum: 16, symbiosome: 16,
   }, ${JSON.stringify(organelles)});
   for (const troop of Object.keys(state.troops)) state.troops[troop] = 0;
   Object.assign(state.troops, ${JSON.stringify(troops)});
@@ -57,11 +66,11 @@ const stateOf = ({
   };
   ${change}`;
 
-const EARLY = { nucleus: 3, mitochondrion: 3, vacuole: 2, nursery: 1, wall: 0, junctions: 0 };
+const EARLY = { nucleus: 3, mitochondrion: 3, vacuole: 2, nursery: 1, wall: 0 };
 const LOW = { nucleus: 7, mitochondrion: 7, ribosome: 6, nursery: 5, reticulum: 4, wall: 3 };
 const FIRST_DAY = {
   ...{ tier: 4, last: "hunter", rank: 1, troops: { hunter: 45, armored: 30, swift: 12 } },
-  organelles: { ...LOW, wall: 0, receptor: 0, plasmid: 0, junctions: 0 },
+  organelles: { ...LOW, wall: 0, receptor: 0, plasmid: 0 },
   change: `state.seasonStart = state.now - 3_600_000; state.counters.huntsWon = 0;`,
   ...{ closed: true, waits: true },
 };
@@ -140,6 +149,10 @@ const SCENES = [
     troops: { hunter: 98_765, rotifer: 1_234_567, copepod: 9_876, trilobite: 45_678 },
     change: lots(["rotifer", 123_456], [["copepod", 98_765]]),
   },
+  { name: "longue-file", last: CALM, change: LONG },
+  { name: "longue-file-depliee", last: CALM, change: LONG, touch: "births-line" },
+  { name: "longue-file-annuler", last: CALM, change: LONG_JUST_NOW },
+  { name: "longue-file-annuler-depliee", last: CALM, change: LONG_JUST_NOW, touch: "births-line" },
   {
     name: "chantier",
     last: CALM,

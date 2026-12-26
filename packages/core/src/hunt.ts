@@ -7,6 +7,7 @@ import { BALANCE, ORGANELLE_IDS, STRONG_AGAINST, TROOP_IDS } from "@o27/data";
 import type { PreyKind, ResourceId, TroopId } from "@o27/data";
 import { modifierPercent } from "./stats";
 import { ledBy } from "./sortie-hero";
+import { lockedParts, lockedSize } from "./splice-lots";
 import { fallen, groupsOut, updateSortie } from "./sorties";
 import { MICRO } from "./types";
 import type { GameEvent, Hunt, PlayerState, Step } from "./types";
@@ -223,7 +224,10 @@ export function maxTrainable(
 
 /** Durée d'une naissance, en millisecondes : plus courte quand l'organite monte de niveau. */
 export function trainMs(state: PlayerState, troop: TroopId): number {
-  const bonus = trainingBonus(state) ?? 0;
+  return birthMsAt(state, troop, trainingBonus(state) ?? 0);
+}
+
+export function birthMsAt(state: PlayerState, troop: TroopId, bonus: number): number {
   const base = Math.floor((BALANCE.troops[troop].seconds * 100_000) / (100 + bonus));
   return Math.max(1000, Math.floor((base * (100 + modifierPercent(state, "trainTime"))) / 100));
 }
@@ -234,7 +238,7 @@ export function birthsMs(state: PlayerState, troop: TroopId, count: number): num
 
 /** Parts d'entretien des cellules filles vivantes, à la maison comme en sortie. */
 function upkeepParts(state: PlayerState): number {
-  let parts = 0;
+  let parts = lockedParts(state);
   for (const id of TROOP_IDS) {
     let alive = state.troops[id];
     for (const sortie of groupsOut(state)) alive += sortie.party[id] - fallen(sortie, id);
@@ -293,7 +297,7 @@ export function upkeepSeries(state: PlayerState, troop: TroopId): UpkeepSeries {
 }
 /** Toutes les cellules filles du joueur : à la maison, en chasse, et celles qui vont naître. */
 export function troopsOwned(state: PlayerState): number {
-  let total = partySize(state.troops) + (state.training?.remaining ?? 0);
+  let total = partySize(state.troops) + lockedSize(state) + (state.training?.remaining ?? 0);
   for (const lot of state.trainingQueue) total += lot.count;
   for (const sortie of groupsOut(state)) {
     total += partySize(sortie.party);

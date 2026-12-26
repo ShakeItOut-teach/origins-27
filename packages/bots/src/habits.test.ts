@@ -46,8 +46,8 @@ describe("la course à la sortie des eaux", () => {
   });
 });
 
-describe("les quatorze bâtiments (ADR 0104)", () => {
-  it("le robot bâtit et monte chaque bâtiment, les quatre nouveaux compris, aucun retiré", () => {
+describe("les bâtiments (ADR 0104, ADR 0201)", () => {
+  it("le robot bâtit et monte chaque bâtiment, aucun retiré", () => {
     const built = ORGANELLE_IDS.filter((id) => !RETIRED_ORGANELLES.includes(id));
     expect([...BUILD_ORDER].sort()).toEqual([...built].sort());
   });

@@ -5,6 +5,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { CARDLESS_TUTORIALS, TUTORIALS, chapterDay, tutorialChapter } from "@o27/data";
 import type { TutorialId } from "@o27/data";
+import { newHeroes, starUpCost } from "@o27/core";
+import type { PlayerState } from "@o27/core";
 import type { LegendEntry } from "../game/facts";
 import { translate } from "../game/text";
 import { mountLive } from "../game/liveHooks.fixture";
@@ -13,8 +15,10 @@ import { openSession } from "../game/tutorialRun";
 import { elementTier } from "../game/unlock";
 import { HelpButton } from "./HelpButton";
 import { HelpFold } from "./HelpFold";
+import { readSheet, ruleOf } from "../game/tokenSheet.fixture";
 import { HelpSheet } from "./HelpSheet";
 import { HelpTutorialRow } from "./HelpTutorialRow";
+import { growing, grown, rich } from "./heroGrowth.fixture";
 import { propsOf, walk } from "./heldHooks.fixture";
 import { ScreenLegend } from "./ScreenLegend";
 import type { OnDemand } from "./OnDemand";
@@ -35,6 +39,7 @@ const sheetProps = (tier: number, done: readonly TutorialId[]) => ({
   t,
   lang: "fr" as const,
   tier,
+  state: growing({}, tier),
   memory: { done: new Set<TutorialId>(done), skipped: new Set<TutorialId>() },
   onStart: noop,
   onLexicon: noop,
@@ -163,11 +168,11 @@ describe("le « ? »", () => {
 
 describe("le « ? » de l'en-tête", () => {
   type Node = ReactElement<{ children?: unknown; entries?: () => LegendEntry[] }>;
-  const legend = (tier: number): string[] => {
+  const named = (tier: number, state: PlayerState): LegendEntry[] => {
     const sheet = HelpSheet({
       t,
       lang: "fr",
-      tier,
+      ...{ tier, state },
       memory: { done: new Set<TutorialId>(), skipped: new Set<TutorialId>() },
       onStart: noop,
       onLexicon: noop,
@@ -177,8 +182,10 @@ describe("le « ? » de l'en-tête", () => {
     const headerLegend = kids.find(
       (kid): kid is Node => isValidElement(kid) && kid.type === ScreenLegend,
     );
-    return (headerLegend?.props.entries?.() ?? []).map((entry) => entry.id);
+    return headerLegend?.props.entries?.() ?? [];
   };
+  const legend = (tier: number, state = growing({}, tier)): string[] =>
+    named(tier, state).map((entry) => entry.id);
   const tierOf = elementTier;
   /** La largeur de l'écran, lue par la légende à son ouverture. */
   const screen = (wide: boolean): void => {
@@ -193,14 +200,51 @@ describe("le « ? » de l'en-tête", () => {
     expect(first).toHaveLength(2);
     const bricks = legend(tierOf("bricksCounter"));
     expect(bricks.length).toBeGreaterThan(first.length);
-    const top = Math.max(...(["bricksCounter", "hunt", "energy", "ranking"] as const).map(tierOf));
+    const top = Math.max(
+      ...(["bricksCounter", "hunt", "energy", "ranking", "heroGrowth"] as const).map(tierOf),
+    );
     screen(true);
-    const all = legend(top);
-    expect(all).toEqual(["day", "sugar", "bricks", "proteins", "energy", "power"]);
+    const price = starUpCost("heros-limule", grown(1));
+    if (price === null) throw new Error("une étoile attendue");
+    const ready = rich("heros-limule", grown(1), price.cells, price.amber);
+    const all = legend(top, { ...ready, tier: top });
+    expect(all).toEqual([
+      ...["day", "sugar", "bricks", "proteins", "energy", "power"],
+      ...["amber", "star"],
+    ]);
     expect(new Set(all).size).toBe(all.length);
     // Chaque compteur attend son palier, comme dans l'en-tête.
     expect(legend(tierOf("energy") - 1)).not.toContain("energy");
     expect(legend(tierOf("ranking") - 1)).not.toContain("power");
+    const early = tierOf("heroGrowth") - 1;
+    expect(legend(early, growing({ amber: 40 }, early))).not.toContain("amber");
+  });
+
+  it("la légende de l'en-tête suit ce que montre la languette (G-60)", () => {
+    screen(false);
+    const hero = "heros-limule";
+    const price = starUpCost(hero, grown(1));
+    if (price === null) throw new Error("une étoile attendue");
+    const { tier } = growing({});
+    const last = (state: PlayerState): LegendEntry[] => {
+      const all = named(tier, state);
+      return all.slice(all.findIndex((entry) => entry.id === "energy") + 1);
+    };
+    const ids = (state: PlayerState): string[] => last(state).map((entry) => entry.id);
+    expect(ids(growing({ owned: {}, cells: newHeroes().cells, amber: 0 }))).toEqual([]);
+    const near = last(rich(hero, grown(1), price.cells - 3, 64));
+    expect(near.map((entry) => entry.id)).toEqual(["amber", "purse-cells"]);
+    const mark = `${String(price.cells - 3)}/${String(price.cells)}`;
+    expect(near[1]).toMatchObject({ mark, text: t("legend.heroCells"), look: "legend-count" });
+    expect(ids(rich(hero, grown(1), price.cells, price.amber))).toEqual(["amber", "star"]);
+    expect(ids(rich(hero, grown(1), price.cells, price.amber - 1))).toEqual(["amber"]);
+  });
+
+  it("un long compte d'essences élargit la colonne des signes, sans couvrir le texte", () => {
+    const css = readSheet("../ui/Facts.css");
+    const list = ".legend-list:has(.legend-count)";
+    expect(ruleOf(css, list)).toContain("grid-template-columns: minmax(32px, max-content) 1fr");
+    expect(ruleOf(css, `${list} li`)).toContain("grid-template-columns: subgrid");
   });
 
   it("au téléphone, l'en-tête cache la puissance : sa légende ne la nomme pas (G-60)", () => {

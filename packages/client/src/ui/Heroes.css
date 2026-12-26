@@ -100,7 +100,16 @@
   gap: var(--space-3);
 }
 
+.hero-column {
+  display: grid;
+  grid-row: span 2;
+  grid-template-rows: subgrid;
+  row-gap: var(--space-2);
+  min-width: 0;
+}
+
 .hero-place {
+  position: relative;
   display: grid;
   gap: var(--space-2);
   align-content: start;
@@ -113,6 +122,26 @@
   font: inherit;
   text-align: center;
   cursor: pointer;
+}
+
+button.hero-place {
+  transition: transform var(--dur-press) var(--ease-precise);
+}
+
+@media (hover: hover) {
+  button.hero-place:hover {
+    background: var(--raised);
+  }
+}
+
+button.hero-place:active {
+  transform: translateY(1px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button.hero-place:active {
+    transform: none;
+  }
 }
 
 .hero-place .hero-frame {
@@ -171,6 +200,7 @@
 }
 
 .hero-door {
+  position: relative;
   display: inline-flex;
   gap: var(--space-2);
   align-items: center;

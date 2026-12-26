@@ -96,6 +96,22 @@ describe("les deux camps face à face", () => {
     expect(camps[0].lost?.label).toBe("5 cellules perdues");
   });
 
+  it("un rapport d'aujourd'hui donne l'apport du héros au dixième ; un d'avant garde son entier (conseil 66)", () => {
+    const bonusOf = (part: { readonly hundredths?: number }) => {
+      const { hero: held0, ...bare } = held.attacker;
+      expect(held0).toBeDefined();
+      const hero = { hero: "heros-helicoprion", level: 4, stars: 2, percent: 10, ...part } as const;
+      const seen = report("defense", { ...held, attacker: { ...bare, hero } });
+      return battleFacing("fr", state(), seen).camps[0].hero?.bonus;
+    };
+    expect(texts([bonusOf({ hundredths: 1089 }) ?? { label: "", parts: [] }])).toEqual([
+      "+10,8\u00A0%",
+    ]);
+    expect(bonusOf({ hundredths: 1089 })?.label).toContain("10,8");
+    expect(texts([bonusOf({}) ?? { label: "", parts: [] }])).toEqual(["+10\u00A0%"]);
+    expect(bonusOf({ hundredths: 0 })).toBeNull();
+  });
+
   it("un héros en place qui n'ajoute rien est nommé, sans bonus à l'écran ni dans la légende", () => {
     const idle = { hero: "heros-ichtyosaure", level: 4, stars: 2, percent: 0 } as const;
     const { hero: held0, ...bare } = held.attacker;

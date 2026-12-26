@@ -18,6 +18,7 @@ import { CrisisSchema, EventsSchema } from "./events";
 import { OceanSchema } from "./ocean";
 import { RivalsSchema } from "./rivals";
 import { CostSchema, TroopsSchema } from "./troops";
+import { SplicingSchema, splicingHolds } from "./splicing";
 import { PathsSchema } from "./paths";
 import { OrganellesSchema } from "./organelle-schema";
 import { EvolutionsSchema, ResearchSchema } from "./evolution-schema";
@@ -135,6 +136,7 @@ const BalanceFields = z.strictObject({
    * le lot qui naît, au plus `queueSize` lots attendent leur tour (ADR 0096).
    */
   training: z.strictObject({ maxSpendPercent: percent, queueSize: positiveInt }),
+  splicing: SplicingSchema,
   troopUpkeep: z.strictObject({
     milliPerSecond: positiveInt,
     /**
@@ -435,9 +437,8 @@ const BalanceFields = z.strictObject({
       z.enum(ALLIANCE_TECH_IDS),
       z.strictObject({
         branch: z.enum(ALLIANCE_BRANCHES),
-        /** Les statistiques touchées ; aucune pour les renforts, qui ont leur propre règle. */
         stats: z.array(z.enum(STAT_IDS)),
-        percentPerLevel: z.number().int(),
+        perLevel: z.number().int(),
       }),
     ),
     donation: z.strictObject({
@@ -499,17 +500,9 @@ const BalanceFields = z.strictObject({
   }),
 });
 
-/**
- * L’aide que les Jonctions allongent : au plus haut rang, celui de la terre ferme compris, elle
- * reste sous le chantier entier.
- */
 function helpStaysShort(balance: z.infer<typeof BalanceFields>): boolean {
-  const top = balance.higherRanks.maxLevel + balance.apex.landRanks.levels - 1;
-  return Object.values(balance.organelles).every(
-    ({ effect }) =>
-      effect.kind !== "embassy" ||
-      balance.alliance.help.buildPercent + effect.helpPercentPerLevel * top < 100,
-  );
+  const { help, tech, techs } = balance.alliance;
+  return help.buildPercent + techs.helping.perLevel * tech.maxLevel < 100;
 }
 
 /**
@@ -541,6 +534,7 @@ export const BalanceSchema = BalanceFields.refine(evolutionsKeepSome)
   .refine(helpStaysShort)
   .refine(lateRanksFit)
   .refine(troopRanksHold)
+  .refine(splicingHolds)
   .refine(apexReachable)
   .refine((balance) => gridIsFull(balance.mutations));
 export type Balance = z.infer<typeof BalanceSchema>;

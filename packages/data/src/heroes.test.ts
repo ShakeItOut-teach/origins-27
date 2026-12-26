@@ -222,11 +222,11 @@ describe("les héros (ADR 0135)", () => {
   });
 });
 
-describe("l'Emballeur et l'Estomac retirés (ADR 0135)", () => {
+describe("l'Emballeur, l'Estomac et les Jonctions retirés (ADR 0135, ADR 0201)", () => {
   it("aucun rang de cellules filles ne les demande", () => {
     for (const rank of BALANCE.troopRanks) {
       for (const id of rank.organelles) expect(RETIRED_ORGANELLES).not.toContain(id);
     }
-    expect(RETIRED_ORGANELLES).toEqual(["golgi", "lysosome"]);
+    expect(RETIRED_ORGANELLES).toEqual(["golgi", "lysosome", "junctions"]);
   });
 });

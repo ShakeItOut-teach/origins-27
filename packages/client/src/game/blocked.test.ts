@@ -258,6 +258,23 @@ describe("plus une cellule au nid", () => {
     expect(both({ ...rest, escort: lost })).toEqual([NO_TROOPS, NO_TROOPS]);
   });
 
+  it("une partie enfermée, le reste en route : la fiche dit le plus tôt des deux", () => {
+    const start = player();
+    const sent = after(start, { type: "sendHunt", prey: PREY, party: start.troops });
+    const returnsAt = sortieTo(sent, PREY)?.returnsAt ?? 0;
+    const price = { sugar: 1, bricks: 1, proteins: 1 };
+    const pair = { troop: "hunter", into: "toxic" } as const;
+    const lot = { ...pair, count: 2, remaining: 2, at: NOW, price };
+    const mixed = (nextAt: number): PlayerState => ({ ...sent, splicing: { nextAt, lots: [lot] } });
+    const inTime = { trip: 60_000, resolveAt: NOW + 120_000 };
+    const all = (state: PlayerState) => [...both(state), escortBlocked(state, inTime, "fr")];
+    const said = (at: number) => fillText(fr("state.outOrSplicing"), { t: back(at, NOW) });
+    expect(new Set(all(mixed(returnsAt + 3 * 3_600_000)))).toEqual(new Set([said(returnsAt)]));
+    expect(new Set(all(mixed(NOW + 5000)))).toEqual(new Set([said(NOW + 5000)]));
+    expect(said(NOW + 5000)).not.toBe(said(returnsAt));
+    expect(said(returnsAt)).not.toMatch(/Toutes/);
+  });
+
   it("toutes dans une attaque dont le résultat tarde : la fiche ne promet pas un retour passé", () => {
     const state = player();
     const sent = after(state, { type: "sendRaid", rival: RIVAL, party: state.troops });

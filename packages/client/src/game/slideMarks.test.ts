@@ -125,7 +125,7 @@ describe("le minuteur du chantier se pose selon la place réelle (ADR 0179, 0182
   });
 
   it.each(SCREENS)(
-    "treize organites posés au hasard, sur %s : presque toujours libre",
+    "quatorze organites posés au hasard, sur %s : presque toujours libre",
     (_, size) => {
       const rng = createRng(11);
       const rounds = 200;

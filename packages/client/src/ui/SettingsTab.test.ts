@@ -34,6 +34,7 @@ function open(change: Partial<Props> = {}) {
     installer: { mode: () => "menu", subscribe: () => nothing, install: nothing },
     lang: "fr",
     tier: 12,
+    troopRank: 2,
     onSwitchLang: nothing,
     onDeleted: nothing,
     panel,

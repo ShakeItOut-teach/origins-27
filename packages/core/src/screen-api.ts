@@ -6,7 +6,7 @@
 export { recommendRefusal } from "./alliance";
 export { allianceGains } from "./alliance-gains";
 export type { AllianceGain } from "./alliance-gains";
-export { techPercent } from "./banners";
+export { techBonus } from "./banners";
 export { losesWithout } from "./battle";
 export { heldAt, occupantSince } from "./crowd";
 export { donationPlan, donationsBackAt, givenToday } from "./donation-plan";
@@ -30,6 +30,10 @@ export {
   reachablePredators,
 } from "./predators";
 export type { Predator } from "./predators";
+export { organelleOpen } from "./open-organelles";
+export { lockedIn, lockedSize } from "./splice-lots";
+export { maxSpliced, spliceNext, spliceOffer, spliceSchedule, spliceTop } from "./splicing";
+export type { SpliceBatch, SpliceOffer } from "./splicing";
 export { attackEndsShield } from "./protection";
 export { forceAgainst, higherRivals, isPlayerId, rivalFace } from "./rivals";
 export { marginSpan } from "./span";

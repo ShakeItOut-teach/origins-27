@@ -9,7 +9,8 @@ import { playerAnoxia } from "./events";
 import { drillPercent } from "./drills";
 import { evolutionPercent } from "./evolutions";
 import { lineagePercent } from "./genes";
-import { heroHundredths, heroPercent, heroSlotBonus } from "./heroes";
+import { heroHundredths, heroPercent, heroSlotForce } from "./heroes";
+import type { SlotForce } from "./heroes";
 import { earlyNucleusDuration, earlyNucleusPrice, isEarlyNucleusRank } from "./nucleus-price";
 import type { SugarBricks } from "./nucleus-price";
 import { anoxiaProof, pathPercent } from "./paths";
@@ -121,39 +122,32 @@ export function heroArmyPercent(state: PlayerState, stat: StatId): number {
   return heroPart(state, stat, otherParts(state, stat));
 }
 
-/**
- * Ce que le héros d'une place donne, pour l'écran : la statistique, sa force renforcée par la
- * recherche de sa place (`percent`), et ce qui en compte vraiment une fois le plafond de l'armée
- * appliqué (`counted`), ou, pour une réduction (un héros de mouvement), une fois le plancher de
- * la part des héros sur les trajets atteint. `null` si la place est vide.
- */
-export function heroSlotBonusIn(
-  state: PlayerState,
-  slot: HeroSlot,
-): { readonly stat: StatId; readonly percent: number; readonly counted: number } | null {
+export function heroArmyHundredths(state: PlayerState, stat: "attack" | "defense"): number {
+  const others = otherParts(state, stat).reduce((sum, percent) => sum + percent, 0);
+  return cappedHeroPart(heroHundredths(state, stat), others, 100);
+}
+
+function overCap(state: PlayerState, stat: StatId): number {
+  if (stat !== "attack" && stat !== "defense") return 0;
+  return Math.max(0, heroHundredths(state, stat) - heroArmyHundredths(state, stat));
+}
+
+function aboveFloor(state: PlayerState, stat: StatId, hundredths: number): number {
+  const total = heroHundredths(state, stat);
+  const floor = HEROES.movementFloorPercent * 100;
+  if (total >= floor) return hundredths;
+  return Math.min(0, Math.max(hundredths, floor - (total - hundredths)));
+}
+
+export function heroSlotBonusIn(state: PlayerState, slot: HeroSlot): SlotForce | null {
   const hero = state.heroes[slot];
   const owned = hero === null ? undefined : state.heroes.owned[hero];
   if (hero === null || owned === undefined) return null;
-  const { stat, percent: strength } = heroSlotBonus(hero, owned, slot, state);
-  const percent = strength + (slot === "offense" ? heroHousePercent(state, stat) : 0);
-  if (percent < 0) return { stat, percent, counted: aboveFloor(state, stat, percent) };
-  // Ce que le plafond retire est retiré de la force de la place, jamais de son bonus propre.
-  const cut = Math.max(0, heroPercent(state, stat) - heroArmyPercent(state, stat));
-  return { stat, percent, counted: percent > 0 ? Math.max(0, percent - cut) : percent };
-}
-
-/**
- * Ce qu'une réduction de la force d'un héros change vraiment, pour le pourcentage montré à l'écran
- * (`travelSteps`, `modifierPercent`), arrondi au pour cent entier. La part des héros sur les
- * trajets compte après le plancher des durées : elle compte en entier, sauf ce qui passe sous son
- * plancher à elle, une fois comptés les autres héros et les bonus propres. La durée réelle est
- * calculée par `travelMs`, toujours en deux pas, et peut s'en écarter de l'arrondi.
- */
-function aboveFloor(state: PlayerState, stat: StatId, percent: number): number {
-  const total = heroPercent(state, stat);
-  const floor = HEROES.movementFloorPercent;
-  if (total >= floor) return percent;
-  return Math.min(0, Math.max(percent, floor - (total - percent)));
+  const { stat, hundredths: strength } = heroSlotForce(state, slot, hero, owned);
+  const house = slot === "offense" ? heroHousePercent(state, stat) * 100 : 0;
+  const force = strength + house;
+  if (force < 0) return { stat, hundredths: aboveFloor(state, stat, force) };
+  return { stat, hundredths: Math.max(0, force - overCap(state, stat)) };
 }
 
 /**

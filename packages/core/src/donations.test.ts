@@ -286,7 +286,7 @@ describe("ce que j'ai donné et gagné aujourd'hui", () => {
   });
 
   it("les dons reviennent à l'instant où le jour de saison change", () => {
-    const state = member();
+    const state = withPoints(member(), "donations", TOP);
     const spent = done(state, {
       type: "donate",
       tech: plainOf(state),
@@ -312,7 +312,6 @@ describe("ce que j'ai donné et gagné aujourd'hui", () => {
     const base = member();
     const state: PlayerState = {
       ...base,
-      organelles: { ...base.organelles, junctions: 1 },
       alliance: base.alliance === null ? null : { ...base.alliance, credits: 5000 },
     };
     const given = done(state, { type: "donate", tech: plainOf(state), count: 2 });

@@ -250,6 +250,7 @@ describe("la fiche du Léviathan, ouverte de la liste, lance la chasse", () => {
     if (!isValidElement<ComponentProps<typeof PreySheet>>(prey)) throw new Error("proie absente");
     const order = prey.props.order(state.troops);
     expect(order).toEqual({ type: "huntLeviathan", event: event.id, party: state.troops });
+    expect(prey.props.onClose).toBe(sheet.props.onClose);
     expect(prey.props.onOrder(order)).toBe(true);
     expect(calls).toEqual([order]);
     expect(applyOrder(state, order, state.now).ok).toBe(true);

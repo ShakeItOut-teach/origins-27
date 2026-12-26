@@ -1,9 +1,15 @@
-import { MICRO, applyOrder, createPlayer, levelDuration, plannedLevel } from "@o27/core";
+import {
+  MICRO,
+  applyOrder,
+  createPlayer,
+  levelDuration,
+  organelleOpen,
+  plannedLevel,
+} from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { ORGANELLE_IDS } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { buildProgress, canStep, nextStep } from "./slideSteps";
-import { isOrganelleOpen } from "./unlock";
 
 const RICH = { sugar: 1e7 * MICRO, bricks: 1e7 * MICRO, proteins: 1e7 * MICRO } as const;
 
@@ -79,8 +85,7 @@ describe("canStep : ce que le moteur accepterait maintenant", () => {
       for (const id of ORGANELLE_IDS) {
         const type = plannedLevel(state, id) === 0 ? "build" : "upgrade";
         const engine =
-          isOrganelleOpen(id, state.tier) &&
-          applyOrder(state, { type, organelle: id }, state.now).ok;
+          organelleOpen(state, id) && applyOrder(state, { type, organelle: id }, state.now).ok;
         expect(canStep(state, id)).toBe(engine);
       }
     }
@@ -93,7 +98,7 @@ describe("canStep : ce que le moteur accepterait maintenant", () => {
     const base = player(4);
     const state = { ...base, organelles: { ...base.organelles, nucleus: 6 } };
     const id = ORGANELLE_IDS.find(
-      (key) => isOrganelleOpen(key, state.tier) && state.organelles[key] === 0,
+      (key) => organelleOpen(state, key) && state.organelles[key] === 0,
     );
     expect(id).toBeDefined();
     if (id === undefined) return;

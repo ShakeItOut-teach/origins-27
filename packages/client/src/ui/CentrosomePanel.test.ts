@@ -172,7 +172,8 @@ describe("la grande troupe, choisie par son rôle puis son niveau (ADR 0196)", (
     const [line] = armyLines(state);
     const level = line?.levels[0];
     if (level === undefined) throw new Error("aucun niveau");
-    const drawn = LevelPick({ lang: "fr", level, column: 1, picked: false, onPick: nothing });
+    const said = "centro.voice.owned";
+    const drawn = LevelPick({ lang: "fr", level, said, column: 1, picked: false, onPick: nothing });
     const { onMouseDown } = drawn.props as { onMouseDown?: (event: unknown) => void };
     const ownerDocument = { activeElement: { tagName: "INPUT" } };
     onMouseDown?.({ preventDefault: pressed, currentTarget: { ownerDocument } });
@@ -380,15 +381,15 @@ describe("un niveau fermé (F-03, G-13, G-22)", () => {
   });
 
   it("un organite encore fermé : sa phrase dans le panneau, jamais son nom (F-03)", () => {
-    for (const [tier, said] of [
-      [4, ">Pas avant le jour 9 et une chasse gagnée.<"],
-      [5, ">Pas avant le jour 9.<"],
-      [8, ">Pas avant le jour 9.<"],
-    ] as const) {
+    const early = level(player(true, 4), "chaetognath", 4);
+    expect(early.slice(early.indexOf('data-testid="troop-tray"'))).toContain(
+      ">Pas avant le jour 2 et une chasse gagnée.<",
+    );
+    expect(early).not.toMatch(/Paroi|Récepteurs|need-(?:wall|receptor)/);
+    for (const tier of [5, 8]) {
       const html = level(player(true, tier), "chaetognath", 4);
-      expect(html.slice(html.indexOf('data-testid="troop-tray"')), String(tier)).toContain(said);
-      expect(html).not.toMatch(/Jonctions|need-junctions/);
-      if (tier === 4) expect(html).not.toMatch(/Paroi|Récepteurs|need-(?:wall|receptor)/);
+      expect(html, String(tier)).not.toMatch(/Pas avant|Jonctions|need-junctions/);
+      expect(html, String(tier)).toContain('data-testid="rank-path-');
     }
   });
 
@@ -447,9 +448,20 @@ describe("le panneau du bas : la cellule choisie, son nombre, son prix, « Naît
     expect(price(1)).toBeGreaterThan(0);
     expect(price(37)).toBe(37 * price(1));
     const said = (n: number): string =>
-      /aria-label="Naît en\u00A0: ([^"]+)"/.exec(bar(state, "hunter", typed(n)))?.[1] ?? "";
+      /aria-label="Durée\u00A0: ([^"]+)"/.exec(bar(state, "hunter", typed(n)))?.[1] ?? "";
     expect(said(37)).not.toBe(said(1));
     expect(birthLines(ordered(state, [hunters(37)]), "fr")[0]?.holes.d).toBe(said(37));
+  });
+
+  it("derrière une file, le bouton dit la durée du lot, pas le moment où il naît", () => {
+    const alone = /aria-label="Durée\u00A0: ([^"]+)"/;
+    const state = player(true);
+    const [before, behind] = [state, ordered(state, [hunters(60)])].map(
+      (now) => alone.exec(bar(now, "hunter", typed(5)))?.[1],
+    );
+    expect(before).toMatch(/\d/);
+    expect(behind).toBe(before);
+    expect(birthLines(ordered(state, [hunters(60)]), "fr")[0]?.holes.d).not.toBe(before);
   });
 
   it("un nombre payable au-delà du nombre proposé n'est pas réécrit", () => {
@@ -625,7 +637,7 @@ describe("la file des naissances (ADR 0096)", () => {
     expect(html).toMatch(
       /data-testid="birth-0"[^]*?× 2[^]*?data-testid="birth-1"[^]*?× 1[^]*?data-testid="birth-2"[^]*?× 4/,
     );
-    expect(count(html, /· fin \d{2}:\d{2}/g)).toBe(3);
+    expect(count(html, /· fin\u00A0\d{2}:\d{2}/g)).toBe(3);
   });
 
   it("une file pleine le dit à la place du curseur ; seul le dernier lot peut encore grossir", () => {

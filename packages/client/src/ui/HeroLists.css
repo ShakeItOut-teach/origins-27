@@ -242,6 +242,7 @@
 }
 
 .hero-card {
+  position: relative;
   display: grid;
   gap: var(--space-1);
   justify-items: center;
@@ -256,6 +257,7 @@
   font-size: var(--font-size-1);
   text-align: center;
   cursor: pointer;
+  transition: transform var(--dur-press) var(--ease-precise);
 }
 
 .hero-card strong {
@@ -275,6 +277,22 @@
 .hero-card.is-unknown {
   border-style: dashed;
   background: transparent;
+}
+
+@media (hover: hover) {
+  .hero-card:hover {
+    background: var(--raised);
+  }
+}
+
+.hero-card:active {
+  transform: translateY(1px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-card:active {
+    transform: none;
+  }
 }
 
 @media (min-width: 768px) {

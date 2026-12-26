@@ -6,6 +6,9 @@ valider » sont des choix de Claude. Lot « Héros et coffres » de la refonte v
 jour 23 »). Chiffres et robots : agent `equilibrage` ; moteur : agent `backend-senior` ; dessins des
 trois recherches nouvelles : agent `interface-senior`.
 
+Remplacé en partie par l'ADR 0207 (26/12/2026) : `heroSlotBonusIn` rend `{ stat, hundredths }`, plafonds
+compris ; `counted` n'existe plus, et la place se lit au dixième.
+
 Remplacé en partie par l'ADR 0173 (23/12/2026) : la force des héros est recalée, l'ambre vient des
 coffres et des unités tuées, une recherche coûte 590 briques au niveau 1. Le plafond de 25 % reste.
 
@@ -167,7 +170,8 @@ l'APEX »). Un malus n'est pas plafonné. Le calcul est dans `modifierPercent`
 
 ### 5. Ce qu'il a fallu régler avec (choix de Claude, acceptés par le propriétaire le 20/12/2026 : « ok »)
 
-- **Les armées des organismes simulés** (`ranking.median.troops`, jours 9 à 27, ×1,3 à ×2,3) :
+- **Les armées des organismes simulés** (`ranking.median.troops`, jours 9 à 27, ×1,3 à ×2,3 ; encore ×1,2 au
+  jour 21 depuis l'ADR 0197, peu à peu dès le jour 18) :
   depuis les coffres, le présent était premier du classement 8 à 11 jours sur 19 (le test en
   permet 3). Après : 0 (graine 7).
 - **La charge d'une Porteuse** (`rivals.raid.carryPerCell` 50 → 65) : depuis les coffres, le

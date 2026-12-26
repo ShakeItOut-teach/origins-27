@@ -2,6 +2,7 @@ import {
   aliveParty,
   birthSchedule,
   closedRanks,
+  lockedIn,
   pathOf,
   trainingRefusal,
   troopShown,
@@ -13,27 +14,29 @@ import { TROOP_DRAWINGS, troopLook } from "./glyphsTroops";
 import type { Role } from "./glyphsTroops";
 
 export type ArmyRole = Exclude<Role, "egal"> | "branche";
-const ARMY_ROLES: readonly ArmyRole[] = ["frappe", "defend", "file", "porte", "branche"];
+export const ARMY_ROLES: readonly ArmyRole[] = ["frappe", "defend", "file", "porte", "branche"];
 
 export interface ArmyLevel {
   readonly troop: TroopId;
   readonly rank: number;
   readonly owned: number;
   readonly growing: number;
+  readonly locked: number;
   readonly open: boolean;
 }
 
 export interface ArmyLine {
   readonly role: ArmyRole;
   readonly lead: TroopId;
+  readonly figure?: TroopId;
   readonly open: boolean;
   readonly owned: number;
   readonly levels: readonly ArmyLevel[];
 }
 
-const rankOf = (id: TroopId): number => troopLook(id).rank;
+export const rankOf = (id: TroopId): number => troopLook(id).rank;
 
-const strongestFirst = (one: TroopId, other: TroopId): number =>
+export const strongestFirst = (one: TroopId, other: TroopId): number =>
   rankOf(other) - rankOf(one) || BALANCE.troops[other].power - BALANCE.troops[one].power;
 
 export const rowsOf = (troops: Readonly<Record<TroopId, number>>): TroopId[] =>
@@ -70,8 +73,9 @@ export function armyLines(state: PlayerState): ArmyLine[] {
       .map((troop) => ({
         troop,
         rank: rankOf(troop),
-        owned: alive[troop],
+        owned: alive[troop] - lockedIn(state, troop),
         growing: growing.get(troop) ?? 0,
+        locked: lockedIn(state, troop),
         open: open.includes(troop),
       }));
     return [{ role, lead, open: known.length > 0, owned: totalOf(levels), levels }];

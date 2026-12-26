@@ -8,9 +8,12 @@ import { leaveWater } from "./apex";
 import { rewardOrder } from "./chests";
 import { drill } from "./drills";
 import { trackFights } from "./amber";
+import { takeFriendChests } from "./friend-chests";
+import type { FriendChestContext } from "./friend-chests";
 import { cancelExpedition, gather, sendExpedition } from "./expeditions";
 import { research } from "./evolutions";
 import { undoStart } from "./undo";
+import { transformTroop } from "./splicing";
 import { useBoost } from "./boost";
 import { choosePath, previewed } from "./paths";
 import { trainTroop } from "./births";
@@ -74,27 +77,34 @@ function spyRival(state: PlayerState, rivalId: string, context?: VersusContext):
   return spyOn(state, rival, seasonDay(state, state.now));
 }
 
-/**
- * Les ordres que `execute` reçoit : le déplacement passe par `moves.ts`, la fourche par `paths.ts`,
- * la recherche d'un rang par `troop-ranks.ts`, les gènes par `gene-grid.ts`.
- */
 type CellOrder = Exclude<
   Order,
   | GeneOrder
   | HeroOrder
-  | { readonly type: "moveCell" | "choosePath" | "undoStart" | "researchRank" }
+  | {
+      readonly type:
+        | "moveCell"
+        | "choosePath"
+        | "undoStart"
+        | "researchRank"
+        | "transformTroop"
+        | "takeFriendChests";
+    }
 >;
 
-/** Où va un ordre : se déplacer, prendre une branche, annuler, un rang, des gènes, ou le reste. */
 function dispatch(
   state: PlayerState,
   order: Order,
-  context?: VersusContext & MoveContext,
+  context?: VersusContext & MoveContext & FriendChestContext,
 ): Outcome {
   if (order.type === "moveCell") return startMove(state, order, context?.underAttack === true);
   if (order.type === "choosePath") return choosePath(state, order.path);
   if (order.type === "undoStart") return undoStart(state, order.target);
   if (order.type === "researchRank") return researchRank(state);
+  if (order.type === "transformTroop") {
+    return transformTroop(state, order.troop, order.into, order.count);
+  }
+  if (order.type === "takeFriendChests") return takeFriendChests(state, context);
   if (isGeneOrder(order)) return geneOrder(state, order);
   if (isHeroOrder(order)) return heroOrder(state, order);
   return execute(state, order, context);
@@ -174,14 +184,12 @@ function execute(state: PlayerState, order: CellOrder, context?: VersusContext):
 /**
  * Applique un ordre à l'instant `now`.
  * L'état reçu n'est jamais modifié. En cas de refus, rien ne change.
- * `context` : ce que seul le serveur sait d'un autre humain (sa partie, l'attaque visée), ou
- * d'une attaque qui vise le joueur.
  */
 export function applyOrder(
   state: PlayerState,
   order: Order,
   now: number,
-  context?: VersusContext & MoveContext & PreviewContext,
+  context?: VersusContext & MoveContext & PreviewContext & FriendChestContext,
 ): OrderResult {
   if (!Number.isSafeInteger(now) || now < state.now) return { ok: false, error: "timeBackwards" };
   const before = advance(state, now);

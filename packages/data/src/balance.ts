@@ -8,6 +8,7 @@ import { CRISIS, EVENTS } from "./events";
 import { OCEAN } from "./ocean";
 import { RIVALS } from "./rivals";
 import { TROOPS } from "./troops";
+import { SPLICING } from "./splicing";
 import { PATHS } from "./paths";
 import { ORGANELLES } from "./organelles";
 import { EVOLUTIONS } from "./evolutions";
@@ -89,6 +90,7 @@ export const BALANCE: Balance = BalanceSchema.parse({
   troops: TROOPS,
   paths: PATHS,
   training: { maxSpendPercent: 90, queueSize: 5 },
+  splicing: SPLICING,
   troopUpkeep: { milliPerSecond: 9, famineSeconds: 60, faminePercent: 10 },
   hunt: {
     strongMultiplier: 2,
@@ -165,9 +167,9 @@ export const BALANCE: Balance = BalanceSchema.parse({
         [9, 3300],
         [13, 7000],
         [17, 12000],
-        [21, 14000],
-        [25, 15000],
-        [27, 16000],
+        [21, 16800],
+        [25, 18000],
+        [27, 19200],
       ],
       loot: [
         [1, 0],
@@ -213,9 +215,9 @@ export const BALANCE: Balance = BalanceSchema.parse({
     epochHours: 12,
     energy: 2,
     levels: [
-      { power: 30, proteins: 60 },
-      { power: 80, proteins: 175 },
-      { power: 180, proteins: 440 },
+      { power: 30, proteins: 72 },
+      { power: 80, proteins: 210 },
+      { power: 180, proteins: 528 },
     ],
   },
   events: EVENTS,
@@ -329,16 +331,18 @@ export const BALANCE: Balance = BalanceSchema.parse({
       network: {
         branch: "growth",
         stats: ["sugarProduction", "bricksProduction"],
-        percentPerLevel: 2,
+        perLevel: 2,
       },
-      reserves: { branch: "growth", stats: ["storage"], percentPerLevel: 4 },
-      worksites: { branch: "growth", stats: ["buildTime"], percentPerLevel: -3 },
-      pack: { branch: "conquest", stats: ["attack"], percentPerLevel: 3 },
-      looting: { branch: "conquest", stats: ["carry"], percentPerLevel: 4 },
-      currents: { branch: "conquest", stats: ["travelTime"], percentPerLevel: -3 },
-      membrane: { branch: "bulwark", stats: ["defense"], percentPerLevel: 3 },
-      reinforcements: { branch: "bulwark", stats: [], percentPerLevel: 15 },
-      sharedUpkeep: { branch: "bulwark", stats: ["upkeep"], percentPerLevel: -3 },
+      reserves: { branch: "growth", stats: ["storage"], perLevel: 4 },
+      worksites: { branch: "growth", stats: ["buildTime"], perLevel: -3 },
+      pack: { branch: "conquest", stats: ["attack"], perLevel: 3 },
+      looting: { branch: "conquest", stats: ["carry"], perLevel: 4 },
+      currents: { branch: "conquest", stats: ["travelTime"], perLevel: -3 },
+      membrane: { branch: "bulwark", stats: ["defense"], perLevel: 3 },
+      reinforcements: { branch: "bulwark", stats: [], perLevel: 15 },
+      sharedUpkeep: { branch: "bulwark", stats: ["upkeep"], perLevel: -3 },
+      donations: { branch: "growth", stats: [], perLevel: 2 },
+      helping: { branch: "growth", stats: [], perLevel: 2 },
     },
     donation: { cost: { sugar: 100, bricks: 60 }, points: 40, recommendedPercent: 150, perDay: 20 },
     officerPoints: 600,

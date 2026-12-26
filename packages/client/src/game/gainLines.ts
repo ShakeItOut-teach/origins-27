@@ -17,7 +17,7 @@ import {
 import type { Lang } from "./text";
 import { isResourceShown, isVisible } from "./unlock";
 
-type GainIcon = FactLine | "evolve" | "aid";
+type GainIcon = FactLine | "evolve";
 
 export interface GainLine {
   readonly id: string;
@@ -30,7 +30,7 @@ export interface GainLine {
 interface Look {
   readonly icons: readonly GainIcon[];
   readonly text: TextKey;
-  readonly write: "signed" | "percent" | "count" | "level";
+  readonly write: "signed" | "count" | "level";
   readonly needs?: UiElementId | undefined;
 }
 
@@ -38,6 +38,11 @@ type Plain = Exclude<OrganelleGain["id"], "production" | "storage" | "stat">;
 
 const LOOKS: Readonly<Record<Plain, Look>> = {
   birthSpeed: { icons: STAT_ICONS.trainTime, text: "gain.birthSpeed", write: "signed" },
+  transformSpeed: {
+    icons: ["cells", "evolve", "time"],
+    text: "gain.transformSpeed",
+    write: "signed",
+  },
   defense: { icons: ["defense"], text: "label.yourDefense", write: "count" },
   spyLevel: { icons: ["spy"], text: "gain.spyLevel", write: "level" },
   probes: { icons: [], text: "gain.probes", write: "count" },
@@ -50,8 +55,6 @@ const LOOKS: Readonly<Record<Plain, Look>> = {
   },
   researchSpeed: { icons: ["evolve", "time"], text: "gain.researchSpeed", write: "signed" },
   heroAttack: { icons: ["attack"], text: "gain.heroAttack", write: "signed", needs: "troops" },
-  donations: { icons: ["give"], text: "gain.donations", write: "count" },
-  help: { icons: ["aid"], text: "gain.help", write: "percent" },
   nucleusCap: { icons: [], text: "gain.nucleusCap", write: "level" },
   storageCap: { icons: [], text: "gain.storageCap", write: "level" },
   nucleusBonus: { icons: [], text: "gain.nucleusBonus", write: "signed" },
@@ -87,7 +90,6 @@ function written(lang: Lang, write: Look["write"], now: number, next: number): F
   if (write === "level") return levelChangeFact(lang, now, next);
   const say = (value: number): string => {
     if (write === "count") return formatCount(value, lang);
-    if (write === "percent") return percent(lang, value);
     return value === 0 ? percent(lang, value) : signedPercent(lang, value);
   };
   return changeFact(lang, say(now), say(next));

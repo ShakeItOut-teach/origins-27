@@ -1,6 +1,6 @@
 // Les organismes simulés au tournoi des APEX (ADR 0111, décision 9) : ils jouent tant que le monde a
 // moins de 50 joueurs humains, et leurs points ne comptent pour aucune alliance.
-import { BALANCE, SEASON_DAYS, TOURNAMENT } from "@o27/data";
+import { BALANCE, SEASON_DAYS, TOURNAMENT, TROOP_IDS } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { simulatedLandingAt } from "./apex";
 import { pathOf } from "./paths";
@@ -55,6 +55,11 @@ describe("les organismes simulés sortis des eaux", () => {
       expect(others).toEqual([]);
       expect(one.apex.attack).toBeGreaterThan(0);
     }
+  });
+
+  it("ont les cellules filles que les joueurs ont en fin de saison : le plus haut rang", () => {
+    const highest = Math.max(...TROOP_IDS.map((id) => BALANCE.troops[id].rank));
+    expect(BALANCE.troops[TOURNAMENT.simulated.troop].rank).toBe(highest);
   });
 
   it("sont les mêmes à chaque appel", () => {

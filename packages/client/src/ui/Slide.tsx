@@ -14,6 +14,7 @@ import type { Lang } from "../game/text";
 import { isVisible } from "../game/unlock";
 import { flagLook } from "../game/flagLook";
 import { noteGesture } from "../game/gestures";
+import { purseShown } from "../game/starPurse";
 import type { SlideLook } from "../game/slideLook";
 import { ARRANGE_OPENS_WITH } from "../game/slideLook";
 import { PigmentPicker } from "./PigmentPicker";
@@ -67,7 +68,7 @@ export function Slide(props: Props) {
   return (
     <>
       <section
-        className={`slide ${away.className}`.trim()}
+        className={`slide ${purseShown(state) ? "has-purse " : ""}${away.className}`.trim()}
         {...away.data}
         aria-label={t("slide.label")}
         data-testid="slide"

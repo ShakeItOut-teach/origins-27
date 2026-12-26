@@ -1,6 +1,6 @@
-import { techPercent } from "@o27/core";
+import { techBonus } from "@o27/core";
 import { BALANCE } from "@o27/data";
-import type { AllianceTechId } from "@o27/data";
+import type { AllianceTechId, TextKey } from "@o27/data";
 import type { Fact } from "./facts";
 import { changeFact } from "./statFacts";
 import { translate } from "./text";
@@ -8,19 +8,25 @@ import type { Lang } from "./text";
 
 const RULES = BALANCE.alliance;
 
+const COOPERATION: Readonly<Partial<Record<AllianceTechId, TextKey>>> = {
+  reinforcements: "stat.reinforcements",
+  donations: "gain.donations",
+  helping: "stat.help",
+};
+
+function techName(tech: AllianceTechId): TextKey {
+  const { stats } = RULES.techs[tech];
+  const [first] = stats;
+  if (first === undefined) return COOPERATION[tech] ?? `alliance.tech.${tech}.name`;
+  return stats.length > 1 ? "stat.production" : `stat.${first}`;
+}
+
 function techEffect(lang: Lang, tech: AllianceTechId, level: number): string {
-  const data = RULES.techs[tech];
-  const percent = techPercent(tech, level);
-  const first = data.stats[0];
-  const name =
-    first === undefined
-      ? translate(lang, "stat.reinforcements")
-      : data.stats.length > 1
-        ? translate(lang, "stat.production")
-        : translate(lang, `stat.${first}`);
-  return translate(lang, percent > 0 ? "alliance.techUp" : "alliance.techDown")
-    .replace("{stat}", name)
-    .replace("{n}", String(Math.abs(percent)));
+  const bonus = techBonus(tech, level);
+  const change = bonus > 0 ? "alliance.techUp" : "alliance.techDown";
+  return translate(lang, tech === "donations" ? "alliance.techMore" : change)
+    .replace("{stat}", translate(lang, techName(tech)))
+    .replace("{n}", String(Math.abs(bonus)));
 }
 
 export function techFact(lang: Lang, tech: AllianceTechId, level: number): Fact {

@@ -77,6 +77,23 @@
   white-space: nowrap;
 }
 
+@media (max-width: 1099px) {
+  .has-purse .slide-zone {
+    width: calc(var(--purse-width, 0px) - var(--space-2));
+    overflow: hidden;
+    visibility: hidden;
+  }
+
+  .has-purse .slide-tip {
+    top: var(--space-3);
+    min-height: 0;
+  }
+
+  .has-purse .slide-head:has(.slide-tip) .slide-tag {
+    visibility: hidden;
+  }
+}
+
 .slide-field {
   --slide-size: 6;
   --slide-unit-most: calc(2 * var(--touch));

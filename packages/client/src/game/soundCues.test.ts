@@ -1,4 +1,4 @@
-import { DAY_MS, MICRO, createPlayer } from "@o27/core";
+import { DAY_MS, MICRO, advance, createPlayer } from "@o27/core";
 import type { GameEvent, PlayerState } from "@o27/core";
 import { BALANCE, ORGANELLE_IDS, REWARD_CHEST_KINDS, SEASON_DAYS } from "@o27/data";
 import { describe, expect, it } from "vitest";
@@ -15,6 +15,7 @@ import {
   watchOf,
 } from "./soundCues";
 import type { Watch } from "./soundCues";
+import { ordered, splicer, transform } from "./splice.fixture";
 import { revealFor } from "../ui/reveals.fixture";
 
 const SEASON = 1_800_000_000_000;
@@ -126,6 +127,16 @@ describe("ce que le son surveille dans l'état", () => {
     const paid = { sugar: 0, bricks: 0, proteins: 0 };
     const trainingQueue = [{ troop: "armored", count: 3, paid }] as const;
     expect(watchOf({ ...base, training, trainingQueue }).births).toBe(5);
+  });
+
+  it("une transformation lancée sonne `recruit`, des cellules prêtes sonnent `ready` (G-22)", () => {
+    const before = splicer({ hunter: 5 });
+    const after = ordered(before, [transform("hunter", "toxic", 5)]);
+    expect(watchCues(watchOf(before), watchOf(after))).toEqual(["recruit"]);
+    expect(watchCues(watchOf(after), watchOf(before))).not.toContain("recruit");
+    const { events } = advance(after, after.now + 2 * DAY_MS);
+    const ready = events.filter((event) => event.type === "troopSpliced").map(eventCue);
+    expect(new Set(ready)).toEqual(new Set(["ready"]));
   });
 
   it("la nuit protégée endort la musique", () => {

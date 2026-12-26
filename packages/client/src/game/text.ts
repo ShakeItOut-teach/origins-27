@@ -170,6 +170,17 @@ function formatSmall(micro: number, lang: Lang): string {
   });
 }
 
+const oneDecimal = (lang: Lang): Intl.NumberFormat =>
+  new Intl.NumberFormat(localeOf(lang), { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const TENTHS: Readonly<Record<Lang, Intl.NumberFormat>> = {
+  fr: oneDecimal("fr"),
+  en: oneDecimal("en"),
+};
+
+export function formatTenths(hundredths: number, lang: Lang): string {
+  return TENTHS[lang].format(Math.trunc(Math.abs(hundredths) / 10) / 10);
+}
+
 /** Une profondeur en mètres, avec l'espace des milliers de la langue. */
 export function formatDepth(metres: number, lang: Lang): string {
   return new Intl.NumberFormat(lang === "fr" ? "fr-FR" : "en-US").format(metres);

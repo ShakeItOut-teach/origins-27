@@ -33,6 +33,7 @@ interface Props {
   readonly send: (order: Order) => OrderResult;
   readonly onClose: () => void;
   readonly onChests: () => void;
+  readonly returnFocus?: () => HTMLElement | null;
 }
 
 /** Ce que montre la fiche : le héros, le choix du dévoré, ou l'aperçu avant et après. */
@@ -104,6 +105,7 @@ export function HeroSheet(props: Props) {
       className="sheet hero-sheet"
       testId="hero-sheet"
       close={{ label: t("action.close"), onClose: props.onClose }}
+      returnFocus={props.returnFocus}
     >
       {(titleId) => (
         <>

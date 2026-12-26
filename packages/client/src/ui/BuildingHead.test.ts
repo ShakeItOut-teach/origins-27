@@ -10,13 +10,7 @@ import { mountLive } from "../game/liveHooks.fixture";
 import { readSheet, ruleOf } from "../game/tokenSheet.fixture";
 import { elementTier } from "../game/unlock";
 import { BuildingHead } from "./BuildingHead";
-import {
-  allied,
-  buildingPages,
-  housed,
-  pagePlayer as player,
-  tabPage,
-} from "./buildingPages.fixture";
+import { buildingPages, housed, pagePlayer as player, tabPage } from "./buildingPages.fixture";
 import { propsOf, walk } from "./heldHooks.fixture";
 import { LevelHead } from "./LevelHead";
 import type * as OnDemandViews from "./OnDemandViews";
@@ -182,15 +176,6 @@ describe("la tête se pose en haut de la page où le bâtiment a mené (ADR 0125
     expect(title).toBeGreaterThan(html.indexOf(HEAD));
   });
 
-  it("les Jonctions : une fois, avant le titre et les icônes", () => {
-    const base = player();
-    const member = allied({ ...base, organelles: { ...base.organelles, junctions: 2 } });
-    const html = tabPage({ tab: "alliance", rubric: "news" }, "junctions", member);
-    expect(count(html, HEAD)).toBe(1);
-    expect(html.indexOf(HEAD)).toBeLessThan(html.indexOf('data-testid="edge-title"'));
-    expect(html.indexOf(HEAD)).toBeLessThan(html.indexOf('role="tablist"'));
-  });
-
   it("le Symbiosome : au-dessus des héros, pas une seconde fois autour de la page", () => {
     const chests = tabPage({ tab: "cell", rubric: "chests" }, "symbiosome", housed);
     expect(count(chests, HEAD)).toBe(1);
@@ -206,7 +191,7 @@ describe("la tête se pose en haut de la page où le bâtiment a mené (ADR 0125
   it("un seul « ? » sur la page où mène chaque bâtiment (G-60)", () => {
     const pages = buildingPages();
     expect(new Set(pages.map(([id]) => id))).toEqual(
-      new Set(["vacuole", "wall", "reticulum", "plasmid", "symbiosome", "junctions"]),
+      new Set(["vacuole", "wall", "reticulum", "plasmid", "symbiosome"]),
     );
     for (const [id, place] of pages) {
       const html = tabPage(place, id, housed);
