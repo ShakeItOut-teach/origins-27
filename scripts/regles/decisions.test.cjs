@@ -129,6 +129,12 @@ test("C-15 : une négation ne réclame rien, sauf « ne … que »", () => {
   assert.deepEqual(reclames("Ne change pas l'ADR 0001 mais change l'ADR 0002."), ["0002"]);
 });
 
+test("C-15 : un numéro collé par un tiret (« ADR-0001 ») compte, comme changement et comme renvoi", () => {
+  assert.deepEqual(reclames("Remplace l'ADR-0001."), ["0001"]);
+  const ancienne = adr("0001", "A", "Remplacé par l'ADR-0009.");
+  assert.deepEqual(messages([ancienne, adr("0009", "B", "Remplace l'ADR 0001.")]), []);
+});
+
 test("l'index ne compte pas un ADR cité entre parenthèses", () => {
   const ancienne = adr("0001", "A", "Remplacé en partie par l'ADR 0002 : le héros (ADR 0003).");
   assert.deepEqual(

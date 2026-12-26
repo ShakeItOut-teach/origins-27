@@ -12,7 +12,7 @@ const EN_ENTIER =
 
 const numeroDe = (chemin) => CHEMIN.exec(chemin)?.[1];
 const enteteDe = (texte) => texte.split(/^## /m)[0];
-const numerosDans = (morceau) => morceau.match(/(?<![\d-])\d{4}(?![\d-])/g) ?? [];
+const numerosDans = (morceau) => morceau.match(/(?<!\d)\d{4}(?![\d-])/g) ?? [];
 
 function sansParentheses(texte) {
   let profondeur = 0;
