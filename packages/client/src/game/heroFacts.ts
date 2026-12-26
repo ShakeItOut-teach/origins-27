@@ -9,7 +9,7 @@ import { boostsFact, chestGains } from "./chestGains";
 import type { ChestLoot } from "./chestLoot";
 import type { RevealSummary, SummaryHero } from "./heroReveal";
 import { awayFact } from "./heroAway";
-import { stripIcons, stripShown } from "./heroStrip";
+import { joinLegend, stripLegend, stripShown } from "./heroStrip";
 import { amberFact, cellsFact, gainedAmberFact } from "./heroPurse";
 import {
   cellsProgress,
@@ -284,7 +284,6 @@ export function homeLegend(lang: Lang, state: PlayerState, taken: ChestLoot | nu
   const grows = isVisible("heroGrowth", state.tier);
   for (const slot of HERO_SLOTS) {
     facts.push(slotFact(lang, slot));
-    if (stripShown(state, slot)) extra.push(...stripIcons(lang, state, slot));
     const hero = state.heroes[slot];
     const owned = hero === null ? undefined : state.heroes.owned[hero];
     if (owned === undefined) continue;
@@ -306,7 +305,9 @@ export function homeLegend(lang: Lang, state: PlayerState, taken: ChestLoot | nu
     facts.push(taskChestFact(lang), bonusChestFact(lang, 0, 0), renewFact(lang, 0));
     if (taken !== null) facts.push(...chestGains(lang, taken).map(({ fact }) => fact));
   }
-  return heroLegend(lang, facts, extra);
+  const strips = HERO_SLOTS.filter((slot) => stripShown(state, slot));
+  const signs = strips.flatMap((slot) => stripLegend(lang, state, slot));
+  return joinLegend(lang, heroLegend(lang, facts, extra), signs);
 }
 
 /** Ce qui se dit en phrases sous la légende de la page d'arrivée : les règles des coffres. */

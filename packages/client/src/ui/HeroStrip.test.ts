@@ -1,6 +1,6 @@
-import { foePower } from "@o27/core";
+import { foePower, preyOffer, visiblePrey } from "@o27/core";
 import type { PlayerState } from "@o27/core";
-import type { Order } from "@o27/data";
+import type { HeroSlot, Order } from "@o27/data";
 import { createElement } from "react";
 import type * as React from "react";
 import type { ReactElement } from "react";
@@ -11,8 +11,11 @@ import { stripLegend } from "../game/heroStrip";
 import { mountLive } from "../game/liveHooks.fixture";
 import { LEADER, hunt, sent, troopPlayer } from "../game/sorties.fixture";
 import { readSheet, ruleOf } from "../game/tokenSheet.fixture";
+import { translate } from "../game/text";
 import { HeroStrip } from "./HeroStrip";
-import { walk } from "./heldHooks.fixture";
+import { PreySheet } from "./PreySheet";
+import { SendSheet } from "./SendSheet";
+import { propsOf, walk } from "./heldHooks.fixture";
 
 vi.mock("react", async (original) => {
   const real = await original<typeof React>();
@@ -29,12 +32,16 @@ function band(more: Partial<PlayerState["heroes"]> = {}): PlayerState {
   return { ...base, heroes: { ...base.heroes, owned, defense: MIXED, ...more } };
 }
 
-const props = (state: PlayerState, onOrder: (order: Order) => boolean = () => true) => ({
-  ...{ state, lang: "fr" as const, slot: "offense" as const, gesture: "heroPicked" as const },
+const props = (
+  state: PlayerState,
+  onOrder: (order: Order) => boolean = () => true,
+  slot: HeroSlot = "offense",
+) => ({
+  ...{ state, lang: "fr" as const, slot, gesture: "heroPicked" as const },
   onOrder,
 });
-const html = (state: PlayerState): string =>
-  renderToStaticMarkup(createElement(HeroStrip, props(state)));
+const html = (state: PlayerState, slot?: HeroSlot): string =>
+  renderToStaticMarkup(createElement(HeroStrip, props(state, undefined, slot)));
 const one = (page: string, hero: string): string =>
   new RegExp(`<button[^>]*data-testid="strip-offense-${hero}".*?</button>`, "s").exec(page)?.[0] ??
   "";
@@ -104,9 +111,44 @@ describe("la rangée des héros (conseil 62)", () => {
   it("le « ? » nomme les petites marques qui se montrent, et rien d'autre (G-60)", () => {
     const ids = (state: PlayerState) =>
       stripLegend("fr", state, "offense").map((entry) => entry.id);
-    expect(ids(band())).toEqual(["hero-defense"]);
-    expect(ids(sent(band({ defense: null }), hunt(0)))).toEqual(["hero-homeward"]);
+    expect(ids(band())).toEqual(["defense"]);
+    expect(ids(sent(band({ defense: null }), hunt(0)))).toEqual(["homeward"]);
     expect(ids(band({ defense: null }))).toEqual([]);
+  });
+
+  it("le « ? » nomme chaque icône que la rangée dessine, aux deux places (G-60)", () => {
+    const mover = { "heros-ichtyosaure": grown(4), [MIXED]: grown(3), [LEADER]: grown(3) };
+    const cases: readonly (readonly [PlayerState, HeroSlot, readonly string[]])[] = [
+      [band(), "offense", ["defense"]],
+      [sent(band(), hunt(0)), "offense", ["defense", "homeward"]],
+      [band({ owned: mover, defense: null }), "offense", ["route"]],
+      [band({ owned: mover, offense: MIXED, defense: null }), "defense", ["attack", "route"]],
+    ];
+    for (const [state, slot, icons] of cases) {
+      const drawn = [...html(state, slot).matchAll(/data-icon="([^"]+)"/g)].map(([, id]) => id);
+      const named = stripLegend("fr", state, slot).map((entry) => entry.id);
+      expect([...new Set(drawn)].sort()).toEqual([...icons]);
+      expect([...named].sort()).toEqual([...icons]);
+    }
+  });
+
+  it("dans la fiche d'une proie, la tour n'a qu'une ligne : sa garde, et ce que vide le choix", () => {
+    const state = band();
+    const [target] = visiblePrey(state.worldSeed, state.slot);
+    if (target === undefined) throw new Error("aucune proie");
+    const sheet = mountLive(PreySheet, {
+      ...{ state, target, lang: "fr", title: "proie", offer: preyOffer(target, state) },
+      order: (party) => ({ type: "sendHunt", prey: target.id, party }),
+      ...{ onClose: () => undefined, onOrder: () => true },
+    });
+    const entries = propsOf(sheet.tree(), SendSheet)?.entries() ?? [];
+    const towers = entries.filter(
+      ({ icon }) => icon !== null && icon.kind === "line" && icon.name === "defense",
+    );
+    expect(towers).toHaveLength(1);
+    expect(towers[0]?.text).toContain(translate("fr", "cut.icon.guard"));
+    expect(towers[0]?.text).toContain(translate("fr", "legend.heroGuards"));
+    expect(new Set(entries.map((entry) => entry.id)).size).toBe(entries.length);
   });
 
   it("à la souris, une rangée courte ne s'étire pas à côté d'une longue", () => {
