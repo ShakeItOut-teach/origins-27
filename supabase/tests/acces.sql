@@ -6310,6 +6310,7 @@ declare
   etrangere constant uuid := pg_temp.un(54);
   visage constant jsonb := '{"figure":"heros-limule","water":"night","outline":"cilia"}';
   ailleurs constant jsonb := '{"teinte":null,"place":null,"zone":null}';
+  sans_lien constant jsonb := '{"compte_saison":null,"hote":false}';
   la_saison bigint;
   avec_voisine bigint;
   avec_lointaine bigint;
@@ -6354,11 +6355,12 @@ begin
     'nouvelles', '[]'::jsonb, 'amis',
     jsonb_build_array(
       jsonb_build_object('numero', avec_voisine, 'compte', null, 'nom', 'Voisine',
-        'portrait', visage,
+        'compte_saison', null, 'hote', false, 'portrait', visage,
         'teinte', 210, 'place', 11, 'zone', 2),
       jsonb_build_object('numero', avec_lointaine, 'compte', null, 'nom', 'Lointaine', 'portrait', visage)
-        || ailleurs,
-      jsonb_build_object('numero', avec_absente, 'compte', null, 'nom', null, 'portrait', null) || ailleurs));
+        || sans_lien || ailleurs,
+      jsonb_build_object('numero', avec_absente, 'compte', null, 'nom', null, 'portrait', null)
+        || sans_lien || ailleurs));
   if rendu is distinct from attendu then
     raise exception 'ECHEC : la page des amis montre autre chose que prévu : %', rendu;
   end if;
@@ -6818,6 +6820,16 @@ begin
     raise exception 'ECHEC : la page ne dit pas qui compte, combien, et ce qui reste à prendre : %',
       rendu -> 'amis';
   end if;
+  encore := jsonb_path_query_array(rendu, '$.amis[*].compte_saison');
+  update public.invitations i set compte_le = '2000-03-31' where i.invite = pg_temp.co(100);
+  rendu := public.lire_amis(la_saison, hote, 30, 50);
+  if encore is distinct from '[null, true, null, null, null, null]'::jsonb
+    or jsonb_path_query_array(rendu, '$.amis[*].compte_saison')
+      is distinct from '[null, false, null, null, null, null]'::jsonb
+    or rendu #> '{amis,1,compte}' is distinct from 'true'::jsonb then
+    raise exception 'ECHEC : la page ne dit pas qui a compté cette saison, et qui celle d''avant : %, %',
+      encore, rendu -> 'amis';
+  end if;
 
   update public.etats_joueur e set etat = '{"tier":4}' where e.joueur = pg_temp.co(200);
   rendu := pg_temp.par_lien(la_saison, pg_temp.co(404), 'CAFE55', '{}');
@@ -7105,6 +7117,12 @@ begin
       pg_temp.nouvelles_de(v_compte);
   end if;
 
+  lu := public.lire_amis(la_saison, v_compte, 30, 50);
+  if jsonb_path_query_array(lu, '$.amis[*].hote') is distinct from '[true, false]'::jsonb
+    or jsonb_path_query_array(lu, '$.amis[*].compte') is distinct from '[null, false]'::jsonb then
+    raise exception 'ECHEC : la page de l''invité ne dit pas lequel de ses amis l''a invité : %', lu;
+  end if;
+
   lu := pg_temp.compter(la_saison, v_hote);
   if lu -> 'amis' is distinct from '1'::jsonb then
     raise exception 'ECHEC : l''invité passé à un compte neuf ne compte plus pour qui l''a invité : %', lu;
@@ -7158,6 +7176,12 @@ begin
   if pg_temp.vient_de(v_compte) is not null or pg_temp.amis_de(v_compte) is distinct from '21' then
     raise exception 'ECHEC : passée à un compte ancien, l''invitation reste, ou l''ami se perd : %, %',
       pg_temp.vient_de(v_compte), pg_temp.amis_de(v_compte);
+  end if;
+  insert into public.etats_joueur (joueur, saison, etat, version) values (v_hote, la_saison, '{}', 1);
+  lu := public.lire_amis(la_saison, v_hote, 30, 50) -> 'amis';
+  if jsonb_array_length(lu) <> 1 or lu #> '{0,compte}' is distinct from 'null'::jsonb
+    or lu #> '{0,hote}' is distinct from 'false'::jsonb then
+    raise exception 'ECHEC : l''invité sans invitation passe chez son hôte pour celui qui l''a invité : %', lu;
   end if;
   if (select e.etat from public.etats_joueur e where e.joueur = v_compte) is distinct from v_partie
     or (select p.place from public.places p where p.joueur = v_compte) is distinct from 505 then
@@ -7418,6 +7442,74 @@ begin
     or pg_temp.nouvelles_de(v_compte) is distinct from '48 arrive 76,49 fini 76' then
     raise exception 'ECHEC : une fin s''affiche avec un ami commun, une arrivée s''affiche deux fois, ou une vraie fin se perd : %, %, %',
       rendu, pg_temp.amis_de(v_compte), pg_temp.nouvelles_de(v_compte);
+  end if;
+end;
+$$;
+
+insert into auth.users (id, is_anonymous)
+select pg_temp.tc(n), n < 110 from unnest(array[101, 102, 103, 104, 111, 112, 113, 114, 121, 122, 123, 124, 125]) n;
+
+do $$
+declare
+  la_saison bigint;
+  v_cas record;
+  lu jsonb;
+begin
+  select s.id into strict la_saison from public.saisons s where s.debut = '2000-04-01';
+  insert into public.codes_ami (joueur, code) values
+    (pg_temp.tc(121), 'DEJA22'), (pg_temp.tc(122), 'DEJB22'), (pg_temp.tc(123), 'DEJC22'),
+    (pg_temp.tc(124), 'DEJD22'), (pg_temp.tc(125), 'DEJE22');
+  insert into public.etats_joueur (joueur, saison, etat, version)
+  select pg_temp.tc(t.n), la_saison, t.etat, 1
+  from (values
+    (101, '{"tier":4}'::jsonb), (102, '{"tier":4}'), (103, '{"tier":4}'), (104, '{"tier":4}'),
+    (111, '{"tier":1}'), (112, '{"tier":4}'), (113, '{"tier":1}'), (114, '{"tier":1}'),
+    (124, '{"tier":4}')
+  ) t (n, etat);
+  insert into public.invitations (invite, inviteur, saison, naissance)
+  select pg_temp.tc(t.invite), pg_temp.tc(t.hote), la_saison, 'ocean'
+  from (values (101, 121), (102, 122), (103, 123)) t (invite, hote);
+  insert into public.invitations (invite, inviteur, saison, naissance)
+  select pg_temp.tc(t.invite), pg_temp.tc(t.hote), la_saison, 'ocean'
+  from (values (111, 121), (112, 122), (113, 124), (104, 114), (114, 125)) t (invite, hote);
+  insert into public.codes_ami (joueur, code) values (pg_temp.tc(114), 'DEJF22');
+  insert into public.amities (petit, grand) values (pg_temp.tc(113), pg_temp.tc(124));
+  perform pg_temp.compter(la_saison, pg_temp.tc(n)) from unnest(array[121, 122, 123, 114]) n;
+
+  for v_cas in
+    select * from (values
+      (101, 121, 121, array[1, 1, 1, 0], '21 arrive 11,21 compte 11',
+        'un invité déjà compté compte deux fois après la réunion de ses deux comptes'),
+      (102, 122, 122, array[2, 2, 2, 0], '22 arrive 12,22 compte 12',
+        'deux comptes déjà comptés, réunis, laissent deux nouvelles de la même personne'),
+      (103, 123, 124, array[0, 0, 0, 0], '23 arrive 13,24 arrive 13,23 compte 13',
+        'un visiteur déjà compté par un hôte compte encore pour l''hôte du compte rejoint'),
+      (104, null, 125, array[0, 0, 0, 0], '25 arrive 14',
+        'un visiteur compté par le compte rejoint compte encore pour qui a invité ce compte')
+    ) t (visiteur, reste, hote, attendu, nouvelles, echec)
+  loop
+    if not pg_temp.reprendre(pg_temp.tc(v_cas.visiteur), pg_temp.tc(v_cas.visiteur + 10), 30) then
+      raise exception 'ECHEC : la partie % ne passe pas au compte', v_cas.visiteur;
+    end if;
+    lu := pg_temp.compter(la_saison, pg_temp.tc(v_cas.hote));
+    if lu is not null
+      or pg_temp.compteurs(pg_temp.tc(v_cas.hote)) is distinct from v_cas.attendu
+      or pg_temp.nouvelles_de(pg_temp.tc(v_cas.visiteur + 10)) is distinct from v_cas.nouvelles
+      or pg_temp.vient_de(pg_temp.tc(v_cas.visiteur + 10))
+        is distinct from pg_temp.court(pg_temp.tc(v_cas.reste)) then
+      raise exception 'ECHEC : % : %, %, %, %', v_cas.echec, lu,
+        pg_temp.compteurs(pg_temp.tc(v_cas.hote)),
+        pg_temp.nouvelles_de(pg_temp.tc(v_cas.visiteur + 10)),
+        pg_temp.vient_de(pg_temp.tc(v_cas.visiteur + 10));
+    end if;
+  end loop;
+  if pg_temp.compteurs(pg_temp.tc(123)) is distinct from array[1, 1, 1, 0] then
+    raise exception 'ECHEC : l''hôte qui avait compté le visiteur perd son coffre : %',
+      pg_temp.compteurs(pg_temp.tc(123));
+  end if;
+  lu := public.lire_amis(la_saison, pg_temp.tc(124), 30, 50) -> 'amis';
+  if jsonb_array_length(lu) <> 1 or lu #> '{0,compte}' is distinct from 'null'::jsonb then
+    raise exception 'ECHEC : un ami compté ailleurs prend une place chez l''autre hôte : %', lu;
   end if;
 end;
 $$;

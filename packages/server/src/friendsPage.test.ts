@@ -132,6 +132,20 @@ describe("/amis {} : la page d'un joueur", () => {
     expect(JSON.stringify(reply.body)).not.toContain(SECRET);
   });
 
+  it("dit qui a compté cette saison, et qui l'a invité ; rien quand la base ne le dit pas", async () => {
+    const amis = [
+      { ...NEIGHBOUR, compte: true, compte_saison: false, hote: false },
+      { ...NEIGHBOUR, numero: 5, compte: null, compte_saison: null, hote: true },
+      { ...NEIGHBOUR, numero: 6, compte: true, compte_saison: true },
+    ];
+    const { body } = await opened(page({ amis })).post("amis", {});
+    const { friends } = body as { friends: Record<string, unknown>[] };
+    expect(friends.map(({ counted, thisSeason, host }) => ({ counted, thisSeason, host }))).toEqual(
+      [{ counted: true, thisSeason: false }, { host: true }, { counted: true, thisSeason: true }],
+    );
+    expect(friends[0]).not.toHaveProperty("host");
+  });
+
   it("d'un ami d'un autre océan : son nom et son portrait, jamais sa place", async () => {
     const reply = await opened(page({ amis: [FARAWAY, { ...FARAWAY, zone: 1 }] })).post("amis", {});
     const friend = { id: 9, name: "Lointaine", portrait: PORTRAIT, hue: 210 };
@@ -285,11 +299,23 @@ describe("/amis {} : donner un code", () => {
       expect(t.names()).not.toContain("donner_code_ami");
     }
     const t = opened(page({ code: null, amis: [NEIGHBOUR] }), saved(FRIENDS_TIER));
-    t.db.answer("donner_code_ami", () => "ABC234");
+    let given: string | undefined;
+    t.db.answer(
+      "donner_code_ami",
+      ({ p_codes }) => (given = FriendCodeSchema.array().parse(p_codes)[0]),
+    );
     const reply = await t.post("amis", {});
-    expect(reply.body).toMatchObject({ code: "ABC234", friends: [{ id: 4 }] });
+    expect(reply.body).toMatchObject({ code: given, friends: [{ id: 4 }] });
     await t.settle();
     expect(t.db.argsOf("noter_gestes")).toEqual([noted("friendCodeGiven", FRIENDS_TIER)]);
+  });
+
+  it("un code donné par une demande simultanée n'est pas mesuré", async () => {
+    const t = opened(page({ code: null }));
+    t.db.answer("donner_code_ami", () => "ABC234");
+    expect((await t.post("amis", {})).body).toMatchObject({ code: "ABC234" });
+    await t.settle();
+    expect(t.names()).not.toContain("noter_gestes");
   });
 
   it("un code déjà donné n'est pas mesuré une seconde fois", async () => {

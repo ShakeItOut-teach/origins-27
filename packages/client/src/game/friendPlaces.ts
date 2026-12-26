@@ -19,8 +19,10 @@ export const PLACES_SHOWN = FRIENDS.bonusAt;
 
 const byAge = (a: FriendRead, b: FriendRead): number => a.id - b.id;
 
-function filledPlaces(page: FriendsPageRead, done: number): FriendPlace[] {
-  const known = page.friends.filter(({ counted }) => counted === true).sort(byAge);
+function filledPlaces(page: FriendsPageRead, done: number, season: boolean): FriendPlace[] {
+  const known = page.friends
+    .filter(({ counted, thisSeason }) => counted === true && (!season || thisSeason !== false))
+    .sort(byAge);
   const shown = done === 0 ? [] : known.slice(-done);
   return [
     ...Array.from({ length: done - shown.length }, () => ({ kind: "held" }) as const),
@@ -39,7 +41,7 @@ export function friendPlaces(page: FriendsPageRead): PlacesView {
   const of = toBonus ? FRIENDS.bonusAt : FRIENDS.paidPerSeason;
   const done = Math.min(toBonus ? counted : page.paid, of);
   const start = firstOfTen(done, chests, of);
-  const places = filledPlaces(page, done).slice(start, start + PLACES_SHOWN);
+  const places = filledPlaces(page, done, !toBonus).slice(start, start + PLACES_SHOWN);
   if (chests > 0) places.splice(Math.max(places.length - 1, 0), 1, { kind: "take", count: chests });
   const room = PLACES_SHOWN - (counted < FRIENDS.bonusAt ? 1 : 0);
   const waiting = page.friends.filter((friend) => friend.counted === false).sort(byAge);

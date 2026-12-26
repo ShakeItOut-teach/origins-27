@@ -84,6 +84,17 @@ describe("les dix places, puis trente (planche B)", () => {
     expect(shown({ counted: 12, paid: 0, friends: come(12) })).toBe("0/30 . . . . . . . . . .");
   });
 
+  it("une saison neuve montre l'ami qui a compté cette saison, pas le dernier invité", () => {
+    const before = come(12, 2).map((one) => ({ ...one, thisSeason: false }));
+    const late = { ...friend(1, true), thisSeason: true };
+    const season = { counted: 13, paid: 1 };
+    expect(shown({ ...season, friends: [late, ...before] })).toBe("1/30 A1 . . . . . . . . .");
+    expect(shown({ ...season, friends: before })).toBe("1/30 o . . . . . . . . .");
+    expect(shown({ counted: 3, paid: 1, friends: before.slice(0, 3) })).toBe(
+      "3/10 A2 A3 A4 . . . . . . +",
+    );
+  });
+
   it("un coffre de la saison d'avant reste à prendre, même sans place gagnée", () => {
     expect(shown({ counted: 12, paid: 0, chests: 2, friends: come(12) })).toBe(
       "0/30 T2 . . . . . . . . .",

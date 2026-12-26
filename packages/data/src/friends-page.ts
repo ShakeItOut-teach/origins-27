@@ -18,6 +18,8 @@ const FriendReadSchema = FaceSchema.extend({
   slot: CountSchema.optional().catch(undefined),
   zone: CountSchema.optional().catch(undefined),
   counted: z.boolean().optional().catch(undefined),
+  thisSeason: z.boolean().optional().catch(undefined),
+  host: z.boolean().optional().catch(undefined),
 });
 export type FriendRead = z.infer<typeof FriendReadSchema>;
 

@@ -38,6 +38,8 @@ interface FriendSpot {
 interface Friend extends FriendFace, FriendSpot {
   readonly id: number;
   readonly counted?: boolean;
+  readonly thisSeason?: boolean;
+  readonly host?: true;
 }
 
 type NewsKind = "arrived" | "counted" | "ended";
@@ -97,10 +99,15 @@ function spotOf(row: Row, tier: number): FriendSpot {
     : slot;
 }
 
+const bondOf = ({ compte, compte_saison, hote }: Row): Omit<Friend, keyof FriendFace | "id"> => ({
+  ...(typeof compte === "boolean" ? { counted: compte } : {}),
+  ...(typeof compte_saison === "boolean" ? { thisSeason: compte_saison } : {}),
+  ...(hote === true ? { host: true } : {}),
+});
+
 function readFriend(row: unknown, tier: number): Friend {
   if (!isRecord(row) || !isCount(row.numero)) throw unreadable("lire_amis");
-  const invited = typeof row.compte === "boolean" ? { counted: row.compte } : {};
-  return { id: row.numero, ...faceOf(row), ...spotOf(row, tier), ...invited };
+  return { id: row.numero, ...faceOf(row), ...spotOf(row, tier), ...bondOf(row) };
 }
 
 function readNews(row: unknown): readonly FriendNews[] {
@@ -137,14 +144,12 @@ const newCode = (newSeed: () => number): string =>
   ).join("");
 
 async function giveCode(deps: FriendsPageDeps, playerId: string, tier: number): Promise<string> {
+  const codes = Array.from({ length: CODE_TRIES }, () => newCode(deps.newSeed));
   const given = FriendCodeSchema.safeParse(
-    await mustCall(deps.db, "donner_code_ami", {
-      p_joueur: playerId,
-      p_codes: Array.from({ length: CODE_TRIES }, () => newCode(deps.newSeed)),
-    }),
+    await mustCall(deps.db, "donner_code_ami", { p_joueur: playerId, p_codes: codes }),
   );
   if (!given.success) throw unreadable("donner_code_ami");
-  noteLink(deps, tier, "friendCodeGiven");
+  if (codes.includes(given.data)) noteLink(deps, tier, "friendCodeGiven");
   return given.data;
 }
 
