@@ -138,7 +138,7 @@ describe("le premier chargement (F-15)", () => {
     expect(first).not.toContain(path);
   });
 
-  it("la fiche d'un joueur vient avec le classement, sans second morceau", () => {
+  it("le classement charge la fiche d'un joueur avec lui, sans attente à son ouverture", () => {
     expect(loadedAtOnce("./ui/RankingSheet.tsx")).toContain("client/src/ui/PlayerSheet.tsx");
   });
 });

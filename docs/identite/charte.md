@@ -749,7 +749,9 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   23/12/2026 : « Oui je confirme ces mots en plus nécessaires a la bonne compréhension des rapports ».
   Ce sont « Victoire » ou « Défaite », « Attaque » et « Défense », « Vous », « La proie » ou « Un rival » à la
   place d'un nom que le jeu n'a pas, le nom de la rareté d'un héros, et une absence dite (« Aucun
-  butin », « Sans héros », « Sans cellules filles », un détail qui n'a pas été gardé). Chaque fait
+  butin », « Sans héros », « Sans cellules filles », un détail qui n'a pas été gardé). Au-dessus de
+  « Refaire », la suite du rapport écrit en une phrase pourquoi l'attaque ne peut pas partir (ADR 0144),
+  ou ce qu'elle risque entre amis (ADR 0211). Chaque fait
   garde sa phrase entière pour les lecteurs d'écran (`aria-label`), jamais affichée. Un « ? »
   discret, bouton icône, ouvre sur place la légende de toutes les icônes de l'écran, et d'aucune
   autre. Une exception : le « ? » de la fiche d'un organite commence par ce que l'organite donne

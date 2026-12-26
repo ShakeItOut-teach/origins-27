@@ -4,6 +4,8 @@ Date : 2026-12-25 · État : acceptée pour ce qui vient des ADR 0186 et 0187 et
 acceptées ; ce qui est marqué « Choix de Claude » est à confirmer par lui. Branche `fiche-de-joueur`, partie de
 `prochaine-version`, ligne 4 de la partie 12 de `docs/specs/2026-12-24-amis-et-photo-de-profil-design.md`.
 
+Remplacé en partie par l'ADR 0211 (26/12/2026) : la fiche a son propre morceau, que le classement charge avec lui.
+
 Étend l'**ADR 0191** (le dessin du portrait) et l'**ADR 0183** (les écrans à la demande). **Change la règle G-05 de
 `docs/identite/charte.md`** : les tailles du portrait hors de « Ma partie ». Ni serveur, ni migration, ni format de
 partie, ni chiffre d'équilibre.

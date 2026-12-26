@@ -4,7 +4,8 @@ Date : 2026-12-26 · État : proposée ; ce que le propriétaire a dit est cité
 confirmer ». Branche `amis-triche`, partie de `main` (641f1abf). Suite des ADR 0054, 0055, 0057, 0061, 0186 et 0209. Conception :
 `docs/specs/2026-12-24-amis-et-photo-de-profil-design.md`, parties 5.2, 7.2, 8 (triches 4 à 6), 9 et 11.
 
-Change en partie l'ADR 0186 (point 6 et contradiction « puni aussi » : la punition de l'ami pillé), l'ADR 0199 (point 1 : un cinquième corps, `{ compris }`)
+Change la charte (G-60) : une phrase de plus au-dessus de « Refaire », dans un rapport. Change en partie l'ADR 0193 (« Le poids et la fluidité » : la fiche
+d'un joueur a son propre morceau), l'ADR 0186 (point 6 et contradiction « puni aussi » : la punition de l'ami pillé), l'ADR 0199 (point 1 : un cinquième corps, `{ compris }`)
 et l'ADR 0209 (les deux heures échangées, les deux sortes de sanction portées).
 
 Une migration, le serveur, les textes et les écrans ; aucun format de partie changé, aucune règle du livre changée.
@@ -42,7 +43,7 @@ pillages de la saison d'avant.
 5. **Un signalement par paire et par sens, pour la saison**, à deux comptes. `signaler` peut réunir plusieurs comptes d'une même adresse ; ici, un joueur
    qui pille trois amis fait trois signalements. **Choix de Claude, à confirmer.**
 6. **Du butin pris en retour, plus tôt dans la saison** : le jeu ne juge pas seul, le gardien regarde, avec les 20 % de l'ADR 0061. Il écrit « Nourrissière »
-   pour l'ami pillé : l'avertissement part s'il était prévenu, sinon rien, et le verdict est gardé. Une fois jugé par le gardien, le jeu ne rejuge pas ;
+   pour l'ami pillé : l'avertissement part, un seul par saison, s'il avait été prévenu à temps et était encore ami au combat ; sinon rien, et le verdict est gardé. Une fois jugé par le gardien, le jeu ne rejuge pas ;
    écarté, plus rien ne s'ouvre entre amis pour cette paire et ce sens de la saison. Trois pillages neufs à la même adresse sont un fait nouveau : ils peuvent
    encore être signalés.
    **Le jeu avait jugé la paire avant ce retour**, l'ami pillé pas encore prévenu : dès qu'un pillage signalé le trouve jugeable, le même signalement repasse « à regarder »,
@@ -70,14 +71,19 @@ pillages de la saison d'avant.
 
 - **Qui pille** : la phrase d'avertissement se lit sans défiler sur la fiche d'envoi, ouverte depuis la liste ou la carte, quand l'attaque est possible, et au-dessus de
   « Refaire » dans un rapport, le seul autre endroit d'où part une attaque. Elle n'empêche rien. Le geste `friendRaiderWarned` part une fois par affichage.
+  La phrase au-dessus de « Refaire » : **choix de Claude, à confirmer**. Quand la réponse d'un ordre règle un combat attendu, une visite suit dans les 15 secondes :
+  l'avertissement arrive sans quitter la page.
 - **L'ami pillé** : la fenêtre « Pillages entre amis » (titre : **choix de Claude, à confirmer**), un seul bouton, _Voir sa fiche_. Croix, Échap, voile et bouton la ferment
-  et envoient `{ compris }`. Elle passe après la sanction, les cartes de combat et le résumé d'absence, une à la fois. L'envoi en échec ne se dit pas : la fenêtre revient à la
-  visite suivante. Si son morceau n'a pas pu se charger, elle n'a pas été lue, donc rien ne part. Sans nom, elle dit « Un ami ».
-- **_Voir sa fiche_ n'a pas de compteur à elle** : la fenêtre fermée est déjà comptée par le serveur.
+  et envoient `{ compris }`. Elle passe après la sanction, les cartes de combat et le résumé d'absence, une à la fois. L'envoi en échec est compté (`friendRaidedUnsent`), mais ne
+  se dit pas au joueur (**choix de Claude, à confirmer**) : la fenêtre revient à la visite suivante. L'ami à l'écran y reste quand une visite en apporte un autre. Si son morceau n'a pas pu se charger, elle n'a pas été lue, donc rien ne part. Sans nom, elle dit « Un ami ».
+- **_Voir sa fiche_ n'a pas de compteur à elle** : la fenêtre fermée est déjà comptée par le serveur. La fiche s'ouvre ici sans le classement, donc elle a son
+  propre morceau ; le classement le charge avec lui. Son attente se voit et se ferme. Si la vitrine de l'ami manque, elle garde le nom de la fenêtre, sans rien
+  montrer d'un organisme simulé.
 - **« Ne plus être amis »** vient avec la page Amis (branche 8), et la phrase de la fenêtre le conseille déjà : les deux branches sortent dans cet ordre, et personne n'a d'ami
   avant la 8.
 - **Le gardien** : les noms d'`amis_pillages` et de `avertissement_pille`, la mesure des amis pillés jugés, et « ami » à côté d'un compte seulement sur un signalement de même
-  adresse, où il apprend quelque chose. Avant de confirmer, il lit que l'ami pillé reçoit un avertissement s'il était prévenu.
+  adresse, où il apprend quelque chose. Avant de confirmer, il lit que l'ami pillé reçoit un avertissement, un seul par saison, s'il
+  avait été prévenu à temps et était encore ami au combat ; « Nourrissière » pour qui pille ne donne rien.
 - `friendRaids` absent, inconnu ou abîmé : le jeu continue, sans rien montrer (C-16). `null`, une panne de la base : il garde l'avertissement déjà connu.
 
 ### Les verrous (B-29)
@@ -114,7 +120,7 @@ la moitié ; les heures comparées (combat, départ) sont passées depuis plus l
 garde un site ancien ne ferme pas la fenêtre : il ne peut pas être jugé comme ami pillé.
 
 **Mesures** (C-17) : fenêtres d'ami pillé fermées (`friendRaidedWarned`, comptées par le serveur) ; amis pillés jugés (`amisPilles`) ; avertissements montrés à qui pille
-(`friendRaiderWarned`, envoyé par l'écran). Dans l'onglet « Triche », `avertissements` compte les deux sortes.
+(`friendRaiderWarned`, envoyé par l'écran) ; fermetures dont l'envoi a échoué (`friendRaidedUnsent`, comptées par l'appareil). Dans l'onglet « Triche », `avertissements` compte les deux sortes.
 
 **Coût** (B-12) : à chaque visite dès le palier 4, une lecture. Trente amis en cours et trente finis depuis moins de sept jours au plus, puis deux recherches par index
 pour chacun de ceux du même océan. Sans ami, elle s'arrête aux amitiés.
