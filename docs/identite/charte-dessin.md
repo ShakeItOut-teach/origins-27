@@ -140,8 +140,8 @@ gardent les mesures de leur grille de 48 points :
 | Hachures      | 0,9 px, 5 à 7 px | 0,75, espacées de 2,7 en haut à 1,45 en bas              |
 | Contour       | 2,2 à 2,6 px     | 2,3 au premier plan, 0,8 à 2,2 pour une forme secondaire |
 
-Le nom d'un bouton sans texte est toujours dit aux lecteurs d'écran, et montré par un appui long
-(G-58). Sur la goutte et l'océan, un bouton est une case de 48 px (`--touch`) ; un nombre
+Le nom d'un bouton sans texte est toujours dit aux lecteurs d'écran (G-58) ; un appui long le
+montre dans l'en-tête, les repères et les pages en icônes (ADR 0089, 0172). Sur la goutte et l'océan, un bouton est une case de 48 px (`--touch`) ; un nombre
 (« 17 », « 4/4 ») se lit dans une pastille au coin.
 
 ## Les coffres

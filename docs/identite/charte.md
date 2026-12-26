@@ -144,7 +144,9 @@ héros, le bouton de niveau, le curseur d'un nombre, l'envoi d'un groupe, la lam
 - **Le monde est gravé, l'interface est au trait** (G-01). Le monde : la cellule, ses organites, la
   carte, les APEX, les cellules filles, les héros, les coffres.
 - **La cellule du joueur est toujours dessinée par le jeu, en direct** (`cell/draw.ts`) : une image ne
-  la remplace jamais (propriétaire, ADR 0151). Le reste est fait des gravures du propriétaire.
+  la remplace jamais (propriétaire, ADR 0151). Le code dessine aussi les
+  cellules filles et les icônes gravées (`engrave.ts`), et le coffre champignon (`ui/SporeChest.tsx`).
+  Les organites, les APEX, les héros et les êtres de la carte sont des gravures du propriétaire.
 - **Un pictogramme dit ce que fait la chose**, pas ce qu'elle est ; deux idées au plus.
 - La lumière vient d'en haut à gauche (G-28) ; rien ne brille (G-30).
 - Une image peinte demande d'abord l'accord du propriétaire : c'est une ressource peut-être payante.
@@ -180,6 +182,7 @@ Le tableau des durées et l'arrivée d'un joueur neuf : `charte-mouvement-son.md
 
 Contraste, couleur jamais seule, nom dit à voix haute : G-56 à G-58. Zone de toucher : G-48.
 « Réduire les animations » : G-53. Au clavier, le focus se voit (§ 6).
+En-tête, repères et pages en icônes : un appui long montre le nom (ADR 0089, 0172).
 
 ## 11. Où sont les choses
 
@@ -199,7 +202,7 @@ Demandées par le propriétaire le 13/12/2026 (ADR 0100), réécrites pour la ch
 **Ces règles font foi** : les parties 1 à 12 et les annexes les expliquent ; en cas de doute, c'est la
 règle numérotée qui tranche. Après chaque règle, qui la vérifie :
 
-- **Machine** : un contrôle de `pnpm check` refuse l'écart. « En partie » : une part seulement.
+- **Machine** : un contrôle de `pnpm check` refuse l'écart. « En partie » : une part seulement ; le gardien tient le reste.
   « À construire » : le contrôle arrive avec le lot qui corrige les écarts, sans dette nouvelle ; d'ici
   là, le gardien la tient. Le détail, règle par règle : `charte-controles.md`.
 - **Gardien** : la revue (`/revue`, ADR 0148) la vérifie sur les captures, au téléphone et à
@@ -234,7 +237,7 @@ code neuf. Seule la question 5 reste ouverte : un son pour un ordre refusé (G-2
   pictogramme montre ce que fait la chose, pas ce qu'elle est (§ 7). Chaque évolution a son propre dessin
   (choix 3A), chaque branche son icône (ADR 0120). Deux choses ont deux images : un APEX, sa planche et son
   icône d'unité, la même gravure recadrée (ADR 0116) ; un organite, sa gravure sur la lame et dans la
-  rangée sous elle, son pictogramme partout ailleurs (ADR 0134, 0179). — _Machine, à construire ;
+  rangée sous elle, son pictogramme partout ailleurs (ADR 0134, 0179). — _Machine, en partie ;
   Gardien._
 - **G-05 — Toujours une taille permise, jamais entre deux.**
   - Icône au trait : 24 px (onglet, en-tête, repère, bouton icône, zoom de la carte) ou 20 px (dans un
@@ -254,7 +257,8 @@ code neuf. Seule la question 5 reste ouverte : un son pour un ordre refusé (G-2
   `--rank-5` : vert tendre, bleu clair, violet clair, ocre clair, le texte clair ; choix 9A, 17A, 18A,
   ADR 0107), la même partout ; dans un texte, à 20 px, elle se tait. Les exceptions :
   - au Centrosome et au Spliceosome, le niveau se lit en entier (« Niv. 5 ») dans la rangée des niveaux,
-    et sous chaque nom au Spliceosome, jamais au coin (ADR 0196, 0197) ;
+    et sous chaque nom au Spliceosome, pas au coin de la grande troupe ni des rôles ; la file garde
+    l'étiquette au coin (ADR 0196, 0197) ;
   - une cellule fille en route sur la carte ne le porte pas (propriétaire, ADR 0181) ;
   - à côté d'une cellule fille réduite (l'armée d'un APEX), l'étiquette se pose à côté d'elle
     (propriétaire, ADR 0116) ;
@@ -299,7 +303,8 @@ code neuf. Seule la question 5 reste ouverte : un son pour un ordre refusé (G-2
   ADR 0146). La liste des Récits, le rapport d'un combat et l'espionnage montrent des icônes et des
   chiffres, jamais une phrase : la sorte du rapport et son issue, les forces, l'écart, les cellules filles
   parties et perdues, le butin, le héros et ce qu'il a ajouté, le niveau de la Paroi, ce que la sonde a
-  vu. Restent écrits : les noms propres, les onglets et les boutons d'action (G-14). Le rapport d'un
+  vu. Les icônes sont au trait (`ui/LineIcon.tsx`), sauf les cellules filles et la Paroi, gravées.
+  Restent écrits : les noms propres, les onglets et les boutons d'action (G-14). Le rapport d'un
   combat écrit aussi (propriétaire, ADR 0168) « Victoire » ou « Défaite », « Attaque » et « Défense »,
   « Vous », « La proie » ou « Un rival » à la place d'un nom que le jeu n'a pas, la rareté d'un héros, et
   une absence dite (« Aucun butin », « Sans héros », « Sans cellules filles », un détail qui n'a pas été
@@ -427,7 +432,8 @@ code neuf. Seule la question 5 reste ouverte : un son pour un ordre refusé (G-2
 - **G-29 — La profondeur se dit par paliers.** Des Abysses à la Zone éclairée, l'eau sombre passe
   d'un palier à l'autre (`--cut-water-*`) par marches nettes, un cercle après l'autre, jamais par
   un dégradé lisse (ADR 0169) ; chaque zone change sa vie (plancton, prédateurs, sources chaudes),
-  jamais ses boutons ni ses polices. La terre ferme est le dernier palier. — _Gardien._
+  jamais ses boutons ni ses polices. La terre ferme est le dernier palier. — _Machine, en partie ;
+  Gardien._
 - **G-30 — Jamais de lumière qui brille** : ni halo, ni néon, ni reflet animé. Seule exception : le léger
   halo clair du chapeau du coffre champignon (récompenses et cadeau d'alliance, ADR 0139), dans sa scène
   d'ouverture (propriétaire, ADR 0152, décision 10) ; un coffre de héros n'en a pas. Un seul autre flou,
@@ -524,14 +530,14 @@ code neuf. Seule la question 5 reste ouverte : un son pour un ordre refusé (G-2
   « Tout », « 1/3 » et « Juste assez » (propriétaire, ADR 0174) ; 700 pour les gros titres du film de
   l'arrivée (ADR 0184). — _Machine, en partie._
 - **G-42 — Toujours un interligne permis** : 1,35 pour le texte, 1,1 pour les titres, 1 pour une
-  ligne seule (chiffre, étiquette). — _Machine, à construire._
+  ligne seule (chiffre, étiquette). — _Machine, en partie._
 - **G-43 — L'interlettrage n'est que pour les capitales** : 0,08 à 0,12 em pour une étiquette ;
   un titre, sans capitales, n'en a pas (ADR 0117). — _Machine, en partie._
 
 ### Tailles et espacements
 
 - **G-44 — Toujours un espacement de l'échelle** : 4 · 8 · 12 · 16 · 24 · 32 px (`--space-1` à
-  `--space-6`). — _Machine, à construire._
+  `--space-6`). — _Machine, en partie._
 - **G-45 — Toujours un coin des jetons** : 12 px pour un panneau ou une étiquette (`--radius`), la
   pilule pour un bouton ou une pastille (`--radius-pill`), 26 px en haut d'une fiche
   (`--radius-sheet`), le rond (50 %) pour un bouton icône ou un médaillon ; 2 px pour le repère et la
@@ -592,5 +598,4 @@ code neuf. Seule la question 5 reste ouverte : un son pour un ordre refusé (G-2
 - **G-57 — Jamais une information par la couleur seule** : une forme ou un mot la double. Seule
   exception : dans les Récits et le rapport de combat, seule la couleur autour du portrait dit qu'un
   adversaire est un autre joueur (propriétaire, ADR 0177). — _Gardien._
-- **G-58 — Toujours un nom dit à voix haute** pour un bouton sans texte ; un appui long le montre
-  (ADR 0089). — _Machine, à construire ; Gardien._
+- **G-58 — Toujours un nom dit à voix haute** pour un bouton sans texte. — _Machine, à construire ; Gardien._

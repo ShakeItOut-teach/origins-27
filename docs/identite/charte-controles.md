@@ -5,11 +5,15 @@ tranche.
 
 ## Qui vérifie chaque règle
 
+Cette liste nomme les contrôles généraux ; des essais d'écran tiennent une part d'autres règles et les
+citent par leur numéro (`git grep G-42 -- "*.test.ts"`). « À construire » : pas encore de contrôle
+général.
+
 - **G-01** — Machine, à construire.
 - **G-02** — Machine, à construire.
 - **G-03** — Machine, à construire.
-- **G-04** — Machine, à construire (deux noms ne partagent pas le même dessin) ; Gardien (le dessin dit le rôle).
-- **G-05** — Machine (`theme/charte.test.ts` : les tailles d'une fiche d'envoi, de la marque de la rangée des héros, d'un portrait dans la fiche d'un joueur et le classement) ; à construire : le reste.
+- **G-04** — Machine (`ui/LineIcon.test.ts` : les icônes au trait) ; à construire : deux noms ne partagent pas le même dessin ; Gardien (le dessin dit le rôle).
+- **G-05** — Machine (`theme/charte.test.ts` : les tailles d'une fiche d'envoi, de la marque de la rangée des héros, d'un portrait dans la fiche d'un joueur et le classement ; `ui/OrganelleGlyph.test.ts` : le pictogramme d'un organite ; `ui/TroopPanel.test.ts` : la silhouette d'une cellule fille) ; à construire : le reste.
 - **G-06** — Machine (`game/heroView.test.ts`, `game/battleReport.test.ts`, `ui/TroopGlyph.test.ts`, `ui/Slide.test.ts`) ; Gardien.
 - **G-07** — Gardien.
 - **G-08** — Machine, à construire.
@@ -27,13 +31,13 @@ tranche.
 - **G-20** — Gardien.
 - **G-21** — Machine, à construire.
 - **G-22** — Machine, à construire (la table couvre tous les événements du moteur ; chaque son de la liste est dans la table, et inversement).
-- **G-23** — Machine pour « au plus deux sons » (`game/soundCues.test.ts`) ; à construire : les volumes de départ (15 % et 60 %) et l'écart de 0,15 s.
+- **G-23** — Machine pour « au plus deux sons » et l'écart de 0,15 s (`game/soundCues.test.ts`) ; à construire : les volumes de départ (15 % et 60 %).
 - **G-24** — Machine pour « aucun son avant le premier geste » et « silence quand le jeu est caché » (`sound/useSound.test.ts`) ; à construire : les trois réglages de « Son ».
 - **G-25** — Gardien.
 - **G-26** — Machine (crédit dans « Son » : `ui/SoundPanel.test.ts` ; dans « Règles et confidentialité » : `ui/LegalPanel.test.ts`).
 - **G-27** — Gardien.
 - **G-28** — Machine (`game/tripPaint.test.ts` : la cellule fille qui tourne) ; Gardien.
-- **G-29** — Gardien.
+- **G-29** — Machine (`theme/typography.test.ts` : l'eau de la goutte, en marches nettes) ; Gardien.
 - **G-30** — Machine, à construire (aucun `filter: blur`, `drop-shadow` ou `text-shadow` hors des jetons) ; Gardien.
 - **G-31** — Machine (`packages/data/src/charte.test.ts` : les pronoms « tu », « toi », « ton », « ta », « tes », « te », « t’ ») ; Gardien (le reste de la phrase).
 - **G-32** — Machine (`packages/data/src/charte.test.ts` : le point d'exclamation, et une liste de mots des coulisses qui grandit avec chaque phrase retirée) ; Gardien (le reste).
@@ -46,9 +50,9 @@ tranche.
 - **G-39** — Machine (une police écrite dans une feuille de style passe par un jeton : `pnpm regles`, règle F-08 ; `theme/typography.test.ts` : seul Plex Mono est téléchargé) ; Gardien (le reste).
 - **G-40** — Machine (`theme/typography.test.ts` : rien sous 12 px, hors de l'étiquette du rang, seule à employer `--font-size-tag`) ; à construire : seulement les tailles de l'échelle.
 - **G-41** — Machine (`theme/typography.test.ts` : le texte en 400, les titres en 600) ; à construire : le reste.
-- **G-42** — Machine, à construire.
+- **G-42** — Machine (`ui/MapSheets.test.ts` : les étiquettes de la carte) ; à construire : le reste.
 - **G-43** — Machine (`theme/typography.test.ts` : un titre n'a pas d'interlettrage) ; à construire : le reste.
-- **G-44** — Machine, à construire.
+- **G-44** — Machine (`ui/MapSheets.test.ts` : les étiquettes de la carte) ; à construire : le reste.
 - **G-45** — Machine, à construire.
 - **G-46** — Machine, à construire.
 - **G-47** — Machine, à construire.
