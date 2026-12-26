@@ -346,7 +346,8 @@ code neuf. Seule la question 5 reste ouverte : un son pour un ordre refusé (G-2
   (ADR 0197), juste au-dessus du bouton, à la place du curseur (lecture de Claude) ; de même dans le
   panneau des dons de l'alliance (choix de Claude, à confirmer, ADR 0203) ; le bouton de niveau le dit sur
   lui-même, l'explication longue juste dessous (ADR 0195) ; à l'envoi d'un groupe, juste au-dessus. À côté
-  d'un autre bouton, la raison reste dans la colonne du sien (choix de Claude, à confirmer, ADR 0220). — _Gardien._
+  d'un autre bouton, la raison reste dans la colonne du sien, sauf la ligne des sondes et le verdict du
+  groupe choisi (« Aucune cellule »), sur toute la largeur (choix de Claude, à confirmer, ADR 0220). — _Gardien._
 - **G-14 — Toujours un verbe sur un bouton de texte**, qui dit ce qui va se passer (« Naître »,
   « Ouvrir le coffre »). Jamais « OK », « Valider », « Cliquez ici ». Deux exceptions (propriétaire) :
   « C'est parti » (« Let's go ») à l'arrivée (`arrival.descend`, ADR 0159) ; « Tout », « 1/3 » et « Juste
