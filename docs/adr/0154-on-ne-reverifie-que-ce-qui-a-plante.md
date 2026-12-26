@@ -13,7 +13,7 @@ Fichiers de la barrière touchés :
 - `scripts/regles/gardien.cjs` : l'en-tête et les textes de la commande `depuis`, dont la revue ne
   se sert plus.
 
-Remplacé en partie par l'ADR 0206 (25/12/2026), à l'essai : un point avéré de rangement interne ne se
+Remplacé en partie par l'ADR 0206 (25/12/2026 ; gardé après l'essai, ADR 0213) : un point avéré de rangement interne ne se
 corrige plus avant la sortie (« Ce qui ne change pas », premier point).
 
 ## Contexte

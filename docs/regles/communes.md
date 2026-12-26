@@ -193,7 +193,7 @@ crochet, CI ou `pnpm gardien bon` rouges, panne en ligne), toute la revue est re
 (ADR 0154).
 
 Un point avéré de rangement interne n'empêche pas la sortie : il est noté dans une liste et corrigé
-plus tard, par lots (à l'essai, ADR 0206). Tout autre point avéré se corrige avant.
+plus tard, par lots (ADR 0206, 0213). Tout autre point avéré se corrige avant.
 
 Ce qui ne change que des documents depuis le dernier commit relu part sans verdict (ADR 0127) :
 des fichiers sous `docs/`, hors de `docs/regles`, `docs/adr` et `docs/identite`, et qui ne
