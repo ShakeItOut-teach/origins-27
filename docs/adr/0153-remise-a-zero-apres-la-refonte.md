@@ -222,7 +222,7 @@ le donne de toute façon. Les fichiers SQL du brouillon n'ont ni déclencheur ni
   - `noter_attaque` prend `places` et `vitrines`, puis `attaques`, puis `saisons` par le
     contrôle de clé ;
   - `transferer` et `reprendre_partie` prennent `auth.users`, puis `etats_joueur`, puis `ordres`, `places`,
-    `fins_de_saison` et `planches`, puis `codes_ami` (ADR 0209) ;
+    `fins_de_saison`, `planches`, `marques_adresse` et `sanctions`, puis `codes_ami` (ADR 0209) ;
   - `enregistrer_coffres_ami` prend `etats_joueur`, puis `codes_ami` (ADR 0205) ;
   - la première écriture d'une partie (`enregistrer` insère dans `etats_joueur`, puis sa clé
     vers `saisons`, déjà verrouillée par le bloc, la fait attendre) peut se bloquer avec le bloc,
