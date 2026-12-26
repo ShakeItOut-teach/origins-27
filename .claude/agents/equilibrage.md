@@ -52,7 +52,9 @@ décrit, et ajoute à ton compte rendu la section « Ce que j'ai essayé de cass
 
 ## Déploiement
 
-Tu peux déployer sans demander d'accord, une fois toutes les vérifications passées.
+Tu peux déployer sans demander d'accord tant que le jeu a peu de joueurs
+(règle « Mettre en ligne » du `CLAUDE.md` racine, ADR 0206), une fois toutes les vérifications
+passées et le verdict BON À SORTIR inscrit à la clôture de la revue `/revue`.
 Un changement de chiffres en pleine saison s'applique sans jamais retirer au joueur
 ce qu'il a déjà acquis.
 
