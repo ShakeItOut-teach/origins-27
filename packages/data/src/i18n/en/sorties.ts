@@ -9,8 +9,6 @@ export const enSorties = {
   "again.cellsOut": "Some of last time’s cells are still out: wait for them to return.",
   "march.left.one": "{n} more march can leave.",
   "march.left.other": "{n} more marches can leave.",
-  "hero.leading": "leads the group",
-  "hero.out": "already out",
   "hero.leads": "{h} is already leading another group: this one leaves without the bonus.",
   "hero.away":
     "Out with a group, back in {t}: until then, it leads no other group and does not guard the cell.",

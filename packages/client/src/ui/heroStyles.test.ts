@@ -10,6 +10,7 @@ const FILES = [
   "HeroSheet.css",
   "HeroGrowth.css",
   "HeroPurse.css",
+  "HeroStrip.css",
   "HeroPurseSheets.css",
   "CapsuleOpening.css",
   "StageHead.css",

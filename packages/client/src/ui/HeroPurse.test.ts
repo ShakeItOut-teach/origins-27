@@ -36,6 +36,7 @@ const team = (state: PlayerState): string =>
     createElement(HeroTeam, {
       ...{ state, lang: "fr", help: null },
       ...{ onOpenHero: nothing, onCollection: nothing, onChests: nothing },
+      onOrder: () => true,
     }),
   );
 

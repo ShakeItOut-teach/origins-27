@@ -22,7 +22,7 @@ interface Props {
 export function CutTargetSheet({ state, lang, target, onClose, onOrder }: Props) {
   const leave = (order: Order): boolean => {
     const sent = onOrder(order);
-    if (sent) onClose();
+    if (sent && order.type !== "assignHero") onClose();
     return sent;
   };
   switch (target.kind) {

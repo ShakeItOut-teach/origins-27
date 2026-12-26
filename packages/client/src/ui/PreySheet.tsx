@@ -4,6 +4,7 @@ import { TROOP_IDS } from "@o27/data";
 import type { Order, PreyKind, TroopId } from "@o27/data";
 import { preyBlocked } from "../game/blocked";
 import { FIGHT_SIGNS, sendLegend } from "../game/forecastLegend";
+import { stripLegend } from "../game/heroStrip";
 import { preyTarget } from "../game/partyMemory";
 import { notEnoughText } from "../game/sendText";
 import { counterOf, huntFight } from "../game/targetForecast";
@@ -71,7 +72,10 @@ export function PreySheet(props: Props) {
           <TripFacts {...{ state, lang }} durationMs={offer.durationMs} energy={offer.energy} />
         </>
       }
-      entries={() => sendLegend(lang, state.tier, shown, signs)}
+      entries={() => [
+        ...sendLegend(lang, state.tier, shown, signs),
+        ...(choosing ? stripLegend(lang, state, "offense") : []),
+      ]}
       quick={choosing && <PartyShortcuts {...{ lang, pick, why }} just />}
       dock={
         mine !== null ? (
@@ -92,7 +96,7 @@ export function PreySheet(props: Props) {
     >
       {choosing && (
         <div>
-          <PartyLeader {...{ state, lang }} />
+          <PartyLeader {...{ state, lang, onOrder }} />
           <PartyRows {...{ state, lang, pick, counter }} />
         </div>
       )}

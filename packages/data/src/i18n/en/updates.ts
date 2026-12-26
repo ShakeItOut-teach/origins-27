@@ -42,6 +42,8 @@ export const enUpdates = {
     "The golden dot sits on the button to tap, and goes out when nothing is left to take.",
   "update.heroPurse":
     "Under your resources, the amber and the hero stars you can add; if none, the closest hero. Their strength now shows a decimal.",
+  "update.heroStrip":
+    "Tap a hero while sending your daughter cells: it leads. Its strength is written below, the strongest first. The same row sits under each place, at your heroes’ home.",
   "update.huntHero": "A hunt’s report shows the hero that led it.",
   "update.oceanAbove":
     "The ocean is seen from above: each rival and each deposit is at its true place. Tap a free spot to move there.",

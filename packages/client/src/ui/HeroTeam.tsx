@@ -1,7 +1,7 @@
 import type { PlayerState } from "@o27/core";
 import type { ReactNode } from "react";
 import { HERO_SLOTS } from "@o27/data";
-import type { HeroId, HeroSlot, TextKey } from "@o27/data";
+import type { HeroId, HeroSlot, Order, TextKey } from "@o27/data";
 import {
   collectionFact,
   houseBonusFact,
@@ -11,6 +11,7 @@ import {
 } from "../game/heroFacts";
 import { amberFact } from "../game/heroPurse";
 import { awayFact } from "../game/heroAway";
+import { stripShown } from "../game/heroStrip";
 import { collectionCount, hasHeroFor, heroName } from "../game/heroView";
 import { fillText, translate } from "../game/text";
 import type { Lang } from "../game/text";
@@ -19,6 +20,7 @@ import { isVisible } from "../game/unlock";
 import { FactView } from "./FactView";
 import { GoMark } from "./GoMark";
 import { HeroPlate, HeroStars } from "./HeroPlate";
+import { HeroStrip } from "./HeroStrip";
 import { StarDot } from "./StarDot";
 
 interface Props {
@@ -27,6 +29,7 @@ interface Props {
   readonly onOpenHero: (hero: HeroId) => void;
   readonly onCollection: () => void;
   readonly onChests: () => void;
+  readonly onOrder: (order: Order) => boolean;
   /** Le « ? » de la légende, au bout de la ligne sous l'équipe : il ne prend pas de rangée à lui. */
   readonly help: ReactNode;
   /** La légende ouverte, juste sous ce « ? ». */
@@ -38,14 +41,7 @@ interface Props {
  * ou la place libre et le bouton qui la remplit. Des icônes et des chiffres (G-60) ; la place
  * libre dit sa phrase aux lecteurs d'écran, et son bouton le chemin (G-38).
  */
-function Place({
-  state,
-  lang,
-  onOpenHero,
-  onCollection,
-  onChests,
-  slot,
-}: Props & { slot: HeroSlot }) {
+function Place({ state, lang, onOpenHero, onChests, slot }: Props & { slot: HeroSlot }) {
   const t = (key: TextKey): string => translate(lang, key);
   const hero = state.heroes[slot];
   const owned = hero === null ? undefined : state.heroes.owned[hero];
@@ -59,18 +55,18 @@ function Place({
         data-testid={`hero-place-${slot}`}
       >
         <FactView fact={slotFact(lang, slot)} />
-        <span className="hero-place-free" aria-hidden="true" />
-        <button
-          type="button"
-          className="button button-quiet"
-          onClick={fits ? onCollection : onChests}
-        >
-          {t(fits ? "hero.choose" : "hero.toChests")}
-        </button>
+        <span className="hero-place-free" aria-hidden="true">
+          {fits && t("hero.free")}
+        </span>
+        {!fits && (
+          <button type="button" className="button button-quiet" onClick={onChests}>
+            {t("hero.toChests")}
+          </button>
+        )}
       </div>
     );
   }
-  const bonus = placeBonusFact(lang, state, slot);
+  const bonus = stripShown(state, slot) ? null : placeBonusFact(lang, state, slot);
   const house = houseBonusFact(lang, state, slot);
   const away = awayFact(lang, state, hero);
   return (
@@ -97,6 +93,18 @@ function Place({
   );
 }
 
+function Column(props: Props & { slot: HeroSlot }) {
+  const { state, lang, slot, onOrder } = props;
+  return (
+    <div className="hero-column">
+      <Place {...props} />
+      {stripShown(state, slot) && (
+        <HeroStrip {...{ state, lang, slot, onOrder }} gesture="heroPlaced" />
+      )}
+    </div>
+  );
+}
+
 export function HeroTeam(props: Props) {
   const { state, lang } = props;
   const count = collectionCount(state.heroes);
@@ -108,7 +116,7 @@ export function HeroTeam(props: Props) {
     <section className="hero-team" data-testid="hero-team">
       <div className="hero-places">
         {HERO_SLOTS.map((slot) => (
-          <Place key={slot} {...props} slot={slot} />
+          <Column key={slot} {...props} slot={slot} />
         ))}
       </div>
       <div className="hero-team-line">

@@ -599,7 +599,6 @@
       "packages/client/src/ui/HeroSheet.tsx": 7,
       "packages/client/src/ui/HeroSheetBody.tsx": 3,
       "packages/client/src/ui/HeroTasks.tsx": 10,
-      "packages/client/src/ui/HeroTeam.test.ts": 1,
       "packages/client/src/ui/HeroTeam.tsx": 7,
       "packages/client/src/ui/IconLegend.tsx": 5,
       "packages/client/src/ui/icons.tsx": 3,

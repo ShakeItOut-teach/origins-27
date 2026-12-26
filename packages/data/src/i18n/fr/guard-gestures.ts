@@ -184,6 +184,8 @@ export const frGuardGestures = {
   "gesture.mapPickCell": "Carte\u00A0: une case touchée sur l’eau",
   "gesture.heroSheet": "Héros\u00a0: une fiche ouverte",
   "gesture.heroPurse": "Héros\u00a0: l’ambre et les étoiles ouvertes, sous les ressources",
+  "gesture.heroPicked": "Héros\u00a0: choisi dans l’envoi d’une armée",
+  "gesture.heroPlaced": "Héros\u00a0: choisi sous sa place",
   "gesture.heroCapsule": "Héros\u00a0: une capsule ouverte",
   "gesture.heroChain": "Héros\u00a0: capsules ouvertes à la suite",
   "gesture.heroPartySkip": "Héros\u00a0: une fête passée d’un toucher",

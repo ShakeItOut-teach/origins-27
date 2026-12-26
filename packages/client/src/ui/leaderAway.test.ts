@@ -16,7 +16,7 @@ const back = (state: PlayerState): string =>
   formatDuration((sortieAt(state, "hunt", at(PREYS, 0))?.returnsAt ?? 0) - state.now, "fr");
 
 const leader = (state: PlayerState): string =>
-  renderToStaticMarkup(createElement(PartyLeader, { state, lang: "fr" }));
+  renderToStaticMarkup(createElement(PartyLeader, { state, lang: "fr", onOrder: () => true }));
 
 function team(state: PlayerState): string {
   return renderToStaticMarkup(
@@ -26,6 +26,7 @@ function team(state: PlayerState): string {
       onOpenHero: nothing,
       onCollection: nothing,
       onChests: nothing,
+      onOrder: () => true,
       help: null,
     }),
   );
@@ -49,17 +50,20 @@ describe("un héros n'est que dans une sortie à la fois (ADR 0161)", () => {
     expect(isHeroAway(out, LEADER)).toBe(true);
     const text = fillText(translate("fr", "hero.leads"), { h: heroName("fr", LEADER) });
     expect(leader(out)).toContain(text);
-    expect(translate("fr", "hero.out")).toBe("déjà en route");
-    expect(leader(out)).toContain(translate("fr", "hero.out"));
-    expect(leader(out)).not.toContain(translate("fr", "hero.leading"));
-    expect(leader(troopPlayer())).toContain(translate("fr", "hero.leading"));
+    expect(leader(out)).toContain(back(out));
+    expect(leader(out)).toMatch(/aria-pressed="false"[^>]*disabled=""/);
+    expect(leader(troopPlayer())).toMatch(/aria-pressed="true"/);
+    expect(leader(troopPlayer())).not.toContain(text);
     expect(leader(troopPlayer())).not.toContain('data-testid="leader-away"');
     expect(leader(sent(troopPlayer(), trip(0)))).not.toContain('data-testid="leader-away"');
   });
 
-  it("sans héros offensif, aucune ligne ne l'annonce", () => {
+  it("sans héros offensif, la rangée attend un choix ; sans aucun héros, pas de rangée", () => {
     const base = troopPlayer();
-    expect(leader({ ...base, heroes: { ...base.heroes, offense: null } })).toBe("");
+    const free = leader({ ...base, heroes: { ...base.heroes, offense: null } });
+    expect(free).toContain(`data-testid="strip-offense-${LEADER}"`);
+    expect(free).not.toContain('aria-pressed="true"');
+    expect(leader({ ...base, heroes: { ...base.heroes, owned: {}, offense: null } })).toBe("");
   });
 
   it("l'équipe et sa fiche disent qu'il est en route, et quand il rentre", () => {

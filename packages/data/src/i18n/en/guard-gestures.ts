@@ -186,6 +186,8 @@ export const enGuardGestures = {
   "gesture.mapPickCell": "Map: a spot tapped on the water",
   "gesture.heroSheet": "Heroes: a hero page opened",
   "gesture.heroPurse": "Heroes: the amber and the stars opened, under the resources",
+  "gesture.heroPicked": "Heroes: picked while sending an army",
+  "gesture.heroPlaced": "Heroes: picked under its place",
   "gesture.heroCapsule": "Heroes: a capsule opened",
   "gesture.heroChain": "Heroes: capsules opened in a row",
   "gesture.heroPartySkip": "Heroes: a celebration skipped by a touch",

@@ -41,34 +41,16 @@
 
 .party-leader {
   display: grid;
-  grid-template-columns: 40px 1fr auto;
-  align-items: center;
+  grid-template-columns: 40px minmax(0, 1fr);
   gap: var(--space-2);
-  min-height: 44px;
-  margin: 0;
-  font-size: var(--font-size-3);
+  margin-right: calc(-1 * var(--space-5));
+  padding-bottom: var(--space-2);
 }
 
-.party-leader img {
-  width: 36px;
-  height: 36px;
-}
-
-.party-leader strong {
-  font-weight: 600;
-}
-
-.party-leader span {
+.party-leader > .line-icon {
+  justify-self: center;
+  margin-top: 18px;
   color: var(--text-soft);
-}
-
-.party-leader[data-away] img {
-  opacity: 0.45;
-}
-
-.party-leader[data-away] strong {
-  color: var(--text-soft);
-  font-weight: 400;
 }
 
 .party-counter {
@@ -80,6 +62,10 @@
 @container send (max-width: 360px) {
   .party-quick {
     padding-inline: var(--space-4);
+  }
+
+  .party-leader {
+    margin-right: calc(-1 * var(--space-4));
   }
 
   .party-shortcuts .line-icon,

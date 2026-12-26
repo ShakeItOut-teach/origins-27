@@ -1,5 +1,5 @@
 import { HEROES } from "@o27/data";
-import { drawQuests } from "@o27/core";
+import { drawQuests, partyOf, visiblePrey } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { describe, expect, it } from "vitest";
 import { createMemoryRepository } from "./memory";
@@ -80,6 +80,32 @@ describe("les ordres des héros passent par le serveur (ADR 0135)", () => {
       outcome: { ok: true },
     });
     expect((await heroes(deps))[slot]).toBe(hero);
+  });
+
+  it("choisi au moment d'envoyer : il mène ce départ, sa garde reste vide, et le suivant part sans héros (ADR 0208)", async () => {
+    const [first, second] = visiblePrey(27, 4).map((prey) => prey.id);
+    const deps = await stored((state) => ({
+      ...state,
+      ...{ tier: 9, slot: 4, energy: 10, troops: partyOf({ hunter: 80 }) },
+      heroes: {
+        ...state.heroes,
+        owned: { "heros-limule": own, "heros-tiktaalik": own },
+        ...{ offense: "heros-limule", defense: "heros-tiktaalik" },
+      },
+    }));
+    const party = partyOf({ hunter: 20 });
+    const send = (n: number, order: object) => handleOrder(deps, ALICE, { orderId: id(n), order });
+    const accepted = { status: "done", outcome: { ok: true } };
+    const pick = { type: "assignHero", slot: "offense", hero: "heros-tiktaalik" };
+    expect(await send(1, pick)).toMatchObject(accepted);
+    expect(await send(2, { type: "sendHunt", prey: first, party })).toMatchObject(accepted);
+    expect(await send(3, { type: "sendHunt", prey: second, party })).toMatchObject(accepted);
+    const seen = await handleState(deps, ALICE);
+    if (seen.status !== "done") throw new Error("état attendu");
+    expect(seen.state.heroes).toMatchObject({ offense: "heros-tiktaalik", defense: null });
+    expect(seen.state.sorties.map((sortie) => ("leader" in sortie ? sortie.leader : null))).toEqual(
+      ["heros-tiktaalik", null],
+    );
   });
 
   it("étoiler et dévorer sont refusés avant le palier 4, acceptés ensuite ; le refus se rejoue", async () => {
