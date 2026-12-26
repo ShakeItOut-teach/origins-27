@@ -263,7 +263,13 @@ export const GESTURES = [
 export type Gesture = (typeof GESTURES)[number];
 export const SORTIE_GESTURES = ["sortieOne", "sortieTwo", "sortieThree"] as const;
 export type SortieGesture = (typeof SORTIE_GESTURES)[number];
-export const DONATION_GESTURES = ["donationOne", "donationMany", "donationsGiven"] as const;
+export const DONATION_GESTURES = [
+  "donationOne",
+  "donationMany",
+  "donationsGiven",
+  "givenToDonations",
+  "givenToHelping",
+] as const;
 export type DonationGesture = (typeof DONATION_GESTURES)[number];
 export const SPLICING_GESTURES = [
   "spliceNext",

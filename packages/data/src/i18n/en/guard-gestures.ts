@@ -124,6 +124,8 @@ export const enGuardGestures = {
   "gesture.donationOne": "Alliance: one donation at a time",
   "gesture.donationMany": "Alliance: several donations at once",
   "gesture.donationsGiven": "Alliance: donations given, in all",
+  "gesture.givenToDonations": "Alliance: donations given to Generous giving",
+  "gesture.givenToHelping": "Alliance: donations given to Lively help",
   "gesture.spliceNext": "Transformation: single-level batches",
   "gesture.spliceFar": "Transformation: batches of several levels at once",
   "gesture.spliceCells": "Transformation: cells sent, in all",

@@ -169,6 +169,23 @@ describe("donner plusieurs fois, par le serveur (ADR 0203)", () => {
     ]);
   });
 
+  it("compte à part les dons à Dons généreux et à Entraide vive (C-17)", async () => {
+    const { t, donate } = served();
+    await donate(1, { tech: "donations" });
+    await donate(2, { tech: "donations", count: 4 });
+    await donate(3, { tech: "helping" });
+    await donate(4, { tech: "helping", count: 3 });
+    await donate(5, { tech: "membrane", count: 2 });
+    await t.settle();
+    expect(t.db.argsOf("noter_gestes")).toEqual([
+      counted({ donationOne: 1, donationsGiven: 1, givenToDonations: 1 }),
+      counted({ donationMany: 1, donationsGiven: 4, givenToDonations: 4 }),
+      counted({ donationOne: 1, donationsGiven: 1, givenToHelping: 1 }),
+      counted({ donationMany: 1, donationsGiven: 3, givenToHelping: 3 }),
+      counted({ donationMany: 1, donationsGiven: 2 }),
+    ]);
+  });
+
   it("le plus grand lot d'un jour tient dans la borne de l'ordre et dans celle du compte", () => {
     const born = createPlayer(7, START, AT, { worldSeed: 27, slot: 3 });
     const landed: PlayerState = { ...born, tier: 9, apex: { endsAt: AT - DAY_MS, place: 3 } };

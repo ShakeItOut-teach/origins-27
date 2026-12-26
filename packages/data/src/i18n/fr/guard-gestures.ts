@@ -122,6 +122,8 @@ export const frGuardGestures = {
   "gesture.donationOne": "Alliance\u00A0: un don à la fois",
   "gesture.donationMany": "Alliance\u00A0: plusieurs dons d’un coup",
   "gesture.donationsGiven": "Alliance\u00A0: dons donnés, en tout",
+  "gesture.givenToDonations": "Alliance\u00A0: dons donnés à Dons généreux",
+  "gesture.givenToHelping": "Alliance\u00A0: dons donnés à Entraide vive",
   "gesture.spliceNext": "Transformation\u00A0: lots d’un seul niveau",
   "gesture.spliceFar": "Transformation\u00A0: lots de plusieurs niveaux d’un coup",
   "gesture.spliceCells": "Transformation\u00A0: cellules envoyées, en tout",

@@ -78,7 +78,8 @@ Le serveur fait foi. Il reçoit des ordres, appelle `core`, écrit en base.
 - `acceptedOrder.ts` : l'ordre d'un corps, seulement s'il est accepté et pas rejoué ; lu par `sortieMeasure.ts`,
   `donationMeasure.ts`, `splicingMeasure.ts` et `friendChests.ts`.
 - `donationMeasure.ts` : la mesure des dons (règle C-17, ADR 0203) — à chaque `donate` accepté, un don seul ou un lot,
-  et combien de dons (`noter_gestes`, noms `DONATION_GESTURES` que le client ne peut pas envoyer).
+  combien de dons, et combien à `donations` ou à `helping`, sous un nom à part (`noter_gestes`, noms `DONATION_GESTURES`
+  que le client ne peut pas envoyer).
 - `splicingMeasure.ts` : la mesure du Spliceosome (règle C-17, ADR 0197) — à chaque `transformTroop`
   accepté, un lot d'un niveau ou de plusieurs, et ses cellules (`noter_gestes`, noms `SPLICING_GESTURES`
   que le client ne peut pas envoyer, 1000 cellules comptées par lot au plus).

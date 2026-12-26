@@ -107,9 +107,10 @@ bâtiment ; les deux partent en ligne ensemble, et c'est leur somme qu'il faut r
 
 ## Mesure (C-17)
 
-`donationOne`, `donationMany` et `donationsGiven` (ADR 0203) comptent les dons à ces deux recherches comme aux neuf autres. Le
-total des dons par jour dira si « Dons généreux » sert. Rien ne dit à quelle recherche va un don : aucune des onze n'est
-suivie seule, et une mesure pour deux d'entre elles ne se comparerait à rien. **Choix de Claude, à confirmer.**
+`donationOne`, `donationMany` et `donationsGiven` (ADR 0203) comptent les dons à ces deux recherches comme aux neuf autres.
+En plus, `givenToDonations` compte les dons donnés à « Dons généreux », et `givenToHelping` ceux donnés à « Entraide vive », par
+jour et par palier, à chaque ordre accepté. Rapportés à `donationsGiven`, ils disent si les joueurs les choisissent. Les neuf
+autres ne sont pas suivies une par une.
 
 ## Écarté
 
