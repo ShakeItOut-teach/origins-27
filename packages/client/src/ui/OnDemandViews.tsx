@@ -12,6 +12,7 @@ import type { PartGap } from "../game/lazyPart";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import type { FeedbackPanel as FeedbackPanelNow } from "./FeedbackPanel";
+import type { FriendRaidedSheet as FriendRaidedNow } from "./FriendRaidedSheet";
 import type { GazetteSheet as GazetteSheetNow } from "./GazetteSheet";
 import type { GenesOpenSheet as GenesOpenNow } from "./GenesOpenSheet";
 import type { HelpSheet as HelpSheetNow } from "./HelpSheet";
@@ -24,6 +25,7 @@ import type { LexiconSheet as LexiconNow } from "./LexiconSheet";
 import type { LinkArrivalSheet as LinkArrivalNow } from "./LinkArrivalSheet";
 import type { MapView as MapViewNow } from "./MapView";
 import { OnDemand } from "./OnDemand";
+import type { PlayerSheet as PlayerSheetNow } from "./PlayerSheet";
 import type { RankingSheet as RankingSheetNow } from "./RankingSheet";
 import type { ResearchView as ResearchViewNow } from "./ResearchView";
 import type { RivalsView as RivalsViewNow } from "./RivalsView";
@@ -57,6 +59,9 @@ const eventsSheet = createPart(() => import("./EventsSheet").then((module) => mo
 const feedbackPanel = createPart(() =>
   import("./FeedbackPanel").then((module) => module.FeedbackPanel),
 );
+const friendRaided = createPart(() =>
+  import("./FriendRaidedSheet").then((module) => module.FriendRaidedSheet),
+);
 const gazetteSheet = createPart(() =>
   import("./GazetteSheet").then((module) => module.GazetteSheet),
 );
@@ -80,6 +85,7 @@ const linkArrival = createPart(() =>
   import("./LinkArrivalSheet").then((module) => module.LinkArrivalSheet),
 );
 const mapView = createPart(() => import("./MapView").then((module) => module.MapView));
+const playerSheet = createPart(() => import("./PlayerSheet").then((module) => module.PlayerSheet));
 const rankingSheet = createPart(() =>
   import("./RankingSheet").then((module) => module.RankingSheet),
 );
@@ -189,6 +195,16 @@ export function ResearchView(props: ComponentProps<typeof ResearchViewNow>) {
 /** Les rivaux : ils n'existent qu'à partir de leur palier. */
 export function RivalsView(props: ComponentProps<typeof RivalsViewNow>) {
   return <OnDemand part={rivalsView} props={props} />;
+}
+
+export function FriendRaidedSheet(
+  props: ComponentProps<typeof FriendRaidedNow> & { readonly onMissed: () => void },
+) {
+  return <OnDemand part={friendRaided} props={props} sheet onDismiss={props.onMissed} />;
+}
+
+export function PlayerSheet(props: ComponentProps<typeof PlayerSheetNow>) {
+  return <OnDemand part={playerSheet} props={props} sheet onDismiss={props.onClose} />;
 }
 
 export function RankingSheet(props: ComponentProps<typeof RankingSheetNow>) {

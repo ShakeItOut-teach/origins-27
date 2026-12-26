@@ -12,6 +12,7 @@ import { browserSide, moveAgain, settleAddress } from "./addressBoot";
 import { bringsCode, createApi, isLinkReturn } from "./game/api";
 import type { ApiDeps } from "./game/api";
 import { SERVER } from "./game/config";
+import { Raiding } from "./game/raiding";
 import { countGesturesOn, noteGesture } from "./game/gestures";
 import { isNotifyOpen, openedFromNotification } from "./game/notify";
 import { followVisibility } from "./game/pageVisibility";
@@ -244,6 +245,7 @@ function Root() {
     document.documentElement.lang = lang;
   }, [lang]);
   const sanction = useSyncExternalStore(store.subscribe, store.getSanction);
+  const raiding = useSyncExternalStore(store.subscribe, store.getRaiding);
   const [addressView, setAddressView] = useState<AddressView | null>(addressBoot?.view ?? null);
   const addressSheet = addressView !== null && (
     <AddressMoveSheet
@@ -294,25 +296,27 @@ function Root() {
           />
         )}
         <SoundDirector store={store} device={device} />
-        <SeasonGate
-          store={store}
-          clock={clock}
-          account={api?.account ?? null}
-          community={api?.community ?? null}
-          installer={installer}
-          onAccountDeleted={() => {
-            // Le compte n'existe plus : l'appareil oublie la partie et repart de zéro.
-            window.localStorage.removeItem(SAVE_KEY);
-            forgetArrival(window.localStorage);
-            window.location.reload();
-          }}
-          lang={lang}
-          onSwitchLang={() => {
-            const next = lang === "fr" ? "en" : "fr";
-            saveLang(window.localStorage, next);
-            setLang(next);
-          }}
-        />
+        <Raiding.Provider value={raiding}>
+          <SeasonGate
+            store={store}
+            clock={clock}
+            account={api?.account ?? null}
+            community={api?.community ?? null}
+            installer={installer}
+            onAccountDeleted={() => {
+              // Le compte n'existe plus : l'appareil oublie la partie et repart de zéro.
+              window.localStorage.removeItem(SAVE_KEY);
+              forgetArrival(window.localStorage);
+              window.location.reload();
+            }}
+            lang={lang}
+            onSwitchLang={() => {
+              const next = lang === "fr" ? "en" : "fr";
+              saveLang(window.localStorage, next);
+              setLang(next);
+            }}
+          />
+        </Raiding.Provider>
       </OutdatedGate>
     </ErrorBoundary>
   );

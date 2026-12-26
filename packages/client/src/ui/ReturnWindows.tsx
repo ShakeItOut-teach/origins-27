@@ -1,10 +1,12 @@
 import type { PlayerState } from "@o27/core";
+import { useState } from "react";
 import { combatKey } from "../game/combatQueue";
 import { hasBattle } from "../game/reportText";
 import type { BattleReport } from "../game/reportText";
 import type { Lang } from "../game/text";
 import type { ReturnNews } from "../game/useReturnNews";
 import { CombatCard } from "./CombatCard";
+import { FriendRaidedSheet, PlayerSheet } from "./OnDemandViews";
 import { ReturnSummary } from "./ReturnSummary";
 
 interface Props {
@@ -17,7 +19,8 @@ interface Props {
 
 /** Ce qui s'ouvre de soi-même : la carte d'un combat, ou le bilan du retour. */
 export function ReturnWindows({ news, state, lang, onBattle }: Props) {
-  const card = news.card;
+  const [met, setMet] = useState<number | null>(null);
+  const { card, summary, raider } = news;
   if (card !== null) {
     return (
       <CombatCard
@@ -40,8 +43,35 @@ export function ReturnWindows({ news, state, lang, onBattle }: Props) {
       />
     );
   }
-  if (news.summary === null) return null;
+  if (summary !== null) {
+    return <ReturnSummary {...{ summary, lang }} tier={state.tier} onContinue={news.done} />;
+  }
+  const understood = (): void => {
+    news.raiderDone(true);
+  };
+  if (raider !== null) {
+    return (
+      <FriendRaidedSheet
+        key={raider.id}
+        {...{ lang, name: raider.name }}
+        onOpen={() => {
+          setMet(raider.slot);
+          understood();
+        }}
+        onClose={understood}
+        onMissed={() => {
+          news.raiderDone(false);
+        }}
+      />
+    );
+  }
+  if (met === null) return null;
   return (
-    <ReturnSummary summary={news.summary} tier={state.tier} lang={lang} onContinue={news.done} />
+    <PlayerSheet
+      {...{ state, lang, slot: met }}
+      onClose={() => {
+        setMet(null);
+      }}
+    />
   );
 }

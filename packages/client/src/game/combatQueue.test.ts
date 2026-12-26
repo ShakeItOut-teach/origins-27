@@ -87,10 +87,11 @@ describe("la file des cartes de combat", () => {
 });
 
 describe("ce qui s'ouvre, et dans quel ordre", () => {
-  it("d'abord les combats, puis le bilan, puis rien", () => {
-    expect(nextShowing(2, true)).toBe("card");
-    expect(nextShowing(0, true)).toBe("summary");
-    expect(nextShowing(0, false)).toBeNull();
+  it("d'abord les combats, puis le bilan, puis l'ami qui pille, puis rien", () => {
+    expect(nextShowing(2, true, true)).toBe("card");
+    expect(nextShowing(0, true, true)).toBe("summary");
+    expect(nextShowing(0, false, true)).toBe("raider");
+    expect(nextShowing(0, false, false)).toBeNull();
   });
 });
 

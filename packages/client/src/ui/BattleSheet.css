@@ -98,9 +98,13 @@
   padding-inline: 0;
 }
 
+.story-next .send-note,
 .story-refusal {
   flex-basis: 100%;
   margin: 0;
+}
+
+.story-refusal {
   color: var(--text-soft);
   font-size: var(--font-size-2);
 }

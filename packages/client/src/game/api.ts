@@ -4,6 +4,7 @@
  */
 import { deserializeState, readCrowd, withCrowd } from "@o27/core";
 import type { AbsenceSummary, PlayerState } from "@o27/core";
+import { FriendRaidsReadSchema } from "@o27/data";
 import type { Order, VisitInfo } from "@o27/data";
 import type { Account } from "./accountLinks";
 import { createCommunity } from "./community";
@@ -140,9 +141,28 @@ function readState(payload: unknown): PlayerState {
   return crowd === undefined ? state : withCrowd(state, readCrowd(crowd));
 }
 
+function readVisit(payload: unknown): Awaited<ReturnType<Remote["fetchState"]>> {
+  const state = readState(payload);
+  // Le résumé d'absence vient de notre serveur, déjà calculé par le moteur.
+  const { absence, friendRaids } = payload as { absence: AbsenceSummary; friendRaids?: unknown };
+  // La sanction pas encore vue (R-142d) : absente d'un serveur d'avant, ou de qui n'en a pas.
+  return {
+    state,
+    absence,
+    sanction: readSanctionNotice(payload),
+    friendRaids: FriendRaidsReadSchema.parse(friendRaids),
+  };
+}
+
 function refusedIn(payload: unknown): boolean {
   return isRecord(payload) && isRecord(payload.outcome) && payload.outcome.ok === false;
 }
+
+const tellRaiderSeen =
+  (call: GameCall) =>
+  (id: number): void => {
+    void call("amis", { compris: id }).catch(() => undefined);
+  };
 
 export function createApi(deps: ApiDeps): Api {
   const request = (
@@ -195,12 +215,7 @@ export function createApi(deps: ApiDeps): Api {
     });
     if (!response.ok) throw new Error(`état : ${String(response.status)}`);
     if (counted) gesturesSent(deps.storage, gestures);
-    const payload: unknown = await response.json();
-    const state = readState(payload);
-    // Le résumé d'absence vient de notre serveur, déjà calculé par le moteur.
-    const absence = (payload as { absence: AbsenceSummary }).absence;
-    // La sanction pas encore vue (R-142d) : absente d'un serveur d'avant, ou de qui n'en a pas.
-    return { state, absence, sanction: readSanctionNotice(payload) };
+    return readVisit(await response.json());
   };
 
   const sendOrder: Remote["sendOrder"] = async (orderId: string, order: Order) => {
@@ -240,5 +255,7 @@ export function createApi(deps: ApiDeps): Api {
   const community = createCommunity(call, keeper.forget);
 
   const sanctionSeen = (id: number): Promise<boolean> => sendSanctionSeen(call, id);
-  return { fetchState, sendOrder, account, community, session: keeper.status, link, sanctionSeen };
+  const { status: session } = keeper;
+  const raiderSeen = tellRaiderSeen(call);
+  return { fetchState, sendOrder, raiderSeen, account, community, session, link, sanctionSeen };
 }

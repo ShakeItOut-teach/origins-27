@@ -82,6 +82,8 @@ describe("le premier chargement (F-15)", () => {
     "client/src/ui/PlayerSheet.tsx",
     "client/src/ui/PlayerFace.tsx",
     "client/src/game/playerFacts.ts",
+    "client/src/ui/FriendRaidedSheet.tsx",
+    "client/src/ui/RaiderWarning.tsx",
     "client/src/ui/AccountLink.tsx",
     "client/src/ui/SettingsEntries.tsx",
     "client/src/ui/SoundPanel.tsx",

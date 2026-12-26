@@ -38,6 +38,7 @@ import { useReveal } from "../game/useReveal";
 import { LineIcon } from "./LineIcon";
 import { MarchNow } from "./MarchNow";
 import { PartyLeader, PartyRows, PartyShortcuts } from "./PartyPicker";
+import { RaiderWarning } from "./RaiderWarning";
 import { RelationMark } from "./RelationMark";
 import { RivalReport } from "./RivalReport";
 import { SendDock } from "./SendDock";
@@ -120,7 +121,7 @@ export function RivalSheet({ state, rival, lang, onClose, onOrder }: Props) {
       onClose={onClose}
     >
       <RivalWarnings
-        {...{ state, lang, choosing, failed }}
+        {...{ state, lang, rival, choosing, failed }}
         weakened={offer.weakened && !spying.ally}
       />
       <RivalReport facts={report} level={spying.level}>
@@ -213,6 +214,7 @@ function RivalTag({ state, lang, rival }: Known) {
 function RivalWarnings(props: {
   readonly state: PlayerState;
   readonly lang: Lang;
+  readonly rival: Rival;
   readonly choosing: boolean;
   readonly failed: boolean;
   readonly weakened: boolean;
@@ -225,6 +227,7 @@ function RivalWarnings(props: {
   ];
   return (
     <>
+      {props.choosing && <RaiderWarning {...{ lang, tier: state.tier, rival: props.rival.id }} />}
       {props.failed && (
         <p className="send-note is-warning" ref={said} data-testid="rival-spy-failed">
           {translate(lang, "spy.failed")}

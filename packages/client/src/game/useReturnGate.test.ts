@@ -36,10 +36,12 @@ describe("la carte d'un combat et le bilan attendent un écran libre (G-18)", ()
         boosts: 0,
         more: false,
         summary: null,
+        raider: null,
         cardShown: () => false,
         next: nothing,
         detail: nothing,
         done: nothing,
+        raiderDone: nothing,
         open,
       };
       const gate = mountLive<number>((now) => {

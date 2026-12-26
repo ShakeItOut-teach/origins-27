@@ -1,0 +1,135 @@
+import { createPlayer, summarizeAbsence } from "@o27/core";
+import type { FriendRaidsRead } from "@o27/data";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { createApi } from "./api";
+import { answersIn } from "./liveHooks.fixture";
+import { NO_VISIT, heardVisit, raiderClosed } from "./returnNews";
+import type { Visits } from "./returnNews";
+import { createStore } from "./store";
+import type { Remote } from "./store";
+import { stopWhenTooOld } from "./tooOld";
+
+const START = 1_000_000;
+const state = createPlayer(5, START, START);
+const absence = summarizeAbsence(state, state);
+const ala = { id: 4, name: "Ala", slot: 7 };
+const bo = { id: 9, name: null, slot: 8 };
+const both: FriendRaidsRead = { raiding: [12], raidedBy: [ala, bo] };
+
+function shelf(initial: Record<string, string> = {}) {
+  const items = new Map(Object.entries(initial));
+  return {
+    getItem: (key: string) => items.get(key) ?? null,
+    setItem: (key: string, value: string) => {
+      items.set(key, value);
+    },
+    removeItem: (key: string) => {
+      items.delete(key);
+    },
+  };
+}
+
+describe("les pillages entre amis, joints à la visite (R-142g, C-16)", () => {
+  const visit = (known: Visits, friendRaids: FriendRaidsRead | undefined, tell: boolean): Visits =>
+    heardVisit(known, { state, absence, ...(friendRaids && { friendRaids }) }, tell);
+
+  it("les places suivent chaque visite ; la fenêtre, seulement une visite qui raconte", () => {
+    const followed = visit(NO_VISIT, both, false);
+    expect(followed).toMatchObject({ raiding: [12], raiders: [] });
+    const told = visit(followed, both, true);
+    expect(told).toMatchObject({ raiding: [12], raiders: [ala, bo] });
+    expect(visit(told, undefined, false)).toMatchObject({ raiding: [], raiders: [ala, bo] });
+    expect(visit(told, undefined, true)).toMatchObject({ raiding: [], raiders: [] });
+  });
+
+  it("une fenêtre fermée ne revient qu'à la visite suivante, si le serveur la renvoie", () => {
+    const closed = raiderClosed(visit(NO_VISIT, both, true), 4);
+    expect(closed.raiders).toEqual([bo]);
+    expect(visit(closed, both, false).raiders).toEqual([bo]);
+    expect(visit(closed, { raiding: [], raidedBy: [bo] }, true).raiders).toEqual([bo]);
+    expect(visit(closed, both, true).raiders).toEqual([ala, bo]);
+  });
+});
+
+describe("l'appel au serveur", () => {
+  const api = (answer: (path: string) => Response | Error) => {
+    const calls: { readonly path: string; readonly body: unknown }[] = [];
+    const fetchLike = ((input: string, init: RequestInit) => {
+      const path = input.replace("https://serveur.test/functions/v1/jeu/", "");
+      calls.push({ path, body: JSON.parse(init.body as string) });
+      const reply = answer(path);
+      return reply instanceof Error ? Promise.reject(reply) : Promise.resolve(reply);
+    }) as typeof fetch;
+    const made = createApi({
+      ...{ url: "https://serveur.test", key: "k", fetch: fetchLike, now: () => START },
+      storage: shelf({ "o27.session.v1": JSON.stringify({ access: "A", refresh: "R" }) }),
+    });
+    return { api: made, calls };
+  };
+
+  it("la visite apporte les pillages ; rien d'un serveur d'avant, ni d'une réponse abîmée", async () => {
+    let more: object = { friendRaids: both };
+    const t = api(() => new Response(JSON.stringify({ state, absence, ...more })));
+    expect((await t.api.fetchState()).friendRaids).toEqual(both);
+    for (more of [{}, { friendRaids: null }, { friendRaids: "x" }, { friendRaids: { raiding: 3 } }])
+      expect((await t.api.fetchState()).friendRaids).toEqual({ raiding: [], raidedBy: [] });
+  });
+
+  it("fermer la fenêtre envoie { compris } à /amis ; une panne n'arrête rien (F-05)", async () => {
+    for (const answer of [
+      new Response("{}"),
+      new Response("", { status: 500 }),
+      new Error("réseau"),
+    ]) {
+      const t = api(() => answer);
+      stopWhenTooOld(t.api).remote.raiderSeen?.(4);
+      await answersIn();
+      expect(t.calls).toEqual([{ path: "amis", body: { compris: 4 } }]);
+    }
+  });
+});
+
+describe("ce que l'écran en lit", () => {
+  let stop = (): void => undefined;
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["setInterval", "clearInterval", "Date"], now: START });
+  });
+  afterEach(() => {
+    stop();
+    vi.useRealTimers();
+  });
+
+  it("un ami après l'autre ; ce que le serveur renvoie revient à la visite suivante", async () => {
+    const heard: number[] = [];
+    let sent: FriendRaidsRead = both;
+    const remote: Remote = {
+      fetchState: () => Promise.resolve({ state, absence, friendRaids: sent }),
+      sendOrder: () => Promise.reject(new Error("aucun ordre attendu")),
+      raiderSeen: (id) => {
+        heard.push(id);
+      },
+    };
+    const deps = { clock: () => Date.now(), storage: shelf(), newSeed: () => 1 };
+    const store = createStore({ ...deps, remote });
+    expect([store.getRaider(), store.getRaiding()]).toEqual([null, []]);
+    stop = store.start();
+    await answersIn();
+    expect([store.getRaider(), store.getRaiding()]).toEqual([ala, [12]]);
+    store.closeRaider(4, true);
+    expect(store.getRaider()).toEqual(bo);
+    store.closeRaider(9, false);
+    expect(store.getRaider()).toBeNull();
+    expect(heard).toEqual([4]);
+    sent = { raiding: [], raidedBy: [bo] };
+    store.back();
+    await answersIn();
+    expect([store.getRaider(), store.getRaiding()]).toEqual([bo, []]);
+  });
+
+  it("sans serveur, il n'y a jamais rien", () => {
+    const store = createStore({ clock: () => START, storage: shelf(), newSeed: () => 1 });
+    stop = store.start();
+    store.closeRaider(4, true);
+    expect([store.getRaider(), store.getRaiding()]).toEqual([null, []]);
+  });
+});

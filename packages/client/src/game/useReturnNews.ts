@@ -4,6 +4,7 @@
  * s'ouvre par-dessus autre chose : ni sur une fiche, une fenêtre ou un voile, ni pendant un tuto.
  */
 import type { AbsenceSummary, GameEvent, PlayerState, Report } from "@o27/core";
+import type { RaidingFriendRead } from "@o27/data";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import {
   NO_COMBATS,
@@ -18,6 +19,7 @@ import type { CombatReport, ReturnShowing } from "./combatQueue";
 import { noteGesture } from "./gestures";
 import { panelOpen } from "./screenBusy";
 import type { GameStore } from "./store";
+import { isVisible } from "./unlock";
 
 export interface ReturnNews {
   /** Une carte ou le bilan attend : aucun tuto ne commence, « Aller plus loin » patiente. */
@@ -32,6 +34,7 @@ export interface ReturnNews {
   readonly more: boolean;
   /** Le bilan à l'écran. */
   readonly summary: AbsenceSummary | null;
+  readonly raider: RaidingFriendRead | null;
   /** Ce rapport a été montré sur une carte : pour la rubrique Rapports, il est lu. */
   readonly cardShown: (report: Report) => boolean;
   readonly next: () => void;
@@ -39,6 +42,7 @@ export interface ReturnNews {
   readonly detail: () => void;
   /** « Continuer » sous le bilan. */
   readonly done: () => void;
+  readonly raiderDone: (understood: boolean) => void;
   /** L'écran est libre : la première carte, ou le bilan, s'ouvre. */
   readonly open: () => void;
 }
@@ -96,6 +100,8 @@ export function useReturnNews(store: GameStore, state: PlayerState): ReturnNews 
   const freshSince = useSyncExternalStore(store.subscribe, store.getFreshSince);
   const firstVisit = useSyncExternalStore(store.subscribe, store.awaitsFirstVisit);
   const absence = useSyncExternalStore(store.subscribe, store.getAbsence);
+  const sent = useSyncExternalStore(store.subscribe, store.getRaider);
+  const raider = isVisible("friends", state.tier) ? sent : null;
   const [queue, setQueue] = useState(NO_COMBATS);
   const [showing, setShowing] = useState<ReturnShowing>(null);
   const foeBoosts = useFoeBoosts(store);
@@ -109,22 +115,26 @@ export function useReturnNews(store: GameStore, state: PlayerState): ReturnNews 
   const summary = showing === "summary" ? absence : null;
   const boosts = card?.kind === "raid" ? shownBoosts(foeBoosts.get(card.at) ?? 0, state.tier) : 0;
   const seen = useShownCount(card, boosts, summary);
+  const raided = showing === "raider" ? raider : null;
+  const after = (cards: number): ReturnShowing =>
+    nextShowing(cards, absence !== null, raider !== null);
   // Avant la première visite, ou un combat neuf pas encore enfilé : on ne sait pas encore ce qui
   // s'ouvrira, aucun tuto ne doit le devancer. Une première visite ratée ne retient plus rien :
   // aucun combat n'est neuf, le reste du jeu passe.
   const unsure = firstVisit || enqueueCombats(queue, reports, freshSince) !== queue;
   return {
-    pending: unsure || waiting > 0 || absence !== null,
+    pending: unsure || after(waiting) !== null,
     settled: !unsure,
-    shown: card !== null || summary !== null,
+    shown: card !== null || summary !== null || raided !== null,
     card,
     boosts,
-    more: nextShowing(waiting - 1, absence !== null) !== null,
+    more: after(waiting - 1) !== null,
     summary,
+    raider: raided,
     cardShown: (report) => seen.has(combatKey(report)),
     next() {
       setQueue(dropCombat);
-      setShowing(nextShowing(waiting - 1, absence !== null));
+      setShowing(after(waiting - 1));
     },
     detail() {
       noteGesture("combatDetail");
@@ -135,8 +145,12 @@ export function useReturnNews(store: GameStore, state: PlayerState): ReturnNews 
       store.dismissAbsence();
       setShowing(null);
     },
+    raiderDone(understood) {
+      if (raider !== null) store.closeRaider(raider.id, understood);
+      setShowing(null);
+    },
     open() {
-      setShowing(nextShowing(waiting, absence !== null));
+      setShowing(after(waiting));
     },
   };
 }

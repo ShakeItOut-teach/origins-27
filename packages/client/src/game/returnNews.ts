@@ -11,19 +11,35 @@
  */
 import { stampPresence, summarizeAbsence, worthTelling } from "@o27/core";
 import type { AbsenceNews, AbsenceSummary, PlayerState, Step, TroopTally } from "@o27/core";
-import type { OrganelleId, ResourceId, SanctionNoticeRead, TroopId } from "@o27/data";
+import type {
+  FriendRaidsRead,
+  OrganelleId,
+  RaidingFriendRead,
+  ResourceId,
+  SanctionNoticeRead,
+  TroopId,
+} from "@o27/data";
 import { ORGANELLE_IDS, TROOP_IDS } from "@o27/data";
 
 export interface Visits {
   readonly absence: AbsenceSummary | null;
   readonly sanction: SanctionNoticeRead | null;
+  readonly raiding: readonly number[];
+  readonly raiders: readonly RaidingFriendRead[];
   /** `null` tant que la première visite n'a pas répondu : aucun combat n'est neuf. */
   readonly freshSince: number | null;
   /** Une visite a échoué avant toute réponse (hors ligne, panne). */
   readonly missed: boolean;
 }
 
-export const NO_VISIT: Visits = { absence: null, sanction: null, freshSince: null, missed: false };
+export const NO_VISIT: Visits = {
+  absence: null,
+  sanction: null,
+  raiding: [],
+  raiders: [],
+  freshSince: null,
+  missed: false,
+};
 
 /** Vrai tant que la première visite n'a ni répondu ni échoué : on ne sait pas encore quoi ouvrir. */
 export function awaitsFirstVisit(visits: Visits): boolean {
@@ -146,6 +162,7 @@ export function heardVisit(
     readonly state: PlayerState;
     readonly absence: AbsenceNews;
     readonly sanction?: SanctionNoticeRead | null;
+    readonly friendRaids?: FriendRaidsRead;
   },
   tell: boolean,
 ): Visits {
@@ -154,6 +171,8 @@ export function heardVisit(
     ...visits,
     absence: tell ? told(visits, summary) : visits.absence,
     sanction: reply.sanction ?? null,
+    raiding: reply.friendRaids?.raiding ?? [],
+    raiders: tell ? (reply.friendRaids?.raidedBy ?? []) : visits.raiders,
     freshSince: freshFrom(visits, summary.since),
   };
 }
@@ -174,4 +193,8 @@ export function localVisit(visits: Visits, before: PlayerState, step: Step): [Vi
 /** Le bilan a été vu : il s'efface. */
 export function absenceSeen(visits: Visits): Visits {
   return { ...visits, absence: null };
+}
+
+export function raiderClosed(visits: Visits, id: number): Visits {
+  return { ...visits, raiders: visits.raiders.filter((friend) => friend.id !== id) };
 }

@@ -62,11 +62,12 @@ export function dropCombat(queue: CombatQueue): CombatQueue {
 }
 
 /** Ce qui s'ouvre, quand l'écran est libre : d'abord les combats, puis le bilan du retour. */
-export type ReturnShowing = "card" | "summary" | null;
+export type ReturnShowing = "card" | "summary" | "raider" | null;
 
-export function nextShowing(waiting: number, absence: boolean): ReturnShowing {
+export function nextShowing(waiting: number, absence: boolean, raided: boolean): ReturnShowing {
   if (waiting > 0) return "card";
-  return absence ? "summary" : null;
+  if (absence) return "summary";
+  return raided ? "raider" : null;
 }
 
 /** Une ligne du butin d'une carte : pris au rival (en plus), ou pillé chez le joueur (en moins). */

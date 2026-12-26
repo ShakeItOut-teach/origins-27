@@ -7,6 +7,7 @@ import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { EnergyIcon } from "./icons";
 import { LineIcon } from "./LineIcon";
+import { RaiderWarning } from "./RaiderWarning";
 
 export interface StoryActions {
   readonly onOrder?: ((order: Order) => boolean) | undefined;
@@ -33,6 +34,9 @@ export function StoryNext({ state, lang, report, onClose, ...actions }: Props) {
         <p className="story-refusal" data-testid="journal-again-refusal">
           {againRefusal(state, report, again.refusal, lang)}
         </p>
+      )}
+      {again?.order?.type === "sendRaid" && (
+        <RaiderWarning {...{ lang, tier: state.tier, rival: again.order.rival }} />
       )}
       {again !== null && again.order !== null && onOrder !== undefined && (
         <button

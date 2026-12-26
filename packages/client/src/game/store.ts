@@ -17,7 +17,7 @@ import {
   sortiesOf,
 } from "@o27/core";
 import type { AbsenceNews, AbsenceSummary, GameEvent, OrderResult, PlayerState } from "@o27/core";
-import type { Order, SanctionNoticeRead } from "@o27/data";
+import type { FriendRaidsRead, Order, RaidingFriendRead, SanctionNoticeRead } from "@o27/data";
 import { createOrderQueue } from "./orderQueue";
 import type { OrderQueue, OrderReply } from "./orderQueue";
 import {
@@ -26,6 +26,7 @@ import {
   awaitsFirstVisit,
   heardVisit,
   localVisit,
+  raiderClosed,
   visitMissed,
 } from "./returnNews";
 import type { Visits } from "./returnNews";
@@ -72,6 +73,9 @@ export interface GameStore {
   readonly isReady: () => boolean;
   /** La sanction que le joueur n'a pas encore vue, jointe à la dernière visite (R-142d). */
   readonly getSanction: () => SanctionNoticeRead | null;
+  readonly getRaiding: () => readonly number[];
+  readonly getRaider: () => RaidingFriendRead | null;
+  readonly closeRaider: (id: number, understood: boolean) => void;
 }
 
 export type SendOrder = (order: Order, onlyIfPreviousAccepted?: boolean) => OrderResult;
@@ -84,8 +88,10 @@ export interface Remote {
     readonly absence: AbsenceNews;
     /** Absente d'un site d'essai sans serveur. */
     readonly sanction?: SanctionNoticeRead | null;
+    readonly friendRaids?: FriendRaidsRead;
   }>;
   readonly sendOrder: (orderId: string, order: Order) => Promise<OrderReply>;
+  readonly raiderSeen?: (id: number) => void;
 }
 
 export interface StoreDeps {
@@ -111,18 +117,38 @@ function loadSaved(deps: StoreDeps): PlayerState | null {
 
 /** Ce que l'écran lit des visites, et le bilan vu qui s'efface. */
 function visitReaders(
-  read: () => Visits,
-  seen: () => void,
+  heard: { visits: Visits },
+  remote: Remote | undefined,
+  notify: () => void,
 ): Pick<
   GameStore,
-  "getAbsence" | "getSanction" | "getFreshSince" | "awaitsFirstVisit" | "dismissAbsence"
+  | "getAbsence"
+  | "getSanction"
+  | "getRaiding"
+  | "getRaider"
+  | "closeRaider"
+  | "getFreshSince"
+  | "awaitsFirstVisit"
+  | "dismissAbsence"
 > {
+  const write = (visits: Visits): void => {
+    heard.visits = visits;
+    notify();
+  };
   return {
-    getAbsence: () => read().absence,
-    getSanction: () => read().sanction,
-    getFreshSince: () => read().freshSince,
-    awaitsFirstVisit: () => awaitsFirstVisit(read()),
-    dismissAbsence: seen,
+    getAbsence: () => heard.visits.absence,
+    getSanction: () => heard.visits.sanction,
+    getFreshSince: () => heard.visits.freshSince,
+    awaitsFirstVisit: () => awaitsFirstVisit(heard.visits),
+    dismissAbsence() {
+      write(absenceSeen(heard.visits));
+    },
+    getRaiding: () => heard.visits.raiding,
+    getRaider: () => heard.visits.raiders[0] ?? null,
+    closeRaider(id, understood) {
+      write(raiderClosed(heard.visits, id));
+      if (understood) remote?.raiderSeen?.(id);
+    },
   };
 }
 
@@ -187,7 +213,7 @@ export function createStore(deps: StoreDeps): GameStore {
   let ready = remote === undefined || saved !== null;
   let lastSave = 0;
   let started = false;
-  let visits: Visits = NO_VISIT;
+  const heard = { visits: NO_VISIT };
   /** La page est cachée : un départ que le réseau n'a pas porté se redit. */
   let away = false;
   /** Écart entre l'horloge du serveur et celle de l'appareil. */
@@ -250,12 +276,12 @@ export function createStore(deps: StoreDeps): GameStore {
     remote.fetchState().then(
       (reply) => {
         if (kind === "tell") follow.answered();
-        visits = heardVisit(visits, reply, kind === "tell");
+        heard.visits = heardVisit(heard.visits, reply, kind === "tell");
         adopt(reply.state);
         notify();
       },
       () => {
-        visits = visitMissed(visits);
+        heard.visits = visitMissed(heard.visits);
         notify();
         retryTimer = setTimeout(visit, RETRY_MS, kind, true);
       },
@@ -264,13 +290,7 @@ export function createStore(deps: StoreDeps): GameStore {
 
   return {
     getState: () => state,
-    ...visitReaders(
-      () => visits,
-      () => {
-        visits = absenceSeen(visits);
-        notify();
-      },
-    ),
+    ...visitReaders(heard, remote, notify),
     isReady: () => ready,
     ...hearing(listeners, eventListeners, orders),
     send(order, onlyIfPreviousAccepted) {
@@ -295,8 +315,8 @@ export function createStore(deps: StoreDeps): GameStore {
       if (!started) return;
       visit("tell");
       if (remote !== undefined) return;
-      const [heard, step] = localVisit(visits, state, advance(state, now()));
-      visits = heard;
+      const [visits, step] = localVisit(heard.visits, state, advance(state, now()));
+      heard.visits = visits;
       commit(step.state, step.events, true);
     },
     start() {
@@ -308,7 +328,7 @@ export function createStore(deps: StoreDeps): GameStore {
         if (!started) {
           started = true;
           // Avec un serveur, c'est lui qui raconte l'absence.
-          if (remote === undefined) [visits, step] = localVisit(visits, before, step);
+          if (remote === undefined) [heard.visits, step] = localVisit(heard.visits, before, step);
         }
         commit(step.state, step.events, step.events.length > 0);
         const at = now();
