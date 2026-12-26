@@ -271,6 +271,26 @@ describe("avec le serveur : la page cachée, puis revenue", () => {
       stop();
     });
 
+    it("une présence gardée dans le futur : le repère part de l'heure du serveur, et le combat suivant a sa carte", async () => {
+      const ahead = left + 24 * HOUR;
+      const server = fakeServer();
+      vi.setSystemTime(left + 2 * HOUR);
+      const store = unread(server, stampPresence(createPlayer(99, 0, ahead), ahead));
+      const stop = store.start();
+      await vi.advanceTimersByTimeAsync(10);
+      expect(store.getFreshSince()).toBe(left + 2 * HOUR);
+      expect(cards(store)).toBe(0);
+
+      store.leave();
+      await vi.advanceTimersByTimeAsync(HOUR);
+      server.attack();
+      store.back();
+      await vi.advanceTimersByTimeAsync(10);
+      expect(store.getFreshSince()).toBe(left + 2 * HOUR);
+      expect(cards(store)).toBe(1);
+      stop();
+    });
+
     it("sans partie gardée, aucun ancien combat ne s'ouvre", async () => {
       const server = fakeServer();
       server.attack();

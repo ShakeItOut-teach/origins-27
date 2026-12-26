@@ -191,7 +191,10 @@ export function heardVisit(
     ...heardRaids(visits, reply.friendRaids, tell, closed),
   };
   if (reply.absence === null)
-    return { ...heard, freshSince: visits.freshSince ?? visits.seenAt ?? reply.state.now };
+    return {
+      ...heard,
+      freshSince: visits.freshSince ?? Math.min(visits.seenAt ?? reply.state.now, reply.state.now),
+    };
   const summary = completeAbsence(reply.absence, reply.state.now);
   return {
     ...heard,
