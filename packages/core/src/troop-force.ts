@@ -46,6 +46,27 @@ export function aliveParty(state: PlayerState): Party {
   return alive;
 }
 
+export type CellsMissing = "none" | "away" | "locked" | "both";
+
+export function cellsMissing(state: PlayerState, asked: Party): CellsMissing {
+  const away = awayParty(state);
+  let waits = false;
+  let out = false;
+  let held = false;
+  for (const id of TROOP_IDS) {
+    const lack = asked[id] - state.troops[id];
+    if (lack <= 0) continue;
+    const locked = lockedIn(state, id);
+    if (lack > locked + away[id]) return "none";
+    waits = true;
+    out ||= lack > locked;
+    held ||= lack > away[id];
+  }
+  if (!waits) return "none";
+  if (out && held) return "both";
+  return held ? "locked" : "away";
+}
+
 export function troopForce(state: PlayerState): TroopForce {
   const alive = aliveParty(state);
   return {

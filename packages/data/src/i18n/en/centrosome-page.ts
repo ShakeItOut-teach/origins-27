@@ -46,6 +46,7 @@ export const enCentrosomePage: Readonly<Record<CentrosomeTextKey, string>> = {
   "splice.full": "Queue full: {n} batches waiting. Undo the last one, or wait.",
   "splice.locked": "All are already transforming.",
   "splice.away": "All are on their way.",
+  "splice.both": "All are on their way or transforming.",
   "splice.none": "None at home.",
   "splice.seeQueue": "See the queue",
   "splice.toNursery": "Grow some",

@@ -44,6 +44,7 @@ export const frCentrosomePage = {
   "splice.full": "File pleine\u00A0: {n} lots attendent. Annulez le dernier, ou attendez.",
   "splice.locked": "Toutes se transforment déjà.",
   "splice.away": "Toutes sont en route.",
+  "splice.both": "Toutes sont en route ou se transforment.",
   "splice.none": "Aucune à la maison.",
   "splice.seeQueue": "Voir la file",
   "splice.toNursery": "En faire naître",

@@ -93,8 +93,8 @@ export { rankAcquired, rankNeeds, rankResearchOffer } from "./troop-ranks";
 export type { RankResearchOffer } from "./troop-ranks";
 export { closedRanks } from "./closed-ranks";
 export type { ClosedRank } from "./closed-ranks";
-export { aliveParty, groupLeft, troopForce } from "./troop-force";
-export type { TroopForce } from "./troop-force";
+export { aliveParty, cellsMissing, groupLeft, troopForce } from "./troop-force";
+export type { CellsMissing, TroopForce } from "./troop-force";
 export {
   combatLossPercent,
   lossesFor,

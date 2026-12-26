@@ -1,4 +1,4 @@
-import { applyOrder, partyOf, spliceNext } from "@o27/core";
+import { applyOrder, spliceNext } from "@o27/core";
 import { BALANCE, TROOP_IDS } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { roleOf } from "./army";
@@ -19,7 +19,7 @@ import {
   spliceRefusalKind,
   spliceView,
 } from "./splice";
-import { ordered, splicer, transform } from "./splice.fixture";
+import { escorting, ordered, splicer, transform } from "./splice.fixture";
 import { LAST_SPLICE_KEY, readLastSplice, saveLastSplice } from "./spliceMemory";
 import { undoOrder } from "./undo";
 
@@ -121,11 +121,12 @@ describe("le refus dit pourquoi", () => {
     );
     expect(why(splicer({}))).toBe("none");
     expect(why(ordered(splicer({ hunter: 5 }), [transform("hunter", "toxic", 5)]))).toBe("locked");
-    const escort = {
-      ...{ attack: "1", slot: 9, startedAt: 0, arrivesAt: 1, returnsAt: null, held: false },
-      ...{ party: partyOf({ hunter: 5 }), losses: partyOf({}) },
-    };
-    expect(why(splicer({}, { escort }))).toBe("away");
+    expect(why(splicer({}, escorting(5)))).toBe("away");
+  });
+
+  it("une partie enfermée, le reste en route", () => {
+    const state = ordered(splicer({ hunter: 2 }), [transform("hunter", "toxic", 2)]);
+    expect(why({ ...state, ...escorting(300) })).toBe("both");
   });
 
   it("la file pleine", () => {

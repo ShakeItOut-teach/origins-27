@@ -1,13 +1,15 @@
 import {
   aliveParty,
+  cellsMissing,
   lockedIn,
   maxSpliced,
+  partyOf,
   spliceNext,
   spliceOffer,
   spliceSchedule,
   spliceTop,
 } from "@o27/core";
-import type { PlayerState } from "@o27/core";
+import type { CellsMissing, PlayerState } from "@o27/core";
 import { TRAIN_COUNT_MAX, TROOP_IDS } from "@o27/data";
 import type { Order, TroopId } from "@o27/data";
 import { ARMY_ROLES, rankOf, roleOf, strongestFirst } from "./army";
@@ -78,7 +80,7 @@ export function spliceCount(state: PlayerState, splice: Splice, asked: Asked): n
   return withinRange(asked.count, { min: 1, max: Math.max(1, max) });
 }
 
-export type SpliceRefusalKind = "busy" | "price" | "locked" | "away" | "none";
+export type SpliceRefusalKind = "busy" | "price" | CellsMissing;
 
 export function spliceRefusalKind(
   state: PlayerState,
@@ -89,8 +91,7 @@ export function spliceRefusalKind(
   if (refusal === null) return null;
   if (refusal === "insufficient") return "price";
   if (refusal === "busy") return "busy";
-  if (lockedIn(state, troop) > 0) return "locked";
-  return aliveParty(state)[troop] > 0 ? "away" : "none";
+  return cellsMissing(state, partyOf({ [troop]: aliveParty(state)[troop] }));
 }
 
 export interface SpliceView {

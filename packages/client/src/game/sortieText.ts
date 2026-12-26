@@ -1,4 +1,4 @@
-import { aliveParty, groupsOut, partySize, sortieRefusal } from "@o27/core";
+import { aliveParty, cellsMissing, groupsOut, partySize, sortieRefusal } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { fillText, formatDuration, translate } from "./text";
 import type { Lang } from "./text";
@@ -31,16 +31,22 @@ export function cellsBlocked(state: PlayerState, lang: Lang): string | null {
   if (partySize(aliveParty(state)) === 0)
     return tutorialText(translate(lang, "state.noTroops"), (key) => translate(lang, key));
   const { escort, now, splicing } = state;
-  if (splicing !== null)
+  const missing = cellsMissing(state, aliveParty(state));
+  const ready = splicing?.nextAt ?? Infinity;
+  if (missing === "locked")
     return fillText(translate(lang, "state.allSplicing"), {
       o: translate(lang, "organelle.spliceosome.name"),
-      t: backIn(splicing.nextAt, now, lang),
+      t: backIn(ready, now, lang),
     });
   const groups = groupsOut(state).map((group) => group.returnsAt);
   const alive = escort !== null && partySize(escort.party) > partySize(escort.losses);
   const first = Math.min(
     ...[...groups, (alive ? escort.returnsAt : null) ?? Infinity].filter((at) => at > now),
   );
+  if (missing === "both") {
+    const t = backIn(Math.min(first, ready), now, lang);
+    return fillText(translate(lang, "state.outOrSplicing"), { t });
+  }
   if (first < Infinity) {
     return fillText(translate(lang, "state.allOut"), { t: backIn(first, now, lang) });
   }

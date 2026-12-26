@@ -12,6 +12,10 @@ export const enSorties = {
   "state.allSplicing":
     "Your daughter cells are transforming in the {o}: the first is ready in {t}.",
   "again.cellsSplicing": "Some of last time’s cells are transforming: wait until it is done.",
+  "state.outOrSplicing":
+    "Your daughter cells are out or transforming: the first ones are free in {t}.",
+  "again.cellsBoth":
+    "Some of last time’s cells are out, others are transforming: wait for them all.",
   "march.left.one": "{n} more march can leave.",
   "march.left.other": "{n} more marches can leave.",
   "hero.leading": "leads the group",

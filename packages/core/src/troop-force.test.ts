@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import {
   MICRO,
   applyOrder,
+  cellsMissing,
   createPlayer,
   groupLeft,
   partyDefense,
@@ -122,5 +123,36 @@ describe("la force de toutes les cellules filles (troopForce, ADR 0131)", () => 
   it("sans cellule fille : rien, et aucune force", () => {
     const empty = { ...home(), troops: partyOf() };
     expect(troopForce(empty)).toEqual({ count: 0, attack: 0, defense: 0 });
+  });
+});
+
+describe("ce qui retient des cellules demandées", () => {
+  const price = { sugar: 1, bricks: 1, proteins: 1 };
+  const held = (home: number, locked: number, away: number): PlayerState => {
+    const lot = { troop: "hunter", into: "toxic", count: locked, remaining: locked } as const;
+    return {
+      ...createPlayer(7, T0, T0, { worldSeed: 27, slot: 4 }),
+      troops: partyOf({ hunter: home }),
+      splicing: locked === 0 ? null : { nextAt: T0 + 9, lots: [{ ...lot, at: T0, price }] },
+      sorties: away === 0 ? [] : [{ ...hunt, party: partyOf({ hunter: away }), outcome: null }],
+    };
+  };
+
+  it.each([
+    ["rien ne manque", held(100, 50, 50), 100, "none"],
+    ["il en faut plus qu'il n'en vit", held(10, 40, 40), 100, "none"],
+    ["celles en route suffisent", held(0, 0, 100), 100, "away"],
+    ["les enfermées seules suffisent", held(0, 100, 0), 100, "locked"],
+    ["il faut les deux", held(0, 50, 50), 100, "both"],
+    ["l'une ou l'autre suffit", held(0, 100, 100), 100, "away"],
+  ])("%s", (_, state, hunter, said) => {
+    expect(cellsMissing(state, partyOf({ hunter }))).toBe(said);
+  });
+
+  it("une troupe attend une transformation, l'autre un retour : les deux", () => {
+    const state = held(0, 50, 0);
+    const out = { ...hunt, party: partyOf({ swift: 5 }), outcome: null };
+    const asked = partyOf({ hunter: 50, swift: 5 });
+    expect(cellsMissing({ ...state, sorties: [out] }, asked)).toBe("both");
   });
 });

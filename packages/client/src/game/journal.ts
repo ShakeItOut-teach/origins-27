@@ -5,10 +5,9 @@
  * qui part.
  */
 import {
-  aliveParty,
-  lockedIn,
   applyOrder,
   battleAdvice,
+  cellsMissing,
   crowdStamp,
   heldAt,
   higherRivals,
@@ -17,9 +16,8 @@ import {
   totalPower,
   sortieTarget,
 } from "@o27/core";
-import type { OrderErrorCode, PlayerState, Report } from "@o27/core";
+import type { CellsMissing, OrderErrorCode, PlayerState, Report } from "@o27/core";
 import { foeTime } from "./reportText";
-import { TROOP_IDS } from "@o27/data";
 import type { Order, TextKey } from "@o27/data";
 import { preyTarget } from "./partyMemory";
 import { keptPer } from "./recheck";
@@ -195,22 +193,18 @@ export function againRefusal(
   const text = out ? sortieBlocked(state, report.who, lang) : null;
   if (text !== null) return text;
   const order = againOrder(report);
-  if (refusal === "noTroops" && cellsOut(state, order))
-    return translate(lang, lacksLocked(state, order) ? "again.cellsSplicing" : "again.cellsOut");
+  if (refusal === "noTroops" && order !== null && "party" in order)
+    return translate(lang, LACKING[cellsMissing(state, order.party)]);
   const beaten = refusal === "placeResting" && order !== null ? BEATEN[order.type] : undefined;
   return translate(lang, beaten ?? REFUSALS[refusal] ?? "again.other");
 }
 
-function cellsOut(state: PlayerState, order: Order | null): boolean {
-  if (order === null || !("party" in order)) return false;
-  const alive = aliveParty(state);
-  return TROOP_IDS.every((id) => alive[id] >= order.party[id]);
-}
-
-function lacksLocked(state: PlayerState, order: Order | null): boolean {
-  if (order === null || !("party" in order)) return false;
-  return TROOP_IDS.every((id) => state.troops[id] + lockedIn(state, id) >= order.party[id]);
-}
+const LACKING: Readonly<Record<CellsMissing, TextKey>> = {
+  none: "again.noTroops",
+  away: "again.cellsOut",
+  locked: "again.cellsSplicing",
+  both: "again.cellsBoth",
+};
 
 const BEATEN: Partial<Record<Order["type"], TextKey>> = {
   huntLeviathan: "event.leviathan.beaten",

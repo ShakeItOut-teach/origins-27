@@ -14,6 +14,10 @@ export const frSorties = {
   "state.allSplicing":
     "Vos cellules filles se transforment au {o}\u00A0: la première est prête dans {t}.",
   "again.cellsSplicing": "Des cellules de la dernière fois se transforment\u00A0: attendez la fin.",
+  "state.outOrSplicing":
+    "Vos cellules filles sont en route ou se transforment\u00A0: les premières sont libres dans {t}.",
+  "again.cellsBoth":
+    "Des cellules de la dernière fois sont en route, d’autres se transforment\u00A0: attendez-les toutes.",
   "march.left.one": "Encore {n} marche possible en même temps.",
   "march.left.other": "Encore {n} marches possibles en même temps.",
   "hero.leading": "mène le groupe",

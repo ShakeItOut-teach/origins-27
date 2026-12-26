@@ -26,6 +26,13 @@ export function ordered(state: PlayerState, orders: readonly Order[]): PlayerSta
   }, state);
 }
 
+export const escorting = (hunter: number): Partial<PlayerState> => ({
+  escort: {
+    ...{ attack: "1", slot: 9, startedAt: 0, arrivesAt: 1, returnsAt: null, held: false },
+    ...{ party: partyOf({ hunter }), losses: partyOf({}) },
+  },
+});
+
 export const transform = (troop: TroopId, into: TroopId, count: number): Order => ({
   type: "transformTroop",
   troop,

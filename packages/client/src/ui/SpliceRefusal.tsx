@@ -27,12 +27,14 @@ const SAID: Readonly<Record<Stuck, PageTextKey>> = {
   busy: "splice.full",
   locked: "splice.locked",
   away: "splice.away",
+  both: "splice.both",
   none: "splice.none",
 };
 
 const WAYS: Readonly<Record<Exclude<Stuck, "busy">, PageTextKey>> = {
   locked: "splice.seeQueue",
   away: "splice.toTrips",
+  both: "splice.toTrips",
   none: "splice.toNursery",
 };
 

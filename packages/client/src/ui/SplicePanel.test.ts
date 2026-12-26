@@ -5,7 +5,7 @@ import type { ComponentProps } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { LAST_BIRTH_KEY } from "../game/birthMemory";
-import { ordered, splicer, transform } from "../game/splice.fixture";
+import { escorting, ordered, splicer, transform } from "../game/splice.fixture";
 import { ArmyPicker } from "./ArmyPicker";
 import { CentrosomePanel } from "./CentrosomePanel";
 import { PartyRows } from "./PartyPicker";
@@ -110,6 +110,12 @@ describe("chaque refus montre un chemin", () => {
       ordered(splicer({ hunter: 4 }), [lot(4)]),
       "splice-why-locked",
       "splice-way-locked",
+    ],
+    [
+      "toutes en route ou enfermées",
+      { ...ordered(splicer({ hunter: 4 }), [lot(4)]), ...escorting(300) },
+      "splice-why-both",
+      "splice-way-both",
     ],
     ["la file pleine", ordered(splicer(), full), "splice-why-busy", "undo-splicing"],
   ])("%s", (_, state, why, way) => {
