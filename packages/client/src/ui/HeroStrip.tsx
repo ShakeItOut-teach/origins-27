@@ -47,7 +47,7 @@ function StripButton(props: {
         )}
       </span>
       <span className="hero-strip-value">
-        {one.moves && <LineIcon name="route" />}
+        {one.moves && <LineIcon name="route" size={20} />}
         {one.value}
       </span>
     </button>

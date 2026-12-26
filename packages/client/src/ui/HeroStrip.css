@@ -61,8 +61,7 @@
   background: var(--raised);
 }
 
-.hero-strip-badge .line-icon,
-.hero-strip-value .line-icon {
+.hero-strip-badge .line-icon {
   width: 14px;
   height: 14px;
 }

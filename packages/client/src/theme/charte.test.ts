@@ -89,6 +89,12 @@ describe("la charte dans le code du client (docs/identite/charte.md, partie 13)"
     expect(sheet("ui/HeroStrip.css")).not.toContain(".hero-medal {\n  width");
   });
 
+  it("G-05 : dans la rangée des héros, seule la marque dans son rond mesure 14 px", () => {
+    const small = [...sheet("ui/HeroStrip.css").matchAll(/([^{}]+)\{[^{}]*width: 14px;/g)];
+    expect(small.map(([, selector]) => selector?.trim())).toEqual([".hero-strip-badge .line-icon"]);
+    expect(sheet("ui/HeroStrip.tsx")).toContain('<LineIcon name="route" size={20} />');
+  });
+
   it("G-05 : la fiche d'un joueur et le classement ont les tailles écrites pour un portrait", () => {
     const sizes = ["ui/PlayerSheet.css", "ui/RankingSheet.css"].map(
       (path) => /-face \{\s*width: (\d+px);\s*height: \1;/.exec(sheet(path))?.[1],

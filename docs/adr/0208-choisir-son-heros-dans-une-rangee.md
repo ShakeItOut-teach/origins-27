@@ -65,7 +65,7 @@ nombre de départs, elles disent si le choix sert.
 
 - Les phrases « mène le groupe » et « déjà en route » disparaissent. « … mène déjà un autre groupe : celui-ci
   part sans son bonus. » reste dite aux lecteurs d'écran.
-- Charte complétée : la rangée des héros (partie 7), G-07 (celui qui tient la place), G-05 (le médaillon de 40 px dans l'envoi, la marque de
-  14 px dans son rond de 20).
+- Charte complétée : la rangée des héros (partie 7), G-07 (celui qui tient la place), G-05 (le médaillon de 40 px à l'envoi et au
+  Symbiosome, la marque de 14 px dans son rond de 20).
 - Rien de plus au premier chargement : la rangée vient avec les fiches d'envoi et le Symbiosome.
 - Essai rejouable : `node scripts/essais/heros-choix.cjs <adresse> <dossier> fr|en`.

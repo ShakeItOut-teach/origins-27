@@ -670,7 +670,8 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   dans ses fiches (ADR 0143, propriétaire, 21/12/2026, « 8. Ok », ADR 0152), une gravure prend
   42 px dans l'anneau de 52 px d'une cible de l'océan, 38 px dans celui de 48 px de la goutte, 36 px dans celui de 44 px d'un lieu ou d'une proie de l'océan (ADR 0169), 52 px dans une ligne du
   tableau et 132 px en tête de fiche ; les boutons de zoom gardent l'icône au trait de 24 px d'un
-  bouton icône. Dans une fiche d'envoi, 88 px en tête et 40 px pour les héros, leur marque de 14 px dans un rond de 20 (ADR 0208 ; dessins
+  bouton icône. Dans une fiche d'envoi, 88 px en tête. Dans la rangée des héros, à l'envoi et au Symbiosome,
+  40 px, leur marque de 14 px dans un rond de 20 (ADR 0208 ; dessins
   acceptés par le propriétaire le 23/12/2026, « Oui les dessins me conviennent, lance le chantier »,
   ADR 0174) ; 40 px en tête d'une fiche étroite. La photo de profil (ADR 0191) : 140 px en aperçu, 60 px dans une case, 40 px dans
   l'en-tête, 36 px dans un bouton de partie ; 40 px dans une ligne du classement, 140 px dans la fiche d'un
