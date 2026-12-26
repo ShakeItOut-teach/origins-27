@@ -83,7 +83,8 @@ Enfermer ses troupes les met à l'abri. C'est permis, et ça se paie :
 - Sa gravure (`organites/organite-spliceosome.webp`, 192 px, 14 Ko) remplace la provisoire : des lobes de protéines autour d'une
   ouverture, traversée par un brin qui ressort en boucle. Encre, hachures, pointillé et lavis rosé sont ceux des onze autres.
 - Le cercle de la cellule d'une saison fermée a une place de plus : il part plus près du bas et grandit d'un centième, pour qu'aucune
-  étiquette n'en touche une autre à 320 px.
+  étiquette de niveau ne touche un autre médaillon sur une planche de 320 px, soit un écran de 360 px. Sur un écran de 320 px, la planche
+  n'en fait que 284 : les médaillons de cet écran y passent de 48 à 40 px (`ClosedSeason.css`), sauf le Noyau. Ce sont des images.
 
 ## L'écran
 

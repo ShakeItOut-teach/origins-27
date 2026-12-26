@@ -90,6 +90,19 @@
   font-style: normal;
 }
 
+@media (max-width: 359px) {
+  .slot.is-still:not(.is-core) {
+    width: 40px;
+    height: 40px;
+    margin: -20px 0 0 -20px;
+  }
+
+  .slot.is-still:not(.is-core) .organelle-glyph {
+    width: 33px;
+    height: 33px;
+  }
+}
+
 @media (min-width: 900px) {
   .closing-list {
     grid-template-columns: repeat(3, 1fr);
