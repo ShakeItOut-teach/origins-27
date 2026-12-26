@@ -3,14 +3,17 @@ import type { PlayerState } from "@o27/core";
 import { HEROES } from "@o27/data";
 import type { HeroId } from "@o27/data";
 import { createElement } from "react";
+import type { ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import type { PartGap } from "../game/lazyPart";
 import { readSheet, ruleOf } from "../game/tokenSheet.fixture";
 import { HeroCollection } from "./HeroCollection";
 import { HeroPurse } from "./HeroPurse";
 import { HeroPurseSheets } from "./HeroPurseSheets";
 import { HeroStarUp } from "./HeroStarUp";
 import { HeroTeam } from "./HeroTeam";
+import { HeroPurse as PurseOnDemand } from "./OnDemandViews";
 import { ScreenLegend } from "./ScreenLegend";
 import { propsOf } from "./heldHooks.fixture";
 import { button, growing, grown, rich, spy } from "./heroGrowth.fixture";
@@ -75,6 +78,43 @@ describe("la languette sous les ressources (conseil 63)", () => {
     const zone = ruleOf(css, ".hero-purse-button::after");
     expect(zone).toContain("height: var(--touch)");
     expect(zone).toContain("z-index: -1");
+  });
+});
+
+describe("la languette qui ne vient pas (F-05)", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("la languette qui ne vient pas propose de réessayer, puis de recharger ; en erreur, elle ne pose pas l'écran de panne dans l'en-tête", () => {
+    const reload = vi.fn();
+    vi.stubGlobal("window", { location: { reload } });
+    const retry = vi.fn();
+    const part = PurseOnDemand({ state: READY, lang: "fr", onOpen: nothing });
+    const { still } = part.props as { readonly still: (gap: PartGap) => unknown };
+    const shown = (gap: PartGap) => {
+      const gapButton = still(gap) as ReactElement<{ children: string; onClick: () => void }>;
+      expect(gapButton.type).toBe("button");
+      return gapButton.props;
+    };
+    expect(still({ kind: "waiting" })).toBeNull();
+    const first = shown({ kind: "missing", tries: 1, retry });
+    expect(first.children).toBe("Réessayer");
+    first.onClick();
+    expect(retry).toHaveBeenCalledOnce();
+    for (const gap of [{ kind: "missing", tries: 2, retry }, { kind: "crashed" }] as const) {
+      const last = shown(gap);
+      expect(last.children).toBe("Recharger");
+      last.onClick();
+    }
+    expect(reload).toHaveBeenCalledTimes(2);
+    expect(retry).toHaveBeenCalledOnce();
+  });
+
+  it("son bouton se touche au doigt dans l'en-tête, et ses règles viennent sans son morceau", () => {
+    const rule = ruleOf(readSheet("../ui/OnDemand.css"), ".hero-purse-gap");
+    expect(rule).toContain("position: absolute");
+    expect(rule).toContain("pointer-events: auto");
   });
 });
 

@@ -47,7 +47,9 @@ avec sept conseils numérotés. Sa réponse : « Oui aux conseils 62 a 68 ». Ce
    tablette. À partir de 1100 px, la même devient une pastille au bout de la rangée : elle occupe une
    largeur nulle dans la rangée, les autres pastilles ne bougent pas d'un pixel.
 5. **Elle n'existe qu'au palier des étoiles** (`heroGrowth`), et seulement s'il y a de l'ambre ou une
-   étoile à gagner. Tant que son code n'est pas arrivé, sa place reste vide, sans message.
+   étoile à gagner. Tant que son code n'est pas arrivé, sa place reste vide, sans message. S'il ne vient
+   pas, un petit bouton « Réessayer » prend sa place, puis « Recharger » après deux échecs ; si son affichage
+   s'arrête, « Recharger » tout de suite, jamais le grand écran de panne dans l'en-tête (F-05).
 6. **Essences réunies, ambre trop courte** : c'est l'ambre qui s'écrit « 64/120 », et le médaillon reste
    seul. On voit ce qui manque, jamais « 10/10 » sans rien pouvoir faire.
    Choix de Claude, à confirmer.

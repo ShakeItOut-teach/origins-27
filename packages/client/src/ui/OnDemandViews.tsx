@@ -1,4 +1,4 @@
-import type { ComponentProps } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import type { AddressMoveSheet as AddressMoveNow } from "./AddressMoveSheet";
 import type { AllianceSheet as AllianceSheetNow } from "./AllianceSheet";
 import type { ApexAnnounceSheet as ApexAnnounceNow } from "./ApexAnnounceSheet";
@@ -7,7 +7,10 @@ import type { ApexSheet as ApexSheetNow, MuseumSheet as MuseumSheetNow } from ".
 import type { CellCanvas as CellCanvasNow } from "../cell/CellCanvas";
 import type { CheatPanel as CheatPanelNow } from "./CheatPanel";
 import type { EventsSheet as EventsSheetNow } from "./EventsSheet";
-import { createPart } from "../game/lazyPart";
+import { createPart, failedAction } from "../game/lazyPart";
+import type { PartGap } from "../game/lazyPart";
+import { translate } from "../game/text";
+import type { Lang } from "../game/text";
 import type { FeedbackPanel as FeedbackPanelNow } from "./FeedbackPanel";
 import type { GazetteSheet as GazetteSheetNow } from "./GazetteSheet";
 import type { GenesOpenSheet as GenesOpenNow } from "./GenesOpenSheet";
@@ -211,8 +214,26 @@ export function TournamentSection(props: ComponentProps<typeof TournamentSection
   return <OnDemand part={tournamentSection} props={props} />;
 }
 
+function noTongue(gap: PartGap, lang: Lang): ReactNode {
+  if (gap.kind === "waiting") return null;
+  const retry = gap.kind === "missing" && failedAction(gap.tries) === "retry" ? gap.retry : null;
+  return (
+    <button
+      type="button"
+      className="button button-small hero-purse-gap"
+      data-testid="hero-purse-gap"
+      onClick={() => {
+        if (retry === null) window.location.reload();
+        else retry();
+      }}
+    >
+      {translate(lang, retry === null ? "action.reload" : "action.retry")}
+    </button>
+  );
+}
+
 export function HeroPurse(props: ComponentProps<typeof HeroPurseNow>) {
-  return <OnDemand part={heroPurse} props={props} still={() => null} />;
+  return <OnDemand part={heroPurse} props={props} still={(gap) => noTongue(gap, props.lang)} />;
 }
 
 export function HeroPurseSheets(props: ComponentProps<typeof HeroPurseSheetsNow>) {
