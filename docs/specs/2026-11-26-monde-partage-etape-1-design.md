@@ -84,5 +84,7 @@ simulé partout où l'océan est compté. Un badge dit qu'il est humain. Aucun c
   une information. En faire un ressort (une famille rare mieux récompensée, par exemple) est une
   décision d'équilibrage à prendre quand il y aura des chiffres.
 - **Mesures pour le gardien** : espèces humaines de la saison et des dernières 24 h, puissance
-  moyenne et maximale, familles, total pris dans les gisements, et **les ordres refusés par
-  motif** sur sept jours (`usage_refus`), dont `human` : les tentatives d'attaquer un joueur.
+  moyenne et maximale, familles, total pris dans les gisements, et **les refus par
+  motif** sur sept jours (`usage_refus`) : les ordres refusés, dont `human`, les tentatives
+  d'attaquer un joueur, et les joueurs arrêtés pour trop de demandes (`tooMany:` suivi du chemin,
+  compté une fois par fenêtre et par chemin, ADR 0214).

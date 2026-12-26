@@ -16,8 +16,13 @@ const DISPARU = { visiteur: id(81), compte: id(82) };
 const PERDU = { visiteur: id(83), ami: id(84), compte: id(85) };
 const NE = { visiteur: id(86), hote: id(87), compte: id(88) };
 const VENU = { visiteur: id(89), ancien: id(90), dernier: id(91), compte: id(92), venu: id(93) };
+const SUIVI = { visiteur: id(23), compte: id(24), venu: id(25) };
+const CESSE = { visiteur: id(26), compte: id(27), venu: id(28) };
+const LACHE = { compte: id(33), venu: id(34), visiteur: id(35) };
+const PENDANT = [SUIVI, CESSE, LACHE];
 const PILLAGE = { pilleur: id(94), pille: id(95) };
 const FENETRE = { pilleur: id(96), pille: id(97) };
+const NAISSANCE = { naissant: id(98), vide: id(99) };
 const TOUS = [
   DOUBLE,
   CROISE,
@@ -28,8 +33,10 @@ const TOUS = [
   PERDU,
   NE,
   VENU,
+  ...PENDANT,
   PILLAGE,
   FENETRE,
+  NAISSANCE,
 ].flatMap((comptes) => Object.values(comptes));
 const BUTIN = '{"fought":true,"attackerWon":true,"loot":5}';
 const SAISON_AMIS = `(select s.id from public.saisons s where s.debut = '2000-03-01')`;
@@ -64,6 +71,7 @@ end;
 $$;`;
 
 const VERROU = 143;
+const PURGE_FAITE = 144;
 const SIGNAL = `do $$ begin perform pg_advisory_xact_lock(${String(VERROU)}); end; $$;`;
 const AUTRE_ATTEND = jusqua(
   `exists (select 1 from pg_locks l
@@ -75,6 +83,9 @@ const AUTRE_TIENT = jusqua(
       where l.locktype = 'advisory' and l.objid = ${String(VERROU)} and l.granted)`,
   "la première session n''a rien verrouillé",
 );
+
+const verrouTenu = (cle) => `exists (select 1 from pg_locks l
+  where l.locktype = 'advisory' and l.objid = ${String(cle)} and l.granted)`;
 
 const PREPARER = `
 insert into auth.users (id, is_anonymous) values
@@ -89,15 +100,24 @@ insert into auth.users (id, is_anonymous) values
   ('${NE.visiteur}', true), ('${NE.hote}', false), ('${NE.compte}', false),
   ('${VENU.visiteur}', true), ('${VENU.ancien}', false), ('${VENU.dernier}', false),
   ('${VENU.compte}', false), ('${VENU.venu}', true),
+  ${PENDANT.map(
+    ({ visiteur, compte, venu }) =>
+      `('${visiteur}', true), ('${compte}', false), ('${venu}', true)`,
+  ).join(", ")},
   ${[...COFFRES, PILLAGE, FENETRE]
     .flatMap((comptes) => Object.values(comptes))
     .map((un) => `('${un}', true)`)
     .join(", ")};
+insert into auth.users (id, is_anonymous, created_at) values
+  ('${NAISSANCE.naissant}', true, '2000-03-02'), ('${NAISSANCE.vide}', true, '2000-03-02');
 insert into public.saisons (debut, graine) values ('2000-03-01', 9);
 insert into public.places (joueur, saison, monde, place)
-values ('${AMIS.hote}', ${SAISON_AMIS}, 1, 0);
+values ('${AMIS.hote}', ${SAISON_AMIS}, 1, 0),
+  ${PENDANT.map(({ visiteur }, rang) => `('${visiteur}', ${SAISON_AMIS}, ${String(50 + rang)}, 0)`).join(", ")};
 insert into public.codes_ami (joueur, code) values
-  ('${AMIS.hote}', 'DEUX22'), ('${VENU.visiteur}', 'VENU22');
+  ('${AMIS.hote}', 'DEUX22'), ('${VENU.visiteur}', 'VENU22'),
+  ('${SUIVI.visiteur}', 'SUVE22'), ('${CESSE.visiteur}', 'CESS22'), ('${CESSE.compte}', 'RESTE2'),
+  ('${LACHE.visiteur}', 'TENU22');
 insert into public.invitations (invite, inviteur, saison, naissance)
 values ('${NE.visiteur}', '${NE.hote}', ${SAISON_AMIS}, 'ailleurs');
 insert into public.amities (petit, grand) values
@@ -136,6 +156,8 @@ begin
     '{"counters":{"harvests":4}}', null, null);
   perform public.enregistrer('${VENU.visiteur}', la_saison, 0,
     '{"counters":{"harvests":5}}', null, null);
+  perform public.enregistrer(u.joueur, la_saison, 0, '{"counters":{"harvests":3}}', null, null)
+  from unnest(array[${PENDANT.map(({ visiteur }) => `'${visiteur}'`).join(", ")}]::uuid[]) u (joueur);
   insert into public.places (joueur, saison, monde, place)
   values ('${DOUBLE.visiteur}', la_saison, 98, 41);
   insert into public.fins_de_saison (saison, joueur, monde, place, pris_le)
@@ -192,6 +214,24 @@ const arriverEnsemble = (un, deux) =>
     `${AUTRE_TIENT} ${arriver(deux)}`,
   );
 
+const naitrePendant = (comptes, code) =>
+  ensemble(
+    `begin; ${transferer(comptes)} ${SIGNAL} ${AUTRE_ATTEND} commit;`,
+    `${AUTRE_TIENT} ${arriver(comptes.venu, code)}`,
+  );
+
+const liens = ({ visiteur, compte, venu }) =>
+  sql(`
+    select (select string_agg(right(i.inviteur::text, 2) || ' ' || i.naissance, ',')
+        from public.invitations i where i.invite = '${venu}'),
+      (select string_agg(right(a.petit::text, 2) || ' ' || right(a.grand::text, 2), ',')
+        from public.amities a where '${venu}' in (a.petit, a.grand)),
+      (select string_agg(right(n.joueur::text, 2) || ' ' || n.sorte, ',')
+        from public.nouvelles_ami n where n.autre = '${venu}'),
+      (select string_agg(right(p.joueur::text, 2) || ' ' || p.place, ',' order by p.place)
+        from public.places p join public.places v on v.saison = p.saison and v.monde = p.monde
+        where v.joueur = '${venu}' and p.joueur in ('${visiteur}', '${compte}', '${venu}'));`);
+
 const demanderCode = (code) =>
   `select public.donner_code_ami('${CROISE.compte}', array['${code}']);`;
 
@@ -220,7 +260,28 @@ const coffres = (joueur) =>
     from public.codes_ami c join public.etats_joueur e on e.joueur = c.joueur
     where c.joueur = '${joueur}';`);
 
+const naitre = (joueur) => `select public.enregistrer('${joueur}', ${SAISON_AMIS}, 0,
+    '{"counters":{"harvests":0}}', null, null);`;
+
 const ESSAIS = {
+  "un visiteur commence sa partie pendant la purge : il reste, et la purge n'attend pas": async (
+    essai,
+  ) => {
+    const rendus = await ensemble(
+      `begin; ${naitre(NAISSANCE.naissant)} ${SIGNAL}
+      ${jusqua(verrouTenu(PURGE_FAITE), "la purge attend la naissance")} commit;`,
+      `${AUTRE_TIENT}
+      update public.passage_visiteurs set depuis = '2000-03-01' where seul;
+      select public.purger_visiteurs('2000-04-01', 10000);
+      do $$ begin perform pg_advisory_lock(${String(PURGE_FAITE)}); end; $$;
+      ${jusqua(`not ${verrouTenu(VERROU)}`, "la naissance ne finit pas")}`,
+    );
+    attendu(essai, rendus.join(", "), "t, 1");
+    const restes = await sql(`
+      select string_agg(right(u.id::text, 2), ' ') from auth.users u
+      where u.id in ('${NAISSANCE.naissant}', '${NAISSANCE.vide}');`);
+    attendu(essai, restes, "98");
+  },
   "deux transferts en même temps : le second ne touche ni à la place ni à la partie figée": async (
     essai,
   ) => {
@@ -323,6 +384,38 @@ const ESSAIS = {
       from public.amities a
       where a.finie_le is null and '${VENU.compte}' in (a.petit, a.grand);`);
     attendu(essai, restes, "90 92,91 92");
+  },
+  "un ami naît par le lien du visiteur, son transfert encore ouvert : tout va au compte": async (
+    essai,
+  ) => {
+    const rendus = await naitrePendant(SUIVI, "SUVE22");
+    attendu(essai, rendus.join(", "), "t, 1|ocean");
+    attendu(essai, await liens(SUIVI), "24 ocean|24 25|24 arrive|24 0,25 1");
+    attendu(essai, await sql(arriver(SUIVI.venu, "SUVE22")), "1|ocean");
+    await sql(`insert into public.etats_joueur (joueur, saison, etat, version)
+      values ('${SUIVI.venu}', ${SAISON_AMIS}, '{"tier":4}', 1);`);
+    attendu(essai, await sql(compter(SUIVI.compte)), "1");
+    attendu(essai, await coffres(SUIVI.compte), "1|1|0|2|");
+  },
+  "le code du visiteur cesse de marcher pendant la naissance : la place reste, sans aucun lien":
+    async (essai) => {
+      const rendus = await naitrePendant(CESSE, "CESS22");
+      attendu(essai, rendus.join(", "), "t, 1|");
+      attendu(essai, await liens(CESSE), "|||27 0,28 1");
+      attendu(essai, await sql(arriver(CESSE.venu, "CESS22")), "1|");
+      attendu(essai, await liens(CESSE), "|||27 0,28 1");
+    },
+  "la naissance attend le verrou du compte sans plus tenir celui du visiteur": async (essai) => {
+    const verrou = (joueur) => `(27003, hashtext('${joueur}'))`;
+    const rendus = await ensemble(
+      `do $$ begin perform pg_advisory_lock${verrou(LACHE.compte)}; end; $$;
+      begin; ${transferer(LACHE)} ${SIGNAL} ${AUTRE_ATTEND} commit;
+      ${AUTRE_ATTEND}
+      select pg_try_advisory_lock${verrou(LACHE.visiteur)};`,
+      `${AUTRE_TIENT} ${arriver(LACHE.venu, "TENU22")}`,
+    );
+    attendu(essai, rendus.join(", "), "t\nt, 1|ocean");
+    attendu(essai, await liens(LACHE), "33 ocean|33 34|33 arrive|33 0,34 1");
   },
   "deux onglets demandent un code ensemble : un seul code, le même": async (essai) => {
     const rendus = await ensemble(

@@ -210,7 +210,7 @@ describe("la mesure des héros passe par le serveur", () => {
   it("une tâche réclamée note son coffre de héros, une seule fois", async () => {
     const t = setup();
     t.time.now = AT;
-    t.states.set("joueur-1", { etat: ready(AT), version: 1 });
+    t.states.set("10000000-0000-4000-8000-000000000001", { etat: ready(AT), version: 1 });
     const claim = body({ type: "claimQuest", index: 0 });
     const reply = await t.post("ordre", claim);
     expect(reply.body).toMatchObject({ status: "done", outcome: { ok: true } });
@@ -236,7 +236,7 @@ describe("la mesure des héros passe par le serveur", () => {
   it("une visite note ce qui est arrivé pendant l'absence, une seule fois", async () => {
     const t = setup();
     t.time.now = AT + 5000;
-    t.states.set("joueur-1", { etat: building(), version: 1 });
+    t.states.set("10000000-0000-4000-8000-000000000001", { etat: building(), version: 1 });
     for (let visit = 0; visit < 2; visit += 1) {
       await t.post("etat");
       await t.settle();
@@ -247,7 +247,7 @@ describe("la mesure des héros passe par le serveur", () => {
   it("un ordre refusé compte quand même ce que son rattrapage a donné, une seule fois", async () => {
     const t = setup();
     t.time.now = AT + 5000;
-    t.states.set("joueur-1", { etat: building(), version: 1 });
+    t.states.set("10000000-0000-4000-8000-000000000001", { etat: building(), version: 1 });
     const refused = body({ type: "starUpHero", hero: "heros-limule" });
     for (let sent = 0; sent < 2; sent += 1) {
       const reply = await t.post("ordre", refused);
@@ -278,7 +278,10 @@ describe("la mesure des héros passe par le serveur", () => {
     const t = setup();
     t.time.now = AT;
     const base = createPlayer(42, START, AT, { worldSeed: 27, slot: 0 });
-    t.states.set("joueur-1", { etat: JSON.parse(serializeState(base)) as unknown, version: 1 });
+    t.states.set("10000000-0000-4000-8000-000000000001", {
+      etat: JSON.parse(serializeState(base)) as unknown,
+      version: 1,
+    });
     const open = body({ type: "openHeroChest", count: HEROES.openAtOnce });
     const reply = await t.post("ordre", open);
     expect(reply.body).toMatchObject({ status: "done", outcome: { ok: true } });

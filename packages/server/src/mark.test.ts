@@ -3,7 +3,7 @@
 import { DAY_MS, createPlayer, serializeState } from "@o27/core";
 import { CHEAT, elementTier } from "@o27/data";
 import { describe, expect, it } from "vitest";
-import { createFakeAuth, createFakeDb } from "./fake-db";
+import { createFakeAuth, createFakeDb, signedToken } from "./fake-db";
 import { addressFrom, markOf } from "./mark";
 import type { Signer } from "./mark";
 import { createGame } from "./router";
@@ -71,6 +71,8 @@ describe("la marque", () => {
   });
 });
 
+const ACCOUNTS = { JETON: { id: "10000000-0000-4000-8000-000000000001", is_anonymous: true } };
+
 /** Une partie neuve, servie par une fausse base, avec ou sans clé de marque. */
 function setup(markKey?: string, signer: Signer = SIGNER) {
   const db = createFakeDb();
@@ -92,6 +94,7 @@ function setup(markKey?: string, signer: Signer = SIGNER) {
   db.answer("purger_signalements", () => 0);
   db.answer("purger_sanctions", () => 0);
   db.answer("purger_nouvelles_ami", () => 0);
+  db.answer("purger_visiteurs", () => 0);
   for (const name of [
     "noter_visite",
     "montrer_vitrine",
@@ -103,7 +106,7 @@ function setup(markKey?: string, signer: Signer = SIGNER) {
   }
   const game = createGame({
     db,
-    auth: createFakeAuth(db.calls, { JETON: { id: "joueur-1", is_anonymous: true } }),
+    auth: createFakeAuth(db.calls, ACCOUNTS),
     clock: () => NOW,
     newSeed: () => 42,
     log: (error) => logs.push(error),
@@ -115,7 +118,7 @@ function setup(markKey?: string, signer: Signer = SIGNER) {
     game({
       method: "POST",
       path: `/functions/v1/jeu/${route}`,
-      authorization: "Bearer JETON",
+      authorization: `Bearer ${signedToken(ACCOUNTS, "JETON")}`,
       address,
       body: () => Promise.resolve(null),
     });
@@ -130,7 +133,7 @@ describe("/etat garde la marque du jour", () => {
     const mark = await markWith(KEY, ADDRESS);
     expect(t.db.argsOf("noter_marque")).toEqual([
       {
-        p_joueur: "joueur-1",
+        p_joueur: "10000000-0000-4000-8000-000000000001",
         p_jour: "2027-01-04",
         p_marque: mark,
         p_garder_jours: CHEAT.markDays,

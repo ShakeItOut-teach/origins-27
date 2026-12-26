@@ -2,6 +2,7 @@
  * Une fausse base Supabase : elle note chaque appel, avec ses arguments, et répond ce qu'on lui
  * dit. Comme le vrai client, un appel ne part que quand on l'attend. Sert aux tests.
  */
+import { toB64url, utf8 } from "./push";
 import type { AuthClient, DbClient, DbQuery, DbResult } from "./db";
 
 /** Un appel reçu : `rpc` d'une fonction SQL, ou lecture d'une table (`from`, filtres compris). */
@@ -129,24 +130,45 @@ export function createFakeDb(): FakeDb {
   };
 }
 
+export type FakeAccounts = Readonly<
+  Record<string, { readonly id: string; readonly is_anonymous: boolean }>
+>;
+
+export function segment(value: unknown): string {
+  return toB64url(utf8(JSON.stringify(value)));
+}
+
+export function signedToken(accounts: FakeAccounts, name: string): string {
+  const sub = accounts[name]?.id ?? "b0000000-0000-4000-8000-000000000001";
+  return [segment({ alg: "ES256" }), segment({ sub }), name].join(".");
+}
+
 /** Des comptes connus par leur jeton ; les suppressions sont notées dans `calls`. */
 export function createFakeAuth(
   calls: FakeCall[],
-  accounts: Readonly<Record<string, { readonly id: string; readonly is_anonymous: boolean }>>,
-): AuthClient & { failDelete: (error: unknown) => void } {
+  accounts: FakeAccounts,
+): AuthClient & {
+  failDelete: (error: unknown) => void;
+  failUser: (name: string, error: unknown) => void;
+} {
   let deleteError: unknown = null;
+  const down = new Map<string, unknown>();
   return {
     failDelete: (error) => {
       deleteError = error;
     },
+    failUser: (name, error) => {
+      down.set(name, error);
+    },
     getUser(token) {
-      calls.push({ kind: "auth", name: "getUser", args: token });
-      const user = accounts[token];
-      return Promise.resolve(
-        user === undefined
-          ? { data: { user: null }, error: { message: "inconnu" } }
-          : { data: { user }, error: null },
-      );
+      const name = token.split(".")[2] ?? token;
+      calls.push({ kind: "auth", name: "getUser", args: name });
+      const user = accounts[name];
+      if (user !== undefined && !down.has(name)) {
+        return Promise.resolve({ data: { user }, error: null });
+      }
+      const error = down.has(name) ? down.get(name) : { message: "inconnu", status: 403 };
+      return Promise.resolve({ data: { user: null }, error });
     },
     deleteUser(playerId) {
       calls.push({ kind: "auth", name: "deleteUser", args: playerId });

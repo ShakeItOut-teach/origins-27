@@ -38,7 +38,7 @@ function linked(seat: Seat, found: unknown = { monde: 2, place: HOST_SLOT }) {
   const seated = (args: Readonly<Record<string, unknown>>): unknown => {
     const { p_code, p_places, p_numeros } = args as unknown as Asked;
     if (base.written === null && p_code === null) return { place: 0, naissance: null, hote: null };
-    t.worlds.set("joueur-1", 2);
+    t.worlds.set("10000000-0000-4000-8000-000000000001", 2);
     base.written ??= seat(p_places, p_numeros);
     if (base.lost > 0) {
       base.lost -= 1;
@@ -82,12 +82,12 @@ describe("naître par le lien d'un ami", () => {
     const t = linked((places) => inOcean(places[0] ?? -1));
     await t.visit();
     expect(t.db.argsOf("lire_hote_ami")).toEqual([
-      { p_saison: 1, p_joueur: "joueur-1", p_code: CODE },
+      { p_saison: 1, p_joueur: "10000000-0000-4000-8000-000000000001", p_code: CODE },
     ]);
     const [asked] = t.asked();
     expect(asked).toMatchObject({
       p_saison: 1,
-      p_joueur: "joueur-1",
+      p_joueur: "10000000-0000-4000-8000-000000000001",
       p_taille: ORGANISMS,
       p_invites: GUESTS,
       p_amis: FRIENDS.maxFriends,
@@ -153,7 +153,9 @@ describe("naître par le lien d'un ami", () => {
     expect(friend).toBe("close");
     await t.visit();
     expect(t.counted()).toEqual([{ friendBornClose: 1 }]);
-    expect(JSON.stringify(t.db.argsOf("noter_gestes"))).not.toContain("joueur-1");
+    expect(JSON.stringify(t.db.argsOf("noter_gestes"))).not.toContain(
+      "10000000-0000-4000-8000-000000000001",
+    );
   });
 
   it("au-delà de 60 cases, il est né loin", async () => {
@@ -285,6 +287,19 @@ describe("un lien n'empêche jamais d'entrer", () => {
 
   it("compte ancien : la base donne sa place, sans invitation ni coffre", async () => {
     await plain(linked(() => ({ place: 0, naissance: null, hote: null })));
+  });
+
+  it("code qui cesse de marcher pendant l'arrivée : la place reste, même d'invité, sans coffre", async () => {
+    const t = linked((_, guests) => ({ place: guests[0], naissance: null, hote: null }));
+    const { state, status, friend } = await t.visit();
+    expect({ status, friend, slot: state.slot }).toEqual({
+      status: 200,
+      friend: undefined,
+      slot: ORGANISMS,
+    });
+    expect(state.heroes.chests).toBe(HEROES.arrivalChests);
+    expect(JSON.stringify(t.counted())).not.toContain("friendBorn");
+    expect(t.logs).toEqual([]);
   });
 
   it.each([[["lire_hote_ami"]], [BIRTH]])(

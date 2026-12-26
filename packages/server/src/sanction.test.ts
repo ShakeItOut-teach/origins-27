@@ -12,7 +12,9 @@ describe("/etat porte la sanction pas encore vue", () => {
     const reply = await t.post("etat", { info: INFO });
     expect(reply.status).toBe(200);
     expect(reply.body).toMatchObject({ status: "done", sanction: NOTICE });
-    expect(t.db.argsOf("sanction_a_voir")).toEqual([{ p_joueur: "joueur-1", p_saison: 1 }]);
+    expect(t.db.argsOf("sanction_a_voir")).toEqual([
+      { p_joueur: "10000000-0000-4000-8000-000000000001", p_saison: 1 },
+    ]);
   });
 
   it("rien à voir : la réponse n'a pas de champ « sanction »", async () => {
@@ -56,7 +58,9 @@ describe("/sanction : « J'ai compris »", () => {
     t.db.answer("voir_sanction", () => true);
     const reply = await t.post("sanction", { vue: 3 });
     expect(reply).toEqual({ status: 200, headers: JSON_HEADERS, body: { vue: true } });
-    expect(t.db.argsOf("voir_sanction")).toEqual([{ p_joueur: "joueur-1", p_sanction: 3 }]);
+    expect(t.db.argsOf("voir_sanction")).toEqual([
+      { p_joueur: "10000000-0000-4000-8000-000000000001", p_sanction: 3 },
+    ]);
   });
 
   it("rejouée, ou la sanction d'un autre : 200 { vue: false }, rien ne change", async () => {

@@ -26,7 +26,7 @@ import { CHAT_LIMITS } from "./chat";
 import { CORS, INFO, JSON_HEADERS, MESSAGE, NOW, ORDER_ID, setup, START } from "./router-setup";
 
 /** Le jeton de débit pris pour ce chemin, avant tout autre travail (règle B-08). */
-const TOKEN = (route: ServerRoute, player = "joueur-1") => ({
+const TOKEN = (route: ServerRoute, player = "10000000-0000-4000-8000-000000000001") => ({
   kind: "rpc",
   name: "prendre_jeton",
   args: {
@@ -60,11 +60,11 @@ describe("la porte d'entrée : méthode et jeton", () => {
     expect(t.db.calls).toEqual([]);
   });
 
-  it("sans jeton : 401 { error: auth }, le jeton vide est quand même vérifié", async () => {
+  it("sans jeton : 401 { error: auth }, sans aucun appel", async () => {
     const t = setup();
     const reply = await t.post("etat", null, null);
     expect(reply).toEqual({ status: 401, headers: JSON_HEADERS, body: { error: "auth" } });
-    expect(t.db.calls).toEqual([{ kind: "auth", name: "getUser", args: "" }]);
+    expect(t.db.calls).toEqual([]);
   });
 
   it("un jeton refusé : 401 { error: auth } ; « Bearer » est retiré avant la vérification", async () => {
@@ -72,7 +72,10 @@ describe("la porte d'entrée : méthode et jeton", () => {
     const reply = await t.post("etat", null, "MAUVAIS");
     expect(reply.status).toBe(401);
     expect(reply.body).toEqual({ error: "auth" });
-    expect(t.db.calls).toEqual([{ kind: "auth", name: "getUser", args: "MAUVAIS" }]);
+    expect(t.db.calls).toEqual([
+      TOKEN("etat", "b0000000-0000-4000-8000-000000000001"),
+      { kind: "auth", name: "getUser", args: "MAUVAIS" },
+    ]);
   });
 });
 
@@ -88,15 +91,15 @@ describe("/etat", () => {
       // Aucune saison finie : le Hall of Fame part vide, avec la foule (ADR 0111).
       state: { tier: 0, crowd: { hallOfFame: [] } },
     });
-    expect(t.db.calls[1]).toEqual(TOKEN("etat"));
+    expect(t.db.calls[0]).toEqual(TOKEN("etat"));
     expect(t.db.calls[2]).toEqual({
       kind: "from",
       name: "saisons",
       args: SEASON_QUERY("id, debut, graine"),
     });
     expect(t.names()).toEqual([
-      "getUser",
       "prendre_jeton",
+      "getUser",
       "saisons",
       "attaques_dues",
       "etats_joueur",
@@ -114,14 +117,19 @@ describe("/etat", () => {
       "purger_signalements",
     ]);
     expect(t.db.argsOf("attaques_dues")).toEqual([
-      { p_saison: 1, p_maintenant: NOW, p_joueur: "joueur-1", p_limite: 10 },
+      {
+        p_saison: 1,
+        p_maintenant: NOW,
+        p_joueur: "10000000-0000-4000-8000-000000000001",
+        p_limite: 10,
+      },
     ]);
     // La place est prise pour ce joueur, dans un monde de la taille écrite dans data ; puis la
     // foule lue est celle de son monde, bornée.
     expect(t.db.argsOf("accueillir_joueur")).toEqual([
       {
         p_saison: 1,
-        p_joueur: "joueur-1",
+        p_joueur: "10000000-0000-4000-8000-000000000001",
         p_taille: BALANCE.world.organisms,
         p_invites: BALANCE.world.guests,
         p_amis: FRIENDS.maxFriends,
@@ -136,7 +144,9 @@ describe("/etat", () => {
         p_bonus: FRIENDS.bonusChests,
       },
     ]);
-    expect(t.db.argsOf("monde_de")).toEqual([{ p_saison: 1, p_joueur: "joueur-1" }]);
+    expect(t.db.argsOf("monde_de")).toEqual([
+      { p_saison: 1, p_joueur: "10000000-0000-4000-8000-000000000001" },
+    ]);
     expect(t.db.argsOf("lire_foule_du_monde")).toEqual([
       { p_saison: 1, p_monde: 1, p_taille: WORLD_PLACES, p_prises: CROWD_MAX_TAKEN },
     ]);
@@ -146,7 +156,7 @@ describe("/etat", () => {
     ]);
     const written = t.db.argsOf("enregistrer")[0];
     expect(written).toMatchObject({
-      p_joueur: "joueur-1",
+      p_joueur: "10000000-0000-4000-8000-000000000001",
       p_saison: 1,
       p_version_attendue: 0,
       p_ordre: null,
@@ -161,10 +171,14 @@ describe("/etat", () => {
     await t.settle();
     const state = (reply.body as { state: { slot: number; seasonStart: number } }).state;
     const [shown] = t.db.argsOf("montrer_vitrine");
-    expect(shown).toMatchObject({ p_joueur: "joueur-1", p_saison: 1, p_place: state.slot });
+    expect(shown).toMatchObject({
+      p_joueur: "10000000-0000-4000-8000-000000000001",
+      p_saison: 1,
+      p_place: state.slot,
+    });
     expect(t.db.argsOf("noter_visite")).toEqual([
       {
-        p_joueur: "joueur-1",
+        p_joueur: "10000000-0000-4000-8000-000000000001",
         p_jour: "2027-01-04",
         p_jour_saison: 4,
         p_palier: 0,
@@ -180,7 +194,7 @@ describe("/etat", () => {
     // Les instants à prévenir sur le téléphone (QV-20) : aucun au palier 0 ; c'est une visite.
     expect(t.db.argsOf("prevoir_notifications")).toEqual([
       {
-        p_joueur: "joueur-1",
+        p_joueur: "10000000-0000-4000-8000-000000000001",
         p_moments: [],
         p_maintenant: NOW,
         p_visite: true,
@@ -241,7 +255,7 @@ describe("/etat", () => {
 
   it("deux mondes, deux foules : la mémoire de la foule ne les mélange jamais", async () => {
     const t = setup();
-    t.worlds.set("compte-3", 2);
+    t.worlds.set("40000000-0000-4000-8000-000000000001", 2);
     const first = await t.post("etat");
     const second = await t.post("etat", null, "COMPTE");
     const again = await t.post("etat");
@@ -282,7 +296,7 @@ describe("/etat", () => {
 
   it("une partie illisible en base : 500, jamais une partie faussée", async () => {
     const t = setup();
-    t.states.set("joueur-1", { etat: {}, version: 0 });
+    t.states.set("10000000-0000-4000-8000-000000000001", { etat: {}, version: 0 });
     t.db.table("etats_joueur", () => ({ data: { etat: {}, version: "1" }, error: null }));
     const reply = await t.post("etat");
     expect(reply.status).toBe(500);
@@ -297,7 +311,7 @@ describe("la saison", () => {
       t.noSeason();
       const reply = await t.post(route);
       expect(reply).toEqual({ status: 403, headers: JSON_HEADERS, body: { status: "closed" } });
-      expect(t.names()).toEqual(["getUser", "prendre_jeton", "saisons"]);
+      expect(t.names()).toEqual(["prendre_jeton", "getUser", "saisons"]);
     }
   });
 
@@ -323,7 +337,7 @@ describe("la saison", () => {
     const t = setup();
     const reply = await t.post("ailleurs");
     expect(reply).toEqual({ status: 404, headers: JSON_HEADERS, body: { error: "path" } });
-    expect(t.names()).toEqual(["getUser"]);
+    expect(t.names()).toEqual([]);
     t.noSeason();
     expect((await t.post("ailleurs")).status).toBe(404);
   });
@@ -347,7 +361,7 @@ describe("/ordre", () => {
     expect(t.db.argsOf("prevoir_notifications")).toMatchObject([{ p_visite: false }]);
     expect(t.db.argsOf("noter_ordre")).toEqual([
       {
-        p_joueur: "joueur-1",
+        p_joueur: "10000000-0000-4000-8000-000000000001",
         p_jour: "2027-01-04",
         p_jour_saison: 4,
         p_palier: 0,
@@ -407,7 +421,7 @@ describe("/ordre", () => {
     const reply = await t.post("ordre", { n: 1 });
     expect(reply).toEqual({ status: 400, headers: JSON_HEADERS, body: { status: "invalid" } });
     expect(t.waiting).toHaveLength(0);
-    expect(t.names()).toEqual(["getUser", "prendre_jeton", "saisons"]);
+    expect(t.names()).toEqual(["prendre_jeton", "getUser", "saisons"]);
   });
 
   it("des renforts : l'attaque visée est cherchée dans la file, sa ligne est vérifiée", async () => {
@@ -424,14 +438,22 @@ describe("/ordre", () => {
     });
     expect(reply.status).toBe(200);
     expect(t.db.argsOf("trouver_attaque")).toEqual([
-      { p_attaque: "00000000-0000-4000-8000-0000000000aa", p_joueur: "joueur-1" },
+      {
+        p_attaque: "00000000-0000-4000-8000-0000000000aa",
+        p_joueur: "10000000-0000-4000-8000-000000000001",
+      },
     ]);
   });
 
   it("les attaques arrivées à leur heure sont jouées avant l'ordre", async () => {
     const t = setup();
     t.db.answer("attaques_dues", () => [
-      { id: "attaque-1", attacker: "joueur-1", defender: "parti", resolveAt: "1" },
+      {
+        id: "attaque-1",
+        attacker: "10000000-0000-4000-8000-000000000001",
+        defender: "parti",
+        resolveAt: "1",
+      },
     ]);
     const reply = await t.post("ordre", harvest);
     expect(reply.status).toBe(200);
@@ -458,7 +480,7 @@ describe("/avis", () => {
     expect(reply).toEqual({ status: 200, headers: JSON_HEADERS, body: { status: "done" } });
     expect(t.db.argsOf("donner_avis")).toEqual([
       {
-        p_joueur: "joueur-1",
+        p_joueur: "10000000-0000-4000-8000-000000000001",
         p_jour: "2027-01-04",
         p_jour_saison: 4,
         p_palier: 0,
@@ -492,8 +514,10 @@ describe("/musee", () => {
       headers: JSON_HEADERS,
       body: { plates: [{ season: 1, name: "Protomonas originis" }] },
     });
-    expect(t.names()).toEqual(["getUser", "prendre_jeton", "lire_planches"]);
-    expect(t.db.argsOf("lire_planches")).toEqual([{ p_joueur: "joueur-1" }]);
+    expect(t.names()).toEqual(["prendre_jeton", "getUser", "lire_planches"]);
+    expect(t.db.argsOf("lire_planches")).toEqual([
+      { p_joueur: "10000000-0000-4000-8000-000000000001" },
+    ]);
     t.db.answer("lire_planches", () => null);
     expect((await t.post("musee")).body).toEqual({ plates: [] });
   });
@@ -522,7 +546,7 @@ describe("/fils", () => {
     const reply = await t.post("fils");
     expect(reply).toEqual({ status: 200, headers: JSON_HEADERS, body: feeds });
     expect(t.db.argsOf("lire_fils")).toEqual([
-      { p_joueur: "joueur-1", p_saison: 1, p_maintenant: NOW },
+      { p_joueur: "10000000-0000-4000-8000-000000000001", p_saison: 1, p_maintenant: NOW },
     ]);
     t.db.answer("lire_fils", () => null);
     expect((await t.post("fils")).body).toEqual({ attacks: [], spies: [] });
@@ -552,7 +576,7 @@ describe("/discussion", () => {
   const HIDDEN = { slot: 4, name: "Eva" };
   const READ = {
     p_saison: 1,
-    p_joueur: "joueur-1",
+    p_joueur: "10000000-0000-4000-8000-000000000001",
     p_palier: CHAT_LIMITS.tier,
     p_jours: CHAT_LIMITS.keepDays,
   };
@@ -567,7 +591,7 @@ describe("/discussion", () => {
     });
     expect(t.db.argsOf("lire_messages")).toEqual([READ]);
     expect(t.db.argsOf("lire_masques")).toEqual([
-      { p_saison: 1, p_joueur: "joueur-1", p_max: CHAT_LIMITS.hideMax },
+      { p_saison: 1, p_joueur: "10000000-0000-4000-8000-000000000001", p_max: CHAT_LIMITS.hideMax },
     ]);
   });
 
@@ -575,17 +599,22 @@ describe("/discussion", () => {
     const t = chat();
     expect((await t.post("discussion", { masquer: 7 })).status).toBe(200);
     expect(t.db.argsOf("masquer_joueur")).toEqual([
-      { p_saison: 1, p_joueur: "joueur-1", p_message: 7, p_max: CHAT_LIMITS.hideMax },
+      {
+        p_saison: 1,
+        p_joueur: "10000000-0000-4000-8000-000000000001",
+        p_message: 7,
+        p_max: CHAT_LIMITS.hideMax,
+      },
     ]);
     expect((await t.post("discussion", { demasquer: 4 })).status).toBe(200);
     expect(t.db.argsOf("demasquer_joueur")).toEqual([
-      { p_saison: 1, p_joueur: "joueur-1", p_place: 4 },
+      { p_saison: 1, p_joueur: "10000000-0000-4000-8000-000000000001", p_place: 4 },
     ]);
     expect((await t.post("discussion", { retirer: 9 })).status).toBe(200);
     expect(t.db.argsOf("retirer_message")).toEqual([
       {
         p_saison: 1,
-        p_joueur: "joueur-1",
+        p_joueur: "10000000-0000-4000-8000-000000000001",
         p_message: 9,
         p_secondes: CHAT_LIMITS.takeBackSeconds,
       },
@@ -617,7 +646,7 @@ describe("/discussion", () => {
     expect(t.db.argsOf("signaler_message")).toEqual([
       {
         p_saison: 1,
-        p_joueur: "joueur-1",
+        p_joueur: "10000000-0000-4000-8000-000000000001",
         p_message: 1,
         p_masquer_apres: CHAT_LIMITS.hideAfterReports,
       },
@@ -664,15 +693,15 @@ describe("/reprendre", () => {
     const reply = await t.post("reprendre", { ancien: "ANCIEN" }, "COMPTE");
     expect(reply).toEqual({ status: 200, headers: JSON_HEADERS, body: { moved: true } });
     expect(t.db.calls).toEqual([
+      TOKEN("reprendre", "40000000-0000-4000-8000-000000000001"),
       { kind: "auth", name: "getUser", args: "COMPTE" },
-      TOKEN("reprendre", "compte-3"),
       { kind: "auth", name: "getUser", args: "ANCIEN" },
       {
         kind: "rpc",
         name: "reprendre_partie",
         args: {
-          p_de: "anonyme-2",
-          p_vers: "compte-3",
+          p_de: "30000000-0000-4000-8000-000000000001",
+          p_vers: "40000000-0000-4000-8000-000000000001",
           p_amis: FRIENDS.maxFriends,
           p_payes: FRIENDS.paidPerSeason,
           p_coffres: FRIENDS.chestsPerFriend,
@@ -722,6 +751,15 @@ describe("/reprendre", () => {
     ]);
   });
 
+  it("le service des comptes en panne pour l'ancien jeton : 500 et le journal, rien ne bouge", async () => {
+    const t = setup();
+    t.auth.failUser("ANCIEN", { message: "comptes", status: 503 });
+    const reply = await t.post("reprendre", { ancien: "ANCIEN" }, "COMPTE");
+    expect(reply).toEqual({ status: 500, headers: JSON_HEADERS, body: { error: "server" } });
+    expect(t.logs).toEqual([{ message: "comptes", status: 503 }]);
+    expect(t.db.argsOf("reprendre_partie")).toEqual([]);
+  });
+
   it("une erreur de la base : 500 { error: server }", async () => {
     const t = setup();
     t.db.fail("reprendre_partie", { message: "transfert" });
@@ -746,9 +784,9 @@ describe("/supprimer", () => {
     const reply = await t.post("supprimer", { confirm: true });
     expect(reply).toEqual({ status: 200, headers: JSON_HEADERS, body: { deleted: true } });
     expect(t.db.calls).toEqual([
-      { kind: "auth", name: "getUser", args: "JETON" },
       TOKEN("supprimer"),
-      { kind: "auth", name: "deleteUser", args: "joueur-1" },
+      { kind: "auth", name: "getUser", args: "JETON" },
+      { kind: "auth", name: "deleteUser", args: "10000000-0000-4000-8000-000000000001" },
     ]);
   });
 

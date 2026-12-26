@@ -9,6 +9,9 @@ Une migration, un appel du serveur, rien à l'écran, aucun format de partie cha
 Mise à jour du 26/12/2026 : l'ADR 0211 ajoute `petit_vu_le` et `grand_vu_le`, les échange ici avec `petit` et `grand`, et fait suivre les deux
 sortes d'avertissement. Un ami commun garde la ligne de Q, avec l'heure de Q.
 
+Changée en partie par l'ADR 0215 (26/12/2026) : `prendre_place_ami` relit à qui est le code après avoir obtenu le verrou d'amis, donc un ami né pendant le
+transfert suit le compte lui aussi (« Ce qui reste », deuxième point).
+
 ## Contexte
 
 Un visiteur qui se connecte à un compte par courriel y amène sa partie (`transferer`). Ses amis, son code, ses invitations et ses coffres
@@ -128,8 +131,7 @@ attente au plus, ou environ 600 après la réunion de deux comptes, jusqu'à la 
 
 - **Un compte qui a déjà récolté** garde sa partie : celle du visiteur reste derrière, et ses amis avec elle, comme avant.
 - **Un ami qui ouvre le lien de P pendant les derniers instants du transfert** peut être inscrit sous l'ancien compte : `prendre_place_ami` lit le code
-  avant d'attendre le verrou d'amis, et ne le relit pas. Son coffre serait perdu pour Q. À corriger avant la branche 8 (`amis-page`) : c'est
-  inscrit dans la partie 12 de la conception.
+  avant d'attendre le verrou d'amis, et ne le relit pas. Son coffre serait perdu pour Q. **Corrigé par l'ADR 0215.**
 - **Fermer `transferer`** : à la mise en ligne suivante, une migration retire à `service_role` le droit de l'appeler. Pas ici : le serveur d'avant
   l'appelle encore. `reprendre_partie` ne passe pas par elle.
 - **La vitrine** laissée sous l'ancien joueur par `transferer` : sa propre migration, à part.

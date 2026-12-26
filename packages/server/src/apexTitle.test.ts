@@ -11,7 +11,7 @@ import type { ServerDeps } from "./service";
 
 const PREVIOUS = START - SEASON_DAYS * DAY_MS;
 const OLDER = PREVIOUS - SEASON_DAYS * DAY_MS;
-const PLAYER = "joueur-1";
+const PLAYER = "10000000-0000-4000-8000-000000000001";
 const row = (id: number, start: number) => ({
   id,
   debut: new Date(start).toISOString(),
@@ -199,7 +199,7 @@ describe("le titre d'APEX, par la porte d'entrée", () => {
   it("chacun lit ses planches : le compte d'à côté n'a pas de titre", async () => {
     const t = setup();
     t.seasons.push(row(9, PREVIOUS));
-    t.plates.set(`compte-3/${String(PREVIOUS)}`, PLATE);
+    t.plates.set(`40000000-0000-4000-8000-000000000001/${String(PREVIOUS)}`, PLATE);
     expect((await t.post("etat")).body).toMatchObject({ state: { apexTitle: "none" } });
     expect((await t.post("etat", null, "COMPTE")).body).toMatchObject({
       state: { apexTitle: "ankylosaur" },
@@ -219,14 +219,14 @@ describe("le titre d'APEX, par la porte d'entrée", () => {
   it("une partie anonyme sans titre, rendue à relire par le transfert, prend celui du compte", async () => {
     const t = setup();
     t.seasons.push(row(9, PREVIOUS));
-    t.plates.set(`compte-3/${String(PREVIOUS)}`, PLATE);
+    t.plates.set(`40000000-0000-4000-8000-000000000001/${String(PREVIOUS)}`, PLATE);
     const read = withApexTitle(createPlayer(7, START, NOW), "none");
     const played = JSON.parse(serializeState(read)) as Record<string, unknown>;
     t.states.set(PLAYER, { etat: played, version: 4 });
     expect((await t.post("etat")).body).toMatchObject({ state: { apexTitle: "none" } });
     const moved = Object.fromEntries(Object.entries(played).filter(([key]) => key !== "apexTitle"));
     t.states.delete(PLAYER);
-    t.states.set("compte-3", { etat: moved, version: 6 });
+    t.states.set("40000000-0000-4000-8000-000000000001", { etat: moved, version: 6 });
     expect((await t.post("etat", null, "COMPTE")).body).toMatchObject({
       created: false,
       state: { apexTitle: "ankylosaur" },

@@ -13,6 +13,7 @@ export { TOURNAMENT, TournamentSchema } from "./tournament";
 export type { Tournament } from "./tournament";
 export { RATE_LIMITS, RateLimitSchema, SERVER_ROUTES } from "./limits";
 export type { RateLimit, ServerRoute } from "./limits";
+export { VISITORS, VisitorsSchema } from "./visitors";
 export {
   CHEAT,
   CHEAT_REPORT_ACCOUNTS,

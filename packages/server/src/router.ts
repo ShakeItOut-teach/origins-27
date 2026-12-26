@@ -1,10 +1,6 @@
 /**
  * La porte d'entrée du jeu : reconnaître le joueur, choisir le chemin, répondre.
  * La fonction Supabase ne fait que brancher la base et traduire la réponse en HTTP.
- *
- * Chaque chemin a sa limite de débit (règle B-08), prise dans la base juste après avoir reconnu
- * le joueur, avant de lire le corps ou la saison. La table des chemins a pour clés ceux de
- * `data` (`SERVER_ROUTES`) : un chemin sans limite ne se compile pas.
  */
 import { SERVER_ROUTES } from "@o27/data";
 import type { ServerRoute } from "@o27/data";
@@ -36,6 +32,8 @@ import type { CrowdCache, Season } from "./season";
 import { handleStats } from "./stats";
 import { handleCheat, reportsPurge } from "./cheat";
 import { handleSanction } from "./sanction";
+import { claimedPlayer } from "./token";
+import { visitorsPurge } from "./visitors";
 
 export interface GameDeps {
   readonly db: DbClient;
@@ -65,7 +63,6 @@ interface Visit {
   readonly purge: Purge;
   readonly request: GameRequest;
   readonly playerId: string;
-  /** Le jeton de la requête, déjà reconnu : l'ancienne adresse le confie en déménageant. */
   readonly access: string;
   /** Un compte de visiteur, sans e-mail. */
   readonly anonymous: boolean;
@@ -181,6 +178,8 @@ function purgeLater(visit: Visit): void {
       .then(() => deps.db.rpc("purger_sanctions", reportsPurge(deps.clock())))
       .then(report, fail)
       .then(() => deps.db.rpc("purger_nouvelles_ami", friendNewsPurge(deps.clock())))
+      .then(report, fail)
+      .then(() => deps.db.rpc("purger_visiteurs", visitorsPurge(deps.clock())))
       .then(report, fail),
   );
 }
@@ -232,17 +231,39 @@ const HANDLERS: Readonly<Record<ServerRoute, Handler>> = {
   }),
 };
 
-/** Le chemin, s'il existe, puis sa limite de débit, puis seulement le travail. */
-async function answer(visit: Visit): Promise<GameResponse> {
-  const route = routeOf(visit.request.path);
+function noSession(): GameResponse {
+  return json(401, { error: "auth" });
+}
+
+type Door = Pick<Visit, "deps" | "crowd" | "purge" | "request">;
+
+async function answer(door: Door): Promise<GameResponse> {
+  const { deps, request } = door;
+  const access = request.authorization?.replace(/^Bearer /, "") ?? "";
+  const claimed = claimedPlayer(access);
+  if (claimed === null) return noSession();
+  const route = routeOf(request.path);
   if (route === undefined) return json(404, { error: "path" });
-  const token = await takeToken(visit.deps.db, visit.playerId, route, visit.deps.clock());
+  const token = await takeToken(deps.db, claimed, route, deps.clock());
   if (token.kind === "failed") {
-    visit.deps.log(token.error);
+    deps.log(token.error);
     return serverError();
   }
   if (token.kind === "tooMany") return json(STATUS.tooMany, { status: "tooMany" });
-  return HANDLERS[route](visit);
+  if (token.kind === "unknownPlayer") return noSession();
+  const reading = readAccount(await deps.auth.getUser(access));
+  if (reading.kind === "failed") {
+    deps.log(reading.error);
+    return serverError();
+  }
+  if (reading.kind === "refused" || reading.account.id !== claimed) return noSession();
+  const { account } = reading;
+  return HANDLERS[route]({
+    ...door,
+    playerId: account.id,
+    access,
+    anonymous: account.anonymous,
+  });
 }
 
 /**
@@ -261,17 +282,6 @@ export function createGame(given: GameDeps): (request: GameRequest) => Promise<G
   return async (request) => {
     if (request.method === "OPTIONS") return preflight();
     if (request.method !== "POST") return json(405, { error: "method" });
-    const token = request.authorization?.replace(/^Bearer /, "") ?? "";
-    const account = readAccount(await deps.auth.getUser(token));
-    if (account === null) return json(401, { error: "auth" });
-    return answer({
-      deps,
-      crowd,
-      purge,
-      request,
-      playerId: account.id,
-      access: token,
-      anonymous: account.anonymous,
-    });
+    return answer({ deps, crowd, purge, request });
   };
 }

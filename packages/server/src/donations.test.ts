@@ -16,7 +16,7 @@ import { describe, expect, it } from "vitest";
 import { START, setup } from "./router-setup";
 
 const AT = START + 10 * DAY_MS;
-const PLAYER = "joueur-1";
+const PLAYER = "10000000-0000-4000-8000-000000000001";
 const DONE = { status: "done", outcome: { ok: true } };
 const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 

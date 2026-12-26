@@ -26,8 +26,13 @@ export async function handleResume(
 ): Promise<GameResponse> {
   const playerId = account.id;
   const oldToken = isRecord(body) && "ancien" in body ? String(body.ancien) : "";
-  const previous = readAccount(await deps.auth.getUser(oldToken));
-  if (previous === null) return json(400, { error: "ancien" });
+  const reading = readAccount(await deps.auth.getUser(oldToken));
+  if (reading.kind === "failed") {
+    deps.log(reading.error);
+    return serverError();
+  }
+  if (reading.kind === "refused") return json(400, { error: "ancien" });
+  const previous = reading.account;
   const kept = previous.id === playerId || !previous.anonymous || account.anonymous;
   if (kept) return json(200, { moved: false });
   const { data, error } = await deps.db.rpc("reprendre_partie", {

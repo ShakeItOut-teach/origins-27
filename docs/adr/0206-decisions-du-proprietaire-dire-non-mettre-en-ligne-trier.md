@@ -5,6 +5,8 @@ est de Claude. Remplace en partie l'ADR 0148 et l'ADR 0154 (un point avéré se 
 la sortie), et l'ADR 0008 (mettre en ligne sans accord, maintenant sous 100 joueurs actifs seulement).
 Change les règles C-13 (d'où part une branche) et C-14.
 
+Changé en partie par l'ADR 0213 (26/12/2026) : l'essai du tri est fini, le tri est gardé (décision 3).
+
 Fichiers de la barrière touchés :
 
 - `.claude/skills/revue/SKILL.md` : la portée d'un point, la liste du rangement, l'essai ;
