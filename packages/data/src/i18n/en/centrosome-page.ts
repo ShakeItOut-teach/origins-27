@@ -11,7 +11,7 @@ export const enCentrosomePage: Readonly<Record<CentrosomeTextKey, string>> = {
   "centro.born.title": "Births",
   "centro.born.lot": "×\u00A0{n}",
   "centro.born.voice": "{troop} × {n}, {d}, ends {at}",
-  "centro.born.left": "{d} · ends {at}",
+  "centro.born.left": "{d} · ends\u00A0{at}",
   "centro.born.full": "Queue full: {n} batches waiting. Add to the last one, or wait.",
   "centro.voice.count": "Daughter cells: {n}",
   "centro.voice.attackAll": "Attack of all: {n}",

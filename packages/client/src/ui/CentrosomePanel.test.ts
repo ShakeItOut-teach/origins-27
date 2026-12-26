@@ -625,7 +625,7 @@ describe("la file des naissances (ADR 0096)", () => {
     expect(html).toMatch(
       /data-testid="birth-0"[^]*?× 2[^]*?data-testid="birth-1"[^]*?× 1[^]*?data-testid="birth-2"[^]*?× 4/,
     );
-    expect(count(html, /· fin \d{2}:\d{2}/g)).toBe(3);
+    expect(count(html, /· fin\u00A0\d{2}:\d{2}/g)).toBe(3);
   });
 
   it("une file pleine le dit à la place du curseur ; seul le dernier lot peut encore grossir", () => {

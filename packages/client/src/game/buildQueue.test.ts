@@ -70,7 +70,7 @@ describe("les lignes de la file des chantiers", () => {
     }).format(plan[1]?.endsAt ?? 0);
     const [duration, doneAt] = lines[1]?.when ?? [];
     expect(doneAt?.parts[0]?.icon).toEqual({ kind: "line", name: "clock" });
-    expect(doneAt?.parts[0]?.text).toMatch(new RegExp(`^(demain |\\S+\\. )?${end}$`));
+    expect(doneAt?.parts[0]?.text).toMatch(new RegExp(`^(demain\u00A0|\\S+\\.\u00A0)?${end}$`));
     expect(doneAt?.label).toMatch(/^Fin vers /);
     expect(duration?.parts[0]?.icon).toEqual({ kind: "line", name: "time" });
     expect(lines[0]?.when[0].parts[0]?.text).toMatch(/^\d+ (min|h|j)/);

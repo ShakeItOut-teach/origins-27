@@ -9,7 +9,7 @@ export const frCentrosomePage = {
   "centro.born.title": "Naissances",
   "centro.born.lot": "×\u00A0{n}",
   "centro.born.voice": "{troop} × {n}, {d}, fin {at}",
-  "centro.born.left": "{d} · fin {at}",
+  "centro.born.left": "{d} · fin\u00A0{at}",
   "centro.born.full": "File pleine : {n} lots attendent. Ajoutez au dernier, ou attendez.",
   "centro.voice.count": "Cellules filles : {n}",
   "centro.voice.attackAll": "Attaque de toutes : {n}",
