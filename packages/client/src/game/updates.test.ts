@@ -117,6 +117,10 @@ describe("la page « Nouveautés »", () => {
     expect(notesOf("2026-12-26", 1).filter((id) => !born.includes(id))).toEqual(["queueRow"]);
   });
 
+  it("la rangée des héros attend la première chasse (F-03, ADR 0208)", () => {
+    expect(tiersShowing("heroStrip")).toEqual(TIERS.filter((tier) => isVisible("hunt", tier)));
+  });
+
   it("la fiche d'un rival attend les classements, le contour de défense attend la Cuirasse (F-03)", () => {
     expect(tiersShowing("rivalSheet")).toEqual(
       TIERS.filter((tier) => rubricsOf("season", { tier, inAlliance: false }).includes("power")),

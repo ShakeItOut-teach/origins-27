@@ -129,7 +129,7 @@ export const UPDATES: readonly Update[] = UpdatesSchema.parse([
   { id: "chestList", date: "2026-12-26", shows: "heroes" },
   { id: "goldDot", date: "2026-12-26", shows: "heroes" },
   { id: "heroPurse", date: "2026-12-26", shows: "heroGrowth" },
-  { id: "heroStrip", date: "2026-12-26", shows: "heroes" },
+  { id: "heroStrip", date: "2026-12-26", shows: "hunt" },
   { id: "huntHero", date: "2026-12-26", shows: "rivals" },
   { id: "oceanAbove", date: "2026-12-24", shows: "worldMap" },
   { id: "threeMarches", date: "2026-12-24", shows: "map" },
