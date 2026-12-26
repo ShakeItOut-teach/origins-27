@@ -119,6 +119,10 @@ garde un site ancien ne ferme pas la fenêtre : il ne peut pas être jugé comme
 **Coût** (B-12) : à chaque visite dès le palier 4, une lecture. Trente amis en cours et trente finis depuis moins de sept jours au plus, puis deux recherches par index
 pour chacun de ceux du même océan. Sans ami, elle s'arrête aux amitiés.
 
+**Écart réparé (C-13).** Le commit `0e6e756a` mêlait aux écrans un rangement sans effet à l'écran : les lectures des visites sorties de `createStore`, dans
+`packages/client/src/game/store.ts`. Ce rangement est entré d'abord, seul, par sa propre branche `visites-rangees` (commit `d912e90d`), fusionnée ensuite
+dans celle-ci. L'historique n'est pas réécrit : le commit `0e6e756a` y reste, mais ce rangement n'arrive plus avec les écrans.
+
 ## Ce qui reste
 
 - **Un visiteur qui passe à son compte remet son compteur à zéro** : `porter_la_partie` ne porte ni `attaques` ni `signalements_comptes`, pour aucune des deux sortes. Ses sanctions,
