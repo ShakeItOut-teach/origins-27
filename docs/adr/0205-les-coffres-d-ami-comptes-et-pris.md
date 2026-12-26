@@ -107,8 +107,8 @@ contrôle des dates refuserait ensuite `000005`. Les deux partent ensemble avec 
 
 ## Ce qui reste
 
-- **6 c, `amis-comptes`** : `transferer` et la remise à zéro. Jusque-là, un visiteur qui se connecte à un compte laisse ses coffres d'ami derrière
-  lui. Personne ne voit encore son lien.
+- **6 c, `amis-comptes`** (fait, ADR 0209) : les coffres d'ami suivent le visiteur qui se connecte à un compte ; `compter_tous_les_amis` compte tout le
+  monde avant une remise à zéro. Depuis, `compter_amis` donne aussi le bonus que deux comptes réunis ont atteint, sans attendre un ami de plus.
 - **R-22, la limite de création de comptes par adresse (B-08), n'est pas construite.** Elle est à faire avant la branche 8 (ADR 0186, conception,
   partie 8). D'ici là, `/amis` donne déjà un code à un joueur du palier 4 qui appelle le serveur à la main ; un faux ami compté le reste, avec au
   plus 40 coffres la première saison, dus à l'ouverture de l'ordre. **Avant la branche 8, regarder `friendCounted` et `friendSameAddress`** à

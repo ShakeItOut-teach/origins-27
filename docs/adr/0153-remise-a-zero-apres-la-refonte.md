@@ -177,6 +177,9 @@ sauvegarde sont retirées à la bascule »), qui ne l'avait jamais été.
 
 ## Ce qui reste (19 tables, et tout `auth`)
 
+La prochaine remise à zéro, un autre bloc, devra appeler `compter_tous_les_amis` après ses verrous et avant d'effacer
+`etats_joueur` (ADR 0209, point 10) : sinon, un ami arrivé au palier 4 et pas encore compté serait perdu.
+
 Depuis le 25/12/2026 (ADR 0194, point 10), le bloc garde aussi `codes_ami`, `invitations` et `amities`, et
 `nouvelles_ami` (ADR 0199, point 11).
 
