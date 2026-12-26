@@ -44,7 +44,7 @@ export const frGuardStats = {
   "stats.ocean.noGenes": "Sans gène",
   "stats.refusals.title": "Refus, par motif (7 jours)",
   "stats.refusals.text":
-    "« newcomer », « tooWeak », « tooOften », « shielded » : une attaque entre humains arrêtée par un garde-fou. « tooMany » suivi d’un chemin : un joueur arrêté pour trop de demandes, compté une fois par minute.",
+    "« newcomer », « tooWeak », « tooOften », « shielded » : une attaque entre humains arrêtée par un garde-fou. « tooMany » suivi d’un chemin : un joueur arrêté pour trop de demandes, compté une fois par minute.",
   "stats.devices.title": "Appareils",
   "stats.languages.title": "Langues",
   "stats.sources.title": "D’où ils viennent",
