@@ -1,7 +1,8 @@
 alter table public.signalements_triche
   drop constraint signalements_triche_sorte_check,
   add constraint signalements_triche_sorte_check
-    check (sorte in ('meme_ip', 'meme_ip_pillages', 'amis_pillages'));
+    check (sorte in ('meme_ip', 'meme_ip_pillages', 'amis_pillages')),
+  add column juge_par text check (juge_par in ('jeu', 'gardien'));
 
 alter table public.signalements_comptes
   add column attaque uuid references public.attaques (id) on delete set null;
@@ -75,15 +76,87 @@ as $$
           join public.signalements_comptes d on d.signalement = c.signalement
           join public.signalements_triche s on s.id = c.signalement
           where c.joueur = p_attaquant
+            and c.role = 'profite'
             and d.joueur = p_defenseur
+            and d.role = 'pille'
             and s.saison = p_saison
             and s.sorte in ('meme_ip_pillages', 'amis_pillages')
             and s.sorte <> p_sorte
-            and s.etat = 'juge'
-            and a.regle_le <= s.decide_le
+            and a.regle_le <= coalesce(s.decide_le, now())
         )
     )
   end;
+$$;
+
+create function public.signalement_d_amis (p_saison bigint, p_pilleur uuid, p_pille uuid)
+returns table (id bigint, etat text, verdict text)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select s.id, s.etat, d.verdict
+  from public.signalements_comptes c
+  join public.signalements_comptes d on d.signalement = c.signalement
+  join public.signalements_triche s on s.id = c.signalement
+  where c.joueur = p_pilleur
+    and c.role = 'profite'
+    and d.joueur = p_pille
+    and d.role = 'pille'
+    and s.saison = p_saison
+    and s.sorte = 'amis_pillages'
+  order by s.id desc
+  limit 1;
+$$;
+
+create function public.meme_adresse_signalee (p_saison bigint, p_un uuid, p_autre uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (
+    select 1
+    from public.signalements_comptes c
+    join public.signalements_comptes d on d.signalement = c.signalement
+    join public.signalements_triche s on s.id = c.signalement
+    where c.joueur = p_un
+      and d.joueur = p_autre
+      and s.saison = p_saison
+      and s.sorte = 'meme_ip_pillages'
+  ) and exists (
+    select 1
+    from public.marques_adresse ma
+    join public.marques_adresse mb on mb.marque = ma.marque
+    where ma.joueur = p_un and mb.joueur = p_autre
+  );
+$$;
+
+create function public.ami_pille_prevenu (p_saison bigint, p_joueur uuid, p_attaque uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (
+    select 1
+    from public.attaques a
+    join public.amities f
+      on f.petit = least(a.attaquant, a.defenseur)
+      and f.grand = greatest(a.attaquant, a.defenseur)
+    join public.saisons z on z.id = p_saison
+    cross join lateral (
+      select case when f.petit = p_joueur then f.petit_vu_le else f.grand_vu_le end as le
+    ) vu
+    where a.id = p_attaque
+      and a.defenseur = p_joueur
+      and f.cree_le <= to_timestamp(a.combat / 1000.0)
+      and (f.finie_le is null or f.finie_le > to_timestamp(a.combat / 1000.0))
+      and vu.le >= z.debut
+      and vu.le < to_timestamp(a.depart / 1000.0)
+  );
 $$;
 
 create function public.avertir_ami_pille (
@@ -100,20 +173,9 @@ begin
   if not exists (
     select 1
     from public.signalements_comptes c
-    join public.attaques a on a.id = c.attaque and a.defenseur = c.joueur
-    join public.amities f
-      on f.petit = least(a.attaquant, a.defenseur)
-      and f.grand = greatest(a.attaquant, a.defenseur)
-    join public.saisons z on z.id = p_saison
-    cross join lateral (
-      select case when f.petit = p_joueur then f.petit_vu_le else f.grand_vu_le end as le
-    ) vu
     where c.signalement = p_signalement
       and c.joueur = p_joueur
-      and f.cree_le <= to_timestamp(a.combat / 1000.0)
-      and (f.finie_le is null or f.finie_le > to_timestamp(a.combat / 1000.0))
-      and vu.le >= z.debut
-      and vu.le < to_timestamp(a.depart / 1000.0)
+      and public.ami_pille_prevenu(p_saison, p_joueur, c.attaque)
   ) then
     return false;
   end if;
@@ -139,21 +201,19 @@ declare
   v_id bigint;
   v_etat text;
   v_verdict text;
+  v_juge_par text;
   v_averti boolean;
 begin
-  select s.id, s.etat, d.verdict into v_id, v_etat, v_verdict
-  from public.signalements_comptes c
-  join public.signalements_comptes d on d.signalement = c.signalement
-  join public.signalements_triche s on s.id = c.signalement
-  where c.joueur = p_attaquant
-    and c.role = 'profite'
-    and d.joueur = p_defenseur
-    and d.role = 'pille'
-    and s.saison = p_saison
-    and s.sorte = 'amis_pillages'
-  order by s.id desc
-  limit 1
-  for update of s;
+  select a.id into v_id
+  from public.signalement_d_amis(p_saison, p_attaquant, p_defenseur) a;
+  if v_id is not null then
+    select s.juge_par into v_juge_par
+    from public.signalements_triche s
+    where s.id = v_id
+    for update;
+    select a.id, a.etat, a.verdict into v_id, v_etat, v_verdict
+    from public.signalement_d_amis(p_saison, p_attaquant, p_defenseur) a;
+  end if;
   if v_etat = 'ecarte' then
     return;
   end if;
@@ -170,13 +230,32 @@ begin
   on conflict (signalement, joueur) do update
   set
     pillages = greatest(excluded.pillages, public.signalements_comptes.pillages),
-    attaque = excluded.attaque;
+    attaque = case
+      when public.ami_pille_prevenu(
+        p_saison,
+        public.signalements_comptes.joueur,
+        public.signalements_comptes.attaque
+      ) then public.signalements_comptes.attaque
+      else excluded.attaque
+    end;
 
-  if v_verdict = 'nourrissiere'
-    or (
-      select b.subi > 0
-      from public.butin_entre(p_saison, p_attaquant, array[p_defenseur]) as b
-    ) then
+  if v_verdict = 'nourrissiere' then
+    return;
+  end if;
+  if (
+    select b.subi > 0
+    from public.butin_entre(p_saison, p_attaquant, array[p_defenseur]) as b
+  ) then
+    if v_etat = 'juge'
+      and v_juge_par = 'jeu'
+      and public.ami_pille_prevenu(p_saison, p_defenseur, p_attaque) then
+      update public.signalements_comptes c
+      set verdict = null
+      where c.signalement = v_id;
+      update public.signalements_triche
+      set etat = 'a_regarder', decide_le = null, juge_par = null
+      where id = v_id;
+    end if;
     return;
   end if;
   v_averti := public.avertir_ami_pille(p_saison, p_defenseur, v_id, 'jeu');
@@ -192,7 +271,7 @@ begin
   end
   where c.signalement = v_id;
   update public.signalements_triche
-  set etat = 'juge', decide_le = now()
+  set etat = 'juge', decide_le = now(), juge_par = 'jeu'
   where id = v_id;
   if v_etat = 'a_regarder' then
     perform public.sanctionner_tricheur(p_saison, p_attaquant, v_id, 'jeu');
@@ -389,7 +468,7 @@ begin
   from jsonb_array_elements(p_choix) as e
   where c.signalement = p_signalement and c.numero::text = e ->> 'numero';
   update public.signalements_triche
-  set etat = 'juge', decide_le = now()
+  set etat = 'juge', decide_le = now(), juge_par = 'gardien'
   where id = p_signalement;
   perform public.sanctionner_tricheur(v_saison, c.joueur, p_signalement, 'gardien')
   from public.signalements_comptes c
@@ -466,24 +545,19 @@ begin
   where public.pillages_sans_retour(
       p_saison, 'amis_pillages', p_joueur, v.autre, p_maintenant, p_fenetre_ms
     ) >= p_pillages - 1
-    and not exists (
-      select 1
-      from public.signalements_comptes c
-      join public.signalements_comptes d on d.signalement = c.signalement
-      join public.signalements_triche s on s.id = c.signalement
-      where c.joueur = p_joueur
-        and c.role = 'profite'
-        and d.joueur = v.autre
-        and d.role = 'pille'
-        and s.saison = p_saison
-        and s.sorte = 'amis_pillages'
-    );
+    and not exists (select 1 from public.signalement_d_amis(p_saison, p_joueur, v.autre))
+    and not public.meme_adresse_signalee(p_saison, p_joueur, v.autre);
 
   select jsonb_agg(
-    jsonb_build_object('numero', v.numero, 'nom', v.nom, 'place', v.place) order by v.numero
+    jsonb_build_object(
+      'numero', v.numero,
+      'nom', public.fiche_ami(p_saison, v_monde, v.autre) -> 'nom',
+      'place', v.place
+    )
+    order by v.numero
   ) into v_pille
   from (
-    select l.numero, l.autre, p.place, i.carte ->> 'name' as nom
+    select l.numero, l.autre, p.place
     from (
       select
         a.numero,
@@ -496,8 +570,6 @@ begin
     ) l
     join public.places p
       on p.joueur = l.autre and p.saison = p_saison and p.monde = v_monde
-    left join public.vitrines i
-      on i.saison = p.saison and i.monde = p.monde and i.place = p.place and i.joueur = p.joueur
     where l.vu_le is null or l.vu_le < v_debut
   ) v
   where public.pillages_sans_retour(
@@ -505,17 +577,10 @@ begin
     ) >= p_pillages - 1
     and not exists (
       select 1
-      from public.signalements_comptes c
-      join public.signalements_comptes d on d.signalement = c.signalement
-      join public.signalements_triche s on s.id = c.signalement
-      where c.joueur = v.autre
-        and c.role = 'profite'
-        and d.joueur = p_joueur
-        and d.role = 'pille'
-        and s.saison = p_saison
-        and s.sorte = 'amis_pillages'
-        and (s.etat = 'ecarte' or d.verdict = 'nourrissiere')
-    );
+      from public.signalement_d_amis(p_saison, v.autre, p_joueur) s
+      where s.etat = 'ecarte' or s.verdict = 'nourrissiere'
+    )
+    and not public.meme_adresse_signalee(p_saison, p_joueur, v.autre);
 
   if v_pilleur is null and v_pille is null then
     return null;
@@ -970,6 +1035,9 @@ $$;
 
 revoke all on function
   public.pillages_sans_retour (bigint, text, uuid, uuid, bigint, bigint),
+  public.signalement_d_amis (bigint, uuid, uuid),
+  public.meme_adresse_signalee (bigint, uuid, uuid),
+  public.ami_pille_prevenu (bigint, uuid, uuid),
   public.avertir_ami_pille (bigint, uuid, bigint, text),
   public.signaler_amis (bigint, uuid, uuid, integer, uuid),
   public.regler_attaque (uuid, jsonb, jsonb, jsonb, bigint, integer, integer),
@@ -990,6 +1058,9 @@ grant execute on function
 to service_role;
 revoke all on function
   public.pillages_sans_retour (bigint, text, uuid, uuid, bigint, bigint),
+  public.signalement_d_amis (bigint, uuid, uuid),
+  public.meme_adresse_signalee (bigint, uuid, uuid),
+  public.ami_pille_prevenu (bigint, uuid, uuid),
   public.avertir_ami_pille (bigint, uuid, bigint, text),
   public.signaler_amis (bigint, uuid, uuid, integer, uuid),
   public.vue_triche (uuid, bigint, date, integer, boolean),
