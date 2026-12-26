@@ -54,7 +54,8 @@ avec sept conseils numérotés. Sa réponse : « Oui aux conseils 62 a 68 ». Ce
 7. **La liste** (`ui/HeroPurseSheets.tsx`) : l'ambre en haut, puis les héros possédés, du plus proche au
    plus lointain, avec leurs étoiles et les deux jauges ; ceux qui ont toutes leurs étoiles ferment la
    liste. Un héros touché remplace la liste par sa fiche : jamais deux fenêtres (G-18). Fermer la fiche
-   rend le jeu, pas la liste. Choix de Claude, à confirmer.
+   rend le jeu, pas la liste. Choix de Claude, à confirmer. Un « ? », au bout de la ligne de l'ambre, nomme
+   les icônes de la liste (G-60).
 8. **Le point or** : sur le Symbiosome et l'onglet Cellule, avec les coffres ; à la place du héros prêt ;
    sur la porte de la collection seulement si un héros prêt n'a pas de place ; sur sa carte ; sur
    « Ajouter une étoile » quand il est allumé. Il reste tant qu'une étoile est payable : le toucher qui
@@ -89,7 +90,7 @@ entière est refusée. La version de sauvegarde ne change pas. Aucune table, auc
 ## La mesure (C-17)
 
 `heroPurse` : la liste ouverte depuis la languette. Comparée à `heroStarred`, elle dit si voir l'ambre
-fait ajouter plus d'étoiles.
+fait ajouter plus d'étoiles. `legendPurse` : le « ? » de cette liste ouvert.
 
 ## Conséquences
 

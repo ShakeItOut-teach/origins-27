@@ -11,6 +11,8 @@ import { HeroPurse } from "./HeroPurse";
 import { HeroPurseSheets } from "./HeroPurseSheets";
 import { HeroStarUp } from "./HeroStarUp";
 import { HeroTeam } from "./HeroTeam";
+import { ScreenLegend } from "./ScreenLegend";
+import { propsOf } from "./heldHooks.fixture";
 import { button, growing, grown, rich, spy } from "./heroGrowth.fixture";
 
 const HERO = "heros-limule";
@@ -100,6 +102,31 @@ describe("la liste des héros et de leurs essences", () => {
     const css = readSheet("../ui/HeroPurseSheets.css");
     expect(ruleOf(css, ".hero-purse-price")).toContain("flex-wrap: wrap");
     expect(ruleOf(css, ".hero-purse-price > *")).toContain("min-width: max-content");
+  });
+
+  it("la liste a son « ? », qui nomme chaque icône montrée et aucune autre (G-60)", () => {
+    const named = (state: PlayerState) => {
+      const page = HeroPurseSheets({
+        ...{ state, open: "list", lang: "fr", send: spy(true).send },
+        ...{ onOpen: nothing, onChests: nothing },
+      });
+      const list = page.type as (props: unknown) => unknown;
+      const legend = propsOf(list(page.props), ScreenLegend);
+      expect(legend?.gesture).toBe("legendPurse");
+      return legend?.entries() ?? [];
+    };
+    const drawn = (state: PlayerState): readonly string[] => {
+      const icons = [...sheet(state).matchAll(/data-icon="([^"]+)"/g)].map(([, id]) => id ?? "");
+      return [...new Set(icons)].filter((id) => !["help", "close", "next"].includes(id)).sort();
+    };
+    for (const state of [READY, SHORT, growing({ amber: 5 })]) {
+      const entries = named(state);
+      const dot = entries.filter((entry) => entry.look?.includes("wait-dot"));
+      const icons = entries.filter((entry) => !dot.includes(entry)).map((entry) => entry.id);
+      expect([...icons].sort()).toEqual(drawn(state));
+      expect(dot).toHaveLength(sheet(state).includes("wait-dot") ? 1 : 0);
+    }
+    expect(named(growing({ amber: 5 })).map((entry) => entry.id)).toEqual(["amber"]);
   });
 
   it("sans héros, elle dit d'où ils viennent et y mène", () => {

@@ -4,7 +4,7 @@ import { noteGesture } from "../game/gestures";
 import { amberFact } from "../game/heroPurse";
 import { heroName } from "../game/heroView";
 import { purseFocus } from "../game/purseFocus";
-import { starRows } from "../game/starList";
+import { listLegend, starRows } from "../game/starList";
 import type { StarRow } from "../game/starList";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
@@ -13,6 +13,7 @@ import { GoMark } from "./GoMark";
 import { HeroGauge } from "./HeroGauge";
 import { HeroMedal, HeroStars } from "./HeroPlate";
 import { HeroSheet } from "./HeroSheet";
+import { ScreenLegend } from "./ScreenLegend";
 import { SheetFrame } from "./SheetFrame";
 import { StarDot } from "./StarDot";
 import "./Heroes.css";
@@ -74,9 +75,17 @@ function StarList(props: Props) {
       onClose={props.onClose}
       side
     >
-      <p className="hero-purse-amber">
-        <FactView fact={amberFact(lang, state.heroes.amber)} />
-      </p>
+      <div className="hero-purse-top">
+        <p className="hero-purse-amber">
+          <FactView fact={amberFact(lang, state.heroes.amber)} />
+        </p>
+        <ScreenLegend
+          lang={lang}
+          gesture="legendPurse"
+          entries={() => listLegend(state, lang)}
+          testId="purse-legend"
+        />
+      </div>
       {rows.length === 0 ? (
         <p>{t("purse.none")}</p>
       ) : (

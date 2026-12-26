@@ -1,3 +1,17 @@
+.hero-purse-top {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+}
+
+.hero-purse-top .screen-legend {
+  display: contents;
+}
+
+.hero-purse-top .legend {
+  grid-area: 2 / 1 / auto / -1;
+}
+
 .hero-purse-amber {
   margin: 0;
   color: var(--gold);

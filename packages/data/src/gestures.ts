@@ -230,6 +230,7 @@ export const GESTURES = [
   "legendCell",
   "legendSheet",
   "legendQueue",
+  "legendPurse",
   "legendEvents",
   "legendDrills",
   "legendAlliance",

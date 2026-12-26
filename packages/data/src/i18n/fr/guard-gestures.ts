@@ -201,6 +201,7 @@ export const frGuardGestures = {
   "gesture.storyEnd": "Rapports\u00A0: ancien récit en images lu jusqu’au bout",
   "gesture.storyDetail": "Rapports\u00A0: explication du résultat dépliée",
   "gesture.legendSheet": "Fiche d’un organite\u00A0: légende du «\u00A0?\u00A0» ouverte",
+  "gesture.legendPurse": "Étoiles des héros\u00A0: légende du «\u00A0?\u00A0» ouverte",
   "gesture.legendEvents": "Événements\u00A0: légende du «\u00A0?\u00A0» ouverte",
   "gesture.eventSheet": "Événements\u00A0: fiche d’un événement ouverte",
   "gesture.legendHeader": "En-tête\u00A0: légende du «\u00A0?\u00A0» ouverte, dans l’aide",

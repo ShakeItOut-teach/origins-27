@@ -203,6 +203,7 @@ export const enGuardGestures = {
   "gesture.storyEnd": "Reports: former picture story read to the end",
   "gesture.storyDetail": "Reports: explanation of the result unfolded",
   "gesture.legendSheet": "Organelle card: “?” legend opened",
+  "gesture.legendPurse": "Hero stars: “?” legend opened",
   "gesture.legendEvents": "Events: “?” legend opened",
   "gesture.eventSheet": "Events: an event’s sheet opened",
   "gesture.legendHeader": "Header: “?” legend opened, in the help",

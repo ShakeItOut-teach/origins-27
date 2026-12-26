@@ -5,6 +5,7 @@ import { HERO_IDS, HERO_SLOTS } from "@o27/data";
 import type { HeroId } from "@o27/data";
 import { legendOf, line } from "./facts";
 import type { LegendEntry } from "./facts";
+import { heroLegend } from "./heroFacts";
 import { starGauges } from "./heroGrowthFacts";
 import type { GaugeFact } from "./heroGrowthFacts";
 import { amberFact, cellsFact } from "./heroPurse";
@@ -104,4 +105,14 @@ export function starRows(state: PlayerState, lang: Lang): readonly StarRow[] {
       gauges: cost === null ? [] : starGauges(lang, heroes, hero, cost),
     };
   });
+}
+
+export function listLegend(state: PlayerState, lang: Lang): LegendEntry[] {
+  const rows = starRows(state, lang);
+  const facts = rows.flatMap((row) => row.gauges.map((gauge) => gauge.fact));
+  const stars = rows.length > 0 ? [line("star")] : [];
+  const signs = heroLegend(lang, [amberFact(lang, state.heroes.amber), ...facts], stars);
+  if (!rows.some((row) => row.ready)) return signs;
+  const ready = { mark: "", look: "wait-dot on-legend", text: translate(lang, "purse.ready") };
+  return [...signs, { id: "star-ready", icon: null, ...ready }];
 }
