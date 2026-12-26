@@ -33,6 +33,33 @@ export function netRate(state: PlayerState, resource: ResourceId): number {
   return resource === "sugar" ? made - upkeepRate(state) : made;
 }
 
+const DRIVES = [
+  "construction",
+  "buildQueue",
+  "organelles",
+  "troops",
+  "training",
+  "trainingQueue",
+  "splicing",
+  "sorties",
+  "escort",
+] as const satisfies readonly (keyof PlayerState)[];
+const FORESEEN_MS = 5000;
+
+let foreseen: { readonly from: PlayerState; readonly built: PlayerState } | null = null;
+
+function onceBuilt(state: PlayerState, endsAt: number): PlayerState {
+  if (foreseen !== null) {
+    const { from, built } = foreseen;
+    const age = state.now - from.now;
+    if (age >= 0 && age < FORESEEN_MS && DRIVES.every((key) => state[key] === from[key]))
+      return built;
+  }
+  const built = advance(state, endsAt).state;
+  foreseen = { from: state, built };
+  return built;
+}
+
 /**
  * Le temps pour avoir `cost` de cette ressource : avec ce que la cellule gagne aujourd'hui, ou,
  * si elle n'en gagne pas, avec ce qu'apportera le chantier en cours (le Réticulum qui se bâtit
@@ -43,8 +70,9 @@ function waitFor(state: PlayerState, resource: ResourceId, cost: number): number
   if (rate > 0) return Math.ceil((cost - state.resources[resource]) / rate);
   const building = state.construction;
   if (building === null || building.endsAt <= state.now) return null;
-  // Le moteur amène la partie à la fin du chantier : l'organite bâti, la réserve à jour.
-  const after = advance(state, building.endsAt).state;
+  const { effect } = BALANCE.organelles[building.organelle];
+  if (effect.kind !== "production" || effect.resource !== resource) return null;
+  const after = onceBuilt(state, building.endsAt);
   const later = netRate(after, resource);
   // Seul un chantier qui la produit compte : des cellules filles mortes de faim entre-temps, ou
   // une production qui ne couvre toujours pas ce qu'elles mangent, ne promettent rien.
