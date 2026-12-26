@@ -24,8 +24,8 @@ function readRaider(row: unknown): RaidingFriend {
   return { id, name: typeof name === "string" ? name : null, slot };
 }
 
-function readWarning(value: unknown): FriendRaidWarning | null {
-  if (value === null) return null;
+function readWarning(value: unknown): FriendRaidWarning | undefined {
+  if (value === null) return undefined;
   if (!isRecord(value)) throw unreadable("avertissements_ami");
   const { pilleur: raiding, pille: raidedBy } = value;
   if (!Array.isArray(raiding) || !raiding.every(isCount) || !Array.isArray(raidedBy)) {
@@ -38,7 +38,7 @@ export async function friendRaidWarning(
   deps: CountDeps,
   seasonId: number,
   playerId: string,
-): Promise<FriendRaidWarning | null> {
+): Promise<FriendRaidWarning | null | undefined> {
   try {
     return readWarning(
       await mustCall(deps.db, "avertissements_ami", {

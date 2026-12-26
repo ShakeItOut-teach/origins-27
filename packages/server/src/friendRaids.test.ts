@@ -78,7 +78,7 @@ describe("/etat prévient les deux amis avant le troisième pillage", () => {
 
   it("avant le palier des amis, et pour un ordre : rien n'est demandé", async () => {
     const t = visitor(FRIENDS_TIER - 1);
-    await t.post("etat", { info: INFO });
+    expect((await t.post("etat", { info: INFO })).body).not.toHaveProperty("friendRaids");
     expect(t.names()).not.toContain("avertissements_ami");
     const u = visitor();
     await u.post("ordre", { id: "o-1", order: { type: "collect" } });
@@ -97,7 +97,7 @@ describe("/etat prévient les deux amis avant le troisième pillage", () => {
     const t = warned(found);
     const reply = await t.post("etat", { info: INFO });
     expect(reply.status).toBe(200);
-    expect(reply.body).not.toHaveProperty("friendRaids");
+    expect(reply.body).toHaveProperty("friendRaids", null);
     expect(t.logs).toHaveLength(1);
   });
 
@@ -107,8 +107,7 @@ describe("/etat prévient les deux amis avant le troisième pillage", () => {
     t.db.fail("avertissements_ami", { message: "panne" });
     const reply = await t.post("etat", { info: INFO });
     expect(reply.status).toBe(200);
-    expect(reply.body).toMatchObject({ sanction: NOTICE });
-    expect(reply.body).not.toHaveProperty("friendRaids");
+    expect(reply.body).toMatchObject({ sanction: NOTICE, friendRaids: null });
     expect(t.logs).toEqual([{ message: "panne" }]);
   });
 });

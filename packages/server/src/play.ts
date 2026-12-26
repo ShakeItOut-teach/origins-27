@@ -174,7 +174,9 @@ export async function playState(
     const [, sanction, friendRaids] = await Promise.all([
       markThenCount(deps, playerId, mark, reply.state.tier),
       pendingSanction(deps, playerId, deps.seasonId),
-      reply.state.tier >= FRIENDS_TIER ? friendRaidWarning(deps, deps.seasonId, playerId) : null,
+      reply.state.tier >= FRIENDS_TIER
+        ? friendRaidWarning(deps, deps.seasonId, playerId)
+        : undefined,
     ]);
     showCard(deps, playerId, reply.state);
     // Les prochains instants à prévenir sur le téléphone (QV-20) ; rien sans appareil abonné.
@@ -207,7 +209,7 @@ export async function playState(
     return json(STATUS[reply.status], {
       ...reply,
       ...(sanction === null ? {} : { sanction }),
-      ...(friendRaids === null ? {} : { friendRaids }),
+      ...(friendRaids === undefined ? {} : { friendRaids }),
     });
   }
   return json(STATUS[reply.status], reply);

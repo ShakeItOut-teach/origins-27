@@ -97,7 +97,7 @@ Le serveur fait foi. Il reçoit des ordres, appelle `core`, écrit en base.
   (`purger_nouvelles_ami`) suit celle des sanctions.
 - `friendRaids.ts` : le pillage à sens unique entre amis (ADR 0211) — `friendRaidWarning` lit `avertissements_ami` à chaque visite dès le palier des
   amis, et `/etat` rend `friendRaids` (`raiding` : les places des amis à ne plus piller ; `raidedBy` : qui vous pille), absent s'il n'y a rien ; une
-  panne va au journal, la visite répond. `closeRaidWarning` (`voir_avertissement_ami`) note que la fenêtre est fermée, et la compte (`FRIEND_RAIDED_GESTURE`).
+  panne va au journal et rend `friendRaids: null` (la base n'a pas répondu, l'appareil garde ce qu'il savait), la visite répond. `closeRaidWarning` (`voir_avertissement_ami`) note que la fenêtre est fermée, et la compte (`FRIEND_RAIDED_GESTURE`).
   Le signalement et les sanctions sont écrits par la base, dans `regler_attaque` (`signaler_amis`).
 - `friendChests.ts` : les coffres d'ami (ADR 0205) — `countFriends` compte les invités arrivés au palier 4 (`compter_amis`), à chaque visite à
   partir de ce palier et avant de lire la page, sans jamais les faire échouer ; les mesures (`FRIEND_CHEST_GESTURES`). `friendCount.ts` : les
