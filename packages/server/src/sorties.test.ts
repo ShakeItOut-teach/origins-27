@@ -252,7 +252,7 @@ describe("les ordres de sortie passent la porte du serveur", () => {
     if (!first || !second || !prey) throw new Error("cibles attendues");
     expect(ROUTER_NOW).toBe(at);
     const t = setup();
-    t.states.set("joueur-1", { etat: ready(), version: 1 });
+    t.states.set("10000000-0000-4000-8000-000000000001", { etat: ready(), version: 1 });
     let n = 0;
     const post = async (order: unknown) => {
       n += 1;
@@ -298,7 +298,7 @@ describe("les ordres de sortie passent la porte du serveur", () => {
     if (!near || !next) throw new Error("gisements attendus");
     const t = setup();
     const etat = JSON.parse(serializeState(base)) as unknown;
-    t.states.set("joueur-1", { etat, version: 1 });
+    t.states.set("10000000-0000-4000-8000-000000000001", { etat, version: 1 });
     let n = 0;
     const post = (order: unknown, orderId = id((n += 1))) => t.post("ordre", { orderId, order });
     const amounts = (name: string) => t.db.argsOf(name);
@@ -312,7 +312,10 @@ describe("les ordres de sortie passent la porte du serveur", () => {
     await post({ type: "cancelExpedition", target: first.id });
     await t.settle();
     const [one, other] = amounts("prendre_gisement");
-    expect(one).toMatchObject({ p_gisement: near.id, p_joueur: "joueur-1" });
+    expect(one).toMatchObject({
+      p_gisement: near.id,
+      p_joueur: "10000000-0000-4000-8000-000000000001",
+    });
     expect(amounts("rendre_gisement")).toEqual([other, one]);
   });
 
@@ -371,7 +374,7 @@ describe("les ordres de sortie passent la porte du serveur", () => {
   it("un départ refusé ou rejoué ne compte pas dans la mesure", async () => {
     if (!first) throw new Error("lieu attendu");
     const t = setup();
-    t.states.set("joueur-1", { etat: ready(), version: 1 });
+    t.states.set("10000000-0000-4000-8000-000000000001", { etat: ready(), version: 1 });
     const body = { orderId: id(1), order: { type: "sendExpedition", place: first.id } };
     await t.post("ordre", body);
     await t.post("ordre", body);

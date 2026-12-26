@@ -3,7 +3,7 @@ import type { PlayerState } from "@o27/core";
 import { describe, expect, it } from "vitest";
 import { BOB, INFO, setup } from "./router-setup";
 
-const PLAYER = "joueur-1";
+const PLAYER = "10000000-0000-4000-8000-000000000001";
 const FOE = "o:41";
 
 function kept(t: ReturnType<typeof setup>): PlayerState {

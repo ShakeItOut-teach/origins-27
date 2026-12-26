@@ -20,8 +20,8 @@ const JSON_HEADERS = {
 const TOO_MANY = { status: 429, headers: JSON_HEADERS, body: { status: "tooMany" } };
 
 const ACCOUNTS = {
-  JETON: { id: "joueur-1", is_anonymous: true },
-  AUTRE: { id: "joueur-2", is_anonymous: true },
+  JETON: { id: "10000000-0000-4000-8000-000000000001", is_anonymous: true },
+  AUTRE: { id: "20000000-0000-4000-8000-000000000001", is_anonymous: true },
 };
 
 function setup() {
@@ -55,7 +55,10 @@ function setup() {
     return { status: reply.status, headers: reply.headers, body: parsed };
   }
   /** Use toute la fenêtre d'un chemin, comme l'auraient fait des demandes déjà passées. */
-  async function exhaust(route: (typeof SERVER_ROUTES)[number], player = "joueur-1") {
+  async function exhaust(
+    route: (typeof SERVER_ROUTES)[number],
+    player = "10000000-0000-4000-8000-000000000001",
+  ) {
     const { max, windowSeconds } = RATE_LIMITS[route];
     for (let i = 0; i < max; i += 1) {
       const { data } = await db.rpc("prendre_jeton", {
@@ -88,7 +91,7 @@ describe("B-08 : chaque chemin du serveur a sa limite de débit", () => {
       expect(t.names()).toEqual(["prendre_jeton"]);
       expect(t.db.argsOf("prendre_jeton")).toEqual([
         {
-          p_joueur: "joueur-1",
+          p_joueur: "10000000-0000-4000-8000-000000000001",
           p_chemin: route,
           p_max: RATE_LIMITS[route].max,
           p_fenetre_ms: RATE_LIMITS[route].windowSeconds * 1000,
@@ -183,14 +186,23 @@ describe("sans session valide", () => {
     ["rien", ""],
     ["la clé publique d'aujourd'hui", "Bearer sb_publishable_abc"],
     ["la clé publique d'avant, un jeton sans joueur", bearing(segment({ role: "anon" }))],
-    ["un jeton sans signature", `Bearer e30.${segment({ sub: "joueur-1" })}`],
+    [
+      "un jeton sans signature",
+      `Bearer e30.${segment({ sub: "10000000-0000-4000-8000-000000000001" })}`,
+    ],
     ["un joueur vide", bearing(segment({ sub: "" }))],
     ["un joueur démesuré", bearing(segment({ sub: "a".repeat(65) }))],
     ["un joueur qui n'est pas un texte", bearing(segment({ sub: 12 }))],
-    ["une charge qui n'est pas un objet", bearing(segment("joueur-1"))],
+    ["une charge qui n'est pas un objet", bearing(segment("10000000-0000-4000-8000-000000000001"))],
     ["une charge illisible", bearing("%%%")],
-    ["du texte qui n'est pas du JSON", bearing(toB64url(utf8("joueur-1")))],
-    ["un jeton démesuré", bearing(segment({ sub: "joueur-1", trop: "a".repeat(10_000) }))],
+    [
+      "du texte qui n'est pas du JSON",
+      bearing(toB64url(utf8("10000000-0000-4000-8000-000000000001"))),
+    ],
+    [
+      "un jeton démesuré",
+      bearing(segment({ sub: "10000000-0000-4000-8000-000000000001", trop: "a".repeat(10_000) })),
+    ],
   ])("%s : 401, sans appel ni à la base ni au service des comptes", async (_, authorization) => {
     const t = setup();
     expect(await t.send("etat", {}, authorization)).toEqual(REFUSED);

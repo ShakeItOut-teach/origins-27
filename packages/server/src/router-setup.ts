@@ -47,10 +47,10 @@ export const MESSAGE = {
 };
 
 const ACCOUNTS: FakeAccounts = {
-  JETON: { id: "joueur-1", is_anonymous: true },
-  ANCIEN: { id: "anonyme-2", is_anonymous: true },
-  COMPTE: { id: "compte-3", is_anonymous: false },
-  AUTRE: { id: "compte-4", is_anonymous: false },
+  JETON: { id: "10000000-0000-4000-8000-000000000001", is_anonymous: true },
+  ANCIEN: { id: "30000000-0000-4000-8000-000000000001", is_anonymous: true },
+  COMPTE: { id: "40000000-0000-4000-8000-000000000001", is_anonymous: false },
+  AUTRE: { id: "50000000-0000-4000-8000-000000000001", is_anonymous: false },
 };
 
 /** Les fonctions de la base qui ne font que noter, et celles du monde, des combats et de la clôture. */

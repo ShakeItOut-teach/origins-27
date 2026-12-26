@@ -71,7 +71,7 @@ describe("la marque", () => {
   });
 });
 
-const ACCOUNTS = { JETON: { id: "joueur-1", is_anonymous: true } };
+const ACCOUNTS = { JETON: { id: "10000000-0000-4000-8000-000000000001", is_anonymous: true } };
 
 /** Une partie neuve, servie par une fausse base, avec ou sans clé de marque. */
 function setup(markKey?: string, signer: Signer = SIGNER) {
@@ -133,7 +133,7 @@ describe("/etat garde la marque du jour", () => {
     const mark = await markWith(KEY, ADDRESS);
     expect(t.db.argsOf("noter_marque")).toEqual([
       {
-        p_joueur: "joueur-1",
+        p_joueur: "10000000-0000-4000-8000-000000000001",
         p_jour: "2027-01-04",
         p_marque: mark,
         p_garder_jours: CHEAT.markDays,

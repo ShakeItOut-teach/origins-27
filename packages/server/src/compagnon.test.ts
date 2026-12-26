@@ -2,7 +2,7 @@ import { createPlayer, serializeState } from "@o27/core";
 import { describe, expect, it } from "vitest";
 import { JSON_HEADERS, NOW, setup, START } from "./router-setup";
 
-const PLAYER = "joueur-1";
+const PLAYER = "10000000-0000-4000-8000-000000000001";
 
 const FORMER_ORDERS = [
   { type: "tamePredator", predator: "p:0:0:0", party: { hunter: 1 } },

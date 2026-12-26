@@ -22,11 +22,14 @@ describe("le journal des APEX passe par le serveur (BP-04)", () => {
   it("la vitrine d'un joueur sorti des eaux porte sa lignée, son instant et sa place", async () => {
     const t = setup();
     await t.post("etat", { info: INFO });
-    const saved = t.states.get("joueur-1");
+    const saved = t.states.get("10000000-0000-4000-8000-000000000001");
     if (saved === undefined) throw new Error("partie attendue");
     const state = deserializeState(JSON.stringify(saved.etat));
     const landed: PlayerState = { ...state, apex: { endsAt: state.now - DAY_MS, place: 7 } };
-    t.states.set("joueur-1", { ...saved, etat: JSON.parse(JSON.stringify(landed)) as unknown });
+    t.states.set("10000000-0000-4000-8000-000000000001", {
+      ...saved,
+      etat: JSON.parse(JSON.stringify(landed)) as unknown,
+    });
     await t.post("etat", { info: INFO });
     await t.settle();
     const shown = t.db.argsOf("montrer_vitrine").at(-1);
@@ -42,7 +45,7 @@ describe("le journal des APEX passe par le serveur (BP-04)", () => {
     const reply = await t.post("etat", { info: INFO });
     const body = reply.body as { state: { crowd: Crowd } };
     expect(body.state.crowd.cards[0]?.apex).toEqual(apex);
-    const saved = t.states.get("joueur-1");
+    const saved = t.states.get("10000000-0000-4000-8000-000000000001");
     if (saved === undefined) throw new Error("partie attendue");
     const state = deserializeState(JSON.stringify(saved.etat));
     const paper = gazette(withCrowd(state, body.state.crowd));

@@ -101,13 +101,21 @@ describe("la clôture de la saison (R-139, tâche A2)", () => {
   it("après la fermeture, une visite fige d'abord un lot de parties, avec la foule de leur monde", async () => {
     const t = setup();
     await t.post("etat", { info: INFO });
-    const stored = t.states.get("joueur-1");
+    const stored = t.states.get("10000000-0000-4000-8000-000000000001");
     if (stored === undefined) throw new Error("partie attendue");
     t.time.now = END + 3_600_000;
-    // Le lot de la base : la partie de joueur-1, comme si elle dormait, dans le monde 2.
+    // Le lot de la base : la partie de 10000000-0000-4000-8000-000000000001, comme si elle dormait, dans le monde 2.
     t.db.answer("prendre_lot_a_figer", () => ({
       monde: 2,
-      lot: [{ joueur: "joueur-1", place: 0, prisLe: NOW, etat: stored.etat, version: 1 }],
+      lot: [
+        {
+          joueur: "10000000-0000-4000-8000-000000000001",
+          place: 0,
+          prisLe: NOW,
+          etat: stored.etat,
+          version: 1,
+        },
+      ],
     }));
     const reply = await t.post("etat", { info: INFO });
     expect(reply.status).toBe(200);
@@ -116,7 +124,7 @@ describe("la clôture de la saison (R-139, tâche A2)", () => {
     expect(t.db.argsOf("prendre_lot_a_figer")).toEqual([
       {
         p_saison: 1,
-        p_joueur: "joueur-1",
+        p_joueur: "10000000-0000-4000-8000-000000000001",
         p_taille_monde: WORLD_PLACES,
         p_lot: SEASON_CLOSING.batch,
         p_essais: SEASON_CLOSING.attempts,
@@ -138,7 +146,10 @@ describe("la clôture de la saison (R-139, tâche A2)", () => {
     expect(written?.p_saison).toBe(1);
     expect(written?.p_debut).toBe(START);
     expect(written?.p_lignes).toHaveLength(1);
-    expect(written?.p_lignes[0]).toMatchObject({ joueur: "joueur-1", version: 1 });
+    expect(written?.p_lignes[0]).toMatchObject({
+      joueur: "10000000-0000-4000-8000-000000000001",
+      version: 1,
+    });
     expect(written?.p_lignes[0]?.etat.now).toBe(END);
     expect(written?.p_lignes[0]?.cle).toMatch(/^[0-9]{61}$/);
     expect(t.logs).toEqual([]);
@@ -147,12 +158,20 @@ describe("la clôture de la saison (R-139, tâche A2)", () => {
   it("sans la foule du monde du lot, rien n'est figé ; la panne va au journal", async () => {
     const t = setup();
     await t.post("etat", { info: INFO });
-    const stored = t.states.get("joueur-1");
+    const stored = t.states.get("10000000-0000-4000-8000-000000000001");
     if (stored === undefined) throw new Error("partie attendue");
     t.time.now = END + 3_600_000;
     t.db.answer("prendre_lot_a_figer", () => ({
       monde: 2,
-      lot: [{ joueur: "joueur-1", place: 0, prisLe: NOW, etat: stored.etat, version: 1 }],
+      lot: [
+        {
+          joueur: "10000000-0000-4000-8000-000000000001",
+          place: 0,
+          prisLe: NOW,
+          etat: stored.etat,
+          version: 1,
+        },
+      ],
     }));
     const failure = { message: "foule" };
     t.db.fail("lire_foule_du_monde", failure);
@@ -247,7 +266,11 @@ describe("le tournoi des APEX (ADR 0111)", () => {
     expect(names.indexOf("prendre_lot_a_figer")).toBeLessThan(names.indexOf("monde_a_compter"));
     expect(names.indexOf("monde_a_compter")).toBeLessThan(names.indexOf("lire_tournoi"));
     expect(t.db.argsOf("lire_tournoi")).toEqual([
-      { p_saison: 1, p_joueur: "joueur-1", p_taille_monde: WORLD_PLACES },
+      {
+        p_saison: 1,
+        p_joueur: "10000000-0000-4000-8000-000000000001",
+        p_taille_monde: WORLD_PLACES,
+      },
     ]);
     expect(t.logs).toEqual([]);
   });

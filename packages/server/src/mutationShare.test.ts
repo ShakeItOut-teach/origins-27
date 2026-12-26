@@ -31,11 +31,11 @@ const choose = {
 describe("l'ordre chooseGenes passe par le serveur (ADR 0112)", () => {
   it("deux gènes acceptés : la partie les garde, la ligne est payée, chacun est compté", async () => {
     const t = setup();
-    t.states.set("joueur-1", { etat: atGrid(), version: 1 });
+    t.states.set("10000000-0000-4000-8000-000000000001", { etat: atGrid(), version: 1 });
     const reply = await t.post("ordre", choose);
     expect(t.logs).toEqual([]);
     expect(reply.body).toMatchObject({ status: "done", outcome: { ok: true } });
-    const saved = t.states.get("joueur-1");
+    const saved = t.states.get("10000000-0000-4000-8000-000000000001");
     const state = deserializeState(JSON.stringify(saved?.etat));
     expect(state.mutations).toEqual(["thickWall", "swiftCilia"]);
     expect(state.resources.sugar).toBe((1_000 - BALANCE.geneGrid.price.base) * MICRO);
@@ -49,7 +49,7 @@ describe("l'ordre chooseGenes passe par le serveur (ADR 0112)", () => {
 
   it("un gène hors de la ligne ouverte : refusé, rien n'est compté", async () => {
     const t = setup();
-    t.states.set("joueur-1", { etat: atGrid(), version: 1 });
+    t.states.set("10000000-0000-4000-8000-000000000001", { etat: atGrid(), version: 1 });
     const wrong = {
       orderId: ORDER_ID,
       order: { type: "chooseGenes", genes: ["thrift", "thickWall"] },
@@ -65,7 +65,7 @@ describe("l'ordre chooseGenes passe par le serveur (ADR 0112)", () => {
 
   it("un ordre mal formé (trop de gènes, gène inconnu) : refusé avant le moteur", async () => {
     const t = setup();
-    t.states.set("joueur-1", { etat: atGrid(), version: 1 });
+    t.states.set("10000000-0000-4000-8000-000000000001", { etat: atGrid(), version: 1 });
     const many = { orderId: ORDER_ID, order: { type: "chooseGenes", genes: [...MUTATION_IDS] } };
     expect((await t.post("ordre", many)).body).toMatchObject({ status: "invalid" });
     const unknown = { orderId: ORDER_ID, order: { type: "chooseGenes", genes: ["wings"] } };
@@ -74,7 +74,7 @@ describe("l'ordre chooseGenes passe par le serveur (ADR 0112)", () => {
 
   it("l'ancien ordre d'un site resté ouvert : refusé par un code qu'il connaît", async () => {
     const t = setup();
-    t.states.set("joueur-1", { etat: atGrid(), version: 1 });
+    t.states.set("10000000-0000-4000-8000-000000000001", { etat: atGrid(), version: 1 });
     const old = { orderId: ORDER_ID, order: { type: "chooseMutation", mutation: FIRST } };
     const reply = await t.post("ordre", old);
     expect(reply.body).toMatchObject({ status: "done", outcome: { ok: false, error: "noOffer" } });
@@ -83,7 +83,10 @@ describe("l'ordre chooseGenes passe par le serveur (ADR 0112)", () => {
   it("la deuxième ligne, à son palier : comptée, sans entrer de nouveau au total", async () => {
     const t = setup();
     const done: MutationId[] = ["thickWall", "swiftCilia"];
-    t.states.set("joueur-1", { etat: atGrid(done, BALANCE.geneGrid.rowTiers[1]), version: 1 });
+    t.states.set("10000000-0000-4000-8000-000000000001", {
+      etat: atGrid(done, BALANCE.geneGrid.rowTiers[1]),
+      version: 1,
+    });
     const reply = await t.post("ordre", {
       orderId: ORDER_ID,
       order: { type: "chooseGenes", genes: ["thrift", "harpoon"] },
@@ -98,7 +101,10 @@ describe("l'ordre chooseGenes passe par le serveur (ADR 0112)", () => {
 
   it("la deuxième ligne avant son palier : refusée, rien n'est compté", async () => {
     const t = setup();
-    t.states.set("joueur-1", { etat: atGrid(["thickWall", "swiftCilia"]), version: 1 });
+    t.states.set("10000000-0000-4000-8000-000000000001", {
+      etat: atGrid(["thickWall", "swiftCilia"]),
+      version: 1,
+    });
     const reply = await t.post("ordre", {
       orderId: ORDER_ID,
       order: { type: "chooseGenes", genes: ["thrift", "harpoon"] },
@@ -114,7 +120,7 @@ describe("l'ordre chooseGenes passe par le serveur (ADR 0112)", () => {
 
   it("rien pour un ordre rejoué, ni pour un autre ordre", async () => {
     const t = setup();
-    t.states.set("joueur-1", { etat: atGrid(), version: 1 });
+    t.states.set("10000000-0000-4000-8000-000000000001", { etat: atGrid(), version: 1 });
     await t.post("ordre", choose);
     await t.post("ordre", choose);
     await t.post("ordre", {

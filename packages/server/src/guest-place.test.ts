@@ -130,12 +130,20 @@ describe("la porte d'entrée sert un océan de cinq cent dix", () => {
     const t = setup();
     t.db.answer("accueillir_joueur", () => ({ place: GUEST, naissance: "invite", hote: null }));
     await t.post("etat", { info: INFO });
-    const stored = t.states.get("joueur-1");
+    const stored = t.states.get("10000000-0000-4000-8000-000000000001");
     if (stored === undefined) throw new Error("partie attendue");
     t.time.now = START + SEASON_DAYS * DAY_MS + 3_600_000;
     t.db.answer("prendre_lot_a_figer", () => ({
       monde: 1,
-      lot: [{ joueur: "joueur-1", place: GUEST, prisLe: START, etat: stored.etat, version: 1 }],
+      lot: [
+        {
+          joueur: "10000000-0000-4000-8000-000000000001",
+          place: GUEST,
+          prisLe: START,
+          etat: stored.etat,
+          version: 1,
+        },
+      ],
     }));
     expect((await t.post("etat", { info: INFO })).status).toBe(200);
     const [written] = t.db.argsOf("ecrire_lot_fige") as { p_lignes: { etat: PlayerState }[] }[];

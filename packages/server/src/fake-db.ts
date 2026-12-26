@@ -139,7 +139,7 @@ export function segment(value: unknown): string {
 }
 
 export function signedToken(accounts: FakeAccounts, name: string): string {
-  const sub = accounts[name]?.id ?? "compte-inconnu";
+  const sub = accounts[name]?.id ?? "b0000000-0000-4000-8000-000000000001";
   return [segment({ alg: "ES256" }), segment({ sub }), name].join(".");
 }
 

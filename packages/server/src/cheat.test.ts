@@ -39,7 +39,7 @@ const VUE = {
 };
 const VIDE = { signalements: [], sanctions: [], mesures: MESURES, marquesDuJour: 0 };
 const READ = {
-  p_joueur: "joueur-1",
+  p_joueur: "10000000-0000-4000-8000-000000000001",
   p_saison: 1,
   p_aujourdhui: "2027-01-04",
   p_ecart: 20,
@@ -82,7 +82,7 @@ describe("/triche", () => {
     expect(reply.status).toBe(200);
     expect(reply.body).toEqual(VIDE);
     expect(t.db.argsOf("ecarter_signalement")).toEqual([
-      { p_joueur: "joueur-1", p_signalement: 7 },
+      { p_joueur: "10000000-0000-4000-8000-000000000001", p_signalement: 7 },
     ]);
     const names = t.names();
     expect(names.indexOf("ecarter_signalement")).toBeLessThan(names.indexOf("lire_triche_et_amis"));
@@ -100,7 +100,12 @@ describe("/triche", () => {
     const reply = await t.post("triche", { juger: JUGER });
     expect(reply).toEqual({ status: 200, headers: JSON_HEADERS, body: VIDE });
     expect(t.db.argsOf("juger_signalement")).toEqual([
-      { p_joueur: "joueur-1", p_signalement: 7, p_choix: JUGER.comptes, p_ecart: 20 },
+      {
+        p_joueur: "10000000-0000-4000-8000-000000000001",
+        p_signalement: 7,
+        p_choix: JUGER.comptes,
+        p_ecart: 20,
+      },
     ]);
     const names = t.names();
     expect(names.indexOf("juger_signalement")).toBeLessThan(names.indexOf("lire_triche_et_amis"));

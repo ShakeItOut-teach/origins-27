@@ -38,14 +38,14 @@ interface Row {
 
 /** Les comptes connus : l'ancien (anonyme), des visiteurs neufs, et des comptes qui ont joué. */
 const ACCOUNTS = {
-  ANCIEN: { id: "ancien-1", is_anonymous: true },
-  NEUF: { id: "neuf-2", is_anonymous: true },
-  NEUF2: { id: "neuf-5", is_anonymous: true },
-  JOUE: { id: "joue-3", is_anonymous: true },
-  MAIL: { id: "mail-4", is_anonymous: false },
+  ANCIEN: { id: "60000000-0000-4000-8000-000000000001", is_anonymous: true },
+  NEUF: { id: "70000000-0000-4000-8000-000000000001", is_anonymous: true },
+  NEUF2: { id: "80000000-0000-4000-8000-000000000001", is_anonymous: true },
+  JOUE: { id: "90000000-0000-4000-8000-000000000001", is_anonymous: true },
+  MAIL: { id: "a0000000-0000-4000-8000-000000000001", is_anonymous: false },
 } as const;
 /** Les comptes qui ont déjà récolté : leur partie ne laisse pas sa place. */
-const PLAYED = new Set(["joue-3"]);
+const PLAYED = new Set(["90000000-0000-4000-8000-000000000001"]);
 
 /** Sans le secret de l'appareil : rien n'est pris ; un code en attente est annulé pour de bon. */
 function endOf(row: Row, now: number): unknown {
@@ -79,7 +79,7 @@ function takeRow(rows: Map<string, Row>, a: Readonly<Record<string, unknown>>): 
     close("parti", caller, "");
     return { etat: "meme" };
   }
-  if (caller === "mail-4" || PLAYED.has(caller)) {
+  if (caller === "a0000000-0000-4000-8000-000000000001" || PLAYED.has(caller)) {
     close("annule", null, "");
     return { etat: "conflit" };
   }
@@ -210,7 +210,7 @@ describe("/demenagement : donner", () => {
     expect(code).toMatch(/^[A-Za-z0-9_-]{43}$/);
     const [args] = t.db.argsOf("donner_demenagement") as Record<string, unknown>[];
     expect(args).toMatchObject({
-      p_joueur: "ancien-1",
+      p_joueur: "60000000-0000-4000-8000-000000000001",
       p_appareil: DEVICE,
       p_maintenant: NOW,
       p_duree_ms: MOVE_CODE_MS,
@@ -333,7 +333,11 @@ describe("/demenagement : l'appareil d'arrivée", () => {
     const code = await t.give();
     await t.take(code, "NEUF");
     const [args] = t.db.argsOf("prendre_demenagement") as Record<string, unknown>[];
-    expect(args).toMatchObject({ p_appareil: DEVICE, p_joueur: "neuf-2", p_maintenant: NOW });
+    expect(args).toMatchObject({
+      p_appareil: DEVICE,
+      p_joueur: "70000000-0000-4000-8000-000000000001",
+      p_maintenant: NOW,
+    });
     expect(JSON.stringify(args)).not.toContain(PROOF);
     expect(JSON.stringify(args)).not.toContain(code);
   });
@@ -467,7 +471,9 @@ describe("/demenagement : pannes", () => {
     const t = setup();
     const code = await t.give();
     const other = await t.give("NEUF");
-    const secret = [...t.rows.values()].find((row) => row.joueur === "neuf-2")?.secret;
+    const secret = [...t.rows.values()].find(
+      (row) => row.joueur === "70000000-0000-4000-8000-000000000001",
+    )?.secret;
     t.db.answer("prendre_demenagement", () => ({ etat: "parti", secret }));
     expect((await t.take(code, "NEUF2")).status).toBe(500);
     expect(other).not.toBe(code);
