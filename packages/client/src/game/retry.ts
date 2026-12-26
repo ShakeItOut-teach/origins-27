@@ -3,27 +3,62 @@ import { AccountsFullError } from "./session";
 export const RETRY_MS = 3_000;
 export const ACCOUNT_RETRY_MS = 15_000;
 
+export type VisitKind = "tell" | "leave" | "follow";
+
+interface Telling {
+  readonly asked: (at: number) => void;
+  readonly answered: () => void;
+  readonly reset: (at: number) => void;
+}
+
 export interface Retry {
-  readonly after: <Kind>(
+  readonly fresh: (kind: VisitKind) => void;
+  readonly after: (
     error: unknown,
-    run: (kind: Kind, again: true) => void,
-    kind: Kind,
-  ) => boolean;
+    run: (kind: VisitKind, again: true) => void,
+    kind: VisitKind,
+  ) => void;
   readonly stop: () => void;
 }
 
-export function createRetry(): Retry {
-  let timer: ReturnType<typeof setTimeout> | null = null;
+export function createRetry(
+  telling: Telling,
+  now: () => number,
+  page: EventTarget | undefined,
+): Retry {
+  const waits = new Map<VisitKind, () => void>();
+  const drop = (kind: VisitKind): void => {
+    const cancel = waits.get(kind);
+    if (cancel === undefined) return;
+    cancel();
+    if (kind === "tell") telling.answered();
+  };
   const stop = (): void => {
-    if (timer !== null) clearTimeout(timer);
+    for (const cancel of waits.values()) cancel();
   };
   return {
+    fresh(kind) {
+      drop(kind);
+      if (kind === "tell") telling.asked(now());
+    },
     after(error, run, kind) {
       const alone = error instanceof AccountsFullError;
-      if (alone) stop();
-
-      timer = setTimeout(run, alone ? ACCOUNT_RETRY_MS : RETRY_MS, kind, true);
-      return alone;
+      if (alone) {
+        stop();
+        telling.reset(now());
+      } else drop(kind);
+      const cancel = (): void => {
+        clearTimeout(timer);
+        page?.removeEventListener("online", go);
+        waits.delete(kind);
+      };
+      const go = (): void => {
+        cancel();
+        run(kind, true);
+      };
+      const timer = setTimeout(go, alone ? ACCOUNT_RETRY_MS : RETRY_MS);
+      page?.addEventListener("online", go);
+      waits.set(kind, cancel);
     },
     stop,
   };

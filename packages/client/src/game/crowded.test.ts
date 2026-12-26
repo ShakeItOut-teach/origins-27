@@ -5,11 +5,14 @@ import { FRIEND_KEY, keptFriend } from "./friendLink";
 import { countGesturesOn, pendingGestures } from "./gestures";
 import { ACCOUNT_RETRY_MS, RETRY_MS } from "./retry";
 import { duel } from "./sorties.fixture";
+import { SESSION_KEY } from "./session";
 import { createStore } from "./store";
 
 const START = 1_000_000;
 const state = createPlayer(5, START, START);
 const visited = { state, absence: summarizeAbsence(state, state), created: true, friend: "near" };
+
+const PLAYER = { [SESSION_KEY]: JSON.stringify({ access: "A0", refresh: "R0" }) };
 
 type Answer = "full" | "down" | "off" | "broken" | "open";
 
@@ -51,10 +54,11 @@ function visitor(first: Answer, initial: Record<string, string> = {}) {
     ...{ url: "https://serveur.test", key: "k", fetch: fetchLike, storage },
     now: () => Date.now(),
   });
+  const page = new EventTarget();
   const store = createStore({
-    ...{ clock: () => Date.now(), storage, newSeed: () => 1, remote: api },
+    ...{ clock: () => Date.now(), storage, newSeed: () => 1, remote: api, page },
   });
-  return { api, store, storage, line, signups, bodies };
+  return { api, store, storage, line, signups, bodies, page };
 }
 
 let stop = (): void => undefined;
@@ -141,6 +145,81 @@ describe("trop de comptes créés sur cette connexion (ADR 0214, 0218)", () => {
     expect(t.signups).toHaveLength(asked + 3);
   });
 
+  it("aller et revenir pendant une panne ne multiplie pas les essais", async () => {
+    const t = visitor("full");
+    stop = t.store.start();
+    await vi.advanceTimersByTimeAsync(1_000);
+    t.line.answer = "down";
+    for (let turn = 0; turn < 5; turn++) {
+      t.store.leave();
+      await vi.advanceTimersByTimeAsync(100);
+      t.store.back();
+      await vi.advanceTimersByTimeAsync(100);
+    }
+    const asked = t.signups.length;
+    await vi.advanceTimersByTimeAsync(RETRY_MS * 3);
+    expect(t.signups).toHaveLength(asked + 3);
+  });
+
+  it("la place libérée au retour n'envoie qu'une visite", async () => {
+    const t = visitor("full");
+    stop = t.store.start();
+    await vi.advanceTimersByTimeAsync(1_000);
+    t.line.answer = "open";
+    t.store.back();
+    await vi.advanceTimersByTimeAsync(ACCOUNT_RETRY_MS * 2);
+    expect(t.store.isReady()).toBe(true);
+    expect(t.bodies).toHaveLength(1);
+  });
+
+  it("des visites qui échouent ensemble ne laissent qu'une attente", async () => {
+    const t = visitor("open", PLAYER);
+    t.line.visits = false;
+    stop = t.store.start();
+    for (let turn = 0; turn < 3; turn++) t.store.back();
+    await vi.advanceTimersByTimeAsync(0);
+    const asked = t.bodies.length;
+    await vi.advanceTimersByTimeAsync(RETRY_MS);
+    expect(t.bodies).toHaveLength(asked + 1);
+  });
+
+  it("le refus remplace les attentes de toutes les visites", async () => {
+    const t = visitor("down");
+    stop = t.store.start();
+    await vi.advanceTimersByTimeAsync(1_000);
+    t.store.leave();
+    await vi.advanceTimersByTimeAsync(500);
+    t.line.answer = "full";
+    await vi.advanceTimersByTimeAsync(RETRY_MS + ACCOUNT_RETRY_MS);
+    expect(t.signups).toEqual([0, 1_000, RETRY_MS, RETRY_MS + ACCOUNT_RETRY_MS]);
+  });
+
+  it("le réseau revient deux fois : une seule demande à chaque fois", async () => {
+    const t = visitor("open", PLAYER);
+    t.line.visits = false;
+    stop = t.store.start();
+    for (const asked of [1, 2, 3]) {
+      await vi.advanceTimersByTimeAsync(500);
+      expect(t.bodies).toHaveLength(asked);
+      t.page.dispatchEvent(new Event("online"));
+    }
+  });
+
+  it("le réseau revient : le jeu redemande tout de suite, une seule fois", async () => {
+    const t = visitor("full");
+    stop = t.store.start();
+    await vi.advanceTimersByTimeAsync(1_000);
+    t.page.dispatchEvent(new Event("online"));
+    await vi.advanceTimersByTimeAsync(0);
+    expect(t.signups).toEqual([0, 1_000]);
+    await vi.advanceTimersByTimeAsync(ACCOUNT_RETRY_MS * 2);
+    expect(t.signups).toEqual([0, 1_000, 1_000 + ACCOUNT_RETRY_MS, 1_000 + ACCOUNT_RETRY_MS * 2]);
+    stop();
+    t.page.dispatchEvent(new Event("online"));
+    await vi.advanceTimersByTimeAsync(ACCOUNT_RETRY_MS);
+    expect(t.signups).toHaveLength(4);
+  });
+
   it("après cette attente, le suivi des combats du serveur marche comme avant", async () => {
     const t = visitor("full");
     stop = t.store.start();
@@ -151,6 +230,24 @@ describe("trop de comptes créés sur cette connexion (ADR 0214, 0218)", () => {
     const begun = duel();
     Object.assign(t.line, { answer: "open", state: duel({ resolveAt: begun.now + 1_000 }) });
     await vi.advanceTimersByTimeAsync(ACCOUNT_RETRY_MS);
+    expect(t.store.isReady()).toBe(true);
+    const asked = t.bodies.length;
+    await vi.advanceTimersByTimeAsync(31_000);
+    expect(t.bodies.length).toBeGreaterThan(asked);
+  });
+
+  it("après des allers-retours en panne, le suivi des combats repart", async () => {
+    const t = visitor("down");
+    stop = t.store.start();
+    await vi.advanceTimersByTimeAsync(1_000);
+    for (let turn = 0; turn < 5; turn++) {
+      t.store.leave();
+      t.store.back();
+      await vi.advanceTimersByTimeAsync(100);
+    }
+    const begun = duel();
+    Object.assign(t.line, { answer: "open", state: duel({ resolveAt: begun.now + 1_000 }) });
+    await vi.advanceTimersByTimeAsync(RETRY_MS);
     expect(t.store.isReady()).toBe(true);
     const asked = t.bodies.length;
     await vi.advanceTimersByTimeAsync(31_000);

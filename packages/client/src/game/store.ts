@@ -32,6 +32,7 @@ import {
 } from "./returnNews";
 import type { Visits } from "./returnNews";
 import { createRetry } from "./retry";
+import type { VisitKind } from "./retry";
 import { subscriber } from "./subscriber";
 
 export const SAVE_KEY = "o27.partie-locale.v1";
@@ -112,6 +113,7 @@ export interface StoreDeps {
   readonly newId?: () => string;
   /** Où ranger la partie ; l'essai accéléré a la sienne. */
   readonly saveKey?: string;
+  readonly page?: EventTarget;
 }
 
 function loadSaved(deps: StoreDeps): PlayerState | null {
@@ -252,8 +254,6 @@ function visitAsked(
 const duelsAwaited = (state: PlayerState): number =>
   sortiesOf(state, "raid").filter(awaitsDuel).length;
 
-type VisitKind = "tell" | "leave" | "follow";
-
 /**
  * Le suivi des combats joués chez le serveur, toutes les 15 s. Une visite qui raconte (ouverture,
  * retour de la page) en tient lieu, et aucun suivi ne part tant qu'elle n'a pas répondu, nouveaux
@@ -315,12 +315,12 @@ export function createStore(deps: StoreDeps): GameStore {
   let clockOffset = 0;
   let stopped = false;
   const follow = followClock();
-  const retry = createRetry();
   const listeners = new Set<() => void>();
   const eventListeners = new Set<(events: readonly GameEvent[]) => void>();
 
   /** L'horloge de l'appareil peut reculer ; le jeu, jamais. */
   const now = (): number => Math.max(deps.clock() + clockOffset, state.now);
+  const retry = createRetry(follow, now, deps.page);
 
   const save = (): void => {
     // Tant que le serveur n'a pas répondu, la cellule affichée n'est pas celle du joueur.
@@ -367,7 +367,7 @@ export function createStore(deps: StoreDeps): GameStore {
   const visit = (kind: VisitKind, again = false): void => {
     // Sans serveur, rien à demander : l'appareil raconte lui-même.
     if (remote === undefined || stopped || (kind === "leave" && !away)) return;
-    if (kind === "tell" && !again) follow.asked(now());
+    if (!again) retry.fresh(kind);
     const hear = visitAsked(heard);
     remote.fetchState().then(
       (reply) => {
@@ -379,7 +379,7 @@ export function createStore(deps: StoreDeps): GameStore {
       (error: unknown) => {
         heard.visits = visitMissed(heard.visits);
         notify();
-        if (retry.after(error, visit, kind)) follow.reset(now());
+        retry.after(error, visit, kind);
       },
     );
   };

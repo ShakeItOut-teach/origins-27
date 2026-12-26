@@ -239,6 +239,7 @@ const store = createStore({
   ...(trial ? { saveKey: TRIAL_SAVE_KEY } : {}),
   storage: window.localStorage,
   newSeed: () => crypto.getRandomValues(new Uint32Array(1))[0] ?? 1,
+  page: window,
   ...(guarded === null ? {} : { remote: guarded.remote }),
 });
 // Revenu dans le jeu sans recharger la page (souvent, sur un téléphone) : le jeu redemande ce qui
