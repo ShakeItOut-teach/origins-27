@@ -106,6 +106,7 @@ function Closed({
           lang={lang}
           // Saison close : plus d'attaque ni de chantier, aucune notification à proposer.
           tier={0}
+          troopRank={1}
           onDeleted={onAccountDeleted}
           onSwitchLang={onSwitchLang}
           onClose={() => {
