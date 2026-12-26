@@ -87,14 +87,13 @@
   content: "";
 }
 
-.births-rest::after {
+.births-more {
   position: absolute;
   inset-inline-end: 0;
   top: min(0px, 100% - 2 * var(--touch));
   display: grid;
   align-items: center;
   height: var(--touch);
-  content: "…";
 }
 
 .birth-lot {

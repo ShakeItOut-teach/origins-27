@@ -172,8 +172,8 @@ describe("rien ne bouge (ADR 0163)", () => {
 describe("la file sur une ligne", () => {
   it("la ligne de la file dit qu'il reste des lots, à part, jamais dans un nombre", () => {
     expect(read("BirthQueue")).not.toContain("text-overflow");
-    expect(rule(".births-rest::after")).toContain('content: "…";');
-    expect(rule(".births-rest::after")).toContain("top: min(0px, 100% - 2 * var(--touch));");
+    expect(rule(".births-more")).toContain("position: absolute;");
+    expect(rule(".births-more")).toContain("top: min(0px, 100% - 2 * var(--touch));");
     expect(rule(".births-rest")).toContain("padding-inline-end: 1ch;");
   });
 

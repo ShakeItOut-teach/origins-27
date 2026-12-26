@@ -34,6 +34,7 @@ interface Props {
   readonly living: ReadonlyMap<TroopId, Alive>;
   readonly defends: boolean;
   readonly hideLone?: boolean;
+  readonly owned?: PageTextKey;
   readonly onPick: (troop: TroopId) => void;
 }
 
@@ -51,6 +52,7 @@ function ClosedCount({ lang, rank }: { readonly lang: Lang; readonly rank: numbe
 
 export function ArmyPicker(props: Props) {
   const { lang, lines, picked, living, defends, onPick } = props;
+  const said = props.owned ?? "centro.voice.owned";
   const ranks = ranksOf(lines);
   const role = roleOf(picked);
   const levels = lines.find((line) => line.role === role)?.levels ?? [];
@@ -83,7 +85,7 @@ export function ArmyPicker(props: Props) {
                 }
               />
               {line.open ? (
-                <TroopCount lang={lang} owned={line.owned} growing={0} />
+                <TroopCount {...{ lang, said }} owned={line.owned} growing={0} />
               ) : (
                 <ClosedCount lang={lang} rank={line.levels[0]?.rank ?? 1} />
               )}
@@ -103,7 +105,7 @@ export function ArmyPicker(props: Props) {
           {levels.map((level) => (
             <LevelPick
               key={level.troop}
-              {...{ lang, level }}
+              {...{ lang, level, said }}
               column={ranks.indexOf(level.rank) + 1}
               picked={level.troop === picked}
               onPick={() => {

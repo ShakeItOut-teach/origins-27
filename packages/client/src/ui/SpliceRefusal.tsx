@@ -16,6 +16,7 @@ interface Props {
   readonly id: string;
   readonly kind: SpliceRefusalKind;
   readonly cost: Readonly<Record<ResourceId, number>>;
+  readonly queueSeen: boolean;
   readonly onQueue: () => void;
   readonly onOpen: (id: OrganelleId) => void;
   readonly onGo: (place: Place) => void;
@@ -39,7 +40,7 @@ const WAYS: Readonly<Record<Exclude<Stuck, "busy">, PageTextKey>> = {
 };
 
 export function SpliceRefusal(props: Props) {
-  const { state, lang, id, kind, cost, onQueue, onOpen, onGo } = props;
+  const { state, lang, id, kind, cost, queueSeen, onQueue, onOpen, onGo } = props;
   if (kind === "price")
     return <TroopRefusal {...{ state, lang, id, cost, onOpen, onGo }} full={false} />;
   const go = (): void => {
@@ -52,7 +53,7 @@ export function SpliceRefusal(props: Props) {
       <p className="is-missing">
         {fillText(centrosomeText(lang, SAID[kind]), { n: BALANCE.splicing.queueSize })}
       </p>
-      {kind !== "busy" && (
+      {kind !== "busy" && !(kind === "locked" && queueSeen) && (
         <button
           type="button"
           className="link-button"

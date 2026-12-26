@@ -73,7 +73,7 @@ export function armyLines(state: PlayerState): ArmyLine[] {
       .map((troop) => ({
         troop,
         rank: rankOf(troop),
-        owned: alive[troop],
+        owned: alive[troop] - lockedIn(state, troop),
         growing: growing.get(troop) ?? 0,
         locked: lockedIn(state, troop),
         open: open.includes(troop),

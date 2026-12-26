@@ -2,6 +2,7 @@ import {
   aliveParty,
   cellsMissing,
   lockedIn,
+  lockedSize,
   maxSpliced,
   partyOf,
   spliceNext,
@@ -16,8 +17,9 @@ import { ARMY_ROLES, rankOf, roleOf, strongestFirst } from "./army";
 import type { ArmyLine } from "./army";
 import { birthHoles, leftText } from "./centrosome";
 import type { BirthLine } from "./centrosome";
-import { hungerAdded } from "./centrosomeView";
+import { hungerAdded, paidIcons, sheetAfter, showsDefense } from "./centrosomeView";
 import type { Asked, Hunger } from "./centrosomeView";
+import type { LegendEntry } from "./facts";
 import { withinRange } from "./sliderCount";
 import type { Lang } from "./text";
 
@@ -113,6 +115,44 @@ export function spliceView(
     hunger: state.troops[troop] > 0 ? hungerAdded(state, upkeep, refusal === null, lang) : null,
   };
 }
+
+export type SpliceHelpItem =
+  | "role"
+  | "attack"
+  | "defense"
+  | "then"
+  | "levels"
+  | "pick"
+  | "top"
+  | "cost"
+  | "time"
+  | "upkeep"
+  | "short"
+  | "locked";
+
+export function spliceHelpItems(state: PlayerState, hunger: Hunger | null): SpliceHelpItem[] {
+  const shown: readonly (readonly [SpliceHelpItem, boolean])[] = [
+    ["role", true],
+    ["attack", true],
+    ["defense", showsDefense(state)],
+    ["then", true],
+    ["levels", true],
+    ["pick", true],
+    ["top", reachesFar(state)],
+    ["cost", true],
+    ["time", true],
+    ["upkeep", hunger !== null],
+    ["short", hunger?.short === true],
+    ["locked", lockedSize(state) > 0],
+  ];
+  return shown.flatMap(([item, visible]) => (visible ? [item] : []));
+}
+
+export const spliceSheetLegend = (
+  state: PlayerState,
+  cost: SpliceView["cost"],
+  lang: Lang,
+): LegendEntry[] => sheetAfter(state, "spliceosome", lang, paidIcons(cost));
 
 export function spliceQueue(state: PlayerState, lang: Lang, timeZone?: string): BirthLine[] {
   return spliceSchedule(state).map((batch, index) => ({

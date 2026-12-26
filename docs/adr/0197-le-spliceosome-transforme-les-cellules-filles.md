@@ -100,11 +100,12 @@ rôles et des niveaux (`ArmyPicker`), le curseur, le prix et le bouton du bas (`
 - **Le nombre proposé** est tout ce qui est libre, sans dépasser 90 % des réserves. Au clavier, on peut aller jusqu'à tout le payable.
 - **Le prix, l'entretien en plus et la durée** sont ceux du lot entier. Un prix à virgule s'affiche arrondi au-dessus.
 - **Un refus prend la place du curseur et montre le chemin** : ce qui manque et où le trouver ; « Toutes se transforment déjà », vers
-  la file ; « Aucune à la maison », vers le Centrosome ; « Toutes sont en route » ou « Toutes sont en route ou se transforment », vers la carte ; la file pleine,
+  la file, qui s'ouvre et prend le focus (le chemin disparaît quand on la voit déjà) ; « Aucune à la maison », vers le Centrosome ; « Toutes sont en route » ou « Toutes sont en route ou se transforment », vers la carte ; la file pleine,
   sous « Annuler ».
 - **« Annuler » marque juste son mot**, toujours là tant qu'un lot existe. Ni la page ni son « ? » ne parlent de la moitié rendue. Deux
   touchers en moins de 0,4 s n'annulent qu'un lot.
-- **Les enfermées se voient** avec le pictogramme du Spliceosome et leur nombre : au Spliceosome, au Centrosome (la troupe, son
+- **Les enfermées se voient** avec le pictogramme du Spliceosome et leur nombre. Le nombre d'avant ne compte alors jamais
+  les enfermées, au Centrosome non plus. On les voit : au Spliceosome (la scène et le niveau), au Centrosome (la troupe, son
   niveau, le total derrière le « ? ») et dans la fiche d'envoi. Si toutes le sont, l'envoi dit quand la première est prête ; si les
   autres sont en route, il dit le plus tôt des deux. « Refaire » dit de même les deux attentes quand il faut les deux. Une seule
   fonction du moteur répond pour ces trois écrans (`cellsMissing`). Le cadenas n'est pas repris : il veut déjà dire « niveau
@@ -237,7 +238,7 @@ de cellules. Le compteur s'arrête à 1 000 cellules par envoi ; la limite habit
 bâtiment sert, et si « Lvl max » vaut sa place.
 
 À l'écran, six gestes de plus : `spliceTroop` (une cellule fille choisie), `spliceTopOn` (« Lvl max » choisi), `splicesOpen` (la file
-dépliée), `spliceUndo` (un lot annulé, à part des autres « Annuler »), `spliceFromNursery` (le chemin depuis le Centrosome) et
+dépliée, par sa ligne ou par « Voir la file »), `spliceUndo` (un lot annulé, à part des autres « Annuler »), `spliceFromNursery` (le chemin depuis le Centrosome) et
 `foldHelpSpliceosome` (le « ? »).
 
 ## Comment jouent les robots

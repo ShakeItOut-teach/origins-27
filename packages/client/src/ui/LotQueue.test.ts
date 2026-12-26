@@ -2,6 +2,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import type { BirthLine } from "../game/centrosome";
+import { centrosomeText } from "../game/centrosomeText";
 import { readSheet, ruleOf } from "../game/tokenSheet.fixture";
 import { LotQueue } from "./LotQueue";
 
@@ -37,6 +38,12 @@ describe("la file repliée ne coupe jamais un nombre de troupes", () => {
   it("« Annuler » montre d'abord le lot qu'il retire, sinon celui qui avance", () => {
     expect(queue([7, 12, 98_700])).toMatch(/births-lots"><span[^>]*aria-label="[^"]*98/);
     expect(queue([7, 12, 98_700], false)).toMatch(/births-lots"><span[^>]*aria-label="[^"]*× 7,/);
+  });
+
+  it("« … » vient des textes et reste muet", () => {
+    const more = centrosomeText("fr", "centro.born.more");
+    expect(queue([7, 12])).toContain(`<span class="births-more" aria-hidden="true">${more}</span>`);
+    expect(css).not.toMatch(/content: "[^"]/);
   });
 
   it("un lot seul n'annonce aucun autre lot", () => {

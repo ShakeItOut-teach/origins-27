@@ -9,7 +9,6 @@ import type { PageTextKey } from "../game/centrosomeText";
 import { fillText } from "../game/text";
 import type { Lang } from "../game/text";
 import type { useLegend } from "../game/useLegend";
-import { EntrySign } from "./EntrySign";
 import { FurtherNote } from "./FurtherNote";
 import { GainList } from "./GainList";
 import { HelpPage } from "./HelpPage";
@@ -81,13 +80,9 @@ export function CentrosomeHelp(props: {
     sign: sign(item, props.drawn),
     text: phrase(item, picked, lang),
   }));
-  const sheet = centrosomeSheetLegend(state, picked, lang).map((entry) => ({
-    id: `sheet-${entry.id}`,
-    sign: <EntrySign entry={entry} />,
-    text: entry.text,
-  }));
+  const sheet = centrosomeSheetLegend(state, picked, lang);
   return (
-    <HelpPage {...{ lang, legend }} rows={[...rows, ...sheet]}>
+    <HelpPage {...{ lang, legend, rows, sheet }}>
       <TroopSummary {...{ state, lang, hunger }} />
       <GainList state={state} id="nursery" lang={lang} />
       <FurtherNote state={state} id="nursery" lang={lang} />

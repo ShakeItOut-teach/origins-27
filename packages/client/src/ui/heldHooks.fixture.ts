@@ -2,6 +2,7 @@ import { isValidElement } from "react";
 import type { ReactElement } from "react";
 
 const slots: unknown[] = [];
+const setters = new Map<number, (next: unknown) => void>();
 let at = 0;
 
 function slot(first: () => unknown): number {
@@ -62,10 +63,13 @@ export function playEffects(): void {
 export const heldHooks = {
   useState: (first: unknown) => {
     const key = slot(() => (typeof first === "function" ? (first as () => unknown)() : first));
-    const set = (next: unknown): void => {
-      slots[key] =
-        typeof next === "function" ? (next as (was: unknown) => unknown)(slots[key]) : next;
-    };
+    const set =
+      setters.get(key) ??
+      ((next: unknown): void => {
+        slots[key] =
+          typeof next === "function" ? (next as (was: unknown) => unknown)(slots[key]) : next;
+      });
+    setters.set(key, set);
     return [slots[key], set];
   },
   useReducer: (reduce: (was: unknown, action: unknown) => unknown, first: unknown) => {
@@ -91,6 +95,7 @@ export function forgetHooks(): void {
     if (typeof stop === "function") (stop as () => void)();
   }
   slots.length = 0;
+  setters.clear();
 }
 
 export function renderHeld<P>(component: (props: P) => unknown, props: P): unknown {

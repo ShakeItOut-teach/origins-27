@@ -172,7 +172,8 @@ describe("la grande troupe, choisie par son rôle puis son niveau (ADR 0196)", (
     const [line] = armyLines(state);
     const level = line?.levels[0];
     if (level === undefined) throw new Error("aucun niveau");
-    const drawn = LevelPick({ lang: "fr", level, column: 1, picked: false, onPick: nothing });
+    const said = "centro.voice.owned";
+    const drawn = LevelPick({ lang: "fr", level, said, column: 1, picked: false, onPick: nothing });
     const { onMouseDown } = drawn.props as { onMouseDown?: (event: unknown) => void };
     const ownerDocument = { activeElement: { tagName: "INPUT" } };
     onMouseDown?.({ preventDefault: pressed, currentTarget: { ownerDocument } });
@@ -447,9 +448,20 @@ describe("le panneau du bas : la cellule choisie, son nombre, son prix, « Naît
     expect(price(1)).toBeGreaterThan(0);
     expect(price(37)).toBe(37 * price(1));
     const said = (n: number): string =>
-      /aria-label="Naît en\u00A0: ([^"]+)"/.exec(bar(state, "hunter", typed(n)))?.[1] ?? "";
+      /aria-label="Durée\u00A0: ([^"]+)"/.exec(bar(state, "hunter", typed(n)))?.[1] ?? "";
     expect(said(37)).not.toBe(said(1));
     expect(birthLines(ordered(state, [hunters(37)]), "fr")[0]?.holes.d).toBe(said(37));
+  });
+
+  it("derrière une file, le bouton dit la durée du lot, pas le moment où il naît", () => {
+    const alone = /aria-label="Durée\u00A0: ([^"]+)"/;
+    const state = player(true);
+    const [before, behind] = [state, ordered(state, [hunters(60)])].map(
+      (now) => alone.exec(bar(now, "hunter", typed(5)))?.[1],
+    );
+    expect(before).toMatch(/\d/);
+    expect(behind).toBe(before);
+    expect(birthLines(ordered(state, [hunters(60)]), "fr")[0]?.holes.d).not.toBe(before);
   });
 
   it("un nombre payable au-delà du nombre proposé n'est pas réécrit", () => {

@@ -29,6 +29,7 @@ interface Props {
   readonly splice: Splice;
   readonly top: boolean;
   readonly asked: Asked;
+  readonly queueSeen: boolean;
   readonly fieldRef: RefObject<HTMLInputElement | null>;
   readonly onTop: (top: boolean) => void;
   readonly onAsked: (asked: Asked) => void;
@@ -40,7 +41,7 @@ interface Props {
 
 export function SpliceTray(props: Props) {
   const { state, lang, splice, top, asked, fieldRef, onAsked, onLaunch } = props;
-  const { onTop, onQueue, onOpen, onGo } = props;
+  const { queueSeen, onTop, onQueue, onOpen, onGo } = props;
   const why = useId();
   const count = spliceCount(state, splice, asked);
   const kind = spliceRefusalKind(state, splice, count);
@@ -64,7 +65,10 @@ export function SpliceTray(props: Props) {
         label={centrosomeText(lang, "splice.count")}
         instead={
           kind === null ? undefined : (
-            <SpliceRefusal {...{ state, lang, kind, cost, onQueue, onOpen, onGo }} id={why} />
+            <SpliceRefusal
+              {...{ state, lang, kind, cost, queueSeen, onQueue, onOpen, onGo }}
+              id={why}
+            />
           )
         }
       />
@@ -88,7 +92,7 @@ export function SpliceTray(props: Props) {
           {...{ lang, count }}
           stacked
           label="splice.go"
-          time={{ text: time, voice: "splice.voice.time" }}
+          time={{ text: time, voice: "fact.duration" }}
           held={{ disabled: refused, "aria-describedby": refused ? why : undefined }}
           testId={`splice-${splice.troop}`}
         />

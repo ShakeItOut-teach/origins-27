@@ -106,7 +106,7 @@ export function TroopStage({ state, lang, level, closed, onSplice }: Props) {
             {onSplice !== undefined && readyFor(state, troop) && (
               <button
                 type="button"
-                className="button button-small button-quiet troop-stage-splice"
+                className="link-button troop-stage-splice"
                 data-testid="stage-splice"
                 onClick={() => {
                   onSplice(troop);

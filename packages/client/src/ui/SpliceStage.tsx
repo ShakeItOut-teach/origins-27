@@ -1,3 +1,4 @@
+import { lockedIn } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import type { TroopId } from "@o27/data";
 import { rankOf } from "../game/army";
@@ -11,6 +12,7 @@ import { fillText, formatCount } from "../game/text";
 import type { Lang } from "../game/text";
 import { TroopIcon } from "./icons";
 import { LineIcon } from "./LineIcon";
+import { LockedCount } from "./LockedCount";
 import { RankTag } from "./RankTag";
 import { StatGlyph } from "./TroopFigure";
 import "./SpliceStage.css";
@@ -83,6 +85,7 @@ export function SpliceStage({ state, lang, troop, into }: Props) {
         {showsDefense(state) && (
           <Gain lang={lang} stat="defense" from={from.defense} to={to.defense} />
         )}
+        <LockedCount lang={lang} locked={lockedIn(state, troop)} testId="splice-locked" />
       </p>
     </section>
   );

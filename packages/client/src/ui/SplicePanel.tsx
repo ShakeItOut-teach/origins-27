@@ -6,8 +6,16 @@ import { AS_OFFERED, showsDefense } from "../game/centrosomeView";
 import type { Asked } from "../game/centrosomeView";
 import { noteGesture } from "../game/gestures";
 import { livingTroops } from "../game/livingTroops";
+import { refocus } from "../game/refocus";
 import { deviceShelf } from "../game/shelf";
-import { openingSplice, spliceCount, spliceInto, spliceLines, spliceOrder } from "../game/splice";
+import {
+  openingSplice,
+  spliceCount,
+  spliceInto,
+  spliceLines,
+  spliceOrder,
+  spliceView,
+} from "../game/splice";
 import { readLastSplice, saveLastSplice } from "../game/spliceMemory";
 import { ArmyPicker } from "./ArmyPicker";
 import type { CentrosomePanel } from "./CentrosomePanel";
@@ -16,6 +24,8 @@ import { SpliceList, SpliceQueue } from "./SpliceQueue";
 import { SpliceStage } from "./SpliceStage";
 import { SpliceTray } from "./SpliceTray";
 import "./TroopPanel.css";
+
+const LOT_LIST = "#births-list";
 
 type Props = ComponentProps<typeof CentrosomePanel>;
 
@@ -59,9 +69,18 @@ export function SplicePanel(props: Props) {
     const living = new Map(livingTroops([splice.into, ...drawn], splice.into));
     living.delete(splice.into);
     return (
-      <ArmyPicker {...{ lang, lines, defends, living, onPick }} picked={splice.troop} hideLone />
+      <ArmyPicker
+        {...{ lang, lines, defends, living, onPick }}
+        picked={splice.troop}
+        owned="splice.voice.free"
+        hideLone
+      />
     );
   }, [lang, lines, splice, choose, defends]);
+  const queue = useMemo(
+    () => <SpliceQueue {...{ state, lang, onOrder }} open={queueOpen} onOpen={setQueueOpen} />,
+    [state, lang, onOrder, queueOpen],
+  );
   if (splice === null) return null;
 
   const launch = (sent: Asked): void => {
@@ -78,9 +97,11 @@ export function SplicePanel(props: Props) {
   };
   const onQueue = (): void => {
     if (legend.open) legend.toggle();
+    if (!queueOpen) noteGesture("splicesOpen");
     setQueueOpen(true);
+    refocus(LOT_LIST);
   };
-  const listed = queueOpen && state.splicing !== null;
+  const count = spliceCount(state, splice, asked);
   return (
     <div className="troops" data-testid="splices">
       <div className="troops-why" data-testid="troops-why">
@@ -88,22 +109,26 @@ export function SplicePanel(props: Props) {
       </div>
       {legend.open ? (
         <div className="troops-view is-help" data-testid="troops-view">
-          <SpliceHelp {...{ state, lang, legend, splice }} />
+          <SpliceHelp
+            {...{ state, lang, legend, splice }}
+            view={spliceView(state, splice, count, lang)}
+          />
         </div>
       ) : (
         <div className="troops-view" data-testid="troops-view">
           <div className="troops-works">{props.children}</div>
-          {listed ? (
+          {queueOpen ? (
             <SpliceList {...{ state, lang }} />
           ) : (
             <SpliceStage {...{ state, lang }} {...splice} />
           )}
           {picker}
-          <SpliceQueue {...{ state, lang, onOrder }} open={listed} onOpen={setQueueOpen} />
+          {queue}
         </div>
       )}
       <SpliceTray
         {...{ state, lang, splice, top, asked, fieldRef, onTop, onQueue, onOpen, onGo }}
+        queueSeen={queueOpen && !legend.open}
         onAsked={setAsked}
         onLaunch={launch}
       />

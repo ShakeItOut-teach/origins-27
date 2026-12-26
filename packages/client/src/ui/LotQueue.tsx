@@ -77,6 +77,9 @@ export function LotQueue(props: {
                   {others.map((line, index) => (
                     <Lot key={index} {...{ line, lang }} />
                   ))}
+                  <span className="births-more" aria-hidden="true">
+                    {centrosomeText(lang, "centro.born.more")}
+                  </span>
                 </span>
               </span>
             )}
@@ -102,7 +105,13 @@ export function LotList(props: {
 }) {
   const { lang, lines, label } = props;
   return (
-    <ol className="birth-list" id="births-list" aria-label={label} data-testid="births-list">
+    <ol
+      className="birth-list"
+      id="births-list"
+      tabIndex={-1}
+      aria-label={label}
+      data-testid="births-list"
+    >
       {lines.map((line, index) => (
         <li
           key={index}

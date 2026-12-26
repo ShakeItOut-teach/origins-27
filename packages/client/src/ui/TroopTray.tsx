@@ -56,7 +56,7 @@ export function TroopTray(props: Props) {
   });
   const reasons = closed === null ? why : `${why} ${wait}`;
   const held = { disabled: refused, "aria-describedby": refused ? reasons : undefined };
-  const time = { text: birthTime(state, troop, count, lang), voice: "centro.voice.birth" } as const;
+  const time = { text: birthTime(state, troop, count, lang), voice: "fact.duration" } as const;
   return (
     <form ref={formRef} {...form}>
       <TroopSlider

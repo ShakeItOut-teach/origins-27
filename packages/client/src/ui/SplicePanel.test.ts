@@ -1,10 +1,11 @@
-import { advance } from "@o27/core";
-import { BALANCE, UNDO } from "@o27/data";
+import { MICRO, advance, maxLevelOf } from "@o27/core";
+import { BALANCE, RESOURCE_IDS, UNDO } from "@o27/data";
 import type { Order } from "@o27/data";
 import { createElement } from "react";
 import type { ComponentProps } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { spliceView } from "../game/splice";
 import { LAST_BIRTH_KEY } from "../game/birthMemory";
 import { escorting, ordered, splicer, transform } from "../game/splice.fixture";
 import { ArmyPicker } from "./ArmyPicker";
@@ -48,6 +49,7 @@ const panel = (state: State, help = false, lang: "fr" | "en" = "fr"): string =>
 const button = (html: string, id: string): string =>
   new RegExp(`<button[^>]*data-testid="${id}"[^>]*>.*?</button>`, "s").exec(html)?.[0] ?? "";
 const words = (html: string): string => html.replace(/<[^>]*>/g, " ");
+const PAIR = { troop: "hunter", into: "toxic" } as const;
 const lot = (count: number): Order => transform("hunter", "toxic", count);
 
 describe("la page du Spliceosome (ADR 0197)", () => {
@@ -66,10 +68,27 @@ describe("la page du Spliceosome (ADR 0197)", () => {
     expect(html).toContain('value="40"');
     const go = button(html, "splice-hunter");
     expect(go).toContain("Transformer × 40");
-    expect(go).toMatch(/aria-label="Prêtes dans\u00A0: \d/);
+    expect(go).toMatch(/aria-label="Durée\u00A0: \d/);
     expect(go).not.toContain("disabled");
     expect(html).toMatch(/data-testid="troop-cost-sugar"/);
     expect(html).toMatch(/data-testid="tray-hunger"[^]*\+\d/);
+  });
+
+  it("la voix dit la durée du lot, pas l'échéance", () => {
+    const said = (state: State): string =>
+      /aria-label="Durée\u00A0: ([^"]+)"/.exec(button(panel(state), "splice-hunter"))?.[1] ?? "?";
+    const alone = said(splicer({ hunter: 1 }));
+    expect(alone).toMatch(/\d/);
+    expect(said(ordered(splicer({ hunter: 41 }), [lot(40)]))).toBe(alone);
+  });
+
+  it("un prix à virgule s'affiche et se dit arrondi au-dessus", () => {
+    const [cost] = /<[^>]*data-testid="troop-cost-proteins"[^]*?4<\/span>/.exec(
+      panel(splicer({ hunter: 1 })),
+    ) ?? [""];
+    expect(spliceView(splicer({ hunter: 1 }), PAIR, 1, "fr").cost.proteins % MICRO).not.toBe(0);
+    expect(words(`<${cost}`).trim()).toBe("4");
+    expect(cost).toMatch(/aria-label="[^"]*\b4\b/);
   });
 
   it("« Lvl max » n'existe qu'avec un deuxième pas, et n'est pas choisi d'avance", () => {
@@ -118,6 +137,12 @@ describe("chaque refus montre un chemin", () => {
       "splice-why-both",
       "splice-way-both",
     ],
+    [
+      "toutes en route",
+      { ...splicer({}), ...escorting(300) },
+      "splice-why-away",
+      "splice-way-away",
+    ],
     ["la file pleine", ordered(splicer(), full), "splice-why-busy", "undo-splicing"],
   ])("%s", (_, state, why, way) => {
     const html = panel(state);
@@ -129,6 +154,45 @@ describe("chaque refus montre un chemin", () => {
     expect(go).toContain("disabled");
     expect(html).toContain(`id="${reason}"`);
     expect(words(html)).not.toMatch(/\{\w+\}/);
+  });
+});
+
+describe("l'aide dit ce que veut dire chaque signe de la page (G-60)", () => {
+  const hungry = splicer({ hunter: 5000 });
+  const top = splicer({ hunter: 40 });
+  const best = {
+    ...top,
+    organelles: { ...top.organelles, nucleus: 20, spliceosome: maxLevelOf(top, "spliceosome") },
+  };
+  const row = (html: string, id: string): string =>
+    new RegExp(`<div data-testid="centro-help-${id}">.*?</div>`, "s").exec(html)?.[0] ?? "";
+
+  it("la famine que montre le panneau est nommée dans l'aide", () => {
+    expect(panel(hungry)).toMatch(/data-testid="tray-hunger"[^]*data-icon="famine"/);
+    expect(row(panel(hungry, true), "short")).toContain('data-icon="famine"');
+    const mill = { ...hungry.organelles, mitochondrion: 5 };
+    const calm = panel(splicer({ hunter: 1 }, { organelles: mill }), true);
+    expect(row(calm, "short")).toBe("");
+    expect(row(calm, "upkeep")).toContain('data-icon="upkeep"');
+    expect(row(panel(splicer({}), true), "upkeep")).toBe("");
+  });
+
+  it("chaque ressource du lot est nommée une fois dans l'aide, même au niveau maximum", () => {
+    for (const state of [top, best]) {
+      const { cost } = spliceView(state, PAIR, 40, "fr");
+      const help = /<dl[^]*<\/dl>/.exec(panel(state, true))?.[0] ?? "";
+      for (const id of RESOURCE_IDS.filter((one) => cost[one] > 0))
+        expect(help.split(`data-icon="${id}"`), id).toHaveLength(2);
+    }
+  });
+
+  it("l'aide dit ce que veut dire la flèche de la scène, même au niveau maximum", () => {
+    for (const state of [top, best]) {
+      const said = row(panel(state, true), "then");
+      expect(said).toContain('data-icon="then"');
+      expect(said).toContain("après la transformation");
+      expect(row(panel(state, true, "en"), "then")).toContain("after the transformation");
+    }
   });
 });
 
@@ -177,16 +241,29 @@ describe("les cellules enfermées se voient là où l'on compte ses troupes", ()
 
   it("au Spliceosome, à côté des libres", () => {
     expect(button(panel(state), "troop-pick-hunter")).toMatch(
-      /Vous en avez\u00A0: 15"[^]*En transformation\u00A0: 25"/,
+      /Libres\u00A0: 15"[^]*En transformation\u00A0: 25"/,
     );
+  });
+
+  it("le nombre d'enfermées reste écrit, même très grand", () => {
+    const { splicing } = state;
+    if (splicing === null) throw new Error("rien en transformation");
+    const lots = splicing.lots.map((one) => ({ ...one, count: 98_700, remaining: 98_700 }));
+    const many = { ...splicer({ hunter: 42 }), splicing: { ...splicing, lots } };
+    expect(panel(many)).toMatch(/data-testid="splice-locked"[^]*?98,7k</);
+    expect(panel(splicer({ hunter: 42 }))).not.toContain("splice-locked");
   });
 
   it("au Centrosome : la troupe, son niveau et le total de l'aide", () => {
     const html = centrosome(state);
-    expect(html).toMatch(/data-testid="stage-locked"[^]*>25</);
+    expect(html).toMatch(
+      /data-testid="stage-owned"[^]*?>15<[^]*?data-testid="stage-locked"[^]*?>25</,
+    );
     expect(button(html, "troop-pick-hunter")).toContain("En transformation\u00A0: 25");
     const help = centrosome(state, true);
-    expect(help).toContain('data-testid="troops-locked"');
+    expect(help).toMatch(
+      /data-testid="troops-count"[^]*?>15<[^]*?data-testid="troops-locked"[^]*?>25</,
+    );
     expect(help).toContain('data-testid="centro-help-locked"');
     expect(centrosome(splicer())).not.toContain("En transformation");
   });
@@ -204,7 +281,9 @@ describe("les cellules enfermées se voient là où l'on compte ses troupes", ()
 
 describe("le chemin depuis le Centrosome", () => {
   it("n'existe que si le Spliceosome est bâti et la troupe transformable", () => {
-    expect(centrosome(splicer({ hunter: 4 }))).toContain('data-testid="stage-splice"');
+    const way = button(centrosome(splicer({ hunter: 4 })), "stage-splice");
+    expect(way).toMatch(/class="link-button /);
+    expect(way).not.toMatch(/button-quiet|button-small/);
     const base = splicer({ hunter: 4 });
     const unbuilt = { ...base, organelles: { ...base.organelles, spliceosome: 0 } };
     expect(centrosome(unbuilt)).not.toContain("stage-splice");
