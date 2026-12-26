@@ -4,6 +4,7 @@ import { HEROES } from "@o27/data";
 import type { HeroId } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { growing, grown, rich } from "../ui/heroGrowth.fixture";
+import { amberFact } from "./heroPurse";
 import { purseFace, starReady, starReadyAway, starRows } from "./starList";
 import { purseShown, starsReady } from "./starPurse";
 import { isVisible } from "./unlock";
@@ -85,6 +86,16 @@ describe("ce que dit la languette (conseil 63)", () => {
   it("toutes les étoiles prises : l'ambre seule", () => {
     const face = purseFace(team(40, { [LIMULE]: [HEROES.maxStars, 0] }), "fr");
     expect(face).toMatchObject({ amber: "40", stars: 0, near: null, label: "Ambre\u00a0: 40" });
+  });
+
+  it("la languette dit l'ambre avec les mots de la liste", () => {
+    const done = team(40, { [LIMULE]: [HEROES.maxStars, 0] });
+    for (const lang of ["fr", "en"] as const)
+      expect(purseFace(done, lang).label).toBe(amberFact(lang, 40).label);
+    const short = rich(LIMULE, grown(1), price.cells, price.amber - 1);
+    expect(purseFace(short, "fr").label).toContain(
+      amberFact("fr", price.amber - 1, price.amber).label,
+    );
   });
 });
 

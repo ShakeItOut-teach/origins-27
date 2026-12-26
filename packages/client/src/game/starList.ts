@@ -5,9 +5,9 @@ import { HERO_IDS, HERO_SLOTS } from "@o27/data";
 import type { HeroId } from "@o27/data";
 import { starGauges } from "./heroGrowthFacts";
 import type { GaugeFact } from "./heroGrowthFacts";
-import { cellsFact } from "./heroPurse";
+import { amberFact, cellsFact } from "./heroPurse";
 import { heroName } from "./heroView";
-import { countOf, fillText, formatCount, formatShortCount, pluralForm, translate } from "./text";
+import { fillText, formatCount, formatShortCount, pluralForm, translate } from "./text";
 import type { Lang } from "./text";
 import { isVisible } from "./unlock";
 
@@ -39,11 +39,6 @@ export function starReadyAway(state: PlayerState): boolean {
   return HERO_IDS.some((hero) => !placed.includes(hero) && starReady(state, hero));
 }
 
-function amberHeld(lang: Lang, amber: number, max: number | null): string {
-  const n = max === null ? formatCount(amber, lang) : countOf(lang, amber, max);
-  return fillText(translate(lang, "purse.amber"), { n });
-}
-
 function nearFace(state: PlayerState, lang: Lang, hero: HeroId, cost: StarCost): PurseFace {
   const { cells, amber } = state.heroes;
   const full = cells[hero] >= cost.cells;
@@ -53,7 +48,7 @@ function nearFace(state: PlayerState, lang: Lang, hero: HeroId, cost: StarCost):
   });
   return {
     label: fillText(translate(lang, "purse.both"), {
-      a: amberHeld(lang, amber, full ? cost.amber : null),
+      a: amberFact(lang, amber, full ? cost.amber : undefined).label,
       b: near,
     }),
     amber: formatShortCount(amber, lang),
@@ -70,7 +65,7 @@ export function purseFace(state: PlayerState, lang: Lang): PurseFace {
   const owned = hero === undefined ? undefined : heroes.owned[hero];
   const cost = hero === undefined || owned === undefined ? null : starUpCost(hero, owned);
   if (stars === 0 && hero !== undefined && cost !== null) return nearFace(state, lang, hero, cost);
-  const held = amberHeld(lang, heroes.amber, null);
+  const held = amberFact(lang, heroes.amber).label;
   const many = fillText(translate(lang, `purse.stars.${pluralForm(stars, lang)}`), { n: stars });
   return {
     label: stars === 0 ? held : fillText(translate(lang, "purse.both"), { a: held, b: many }),

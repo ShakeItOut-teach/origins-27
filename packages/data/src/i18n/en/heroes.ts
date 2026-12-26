@@ -32,7 +32,7 @@ export const enHeroes = {
   "hero.stars.other": "{n} stars out of {max}",
   "hero.bonusUp": "{stat} +{n}%",
   "hero.bonusDown": "{stat} −{n}%",
-  "hero.amber": "{n} amber",
+  "hero.amber": "Amber: {n}",
   "hero.season": "{n}-day season: your heroes and chests start again from zero at the end.",
 
   "hero.chestsOne": "One chest to open",
@@ -147,7 +147,6 @@ export const enHeroes = {
   "legend.heroLeads": "This hero leads the attack; choosing it here leaves the attack empty",
   "legend.heroRoute": "A movement hero: shorter trips",
   "purse.title": "Hero stars",
-  "purse.amber": "Amber: {n}",
   "purse.stars.one": "{n} star to add",
   "purse.stars.other": "{n} stars to add",
   "purse.near": "The closest: {name}, {cells}",

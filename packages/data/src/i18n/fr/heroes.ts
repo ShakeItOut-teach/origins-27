@@ -32,7 +32,7 @@ export const frHeroes = {
   "hero.stars.other": "{n} étoiles sur {max}",
   "hero.bonusUp": "{stat} +{n}\u00a0%",
   "hero.bonusDown": "{stat} −{n}\u00a0%",
-  "hero.amber": "{n} ambre",
+  "hero.amber": "Ambre\u00a0: {n}",
   "hero.season": "Saison de {n} jours\u00a0: vos héros et vos coffres repartent à zéro à la fin.",
 
   "hero.chestsOne": "Un coffre à ouvrir",
@@ -149,7 +149,6 @@ export const frHeroes = {
   "legend.heroLeads": "Ce héros mène l’attaque\u00a0; le choisir ici laisse l’attaque vide",
   "legend.heroRoute": "Un héros de mouvement\u00a0: des trajets plus courts",
   "purse.title": "Étoiles des héros",
-  "purse.amber": "Ambre\u00a0: {n}",
   "purse.stars.one": "{n} étoile à ajouter",
   "purse.stars.other": "{n} étoiles à ajouter",
   "purse.near": "Le plus proche\u00a0: {name}, {cells}",
