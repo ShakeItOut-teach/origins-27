@@ -12,8 +12,9 @@ Remplacé en partie par l'ADR 0172 (23/12/2026) : six onglets, et chaque page a 
 Remplacé en partie par l'ADR 0067 (06/12/2026) : la conséquence « Changer de vue ramène en haut de
 la page » ne vaut plus.
 
-Remplacé en partie par l'ADR 0085 (09/12/2026) : au point 6, les alertes ne sont plus en bandeau
-sous les compteurs, mais dans l'icône « Alertes ».
+Remplacé en partie par l'ADR 0085 (09/12/2026), puis par l'ADR 0102 (14/12/2026) : au point 6, la
+crise, le Léviathan et la zone anoxique ne sont plus en bandeau sous les compteurs, mais dans
+l'icône « Alertes » ; l'attaque a sa bande, sous les compteurs.
 
 Remplacé en partie par l'ADR 0177 (24/12/2026) : à la décision 4, la pastille d'un onglet ne
 suffit plus, l'élément à toucher porte le point.

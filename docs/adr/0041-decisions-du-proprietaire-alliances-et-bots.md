@@ -2,8 +2,11 @@
 
 Date : 2026-12-02 · État : acceptée (réponses du propriétaire du 02/12/2026)
 
-Remplacé en partie par l'ADR 0046 (02/12/2026) : à la section 2, un joueur sans alliance qui
-revient n'est plus placé par le jeu, il postule lui-même.
+Remplacé en partie par l'ADR 0046 (02/12/2026), précisé par l'ADR 0047 (03/12/2026) : à la section
+1, le jeu n'ouvre plus d'alliance après le jour 9, mais des joueurs peuvent en créer une de plus ;
+à la section 2, un joueur qui revient sans alliance après avoir eu la première postule lui-même,
+la première reste donnée d'office, quel que soit le jour. La liste « Ce qui reste à préciser pour
+R-140 » est remplacée par celle de l'ADR 0046, puis par celle de l'ADR 0047.
 
 ## Contexte
 

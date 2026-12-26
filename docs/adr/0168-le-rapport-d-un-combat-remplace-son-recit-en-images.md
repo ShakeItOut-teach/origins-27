@@ -5,7 +5,7 @@ Remplace en partie l'ADR 0144 : les quatre images d'un récit, leur lecture minu
 chiffré replié dessous, la fiche à part d'un combat lu dans le fil, et les tailles qu'elle ajoutait à
 G-05. Garde de l'ADR 0144 la liste des Récits, « Refaire » et le reste de la suite, et sa règle :
 rien n'est inventé. Garde de l'ADR 0146 les données du rapport et G-60, avec les mots en plus de la
-décision 6, et change sa décision 1 pour un héros sans effet au combat (décision 3). Change la charte
+décision 6, et change la décision 1 de l'ADR 0146 pour un héros sans effet au combat (décision 3). Change la charte
 (G-05, G-60, les durées, « où vit quoi »).
 
 L'ADR 0190 (25/12/2026) ajoute le héros au rapport d'une chasse (décision 4).

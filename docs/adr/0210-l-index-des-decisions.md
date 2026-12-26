@@ -5,8 +5,9 @@ de Claude. Complète la règle C-15.
 
 Fichiers de la barrière touchés :
 
-- `scripts/regles` : le contrôle des renvois (`controles/decisions.cjs`), l'index (`decisions.cjs`) et
-  leurs essais ;
+- `scripts/regles` : le contrôle des renvois (`scripts/regles/controles/decisions.cjs`), son branchement
+  (`scripts/regles/controles.cjs`, `scripts/regles/index.cjs`), l'index (`scripts/regles/decisions.cjs`)
+  et leurs essais (`scripts/regles/decisions.test.cjs`) ;
 - `docs/regles/communes.md` (dossier `docs/regles`) : la règle C-15 ;
 - `package.json` : la commande `pnpm decisions`, et les essais ajoutés à `pnpm regles:essais`.
 
@@ -33,18 +34,25 @@ l'ADR 0014 (« Atlas ») se lisait encore comme valable, une semaine après la c
 2. **L'index n'est pas un fichier du dépôt.** Il se fabrique à la demande : il ne peut pas être en
    retard, et deux branches qui ajoutent chacune une décision ne se gênent pas.
 3. **La machine contrôle les renvois.** Quand l'en-tête d'un ADR dit qu'il remplace, change ou modifie
-   un ADR plus ancien, l'en-tête de l'ancien doit citer le nouveau. Sinon `pnpm regles` refuse, et dit
-   quel fichier compléter. Elle contrôle aussi que l'en-tête porte une date et un état.
-4. **Les 32 renvois manquants sont écrits**, sans dette, plus six que la machine ne voit pas
-   (ADR 0041, 0062, 0068, 0079, 0147 et 0150). Rien d'autre ne change dans ces décisions.
-5. **« Proposé » sur `main` veut dire « en vigueur, choisi par un agent »** : la décision est appliquée,
-   le propriétaire ne l'a pas tranchée lui-même. On ne réécrit pas ces états : dire « acceptée » lui
-   prêterait un accord qu'il n'a pas donné.
+   un autre ADR, l'en-tête de cet autre doit citer le premier, quel que soit l'ordre des numéros : deux
+   branches écrites en même temps peuvent se croiser. Sinon `pnpm regles` refuse, et dit quel fichier
+   compléter. Pour un numéro plus grand, la phrase doit commencer par le verbe. Elle contrôle aussi que
+   l'en-tête porte une date et un état.
+4. **59 renvois manquants sont écrits**, dans l'en-tête de 37 décisions, sans dette. La machine en réclame 32. Les 27 autres, qu'elle ne voit pas, sont dans les ADR 0003, 0017, 0041, 0062, 0065, 0068, 0079,
+   0085, 0089, 0090, 0091, 0104, 0112, 0130, 0147, 0150 et 0152. Cinq en-têtes sont aussi reformulés,
+   parce qu'ils se lisaient mal ou disaient faux (0026, 0115, 0137, 0168 et 0170). Le corps des
+   décisions ne change pas.
+5. **« Proposé » sur `main` veut dire « en vigueur, écrit par un agent »** : la décision est appliquée,
+   mais le propriétaire n'a pas accepté l'ADR en entier. Ce qui y est cité de lui, ou dit décidé, demandé
+   ou validé par lui, est sa décision et le reste ; tout le reste est un choix d'agent, à confirmer. On
+   ne réécrit pas ces états : dire « acceptée » lui prêterait un accord qu'il n'a pas donné sur le tout.
 
 ## Ce que la machine ne voit pas
 
 - Un changement dit seulement dans le corps d'un ADR, ou avec un autre verbe (« complète »,
   « précise ») : cela reste au gardien.
+- Dans une liste annoncée par « Cet ADR remplace : », ce qui suit le premier point final : on y sépare
+  les éléments par des points-virgules.
 - Le sens du renvoi : elle voit que l'ancien cite le nouveau, pas que la phrase est juste.
 
 ## Conséquences

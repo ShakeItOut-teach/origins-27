@@ -5,6 +5,12 @@ Remplace, pour la façon de choisir les gènes, la conception du palier 8
 (`docs/specs/2026-11-24-palier-8-genes-et-lignees-design.md`) : le tirage de trois mutations
 et l'achat d'un tirage au Plasmide. Conception : `docs/specs/2026-12-15-genes-en-grille-design.md`.
 
+Remplacé en partie par l'ADR 0162 (23/12/2026) : la fenêtre du palier 2 annonce seulement les
+gènes ; on les choisit dans leur page.
+
+Changé en partie par l'ADR 0165 (23/12/2026) : au point 7, la lignée Mobilité, comme le gène
+Flagelle, réduit les pertes au combat au lieu des trajets.
+
 ## Contexte
 
 Le propriétaire a demandé, mot pour mot :

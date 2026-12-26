@@ -2,7 +2,7 @@
 
 Date : 2026-12-19 · État : acceptée (demande du propriétaire du 19/12/2026) ; ce qui est marqué
 « Lecture de Claude » est une proposition de notre part, pas de lui.
-Change en partie l'ADR 0092 (point 2 et point 3 : la petite main) et le compte de la bouée
+Change en partie l'ADR 0092 (réponse 2 et point 3 de la décision : la petite main) et le compte de la bouée
 (ADR 0068, ADR 0089).
 
 ## Contexte

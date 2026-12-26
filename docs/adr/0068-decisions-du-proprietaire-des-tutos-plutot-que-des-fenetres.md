@@ -7,9 +7,14 @@ d'office de « Les mots du jeu » au premier palier.
 Changé en partie par l'ADR 0085 (09/12/2026) : le bandeau d'objectif est dans l'icône « Tuto en
 cours ».
 
-Changé en partie par l'ADR 0137 (19/12/2026) : le compte de la bouée.
+Changé en partie par l'ADR 0137 (19/12/2026) : la pastille du bouton d'aide (la bouée) ne compte
+plus que les tutos pas encore faits que l'aide n'a pas encore montrés.
 
-Changé en partie par l'ADR 0176 (24/12/2026) : la carte « À savoir », pour trois tutos seulement.
+Changé en partie par l'ADR 0176 (24/12/2026) : trois tutos (« Ouvrir un coffre », « Lire un
+rapport », « Espionner ») finissent sans la carte « À savoir » ; tous les autres la gardent.
+
+Changé en partie par l'ADR 0092 (11/12/2026) : un cadre et un guide posés sur l'élément à toucher
+remplacent l'anneau et la flèche.
 
 ## Contexte
 

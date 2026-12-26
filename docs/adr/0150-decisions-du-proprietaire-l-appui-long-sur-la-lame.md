@@ -14,7 +14,12 @@ Modifiée par l'ADR 0182 (24/12/2026) : plus de grille ni d'aimant, plus d'écha
 déplacent d'un petit pas.
 
 Changé en partie par l'ADR 0152 (21/12/2026) : la phrase de l'appui long se pose sur la lame, plus
-dessous, et se tait après le premier appui.
+dessous, et se tait après le premier appui ; les réglages de la lame s'ouvrent dans une fiche par-dessus le
+bas de l'écran, sans pousser la lame.
+
+Changé en partie par l'ADR 0207 (26/12/2026) : la phrase de l'appui long est plus courte, elle
+nomme les deux gestes sans dire ce que chacun fait ; sous 1100 px de large, quand la languette des
+héros est là, elle se pose juste dessous.
 
 ## Contexte
 

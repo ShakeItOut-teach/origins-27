@@ -16,6 +16,10 @@ dans une rangée sous la lame ; la décision 17 n'a plus d'objet, LP-01 est fait
 
 Remplacé en partie par l'ADR 0177 (24/12/2026) : au point 2, le camp d'en face dans les Récits.
 
+Changé en partie par l'ADR 0207 (26/12/2026) : à la décision 14, quand la languette des héros est
+là, au téléphone et à la tablette, l'astuce de l'appui long se pose dessous ; son texte est plus
+court partout.
+
 ## Contexte
 
 Ce qui n'est pas entre guillemets n'est pas de lui.
