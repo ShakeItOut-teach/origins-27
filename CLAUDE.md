@@ -32,7 +32,8 @@ coûts, la façon de le faire connaître.
 6. `docs/identite/charte.md` — la charte v3 (ADR 0138) : couleurs, polices, composants, règles de
    dessin, ton des textes. À lire avant tout ce qui se voit (écran, image, page, vidéo).
    **Toute session qui touche à l'interface lit d'abord ses règles strictes G-01 à G-60
-   (partie 13)** : un changement qui en enfreint une ne sort pas (règle F-14, ADR 0100).
+   (partie 13)** : un changement qui en enfreint une ne sort pas (règle F-14, ADR 0100). Puis l'annexe
+   de ton travail, que la charte nomme en tête (écran, dessin, mouvement et son, présentation ; ADR 0212).
 
 ## La règle n° 1 : complexité progressive
 

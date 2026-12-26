@@ -1,0 +1,171 @@
+# Charte v3 : les écrans
+
+Annexe de `docs/identite/charte.md` (ADR 0212) : ce que montre chaque écran. Lis la section du tien. Un « § » et un « G-xx » renvoient à `charte.md`, à lire d'abord ; en cas de doute, la règle numérotée
+tranche.
+
+## Les barres et les pages
+
+### En-tête
+
+En haut de chaque écran, sur `--bar`, un filet dessous. Ligne 1 : « ABYSSES » et le soleil suivi de « 21 » (la zone en capitales serrées, puis l’icône du jour et le jour de la saison en chiffre, G-60), puis à droite les repères, l'aide et « Ma partie », en icônes au trait de 44 px (« Ma partie » porte le portrait du joueur, 40 px dans la même case ; son icône au trait tant qu'il n'est pas chargé, ADR 0191) ; le compte du tuto se lit à côté de son drapeau, jamais dessus (« 1/2 », ADR 0177). Ligne 2 : les pastilles de ressources, sur une seule ligne à 375 px ; la puissance s'y ajoute quand il y a la place. La barre ne se touche pas, sauf ses boutons, ses pastilles (qui ouvrent la fiche de la ressource, ADR 0098), la languette des héros et la bande de l'attaque.
+
+### Pastille de ressource
+
+Une pilule sur `--panel`, bordée du filet : l'icône au trait de 20 px, le nombre en Plex Mono. L'énergie s'écrit « 7/10 ». Une réserve pleine le dit d'un mot, « Plein », en corail. Le plafond et le gain par minute sont dans la fiche de la ressource, pas dans l'en-tête.
+
+### Barre des onglets
+
+Au téléphone, en bas, fixe : Cellule · Évoluer · Carte · Récits · Saison · Alliance (ADR 0172), sur une seule ligne dès 320 px, chacun avec son icône au trait de 24 px et son nom écrit dessous. L'onglet ouvert : fond levé (`--raised`), icône en accent. Ce qui attend : une pastille corail ronde de 18 px avec son nombre ; une récompense : le point or de 9 px. Sur un écran large (1100 px et plus), la même barre devient un rail à gauche. Toucher un onglet ouvre toujours sa page d'arrivée.
+
+### Pages d'un onglet
+
+Une seule rangée en haut, fixe sous l'en-tête (ADR 0130), jamais deux : des noms sans cadre, celui de la page ouverte sur le fond levé (`--raised`). Ce qui n'y tient pas va sur le bord droit, en icônes au trait dans des boutons de 48 px, le nom de la page ouverte en titre : les classements et l'alliance (ADR 0172). L'organite qui abrite une page y mène aussi (ADR 0125).
+
+### Page
+
+Une page d'onglet commence par son contenu, sous l'en-tête ou sous la rangée de ses pages : ni titre écrit, ni phrase d'en-tête (ADR 0128), sauf le nom de la page ouverte quand ses pages sont en icônes sur le bord droit (ADR 0172). Dessous, des lignes séparées d'un filet fin, ou des panneaux côte à côte ; jamais un cadre dans un cadre.
+
+### Bande de l'attaque
+
+Une attaque annoncée (ADR 0102) : une rangée sous les pastilles, sur chaque écran. Panneau bordé d'un filet corail, l'icône d'alerte au trait en corail, « Une attaque approche », le temps qui reste en Plex Mono. Un toucher ouvre l'océan centré sur la cellule et sa fiche.
+
+## Les héros
+
+### Languette des héros
+
+Au palier des étoiles (ADR 0207) : sur `--bar`, bordée du filet, elle pend sous l'en-tête à droite, 22 px de haut, 48 px pour le doigt. L'ambre au trait et son nombre ; puis l'étoile pleine en or et le nombre d'étoiles payables ensemble, ou le médaillon de 20 px du héros le plus proche et ses essences (« 7/10 »). À partir de 1100 px, une pastille au bout de la rangée. Jamais vide, et rien ne se décale autour d'elle.
+
+### Rangée des héros
+
+Pour choisir qui mène ou qui garde (ADR 0208), dans l'envoi et sous chaque place du Symbiosome : des médaillons de 40 px côte à côte, 56 px au moins pour le doigt, le plus fort d'abord, sa force dessous en Plex Mono. Celui qui tient la place : un anneau à l'accent, sa force à l'accent. Parti : éteint, le temps avant son retour. Une marque de 14 px dans un rond de 20 px au coin dit où il est. Elle glisse au doigt, un médaillon coupé au bord dit la suite, passe à la ligne à la souris.
+
+## Les bâtiments
+
+### Bouton de niveau
+
+Dans la tête de chaque bâtiment, juste sous le nom et le niveau (ADR 0195), le même en fiche, au Centrosome et en haut d’une page : une pilule discrète de 48 px, le double chevron or, le geste en gras ; à droite, le prix en Plex Mono et, dessous, la durée en retrait. Trop cher : éteint, ce qui manque en corail. En chantier : une jauge or à 22 %, « Vers le niveau 17 », le temps qui reste et l’heure de fin. Un chemin d’abord (le Noyau, la terre ferme) : pointillé, le cadenas, où aller, le chevron de côté. Plus rien au-dessus : une ligne calme, la coche or.
+
+**Le Centrosome, la grande troupe** (ADR 0196) : sous la tête et son bouton de niveau (ADR 0195), une
+seule troupe en grand, dans l'eau (`--stage-water`), avec son nom, combien on en a (celles qui vont
+naître en vert, « +21 »), son attaque (une pointe qui perce une membrane), sa défense (l'écu de la
+rubrique Défense) et la proie qu'elle frappe plus fort. Dessous, une case par rôle (Attaque, Défense,
+Vitesse, Transport, et Branche pour qui en a pris une), puis une rangée de niveaux du rôle choisi, chacun avec le nombre qu'on en a ; un
+niveau fermé porte le cadenas au trait à la place du nombre et un filet en pointillé, comme un rôle dont
+aucun niveau n'est encore ouvert. Ce qui est choisi est sur le fond levé
+(`--raised`), le nom du rôle à l'accent, l'étiquette du niveau cerclée de l'accent. Un niveau fermé
+choisi montre sa silhouette grise sous un cadenas, « Niveau 3 » et ce qui manque pour l'ouvrir ; dans
+le panneau, le chemin vers le Réticulum prend la place du curseur, la phrase de l'organite encore fermé
+celle du prix, et « Naître » est éteint. La file
+des naissances tient sur une ligne ; un toucher la déplie à la place de la troupe. En bas, un panneau
+fixe sur le fond levé : un curseur blanc et le nombre à taper, le prix, ce que la naissance fait
+manger en plus (au corail quand la production ne suit plus), « +1 », et « Naître × n » avec sa durée
+dedans. Rien ne se déplace d'une troupe à l'autre ni d'un état à l'autre (ADR 0163), sauf la grande troupe, qui
+descend quand la tête dit une raison ou qu'un chantier avance (accepté par le propriétaire, ADR 0196) ; clavier du
+téléphone ouvert, le panneau se pose dessus. Les totaux de l'armée sont derrière le « ? », qui dit
+aussi la vitesse des naissances (ADR 0188) et ce que veut dire chaque signe.
+
+**Le Spliceosome** (ADR 0197) est la même page, avec deux cellules filles dans l'eau : celle de départ,
+petite et immobile, une flèche au trait en vert-de-gris, et celle qu'elle devient, en grand, qui nage. Sous
+chaque nom, l'étiquette de son niveau ; puis l'attaque et la défense, avant et après, en vert quand elles
+montent. À la place du « +1 », « Lvl max » se choisit et reste choisi : fond levé, texte à l'accent,
+et un trait de 2 px à l'accent au lieu de 1 px, qui se voit sans la couleur. La file
+garde toujours « Annuler ». Des cellules enfermées se disent partout par le pictogramme du Spliceosome et
+leur nombre, en texte secondaire, jamais par le cadenas (G-04).
+
+## Choisir un nombre, envoyer un groupe
+
+**Le curseur d'un nombre** (`ui/SliderTrack.tsx`) : une piste de 4 px, pleine en blanc jusqu'au
+pouce, un pouce rond et blanc de 28 px (24 sur une ligne) dans une bande de 44 px au moins. Glisser vers
+le haut ou le bas fait défiler la page. À côté, le même nombre se tape (`ui/TroopSlider.tsx`), ou « Max »
+va au plus grand (`ui/DonationSlider.tsx`, les dons, ADR 0203).
+
+**L'envoi d'un groupe** (`ui/SendSheet.tsx`, `ui/SendDock.tsx`, ADR 0174) : la même fiche pour une
+proie, un rival ou un renfort. En tête, l'image, le nom et une ligne de chiffres ; puis « Tout »,
+« 1/3 » et « Juste assez », celui du groupe montré au filet et au texte à l'accent sur le fond levé ;
+puis une ligne par cellule fille, éteinte à zéro, qui défile. En bas, fixe : le verdict, la jauge et
+le bouton principal, qui dit combien partent. Sur la jauge, un seul chiffre est un repère blanc (la
+garde exacte, ou la défense qu'a lue l'espion chez un autre joueur, qui laisse le verdict incertain) ;
+une garde estimée est une plage hachurée entre deux repères.
+
+## La lame
+
+### Lame
+
+Là où vit la cellule (ADR 0151) : une eau sombre (`--slide-water`) qui va d'un bord à l'autre de l'écran, de l'en-tête à la barre des onglets, sans cadre, sans verre ni grille (ADR 0179). Dessus, le nom latin de l'espèce en italique, la zone en capitales serrées (elle s'efface sous 1100 px quand la languette des héros est là, ADR 0207). Au milieu, la cellule dessinée par le jeu ; autour, les organites détourés. Dessous, sa légende : « Fig. 1. — Votre cellule, vue au microscope. · 10 µm », puis une rangée de 48 px (44 px sous 360 px de large), toujours gardée : la file des chantiers à gauche, le prochain pas à droite.
+
+**La cellule du joueur sur la lame** (ADR 0151). Au centre de la lame, large des deux
+tiers de son petit côté, 384 px au plus (ADR 0179), la cellule dessinée par le jeu (`cell/draw.ts`), à la teinte du joueur, sans cercle
+gradué autour (§ 2). Elle respire, ses cils ondulent ; touchée, elle récolte et frissonne, une fois
+(`ui/CellLive.tsx`).
+
+**La lame elle-même** (ADR 0151) : une eau sombre (`--slide-water`), la nuit de la charte teintée
+de mer, un peu plus claire au milieu ; le propriétaire l'a préférée à la lame claire, et a écarté
+le quadrillage. Ni verre, ni
+biseau, ni grille, ni cadre : l'eau est toute la page de la Cellule, d'un bord à l'autre (propriétaire,
+24/12/2026, ADR 0179). Le fond choisi par le joueur est une coloration de
+laboratoire posée sur l'eau (`--slide-gram`, `--slide-methylene`, `--slide-eosin`). Ce qui s'y
+lit est un minuteur, une pilule sur `--panel`, au filet, et les niveaux, des chiffres détourés (G-06).
+
+## La carte
+
+### Carte
+
+La carte (ADR 0169) : la goutte, puis l'océan vu d'en haut, chaque zone une eau sombre de son palier (`--cut-water-*`). Les êtres sont des gravures dans l'anneau de leur couleur (§ 3) ; ce qui s'y lit est une étiquette (`--cut-pill`). Ni disque, ni couronne graduée, ni double filet.
+
+**La carte** n'a qu'une vue à la fois (ADR 0169) : la goutte, la cellule au centre ; puis, l'océan
+ouvert, l'océan seul, vu d'en haut, chaque être à sa vraie case. Les lieux et les proies de la goutte
+y vivent autour de la cellule, à la place libre la plus proche de leur côté ; dézoomés, ils se
+fondent en elle.
+
+- Rien ne brille : pas de halo autour d'un lieu ou d'un être vivant. Un être est sa gravure, dans
+  l'anneau de sa couleur (le monde, les autres joueurs, vos alliés, § 3), son nom et son niveau
+  sur une étiquette dessous.
+- L'eau est sombre partout et s'éclaircit à peine **par paliers** des Abysses vers la surface,
+  comme les teintes de profondeur d'une carte marine (`--cut-water-0` à `--cut-water-3`).
+  Jamais un dégradé lisse.
+- **La terre ferme** est le dernier palier, une terre sombre (`--cut-water-4`) : sortir de l'eau,
+  c'est l'atteindre.
+- Le danger est en garance (prédateurs, Léviathan), la chaleur en gomme-gutte (sources,
+  éruptions), la vie qui pousse en vert-de-gris (plancton).
+- **Se repérer** : une grille fine, les coordonnées au bord haut et au bord gauche sur une étiquette,
+  un cercle par zone avec son nom et sa profondeur, en tirets tant qu'elle est fermée, avec le jour où elle
+  s'ouvre. La grille est le seul trait de décor permis, parce qu'elle sert à se repérer. Un repère ne
+  cache personne : devant un être, un nom ou un bouton, c'est lui qui s'efface, comme la ligne du bas. Une case
+  marquée est un cercle pointillé, une arrivée un cercle plein, avec ses coordonnées sur une étiquette.
+- **Aucun être n'est déplacé ni retiré, et deux êtres ne se chevauchent pas** : le plus proche de la
+  cellule garde son anneau et son nom, l'autre reste un point à sa case, qui se touche aussi. Une
+  exception : la cible d'une sortie garde toujours son anneau, à sa vraie case ; trop près de la
+  cellule ou d'une autre cible visée, leurs anneaux peuvent se recouvrir. Un écart accepté : sur un
+  petit écran, avec deux ou trois sorties, un être sans place libre est posé quand même, et peut en
+  toucher un autre (ADR 0169). Un
+  point a la couleur et la forme de son camp (un rond pour le monde, un losange pour un autre
+  joueur, un anneau pour un allié). De loin, tous sont des points.
+
+**Sur la carte** (ADR 0169, 0181), un groupe en route est une petite escouade qui nage : 3, 5 ou 12
+cellules de 29 px pour 3, 45 ou 2 400 envoyées, jamais plus que le vrai nombre, trois au plus de
+loin. Elles sortent une à une, la tête vers leur route, contournent les lieux, entourent la proie et
+rentrent, le signe de ce qu'elles rapportent contre elles : un hexagone or, une brique corail ou trois
+grains verts. Chacune nage comme son modèle, trois petites bulles derrière elle, sauf au combat et avec
+« réduire les animations » ; aucune ne porte son niveau (G-06). Une récolte est une seule bulle ciliée, à
+la couleur de la cellule du joueur, qui revient avec trois grains. Sans cerne ni rond dessous : seules
+les sorties du joueur y sont dessinées, et le pointillé de ce qui reste à faire dit l'étape (corail à
+l'aller, or au retour). Une attaque qui vient se dit par la bande de l'attaque (§ 6), pas sur la carte.
+Les cellules passent sous la cellule du joueur, sous les lieux et leurs noms : elles ne cachent
+jamais la proie qu'il faut toucher pendant le combat.
+
+## Les tailles propres à un écran (suite de G-05)
+
+- Centrosome : 40 px dans la case d'un rôle, 24 sous 360 px de large ou à cinq cases ; la grande
+  troupe, la moitié de la largeur, 220 px au plus (ADR 0196), les trois cinquièmes au Spliceosome
+  (ADR 0197).
+- Lame : un organite, un sixième du petit côté de la plaque (ADR 0182), 96 px au plus ; 40 px dans la
+  rangée dessous (ADR 0179).
+- Carte (ADR 0143, 0152, 0169) : 42 px dans l'anneau de 52 d'une cible de l'océan, 38 dans celui de 48
+  de la goutte, 36 dans celui de 44 d'un lieu ou d'une proie de l'océan ; 52 px dans une ligne du
+  tableau, 132 en tête de fiche.
+- Envoi (ADR 0174) : 88 px en tête, 40 en tête d'une fiche étroite. Rangée des héros (ADR 0208) :
+  40 px, sa marque de 14 dans un rond de 20.
+- Photo de profil (ADR 0191, 0193) : 140 px en aperçu et dans la fiche d'un joueur, 60 dans une case,
+  40 dans l'en-tête et une ligne du classement, 36 dans un bouton de partie. Sur la carte et dans ses
+  fiches, un portrait prend la place et la taille d'une gravure ; il remplit l'anneau de sa propre
+  cellule.

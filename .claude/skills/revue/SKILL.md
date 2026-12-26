@@ -148,7 +148,8 @@ Bloc commun (fichier de contexte) :
 > un défaut dans une ligne non modifiée d'une fonction touchée est dans ta revue. Règles : le
 > `CLAUDE.md` racine et celui de chaque paquet touché, lus au commit (`git show <sha>:<chemin>`),
 > le livre `docs/regles/` et, pour ce qui se voit, la charte `docs/identite/charte.md` partie 13
-> (toutes les règles G de la charte lue au commit). Les décisions du propriétaire sont citées mot
+> (toutes les règles G de la charte lue au commit) et l'annexe de ce qui change, nommée en tête de la
+> charte (ADR 0212). Les décisions du propriétaire sont citées mot
 > pour mot dans les ADR : une règle qu'un ADR tranche avec sa citation ne fonde aucun point. Ce
 > que dit l'auteur (commits) :
 > <messages>. Contexte : <contexte libre>. Ce que dit l'auteur est une affirmation, pas un fait.
@@ -235,7 +236,8 @@ Les axes :
    `supabase/tests/` (B-09, B-10). Verrou ou réécriture d'une grosse table, index manquant.
    Cohérence avec `packages/server` (noms, types, nullabilité).
 7. **Interface et charte.** Lire au commit la charte partie 13 (toutes les règles G de la charte lue
-   au commit) et `interface.md`. Procéder élément par élément : chaque élément ajouté ou réécrit
+   au commit), l'annexe de l'écran ou du dessin touché (`charte-ecrans.md`, `charte-dessin.md`,
+   `charte-mouvement-son.md`, ADR 0212) et `interface.md`. Procéder élément par élément : chaque élément ajouté ou réécrit
    (bouton, fiche, légende, onglet, icône, pastille, état vide, attente) et le composant ou le style
    existant qui le couvre déjà. Jetons seulement (F-08), feuilles rangées sans redéfinition (F-09),
    une icône un seul sens (G-04), tailles permises (G-05), aucun halo (G-30), un refus dit le chemin

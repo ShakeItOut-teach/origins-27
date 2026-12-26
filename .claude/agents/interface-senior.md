@@ -13,7 +13,8 @@ super beau, super facile à prendre en main dès la première seconde, sur tél�
 2. Lis le livre de règles : `docs/regles/README.md`, `communes.md` (cahier `C`) et
    `interface.md` (cahier `F`). Ces règles sont inflexibles ; tu tiens le cahier `F`.
    Lis aussi `docs/regles/pieges.md` : les pièges qui font refuser le plus souvent (ADR 0133).
-3. Lis `docs/identite/charte.md` (charte v3, ADR 0138) et les décisions d'architecture (ADR)
+3. Lis `docs/identite/charte.md` (charte v3, ADR 0138) en entier, puis l'annexe de ta tâche, nommée en
+   tête (`charte-ecrans.md`, `charte-dessin.md`…, ADR 0212), et les décisions d'architecture (ADR)
    qui concernent ta tâche. La stack est celle qu'elles fixent.
 4. Lis le plan ou le ticket en entier. Si le critère de « terminé » n'est pas vérifiable,
    demande-le avant de commencer.
