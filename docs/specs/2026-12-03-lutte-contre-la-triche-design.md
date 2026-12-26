@@ -579,7 +579,8 @@ vérification en ligne.
    `20261204000001_sanctions_triche.sql`, `packages/server/src/cheat.ts` et `sanction.ts` ;
    tests : `supabase/tests/acces.sql` section 8 nonies, `cheat.test.ts`, `sanction.test.ts`,
    `router-closing.test.ts`, `packages/data/src/cheat.test.ts`) :
-   - la table `sanctions` (seul l'avertissement existe ; un seul par joueur et par saison) et sa
+   - la table `sanctions` (à R-142d1, seul l'avertissement existait ; depuis l'ADR 0211, aussi
+     `avertissement_pille`, pour l'ami pillé ; une de chaque sorte au plus par joueur et par saison) et sa
      purge bornée (`purger_sanctions`, lancée après celle des signalements) ;
    - le jugement compte par compte (`POST …/triche { juger }`, `juger_signalement`), chaque
      compte désigné par son numéro dans le signalement (règle `B-18`) : un verdict par compte, au moins un « Tricheur » ou « Nourrissière » ; « Tricheur » seulement
@@ -594,7 +595,7 @@ vérification en ligne.
      paire déjà jugée ne rouvre pas de signalement. Sinon, le signalement reste à regarder ;
    - la sanction pas encore vue est jointe à la réponse de `/etat` (champ `sanction`) ; « J'ai
      compris » la range (`POST …/sanction`) ;
-   - la vue nouvelle du gardien (`lire_triche_et_sanctions`) donne, pour chaque compte, son
+   - la vue nouvelle du gardien (`lire_triche_et_amis` ; `lire_triche_et_sanctions` ne reste que pour le serveur d'avant, ADR 0211) donne, pour chaque compte, son
      numéro dans le signalement (jamais son identifiant de compte), le butin pris aux autres comptes du
      signalement et celui qu'ils lui ont pris, et si « Tricheur » lui est possible ; puis les
      sanctions de la saison et ses mesures (règle `C-17`) : signalements écartés et jugés,
@@ -628,7 +629,7 @@ vérification en ligne.
 6. **R-142f — Les effacements** : la cellule du tricheur qui récidive, la cellule de la
    « nourrissière », puis la suppression de la « nourrissière » qui récidive ; la fenêtre de la
    cellule neuve. Les verdicts venus d'`amis_pillages` en sont exclus pour l'ami pillé (ADR 0211).
-7. **R-142g — Le signal des amis** : écrit côté serveur et base (ADR 0211, branche `amis-triche`) ; ses écrans suivent sur la même branche.
+7. **R-142g — Le signal des amis** : écrit, écrans compris (ADR 0211, branche `amis-triche`).
 
 ## 14. Risques
 

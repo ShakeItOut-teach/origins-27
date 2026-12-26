@@ -4,6 +4,8 @@ Date : 2026-12-24 · État : acceptée pour ce que le propriétaire a dit (cité
 qui est marqué « lecture » ou « choix de Claude ». Branche `amis-et-photo`. Conception complète :
 `docs/specs/2026-12-24-amis-et-photo-de-profil-design.md`.
 
+Changée en partie par l'ADR 0211 (26/12/2026) : l'ami pillé reçoit un avertissement à lui, la première fois (point 6, « puni aussi »).
+
 Construit et change des décisions de décembre jamais construites (tâche R-141) :
 
 - **ADR 0027** (réponse 15) et **0028** : on invite par un lien et un QR code, pas en donnant un nom et un code.
@@ -132,7 +134,7 @@ signalement de même adresse reste, même entre amis.
 
 ## Contradictions
 
-- **Ouverte** : « puni aussi » (22) ne dit pas de quelle punition. « avertissement, puis bannissement, puis effacement » (ADR 0055)
+- **Tranchée pour la première fois** (« Avertissement », ADR 0211) : « puni aussi » (22) ne disait pas de quelle punition. « avertissement, puis bannissement, puis effacement » (ADR 0055)
   face à la cellule effacée dès la première fois pour les comptes « nourrissière » (ADR 0042, section 8).
 - **Tranchée** (« 10 oui ») : « 5 oui » (attaquer un ami) face à « Les liens amis aussi, s'ils sont à sens unique c'est de la
   triche. » (ADR 0054), puni « toute seule » (ADR 0055). Les deux restent, avec un avertissement.

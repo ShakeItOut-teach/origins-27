@@ -4,6 +4,8 @@ Date : 2026-12-25 · État : proposée ; ce que le propriétaire a dit est cité
 à confirmer ». Branche `amis-serveur`, partie de `prochaine-version`. Suite de l'ADR 0194. Conception :
 `docs/specs/2026-12-24-amis-et-photo-de-profil-design.md`, parties 7.1, 7.2, 7.4, 7.7 et la ligne 6 a de la partie 12.
 
+Changée en partie par l'ADR 0211 (26/12/2026) : `/amis` a un cinquième corps, `{ compris }`, qui ferme la fenêtre de l'ami pillé (point 1).
+
 Une migration, rien de neuf à l'écran d'un joueur, aucun format de partie changé, aucune règle du livre changée.
 
 ## Contexte

@@ -4,6 +4,9 @@ Date : 2026-12-26 · État : proposée ; ce que le propriétaire a dit est cité
 confirmer ». Branche `amis-triche`, partie de `main` (641f1abf). Suite des ADR 0054, 0055, 0057, 0061, 0186 et 0209. Conception :
 `docs/specs/2026-12-24-amis-et-photo-de-profil-design.md`, parties 5.2, 7.2, 8 (triches 4 à 6), 9 et 11.
 
+Change en partie l'ADR 0186 (point 6 et contradiction « puni aussi » : la punition de l'ami pillé), l'ADR 0199 (point 1 : un cinquième corps, `{ compris }`)
+et l'ADR 0209 (les deux heures échangées, les deux sortes de sanction portées).
+
 Une migration, le serveur, les textes et les écrans ; aucun format de partie changé, aucune règle du livre changée.
 
 ## Contexte
@@ -31,22 +34,32 @@ pillages de la saison d'avant.
 2. **Qui pille reçoit l'avertissement d'un tricheur** (`avertissement`), une fois par saison, comme pour la même adresse.
 3. **L'ami pillé reçoit un avertissement à lui** (`avertissement_pille`, une fois par saison), à une condition : à l'heure du combat, leur
    amitié est en cours, et il a fermé la fenêtre de cette amitié, cette saison, avant le départ de l'attaque. Sinon son verdict est
-   `pas_concerne`, et un pillage suivant peut encore le faire juger. Une seule fonction vérifie et écrit (`avertir_ami_pille`), pour le jeu comme pour
-   le gardien.
+   `pas_concerne`, et un pillage suivant peut encore le faire juger. Une seule fonction vérifie (`ami_pille_prevenu`), une seule
+   écrit (`avertir_ami_pille`), pour le jeu comme pour le gardien. Le signalement garde le premier pillage compté où l'ami pillé est jugeable, sinon le
+   dernier : finir l'amitié protège des combats suivants, pas de ceux déjà livrés.
 4. **L'ami pillé qui recommence ne reçoit jamais plus que cet avertissement**, et cet avertissement ne compte pas quand c'est lui qui pille. Il n'en a
    rien dit. **Choix de Claude, à confirmer.**
 5. **Un signalement par paire et par sens, pour la saison**, à deux comptes. `signaler` peut réunir plusieurs comptes d'une même adresse ; ici, un joueur
    qui pille trois amis fait trois signalements. **Choix de Claude, à confirmer.**
 6. **Du butin pris en retour, plus tôt dans la saison** : le jeu ne juge pas seul, le gardien regarde, avec les 20 % de l'ADR 0061. Il écrit « Nourrissière »
    pour l'ami pillé : l'avertissement part s'il était prévenu, sinon rien, et le verdict est gardé. Une fois jugé par le gardien, le jeu ne rejuge pas ;
-   écarté, plus rien ne s'ouvre pour cette paire et ce sens de la saison.
+   écarté, plus rien ne s'ouvre entre amis pour cette paire et ce sens de la saison. Trois pillages neufs à la même adresse sont un fait nouveau : ils peuvent
+   encore être signalés.
+   **Le jeu avait jugé la paire avant ce retour**, l'ami pillé pas encore prévenu : dès qu'un pillage signalé le trouve jugeable, le même signalement repasse « à regarder »,
+   sans verdict ni sanction. S'il n'est pas jugeable, rien ne se rouvre : qui pille est déjà averti. `signalements_triche.juge_par` dit qui a jugé deux amis, le
+   jeu ou le gardien ; seul un jugement du jeu se rouvre. **Choix de Claude, à confirmer.**
 7. **La même adresse passe avant** : un combat n'écrit qu'un signalement. Si les deux conditions sont vraies, c'est `meme_ip_pillages`, avec sa règle
-   d'avant, sans fenêtre. Un pillage déjà jugé sous une sorte ne compte plus pour l'autre. Un signalement de même adresse dit au gardien que deux
+   d'avant, sans fenêtre. Un pillage déjà dans un signalement de l'autre sorte pour cette paire et ce sens, à regarder, jugé ou écarté, ne compte plus :
+   le gardien ne décide pas deux fois des mêmes faits. Un signalement de même adresse dit au gardien que deux
    comptes sont ou ont été amis cette saison (`ami`).
-8. **Prévenir** : la réponse de `/etat` porte `friendRaids` dès le palier 4, absent s'il n'y a rien.
+8. **Prévenir** : la réponse de `/etat` porte `friendRaids` dès le palier 4, absent s'il n'y a rien. `null` : la base n'a pas répondu, l'appareil garde ce
+   qu'il savait.
    - `raiding` : les places des amis dont le prochain pillage ferait partir le signalement, amitiés finies depuis moins de sept jours comprises. Une fois le
      signalement écrit, on ne prévient plus : c'est « une fois » de la conception. **Choix de Claude, à confirmer.**
    - `raidedBy` : numéro d'amitié, nom et place de chaque ami qui vous pille, tant que la fenêtre n'est pas fermée.
+   - **Deux amis de la même adresse, déjà signalés ensemble pour leurs pillages** (`meme_ip_pillages`, à regarder, jugé ou écarté) : ni `raiding` ni `raidedBy`, car le
+     pillage suivant ne fera rien partir de neuf. Deux joueurs réunis dans un tel signalement sans adresse commune entre eux restent prévenus : pour eux, la règle des amis
+     s'applique.
    - Seulement dans le même océan ; aucun identifiant de compte (B-18).
 9. **`/amis` `{ compris }`** note l'heure de la base dans `petit_vu_le` ou `grand_vu_le`. Rejouer ne change rien. L'heure d'une saison d'avant ne vaut
    plus : la fenêtre se referme une fois par saison. Redevenir amis fait une ligne neuve, donc une fenêtre neuve.
@@ -65,7 +78,7 @@ pillages de la saison d'avant.
   avant la 8.
 - **Le gardien** : les noms d'`amis_pillages` et de `avertissement_pille`, la mesure des amis pillés jugés, et « ami » à côté d'un compte seulement sur un signalement de même
   adresse, où il apprend quelque chose. Avant de confirmer, il lit que l'ami pillé reçoit un avertissement s'il était prévenu.
-- `friendRaids` absent, inconnu ou abîmé : le jeu continue, sans rien montrer (C-16).
+- `friendRaids` absent, inconnu ou abîmé : le jeu continue, sans rien montrer (C-16). `null`, une panne de la base : il garde l'avertissement déjà connu.
 
 ### Les verrous (B-29)
 
@@ -87,7 +100,7 @@ la moitié ; les heures comparées (combat, départ) sont passées depuis plus l
 
 - `supabase/tests/acces.sql` : la liste de la ligne 7 de la conception, moins ce qui est de l'écran : deux puis trois pillages, un retour, une revanche perdue ou en
   route, la saison d'avant pour les deux sortes, avant l'amitié, pendant le trajet, sept et quinze jours après la fin, fenêtre fermée ou non, amitié reprise, le gardien,
-  la même adresse, un pillage jamais compté deux fois, la partie portée, les bornes, les droits, les index.
+  la même adresse, un pillage jamais compté deux fois, un signalement rouvert, aucune cellule effacée, la partie portée, les bornes, les droits, les index.
 - `supabase/tests/deux-sessions.cjs` : l'ami pillé supprime son compte pendant le troisième pillage ; la fenêtre fermée dans deux onglets.
 - `packages/server/src/friendRaids.test.ts` : la réponse de `/etat`, les pannes, le palier, `{ compris }`, rien de plus que les champs prévus.
 - `packages/data/src/friends.test.ts`, `packages/client/src/game/friendRaids.test.ts`, `packages/client/src/ui/FriendRaids.test.ts` : la réponse abîmée ou absente, chaque chemin
