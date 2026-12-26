@@ -99,6 +99,15 @@ const VERDICT_OUTCOMES: Readonly<Record<CheatVerdict, GuardKey>> = {
   pas_concerne: "cheat.outcome.pasConcerne",
 };
 
+export function betweenFriends({ sorte }: Pick<CheatReportRead, "sorte">): boolean {
+  return sorte === "amis_pillages";
+}
+
+function outcomeOf(report: CheatReportRead, verdict: CheatVerdict): GuardKey {
+  if (verdict === "nourrissiere" && betweenFriends(report)) return "cheat.outcome.amiPille";
+  return VERDICT_OUTCOMES[verdict];
+}
+
 export function verdictName(verdict: CheatVerdict, lang: Lang): string {
   return guardScreenText(lang, VERDICT_NAMES[verdict]);
 }
@@ -114,7 +123,7 @@ export function judgmentSummary(
     return guardScreenText(lang, "cheat.judge.line")
       .replace("{name}", cheatName(account, lang))
       .replace("{verdict}", verdictName(verdict, lang))
-      .replace("{outcome}", guardScreenText(lang, VERDICT_OUTCOMES[verdict]));
+      .replace("{outcome}", guardScreenText(lang, outcomeOf(report, verdict)));
   });
 }
 
@@ -129,6 +138,7 @@ export function cheatLoot(account: CheatAccountRead, lang: Lang): string | null 
 const REPORT_KINDS: ReadonlyMap<string, GuardKey> = new Map([
   ["meme_ip", "cheat.sameIp"],
   ["meme_ip_pillages", "cheat.sameIpRaids"],
+  ["amis_pillages", "cheat.friendRaids"],
 ]);
 
 export function reportKind({ sorte }: Pick<CheatReportRead, "sorte">): GuardKey {
@@ -137,6 +147,7 @@ export function reportKind({ sorte }: Pick<CheatReportRead, "sorte">): GuardKey 
 
 const SANCTION_KINDS: Readonly<Record<string, GuardKey>> = {
   avertissement: "cheat.sanction.avertissement",
+  avertissement_pille: "cheat.sanction.amiPille",
 };
 
 /**
@@ -170,5 +181,8 @@ export function measuresLine(measures: CheatMeasuresRead, lang: Lang): string {
     cheatText("cheat.measures.warnings", measures.avertissements, lang),
     cheatText("cheat.measures.byGame", measures.parLeJeu, lang),
     cheatText("cheat.measures.seen", measures.vues, lang),
+    ...(measures.amisPilles === undefined
+      ? []
+      : [cheatText("cheat.measures.amisPilles", measures.amisPilles, lang)]),
   ].join(" · ");
 }

@@ -1,13 +1,15 @@
 export const frGuardCheat = {
   "cheat.intro":
-    "Les comptes que le jeu a repérés : la même adresse IP dans un même monde, et parfois des pillages où un seul profite. Regardez, puis écartez ce qui n’est pas de la triche.",
+    "Les comptes que le jeu a repérés : la même adresse IP dans un même monde, ou des pillages où un seul profite. Regardez, puis écartez ce qui n’est pas de la triche.",
   "cheat.empty": "Aucun signalement à regarder.",
   "cheat.sameIp": "Même adresse IP",
   "cheat.sameIpRaids": "Même adresse IP et pillages",
+  "cheat.friendRaids": "Pillages entre amis",
   "cheat.otherReport": "Autre signalement",
   "cheat.noName": "Sans nom",
   "cheat.visitor": "visiteur",
   "cheat.email": "lié à un e-mail",
+  "cheat.friend": "ami d’un autre de ces comptes cette saison",
   "cheat.tier": "palier {n}",
   "cheat.place": "place {n}",
   "cheat.world": "monde {n}",
@@ -42,6 +44,7 @@ export const frGuardCheat = {
   "cheat.sanctions": "Sanctions de la saison",
   "cheat.sanctions.empty": "Aucune sanction cette saison.",
   "cheat.sanction.avertissement": "avertissement",
+  "cheat.sanction.amiPille": "avertissement de l’ami pillé",
   "cheat.sanction.other": "sanction",
   "cheat.sanction.byGame": "par le jeu",
   "cheat.sanction.byGuard": "par un gardien",
@@ -55,4 +58,5 @@ export const frGuardCheat = {
   "cheat.measures.warnings": "avertissements : {n}",
   "cheat.measures.byGame": "par le jeu : {n}",
   "cheat.measures.seen": "vues : {n}",
+  "cheat.measures.amisPilles": "amis pillés jugés : {n}",
 } as const;

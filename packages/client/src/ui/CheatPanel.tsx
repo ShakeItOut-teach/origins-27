@@ -1,7 +1,7 @@
 import type { CheatJudgment, CheatViewRead } from "@o27/data";
 import { useRef, useState } from "react";
 import type { CheatOutcome } from "../game/cheat";
-import { canJudge, cheatLoot, reportKind } from "../game/cheat-judge";
+import { betweenFriends, canJudge, cheatLoot, reportKind } from "../game/cheat-judge";
 import { cheatDate, cheatFacts, cheatName, cheatRole, cheatText } from "../game/cheat-text";
 import { guardScreenText } from "../game/guardText";
 import type { GuardKey } from "../game/guardText";
@@ -66,7 +66,7 @@ export function CheatPanel({ view, lang, onDismiss, onJudge }: Props) {
               <li key={index}>
                 <span>
                   <strong>{cheatName(account, lang)}</strong>
-                  <small>{cheatFacts(account, lang)}</small>
+                  <small>{cheatFacts(account, lang, !betweenFriends(report))}</small>
                   {cheatLoot(account, lang) !== null && <small>{cheatLoot(account, lang)}</small>}
                 </span>
                 {account.role !== null && (

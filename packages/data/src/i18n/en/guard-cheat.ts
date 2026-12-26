@@ -2,14 +2,16 @@ import type { frGuardCheat } from "../fr/guard-cheat";
 
 export const enGuardCheat = {
   "cheat.intro":
-    "Accounts the game has spotted: the same IP address in one world, sometimes with raids where only one side gains. Look, then dismiss what is not cheating.",
+    "Accounts the game has spotted: the same IP address in one world, or raids where only one side gains. Look, then dismiss what is not cheating.",
   "cheat.empty": "No report to look at.",
   "cheat.sameIp": "Same IP address",
   "cheat.sameIpRaids": "Same IP address and raids",
+  "cheat.friendRaids": "Raids between friends",
   "cheat.otherReport": "Other report",
   "cheat.noName": "No name",
   "cheat.visitor": "visitor",
   "cheat.email": "linked to an e-mail",
+  "cheat.friend": "friend of another of these accounts this season",
   "cheat.tier": "tier {n}",
   "cheat.place": "place {n}",
   "cheat.world": "world {n}",
@@ -43,6 +45,7 @@ export const enGuardCheat = {
   "cheat.sanctions": "Sanctions this season",
   "cheat.sanctions.empty": "No sanction this season.",
   "cheat.sanction.avertissement": "warning",
+  "cheat.sanction.amiPille": "raided friend’s warning",
   "cheat.sanction.other": "sanction",
   "cheat.sanction.byGame": "by the game",
   "cheat.sanction.byGuard": "by a guardian",
@@ -56,4 +59,5 @@ export const enGuardCheat = {
   "cheat.measures.warnings": "warnings: {n}",
   "cheat.measures.byGame": "by the game: {n}",
   "cheat.measures.seen": "seen: {n}",
+  "cheat.measures.amisPilles": "raided friends judged: {n}",
 } as const satisfies Record<keyof typeof frGuardCheat, string>;

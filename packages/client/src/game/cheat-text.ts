@@ -22,13 +22,14 @@ export function cheatName(account: CheatAccountRead, lang: Lang): string {
   return account.nom ?? guardScreenText(lang, "cheat.noName");
 }
 
-export function cheatFacts(account: CheatAccountRead, lang: Lang): string {
+export function cheatFacts(account: CheatAccountRead, lang: Lang, tellFriend = false): string {
   const facts: (string | null)[] = [
     account.palier === null ? null : cheatText("cheat.tier", account.palier, lang),
     account.zone === null ? null : guardScreenText(lang, zoneNameKey(account.zone)),
     account.place === null ? null : cheatText("cheat.place", account.place, lang),
     account.monde === null ? null : cheatText("cheat.world", account.monde, lang),
     guardScreenText(lang, account.visiteur ? "cheat.visitor" : "cheat.email"),
+    tellFriend && account.ami === true ? guardScreenText(lang, "cheat.friend") : null,
   ];
   return facts.filter((fact) => fact !== null).join(" · ");
 }

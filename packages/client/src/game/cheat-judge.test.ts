@@ -101,6 +101,37 @@ describe("« Triche » sur un signalement", () => {
   });
 });
 
+describe("entre amis (R-142g, ADR 0211)", () => {
+  const FRIENDS: CheatReportRead = { ...REPORT, sorte: "amis_pillages" };
+  const both = { 1: "tricheur", 2: "nourrissiere" } as const;
+
+  it("la confirmation dit ce qui attend l'ami pillé, et rien ne change pour la même adresse", () => {
+    expect(judgmentSummary(FRIENDS, both, "fr")[1]).toBe(
+      "Bo — Nourrissière : un avertissement, s’il avait été prévenu\u00a0; sinon, rien.",
+    );
+    expect(judgmentSummary(FRIENDS, both, "en")[1]).toBe(
+      "Bo — Feeder: a warning, if they had been told beforehand; otherwise, nothing.",
+    );
+    expect(judgmentSummary(REPORT, both, "fr")[1]).toContain("L’effacement de sa cellule");
+    expect(judgmentSummary(FRIENDS, both, "fr")[0]).toBe(judgmentSummary(REPORT, both, "fr")[0]);
+  });
+
+  it("l'avertissement de l'ami pillé a son nom, et sa mesure se lit quand elle est là", () => {
+    const sanction = {
+      ...{ id: 3, nom: "Bo", sorte: "avertissement_pille", role: "nourrissiere" },
+      ...{ etat: "en_cours", par: "jeu", creeLe: 0, vue: false },
+    };
+    expect(sanctionLine(sanction, "fr")).toMatch(/^Bo · avertissement de l’ami pillé · /);
+    expect(sanctionLine(sanction, "en")).toMatch(/^Bo · raided friend’s warning · /);
+    const known = { ecartes: 0, juges: 1, avertissements: 2, parLeJeu: 2, vues: 0 };
+    expect(measuresLine({ ...known, amisPilles: 1 }, "fr")).toContain(
+      " · amis pillés jugés\u00a0: 1",
+    );
+    expect(measuresLine({ ...known, amisPilles: 0 }, "en")).toMatch(/ · raided friends judged: 0$/);
+    expect(measuresLine(known, "fr")).not.toContain("amis");
+  });
+});
+
 describe("le butin, les sanctions et les mesures", () => {
   it("le butin de la saison entre les comptes ; rien d'un serveur d'avant", () => {
     expect(cheatLoot(REPORT.comptes[0] as CheatAccountRead, "fr")).toBe(

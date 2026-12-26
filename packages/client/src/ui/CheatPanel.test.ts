@@ -137,6 +137,30 @@ describe("l'onglet « Triche » d'un serveur de R-142d (R-142d2)", () => {
   });
 });
 
+describe("deux amis dans un signalement (R-142g)", () => {
+  const friend = { ...account("Vorticella", "profite", 3), ami: true };
+  const report = (sorte: string): CheatViewRead => ({
+    signalements: [{ id: 8, sorte, creeLe: 0, comptes: [friend, account("Bo", "pille", 3)] }],
+    marquesDuJour: 0,
+  });
+
+  it("le signalement a son nom, qui dit déjà qu'ils sont amis", () => {
+    const html = render(report("amis_pillages"));
+    expect(html).toContain(">Pillages entre amis</h3>");
+    expect(html).not.toContain("ami d’un autre");
+    expect(render(report("amis_pillages"), "en")).toContain(">Raids between friends</h3>");
+  });
+
+  it("à la même adresse, le compte ami se dit ; un compte qui ne l'est pas, non", () => {
+    for (const sorte of ["meme_ip", "meme_ip_pillages"]) {
+      expect(
+        render(report(sorte)).match(/ami d’un autre de ces comptes cette saison/g),
+      ).toHaveLength(1);
+      expect(render(report(sorte), "en")).toContain("friend of another of these accounts");
+    }
+  });
+});
+
 describe("le point rouge qui compte", () => {
   it("un nombre, caché au lecteur d'écran ; rien quand il n'y a rien", () => {
     const dot = (count: number | undefined) =>
