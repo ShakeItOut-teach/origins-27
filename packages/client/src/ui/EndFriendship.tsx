@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { friendsText } from "../game/friendsText";
 import type { Lang } from "../game/text";
+import "../theme/buttons.css";
 import "./EndFriendship.css";
 
 type Step = "idle" | "asked" | "sending" | "failed";
@@ -17,6 +18,13 @@ export function EndFriendship(props: {
   const box = useRef<HTMLDivElement>(null);
   const first = useRef<HTMLButtonElement>(null);
   const moved = useRef(false);
+  const here = useRef(true);
+  useEffect(() => {
+    here.current = true;
+    return () => {
+      here.current = false;
+    };
+  }, []);
   useEffect(() => {
     if (!moved.current || step === "sending") return;
     if (step !== "failed") first.current?.focus({ preventScroll: true });
@@ -31,6 +39,7 @@ export function EndFriendship(props: {
     if (step === "sending") return;
     setStep("sending");
     void onEnd().then((ended) => {
+      if (!here.current) return;
       if (ended) onEnded();
       else setStep("failed");
     });
@@ -66,6 +75,7 @@ export function EndFriendship(props: {
         ref={first}
         type="button"
         className="button"
+        disabled={step === "sending"}
         data-testid="friend-end-keep"
         onClick={() => {
           ask(false);
@@ -75,12 +85,12 @@ export function EndFriendship(props: {
       </button>
       <button
         type="button"
-        className="button button-quiet"
+        className="button button-danger"
         disabled={step === "sending"}
         data-testid="friend-end-confirm"
         onClick={end}
       >
-        {friendsText(lang, "friends.end")}
+        {friendsText(lang, step === "sending" ? "friends.end.wait" : "friends.end")}
       </button>
     </div>
   );

@@ -210,3 +210,19 @@ export function qrHole(grid: QrGrid, row: number, column: number): boolean {
   const inside = (at: number): boolean => at >= start && at < start + QR_FACE;
   return inside(row) && inside(column);
 }
+
+export const DOT = 16;
+export const MARGIN = 4;
+
+export function drawQr(canvas: HTMLCanvasElement, grid: QrGrid): void {
+  const pen = canvas.getContext("2d");
+  if (pen === null) return;
+  pen.clearRect(0, 0, canvas.width, canvas.height);
+  pen.fillStyle = getComputedStyle(canvas).color;
+  grid.forEach((row, r) => {
+    row.forEach((dark, c) => {
+      if (dark && !qrHole(grid, r, c))
+        pen.fillRect((c + MARGIN) * DOT, (r + MARGIN) * DOT, DOT, DOT);
+    });
+  });
+}

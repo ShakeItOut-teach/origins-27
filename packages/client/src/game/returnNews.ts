@@ -186,7 +186,7 @@ export function heardVisit(
     readonly absence: AbsenceNews | null;
     readonly sanction?: SanctionNoticeRead | null;
     readonly friendRaids?: FriendRaidsRead | null;
-    readonly friendChests?: number;
+    readonly friendChests?: number | null;
     readonly invited?: Invited | null;
   },
   tell: boolean,
@@ -195,7 +195,7 @@ export function heardVisit(
   const heard = {
     ...visits,
     sanction: reply.sanction ?? null,
-    friendChests: reply.friendChests ?? 0,
+    friendChests: reply.friendChests === null ? visits.friendChests : (reply.friendChests ?? 0),
     invited: reply.invited ?? visits.invited,
     ...heardRaids(visits, reply.friendRaids, tell, closed),
   };

@@ -19,7 +19,7 @@ function table(chests: number, arrival = 0) {
 describe("les coffres d'ami pris s'ouvrent aussitôt", () => {
   it("dix à la fois au plus, le reste ensuite ; jamais plus que ceux qu'on a", () => {
     const { opener, send } = table(12);
-    openFriendChests(opener, 11);
+    expect(openFriendChests(opener, 11)?.left).toBe(1);
     expect(send).toHaveBeenLastCalledWith({ type: "openHeroChest", count: HEROES.openAtOnce });
     const few = table(1);
     openFriendChests(few.opener, 11);

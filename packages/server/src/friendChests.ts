@@ -55,12 +55,12 @@ export async function countFriends(
 export async function friendChestsWaiting(
   deps: CountDeps,
   friends: Pick<FriendRepository, "chestsToTake"> | undefined,
-): Promise<number> {
+): Promise<number | null> {
   try {
     return (await friends?.chestsToTake()) ?? 0;
   } catch (error) {
     deps.log(error);
-    return 0;
+    return null;
   }
 }
 

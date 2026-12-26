@@ -1,5 +1,6 @@
+import { withCrowd } from "@o27/core";
 import type { PlayerState } from "@o27/core";
-import { FRIENDS, elementTier } from "@o27/data";
+import { FRIENDS, elementTier, zoneNameKey } from "@o27/data";
 import type { FriendsRequest } from "@o27/data";
 import type { FriendRead } from "@o27/data/friends-page";
 import type * as React from "react";
@@ -7,15 +8,22 @@ import type { ComponentProps, ReactElement, ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createFriendsBook } from "../game/friendsBook";
+import { humanCard } from "../game/human.fixture";
 import { answersIn, mountLive } from "../game/liveHooks.fixture";
+import { takeFreshFocus } from "../game/mapFocus";
+import { allied } from "../game/neighbours.fixture";
 import { createStore } from "../game/store";
+import type { FriendTaking } from "../game/store";
+import { translate } from "../game/text";
 import { UNLOCKS } from "@o27/data";
+import { BackLink } from "./BackLink";
 import { EndFriendship } from "./EndFriendship";
 import { FriendList } from "./FriendList";
 import { FriendPlaces, friendsLegend, harvestsToCount } from "./FriendPlaces";
 import { FriendQr } from "./FriendQr";
 import { FriendShare } from "./FriendShare";
 import { FriendsTab } from "./FriendsTab";
+import { LegendButton } from "./IconLegend";
 import { propsOf, walk } from "./heldHooks.fixture";
 import { PlayerCard } from "./PlayerCard";
 
@@ -46,8 +54,9 @@ const page = (more: Readonly<Record<string, unknown>> = {}) => ({
   ...more,
 });
 
-function stage(answer: unknown, chests = 0) {
+function stage(first: unknown, chests = 0) {
   const asked: FriendsRequest[] = [];
+  let answer = first;
   const book = createFriendsBook((request) => {
     asked.push(request);
     if (answer instanceof Error) return Promise.reject(answer);
@@ -64,7 +73,16 @@ function stage(answer: unknown, chests = 0) {
     tier: elementTier("friends"),
     heroes: { ...born.heroes, chests, arrival: 0 },
   };
-  const taken = { done: (() => undefined) as (taken: boolean) => void };
+  const taken = {
+    done: (() => undefined) as (taken: boolean) => void,
+    state: "none" as FriendTaking,
+    sent: 0,
+    tell: () => undefined as unknown,
+  };
+  const listeners = new Set<() => void>();
+  taken.tell = () => {
+    for (const listener of listeners) listener();
+  };
   const props: ComponentProps<typeof FriendsTab> = {
     lang: "fr",
     hidden: false,
@@ -72,26 +90,41 @@ function stage(answer: unknown, chests = 0) {
     store: {
       ...held,
       getState: () => state,
+      subscribe: (listener) => {
+        listeners.add(listener);
+        return () => {
+          listeners.delete(listener);
+        };
+      },
       getFriendChests: () => 0,
-      takeFriendChests: () =>
-        new Promise((done) => {
-          taken.done = done;
-        }),
+      getFriendTaking: () => taken.state,
+      takeFriendChests: () => {
+        taken.state = "sent";
+        taken.sent += 1;
+        taken.tell();
+        return new Promise((done) => {
+          taken.done = (accepted) => {
+            taken.state = "none";
+            taken.tell();
+            done(accepted);
+          };
+        });
+      },
     },
     onScene: vi.fn(),
     onLeave: vi.fn(),
   };
-  return { asked, book, props, taken };
+  return { asked, book, props, taken, then: (next: unknown) => (answer = next) };
 }
 
 type Inside = ComponentProps<typeof FriendPlaces>;
 
 function open(props: ComponentProps<typeof FriendsTab>) {
   const tab = mountLive(FriendsTab, props);
-  const inner = () => {
+  const inner = (attach?: (tree: unknown) => void) => {
     const held = tab.tree() as ReactElement<never>;
     const Page = held.type as (all: never) => unknown;
-    return mountLive(Page, held.props);
+    return mountLive(Page, held.props, attach);
   };
   return { tab, inner };
 }
@@ -150,6 +183,14 @@ describe("les dix places (planche B)", () => {
       }),
     );
   const FriendPlacesNow = (props: Inside) => mountLive(FriendPlaces, props).tree();
+  const help = (lang: "fr" | "en"): string => {
+    const view = mountLive(FriendPlaces, {
+      ...{ lang, page: page(), taking: false },
+      ...{ onTake: () => undefined, onFriend: () => undefined },
+    });
+    propsOf(view.tree(), LegendButton)?.legend.toggle();
+    return html(view.tree());
+  };
 
   it("neuf places à remplir et le gros coffre au bout, sans une phrase à l'écran", () => {
     const shown = places(page());
@@ -180,14 +221,91 @@ describe("les dix places (planche B)", () => {
   it("l'aide dit les récoltes du palier où l'ami compte, tirées de la table (F-01)", () => {
     const unlock = UNLOCKS.find(({ tier }) => tier === FRIENDS.countTier);
     expect(unlock?.condition).toEqual({ counter: "mapHarvests", atLeast: harvestsToCount() });
-    expect(friendsLegend("fr")[0]?.text).toContain(`${String(harvestsToCount())} récoltes`);
-    for (const lang of ["fr", "en"] as const)
-      for (const { text } of friendsLegend(lang)) expect(text).not.toMatch(/palier|stage|\{/i);
+    for (const lang of ["fr", "en"] as const) {
+      const said = help(lang);
+      expect(said).not.toMatch(/palier|stage|\{/i);
+      expect(said.split(String(harvestsToCount())).length).toBeGreaterThan(2);
+    }
+    expect(help("fr")).toContain(`${String(harvestsToCount())} récoltes`);
+  });
+
+  it("la légende dit les signes de la page, la place gagnée comprise", () => {
+    const shown = places(page({ counted: 1, paid: 1 }));
+    expect(shown).toContain('data-place="held"');
+    const said = help("fr");
+    expect(said).toMatch(/data-legend="held"[^]*?data-icon="done"[^]*?Elle vous reste\./);
+    expect(said).not.toContain('data-icon="chest"');
+    expect(friendsLegend("fr").map(({ id }) => id)).toEqual(["held", "clock", "bonus"]);
+    const order = ["Un coffre de héros par ami", "ces 5 récoltes", "Au plus 30 amis"].map((one) =>
+      said.indexOf(one.replace("5", String(harvestsToCount()))),
+    );
+    expect(order[0]).toBeGreaterThan(-1);
+    expect(order).toEqual([...order].sort((a, b) => a - b));
   });
 });
 
 describe("prendre les coffres", () => {
-  it("au toucher, « Un instant… » sans point ; accepté, les coffres s'ouvrent sur place", async () => {
+  const board = (view: { readonly tree: () => unknown }): string => {
+    const held = propsOf(view.tree(), FriendPlaces);
+    if (held === null) throw new Error("places absentes");
+    return html(mountLive(FriendPlaces, held).tree());
+  };
+
+  it("au toucher, « Prendre 2… » sans point, en français et en anglais", async () => {
+    for (const [lang, label] of [
+      ["fr", "Prendre 2…"],
+      ["en", "Take 2…"],
+    ] as const) {
+      const { props } = stage(page({ counted: 2, paid: 2, chests: 2 }));
+      const { inner } = open({ ...props, lang });
+      await answersIn();
+      const view = inner();
+      expect(board(view)).toContain("wait-dot");
+      propsOf(view.tree(), FriendPlaces)?.onTake(2);
+      expect(board(view)).toContain(label);
+      expect(board(view)).not.toContain("wait-dot");
+    }
+  });
+
+  it("sans réseau : la panne se dit, et l'attente survit au changement d'onglet", async () => {
+    const { props, taken } = stage(page({ counted: 1, paid: 1, chests: 1 }));
+    const { inner } = open(props);
+    await answersIn();
+    const first = inner();
+    propsOf(first.tree(), FriendPlaces)?.onTake(1);
+    first.unmount();
+    const again = inner();
+    expect(propsOf(again.tree(), FriendPlaces)?.taking).toBe(true);
+    expect(board(again)).toContain('aria-disabled="true"');
+    expect(html(again.tree())).not.toContain("Le serveur ne répond pas");
+    taken.state = "unanswered";
+    taken.tell();
+    expect(html(again.tree())).toMatch(/role="alert"[^>]*>Le serveur ne répond pas\./);
+    expect(propsOf(again.tree(), FriendPlaces)?.taking).toBe(true);
+    taken.done(true);
+    await answersIn();
+    expect(html(again.tree())).not.toContain("Le serveur ne répond pas");
+    expect(taken.sent).toBe(1);
+  });
+
+  it("acceptés : le bouton et son point partent sans attendre la relecture", async () => {
+    const friends = [friend(1, true)];
+    const { props, taken, then } = stage(page({ counted: 1, paid: 1, chests: 1, friends }));
+    const { tab, inner } = open(props);
+    await answersIn();
+    const view = inner();
+    expect(html(tab.tree())).toMatch(/friends-take[^]*wait-dot/);
+    propsOf(view.tree(), FriendPlaces)?.onTake(1);
+    then(new Error("coupure"));
+    view.unmount();
+    taken.done(true);
+    await answersIn();
+    await answersIn();
+    expect(html(tab.tree())).toContain('data-testid="friend-places"');
+    expect(html(tab.tree())).not.toMatch(/friends-take|wait-dot/);
+  });
+
+  it("au toucher, le bouton attend ; accepté, les coffres s'ouvrent sur place", async () => {
     const friends = [friend(1, true)];
     const { props, taken } = stage(page({ counted: 1, paid: 1, chests: 1, friends }), 1);
     const { inner } = open(props);
@@ -205,11 +323,19 @@ describe("prendre les coffres", () => {
     const { props, taken } = stage(page({ counted: 1, paid: 1, chests: 1 }), 0);
     const { inner } = open(props);
     await answersIn();
-    const view = inner();
+    const scrollIntoView = vi.fn();
+    const view = inner((tree) => {
+      const note = walk(tree).find((one) => {
+        const { "data-testid": testId } = one.props as { "data-testid"?: string };
+        return testId === "friends-stored";
+      }) as ReactElement<{ ref: { current: unknown } }> | undefined;
+      if (note !== undefined) note.props.ref.current = { scrollIntoView };
+    });
     propsOf(view.tree(), FriendPlaces)?.onTake(1);
     taken.done(true);
     await answersIn();
     expect(html(view.tree())).toContain("Vos coffres vous attendent dans le Symbiosome.");
+    expect(scrollIntoView).toHaveBeenCalledWith({ block: "nearest" });
   });
 
   it("refusés : rien ne s'ouvre et la page se relit", async () => {
@@ -222,7 +348,11 @@ describe("prendre les coffres", () => {
     await answersIn();
     expect(props.onScene).not.toHaveBeenCalled();
     expect(html(view.tree())).not.toContain("attendent");
+    const refused = "Ces coffres ne sont plus là\u00A0: ils ont déjà été pris.";
+    expect(html(view.tree())).toContain(refused);
     expect(asked).toEqual([{}, {}]);
+    propsOf(view.tree(), FriendPlaces)?.onTake(1);
+    expect(html(view.tree())).not.toContain(refused);
   });
 
   it("onglet quitté pendant l'envoi : aucun coffre ne s'ouvre dans le dos du joueur", async () => {
@@ -251,14 +381,114 @@ describe("les vues de l'onglet", () => {
     const back = walk(view.tree()).find(({ props: held }) => "onBack" in held);
     (back?.props as { onBack: () => void }).onBack();
     const all = walk(view.tree()).find(({ props: held }) => "onOpen" in held);
-    expect(html(all)).toContain(`Vos amis 1/${String(FRIENDS.maxFriends)}`);
-    expect(html(all)).toContain("wait-dot");
+    const total = `1/${String(FRIENDS.maxFriends)}`;
+    expect(html(all)).toContain(`>Vos amis <span class="friends-number">${total}</span></span>`);
     (all?.props as { onOpen: () => void }).onOpen();
     const list = propsOf(view.tree(), FriendList);
     expect(list?.page.friends).toHaveLength(1);
     list?.onNews?.();
     expect(asked).toContainEqual({ vues: 4 });
     expect(noted.mock.calls.flat()).toEqual(["friendQrOpen", "friendListOpen"]);
+  });
+
+  it("une nouvelle neuve se dit en attente sur Vos amis, sans l'or d'une récompense", async () => {
+    const news = [4, 5].map((id) => ({ id, kind: "arrived", name: "Ami 1", seen: false }));
+    const line = async (lang: "fr" | "en", seen: boolean): Promise<string> => {
+      const told = news.map((one) => ({ ...one, seen }));
+      const { props } = stage(page({ friends: [friend(1, false)], news: told }));
+      const { inner } = open({ ...props, lang });
+      await answersIn();
+      return html(walk(inner().tree()).find(({ props: held }) => "onOpen" in held));
+    };
+    const total = `1/${String(FRIENDS.maxFriends)}`;
+    const fresh = await line("fr", false);
+    expect(fresh).toContain(`aria-label="Vos amis ${total}, 2 en attente"`);
+    expect(fresh).toMatch(/class="wait-badge is-alert on-page"[^>]*>2</);
+    expect(fresh).not.toContain("wait-dot");
+    expect(await line("en", false)).toContain(`aria-label="Your friends ${total}, 2 waiting"`);
+    const read = await line("fr", true);
+    expect(read).toContain(`aria-label="Vos amis ${total}"`);
+    expect(read).not.toMatch(/wait-badge|wait-dot/);
+  });
+
+  it("Vos amis ouvert : le point est éteint au retour", async () => {
+    const news = [{ id: 4, kind: "arrived", name: "Ami 1", seen: false }];
+    const { props } = stage(page({ friends: [friend(1, false)], news }));
+    const { tab, inner } = open(props);
+    await answersIn();
+    expect(html(tab.tree())).toContain("wait-badge");
+    const view = inner();
+    const all = walk(view.tree()).find(({ props: held }) => "onOpen" in held);
+    (all?.props as { onOpen: () => void }).onOpen();
+    propsOf(view.tree(), FriendList)?.onNews?.();
+    expect(html(tab.tree())).not.toContain("wait-badge");
+  });
+
+  it("Retour est celui des Réglages", async () => {
+    const { props } = stage(page());
+    const { inner } = open(props);
+    await answersIn();
+    const view = inner();
+    propsOf(view.tree(), FriendShare)?.onQr();
+    const back = propsOf(view.tree(), BackLink);
+    expect(back?.testId).toBe("friends-back");
+    expect(html(view.tree())).toMatch(/class="link-button back-link"[^>]*>[^]*?Retour</);
+  });
+
+  it("de la fiche d'un ami, Retour rend le focus à sa ligne de Vos amis", async () => {
+    const { props } = stage(page({ friends: [friend(7, true), friend(8, true)], counted: 2 }));
+    const { inner } = open(props);
+    await answersIn();
+    const focused: string[] = [];
+    let missing = "";
+    const root = {
+      querySelector: (query: string) => {
+        const id = /"([^"]+)"/.exec(query)?.[1] ?? "";
+        return id === missing ? null : { focus: () => focused.push(id) };
+      },
+    };
+    const view = inner((tree) => {
+      const [top] = walk(tree) as ReactElement<{ ref?: { current: unknown } }>[];
+      if (top?.props.ref !== undefined) top.props.ref.current = root;
+    });
+    const touch = (testId: string, act: () => void): void => {
+      vi.stubGlobal("document", { activeElement: { getAttribute: () => testId } });
+      act();
+      view.tree();
+    };
+    touch("friends-all", () => {
+      const all = walk(view.tree()).find(({ props: held }) => "onOpen" in held);
+      (all?.props as { onOpen: () => void }).onOpen();
+    });
+    touch("friend-row-8", () => propsOf(view.tree(), FriendList)?.onFriend(friend(8, true)));
+    touch("friends-back", () => propsOf(view.tree(), BackLink)?.onBack());
+    expect(focused).toEqual(["friends-back", "friends-back", "friend-row-8"]);
+    touch("friend-row-8", () => propsOf(view.tree(), FriendList)?.onFriend(friend(8, true)));
+    missing = "friend-row-8";
+    touch("friends-back", () => propsOf(view.tree(), BackLink)?.onBack());
+    expect(focused.slice(3)).toEqual(["friends-back", "friends-back"]);
+    touch("friends-back", () => propsOf(view.tree(), BackLink)?.onBack());
+    expect(focused.at(-1)).toBe("friends-all");
+  });
+
+  it("Voir sur la carte, depuis la fiche d'un ami, demande sa case, compte le geste et quitte Ma partie", async () => {
+    const held = friend(7, true, { slot: 12 });
+    const { props } = stage(page({ friends: [held], counted: 1, paid: 1 }));
+    const card = { ...humanCard(12, "krk"), zone: 0, x: 31, y: -44 };
+    const seen = { ...withCrowd(allied(), { cards: [card] }), tier: elementTier("worldMap") };
+    const { inner } = open({ ...props, store: { ...props.store, getState: () => seen } });
+    await answersIn();
+    const view = inner();
+    propsOf(view.tree(), FriendPlaces)?.onFriend(held);
+    const sheet = walk(view.tree()).find(({ props: one }) => "friend" in one) as
+      ReactElement<never> | undefined;
+    const shown = mountLive(sheet?.type as (all: never) => unknown, sheet?.props as never);
+    noted.mockClear();
+    takeFreshFocus();
+    propsOf(shown.tree(), PlayerCard)?.onMap?.();
+    expect(takeFreshFocus()).toEqual({ spot: { x: 31, y: -44 }, marked: true, id: "o:12" });
+    expect(noted.mock.calls).toEqual([["playerMap"]]);
+    expect(props.onLeave).toHaveBeenCalledOnce();
   });
 
   it("ni ami ni nouvelle : la ligne « Vos amis » n'existe pas", async () => {
@@ -295,9 +525,76 @@ describe("les vues de l'onglet", () => {
   });
 });
 
+describe("finir une amitié, étape par étape (F-13)", () => {
+  function ending() {
+    const answer = { give: (() => undefined) as (ended: boolean) => void };
+    const onEnd = vi.fn(() => new Promise<boolean>((done) => (answer.give = done)));
+    const onEnded = vi.fn();
+    const view = mountLive(EndFriendship, { lang: "fr", name: "Ami 7", onEnd, onEnded });
+    const press = (testId: string): void => {
+      button(view.tree(), testId)?.props.onClick?.();
+    };
+    const off = (testId: string) =>
+      (button(view.tree(), testId)?.props as { disabled?: boolean } | undefined)?.disabled;
+    press("friend-end");
+    return { answer, onEnd, onEnded, view, press, off };
+  }
+
+  it("pendant l'envoi, « Rester amis » est éteint et la confirmation reste", () => {
+    const { view, press, off } = ending();
+    expect(off("friend-end-keep")).toBe(false);
+    press("friend-end-confirm");
+    expect([off("friend-end-keep"), off("friend-end-confirm")]).toEqual([true, true]);
+    expect(html(view.tree())).toContain("Ami 7 quitte vos amis et le saura.");
+  });
+
+  it("pendant l'envoi, « Ne plus être amis… »", () => {
+    const { view, press } = ending();
+    press("friend-end-confirm");
+    expect(html(view.tree())).toContain(">Ne plus être amis…</button>");
+    view.set({ lang: "en", name: "Ami 7", onEnd: vi.fn(), onEnded: vi.fn() });
+    expect(html(view.tree())).toContain(">Stop being friends…</button>");
+  });
+
+  it("fiche quittée pendant l'envoi : la réponse ne déplace plus le joueur", async () => {
+    const { answer, onEnded, view, press } = ending();
+    press("friend-end-confirm");
+    view.unmount();
+    answer.give(true);
+    await answersIn();
+    expect(onEnded).not.toHaveBeenCalled();
+  });
+
+  it("la fin d'amitié échoue : l'écran le dit et on peut réessayer", async () => {
+    const { answer, onEnd, onEnded, view, press, off } = ending();
+    press("friend-end-confirm");
+    answer.give(false);
+    await answersIn();
+    expect(html(view.tree())).toContain("Le serveur n’a pas répondu. Réessayez.");
+    expect([off("friend-end-keep"), off("friend-end-confirm")]).toEqual([false, false]);
+    press("friend-end-confirm");
+    answer.give(true);
+    await answersIn();
+    expect(onEnd).toHaveBeenCalledTimes(2);
+    expect(onEnded).toHaveBeenCalledOnce();
+  });
+
+  it("« Rester amis » revient en arrière sans rien envoyer", () => {
+    const { onEnd, view, press } = ending();
+    press("friend-end-keep");
+    expect(html(view.tree())).toMatch(/^<button[^>]*>Ne plus être amis<\/button>$/);
+    expect(onEnd).not.toHaveBeenCalled();
+  });
+});
+
 describe("Vos amis, la liste", () => {
   it("dit qui vous a invité, qui ne compte pas encore, et les nouvelles", () => {
-    const friends = [friend(1), friend(2, false), friend(3, true, { name: null })];
+    const friends = [
+      friend(1, undefined, { host: true }),
+      friend(2, false),
+      friend(3, true, { name: null }),
+      friend(4, undefined, { zone: 1 }),
+    ];
     const news = [
       { id: 1, kind: "arrived" as const, name: "Ami 2", seen: true },
       { id: 2, kind: "ended" as const, name: null, seen: false },
@@ -309,8 +606,11 @@ describe("Vos amis, la liste", () => {
       onFriend: () => undefined,
     });
     const shown = html(list.tree());
-    expect(shown).toContain("Vous a invité");
-    expect(shown).toContain("Pas encore compté");
+    expect(shown.match(/Vous a invité/g)).toHaveLength(1);
+    expect(shown).toContain('Ami 1</span><span class="friend-row-beside"><span>Vous a invité');
+    expect(shown).toContain(`<span>${translate("fr", zoneNameKey(1))}</span>`);
+    expect(shown).toContain("<span>Pas encore compté</span>");
+    expect(shown).not.toMatch(/voice-only|data-icon="clock"/);
     expect(shown).toContain("Un ami n’est plus votre ami.");
     expect(shown.indexOf("n’est plus votre ami")).toBeLessThan(shown.indexOf("entre dans le jeu"));
   });
@@ -340,11 +640,26 @@ describe("le lien", () => {
     expect(html(good.tree())).toContain("Lien copié.");
     expect(noted.mock.calls).toEqual([["friendLinkCopied"]]);
     good.unmount();
+    noted.mockClear();
     const bad = share({});
     button(bad.tree(), "friends-copy")?.props.onClick?.();
     await answersIn();
     expect(html(bad.tree())).toContain("Votre appareil refuse la copie.");
     expect(html(bad.tree())).toContain("origins27.com/?ami=K7PM2Q");
-    expect(noted).toHaveBeenCalledOnce();
+    expect(noted).not.toHaveBeenCalled();
+  });
+
+  it("copié sur un appareil qui partage : le signe de fait", async () => {
+    const clipboard = { writeText: () => Promise.resolve() };
+    const phone = share({ share: () => Promise.resolve(), clipboard });
+    const copy = walk(phone.tree()).find(
+      ({ props }) => (props as { testId?: string }).testId === "friends-copy",
+    ) as ReactElement<{ onClick: () => void }> | undefined;
+    copy?.props.onClick();
+    await answersIn();
+    const shown = html(phone.tree());
+    expect(shown).toContain('data-icon="done"');
+    expect(shown).not.toContain('data-icon="won"');
+    phone.unmount();
   });
 });

@@ -1,7 +1,7 @@
 import { FRIEND_CODE_SIGNS } from "@o27/data";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { friendUrl } from "./friendLink";
-import { QR_FACE, qrGrid, qrHole } from "./qr";
+import { DOT, MARGIN, QR_FACE, drawQr, qrGrid, qrHole } from "./qr";
 import type { QrGrid } from "./qr";
 import { readQr } from "./qrReader.fixture";
 
@@ -53,5 +53,44 @@ describe("le QR code du lien, écrit à la main et relu par un autre lecteur (C-
       row.map((dark, c) => (r > 9 && c > 9 && c < 30 ? r % 2 === 0 : dark)),
     );
     expect(() => readQr(grid)).toThrow();
+  });
+});
+
+describe("la toile du QR code", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("la toile garde quatre points de marge, peint chaque point sombre à sa place et laisse le trou du portrait", () => {
+    vi.stubGlobal("getComputedStyle", () => ({ color: "encre" }));
+    const painted = new Set<string>();
+    const pen = {
+      fillStyle: "",
+      clearRect: () => {
+        painted.clear();
+      },
+      fillRect: (x: number, y: number, width: number, height: number) => {
+        expect([width, height, pen.fillStyle]).toEqual([16, 16, "encre"]);
+        painted.add(`${String(x)},${String(y)}`);
+      },
+    };
+    const grid = qrGrid(friendUrl("K7PM2Q"));
+    drawQr({ getContext: () => pen } as unknown as HTMLCanvasElement, grid);
+    const expected = grid.flatMap((row, r) =>
+      row.flatMap((dark, c) =>
+        dark && !qrHole(grid, r, c) ? [`${String((c + 4) * 16)},${String((r + 4) * 16)}`] : [],
+      ),
+    );
+    expect([...painted].sort()).toEqual(expected.sort());
+    expect([MARGIN, DOT]).toEqual([4, 16]);
+    const mirrored = expected.map((spot) => spot.split(",").reverse().join(","));
+    expect(mirrored.sort()).not.toEqual(expected);
+  });
+
+  it("sans contexte 2D, rien n'est peint", () => {
+    const canvas = { getContext: () => null } as unknown as HTMLCanvasElement;
+    expect(() => {
+      drawQr(canvas, qrGrid(friendUrl("K7PM2Q")));
+    }).not.toThrow();
   });
 });

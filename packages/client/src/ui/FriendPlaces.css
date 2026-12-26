@@ -38,11 +38,12 @@
   font-family: var(--font-text);
   font-size: var(--font-size-1);
   font-weight: 600;
-  line-height: 1.3;
+  line-height: 1;
   white-space: nowrap;
 }
 
 button.friend-place {
+  border-radius: var(--radius);
   cursor: pointer;
 }
 
@@ -71,7 +72,7 @@ button.friend-place {
   width: 44px;
   height: 44px;
   margin: var(--space-1);
-  border: 1.5px dashed var(--text-soft);
+  border: 1px dashed var(--text-soft);
   border-radius: 50%;
   opacity: 0.55;
 }
@@ -96,7 +97,7 @@ button.friend-place {
   font-family: var(--font-number);
   font-size: var(--font-size-3);
   font-weight: 500;
-  line-height: 1.1;
+  line-height: 1;
 }
 
 @media (max-width: 359px) {

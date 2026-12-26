@@ -23,7 +23,7 @@ export interface OrderQueue {
   /** Des ordres ou des touchers attendent : l'état du serveur ne remplace pas encore la prévision. */
   readonly busy: () => boolean;
   readonly forward: (order: Order, onlyIfPreviousAccepted?: boolean) => void;
-  readonly ask: (order: Order) => Promise<boolean>;
+  readonly ask: (order: Order, unanswered?: () => void) => Promise<boolean>;
   readonly onRefused: (listener: (order: Order) => void) => () => void;
   /** Le jeu reprend après un arrêt. */
   readonly resume: () => void;
@@ -54,6 +54,14 @@ function createRefusals(busy: () => boolean) {
   };
 }
 
+interface Queued {
+  readonly id: string;
+  readonly order: Order;
+  readonly linked: boolean;
+  readonly answer?: (accepted: boolean) => void;
+  readonly unanswered?: (() => void) | undefined;
+}
+
 export function createOrderQueue(deps: {
   readonly send: (orderId: string, order: Order) => Promise<OrderReply>;
   readonly newId: () => string;
@@ -64,12 +72,7 @@ export function createOrderQueue(deps: {
   let retryTimer: ReturnType<typeof setTimeout> | null = null;
   let inFlight = false;
   let stopped = false;
-  const queue: {
-    readonly id: string;
-    readonly order: Order;
-    readonly linked: boolean;
-    readonly answer?: (accepted: boolean) => void;
-  }[] = [];
+  const queue: Queued[] = [];
 
   const busy = (): boolean => queue.length > 0 || tapBuffer > 0;
 
@@ -92,6 +95,7 @@ export function createOrderQueue(deps: {
       },
       () => {
         inFlight = false;
+        head.unanswered?.();
         retryTimer = setTimeout(pump, RETRY_MS);
       },
     );
@@ -120,10 +124,10 @@ export function createOrderQueue(deps: {
       queue.push({ id: deps.newId(), order, linked: onlyIfPreviousAccepted });
       pump();
     },
-    ask: (order) =>
+    ask: (order, unanswered) =>
       new Promise((answer) => {
         flushTaps();
-        queue.push({ id: deps.newId(), order, linked: false, answer });
+        queue.push({ id: deps.newId(), order, linked: false, answer, unanswered });
         pump();
       }),
     onRefused: refusals.listen,

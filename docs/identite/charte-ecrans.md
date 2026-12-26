@@ -170,3 +170,4 @@ jamais la proie qu'il faut toucher pendant le combat.
   l'en-tête, une ligne du classement et de _Vos amis_, 36 dans un bouton de partie. Sur la carte et dans ses
   fiches, un portrait prend la place et la taille d'une gravure ; il remplit l'anneau de sa propre
   cellule.
+- Onglet Amis (ADR 0216) : le coffre d'une place, 56 px, 48 sous 360 px de large.

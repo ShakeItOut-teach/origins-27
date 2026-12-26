@@ -1,4 +1,6 @@
+import { applyOrder, createPlayer } from "@o27/core";
 import { elementTier } from "@o27/data";
+import type { Order } from "@o27/data";
 import type * as React from "react";
 import type { ComponentProps, ReactElement, ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -202,11 +204,15 @@ describe("« Ma partie » en onglets (ADR 0191)", () => {
 });
 
 describe("l'onglet Amis de « Ma partie » (ADR 0216)", () => {
-  function stage(tier: number, chests: number) {
+  function stage(tier: number, chests: number, held = 0) {
+    const born = createPlayer(1, 0, 0);
+    const state = { ...born, heroes: { ...born.heroes, chests: held, arrival: 0 } };
+    const send = vi.fn((order: Order) => applyOrder(state, order, 0));
     const store = {
+      send,
       subscribe: () => nothing,
       getFriendChests: () => chests,
-      getState: () => ({ heroes: { chests: 0, arrival: 0 } }),
+      getState: () => state,
     };
     const community = { friends: vi.fn(() => new Promise<Response>(nothing)) };
     const play = { store, onGo: nothing } as unknown as NonNullable<typeof props.play>;
@@ -216,7 +222,7 @@ describe("l'onglet Amis de « Ma partie » (ADR 0216)", () => {
       community: community as unknown as NonNullable<typeof props.community>,
     });
     const tabs = () => propsOf(sheet.tree(), PageTabs<AccountTab>);
-    return { sheet, tabs, community };
+    return { sheet, tabs, community, send };
   }
 
   it("au palier d'avant, ni onglet ni point, même avec des coffres (F-03)", () => {
@@ -249,5 +255,15 @@ describe("l'onglet Amis de « Ma partie » (ADR 0216)", () => {
     node.props.onClose();
     expect((sheet.tree() as ReactElement).type).not.toBe(FriendOpening);
     expect(tabs()?.current).toBe("friends");
+  });
+
+  it("onze coffres pris : la fermeture des dix premiers ouvre le dernier", () => {
+    const { sheet, tabs, send } = stage(elementTier("friends"), 0, 1);
+    tabs()?.onPick("friends");
+    propsOf(sheet.tree(), FriendsTab)?.onScene({ reveals: [], left: 1 });
+    const node = sheet.tree() as ReactElement<ComponentProps<typeof FriendOpening>>;
+    node.props.onClose();
+    expect(send.mock.calls).toEqual([[{ type: "openHeroChest", count: 1 }]]);
+    expect((sheet.tree() as ReactElement).type).toBe(FriendOpening);
   });
 });

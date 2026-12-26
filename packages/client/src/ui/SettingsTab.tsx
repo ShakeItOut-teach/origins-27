@@ -2,13 +2,12 @@ import { useState } from "react";
 import type { AccountPanel } from "../game/accountPanels";
 import type { Account } from "../game/api";
 import type { Community } from "../game/community";
-import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { useGuardViews } from "../game/useGuardViews";
 import type { Installer } from "../game/visit";
 import { AccountLink } from "./AccountLink";
+import { BackLink } from "./BackLink";
 import { DeletePanel } from "./DeletePanel";
-import { GoMark } from "./GoMark";
 import { LegalPanel } from "./LegalPanel";
 import { NotifyPanel } from "./NotifyPanel";
 import { CheatPanel, FeedbackPanel, StatsPanel } from "./OnDemandViews";
@@ -16,7 +15,6 @@ import { SettingsMenu } from "./SettingsMenu";
 import { SoundPanel } from "./SoundPanel";
 import { UpdatesPanel } from "./UpdatesPanel";
 import { ZoomPanel } from "./ZoomPanel";
-import "./SettingsTab.css";
 
 export interface SettingsProps {
   readonly account: Account | null;
@@ -55,17 +53,7 @@ export function SettingsTab(props: Props) {
   };
   return (
     <>
-      {!home && (
-        <button
-          type="button"
-          className="link-button settings-tab-back"
-          data-testid="menu-back"
-          onClick={back}
-        >
-          <GoMark to="previous" />
-          {translate(lang, "menu.back")}
-        </button>
-      )}
+      {!home && <BackLink lang={lang} testId="menu-back" onBack={back} />}
       <AccountLink {...{ account, lang, busy }} shown={home} onBusy={setBusy} />
       {home && (
         <SettingsMenu

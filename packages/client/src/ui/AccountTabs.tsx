@@ -1,5 +1,6 @@
 import type { ComponentProps } from "react";
-import { capsuleOpening, friendsTab, profileTab, settingsTab } from "../game/accountTabParts";
+import { profileTab, settingsTab } from "../game/accountTabParts";
+import { capsuleOpening, friendsTab } from "../game/friendsTabParts";
 import type { CapsuleOpening as CapsuleOpeningNow } from "./CapsuleOpening";
 import type { FriendsTab as FriendsTabNow } from "./FriendsTab";
 import { OnDemand } from "./OnDemand";

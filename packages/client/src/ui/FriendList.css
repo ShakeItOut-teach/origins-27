@@ -1,6 +1,8 @@
 .friends-title {
   margin: 0;
+  font-family: var(--font-title);
   font-size: var(--font-size-4);
+  font-weight: 600;
 }
 
 .friends-number {
@@ -39,11 +41,29 @@
   min-height: 56px;
   padding: 0;
   border: 0;
+  border-radius: var(--radius);
   background: none;
   color: var(--text);
   font: inherit;
   text-align: left;
   cursor: pointer;
+}
+
+:is(button.friend-place, .friend-row):active {
+  transform: translateY(1px);
+  transition: transform var(--dur-press) var(--ease-precise);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(button.friend-place, .friend-row):active {
+    transform: none;
+  }
+}
+
+@media (hover: hover) {
+  :is(button.friend-place, .friend-row):hover {
+    background: var(--raised);
+  }
 }
 
 .friend-row-face {

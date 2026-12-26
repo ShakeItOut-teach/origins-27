@@ -2,6 +2,7 @@ import type { FriendsRequest } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { createFriendsBook } from "./friendsBook";
 import type { FriendsBook } from "./friendsBook";
+import { answersIn } from "./liveHooks.fixture";
 
 const FRIENDS = [
   { id: 4, name: "Vorticella", portrait: {}, counted: true },
@@ -22,6 +23,10 @@ function desk(answer: (request: FriendsRequest) => Promise<Response>) {
   });
   return { book, asked };
 }
+const seen = (book: FriendsBook): unknown => {
+  const view = book.read();
+  return view.status === "ready" ? view.page.news.map((one) => one.seen) : view.status;
+};
 
 const always = (body: unknown, status?: number) => () => Promise.resolve(reply(body, status));
 const names = (book: FriendsBook): unknown => {
@@ -89,6 +94,64 @@ describe("les nouvelles et la fin d'une amitié", () => {
     expect(asked).toEqual([{}, { vues: 3 }]);
   });
 
+  it("les nouvelles montrées sont vues dans la page gardée, même si une lecture plus ancienne arrive après", async () => {
+    const waits: ((response: Response) => void)[] = [];
+    const page = { ...PAGE, news: news(true, false, false) };
+    const { book } = desk((request) =>
+      "vues" in request
+        ? always({})()
+        : new Promise((done) => {
+            waits.push(done);
+          }),
+    );
+    const first = book.open();
+    waits[0]?.(reply(page));
+    await first;
+    const older = book.open();
+    book.newsShown();
+    expect(seen(book)).toEqual([true, true, true]);
+    waits[1]?.(reply({ ...page, news: news(true, false, false, false) }));
+    await older;
+    expect(seen(book)).toEqual([true, true, true, false]);
+  });
+
+  it.each([
+    ["le serveur refuse", () => always({}, 500)()],
+    ["pas de réseau", () => Promise.reject(new TypeError("réseau"))],
+  ])(
+    "%s : les nouvelles vues non reçues par le serveur repartent à l'affichage suivant",
+    async (_, broken) => {
+      let up = false;
+      const { book, asked } = desk((request) =>
+        "vues" in request && !up ? broken() : always({ ...PAGE, news: news(false, false) })(),
+      );
+      await book.open();
+      book.newsShown();
+      await answersIn();
+      up = true;
+      await book.open();
+      expect(seen(book)).toEqual([false, false]);
+      book.newsShown();
+      expect(asked).toEqual([{}, { vues: 2 }, {}, { vues: 2 }]);
+    },
+  );
+
+  it("les coffres pris quittent la page gardée, même si la relecture échoue", async () => {
+    let up = true;
+    const { book, asked } = desk(() => (up ? always(PAGE)() : always({}, 500)()));
+    await book.open();
+    up = false;
+    book.taken();
+    const chests = () => {
+      const view = book.read();
+      return view.status === "ready" ? view.page.chests : view.status;
+    };
+    expect(chests()).toBe(0);
+    await answersIn();
+    expect(chests()).toBe(0);
+    expect(asked).toEqual([{}, {}]);
+  });
+
   it("rien de neuf : rien ne part", async () => {
     const { book, asked } = desk(always({ ...PAGE, news: news(true) }));
     await book.open();
@@ -108,11 +171,11 @@ describe("les nouvelles et la fin d'une amitié", () => {
   it.each([
     ["le serveur refuse", always({}, 500)],
     ["pas de réseau", () => Promise.reject(new TypeError("réseau"))],
-  ])("%s : ils restent amis", async (_, broken) => {
+  ])("%s : rien n'est affirmé, la page est relue", async (_, broken) => {
     const { book, asked } = desk((request) => ("finir" in request ? broken() : always(PAGE)()));
     await book.open();
     expect(await book.end(4)).toBe(false);
     expect(names(book)).toEqual(["Vorticella", "Kraken"]);
-    expect(asked).toHaveLength(2);
+    expect(asked).toEqual([{}, { finir: 4 }, {}]);
   });
 });

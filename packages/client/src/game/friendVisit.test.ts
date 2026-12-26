@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { createApi } from "./api";
 import { FRIEND_KEY, keptFriend } from "./friendLink";
 import { answersIn } from "./liveHooks.fixture";
+import { createFriendsBook } from "./friendsBook";
 import { createOrderQueue } from "./orderQueue";
 import { NO_VISIT, heardVisit } from "./returnNews";
 import { createStore } from "./store";
@@ -127,7 +128,7 @@ describe("les coffres d'ami qui attendent", () => {
   });
 
   function playing(sendOrder: Remote["sendOrder"]) {
-    let chests = 2;
+    let chests: number | null = 2;
     const remote: Remote = {
       fetchState: () => Promise.resolve({ state, absence, friendChests: chests }),
       sendOrder,
@@ -136,7 +137,7 @@ describe("les coffres d'ami qui attendent", () => {
       ...{ clock: () => START, storage: shelf(), newSeed: () => 1, remote },
     });
     stop = store.start();
-    return { store, now: (count: number) => (chests = count) };
+    return { store, now: (count: number | null) => (chests = count) };
   }
 
   it("le point s'éteint à l'instant du toucher, avant la réponse (ADR 0177)", async () => {
@@ -180,6 +181,109 @@ describe("les coffres d'ami qui attendent", () => {
     late({ state, absence, friendChests: 2 });
     await answersIn();
     expect(store.getFriendChests()).toBe(0);
+  });
+
+  it("une visite partie après le toucher, servie avant l'ordre, ne rallume pas le point", async () => {
+    let answer: (reply: Awaited<ReturnType<Remote["sendOrder"]>>) => void = () => undefined;
+    const { store } = playing(() => new Promise((done) => (answer = done)));
+    await answersIn();
+    const taken = store.takeFriendChests();
+    store.leave();
+    store.back();
+    await answersIn();
+    expect(store.getFriendChests()).toBe(0);
+    answer({ state, refused: false });
+    expect(await taken).toBe(true);
+    expect(store.getFriendChests()).toBe(0);
+  });
+
+  it("une visite partie pendant la prise, reçue après l'accord, ne rallume pas le point", async () => {
+    let answer: (reply: Awaited<ReturnType<Remote["sendOrder"]>>) => void = () => undefined;
+    let late: (reply: Awaited<ReturnType<Remote["fetchState"]>>) => void = () => undefined;
+    const store = createStore({
+      ...{ clock: () => START, storage: shelf(), newSeed: () => 1 },
+      remote: {
+        fetchState: () => new Promise((done) => (late = done)),
+        sendOrder: () => new Promise((done) => (answer = done)),
+      },
+    });
+    stop = store.start();
+    late({ state, absence, friendChests: 2 });
+    await answersIn();
+    const taken = store.takeFriendChests();
+    store.leave();
+    store.back();
+    answer({ state, refused: false });
+    expect(await taken).toBe(true);
+    late({ state, absence, friendChests: 2 });
+    await answersIn();
+    expect(store.getFriendChests()).toBe(0);
+  });
+
+  it("la page Amis lue sans coffre éteint le point de l'icône et de l'onglet", async () => {
+    const { store } = playing(() => Promise.resolve({ state, refused: false }));
+    await answersIn();
+    expect(store.getFriendChests()).toBe(2);
+    let chests = 0;
+    const page = () => ({ code: "K7PM2Q", counted: 0, paid: 0, chests, friends: [], news: [] });
+    let hold: Promise<unknown> = Promise.resolve();
+    const book = createFriendsBook(async () => {
+      const body = JSON.stringify(page());
+      await hold;
+      return new Response(body);
+    }, store.friendPageAsked);
+    await book.open();
+    expect(store.getFriendChests()).toBe(0);
+    chests = 3;
+    await book.open();
+    expect(store.getFriendChests()).toBe(3);
+    let free = (): void => undefined;
+    hold = new Promise<void>((done) => (free = done));
+    const late = book.open();
+    await store.takeFriendChests();
+    free();
+    await late;
+    expect(store.getFriendChests()).toBe(0);
+  });
+
+  it("`null` : l'appareil garde le compte connu, 2 reste 2", async () => {
+    const { store, now } = playing(() => Promise.resolve({ state, refused: false }));
+    await answersIn();
+    now(null);
+    store.leave();
+    store.back();
+    await answersIn();
+    expect(store.getFriendChests()).toBe(2);
+    const read = await visitor(SESSION, () => visited({ friendChests: null })).api.fetchState();
+    expect(read.friendChests).toBeNull();
+  });
+
+  it("l'envoi raté se dit, puis l'attente finit avec la réponse", async () => {
+    vi.useFakeTimers();
+    try {
+      let sent = 0;
+      const { store } = playing(() => {
+        sent += 1;
+        return sent === 1
+          ? Promise.reject(new Error("coupure"))
+          : Promise.resolve({ state, refused: false });
+      });
+      await vi.advanceTimersByTimeAsync(0);
+      const told: string[] = [];
+      store.subscribe(() => told.push(store.getFriendTaking()));
+      expect(store.getFriendTaking()).toBe("none");
+      const taken = store.takeFriendChests();
+      expect(store.getFriendTaking()).toBe("sent");
+      await vi.advanceTimersByTimeAsync(0);
+      expect(store.getFriendTaking()).toBe("unanswered");
+      expect(told).toContain("unanswered");
+      await vi.advanceTimersByTimeAsync(3_000);
+      expect(await taken).toBe(true);
+      expect(store.getFriendTaking()).toBe("none");
+      expect(sent).toBe(2);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("sans serveur, rien à prendre", async () => {

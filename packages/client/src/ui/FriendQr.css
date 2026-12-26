@@ -8,7 +8,7 @@
   position: relative;
   display: grid;
   place-items: center;
-  width: min(100%, 100dvh - 280px);
+  width: min(100%, max(240px, 100dvh - 280px));
   border-radius: var(--radius);
   background: var(--white);
   color: var(--on-light);

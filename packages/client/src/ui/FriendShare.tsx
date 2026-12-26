@@ -74,7 +74,7 @@ export function FriendShare(props: {
             testId="friends-copy"
             onClick={onCopy}
           >
-            <LineIcon name={copy === "copied" ? "won" : "copy"} />
+            <LineIcon name={copy === "copied" ? "done" : "copy"} />
           </GlyphButton>
         )}
       </div>

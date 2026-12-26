@@ -191,7 +191,7 @@ describe("une visite dit les coffres d'ami à prendre", () => {
     t.db.fail("coffres_ami", FAILURE);
     const { status, body } = await visit(t);
     expect(status).toBe(200);
-    expect(body).not.toHaveProperty("friendChests");
+    expect(body).toHaveProperty("friendChests", null);
     expect(t.logs).toEqual([FAILURE]);
   });
 });

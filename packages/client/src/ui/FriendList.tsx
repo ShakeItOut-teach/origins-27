@@ -6,19 +6,12 @@ import { shownNews } from "../game/friendNews";
 import { SOMEONE, friendsText } from "../game/friendsText";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
-import { LineIcon } from "./LineIcon";
 import { PlayerFace } from "./PlayerFace";
 import "./FriendList.css";
 
 function Beside({ friend, lang }: { readonly friend: FriendRead; readonly lang: Lang }) {
-  if (friend.counted === false)
-    return (
-      <>
-        <LineIcon name="clock" />
-        <span className="voice-only">{friendsText(lang, "friends.waiting")}</span>
-      </>
-    );
-  if (friend.counted === undefined) return <span>{friendsText(lang, "friends.host")}</span>;
+  if (friend.counted === false) return <span>{friendsText(lang, "friends.waiting")}</span>;
+  if (friend.host === true) return <span>{friendsText(lang, "friends.host")}</span>;
   return friend.zone === undefined ? null : (
     <span>{translate(lang, zoneNameKey(friend.zone))}</span>
   );

@@ -136,7 +136,7 @@ async function markThenCount(
   playerId: string,
   mark: string | null,
   tier: number,
-): Promise<number> {
+): Promise<number | null> {
   if (mark !== null) await noteMark(deps, playerId, mark);
   if (tier < FRIENDS_TIER) return 0;
   await countFriends(deps, deps.seasonId, playerId);

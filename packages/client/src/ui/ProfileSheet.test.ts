@@ -30,7 +30,7 @@ describe("les feuilles du menu, de l'installation, des règles, de la suppressio
     const sheet = (name: string): string => readSheet(`../ui/${name}.css`);
     const menu = sheet("SettingsMenu");
     const install = sheet("InstallEntry");
-    const others = ["LegalPanel", "DeletePanel", "SettingsTab"].map(sheet).join("");
+    const others = ["LegalPanel", "DeletePanel", "BackLink"].map(sheet).join("");
     expect(menu + install + others).not.toMatch(/font-size: \d|--ink|dashed/);
     expect(declared(menu, ".menu-entry", "font-size")).toBe("var(--font-size-3)");
     expect(declared(install, ".install-entry", "border")).toBe("var(--line)");

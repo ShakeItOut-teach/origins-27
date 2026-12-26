@@ -51,6 +51,8 @@ export function awaitsServer(state: PlayerState, now: number): boolean {
   return escort !== null && escort.returnsAt === null && now >= escort.arrivesAt;
 }
 
+export type FriendTaking = "none" | "sent" | "unanswered";
+
 export interface GameStore {
   readonly getState: () => PlayerState;
   readonly subscribe: (listener: () => void) => () => void;
@@ -79,6 +81,8 @@ export interface GameStore {
   readonly closeRaider: (id: number, understood: boolean) => void;
   readonly getFriendChests: () => number;
   readonly takeFriendChests: () => Promise<boolean>;
+  readonly getFriendTaking: () => FriendTaking;
+  readonly friendPageAsked: () => (chests: number) => void;
   readonly getInvited: () => Invited | null;
 }
 
@@ -93,7 +97,7 @@ export interface Remote {
     /** Absente d'un site d'essai sans serveur. */
     readonly sanction?: SanctionNoticeRead | null;
     readonly friendRaids?: FriendRaidsRead | null;
-    readonly friendChests?: number;
+    readonly friendChests?: number | null;
     readonly invited?: Invited | null;
   }>;
   readonly sendOrder: (orderId: string, order: Order) => Promise<OrderReply>;
@@ -124,14 +128,49 @@ function loadSaved(deps: StoreDeps): PlayerState | null {
 interface Heard {
   visits: Visits;
   takes: number;
+  taking: FriendTaking;
   readonly closed: number[];
 }
 
 const nothingHeard = (seenAt: number | null): Heard => ({
   visits: { ...NO_VISIT, seenAt },
   takes: 0,
+  taking: "none",
   closed: [],
 });
+
+function friendChestReaders(
+  heard: Heard,
+  orders: OrderQueue | null,
+  write: (visits: Visits) => void,
+): Pick<GameStore, "getFriendChests" | "takeFriendChests" | "getFriendTaking" | "friendPageAsked"> {
+  const taken = (taking: FriendTaking): void => {
+    heard.takes += 1;
+    heard.taking = taking;
+    write({ ...heard.visits, friendChests: 0 });
+  };
+  return {
+    getFriendChests: () => heard.visits.friendChests,
+    getFriendTaking: () => heard.taking,
+    async takeFriendChests() {
+      if (orders === null) return false;
+      taken("sent");
+      const accepted = await orders.ask({ type: "takeFriendChests" }, () => {
+        heard.taking = "unanswered";
+        write(heard.visits);
+      });
+      taken("none");
+      return accepted;
+    },
+    friendPageAsked() {
+      const { takes } = heard;
+      return (friendChests) => {
+        if (takes === heard.takes && heard.taking === "none")
+          write({ ...heard.visits, friendChests });
+      };
+    },
+  };
+}
 
 /** Ce que l'écran lit des visites, et le bilan vu qui s'efface. */
 function visitReaders(
@@ -151,6 +190,8 @@ function visitReaders(
   | "dismissAbsence"
   | "getFriendChests"
   | "takeFriendChests"
+  | "getFriendTaking"
+  | "friendPageAsked"
   | "getInvited"
 > {
   const write = (visits: Visits): void => {
@@ -173,12 +214,7 @@ function visitReaders(
       if (understood) remote?.raiderSeen?.(id);
     },
     getInvited: () => heard.visits.invited,
-    getFriendChests: () => heard.visits.friendChests,
-    takeFriendChests() {
-      heard.takes += 1;
-      write({ ...heard.visits, friendChests: 0 });
-      return orders?.ask({ type: "takeFriendChests" }) ?? Promise.resolve(false);
-    },
+    ...friendChestReaders(heard, orders, write),
   };
 }
 
@@ -207,7 +243,8 @@ function visitAsked(
   const before = heard.closed.length;
   const { takes } = heard;
   return (reply, tell) => {
-    const told = takes === heard.takes ? reply : { ...reply, friendChests: 0 };
+    const current = takes === heard.takes && heard.taking === "none";
+    const told = current ? reply : { ...reply, friendChests: 0 };
     heard.visits = heardVisit(heard.visits, told, tell, heard.closed.slice(before));
   };
 }

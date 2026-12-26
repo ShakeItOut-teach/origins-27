@@ -7,6 +7,7 @@ import type { AccountPanel } from "../game/accountPanels";
 import { CHEAT_VIEW, STATS, guardServer } from "../game/guard.fixture";
 import { answersIn, mountLive } from "../game/liveHooks.fixture";
 import { AccountLink } from "./AccountLink";
+import { BackLink } from "./BackLink";
 import { DeletePanel } from "./DeletePanel";
 import { propsOf, walk } from "./heldHooks.fixture";
 import { LegalPanel } from "./LegalPanel";
@@ -66,10 +67,8 @@ function open(change: Partial<Props> = {}) {
     else throw new Error(`menu-${target} absent`);
   };
   const back = (): void => {
-    const button = walk(live.tree()).find(
-      (node) => (node.props as { "data-testid"?: string })["data-testid"] === "menu-back",
-    ) as ReactElement<{ onClick: () => void }> | undefined;
-    button?.props.onClick();
+    const link = propsOf(live.tree(), BackLink);
+    if (link?.testId === "menu-back") link.onBack();
   };
   const has = (component: unknown): boolean =>
     walk(live.tree()).some((node) => node.type === component);

@@ -155,7 +155,7 @@ function readVisit(
     absence: told.success ? told.data : null,
     sanction: readSanctionNotice(payload),
     friendRaids: friendRaids === null ? null : FriendRaidsReadSchema.parse(friendRaids),
-    friendChests: FriendChestsReadSchema.parse(friendChests),
+    friendChests: friendChests === null ? null : FriendChestsReadSchema.parse(friendChests),
     invited: invitedIn(visit, friend),
   };
 }

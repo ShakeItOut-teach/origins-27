@@ -34,22 +34,16 @@ export function harvestsToCount(): number {
 
 export function friendsLegend(lang: Lang): LegendEntry[] {
   const n = harvestsToCount();
-  const icon = (name: "chest" | "clock") => ({ kind: "line", name }) as const;
-  const { bonusAt: max, bonusChests, paidPerSeason } = FRIENDS;
+  const icon = (name: "done" | "clock") => ({ kind: "line", name }) as const;
+  const { bonusAt: max, bonusChests } = FRIENDS;
   return [
-    { id: "chest", icon: icon("chest"), text: friendsText(lang, "friends.help.chest", { n }) },
+    { id: "held", icon: icon("done"), text: friendsText(lang, "friends.help.held") },
     { id: "clock", icon: icon("clock"), text: friendsText(lang, "friends.help.waiting", { n }) },
     {
       id: "bonus",
       icon: null,
       mark: `+${String(bonusChests)}`,
       text: friendsText(lang, "friends.help.bonus", { n: bonusChests, max }),
-    },
-    {
-      id: "season",
-      icon: null,
-      mark: String(paidPerSeason),
-      text: friendsText(lang, "friends.help.season", { n: paidPerSeason }),
     },
   ];
 }
@@ -83,7 +77,6 @@ function Taken({
   readonly count: number;
 }) {
   const key = count > 1 ? "friends.takeMany" : "friends.take";
-  const label = taking ? "friends.taking" : key;
   return (
     <button
       type="button"
@@ -98,7 +91,7 @@ function Taken({
         <Capsule />
         <WaitBadge waiting={taking ? undefined : { count, tone: "reward" }} on="slot" />
       </span>
-      {friendsText(lang, label, { n: count })}
+      {friendsText(lang, taking ? `${key}.wait` : key, { n: count })}
     </button>
   );
 }
@@ -169,7 +162,12 @@ export function FriendPlaces(props: Props) {
         <span className="voice-only">{friendsText(lang, "friends.places", count)}</span>
         <LegendButton legend={legend} label={translate(lang, "legend.open")} />
       </div>
-      <IconLegend {...{ legend, entries }} label={translate(lang, "legend.title")}>
+      <IconLegend
+        {...{ legend, entries }}
+        label={translate(lang, "legend.title")}
+        lead={<p>{friendsText(lang, "friends.help.chest", { n: harvestsToCount() })}</p>}
+      >
+        <p>{friendsText(lang, "friends.help.season", { n: FRIENDS.paidPerSeason })}</p>
         {HELP_LINES.map((line) => (
           <p key={line}>{friendsText(lang, line)}</p>
         ))}

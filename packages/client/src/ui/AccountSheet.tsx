@@ -2,10 +2,11 @@ import type { Gesture } from "@o27/data";
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { PANEL_TITLE } from "../game/accountPanels";
 import type { AccountPanel, AccountTab } from "../game/accountPanels";
-import { capsuleOpening, settingsTab } from "../game/accountTabParts";
+import { settingsTab } from "../game/accountTabParts";
 import { openFriendChests } from "../game/friendTake";
 import type { FriendScene } from "../game/friendTake";
 import { createFriendsBook } from "../game/friendsBook";
+import { capsuleOpening } from "../game/friendsTabParts";
 import { noteGesture } from "../game/gestures";
 import type { GameStore } from "../game/store";
 import { translate } from "../game/text";
@@ -49,7 +50,9 @@ export function AccountSheet({ play, onClose, ...settings }: Props) {
   const [seen, setSeen] = useState(!tabbed);
   const [panel, setPanel] = useState<AccountPanel>("home");
   const [scene, setScene] = useState<FriendScene | null>(null);
-  const [book] = useState(() => (community === null ? null : createFriendsBook(community.friends)));
+  const [book] = useState(() =>
+    community === null ? null : createFriendsBook(community.friends, play?.store.friendPageAsked),
+  );
   const chests = useFriendChests(play?.store);
   const inTabs = tabbed && panel === "home";
   useEffect(() => {

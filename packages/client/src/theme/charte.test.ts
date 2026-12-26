@@ -120,8 +120,39 @@ describe("la charte dans le code du client (docs/identite/charte.md, partie 13)"
       ...sheet("ui/FriendPlaces.css").matchAll(/-image[^{}]*\{[^{}]*?width: (\d+)px;/g),
     ];
     expect(place.map(([, width]) => width)).toEqual(["52", "48"]);
+    const capsule = [
+      ...sheet("ui/FriendPlaces.css").matchAll(/\.friend-capsule \{[^{}]*?width: (\d+)px;/g),
+    ];
+    expect(capsule.map(([, width]) => width)).toEqual(["56", "48"]);
     expect(sheet("ui/FriendList.css")).toMatch(/-face \{[^}]*width: 40px;\s*height: 40px;/);
     expect(sheet("ui/InvitedBy.css")).toMatch(/-face \{[^}]*width: 60px;\s*height: 60px;/);
+  });
+
+  it("G-42, G-46 : une place de l'onglet Amis a un interligne et un filet permis", () => {
+    const css = sheet("ui/FriendPlaces.css");
+    const heights = [...css.matchAll(/line-height: ([^;]+);/g)].map(([, height]) => height);
+    expect(heights.filter((height) => !["1", "1.35"].includes(height ?? ""))).toEqual([]);
+    const lines = [...css.matchAll(/([\d.]+)px (?:solid|dashed)/g)].map(([, width]) => width);
+    expect(lines.length).toBeGreaterThan(0);
+    expect(lines.filter((width) => width !== "1")).toEqual([]);
+  });
+
+  it("G-15 : une place et une ligne d'ami répondent au toucher", () => {
+    const css = sheet("ui/FriendList.css");
+    const pressed = String.raw`:is\(button\.friend-place, \.friend-row\)`;
+    expect(css).toMatch(
+      new RegExp(`${pressed}:active \\{\\s*transform: translateY\\(1px\\);[^}]*--dur-press`),
+    );
+    expect(css).toMatch(
+      new RegExp(`reduced-motion: reduce\\) \\{\\s*${pressed}:active \\{\\s*transform: none;`),
+    );
+    expect(css).toMatch(
+      new RegExp(`hover: hover\\) \\{\\s*${pressed}:hover \\{\\s*background: var\\(--raised\\);`),
+    );
+  });
+
+  it("le QR code garde une taille lisible en paysage", () => {
+    expect(sheet("ui/FriendQr.css")).toContain("width: min(100%, max(240px, 100dvh - 280px));");
   });
 
   it("sur une ligne de cellule fille, l'anneau du curseur reste sur sa piste", () => {

@@ -29,23 +29,16 @@
   padding-right: var(--space-5);
 }
 
-.friends-all .wait-dot.on-page {
-  top: calc(50% - 4px);
+.friends-all .wait-badge.on-page {
+  top: calc(50% - 9px);
   right: 0;
-}
-
-.friends-back {
-  display: flex;
-  align-items: center;
-  justify-self: start;
-  gap: var(--space-1);
-  margin-left: calc(-1 * var(--space-3) - var(--space-1));
-  text-decoration: none;
 }
 
 .friends-name {
   margin: 0;
+  font-family: var(--font-title);
   font-size: var(--font-size-5);
+  font-weight: 600;
   text-align: center;
 }
 

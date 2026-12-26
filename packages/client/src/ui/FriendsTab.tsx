@@ -1,9 +1,8 @@
 import { FRIENDS } from "@o27/data";
-import type { FriendRead, FriendsPageRead } from "@o27/data/friends-page";
+import type { FriendRead, FriendsPageRead, FriendsPageTextKey } from "@o27/data/friends-page";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { friendFacts } from "../game/friendCard";
 import { freshNews } from "../game/friendNews";
-import { openFriendChests } from "../game/friendTake";
 import type { FriendScene } from "../game/friendTake";
 import type { FriendsBook, FriendsView } from "../game/friendsBook";
 import { SOMEONE, friendsText } from "../game/friendsText";
@@ -11,8 +10,13 @@ import { noteGesture } from "../game/gestures";
 import { requestMapFocus } from "../game/mapFocus";
 import { ownLook } from "../game/playerLook";
 import type { GameStore } from "../game/store";
+import { waitingLabel } from "../game/tabs";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
+import { useFriendTake } from "../game/useFriendTake";
+import type { TakeNote } from "../game/useFriendTake";
+import { useReveal } from "../game/useReveal";
+import { BackLink } from "./BackLink";
 import { EndFriendship } from "./EndFriendship";
 import { FriendList } from "./FriendList";
 import { FriendPlaces } from "./FriendPlaces";
@@ -26,7 +30,13 @@ import "./FriendsTab.css";
 export interface FriendsPlay {
   readonly store: Pick<
     GameStore,
-    "subscribe" | "getState" | "send" | "takeFriendChests" | "getFriendChests"
+    | "subscribe"
+    | "getState"
+    | "send"
+    | "takeFriendChests"
+    | "getFriendTaking"
+    | "getFriendChests"
+    | "friendPageAsked"
   >;
 }
 
@@ -44,30 +54,11 @@ type View =
 
 const PLACES: View = { kind: "places" };
 
-function useTake({ store, book, onScene }: Pick<Props, "store" | "book" | "onScene">) {
-  const [taking, setTaking] = useState(false);
-  const [stored, setStored] = useState(false);
-  const here = useRef(true);
-  useEffect(() => {
-    here.current = true;
-    return () => {
-      here.current = false;
-    };
-  }, []);
-  const take = (count: number): void => {
-    setTaking(true);
-    setStored(false);
-    void store.takeFriendChests().then((taken) => {
-      if (!here.current) return;
-      setTaking(false);
-      const scene = taken ? openFriendChests(store, count) : null;
-      if (scene !== null) onScene(scene);
-      else setStored(taken);
-      void book?.open();
-    });
-  };
-  return { taking, stored, take };
-}
+const TAKE_NOTES = {
+  stored: "friends.stored",
+  refused: "friends.take.refused",
+  unanswered: "friends.take.unanswered",
+} as const satisfies Readonly<Record<TakeNote, FriendsPageTextKey>>;
 
 function Told(props: { readonly lang: Lang; readonly text: string; readonly retry?: () => void }) {
   const { lang, text, retry } = props;
@@ -90,18 +81,22 @@ function AllFriends(props: {
 }) {
   const { lang, page, onOpen } = props;
   if (page.friends.length + page.news.length === 0) return null;
-  const fresh = freshNews(page);
+  const waiting = { count: freshNews(page), tone: "alert" } as const;
+  const all = friendsText(lang, "friends.all");
+  const total = `${String(page.friends.length)}/${String(FRIENDS.maxFriends)}`;
   return (
     <button
       type="button"
       className="link-button friends-all"
+      aria-label={waitingLabel(lang, `${all} ${total}`, waiting)}
       data-testid="friends-all"
       onClick={onOpen}
     >
-      {friendsText(lang, "friends.all")}{" "}
-      {`${String(page.friends.length)}/${String(FRIENDS.maxFriends)}`}
+      <span>
+        {all} <span className="friends-number">{total}</span>
+      </span>
       <GoMark />
-      <WaitBadge waiting={{ count: fresh, tone: "reward" }} on="page" />
+      <WaitBadge waiting={waiting} on="page" />
     </button>
   );
 }
@@ -142,36 +137,29 @@ function FriendView(
   );
 }
 
-function Back({ lang, onBack }: { readonly lang: Lang; readonly onBack: () => void }) {
-  return (
-    <button
-      type="button"
-      className="link-button friends-back"
-      data-testid="friends-back"
-      onClick={onBack}
-    >
-      <GoMark to="previous" />
-      {friendsText(lang, "friends.back")}
-    </button>
-  );
-}
-
 function Page(props: Props & { readonly page: FriendsPageRead }) {
   const { lang, store, book, page } = props;
   const [view, setView] = useState<View>(PLACES);
-  const { taking, stored, take } = useTake(props);
+  const { taking, note, take } = useFriendTake(props);
+  const noted = useReveal<HTMLParagraphElement>(note !== null);
   const root = useRef<HTMLDivElement>(null);
-  const opener = useRef<string | null>(null);
+  const openers = useRef<Readonly<Partial<Record<View["kind"], string | null>>> | null>(null);
   const go = (next: View): void => {
-    if (view.kind === "places") {
-      opener.current = document.activeElement?.getAttribute("data-testid") ?? null;
-    }
+    const opener = document.activeElement?.getAttribute("data-testid") ?? null;
+    openers.current = {
+      ...(view.kind === "places" ? {} : openers.current),
+      [view.kind]: opener,
+    };
     setView(next);
   };
   useEffect(() => {
-    if (opener.current === null) return;
-    const to = view.kind === "places" ? opener.current : "friends-back";
-    root.current?.querySelector<HTMLElement>(`[data-testid="${to}"]`)?.focus();
+    if (openers.current === null) return;
+    for (const to of [openers.current[view.kind], "friends-back"]) {
+      const found = to && root.current?.querySelector<HTMLElement>(`[data-testid="${to}"]`);
+      if (!found) continue;
+      found.focus();
+      return;
+    }
   }, [view]);
   const openFriend = (from: "places" | "list") => (friend: FriendRead) => {
     noteGesture("friendSheet");
@@ -196,9 +184,14 @@ function Page(props: Props & { readonly page: FriendsPageRead }) {
             go({ kind: "list" });
           }}
         />
-        {stored && (
-          <p className="friends-stored" role="status" data-testid="friends-stored">
-            {friendsText(lang, "friends.stored", {
+        {note !== null && (
+          <p
+            ref={noted}
+            className="friends-stored"
+            role={note === "stored" ? "status" : "alert"}
+            data-testid={`friends-${note}`}
+          >
+            {friendsText(lang, TAKE_NOTES[note], {
               organelle: translate(lang, "organelle.symbiosome.name"),
             })}
           </p>
@@ -211,7 +204,7 @@ function Page(props: Props & { readonly page: FriendsPageRead }) {
   };
   return (
     <div className="friends" ref={root} data-testid={`friends-${view.kind}`}>
-      <Back lang={lang} onBack={back} />
+      <BackLink lang={lang} testId="friends-back" onBack={back} />
       {view.kind === "qr" && (
         <FriendQr lang={lang} code={page.code} look={ownLook(store.getState())} />
       )}

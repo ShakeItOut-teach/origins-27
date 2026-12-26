@@ -148,6 +148,13 @@ describe("les titres en demi-gras, sans capitales (ADR 0117, ADR 0138)", () => {
     expect(wrong).toEqual([]);
   });
 
+  it("G-41 : les titres de l'onglet Amis sont en 600", () => {
+    for (const title of [".friends-title", ".friends-name"]) {
+      expect(titles).toContain(title);
+      expect(seen(title, "font-weight")).toBe("600");
+    }
+  });
+
   it("ce qui est dans un titre, sans changer de police, n'a ni capitales ni interlettrage", () => {
     const wrong = rules
       .filter((rule) =>
