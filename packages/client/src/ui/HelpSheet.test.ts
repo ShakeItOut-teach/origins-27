@@ -15,6 +15,7 @@ import { openSession } from "../game/tutorialRun";
 import { elementTier } from "../game/unlock";
 import { HelpButton } from "./HelpButton";
 import { HelpFold } from "./HelpFold";
+import { readSheet, ruleOf } from "../game/tokenSheet.fixture";
 import { HelpSheet } from "./HelpSheet";
 import { HelpTutorialRow } from "./HelpTutorialRow";
 import { growing, grown, rich } from "./heroGrowth.fixture";
@@ -237,6 +238,13 @@ describe("le « ? » de l'en-tête", () => {
     expect(near[1]).toMatchObject({ mark, text: t("legend.heroCells"), look: "legend-count" });
     expect(ids(rich(hero, grown(1), price.cells, price.amber))).toEqual(["amber", "star"]);
     expect(ids(rich(hero, grown(1), price.cells, price.amber - 1))).toEqual(["amber"]);
+  });
+
+  it("un long compte d'essences élargit la colonne des signes, sans couvrir le texte", () => {
+    const css = readSheet("../ui/Facts.css");
+    const list = ".legend-list:has(.legend-count)";
+    expect(ruleOf(css, list)).toContain("grid-template-columns: minmax(32px, max-content) 1fr");
+    expect(ruleOf(css, `${list} li`)).toContain("grid-template-columns: subgrid");
   });
 
   it("au téléphone, l'en-tête cache la puissance : sa légende ne la nomme pas (G-60)", () => {

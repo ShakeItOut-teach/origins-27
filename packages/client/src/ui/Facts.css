@@ -67,6 +67,16 @@
   gap: var(--space-3);
 }
 
+.legend-list:has(.legend-count) {
+  grid-template-columns: minmax(32px, max-content) 1fr;
+  column-gap: var(--space-3);
+}
+
+.legend-list:has(.legend-count) li {
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+}
+
 .legend-icon {
   display: grid;
   place-items: center;
