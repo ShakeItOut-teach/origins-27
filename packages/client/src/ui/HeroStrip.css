@@ -87,6 +87,7 @@
 @media (hover: hover) and (pointer: fine) {
   .hero-strip {
     flex-wrap: wrap;
+    align-content: flex-start;
   }
 
   .hero-strip .hero-strip-one {
