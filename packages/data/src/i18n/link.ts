@@ -4,9 +4,9 @@
  * (règle F-15). Chaque clé existe dans les deux langues.
  */
 export const frLink = {
-  "link.linked.title": "Votre e-mail est lié",
+  "link.linked.title": "Votre courriel est lié",
   "link.linked.text":
-    "Votre partie est liée à cet e-mail. Pour la retrouver ailleurs, demandez le lien sur l’autre appareil.",
+    "Votre partie est liée à ce courriel. Pour la retrouver ailleurs, demandez le lien sur l’autre appareil.",
   "link.notHere.title": "Ce lien n’a pas été demandé ici",
   "link.notHere.text":
     "Un lien ne s’ouvre que sur l’appareil et dans le navigateur qui l’ont demandé.",

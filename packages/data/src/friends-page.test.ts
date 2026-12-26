@@ -61,7 +61,7 @@ describe("la page des amis, lue par l'appareil", () => {
       expect(holes(enFriendsPage[key as keyof typeof enFriendsPage]), key).toEqual(holes(text));
   });
 
-  it("aucun texte ne dit « palier » : le jeu ne le nomme pas au joueur", () => {
+  it("aucun texte de la page Amis ne dit « palier »", () => {
     for (const text of [...Object.values(frFriendsPage), ...Object.values(enFriendsPage)])
       expect(text).not.toMatch(/palier|tier/i);
   });

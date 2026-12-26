@@ -5,13 +5,13 @@ export const frAccount = {
   "account.profile": "Profil",
   "account.friends": "Amis",
   "account.settings": "Réglages",
-  "account.keep": "Donnez votre e-mail pour retrouver votre partie sur un autre appareil.",
-  "account.email": "Votre e-mail",
+  "account.keep": "Donnez votre courriel pour retrouver votre partie sur un autre appareil.",
+  "account.email": "Votre courriel",
   "account.send": "Recevoir le lien",
   "account.sent": "C’est envoyé. Ouvrez le lien sur cet appareil, dans ce navigateur.",
   "account.linked": "Partie liée à",
   "account.note":
-    "Ouvrez le lien sur cet appareil, dans ce navigateur. Si cet e-mail a déjà une partie, le lien l’ouvrira ici à la place de celle-ci.",
+    "Ouvrez le lien sur cet appareil, dans ce navigateur. Si ce courriel a déjà une partie, le lien l’ouvrira ici à la place de celle-ci.",
   "account.invalid": "Cette adresse ne semble pas correcte.",
   "account.tooMany": "Trop de demandes. Réessayez dans quelques minutes.",
   "account.unlinked":
@@ -19,12 +19,12 @@ export const frAccount = {
   "account.failed": "Envoi impossible pour l’instant. Réessayez plus tard.",
   "session.lost.title": "Votre partie ne s’ouvre plus ici",
   "session.lost.text":
-    "Cet appareil a perdu le fil de votre partie. Si elle est liée à un e-mail, recevez le lien qui la rouvre, et ouvrez-le sur cet appareil, dans ce navigateur.",
+    "Cet appareil a perdu le fil de votre partie. Si elle est liée à un courriel, recevez le lien qui la rouvre, et ouvrez-le sur cet appareil, dans ce navigateur.",
   "session.lost.failed":
-    "Envoi impossible. Donnez l’e-mail lié à votre partie, ou réessayez plus tard.",
+    "Envoi impossible. Donnez le courriel lié à votre partie, ou réessayez plus tard.",
   "session.lost.new": "Commencer une nouvelle partie",
   "session.lost.confirm":
-    "Sans e-mail lié, la partie d’avant sera perdue pour de bon. Avec un e-mail, elle ne reviendra ici que par son lien.",
+    "Sans courriel lié, la partie d’avant sera perdue pour de bon. Avec un courriel, elle ne reviendra ici que par son lien.",
   "session.lost.yes": "Oui, commencer",
   "session.lost.no": "Non, revenir",
 
@@ -62,7 +62,7 @@ export const frAccount = {
   "zoom.note":
     "Dans l’application, le zoom à deux doigts est coupé au départ. Rallumez-le ici si vous en avez besoin. Le choix reste sur cet appareil.",
   "delete.text":
-    "Votre partie, votre place au classement, vos planches du Muséum et votre e-mail seront effacés pour de bon. Personne ne pourra les retrouver.",
+    "Votre partie, votre place au classement, vos planches du Muséum et votre courriel seront effacés pour de bon. Personne ne pourra les retrouver.",
   "delete.confirm": "Oui, tout effacer",
   "delete.cancel": "Non, je garde ma partie",
   "delete.failed": "Suppression impossible pour l’instant. Réessayez plus tard.",

@@ -98,14 +98,14 @@ describe("ce que l'onglet dit d'un compte", () => {
 
   it("palier, zone, place, monde, puis visiteur ou e-mail, jamais l'e-mail", () => {
     expect(cheatFacts(account("Ala", null), "fr")).toBe(
-      "palier 2 · Zone de minuit · place 14 · monde 1 · lié à un e-mail",
+      "palier 2 · Zone de minuit · place 14 · monde 1 · lié à un courriel",
     );
     expect(cheatFacts(account(null, null), "en")).toContain("visitor");
   });
 
   it("un fait que le serveur n'a pas est sauté", () => {
     const bare = { ...account("Ala", null), palier: null, zone: null, place: null, monde: null };
-    expect(cheatFacts(bare, "fr")).toBe("lié à un e-mail");
+    expect(cheatFacts(bare, "fr")).toBe("lié à un courriel");
   });
 
   it("dans un pillage : qui profite, qui est pillé, et combien de fois ; rien sinon", () => {

@@ -14,7 +14,7 @@ export const frGuardStats = {
   "stats.fights.spiesRow": "sur {n}",
   "stats.help.title": "Aide : ouverte, tutos rejoués, questions lues",
   "stats.players": "Joueurs arrivés",
-  "stats.linked": "Comptes liés à un e-mail",
+  "stats.linked": "Comptes liés à un courriel",
   "stats.today": "Actifs aujourd’hui",
   "stats.week": "Actifs sur 7 jours",
   "stats.installed": "Jeu installé (7 jours)",

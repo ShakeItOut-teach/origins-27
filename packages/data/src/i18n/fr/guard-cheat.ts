@@ -8,7 +8,7 @@ export const frGuardCheat = {
   "cheat.otherReport": "Autre signalement",
   "cheat.noName": "Sans nom",
   "cheat.visitor": "visiteur",
-  "cheat.email": "lié à un e-mail",
+  "cheat.email": "lié à un courriel",
   "cheat.friend": "ami d’un autre de ces comptes cette saison",
   "cheat.tier": "palier {n}",
   "cheat.place": "place {n}",

@@ -31,6 +31,14 @@ describe("la page de confidentialité", () => {
       renderToStaticMarkup(createElement(LegalPanel, { lang })),
     );
     const days = String(FRIENDS.newsKeepDays);
+    expect(fr).toContain(
+      "Le code de votre lien d’ami, dès que vous ouvrez l’onglet Amis. Si vous avez des amis",
+    );
+    expect(en).toContain(
+      "The code of your friend link, as soon as you open the Friends tab. If you have friends",
+    );
+    expect(fr).toContain("Votre courriel, seulement si vous le donnez");
+    expect(fr).not.toContain("e-mail");
     expect(fr).toContain(`leurs nouvelles pendant ${days} jours`);
     expect(en).toContain(`their news for ${days} days`);
     expect(fr).toContain(
