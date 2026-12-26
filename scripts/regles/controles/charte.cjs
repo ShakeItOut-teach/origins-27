@@ -28,7 +28,7 @@ function ecartsDesNumeros(fichier, texte, motif) {
 
 function ecartsDesAnnexes(fichiers, texte) {
   const presentes = new Set(fichiers.flatMap((f) => ANNEXE.exec(f.chemin)?.[1] ?? []));
-  const nommees = new Set(texte.match(/charte-[\w-]+\.md/g) ?? []);
+  const nommees = new Set(texte.match(/(?<![\w-])charte-[\p{L}\p{N}_-]+\.md/gu) ?? []);
   return [
     ...[...nommees]
       .filter((nom) => !presentes.has(nom))

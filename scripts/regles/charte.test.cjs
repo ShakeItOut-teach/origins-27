@@ -55,6 +55,12 @@ test("F-14 : une annexe nommée existe, une annexe présente est nommée", () =>
   );
 });
 
+test("F-14 : le chemin d'un ADR n'est pas pris pour une annexe, un nom accentué est reconnu", () => {
+  const adr = "docs/adr/0138-charte-v3-l-interface-sombre-remplace-l-atlas.md";
+  const citee = charte(`${RENVOI}Lis \`charte-écrans.md\` et \`${adr}\`.\n\n${regles(numeros)}`);
+  assert.deepEqual(dits([citee, TENUE[1], annexe("charte-écrans.md")]), []);
+});
+
 test("F-14 : supprimer la charte ne supprime pas le contrôle", () => {
   const livre = { chemin: "docs/regles/interface.md", texte: "" };
   assert.ok(dits([livre]).some((dit) => /charte\.md : G-01 .* 0 fois/.test(dit)));
