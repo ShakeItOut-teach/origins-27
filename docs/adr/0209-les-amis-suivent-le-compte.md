@@ -46,7 +46,7 @@ P est le visiteur, Q le compte par courriel.
 5. **L'invitation reçue par P** ne suit que si Q est un compte neuf (ni partie, ni place, ni première visite, ni invitation) et si ce n'est pas Q qui
    l'a invité. Sinon elle s'efface, même si P est au palier 4 et pas encore compté : la personne n'était pas nouvelle. La partie garde
    son coffre d'invité et sa place, même d'invité. **Choix de Claude, à confirmer.**
-   **Une personne déjà comptée ne compte plus jamais**, quel que soit l'hôte du compte rejoint. Si P a déjà compté, son invitation passe à Q,
+   **Une personne déjà comptée ne compte plus jamais**, quel que soit l'hôte du compte rejoint. Si P a déjà compté, son invitation passe à Q, même déjà ouvert,
    à la place de celle de Q quand elle attend encore ; si celle de Q a déjà compté, elle reste seule. L'hôte qui a gagné le coffre garde donc la place remplie et le
    portrait ; l'autre hôte garde l'ami, sans coffre ni place. **Choix de Claude, à confirmer.**
 6. **Les invitations faites par P** passent à Q ; celle de Q lui-même s'efface. Q peut alors en avoir plus de 300 en attente : la prochaine
@@ -93,9 +93,9 @@ P est le visiteur, Q le compte par courriel.
 L'ordre de la partie 7.4 : les comptes, les parties, leurs lignes (places, planches, marques, sanctions), le verrou d'amis de P et de Q,
 `codes_ami`, puis les invitations, les amitiés et les nouvelles.
 
-- **Les comptes d'abord** (`for key share`, par identifiant croissant) : P, Q **et chaque ami de P**. Remettre `petit` et `grand` dans l'ordre change
+- **Les comptes d'abord** (`for key share`, par identifiant croissant) : P, Q, **chaque ami de P et qui a invité P**. Remettre `petit` et `grand` dans l'ordre change
   parfois les deux colonnes ; la clé étrangère demande alors le compte de l'ami. Pris à la fin, ce verrou croiserait la suppression de ce
-  compte.
+  compte. Celle de l'hôte des deux comptes croiserait de même leurs invitations.
 - `transferer` relit ensuite que P et Q existent. Un compte d'arrivée supprimé pendant l'attente : la partie reste au visiteur, réponse `false`.
 - **La part d'amis vient en dernier**, après les places : `prendre_place_ami` prend une place, puis le verrou d'amis.
 - **Sous le verrou d'amis, deux choses sont relues** : Q n'a pas reçu d'invitation en naissant par un lien pendant l'attente (la sienne reste, celle de

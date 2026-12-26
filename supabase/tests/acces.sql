@@ -7447,7 +7447,10 @@ end;
 $$;
 
 insert into auth.users (id, is_anonymous)
-select pg_temp.tc(n), n < 110 from unnest(array[101, 102, 103, 104, 111, 112, 113, 114, 121, 122, 123, 124, 125]) n;
+select pg_temp.tc(n), n < 110
+from unnest(array[
+  101, 102, 103, 104, 105, 106, 111, 112, 113, 114, 115, 116, 121, 122, 123, 124, 125, 126, 127
+]) n;
 
 do $$
 declare
@@ -7458,23 +7461,27 @@ begin
   select s.id into strict la_saison from public.saisons s where s.debut = '2000-04-01';
   insert into public.codes_ami (joueur, code) values
     (pg_temp.tc(121), 'DEJA22'), (pg_temp.tc(122), 'DEJB22'), (pg_temp.tc(123), 'DEJC22'),
-    (pg_temp.tc(124), 'DEJD22'), (pg_temp.tc(125), 'DEJE22');
+    (pg_temp.tc(124), 'DEJD22'), (pg_temp.tc(125), 'DEJE22'), (pg_temp.tc(126), 'DEJG22'),
+    (pg_temp.tc(127), 'DEJH22');
   insert into public.etats_joueur (joueur, saison, etat, version)
   select pg_temp.tc(t.n), la_saison, t.etat, 1
   from (values
     (101, '{"tier":4}'::jsonb), (102, '{"tier":4}'), (103, '{"tier":4}'), (104, '{"tier":4}'),
+    (105, '{"tier":4}'), (106, '{"tier":4}'),
     (111, '{"tier":1}'), (112, '{"tier":4}'), (113, '{"tier":1}'), (114, '{"tier":1}'),
-    (124, '{"tier":4}')
+    (115, '{"tier":1}'), (116, '{"tier":1}'), (124, '{"tier":4}'), (126, '{"tier":4}')
   ) t (n, etat);
   insert into public.invitations (invite, inviteur, saison, naissance)
   select pg_temp.tc(t.invite), pg_temp.tc(t.hote), la_saison, 'ocean'
-  from (values (101, 121), (102, 122), (103, 123)) t (invite, hote);
+  from (values (101, 121), (102, 122), (103, 123), (105, 126), (106, 127)) t (invite, hote);
   insert into public.invitations (invite, inviteur, saison, naissance)
   select pg_temp.tc(t.invite), pg_temp.tc(t.hote), la_saison, 'ocean'
-  from (values (111, 121), (112, 122), (113, 124), (104, 114), (114, 125)) t (invite, hote);
+  from (values (111, 121), (112, 122), (113, 124), (104, 114), (114, 125), (116, 106))
+    t (invite, hote);
   insert into public.codes_ami (joueur, code) values (pg_temp.tc(114), 'DEJF22');
-  insert into public.amities (petit, grand) values (pg_temp.tc(113), pg_temp.tc(124));
-  perform pg_temp.compter(la_saison, pg_temp.tc(n)) from unnest(array[121, 122, 123, 114]) n;
+  insert into public.amities (petit, grand) values
+    (pg_temp.tc(113), pg_temp.tc(124)), (pg_temp.tc(105), pg_temp.tc(126));
+  perform pg_temp.compter(la_saison, pg_temp.tc(n)) from unnest(array[121, 122, 123, 114, 126, 127]) n;
 
   for v_cas in
     select * from (values
@@ -7485,7 +7492,11 @@ begin
       (103, 123, 124, array[0, 0, 0, 0], '23 arrive 13,24 arrive 13,23 compte 13',
         'un visiteur déjà compté par un hôte compte encore pour l''hôte du compte rejoint'),
       (104, null, 125, array[0, 0, 0, 0], '25 arrive 14',
-        'un visiteur compté par le compte rejoint compte encore pour qui a invité ce compte')
+        'un visiteur compté par le compte rejoint compte encore pour qui a invité ce compte'),
+      (105, 126, 126, array[1, 1, 1, 0], '26 arrive 15,26 compte 15',
+        'un visiteur déjà compté perd sa place chez son hôte en rejoignant un compte déjà ouvert sans invitation'),
+      (106, 127, 127, array[1, 1, 1, 0], '27 arrive 16,27 compte 16',
+        'un visiteur déjà compté perd sa place chez son hôte en rejoignant un compte qu''il a invité')
     ) t (visiteur, reste, hote, attendu, nouvelles, echec)
   loop
     if not pg_temp.reprendre(pg_temp.tc(v_cas.visiteur), pg_temp.tc(v_cas.visiteur + 10), 30) then
@@ -7510,6 +7521,11 @@ begin
   lu := public.lire_amis(la_saison, pg_temp.tc(124), 30, 50) -> 'amis';
   if jsonb_array_length(lu) <> 1 or lu #> '{0,compte}' is distinct from 'null'::jsonb then
     raise exception 'ECHEC : un ami compté ailleurs prend une place chez l''autre hôte : %', lu;
+  end if;
+  lu := public.lire_amis(la_saison, pg_temp.tc(126), 30, 50) -> 'amis';
+  if jsonb_array_length(lu) <> 1 or lu #> '{0,compte}' is distinct from 'true'::jsonb then
+    raise exception 'ECHEC : un ami déjà compté perd son portrait en rejoignant un compte ouvert : %',
+      lu;
   end if;
 end;
 $$;

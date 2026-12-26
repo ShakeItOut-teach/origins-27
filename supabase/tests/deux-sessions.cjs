@@ -20,6 +20,7 @@ const SUIVI = { visiteur: id(23), compte: id(24), venu: id(25) };
 const CESSE = { visiteur: id(26), compte: id(27), venu: id(28) };
 const LACHE = { compte: id(33), venu: id(34), visiteur: id(35) };
 const PENDANT = [SUIVI, CESSE, LACHE];
+const INVITES = { hote: id(36), visiteur: id(37), compte: id(38) };
 const PILLAGE = { pilleur: id(94), pille: id(95) };
 const FENETRE = { pilleur: id(96), pille: id(97) };
 const MENACE = { hote: id(45), tenu: id(46), venu: id(47) };
@@ -36,6 +37,7 @@ const TOUS = [
   NE,
   VENU,
   ...PENDANT,
+  INVITES,
   PILLAGE,
   FENETRE,
   MENACE,
@@ -102,6 +104,7 @@ insert into auth.users (id, is_anonymous) values
   ('${DISPARU.visiteur}', true), ('${DISPARU.compte}', false),
   ('${PERDU.visiteur}', true), ('${PERDU.ami}', false), ('${PERDU.compte}', false),
   ('${NE.visiteur}', true), ('${NE.hote}', false), ('${NE.compte}', false),
+  ('${INVITES.visiteur}', true), ('${INVITES.hote}', false), ('${INVITES.compte}', false),
   ('${VENU.visiteur}', true), ('${VENU.ancien}', false), ('${VENU.dernier}', false),
   ('${VENU.compte}', false), ('${VENU.venu}', true),
   ${PENDANT.map(
@@ -127,6 +130,9 @@ insert into public.invitations (invite, inviteur, saison, naissance, cree_le) va
   ('${MENACE.tenu}', '${MENACE.hote}', ${SAISON_AMIS}, 'ailleurs', '2000-03-01'),
   ('${REJOUE.ancien}', '${REJOUE.hote}', ${SAISON_AMIS}, 'ailleurs', '2000-03-01'),
   ('${REJOUE.place}', '${REJOUE.hote}', ${SAISON_AMIS}, 'ailleurs', '2000-03-02');
+insert into public.invitations (invite, inviteur, saison, naissance, compte_le) values
+  ('${INVITES.visiteur}', '${INVITES.hote}', ${SAISON_AMIS}, 'ailleurs', now()),
+  ('${INVITES.compte}', '${INVITES.hote}', ${SAISON_AMIS}, 'ailleurs', null);
 insert into public.amities (petit, grand) values
   ('${DOUBLE.compte}', '${CROISE.compte}'), ('${DEPART.reste}', '${DEPART.part}'),
   ('${PERDU.visiteur}', '${PERDU.ami}'), ('${VENU.visiteur}', '${VENU.ancien}');
@@ -161,6 +167,8 @@ begin
     '{"counters":{"harvests":9}}', null, null);
   perform public.enregistrer('${NE.visiteur}', la_saison, 0,
     '{"counters":{"harvests":4}}', null, null);
+  perform public.enregistrer('${INVITES.visiteur}', la_saison, 0,
+    '{"counters":{"harvests":2}}', null, null);
   perform public.enregistrer('${VENU.visiteur}', la_saison, 0,
     '{"counters":{"harvests":5}}', null, null);
   perform public.enregistrer(u.joueur, la_saison, 0, '{"counters":{"harvests":3}}', null, null)
@@ -348,6 +356,18 @@ const ESSAIS = {
             where e.joueur = '${PERDU.compte}'),
           (select count(*) from public.amities a where '${PERDU.compte}' in (a.petit, a.grand));`);
       attendu(essai, restes, "9|0");
+    },
+  "qui a invité les deux comptes supprime le sien pendant le transfert : la partie suit, sans blocage croisé":
+    async (essai) => {
+      const rendus = await supprimerPendant(INVITES.hote, transferer(INVITES));
+      attendu(essai, rendus.join(", "), ", t");
+      const restes = await sql(`
+        select (select e.etat -> 'counters' ->> 'harvests' from public.etats_joueur e
+            where e.joueur = '${INVITES.compte}'),
+          (select count(*) from public.invitations i
+            where i.inviteur = '${INVITES.hote}'
+              or i.invite in ('${INVITES.visiteur}', '${INVITES.compte}'));`);
+      attendu(essai, restes, "2|0");
     },
   "deux invités arrivent ensemble : la dernière place ordinaire à l'un, celle d'invité à l'autre":
     async (essai) => {

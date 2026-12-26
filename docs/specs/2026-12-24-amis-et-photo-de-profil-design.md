@@ -754,8 +754,8 @@ Même Wi-Fi : jamais un refus. Le nombre d'amis comptés venus de la même adres
   - l'invitation reçue par P ne suit que si Q est un compte neuf (7.3, point 2) et n'a pas la sienne ; sinon elle s'efface ;
   - une personne déjà comptée ne compte plus jamais, quel que soit l'hôte : l'invitation de P qui a compté passe à Q, à la place de celle qu'il avait encore en
     attente (ADR 0209, point 5 ; **choix de Claude, à confirmer**) ;
-  - passée à un compte ancien, la partie de P garde son coffre d'invité et sa place, même d'invité : seule l'invitation s'efface (**choix de
-    Claude, à confirmer**) ;
+  - passée à un compte ancien, la partie de P garde son coffre d'invité et sa place, même d'invité : seule l'invitation s'efface, sauf si P a déjà
+    compté (**choix de Claude, à confirmer**) ;
   - les invitations faites par P passent à Q, sauf celle de Q lui-même, qui s'efface ;
   - l'amitié entre P et Q s'efface ; un ami commun ne garde qu'un lien ; `petit` et `grand` sont remis dans l'ordre, et leurs deux heures
     `vu_le` s'échangent avec eux (ADR 0211) ; Q garde

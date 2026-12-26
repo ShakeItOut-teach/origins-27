@@ -222,7 +222,7 @@ begin
       select case when a.petit = p_de then a.grand else a.petit end
       from public.amities a
       where a.petit = p_de or a.grand = p_de
-    )
+    ) || array(select i.inviteur from public.invitations i where i.invite = p_de)
   )
   order by u.id
   for key share of u;
@@ -350,7 +350,7 @@ begin
   );
   if v_comptee then
     delete from public.invitations i where i.invite = p_vers and i.compte_le is null;
-    v_neuf := v_neuf or found;
+    v_neuf := true;
   end if;
   if v_neuf and not exists (select 1 from public.invitations i where i.invite = p_vers) then
     update public.invitations i set invite = p_vers
