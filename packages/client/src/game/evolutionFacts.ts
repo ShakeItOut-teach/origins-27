@@ -3,6 +3,7 @@
  * de la page, qui nomme chaque icône montrée (le temps, l'accélérateur, le prix, le niveau, l'effet)
  * et aucune autre.
  */
+import { boostChoices } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import type { EvolutionId } from "@o27/data";
 import { leftHoles } from "./doneAt";
@@ -43,7 +44,7 @@ export function evolutionLegend(
     ...(running === null ? [] : [running]),
     ...(chosen === null ? [] : [evolutionEffectFact(state, lang, chosen)]),
   ];
-  const boost = state.research !== null && state.boosts > 0;
+  const boost = boostChoices(state, "research").length > 0;
   return legendOf(
     lang,
     [

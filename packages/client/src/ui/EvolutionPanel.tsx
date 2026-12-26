@@ -1,18 +1,16 @@
 import type { PlayerState } from "@o27/core";
-import { BALANCE } from "@o27/data";
-import type { Gesture, Order, TextKey } from "@o27/data";
+import type { Gesture, Order } from "@o27/data";
 import { useMemo } from "react";
 import { evolutionLegend, runningFact } from "../game/evolutionFacts";
 import { chosenNode, evolutionTree } from "../game/researchTree";
-import { fillText, formatAway, translate } from "../game/text";
 import type { Lang } from "../game/text";
+import { BoostTools } from "./BoostTools";
 import { EvolutionDetail } from "./EvolutionDetail";
 import { FactView } from "./FactView";
 import { OrganelleGlyph } from "./OrganelleGlyph";
 import { useTreeChoice } from "../game/treeChoice";
 import { ResearchHead } from "./ResearchHead";
 import { ResearchTree } from "./ResearchTree";
-import { UndoButton } from "./UndoButton";
 
 interface Props {
   readonly state: PlayerState;
@@ -28,21 +26,11 @@ interface Props {
   readonly help: { readonly text: string; readonly gesture: Gesture } | null;
 }
 
-/**
- * Dans le Noyau : les évolutions de la cellule, dessinées en arbre. Le Noyau est le tronc, une
- * branche par famille, un médaillon par évolution. Toucher un médaillon montre son détail
- * dessous. Ce qui s'exprime, l'accélérer et l'effet se disent en icônes et en chiffres ; le « ? »
- * ouvre leur légende, et l'aide de la rubrique (G-60).
- */
 export function EvolutionPanel({ state, lang, onOrder, onOpenStore, title, help }: Props) {
-  const t = (key: TextKey): string => translate(lang, key);
   const [touched, setTouched] = useTreeChoice("evolutions");
-  const running = state.research;
   const tree = evolutionTree(state, lang);
   const chosen = chosenNode(tree, touched);
   const runLine = useMemo(() => runningFact(state, lang), [state, lang]);
-  const boostTime = formatAway(BALANCE.boost.minutes * 60_000, lang);
-  const boostLabel = fillText(t("tree.boost"), { t: boostTime, n: state.boosts });
   return (
     <div className="evolutions" data-testid="evolutions">
       <ResearchHead
@@ -58,29 +46,7 @@ export function EvolutionPanel({ state, lang, onOrder, onOpenStore, title, help 
           <FactView fact={runLine} />
         </p>
       )}
-      {running !== null && state.boosts > 0 && (
-        <button
-          type="button"
-          className="button button-small button-quiet research-boost"
-          data-testid="boost-research"
-          aria-label={boostLabel}
-          onClick={() => {
-            onOrder({ type: "useBoost", target: "research" });
-          }}
-        >
-          {t("action.boostShort")}
-          <FactView
-            fact={{
-              label: boostLabel,
-              parts: [
-                { icon: { kind: "line", name: "time" }, text: boostTime },
-                { icon: { kind: "line", name: "boost" }, text: String(state.boosts) },
-              ],
-            }}
-          />
-        </button>
-      )}
-      <UndoButton state={state} lang={lang} target="research" onOrder={onOrder} />
+      <BoostTools {...{ state, lang, onOrder }} target="research" />
       <ResearchTree
         tree={tree}
         chosen={chosen?.id ?? null}

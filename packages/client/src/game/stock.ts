@@ -4,6 +4,7 @@
  * quand le joueur l'a vu dans la fiche (ADR 0042, section 10). Ce qui a été vu est gardé sur
  * l'appareil : sur un autre appareil, les points reviennent une fois.
  */
+import { boostsKept } from "@o27/core";
 import type { PlayerState, RewardChest } from "@o27/core";
 import { CHEST_KIND_KEYS, leagueNameKey } from "@o27/data";
 import type { TextKey } from "@o27/data";
@@ -43,10 +44,10 @@ export function chestIds(chests: readonly RewardChest[]): string[] {
 }
 
 /** Le contenu du stock. Les accélérateurs n'y sont qu'à partir du palier où ils servent. */
-export function stockItems(state: Pick<PlayerState, "tier" | "chests" | "boosts">): StockItems {
+export function stockItems(state: Pick<PlayerState, "tier" | "chests" | "boostMs">): StockItems {
   return {
     chests: chestIds(state.chests),
-    boosts: isOrderOpen("useBoost", state.tier) ? state.boosts : 0,
+    boosts: isOrderOpen("useBoost", state.tier) ? boostsKept(state) : 0,
   };
 }
 

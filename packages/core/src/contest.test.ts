@@ -17,6 +17,7 @@ import {
   serializeState,
 } from "./index";
 import type { PlayerState } from "./index";
+import { BOOST_MS } from "./boost";
 
 const HOUR = 3_600_000;
 const SEASON = 1_800_000_000_000;
@@ -187,7 +188,7 @@ describe("le concours de la semaine", () => {
 
   it("les accélérateurs gagnés au concours servent dès qu'on les reçoit, avant le jour 9", () => {
     // Le premier concours finit au jour 8 : le joueur n'a pas encore les alliances.
-    const state = player(8, { boosts: 3 });
+    const state = player(8, { boostMs: 3 * BOOST_MS });
     expect(state.tier).toBe(8);
     const building = applyOrder(state, { type: "upgrade", organelle: "mitochondrion" }, state.now);
     if (!building.ok) throw new Error("chantier refusé");

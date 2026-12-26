@@ -10,6 +10,8 @@ fête sont l'ADR 0166.
 Remplacé en partie par l'ADR 0175 (24/12/2026) : l'écran ne montre plus que le Légendaire garanti, le garanti
 Peu commun et `chestsToGuaranteed` disparaissent.
 
+Changé en partie par l'ADR 0219 (27/12/2026) : la réserve d'accélérateurs est un temps, une heure entamée ne se perd plus.
+
 Remplacé en partie par l'ADR 0173 (23/12/2026) : l'ordre `levelUpHero` est retiré, `starUpHero` arrive.
 
 Remplacé en partie par l'ADR 0170 (23/12/2026) : le compagnon a quitté l'onglet Héros et Plus, il

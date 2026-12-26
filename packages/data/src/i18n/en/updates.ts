@@ -2,6 +2,7 @@
 import type { UpdateTextKey } from "../fr/updates";
 
 export const enUpdates = {
+  "update.quickFinish": "Your boosters finish a worksite or an evolution at once: tap “Finish”.",
   "update.friendsTab":
     "“My game” has a Friends tab: share your link or your QR code. Each friend it brings gets a hero chest, and earns you another when they are well under way.",
   "update.spliceosomeArrives":

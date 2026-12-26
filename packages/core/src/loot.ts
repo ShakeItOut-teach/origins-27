@@ -4,6 +4,7 @@
  */
 import { BALANCE, PLACE_RESOURCE, TROOP_IDS } from "@o27/data";
 import type { ResourceId, TroopId } from "@o27/data";
+import { BOOST_MS } from "./boost";
 import { occupantSince } from "./crowd";
 import { partyOf, partySize } from "./hunt";
 import type { Party } from "./hunt";
@@ -156,7 +157,7 @@ export function raidBack(
     state: {
       ...removeSortie(state, raid),
       troops,
-      boosts: state.boosts + boosts,
+      boostMs: state.boostMs + boosts * BOOST_MS,
       beatenRivals: newFoe
         ? [...state.beatenRivals, foeMark(state, raid)].sort()
         : state.beatenRivals,

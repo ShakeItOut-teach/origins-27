@@ -7,6 +7,7 @@ import {
   ALLIANCE_SHOP_IDS,
   ALLIANCE_TECH_IDS,
   BANNER_IDS,
+  BOOST_GOALS,
   BOOST_TARGETS,
   CANCEL_TARGETS,
   DRILL_IDS,
@@ -38,6 +39,12 @@ const quarryTarget = z.union([preyId, predatorId, eventId]).optional();
 export const TRAIN_COUNT_MAX = 1_000_000;
 
 export const DONATION_COUNT_MAX = 100;
+
+const BoostThroughSchema = z.strictObject({
+  goal: z.enum(BOOST_GOALS),
+  what: z.enum([...ORGANELLE_IDS, ...EVOLUTION_IDS]),
+  level: z.number().int().min(1).max(99),
+});
 
 /** Un ordre envoyé par le joueur. Le serveur valide toute entrée avec ce schéma. */
 export const OrderSchema = z.discriminatedUnion("type", [
@@ -170,8 +177,11 @@ export const OrderSchema = z.discriminatedUnion("type", [
   z.strictObject({ type: z.literal("undoStart"), target: z.enum(CANCEL_TARGETS) }),
   /** Ouvrir un coffre de récompense en attente, désigné par sa place dans la liste. */
   z.strictObject({ type: z.literal("openReward"), index: z.number().int().min(0).max(99) }),
-  /** Dépenser un accélérateur sur le chantier ou sur l'évolution en cours. */
-  z.strictObject({ type: z.literal("useBoost"), target: z.enum(BOOST_TARGETS) }),
+  z.strictObject({
+    type: z.literal("useBoost"),
+    target: z.enum(BOOST_TARGETS),
+    through: BoostThroughSchema.optional(),
+  }),
   /** Acheter dans la boutique d'alliance, avec ses crédits. */
   z.strictObject({ type: z.literal("buyAlliance"), item: z.enum(ALLIANCE_SHOP_IDS) }),
   /** Chasser un prédateur de l'océan, désigné par son secteur et son cycle : « p:colonne:ligne:cycle ». */

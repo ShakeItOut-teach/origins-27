@@ -1,4 +1,4 @@
-import { createPlayer, heroCellsNeeded, openHeroChests } from "@o27/core";
+import { createPlayer, heroCellsNeeded, openHeroChests, boostsKept } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { HEROES, HERO_IDS } from "@o27/data";
 import { describe, expect, it } from "vitest";
@@ -74,7 +74,7 @@ describe("les capsules montrent ce que le moteur a tiré (ADR 0139)", () => {
     expect(reveals.map((reveal) => [reveal.rank, reveal.boosts])).toEqual(
       opened.map((event) => [event.rank, event.boosts]),
     );
-    expect(summaryOf(reveals).boosts).toBe(step.state.boosts - player.boosts);
+    expect(summaryOf(reveals).boosts).toBe(boostsKept(step.state) - boostsKept(player));
     expect(summaryOf(reveals).boosts).toBeGreaterThan(0);
   });
 });

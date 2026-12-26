@@ -117,7 +117,10 @@ describe("les accélérateurs du robot (ADR 0200)", () => {
     construction: { organelle: "vacuole", toLevel: 2, helped: false, endsAt: minutes(count) },
   });
   const target = (...running: Partial<PlayerState>[]) =>
-    boostTarget(Object.assign({ ...at(8, 0), boosts: 3 }, ...running) as PlayerState, START);
+    boostTarget(
+      Object.assign({ ...at(8, 0), boostMs: 3 * 3_600_000 }, ...running) as PlayerState,
+      START,
+    );
 
   it("une longue recherche d'abord, puis un chantier, puis une recherche courte", () => {
     expect(target(research(21), construction(60))).toBe("research");
@@ -129,6 +132,6 @@ describe("les accélérateurs du robot (ADR 0200)", () => {
   it("rien en dessous de huit minutes, ni sans accélérateur, ni sans rien en cours", () => {
     expect(target(research(8), construction(8))).toBeNull();
     expect(target()).toBeNull();
-    expect(target(research(60), { boosts: 0 })).toBeNull();
+    expect(target(research(60), { boostMs: 0 })).toBeNull();
   });
 });

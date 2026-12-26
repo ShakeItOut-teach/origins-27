@@ -26,6 +26,7 @@ import { partySize } from "./hunt";
 import { defensePower, reinforcements } from "./rivals";
 import { trackReports } from "./reports";
 import { firstSortie } from "./sorties";
+import { BOOST_MS, boostsKept } from "./boost";
 
 const HOUR = 3_600_000;
 /** Une défense repoussée, détaillée : une cellule et la membrane contre une attaque de 1. */
@@ -117,12 +118,12 @@ describe("l'accélérateur", () => {
     const { slot, event } = leviathan();
     const at = event.startsAt + MINUTE;
     const state = player({ troops: partyOf({ toxic: 600 }) }, at, slot);
-    expect(state.boosts).toBe(0);
+    expect(boostsKept(state)).toBe(0);
     const sent = ok(state, { type: "huntLeviathan", event: event.id, party: state.troops }, at);
     const fought = ok(sent, { type: "strikeHunt" }, firstSortie(sent, "hunt")?.arrivesAt ?? 0);
     const back = advance(fought, firstSortie(fought, "hunt")?.returnsAt ?? 0);
     // Il attend dans le coffre du Léviathan : on l'a quand on ouvre le coffre.
-    expect(back.state.boosts).toBe(0);
+    expect(boostsKept(back.state)).toBe(0);
     expect(back.state.chests[0]).toMatchObject({
       kind: "leviathan",
       boosts: BALANCE.events.leviathan.boosts,
@@ -130,7 +131,7 @@ describe("l'accélérateur", () => {
     expect(deserializeState(serializeState(back.state))).toEqual(back.state);
     const opened = applyOrder(back.state, { type: "openReward", index: 0 }, back.state.now);
     if (!opened.ok) throw new Error("coffre refusé");
-    expect(opened.state.boosts).toBe(BALANCE.events.leviathan.boosts);
+    expect(boostsKept(opened.state)).toBe(BALANCE.events.leviathan.boosts);
     expect(opened.events).toContainEqual({
       type: "boostGained",
       at: back.state.now,
@@ -141,7 +142,7 @@ describe("l'accélérateur", () => {
   });
 
   it("retire une heure à l'évolution en cours, ou la termine s'il reste moins", () => {
-    const state = player({ boosts: 2 });
+    const state = player({ boostMs: 2 * BOOST_MS });
     expect(refusal(state, { type: "useBoost", target: "research" })).toBe("nothingToBoost");
     const started = ok(state, { type: "research", evolution: "venom" });
     const left = (started.research?.endsAt ?? 0) - started.now;
@@ -155,7 +156,7 @@ describe("l'accélérateur", () => {
       target: "research",
       savedMs: saved,
     });
-    expect(step.state.boosts).toBe(1);
+    expect(step.state.boostMs).toBe(2 * BOOST_MS - saved);
     if (left <= boostMs) {
       // Il restait moins d'une heure : l'évolution est exprimée sur-le-champ.
       expect(step.state.research).toBeNull();
@@ -165,21 +166,22 @@ describe("l'accélérateur", () => {
     }
   });
 
-  it("termine un chantier, se dépense un par un, et ne s'invente pas", () => {
-    const state = player({ boosts: 1 });
+  it("termine un chantier, ne retire que le temps gagné, et ne s'invente pas", () => {
+    const state = player({ boostMs: BOOST_MS });
     expect(refusal(state, { type: "useBoost", target: "construction" })).toBe("nothingToBoost");
     const building = ok(state, { type: "upgrade", organelle: "nursery" });
     const done = ok(building, { type: "useBoost", target: "construction" });
     expect(done.construction).toBeNull();
     expect(done.organelles.nursery).toBe(building.organelles.nursery + 1);
-    expect(done.boosts).toBe(0);
-    // Plus d'accélérateur : le chantier suivant prend son temps.
+    const spent = (building.construction?.endsAt ?? 0) - building.now;
+    expect(done.boostMs).toBe(BOOST_MS - spent);
     const rich = { sugar: 5000 * MICRO, bricks: 5000 * MICRO, proteins: 0 };
-    const again = ok({ ...done, resources: rich }, { type: "upgrade", organelle: "ribosome" });
+    const empty = { ...done, resources: rich, boostMs: 0 };
+    const again = ok(empty, { type: "upgrade", organelle: "ribosome" });
     expect(again.construction).not.toBeNull();
     expect(refusal(again, { type: "useBoost", target: "construction" })).toBe("noBoost");
     // Avant les classements et le concours, l'accélérateur n'existe pas encore.
-    const early = { ...player({ boosts: 1 }, SEASON + 2 * DAY_MS), tier: 6 };
+    const early = { ...player({ boostMs: BOOST_MS }, SEASON + 2 * DAY_MS), tier: 6 };
     expect(refusal(early, { type: "useBoost", target: "construction" })).toBe("locked");
   });
 });
@@ -365,14 +367,14 @@ describe("le journal des rapports", () => {
   });
 
   it("une sauvegarde d'avant le journal repart avec un journal vide et aucun accélérateur", () => {
-    const state = player({ boosts: 3 });
+    const state = player({ boostMs: 3 * BOOST_MS });
     const saved = JSON.parse(serializeState(state)) as Record<string, unknown>;
-    const old = Object.fromEntries(
-      Object.entries(saved).filter(([key]) => key !== "reports" && key !== "boosts"),
-    );
+    const { reports, boostMs: kept, ...rest } = saved;
+    expect([reports, kept]).toEqual([[], 3 * BOOST_MS]);
+    const old = { ...rest, version: 44 };
     const back = deserializeState(JSON.stringify(old));
     expect(back.reports).toEqual([]);
-    expect(back.boosts).toBe(0);
+    expect(boostsKept(back)).toBe(0);
     expect(() =>
       deserializeState(JSON.stringify({ ...saved, reports: [{ kind: "rumeur" }] })),
     ).toThrow(TypeError);

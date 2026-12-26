@@ -1,5 +1,7 @@
 /** Textes français : les notes de mise à jour (ADR 0100, point 8). */
 export const frUpdates = {
+  "update.quickFinish":
+    "Vos accélérateurs finissent d’un coup un chantier ou une évolution\u00A0: touchez «\u00A0Finir\u00A0».",
   "update.friendsTab":
     "«\u00A0Ma partie\u00A0» a un onglet Amis\u00A0: partagez votre lien ou votre QR code. Chaque ami qu’il amène reçoit un coffre de héros, et vous en vaut un dès qu’il est bien lancé.",
   "update.spliceosomeArrives":

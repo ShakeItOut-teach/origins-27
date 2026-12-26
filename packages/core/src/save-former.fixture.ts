@@ -83,12 +83,17 @@ function withoutJunctions(former: string): string {
   return JSON.stringify(presence ? { ...kept, presence: refunded(presence, back) } : kept);
 }
 
-export function inVersion44(former: string): string {
-  return withoutJunctions(
-    former.replace(/("sharedUpkeep":\d+)\}/, '$1,"donations":0,"helping":0}'),
-  ).replace(/("junctions":\d+)\}/g, '$1,"spliceosome":0}');
+const HOUR = 3_600_000;
+
+export function inVersion45(former: string): string {
+  return withoutJunctions(former.replace(/("sharedUpkeep":\d+)\}/, '$1,"donations":0,"helping":0}'))
+    .replace(/("junctions":\d+)\}/g, '$1,"spliceosome":0}')
+    .replace(
+      /"boosts":(\d+),"drills"/,
+      (_, kept: string) => `"boostMs":${String(Number(kept) * HOUR)},"drills"`,
+    );
 }
 
 export function renumbered(former: string, version: number): string {
-  return inVersion44(former).replace(`"version":${String(version)}`, '"version":44');
+  return inVersion45(former).replace(`"version":${String(version)}`, '"version":45');
 }

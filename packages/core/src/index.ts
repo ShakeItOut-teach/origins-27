@@ -1,4 +1,4 @@
-export { createRng } from "./rng";
+export { createRng, type Rng } from "./rng";
 export {
   battleAdvice,
   partyDefense,
@@ -8,7 +8,6 @@ export {
   withoutFoeAt,
 } from "./battle";
 export type { BattleAdvice } from "./battle";
-export type { Rng } from "./rng";
 export { MICRO, DAY_MS } from "./types";
 export type {
   Alliance,
@@ -53,6 +52,7 @@ export type {
   Step,
 } from "./types";
 export { advance } from "./advance";
+export { BOOST_MS, boostChoices, boostsKept, type BoostChoice } from "./boost";
 export { undoWindow } from "./undo-window";
 export {
   CROWD_MAX_TAKEN,

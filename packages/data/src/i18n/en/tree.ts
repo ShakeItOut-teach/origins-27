@@ -9,8 +9,6 @@ export const enTree = {
   "tree.state.running": "Being expressed now",
   "tree.state.maxed": "Highest level reached",
   "tree.state.floor": "Floor reached: the next level adds nothing more",
-  "action.boostShort": "Speed up",
-  "tree.boost": "Speed up by {t} · {n} in stock",
   "tree.percent.up": "+{n}%",
   "tree.percent.down": "−{n}%",
   "tree.effect.now": "{stat}: {v}",

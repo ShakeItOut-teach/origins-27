@@ -15,7 +15,7 @@ import {
 } from "@o27/data";
 import type { CounterId, MutationId, ResourceId } from "@o27/data";
 import { readBattle, writeBattle } from "./save-battle";
-import { isCount, isRecord, readCounts } from "./save-guards";
+import { isCount, isRecord, readBoosts, readCounts } from "./save-guards";
 import { readSorties, writeSorties } from "./save-sorties";
 import { readPaths, writeIntels, writePaths, writeTroops } from "./save-paths";
 import { KNOWN_VERSIONS, readTraining, writeTraining } from "./save-births";
@@ -67,11 +67,11 @@ export function createPlayer(
 ): PlayerState {
   if (now < seasonStart) throw new RangeError("createPlayer : la saison n'a pas commencé");
   return {
-    version: 44,
+    version: 45,
     paths: noChoices(),
     alliance: null,
     daily: { day: 0, wins: 0, losses: 0 },
-    boosts: 0,
+    boostMs: 0,
     drills: fill(DRILL_IDS, 0),
     autoHarvest: false,
     buildQueue: [],
@@ -147,7 +147,7 @@ export function serializeState(state: PlayerState): string {
             ...(state.alliance.vote === undefined ? {} : { vote: state.alliance.vote }),
           },
     daily: { day: state.daily.day, wins: state.daily.wins, losses: state.daily.losses },
-    boosts: state.boosts,
+    boostMs: state.boostMs,
     drills: pick(DRILL_IDS, state.drills),
     autoHarvest: state.autoHarvest,
     buildQueue: state.buildQueue.map((entry) => ({
@@ -456,13 +456,12 @@ export function deserializeState(text: string, world?: WorldPlace): PlayerState 
   }
   const extras = readExtras(raw);
   return migratedOrganelles(version, {
-    version: 44,
+    version: 45,
     ...readPaths(raw),
     // Avant les alliances : aucune bannière (le moteur en donnera une le moment venu).
     alliance: version < 11 ? null : readAlliance(raw.alliance, version),
     daily: version < 11 ? { day: 0, wins: 0, losses: 0 } : readDaily(raw.daily),
-    // Avant les accélérateurs et le journal : aucun en réserve, rien de raconté.
-    boosts: isCount(raw.boosts) ? raw.boosts : 0,
+    boostMs: readBoosts(raw, version),
     // Avant la recherche militaire et la récolte automatique : rien d'acquis, rien d'enclenché.
     drills: raw.drills === undefined ? fill(DRILL_IDS, 0) : readCounts(DRILL_IDS, raw.drills),
     autoHarvest: raw.autoHarvest === true,

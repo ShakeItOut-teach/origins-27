@@ -5,6 +5,7 @@
  */
 import { BALANCE } from "@o27/data";
 import type { TutorialId } from "@o27/data";
+import { BOOST_MS } from "./boost";
 import { claimTutorial } from "./tutorials";
 import type { GameEvent, OrderErrorCode, PlayerState, RewardChest, Step } from "./types";
 
@@ -36,7 +37,7 @@ export function openReward(state: PlayerState, index: number, at: number, auto =
       ...state,
       chests: state.chests.filter((_, position) => position !== index),
       energy: state.energy + chest.energy,
-      boosts: state.boosts + chest.boosts,
+      boostMs: state.boostMs + chest.boosts * BOOST_MS,
       resources: {
         sugar: state.resources.sugar + chest.sugar,
         bricks: state.resources.bricks + chest.bricks,

@@ -49,9 +49,18 @@
 }
 
 .stock-boost {
-  display: grid;
-  gap: var(--space-1);
-  justify-items: start;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+}
+
+.stock-boost > .button {
+  min-width: 0;
+  padding-inline: var(--space-3);
+}
+
+.stock-boost > .sheet-note {
+  flex-basis: 100%;
 }
 
 .stock-list {

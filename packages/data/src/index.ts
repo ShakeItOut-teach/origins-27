@@ -85,6 +85,7 @@ export type {
   RaidingFriendRead,
 } from "./friends";
 export {
+  BOOST_GESTURES,
   GESTURE_KEEP_DAYS,
   GESTURE_MAX,
   GESTURES,
@@ -95,6 +96,7 @@ export {
   SPLICING_GESTURES,
 } from "./gestures";
 export type {
+  BoostGesture,
   DonationGesture,
   Gesture,
   Gestures,

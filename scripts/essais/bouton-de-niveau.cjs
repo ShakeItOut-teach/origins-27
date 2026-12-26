@@ -41,7 +41,7 @@ const stateOf = ({ levels = {}, amounts = RICH, change = "", day = 19 }) => `${S
   state.mutations = ["swiftCilia", "thickWall"];
   state.construction = null;
   state.buildQueue = [];
-  state.boosts = 0;
+  state.boostMs = 0;
   Object.assign(state.organelles, ${JSON.stringify({ ...LEVELS, ...levels })});
   for (const troop of Object.keys(state.troops)) state.troops[troop] = 0;
   Object.assign(state.troops, { hunter: 40, rotifer: 36, eurypterid: 22 });
@@ -75,7 +75,7 @@ const SCENES = [
   {
     name: "en-chantier",
     ids: ["mitochondrion", "nursery", "reticulum", "plasmid"],
-    of: (id) => ({ change: `${building(id, LEVELS[id] + 1)} state.boosts = 2;` }),
+    of: (id) => ({ change: `${building(id, LEVELS[id] + 1)} state.boostMs = 7_200_000;` }),
   },
   {
     name: "mettre-en-file",

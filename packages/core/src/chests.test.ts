@@ -14,6 +14,7 @@ import {
 } from "./index";
 import type { PlayerState, RewardChest } from "./index";
 import { earnChest } from "./chests";
+import { boostsKept } from "./boost";
 
 const HOUR = 3_600_000;
 const SEASON = 1_800_000_000_000;
@@ -76,7 +77,7 @@ describe("les coffres de récompense", () => {
     expect(step.state.resources.sugar).toBe(state.resources.sugar + 80 * MICRO);
     expect(step.state.resources.proteins).toBe(state.resources.proteins + 400 * MICRO);
     expect(step.state.energy).toBe(state.energy + 5);
-    expect(step.state.boosts).toBe(1);
+    expect(boostsKept(step.state)).toBe(1);
     expect(step.events).toContainEqual({
       type: "rewardOpened",
       at: NOW,

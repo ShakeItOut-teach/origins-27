@@ -2,7 +2,7 @@ import { onLand } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { BALANCE } from "@o27/data";
 import type { Order, TextKey } from "@o27/data";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { CSSProperties, RefObject } from "react";
 import { useChestBoosts } from "../game/chestBoosts";
 import type { ChestEvents } from "../game/chestBoosts";
@@ -23,6 +23,7 @@ import type { StockFresh, StockItems, StockSeen } from "../game/stock";
 import { formatAway, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { SheetFrame } from "./SheetFrame";
+import { StockBoost } from "./StockBoost";
 import { WaitBadge } from "./WaitBadge";
 import "./Stock.css";
 
@@ -190,7 +191,6 @@ function StockSheet(props: {
   const { state, lang, items, fresh, onOrder } = props;
   const t = (key: TextKey): string => translate(lang, key);
   const dot = <span className="stock-dot" role="img" aria-label={t("stock.new")} />;
-  const why = useId();
   return (
     <SheetFrame
       title={t("stock.title")}
@@ -242,59 +242,10 @@ function StockSheet(props: {
             {fresh.boosts > 0 && dot}
           </h3>
           <p>{t("boost.text").replace("{t}", formatAway(BALANCE.boost.minutes * 60_000, lang))}</p>
-          <BoostButton
-            testId="stock-boost-construction"
-            label={t("action.boostConstruction")}
-            idle={state.construction === null ? t("stock.constructionIdle") : null}
-            noteId={`${why}-construction`}
-            onUse={() => {
-              onOrder({ type: "useBoost", target: "construction" });
-            }}
-          />
-          <BoostButton
-            testId="stock-boost-research"
-            label={t("action.boostResearch")}
-            idle={state.research === null ? t("stock.researchIdle") : null}
-            noteId={`${why}-research`}
-            onUse={() => {
-              onOrder({ type: "useBoost", target: "research" });
-            }}
-          />
+          <StockBoost {...{ state, lang, onOrder }} target="construction" />
+          <StockBoost {...{ state, lang, onOrder }} target="research" />
         </section>
       )}
     </SheetFrame>
-  );
-}
-
-/**
- * Un bouton d’accélérateur, discret : la fiche n’a qu’un bouton principal, « Ouvrir le coffre »
- * (charte, section 6). Sans chantier ou sans évolution en cours, il est éteint et dit à
- * côté ce qui manque et où le trouver (règle F-03).
- */
-function BoostButton(props: {
-  readonly testId: string;
-  readonly label: string;
-  readonly idle: string | null;
-  readonly noteId: string;
-  readonly onUse: () => void;
-}) {
-  return (
-    <div className="stock-boost">
-      <button
-        type="button"
-        className="button button-small button-quiet"
-        data-testid={props.testId}
-        disabled={props.idle !== null}
-        aria-describedby={props.idle === null ? undefined : props.noteId}
-        onClick={props.onUse}
-      >
-        {props.label}
-      </button>
-      {props.idle !== null && (
-        <p className="sheet-note" id={props.noteId}>
-          {props.idle}
-        </p>
-      )}
-    </div>
   );
 }

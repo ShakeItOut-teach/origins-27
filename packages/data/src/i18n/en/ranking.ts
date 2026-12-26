@@ -50,6 +50,9 @@ export const enRanking = {
   "quest.challengeRaids": "Win {n} attacks against rivals",
 
   "action.boost": "Speed up by {t}",
+  "action.finish": "Finish",
+  "action.finishConstruction": "Finish the worksite",
+  "action.finishResearch": "Finish the evolution",
   "boost.text": "{t} less on a worksite or an evolution.",
   "label.chests": "Chests to open",
   "stock.title": "Stock",

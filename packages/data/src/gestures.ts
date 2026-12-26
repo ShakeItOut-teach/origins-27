@@ -286,6 +286,8 @@ export const SPLICING_GESTURES = [
   "spliceFarCells",
 ] as const;
 export type SplicingGesture = (typeof SPLICING_GESTURES)[number];
+export const BOOST_GESTURES = ["boostHour", "boostFinish", "boostAll"] as const;
+export type BoostGesture = (typeof BOOST_GESTURES)[number];
 export const SPLICED_CELLS_MAX = 1000;
 /**
  * Au plus, pour un geste, entre deux visites : un compte plus grand serait abîmé ou inventé.

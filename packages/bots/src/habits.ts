@@ -89,7 +89,7 @@ const LONG_RESEARCH_MS = 20 * 60_000;
 const WORTH_BOOSTING_MS = 8 * 60_000;
 
 export function boostTarget(state: PlayerState, now: number): BoostTarget | null {
-  if (state.boosts <= 0) return null;
+  if (state.boostMs <= 0) return null;
   const research = (state.research?.endsAt ?? now) - now;
   const construction = (state.construction?.endsAt ?? now) - now;
   if (research > LONG_RESEARCH_MS) return "research";

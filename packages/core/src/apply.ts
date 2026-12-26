@@ -162,7 +162,7 @@ function execute(state: PlayerState, order: CellOrder, context?: VersusContext):
     case "huntLeviathan":
       return huntLeviathan(state, order.event, order.party);
     case "useBoost":
-      return useBoost(state, order.target);
+      return useBoost(state, order);
     case "leaveWater":
       return leaveWater(state);
     case "drill":

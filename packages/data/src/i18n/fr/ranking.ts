@@ -49,6 +49,9 @@ export const frRanking = {
   "quest.challengeRaids": "Gagnez {n} attaques contre des rivaux",
 
   "action.boost": "Accélérer de {t}",
+  "action.finish": "Finir",
+  "action.finishConstruction": "Finir le chantier",
+  "action.finishResearch": "Finir l’évolution",
   "boost.text": "{t} de moins sur un chantier ou sur une évolution.",
   "label.chests": "Coffres à ouvrir",
   "stock.title": "Stock",

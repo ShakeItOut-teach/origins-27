@@ -22,6 +22,7 @@ import {
 import type { HumanCard, PlayerState, Raid } from "./index";
 import { firstSortie } from "./sorties";
 import { pair, send } from "./versus.fixture";
+import { boostsKept } from "./boost";
 
 const SEASON = 1_800_000_000_000;
 const NOW = SEASON + 9 * DAY_MS;
@@ -165,11 +166,11 @@ describe("l'accélération du premier pillage, contre le joueur qui a pris la pl
   it("un ennemi battu avant l'arrivée du joueur ne le compte pas comme battu, même si la partie a été enregistrée depuis", () => {
     const saved = deserializeState(serializeState({ ...a, beatenRivals: [id] }));
     const first = duelWon(arrived(saved, a.now - HOUR));
-    expect(first.boosts).toBe(a.boosts + boosts);
+    expect(boostsKept(first)).toBe(boostsKept(a) + boosts);
     const reread = deserializeState(serializeState(first));
     expect(reread.beatenRivals).toEqual(first.beatenRivals);
     const second = duelWon(arrived(rested(reread), a.now - HOUR));
-    expect(second.boosts).toBe(first.boosts);
+    expect(boostsKept(second)).toBe(boostsKept(first));
     expect(second.beatenRivals).toEqual(first.beatenRivals);
   });
 
@@ -183,7 +184,7 @@ describe("l'accélération du premier pillage, contre le joueur qui a pris la pl
     const back = sorties[0]?.returnsAt ?? 0;
     const home = advance(arrived({ ...sent.state, sorties }, back - 1), back).state;
     expect(home.beatenRivals).toEqual([id]);
-    expect(home.boosts).toBe(a.boosts + boosts);
-    expect(duelWon(rested(home)).boosts).toBe(home.boosts + boosts);
+    expect(boostsKept(home)).toBe(boostsKept(a) + boosts);
+    expect(boostsKept(duelWon(rested(home)))).toBe(boostsKept(home) + boosts);
   });
 });

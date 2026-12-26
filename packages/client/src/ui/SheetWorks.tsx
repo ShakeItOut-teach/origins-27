@@ -1,7 +1,7 @@
 import type { PlayerState } from "@o27/core";
 import type { Order, OrganelleId } from "@o27/data";
 import type { Lang } from "../game/text";
-import { BuildingNote } from "./BuildingNote";
+import { BoostTools } from "./BoostTools";
 import { SheetQueued } from "./SheetQueued";
 
 interface Props {
@@ -14,7 +14,9 @@ interface Props {
 export function SheetWorks({ state, id, lang, onOrder }: Props) {
   return (
     <>
-      {state.construction?.organelle === id && <BuildingNote {...{ state, lang, onOrder }} />}
+      {state.construction?.organelle === id && (
+        <BoostTools {...{ state, lang, onOrder }} target="construction" />
+      )}
       <SheetQueued {...{ state, id, lang }} />
     </>
   );

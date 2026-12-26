@@ -12,6 +12,7 @@ import {
   serializeState,
 } from "./index";
 import type { GameEvent, PlayerState, Step } from "./index";
+import { BOOST_MS } from "./boost";
 import { fingerprint } from "./fingerprint.fixture";
 import { withSingleSorties } from "./save-former.fixture";
 
@@ -205,7 +206,7 @@ function asVersion11(state: PlayerState): string {
   delete parsed.heroes;
   const { version, place, move, undo, ...rest } = parsed;
   const organelles = rest.organelles;
-  if (version !== 44) throw new Error("une autre version");
+  if (version !== 45) throw new Error("une autre version");
   if (typeof organelles !== "object" || organelles === null) throw new Error("sans organites");
   const { plasmid, reticulum, symbiosome, junctions, spliceosome, ...older } = organelles as Record<
     string,
@@ -229,10 +230,10 @@ function asVersion11(state: PlayerState): string {
     throw new Error("une minute pour annuler mal écrite");
   }
   // Les organites gardent leur place dans la sauvegarde : l’empreinte dépend de l’ordre des clés.
-  const kept = Object.entries(rest).map(([key, entry]) => [
-    key,
-    key === "organelles" ? older : key === "evolutions" ? evolutions : entry,
-  ]);
+  const kept = Object.entries(rest).map(([key, entry]) => {
+    if (key === "boostMs") return ["boosts", Number(entry) / BOOST_MS];
+    return [key, key === "organelles" ? older : key === "evolutions" ? evolutions : entry];
+  });
   return withoutFoeAt({ version: 11, ...Object.fromEntries(kept) });
 }
 

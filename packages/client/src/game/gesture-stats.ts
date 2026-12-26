@@ -4,6 +4,7 @@
  * les autres gestes. Que des totaux, sans joueur.
  */
 import {
+  BOOST_GESTURES,
   DONATION_GESTURES,
   FAQ_IDS,
   FRIEND_ARRIVAL_GESTURES,
@@ -18,6 +19,7 @@ import {
   TUTORIAL_TIMING_GESTURES,
 } from "@o27/data";
 import type {
+  BoostGesture,
   DonationGesture,
   FriendArrivalGesture,
   FriendChestGesture,
@@ -55,6 +57,7 @@ type NamedGesture =
   | SortieGesture
   | DonationGesture
   | SplicingGesture
+  | BoostGesture
   | FriendArrivalGesture
   | FriendChestGesture
   | FriendLinkGesture
@@ -66,6 +69,7 @@ const OTHERS: ReadonlySet<string> = new Set([
   ...SORTIE_GESTURES,
   ...DONATION_GESTURES,
   ...SPLICING_GESTURES,
+  ...BOOST_GESTURES,
   ...Object.values(FRIEND_ARRIVAL_GESTURES),
   ...FRIEND_CHEST_GESTURES,
   ...FRIEND_LINK_GESTURES,
