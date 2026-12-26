@@ -1,5 +1,5 @@
 import { LEXICON, en, enScience, fr, frScience } from "@o27/data";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { MICRO } from "@o27/core";
 import {
   countOf,
@@ -12,6 +12,7 @@ import {
   formatOrdinal,
   formatShort,
   formatSigned,
+  formatTenths,
   isScience,
   saveScience,
   savedScience,
@@ -22,6 +23,19 @@ import {
 describe("un texte à trous nommés", () => {
   it("remplit les trous nommés, même répétés", () => {
     expect(fillText("{n}/{m} · {n}", { n: 2, m: 10 })).toBe("2/10 · 2");
+  });
+});
+
+describe("un dixième de pour cent", () => {
+  it("le dixième garde son formateur d'un appel à l'autre", () => {
+    const local = vi.spyOn(Number.prototype, "toLocaleString");
+    const made = vi.spyOn(Intl, "NumberFormat");
+    const texts = [formatTenths(1080, "fr"), formatTenths(1000, "en"), formatTenths(-1225, "fr")];
+    expect(local).not.toHaveBeenCalled();
+    expect(made).not.toHaveBeenCalled();
+    local.mockRestore();
+    made.mockRestore();
+    expect(texts).toEqual(["10,8", "10.0", "12,2"]);
   });
 });
 
