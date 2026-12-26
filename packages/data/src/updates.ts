@@ -109,10 +109,10 @@ export const UpdatesSchema = z
 export type Update = z.infer<typeof UpdatesSchema>[number];
 
 export const UPDATES: readonly Update[] = UpdatesSchema.parse([
-  { id: "spliceosomeArrives", date: "2026-12-27", shows: "rank2Troops", organelle: "spliceosome" },
-  { id: "alliedHelp", date: "2026-12-27", shows: "alliances" },
-  { id: "heroPurse", date: "2026-12-27", shows: "heroGrowth" },
-  { id: "heroStrip", date: "2026-12-27", shows: "hunt" },
+  { id: "spliceosomeArrives", date: "2026-12-26", shows: "rank2Troops", organelle: "spliceosome" },
+  { id: "alliedHelp", date: "2026-12-26", shows: "alliances" },
+  { id: "heroPurse", date: "2026-12-26", shows: "heroGrowth" },
+  { id: "heroStrip", date: "2026-12-26", shows: "hunt" },
   { id: "strongerSooner", date: "2026-12-26", shows: "rank2Troops", organelle: "reticulum" },
   { id: "bigTroop", date: "2026-12-26", shows: "troops", organelle: "nursery" },
   { id: "readyBirths", date: "2026-12-26", shows: "troops" },
