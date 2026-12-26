@@ -15,9 +15,22 @@ const DISPARU = { visiteur: id(81), compte: id(82) };
 const PERDU = { visiteur: id(83), ami: id(84), compte: id(85) };
 const NE = { visiteur: id(86), hote: id(87), compte: id(88) };
 const VENU = { visiteur: id(89), ancien: id(90), dernier: id(91), compte: id(92), venu: id(93) };
-const TOUS = [DOUBLE, CROISE, AMIS, DEPART, ...COFFRES, DISPARU, PERDU, NE, VENU].flatMap(
-  (comptes) => Object.values(comptes),
-);
+const PILLAGE = { pilleur: id(94), pille: id(95) };
+const FENETRE = { pilleur: id(96), pille: id(97) };
+const TOUS = [
+  DOUBLE,
+  CROISE,
+  AMIS,
+  DEPART,
+  ...COFFRES,
+  DISPARU,
+  PERDU,
+  NE,
+  VENU,
+  PILLAGE,
+  FENETRE,
+].flatMap((comptes) => Object.values(comptes));
+const BUTIN = '{"fought":true,"attackerWon":true,"loot":5}';
 const SAISON_AMIS = `(select s.id from public.saisons s where s.debut = '2000-03-01')`;
 
 function sql(texte) {
@@ -75,7 +88,8 @@ insert into auth.users (id, is_anonymous) values
   ('${NE.visiteur}', true), ('${NE.hote}', false), ('${NE.compte}', false),
   ('${VENU.visiteur}', true), ('${VENU.ancien}', false), ('${VENU.dernier}', false),
   ('${VENU.compte}', false), ('${VENU.venu}', true),
-  ${COFFRES.flatMap((comptes) => Object.values(comptes))
+  ${[...COFFRES, PILLAGE, FENETRE]
+    .flatMap((comptes) => Object.values(comptes))
     .map((un) => `('${un}', true)`)
     .join(", ")};
 insert into public.saisons (debut, graine) values ('2000-03-01', 9);
@@ -89,6 +103,17 @@ insert into public.amities (petit, grand) values
   ('${DOUBLE.compte}', '${CROISE.compte}'), ('${DEPART.reste}', '${DEPART.part}'),
   ('${PERDU.visiteur}', '${PERDU.ami}'), ('${VENU.visiteur}', '${VENU.ancien}');
 insert into public.amities (petit, grand) values ('${VENU.visiteur}', '${VENU.dernier}');
+insert into public.amities (petit, grand, cree_le) values
+  ('${PILLAGE.pilleur}', '${PILLAGE.pille}', '2000-03-01'),
+  ('${FENETRE.pilleur}', '${FENETRE.pille}', '2000-03-01');
+insert into public.attaques (saison, monde, attaquant, defenseur, place_attaquant,
+  place_defenseur, nom_attaquant, nom_defenseur, troupes, depart, arrivee, combat, etat, resultat)
+select ${SAISON_AMIS}, 1, '${PILLAGE.pilleur}', '${PILLAGE.pille}', 1, 2, 'a', 'b', '{}',
+  t.debut + n * 3600000, t.debut + n * 3600000 + 60000, t.debut + n * 3600000 + 60000,
+  case when n = 3 then 'en_route' else 'resolue' end,
+  case when n < 3 then '${BUTIN}'::jsonb end
+from generate_series(1, 3) n,
+  (select extract(epoch from timestamptz '2000-03-02 00:00+00')::bigint * 1000 as debut) t;
 do $$
 declare
   la_saison bigint;
@@ -173,6 +198,15 @@ const finir = (joueur, petit, grand) => `
 const prendre = (joueur, ordre) => `
   select public.enregistrer_coffres_ami('${joueur}', ${SAISON_AMIS}, 1,
     '{"tier":4,"prise":"${ordre}"}', '${id(ordre)}', '{"ok":true}', 3);`;
+
+const regler = ({ pilleur }) => `
+  select public.regler_attaque((select a.id from public.attaques a
+    where a.attaquant = '${pilleur}' and a.etat = 'en_route'), '[]', '${BUTIN}', null,
+    604800000, 3, 30);`;
+
+const fermer = ({ pille }) => `
+  select public.voir_avertissement_ami('${pille}', (select a.numero from public.amities a
+    where a.grand = '${pille}'), ${SAISON_AMIS});`;
 
 const compter = (joueur) => `
   select r ->> 'amis' from public.compter_amis(${SAISON_AMIS}, '${joueur}', 4, 30, 1, 10, 10) r;`;
@@ -339,6 +373,27 @@ const ESSAIS = {
     );
     attendu(essai, rendus.join(", "), "1, t");
     attendu(essai, await coffres(MELE.hote), "1|4|3|2|73");
+  },
+  "l'ami pillé supprime son compte pendant le troisième pillage : ni blocage croisé, ni triche":
+    async (essai) => {
+      const rendus = await supprimerPendant(PILLAGE.pille, regler(PILLAGE));
+      attendu(essai, rendus.join(", "), ", f");
+      const restes = await sql(`
+        select (select count(*) from public.signalements_comptes c
+            where c.joueur = '${PILLAGE.pilleur}'),
+          (select count(*) from public.sanctions s where s.joueur = '${PILLAGE.pilleur}');`);
+      attendu(essai, restes, "0|0");
+    },
+  "l'ami pillé ferme sa fenêtre dans deux onglets : une seule heure notée": async (essai) => {
+    const rendus = await ensemble(
+      `begin; ${fermer(FENETRE)} ${SIGNAL} ${AUTRE_ATTEND} commit;`,
+      `${AUTRE_TIENT} ${fermer(FENETRE)}`,
+    );
+    attendu(essai, rendus.join(", "), "t, f");
+    const restes = await sql(`
+      select a.petit_vu_le is null, a.grand_vu_le is not null from public.amities a
+      where a.grand = '${FENETRE.pille}';`);
+    attendu(essai, restes, "t|t");
   },
 };
 

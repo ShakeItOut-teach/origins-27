@@ -7503,6 +7503,732 @@ end;
 $$;
 reset role;
 
+insert into public.saisons (debut, graine) values
+  ('2003-05-01 00:00+00', 31), ('2003-06-01 00:00+00', 32);
+
+create function pg_temp.tr (n integer) returns uuid
+language sql
+as $$ select ('00000000-0000-4000-8000-0000ca5e0' || lpad(n::text, 3, '0'))::uuid $$;
+
+create function pg_temp.saison_t () returns bigint
+language sql
+as $$ select s.id from public.saisons s where s.debut = '2003-06-01 00:00+00' $$;
+
+create function pg_temp.jour_t (n numeric) returns timestamptz
+language sql
+as $$ select timestamptz '2003-06-01 00:00+00' + make_interval(secs => n * 86400) $$;
+
+create function pg_temp.ms_t (n numeric) returns bigint
+language sql
+as $$ select round(extract(epoch from pg_temp.jour_t(n)) * 1000)::bigint $$;
+
+create function pg_temp.egal (p_quoi text, p_lu text, p_attendu text) returns void
+language plpgsql
+as $$
+begin
+  if p_lu is distinct from p_attendu then
+    raise exception 'ECHEC : % : lu « % », attendu « % »', p_quoi, p_lu, p_attendu;
+  end if;
+end;
+$$;
+
+create function pg_temp.lancer (
+  p_de integer,
+  p_vers integer,
+  p_jour numeric,
+  p_heures numeric default 1,
+  p_saison bigint default null
+) returns uuid
+language sql
+as $$
+  insert into public.attaques (saison, monde, attaquant, defenseur, place_attaquant,
+    place_defenseur, nom_attaquant, nom_defenseur, troupes, depart, arrivee, combat)
+  values (coalesce(p_saison, pg_temp.saison_t()), 91, pg_temp.tr(p_de), pg_temp.tr(p_vers), p_de,
+    p_vers, 'a', 'b', '{}', pg_temp.ms_t(p_jour), pg_temp.ms_t(p_jour + p_heures / 24),
+    pg_temp.ms_t(p_jour + p_heures / 24))
+  returning id
+$$;
+
+create function pg_temp.piller (
+  p_de integer,
+  p_vers integer,
+  p_jour numeric,
+  p_heures numeric default 1,
+  p_gagne boolean default true,
+  p_saison bigint default null
+) returns uuid
+language plpgsql
+as $$
+declare
+  v_attaque uuid := pg_temp.lancer(p_de, p_vers, p_jour, p_heures, p_saison);
+begin
+  if not public.regler_attaque(v_attaque, '[]',
+    jsonb_build_object('fought', true, 'attackerWon', p_gagne,
+      'loot', case when p_gagne then 5 else 0 end),
+    null, 7 * 86400000, 3, 30) then
+    raise exception 'ECHEC : un pillage ne se règle pas';
+  end if;
+  update public.attaques set regle_le = pg_temp.jour_t(p_jour + p_heures / 24)
+  where id = v_attaque;
+  update public.signalements_triche set decide_le = pg_temp.jour_t(p_jour + p_heures / 24)
+  where saison = pg_temp.saison_t() and decide_le = now();
+  return v_attaque;
+end;
+$$;
+
+create function pg_temp.lier (a integer, b integer, p_du numeric, p_au numeric default null)
+returns bigint
+language sql
+as $$
+  insert into public.amities (petit, grand, cree_le, finie_le)
+  values (pg_temp.tr(least(a, b)), pg_temp.tr(greatest(a, b)), pg_temp.jour_t(p_du),
+    pg_temp.jour_t(p_au))
+  returning numero
+$$;
+
+create function pg_temp.delier (p_numero bigint, p_jour numeric) returns void
+language sql
+as $$ update public.amities set finie_le = pg_temp.jour_t(p_jour) where numero = p_numero $$;
+
+create function pg_temp.fermer (n integer, p_numero bigint, p_jour numeric) returns void
+language plpgsql
+as $$
+begin
+  if not public.voir_avertissement_ami(pg_temp.tr(n), p_numero, pg_temp.saison_t()) then
+    raise exception 'ECHEC : la fenêtre de l''ami pillé % ne se ferme pas', n;
+  end if;
+  update public.amities a
+  set petit_vu_le = case when a.petit_vu_le = now() then pg_temp.jour_t(p_jour) else a.petit_vu_le end,
+    grand_vu_le = case when a.grand_vu_le = now() then pg_temp.jour_t(p_jour) else a.grand_vu_le end
+  where a.numero = p_numero;
+end;
+$$;
+
+create function pg_temp.verdicts (p_de integer, p_vers integer, p_sorte text default 'amis_pillages')
+returns text
+language sql
+as $$
+  select coalesce(string_agg(
+    concat_ws(' ', s.etat, c.verdict, d.verdict, d.pillages), ',' order by s.id), 'rien')
+  from public.signalements_triche s
+  join public.signalements_comptes c on c.signalement = s.id
+  join public.signalements_comptes d on d.signalement = s.id
+  where s.saison = pg_temp.saison_t()
+    and s.sorte = p_sorte
+    and c.joueur = pg_temp.tr(p_de) and c.role = 'profite'
+    and d.joueur = pg_temp.tr(p_vers) and d.role = 'pille'
+$$;
+
+create function pg_temp.peines (n integer) returns text
+language sql
+as $$
+  select coalesce(string_agg(concat_ws(' ', s.sorte, s.role, s.par), ',' order by s.id), 'aucune')
+  from public.sanctions s
+  where s.joueur = pg_temp.tr(n) and s.saison = pg_temp.saison_t()
+$$;
+
+create function pg_temp.prevenu (n integer, p_jour numeric) returns text
+language sql
+as $$
+  select coalesce(
+    (v.lu -> 'pilleur')::text || ' ' || (
+      select coalesce(jsonb_agg(e -> 'place'), '[]'::jsonb)
+      from jsonb_array_elements(v.lu -> 'pille') e
+    )::text, 'personne')
+  from (
+    select public.avertissements_ami(pg_temp.tr(n), pg_temp.saison_t(), pg_temp.ms_t(p_jour),
+      7 * 86400000, 3, 30) as lu
+  ) v
+$$;
+
+create function pg_temp.meme_adresse (n integer, p_marque text) returns void
+language sql
+as $$
+  insert into public.marques_adresse (joueur, jour, marque)
+  values (pg_temp.tr(n), date '2003-06-01', repeat(p_marque, 64))
+$$;
+
+create function pg_temp.signalement_de (n integer) returns bigint
+language sql
+as $$
+  select c.signalement
+  from public.signalements_comptes c
+  join public.signalements_triche t on t.id = c.signalement
+  where c.joueur = pg_temp.tr(n) and t.saison = pg_temp.saison_t() and t.sorte = 'amis_pillages'
+$$;
+
+insert into auth.users (id, is_anonymous) select pg_temp.tr(n), n = 81 from generate_series(1, 99) n;
+insert into public.places (joueur, saison, monde, place)
+select pg_temp.tr(n), pg_temp.saison_t(), 91, n from generate_series(1, 80) n;
+insert into public.vitrines (saison, monde, place, joueur, carte)
+values (pg_temp.saison_t(), 91, 1, pg_temp.tr(1), '{"name":"Vorticella","tier":6}');
+insert into public.gardiens (joueur) values (pg_temp.tr(99));
+
+do $$
+declare
+  a constant text := 'avertissement tricheur jeu';
+  p constant text := 'avertissement_pille nourrissiere jeu';
+  lien bigint;
+  v_attaque uuid;
+  lu jsonb;
+begin
+  lien := pg_temp.lier(1, 2, 1);
+  perform pg_temp.piller(1, 2, 2);
+  perform pg_temp.egal('un pillage : qui pille n''est pas prévenu', pg_temp.prevenu(1, 2.1), 'personne');
+  perform pg_temp.egal('un pillage : l''ami pillé non plus', pg_temp.prevenu(2, 2.1), 'personne');
+  perform pg_temp.piller(1, 2, 2.5);
+  perform pg_temp.egal('deux pillages : pas de signalement', pg_temp.verdicts(1, 2), 'rien');
+  perform pg_temp.egal('deux pillages, trois jours plus tard : qui pille est prévenu',
+    pg_temp.prevenu(1, 5.9), '[2] []');
+  perform pg_temp.egal('deux pillages : l''ami pillé est prévenu', pg_temp.prevenu(2, 5.9), '[] [1]');
+  perform pg_temp.egal('un pillage sorti de la fenêtre : plus personne n''est prévenu',
+    pg_temp.prevenu(1, 9.1), 'personne');
+  lu := public.avertissements_ami(pg_temp.tr(2), pg_temp.saison_t(), pg_temp.ms_t(5.9),
+    7 * 86400000, 3, 30) -> 'pille';
+  if lu is distinct from jsonb_build_array(
+    jsonb_build_object('numero', lien, 'nom', 'Vorticella', 'place', 1)) then
+    raise exception 'ECHEC : l''ami pillé lit autre chose que le numéro, le nom et la place : %', lu;
+  end if;
+
+  v_attaque := pg_temp.piller(1, 2, 6);
+  perform pg_temp.egal('trois pillages, fenêtre jamais fermée : l''ami pillé n''est pas jugé',
+    pg_temp.verdicts(1, 2), 'juge tricheur pas_concerne 3');
+  perform pg_temp.egal('trois pillages : qui pille est averti', pg_temp.peines(1), a);
+  perform pg_temp.egal('trois pillages : l''ami pillé, pas prévenu, n''a rien', pg_temp.peines(2), 'aucune');
+  if public.regler_attaque(v_attaque, '[]', '{"fought":true,"attackerWon":true,"loot":5}', null,
+    7 * 86400000, 3, 30) then
+    raise exception 'ECHEC : le même combat se règle deux fois';
+  end if;
+  perform pg_temp.egal('rejouer le combat ne change rien', pg_temp.verdicts(1, 2),
+    'juge tricheur pas_concerne 3');
+  perform pg_temp.egal('qui pille n''est prévenu qu''avant son signalement', pg_temp.prevenu(1, 6.2), 'personne');
+  perform pg_temp.egal('l''ami pillé pas encore prévenu l''est toujours', pg_temp.prevenu(2, 6.2), '[] [1]');
+
+  if public.voir_avertissement_ami(pg_temp.tr(3), lien, pg_temp.saison_t())
+    or public.voir_avertissement_ami(pg_temp.tr(2), lien + 100000, pg_temp.saison_t()) then
+    raise exception 'ECHEC : la fenêtre d''un autre, ou inconnue, se ferme';
+  end if;
+  perform pg_temp.fermer(2, lien, 6.5);
+  perform pg_temp.egal('fenêtre fermée : elle ne revient pas', pg_temp.prevenu(2, 6.6), 'personne');
+  if public.voir_avertissement_ami(pg_temp.tr(2), lien, pg_temp.saison_t()) then
+    raise exception 'ECHEC : fermer la fenêtre deux fois change quelque chose';
+  end if;
+  if not exists (select 1 from public.amities f
+    where f.numero = lien and f.petit_vu_le is null and f.grand_vu_le = pg_temp.jour_t(6.5)) then
+    raise exception 'ECHEC : l''heure de la fenêtre n''est pas celle de l''ami pillé, ou elle a bougé';
+  end if;
+
+  perform pg_temp.piller(1, 2, 6.9);
+  perform pg_temp.egal('prévenu, puis un quatrième pillage : l''ami pillé est jugé',
+    pg_temp.verdicts(1, 2), 'juge tricheur nourrissiere 4');
+  perform pg_temp.egal('l''ami pillé est averti', pg_temp.peines(2), p);
+  perform pg_temp.egal('qui pille n''a pas de deuxième sanction', pg_temp.peines(1), a);
+  perform pg_temp.piller(1, 2, 7.5);
+  perform pg_temp.egal('un pillage de plus : rien de plus pour qui pille', pg_temp.peines(1), a);
+  perform pg_temp.egal('un pillage de plus : rien de plus pour l''ami pillé', pg_temp.peines(2), p);
+  lu := public.sanction_a_voir(pg_temp.tr(2), pg_temp.saison_t());
+  perform pg_temp.egal('l''ami pillé voit sa sanction à lui', lu ->> 'sorte', 'avertissement_pille');
+
+  lien := pg_temp.lier(4, 2, 1);
+  perform pg_temp.piller(4, 2, 8);
+  perform pg_temp.piller(4, 2, 8.2);
+  perform pg_temp.fermer(2, lien, 8.3);
+  perform pg_temp.piller(4, 2, 8.4);
+  perform pg_temp.egal('pillé par un autre ami : jugé encore', pg_temp.verdicts(4, 2),
+    'juge tricheur nourrissiere 3');
+  perform pg_temp.egal('déjà averti comme pillé, jugé encore : rien de plus', pg_temp.peines(2), p);
+
+  perform pg_temp.lier(2, 3, 1);
+  perform pg_temp.piller(2, 3, 9);
+  perform pg_temp.piller(2, 3, 9.1);
+  perform pg_temp.piller(2, 3, 9.2);
+  perform pg_temp.egal('averti comme pillé, puis pilleur : il reçoit l''avertissement du pilleur',
+    pg_temp.peines(2), p || ',' || a);
+end;
+$$;
+
+do $$
+declare
+  lien bigint;
+begin
+  lien := pg_temp.lier(5, 6, 1);
+  perform pg_temp.piller(5, 6, 2);
+  perform pg_temp.piller(5, 6, 3);
+  perform pg_temp.fermer(6, lien, 3.5);
+  perform pg_temp.piller(5, 6, 4);
+  perform pg_temp.egal('prévenu avant le troisième : les deux amis sont jugés',
+    pg_temp.verdicts(5, 6), 'juge tricheur nourrissiere 3');
+  perform pg_temp.egal('qui pille est averti', pg_temp.peines(5), 'avertissement tricheur jeu');
+  perform pg_temp.egal('l''ami pillé est averti', pg_temp.peines(6),
+    'avertissement_pille nourrissiere jeu');
+
+  perform pg_temp.lier(7, 8, 1);
+  perform pg_temp.piller(7, 8, 2);
+  perform pg_temp.piller(7, 8, 3);
+  perform pg_temp.piller(8, 7, 3.2);
+  perform pg_temp.egal('une revanche gagnée : la fenêtre ne s''ouvre plus', pg_temp.prevenu(8, 3.5), 'personne');
+  perform pg_temp.egal('une revanche gagnée : qui pille n''est plus prévenu', pg_temp.prevenu(7, 3.5), 'personne');
+  perform pg_temp.piller(7, 8, 4);
+  perform pg_temp.egal('un retour dans la semaine : pas de signalement', pg_temp.verdicts(7, 8), 'rien');
+
+  lien := pg_temp.lier(9, 10, 1);
+  perform pg_temp.piller(9, 10, 2);
+  perform pg_temp.piller(9, 10, 3);
+  perform pg_temp.fermer(10, lien, 3.1);
+  perform pg_temp.piller(10, 9, 3.2, 1, false);
+  perform pg_temp.lancer(10, 9, 3.6, 20);
+  perform pg_temp.piller(9, 10, 4);
+  perform pg_temp.egal('prévenu, revanche perdue et une autre en route : jugé',
+    pg_temp.verdicts(9, 10), 'juge tricheur nourrissiere 3');
+
+  perform pg_temp.piller(11, 12, 1);
+  perform pg_temp.piller(11, 12, 1.5);
+  perform pg_temp.lancer(11, 12, 2.9, 6);
+  perform pg_temp.lier(11, 12, 3);
+  perform public.regler_attaque(t.id, '[]', '{"fought":true,"attackerWon":true,"loot":5}', null,
+    7 * 86400000, 3, 30)
+  from public.attaques t
+  where t.attaquant = pg_temp.tr(11) and t.etat = 'en_route';
+  perform pg_temp.egal('amitié acceptée pendant le trajet : rien', pg_temp.verdicts(11, 12), 'rien');
+  perform pg_temp.piller(11, 12, 3.5);
+  perform pg_temp.egal('trois pillages d''avant l''amitié, puis un pendant : rien',
+    pg_temp.verdicts(11, 12), 'rien');
+  perform pg_temp.egal('un seul pillage compté : personne n''est prévenu', pg_temp.prevenu(12, 3.6), 'personne');
+  perform pg_temp.piller(11, 12, 3.7);
+  perform pg_temp.egal('deux comptés : l''ami pillé est prévenu', pg_temp.prevenu(12, 3.8), '[] [11]');
+
+  perform pg_temp.lier(13, 14, 1, 5);
+  perform pg_temp.piller(13, 14, 6);
+  perform pg_temp.piller(13, 14, 7);
+  perform pg_temp.egal('amitié finie : qui pille reste prévenu sept jours', pg_temp.prevenu(13, 7.5), '[14] []');
+  perform pg_temp.egal('amitié finie : l''ami pillé n''a plus de fenêtre', pg_temp.prevenu(14, 7.5), 'personne');
+  perform pg_temp.egal('sept jours après la fin : plus personne n''est prévenu', pg_temp.prevenu(13, 12.01), 'personne');
+  perform pg_temp.piller(13, 14, 8);
+  perform pg_temp.egal('amitié finie puis trois pillages dans la semaine : qui pille est jugé, lui seul',
+    pg_temp.verdicts(13, 14), 'juge tricheur pas_concerne 3');
+
+  perform pg_temp.lier(15, 16, 1, 2);
+  perform pg_temp.piller(15, 16, 17);
+  perform pg_temp.piller(15, 16, 17.5);
+  perform pg_temp.piller(15, 16, 18);
+  perform pg_temp.egal('quinze jours après la fin : rien', pg_temp.verdicts(15, 16), 'rien');
+
+  lien := pg_temp.lier(18, 17, 1);
+  perform pg_temp.fermer(17, lien, 3);
+  perform pg_temp.piller(18, 17, 15);
+  perform pg_temp.piller(18, 17, 16);
+  perform pg_temp.piller(18, 17, 18);
+  perform pg_temp.egal('fenêtre fermée au jour 3, trois pillages du jour 15 au jour 18 : jugé',
+    pg_temp.verdicts(18, 17), 'juge tricheur nourrissiere 3');
+
+  lien := pg_temp.lier(19, 20, 1);
+  perform pg_temp.piller(19, 20, 2);
+  perform pg_temp.piller(19, 20, 3);
+  perform pg_temp.fermer(20, lien, 4.04);
+  perform pg_temp.piller(19, 20, 4, 2);
+  perform pg_temp.egal('attaque partie avant qu''il ferme la fenêtre : pas jugé',
+    pg_temp.verdicts(19, 20), 'juge tricheur pas_concerne 3');
+end;
+$$;
+
+do $$
+declare
+  lien bigint;
+  neuf bigint;
+begin
+  lien := pg_temp.lier(21, 22, 1);
+  perform pg_temp.piller(21, 22, 2);
+  perform pg_temp.piller(21, 22, 3);
+  perform pg_temp.fermer(22, lien, 3.5);
+  perform pg_temp.delier(lien, 4.04);
+  perform pg_temp.piller(21, 22, 4, 2);
+  perform pg_temp.egal('amitié finie pendant le trajet : lui pas jugé, l''autre jugé',
+    pg_temp.verdicts(21, 22), 'juge tricheur pas_concerne 3');
+  perform pg_temp.egal('amitié finie pendant le trajet : aucune sanction pour lui', pg_temp.peines(22), 'aucune');
+
+  lien := pg_temp.lier(23, 24, 1);
+  perform pg_temp.piller(23, 24, 2);
+  perform pg_temp.piller(23, 24, 3);
+  perform pg_temp.fermer(24, lien, 3.5);
+  perform pg_temp.delier(lien, 4.2);
+  perform pg_temp.piller(23, 24, 4, 2);
+  perform pg_temp.egal('amitié finie après l''heure du combat, avant son règlement : jugé',
+    pg_temp.verdicts(23, 24), 'juge tricheur nourrissiere 3');
+
+  lien := pg_temp.lier(25, 26, 1);
+  perform pg_temp.piller(25, 26, 2);
+  perform pg_temp.piller(25, 26, 3);
+  perform pg_temp.fermer(26, lien, 3.5);
+  perform pg_temp.delier(lien, 4);
+  neuf := pg_temp.lier(25, 26, 5);
+  perform pg_temp.piller(25, 26, 6);
+  perform pg_temp.egal('amitié reprise, ancienne fenêtre fermée : pas jugé',
+    pg_temp.verdicts(25, 26), 'juge tricheur pas_concerne 3');
+  perform pg_temp.egal('amitié reprise : une fenêtre neuve, une seule fois', pg_temp.prevenu(26, 6.2), '[] [25]');
+  perform pg_temp.fermer(26, neuf, 6.5);
+  perform pg_temp.piller(25, 26, 7);
+  perform pg_temp.egal('la fenêtre neuve fermée : jugé', pg_temp.verdicts(25, 26),
+    'juge tricheur nourrissiere 4');
+
+  lien := pg_temp.lier(27, 28, 1);
+  perform pg_temp.piller(27, 28, 2);
+  perform pg_temp.piller(27, 28, 3);
+  perform pg_temp.fermer(28, lien, 3.5);
+  perform pg_temp.delier(lien, 4);
+  perform pg_temp.lier(27, 28, 5);
+  perform pg_temp.piller(27, 28, 4.9, 6);
+  perform pg_temp.egal('attaque partie entre deux amitiés, combat pendant la seconde : pas jugé',
+    pg_temp.verdicts(27, 28), 'juge tricheur pas_concerne 3');
+
+  lien := pg_temp.lier(29, 30, -9);
+  update public.amities set grand_vu_le = pg_temp.jour_t(-1) where numero = lien;
+  perform pg_temp.piller(29, 30, 2);
+  perform pg_temp.piller(29, 30, 3);
+  perform pg_temp.egal('fenêtre fermée la saison d''avant : elle s''ouvre encore', pg_temp.prevenu(30, 3.5), '[] [29]');
+  perform pg_temp.piller(29, 30, 4);
+  perform pg_temp.egal('fenêtre fermée la saison d''avant : pas jugé', pg_temp.verdicts(29, 30),
+    'juge tricheur pas_concerne 3');
+  perform pg_temp.fermer(30, lien, 4.5);
+  perform pg_temp.piller(29, 30, 5);
+  perform pg_temp.egal('refermée cette saison : jugé', pg_temp.verdicts(29, 30),
+    'juge tricheur nourrissiere 4');
+
+  lien := pg_temp.lier(31, 32, 1);
+  perform pg_temp.piller(31, 32, 2);
+  perform pg_temp.piller(31, 32, 3);
+  perform pg_temp.egal('avant la fin de l''amitié : la fenêtre est là', pg_temp.prevenu(32, 3.5), '[] [31]');
+  perform pg_temp.delier(lien, 4);
+  perform pg_temp.egal('fenêtre pas fermée, puis amitié finie : elle ne s''ouvre plus', pg_temp.prevenu(32, 4.1), 'personne');
+  if public.voir_avertissement_ami(pg_temp.tr(32), lien, pg_temp.saison_t()) then
+    raise exception 'ECHEC : la fenêtre d''une amitié finie se ferme encore';
+  end if;
+end;
+$$;
+
+do $$
+declare
+  avant bigint;
+begin
+  select s.id into strict avant from public.saisons s where s.debut = '2003-05-01 00:00+00';
+  perform pg_temp.lier(33, 34, -9);
+  perform pg_temp.meme_adresse(35, '3');
+  perform pg_temp.meme_adresse(36, '3');
+  perform pg_temp.piller(33, 34, -2, 1, true, avant);
+  perform pg_temp.piller(33, 34, -1, 1, true, avant);
+  perform pg_temp.piller(35, 36, -2, 1, true, avant);
+  perform pg_temp.piller(35, 36, -1, 1, true, avant);
+  perform pg_temp.egal('deux pillages la saison d''avant : qui pille n''est pas prévenu', pg_temp.prevenu(33, 0.1), 'personne');
+  perform pg_temp.egal('deux pillages la saison d''avant : l''ami pillé non plus', pg_temp.prevenu(34, 0.1), 'personne');
+  perform pg_temp.piller(33, 34, 1);
+  perform pg_temp.piller(35, 36, 1);
+  perform pg_temp.egal('deux pillages la saison d''avant puis un : rien entre amis',
+    pg_temp.verdicts(33, 34), 'rien');
+  perform pg_temp.egal('deux pillages la saison d''avant puis un : rien à la même adresse',
+    pg_temp.verdicts(35, 36, 'meme_ip_pillages'), 'rien');
+  perform pg_temp.piller(36, 35, 0.5, 1, true, avant);
+  perform pg_temp.piller(35, 36, 1.1);
+  perform pg_temp.piller(35, 36, 1.2);
+  perform pg_temp.egal('un retour la saison d''avant ne vaut pas : la même adresse est jugée',
+    pg_temp.verdicts(35, 36, 'meme_ip_pillages'), 'juge tricheur nourrissiere 3');
+end;
+$$;
+
+do $$
+declare
+  g constant uuid := pg_temp.tr(99);
+  s constant bigint := pg_temp.saison_t();
+  v_paire record;
+  lien bigint;
+  ident bigint;
+  avant jsonb;
+  apres jsonb;
+begin
+  for v_paire in
+    select * from (values (37, 38, true), (39, 40, false), (41, 42, true), (59, 60, true))
+      t (de, vers, ferme)
+  loop
+    lien := pg_temp.lier(v_paire.de, v_paire.vers, 0.5);
+    perform pg_temp.piller(v_paire.vers, v_paire.de, 1);
+    perform pg_temp.piller(v_paire.de, v_paire.vers, 9);
+    perform pg_temp.piller(v_paire.de, v_paire.vers, 10);
+    if v_paire.ferme then
+      perform pg_temp.fermer(v_paire.vers, lien, 10.5);
+    end if;
+    perform pg_temp.piller(v_paire.de, v_paire.vers, 11);
+    perform pg_temp.egal('un butin pris plus tôt dans la saison : à regarder, jamais jugé seul',
+      pg_temp.verdicts(v_paire.de, v_paire.vers), 'a_regarder 3');
+    perform pg_temp.egal('à regarder : aucune sanction pour qui pille', pg_temp.peines(v_paire.de), 'aucune');
+    perform pg_temp.egal('à regarder : aucune sanction pour l''ami pillé', pg_temp.peines(v_paire.vers), 'aucune');
+  end loop;
+
+  avant := public.lire_triche_et_sanctions(g, s, date '2003-06-12', 20);
+  apres := public.lire_triche_et_amis(g, s, date '2003-06-12', 20);
+  if avant is null
+    or avant::text ~ 'amis_pillages|avertissement_pille|nourrissiere|"ami"|amisPilles' then
+    raise exception 'ECHEC : le serveur d''avant lit ce qu''il refuserait : %', avant;
+  end if;
+  if (select count(*) from jsonb_array_elements(apres -> 'signalements') r
+      where r ->> 'sorte' = 'amis_pillages') <> 4
+    or exists (select 1 from jsonb_array_elements(apres -> 'signalements') r,
+      jsonb_array_elements(r -> 'comptes') e
+      where r ->> 'sorte' = 'amis_pillages' and not (e ->> 'ami')::boolean) then
+    raise exception 'ECHEC : le gardien ne lit pas les pillages entre amis : %', apres;
+  end if;
+  if not exists (select 1 from jsonb_array_elements(apres -> 'sanctions') e
+      where e ->> 'sorte' = 'avertissement_pille' and e ->> 'role' = 'nourrissiere') then
+    raise exception 'ECHEC : le gardien ne lit pas la sanction de l''ami pillé : %', apres;
+  end if;
+  if (apres -> 'mesures' ->> 'amisPilles')::bigint is distinct from (
+      select count(*) from public.signalements_comptes c
+      join public.signalements_triche t on t.id = c.signalement
+      where t.saison = s and t.sorte = 'amis_pillages' and c.verdict = 'nourrissiere')
+    or (apres -> 'mesures' ->> 'avertissements')::bigint is distinct from (
+      select count(*) from public.sanctions x where x.saison = s)
+    or (avant -> 'mesures' ->> 'avertissements')::bigint is distinct from (
+      select count(*) from public.sanctions x where x.saison = s and x.sorte = 'avertissement') then
+    raise exception 'ECHEC : les mesures de la saison sont fausses : %, %', avant, apres;
+  end if;
+  if public.lire_triche_et_amis(pg_temp.tr(1), s, date '2003-06-12', 20) is not null then
+    raise exception 'ECHEC : un joueur lit la vue du gardien';
+  end if;
+
+  for v_paire in
+    select * from (values
+      (37, 38, 'nourrissiere', 'avertissement_pille nourrissiere gardien', 'jugé par le gardien, prévenu : averti'),
+      (39, 40, 'nourrissiere', 'aucune', 'jugé par le gardien, jamais prévenu : aucune sanction'),
+      (59, 60, 'pas_concerne', 'aucune', 'pas concerné, dit le gardien : aucune sanction')
+    ) t (de, vers, verdict, attendu, quoi)
+  loop
+    ident := pg_temp.signalement_de(v_paire.de);
+    if public.juger_signalement(g, ident, jsonb_build_array(
+        jsonb_build_object('numero', pg_temp.numero_de(ident, pg_temp.tr(v_paire.de)), 'verdict', 'tricheur'),
+        jsonb_build_object('numero', pg_temp.numero_de(ident, pg_temp.tr(v_paire.vers)), 'verdict', v_paire.verdict)
+      ), 20) is distinct from 'ok' then
+      raise exception 'ECHEC : le gardien ne juge pas deux amis : %', v_paire.quoi;
+    end if;
+    update public.signalements_triche set decide_le = pg_temp.jour_t(11.5) where id = ident;
+    perform pg_temp.egal('le verdict du gardien est gardé', pg_temp.verdicts(v_paire.de, v_paire.vers),
+      'juge tricheur ' || v_paire.verdict || ' 3');
+    perform pg_temp.egal(v_paire.quoi, pg_temp.peines(v_paire.vers), v_paire.attendu);
+    perform pg_temp.egal('le gardien avertit qui pille', pg_temp.peines(v_paire.de),
+      'avertissement tricheur gardien');
+    perform pg_temp.piller(v_paire.de, v_paire.vers, 12);
+    perform pg_temp.egal('un pillage de plus : le jeu ne change pas le verdict du gardien',
+      pg_temp.verdicts(v_paire.de, v_paire.vers), 'juge tricheur ' || v_paire.verdict || ' 4');
+    perform pg_temp.egal('un pillage de plus : aucune sanction de plus', pg_temp.peines(v_paire.vers), v_paire.attendu);
+  end loop;
+
+  if public.ecarter_signalement(g, pg_temp.signalement_de(41)) is distinct from true then
+    raise exception 'ECHEC : le gardien n''écarte pas des pillages entre amis';
+  end if;
+  update public.amities f set grand_vu_le = null where f.petit = pg_temp.tr(41);
+  perform pg_temp.piller(41, 42, 12);
+  perform pg_temp.egal('« Pas de triche » : les pillages suivants ne rouvrent rien',
+    pg_temp.verdicts(41, 42), 'ecarte 3');
+  perform pg_temp.egal('« Pas de triche » : qui pille n''est plus prévenu', pg_temp.prevenu(41, 12.1), 'personne');
+  perform pg_temp.egal('« Pas de triche » : l''ami pillé non plus', pg_temp.prevenu(42, 12.1), 'personne');
+end;
+$$;
+
+do $$
+declare
+  g constant uuid := pg_temp.tr(99);
+  s constant bigint := pg_temp.saison_t();
+  lien bigint;
+  lu jsonb;
+begin
+  perform pg_temp.meme_adresse(n, m)
+  from (values (43, '4'), (44, '4'), (45, '5'), (46, '5'), (49, '6'), (50, '6')) t (n, m);
+
+  perform pg_temp.lier(43, 44, 1);
+  perform pg_temp.piller(43, 44, 2);
+  perform pg_temp.piller(43, 44, 3);
+  perform pg_temp.piller(43, 44, 4);
+  perform pg_temp.egal('amis de la même adresse, fenêtre jamais fermée : jugés comme aujourd''hui',
+    pg_temp.verdicts(43, 44, 'meme_ip_pillages'), 'juge tricheur nourrissiere 3');
+  perform pg_temp.egal('amis de la même adresse : un seul signalement', pg_temp.verdicts(43, 44), 'rien');
+  perform pg_temp.egal('amis de la même adresse : la nourrissière garde sa règle', pg_temp.peines(44), 'aucune');
+
+  lien := pg_temp.lier(45, 46, 1);
+  perform pg_temp.piller(45, 46, 2);
+  perform pg_temp.piller(45, 46, 3);
+  perform pg_temp.fermer(46, lien, 3.5);
+  perform pg_temp.delier(lien, 4.04);
+  perform pg_temp.piller(45, 46, 4, 2);
+  perform pg_temp.egal('même adresse, amitié finie pendant le trajet : jugé quand même',
+    pg_temp.verdicts(45, 46, 'meme_ip_pillages'), 'juge tricheur nourrissiere 3');
+
+  perform pg_temp.lier(47, 48, 1);
+  perform pg_temp.piller(47, 48, 2);
+  perform pg_temp.piller(47, 48, 2.5);
+  perform pg_temp.piller(47, 48, 3);
+  perform pg_temp.egal('deux amis jugés avant que leur adresse commune se voie',
+    pg_temp.verdicts(47, 48), 'juge tricheur pas_concerne 3');
+  perform pg_temp.meme_adresse(47, '7');
+  perform pg_temp.meme_adresse(48, '7');
+  perform pg_temp.piller(47, 48, 3.5);
+  perform pg_temp.piller(47, 48, 4);
+  perform pg_temp.egal('adresse commune vue après un premier jugement : les pillages jugés ne recomptent pas',
+    pg_temp.verdicts(47, 48, 'meme_ip_pillages'), 'rien');
+  perform pg_temp.piller(47, 48, 4.5);
+  perform pg_temp.egal('trois pillages neufs à la même adresse : signalés',
+    pg_temp.verdicts(47, 48, 'meme_ip_pillages'), 'juge tricheur nourrissiere 3');
+
+  perform pg_temp.lier(49, 50, 1);
+  perform pg_temp.piller(49, 50, 2);
+  perform pg_temp.piller(49, 50, 2.5);
+  perform pg_temp.piller(49, 50, 3);
+  delete from public.marques_adresse m where m.joueur = pg_temp.tr(49);
+  perform pg_temp.piller(49, 50, 3.5);
+  perform pg_temp.piller(49, 50, 4);
+  perform pg_temp.egal('jugés à la même adresse : leurs pillages ne recomptent pas entre amis',
+    pg_temp.verdicts(49, 50), 'rien');
+
+  perform pg_temp.lier(51, 52, -20, -10);
+  perform pg_temp.lier(53, 54, 1, 2);
+  perform public.signaler(s, 'meme_ip', jsonb_build_array(
+    jsonb_build_object('joueur', pg_temp.tr(b)), jsonb_build_object('joueur', pg_temp.tr(b + 1))))
+  from unnest(array[51, 53, 55]) b;
+  lu := public.lire_triche_et_amis(g, s, date '2003-06-12', 20);
+  perform pg_temp.egal('la même adresse dit au gardien qui est ami, cette saison seulement', (
+    select string_agg(concat_ws(' ', e ->> 'place', e ->> 'ami'), ',' order by (e ->> 'place')::integer)
+    from jsonb_array_elements(lu -> 'signalements') r, jsonb_array_elements(r -> 'comptes') e
+    where r ->> 'sorte' = 'meme_ip'
+  ), '51 false,52 false,53 true,54 true,55 false,56 false');
+  if lu::text like '%' || pg_temp.tr(53) || '%' then
+    raise exception 'ECHEC : un identifiant de compte sort vers le gardien (B-18)';
+  end if;
+
+  perform pg_temp.lier(57, 58, 1);
+  perform pg_temp.piller(57, 58, 2);
+  perform pg_temp.piller(57, 58, 3);
+  perform pg_temp.egal('un ami du même océan : sa place', pg_temp.prevenu(57, 3.5), '[58] []');
+  update public.places set monde = 92 where joueur = pg_temp.tr(58);
+  perform pg_temp.egal('un ami d''un autre océan : jamais sa place', pg_temp.prevenu(57, 3.5), 'personne');
+  perform pg_temp.egal('un joueur sans place : rien', pg_temp.prevenu(98, 3), 'personne');
+end;
+$$;
+
+do $$
+declare
+  v_visiteur constant uuid := pg_temp.tr(81);
+  v_compte constant uuid := pg_temp.tr(85);
+  s constant bigint := pg_temp.saison_t();
+  rendu boolean;
+begin
+  insert into public.etats_joueur (joueur, saison, etat, version)
+  values (v_visiteur, s, '{"tier":4,"counters":{"harvests":3}}', 1);
+  insert into public.amities (petit, grand, cree_le, petit_vu_le, grand_vu_le) values
+    (pg_temp.tr(80), v_visiteur, pg_temp.jour_t(1), pg_temp.jour_t(2), pg_temp.jour_t(3)),
+    (v_visiteur, pg_temp.tr(83), pg_temp.jour_t(1), pg_temp.jour_t(3), pg_temp.jour_t(2)),
+    (v_visiteur, pg_temp.tr(87), pg_temp.jour_t(1), pg_temp.jour_t(3), pg_temp.jour_t(2)),
+    (v_visiteur, pg_temp.tr(88), pg_temp.jour_t(1), pg_temp.jour_t(3), pg_temp.jour_t(2)),
+    (v_compte, pg_temp.tr(88), pg_temp.jour_t(1), null, pg_temp.jour_t(4));
+  insert into public.sanctions (saison, joueur, sorte, role, par) values
+    (s, v_visiteur, 'avertissement', 'tricheur', 'jeu'),
+    (s, v_visiteur, 'avertissement_pille', 'nourrissiere', 'jeu'),
+    (s, v_compte, 'avertissement', 'tricheur', 'gardien');
+
+  rendu := pg_temp.reprendre(v_visiteur, v_compte, 30);
+  perform pg_temp.egal('la partie passe au compte', rendu::text, 'true');
+  perform pg_temp.egal('chacun garde son heure de fenêtre, rangé avant ou après son ami', (
+    select string_agg(concat_ws(' ', pg_temp.court(t.autre),
+      'soi', extract(day from t.a_soi at time zone 'utc'),
+      'ami', extract(day from t.a_l_ami at time zone 'utc')), ',' order by t.autre)
+    from (
+      select
+        case when f.petit = v_compte then f.grand else f.petit end as autre,
+        case when f.petit = v_compte then f.petit_vu_le else f.grand_vu_le end as a_soi,
+        case when f.petit = v_compte then f.grand_vu_le else f.petit_vu_le end as a_l_ami
+      from public.amities f
+      where v_compte in (f.petit, f.grand)
+    ) t
+  ), '80 soi 4 ami 3,83 soi 4 ami 3,87 soi 4 ami 3,88 soi ami 5');
+  perform pg_temp.egal('les deux sortes de sanction suivent la partie, une de chaque',
+    pg_temp.peines(85), 'avertissement_pille nourrissiere jeu,avertissement tricheur gardien');
+end;
+$$;
+
+do $$
+declare
+  bornes text;
+begin
+  foreach bornes in array array[
+    'null, 3, 30', '0, 3, 30', '2592000001, 3, 30', '1, null, 30', '1, 1, 30', '1, 51, 30',
+    '1, 3, null', '1, 3, 0', '1, 3, 1001'
+  ] loop
+    begin
+      execute format('select public.avertissements_ami(%L, 1, 1, %s)', pg_temp.tr(1), bornes);
+      raise exception 'ECHEC : des bornes fausses sont acceptées : %', bornes;
+    exception when invalid_parameter_value then null;
+    end;
+  end loop;
+end;
+$$;
+
+do $$
+declare
+  v_internes constant text := 'pillages_sans_retour|avertir_ami_pille|signaler_amis|vue_triche';
+  un_role text;
+  demande text;
+begin
+  foreach un_role in array array['authenticated', 'anon', 'service_role'] loop
+    foreach demande in array array[
+      'select public.pillages_sans_retour(1, ''amis_pillages'', gen_random_uuid(), gen_random_uuid(), 1, 1)',
+      'select public.avertir_ami_pille(1, gen_random_uuid(), 1, ''jeu'')',
+      'select public.signaler_amis(1, gen_random_uuid(), gen_random_uuid(), 3, gen_random_uuid())',
+      'select public.vue_triche(gen_random_uuid(), 1, current_date, 20, true)',
+      'select public.regler_attaque(gen_random_uuid(), ''[]'', null, null, 1, 3, 30)',
+      'select public.juger_signalement(gen_random_uuid(), 1, ''[]'', 20)',
+      'select public.avertissements_ami(gen_random_uuid(), 1, 1, 1, 3, 30)',
+      'select public.voir_avertissement_ami(gen_random_uuid(), 1, 1)',
+      'select public.lire_triche_et_amis(gen_random_uuid(), 1, current_date, 20)',
+      'select public.lire_triche_et_sanctions(gen_random_uuid(), 1, current_date, 20)'
+    ] loop
+      begin
+        execute format('set local role %I', un_role);
+        execute demande;
+        if un_role <> 'service_role' or demande ~ v_internes then
+          raise exception 'ECHEC : % peut faire : %', un_role, demande;
+        end if;
+      exception when insufficient_privilege then
+        if un_role = 'service_role' and demande !~ v_internes then
+          raise exception 'ECHEC : le serveur ne peut pas faire : %', demande;
+        end if;
+      end;
+      reset role;
+    end loop;
+  end loop;
+end;
+$$;
+
+set local enable_seqscan = off;
+do $$
+declare
+  un constant uuid := pg_temp.tr(1);
+  deux constant uuid := pg_temp.tr(2);
+begin
+  perform pg_temp.plan_par_index(format(
+    'select count(*) from public.attaques a where a.attaquant = %L and a.defenseur = %L '
+    'and a.saison = 1 and a.combat > 5 and a.etat = ''resolue''', un, deux), 'attaques', null);
+  perform pg_temp.plan_par_index(format(
+    'select 1 from public.amities f where f.petit = %L and f.grand = %L', un, deux), 'amities', null);
+  perform pg_temp.plan_par_index(format(
+    'select a.numero from public.amities a where a.finie_le is null and (a.petit = %1$L or a.grand = %1$L) '
+    'order by a.numero limit 30', un), 'amities', null);
+  perform pg_temp.plan_par_index(format(
+    'select 1 from public.signalements_comptes c '
+    'join public.signalements_comptes d on d.signalement = c.signalement '
+    'join public.signalements_triche s on s.id = c.signalement '
+    'where c.joueur = %L and d.joueur = %L and s.sorte = ''amis_pillages''', un, deux),
+    'signalements_comptes', null);
+  perform pg_temp.plan_par_index(format(
+    'select 1 from public.signalements_comptes c where c.attaque = %L', un),
+    'signalements_comptes', 'signalements_comptes_par_attaque');
+end;
+$$;
+set local enable_seqscan = on;
+
 -- 9. Suppression d'un compte : tout ce qui est au joueur s'en va ; son avis reste, sans lui.
 reset role;
 do $$
