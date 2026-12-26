@@ -850,6 +850,8 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   | Un chantier, une évolution, une mutation finis                            | `buildDone`                                                  |
   | Une cellule fille née                                                     | `ready`                                                      |
   | Faire naître des cellules filles                                          | `recruit`                                                    |
+  | Une cellule fille transformée (ADR 0197)                                  | `ready`                                                      |
+  | Lancer une transformation (ADR 0197)                                      | `recruit`                                                    |
   | Envoyer une chasse, un pillage, une escorte                               | `attack`                                                     |
   | Un rapport qui revient                                                    | `report`                                                     |
   | Une défense tenue, l'APEX atteint                                         | `win`                                                        |
