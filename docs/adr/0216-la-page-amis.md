@@ -1,7 +1,7 @@
 # ADR 0216 — La page Amis
 
 Date : 2026-12-26 · État : proposée ; ce que le propriétaire a dit est cité entre guillemets, le reste est marqué « choix de Claude,
-à confirmer ». Branche `amis-page`, partie de `prochaine-version`. Suite des ADR 0186, 0191, 0199, 0205, 0209 et 0211. Conception :
+à confirmer ». Branche `amis-page`, partie de `prochaine-version`. Suite des ADR 0186, 0191, 0199, 0205, 0209, 0211, 0214 et 0215. Conception :
 `docs/specs/2026-12-24-amis-et-photo-de-profil-design.md`, parties 5.1, 5.2, 5.5, 7.2, 7.4, 9.1 à 9.5 et la ligne 8 de la partie 12.
 
 Change en partie l'ADR 0205 (l'ordre `takeFriendChests` sort de `UNOPENED_ORDERS` ; « rien à l'écran ») et l'ADR 0199 (point 1 : la page rend les payés de la
@@ -59,18 +59,27 @@ La planche disait « quand il revient jouer un autre jour ». C'est périmé : l
 12. **`?ami=` se lit au démarrage**, se range sous `o27.ami.v1` et quitte l'adresse. L'ancienne adresse (`pages.dev`) renvoie déjà avec ses paramètres. Le code part dans `/etat`, à
     côté d'`info`, et s'oublie quand une partie est rendue. Il ne crée ni ne remplace jamais une session (F-06) : une session perdue le reste, une partie commencée s'ouvre telle quelle.
 13. **Qui arrive voit qui l'invite**, au-dessus du film : son portrait, son nom, et une ligne qui dit où il naît. Les phrases évitent « de » devant un nom de joueur, qu'on
-    ne sait pas élider. Un code inconnu n'affiche rien et n'empêche jamais d'entrer. Une panne du portrait non plus : le bandeau manque, l'arrivée continue.
+    ne sait pas élider. Un code inconnu, ou qui cesse de marcher pendant l'arrivée (ADR 0215), n'affiche rien et n'empêche jamais d'entrer. Une panne du portrait non plus : le bandeau manque, l'arrivée continue.
 
 ### Ce que disent les textes
 
 14. **« Règles et confidentialité »** dit, en français et en anglais, que piller toujours dans le même sens entre amis est de la triche pour les deux et ce que chacun reçoit ; que la
     cellule perdue dès la première fois vaut pour deux comptes de la même adresse ; et ce que le lien garde : le code, qui a invité qui, les amitiés, leurs
-    nouvelles et pendant combien de jours, lu dans `FRIENDS`.
+    nouvelles et pendant combien de jours, lu dans `FRIENDS`. Elle dit aussi qu'un compte neuf qui ne commence aucune partie est effacé, et après combien de jours sans visite,
+    lu dans `VISITORS` (ADR 0214) : **choix de Claude, à confirmer**. « Neuf » compte : les comptes d'avant cette purge restent tous.
 15. **Une note de nouveautés** et un guidage au premier passage, comme pour chaque écran neuf. Le guidage donne la même petite récompense que les autres.
+
+### Les verrous (B-29)
+
+16. **Dire qui a compté cite deux comptes** : la nouvelle a une clé vers qui invite et vers l'invité. `compter_amis` prend donc le compte de qui invite (`for key share`) **avant** sa ligne de
+    `codes_ami`, comme la suppression d'un compte, puis ceux des invités à compter, sans jamais attendre (`skip locked`). Un invité en train de supprimer son compte n'est pas compté ; un compte
+    tenu un instant par autre chose l'est à la visite suivante. La purge des visiteurs (ADR 0214) ne tient jamais un invité arrivé au palier 4 : il a une partie. Pendant une
+    naissance, `accueillir_joueur` appelle `compter_amis` après les verrous d'amis : le compte de qui invite est alors déjà tenu, par l'invitation qui vient d'être écrite.
+    Rejouée, une naissance ne l'écrit plus, mais elle ne trouve rien en trop : la première a déjà ramené les invitations à 300.
 
 ### Mesures (C-17)
 
-16. Envoyées par l'écran : onglet ouvert, lien copié, lien partagé (un partage abandonné ne compte pas), QR code ouvert, _Vos amis_ ouvert, fiche d'un ami ouverte, « Voir sa fiche » depuis la fenêtre de
+17. Envoyées par l'écran : onglet ouvert, lien copié, lien partagé (un partage abandonné ne compte pas), QR code ouvert, _Vos amis_ ouvert, fiche d'un ami ouverte, « Voir sa fiche » depuis la fenêtre de
     l'ami pillé, « ? » ouvert. Comptées par le serveur : codes donnés, amitiés finies.
 
 ## Écarté
@@ -97,5 +106,8 @@ un serveur d'avant montre la page sans coffre à prendre.
 
 ## Ce qui reste
 
+- **Un appareil refusé à la création de compte ne lit rien** (60 comptes par heure et par adresse, ADR 0214) : la page de chargement reste, et redemande toutes les trois secondes. Le lien
+  n'est pas perdu : le code reste rangé jusqu'à la première partie rendue (`friendVisit.test.ts`). F-05 demande un message ; il manquait déjà avant, et cette branche ne l'écrit pas.
+- **Un visiteur effacé qui revient par le lien d'un ami** lit d'abord que sa partie ne s'ouvre plus (ADR 0214), puis naît près de cet ami s'il commence une nouvelle partie.
 - **La remise à zéro d'une saison** devra compter les amis en attente avant d'effacer les parties (9.1, ADR 0209) : elle n'est pas écrite.
 - **Devenir amis par accord**, et le lien ouvert par qui joue déjà (5.6) : branche 9.

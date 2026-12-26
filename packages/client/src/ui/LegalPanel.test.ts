@@ -1,4 +1,4 @@
-import { CHEAT, FRIENDS } from "@o27/data";
+import { CHEAT, FRIENDS, VISITORS } from "@o27/data";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
@@ -41,6 +41,15 @@ describe("la page de confidentialité", () => {
     );
     expect(fr).toContain("À la même adresse internet, un compte qui en nourrit un autre");
     for (const html of [fr, en]) expect(html).not.toContain("{newsDays}");
+  });
+
+  it("dit quand part un compte qui n'a jamais joué, avec la durée de la purge (ADR 0214)", () => {
+    const [fr, en] = (["fr", "en"] as const).map((lang) =>
+      renderToStaticMarkup(createElement(LegalPanel, { lang })),
+    );
+    const days = String(VISITORS.keepDays);
+    expect(fr).toContain(`ne commence aucune partie est effacé après ${days} jours sans visite`);
+    expect(en).toContain(`never starts a game is deleted after ${days} days without a visit`);
   });
 
   it("le crédit de la musique y est, dans les deux langues", () => {

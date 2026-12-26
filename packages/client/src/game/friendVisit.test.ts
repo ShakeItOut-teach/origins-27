@@ -83,6 +83,19 @@ describe("arriver par un lien d'ami (F-06, spécification 9.3)", () => {
     expect(alone.calls[0]?.body).toEqual({});
   });
 
+  it("trop de comptes créés à cette adresse (ADR 0214) : le code attend, puis part à l'essai suivant", async () => {
+    const replies = [
+      new Response("", { status: 429 }),
+      new Response(JSON.stringify({ access_token: "A", refresh_token: "R" })),
+      visited({ friend: "near" }),
+    ];
+    const t = visitor({ [FRIEND_KEY]: "K7PM2Q" }, () => replies.shift() ?? new Error("de trop"));
+    await expect(t.api.fetchState()).rejects.toThrow();
+    expect(keptFriend(t.storage)).toBe("K7PM2Q");
+    expect((await t.api.fetchState()).invited).toEqual({ code: "K7PM2Q", arrival: "near" });
+    expect(t.calls.at(-1)?.body).toEqual({ ami: "K7PM2Q" });
+  });
+
   it("un mot d'arrivée inconnu (serveur plus récent) : pas de bandeau, la partie s'ouvre", async () => {
     const t = visitor({ ...SESSION, [FRIEND_KEY]: "K7PM2Q" }, () => visited({ friend: "moon" }));
     expect((await t.api.fetchState()).invited).toBeNull();

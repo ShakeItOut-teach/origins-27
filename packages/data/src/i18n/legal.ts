@@ -9,7 +9,7 @@ export const frLegal = {
     "Le jeu s’adresse aux personnes de 15 ans et plus. Plus jeune, jouez avec l’accord d’un parent.",
   "legal.data.title": "Ce que nous gardons",
   "legal.data.text":
-    "Votre partie. Votre e-mail, seulement si vous le donnez pour retrouver votre partie. Les jours où vous venez, la sorte d’appareil, la langue et ce qui est joué, pour savoir si le jeu plaît. Vos avis, si vous en donnez. Si vous avez des amis dans le jeu\u00A0: le code de votre lien, qui a invité qui, vos amitiés, et leurs nouvelles pendant {newsDays} jours. Si vous allumez les notifications, l’adresse d’envoi de votre appareil et les sortes choisies, jusqu’à ce que vous les éteigniez. Aucune publicité, aucun traceur d’un autre site ; rien n’est vendu ni partagé.",
+    "Votre partie. Votre e-mail, seulement si vous le donnez pour retrouver votre partie. Les jours où vous venez, la sorte d’appareil, la langue et ce qui est joué, pour savoir si le jeu plaît. Vos avis, si vous en donnez. Si vous avez des amis dans le jeu\u00A0: le code de votre lien, qui a invité qui, vos amitiés, et leurs nouvelles pendant {newsDays} jours. Si vous allumez les notifications, l’adresse d’envoi de votre appareil et les sortes choisies, jusqu’à ce que vous les éteigniez. Un compte neuf qui ne commence aucune partie est effacé après {visitorDays} jours sans visite. Aucune publicité, aucun traceur d’un autre site ; rien n’est vendu ni partagé.",
   "legal.mark.title": "Contre la triche",
   "legal.mark.text":
     "Pour repérer les comptes multiples, nous gardons une marque brouillée de votre adresse IP : on ne peut pas retrouver l’adresse avec. Elle est effacée au bout de {days} jours.",
@@ -35,7 +35,7 @@ export const enLegal = {
     "The game is meant for people aged 15 and over. If you are younger, play with a parent’s agreement.",
   "legal.data.title": "What we keep",
   "legal.data.text":
-    "Your game. Your e-mail, only if you give it to find your game again. The days you come, the kind of device, the language and what is played, to know whether the game is enjoyed. Your opinions, if you give any. If you have friends in the game: the code of your link, who invited whom, your friendships, and their news for {newsDays} days. If you turn on notifications, your device’s delivery address and the kinds you chose, until you turn them off. No advertising, no tracker from another site; nothing is sold or shared.",
+    "Your game. Your e-mail, only if you give it to find your game again. The days you come, the kind of device, the language and what is played, to know whether the game is enjoyed. Your opinions, if you give any. If you have friends in the game: the code of your link, who invited whom, your friendships, and their news for {newsDays} days. If you turn on notifications, your device’s delivery address and the kinds you chose, until you turn them off. A new account that never starts a game is deleted after {visitorDays} days without a visit. No advertising, no tracker from another site; nothing is sold or shared.",
   "legal.mark.title": "Against cheating",
   "legal.mark.text":
     "To spot multiple accounts, we keep a scrambled mark of your IP address: the address cannot be recovered from it. It is deleted after {days} days.",

@@ -572,7 +572,7 @@ lien** peut recevoir une place d'invité. Il se juge à la naissance : la partie
 ### 7.4 Compter un ami, prendre un coffre
 
 **Compter est paresseux**, comme le reste du jeu. À la visite de l'inviteur et à l'ouverture de sa page,
-`compter_amis` verrouille sa ligne de `codes_ami`, puis regarde les invitations en attente dont la partie est au
+`compter_amis` verrouille son compte, puis sa ligne de `codes_ami` (ADR 0216), puis regarde les invitations en attente dont la partie est au
 palier 4 (`etat ->> 'tier'`, déjà lu ainsi dans `mig/20261125000001_autour_du_jeu.sql:302`). Pour chacune, elle écrit
 `compte_le` et ajoute un à `comptes` ; elle ajoute un à `payes` et à `coffres_gagnes` si `payes` est à moins de 30 cette
 saison. Quand `comptes` atteint dix sans bonus déjà gagné, même en réunissant deux comptes (9.1), elle écrit `bonus_gagne_le` et ajoute dix à `coffres_gagnes`. Rien
@@ -614,7 +614,8 @@ Supprimer un compte verrouille le compte, puis ses lignes. `finir_ami` suit cet 
 d'abord les deux comptes et ceux des amis du visiteur (ADR 0209) ; `repondre_ami` le suivra. Sans cela, la fonction et la suppression pourraient s'attendre l'une l'autre.
 
 `prendre_place_ami`, `demander_ami`, `repondre_ami` et la part d'amis de `transferer` prennent le verrou d'amis des deux
-joueurs **avant de compter** amis ou demandes. `compter_amis` n'a besoin que de sa ligne de `codes_ami`. Aucune fonction ne
+joueurs **avant de compter** amis ou demandes. `compter_amis` n'en prend pas : le compte de qui invite et sa ligne de `codes_ami`
+suffisent, et elle saute l'invité dont le compte est tenu ailleurs (ADR 0216). Aucune fonction ne
 verrouille une partie après un verrou d'amis.
 
 ### 7.5 Les renforts et la montée
@@ -820,7 +821,7 @@ Des totaux par jour et par palier, sans personne :
   son dessin au trait tant que le portrait n'est pas chargé (ADR 0191) ; le classement se charge à la demande (ADR 0193). Le schéma
   des demandes de `/amis` y est entré (ADR 0199). Les six noms d'arrivée et les cinq des coffres (ADR 0205), dans les deux langues, n'y sont pas : seul le gardien les
   lit, ils viennent avec son écran (ADR 0202). La lecture de `?ami=`, `friendChests` et l'envoi de l'ordre
-  y sont entrés avec la page (ADR 0216) : 374,3 Ko.
+  y sont entrés avec la page (ADR 0216) : 374,4 Ko.
 - **À la demande** : le classement, avec la fiche d'un joueur (ADR 0193) ; le QR code (1,8 Ko compressé dans la maquette, écrit à la main, donc aucune dépendance, C-07) ;
   le dessin du portrait ; les petites têtes de héros et d'APEX (4 Ko en moyenne, 5,5 au plus).
 - **Vitrines** : 66 à 84 octets par joueur, environ 43 Ko au plus pour 510 joueurs, avant compression.
