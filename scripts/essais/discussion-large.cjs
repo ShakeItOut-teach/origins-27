@@ -1,6 +1,6 @@
 const fs = require("node:fs");
 const { sleep } = require("../video/navigateur.cjs");
-const { FROZEN, alone, byId, shoot, touch } = require("./gestes.cjs");
+const { FROZEN, alone, byId, reveal, shoot, touch } = require("./gestes.cjs");
 const { WIDE } = require("./nom-serveur.cjs");
 const { NO_TUTORIAL, openTrial } = require("./partie.cjs");
 
@@ -53,7 +53,29 @@ const PLACES = [
   { name: "fermeture", day: 28, frame: ".closing", titled: true, reach: () => sleep(300) },
 ];
 
-const mount = ({ lang, titled = false }) => `(async () => {
+const STATES = [
+  { name: "refus", sent: 429, says: "chat.tooMany" },
+  { name: "panne", sent: 500, says: "chat.failed" },
+  { name: "attente", sent: "jamais" },
+  { name: "vide", empty: true, says: "chat.empty" },
+  { name: "pleine", hidden: 50 },
+];
+const STATE_WIDTHS = [320, 375, 1280];
+
+const PAGES = [
+  {
+    tab: "tab-alliance",
+    ids: ["news", "help", "techs", "shop", "politics"].map((id) => `rubric-${id}`),
+  },
+  {
+    tab: "tab-season",
+    first: "rubric-power",
+    ids: ["power", "cell", "troops", "loot", "defense", "duel"].map((id) => `ranking-${id}`),
+  },
+];
+const PAGE_WIDTHS = [320, 375];
+
+const mount = ({ lang, titled = false, state = {} }) => `(async () => {
   const main = await (await fetch("/src/main.tsx")).text();
   const lib = async (name) =>
     (await import(main.match(new RegExp('"([^"]*/' + name + '[.]js[^"]*)"'))[1])).default;
@@ -64,15 +86,21 @@ const mount = ({ lang, titled = false }) => `(async () => {
   const said = ${JSON.stringify(SAID[lang])};
   const line = (id, name, text, ago, mine = false) =>
     ({ id, slot: id + 20, name, text, at: now - ago, mine, signale: false });
-  const messages = [
+  const state = ${JSON.stringify(state)};
+  const messages = state.empty ? [] : [
     line(1, "Mirtal", said[0], 47 * 3_600_000),
     line(2, "Nage Libre", said[1], 1000, true),
     line(3, ${JSON.stringify(WIDE)}, said[2], 59 * 60_000),
   ];
+  const hidden = state.empty ? [] : Array.from({ length: state.hidden ?? 1 }, (_, rank) =>
+    ({ slot: rank + 200, name: rank === 0 ? "Otzi" : "Otzi " + (rank + 1) }));
   window.__sent = [];
   const community = createCommunity((path, body) => {
     if (body.texte !== undefined) window.__sent.push(body.texte);
-    return Promise.resolve(Response.json({ messages, hidden: [{ slot: 9, name: "Otzi" }] }));
+    if (body.texte !== undefined && state.sent === "jamais") return new Promise(() => undefined);
+    if (body.texte !== undefined && state.sent !== undefined)
+      return Promise.resolve(Response.json({}, { status: state.sent }));
+    return Promise.resolve(Response.json({ messages, hidden }));
   }, () => undefined);
   const host = document.createElement("div");
   host.style.display = "contents";
@@ -130,18 +158,120 @@ async function write(page, text) {
   await sleep(300);
 }
 
-async function onePlace(browser, size, lang, place) {
+const stateShown = (state, lang) => `(async () => {
+  const chat = document.querySelector('${byId("chat")}');
+  const one = (id) => chat.querySelector('[data-testid="' + id + '"]');
+  const { translate } = await import("/src/game/text.ts");
+  const state = ${JSON.stringify(state)};
+  if (state.says !== undefined && !chat.textContent.includes(translate("${lang}", state.says))) return false;
+  if (state.empty && one("chat-list").children.length > 0) return false;
+  if (state.sent === "jamais" && !(one("chat-send").disabled && one("chat-input").value !== "")) return false;
+  if (state.hidden !== undefined)
+    return one("chat-hide").disabled && one("chat-hide-full").checkVisibility()
+      && chat.querySelectorAll(".chat-hidden li").length === state.hidden;
+  return true;
+})()`;
+
+const pageSpill = (width) => `(() => {
+  const found = new Set();
+  if (document.documentElement.scrollWidth > ${String(width)})
+    found.add("la page glisse de côté : " + document.documentElement.scrollWidth + " px");
+  const range = document.createRange();
+  for (const body of document.querySelectorAll(".edge-body")) {
+    const rail = body.parentElement.querySelector(":scope > .edge-tabs").getBoundingClientRect();
+    const limit = Math.min(body.getBoundingClientRect().right, rail.left, ${String(width)});
+    const over = (what, box, element) => {
+      const edge = element.closest(".donation-panel") === null ? limit : ${String(width)};
+      if (box.width > 1 && box.right > edge + 0.5)
+        found.add(what + " sort : " + Math.round(box.right) + " > " + Math.round(edge));
+    };
+    const skipped = (element) => element.closest(".edge-tabs") !== null || !element.checkVisibility();
+    for (const one of body.querySelectorAll("button, input, textarea"))
+      if (!skipped(one)) over(one.dataset.testid, one.getBoundingClientRect(), one);
+    const texts = document.createTreeWalker(body, NodeFilter.SHOW_TEXT);
+    while (texts.nextNode()) {
+      const { data, parentElement: parent } = texts.currentNode;
+      if (data.trim() === "" || skipped(parent)) continue;
+      range.selectNodeContents(texts.currentNode);
+      for (const line of range.getClientRects())
+        over("« " + data.trim().slice(0, 24) + " »", line, parent);
+    }
+  }
+  return [...found];
+})()`;
+
+const tell = (label, found) => {
+  console.log(found.length === 0 ? `ok    ${label}` : `ÉCHEC ${label}\n  ${found.join("\n  ")}`);
+  return found.length > 0;
+};
+
+async function openAt(browser, size, lang, day) {
   const page = await browser.page({ ...size, scale: 2, mobile: size.width < 600 });
   await openTrial(page, {
     base: BASE,
     tier: TIER,
-    change: stateAt(place.day),
+    change: stateAt(day),
     local: {
       ...NO_TUTORIAL,
       "o27.langue": lang,
       "o27.onglets.v2": JSON.stringify(["cell", "evolve", "map", "stories", "season", "alliance"]),
     },
   });
+  return page;
+}
+
+async function oneState(browser, size, lang, state) {
+  const [place] = PLACES;
+  const page = await openAt(browser, size, lang, place.day);
+  await place.reach(page);
+  await page.evaluate(mount({ lang, state }));
+  if (state.sent !== undefined) {
+    await write(page, WRITTEN[lang]);
+    await page.tap(byId("chat-send"));
+    await sleep(500);
+  }
+  const { found } = await page.evaluate(measure(place.frame));
+  found.push(...(await page.evaluate(pageSpill(size.width))));
+  const shown = async () => (await page.evaluate(stateShown(state, lang))) === true;
+  if (!(await shown())) found.push("l'état n'est pas affiché");
+  const aim = state.hidden === undefined ? "chat-send" : "chat-hide-full";
+  await reveal(page, aim);
+  await shoot(page, OUT, size, `etat-${state.name}-${lang}`);
+  if (state.hidden !== undefined) {
+    await reveal(page, "chat-list");
+    await shoot(page, OUT, size, `etat-${state.name}-messages-${lang}`);
+  }
+  if (!(await shown())) found.push("l'état a changé avant la capture");
+  await page.close();
+  return tell(`${state.name} ${lang} ${String(size.width)}`, [...new Set(found)]);
+}
+
+async function otherPages(browser, size, lang) {
+  const page = await openAt(browser, size, lang, PLACES[0].day);
+  let failed = 0;
+  for (const { tab, first, ids } of PAGES) {
+    await touch(page, byId(tab));
+    if (first !== undefined) await touch(page, byId(first));
+    for (const id of ids) {
+      await touch(page, byId(id));
+      await sleep(400);
+      const found = await page.evaluate(pageSpill(size.width));
+      const picked = await page.evaluate(`(() => {
+        const one = document.querySelector('${byId(id)}');
+        const body = one.closest(".edge-page").querySelector(":scope > .edge-body");
+        return one.ariaSelected === "true" && body.innerText.trim() !== "" && innerWidth === ${String(size.width)};
+      })()`);
+      if (!picked) found.push("la page n'est pas affichée à la largeur demandée");
+      await shoot(page, OUT, size, `page-${id}-${lang}`);
+      failed += Number(tell(`${id} ${lang} ${String(size.width)}`, found));
+    }
+  }
+  await page.close();
+  return failed;
+}
+
+async function onePlace(browser, size, lang, place) {
+  const page = await openAt(browser, size, lang, place.day);
   await place.reach(page);
   await page.evaluate(mount({ lang, titled: place.titled }));
   const quiet = await page.evaluate(measure(place.frame));
@@ -160,8 +290,7 @@ async function onePlace(browser, size, lang, place) {
     found.push("« Envoyer » touché n'envoie rien");
   const [wide, limit, field, button] = busy.seen.map(String);
   const label = `${place.name} ${lang} ${String(size.width)} : page ${wide}, bord ${limit}, champ ${field}, bouton ${button}`;
-  console.log(found.length === 0 ? `ok    ${label}` : `ÉCHEC ${label}\n  ${found.join("\n  ")}`);
-  return found.length > 0;
+  return tell(label, found);
 }
 
 async function main() {
@@ -169,8 +298,12 @@ async function main() {
   let failed = 0;
   await alone(PORT, async (browser) => {
     for (const size of SIZES.filter(({ width }) => WIDTH === null || String(width) === WIDTH))
-      for (const lang of ["fr", "en"])
+      for (const lang of ["fr", "en"]) {
         for (const place of PLACES) failed += Number(await onePlace(browser, size, lang, place));
+        if (STATE_WIDTHS.includes(size.width))
+          for (const state of STATES) failed += Number(await oneState(browser, size, lang, state));
+        if (PAGE_WIDTHS.includes(size.width)) failed += await otherPages(browser, size, lang);
+      }
   });
   console.log(failed === 0 ? "Tout tient." : `${String(failed)} écran(s) en échec`);
   process.exit(failed === 0 ? 0 : 1);
