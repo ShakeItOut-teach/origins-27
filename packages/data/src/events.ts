@@ -3,11 +3,11 @@
  * `schema.ts` et de `balance.ts`, qui les reprennent sous `events` et `crisis`. Tout
  * changement de chiffre se note dans docs/equilibrage/journal.md.
  */
-import { z } from "zod";
+import { z } from "zod/mini";
 import { CRISIS_KINDS, GENE_FAMILIES } from "./ids";
 
-const positiveInt = z.number().int().positive();
-const nonNegativeInt = z.number().int().nonnegative();
+const positiveInt = z.int().check(z.positive());
+const nonNegativeInt = z.int().check(z.nonnegative());
 
 /**
  * Les événements de zone. L'océan est découpé en grands quartiers ; à chaque cycle, chacun
@@ -18,13 +18,13 @@ export const EventsSchema = z.strictObject({
   /** Côté d'un quartier, en cases. */
   district: positiveInt,
   epochHours: positiveInt,
-  chancePercent: z.number().int().min(1).max(100),
+  chancePercent: z.int().check(z.gte(1), z.lte(100)),
   /** Éruption hydrothermale : des gisements très riches autour d'une cheminée. */
   eruption: z.strictObject({
     weight: positiveInt,
     hours: positiveInt,
     radius: positiveInt,
-    deposits: z.number().int().min(1).max(9),
+    deposits: z.int().check(z.gte(1), z.lte(9)),
     /** Richesse de ses gisements, en pourcentage d'un gisement ordinaire. */
     loadPercent: positiveInt,
   }),
@@ -33,7 +33,7 @@ export const EventsSchema = z.strictObject({
     weight: positiveInt,
     hours: positiveInt,
     radius: positiveInt,
-    deposits: z.number().int().min(1).max(9),
+    deposits: z.int().check(z.gte(1), z.lte(9)),
     /** Supplément de récolte dans toute la zone, en pourcentage. */
     gatherPercent: positiveInt,
   }),
@@ -46,7 +46,7 @@ export const EventsSchema = z.strictObject({
     /** Force de ses frappes, en pourcentage de sa force au combat. */
     strikePercent: positiveInt,
     /** Part des cellules filles et des réserves qu'une frappe emporte. */
-    lossPercent: z.number().int().min(1).max(50),
+    lossPercent: z.int().check(z.gte(1), z.lte(50)),
     power: z.strictObject({ base: positiveInt, perDay: nonNegativeInt }),
     proteins: positiveInt,
     /** Énergie dépensée pour l'affronter, et énergie rendue par la victoire. */
@@ -60,8 +60,8 @@ export const EventsSchema = z.strictObject({
     weight: positiveInt,
     hours: positiveInt,
     radius: positiveInt,
-    productionPercent: z.number().int().min(-90).max(-1),
-    guardPercent: z.number().int().min(-90).max(-1),
+    productionPercent: z.int().check(z.gte(-90), z.lte(-1)),
+    guardPercent: z.int().check(z.gte(-90), z.lte(-1)),
   }),
   /**
    * La terre ferme (ADR 0115, décision 5) : pour une lignée sortie des eaux, ce que rapporte un
@@ -69,7 +69,7 @@ export const EventsSchema = z.strictObject({
    * gisements nés d'un événement, le supplément d'une efflorescence et les protéines du
    * Léviathan ; jamais les gênes (frappes, zone anoxique), ni l'énergie ou le boost rendus.
    */
-  land: z.strictObject({ gainPercent: z.number().int().min(101).max(400) }),
+  land: z.strictObject({ gainPercent: z.int().check(z.gte(101), z.lte(400)) }),
 });
 
 /** La crise de saison : annoncée, puis subie par tout l'océan pendant quelques jours. */
@@ -80,9 +80,9 @@ export const CrisisSchema = z.strictObject({
   days: positiveInt,
   warningDays: positiveInt,
   /** Ce que perd le premier du classement, en pourcentage de production. */
-  maxMalusPercent: z.number().int().min(1).max(90),
+  maxMalusPercent: z.int().check(z.gte(1), z.lte(90)),
   /** À partir de cette place (en millièmes du classement), on ne perd plus : on gagne. */
-  spareFromPermille: z.number().int().min(1).max(1000),
+  spareFromPermille: z.int().check(z.gte(1), z.lte(1000)),
   bonusPercent: nonNegativeInt,
   /** Nombre de gènes de la bonne famille qui divisent le malus par deux. */
   adaptedGenes: positiveInt,

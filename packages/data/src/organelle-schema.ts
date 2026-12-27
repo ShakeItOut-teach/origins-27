@@ -2,13 +2,13 @@
  * Les schémas des bâtiments de la cellule (sortis de schema.ts, au-dessus du plafond de lignes) :
  * ce que fait un niveau de chacun, et ce qu'il coûte.
  */
-import { z } from "zod";
+import { z } from "zod/mini";
 import type { ORGANELLE_IDS } from "./ids";
 import { RESOURCE_IDS, STAT_IDS } from "./ids";
 import { CostSchema } from "./troops";
 
-const positiveInt = z.number().int().positive();
-const nonNegativeInt = z.number().int().nonnegative();
+const positiveInt = z.int().check(z.positive());
+const nonNegativeInt = z.int().check(z.nonnegative());
 
 /** Ce que fait chaque niveau d'un bâtiment. */
 export const OrganelleEffectSchema = z.discriminatedUnion("kind", [
@@ -32,7 +32,7 @@ export const OrganelleEffectSchema = z.discriminatedUnion("kind", [
   z.strictObject({
     kind: z.literal("bonus"),
     stat: z.enum(STAT_IDS),
-    percentPerLevel: z.number().int(),
+    percentPerLevel: z.int(),
   }),
   /** Le laboratoire : chaque niveau au-delà du premier accélère les recherches qui durent. */
   z.strictObject({ kind: z.literal("research"), percentPerLevel: positiveInt }),
@@ -44,7 +44,7 @@ export const OrganelleEffectSchema = z.discriminatedUnion("kind", [
    */
   z.strictObject({
     kind: z.literal("genome"),
-    mutationCostPercentPerLevel: z.number().int().min(-20).max(-1),
+    mutationCostPercentPerLevel: z.int().check(z.gte(-20), z.lte(-1)),
   }),
   z.strictObject({ kind: z.literal("heroHouse"), attackPercentPerLevel: positiveInt }),
   z.strictObject({ kind: z.literal("none") }),
@@ -55,7 +55,7 @@ export const OrganelleEffectSchema = z.discriminatedUnion("kind", [
 export const OrganelleSchema = z.strictObject({
   /** Palier à partir duquel l'organite peut être construit. */
   tier: nonNegativeInt,
-  troopRank: z.number().int().min(2).optional(),
+  troopRank: z.optional(z.int().check(z.gte(2))),
   buildCost: CostSchema,
   buildSeconds: positiveInt,
   /** Briques demandées pour passer au niveau 2 ; grandit ensuite comme le reste. */

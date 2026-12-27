@@ -8,7 +8,7 @@
  * les 0,8 s, réessai toutes les 3 s, discussion relue toutes les 15 s, fils toutes les 30 s,
  * deux onglets ouverts) : le détail est dans l'ADR 0021.
  */
-import { z } from "zod";
+import { z } from "zod/mini";
 
 /** Les chemins du serveur, chacun avec sa limite. Un chemin sans limite ne peut pas exister. */
 export const SERVER_ROUTES = [
@@ -34,9 +34,9 @@ export type ServerRoute = (typeof SERVER_ROUTES)[number];
 
 export const RateLimitSchema = z.strictObject({
   /** Demandes permises dans une fenêtre. */
-  max: z.number().int().min(1).max(10_000),
+  max: z.int().check(z.gte(1), z.lte(10_000)),
   /** Durée de la fenêtre, en secondes. */
-  windowSeconds: z.number().int().min(1).max(86_400),
+  windowSeconds: z.int().check(z.gte(1), z.lte(86_400)),
 });
 export type RateLimit = z.infer<typeof RateLimitSchema>;
 

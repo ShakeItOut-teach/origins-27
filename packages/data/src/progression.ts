@@ -3,15 +3,19 @@
  * monter d'un rang, par rotation. Validée avec tout l'équilibrage par `BalanceSchema`.
  * Tout changement se note dans docs/equilibrage/journal.md, avec la mesure avant et après.
  */
-import { z } from "zod";
+import { z } from "zod/mini";
 import { ORGANELLE_IDS } from "./ids";
 import type { OrganelleId } from "./ids";
 
+const DEMANDABLE = ORGANELLE_IDS.filter(
+  (id): id is Exclude<OrganelleId, "nucleus"> => id !== "nucleus",
+);
+
 /** Les organites qu'un rang demande : jamais le Noyau, chacun une fois. */
-const Demanded = z
-  .array(z.enum(ORGANELLE_IDS).exclude(["nucleus"]))
-  .min(1)
-  .refine((ids) => new Set(ids).size === ids.length);
+const Demanded = z.array(z.enum(DEMANDABLE)).check(
+  z.minLength(1),
+  z.refine((ids) => new Set(ids).size === ids.length),
+);
 
 /**
  * Pour monter le Noyau au rang r, les organites de la ligne r doivent être bâtis au rang r − 1
@@ -19,8 +23,8 @@ const Demanded = z
  * au-delà, les lignes de `cycle` tournent, la première au rang qui suit la dernière de `ranks`.
  */
 export const NucleusRotationSchema = z.strictObject({
-  ranks: z.array(Demanded).min(1),
-  cycle: z.array(Demanded).min(1),
+  ranks: z.array(Demanded).check(z.minLength(1)),
+  cycle: z.array(Demanded).check(z.minLength(1)),
 });
 export type NucleusRotation = z.infer<typeof NucleusRotationSchema>;
 
@@ -67,23 +71,23 @@ export const NUCLEUS_ROTATION = {
  * d'un rang à l'autre —, puis une recherche au Réticulum, que son effet `research` accélère.
  */
 export const TroopRankSchema = z.strictObject({
-  rank: z.number().int().min(2),
-  level: z.number().int().positive(),
+  rank: z.int().check(z.gte(2)),
+  level: z.int().check(z.positive()),
   organelles: Demanded,
   cost: z.strictObject({
-    sugar: z.number().int().nonnegative(),
-    bricks: z.number().int().nonnegative(),
-    proteins: z.number().int().nonnegative(),
+    sugar: z.int().check(z.nonnegative()),
+    bricks: z.int().check(z.nonnegative()),
+    proteins: z.int().check(z.nonnegative()),
   }),
   /** La durée de la recherche, avant l'accélération du Réticulum. */
-  hours: z.number().int().positive(),
+  hours: z.int().check(z.positive()),
   /**
    * Le palier qui ouvrait ce rang avant la recherche : une partie d'avant qui l'avait atteint
    * garde le rang (règle « ne jamais retirer », B-20).
    */
-  formerTier: z.number().int().positive(),
+  formerTier: z.int().check(z.positive()),
 });
-export const TroopRanksSchema = z.array(TroopRankSchema).min(1);
+export const TroopRanksSchema = z.array(TroopRankSchema).check(z.minLength(1));
 export type TroopRank = z.infer<typeof TroopRankSchema>;
 
 /** La table mesurée (lot 3, § 1.5) : niveaux 4, 8, 12, 16 ; 1 h, puis 24, 36 et 48 h de base. */

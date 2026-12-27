@@ -11,35 +11,35 @@
  * minute pendant qu'il se compte (sous la limite de débit du chemin `podium`), une attente qui
  * double après chaque panne jusqu'à dix minutes, et une demi-minute pour étaler les joueurs.
  */
-import { z } from "zod";
+import { z } from "zod/mini";
 
 export const SeasonClosingSchema = z.strictObject({
   /** Parties figées par lot : chaque requête après la fermeture en fige au plus autant. */
-  batch: z.number().int().min(1).max(100),
+  batch: z.int().check(z.gte(1), z.lte(100)),
   /** Une partie prise autant de fois sans être figée est mise de côté (règle B-28). */
-  attempts: z.number().int().min(1).max(100),
+  attempts: z.int().check(z.gte(1), z.lte(100)),
   /** Combien de temps une partie prise est réservée à ce lot, en secondes. */
-  reserveSeconds: z.number().int().min(1).max(3600),
+  reserveSeconds: z.int().check(z.gte(1), z.lte(3600)),
   /** Les parties figées d'une saison sont effacées autant de jours après sa fin. */
-  keepDays: z.number().int().min(1).max(365),
+  keepDays: z.int().check(z.gte(1), z.lte(365)),
   /** Lignes effacées au plus par appel. */
-  purgeBatch: z.number().int().min(1).max(10_000),
+  purgeBatch: z.int().check(z.gte(1), z.lte(10_000)),
   /** Une instance du serveur lance l'effacement au plus une fois par période, en minutes. */
-  purgeEveryMinutes: z.number().int().min(1).max(1440),
+  purgeEveryMinutes: z.int().check(z.gte(1), z.lte(1440)),
   /** Les premiers joueurs de la saison sur le podium. */
-  podiumPlayers: z.number().int().min(1).max(10),
+  podiumPlayers: z.int().check(z.gte(1), z.lte(10)),
   /** Les premières bannières de la saison sur le podium. */
-  podiumBanners: z.number().int().min(1).max(10),
+  podiumBanners: z.int().check(z.gte(1), z.lte(10)),
   /** Mondes que le podium passe au plus par requête, une fois comptés (partie 4.3, point 6). */
-  advanceWorlds: z.number().int().min(1).max(100),
+  advanceWorlds: z.int().check(z.gte(1), z.lte(100)),
   /** Rangs de la saison numérotés au plus par requête (partie 4.3, point 7). */
-  rankBatch: z.number().int().min(1).max(1000),
+  rankBatch: z.int().check(z.gte(1), z.lte(1000)),
   /** Tant que le podium se compte, l'écran de fermeture le redemande à cet intervalle, en secondes. */
-  podiumPollSeconds: z.number().int().min(10).max(3600),
+  podiumPollSeconds: z.int().check(z.gte(10), z.lte(3600)),
   /** Après une panne, l'attente double à chaque échec, jusqu'à ce plafond, en secondes. */
-  podiumRetryMaxSeconds: z.number().int().min(10).max(3600),
+  podiumRetryMaxSeconds: z.int().check(z.gte(10), z.lte(3600)),
   /** Chaque joueur ajoute à l'attente son décalage, de 0 à ce nombre de secondes, tiré de sa graine. */
-  podiumSpreadSeconds: z.number().int().min(0).max(300),
+  podiumSpreadSeconds: z.int().check(z.gte(0), z.lte(300)),
 });
 export type SeasonClosing = z.infer<typeof SeasonClosingSchema>;
 

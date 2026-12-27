@@ -1,7 +1,7 @@
-import { z } from "zod";
+import { z } from "zod/mini";
 import { FriendCodeSchema } from "./friends";
 
-const RowNumberSchema = z.number().int().positive().max(Number.MAX_SAFE_INTEGER);
+const RowNumberSchema = z.int().check(z.positive(), z.lte(Number.MAX_SAFE_INTEGER));
 
 /**
  * Une demande à la discussion d'alliance : écrire (`texte`), signaler un message (`signaler`),
@@ -9,10 +9,10 @@ const RowNumberSchema = z.number().int().positive().max(Number.MAX_SAFE_INTEGER)
  * d'un joueur (`demasquer`), retirer son propre message (`retirer`), ou rien pour lire. La longueur exacte est jugée par le serveur, après nettoyage.
  */
 export const ChatRequestSchema = z.union([
-  z.strictObject({ texte: z.string().max(4000) }),
+  z.strictObject({ texte: z.string().check(z.maxLength(4000)) }),
   z.strictObject({ signaler: RowNumberSchema }),
   z.strictObject({ masquer: RowNumberSchema }),
-  z.strictObject({ demasquer: z.number().int().min(0).max(100_000) }),
+  z.strictObject({ demasquer: z.int().check(z.gte(0), z.lte(100_000)) }),
   z.strictObject({ retirer: RowNumberSchema }),
   z.strictObject({}),
 ]);
@@ -39,10 +39,7 @@ export const VisitInfoSchema = z.strictObject({
   lang: z.enum(["fr", "en"]),
   device: z.enum(DEVICE_KINDS),
   installed: z.boolean(),
-  source: z
-    .string()
-    .regex(/^[a-z0-9-]{1,24}$/)
-    .nullable(),
+  source: z.nullable(z.string().check(z.regex(/^[a-z0-9-]{1,24}$/))),
 });
 export type VisitInfo = z.infer<typeof VisitInfoSchema>;
 
@@ -54,9 +51,9 @@ export const FEEDBACK_PER_DAY = 5;
 /** Un avis de joueur : une note de 1 à 5, quelques mots, ou les deux. */
 export const FeedbackSchema = z
   .strictObject({
-    rating: z.number().int().min(1).max(5).nullable(),
-    text: z.string().trim().max(FEEDBACK_MAX_LENGTH),
+    rating: z.nullable(z.int().check(z.gte(1), z.lte(5))),
+    text: z.string().check(z.trim(), z.maxLength(FEEDBACK_MAX_LENGTH)),
     lang: z.enum(["fr", "en"]),
   })
-  .refine((value) => value.rating !== null || value.text.length > 0);
+  .check(z.refine((value) => value.rating !== null || value.text.length > 0));
 export type Feedback = z.infer<typeof FeedbackSchema>;

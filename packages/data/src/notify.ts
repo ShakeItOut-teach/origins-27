@@ -2,7 +2,7 @@
  * Les notifications sur le téléphone (QV-20, ADR 0083) : les sortes que le joueur choisit, et
  * les chiffres que le moteur, le serveur et la base partagent.
  */
-import { z } from "zod";
+import { z } from "zod/mini";
 import type { UiElementId } from "./ids";
 
 /** Les sortes de notification, dans l'ordre où le joueur les voit. */
@@ -24,54 +24,38 @@ export const NOTIFY_UNLOCK: Readonly<Record<NotifyKind, UiElementId>> = {
 export const NOTIFY = z
   .strictObject({
     /** Le bouclier qui tombe est annoncé ce nombre de minutes avant. */
-    shieldLeadMinutes: z
-      .number()
-      .int()
-      .min(1)
-      .max(24 * 60),
+    shieldLeadMinutes: z.number().check(z.int(), z.gte(1), z.lte(24 * 60)),
     /**
      * Les attaques de rivaux simulés annoncées d'avance, au plus : la prochaine et celles qui
      * suivront si le joueur ne revient pas. La base n'en accepte pas plus de 3
      * (`prevoir_notifications`).
      */
-    attacksAhead: z.number().int().min(1).max(3),
+    attacksAhead: z.int().check(z.gte(1), z.lte(3)),
     /** Au plus ce nombre de notifications par lot de la fonction `pousser`. */
-    batch: z.number().int().min(1).max(500),
+    batch: z.int().check(z.gte(1), z.lte(500)),
     /**
      * Un lot plein en appelle un autre, jusqu'à ce nombre de lots par passage : le débit suit
      * la file (au plus `batch × rounds` notifications par minute).
      */
-    rounds: z.number().int().min(1).max(50),
+    rounds: z.int().check(z.gte(1), z.lte(50)),
     /** Après ce temps, un passage ne commence plus de lot (la tâche attend 60 s au plus). */
-    roundsBudgetMs: z.number().int().min(1000).max(40_000),
+    roundsBudgetMs: z.int().check(z.gte(1000), z.lte(40_000)),
     /** Au plus ce nombre d'appels de `pousser` par minute pour tout le jeu (règle B-08). */
-    pushCallsMax: z.number().int().min(1).max(60),
+    pushCallsMax: z.int().check(z.gte(1), z.lte(60)),
     /** Une notification en retard de plus de ces minutes (panne) ne part plus : elle s'efface. */
-    lateMinutes: z
-      .number()
-      .int()
-      .min(1)
-      .max(24 * 60),
+    lateMinutes: z.number().check(z.int(), z.gte(1), z.lte(24 * 60)),
     /** Le service d'envoi garde le message ce temps au plus si le téléphone est éteint. */
-    ttlSeconds: z
-      .number()
-      .int()
-      .min(60)
-      .max(24 * 3600),
+    ttlSeconds: z.number().check(z.int(), z.gte(60), z.lte(24 * 3600)),
     /** Une visite compte « après une notification » dans ce nombre de minutes. */
-    visitWindowMinutes: z
-      .number()
-      .int()
-      .min(1)
-      .max(24 * 60),
+    visitWindowMinutes: z.number().check(z.int(), z.gte(1), z.lte(24 * 60)),
     /** Au plus ce nombre d'appareils abonnés par joueur ; au-delà, le plus ancien part. */
-    devicesMax: z.number().int().min(1).max(50),
+    devicesMax: z.int().check(z.gte(1), z.lte(50)),
     /** Un abonnement d'un joueur qui n'est pas venu depuis ces jours s'efface. */
-    idleDays: z.number().int().min(1).max(365),
+    idleDays: z.int().check(z.gte(1), z.lte(365)),
     /** Les totaux par jour s'effacent après ces jours. */
-    statsKeepDays: z.number().int().min(1).max(365),
+    statsKeepDays: z.int().check(z.gte(1), z.lte(365)),
     /** Le temps maximal d'un envoi au service d'un navigateur (règle B-15). */
-    sendTimeoutMs: z.number().int().min(1000).max(30_000),
+    sendTimeoutMs: z.int().check(z.gte(1000), z.lte(30_000)),
   })
   .parse({
     shieldLeadMinutes: 60,

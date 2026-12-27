@@ -45,6 +45,9 @@ const NEIGHBOUR = {
 };
 const FARAWAY = { ...NEIGHBOUR, numero: 9, nom: "Lointaine", place: null, zone: null };
 
+const codesSent = (sent: unknown): string[] =>
+  (Array.isArray(sent) ? sent : []).map((code) => FriendCodeSchema.parse(code));
+
 const page = (changes: object = {}) => ({
   code: "ABC234",
   comptes: 0,
@@ -300,10 +303,7 @@ describe("/amis {} : donner un code", () => {
     }
     const t = opened(page({ code: null, amis: [NEIGHBOUR] }), saved(FRIENDS_TIER));
     let given: string | undefined;
-    t.db.answer(
-      "donner_code_ami",
-      ({ p_codes }) => (given = FriendCodeSchema.array().parse(p_codes)[0]),
-    );
+    t.db.answer("donner_code_ami", ({ p_codes }) => (given = codesSent(p_codes)[0]));
     const reply = await t.post("amis", {});
     expect(reply.body).toMatchObject({ code: given, friends: [{ id: 4 }] });
     await t.settle();
@@ -330,7 +330,7 @@ describe("/amis {} : donner un code", () => {
     let seed = 0;
     const asked: string[] = [];
     t.db.answer("donner_code_ami", ({ p_codes }) => {
-      asked.push(...FriendCodeSchema.array().parse(p_codes));
+      asked.push(...codesSent(p_codes));
       return asked[1];
     });
     const deps = {

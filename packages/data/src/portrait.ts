@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "zod/mini";
 import { HERO_IDS } from "./heroes";
 import type { HeroId } from "./heroes";
 import { APEX_LINEAGES } from "./ids";
@@ -23,7 +23,7 @@ const WORDS = {
   outline: z.enum(OUTLINE_IDS),
 };
 
-export const PortraitSchema = z.strictObject(WORDS).readonly();
+export const PortraitSchema = z.readonly(z.strictObject(WORDS));
 export type Portrait = z.infer<typeof PortraitSchema>;
 
 export const PortraitOrderSchema = z.strictObject({
@@ -38,7 +38,7 @@ export const PLAIN_PORTRAIT: Portrait = PortraitSchema.parse({
 });
 
 export const PortraitRulesSchema = z.strictObject({
-  cuirassRepelled: z.number().int().positive(),
+  cuirassRepelled: z.int().check(z.positive()),
 });
 export type PortraitRules = z.infer<typeof PortraitRulesSchema>;
 

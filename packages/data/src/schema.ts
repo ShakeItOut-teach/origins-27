@@ -1,5 +1,5 @@
 /** Schémas de validation : une donnée invalide fait échouer le chargement et les tests. */
-import { z } from "zod";
+import { z } from "zod/mini";
 import type { ALLIANCE_SHOP_IDS, MUTATION_IDS } from "./ids";
 import {
   ALLIANCE_BRANCHES,
@@ -27,16 +27,16 @@ import type { OrganelleSchema } from "./organelle-schema";
 
 export { OrganelleEffectSchema, OrganelleSchema } from "./organelle-schema";
 
-const positiveInt = z.number().int().positive();
-const nonNegativeInt = z.number().int().nonnegative();
-const percent = z.number().int().min(1).max(100);
+const positiveInt = z.int().check(z.positive());
+const nonNegativeInt = z.int().check(z.nonnegative());
+const percent = z.int().check(z.gte(1), z.lte(100));
 
 const curve = CurveSchema;
 
 export const MutationSchema = z.strictObject({
   stat: z.enum(STAT_IDS),
   /** Pourcentage ajouté (négatif pour une réduction de coût ou de durée). */
-  percent: z.number().int().min(-90).max(500),
+  percent: z.int().check(z.gte(-90), z.lte(500)),
   trait: z.enum(TRAIT_IDS),
   /** Sa famille, sa colonne de la grille : trois gènes d'une même famille ouvrent une lignée. */
   family: z.enum(GENE_FAMILIES),
@@ -60,19 +60,19 @@ const BalanceFields = z.strictObject({
    * une nuit. Ensuite, seule la réserve ordinaire compte.
    */
   startReserve: z.strictObject({
-    lastDay: z.number().int().min(1).max(SEASON_DAYS),
-    hours: z.number().int().min(1).max(24),
+    lastDay: z.int().check(z.gte(1), z.lte(SEASON_DAYS)),
+    hours: z.int().check(z.gte(1), z.lte(24)),
   }),
   /**
    * Les bonus et malus d'une statistique s'additionnent (ceux de l'entretien se multiplient,
    * ADR 0093), mais jamais en dessous de ce pourcentage : une durée, un coût ou un entretien ne
    * tombe jamais sous le quart de sa valeur.
    */
-  modifierFloorPercent: z.number().int().min(-99).max(0),
+  modifierFloorPercent: z.int().check(z.gte(-99), z.lte(0)),
   upgrade: z.strictObject({
     /** Le coût est multiplié par ce pourcentage à chaque niveau (160 = ×1,6). */
-    costGrowthPercent: z.number().int().min(101),
-    timeGrowthPercent: z.number().int().min(100),
+    costGrowthPercent: z.int().check(z.gte(101)),
+    timeGrowthPercent: z.int().check(z.gte(100)),
   }),
   organelles: OrganellesSchema,
   mutations: z.strictObject({
@@ -109,7 +109,7 @@ const BalanceFields = z.strictObject({
           restSeconds: positiveInt,
         }),
       )
-      .length(3),
+      .check(z.length(3)),
   }),
   sorties: z.strictObject({ places: positiveInt }),
   /** Les cellules filles : ce que chacune coûte et le temps qu'elle met à naître. */
@@ -122,10 +122,10 @@ const BalanceFields = z.strictObject({
   genes: z.strictObject({ tier: positiveInt, lineageGenes: positiveInt }),
   /** Ce qu'apporte chaque lignée. */
   lineages: z.strictObject({
-    metabolism: z.strictObject({ stat: z.enum(STAT_IDS), percent: z.number().int() }),
-    predation: z.strictObject({ stat: z.enum(STAT_IDS), percent: z.number().int() }),
-    mobility: z.strictObject({ stat: z.enum(STAT_IDS), percent: z.number().int() }),
-    resilience: z.strictObject({ stat: z.enum(STAT_IDS), percent: z.number().int() }),
+    metabolism: z.strictObject({ stat: z.enum(STAT_IDS), percent: z.int() }),
+    predation: z.strictObject({ stat: z.enum(STAT_IDS), percent: z.int() }),
+    mobility: z.strictObject({ stat: z.enum(STAT_IDS), percent: z.int() }),
+    resilience: z.strictObject({ stat: z.enum(STAT_IDS), percent: z.int() }),
   } satisfies Record<(typeof GENE_FAMILIES)[number], unknown>),
   /**
    * L'entretien : chaque cellule fille vivante consomme du sucre, en millièmes d'unité par
@@ -145,7 +145,7 @@ const BalanceFields = z.strictObject({
      */
     famineSeconds: positiveInt,
     /** Part des cellules à la maison qui meurent à chaque vague (au moins une). */
-    faminePercent: z.number().int().min(1).max(100),
+    faminePercent: z.int().check(z.gte(1), z.lte(100)),
   }),
   hunt: z.strictObject({
     /** Une cellule du bon type contre la bonne proie compte ce nombre de fois. */
@@ -153,9 +153,9 @@ const BalanceFields = z.strictObject({
     /** Durée pendant laquelle le joueur peut toucher la proie, à l'arrivée du groupe. */
     strikeWindowSeconds: positiveInt,
     /** Force en plus, en pourcentage, quand le joueur touche la proie pendant le combat. */
-    strikeAttackPercent: z.number().int().min(0).max(400),
+    strikeAttackPercent: z.int().check(z.gte(0), z.lte(400)),
     /** Part des pertes ordinaires subie à la chasse aux proies (les prédateurs gardent les leurs). */
-    preyLossPercent: z.number().int().min(0).max(100),
+    preyLossPercent: z.int().check(z.gte(0), z.lte(100)),
     /** Du plus proche au plus loin. */
     bands: z
       .array(
@@ -168,7 +168,7 @@ const BalanceFields = z.strictObject({
           restSeconds: positiveInt,
         }),
       )
-      .length(3),
+      .check(z.length(3)),
   }),
   quests: z.strictObject({
     /** Palier à partir duquel le joueur reçoit des quêtes. */
@@ -254,10 +254,10 @@ const BalanceFields = z.strictObject({
      * Certains partent vite puis ralentissent, d'autres l'inverse : jusqu'à ce pourcentage de
      * plus le premier jour, et de moins le dernier (ou l'inverse).
      */
-    pacePercent: z.number().int().min(0).max(90),
+    pacePercent: z.int().check(z.gte(0), z.lte(90)),
     /** Sous ce centile d'ambition, l'organisme abandonne un jour entre ces deux-là : son score se fige. */
     quit: z.strictObject({
-      belowPercentile: z.number().int().min(0).max(100),
+      belowPercentile: z.int().check(z.gte(0), z.lte(100)),
       fromDay: positiveInt,
       toDay: positiveInt,
     }),
@@ -270,21 +270,23 @@ const BalanceFields = z.strictObject({
     .array(
       z.strictObject({
         /** La ligue accueille les joueurs classés dans ce premier pourcentage. */
-        topPercent: z.number().int().min(1).max(100),
+        topPercent: z.int().check(z.gte(1), z.lte(100)),
         rewardPercent: positiveInt,
       }),
     )
-    .min(2),
+    .check(z.minLength(2)),
   leagueReward: z.strictObject({ sugar: positiveInt, bricks: positiveInt, proteins: positiveInt }),
   /** Les prédateurs de l'océan : des animaux à chasser, plus forts près de la surface. */
   predators: z.strictObject({
     sector: positiveInt,
-    chancePercent: z.number().int().min(1).max(100),
+    chancePercent: z.int().check(z.gte(1), z.lte(100)),
     /** Un prédateur reste ce temps-là, puis un autre apparaît ailleurs. */
     epochHours: positiveInt,
     energy: positiveInt,
     /** Du plus faible au plus fort, dans les abysses. */
-    levels: z.array(z.strictObject({ power: positiveInt, proteins: positiveInt })).min(1),
+    levels: z
+      .array(z.strictObject({ power: positiveInt, proteins: positiveInt }))
+      .check(z.minLength(1)),
   }),
   events: EventsSchema,
   /**
@@ -292,8 +294,8 @@ const BalanceFields = z.strictObject({
    * maximum d'origine. Ces niveaux-là coûtent et durent autrement, pour occuper la saison.
    */
   nucleusRule: z.strictObject({
-    statPercentPerLevel: z.number().int().min(0).max(20),
-    storageAhead: z.number().int().min(0).max(5),
+    statPercentPerLevel: z.int().check(z.gte(0), z.lte(20)),
+    storageAhead: z.int().check(z.gte(0), z.lte(5)),
     /**
      * Le prix du rang 2 du Noyau, en unités, et la durée de son chantier, en secondes : le premier
      * chantier de la cellule (ADR 0140).
@@ -303,7 +305,7 @@ const BalanceFields = z.strictObject({
      * Le rang où le Noyau retrouve son prix ordinaire ; les rangs d'avant le rejoignent depuis
      * `firstRank` en progression régulière (ADR 0140).
      */
-    regularFromRank: z.number().int().min(3).max(10),
+    regularFromRank: z.int().check(z.gte(3), z.lte(10)),
   }),
   /** Ce que le Noyau demande pour monter d'un rang (lot 3, ADR 0104). */
   nucleusRotation: NucleusRotationSchema,
@@ -316,8 +318,8 @@ const BalanceFields = z.strictObject({
      */
     maxLevel: positiveInt,
     /** Croissance du coût et de la durée d'un niveau au suivant, au-delà du maximum d'origine. */
-    costGrowthPercent: z.number().int().min(100),
-    timeGrowthPercent: z.number().int().min(100),
+    costGrowthPercent: z.int().check(z.gte(100)),
+    timeGrowthPercent: z.int().check(z.gte(100)),
     /** Un niveau supérieur dure au moins cela, multiplié par son rang au-dessus du maximum d'origine. */
     minMinutesPerLevel: positiveInt,
     /**
@@ -325,14 +327,14 @@ const BalanceFields = z.strictObject({
      * et les durées grandissent à ce rythme, et le plancher de durée ajoute ces minutes par rang.
      * Sans lui, une seule pente jusqu'au plus haut rang.
      */
-    late: z
-      .strictObject({
+    late: z.optional(
+      z.strictObject({
         fromLevel: positiveInt,
-        costGrowthPercent: z.number().int().min(100),
-        timeGrowthPercent: z.number().int().min(100),
+        costGrowthPercent: z.int().check(z.gte(100)),
+        timeGrowthPercent: z.int().check(z.gte(100)),
         minMinutesPerLevel: positiveInt,
-      })
-      .optional(),
+      }),
+    ),
   }),
   /** La course à l'APEX : sortir des eaux depuis la dernière zone, et arriver avant les autres. */
   apex: z.strictObject({
@@ -357,7 +359,7 @@ const BalanceFields = z.strictObject({
      */
     landRanks: z.strictObject({
       levels: positiveInt,
-      storageGrowthPercent: z.number().int().min(100),
+      storageGrowthPercent: z.int().check(z.gte(100)),
     }),
   }),
   /**
@@ -368,10 +370,10 @@ const BalanceFields = z.strictObject({
     tier: positiveInt,
     maxLevel: positiveInt,
     cost: z.strictObject({ sugar: positiveInt, bricks: positiveInt, proteins: positiveInt }),
-    costGrowthPercent: z.number().int().min(100),
+    costGrowthPercent: z.int().check(z.gte(100)),
     powers: z.record(
       z.enum(DRILL_IDS),
-      z.strictObject({ stat: z.enum(STAT_IDS), percentPerLevel: z.number().int() }),
+      z.strictObject({ stat: z.enum(STAT_IDS), percentPerLevel: z.int() }),
     ),
   }),
   crisis: CrisisSchema,
@@ -386,7 +388,7 @@ const BalanceFields = z.strictObject({
     /** Nombre de places récompensées. */
     top: positiveInt,
     /** Ce que l'on mesure, semaine après semaine. */
-    themes: z.array(z.enum(RANKING_IDS)).min(1),
+    themes: z.array(z.enum(RANKING_IDS)).check(z.minLength(1)),
     rewards: z
       .array(
         z.strictObject({
@@ -398,7 +400,7 @@ const BalanceFields = z.strictObject({
           proteins: nonNegativeInt,
         }),
       )
-      .min(1),
+      .check(z.minLength(1)),
   }),
   /** Coffres de récompense : au-delà de ce nombre en attente, le plus ancien s'ouvre tout seul. */
   rewardChests: z.strictObject({ kept: positiveInt }),
@@ -414,7 +416,7 @@ const BalanceFields = z.strictObject({
     tier: positiveInt,
     leader: z.strictObject({ voteAfterDays: nonNegativeInt }),
     chat: z.strictObject({
-      maxLength: z.number().int().min(20).max(1000),
+      maxLength: z.int().check(z.gte(20), z.lte(1000)),
       perMinute: positiveInt,
       keepDays: positiveInt,
       hideAfterReports: positiveInt,
@@ -429,7 +431,7 @@ const BalanceFields = z.strictObject({
       maxLevel: positiveInt,
       /** Points pour le premier niveau ; chaque niveau suivant en demande davantage. */
       needBase: positiveInt,
-      needGrowthPercent: z.number().int().min(100),
+      needGrowthPercent: z.int().check(z.gte(100)),
       /** Ce que chaque membre simulé verse par jour. */
       memberPointsPerDay: positiveInt,
     }),
@@ -438,14 +440,14 @@ const BalanceFields = z.strictObject({
       z.strictObject({
         branch: z.enum(ALLIANCE_BRANCHES),
         stats: z.array(z.enum(STAT_IDS)),
-        perLevel: z.number().int(),
+        perLevel: z.int(),
       }),
     ),
     donation: z.strictObject({
       cost: CostSchema,
       points: positiveInt,
       /** Ce que rapporte un don à la technologie recommandée, en pourcentage. */
-      recommendedPercent: z.number().int().min(100),
+      recommendedPercent: z.int().check(z.gte(100)),
       perDay: positiveInt,
     }),
     /** Contribution à partir de laquelle on choisit la technologie recommandée. */
@@ -459,13 +461,13 @@ const BalanceFields = z.strictObject({
       credits: positiveInt,
       points: positiveInt,
       /** Ce que l'aide des alliés retire au temps qu'il reste à un chantier, en pourcentage. */
-      buildPercent: z.number().int().min(1).max(90),
+      buildPercent: z.int().check(z.gte(1), z.lte(90)),
     }),
     reinforcements: z.strictObject({
       /** Les alliés à cette distance viennent défendre. */
       cells: positiveInt,
       /** Part de sa garde que chaque allié envoie. */
-      percent: z.number().int().min(1).max(100),
+      percent: z.int().check(z.gte(1), z.lte(100)),
     }),
     gift: z.strictObject({
       sugar: nonNegativeInt,
@@ -473,7 +475,9 @@ const BalanceFields = z.strictObject({
       proteins: nonNegativeInt,
       energy: nonNegativeInt,
       /** Le cadeau grossit avec le niveau de l'alliance. */
-      levels: z.array(z.strictObject({ from: positiveInt, percent: positiveInt })).min(1),
+      levels: z
+        .array(z.strictObject({ from: positiveInt, percent: positiveInt }))
+        .check(z.minLength(1)),
     }),
     shop: z.strictObject({
       energy: z.strictObject({ price: positiveInt, amount: positiveInt }),
@@ -491,8 +495,8 @@ const BalanceFields = z.strictObject({
     playerSpacing: positiveInt,
     /** Côté des cases invisibles qui contiennent chacune au plus un lieu. */
     placeCell: positiveInt,
-    placeChancePercent: z.number().int().min(1).max(100),
-    sugarChancePercent: z.number().int().min(1).max(99),
+    placeChancePercent: z.int().check(z.gte(1), z.lte(100)),
+    sugarChancePercent: z.int().check(z.gte(1), z.lte(99)),
     /** Un lieu plus proche que cela de la cellule est ignoré (il serait dessous). */
     minDistance: positiveInt,
     /** Nombre de cases regardées de chaque côté du joueur. */
@@ -530,13 +534,15 @@ function apexReachable(balance: z.infer<typeof BalanceFields>): boolean {
   return balance.apex.allBuildingsLevel <= balance.higherRanks.maxLevel;
 }
 
-export const BalanceSchema = BalanceFields.refine(evolutionsKeepSome)
-  .refine(helpStaysShort)
-  .refine(lateRanksFit)
-  .refine(troopRanksHold)
-  .refine(splicingHolds)
-  .refine(apexReachable)
-  .refine((balance) => gridIsFull(balance.mutations));
+export const BalanceSchema = BalanceFields.check(
+  z.refine(evolutionsKeepSome),
+  z.refine(helpStaysShort),
+  z.refine(lateRanksFit),
+  z.refine(troopRanksHold),
+  z.refine(splicingHolds),
+  z.refine(apexReachable),
+  z.refine((balance) => gridIsFull(balance.mutations)),
+);
 export type Balance = z.infer<typeof BalanceSchema>;
 export type OrganelleData = z.infer<typeof OrganelleSchema>;
 export type MutationData = z.infer<typeof MutationSchema>;

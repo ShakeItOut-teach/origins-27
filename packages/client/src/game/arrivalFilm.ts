@@ -100,6 +100,10 @@ export function filmTitleAt(lang: Lang, moment: number | null): FilmLine[] {
   return lines.map((text, index) => ({ text, size: title.sizes[lang][index] ?? 0 }));
 }
 
+export function filmPlay(lang: Lang): string {
+  return TEXTS[lang]["film.play"];
+}
+
 export function filmPromises(lang: Lang): string[] {
   return FILM_TITLES.filter(({ key }) => key !== "film.goal").map(({ key }) =>
     onOneLine(TEXTS[lang][key]),

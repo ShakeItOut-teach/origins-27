@@ -1,9 +1,9 @@
-import { z } from "zod";
+import { z } from "zod/mini";
 import { TROOP_IDS } from "./ids";
 import type { HeroRole } from "./heroes";
 import type { ApexLineage } from "./ids";
 
-const percent = z.number().int().min(0).max(100);
+const percent = z.int().check(z.gte(0), z.lte(100));
 
 /** La part de la force d'une unité qui va à l'attaque, et celle qui va à la défense. */
 const SplitSchema = z.strictObject({ attackPercent: percent, defensePercent: percent });
@@ -16,7 +16,7 @@ function sameTotal(splits: Readonly<Record<string, Split>>): boolean {
 }
 
 /** La part d'une lignée : jusqu'à dix fois la puissance de la cellule, en attaque ou en défense. */
-const lineagePercent = z.number().int().min(0).max(1000);
+const lineagePercent = z.int().check(z.gte(0), z.lte(1000));
 const LineageSplitSchema = z.strictObject({
   attackPercent: lineagePercent,
   defensePercent: lineagePercent,
@@ -45,7 +45,7 @@ export const TournamentSchema = z
      * joueur paisible à 3,8 fois pour le grand pilleur, journal du 19/12/2026) ; la défense est
      * rare, elle vaut plus. À valeur égale, la meilleure lignée change d'une armée à l'autre.
      */
-    defenseWeightPercent: z.number().int().min(100).max(1000),
+    defenseWeightPercent: z.int().check(z.gte(100), z.lte(1000)),
     /**
      * L'unité APEX : une part de la puissance de la cellule, en attaque et en défense, selon la
      * lignée. Le Tyrannosaure frappe, l'Ankylosaure tient ; toutes ont la même valeur.
@@ -62,9 +62,9 @@ export const TournamentSchema = z
       earlyBird: LineageSplitSchema,
     } satisfies Record<ApexLineage, unknown>),
     hero: z.strictObject({
-      armyPpmPerPowerTenth: z.number().int().min(0).max(10_000),
-      armyPpmPerSymbiosomeLevel: z.number().int().min(0).max(10_000),
-      maxApexPercent: z.number().int().min(0).max(99),
+      armyPpmPerPowerTenth: z.int().check(z.gte(0), z.lte(10_000)),
+      armyPpmPerSymbiosomeLevel: z.int().check(z.gte(0), z.lte(10_000)),
+      maxApexPercent: z.int().check(z.gte(0), z.lte(99)),
       roles: z
         .strictObject({
           attack: SplitSchema,
@@ -72,7 +72,7 @@ export const TournamentSchema = z
           mixed: SplitSchema,
           movement: SplitSchema,
         } satisfies Record<HeroRole, unknown>)
-        .refine(sameTotal, { message: "tous les rôles ont le même total" }),
+        .check(z.refine(sameTotal, { message: "tous les rôles ont le même total" })),
     }),
     /**
      * Les organismes simulés sortis des eaux jouent tant que le monde a moins de `belowHumans`
@@ -81,16 +81,18 @@ export const TournamentSchema = z
      * (`armyPercent` de la garde) ; leur unité APEX : `unitPercent` de leur attaque et de leur garde.
      */
     simulated: z.strictObject({
-      belowHumans: z.number().int().min(1).max(500),
+      belowHumans: z.int().check(z.gte(1), z.lte(500)),
       troop: z.enum(TROOP_IDS),
-      armyPercent: z.number().int().min(1).max(1000),
-      unitPercent: z.number().int().min(0).max(1000),
+      armyPercent: z.int().check(z.gte(1), z.lte(1000)),
+      unitPercent: z.int().check(z.gte(0), z.lte(1000)),
     }),
   })
-  .refine((tournament) => sameValue(tournament.lineages, tournament.defenseWeightPercent), {
-    message: "toutes les lignées ont la même valeur",
-    path: ["lineages"],
-  });
+  .check(
+    z.refine((tournament) => sameValue(tournament.lineages, tournament.defenseWeightPercent), {
+      message: "toutes les lignées ont la même valeur",
+      path: ["lineages"],
+    }),
+  );
 export type Tournament = z.infer<typeof TournamentSchema>;
 
 export const TOURNAMENT: Tournament = TournamentSchema.parse({

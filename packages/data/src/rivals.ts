@@ -2,10 +2,10 @@
  * Les rivaux : leur schéma et leurs chiffres, à part de `schema.ts` et de `balance.ts`, qui les
  * reprennent sous `rivals`. Tout changement de chiffre se note dans docs/equilibrage/journal.md.
  */
-import { z } from "zod";
+import { z } from "zod/mini";
 import { CurveSchema } from "./curve";
 
-const positiveInt = z.number().int().positive();
+const positiveInt = z.int().check(z.positive());
 
 /** Les caractères des organismes simulés (ADR 0073), dans l'ordre du tirage. */
 export const RIVAL_CHARACTERS = ["raider", "defender", "peaceful", "opportunist"] as const;
@@ -60,7 +60,7 @@ export const RivalsSchema = z.strictObject({
     /** Durée de l'aller-retour par pas de distance (un voisin direct est à un pas). */
     stepSeconds: positiveInt,
     /** Pourcentage de force ajoutée au groupe si le joueur touche pendant le combat. */
-    strikeAttackPercent: z.number().int().min(0).max(100),
+    strikeAttackPercent: z.int().check(z.gte(0), z.lte(100)),
     /** Charge que chaque survivante rapporte, en unités de sucre (une brique en vaut deux). */
     carryPerCell: positiveInt,
     /** Après un pillage, le rival se referme ce nombre d'heures. */
@@ -68,20 +68,20 @@ export const RivalsSchema = z.strictObject({
     /** Poids d'une protéine, en unités de sucre. Les protéines se chargent en dernier. */
     proteinWeight: positiveInt,
     /** Part des protéines d'un organisme qu'un pillage peut prendre, au plus. */
-    proteinSharePercent: z.number().int().min(0).max(100),
+    proteinSharePercent: z.int().check(z.gte(0), z.lte(100)),
     /** Accélérations d'une heure gagnées au premier pillage réussi contre un nouvel ennemi. */
-    newFoeBoosts: z.number().int().min(0).max(5),
+    newFoeBoosts: z.int().check(z.gte(0), z.lte(5)),
   }),
   /** Les pertes d'un combat contre un organisme (humain ou simulé). */
   combat: z
     .strictObject({
-      attackerLossPercent: z.number().int().min(1).max(100),
+      attackerLossPercent: z.int().check(z.gte(1), z.lte(100)),
       /** Au demi-point près : la décision 4 de l'ADR 0080 la baisse « très faiblement ». */
-      defenderLossPercent: z.number().min(1).max(100).multipleOf(0.5),
-      minLossPercent: z.number().int().min(0).max(100),
-      maxLossPercent: z.number().int().min(1).max(100),
+      defenderLossPercent: z.number().check(z.gte(1), z.lte(100), z.multipleOf(0.5)),
+      minLossPercent: z.int().check(z.gte(0), z.lte(100)),
+      maxLossPercent: z.int().check(z.gte(1), z.lte(100)),
     })
-    .refine((value) => value.minLossPercent <= value.maxLossPercent),
+    .check(z.refine((value) => value.minLossPercent <= value.maxLossPercent)),
   spy: z.strictObject({
     /** Combien de temps un espionnage réussi reste valable. */
     hours: positiveInt,
@@ -120,9 +120,9 @@ export const RivalsSchema = z.strictObject({
   away: z.strictObject({ hours: positiveInt, restHours: positiveInt }),
   versus: z.strictObject({
     tier: positiveInt,
-    minPowerPercent: z.number().int().min(0).max(100),
+    minPowerPercent: z.int().check(z.gte(0), z.lte(100)),
     perTargetPerDay: positiveInt,
-    weeklyLootPercent: z.number().int().min(1).max(100),
+    weeklyLootPercent: z.int().check(z.gte(1), z.lte(100)),
     holdHours: positiveInt,
   }),
   /**
@@ -130,7 +130,7 @@ export const RivalsSchema = z.strictObject({
    * changer d'heure.
    */
   night: z.strictObject({
-    hours: z.number().min(1).max(23).multipleOf(0.25),
+    hours: z.number().check(z.gte(1), z.lte(23), z.multipleOf(0.25)),
     changeHours: positiveInt,
   }),
 });
