@@ -35,21 +35,21 @@ async function makeStates() {
   const now = Date.now();
   const born = (seed, slot) =>
     core.createPlayer(seed, now - 12 * DAY, now, { worldSeed: 27, slot });
-  const state = (tier, young) => {
+  const state = (tier) => {
     const mine = born(7, 4);
     const cards = SLOTS.map((slot, index) => {
       const card = core.humanCard({ ...born(slot, slot), tier: 9, shieldUntil: 0 });
       const scores = Object.fromEntries(
         Object.keys(card.scores).map((id) => [id, 900_000 - index]),
       );
-      return { ...card, ...face(index), scores, tier: young && index === 0 ? 3 : 9 };
+      return { ...card, ...face(index), scores, tier: 9 };
     });
     const harvests = { 1: 0, 3: 2, 4: 5 }[tier] ?? 200;
     const shown = { ...mine, tier, energy: 10, counters: { ...mine.counters, harvests } };
     return core.withCrowd(shown, { cards });
   };
-  const build = (tier, young = false) => {
-    const made = state(tier, young);
+  const build = (tier) => {
+    const made = state(tier);
     return { state: made, absence: core.summarizeAbsence(made, made) };
   };
   return { build, close: () => vite.close() };
@@ -71,13 +71,16 @@ const stub = (scene) => `(() => {
   const json = (body, status = 200) => new Response(JSON.stringify(body), { status });
   const never = () => new Promise(() => undefined);
   const say = (word) => word === "attente" ? never() : word === "panne" ? json({}, 500) : json(word);
-  const world = window.__monde = { page: scene.page, word: scene.word };
+  const world = window.__monde = { page: scene.page, word: scene.word, host: scene.host ?? null };
   const answer = (path, body) => {
     told.push([path, body]);
     if (path === "etat") return json({ ...scene.visit, ...scene.told, created: scene.created === true, ...(scene.created ? { friend: "near" } : {}) });
     if (path !== "amis") return json({ state: scene.visit.state, outcome: { ok: true } });
-    if ("regarder" in body)
-      return typeof scene.host === "string" ? say(scene.host) : json({ status: "done", host: scene.host ?? null });
+    if ("regarder" in body) {
+      const { host } = world;
+      return typeof host === "string" ? say(host) : json({ status: "done", host });
+    }
+    if ("finir" in body) return say(world.word);
     if ("demander" in body || "repondre" in body) {
       if (scene.after !== undefined && typeof world.word === "object") world.page = scene.after;
       return say(world.word);

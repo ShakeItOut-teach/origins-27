@@ -28,6 +28,9 @@ const tab = (requests, more = {}) => ({
   ...more,
 });
 
+const HIS = { ...PAGE, friends: [mine] };
+const ends = (press, more) => ({ row: 0, page: HIS, press, grows: true, ...more });
+
 const link = (host, more) => ({ row: null, open: [], address: "/?ami=K7PM2Q", host, ...more });
 
 const SCENES = {
@@ -49,10 +52,26 @@ const SCENES = {
   "autre-sans-place": { ...asks("theyAreFull"), row: 1, says: /plus de place/ },
   parti: { ...asks("nobody"), says: /plus dans votre océan/ },
   "trente-amis": { row: 0, page: { ...PAGE, friends: THIRTY }, says: /Vous avez 30 amis/ },
-  "autre-trop-jeune": { row: 0, young: true, says: /encore jeune/ },
+  "autre-trop-jeune": { ...asks("tooYoung"), says: /encore jeune/ },
   inconnu: { row: 0, page: { ...PAGE, requests: null, sent: null }, says: /Réessayer/ },
   "panne-page": { row: 0, page: "panne", says: /Réessayer/ },
-  "deja-amis": { row: 0, page: { ...PAGE, friends: [mine] }, says: /Ne plus être amis/ },
+  "attente-reessayer": {
+    ...{ row: 0, page: "panne", next: "attente", press: ["friend-retry"] },
+    says: /Réessayer…/,
+  },
+  "echec-reessayer": { row: 0, page: "panne", press: ["friend-retry"], says: /n’a pas répondu/ },
+  "deja-amis": { row: 0, page: HIS, says: /Ne plus être amis/ },
+  "fin-question": ends(["friend-end"], { says: /Rester amis/ }),
+  "fin-attente": ends(["friend-end", "friend-end-confirm"], {
+    word: "attente",
+    says: /Ne plus être amis…/,
+  }),
+  "fin-panne": ends(["friend-end", "friend-end-confirm"], {
+    ...{ word: "panne", says: /n’a pas répondu/ },
+  }),
+  "fin-faite": ends(["friend-end", "friend-end-confirm"], {
+    ...{ word: { status: "done" }, misses: "player-map" },
+  }),
   recue: { row: 1, page: FROM_HER, says: /vous demande en ami/ },
   "recue-trente-amis": { row: 1, page: { ...FROM_HER, friends: THIRTY }, says: /30 amis/ },
   "attente-accepter": { ...replies("friend", "accept"), word: "attente", says: /Accepter…/ },
@@ -76,9 +95,15 @@ const SCENES = {
     press: ["friend-requests-all"],
   }),
   "demandes-inconnues": tab(null),
+  "demandes-attente-reessayer": tab(null, {
+    ...{ next: "attente", press: ["friend-requests-retry"], says: /Réessayer…/ },
+  }),
   "lien-meme-ocean": link({ ...face(1), slot: SLOTS[1] }, { says: /Demander en ami/ }),
   "lien-autre-ocean": link({ ...face(1), otherOcean: true }, { says: /Joue dans un autre océan/ }),
   "lien-panne": link("panne", { says: /n’a pas répondu/ }),
+  "lien-attente-reessayer": link("panne", {
+    ...{ next: "attente", press: ["friend-link-retry"], says: /Réessayer…/ },
+  }),
   "lien-rien-a-dire": link(face(1), { misses: "friend-link-other" }),
   "lien-nouveau-venu": link(face(1), {
     tier: 1,
@@ -128,6 +153,8 @@ async function play(page, scene, visit, lang) {
   for (const id of scene.open ?? ["tab-season"]) await touch(page, byId(id));
   if (scene.row !== null) await touch(page, byId("ranking-open"), scene.row ?? 0);
   const before = await page.evaluate(area);
+  if (scene.next !== undefined)
+    await page.evaluate(`__monde.page = __monde.host = "${scene.next}"`);
   for (const id of scene.press ?? []) await touch(page, byId(id));
   await sleep(300);
   return before;
@@ -147,7 +174,7 @@ async function check(page, scene, before) {
     if (await has(`${byId(id)}.wait-dot, ${byId(id)} .wait-dot`))
       found.push(`${id} garde le point`);
   const after = await page.evaluate(area);
-  if (scene.press !== undefined && before !== null && after !== before)
+  if (scene.press !== undefined && scene.grows !== true && before !== null && after !== before)
     found.push(`la fiche bouge : ${before} puis ${after}`);
   return found;
 }
@@ -155,10 +182,9 @@ async function check(page, scene, before) {
 async function main() {
   const server = await makeStates();
   const visits = new Map();
-  const visitOf = ({ tier = 9, young = false }) => {
-    const key = `${String(tier)} ${String(young)}`;
-    if (!visits.has(key)) visits.set(key, server.build(tier, young));
-    return visits.get(key);
+  const visitOf = ({ tier = 9 }) => {
+    if (!visits.has(tier)) visits.set(tier, server.build(tier));
+    return visits.get(tier);
   };
   const names = Object.keys(SCENES).filter((name) => new RegExp(ONLY).test(name));
   for (const name of names) visitOf(SCENES[name]);
