@@ -12,8 +12,10 @@ retiré ni assoupli, aucune dépendance. Aucun format de sauvegarde changé.
 
 ## Ce que le propriétaire a décidé
 
-Le 27/12/2026 : « Besoin de pouvoir se renommer sur le jeu dans le profile. On va ajouter des badges aussi », puis « Oui à tout pour le nom et les badges ». Dans ce qu'il acceptait : choisir, voir et
-signaler un nom sortent ensemble, et **un nom signalé attend sa décision**.
+Le 27/12/2026 : « Besoin de pouvoir se renommer sur le jeu dans le profile. On va ajouter des badges aussi », puis « Oui à tout pour le nom et les badges », en réponse à
+cinq questions (ADR 0228). Celle d'ici : « si un joueur signale un nom, c'est toi qui décides de le retirer ? ». Donc **un nom signalé attend sa décision**.
+
+Choisir, voir et signaler un nom sortent ensemble : cela vient du découpage du dessin qu'on lui a montré, pas d'une de ces questions.
 
 ## Décisions
 
