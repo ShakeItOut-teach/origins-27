@@ -102,6 +102,8 @@ recalculée pour chacun) ; une fenêtre au retour du joueur (elle dirait la mêm
 
 - **Un nom écrit à la main** dans un message n'est pas touché : la discussion a son propre signalement. Une citation d'un message d'avant, envoyée après le retrait depuis un écran resté ouvert, garde l'ancien nom : elle part
   avec la discussion, sept jours au plus.
+- **Une citation sous une écriture d'avant** : si le joueur est passé de « V1lain » à « Vilain » et que seul « Vilain » a été signalé, « V1lain » cité en tête d'un message de son alliance reste lisible, sept jours au plus (la durée d'un
+  message). Le reconnaître demanderait d'écrire une seconde fois, en SQL, la règle des formes voisines du moteur (`nameForm`) : deux règles à tenir d'accord pour toujours, contre un reste rare et court.
 - **Une copie écrite sous l'ancien compte à l'instant même du retrait**, après une partie passée à un compte, peut garder le nom : le verrou 27005 suit le nouveau compte. Seul un masque posé pendant ces quelques
   millisecondes est dans ce cas.
 - **Une minute au plus**, la foule gardée par une autre instance du serveur peut encore montrer le nom (ADR 0228).
