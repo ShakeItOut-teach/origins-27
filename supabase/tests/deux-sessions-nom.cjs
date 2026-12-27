@@ -10,6 +10,9 @@ const SUPPRIME = { un: id(15) };
 const PASSE = { visiteur: id(16), compte: id(17) };
 const VITRINE = { un: id(18) };
 const RENDU = { visiteur: id(19), autre: id(20) };
+const PURGE = { monde: 2, apex: id(21), autre: id(22) };
+const TENU = { monde: 3, apex: id(23), autre: id(24) };
+const CLOS = [PURGE, TENU];
 const JOUEURS = [MEME, ONGLETS, REJEU, SUPPRIME, PASSE, VITRINE, RENDU].flatMap((comptes) =>
   Object.values(comptes),
 );
@@ -58,20 +61,30 @@ const AUTRE_TIENT = jusqua(
   "la première session n''a rien verrouillé",
 );
 
+const APEX = CLOS.flatMap(({ monde, apex, autre }) =>
+  [apex, autre].map((joueur, rang) => ({ monde, joueur, rang: rang + 1 })),
+);
+
 const PREPARER = `
 insert into auth.users (id, is_anonymous) values
   ${JOUEURS.map((un) => `('${un}', ${String(VISITEURS.includes(un))})`).join(", ")};
 insert into public.saisons (debut, graine) values ('2000-04-01', 9);
+insert into auth.users (id, is_anonymous, created_at) values
+  ${APEX.map(({ joueur }) => `('${joueur}', true, '2000-04-01')`).join(", ")};
 insert into public.places (joueur, saison, monde, place)
   values ('${VITRINE.un}', ${SAISON}, 1, 1);
 insert into public.etats_joueur (joueur, saison, etat, version) values
-  ('${PASSE.visiteur}', ${SAISON}, '{"tier":4,"counters":{"harvests":3}}', 1);
+  ('${PASSE.visiteur}', ${SAISON}, '{"tier":4,"counters":{"harvests":3}}', 1),
+  ${APEX.map(({ joueur }) => `('${joueur}', ${SAISON}, '{}', 1)`).join(", ")};
+insert into public.fins_de_saison (saison, joueur, monde, place, pris_le) values
+  ${APEX.map(({ monde, joueur, rang }) => `(${SAISON}, '${joueur}', ${String(monde)}, ${String(rang)}, now())`).join(", ")};
 insert into public.noms (joueur, nom, forme) values ('${PASSE.visiteur}', 'Passe', 'passe');
 insert into public.noms (joueur, nom, forme, choisi_le) values
   ('${RENDU.visiteur}', 'Rendu', 'rendu', now() - interval '61 days');`;
 
 const NETTOYER = `
-delete from auth.users where id in (${JOUEURS.map((un) => `'${un}'`).join(", ")});
+delete from public.palmares p where p.saison = ${SAISON};
+delete from auth.users where id in (${[...JOUEURS, ...APEX.map(({ joueur }) => joueur)].map((un) => `'${un}'`).join(", ")});
 delete from public.saisons s where s.debut = '2000-04-01';`;
 
 const choisir = (joueur, nom) => `
@@ -83,15 +96,41 @@ const montrer = (joueur) => `
 
 const porte = (joueur) => sql(`select n.nom from public.noms n where n.joueur = '${joueur}';`);
 
-async function ensemble(premiere, seconde) {
-  const fins = await Promise.allSettled([
-    sql(`begin; ${premiere} ${SIGNAL} ${AUTRE_ATTEND} commit;`),
-    sql(`${AUTRE_TIENT} ${seconde}`),
-  ]);
+async function deuxSessions(premiere, seconde) {
+  const fins = await Promise.allSettled([sql(premiere), sql(`${AUTRE_TIENT} ${seconde}`)]);
   const ratee = fins.find((fin) => fin.status === "rejected");
   if (ratee !== undefined) throw ratee.reason;
   return fins.map((fin) => fin.value).join(", ");
 }
+
+const ensemble = (premiere, seconde) =>
+  deuxSessions(`begin; ${premiere} ${SIGNAL} ${AUTRE_ATTEND} commit;`, seconde);
+
+const clore = ({ monde }) => `
+  insert into public.clotures_monde (saison, monde, comptee_le, tournoi)
+  select ${SAISON}, ${String(monde)}, now(), jsonb_build_object('standings',
+    jsonb_agg(jsonb_build_object('slot', n, 'rank', n, 'human', true)))
+  from generate_series(1, 2) n;
+  insert into public.palmares (saison, monde, entree, mesure)
+  values (${SAISON}, ${String(monde)},
+    '{"champion":{"rank":1},"winner":{"members":[{"rank":1},{"rank":2}]}}', '{}');`;
+
+const clorePendant = (premiere, clos) =>
+  deuxSessions(
+    `begin; ${premiere} ${SIGNAL}
+    ${jusqua(
+      `exists (select 1 from public.palmares p
+        where p.saison = ${SAISON} and p.monde = ${String(clos.monde)})`,
+      "la clôture attend un compte tenu ailleurs",
+    )}
+    rollback;`,
+    clore(clos),
+  );
+
+const lies = ({ monde }) =>
+  sql(`
+    select string_agg(right(a.joueur::text, 2), ',' order by a.rang) from public.palmares_apex a
+    where a.saison = ${SAISON} and a.monde = ${String(monde)};`);
 
 function attendu(essai, rendu, voulu) {
   if (rendu !== voulu) throw new Error(`ECHEC : ${essai} : ${rendu}, au lieu de ${voulu}`);
@@ -146,6 +185,25 @@ const ESSAIS = {
         choisir(RENDU.visiteur, "Rendu"),
       );
       attendu(essai, rendus, "t\nfait, pris|false|");
+    },
+  "la purge des visiteurs passe pendant la clôture : le visiteur APEX garde son lien": async (
+    essai,
+  ) => {
+    await clorePendant(
+      `update public.passage_visiteurs
+      set depuis = '2000-03-01', dernier = '00000000-0000-0000-0000-000000000000';
+      do $$ begin perform public.purger_visiteurs('2000-05-01', 10000); end; $$;`,
+      PURGE,
+    );
+    attendu(essai, await lies(PURGE), "21,22");
+  },
+  "un monde se clôt pendant qu'un compte est tenu : la clôture n'attend pas, l'autre est lié":
+    async (essai) => {
+      await clorePendant(
+        `do $$ begin perform 1 from auth.users where id = '${TENU.apex}' for update; end; $$;`,
+        TENU,
+      );
+      attendu(essai, await lies(TENU), "24");
     },
 };
 

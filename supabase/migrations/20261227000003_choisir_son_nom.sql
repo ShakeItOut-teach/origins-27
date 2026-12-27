@@ -319,6 +319,85 @@ begin
 end;
 $$;
 
+create or replace function public.purger_visiteurs (p_cree_avant timestamptz, p_limite integer)
+returns integer
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_depuis timestamptz;
+  v_dernier uuid;
+  v_lot uuid[];
+  v_vides uuid[];
+  v_rien_ailleurs text;
+  v_effaces integer;
+begin
+  if p_cree_avant is null or p_limite is null or p_limite not between 1 and 10000 then
+    raise exception 'purger_visiteurs : paramètres hors bornes' using errcode = '22023';
+  end if;
+
+  select p.depuis, p.dernier into v_depuis, v_dernier
+  from public.passage_visiteurs p
+  where p.seul
+  for update skip locked;
+  if not found then
+    return 0;
+  end if;
+
+  v_lot := array(
+    select u.id from auth.users u where u.id > v_dernier order by u.id limit p_limite
+  );
+  update public.passage_visiteurs p
+  set dernier = case
+    when cardinality(v_lot) < p_limite then '00000000-0000-0000-0000-000000000000'::uuid
+    else v_lot[p_limite]
+  end
+  where p.seul;
+
+  v_vides := array(
+    select u.id
+    from auth.users u
+    where u.id = any (v_lot)
+      and u.is_anonymous
+      and u.created_at >= v_depuis
+      and u.created_at < least(p_cree_avant, now() - interval '30 days')
+      and coalesce(u.email, '') = ''
+      and coalesce(u.email_change, '') = ''
+      and coalesce(u.phone, '') = ''
+      and coalesce(u.phone_change, '') = ''
+      and not exists (select 1 from auth.identities i where i.user_id = u.id)
+      and not exists (select 1 from public.comptes_ayant_joue j where j.joueur = u.id)
+    order by u.id
+    for update of u skip locked
+  );
+  if cardinality(v_vides) = 0 then
+    return 0;
+  end if;
+
+  delete from public.debits d
+  where d.joueur = any (v_vides)
+    and d.debut < (
+      extract(epoch from least(p_cree_avant, now() - interval '30 days')) * 1000
+    )::bigint;
+
+  select string_agg(
+    format(' and not exists (select 1 from %I.%I t where t.%I = u.id)',
+      n.nspname, r.relname, a.attname),
+    '' order by n.nspname, r.relname, a.attname
+  ) into v_rien_ailleurs
+  from pg_catalog.pg_constraint c
+  join pg_catalog.pg_class r on r.oid = c.conrelid
+  join pg_catalog.pg_namespace n on n.oid = r.relnamespace
+  join pg_catalog.pg_attribute a on a.attrelid = c.conrelid and a.attnum = any (c.conkey)
+  where c.contype = 'f' and c.confrelid = 'auth.users'::regclass and n.nspname <> 'auth';
+
+  execute 'delete from auth.users u where u.id = any ($1)' || v_rien_ailleurs using v_vides;
+  get diagnostics v_effaces = row_count;
+  return v_effaces;
+end;
+$$;
+
 create function public.lier_palmares () returns trigger
 language plpgsql
 security definer
