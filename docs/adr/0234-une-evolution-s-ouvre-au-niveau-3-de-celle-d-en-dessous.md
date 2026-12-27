@@ -32,8 +32,10 @@ dessous ? » L'autre voie était de garder le choix libre et d'enlever les trait
    propriétaire a répondu, mot pour mot : « Non s'il gère mal la faim c'est tant pis pour lui. Il devrait
    mieux anticiper et c'est tout. Ça sera pareil pour les gros pilleurs qui devront a ticiper et piller
    plus toujours plus ». Le contrôle et la famine du jeu ne changent pas. Le robot ne fait plus naître
-   que ce que nourriraient sa production pendant la pire de ces deux baisses (`leanSugarRate`), et sa réserve étalée sur la
-   durée d'une zone sans oxygène ou son butin, le plus grand des deux (`upkeepBudget`).
+   que ce que nourrirait sa production du moment, baissée de la pire des baisses qu'elle ne compte pas
+   encore (`leanSugarRate` : zone sans oxygène, sauf avec la Fermentation ; crise annoncée ou en cours),
+   plus sa réserve étalée sur la durée d'une zone sans oxygène (`upkeepBudget`). Déjà dans une zone, il
+   y ajoute donc la crise. Jamais plus qu'avant : 85 % de sa production du moment, plus son butin moyen.
 
 ## Mesure (C-17)
 
@@ -41,14 +43,21 @@ dessous ? » L'autre voie était de garder le choix libre et d'enlever les trait
 
 ## Ce que cela change à la saison
 
-41 mondes joués par les robots, avant puis après, en médiane. Le détail est au journal d'équilibrage du
-même jour : la fin des organites, la sortie des eaux et le rang ne bougent pas, ou d'un jour au plus.
+41 mondes joués par les robots, en médiane. Le détail est au journal d'équilibrage du même jour.
+
+- **La règle seule** : la fin des organites et la sortie des eaux bougent d'un jour au plus. Le rang n'a pas
+  été relevé.
+- **Le robot prévoyant, la règle déjà en place** : un jour au plus aussi, sauf pour « Ne pille jamais », qui
+  finit ses organites au jour 26 au lieu de jamais. « Quatre visites » et « Ne pille jamais » gagnent chacun
+  une place au classement ; le rang des deux autres ne bouge pas.
 
 ## Ce qu'on vérifie
 
 - `packages/core/src/evolutions.test.ts` : l'ordre des cases, le niveau 2 refusé, le niveau 3 accepté,
   une case commencée qui reste ouverte.
-- `packages/bots/src/raider.test.ts` : le robot prévoit la pire des deux baisses, sans la compter deux fois.
+- `packages/bots/src/raider.test.ts` : le robot prévoit la pire des baisses que sa production ne compte
+  pas encore, ajoute la crise s'il est déjà dans une zone sans oxygène, ne prévoit pas la zone avec la
+  Fermentation, et ne dépasse jamais son budget d'avant.
 - `packages/bots/src/human.test.ts` : il ne meurt pas de faim, contrôle inchangé.
 - `packages/server/src/hero-research.test.ts` : le serveur refuse et ne prend rien.
 - `packages/client/src/ui/EvolutionDetail.test.ts` : la case à monter, en lien, sans prix ni bouton.

@@ -5781,9 +5781,11 @@ question, l'inconvénient et l'essai de deux autres conduites du robot.
 **La faim du robot.** Le contrôle « il ne meurt pas de faim » est devenu rouge : dans le monde du test, le
 présent perdait 341 cellules au jour 27. Dans les six mondes regardés de près, chaque famine tombait pendant
 une zone sans oxygène ou la crise du jour 19 : le robot dépensait en nourriture 85 % de sa production des bons
-jours. Le propriétaire a refusé d'assouplir le contrôle : « Il devrait mieux anticiper ». Le robot compte
-désormais sur la production de ses mauvais jours, plus sa réserve étalée sur les seize heures d'une zone sans
-oxygène, ou son butin s'il est plus grand. Ni la famine ni aucun chiffre du jeu ne changent.
+jours. Le propriétaire a refusé d'assouplir le contrôle : « Il devrait mieux anticiper ». Le robot ne fait plus
+naître que ce que nourrirait sa production du moment, baissée de la pire des baisses qu'elle ne compte pas encore
+(zone sans oxygène, sauf avec la Fermentation ; crise annoncée ou en cours), plus sa réserve étalée sur les seize
+heures d'une zone sans oxygène. Déjà dans une zone, il y ajoute donc la crise. Jamais plus qu'avant : 85 % de sa
+production du moment, plus son butin moyen. Ni la famine ni aucun chiffre du jeu ne changent.
 
 Mesure avec la règle nouvelle, robot d'avant puis robot prévoyant, mêmes 41 mondes, médianes :
 

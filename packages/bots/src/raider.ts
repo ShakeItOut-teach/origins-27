@@ -38,7 +38,7 @@ export const MARGIN_PERCENT = 130;
  * Part de la production qu'il consacre à nourrir son armée, en pourcentage : celle du robot de
  * référence des petits déplacements (environ six heures de production nette par traversée).
  */
-const UPKEEP_PERCENT = 85;
+export const UPKEEP_PERCENT = 85;
 const DAY_SECONDS = 86_400;
 const HOUR_MS = 3_600_000;
 
@@ -163,7 +163,7 @@ export function upkeepBudget(state: PlayerState): number {
   const reserve = state.resources.sugar / 1000;
   const loot = Math.floor(Math.min(lootPerDay, reserve) / DAY_SECONDS);
   const tank = Math.floor(state.resources.sugar / (BALANCE.events.anoxia.hours * HOUR_MS));
-  return Math.min(usual + loot, leanSugarRate(state) + Math.max(loot, tank));
+  return Math.min(usual + loot, leanSugarRate(state) + tank);
 }
 
 /** La Porteuse : la cellule fille faite pour rapporter le butin. */

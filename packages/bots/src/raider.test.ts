@@ -13,6 +13,7 @@ import {
   productionRate,
   raidOffer,
   reachableRivals,
+  seasonDay,
   troopShown,
   winChance,
 } from "@o27/core";
@@ -29,6 +30,7 @@ import {
   raidTarget,
   SURE_PERCENT,
   trainChoice,
+  UPKEEP_PERCENT,
   upkeepBudget,
 } from "./raider";
 
@@ -204,21 +206,54 @@ describe("il nourrit son armée sur la production de ses mauvais jours", () => {
     expect(leanSugarRate(airless)).toBe(leanSugarRate(calm));
   });
 
-  it("de la zone sans oxygène et de la crise annoncée, il prévoit la pire, pas les deux", () => {
+  const warned = (anoxia: boolean): PlayerState => {
     const starts = SEASON + (BALANCE.crisis.day - 1) * DAY_MS;
     const homes = Array.from({ length: 40 }, (_, slot) => ({
       ...seen(BALANCE.crisis.tier, starts - HOUR_MS),
+      troops: partyOf({ chaetognath: 5000 }),
       slot,
     }));
-    const calm = homes.find((state) => playerAnoxia(state) === null);
-    const airless = homes.find((state) => playerAnoxia(state) !== null);
-    if (calm === undefined || airless === undefined) throw new Error("deux places attendues");
-    const crisis = (state: PlayerState) => Math.min(0, crisisOf(state)?.percent ?? 0);
-    const worst = Math.min(BALANCE.events.anoxia.productionPercent, crisis(calm));
-    expect(leanSugarRate(calm)).toBe(Math.floor((made(calm) * (100 + worst)) / 100));
-    expect(leanSugarRate(airless)).toBe(
-      Math.floor((made(airless) * (100 + crisis(airless))) / 100),
-    );
+    const home = homes.find((state) => (playerAnoxia(state) !== null) === anoxia);
+    if (home === undefined) throw new Error("une place attendue");
+    return home;
+  };
+
+  it("hors de la zone sans oxygène, il prévoit la pire de la zone et de la crise, pas les deux", () => {
+    const calm = warned(false);
+    expect(crisisOf(calm)?.phase).toBe("warning");
+    expect(crisisOf(calm)?.percent).toBeLessThan(0);
+    expect(leanSugarRate(calm)).toBe(Math.floor((made(calm) * AIRLESS) / 100));
+  });
+
+  it("déjà dans une zone sans oxygène, il y ajoute la crise annoncée", () => {
+    const airless = warned(true);
+    const crisis = crisisOf(airless)?.percent ?? 0;
+    expect(crisis).toBeLessThan(0);
+    expect(leanSugarRate(airless)).toBe(Math.floor((made(airless) * (100 + crisis)) / 100));
+  });
+
+  it("avec la Fermentation, il ne prévoit pas la zone sans oxygène", () => {
+    const plain = seen(BALANCE.events.tier, T0);
+    const proof: PlayerState = {
+      ...plain,
+      paths: { ...plain.paths, breath: { path: "fermentation", at: SEASON } },
+    };
+    expect(playerAnoxia(proof)).toBeNull();
+    expect(leanSugarRate(plain)).toBeLessThan(made(plain));
+    expect(leanSugarRate(proof)).toBe(made(proof));
+  });
+
+  it("jamais plus que 85 % de sa production, plus son butin", () => {
+    const base = seen(BALANCE.events.tier, T0);
+    const rich = (lootTaken: number): PlayerState => ({
+      ...base,
+      resources: { ...base.resources, sugar: 10 ** 15 },
+      counters: { ...base.counters, lootTaken },
+    });
+    const usual = Math.floor((made(base) * UPKEEP_PERCENT) / 100);
+    expect(upkeepBudget(rich(0))).toBe(usual);
+    const days = seasonDay(base, base.now);
+    expect(upkeepBudget(rich(days * 86_400_000))).toBe(usual + 1_000_000);
   });
 
   it("au-delà, il ne compte que sur la réserve qui tiendrait toute la zone sans oxygène", () => {
@@ -236,8 +271,7 @@ describe("il nourrit son armée sur la production de ses mauvais jours", () => {
   it("le butin et la réserve ne se comptent pas deux fois", () => {
     const state = seen(BALANCE.events.tier, T0);
     const looting = { ...state, counters: { ...state.counters, lootTaken: 1_000_000_000 } };
-    const loot = Math.floor(state.resources.sugar / 1000 / 86_400);
     const tank = Math.floor(state.resources.sugar / (BALANCE.events.anoxia.hours * HOUR_MS));
-    expect(upkeepBudget(looting)).toBe(leanSugarRate(state) + Math.max(loot, tank));
+    expect(upkeepBudget(looting)).toBe(leanSugarRate(state) + tank);
   });
 });
