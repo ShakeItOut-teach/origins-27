@@ -3,7 +3,8 @@
 Date : 2026-12-27 · État : acceptée pour ce que le propriétaire a dit (cité entre guillemets) ; proposée pour ce qui est marqué « choix de Claude, à confirmer ».
 Branche `robots-specimen`, partie de `nom-signale` (cdb2d5ee). Suite des ADR 0015, 0193, 0228, 0229 et 0230.
 
-Change en partie l'ADR 0015 (le nom d'un organisme simulé, l'étiquette « humain »), l'ADR 0193 (la fiche d'un joueur) et l'ADR 0228 (les noms du jeu qu'un joueur ne peut pas prendre).
+Change en partie l'ADR 0015 (le nom d'un organisme simulé, l'étiquette « humain »), l'ADR 0193 (la fiche d'un joueur), l'ADR 0228 (les noms du jeu qu'un joueur ne peut pas prendre)
+et l'ADR 0121 (décision 5, sur un petit écran seulement).
 Change la charte : `docs/identite/charte.md` (G-57), `docs/identite/charte-ecrans.md` (le nom d'un robot et la phrase de sa fiche).
 
 Fichier de la barrière touché (C-02) : `docs/regles/dette.json`, à la baisse seulement. Aucun contrôle retiré ni assoupli, aucune dépendance, aucune migration. Aucun format de sauvegarde changé.
@@ -29,15 +30,20 @@ Toutes sont des **choix de Claude, à confirmer**.
    `organism.name`). Un nom affiché sans passer par là ne compile pas : aucun écran ne peut l'oublier (F-07, C-06).
 5. **Aucun autre tirage ne bouge.** L'ancien nom consommait trois tirages avant la teinte, la sorte et le tempérament. Ces trois tirages restent, sans rien nommer. `paths.test.ts` compare
    l'empreinte de tous les organismes et voisins de trois océans, sans leur nom, à celle relevée sur cdb2d5ee.
-6. **La phrase de la fiche** est en tête, sous le portrait ou sous le titre, depuis le classement comme depuis la carte. Elle dit « joueur », mot que G-34 écarte pour nommer un rival : elle ne
+6. **La phrase de la fiche** est en tête, sous le portrait ou sous le titre, depuis le classement comme depuis la carte. Dans une fiche d'envoi, elle est seule sur sa ligne, avant la garde, le trajet et « Allié ». Elle dit « joueur », mot que G-34 écarte pour nommer un rival : elle ne
    nomme personne, elle dit ce qu'un robot n'est pas, et ce sont les mots annoncés au propriétaire.
-7. **Le nom refusé** : tout nom qui contient « spécimen » ou une forme voisine (chiffres à la place des lettres, lettres doublées, espaces, `rn` pour `m`, « spesimen », « specymen »). La
-   réponse est celle des noms du jeu, « Ce nom est celui d'un organisme du jeu », que tout site connaît déjà (C-16). Les anciens noms de trois syllabes ne sont plus réservés : « Line », « Kane » et « Ornella »
+7. **Le nom refusé** : tout nom qui contient « spécimen » écrit autrement (chiffres à la place des lettres, lettres doublées, espaces, `rn` pour `m`, « spesimen », « specymen »), et tout nom qui le contient
+   d'un seul morceau avec **une seule faute** : une lettre changée, oubliée, ajoutée ou deux lettres échangées (« Spécemen 214 », « Specmen »). Refuser plus large touchait des noms honnêtes : « Specky Miner » était refusé, il passe.
+   La réponse est celle des noms du jeu, « Ce nom est celui d'un organisme du jeu », que tout site connaît déjà (C-16). Les anciens noms de trois syllabes ne sont plus réservés : « Line », « Kane » et « Ornella »
    redeviennent libres.
 8. **Quatre cercles de cellules filles au lieu de trois** autour d'une cible. « Spécimen 214 » est plus large que « Rax » : sur un téléphone, 6,5 % des cellules d'une grande troupe passaient sous une étiquette,
    contre 3,9 % avant, et le contrôle en permet 5. Le quatrième cercle ne sert que si les trois premiers sont pleins ; il en reste 0,7 %.
 9. **La liste des rivaux et la Gazette, sur un petit écran.** « Spécimen 214 » y perdait son numéro, coupé par « … ». Jusqu'à 400 px de large, le nom passe de 23 à 19 px ; sous 375, la garde descend sur la
-   ligne de la durée. Le numéro se lit en entier, même devant une garde à cinq chiffres. À la Gazette, « Spécimen 40 » et « 8 » passaient sur deux lignes : jusqu'à 480 px, le score descend sous le nom.
+   ligne de la durée et **les points de conduite disparaissent** ; une phrase (« Sur ses gardes encore 1 h 45 », « Espionné encore 11 h ») y prend sa propre ligne, sous la garde. Le numéro se lit
+   en entier, même devant une garde à cinq chiffres. Cela s'écarte de ce que le propriétaire avait demandé pour cette page, « laisse le reste » (ADR 0121) : à lui dire. Dès 375 px, la ligne garde ses points
+   et sa place. À la Gazette, « Spécimen 40 » et « 8 » passaient sur deux lignes : jusqu'à 480 px, le score descend sous le nom.
+10. **Le titre d'une fiche d'envoi, sur un téléphone.** Ouverte par la carte à 375 px, la fiche écrivait « Spécimen 43 » puis « 6 » dessous. Jusqu'à 400 px, tout titre de fiche d'envoi (rival, proie, défense)
+    passe de 23 à 19 px, comme il l'était déjà sous 360.
 
 ## Ce qui est déjà écrit
 
@@ -60,6 +66,10 @@ Toutes sont des **choix de Claude, à confirmer**.
 
 ## Conséquences
 
-- **Poids** : le premier chargement passe de 364,1 à 364,5 Ko de code, et de 19,6 à 19,5 Ko de styles.
+- **Poids** : le premier chargement passe de 364,1 à 364,6 Ko de code (plafond 375) ; les styles restent à 19,6 Ko (plafond 20). Le contrôle des noms ressemblants ne part pas au téléphone : le serveur seul s'en sert.
 - **Mesure** (C-17) : l'ouverture d'une fiche et le refus d'un nom du jeu se comptaient déjà.
-- **Ce qui n'est pas vu comme une imitation** : « Robot 12 », « Bot 214 », « Spec 12 », un mot étranger qui veut dire la même chose. Le signalement prend le relais.
+- **Ce qui n'est pas vu comme une imitation** : « Robot 12 », « Bot 214 », « Spec 12 », un mot étranger qui veut dire la même chose ; deux fautes à la fois (« Specinem », « Spaciman », « Spécim 214 ») ; une faute dans un
+  nom coupé par une espace ou une majuscule (« Spé cinen 214 »). Le signalement prend le relais.
+- **Refusé avant la revue, accepté maintenant** : « Specky Miner » et les autres noms honnêtes ; et quatre découpages rares, « Spe cimin 21 », « Monspe cimen », « Spéc imen2 14 », « Spe 1 cimen ».
+- **Encore refusé, bien qu'honnête** : un nom dont deux mots collés donnent « spécimen » (« Les Pécimen », « Speci Men », « Aspekimen »), et « Specimania », « Secimen ». Sur 348 353 mots de dictionnaire, seuls « spécimen » et
+  « specimen », et leurs pluriels, sont refusés.
