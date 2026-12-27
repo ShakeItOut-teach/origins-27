@@ -498,9 +498,9 @@ code neuf. Seule la question 5 reste ouverte : un son pour un ordre refusé (G-2
   | une adresse           | courriel                                                              | courriel        | e-mail, mail                        |
 
   Les noms des organites passent toujours par `{o:…}` (Centrale / Mitochondrie, Réserve / Vacuole…).
-  Deux exceptions : l'accroche de l'arrivée (`arrival.pitchStrongest`) et les textes du film (`film.*`)
-  gardent les mots du propriétaire, « joueurs » et « armée » (ADR 0159, 0184) ; la fiche du Noyau
-  (`organelle.nucleus.role`) garde « bâtiments » en français (ADR 0176, point 6). — _Machine, en partie._
+  Trois exceptions : l'accroche de l'arrivée (`arrival.pitchStrongest`) et les textes du film (`film.*`)
+  gardent « joueurs » et « armée » (ADR 0159, 0184) ; la fiche du Noyau (`organelle.nucleus.role`),
+  « bâtiments » en français (ADR 0176) ; celle d'un robot (`organism.robot`), « joueur » (ADR 0232). — _Machine, en partie._
 
 - **G-35 — Toujours la ponctuation française** : guillemets « » avec espaces insécables, tiret —,
   points de suspension en un seul signe (…), espace insécable avant « : ; ? ». Jamais « (s) » pour un
