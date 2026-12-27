@@ -117,11 +117,9 @@ begin
     raise exception 'choisir_nom : paramètres hors bornes' using errcode = '22023';
   end if;
 
-  perform 1 from auth.users u where u.id = p_joueur for key share;
-  if not found then
+  if public.verrouiller_noms(array[p_joueur]) < 1 then
     return null;
   end if;
-  perform pg_advisory_xact_lock(27004, hashtext(p_joueur::text));
   select n.* into v_porte from public.noms n where n.joueur = p_joueur for update;
   v_premier := not found;
 
