@@ -1,5 +1,5 @@
 import type { Gesture } from "@o27/data";
-import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { PANEL_TITLE } from "../game/accountPanels";
 import type { AccountPanel, AccountTab } from "../game/accountPanels";
 import { settingsTab } from "../game/accountTabParts";
@@ -8,9 +8,9 @@ import type { FriendScene } from "../game/friendTake";
 import { sharedFriendsBook } from "../game/friendsBook";
 import { capsuleOpening } from "../game/friendsTabParts";
 import { noteGesture } from "../game/gestures";
-import type { GameStore } from "../game/store";
 import { translate } from "../game/text";
 import { isVisible } from "../game/unlock";
+import { useFriendWaiting } from "../game/useFriendWaiting";
 import { FriendOpening, FriendsTab, ProfileTab, SettingsTab } from "./AccountTabs";
 import { Dialog } from "./Dialog";
 import type { FriendsPlay } from "./FriendsTab";
@@ -32,14 +32,6 @@ const OPENED = {
   settings: "settingsOpen",
 } as const satisfies Readonly<Record<AccountTab, Gesture>>;
 
-const NEVER = () => () => undefined;
-const NONE = (): number => 0;
-
-function useFriendChests(store: Pick<GameStore, "subscribe" | "getFriendChests"> | undefined) {
-  const read = store?.getFriendChests ?? NONE;
-  return useSyncExternalStore(store?.subscribe ?? NEVER, read, read);
-}
-
 export function AccountSheet({ play, onClose, ...settings }: Props) {
   const { lang, tier, community } = settings;
   const titleId = useId();
@@ -55,7 +47,7 @@ export function AccountSheet({ play, onClose, ...settings }: Props) {
       ? null
       : sharedFriendsBook(community.friends, play.store.friendPageAsked),
   );
-  const chests = useFriendChests(play?.store);
+  const friends = useFriendWaiting(play?.store);
   const inTabs = tabbed && panel === "home";
   useEffect(() => {
     if (tabbed) noteGesture("profileOpen");
@@ -75,7 +67,7 @@ export function AccountSheet({ play, onClose, ...settings }: Props) {
     id,
     name: translate(lang, `account.${id}`),
     testId: `account-tab-${id}`,
-    waiting: id === "friends" ? ({ count: chests, tone: "reward" } as const) : undefined,
+    waiting: id === "friends" ? friends : undefined,
   }));
   const close = { label: translate(lang, "action.close"), onClose };
   if (scene !== null && play !== null)

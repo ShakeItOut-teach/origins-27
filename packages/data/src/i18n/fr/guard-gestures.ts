@@ -128,6 +128,7 @@ export const frGuardGestures = {
   "gesture.friendQrOpen": "Lien d’ami\u00A0: QR code montré",
   "gesture.friendListOpen": "Amis\u00A0: «\u00A0Vos amis\u00A0» ouvert",
   "gesture.friendSheet": "Amis\u00A0: fiche d’un ami ouverte",
+  "gesture.friendRequestSheet": "Amis\u00A0: fiche d’un joueur qui demande, ouverte",
   "gesture.friendRaidedSheet": "Pillage entre amis\u00A0: «\u00A0Voir sa fiche\u00A0»",
   "gesture.legendFriends": "Amis\u00A0: légende du «\u00A0?\u00A0» ouverte",
   "gesture.friendRaiderWarned": "Pillage entre amis\u00A0: prévenu avant le troisième, qui pille",

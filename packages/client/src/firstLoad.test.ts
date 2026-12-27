@@ -110,6 +110,7 @@ describe("le premier chargement (F-15)", () => {
     "client/src/ui/PlayerCard.tsx",
     "client/src/ui/EndFriendship.tsx",
     "client/src/ui/FriendAction.tsx",
+    "client/src/ui/FriendRequests.tsx",
     "client/src/game/friendBond.ts",
     "client/src/game/useFriendBond.ts",
     "client/src/ui/CapsuleOpening.tsx",
