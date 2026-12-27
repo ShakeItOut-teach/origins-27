@@ -28,10 +28,6 @@ button.rank-line:hover {
   height: 40px;
 }
 
-.rank-line .rank-name {
-  overflow-wrap: anywhere;
-}
-
 @media (max-width: 359px) {
   .rank-line {
     grid-template-columns: 28px 40px minmax(0, 1fr) auto;

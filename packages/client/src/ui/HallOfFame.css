@@ -70,6 +70,7 @@
 .fame-name {
   font-size: var(--font-size-4);
   font-weight: 600;
+  overflow-wrap: anywhere;
 }
 
 .fame-none {

@@ -842,6 +842,16 @@ p {
   font-family: var(--font-text);
 }
 
+.sheet-head h2,
+.rank-name,
+.note p,
+.gazette-headline,
+.gazette-briefs,
+.gazette-top span,
+.gazette-columns strong {
+  overflow-wrap: anywhere;
+}
+
 /* Une espèce humaine, parmi les organismes simulés : une petite étiquette d'encre. */
 .human-tag {
   display: inline-block;
@@ -1743,33 +1753,6 @@ body.trial {
   }
 }
 
-/* Le chef et les guerres. */
-.politics-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-  min-height: 44px;
-  border-bottom: 1px solid var(--rule);
-}
-.politics-row.is-mine {
-  font-weight: 600;
-}
-.politics-row .politics-name {
-  display: inline-flex;
-  flex: 1;
-  align-items: center;
-  min-width: 0;
-}
-.politics-row .politics-votes {
-  color: var(--ink-soft);
-  font-family: var(--font-number);
-  font-size: 13px;
-}
-.war-line {
-  color: var(--enemy);
-}
-
 /* La discussion d'alliance. */
 .chat {
   display: flex;
@@ -1826,9 +1809,4 @@ body.trial {
   font-family: var(--font-number);
   font-size: 12px;
   text-align: right;
-}
-.politics-list {
-  margin: 0 0 var(--space-2);
-  padding: 0;
-  list-style: none;
 }

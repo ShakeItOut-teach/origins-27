@@ -1,0 +1,45 @@
+.politics-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0 var(--space-2);
+  min-height: 44px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.politics-row.is-mine {
+  font-weight: 600;
+}
+
+.politics-row .politics-name {
+  display: inline-flex;
+  flex: 1 1 11rem;
+  align-items: center;
+  min-width: 0;
+}
+
+.politics-row > :last-child {
+  margin-left: auto;
+}
+
+.politics-row .politics-votes {
+  color: var(--ink-soft);
+  font-family: var(--font-number);
+  font-size: var(--font-size-2);
+}
+
+.war-line {
+  color: var(--enemy);
+}
+
+.politics-name,
+.politics p {
+  overflow-wrap: anywhere;
+}
+
+.politics-list {
+  margin: 0 0 var(--space-2);
+  padding: 0;
+  list-style: none;
+}

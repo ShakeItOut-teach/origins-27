@@ -22,6 +22,7 @@ import { formatCountdown, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { bannerLabel } from "../game/banner";
 import { RelationLegend, RelationMark } from "./RelationMark";
+import "./PoliticsPanel.css";
 
 interface Props {
   readonly state: PlayerState;

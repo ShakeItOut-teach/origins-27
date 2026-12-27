@@ -100,7 +100,7 @@ function Species({
         <img className="fossil-figure" src={apexFigureSrc(species.lineage)} alt="" loading="lazy" />
       )}
       {place !== "" && <p className="closing-place">{place}</p>}
-      <p className="species-name">{species.name}</p>
+      <p className="species-name closing-name">{species.name}</p>
       <p>{worldLine(world, species.banner, lang)}</p>
       <p className="closing-choices">{choicesLine(species, lang)}</p>
       {species.mutations.length > 0 && (

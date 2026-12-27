@@ -72,6 +72,12 @@
   font-size: var(--font-size-2);
 }
 
+.tournament-name,
+.tournament-step,
+.tournament-point {
+  overflow-wrap: anywhere;
+}
+
 .tournament-row.is-me .tournament-name {
   font-weight: 700;
 }
@@ -113,6 +119,12 @@
 /* Une ligne d'APEX : la place, l'APEX en unité (ADR 0116), le nom, les points. */
 .tournament-row.is-apex {
   grid-template-columns: 2.25rem 24px minmax(0, 1fr) auto;
+}
+
+@media (max-width: 359px) {
+  .tournament-row.is-apex {
+    grid-template-columns: 2.25rem 24px minmax(0, 1fr) fit-content(5.5rem);
+  }
 }
 
 /* Une rencontre : toute la ligne se touche ; seul le nom est souligné, comme un lien. */
@@ -188,7 +200,7 @@
 
 .tournament-sides {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-3);
 }
 
@@ -199,8 +211,9 @@
 }
 
 .tournament-side figcaption {
+  min-width: 0;
   font-size: var(--font-size-3);
-  font-style: italic;
+  overflow-wrap: anywhere;
   text-align: center;
 }
 

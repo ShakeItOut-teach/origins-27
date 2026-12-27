@@ -29,6 +29,11 @@
   list-style: none;
 }
 
+.species-name.closing-name {
+  font-style: normal;
+  overflow-wrap: anywhere;
+}
+
 .closing-line {
   display: grid;
   gap: var(--space-1);

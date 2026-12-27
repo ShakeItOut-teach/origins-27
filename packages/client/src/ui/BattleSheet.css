@@ -37,6 +37,7 @@
   font-size: var(--font-size-6);
   font-weight: 600;
   line-height: 1.1;
+  overflow-wrap: anywhere;
 }
 
 .battle-head.is-won h2 {

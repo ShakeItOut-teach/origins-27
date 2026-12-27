@@ -25,6 +25,9 @@
   gap: var(--space-2);
   border-bottom: 1px solid var(--rule);
 }
+.chat-hidden li span {
+  overflow-wrap: anywhere;
+}
 /* « Masquer » éteint quand la liste est pleine : sa raison est écrite à côté (F-03). */
 .chat-actions .link-button:disabled {
   color: var(--ink-soft);
