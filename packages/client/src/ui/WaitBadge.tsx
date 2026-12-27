@@ -11,7 +11,7 @@ interface Props {
 
 export function WaitBadge({ waiting, on, testId }: Props) {
   if (waiting === undefined || waiting.count <= 0) return null;
-  if (waiting.tone === "reward") {
+  if (waiting.tone !== "alert") {
     return <span className={`wait-dot on-${on}`} aria-hidden="true" data-testid={testId} />;
   }
   return (

@@ -7,7 +7,8 @@ import type * as React from "react";
 import type { ComponentProps, ReactElement, ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { createFriendsBook } from "../game/friendsBook";
+import { PAGE_FRESH_MS, createFriendsBook } from "../game/friendsBook";
+import { harvestsToCount } from "../game/friendsText";
 import { humanCard } from "../game/human.fixture";
 import { answersIn, mountLive } from "../game/liveHooks.fixture";
 import { takeFreshFocus } from "../game/mapFocus";
@@ -19,7 +20,8 @@ import { UNLOCKS } from "@o27/data";
 import { BackLink } from "./BackLink";
 import { EndFriendship } from "./EndFriendship";
 import { FriendList } from "./FriendList";
-import { FriendPlaces, friendsLegend, harvestsToCount } from "./FriendPlaces";
+import { FriendRequests } from "./FriendRequests";
+import { FriendPlaces, friendsLegend } from "./FriendPlaces";
 import { FriendQr } from "./FriendQr";
 import { FriendShare } from "./FriendShare";
 import { FriendsTab } from "./FriendsTab";
@@ -51,17 +53,23 @@ const page = (more: Readonly<Record<string, unknown>> = {}) => ({
   chests: 0,
   friends: [],
   news: [],
+  requests: [],
+  sent: [],
   ...more,
 });
 
 function stage(first: unknown, chests = 0) {
   const asked: FriendsRequest[] = [];
   let answer = first;
-  const book = createFriendsBook((request) => {
-    asked.push(request);
-    if (answer instanceof Error) return Promise.reject(answer);
-    return Promise.resolve(Response.json(answer));
-  });
+  let now = 1_000;
+  const book = createFriendsBook(
+    (request) => {
+      asked.push(request);
+      if (answer instanceof Error) return Promise.reject(answer);
+      return Promise.resolve(Response.json(answer));
+    },
+    () => now,
+  );
   const held = createStore({
     clock: () => 1_000,
     newSeed: () => 7,
@@ -114,7 +122,8 @@ function stage(first: unknown, chests = 0) {
     onScene: vi.fn(),
     onLeave: vi.fn(),
   };
-  return { asked, book, props, taken, then: (next: unknown) => (answer = next) };
+  const later = (ms: number) => (now += ms);
+  return { asked, book, props, taken, later, then: (next: unknown) => (answer = next) };
 }
 
 type Inside = ComponentProps<typeof FriendPlaces>;
@@ -161,6 +170,19 @@ describe("l'onglet Amis, ses trois états (F-05)", () => {
     told.props.retry();
     await answersIn();
     expect(asked).toHaveLength(2);
+  });
+
+  it("rouvert trop tard et hors réseau : la panne est dite, avec « Réessayer » (ADR 0226)", async () => {
+    const { props, later, then } = stage(page());
+    open(props);
+    await answersIn();
+    then(new Error("coupure"));
+    later(PAGE_FRESH_MS);
+    const { tab } = open(props);
+    expect(html(tab.tree())).toContain("Un instant…");
+    await answersIn();
+    expect(html(tab.tree())).toContain("Vos coffres sont gardés.");
+    expect(html(tab.tree())).toContain('data-testid="friends-retry"');
   });
 
   it("sans serveur : l'onglet le dit, sans bouton", () => {
@@ -471,6 +493,33 @@ describe("les vues de l'onglet", () => {
     expect(focused.at(-1)).toBe("friends-all");
   });
 
+  it("la demande traitée a disparu : Retour ne met le focus sur aucun autre bouton", async () => {
+    const request = { name: "Ragophe", portrait: null, slot: 12 };
+    const { props } = stage(page({ requests: [request] }));
+    const { inner } = open(props);
+    await answersIn();
+    const focused: string[] = [];
+    const root = {
+      querySelector: (query: string) => {
+        const id = /"([^"]+)"/.exec(query)?.[1] ?? "";
+        return id === "friend-request-12" ? null : { focus: () => focused.push(id) };
+      },
+    };
+    const view = inner((tree) => {
+      const [top] = walk(tree) as ReactElement<{ ref?: { current: unknown } }>[];
+      if (top?.props.ref !== undefined) top.props.ref.current = root;
+    });
+    vi.stubGlobal("document", { activeElement: { getAttribute: () => "friend-request-12" } });
+    propsOf(view.tree(), FriendRequests)?.onRequest(request);
+    view.tree();
+    expect(focused).toEqual(["friends-back"]);
+    root.querySelector = (query) =>
+      /friend-request-12|friends-back/.test(query) ? null : { focus: () => focused.push(query) };
+    propsOf(view.tree(), BackLink)?.onBack();
+    expect(html(view.tree())).toContain('data-testid="friends"');
+    expect(focused).toEqual(["friends-back"]);
+  });
+
   it("Voir sur la carte, depuis la fiche d'un ami, demande sa case, compte le geste et quitte Ma partie", async () => {
     const held = friend(7, true, { slot: 12 });
     const { props } = stage(page({ friends: [held], counted: 1, paid: 1 }));
@@ -601,7 +650,7 @@ describe("Vos amis, la liste", () => {
     ];
     const list = mountLive(FriendList, {
       lang: "fr",
-      page: { code: CODE, counted: 1, paid: 1, chests: 0, friends, news },
+      page: { ...page(), counted: 1, paid: 1, friends, news },
       onNews: undefined,
       onFriend: () => undefined,
     });

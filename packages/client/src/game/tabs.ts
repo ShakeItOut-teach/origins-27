@@ -232,7 +232,7 @@ export function readsReports(place: Place): boolean {
  */
 export interface Waiting {
   readonly count: number;
-  readonly tone: "alert" | "reward";
+  readonly tone: "alert" | "reward" | "request";
   /** Combien de ces attentes sont des files à l'arrêt (« rien ne tourne », QV-02). */
   readonly idle?: number;
 }

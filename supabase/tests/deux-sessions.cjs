@@ -26,6 +26,37 @@ const FENETRE = { pilleur: id(96), pille: id(97) };
 const MENACE = { hote: id(45), tenu: id(46), venu: id(47) };
 const REJOUE = { hote: id(53), ancien: id(54), place: id(55) };
 const NAISSANCE = { naissant: id(98), vide: id(99) };
+const ONGLETS = { un: id(11), deux: id(12) };
+const CROISEES = { un: id(13), deux: id(14) };
+const TRENTE = { un: id(15), deux: id(16), plein: id(17) };
+const AVIS = { un: id(18), deux: id(19) };
+const LIEN = { hote: id(20), de: id(29), venu: id(30) };
+const ACCORD = { hote: id(39), de: id(40), venu: id(48) };
+const DEMENAGE = { visiteur: id(49), compte: id(50), autre: id(56) };
+const DEMANDEUR = { visiteur: id(57), compte: id(58), autre: id(59) };
+const SUPPRIME = { reste: id(60), part: id(69) };
+const RETIRE = { reste: id(70), part: id(71) };
+const ORDRE = { un: id(72), deux: id(73) };
+const TIERS = { visiteur: id(76), compte: id(77), lie: id(78) };
+const COMMUN = { ami: id(10), visiteur: id(79), compte: id(80) };
+const DEMANDES = [
+  ONGLETS,
+  CROISEES,
+  TRENTE,
+  AVIS,
+  LIEN,
+  ACCORD,
+  DEMENAGE,
+  DEMANDEUR,
+  SUPPRIME,
+  RETIRE,
+  ORDRE,
+  TIERS,
+  COMMUN,
+];
+const PARTI = { hote: id(74), venu: id(75) };
+const placeDe = (joueur) => Number(joueur.slice(-2));
+const enPlace = DEMANDES.flatMap(({ compte, venu, ...places }) => Object.values(places));
 const TOUS = [
   DOUBLE,
   CROISE,
@@ -43,6 +74,8 @@ const TOUS = [
   MENACE,
   REJOUE,
   NAISSANCE,
+  PARTI,
+  ...DEMANDES,
 ].flatMap((comptes) => Object.values(comptes));
 const BUTIN = '{"fought":true,"attackerWon":true,"loot":5}';
 const SAISON_AMIS = `(select s.id from public.saisons s where s.debut = '2000-03-01')`;
@@ -78,6 +111,7 @@ $$;`;
 
 const VERROU = 143;
 const PURGE_FAITE = 144;
+const LECTURE_FAITE = 145;
 const SIGNAL = `do $$ begin perform pg_advisory_xact_lock(${String(VERROU)}); end; $$;`;
 const AUTRE_ATTEND = jusqua(
   `exists (select 1 from pg_locks l
@@ -111,20 +145,43 @@ insert into auth.users (id, is_anonymous) values
     ({ visiteur, compte, venu }) =>
       `('${visiteur}', true), ('${compte}', false), ('${venu}', true)`,
   ).join(", ")},
-  ${[...COFFRES, PILLAGE, FENETRE, MENACE, REJOUE]
+  ${[...COFFRES, PILLAGE, FENETRE, MENACE, REJOUE, PARTI]
     .flatMap((comptes) => Object.values(comptes))
     .map((un) => `('${un}', true)`)
     .join(", ")};
 insert into auth.users (id, is_anonymous, created_at) values
   ('${NAISSANCE.naissant}', true, '2000-03-02'), ('${NAISSANCE.vide}', true, '2000-03-02');
 insert into public.saisons (debut, graine) values ('2000-03-01', 9);
+insert into auth.users (id, is_anonymous) values
+  ${DEMANDES.flatMap((comptes) => Object.entries(comptes))
+    .map(([role, un]) => `('${un}', ${String(role === "visiteur" || role === "venu")})`)
+    .join(", ")};
+insert into public.places (joueur, saison, monde, place) values
+  ${enPlace.map((un) => `('${un}', ${SAISON_AMIS}, 70, ${String(placeDe(un))})`).join(", ")};
+insert into public.etats_joueur (joueur, saison, etat, version)
+select p.joueur, p.saison, '{"tier":4,"counters":{"harvests":3}}', 1
+from public.places p where p.saison = ${SAISON_AMIS} and p.monde = 70;
+insert into public.codes_ami (joueur, code) values
+  ('${LIEN.hote}', 'JEN222'), ('${ACCORD.hote}', 'ACCRD2');
+insert into public.demandes_ami (de, vers, saison) values
+  ('${TRENTE.un}', '${TRENTE.plein}', ${SAISON_AMIS}),
+  ('${TRENTE.deux}', '${TRENTE.plein}', ${SAISON_AMIS}),
+  ('${AVIS.un}', '${AVIS.deux}', ${SAISON_AMIS}),
+  ('${LIEN.de}', '${LIEN.hote}', ${SAISON_AMIS}),
+  ('${ACCORD.de}', '${ACCORD.hote}', ${SAISON_AMIS}),
+  ('${DEMANDEUR.visiteur}', '${DEMANDEUR.autre}', ${SAISON_AMIS}),
+  ('${RETIRE.part}', '${RETIRE.reste}', ${SAISON_AMIS}),
+  ('${TIERS.visiteur}', '${TIERS.lie}', ${SAISON_AMIS}),
+  ('${TIERS.lie}', '${TIERS.visiteur}', ${SAISON_AMIS});
 insert into public.places (joueur, saison, monde, place)
 values ('${AMIS.hote}', ${SAISON_AMIS}, 1, 0), ('${REJOUE.place}', ${SAISON_AMIS}, 60, 0),
+  ('${PARTI.hote}', ${SAISON_AMIS}, 61, 0),
   ${PENDANT.map(({ visiteur }, rang) => `('${visiteur}', ${SAISON_AMIS}, ${String(50 + rang)}, 0)`).join(", ")};
 insert into public.codes_ami (joueur, code) values
   ('${AMIS.hote}', 'DEUX22'), ('${VENU.visiteur}', 'VENU22'),
   ('${SUIVI.visiteur}', 'SUVE22'), ('${CESSE.visiteur}', 'CESS22'), ('${CESSE.compte}', 'RESTE2'),
-  ('${LACHE.visiteur}', 'TENU22'), ('${MENACE.hote}', 'MENA22'), ('${REJOUE.hote}', 'REJE22');
+  ('${LACHE.visiteur}', 'TENU22'), ('${MENACE.hote}', 'MENA22'), ('${REJOUE.hote}', 'REJE22'),
+  ('${PARTI.hote}', 'PARTE2');
 insert into public.invitations (invite, inviteur, saison, naissance, cree_le) values
   ('${NE.visiteur}', '${NE.hote}', ${SAISON_AMIS}, 'ailleurs', now()),
   ('${MENACE.tenu}', '${MENACE.hote}', ${SAISON_AMIS}, 'ailleurs', '2000-03-01'),
@@ -137,6 +194,10 @@ insert into public.amities (petit, grand) values
   ('${DOUBLE.compte}', '${CROISE.compte}'), ('${DEPART.reste}', '${DEPART.part}'),
   ('${PERDU.visiteur}', '${PERDU.ami}'), ('${VENU.visiteur}', '${VENU.ancien}');
 insert into public.amities (petit, grand) values ('${VENU.visiteur}', '${VENU.dernier}');
+insert into public.amities (petit, grand, finie_le) values
+  ('${COMMUN.ami}', '${COMMUN.compte}', now()), ('${COMMUN.ami}', '${COMMUN.visiteur}', null);
+insert into public.nouvelles_ami (joueur, sorte, autre) values
+  ('${COMMUN.ami}', 'fini', '${COMMUN.compte}'), ('${COMMUN.ami}', 'ami', '${COMMUN.visiteur}');
 insert into public.amities (petit, grand, cree_le) values
   ('${PILLAGE.pilleur}', '${PILLAGE.pille}', '2000-03-01'),
   ('${FENETRE.pilleur}', '${FENETRE.pille}', '2000-03-01');
@@ -223,9 +284,9 @@ const supprimerPendant = (parti, autre) =>
     `${AUTRE_TIENT} ${autre}`,
   );
 
-const arriver = (joueur, code = "DEUX22", enAttente = 300) => `
+const arriver = (joueur, code = "DEUX22", enAttente = 300, amis = 30) => `
   select r ->> 'place', r ->> 'naissance' from public.accueillir_joueur(${SAISON_AMIS},
-    '${joueur}', 2, 1, 30, '${code}', array[1], array[2], ${String(enAttente)}, 4, 30, 1, 10, 10) r;`;
+    '${joueur}', 2, 1, ${String(amis)}, '${code}', array[1], array[2], ${String(enAttente)}, 4, 30, 1, 10, 10) r;`;
 
 const arriverEnsemble = (un, deux) =>
   ensemble(
@@ -253,6 +314,10 @@ const liens = ({ visiteur, compte, venu }) =>
 
 const demanderCode = (code) =>
   `select public.donner_code_ami('${CROISE.compte}', array['${code}']);`;
+
+const lire = (joueur) => `
+  select public.voir_nouvelles_ami('${joueur}', max(n.id), array['fini', 'ami'])
+  from public.nouvelles_ami n;`;
 
 const finir = (joueur, petit, grand) => `
   select public.finir_ami('${joueur}', (select a.numero from public.amities a
@@ -282,7 +347,137 @@ const coffres = (joueur) =>
 const naitre = (joueur) => `select public.enregistrer('${joueur}', ${SAISON_AMIS}, 0,
     '{"counters":{"harvests":0}}', null, null);`;
 
+const demander = (de, vers) => `
+  select (r ->> 'reponse') || ' ' || (r ->> 'neuve')
+  from public.demander_ami(${SAISON_AMIS}, '${de}', ${String(placeDe(vers))}, 4, 30, 10, 7) r;`;
+
+const repondre = (qui, de, accepte, amis = 30) => `
+  select (r ->> 'reponse') || ' ' || (r ->> 'neuve')
+  from public.repondre_ami(${SAISON_AMIS}, '${qui}', ${String(placeDe(de))}, ${String(accepte)},
+    ${String(amis)}, 7) r;`;
+
+const lienEntre = (comptes) => {
+  const tous = `array[${Object.values(comptes)
+    .map((un) => `'${un}'`)
+    .join(", ")}]::uuid[]`;
+  return sql(`
+    select (select string_agg(right(a.petit::text, 2) || ' ' || right(a.grand::text, 2), ','
+        order by a.petit, a.grand)
+        from public.amities a where a.petit = any (${tous}) or a.grand = any (${tous})),
+      (select string_agg(right(d.de::text, 2) || '>' || right(d.vers::text, 2), ','
+        order by d.de, d.vers)
+        from public.demandes_ami d where d.de = any (${tous}) or d.vers = any (${tous})),
+      (select string_agg(right(n.joueur::text, 2) || ' ' || n.sorte, ',' order by n.id)
+        from public.nouvelles_ami n where n.joueur = any (${tous}));`);
+};
+
+const tour = (premiere, seconde) =>
+  ensemble(`begin; ${premiere} ${SIGNAL} ${AUTRE_ATTEND} commit;`, `${AUTRE_TIENT} ${seconde}`);
+
 const ESSAIS = {
+  "la même demande d'ami dans deux onglets : une seule demande": async (essai) => {
+    const { un, deux } = ONGLETS;
+    const rendus = await tour(demander(un, deux), demander(un, deux));
+    attendu(essai, rendus.join(", "), "envoyee true, envoyee false");
+    attendu(essai, await lienEntre(ONGLETS), "|11>12|");
+  },
+  "deux demandes d'ami croisées : une seule amitié, sans demande qui reste": async (essai) => {
+    const { un, deux } = CROISEES;
+    const rendus = await tour(demander(un, deux), demander(deux, un));
+    attendu(essai, rendus.join(", "), "envoyee true, ami true");
+    attendu(essai, await lienEntre(CROISEES), "13 14||13 ami");
+  },
+  "deux acceptations ensemble pour la dernière place d'ami : une seule passe": async (essai) => {
+    const { un, deux, plein } = TRENTE;
+    const rendus = await tour(repondre(plein, un, true, 1), repondre(plein, deux, true, 1));
+    attendu(essai, rendus.join(", "), "ami true, plein false");
+    attendu(essai, await lienEntre(TRENTE), "15 17|16>17|15 ami");
+  },
+  "accepter et refuser dans deux onglets : l'amitié reste": async (essai) => {
+    const { un, deux } = AVIS;
+    const rendus = await tour(repondre(deux, un, true), repondre(deux, un, false));
+    attendu(essai, rendus.join(", "), "ami true, ami false");
+    attendu(essai, await lienEntre(AVIS), "18 19||18 ami");
+  },
+  "une naissance par le lien prend la dernière place d'ami pendant une acceptation": async (
+    essai,
+  ) => {
+    const rendus = await tour(
+      arriver(LIEN.venu, "JEN222", 300, 1),
+      repondre(LIEN.hote, LIEN.de, true, 1),
+    );
+    attendu(essai, rendus[1], "plein false");
+    attendu(essai, await lienEntre(LIEN), "20 30|29>20|20 arrive");
+  },
+  "une acceptation prend la dernière place d'ami pendant une naissance par le lien": async (
+    essai,
+  ) => {
+    const rendus = await tour(
+      repondre(ACCORD.hote, ACCORD.de, true, 1),
+      arriver(ACCORD.venu, "ACCRD2", 300, 1),
+    );
+    attendu(essai, rendus.join(", "), "ami true, 2|invite");
+    attendu(essai, await lienEntre(ACCORD), "39 40||40 ami,39 arrive");
+  },
+  "le joueur visé passe à son compte pendant la demande : elle va au compte": async (essai) => {
+    const rendus = await tour(transferer(DEMENAGE), demander(DEMENAGE.autre, DEMENAGE.visiteur));
+    attendu(essai, rendus.join(", "), "t, envoyee true");
+    attendu(essai, await lienEntre(DEMENAGE), "|56>50|");
+  },
+  "qui a demandé passe à son compte pendant la réponse : plus de demande": async (essai) => {
+    const rendus = await tour(
+      transferer(DEMANDEUR),
+      repondre(DEMANDEUR.autre, DEMANDEUR.visiteur, true),
+    );
+    attendu(essai, rendus.join(", "), "t, aucune false");
+    attendu(essai, await lienEntre(DEMANDEUR), "||");
+  },
+  "le joueur visé supprime son compte pendant la demande : personne": async (essai) => {
+    const rendus = await supprimerPendant(SUPPRIME.part, demander(SUPPRIME.reste, SUPPRIME.part));
+    attendu(essai, rendus.join(", "), ", personne false");
+    attendu(essai, await lienEntre(SUPPRIME), "||");
+  },
+  "qui a demandé supprime son compte pendant la réponse : plus de demande": async (essai) => {
+    const rendus = await supprimerPendant(RETIRE.part, repondre(RETIRE.reste, RETIRE.part, true));
+    attendu(essai, rendus.join(", "), ", aucune false");
+    attendu(essai, await lienEntre(RETIRE), "||");
+  },
+  "un joueur lié par une demande supprime son compte pendant le transfert : la partie suit, sans blocage croisé":
+    async (essai) => {
+      const rendus = await supprimerPendant(TIERS.lie, transferer(TIERS));
+      attendu(essai, rendus.join(", "), ", t");
+      attendu(essai, await lienEntre(TIERS), "||");
+    },
+  "un ami commun lit ses nouvelles pendant une reprise : il n'attend pas, la partie suit": async (
+    essai,
+  ) => {
+    const rendus = await ensemble(
+      `begin; ${transferer(COMMUN)} ${SIGNAL}
+      ${jusqua(verrouTenu(LECTURE_FAITE), "la lecture attend la reprise")} commit;`,
+      `${AUTRE_TIENT} ${lire(COMMUN.ami)}
+      do $$ begin perform pg_advisory_lock(${String(LECTURE_FAITE)}); end; $$;
+      ${jusqua(`not ${verrouTenu(VERROU)}`, "la reprise ne finit pas")}`,
+    );
+    attendu(essai, rendus.join(", "), "t, ");
+    const restes = await sql(`
+      select n.sorte, right(n.autre::text, 2), n.vue_le is null
+      from public.nouvelles_ami n where n.joueur = '${COMMUN.ami}';`);
+    attendu(essai, restes, "ami|80|t");
+  },
+  "une demande attend la saison sans tenir le verrou d'ami dont une naissance a besoin": async (
+    essai,
+  ) => {
+    const { un, deux } = ORDRE;
+    const rendus = await ensemble(
+      `begin;
+      do $$ begin perform 1 from public.saisons where debut = '2000-03-01' for update; end; $$;
+      ${SIGNAL} ${AUTRE_ATTEND}
+      select pg_try_advisory_xact_lock(27003, hashtext('${deux}'));
+      commit;`,
+      `${AUTRE_TIENT} ${demander(un, deux)}`,
+    );
+    attendu(essai, rendus.join(", "), "t, envoyee true");
+  },
   "un visiteur commence sa partie pendant la purge : il reste, et la purge n'attend pas": async (
     essai,
   ) => {
@@ -549,6 +744,13 @@ const ESSAIS = {
       const restes = await sql(`
         select count(*) from public.invitations i where i.inviteur = '${REJOUE.hote}';`);
       attendu(essai, restes, "0");
+    },
+  "qui invite supprime son compte pendant une naissance par son lien : la place reste, sans aucun lien":
+    async (essai) => {
+      const { hote, venu } = PARTI;
+      const rendus = await supprimerPendant(hote, arriver(venu, "PARTE2"));
+      attendu(essai, rendus.join(", "), ", 1|");
+      attendu(essai, await liens({ visiteur: hote, compte: hote, venu }), "|||75 1");
     },
   "l'ami pillé supprime son compte pendant le troisième pillage : ni blocage croisé, ni triche":
     async (essai) => {

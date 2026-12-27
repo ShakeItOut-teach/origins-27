@@ -3,6 +3,7 @@ import {
   FRIENDS,
   FRIEND_ARRIVALS,
   FRIEND_ARRIVAL_GESTURES,
+  FRIEND_ASK_GESTURES,
   FRIEND_CHEST_GESTURES,
   FRIEND_LINK_GESTURES,
   FRIEND_RAIDED_GESTURE,
@@ -11,6 +12,7 @@ import {
   FriendCodeSchema,
   FriendRaidsReadSchema,
   FriendRulesSchema,
+  FriendsRequestSchema,
   GESTURES,
   elementTier,
 } from "./index";
@@ -39,6 +41,37 @@ describe("les amis : réglages et code", () => {
     expect(FRIENDS.countTier).toBe(elementTier("friends"));
   });
 
+  it("dix demandes au plus en sept jours, et cinquante reçues montrées à la fois", () => {
+    expect(FRIENDS).toMatchObject({ asksPerWindow: 10, askDays: 7, asksShown: 50 });
+  });
+
+  it.each([
+    [{ demander: 0 }],
+    [{ demander: 509 }],
+    [{ repondre: 0, accepte: true }],
+    [{ repondre: 509, accepte: false }],
+  ])("une demande ou une réponse vise une place de l'océan : %j", (request) => {
+    expect(FriendsRequestSchema.parse(request)).toEqual(request);
+  });
+
+  it.each([
+    [{ demander: 510 }],
+    [{ demander: -1 }],
+    [{ demander: 1.5 }],
+    [{ demander: "3" }],
+    [{ demander: null }],
+    [{ demander: 3, accepte: true }],
+    [{ demander: 3, texte: "Bonjour" }],
+    [{ repondre: 3 }],
+    [{ accepte: true }],
+    [{ repondre: 510, accepte: true }],
+    [{ repondre: 3, accepte: "true" }],
+    [{ repondre: 3, accepte: 1 }],
+    [{ repondre: 3, accepte: true, demander: 3 }],
+  ])("une demande abîmée est refusée : %j", (request) => {
+    expect(FriendsRequestSchema.safeParse(request).success).toBe(false);
+  });
+
   it("un code a six signes, sans 0, O, 1, I ni L", () => {
     expect(FriendCodeSchema.safeParse("ABC234").success).toBe(true);
     const wrong = ["ABC23", "ABC2345", "abc234", "ABC230", "ABCO23", "ABC123", "ABCI23", "ABCL23"];
@@ -56,9 +89,14 @@ describe("les amis : réglages et code", () => {
     expect(accepted).toHaveLength(31);
   });
 
-  it("chaque arrivée, chaque coffre, chaque lien et l'ami pillé prévenu ont leur mesure, que l'appareil ne peut pas envoyer", () => {
+  it("chaque arrivée, chaque coffre, chaque lien, chaque demande et l'ami pillé prévenu ont leur mesure, que l'appareil ne peut pas envoyer", () => {
     const arrivals = FRIEND_ARRIVALS.map((arrival) => FRIEND_ARRIVAL_GESTURES[arrival]);
-    const counted = [...FRIEND_CHEST_GESTURES, ...FRIEND_LINK_GESTURES, FRIEND_RAIDED_GESTURE];
+    const counted = [
+      ...FRIEND_CHEST_GESTURES,
+      ...FRIEND_LINK_GESTURES,
+      ...FRIEND_ASK_GESTURES,
+      FRIEND_RAIDED_GESTURE,
+    ];
     const names = [...arrivals, ...counted];
     expect(new Set(names).size).toBe(names.length);
     for (const name of names) {

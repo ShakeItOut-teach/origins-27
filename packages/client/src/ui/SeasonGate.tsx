@@ -24,6 +24,7 @@ import { ChatPanel } from "./ChatPanel";
 import { ClosedSeason } from "./ClosedSeason";
 import { CrashScreen } from "./CrashScreen";
 import { AccountSheet, accountSheet } from "./LazyAccountSheet";
+import { FriendLink } from "./LazyFriendLink";
 
 /** Ce que reçoit le jeu, dont l'heure de l'appareil, celle que suit le magasin du jeu. */
 type Props = ComponentProps<typeof App> & { readonly session: Entry | null };
@@ -60,6 +61,7 @@ export function SeasonGate(props: Props) {
 }
 
 function Closed({
+  store,
   state,
   clock,
   lang,
@@ -106,6 +108,7 @@ function Closed({
           <path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" />
         </svg>
       </button>
+      <FriendLink {...{ lang, store }} isHeld />
       {accountOpen && (
         <AccountSheet
           play={null}

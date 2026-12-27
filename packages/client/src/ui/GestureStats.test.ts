@@ -2,6 +2,7 @@ import {
   FRIEND_ARRIVALS,
   FRIEND_ARRIVAL_GESTURES,
   FRIEND_CHEST_GESTURES,
+  FRIEND_ASK_GESTURES,
   FRIEND_LINK_GESTURES,
 } from "@o27/data";
 import { enGuard as en, frGuard as fr } from "@o27/data/guard";
@@ -54,6 +55,7 @@ describe("les amis invités sur l'écran du gardien", () => {
     ["six arrivées", FRIEND_ARRIVALS.map((arrival) => FRIEND_ARRIVAL_GESTURES[arrival])],
     ["cinq mesures des coffres", FRIEND_CHEST_GESTURES],
     ["deux mesures des liens", FRIEND_LINK_GESTURES],
+    ["trois mesures des demandes", FRIEND_ASK_GESTURES],
   ])("les %s ont leur nom, chacune le sien, dans les deux langues", (_, names) => {
     const html = drawn(names.map((name, i) => [name, 101 + i]));
     const list = html.slice(html.indexOf('data-testid="stats-gestures"'));

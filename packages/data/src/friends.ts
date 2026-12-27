@@ -17,6 +17,9 @@ export const FriendRulesSchema = z.strictObject({
   bonusAt: z.int().check(z.positive(), z.lte(100)),
   bonusChests: z.int().check(z.positive(), z.lte(100)),
   pendingInvitations: z.int().check(z.positive(), z.lte(1000)),
+  asksPerWindow: z.int().check(z.positive(), z.lte(1000)),
+  askDays: z.int().check(z.positive(), z.lte(90)),
+  asksShown: z.int().check(z.positive(), z.lte(100)),
 });
 export type FriendRules = z.infer<typeof FriendRulesSchema>;
 
@@ -31,6 +34,9 @@ export const FRIENDS: FriendRules = FriendRulesSchema.parse({
   bonusAt: 10,
   bonusChests: 10,
   pendingInvitations: 300,
+  asksPerWindow: 10,
+  askDays: 7,
+  asksShown: 50,
 });
 
 export const FRIEND_ARRIVALS = ["near", "far", "close", "guest", "full", "elsewhere"] as const;
@@ -58,6 +64,13 @@ export type FriendChestGesture = (typeof FRIEND_CHEST_GESTURES)[number];
 export const FRIEND_LINK_GESTURES = ["friendCodeGiven", "friendEnded"] as const;
 export type FriendLinkGesture = (typeof FRIEND_LINK_GESTURES)[number];
 
+export const FRIEND_ASK_GESTURES = [
+  "friendAskSent",
+  "friendAskAccepted",
+  "friendAskRefused",
+] as const;
+export type FriendAskGesture = (typeof FRIEND_ASK_GESTURES)[number];
+
 export const FRIEND_SCREEN_GESTURES = [
   "friendsOpen",
   "friendLinkCopied",
@@ -65,13 +78,18 @@ export const FRIEND_SCREEN_GESTURES = [
   "friendQrOpen",
   "friendListOpen",
   "friendSheet",
+  "friendRequestSheet",
+  "friendLinkSheet",
+  "friendLinkOtherOcean",
   "friendRaidedSheet",
   "legendFriends",
 ] as const;
 
 export const FRIEND_RAIDED_GESTURE = "friendRaidedWarned";
 
-export const FriendChestsReadSchema = z.catch(z.int().check(z.gte(0)), 0);
+const WaitingReadSchema = z.catch(z.int().check(z.gte(0)), 0);
+export const FriendChestsReadSchema = WaitingReadSchema;
+export const FriendRequestsReadSchema = WaitingReadSchema;
 
 const NO_FRIEND_RAIDS = { raiding: [], raidedBy: [] };
 const PlaceNumberSchema = z.int().check(z.gte(0));

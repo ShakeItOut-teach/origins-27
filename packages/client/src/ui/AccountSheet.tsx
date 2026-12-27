@@ -1,16 +1,17 @@
 import type { Gesture } from "@o27/data";
-import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
+import { useContext, useEffect, useId, useRef, useState } from "react";
 import { PANEL_TITLE } from "../game/accountPanels";
 import type { AccountPanel, AccountTab } from "../game/accountPanels";
 import { settingsTab } from "../game/accountTabParts";
+import { Friends } from "../game/friendDesk";
 import { openFriendChests } from "../game/friendTake";
 import type { FriendScene } from "../game/friendTake";
-import { createFriendsBook } from "../game/friendsBook";
+import { sharedFriendsBook } from "../game/friendsBook";
 import { capsuleOpening } from "../game/friendsTabParts";
 import { noteGesture } from "../game/gestures";
-import type { GameStore } from "../game/store";
 import { translate } from "../game/text";
 import { isVisible } from "../game/unlock";
+import { useFriendWaiting } from "../game/useFriendWaiting";
 import { FriendOpening, FriendsTab, ProfileTab, SettingsTab } from "./AccountTabs";
 import { Dialog } from "./Dialog";
 import type { FriendsPlay } from "./FriendsTab";
@@ -32,16 +33,8 @@ const OPENED = {
   settings: "settingsOpen",
 } as const satisfies Readonly<Record<AccountTab, Gesture>>;
 
-const NEVER = () => () => undefined;
-const NONE = (): number => 0;
-
-function useFriendChests(store: Pick<GameStore, "subscribe" | "getFriendChests"> | undefined) {
-  const read = store?.getFriendChests ?? NONE;
-  return useSyncExternalStore(store?.subscribe ?? NEVER, read, read);
-}
-
 export function AccountSheet({ play, onClose, ...settings }: Props) {
-  const { lang, tier, community } = settings;
+  const { lang, tier } = settings;
   const titleId = useId();
   const panelId = useId();
   const body = useRef<HTMLDivElement>(null);
@@ -50,10 +43,9 @@ export function AccountSheet({ play, onClose, ...settings }: Props) {
   const [seen, setSeen] = useState(!tabbed);
   const [panel, setPanel] = useState<AccountPanel>("home");
   const [scene, setScene] = useState<FriendScene | null>(null);
-  const [book] = useState(() =>
-    community === null ? null : createFriendsBook(community.friends, play?.store.friendPageAsked),
-  );
-  const chests = useFriendChests(play?.store);
+  const desk = useContext(Friends);
+  const book = desk === null || play === null ? null : sharedFriendsBook(desk);
+  const friends = useFriendWaiting(play?.store);
   const inTabs = tabbed && panel === "home";
   useEffect(() => {
     if (tabbed) noteGesture("profileOpen");
@@ -73,7 +65,7 @@ export function AccountSheet({ play, onClose, ...settings }: Props) {
     id,
     name: translate(lang, `account.${id}`),
     testId: `account-tab-${id}`,
-    waiting: id === "friends" ? ({ count: chests, tone: "reward" } as const) : undefined,
+    waiting: id === "friends" ? friends : undefined,
   }));
   const close = { label: translate(lang, "action.close"), onClose };
   if (scene !== null && play !== null)

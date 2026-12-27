@@ -62,11 +62,12 @@ export function nextPhase(phase: AnnouncePhase, busy: boolean): AnnouncePhase {
 
 export function useAnnounce(
   first: AnnouncePhase,
+  isHeld = false,
 ): readonly [AnnouncePhase, (phase: AnnouncePhase) => void] {
   const [phase, setPhase] = useState<AnnouncePhase>(first);
-  const busy = useScreenBusy(phase === "due");
+  const busy = useScreenBusy(phase === "due" && !isHeld);
   useEffect(() => {
-    setPhase((now) => nextPhase(now, busy));
-  }, [busy, phase]);
+    setPhase((now) => nextPhase(now, busy || isHeld));
+  }, [busy, isHeld, phase]);
   return [phase, setPhase];
 }

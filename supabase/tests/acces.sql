@@ -7446,6 +7446,48 @@ begin
 end;
 $$;
 
+do $$
+declare
+  v_visiteur constant uuid := pg_temp.tc(63);
+  v_compte constant uuid := pg_temp.tc(93);
+  v_commun constant uuid := pg_temp.tc(43);
+  v_autre constant uuid := pg_temp.tc(91);
+  v_retrouve constant uuid := pg_temp.tc(92);
+  rendu boolean;
+begin
+  insert into public.amities (petit, grand, finie_le) values
+    (v_commun, v_visiteur, null), (v_commun, v_compte, null),
+    (v_visiteur, v_autre, null), (v_autre, v_compte, null),
+    (v_visiteur, v_retrouve, null), (v_retrouve, v_compte, now());
+  insert into public.nouvelles_ami (joueur, sorte, autre, vue_le) values
+    (v_commun, 'ami', v_compte, now()), (v_visiteur, 'ami', v_autre, now()),
+    (v_commun, 'ami', v_visiteur, null), (v_compte, 'ami', v_autre, null),
+    (v_compte, 'fini', v_retrouve, null), (v_retrouve, 'fini', v_compte, null);
+
+  rendu := pg_temp.reprendre(v_visiteur, v_compte, 30);
+  if rendu is distinct from true
+    or pg_temp.amis_de(v_compte) is distinct from '43,91,92' then
+    raise exception 'ECHEC : les amis de deux comptes par accord ne se réunissent plus : %, %',
+      rendu, pg_temp.amis_de(v_compte);
+  end if;
+  if exists (
+    select 1 from public.nouvelles_ami n
+    where n.sorte = 'fini' and v_compte in (n.joueur, n.autre) and v_retrouve in (n.joueur, n.autre)
+  ) then
+    raise exception 'ECHEC : une fin d''amitié du compte reste avec un ami que le visiteur lui rend : %',
+      pg_temp.nouvelles_de(v_compte);
+  end if;
+  if pg_temp.nouvelles_de(v_compte) is distinct from '43 ami 93,93 ami 91'
+    or exists (
+      select 1 from public.nouvelles_ami n
+      where v_compte in (n.joueur, n.autre) and n.vue_le is null
+    ) then
+    raise exception 'ECHEC : un ami commun par accord se lit deux fois, ou se rallume : %',
+      pg_temp.nouvelles_de(v_compte);
+  end if;
+end;
+$$;
+
 insert into auth.users (id, is_anonymous)
 select pg_temp.tc(n), n < 110
 from unnest(array[
@@ -8872,6 +8914,515 @@ begin
 end;
 $$;
 reset role;
+
+create function pg_temp.da (n integer) returns uuid
+language sql
+as $$ select ('00000000-0000-4000-8000-0000dea00' || lpad(n::text, 3, '0'))::uuid $$;
+
+do $$
+declare
+  ouvertes text;
+begin
+  select string_agg(r.relname, ', ' order by r.relname) into ouvertes
+  from pg_catalog.pg_class r
+  where r.relnamespace = 'public'::regnamespace and r.relkind in ('r', 'p') and not r.relrowsecurity;
+  if ouvertes is not null then
+    raise exception 'ECHEC : ces tables n''ont pas la protection ligne à ligne : %', ouvertes;
+  end if;
+end;
+$$;
+
+create function pg_temp.la_saison_des_demandes () returns bigint
+language sql
+as $$ select s.id from public.saisons s where s.debut = '2000-05-01' $$;
+
+create function pg_temp.demander (p_de integer, p_place integer, p_amis integer default 30)
+returns text
+language sql
+as $$
+  select (r ->> 'reponse') || ' ' || (r ->> 'neuve')
+  from public.demander_ami(
+    pg_temp.la_saison_des_demandes(), pg_temp.da(p_de), p_place, 4, p_amis, 10, 7
+  ) r
+$$;
+
+create function pg_temp.repondre (
+  p_qui integer, p_place integer, p_accepte boolean, p_amis integer default 30
+) returns text
+language sql
+as $$
+  select (r ->> 'reponse') || ' ' || (r ->> 'neuve')
+  from public.repondre_ami(
+    pg_temp.la_saison_des_demandes(), pg_temp.da(p_qui), p_place, p_accepte, p_amis, 7
+  ) r
+$$;
+
+create function pg_temp.lues (p_qui integer) returns text
+language sql
+as $$
+  select (select coalesce(string_agg(r ->> 'place', ',' order by n), '')
+      from jsonb_array_elements(d -> 'recues') with ordinality t (r, n))
+    || ' | ' || (select coalesce(string_agg(r, ',' order by n), '')
+      from jsonb_array_elements_text(d -> 'envoyees') with ordinality t (r, n))
+    || ' | ' || public.demandes_ami_recues(
+      pg_temp.la_saison_des_demandes(), pg_temp.da(p_qui), 7, 50)
+  from public.lire_demandes_ami(
+    pg_temp.la_saison_des_demandes(), pg_temp.da(p_qui), 7, 50) d
+$$;
+
+create function pg_temp.lignes_de (p_qui integer) returns text
+language sql
+as $$
+  select coalesce(string_agg(
+    pg_temp.court(d.de) || '>' || pg_temp.court(d.vers)
+      || case when d.close_le is null then '' else ' close' end,
+    ',' order by d.de, d.vers), '')
+  from public.demandes_ami d
+  where pg_temp.da(p_qui) in (d.de, d.vers)
+$$;
+
+create function pg_temp.lier (p_un integer, p_deux integer) returns void
+language sql
+as $$
+  insert into public.amities (petit, grand)
+  values (pg_temp.da(least(p_un, p_deux)), pg_temp.da(greatest(p_un, p_deux)))
+$$;
+
+insert into auth.users (id, is_anonymous)
+select pg_temp.da(n), n in (80, 82) from generate_series(1, 99) n;
+insert into public.saisons (debut, graine) values ('2000-05-01', 11), ('2000-06-01', 12);
+insert into public.places (joueur, saison, monde, place)
+select pg_temp.da(n), pg_temp.la_saison_des_demandes(), case when n = 71 then 2 else 1 end, n
+from generate_series(1, 99) n where n not in (81, 83);
+insert into public.etats_joueur (joueur, saison, etat, version)
+select pg_temp.da(n), pg_temp.la_saison_des_demandes(),
+  jsonb_build_object('tier', case when n = 70 then 3 else 4 end), 1
+from generate_series(1, 99) n where n not in (72, 81, 83);
+insert into public.vitrines (joueur, saison, monde, place, carte)
+values (pg_temp.da(1), pg_temp.la_saison_des_demandes(), 1, 1,
+  '{"name":"Aurelia","hue":12,"zone":2,"portrait":{"figure":"cell"},"tier":4,"seenAt":9}');
+
+do $$
+declare
+  la_saison constant bigint := pg_temp.la_saison_des_demandes();
+  lu jsonb;
+  ouverte jsonb;
+begin
+  perform pg_temp.egal('une demande', pg_temp.demander(1, 2), 'envoyee true');
+  perform pg_temp.egal('la même demande rejouée', pg_temp.demander(1, 2), 'envoyee false');
+  perform pg_temp.egal('demander ne fait pas d''amis', pg_temp.amis_de(pg_temp.da(1)), null);
+  perform pg_temp.egal('ce que lit qui a demandé', pg_temp.lues(1), ' | 2 | 0');
+  perform pg_temp.egal('ce que lit qui reçoit', pg_temp.lues(2), '1 |  | 1');
+  perform pg_temp.egal('aucune nouvelle avant l''accord', pg_temp.nouvelles_de(pg_temp.da(2)), null);
+  lu := public.lire_demandes_ami(la_saison, pg_temp.da(2), 7, 50) -> 'recues';
+  if lu is distinct from '[{"nom":"Aurelia","portrait":{"figure":"cell"},"teinte":12,"place":1,"zone":2}]'::jsonb then
+    raise exception 'ECHEC : une demande reçue montre plus que la fiche de qui demande : %', lu;
+  end if;
+
+  perform pg_temp.egal('accepter', pg_temp.repondre(2, 1, true), 'ami true');
+  perform pg_temp.egal('amis dans les deux sens',
+    pg_temp.amis_de(pg_temp.da(1)) || ' ' || pg_temp.amis_de(pg_temp.da(2)), '02 01');
+  perform pg_temp.egal('la demande acceptée s''efface', pg_temp.lignes_de(1), '');
+  perform pg_temp.egal('qui a demandé le lit', pg_temp.nouvelles_de(pg_temp.da(1)), '01 ami 02');
+  perform pg_temp.egal('accepter deux fois', pg_temp.repondre(2, 1, true), 'ami false');
+  perform pg_temp.egal('refuser après avoir accepté', pg_temp.repondre(2, 1, false), 'ami false');
+  perform pg_temp.egal('demander à son ami', pg_temp.demander(1, 2), 'ami false');
+  perform pg_temp.egal('l''ami redemande', pg_temp.demander(2, 1), 'ami false');
+  perform pg_temp.egal('une seule nouvelle', pg_temp.nouvelles_de(pg_temp.da(1)), '01 ami 02');
+
+  if exists (select 1 from public.codes_ami c where c.joueur in (pg_temp.da(1), pg_temp.da(2)))
+    or exists (select 1 from public.invitations i
+      where i.invite in (pg_temp.da(1), pg_temp.da(2)) or i.inviteur in (pg_temp.da(1), pg_temp.da(2)))
+    or pg_temp.compter(la_saison, pg_temp.da(1)) is not null
+    or pg_temp.compter(la_saison, pg_temp.da(2)) is not null
+    or coalesce(public.coffres_ami(pg_temp.da(1)), 0) + coalesce(public.coffres_ami(pg_temp.da(2)), 0) <> 0 then
+    raise exception 'ECHEC : des amis par accord touchent un code, une invitation ou un coffre';
+  end if;
+  lu := public.lire_amis(la_saison, pg_temp.da(1), 30, 50);
+  if lu -> 'comptes' is distinct from '0'::jsonb or lu -> 'coffres' is distinct from '0'::jsonb
+    or jsonb_path_query_array(lu, '$.amis[*].compte') is distinct from '[null]'::jsonb
+    or jsonb_path_query_array(lu, '$.amis[*].compte_saison') is distinct from '[null]'::jsonb
+    or jsonb_path_query_array(lu, '$.amis[*].hote') is distinct from '[false]'::jsonb
+    or lu -> 'nouvelles' -> 0 ->> 'sorte' is distinct from 'ami' then
+    raise exception 'ECHEC : la page prend un ami par accord pour un invité : %', lu;
+  end if;
+
+  perform public.finir_ami(pg_temp.da(1), (select a.numero from public.amities a
+    where a.petit = pg_temp.da(1) and a.grand = pg_temp.da(2)));
+  perform pg_temp.egal('redemander après une fin d''amitié', pg_temp.demander(1, 2), 'envoyee true');
+  perform pg_temp.egal('la fin se lit encore', pg_temp.nouvelles_de(pg_temp.da(2)),
+    '01 ami 02,02 fini 01');
+  perform pg_temp.egal('redevenir amis', pg_temp.repondre(2, 1, true), 'ami true');
+  perform pg_temp.egal('redevenus amis, plus aucune fin ne se lit',
+    pg_temp.nouvelles_de(pg_temp.da(2)), '01 ami 02');
+
+  perform pg_temp.demander(3, 4);
+  ouverte := public.lire_demandes_ami(la_saison, pg_temp.da(3), 7, 50);
+  perform pg_temp.egal('refuser', pg_temp.repondre(4, 3, false), 'refusee true');
+  perform pg_temp.egal('refuser deux fois', pg_temp.repondre(4, 3, false), 'refusee false');
+  perform pg_temp.egal('refusée, elle quitte qui refuse', pg_temp.lues(4), ' |  | 0');
+  if public.lire_demandes_ami(la_saison, pg_temp.da(3), 7, 50) is distinct from ouverte then
+    raise exception 'ECHEC : qui a demandé peut lire le refus';
+  end if;
+  perform pg_temp.egal('redemander après un refus', pg_temp.demander(3, 4), 'envoyee false');
+  perform pg_temp.egal('elle reste close', pg_temp.lignes_de(3), '03>04 close');
+  perform pg_temp.egal('aucune nouvelle du refus', pg_temp.nouvelles_de(pg_temp.da(3)), null);
+  perform pg_temp.egal('qui a refusé demande à son tour', pg_temp.demander(4, 3), 'ami true');
+  perform pg_temp.egal('la première demande le lit', pg_temp.nouvelles_de(pg_temp.da(3)), '03 ami 04');
+  perform pg_temp.egal('plus aucune demande', pg_temp.lignes_de(3), '');
+
+  perform pg_temp.demander(5, 6);
+  perform pg_temp.egal('deux demandes croisées', pg_temp.demander(6, 5), 'ami true');
+  perform pg_temp.egal('une seule amitié', pg_temp.amis_de(pg_temp.da(5)), '06');
+  perform pg_temp.egal('la réponse sans demande', pg_temp.repondre(7, 8, true), 'aucune false');
+  perform pg_temp.demander(7, 8);
+  perform pg_temp.egal('répondre à sa propre demande', pg_temp.repondre(7, 8, true), 'aucune false');
+  perform pg_temp.repondre(8, 7, false);
+  perform pg_temp.egal('accepter dans un onglet, refusé dans l''autre',
+    pg_temp.repondre(8, 7, true), 'ami true');
+end;
+$$;
+
+do $$
+declare
+  la_saison constant bigint := pg_temp.la_saison_des_demandes();
+begin
+  for n in 11..20 loop
+    perform pg_temp.egal('dix demandes', pg_temp.demander(10, n), 'envoyee true');
+  end loop;
+  perform pg_temp.repondre(15, 10, false);
+  perform pg_temp.egal('la onzième, dont une refusée', pg_temp.demander(10, 21), 'limite false');
+  perform pg_temp.egal('la onzième n''écrit rien', pg_temp.lignes_de(21), '');
+  perform pg_temp.egal('à la limite, une demande déjà envoyée', pg_temp.demander(10, 11), 'envoyee false');
+  perform pg_temp.demander(23, 10);
+  perform pg_temp.egal('à la limite, une demande croisée', pg_temp.demander(10, 23), 'ami true');
+  perform pg_temp.egal('à la limite, encore la limite', pg_temp.demander(10, 21), 'limite false');
+  perform pg_temp.repondre(11, 10, true);
+  perform pg_temp.egal('une acceptée libère sa place', pg_temp.demander(10, 21), 'envoyee true');
+  perform pg_temp.egal('une seule', pg_temp.demander(10, 22), 'limite false');
+
+  update public.demandes_ami d set cree_le = now() - interval '7 days' + interval '1 second'
+  where d.de = pg_temp.da(10);
+  perform pg_temp.egal('avant sept jours', pg_temp.demander(10, 22), 'limite false');
+  perform pg_temp.egal('avant sept jours, chez l''autre', pg_temp.lues(12), '10 |  | 1');
+  update public.demandes_ami d set cree_le = now() - interval '7 days'
+  where d.de = pg_temp.da(10);
+  perform pg_temp.egal('à sept jours, elle quitte l''autre', pg_temp.lues(12), ' |  | 0');
+  perform pg_temp.egal('à sept jours, elle quitte qui l''a envoyée', pg_temp.lues(10), ' |  | 0');
+  perform pg_temp.egal('à sept jours, on ne l''accepte plus',
+    pg_temp.repondre(12, 10, true), 'aucune false');
+  perform pg_temp.egal('à sept jours, elle ne croise plus', pg_temp.demander(13, 10), 'envoyee true');
+  perform pg_temp.egal('à sept jours, on redemande après un refus',
+    pg_temp.demander(10, 15), 'envoyee true');
+  perform pg_temp.egal('elle est de nouveau ouverte', pg_temp.lues(15), '10 |  | 1');
+  perform pg_temp.egal('et la dizaine repart', pg_temp.lues(10), '13 | 15 | 1');
+
+  update public.demandes_ami d set saison = (select s.id from public.saisons s where s.debut = '2000-06-01')
+  where d.de = pg_temp.da(10) and d.vers = pg_temp.da(15);
+  perform pg_temp.egal('une demande d''une autre saison', pg_temp.lues(15), ' |  | 0');
+  perform pg_temp.egal('elle ne s''accepte pas', pg_temp.repondre(15, 10, true), 'aucune false');
+
+  insert into public.demandes_ami (de, vers, saison)
+  select pg_temp.da(60), pg_temp.da(n), s.id
+  from public.saisons s, generate_series(61, 70) n where s.debut = '2000-06-01';
+  perform pg_temp.egal('celles d''une autre saison ne se lisent plus', pg_temp.lues(60), ' |  | 0');
+  perform pg_temp.egal('dix demandes de la saison d''avant comptent encore',
+    pg_temp.demander(60, 61), 'limite false');
+  update public.demandes_ami d set cree_le = now() - interval '7 days'
+  where d.de = pg_temp.da(60);
+  perform pg_temp.egal('à sept jours, celles d''avant ne comptent plus',
+    pg_temp.demander(60, 61), 'envoyee true');
+end;
+$$;
+
+do $$
+begin
+  for n in 1..10 loop
+    perform pg_temp.egal('demander, accepter, finir', pg_temp.demander(58, 59) || ', '
+      || pg_temp.repondre(59, 58, true), 'envoyee true, ami true');
+    perform public.finir_ami(pg_temp.da(58), (select a.numero from public.amities a
+      where a.petit = pg_temp.da(58) and a.grand = pg_temp.da(59) and a.finie_le is null));
+  end loop;
+  perform pg_temp.egal('dix amitiés neuves finies, la onzième demande',
+    pg_temp.demander(58, 59) || ', ' || pg_temp.demander(59, 58), 'limite false, limite false');
+  perform pg_temp.egal('elle n''écrit rien', pg_temp.lignes_de(58), '');
+  update public.amities a set cree_le = now() - interval '7 days' + interval '1 second'
+  where a.petit = pg_temp.da(58);
+  perform pg_temp.egal('avant sept jours, elles comptent', pg_temp.demander(58, 59), 'limite false');
+  update public.amities a set cree_le = now() - interval '7 days' where a.petit = pg_temp.da(58);
+  perform pg_temp.egal('à sept jours, elles ne comptent plus',
+    pg_temp.demander(58, 59), 'envoyee true');
+end;
+$$;
+
+do $$
+declare
+  la_saison constant bigint := pg_temp.la_saison_des_demandes();
+begin
+  perform pg_temp.lier(30, 31);
+  perform pg_temp.lier(30, 32);
+  perform pg_temp.egal('à trente, demander', pg_temp.demander(30, 33, 2), 'plein false');
+  perform pg_temp.egal('demander à qui en a trente', pg_temp.demander(34, 30, 2), 'envoyee true');
+  perform pg_temp.egal('à trente, accepter', pg_temp.repondre(30, 34, true, 2), 'plein false');
+  perform pg_temp.egal('à trente, croiser', pg_temp.demander(30, 34, 2), 'plein false');
+  perform pg_temp.egal('la demande reste', pg_temp.lues(30), '34 |  | 1');
+  perform pg_temp.egal('à trente, refuser', pg_temp.repondre(30, 34, false, 2), 'refusee true');
+
+  perform pg_temp.demander(35, 36, 2);
+  perform pg_temp.lier(35, 37);
+  perform pg_temp.lier(35, 38);
+  perform pg_temp.egal('qui a demandé est à trente', pg_temp.repondre(36, 35, true, 2), 'autre_plein false');
+  perform pg_temp.egal('en croisant aussi', pg_temp.demander(36, 35, 2), 'autre_plein false');
+  perform pg_temp.egal('rien ne s''écrit', pg_temp.lignes_de(36), '35>36');
+  perform pg_temp.egal('ni amitié', pg_temp.amis_de(pg_temp.da(36)), null);
+  perform public.finir_ami(pg_temp.da(35), (select a.numero from public.amities a
+    where a.petit = pg_temp.da(35) and a.grand = pg_temp.da(38)));
+  perform pg_temp.egal('une place se libère', pg_temp.repondre(36, 35, true, 2), 'ami true');
+
+  perform pg_temp.egal('une place vide', pg_temp.demander(40, 400), 'personne false');
+  perform pg_temp.egal('une place impossible', pg_temp.demander(40, -1), 'personne false');
+  perform pg_temp.egal('sa propre place', pg_temp.demander(40, 40), 'personne false');
+  perform pg_temp.egal('un joueur sans partie', pg_temp.demander(40, 72), 'personne false');
+  perform pg_temp.egal('un autre océan', pg_temp.demander(40, 71), 'personne false');
+  perform pg_temp.egal('depuis un autre océan', pg_temp.demander(71, 40), 'personne false');
+  perform pg_temp.egal('sans place soi-même', pg_temp.demander(81, 40), 'personne false');
+  perform pg_temp.egal('répondre à une place vide', pg_temp.repondre(40, 400, true), 'aucune false');
+  perform pg_temp.egal('une espèce trop jeune', pg_temp.demander(40, 70), 'jeune false');
+  perform pg_temp.egal('rien d''écrit', pg_temp.lignes_de(40), '');
+  if public.lire_demandes_ami(la_saison, pg_temp.da(81), 7, 50)
+    is distinct from '{"recues":[],"envoyees":[]}'::jsonb then
+    raise exception 'ECHEC : un joueur sans place lit des demandes';
+  end if;
+
+  for n in 41..44 loop
+    perform pg_temp.demander(n, 40);
+    update public.demandes_ami d set cree_le = now() - make_interval(hours => n)
+    where d.de = pg_temp.da(n);
+  end loop;
+  perform pg_temp.egal('la plus récente d''abord', pg_temp.lues(40), '41,42,43,44 |  | 4');
+  if jsonb_array_length(public.lire_demandes_ami(la_saison, pg_temp.da(40), 7, 3) -> 'recues') <> 3
+    or public.demandes_ami_recues(la_saison, pg_temp.da(40), 7, 3) <> 3 then
+    raise exception 'ECHEC : les demandes reçues ne sont pas bornées';
+  end if;
+end;
+$$;
+
+do $$
+declare
+  rendu boolean;
+begin
+  perform pg_temp.demander(80, 45);
+  perform pg_temp.demander(46, 80);
+  perform pg_temp.demander(82, 45);
+  perform pg_temp.demander(47, 82);
+  perform pg_temp.repondre(82, 47, true);
+  rendu := public.transferer(pg_temp.da(80), pg_temp.da(81));
+  if rendu is distinct from true then
+    raise exception 'ECHEC : la partie ne passe plus au compte : %', rendu;
+  end if;
+  perform pg_temp.egal('les demandes ne suivent pas la partie',
+    pg_temp.lignes_de(80) || pg_temp.lignes_de(81) || pg_temp.lignes_de(46), '');
+  perform pg_temp.egal('le compte peut redemander', pg_temp.demander(81, 45), 'envoyee true');
+  rendu := pg_temp.reprendre(pg_temp.da(82), pg_temp.da(83), 30);
+  perform pg_temp.egal('ni à la reprise',
+    pg_temp.lignes_de(82) || pg_temp.lignes_de(83), '');
+  perform pg_temp.egal('l''ami par accord suit', rendu::text || ' '
+    || pg_temp.amis_de(pg_temp.da(83)) || ' ' || pg_temp.nouvelles_de(pg_temp.da(83)),
+    'true 47 47 ami 83');
+  rendu := public.transferer(pg_temp.da(81), pg_temp.da(84));
+  perform pg_temp.egal('un transfert refusé garde les demandes', rendu::text || ' '
+    || pg_temp.lignes_de(81), 'false 81>45');
+
+  perform pg_temp.demander(48, 49);
+  perform pg_temp.demander(50, 48);
+  delete from auth.users u where u.id = pg_temp.da(48);
+  perform pg_temp.egal('un compte supprimé emporte ses demandes',
+    pg_temp.lignes_de(48) || pg_temp.lignes_de(49) || pg_temp.lignes_de(50), '');
+end;
+$$;
+
+insert into public.codes_ami (joueur, code)
+values (pg_temp.da(1), 'PRPR22'), (pg_temp.da(2), 'MEME22'), (pg_temp.da(71), 'AUTR22'),
+  (pg_temp.da(72), 'ZAXS22')
+on conflict (joueur) do update set code = excluded.code;
+
+create function pg_temp.situe (p_qui integer, p_code text) returns text
+language sql
+as $$
+  select coalesce(public.situer_hote_ami(
+    pg_temp.la_saison_des_demandes(), pg_temp.da(p_qui), p_code)::text, 'rien')
+$$;
+
+do $$
+begin
+  perform pg_temp.egal('le lien, même océan : la place seule', pg_temp.situe(1, 'MEME22'),
+    '{"place": 2}');
+  perform pg_temp.egal('le lien, un autre océan, sans dire lequel',
+    pg_temp.situe(1, 'AUTR22') || pg_temp.situe(71, 'MEME22'),
+    '{"autre_ocean": true}{"autre_ocean": true}');
+  perform pg_temp.egal('le lien : son propre code', pg_temp.situe(1, 'PRPR22'), 'rien');
+  perform pg_temp.egal('le lien : un code que personne n''a', pg_temp.situe(1, 'ZZZZZZ'), 'rien');
+  perform pg_temp.egal('le lien : qui invite a une place sans partie', pg_temp.situe(1, 'ZAXS22'),
+    'rien');
+  perform pg_temp.egal('le lien : qui regarde n''a pas de place',
+    coalesce(public.situer_hote_ami(pg_temp.la_saison_des_demandes(), gen_random_uuid(),
+      'MEME22')::text, 'rien'), 'rien');
+  perform pg_temp.egal('le lien : une autre saison que celle des places',
+    coalesce(public.situer_hote_ami((select s.id from public.saisons s where s.debut = '2000-06-01'),
+      pg_temp.da(1), 'MEME22')::text, 'rien'), 'rien');
+
+  update public.places set saison = (select s.id from public.saisons s where s.debut = '2000-06-01')
+  where joueur = pg_temp.da(2);
+  update public.etats_joueur set saison = (select s.id from public.saisons s
+    where s.debut = '2000-06-01') where joueur = pg_temp.da(2);
+  perform pg_temp.egal('le lien : qui invite joue une autre saison', pg_temp.situe(1, 'MEME22'),
+    'rien');
+  perform pg_temp.egal('le lien : qui regarde joue une autre saison', pg_temp.situe(2, 'PRPR22'),
+    'rien');
+  update public.places set saison = pg_temp.la_saison_des_demandes() where joueur = pg_temp.da(2);
+  perform pg_temp.egal('le lien : la partie de qui invite est d''une autre saison que sa place',
+    pg_temp.situe(1, 'MEME22'), 'rien');
+  update public.etats_joueur set saison = pg_temp.la_saison_des_demandes()
+  where joueur = pg_temp.da(2);
+  perform pg_temp.egal('le lien, de nouveau dans le même océan', pg_temp.situe(1, 'MEME22'),
+    '{"place": 2}');
+end;
+$$;
+
+do $$
+declare
+  la_saison constant bigint := pg_temp.la_saison_des_demandes();
+  avant constant timestamptz := '2000-05-10';
+  essais integer[];
+  faux text;
+begin
+  delete from public.demandes_ami;
+  insert into public.demandes_ami (de, vers, saison, cree_le, close_le)
+  select pg_temp.da(51), pg_temp.da(n), la_saison, avant - make_interval(secs => n - 53),
+    case when n = 55 then avant end
+  from generate_series(52, 57) n;
+  essais[1] := public.purger_demandes_ami(avant, 3);
+  essais[2] := public.purger_demandes_ami(avant, 3);
+  if essais <> array[3, 1] or pg_temp.lignes_de(51) <> '51>52,51>53' then
+    raise exception 'ECHEC : la purge des demandes ne va pas par lots, jusqu''à la borne : %, restent %',
+      essais, pg_temp.lignes_de(51);
+  end if;
+
+  foreach faux in array array[
+    'demander_ami(null, %1$L, 1, 4, 30, 10, 7)', 'demander_ami(1, null, 1, 4, 30, 10, 7)',
+    'demander_ami(1, %1$L, null, 4, 30, 10, 7)', 'demander_ami(1, %1$L, 1, 0, 30, 10, 7)',
+    'demander_ami(1, %1$L, 1, 4, -1, 10, 7)', 'demander_ami(1, %1$L, 1, 4, 30, 0, 7)',
+    'demander_ami(1, %1$L, 1, 4, 30, 10, 91)', 'demander_ami(1, %1$L, 1, 4, 30, 10, null)',
+    'repondre_ami(null, %1$L, 1, true, 30, 7)', 'repondre_ami(1, null, 1, true, 30, 7)',
+    'repondre_ami(1, %1$L, null, true, 30, 7)', 'repondre_ami(1, %1$L, 1, null, 30, 7)',
+    'repondre_ami(1, %1$L, 1, true, null, 7)', 'repondre_ami(1, %1$L, 1, true, 30, 0)',
+    'purger_demandes_ami(null, 1)', 'purger_demandes_ami(now(), 0)', 'purger_demandes_ami(now(), 10001)'
+  ] loop
+    begin
+      execute format('select public.' || faux, pg_temp.da(1));
+      raise exception 'ECHEC : accepté hors bornes : %', faux;
+    exception when invalid_parameter_value then null;
+    end;
+  end loop;
+end;
+$$;
+
+insert into public.demandes_ami (de, vers, saison, cree_le)
+select pg_temp.da(a), pg_temp.da(b), pg_temp.la_saison_des_demandes(), now() - make_interval(mins => a)
+from unnest(array(select generate_series(1, 47)) || array(select generate_series(49, 79))) a,
+  unnest(array(select generate_series(1, 47)) || array(select generate_series(49, 79))) b
+where a <> b
+on conflict do nothing;
+analyze public.demandes_ami, public.places, public.etats_joueur, public.codes_ami;
+set local enable_seqscan = off;
+do $$
+declare
+  recues text;
+  hote text;
+begin
+  recues := format(
+    'select d.de from public.demandes_ami d '
+    'join public.places m on m.joueur = d.vers and m.saison = d.saison '
+    'join public.places l on l.joueur = d.de and l.saison = d.saison and l.monde = m.monde '
+    'where d.vers = %L and d.saison = %s and d.close_le is null '
+    'and d.cree_le > now() - make_interval(days => 7) order by d.cree_le desc, d.de limit 50',
+    pg_temp.da(2), pg_temp.la_saison_des_demandes());
+  perform pg_temp.plan_par_index(recues, 'demandes_ami', 'demandes_ami_recues');
+  perform pg_temp.plan_par_index(format(
+    'select count(*) from public.demandes_ami d where d.de = %L '
+    'and d.cree_le > now() - make_interval(days => 7)', pg_temp.da(2)),
+    'demandes_ami', 'demandes_ami_pkey');
+  perform pg_temp.plan_par_index(
+    'select w.de, w.vers, w.saison from public.demandes_ami w where w.cree_le < ''2000-01-01'' '
+    'order by w.cree_le limit 100', 'demandes_ami', 'demandes_ami_par_date');
+  hote := format(
+    'select case when h.monde = m.monde then h.place end from public.codes_ami c '
+    'join public.places h on h.joueur = c.joueur and h.saison = %1$s '
+    'join public.etats_joueur e on e.joueur = h.joueur and e.saison = h.saison '
+    'join public.places m on m.joueur = %2$L and m.saison = %1$s '
+    'where c.code = ''MEME22'' and c.joueur <> %2$L',
+    pg_temp.la_saison_des_demandes(), pg_temp.da(1));
+  perform pg_temp.plan_par_index(hote, 'codes_ami', 'codes_ami_code_key');
+  perform pg_temp.plan_par_index(hote, 'places', 'places_pkey');
+  perform pg_temp.plan_par_index(hote, 'etats_joueur', 'etats_joueur_pkey');
+end;
+$$;
+set local enable_seqscan = on;
+
+set local role service_role;
+do $$
+begin
+  if public.demander_ami(1, '00000000-0000-4000-8000-0000dea00001', 400, 4, 30, 10, 7) is null
+    or public.repondre_ami(1, '00000000-0000-4000-8000-0000dea00001', 400, true, 30, 7) is null
+    or public.lire_demandes_ami(1, '00000000-0000-4000-8000-0000dea00001', 7, 50) is null
+    or public.situer_hote_ami(1, '00000000-0000-4000-8000-0000dea00001', 'ZZZZZZ') is not null
+    or public.demandes_ami_recues(1, '00000000-0000-4000-8000-0000dea00001', 7, 50) <> 0
+    or public.purger_demandes_ami('1970-01-01', 1) <> 0 then
+    raise exception 'ECHEC : le serveur ne tient pas les demandes d''ami';
+  end if;
+end;
+$$;
+reset role;
+
+do $$
+declare
+  un_role text;
+  demande text;
+begin
+  foreach demande in array array[
+    'select 1 from public.demandes_ami',
+    'insert into public.demandes_ami (de, vers, saison) values (gen_random_uuid(), gen_random_uuid(), 1)',
+    'update public.demandes_ami set close_le = null',
+    'delete from public.demandes_ami',
+    'select public.demander_ami(1, gen_random_uuid(), 1, 4, 30, 10, 7)',
+    'select public.repondre_ami(1, gen_random_uuid(), 1, true, 30, 7)',
+    'select public.lire_demandes_ami(1, gen_random_uuid(), 7, 50)',
+    'select public.demandes_ami_recues(1, gen_random_uuid(), 7, 50)',
+    'select public.purger_demandes_ami(now(), 1)',
+    'select public.situer_hote_ami(1, gen_random_uuid(), ''HATE23'')',
+    'select public.ami_vise(gen_random_uuid(), ''HATE23'', 1, 1)',
+    'select public.verrouiller_amis(gen_random_uuid(), ''HATE23'', 1, 1)',
+    'select public.nombre_d_amis(gen_random_uuid())',
+    'select public.sont_amis(gen_random_uuid(), gen_random_uuid())',
+    'select public.demande_vivante(gen_random_uuid(), gen_random_uuid(), 1, 7)',
+    'select public.accepter_demande(gen_random_uuid(), gen_random_uuid(), 30)',
+    'select 1 from public.demandes_recues(1, gen_random_uuid(), 7, 50)',
+    'select public.porter_sans_demandes(gen_random_uuid(), gen_random_uuid(), 30, 30, 1, 10)'
+  ] loop
+    foreach un_role in array array['authenticated', 'anon', 'service_role'] loop
+      continue when un_role = 'service_role' and demande !~
+        '\.(ami_vise|verrouiller_amis|nombre_d_amis|sont_amis|demande_vivante|accepter_demande|demandes_recues|porter_sans_demandes)\(';
+      begin
+        execute format('set local role %I', un_role);
+        execute demande;
+        raise exception 'ECHEC : % peut faire : %', un_role, demande;
+      exception when insufficient_privilege then null;
+      end;
+      reset role;
+    end loop;
+  end loop;
+end;
+$$;
 
 -- 9. Suppression d'un compte : tout ce qui est au joueur s'en va ; son avis reste, sans lui.
 reset role;

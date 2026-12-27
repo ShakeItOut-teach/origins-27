@@ -55,7 +55,7 @@ import type { BattleReport } from "./game/reportText";
 import { CellStage } from "./ui/CellStage";
 import { CellSlots } from "./ui/CellSlots";
 import { Arrival, HelpSheet, LexiconSheet, MapView } from "./ui/OnDemandViews";
-import { GenesOpen } from "./ui/GenesOpen";
+import { QueuedWindows } from "./ui/QueuedWindows";
 import { useArrival } from "./game/useArrival";
 import { CellLive } from "./ui/CellLive";
 import { LensBack } from "./ui/LensBack";
@@ -626,9 +626,9 @@ export function App({
           />
         )}
 
-        <ReturnWindows {...{ news, state, lang, community }} onBattle={setBattle} />
+        <ReturnWindows {...{ news, state, lang }} onBattle={setBattle} />
 
-        {announcing && <GenesOpen lang={lang} season={state.seasonStart} onGo={go} />}
+        <QueuedWindows {...{ news, announcing, state, store, lang }} onGo={go} />
         <ApexAnnounce {...{ store, state, lang }} />
       </main>
     </Ways>

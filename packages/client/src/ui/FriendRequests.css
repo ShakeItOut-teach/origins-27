@@ -1,0 +1,44 @@
+.friend-requests {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.friend-requests .friends-all {
+  margin-block: 0;
+}
+
+.friend-request-dot {
+  position: relative;
+  width: 9px;
+  height: 9px;
+  margin-right: var(--space-2);
+}
+
+.friend-request-dot .wait-dot {
+  inset: 0;
+  outline: none;
+}
+
+.friend-requests-unknown {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  color: var(--text-soft);
+  font-size: var(--font-size-2);
+}
+
+.friend-requests-unknown p {
+  margin: 0;
+}
+
+.friend-requests-unknown .button {
+  min-width: 0;
+  flex: none;
+  padding-inline: var(--space-4);
+}
+
+.friend-requests .friends-all .wait-dot {
+  top: calc(50% - 5px);
+  right: var(--space-1);
+}

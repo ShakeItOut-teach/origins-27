@@ -19,6 +19,8 @@ import {
 import type { AbsenceNews, AbsenceSummary, GameEvent, OrderResult, PlayerState } from "@o27/core";
 import type { FriendRaidsRead, Order, RaidingFriendRead, SanctionNoticeRead } from "@o27/data";
 import type { Invited } from "./friendLink";
+import { noRequestHeard, requestReaders, requestsRead } from "./friendRequests";
+import type { FriendPageHeard, RequestReaders, RequestsHeard } from "./friendRequests";
 import { createOrderQueue } from "./orderQueue";
 import type { OrderQueue, OrderReply } from "./orderQueue";
 import {
@@ -56,7 +58,7 @@ export function awaitsServer(state: PlayerState, now: number): boolean {
 
 export type FriendTaking = "none" | "sent" | "unanswered";
 
-export interface GameStore {
+export interface GameStore extends RequestReaders {
   readonly getState: () => PlayerState;
   readonly subscribe: (listener: () => void) => () => void;
   readonly onEvents: (listener: (events: readonly GameEvent[]) => void) => () => void;
@@ -86,7 +88,7 @@ export interface GameStore {
   readonly getFriendChests: () => number;
   readonly takeFriendChests: () => Promise<boolean>;
   readonly getFriendTaking: () => FriendTaking;
-  readonly friendPageAsked: () => (chests: number) => void;
+  readonly friendPageAsked: () => (page: FriendPageHeard) => void;
   readonly getInvited: () => Invited | null;
 }
 
@@ -102,6 +104,7 @@ export interface Remote {
     readonly sanction?: SanctionNoticeRead | null;
     readonly friendRaids?: FriendRaidsRead | null;
     readonly friendChests?: number | null;
+    readonly friendRequests?: number | null;
     readonly invited?: Invited | null;
   }>;
   readonly sendOrder: (orderId: string, order: Order) => Promise<OrderReply>;
@@ -149,6 +152,7 @@ interface Heard {
   takes: number;
   taking: FriendTaking;
   silent: boolean;
+  readonly requests: RequestsHeard;
   readonly closed: number[];
 }
 
@@ -157,6 +161,7 @@ const nothingHeard = (seenAt: number | null): Heard => ({
   takes: 0,
   taking: "none",
   silent: false,
+  requests: noRequestHeard(),
   closed: [],
 });
 
@@ -185,9 +190,10 @@ function friendChestReaders(
     },
     friendPageAsked() {
       const { takes } = heard;
-      return (friendChests) => {
-        if (takes === heard.takes && heard.taking === "none")
-          write({ ...heard.visits, friendChests });
+      return ({ chests, requests }) => {
+        const visits = requestsRead(heard.requests, heard.visits, requests);
+        const current = takes === heard.takes && heard.taking === "none";
+        write(current && chests !== undefined ? { ...visits, friendChests: chests } : visits);
       };
     },
   };
@@ -199,23 +205,7 @@ function visitReaders(
   remote: Remote | undefined,
   orders: OrderQueue | null,
   notify: () => void,
-): Pick<
-  GameStore,
-  | "getAbsence"
-  | "getSanction"
-  | "getRaiding"
-  | "getRaider"
-  | "closeRaider"
-  | "getFreshSince"
-  | "awaitsFirstVisit"
-  | "isSilent"
-  | "dismissAbsence"
-  | "getFriendChests"
-  | "takeFriendChests"
-  | "getFriendTaking"
-  | "friendPageAsked"
-  | "getInvited"
-> {
+) {
   const write = (visits: Visits): void => {
     heard.visits = visits;
     notify();
@@ -231,13 +221,14 @@ function visitReaders(
     },
     getRaiding: () => heard.visits.raiding,
     getRaider: () => heard.visits.raiders[0] ?? null,
-    closeRaider(id, understood) {
+    closeRaider(id: number, understood: boolean) {
       heard.closed.push(id);
       write(raiderClosed(heard.visits, id));
       if (understood) remote?.raiderSeen?.(id);
     },
     getInvited: () => heard.visits.invited,
     ...friendChestReaders(heard, orders, write),
+    ...requestReaders(heard, write),
   };
 }
 
@@ -265,10 +256,12 @@ function visitAsked(
 ): (reply: Awaited<ReturnType<Remote["fetchState"]>>, tell: boolean) => void {
   const before = heard.closed.length;
   const { takes } = heard;
+  const { reads } = heard.requests;
   return (reply, tell) => {
     const current = takes === heard.takes && heard.taking === "none";
     const told = current ? reply : { ...reply, friendChests: 0 };
-    heard.visits = heardVisit(heard.visits, told, tell, heard.closed.slice(before));
+    const known = reads === heard.requests.reads ? told : { ...told, friendRequests: null };
+    heard.visits = heardVisit(heard.visits, known, tell, heard.closed.slice(before));
     heard.silent = false;
   };
 }

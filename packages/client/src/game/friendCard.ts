@@ -9,10 +9,12 @@ export function faceLook(face: FriendHostRead, seed: number): PlayerLook {
   return { ...readShownPortrait(face.portrait), hue: face.hue ?? 0, seed };
 }
 
-export const friendLook = (friend: FriendRead): PlayerLook =>
-  faceLook(friend, friend.slot ?? friend.id);
+type KnownFace = FriendHostRead & Partial<Pick<FriendRead, "id" | "slot">>;
 
-export function friendFacts(state: PlayerState, friend: FriendRead): PlayerFacts {
+export const friendLook = (friend: KnownFace): PlayerLook =>
+  faceLook(friend, friend.slot ?? friend.id ?? 0);
+
+export function friendFacts(state: PlayerState, friend: KnownFace): PlayerFacts {
   const { slot } = friend;
   if (slot !== undefined && humansBySlot(state).has(slot)) {
     const met = playerFacts(state, slot);

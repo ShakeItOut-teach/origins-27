@@ -98,7 +98,7 @@ Le serveur fait foi. Il reçoit des ordres, appelle `core`, écrit en base.
 - `friendsPage.ts` : `/amis` (ADR 0199) — `{}` la page (`lire_amis`, et un code la première fois : `donner_code_ami`), `{ regarder }` qui
   invite (`regarder_code_ami`), `{ finir }` (`finir_ami`, toujours la même réponse), `{ vues }` (`voir_nouvelles_ami`, jusqu'au numéro donné). Avant
   le palier de l'élément `friends`, la page est vide, `{ finir }` et `{ vues }` répondent comme d'habitude mais ne changent rien ;
-  `{ regarder }` reste ouvert à tous. `{ compris }` ferme la fenêtre de l'ami pillé (`friendRaids.ts`), au même palier. D'un ami, une liste fermée : la place seulement dans le même océan, la zone seulement si la carte est ouverte à qui regarde. La purge des nouvelles
+  `{ regarder }` reste ouvert à tous ; dès ce palier, il dit aussi la place de qui invite dans le même océan (`slot`), ou `otherOcean`, sans dire lequel (`situer_hote_ami`, ADR 0227) ; en panne, `slot` vaut `null` : on ne sait pas. `{ compris }` ferme la fenêtre de l'ami pillé (`friendRaids.ts`), au même palier. D'un ami, une liste fermée : la place seulement dans le même océan, la zone seulement si la carte est ouverte à qui regarde. La purge des nouvelles
   (`purger_nouvelles_ami`) suit celle des sanctions.
 - `visitors.ts` : la purge des visiteurs qui n'ont jamais joué (`purger_visiteurs`, 30 jours, ADR 0214), après celle des nouvelles. Un
   appel de moins de 30 jours (`debits`) retient le compte, un plus vieux non ; toute autre ligne qui pointe vers lui le retient toujours : une table nouvelle qui nomme un joueur a donc une clé vers `auth.users`, et son index.
@@ -106,6 +106,10 @@ Le serveur fait foi. Il reçoit des ordres, appelle `core`, écrit en base.
   amis, et `/etat` rend `friendRaids` (`raiding` : les places des amis à ne plus piller ; `raidedBy` : qui vous pille), absent s'il n'y a rien ; une
   panne va au journal et rend `friendRaids: null` (la base n'a pas répondu, l'appareil garde ce qu'il savait), la visite répond. `closeRaidWarning` (`voir_avertissement_ami`) note que la fenêtre est fermée, et la compte (`FRIEND_RAIDED_GESTURE`).
   Le signalement et les sanctions sont écrits par la base, dans `regler_attaque` (`signaler_amis`).
+- `friendRequests.ts` : demander en ami et répondre (ADR 0225) — `{ demander }` et `{ repondre, accepte }` de `/amis`, une place de l'océan (`demander_ami`,
+  `repondre_ami`) ; la réponse est un mot d'une liste fermée, `locked` avant le palier des amis, et un refus ne se lit nulle part. La page y ajoute `requests` et `sent`
+  (`lire_demandes_ami`), `null` si la base n'a pas répondu, sans empêcher le reste de la page ; `/etat` rend `friendRequests` (`demandes_ami_recues`), absent s'il n'y en a pas, `null` si la base n'a pas répondu. Les mesures
+  (`FRIEND_ASK_GESTURES`) ne comptent pas un rejeu. La purge (`purger_demandes_ami`, sept jours) suit celle des nouvelles. `friendFace.ts` : ce qu'on montre d'un joueur dans ces listes.
 - `friendChests.ts` : les coffres d'ami (ADR 0205) — `countFriends` compte les invités arrivés au palier 4 (`compter_amis`), à chaque visite à
   partir de ce palier et avant de lire la page, sans jamais les faire échouer ; les mesures (`FRIEND_CHEST_GESTURES`). `friendCount.ts` : les
   chiffres envoyés à la base et la lecture de sa réponse. L'ordre `takeFriendChests`, ouvert au palier 4 (ADR 0216), lit _n_ (`coffres_ami`) dans `service.ts` ;

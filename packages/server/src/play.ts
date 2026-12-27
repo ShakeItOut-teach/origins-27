@@ -20,6 +20,7 @@ import {
 } from "./friendChests";
 import type { CountDeps } from "./friendChests";
 import { friendRaidWarning } from "./friendRaids";
+import { friendRequestsWaiting } from "./friendRequests";
 import { friendCodeOf } from "./friends";
 import { json, STATUS } from "./http";
 import type { GameResponse } from "./http";
@@ -180,12 +181,12 @@ export async function playState(
   if (reply.status === "done") {
     // La marque et la sanction à voir, en même temps : une marque ne fait jamais partir de
     // sanction (seulement un signalement, que le gardien regarde).
-    const [friendChests, sanction, friendRaids] = await Promise.all([
+    const friendly = reply.state.tier >= FRIENDS_TIER;
+    const [friendChests, sanction, friendRaids, friendRequests] = await Promise.all([
       markThenCount(deps, playerId, mark, reply.state.tier),
       pendingSanction(deps, playerId, deps.seasonId),
-      reply.state.tier >= FRIENDS_TIER
-        ? friendRaidWarning(deps, deps.seasonId, playerId)
-        : undefined,
+      friendly ? friendRaidWarning(deps, deps.seasonId, playerId) : undefined,
+      friendly ? friendRequestsWaiting(deps, deps.seasonId, playerId) : 0,
     ]);
     showCard(deps, playerId, reply.state);
     // Les prochains instants à prévenir sur le téléphone (QV-20) ; rien sans appareil abonné.
@@ -220,6 +221,7 @@ export async function playState(
       ...(sanction === null ? {} : { sanction }),
       ...(friendRaids === undefined ? {} : { friendRaids }),
       ...(friendChests === 0 ? {} : { friendChests }),
+      ...(friendRequests === 0 ? {} : { friendRequests }),
     });
   }
   return json(STATUS[reply.status], reply);

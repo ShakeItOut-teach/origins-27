@@ -1,6 +1,11 @@
 import { FRIENDS } from "@o27/data";
-import type { FriendRead, FriendsPageRead, FriendsPageTextKey } from "@o27/data/friends-page";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import type {
+  FriendRead,
+  FriendRequestRead,
+  FriendsPageRead,
+  FriendsPageTextKey,
+} from "@o27/data/friends-page";
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { friendFacts } from "../game/friendCard";
 import { freshNews } from "../game/friendNews";
 import type { FriendScene } from "../game/friendTake";
@@ -15,12 +20,15 @@ import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { useFriendTake } from "../game/useFriendTake";
 import type { TakeNote } from "../game/useFriendTake";
+import { useFriendBond } from "../game/useFriendBond";
 import { useReveal } from "../game/useReveal";
 import { BackLink } from "./BackLink";
 import { EndFriendship } from "./EndFriendship";
+import { FriendAction } from "./FriendAction";
 import { FriendList } from "./FriendList";
 import { FriendPlaces } from "./FriendPlaces";
 import { FriendQr } from "./FriendQr";
+import { FriendRequests } from "./FriendRequests";
 import { FriendShare } from "./FriendShare";
 import { GoMark } from "./GoMark";
 import { PlayerCard } from "./PlayerCard";
@@ -36,7 +44,9 @@ export interface FriendsPlay {
     | "takeFriendChests"
     | "getFriendTaking"
     | "getFriendChests"
-    | "friendPageAsked"
+    | "getFriendRequests"
+    | "getSeenRequests"
+    | "friendRequestSeen"
   >;
 }
 
@@ -49,10 +59,15 @@ interface Props extends FriendsPlay {
 }
 
 type View =
-  | { readonly kind: "places" | "qr" | "list" }
-  | { readonly kind: "friend"; readonly friend: FriendRead; readonly from: "places" | "list" };
+  | { readonly kind: "places" | "qr" | "list" | "requests" }
+  | {
+      readonly kind: "friend";
+      readonly friend: FriendRead | FriendRequestRead;
+      readonly from: "places" | "list" | "requests";
+    };
 
 const PLACES: View = { kind: "places" };
+const NOWHERE = -1;
 
 const TAKE_NOTES = {
   stored: "friends.stored",
@@ -103,12 +118,20 @@ function AllFriends(props: {
 
 function FriendView(
   props: Props & {
-    readonly friend: FriendRead;
+    readonly friend: FriendRead | FriendRequestRead;
     readonly onEnded: () => void;
   },
 ) {
   const { lang, store, book, friend, onLeave, onEnded } = props;
   const [asked, setAsked] = useState(false);
+  const isKnown = "id" in friend;
+  const link = useFriendBond({
+    state: store.getState(),
+    slot: friend.slot ?? NOWHERE,
+    isNamed: !isKnown,
+    book: isKnown ? null : book,
+    onSeen: store.friendRequestSeen,
+  });
   const facts = friendFacts(store.getState(), friend);
   const name = facts.name ?? translate(lang, SOMEONE);
   const { place } = facts;
@@ -124,12 +147,23 @@ function FriendView(
   return (
     <>
       <h3 className="friends-name">{name}</h3>
-      <PlayerCard {...{ lang, facts, onMap }}>
-        {book !== null && (
+      <PlayerCard
+        {...{ lang, facts, onMap }}
+        isMapQuiet={link?.leads === true}
+        isGone={link?.isGone === true}
+      >
+        {book !== null && isKnown && (
           <EndFriendship
             {...{ lang, name, onEnded }}
             onAsk={setAsked}
             onEnd={() => book.end(friend.id)}
+          />
+        )}
+        {link !== null && (
+          <FriendAction
+            {...{ lang, name, link, onEnded }}
+            isQuiet={place !== null}
+            onEnding={setAsked}
           />
         )}
       </PlayerCard>
@@ -141,6 +175,15 @@ function Page(props: Props & { readonly page: FriendsPageRead }) {
   const { lang, store, book, page } = props;
   const [view, setView] = useState<View>(PLACES);
   const { taking, note, take } = useFriendTake(props);
+  const seen = useSyncExternalStore(store.subscribe, store.getSeenRequests, store.getSeenRequests);
+  const [isAsking, setAsking] = useState(false);
+  const retry = (): void => {
+    if (isAsking || book === null) return;
+    setAsking(true);
+    void book.open().then(() => {
+      setAsking(false);
+    });
+  };
   const noted = useReveal<HTMLParagraphElement>(note !== null);
   const root = useRef<HTMLDivElement>(null);
   const openers = useRef<Readonly<Partial<Record<View["kind"], string | null>>> | null>(null);
@@ -165,9 +208,22 @@ function Page(props: Props & { readonly page: FriendsPageRead }) {
     noteGesture("friendSheet");
     go({ kind: "friend", friend, from });
   };
+  const requests = (from: "places" | "requests", onAll?: () => void) => (
+    <FriendRequests
+      {...{ lang, requests: page.requests, seen, isAsking, onAll }}
+      onRequest={(friend) => {
+        noteGesture("friendRequestSheet");
+        go({ kind: "friend", friend, from });
+      }}
+      onRetry={retry}
+    />
+  );
   if (view.kind === "places") {
     return (
       <div className="friends" ref={root} data-testid="friends">
+        {requests("places", () => {
+          go({ kind: "requests" });
+        })}
         <FriendPlaces {...{ lang, page, taking }} onTake={take} onFriend={openFriend("places")} />
         <FriendShare
           lang={lang}
@@ -200,7 +256,8 @@ function Page(props: Props & { readonly page: FriendsPageRead }) {
     );
   }
   const back = (): void => {
-    setView(view.kind === "friend" && view.from === "list" ? { kind: "list" } : PLACES);
+    const isDone = view.kind === "friend" && view.from === "requests" && !page.requests?.length;
+    setView(view.kind === "friend" && !isDone ? { kind: view.from } : PLACES);
   };
   return (
     <div className="friends" ref={root} data-testid={`friends-${view.kind}`}>
@@ -211,6 +268,7 @@ function Page(props: Props & { readonly page: FriendsPageRead }) {
       {view.kind === "list" && (
         <FriendList {...{ lang, page }} onNews={book?.newsShown} onFriend={openFriend("list")} />
       )}
+      {view.kind === "requests" && requests("requests")}
       {view.kind === "friend" && <FriendView {...props} friend={view.friend} onEnded={back} />}
     </div>
   );
@@ -227,8 +285,8 @@ export function FriendsTab(props: Props) {
     book?.read ?? OFFLINE,
     book?.read ?? OFFLINE,
   );
-  useEffect(() => {
-    if (!hidden) void book?.open();
+  useLayoutEffect(() => {
+    if (!hidden) book?.visit();
   }, [book, hidden]);
   if (hidden) return null;
   if (book === null) return <Told lang={lang} text={friendsText(lang, "friends.offline")} />;

@@ -113,6 +113,9 @@ describe("la charte dans le code du client (docs/identite/charte.md, partie 13)"
       (path) => /-face \{\s*width: (\d+px);\s*height: \1;/.exec(sheet(path))?.[1],
     );
     expect(sizes).toEqual(["140px", "40px"]);
+    expect(sheet("ui/PlayerCard.css")).toMatch(
+      /max-height: 600px\) \{\s*\.player-face \{\s*width: 104px;\s*height: 104px;/,
+    );
   });
 
   it("G-05 : une place de l'onglet Amis, une ligne de « Vos amis » et l'arrivée ont les leurs", () => {

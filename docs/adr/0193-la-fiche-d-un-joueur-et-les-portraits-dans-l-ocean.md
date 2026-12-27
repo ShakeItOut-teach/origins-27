@@ -6,6 +6,8 @@ acceptées ; ce qui est marqué « Choix de Claude » est à confirmer par lui. 
 
 Remplacé en partie par l'ADR 0211 (26/12/2026) : la fiche a son propre morceau, que le classement charge avec lui.
 
+Changé en partie par l'ADR 0226 (27/12/2026) : la fiche porte l'amitié, sous « Voir sur la carte ».
+
 Étend l'**ADR 0191** (le dessin du portrait) et l'**ADR 0183** (les écrans à la demande). **Change la règle G-05 de
 `docs/identite/charte.md`** : les tailles du portrait hors de « Ma partie ». Ni serveur, ni migration, ni format de
 partie, ni chiffre d'équilibre.

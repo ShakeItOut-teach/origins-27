@@ -4,12 +4,18 @@
  */
 import { deserializeState, readCrowd, withCrowd } from "@o27/core";
 import type { PlayerState } from "@o27/core";
-import { AbsenceReadSchema, FriendChestsReadSchema, FriendRaidsReadSchema } from "@o27/data";
+import {
+  AbsenceReadSchema,
+  FriendChestsReadSchema,
+  FriendRaidsReadSchema,
+  FriendRequestsReadSchema,
+} from "@o27/data";
 import type { Order, VisitInfo } from "@o27/data";
 import type { Account } from "./accountLinks";
 import { cutLate } from "./callTime";
 import { createCommunity } from "./community";
 import { forgetFriend, invitedIn, keptFriend } from "./friendLink";
+import type { PlayedLink } from "./playedLink";
 import { gesturesSent, noteGesture, pendingGestures } from "./gestures";
 import { isLinkReturn } from "./linkAddress";
 import type { LinkArrival, PageAddress } from "./linkAddress";
@@ -55,6 +61,7 @@ export interface ApiDeps {
   readonly now: () => number;
   /** L'adresse de la page au chargement : elle revient peut-être d'un lien reçu par e-mail. */
   readonly address?: PageAddress;
+  readonly played?: Pick<PlayedLink, "set">;
 }
 
 export interface Api extends Remote {
@@ -149,7 +156,7 @@ function readVisit(
 ): Awaited<ReturnType<Remote["fetchState"]>> {
   const state = readState(payload);
   const visit: Record<string, unknown> = isRecord(payload) ? payload : {};
-  const { absence, friendRaids, friendChests } = visit;
+  const { absence, friendRaids, friendChests, friendRequests } = visit;
   const told = AbsenceReadSchema.safeParse(absence);
   return {
     state,
@@ -157,6 +164,7 @@ function readVisit(
     sanction: readSanctionNotice(payload),
     friendRaids: friendRaids === null ? null : FriendRaidsReadSchema.parse(friendRaids),
     friendChests: friendChests === null ? null : FriendChestsReadSchema.parse(friendChests),
+    friendRequests: friendRequests === null ? null : FriendRequestsReadSchema.parse(friendRequests),
     invited: invitedIn(visit, friend),
   };
 }
@@ -176,9 +184,16 @@ const tellRaiderSeen =
     }, missed);
   };
 
-function visitHeard(payload: unknown, friend: string | null, storage: ApiDeps["storage"]) {
+function visitHeard(
+  payload: unknown,
+  friend: string | null,
+  heard: Pick<ApiDeps, "storage" | "played">,
+) {
   const visit = readVisit(payload, friend);
-  if (friend !== null) forgetFriend(storage);
+  if (friend !== null) {
+    forgetFriend(heard.storage);
+    if (isRecord(payload) && payload.created === false) heard.played?.set(friend);
+  }
   return visit;
 }
 
@@ -236,7 +251,7 @@ export function createApi(deps: ApiDeps): Api {
     });
     if (!response.ok) throw new Error(`état : ${String(response.status)}`);
     if (counted) gesturesSent(deps.storage, gestures);
-    return visitHeard(await response.json(), friend, deps.storage);
+    return visitHeard(await response.json(), friend, deps);
   };
 
   const sendOrder: Remote["sendOrder"] = async (orderId: string, order: Order) => {

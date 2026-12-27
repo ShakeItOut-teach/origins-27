@@ -102,6 +102,7 @@ tranche.
 | Un tuto récompensé                                                        | `tuto`                                                       |
 | L'alliance (aide, cadeau, entrée)                                         | `alliance`                                                   |
 | Une attaque en route vers vous                                            | `incoming`                                                   |
+| Une demande d'ami envoyée, acceptée ou refusée (ADR 0226)                 | silence, le `click` suffit (choix de Claude, à confirmer)    |
 | Un jour de saison qui change                                              | `season`                                                     |
 | ⏳ Question 5 : un ordre refusé, un bouton éteint touché                  | `refuse` (son court et sourd), jamais le clic d'une réussite |
 | Une cellule fille sous cadenas touchée (bouton `aria-disabled`, ADR 0131) | `refuse`                                                     |
