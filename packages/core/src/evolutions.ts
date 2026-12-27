@@ -123,6 +123,7 @@ function needBelow(state: PlayerState, id: EvolutionId): EvolutionNeed | null {
   const evolution = evolutionBelow(id);
   const level = BALANCE.research.openLevel;
   if (evolution === null || state.evolutions[id] > 0) return null;
+  if (state.research?.evolution === id) return null;
   return state.evolutions[evolution] < level ? { evolution, level } : null;
 }
 

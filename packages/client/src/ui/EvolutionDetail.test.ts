@@ -95,6 +95,28 @@ describe("une case fermée par celle d'en dessous", () => {
   });
 });
 
+describe("une évolution lancée avant la règle", () => {
+  it("dit qu'elle s'exprime, pas ce qui lui manque", () => {
+    const state = expressingVenom();
+    const html = renderToStaticMarkup(
+      createElement(EvolutionDetail, {
+        state: {
+          ...state,
+          evolutions: { ...state.evolutions, pursuit: 1, ferocity: 0 },
+          research: { evolution: "ferocity", toLevel: 1, endsAt: NOW + 60_000 },
+        },
+        lang: "fr",
+        id: "ferocity",
+        onOrder: () => undefined,
+        onOpenStore: () => undefined,
+        onChoose: () => undefined,
+      }),
+    );
+    expect(html).toContain("S’exprime en ce moment");
+    expect(html).not.toContain('data-testid="missing-evolution"');
+  });
+});
+
 describe("le détail d'une évolution au plancher (T1-63)", () => {
   /** Le Noyau poussé très haut : les chantiers sont déjà au plancher, Réparation rapide au 10. */
   function floored(): PlayerState {
