@@ -6,7 +6,7 @@
       "packages/bots/src/human.ts › simulateHuman": 1,
       "packages/bots/src/human.ts › sortie": 3,
       "packages/bots/src/simulate.ts › simulate": 65,
-      "packages/client/src/App.tsx › App": 40,
+      "packages/client/src/App.tsx › App": 39,
       "packages/client/src/cell/draw.ts › drawScene": 54,
       "packages/core/src/apply.ts › execute": 23,
       "packages/core/src/crowd.ts › readCard": 7,

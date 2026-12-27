@@ -77,7 +77,7 @@ navigateur prend l'eau du haut de l'écran, puis rend celle de l'en-tête (`game
 | ------------- | --------------------------- | ------------------------------------------------------------------------------------------ |
 | `--coral`     | `#FF7A6B`                   | **Alerter** : ce qui manque, ce qui menace, ce qui attend (pastille). 6,8.                 |
 | `--green`     | `#5FC9B0`                   | **Gagner** : production, vie, ce qui pousse. 8,7.                                          |
-| `--gold`      | `#F2C14E`                   | **Récompenser** : coffres, niveaux, le point or d'un onglet. 10,4.                         |
+| `--gold`      | `#F2C14E`                   | **Récompenser** : coffres, niveaux, le point or d'un onglet, une demande d'ami. 10,4.      |
 | `--signature` | dégradé `#FFC6A9 → #C3428E` | **Précieux** : votre cellule, le prochain pas, la rareté Mythique. Jamais un fond de page. |
 
 **La carte : le même code partout** (demande du propriétaire, prototype v3). Chaque teinte a sa
@@ -128,7 +128,7 @@ voile (`--veil`).
 
 Partagés par tous les écrans :
 
-- **Pastille d'attente.** Rond de 18 px, corail (une tâche, une menace), le nombre en sombre, graisse 700. Une récompense est un point or seul, sans nombre ; il se pose aussi sur le bouton à toucher (ADR 0177). Son nombre est dit à voix haute, « à prendre » pour une récompense, « en attente » sinon.
+- **Pastille d'attente.** Rond de 18 px, corail (une tâche, une menace), le nombre en sombre, graisse 700. Une récompense, ou une demande d'ami (ADR 0226), est un point or seul, sans nombre ; il se pose aussi sur le bouton à toucher (ADR 0177). Son nombre est dit à voix haute, « à prendre » pour une récompense, « en attente » sinon.
 - **Repère.** Une icône au trait dans une case de 44 px de haut, plus large pour le tuto et son compte, dans l'en-tête, à gauche de l'aide : les alertes (corail), le tuto, les événements. Ce qu'il ouvre se pose sous l'en-tête, à droite, sur un panneau qui flotte.
 - **Bouton.** Cinq sortes, deux tailles, cinq états : G-10 à G-14.
 - **Fiche.** Panneau qui monte du bas, coins de 26 px en haut, sans filet double, sur le voile. La croix ronde au trait en haut à droite.
@@ -347,7 +347,8 @@ code neuf. Seule la question 5 reste ouverte : un son pour un ordre refusé (G-2
   panneau des dons de l'alliance (choix de Claude, à confirmer, ADR 0203) ; le bouton de niveau le dit sur
   lui-même, l'explication longue juste dessous (ADR 0195) ; à l'envoi d'un groupe, juste au-dessus. À côté
   d'un autre bouton, la raison reste dans la colonne du sien, sauf la ligne des sondes et le verdict du
-  groupe choisi (« Aucune cellule »), sur toute la largeur (choix de Claude, à confirmer, ADR 0220). — _Gardien._
+  groupe choisi (« Aucune cellule »), sur toute la largeur (choix de Claude, à confirmer, ADR 0220) ; de même
+  sous « Accepter » et « Refuser » (choix de Claude, à confirmer, ADR 0226). — _Gardien._
 - **G-14 — Toujours un verbe sur un bouton de texte**, qui dit ce qui va se passer (« Naître »,
   « Ouvrir le coffre »). Jamais « OK », « Valider », « Cliquez ici ». Deux exceptions (propriétaire) :
   « C'est parti » (« Let's go ») à l'arrivée (`arrival.descend`, ADR 0159) ; « Tout », « 1/3 » et « Juste

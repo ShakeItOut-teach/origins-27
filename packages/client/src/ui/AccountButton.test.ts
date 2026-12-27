@@ -24,6 +24,7 @@ const state = createPlayer(1, 0, 0);
 const store = {
   getState: () => state,
   getFriendChests: () => 0,
+  getFriendRequests: () => 0,
   subscribe: () => () => undefined,
 };
 

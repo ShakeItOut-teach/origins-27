@@ -14,6 +14,8 @@ const PAGE = {
   chests: 1,
   friends: [FRIEND],
   news: [{ id: 9, kind: "counted", name: "Vorticella", seen: false }],
+  requests: [{ name: "Kraken", portrait: { figure: "cell" }, hue: 12, slot: 500, zone: 1 }],
+  sent: [12, 40],
 };
 
 describe("la page des amis, lue par l'appareil", () => {
@@ -38,6 +40,28 @@ describe("la page des amis, lue par l'appareil", () => {
     expect(FriendsPageReadSchema.parse({ ...PAGE, news }).news).toEqual(news);
     expect(frFriendsPage["friends.news.befriended"]).toBe("{name} est votre ami.");
     expect(enFriendsPage["friends.news.befriended"]).toBe("{name} is now your friend.");
+  });
+
+  it.each([
+    ["la base n'a pas répondu", { requests: null, sent: null }],
+    ["un serveur d'avant n'en parle pas", { requests: undefined, sent: undefined }],
+    ["une valeur abîmée", { requests: 3, sent: ["12"] }],
+  ])("les demandes, %s : on ne sait pas, et la page reste", (_, unknown) => {
+    const read = FriendsPageReadSchema.parse({ ...PAGE, ...unknown });
+    expect([read.requests, read.sent]).toEqual([null, null]);
+    expect(read.friends).toEqual([FRIEND]);
+  });
+
+  it("aucune demande se lit « aucune » ; une demande sans place est laissée de côté", () => {
+    const none = FriendsPageReadSchema.parse({ ...PAGE, requests: [], sent: [] });
+    expect([none.requests, none.sent]).toEqual([[], []]);
+    const [first] = PAGE.requests;
+    const requests = [
+      { ...first, slot: undefined },
+      { ...first, zone: "2" },
+    ];
+    const read = FriendsPageReadSchema.parse({ ...PAGE, requests }).requests;
+    expect(read?.map(({ slot, zone }) => [slot, zone])).toEqual([[500, undefined]]);
   });
 
   it("une nouvelle d'une sorte inconnue n'est pas montrée", () => {

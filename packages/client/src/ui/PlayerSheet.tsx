@@ -1,36 +1,46 @@
 import { humansBySlot } from "@o27/core";
 import type { PlayerState } from "@o27/core";
-import { useState } from "react";
-import { endFriendship } from "../game/friendsBook";
-import type { AskFriends } from "../game/friendsBook";
+import { useContext, useLayoutEffect, useState } from "react";
+import { Friends } from "../game/friendDesk";
+import { sharedFriendsBook } from "../game/friendsBook";
 import { noteGesture } from "../game/gestures";
 import { requestMapFocus } from "../game/mapFocus";
 import { PageFrame } from "../game/pageFrame";
 import { UNKNOWN, playerFacts } from "../game/playerFacts";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
+import { useFriendBond } from "../game/useFriendBond";
 import { EndFriendship } from "./EndFriendship";
+import { FriendAction } from "./FriendAction";
 import { PlayerCard } from "./PlayerCard";
 import { SheetFrame } from "./SheetFrame";
-
-export interface MetFriend {
-  readonly id: number;
-  readonly ask: AskFriends;
-}
 
 interface Props {
   readonly state: PlayerState;
   readonly lang: Lang;
   readonly slot: number;
   readonly toldName?: string;
-  readonly friend?: MetFriend | undefined;
+  readonly friend?: { readonly id: number };
   readonly onClose: () => void;
 }
 
 export function PlayerSheet({ state, lang, slot, toldName, friend, onClose }: Props) {
   const [ending, setEnding] = useState(false);
+  const desk = useContext(Friends);
+  const book = desk === null ? null : sharedFriendsBook(desk);
   const told = toldName !== undefined && !humansBySlot(state).has(slot);
-  const facts = told ? UNKNOWN : playerFacts(state, slot);
+  const known = told ? UNKNOWN : playerFacts(state, slot);
+  const [met] = useState(known);
+  const facts = met.human && !known.human ? { ...met, place: null } : known;
+  const link = useFriendBond({
+    ...{ state, slot, isNamed: toldName !== undefined || met.human },
+    book: friend === undefined ? book : null,
+    onSeen: desk?.store.friendRequestSeen,
+  });
+  const isAsking = link !== null;
+  useLayoutEffect(() => {
+    if (isAsking) book?.visit();
+  }, [isAsking, book]);
   const { place } = facts;
   const name = facts.name ?? toldName ?? translate(lang, "battle.camp.unknown");
   const onMap =
@@ -50,12 +60,24 @@ export function PlayerSheet({ state, lang, slot, toldName, friend, onClose }: Pr
         onClose={onClose}
         side
       >
-        <PlayerCard {...{ lang, facts, onMap }}>
-          {friend !== undefined && (
+        <PlayerCard
+          {...{ lang, facts, onMap }}
+          isMapQuiet={link?.leads === true}
+          isGone={link?.isGone === true}
+        >
+          {friend !== undefined && book !== null && (
             <EndFriendship
               {...{ lang, name }}
               onAsk={setEnding}
-              onEnd={() => endFriendship(friend.ask, friend.id)}
+              onEnd={() => book.end(friend.id)}
+              onEnded={onClose}
+            />
+          )}
+          {link !== null && (
+            <FriendAction
+              {...{ lang, name, link }}
+              isQuiet={place !== null}
+              onEnding={setEnding}
               onEnded={onClose}
             />
           )}

@@ -7,6 +7,7 @@ import { answersIn } from "./liveHooks.fixture";
 import { createFriendsBook } from "./friendsBook";
 import { createOrderQueue } from "./orderQueue";
 import { NO_VISIT, heardVisit } from "./returnNews";
+import { createPlayedLink } from "./playedLink";
 import { createStore } from "./store";
 import type { Remote } from "./store";
 
@@ -37,10 +38,12 @@ function visitor(initial: Record<string, string>, answer: () => Response | Error
     const reply = answer();
     return reply instanceof Error ? Promise.reject(reply) : Promise.resolve(reply);
   }) as typeof fetch;
+  const played = createPlayedLink();
   const api = createApi({
+    played,
     ...{ url: "https://serveur.test", key: "k", fetch: fetchLike, now: () => START, storage },
   });
-  return { api, calls, storage };
+  return { api, calls, storage, played };
 }
 const visited = (more: object = {}) =>
   new Response(JSON.stringify({ state, absence, created: true, ...more }));
@@ -62,6 +65,23 @@ describe("arriver par un lien d'ami (F-06, spécification 9.3)", () => {
     expect(keptFriend(t.storage)).toBeNull();
     expect(t.storage.getItem("o27.session.v1")).toBe(SESSION["o27.session.v1"]);
     expect(t.calls.map(({ path }) => path)).toEqual(["/functions/v1/jeu/etat"]);
+  });
+
+  it("le lien reste à montrer à qui jouait déjà, jamais à qui vient de naître", async () => {
+    for (const [more, code] of [
+      [{ created: false }, "K7PM2Q"],
+      [{ created: true }, null],
+      [{ created: true, friend: "near" }, null],
+      [{ created: undefined }, null],
+    ] as const) {
+      const t = visitor({ ...SESSION, [FRIEND_KEY]: "K7PM2Q" }, () => visited(more));
+      expect(t.played.read()).toBeNull();
+      await t.api.fetchState();
+      expect(t.played.read()).toBe(code);
+      t.played.set(null);
+      await t.api.fetchState();
+      expect(t.played.read()).toBeNull();
+    }
   });
 
   it("une session perdue le reste : le lien n'en crée pas une autre", async () => {
@@ -227,11 +247,12 @@ describe("les coffres d'ami qui attendent", () => {
     let chests = 0;
     const page = () => ({ code: "K7PM2Q", counted: 0, paid: 0, chests, friends: [], news: [] });
     let hold: Promise<unknown> = Promise.resolve();
-    const book = createFriendsBook(async () => {
+    const ask = async () => {
       const body = JSON.stringify(page());
       await hold;
       return new Response(body);
-    }, store.friendPageAsked);
+    };
+    const book = createFriendsBook(ask, () => 0, store);
     await book.open();
     expect(store.getFriendChests()).toBe(0);
     chests = 3;

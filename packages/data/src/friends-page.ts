@@ -31,6 +31,12 @@ const FriendNewsReadSchema = z.object({
 });
 export type FriendNewsRead = z.infer<typeof FriendNewsReadSchema>;
 
+const FriendRequestReadSchema = z.extend(FaceSchema, {
+  slot: CountSchema,
+  zone: z.catch(z.optional(CountSchema), undefined),
+});
+export type FriendRequestRead = z.infer<typeof FriendRequestReadSchema>;
+
 function readable<T>(schema: z.ZodMiniType<T>) {
   return z.pipe(
     z.array(z.unknown()),
@@ -50,8 +56,20 @@ export const FriendsPageReadSchema = z.object({
   chests: CountSchema,
   friends: readable(FriendReadSchema),
   news: readable(FriendNewsReadSchema),
+  requests: z.catch(z.nullable(readable(FriendRequestReadSchema)), null),
+  sent: z.catch(z.nullable(z.array(CountSchema)), null),
 });
 export type FriendsPageRead = z.infer<typeof FriendsPageReadSchema>;
+
+export const FriendAskedReadSchema = z.object({
+  asked: z.enum(["sent", "friend", "full", "theyAreFull", "tooYoung", "limit", "nobody", "locked"]),
+});
+export type FriendAsked = z.infer<typeof FriendAskedReadSchema>["asked"];
+
+export const FriendAnsweredReadSchema = z.object({
+  answered: z.enum(["friend", "refused", "full", "theyAreFull", "none", "locked"]),
+});
+export type FriendAnswered = z.infer<typeof FriendAnsweredReadSchema>["answered"];
 
 const HostSchema = z.extend(FaceSchema, {
   slot: z.catch(z.optional(z.nullable(CountSchema)), undefined),

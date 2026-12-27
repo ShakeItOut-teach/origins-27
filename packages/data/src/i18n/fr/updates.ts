@@ -2,6 +2,8 @@
 export const frUpdates = {
   "update.friendsTab":
     "«\u00A0Ma partie\u00A0» a un onglet Amis\u00A0: partagez votre lien ou votre QR code. Chaque ami qu’il amène reçoit un coffre de héros, et vous en vaut un dès qu’il est bien lancé.",
+  "update.friendAsk":
+    "Un rival humain de votre océan peut devenir votre ami\u00A0: touchez-le dans le classement, puis «\u00A0Demander en ami\u00A0». Vos demandes reçues sont dans «\u00A0Ma partie\u00A0», onglet Amis.",
   "update.spliceosomeArrives":
     "Nouvel organite\u00A0: {organelle}. Il se bâtit une fois votre première recherche de cellules filles plus puissantes finie, et transforme celles que vous avez déjà.",
   "update.alliedHelp":

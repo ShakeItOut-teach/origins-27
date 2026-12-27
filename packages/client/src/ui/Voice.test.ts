@@ -3,17 +3,20 @@ import { enAddress, frAddress } from "@o27/data";
 import type { TextKey } from "@o27/data";
 import type * as React from "react";
 import { createElement } from "react";
-import type { ComponentType, ReactNode } from "react";
+import type { ComponentType, ReactElement, ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Part } from "../game/lazyPart";
 import { mountLive } from "../game/liveHooks.fixture";
+import type { FriendLink } from "../game/useFriendBond";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { declared } from "../game/sheetRules";
 import { openSession } from "../game/tutorialRun";
 import type { TutorialView } from "../game/useTutorial";
 import { AddressWait } from "./AddressWait";
+import { FriendAction } from "./FriendAction";
+import { FriendRequests } from "./FriendRequests";
 import { HeroTasks } from "./HeroTasks";
 import { MomentNotes } from "./MomentNotes";
 import type { Moments } from "./MomentNotes";
@@ -193,6 +196,37 @@ describe("les zones vocales de l'ADR 0164 naissent vides", () => {
     expect(html).toContain('data-testid="on-demand-wait"');
     expect(regions(html)).toEqual(["</"]);
     expect(said(view.tree())).toBe(read(html));
+  });
+
+  it("la fiche d'un joueur, en attente : l'attente se voit, et se dit après ; un geste, non", () => {
+    const choice = { act: null, text: "friends.taking", note: null, off: false } as const;
+    const link = {
+      ...{ choice, moving: null, leads: false, isGone: false, hasMoved: false },
+      ...{ move: nothing, end: () => Promise.resolve(false) },
+    } satisfies FriendLink;
+    const view = (more: Partial<FriendLink> = {}) =>
+      mountLive(FriendAction, {
+        ...{ lang: "fr", name: "Ragophe", isQuiet: true, onEnding: nothing, onEnded: nothing },
+        link: { ...link, ...more },
+      } as const).tree();
+    expect(regions(draw(view()))).toEqual(["</", "</"]);
+    expect(read(draw(view()))).toBe("Un instant…");
+    expect(said(view())).toBe("Un instant…");
+    expect(said(view({ hasMoved: true }))).toBe("");
+  });
+
+  it("les demandes pas arrivées : la phrase se voit, se dit après, et se redit après un essai", () => {
+    const view = (isAsking: boolean) => {
+      const lost = FriendRequests({
+        ...{ lang: "fr", requests: null, seen: new Set<number>(), isAsking },
+        ...{ onRequest: nothing, onRetry: nothing },
+      });
+      const { type, props } = lost as ReactElement<never>;
+      return (type as (all: never) => unknown)(props);
+    };
+    expect(regions(draw(view(false)))).toEqual(["</"]);
+    expect(said(view(false))).toBe("Vos demandes ne sont pas arrivées.");
+    expect(said(view(true))).toBe("");
   });
 
   it("le déménagement vers la nouvelle adresse : pareil, dans les deux langues", () => {

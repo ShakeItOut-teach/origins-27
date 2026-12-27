@@ -66,4 +66,4 @@ trois clés. Un code inconnu ne lit rien de plus. Un joueur neuf, qui regarde un
 
 ## Ce qui reste
 
-- **`amis-deja-la`** ouvre la fiche, dit la phrase, ou dit la panne et réessaie.
+- **`amis-deja-la`** (ADR 0226, écrite) ouvre la fiche, dit la phrase, ou dit la panne et réessaie.

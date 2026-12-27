@@ -72,6 +72,7 @@ export {
   FRIEND_CODE_SIGNS,
   FRIEND_RAIDED_GESTURE,
   FriendChestsReadSchema,
+  FriendRequestsReadSchema,
   FriendCodeSchema,
   FriendRaidsReadSchema,
   FriendRulesSchema,

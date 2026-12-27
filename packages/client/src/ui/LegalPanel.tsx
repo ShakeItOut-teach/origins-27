@@ -11,6 +11,7 @@ import "./LegalPanel.css";
 const HOLES = {
   days: CHEAT.markDays,
   newsDays: FRIENDS.newsKeepDays,
+  askDays: FRIENDS.askDays,
   visitorDays: VISITORS.keepDays,
 };
 const PARTS = ["game", "fair", "age", "data", "mark", "where", "rights"] as const;

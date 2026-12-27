@@ -167,9 +167,10 @@ jamais la proie qu'il faut toucher pendant le combat.
   tableau, 132 en tête de fiche.
 - Envoi (ADR 0174) : 88 px en tête, 40 en tête d'une fiche étroite. Rangée des héros (ADR 0208) :
   40 px, sa marque de 14 dans un rond de 20.
-- Photo de profil (ADR 0191, 0193, 0216) : 140 px en aperçu et dans la fiche d'un joueur, 60 dans une case
+- Photo de profil (ADR 0191, 0193, 0216) : 140 px en aperçu et dans la fiche d'un joueur (104 sous 600 px de haut, ADR 0226), 60 dans une case
   et à l'arrivée par un lien, 52 dans une place de l'onglet Amis (48 sous 360 px de large), 40 dans
-  l'en-tête, une ligne du classement et de _Vos amis_, 36 dans un bouton de partie. Sur la carte et dans ses
+  l'en-tête, une ligne du classement, de _Vos amis_ et des demandes, 36 dans un bouton de partie. Sur la carte et dans ses
   fiches, un portrait prend la place et la taille d'une gravure ; il remplit l'anneau de sa propre
   cellule.
-- Onglet Amis (ADR 0216) : le coffre d'une place, 56 px, 48 sous 360 px de large.
+- Onglet Amis (ADR 0216) : le coffre d'une place, 56 px, 48 sous 360 px de large. Une demande reçue (ADR 0226) : une
+  ligne de _Vos amis_, portrait de 40, et son point or au bout ; trois au plus, au-dessus des places.

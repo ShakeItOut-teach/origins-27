@@ -30,6 +30,12 @@ export function EndFriendship(props: {
     if (step !== "failed") first.current?.focus({ preventScroll: true });
     box.current?.scrollIntoView({ block: "nearest" });
   }, [step]);
+  useEffect(
+    () => () => {
+      onAsk?.(false);
+    },
+    [onAsk],
+  );
   const ask = (asked: boolean): void => {
     moved.current = true;
     setStep(asked ? "asked" : "idle");

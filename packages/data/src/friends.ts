@@ -78,13 +78,18 @@ export const FRIEND_SCREEN_GESTURES = [
   "friendQrOpen",
   "friendListOpen",
   "friendSheet",
+  "friendRequestSheet",
+  "friendLinkSheet",
+  "friendLinkOtherOcean",
   "friendRaidedSheet",
   "legendFriends",
 ] as const;
 
 export const FRIEND_RAIDED_GESTURE = "friendRaidedWarned";
 
-export const FriendChestsReadSchema = z.catch(z.int().check(z.gte(0)), 0);
+const WaitingReadSchema = z.catch(z.int().check(z.gte(0)), 0);
+export const FriendChestsReadSchema = WaitingReadSchema;
+export const FriendRequestsReadSchema = WaitingReadSchema;
 
 const NO_FRIEND_RAIDS = { raiding: [], raidedBy: [] };
 const PlaceNumberSchema = z.int().check(z.gte(0));

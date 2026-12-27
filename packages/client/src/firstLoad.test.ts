@@ -104,11 +104,16 @@ describe("le premier chargement (F-15)", () => {
     "client/src/ui/FriendRaidedSheet.tsx",
     "client/src/ui/FriendsTab.tsx",
     "client/src/ui/InvitedBy.tsx",
+    "client/src/ui/FriendLinkSheet.tsx",
     "client/src/game/friendHost.ts",
     "client/src/ui/FriendPlaces.tsx",
     "client/src/ui/FriendQr.tsx",
     "client/src/ui/PlayerCard.tsx",
     "client/src/ui/EndFriendship.tsx",
+    "client/src/ui/FriendAction.tsx",
+    "client/src/ui/FriendRequests.tsx",
+    "client/src/game/friendBond.ts",
+    "client/src/game/useFriendBond.ts",
     "client/src/ui/CapsuleOpening.tsx",
     "client/src/game/friendsBook.ts",
     "client/src/game/friendsText.ts",
@@ -180,6 +185,15 @@ describe("le premier chargement (F-15)", () => {
   it("voit les bibliothèques que le jeu importe", () => {
     const names = librariesAtOnce("./main.tsx");
     for (const name of ["react", "react-dom/client", "zod/mini"]) expect(names).toContain(name);
+  });
+
+  it("la fiche d'un joueur ne porte pas l'écran des dix places", () => {
+    const sheet = loadedAtOnce("./ui/PlayerSheet.tsx");
+    expect(sheet).toContain("client/src/ui/FriendAction.tsx");
+    for (const path of ["ui/FriendPlaces.tsx", "ui/IconLegend.tsx", "game/friendPlaces.ts"]) {
+      expect(disk.existsSync(new URL(`client/src/${path}`, PACKAGES)), path).toBe(true);
+      expect(sheet).not.toContain(`client/src/${path}`);
+    }
   });
 
   it("le classement charge la fiche d'un joueur avec lui, sans attente à son ouverture", () => {

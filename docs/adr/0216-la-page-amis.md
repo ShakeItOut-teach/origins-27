@@ -10,6 +10,9 @@ portrait) et `docs/identite/charte-controles.md` (G-05).
 
 Changée en partie par l'ADR 0218 (26/12/2026) : l'appareil refusé à la création de compte lit pourquoi il attend (« Ce qui reste »).
 
+Changée en partie par l'ADR 0226 (27/12/2026) : l'onglet montre les demandes reçues, au-dessus des dix places ; le point jaune du dehors s'allume aussi pour une demande (point 9) ;
+la fiche ouverte depuis le classement porte « Ne plus être amis » (point 10).
+
 Une migration, un ordre ouvert, un onglet, un bandeau d'arrivée ; **la sauvegarde passe de la version 43 à la 44**, parce que `tutorialRewards` peut contenir `Friends`, qu'un
 site d'avant ne sait pas lire (B-20, C-16). Une partie 43 se relit telle quelle. Aucune règle du livre changée, aucune dépendance.
 
@@ -74,7 +77,7 @@ La planche disait « quand il revient jouer un autre jour ». C'est périmé : l
 ### Ce que disent les textes
 
 14. **« Règles et confidentialité »** dit, en français et en anglais, que piller toujours dans le même sens entre amis est de la triche pour les deux et ce que chacun reçoit ; que la
-    cellule perdue dès la première fois vaut pour deux comptes de la même adresse ; et ce que le lien garde : le code, dès que l'onglet Amis s'ouvre ; puis qui a invité qui, les amitiés, leurs
+    cellule perdue dès la première fois vaut pour deux comptes de la même adresse ; et ce que le lien garde : le code, dès que s'ouvre l'onglet Amis ou, depuis l'ADR 0226, la fiche d'un autre joueur ; puis qui a invité qui, les amitiés, leurs
     nouvelles et pendant combien de jours, lu dans `FRIENDS`. Elle dit aussi qu'un compte neuf qui ne commence aucune partie est effacé, et après combien de jours sans visite,
     lu dans `VISITORS` (ADR 0214) : **choix de Claude, à confirmer**. « Neuf » compte : les comptes d'avant cette purge restent tous.
 15. **Une note de nouveautés** et un guidage au premier passage, comme pour chaque écran neuf. Le guidage donne la même petite récompense que les autres.
