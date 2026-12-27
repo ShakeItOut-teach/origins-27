@@ -198,6 +198,8 @@ describe("la fiche d'un joueur (ADR 0193)", () => {
       expect(seen(live)).toMatch(new RegExp(`<h2[^>]*>${species}<`));
       expect(seen(live)).not.toMatch(/Vilain|undefined/);
     }
+    expect(sheet(named)).toMatch(new RegExp(`<h2[^>]*>${species}<`));
+    expect(sheet(named)).not.toContain("player-species");
   });
 
   it("la fiche d'un joueur au nom choisi propose de le signaler", () => {
