@@ -6,6 +6,7 @@ import {
 } from "@o27/data/name-reports";
 import type { NameReportsTextKey } from "@o27/data/name-reports";
 import { useState } from "react";
+import { unnamed } from "./nameVeil";
 import type { ReportDesk } from "./reportDesk";
 import { fillText, translate } from "./text";
 import type { Lang } from "./text";
@@ -29,24 +30,38 @@ export async function reportName(desk: ReportDesk, slot: number, name: string): 
   }
 }
 
+export interface SentReport {
+  readonly name: string;
+  readonly end: ReportEnd | null;
+}
+
+export function shownReport(sent: SentReport | null, name: string | null): SentReport | null {
+  if (sent === null || (name !== null && name !== sent.name)) return null;
+  const { end } = sent;
+  if (name !== null || end === null || end === "done" || end === "gone") return sent;
+  return { ...sent, end: unnamed({ name: sent.name }).name === sent.name ? "gone" : "done" };
+}
+
 export interface NameReport {
   readonly isSending: boolean;
-  readonly end: ReportEnd | null;
+  readonly shown: SentReport | null;
   readonly send: (name: string) => void;
 }
 
-export function useNameReport(desk: ReportDesk | null, slot: number): NameReport {
-  const [isSending, setSending] = useState(false);
-  const [end, setEnd] = useState<ReportEnd | null>(null);
+export function useNameReport(
+  desk: ReportDesk | null,
+  slot: number,
+  name: string | null,
+): NameReport {
+  const [sent, setSent] = useState<SentReport | null>(null);
+  const isSending = sent !== null && sent.end === null;
   return {
-    ...{ isSending, end },
-    send(name) {
+    ...{ isSending, shown: shownReport(sent, name) },
+    send(told) {
       if (desk === null || isSending) return;
-      setSending(true);
-      setEnd(null);
-      void reportName(desk, slot, name).then((answer) => {
-        setSending(false);
-        setEnd(answer);
+      setSent({ name: told, end: null });
+      void reportName(desk, slot, told).then((end) => {
+        setSent({ name: told, end });
       });
     },
   };

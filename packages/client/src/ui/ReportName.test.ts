@@ -51,11 +51,16 @@ function stage(
     store: {
       nameReported(hidden) {
         hideName(hidden);
-        state = withCrowd(state, unnamed(state.crowd ?? { cards: [] }));
-        live.set({ ...props, state });
+        crowd([card]);
       },
     },
   };
+  const crowd = (cards: readonly HumanCard[]): void => {
+    state = withCrowd(state, unnamed({ cards }));
+    live.set({ ...props, state });
+    drawn.push(html());
+  };
+  const drawn: string[] = [];
   const props = {
     state,
     lang: more.lang ?? ("fr" as const),
@@ -76,7 +81,16 @@ function stage(
     button?.props.onClick();
     await answersIn();
   };
-  return { asked, html, press, focus, live, name: () => humansBySlot(state).get(12)?.name };
+  return {
+    asked,
+    html,
+    press,
+    focus,
+    live,
+    crowd,
+    drawn,
+    name: () => humansBySlot(state).get(12)?.name,
+  };
 }
 
 afterEach(() => {
@@ -140,6 +154,44 @@ describe("« Signaler ce nom », en bas de la fiche d'un joueur", () => {
     expect(t.html()).toContain(">Ce joueur ne porte plus ce nom.</p>");
     expect(t.html()).not.toContain("<button");
   });
+
+  it("la réussite ne retire jamais le bloc, même un rendu", async () => {
+    const t = stage({ reported: "done", species: SPECIES });
+    await t.press();
+    expect(t.drawn).toHaveLength(1);
+    expect(t.drawn[0]).toContain('data-testid="report-name"');
+    expect(t.drawn[0]).not.toContain("<button");
+  });
+
+  it("réponse perdue, puis la visite cache le nom : Nom signalé", async () => {
+    const t = stage(new Error("coupure"));
+    await t.press();
+    hideName({ name: "Vilain", species: SPECIES });
+    t.crowd([NAMED]);
+    expect(t.html()).toContain(">Nom signalé</p>");
+    expect(t.html()).not.toContain("<button");
+  });
+
+  it("réponse perdue, puis le nom s'en va sans être caché : il ne le porte plus", async () => {
+    const t = stage(500);
+    await t.press();
+    t.crowd([humanCard(12)]);
+    expect(t.html()).toContain(">Ce joueur ne porte plus ce nom.</p>");
+    expect(t.html()).not.toContain("Réessayez");
+  });
+
+  it.each(["done", "gone"] as const)(
+    "un nouveau nom, fiche ouverte, après « %s » : le lien revient, l'ancien résultat part",
+    async (reported) => {
+      const t = stage({ reported, species: reported === "done" ? SPECIES : null });
+      await t.press();
+      t.crowd([{ ...NAMED, name: "Mirtal" }]);
+      expect(t.html()).toContain(">Signaler ce nom</button>");
+      expect(t.html()).not.toMatch(/Nom signalé|ne porte plus/);
+      await t.press();
+      expect(t.asked[1]).toEqual({ signaler: { place: 12, nom: "Mirtal" } });
+    },
+  );
 
   it("en anglais", async () => {
     const t = stage({ reported: "done", species: SPECIES }, NAMED, { lang: "en" });

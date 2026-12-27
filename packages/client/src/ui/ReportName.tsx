@@ -22,14 +22,15 @@ function chosenName(state: PlayerState, slot: number): string | null {
 
 export function ReportName({ state, lang, slot, isAway = false }: Props) {
   const desk = useContext(NameReports);
-  const { isSending, end, send } = useNameReport(desk, slot);
   const name = chosenName(state, slot);
+  const { isSending, shown, send } = useNameReport(desk, slot, name);
+  const end = shown?.end ?? null;
   const said = useRef<HTMLParagraphElement>(null);
   const isOver = end === "done" || end === "gone";
   useEffect(() => {
     if (isOver) said.current?.focus({ preventScroll: true });
   }, [isOver]);
-  if (desk === null || isAway || (name === null && end === null)) return null;
+  if (desk === null || isAway || (name === null && shown === null)) return null;
   return (
     <div className="report-name" data-testid="report-name">
       {!isOver && name !== null && (

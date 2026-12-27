@@ -157,6 +157,12 @@ async function play(page, scene, visit) {
     await page.evaluate(
       `document.querySelector('${byId(scene.show)}').scrollIntoView({ block: "center" })`,
     );
+  if (scene.still === true) {
+    await page.evaluate(
+      `document.querySelector('${byId(scene.press[0])}').scrollIntoView({ block: "center" })`,
+    );
+    await sleep(300);
+  }
   const before = await page.evaluate(places);
   for (const id of scene.press ?? []) await touch(page, byId(id));
   if (scene.row !== undefined && scene.press === undefined)
@@ -166,10 +172,8 @@ async function play(page, scene, visit) {
   await sleep(300);
   const after = await page.evaluate(places);
   for (const id of scene.after ?? []) await touch(page, byId(id));
-  const gap = (id) => (before[id] === null ? null : before[id] - (after[id] ?? NaN));
-  const gaps = new Set(["player-face", "player-map", "report-name"].map(gap));
-  gaps.delete(null);
-  return scene.still === true && gaps.size > 1
+  const moved = Object.keys(before).some((id) => before[id] !== after[id]);
+  return scene.still === true && moved
     ? [`la fiche bouge : ${JSON.stringify(before)} puis ${JSON.stringify(after)}`]
     : [];
 }
