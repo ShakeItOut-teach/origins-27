@@ -181,6 +181,17 @@ describe("les feuilles de l'arrivée", () => {
     expect(ring).toContain("outline-offset: 2px;");
   });
 
+  it("« C'est parti » devient blanc en `--dur-appear`, par la seule opacité, son texte toujours là (G-54)", () => {
+    expect(rule(".film-go:not(.button-quiet)")).toContain(
+      "animation: film-go-white var(--dur-appear) var(--ease-enter);",
+    );
+    expect(/@keyframes film-go-white \{\s*from \{([^}]*)\}\s*\}/u.exec(css)?.[1]?.trim()).toBe(
+      "opacity: 0.5;",
+    );
+    expect(css).not.toMatch(/\.film-go[^{]*::(?:after|before)/u);
+    expect(render()).not.toContain("data-label");
+  });
+
   it("le bouton du son actif a l'état de la charte (G-07)", () => {
     const pressed = rule('.film-sound[aria-pressed="true"]');
     expect(pressed).toContain("background: var(--raised);");

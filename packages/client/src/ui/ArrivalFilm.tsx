@@ -107,7 +107,6 @@ export function ArrivalFilm({ lang, titleId, top, onDescend }: Props) {
           ref={go}
           type="button"
           className={goIsWhite ? "button film-go" : "button button-quiet film-go"}
-          data-label={translate(lang, "arrival.descend")}
           data-testid="arrival-descend"
           data-arrival-go=""
           onClick={onDescend}

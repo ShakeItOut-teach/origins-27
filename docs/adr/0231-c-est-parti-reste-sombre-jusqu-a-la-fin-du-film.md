@@ -34,8 +34,8 @@ perdait sur l'image : tout invitait à passer le film.
 - **Sombre ne veut pas dire bloqué.** Le propriétaire a dit « sombre », pas « bloqué » : « C'est parti » se touche à tout moment, comme
   depuis l'ADR 0184, et n'est ni `disabled` ni `aria-disabled`. Un joueur dont le film ne vient pas, ou qui l'a déjà vu ailleurs, ne doit
   jamais rester coincé. Il ne ressemble pas à un bouton éteint, qui a un fond levé, un filet en pointillé et un texte gris (G-12).
-- **Le passage au blanc** dure 0,3 s (`--dur-appear`). Une copie sombre du bouton, posée dessus, s'efface : seule l'opacité bouge (G-54), et
-  le texte reste lisible à chaque instant. Avec « réduire les animations », il change d'un coup.
+- **Le passage au blanc** dure 0,3 s (`--dur-appear`). Le bouton blanc paraît à moitié, puis en entier : seule l'opacité bouge (G-54), et
+  elle ne part pas de zéro, donc le texte reste lisible à chaque instant. Avec « réduire les animations », il change d'un coup.
 - **Le triangle est plein**, et non au trait : c'est le signe que tout le monde connaît, et il se lit de loin. `LineIcon` sait déjà remplir une
   icône (les étoiles des héros).
 - **Quand un ami invite** (ADR 0216), le bouton est aussi grand que sans invitation. Il est au milieu, entre le bandeau qui dit qui invite et

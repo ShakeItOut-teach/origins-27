@@ -36,20 +36,17 @@ const seen = `(() => {
     const box = element.getBoundingClientRect();
     return [box.left, box.top, box.right, box.bottom].map(Math.round);
   };
-  const brightness = (color) =>
-    Math.max(...(color.match(/[\\d.]+/g) ?? [0]).slice(0, 3).map(Number)) / 255;
-  const light = (element, cover) => {
+  const light = (element) => {
     if (element === null) return null;
-    const over = cover === undefined ? null : getComputedStyle(element, cover);
-    const hidden = over === null ? 0 : Number(over.opacity);
-    const under = brightness(getComputedStyle(element).backgroundColor);
-    return hidden * brightness(over?.backgroundColor ?? "0") + (1 - hidden) * under;
+    const { backgroundColor, opacity } = getComputedStyle(element);
+    const parts = (backgroundColor.match(/[\\d.]+/g) ?? [0]).slice(0, 3).map(Number);
+    return (Math.max(...parts) / 255) * Number(opacity);
   };
   const video = document.querySelector(".film video");
   return {
     still: document.querySelector(".film.is-still") !== null,
     go: at(".film-go"),
-    goLight: light(document.querySelector(".film-go"), "::after"),
+    goLight: light(document.querySelector(".film-go")),
     playLight: light(document.querySelector('[data-testid="arrival-play"]')),
     stake: at(".film-stake"),
     sound: at(".film-sound"),

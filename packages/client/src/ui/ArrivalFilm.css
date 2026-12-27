@@ -202,27 +202,18 @@
 }
 
 .film-go {
-  position: relative;
   width: 100%;
   max-width: 335px;
 }
 
-.film-go::after {
-  position: absolute;
-  inset: -1px;
-  display: grid;
-  place-items: center;
-  border: var(--line);
-  border-radius: inherit;
-  background: var(--cut-water-0);
-  color: var(--text);
-  content: attr(data-label) / "";
-  opacity: 0;
-  transition: opacity var(--dur-appear) var(--ease-enter);
+.film-go:not(.button-quiet) {
+  animation: film-go-white var(--dur-appear) var(--ease-enter);
 }
 
-.film-go.button-quiet::after {
-  opacity: 1;
+@keyframes film-go-white {
+  from {
+    opacity: 0.5;
+  }
 }
 
 .film-sound {
