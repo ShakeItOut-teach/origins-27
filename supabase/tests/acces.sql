@@ -9732,7 +9732,13 @@ begin
     raise exception 'ECHEC : un nom choisi est recopié là où il survivrait au compte (C-09)';
   end if;
 
+  insert into public.noms_precedents (joueur, nom, forme) values (pg_temp.no(1), 'Velum', 'velum');
+  perform pg_temp.egal('le nom précédent d''un compte lui est gardé', pg_temp.choisit(6, 'Velum'),
+    'pris rien');
   delete from auth.users where id = pg_temp.no(1);
+  perform pg_temp.egal('compte supprimé : son nom précédent part', pg_temp.precedents(1), '');
+  perform pg_temp.egal('et il est libre aussitôt', pg_temp.choisit(6, 'Velum'),
+    'fait neuf premier Velum');
   perform pg_temp.egal('compte supprimé : l''espèce revient partout', pg_temp.fin(2),
     'Dinozoon lucifera,Corail,Dinozoon lucifera'
       || ' | Dinozoon lucifera,Dinozoon lucifera,Corail,Dinozoon lucifera,Dinozoon lucifera'
@@ -9856,14 +9862,17 @@ begin
     'select public.lire_nom(gen_random_uuid())',
     'select public.choisir_nom(1, gen_random_uuid(), ''A'', ''a'', 7, 7, 2)',
     'select public.purger_noms(60, 30, 1)',
-    'select public.avec_nom(''{}'', ''A'')',
+    'select public.avec_nom(''{}'', ''A'')', 'select public.nommer_vitrine()',
+    'select public.lier_palmares()',
     'select public.porter_le_nom(gen_random_uuid(), gen_random_uuid())',
     'select public.porter_sans_demandes(gen_random_uuid(), gen_random_uuid(), 1, 1, 1, 1)',
     'select public.palmares_nomme(1, 1, ''{}'')', 'select public.nom_a_la_fin(1, 1, 1)',
     'select public.podium_nomme(1, ''{}'')', 'select public.lire_palmares(1, 1)',
     'select public.lire_podium(1, gen_random_uuid())', 'select public.lire_tournoi(1, gen_random_uuid(), 1)'
   ] loop
-    foreach un_role in array array['anon', 'authenticated'] loop
+    foreach un_role in array array['anon', 'authenticated', 'service_role'] loop
+      continue when un_role = 'service_role' and demande !~
+        '\.(avec_nom|nommer_vitrine|porter_le_nom|porter_sans_demandes|lier_palmares|palmares_nomme|nom_a_la_fin|podium_nomme)\(';
       begin
         execute format('set local role %I', un_role);
         execute demande;
