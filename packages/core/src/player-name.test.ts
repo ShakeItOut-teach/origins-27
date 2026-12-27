@@ -193,17 +193,19 @@ describe("le nom choisi : les noms du jeu", () => {
     ...["Specimen", "spécimen", "SPÉCIMENS", "Spécimen 12", "Specimen12", "12 Specimen"],
     ...["Spec1men 3", "5pec1men", "Sp3cim3n", "Speclmen 7", "Specirnen 4", "Spe-ci-men 9"],
     ...["S p e c i m e n", "Speecimenn 8", "Specymen 2", "Spesimen 5", "Spécimin 6"],
-    ...["Le Spécimen", "MonSpecimen"],
+    ...["Le Spécimen", "MonSpecimen", "Mon Spécinen 214"],
+    ...["Spécemen 214", "Spécinen 214", "Spécimem 214", "Spécmen 214", "Specimn 214"],
+    ...["Spezimen 214", "Speciman 214", "Sepcimen 214", "Specinnen 214"],
   ])("« %s » ressemble à un organisme simulé : refusé", (name) => {
     expect(nameProblem(name)).toBe("latin");
   });
 
-  it.each(["Spectre", "Spécial 12", "Epice", "Simen", "Piment 3", "Voralla", "Line", "Ornella"])(
-    "« %s » n'y ressemble pas : accepté",
-    (name) => {
-      expect(nameProblem(name)).toBeNull();
-    },
-  );
+  it.each([
+    ...["Spectre", "Spécial 12", "Epice", "Simen", "Piment 3", "Voralla", "Line", "Ornella"],
+    ...["Specky Miner", "Specky Mine", "Spec I Mine", "Les Pekimin"],
+  ])("« %s » n'y ressemble pas : accepté", (name) => {
+    expect(nameProblem(name)).toBeNull();
+  });
 
   it("aucun genre d'espèce non plus, seul ou suivi d'autre chose", () => {
     for (let seed = 1; seed <= 60; seed += 1) {

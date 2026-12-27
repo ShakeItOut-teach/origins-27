@@ -41,6 +41,7 @@ export const RESERVED_NAMES = {
   ],
   whole: ["modo", "staff"],
   harmless: ["badminton", "supporter", "supportrice"],
+  robot: "specimen",
 } as const;
 
 export const PLAYER_NAME_REQUEST_MAX = 100;

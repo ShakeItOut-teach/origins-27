@@ -103,14 +103,45 @@ function reserved(name: string): boolean {
   );
 }
 
-const ROBOT = /s+p+e+[csk]+[iy]+(?:m|rn)+[ei]+n/u;
+const robotForm = (text: string): string =>
+  nameForm(text)
+    .replace(/[sk]/gu, "c")
+    .replace(/y/gu, "i")
+    .replace(/r+n+/gu, "m")
+    .replace(/(.)\1+/gu, "$1");
+
+const oneSlip = (word: string): string =>
+  Array.from(word, (sign, at) => {
+    const before = word.slice(0, at);
+    const after = word.slice(at + 1);
+    const swapped = after.slice(0, 1) + sign + after.slice(1);
+    return [`${before}.?${after}`, `${before}.${sign}${after}`, before + swapped].join("|");
+  }).join("|");
+
+let robots: { readonly near: RegExp; readonly split: RegExp } | undefined;
+
+function robotPatterns() {
+  const form = robotForm(RESERVED_NAMES.robot);
+  return { near: new RegExp(oneSlip(form), "u"), split: new RegExp(`^${form}c?$`, "u") };
+}
+
+function likeRobot(name: string): boolean {
+  robots ??= robotPatterns();
+  const { near, split } = robots;
+  const words = nameWords(name.replace(/\d+$/u, ""));
+  return words.some(
+    (word, from) =>
+      near.test(robotForm(word)) ||
+      words.some((_, to) => split.test(robotForm(words.slice(from, to + 1).join("")))),
+  );
+}
 
 let genera: readonly string[] | undefined;
 
 function ofTheGame(name: string): boolean {
   genera ??= speciesGenera().map(nameForm);
   const form = nameForm(name);
-  return ROBOT.test(form) || genera.some((genus) => form.startsWith(genus));
+  return likeRobot(name) || genera.some((genus) => form.startsWith(genus));
 }
 
 function shapeProblem(signs: readonly string[]): ShapeProblem | null {
