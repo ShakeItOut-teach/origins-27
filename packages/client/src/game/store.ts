@@ -205,24 +205,7 @@ function visitReaders(
   remote: Remote | undefined,
   orders: OrderQueue | null,
   notify: () => void,
-): Pick<
-  GameStore,
-  | "getAbsence"
-  | "getSanction"
-  | "getRaiding"
-  | "getRaider"
-  | "closeRaider"
-  | "getFreshSince"
-  | "awaitsFirstVisit"
-  | "isSilent"
-  | "dismissAbsence"
-  | "getFriendChests"
-  | "takeFriendChests"
-  | "getFriendTaking"
-  | "friendPageAsked"
-  | "getInvited"
-  | keyof RequestReaders
-> {
+) {
   const write = (visits: Visits): void => {
     heard.visits = visits;
     notify();
@@ -238,7 +221,7 @@ function visitReaders(
     },
     getRaiding: () => heard.visits.raiding,
     getRaider: () => heard.visits.raiders[0] ?? null,
-    closeRaider(id, understood) {
+    closeRaider(id: number, understood: boolean) {
       heard.closed.push(id);
       write(raiderClosed(heard.visits, id));
       if (understood) remote?.raiderSeen?.(id);

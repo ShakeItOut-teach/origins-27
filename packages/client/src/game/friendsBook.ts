@@ -63,6 +63,45 @@ export function sharedFriendsBook(
   return book;
 }
 
+interface BookDesk {
+  readonly ask: AskFriends;
+  readonly pageAsked: GameStore["friendPageAsked"];
+  readonly read: () => FriendsView;
+  readonly change: (next: (page: FriendsPageRead) => Partial<FriendsPageRead>) => void;
+  readonly open: () => Promise<void>;
+}
+
+function requestMoves(desk: BookDesk): Pick<FriendsBook, "ask" | "answer"> {
+  const { ask, pageAsked, read, change, open } = desk;
+  const settled = (slot: number): void => {
+    change(({ requests }) => ({ requests: without(requests, slot) }));
+    const view = read();
+    if (view.status === "ready") pageAsked()({ requests: view.page.requests });
+  };
+  return {
+    async ask(slot) {
+      const reply = await answerTo(ask({ demander: slot }), (body) =>
+        FriendAskedReadSchema.safeParse(body),
+      );
+      const asked = reply?.asked ?? "failed";
+      if (asked === "sent")
+        change(({ sent }) => ({ sent: sent === null ? null : [...new Set([...sent, slot])] }));
+      if (asked === "friend") settled(slot);
+      void open();
+      return asked;
+    },
+    async answer(slot, accept) {
+      const reply = await answerTo(ask({ repondre: slot, accepte: accept }), (body) =>
+        FriendAnsweredReadSchema.safeParse(body),
+      );
+      const answered = reply?.answered ?? "failed";
+      if (answered === "friend" || answered === "refused" || answered === "none") settled(slot);
+      void open();
+      return answered;
+    },
+  };
+}
+
 export function createFriendsBook(
   ask: AskFriends,
   pageAsked: GameStore["friendPageAsked"] = () => () => undefined,
@@ -103,10 +142,6 @@ export function createFriendsBook(
   const change = (next: (page: FriendsPageRead) => Partial<FriendsPageRead>): void => {
     if (view.status === "ready") ready({ ...view.page, ...next(view.page) });
   };
-  const settled = (slot: number): void => {
-    change(({ requests }) => ({ requests: without(requests, slot) }));
-    if (view.status === "ready") pageAsked()({ requests: view.page.requests });
-  };
   return {
     read: () => view,
     subscribe: subscriber(listeners),
@@ -129,25 +164,6 @@ export function createFriendsBook(
       void open();
       return ended;
     },
-    async ask(slot) {
-      const read = await answerTo(ask({ demander: slot }), (body) =>
-        FriendAskedReadSchema.safeParse(body),
-      );
-      const asked = read?.asked ?? "failed";
-      if (asked === "sent")
-        change(({ sent }) => ({ sent: sent === null ? null : [...new Set([...sent, slot])] }));
-      if (asked === "friend") settled(slot);
-      void open();
-      return asked;
-    },
-    async answer(slot, accept) {
-      const read = await answerTo(ask({ repondre: slot, accepte: accept }), (body) =>
-        FriendAnsweredReadSchema.safeParse(body),
-      );
-      const answered = read?.answered ?? "failed";
-      if (answered === "friend" || answered === "refused" || answered === "none") settled(slot);
-      void open();
-      return answered;
-    },
+    ...requestMoves({ ask, pageAsked, read: () => view, change, open }),
   };
 }

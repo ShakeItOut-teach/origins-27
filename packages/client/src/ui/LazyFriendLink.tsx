@@ -1,8 +1,6 @@
 import { useSyncExternalStore } from "react";
-import type { AskFriends } from "../game/friendsBook";
+import type { FriendDoor } from "../game/friendDesk";
 import { createPart } from "../game/lazyPart";
-import type { PlayedLink } from "../game/playedLink";
-import type { GameStore } from "../game/store";
 import type { Lang } from "../game/text";
 import { OnDemand } from "./OnDemand";
 
@@ -10,15 +8,19 @@ const sheet = createPart(() =>
   import("./FriendLinkSheet").then((module) => module.FriendLinkSheet),
 );
 
-export function FriendLink(props: {
+const never = () => () => undefined;
+const none = (): null => null;
+
+export function FriendLink({
+  lang,
+  desk,
+}: {
   readonly lang: Lang;
-  readonly store: GameStore;
-  readonly link: PlayedLink;
-  readonly ask: AskFriends;
+  readonly desk: FriendDoor | null;
 }) {
-  const { lang, store, link, ask } = props;
-  const code = useSyncExternalStore(link.subscribe, link.read);
-  if (code === null) return null;
+  const code = useSyncExternalStore(desk?.link.subscribe ?? never, desk?.link.read ?? none);
+  if (desk === null || code === null) return null;
+  const { ask, link, store } = desk;
   const onDone = (): void => {
     link.set(null);
   };

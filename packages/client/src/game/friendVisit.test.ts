@@ -7,6 +7,7 @@ import { answersIn } from "./liveHooks.fixture";
 import { createFriendsBook } from "./friendsBook";
 import { createOrderQueue } from "./orderQueue";
 import { NO_VISIT, heardVisit } from "./returnNews";
+import { createPlayedLink } from "./playedLink";
 import { createStore } from "./store";
 import type { Remote } from "./store";
 
@@ -37,10 +38,12 @@ function visitor(initial: Record<string, string>, answer: () => Response | Error
     const reply = answer();
     return reply instanceof Error ? Promise.reject(reply) : Promise.resolve(reply);
   }) as typeof fetch;
+  const played = createPlayedLink();
   const api = createApi({
+    played,
     ...{ url: "https://serveur.test", key: "k", fetch: fetchLike, now: () => START, storage },
   });
-  return { api, calls, storage };
+  return { api, calls, storage, played };
 }
 const visited = (more: object = {}) =>
   new Response(JSON.stringify({ state, absence, created: true, ...more }));
@@ -72,12 +75,12 @@ describe("arriver par un lien d'ami (F-06, spécification 9.3)", () => {
       [{ created: undefined }, null],
     ] as const) {
       const t = visitor({ ...SESSION, [FRIEND_KEY]: "K7PM2Q" }, () => visited(more));
-      expect(t.api.played.read()).toBeNull();
+      expect(t.played.read()).toBeNull();
       await t.api.fetchState();
-      expect(t.api.played.read()).toBe(code);
-      t.api.played.set(null);
+      expect(t.played.read()).toBe(code);
+      t.played.set(null);
       await t.api.fetchState();
-      expect(t.api.played.read()).toBeNull();
+      expect(t.played.read()).toBeNull();
     }
   });
 

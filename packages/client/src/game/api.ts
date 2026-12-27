@@ -15,7 +15,6 @@ import type { Account } from "./accountLinks";
 import { cutLate } from "./callTime";
 import { createCommunity } from "./community";
 import { forgetFriend, invitedIn, keptFriend } from "./friendLink";
-import { createPlayedLink } from "./playedLink";
 import type { PlayedLink } from "./playedLink";
 import { gesturesSent, noteGesture, pendingGestures } from "./gestures";
 import { isLinkReturn } from "./linkAddress";
@@ -62,6 +61,7 @@ export interface ApiDeps {
   readonly now: () => number;
   /** L'adresse de la page au chargement : elle revient peut-être d'un lien reçu par e-mail. */
   readonly address?: PageAddress;
+  readonly played?: Pick<PlayedLink, "set">;
 }
 
 export interface Api extends Remote {
@@ -72,7 +72,6 @@ export interface Api extends Remote {
   readonly session: SessionStatus;
   /** Ce qu'a donné le retour d'un lien par e-mail ; aucun appel ne part avant. */
   readonly link: Promise<LinkArrival>;
-  readonly played: PlayedLink;
   /** « J'ai compris » sur la fenêtre d'une sanction (R-142d2). */
   readonly sanctionSeen: (id: number) => Promise<boolean>;
 }
@@ -188,12 +187,12 @@ const tellRaiderSeen =
 function visitHeard(
   payload: unknown,
   friend: string | null,
-  heard: { readonly storage: ApiDeps["storage"]; readonly played: PlayedLink },
+  heard: Pick<ApiDeps, "storage" | "played">,
 ) {
   const visit = readVisit(payload, friend);
   if (friend !== null) {
     forgetFriend(heard.storage);
-    if (isRecord(payload) && payload.created === false) heard.played.set(friend);
+    if (isRecord(payload) && payload.created === false) heard.played?.set(friend);
   }
   return visit;
 }
@@ -226,7 +225,6 @@ export function createApi(deps: ApiDeps): Api {
     (await import("./accountLinks")).ownEmailOf(keeper, request),
   );
   const renew = keeper.renew;
-  const played = createPlayedLink();
 
   /** Appelle la fonction du jeu ; si le jeton est périmé, le renouvelle et réessaie une fois. */
   const call = async (path: string, body: unknown): Promise<Response> => {
@@ -253,7 +251,7 @@ export function createApi(deps: ApiDeps): Api {
     });
     if (!response.ok) throw new Error(`état : ${String(response.status)}`);
     if (counted) gesturesSent(deps.storage, gestures);
-    return visitHeard(await response.json(), friend, { storage: deps.storage, played });
+    return visitHeard(await response.json(), friend, deps);
   };
 
   const sendOrder: Remote["sendOrder"] = async (orderId: string, order: Order) => {
@@ -295,8 +293,5 @@ export function createApi(deps: ApiDeps): Api {
   const sanctionSeen = (id: number): Promise<boolean> => sendSanctionSeen(call, id);
   const { status: session } = keeper;
   const raiderSeen = tellRaiderSeen(call);
-  return {
-    ...{ fetchState, sendOrder, raiderSeen, account, community, session, link, played },
-    sanctionSeen,
-  };
+  return { fetchState, sendOrder, raiderSeen, account, community, session, link, sanctionSeen };
 }

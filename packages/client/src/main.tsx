@@ -13,6 +13,7 @@ import { bringsCode, createApi, isLinkReturn } from "./game/api";
 import type { ApiDeps } from "./game/api";
 import { SERVER } from "./game/config";
 import { Friends } from "./game/friendDesk";
+import { createPlayedLink } from "./game/playedLink";
 import { FriendLink } from "./ui/LazyFriendLink";
 import { Raiding } from "./game/raiding";
 import { countGesturesOn, noteGesture } from "./game/gestures";
@@ -173,6 +174,7 @@ const device = deviceKind(
   navigator.maxTouchPoints > 0,
 );
 
+const played = createPlayedLink();
 const api =
   SERVER === null || trial
     ? null
@@ -183,6 +185,7 @@ const api =
         now: () => Date.now(),
         ...(linkReturn ? { address } : {}),
         ...tabLinks(),
+        played,
         visitInfo: () => ({
           lang: initialLang(window.localStorage, navigator.languages),
           device,
@@ -251,7 +254,7 @@ const store = createStore({
 // Revenu dans le jeu sans recharger la page (souvent, sur un téléphone) : le jeu redemande ce qui
 // s'est passé ; la page cachée dit que le joueur part.
 followVisibility(document, store);
-const desk = api === null ? null : { ask: api.community.friends, store };
+const desk = api === null ? null : { ask: api.community.friends, link: played, store };
 
 function Root() {
   const [lang, setLang] = useState<Lang>(() =>
@@ -313,9 +316,7 @@ function Root() {
         )}
         <SoundDirector store={store} device={device} />
         <Friends.Provider value={desk}>
-          {api !== null && (
-            <FriendLink {...{ lang, store }} link={api.played} ask={api.community.friends} />
-          )}
+          <FriendLink lang={lang} desk={desk} />
           <Raiding.Provider value={raiding}>
             <SeasonGate
               store={store}
