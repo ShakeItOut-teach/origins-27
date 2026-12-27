@@ -14,6 +14,9 @@ l'anneau et la flèche, et la colonne des repères dit si le tuto cacherait l'é
 Changé en partie par l'ADR 0102 (14/12/2026) : au point 4, l'attaque qui vient n'est plus dans
 l'icône « Alertes », elle a sa bande sous les ressources.
 
+Changé en partie par l'ADR 0219 (27/12/2026) : au point 1, sur un petit téléphone, la fiche de
+l'évolution choisie n'est plus collée pendant qu'une évolution est en cours.
+
 ## Contexte
 
 Le 09/12/2026, en jouant sur son téléphone, le propriétaire a envoyé une capture de la

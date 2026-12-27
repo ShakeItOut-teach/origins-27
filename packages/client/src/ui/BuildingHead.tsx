@@ -1,8 +1,7 @@
 import type { PlayerState } from "@o27/core";
 import type { Order, OrganelleId } from "@o27/data";
-import { useEffect, useRef } from "react";
 import type { ReactNode } from "react";
-import { keepFocus } from "../game/dialogFocus";
+import { useFocusBack } from "../game/focusBack";
 import { noteGesture } from "../game/gestures";
 import { hasLevelLegend, levelView } from "../game/levelButton";
 import type { LevelOrder } from "../game/levelButton";
@@ -24,13 +23,7 @@ export function BuildingHead(props: {
 }) {
   const { state, lang, id, help, onOrder } = props;
   const legend = useLegend("legendSheet", id);
-  const root = useRef<HTMLDivElement>(null);
-  const worked = useRef(false);
-  useEffect(() => {
-    if (!worked.current || root.current === null) return;
-    worked.current = false;
-    keepFocus(root.current, document);
-  });
+  const [root, worked] = useFocusBack();
   if (!isVisible("buildSlots", state.tier)) return help;
   const view = levelView(state, id);
   const helped = help === undefined && hasLevelLegend(state, id, view);
@@ -50,7 +43,7 @@ export function BuildingHead(props: {
       <SheetWorks
         {...{ state, id, lang }}
         onOrder={(order) => {
-          worked.current = onOrder(order);
+          worked(onOrder(order));
         }}
       />
       <LevelNotes {...{ state, lang, id, view, onAct }} />

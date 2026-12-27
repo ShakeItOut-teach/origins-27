@@ -1,4 +1,4 @@
-import { createPlayer } from "@o27/core";
+import { createPlayer, BOOST_MS } from "@o27/core";
 import type { GameEvent, PlayerState } from "@o27/core";
 import type * as React from "react";
 import { createElement } from "react";
@@ -15,7 +15,7 @@ vi.mock("react", async (original) => {
   return { ...real, ...(await import("../game/liveHooks.fixture")).liveHooks({ ...real }) };
 });
 
-const base: PlayerState = { ...createPlayer(7, 0, 1000), tier: 8, chests: [], boosts: 0 };
+const base: PlayerState = { ...createPlayer(7, 0, 1000), tier: 8, chests: [], boostMs: 0 };
 const shelf = new Map<string, string>();
 const storage = {
   getItem: (key: string) => shelf.get(key) ?? null,
@@ -84,12 +84,12 @@ describe("un coffre ouvert n'allume pas la Vacuole (ADR 0177)", () => {
     const store = events();
     const view = mountLive(Stock, props(base, store, onFresh));
     store.tell({ type: "heroChestOpened", boosts: 3 });
-    view.set(props({ ...base, boosts: 3 }, store, onFresh));
+    view.set(props({ ...base, boostMs: 3 * BOOST_MS }, store, onFresh));
     view.tree();
     expect(counts.at(-1)).toBe(0);
     expect(Math.max(...counts)).toBe(0);
     expect(readSeen(storage)).toEqual({ ...NOTHING_SEEN, boosts: 3 });
-    view.set(props({ ...base, boosts: 5 }, store, onFresh));
+    view.set(props({ ...base, boostMs: 5 * BOOST_MS }, store, onFresh));
     view.tree();
     expect(counts.at(-1)).toBe(2);
   });
@@ -102,7 +102,7 @@ describe("un coffre ouvert n'allume pas la Vacuole (ADR 0177)", () => {
       const open = (state: PlayerState) => ({ ...props(state, store, onFresh), open: true });
       const view = mountLive(Stock, open(base));
       store.tell({ type: "rewardOpened", auto, loot: { boosts: 10 } });
-      view.set(open({ ...base, boosts: 10 }));
+      view.set(open({ ...base, boostMs: 10 * BOOST_MS }));
       view.tree();
       view.unmount();
       shelf.clear();
@@ -123,11 +123,11 @@ describe("un coffre ouvert n'allume pas la Vacuole (ADR 0177)", () => {
         'aria-label="Nouveau"',
       ).length - 1;
     expect(news()).toBe(0);
-    view.set(open({ ...base, boosts: 1 }));
+    view.set(open({ ...base, boostMs: BOOST_MS }));
     expect(news()).toBe(1);
     expect(counts.at(-1)).toBe(0);
     const chest = { kind: "league", at: 5, level: 1 } as PlayerState["chests"][number];
-    view.set(open({ ...base, boosts: 1, chests: [chest] }));
+    view.set(open({ ...base, boostMs: BOOST_MS, chests: [chest] }));
     expect(news()).toBe(2);
     expect(counts.at(-1)).toBe(0);
     expect(readSeen(storage)).toMatchObject({ boosts: 1, chests: ["league-5-1"] });

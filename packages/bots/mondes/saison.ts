@@ -76,6 +76,7 @@ export interface Measure {
   readonly power: number;
   /** Le jour où tout est au rang 20 ; `null` si jamais. */
   readonly maxed: number | null;
+  readonly landed: number | null;
   /** À armée égale, le plus de rencontres qu'une lignée gagne (ADR 0111). */
   readonly bestLineage: number;
   readonly hero: HeroShares;
@@ -98,6 +99,7 @@ function measure(played: ReturnType<typeof season>): Measure {
     rank: closing.rank,
     power: closing.power,
     maxed: allMaxed(played.report) ?? null,
+    landed: played.report.milestones["sortie des eaux"] ?? null,
     bestLineage: bestLineageWins(played.frozen),
     hero: heroShares(played.frozen),
     simulatedBeaten: simulatedBeatenPercent(played.frozen),

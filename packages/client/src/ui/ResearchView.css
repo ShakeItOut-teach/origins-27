@@ -11,14 +11,6 @@
   display: contents;
 }
 
-/* Accélérer : le verbe, puis ce que coûte et donne un accélérateur, en icônes (G-60). */
-.button.research-boost {
-  display: inline-flex;
-  gap: var(--space-2);
-  align-items: center;
-  justify-content: center;
-}
-
 .research-head > .legend-button {
   order: 1;
 }

@@ -12,6 +12,7 @@ import {
 } from "./index";
 import type { PlayerState } from "./index";
 import { formerSave } from "./save-former.fixture";
+import { BOOST_MS } from "./boost";
 
 const SEASON = 1_800_000_000_000;
 const WINDOW_MS = UNDO.seconds * 1000;
@@ -123,10 +124,10 @@ describe("annuler pendant une minute (QV-12)", () => {
   });
 
   it("un accélérateur dépensé sur ce qu'on vient de lancer ferme la fenêtre", () => {
-    const before = { ...player(7), boosts: 2 };
+    const before = { ...player(7), boostMs: 2 * BOOST_MS };
     const started = ok(before, { type: "research", evolution: "venom" });
     const boosted = ok(started, { type: "useBoost", target: "research" });
-    expect(boosted.boosts).toBe(1);
+    expect(boosted.boostMs).toBeLessThan(before.boostMs);
     expect(boosted.undo).toBeNull();
     expect(applyOrder(boosted, { type: "undoStart", target: "research" }, boosted.now)).toEqual({
       ok: false,

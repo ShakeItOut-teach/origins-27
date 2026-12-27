@@ -1,4 +1,4 @@
-import { MICRO, createPlayer } from "@o27/core";
+import { MICRO, createPlayer, BOOST_MS } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { EVOLUTION_IDS } from "@o27/data";
 import { describe, expect, it } from "vitest";
@@ -31,10 +31,10 @@ describe("la légende des évolutions", () => {
 
   it("une évolution qui s'exprime : le chronomètre, et l'accélérateur seulement s'il y en a", () => {
     const research = { evolution: FIRST, toLevel: 1, endsAt: NOW + 3_600_000 };
-    const without = ids(player({ research, boosts: 0 }), null);
+    const without = ids(player({ research, boostMs: 0 }), null);
     expect(without).toContain("time");
     expect(without).not.toContain("boost");
-    const withBoost = ids(player({ research, boosts: 2 }), null);
+    const withBoost = ids(player({ research, boostMs: 2 * BOOST_MS }), null);
     expect(withBoost).toContain("boost");
     expect(new Set(withBoost).size).toBe(withBoost.length);
   });

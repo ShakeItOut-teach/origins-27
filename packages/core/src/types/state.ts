@@ -287,7 +287,7 @@ export interface PlayerState {
    * `evolutions`), les espionnages dans les rapports, le héros et le niveau de la Paroi dans un
    * combat (ADR 0146). 33 : les coffres de plus déjà ouverts (champ `bonusOpened` des héros).
    */
-  readonly version: 44;
+  readonly version: 45;
   /**
    * Les autres humains de la saison. Donnée par le serveur avant chaque calcul et renvoyée à
    * l'appareil ; jamais sauvegardée dans la partie. Absente : l'océan n'a que des organismes
@@ -308,8 +308,7 @@ export interface PlayerState {
   readonly autoHarvest: boolean;
   /** Les chantiers qui attendent derrière celui en cours, dans l'ordre. */
   readonly buildQueue: readonly QueuedBuild[];
-  /** Accélérateurs en réserve : chacun hâte un chantier ou une évolution. */
-  readonly boosts: number;
+  readonly boostMs: number;
   /** Le journal, du plus récent au plus ancien. */
   readonly reports: readonly Report[];
   /**

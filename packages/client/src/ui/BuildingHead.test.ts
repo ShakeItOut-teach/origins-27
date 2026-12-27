@@ -1,3 +1,4 @@
+import { BOOST_MS } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import type { Order, OrganelleId } from "@o27/data";
 import { createElement } from "react";
@@ -68,8 +69,13 @@ describe("la tête d'un bâtiment sur sa page", () => {
 
   it("pendant le chantier : la jauge à la place du bouton, puis « Annuler » et l'accélérateur", () => {
     const state = player({
-      construction: { organelle: "wall", toLevel: 4, endsAt: 90_000, helped: false },
-      boosts: 2,
+      construction: {
+        organelle: "wall",
+        toLevel: 4,
+        endsAt: player().now + 3 * BOOST_MS,
+        helped: false,
+      },
+      boostMs: 2 * BOOST_MS,
       lastPaid: null,
     } as Partial<PlayerState>);
     const html = head(state, "wall");
@@ -86,8 +92,13 @@ describe("un toucher suffit", () => {
   const body = { matches: () => false };
   const boost = { matches: () => false };
   const working = player({
-    construction: { organelle: "wall", toLevel: 4, endsAt: 90_000_000, helped: false },
-    boosts: 2,
+    construction: {
+      organelle: "wall",
+      toLevel: 4,
+      endsAt: player().now + 3 * BOOST_MS,
+      helped: false,
+    },
+    boostMs: 2 * BOOST_MS,
   });
 
   function page(state: PlayerState, accepted: boolean) {
@@ -158,9 +169,9 @@ describe("un toucher suffit", () => {
   it("« Accélérer » garde le focus tant qu'il reste à l'écran, et le rend à la tête ensuite", () => {
     const order: Order = { type: "useBoost", target: "construction" };
     const shown = page(working, true);
-    shown.works(order, boost, { ...working, boosts: 1 });
+    shown.works(order, boost, { ...working, boostMs: BOOST_MS });
     expect(shown.screen.active).toBe(boost);
-    shown.works(order, body, { ...working, boosts: 0 });
+    shown.works(order, body, { ...working, boostMs: 0 });
     expect(shown.screen.active).toBe(shown.root);
   });
 });

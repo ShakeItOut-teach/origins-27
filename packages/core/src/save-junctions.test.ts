@@ -58,7 +58,7 @@ describe("les Jonctions quittent les sauvegardes (ADR 0201)", () => {
       bricks: back.bricks + QUEUED.bricks,
       proteins: 0,
     });
-    expect(read.version).toBe(44);
+    expect(read.version).toBe(45);
     expect(read.organelles.junctions).toBe(0);
     expect(read.presence?.organelles.junctions).toBe(0);
     expect(serializeState(read).match(/"organelle":"junctions"/)).toBeNull();
@@ -89,12 +89,15 @@ describe("les Jonctions quittent les sauvegardes (ADR 0201)", () => {
       "presence",
       "construction",
       "buildQueue",
+      "boosts",
+      "boostMs",
     ];
     const rest = (save: Raw): Record<string, unknown> =>
       Object.fromEntries(Object.entries(save).filter(([key]) => !changed.includes(key)));
     const before = raw();
     const after = raw(serializeState(read));
     expect(rest(after)).toEqual(rest(before));
+    expect(after.boostMs).toBe(Number(before.boosts) * 3_600_000);
     expect(after.organelles).toEqual({ ...before.organelles, junctions: 0, spliceosome: 0 });
   });
 

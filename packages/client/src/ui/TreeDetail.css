@@ -107,4 +107,14 @@
     gap: var(--space-1);
     font-size: var(--font-size-3);
   }
+
+  .evolutions:has(> .sheet-building) > .tree-detail:not(.is-still) {
+    position: static;
+    max-height: none;
+    overflow: visible;
+  }
+
+  .evolutions:has(> .sheet-building) .tree-detail-act {
+    position: static;
+  }
 }

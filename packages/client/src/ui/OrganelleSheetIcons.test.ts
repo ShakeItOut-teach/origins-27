@@ -1,4 +1,4 @@
-import { MICRO, applyOrder, createPlayer } from "@o27/core";
+import { MICRO, applyOrder, createPlayer, orderTier, BOOST_MS } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { BALANCE } from "@o27/data";
 import type { OrganelleId, TroopId } from "@o27/data";
@@ -10,7 +10,7 @@ import type * as LazyPart from "../game/lazyPart";
 import type { PartState } from "../game/lazyPart";
 import { levelView } from "../game/levelButton";
 import { sheetLegend } from "../game/sheetLegend";
-import { BuildingNote } from "./BuildingNote";
+import { BoostTools } from "./BoostTools";
 import { CentrosomeHelp } from "./CentrosomeHelp";
 import { CostLine } from "./CostLine";
 import { heldLegend } from "./legend.fixture";
@@ -59,6 +59,8 @@ const building = {
   helped: false,
 };
 
+const BOOSTS_OPEN = { tier: orderTier("useBoost") };
+
 /** Le texte vu à l'écran, balises retirées. */
 const seen = (markup: string): string => markup.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ");
 
@@ -75,8 +77,9 @@ describe("la fiche d'un organite en icônes (G-60)", () => {
   it("l'accélérateur ne se montre que s'il en reste en réserve", () => {
     const tools = (boosts: number): string =>
       renderToStaticMarkup(
-        createElement(BuildingNote, {
-          state: player({ construction: building, boosts }),
+        createElement(BoostTools, {
+          state: player({ ...BOOSTS_OPEN, construction: building, boostMs: boosts * BOOST_MS }),
+          target: "construction",
           lang: "fr",
           onOrder: () => undefined,
         }),
@@ -87,13 +90,14 @@ describe("la fiche d'un organite en icônes (G-60)", () => {
 
   it("l'accélérateur : son verbe, puis l'icône et le nombre en réserve, dits ensemble", () => {
     const html = renderToStaticMarkup(
-      createElement(BuildingNote, {
-        state: player({ construction: building, boosts: 3 }),
+      createElement(BoostTools, {
+        state: player({ ...BOOSTS_OPEN, construction: building, boostMs: 3 * BOOST_MS }),
+        target: "construction",
         lang: "fr",
         onOrder: () => undefined,
       }),
     );
-    expect(html).toMatch(/aria-label="Accélérer de [^"]+, 3 en réserve"/);
+    expect(html).toContain('aria-label="Finir, 3 en réserve"');
     expect(html).toMatch(/data-icon="boost"[\s\S]*<\/svg>3</);
   });
 
@@ -197,7 +201,10 @@ describe("le « ? » de la fiche", () => {
   it("nomme le niveau, le chantier, l'accélérateur et le prix, une fois chacun", () => {
     const base = player();
     const organelles = { ...base.organelles, nucleus: 9 };
-    const state = player({ organelles, construction: building, boosts: 2 });
+    const state = player({
+      ...{ ...BOOSTS_OPEN, organelles },
+      ...{ construction: building, boostMs: 2 * BOOST_MS },
+    });
     const ids = sheetLegend(state, "mitochondrion", "fr").map((entry) => entry.id);
     expect(new Set(ids).size).toBe(ids.length);
     for (const id of ["levelUp", "time", "clock", "boost", "queue", "sugar", "level"]) {
@@ -246,9 +253,9 @@ describe("le « ? » de la fiche", () => {
     expect(head(nursery, "nursery", true)).not.toContain('data-testid="sheet-legend"');
     // L'unique « ? » du Centrosome nomme aussi la partie organite : niveau, chantier, file, prix.
     const busy: PlayerState = {
-      ...nursery,
+      ...{ ...nursery, ...BOOSTS_OPEN },
       construction: { organelle: "nursery", toLevel: 3, endsAt: NOW + 24 * MINUTE, helped: false },
-      boosts: 2,
+      boostMs: 2 * BOOST_MS,
     };
     const help = helpOf(busy);
     for (const id of ["level", "levelUp", "clock", "boost"]) {

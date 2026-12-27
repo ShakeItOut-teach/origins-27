@@ -18,6 +18,7 @@ const NOTE_ORDERS: readonly (readonly [UpdateId, OrderType])[] = [
   ["earlyQueue", "unqueue"],
   ["genesPage", "chooseGenes"],
   ["evolutionPrice", "research"],
+  ["quickFinish", "useBoost"],
   ["strongerSooner", "researchRank"],
   ["bigTroop", "trainTroop"],
   ["readyBirths", "trainTroop"],

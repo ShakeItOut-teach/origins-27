@@ -5731,3 +5731,32 @@ Trois chiffres nouveaux dans `FRIENDS` (`packages/data/src/friends.ts`) : `asksP
 - **Mesure avant et après** : aucune. Les robots ne demandent personne en ami.
 
 **À surveiller** quand les boutons seront là : demandes envoyées (`friendAskSent`), acceptées (`friendAskAccepted`) et refusées (`friendAskRefused`).
+
+## 2026-12-27 — Une heure d'accélérateur entamée ne se perd plus (ADR 0219, aucun chiffre changé)
+
+**Demande.** Le propriétaire, le 26/12/2026 : « Faisons en sorte que le 1h ne se dépense pas complètement s'il n'a été utlisé que 5 mins. […] le plus important
+c'est qu'une heure ne soit pas perdu si la personne veut booster 3 mins. »
+
+**Changement.** La réserve d'accélérateurs est un temps : on retire ce qui a servi, plus une heure entière. Les gains, les prix et les durées ne bougent pas,
+les robots non plus. La même réserve accélère donc environ un sixième de temps en plus.
+
+**Mesure avant et après**, 41 mondes : celui du test (graine 7, monde 27) et les graines 1 à 40.
+
+| Joueur          | Heures utiles (médiane) | Tout au rang 20 (médiane) | Écart moyen | Plus tôt, pareil, plus tard | Hors borne |
+| --------------- | ----------------------- | ------------------------- | ----------- | --------------------------- | ---------- |
+| Présent         | 561 puis 654            | 22,82 puis 22,76          | −0,01 jour  | 17, 5, 19                   | 0 puis 2   |
+| Grand pilleur   | 587 puis 687            | 22,29 puis 22,76          | +0,50 jour  | 9, 5, 27                    | 1 puis 2   |
+| Quatre visites  | 538 puis 632            | 22,63 puis 22,29          | −0,43 jour  | 30, 5, 6                    | 10 puis 4  |
+| Ne pille jamais | 506 puis 604            | jamais, en médiane        | −0,02 jour  | 10, 23, 8                   | 0 puis 0   |
+
+La puissance du grand pilleur face à qui ne pille jamais passe de 163 à 160 % en médiane ; un monde sur 41 tombe à 125 % ou moins, aucun avant : c'est
+celui du test.
+
+**Trois contrôles rouges**, tous dans `human.test.ts`, sur le grand pilleur du monde du test : rang 20 au jour 25 (24 au plus), sortie des eaux au jour 26 (25 au
+plus), puissance à 124 % (plus de 125). `pnpm test:mondes` passe. Aucun chiffre n'a été réglé. Le propriétaire, le 27/12/2026 : « Oui pour les contrôles
+du pilleur ». Ces trois contrôles se jugent désormais en médiane sur les huit mondes, avec les mêmes limites : 23, 24 et 154 % aujourd'hui. L'ADR 0219 donne la
+question, l'inconvénient et l'essai de deux autres conduites du robot.
+
+**Pas mesuré** : de vrais joueurs, et le rythme « Deux visites ».
+
+**À surveiller** : `boostHour`, `boostFinish` et `boostAll` par palier.

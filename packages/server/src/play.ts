@@ -37,6 +37,7 @@ import { reserveMeasures } from "./reserveMeasure";
 import { portraitMeasure } from "./portraitMeasure";
 import { pendingSanction } from "./sanction";
 import { sortieMeasure } from "./sortieMeasure";
+import { boostMeasure } from "./boostMeasure";
 import { donationMeasure } from "./donationMeasure";
 import { splicingMeasure } from "./splicingMeasure";
 import { handleOrder, handleState } from "./service";
@@ -273,6 +274,7 @@ export async function playOrder(
     const counts = {
       ...sortieMeasure(body, reply),
       ...donationMeasure(body, reply),
+      ...boostMeasure(body, reply),
       ...friendChestMeasure(body, reply),
     };
     noteGestures(deps, record.day, record.tier, counts);

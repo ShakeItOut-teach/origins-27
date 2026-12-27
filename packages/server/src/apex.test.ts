@@ -1,7 +1,7 @@
 // Le nouvel APEX (ADR 0104, 0106, plan BP-04) passe par le serveur : tous les organites au
 // niveau 20, puis la sortie des eaux, sans date. Le refus nomme ce qui manque et se rejoue tel quel.
 // Prendre pied sur la terre ferme ne donne plus de coffre (ADR 0115) ; un coffre déjà gagné reste.
-import { DAY_MS, MICRO, apexOffer, deserializeState } from "@o27/core";
+import { DAY_MS, MICRO, apexOffer, deserializeState, boostsKept } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { BALANCE, ORGANELLE_IDS } from "@o27/data";
 import { describe, expect, it } from "vitest";
@@ -108,7 +108,7 @@ describe("le nouvel APEX passe par le serveur (BP-04)", () => {
     expect(later.state.apex?.place).toBeGreaterThan(0);
     // Un jour passe : la ligue peut en donner un, celui de l'APEX n'existe plus.
     expect(later.state.chests.filter((chest) => chest.kind === "apex")).toEqual([]);
-    expect(later.state.boosts).toBe(sent.state.boosts);
+    expect(boostsKept(later.state)).toBe(boostsKept(sent.state));
   });
 
   it("un coffre de l'APEX gagné avant l'ADR 0115 reste au joueur et s'ouvre une seule fois", async () => {
@@ -136,10 +136,10 @@ describe("le nouvel APEX passe par le serveur (BP-04)", () => {
     if (opened.status !== "done") throw new Error("réponse attendue");
     expect(opened.outcome).toMatchObject({ ok: true });
     expect(opened.state.chests).toEqual([]);
-    expect(opened.state.boosts).toBe(kept.boosts + chest.boosts);
+    expect(boostsKept(opened.state)).toBe(boostsKept(kept) + chest.boosts);
     const again = await handleOrder(deps, ALICE, body);
     expect(again).toMatchObject({ status: "done", replayed: true });
     if (again.status !== "done") throw new Error("réponse attendue");
-    expect(again.state.boosts).toBe(opened.state.boosts);
+    expect(boostsKept(again.state)).toBe(boostsKept(opened.state));
   });
 });
