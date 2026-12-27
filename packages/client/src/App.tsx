@@ -253,12 +253,12 @@ export function App({
     store,
     here,
     tabs: tabsContext,
-    free: !news.pending && !arrival.covered && !sheetOpen,
+    free: !news.pending && !arrival.busy && !sheetOpen,
     announcing,
   });
   // Une carte ou le bilan attend la fin du tuto en cours, et que l'écran soit libre.
   const { running, know } = tutorial.session;
-  useReturnGate(news, arrival.covered || running !== null || know !== null, state.now);
+  useReturnGate(news, arrival.busy || running !== null || know !== null, state.now);
   // Au bout du chemin ordinaire, « Aller plus loin » s'ouvre de lui-même, une fois, quand plus
   // rien d'autre n'est ouvert (G-18).
   useAdvancedOnce(setAdvancedOpen, {
@@ -628,7 +628,7 @@ export function App({
 
         <ReturnWindows {...{ news, state, lang }} onBattle={setBattle} />
 
-        <QueuedWindows {...{ news, announcing, state, store, lang }} onGo={go} />
+        <QueuedWindows {...{ news, announcing, state, store, lang, arrival, tutorial }} onGo={go} />
         <ApexAnnounce {...{ store, state, lang }} />
       </main>
     </Ways>

@@ -1,6 +1,7 @@
 import { applyOrder } from "@o27/core";
 import type { PlayerState } from "@o27/core";
-import type { TutorialId } from "@o27/data";
+import { TUTORIAL_IDS } from "@o27/data";
+import type { Gesture, TutorialId } from "@o27/data";
 import { isCardless } from "./tutorial";
 import type { TutorialMemory } from "./tutorial";
 import { still } from "./tutorialRun";
@@ -32,6 +33,25 @@ export function canSkipAll(session: TutorialSession): boolean {
   return running !== null && !running.replay && (session.memory.known ?? none).has(running.id);
 }
 
+function stopAll(
+  session: TutorialSession,
+  now: number,
+  memory: TutorialMemory,
+  gesture: Gesture,
+): Move {
+  return {
+    session: { ...session, memory, running: null, since: now, quietAt: now, know: null },
+    gestures: [gesture],
+    save: true,
+  };
+}
+
+export function refuseAll(session: TutorialSession, now: number): Move {
+  const { memory } = session;
+  const skipped = new Set(TUTORIAL_IDS.filter((id) => !memory.done.has(id)));
+  return stopAll(session, now, { ...memory, skipped, known: none }, "welcomeNo");
+}
+
 /**
  * « J'ai déjà joué » : le tuto en cours s'arrête, et tous ceux finis une saison d'avant comptent
  * comme faits cette saison. Ceux déjà faits ou passés cette saison ne changent pas.
@@ -42,23 +62,13 @@ export function skipAll(session: TutorialSession, now: number): Move {
     (id) => !memory.done.has(id) && !memory.skipped.has(id),
   );
   if (take.length === 0) return still(session);
-  return {
-    session: {
-      ...session,
-      memory: {
-        ...memory,
-        done: new Set([...memory.done, ...take]),
-        known: new Set(),
-        owed: new Set([...(memory.owed ?? none), ...take]),
-      },
-      running: null,
-      since: now,
-      quietAt: now,
-      know: null,
-    },
-    gestures: ["tutoSkipAll"],
-    save: true,
+  const passed = {
+    ...memory,
+    done: new Set([...memory.done, ...take]),
+    known: none,
+    owed: new Set([...(memory.owed ?? none), ...take]),
   };
+  return stopAll(session, now, passed, "tutoSkipAll");
 }
 
 /**

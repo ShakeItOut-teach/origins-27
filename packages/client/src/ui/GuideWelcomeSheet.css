@@ -1,0 +1,75 @@
+@import "./TutorialGuideShape.css";
+
+.guide-welcome-veil .dialog-backdrop {
+  pointer-events: none;
+}
+
+.guide-welcome {
+  grid-template-columns: minmax(0, 1fr);
+  padding: var(--space-5) var(--space-4) var(--space-4);
+}
+
+.guide-welcome-figure {
+  position: relative;
+  width: 112px;
+  height: 112px;
+  animation: guide-welcome-sway var(--dur-tuto-breath) var(--ease-natural) infinite alternate;
+}
+
+.guide-welcome-figure::before,
+.guide-welcome-figure::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  -webkit-mask: var(--tuto-guide-halo) center / contain no-repeat;
+  mask: var(--tuto-guide-halo) center / contain no-repeat;
+  background: var(--panel);
+}
+
+.guide-welcome-figure::after {
+  -webkit-mask-image: var(--tuto-guide);
+  mask-image: var(--tuto-guide);
+  background: var(--signature);
+}
+
+.guide-welcome .guide-welcome-text {
+  margin: 0;
+  font-family: var(--font-text);
+  font-size: var(--font-size-4);
+  font-weight: 400;
+  line-height: 1.35;
+  text-wrap: balance;
+  color: var(--text);
+}
+
+@media (max-width: 359.98px) {
+  .guide-welcome .guide-welcome-text {
+    font-size: var(--font-size-3);
+  }
+}
+
+.guide-welcome-answers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+  width: 100%;
+  margin-top: var(--space-2);
+}
+
+.guide-welcome-answers .button {
+  width: 100%;
+  min-width: 0;
+  padding-inline: var(--space-2);
+}
+
+@keyframes guide-welcome-sway {
+  to {
+    transform: translate(4px, 6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .guide-welcome-figure {
+    animation: none;
+  }
+}

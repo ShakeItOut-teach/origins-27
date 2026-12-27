@@ -174,11 +174,6 @@
   --touch: 48px;
   /* Le grain du papier n'existe plus (ADR 0138) : vide, pour les feuilles de la lame (lot 1). */
   --paper-grain: none;
-  /* Le guide du tuto (ADR 0137) : une petite bactérie gravée, la tête en haut à gauche, ses cils
-     et son flagelle ; une forme, sans couleur. Son détour de papier, plein, la fait lire partout. */
-  --tuto-guide: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke='black' stroke-linecap='round'%3E%3Cg transform='rotate(-35 16 16)'%3E%3Crect x='12.6' y='1.6' width='6.8' height='15.4' rx='3.4' stroke-width='1.6'/%3E%3Cpath d='M17.4 5.2v8.4M15.6 6.6v5.6' stroke-width='.8'/%3E%3Cpath d='M12.4 5.2l-1.9-.9M12.4 8.9h-2.1M12.4 12.6l-1.9.9M19.6 5.2l1.9-.9M19.6 8.9h2.1M19.6 12.6l1.9.9' stroke-width='.9'/%3E%3Cpath d='M16 17.2c-2.4 2 2.4 3.3 0 5.3s2.4 3.3 0 5.3' stroke-width='1.4'/%3E%3C/g%3E%3C/svg%3E");
-  --tuto-guide-halo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke='black' stroke-linecap='round'%3E%3Cg transform='rotate(-35 16 16)'%3E%3Crect x='11.2' y='.2' width='9.6' height='18.2' rx='4.8' fill='black' stroke='none'/%3E%3Cpath d='M12.4 5.2l-1.9-.9M12.4 8.9h-2.1M12.4 12.6l-1.9.9M19.6 5.2l1.9-.9M19.6 8.9h2.1M19.6 12.6l1.9.9' stroke-width='2.8'/%3E%3Cpath d='M16 17.2c-2.4 2 2.4 3.3 0 5.3s2.4 3.3 0 5.3' stroke-width='3.6'/%3E%3C/g%3E%3C/svg%3E");
-  --tuto-guide-size: 40px;
   /* Le mouvement (charte, § 8) : des durées et des courbes, une par effet. Rien ne rebondit,
      rien ne clignote. « Réduire les animations » les coupe toutes. */
   --dur-press: 0.1s; /* toucher un bouton */

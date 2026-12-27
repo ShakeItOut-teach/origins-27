@@ -29,7 +29,7 @@ import { noteGesture } from "./gestures";
 import { panelOpen } from "./screenBusy";
 import { claimReward, rewardDue, shownReward } from "./tutorialReward";
 import { quietMove } from "./tutorialQuiet";
-import { canSkipAll, seasonMove, skipAll } from "./tutorialSeason";
+import { canSkipAll, refuseAll, seasonMove, skipAll } from "./tutorialSeason";
 import type { TutorialReward } from "./tutorialReward";
 import type { Band, Move, Ring, Scene, TutorialSession } from "./tutorialRun";
 import type { Place, TabsContext } from "./tabs";
@@ -58,6 +58,7 @@ export interface TutorialView {
   readonly skip: () => void;
   /** « J'ai déjà joué » (QV-19), seulement pendant un tuto fini une saison d'avant. */
   readonly skipAll: (() => void) | null;
+  readonly refuseAll: () => void;
   readonly gotIt: () => void;
   /** « Commencer » ou « Rejouer », depuis l'aide. */
   readonly start: (id: TutorialId) => void;
@@ -262,6 +263,9 @@ export function useTutorial(input: TutorialInput): TutorialView {
           apply(skipAll(current.current, latest.current.state.now));
         }
       : null,
+    refuseAll: () => {
+      apply(refuseAll(current.current, latest.current.state.now));
+    },
     gotIt: () => {
       apply(closeKnow(current.current, latest.current.state.now));
     },

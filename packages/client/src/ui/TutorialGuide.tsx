@@ -49,8 +49,8 @@ export function TutorialGuide() {
       const framed = event.target.closest(`[${FRAME}]`);
       if (framed === null) return;
       next.current += 1;
-      const ink = getComputedStyle(framed).getPropertyValue("--tuto-guide-ink").trim();
-      const swim = { id: next.current, element: framed, ink, ...spotOf(framed, event) };
+      const turn = getComputedStyle(framed).getPropertyValue("--tuto-guide-turn").trim();
+      const swim = { id: next.current, element: framed, turn, ...spotOf(framed, event) };
       framed.setAttribute(SWIM, "");
       settle(addSwim(swims.current, swim));
     };
