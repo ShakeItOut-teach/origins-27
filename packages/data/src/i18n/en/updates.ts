@@ -2,6 +2,8 @@
 import type { UpdateTextKey } from "../fr/updates";
 
 export const enUpdates = {
+  "update.longTrips":
+    "Quests: the far harvest and the far prey now say how long the trip must be. Any deposit and any prey count, as long as the trip is long enough.",
   "update.evolutionChain":
     "Evolutions now climb step by step: raise an evolution to open the next on its branch. You keep all your levels.",
   "update.specimens":

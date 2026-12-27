@@ -5811,3 +5811,23 @@ propriétaire. Les mesures faites avant ce jour, avec l'ancien robot, ne se comp
 **Pas mesuré** : de vrais joueurs.
 
 **À surveiller** : `missingEvolutionLink`.
+
+## 2026-12-28 — La récolte lointaine compte à la durée (ADR 0242)
+
+**Intention :** une quête qu'on peut finir, et qui dit ce qu'elle demande.
+
+**Changement :** `quests.longTripMinutes`, récolte 10 et chasse 8. Avant, seuls les lieux et les proies de la
+bande la plus éloignée comptaient.
+
+**Mesure, grand pilleur, 23 mondes** (graines 1 à 23, monde 1000 + 7 × graine), avant puis après :
+
+| Quête finie             | Sortie des eaux (médiane) | Puissance (médiane)  | Place à la sortie   |
+| ----------------------- | ------------------------- | -------------------- | ------------------- |
+| 14 / 260 puis 226 / 261 | jour 24 puis 24           | 258 962 puis 257 605 | 1re dans 21 puis 23 |
+
+Avant, les deux autres mondes donnaient les places 5 et 17.
+
+**Dans le monde 27**, celui de `human.test.ts`, mesuré à part : place 5 puis 11, sortie au jour 26 puis 26.
+
+**Pas mesuré** : le défi de chasse, que les robots ne gagnent jamais (0 sur 86 avant et après) ; de vrais joueurs.
+Le présent et celui qui ne pille jamais n'ont été joués que dans trois et deux mondes.
