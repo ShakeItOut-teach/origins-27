@@ -33,10 +33,12 @@ export function raidTime(raid: Raid): number {
   return raid.versus === undefined ? 0 : Number.POSITIVE_INFINITY;
 }
 
+function metPlayer({ battle, spy }: Report): boolean {
+  return battle === undefined ? spy?.total !== undefined : !isFoeSimulated(battle);
+}
+
 export function playerLeft(state: PlayerState, report: Report): boolean {
-  const { battle, who } = report;
-  const metPlayer = battle !== undefined && !isFoeSimulated(battle);
-  return metPlayer && isSpecimen(rivalName(state, who, foeTime(report)));
+  return metPlayer(report) && isSpecimen(rivalName(state, report.who, foeTime(report)));
 }
 
 function foeNamed(lang: Lang, state: PlayerState, report: Report, place: NamePlace): string {

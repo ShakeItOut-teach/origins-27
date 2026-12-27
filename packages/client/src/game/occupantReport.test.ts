@@ -115,6 +115,14 @@ describe("un combat daté de son retour, après l'arrivée d'un joueur", () => {
     expect(foeReports(both, robot)).toEqual([robot]);
   });
 
+  it("un espionnage réussi chez un joueur parti ne nomme pas le robot", () => {
+    const spied = (spy: Report["spy"]): string =>
+      reportTitle("fr", alone, report("spy", ARRIVED + 1, { won: true, ...(spy && { spy }) }));
+    expect(spied({ level: 1, total: 9 })).toBe("Espionnage chez un rival");
+    expect(spied({ level: 5, defense: 9 })).toBe(`Espionnage chez ${ORGANISM}`);
+    expect(spied(undefined)).toBe(`Espionnage chez ${ORGANISM}`);
+  });
+
   it("un combat contre le joueur garde son nom et son camp", () => {
     const defended = report("defense", ARRIVED + 1, { battle: battle(20, "defender") });
     for (const fight of [human, defended]) {

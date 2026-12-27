@@ -3,7 +3,7 @@ export const frStories = {
   "story.troops": "{troop}\u00A0: {n}",
   "story.and": "{a} et {b}",
   "story.comma": "{a}, {b}",
-  "reports.spy.won": "Espionnage de {name}",
+  "reports.spy.won": "Espionnage chez {name}",
   "reports.spy.lost": "Sonde perdue chez {name}",
   "story.spy.level": "Rapport de niveau {n}.",
   "story.spy.defense": "Sa défense\u00A0: {n}.",
