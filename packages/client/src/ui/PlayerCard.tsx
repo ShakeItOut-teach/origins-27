@@ -28,7 +28,7 @@ function Told({ lang, facts }: { readonly lang: Lang; readonly facts: PlayerFact
   );
 }
 
-export function PlayerSpecies({ species }: Pick<PlayerFacts, "species">) {
+export function PlayerSpecies({ species = null }: Partial<Pick<PlayerFacts, "species">>) {
   const [wasNamed] = useState(species !== null);
   if (species === null && !wasNamed) return null;
   return (

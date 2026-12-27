@@ -58,7 +58,7 @@ export function PlayerSheet({ state, lang, slot, toldName, friend, onClose }: Pr
     <PageFrame.Provider value={false}>
       <SheetFrame
         title={name}
-        under={<PlayerSpecies species={facts.species ?? null} />}
+        under={<PlayerSpecies species={facts.species} />}
         testId="player-sheet"
         closeLabel={translate(lang, "action.close")}
         onClose={onClose}
