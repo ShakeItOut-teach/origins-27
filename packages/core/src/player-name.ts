@@ -7,6 +7,9 @@ export type NameProblem = "characters" | "short" | "long" | "letters" | "reserve
 const APOSTROPHES = /['‘’ʼ´`′]/gu;
 const HYPHENS = /[‐‑‒–—−]/gu;
 const SEPARATORS = /[\s’-]+/gu;
+const WORD_GAPS = /[\s’'-]+/u;
+const CASE_GAP = /(\p{Ll})(?=\p{Lu})/gu;
+const WORD_EDGES = /^[x\d]+|[x\d]+$/giu;
 
 const LETTERS: Readonly<Record<string, string>> = {
   æ: "ae",
@@ -52,18 +55,47 @@ export function nameForm(name: string): string {
   return Array.from(plain, (sign) => LOOKALIKES[sign] ?? sign).join("");
 }
 
+export const nameWords = (name: string): readonly string[] =>
+  name.replace(CASE_GAP, "$1 ").split(WORD_GAPS);
+
+export const bareWord = (word: string): string => word.replace(WORD_EDGES, "");
+
 const isLetter = (sign: string): boolean => /^[a-z]+$/.test(plainLetters(sign));
 const isPlainSign = (sign: string): boolean => /^[0-9 ’-]$/.test(sign);
 
+const stretched = (words: readonly string[]): string =>
+  words
+    .map((word) =>
+      nameForm(word).replace(/(.)\1*/gu, (run, sign: string) => `${sign}{${String(run.length)},}`),
+    )
+    .join("|");
+
+const TEAM = RESERVED_NAMES.inside.map(nameForm);
+const TEAM_INSIDE = new RegExp(stretched(RESERVED_NAMES.inside), "u");
+const TEAM_WHOLE = new RegExp(`^(?:${stretched(RESERVED_NAMES.whole)})$`, "u");
+const HARMLESS = new RegExp(stretched(RESERVED_NAMES.harmless), "gu");
+
+function teamAcross(words: readonly string[]): boolean {
+  return words.some((word, at) => {
+    const bare = bareWord(word);
+    const onward = nameForm(words.slice(at).join(""));
+    const upTo = nameForm([...words.slice(0, at), bare].join(""));
+    return TEAM.some(
+      (team) =>
+        (team.length > nameForm(word).length && onward.startsWith(team)) ||
+        (team.length > nameForm(bare).length && upTo.endsWith(team)),
+    );
+  });
+}
+
 function reserved(name: string): boolean {
-  const harmless = RESERVED_NAMES.harmless.reduce(
-    (form, word) => form.replaceAll(nameForm(word), " "),
-    nameForm(name),
-  );
-  const words = name.split(SEPARATORS).map(nameForm);
+  const words = nameWords(name);
   return (
-    RESERVED_NAMES.inside.some((word) => harmless.includes(nameForm(word))) ||
-    RESERVED_NAMES.whole.some((word) => words.includes(nameForm(word)))
+    [...name.split(WORD_GAPS), ...words].some((word) =>
+      TEAM_INSIDE.test(nameForm(word).replace(HARMLESS, " ")),
+    ) ||
+    words.some((word) => [word, bareWord(word)].some((one) => TEAM_WHOLE.test(nameForm(one)))) ||
+    teamAcross(words)
   );
 }
 

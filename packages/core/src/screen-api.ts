@@ -39,4 +39,11 @@ export { forceAgainst, higherRivals, isPlayerId, rivalFace } from "./rivals";
 export { marginSpan } from "./span";
 export { humanSeen, nextSpyAt } from "./spy";
 export { shownHue } from "./vitrine";
-export { nameForm, nameProblem, tidyName, type NameProblem } from "./player-name";
+export {
+  bareWord,
+  nameForm,
+  nameProblem,
+  nameWords,
+  tidyName,
+  type NameProblem,
+} from "./player-name";
