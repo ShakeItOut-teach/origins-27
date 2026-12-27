@@ -17,17 +17,19 @@ quand seul un joueur neuf ouvrait un lien.
 ## Décision
 
 1. **Au plus un champ de plus sur qui invite.** `slot`, de 0 à 509 : sa place, s'il a une partie cette saison dans l'océan de qui regarde.
+   `slot: null` : on ne sait pas, la lecture a échoué. C'est le `null` de l'ADR 0225 (point 10), jamais « il n'y a rien ».
    `otherOcean: true` : il a une partie cette saison, dans un autre océan. `elsewhere` et `ailleurs` nomment déjà une arrivée dont l'ami est absent de la saison
    (`FRIEND_ARRIVALS`, `naissance`) : ici, l'ami y joue.
 2. **Aucun des deux dans tous les autres cas** : qui regarde n'a pas de partie, ou n'a pas atteint le palier de l'élément `friends` ; qui invite n'a pas de
-   partie cette saison, même si une place lui reste ; c'est son propre lien ; l'information n'a pas pu être lue. L'écran ne sait pas lequel, et ne dit rien.
+   partie cette saison, même si une place lui reste ; c'est son propre lien. L'écran ne sait pas lequel, et ne dit rien. Une panne, elle, se voit et se réessaie (F-04, F-05) : `slot: null`
+   le permet.
 3. **Liste fermée** (B-18). Ni le numéro de l'océan, ni la zone, ni un identifiant. La base ne rend pas l'océan ; le serveur ne recopie que ces deux champs.
    Un joueur du même océan voit déjà la place de chacun dans le classement et sur la carte. `otherOcean` apprend une chose neuve : cette personne
    joue cette saison. Il faut son lien pour la lire, et c'est elle qui le donne.
 4. **`{ regarder }` reste ouvert à tous**, et l'arrivée d'un joueur neuf ne change pas (ADR 0215). L'essai « jamais sa place ni son océan » vaut toujours pour
    qui n'a pas de partie. Pour qui joue, il devient « ni l'océan, ni la zone », puisque la place est ce que l'écran doit ouvrir.
 5. **Une fonction de plus, `situer_hote_ami`**, au lieu de changer `regarder_code_ami`. Le serveur en ligne pendant la mise à jour ne voit rien changer, et la
-   panne de l'une n'éteint pas l'autre : le visage part seul, et une ligne va au journal. La base ne juge aucun palier (ADR 0199, point 2) : le serveur ne
+   panne de l'une n'éteint pas l'autre : le visage part avec `slot: null`, et une ligne va au journal. La base ne juge aucun palier (ADR 0199, point 2) : le serveur ne
    l'appelle qu'au palier atteint, celui de la partie avancée à son heure.
 6. **Un site d'avant ignore ces champs. Un serveur d'avant ne les rend pas**, et l'écran ne dit rien.
 
@@ -41,8 +43,8 @@ trois clés. Un code inconnu ne lit rien de plus. Un joueur neuf, qui regarde un
 ## Vérification
 
 - `packages/server/src/friendsPage.test.ts` : la première et la dernière place, un autre océan, rien ; sans partie et au palier d'avant, la base n'est pas interrogée ; la carte ouverte n'ajoute pas la zone ;
-  réponse illisible, base en panne, partie illisible : le visage reste et le journal le dit.
-- `packages/data/src/friends-page.test.ts` : les deux champs lus, et un champ illisible laissé de côté sans perdre le visage.
+  réponse illisible, base en panne, partie illisible : le visage reste, `slot` vaut `null` et le journal le dit.
+- `packages/data/src/friends-page.test.ts` : les deux champs lus, `slot: null` gardé et distinct d'un champ absent, et un champ illisible laissé de côté sans perdre le visage.
 - `supabase/tests/acces.sql` : même océan, autre océan dans les deux sens, son propre code, code inconnu, place sans partie, sans place, autre saison pour l'un, pour l'autre, et pour la partie seule ;
   les droits. Onze fautes mises exprès dans la fonction font chacune échouer un essai.
 - Sur le poste qui l'a écrit, le SQL a tourné dans PGlite 0.6.3, un PostgreSQL 19. La CI le joue sur PostgreSQL 17. Aucun essai à deux sessions : la fonction
@@ -50,4 +52,4 @@ trois clés. Un code inconnu ne lit rien de plus. Un joueur neuf, qui regarde un
 
 ## Ce qui reste
 
-- **`amis-deja-la`** ouvre la fiche, ou dit la phrase.
+- **`amis-deja-la`** ouvre la fiche, dit la phrase, ou dit la panne et réessaie.

@@ -16,7 +16,8 @@ export interface FriendSpot {
   readonly zone?: number;
 }
 
-export interface HostSpot extends Pick<FriendSpot, "slot"> {
+export interface HostSpot {
+  readonly slot?: number | null;
   readonly otherOcean?: true;
 }
 

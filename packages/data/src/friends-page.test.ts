@@ -67,6 +67,8 @@ describe("la page des amis, lue par l'appareil", () => {
     const read = (where: object): unknown =>
       FriendHostReadSchema.parse({ host: { ...host, ...where } }).host;
     expect(read({ slot: 0 })).toEqual({ ...host, slot: 0 });
+    expect(read({ slot: null })).toStrictEqual({ ...host, slot: null });
+    expect(read({})).toStrictEqual(host);
     expect(read({ otherOcean: true })).toEqual({ ...host, otherOcean: true });
     expect(read({ slot: "7", otherOcean: false, zone: 2 })).toEqual(host);
   });

@@ -186,7 +186,7 @@ async function lookAtHost(
   if (!isRecord(found)) throw unreadable("regarder_code_ami");
   const where = await placeHost(deps, seasonId, playerId, code).catch((error: unknown) => {
     deps.log(error);
-    return {};
+    return { slot: null };
   });
   return { ...faceOf(found), ...where };
 }

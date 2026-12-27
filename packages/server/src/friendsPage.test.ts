@@ -78,6 +78,7 @@ function opened(found: unknown = page(), state?: PlayerState) {
 }
 
 const HOST = { name: "Vorticella", portrait: PORTRAIT, hue: 210 };
+const UNPLACED = { ...HOST, slot: null };
 
 function visiting(state: PlayerState, where: unknown) {
   const t = started(state);
@@ -433,18 +434,18 @@ describe("/amis { regarder } : qui invite", () => {
   });
 
   it.each([["ici"], [{}], [{ place: -1 }], [{ place: "7" }], [{ autre_ocean: 1 }]])(
-    "sa place illisible %j : son visage reste, le journal le dit",
+    "sa place illisible %j : son visage reste, sa place inconnue, le journal le dit",
     async (found) => {
       const t = visiting(saved(FRIENDS_TIER), found);
-      expect(await t.post("amis", { regarder: "ABC234" })).toEqual(done({ host: HOST }));
+      expect(await t.post("amis", { regarder: "ABC234" })).toEqual(done({ host: UNPLACED }));
       expect(t.logs).toHaveLength(1);
     },
   );
 
-  it("sa place en panne, ou la partie de qui regarde illisible : son visage reste", async () => {
+  it("sa place en panne, ou la partie de qui regarde illisible : sa place inconnue", async () => {
     const down = visiting(saved(FRIENDS_TIER), null);
     down.db.fail("situer_hote_ami", { message: "panne" });
-    expect(await down.post("amis", { regarder: "ABC234" })).toEqual(done({ host: HOST }));
+    expect(await down.post("amis", { regarder: "ABC234" })).toEqual(done({ host: UNPLACED }));
     expect(down.logs).toEqual([{ message: "panne" }]);
 
     const torn = visiting(saved(FRIENDS_TIER), { place: 7 });
@@ -452,7 +453,7 @@ describe("/amis { regarder } : qui invite", () => {
       etat: { version: 9999 },
       version: 1,
     });
-    expect(await torn.post("amis", { regarder: "ABC234" })).toEqual(done({ host: HOST }));
+    expect(await torn.post("amis", { regarder: "ABC234" })).toEqual(done({ host: UNPLACED }));
     expect(torn.logs).toHaveLength(1);
   });
 

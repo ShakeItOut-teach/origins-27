@@ -54,7 +54,7 @@ export const FriendsPageReadSchema = z.object({
 export type FriendsPageRead = z.infer<typeof FriendsPageReadSchema>;
 
 const HostSchema = z.extend(FaceSchema, {
-  slot: z.catch(z.optional(CountSchema), undefined),
+  slot: z.catch(z.optional(z.nullable(CountSchema)), undefined),
   otherOcean: z.catch(z.optional(z.literal(true)), undefined),
 });
 export const FriendHostReadSchema = z.object({ host: z.nullable(HostSchema) });
