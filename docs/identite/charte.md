@@ -352,8 +352,9 @@ code neuf. Seule la question 5 reste ouverte : un son pour un ordre refusé (G-2
   groupe choisi (« Aucune cellule »), sur toute la largeur (choix de Claude, à confirmer, ADR 0220) ; de même
   sous « Accepter » et « Refuser » (choix de Claude, à confirmer, ADR 0226). — _Gardien._
 - **G-14 — Toujours un verbe sur un bouton de texte**, qui dit ce qui va se passer (« Naître »,
-  « Ouvrir le coffre »). Jamais « OK », « Valider », « Cliquez ici ». Deux exceptions (propriétaire) :
-  « C'est parti » (« Let's go ») à l'arrivée (`arrival.descend`, ADR 0159) ; « Tout », « 1/3 » et « Juste
+  « Ouvrir le coffre »). Jamais « OK », « Valider », « Cliquez ici ». Trois exceptions (propriétaire) :
+  « C'est parti » (« Let's go ») à l'arrivée (`arrival.descend`, ADR 0159) ; « Non merci » à l'accueil du
+  guide (ADR 0235) ; « Tout », « 1/3 » et « Juste
   assez », qui choisissent un groupe sans l'envoyer (ADR 0174). — _Machine, en partie ; Gardien._
 
 ### Fonctionnement et clics
@@ -379,8 +380,8 @@ code neuf. Seule la question 5 reste ouverte : un son pour un ordre refusé (G-2
   - l'ouverture des capsules prend tout l'écran : la toucher fait avancer, la croix et Échap la ferment
     (propriétaire, ADR 0166) ;
   - un coffre seul, une fois posé, se ferme aussi d'un toucher ; toucher à côté d'un bilan de coffres,
-    capsules ou ressources, ne le ferme pas ; le toucher sur un coffre seul et le « Continuer » du bilan
-    des héros attendent 1,1 s (`--dur-read`), le temps de lire (choix de Claude, ADR 0185).
+    capsules ou ressources, ne le ferme pas ;
+  - l'accueil du guide se ferme par ses deux réponses et par Échap (choix de Claude, ADR 0235).
 
   — _Machine, à construire ; Gardien._
 
@@ -462,7 +463,8 @@ code neuf. Seule la question 5 reste ouverte : un son pour un ordre refusé (G-2
 
 ### Écriture
 
-- **G-31 — Toujours vouvoyer le joueur.** Jamais « tu », « ton », « ta », « tes ». — _Machine, en
+- **G-31 — Toujours vouvoyer le joueur.** Jamais « tu », « ton », « ta », « tes ». Seule
+  exception : « Je te suis », que le joueur répond au guide (propriétaire, ADR 0235). — _Machine, en
   partie ; Gardien._
 - **G-32 — Jamais de point d'exclamation, jamais les coulisses.** La voix décrit ce que le joueur voit et
   ce qu'il peut faire. Elle n'énonce ni une règle de conception (« aucun hasard »), ni une promesse ou une
@@ -498,8 +500,8 @@ code neuf. Seule la question 5 reste ouverte : un son pour un ordre refusé (G-2
   | une adresse           | courriel                                                              | courriel        | e-mail, mail                        |
 
   Les noms des organites passent toujours par `{o:…}` (Centrale / Mitochondrie, Réserve / Vacuole…).
-  Trois exceptions : l'accroche de l'arrivée (`arrival.pitchStrongest`) et les textes du film (`film.*`)
-  gardent « joueurs » et « armée » (ADR 0159, 0184) ; la fiche du Noyau (`organelle.nucleus.role`),
+  Des exceptions : l'accroche de l'arrivée (`arrival.pitchStrongest`) et les textes du film (`film.*`)
+  gardent « joueurs » et « armée » (ADR 0159, 0184), l'accueil du guide « armée » (ADR 0235) ; la fiche du Noyau (`organelle.nucleus.role`),
   « bâtiments » en français (ADR 0176) ; celle d'un robot (`organism.robot`), « joueur » (ADR 0232). — _Machine, en partie._
 
 - **G-35 — Toujours la ponctuation française** : guillemets « » avec espaces insécables, tiret —,
@@ -567,7 +569,7 @@ code neuf. Seule la question 5 reste ouverte : un son pour un ordre refusé (G-2
   `charte-mouvement-son.md`). Jamais une durée écrite en chiffres. — _Machine, à construire._
 - **G-51 — Ce qui bouge** : la vie (la cellule respire, les cils ondulent, le cytoplasme tourne, les
   organites flottent sur la lame, les cellules filles nagent, au Centrosome comme sur la carte), les
-  retours (un bouton, un gain, un niveau, un coffre), un seul appel à la fois (le cadre du tuto). **Ce qui
+  retours (un bouton, un gain, un niveau, un coffre), un seul appel à la fois (le cadre du tuto et son guide). **Ce qui
   ne bouge jamais** : un texte qu'on lit, un chiffre (sauf un sursaut quand il change), un bouton au
   repos, la barre des onglets, l'écran entier. — _Gardien._
 - **G-52 — Jamais de rebond, de clignotement, de zoom (rien ne grossit), de flash, de tremblement
@@ -582,13 +584,11 @@ code neuf. Seule la question 5 reste ouverte : un son pour un ordre refusé (G-2
   à la fois hors de la planche ; une vue cachée arrête sa boucle (F-16). Les exceptions :
   - sur la carte, les troupes en route sont peintes sur une seule toile, gravées d'avance, sans flou :
     douze cellules au plus par sortie, trente-six pour trois sorties (propriétaire, ADR 0181,
-    décision 10), chacune avec, tant qu'elle avance, un sillage de trois petites bulles au plus (précision
-    de Claude : la question posée ne parlait que des cellules) ;
+    décision 10), chacune avec, tant qu'elle avance, un sillage de trois petites bulles au plus ;
   - le halo du chapeau du coffre champignon (G-30), un lavis flou qui respire dans sa scène d'ouverture
     (propriétaire, ADR 0152, décision 11) ;
   - à l'ouverture d'un coffre, les essences, leurs gains, le voile de la goutte et la jauge, jusqu'à
-    quinze choses pour dix essences (ADR 0166 ; le propriétaire a vu les dix au repos, pas leur
-    mouvement).
+    quinze choses pour dix essences (ADR 0166).
 
   — _Machine, à construire ; Gardien._
 

@@ -2,6 +2,8 @@
 import type { UpdateTextKey } from "../fr/updates";
 
 export const enUpdates = {
+  "update.brightGuide":
+    "In the tutorials, the little cell showing you where to tap is bigger and brighter. It no longer hides what it points at.",
   "update.specimens":
     "The cells of the game are now called “Specimen”, followed by a number. Behind every other name there is a real person: the “human” label is no longer needed, so it is gone.",
   "update.quickFinish": "Your boosters finish a worksite or an evolution at once: tap “Finish”.",

@@ -36,6 +36,15 @@ tranche.
   | Un tour complet                  | 16 s      | `--dur-spin`         | les cellules de la Sphère tournent sur elles-mêmes, sans à-coup                                                                                 |
   | Un onglet nouveau s'annonce      | 6 s       | `--dur-story`        | l'annonce reste le temps d'être lue, puis s'en va d'elle-même (ADR 0147) ; le nom du jeton date des récits en images, retirés par l'ADR 0168    |
 
+  Un coffre seul se ferme d'un toucher, et le bilan des héros par « Continuer », après `--dur-read`
+  seulement : le temps de lire (choix de Claude, ADR 0185). Les dix essences d'un coffre (G-54) : le
+  propriétaire les a vues au repos, pas en mouvement (ADR 0166). Le sillage de trois bulles des troupes en
+  route (G-54) est une précision de Claude : la question posée ne parlait que des cellules (ADR 0181).
+
+  Le guide d'un tuto (ADR 0235) avance et recule de 9 points vers ce qu'il montre, au rythme du cadre
+  (`--dur-tuto-breath`), sans grossir ; celui de la fenêtre d'accueil se balance de 7. « Réduire les
+  animations » les arrête. Avec deux nages, dix choses bougent, sous les douze permises (`tutoMoving`).
+
   Sur la carte, les mêmes durées mais plus d'ampleur, pour se lire sur une cellule de 29 px qui se tourne
   (lecture de Claude, ADR 0181, décision 2) : 12,6° de chaque côté pour des cils, 20,6° pour une patte,
   9,2° de chaque côté pour un balancement, une onde de 3,2 points pour un flagelle ou une queue.

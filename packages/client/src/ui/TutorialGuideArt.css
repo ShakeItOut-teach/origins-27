@@ -51,7 +51,7 @@
 }
 
 .send-spy[data-tuto-ring] {
-  --tuto-guide-left: calc(100% - 12px);
+  --tuto-guide-left: calc(100% - 10px);
 }
 
 .map-dock [data-tuto-ring] {
@@ -60,16 +60,21 @@
 
 .tree-detail-act [data-tuto-ring],
 .gene-take [data-tuto-ring],
+.hero-actions [data-tuto-ring],
 .send-spy + .send-side [data-tuto-ring] {
-  --tuto-guide-left: calc(100% - 54px);
+  --tuto-guide-left: calc(100% - 50px);
 
   padding-inline: var(--space-3) 54px;
 }
 
+.send-spy[data-tuto-ring] + .send-side .button {
+  padding-inline: 44px var(--space-3);
+}
+
 .page-tabs.is-in-sheet [data-tuto-ring] {
-  --tuto-guide-turn: -55deg;
-  --tuto-guide-top: calc(50% - 26px);
-  --tuto-guide-left: calc(100% - 34px);
+  --tuto-guide-turn: -110deg;
+  --tuto-guide-top: -42px;
+  --tuto-guide-left: calc(50% - 12px);
 }
 
 .cut-action[data-tuto-ring] {

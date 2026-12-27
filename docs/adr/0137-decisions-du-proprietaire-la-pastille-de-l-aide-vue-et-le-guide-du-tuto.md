@@ -5,6 +5,10 @@ Date : 2026-12-19 · État : acceptée (demande du propriétaire du 19/12/2026) 
 Change en partie l'ADR 0092 (réponse 2 et point 3 de la décision : la petite main) et le compte de la bouée
 (ADR 0068, ADR 0089).
 
+Changé en partie par l'ADR 0235 (27/12/2026) : le guide est plus grand et coloré, il avance vers
+l'élément au lieu de rester immobile, et sa place dépend de ce qu'il montre. La nage et la pastille
+de l'aide ne changent pas.
+
 ## Contexte
 
 La bouée, en haut à droite, ouvre l'aide. Elle porte une pastille garance : le nombre de tutos

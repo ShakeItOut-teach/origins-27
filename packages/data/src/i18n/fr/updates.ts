@@ -1,5 +1,7 @@
 /** Textes français : les notes de mise à jour (ADR 0100, point 8). */
 export const frUpdates = {
+  "update.brightGuide":
+    "Dans les tutos, la petite cellule qui vous montre où toucher est plus grande et colorée. Elle ne cache plus ce qu’elle montre.",
   "update.specimens":
     "Les cellules du jeu s’appellent maintenant «\u00A0Spécimen\u00A0», suivi d’un numéro. Derrière tout autre nom, il y a une vraie personne\u00A0: l’étiquette «\u00A0humain\u00A0» n’est plus utile, elle disparaît.",
   "update.quickFinish":
