@@ -20,7 +20,7 @@ export const PLAYER_NAME: PlayerNameRules = PlayerNameRulesSchema.parse({
   maxLength: 16,
   minLetters: 2,
   changeDays: 7,
-  keepDays: 7,
+  keepDays: 14,
   formerShown: 2,
   formerDays: 30,
   visitorDays: 60,

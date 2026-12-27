@@ -10,19 +10,25 @@ import {
 } from "./index";
 
 describe("le nom choisi : réglages et demande", () => {
-  it("de 3 à 16 caractères, un changement par semaine, l'ancien nom gardé sept jours", () => {
+  it("de 3 à 16 caractères, un changement par semaine, l'ancien nom gardé quatorze jours", () => {
     expect(PLAYER_NAME).toMatchObject({
       minLength: 3,
       maxLength: 16,
       minLetters: 2,
       changeDays: 7,
-      keepDays: 7,
+      keepDays: 14,
       formerShown: 2,
       formerDays: 30,
       visitorDays: 60,
     });
     expect(PlayerNameRulesSchema.safeParse({ ...PLAYER_NAME, changeDays: 0 }).success).toBe(false);
     expect(PlayerNameRulesSchema.safeParse({ ...PLAYER_NAME, autre: 1 }).success).toBe(false);
+  });
+
+  it("l'ancien nom reste à son porteur au-delà du prochain changement : il peut le reprendre", () => {
+    const { changeDays, keepDays, formerShown } = PLAYER_NAME;
+    expect(keepDays).toBeGreaterThan(changeDays);
+    expect(keepDays).toBeLessThanOrEqual(changeDays * formerShown);
   });
 
   it("l'ancien nom est oublié après sa réserve, jamais avant", () => {
