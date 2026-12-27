@@ -27,6 +27,7 @@ import { FriendQr } from "./FriendQr";
 import { FriendShare } from "./FriendShare";
 import { FriendsTab } from "./FriendsTab";
 import { LegendButton } from "./IconLegend";
+import { ReportName } from "./ReportName";
 import { propsOf, walk } from "./heldHooks.fixture";
 import { PlayerCard } from "./PlayerCard";
 
@@ -573,6 +574,16 @@ describe("les vues de l'onglet", () => {
     crowd([]);
     expect(html(card.tree())).toContain(`>${NAMED.species}</h3>`);
     expect(html(card.tree())).not.toContain("Vilain");
+  });
+
+  it("la question « Ne plus être amis » cache le signalement sans l'oublier", async () => {
+    const { card } = await named();
+    const away = () => propsOf(card.tree(), ReportName)?.isAway;
+    expect(away()).toBe(false);
+    propsOf(card.tree(), EndFriendship)?.onAsk?.(true);
+    expect(away()).toBe(true);
+    propsOf(card.tree(), EndFriendship)?.onAsk?.(false);
+    expect(away()).toBe(false);
   });
 
   it("ni ami ni nouvelle : la ligne « Vos amis » n'existe pas", async () => {

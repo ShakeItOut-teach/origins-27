@@ -172,8 +172,8 @@ function FriendView(
             onEnding={setAsked}
           />
         )}
-        {!asked && slot !== undefined && (
-          <ReportName key={slot} {...{ lang, slot }} state={store.getState()} />
+        {slot !== undefined && (
+          <ReportName key={slot} {...{ lang, slot }} state={store.getState()} isAway={asked} />
         )}
       </PlayerCard>
     </>
