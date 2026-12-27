@@ -244,14 +244,6 @@ export { crisisFamily, crisisKind, crisisOf, crisisPercent, crisisRate } from ".
 export { birthUpkeep, energyIn, isFull, netRate, nextEnergyIn } from "./reserves";
 export type { BirthUpkeep } from "./reserves";
 export type { Crisis, CrisisPhase } from "./crisis";
-export {
-  PASSAGE_CODE_LENGTH,
-  codeDigits,
-  codeShown,
-  codeSpelled,
-  isPassageCode,
-  passageCodeFrom,
-} from "./passageCode";
 export { shownName, speciesOf, type Species } from "./species";
 export { museumPlate, seasonOver } from "./museum";
 export { seasonRankKey, seasonResult } from "./season-result";

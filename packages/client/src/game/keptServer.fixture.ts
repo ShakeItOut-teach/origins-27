@@ -126,34 +126,14 @@ function holdDesk() {
   };
 }
 
-export function keptServer() {
-  const players = new Map<string, Player>();
+function authDesk(
+  desk: Pick<ReturnType<typeof tokenDesk>, "issue" | "rotate"> & {
+    readonly players: Map<string, Player>;
+    readonly add: (id: string) => Player;
+  },
+) {
+  const { players, issue, rotate, add } = desk;
   const flows = new Map<string, { readonly challenge: string; readonly player: string }>();
-  const calls: { readonly path: string; readonly body: unknown; readonly player: string }[] = [];
-  const watchers: ((path: string) => number | "lost" | null)[] = [];
-  const cuts = new Map<string, number | "lost">();
-  const more = new Map<string, (asked: Asked) => Answer | Promise<Answer>>();
-  const settings = { saysKept: true, resume: null as number | null };
-  const { tokens, accesses, reused, issue, rotate } = tokenDesk(players);
-  const { hold, heldBack } = holdDesk();
-  let games = 1000;
-
-  const add = (id: string, more: Partial<Player> = {}): Player => {
-    const player = { id, email: null, harvests: 0, game: null, ...more };
-    players.set(id, player);
-    return player;
-  };
-
-  const resume = (from: string | undefined, to: Player): Answer => {
-    const previous = from === undefined ? undefined : players.get(from);
-    if (settings.resume !== null) return [settings.resume, { error: "ancien" }];
-    if (previous === undefined) return [400, { error: "ancien" }];
-    const said = (moved: boolean): Answer => {
-      const kept = !moved && previous.id !== to.id && previous.harvests > 0;
-      return [200, settings.saysKept ? { moved, kept } : { moved }];
-    };
-    return said(movesGame(previous, to));
-  };
 
   const auth = async (path: string, body: Record<string, unknown>): Promise<Answer> => {
     if (path === "/auth/v1/signup") return session(issue(add(`neuf-${String(players.size)}`).id));
@@ -174,6 +154,38 @@ export function keptServer() {
     if (owner === undefined) return [422, { error_code: "otp_disabled" }];
     flows.set("CODE", { challenge: String(body.code_challenge), player: owner.id });
     return [200, {}];
+  };
+
+  return { auth, mail };
+}
+
+export function keptServer() {
+  const players = new Map<string, Player>();
+  const calls: { readonly path: string; readonly body: unknown; readonly player: string }[] = [];
+  const watchers: ((path: string) => number | "lost" | null)[] = [];
+  const cuts = new Map<string, number | "lost">();
+  const more = new Map<string, (asked: Asked) => Answer | Promise<Answer>>();
+  const settings = { saysKept: true, resume: null as number | null };
+  const { tokens, accesses, reused, issue, rotate } = tokenDesk(players);
+  const { hold, heldBack } = holdDesk();
+  let games = 1000;
+
+  const add = (id: string, more: Partial<Player> = {}): Player => {
+    const player = { id, email: null, harvests: 0, game: null, ...more };
+    players.set(id, player);
+    return player;
+  };
+  const { auth, mail } = authDesk({ players, issue, rotate, add });
+
+  const resume = (from: string | undefined, to: Player): Answer => {
+    const previous = from === undefined ? undefined : players.get(from);
+    if (settings.resume !== null) return [settings.resume, { error: "ancien" }];
+    if (previous === undefined) return [400, { error: "ancien" }];
+    const said = (moved: boolean): Answer => {
+      const kept = !moved && previous.id !== to.id && previous.harvests > 0;
+      return [200, settings.saysKept ? { moved, kept } : { moved }];
+    };
+    return said(movesGame(previous, to));
   };
 
   const answer = async (

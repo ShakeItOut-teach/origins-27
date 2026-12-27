@@ -65,11 +65,11 @@ async function seal(row: Row, text: string): Promise<string> {
 const hash = (secret: unknown): Promise<string> => printOf(crypto, String(secret));
 const say = (status: string, more = {}): Answer => [200, { status, ...more }];
 
-export function passageServer() {
-  const server = keptServer();
-  const rows: Row[] = [];
-  const time = { now: START };
-  const erased: string[] = [];
+interface Time {
+  now: number;
+}
+
+function asking(rows: Row[], time: Time) {
   let count = 0;
   const alive = (row: Row): boolean => row.until > time.now;
   const cardOf = ({ id, game }: Player) => ({ name: id, level: game ?? 1, since: START });
@@ -122,12 +122,14 @@ export function passageServer() {
     return say("done");
   };
 
-  server.more.set("passage", ({ player, body }) => {
-    if ("ouvrir" in body) return open(player, body);
-    if ("attendre" in body) return wait(player, body);
-    return "reprendre" in body ? back(body) : finish(body);
-  });
-  server.more.set("passage-code", async ({ player, body, access }) => {
+  return { open, wait, back, finish };
+}
+
+type Asker = Parameters<ReturnType<typeof keptServer>["more"]["set"]>[1];
+
+function giving(rows: readonly Row[], time: Time): Asker {
+  const alive = (row: Row): boolean => row.until > time.now;
+  return async ({ player, body, access }) => {
     const row = rows.filter((one) => one.code === (body.voir ?? body.donner)).at(-1);
     if ("voir" in body) {
       if (row === undefined) return say("wrong");
@@ -142,7 +144,34 @@ export function passageServer() {
     const until = time.now + LIFE;
     Object.assign(row, { de: player, receipt: body.recu, state: "ready", sealed, until });
     return say("ready", { left: LIFE });
+  };
+}
+
+function breaker({ watchers }: Pick<ReturnType<typeof keptServer>, "watchers">) {
+  return (path: string, nth: number, cut: 500 | "lost") => {
+    let seen = 0;
+    watchers.push((called) => {
+      const last = called.slice(called.lastIndexOf("/") + 1);
+      if (last !== path && !(path === "grant_type" && called.includes(path))) return null;
+      seen += 1;
+      return seen === nth ? cut : null;
+    });
+    return () => seen >= nth;
+  };
+}
+
+export function passageServer() {
+  const server = keptServer();
+  const rows: Row[] = [];
+  const time = { now: START };
+  const erased: string[] = [];
+  const { open, wait, back, finish } = asking(rows, time);
+  server.more.set("passage", ({ player, body }) => {
+    if ("ouvrir" in body) return open(player, body);
+    if ("attendre" in body) return wait(player, body);
+    return "reprendre" in body ? back(body) : finish(body);
   });
+  server.more.set("passage-code", giving(rows, time));
   server.more.set("supprimer", ({ player }) => {
     server.players.delete(player.id);
     erased.push(player.id);
@@ -152,17 +181,7 @@ export function passageServer() {
     if (access === undefined) server.accesses.clear();
     else server.accesses.delete(access);
   };
-  const breakOnce = (path: string, nth: number, cut: 500 | "lost") => {
-    let seen = 0;
-    server.watchers.push((called) => {
-      const last = called.slice(called.lastIndexOf("/") + 1);
-      if (last !== path && !(path === "grant_type" && called.includes(path))) return null;
-      seen += 1;
-      return seen === nth ? cut : null;
-    });
-    return () => seen >= nth;
-  };
-  return { ...server, rows, time, erased, expire, breakOnce };
+  return { ...server, rows, time, erased, expire, breakOnce: breaker(server) };
 }
 
 export type PassageServer = ReturnType<typeof passageServer>;

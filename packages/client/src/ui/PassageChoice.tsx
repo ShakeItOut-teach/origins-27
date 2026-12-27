@@ -8,6 +8,7 @@ import type { PassageSide, PassageWords } from "../game/passageText";
 import { localeOf, translate } from "../game/text";
 import { LineIcon } from "./LineIcon";
 import { PassageFrame } from "./PassageFrame";
+import "../theme/buttons.css";
 
 const sideOf = ({ side }: PassageWords, which: PassageKeep): PassageSide =>
   which === "here" ? side : otherSide(side);

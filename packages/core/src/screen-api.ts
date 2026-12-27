@@ -41,3 +41,11 @@ export { isSpecimen, specimenAt } from "./specimen";
 export type { OrganismName } from "./specimen";
 export { humanSeen, nextSpyAt } from "./spy";
 export { shownHue } from "./vitrine";
+export {
+  PASSAGE_CODE_LENGTH,
+  codeDigits,
+  codeShown,
+  codeSpelled,
+  isPassageCode,
+  passageCodeFrom,
+} from "./passageCode";
