@@ -101,6 +101,7 @@ begin
   insert into public.codes_ami (joueur, code) values (a, 'ABC234');
   insert into public.invitations (invite, inviteur, saison, naissance) values (b, a, s, 'ocean');
   insert into public.amities (petit, grand) values (a, b);
+  insert into public.demandes_ami (de, vers, saison) values (a, b, s);
 end;
 $$;
 
@@ -137,8 +138,8 @@ from (values
   ('usage_ordres', 'garde'), ('usage_refus', 'garde'), ('usage_gestes', 'garde'),
   ('stats_notifications', 'garde'), ('stats_demenagements', 'garde'),
   ('appels_pousser', 'garde'), ('codes_ami', 'garde'), ('invitations', 'garde'),
-  ('amities', 'garde'), ('nouvelles_ami', 'garde'), ('comptes_ayant_joue', 'garde'),
-  ('passage_visiteurs', 'garde')
+  ('amities', 'garde'), ('nouvelles_ami', 'garde'), ('demandes_ami', 'garde'),
+  ('comptes_ayant_joue', 'garde'), ('passage_visiteurs', 'garde')
 ) as t(nom, sort);
 
 do $$
