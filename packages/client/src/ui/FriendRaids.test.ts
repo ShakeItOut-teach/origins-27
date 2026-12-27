@@ -7,6 +7,7 @@ import { createElement } from "react";
 import type { ComponentProps, FunctionComponent, ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { organismName } from "../game/organismName";
 import { Raiding } from "../game/raiding";
 import { countGesturesOn, pendingGestures } from "../game/gestures";
 import { againChoice } from "../game/journal";
@@ -460,20 +461,22 @@ describe("la fenêtre attend son tour (G-18), et chaque sortie prévient le serv
         createElement(PlayerSheetNow, { ...opened(friend).props, state: known }),
       );
     const alone = { ...state, tier: 12 };
-    expect(rivalName(alone, "o:7")).not.toBe("");
+    expect(rivalName(alone, "o:7")).toEqual({ specimen: 8 });
     for (const [friend, name] of [
       [ala, "Ala"],
       [{ ...ala, name: null }, "Un ami"],
     ] as const) {
       const html = drawn(friend, alone);
       expect(html).toContain(`>${name}</h2>`);
-      expect(html).not.toMatch(/player-(human|zone|banner|map)|role="img"/);
-      expect(html).not.toContain(rivalName(alone, "o:7"));
+      expect(html).not.toMatch(/player-(robot|zone|banner|map)|role="img"/);
+      expect(html).not.toContain(organismName("fr", rivalName(alone, "o:7")));
     }
     const { state: crowded, rival } = withHuman(allied(), neighbour(allied()));
     const seen = { ...ala, slot: Number(rival.id.slice(2)) };
-    expect(drawn(seen, crowded)).toContain(`>${rivalName(crowded, rival.id)}</h2>`);
-    expect(drawn(seen, crowded)).toContain('data-testid="player-human"');
+    expect(drawn(seen, crowded)).toContain(
+      `>${organismName("fr", rivalName(crowded, rival.id))}</h2>`,
+    );
+    expect(drawn(seen, crowded)).not.toContain("player-robot");
   });
 
   it("si elle n'a pas pu venir, la fermer ne dit rien au serveur (F-05)", () => {

@@ -211,8 +211,8 @@ autre océan » :
   joueur le sien.
 - **Deux sortes de données.** Les amis durent plus qu'une saison (« 21 oui ils restent amis ») : leurs tables sont par compte, hors de la partie.
   La photo repart à zéro à chaque saison : elle vit **dans la partie**, comme le pigment.
-- **Une fiche de joueur** (son contenu est `client/src/ui/PlayerCard.tsx`, ADR 0193) : portrait, nom, « Humain », zone, bannière, « Voir sur
-  la carte », sans bouton d'attaque. `PlayerSheet.tsx` le montre dans une fenêtre, depuis le classement et la fenêtre de l'ami pillé ; l'onglet Amis le montre
+- **Une fiche de joueur** (son contenu est `client/src/ui/PlayerCard.tsx`, ADR 0193) : portrait, nom, zone, bannière, « Voir sur
+  la carte », sans bouton d'attaque ; pour un robot, « Cellule du jeu, pas un joueur » (ADR 0232). `PlayerSheet.tsx` le montre dans une fenêtre, depuis le classement et la fenêtre de l'ami pillé ; l'onglet Amis le montre
   dans sa propre page (ADR 0216). L'océan garde sa fiche d'envoi, avec le portrait en plus. Pour qui regarde, la zone et
   « Voir sur la carte » n'existent qu'une fois l'océan ouvert (`worldMap`, palier 6), la bannière une fois les alliances
   ouvertes (`alliances`, palier 9) ; avant, la fiche montre le portrait, le nom et ce qui touche à l'amitié (F-03).

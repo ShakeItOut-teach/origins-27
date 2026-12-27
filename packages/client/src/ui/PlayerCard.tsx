@@ -1,3 +1,4 @@
+import { isSpecimen } from "@o27/core";
 import { zoneNameKey } from "@o27/data";
 import { useState } from "react";
 import type { ReactNode } from "react";
@@ -9,13 +10,14 @@ import { PlayerFace } from "./PlayerFace";
 import "./PlayerCard.css";
 
 function Told({ lang, facts }: { readonly lang: Lang; readonly facts: PlayerFacts }) {
-  const { human, place, banner } = facts;
-  if (!human && place === null && banner === null) return null;
+  const { name, place, banner } = facts;
+  const isRobot = isSpecimen(name);
+  if (!isRobot && place === null && banner === null) return null;
   return (
     <p className="player-told">
-      {human && (
-        <span className="human-tag" data-testid="player-human">
-          {translate(lang, "label.human")}
+      {isRobot && (
+        <span className="player-robot" data-testid="player-robot">
+          {translate(lang, "organism.robot")}
         </span>
       )}
       {place !== null && (

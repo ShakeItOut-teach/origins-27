@@ -5,6 +5,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { outOfReach } from "../game/blocked";
 import { allied, neighbour, withHuman } from "../game/neighbours.fixture";
+import { organismName } from "../game/organismName";
 import { duel } from "../game/sorties.fixture";
 import { translate } from "../game/text";
 import { SheetLead } from "../game/sheetLead";
@@ -54,6 +55,18 @@ describe("les rivaux montrés par les tutos", () => {
     expect(MARK_SELECTORS.rival).toMatch(/^button\.rival/);
   });
 
+  it("chaque voisin porte son nom, un robot son numéro, sans étiquette", () => {
+    const { state } = besideYoung();
+    const draw = (lang: "fr" | "en"): string =>
+      renderToStaticMarkup(createElement(RivalsView, { state, lang, onOrder: () => false }));
+    for (const rival of nearRivals(state)) {
+      for (const lang of ["fr", "en"] as const)
+        expect(draw(lang)).toContain(`>${organismName(lang, rival.name)}</span></span>`);
+    }
+    expect(draw("fr")).toMatch(/Spécimen\u00A0\d/);
+    expect(draw("en")).toMatch(/Specimen\u00A0\d/);
+  });
+
   // 10/12/2026 : « Même problème si le joueur n'est pas attaquable car trop jeune. »
   it("une espèce humaine trop jeune est marquée elle aussi, comme tout rival hors d'atteinte", () => {
     const { state, young } = besideYoung();
@@ -83,6 +96,26 @@ describe("un rival sur ses gardes", () => {
     const row = html.slice(html.indexOf(`data-testid="rival-${rival.id}"`)).split("</button>")[0];
     expect(row).toContain("1 h 59");
   });
+
+  it("une phrase porte sa marque, une durée seule non : elle seule prend sa propre ligne", () => {
+    const state = allied();
+    const [wary, seen, calm] = nearRivals(state).filter((one) => !isAlly(state, one));
+    if (wary === undefined || seen === undefined || calm === undefined) throw new Error("voisins");
+    const watched = {
+      ...state,
+      placeReadyAt: { [wary.id]: state.now + 119 * 60_000 },
+      spiedUntil: { [seen.id]: state.now + 119 * 60_000 },
+    };
+    const html = renderToStaticMarkup(
+      createElement(RivalsView, { state: watched, lang: "fr", onOrder: () => false }),
+    );
+    const marked = (id: string): boolean =>
+      html
+        .slice(html.indexOf(`data-testid="rival-${id}"`))
+        .split("</button>")[0]
+        ?.includes('class="rival-state is-phrase"') ?? false;
+    expect([marked(wary.id), marked(seen.id), marked(calm.id)]).toEqual([true, true, false]);
+  });
 });
 
 describe("la fiche d'un rival passe par le dialogue commun (F-12, G-17)", () => {
@@ -101,7 +134,9 @@ describe("la fiche d'un rival passe par le dialogue commun (F-12, G-17)", () => 
     );
     const labelled = /role="dialog"[^>]*aria-labelledby="([^"]+)"/.exec(html)?.[1];
     expect(labelled).toBeDefined();
-    expect(html).toMatch(new RegExp(`<h2 id="${labelled ?? "-"}">[^]*?${rival.name}[^]*?</h2>`));
+    expect(html).toMatch(
+      new RegExp(`<h2 id="${labelled ?? "-"}">[^]*?${organismName("fr", rival.name)}[^]*?</h2>`),
+    );
     expect(html).toContain('data-testid="glyph-close"');
     expect(html).toContain('data-testid="dialog-backdrop"');
     expect(html).not.toContain("×");

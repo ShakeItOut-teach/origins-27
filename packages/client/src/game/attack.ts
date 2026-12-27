@@ -3,9 +3,10 @@
  * temps qui reste, et qui attaque. Le moteur fixe l'attaquant dès l'annonce (ADR 0105).
  */
 import { playerCell } from "@o27/core";
-import type { PlayerState } from "@o27/core";
+import type { OrganismName, PlayerState } from "@o27/core";
 import { noteGesture } from "./gestures";
 import { requestMapCenter } from "./mapFocus";
+import { organismName } from "./organismName";
 import { formatDuration, translate } from "./text";
 import type { Lang } from "./text";
 import { isVisible } from "./unlock";
@@ -31,7 +32,7 @@ export function attackFacts(
   at: number,
   now: number,
   lang: Lang,
-  who: string | null,
+  who: OrganismName | null,
 ): readonly AttackFact[] {
   const arrival = {
     label: translate(lang, "attack.arrival"),
@@ -39,7 +40,10 @@ export function attackFacts(
     number: true,
   };
   if (who === null || who === "") return [arrival];
-  return [{ label: translate(lang, "attack.who"), value: who, number: false }, arrival];
+  return [
+    { label: translate(lang, "attack.who"), value: organismName(lang, who), number: false },
+    arrival,
+  ];
 }
 
 /**

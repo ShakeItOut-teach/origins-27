@@ -1,0 +1,10 @@
+@media (max-width: 480px) {
+  .gazette-top li {
+    flex-wrap: wrap;
+    gap: 0;
+  }
+
+  .gazette-top li span {
+    flex-basis: 100%;
+  }
+}

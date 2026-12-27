@@ -1,4 +1,4 @@
-import { attackEndsShield, attacksToday, isAlly, raidOffer, sortieAt } from "@o27/core";
+import { attackEndsShield, attacksToday, isAlly, isSpecimen, raidOffer, sortieAt } from "@o27/core";
 import type { PlayerState, Rival, Sortie } from "@o27/core";
 import { contenders } from "@o27/core/hero-page";
 import { BALANCE } from "@o27/data";
@@ -12,6 +12,7 @@ import { sendLegend } from "../game/forecastLegend";
 import { joinLegend, stripLegend } from "../game/heroStrip";
 import { noteGesture } from "../game/gestures";
 import { keepKeyboard } from "../game/keyboardRoom";
+import { organismName } from "../game/organismName";
 import { weakenedKey } from "../game/rivalGuard";
 import {
   countsDouble,
@@ -79,6 +80,7 @@ export function RivalSheet({ state, rival, lang, onClose, onOrder }: Props) {
       title={<RivalTitle {...known} />}
       facts={
         <>
+          <RobotTag {...known} />
           {!choosing && !rival.human && (
             <SendFact
               lang={lang}
@@ -91,7 +93,7 @@ export function RivalSheet({ state, rival, lang, onClose, onOrder }: Props) {
             <TripFacts {...{ state, lang }} durationMs={offer.durationMs} energy={offer.energy} />
           )}
           {spying.more && <ProbesLeft {...{ lang, spying }} />}
-          <RivalTag {...known} />
+          <AllyTag {...known} />
         </>
       }
       entries={() => {
@@ -189,25 +191,28 @@ function RivalTitle({ state, lang, rival }: Known) {
         <small className="banner-tag">{bannerTag(lang, rival.banner)} </small>
       )}
       <RelationMark relation={relationOf(state, rival.id)} lang={lang} />
-      {rival.name}
+      {organismName(lang, rival.name)}
     </>
   );
 }
 
-function RivalTag({ state, lang, rival }: Known) {
+function RobotTag({ lang, rival }: Known) {
   return (
-    <>
-      {isAlly(state, rival) && (
-        <span className="badge" data-testid="rival-ally">
-          {translate(lang, "label.ally")}
-        </span>
-      )}
-      {rival.human && (
-        <span className="human-tag" data-testid="rival-human">
-          {translate(lang, "label.human")}
-        </span>
-      )}
-    </>
+    isSpecimen(rival.name) && (
+      <span className="send-note" data-testid="rival-robot">
+        {translate(lang, "organism.robot")}
+      </span>
+    )
+  );
+}
+
+function AllyTag({ state, lang, rival }: Known) {
+  return (
+    isAlly(state, rival) && (
+      <span className="badge" data-testid="rival-ally">
+        {translate(lang, "label.ally")}
+      </span>
+    )
   );
 }
 

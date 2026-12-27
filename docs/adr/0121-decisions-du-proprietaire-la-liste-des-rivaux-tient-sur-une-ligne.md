@@ -2,6 +2,8 @@
 
 Date : 2026-12-16 · État : acceptée (demande du propriétaire du 15/12/2026, en commentaire sur une
 photo de la page des rivaux au téléphone).
+Changée en partie par l'ADR 0232 (27/12/2026) : jusqu'à 400 px le nom est à 19 px ; sous 375 px, plus de points de
+conduite, la garde sur la ligne de la durée, et une phrase (« Sur ses gardes encore… ») sur sa propre ligne.
 
 ## Contexte
 

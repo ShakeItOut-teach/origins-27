@@ -85,10 +85,20 @@ describe("la fiche d'un joueur (ADR 0193)", () => {
   });
 
   it("aux paliers 4, 6 et 9, elle ne montre que ce qui est ouvert (F-03)", () => {
-    expect(shown(sheet(at(4, card)))).toEqual(["sheet", "face", "human"]);
-    expect(shown(sheet(at(6, card)))).toEqual(["sheet", "face", "human", "zone", "map"]);
-    expect(shown(sheet(at(9, card)))).toEqual(["sheet", "face", "human", "zone", "banner", "map"]);
+    expect(shown(sheet(at(4, card)))).toEqual(["sheet", "face"]);
+    expect(shown(sheet(at(6, card)))).toEqual(["sheet", "face", "zone", "map"]);
+    expect(shown(sheet(at(9, card)))).toEqual(["sheet", "face", "zone", "banner", "map"]);
     expect(sheet(at(4, card))).not.toMatch(/Abysses|Kraken/);
+  });
+
+  it("un robot s'appelle par son numéro, et sa fiche le dit en toutes lettres", () => {
+    const html = sheet(at(6));
+    expect(html).toMatch(/<h2[^>]*>Spécimen\u00A013<\/h2>/);
+    expect(html).toContain('data-testid="player-robot">Cellule du jeu, pas un joueur</span>');
+    expect(shown(html)).toEqual(["sheet", "face", "robot", "zone", "map"]);
+    const english = sheet(at(4), 12, "en");
+    expect(english).toMatch(/<h2[^>]*>Specimen\u00A013<\/h2>/);
+    expect(english).toContain("A cell of the game, not a player");
   });
 
   it("la bannière s'écrit sans marque d'allié ou d'ennemi", () => {

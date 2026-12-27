@@ -88,7 +88,7 @@ describe("un adversaire dont la vitrine a disparu", () => {
       "Attaque réussie contre un rival",
     );
     expect(reportTitle("fr", sea, report("escort", false, "o:503"))).toBe(
-      "Un rival a été pillé malgré vos renforts",
+      "Un allié a été pillé malgré vos renforts",
     );
   });
 

@@ -51,7 +51,7 @@ describe("le rapport d'espionnage (ADR 0146)", () => {
   };
 
   it("son titre nomme l'espionné ; déjoué, la sonde perdue", () => {
-    expect(reportTitle("fr", state(), seen)).toMatch(/^Espionnage de .+$/);
+    expect(reportTitle("fr", state(), seen)).toMatch(/^Espionnage chez .+$/);
     expect(reportTitle("fr", state(), { ...seen, won: false })).toMatch(/^Sonde perdue chez .+$/);
     expect(foeOf(seen)).toBe("o:12");
   });

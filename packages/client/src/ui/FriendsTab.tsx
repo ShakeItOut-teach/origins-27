@@ -14,6 +14,7 @@ import { useUnnamed } from "../game/nameVeil";
 import { SOMEONE, friendsText } from "../game/friendsText";
 import { noteGesture } from "../game/gestures";
 import { requestMapFocus } from "../game/mapFocus";
+import { organismName } from "../game/organismName";
 import { ownLook } from "../game/playerLook";
 import type { GameStore } from "../game/store";
 import { waitingLabel } from "../game/tabs";
@@ -136,7 +137,7 @@ function FriendView(
     onSeen: store.friendRequestSeen,
   });
   const facts = friendFacts(store.getState(), friend);
-  const name = facts.name ?? translate(lang, SOMEONE);
+  const name = organismName(lang, facts.name ?? translate(lang, SOMEONE));
   const { place } = facts;
   const { slot } = friend;
   const onMap =

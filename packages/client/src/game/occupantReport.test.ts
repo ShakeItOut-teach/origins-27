@@ -1,4 +1,4 @@
-import { createPlayer, rivalName, totalPower, withCrowd } from "@o27/core";
+import { createPlayer, totalPower, withCrowd } from "@o27/core";
 import type { Battle, PlayerState, Report } from "@o27/core";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import { FoeBar, JournalSheet } from "../ui/JournalSheet";
 import { StoryNext } from "../ui/StoryNext";
 import { battleFoe } from "./battleFoe";
+import { battleFacing } from "./battleReport";
 import { humanCard } from "./human.fixture";
 import { foeReports } from "./journal";
 import { nameOf, reportTitle } from "./reportText";
@@ -14,7 +15,7 @@ import { RIVALS, at, troopPlayer } from "./sorties.fixture";
 
 const ARRIVED = 5_000;
 const alone = createPlayer(7, 0, 9_000, { worldSeed: 27, slot: 4 });
-const ORGANISM = rivalName(alone, "o:12");
+const ORGANISM = "Spécimen\u00A013";
 const PLAYER = "Nova recens";
 
 const seen = (slot: number, since?: number): PlayerState =>
@@ -98,9 +99,38 @@ describe("un combat daté de son retour, après l'arrivée d'un joueur", () => {
       expect(battleFoe(state, fight).camp).toBe("pve");
       expect(next(state, fight)).toContain(`Ne voir que les rapports avec ${ORGANISM}`);
       expect(bar(fight)).toContain(ORGANISM);
-      expect(foeReports([human, fight], fight, ARRIVED)).toEqual([fight]);
-      expect(foeReports([human, fight], human, ARRIVED)).toEqual([human]);
+      expect(foeReports({ ...state, reports: [human, fight] }, fight)).toEqual([fight]);
+      expect(foeReports({ ...state, reports: [human, fight] }, human)).toEqual([human]);
     }
+  });
+
+  it("le joueur combattu parti, sa place rendue au robot : le rapport n'accuse pas le robot", () => {
+    for (const fight of [human, report("defense", ARRIVED, { battle: battle(20, "defender") })]) {
+      expect(nameOf("fr", alone, fight)).toBe("Un rival");
+      expect(reportTitle("fr", alone, fight)).not.toContain(ORGANISM);
+      expect(battleFoe(alone, fight)).toMatchObject({ camp: "pvp", hue: null });
+    }
+    const robot = report("raid", ARRIVED + 3, { battle: battle(null, "attacker") });
+    const both = { ...alone, reports: [robot, human] };
+    expect(foeReports(both, human)).toEqual([human]);
+    expect(foeReports(both, robot)).toEqual([robot]);
+  });
+
+  it("un espionnage réussi chez un joueur parti ne nomme pas le robot", () => {
+    const spied = (spy: Report["spy"]): string =>
+      reportTitle("fr", alone, report("spy", ARRIVED + 1, { won: true, ...(spy && { spy }) }));
+    expect(spied({ level: 1, total: 9 })).toBe("Espionnage chez un rival");
+    expect(spied({ level: 5, defense: 9 })).toBe(`Espionnage chez ${ORGANISM}`);
+    expect(spied(undefined)).toBe(`Espionnage chez ${ORGANISM}`);
+  });
+
+  it("un allié secouru puis parti se dit « Un allié », pas « Un rival »", () => {
+    const helped = { ...report("escort", ARRIVED, { won: true }), battle: battle(20, "defender") };
+    expect(reportTitle("fr", alone, helped)).toBe("Vos renforts ont aidé un allié à tenir");
+    expect(reportTitle("en", alone, helped)).toBe("Your reinforcements helped an ally hold");
+    const names = battleFacing("fr", alone, helped).camps.map((camp) => camp.name);
+    expect(names).toEqual(["Un rival", "Un allié"]);
+    expect(battleFoe(alone, helped).camp).toBe("ally");
   });
 
   it("un combat contre le joueur garde son nom et son camp", () => {
@@ -133,6 +163,12 @@ describe("« Refaire », quand la place a changé de mains", () => {
     expect(html).not.toContain('data-testid="journal-again"');
   });
 
+  it("Refaire, sous un combat contre un joueur parti, n'attaque pas le robot", () => {
+    const html = next(ready, { ...raid });
+    expect(html).toContain("La cible n’est plus là.");
+    expect(html).not.toContain('data-testid="journal-again"');
+  });
+
   it("depuis son arrivée, ou sans date, le bouton reste", () => {
     for (const since of [raid.at, undefined]) {
       expect(next(held(since), { ...raid })).toContain('data-testid="journal-again"');
@@ -145,9 +181,10 @@ describe("les rapports d'un seul rival, quand la place a changé de mains", () =
   const after = report("raid", ARRIVED + 1);
 
   it("ne mélangent pas l'organisme et le joueur", () => {
-    expect(foeReports([after, before], before, ARRIVED)).toEqual([before]);
-    expect(foeReports([after, before], after, ARRIVED)).toEqual([after]);
-    expect(foeReports([after, before], after, 0)).toEqual([after, before]);
+    const reports = [after, before];
+    expect(foeReports({ ...seen(12, ARRIVED), reports }, before)).toEqual([before]);
+    expect(foeReports({ ...seen(12, ARRIVED), reports }, after)).toEqual([after]);
+    expect(foeReports({ ...seen(12), reports }, after)).toEqual([after, before]);
   });
 
   it("la ligne d'un espionnage et la barre du filtre nomment celui du rapport", () => {

@@ -1,5 +1,4 @@
 import { PLAYER_NAME, RESERVED_NAMES } from "@o27/data";
-import { organismNames } from "./rival-draws";
 import { speciesGenera } from "./species";
 
 type ShapeProblem = "characters" | "short" | "long" | "letters";
@@ -104,16 +103,50 @@ function reserved(name: string): boolean {
   );
 }
 
-let gameNames:
-  { readonly organisms: ReadonlySet<string>; readonly genera: readonly string[] } | undefined;
+const looseForm = (text: string): string =>
+  nameForm(text)
+    .replace(/[sk]/gu, "c")
+    .replace(/y/gu, "i")
+    .replace(/(.)\1+/gu, "$1");
+
+const robotForm = (text: string): string => looseForm(nameForm(text).replace(/r+n+/gu, "m"));
+
+const signBySign = (word: string): string =>
+  Array.from(word, (sign) => plainLetters(sign).slice(0, 1)).join("");
+
+const oneSlip = (word: string): string =>
+  Array.from(word, (sign, at) => {
+    const before = word.slice(0, at);
+    const after = word.slice(at + 1);
+    const swapped = after.slice(0, 1) + sign + after.slice(1);
+    return [`${before}.?${after}`, `${before}.${sign}${after}`, before + swapped].join("|");
+  }).join("|");
+
+let robots: { readonly near: RegExp; readonly split: RegExp } | undefined;
+
+function robotPatterns() {
+  const form = robotForm(RESERVED_NAMES.robot);
+  return { near: new RegExp(oneSlip(form), "u"), split: new RegExp(`^${form}c?$`, "u") };
+}
+
+function likeRobot(name: string): boolean {
+  robots ??= robotPatterns();
+  const { near, split } = robots;
+  const words = nameWords(name.replace(/\d+$/u, ""));
+  return words.some(
+    (word, from) =>
+      [word, signBySign(word)].some(
+        (one) => near.test(robotForm(one)) || near.test(looseForm(one)),
+      ) || words.some((_, to) => split.test(robotForm(words.slice(from, to + 1).join("")))),
+  );
+}
+
+let genera: readonly string[] | undefined;
 
 function ofTheGame(name: string): boolean {
-  gameNames ??= {
-    organisms: new Set(organismNames().map(nameForm)),
-    genera: speciesGenera().map(nameForm),
-  };
+  genera ??= speciesGenera().map(nameForm);
   const form = nameForm(name);
-  return gameNames.organisms.has(form) || gameNames.genera.some((genus) => form.startsWith(genus));
+  return likeRobot(name) || genera.some((genus) => form.startsWith(genus));
 }
 
 function shapeProblem(signs: readonly string[]): ShapeProblem | null {

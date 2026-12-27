@@ -15,7 +15,7 @@ export interface Seat extends Spot {
   readonly far: number;
 }
 
-const RINGS = [45, 71, 97] as const;
+const RINGS = [45, 71, 97, 123] as const;
 const TURN = 0.1;
 const TURNS = Math.floor(Math.PI / TURN);
 const GAPS = [34, 28] as const;

@@ -7,6 +7,7 @@ import { FOSSIL_AGES, GENE_FAMILIES, SEASON_DAYS } from "@o27/data";
 import type { TextKey } from "@o27/data";
 import { bannerLabel } from "./banner";
 import { landWordKey } from "./eventNames";
+import { organismName } from "./organismName";
 import { fillText, formatOrdinal, translate } from "./text";
 import type { Lang } from "./text";
 
@@ -28,7 +29,7 @@ export function newsText(lang: Lang, news: GazetteNews, land: boolean): string {
     case "leader":
       return news.me
         ? translate(lang, "news.leaderMe")
-        : fillText(translate(lang, "news.leader"), { name: news.name });
+        : fillText(translate(lang, "news.leader"), { name: organismName(lang, news.name) });
     case "allianceLeads":
       return fillText(translate(lang, "news.allianceLeads"), {
         name: bannerLabel(lang, news.banner),
@@ -49,7 +50,7 @@ export function familiesText(lang: Lang, shares: NonNullable<Gazette["families"]
 }
 
 export function rowName(lang: Lang, row: RankRow): string {
-  return row.me ? translate(lang, "gazette.you") : row.name;
+  return row.me ? translate(lang, "gazette.you") : organismName(lang, row.name);
 }
 
 /** Au-delà, le texte copié pour Discord compte les APEX suivants sans les nommer. */

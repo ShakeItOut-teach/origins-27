@@ -84,7 +84,8 @@ export const enAlliance = {
   "action.join": "Join",
   "label.yours": "Yours",
   "label.ally": "Ally",
-  "label.human": "human",
+  "organism.name": "Specimen\u00A0{n}",
+  "organism.robot": "A cell of the game, not a player",
   "bench.title": "Your bench",
   "bench.alone": "No other human species under your banner yet.",
   "bench.text":

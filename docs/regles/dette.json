@@ -161,7 +161,7 @@
       "packages/client/src/game/crash.ts": 14,
       "packages/client/src/game/cutIcons.ts": 12,
       "packages/client/src/game/cutTargets.test.ts": 3,
-      "packages/client/src/game/cutTargets.ts": 13,
+      "packages/client/src/game/cutTargets.ts": 12,
       "packages/client/src/game/cutText.ts": 17,
       "packages/client/src/game/dialogFocus.test.ts": 9,
       "packages/client/src/game/dialogFocus.ts": 24,
@@ -366,7 +366,7 @@
       "packages/client/src/game/tournament-army.test.ts": 2,
       "packages/client/src/game/tournament-army.ts": 1,
       "packages/client/src/game/tournament-text.test.ts": 2,
-      "packages/client/src/game/tournament-text.ts": 19,
+      "packages/client/src/game/tournament-text.ts": 18,
       "packages/client/src/game/tournament.fixture.ts": 10,
       "packages/client/src/game/tournament.test.ts": 3,
       "packages/client/src/game/tournament.ts": 27,
@@ -433,7 +433,7 @@
       "packages/client/src/sound/useSound.test.ts": 3,
       "packages/client/src/sound/useSound.ts": 25,
       "packages/client/src/sound/voices.ts": 20,
-      "packages/client/src/theme/app.css": 100,
+      "packages/client/src/theme/app.css": 99,
       "packages/client/src/theme/browserBar.test.ts": 7,
       "packages/client/src/theme/buttons.css": 5,
       "packages/client/src/theme/charte.test.ts": 7,
@@ -476,7 +476,7 @@
       "packages/client/src/ui/Arrival.tsx": 14,
       "packages/client/src/ui/ArrivalClock.test.ts": 1,
       "packages/client/src/ui/AttackBand.css": 11,
-      "packages/client/src/ui/AttackBand.tsx": 10,
+      "packages/client/src/ui/AttackBand.tsx": 9,
       "packages/client/src/ui/AutoHarvestButton.tsx": 6,
       "packages/client/src/ui/AutoHarvestNotice.css": 5,
       "packages/client/src/ui/AutoHarvestNotice.test.ts": 4,
@@ -887,7 +887,7 @@
       "packages/core/src/paths-combat.test.ts": 20,
       "packages/core/src/paths-loot.test.ts": 29,
       "packages/core/src/paths-sense.test.ts": 17,
-      "packages/core/src/paths.test.ts": 28,
+      "packages/core/src/paths.test.ts": 27,
       "packages/core/src/paths.ts": 78,
       "packages/core/src/pigment.test.ts": 1,
       "packages/core/src/player.ts": 26,
@@ -905,7 +905,7 @@
       "packages/core/src/reports.ts": 19,
       "packages/core/src/reserves.test.ts": 2,
       "packages/core/src/reserves.ts": 8,
-      "packages/core/src/rival-draws.ts": 11,
+      "packages/core/src/rival-draws.ts": 10,
       "packages/core/src/rivals.test.ts": 34,
       "packages/core/src/rivals.ts": 75,
       "packages/core/src/rng.ts": 8,
@@ -1241,7 +1241,7 @@
       "packages/client/src/theme/app.css": 2
     },
     "F-09/taille": {
-      "packages/client/src/theme/app.css": 1059
+      "packages/client/src/theme/app.css": 1046
     }
   },
   "controles_a_construire": [

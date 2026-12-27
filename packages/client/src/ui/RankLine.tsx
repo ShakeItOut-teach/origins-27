@@ -1,6 +1,7 @@
 import { bannerRelation } from "@o27/core";
 import type { PlayerState, RankRow } from "@o27/core";
 import { noteGesture } from "../game/gestures";
+import { organismName } from "../game/organismName";
 import { rowLook } from "../game/playerLook";
 import { formatCount, translate } from "../game/text";
 import type { Lang } from "../game/text";
@@ -24,12 +25,7 @@ function Cells({ state, lang, row }: Pick<Props, "state" | "lang" | "row">) {
       </span>
       <span className="rank-name">
         <RelationMark relation={bannerRelation(state, row.banner)} lang={lang} />
-        {row.me ? translate(lang, "label.you") : row.name}
-        {row.human && !row.me && (
-          <span className="human-tag" data-testid="human-tag">
-            {translate(lang, "label.human")}
-          </span>
-        )}
+        {row.me ? translate(lang, "label.you") : organismName(lang, row.name)}
       </span>
       <span className="rank-score">{formatCount(row.score, lang)}</span>
     </>

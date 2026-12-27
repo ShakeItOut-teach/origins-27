@@ -1,3 +1,4 @@
+import type { OrganismName } from "@o27/core";
 import type { TextKey } from "@o27/data";
 import { attackFacts, attackLeft } from "../game/attack";
 import type { Lang } from "../game/text";
@@ -46,8 +47,7 @@ export function AttackBand(props: {
 export function AttackSheet(props: {
   readonly at: number;
   readonly now: number;
-  /** Le nom du rival annoncé. */
-  readonly who: string | null;
+  readonly who: OrganismName | null;
   readonly lang: Lang;
   readonly t: Translate;
   readonly onClose: () => void;

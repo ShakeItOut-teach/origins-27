@@ -85,7 +85,8 @@ export const frAlliance = {
   "action.join": "Rejoindre",
   "label.yours": "La vôtre",
   "label.ally": "Allié",
-  "label.human": "humain",
+  "organism.name": "Spécimen\u00A0{n}",
+  "organism.robot": "Cellule du jeu, pas un joueur",
   "bench.title": "Votre banc",
   "bench.alone": "Aucune autre espèce humaine sous votre bannière pour l’instant.",
   "bench.text":

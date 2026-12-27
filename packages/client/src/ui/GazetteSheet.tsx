@@ -10,6 +10,7 @@ import { isVisible } from "../game/unlock";
 import type { Lang } from "../game/text";
 import { bannerLabel } from "../game/banner";
 import { ApexJournal, GazetteHeadline } from "./GazetteApexes";
+import "./GazetteSheet.css";
 import { HallOfFame } from "./HallOfFame";
 import { SheetFrame } from "./SheetFrame";
 

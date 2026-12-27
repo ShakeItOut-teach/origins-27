@@ -2,6 +2,8 @@
 
 Date : 2026-11-26 · État : acceptée
 
+Changée en partie par l'ADR 0232 (27/12/2026) : un organisme simulé s'appelle « Spécimen 214 », et l'étiquette « humain » disparaît.
+
 ## Contexte
 
 Le propriétaire a choisi le monde hybride (`docs/veille/2026-11-25-bilan-jeux-comparables.md`,
