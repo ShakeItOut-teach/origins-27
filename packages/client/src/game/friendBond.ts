@@ -41,7 +41,7 @@ export interface FriendChoice {
   readonly off: boolean;
 }
 
-const UNANSWERED = "friends.end.failed";
+export const UNANSWERED = "friends.end.failed";
 const ENDS: Readonly<Partial<Record<FriendWord, FriendsPageTextKey>>> = {
   friend: "friends.news.befriended",
   refused: "friends.refused",

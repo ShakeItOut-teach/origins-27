@@ -248,6 +248,7 @@ describe("demander (ADR 0226)", () => {
       expect(t.buttons()).toEqual(["éteint Demander en ami"]);
       expect(t.note()).toMatch(why);
       expect(t.html()).toMatch(/aria-describedby="([^"]+)"[^]*<p id="\1"/);
+      expect(t.html()).toContain('class="friend-action-note"');
     },
   );
 
@@ -297,6 +298,9 @@ describe("demander (ADR 0226)", () => {
     await t.answered();
     expect(t.buttons()).toEqual(["Demander en ami"]);
     expect(t.note()).toBe("Le serveur n’a pas répondu. Réessayez.");
+    expect(t.html()).toContain('class="friend-action-note is-failed"');
+    const failed = ".friend-action > .friend-action-note.is-failed";
+    expect(declared(css, failed, "color")).toBe("var(--coral)");
     t.press("friend-ask");
     expect(t.note()).toBe("");
   });
@@ -356,6 +360,13 @@ describe("ce que la fiche sait avant de demander", () => {
     const empty = (property: string) => declared(css, ".friend-action > p:empty", property);
     expect(empty("position")).toBe("absolute");
     expect([empty("display"), empty("visibility")]).toEqual([null, null]);
+  });
+
+  it("la taille de la note ne vise que l'enfant direct", () => {
+    const note = ".friend-action > .friend-action-note";
+    expect(declared(css, note, "font-size")).toBe("var(--font-size-2)");
+    const sized = css.split("}").filter((rule) => rule.includes("font-size:"));
+    expect(sized.map((rule) => rule.split("{")[0]?.trim())).toEqual([note]);
   });
 
   it("déjà amis : « Ne plus être amis », qui finit la bonne amitié et ferme la fiche", async () => {

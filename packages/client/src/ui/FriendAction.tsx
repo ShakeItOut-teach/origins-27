@@ -1,6 +1,7 @@
 import { FRIENDS } from "@o27/data";
 import type { FriendsPageTextKey } from "@o27/data/friends-page";
 import { useEffect, useId, useRef } from "react";
+import { UNANSWERED } from "../game/friendBond";
 import { friendsText } from "../game/friendsText";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
@@ -101,7 +102,12 @@ export function FriendAction(props: Props) {
           <Move {...button} move="refuse" isQuiet />
         </div>
       )}
-      <p id={noteId} role="status" data-testid="friend-action-note">
+      <p
+        id={noteId}
+        className={`friend-action-note${note === UNANSWERED ? " is-failed" : ""}`}
+        role="status"
+        data-testid="friend-action-note"
+      >
         {note !== null && told(note)}
       </p>
       <Voice>{act === null && text !== null && !link.hasMoved && told(text)}</Voice>

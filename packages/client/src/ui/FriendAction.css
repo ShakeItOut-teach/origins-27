@@ -24,8 +24,12 @@
   min-height: var(--touch);
 }
 
-.friend-action [role="status"]:not(.friend-action-said) {
+.friend-action > .friend-action-note {
   font-size: var(--font-size-2);
+}
+
+.friend-action > .friend-action-note.is-failed {
+  color: var(--coral);
 }
 
 .friend-answer {
