@@ -5,6 +5,7 @@ export const frProfileName = {
   "name.hint": "Tout le monde le verra. Un changement par semaine.",
   "name.choose": "Choisir ce nom",
   "name.choose.wait": "Choisir ce nom…",
+  "name.waiting": "Un instant…",
   "name.changed": "Nom changé",
   "name.unread": "Le serveur n’a pas répondu.",
   "name.short": "Il faut au moins {min} caractères.",

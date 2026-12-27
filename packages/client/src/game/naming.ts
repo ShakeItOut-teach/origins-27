@@ -10,21 +10,31 @@ import { fillText, formatTimer, translate } from "./text";
 import type { Lang } from "./text";
 
 const WEEK_MS = PLAYER_NAME.changeDays * 86_400_000;
+const FRESH_MS = 30_000;
 
 export type AskName = (request: NameRequest) => Promise<Response>;
 export type NameStore = Pick<GameStore, "renamed">;
 
 export type NameView =
+  | { readonly status: "none" }
   | { readonly status: "waiting" }
   | { readonly status: "failed" }
   | { readonly status: "known"; readonly nextAt: number | null };
 
 export type NameRefusal = Exclude<NameAnswer, "done" | "locked"> | "failed" | "tooMany";
 
+export interface NameSent {
+  readonly name: string;
+  readonly refusal: NameRefusal | null;
+}
+
 export interface NameBook {
   readonly read: () => NameView;
+  readonly sent: () => NameSent | null;
+  readonly forget: () => void;
   readonly subscribe: (listener: () => void) => () => void;
   readonly look: () => Promise<void>;
+  readonly visit: (now: number) => Promise<void>;
   readonly choose: (typed: string) => Promise<NameRefusal | null>;
 }
 
@@ -48,37 +58,63 @@ function refusalOf({ chosen }: NameRead): NameRefusal | null {
 export function createNameBook(ask: AskName, store: NameStore): NameBook {
   const listeners = new Set<() => void>();
   let view: NameView = { status: "waiting" };
+  let sent: NameSent | null = null;
+  let visitedAt = 0;
   let turn = 0;
+  const tell = (): void => {
+    for (const listener of listeners) listener();
+  };
   const show = (next: NameView): void => {
     view = next;
-    for (const listener of listeners) listener();
+    tell();
+  };
+  const post = (next: NameSent | null): void => {
+    sent = next;
+    tell();
   };
   const adopt = ({ name, nextAt }: NameRead): void => {
     store.renamed(name, nextAt === null ? null : nextAt - WEEK_MS);
     show({ status: "known", nextAt });
   };
+  const look = async (): Promise<void> => {
+    const mine = ++turn;
+    if (view.status === "failed") show({ status: "waiting" });
+    const read = await asked(ask, {});
+    if (mine !== turn) return;
+    if (read !== null && read !== "tooMany") adopt(read);
+    else if (view.status !== "known") show({ status: "failed" });
+  };
+  const send = async (name: string): Promise<NameRefusal | null> => {
+    turn += 1;
+    const reply = await asked(ask, { choisir: name });
+    if (reply === "tooMany") return reply;
+    const read = reply ?? (await asked(ask, {}));
+    if (read === null || read === "tooMany") return "failed";
+    turn += 1;
+    adopt(read);
+    if (read.name === name) return null;
+    return reply === null ? "failed" : refusalOf(reply);
+  };
   return {
     read: () => view,
+    sent: () => sent,
+    forget() {
+      if (sent !== null && sent.refusal !== null) post(null);
+    },
     subscribe: subscriber(listeners),
-    async look() {
-      const mine = ++turn;
-      if (view.status === "failed") show({ status: "waiting" });
-      const read = await asked(ask, {});
-      if (mine !== turn) return;
-      if (read !== null && read !== "tooMany") adopt(read);
-      else if (view.status !== "known") show({ status: "failed" });
+    look,
+    async visit(now) {
+      const age = now - visitedAt;
+      if (view.status === "known" && age >= 0 && age < FRESH_MS) return;
+      visitedAt = now;
+      await look();
     },
     async choose(typed) {
-      turn += 1;
       const name = tidyName(typed);
-      const reply = await asked(ask, { choisir: name });
-      if (reply === "tooMany") return reply;
-      const read = reply ?? (await asked(ask, {}));
-      if (read === null || read === "tooMany") return "failed";
-      turn += 1;
-      adopt(read);
-      if (read.name === name) return null;
-      return reply === null ? "failed" : refusalOf(reply);
+      post({ name, refusal: null });
+      const refusal = await send(name);
+      post(refusal === null ? null : { name, refusal });
+      return refusal;
     },
   };
 }
@@ -92,6 +128,7 @@ export function sharedNameBook(ask: AskName, store: NameStore): NameBook {
 }
 
 const UNFINISHED: readonly NameRefusal[] = ["short", "letters"];
+const NOT_THE_NAME: readonly NameRefusal[] = ["tooSoon", "sanctioned", "failed", "tooMany"];
 
 export function typedProblem(typed: string): NameShape["problem"] {
   const { length, problem } = nameShape(typed);
@@ -99,6 +136,8 @@ export function typedProblem(typed: string): NameShape["problem"] {
 }
 
 export const isUnfinished = (refusal: NameRefusal): boolean => UNFINISHED.includes(refusal);
+
+export const blamesName = (refusal: NameRefusal): boolean => !NOT_THE_NAME.includes(refusal);
 
 export const nameLength = (typed: string): number => nameShape(typed).length;
 

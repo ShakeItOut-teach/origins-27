@@ -2,7 +2,8 @@ import { nameShape, tidyName } from "@o27/core/player-name";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { noteGesture } from "./gestures";
 import { sharedNameBook } from "./naming";
-import type { AskName, NameRefusal, NameStore, NameView } from "./naming";
+import type { AskName, NameRefusal, NameSent, NameStore, NameView } from "./naming";
+import type { GameStore } from "./store";
 
 interface Writing {
   readonly from: string;
@@ -12,6 +13,7 @@ interface Writing {
 
 export interface Naming {
   readonly view: NameView;
+  readonly sent: NameSent | null;
   readonly writing: Writing | null;
   readonly isSending: boolean;
   readonly isChanged: boolean;
@@ -25,20 +27,28 @@ export interface Naming {
   readonly hush: () => void;
 }
 
-const NOTHING: NameView = { status: "waiting" };
+type NamingStore = NameStore & Pick<GameStore, "getState">;
+
+const NOTHING: NameView = { status: "none" };
 const never = () => () => undefined;
 const nothing = (): NameView => NOTHING;
+const unsent = () => null;
 
-function useNameBook(ask: AskName | null, store: NameStore, isOpen: boolean) {
+function useNameBook(ask: AskName | null, store: NamingStore, isOpen: boolean) {
   const book = ask === null ? null : sharedNameBook(ask, store);
   const view = useSyncExternalStore(
     book?.subscribe ?? never,
     book?.read ?? nothing,
     book?.read ?? nothing,
   );
+  const sent = useSyncExternalStore(
+    book?.subscribe ?? never,
+    book?.sent ?? unsent,
+    book?.sent ?? unsent,
+  );
   useEffect(() => {
     if (!isOpen || book === null) return;
-    void book.look();
+    void book.visit(store.getState().now);
     const again = (): void => {
       if (book.read().status === "failed") void book.look();
     };
@@ -46,26 +56,32 @@ function useNameBook(ask: AskName | null, store: NameStore, isOpen: boolean) {
     return () => {
       window.removeEventListener("online", again);
     };
-  }, [isOpen, book]);
-  return { book, view };
+  }, [isOpen, book, store]);
+  return { book, view, sent };
 }
 
 export function useNaming(asks: {
   readonly ask: AskName | null;
-  readonly store: NameStore;
+  readonly store: NamingStore;
   readonly isOpen: boolean;
   readonly isHidden: boolean;
 }): Naming | null {
   const { ask, store, isOpen, isHidden } = asks;
-  const { book, view } = useNameBook(ask, store, isOpen);
+  const { book, view, sent } = useNameBook(ask, store, isOpen);
   const [writing, setWriting] = useState<Writing | null>(null);
-  const [isSending, setSending] = useState(false);
+  const isSending = sent !== null && sent.refusal === null;
   const [isChanged, setChanged] = useState(false);
   const [isQuiet, setQuiet] = useState(false);
   const wantsFocus = useRef(false);
+  const isAway = useRef(false);
   useEffect(() => {
-    if (isHidden) setChanged(false);
-  }, [isHidden]);
+    isAway.current = isHidden || writing === null;
+  }, [isHidden, writing]);
+  useEffect(() => {
+    if (!isHidden) return;
+    setChanged(false);
+    book?.forget();
+  }, [isHidden, book]);
   if (!isOpen) return null;
   const refuse = (refusal: NameRefusal): void => {
     setWriting((was) => (was === null ? null : { ...was, refusal }));
@@ -73,9 +89,10 @@ export function useNaming(asks: {
   const leave = (): void => {
     wantsFocus.current = true;
     setWriting(null);
+    book?.forget();
   };
   return {
-    ...{ view, writing, isSending, isChanged, isQuiet, leave },
+    ...{ view, sent, writing, isSending, isChanged, isQuiet, leave },
     takeFocus() {
       const wanted = wantsFocus.current;
       wantsFocus.current = false;
@@ -83,6 +100,7 @@ export function useNaming(asks: {
     },
     write(from) {
       noteGesture("nameEdit");
+      book?.forget();
       setChanged(false);
       setWriting({ from, typed: from, refusal: null });
     },
@@ -100,23 +118,25 @@ export function useNaming(asks: {
         refuse(problem);
         return;
       }
-      setSending(true);
+      setWriting({ ...writing, refusal: null });
       void book.choose(writing.typed).then((refusal) => {
-        setSending(false);
         if (refusal !== null) {
           refuse(refusal);
           return;
         }
         setChanged(true);
         setQuiet(false);
-        leave();
+        wantsFocus.current = !isAway.current;
+        setWriting(null);
       });
     },
     retry() {
+      setQuiet(false);
       void book?.look();
     },
     hush() {
       setQuiet(true);
+      book?.forget();
     },
   };
 }

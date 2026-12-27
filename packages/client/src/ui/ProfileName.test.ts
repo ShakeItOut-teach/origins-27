@@ -7,11 +7,13 @@ import type { ComponentProps, ReactElement, ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { answersIn, mountLive } from "../game/liveHooks.fixture";
+import { networkLine } from "../game/network.fixture";
 import { named } from "../game/ownName";
 import { GlyphButton } from "./GlyphButton";
 import { propsOf, walk } from "./heldHooks.fixture";
 import { NameForm } from "./NameForm";
 import { NameHead } from "./NameHead";
+import { PortraitCase } from "./PortraitCase";
 import { PortraitCompose } from "./PortraitCompose";
 import { PortraitNote } from "./PortraitNote";
 import { ProfileTab } from "./ProfileTab";
@@ -31,7 +33,8 @@ const born = createPlayer(7, NOW, NOW, { worldSeed: 27, slot: 4 });
 const seen = withCrowd(born, { cards: [cardOf(born)] });
 const latin = speciesOf(seen).name;
 
-type Reply = object | number | "lost" | "never";
+type Said = object | number | "lost" | "never";
+type Reply = Said | Promise<Said>;
 type Field = ReactElement<ComponentProps<"input"> & ComponentProps<"button">>;
 
 async function profile(
@@ -40,14 +43,17 @@ async function profile(
 ) {
   let state: PlayerState = { ...named(seen, name), tier };
   const asks: NameRequest[] = [];
-  const playerName = (request: NameRequest): Promise<Response> => {
-    asks.push(request);
-    const reply = replies.shift() ?? "lost";
+  const answer = (reply: Reply): Promise<Response> => {
+    if (reply instanceof Promise) return reply.then(answer);
     if (reply === "never") return new Promise(() => undefined);
     if (reply === "lost") return Promise.reject(new Error("coupure"));
     if (typeof reply === "number")
       return Promise.resolve(new Response(JSON.stringify({}), { status: reply }));
     return Promise.resolve(Response.json({ status: "done", name, nextAt: null, ...reply }));
+  };
+  const playerName = (request: NameRequest): Promise<Response> => {
+    asks.push(request);
+    return answer(replies.shift() ?? "lost");
   };
   const props: ComponentProps<typeof ProfileTab> = {
     ...{ lang: "fr", hidden, community: isOnline ? { playerName } : null, onGo: () => undefined },
@@ -61,7 +67,8 @@ async function profile(
       },
     },
   };
-  const tab = mountLive(ProfileTab, props);
+  let live = mountLive(ProfileTab, props);
+  const tab = { tree: () => live.tree() };
   await answersIn();
   const formProps = () => propsOf(tab.tree(), NameForm);
   const formTree = () => {
@@ -115,8 +122,23 @@ async function profile(
       tab.tree();
       await answersIn();
     },
+    naming: () => propsOf(tab.tree(), PortraitCompose)?.naming,
+    reopen: () => {
+      live.unmount();
+      live = mountLive(ProfileTab, props);
+    },
     set: (more: Partial<typeof props>) => {
-      tab.set({ ...props, ...more });
+      live.set({ ...props, ...more });
+    },
+    figure: (isLocked: boolean) => {
+      const cases = walk(composed()).filter(({ type }) => type === PortraitCase) as ReactElement<
+        ComponentProps<typeof PortraitCase>
+      >[];
+      const one = cases.find(({ props: { choice } }) =>
+        isLocked ? choice.gap !== null : choice.chosen,
+      );
+      if (one === undefined) throw new Error("figure absente");
+      one.props.onPick();
     },
     name: () => shownName(state),
   };
@@ -162,15 +184,42 @@ describe("son nom, en haut du Profil", () => {
   });
 
   it("pendant la semaine, le crayon s'efface et le délai se dit en bas", async () => {
-    const { pencil, note, composed } = await profile([{ nextAt: NOW + 2.5 * DAY }], {
-      name: "Mirtal",
-    });
+    const { pencil, note } = await profile([{ nextAt: NOW + 2.5 * DAY }], { name: "Mirtal" });
     expect(pencil()).toBeNull();
     expect(note()).toContain("<strong>Votre nom</strong>");
     expect(note()).toContain("Prochain changement dans 3 j.");
-    propsOf(composed(), NameHead)?.naming.hush();
+  });
+
+  it("toucher une figure efface la ligne du délai", async () => {
+    const { figure, note } = await profile([{ nextAt: NOW + 2.5 * DAY }], { name: "Mirtal" });
+    figure(false);
     expect(note()).toContain("Votre cellule");
     expect(note()).not.toContain("Prochain changement");
+  });
+
+  it("l'attente de la lecture se dit, aussi après Réessayer", async () => {
+    const { note, composed } = await profile([500, "never"]);
+    propsOf(composed(), NameHead)?.naming.retry();
+    expect(note()).toContain("<strong>Votre nom</strong><span>Un instant…</span>");
+    expect((await profile(["never"])).note()).toContain("Un instant…");
+    expect((await profile([], { isOnline: false })).note()).not.toContain("Un instant…");
+  });
+
+  it("la lecture en panne reste dite après avoir touché une figure", async () => {
+    const { figure, note } = await profile([500]);
+    figure(false);
+    expect(note()).toContain("Le serveur n’a pas répondu.");
+    expect(note()).toContain('data-testid="name-retry"');
+  });
+
+  it("le réseau revenu, la lecture en panne se relance seule", async () => {
+    const network = networkLine();
+    const { asks, pencil } = await profile(["lost", {}]);
+    expect(pencil()).toBeNull();
+    network.back();
+    await answersIn();
+    expect(asks).toEqual([{}, {}]);
+    expect(pencil()).not.toBeNull();
   });
 
   it("la lecture en panne le dit, et Réessayer la relance", async () => {
@@ -184,6 +233,27 @@ describe("son nom, en haut du Profil", () => {
     expect(pencil()).not.toBeNull();
   });
 });
+
+async function sending() {
+  let release: (reply: Said) => void = () => undefined;
+  const game = await profile([
+    {},
+    new Promise<Said>((done) => {
+      release = done;
+    }),
+    {},
+  ]);
+  game.write();
+  game.type("Mirtal");
+  await game.send();
+  const answer = async (reply: Said): Promise<void> => {
+    game.tab.tree();
+    release(reply);
+    await answersIn();
+    game.tab.tree();
+  };
+  return { game, answer };
+}
 
 describe("écrire son nom", () => {
   it("le champ remplace l'onglet, vide au premier choix, et le geste est compté", async () => {
@@ -275,6 +345,25 @@ describe("écrire son nom", () => {
     expect(game.note()).toContain("<strong>Votre nom</strong>");
   });
 
+  it("une figure verrouillée touchée avant ne cache pas « Nom changé »", async () => {
+    const game = await profile([{}, { chosen: "done", name: "Mirtal", nextAt: NOW + 7 * DAY }]);
+    game.figure(true);
+    expect(game.note()).toContain("portrait-path");
+    game.write();
+    game.type("Mirtal");
+    await game.send();
+    expect(game.note()).toContain("<strong>Nom changé</strong>");
+    expect(game.note()).not.toContain("portrait-path");
+  });
+
+  it("une figure verrouillée touchée avant ne revient pas après Annuler", async () => {
+    const game = await profile();
+    game.figure(true);
+    game.write();
+    game.part("name-cancel").onClick?.({} as never);
+    expect(game.note()).not.toContain("portrait-path");
+  });
+
   it("réponse perdue après le changement : le nom est là, sans dire qu'il est pris", async () => {
     const game = await profile([{}, "lost", { name: "Mirtal", nextAt: NOW + 7 * DAY }]);
     game.write();
@@ -284,7 +373,84 @@ describe("écrire son nom", () => {
     expect(game.name()).toBe("Mirtal");
   });
 
-  it("pendant l'envoi : le bouton attend, un second appui ne renvoie rien, Annuler ne fait rien", async () => {
+  it("retour pendant l'envoi : l'attente puis le refus se disent en bas", async () => {
+    const { game, answer } = await sending();
+    game.formProps()?.naming.leave();
+    game.figure(false);
+    expect(game.note()).toContain("<strong>Votre nom</strong><span>Un instant…</span>");
+    game.figure(true);
+    await answer({ chosen: "taken" });
+    expect(game.note()).toContain("<strong>Mirtal</strong>");
+    expect(game.note()).toContain("Ce nom est déjà pris. Essayez-en un autre.");
+    game.figure(false);
+    expect(game.note()).not.toContain("déjà pris");
+  });
+
+  it("retour pendant l'envoi : pas de crayon avant la réponse", async () => {
+    const { game, answer } = await sending();
+    game.formProps()?.naming.leave();
+    expect(game.pencil()).toBeNull();
+    await answer({ chosen: "taken" });
+    expect(game.pencil()).not.toBeNull();
+    game.write();
+    game.part("name-cancel").onClick?.({} as never);
+    expect(game.note()).not.toContain("déjà pris");
+  });
+
+  it.each(["retour", "un autre onglet"])(
+    "%s pendant l'envoi, puis réussite : le focus n'est pas redemandé",
+    async (way) => {
+      const { game, answer } = await sending();
+      if (way === "retour") {
+        game.formProps()?.naming.leave();
+        expect(game.naming()?.takeFocus()).toBe(true);
+      } else game.set({ hidden: true });
+      await answer({ chosen: "done", name: "Mirtal", nextAt: NOW + 7 * DAY });
+      game.set({ hidden: false });
+      expect(game.name()).toBe("Mirtal");
+      expect(game.naming()?.takeFocus()).toBe(false);
+    },
+  );
+
+  it("Profil refermé pendant l'envoi, puis rouvert : l'attente, sans crayon, puis le refus avec le nom envoyé", async () => {
+    const { game, answer } = await sending();
+    game.reopen();
+    await answersIn();
+    expect(game.note()).toContain("<span>Un instant…</span>");
+    expect(game.pencil()).toBeNull();
+    await answer({ chosen: "taken" });
+    expect(game.note()).toContain("<strong>Mirtal</strong>");
+    expect(game.note()).toContain("déjà pris");
+    expect(game.pencil()).not.toBeNull();
+    expect(game.asks.filter((one) => "choisir" in one)).toHaveLength(1);
+  });
+
+  it("le champ n'est dit faux que si le nom l'est", async () => {
+    const game = await profile([{}, 429, { chosen: "taken" }]);
+    game.write();
+    game.type("Mirtal!");
+    expect(game.part("name-input")["aria-invalid"]).toBe(true);
+    game.type("Mirtal");
+    await game.send();
+    expect([game.isWrong(), game.part("name-input")["aria-invalid"]]).toEqual([true, false]);
+    await game.send();
+    expect([game.isWrong(), game.part("name-input")["aria-invalid"]]).toEqual([true, true]);
+  });
+
+  it("renvoyer retire le refus d'avant, le suivant s'annonce", async () => {
+    const game = await profile([{}, { chosen: "taken" }, "never"]);
+    game.write();
+    game.type("Mirtal");
+    await game.send();
+    expect(game.said()).toBe("Ce nom est déjà pris. Essayez-en un autre.");
+    await game.send();
+    expect([game.said(), game.isWrong()]).toEqual([
+      "Tout le monde le verra. Un changement par semaine.",
+      false,
+    ]);
+  });
+
+  it("pendant l'envoi : le bouton attend, un second appui ne renvoie rien, Annuler est éteint", async () => {
     const game = await profile([{}, "never"]);
     game.write();
     game.type("Mirtal");
@@ -295,7 +461,7 @@ describe("écrire son nom", () => {
       ...{ "aria-disabled": true, children: "Choisir ce nom…" },
     });
     expect(game.part("name-input").readOnly).toBe(true);
-    expect(game.part("name-cancel").children).toBe("Annuler");
+    expect(game.part("name-cancel")).toMatchObject({ children: "Annuler", disabled: true });
     game.part("name-cancel").onClick?.({} as never);
     expect(game.formProps()).not.toBeNull();
   });

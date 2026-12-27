@@ -29,7 +29,7 @@ export function NameHead(props: {
         <h3 className={`name-own${isChosen ? "" : " is-species"}`}>{name}</h3>
         {isChosen && <p className="name-species">{species}</p>}
       </div>
-      {mayRename(naming.view, state.now) && (
+      {mayRename(naming.view, state.now) && !naming.isSending && (
         <GlyphButton
           name={nameText(lang, "name.edit")}
           className="name-edit"

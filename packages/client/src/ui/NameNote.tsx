@@ -1,8 +1,15 @@
 import type { ReactNode } from "react";
-import { nameText, nextChange } from "../game/naming";
+import { nameText, nextChange, refusalText } from "../game/naming";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import type { Naming } from "../game/useNaming";
+
+const Waiting = ({ lang }: { readonly lang: Lang }) => (
+  <>
+    <strong>{nameText(lang, "name.label")}</strong>
+    <span>{nameText(lang, "name.waiting")}</span>
+  </>
+);
 
 export function NameNote(props: {
   readonly lang: Lang;
@@ -11,9 +18,18 @@ export function NameNote(props: {
   readonly children: ReactNode;
 }) {
   const { lang, naming, now, children } = props;
-  if (naming === null || naming.isQuiet) return children;
-  const { view, isChanged, retry } = naming;
+  if (naming === null) return children;
+  const { view, sent, isChanged, isQuiet, retry } = naming;
   const left = nextChange(view, now);
+  if (sent !== null) {
+    if (sent.refusal === null) return <Waiting lang={lang} />;
+    return (
+      <>
+        <strong>{sent.name}</strong>
+        <span>{refusalText(lang, sent.refusal, left ?? 0)}</span>
+      </>
+    );
+  }
   if (view.status === "failed") {
     return (
       <>
@@ -25,6 +41,8 @@ export function NameNote(props: {
       </>
     );
   }
+  if (isQuiet) return children;
+  if (view.status === "waiting") return <Waiting lang={lang} />;
   if (!isChanged && left === null) return children;
   return (
     <>

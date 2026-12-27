@@ -7,6 +7,7 @@ export const enProfileName: Readonly<Record<ProfileNameTextKey, string>> = {
   "name.hint": "Everyone will see it. One change a week.",
   "name.choose": "Choose this name",
   "name.choose.wait": "Choose this name…",
+  "name.waiting": "One moment…",
   "name.changed": "Name changed",
   "name.unread": "The server did not answer.",
   "name.short": "At least {min} characters.",

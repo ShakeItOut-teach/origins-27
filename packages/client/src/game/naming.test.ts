@@ -54,6 +54,46 @@ describe("le nom, demandé au serveur", () => {
     expect(renamed).toHaveBeenCalledWith("Mirtal", CHOSEN);
   });
 
+  it("l'envoi en cours, puis son refus, se lisent dans le carnet jusqu'à ce qu'on les oublie", async () => {
+    const { book, answer } = slow();
+    expect(book.sent()).toBeNull();
+    const choice = book.choose(" Mirtal ");
+    book.forget();
+    expect(book.sent()).toEqual({ name: "Mirtal", refusal: null });
+    answer("choisir", { chosen: "taken" });
+    expect(await choice).toBe("taken");
+    expect(book.sent()).toEqual({ name: "Mirtal", refusal: "taken" });
+    const told = vi.fn();
+    book.subscribe(told);
+    book.forget();
+    expect([book.sent(), told.mock.calls.length]).toEqual([null, 1]);
+    const again = book.choose("Mirtal");
+    answer("choisir", { name: "Mirtal", nextAt: NEXT, chosen: "done" });
+    await again;
+    expect(book.sent()).toBeNull();
+  });
+
+  it("rouvrir le Profil avant 30 s ne redemande rien", async () => {
+    const { book, asks } = server({}, 500, {}, {}, {});
+    await book.visit(NEXT);
+    await book.visit(NEXT + 29_999);
+    expect(asks).toHaveLength(1);
+    await book.visit(NEXT + 30_000);
+    expect(asks).toHaveLength(2);
+    await book.visit(NEXT + 31_000);
+    expect(asks).toHaveLength(2);
+    await book.visit(NEXT);
+    expect(asks).toHaveLength(3);
+  });
+
+  it("après une lecture en panne, rouvrir le Profil redemande tout de suite", async () => {
+    const { book, asks } = server(500, {});
+    await book.visit(NEXT);
+    await book.visit(NEXT + 1);
+    expect(asks).toHaveLength(2);
+    expect(book.read()).toEqual({ status: "known", nextAt: null });
+  });
+
   it("sans délai en cours, le nom lu n'a pas de date de choix", async () => {
     const { book, renamed } = server({ name: "Mirtal" });
     await book.look();

@@ -37,6 +37,7 @@ afterEach(() => {
 function naming(isSending = false): ComponentProps<typeof NameForm>["naming"] {
   return {
     ...{ view: { status: "known", nextAt: null }, writing: null, isSending },
+    sent: null,
     ...{ isChanged: false, isQuiet: false, takeFocus: () => true },
     ...{ write: vi.fn(), type: vi.fn(), send: vi.fn(), leave: vi.fn() },
     ...{ retry: vi.fn(), hush: vi.fn() },
