@@ -380,6 +380,18 @@ describe("ce que l'appareil garde (F-19)", () => {
     expect(both(server, storage)).toEqual(["A", "B"]);
   });
 
+  it("une session refusée ici ne recouvre pas la partie rouverte dans un autre onglet", async () => {
+    const { server, storage, page } = await setAside();
+    storage.refuses.add(SESSION_KEY);
+    server.accesses.clear();
+    await page.fetchState();
+    storage.refuses.clear();
+    const other = openPage(server, storage);
+    expect(await other.kept.reopen(only(other.kept.list()))).toBe("opened");
+    await expect(page.fetchState()).rejects.toBeInstanceOf(SessionLostError);
+    expect(server.playerIn(storage, SESSION_KEY)).toBe("A");
+  });
+
   it("la fenêtre se ferme même si l'appareil refuse de noter qu'elle est lue", async () => {
     const { storage, page } = await setAside();
     storage.refuses.add(KEPT_KEY);
