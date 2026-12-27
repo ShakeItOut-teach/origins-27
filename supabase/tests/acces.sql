@@ -5933,6 +5933,13 @@ begin
     raise exception 'ECHEC : la base efface une partie d''elle-même';
   end if;
 
+  delete from public.etats_joueur where joueur = joue;
+  perform public.ouvrir_passage(joue, repeat('8', 64), '88888888', cle, sel, t, quart);
+  perform public.donner_passage('88888888', cle, navigateur, repeat('7', 64), 'SECRET-8', t + 1, quart);
+  if public.attendre_passage(repeat('8', 64), joue, false, t + 2) ->> 'etat' <> 'choix' then
+    raise exception 'ECHEC : un compte d''avant la remise à zéro est dit vide, donc effacé sans demander';
+  end if;
+
   perform public.ouvrir_passage(mail, c, '33333333', cle, sel, t, quart);
   perform public.donner_passage('33333333', cle, navigateur, r3, 'SECRET-C', t + 1, quart);
   if public.reprendre_passage(r3, '33333333', false, t + 1 + quart) <> 'garde'

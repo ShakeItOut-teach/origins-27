@@ -15,7 +15,13 @@ export interface Player {
   game: number | null;
 }
 
-type Answer = readonly [number, unknown];
+export type Answer = readonly [number, unknown];
+
+export interface Asked {
+  readonly player: Player;
+  readonly access: string;
+  readonly body: Record<string, unknown>;
+}
 
 interface Token {
   readonly player: string;
@@ -104,7 +110,9 @@ export function keptServer() {
   const players = new Map<string, Player>();
   const flows = new Map<string, { readonly challenge: string; readonly player: string }>();
   const calls: { readonly path: string; readonly body: unknown; readonly player: string }[] = [];
+  const watchers: ((path: string) => number | "lost" | null)[] = [];
   const cuts = new Map<string, number | "lost">();
+  const more = new Map<string, (asked: Asked) => Answer | Promise<Answer>>();
   const settings = { saysKept: true, resume: null as number | null };
   const { tokens, accesses, reused, issue, rotate } = tokenDesk(players);
   let games = 1000;
@@ -160,6 +168,8 @@ export function keptServer() {
     const player = players.get(accesses.get(token ?? "") ?? "");
     if (player === undefined) return [401, {}];
     if (path.endsWith("/reprendre")) return resume(accesses.get(String(body.ancien)), player);
+    const other = more.get(path.slice(path.lastIndexOf("/") + 1));
+    if (other !== undefined) return other({ player, body, access: token ?? "" });
     player.game ??= games++;
     const state = createPlayer(player.game, START, START);
     return [200, { state, absence: summarizeAbsence(state, state) }];
@@ -172,7 +182,8 @@ export function keptServer() {
     const raw: unknown = typeof init?.body === "string" ? JSON.parse(init.body) : {};
     const body = isRecord(raw) ? raw : {};
     calls.push({ path, body, player: accesses.get(token ?? "") ?? "" });
-    const cut = [...cuts].find(([part]) => path.includes(part))?.[1];
+    const once = watchers.map((watcher) => watcher(path)).find((said) => said !== null);
+    const cut = once ?? [...cuts].find(([part]) => path.includes(part))?.[1];
     if (typeof cut === "number") return new Response("{}", { status: cut });
     const [status, payload] = await answer(path, body, token);
     if (cut === "lost") throw new TypeError("réponse perdue");
@@ -180,7 +191,20 @@ export function keptServer() {
   }) as typeof fetch;
 
   return {
-    ...{ players, tokens, calls, reused, cuts, settings, add, issue, fetchLike },
+    ...{
+      players,
+      tokens,
+      accesses,
+      watchers,
+      calls,
+      reused,
+      cuts,
+      more,
+      settings,
+      add,
+      issue,
+      fetchLike,
+    },
     sentTo: (part: string) => calls.filter((call) => call.path.includes(part)),
     playerIn: (storage: FakeShelf, key: string) => {
       const kept = loadSession(storage, key);

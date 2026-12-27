@@ -1,0 +1,126 @@
+import { isRecord, loadSession, readSession, SESSION_KEY } from "./session";
+import type { Session, SessionStorage } from "./session";
+import { readJson, writeJson, writeText } from "./shelf";
+
+export const PASSAGE_KEY = "o27.passage.v1";
+
+export type PassageKeep = "coming" | "here";
+
+export interface PassageKeys {
+  readonly x: string;
+  readonly y: string;
+  readonly d: string;
+  readonly salt: string;
+}
+
+export type Passage =
+  | { readonly step: "find" | "type" | "gone" }
+  | {
+      readonly step: "wait";
+      readonly secret: string;
+      readonly keys: PassageKeys;
+      readonly back: boolean;
+      readonly keep: PassageKeep | null;
+    }
+  | {
+      readonly step: "swap";
+      readonly secret: string;
+      readonly coming: Session;
+      readonly here: Session;
+      readonly keep: PassageKeep;
+      readonly erase: boolean;
+    }
+  | { readonly step: "erase"; readonly secret: string; readonly loser: Session | null }
+  | {
+      readonly step: "give";
+      readonly receipt: string;
+      readonly code: string;
+      readonly session: Session;
+      readonly until: number;
+    };
+
+const textIn = (value: Record<string, unknown>, name: string): string | null => {
+  const text = value[name];
+  return typeof text === "string" && text !== "" ? text : null;
+};
+
+const numberOf = (value: unknown): number => (typeof value === "number" ? value : 0);
+
+const keepIn = (value: unknown): PassageKeep | null =>
+  value === "coming" || value === "here" ? value : null;
+
+function keysIn(value: unknown): PassageKeys | null {
+  if (!isRecord(value)) return null;
+  const [x, y, d, salt] = [
+    textIn(value, "x"),
+    textIn(value, "y"),
+    textIn(value, "d"),
+    textIn(value, "salt"),
+  ];
+  return x === null || y === null || d === null || salt === null ? null : { x, y, d, salt };
+}
+
+type Reader = (value: Record<string, unknown>) => Passage | null;
+
+const READERS: Readonly<Record<Passage["step"], Reader>> = {
+  find: () => ({ step: "find" }),
+  type: () => ({ step: "type" }),
+  gone: () => ({ step: "gone" }),
+  wait(value) {
+    const secret = textIn(value, "secret");
+    const keys = keysIn(value.keys);
+    if (secret === null || keys === null) return null;
+    return { step: "wait", secret, keys, back: value.back === true, keep: keepIn(value.keep) };
+  },
+  swap(value) {
+    const secret = textIn(value, "secret");
+    const coming = readSession(value.coming);
+    const here = readSession(value.here);
+    const keep = keepIn(value.keep);
+    if (secret === null || coming === null || here === null || keep === null) return null;
+    return { step: "swap", secret, coming, here, keep, erase: value.erase === true };
+  },
+  erase(value) {
+    const secret = textIn(value, "secret");
+    return secret === null ? null : { step: "erase", secret, loser: readSession(value.loser) };
+  },
+  give(value) {
+    const receipt = textIn(value, "receipt");
+    const code = textIn(value, "code");
+    const session = readSession(value.session);
+    if (receipt === null || code === null || session === null) return null;
+    return { step: "give", receipt, code, session, until: numberOf(value.until) };
+  },
+};
+
+const isStep = (step: unknown): step is Passage["step"] =>
+  typeof step === "string" && Object.hasOwn(READERS, step);
+
+export function readPassage(storage: SessionStorage): Passage | null {
+  const saved = readJson(storage, PASSAGE_KEY);
+  return isRecord(saved) && isStep(saved.step) ? READERS[saved.step](saved) : null;
+}
+
+export function savePassage(storage: SessionStorage, passage: Passage): void {
+  if (!writeJson(storage, PASSAGE_KEY, passage)) throw new Error("passage non gardé");
+}
+
+export function dropPassage(storage: SessionStorage): void {
+  writeText(storage, PASSAGE_KEY, "");
+}
+
+export type PassageStart = "ask" | "resume" | "finish" | null;
+
+const HARMLESS: ReadonlySet<Passage["step"]> = new Set(["find", "type", "gone"]);
+
+export function passageStart(
+  storage: SessionStorage,
+  at: { readonly newApp: boolean; readonly byLink: boolean },
+): PassageStart {
+  const passage = readPassage(storage);
+  if (passage?.step === "erase") return "finish";
+  if (passage !== null && !(at.byLink && HARMLESS.has(passage.step))) return "resume";
+  if (passage !== null) dropPassage(storage);
+  const first = at.newApp && !at.byLink && loadSession(storage, SESSION_KEY) === null;
+  return first ? "ask" : null;
+}

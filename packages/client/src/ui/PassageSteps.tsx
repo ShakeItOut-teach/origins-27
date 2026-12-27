@@ -1,8 +1,9 @@
 import type { PassageTextKey } from "@o27/data";
 import { passageText } from "../game/passageText";
-import type { Lang } from "../game/text";
+import type { PassageWords } from "../game/passageText";
 import { LineIcon } from "./LineIcon";
 import type { LineIconName } from "./LineIcon";
+import "./Passage.css";
 
 export interface PassageStep {
   readonly text: PassageTextKey;
@@ -10,7 +11,7 @@ export interface PassageStep {
 }
 
 export function PassageSteps(props: {
-  readonly lang: Lang;
+  readonly words: PassageWords;
   readonly steps: readonly PassageStep[];
 }) {
   return (
@@ -20,7 +21,7 @@ export function PassageSteps(props: {
           <span className="passage-rank" aria-hidden="true">
             {at + 1}
           </span>
-          <span>{passageText(props.lang, text)}</span>
+          <span>{passageText(props.words, text)}</span>
           {icon !== undefined && <LineIcon name={icon} />}
         </li>
       ))}

@@ -92,8 +92,8 @@ describe("le passage d'une partie vers l'application (ADR 0237)", () => {
     const asked = await wait(t);
     expect(asked.body).toEqual({
       status: "choice",
-      browser: { name: shownName(createPlayer(3, START, START)), level: 1, since: START },
-      app: { name: shownName(createPlayer(4, START, START)), level: 1, since: START + 5 },
+      coming: { name: shownName(createPlayer(3, START, START)), level: 1, since: START },
+      here: { name: shownName(createPlayer(4, START, START)), level: 1, since: START + 5 },
     });
     expect((await back(t, code, false)).body.status).toBe("waiting");
     expect((await wait(t, true)).body).toMatchObject({ status: "moved", empty: false });

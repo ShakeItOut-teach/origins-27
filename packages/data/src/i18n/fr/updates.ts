@@ -1,5 +1,7 @@
 /** Textes français : les notes de mise à jour (ADR 0100, point 8). */
 export const frUpdates = {
+  "update.passage":
+    "Sur iPhone, votre partie passe du navigateur à l’application de l’écran d’accueil, sans courriel\u00A0: suivez «\u00A0Le jeu sur l’écran d’accueil\u00A0» dans «\u00A0Ma partie\u00A0», onglet Réglages.",
   "update.keptGame":
     "Quand un courriel ouvre une autre partie, celle que vous jouiez reste gardée\u00A0: rouvrez-la dans «\u00A0Ma partie\u00A0», onglet Réglages.",
   "update.specimens":

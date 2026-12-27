@@ -1,39 +1,52 @@
-import { pillButton } from "../game/buttonKind";
 import { codeShown, codeSpelled } from "@o27/core";
+import { pillButton } from "../game/buttonKind";
 import { passageText } from "../game/passageText";
-import type { Lang } from "../game/text";
+import type { PassageWords } from "../game/passageText";
 import { LineIcon } from "./LineIcon";
 import { PassageFrame } from "./PassageFrame";
 
 export function PassageConfirm(props: {
-  readonly lang: Lang;
+  readonly words: PassageWords;
   readonly code: string;
   readonly minutes: number;
+  readonly busy: boolean;
   readonly onYes: () => void;
   readonly onNo: () => void;
 }) {
-  const { lang, code, minutes, onYes, onNo } = props;
+  const { words, code, minutes, busy, onYes, onNo } = props;
   return (
     <PassageFrame
-      {...{ lang }}
-      title={passageText(lang, "passage.confirm.title")}
+      {...{ words, busy }}
+      title={passageText(words, "passage.confirm.title")}
       testId="passage-confirm"
       onClose={onNo}
     >
       <strong className="passage-digits" aria-label={codeSpelled(code)}>
         {codeShown(code)}
       </strong>
-      <p className="passage-text">{passageText(lang, "passage.confirm.text", { n: minutes })}</p>
+      <p className="passage-text">{passageText(words, "passage.confirm.text", { n: minutes })}</p>
       <p className="passage-said is-wrong">
         <LineIcon name="warning" size={20} />
-        <span>{passageText(lang, "passage.confirm.after")}</span>
+        <span>{passageText(words, "passage.confirm.after")}</span>
       </p>
       <div className="passage-acts">
-        <button type="button" {...pillButton("main")} onClick={onYes}>
-          {passageText(lang, "passage.confirm.yes")}
+        <button
+          type="button"
+          {...pillButton("main")}
+          disabled={busy}
+          data-testid="passage-yes"
+          onClick={onYes}
+        >
+          {passageText(words, "passage.confirm.yes")}
         </button>
-        <button type="button" {...pillButton("quiet")} onClick={onNo}>
-          {passageText(lang, "passage.confirm.no")}
+        <button
+          type="button"
+          {...pillButton("quiet")}
+          disabled={busy}
+          data-testid="passage-no"
+          onClick={onNo}
+        >
+          {passageText(words, "passage.confirm.no")}
         </button>
       </div>
     </PassageFrame>

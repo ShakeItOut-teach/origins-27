@@ -1,39 +1,37 @@
+import { PASSAGE_CODE_LENGTH, codeDigits, codeShown, isPassageCode } from "@o27/core";
+import type { PassageTextKey } from "@o27/data";
 import { useId, useState } from "react";
 import type { CSSProperties } from "react";
 import { pillButton } from "../game/buttonKind";
-import { PASSAGE_CODE_LENGTH, codeDigits, codeShown, isPassageCode } from "@o27/core";
+import type { Refusal } from "../game/passageGive";
 import { passageText } from "../game/passageText";
+import type { PassageWords } from "../game/passageText";
 import { translate } from "../game/text";
-import type { Lang } from "../game/text";
 import { useKeyboardRoom } from "../game/useKeyboardRoom";
 import { LineIcon } from "./LineIcon";
 import { PassageFrame } from "./PassageFrame";
 
-export type PassageRefusal = "wrong" | "expired" | "tooMany";
-
-const REFUSALS = {
-  wrong: "passage.type.wrong",
-  expired: "passage.type.expired",
-  tooMany: "passage.type.tooMany",
-} as const satisfies Readonly<Record<PassageRefusal, string>>;
-
 export function PassageType(props: {
-  readonly lang: Lang;
-  readonly typed?: string;
-  readonly refusal?: PassageRefusal | null;
+  readonly words: PassageWords;
+  readonly code: string;
+  readonly refusal: Refusal | null;
+  readonly busy: boolean;
   readonly onClose: () => void;
   readonly onSend: (code: string) => void;
 }) {
-  const { lang, onClose, onSend } = props;
-  const [typed, setTyped] = useState(props.typed ?? "");
-  const [refusal, setRefusal] = useState(props.refusal ?? null);
+  const { words, busy, onClose, onSend } = props;
+  const [typed, setTyped] = useState(props.code);
+  const [tried, setTried] = useState<string | null>(null);
+  const said = typed === props.code ? props.refusal : null;
+  const refusal = tried === typed ? "wrong" : said;
   const keyboard = useKeyboardRoom();
   const id = useId();
-  const said = useId();
+  const saidId = useId();
+  const t = (key: PassageTextKey): string => passageText(words, key);
   return (
     <PassageFrame
-      {...{ lang, onClose }}
-      title={passageText(lang, "passage.type.title")}
+      {...{ words, busy, onClose }}
+      title={t("passage.type.title")}
       testId="passage-type"
     >
       <form
@@ -43,12 +41,12 @@ export function PassageType(props: {
         onSubmit={(event) => {
           event.preventDefault();
           if (isPassageCode(typed)) onSend(codeDigits(typed));
-          else setRefusal("wrong");
+          else setTried(typed);
         }}
       >
-        <p className="passage-text">{passageText(lang, "passage.type.text")}</p>
+        <p className="passage-text">{t("passage.type.text")}</p>
         <label className="passage-label" htmlFor={id}>
-          {passageText(lang, "passage.type.label")}
+          {t("passage.type.label")}
         </label>
         <input
           id={id}
@@ -57,29 +55,28 @@ export function PassageType(props: {
           autoComplete="off"
           value={codeShown(typed)}
           aria-invalid={refusal !== null}
-          aria-describedby={said}
+          aria-describedby={saidId}
           data-testid="passage-input"
           onChange={(event) => {
             setTyped(codeDigits(event.target.value));
-            setRefusal(null);
           }}
         />
         <p
-          id={said}
+          id={saidId}
           role={refusal === null ? undefined : "alert"}
           className={`passage-said${refusal === null ? "" : " is-wrong"}`}
+          data-testid="passage-said"
         >
           <LineIcon name="warning" size={20} />
-          <span>
-            {passageText(lang, refusal === null ? "passage.type.warning" : REFUSALS[refusal])}
-          </span>
+          <span>{t(refusal === null ? "passage.type.warning" : `passage.type.${refusal}`)}</span>
         </p>
         <button
           type="submit"
           {...pillButton("main")}
-          disabled={codeDigits(typed).length < PASSAGE_CODE_LENGTH || refusal === "tooMany"}
+          data-testid="passage-send"
+          disabled={busy || codeDigits(typed).length < PASSAGE_CODE_LENGTH || refusal === "tooMany"}
         >
-          {translate(lang, "action.continue")}
+          {translate(words.lang, "action.continue")}
         </button>
       </form>
     </PassageFrame>

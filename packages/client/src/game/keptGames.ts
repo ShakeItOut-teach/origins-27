@@ -41,7 +41,7 @@ function playerOf({ access }: Session): string | null {
   }
 }
 
-function isSamePlayer(one: Session, other: Session): boolean {
+export function isSamePlayer(one: Session, other: Session): boolean {
   const player = playerOf(one);
   return player === null || playerOf(other) === null
     ? one.refresh === other.refresh

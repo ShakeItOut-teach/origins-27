@@ -1,63 +1,134 @@
 import type { PassageTextKey } from "@o27/data";
-import { pillButton } from "../game/buttonKind";
-import { passageText } from "../game/passageText";
-import { translate } from "../game/text";
-import type { Lang } from "../game/text";
+import { pillButton, plainButton } from "../game/buttonKind";
+import type { EraseView } from "../game/passageDesk";
+import type { PassageGame } from "../game/passageReceive";
+import type { PassageKeep } from "../game/passageRecord";
+import { otherSide, passageText } from "../game/passageText";
+import type { PassageSide, PassageWords } from "../game/passageText";
+import { localeOf, translate } from "../game/text";
+import { LineIcon } from "./LineIcon";
 import { PassageFrame } from "./PassageFrame";
 
-export interface PassageGame {
-  readonly name: string;
-  readonly level: number;
-  readonly date: string;
+const sideOf = ({ side }: PassageWords, which: PassageKeep): PassageSide =>
+  which === "here" ? side : otherSide(side);
+
+const nameOf = (words: PassageWords, { name }: PassageGame): string =>
+  name ?? passageText(words, "passage.choice.nameless");
+
+function factsOf(words: PassageWords, { level, since }: PassageGame): string {
+  const long = { day: "numeric", month: "long" } as const;
+  const date = new Intl.DateTimeFormat(localeOf(words.lang), long).format(since);
+  if (level === null) return passageText(words, "passage.choice.since", { date });
+  const nucleus = translate(words.lang, "organelle.nucleus.name");
+  return passageText(words, "passage.choice.facts", { nucleus, level, date });
 }
 
-function GameLine(props: {
-  readonly lang: Lang;
-  readonly where: PassageTextKey;
-  readonly game: PassageGame;
-}) {
-  const { lang, where, game } = props;
-  const { level, date } = game;
-  const nucleus = translate(lang, "organelle.nucleus.name");
-  return (
-    <div className="passage-game">
-      <dt className="passage-label">{passageText(lang, where)}</dt>
-      <dd>
-        <strong>{game.name}</strong>
-        <span className="passage-soft">
-          {passageText(lang, "passage.choice.facts", { nucleus, level, date })}
-        </span>
-      </dd>
-    </div>
-  );
-}
+const ORDER = ["coming", "here"] as const satisfies readonly PassageKeep[];
+
+type Games = Readonly<Record<PassageKeep, PassageGame>>;
 
 export function PassageChoice(props: {
-  readonly lang: Lang;
-  readonly browser: PassageGame;
-  readonly app: PassageGame;
-  readonly onTake: () => void;
-  readonly onKeep: () => void;
+  readonly words: PassageWords;
+  readonly games: Games;
+  readonly busy: boolean;
+  readonly onKeep: (keep: PassageKeep) => void;
+  readonly onLater: () => void;
 }) {
-  const { lang, browser, app, onTake, onKeep } = props;
+  const { words, games, busy, onKeep, onLater } = props;
+  const t = (key: PassageTextKey, holes = {}): string => passageText(words, key, holes);
+  const the = (which: PassageKeep) => t(`passage.${sideOf(words, which)}.the`);
+  const of = (which: PassageKeep) => t(`passage.${sideOf(words, which)}.of`);
   return (
     <PassageFrame
-      {...{ lang }}
-      title={passageText(lang, "passage.choice.title")}
+      {...{ words, busy }}
+      title={t("passage.choice.title")}
       testId="passage-choice"
       onClose={null}
     >
-      <p className="passage-text">{passageText(lang, "passage.choice.text")}</p>
+      <p className="passage-text">{t("passage.choice.text")}</p>
       <dl className="passage-games">
-        <GameLine lang={lang} where="passage.choice.browser" game={browser} />
-        <GameLine lang={lang} where="passage.choice.app" game={app} />
+        {ORDER.map((which) => (
+          <div key={which} className="passage-game">
+            <dt className="passage-label">{t("passage.choice.place", { there: the(which) })}</dt>
+            <dd>
+              <strong>{nameOf(words, games[which])}</strong>
+              <span className="passage-soft">{factsOf(words, games[which])}</span>
+            </dd>
+          </div>
+        ))}
       </dl>
       <div className="passage-acts">
-        <button type="button" {...pillButton("main")} onClick={onTake}>
-          {passageText(lang, "passage.choice.take")}
+        {ORDER.map((which) => (
+          <button
+            key={which}
+            type="button"
+            {...pillButton("quiet")}
+            disabled={busy}
+            data-testid={`passage-keep-${which}`}
+            onClick={() => {
+              onKeep(which);
+            }}
+          >
+            {t("passage.choice.keep", { of: of(which) })}
+          </button>
+        ))}
+        <button
+          type="button"
+          {...plainButton("link")}
+          disabled={busy}
+          data-testid="passage-later"
+          onClick={onLater}
+        >
+          {t("passage.choice.later")}
         </button>
-        <button type="button" {...pillButton("quiet")} onClick={onKeep}>
-          {passageText(lang, "passage.choice.keep")}
+      </div>
+    </PassageFrame>
+  );
+}
+
+export function PassageErase(props: {
+  readonly words: PassageWords;
+  readonly view: EraseView;
+  readonly busy: boolean;
+  readonly onBack: () => void;
+  readonly onErase: () => void;
+}) {
+  const { words, view, busy, onBack, onErase } = props;
+  const lost = view.keep === "here" ? "coming" : "here";
+  const of = passageText(words, `passage.${sideOf(words, lost)}.of`);
+  const facts = factsOf(words, view[lost]);
+  return (
+    <PassageFrame
+      {...{ words, busy }}
+      title={passageText(words, "passage.erase.title", { name: nameOf(words, view[lost]) })}
+      testId="passage-erase"
+      onClose={null}
+    >
+      <p className="passage-said is-wrong">
+        <LineIcon name="warning" size={20} />
+        <span>{passageText(words, "passage.erase.text", { of, facts })}</span>
+      </p>
+      <p className="passage-text">
+        {passageText(words, "passage.erase.other", { name: nameOf(words, view[view.keep]) })}
+      </p>
+      <div className="passage-acts">
+        <button
+          type="button"
+          {...pillButton("main")}
+          disabled={busy}
+          data-testid="passage-erase-no"
+          onClick={onBack}
+        >
+          {passageText(words, "passage.erase.no")}
+        </button>
+        <button
+          type="button"
+          {...pillButton("danger")}
+          disabled={busy}
+          data-testid="passage-erase-yes"
+          onClick={onErase}
+        >
+          {passageText(words, "passage.erase.yes")}
         </button>
       </div>
     </PassageFrame>

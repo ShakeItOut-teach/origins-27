@@ -1,46 +1,57 @@
-import type { PassageTextKey } from "@o27/data";
-import { pillButton } from "../game/buttonKind";
 import { codeShown, codeSpelled } from "@o27/core";
-import { passageText } from "../game/passageText";
-import type { Lang } from "../game/text";
+import type { PassageTextKey } from "@o27/data";
+import { useState } from "react";
+import { pillButton } from "../game/buttonKind";
+import { otherSide, passageText } from "../game/passageText";
+import type { PassageWords } from "../game/passageText";
+import { copyLink } from "../game/shareLink";
 import { LineIcon } from "./LineIcon";
 import { PassageFrame } from "./PassageFrame";
 import { PassageSteps } from "./PassageSteps";
 
-const WAYS = {
-  app: ["passage.code.browser", "passage.code.path", "passage.code.return"],
-  browser: ["passage.code.app", "passage.code.path", "passage.code.return"],
-} as const satisfies Readonly<Record<string, readonly PassageTextKey[]>>;
-
 export function PassageCode(props: {
-  readonly lang: Lang;
+  readonly words: PassageWords;
   readonly code: string;
   readonly minutes: number;
-  readonly at: keyof typeof WAYS;
-  readonly onClose: (() => void) | null;
-  readonly onCopy: () => void;
+  readonly onClose: () => void;
 }) {
-  const { lang, code, minutes, at, onClose, onCopy } = props;
+  const { words, code, minutes, onClose } = props;
+  const [copied, setCopied] = useState(false);
+  const t = (key: PassageTextKey): string => passageText(words, key);
+  const steps = [
+    { text: `passage.code.${otherSide(words.side)}` },
+    { text: "passage.code.path" },
+    { text: "passage.code.return" },
+  ] as const;
   return (
-    <PassageFrame
-      {...{ lang, onClose }}
-      title={passageText(lang, "passage.code.title")}
-      testId="passage-code"
-    >
+    <PassageFrame {...{ words, onClose }} title={t("passage.code.title")} testId="passage-code">
       <div className="passage-code">
-        <span className="passage-label">{passageText(lang, "passage.code.label")}</span>
-        <strong className="passage-digits" aria-label={codeSpelled(code)}>
+        <span className="passage-label">{t("passage.code.label")}</span>
+        <strong
+          className="passage-digits"
+          aria-label={codeSpelled(code)}
+          data-testid="passage-digits"
+        >
           {codeShown(code)}
         </strong>
         <span className="passage-soft">
-          {passageText(lang, "passage.code.left", { n: minutes })}
+          {passageText(words, "passage.code.left", { n: minutes })}
         </span>
       </div>
-      <PassageSteps lang={lang} steps={WAYS[at].map((text) => ({ text }))} />
+      <PassageSteps {...{ words, steps }} />
       <div className="passage-acts">
-        <button type="button" {...pillButton("main")} onClick={onCopy}>
+        <button
+          type="button"
+          {...pillButton("main")}
+          data-testid="passage-copy"
+          onClick={() => {
+            void copyLink(navigator, code).then((outcome) => {
+              setCopied(outcome === "copied");
+            });
+          }}
+        >
           <LineIcon name="copy" size={20} />
-          {passageText(lang, "passage.code.copy")}
+          <span role="status">{t(copied ? "passage.code.copied" : "passage.code.copy")}</span>
         </button>
       </div>
     </PassageFrame>

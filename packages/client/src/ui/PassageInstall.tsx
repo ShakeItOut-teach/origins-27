@@ -1,9 +1,11 @@
 import { pillButton } from "../game/buttonKind";
+import { passageEntryText } from "../game/passageEntryText";
 import { passageText } from "../game/passageText";
+import { translate } from "../game/text";
 import type { Lang } from "../game/text";
-import { PassageFrame } from "./PassageFrame";
 import { PassageSteps } from "./PassageSteps";
 import type { PassageStep } from "./PassageSteps";
+import { SheetFrame } from "./SheetFrame";
 
 const STEPS = {
   safari: [
@@ -27,18 +29,25 @@ export function PassageInstall(props: {
   readonly onType: () => void;
 }) {
   const { lang, browser, onClose, onType } = props;
+  const words = { lang, side: "browser" } as const;
   return (
-    <PassageFrame
-      {...{ lang, onClose }}
-      title={passageText(lang, "passage.install.title")}
+    <SheetFrame
+      title={passageText(words, "passage.install.title")}
       testId={`passage-install-${browser}`}
+      closeLabel={translate(lang, "action.close")}
+      onClose={onClose}
     >
-      <PassageSteps lang={lang} steps={STEPS[browser]} />
+      <PassageSteps words={words} steps={STEPS[browser]} />
       <div className="passage-acts">
-        <button type="button" {...pillButton("main")} onClick={onType}>
-          {passageText(lang, "passage.entry.type")}
+        <button
+          type="button"
+          {...pillButton("main")}
+          data-testid="passage-install-type"
+          onClick={onType}
+        >
+          {passageEntryText(lang, "passage.entry.type")}
         </button>
       </div>
-    </PassageFrame>
+    </SheetFrame>
   );
 }

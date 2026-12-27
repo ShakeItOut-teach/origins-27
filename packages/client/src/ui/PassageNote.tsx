@@ -1,133 +1,116 @@
 import type { PassageTextKey } from "@o27/data";
-import { pillButton, plainButton } from "../game/buttonKind";
+import type { ReactNode } from "react";
+import { pillButton } from "../game/buttonKind";
+import { passageEntryText } from "../game/passageEntryText";
 import { passageText } from "../game/passageText";
+import type { PassageSide, PassageWords } from "../game/passageText";
 import { translate } from "../game/text";
-import type { Lang } from "../game/text";
 import { PassageFrame } from "./PassageFrame";
 
 export type PassageNoteKind =
-  | "ask"
-  | "invite"
-  | "inviteSafari"
-  | "ready"
-  | "gone"
-  | "arriving"
-  | "expired"
-  | "done"
-  | "doneAside"
-  | "failed";
+  "ask" | "ready" | "gone" | "loading" | "arriving" | "expired" | "done" | "refused" | "failed";
 
-type Action = PassageTextKey | "action.continue" | "action.retry";
-type Look = "main" | "quiet" | "link";
+export type PassageAct = "find" | "play" | "cancel" | "back" | "again" | "retry";
+type Look = "main" | "quiet";
 
 interface Note {
   readonly title: PassageTextKey;
-  readonly texts: readonly PassageTextKey[];
-  readonly acts: readonly (readonly [Action, Look])[];
+  readonly texts: (side: PassageSide) => readonly PassageTextKey[];
+  readonly acts: readonly (readonly [PassageAct, Look])[];
 }
 
-const NOTES: Readonly<Record<PassageNoteKind, Note>> = {
+const plain = (
+  kind: "arriving" | "failed" | "refused" | "expired" | "ready" | "ask",
+): Pick<Note, "title" | "texts"> => ({
+  title: `passage.${kind}.title`,
+  texts: () => [`passage.${kind}.text`],
+});
+
+const NOTES: Readonly<Record<Exclude<PassageNoteKind, "loading">, Note>> = {
   ask: {
-    title: "passage.ask.title",
-    texts: ["passage.ask.text"],
+    ...plain("ask"),
     acts: [
-      ["passage.find", "main"],
-      ["passage.ask.new", "quiet"],
+      ["find", "main"],
+      ["play", "quiet"],
     ],
   },
-  invite: {
-    title: "passage.invite.title",
-    texts: ["passage.invite.text"],
-    acts: [
-      ["passage.entry.how", "main"],
-      ["passage.invite.later", "link"],
-    ],
-  },
-  inviteSafari: {
-    title: "passage.invite.title",
-    texts: ["passage.invite.text", "passage.invite.safari"],
-    acts: [
-      ["passage.entry.how", "main"],
-      ["passage.invite.later", "link"],
-    ],
-  },
-  ready: {
-    title: "passage.ready.title",
-    texts: ["passage.ready.text"],
-    acts: [["passage.ready.cancel", "quiet"]],
-  },
+  ready: { ...plain("ready"), acts: [["cancel", "quiet"]] },
   gone: {
     title: "passage.gone.title",
-    texts: ["passage.gone.text"],
-    acts: [
-      ["passage.gone.back", "quiet"],
-      ["passage.gone.new", "link"],
-    ],
+    texts: (side) => [side === "app" ? "passage.gone.browser" : "passage.gone.app"],
+    acts: [["back", "quiet"]],
   },
-  arriving: { title: "passage.arriving.title", texts: ["passage.arriving.text"], acts: [] },
-  expired: {
-    title: "passage.expired.title",
-    texts: ["passage.expired.text"],
-    acts: [["passage.expired.again", "main"]],
-  },
+  arriving: { ...plain("arriving"), acts: [] },
+  expired: { ...plain("expired"), acts: [["again", "main"]] },
   done: {
     title: "passage.done.title",
-    texts: ["passage.done.text", "passage.done.notify"],
-    acts: [["action.continue", "main"]],
+    texts: (side) =>
+      side === "app" ? ["passage.done.text", "passage.done.notify"] : ["passage.done.text"],
+    acts: [["play", "main"]],
   },
-  doneAside: {
-    title: "passage.done.title",
-    texts: ["passage.done.text", "passage.done.aside", "passage.done.notify"],
-    acts: [["action.continue", "main"]],
-  },
-  failed: {
-    title: "passage.failed.title",
-    texts: ["passage.failed.text"],
-    acts: [["action.retry", "main"]],
-  },
+  refused: { ...plain("refused"), acts: [["play", "main"]] },
+  failed: { ...plain("failed"), acts: [["retry", "main"]] },
 };
 
-const MINUTES_LEFT = 14;
-
-function nameOf(lang: Lang, act: Action): string {
-  return act === "action.continue" || act === "action.retry"
-    ? translate(lang, act)
-    : passageText(lang, act);
+function nameOf(words: PassageWords, kind: PassageNoteKind, act: PassageAct): string {
+  const { lang } = words;
+  if (act === "find") return passageEntryText(lang, "passage.find");
+  if (act === "retry") return translate(lang, "action.retry");
+  if (act === "cancel") return passageText(words, "passage.ready.cancel");
+  if (act === "back") return passageText(words, "passage.gone.back");
+  if (act === "again") return passageText(words, "passage.expired.again");
+  return kind === "ask"
+    ? passageText(words, "passage.ask.new")
+    : translate(lang, "action.continue");
 }
 
 export function PassageNote(props: {
-  readonly lang: Lang;
+  readonly words: PassageWords;
   readonly kind: PassageNoteKind;
+  readonly minutes?: number;
+  readonly busy?: boolean;
   readonly onClose: (() => void) | null;
-  readonly onAct: (act: Action) => void;
+  readonly onAct: (act: PassageAct) => void;
+  readonly children?: ReactNode;
 }) {
-  const { lang, kind, onClose, onAct } = props;
-  const note = NOTES[kind];
+  const { words, kind, minutes = 0, busy = false, onClose, onAct, children } = props;
+  if (kind === "loading")
+    return (
+      <main className="passage-page" aria-busy="true" data-testid="passage-loading">
+        <p className="passage-soft" role="status">
+          {passageText(words, "passage.waiting")}
+        </p>
+      </main>
+    );
+  const { title, texts, acts } = NOTES[kind];
   return (
     <PassageFrame
-      {...{ lang, onClose }}
-      title={passageText(lang, note.title)}
+      {...{ words, busy, onClose }}
+      title={passageText(words, title)}
       testId={`passage-${kind}`}
     >
-      {note.texts.map((key, at) => (
+      {texts(words.side).map((key, at) => (
         <p key={key} className={at === 0 ? "passage-text" : "passage-soft"} role="status">
-          {passageText(lang, key, { n: MINUTES_LEFT })}
+          {passageText(words, key, { n: minutes })}
         </p>
       ))}
       <div className="passage-acts">
-        {note.acts.map(([act, look]) => (
+        {acts.map(([act, look]) => (
           <button
             key={act}
             type="button"
-            {...(look === "link" ? plainButton("link") : pillButton(look))}
+            {...pillButton(look)}
+            disabled={busy}
+            data-testid={`passage-${act}`}
             onClick={() => {
               onAct(act);
             }}
           >
-            {nameOf(lang, act)}
+            {nameOf(words, kind, act)}
           </button>
         ))}
       </div>
+      {children}
     </PassageFrame>
   );
 }

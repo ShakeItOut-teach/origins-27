@@ -33,7 +33,7 @@ function open(change: Partial<Props> = {}) {
   const base: Props = {
     account: null,
     community: null,
-    installer: { mode: () => "menu", subscribe: () => nothing, install: nothing },
+    installer: { passage: null, mode: () => "menu", subscribe: () => nothing, install: nothing },
     lang: "fr",
     tier: 12,
     troopRank: 2,

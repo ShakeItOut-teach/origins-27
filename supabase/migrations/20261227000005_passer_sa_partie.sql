@@ -220,6 +220,9 @@ begin
     select 1 from public.etats_joueur e
     where e.joueur = p_pour
       and coalesce((e.etat -> 'counters' ->> 'harvests')::bigint, 0) > 0
+  ) or (
+    not exists (select 1 from public.etats_joueur e where e.joueur = p_pour)
+    and exists (select 1 from public.comptes_ayant_joue c where c.joueur = p_pour)
   );
   if v.etat = 'pret' and v_joue and p_choisi is not true then
     return jsonb_build_object(

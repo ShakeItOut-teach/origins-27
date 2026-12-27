@@ -1,0 +1,176 @@
+import { noteGesture } from "./gestures";
+import type { PassageDeps } from "./passageCalls";
+import { cancelGiving, giveGame, lookAt, resumeGiving } from "./passageGive";
+import type { GiveView } from "./passageGive";
+import { choose, newCode, resumeReceiving } from "./passageReceive";
+import type { PassageGame, ReceiveView } from "./passageReceive";
+import { dropPassage, readPassage, savePassage } from "./passageRecord";
+import type { PassageKeep } from "./passageRecord";
+import { subscriber } from "./subscriber";
+
+export interface EraseView {
+  readonly kind: "erase";
+  readonly keep: PassageKeep;
+  readonly coming: PassageGame;
+  readonly here: PassageGame;
+}
+
+export type PassageView =
+  | Exclude<GiveView, { kind: "play" }>
+  | ReceiveView
+  | EraseView
+  | { readonly kind: "ask" | "loading" }
+  | { readonly kind: "failed"; readonly closes: boolean };
+
+type Next = PassageView | { readonly kind: "play" } | null;
+
+export interface PassageDesk {
+  readonly view: () => PassageView;
+  readonly busy: () => boolean;
+  readonly subscribe: (listener: () => void) => () => void;
+  readonly find: () => void;
+  readonly play: () => void;
+  readonly close: () => void;
+  readonly pick: (keep: PassageKeep) => void;
+  readonly unpick: () => void;
+  readonly erase: () => void;
+  readonly look: (code: string) => void;
+  readonly give: (code: string) => void;
+  readonly cancel: () => void;
+  readonly bringBack: () => void;
+  readonly retry: () => void;
+  readonly poll: () => void;
+}
+
+const POLLED: ReadonlySet<PassageView["kind"]> = new Set(["code", "ready", "choice"]);
+const HELD: ReadonlySet<string | undefined> = new Set(["give", "swap", "gone"]);
+
+interface Room {
+  readonly deps: PassageDeps;
+  readonly onPlay: () => void;
+  readonly listeners: Set<() => void>;
+  readonly asked: boolean;
+  view: PassageView;
+  busy: boolean;
+  turn: number;
+  task: () => Promise<Next>;
+}
+
+function tell(room: Room, more: Partial<Room> = {}): void {
+  Object.assign(room, more);
+  for (const listener of room.listeners) listener();
+}
+
+function show(room: Room, next: Next): void {
+  if (next?.kind === "play") room.onPlay();
+  else tell(room, { busy: false, ...(next === null ? {} : { view: next }) });
+}
+
+function run(room: Room, task: () => Promise<Next>): void {
+  if (room.busy) return;
+  room.turn += 1;
+  tell(room, { busy: true, task });
+  task().then(
+    (next) => {
+      show(room, next);
+    },
+    () => {
+      const closes = !HELD.has(readPassage(room.deps.storage)?.step);
+      show(room, { kind: "failed", closes });
+    },
+  );
+}
+
+function resume({ deps }: Room): Promise<Next> {
+  const passage = readPassage(deps.storage);
+  if (passage === null) return Promise.resolve({ kind: "play" });
+  if (passage.step === "find") return newCode(deps, false);
+  if (passage.step === "type") return Promise.resolve({ kind: "type", code: "", refusal: null });
+  return passage.step === "wait" || passage.step === "swap" || passage.step === "erase"
+    ? resumeReceiving(deps)
+    : resumeGiving(deps);
+}
+
+function leave({ deps, asked }: Room): Promise<Next> {
+  const passage = readPassage(deps.storage);
+  if (passage?.step === "wait" && passage.back) {
+    savePassage(deps.storage, { step: "gone" });
+    return Promise.resolve({ kind: "gone" });
+  }
+  if (passage !== null && passage.step !== "erase") dropPassage(deps.storage);
+  return Promise.resolve({ kind: asked ? "ask" : "play" });
+}
+
+function poll(room: Room): void {
+  if (room.busy || !POLLED.has(room.view.kind)) return;
+  const turn = room.turn;
+  const task = room.view.kind === "ready" ? resumeGiving : resumeReceiving;
+  task(room.deps).then(
+    (next) => {
+      if (room.turn === turn) show(room, next);
+    },
+    () => undefined,
+  );
+}
+
+const isBack = ({ deps }: Room): boolean => {
+  const passage = readPassage(deps.storage);
+  return passage?.step === "gone" || (passage?.step === "wait" && passage.back);
+};
+
+export function createPassageDesk(
+  deps: PassageDeps,
+  start: "ask" | "resume",
+  onPlay: () => void,
+): PassageDesk {
+  const asked = start === "ask";
+  const room: Room = {
+    ...{ deps, onPlay, asked, listeners: new Set(), busy: false, turn: 0 },
+    view: { kind: asked ? "ask" : "loading" },
+    task: () => resume(room),
+  };
+  if (asked) noteGesture("passageAsked");
+  else run(room, room.task);
+  const ask = (): void => {
+    run(room, () => newCode(deps, isBack(room)));
+  };
+  return {
+    view: () => room.view,
+    busy: () => room.busy,
+    subscribe: subscriber(room.listeners),
+    find: ask,
+    bringBack: ask,
+    play: onPlay,
+    close() {
+      run(room, () => leave(room));
+    },
+    pick(keep) {
+      const { view } = room;
+      if (view.kind === "choice")
+        run(room, () => Promise.resolve({ ...view, kind: "erase", keep }));
+    },
+    unpick() {
+      const { view } = room;
+      if (view.kind === "erase") run(room, () => Promise.resolve({ ...view, kind: "choice" }));
+    },
+    erase() {
+      const { view } = room;
+      if (view.kind === "erase") run(room, () => choose(deps, view.keep));
+    },
+    look(code) {
+      run(room, () => lookAt(deps, code));
+    },
+    give(code) {
+      run(room, () => giveGame(deps, code));
+    },
+    cancel() {
+      run(room, () => cancelGiving(deps));
+    },
+    retry() {
+      run(room, room.task);
+    },
+    poll() {
+      poll(room);
+    },
+  };
+}

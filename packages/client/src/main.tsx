@@ -10,6 +10,7 @@ import "./theme/pinch.css";
 import { StrictMode, useEffect, useState, useSyncExternalStore } from "react";
 import { createRoot } from "react-dom/client";
 import { browserSide, moveAgain, settleAddress } from "./addressBoot";
+import { settlePassage } from "./passageBoot";
 import { bringsCode, createApi, isLinkReturn } from "./game/api";
 import type { ApiDeps } from "./game/api";
 import { leaveHeldPage } from "./game/backMark";
@@ -90,9 +91,9 @@ if (friend.given) {
 
 // Installé sur l'écran d'accueil ? Android et ordinateur le disent par le mode d'affichage,
 // l'iPhone par un drapeau à lui.
+const iphoneApp = (navigator as { standalone?: boolean }).standalone === true;
 const standalone = (): boolean =>
-  window.matchMedia("(display-mode: standalone)").matches ||
-  (navigator as { standalone?: boolean }).standalone === true;
+  window.matchMedia("(display-mode: standalone)").matches || iphoneApp;
 
 /** Le navigateur propose l'installation par un événement qu'il faut garder pour plus tard. */
 interface InstallEvent extends Event {
@@ -112,7 +113,7 @@ window.addEventListener("appinstalled", () => {
   installEvent = null;
   installChanged();
 });
-const installer: Installer = {
+const installer: Omit<Installer, "passage"> = {
   mode: () =>
     installMode({
       standalone: standalone(),
@@ -180,6 +181,16 @@ const device = deviceKind(
   Math.min(window.screen.width, window.screen.height),
   navigator.maxTouchPoints > 0,
 );
+
+const passage = await settlePassage({
+  server: trial ? null : SERVER,
+  ...{ browser, iphoneApp, byLink: linkReturn, userAgent: navigator.userAgent },
+  lang: () => initialLang(window.localStorage, navigator.languages),
+  render: (page) => {
+    root.render(page);
+  },
+});
+const homeScreen: Installer = { ...installer, passage };
 
 const played = createPlayedLink();
 const api =
@@ -343,7 +354,7 @@ function Root() {
                   session={api?.session ?? null}
                   account={api?.account ?? null}
                   community={api?.community ?? null}
-                  installer={installer}
+                  installer={homeScreen}
                   onAccountDeleted={restart}
                   lang={lang}
                   onSwitchLang={() => {

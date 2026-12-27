@@ -3,12 +3,14 @@ import { useSyncExternalStore } from "react";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import type { Installer } from "../game/visit";
+import { PassageEntry } from "./PassageEntry";
 import "./InstallEntry.css";
 
 export function InstallEntry(props: { readonly installer: Installer; readonly lang: Lang }) {
   const { installer, lang } = props;
   const install = useSyncExternalStore(installer.subscribe, installer.mode, installer.mode);
   const t = (key: TextKey): string => translate(lang, key);
+  if (installer.passage !== null) return <PassageEntry lang={lang} door={installer.passage} />;
   if (install === "done") {
     return (
       <p className="account-note" data-testid="install-done">

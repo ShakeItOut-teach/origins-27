@@ -1,76 +1,57 @@
-import type { PassageTextKey } from "@o27/data";
+import type { PassageEntryKey } from "@o27/data";
+import { useState } from "react";
 import { pillButton, plainButton } from "../game/buttonKind";
-import { passageText } from "../game/passageText";
-import { translate } from "../game/text";
+import type { PassageDoor } from "../game/passageDoor";
+import { passageEntryText } from "../game/passageEntryText";
 import type { Lang } from "../game/text";
-import type { PassageGame } from "./PassageChoice";
+import { PassageInstall } from "./OnDemandViews";
 import "./InstallEntry.css";
-import "./Passage.css";
-
-type Act = "how" | "type" | "find" | "open" | "delete";
-
-const ACTS: Readonly<Record<Act, PassageTextKey>> = {
-  how: "passage.entry.how",
-  type: "passage.entry.type",
-  find: "passage.find",
-  open: "passage.aside.open",
-  delete: "passage.aside.delete",
-};
 
 const ENTRIES = {
-  browser: {
-    title: "passage.entry.title",
-    text: "passage.entry.text",
-    acts: ["how", "type"],
-  },
-  app: { title: "passage.here.title", text: "passage.here.text", acts: ["find", "type"] },
-  aside: { title: "passage.aside.title", text: null, acts: ["open", "delete"] },
-} as const satisfies Readonly<
-  Record<string, { title: PassageTextKey; text: PassageTextKey | null; acts: readonly [Act, Act] }>
->;
+  browser: ["passage.entry.title", "passage.entry.text", "passage.entry.how"],
+  app: ["passage.here.title", "passage.here.text", "passage.find"],
+} as const satisfies Readonly<Record<PassageDoor["side"], readonly PassageEntryKey[]>>;
 
-export function PassageEntry(props: {
-  readonly lang: Lang;
-  readonly kind: keyof typeof ENTRIES;
-  readonly aside?: PassageGame;
-  readonly onAct: (act: Act) => void;
-}) {
-  const { lang, kind, aside, onAct } = props;
-  const { title, text, acts } = ENTRIES[kind];
-  const [first, second] = acts;
+export function PassageEntry({ lang, door }: { readonly lang: Lang; readonly door: PassageDoor }) {
+  const [how, setHow] = useState(false);
+  const t = (key: PassageEntryKey): string => passageEntryText(lang, key);
+  const [title, text, act] = ENTRIES[door.side];
+  const type = (): void => {
+    door.open("type");
+  };
   return (
-    <div className="install-entry" data-testid={`passage-entry-${kind}`}>
-      <strong>{passageText(lang, title)}</strong>
-      {text !== null && <span>{passageText(lang, text)}</span>}
-      {aside !== undefined && (
-        <span>
-          {passageText(lang, "passage.choice.facts", {
-            nucleus: translate(lang, "organelle.nucleus.name"),
-            level: aside.level,
-            date: aside.date,
-          })}
-        </span>
-      )}
-      <div className="passage-pair">
+    <div className="install-entry" data-testid="passage-entry">
+      <strong>{t(title)}</strong>
+      <span>{t(text)}</span>
+      <div className="install-pair">
         <button
           type="button"
           {...pillButton("quiet", "small")}
+          data-testid="passage-act"
           onClick={() => {
-            onAct(first);
+            if (door.side === "app") door.open("find");
+            else setHow(true);
           }}
         >
-          {passageText(lang, ACTS[first])}
+          {t(act)}
         </button>
         <button
           type="button"
           {...plainButton("link")}
-          onClick={() => {
-            onAct(second);
-          }}
+          data-testid="passage-type-open"
+          onClick={type}
         >
-          {passageText(lang, ACTS[second])}
+          {t("passage.entry.type")}
         </button>
       </div>
+      {how && (
+        <PassageInstall
+          {...{ lang, browser: door.browser, onType: type }}
+          onClose={() => {
+            setHow(false);
+          }}
+        />
+      )}
     </div>
   );
 }

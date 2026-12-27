@@ -2,6 +2,8 @@
 import type { UpdateTextKey } from "../fr/updates";
 
 export const enUpdates = {
+  "update.passage":
+    "On iPhone, your game moves from the browser to the app on your home screen, without an email: follow “The game on your home screen” in “My game”, Settings tab.",
   "update.keptGame":
     "When an email opens another game, your previous game stays kept: open it again in “My game”, Settings tab.",
   "update.specimens":

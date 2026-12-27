@@ -143,11 +143,15 @@ async function gamesOf(
 async function choice({ deps, caller }: Ask, reply: Body): Promise<GameResponse> {
   const from = reply.de;
   if (typeof from !== "string") throw unreadable("attendre_passage");
-  const games = await gamesOf(deps, {
+  const since = {
     [from]: countIn(reply, "debut_de", "attendre_passage"),
     [caller.playerId]: countIn(reply, "debut_pour", "attendre_passage"),
+  };
+  const games = await gamesOf(deps, since);
+  return said("choice", {
+    coming: games[from] ?? { name: null, level: null, since: since[from] },
+    here: games[caller.playerId] ?? { name: null, level: null, since: since[caller.playerId] },
   });
-  return said("choice", { browser: games[from] ?? null, app: games[caller.playerId] ?? null });
 }
 
 async function wait(ask: Ask): Promise<GameResponse> {

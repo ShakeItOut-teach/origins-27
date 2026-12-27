@@ -17,7 +17,18 @@
   width: min(100%, 420px);
 }
 
-.passage-body > h1 {
+.passage-head {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: start;
+  gap: var(--space-3);
+}
+
+.passage-head > h1:focus {
+  outline: none;
+}
+
+.passage-head > h1 {
   margin: 0;
   font-family: var(--font-title);
   font-weight: 600;
@@ -155,12 +166,4 @@
   display: grid;
   gap: var(--space-1);
   margin: 0;
-}
-
-.passage-pair {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2) var(--space-4);
-  margin-top: var(--space-2);
 }

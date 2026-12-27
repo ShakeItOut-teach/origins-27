@@ -27,6 +27,7 @@ import type { LinkArrivalSheet as LinkArrivalNow } from "./LinkArrivalSheet";
 import type { MapView as MapViewNow } from "./MapView";
 import type { NamesPanel as NamesPanelNow } from "./NamesPanel";
 import { OnDemand } from "./OnDemand";
+import type { PassageInstall as PassageInstallNow } from "./PassageInstall";
 import type { PlayerSheet as PlayerSheetNow } from "./PlayerSheet";
 import type { RankingSheet as RankingSheetNow } from "./RankingSheet";
 import type { ResearchView as ResearchViewNow } from "./ResearchView";
@@ -89,6 +90,9 @@ const linkArrival = createPart(() =>
 );
 const mapView = createPart(() => import("./MapView").then((module) => module.MapView));
 const namesPanel = createPart(() => import("./NamesPanel").then((module) => module.NamesPanel));
+const passageInstall = createPart(() =>
+  import("./PassageInstall").then((module) => module.PassageInstall),
+);
 const playerSheet = createPart(() => import("./PlayerSheet").then((module) => module.PlayerSheet));
 const rankingSheet = createPart(() =>
   import("./RankingSheet").then((module) => module.RankingSheet),
@@ -213,6 +217,10 @@ export function FriendRaidedSheet(
 
 export function NamesPanel(props: ComponentProps<typeof NamesPanelNow>) {
   return <OnDemand part={namesPanel} props={props} />;
+}
+
+export function PassageInstall(props: ComponentProps<typeof PassageInstallNow>) {
+  return <OnDemand part={passageInstall} props={props} sheet onDismiss={props.onClose} />;
 }
 
 export function PlayerSheet(props: ComponentProps<typeof PlayerSheetNow>) {

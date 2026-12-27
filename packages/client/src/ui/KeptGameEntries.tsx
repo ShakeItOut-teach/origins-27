@@ -50,7 +50,7 @@ export function KeptGameEntry(props: {
   );
 }
 
-function Entries({ desk, lang }: { readonly desk: KeptDesk; readonly lang: Lang }) {
+export function KeptGameList({ desk, lang }: { readonly desk: KeptDesk; readonly lang: Lang }) {
   const games = useSyncExternalStore(desk.games.subscribe, desk.games.list, desk.games.list);
   return games.map((game) => (
     <KeptGameEntry key={game.session.refresh} {...{ desk, game, lang }} />
@@ -59,5 +59,5 @@ function Entries({ desk, lang }: { readonly desk: KeptDesk; readonly lang: Lang 
 
 export function KeptGameEntries({ lang }: { readonly lang: Lang }) {
   const desk = useContext(Kept);
-  return desk === null ? null : <Entries {...{ desk, lang }} />;
+  return desk === null ? null : <KeptGameList {...{ desk, lang }} />;
 }

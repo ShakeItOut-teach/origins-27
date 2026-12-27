@@ -4,6 +4,7 @@
  * Et de quoi proposer l'installation du jeu sur l'écran d'accueil.
  */
 import type { DeviceKind } from "@o27/data";
+import type { PassageDoor } from "./passageDoor";
 
 /** Où l'appareil retient la source de la toute première visite. */
 const SOURCE_KEY = "o27.source";
@@ -75,6 +76,7 @@ export function installMode(device: {
 
 /** L'installation du jeu, vue de l'interface : où on en est, et de quoi la lancer. */
 export interface Installer {
+  readonly passage: PassageDoor | null;
   readonly mode: () => InstallMode;
   /** Ouvre la fenêtre d'installation du navigateur, quand il en a une. */
   readonly install: () => void;
