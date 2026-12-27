@@ -5,6 +5,8 @@ marqués « Choix de Claude » restent à confirmer (branche `film-accueil`).
 Remplace, dans l'ADR 0147, le premier écran de l'arrivée (décision 1 : l'objectif devant un APEX), et,
 dans l'ADR 0159, les deux derniers paragraphes de l'accroche. La descente et la naissance ne changent
 pas.
+Changé en partie par l'ADR 0221 (27/12/2026) : quand le navigateur refuse de lancer le film, un bouton
+« lecture » le propose (point 4), et deux mesures de plus le comptent (point 9).
 
 ## Contexte
 
@@ -60,8 +62,10 @@ en français, et ce même film sert aux joueurs anglais.
    né ne passe pas ici, donc ne télécharge rien.
 4. **Tout échec mène à la page sans film** : une image, les six étapes, la phrase de fin entière, la même
    phrase et le même bouton. Le film n'est pas même demandé avec les données économisées, un réseau 2g
-   ou 3g, ou « réduire les animations ». Il laisse la place si le navigateur le refuse, si le fichier ne
-   vient pas, ou s'il n'avance plus pendant huit secondes, au départ comme en route. Les huit secondes
+   ou 3g, ou « réduire les animations ». Il laisse la place si le fichier ne vient pas, ou s'il n'avance
+   plus pendant huit secondes, au départ comme en route. Si le navigateur refuse de le lancer sans un
+   toucher (un iPhone en économie d'énergie), la page sans film porte en plus un bouton « lecture », sans
+   limite de temps (ADR 0221). Les huit secondes
    repartent quand le film est demandé ; une page qui n'a pas fini de charger en huit secondes passe
    aussi à la page sans film, sans demander le film. Réseau faible, données économisées ou film
    abandonné en route : c'est l'image d'attente (30 Ko), déjà là quand le film a été tenté.

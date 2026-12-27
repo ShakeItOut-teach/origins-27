@@ -22,6 +22,8 @@ export const ARRIVAL_FILM_GESTURES = [
   "arriveFilmEnd",
   "arriveFilmSound",
   "arriveFilmStill",
+  "arriveFilmAsk",
+  "arriveFilmTouch",
 ] as const;
 
 export const ARRIVAL_GESTURES = [

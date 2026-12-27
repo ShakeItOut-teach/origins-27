@@ -35,3 +35,9 @@
   font-size: var(--font-size-3);
   line-height: 1.35;
 }
+
+@media (max-width: 539px), (max-width: 767px) and (orientation: portrait) {
+  .invited-by + .film-ask {
+    padding-top: 132px;
+  }
+}

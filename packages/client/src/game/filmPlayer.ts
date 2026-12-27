@@ -21,12 +21,19 @@ export interface FilmVideo {
 
 export interface FilmShown {
   readonly still: boolean;
+  readonly asks: boolean;
   readonly moment: number | null;
   readonly lit: boolean;
   readonly sound: boolean;
 }
 
-export const FILM_START: FilmShown = { still: false, moment: null, lit: false, sound: false };
+export const FILM_START: FilmShown = {
+  still: false,
+  asks: false,
+  moment: null,
+  lit: false,
+  sound: false,
+};
 export const FILM_STILL: FilmShown = { ...FILM_START, still: true };
 
 export interface FilmStage {
@@ -41,6 +48,7 @@ export interface FilmStage {
 }
 
 export interface FilmControl {
+  readonly start: () => void;
   readonly toggleSound: () => void;
   readonly stop: () => void;
 }
@@ -87,6 +95,14 @@ class FilmPlayer implements FilmControl {
     ];
   }
 
+  readonly start = (): void => {
+    if (this.over || !this.shown.asks) return;
+    this.quietSeconds = 0;
+    this.play();
+    this.noteOnce("arriveFilmTouch");
+    this.show({ asks: false });
+  };
+
   readonly toggleSound = (): void => {
     if (this.over) return;
     this.video.muted = !this.video.muted;
@@ -124,9 +140,15 @@ class FilmPlayer implements FilmControl {
     if (!this.video.muted) {
       this.mute();
       this.play();
-    } else if (isNamed(error, "NotAllowedError")) this.freeze();
+    } else if (isNamed(error, "NotAllowedError")) this.ask();
     else this.fail();
   };
+
+  private ask(): void {
+    this.dropFrame();
+    this.noteOnce("arriveFilmAsk");
+    this.show({ ...FILM_START, asks: true });
+  }
 
   private mute(): void {
     this.video.muted = true;
@@ -145,7 +167,7 @@ class FilmPlayer implements FilmControl {
   };
 
   private readonly watch = (): void => {
-    if (this.stage.page.hidden) return;
+    if (this.stage.page.hidden || this.shown.asks) return;
     const at = this.video.currentTime;
     this.quietSeconds = at === this.lastTime ? this.quietSeconds + 1 : 0;
     this.lastTime = at;
@@ -157,6 +179,7 @@ class FilmPlayer implements FilmControl {
   };
 
   private readonly follow = (isShown: boolean): void => {
+    if (this.shown.asks) return;
     this.quietSeconds = 0;
     if (isShown) {
       this.play();

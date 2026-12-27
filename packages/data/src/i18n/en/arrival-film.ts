@@ -1,6 +1,7 @@
 import type { ArrivalFilmTextKey } from "../fr/arrival-film";
 
 export const enArrivalFilm: Readonly<Record<ArrivalFilmTextKey, string>> = {
+  "film.play": "Play the film",
   "film.base": "Build your base",
   "film.harvest": "Harvest",
   "film.army": "Raise an army",

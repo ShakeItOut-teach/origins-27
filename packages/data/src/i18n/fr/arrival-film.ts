@@ -1,4 +1,5 @@
 export const frArrivalFilm = {
+  "film.play": "Lancer le film",
   "film.base": "Créez votre base",
   "film.harvest": "Récoltez",
   "film.army": "Créez une armée",

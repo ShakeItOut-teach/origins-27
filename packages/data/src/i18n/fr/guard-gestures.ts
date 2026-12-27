@@ -255,6 +255,8 @@ export const frGuardGestures = {
   "gesture.arriveFilmEnd": "Film de l’arrivée\u00A0: vu jusqu’au bout",
   "gesture.arriveFilmSound": "Film de l’arrivée\u00A0: son mis",
   "gesture.arriveFilmStill": "Film de l’arrivée\u00A0: page sans film",
+  "gesture.arriveFilmAsk": "Film de l’arrivée\u00A0: bouton de lecture montré",
+  "gesture.arriveFilmTouch": "Film de l’arrivée\u00A0: bouton de lecture touché",
   "gesture.arriveApexFast": "Arrivée : premier écran, moins de 5 s",
   "gesture.arriveApexSlow": "Arrivée : premier écran, 5 à 30 s",
   "gesture.arriveApexLate": "Arrivée : premier écran, plus de 30 s",

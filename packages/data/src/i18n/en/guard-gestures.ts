@@ -257,6 +257,8 @@ export const enGuardGestures = {
   "gesture.arriveFilmEnd": "Arrival film: seen to the end",
   "gesture.arriveFilmSound": "Arrival film: sound on",
   "gesture.arriveFilmStill": "Arrival film: page without film",
+  "gesture.arriveFilmAsk": "Arrival film: play button shown",
+  "gesture.arriveFilmTouch": "Arrival film: play button tapped",
   "gesture.arriveApexFast": "Arrival: first screen, under 5 s",
   "gesture.arriveApexSlow": "Arrival: first screen, 5 to 30 s",
   "gesture.arriveApexLate": "Arrival: first screen, over 30 s",
