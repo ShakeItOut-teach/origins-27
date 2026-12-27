@@ -262,7 +262,7 @@
       "packages/client/src/game/newAddress.ts": 72,
       "packages/client/src/game/newAddressArrive.ts": 48,
       "packages/client/src/game/newAddressMove.test.ts": 34,
-      "packages/client/src/game/newAddressMove.ts": 49,
+      "packages/client/src/game/newAddressMove.ts": 48,
       "packages/client/src/game/noteMove.ts": 5,
       "packages/client/src/game/notify-stats.ts": 8,
       "packages/client/src/game/notify.test.ts": 4,

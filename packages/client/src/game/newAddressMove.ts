@@ -27,6 +27,7 @@ import {
   writeDeparture,
   writePending,
 } from "./newAddress";
+import { openKeptHere } from "./keptGames";
 import type { Departure, PageLocation, PendingMove } from "./newAddress";
 import {
   REFRESH_PATH,
@@ -81,11 +82,16 @@ function restore(storage: SessionStorage, pending: PendingMove): FormerOutcome {
   return STAY;
 }
 
-/** La partie est partie : la session d'ici ne sert plus, on la suit. */
+function leaveOrStay(storage: SessionStorage, target: string): FormerOutcome {
+  if (!openKeptHere(storage)) return go(target);
+  storage.setItem(STAY_KEY, STAYING);
+  return STAY;
+}
+
 function follow(storage: SessionStorage, pending: PendingMove): FormerOutcome {
   storage.setItem(SESSION_KEY, "");
   storage.setItem(MOVE_KEY, "");
-  return go(pending.target);
+  return leaveOrStay(storage, pending.target);
 }
 
 /**
@@ -160,7 +166,8 @@ async function decide(deps: FormerDeps): Promise<FormerOutcome> {
   const { storage, at } = deps;
   const pending = readPending(storage);
   if (pending !== null) return checkPending(deps, pending);
-  if (loadSession(storage, SESSION_KEY) === null) return go(homeUrl(at, deps.referrer));
+  if (loadSession(storage, SESSION_KEY) === null)
+    return leaveOrStay(storage, homeUrl(at, deps.referrer));
   if (storage.getItem(STAY_KEY) === STAYING) return STAY;
   const departure = readDeparture(storage);
   const device = codeIn(at.hash, DEVICE_PARAM);
