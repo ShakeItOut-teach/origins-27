@@ -21,12 +21,19 @@ export interface FilmVideo {
 
 export interface FilmShown {
   readonly still: boolean;
+  readonly asks: boolean;
   readonly moment: number | null;
   readonly lit: boolean;
   readonly sound: boolean;
 }
 
-export const FILM_START: FilmShown = { still: false, moment: null, lit: false, sound: false };
+export const FILM_START: FilmShown = {
+  still: false,
+  asks: false,
+  moment: null,
+  lit: false,
+  sound: false,
+};
 export const FILM_STILL: FilmShown = { ...FILM_START, still: true };
 
 export interface FilmStage {
@@ -41,6 +48,7 @@ export interface FilmStage {
 }
 
 export interface FilmControl {
+  readonly start: () => void;
   readonly toggleSound: () => void;
   readonly stop: () => void;
 }
@@ -87,6 +95,14 @@ class FilmPlayer implements FilmControl {
     ];
   }
 
+  readonly start = (): void => {
+    if (this.over || !this.shown.asks) return;
+    this.quietSeconds = 0;
+    this.play();
+    this.noteOnce("arriveFilmTouch");
+    this.show({ asks: false });
+  };
+
   readonly toggleSound = (): void => {
     if (this.over) return;
     this.video.muted = !this.video.muted;
@@ -102,8 +118,7 @@ class FilmPlayer implements FilmControl {
     for (const leave of this.leave) leave();
     this.video.removeEventListener("error", this.fail);
     this.video.pause();
-    this.video.removeAttribute("src");
-    this.video.load();
+    this.empty();
   };
 
   private readonly begin = (): void => {
@@ -124,9 +139,21 @@ class FilmPlayer implements FilmControl {
     if (!this.video.muted) {
       this.mute();
       this.play();
-    } else if (isNamed(error, "NotAllowedError")) this.freeze();
+    } else if (isNamed(error, "NotAllowedError")) this.ask();
     else this.fail();
   };
+
+  private empty(): void {
+    this.video.removeAttribute("src");
+    this.video.load();
+  }
+
+  private ask(): void {
+    this.dropFrame();
+    if (this.video.currentTime === 0) this.empty();
+    this.noteOnce("arriveFilmAsk");
+    this.show({ ...FILM_START, asks: true });
+  }
 
   private mute(): void {
     this.video.muted = true;
@@ -145,18 +172,29 @@ class FilmPlayer implements FilmControl {
   };
 
   private readonly watch = (): void => {
-    if (this.stage.page.hidden) return;
+    if (this.stage.page.hidden || this.shown.asks) return;
     const at = this.video.currentTime;
     this.quietSeconds = at === this.lastTime ? this.quietSeconds + 1 : 0;
     this.lastTime = at;
-    if (this.quietSeconds >= FILM_PATIENCE_SECONDS) this.freeze();
+    if (this.quietSeconds >= FILM_PATIENCE_SECONDS) this.giveUp();
     else if (this.video.paused) {
       if (this.ready && !this.video.muted) this.mute();
       this.play();
     }
   };
 
+  private giveUp(): void {
+    if (!this.noted.has("arriveFilmTouch")) {
+      this.freeze();
+      return;
+    }
+    this.video.pause();
+    this.video.muted = true;
+    this.ask();
+  }
+
   private readonly follow = (isShown: boolean): void => {
+    if (this.shown.asks) return;
     this.quietSeconds = 0;
     if (isShown) {
       this.play();

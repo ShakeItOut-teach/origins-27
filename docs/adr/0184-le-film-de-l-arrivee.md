@@ -5,6 +5,9 @@ marqués « Choix de Claude » restent à confirmer (branche `film-accueil`).
 Remplace, dans l'ADR 0147, le premier écran de l'arrivée (décision 1 : l'objectif devant un APEX), et,
 dans l'ADR 0159, les deux derniers paragraphes de l'accroche. La descente et la naissance ne changent
 pas.
+Changé en partie par l'ADR 0221 (27/12/2026) : quand le navigateur refuse de lancer le film, un bouton
+« lecture » le propose (point 4), la musique du jeu et le retour sur la page suivent cette attente
+(points 5 et 6), et deux mesures de plus la comptent (point 9).
 
 ## Contexte
 
@@ -60,19 +63,23 @@ en français, et ce même film sert aux joueurs anglais.
    né ne passe pas ici, donc ne télécharge rien.
 4. **Tout échec mène à la page sans film** : une image, les six étapes, la phrase de fin entière, la même
    phrase et le même bouton. Le film n'est pas même demandé avec les données économisées, un réseau 2g
-   ou 3g, ou « réduire les animations ». Il laisse la place si le navigateur le refuse, si le fichier ne
-   vient pas, ou s'il n'avance plus pendant huit secondes, au départ comme en route. Les huit secondes
-   repartent quand le film est demandé ; une page qui n'a pas fini de charger en huit secondes passe
-   aussi à la page sans film, sans demander le film. Réseau faible, données économisées ou film
-   abandonné en route : c'est l'image d'attente (30 Ko), déjà là quand le film a été tenté.
+   ou 3g, ou « réduire les animations ». Il laisse la place si le fichier ne vient pas, ou s'il n'avance
+   plus pendant huit secondes, au départ comme en route. Si le navigateur refuse de le lancer sans un
+   toucher (un iPhone en économie d'énergie), la page sans film porte en plus un bouton « lecture », sans
+   limite de temps ; lancé par ce bouton, le film qui n'avance plus pendant huit secondes le rend
+   (ADR 0221). Les huit secondes repartent quand le film est demandé ; une page qui n'a pas fini de
+   charger en huit secondes passe aussi à la page sans film, sans demander le film. Réseau faible,
+   données économisées ou film abandonné en route : c'est l'image d'attente (30 Ko), déjà là quand le film a été tenté.
    Aucun bouton n'arrête le film : le propriétaire l'a refusé.
    « Réduire les animations » donne la page sans film.
 5. **Le son.** Le film part muet. Un seul bouton, en haut à droite, le met et le coupe. La musique du
    jeu se tait tant que le film est à l'écran (`game/musicHold.ts`), puis revient au réglage du joueur ;
    ce réglage n'est jamais écrit. Son coupé, il le reste. Si le téléphone ou le joueur met le film en
-   pause pendant que le son est mis, il reprend muet, et le bouton le dit.
-6. **L'onglet caché** arrête le film ; revenu, il reprend. Quitter l'écran rend la vidéo et son
-   téléchargement (F-16). Sous l'arrivée, la cellule est cachée : sa boucle de dessin s'arrête (F-16).
+   pause pendant que le son est mis, il reprend muet, et le bouton le dit ; si cette reprise est refusée,
+   le bouton « lecture » revient. La musique du jeu se tait aussi pendant l'attente du toucher (ADR 0221).
+6. **L'onglet caché** arrête le film ; revenu, il reprend. Pendant l'attente du toucher, revenir n'essaie
+   rien (ADR 0221). Quitter l'écran rend la vidéo et son téléchargement (F-16). Sous
+   l'arrivée, la cellule est cachée : sa boucle de dessin s'arrête (F-16).
 7. **Les fichiers sont dans `public/film/`, leur empreinte dans leur nom**, vérifiée par un essai : un
    film refait change de nom, et personne ne garde l'ancien. Le programme de mise en réserve (`sw.js`)
    ne touche pas à ce dossier, y compris dans sa version déjà installée : il ne garde que `/assets/` et
