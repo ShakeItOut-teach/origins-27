@@ -20,17 +20,26 @@ export function named(state: PlayerState, name: string | null): PlayerState {
 }
 
 export interface OwnName {
-  readonly take: (state: PlayerState, name: string | null) => PlayerState;
+  readonly take: (state: PlayerState, name: string | null, chosenAt: number | null) => PlayerState;
   readonly keep: (state: PlayerState) => PlayerState;
 }
 
+interface Held {
+  readonly name: string | null;
+  readonly seed: number;
+  readonly until: number;
+}
+
 export function ownName(): OwnName {
-  let held: { readonly name: string | null; readonly until: number } | null = null;
+  let held: Held | null = null;
   return {
-    take(state, name) {
-      held = { name, until: state.now + NAME_HELD_MS };
+    take(state, name, chosenAt) {
+      held = chosenAt === null ? null : { name, seed: state.seed, until: chosenAt + NAME_HELD_MS };
       return named(state, name);
     },
-    keep: (state) => (held === null || state.now > held.until ? state : named(state, held.name)),
+    keep: (state) =>
+      held === null || state.seed !== held.seed || state.now > held.until
+        ? state
+        : named(state, held.name),
   };
 }

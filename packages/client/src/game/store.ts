@@ -91,7 +91,7 @@ export interface GameStore extends RequestReaders {
   readonly getFriendTaking: () => FriendTaking;
   readonly friendPageAsked: () => (page: FriendPageHeard) => void;
   readonly getInvited: () => Invited | null;
-  readonly renamed: (name: string | null) => void;
+  readonly renamed: (name: string | null, chosenAt: number | null) => void;
 }
 
 export type SendOrder = (order: Order, onlyIfPreviousAccepted?: boolean) => OrderResult;
@@ -406,8 +406,8 @@ export function createStore(deps: StoreDeps): GameStore {
     getState: () => state,
     ...visitReaders(heard, remote, orders, notify),
     isReady: () => ready,
-    renamed(name) {
-      commit(own.take(state, name), [], true);
+    renamed(name, chosenAt) {
+      commit(own.take(state, name, chosenAt), [], true);
     },
     ...hearing(listeners, eventListeners, orders),
     send(order, onlyIfPreviousAccepted) {

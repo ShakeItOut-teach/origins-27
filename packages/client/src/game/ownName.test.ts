@@ -42,8 +42,24 @@ describe("son propre nom, dès que le serveur l'a gardé", () => {
   it("une foule plus vieille que le changement ne ramène pas l'ancien nom, puis le serveur reprend la main", () => {
     const own = ownName();
     expect(own.keep(seen)).toBe(seen);
-    own.take(seen, "Mirtal");
+    own.take(seen, "Mirtal", 1000);
     expect(shownName(own.keep({ ...seen, now: 1000 + NAME_HELD_MS }))).toBe("Mirtal");
     expect(shownName(own.keep({ ...seen, now: 1001 + NAME_HELD_MS }))).toBe(latin);
+  });
+
+  it("un nom gardé ne se pose pas sur une autre partie", () => {
+    const own = ownName();
+    own.take(seen, "Mirtal", 1000);
+    const another = { ...seen, seed: seen.seed + 1 };
+    expect(own.keep(another)).toBe(another);
+  });
+
+  it("un ancien nom relu n'est pas gardé contre le serveur", () => {
+    const fresh = named(seen, "Nova");
+    for (const chosenAt of [1000 - 8 * 86_400_000, null]) {
+      const own = ownName();
+      own.take(seen, "Mirtal", chosenAt);
+      expect(own.keep(fresh)).toBe(fresh);
+    }
   });
 });

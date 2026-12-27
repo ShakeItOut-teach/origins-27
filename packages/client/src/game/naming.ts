@@ -9,6 +9,8 @@ import { subscriber } from "./subscriber";
 import { fillText, formatTimer, translate } from "./text";
 import type { Lang } from "./text";
 
+const WEEK_MS = PLAYER_NAME.changeDays * 86_400_000;
+
 export type AskName = (request: NameRequest) => Promise<Response>;
 export type NameStore = Pick<GameStore, "renamed">;
 
@@ -52,7 +54,7 @@ export function createNameBook(ask: AskName, store: NameStore): NameBook {
     for (const listener of listeners) listener();
   };
   const adopt = ({ name, nextAt }: NameRead): void => {
-    store.renamed(name);
+    store.renamed(name, nextAt === null ? null : nextAt - WEEK_MS);
     show({ status: "known", nextAt });
   };
   return {
@@ -73,6 +75,7 @@ export function createNameBook(ask: AskName, store: NameStore): NameBook {
       if (reply === "tooMany") return reply;
       const read = reply ?? (await asked(ask, {}));
       if (read === null || read === "tooMany") return "failed";
+      turn += 1;
       adopt(read);
       if (read.name === name) return null;
       return reply === null ? "failed" : refusalOf(reply);
@@ -88,7 +91,6 @@ export function sharedNameBook(ask: AskName, store: NameStore): NameBook {
   return book;
 }
 
-const WEEK_MS = PLAYER_NAME.changeDays * 86_400_000;
 const UNFINISHED: readonly NameRefusal[] = ["short", "letters"];
 
 export function typedProblem(typed: string): NameShape["problem"] {
