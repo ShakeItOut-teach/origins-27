@@ -4,7 +4,8 @@ Date : 2026-12-27 · État : proposée ; ce que le propriétaire a dit est cité
 confirmer ». Branche `finir-avec-accelerateurs`, partie de `prochaine-version`.
 
 Change en partie l'ADR 0139 : un coffre donne toujours des heures, mais une heure entamée ne se perd plus. Change en partie l'ADR 0145 : trois
-contrôles du grand pilleur se jugent en médiane, avec les mêmes limites. Suit l'ADR 0082 (la minute d'« Annuler ») et l'ADR 0062 (les gestes
+contrôles du grand pilleur se jugent en médiane, avec les mêmes limites. Change en partie l'ADR 0085, point 1 : sur un petit téléphone, la fiche
+de l'évolution choisie se décolle tant que les deux boutons d'accélérateur sont là. Suit l'ADR 0082 (la minute d'« Annuler ») et l'ADR 0062 (les gestes
 comptés).
 
 **La sauvegarde passe de la version 44 à la 45** (B-20, C-16). Pas de migration de la base, aucun chiffre d'équilibre changé, aucune règle du
@@ -75,6 +76,22 @@ Le même jour, sur la première forme proposée, qui aurait dépensé des heures
 12. Trois compteurs par palier, sans nom de joueur, dans la table des gestes (ADR 0062), écrits par le serveur à chaque ordre accepté :
     `boostHour`, `boostFinish` et `boostAll`. Ils comptent des ordres, pas des joueurs : une heure à la fois, un travail fini d'un coup (même à moins
     d'une heure de sa fin), ou toute la réserve donnée sans finir. On lira la part de chacun, par palier.
+
+## Le panneau de l'évolution choisie, sur un petit téléphone
+
+À 320 × 568, le second bouton passait à la ligne et s'ouvrait caché sous la fiche de l'évolution choisie, collée en bas de l'écran (ADR 0085,
+point 1). La session qui coordonne a montré la capture au propriétaire et lui a proposé, mot pour mot :
+
+> « pendant qu'une évolution est en cours, ce panneau descend avec la page au lieu de rester collé. On voit alors les deux boutons. Sur un
+> téléphone plus grand, rien ne change. »
+
+Elle a demandé : « Est-ce que je fais corriger ce panneau comme ça ? » Sa réponse, le 27/12/2026, mot pour mot :
+
+> « Ça me va très bien »
+
+Sur un écran de 640 px de haut au plus et de 767 px de large au plus, la fiche suit donc la page, entière, tant que le second bouton
+d'accélérateur est là (`ui/TreeDetail.css`). « Exprimer » y est éteint de toute façon pendant une évolution. Avec un seul bouton, la fiche
+reste collée : à 320 × 568, page ouverte sans défiler, elle recouvre les 8 derniers pixels du bouton, dont le texte reste lisible. La page des cellules filles ne change pas.
 
 ## Choix de Claude, à confirmer
 

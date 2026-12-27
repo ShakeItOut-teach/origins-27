@@ -107,4 +107,14 @@
     gap: var(--space-1);
     font-size: var(--font-size-3);
   }
+
+  .evolutions:has(.sheet-tools > .button + .button > .sheet-boost-left) > .tree-detail {
+    position: static;
+    max-height: none;
+    overflow: visible;
+  }
+
+  .evolutions:has(.sheet-tools > .button + .button > .sheet-boost-left) .tree-detail-act {
+    position: static;
+  }
 }
