@@ -1,7 +1,7 @@
-import { tidyName } from "@o27/core";
+import { nameShape, tidyName } from "@o27/core/player-name";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { noteGesture } from "./gestures";
-import { sharedNameBook, typedProblem } from "./naming";
+import { sharedNameBook } from "./naming";
 import type { AskName, NameRefusal, NameStore, NameView } from "./naming";
 
 interface Writing {
@@ -95,7 +95,7 @@ export function useNaming(asks: {
         leave();
         return;
       }
-      const problem = writing.typed.trim() === "" ? "short" : typedProblem(writing.typed);
+      const { problem } = nameShape(writing.typed);
       if (problem !== null) {
         refuse(problem);
         return;

@@ -1,4 +1,5 @@
-import { nameProblem, tidyName } from "@o27/core";
+import { nameShape, tidyName } from "@o27/core/player-name";
+import type { NameShape } from "@o27/core/player-name";
 import { PLAYER_NAME } from "@o27/data";
 import type { NameRequest } from "@o27/data";
 import { NameReadSchema, enProfileName, frProfileName } from "@o27/data/profile-name";
@@ -88,18 +89,16 @@ export function sharedNameBook(ask: AskName, store: NameStore): NameBook {
 }
 
 const WEEK_MS = PLAYER_NAME.changeDays * 86_400_000;
-const TYPED = ["characters", "short", "long", "letters"] as const;
 const UNFINISHED: readonly NameRefusal[] = ["short", "letters"];
 
-export function typedProblem(typed: string): (typeof TYPED)[number] | null {
-  if (tidyName(typed) === "") return null;
-  const problem = nameProblem(typed);
-  return TYPED.find((one) => one === problem) ?? null;
+export function typedProblem(typed: string): NameShape["problem"] {
+  const { length, problem } = nameShape(typed);
+  return length === 0 ? null : problem;
 }
 
 export const isUnfinished = (refusal: NameRefusal): boolean => UNFINISHED.includes(refusal);
 
-export const nameLength = (typed: string): number => Array.from(tidyName(typed)).length;
+export const nameLength = (typed: string): number => nameShape(typed).length;
 
 export function mayRename(view: NameView, now: number): boolean {
   return view.status === "known" && (view.nextAt === null || view.nextAt <= now);

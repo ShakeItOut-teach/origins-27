@@ -1,7 +1,8 @@
 import { PLAYER_NAME } from "@o27/data";
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { createPlayer, nameForm, nameProblem, organismProfile, speciesOf, tidyName } from "./index";
+import { createPlayer, organismProfile, speciesOf } from "./index";
+import { nameForm, nameProblem, nameShape, tidyName } from "./player-name";
 
 const ZERO_WIDTH = "\u200B";
 const SOFT_HYPHEN = "\u00AD";
@@ -161,6 +162,13 @@ describe("le nom choisi : ce qui est permis", () => {
     "Superad-min",
   ])("%s est réservé à l'équipe du jeu", (name) => {
     expect(nameProblem(name)).toBe("reserved");
+  });
+
+  it("la forme se juge sans les noms réservés ni ceux du jeu, que seul le contrôle entier regarde", () => {
+    expect([nameShape("Gardien").problem, nameProblem("Gardien")]).toEqual([null, "reserved"]);
+    expect([nameShape("Photomonas").problem, nameProblem("Photomonas")]).toEqual([null, "latin"]);
+    expect(nameShape("")).toEqual({ length: 0, problem: "short" });
+    expect(nameShape("  Mir   tal! ")).toEqual({ length: 8, problem: "characters" });
   });
 
   it("les bornes viennent des réglages", () => {

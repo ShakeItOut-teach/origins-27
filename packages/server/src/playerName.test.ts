@@ -1,12 +1,5 @@
-import {
-  DAY_MS,
-  createPlayer,
-  nameForm,
-  partyOf,
-  readCrowd,
-  serializeState,
-  speciesOf,
-} from "@o27/core";
+import { DAY_MS, createPlayer, partyOf, readCrowd, serializeState, speciesOf } from "@o27/core";
+import { nameForm } from "@o27/core/player-name";
 import { GESTURE_KEEP_DAYS, GESTURE_MAX, PLAYER_NAME, elementTier } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { JSON_HEADERS, NOW, START, INFO, setup } from "./router-setup";

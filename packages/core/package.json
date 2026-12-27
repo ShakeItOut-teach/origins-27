@@ -5,7 +5,8 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./hero-page": "./src/hero-page.ts"
+    "./hero-page": "./src/hero-page.ts",
+    "./player-name": "./src/player-name.ts"
   },
   "dependencies": {
     "@o27/data": "workspace:*"

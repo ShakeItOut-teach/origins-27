@@ -1,5 +1,6 @@
-import { DAY_MS, nameForm, nameProblem, tidyName } from "@o27/core";
-import type { NameProblem } from "@o27/core";
+import { DAY_MS } from "@o27/core";
+import { nameForm, nameProblem, tidyName } from "@o27/core/player-name";
+import type { NameProblem } from "@o27/core/player-name";
 import { NameRequestSchema, PLAYER_NAME, PLAYER_NAME_GESTURES } from "@o27/data";
 import type { NameRequest, PlayerNameGesture } from "@o27/data";
 import { dayOf } from "./community";

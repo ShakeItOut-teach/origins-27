@@ -2,7 +2,13 @@ import { PLAYER_NAME, RESERVED_NAMES } from "@o27/data";
 import { organismNames } from "./rival-draws";
 import { speciesGenera } from "./species";
 
-export type NameProblem = "characters" | "short" | "long" | "letters" | "reserved" | "latin";
+type ShapeProblem = "characters" | "short" | "long" | "letters";
+export type NameProblem = ShapeProblem | "reserved" | "latin";
+
+export interface NameShape {
+  readonly length: number;
+  readonly problem: ShapeProblem | null;
+}
 
 const APOSTROPHES = /['‘’ʼ´`′]/gu;
 const HYPHENS = /[‐‑‒–—−]/gu;
@@ -110,14 +116,23 @@ function ofTheGame(name: string): boolean {
   return gameNames.organisms.has(form) || gameNames.genera.some((genus) => form.startsWith(genus));
 }
 
-export function nameProblem(typed: string): NameProblem | null {
-  const name = tidyName(typed);
-  const signs = Array.from(name);
+function shapeProblem(signs: readonly string[]): ShapeProblem | null {
   const letters = signs.filter(isLetter).length;
   if (signs.some((sign) => !isLetter(sign) && !isPlainSign(sign))) return "characters";
   if (signs.length < PLAYER_NAME.minLength) return "short";
   if (signs.length > PLAYER_NAME.maxLength) return "long";
-  if (letters < PLAYER_NAME.minLetters) return "letters";
+  return letters < PLAYER_NAME.minLetters ? "letters" : null;
+}
+
+export function nameShape(typed: string): NameShape {
+  const signs = Array.from(tidyName(typed));
+  return { length: signs.length, problem: shapeProblem(signs) };
+}
+
+export function nameProblem(typed: string): NameProblem | null {
+  const { problem } = nameShape(typed);
+  if (problem !== null) return problem;
+  const name = tidyName(typed);
   if (reserved(name)) return "reserved";
   return ofTheGame(name) ? "latin" : null;
 }
