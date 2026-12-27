@@ -63,6 +63,8 @@ const CLOSED_PAGE: FriendsPage & FriendRequests = {
   sent: [],
 };
 
+const UNREAD_REQUESTS: FriendRequests = { requests: null, sent: null };
+
 const CODE_TRIES = 5;
 
 const NEWS_KINDS: ReadonlyMap<string, NewsKind> = new Map([
@@ -147,7 +149,10 @@ async function openPage(
       p_amis: FRIENDS.maxFriends,
       p_nouvelles: FRIENDS.newsShown,
     }),
-    readFriendRequests(deps, { seasonId, playerId, tier }),
+    readFriendRequests(deps, { seasonId, playerId, tier }).catch((error: unknown) => {
+      deps.log(error);
+      return UNREAD_REQUESTS;
+    }),
   ]);
   const page = readPage(found, tier);
   if (page === null) return CLOSED_PAGE;

@@ -27,6 +27,7 @@ const ASKER = {
   close_le: SECRET,
 };
 const PAGE = { code: "ABC234", comptes: 0, payes: 0, coffres: 0, amis: [], nouvelles: [] };
+const FILLED = { ...PAGE, comptes: 2, payes: 1, coffres: 3, amis: [{ ...ASKER, numero: 4 }] };
 
 function player(tier = FRIENDS_TIER) {
   const t = setup();
@@ -41,9 +42,9 @@ function deciding(name: "demander_ami" | "repondre_ami", reponse: unknown, neuve
   return t;
 }
 
-function reading(found: unknown, tier = FRIENDS_TIER) {
+function reading(found: unknown, tier = FRIENDS_TIER, page: object = PAGE) {
   const t = player(tier);
-  t.db.answer("lire_amis", () => PAGE);
+  t.db.answer("lire_amis", () => page);
   t.db.answer("lire_demandes_ami", () => found);
   return t;
 }
@@ -52,6 +53,16 @@ const done = (body: object) => ({
   status: 200,
   headers: JSON_HEADERS,
   body: { status: "done", ...body },
+});
+const WITHOUT_REQUESTS = done({
+  code: "ABC234",
+  counted: 2,
+  paid: 1,
+  chests: 3,
+  friends: [{ id: 4, name: "Vorticella", portrait: PORTRAIT, hue: 210, slot: 7 }],
+  news: [],
+  requests: null,
+  sent: null,
 });
 const FAILED = { status: 500, headers: JSON_HEADERS, body: { error: "server" } };
 
@@ -223,16 +234,16 @@ describe("/amis {} : les demandes", () => {
     [{ recues: ["ami"], envoyees: [] }],
     [{ recues: [{ ...ASKER, place: null }], envoyees: [] }],
     [{ recues: [], envoyees: ["3"] }],
-  ])("illisibles %j : 500 et le journal", async (found) => {
-    const t = reading(found);
-    expect(await t.post("amis", {})).toEqual(FAILED);
+  ])("illisibles %j : le reste de la page répond, le journal le dit", async (found) => {
+    const t = reading(found, FRIENDS_TIER, FILLED);
+    expect(await t.post("amis", {})).toEqual(WITHOUT_REQUESTS);
     expect(t.logs).toHaveLength(1);
   });
 
-  it("en panne : 500 et le journal", async () => {
-    const t = reading(null);
+  it("en panne : le reste de la page répond, le journal le dit", async () => {
+    const t = reading(null, FRIENDS_TIER, FILLED);
     t.db.fail("lire_demandes_ami", { message: "panne" });
-    expect(await t.post("amis", {})).toEqual(FAILED);
+    expect(await t.post("amis", {})).toEqual(WITHOUT_REQUESTS);
     expect(t.logs).toEqual([{ message: "panne" }]);
   });
 

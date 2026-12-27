@@ -13,8 +13,8 @@ type Asked = "sent" | "friend" | "full" | "theyAreFull" | "tooYoung" | "limit" |
 type Answered = "friend" | "refused" | "full" | "theyAreFull" | "none";
 
 export interface FriendRequests {
-  readonly requests: readonly (FriendFace & FriendSpot)[];
-  readonly sent: readonly number[];
+  readonly requests: readonly (FriendFace & FriendSpot)[] | null;
+  readonly sent: readonly number[] | null;
 }
 
 interface Asker {
