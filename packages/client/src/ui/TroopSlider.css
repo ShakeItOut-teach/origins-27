@@ -55,11 +55,6 @@
   -webkit-text-fill-color: currentColor;
 }
 
-.troop-slider-field::placeholder {
-  color: var(--text-soft);
-  opacity: 1;
-}
-
 .troop-slider-field:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;

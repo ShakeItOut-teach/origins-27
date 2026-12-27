@@ -16,6 +16,7 @@ import { ChatLineItem, HiddenList } from "./ChatLineItem";
 import type { Community } from "../game/community";
 import { countOf, translate } from "../game/text";
 import type { Lang } from "../game/text";
+import "./ChatForm.css";
 
 const REFRESH_MS = 15_000;
 const MAX = BALANCE.alliance.chat.maxLength;
@@ -136,6 +137,7 @@ export function ChatPanel({ lang, community, now, titled = false }: Props) {
             }}
           >
             <textarea
+              className="field field-area"
               value={draft}
               maxLength={MAX}
               rows={2}

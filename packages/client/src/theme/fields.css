@@ -1,0 +1,10 @@
+.field-area {
+  padding: var(--space-3);
+  resize: vertical;
+  line-height: 1.4;
+}
+
+::placeholder {
+  color: var(--text-soft);
+  opacity: 1;
+}
