@@ -1,6 +1,10 @@
 import type { FriendsRequest } from "@o27/data";
-import { FriendsPageReadSchema } from "@o27/data/friends-page";
-import type { FriendsPageRead } from "@o27/data/friends-page";
+import {
+  FriendAnsweredReadSchema,
+  FriendAskedReadSchema,
+  FriendsPageReadSchema,
+} from "@o27/data/friends-page";
+import type { FriendAnswered, FriendAsked, FriendsPageRead } from "@o27/data/friends-page";
 import type { GameStore } from "./store";
 import { subscriber } from "./subscriber";
 
@@ -18,6 +22,8 @@ export interface FriendsBook {
   readonly newsShown: () => void;
   readonly taken: () => void;
   readonly end: (id: number) => Promise<boolean>;
+  readonly ask: (slot: number) => Promise<FriendAsked | "failed">;
+  readonly answer: (slot: number, accept: boolean) => Promise<FriendAnswered | "failed">;
 }
 
 export async function endFriendship(ask: AskFriends, id: number): Promise<boolean> {
@@ -28,16 +34,23 @@ export async function endFriendship(ask: AskFriends, id: number): Promise<boolea
   }
 }
 
-async function fetchPage(ask: AskFriends): Promise<FriendsPageRead | null> {
+async function answerTo<T>(
+  asked: Promise<Response>,
+  read: (body: unknown) => { readonly success: boolean; readonly data?: T | undefined },
+): Promise<T | null> {
   try {
-    const response = await ask({});
-    if (!response.ok) return null;
-    const read = FriendsPageReadSchema.safeParse(await response.json());
-    return read.success ? read.data : null;
+    const response = await asked;
+    return response.ok ? (read(await response.json()).data ?? null) : null;
   } catch {
     return null;
   }
 }
+
+const fetchPage = (ask: AskFriends): Promise<FriendsPageRead | null> =>
+  answerTo(ask({}), (body) => FriendsPageReadSchema.safeParse(body));
+
+const without = (requests: FriendsPageRead["requests"], slot: number) =>
+  requests?.filter((one) => one.slot !== slot) ?? null;
 
 export function createFriendsBook(
   ask: AskFriends,
@@ -76,6 +89,9 @@ export function createFriendsBook(
       heard(page.chests);
     } else if (view.status !== "ready") show({ status: "failed" });
   };
+  const change = (next: (page: FriendsPageRead) => Partial<FriendsPageRead>): void => {
+    if (view.status === "ready") ready({ ...view.page, ...next(view.page) });
+  };
   return {
     read: () => view,
     subscribe: subscriber(listeners),
@@ -88,17 +104,36 @@ export function createFriendsBook(
       ready(view.page);
     },
     taken() {
-      if (view.status === "ready") ready({ ...view.page, chests: 0 });
+      change(() => ({ chests: 0 }));
       void open();
     },
     async end(id) {
       const ended = await endFriendship(ask, id);
-      if (ended && view.status === "ready") {
-        const friends = view.page.friends.filter((friend) => friend.id !== id);
-        ready({ ...view.page, friends });
-      }
+      if (ended)
+        change(({ friends }) => ({ friends: friends.filter((friend) => friend.id !== id) }));
       void open();
       return ended;
+    },
+    async ask(slot) {
+      const read = await answerTo(ask({ demander: slot }), (body) =>
+        FriendAskedReadSchema.safeParse(body),
+      );
+      const asked = read?.asked ?? "failed";
+      if (asked === "sent")
+        change(({ sent }) => ({ sent: sent === null ? null : [...new Set([...sent, slot])] }));
+      if (asked === "friend") change(({ requests }) => ({ requests: without(requests, slot) }));
+      void open();
+      return asked;
+    },
+    async answer(slot, accept) {
+      const read = await answerTo(ask({ repondre: slot, accepte: accept }), (body) =>
+        FriendAnsweredReadSchema.safeParse(body),
+      );
+      const answered = read?.answered ?? "failed";
+      if (answered === "friend" || answered === "refused" || answered === "none")
+        change(({ requests }) => ({ requests: without(requests, slot) }));
+      void open();
+      return answered;
     },
   };
 }

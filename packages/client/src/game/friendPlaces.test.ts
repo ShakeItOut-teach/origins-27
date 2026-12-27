@@ -16,6 +16,8 @@ const page = (parts: Partial<FriendsPageRead>): FriendsPageRead => ({
   chests: 0,
   friends: [],
   news: [],
+  requests: [],
+  sent: [],
   ...parts,
 });
 const come = (count: number, from = 1): FriendRead[] =>

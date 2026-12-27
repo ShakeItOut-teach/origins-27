@@ -84,6 +84,76 @@ describe("la page des amis, demandée au serveur (F-04, F-05)", () => {
   });
 });
 
+describe("demander, répondre (ADR 0225)", () => {
+  const REQUESTS = [
+    { name: "Kraken", portrait: {}, slot: 12 },
+    { name: "Otzi", portrait: {}, slot: 40 },
+  ];
+  const lists = (book: FriendsBook): unknown => {
+    const view = book.read();
+    return view.status === "ready"
+      ? [view.page.requests?.map(({ slot }) => slot) ?? null, view.page.sent]
+      : view.status;
+  };
+  const opened = async (word: object | "broken", page: object = {}) => {
+    let up = true;
+    const { book, asked } = desk((request) => {
+      if ("demander" in request || "repondre" in request)
+        return word === "broken" ? Promise.reject(new TypeError("réseau")) : always(word)();
+      return up ? always({ ...PAGE, requests: REQUESTS, sent: [7], ...page })() : always({}, 500)();
+    });
+    await book.open();
+    up = false;
+    return { book, asked };
+  };
+
+  it("envoyée : la place s'ajoute aux demandes aussitôt, puis la page est relue", async () => {
+    const { book, asked } = await opened({ asked: "sent" });
+    expect(await book.ask(9)).toBe("sent");
+    expect(lists(book)).toEqual([
+      [12, 40],
+      [7, 9],
+    ]);
+    expect(asked).toEqual([{}, { demander: 9 }, {}]);
+  });
+
+  it("croisée : la demande reçue s'en va", async () => {
+    const { book } = await opened({ asked: "friend" });
+    expect(await book.ask(12)).toBe("friend");
+    expect(lists(book)).toEqual([[40], [7]]);
+  });
+
+  it.each([
+    [true, "friend", [40]],
+    [false, "refused", [40]],
+    [true, "none", [40]],
+    [true, "full", [12, 40]],
+    [true, "theyAreFull", [12, 40]],
+  ] as const)("répondre %s, « %s » : il reste %j", async (accept, answered, left) => {
+    const { book, asked } = await opened({ answered });
+    expect(await book.answer(12, accept)).toBe(answered);
+    expect(lists(book)).toEqual([left, [7]]);
+    expect(asked[1]).toEqual({ repondre: 12, accepte: accept });
+  });
+
+  it("sans réponse, ou avec un mot inconnu : rien n'est affirmé (C-16)", async () => {
+    for (const word of ["broken", { asked: "moon", answered: "moon" }] as const) {
+      const { book } = await opened(word);
+      expect(await book.ask(9)).toBe("failed");
+      expect(await book.answer(12, true)).toBe("failed");
+      expect(lists(book)).toEqual([[12, 40], [7]]);
+    }
+  });
+
+  it("une liste inconnue reste inconnue après une demande ou une réponse", async () => {
+    const unknown = { requests: null, sent: null };
+    const { book } = await opened({ answered: "friend", asked: "sent" }, unknown);
+    await book.answer(12, true);
+    await book.ask(9);
+    expect(lists(book)).toEqual([null, null]);
+  });
+});
+
 describe("les nouvelles et la fin d'une amitié", () => {
   it("les nouvelles montrées sont dites vues une fois, jusqu'à la plus récente", async () => {
     const { book, asked } = desk(always({ ...PAGE, news: news(true, false, false) }));

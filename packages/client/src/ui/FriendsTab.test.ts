@@ -51,6 +51,8 @@ const page = (more: Readonly<Record<string, unknown>> = {}) => ({
   chests: 0,
   friends: [],
   news: [],
+  requests: [],
+  sent: [],
   ...more,
 });
 
@@ -601,7 +603,7 @@ describe("Vos amis, la liste", () => {
     ];
     const list = mountLive(FriendList, {
       lang: "fr",
-      page: { code: CODE, counted: 1, paid: 1, chests: 0, friends, news },
+      page: { ...page(), counted: 1, paid: 1, friends, news },
       onNews: undefined,
       onFriend: () => undefined,
     });
