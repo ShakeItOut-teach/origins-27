@@ -1,4 +1,4 @@
-import { createPlayer, rivalName, totalPower, withCrowd } from "@o27/core";
+import { createPlayer, totalPower, withCrowd } from "@o27/core";
 import type { Battle, PlayerState, Report } from "@o27/core";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -14,7 +14,7 @@ import { RIVALS, at, troopPlayer } from "./sorties.fixture";
 
 const ARRIVED = 5_000;
 const alone = createPlayer(7, 0, 9_000, { worldSeed: 27, slot: 4 });
-const ORGANISM = rivalName(alone, "o:12");
+const ORGANISM = "Spécimen\u00A013";
 const PLAYER = "Nova recens";
 
 const seen = (slot: number, since?: number): PlayerState =>
@@ -100,6 +100,13 @@ describe("un combat daté de son retour, après l'arrivée d'un joueur", () => {
       expect(bar(fight)).toContain(ORGANISM);
       expect(foeReports([human, fight], fight, ARRIVED)).toEqual([fight]);
       expect(foeReports([human, fight], human, ARRIVED)).toEqual([human]);
+    }
+  });
+
+  it("le joueur combattu parti, sa place rendue au robot : le rapport n'accuse pas le robot", () => {
+    for (const fight of [human, report("defense", ARRIVED, { battle: battle(20, "defender") })]) {
+      expect(nameOf("fr", alone, fight)).toBe("Un rival");
+      expect(reportTitle("fr", alone, fight)).not.toContain(ORGANISM);
     }
   });
 

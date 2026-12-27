@@ -87,7 +87,7 @@ export const frTutorials = {
   "tuto.Ocean.title": "Voir l’océan",
   "tuto.Ocean.goal": "Ouvrez l’océan.",
   "tuto.Ocean.know":
-    "Plus haut, tout est plus riche et mieux gardé. Les espèces humaines portent un badge.",
+    "Plus haut, tout est plus riche et mieux gardé. Les Spécimens numérotés sont des cellules du jeu.",
   "tuto.Deposit.title": "Puiser dans un gisement",
   "tuto.Deposit.goal": "Envoyez une récolte vers un gisement.",
   "tuto.Deposit.know":

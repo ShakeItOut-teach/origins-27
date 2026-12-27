@@ -117,13 +117,13 @@ function raid(target: Rival, group: Record<TroopId, number>): Order {
 }
 
 describe("les voisins", () => {
-  it("tout joueur a six voisins, tous différents, chacun avec un nom", () => {
+  it("tout joueur a six voisins, tous différents, chacun son numéro", () => {
     for (let slot = 0; slot < 500; slot++) {
       const seen = visibleRivals(27, slot);
       expect(seen).toHaveLength(BALANCE.rivals.count);
       expect(new Set(seen.map((entry) => entry.id)).size).toBe(seen.length);
+      expect(new Set(seen.map((entry) => JSON.stringify(entry.name))).size).toBe(seen.length);
       for (const entry of seen) {
-        expect(entry.name.length).toBeGreaterThanOrEqual(3);
         expect(entry.id.startsWith("r:")).toBe(true);
         expect(entry.temper).toBeGreaterThanOrEqual(BALANCE.rivals.temperMinPercent);
         expect(entry.temper).toBeLessThanOrEqual(BALANCE.rivals.temperMaxPercent);
@@ -154,16 +154,13 @@ describe("les voisins", () => {
     expect(late.proteins).toBeGreaterThan(early.proteins);
   });
 
-  it("les voisins n'ont pas tous le même nom ni le même tempérament", () => {
-    const names = new Set<string>();
+  it("les voisins ne sont pas tous de la même sorte", () => {
     const kinds = new Set<string>();
     for (let slot = 0; slot < 80; slot++) {
       for (const entry of visibleRivals(27, slot)) {
-        names.add(entry.name);
         kinds.add(entry.kind);
       }
     }
-    expect(names.size).toBeGreaterThan(60);
     expect(kinds.size).toBe(3);
   });
 });

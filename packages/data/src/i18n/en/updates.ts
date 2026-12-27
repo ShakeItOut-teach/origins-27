@@ -2,6 +2,8 @@
 import type { UpdateTextKey } from "../fr/updates";
 
 export const enUpdates = {
+  "update.specimens":
+    "The cells of the game are now called “Specimen”, followed by a number. Behind every other name there is a real person: the “human” label is no longer needed, so it is gone.",
   "update.quickFinish": "Your boosters finish a worksite or an evolution at once: tap “Finish”.",
   "update.friendsTab":
     "“My game” has a Friends tab: share your link or your QR code. Each friend it brings gets a hero chest, and earns you another when they are well under way.",

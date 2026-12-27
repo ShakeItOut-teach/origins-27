@@ -17,6 +17,7 @@ import { organismZone, rankOf } from "./ocean";
 import { WORLD_PLACES, isGuestPlace } from "./places";
 import { shownPortrait } from "./portrait";
 import { organismProfile } from "./rivals";
+import type { OrganismName } from "./specimen";
 import { along } from "./curve";
 import { createRng } from "./rng";
 import { MICRO } from "./types";
@@ -166,7 +167,7 @@ export interface RankRow {
   /** 1 = le premier. */
   readonly rank: number;
   readonly slot: number;
-  readonly name: string;
+  readonly name: OrganismName;
   readonly hue: number;
   readonly score: number;
   /** Est-ce le joueur lui-même ? Son nom est alors vide. */
@@ -187,7 +188,7 @@ export interface Ranking {
 let othersKey = "";
 interface Other {
   readonly slot: number;
-  readonly name: string;
+  readonly name: OrganismName;
   readonly hue: number;
   readonly score: number;
   readonly human: boolean;

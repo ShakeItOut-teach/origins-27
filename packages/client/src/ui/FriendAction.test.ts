@@ -293,7 +293,7 @@ describe("demander (ADR 0226)", () => {
     ] as const) {
       t.crowd();
       expect(t.whole()).toMatch(/<h2[^>]*>Ragophe<\/h2>/);
-      expect(t.whole()).toContain("player-human");
+      expect(t.whole()).not.toContain("player-robot");
       expect(t.text()).toBe(said);
       expect(t.whole()).not.toMatch(/player-map|player-zone/);
     }

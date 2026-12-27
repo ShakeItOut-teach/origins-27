@@ -36,7 +36,9 @@ describe("le tournoi du monde, compté", () => {
     expect(text).toContain("Votre APEX Lepto viridis 3ᵉ sur 5 · 5 points · 2 rencontres gagnées");
     expect(html.match(/data-testid="tournament-meeting"/g)).toHaveLength(4);
     expect(text).toContain("Velum gigas Tyrannosaure Perdue 0–3");
-    expect(text).toContain("Ostra minor Ptérosaure Gagnée 2–1");
+    expect(text).toContain("Spécimen\u00A042 Ptérosaure Gagnée 2–1");
+    expect(text).not.toContain("Ostra minor");
+    expect(words(world(COUNTED_PAYLOAD, "en"))).toContain("Specimen\u00A042");
     expect(html.match(/data-testid="tournament-standing"/g)).toHaveLength(5);
     // La ligne du joueur dit « Vous », pas seulement sa graisse (G-57).
     expect(html).toContain("tournament-row is-apex is-me");

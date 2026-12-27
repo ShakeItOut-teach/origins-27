@@ -6,6 +6,7 @@ import { sharedFriendsBook } from "../game/friendsBook";
 import { noteGesture } from "../game/gestures";
 import { requestMapFocus } from "../game/mapFocus";
 import { useUnnamed } from "../game/nameVeil";
+import { organismName } from "../game/organismName";
 import { PageFrame } from "../game/pageFrame";
 import { UNKNOWN, playerFacts } from "../game/playerFacts";
 import { translate } from "../game/text";
@@ -45,7 +46,7 @@ export function PlayerSheet({ state, lang, slot, toldName, friend, onClose }: Pr
     if (isAsking) book?.visit();
   }, [isAsking, book]);
   const { place } = facts;
-  const name = facts.name ?? told ?? translate(lang, "battle.camp.unknown");
+  const name = organismName(lang, facts.name ?? told ?? translate(lang, "battle.camp.unknown"));
   const onMap =
     place === null || ending
       ? null

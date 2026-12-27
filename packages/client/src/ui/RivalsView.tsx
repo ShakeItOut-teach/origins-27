@@ -4,6 +4,7 @@ import type { Order, TextKey } from "@o27/data";
 import { useState } from "react";
 import { outOfReach } from "../game/blocked";
 import { guardText } from "../game/cutText";
+import { organismName } from "../game/organismName";
 import { relationOf } from "../game/rivalView";
 import { backTime } from "../game/sortieText";
 import { rivalFight } from "../game/targetForecast";
@@ -57,12 +58,7 @@ export function RivalsView({ state, lang, onOrder }: Props) {
                   <RelationMark relation={relationOf(state, rival.id)} lang={lang} />
                 </span>
                 <span className="rival-name">
-                  <span className="rival-name-text">{rival.name}</span>
-                  {rival.human && (
-                    <span className="human-tag" data-testid="human-tag">
-                      {t("label.human")}
-                    </span>
-                  )}
+                  <span className="rival-name-text">{organismName(lang, rival.name)}</span>
                 </span>
                 <RivalGuard human={rival.human} value={shown} lang={lang} />
                 <span className="rival-state">

@@ -441,12 +441,12 @@ describe("les branches des organismes simulés", () => {
     expect(fingerprint(digest)).toBe(SENSE_DIGEST);
   });
 
-  it("aucun autre tirage d'organisme ne bouge : noms, sortes, teintes, tempéraments, caractères", () => {
-    // L'empreinte des tirages d'avant les 27 chemins, figée le 07/12/2026 sur trois graines.
+  it("aucun autre tirage d'organisme ne bouge : sortes, teintes, tempéraments, caractères, places", () => {
+    const nameless = (key: string, value: unknown): unknown => (key === "name" ? undefined : value);
     const digest = [1, 27, 4_242]
       .map((seed) =>
         Array.from({ length: 500 }, (_, slot) =>
-          JSON.stringify([organismDraw(seed, slot), visibleRivals(seed, slot)]),
+          JSON.stringify([organismDraw(seed, slot), visibleRivals(seed, slot)], nameless),
         ).join("|"),
       )
       .join("#");
@@ -454,7 +454,7 @@ describe("les branches des organismes simulés", () => {
   });
 });
 
-const DRAWS_DIGEST = 3_452_433_780;
+const DRAWS_DIGEST = 146_702_334;
 const BREATH_DIGEST = 2_043_559_635;
 const SENSE_DIGEST = 4_129_544_744;
 

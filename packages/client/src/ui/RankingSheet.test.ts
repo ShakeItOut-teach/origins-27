@@ -67,7 +67,15 @@ describe("toucher un nom au classement (ADR 0187, ADR 0193)", () => {
     const html = drawn();
     expect(html).toMatch(/<li data-rank="1"><button type="button"/);
     expect(html).toContain("/portrait/petit/heros-megalodon.webp");
-    expect(html).toMatch(/Ragophe.*humain/);
+    expect(html).toMatch(/Ragophe<\/span>/);
+  });
+
+  it("un robot s'y lit par son numéro, dans la langue du joueur", () => {
+    const robot = ranking(state, "power").rows.find(({ human, me }) => !human && !me);
+    if (robot === undefined) throw new Error("un robot attendu");
+    const n = String(robot.slot + 1);
+    expect(drawn({ row: robot })).toContain(`Spécimen\u00A0${n}</span>`);
+    expect(drawn({ row: robot, lang: "en" })).toContain(`Specimen\u00A0${n}</span>`);
   });
 
   it("la ligne du joueur montre son portrait et ne se touche pas", () => {

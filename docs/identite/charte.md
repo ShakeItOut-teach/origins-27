@@ -601,6 +601,6 @@ code neuf. Seule la question 5 reste ouverte : un son pour un ordre refusé (G-2
 
 - **G-56 — Toujours un contraste de 4,5** pour un texte (3 à partir de 24 px). — _Machine, à construire._
 - **G-57 — Jamais une information par la couleur seule** : une forme ou un mot la double. Seule
-  exception : dans les Récits et le rapport de combat, seule la couleur autour du portrait dit qu'un
-  adversaire est un autre joueur (propriétaire, ADR 0177). — _Gardien._
+  exception : dans les Récits et le rapport de combat, un autre joueur se lit à la couleur autour du
+  portrait (propriétaire, ADR 0177) et au nom (ADR 0232). — _Gardien._
 - **G-58 — Toujours un nom dit à voix haute** pour un bouton sans texte. — _Machine, à construire ; Gardien._

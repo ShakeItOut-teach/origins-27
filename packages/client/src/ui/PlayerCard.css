@@ -27,6 +27,11 @@
   color: var(--text-soft);
 }
 
+.player-robot {
+  flex-basis: 100%;
+  text-align: center;
+}
+
 .player .button {
   justify-self: stretch;
 }

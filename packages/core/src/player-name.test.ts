@@ -1,7 +1,7 @@
-import { PLAYER_NAME } from "@o27/data";
+import { PLAYER_NAME, en, fr } from "@o27/data";
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { createPlayer, organismProfile, speciesOf } from "./index";
+import { createPlayer, speciesOf } from "./index";
 import { nameForm, nameProblem, nameShape, tidyName } from "./player-name";
 
 const ZERO_WIDTH = "\u200B";
@@ -181,11 +181,29 @@ describe("le nom choisi : ce qui est permis", () => {
 });
 
 describe("le nom choisi : les noms du jeu", () => {
-  it("aucun organisme simulé d'un monde ne peut être imité", () => {
-    for (let slot = 0; slot < 500; slot += 1) {
-      expect(nameProblem(organismProfile(27, slot).name), String(slot)).toMatch(/latin|short/);
-    }
+  it.each([fr, en].map((texts) => texts["organism.name"]))(
+    "aucun organisme simulé ne peut être imité : %s",
+    (told) => {
+      for (const n of [1, 27, 214, 500, 1042])
+        expect(nameProblem(told.replace("{n}", String(n))), String(n)).toBe("latin");
+    },
+  );
+
+  it.each([
+    ...["Specimen", "spécimen", "SPÉCIMENS", "Spécimen 12", "Specimen12", "12 Specimen"],
+    ...["Spec1men 3", "5pec1men", "Sp3cim3n", "Speclmen 7", "Specirnen 4", "Spe-ci-men 9"],
+    ...["S p e c i m e n", "Speecimenn 8", "Specymen 2", "Spesimen 5", "Spécimin 6"],
+    ...["Le Spécimen", "MonSpecimen"],
+  ])("« %s » ressemble à un organisme simulé : refusé", (name) => {
+    expect(nameProblem(name)).toBe("latin");
   });
+
+  it.each(["Spectre", "Spécial 12", "Epice", "Simen", "Piment 3", "Voralla", "Line", "Ornella"])(
+    "« %s » n'y ressemble pas : accepté",
+    (name) => {
+      expect(nameProblem(name)).toBeNull();
+    },
+  );
 
   it("aucun genre d'espèce non plus, seul ou suivi d'autre chose", () => {
     for (let seed = 1; seed <= 60; seed += 1) {
@@ -197,8 +215,6 @@ describe("le nom choisi : les noms du jeu", () => {
   });
 
   it("déguisé, un nom du jeu reste refusé", () => {
-    const { name } = organismProfile(27, 3);
-    expect(nameProblem(name.toUpperCase())).toBe(nameProblem(name));
     expect(nameProblem("Ph0t0-monas")).toBe("latin");
   });
 });

@@ -19,6 +19,7 @@ import {
 } from "@o27/core";
 import type { Deposit, Place, PlayerState, Predator, Prey, Rival } from "@o27/core";
 import type { TextKey } from "@o27/data";
+import { organismName } from "./organismName";
 import { playerLook } from "./playerLook";
 import type { PlayerLook } from "./playerLook";
 import { translate } from "./text";
@@ -173,7 +174,6 @@ export function cutTargets(state: PlayerState, show: CutShow): CutTarget[] {
   return found.sort((a, b) => a.durationMs - b.durationMs || a.id.localeCompare(b.id));
 }
 
-/** Le nom d'une cible, dans la langue du joueur ; un rival garde le sien. */
 const PREDATOR_KEYS = [
   { name: "predator.0.name", text: "predator.0.text" },
   { name: "predator.1.name", text: "predator.1.text" },
@@ -193,7 +193,7 @@ export function targetName(target: CutBeing, lang: Lang): string {
     case "prey":
       return t(`prey.${target.prey.kind}.name`);
     case "rival":
-      return target.rival.name;
+      return organismName(lang, target.rival.name);
     case "predator":
       return t(predatorKeys(target.predator.level).name);
     case "deposit":

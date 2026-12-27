@@ -16,7 +16,7 @@ import { offenseAtDeparture } from "./battle-hero";
 import type { DefenseParts } from "./battle-hero";
 import { NO_PATHS, rivalPaths } from "./paths";
 import type { FoePaths } from "./paths";
-import { hasOrganism, isGuestPlace, slotOf } from "./places";
+import { WORLD_PLACES, hasOrganism, isGuestPlace, slotOf } from "./places";
 import { anoxiaAt } from "./events";
 import { combatLossPercent, spared, takeLosses } from "./hunt";
 import {
@@ -26,14 +26,16 @@ import {
   travelMs,
   withAttackBonus,
 } from "./stats";
-import { cellRng, drawKind, drawName, drawTemper, organismDraw } from "./rival-draws";
+import { cellRng, drawKind, drawTemper, organismDraw, skipRetiredName } from "./rival-draws";
 import type { Battle, HumanCard, PlayerState, Raid, Step } from "./types";
 import { seasonDay } from "./unlock";
 import { cellDistance, organismHue, playerCell, whereKey } from "./ocean";
 import type { OceanOrganism } from "./ocean";
 import { seenOrganisms } from "./seen-organisms";
-import { slotCell } from "./world";
+import { cellSlot, slotCell } from "./world";
 import type { Point } from "./world";
+import { specimenAt } from "./specimen";
+import type { OrganismName } from "./specimen";
 
 export { loadLoot } from "./loot";
 export type { Loot } from "./loot";
@@ -43,7 +45,7 @@ const HOUR_MS = 3_600_000;
 export interface Rival {
   /** Sa place dans la goutte, précédée de « r: ». La même pour tous les joueurs. */
   readonly id: string;
-  readonly name: string;
+  readonly name: OrganismName;
   /** Teinte de sa créature, de 0 à 359. */
   readonly hue: number;
   /** Son tempérament : il fixe quel type de cellule fille compte double contre lui. */
@@ -81,9 +83,10 @@ export interface RivalStats {
 
 function rivalAt(worldSeed: number, column: number, row: number, steps: number): Rival {
   const rng = cellRng(worldSeed, column, row);
+  skipRetiredName(rng);
   return {
     id: `r:${String(column)}:${String(row)}`,
-    name: drawName(rng),
+    name: specimenAt(WORLD_PLACES + cellSlot(column, row)),
     hue: rng.int(360),
     kind: drawKind(rng),
     steps,
@@ -185,7 +188,7 @@ function rivalsIn(state: PlayerState, within: (zone: number) => boolean): readon
 export function organismProfile(
   worldSeed: number,
   slot: number,
-): { readonly name: string; readonly hue: number; readonly temper: number } {
+): { readonly name: OrganismName; readonly hue: number; readonly temper: number } {
   const { name, hue, temper } = organismAt(
     worldSeed,
     { slot, x: 0, y: 0, zone: 0, hue: organismHue(worldSeed, slot) },
@@ -242,7 +245,11 @@ export function isPlayerId(state: PlayerState, id: string, at = Number.POSITIVE_
 }
 
 /** Le nom d'un organisme, d'après son identifiant ; vide s'il est inconnu. */
-export function rivalName(state: PlayerState, id: string, at = Number.POSITIVE_INFINITY): string {
+export function rivalName(
+  state: PlayerState,
+  id: string,
+  at = Number.POSITIVE_INFINITY,
+): OrganismName {
   const slot = slotOf(id);
   if (slot !== null) {
     const human = occupantAt(state, slot, at);

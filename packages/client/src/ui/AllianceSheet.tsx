@@ -152,7 +152,6 @@ function PartHelp({ state, lang, onOrder }: PartProps) {
                     <span className="rank-name">
                       <RelationMark relation="ally" lang={lang} />
                       {mate.name}
-                      <span className="human-tag">{t("label.human")}</span>
                     </span>
                     <span className="rank-score">
                       {fillText(t("bench.given"), { n: String(mate.given) })}

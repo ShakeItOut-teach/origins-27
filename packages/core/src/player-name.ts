@@ -1,5 +1,4 @@
 import { PLAYER_NAME, RESERVED_NAMES } from "@o27/data";
-import { organismNames } from "./rival-draws";
 import { speciesGenera } from "./species";
 
 type ShapeProblem = "characters" | "short" | "long" | "letters";
@@ -104,16 +103,14 @@ function reserved(name: string): boolean {
   );
 }
 
-let gameNames:
-  { readonly organisms: ReadonlySet<string>; readonly genera: readonly string[] } | undefined;
+const ROBOT = /s+p+e+[csk]+[iy]+(?:m|rn)+[ei]+n/u;
+
+let genera: readonly string[] | undefined;
 
 function ofTheGame(name: string): boolean {
-  gameNames ??= {
-    organisms: new Set(organismNames().map(nameForm)),
-    genera: speciesGenera().map(nameForm),
-  };
+  genera ??= speciesGenera().map(nameForm);
   const form = nameForm(name);
-  return gameNames.organisms.has(form) || gameNames.genera.some((genus) => form.startsWith(genus));
+  return ROBOT.test(form) || genera.some((genus) => form.startsWith(genus));
 }
 
 function shapeProblem(signs: readonly string[]): ShapeProblem | null {

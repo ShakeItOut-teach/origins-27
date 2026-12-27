@@ -133,17 +133,19 @@ describe("espionner depuis la fiche d'un rival", () => {
 });
 
 describe("qui est ce rival", () => {
-  it("un allié qui est un vrai joueur porte les deux étiquettes, un allié simulé une seule", () => {
+  it("un robot dit qu'il en est un, allié ou non ; un vrai joueur ne porte rien de plus", () => {
     const state = ready();
     const tags = (from: PlayerState, rival: Rival): boolean[] =>
-      ["rival-ally", "rival-human"].map((id) => tag(sheet(from, rival), id) !== "");
+      ["rival-ally", "rival-robot"].map((id) => tag(sheet(from, rival), id) !== "");
     const friend = neighbour(state, true);
-    expect(tags(state, friend)).toEqual([true, false]);
+    expect(tags(state, friend)).toEqual([true, true]);
     const both = withHuman(state, friend, { alliance: state.alliance });
-    expect(tags(both.state, both.rival)).toEqual([true, true]);
+    expect(tags(both.state, both.rival)).toEqual([true, false]);
     const stranger = withHuman(state, neighbour(state));
-    expect(tags(stranger.state, stranger.rival)).toEqual([false, true]);
-    expect(tags(state, neighbour(state))).toEqual([false, false]);
+    expect(tags(stranger.state, stranger.rival)).toEqual([false, false]);
+    expect(tags(state, neighbour(state))).toEqual([false, true]);
+    expect(sheet(state, friend)).toContain("Cellule du jeu, pas un joueur");
+    expect(sheet(state, friend)).toMatch(/<h2.*Spécimen\u00A0\d+<\/h2>/);
   });
 });
 

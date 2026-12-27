@@ -5,8 +5,8 @@
  * classement du monde, ses alliances, son Hall of Fame et les rencontres du joueur. Relu champ par champ (règle
  * C-01) : une lignée ou une bannière inconnue, un nombre abîmé, et la ligne est écartée.
  */
-import { readTournamentFame } from "@o27/core";
-import type { ApexArmy, ThirdPointReason, TournamentFame } from "@o27/core";
+import { specimenAt, readTournamentFame } from "@o27/core";
+import type { ApexArmy, OrganismName, ThirdPointReason, TournamentFame } from "@o27/core";
 import { APEX_LINEAGES, BANNER_IDS } from "@o27/data";
 import type { ApexLineage, BannerId } from "@o27/data";
 import { isRecord, rows, text } from "./read";
@@ -15,7 +15,7 @@ import { readApexArmy } from "./tournament-army";
 /** Une ligne du classement des APEX du monde. */
 export interface StandingRow {
   readonly slot: number;
-  readonly name: string;
+  readonly name: OrganismName;
   readonly lineage: ApexLineage;
   readonly banner: BannerId | null;
   /** Faux pour un organisme de l'océan sorti des eaux. */
@@ -100,7 +100,9 @@ function readStanding(row: Record<string, unknown>): StandingRow | null {
   ) {
     return null;
   }
-  return { slot, name: text(row.name), lineage, banner, human: row.human, points, won, rank };
+  const { human } = row;
+  const name = human ? text(row.name) : specimenAt(slot);
+  return { slot, name, lineage, banner, human, points, won, rank };
 }
 
 function readBanner(row: Record<string, unknown>): BannerRow | null {

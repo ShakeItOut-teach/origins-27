@@ -8,6 +8,8 @@ Remplacé en partie par l'ADR 0211 (26/12/2026) : la fiche a son propre morceau,
 
 Changé en partie par l'ADR 0226 (27/12/2026) : la fiche porte l'amitié, sous « Voir sur la carte ».
 
+Changé en partie par l'ADR 0232 (27/12/2026) : plus d'étiquette « humain » ; la fiche d'un robot dit « Cellule du jeu, pas un joueur ».
+
 Changé en partie par l'ADR 0229 (27/12/2026) : sous un nom choisi, la fiche dit l'espèce.
 
 Étend l'**ADR 0191** (le dessin du portrait) et l'**ADR 0183** (les écrans à la demande). **Change la règle G-05 de

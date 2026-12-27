@@ -1,12 +1,12 @@
 import { humansBySlot, rivalName, seenOrganism, slotBanner } from "@o27/core";
-import type { OceanCell, PlayerState } from "@o27/core";
+import type { OceanCell, OrganismName, PlayerState } from "@o27/core";
 import type { BannerId } from "@o27/data";
 import { NO_LOOK, playerLook } from "./playerLook";
 import type { PlayerLook } from "./playerLook";
 import { isVisible } from "./unlock";
 
 export interface PlayerFacts {
-  readonly name: string | null;
+  readonly name: OrganismName | null;
   readonly species: string | null;
   readonly human: boolean;
   readonly look: PlayerLook;

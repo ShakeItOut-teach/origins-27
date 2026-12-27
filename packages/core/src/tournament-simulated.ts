@@ -15,6 +15,7 @@ import { organismDraw } from "./rival-draws";
 import { rivalStats } from "./rivals";
 import type { Rival } from "./rivals";
 import { createRng } from "./rng";
+import { specimenAt } from "./specimen";
 import type { TournamentEntry } from "./tournament";
 import { seasonEndOf } from "./unlock";
 
@@ -53,7 +54,7 @@ function simulatedEntry(worldSeed: number, slot: number, landedAt: number): Tour
   const rng = createRng((worldSeed ^ LINEAGE_SALT ^ Math.imul(slot + 1, 0x9e37_79b1)) >>> 0);
   return {
     slot,
-    name: rival.name,
+    name: `Specimen ${String(specimenAt(slot).specimen)}`,
     lineage: APEX_LINEAGES[rng.int(APEX_LINEAGES.length)] ?? "pterosaur",
     banner: rival.banner,
     human: false,

@@ -90,7 +90,7 @@ export const enTutorials = {
   "tuto.Ocean.title": "Seeing the ocean",
   "tuto.Ocean.goal": "Open the ocean.",
   "tuto.Ocean.know":
-    "Higher up, everything is richer and better guarded. Human species wear a badge.",
+    "Higher up, everything is richer and better guarded. Numbered Specimens are cells of the game.",
   "tuto.Deposit.title": "Drawing from a deposit",
   "tuto.Deposit.goal": "Send a harvest to a deposit.",
   "tuto.Deposit.know": "Deposits belong to everyone: they empty, then refill. Come early.",

@@ -2,6 +2,7 @@ import { MICRO, contestBoard } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { BALANCE } from "@o27/data";
 import type { TextKey } from "@o27/data";
+import { organismName } from "../game/organismName";
 import { formatAmount, formatCountdown, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { ResourceIcon } from "./icons";
@@ -94,12 +95,7 @@ export function ContestSheet({ state, lang, onClose }: Props) {
               <li key={row.rank} className={`rank-row${row.me ? " is-me" : ""}`}>
                 <span>{row.rank}</span>
                 <span className="rank-name">
-                  {row.me ? t("gazette.you") : row.name}
-                  {row.human && !row.me && (
-                    <span className="human-tag" data-testid="human-tag">
-                      {t("label.human")}
-                    </span>
-                  )}
+                  {row.me ? t("gazette.you") : organismName(lang, row.name)}
                 </span>
                 <span className="rank-score">+{score(row.score, lang)}</span>
               </li>

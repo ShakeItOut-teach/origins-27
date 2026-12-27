@@ -5,6 +5,7 @@ Branche `nom-serveur`, partie de `prochaine-version` (903c57c3). Suite des ADR 0
 
 Changée en partie par l'ADR 0229 (27/12/2026) : l'écran qu'elle laissait à faire est là.
 Changée en partie par l'ADR 0230 (27/12/2026) : un nom signalé peut être retiré partout, et ne se reprend plus.
+Changée en partie par l'ADR 0232 (27/12/2026) : les noms de trois syllabes des robots n'existent plus ; un nom qui ressemble à « Spécimen » est refusé à leur place.
 
 Remplace en partie l'ADR 0028 (« un nom et un code » : plus de code, un nom que deux joueurs ne peuvent pas porter). Change en partie l'ADR 0225
 (`porter_sans_demandes` prend un verrou de plus et fait suivre le nom) et l'ADR 0214 (`purger_visiteurs` ne prend plus les comptes qui ont joué), et complète l'ADR 0111 (le tournoi, le podium et le Hall of Fame montrent le nom choisi).

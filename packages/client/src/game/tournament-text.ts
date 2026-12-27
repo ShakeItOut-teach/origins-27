@@ -6,6 +6,7 @@
  */
 import type { FameApex } from "@o27/core";
 import type { TextKey } from "@o27/data";
+import { organismName } from "./organismName";
 import { fillText, formatCount, formatOrdinal, pluralForm, translate } from "./text";
 import type { Lang } from "./text";
 import type { MeetingRow, StandingRow, TournamentReply } from "./tournament";
@@ -83,7 +84,9 @@ export function meetingLines(reply: Counted): readonly MeetingLine[] {
 
 /** Le nom de l'adversaire ; une lignée sans nom quand il manque au classement. */
 export function foeName(lang: Lang, line: MeetingLine): string {
-  return line.foe?.name ?? translate(lang, "tournament.unknownFoe");
+  return line.foe === null
+    ? translate(lang, "tournament.unknownFoe")
+    : organismName(lang, line.foe.name);
 }
 
 /** L'issue d'une rencontre : « Gagnée 2–1 », « Perdue 0–3 ». */
