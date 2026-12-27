@@ -33,20 +33,85 @@
   overflow-x: clip;
 }
 
-.map-spot[data-tuto-ring] {
-  --tuto-guide-turn: -110deg;
-  --tuto-guide-top: -40px;
-  --tuto-guide-left: calc(50% - 12px);
-}
-
-.sheet > .button:last-child[data-tuto-ring] {
-  --tuto-guide-turn: -110deg;
-  --tuto-guide-top: -40px;
-}
-
 .rival[data-tuto-ring],
-.level-button[data-tuto-ring] {
+.cut-row[data-tuto-ring] {
   --tuto-guide-left: 60%;
+}
+
+.button[data-tuto-ring],
+.map-dock [data-tuto-ring],
+.research-tree-node[data-tuto-ring] {
+  --tuto-guide-turn: -55deg;
+  --tuto-guide-top: calc(50% - 26px);
+  --tuto-guide-left: calc(100% - 38px);
+}
+
+.level-button[data-tuto-ring] {
+  --tuto-guide-left: 44%;
+}
+
+.send-spy[data-tuto-ring] {
+  --tuto-guide-left: calc(100% - 12px);
+}
+
+.map-dock [data-tuto-ring] {
+  --tuto-guide-left: calc(100% - 12px);
+}
+
+.tree-detail-act [data-tuto-ring],
+.gene-take [data-tuto-ring],
+.send-spy + .send-side [data-tuto-ring] {
+  --tuto-guide-left: calc(100% - 54px);
+
+  padding-inline: var(--space-3) 54px;
+}
+
+.page-tabs.is-in-sheet [data-tuto-ring] {
+  --tuto-guide-turn: -55deg;
+  --tuto-guide-top: calc(50% - 26px);
+  --tuto-guide-left: calc(100% - 34px);
+}
+
+.cut-action[data-tuto-ring] {
+  --tuto-guide-left: calc(100% - 56px);
+}
+
+.research-tree-node[data-tuto-ring] {
+  --tuto-guide-top: calc(100% - 54px);
+  --tuto-guide-left: calc(50% + 22px);
+}
+
+.map-tools .glyph-button[data-tuto-ring] {
+  --tuto-guide-turn: 125deg;
+  --tuto-guide-top: calc(50% - 26px);
+  --tuto-guide-left: -40px;
+}
+
+.map-spot[data-tuto-ring] {
+  --tuto-guide-turn: 180deg;
+  --tuto-guide-top: -38px;
+  --tuto-guide-left: -32px;
+}
+
+.map-spot[data-tuto-ring]:has(.is-above) {
+  --tuto-guide-turn: 70deg;
+  --tuto-guide-top: calc(100% - 14px);
+}
+
+.gene-grid-cell[data-tuto-ring] {
+  --tuto-guide-top: -4px;
+  --tuto-guide-left: calc(50% + 9px);
+}
+
+.missing-buildings-link[data-tuto-ring] {
+  --tuto-guide-turn: -110deg;
+  --tuto-guide-top: -38px;
+  --tuto-guide-left: calc(100% - 20px);
+}
+
+.info-rail [data-tuto-ring] {
+  --tuto-guide-top: calc(100% - 20px);
+  --tuto-guide-left: calc(100% - 20px);
 }
 
 .account-open[data-tuto-ring] {
@@ -58,7 +123,7 @@
   .tabbar [data-tuto-ring] {
     --tuto-guide-turn: -110deg;
     --tuto-guide-top: -54px;
-    --tuto-guide-left: calc(50% - 12px);
+    --tuto-guide-left: calc(50% - 19px);
   }
 
   .tabbar:has([data-tuto-ring]) .tabbar-new {
