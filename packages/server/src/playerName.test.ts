@@ -94,6 +94,9 @@ describe("/nom { choisir }", () => {
     ["1234", "letters", "nameShape"],
     ["Gardien", "reserved", "nameReserved"],
     ["Photomonas", "latin", "nameLatin"],
+    ["Spécimen 12", "latin", "nameLatin"],
+    ["Specimen", "latin", "nameLatin"],
+    ["Spec1men 3", "latin", "nameLatin"],
     ["xxconnardxx", "insult", "nameInsult"],
   ])("%s est refusé avant la base : %s", async (name, chosen, gesture) => {
     const t = choosing({ reponse: "fait" });

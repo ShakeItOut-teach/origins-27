@@ -7,6 +7,7 @@
 import type { TextKey } from "@o27/data";
 import { useEffect, useMemo, useState } from "react";
 import { noteGesture } from "../game/gestures";
+import { organismName } from "../game/organismName";
 import { pollOffsetSeconds, pollServer } from "../game/serverPoll";
 import type { ServerView } from "../game/serverPoll";
 import { tournamentPending } from "../game/tournament";
@@ -83,7 +84,7 @@ function Mine({ lang, reply }: { readonly lang: Lang; readonly reply: Counted })
         <ApexEngraving lineage={me.lineage} />
         <div>
           <p className="fame-label">{t("tournament.mine")}</p>
-          <p className="fame-name">{me.name}</p>
+          <p className="fame-name">{organismName(lang, me.name)}</p>
           <p className="fame-score">{mineLine(lang, me, reply.standings.length)}</p>
         </div>
       </div>

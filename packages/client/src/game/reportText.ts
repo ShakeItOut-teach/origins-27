@@ -1,7 +1,8 @@
-import { onLand, rivalName } from "@o27/core";
+import { isSpecimen, onLand, rivalName } from "@o27/core";
 import type { Battle, PlayerState, Raid, Report } from "@o27/core";
 import type { TextKey } from "@o27/data";
 import { landWordKey, zoneEventKeys } from "./eventNames";
+import { organismName } from "./organismName";
 import { fillText, translate } from "./text";
 import type { Lang } from "./text";
 
@@ -15,7 +16,7 @@ export function rivalOrUnknown(
   at?: number,
 ): string {
   const fallback = place === "alone" ? "battle.camp.unknown" : "reports.someone";
-  return rivalName(state, id, at) || translate(lang, fallback);
+  return organismName(lang, rivalName(state, id, at)) || translate(lang, fallback);
 }
 
 export function foeTime(report: Report): number {
@@ -32,9 +33,29 @@ export function raidTime(raid: Raid): number {
   return raid.versus === undefined ? 0 : Number.POSITIVE_INFINITY;
 }
 
+function metPlayer({ battle, spy }: Report): boolean {
+  return battle === undefined ? spy?.total !== undefined : !isFoeSimulated(battle);
+}
+
+export function playerLeft(state: PlayerState, report: Report): boolean {
+  return metPlayer(report) && isSpecimen(rivalName(state, report.who, foeTime(report)));
+}
+
+export function raidFoe(state: PlayerState, raid: Raid): string {
+  const left = raid.versus !== undefined && isSpecimen(rivalName(state, raid.rival));
+  return left ? "" : raid.rival;
+}
+
+function foeNamed(lang: Lang, state: PlayerState, report: Report, place: NamePlace): string {
+  const id = playerLeft(state, report) ? "" : report.who;
+  if (report.kind === "escort" && rivalName(state, id, foeTime(report)) === "")
+    return translate(lang, place === "alone" ? "cut.side.ally" : "reports.someAlly");
+  return rivalOrUnknown(lang, state, id, place, foeTime(report));
+}
+
 function withRival(lang: Lang, state: PlayerState, report: Report, text: string): string {
   const place = text.startsWith("{name}") ? "alone" : "inSentence";
-  return text.replace("{name}", rivalOrUnknown(lang, state, report.who, place, foeTime(report)));
+  return text.replace("{name}", foeNamed(lang, state, report, place));
 }
 
 /** Le titre d'un rapport : ce qui s'est passé, et avec qui. */
@@ -74,11 +95,11 @@ export function nameOf(lang: Lang, state: PlayerState, report: Report): string |
     return translate(lang, zoneEventKeys(state, "leviathan").name);
   }
   if (report.kind === "hunt" || report.kind === "harvest" || report.kind === "famine") return null;
-  return rivalOrUnknown(lang, state, report.who, "alone", foeTime(report));
+  return foeNamed(lang, state, report, "alone");
 }
 
 export function foeOnlyText(lang: Lang, state: PlayerState, report: Report): string {
-  const name = rivalOrUnknown(lang, state, report.who, "inSentence", foeTime(report));
+  const name = foeNamed(lang, state, report, "inSentence");
   return fillText(translate(lang, "reports.foeOnly"), { name });
 }
 

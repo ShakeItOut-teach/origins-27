@@ -19,7 +19,7 @@ import type { MarchPhase } from "./cutTrips";
 import { line } from "./facts";
 import type { LegendEntry } from "./facts";
 import { playerLook } from "./playerLook";
-import { raidTime, rivalOrUnknown } from "./reportText";
+import { raidFoe, raidTime, rivalOrUnknown } from "./reportText";
 import { sortiesFull } from "./sortieText";
 import { fillText, pluralForm, translate } from "./text";
 import type { Lang } from "./text";
@@ -49,26 +49,28 @@ const LEGEND_ICONS = [
 
 function farName(state: PlayerState, sortie: Sortie, lang: Lang): string {
   if (sortie.type === "raid")
-    return rivalOrUnknown(lang, state, sortie.rival, "alone", raidTime(sortie));
+    return rivalOrUnknown(lang, state, raidFoe(state, sortie), "alone", raidTime(sortie));
   if (sortie.type === "expedition") return translate(lang, `deposit.${sortie.kind}.name`);
   const leviathan = sortie.prey.startsWith("e:");
   return translate(lang, leviathan ? "event.leviathan.name" : `prey.${sortie.kind}.name`);
 }
 
 function farArt(state: PlayerState, sortie: Sortie): TargetArt {
-  if (sortie.type === "raid") return playerLook(state, sortie.rival, raidTime(sortie));
+  if (sortie.type === "raid") return playerLook(state, raidFoe(state, sortie), raidTime(sortie));
   if (sortie.type === "expedition") return depositArt(sortie.kind);
   return sortie.prey.startsWith("e:") ? predatorArt(2) : preyArt(sortie.kind);
 }
 
 function farSide(state: PlayerState, sortie: Sortie): CutSide {
-  return sortie.type === "raid" && isPlayerId(state, sortie.rival, raidTime(sortie))
-    ? "pvp"
-    : "pve";
+  if (sortie.type !== "raid") return "pve";
+  const isPlayer = sortie.versus !== undefined || isPlayerId(state, sortie.rival, raidTime(sortie));
+  return isPlayer ? "pvp" : "pve";
 }
 
 function isRetaken(state: PlayerState, sortie: Sortie): boolean {
-  return sortie.type === "raid" && !heldAt(occupantSince(state, sortie.rival), raidTime(sortie));
+  if (sortie.type !== "raid") return false;
+  const held = heldAt(occupantSince(state, sortie.rival), raidTime(sortie));
+  return !held || raidFoe(state, sortie) === "";
 }
 
 function marchOf(

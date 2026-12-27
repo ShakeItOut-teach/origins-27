@@ -37,5 +37,7 @@ export type { SpliceBatch, SpliceOffer } from "./splicing";
 export { attackEndsShield } from "./protection";
 export { forceAgainst, higherRivals, isPlayerId, rivalFace } from "./rivals";
 export { marginSpan } from "./span";
+export { isSpecimen, specimenAt } from "./specimen";
+export type { OrganismName } from "./specimen";
 export { humanSeen, nextSpyAt } from "./spy";
 export { shownHue } from "./vitrine";

@@ -1,4 +1,3 @@
-import { occupantSince } from "@o27/core";
 import type { PlayerState, Report } from "@o27/core";
 import type { TextKey } from "@o27/data";
 import { useMemo, useState } from "react";
@@ -38,12 +37,12 @@ export function JournalSheet({ state, lang, isNew, onClose, ...actions }: Props)
   const [tab, setTab] = useState<JournalTab>("all");
   // QV-05 : les rapports d'un seul rival, quand le joueur a touché son nom.
   const [foe, setFoe] = useState<Report | null>(null);
-  const since = foe === null ? 0 : occupantSince(state, foe.who);
+  const reports = foe === null ? state.reports : foeReports(state, foe);
   const [open, setOpen] = useState<Report | null>(null);
-  const entries = useMemo(() => {
-    const reports = foe === null ? state.reports : foeReports(state.reports, foe, since);
-    return groupHarvests(reports.filter((report) => inTab(tab, report)));
-  }, [state.reports, foe, tab, since]);
+  const entries = useMemo(
+    () => groupHarvests(reports.filter((report) => inTab(tab, report))),
+    [reports, tab],
+  );
   const onFoe = (report: Report): void => {
     setFoe(report);
     noteGesture("reportsFoe");

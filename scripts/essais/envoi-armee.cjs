@@ -168,15 +168,7 @@ const openHuman = (more) => async (page) => {
 async function openGuarded(page) {
   await touch(page, byId("tab-stories"));
   await touch(page, byId("rubric-rivals"));
-  const found = await page.evaluate(`(() => {
-    const strong = [...document.querySelectorAll(".rival")].find((one) =>
-      one.textContent.includes("Ligox"),
-    );
-    strong?.click();
-    return strong !== undefined;
-  })()`);
-  await sleep(700);
-  return found;
+  return touch(page, byId("rival-o:61"));
 }
 
 const saved = `JSON.parse(localStorage.getItem("o27.partie-essai.v1"))`;
@@ -533,7 +525,7 @@ const SCENES = [
     troops: SMALL,
     change: LATER,
     open: openHuman({ shield: 7_500_000 }),
-    seen: all(shown("rival-human"), spyFree, besideSpy, saysWhy("À l’abri")),
+    seen: all(hidden("rival-robot"), spyFree, besideSpy, saysWhy("À l’abri")),
   },
   {
     name: "rival-espionne-bas",
@@ -576,7 +568,7 @@ const SCENES = [
     change: LATER,
     shots: PHOTOS,
     open: openHuman({}),
-    seen: all(shown("rival-human"), inSheet(".forecast.is-unknown"), stuck),
+    seen: all(hidden("rival-robot"), inSheet(".forecast.is-unknown"), stuck),
   },
   {
     name: "humain-sonde-partie",
@@ -584,7 +576,7 @@ const SCENES = [
     change: `${LATER} ${receptors(11)}`,
     shots: PHOTOS,
     open: openHuman({ sent: true }),
-    seen: all(shown("rival-human"), hidden("rival-spy"), stuck, because("sa réponse arrive")),
+    seen: all(hidden("rival-robot"), hidden("rival-spy"), stuck, because("sa réponse arrive")),
   },
   {
     name: "humain-sans-recepteurs",
@@ -600,7 +592,7 @@ const SCENES = [
     change: `${LATER} ${receptors(4)}`,
     shots: PHOTOS,
     open: openHuman({}),
-    seen: all(shown("rival-human"), stuck, because("plus hauts")),
+    seen: all(hidden("rival-robot"), stuck, because("plus hauts")),
   },
   {
     name: "humain-juste-assez",
@@ -618,7 +610,7 @@ const SCENES = [
     shots: PHOTOS,
     open: openHuman({ spied: true, defense: 90 }),
     act: oneLess,
-    seen: all(shown("rival-human"), inSheet(".forecast.is-maybe"), shown("forecast-add")),
+    seen: all(hidden("rival-robot"), inSheet(".forecast.is-maybe"), shown("forecast-add")),
   },
   {
     name: "humain-su-complet",
@@ -627,7 +619,7 @@ const SCENES = [
     shots: PHOTOS,
     open: openHuman({ spied: true }),
     seen: all(
-      shown("rival-human"),
+      hidden("rival-robot"),
       reported(11),
       shown("rival-seen-shield"),
       shown("rival-seen-loot"),
@@ -639,7 +631,7 @@ const SCENES = [
     change: `${LATER} ${ALLIED}`,
     shots: PHOTOS,
     open: openHuman({ banner: "aby" }),
-    seen: all(shown("rival-ally"), shown("rival-human"), hidden("rival-spy")),
+    seen: all(shown("rival-ally"), hidden("rival-robot"), hidden("rival-spy")),
   },
   {
     name: "renfort-sans-cellule",

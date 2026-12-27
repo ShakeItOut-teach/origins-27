@@ -55,22 +55,22 @@ describe("le caractère d'un organisme simulé", () => {
     }
   });
 
-  it("ne déplace aucun tirage d'avant : noms, teintes, sortes et tempéraments restent les mêmes", () => {
+  it("ne déplace aucun tirage d'avant : teintes, sortes et tempéraments restent les mêmes", () => {
     // Relevés avant l'arrivée des caractères (07/12/2026), graine du monde 27, place 4.
     expect(
-      visibleRivals(27, 4).map((entry) => [entry.name, entry.hue, entry.kind, entry.temper]),
+      visibleRivals(27, 4).map((entry) => [entry.id, entry.hue, entry.kind, entry.temper]),
     ).toEqual([
-      ["Niralla", 296, "fleeing", 116],
-      ["Rax", 266, "soft", 119],
-      ["Tyne", 141, "aggressive", 72],
-      ["Pes", 287, "soft", 93],
-      ["Mutor", 350, "aggressive", 128],
-      ["Baphe", 350, "fleeing", 97],
+      ["r:0:1", 296, "fleeing", 116],
+      ["r:-1:2", 266, "soft", 119],
+      ["r:-2:1", 141, "aggressive", 72],
+      ["r:-1:0", 287, "soft", 93],
+      ["r:0:2", 350, "aggressive", 128],
+      ["r:-2:2", 350, "fleeing", 97],
     ]);
     expect([3, 77, 412].map((slot) => organismProfile(27, slot))).toEqual([
-      { name: "Voralla", hue: 221, temper: 88 },
-      { name: "Bavinor", hue: 107, temper: 90 },
-      { name: "Zevine", hue: 326, temper: 121 },
+      { name: { specimen: 4 }, hue: 221, temper: 88 },
+      { name: { specimen: 78 }, hue: 107, temper: 90 },
+      { name: { specimen: 413 }, hue: 326, temper: 121 },
     ]);
   });
 

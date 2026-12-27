@@ -7,6 +7,7 @@ import { warningMinutes } from "./paths";
 import { slotOf } from "./places";
 import { attackWarning } from "./protection";
 import { rivalName } from "./rivals";
+import type { OrganismName } from "./specimen";
 import type { IncomingRaid, OceanCell, PlayerState } from "./types";
 
 /** Vrai si l'annonce gardée est celle de l'attaque prévue. */
@@ -30,7 +31,7 @@ export function announceDue(state: PlayerState): number {
 export interface IncomingView {
   /** L'identifiant du rival, et son nom. */
   readonly rival: string;
-  readonly name: string;
+  readonly name: OrganismName;
   /**
    * La case de l'océan d'où son groupe est parti, et celle où il va : la cellule du joueur.
    * `null` pour un voisin de la goutte, avant l'océan : sa case n'est pas une case de l'océan.

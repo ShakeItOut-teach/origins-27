@@ -3,6 +3,8 @@
 Date : 2026-12-25 · État : acceptée. Branche `occupant-date`, partie de `prochaine-version`. Répare un défaut déjà en ligne,
 trouvé par la revue de `amis-donnees` (ADR 0194, dans sa branche). Une migration, aucun écran nouveau, aucun chiffre
 d'équilibre, aucun format de partie : `SAVE_VERSION` ne monte pas.
+Changée en partie par l'ADR 0232 (27/12/2026) : quand le joueur est parti, le rapport d'un combat entre joueurs ou d'un
+espionnage réussi dit « Un rival », et celui de renforts « Un allié », au lieu du nom de l'organisme de la place.
 
 ## Contexte
 

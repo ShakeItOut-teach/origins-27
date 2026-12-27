@@ -26,9 +26,9 @@ export const frTournament = {
   "tournament.won.other": "{n} rencontres gagnées",
   "tournament.banners": "Les alliances",
   "tournament.standings": "Les APEX du monde {world}",
-  "tournament.ocean": "Organisme de l’océan",
+  "tournament.ocean": "Cellule du jeu",
   "tournament.oceanNote":
-    "Des organismes de l’océan sortis des eaux ont joué aussi ; leurs points ne comptent pour aucune alliance.",
+    "Des cellules du jeu sorties des eaux ont joué aussi ; leurs points ne comptent pour aucune alliance.",
   "tournament.unaligned": "Sans alliance",
   "tournament.unknownFoe": "Une autre lignée",
   "tournament.showAll": "Voir les {n} APEX",

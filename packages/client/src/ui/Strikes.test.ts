@@ -6,6 +6,7 @@ import type { ComponentProps, ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { humanCard } from "../game/human.fixture";
+import { organismName } from "../game/organismName";
 import { PREYS, RIVALS, at, hunt, raid, sent, trip, troopPlayer } from "../game/sorties.fixture";
 import { translate } from "../game/text";
 import { LazyStrikes } from "./LazyStrikes";
@@ -115,8 +116,13 @@ describe("frapper pendant un combat, à plusieurs sorties", () => {
         .filter((out) => out.type === "raid")
         .map((out) => ({ ...out, ...versus })),
     });
-    expect(html(taken({}))).toContain(`Votre groupe attaque ${rivalName(state, target)} · 7 s`);
+    expect(html(taken({}))).toContain(
+      `Votre groupe attaque ${organismName("fr", rivalName(state, target))} · 7 s`,
+    );
     expect(html(taken({ versus: slot }))).toContain("Votre groupe attaque Nova recens · 7 s");
+    expect(html({ ...taken({ versus: slot }), crowd: { cards: [] } })).toContain(
+      "Votre groupe attaque un rival · 7 s",
+    );
   });
 
   it("une chasse et une attaque en même temps : le bouton de la chasse n'est pas recouvert", () => {

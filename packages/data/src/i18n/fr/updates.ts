@@ -2,6 +2,8 @@
 export const frUpdates = {
   "update.evolutionChain":
     "Les évolutions se remontent case par case\u00A0: montez celle d’en dessous pour ouvrir la suivante. Vous gardez tous vos niveaux.",
+  "update.specimens":
+    "Les cellules du jeu s’appellent maintenant «\u00A0Spécimen\u00A0», suivi d’un numéro. Derrière tout autre nom, il y a une vraie personne\u00A0: l’étiquette «\u00A0humain\u00A0» n’est plus utile, elle disparaît.",
   "update.quickFinish":
     "Vos accélérateurs finissent d’un coup un chantier ou une évolution\u00A0: touchez «\u00A0Finir\u00A0».",
   "update.friendsTab":

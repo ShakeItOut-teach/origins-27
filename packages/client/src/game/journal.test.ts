@@ -55,7 +55,7 @@ function battle(attack: number, defense: number): Battle {
       { troop: "hunter", count: 3, each: 10, strong: false, lost: 1 },
       { troop: "armored", count: 2, each: 5, strong: false, lost: 0 },
     ]),
-    defender: side(defense, []),
+    defender: { ...side(defense, []), lossPercent: null },
     attackerWon: attack > defense,
     kind: null,
   };
@@ -97,7 +97,8 @@ describe("les rapports d'un seul rival (QV-05)", () => {
       report("raid", { who: "o:2" }),
       report("hunt", { who: "o:1" }),
     ];
-    expect(foeReports(all, report("raid", { who: "o:1" }), 0)).toHaveLength(2);
+    const state = { ...createPlayer(1, 0, 1000), reports: all };
+    expect(foeReports(state, report("raid", { who: "o:1" }))).toHaveLength(2);
   });
 });
 

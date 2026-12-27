@@ -1,5 +1,6 @@
 import type { TextKey } from "@o27/data";
 import { useState } from "react";
+import { organismName } from "../game/organismName";
 import { firstStandings, pointsText, standingCaption, wonText } from "../game/tournament-text";
 import type { BannerRow, StandingRow } from "../game/tournament";
 import { fillText, formatCount, formatOrdinal, translate } from "../game/text";
@@ -75,7 +76,9 @@ export function TournamentStandings({
               <span className="tournament-place">{formatOrdinal(row.rank, lang)}</span>
               <ApexUnitIcon lineage={row.lineage} size={24} />
               <span className="tournament-who">
-                <span className="tournament-name">{isMe ? t("gazette.you") : row.name}</span>
+                <span className="tournament-name">
+                  {isMe ? t("gazette.you") : organismName(lang, row.name)}
+                </span>
                 <small>{standingCaption(lang, row)}</small>
               </span>
               <span className="tournament-points">

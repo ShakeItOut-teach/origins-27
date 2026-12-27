@@ -13,6 +13,7 @@ import { crowdStamp, humansBySlot } from "./crowd";
 import { WORLD_PLACES, isGuestPlace } from "./places";
 import { organismScore, playerScore } from "./power";
 import { organismProfile } from "./rivals";
+import type { OrganismName } from "./specimen";
 import { DAY_MS, MICRO } from "./types";
 import type { GameEvent, PlayerState, Step } from "./types";
 import { seasonDay } from "./unlock";
@@ -71,7 +72,7 @@ export function contestProgress(state: PlayerState): number {
 let othersKey = "";
 interface Other {
   readonly slot: number;
-  readonly name: string;
+  readonly name: OrganismName;
   readonly hue: number;
   readonly score: number;
   readonly human: boolean;
@@ -112,7 +113,7 @@ function organismsProgress(state: PlayerState, week: number, day: number): reado
 export interface ContestRow {
   /** 1 = le premier. */
   readonly rank: number;
-  readonly name: string;
+  readonly name: OrganismName;
   readonly hue: number;
   readonly score: number;
   readonly me: boolean;

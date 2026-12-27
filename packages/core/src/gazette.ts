@@ -12,6 +12,7 @@ import { leagueOf, ranking } from "./power";
 import type { RankRow } from "./power";
 import { createRng, shuffled } from "./rng";
 import { shownName } from "./species";
+import type { OrganismName } from "./specimen";
 import { DAY_MS } from "./types";
 import type { HumanApex, PlayerState } from "./types";
 import { seasonDay } from "./unlock";
@@ -21,7 +22,7 @@ export type GazetteNews =
   | { readonly kind: "zoneOpens"; readonly zone: number }
   | { readonly kind: "event"; readonly event: ZoneEventKind; readonly zone: number }
   | { readonly kind: "lastDays"; readonly days: number }
-  | { readonly kind: "leader"; readonly name: string; readonly me: boolean }
+  | { readonly kind: "leader"; readonly name: OrganismName; readonly me: boolean }
   | { readonly kind: "allianceLeads"; readonly banner: BannerId }
   /** Une espèce humaine a pris pied sur la terre ferme aujourd'hui (BP-04). */
   | {

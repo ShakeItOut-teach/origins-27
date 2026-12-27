@@ -8,10 +8,10 @@ import { characterAt } from "./character";
 import { perSlot } from "./memo";
 import { createRng } from "./rng";
 import type { Rng } from "./rng";
+import { specimenAt } from "./specimen";
+import type { Specimen } from "./specimen";
 
-const NAME_START = ["Vo", "Li", "Ka", "Mu", "Ze", "Ty", "Or", "Ba", "Ni", "Sy", "Ra", "Pe"];
-const NAME_MIDDLE = ["ra", "mu", "lo", "xi", "ne", "ta", "vi", "go", "", ""];
-const NAME_END = ["x", "le", "s", "ris", "dia", "tor", "lla", "ne", "phe", "nor"];
+const RETIRED_NAME_DRAWS = 3;
 
 export function cellRng(worldSeed: number, column: number, row: number): Rng {
   const rng = createRng(
@@ -22,16 +22,8 @@ export function cellRng(worldSeed: number, column: number, row: number): Rng {
   return rng;
 }
 
-/** Un nom de trois syllabes, tiré dans la suite donnée. */
-export function drawName(rng: Rng): string {
-  const pickFrom = (list: readonly string[]): string => list[rng.int(list.length)] ?? "";
-  return `${pickFrom(NAME_START)}${pickFrom(NAME_MIDDLE)}${pickFrom(NAME_END)}`;
-}
-
-export function organismNames(): readonly string[] {
-  return NAME_START.flatMap((start) =>
-    NAME_MIDDLE.flatMap((middle) => NAME_END.map((end) => `${start}${middle}${end}`)),
-  );
+export function skipRetiredName(rng: Rng): void {
+  for (let draw = 0; draw < RETIRED_NAME_DRAWS; draw += 1) rng.next();
 }
 
 /** Le type d'un rival, tiré dans la suite donnée. */
@@ -54,15 +46,20 @@ export const organismDraw = perSlot(
     worldSeed: number,
     slot: number,
   ): {
-    readonly name: string;
+    readonly name: Specimen;
     readonly kind: PreyKind;
     readonly temper: number;
     readonly character: RivalCharacter;
   } => {
     const rng = cellRng(worldSeed, slot, 0x4f1b);
-    const name = drawName(rng);
+    skipRetiredName(rng);
     const kind = drawKind(rng);
     const temper = drawTemper(rng);
-    return { name, kind, temper, character: characterAt(worldSeed, slot, 0x4f1b) };
+    return {
+      name: specimenAt(slot),
+      kind,
+      temper,
+      character: characterAt(worldSeed, slot, 0x4f1b),
+    };
   },
 );
