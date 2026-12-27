@@ -36,6 +36,9 @@ Toutes sont des **choix de Claude, à confirmer**.
 9. **Le point est jaune, et dit « en attente »** : une demande n'est ni une tâche ni une menace (corail), et rien n'est « à prendre ». Il est sur « Ma partie », sur Amis, sur
    la demande. Il s'éteint dès que la fiche s'ouvre, d'où qu'elle s'ouvre. L'appareil ne le retient qu'en mémoire : au rechargement, une demande sans réponse le rallume.
 10. **Une seule page d'amis en mémoire** pour la fiche et pour l'onglet : ce qu'on fait sur l'une se voit sur l'autre, sans relire deux fois.
+    « Ne plus être amis », depuis la fenêtre de l'ami pillé, passe aussi par elle. À l'ouverture d'une fiche ou de l'onglet, une page lue depuis moins de **30 secondes** se montre
+    telle quelle, et une lecture déjà en route suffit ; plus vieille, elle ne se montre plus : « Un instant… », puis la page neuve ou la panne. Un bouton ne change donc
+    pas sous le doigt, et une page d'avant une remise à zéro ne dit rien d'un joueur neuf. Une page en panne, ou une liste `null`, se relit tout de suite.
 11. **« Règles et confidentialité »** dit qu'une demande est gardée sept jours, même refusée ; le nombre de jours vient de `FRIENDS.askDays`.
 12. **Le lien d'un ami, ouvert par qui joue déjà.** Le code quitte l'appareil dès que `/etat` a rendu la partie, comme avant ; l'écran le garde en mémoire et demande où est
     l'ami. Même océan : sa fiche s'ouvre. Autre océan : son visage et « Joue dans un autre océan. ». Panne, ou `slot: null` : on le dit, avec « Réessayer ». Rien à dire, ou un

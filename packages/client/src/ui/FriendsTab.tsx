@@ -5,7 +5,7 @@ import type {
   FriendsPageRead,
   FriendsPageTextKey,
 } from "@o27/data/friends-page";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { friendFacts } from "../game/friendCard";
 import { freshNews } from "../game/friendNews";
 import type { FriendScene } from "../game/friendTake";
@@ -44,7 +44,6 @@ export interface FriendsPlay {
     | "takeFriendChests"
     | "getFriendTaking"
     | "getFriendChests"
-    | "friendPageAsked"
     | "getFriendRequests"
     | "getSeenRequests"
     | "friendRequestSeen"
@@ -273,8 +272,8 @@ export function FriendsTab(props: Props) {
     book?.read ?? OFFLINE,
     book?.read ?? OFFLINE,
   );
-  useEffect(() => {
-    if (!hidden) void book?.open();
+  useLayoutEffect(() => {
+    if (!hidden) book?.visit();
   }, [book, hidden]);
   if (hidden) return null;
   if (book === null) return <Told lang={lang} text={friendsText(lang, "friends.offline")} />;

@@ -15,9 +15,18 @@ export type FriendsView =
   | { readonly status: "failed" }
   | { readonly status: "ready"; readonly page: FriendsPageRead };
 
+export const PAGE_FRESH_MS = 30_000;
+
+export interface BookDesk {
+  readonly ask: AskFriends;
+  readonly clock: () => number;
+  readonly store: Pick<GameStore, "friendPageAsked">;
+}
+
 export interface FriendsBook {
   readonly read: () => FriendsView;
   readonly subscribe: (listener: () => void) => () => void;
+  readonly visit: () => void;
   readonly open: () => Promise<void>;
   readonly newsShown: () => void;
   readonly taken: () => void;
@@ -26,7 +35,7 @@ export interface FriendsBook {
   readonly answer: (slot: number, accept: boolean) => Promise<FriendAnswered | "failed">;
 }
 
-export async function endFriendship(ask: AskFriends, id: number): Promise<boolean> {
+async function endFriendship(ask: AskFriends, id: number): Promise<boolean> {
   try {
     return (await ask({ finir: id })).ok;
   } catch {
@@ -54,16 +63,13 @@ const without = (requests: FriendsPageRead["requests"], slot: number) =>
 
 const shared = new WeakMap<AskFriends, FriendsBook>();
 
-export function sharedFriendsBook(
-  ask: AskFriends,
-  pageAsked: GameStore["friendPageAsked"],
-): FriendsBook {
-  const book = shared.get(ask) ?? createFriendsBook(ask, pageAsked);
+export function sharedFriendsBook({ ask, clock, store }: BookDesk): FriendsBook {
+  const book = shared.get(ask) ?? createFriendsBook(ask, clock, store.friendPageAsked);
   shared.set(ask, book);
   return book;
 }
 
-interface BookDesk {
+interface OpenBook {
   readonly ask: AskFriends;
   readonly pageAsked: GameStore["friendPageAsked"];
   readonly read: () => FriendsView;
@@ -71,7 +77,7 @@ interface BookDesk {
   readonly open: () => Promise<void>;
 }
 
-function requestMoves(desk: BookDesk): Pick<FriendsBook, "ask" | "answer"> {
+function requestMoves(desk: OpenBook): Pick<FriendsBook, "ask" | "answer"> {
   const { ask, pageAsked, read, change, open } = desk;
   const settled = (slot: number): void => {
     change(({ requests }) => ({ requests: without(requests, slot) }));
@@ -104,10 +110,13 @@ function requestMoves(desk: BookDesk): Pick<FriendsBook, "ask" | "answer"> {
 
 export function createFriendsBook(
   ask: AskFriends,
+  clock: () => number,
   pageAsked: GameStore["friendPageAsked"] = () => () => undefined,
 ): FriendsBook {
   let view: FriendsView = { status: "waiting" };
   let asked = 0;
+  let answered = 0;
+  let readAt = Number.NEGATIVE_INFINITY;
   let told = 0;
   const listeners = new Set<() => void>();
   const show = (next: FriendsView): void => {
@@ -134,7 +143,9 @@ export function createFriendsBook(
     if (view.status === "failed") show({ status: "waiting" });
     const page = await fetchPage(ask);
     if (mine !== asked) return;
+    answered = mine;
     if (page !== null) {
+      readAt = clock();
       ready(page);
       heard(page);
     } else if (view.status !== "ready") show({ status: "failed" });
@@ -145,6 +156,13 @@ export function createFriendsBook(
   return {
     read: () => view,
     subscribe: subscriber(listeners),
+    visit() {
+      const isOld = clock() - readAt >= PAGE_FRESH_MS;
+      const page = view.status === "ready" ? view.page : null;
+      if (page !== null && isOld) show({ status: "waiting" });
+      const isWhole = page !== null && page.requests !== null && page.sent !== null;
+      if (answered === asked && (isOld || !isWhole)) void open();
+    },
     open,
     newsShown() {
       if (view.status !== "ready") return;

@@ -315,9 +315,8 @@ describe("la fenêtre attend son tour (G-18), et chaque sortie prévient le serv
       if (news === null) throw new Error("rien de rendu");
       return news;
     };
-    const community = { friends: () => Promise.resolve(Response.json({ status: "done" })) };
     const windows = mountLive(ReturnWindows, {
-      ...{ news: read(), state, lang: "fr" as const, community, onBattle: nothing },
+      ...{ news: read(), state, lang: "fr" as const, onBattle: nothing },
     });
     return {
       closed,
@@ -333,7 +332,7 @@ describe("la fenêtre attend son tour (G-18), et chaque sortie prévient le serv
       tick() {
         app.set((step.n += 1));
         const latest = read();
-        windows.set({ news: latest, state, lang: "fr", community, onBattle: nothing });
+        windows.set({ news: latest, state, lang: "fr", onBattle: nothing });
         return windows.tree();
       },
     };

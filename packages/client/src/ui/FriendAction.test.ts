@@ -8,6 +8,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Friends } from "../game/friendDesk";
 import type { FriendDesk } from "../game/friendDesk";
+import { PAGE_FRESH_MS } from "../game/friendsBook";
 import { humanCard } from "../game/human.fixture";
 import { answersIn, mountLive } from "../game/liveHooks.fixture";
 import { allied } from "../game/neighbours.fixture";
@@ -47,6 +48,7 @@ function stage(first: Answer, state = at(9), lang: Lang = "fr", slot = 12) {
   let page = first;
   let word: Answer = {};
   let done = (): void => undefined;
+  let now = 1_000;
   const asked: FriendsRequest[] = [];
   const seen: number[] = [];
   const reply = (body: Answer): Promise<Response> =>
@@ -59,6 +61,7 @@ function stage(first: Answer, state = at(9), lang: Lang = "fr", slot = 12) {
           ...{ requests: [], sent: [], ...part },
         };
   held._currentValue = {
+    clock: () => now,
     ask: (request) => {
       asked.push(request);
       if (!("demander" in request || "repondre" in request)) return reply(whole(page));
@@ -70,7 +73,7 @@ function stage(first: Answer, state = at(9), lang: Lang = "fr", slot = 12) {
     },
   };
   const onClose = vi.fn();
-  const sheet = mountLive(PlayerSheet, { state, lang, slot, onClose });
+  let sheet = mountLive(PlayerSheet, { state, lang, slot, onClose });
   const action = () => propsOf(sheet.tree(), FriendAction);
   const board = mountLive<ComponentProps<typeof FriendAction> | null>(
     (props) => (props === null ? null : (FriendAction as (all: typeof props) => unknown)(props)),
@@ -98,7 +101,12 @@ function stage(first: Answer, state = at(9), lang: Lang = "fr", slot = 12) {
   const said = (id: string): string =>
     new RegExp(`data-testid="${id}">([^<]*)<`).exec(html())?.[1] ?? "";
   return {
-    ...{ asked, seen, sheet, onClose, action, html, buttons, press, draw },
+    ...{ asked, seen, onClose, action, html, buttons, press, draw },
+    reopened: (ms: number, next: PlayerState = state) => {
+      now += ms;
+      sheet.unmount();
+      sheet = mountLive(PlayerSheet, { state: next, lang, slot, onClose });
+    },
     text: () => said("friend-action-said"),
     note: () => said("friend-action-note"),
     card: () => propsOf(sheet.tree(), PlayerCard),
@@ -275,6 +283,46 @@ describe("ce que la fiche sait avant de demander", () => {
     expect(t.asked).toContainEqual({ finir: 4 });
     end?.onEnded();
     expect(t.onClose).toHaveBeenCalledOnce();
+  });
+});
+
+describe("rouvrir une fiche (ADR 0226, décision 10)", () => {
+  const friend = { id: 4, name: "Ragophe", portrait: null, slot: 12 };
+
+  it("carnet récent : la fiche propose tout de suite, sans relire la page", async () => {
+    const t = stage({});
+    await answersIn();
+    t.reopened(PAGE_FRESH_MS - 1);
+    expect(t.buttons()).toEqual(["Demander en ami"]);
+    expect(t.asked).toEqual([{}]);
+  });
+
+  it("carnet trop vieux : la fiche attend avant de proposer", async () => {
+    const t = stage({});
+    await answersIn();
+    t.then({ page: FROM_HIM });
+    t.reopened(PAGE_FRESH_MS);
+    expect([t.text(), t.buttons()]).toEqual(["Un instant…", []]);
+    await answersIn();
+    expect(t.buttons()).toEqual(["Accepter", "Refuser"]);
+    t.then({ page: new Error("coupure") });
+    t.reopened(PAGE_FRESH_MS);
+    await answersIn();
+    expect(t.buttons()).toEqual(["Réessayer"]);
+  });
+
+  it("une page d'une autre saison ne dit rien d'un joueur neuf", async () => {
+    for (const before of [{ friends: [friend] }, { sent: [12] }]) {
+      const t = stage(before);
+      await answersIn();
+      t.then({ page: new Error("coupure") });
+      t.reopened(PAGE_FRESH_MS, at(TIER, { ...humanCard(12, "krk"), zone: 0, x: 31, y: -44 }));
+      const draws = [t.html()];
+      await answersIn();
+      draws.push(t.html());
+      for (const shown of draws) expect(shown).not.toMatch(/Ne plus être amis|Demande envoyée/);
+      expect(t.buttons()).toEqual(["Réessayer"]);
+    }
   });
 });
 

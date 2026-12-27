@@ -35,11 +35,12 @@ function playing(first: number | null | undefined) {
   stop = store.start();
   let requests: readonly object[] | null = [];
   let word = {};
-  const book = createFriendsBook((request: FriendsRequest) => {
+  const ask = (request: FriendsRequest) => {
     const page = { code: "K7PM2Q", counted: 0, chests: 0, friends: [], news: [], sent: [] };
     const asks = "demander" in request || "repondre" in request;
     return Promise.resolve(Response.json(asks ? word : { ...page, requests }));
-  }, store.friendPageAsked);
+  };
+  const book = createFriendsBook(ask, () => START, store.friendPageAsked);
   return {
     store,
     book,

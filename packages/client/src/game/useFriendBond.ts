@@ -47,9 +47,6 @@ export function useFriendBond(asks: {
   const bond = isOpen ? friendBond(state, slot, view) : null;
   const received = bond?.kind === "received";
   useEffect(() => {
-    if (isOpen) void book?.open();
-  }, [isOpen, book]);
-  useEffect(() => {
     if (received) onSeen?.(slot);
   }, [received, slot, onSeen]);
   if (book === null || bond === null) return null;

@@ -2,15 +2,21 @@ import { withCrowd } from "@o27/core";
 import type { HumanCard, PlayerState } from "@o27/core";
 import type * as React from "react";
 import { createElement } from "react";
+import type { ComponentProps } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { Friends } from "../game/friendDesk";
+import type { FriendDesk } from "../game/friendDesk";
+import { sharedFriendsBook } from "../game/friendsBook";
 import { humanCard } from "../game/human.fixture";
 import { takeFreshFocus } from "../game/mapFocus";
 import { allied } from "../game/neighbours.fixture";
 import { PageFrame } from "../game/pageFrame";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
-import { mountLive } from "../game/liveHooks.fixture";
+import { answersIn, mountLive } from "../game/liveHooks.fixture";
+import { EndFriendship } from "./EndFriendship";
+import { FriendAction } from "./FriendAction";
 import { propsOf, walk } from "./heldHooks.fixture";
 import { PlayerCard } from "./PlayerCard";
 import { PlayerSheet } from "./PlayerSheet";
@@ -111,16 +117,51 @@ describe("la fiche d'un joueur (ADR 0193)", () => {
     expect(close).toHaveBeenCalledOnce();
   });
 
+  const met = (more: Partial<ComponentProps<typeof PlayerSheet>> = {}) => ({
+    ...{ state: at(9, card), lang: "fr" as const, slot: 12, onClose: noop },
+    ...{ friend: { id: 4 }, ...more },
+  });
+  const desk = (up: () => boolean): FriendDesk => ({
+    clock: () => 0,
+    ask: (request) => {
+      const friends = [{ id: 4, name: "Ragophe", portrait: null, slot: 12 }];
+      const page = { code: "K7PM2Q", counted: 0, chests: 0, friends, news: [] };
+      return "finir" in request || up()
+        ? Promise.resolve(Response.json({ ...page, requests: [], sent: [] }))
+        : Promise.reject(new Error("coupure"));
+    },
+    store: { friendPageAsked: () => noop, friendRequestSeen: noop },
+  });
+
   it("« Ne plus être amis » n'y est que pour un ami dont on connaît l'amitié (ADR 0216)", () => {
-    const ask = (): Promise<Response> => Promise.resolve(Response.json({ status: "done" }));
-    const met = renderToStaticMarkup(
-      createElement(PlayerSheet, {
-        ...{ state: at(9, card), lang: "fr", slot: 12, onClose: noop },
-        friend: { id: 4, ask },
-      }),
+    const html = renderToStaticMarkup(
+      createElement(
+        Friends.Provider,
+        { value: desk(() => true) },
+        createElement(PlayerSheet, met()),
+      ),
     );
-    expect(met).toContain("Ne plus être amis");
+    expect(html).toContain("Ne plus être amis");
     expect(sheet(at(9, card))).not.toContain("Ne plus être amis");
+  });
+
+  it("finie depuis la fenêtre de l'ami pillé : le carnet partagé l'oublie, et la fiche se ferme", async () => {
+    let up = true;
+    const held = Friends as unknown as { _currentValue: FriendDesk | null };
+    held._currentValue = desk(() => up);
+    const book = sharedFriendsBook(held._currentValue);
+    await book.open();
+    up = false;
+    const onClose = vi.fn();
+    const live = mountLive(PlayerSheet, met({ onClose }));
+    expect(propsOf(live.tree(), FriendAction)).toBeNull();
+    const end = propsOf(live.tree(), EndFriendship);
+    held._currentValue = null;
+    expect(await end?.onEnd()).toBe(true);
+    await answersIn();
+    expect(book.read()).toMatchObject({ status: "ready", page: { friends: [] } });
+    end?.onEnded();
+    expect(onClose).toHaveBeenCalledOnce();
   });
 
   it("un invité dont on n'a pas la vitrine : « Un rival », sans visage ni carte (ADR 0192)", () => {

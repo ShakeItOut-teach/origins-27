@@ -254,7 +254,7 @@ const store = createStore({
 // Revenu dans le jeu sans recharger la page (souvent, sur un téléphone) : le jeu redemande ce qui
 // s'est passé ; la page cachée dit que le joueur part.
 followVisibility(document, store);
-const desk = api === null ? null : { ask: api.community.friends, link: played, store };
+const desk = api === null ? null : { ask: api.community.friends, clock, link: played, store };
 
 function Root() {
   const [lang, setLang] = useState<Lang>(() =>

@@ -6,7 +6,7 @@ import type { ComponentProps, ReactElement, ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AccountTab } from "../game/accountPanels";
-import { sharedFriendsBook } from "../game/friendsBook";
+import { PAGE_FRESH_MS, sharedFriendsBook } from "../game/friendsBook";
 import { humanCard } from "../game/human.fixture";
 import { answersIn, mountLive } from "../game/liveHooks.fixture";
 import { allied } from "../game/neighbours.fixture";
@@ -50,7 +50,8 @@ function stage(requests: readonly object[] | null, tier = elementTier("friends")
   });
   const state = { ...withCrowd(allied(), { cards: [humanCard(12), humanCard(40)] }), tier };
   const store = { ...real, getState: () => state };
-  const book = sharedFriendsBook(ask, store.friendPageAsked);
+  let now = 1_000;
+  const book = sharedFriendsBook({ ask, clock: () => now, store });
   const tab = (lang: Lang = "fr") =>
     mountLive(FriendsTab, {
       ...{ lang, hidden: false, book, store, onScene: vi.fn(), onLeave: vi.fn() },
@@ -67,6 +68,7 @@ function stage(requests: readonly object[] | null, tier = elementTier("friends")
   };
   return {
     ...{ asked, page, inside, store, book },
+    later: (ms: number) => (now += ms),
     says: (next: readonly object[] | null) => (list = next),
     icon: () => html(icon.tree()),
     tabDot: () => propsOf(sheet.tree(), PageTabs<AccountTab>)?.tabs[1]?.waiting,
@@ -127,6 +129,21 @@ describe("les demandes reçues, dans l'onglet Amis (ADR 0226)", () => {
     propsOf(view.tree(), BackLink)?.onBack();
     expect(drawn(view)).toContain('aria-label="Espèce 12"');
     expect(dots(drawn(view))).toBe(0);
+  });
+
+  it("touchée longtemps après la lecture, sa fiche reste ouverte, sans relire la page", async () => {
+    const t = stage(from(12));
+    await t.book.open();
+    const view = t.page();
+    t.later(PAGE_FRESH_MS);
+    const [request] = rows(view).requests ?? [];
+    if (request === undefined) throw new Error("une demande attendue");
+    rows(view).onRequest(request);
+    const card = walk(view.tree()).find(({ props }) => "friend" in props) as ReactElement<never>;
+    const open = mountLive(card.type as (all: never) => unknown, card.props);
+    expect(propsOf(open.tree(), FriendAction)?.link.choice.act).toBe("answer");
+    expect(t.book.read().status).toBe("ready");
+    expect(t.asked).toEqual([{}]);
   });
 
   it("avant le palier des amis, l'icône n'a pas de point (F-03)", async () => {

@@ -626,7 +626,7 @@ export function App({
           />
         )}
 
-        <ReturnWindows {...{ news, state, lang, community }} onBattle={setBattle} />
+        <ReturnWindows {...{ news, state, lang }} onBattle={setBattle} />
 
         {announcing && <GenesOpen lang={lang} season={state.seasonStart} onGo={go} />}
         <ApexAnnounce {...{ store, state, lang }} />

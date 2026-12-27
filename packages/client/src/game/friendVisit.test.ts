@@ -247,11 +247,12 @@ describe("les coffres d'ami qui attendent", () => {
     let chests = 0;
     const page = () => ({ code: "K7PM2Q", counted: 0, paid: 0, chests, friends: [], news: [] });
     let hold: Promise<unknown> = Promise.resolve();
-    const book = createFriendsBook(async () => {
+    const ask = async () => {
       const body = JSON.stringify(page());
       await hold;
       return new Response(body);
-    }, store.friendPageAsked);
+    };
+    const book = createFriendsBook(ask, () => 0, store.friendPageAsked);
     await book.open();
     expect(store.getFriendChests()).toBe(0);
     chests = 3;

@@ -1,10 +1,9 @@
 import { createContext } from "react";
-import type { AskFriends } from "./friendsBook";
+import type { BookDesk } from "./friendsBook";
 import type { PlayedLink } from "./playedLink";
 import type { GameStore } from "./store";
 
-export interface FriendDesk {
-  readonly ask: AskFriends;
+export interface FriendDesk extends BookDesk {
   readonly store: Pick<GameStore, "friendPageAsked" | "friendRequestSeen">;
 }
 

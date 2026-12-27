@@ -7,7 +7,7 @@ import type * as React from "react";
 import type { ComponentProps, ReactElement, ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { createFriendsBook } from "../game/friendsBook";
+import { PAGE_FRESH_MS, createFriendsBook } from "../game/friendsBook";
 import { humanCard } from "../game/human.fixture";
 import { answersIn, mountLive } from "../game/liveHooks.fixture";
 import { takeFreshFocus } from "../game/mapFocus";
@@ -59,11 +59,15 @@ const page = (more: Readonly<Record<string, unknown>> = {}) => ({
 function stage(first: unknown, chests = 0) {
   const asked: FriendsRequest[] = [];
   let answer = first;
-  const book = createFriendsBook((request) => {
-    asked.push(request);
-    if (answer instanceof Error) return Promise.reject(answer);
-    return Promise.resolve(Response.json(answer));
-  });
+  let now = 1_000;
+  const book = createFriendsBook(
+    (request) => {
+      asked.push(request);
+      if (answer instanceof Error) return Promise.reject(answer);
+      return Promise.resolve(Response.json(answer));
+    },
+    () => now,
+  );
   const held = createStore({
     clock: () => 1_000,
     newSeed: () => 7,
@@ -116,7 +120,8 @@ function stage(first: unknown, chests = 0) {
     onScene: vi.fn(),
     onLeave: vi.fn(),
   };
-  return { asked, book, props, taken, then: (next: unknown) => (answer = next) };
+  const later = (ms: number) => (now += ms);
+  return { asked, book, props, taken, later, then: (next: unknown) => (answer = next) };
 }
 
 type Inside = ComponentProps<typeof FriendPlaces>;
@@ -163,6 +168,19 @@ describe("l'onglet Amis, ses trois états (F-05)", () => {
     told.props.retry();
     await answersIn();
     expect(asked).toHaveLength(2);
+  });
+
+  it("rouvert trop tard et hors réseau : la panne est dite, avec « Réessayer » (ADR 0226)", async () => {
+    const { props, later, then } = stage(page());
+    open(props);
+    await answersIn();
+    then(new Error("coupure"));
+    later(PAGE_FRESH_MS);
+    const { tab } = open(props);
+    expect(html(tab.tree())).toContain("Un instant…");
+    await answersIn();
+    expect(html(tab.tree())).toContain("Vos coffres sont gardés.");
+    expect(html(tab.tree())).toContain('data-testid="friends-retry"');
   });
 
   it("sans serveur : l'onglet le dit, sans bouton", () => {

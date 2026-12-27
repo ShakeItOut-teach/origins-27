@@ -151,7 +151,7 @@ describe("le lien d'un ami, ouvert par qui joue déjà (ADR 0226, 0227)", () => 
   it("sans lien, rien ne se charge ; le lien fini, tout se retire", () => {
     const link = createPlayedLink();
     const ask = () => Promise.reject(new Error("aucun appel attendu"));
-    const live = mountLive(FriendLink, { lang: "fr", desk: { store, link, ask } });
+    const live = mountLive(FriendLink, { lang: "fr", desk: { store, link, ask, clock: () => 0 } });
     expect(live.tree()).toBeNull();
     link.set("K7PM2Q");
     const part = live.tree() as ReactElement<{ props: { code: string; onDone: () => void } }>;
