@@ -34,7 +34,7 @@ Toutes sont des **choix de Claude, à confirmer**, sauf l'attente de la décisio
 
 ### Décider
 
-7. **« Noms signalés », dans les Réglages d'un gardien**, à côté de « Triche », avec le même compte. L'accès est la table `gardiens`, relue par la base à chaque demande. La liste se demande quand l'écran
+7. **« Noms signalés », dans les Réglages d'un gardien**, à côté de « Triche », avec le même compte, sauf son propre nom, qu'il ne peut pas juger (point 11). L'accès est la table `gardiens`, relue par la base à chaque demande. La liste se demande quand l'écran
    de la triche a répondu : un joueur ordinaire n'envoie rien de plus.
 8. **On y lit** le nom, l'espèce, les deux noms précédents, combien de joueurs l'ont signalé, depuis quand, et le nom porté aujourd'hui s'il a changé. Pas qui a signalé : le gardien n'en a pas besoin.
 9. **« Garder » et « Retirer » demandent d'abord** : aucune des deux décisions ne se défait depuis le jeu. Un nom gardé ne revient plus dans la file, même signalé encore (point 10).

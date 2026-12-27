@@ -30,7 +30,8 @@ export async function readReportedNames(ask: AskReportedNames): Promise<Reported
 }
 
 export function namesWaiting(view: NamesView, lang: Lang): CheatWaiting | undefined {
-  const count = view === null || view === "failed" ? 0 : view.names.length;
+  const count =
+    view === null || view === "failed" ? 0 : view.names.filter((one) => !one.own).length;
   if (count === 0) return undefined;
   const name = fillText(translate(lang, "names.entry"), { n: formatCount(count, lang) });
   return { count, name };

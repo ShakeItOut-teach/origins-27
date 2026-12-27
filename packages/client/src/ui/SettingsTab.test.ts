@@ -4,7 +4,7 @@ import type { ComponentProps, ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import type { AccountPanel } from "../game/accountPanels";
-import { CHEAT_VIEW, STATS, guardServer } from "../game/guard.fixture";
+import { CHEAT_VIEW, REPORTED, STATS, guardServer } from "../game/guard.fixture";
 import { answersIn, mountLive } from "../game/liveHooks.fixture";
 import { AccountLink } from "./AccountLink";
 import { BackLink } from "./BackLink";
@@ -126,6 +126,23 @@ describe("Réglages : tout l'ancien menu y est", () => {
     expect(tab.html()).toMatch(/data-testid="menu-cheat" aria-label="Triche, 1 à regarder"/);
     expect(tab.html()).toMatch(/data-testid="menu-names-count"[^>]*>1</);
     expect(tab.html()).toMatch(/data-testid="menu-names" aria-label="Noms signalés, 1 à regarder"/);
+  });
+
+  it("son propre nom ne compte pas dans ce qui reste à regarder", async () => {
+    const [ONE] = REPORTED.names;
+    const mine = { ...ONE, id: 8, own: true };
+    for (const [waiting, count] of [
+      [[mine], null],
+      [[mine, ONE], "1"],
+    ] as const) {
+      const { community, told } = guardServer(STATS, CHEAT_VIEW);
+      told.unshift({ names: waiting });
+      const tab = open({ community });
+      await answersIn();
+      expect(tab.entries()).toContain("names");
+      const found = /data-testid="menu-names-count"[^>]*>(\d+)</.exec(tab.html())?.[1] ?? null;
+      expect(found).toBe(count);
+    }
   });
 
   it("noms signalés en panne : l'entrée reste, l'écran le dit, et « Réessayer » montre la liste", async () => {
