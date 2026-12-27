@@ -11,6 +11,8 @@ import type { GameStore } from "../game/store";
 import type { Rubric, Tab } from "../game/tabs";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
+import type { Naming } from "../game/useNaming";
+import { NameHead } from "./NameHead";
 import { PlayerFace } from "./PlayerFace";
 import { PortraitCase } from "./PortraitCase";
 import { PortraitNote } from "./PortraitNote";
@@ -57,11 +59,13 @@ interface Props extends ProfilePlay {
   readonly lang: Lang;
   readonly part: PortraitPart;
   readonly told: Told;
+  readonly naming?: Naming | null;
   readonly onPart: (part: PortraitPart) => void;
   readonly onTold: (told: Told) => void;
 }
 
-export function PortraitCompose({ lang, store, part, told, onGo, onPart, onTold }: Props) {
+export function PortraitCompose(props: Props) {
+  const { lang, store, part, told, naming = null, onGo, onPart, onTold } = props;
   const state = useSyncExternalStore(store.subscribe, store.getState, store.getState);
   const cell = ownCell(state);
   const choices = portraitChoices(state, part);
@@ -72,12 +76,14 @@ export function PortraitCompose({ lang, store, part, told, onGo, onPart, onTold 
       return;
     }
     onTold(null);
+    naming?.hush();
     if (chosen) return;
     const order: Order = { type: "choosePortrait", ...wanted };
     if (!store.send(order).ok) onTold(refusedGap(store.getState(), order));
   };
   return (
     <>
+      {naming !== null && <NameHead {...{ state, lang, naming }} />}
       <div className="portrait-compose">
         <span className="portrait-preview" data-testid="portrait-preview">
           <PlayerFace look={ownLook(state)} size="big" />
@@ -103,7 +109,7 @@ export function PortraitCompose({ lang, store, part, told, onGo, onPart, onTold 
         ))}
       </div>
       <PortraitNote
-        {...{ state, lang, told, onGo }}
+        {...{ state, lang, told, naming, onGo }}
         chosen={part === "figure" ? choices.find((choice) => choice.chosen) : undefined}
       />
     </>

@@ -67,6 +67,13 @@ afterEach(() => {
 });
 
 describe("la fiche d'un joueur (ADR 0193)", () => {
+  it("sous un nom choisi, l'espèce en petit ; sans nom choisi, une seule ligne", () => {
+    const named = { ...card, name: "Mirtal", species: "Lycocaris pelagica" };
+    const html = sheet(at(9, named));
+    expect(html).toMatch(/<h2[^>]*>Mirtal<\/h2><p class="player-species"[^>]*>Lycocaris pelagica</);
+    expect(shown(sheet(at(9, card)))).not.toContain("species");
+  });
+
   it("ouverte depuis un onglet, c'est une fenêtre à part, qu'on ferme (F-12, G-17)", () => {
     const html = sheet(at(9, card));
     expect(html).toMatch(/role="dialog"[^>]*aria-modal="true"/);

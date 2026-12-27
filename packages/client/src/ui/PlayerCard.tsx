@@ -27,6 +27,15 @@ function Told({ lang, facts }: { readonly lang: Lang; readonly facts: PlayerFact
   );
 }
 
+export function PlayerSpecies({ species }: Pick<PlayerFacts, "species">) {
+  if (species === null) return null;
+  return (
+    <p className="player-species" data-testid="player-species">
+      {species}
+    </p>
+  );
+}
+
 export function PlayerCard(props: {
   readonly lang: Lang;
   readonly facts: PlayerFacts;

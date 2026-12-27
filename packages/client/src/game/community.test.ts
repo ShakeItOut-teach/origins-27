@@ -271,3 +271,15 @@ describe("supprimer son compte", () => {
     expect(storage.getItem("o27.session.v1")).toContain('"access":"A"');
   });
 });
+
+describe("choisir son nom", () => {
+  it("part à son adresse, avec la partie de celui qui demande", async () => {
+    const { api, calls } = setup(() => [200, { status: "done", name: null, nextAt: null }]);
+    expect((await api.community.playerName({ choisir: "Mirtal" })).status).toBe(200);
+    expect(calls.at(-1)).toEqual({
+      path: "/functions/v1/jeu/nom",
+      body: { choisir: "Mirtal" },
+      token: "Bearer A",
+    });
+  });
+});

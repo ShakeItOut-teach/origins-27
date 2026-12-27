@@ -31,7 +31,7 @@ import { FriendQr } from "./FriendQr";
 import { FriendRequests } from "./FriendRequests";
 import { FriendShare } from "./FriendShare";
 import { GoMark } from "./GoMark";
-import { PlayerCard } from "./PlayerCard";
+import { PlayerCard, PlayerSpecies } from "./PlayerCard";
 import { WaitBadge } from "./WaitBadge";
 import "./FriendsTab.css";
 
@@ -146,7 +146,10 @@ function FriendView(
         };
   return (
     <>
-      <h3 className="friends-name">{name}</h3>
+      <div className="friends-who">
+        <h3 className="friends-name">{name}</h3>
+        <PlayerSpecies species={facts.species} />
+      </div>
       <PlayerCard
         {...{ lang, facts, onMap }}
         isMapQuiet={link?.leads === true}

@@ -18,11 +18,12 @@ import type { FriendsPlay } from "./FriendsTab";
 import { GlyphClose } from "./GlyphClose";
 import { PageTabs } from "./PageTabs";
 import type { ProfilePlay } from "./PortraitCompose";
+import type { NamePlay } from "./ProfileTab";
 import type { SettingsProps } from "./SettingsTab";
 import "./AccountSheet.css";
 
 interface Props extends SettingsProps {
-  readonly play: (ProfilePlay & FriendsPlay) | null;
+  readonly play: (ProfilePlay & NamePlay & FriendsPlay) | null;
   readonly onClose: () => void;
 }
 
@@ -109,7 +110,7 @@ export function AccountSheet({ play, onClose, ...settings }: Props) {
         {play !== null && (
           <div className="account-page" hidden={tab !== "profile"}>
             <ProfileTab
-              {...{ lang, store: play.store }}
+              {...{ lang, store: play.store, community: settings.community }}
               hidden={tab !== "profile"}
               onGo={(to, rubric) => {
                 onClose();

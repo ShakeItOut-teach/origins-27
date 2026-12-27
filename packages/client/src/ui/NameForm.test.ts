@@ -1,0 +1,126 @@
+import type * as React from "react";
+import type { ComponentProps } from "react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { mountLive } from "../game/liveHooks.fixture";
+import { readSheet } from "../game/tokenSheet.fixture";
+import { declared } from "../game/sheetRules";
+import { walk } from "./heldHooks.fixture";
+import { NameForm } from "./NameForm";
+import { NameHead } from "./NameHead";
+import { allied } from "../game/neighbours.fixture";
+
+vi.mock("react", async (original) => {
+  const real = await original<typeof React>();
+  return { ...real, ...(await import("../game/liveHooks.fixture")).liveHooks({ ...real }) };
+});
+
+type Listener = (event: unknown) => void;
+
+function target() {
+  const held = new Map<string, Listener>();
+  return {
+    addEventListener: (type: string, listener: Listener) => held.set(type, listener),
+    removeEventListener: (type: string) => held.delete(type),
+    fire: (type: string, event: unknown = {}) => held.get(type)?.(event),
+  };
+}
+
+const page = { ...target(), visualViewport: null, history: { pushState: vi.fn(), back: vi.fn() } };
+
+beforeEach(() => {
+  vi.stubGlobal("window", page);
+});
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+function naming(isSending = false): ComponentProps<typeof NameForm>["naming"] {
+  return {
+    ...{ view: { status: "known", nextAt: null }, writing: null, isSending },
+    ...{ isChanged: false, isQuiet: false, takeFocus: () => true },
+    ...{ write: vi.fn(), type: vi.fn(), send: vi.fn(), leave: vi.fn() },
+    ...{ retry: vi.fn(), hush: vi.fn() },
+  };
+}
+
+function shown(isSending = false) {
+  const form = { ...target() };
+  const field = { focus: vi.fn(), select: vi.fn() };
+  const held = naming(isSending);
+  const writing = { from: "", typed: "Mirtal", refusal: null };
+  const live = mountLive(NameForm, { lang: "fr", naming: held, writing, now: 0 }, (tree) => {
+    for (const node of walk(tree)) {
+      const { ref } = node.props as { ref?: { current: unknown } };
+      if (ref !== undefined) ref.current = node.type === "form" ? form : field;
+    }
+  });
+  return { form, field, live, naming: held };
+}
+
+const key = (name: string, more = {}) => ({ key: name, stopPropagation: vi.fn(), ...more });
+
+describe("sortir de l'écriture sans fermer la fiche", () => {
+  it("le champ reçoit la frappe dès l'ouverture", () => {
+    expect(shown().field.focus).toHaveBeenCalledOnce();
+  });
+
+  it("Échap annule l'écriture, et la fiche ne l'entend pas", () => {
+    const { form, naming: held } = shown();
+    const escape = key("Escape");
+    form.fire("keydown", escape);
+    expect(escape.stopPropagation).toHaveBeenCalledOnce();
+    expect(held.leave).toHaveBeenCalledOnce();
+    form.fire("keydown", key("a"));
+    form.fire("keydown", key("Escape", { isComposing: true }));
+    expect(held.leave).toHaveBeenCalledOnce();
+  });
+
+  it("pendant l'envoi, Échap ne ferme ni l'écriture ni la fiche", () => {
+    const { form, naming: held } = shown(true);
+    const escape = key("Escape");
+    form.fire("keydown", escape);
+    expect(escape.stopPropagation).toHaveBeenCalledOnce();
+    expect(held.leave).not.toHaveBeenCalled();
+  });
+
+  it("la touche retour du téléphone annule l'écriture", () => {
+    const { naming: held } = shown();
+    page.fire("popstate");
+    expect(held.leave).toHaveBeenCalledOnce();
+  });
+
+  it("de retour au Profil, le focus va au crayon, ou au nom s'il n'y est plus", () => {
+    const pencil = { focus: vi.fn() };
+    const focus = vi.fn();
+    const mount = (button: unknown): void => {
+      mountLive(NameHead, { state: allied(), lang: "fr", naming: naming() }, (tree) => {
+        const { ref } = walk(tree)[0]?.props as { ref: { current: unknown } };
+        ref.current = { querySelector: () => button, focus };
+      });
+    };
+    mount(pencil);
+    expect([pencil.focus.mock.calls.length, focus.mock.calls.length]).toEqual([1, 0]);
+    mount(null);
+    expect(focus).toHaveBeenCalledOnce();
+  });
+});
+
+describe("les feuilles de style du nom", () => {
+  const form = readSheet("../ui/NameForm.css");
+  const head = readSheet("../ui/NameHead.css");
+
+  it("les deux boutons se posent au-dessus du clavier, et rien ne bouge quand la phrase change", () => {
+    expect(declared(form, ".name-actions", "position")).toBe("sticky");
+    expect(declared(form, ".name-actions", "bottom")).toBe("var(--keyboard)");
+    expect(declared(form, ".name-said", "min-height")).toBe("calc(2 * 1.35 * var(--font-size-2))");
+  });
+
+  it("seul un nom d'espèce est en italique, et un nom large passe à la ligne", () => {
+    expect(declared(head, ".name-own", "font-style")).not.toBe("italic");
+    expect(declared(head, ".name-own.is-species", "font-style")).toBe("italic");
+    expect(declared(head, ".name-own", "overflow-wrap")).toBe("anywhere");
+    expect(
+      declared(readSheet("../ui/Tournament.css"), ".tournament-side figcaption", "font-style"),
+    ).not.toBe("italic");
+  });
+});

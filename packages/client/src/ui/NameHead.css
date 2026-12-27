@@ -1,0 +1,59 @@
+.account-page:has(> .name-head) {
+  grid-template-rows: auto auto auto 1fr;
+}
+
+.name-head {
+  display: grid;
+  grid-template-columns: minmax(0, max-content) var(--touch);
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--touch);
+}
+
+.name-head:focus {
+  outline-color: transparent;
+}
+
+.name-words {
+  min-width: 0;
+}
+
+.name-own {
+  margin: 0;
+  font-family: var(--font-title);
+  font-size: var(--font-size-5);
+  font-weight: 600;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.name-own.is-species {
+  font-style: italic;
+}
+
+.name-species {
+  margin: 0;
+  color: var(--text-soft);
+  font-size: var(--font-size-1);
+  font-style: italic;
+  line-height: 1.35;
+}
+
+.name-edit {
+  display: grid;
+  place-items: center;
+  width: var(--touch);
+  height: var(--touch);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-soft);
+}
+
+@media (hover: hover) {
+  .name-edit:hover {
+    background: var(--raised);
+    color: var(--text);
+  }
+}

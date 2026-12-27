@@ -7,6 +7,7 @@ import { isVisible } from "./unlock";
 
 export interface PlayerFacts {
   readonly name: string | null;
+  readonly species: string | null;
   readonly human: boolean;
   readonly look: PlayerLook;
   readonly place: (OceanCell & { readonly zone: number }) | null;
@@ -15,6 +16,7 @@ export interface PlayerFacts {
 
 export const UNKNOWN: PlayerFacts = {
   name: null,
+  species: null,
   human: false,
   look: NO_LOOK,
   place: null,
@@ -31,9 +33,11 @@ export function playerFacts(state: PlayerState, slot: number): PlayerFacts {
   const id = `o:${String(slot)}`;
   const name = rivalName(state, id);
   if (name === "") return UNKNOWN;
+  const card = humansBySlot(state).get(slot);
   return {
     name,
-    human: humansBySlot(state).has(slot),
+    species: card?.species ?? null,
+    human: card !== undefined,
     look: playerLook(state, id),
     place: placeOf(state, slot),
     banner: isVisible("alliances", state.tier) ? slotBanner(state, slot) : null,

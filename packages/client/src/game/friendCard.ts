@@ -1,7 +1,7 @@
 import { humansBySlot, readShownPortrait } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import type { FriendHostRead, FriendRead } from "@o27/data/friends-page";
-import { playerFacts } from "./playerFacts";
+import { UNKNOWN, playerFacts } from "./playerFacts";
 import type { PlayerFacts } from "./playerFacts";
 import type { PlayerLook } from "./playerLook";
 
@@ -20,5 +20,5 @@ export function friendFacts(state: PlayerState, friend: KnownFace): PlayerFacts 
     const met = playerFacts(state, slot);
     return { ...met, name: met.name ?? friend.name };
   }
-  return { name: friend.name, human: true, look: friendLook(friend), place: null, banner: null };
+  return { ...UNKNOWN, name: friend.name, human: true, look: friendLook(friend) };
 }

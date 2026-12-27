@@ -1,4 +1,4 @@
-import { CHEAT, FRIENDS, VISITORS } from "@o27/data";
+import { CHEAT, FRIENDS, PLAYER_NAME, VISITORS } from "@o27/data";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
@@ -58,6 +58,20 @@ describe("la page de confidentialité", () => {
     const days = String(FRIENDS.askDays);
     expect(fr).toContain(`Vos demandes d’ami, envoyées et reçues, pendant ${days} jours.`);
     expect(en).toContain(`Your friend requests, sent and received, for ${days} days.`);
+  });
+
+  it("dit ce que devient le nom choisi, avec les durées du serveur (ADR 0228)", () => {
+    const [fr, en] = (["fr", "en"] as const).map((lang) =>
+      renderToStaticMarkup(createElement(LegalPanel, { lang })),
+    );
+    const { formerDays, visitorDays } = PLAYER_NAME;
+    expect(fr).toContain(`${String(formerDays)} jours`);
+    expect(fr).toContain(`${String(visitorDays)} jours`);
+    expect(fr).toContain("gardent le nom que vous portiez ce jour-là");
+    expect(en).toContain(`${String(formerDays)} days`);
+    expect(en).toContain(`${String(visitorDays)} days`);
+    expect(en).toContain("keep the name you had that day");
+    for (const html of [fr, en]) expect(html).not.toMatch(/\{name[A-Za-z]*\}/);
   });
 
   it("dit quand part un compte qui n'a jamais joué, avec la durée de la purge (ADR 0214)", () => {

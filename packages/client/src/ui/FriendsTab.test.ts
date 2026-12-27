@@ -523,7 +523,7 @@ describe("les vues de l'onglet", () => {
   it("Voir sur la carte, depuis la fiche d'un ami, demande sa case, compte le geste et quitte Ma partie", async () => {
     const held = friend(7, true, { slot: 12 });
     const { props } = stage(page({ friends: [held], counted: 1, paid: 1 }));
-    const card = { ...humanCard(12, "krk"), zone: 0, x: 31, y: -44 };
+    const card = { ...humanCard(12, "krk"), zone: 0, x: 31, y: -44, species: "Lycocaris pelagica" };
     const seen = { ...withCrowd(allied(), { cards: [card] }), tier: elementTier("worldMap") };
     const { inner } = open({ ...props, store: { ...props.store, getState: () => seen } });
     await answersIn();
@@ -532,6 +532,9 @@ describe("les vues de l'onglet", () => {
     const sheet = walk(view.tree()).find(({ props: one }) => "friend" in one) as
       ReactElement<never> | undefined;
     const shown = mountLive(sheet?.type as (all: never) => unknown, sheet?.props as never);
+    expect(html(shown.tree())).toMatch(
+      /Ragophe<\/h3><p class="player-species"[^>]*>Lycocaris pelagica</,
+    );
     noted.mockClear();
     takeFreshFocus();
     propsOf(shown.tree(), PlayerCard)?.onMap?.();

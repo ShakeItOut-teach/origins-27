@@ -230,6 +230,11 @@ describe("l'onglet Amis de « Ma partie » (ADR 0216)", () => {
     expect(tabs()?.tabs.map(({ id }) => id)).toEqual(["profile", "settings"]);
   });
 
+  it("le Profil reçoit le serveur, pour y lire et y changer son nom", () => {
+    const { sheet, community } = stage(elementTier("friends"), 0);
+    expect(propsOf(sheet.tree(), ProfileTab)?.community).toBe(community);
+  });
+
   it("à son palier : l'onglet au milieu, son point seulement s'il y a des coffres", () => {
     const { tabs } = stage(elementTier("friends"), 4);
     expect(tabs()?.tabs.map(({ id }) => id)).toEqual(["profile", "friends", "settings"]);

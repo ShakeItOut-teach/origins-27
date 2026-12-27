@@ -55,7 +55,9 @@ function play(tier: number, change: Partial<PlayerState> = {}) {
         sent.push(order);
         return { ok: true, state, events: [] };
       },
+      renamed: () => undefined,
     },
+    community: null,
     onGo: (...to) => {
       went.push(to);
     },

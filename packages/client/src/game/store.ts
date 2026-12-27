@@ -21,7 +21,8 @@ import type { FriendRaidsRead, Order, RaidingFriendRead, SanctionNoticeRead } fr
 import type { Invited } from "./friendLink";
 import { noRequestHeard, requestReaders, requestsRead } from "./friendRequests";
 import type { FriendPageHeard, RequestReaders, RequestsHeard } from "./friendRequests";
-import { createOrderQueue } from "./orderQueue";
+import { ownName } from "./ownName";
+import { queueOf } from "./orderQueue";
 import type { OrderQueue, OrderReply } from "./orderQueue";
 import {
   NO_VISIT,
@@ -90,6 +91,7 @@ export interface GameStore extends RequestReaders {
   readonly getFriendTaking: () => FriendTaking;
   readonly friendPageAsked: () => (page: FriendPageHeard) => void;
   readonly getInvited: () => Invited | null;
+  readonly renamed: (name: string | null) => void;
 }
 
 export type SendOrder = (order: Order, onlyIfPreviousAccepted?: boolean) => OrderResult;
@@ -335,6 +337,7 @@ export function createStore(deps: StoreDeps): GameStore {
   let clockOffset = 0;
   let stopped = false;
   const follow = followClock();
+  const own = ownName();
   const listeners = new Set<() => void>();
   const eventListeners = new Set<(events: readonly GameEvent[]) => void>();
 
@@ -363,20 +366,16 @@ export function createStore(deps: StoreDeps): GameStore {
   const adopt = (server: PlayerState): void => {
     clockOffset = server.now - deps.clock();
     if (orders?.busy() === true) return;
-    state = advance(server, Math.max(deps.clock() + clockOffset, server.now)).state;
+    state = own.keep(advance(server, Math.max(deps.clock() + clockOffset, server.now)).state);
     ready = true;
     save(true);
     notify();
   };
 
-  const orders =
-    remote === undefined
-      ? null
-      : createOrderQueue({
-          send: (id, order) => remote.sendOrder(id, order),
-          newId: deps.newId ?? (() => crypto.randomUUID()),
-          adopt: follow.watching(() => duelsAwaited(state), adopt),
-        });
+  const orders = queueOf(
+    deps,
+    follow.watching(() => duelsAwaited(state), adopt),
+  );
 
   /**
    * Une visite au serveur. `tell` : à l'ouverture et au retour de la page, elle raconte le bilan.
@@ -407,6 +406,9 @@ export function createStore(deps: StoreDeps): GameStore {
     getState: () => state,
     ...visitReaders(heard, remote, orders, notify),
     isReady: () => ready,
+    renamed(name) {
+      commit(own.take(state, name), [], true);
+    },
     ...hearing(listeners, eventListeners, orders),
     send(order, onlyIfPreviousAccepted) {
       const result = applyOrder(state, order, now());

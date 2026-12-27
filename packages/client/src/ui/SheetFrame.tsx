@@ -14,6 +14,7 @@ import "./SheetFrame.css";
  */
 export function SheetFrame(props: {
   readonly title: string;
+  readonly under?: ReactNode;
   readonly testId: string;
   readonly closeLabel: string;
   readonly onClose: () => void;
@@ -54,6 +55,7 @@ export function SheetFrame(props: {
           <div className="sheet-head sheet-head-plain">
             <div>
               <h2 id={titleId}>{props.title}</h2>
+              {props.under}
             </div>
             <GlyphClose label={props.closeLabel} onClose={props.onClose} />
           </div>

@@ -1,4 +1,4 @@
-import { CHEAT, FRIENDS, VISITORS } from "@o27/data";
+import { CHEAT, FRIENDS, PLAYER_NAME, VISITORS } from "@o27/data";
 import { enLegal, frLegal } from "@o27/data/legal";
 import type { LegalTextKey } from "@o27/data/legal";
 import { DISCORD_URL } from "../game/config";
@@ -13,6 +13,8 @@ const HOLES = {
   newsDays: FRIENDS.newsKeepDays,
   askDays: FRIENDS.askDays,
   visitorDays: VISITORS.keepDays,
+  nameDays: PLAYER_NAME.formerDays,
+  nameVisitorDays: PLAYER_NAME.visitorDays,
 };
 const PARTS = ["game", "fair", "age", "data", "mark", "where", "rights"] as const;
 

@@ -12,7 +12,7 @@ import type { Lang } from "../game/text";
 import { useFriendBond } from "../game/useFriendBond";
 import { EndFriendship } from "./EndFriendship";
 import { FriendAction } from "./FriendAction";
-import { PlayerCard } from "./PlayerCard";
+import { PlayerCard, PlayerSpecies } from "./PlayerCard";
 import { SheetFrame } from "./SheetFrame";
 
 interface Props {
@@ -55,6 +55,7 @@ export function PlayerSheet({ state, lang, slot, toldName, friend, onClose }: Pr
     <PageFrame.Provider value={false}>
       <SheetFrame
         title={name}
+        under={<PlayerSpecies species={facts.species} />}
         testId="player-sheet"
         closeLabel={translate(lang, "action.close")}
         onClose={onClose}

@@ -1,0 +1,77 @@
+.name-form {
+  display: grid;
+  align-content: start;
+  padding-bottom: var(--keyboard);
+}
+
+.name-label {
+  color: var(--text-soft);
+  font-size: var(--font-size-2);
+  line-height: 1.35;
+}
+
+.name-field {
+  position: relative;
+  display: grid;
+  margin-top: var(--space-1);
+}
+
+.field.name-input {
+  width: 100%;
+  min-width: 0;
+  padding-right: 84px;
+}
+
+.field.name-input[aria-invalid="true"] {
+  border-color: var(--coral);
+}
+
+.name-count {
+  position: absolute;
+  top: 0;
+  right: var(--space-3);
+  bottom: 0;
+  align-content: center;
+  color: var(--text-soft);
+  font: 400 var(--font-size-2) var(--font-number);
+  pointer-events: none;
+}
+
+.name-said {
+  display: flex;
+  align-items: start;
+  gap: var(--space-2);
+  min-height: calc(2 * 1.35 * var(--font-size-2));
+  margin: var(--space-2) 0 var(--space-3);
+  color: var(--text-soft);
+  font-size: var(--font-size-2);
+  line-height: 1.35;
+}
+
+.name-said.is-wrong {
+  color: var(--coral);
+}
+
+.name-said .line-icon {
+  flex: none;
+}
+
+.name-actions {
+  position: sticky;
+  bottom: var(--keyboard);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+  background: var(--panel);
+}
+
+.name-actions .button {
+  min-width: 0;
+  padding: 0 var(--space-2);
+}
+
+@media (max-height: 600px) {
+  .account-sheet:has(.name-form.is-lifted) > [role="tablist"] {
+    display: none;
+  }
+}
