@@ -79,6 +79,7 @@ les jours d'avant et d'après la mise en ligne. Les gestes `arriveApex…` disen
 - `game/filmPlayer.test.ts` : le film vu au moment où c'est compté, puis pour de bon, boucle et refus au retour compris.
 - `game/keyboardInUse.test.ts` : une touche dit le clavier, le doigt ou la souris dit le contraire ; avant tout geste, l'ordinateur le
   suppose, le téléphone non.
+- `theme/charte.test.ts` : les deux tailles du bouton « lecture ».
 - `ui/Arrival.test.ts` : la place du bouton, celle du bandeau, le voile des étapes, les couches et le passage au blanc.
 - `ui/ArrivalFilm.test.ts` : sombre pendant l'attente et la lecture, blanc à la fin et après la boucle, blanc sans film, toujours touchable,
   en français et en anglais ; le focus dans chaque cas, et son contour après une touche, pour les deux boutons.

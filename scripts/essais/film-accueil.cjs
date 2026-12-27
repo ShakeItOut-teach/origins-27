@@ -94,17 +94,20 @@ const seen = `(() => {
 const meets = (a, b) =>
   a !== null && b !== null && a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
 
+const isLow = ({ width, height }) => width < 540 && height <= 540;
+
 function layoutProblems(shown, width, height) {
   const problems = [];
   const { go } = shown;
   if (go === null || go[1] < 0 || go[3] > height || go[0] < 0 || go[2] > width)
     problems.push("le bouton n'est pas tout entier à l'écran");
   if (go !== null && go[3] - go[1] < 44) problems.push("le bouton fait moins de 44 px");
-  if (
-    shown.play !== null &&
-    Math.min(shown.play[2] - shown.play[0], shown.play[3] - shown.play[1]) < 44
-  )
-    problems.push("le bouton « lecture » fait moins de 44 px");
+  if (shown.play !== null) {
+    const [left, top, right, bottom] = shown.play;
+    const expected = isLow({ width, height }) ? 80 : 96;
+    if (right - left !== expected || bottom - top !== expected)
+      problems.push(`le bouton « lecture » ne fait pas ${expected} px`);
+  }
   if (shown.scrolls) problems.push("la page défile");
   const boxes = ["banner", "go", "stake", "sound", "play", "step", "title", "list", "goal"];
   for (const [index, one] of boxes.entries())
@@ -345,7 +348,6 @@ async function failures(browser, report) {
   );
 }
 
-const isLow = ({ width, height }) => width < 540 && height <= 540;
 const PLAY = '[data-testid="arrival-play"]';
 const ENTER = { ...key("Enter", 13), text: "\r" };
 
