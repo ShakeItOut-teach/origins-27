@@ -5,7 +5,7 @@ import type { AccountPanel, AccountTab } from "../game/accountPanels";
 import { settingsTab } from "../game/accountTabParts";
 import { openFriendChests } from "../game/friendTake";
 import type { FriendScene } from "../game/friendTake";
-import { createFriendsBook } from "../game/friendsBook";
+import { sharedFriendsBook } from "../game/friendsBook";
 import { capsuleOpening } from "../game/friendsTabParts";
 import { noteGesture } from "../game/gestures";
 import type { GameStore } from "../game/store";
@@ -51,7 +51,9 @@ export function AccountSheet({ play, onClose, ...settings }: Props) {
   const [panel, setPanel] = useState<AccountPanel>("home");
   const [scene, setScene] = useState<FriendScene | null>(null);
   const [book] = useState(() =>
-    community === null ? null : createFriendsBook(community.friends, play?.store.friendPageAsked),
+    community === null || play === null
+      ? null
+      : sharedFriendsBook(community.friends, play.store.friendPageAsked),
   );
   const chests = useFriendChests(play?.store);
   const inTabs = tabbed && panel === "home";

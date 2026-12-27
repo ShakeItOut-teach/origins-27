@@ -1,0 +1,346 @@
+import { withCrowd } from "@o27/core";
+import type { HumanCard, PlayerState } from "@o27/core";
+import { FRIENDS, elementTier } from "@o27/data";
+import type { FriendsRequest } from "@o27/data";
+import type * as React from "react";
+import type { ComponentProps, ReactElement, ReactNode } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { Friends } from "../game/friendDesk";
+import type { FriendDesk } from "../game/friendDesk";
+import { humanCard } from "../game/human.fixture";
+import { answersIn, mountLive } from "../game/liveHooks.fixture";
+import { allied } from "../game/neighbours.fixture";
+import type { Lang } from "../game/text";
+import { EndFriendship } from "./EndFriendship";
+import { FriendAction } from "./FriendAction";
+import { harvestsToCount } from "./FriendPlaces";
+import { propsOf, walk } from "./heldHooks.fixture";
+import { PlayerCard } from "./PlayerCard";
+import { PlayerSheet } from "./PlayerSheet";
+
+vi.mock("react", async (original) => {
+  const real = await original<typeof React>();
+  return { ...real, ...(await import("../game/liveHooks.fixture")).liveHooks({ ...real }) };
+});
+vi.mock("../game/gestures", () => ({ noteGesture: vi.fn() }));
+
+const TIER = elementTier("friends");
+const held = Friends as unknown as { _currentValue: FriendDesk | null };
+const human = (more: Partial<HumanCard> = {}): HumanCard => ({
+  ...humanCard(12),
+  ...{ zone: 0, x: 31, y: -44 },
+  ...more,
+});
+const at = (tier: number, card: HumanCard = human()): PlayerState => ({
+  ...withCrowd(allied(), { cards: [card] }),
+  tier,
+});
+const thirty = Array.from({ length: FRIENDS.maxFriends }, (_, id) => ({
+  ...{ id: id + 1, name: "Otzi", portrait: null },
+}));
+const FROM_HIM = { requests: [{ name: "Ragophe", portrait: null, slot: 12 }] };
+
+type Answer = object | Error;
+
+function stage(first: Answer, state = at(9), lang: Lang = "fr", slot = 12) {
+  let page = first;
+  let word: Answer = {};
+  let done = (): void => undefined;
+  const asked: FriendsRequest[] = [];
+  const seen: number[] = [];
+  const reply = (body: Answer): Promise<Response> =>
+    body instanceof Error ? Promise.reject(body) : Promise.resolve(Response.json(body));
+  const whole = (part: Answer): Answer =>
+    part instanceof Error
+      ? part
+      : {
+          ...{ code: "K7PM2Q", counted: 0, chests: 0, friends: [], news: [] },
+          ...{ requests: [], sent: [], ...part },
+        };
+  held._currentValue = {
+    ask: (request) => {
+      asked.push(request);
+      if (!("demander" in request || "repondre" in request)) return reply(whole(page));
+      return new Promise<void>((free) => (done = free)).then(() => reply(word));
+    },
+    store: {
+      friendPageAsked: () => () => undefined,
+      friendRequestSeen: (one) => seen.push(one),
+    },
+  };
+  const onClose = vi.fn();
+  const sheet = mountLive(PlayerSheet, { state, lang, slot, onClose });
+  const action = () => propsOf(sheet.tree(), FriendAction);
+  const board = mountLive<ComponentProps<typeof FriendAction> | null>(
+    (props) => (props === null ? null : (FriendAction as (all: typeof props) => unknown)(props)),
+    action(),
+  );
+  const draw = (): unknown => {
+    board.set(action());
+    return board.tree();
+  };
+  const html = (): string => renderToStaticMarkup(draw() as ReactNode);
+  const buttons = () => {
+    const shown: string[] = [];
+    for (const [, tag = "", label = ""] of html().matchAll(/<button([^>]*)>([^<]*)</g))
+      shown.push(`${/ disabled=/.test(tag) ? "éteint " : ""}${label}`);
+    return shown;
+  };
+  const press = (id: string): void => {
+    const found = walk(draw()).flatMap((node) =>
+      typeof node.type === "function"
+        ? walk((node.type as (props: unknown) => unknown)(node.props))
+        : [node],
+    ) as ReactElement<{ "data-testid"?: string; onClick?: () => void }>[];
+    found.find(({ props }) => props["data-testid"] === id)?.props.onClick?.();
+  };
+  const said = (id: string): string =>
+    new RegExp(`data-testid="${id}">([^<]*)<`).exec(html())?.[1] ?? "";
+  return {
+    ...{ asked, seen, sheet, onClose, action, html, buttons, press, draw },
+    text: () => said("friend-action-said"),
+    note: () => said("friend-action-note"),
+    card: () => propsOf(sheet.tree(), PlayerCard),
+    then: (next: { readonly page?: Answer; readonly word?: Answer }) => {
+      page = next.page ?? page;
+      word = next.word ?? word;
+    },
+    answered: async () => {
+      done();
+      await answersIn();
+    },
+  };
+}
+
+beforeEach(() => {
+  vi.stubGlobal("document", { activeElement: null });
+});
+afterEach(() => {
+  held._currentValue = null;
+  vi.unstubAllGlobals();
+});
+
+describe("qui a le bouton (F-03, conception 5.6)", () => {
+  it("rien avant le palier des amis, ni pour un organisme simulé, ni sans serveur", async () => {
+    for (const [state, slot] of [
+      [at(TIER - 1), 12],
+      [at(9), 40],
+      [at(9), at(9).slot],
+    ] as const) {
+      const t = stage({}, state, "fr", slot);
+      await answersIn();
+      expect(t.action()).toBeNull();
+      expect(t.asked).toEqual([]);
+    }
+    held._currentValue = null;
+    const alone = mountLive(PlayerSheet, {
+      ...{ state: at(9), lang: "fr" as const, slot: 12, onClose: () => undefined },
+    });
+    expect(propsOf(alone.tree(), FriendAction)).toBeNull();
+  });
+
+  it("dès ce palier : « Demander en ami », principal quand la carte n'est pas là (G-10)", async () => {
+    const early = stage({}, at(TIER));
+    await answersIn();
+    expect(early.buttons()).toEqual(["Demander en ami"]);
+    expect(early.html()).toContain('class="button"');
+    const later = stage({}, at(9));
+    await answersIn();
+    expect(later.html()).toContain('class="button button-quiet"');
+    expect(later.card()?.isMapQuiet).toBe(false);
+  });
+});
+
+describe("demander (ADR 0226)", () => {
+  it("le bouton attend, puis la fiche dit « Demande envoyée », et rien d'autre", async () => {
+    for (const [lang, ask, wait, sent] of [
+      ["fr", "Demander en ami", "Demander en ami…", "Demande envoyée"],
+      ["en", "Ask to be friends", "Ask to be friends…", "Request sent"],
+    ] as const) {
+      const t = stage({}, at(9), lang);
+      expect(t.text()).toBe(lang === "fr" ? "Un instant…" : "One moment…");
+      await answersIn();
+      expect(t.buttons()).toEqual([ask]);
+      t.press("friend-ask");
+      t.press("friend-ask");
+      expect(t.buttons()).toEqual([wait]);
+      expect(t.html()).toContain('aria-disabled="true"');
+      t.then({ word: { asked: "sent" }, page: { sent: [12] } });
+      await t.answered();
+      expect(t.asked).toEqual([{}, { demander: 12 }, {}]);
+      expect(t.buttons()).toEqual([]);
+      expect([t.text(), t.note()]).toEqual([sent, ""]);
+    }
+  });
+
+  it("elle l'avait demandé aussi : amis tout de suite, sans « Ne plus être amis » sous le doigt", async () => {
+    const t = stage({});
+    await answersIn();
+    t.press("friend-ask");
+    t.then({
+      word: { asked: "friend" },
+      page: { friends: [{ id: 4, name: "Ragophe", portrait: null, slot: 12 }] },
+    });
+    await t.answered();
+    expect(t.text()).toBe("Ragophe est votre ami.");
+    expect(t.buttons()).toEqual([]);
+  });
+
+  it.each([
+    ["full", /^Vous avez 30 amis\. Pour faire de la place,/],
+    ["theyAreFull", /^Ragophe n’a plus de place pour un ami en ce moment\.$/],
+    ["tooYoung", new RegExp(`après ses ${String(harvestsToCount())} récoltes`)],
+    ["limit", /^Au plus 10 demandes en 7 jours\./],
+  ] as const)(
+    "« %s » : le bouton s'éteint et dit pourquoi, juste dessous (G-13)",
+    async (word, why) => {
+      const t = stage({});
+      await answersIn();
+      t.press("friend-ask");
+      t.then({ word: { asked: word } });
+      await t.answered();
+      expect(t.buttons()).toEqual(["éteint Demander en ami"]);
+      expect(t.note()).toMatch(why);
+      expect(t.html()).toMatch(/aria-describedby="([^"]+)"[^]*<p id="\1"/);
+    },
+  );
+
+  it("parti de l'océan : une phrase, plus de bouton", async () => {
+    const t = stage({});
+    await answersIn();
+    t.press("friend-ask");
+    t.then({ word: { asked: "nobody" } });
+    await t.answered();
+    expect(t.buttons()).toEqual([]);
+    expect(t.text()).toBe("Ce joueur n’est plus dans votre océan.");
+  });
+
+  it.each([
+    ["une panne", new Error("coupure")],
+    ["un mot inconnu", { asked: "moon" }],
+    ["« locked »", { asked: "locked" }],
+  ])("%s : dit, et le bouton reste, sans rien affirmer", async (_, word) => {
+    const t = stage({});
+    await answersIn();
+    t.press("friend-ask");
+    t.then({ word });
+    await t.answered();
+    expect(t.buttons()).toEqual(["Demander en ami"]);
+    expect(t.note()).toBe("Le serveur n’a pas répondu. Réessayez.");
+    t.press("friend-ask");
+    expect(t.note()).toBe("");
+  });
+});
+
+describe("ce que la fiche sait avant de demander", () => {
+  it("à trente amis, le bouton est éteint et dit comment faire de la place", async () => {
+    const t = stage({ friends: thirty });
+    await answersIn();
+    expect(t.buttons()).toEqual(["éteint Demander en ami"]);
+    expect(t.note()).toMatch(/^Vous avez 30 amis\./);
+  });
+
+  it("l'autre trop jeune : éteint, avec sa raison ; au palier 4, plus rien ne l'arrête", async () => {
+    const young = stage({}, at(9, human({ tier: FRIENDS.countTier - 1 })));
+    await answersIn();
+    expect(young.buttons()).toEqual(["éteint Demander en ami"]);
+    expect(young.note()).toMatch(/^Une espèce encore jeune/);
+    const grown = stage({}, at(9, human({ tier: FRIENDS.countTier })));
+    await answersIn();
+    expect(grown.buttons()).toEqual(["Demander en ami"]);
+  });
+
+  it("`requests` ou `sent` à `null` : on ne sait pas, et on ne propose que de réessayer", async () => {
+    for (const unknown of [{ requests: null }, { sent: null }, new Error("coupure")]) {
+      const t = stage(unknown);
+      await answersIn();
+      expect(t.buttons()).toEqual(["Réessayer"]);
+      expect(t.note()).toBe("Le serveur n’a pas répondu. Réessayez.");
+      t.then({ page: { sent: [12] } });
+      t.press("friend-retry");
+      expect(t.html()).toContain("Un instant…");
+      await answersIn();
+      expect(t.text()).toBe("Demande envoyée");
+    }
+  });
+
+  it("déjà amis : « Ne plus être amis », qui finit la bonne amitié et ferme la fiche", async () => {
+    const t = stage({ friends: [{ id: 4, name: "Ragophe", portrait: null, slot: 12 }] });
+    await answersIn();
+    const end = propsOf(t.draw(), EndFriendship);
+    end?.onAsk?.(true);
+    expect(t.card()?.onMap).toBeNull();
+    expect(await end?.onEnd()).toBe(true);
+    expect(t.asked).toContainEqual({ finir: 4 });
+    end?.onEnded();
+    expect(t.onClose).toHaveBeenCalledOnce();
+  });
+});
+
+describe("répondre", () => {
+  it("Accepter est le seul bouton principal, la demande est vue, puis ils sont amis", async () => {
+    const t = stage(FROM_HIM);
+    await answersIn();
+    expect(t.text()).toBe("Ragophe vous demande en ami.");
+    expect(t.buttons()).toEqual(["Accepter", "Refuser"]);
+    expect(t.html().match(/class="button"/g)).toHaveLength(1);
+    expect(t.card()?.isMapQuiet).toBe(true);
+    expect(t.seen).toEqual([12]);
+    t.press("friend-accept");
+    expect(t.buttons()).toEqual(["Accepter…", "Refuser"]);
+    t.press("friend-refuse");
+    t.then({ word: { answered: "friend" }, page: {} });
+    await t.answered();
+    expect(t.asked).toEqual([{}, { repondre: 12, accepte: true }, {}]);
+    expect(t.text()).toBe("Ragophe est votre ami.");
+    expect(t.buttons()).toEqual([]);
+    expect(t.card()?.isMapQuiet).toBe(true);
+  });
+
+  it("refusée : dite ici, sans bouton sous le doigt", async () => {
+    const t = stage(FROM_HIM);
+    await answersIn();
+    t.press("friend-refuse");
+    t.then({ word: { answered: "refused" }, page: {} });
+    await t.answered();
+    expect(t.asked[1]).toEqual({ repondre: 12, accepte: false });
+    expect([t.text(), t.buttons()]).toEqual(["Demande refusée", []]);
+  });
+
+  it("à trente amis, Accepter est éteint et dit comment faire de la place, Refuser reste", async () => {
+    const t = stage({ ...FROM_HIM, friends: thirty });
+    await answersIn();
+    expect(t.buttons()).toEqual(["éteint Accepter", "Refuser"]);
+    expect(t.note()).toMatch(/^Vous avez 30 amis\./);
+  });
+
+  it("l'autre sans place : dit, la demande reste, on peut encore refuser", async () => {
+    const t = stage(FROM_HIM);
+    await answersIn();
+    t.press("friend-accept");
+    t.then({ word: { answered: "theyAreFull" } });
+    await t.answered();
+    expect(t.buttons()).toEqual(["éteint Accepter", "Refuser"]);
+    expect(t.note()).toBe("Ragophe n’a plus de place pour un ami en ce moment.");
+  });
+
+  it("effacée entre-temps : elle le dit", async () => {
+    const t = stage(FROM_HIM);
+    await answersIn();
+    t.press("friend-accept");
+    t.then({ word: { answered: "none" }, page: {} });
+    await t.answered();
+    expect([t.text(), t.buttons()]).toEqual(["Cette demande n’existe plus.", []]);
+  });
+
+  it("perdue en route mais passée : la page relue fait foi, sans dire une panne", async () => {
+    const t = stage(FROM_HIM);
+    await answersIn();
+    t.press("friend-refuse");
+    t.then({ word: new Error("coupure"), page: {} });
+    await t.answered();
+    expect(t.buttons()).toEqual(["Demander en ami"]);
+    expect(t.note()).toBe("");
+  });
+});

@@ -52,6 +52,17 @@ const fetchPage = (ask: AskFriends): Promise<FriendsPageRead | null> =>
 const without = (requests: FriendsPageRead["requests"], slot: number) =>
   requests?.filter((one) => one.slot !== slot) ?? null;
 
+const shared = new WeakMap<AskFriends, FriendsBook>();
+
+export function sharedFriendsBook(
+  ask: AskFriends,
+  pageAsked: GameStore["friendPageAsked"],
+): FriendsBook {
+  const book = shared.get(ask) ?? createFriendsBook(ask, pageAsked);
+  shared.set(ask, book);
+  return book;
+}
+
 export function createFriendsBook(
   ask: AskFriends,
   pageAsked: GameStore["friendPageAsked"] = () => () => undefined,

@@ -31,9 +31,10 @@ export function PlayerCard(props: {
   readonly lang: Lang;
   readonly facts: PlayerFacts;
   readonly onMap: (() => void) | null;
+  readonly isMapQuiet?: boolean;
   readonly children?: ReactNode;
 }) {
-  const { lang, facts, onMap } = props;
+  const { lang, facts, onMap, isMapQuiet = false } = props;
   const { look } = facts;
   const face =
     look.figure === null
@@ -46,7 +47,12 @@ export function PlayerCard(props: {
       </span>
       <Told {...{ lang, facts }} />
       {onMap !== null && facts.place !== null && (
-        <button type="button" className="button" data-testid="player-map" onClick={onMap}>
+        <button
+          type="button"
+          className={`button${isMapQuiet ? " button-quiet" : ""}`}
+          data-testid="player-map"
+          onClick={onMap}
+        >
           {translate(lang, "battle.foeAt.show")}
         </button>
       )}
