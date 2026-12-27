@@ -85,6 +85,8 @@ export const GESTURES = [
   "stockNewSeen",
   "tooOldSeen",
   "crowdedSeen",
+  "keptGameSeen",
+  "keptGameOpened",
   "foeAtSeen",
   "foeAtMap",
   "spotBack",

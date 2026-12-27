@@ -21,22 +21,11 @@ import { gesturesSent, noteGesture, pendingGestures } from "./gestures";
 import { isLinkReturn } from "./linkAddress";
 import type { LinkArrival, PageAddress } from "./linkAddress";
 import type { Community } from "./community";
-import {
-  PREVIOUS_KEY,
-  createSessionKeeper,
-  dropStaleLink,
-  isRecord,
-  loadSession,
-  readSession,
-} from "./session";
-import type {
-  Post,
-  SessionKeeper,
-  SessionLocks,
-  SessionStatus,
-  SessionStorage,
-  StorageWatch,
-} from "./session";
+import { createKeptGames } from "./keptGames";
+import type { KeptGames } from "./keptGames";
+import { bringPreviousGame } from "./previousGame";
+import { createSessionKeeper, dropStaleLink, isRecord } from "./session";
+import type { Post, SessionLocks, SessionStatus, SessionStorage, StorageWatch } from "./session";
 import type { Remote } from "./store";
 import { readSanctionNotice, sendSanctionSeen } from "./sanction";
 import { refuseNewerState } from "./tooOld";
@@ -71,6 +60,7 @@ export interface Api extends Remote {
   readonly community: Community;
   /** La session perdue, pour que le joueur choisisse lui-même quoi faire. */
   readonly session: SessionStatus;
+  readonly kept: KeptGames;
   /** Ce qu'a donné le retour d'un lien par e-mail ; aucun appel ne part avant. */
   readonly link: Promise<LinkArrival>;
   /** « J'ai compris » sur la fenêtre d'une sanction (R-142d2). */
@@ -80,55 +70,22 @@ export interface Api extends Remote {
 /** Un appel à la fonction du jeu, avec la session du joueur. */
 type GameCall = (path: string, body: unknown) => Promise<Response>;
 
-interface Transfer {
-  readonly storage: SessionStorage;
-  readonly post: Post;
-  readonly call: GameCall;
-  /** Lève `SessionLostError` tant que la session est perdue. */
-  readonly keeper: Pick<SessionKeeper, "current">;
-}
-
-/**
- * Après une connexion par lien : demande au serveur d'amener la partie anonyme d'avant sur
- * le compte. Sans effet s'il n'y a rien à amener. Une panne laisse tout en place pour
- * réessayer au prochain appel.
- */
-async function bringPreviousGame({ storage, post, call, keeper }: Transfer): Promise<void> {
-  // Session perdue : rien ne part tant que le joueur n'a pas choisi.
-  keeper.current();
-  const previous = loadSession(storage, PREVIOUS_KEY);
-  if (previous === null) return;
-
-  const renewed = await post(
-    "/auth/v1/token?grant_type=refresh_token",
-    { refresh_token: previous.refresh },
-    null,
-  );
-  if (renewed.status === 400 || renewed.status === 401) {
-    // L'ancienne session n'existe plus : plus rien à amener.
-    storage.setItem(PREVIOUS_KEY, "");
-    return;
-  }
-  const fresh = renewed.ok ? readSession(await renewed.json()) : null;
-  if (fresh === null) throw new Error("ancienne session indisponible");
-  storage.setItem(PREVIOUS_KEY, JSON.stringify(fresh));
-
-  const moved = await call("reprendre", { ancien: fresh.access });
-  if (!moved.ok && moved.status !== 400) throw new Error("transfert indisponible");
-  storage.setItem(PREVIOUS_KEY, "");
-}
-
 /**
  * Le retour d'un lien, au chargement de la page ; une panne est dite, jamais avalée.
  * L'échange ne sert qu'au retour d'un lien : son code se charge à la demande (règle F-15).
  */
-function arrive(deps: ApiDeps, post: Post, ownEmail: () => Promise<string | null>) {
+function arrive(
+  deps: ApiDeps,
+  post: Post,
+  keep: KeptGames["keep"],
+  ownEmail: () => Promise<string | null>,
+) {
   const address = deps.address;
   if (address === undefined || !isLinkReturn(address)) {
     dropStaleLink(deps.storage, deps.now());
     return Promise.resolve<LinkArrival>("none");
   }
-  const link = { storage: deps.storage, post, now: deps.now, ownEmail };
+  const link = { storage: deps.storage, post, now: deps.now, keep, ownEmail };
   return import("./link")
     .then(({ openLink }) => openLink(link, address))
     .catch((): LinkArrival => "failed");
@@ -198,8 +155,8 @@ function visitHeard(
   return visit;
 }
 
-export function createApi(deps: ApiDeps): Api {
-  const request = (
+function createRequest(deps: ApiDeps) {
+  return (
     method: "GET" | "POST" | "PUT",
     path: string,
     body: unknown,
@@ -215,14 +172,18 @@ export function createApi(deps: ApiDeps): Api {
       },
       ...(method === "GET" ? {} : { body: JSON.stringify(body) }),
     });
+}
 
+export function createApi(deps: ApiDeps): Api {
+  const request = createRequest(deps);
   const post = (path: string, body: unknown, token: string | null): Promise<Response> =>
     request("POST", path, body, token);
 
   // Tant que le retour d'un lien n'est pas réglé, aucun appel ne part : la session va
   // peut-être changer.
   const keeper = createSessionKeeper({ ...deps, post });
-  const link = arrive(deps, post, async () =>
+  const kept = createKeptGames({ ...deps, post });
+  const link = arrive(deps, post, kept.keep, async () =>
     (await import("./accountLinks")).ownEmailOf(keeper, request),
   );
   const renew = keeper.renew;
@@ -239,7 +200,8 @@ export function createApi(deps: ApiDeps): Api {
 
   const fetchState: Remote["fetchState"] = async () => {
     await link;
-    await bringPreviousGame({ storage: deps.storage, post, call, keeper });
+    keeper.current();
+    await bringPreviousGame({ ...deps, post, call, keep: kept.keep });
     // Les gestes comptés depuis la visite d'avant partent avec elle ; une fois reçus, ils
     // quittent l'appareil.
     const gestures = pendingGestures(deps.storage);
@@ -294,5 +256,8 @@ export function createApi(deps: ApiDeps): Api {
   const sanctionSeen = (id: number): Promise<boolean> => sendSanctionSeen(call, id);
   const { status: session } = keeper;
   const raiderSeen = tellRaiderSeen(call);
-  return { fetchState, sendOrder, raiderSeen, account, community, session, link, sanctionSeen };
+  return {
+    ...{ fetchState, sendOrder, raiderSeen, account, community },
+    ...{ session, kept, link, sanctionSeen },
+  };
 }

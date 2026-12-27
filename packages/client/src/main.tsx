@@ -18,6 +18,8 @@ import { Friends } from "./game/friendDesk";
 import { createPlayedLink } from "./game/playedLink";
 import { Raiding } from "./game/raiding";
 import { countGesturesOn, noteGesture } from "./game/gestures";
+import { Kept } from "./game/keptDesk";
+import { changesPlayer } from "./game/keptGames";
 import { dropOrphanGame } from "./game/orphanGame";
 import { isNotifyOpen, openedFromNotification } from "./game/notify";
 import { followVisibility } from "./game/pageVisibility";
@@ -25,6 +27,7 @@ import { keepPinchSettingOn, viewportContent } from "./game/pinch";
 import { keepSoundSettingsOn } from "./game/soundSettings";
 import { TRIAL_SAVE_KEY, readSpeed, resetTrial, trialClock } from "./game/speed";
 import { NameReports } from "./game/reportDesk";
+import { SESSION_KEY } from "./game/session";
 import { SAVE_KEY, createStore } from "./game/store";
 import { forgetArrival } from "./game/arrival";
 import { friendAddress, keepFriend } from "./game/friendLink";
@@ -36,6 +39,7 @@ import { deviceKind, installMode, rememberSource, sourceOf } from "./game/visit"
 import type { Installer } from "./game/visit";
 import { CrashScreen } from "./ui/CrashScreen";
 import { ErrorBoundary } from "./ui/ErrorBoundary";
+import { KeptGameGate } from "./ui/KeptGameGate";
 import { AddressMoveSheet, LinkArrivalSheet, SanctionSheet } from "./ui/OnDemandViews";
 import type { AddressView } from "./ui/AddressMoveSheet";
 import { OutdatedGate } from "./ui/OutdatedGate";
@@ -258,6 +262,17 @@ const store = createStore({
 // s'est passé ; la page cachée dit que le joueur part.
 followVisibility(document, store);
 const desk = api === null ? null : { ask: api.community.friends, clock, link: played, store };
+const restart = (): void => {
+  window.localStorage.removeItem(SAVE_KEY);
+  forgetArrival(window.localStorage);
+  window.location.reload();
+};
+const keptDesk = api === null ? null : { games: api.kept, onOpened: restart };
+if (api !== null) {
+  window.addEventListener("storage", ({ key, oldValue, newValue }) => {
+    if (key === SESSION_KEY && changesPlayer(oldValue, newValue)) window.location.reload();
+  });
+}
 const reportDesk = api === null ? null : { ask: api.community.playerName, store };
 
 function Root() {
@@ -300,6 +315,7 @@ function Root() {
             }}
           />
         )}
+        <KeptGameGate desk={keptDesk} lang={lang} />
         {/* Après la fiche du lien, avant la session perdue : même couche, l'ordre décide. */}
         {api !== null && sanctionTexts(sanction) !== null && sanction !== null && (
           <SanctionSheet notice={sanction} lang={lang} onSeen={api.sanctionSeen} />
@@ -312,37 +328,32 @@ function Root() {
             onStartOver={() => {
               // Le choix du joueur : une nouvelle partie, l'ancienne n'est plus montrée ici.
               api.session.startOver();
-              window.localStorage.removeItem(SAVE_KEY);
-              forgetArrival(window.localStorage);
-              window.location.reload();
+              restart();
             }}
           />
         )}
         <SoundDirector store={store} device={device} />
         <Friends.Provider value={desk}>
           <NameReports.Provider value={reportDesk}>
-            <Raiding.Provider value={raiding}>
-              <SeasonGate
-                store={store}
-                clock={clock}
-                session={api?.session ?? null}
-                account={api?.account ?? null}
-                community={api?.community ?? null}
-                installer={installer}
-                onAccountDeleted={() => {
-                  // Le compte n'existe plus : l'appareil oublie la partie et repart de zéro.
-                  window.localStorage.removeItem(SAVE_KEY);
-                  forgetArrival(window.localStorage);
-                  window.location.reload();
-                }}
-                lang={lang}
-                onSwitchLang={() => {
-                  const next = lang === "fr" ? "en" : "fr";
-                  saveLang(window.localStorage, next);
-                  setLang(next);
-                }}
-              />
-            </Raiding.Provider>
+            <Kept.Provider value={keptDesk}>
+              <Raiding.Provider value={raiding}>
+                <SeasonGate
+                  store={store}
+                  clock={clock}
+                  session={api?.session ?? null}
+                  account={api?.account ?? null}
+                  community={api?.community ?? null}
+                  installer={installer}
+                  onAccountDeleted={restart}
+                  lang={lang}
+                  onSwitchLang={() => {
+                    const next = lang === "fr" ? "en" : "fr";
+                    saveLang(window.localStorage, next);
+                    setLang(next);
+                  }}
+                />
+              </Raiding.Provider>
+            </Kept.Provider>
           </NameReports.Provider>
         </Friends.Provider>
       </OutdatedGate>

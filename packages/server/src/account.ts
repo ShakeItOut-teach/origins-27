@@ -14,6 +14,21 @@ export interface AccountDeps {
   readonly log: (error: unknown) => void;
 }
 
+const harvestsOf = (row: unknown): unknown => {
+  const state = isRecord(row) ? row.etat : null;
+  return isRecord(state) && isRecord(state.counters) ? state.counters.harvests : null;
+};
+
+async function gameStays(deps: AccountDeps, playerId: string): Promise<GameResponse> {
+  const rows = deps.db.from("etats_joueur").select("etat").eq("joueur", playerId);
+  const { data: row, error } = await rows.maybeSingle();
+  if (error !== null) {
+    deps.log(error);
+    return serverError();
+  }
+  return json(200, { moved: false, kept: row !== null && harvestsOf(row) !== 0 });
+}
+
 /**
  * Après connexion à un compte, y amène la partie anonyme `{ ancien }`. Seule la partie d'un
  * compte anonyme, prouvée par son propre jeton, peut être déplacée, et seulement vers un compte
@@ -33,8 +48,8 @@ export async function handleResume(
   }
   if (reading.kind === "refused") return json(400, { error: "ancien" });
   const previous = reading.account;
-  const kept = previous.id === playerId || !previous.anonymous || account.anonymous;
-  if (kept) return json(200, { moved: false });
+  if (previous.id === playerId) return json(200, { moved: false, kept: false });
+  if (!previous.anonymous || account.anonymous) return gameStays(deps, previous.id);
   const { data, error } = await deps.db.rpc("reprendre_partie", {
     p_de: previous.id,
     p_vers: playerId,
@@ -47,7 +62,7 @@ export async function handleResume(
     deps.log(error);
     return serverError();
   }
-  return json(200, { moved: data === true });
+  return data === true ? json(200, { moved: true, kept: false }) : gameStays(deps, previous.id);
 }
 
 /** Supprime le compte `{ confirm: true }`. Tout ce qui est au joueur part avec ; ses avis restent. */
