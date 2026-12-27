@@ -75,7 +75,7 @@ export function createNameBook(ask: AskName, store: NameStore): NameBook {
   };
   const adopt = ({ name, nextAt, withdrawn }: NameRead): void => {
     const chosenAt = nextAt === null ? null : nextAt - WEEK_MS;
-    store.renamed(name, chosenAt);
+    store.renamed(name, withdrawn === true ? Infinity : chosenAt);
     show({ status: "known", nextAt, ...(withdrawn === true ? { isWithdrawn: true } : {}) });
   };
   const look = async (): Promise<void> => {

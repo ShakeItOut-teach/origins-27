@@ -10,7 +10,7 @@ const BASE = process.argv[2] ?? "http://127.0.0.1:5173";
 const OUT = process.argv[3] === "-" ? null : (process.argv[3] ?? null);
 const ONLY = process.argv[4] ?? "";
 const LANG = process.argv[5] ?? "fr";
-const PORT = 9474;
+const PORT = 9478;
 const SIZES = [
   { width: 320, height: 568 },
   { width: 375, height: 812 },

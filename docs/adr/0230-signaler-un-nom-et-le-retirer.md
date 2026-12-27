@@ -1,14 +1,14 @@
 # ADR 0230 — Signaler un nom, et le retirer partout
 
 Date : 2026-12-27 · État : proposée ; ce que le propriétaire a dit est cité entre guillemets, le reste est marqué « choix de Claude, à confirmer ».
-Branche `nom-signale`, partie de `nom-profil` (f7c6980a). Suite des ADR 0193, 0226, 0228 et 0229.
+Branche `nom-signale`, partie de `nom-profil` (f7c6980a, puis 353e32f1). Suite des ADR 0193, 0226, 0228 et 0229.
 
 Change en partie l'ADR 0228 (`lire_nom`, `choisir_nom` et `porter_le_nom` apprennent le retrait ; les copies du nom, qu'elle laissait à faire, sont nettoyées) et l'ADR 0229 (un lien de plus en
 bas de la fiche d'un joueur, une phrase de plus au Profil). Change la charte : `docs/identite/charte-ecrans.md` (le lien et l'écran du gardien) et `docs/identite/charte-controles.md` (où ils vivent).
 
 Fichiers de la barrière touchés (C-02) : `packages/data/package.json`, une entrée de plus, `./name-reports`, pour que le contrat et les textes du signalement ne pèsent pas au départ ; et
 `docs/regles/dette.json`, à la baisse seulement (deux lignes de moins dans `createStore`). Aucun contrôle
-retiré ni assoupli, aucune dépendance. La sauvegarde reste en version 44.
+retiré ni assoupli, aucune dépendance. Aucun format de sauvegarde changé.
 
 ## Ce que le propriétaire a décidé
 
@@ -62,7 +62,7 @@ Toutes sont des **choix de Claude, à confirmer**, sauf l'attente de la décisio
 16. **Le nom retiré ne se reprend jamais**, ni par lui ni par un autre, sous aucune forme voisine (« V1lain » vaut « Vilain »). `noms_retires` garde la forme et la date, sans le joueur. L'interdiction
     ne défait pas le nom d'un autre qui le porterait déjà : c'est impossible au même instant, la forme est unique.
 17. **Le joueur l'apprend au Profil**, là où il lit déjà la date de son prochain changement : « Votre nom a été retiré. Choisissez-en un autre. » Son crayon est revenu, sans attendre la semaine. La phrase
-    part avec le nouveau nom, ou après trente jours. Pas de fenêtre ni d'avis : une seule phrase, au seul endroit où il peut agir.
+    part avec le nouveau nom, ou après trente jours. L'ancien nom quitte son écran aussitôt : la foule d'une autre instance du serveur ne le ramène pas pendant 90 secondes. Pas de fenêtre ni d'avis : une seule phrase, au seul endroit où il peut agir.
 18. **Reprendre un nom retiré se refuse comme une insulte**, « Ce nom n'est pas permis » : un site d'avant connaît ce mot (C-16).
 
 ### La base

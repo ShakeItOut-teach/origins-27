@@ -15,7 +15,8 @@ export const nameActions = (
   commit: (next: PlayerState, events: readonly [], forceSave: true) => void,
 ): NameActions => ({
   renamed(name, chosenAt) {
-    commit(own.take(state(), name, chosenAt), [], true);
+    const at = chosenAt === null ? null : Math.min(chosenAt, state().now);
+    commit(own.take(state(), name, at), [], true);
   },
   nameReported(hidden) {
     hideName(hidden);
