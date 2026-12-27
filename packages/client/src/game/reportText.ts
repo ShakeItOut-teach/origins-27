@@ -48,6 +48,8 @@ export function raidFoe(state: PlayerState, raid: Raid): string {
 
 function foeNamed(lang: Lang, state: PlayerState, report: Report, place: NamePlace): string {
   const id = playerLeft(state, report) ? "" : report.who;
+  if (report.kind === "escort" && rivalName(state, id, foeTime(report)) === "")
+    return translate(lang, place === "alone" ? "cut.side.ally" : "reports.someAlly");
   return rivalOrUnknown(lang, state, id, place, foeTime(report));
 }
 

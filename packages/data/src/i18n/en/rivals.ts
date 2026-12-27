@@ -54,6 +54,7 @@ export const enRivals = {
   "reports.none": "Nothing to report yet.",
   "reports.ago": "{t} ago",
   "reports.someone": "a rival",
+  "reports.someAlly": "an ally",
   "reports.raid.won": "Successful attack on {name}",
   "reports.raid.lost": "Attack repelled by {name}",
   "reports.defense.won": "You repelled {name}",

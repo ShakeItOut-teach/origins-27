@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import { FoeBar, JournalSheet } from "../ui/JournalSheet";
 import { StoryNext } from "../ui/StoryNext";
 import { battleFoe } from "./battleFoe";
+import { battleFacing } from "./battleReport";
 import { humanCard } from "./human.fixture";
 import { foeReports } from "./journal";
 import { nameOf, reportTitle } from "./reportText";
@@ -121,6 +122,15 @@ describe("un combat daté de son retour, après l'arrivée d'un joueur", () => {
     expect(spied({ level: 1, total: 9 })).toBe("Espionnage chez un rival");
     expect(spied({ level: 5, defense: 9 })).toBe(`Espionnage chez ${ORGANISM}`);
     expect(spied(undefined)).toBe(`Espionnage chez ${ORGANISM}`);
+  });
+
+  it("un allié secouru puis parti se dit « Un allié », pas « Un rival »", () => {
+    const helped = { ...report("escort", ARRIVED, { won: true }), battle: battle(20, "defender") };
+    expect(reportTitle("fr", alone, helped)).toBe("Vos renforts ont aidé un allié à tenir");
+    expect(reportTitle("en", alone, helped)).toBe("Your reinforcements helped an ally hold");
+    const names = battleFacing("fr", alone, helped).camps.map((camp) => camp.name);
+    expect(names).toEqual(["Un rival", "Un allié"]);
+    expect(battleFoe(alone, helped).camp).toBe("ally");
   });
 
   it("un combat contre le joueur garde son nom et son camp", () => {

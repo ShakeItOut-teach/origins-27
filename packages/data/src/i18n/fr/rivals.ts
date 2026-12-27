@@ -54,6 +54,7 @@ export const frRivals = {
   "reports.none": "Rien à signaler pour l’instant.",
   "reports.ago": "il y a {t}",
   "reports.someone": "un rival",
+  "reports.someAlly": "un allié",
   "reports.raid.won": "Attaque réussie contre {name}",
   "reports.raid.lost": "Attaque repoussée par {name}",
   "reports.defense.won": "Vous avez repoussé {name}",
