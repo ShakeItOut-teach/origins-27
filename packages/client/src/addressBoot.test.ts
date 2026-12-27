@@ -2,7 +2,8 @@
 // dans quel ordre, et qu'elle ne fige jamais la page. Les parcours complets sont dans
 // `game/newAddressMove.test.ts`.
 import { describe, expect, it } from "vitest";
-import { CALL_MS, SETTLE_MS, moveAgain, postTo, settleAddress } from "./addressBoot";
+import { SETTLE_MS, moveAgain, postTo, settleAddress } from "./addressBoot";
+import { CALL_MS } from "./game/callTime";
 import { SERVER, createWorld, urlOf } from "./game/addressWorld.fixture";
 import { ARRIVAL_KEY, STAY_KEY } from "./game/newAddress";
 import { SESSION_KEY } from "./game/session";

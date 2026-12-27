@@ -6,8 +6,9 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: safe center;
   gap: var(--space-4);
+  overflow-y: auto;
   padding: max(var(--space-5), env(safe-area-inset-top)) var(--space-5)
     max(var(--space-5), env(safe-area-inset-bottom));
   background: var(--panel);
@@ -24,6 +25,10 @@
   padding: var(--space-4);
   border-top: var(--line);
   border-bottom: var(--line);
+}
+
+.crash.crash-wait {
+  z-index: auto;
 }
 
 .crash-title {

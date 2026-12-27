@@ -9,6 +9,7 @@
  * s'affiche pendant le transfert, et une panne imprévue montre la fenêtre au lieu d'une page
  * blanche.
  */
+import { cutLate } from "./game/callTime";
 import { isLinkReturn } from "./game/linkAddress";
 import {
   ARRIVAL_PARAM,
@@ -59,8 +60,6 @@ export interface Browser {
   readonly wait: () => void;
 }
 
-/** La durée maximale d'un appel au serveur : au-delà, il est dit sans réponse. */
-export const CALL_MS = 10_000;
 /** La durée maximale de tout le déménagement avant que la fenêtre ne propose de réessayer. */
 export const SETTLE_MS = 30_000;
 /** Le temps laissé aux notifications pour se taire : le départ ne les attend pas plus. */
@@ -68,14 +67,10 @@ const SILENCE_MS = 2000;
 
 /** Un appel au serveur, coupé au bout de `CALL_MS`. */
 export function postTo(server: Server, browser: Pick<Browser, "fetch" | "later">): Post {
-  return (path, body, token) => {
-    const controller = new AbortController();
-    browser.later(() => {
-      controller.abort();
-    }, CALL_MS);
-    return browser.fetch(`${server.url}${path}`, {
+  return (path, body, token) =>
+    browser.fetch(`${server.url}${path}`, {
       method: "POST",
-      signal: controller.signal,
+      signal: cutLate(browser.later),
       headers: {
         apikey: server.key,
         "Content-Type": "application/json",
@@ -83,7 +78,6 @@ export function postTo(server: Server, browser: Pick<Browser, "fetch" | "later">
       },
       body: JSON.stringify(body),
     });
-  };
 }
 
 /** Ne jamais rendre la main : la page s'en va. */

@@ -7,6 +7,7 @@ import type { PlayerState } from "@o27/core";
 import { AbsenceReadSchema, FriendChestsReadSchema, FriendRaidsReadSchema } from "@o27/data";
 import type { Order, VisitInfo } from "@o27/data";
 import type { Account } from "./accountLinks";
+import { cutLate } from "./callTime";
 import { createCommunity } from "./community";
 import { forgetFriend, invitedIn, keptFriend } from "./friendLink";
 import { gesturesSent, noteGesture, pendingGestures } from "./gestures";
@@ -190,6 +191,7 @@ export function createApi(deps: ApiDeps): Api {
   ): Promise<Response> =>
     deps.fetch(`${deps.url}${path}`, {
       method,
+      signal: cutLate(setTimeout),
       headers: {
         apikey: deps.key,
         "Content-Type": "application/json",
