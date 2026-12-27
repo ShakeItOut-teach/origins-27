@@ -52,6 +52,10 @@ describe("un nom choisi, partout où il s'écrit", () => {
     expect(declared(side, ".tournament-side figcaption", "font-style")).toBeNull();
   });
 
+  it("à l'annonce d'une attaque, le libellé ne se coupe pas : seul le nom passe à la ligne", () => {
+    expect(wrap(readSheet("../ui/AttackBand.css"), ".attack-facts dt")).toBeNull();
+  });
+
   it("au vote, le nom garde sa ligne : la voix et le bouton passent dessous", () => {
     const vote = readSheet("../ui/PoliticsPanel.css");
     expect(declared(vote, ".politics-row", "flex-wrap")).toBe("wrap");
