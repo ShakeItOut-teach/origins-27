@@ -24,7 +24,8 @@ quand seul un joueur neuf ouvrait un lien.
    partie cette saison, même si une place lui reste ; c'est son propre lien. L'écran ne sait pas lequel, et ne dit rien. Une panne, elle, se voit et se réessaie (F-04, F-05) : `slot: null`
    le permet.
 3. **Liste fermée** (B-18). Ni le numéro de l'océan, ni la zone, ni un identifiant. La base ne rend pas l'océan ; le serveur ne recopie que ces deux champs.
-   Un joueur du même océan voit déjà la place de chacun dans le classement et sur la carte. `otherOcean` apprend une chose neuve : cette personne
+   L'appareil d'un joueur reçoit déjà, à tout palier, la place de chaque joueur de son océan (les vitrines de `/etat`) ; l'écran ne les montre qu'à
+   l'ouverture de la carte (palier 6) et du classement (palier 7). `otherOcean` apprend une chose neuve : cette personne
    joue cette saison. Il faut son lien pour la lire, et c'est elle qui le donne.
 4. **`{ regarder }` reste ouvert à tous**, et l'arrivée d'un joueur neuf ne change pas (ADR 0215). L'essai « jamais sa place ni son océan » vaut toujours pour
    qui n'a pas de partie. Pour qui joue, il devient « ni l'océan, ni la zone », puisque la place est ce que l'écran doit ouvrir.
