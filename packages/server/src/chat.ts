@@ -131,7 +131,7 @@ export const BLOCKED = [
 const BLOCKED_SET = new Set(BLOCKED);
 
 /** Un mot ramené à sa forme simple : sans accents, en minuscules, chiffres « leet » remplacés. */
-export function plain(word: string): string {
+function plain(word: string): string {
   return word
     .normalize("NFD")
     .replace(/\p{M}/gu, "")
@@ -147,7 +147,7 @@ export function plain(word: string): string {
     .replace(/(.)\1+/g, "$1$1");
 }
 
-export function blocked(word: string): boolean {
+function blocked(word: string): boolean {
   const simple = plain(word);
   // « coooonnard » : on essaie aussi avec les lettres doublées ramenées à une seule.
   return BLOCKED_SET.has(simple) || BLOCKED_SET.has(simple.replace(/(.)\1/g, "$1"));
