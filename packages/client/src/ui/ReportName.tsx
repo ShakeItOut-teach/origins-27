@@ -48,7 +48,7 @@ export function ReportName({ state, lang, slot, isAway = false }: Props) {
       )}
       <p
         ref={said}
-        className={isOver ? "is-over" : undefined}
+        className={isOver ? "is-over" : end === "failed" ? "is-failed" : undefined}
         role="status"
         tabIndex={-1}
         data-testid="report-name-said"

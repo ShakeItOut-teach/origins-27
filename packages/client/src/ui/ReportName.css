@@ -21,6 +21,10 @@
   outline: none;
 }
 
+.report-name > .is-failed {
+  color: var(--coral);
+}
+
 .report-name > .is-over {
   display: grid;
   align-content: center;

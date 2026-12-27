@@ -13,6 +13,7 @@ import { forgetHiddenNames, hideName, unnamed } from "../game/nameVeil";
 import { allied } from "../game/neighbours.fixture";
 import { NameReports } from "../game/reportDesk";
 import type { ReportDesk } from "../game/reportDesk";
+import { declared } from "../game/sheetRules";
 import type { Lang } from "../game/text";
 import { walk } from "./heldHooks.fixture";
 import { ReportName } from "./ReportName";
@@ -22,6 +23,16 @@ vi.mock("react", async (original) => {
   return { ...real, ...(await import("../game/liveHooks.fixture")).liveHooks({ ...real }) };
 });
 
+const disk = (
+  globalThis as unknown as {
+    process: {
+      getBuiltinModule: (name: "node:fs") => {
+        readFileSync: (path: URL, encoding: "utf8") => string;
+      };
+    };
+  }
+).process.getBuiltinModule("node:fs");
+const css = disk.readFileSync(new URL("./ReportName.css", import.meta.url), "utf8");
 const TIER = elementTier("friends");
 const SPECIES = "Lycozoon abyssalis";
 const LIMIT = `Au plus ${String(NAME_REPORTS.perWindow)} noms en ${String(NAME_REPORTS.windowHours)} heures.`;
@@ -153,6 +164,19 @@ describe("« Signaler ce nom », en bas de la fiche d'un joueur", () => {
     await t.press();
     expect(t.html()).toContain(">Ce joueur ne porte plus ce nom.</p>");
     expect(t.html()).not.toContain("<button");
+  });
+
+  it("une panne se lit en corail, un refus non", async () => {
+    expect(declared(css, ".report-name > .is-failed", "color")).toBe("var(--coral)");
+    expect(declared(css, ".report-name > p", "color")).toBe("var(--text-soft)");
+    const failed = stage(500);
+    await failed.press();
+    expect(failed.html()).toMatch(/<p class="is-failed"[^>]*>Le signalement n’est pas parti/);
+    for (const answer of [{ reported: "limit", species: null }, 429]) {
+      const refused = stage(answer);
+      await refused.press();
+      expect(refused.html()).not.toContain("is-failed");
+    }
   });
 
   it("la réussite ne retire jamais le bloc, même un rendu", async () => {
