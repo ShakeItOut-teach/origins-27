@@ -1152,7 +1152,6 @@ a.button {
   color: var(--ink-soft);
   font-family: var(--font-number);
   font-size: 13px;
-  overflow-wrap: anywhere;
 }
 
 .journal-detail span {
@@ -1663,7 +1662,6 @@ body.trial {
 
 .journal-head strong {
   font-size: 16px;
-  overflow-wrap: anywhere;
 }
 
 .journal-row.is-lost .journal-head strong {

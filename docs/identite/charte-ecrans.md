@@ -173,7 +173,10 @@ jamais la proie qu'il faut toucher pendant le combat.
   fiches, un portrait prend la place et la taille d'une gravure ; il remplit l'anneau de sa propre
   cellule.
 - Nom d'un joueur (ADR 0229) : choisi, il est droit ; seul un nom d'espèce est en italique. Au Profil, 19 px,
-  l'espèce en 12 dessous, le crayon à côté dans une case de 48 (`--touch`) dont la place reste quand il s'efface. Sur
-  la fiche d'un joueur, l'espèce en 13 sous le nom. Un nom large passe à la ligne, jamais hors de l'écran.
+  l'espèce en 12 dessous, le crayon à côté dans une case de 48 (`--touch`) dont la place reste quand il s'efface ; toucher le nom vaut
+  toucher le crayon. Sur
+  la fiche d'un joueur, l'espèce en 13 sous le nom. Un nom large passe à la ligne, jamais hors de l'écran ; il se coupe
+  par « … » seulement sur la carte (150 px), dans la liste des rivaux, et dans _Vos amis_ et les demandes, où un
+  toucher ouvre la fiche qui le dit en entier.
 - Onglet Amis (ADR 0216) : le coffre d'une place, 56 px, 48 sous 360 px de large. Une demande reçue (ADR 0226) : une
   ligne de _Vos amis_, portrait de 40, et son point or au bout ; trois au plus, au-dessus des places.

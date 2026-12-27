@@ -26,13 +26,15 @@ const names = (scene) => `(() => {
       return Promise.reject(new TypeError("coupure"));
     }
     if (word === "done") keep(name);
-    return json({ ...shown(), chosen: word });
+    const answer = json({ ...shown(), chosen: word });
+    return new Promise((done) => setTimeout(() => done(answer), world.slow));
   };
   window.fetch = (input, init) => {
     if (!/jeu\\/nom$/.test(String(input?.url ?? input))) return real(input, init);
     const body = init?.body ? JSON.parse(init.body) : {};
     told.push(body);
     if ("choisir" in body) return choose(body.choisir);
+    if (world.read === "attente") return new Promise(() => undefined);
     if (world.read === "panne") return json({}, 500);
     return json(shown());
   };
