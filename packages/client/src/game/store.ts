@@ -21,6 +21,8 @@ import type { FriendRaidsRead, Order, RaidingFriendRead, SanctionNoticeRead } fr
 import type { Invited } from "./friendLink";
 import { noRequestHeard, requestReaders, requestsRead } from "./friendRequests";
 import type { FriendPageHeard, RequestReaders, RequestsHeard } from "./friendRequests";
+import { nameActions } from "./nameActions";
+import type { NameActions } from "./nameActions";
 import { ownName } from "./ownName";
 import { queueOf } from "./orderQueue";
 import type { OrderQueue, OrderReply } from "./orderQueue";
@@ -59,7 +61,7 @@ export function awaitsServer(state: PlayerState, now: number): boolean {
 
 export type FriendTaking = "none" | "sent" | "unanswered";
 
-export interface GameStore extends RequestReaders {
+export interface GameStore extends RequestReaders, NameActions {
   readonly getState: () => PlayerState;
   readonly subscribe: (listener: () => void) => () => void;
   readonly onEvents: (listener: (events: readonly GameEvent[]) => void) => () => void;
@@ -91,7 +93,6 @@ export interface GameStore extends RequestReaders {
   readonly getFriendTaking: () => FriendTaking;
   readonly friendPageAsked: () => (page: FriendPageHeard) => void;
   readonly getInvited: () => Invited | null;
-  readonly renamed: (name: string | null, chosenAt: number | null) => void;
 }
 
 export type SendOrder = (order: Order, onlyIfPreviousAccepted?: boolean) => OrderResult;
@@ -406,9 +407,7 @@ export function createStore(deps: StoreDeps): GameStore {
     getState: () => state,
     ...visitReaders(heard, remote, orders, notify),
     isReady: () => ready,
-    renamed(name, chosenAt) {
-      commit(own.take(state, name, chosenAt), [], true);
-    },
+    ...nameActions(own, () => state, commit),
     ...hearing(listeners, eventListeners, orders),
     send(order, onlyIfPreviousAccepted) {
       const result = applyOrder(state, order, now());
