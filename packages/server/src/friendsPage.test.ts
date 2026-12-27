@@ -396,7 +396,7 @@ describe("/amis { regarder } : qui invite", () => {
   it.each([
     [{ place: 7 }, { slot: 7 }],
     [{ place: 509 }, { slot: 509 }],
-    [{ ailleurs: true }, { elsewhere: true }],
+    [{ autre_ocean: true }, { otherOcean: true }],
     [null, {}],
   ])("pour qui joue déjà, dès le palier des amis : %j devient %j", async (found, where) => {
     const t = visiting(saved(FRIENDS_TIER), found);
@@ -409,7 +409,13 @@ describe("/amis { regarder } : qui invite", () => {
   });
 
   it("une liste fermée : ni l'océan, ni la zone, même la carte ouverte", async () => {
-    const t = visiting(saved(MAP_TIER), { ...LEAKS, place: 7, monde: 3, zone: 2, ailleurs: true });
+    const t = visiting(saved(MAP_TIER), {
+      ...LEAKS,
+      place: 7,
+      monde: 3,
+      zone: 2,
+      autre_ocean: true,
+    });
     const { body } = await t.post("amis", { regarder: "ABC234" });
     expect(body).toEqual({ status: "done", host: { ...HOST, slot: 7 } });
   });
@@ -426,7 +432,7 @@ describe("/amis { regarder } : qui invite", () => {
     expect(await t.post("amis", { regarder: "ZZZZZZ" })).toEqual(done({ host: null }));
   });
 
-  it.each([["ici"], [{}], [{ place: -1 }], [{ place: "7" }], [{ ailleurs: 1 }]])(
+  it.each([["ici"], [{}], [{ place: -1 }], [{ place: "7" }], [{ autre_ocean: 1 }]])(
     "sa place illisible %j : son visage reste, le journal le dit",
     async (found) => {
       const t = visiting(saved(FRIENDS_TIER), found);

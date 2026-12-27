@@ -9257,9 +9257,9 @@ do $$
 begin
   perform pg_temp.egal('le lien, même océan : la place seule', pg_temp.situe(1, 'MEME22'),
     '{"place": 2}');
-  perform pg_temp.egal('le lien, un autre océan : ailleurs, sans dire lequel',
+  perform pg_temp.egal('le lien, un autre océan, sans dire lequel',
     pg_temp.situe(1, 'AUTR22') || pg_temp.situe(71, 'MEME22'),
-    '{"ailleurs": true}{"ailleurs": true}');
+    '{"autre_ocean": true}{"autre_ocean": true}');
   perform pg_temp.egal('le lien : son propre code', pg_temp.situe(1, 'PRPR22'), 'rien');
   perform pg_temp.egal('le lien : un code que personne n''a', pg_temp.situe(1, 'ZZZZZZ'), 'rien');
   perform pg_temp.egal('le lien : qui invite a une place sans partie', pg_temp.situe(1, 'ZAXS22'),

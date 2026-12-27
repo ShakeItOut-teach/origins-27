@@ -17,11 +17,12 @@ quand seul un joueur neuf ouvrait un lien.
 ## Décision
 
 1. **Au plus un champ de plus sur qui invite.** `slot`, de 0 à 509 : sa place, s'il a une partie cette saison dans l'océan de qui regarde.
-   `elsewhere: true` : il a une partie cette saison, dans un autre océan.
+   `otherOcean: true` : il a une partie cette saison, dans un autre océan. `elsewhere` et `ailleurs` nomment déjà une arrivée dont l'ami est absent de la saison
+   (`FRIEND_ARRIVALS`, `naissance`) : ici, l'ami y joue.
 2. **Aucun des deux dans tous les autres cas** : qui regarde n'a pas de partie, ou n'a pas atteint le palier de l'élément `friends` ; qui invite n'a pas de
    partie cette saison, même si une place lui reste ; c'est son propre lien ; l'information n'a pas pu être lue. L'écran ne sait pas lequel, et ne dit rien.
 3. **Liste fermée** (B-18). Ni le numéro de l'océan, ni la zone, ni un identifiant. La base ne rend pas l'océan ; le serveur ne recopie que ces deux champs.
-   Un joueur du même océan voit déjà la place de chacun dans le classement et sur la carte. `elsewhere` apprend une chose neuve : cette personne
+   Un joueur du même océan voit déjà la place de chacun dans le classement et sur la carte. `otherOcean` apprend une chose neuve : cette personne
    joue cette saison. Il faut son lien pour la lire, et c'est elle qui le donne.
 4. **`{ regarder }` reste ouvert à tous**, et l'arrivée d'un joueur neuf ne change pas (ADR 0215). L'essai « jamais sa place ni son océan » vaut toujours pour
    qui n'a pas de partie. Pour qui joue, il devient « ni l'océan, ni la zone », puisque la place est ce que l'écran doit ouvrir.
@@ -39,7 +40,7 @@ trois clés. Un code inconnu ne lit rien de plus. Un joueur neuf, qui regarde un
 
 ## Vérification
 
-- `packages/server/src/friendsPage.test.ts` : la première et la dernière place, ailleurs, rien ; sans partie et au palier d'avant, la base n'est pas interrogée ; la carte ouverte n'ajoute pas la zone ;
+- `packages/server/src/friendsPage.test.ts` : la première et la dernière place, un autre océan, rien ; sans partie et au palier d'avant, la base n'est pas interrogée ; la carte ouverte n'ajoute pas la zone ;
   réponse illisible, base en panne, partie illisible : le visage reste et le journal le dit.
 - `packages/data/src/friends-page.test.ts` : les deux champs lus, et un champ illisible laissé de côté sans perdre le visage.
 - `supabase/tests/acces.sql` : même océan, autre océan dans les deux sens, son propre code, code inconnu, place sans partie, sans place, autre saison pour l'un, pour l'autre, et pour la partie seule ;

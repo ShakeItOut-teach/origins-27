@@ -17,7 +17,7 @@ export interface FriendSpot {
 }
 
 export interface HostSpot extends Pick<FriendSpot, "slot"> {
-  readonly elsewhere?: true;
+  readonly otherOcean?: true;
 }
 
 const MAP_TIER = elementTier("worldMap");
@@ -36,7 +36,7 @@ export const seatOf = ({ place }: Row): Pick<FriendSpot, "slot"> =>
 export function whereOf(row: Row): HostSpot | null {
   const seat = seatOf(row);
   if (seat.slot !== undefined) return seat;
-  return row.ailleurs === true ? { elsewhere: true } : null;
+  return row.autre_ocean === true ? { otherOcean: true } : null;
 }
 
 export function spotOf(row: Row, tier: number): FriendSpot {

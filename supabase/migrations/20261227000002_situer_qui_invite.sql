@@ -6,7 +6,7 @@ set search_path = ''
 as $$
   select case
     when h.monde = m.monde then jsonb_build_object('place', h.place)
-    else jsonb_build_object('ailleurs', true)
+    else jsonb_build_object('autre_ocean', true)
   end
   from public.codes_ami c
   join public.places h on h.joueur = c.joueur and h.saison = p_saison
