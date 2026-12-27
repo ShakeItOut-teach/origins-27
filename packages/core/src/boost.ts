@@ -1,6 +1,7 @@
 import { BALANCE } from "@o27/data";
 import type { BoostGoal, BoostTarget, EvolutionId, Order, OrganelleId } from "@o27/data";
 import type { OrderErrorCode, PlayerState, Step } from "./types";
+import { orderTier } from "./unlock";
 
 export type BoostOrder = Extract<Order, { readonly type: "useBoost" }>;
 
@@ -29,6 +30,7 @@ function workOf(state: PlayerState, target: BoostTarget): Work | null {
 }
 
 export function boostChoices(state: PlayerState, target: BoostTarget): readonly BoostChoice[] {
+  if (orderTier("useBoost") > state.tier) return [];
   const work = workOf(state, target);
   if (work === null || work.leftMs === 0 || state.boostMs <= 0) return [];
   const { what, level, leftMs } = work;

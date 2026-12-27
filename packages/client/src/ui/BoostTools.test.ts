@@ -1,4 +1,4 @@
-import { applyOrder, createPlayer } from "@o27/core";
+import { applyOrder, createPlayer, orderTier } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import type { BoostTarget, Order } from "@o27/data";
 import type * as React from "react";
@@ -7,6 +7,7 @@ import type { ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { mountLive } from "../game/liveHooks.fixture";
+import { sheetLegend } from "../game/sheetLegend";
 import { readSheet, ruleOf } from "../game/tokenSheet.fixture";
 import { BoostTools } from "./BoostTools";
 import { walk } from "./heldHooks.fixture";
@@ -62,7 +63,7 @@ describe("accélérer et finir, sur le chantier et sur l'évolution (ADR 0219)",
     }
   });
 
-  it("pas assez : le second bouton dit le temps exact qu'il retire", () => {
+  it("pas assez : le second bouton dit le temps qu'il retire, à la minute du dessus", () => {
     for (const target of TARGETS)
       expect(shown(BoostTools, SHORT, target)).toEqual([
         "Accélérer de 1 h",
@@ -91,6 +92,37 @@ describe("accélérer et finir, sur le chantier et sur l'évolution (ADR 0219)",
     ]);
     expect(html(SHORT)).toContain("</svg>15<");
     expect(html(REST)).toContain('aria-label="Accélérer de 25 min, 1 en réserve"');
+  });
+
+  it("chaque bouton porte le signe de l'accélérateur", () => {
+    for (const [state, signs] of [
+      [ENOUGH, 2],
+      [SHORT, 2],
+      [LAST, 1],
+      [REST, 1],
+    ] as const) {
+      const html = renderToStaticMarkup(
+        createElement(BoostTools, {
+          ...{ state, target: "research", lang: "fr" },
+          onOrder: () => undefined,
+        }),
+      );
+      const buttons = html.match(/<button.*?<\/button>/g) ?? [];
+      expect(buttons).toHaveLength(signs);
+      for (const button of buttons) expect(button).toContain('data-icon="boost"');
+      expect(html.match(/<\/svg>\d+</g)).toHaveLength(1);
+    }
+  });
+
+  it("aucun bouton ni légende avant le palier des accélérateurs", () => {
+    const opens = orderTier("useBoost");
+    const at = (tier: number): PlayerState => ({ ...ENOUGH, tier });
+    const named = (state: PlayerState) => sheetLegend(state, "wall", "fr").map(({ id }) => id);
+    expect(shown(BoostTools, at(opens - 1), "construction")).toEqual([]);
+    expect(named(at(opens - 1))).not.toContain("boost");
+    expect(named(at(opens - 1))).toContain("time");
+    expect(shown(BoostTools, at(opens), "construction")).toEqual(["Accélérer de 1 h", "Finir"]);
+    expect(named(at(opens))).toContain("boost");
   });
 });
 
@@ -191,6 +223,12 @@ describe("un second toucher (ADR 0219)", () => {
 });
 
 describe("la rangée tient sur un petit téléphone", () => {
+  it("la réserve est en Plex Mono 500, G-41", () => {
+    const rule = ruleOf(readSheet("../ui/SheetFacts.css"), ".sheet-boost-left");
+    expect(rule).toContain("font-family: var(--font-number)");
+    expect(rule).toContain("font-weight: 500");
+  });
+
   it("les boutons prennent la largeur de leur mot, sans passer sous 44 px de haut", () => {
     for (const [file, rule] of [
       ["../ui/SheetFacts.css", ".sheet-tools > .button"],

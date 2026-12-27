@@ -1,4 +1,4 @@
-import { MICRO, applyOrder, createPlayer, BOOST_MS } from "@o27/core";
+import { MICRO, applyOrder, createPlayer, orderTier, BOOST_MS } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { BALANCE } from "@o27/data";
 import type { OrganelleId, TroopId } from "@o27/data";
@@ -59,6 +59,8 @@ const building = {
   helped: false,
 };
 
+const BOOSTS_OPEN = { tier: orderTier("useBoost") };
+
 /** Le texte vu à l'écran, balises retirées. */
 const seen = (markup: string): string => markup.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ");
 
@@ -76,7 +78,7 @@ describe("la fiche d'un organite en icônes (G-60)", () => {
     const tools = (boosts: number): string =>
       renderToStaticMarkup(
         createElement(BoostTools, {
-          state: player({ construction: building, boostMs: boosts * BOOST_MS }),
+          state: player({ ...BOOSTS_OPEN, construction: building, boostMs: boosts * BOOST_MS }),
           target: "construction",
           lang: "fr",
           onOrder: () => undefined,
@@ -89,7 +91,7 @@ describe("la fiche d'un organite en icônes (G-60)", () => {
   it("l'accélérateur : son verbe, puis l'icône et le nombre en réserve, dits ensemble", () => {
     const html = renderToStaticMarkup(
       createElement(BoostTools, {
-        state: player({ construction: building, boostMs: 3 * BOOST_MS }),
+        state: player({ ...BOOSTS_OPEN, construction: building, boostMs: 3 * BOOST_MS }),
         target: "construction",
         lang: "fr",
         onOrder: () => undefined,
@@ -199,7 +201,10 @@ describe("le « ? » de la fiche", () => {
   it("nomme le niveau, le chantier, l'accélérateur et le prix, une fois chacun", () => {
     const base = player();
     const organelles = { ...base.organelles, nucleus: 9 };
-    const state = player({ organelles, construction: building, boostMs: 2 * BOOST_MS });
+    const state = player({
+      ...{ ...BOOSTS_OPEN, organelles },
+      ...{ construction: building, boostMs: 2 * BOOST_MS },
+    });
     const ids = sheetLegend(state, "mitochondrion", "fr").map((entry) => entry.id);
     expect(new Set(ids).size).toBe(ids.length);
     for (const id of ["levelUp", "time", "clock", "boost", "queue", "sugar", "level"]) {
@@ -248,7 +253,7 @@ describe("le « ? » de la fiche", () => {
     expect(head(nursery, "nursery", true)).not.toContain('data-testid="sheet-legend"');
     // L'unique « ? » du Centrosome nomme aussi la partie organite : niveau, chantier, file, prix.
     const busy: PlayerState = {
-      ...nursery,
+      ...{ ...nursery, ...BOOSTS_OPEN },
       construction: { organelle: "nursery", toLevel: 3, endsAt: NOW + 24 * MINUTE, helped: false },
       boostMs: 2 * BOOST_MS,
     };

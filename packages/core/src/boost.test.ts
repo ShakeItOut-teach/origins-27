@@ -2,7 +2,7 @@ import type { BoostGoal, Order } from "@o27/data";
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { BOOST_MS, boostChoices, boostsKept } from "./boost";
-import { applyOrder, createPlayer } from "./index";
+import { applyOrder, createPlayer, orderTier } from "./index";
 import type { PlayerState } from "./index";
 
 const NOW = 1_800_000_000_000;
@@ -147,6 +147,15 @@ describe("finir d'un coup", () => {
     expect(after.evolutions.venom).toBe(2);
     expect(after.boostMs).toBe(HOUR);
     expect(after.construction).toEqual(state.construction);
+  });
+
+  it("rien n'est proposé avant le palier des accélérateurs", () => {
+    const opens = orderTier("useBoost");
+    for (const target of ["construction", "research"] as const) {
+      const at = (tier: number) => boostChoices(working(3 * HOUR, 4 * HOUR, { tier }), target);
+      expect(at(opens - 1)).toEqual([]);
+      expect(at(opens).map(({ goal }) => goal)).toEqual(["hour", "finish"]);
+    }
   });
 
   it("n'existe pas avant le palier des accélérateurs", () => {

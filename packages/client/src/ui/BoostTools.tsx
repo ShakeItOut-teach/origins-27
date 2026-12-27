@@ -36,12 +36,10 @@ export function BoostTools({ state, lang, target, onOrder }: Props) {
             }}
           >
             {what}
-            {first && (
-              <span className="sheet-boost-left" aria-hidden="true">
-                <LineIcon name="boost" size={20} />
-                {n}
-              </span>
-            )}
+            <span className="sheet-boost-left" aria-hidden="true">
+              <LineIcon name="boost" size={20} />
+              {first && n}
+            </span>
           </button>
         );
       })}

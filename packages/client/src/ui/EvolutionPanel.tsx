@@ -2,6 +2,7 @@ import type { PlayerState } from "@o27/core";
 import type { Gesture, Order } from "@o27/data";
 import { useMemo } from "react";
 import { evolutionLegend, runningFact } from "../game/evolutionFacts";
+import { useFocusBack } from "../game/focusBack";
 import { chosenNode, evolutionTree } from "../game/researchTree";
 import type { Lang } from "../game/text";
 import { BoostTools } from "./BoostTools";
@@ -30,9 +31,10 @@ export function EvolutionPanel({ state, lang, onOrder, onOpenStore, title, help 
   const [touched, setTouched] = useTreeChoice("evolutions");
   const tree = evolutionTree(state, lang);
   const chosen = chosenNode(tree, touched);
+  const [root, worked] = useFocusBack();
   const runLine = useMemo(() => runningFact(state, lang), [state, lang]);
   return (
-    <div className="evolutions" data-testid="evolutions">
+    <div className="evolutions" data-testid="evolutions" ref={root} tabIndex={-1}>
       <ResearchHead
         {...{ state, lang, title }}
         gesture={help?.gesture ?? "legendResearch"}
@@ -46,7 +48,14 @@ export function EvolutionPanel({ state, lang, onOrder, onOpenStore, title, help 
           <FactView fact={runLine} />
         </p>
       )}
-      <BoostTools {...{ state, lang, onOrder }} target="research" />
+      <BoostTools
+        {...{ state, lang }}
+        target="research"
+        onOrder={(order) => {
+          onOrder(order);
+          worked(true);
+        }}
+      />
       <ResearchTree
         tree={tree}
         chosen={chosen?.id ?? null}

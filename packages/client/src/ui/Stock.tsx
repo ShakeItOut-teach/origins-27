@@ -4,6 +4,7 @@ import { BALANCE } from "@o27/data";
 import type { Order, TextKey } from "@o27/data";
 import { useEffect, useRef, useState } from "react";
 import type { CSSProperties, RefObject } from "react";
+import { useFocusBack } from "../game/focusBack";
 import { useChestBoosts } from "../game/chestBoosts";
 import type { ChestEvents } from "../game/chestBoosts";
 import { noteGesture } from "../game/gestures";
@@ -190,6 +191,11 @@ function StockSheet(props: {
 }) {
   const { state, lang, items, fresh, onOrder } = props;
   const t = (key: TextKey): string => translate(lang, key);
+  const [root, worked] = useFocusBack();
+  const speedUp = (order: Order): void => {
+    onOrder(order);
+    worked(true);
+  };
   const dot = <span className="stock-dot" role="img" aria-label={t("stock.new")} />;
   return (
     <SheetFrame
@@ -198,54 +204,58 @@ function StockSheet(props: {
       closeLabel={t("action.close")}
       onClose={() => undefined}
     >
-      <p className="sheet-role">{t("stock.role")}</p>
-      {items.chests.length === 0 && items.boosts === 0 && (
-        <p className="sheet-note" data-testid="stock-empty">
-          {t("stock.empty")}
-        </p>
-      )}
-      {items.chests.length > 0 && (
-        <section className="stock-row" data-testid="stock-chests">
-          <h3>
-            {t("label.chests")} · {items.chests.length}
-          </h3>
-          <ul className="stock-list">
-            {state.chests.map((chest, index) => {
-              const id = items.chests[index] ?? String(index);
-              return (
-                <li key={id}>
-                  {chestName(chest, t, onLand(state))}
-                  {fresh.chests.includes(id) && dot}
-                </li>
-              );
-            })}
-          </ul>
-          <button
-            type="button"
-            className="button button-small"
-            data-testid="stock-open-chest"
-            onClick={props.onOpenChest}
-          >
-            {t("action.openChest")}
-            <WaitBadge
-              waiting={{ count: items.chests.length, tone: "reward" }}
-              on="button"
-              testId="stock-open-dot"
-            />
-          </button>
-        </section>
-      )}
-      {items.boosts > 0 && (
-        <section className="stock-row" data-testid="stock-boosts">
-          <h3>
-            {t("stock.boosts")} · {items.boosts}
-            {fresh.boosts > 0 && dot}
-          </h3>
-          <p>{t("boost.text").replace("{t}", formatAway(BALANCE.boost.minutes * 60_000, lang))}</p>
-          <StockBoost {...{ state, lang, onOrder }} target="construction" />
-          <StockBoost {...{ state, lang, onOrder }} target="research" />
-        </section>
-      )}
+      <div className="tab-page" data-testid="stock-body" ref={root} tabIndex={-1}>
+        <p className="sheet-role">{t("stock.role")}</p>
+        {items.chests.length === 0 && items.boosts === 0 && (
+          <p className="sheet-note" data-testid="stock-empty">
+            {t("stock.empty")}
+          </p>
+        )}
+        {items.chests.length > 0 && (
+          <section className="stock-row" data-testid="stock-chests">
+            <h3>
+              {t("label.chests")} · {items.chests.length}
+            </h3>
+            <ul className="stock-list">
+              {state.chests.map((chest, index) => {
+                const id = items.chests[index] ?? String(index);
+                return (
+                  <li key={id}>
+                    {chestName(chest, t, onLand(state))}
+                    {fresh.chests.includes(id) && dot}
+                  </li>
+                );
+              })}
+            </ul>
+            <button
+              type="button"
+              className="button button-small"
+              data-testid="stock-open-chest"
+              onClick={props.onOpenChest}
+            >
+              {t("action.openChest")}
+              <WaitBadge
+                waiting={{ count: items.chests.length, tone: "reward" }}
+                on="button"
+                testId="stock-open-dot"
+              />
+            </button>
+          </section>
+        )}
+        {items.boosts > 0 && (
+          <section className="stock-row" data-testid="stock-boosts">
+            <h3>
+              {t("stock.boosts")} · {items.boosts}
+              {fresh.boosts > 0 && dot}
+            </h3>
+            <p>
+              {t("boost.text").replace("{t}", formatAway(BALANCE.boost.minutes * 60_000, lang))}
+            </p>
+            <StockBoost {...{ state, lang }} onOrder={speedUp} target="construction" />
+            <StockBoost {...{ state, lang }} onOrder={speedUp} target="research" />
+          </section>
+        )}
+      </div>
     </SheetFrame>
   );
 }

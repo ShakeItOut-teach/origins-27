@@ -30,4 +30,5 @@
   gap: var(--space-1);
   margin-left: var(--space-1);
   font-family: var(--font-number);
+  font-weight: 500;
 }
