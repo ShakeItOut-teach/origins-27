@@ -15,7 +15,7 @@ import { propsOf, walk } from "./heldHooks.fixture";
 import { HeroesView } from "./HeroesView";
 import { QuestTripNote } from "./QuestTripNote";
 
-const shared = vi.hoisted(() => ({ trip: null }));
+const shared = vi.hoisted((): { trip: Trips.QuestTrip | null } => ({ trip: null }));
 
 vi.mock("react", async (original) => {
   const real = await original<typeof React>();

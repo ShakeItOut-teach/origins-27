@@ -31,7 +31,11 @@ const QUIET = `
   state.now = Date.now();
   state.worldSeed = 27;
   state.slot = 4;
-  state.alliance = null;
+  state.alliance = {
+    ...{ banner: "nox", freeUntil: state.now - 1000, points: 0, credits: 0, day: 12 },
+    ...{ donations: 0, donationCredits: 0, helped: 0, gift: false, recommended: "network", syncedAt: state.now },
+    tech: { network: 0, reserves: 0, worksites: 0, pack: 0, looting: 0, currents: 0, membrane: 0, reinforcements: 0, sharedUpkeep: 0, donations: 0, helping: 0 },
+  };
   state.sorties = [];
   state.construction = null;
   state.counters.harvests = 40;
@@ -203,6 +207,10 @@ async function settings(page, size) {
 
 async function waits(page, size) {
   await restart(page, { trip: null, building: 5500 * 60 });
+  for (let tries = 0; tries < 60; tries += 1) {
+    if (await page.evaluate(has("slot-mitochondrion"))) break;
+    await sleep(250);
+  }
   await sleep(1500);
   await page.evaluate(`document.querySelector('${byId("slot-mitochondrion")}')?.click()`);
   await sleep(6500);
