@@ -444,10 +444,15 @@ as $$
 declare
   v_noms jsonb;
 begin
-  select jsonb_object_agg(a.rang::text, n.nom) into v_noms
-  from public.palmares_apex a
-  join public.noms n on n.joueur = a.joueur
-  where a.saison = p_saison and a.monde = p_monde;
+  select jsonb_object_agg(l.rang::text, l.nom) into v_noms
+  from (
+    select a.rang, (select n.nom from public.noms n where n.joueur = a.joueur) as nom
+    from public.palmares_apex a
+    where a.saison = p_saison and a.monde = p_monde
+    order by a.rang
+    limit 10000
+  ) l
+  where l.nom is not null;
   if v_noms is null then
     return p_entree;
   end if;
@@ -483,7 +488,7 @@ begin
     raise exception 'lire_palmares : paramètres hors bornes';
   end if;
 
-  select coalesce(jsonb_agg(jsonb_build_object(
+  select coalesce(jsonb_agg(public.palmares_nomme(p.saison, p.monde, jsonb_build_object(
       'seasonStart', (extract(epoch from s.debut) * 1000)::bigint,
       'world', p.monde,
       'winner', case when jsonb_typeof(p.entree -> 'winner') = 'object' then jsonb_build_object(
@@ -497,15 +502,12 @@ begin
           )
         ) end,
       'champion', p.entree -> 'champion'
-    ) order by p.saison desc, p.monde), '[]'::jsonb)
+    )) order by p.saison desc, p.monde), '[]'::jsonb)
   into v_lignes
   from (
-    select x.saison, x.monde, public.palmares_nomme(x.saison, x.monde, x.entree) as entree
-    from (
-      select y.saison, y.monde, y.entree from public.palmares y
-      order by y.saison desc, y.monde
-      limit p_limite
-    ) x
+    select x.saison, x.monde, x.entree from public.palmares x
+    order by x.saison desc, x.monde
+    limit p_limite
   ) p
   join public.saisons s on s.id = p.saison;
 
@@ -639,10 +641,15 @@ begin
   end if;
 
   if jsonb_typeof(v_classement -> 'standings') = 'array' then
-    select jsonb_object_agg(f.place::text, n.nom) into v_noms
-    from public.fins_de_saison f
-    join public.noms n on n.joueur = f.joueur
-    where f.saison = p_saison and f.monde = v_monde;
+    select jsonb_object_agg(l.place::text, l.nom) into v_noms
+    from (
+      select x.place, (select n.nom from public.noms n where n.joueur = x.joueur) as nom
+      from public.fins_de_saison x
+      where x.saison = p_saison and x.monde = v_monde
+      order by x.place
+      limit p_taille_monde
+    ) l
+    where l.nom is not null;
     if v_noms is not null then
       v_classement := jsonb_set(v_classement, '{standings}', (
         select coalesce(jsonb_agg(

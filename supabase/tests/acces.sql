@@ -9713,9 +9713,34 @@ $$;
 
 do $$
 declare
+  appels bigint;
+begin
+  begin
+    create sequence public.appels_avec_nom;
+    alter function public.avec_nom (jsonb, text) rename to avec_nom_vrai;
+    execute 'create function public.avec_nom (p_carte jsonb, p_nom text) returns jsonb '
+      'language plpgsql set search_path = '''' as $f$ begin '
+      'perform pg_catalog.nextval(''public.appels_avec_nom''); '
+      'return public.avec_nom_vrai(p_carte, p_nom); end; $f$';
+    perform public.lire_palmares(1, 1);
+    select case when s.is_called then s.last_value else 0 end into appels
+    from public.appels_avec_nom s;
+    raise exception using errcode = 'U0001';
+  exception when sqlstate 'U0001' then null;
+  end;
+  perform pg_temp.egal('le Hall of Fame ne nomme que les APEX montrés, une fois chacun',
+    appels::text, '2');
+end;
+$$;
+
+do $$
+declare
   la_saison constant bigint := pg_temp.saison_des_noms();
   d constant text := 'Dinozoon lucifera';
 begin
+  perform pg_temp.egal('le tournoi ne nomme pas plus de places que la taille demandée',
+    (select (t #>> '{classement,standings,0,name}') || ',' || (t #>> '{classement,standings,1,name}')
+      from public.lire_tournoi(la_saison, pg_temp.no(2), 1) t), 'Mirtal,' || d);
   perform pg_temp.egal('la fin de saison et le Hall of Fame portent les noms choisis',
     pg_temp.fin(2),
     'Mirtal/Dinozoon lucifera,Corail,Dinozoon lucifera'
@@ -9787,6 +9812,8 @@ insert into public.noms (joueur, nom, forme) select pg_temp.no(n), 'P' || n, 'p'
 from generate_series(101, 700) n;
 insert into public.noms_precedents (joueur, nom, forme) select pg_temp.no(n), 'Q' || n, 'q' || n
 from generate_series(101, 700) n;
+insert into public.fins_de_saison (saison, joueur, monde, place, pris_le)
+select pg_temp.saison_des_noms(), pg_temp.no(n), 2, n, now() from generate_series(101, 700) n;
 analyze public.noms, public.noms_precedents, public.palmares_apex, public.fins_de_saison,
   public.presences, public.sanctions;
 set local enable_seqscan = off;
@@ -9795,6 +9822,8 @@ declare
   s constant bigint := pg_temp.saison_des_noms();
   j constant uuid := pg_temp.no(150);
   la_fin text;
+  du_monde text;
+  du_palmares text;
 begin
   perform pg_temp.plan_par_index(format('select n.nom from public.noms n where n.joueur = %L', j),
     'noms', 'noms_pkey');
@@ -9828,6 +9857,20 @@ begin
   la_fin := format('select f.joueur from public.fins_de_saison f where f.saison = %s and f.monde = 1', s);
   perform pg_temp.plan_par_index(la_fin || ' and f.place = 2', 'fins_de_saison', 'fins_par_monde');
   perform pg_temp.plan_par_index(la_fin, 'fins_de_saison', null);
+  du_monde := format(
+    'select jsonb_object_agg(l.place::text, l.nom) from (select x.place, '
+    '(select n.nom from public.noms n where n.joueur = x.joueur) as nom '
+    'from public.fins_de_saison x where x.saison = %s and x.monde = 1 '
+    'order by x.place limit 500) l where l.nom is not null', s);
+  perform pg_temp.plan_par_index(du_monde, 'fins_de_saison', 'fins_par_monde');
+  perform pg_temp.plan_par_index(du_monde, 'noms', 'noms_pkey');
+  du_palmares := format(
+    'select jsonb_object_agg(l.rang::text, l.nom) from (select a.rang, '
+    '(select n.nom from public.noms n where n.joueur = a.joueur) as nom '
+    'from public.palmares_apex a where a.saison = %s and a.monde = 1 '
+    'order by a.rang limit 10000) l where l.nom is not null', s);
+  perform pg_temp.plan_par_index(du_palmares, 'palmares_apex', 'palmares_apex_pkey');
+  perform pg_temp.plan_par_index(du_palmares, 'noms', 'noms_pkey');
 end;
 $$;
 set local enable_seqscan = on;
