@@ -24,14 +24,16 @@ const PORTEURS = {
   Efface: id(39),
   Redit: id(40),
   Pendant: id(43),
+  Repris: id(44),
 };
 const VOISIN = id(41);
 const ARRIVEE = id(42);
+const REPRENEUR = id(45);
 const SIGNALES = [...Object.values(PORTEURS), ...GARDIENS, VOISIN, ARRIVEE];
 const JOUEURS = [MEME, ONGLETS, REJEU, SUPPRIME, PASSE, VITRINE, RENDU]
   .flatMap((comptes) => Object.values(comptes))
-  .concat(SIGNALES);
-const VISITEURS = [PASSE.visiteur, RENDU.visiteur, PORTEURS.Suivi];
+  .concat(SIGNALES, REPRENEUR);
+const VISITEURS = [PASSE.visiteur, RENDU.visiteur, PORTEURS.Suivi, PORTEURS.Repris];
 const SAISON = `(select s.id from public.saisons s where s.debut = '2000-04-01')`;
 const VERROU = 146;
 
@@ -87,7 +89,8 @@ insert into public.gardiens (joueur) values ${GARDIENS.map((un) => `('${un}')`).
 insert into public.places (joueur, saison, monde, place) values
   ${SIGNALES.map((un) => `('${un}', ${SAISON}, 1, ${String(place(un))})`).join(", ")};
 insert into public.etats_joueur (joueur, saison, etat, version)
-values ('${PORTEURS.Suivi}', ${SAISON}, '{"tier":4,"counters":{"harvests":3}}', 1);
+select j::uuid, ${SAISON}, '{"tier":4,"counters":{"harvests":3}}', 1
+from unnest(array['${PORTEURS.Suivi}', '${PORTEURS.Repris}']) j;
 insert into public.vitrines (saison, place, joueur, carte) values
   ${SIGNALES.map((un) => `(${SAISON}, ${String(place(un))}, '${un}', '{"name":"Lycozoon abyssalis"}')`).join(", ")};
 insert into public.noms (joueur, nom, forme, choisi_le) values
@@ -162,8 +165,8 @@ async function deuxSessions(premiere, seconde) {
   return fins.map((fin) => fin.value).join(", ");
 }
 
-const ensemble = (premiere, seconde) =>
-  deuxSessions(`begin; ${premiere} ${SIGNAL} ${AUTRE_ATTEND} commit;`, seconde);
+const ensemble = (premiere, seconde, suite = "") =>
+  deuxSessions(`begin; ${premiere} ${SIGNAL} ${AUTRE_ATTEND} ${suite} commit;`, seconde);
 
 const clore = ({ monde }) => `
   insert into public.clotures_monde (saison, monde, comptee_le, tournoi)
@@ -322,6 +325,19 @@ const ESSAIS = {
     attendu(essai, await sql(decider("retirer", "Suivi")), "fait");
     attendu(essai, await montre(ARRIVEE), ESPECE);
   },
+  "la purge des noms signalés passe pendant une reprise : ni blocage croisé, ni partie perdue":
+    async (essai) => {
+      await sql(`insert into public.signalements_nom_joueurs (signalement, joueur)
+        values (${dossier("Garde")}, '${PORTEURS.Repris}');`);
+      const rendus = await ensemble(
+        `do $$ begin perform 1 from public.signalements_nom s
+          where s.nom in ('Garde', 'Repris') order by s.id for update; end; $$;`,
+        `select public.reprendre_partie('${PORTEURS.Repris}', '${REPRENEUR}', 30, 30, 1, 10);`,
+        `delete from public.signalements_nom s where s.nom = 'Garde';`,
+      );
+      attendu(essai, rendus, ", t");
+      attendu(essai, await porte(REPRENEUR), "Repris");
+    },
   "le porteur supprime son compte pendant le retrait : plus rien à retirer": async (essai) => {
     const rendus = await ensemble(
       `delete from auth.users where id = '${PORTEURS.Efface}';`,

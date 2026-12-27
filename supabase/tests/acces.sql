@@ -10337,6 +10337,11 @@ begin
     'select s.id from public.signalements_nom s where s.etat = ''a_regarder'' order by s.ouvert_le, s.id limit 50',
     'signalements_nom', 'signalements_nom_a_regarder');
   perform pg_temp.plan_par_index(format(
+    'select s.id from public.signalements_nom s where s.id in (
+      select d.id from public.signalements_nom d where d.porteur in (%1$L, %1$L)
+      union select j.signalement from public.signalements_nom_joueurs j where j.joueur = %1$L
+    ) order by s.id for update', j), 'signalements_nom', 'signalements_nom_porteur_nom_key');
+  perform pg_temp.plan_par_index(format(
     'select 1 from public.signalements_nom s where s.forme = ''p120'' and s.porteur <> %L and s.etat = ''a_regarder''', j),
     'signalements_nom', 'signalements_nom_attendus');
   perform pg_temp.plan_par_index(

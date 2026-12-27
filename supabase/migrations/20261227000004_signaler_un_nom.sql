@@ -371,10 +371,8 @@ begin
   if not found or public.verrouiller_noms(array[v_porteur]) < 1 then
     return null;
   end if;
-  select s.* into v_signalement
-  from public.signalements_nom s
-  where s.id = p_signalement
-  for update;
+  perform 1 from public.signalements_nom s where s.porteur = v_porteur order by s.id for update;
+  select s.* into v_signalement from public.signalements_nom s where s.id = p_signalement;
   if v_signalement.porteur <> v_porteur then
     raise exception 'le nom vient de changer de compte' using errcode = '40001';
   end if;
@@ -640,19 +638,14 @@ security definer
 set search_path = ''
 as $$
 begin
-  if exists (select 1 from public.noms n where n.joueur = p_vers) then
-    delete from public.noms n where n.joueur = p_de;
-    delete from public.noms_precedents d where d.joueur = p_de;
-  else
-    update public.noms n set joueur = p_vers where n.joueur = p_de;
-    delete from public.noms_precedents d
-    where d.joueur = p_vers
-      and exists (
-        select 1 from public.noms_precedents g where g.joueur = p_de and g.forme = d.forme
-      );
-    update public.noms_precedents d set joueur = p_vers where d.joueur = p_de;
-  end if;
-
+  perform 1 from public.signalements_nom s
+  where s.id in (
+    select d.id from public.signalements_nom d where d.porteur in (p_de, p_vers)
+    union
+    select j.signalement from public.signalements_nom_joueurs j where j.joueur = p_de
+  )
+  order by s.id
+  for update;
   delete from public.signalements_nom_joueurs j
   using public.signalements_nom s
   where s.id = j.signalement
@@ -671,6 +664,19 @@ begin
       select 1 from public.signalements_nom g where g.porteur = p_de and g.nom = s.nom
     );
   update public.signalements_nom s set porteur = p_vers where s.porteur = p_de;
+
+  if exists (select 1 from public.noms n where n.joueur = p_vers) then
+    delete from public.noms n where n.joueur = p_de;
+    delete from public.noms_precedents d where d.joueur = p_de;
+  else
+    update public.noms n set joueur = p_vers where n.joueur = p_de;
+    delete from public.noms_precedents d
+    where d.joueur = p_vers
+      and exists (
+        select 1 from public.noms_precedents g where g.joueur = p_de and g.forme = d.forme
+      );
+    update public.noms_precedents d set joueur = p_vers where d.joueur = p_de;
+  end if;
 
   update public.palmares_apex a set joueur = p_vers where a.joueur = p_de;
   update public.vitrines v set joueur = p_vers where v.joueur in (p_de, p_vers);

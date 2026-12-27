@@ -626,7 +626,8 @@ repartent quand la saison en cours avance, jamais quand elle recule.
    on les reprend tous dans l'ordre, jamais un de plus à la fin (`prendre_place_ami`, ADR 0215) ;
 6. `codes_ami`, par identifiant croissant ;
 7. les autres tables d'amis ;
-8. `signalements_nom`, le verrou 27005 du porteur pour un retrait seulement, `noms`, `noms_precedents`, `palmares_apex`, les copies du nom quand il est retiré (ADR 0230), puis `vitrines` en dernier (ADR 0228).
+8. `signalements_nom`, par identifiant croissant, `signalements_nom_joueurs`, le verrou du porteur pour un retrait seulement, `pg_advisory_xact_lock(27005, …)`, `noms_retires`, `noms`, `noms_precedents`,
+   `palmares_apex`, les copies du nom quand il est retiré (ADR 0230), puis `vitrines` en dernier (ADR 0228).
 
 Supprimer un compte verrouille le compte, puis ses lignes. `finir_ami` suit cet ordre (ADR 0199), et `transferer` aussi, qui prend
 d'abord les deux comptes, ceux des amis du visiteur et de qui l'a invité (ADR 0209), et ceux de qui a une demande avec l'un des deux (ADR 0225) ; `demander_ami` et `repondre_ami` aussi (ADR 0225). Sans cela, la fonction et la suppression pourraient s'attendre l'une l'autre.

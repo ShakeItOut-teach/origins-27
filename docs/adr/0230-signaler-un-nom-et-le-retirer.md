@@ -72,9 +72,10 @@ Toutes sont des **choix de Claude, à confirmer**, sauf l'attente de la décisio
 
 19. **Trois tables**, fermées à tous : `signalements_nom` (un dossier par porteur et par nom), `signalements_nom_joueurs` (qui, quand), `noms_retires`. Six fonctions ouvertes au serveur seul :
     `signaler_nom`, `noms_caches`, `lire_noms_signales`, `garder_nom`, `retirer_nom`, `purger_signalements_nom`.
-20. **Ordre des verrous** (B-29) : celui de l'ADR 0228. Les comptes, puis le verrou 27004 de chaque joueur, par identifiant croissant, puis les dossiers, `noms`, les copies, `vitrines` en dernier. **Le verrou 27005**
-    du porteur vient après ses dossiers et avant les copies ; le retrait seul le tient, les déclencheurs l'essaient en partage sans jamais attendre. La partie qui passe à un compte ne le prend pas : elle ne déplace ni ne relit aucune copie.
-    Un dossier dont le porteur a changé pendant l'attente (une partie qui passe à un compte) rend `40001` et se rejoue. Les copies attendent 800 ms au plus.
+20. **Ordre des verrous** (B-29) : celui de l'ADR 0228. Les comptes, puis le verrou 27004 de chaque joueur, par identifiant croissant, les parties, le verrou des amis et ses tables. Ensuite : `signalements_nom`, par
+    identifiant croissant ; `signalements_nom_joueurs` ; le verrou 27005 du porteur ; `noms_retires` ; `noms` ; `noms_precedents` ; les copies ; `vitrines` en dernier. Le retrait seul tient le verrou 27005 ; les
+    déclencheurs l'essaient en partage, sans jamais attendre. La partie qui passe à un compte ne le prend pas : elle ne déplace ni ne relit aucune copie. La purge ne prend aucun verrou de joueur : elle tient des dossiers, puis leurs
+    signaleurs, dans le même ordre. `choisir_nom` lit les dossiers et `noms_retires` sans les verrouiller. Un dossier dont le porteur a changé pendant l'attente (une partie qui passe à un compte) rend `40001` et se rejoue. Les copies attendent 800 ms au plus.
 21. **Garde** (B-13, C-09) : trente jours, et plus longtemps seulement tant que le joueur porte ce nom, sinon un nom caché reviendrait chez qui l'a signalé. Purge de deux cents dossiers par heure. `noms_retires` ne se purge
     pas : effacer une ligne rendrait le nom. Elle ne grandit que d'une ligne par forme retirée à la main par un gardien. Elle ne garde ni texte ni joueur : une empreinte (SHA-256), qui reste même si le compte est supprimé. Elle ne se
     lit pas, mais ce n'est pas un secret fort : qui connaît un nom peut recalculer la sienne.
