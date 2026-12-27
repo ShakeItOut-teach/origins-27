@@ -26,6 +26,9 @@ Mise à jour du 26/12/2026, plus tard : `prendre_place_ami` relit à qui est le 
 Mise à jour du 27/12/2026 : demander en ami et répondre est écrit côté serveur (ADR 0225), dans la branche `amis-demandes`. Les boutons restent à `amis-deja-la`
 (parties 7.1, 7.2, 7.4, 7.5, 9.1, 9.4 et 12). Aucune nouvelle n'est écrite à l'arrivée d'une demande : la page la montre déjà.
 
+Mise à jour du 27/12/2026, plus tard : les boutons sont écrits (ADR 0226, branche `amis-deja-la`) : la fiche d'un joueur, les demandes dans l'onglet, le point jaune
+(parties 5.5, 5.6, 9.4 et 12). Le lien ouvert par quelqu'un qui joue déjà attend la branche `lien-meme-ocean`.
+
 Comment la lire :
 
 - **Entre guillemets, dans les parties 1 et 2** : le propriétaire, mot pour mot, fautes comprises ; ou, précédé de « il a
@@ -380,7 +383,7 @@ défiler ; le QR code s'ouvre en grand d'un toucher. Le point jaune va de l'icô
 puis au coffre, et s'éteint au toucher (ADR 0177). Toucher un ami ouvre sa fiche.
 
 Les dix places ne se remplissent que d'invités. Les autres amis, celui qui vous a invité et ceux devenus amis par accord,
-sont à côté, dans _Vos amis_, avec le compte sur trente ; les demandes reçues passent au-dessus. La page B ne
+sont à côté, dans _Vos amis_, avec le compte sur trente ; les demandes reçues passent au-dessus des dix places, trois au plus (ADR 0226). La page B ne
 prévoyait pas ce dessin. **Construit (ADR 0216)**, au plus simple, sans l'avoir montré au propriétaire : **choix de Claude, à confirmer**.
 
 **Quand elle apparaît (choix de Claude)** : au palier 4, par un élément `friends` de la table de déblocage
@@ -395,7 +398,8 @@ Sa phrase : « 16 oui et cela fera qu'ils peuvent se suivre ensemble dans la sui
 de Claude**.
 
 **Un seul endroit pour agir : la fiche d'un joueur.** On y demande, on y répond, on y arrête l'amitié. On y vient du
-classement, du portrait sur la carte, de l'onglet Amis, ou du lien d'ami de l'autre s'il est dans le même océan. L'onglet
+classement, de l'onglet Amis, ou du lien d'ami de l'autre s'il est dans le même océan ; pas du portrait sur la carte, dont la fiche
+est déjà une fenêtre (ADR 0226). L'onglet
 Amis montre la liste et les demandes reçues ; toucher une ligne ouvre la fiche.
 
 1. **Demander** : _Demander en ami_. La fiche dit ensuite _Demande envoyée_, et rien d'autre à faire.
@@ -411,12 +415,12 @@ Amis montre la liste et les demandes reçues ; toucher une ligne ouvre la fiche.
    les deux : sinon deux complices la referaient sans fin (ADR 0225, **choix de Claude, à confirmer**).
 7. **Les deux se demandent l'un l'autre** : ils sont amis, sans attendre. Une demande refusée depuis moins de sept jours vaut
    encore : si celui qui a refusé demande à son tour, ils sont amis tout de suite.
-8. **Trente amis** : à trente, _Demander en ami_ dit _Vous avez trente amis._ On peut demander à un joueur qui en a
+8. **Trente amis** : à trente, _Demander en ami_ est éteint et dit _Vous avez 30 amis._ et où faire de la place. On peut demander à un joueur qui en a
    trente : rien ne révèle son compte ; lui lit qu'il doit d'abord faire une place. Si c'est qui a demandé qui n'a plus de
    place, _Accepter_ ne change rien : la demande reste jusqu'à ses sept jours, et la fiche dit _… n'a plus de place pour un
    ami en ce moment._ Même réponse si deux demandes se croisent (point 7) et que l'un des deux est à trente.
 9. **Dès le palier 4 de qui regarde** ; avant, le bouton n'existe pas (F-03). Si c'est l'autre qui n'y est pas encore (la
-   vitrine dit son palier), le bouton est éteint et dit : _Une espèce encore jeune : on peut lui demander dès son palier 4._
+   vitrine dit son palier), le bouton est éteint et dit : _Une espèce encore jeune : demandez-lui après ses … récoltes sur la carte._
 10. **Un organisme simulé** n'a pas ce bouton, et le serveur refuse la demande.
 
 **Ce que cela ne donne pas** : ni coffre, ni pour l'un ni pour l'autre ; rien dans les dix places à remplir, ni dans le
@@ -823,6 +827,7 @@ Des totaux par jour et par palier, sans personne :
   amis_ (`friendListOpen`), fiche d'un ami (`friendSheet`), « Voir sa fiche » (`friendRaidedSheet`), « ? » (`legendFriends`) ; par le serveur, codes donnés (`friendCodeGiven`) et
   amitiés finies (`friendEnded`).
   **Construit (ADR 0225)** : demandes envoyées (`friendAskSent`), acceptées, les croisées comprises (`friendAskAccepted`), et refusées (`friendAskRefused`) ; « sans réponse » se lit par différence.
+  **Construit (ADR 0226)** : par l'écran, la fiche ouverte depuis une demande (`friendRequestSheet`).
 - **Photo** : « Profil » et « Réglages » ouverts, cadenas touchés, liens suivis vers ce qui manque (ADR 0191) ; portraits changés ; part de chaque figure, eau et contour ; fiches ouvertes depuis le classement ;
   « Voir sur la carte ».
 
@@ -935,7 +940,7 @@ Chacune part de `prochaine-version`, se livre seule et passe par `/revue`.
 
 - Les branches livrées jusqu'à `amis-comptes` sont sur `main`, en ligne depuis le 26/12/2026 (641f1abf). `amis-triche` ne l'est pas encore :
   serveur et écrans sont écrits, sur la même branche.
-- **La prochaine est la 9 b, `amis-deja-la`** : la 9 est coupée en deux, le serveur est écrit (`amis-demandes`, ADR 0225). La 8, `amis-page`, est écrite (ADR 0216), pas encore en ligne.
+- **La 9 est coupée en deux** : le serveur est écrit (`amis-demandes`, ADR 0225), les boutons aussi (`amis-deja-la`, ADR 0226), sauf le lien ouvert par qui joue déjà. La prochaine est la 10. La 8, `amis-page`, est écrite (ADR 0216), pas encore en ligne.
 - **Écrit, pas encore en ligne, à livrer avant la 8 ou avec elle : `prendre_place_ami`** relit le propriétaire du code après avoir obtenu le verrou
   d'amis (branche `place-ami-relue`, ADR 0215). Avant, un ami né par le lien du visiteur pendant que celui-ci passait à son compte pouvait rester
   inscrit sous l'ancien. Si le code est passé au compte, l'ami, l'invitation et le coffre vont au compte. Son verrou ne s'ajoute pas après les deux

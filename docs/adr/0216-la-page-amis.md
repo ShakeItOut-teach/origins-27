@@ -10,6 +10,8 @@ portrait) et `docs/identite/charte-controles.md` (G-05).
 
 Changée en partie par l'ADR 0218 (26/12/2026) : l'appareil refusé à la création de compte lit pourquoi il attend (« Ce qui reste »).
 
+Changée en partie par l'ADR 0226 (27/12/2026) : l'onglet montre les demandes reçues, au-dessus des dix places.
+
 Une migration, un ordre ouvert, un onglet, un bandeau d'arrivée ; **la sauvegarde passe de la version 43 à la 44**, parce que `tutorialRewards` peut contenir `Friends`, qu'un
 site d'avant ne sait pas lire (B-20, C-16). Une partie 43 se relit telle quelle. Aucune règle du livre changée, aucune dépendance.
 

@@ -77,7 +77,7 @@ navigateur prend l'eau du haut de l'écran, puis rend celle de l'en-tête (`game
 | ------------- | --------------------------- | ------------------------------------------------------------------------------------------ |
 | `--coral`     | `#FF7A6B`                   | **Alerter** : ce qui manque, ce qui menace, ce qui attend (pastille). 6,8.                 |
 | `--green`     | `#5FC9B0`                   | **Gagner** : production, vie, ce qui pousse. 8,7.                                          |
-| `--gold`      | `#F2C14E`                   | **Récompenser** : coffres, niveaux, le point or d'un onglet. 10,4.                         |
+| `--gold`      | `#F2C14E`                   | **Récompenser** : coffres, niveaux, le point or d'un onglet, une demande d'ami. 10,4.      |
 | `--signature` | dégradé `#FFC6A9 → #C3428E` | **Précieux** : votre cellule, le prochain pas, la rareté Mythique. Jamais un fond de page. |
 
 **La carte : le même code partout** (demande du propriétaire, prototype v3). Chaque teinte a sa
@@ -128,7 +128,7 @@ voile (`--veil`).
 
 Partagés par tous les écrans :
 
-- **Pastille d'attente.** Rond de 18 px, corail (une tâche, une menace), le nombre en sombre, graisse 700. Une récompense est un point or seul, sans nombre ; il se pose aussi sur le bouton à toucher (ADR 0177). Son nombre est dit à voix haute, « à prendre » pour une récompense, « en attente » sinon.
+- **Pastille d'attente.** Rond de 18 px, corail (une tâche, une menace), le nombre en sombre, graisse 700. Une récompense, ou une demande d'ami (ADR 0226), est un point or seul, sans nombre ; il se pose aussi sur le bouton à toucher (ADR 0177). Son nombre est dit à voix haute, « à prendre » pour une récompense, « en attente » sinon.
 - **Repère.** Une icône au trait dans une case de 44 px de haut, plus large pour le tuto et son compte, dans l'en-tête, à gauche de l'aide : les alertes (corail), le tuto, les événements. Ce qu'il ouvre se pose sous l'en-tête, à droite, sur un panneau qui flotte.
 - **Bouton.** Cinq sortes, deux tailles, cinq états : G-10 à G-14.
 - **Fiche.** Panneau qui monte du bas, coins de 26 px en haut, sans filet double, sur le voile. La croix ronde au trait en haut à droite.
