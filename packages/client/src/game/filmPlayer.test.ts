@@ -298,9 +298,12 @@ describe("le navigateur attend un toucher (iPhone en économie d'énergie)", () 
     };
     return { ...stage, phone, touch };
   }
-  const asks = (stage: Pick<ReturnType<typeof theatre>, "shown" | "video" | "frames">): void => {
+  const asks = (
+    stage: Pick<ReturnType<typeof theatre>, "shown" | "video" | "frames">,
+    source: "" | typeof FILM_FILES.film = "",
+  ): void => {
     expect(stage.shown()).toEqual({ ...FILM_START, asks: true });
-    expect([stage.video.src, stage.video.paused]).toEqual([FILM_FILES.film, true]);
+    expect([stage.video.src, stage.video.paused]).toEqual([source, true]);
     expect([stage.video.muted, stage.frames.size]).toEqual([true, 0]);
   };
 
@@ -317,6 +320,19 @@ describe("le navigateur attend un toucher (iPhone en économie d'énergie)", () 
     await settle();
     expect(stage.video.plays).toBe(1);
     asks(stage);
+  });
+
+  it("le film refusé avant d'avoir commencé rend sa source, et le toucher la repose dans le geste", async () => {
+    const stage = await asking();
+    expect([stage.video.src, stage.video.loads]).toEqual(["", 1]);
+    const atPlay: unknown[] = [];
+    const before = stage.told.length;
+    stage.video.refuse = () => {
+      atPlay.push(stage.video.src, stage.told.length);
+      return null;
+    };
+    stage.control.start();
+    expect(atPlay).toEqual([FILM_FILES.film, before]);
   });
 
   it("le toucher lance le film dans le geste même, avant de rien dire à l'écran", async () => {
@@ -349,15 +365,29 @@ describe("le navigateur attend un toucher (iPhone en économie d'énergie)", () 
     expect(stage.notes).toEqual(["arriveFilmAsk", "arriveFilmTouch"]);
   });
 
-  it("touché, le film qui ne vient pas reprend la patience de huit secondes", async () => {
-    const stage = await asking();
-    stage.seconds(FILM_PATIENCE_SECONDS - 1);
-    stage.touch();
-    stage.seconds(FILM_PATIENCE_SECONDS - 1);
-    expect(stage.shown()?.still).toBe(false);
-    stage.seconds(1);
-    isStill(stage);
-  });
+  it.each([
+    [0, ""],
+    [20, FILM_FILES.film],
+  ] as const)(
+    "touché, le film qui ne vient pas en huit secondes rend le bouton, son coupé (arrêté à %i s)",
+    async (stopped, source) => {
+      const stage = await asking();
+      stage.seconds(FILM_PATIENCE_SECONDS - 1);
+      stage.touch();
+      stage.at(stopped);
+      if (stopped > 0) stage.seconds(1);
+      stage.control.toggleSound();
+      stage.seconds(FILM_PATIENCE_SECONDS - 1);
+      expect(stage.shown()).toMatchObject({ asks: false, still: false, sound: true });
+      stage.seconds(1);
+      asks(stage, source);
+      expect([stage.video.currentTime, stage.video.plays]).toEqual([stopped, 2]);
+      expect(takeCrashes()).toEqual([]);
+      stage.touch();
+      expect([stage.video.src, stage.video.plays]).toEqual([FILM_FILES.film, 3]);
+      expect(stage.shown()).toEqual(FILM_START);
+    },
+  );
 
   it("la patience déjà entamée avant le refus ne compte pas après le toucher", async () => {
     const stage = theatre();
@@ -381,7 +411,7 @@ describe("le navigateur attend un toucher (iPhone en économie d'énergie)", () 
     stage.page.turn(true);
     stage.page.turn(false);
     await settle();
-    asks(stage);
+    asks(stage, FILM_FILES.film);
     expect(stage.video.currentTime).toBe(20);
     stage.touch();
     stage.at(20.1);
@@ -405,7 +435,7 @@ describe("le navigateur attend un toucher (iPhone en économie d'énergie)", () 
     stage.video.pause();
     stage.seconds(1);
     await settle();
-    asks(stage);
+    asks(stage, FILM_FILES.film);
   });
 
   it("son mis puis coupé, puis la pause du téléphone : le bouton revient aussi", async () => {
@@ -417,7 +447,7 @@ describe("le navigateur attend un toucher (iPhone en économie d'énergie)", () 
     stage.video.pause();
     stage.seconds(1);
     await settle();
-    asks(stage);
+    asks(stage, FILM_FILES.film);
   });
 
   it("le son touché avant le départ : refusé avec puis sans le son, le film demande un toucher", async () => {
@@ -428,13 +458,19 @@ describe("le navigateur attend un toucher (iPhone en économie d'énergie)", () 
     asks(stage);
   });
 
-  it("le fichier absent, ou « réduire les animations » : plus de bouton, la page sans film", async () => {
-    const lost = await asking();
-    for (const listener of [...lost.video.listeners]) listener();
-    isStill(lost);
-    const calmer = await asking();
-    calmer.lessMotion();
-    isStill(calmer);
+  it("le fichier absent se découvre au toucher : plus de bouton, la page sans film", async () => {
+    const stage = await asking();
+    stage.video.refuse = () => "NotSupportedError";
+    stage.touch();
+    await settle();
+    isStill(stage);
+    expect(takeCrashes()).toEqual(["film_absent"]);
+  });
+
+  it("« réduire les animations » pendant l'attente : plus de bouton, la page sans film", async () => {
+    const stage = await asking();
+    stage.lessMotion();
+    isStill(stage);
   });
 
   it("« C'est parti » touché pendant l'attente rend la vidéo ; un toucher de plus ne fait rien", async () => {

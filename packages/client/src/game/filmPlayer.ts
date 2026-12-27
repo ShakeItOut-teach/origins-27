@@ -118,8 +118,7 @@ class FilmPlayer implements FilmControl {
     for (const leave of this.leave) leave();
     this.video.removeEventListener("error", this.fail);
     this.video.pause();
-    this.video.removeAttribute("src");
-    this.video.load();
+    this.empty();
   };
 
   private readonly begin = (): void => {
@@ -144,8 +143,14 @@ class FilmPlayer implements FilmControl {
     else this.fail();
   };
 
+  private empty(): void {
+    this.video.removeAttribute("src");
+    this.video.load();
+  }
+
   private ask(): void {
     this.dropFrame();
+    if (this.video.currentTime === 0) this.empty();
     this.noteOnce("arriveFilmAsk");
     this.show({ ...FILM_START, asks: true });
   }
@@ -171,12 +176,22 @@ class FilmPlayer implements FilmControl {
     const at = this.video.currentTime;
     this.quietSeconds = at === this.lastTime ? this.quietSeconds + 1 : 0;
     this.lastTime = at;
-    if (this.quietSeconds >= FILM_PATIENCE_SECONDS) this.freeze();
+    if (this.quietSeconds >= FILM_PATIENCE_SECONDS) this.giveUp();
     else if (this.video.paused) {
       if (this.ready && !this.video.muted) this.mute();
       this.play();
     }
   };
+
+  private giveUp(): void {
+    if (!this.noted.has("arriveFilmTouch")) {
+      this.freeze();
+      return;
+    }
+    this.video.pause();
+    this.video.muted = true;
+    this.ask();
+  }
 
   private readonly follow = (isShown: boolean): void => {
     if (this.shown.asks) return;
