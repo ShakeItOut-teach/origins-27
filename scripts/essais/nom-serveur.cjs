@@ -29,8 +29,14 @@ const names = (scene) => `(() => {
     const answer = json({ ...shown(), chosen: word });
     return new Promise((done) => setTimeout(() => done(answer), world.slow));
   };
+  const visited = async (input, init) => {
+    const visit = await (await real(input, init)).json();
+    return json({ ...visit, state: { ...visit.state, seed: world.seed } });
+  };
   window.fetch = (input, init) => {
-    if (!/jeu\\/nom$/.test(String(input?.url ?? input))) return real(input, init);
+    const url = String(input?.url ?? input);
+    if (world.seed !== undefined && /jeu\\/etat$/.test(url)) return visited(input, init);
+    if (!/jeu\\/nom$/.test(url)) return real(input, init);
     const body = init?.body ? JSON.parse(init.body) : {};
     told.push(body);
     if ("choisir" in body) return choose(body.choisir);
