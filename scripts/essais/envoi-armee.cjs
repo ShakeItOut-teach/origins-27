@@ -168,15 +168,7 @@ const openHuman = (more) => async (page) => {
 async function openGuarded(page) {
   await touch(page, byId("tab-stories"));
   await touch(page, byId("rubric-rivals"));
-  const found = await page.evaluate(`(() => {
-    const strong = [...document.querySelectorAll(".rival")].find((one) =>
-      one.textContent.includes("Ligox"),
-    );
-    strong?.click();
-    return strong !== undefined;
-  })()`);
-  await sleep(700);
-  return found;
+  return touch(page, byId("rival-o:61"));
 }
 
 const saved = `JSON.parse(localStorage.getItem("o27.partie-essai.v1"))`;
