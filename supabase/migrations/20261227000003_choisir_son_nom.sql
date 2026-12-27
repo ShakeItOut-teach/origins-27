@@ -267,7 +267,7 @@ begin
     update public.noms_precedents d set joueur = p_vers where d.joueur = p_de;
   end if;
   update public.palmares_apex a set joueur = p_vers where a.joueur = p_de;
-  update public.vitrines v set carte = v.carte where v.joueur in (p_de, p_vers);
+  update public.vitrines v set joueur = p_vers where v.joueur in (p_de, p_vers);
 end;
 $$;
 

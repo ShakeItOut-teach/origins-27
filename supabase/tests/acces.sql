@@ -9575,6 +9575,8 @@ begin
     'Visiteur Deux');
   perform pg_temp.egal('avec son nom précédent', pg_temp.precedents(11), 'Visiteur Un');
   perform pg_temp.egal('et sa date', pg_temp.choisit(11, 'Encore'), 'trop_tot Visiteur Deux');
+  perform pg_temp.egal('la vitrine suit le visiteur avec son nom', pg_temp.vu(11),
+    'Visiteur Deux / Photomonas originis');
   if public.lire_nom(pg_temp.no(21)) is not null or pg_temp.precedents(21) <> '' then
     raise exception 'ECHEC : le visiteur parti garde un nom';
   end if;
@@ -9586,8 +9588,8 @@ begin
     'Compte');
   perform pg_temp.egal('celui du visiteur est libre aussitôt', pg_temp.choisit(5, 'Reste'),
     'fait neuf premier Reste');
-  perform pg_temp.egal('et sa vieille vitrine ne le montre plus', pg_temp.vu(22),
-    'Photomonas originis');
+  perform pg_temp.egal('la vitrine passe au compte, avec le nom du compte', pg_temp.vu(12),
+    'Compte / Photomonas originis');
 
   if public.reprendre_partie(pg_temp.no(23), pg_temp.no(13), 30, 30, 1, 10) then
     raise exception 'ECHEC : une partie jouée a été remplacée';
