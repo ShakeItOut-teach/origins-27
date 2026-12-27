@@ -44,7 +44,8 @@
   --tuto-guide-top: -40px;
 }
 
-.rival[data-tuto-ring] {
+.rival[data-tuto-ring],
+.level-button[data-tuto-ring] {
   --tuto-guide-left: 60%;
 }
 
