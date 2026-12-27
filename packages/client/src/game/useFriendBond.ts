@@ -4,6 +4,7 @@ import { canBeFriend, friendBond, friendChoice } from "./friendBond";
 import type { FriendBond, FriendChoice, FriendSaid, FriendWord } from "./friendBond";
 import type { FriendsBook, FriendsView } from "./friendsBook";
 
+type Befriended = Extract<FriendBond, { kind: "friend" }>;
 export type FriendMove = "ask" | "accept" | "refuse" | "retry";
 
 export interface FriendLink {
@@ -45,8 +46,9 @@ export function useFriendBond(asks: {
   const [word, setWord] = useState<FriendSaid | null>(null);
   const [moving, setMoving] = useState<FriendMove | null>(null);
   const [led, setLed] = useState(false);
+  const [leaving, setLeaving] = useState<Befriended | null>(null);
   const isOpen = canBeFriend(state, slot, isNamed);
-  const bond = isOpen ? friendBond(state, slot, view) : null;
+  const bond = leaving ?? (isOpen ? friendBond(state, slot, view) : null);
   const received = bond?.kind === "received";
   useEffect(() => {
     if (received) onSeen?.(slot);
@@ -67,6 +69,12 @@ export function useFriendBond(asks: {
         setWord(said(answer, bond.kind));
       });
     },
-    end: () => (bond.kind === "friend" ? book.end(bond.id) : Promise.resolve(false)),
+    async end() {
+      if (bond.kind !== "friend") return false;
+      setLeaving(bond);
+      const ended = await book.end(bond.id);
+      if (!ended) setLeaving(null);
+      return ended;
+    },
   };
 }

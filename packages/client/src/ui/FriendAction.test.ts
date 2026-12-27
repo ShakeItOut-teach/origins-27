@@ -8,7 +8,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Friends } from "../game/friendDesk";
 import type { FriendDesk } from "../game/friendDesk";
-import { PAGE_FRESH_MS } from "../game/friendsBook";
+import { PAGE_FRESH_MS, sharedFriendsBook } from "../game/friendsBook";
 import { humanCard } from "../game/human.fixture";
 import { answersIn, mountLive } from "../game/liveHooks.fixture";
 import { allied } from "../game/neighbours.fixture";
@@ -40,6 +40,7 @@ const at = (tier: number, card: HumanCard = human()): PlayerState => ({
 const thirty = Array.from({ length: FRIENDS.maxFriends }, (_, id) => ({
   ...{ id: id + 1, name: "Otzi", portrait: null },
 }));
+const HIS_FRIEND = { friends: [{ id: 4, name: "Ragophe", portrait: null, slot: 12 }] };
 const FROM_HIM = { requests: [{ name: "Ragophe", portrait: null, slot: 12 }] };
 
 type Answer = object | Error;
@@ -47,6 +48,7 @@ type Answer = object | Error;
 function stage(first: Answer, state = at(9), lang: Lang = "fr", slot = 12, toldName?: string) {
   let page = first;
   let word: Answer = {};
+  let ended: Answer = {};
   let done = (): void => undefined;
   let now = 1_000;
   const asked: FriendsRequest[] = [];
@@ -64,6 +66,7 @@ function stage(first: Answer, state = at(9), lang: Lang = "fr", slot = 12, toldN
     clock: () => now,
     ask: (request) => {
       asked.push(request);
+      if ("finir" in request) return reply(ended);
       if (!("demander" in request || "repondre" in request)) return reply(whole(page));
       return new Promise<void>((free) => (done = free)).then(() => reply(word));
     },
@@ -112,12 +115,14 @@ function stage(first: Answer, state = at(9), lang: Lang = "fr", slot = 12, toldN
     crowd: (...cards: HumanCard[]) => {
       sheet.set({ ...props, state: { ...withCrowd(state, { cards }), tier: state.tier } });
     },
+    book: () => held._currentValue && sharedFriendsBook(held._currentValue),
     whole: () => renderToStaticMarkup(sheet.tree() as ReactNode),
     text: () => said("friend-action-said"),
     note: () => said("friend-action-note"),
     card: () => propsOf(sheet.tree(), PlayerCard),
-    then: (next: { readonly page?: Answer; readonly word?: Answer }) => {
+    then: (next: { readonly page?: Answer; readonly word?: Answer; readonly ended?: Answer }) => {
       page = next.page ?? page;
+      ended = next.ended ?? ended;
       word = next.word ?? word;
     },
     answered: async () => {
@@ -208,7 +213,7 @@ describe("demander (ADR 0226)", () => {
     t.press("friend-ask");
     t.then({
       word: { asked: "friend" },
-      page: { friends: [{ id: 4, name: "Ragophe", portrait: null, slot: 12 }] },
+      page: HIS_FRIEND,
     });
     await t.answered();
     expect(t.text()).toBe("Ragophe est votre ami.");
@@ -318,21 +323,51 @@ describe("ce que la fiche sait avant de demander", () => {
   });
 
   it("déjà amis : « Ne plus être amis », qui finit la bonne amitié et ferme la fiche", async () => {
-    const t = stage({ friends: [{ id: 4, name: "Ragophe", portrait: null, slot: 12 }] });
+    const t = stage(HIS_FRIEND);
     await answersIn();
     const end = propsOf(t.draw(), EndFriendship);
     end?.onAsk?.(true);
     expect(t.card()?.onMap).toBeNull();
+    t.then({ page: {} });
     expect(await end?.onEnd()).toBe(true);
-    expect(t.asked).toContainEqual({ finir: 4 });
+    await answersIn();
+    expect(t.asked).toEqual([{}, { finir: 4 }, {}]);
+    expect(propsOf(t.draw(), EndFriendship)).not.toBeNull();
     end?.onEnded();
     expect(t.onClose).toHaveBeenCalledOnce();
+  });
+
+  it("la fin sans réponse : la confirmation reste ; si la page relue n'a plus l'ami, la fiche le suit", async () => {
+    const t = stage(HIS_FRIEND);
+    await answersIn();
+    t.then({ ended: new Error("coupure") });
+    expect(await propsOf(t.draw(), EndFriendship)?.onEnd()).toBe(false);
+    await answersIn();
+    expect(propsOf(t.draw(), EndFriendship)).not.toBeNull();
+    t.then({ page: {} });
+    expect(await propsOf(t.draw(), EndFriendship)?.onEnd()).toBe(false);
+    await answersIn();
+    expect(t.buttons()).toEqual(["Demander en ami"]);
+  });
+
+  it("l'autre a fini l'amitié pendant la question : Voir sur la carte revient", async () => {
+    const t = stage(HIS_FRIEND);
+    await answersIn();
+    const end = propsOf(t.draw(), EndFriendship);
+    if (end === null) throw new Error("bouton absent");
+    const question = mountLive(EndFriendship, end);
+    (question.tree() as ReactElement<{ onClick: () => void }>).props.onClick();
+    question.tree();
+    expect(t.card()?.onMap).toBeNull();
+    t.then({ page: {} });
+    await t.book()?.open();
+    expect(propsOf(t.draw(), EndFriendship)).toBeNull();
+    question.unmount();
+    expect(t.card()?.onMap).not.toBeNull();
   });
 });
 
 describe("rouvrir une fiche (ADR 0226, décision 10)", () => {
-  const friend = { id: 4, name: "Ragophe", portrait: null, slot: 12 };
-
   it("carnet récent : la fiche propose tout de suite, sans relire la page", async () => {
     const t = stage({});
     await answersIn();
@@ -356,7 +391,7 @@ describe("rouvrir une fiche (ADR 0226, décision 10)", () => {
   });
 
   it("une page d'une autre saison ne dit rien d'un joueur neuf", async () => {
-    for (const before of [{ friends: [friend] }, { sent: [12] }]) {
+    for (const before of [HIS_FRIEND, { sent: [12] }]) {
       const t = stage(before);
       await answersIn();
       t.then({ page: new Error("coupure") });
