@@ -4,10 +4,10 @@ Date : 2026-12-27 · État : proposée ; ce que le propriétaire a dit est cité
 Branche `nom-serveur`, partie de `prochaine-version` (903c57c3). Suite des ADR 0186, 0193, 0209, 0214, 0225 et 0227.
 
 Remplace en partie l'ADR 0028 (« un nom et un code » : plus de code, un nom que deux joueurs ne peuvent pas porter). Change en partie l'ADR 0225
-(`porter_sans_demandes` prend un verrou de plus et fait suivre le nom) et complète l'ADR 0111 (le tournoi, le podium et le Hall of Fame montrent le nom choisi).
+(`porter_sans_demandes` prend un verrou de plus et fait suivre le nom) et l'ADR 0214 (`purger_visiteurs` ne prend plus les comptes qui ont joué), et complète l'ADR 0111 (le tournoi, le podium et le Hall of Fame montrent le nom choisi).
 
-Fichier de la barrière touché (C-02) : `.github/workflows/ci.yml` (une étape de plus : `supabase/tests/deux-sessions-nom.cjs`, à part car `deux-sessions.cjs`
-fait 794 lignes pour un plafond de 800). Aucun contrôle retiré ni assoupli.
+Fichier de la barrière touché (C-02) : `.github/workflows/ci.yml` (une étape de plus : `supabase/tests/deux-sessions-nom.cjs`, un fichier par sujet,
+pour lire une panne des noms à part de celles des amis et des visiteurs). Aucun contrôle retiré ni assoupli.
 
 Une migration et le serveur. Aucun écran, aucun format de partie changé, aucune règle du livre changée, aucune dépendance.
 
@@ -33,16 +33,22 @@ Tout le reste est un **choix de Claude, à confirmer**.
    les tirets s'écrivent d'une seule façon. Toute autre écriture est refusée : une lettre grecque ou cyrillique qui ressemble à une latine, un signe invisible.
 2. **La forme de comparaison** ignore majuscules, accents, espaces, tirets, apostrophes, et rend les chiffres déguisés à leur lettre (0 o, 1 et l i, 3 e, 4 a, 5 s, 7 t) :
    « M1rtal » vaut « Mirtal ». Elle est unique dans tout le jeu, par un index de la base.
-3. **Réservés** : « origins », « gardien », « guardian », « admin », « support » et la famille de « modérateur », où qu'ils soient dans le nom ; « modo » et « staff » seulement
-   comme mot entier. « Badminton » et « Supporter » passent.
+3. **Réservés** : « origins », « gardien », « guardian », « admin », « support » et la famille de « modérateur », cherchés à l'intérieur de
+   chaque mot, lettres doublées comprises (« Suppport », « Superad-min ») ; d'un mot à l'autre, seulement s'ils touchent le début ou la fin d'un mot (« Ad Min », « Le Gar-dien »,
+   mais pas « Vlad Minuit »). « modo » et « staff » seulement comme mot, sans compter les chiffres et les x du bord ; une majuscule après une minuscule
+   commence un mot (« Modo27 », « LeModo »). « Badminton » et « Supporter » passent.
 4. **Noms du jeu** : un organisme simulé (nom exact) et tout nom qui commence par un genre latin. Le mot de refus est `latin`, à part de `reserved` : dire
    « réservé à l'équipe » serait faux.
-5. **Insultes** : la liste de la discussion, élargie aux mots collés et à quelques mots. Elle reste au serveur (`nameInsults.ts`). Les mots courts ne sont refusés
-   que seuls : « Cassandre » et « Mongolie » passent.
+5. **Insultes** : la liste de la discussion, élargie à quelques mots, comparée par la forme du point 2 : « Sa1ope » et « Cønnard » sont refusés. Les mots se cherchent
+   dans chaque mot du nom, puis dans des mots entiers recollés (« Sal Ope »), jamais à cheval sur deux mots : « Faucon Ardent » passe,
+   et « Mer de Glace » aussi, car « merde » ne se recolle pas. Quelques composés
+   courants sont refusés aussi (« filsdepute », « neonazi ») ; **la liste n'est pas complète**. Les mots courts ne sont refusés que seuls : « Cassandre », « Mongolie » et
+   « KK Slider » passent, « KKK » non. Elle reste au serveur (`nameInsults.ts`).
 6. **Dès le palier des amis** (4), par la table de déblocage. Aucun élément neuf à cette table : l'écran le décidera avec sa présentation.
 7. **Un nom, puis un changement par sept jours.** Changer une majuscule est un changement. Redemander le nom porté rend `done` et ne change rien.
 8. **Une sanction en cours cette saison bloque tout choix**, le premier compris.
-9. **L'ancien nom reste sept jours à qui le quitte**, puis redevient libre. Deux noms précédents sont gardés, trente jours.
+9. **L'ancien nom reste quatorze jours à qui le quitte**, puis redevient libre (choix de Claude, à confirmer). Son porteur peut changer de nouveau au bout de sept jours : il a donc
+   sept jours pour le reprendre avant tous les autres. Deux noms précédents sont gardés, trente jours.
 10. **Un visiteur absent soixante jours perd son nom.** Un compte ne perd jamais le sien.
 
 La longueur, les lettres, les mots réservés et les noms du jeu vivent dans `packages/data/src/player-name.ts` et `packages/core/src/player-name.ts` : l'écran appellera les
@@ -77,7 +83,7 @@ mêmes fonctions (`tidyName`, `nameProblem`) pendant la frappe. Le serveur les r
 ### Le compte
 
 15. **Le visiteur qui crée un compte** garde son nom, sa date et ses noms précédents, sauf si le compte en a déjà un : celui du visiteur est alors libre aussitôt.
-    Si sa partie ne suit pas, son nom non plus. Sa ligne du Hall of Fame suit la partie.
+    Si sa partie ne suit pas, son nom non plus. Sa ligne du Hall of Fame et sa vitrine suivent la partie, avec le nom que porte le compte.
 16. **Compte supprimé** : `noms`, `noms_precedents` et `palmares_apex` partent avec lui, le nom est libre aussitôt.
 17. **Remise à zéro** : `noms` et `noms_precedents` restent, `palmares_apex` part avec `palmares`.
 
@@ -87,10 +93,13 @@ mêmes fonctions (`tidyName`, `nameProblem`) pendant la frappe. Le serveur les r
 19. **Ordre des verrous** (B-29 ; conception des amis, 7.4). Après les comptes (`auth.users`, `for key share`, par identifiant croissant) et avant les parties, un
     verrou par joueur, `pg_advisory_xact_lock(27004, …)`, par identifiant croissant. Puis les parties, le verrou des amis (27003) et ses tables, les lignes de `noms`, et les
     `vitrines` en dernier. `choisir_nom` ne prend ni partie, ni verrou des amis. Le déclencheur du Hall of Fame prend les comptes en les sautant s'ils sont tenus : il
-    n'attend jamais.
+    n'attend jamais, sans quoi une clôture et une suppression de compte pourraient s'attendre l'une l'autre. Un compte sauté n'a pas de lien, pour toujours : c'est
+    sans effet s'il se supprime, et la purge des visiteurs ne prend plus ceux qui ont joué (`comptes_ayant_joue`).
 20. **Même nom au même instant** : l'index unique fait attendre le second, qui lit `taken`.
-21. **La purge est bornée** (B-13) : 200 noms et 200 noms précédents par passage, au plus une fois par heure, après une visite. `revoir_le` dit quand regarder un nom ;
-    un nom vu n'est pas relu avant soixante jours.
+21. **La purge est bornée** (B-13) : 200 noms et 200 noms précédents par passage, au plus une fois par heure, après une visite. `revoir_le` dit quand regarder un nom :
+    celui d'un compte est revu soixante jours plus tard ; celui d'un visiteur, soixante jours après sa dernière visite ou son choix, le plus récent des deux.
+    `palmares_apex` n'a pas de purge (B-13) : elle se garde aussi longtemps que la ligne de `palmares` qu'elle nomme, donc pour toujours (ADR 0111, 26B). Elle ne grandit que d'une
+    ligne par APEX humain de la bannière gagnante, plus le champion, par monde et par saison ; elle part avec le compte ou avec `palmares`.
 
 **Mesure** (C-17) : `nameFirst`, `nameChanged`, et un nom par famille de refus (`nameShape`, `nameReserved`, `nameLatin`, `nameInsult`, `nameTaken`, `nameTooSoon`,
 `nameSanctioned`), par jour et par palier, sans le joueur ni le nom. Un gardien les lit dans les statistiques. Le nom tapé ne va jamais au journal.
@@ -103,9 +112,9 @@ porté suffit).
 - `packages/core/src/player-name.test.ts`, `packages/server/src/nameInsults.test.ts` : noms permis, noms refusés, mots innocents, alphabets voisins, signes invisibles.
 - `packages/server/src/playerName.test.ts` : chaque réponse, le palier, les mesures, les réponses abîmées de la base, la foule relue, la purge, le journal de l'alliance.
 - `packages/server/src/tournament.test.ts` et `packages/core/src/shown-name.test.ts` : l'espèce lue à côté du nom, au tournoi, au Hall of Fame et dans la foule.
-- `supabase/tests/acces.sql` : règles, délais, vitrine, serveur d'avant, reprise de compte, purge, podium, Hall of Fame, suppression, bornes, droits, et douze
+- `supabase/tests/acces.sql` : règles, délais, vitrine, serveur d'avant, reprise de compte, purge, podium, Hall of Fame, suppression, bornes, droits, et seize
   plans d'exécution tenus par `plan_par_index` (B-12).
-- `supabase/tests/deux-sessions-nom.cjs` : sept essais à deux sessions.
+- `supabase/tests/deux-sessions-nom.cjs` : neuf essais à deux sessions.
 - Sur le poste qui l'a écrit, le SQL a tourné dans PGlite 0.6.3, une seule session à la fois. **Les attentes entre deux sessions et PostgreSQL 17 ne sont vérifiés que
   par la CI.**
 
@@ -116,6 +125,10 @@ porté suffit).
   copies : `attaques`, `renforts`, `espionnages`, `messages_alliance`, `masques_discussion`.
 - **Revenir à son nom d'espèce** n'est pas possible une fois un nom choisi : la conception n'en parle pas.
 - **La règle des noms latins** refuse quelques vrais prénoms ou mots qui sont aussi des noms d'organismes simulés (« Line », « Ornella », « Kane »).
+- **Le filtre de l'équipe a des limites.** Acceptés : « lemodo », « modonova », « M o d o », « M0d027 », « supporteric », « Suport ». Refusés à tort : « VladMinuit », « Brad Min »,
+  « Ad Minuit », « Sup Porto ».
+- **Celui des insultes aussi.** Acceptés : « laconne », « Connerie », « En-culeur », et tout composé absent de la liste. Refusé à tort : « Gogoi ». Le signalement (`nom-signale`) prendra le relais.
 - **`rn` pour `m`, `vv` pour `w`** ne sont pas vus comme des imitations.
-- **Une autre instance du serveur** peut montrer l'ancien nom une minute, le temps de relire la foule.
+- **Une minute au plus, un ancien nom ou celui d'un compte supprimé peut encore se lire** : dans la foule gardée par une autre instance du serveur, et dans le Hall of Fame gardé par
+  chaque instance, celle qui a reçu la demande comprise. L'instance qui change le nom ou supprime le compte relit sa foule aussitôt.
 - **La vitrine d'un visiteur dont le nom se libère** n'est pas réécrite : elle est d'une saison finie, donc plus montrée. À revoir si une saison dépasse soixante jours.

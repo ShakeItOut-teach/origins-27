@@ -188,6 +188,8 @@ gardés nulle part : leur entrée vient des courbes de `data` (partie 9, règle 
   **Aucun identifiant de joueur** (règle `C-09`). Comme `podiums`, elle ne part pas avec la saison
   (26B) ; sa règle de garde est écrite dans la migration (règle `B-13`) : une ligne par monde et
   par saison, jamais plus.
+- **`palmares_apex`** (ADR 0228) : à quel compte est chaque APEX humain d'une ligne de `palmares`, pour y ajouter son nom
+  choisi à la lecture. Fermée à tous ; elle part avec le compte ou avec la ligne.
 - RLS et droits retirés sur toute table nouvelle ; fonctions fermées (`search_path` vide, droit
   d'appel au seul rôle du serveur) ; plan d'exécution joint pour chaque lecture nouvelle (règles
   `B-09`, `B-10`, `B-12`).
@@ -346,7 +348,7 @@ placent au milieu des APEX humains mesurés par les robots.
   points, et le meilleur APEX du tournoi.
 - **Combien de temps** (26B) : pour toujours. Table `palmares` (partie 4.2).
 - **Comment il arrive au journal** : le serveur lit le Hall of Fame (`lire_palmares`, migration
-  `20261215000006`, lue par l'index `palmares_recents`) au plus toutes les dix minutes par instance,
+  `20261215000006`, lue par l'index `palmares_recents`) au plus une fois par minute et par instance,
   pour tous les mondes (`HALL_OF_FAME_MS`, `packages/server/src/season.ts`), et le joint à la foule
   de chaque visite, dans un champ facultatif (`crowd.hallOfFame`) ; un appareil d'avant l'ignore
   (règle `C-16`). Une panne garde le dernier connu ; il ne part jamais avec une partie qu'on fige.
@@ -356,7 +358,8 @@ placent au milieu des APEX humains mesurés par les robots.
   gagnante par ligne (`HALL_OF_FAME_MEMBERS`). Une ligne :
   `{ seasonStart, world, winner: { banner, points, apexes, members } | null, champion }`, où
   `apexes` compte tous les APEX humains de la bannière et `members` (comme `champion`, nul sans
-  APEX humain) est `{ name, lineage, banner, points, won, rank }`. Ni identifiant, ni place, ni
+  APEX humain) est `{ name, species, lineage, banner, points, won, rank }` ; `species`, le nom d'espèce, est absent sans nom
+  choisi (ADR 0228). Ni identifiant, ni place, ni
   instant d'un joueur (règle `C-09`).
 - **Le podium de la saison ne change pas** (27B, décision 13) : il classe toujours les alliances
   par la puissance de leurs membres (`bannerKey`). Le Hall of Fame s'affiche à côté.
@@ -456,7 +459,7 @@ Le test d'abord (règle `C-10`).
   (règle `B-14`), aucune entrée d'un autre humain ni identifiant (règle `B-18`) ; tout ce qui
   vient de la base est refait champ par champ, un champ inconnu ne passe pas (règle `C-01`) ;
 - le Hall of Fame des saisons passées : la dernière saison en tête, borné, lu par son index,
-  gardé dix minutes ; une panne ne coûte pas la visite ;
+  gardé une minute ; une panne ne coûte pas la visite ;
 - `acces.sql` : RLS et droits des tables, droits d'appel des fonctions (règles `B-09`, `B-10`) ;
   la migration se rejoue sur une base vide (règle `B-11`).
 

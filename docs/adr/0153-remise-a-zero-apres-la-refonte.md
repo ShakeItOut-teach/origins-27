@@ -189,6 +189,8 @@ aujourd'hui ») : sinon, un ami arrivé au palier 4 et pas encore compté serait
 
 Depuis le 25/12/2026 (ADR 0194, point 10), le bloc garde aussi `codes_ami`, `invitations` et `amities`, et
 `nouvelles_ami` (ADR 0199, point 11). Depuis le 26/12/2026 (ADR 0214), il garde aussi `comptes_ayant_joue` et `passage_visiteurs`.
+Depuis le 27/12/2026, il garde aussi `demandes_ami` (ADR 0225), `noms` et `noms_precedents`, et efface `palmares_apex` avec `palmares` (ADR 0228, point 17) :
+26 tables partent.
 
 - **Les comptes et leurs connexions** : aucune donnée de `auth` n'est touchée (comptes,
   identités, sessions, jetons). Quand les tables du brouillon existent, les déclencheurs de leurs
@@ -250,7 +252,7 @@ le donne de toute façon. Les fichiers SQL du brouillon n'ont ni déclencheur ni
   comprise. Ce qu'il avait prévu localement disparaît.
 - **Ses notifications** prévues pour l'ancienne partie ne partiront pas ; son abonnement reste.
 - **Le Hall of Fame** peut rester affiché jusqu'à 10 minutes (mémoire de chaque instance du
-  serveur, `HALL_OF_FAME_MS`), puis il se vide.
+  serveur, `HALL_OF_FAME_MS` ; une minute depuis l'ADR 0228), puis il se vide.
 - **Les pas de l'arrivée** repartent de zéro : « Naître » les remet à zéro (`onBorn`,
   `packages/client/src/game/useArrival.ts`), et ils sont recomptés pour la partie neuve.
 - **Seuls les onglets déjà vus** (`o27.onglets.v1`) et déjà annoncés (`o27.onglets-annonces.v1`,

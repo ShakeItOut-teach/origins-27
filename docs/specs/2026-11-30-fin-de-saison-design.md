@@ -417,9 +417,8 @@ Construite à l'étape A (tâches 5 et 6).
 
 - **Les joueurs** : les trois premiers de la saison (6.2). Pour chacun : le nom de son
   espèce, son rang, son monde (« Monde 2 »), sa bannière, la figure de sa lignée
-  (`/apex/<lignée>.webp`, une gravure depuis l'ADR 0065), et ses choix réalisés (partie 5). Le nom choisi et son code
-  (ADR 0028 : « nom + code ») n'existent pas encore : ils sont construits à l'étape B, et le
-  podium les montrera alors à côté du nom de l'espèce.
+  (`/apex/<lignée>.webp`, une gravure depuis l'ADR 0065), et ses choix réalisés (partie 5). Le nom choisi existe,
+  sans code (ADR 0228) : le podium le montre, ajouté à la lecture ; il garde le nom de l'espèce.
 - **Les choix réalisés** : une ligne qui dit pourquoi, puis le détail. Exemple pour un
   Dromaéosaure : « Prédation, 5 gènes ; puis Mobilité, 3 gènes → Dromaéosaure. » En dessous,
   les mutations dans l'ordre où le joueur les a choisies, chacune avec le pictogramme de sa

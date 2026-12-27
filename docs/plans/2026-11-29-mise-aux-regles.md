@@ -991,7 +991,7 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
   préciser pour R-139 ».
 - **Réponses du propriétaire (ADR 0026 et 0027) :** les 16 questions ont une réponse ; ce qui
   reste à trancher est dans l'ADR 0053, qui remplace les listes des ADR 0025 à 0045, 0051 et 0052.
-  Un nom choisi et un code pour chaque joueur (ADR 0028). Amis « un peu éloignés » (ADR 0032) ; déplacements légers,
+  Un nom choisi et un code pour chaque joueur (ADR 0028 ; sans code depuis l'ADR 0228). Amis « un peu éloignés » (ADR 0032) ; déplacements légers,
   lents et coûteux (ADR 0029). Téléportation près du chef après l'alliance (ADR 0030), gratuite et immédiate (ADR 0031), valable 3 jours ; une autre offerte en montant d'étage ;
   coordonnées sur la carte (ADR 0032). Boutique d'apparences, modèle économique (ADR 0033). Un « stock » à ouvrir, rappels par
   messages (ADR 0034). Paiement après le mois de test et le lancement en réel ; chef plus profond et inactif

@@ -615,12 +615,14 @@ repartent quand la saison en cours avance, jamais quand elle recule.
 1. la saison ;
 2. les comptes (`auth.users`), par identifiant croissant, `for key share`, pour une fonction d'amis qui change une ligne déjà
    écrite puis en écrit une qui cite un compte ;
-3. les parties, par identifiant croissant ;
-4. **le verrou d'amis de chaque joueur**, `pg_advisory_xact_lock(<clé à lui>, hashtext(joueur))`, par identifiant croissant,
+3. le verrou des noms de chaque joueur, `pg_advisory_xact_lock(27004, …)`, par identifiant croissant (ADR 0228) ;
+4. les parties, par identifiant croissant ;
+5. **le verrou d'amis de chaque joueur**, `pg_advisory_xact_lock(<clé à lui>, hashtext(joueur))`, par identifiant croissant,
    comme `donner_avis` et `ecrire_message` : il ne demande aucune ligne déjà écrite. S'il en faut un autre après coup, on rend ceux qu'on tient et
    on les reprend tous dans l'ordre, jamais un de plus à la fin (`prendre_place_ami`, ADR 0215) ;
-5. `codes_ami`, par identifiant croissant ;
-6. les autres tables d'amis.
+6. `codes_ami`, par identifiant croissant ;
+7. les autres tables d'amis ;
+8. `noms`, `noms_precedents`, `palmares_apex`, puis `vitrines` en dernier (ADR 0228).
 
 Supprimer un compte verrouille le compte, puis ses lignes. `finir_ami` suit cet ordre (ADR 0199), et `transferer` aussi, qui prend
 d'abord les deux comptes, ceux des amis du visiteur et de qui l'a invité (ADR 0209), et ceux de qui a une demande avec l'un des deux (ADR 0225) ; `demander_ami` et `repondre_ami` aussi (ADR 0225). Sans cela, la fonction et la suppression pourraient s'attendre l'une l'autre.

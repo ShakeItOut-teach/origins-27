@@ -9,6 +9,8 @@ efface) et ce qu'il dit du coût d'un refus.
 
 Changée en partie par l'ADR 0218 (26/12/2026) : un joueur refusé à la création de compte lit ce qui se passe, et son appareil redemande toutes les quinze secondes.
 
+Changée en partie par l'ADR 0228 (27/12/2026) : la purge ne prend plus les comptes qui ont joué ; leurs vieux débits ne partent donc plus par elle.
+
 Fichiers de la barrière touchés (C-02) : `.github/workflows/ci.yml` (une étape qui pose la limite), `docs/regles/backend.md` (le contrôle de
 B-08), `docs/regles/dette.json` (des lignes de commentaire en moins), `scripts/regles/mise-en-ligne.test.cjs` (nouveau : les essais de cette
 étape et de `verify_jwt`), `package.json` (cet essai ajouté à `pnpm regles:essais`).
