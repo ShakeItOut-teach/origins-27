@@ -3,7 +3,7 @@ import type { UpdateTextKey } from "../fr/updates";
 
 export const enUpdates = {
   "update.friendsTab":
-    "“My game” has a Friends tab: share your link or your QR code. Each friend it brings gets a hero chest, and earns you another when they are well under way.",
+    "“My game” has a Friends tab: share your link or your QR code. Each friend it brings gets a hero chest, and earns you another when they are well under way. And a player in your ocean can become your friend: tap them in the ranking.",
   "update.spliceosomeArrives":
     "New organelle: {organelle}. You can build it once your first research into more powerful daughter cells is done, and it transforms the ones you already have.",
   "update.alliedHelp":
