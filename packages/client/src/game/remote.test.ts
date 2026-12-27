@@ -83,6 +83,9 @@ function fakeServer(
     failNext: (count: number) => {
       failures = count;
     },
+    become: (next: PlayerState) => {
+      state = next;
+    },
     getState: () => state,
   };
 }
@@ -672,11 +675,38 @@ describe("la partie gardée, retirée ou remplacée par un autre onglet (ADR 022
     expect(tabs.stores[1]?.send(tap).ok).toBe(true);
     await vi.advanceTimersByTimeAsync(6_000);
     expect(tabs.kept()).toBeNull();
+    mute.become(createPlayer(5, START, START));
     await vi.advanceTimersByTimeAsync(6_000);
     expect(mute.received).toHaveLength(1);
-    expect(tabs.kept()).not.toBeNull();
+    const received = tabs.kept();
+    expect(deserializeState(received ?? "").seed).toBe(5);
+    await vi.advanceTimersByTimeAsync(6_000);
+    expect(tabs.kept()).not.toBe(received);
     tabs.stop();
   });
+
+  it.each([
+    ["la partie neuve reste", game(5)],
+    ["rien ne revient", null],
+  ])(
+    "une réponse de l'ancien compte, arrivée après l'effacement, n'est pas rangée : %s",
+    async (_, fresh) => {
+      const server = fakeServer();
+      let answer = (): void => undefined;
+      const held = new Promise<void>((resolve) => {
+        answer = resolve;
+      });
+      const fetchState: Remote["fetchState"] = () => held.then(server.remote.fetchState);
+      const tabs = await open([{ ...server, remote: { ...server.remote, fetchState } }]);
+      tabs.storage.removeItem(SAVE_KEY);
+      if (fresh !== null) tabs.storage.setItem(SAVE_KEY, fresh);
+      answer();
+      await vi.advanceTimersByTimeAsync(6_000);
+      expect(tabs.stores[0]?.awaitsFirstVisit()).toBe(false);
+      expect(tabs.kept()).toBe(fresh);
+      tabs.stop();
+    },
+  );
 
   it("l'onglet qui efface ne réécrit rien avant d'être rechargé, même en s'arrêtant", async () => {
     const tabs = await open([fakeServer()]);

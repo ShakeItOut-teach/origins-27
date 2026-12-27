@@ -132,7 +132,12 @@ function keptGame({ storage, saveKey = SAVE_KEY, remote }: StoreDeps) {
   return {
     saved: readKept(kept),
     keep: (state: PlayerState, fromServer = false): void => {
-      if (remote !== undefined && !fromServer && storage.getItem(saveKey) !== kept) return;
+      const stored = storage.getItem(saveKey);
+      if (remote !== undefined && stored !== kept) {
+        if (!fromServer) return;
+        const holds = (text: string | null) => readKept(text)?.seed === state.seed;
+        if (holds(kept) && !holds(stored)) return;
+      }
       const next = serializeState(state);
       if (writeText(storage, saveKey, next)) kept = next;
     },
