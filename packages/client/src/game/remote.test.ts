@@ -723,3 +723,36 @@ describe("la partie gardée, retirée ou remplacée par un autre onglet (ADR 022
     tabs.stop();
   });
 });
+
+it("un appareil qui refuse d'écrire : le jeu s'ouvre, l'écran suit et les ordres partent", async () => {
+  const kept = serializeState(createPlayer(99, START, START));
+  const shelf = memory({ [SAVE_KEY]: kept });
+  let full = true;
+  const storage = {
+    ...shelf,
+    setItem: (key: string, value: string) => {
+      if (full) throw new Error("plein");
+      shelf.setItem(key, value);
+    },
+  };
+  const server = fakeServer({ sugarBonus: 5 * MICRO });
+  const store = setup(server, undefined, storage);
+  const told = vi.fn();
+  store.subscribe(told);
+  const stop = store.start();
+  expect(told).toHaveBeenCalled();
+  for (const sent of [1, 2]) {
+    expect(store.send({ type: "harvest", taps: 1 }).ok).toBe(true);
+    await vi.advanceTimersByTimeAsync(1_000);
+    expect(server.received).toHaveLength(sent);
+    expect(store.getState().resources).toEqual(server.getState().resources);
+  }
+  expect(shelf.getItem(SAVE_KEY)).toBe(kept);
+  full = false;
+  await vi.advanceTimersByTimeAsync(6_000);
+  expect(server.received).toHaveLength(2);
+  expect(deserializeState(shelf.getItem(SAVE_KEY) ?? "").resources).toEqual(
+    server.getState().resources,
+  );
+  stop();
+});

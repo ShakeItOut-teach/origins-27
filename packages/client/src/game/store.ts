@@ -34,6 +34,7 @@ import type { Visits } from "./returnNews";
 import { createRetry } from "./retry";
 import type { VisitKind } from "./retry";
 import { AccountsFullError, SessionLostError } from "./session";
+import { writeText } from "./shelf";
 import { subscriber } from "./subscriber";
 
 export const SAVE_KEY = "o27.partie-locale.v1";
@@ -133,8 +134,7 @@ function keptGame({ storage, saveKey = SAVE_KEY, remote }: StoreDeps) {
     keep: (state: PlayerState, fromServer = false): void => {
       if (remote !== undefined && !fromServer && storage.getItem(saveKey) !== kept) return;
       const next = serializeState(state);
-      storage.setItem(saveKey, next);
-      kept = next;
+      if (writeText(storage, saveKey, next)) kept = next;
     },
   };
 }

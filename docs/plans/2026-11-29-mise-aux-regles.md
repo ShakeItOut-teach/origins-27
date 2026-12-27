@@ -399,6 +399,8 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
   `window.localStorage` hors de ce module. Suites de R-01 : `forget` de `client/game/session.ts`
   ne lève plus quand le stockage est plein ; une écriture de session retentée ne recouvre pas
   une session plus récente rangée par un autre onglet.
+- **Fait le 27/12/2026 (ADR 0222) :** un appareil qui refuse d'écrire la partie n'arrête plus le jeu
+  (`client/game/store.ts`). Le reste demeure.
 - **Attend :** rien
 - **Écarts couverts :** écrans n° 3
 
