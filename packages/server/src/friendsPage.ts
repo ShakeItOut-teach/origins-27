@@ -1,4 +1,4 @@
-import { DAY_MS, advance, deserializeState, readShownPortrait } from "@o27/core";
+import { DAY_MS, advance, deserializeState } from "@o27/core";
 import {
   FRIENDS,
   FRIEND_CODE_LENGTH,
@@ -6,13 +6,14 @@ import {
   FriendCodeSchema,
   FriendsRequestSchema,
   SEASON_CLOSING,
-  elementTier,
 } from "@o27/data";
-import type { FriendLinkGesture, FriendsRequest, Portrait } from "@o27/data";
+import type { FriendLinkGesture, FriendsRequest } from "@o27/data";
 import { dayOf } from "./community";
 import { isCount, isRecord, mustCall, unreadable } from "./db";
 import { FRIENDS_TIER, countFriends } from "./friendChests";
 import type { CountDeps } from "./friendChests";
+import { faceOf, nameOf, seatOf, spotOf } from "./friendFace";
+import type { FriendFace, FriendSpot, Row } from "./friendFace";
 import { closeRaidWarning } from "./friendRaids";
 import { json, serverError, STATUS } from "./http";
 import type { GameResponse } from "./http";
@@ -22,17 +23,6 @@ import type { Repository } from "./service";
 export interface FriendsPageDeps extends CountDeps {
   readonly newSeed: () => number;
   readonly repo: Pick<Repository, "load">;
-}
-
-interface FriendFace {
-  readonly name: string | null;
-  readonly portrait: Portrait;
-  readonly hue?: number;
-}
-
-interface FriendSpot {
-  readonly slot?: number;
-  readonly zone?: number;
 }
 
 interface Friend extends FriendFace, FriendSpot {
@@ -69,35 +59,13 @@ const CLOSED_PAGE: FriendsPage = {
   news: [],
 };
 
-type Row = Readonly<Record<string, unknown>>;
-
 const CODE_TRIES = 5;
-
-const MAP_TIER = elementTier("worldMap");
 
 const NEWS_KINDS: ReadonlyMap<string, NewsKind> = new Map([
   ["arrive", "arrived"],
   ["compte", "counted"],
   ["fini", "ended"],
 ]);
-
-const nameOf = ({ nom }: Row): string | null => (typeof nom === "string" ? nom : null);
-
-const faceOf = (row: Row): FriendFace => ({
-  name: nameOf(row),
-  portrait: readShownPortrait(row.portrait),
-  ...(isCount(row.teinte) && row.teinte < 360 ? { hue: row.teinte } : {}),
-});
-
-const seatOf = ({ place }: Row): Pick<FriendSpot, "slot"> =>
-  isCount(place) ? { slot: place } : {};
-
-function spotOf(row: Row, tier: number): FriendSpot {
-  const slot = seatOf(row);
-  return slot.slot !== undefined && tier >= MAP_TIER && isCount(row.zone)
-    ? { ...slot, zone: row.zone }
-    : slot;
-}
 
 const bondOf = ({ compte, compte_saison, hote }: Row): Omit<Friend, keyof FriendFace | "id"> => ({
   ...(typeof compte === "boolean" ? { counted: compte } : {}),
