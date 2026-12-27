@@ -29,7 +29,8 @@ les formats de texte, les messages d'erreur en anglais.
 ## Décision
 
 1. **`data` importe `zod/mini`**, l'autre entrée de la même bibliothèque, à la même version. Aucune dépendance n'est
-   ajoutée. Le moteur de contrôle est le même ; seule l'écriture change : `z.number().int().min(1).max(9)` devient
+   ajoutée. Les réponses sont les mêmes ; `zod/mini` lit les objets sans les compiler (`$ZodObject` au lieu de
+   `$ZodObjectJIT`), quelques microsecondes de plus par ordre, et l'écriture change : `z.number().int().min(1).max(9)` devient
    `z.int().check(z.gte(1), z.lte(9))`, `x.optional()` devient `z.optional(x)`. Ne part chez le joueur que ce qui est écrit.
 2. **Tous les fichiers de `data` changent ensemble.** Un seul resté sur l'écriture complète ramènerait les deux.
 3. **Rien d'autre ne bouge** : mêmes noms, mêmes types, mêmes bornes, mêmes données. Rien ne passe à la demande, donc aucun
