@@ -68,6 +68,7 @@ function useWriting(book: NameBook | null, seed: number, isHidden: boolean) {
   const [isQuiet, setQuiet] = useState(false);
   const wantsFocus = useRef(false);
   const isAway = useRef(false);
+  const wasShown = useRef(false);
   useEffect(() => {
     isAway.current = isHidden || writing === null;
   }, [isHidden, writing]);
@@ -78,7 +79,12 @@ function useWriting(book: NameBook | null, seed: number, isHidden: boolean) {
     setQuiet(false);
   }, [seed]);
   useEffect(() => {
-    if (!isHidden) return;
+    if (!isHidden) {
+      wasShown.current = true;
+      return;
+    }
+    if (!wasShown.current) return;
+    wasShown.current = false;
     setChanged(false);
     book?.forget();
   }, [isHidden, book]);

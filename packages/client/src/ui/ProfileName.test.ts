@@ -507,6 +507,27 @@ describe("écrire son nom", () => {
     game.set({ hidden: false });
     expect(game.part("name-input").value).toBe("Mirtal");
   });
+
+  it("refus arrivé pendant une ouverture de coffres : il se lit au retour au Profil", async () => {
+    const { game, answer } = await sending();
+    game.set({ hidden: true });
+    game.close();
+    await answer({ chosen: "taken" });
+    game.open({ hidden: true });
+    game.set({ hidden: false });
+    expect(game.note()).toContain("<strong>Mirtal</strong>");
+    expect(game.note()).toContain("déjà pris");
+  });
+
+  it("changer d'onglet après avoir vu un refus l'efface", async () => {
+    const { game, answer } = await sending();
+    game.formProps()?.naming.leave();
+    await answer({ chosen: "taken" });
+    expect(game.note()).toContain("déjà pris");
+    game.set({ hidden: true });
+    game.set({ hidden: false });
+    expect(game.note()).not.toContain("déjà pris");
+  });
 });
 
 describe("quand la partie change sans recharger", () => {
