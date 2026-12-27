@@ -18,24 +18,33 @@ vi.mock("react", async (original) => {
 const quiet = () => () => undefined;
 
 const held = vi.hoisted(() => ({
+  fits: true,
   calm: (): void => undefined,
   lessMotion: (): void => undefined,
+  frame: (): void => undefined,
+  second: (): void => undefined,
 }));
 
 vi.mock("../game/filmStage", () => ({
-  filmFits: () => true,
+  filmFits: () => held.fits,
   filmStage: (tell: (shown: FilmShown) => void) => ({
     page: { hidden: false, addEventListener: quiet, removeEventListener: quiet },
     whenCalm: (run: () => void) => {
       held.calm = run;
       return () => undefined;
     },
-    everySecond: quiet,
+    everySecond: (run: () => void) => {
+      held.second = run;
+      return () => undefined;
+    },
     onLessMotion: (run: () => void) => {
       held.lessMotion = run;
       return () => undefined;
     },
-    nextFrame: () => 1,
+    nextFrame: (run: () => void) => {
+      held.frame = run;
+      return 1;
+    },
     dropFrame: () => undefined,
     note: () => undefined,
     tell,
@@ -73,17 +82,16 @@ const opened: { readonly unmount: () => void }[] = [];
 function openPage(lang: "fr" | "en" = "fr", top?: ReactNode) {
   const video = phoneSavingPower();
   const go = { focus: vi.fn() };
-  const page = mountLive(
-    ArrivalFilm,
-    { lang, titleId: "titre", top, onDescend: () => undefined },
-    (tree) => {
-      for (const { props } of walk(tree) as Node[]) {
-        if ("video" in props) (props["video"] as RefObject<unknown>).current = video;
-        if (props["data-testid"] === "arrival-descend")
-          (props["ref"] as RefObject<unknown>).current = go;
-      }
-    },
-  );
+  const play = { focus: vi.fn(), addEventListener: vi.fn(), removeEventListener: vi.fn() };
+  const onDescend = vi.fn();
+  const page = mountLive(ArrivalFilm, { lang, titleId: "titre", top, onDescend }, (tree) => {
+    for (const { props } of walk(tree) as Node[]) {
+      if ("video" in props) (props["video"] as RefObject<unknown>).current = video;
+      if (props["data-testid"] === "arrival-descend")
+        (props["ref"] as RefObject<unknown>).current = go;
+      if (props["testId"] === "arrival-play") (props["ref"] as RefObject<unknown>).current = play;
+    }
+  });
   opened.push(page);
   const html = (): string => renderToStaticMarkup(page.tree() as ReactNode);
   const touchPlay = (): void => {
@@ -91,10 +99,23 @@ function openPage(lang: "fr" | "en" = "fr", top?: ReactNode) {
     (marked(page.tree(), "arrival-play")?.props["onClick"] as () => void)();
     video.touched = false;
   };
-  return { page, video, go, html, touchPlay };
+  const filmAt = (seconds: number): void => {
+    video.currentTime = seconds;
+    held.frame();
+  };
+  return { page, video, go, play, onDescend, html, touchPlay, filmAt };
+}
+
+async function asking(lang: "fr" | "en" = "fr", top?: ReactNode) {
+  const stage = openPage(lang, top);
+  held.calm();
+  await answersIn();
+  stage.page.tree();
+  return stage;
 }
 
 beforeEach(() => {
+  held.fits = true;
   vi.stubGlobal("document", { activeElement: null });
 });
 
@@ -103,14 +124,6 @@ afterEach(() => {
 });
 
 describe("le film refusé par un iPhone en économie d'énergie", () => {
-  async function asking(lang: "fr" | "en" = "fr", top?: ReactNode) {
-    const stage = openPage(lang, top);
-    held.calm();
-    await answersIn();
-    stage.page.tree();
-    return stage;
-  }
-
   it("la page sans film, entière, avec un seul bouton de plus, nommé dans les deux langues", async () => {
     const { html } = await asking();
     expect(html()).toContain('class="film is-still"');
@@ -133,18 +146,43 @@ describe("le film refusé par un iPhone en économie d'énergie", () => {
     );
   });
 
-  it("« C'est parti » reçoit le focus au refus, et le garde quand le bouton s'en va", async () => {
-    const { go, touchPlay } = await asking();
-    expect(go.focus).toHaveBeenCalledTimes(1);
+  it("le bouton « lecture » reçoit le focus au refus ; touché, il le rend à « C'est parti »", async () => {
+    const { go, play, touchPlay } = await asking();
+    expect([play.focus.mock.calls.length, go.focus.mock.calls.length]).toEqual([1, 0]);
     touchPlay();
-    expect(go.focus).toHaveBeenCalledTimes(2);
+    expect([play.focus.mock.calls.length, go.focus.mock.calls.length]).toEqual([1, 1]);
+  });
+
+  it("le toucher refusé lui aussi : le focus revient au bouton « lecture »", async () => {
+    const { page, go, play } = await asking();
+    (marked(page.tree(), "arrival-play")?.props["onClick"] as () => void)();
+    await answersIn();
+    page.tree();
+    const [last, before] = [play, go].map(({ focus }) => focus.mock.invocationCallOrder.at(-1));
+    expect(last).toBeGreaterThan(before ?? Infinity);
+  });
+
+  it("le film déjà vu puis refusé au retour : le focus reste au bouton blanc, « C'est parti »", async () => {
+    const { page, video, go, play, touchPlay, filmAt } = await asking();
+    touchPlay();
+    await answersIn();
+    filmAt(60);
+    page.tree();
+    go.focus.mockClear();
+    play.focus.mockClear();
+    video.paused = true;
+    held.second();
+    await answersIn();
+    page.tree();
+    expect(marked(page.tree(), "arrival-play")).toBeDefined();
+    expect([play.focus.mock.calls.length, go.focus.mock.calls.length]).toEqual([0, 1]);
   });
 
   it("le bouton « lecture » parti sans être touché, « C'est parti » reprend le focus", async () => {
     const { page, go } = await asking();
     held.lessMotion();
     expect(marked(page.tree(), "arrival-play")).toBeUndefined();
-    expect(go.focus).toHaveBeenCalledTimes(2);
+    expect(go.focus).toHaveBeenCalledTimes(1);
   });
 
   it("invité, le bouton « lecture » a sa place dès le refus, avant le bandeau", async () => {
@@ -173,5 +211,88 @@ describe("le film refusé par un iPhone en économie d'énergie", () => {
     expect(html()).not.toContain('data-testid="arrival-play"');
     expect(html()).toContain('data-testid="arrival-sound"');
     expect(marked(page.tree(), "arrival-descend")).toBeDefined();
+  });
+});
+
+describe("« C'est parti », sombre tant que le film n'a pas été vu jusqu'au bout", () => {
+  type Stage = ReturnType<typeof openPage>;
+  const goOf = ({ page }: Stage): Record<string, unknown> =>
+    marked(page.tree(), "arrival-descend")?.props ?? {};
+  const isDark = (stage: Stage): boolean =>
+    String(goOf(stage)["className"]).split(" ").includes("button-quiet");
+  const playIsWhite = ({ page }: Stage): boolean =>
+    String(marked(page.tree(), "arrival-play")?.props["className"]).includes("is-white");
+
+  async function playing(lang: "fr" | "en" = "fr"): Promise<Stage> {
+    const stage = await asking(lang);
+    stage.touchPlay();
+    await answersIn();
+    return stage;
+  }
+
+  it("sombre pendant l'attente, où seul le bouton « lecture » est blanc", async () => {
+    const stage = await asking();
+    expect([isDark(stage), playIsWhite(stage)]).toEqual([true, true]);
+  });
+
+  it("sombre avant et pendant la lecture, blanc à la fin, blanc encore quand le film recommence", async () => {
+    expect(isDark(openPage())).toBe(true);
+    const stage = await playing();
+    for (const [second, dark] of [
+      [7, true],
+      [58, true],
+      [60, false],
+      [63.2, false],
+      [7, false],
+    ] as const) {
+      stage.filmAt(second);
+      expect([second, isDark(stage)]).toEqual([second, dark]);
+    }
+  });
+
+  it("vu une fois, puis refusé au retour : il reste blanc, et le bouton « lecture » ne l'est plus", async () => {
+    const stage = await playing();
+    stage.filmAt(60);
+    stage.video.paused = true;
+    held.second();
+    await answersIn();
+    expect([isDark(stage), playIsWhite(stage)]).toEqual([false, false]);
+  });
+
+  it("blanc tout de suite quand il n'y a pas de film à voir", () => {
+    held.fits = false;
+    expect(isDark(openPage())).toBe(false);
+  });
+
+  it("blanc dès que le film laisse la place, pendant la lecture comme pendant l'attente", async () => {
+    for (const open of [playing, asking]) {
+      const stage = await open();
+      expect(isDark(stage)).toBe(true);
+      held.lessMotion();
+      expect(isDark(stage)).toBe(false);
+    }
+  });
+
+  it("sombre ou blanc, il se touche et mène à la suite, dans les deux langues", async () => {
+    for (const [lang, text] of [
+      ["fr", "C’est parti"],
+      ["en", "Let’s go"],
+    ] as const) {
+      const waiting = await asking(lang);
+      const shown = await playing(lang);
+      shown.filmAt(7);
+      const over = await playing(lang);
+      over.filmAt(60);
+      for (const stage of [waiting, shown, over]) {
+        const { disabled, onClick } = goOf(stage);
+        expect(disabled).toBeUndefined();
+        expect(goOf(stage)["aria-disabled"]).toBeUndefined();
+        expect(stage.html()).toMatch(
+          new RegExp(`data-testid="arrival-descend"[^>]*>${text}<`, "u"),
+        );
+        (onClick as () => void)();
+        expect(stage.onDescend).toHaveBeenCalledTimes(1);
+      }
+    }
   });
 });

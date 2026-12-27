@@ -14,6 +14,7 @@ import {
   filmTitleAt,
 } from "../game/arrivalFilm";
 import { emphasisParts } from "../game/emphasis";
+import { focusUntilTouched } from "../game/fingerFocus";
 import { FILM_START, FILM_STILL, runFilm, stillPicture } from "../game/filmPlayer";
 import type { FilmControl, FilmShown } from "../game/filmPlayer";
 import { filmFits, filmStage } from "../game/filmStage";
@@ -53,11 +54,16 @@ export function ArrivalFilm({ lang, titleId, top, onDescend }: Props) {
   const { video, control, shown } = useFilm();
   const [tried] = useState(() => !shown.still);
   const page = useRef<HTMLDivElement>(null);
+  const play = useRef<HTMLButtonElement>(null);
   const go = useRef<HTMLButtonElement>(null);
   const still = shown.still || shown.asks;
+  const goIsWhite = shown.still || shown.seen;
+  const playIsWhite = shown.asks && !shown.seen;
   useEffect(() => {
+    if (playIsWhite && play.current !== null) return focusUntilTouched(play.current);
     if (still && page.current?.contains(document.activeElement) !== true) go.current?.focus();
-  }, [still, shown.asks]);
+    return undefined;
+  }, [shown, still, playIsWhite]);
   return (
     <div
       ref={page}
@@ -71,15 +77,16 @@ export function ArrivalFilm({ lang, titleId, top, onDescend }: Props) {
       {shown.asks && (
         <div className={top ? "film-ask is-aside" : "film-ask"}>
           <GlyphButton
+            ref={play}
             name={filmPlay(lang)}
-            className="glyph-round"
+            className={playIsWhite ? "glyph-round film-play is-white" : "glyph-round film-play"}
             testId="arrival-play"
             onClick={() => {
               control.current?.start();
               go.current?.focus();
             }}
           >
-            <LineIcon name="play" />
+            <LineIcon name="play" filled />
           </GlyphButton>
         </div>
       )}
@@ -98,7 +105,8 @@ export function ArrivalFilm({ lang, titleId, top, onDescend }: Props) {
         <button
           ref={go}
           type="button"
-          className="button film-go"
+          className={goIsWhite ? "button film-go" : "button button-quiet film-go"}
+          data-label={translate(lang, "arrival.descend")}
           data-testid="arrival-descend"
           data-arrival-go=""
           onClick={onDescend}

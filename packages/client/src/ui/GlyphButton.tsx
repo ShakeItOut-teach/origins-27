@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { ReactNode, Ref } from "react";
 import { useNameBubble } from "./NameBubble";
 
 export function GlyphButton(props: {
@@ -7,6 +7,7 @@ export function GlyphButton(props: {
   readonly className: string;
   readonly testId: string;
   readonly pressed?: boolean;
+  readonly ref?: Ref<HTMLButtonElement>;
   readonly onClick: () => void;
   readonly children: ReactNode;
 }) {
@@ -14,6 +15,7 @@ export function GlyphButton(props: {
   return (
     <>
       <button
+        ref={props.ref}
         type="button"
         className={`glyph-button ${props.className}`}
         aria-label={props.voice ?? props.name}
