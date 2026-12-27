@@ -12,6 +12,7 @@ import { PAGE_FRESH_MS, sharedFriendsBook } from "../game/friendsBook";
 import { humanCard } from "../game/human.fixture";
 import { answersIn, mountLive } from "../game/liveHooks.fixture";
 import { allied } from "../game/neighbours.fixture";
+import { createPlayedLink } from "../game/playedLink";
 import { declared } from "../game/sheetRules";
 import type { Lang } from "../game/text";
 import { EndFriendship } from "./EndFriendship";
@@ -86,6 +87,7 @@ function stage(first: Answer, state = at(9), lang: Lang = "fr", slot = 12, toldN
       friendPageAsked: () => () => undefined,
       friendRequestSeen: (one) => seen.push(one),
     },
+    link: createPlayedLink(),
   };
   const onClose = vi.fn();
   const named = toldName === undefined ? {} : { toldName };

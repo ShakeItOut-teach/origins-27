@@ -1,6 +1,7 @@
-import { useSyncExternalStore } from "react";
-import type { FriendDoor } from "../game/friendDesk";
+import { useContext, useSyncExternalStore } from "react";
+import { Friends } from "../game/friendDesk";
 import { createPart } from "../game/lazyPart";
+import type { GameStore } from "../game/store";
 import type { Lang } from "../game/text";
 import { OnDemand } from "./OnDemand";
 
@@ -13,16 +14,20 @@ const none = (): null => null;
 
 export function FriendLink({
   lang,
-  desk,
+  store,
+  isHeld,
 }: {
   readonly lang: Lang;
-  readonly desk: FriendDoor | null;
+  readonly store: Pick<GameStore, "subscribe" | "getState">;
+  readonly isHeld: boolean;
 }) {
+  const desk = useContext(Friends);
   const code = useSyncExternalStore(desk?.link.subscribe ?? never, desk?.link.read ?? none);
   if (desk === null || code === null) return null;
-  const { ask, link, store } = desk;
+  const { ask, link } = desk;
   const onDone = (): void => {
     link.set(null);
   };
-  return <OnDemand part={sheet} props={{ lang, store, ask, code, onDone }} sheet />;
+  const props = { lang, store, ask, code, isHeld, onDone };
+  return <OnDemand part={sheet} props={props} sheet isHeld={isHeld} onDismiss={onDone} />;
 }

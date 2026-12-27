@@ -5,7 +5,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { profileTab, settingsTab } from "../game/accountTabParts";
 import { PRELOAD_MS } from "../game/lazyPart";
 import { mountLive } from "../game/liveHooks.fixture";
+import { allied } from "../game/neighbours.fixture";
 import { accountSheet } from "./LazyAccountSheet";
+import { FriendLink } from "./LazyFriendLink";
+import { propsOf } from "./heldHooks.fixture";
 import { SeasonGate } from "./SeasonGate";
 
 const season = vi.hoisted(() => ({ closed: false }));
@@ -66,6 +69,19 @@ describe("la porte du jeu", () => {
     mountLive(SeasonGate, props).unmount();
     vi.advanceTimersByTime(PRELOAD_MS);
     for (const part of asked) expect(part).not.toHaveBeenCalled();
+  });
+});
+
+describe("la saison close", () => {
+  it("le lien d'un ami s'y finit aussi, sans rien montrer (ADR 0226)", () => {
+    season.closed = true;
+    const full = allied();
+    const store = { ...props.store, getState: () => full };
+    const gate = mountLive(SeasonGate, { ...props, lang: "fr", store });
+    const closed = gate.tree() as React.ReactElement<never>;
+    const page = mountLive(closed.type as (all: never) => unknown, closed.props);
+    const { top } = (page.tree() as React.ReactElement<{ top: unknown }>).props;
+    expect(propsOf(top, FriendLink)).toMatchObject({ lang: "fr", store, isHeld: true });
   });
 });
 

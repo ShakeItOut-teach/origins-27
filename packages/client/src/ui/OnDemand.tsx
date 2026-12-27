@@ -3,6 +3,7 @@ import { useEffect, useId, useState, useSyncExternalStore } from "react";
 import type { ComponentProps, ComponentType, ReactNode } from "react";
 import { failedAction, retryWhenOnline } from "../game/lazyPart";
 import type { Part, PartGap } from "../game/lazyPart";
+import { useAnnounce } from "../game/screenBusy";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { CrashScreen } from "./CrashScreen";
@@ -20,6 +21,7 @@ interface Props<P> {
   readonly props: P;
   readonly sheet?: boolean;
   readonly showWait?: boolean;
+  readonly isHeld?: boolean;
   readonly onDismiss?: () => void;
   /** Pour une fiche : à qui la panne rend le focus en se fermant (F-12). */
   readonly returnFocus?: (() => HTMLElement | null) | undefined;
@@ -82,6 +84,14 @@ function FailedMessage(props: {
   );
 }
 
+function InTurn(props: { readonly isHeld: boolean; readonly children: ReactNode }) {
+  const [phase] = useAnnounce("due", props.isHeld);
+  return phase === "shown" ? props.children : null;
+}
+
+const inTurn = (isHeld: boolean | undefined, gap: ReactNode): ReactNode =>
+  isHeld === undefined ? gap : <InTurn isHeld={isHeld}>{gap}</InTurn>;
+
 interface Front extends Pick<ComponentProps<typeof Dialog>, "veilClassName" | "returnFocus"> {
   readonly close: DialogClose;
 }
@@ -141,6 +151,7 @@ export function OnDemand<P extends { readonly lang: Lang }>({
   props,
   sheet = false,
   showWait = false,
+  isHeld,
   onDismiss,
   returnFocus,
   still,
@@ -207,10 +218,11 @@ export function OnDemand<P extends { readonly lang: Lang }>({
     />
   );
   if (sheet) {
-    return (
+    return inTurn(
+      isHeld,
       <Dialog key="failed" {...front} className="sheet on-demand-failed" testId="on-demand-failed">
         {body}
-      </Dialog>
+      </Dialog>,
     );
   }
   return (

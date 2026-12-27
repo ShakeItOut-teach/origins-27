@@ -1,3 +1,4 @@
+import type { PlayerState } from "@o27/core";
 import type { ReactNode } from "react";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { faceLook } from "../game/friendCard";
@@ -7,6 +8,7 @@ import type { AskFriends } from "../game/friendsBook";
 import { SOMEONE, friendsText } from "../game/friendsText";
 import { noteGesture } from "../game/gestures";
 import { useAnnounce } from "../game/screenBusy";
+import { seasonClosed } from "../game/season-close";
 import type { GameStore } from "../game/store";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
@@ -54,15 +56,15 @@ function LinkNote(props: {
 
 function LinkSheet(props: {
   readonly lang: Lang;
-  readonly store: GameStore;
+  readonly state: PlayerState;
+  readonly isHeld: boolean;
   readonly place: Exclude<HostPlace, { kind: "silent" }>;
   readonly isAsking: boolean;
   readonly onRetry: () => void;
   readonly onClose: () => void;
 }) {
-  const { lang, store, place, isAsking, onRetry, onClose } = props;
-  const state = useSyncExternalStore(store.subscribe, store.getState, store.getState);
-  const [phase] = useAnnounce("due");
+  const { lang, state, isHeld, place, isAsking, onRetry, onClose } = props;
+  const [phase] = useAnnounce("due", isHeld);
   const isShown = phase === "shown";
   const { kind } = place;
   useEffect(() => {
@@ -108,12 +110,14 @@ function LinkSheet(props: {
 
 export function FriendLinkSheet(props: {
   readonly lang: Lang;
-  readonly store: GameStore;
+  readonly store: Pick<GameStore, "subscribe" | "getState">;
   readonly ask: AskFriends;
   readonly code: string;
+  readonly isHeld: boolean;
   readonly onDone: () => void;
 }) {
-  const { lang, store, ask, code, onDone } = props;
+  const { lang, store, ask, code, isHeld, onDone } = props;
+  const state = useSyncExternalStore(store.subscribe, store.getState, store.getState);
   const [place, setPlace] = useState<HostPlace | null>(null);
   const [asked, setAsked] = useState(1);
   const [heard, setHeard] = useState(0);
@@ -129,14 +133,14 @@ export function FriendLinkSheet(props: {
       alive = false;
     };
   }, [ask, code, asked]);
-  const isSilent = place?.kind === "silent";
+  const isOver = place !== null && (place.kind === "silent" || seasonClosed(state));
   useEffect(() => {
-    if (isSilent) onDone();
-  }, [isSilent, onDone]);
-  if (place === null || place.kind === "silent") return null;
+    if (isOver) onDone();
+  }, [isOver, onDone]);
+  if (isOver || place === null || place.kind === "silent") return null;
   return (
     <LinkSheet
-      {...{ lang, store, place, isAsking }}
+      {...{ lang, state, isHeld, place, isAsking }}
       onClose={onDone}
       onRetry={() => {
         if (!isAsking) setAsked(asked + 1);

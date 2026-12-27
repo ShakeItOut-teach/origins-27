@@ -12,6 +12,7 @@ import { humanCard } from "../game/human.fixture";
 import { takeFreshFocus } from "../game/mapFocus";
 import { allied } from "../game/neighbours.fixture";
 import { PageFrame } from "../game/pageFrame";
+import { createPlayedLink } from "../game/playedLink";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { answersIn, mountLive } from "../game/liveHooks.fixture";
@@ -131,6 +132,7 @@ describe("la fiche d'un joueur (ADR 0193)", () => {
         : Promise.reject(new Error("coupure"));
     },
     store: { friendPageAsked: () => noop, friendRequestSeen: noop },
+    link: createPlayedLink(),
   });
 
   it("« Ne plus être amis » n'y est que pour un ami dont on connaît l'amitié (ADR 0216)", () => {

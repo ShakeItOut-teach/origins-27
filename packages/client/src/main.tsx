@@ -14,7 +14,6 @@ import type { ApiDeps } from "./game/api";
 import { SERVER } from "./game/config";
 import { Friends } from "./game/friendDesk";
 import { createPlayedLink } from "./game/playedLink";
-import { FriendLink } from "./ui/LazyFriendLink";
 import { Raiding } from "./game/raiding";
 import { countGesturesOn, noteGesture } from "./game/gestures";
 import { dropOrphanGame } from "./game/orphanGame";
@@ -316,7 +315,6 @@ function Root() {
         )}
         <SoundDirector store={store} device={device} />
         <Friends.Provider value={desk}>
-          <FriendLink lang={lang} desk={desk} />
           <Raiding.Provider value={raiding}>
             <SeasonGate
               store={store}

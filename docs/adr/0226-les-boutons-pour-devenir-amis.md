@@ -46,7 +46,10 @@ Toutes sont des **choix de Claude, à confirmer**.
 11. **« Règles et confidentialité »** dit qu'une demande est gardée sept jours, même refusée ; le nombre de jours vient de `FRIENDS.askDays`.
 12. **Le lien d'un ami, ouvert par qui joue déjà.** Le code quitte l'appareil dès que `/etat` a rendu la partie, comme avant ; l'écran le garde en mémoire et demande où est
     l'ami. Même océan : sa fiche s'ouvre. Autre océan : son visage et « Joue dans un autre océan. ». Panne, ou `slot: null` : on le dit, avec « Réessayer ». Rien à dire, ou un
-    code inconnu : aucune fenêtre, la partie s'ouvre comme d'habitude. La fenêtre attend que rien d'autre ne soit ouvert (G-18).
+    code inconnu : aucune fenêtre, la partie s'ouvre comme d'habitude. La fenêtre attend que rien d'autre ne soit ouvert (G-18),
+    et passe après tout ce que le retour doit encore montrer : le bilan, l'ami pillard, la fenêtre des gènes. Si son morceau ne se charge pas, sa panne attend le même tour, et la
+    fermer finit le lien. **L'attente ne se montre pas** : la réponse peut être « rien à dire », et une fenêtre se serait ouverte pour rien ; la partie reste jouable, et une panne se dit.
+    **Saison close : aucune fenêtre**, et le lien est fini. « Voir sur la carte » ne mènerait nulle part, et la demande ne serait lue par personne.
 13. **Seule une partie qui existait déjà (`created: false`) demande où est l'ami.** Un joueur qui vient de naître garde son arrivée, sans appel ni fenêtre de plus (ADR 0215).
 14. **La note de nouveautés arrive avec le classement**, pas avec l'onglet Amis : elle envoie toucher un nom dans le classement, qui s'ouvre plus tard (F-03).
 
