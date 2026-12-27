@@ -25,10 +25,8 @@ async function made(book: FriendsBook, slot: number, move: FriendMove): Promise<
   return null;
 }
 
-const said = (word: FriendWord | null, over: FriendBond["kind"]): FriendSaid | null => {
-  if (word === null || word === "sent") return null;
-  return { word: word === "locked" ? "failed" : word, over };
-};
+const said = (word: FriendWord | null, over: FriendBond["kind"]): FriendSaid | null =>
+  word === null || word === "sent" ? null : { word, over };
 
 export function useFriendBond(asks: {
   readonly state: PlayerState;

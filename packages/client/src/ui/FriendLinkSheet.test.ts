@@ -60,7 +60,9 @@ function opened(first: unknown, lang: "fr" | "en" = "fr") {
       asked.push(request);
       return answer instanceof Error
         ? Promise.reject(answer)
-        : Promise.resolve(Response.json({ status: "done", host: answer }));
+        : Promise.resolve(
+            answer instanceof Response ? answer : Response.json({ status: "done", host: answer }),
+          );
     },
   });
   let inner: Live<Shown["props"]> | undefined;
@@ -118,6 +120,7 @@ describe("le lien d'un ami, ouvert par qui joue déjà (ADR 0226, 0227)", () => 
   it.each([
     ["la base n'a pas répondu", { ...HOST, slot: null }],
     ["le réseau est coupé", new Error("coupure")],
+    ["le serveur est en erreur", Response.json({ host: null }, { status: 500 })],
   ])("%s : on le dit, et réessayer ouvre la fiche", async (_, lost) => {
     const t = opened(lost);
     await answersIn();
