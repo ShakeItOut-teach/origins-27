@@ -3,7 +3,7 @@ import type { UpdateTextKey } from "../fr/updates";
 
 export const enUpdates = {
   "update.evolutionChain":
-    "Evolutions now climb step by step: raise the one below to open the next. You keep all your levels.",
+    "Evolutions now climb step by step: raise an evolution to open the next on its branch. You keep all your levels.",
   "update.quickFinish": "Your boosters finish a worksite or an evolution at once: tap “Finish”.",
   "update.friendsTab":
     "“My game” has a Friends tab: share your link or your QR code. Each friend it brings gets a hero chest, and earns you another when they are well under way.",
