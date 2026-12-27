@@ -10152,6 +10152,12 @@ begin
   perform pg_temp.signale(4, 5, 'Nom 5');
   perform pg_temp.choisit(5, 'NOM 5', 'nom5');
   perform pg_temp.signale(6, 5, 'NOM 5');
+  update public.signalements_nom set revoir_le = now() + interval '1 day'
+  where porteur = pg_temp.no(5);
+  perform pg_temp.signale(32, 5, 'NOM 5');
+  perform pg_temp.egal('un signalement de plus repousse l''oubli',
+    (select string_agg(s.nom || ' ' || (s.revoir_le::date - current_date), ',' order by s.id)
+      from public.signalements_nom s where s.porteur = pg_temp.no(5)), 'Nom 5 1,NOM 5 30');
   perform pg_temp.egal('deux façons d''écrire un nom, deux dossiers',
     (select count(*)::text from public.signalements_nom s where s.porteur = pg_temp.no(5)), '2');
   perform public.retirer_nom(pg_temp.no(16), pg_temp.dossier(5, 'Nom 5'), 30);
@@ -10227,16 +10233,20 @@ begin
   from generate_series(1, 3) n;
   insert into public.signalements_nom (porteur, nom, forme, revoir_le) values
     (pg_temp.no(3), 'Lagune', 'lagune', now() - interval '9 days'),
+    (pg_temp.no(3), 'LAGUNE', 'lagune', now() - interval '8 days'),
     (pg_temp.no(3), 'Neuf', 'neuf', now() + interval '1 day');
   passes[1] := public.purger_signalements_nom(30, 2);
   passes[2] := public.purger_signalements_nom(30, 2);
   passes[3] := public.purger_signalements_nom(30, 2);
-  if passes <> array[1, 2, 0] then
+  if passes <> array[0, 2, 1] then
     raise exception 'ECHEC : la purge des noms signalés ne va pas par lots : %', passes;
   end if;
   perform pg_temp.egal('un nom porté se garde, un nom quitté s''oublie au bout du délai',
     (select string_agg(s.nom || ' ' || (s.revoir_le::date - current_date), ',' order by s.nom)
-      from public.signalements_nom s), 'Lagune 30,Neuf 1');
+      from public.signalements_nom s where s.nom <> 'LAGUNE'), 'Lagune 30,Neuf 1');
+  perform pg_temp.egal('un nom écrit autrement est encore porté',
+    (select s.etat || ' ' || (s.revoir_le::date - current_date)
+      from public.signalements_nom s where s.nom = 'LAGUNE'), 'a_regarder 30');
   if not exists (select 1 from public.noms_retires r where r.forme = 'mirtal') then
     raise exception 'ECHEC : la purge rend un nom retiré';
   end if;

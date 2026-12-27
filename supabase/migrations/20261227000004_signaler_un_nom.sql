@@ -248,7 +248,8 @@ begin
     else
       insert into public.signalements_nom (porteur, nom, forme, revoir_le)
       values (v_porteur, p_nom, v_forme, now() + make_interval(days => p_jours))
-      on conflict (porteur, nom) do update set forme = excluded.forme
+      on conflict (porteur, nom) do update
+        set forme = excluded.forme, revoir_le = excluded.revoir_le
       returning id into v_signalement;
       insert into public.signalements_nom_joueurs (signalement, joueur)
       values (v_signalement, p_joueur);
@@ -627,7 +628,7 @@ begin
 
   with lot as (
     select s.id, exists (
-      select 1 from public.noms n where n.joueur = s.porteur and n.nom = s.nom
+      select 1 from public.noms n where n.joueur = s.porteur and n.forme = s.forme
     ) as porte
     from public.signalements_nom s
     where s.revoir_le <= now()
