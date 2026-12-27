@@ -1,4 +1,5 @@
 import { CHEAT, FRIENDS, PLAYER_NAME, VISITORS } from "@o27/data";
+import { NAME_REPORTS } from "@o27/data/name-reports";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
@@ -79,6 +80,28 @@ describe("la page de confidentialité", () => {
     expect(en).toContain(`${String(visitorDays)} days`);
     expect(en).toContain("keep the name you had that day");
     for (const html of [fr, en]) expect(html).not.toMatch(/\{name[A-Za-z]*\}/);
+  });
+
+  it("dit combien de temps un nom signalé est gardé, et ce qui reste d'un nom retiré (ADR 0230)", () => {
+    const [fr, en] = (["fr", "en"] as const).map((lang) =>
+      renderToStaticMarkup(createElement(LegalPanel, { lang })),
+    );
+    const days = String(NAME_REPORTS.keepDays);
+    expect(fr).toContain(
+      `gardé tant qu’il porte ce nom, même écrit autrement, puis ${days} jours au plus`,
+    );
+    expect(fr).toContain(
+      `avec le compte qui portait ce nom, ${days} jours au plus après sa décision`,
+    );
+    expect(fr).toContain("il ne reste qu’une empreinte brouillée du nom");
+    expect(en).toContain(
+      `as long as they have that name, even spelled differently, then ${days} days at most`,
+    );
+    expect(en).toContain(
+      `with the account that had the name, for ${days} days at most after the decision`,
+    );
+    expect(en).toContain("only a scrambled mark of the name remains");
+    for (const html of [fr, en]) expect(html).not.toContain("{reportDays}");
   });
 
   it("dit quand part un compte qui n'a jamais joué, avec la durée de la purge (ADR 0214)", () => {
