@@ -14,13 +14,14 @@ import { forgetHiddenNames, hideName } from "../game/nameVeil";
 import { allied } from "../game/neighbours.fixture";
 import { PageFrame } from "../game/pageFrame";
 import { createPlayedLink } from "../game/playedLink";
+import { NameReports } from "../game/reportDesk";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { answersIn, mountLive } from "../game/liveHooks.fixture";
 import { EndFriendship } from "./EndFriendship";
 import { FriendAction } from "./FriendAction";
 import { propsOf, walk } from "./heldHooks.fixture";
-import { PlayerCard } from "./PlayerCard";
+import { PlayerCard, PlayerSpecies } from "./PlayerCard";
 import { PlayerSheet } from "./PlayerSheet";
 
 vi.mock("react", async (original) => {
@@ -197,6 +198,33 @@ describe("la fiche d'un joueur (ADR 0193)", () => {
       expect(seen(live)).toMatch(new RegExp(`<h2[^>]*>${species}<`));
       expect(seen(live)).not.toMatch(/Vilain|undefined/);
     }
+  });
+
+  it("la fiche d'un joueur au nom choisi propose de le signaler", () => {
+    const desk = { ask: () => Promise.reject(new Error("rien")), store: { nameReported: noop } };
+    const named = { ...card, name: "Vilain", species: "Lycocaris pelagica" };
+    const seen = (from: PlayerState): string =>
+      renderToStaticMarkup(
+        createElement(
+          NameReports.Provider,
+          { value: desk },
+          createElement(PlayerSheet, { state: from, lang: "fr", slot: 12, onClose: noop }),
+        ),
+      );
+    expect(seen(at(9, named))).toContain(">Signaler ce nom</button>");
+    expect(seen(at(9, card))).not.toContain("Signaler ce nom");
+  });
+
+  it("l'espèce qui passe en titre laisse sa ligne vide : rien ne monte sous le doigt", () => {
+    const line = (first: string | null) => {
+      const live = mountLive(PlayerSpecies, { species: first });
+      live.set({ species: null });
+      return renderToStaticMarkup(live.tree() as ReactElement);
+    };
+    expect(line("Lycocaris pelagica")).toBe(
+      '<p class="player-species" data-testid="player-species">\u00A0</p>',
+    );
+    expect(line(null)).toBe("");
   });
 
   it("un invité dont on n'a pas la vitrine : « Un rival », sans visage ni carte (ADR 0192)", () => {

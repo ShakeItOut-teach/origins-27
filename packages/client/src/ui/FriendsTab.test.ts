@@ -4,6 +4,7 @@ import { FRIENDS, elementTier, zoneNameKey } from "@o27/data";
 import type { FriendsRequest } from "@o27/data";
 import type { FriendRead } from "@o27/data/friends-page";
 import type * as React from "react";
+import { createElement } from "react";
 import type { ComponentProps, ReactElement, ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -14,6 +15,7 @@ import { answersIn, mountLive } from "../game/liveHooks.fixture";
 import { takeFreshFocus } from "../game/mapFocus";
 import { forgetHiddenNames, hideName } from "../game/nameVeil";
 import { allied } from "../game/neighbours.fixture";
+import { NameReports } from "../game/reportDesk";
 import { createStore } from "../game/store";
 import type { FriendTaking } from "../game/store";
 import { translate } from "../game/text";
@@ -574,6 +576,31 @@ describe("les vues de l'onglet", () => {
     crowd([]);
     expect(html(card.tree())).toContain(`>${NAMED.species}</h3>`);
     expect(html(card.tree())).not.toContain("Vilain");
+  });
+
+  it("la fiche d'un ami propose de signaler son nom, sauf pendant « Ne plus être amis »", async () => {
+    const { card } = await named();
+    const desk = { ask: () => Promise.reject(new Error("rien")), store: { nameReported: vi.fn() } };
+    const seen = () =>
+      html(createElement(NameReports.Provider, { value: desk }, card.tree() as ReactElement));
+    expect(seen()).toContain(">Signaler ce nom</button>");
+    propsOf(card.tree(), EndFriendship)?.onAsk?.(true);
+    expect(seen()).not.toContain("Signaler ce nom");
+  });
+
+  it("un nom qu'on cache change aussitôt dans la liste ouverte", async () => {
+    const list = [friend(7, true, { slot: 12, name: NAMED.name })];
+    const { props } = stage(page({ friends: list, counted: 1, paid: 1 }));
+    const { tab, inner } = open(props);
+    await answersIn();
+    const view = inner();
+    const all = walk(view.tree()).find(({ props: held }) => "onOpen" in (held as object));
+    (all?.props as { onOpen: () => void }).onOpen();
+    expect(html(view.tree())).toContain("Vilain");
+    hideName(NAMED);
+    view.set((tab.tree() as ReactElement<never>).props);
+    expect(html(view.tree())).toContain(NAMED.species);
+    expect(html(view.tree())).not.toContain("Vilain");
   });
 
   it("la question « Ne plus être amis » cache le signalement sans l'oublier", async () => {

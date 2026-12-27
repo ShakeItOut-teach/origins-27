@@ -217,6 +217,12 @@ describe("« Signaler ce nom », en bas de la fiche d'un joueur", () => {
     },
   );
 
+  it("tout le jeu reçoit le comptoir des signalements", () => {
+    const root = disk.readFileSync(new URL("../main.tsx", import.meta.url), "utf8");
+    const [, inside] = root.split("<NameReports.Provider value={reportDesk}>");
+    expect(inside?.split("</NameReports.Provider>")[0]).toContain("<SeasonGate");
+  });
+
   it("en anglais", async () => {
     const t = stage({ reported: "done", species: SPECIES }, NAMED, { lang: "en" });
     expect(t.html()).toContain(">Report this name</button>");
