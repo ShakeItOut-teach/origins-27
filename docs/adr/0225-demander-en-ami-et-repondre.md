@@ -5,8 +5,8 @@ Date : 2026-12-27 · État : proposée ; ce que le propriétaire a dit est cité
 `docs/specs/2026-12-24-amis-et-photo-de-profil-design.md`, parties 5.6, 7.1, 7.2, 7.4, 7.5, 7.7, 9.1, 9.4 et la ligne 9 de la partie 12.
 
 Change en partie l'ADR 0199 (point 1 : deux corps de plus à `/amis`, deux listes de plus dans la page, une sorte de nouvelle de plus), l'ADR 0209 (`transferer`
-et `reprendre_partie` effacent les demandes des deux comptes) et l'ADR 0215 (la boucle de verrous est partagée et prend d'abord les comptes ; « Ce qui
-reste », deuxième et troisième points).
+et `reprendre_partie` effacent les demandes des deux comptes et deux sortes de nouvelles en trop, et prennent d'abord les comptes liés par une demande)
+et l'ADR 0215 (la boucle de verrous est partagée et prend d'abord les comptes ; « Ce qui reste », deuxième et troisième points).
 
 Une migration et le serveur. Aucun écran, aucun format de partie changé, aucune règle du livre changée, aucune dépendance. Les boutons viennent dans la
 branche `amis-deja-la`.
@@ -40,12 +40,15 @@ La ligne 9 de la conception réunissait le serveur et les boutons. Elle est coup
 5. **La table `demandes_ami`** : `de`, `vers`, `saison`, `cree_le`, `close_le`. Accès refusé à tous ; seules cinq fonctions sont ouvertes au serveur. Une demande **vit** sept
    jours, close ou non. Acceptée, elle s'efface ; refusée, `close_le` est écrit et elle reste.
 6. **L'ordre des réponses de `demander_ami`** : personne ; déjà amis ; ma demande vit encore ; l'autre m'a demandé, donc amis ; j'ai trente amis ; l'autre est trop jeune ; j'ai
-   déjà dix demandes ; sinon la demande s'écrit. Deux conséquences voulues par la conception : la onzième demande passe si l'autre a déjà demandé, et demander à
+   déjà dix demandes ; sinon la demande s'écrit. **Une amitié toute neuve déjà finie garde sa place parmi les dix, sept jours durant**, des deux côtés. Sans cela, deux comptes
+   complices répéteraient « demander, accepter, finir » jusqu'à 21 600 fois par jour, plus que la purge n'efface, et chaque naissance attendrait la relecture de ces lignes. Une amitié
+   en cours ne compte pas, et finir une vieille amitié ne coûte rien. Deux conséquences voulues par la conception : la onzième demande passe si l'autre a déjà demandé, et demander à
    quelqu'un qui a trente amis rend `sent`.
 7. **Le refus ne se lit nulle part.** Qui a demandé reçoit exactement la même réponse avant et après un refus : `sent` s'il redemande, la même place dans sa liste. Une
    refusée compte dans ses dix.
 8. **Accepter et croiser passent par la même fonction**, `accepter_demande` : elle compte les amis des deux sous leurs verrous, écrit l'amitié et la nouvelle, efface les
-   demandes dans les deux sens. L'un des deux à trente : rien ne s'écrit.
+   demandes dans les deux sens. L'un des deux à trente : rien ne s'écrit. **Redevenir amis efface d'abord les nouvelles « fini » et « ami » entre les deux** : on ne lit pas
+   « … n'est plus votre ami. » au-dessus de quelqu'un qui est dans la liste, ni deux fois « … est votre ami. »
 9. **Des amis par accord n'ont pas d'invitation.** Ils ne touchent ni coffre, ni place parmi les dix, ni bonus, parce que `compter_amis` ne lit qu'`invitations`. Dans la page, leur ligne ne dit ni
    « compté » ni « pas encore compté ».
 
@@ -53,6 +56,8 @@ La ligne 9 de la conception réunissait le serveur et les boutons. Elle est coup
 
 10. **La page rend deux listes de plus** : `requests`, les demandes reçues (nom, portrait, teinte, place, et la zone si la carte est ouverte à qui regarde), la plus récente
     d'abord, cinquante au plus ; `sent`, les places à qui j'ai demandé, et rien d'autre. La fiche d'un joueur se règle avec ces deux listes et celle des amis.
+    Si la base ne rend pas les demandes, une ligne va au journal et les deux listes valent `null`, qui veut dire « on ne sait pas », jamais « aucune » ; le lien, les amis et les coffres
+    s'affichent quand même (même choix que l'ADR 0205).
 11. **`/etat` rend `friendRequests`**, le nombre de demandes reçues, absent s'il n'y en a pas, `null` si la base n'a pas répondu, comme `friendChests`. Sans lui, le point jaune de « Ma
     partie » (5.6, point 2) ne pourrait pas s'allumer avant d'ouvrir l'onglet.
 12. **La nouvelle « … est votre ami »** (`ami`) va à celui dont la demande est acceptée, même par une demande croisée. L'autre l'a lu sur le bouton. La page Amis d'aujourd'hui la montre déjà :
@@ -62,8 +67,12 @@ La ligne 9 de la conception réunissait le serveur et les boutons. Elle est coup
 
 13. **Changer de compte efface les demandes des deux comptes**, reçues et envoyées (9.1). `transferer` et `reprendre_partie` gardent leur signature et appellent `porter_sans_demandes`, qui appelle
     `porter_la_partie` telle quelle : ses 240 lignes ne sont pas recopiées.
-14. **Supprimer son compte** les efface avec lui. **À la fin de la saison**, plus aucune fonction ne les lit, puisque chacune demande la saison en cours ; la purge les efface à sept
-    jours. **La purge** passe après celle des nouvelles, par lots. À une remise à zéro, la table est dans la liste gardée, comme les autres tables d'amis.
+    - **Avant elle**, une seule instruction prend, par identifiant croissant, les comptes que l'ADR 0209 nomme **et ceux de qui a une demande avec l'un des deux**. Sans cela, un
+      joueur lié par une demande dans chaque sens, qui supprime son compte à cet instant, pouvait bloquer la reprise : PostgreSQL annulait l'une ou l'autre.
+    - **Après elle**, si la partie est passée, deux sortes de nouvelles s'effacent en plus. Un ami commun par accord ne se lit qu'une fois : la plus ancienne « … est votre ami. » reste,
+      pour ne pas rallumer une nouvelle déjà lue. Et une fin d'amitié du compte part si le visiteur lui rend cet ami.
+14. **Supprimer son compte** les efface avec lui. **À la fin de la saison**, elles ne se montrent plus et ne s'acceptent plus ; elles comptent encore dans les dix jusqu'à leurs
+    sept jours, puis la purge les efface. **La purge** passe après celle des nouvelles, par lots. À une remise à zéro, la table est dans la liste gardée, comme les autres tables d'amis.
 
 ### Les verrous (B-29)
 
@@ -88,6 +97,8 @@ La ligne 9 de la conception réunissait le serveur et les boutons. Elle est coup
 - La page montre cinquante demandes reçues au plus. Au-delà, les plus anciennes attendent qu'on réponde aux autres.
 - Changer de compte rend ses dix demandes à qui en avait envoyé. C'est rare, une seule fois par partie, et l'inverse garderait des demandes d'un compte que plus personne n'ouvre.
 - La borne de dix compte sur sept jours glissants, même à cheval sur deux saisons.
+- Une amitié toute neuve déjà finie garde sa place parmi les dix, sept jours durant, même si c'est l'autre qui a demandé ou qui a fini. La question à lui poser : « Un joueur qui se fait
+  dix nouveaux amis et les retire tous dans la même semaine devra attendre quelques jours avant de demander quelqu'un d'autre en ami : ça vous va ? »
 
 ## Mesures (C-17)
 
@@ -98,9 +109,10 @@ par différence. C'est une approximation : une demande refusée puis croisée co
 
 - `supabase/tests/acces.sql` : toute la partie 5.6, les droits de la table et des fonctions, les index, la purge, le changement et la suppression de compte. Une vérification de plus : toute
   table de `public` a la protection ligne à ligne.
-- `supabase/tests/deux-sessions.cjs`, onze essais : la même demande dans deux onglets ; deux demandes croisées ; deux acceptations pour la dernière place ; accepter et
-  refuser ensemble ; une naissance et une acceptation pour la dernière place, dans les deux ordres ; un changement de compte et une suppression, de chaque côté ; la saison
-  prise avant le verrou d'amis.
+- `supabase/tests/deux-sessions.cjs`, treize essais : la même demande dans deux onglets ; deux demandes croisées ; deux acceptations pour la dernière place ; accepter et
+  refuser ensemble ; une naissance et une acceptation pour la dernière place, dans les deux ordres ; un changement de compte et une suppression, de chaque côté ; un joueur
+  lié par une demande qui supprime son compte pendant un changement de compte ; qui invite supprime le sien pendant une naissance par son lien (point 17) ; la saison prise avant le
+  verrou d'amis.
 - `packages/server/src/friendRequests.test.ts`, `packages/data/src/friends.test.ts`, `friends-page.test.ts`, `scripts/try-function.cjs`.
 
 **Où le SQL a tourné.** Sur le poste qui l'a écrit, toutes les migrations, `acces.sql` et `remise-a-zero.sql` ont été joués dans PGlite 0.6.3, un PostgreSQL 19 en WebAssembly : verts. Il n'a qu'une
@@ -111,6 +123,10 @@ session, et la base en ligne est en version 17. **Les essais à deux sessions n'
 aucun bouton n'existe encore.
 
 **Coût** (B-12) : un appel de plus par visite dès le palier 4, en même temps que les autres ; un de plus à l'ouverture de la page. Les deux lisent par un index.
+
+**Écart réparé (C-13).** Le commit `fb99365a` mêlait aux demandes un rangement sans effet : ce qu'on lit d'un ami, sorti de `friendsPage.ts` vers `friendFace.ts`. Ce rangement entre d'abord, seul,
+par sa propre branche `fiche-d-ami-rangee` (commit `93a7ce55`), fusionnée ensuite dans celle-ci. L'historique n'est pas réécrit : le commit `fb99365a` y reste, mais le rangement n'arrive
+plus avec les demandes.
 
 **Poids** : 358,6 Ko de code au premier chargement, pour 375 (358,5 avant).
 
@@ -124,4 +140,6 @@ aucun bouton n'existe encore.
 
 - **`amis-deja-la`** : les boutons sur la fiche, les demandes dans l'onglet, le point jaune, le lien ouvert par qui joue déjà, et dans « Règles et confidentialité », les
   demandes gardées sept jours.
+- **Une demande écrite pendant un changement de compte**, entre la lecture de la liste des comptes et le verrou d'amis : son compte n'est pas pris d'avance. S'il était supprimé à cet
+  instant, PostgreSQL arrêterait l'un des deux, sans rien laisser à moitié. Même limite que l'ADR 0209 pour un ami arrivé par le lien.
 - **Deux joueurs dont les verrous ont la même empreinte** : limite connue de l'ADR 0215, inchangée.

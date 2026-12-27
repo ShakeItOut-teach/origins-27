@@ -407,7 +407,8 @@ Amis montre la liste et les demandes reçues ; toucher une ligne ouvre la fiche.
 5. **Une demande vit sept jours**, puis s'efface. On ne redemande pas au même joueur avant. Acceptée, elle s'efface tout de
    suite ; refusée, elle reste, close, jusqu'à ses sept jours.
 6. **Dix demandes au plus en sept jours** par joueur, refusées comprises : une place qui se libérerait trahirait le refus.
-   Une demande acceptée ne compte plus.
+   Une demande acceptée ne compte plus. Mais une amitié toute neuve déjà finie garde sa place parmi les dix, sept jours durant, pour
+   les deux : sinon deux complices la referaient sans fin (ADR 0225, **choix de Claude, à confirmer**).
 7. **Les deux se demandent l'un l'autre** : ils sont amis, sans attendre. Une demande refusée depuis moins de sept jours vaut
    encore : si celui qui a refusé demande à son tour, ils sont amis tout de suite.
 8. **Trente amis** : à trente, _Demander en ami_ dit _Vous avez trente amis._ On peut demander à un joueur qui en a
@@ -483,7 +484,7 @@ Cinq, pour les amis seulement : la photo n'en a plus besoin (7.6). Toutes : RLS 
 | `invitations`   | `invite` (clé), `inviteur`, `saison`, `naissance` (`ocean`, `invite`, `plein` ou `ailleurs`), `cree_le`, `compte_le`  | un compte n'est invité qu'une fois ; 300 en attente au plus par inviteur, ou environ 600 après la réunion de deux comptes, jusqu'à la naissance suivante (ADR 0209) ; la 301e est toujours inscrite (7.3) ; index `(inviteur, cree_le, invite)` pour celles en attente (ADR 0205) |
 | `amities`       | `numero`, `petit`, `grand` (`petit < grand`), `cree_le`, `finie_le`, `petit_vu_le`, `grand_vu_le`                     | un seul lien en cours par paire ; 30 par joueur ; index sur `grand`                                                                                                                                                                                                               |
 | `nouvelles_ami` | `id`, `joueur`, `sorte`, `autre`, `cree_le`, `vue_le`                                                                 | effacées après 30 jours, par lots (B-13)                                                                                                                                                                                                                                          |
-| `demandes_ami`  | `de`, `vers`, `saison` (clé), `cree_le`, `close_le`                                                                   | dix par joueur en sept jours, refusées comprises ; une par paire et par sens ; `close_le` veut dire « refusée » : une demande acceptée est effacée ; effacées après 7 jours, par lots (B-13)                                                                                      |
+| `demandes_ami`  | `de`, `vers`, `saison` (clé), `cree_le`, `close_le`                                                                   | dix par joueur en sept jours, refusées comprises ; une par paire et par sens ; `close_le` veut dire « refusée » : une demande acceptée est effacée ; une amitié créée depuis moins de sept jours et déjà finie compte parmi les dix ; effacées après 7 jours, par lots (B-13)     |
 
 - **Le code** : six signes parmi 31 (sans 0, O, 1, I, L), tirés par `crypto` côté serveur. Il ne vient ni du
   nom, ni du compte, ni de l'heure : il ne dit rien du joueur (C-09). Le « nom + code » de l'ADR 0028 n'est
@@ -618,7 +619,7 @@ repartent quand la saison en cours avance, jamais quand elle recule.
 6. les autres tables d'amis.
 
 Supprimer un compte verrouille le compte, puis ses lignes. `finir_ami` suit cet ordre (ADR 0199), et `transferer` aussi, qui prend
-d'abord les deux comptes et ceux des amis du visiteur (ADR 0209) ; `demander_ami` et `repondre_ami` aussi (ADR 0225). Sans cela, la fonction et la suppression pourraient s'attendre l'une l'autre.
+d'abord les deux comptes, ceux des amis du visiteur et de qui l'a invité (ADR 0209), et ceux de qui a une demande avec l'un des deux (ADR 0225) ; `demander_ami` et `repondre_ami` aussi (ADR 0225). Sans cela, la fonction et la suppression pourraient s'attendre l'une l'autre.
 
 `prendre_place_ami`, `demander_ami`, `repondre_ami` et la part d'amis de `transferer` prennent le verrou d'amis des deux
 joueurs **avant de compter** amis ou demandes ; les trois premières par la même fonction, `verrouiller_amis`. `demander_ami` prend la saison d'abord, parce que sa ligne la cite. `compter_amis` n'en prend pas : le compte de qui invite et sa ligne de `codes_ami`
@@ -766,13 +767,13 @@ Même Wi-Fi : jamais un refus. Le nombre d'amis comptés venus de la même adres
     `vu_le` s'échangent avec eux (ADR 0211) ; Q garde
     ses amis et reçoit ceux de P, 30 au plus : l'amitié en trop est finie, et l'ami le lit (**choix de Claude, à confirmer**) ;
   - les nouvelles de P, et celles qui parlent de lui, passent à Q ; entre P et Q, elles s'effacent, comme une fin d'amitié avec un ami de Q
-    et une arrivée ou un « a compté » annoncés deux fois ;
+    et une arrivée, un « a compté » ou un « est votre ami » annoncés deux fois ;
   - ses marques d'adresse passent à Q avec leur jour ; son avertissement de triche aussi, et celui de l'ami pillé, sauf si Q a déjà le
     même cette saison.
 - Le portrait suit la partie ; le titre d'APEX se relit si elle n'en a pas (7.6).
 - Sans courriel donné, une réinstallation perd tout, comme la partie aujourd'hui : l'onglet Amis le dit, avec le
   chemin vers Réglages.
-- Les demandes s'effacent après sept jours, avec la saison, et ne suivent pas une partie retrouvée par courriel : celles des deux comptes s'effacent. **Construit (ADR 0225).**
+- Les demandes s'effacent après sept jours. À la fin de la saison, elles ne se montrent plus et ne s'acceptent plus, mais comptent encore dans les dix jusqu'à leurs sept jours. Elles ne suivent pas une partie retrouvée par courriel : celles des deux comptes s'effacent. **Construit (ADR 0225).**
 - Supprimer son compte efface tout ; il disparaît de la liste des autres, sans nom gardé (C-09). La page des
   règles et de la confidentialité dit ce que le lien garde.
 

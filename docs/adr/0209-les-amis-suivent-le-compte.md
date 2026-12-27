@@ -11,7 +11,9 @@ sortes d'avertissement. Un ami commun garde la ligne de Q, avec l'heure de Q.
 
 Mise à jour du 26/12/2026, plus tard : l'ADR 0216 redéfinit `porter_la_partie` pour qu'une personne déjà comptée ne compte plus (points 5 et 8).
 
-Changée en partie par l'ADR 0225 (27/12/2026) : `transferer` et `reprendre_partie` effacent aussi les demandes d'ami des deux comptes.
+Changée en partie par l'ADR 0225 (27/12/2026) : `transferer` et `reprendre_partie` effacent aussi les demandes d'ami des deux comptes, et
+prennent d'abord les comptes de qui a une demande avec l'un des deux. Deux sortes de nouvelles s'effacent en plus (point 8) : le double de « … est votre ami. » pour un ami commun, et
+une fin d'amitié entre Q et quelqu'un que P lui rend.
 
 Changée en partie par l'ADR 0215 (26/12/2026) : `prendre_place_ami` relit à qui est le code après avoir obtenu le verrou d'amis, donc un ami né pendant le
 transfert suit le compte lui aussi (« Ce qui reste », deuxième point).
