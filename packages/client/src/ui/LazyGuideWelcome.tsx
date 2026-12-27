@@ -22,11 +22,7 @@ export function GuideWelcome(props: ComponentProps<typeof GuideWelcomeSheet>) {
         gap.kind === "waiting" ? (
           <span hidden data-sheet-wait="" />
         ) : (
-          <Missed
-            onMissed={() => {
-              props.answer("closed");
-            }}
-          />
+          <Missed onMissed={props.answer} />
         )
       }
     />

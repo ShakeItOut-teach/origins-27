@@ -60,20 +60,19 @@ describe("à qui la fenêtre se montre (ADR 0235)", () => {
   });
 
   it("plus jamais à qui a déjà répondu", () => {
-    for (const answer of ["followed", "declined", "closed"] as const)
-      expect(greetsAtBirth(answer, nobody)).toBe(false);
+    expect(greetsAtBirth("answered", nobody)).toBe(false);
   });
 
   it("ni à qui revient pour une saison nouvelle : tutos faits, refusés ou déjà vus", () => {
     expect(greetsAtBirth(null, { ...nobody, done: ids("Harvest") })).toBe(false);
     expect(greetsAtBirth(null, { ...nobody, skipped: ids("Harvest") })).toBe(false);
     expect(greetsAtBirth(null, { ...nobody, known: ids("Harvest") })).toBe(false);
+    expect(greetsAtBirth(null, { ...nobody, refused: true })).toBe(false);
   });
 
   it("elle attend une réponse jusqu'au premier coffre ouvert, et ne surgit jamais dans une partie en cours", () => {
     expect(stillDue("due", born)).toBe(true);
     expect(stillDue("due", opened)).toBe(false);
-    for (const saved of [null, "followed", "declined", "closed"] as const)
-      expect(stillDue(saved, born)).toBe(false);
+    for (const saved of [null, "answered"] as const) expect(stillDue(saved, born)).toBe(false);
   });
 });

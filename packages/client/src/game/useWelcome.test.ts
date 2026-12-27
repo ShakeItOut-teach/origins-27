@@ -55,19 +55,17 @@ describe("la fenêtre d'accueil du guide (ADR 0235)", () => {
     expect(visit().view().due).toBe(true);
   });
 
-  it("une réponse, quelle qu'elle soit, la ferme pour de bon", () => {
-    for (const answer of ["followed", "declined", "closed"] as const) {
-      const data = device();
-      const { view } = visit();
-      view().born();
-      view().answer(answer);
-      expect(view().due).toBe(false);
-      expect(data.get(WELCOME_KEY)).toBe(JSON.stringify(answer));
-      const again = visit();
-      expect(again.view().due).toBe(false);
-      again.view().born();
-      expect(again.view().due).toBe(false);
-    }
+  it("une réponse la ferme pour de bon", () => {
+    const data = device();
+    const { view } = visit();
+    view().born();
+    view().answer();
+    expect(view().due).toBe(false);
+    expect(data.get(WELCOME_KEY)).toBe('"answered"');
+    const again = visit();
+    expect(again.view().due).toBe(false);
+    again.view().born();
+    expect(again.view().due).toBe(false);
   });
 
   it("le premier coffre ouvert la ferme : elle n'annonce plus rien", () => {
@@ -76,6 +74,22 @@ describe("la fenêtre d'accueil du guide (ADR 0235)", () => {
     view().born();
     set(opened);
     expect(view().due).toBe(false);
+  });
+
+  it("un coffre ouvert avant la réponse clôt l'accueil : il ne revient pas à la saison suivante", () => {
+    const data = device({ [TUTORIALS_KEY]: JSON.stringify({ done: ["Harvest"], skipped: [] }) });
+    data.set(WELCOME_KEY, '"due"');
+    const { view, set } = visit();
+    expect(view().due).toBe(true);
+    set(opened);
+    expect(view().due).toBe(false);
+    expect(data.get(WELCOME_KEY)).toBe('"answered"');
+    set(born);
+    view().born();
+    expect(view().due).toBe(false);
+    data.set(WELCOME_KEY, '"due"');
+    visit(opened);
+    expect(visit().view().due).toBe(false);
   });
 
   it("un appareil qui bloque son stockage : la naissance se fait quand même, sans la fenêtre (F-19)", () => {

@@ -1,20 +1,26 @@
 import type { PlayerState } from "@o27/core";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { deviceShelf } from "./shelf";
 import { readTutorialMemory } from "./tutorial";
+import { arrivalChestOpened } from "./tutorialGoals";
 import { greetsAtBirth, readWelcome, saveWelcome, stillDue } from "./welcome";
-import type { WelcomeAnswer } from "./welcome";
 
 export interface WelcomeView {
   readonly due: boolean;
   readonly born: () => void;
-  readonly answer: (answer: WelcomeAnswer) => void;
+  readonly answer: () => void;
 }
 
 export function useWelcome(state: PlayerState): WelcomeView {
   const [due, setDue] = useState(() => stillDue(readWelcome(deviceShelf()), state));
+  const opened = arrivalChestOpened(state);
+  useEffect(() => {
+    if (!opened || readWelcome(deviceShelf()) !== "due") return;
+    saveWelcome(deviceShelf(), "answered");
+    setDue(false);
+  }, [opened]);
   return {
-    due: due && stillDue("due", state),
+    due: due && !opened,
     born: () => {
       const shelf = deviceShelf();
       if (shelf === null) return;
@@ -22,8 +28,8 @@ export function useWelcome(state: PlayerState): WelcomeView {
       saveWelcome(shelf, "due");
       setDue(true);
     },
-    answer: (answer) => {
-      saveWelcome(deviceShelf(), answer);
+    answer: () => {
+      saveWelcome(deviceShelf(), "answered");
       setDue(false);
     },
   };

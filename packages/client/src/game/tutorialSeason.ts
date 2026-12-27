@@ -1,7 +1,6 @@
 import { applyOrder } from "@o27/core";
 import type { PlayerState } from "@o27/core";
-import { TUTORIAL_IDS } from "@o27/data";
-import type { Gesture, TutorialId } from "@o27/data";
+import type { TutorialId } from "@o27/data";
 import { isCardless } from "./tutorial";
 import type { TutorialMemory } from "./tutorial";
 import { still } from "./tutorialRun";
@@ -24,6 +23,7 @@ export function turnSeason(memory: TutorialMemory, season: number): TutorialMemo
     season,
     known: new Set([...(memory.known ?? none), ...memory.done]),
     owed: new Set(),
+    ...(memory.refused === true ? { refused: true } : {}),
   };
 }
 
@@ -33,23 +33,19 @@ export function canSkipAll(session: TutorialSession): boolean {
   return running !== null && !running.replay && (session.memory.known ?? none).has(running.id);
 }
 
-function stopAll(
-  session: TutorialSession,
-  now: number,
-  memory: TutorialMemory,
-  gesture: Gesture,
-): Move {
+export function refuseAll(session: TutorialSession, now: number): Move {
   return {
-    session: { ...session, memory, running: null, since: now, quietAt: now, know: null },
-    gestures: [gesture],
+    session: {
+      ...session,
+      memory: { ...session.memory, refused: true },
+      running: null,
+      since: now,
+      quietAt: now,
+      know: null,
+    },
+    gestures: ["welcomeNo"],
     save: true,
   };
-}
-
-export function refuseAll(session: TutorialSession, now: number): Move {
-  const { memory } = session;
-  const skipped = new Set(TUTORIAL_IDS.filter((id) => !memory.done.has(id)));
-  return stopAll(session, now, { ...memory, skipped, known: none }, "welcomeNo");
 }
 
 /**
@@ -62,13 +58,23 @@ export function skipAll(session: TutorialSession, now: number): Move {
     (id) => !memory.done.has(id) && !memory.skipped.has(id),
   );
   if (take.length === 0) return still(session);
-  const passed = {
-    ...memory,
-    done: new Set([...memory.done, ...take]),
-    known: none,
-    owed: new Set([...(memory.owed ?? none), ...take]),
+  return {
+    session: {
+      ...session,
+      memory: {
+        ...memory,
+        done: new Set([...memory.done, ...take]),
+        known: new Set(),
+        owed: new Set([...(memory.owed ?? none), ...take]),
+      },
+      running: null,
+      since: now,
+      quietAt: now,
+      know: null,
+    },
+    gestures: ["tutoSkipAll"],
+    save: true,
   };
-  return stopAll(session, now, passed, "tutoSkipAll");
 }
 
 /**

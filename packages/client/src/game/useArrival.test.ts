@@ -130,7 +130,7 @@ describe("la fenêtre d'accueil du guide après la naissance (ADR 0235)", () => 
     expect(seen()).toEqual([true, false, true]);
     view().screen.onBorn(view().screen.suggested);
     expect(seen()).toEqual([false, true, true]);
-    view().welcome.answer("followed");
+    view().welcome.answer();
     expect(seen()).toEqual([false, false, false]);
     live.unmount();
   });

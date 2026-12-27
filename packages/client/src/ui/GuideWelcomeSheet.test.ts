@@ -9,7 +9,6 @@ import type { Part } from "../game/lazyPart";
 import { mountLive } from "../game/liveHooks.fixture";
 import type { GameStore } from "../game/store";
 import type { Lang } from "../game/text";
-import type { WelcomeAnswer } from "../game/welcome";
 import type { DialogClose } from "./Dialog";
 import { GuideWelcomeSheet } from "./GuideWelcomeSheet";
 import { FriendLink } from "./LazyFriendLink";
@@ -67,7 +66,7 @@ function opened() {
   countGesturesOn(shelf);
   const live = mountLive(GuideWelcomeSheet, {
     lang: "fr",
-    answer: (answer: WelcomeAnswer) => did.push(answer),
+    answer: () => did.push("répondu"),
     refuse: () => did.push("guide coupé"),
   });
   const frame = live.tree() as Frame;
@@ -112,20 +111,20 @@ describe("la fenêtre d'accueil du guide (ADR 0235)", () => {
   it("« Je te suis » : le guide reste, et le compteur le sait", () => {
     const { did, press, counted } = opened();
     press("guide-welcome-follow");
-    expect(did).toEqual(["followed"]);
+    expect(did).toEqual(["répondu"]);
     expect(counted()).toEqual({ welcomeSeen: 1, welcomeFollow: 1 });
   });
 
   it("« Non merci » : le guide se coupe avant que la fenêtre se ferme", () => {
     const { did, press } = opened();
     press("guide-welcome-no");
-    expect(did).toEqual(["guide coupé", "declined"]);
+    expect(did).toEqual(["guide coupé", "répondu"]);
   });
 
   it("Échap ferme sans refuser : le guide commence", () => {
     const { did, frame, counted } = opened();
     frame.props.close.onClose();
-    expect(did).toEqual(["closed"]);
+    expect(did).toEqual(["répondu"]);
     expect(counted()).toEqual({ welcomeSeen: 1 });
   });
 
@@ -146,9 +145,9 @@ describe("la fenêtre d'accueil du guide (ADR 0235)", () => {
 
 describe("la fenêtre chargée à la demande (F-05, F-15)", () => {
   const lazy = (part: Part<ComponentType<SheetProps>>) => {
-    const did: WelcomeAnswer[] = [];
+    const did: string[] = [];
     vi.stubGlobal("window", { addEventListener: nothing, removeEventListener: nothing });
-    const props: SheetProps = { lang: "fr", answer: (answer) => did.push(answer), refuse: nothing };
+    const props: SheetProps = { lang: "fr", answer: () => did.push("répondu"), refuse: nothing };
     const asked = GuideWelcome(props) as ReactElement<Asked, FunctionComponent<Asked>>;
     const shown = mountLive(asked.type, { ...asked.props, part }).tree();
     return { did, shown };
@@ -168,7 +167,7 @@ describe("la fenêtre chargée à la demande (F-05, F-15)", () => {
     const { did, shown } = lazy(part("failed"));
     const missed = shown as ReactElement<object, FunctionComponent<object>>;
     expect(mountLive(missed.type, missed.props).tree()).toBeNull();
-    expect(did).toEqual(["closed"]);
+    expect(did).toEqual(["répondu"]);
   });
 });
 

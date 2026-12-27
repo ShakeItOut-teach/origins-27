@@ -2,13 +2,12 @@ import { useEffect, useRef } from "react";
 import { noteGesture } from "../game/gestures";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
-import type { WelcomeAnswer } from "../game/welcome";
 import { Dialog } from "./Dialog";
 import "./GuideWelcomeSheet.css";
 
 export function GuideWelcomeSheet(props: {
   readonly lang: Lang;
-  readonly answer: (answer: WelcomeAnswer) => void;
+  readonly answer: () => void;
   readonly refuse: () => void;
 }) {
   const { lang, answer, refuse } = props;
@@ -24,9 +23,7 @@ export function GuideWelcomeSheet(props: {
       initialFocus={follow}
       close={{
         label: translate(lang, "action.close"),
-        onClose: () => {
-          answer("closed");
-        },
+        onClose: answer,
       }}
       described
     >
@@ -46,7 +43,7 @@ export function GuideWelcomeSheet(props: {
               data-testid="guide-welcome-no"
               onClick={() => {
                 refuse();
-                answer("declined");
+                answer();
               }}
             >
               {translate(lang, "welcome.no")}
@@ -58,7 +55,7 @@ export function GuideWelcomeSheet(props: {
               data-testid="guide-welcome-follow"
               onClick={() => {
                 noteGesture("welcomeFollow");
-                answer("followed");
+                answer();
               }}
             >
               {translate(lang, "welcome.follow")}
