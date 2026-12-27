@@ -16,9 +16,10 @@ export function useWelcome(state: PlayerState): WelcomeView {
   return {
     due: due && stillDue("due", state),
     born: () => {
-      const memory = readTutorialMemory(window.localStorage, state.tier);
-      if (!greetsAtBirth(readWelcome(deviceShelf()), memory)) return;
-      saveWelcome(deviceShelf(), "due");
+      const shelf = deviceShelf();
+      if (shelf === null) return;
+      if (!greetsAtBirth(readWelcome(shelf), readTutorialMemory(shelf, state.tier))) return;
+      saveWelcome(shelf, "due");
       setDue(true);
     },
     answer: (answer) => {

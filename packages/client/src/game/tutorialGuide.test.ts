@@ -3,7 +3,7 @@ import { MOVING_MAX } from "./livingTroops";
 import { MAX_SWIMS, SWIM_PARTS, addSwim, endSwim, guideSpot, tutoMoving } from "./tutorialGuide";
 import type { Swim } from "./tutorialGuide";
 
-const swim = (id: number, element: string): Swim<string> => ({ id, element, ink: "", x: 0, y: 0 });
+const swim = (id: number, element: string): Swim<string> => ({ id, element, turn: "", x: 0, y: 0 });
 
 describe("le guide du tuto qui file (ADR 0137)", () => {
   it("part de sa place exacte : le coin intérieur de l'élément plus la place que lui donne sa feuille", () => {
@@ -24,7 +24,7 @@ describe("le guide du tuto qui file (ADR 0137)", () => {
   });
 
   it("le tuto, cadre compris, ne fait pas bouger plus que le budget du téléphone (G-54)", () => {
-    expect(tutoMoving(MAX_SWIMS)).toBe(1 + MAX_SWIMS * SWIM_PARTS);
+    expect(tutoMoving(MAX_SWIMS)).toBe(2 + MAX_SWIMS * SWIM_PARTS);
     expect(tutoMoving(MAX_SWIMS)).toBeLessThanOrEqual(MOVING_MAX);
   });
 

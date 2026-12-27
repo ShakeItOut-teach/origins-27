@@ -289,10 +289,14 @@ describe("le lien d'un ami, chargé à la demande", () => {
   });
 
   it("dans le jeu, le bilan, l'ami pillard et la fenêtre des gènes passent avant lui", () => {
-    const shown = (pending: boolean, announcing: boolean) =>
+    const shown = (pending: boolean, announcing: boolean, busy = false) =>
       QueuedWindows({
         ...{ news: { pending }, announcing, state, store },
-        ...{ lang: "fr", onGo: () => undefined },
+        ...{ lang: "fr", onGo: () => undefined, tutorial: { refuseAll: () => undefined } },
+        arrival: {
+          ...{ covered: false, busy },
+          welcome: { due: false, born: () => undefined, answer: () => undefined },
+        },
       });
     for (const [pending, announcing, isHeld] of [
       [false, false, false],
@@ -302,5 +306,6 @@ describe("le lien d'un ami, chargé à la demande", () => {
       expect(propsOf(shown(pending, announcing), FriendLink)?.isHeld).toBe(isHeld);
       expect(propsOf(shown(pending, announcing), GenesOpen) !== null).toBe(announcing);
     }
+    expect(propsOf(shown(false, false, true), FriendLink)?.isHeld).toBe(true);
   });
 });

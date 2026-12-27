@@ -21,6 +21,7 @@ const tutorial: TutorialView = {
   ring: null,
   skip: () => undefined,
   skipAll: null,
+  refuseAll: () => undefined,
   gotIt: () => undefined,
   start: () => undefined,
   helpOpened: () => undefined,

@@ -140,6 +140,30 @@ describe("une fenêtre à la fois : les tutos et le petit menu du noyau (G-18)",
     live.unmount();
   });
 
+  it("« Non merci » : plus aucun tuto, même relancé, et la partie garde ses coffres (ADR 0235)", () => {
+    screen({ open: false });
+    const send = vi.fn(input.store.send);
+    const props = { ...input, store: { ...input.store, send } };
+    const live = mountLive(useTutorial, props);
+    const view = () => live.tree() as TutorialView;
+    expect(view().session.running?.id).toBe("Heroes");
+    view().refuseAll();
+    const later = { ...input.state, tier: 12, now: 600_000 };
+    live.set({ ...props, state: later });
+    expect(view().session.running).toBeNull();
+    expect(view().session.know).toBeNull();
+    expect(view().band).toBeNull();
+    expect(view().ring).toBeNull();
+    expect(send).not.toHaveBeenCalled();
+    expect(later.heroes.arrival).toBeGreaterThan(0);
+    live.unmount();
+    const again = mountLive(useTutorial, { ...props, state: later });
+    expect((again.tree() as TutorialView).session.running).toBeNull();
+    (again.tree() as TutorialView).start("Harvest");
+    expect((again.tree() as TutorialView).session.running?.id).toBe("Harvest");
+    again.unmount();
+  });
+
   const levels = { nursery: 4, reticulum: 4, symbiosome: 4, ribosome: 4 };
 
   function begins(organelles: Partial<PlayerState["organelles"]>, proteins = 50) {
@@ -328,6 +352,7 @@ describe("la couche des tutos", () => {
     ring: null,
     skip: () => undefined,
     skipAll: null,
+    refuseAll: () => undefined,
     gotIt: () => undefined,
     start: () => undefined,
     helpOpened: () => undefined,
