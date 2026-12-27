@@ -1,5 +1,3 @@
-@import "./TutorialGuideShape.css";
-
 [data-tuto-ring][data-tuto-ring]::before,
 [data-tuto-ring][data-tuto-ring]::after {
   content: "";

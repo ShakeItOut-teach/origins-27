@@ -1,16 +1,26 @@
 import { useEffect, useRef } from "react";
 import { noteGesture } from "../game/gestures";
+import { useAnnounce } from "../game/screenBusy";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
+import { useSettled } from "../game/useSettled";
 import { Dialog } from "./Dialog";
+import "./TutorialGuideShape.css";
 import "./GuideWelcomeSheet.css";
 
-export function GuideWelcomeSheet(props: {
+interface Props {
   readonly lang: Lang;
   readonly answer: () => void;
   readonly refuse: () => void;
-}) {
-  const { lang, answer, refuse } = props;
+}
+
+export function GuideWelcomeSheet(props: Props) {
+  const [phase] = useAnnounce("due");
+  return phase === "shown" ? <Welcome {...props} /> : null;
+}
+
+function Welcome({ lang, answer, refuse }: Props) {
+  const ready = useSettled("guide-welcome");
   const follow = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     noteGesture("welcomeSeen");
@@ -23,7 +33,9 @@ export function GuideWelcomeSheet(props: {
       initialFocus={follow}
       close={{
         label: translate(lang, "action.close"),
-        onClose: answer,
+        onClose: () => {
+          if (ready()) answer();
+        },
       }}
       described
     >
@@ -42,6 +54,7 @@ export function GuideWelcomeSheet(props: {
               className="button button-quiet"
               data-testid="guide-welcome-no"
               onClick={() => {
+                if (!ready()) return;
                 refuse();
                 answer();
               }}
@@ -54,6 +67,7 @@ export function GuideWelcomeSheet(props: {
               className="button"
               data-testid="guide-welcome-follow"
               onClick={() => {
+                if (!ready()) return;
                 noteGesture("welcomeFollow");
                 answer();
               }}

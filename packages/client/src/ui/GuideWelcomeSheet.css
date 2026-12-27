@@ -1,11 +1,11 @@
-@import "./TutorialGuideShape.css";
-
 .guide-welcome-veil .dialog-backdrop {
   pointer-events: none;
 }
 
 .guide-welcome {
   grid-template-columns: minmax(0, 1fr);
+  max-height: calc(100dvh - 2 * var(--space-4));
+  overflow-y: auto;
   padding: var(--space-5) var(--space-4) var(--space-4);
 }
 

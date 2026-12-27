@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import type { Swim } from "../game/tutorialGuide";
+import "./TutorialGuideShape.css";
 import "./TutorialGuideArt.css";
 
 type SwimStyle = CSSProperties & Readonly<Partial<Record<"--tuto-guide-turn", string>>>;

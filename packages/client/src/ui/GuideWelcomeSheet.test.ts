@@ -1,14 +1,16 @@
 import { createPlayer } from "@o27/core";
 import type * as React from "react";
-import { createElement } from "react";
 import type { ComponentProps, ComponentType, FunctionComponent, ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { countGesturesOn, pendingGestures } from "../game/gestures";
 import type { Part } from "../game/lazyPart";
 import { mountLive } from "../game/liveHooks.fixture";
 import type { GameStore } from "../game/store";
 import type { Lang } from "../game/text";
+import { declared } from "../game/sheetRules";
+import { readTokens } from "../game/tokenSheet.fixture";
+import { Dialog } from "./Dialog";
 import type { DialogClose } from "./Dialog";
 import { GuideWelcomeSheet } from "./GuideWelcomeSheet";
 import { FriendLink } from "./LazyFriendLink";
@@ -21,6 +23,8 @@ vi.mock("react", async (original) => {
   const real = await original<typeof React>();
   return { ...real, ...(await import("../game/liveHooks.fixture")).liveHooks({ ...real }) };
 });
+
+vi.mock("../game/tokens", () => ({ tokenMs: (name: string) => readTokens().seconds(name) * 1000 }));
 
 type SheetProps = ComponentProps<typeof GuideWelcomeSheet>;
 type Asked = ComponentProps<typeof OnDemand<SheetProps>>;
@@ -36,6 +40,7 @@ type Touched = ReactElement<{
 }>;
 
 const nothing = (): void => undefined;
+const SETTLED = readTokens().seconds("--dur-appear") * 1000;
 const T0 = 1_800_000_000_000;
 const state = createPlayer(7, T0, T0, { worldSeed: 27, slot: 4 });
 
@@ -60,16 +65,45 @@ function memory() {
   };
 }
 
-function opened() {
+let covered = false;
+let look = (): void => undefined;
+
+beforeEach(() => {
+  covered = false;
+  vi.useFakeTimers();
+  vi.stubGlobal("document", { body: {}, querySelector: () => (covered ? {} : null) });
+  vi.stubGlobal(
+    "MutationObserver",
+    class {
+      constructor(run: () => void) {
+        look = run;
+      }
+      observe = nothing;
+      disconnect = nothing;
+    },
+  );
+});
+
+type Turn = ReactElement<SheetProps, FunctionComponent<SheetProps>>;
+type Shown = ReactElement<{ readonly testId?: string; readonly close?: DialogClose }>;
+
+function asked(props: SheetProps) {
+  const live = mountLive(GuideWelcomeSheet, props);
+  return () => live.tree() as Turn | null;
+}
+
+function opened({ settled = true } = {}) {
   const did: string[] = [];
   const shelf = memory();
   countGesturesOn(shelf);
-  const live = mountLive(GuideWelcomeSheet, {
+  const turn = asked({
     lang: "fr",
     answer: () => did.push("répondu"),
     refuse: () => did.push("guide coupé"),
-  });
-  const frame = live.tree() as Frame;
+  })();
+  if (turn === null) throw new Error("fenêtre absente");
+  const frame = mountLive(turn.type, turn.props).tree() as Frame;
+  if (settled) vi.advanceTimersByTime(SETTLED);
   const inside = walk(frame.props.children("titre", "texte")) as Touched[];
   const press = (id: string): void => {
     inside.find((one) => one.props["data-testid"] === id)?.props.onClick?.();
@@ -79,14 +113,13 @@ function opened() {
 
 afterEach(() => {
   countGesturesOn(null);
+  vi.useRealTimers();
   vi.unstubAllGlobals();
 });
 
 describe("la fenêtre d'accueil du guide (ADR 0235)", () => {
   const html = (lang: Lang): string =>
-    renderToStaticMarkup(
-      createElement(GuideWelcomeSheet, { lang, answer: nothing, refuse: nothing }),
-    );
+    renderToStaticMarkup(asked({ lang, answer: nothing, refuse: nothing })());
 
   it("les coffres d'abord, le guide ensuite, et deux réponses", () => {
     const fr = html("fr");
@@ -128,6 +161,40 @@ describe("la fenêtre d'accueil du guide (ADR 0235)", () => {
     expect(counted()).toEqual({ welcomeSeen: 1 });
   });
 
+  it("un appui parti avant que la fenêtre soit posée ne refuse pas le guide", () => {
+    const { did, frame, press, counted } = opened({ settled: false });
+    vi.advanceTimersByTime(SETTLED - 1);
+    press("guide-welcome-no");
+    press("guide-welcome-follow");
+    frame.props.close.onClose();
+    expect(did).toEqual([]);
+    expect(counted()).toEqual({ welcomeSeen: 1 });
+    vi.advanceTimersByTime(1);
+    press("guide-welcome-no");
+    expect(did).toEqual(["guide coupé", "répondu"]);
+  });
+
+  it("une fiche déjà ouverte : la fenêtre attend qu'elle se ferme (G-18)", () => {
+    covered = true;
+    const shelf = memory();
+    countGesturesOn(shelf);
+    const turn = asked({ lang: "fr", answer: nothing, refuse: nothing });
+    expect(turn()).toBeNull();
+    expect(pendingGestures(shelf)).toEqual({});
+    covered = false;
+    look();
+    const shown = turn();
+    if (shown === null) throw new Error("fenêtre absente");
+    mountLive(shown.type, shown.props);
+    expect(pendingGestures(shelf)).toEqual({ welcomeSeen: 1 });
+  });
+
+  it("sur un écran bas, la fenêtre défile au lieu de sortir de l'écran", () => {
+    const css = sheet("./GuideWelcomeSheet.css");
+    expect(declared(css, ".guide-welcome", "max-height")).toBe("calc(100dvh - 2 * var(--space-4))");
+    expect(declared(css, ".guide-welcome", "overflow-y")).toBe("auto");
+  });
+
   it("le focus arrive sur « Je te suis »", () => {
     const { frame, inside } = opened();
     const follow = inside.find((one) => one.props["data-testid"] === "guide-welcome-follow");
@@ -163,10 +230,15 @@ describe("la fenêtre chargée à la demande (F-05, F-15)", () => {
     expect(did).toEqual([]);
   });
 
-  it("elle ne vient pas : aucun panneau de panne, le guide commence sans elle", () => {
+  it("elle ne vient pas : la panne se dit et se réessaie ; la fermer lance le guide", () => {
     const { did, shown } = lazy(part("failed"));
-    const missed = shown as ReactElement<object, FunctionComponent<object>>;
-    expect(mountLive(missed.type, missed.props).tree()).toBeNull();
+    const turn = shown as ReactElement<object, FunctionComponent<object>>;
+    const failed = mountLive(turn.type, turn.props).tree() as Shown;
+    expect(failed.type).toBe(Dialog);
+    expect(failed.props.testId).toBe("on-demand-failed");
+    expect(renderToStaticMarkup(failed)).toContain("Réessayer</button>");
+    expect(did).toEqual([]);
+    failed.props.close?.onClose();
     expect(did).toEqual(["répondu"]);
   });
 });

@@ -20,6 +20,7 @@ const FOLLOW = byId("guide-welcome-follow");
 const REFUSE = byId("guide-welcome-no");
 const FIGURE = ".guide-welcome-figure";
 const PART = "GuideWelcomeSheet";
+const LYING = { width: 800, height: 280 };
 
 const once = (lang) => `(() => {
   if (sessionStorage.getItem("essai")) return;
@@ -52,6 +53,11 @@ const WINDOW = `(() => {
     lines: [...frame.querySelectorAll(".guide-welcome-text")].map(lines),
     small: [...frame.querySelectorAll("button")].filter((one) => one.getBoundingClientRect().height < 44).length,
     cut: [...frame.querySelectorAll("button")].filter((one) => one.scrollWidth > one.clientWidth).length,
+    away: [...frame.querySelectorAll("button")].filter((one) => {
+      one.scrollIntoView({ block: "nearest" });
+      const { top, bottom } = one.getBoundingClientRect();
+      return top < 0 || bottom > innerHeight;
+    }).length,
     inside: box.top >= 0 && box.left >= 0 && box.right <= innerWidth && box.bottom <= innerHeight,
     focus: document.activeElement?.dataset.testid,
     sideways: document.documentElement.scrollWidth > innerWidth,
@@ -81,7 +87,14 @@ async function windowAt(browser, size, lang) {
   await page.close();
   const name = `fenêtre ${lang} ${String(size.width)}`;
   const lines = seen?.lines ?? [];
-  const wanted = { small: 0, cut: 0, inside: true, focus: "guide-welcome-follow", sideways: false };
+  const wanted = {
+    small: 0,
+    cut: 0,
+    away: 0,
+    inside: true,
+    focus: "guide-welcome-follow",
+    sideways: false,
+  };
   return [
     ...check(name, seen, wanted),
     ...(lines.length === 2 && lines.every((one) => one <= 2)
@@ -140,9 +153,15 @@ async function brokenPart(browser) {
   await BLOCKS.panne(page, PART);
   await birth(page);
   await sleep(2000);
-  const seen = await page.evaluate(GAME);
+  const failed = await page.evaluate(GAME);
+  await page.press(key("Escape", 27));
+  await sleep(2500);
+  const after = await page.evaluate(GAME);
   await page.close();
-  return check("fenêtre absente", seen, { shown: false, broken: false, ring: true, chests: 10 });
+  return [
+    ...check("fenêtre absente", failed, { shown: false, broken: true, ring: false }),
+    ...check("panne fermée", after, { shown: false, broken: false, ring: true, chests: 10 }),
+  ];
 }
 
 async function still(browser) {
@@ -346,7 +365,7 @@ async function placesAt(browser, size) {
 const PARTS = {
   fenetre: async (browser) => {
     const problems = [];
-    for (const size of SIZES)
+    for (const size of [...SIZES, LYING])
       for (const lang of ["fr", "en"]) problems.push(...(await windowAt(browser, size, lang)));
     return problems;
   },

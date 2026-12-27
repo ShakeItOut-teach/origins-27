@@ -63,6 +63,13 @@ describe("le guide du tuto (ADR 0137, ADR 0235)", () => {
     }
   });
 
+  it("la forme du guide n'est recopiée dans aucune feuille : ses deux composants l'importent", () => {
+    for (const name of ["TutorialGuideArt", "GuideWelcomeSheet"]) {
+      expect(sheet(`./${name}.css`)).not.toContain("@import");
+      expect(sheet(`./${name}.tsx`)).toContain('import "./TutorialGuideShape.css";');
+    }
+  });
+
   it("il porte la couleur de la signature, au repos comme à la nage", () => {
     const css = sheet("./TutorialGuideArt.css");
     expect(css).toMatch(
