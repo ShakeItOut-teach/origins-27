@@ -1,7 +1,7 @@
 # ADR 0240 — Le bouclier de nuit dure 8 h 30
 
 Date : 2026-12-27 · État : acceptée pour la durée (décision du propriétaire, citée entre guillemets) ; proposée pour ce qui est marqué « choix de Claude, à confirmer ».
-Branche `nuit-plus-longue`, partie de `prochaine-version` (62aee8d3).
+Branche `nuit-plus-longue`, posée sur `prochaine-version` (913540f4).
 
 Change en partie l'ADR 0080 (décision 4, le bouclier de nuit seulement).
 
@@ -40,7 +40,8 @@ La fin d'une nuit se calcule, elle n'est pas gardée dans la partie. Donc :
 
 ## Ce que les robots disent
 
-Les mêmes mondes avec 7 h 30 et 8 h 30 (journal d'équilibrage, 27/12/2026) :
+Les mêmes mondes avec 7 h 30 et 8 h 30 (journal d'équilibrage, 27/12/2026). **Mesuré sur 62aee8d3, avant les évolutions en chaîne et le robot prévoyant de l'ADR 0234 : à refaire sur la
+base d'aujourd'hui avant la revue.**
 
 - le pilleur garde son avance sur le récolteur : 154 % puis 156 % en médiane, et jamais sous 142 %, monde du test compris (124 % avant) ;
 - celui qui vient deux fois par jour gagne environ cinq places et 15 % de puissance ; les autres ne bougent presque pas.

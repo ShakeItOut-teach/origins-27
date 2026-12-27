@@ -5820,7 +5820,8 @@ propriétaire. Les mesures faites avant ce jour, avec l'ancien robot, ne se comp
 
 **Changement.** `rivals.night.hours` : 7,5 → **8,5**. Rien d'autre : les pertes de la défense restent à 15,5 %.
 
-**Mesure avant et après**, robots, saisons entières, les huit mondes de `pnpm test:mondes`, en médiane :
+**Mesure avant et après**, robots, saisons entières, les huit mondes de `pnpm test:mondes`, en médiane. Mesuré sur 62aee8d3, avant le robot prévoyant de l'entrée précédente : à refaire
+sur la base d'aujourd'hui avant la revue.
 
 | Rythme                     | Rang final     | Puissance      | Tout au rang 20   | Sortie des eaux au plus tard |
 | -------------------------- | -------------- | -------------- | ----------------- | ---------------------------- |
