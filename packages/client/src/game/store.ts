@@ -21,7 +21,7 @@ import type { FriendRaidsRead, Order, RaidingFriendRead, SanctionNoticeRead } fr
 import type { Invited } from "./friendLink";
 import { noRequestHeard, requestReaders, requestsRead } from "./friendRequests";
 import type { FriendPageHeard, RequestReaders, RequestsHeard } from "./friendRequests";
-import { createOrderQueue } from "./orderQueue";
+import { queueOf } from "./orderQueue";
 import type { OrderQueue, OrderReply } from "./orderQueue";
 import {
   NO_VISIT,
@@ -369,14 +369,10 @@ export function createStore(deps: StoreDeps): GameStore {
     notify();
   };
 
-  const orders =
-    remote === undefined
-      ? null
-      : createOrderQueue({
-          send: (id, order) => remote.sendOrder(id, order),
-          newId: deps.newId ?? (() => crypto.randomUUID()),
-          adopt: follow.watching(() => duelsAwaited(state), adopt),
-        });
+  const orders = queueOf(
+    deps,
+    follow.watching(() => duelsAwaited(state), adopt),
+  );
 
   /**
    * Une visite au serveur. `tell` : à l'ouverture et au retour de la page, elle raconte le bilan.

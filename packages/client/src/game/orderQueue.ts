@@ -142,3 +142,20 @@ export function createOrderQueue(deps: {
     },
   };
 }
+
+interface QueueDeps {
+  readonly remote?: { readonly sendOrder: (id: string, order: Order) => Promise<OrderReply> };
+  readonly newId?: () => string;
+}
+
+export function queueOf(
+  { remote, newId }: QueueDeps,
+  adopt: (server: PlayerState) => void,
+): OrderQueue | null {
+  if (remote === undefined) return null;
+  return createOrderQueue({
+    send: (id, order) => remote.sendOrder(id, order),
+    newId: newId ?? (() => crypto.randomUUID()),
+    adopt,
+  });
+}
