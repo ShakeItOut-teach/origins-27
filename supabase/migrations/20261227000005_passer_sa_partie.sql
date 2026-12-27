@@ -223,7 +223,9 @@ begin
   ) or (
     not exists (select 1 from public.etats_joueur e where e.joueur = p_pour)
     and exists (select 1 from public.comptes_ayant_joue c where c.joueur = p_pour)
-  );
+  )
+  or exists (select 1 from public.planches g where g.joueur = p_pour)
+  or exists (select 1 from public.noms n where n.joueur = p_pour);
   if v.etat = 'pret' and v_joue and p_choisi is not true then
     return jsonb_build_object(
       'etat', 'choix',

@@ -5940,6 +5940,22 @@ begin
     raise exception 'ECHEC : un compte d''avant la remise à zéro est dit vide, donc effacé sans demander';
   end if;
 
+  insert into public.planches (joueur, saison, planche) values (appli, 1, '{}');
+  perform public.ouvrir_passage(appli, repeat('5', 64), '77777777', cle, sel, t, quart);
+  perform public.donner_passage('77777777', cle, navigateur, repeat('6', 64), 'SECRET-7', t + 1, quart);
+  if public.attendre_passage(repeat('5', 64), appli, false, t + 2) ->> 'etat' <> 'choix' then
+    raise exception 'ECHEC : un compte qui a des planches est dit vide, donc effacé sans demander';
+  end if;
+  delete from public.planches where joueur = appli;
+  insert into public.noms (joueur, nom, forme) values (appli, 'Essai passage', 'essaipassage');
+  if public.attendre_passage(repeat('5', 64), appli, false, t + 2) ->> 'etat' <> 'choix' then
+    raise exception 'ECHEC : un compte qui a un nom est dit vide, donc effacé sans demander';
+  end if;
+  delete from public.noms where joueur = appli;
+  if public.attendre_passage(repeat('5', 64), appli, false, t + 2) ->> 'vide' <> 'true' then
+    raise exception 'ECHEC : un compte sans rien n''est pas dit vide';
+  end if;
+
   perform public.ouvrir_passage(mail, c, '33333333', cle, sel, t, quart);
   perform public.donner_passage('33333333', cle, navigateur, r3, 'SECRET-C', t + 1, quart);
   if public.reprendre_passage(r3, '33333333', false, t + 1 + quart) <> 'garde'
