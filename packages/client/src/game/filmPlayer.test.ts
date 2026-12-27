@@ -180,7 +180,7 @@ describe("les textes suivent le film", () => {
     expect(told).toEqual([]);
     at(7);
     at(7.1);
-    expect(told).toEqual([{ still: false, asks: false, moment: 0, lit: true, sound: false }]);
+    expect(told).toEqual([{ ...FILM_START, moment: 0, lit: true }]);
     at(12);
     at(12.1);
     expect(told).toHaveLength(2);
@@ -196,6 +196,21 @@ describe("les textes suivent le film", () => {
     expect(notes).toEqual([]);
     for (let turn = 0; turn < 2; turn += 1) for (const second of [0.1, 40, 62]) at(second);
     expect(notes).toEqual(["arriveFilmStart", "arriveFilmEnd"]);
+  });
+
+  it("vu jusqu'au bout au moment même où c'est compté, et pour de bon quand il recommence", () => {
+    const { calm, at, notes, shown } = theatre();
+    calm();
+    for (const second of [7, 20, 58]) {
+      at(second);
+      expect(shown()?.seen).toBe(false);
+    }
+    at(60);
+    expect([shown()?.seen, notes.at(-1)]).toEqual([true, "arriveFilmEnd"]);
+    for (const second of [63.2, 1, 7, 20]) {
+      at(second);
+      expect(shown()?.seen).toBe(true);
+    }
   });
 
   it("le dernier texte est bien le dernier du film", () => {
@@ -298,11 +313,12 @@ describe("le navigateur attend un toucher (iPhone en économie d'énergie)", () 
     };
     return { ...stage, phone, touch };
   }
+  const waiting = { ...FILM_START, waits: true };
   const asks = (
     stage: Pick<ReturnType<typeof theatre>, "shown" | "video" | "frames">,
-    source: "" | typeof FILM_FILES.film = "",
+    { source = "", failed = false }: { source?: string; failed?: boolean } = {},
   ): void => {
-    expect(stage.shown()).toEqual({ ...FILM_START, asks: true });
+    expect(stage.shown()).toEqual({ ...FILM_START, asks: true, failed });
     expect([stage.video.src, stage.video.paused]).toEqual([source, true]);
     expect([stage.video.muted, stage.frames.size]).toEqual([true, 0]);
   };
@@ -346,7 +362,7 @@ describe("le navigateur attend un toucher (iPhone en économie d'énergie)", () 
     stage.control.start();
     expect(saidAtPlay).toEqual([before]);
     expect([stage.video.paused, stage.video.muted]).toEqual([false, true]);
-    expect(stage.shown()).toEqual(FILM_START);
+    expect(stage.shown()).toEqual(waiting);
     await settle();
     stage.at(7);
     expect(stage.shown()).toMatchObject({ asks: false, moment: 0, lit: true });
@@ -359,7 +375,7 @@ describe("le navigateur attend un toucher (iPhone en économie d'énergie)", () 
       stage.control.start();
       await settle();
       stage.seconds(FILM_PATIENCE_SECONDS * 2);
-      asks(stage);
+      asks(stage, { failed: true });
       expect(stage.video.plays).toBe(plays);
     }
     expect(stage.notes).toEqual(["arriveFilmAsk", "arriveFilmTouch"]);
@@ -380,14 +396,42 @@ describe("le navigateur attend un toucher (iPhone en économie d'énergie)", () 
       stage.seconds(FILM_PATIENCE_SECONDS - 1);
       expect(stage.shown()).toMatchObject({ asks: false, still: false, sound: true });
       stage.seconds(1);
-      asks(stage, source);
+      asks(stage, { source, failed: true });
       expect([stage.video.currentTime, stage.video.plays]).toEqual([stopped, 2]);
       expect(takeCrashes()).toEqual([]);
       stage.touch();
       expect([stage.video.src, stage.video.plays]).toEqual([FILM_FILES.film, 3]);
-      expect(stage.shown()).toEqual(FILM_START);
+      expect(stage.shown()).toEqual(waiting);
     },
   );
+
+  it.each([0, 20])(
+    "touché, il attend jusqu'à la première image (reparti de %i s) ; rendu, il dit l'échec",
+    async (from) => {
+      const stage = await asking();
+      stage.video.currentTime = from;
+      expect(stage.shown()).toMatchObject({ waits: false, failed: false });
+      stage.touch();
+      stage.at(from);
+      expect(stage.shown()).toMatchObject({ waits: true, failed: false });
+      stage.at(from + 0.1);
+      expect(stage.shown()).toMatchObject({ waits: false, failed: false });
+      stage.seconds(FILM_PATIENCE_SECONDS + 1);
+      expect(stage.shown()).toMatchObject({ asks: true, waits: false, failed: true });
+      stage.touch();
+      expect(stage.shown()).toMatchObject({ waits: true, failed: false });
+    },
+  );
+
+  it("arrêté par le téléphone après avoir avancé, puis refusé : il attend un toucher, sans échec", async () => {
+    const stage = await asking();
+    stage.touch();
+    stage.at(7);
+    stage.video.pause();
+    stage.seconds(1);
+    await settle();
+    expect(stage.shown()).toMatchObject({ asks: true, waits: false, failed: false });
+  });
 
   it("la patience déjà entamée avant le refus ne compte pas après le toucher", async () => {
     const stage = theatre();
@@ -411,11 +455,24 @@ describe("le navigateur attend un toucher (iPhone en économie d'énergie)", () 
     stage.page.turn(true);
     stage.page.turn(false);
     await settle();
-    asks(stage, FILM_FILES.film);
+    asks(stage, { source: FILM_FILES.film });
     expect(stage.video.currentTime).toBe(20);
     stage.touch();
     stage.at(20.1);
     expect(stage.shown()).toMatchObject({ asks: false, moment: 2, lit: true });
+  });
+
+  it("déjà vu jusqu'au bout, puis refusé au retour sur la page : il reste vu", async () => {
+    const stage = await asking();
+    stage.touch();
+    stage.at(60);
+    stage.at(7);
+    stage.page.turn(true);
+    stage.page.turn(false);
+    await settle();
+    expect(stage.shown()).toEqual({ ...FILM_START, asks: true, seen: true });
+    stage.touch();
+    expect(stage.shown()).toEqual({ ...waiting, seen: true });
   });
 
   it("page quittée puis retrouvée sur le bouton : il est encore là, sans nouvel essai", async () => {
@@ -435,7 +492,7 @@ describe("le navigateur attend un toucher (iPhone en économie d'énergie)", () 
     stage.video.pause();
     stage.seconds(1);
     await settle();
-    asks(stage, FILM_FILES.film);
+    asks(stage, { source: FILM_FILES.film });
   });
 
   it("son mis puis coupé, puis la pause du téléphone : le bouton revient aussi", async () => {
@@ -447,7 +504,7 @@ describe("le navigateur attend un toucher (iPhone en économie d'énergie)", () 
     stage.video.pause();
     stage.seconds(1);
     await settle();
-    asks(stage, FILM_FILES.film);
+    asks(stage, { source: FILM_FILES.film });
   });
 
   it("le son touché avant le départ : refusé avec puis sans le son, le film demande un toucher", async () => {

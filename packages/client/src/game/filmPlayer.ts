@@ -22,6 +22,9 @@ export interface FilmVideo {
 export interface FilmShown {
   readonly still: boolean;
   readonly asks: boolean;
+  readonly waits: boolean;
+  readonly failed: boolean;
+  readonly seen: boolean;
   readonly moment: number | null;
   readonly lit: boolean;
   readonly sound: boolean;
@@ -30,6 +33,9 @@ export interface FilmShown {
 export const FILM_START: FilmShown = {
   still: false,
   asks: false,
+  waits: false,
+  failed: false,
+  seen: false,
   moment: null,
   lit: false,
   sound: false,
@@ -76,6 +82,7 @@ class FilmPlayer implements FilmControl {
   private over = false;
   private frame: number | null = null;
   private lastTime = 0;
+  private touchedAt = 0;
   private quietSeconds = 0;
   private readonly noted = new Set<Gesture>();
   private readonly leave: readonly (() => void)[];
@@ -98,9 +105,10 @@ class FilmPlayer implements FilmControl {
   readonly start = (): void => {
     if (this.over || !this.shown.asks) return;
     this.quietSeconds = 0;
+    this.touchedAt = this.video.currentTime;
     this.play();
     this.noteOnce("arriveFilmTouch");
-    this.show({ asks: false });
+    this.show({ asks: false, waits: true, failed: false });
   };
 
   readonly toggleSound = (): void => {
@@ -139,7 +147,7 @@ class FilmPlayer implements FilmControl {
     if (!this.video.muted) {
       this.mute();
       this.play();
-    } else if (isNamed(error, "NotAllowedError")) this.ask();
+    } else if (isNamed(error, "NotAllowedError")) this.ask(this.shown.waits);
     else this.fail();
   };
 
@@ -148,11 +156,11 @@ class FilmPlayer implements FilmControl {
     this.video.load();
   }
 
-  private ask(): void {
+  private ask(failed: boolean): void {
     this.dropFrame();
     if (this.video.currentTime === 0) this.empty();
     this.noteOnce("arriveFilmAsk");
-    this.show({ ...FILM_START, asks: true });
+    this.show({ ...FILM_START, asks: true, failed, seen: this.shown.seen });
   }
 
   private mute(): void {
@@ -164,11 +172,14 @@ class FilmPlayer implements FilmControl {
     this.frame = this.stage.nextFrame(this.read);
     const at = this.video.currentTime;
     if (at > 0) this.noteOnce("arriveFilmStart");
+    if (this.shown.waits && at !== this.touchedAt) this.show({ waits: false });
     const moment = filmMomentAt(at);
-    if (moment === FILM_LAST_MOMENT) this.noteOnce("arriveFilmEnd");
+    const seen = this.shown.seen || moment === FILM_LAST_MOMENT;
+    if (seen) this.noteOnce("arriveFilmEnd");
     if (moment === null) {
       if (this.shown.lit) this.show({ lit: false });
-    } else if (moment !== this.shown.moment || !this.shown.lit) this.show({ moment, lit: true });
+    } else if (moment !== this.shown.moment || !this.shown.lit)
+      this.show({ moment, lit: true, seen });
   };
 
   private readonly watch = (): void => {
@@ -190,7 +201,7 @@ class FilmPlayer implements FilmControl {
     }
     this.video.pause();
     this.video.muted = true;
-    this.ask();
+    this.ask(true);
   }
 
   private readonly follow = (isShown: boolean): void => {

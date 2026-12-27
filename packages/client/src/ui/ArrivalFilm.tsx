@@ -6,11 +6,9 @@ import {
   FILM_HEIGHT,
   FILM_WIDTH,
   filmFit,
-  filmGoal,
+  filmNews,
   filmPlay,
-  filmPromises,
   filmStepAt,
-  filmSteps,
   filmTitleAt,
 } from "../game/arrivalFilm";
 import { emphasisParts } from "../game/emphasis";
@@ -18,9 +16,11 @@ import { FILM_START, FILM_STILL, runFilm, stillPicture } from "../game/filmPlaye
 import type { FilmControl, FilmShown } from "../game/filmPlayer";
 import { filmFits, filmStage } from "../game/filmStage";
 import { noteGesture } from "../game/gestures";
+import { startsAtKeyboard, watchKeyboard } from "../game/keyboardInUse";
 import { holdMusic } from "../game/musicHold";
 import { fillText, formatCount, translate } from "../game/text";
 import type { Lang } from "../game/text";
+import { FilmPitch } from "./FilmPitch";
 import { GlyphButton } from "./GlyphButton";
 import { LineIcon } from "./LineIcon";
 import "./ArrivalFilm.css";
@@ -52,16 +52,22 @@ function useFilm() {
 export function ArrivalFilm({ lang, titleId, top, onDescend }: Props) {
   const { video, control, shown } = useFilm();
   const [tried] = useState(() => !shown.still);
+  const [keys, setKeys] = useState(startsAtKeyboard);
+  useEffect(() => watchKeyboard(window, setKeys), []);
   const page = useRef<HTMLDivElement>(null);
+  const play = useRef<HTMLButtonElement>(null);
   const go = useRef<HTMLButtonElement>(null);
   const still = shown.still || shown.asks;
+  const goIsWhite = shown.still || shown.seen;
+  const playIsWhite = shown.asks && !shown.seen;
   useEffect(() => {
-    if (still && page.current?.contains(document.activeElement) !== true) go.current?.focus();
-  }, [still, shown.asks]);
+    if (playIsWhite) play.current?.focus();
+    else if (still && page.current?.contains(document.activeElement) !== true) go.current?.focus();
+  }, [shown, still, playIsWhite]);
   return (
     <div
       ref={page}
-      className={still ? "film is-still" : "film"}
+      className={`film${still ? (top ? " is-invited is-still" : " is-still") : ""}${keys ? " has-keys" : ""}`}
       style={{ "--film-shape": FILM_WIDTH / FILM_HEIGHT } as CSSProperties}
       data-testid="arrival-film"
     >
@@ -69,36 +75,32 @@ export function ArrivalFilm({ lang, titleId, top, onDescend }: Props) {
       {still && <FilmPicture first={stillPicture(tried, Reflect.get(navigator, "connection"))} />}
       {top}
       {shown.asks && (
-        <div className={top ? "film-ask is-aside" : "film-ask"}>
+        <div className="film-ask">
           <GlyphButton
+            ref={play}
             name={filmPlay(lang)}
-            className="glyph-round"
+            className={playIsWhite ? "glyph-round film-play is-white" : "glyph-round film-play"}
             testId="arrival-play"
             onClick={() => {
               control.current?.start();
               go.current?.focus();
             }}
           >
-            <LineIcon name="play" />
+            <LineIcon name="play" filled />
           </GlyphButton>
         </div>
       )}
       <div className="film-words">
         <FilmPitch lang={lang} titleId={titleId} still={still} />
         {!still && <FilmStep lang={lang} shown={shown} />}
-        <p className="film-stake" data-testid="arrival-pitch">
-          {emphasisParts(
-            fillText(translate(lang, "arrival.pitchStrongest"), {
-              n: formatCount(BALANCE.world.organisms, lang),
-            }),
-          ).map((part, index) =>
-            part.strong ? <strong key={index}>{part.text}</strong> : part.text,
-          )}
+        <p className="voice-only" role="status">
+          {filmNews(lang, shown)}
         </p>
+        <FilmStake lang={lang} failed={shown.failed} />
         <button
           ref={go}
           type="button"
-          className="button film-go"
+          className={goIsWhite ? "button film-go" : "button button-quiet film-go"}
           data-testid="arrival-descend"
           data-arrival-go=""
           onClick={onDescend}
@@ -190,48 +192,32 @@ function FilmScreen(props: {
   );
 }
 
-function FilmStep({ lang, shown }: { readonly lang: Lang; readonly shown: FilmShown }) {
-  const step = useMemo(() => filmStepAt(lang, shown.moment), [lang, shown.moment]);
+function FilmStake({ lang, failed }: { readonly lang: Lang; readonly failed: boolean }) {
+  const stake = fillText(translate(lang, "arrival.pitchStrongest"), {
+    n: formatCount(BALANCE.world.organisms, lang),
+  });
   return (
-    <p
-      className={shown.lit && step !== null ? "film-step is-lit" : "film-step"}
-      aria-hidden="true"
-      data-testid="film-step"
-    >
-      <span className="film-rank">{step?.rank}</span>
-      <span className="film-step-text">{step?.text}</span>
+    <p className="film-stake" aria-hidden={failed || undefined} data-testid="arrival-pitch">
+      {failed
+        ? filmNews(lang, { waits: false, failed })
+        : emphasisParts(stake).map((part, index) =>
+            part.strong ? <strong key={index}>{part.text}</strong> : part.text,
+          )}
     </p>
   );
 }
 
-function FilmPitch(props: {
-  readonly lang: Lang;
-  readonly titleId: string;
-  readonly still: boolean;
-}) {
-  const { lang, still } = props;
+function FilmStep({ lang, shown }: { readonly lang: Lang; readonly shown: FilmShown }) {
+  const step = useMemo(() => filmStepAt(lang, shown.moment), [lang, shown.moment]);
+  const isLit = shown.waits || (shown.lit && step !== null);
   return (
-    <div className={still ? "film-pitch" : "voice-only"} data-testid="film-pitch">
-      <ol className="film-steps">
-        {filmSteps(lang).map((step, index) => (
-          <li key={step.text}>
-            <span className="film-rank" aria-hidden="true">
-              {index + 1}
-            </span>
-            {step.text}
-          </li>
-        ))}
-      </ol>
-      {filmPromises(lang).map((promise) => (
-        <p key={promise} className="voice-only">
-          {promise}
-        </p>
-      ))}
-      <h1 className="film-goal" id={props.titleId}>
-        {filmGoal(lang).map((line) => (
-          <span key={line}>{`${line} `}</span>
-        ))}
-      </h1>
-    </div>
+    <p
+      className={isLit ? "film-step is-lit" : "film-step"}
+      aria-hidden="true"
+      data-testid="film-step"
+    >
+      <span className="film-rank">{step?.rank}</span>
+      <span className="film-step-text">{shown.waits ? filmNews(lang, shown) : step?.text}</span>
+    </p>
   );
 }

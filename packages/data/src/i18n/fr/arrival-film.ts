@@ -1,5 +1,7 @@
 export const frArrivalFilm = {
   "film.play": "Lancer le film",
+  "film.comes": "Le film arrive…",
+  "film.missed": "Le film n’est pas venu. Vous pouvez réessayer, ou continuer.",
   "film.base": "Créez votre base",
   "film.harvest": "Récoltez",
   "film.army": "Créez une armée",

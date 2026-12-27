@@ -131,6 +131,17 @@ describe("la charte dans le code du client (docs/identite/charte.md, partie 13)"
     expect(sheet("ui/InvitedBy.css")).toMatch(/-face \{[^}]*width: 60px;\s*height: 60px;/);
   });
 
+  it("G-05 : le bouton « lecture » du film a les tailles écrites pour lui", () => {
+    const film = sheet("ui/ArrivalFilm.css");
+    expect(film).toMatch(
+      /\n\.film-play \{\s*--film-play: calc\(var\(--touch\) \* 2\);\s*width: var\(--film-play\);\s*height: var\(--film-play\);/,
+    );
+    expect(film).toMatch(/\n\.film-play \.line-icon \{\s*width: 50%;\s*height: 50%;/);
+    expect(film).toMatch(
+      /@media \(max-height: 540px\) and \(max-width: 539px\) \{\s*\.film-play \{\s*--film-play: 80px;/,
+    );
+  });
+
   it("G-42, G-46 : une place de l'onglet Amis a un interligne et un filet permis", () => {
     const css = sheet("ui/FriendPlaces.css");
     const heights = [...css.matchAll(/line-height: ([^;]+);/g)].map(([, height]) => height);

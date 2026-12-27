@@ -5,6 +5,8 @@ confirmer. Branche `film-iphone`, partie de `prochaine-version`.
 Change en partie l'ADR 0184 (point 4 : un navigateur qui refuse de lancer le film ne mène plus droit à la page sans film ; point 5 : la
 musique du jeu se tait aussi pendant l'attente du toucher, et une reprise refusée rend le bouton ; point 6 : pendant l'attente, revenir sur
 la page n'essaie rien ; point 9 : deux mesures de plus). Rien sur le serveur, aucune règle du livre changée, aucune dépendance.
+Changé en partie par l'ADR 0231 (27/12/2026) : le bouton « lecture » est grand et blanc, sa place quand un ami invite change, il a le focus
+pendant l'attente, et « C'est parti » est sombre tant que le film n'a pas été vu.
 
 ## Contexte
 
@@ -34,6 +36,7 @@ refus pour un échec : il rendait la vidéo et montrait la page sans film, sans 
 3. **Pendant l'attente, rien ne bouge** : ni nouvel essai chaque seconde, ni abandon au bout de huit secondes, ni boucle d'images. Quitter la
    page et y revenir n'essaie rien non plus. Au toucher, les huit secondes repartent de zéro. Un film lancé par un toucher et qui
    n'avance pas pendant huit secondes, au départ comme en route, s'arrête, son coupé, et le bouton revient : le joueur peut réessayer.
+   L'écran dit que le film arrive, puis qu'il n'est pas venu (ADR 0231).
 4. **Le toucher refusé lui aussi : le bouton revient.** Un essai par toucher, jamais plus. WebKit 216887 rapporte des iPhone où même un toucher
    ne suffit pas ; « C'est parti » marche toujours.
 5. **Le film déjà lancé, puis arrêté par le téléphone** (page quittée puis retrouvée, pause imposée, son mis ou coupé) : il essaie de reprendre
@@ -49,14 +52,15 @@ refus pour un échec : il rendait la vidéo et montrait la page sans film, sans 
 
 ### Choix de Claude, à confirmer
 
-- **La forme du bouton** : le bouton icône du jeu (`GlyphButton`, rond de 48 px, sur son panneau, comme celui du son), un triangle au trait
-  (`play` dans `ui/LineIcon.tsx`), qu'aucune autre icône n'emploie ; le double chevron reste l'accélérateur (G-04).
+- **La forme du bouton** : le bouton icône du jeu (`GlyphButton`), un rond blanc de 96 px au triangle plein depuis l'ADR 0231 (48 px, sur son
+  panneau, au départ). Son icône est `play` dans `ui/LineIcon.tsx`, qu'aucune autre icône n'emploie ; le double chevron reste l'accélérateur (G-04).
 - **Sa place** : au téléphone, au milieu de l'espace libre au-dessus des six étapes, et non au milieu exact de l'écran, où il couvrirait les
-  étapes ; sur deux colonnes, au milieu de l'image. Invité par un ami (ADR 0216), au téléphone, il est à droite, sous la place du bouton du
-  son : il ne prend aucune hauteur, « C'est parti » reste à l'écran, et le bandeau qui dit qui invite ne le déplace pas en arrivant. Il ne
-  prend pas la place même du bouton du son : un double toucher mettrait le son.
-- **Son nom dit à voix haute** : « Lancer le film », « Play the film ». Rien d'écrit à côté.
-- « C'est parti » reste le seul bouton principal. Il a le focus au départ, et le reprend quand le bouton « lecture » s'en va.
+  étapes ; sur deux colonnes, au milieu de l'image ; dans une fenêtre basse et étroite, à droite des étapes (ADR 0231). Invité par un ami
+  (ADR 0216), au téléphone, il est sous le bandeau qui dit qui invite : « C'est parti » reste à l'écran, et le bandeau ne le déplace pas en
+  arrivant. Il ne prend pas la place du bouton du son : un double toucher mettrait le son.
+- **Son nom dit à voix haute** : « Lancer le film », « Play the film ». Rien d'écrit à côté tant qu'il n'a pas été touché.
+- « C'est parti » a le focus au départ, et le reprend quand le bouton « lecture » s'en va ; pendant l'attente, le bouton « lecture » l'a, et
+  c'est lui qui est blanc (ADR 0231).
 - La musique du jeu se tait aussi pendant cette attente : elle ne part pas une seconde avant le film.
 
 ## Écarté

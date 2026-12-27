@@ -8,6 +8,8 @@ pas.
 Changé en partie par l'ADR 0221 (27/12/2026) : quand le navigateur refuse de lancer le film, un bouton
 « lecture » le propose (point 4), la musique du jeu et le retour sur la page suivent cette attente
 (points 5 et 6), et deux mesures de plus la comptent (point 9).
+Changé en partie par l'ADR 0231 (27/12/2026) : « C'est parti » est sombre tant que le film n'a pas été vu
+jusqu'au bout une fois (point 1).
 
 ## Contexte
 
@@ -53,7 +55,8 @@ en français, et ce même film sert aux joueurs anglais.
 1. **Le film remplace l'APEX au premier écran** (`ui/ArrivalFilm.tsx`) : plein écran au téléphone, une
    colonne à gauche sur un écran large ; les six étapes en bas, l'une après l'autre ; sept gros titres
    blancs au milieu ; la phrase « 500 joueurs qui ne veulent qu'une chose : être **LE** plus fort. » ;
-   « C'est parti », touchable dès la première seconde.
+   « C'est parti », touchable dès la première seconde, sombre jusqu'à la fin du film, puis blanc
+   (ADR 0231).
 2. **Un texte et un instant, un seul endroit.** Les textes : `@o27/data/arrival-film`, français et
    anglais, chargés avec cet écran. La fin du film dit une phrase en quatre morceaux : elle s'écrit
    d'un bloc, une barre entre les morceaux, et l'écran sans film la montre entière (F-07). Les 27 jours
@@ -70,7 +73,9 @@ en français, et ce même film sert aux joueurs anglais.
    (ADR 0221). Les huit secondes repartent quand le film est demandé ; une page qui n'a pas fini de
    charger en huit secondes passe aussi à la page sans film, sans demander le film. Réseau faible,
    données économisées ou film abandonné en route : c'est l'image d'attente (30 Ko), déjà là quand le film a été tenté.
-   Aucun bouton n'arrête le film : le propriétaire l'a refusé.
+   Aucun bouton n'arrête le film : le propriétaire l'a refusé. Sur la page sans film, « C'est parti » est
+   blanc tout de suite, sauf quand elle porte le bouton « lecture » : il reste alors sombre tant que le
+   film n'a pas été vu (ADR 0231).
    « Réduire les animations » donne la page sans film.
 5. **Le son.** Le film part muet. Un seul bouton, en haut à droite, le met et le coupe. La musique du
    jeu se tait tant que le film est à l'écran (`game/musicHold.ts`), puis revient au réglage du joueur ;
