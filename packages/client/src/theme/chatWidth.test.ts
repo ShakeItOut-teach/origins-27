@@ -21,4 +21,9 @@ describe("la discussion d'alliance tient sur un petit téléphone", () => {
     expect(declared(line, ".chat-head strong", "overflow-wrap")).toBe("anywhere");
     expect(declared(line, ".chat-head span", "flex")).toBe("none");
   });
+
+  it("le titre des joueurs masqués, sur deux lignes, garde l'interligne du texte (G-42)", () => {
+    expect(declared(line, ".chat-hidden summary", "line-height")).toBe("1.35");
+    expect(declared(line, ".chat-hidden summary", "min-height")).toBe("var(--touch)");
+  });
 });
