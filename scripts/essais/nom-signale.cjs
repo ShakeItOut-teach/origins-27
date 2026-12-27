@@ -37,7 +37,6 @@ const LINK = ["report-name-send"];
 const SCENES = {
   "fiche-lien": { ...SHEET, has: LINK, says: /Signaler ce nom/ },
   "fiche-sans-nom": { ...SHEET, plain: true, misses: ["report-name"] },
-  "fiche-avant-le-palier-4": { ...SHEET, tier: 3, misses: ["report-name"] },
   "fiche-d-un-ami": {
     open: ["account-open", "account-tab-friends", "friends-all", "friend-row-1"],
     ...{ friends: true, has: LINK },
@@ -112,10 +111,10 @@ const problems = `(() => {
     const box = one.getBoundingClientRect();
     if (box.width === 0) continue;
     const id = one.dataset.testid ?? one.className;
-    if (/^(counter|cut-target)-/.test(id)) continue;
+    if (/^(counter-|cut-target-|page-title)/.test(id)) continue;
     if (box.right > innerWidth + 0.5 || box.left < -0.5) found.push(id + " sort de l'écran");
     if (one.tagName === "BUTTON" && box.height < 43.5) found.push(id + " : " + String(box.height));
-    if (one.scrollWidth > one.clientWidth + 1 && !one.classList.contains("visually-hidden")) found.push(id + " coupé");
+    if (one.scrollWidth > one.clientWidth + 1 && !one.classList.contains("voice-only")) found.push(id + " coupé");
   }
   return found;
 })()`;

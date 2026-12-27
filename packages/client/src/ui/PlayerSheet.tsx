@@ -83,7 +83,7 @@ export function PlayerSheet({ state, lang, slot, toldName, friend, onClose }: Pr
               onEnded={onClose}
             />
           )}
-          {!ending && <ReportName key={slot} {...{ state, lang, slot }} />}
+          <ReportName key={slot} {...{ state, lang, slot }} isAway={ending} />
         </PlayerCard>
       </SheetFrame>
     </PageFrame.Provider>

@@ -10110,9 +10110,8 @@ begin
   end if;
 
   perform pg_temp.ecrit_les_copies(3, 31, 'Mirtal', 2000);
-  perform pg_temp.egal('une attaque qui part avec le nom lu avant le retrait dit l''espèce',
-    (select string_agg(distinct a.nom_attaquant, '+') from public.attaques a
-      where a.attaquant = pg_temp.no(3)), e);
+  perform pg_temp.egal('une copie qui part avec le nom lu avant le retrait dit l''espèce', pg_temp.copies(3),
+    format('1=%1$s 2=%1$s 3=%1$s 4=%1$s 5=%1$s 6=%1$s 7=%1$s', e));
   delete from public.attaques where depart = 2000;
   delete from public.espionnages where cible = pg_temp.no(31) or espion = pg_temp.no(31);
   delete from public.masques_discussion where joueur = pg_temp.no(31);
@@ -10136,15 +10135,15 @@ begin
   perform pg_temp.ecrit_les_copies(3, 32, 'Nacre', 3000);
   perform pg_temp.vieillir(3, 8);
   perform pg_temp.egal('un nom signalé se quitte', pg_temp.choisit(3, 'Lagune'), 'fait neuf Lagune');
-  update public.renforts set nom_aidant = 'Lagune' where aidant = pg_temp.no(3);
+  perform pg_temp.ecrit_les_copies(3, 33, 'Lagune', 3500);
   perform pg_temp.egal('le gardien voit qu''il a changé', pg_temp.file(16),
     'Nacre (' || e || ') Lagune ["Velum"] 1 false');
   perform pg_temp.egal('retirer l''ancien', public.retirer_nom(pg_temp.no(16), pg_temp.dossier(3, 'Nacre'), 30),
     'fait');
   perform pg_temp.egal('laisse le nouveau', pg_temp.vu(3), 'Lagune / ' || e);
   perform pg_temp.egal('ôte l''ancien de ses noms d''avant', pg_temp.precedents(3), 'Velum');
-  perform pg_temp.egal('et des copies, sauf celle au nouveau nom', pg_temp.copies(3),
-    format('1=%1$s 2=%1$s 3=Lagune 4=%1$s 5=%1$s 6=%1$s 7=%1$s', e));
+  perform pg_temp.egal('et des copies, sauf celles au nouveau nom', pg_temp.copies(3),
+    (select string_agg(format('%s=Lagune %s=%s', n, n, e), ' ' order by n) from generate_series(1, 7) n));
   perform pg_temp.egal('le nouveau n''est pas dit retiré', public.lire_nom(pg_temp.no(3)) ->> 'retire', null);
   perform pg_temp.vieillir(3, 8);
   perform pg_temp.egal('l''ancien ne se reprend pas', pg_temp.choisit(3, 'Nacre'), 'retire Lagune');
@@ -10158,6 +10157,13 @@ begin
   perform public.retirer_nom(pg_temp.no(16), pg_temp.dossier(5, 'Nom 5'), 30);
   perform pg_temp.egal('retirer l''un retire l''autre', pg_temp.vu(5), e);
   perform pg_temp.egal('et ferme les deux', pg_temp.file(16), 'rien');
+
+  perform pg_temp.signale(7, 6, 'Nom 6');
+  delete from public.noms where joueur = pg_temp.no(6);
+  perform pg_temp.egal('un nom quitté reste caché', public.noms_caches(pg_temp.no(7), 9) #>> '{0,name}', 'Nom 6');
+  perform pg_temp.choisit(31, 'NOM 6', 'nom6');
+  perform pg_temp.egal('un autre l''a pris : il n''a rien fait, son nom se voit',
+    public.noms_caches(pg_temp.no(7), 9)::text, '[]');
 end;
 $$;
 
@@ -10175,6 +10181,7 @@ begin
   perform pg_temp.montre(36, e);
   perform pg_temp.signale(n, 35, 'Passager') from unnest(array[2, 18]) n;
   perform pg_temp.signale(35, 36, 'Autre');
+  perform pg_temp.signale(35, 3, 'Lagune');
   perform pg_temp.signale(18, 36, 'Autre');
   if not public.reprendre_partie(pg_temp.no(35), pg_temp.no(18), 30, 30, 1, 10) then
     raise exception 'ECHEC : la partie du visiteur 35 ne passe pas';
@@ -10183,15 +10190,16 @@ begin
     (select string_agg(s.nom || ' ' || right(s.porteur::text, 2) || ' ' || (
         select string_agg(right(j.joueur::text, 2), '+') from public.signalements_nom_joueurs j
         where j.signalement = s.id
-      ), ',' order by s.nom) from public.signalements_nom s), 'Autre 36 18,Passager 18 02');
+      ), ',' order by s.nom) from public.signalements_nom s), 'Autre 36 18,Lagune 03 18,Passager 18 02');
 
   delete from auth.users where id = pg_temp.no(36);
   perform pg_temp.egal('compte supprimé : les signalements reçus partent',
     (select count(*)::text from public.signalements_nom s where s.nom = 'Autre'), '0');
   delete from auth.users where id = pg_temp.no(2);
   perform pg_temp.egal('compte supprimé : les signalements faits partent',
-    (select count(*)::text from public.signalements_nom_joueurs), '0');
-  perform pg_temp.egal('un nom que plus personne ne signale quitte la file', pg_temp.file(16), 'rien');
+    (select string_agg(right(j.joueur::text, 2), ',') from public.signalements_nom_joueurs j), '18');
+  perform pg_temp.egal('un nom que plus personne ne signale quitte la file', pg_temp.file(16),
+    'Lagune (' || e || ') Lagune ["Velum"] 1 false');
 end;
 $$;
 

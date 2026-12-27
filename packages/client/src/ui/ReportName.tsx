@@ -11,6 +11,7 @@ interface Props {
   readonly state: PlayerState;
   readonly lang: Lang;
   readonly slot: number;
+  readonly isAway?: boolean;
 }
 
 function chosenName(state: PlayerState, slot: number): string | null {
@@ -19,7 +20,7 @@ function chosenName(state: PlayerState, slot: number): string | null {
   return card?.species === undefined ? null : card.name;
 }
 
-export function ReportName({ state, lang, slot }: Props) {
+export function ReportName({ state, lang, slot, isAway = false }: Props) {
   const desk = useContext(NameReports);
   const { isSending, end, send } = useNameReport(desk, slot);
   const name = chosenName(state, slot);
@@ -28,7 +29,7 @@ export function ReportName({ state, lang, slot }: Props) {
   useEffect(() => {
     if (isOver) said.current?.focus({ preventScroll: true });
   }, [isOver]);
-  if (desk === null || (name === null && end === null)) return null;
+  if (desk === null || isAway || (name === null && end === null)) return null;
   return (
     <div className="report-name" data-testid="report-name">
       {!isOver && name !== null && (

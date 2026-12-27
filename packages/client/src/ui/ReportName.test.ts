@@ -28,7 +28,11 @@ const held = NameReports as unknown as { _currentValue: ReportDesk | null };
 
 type Answer = object | Error | number;
 
-function stage(answer: Answer, card: HumanCard = NAMED, more: { tier?: number; lang?: Lang } = {}) {
+function stage(
+  answer: Answer,
+  card: HumanCard = NAMED,
+  more: { tier?: number; lang?: Lang; isAway?: boolean } = {},
+) {
   let state: PlayerState = {
     ...withCrowd(allied(), { cards: [card] }),
     tier: more.tier ?? TIER,
@@ -50,7 +54,12 @@ function stage(answer: Answer, card: HumanCard = NAMED, more: { tier?: number; l
       },
     },
   };
-  const props = { state, lang: more.lang ?? ("fr" as const), slot: card.slot };
+  const props = {
+    state,
+    lang: more.lang ?? ("fr" as const),
+    slot: card.slot,
+    isAway: more.isAway ?? false,
+  };
   const focus = vi.fn();
   const live = mountLive(ReportName, props, (tree) => {
     const said = walk(tree).find(
@@ -76,6 +85,7 @@ afterEach(() => {
 describe("« Signaler ce nom », en bas de la fiche d'un joueur", () => {
   it("n'existe que pour un nom choisi, chez un autre, quand les noms sont ouverts, avec un serveur", () => {
     expect(stage({}).html()).toContain(">Signaler ce nom</button>");
+    expect(stage({}, NAMED, { isAway: true }).html()).toBe("");
     expect(stage({}, humanCard(12)).html()).toBe("");
     expect(stage({}, NAMED, { tier: TIER - 1 }).html()).toBe("");
     expect(stage({}, { ...NAMED, slot: allied().slot }).html()).toBe("");

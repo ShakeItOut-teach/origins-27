@@ -175,5 +175,7 @@ jamais la proie qu'il faut toucher pendant le combat.
 - Nom d'un joueur (ADR 0229) : choisi, il est droit ; seul un nom d'espèce est en italique. Au Profil, 19 px,
   l'espèce en 12 dessous, le crayon à côté dans une case de 48 (`--touch`) dont la place reste quand il s'efface. Sur
   la fiche d'un joueur, l'espèce en 13 sous le nom. Un nom large passe à la ligne, jamais hors de l'écran.
+- Signaler un nom (ADR 0230) : un lien, tout en bas de la fiche, après toute autre action ; la réponse a deux lignes
+  réservées dessous. L'écran du gardien montre un nom par bloc, sans cadre ni trait, ses deux boutons discrets au bout.
 - Onglet Amis (ADR 0216) : le coffre d'une place, 56 px, 48 sous 360 px de large. Une demande reçue (ADR 0226) : une
   ligne de _Vos amis_, portrait de 40, et son point or au bout ; trois au plus, au-dessus des places.

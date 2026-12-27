@@ -12,7 +12,7 @@ export const enGuardNames = {
   "names.keep": "Keep",
   "names.withdraw": "Withdraw",
   "names.withdraw.ask": "Withdraw “{name}” everywhere? Nobody will be able to take it again.",
-  "names.withdraw.confirm": "Withdraw this name",
+  "names.withdraw.confirm": "Withdraw it",
   "names.withdraw.back": "Cancel",
   "names.kept": "Another guardian had already kept “{name}”.",
   "names.withdrawn": "Another guardian had already withdrawn “{name}”.",

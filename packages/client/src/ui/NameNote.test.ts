@@ -1,6 +1,7 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { createNameBook } from "../game/naming";
 import type { NameView } from "../game/naming";
 import type { Lang } from "../game/text";
 import type { Naming } from "../game/useNaming";
@@ -22,6 +23,20 @@ describe("un nom retiré par un gardien", () => {
       "<strong>Votre nom a été retiré</strong><span>Choisissez-en un autre.</span>",
     );
     expect(note(view, false, "en")).toContain("Your name was withdrawn");
+  });
+
+  it("vient de la réponse du serveur, et part avec le nom suivant", async () => {
+    const reads = [
+      { status: "done", name: null, nextAt: null, withdrawn: true },
+      { status: "done", name: "Nacre", nextAt: null, chosen: "done" },
+    ];
+    const book = createNameBook(() => Promise.resolve(Response.json(reads.shift())), {
+      renamed: () => undefined,
+    });
+    await book.look();
+    expect(note(book.read())).toContain("Votre nom a été retiré");
+    await book.choose("Nacre");
+    expect(note(book.read())).toBe("rien");
   });
 
   it("un nom tout juste choisi, ou rien de retiré : la phrase n'y est pas", () => {
