@@ -5760,3 +5760,54 @@ question, l'inconvénient et l'essai de deux autres conduites du robot.
 **Pas mesuré** : de vrais joueurs, et le rythme « Deux visites ».
 
 **À surveiller** : `boostHour`, `boostFinish` et `boostAll` par palier.
+
+## 2026-12-27 — Une évolution s'ouvre au niveau 3 de celle d'en dessous (ADR 0234)
+
+**Demande.** Le propriétaire, le 27/12/2026 : « Oui, niveau 3 de la case d'en dessous ».
+
+**Changement.** Un chiffre nouveau, `BALANCE.research.openLevel: 3`. Ni prix, ni durée, ni bonus ne bougent.
+
+**Mesure avant et après**, 41 mondes : celui du test (graine 7, monde 27) et les graines 1 à 40. Médianes.
+
+| Joueur          | Tout au rang 20 | Sortie des eaux | Puissance finale (milliers) | Mondes avec famine | Cellules mortes de faim, en tout |
+| --------------- | --------------- | --------------- | --------------------------- | ------------------ | -------------------------------- |
+| Présent         | jour 24 puis 23 | jour 25 puis 25 | 218 puis 217                | 32 puis 35         | 6 098 puis 6 957                 |
+| Grand pilleur   | jour 23 puis 23 | jour 24 puis 24 | 254 puis 253                | 23 puis 19         | 6 070 puis 4 965                 |
+| Quatre visites  | jour 22 puis 22 | jour 24 puis 24 | 166 puis 169                | 20 puis 18         | 2 496 puis 2 440                 |
+| Ne pille jamais | jamais          | jamais          | 161 puis 163                | 32 puis 33         | 5 776 puis 5 553                 |
+
+`pnpm test:mondes` passe.
+
+**La faim du robot.** Le contrôle « il ne meurt pas de faim » est devenu rouge : dans le monde du test, le
+présent perdait 341 cellules au jour 27. Dans les six mondes regardés de près, chaque famine tombait pendant
+une zone sans oxygène ou la crise du jour 19 : le robot dépensait en nourriture 85 % de sa production des bons
+jours. Le propriétaire a refusé d'assouplir le contrôle : « Il devrait mieux anticiper ». Le robot ne fait plus
+naître que ce que nourrirait sa production du moment, baissée de la pire des baisses qu'elle ne compte pas encore
+(zone sans oxygène, sauf avec la Fermentation ; crise annoncée ou en cours), plus sa réserve étalée sur les seize
+heures d'une zone sans oxygène. Déjà dans une zone, il y ajoute donc la crise. Jamais plus qu'avant : 85 % de sa
+production du moment, plus son butin moyen. Ni la famine ni aucun chiffre du jeu ne changent.
+
+Mesure avec la règle nouvelle, robot d'avant puis robot prévoyant, mêmes 41 mondes, médianes :
+
+| Joueur          | Tout au rang 20 | Sortie des eaux | Puissance finale (milliers) | Rang     | Mondes avec famine | Cellules mortes de faim |
+| --------------- | --------------- | --------------- | --------------------------- | -------- | ------------------ | ----------------------- |
+| Présent         | jour 23 puis 24 | jour 25 puis 25 | 217 puis 227                | 1 puis 1 | 35 puis 10         | 6 957 puis 1 280        |
+| Grand pilleur   | jour 23 puis 23 | jour 24 puis 24 | 253 puis 255                | 1 puis 1 | 19 puis 11         | 4 965 puis 2 949        |
+| Quatre visites  | jour 22 puis 22 | jour 24 puis 23 | 169 puis 194                | 3 puis 2 | 18 puis 3          | 2 440 puis 413          |
+| Ne pille jamais | jamais puis 26  | jamais          | 163 puis 173                | 4 puis 3 | 33 puis 8          | 5 553 puis 874          |
+
+Une douzaine de conduites essayées ; celle-ci est retenue parce que tous les contrôles de rythme passent, aucun
+n'étant modifié. Les écartées, pour les principales :
+
+- ne compter que sur la production des mauvais jours : presque plus de famine, mais une réserve pleine à 39 % des
+  connexions du présent (10 % au plus) et 12 % de puissance en moins ;
+- prévoir la zone sans oxygène et la crise ensemble : moins de famine encore (3 mondes pour le présent), mais tout
+  au rang 20 au jour 25 dans le monde du test (24 au plus) ;
+- bloquer aussi les recherches quand le sucre baisse : le grand pilleur sort de ses jours prévus.
+
+Le robot meurt encore de faim dans quelques mondes : la famine reste une pression, comme le veut le
+propriétaire. Les mesures faites avant ce jour, avec l'ancien robot, ne se comparent pas à celles d'après.
+
+**Pas mesuré** : de vrais joueurs.
+
+**À surveiller** : `missingEvolutionLink`.

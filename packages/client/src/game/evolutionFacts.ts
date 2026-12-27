@@ -5,11 +5,13 @@
  */
 import { boostChoices } from "@o27/core";
 import type { PlayerState } from "@o27/core";
+import { EVOLUTION_IDS } from "@o27/data";
 import type { EvolutionId } from "@o27/data";
 import { leftHoles } from "./doneAt";
 import { factIcons, legendOf, line } from "./facts";
 import type { Fact, LegendEntry } from "./facts";
 import { evolutionPriceIcons } from "./priceIcons";
+import { evolutionLook } from "./researchTree";
 import { STAT_WORDS, evolutionEffectFact } from "./statFacts";
 import { fillText, translate } from "./text";
 import type { Lang } from "./text";
@@ -45,15 +47,18 @@ export function evolutionLegend(
     ...(chosen === null ? [] : [evolutionEffectFact(state, lang, chosen)]),
   ];
   const boost = boostChoices(state, "research").length > 0;
+  const closed =
+    chosen !== null && EVOLUTION_IDS.some((id) => evolutionLook(state, id) === "blocked");
   return legendOf(
     lang,
     [
       ...factIcons(facts),
       ...(boost ? [line("boost")] : []),
       ...(chosen === null ? [] : evolutionPriceIcons(state, lang, chosen)),
+      ...(closed ? [line("lock")] : []),
       ...(chosen === null ? [] : (["level"] as const)),
     ],
     undefined,
-    STAT_WORDS,
+    { ...STAT_WORDS, lock: "legend.closed" },
   );
 }

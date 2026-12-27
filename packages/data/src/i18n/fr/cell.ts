@@ -154,7 +154,7 @@ export const frCell = {
   "research.title.troops": "Recherche militaire",
   "research.title.genes": "Vos gènes",
   "research.cell.text":
-    "Le niveau du {o:plasmid} fixe jusqu’où chaque évolution peut aller. Une seule évolution s’exprime à la fois.",
+    "Le niveau du {o:plasmid} fixe jusqu’où chaque évolution peut aller. Montez une évolution au niveau {evolutionOpens} pour ouvrir celle du dessus. Une seule évolution s’exprime à la fois.",
   "research.genes.text":
     "Vos gènes se prennent ligne après ligne, pour toujours\u00A0: ceux que vous laissez dans la ligne sont écartés. Chaque ligne coûte plus cher que la précédente.",
   "research.genes.families":

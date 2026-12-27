@@ -273,6 +273,7 @@ export const TUTORIAL_VALUES: Readonly<Record<string, number>> = {
   energyMinutes: Math.round(BALANCE.energy.regenSeconds / 60),
   nightHours: BALANCE.rivals.night.hours,
   lineageGenes: BALANCE.genes.lineageGenes,
+  evolutionOpens: BALANCE.research.openLevel,
   adaptedGenes: BALANCE.crisis.adaptedGenes,
   seasonDays: SEASON_DAYS,
   apexLevel: BALANCE.apex.allBuildingsLevel,

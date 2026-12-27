@@ -53,7 +53,9 @@ organite est dessiné d'après le réel : saccules empilés et vésicules pour l
 > pour l'histoire.
 
 - Le Noyau **exprime** une évolution à la fois, contre des ressources et du temps. Chaque
-  évolution a 5 niveaux ; le niveau N demande un Noyau de niveau N.
+  évolution a 20 niveaux ; le niveau N demande un Plasmide de niveau N. Depuis l'ADR 0234, une
+  évolution demande aussi le niveau 3 de celle d'en dessous dans sa branche ; la première est libre,
+  une évolution déjà commencée reste ouverte.
 - Douze évolutions, en trois branches :
 
   | Branche | Évolutions (effet par niveau)                                                                                                                                                 |

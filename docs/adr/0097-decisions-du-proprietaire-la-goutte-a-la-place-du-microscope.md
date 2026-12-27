@@ -8,6 +8,8 @@ Remplacé en partie par l'ADR 0170 (23/12/2026) : au point 6, il n'y a plus de p
 compagnon ; le « ? » ouvre la légende des icônes, avec la règle de la rubrique dessous (G-60, ADR 0139
 et 0162) ; la recherche militaire a le sien ; `ui/HelpFold.tsx`, `toggleHelp` et `helpOnVisit`
 n'existent plus.
+Changé en partie par l'ADR 0233 (27/12/2026) : au point 6, dans l'onglet Évoluer, le « ? » des
+évolutions est sur la fiche.
 
 ## Contexte
 

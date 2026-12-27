@@ -64,6 +64,7 @@ export const BALANCE: Balance = BalanceSchema.parse({
     // cher et 30 % plus long que le précédent (ADR 0145) : les recherches absorbent ce que donnent
     // les coffres, et le joueur présent finit ses organites vers le jour 23.
     maxLevel: 20,
+    openLevel: 3,
     costGrowthPercent: 150,
     timeGrowthPercent: 130,
     maxPrice: 839_000,

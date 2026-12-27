@@ -2,7 +2,7 @@
  * Le refus qui dit le chemin (ADR 0104) : « Il vous manque : Plasmide 2 ». Le moteur rend la
  * liste de ce qui manque ; ce fichier la dit avec les noms du joueur (mots simples ou savants).
  */
-import type { OrganelleNeed } from "@o27/core";
+import type { EvolutionNeed, OrganelleNeed } from "@o27/core";
 import type { OrganelleId } from "@o27/data";
 import { noteGesture } from "./gestures";
 import { translate } from "./text";
@@ -13,6 +13,17 @@ function itemText(lang: Lang, need: OrganelleNeed): string {
   return translate(lang, "refusal.missingItem")
     .replace("{o}", translate(lang, `organelle.${need.organelle}.name`))
     .replace("{n}", String(need.level));
+}
+
+export function missingEvolution(
+  lang: Lang,
+  need: EvolutionNeed,
+): { readonly before: string; readonly item: string; readonly after: string } {
+  const [before = "", after = ""] = translate(lang, "refusal.missing").split("{list}");
+  const item = translate(lang, "refusal.missingItem")
+    .replace("{o}", translate(lang, `evolution.${need.evolution}.name`))
+    .replace("{n}", String(need.level));
+  return { before, item, after };
 }
 
 /** La phrase du refus, ou `null` s'il ne manque rien. */

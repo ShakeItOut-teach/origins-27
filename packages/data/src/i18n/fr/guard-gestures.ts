@@ -195,6 +195,7 @@ export const frGuardGestures = {
   "gesture.arrivalBand": "Bandeau d’arrivée touché\u00A0: la fiche ouverte",
   "gesture.levelFromPage": "Organite amélioré depuis sa page, en un toucher",
   "gesture.missingBuildingLink": "Refus\u00A0: organite manquant touché",
+  "gesture.missingEvolutionLink": "Refus\u00A0: évolution manquante touchée",
   "gesture.missingMoreLink": "Refus\u00A0: «\u00A0et n autres\u00A0» touché",
   "gesture.rankPathLink": "Cellules filles : chemin du niveau suivant touché",
   "gesture.landRankLink": "Plus haut niveau sous la mer\u00A0: course à l’APEX touchée",
