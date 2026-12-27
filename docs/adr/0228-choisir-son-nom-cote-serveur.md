@@ -129,8 +129,10 @@ porté suffit).
 - **Le filtre de l'équipe a des limites.** Acceptés : « lemodo », « modonova », « M o d o », « M0d027 », « supporteric », « Suport », « LeMoDo », « MoDoNova »,
   « LeStaFF ». Refusés à tort : « VladMinuit », « Brad Min », « Ad Minuit », « Sup Porto », et « KoModo » ou « FalStaff » avec cette majuscule.
 - **Celui des insultes aussi.** Acceptés : « laconne », « Connerie », « En-culeur », « Pedo Phile », et tout composé absent de la liste ; avec une majuscule au milieu, une insulte
-  prise des deux côtés dans un mot (« bigfuCkyou », « LencUleur », « LefuCkyou »), un mot court ou un composé après un préfixe collé (« LaPuTe », « LeCoNne », « LesuceMabite »), « LeMerDes » et
-  « filsDepute ». Refusés à tort : « Gogoi » ; et, écrits collés seulement, « SalOpera », « GoGolden », « MonGolem », « EnCulotte », « EnCuir », « DeBillet », « MerDeGlace », « ConArdent ». Le signalement (`nom-signale`) prendra le relais.
+  prise des deux côtés dans un mot (« bigfuCkyou », « LencUleur », « LefuCkyou »), un mot court ou un composé après un préfixe collé (« LaPuTe », « LeCoNne », « LesuceMabite »), « filsDepute », et « merde »
+  dans un mot qui contient une vraie coupe « mer » puis « des » (« LeMerDes », « MerDesMer », « MeRdesMerDes ») ; une lettre déguisée en chiffre et collée à d'autres chiffres
+  (« Put327 », « LesaLop327 », « 273nCuleur ») ou au milieu d'un nom collé (« Nova3nCuleur »), et un composé entre deux chiffres (« 5aLeCoNne27 »). Refusés à tort : « Gogoi »,
+  « ConArdent », même avec une espace ; et, écrits collés seulement, « 5AlAudi », « 5AlOpera », « SalOpera », « GoGolden », « MonGolem », « EnCulotte », « EnCuir », « DeBillet », « MerDeGlace ». Le signalement (`nom-signale`) prendra le relais.
 - **`rn` pour `m`, `vv` pour `w`** ne sont pas vus comme des imitations.
 - **Une minute au plus, un ancien nom ou celui d'un compte supprimé peut encore se lire** : dans la foule gardée par une autre instance du serveur, et dans le Hall of Fame gardé par
   chaque instance, celle qui a reçu la demande comprise. L'instance qui change le nom ou supprime le compte relit sa foule aussitôt.
