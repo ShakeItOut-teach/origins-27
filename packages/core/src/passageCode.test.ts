@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { codeDigits, codeShown, isPassageCode } from "./passageCode";
+import { codeDigits, codeShown, isPassageCode, passageCodeFrom } from "./passageCode";
 
 const GOOD = "47291836";
 
@@ -31,5 +31,14 @@ describe("le code qui désigne l'application", () => {
         GOOD.slice(0, at) + GOOD.charAt(at + 1) + GOOD.charAt(at) + GOOD.slice(at + 2);
       if (swapped !== GOOD) expect(isPassageCode(swapped)).toBe(false);
     }
+  });
+
+  it("se fabrique depuis n'importe quel tirage, et reste toujours valable", () => {
+    for (let seed = 0; seed < 256; seed++) {
+      const random = Uint8Array.from({ length: 8 }, (_, at) => (seed * 7 + at * 31) % 256);
+      expect(isPassageCode(passageCodeFrom(random))).toBe(true);
+    }
+    expect(passageCodeFrom(Uint8Array.of(4, 7, 2, 9, 1, 8, 3))).toBe(GOOD);
+    expect(isPassageCode(passageCodeFrom(new Uint8Array(0)))).toBe(true);
   });
 });

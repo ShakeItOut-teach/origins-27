@@ -27,3 +27,11 @@ export function isPassageCode(typed: string): boolean {
 export function codeSpelled(code: string): string {
   return Array.from(code).join(" ");
 }
+
+export function passageCodeFrom(random: Uint8Array): string {
+  const start = Array.from(random.slice(0, PASSAGE_CODE_LENGTH - 1), (byte) => String(byte % 10))
+    .join("")
+    .padEnd(PASSAGE_CODE_LENGTH - 1, "0");
+  const last = Array.from({ length: 10 }, (_, digit) => `${start}${String(digit)}`);
+  return last.find(isPassageCode) ?? `${start}0`;
+}

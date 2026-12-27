@@ -1,7 +1,7 @@
 import { useId, useState } from "react";
 import type { CSSProperties } from "react";
 import { pillButton } from "../game/buttonKind";
-import { PASSAGE_CODE_LENGTH, codeDigits, codeShown, isPassageCode } from "../game/passageCode";
+import { PASSAGE_CODE_LENGTH, codeDigits, codeShown, isPassageCode } from "@o27/core";
 import { passageText } from "../game/passageText";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";

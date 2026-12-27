@@ -1,5 +1,5 @@
 import { pillButton } from "../game/buttonKind";
-import { codeShown, codeSpelled } from "../game/passageCode";
+import { codeShown, codeSpelled } from "@o27/core";
 import { passageText } from "../game/passageText";
 import type { Lang } from "../game/text";
 import { LineIcon } from "./LineIcon";

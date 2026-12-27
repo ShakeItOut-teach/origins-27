@@ -1,0 +1,128 @@
+const { spawn } = require("node:child_process");
+
+const BASE = process.argv[2];
+const VERROU = 237;
+const id = (n) => `00000000-0000-4000-8000-00000ab370${String(n)}`;
+const NAVIGATEUR = id(11);
+const APPLI = id(12);
+const TABLETTE = id(13);
+const JOUEURS = [NAVIGATEUR, APPLI, TABLETTE];
+const T = 1_800_000_000_000;
+const DUREE = 900_000;
+const CLE = "K".repeat(87);
+const SEL = "S".repeat(22);
+const PREUVE = { appli: "a".repeat(64), tablette: "b".repeat(64) };
+const CODE = { appli: "47291836", tablette: "11111111" };
+const RECU = { un: "1".repeat(64), deux: "2".repeat(64) };
+
+function sql(texte) {
+  return new Promise((resolve, reject) => {
+    const psql = spawn("psql", [BASE, "-X", "-q", "-A", "-t", "-v", "ON_ERROR_STOP=1"]);
+    let rendu = "";
+    let erreurs = "";
+    psql.stdout.on("data", (morceau) => (rendu += String(morceau)));
+    psql.stderr.on("data", (morceau) => (erreurs += String(morceau)));
+    psql.on("error", reject);
+    psql.on("close", (code) => {
+      if (code === 0) resolve(rendu.trim().replaceAll(/\s*\n\s*/g, ", "));
+      else reject(new Error(erreurs.trim() || `psql s'arrête avec le code ${String(code)}`));
+    });
+    psql.stdin.end(texte);
+  });
+}
+
+const jusqua = (condition, echec) => `
+do $$
+begin
+  for essai in 1..200 loop
+    if ${condition} then
+      return;
+    end if;
+    perform pg_sleep(0.05);
+  end loop;
+  raise exception 'ECHEC : ${echec}';
+end;
+$$;`;
+
+const SIGNAL = `do $$ begin perform pg_advisory_xact_lock(${String(VERROU)}); end; $$;`;
+const AUTRE_ATTEND = jusqua(
+  `exists (select 1 from pg_locks l
+      where not l.granted and pg_backend_pid() = any (pg_blocking_pids(l.pid)))`,
+  "la seconde session n''attend pas la première",
+);
+const AUTRE_TIENT = jusqua(
+  `exists (select 1 from pg_locks l
+      where l.locktype = 'advisory' and l.classid = 0 and l.objid = ${String(VERROU)} and l.granted)`,
+  "la première session n''a rien verrouillé",
+);
+
+async function ensemble(premiere, seconde) {
+  const fins = await Promise.allSettled([
+    sql(`begin; ${premiere} ${SIGNAL} ${AUTRE_ATTEND} commit;`),
+    sql(`${AUTRE_TIENT} ${seconde}`),
+  ]);
+  const ratee = fins.find((fin) => fin.status === "rejected");
+  if (ratee !== undefined) throw ratee.reason;
+  return fins.map((fin) => fin.value).join(" puis ");
+}
+
+const ouvrir = (qui, pour) => `
+  select public.ouvrir_passage('${pour}', '${PREUVE[qui]}', '${CODE[qui]}', '${CLE}', '${SEL}',
+    ${String(T)}, ${String(DUREE)}) ->> 'etat';`;
+const donner = (qui, recu) => `
+  select public.donner_passage('${CODE[qui]}', '${CLE}', '${NAVIGATEUR}', '${RECU[recu]}',
+    'SECRET-${recu}', ${String(T + 1)}, ${String(DUREE)});`;
+const prendre = (qui, pour) => `
+  select public.attendre_passage('${PREUVE[qui]}', '${pour}', false, ${String(T + 2)}) ->> 'etat';`;
+const garder = `
+  select public.reprendre_passage('${RECU.un}', '${CODE.appli}', true, ${String(T + 2)});`;
+
+const ESSAIS = {
+  "l'application prend la partie pendant que le navigateur la garde": {
+    avant: donner("appli", "un"),
+    ordres: [prendre("appli", APPLI), garder],
+    voulu: "parti puis parti",
+  },
+  "le navigateur garde la partie pendant que l'application la prend": {
+    avant: donner("appli", "un"),
+    ordres: [garder, prendre("appli", APPLI)],
+    voulu: "garde puis perime",
+  },
+  "deux onglets donnent la partie au même code : elle part une fois": {
+    avant: "",
+    ordres: [donner("appli", "un"), donner("appli", "deux")],
+    voulu: "donne puis perime",
+  },
+  "la partie est prise pendant qu'on la donne ailleurs : elle ne part pas deux fois": {
+    avant: donner("appli", "un"),
+    ordres: [prendre("appli", APPLI), donner("tablette", "deux")],
+    voulu: "parti puis parti",
+  },
+};
+
+const VIDER = `delete from public.passages p
+  where p.preuve in ('${PREUVE.appli}', '${PREUVE.tablette}');`;
+
+async function lancer() {
+  await sql(`insert into auth.users (id, is_anonymous) values
+    ${JOUEURS.map((un) => `('${un}', true)`).join(", ")};`);
+  try {
+    for (const [nom, { avant, ordres, voulu }] of Object.entries(ESSAIS)) {
+      await sql(`${VIDER} ${ouvrir("appli", APPLI)} ${ouvrir("tablette", TABLETTE)} ${avant}`);
+      const rendu = await ensemble(...ordres);
+      if (rendu !== voulu) throw new Error(`ECHEC : ${nom} : ${rendu}, au lieu de ${voulu}`);
+      console.log(`juste : ${nom}`);
+    }
+  } finally {
+    await sql(`${VIDER} delete from auth.users
+      where id in (${JOUEURS.map((un) => `'${un}'`).join(", ")});`);
+  }
+}
+
+lancer().catch((erreur) => {
+  console.error(erreur);
+  console.log(
+    `::error title=Deux sessions, le passage::${String(erreur.message).replaceAll("\n", " ")}`,
+  );
+  process.exitCode = 1;
+});

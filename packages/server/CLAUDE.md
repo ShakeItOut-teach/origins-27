@@ -149,5 +149,12 @@ Le serveur fait foi. Il reçoit des ordres, appelle `core`, écrit en base.
   jamais été pris (`reprendre`). La base n'a que les empreintes du code et du secret, et la
   session chiffrée par le code ; le calcul (`crypto.subtle`) est branché par la fonction. Les
   issues sont comptées par jour (`stats_demenagements`), lues dans `/stats` (`stats.ts`).
+- `passage.ts` : `/passage` et `/passage-code` (ADR 0237), le passage d'une partie dans
+  l'application installée. L'application demande un code (`{ouvrir, cle, sel}`), l'attend
+  (`{attendre, choisi}`) puis accuse réception (`{finir}`) ; le navigateur regarde le code
+  (`{voir}`), donne sa session (`{donner, jeton, recu}`) et demande ce qu'elle est devenue
+  (`{reprendre, code, annuler}`). La session est chiffrée pour l'application, la base ne garde ni
+  les secrets ni les jetons en clair, et chaque ordre se rejoue sans rien changer. Ici, rien n'est
+  effacé : la partie écartée part ensuite par `/supprimer`, demandé par l'application.
 - `service.ts`, `war.ts`, `politics.ts`, `community.ts`, `chat.ts` : la logique, derrière des
   interfaces. `memory.ts` et `fake-db.ts` sont des bases pour les tests.

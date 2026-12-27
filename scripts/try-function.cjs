@@ -50,6 +50,7 @@ async function main() {
   let pushKey = null;
   let guardian = false;
   const moves = new Map();
+  let passage = null;
   // La limite de débit : la vraie base compte ; ici elle laisse passer tant que `full` est faux.
   let full = false;
   const rpc = {
@@ -183,6 +184,21 @@ async function main() {
       row.etat = "annule";
       return "garde";
     },
+    ouvrir_passage(a) {
+      passage = { ...a, etat: "ouvert" };
+      return { etat: "ouvert", code: a.p_code, expire: a.p_maintenant + a.p_duree_ms };
+    },
+    voir_passage: (a) => ({
+      ...{ etat: a.p_code === passage?.p_code ? "ouvert" : "inconnu" },
+      ...{ cle: passage?.p_cle, sel: passage?.p_sel, cree: passage?.p_maintenant },
+    }),
+    donner_passage(a) {
+      passage.secret = a.p_secret;
+      return "donne";
+    },
+    attendre_passage: () => ({ etat: "parti", secret: passage.secret, vide: true }),
+    reprendre_passage: () => "parti",
+    finir_passage: () => null,
     lire_stats_demenagements: () => (guardian ? { donne: 2, parti: 1, annule: 1 } : null),
     // La fonction pousser : la clé de la tâche, un lot dû, ce qui est parti.
     verifier_cle_pousser: (a) => (a.p_cle === TASK_KEY ? "ok" : "cle"),
@@ -831,6 +847,40 @@ async function main() {
     "déménagement : un code pris ne se reprend plus, un corps mal formé est refusé",
     keptMove.status === 200 && keptMove.body.status === "gone" && badMove.status === 400,
     { keptMove, badMove },
+  );
+  const { createECDH } = require("node:crypto");
+  const phone = createECDH("prime256v1");
+  const cle = phone.generateKeys("base64url");
+  const sel = randomBytes(16).toString("base64url");
+  const print = createHash("sha256").update(proof).digest("hex");
+  const offered = await post("passage", { ouvrir: print, cle, sel });
+  check(
+    "passage : l'application reçoit un code de huit chiffres",
+    offered.status === 200 && /^[0-9]{8}$/.test(offered.body.code ?? ""),
+    offered,
+  );
+  const typed = await post("passage-code", { voir: offered.body.code });
+  const sent = await post("passage-code", {
+    ...{ donner: offered.body.code, jeton: "RENOUVELLEMENT", recu: print },
+  });
+  check(
+    "passage : le navigateur tape le code et donne sa partie, chiffrée pour l'application",
+    typed.body.status === "open" &&
+      sent.body.status === "ready" &&
+      passage.secret.length > 100 &&
+      !Buffer.from(passage.secret, "base64url").includes("RENOUVELLEMENT"),
+    { typed, sent },
+  );
+  const arrived = await post("passage", { attendre: proof, choisi: false });
+  const over = await post("passage", { reprendre: proof, code: offered.body.code, annuler: false });
+  const ended = await post("passage", { finir: proof });
+  check(
+    "passage : l'application la reçoit, le navigateur le sait",
+    arrived.body.status === "moved" &&
+      arrived.body.sealed === passage.secret &&
+      over.body.status === "gone" &&
+      ended.body.status === "done",
+    { arrived, over, ended },
   );
   const closed = await post("stats", {});
   check("stats pour un compte ordinaire : 403", closed.status === 403, closed);
