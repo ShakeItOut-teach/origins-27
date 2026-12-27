@@ -114,6 +114,14 @@
   --tuto-guide-left: calc(100% - 20px);
 }
 
+.tree-detail-act .missing-buildings-link[data-tuto-ring] {
+  --tuto-guide-turn: -55deg;
+  --tuto-guide-top: calc(50% - 26px);
+  --tuto-guide-left: calc(100% - 44px);
+
+  padding-inline: var(--space-1) 48px;
+}
+
 .info-rail [data-tuto-ring] {
   --tuto-guide-top: calc(100% - 20px);
   --tuto-guide-left: calc(100% - 20px);

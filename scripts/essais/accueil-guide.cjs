@@ -167,7 +167,8 @@ const GAME_DAY = `${FROZEN}
   state.now = Date.now();
   Object.assign(state, { worldSeed: 27, slot: 4, alliance: null, zone: 0, energy: 10, sorties: [] });
   Object.assign(state.troops, { hunter: 60, armored: 60, swift: 60 });
-  Object.assign(state.organelles, { nursery: 6, symbiosome: 1, receptor: 3, reticulum: 2, ribosome: 3 });
+  Object.assign(state.organelles, { nursery: 6, symbiosome: 1, receptor: 3, reticulum: 2, ribosome: 3, plasmid: 6, vacuole: 6 });
+  Object.assign(state.resources, { sugar: 3e9, bricks: 3e9, proteins: 3e8 });
   state.heroes.arrival = Math.max(0, state.heroes.arrival - 1);
   state.seasonStart = state.now - 6 * 86400000;`;
 const LOCAL = {
@@ -195,11 +196,13 @@ const target = (id) => async (page) => {
   await click(page, byId(`cut-target-${id}`));
   await sleep(1200);
 };
-const node = (rubric, prefix) => async (page) => {
-  await tabs("tab-evolve", rubric)(page);
-  await click(page, `button.research-tree-node[data-testid^="${prefix}"]`);
-  await sleep(1200);
-};
+const node =
+  (rubric, prefix, more = "") =>
+  async (page) => {
+    await tabs("tab-evolve", rubric)(page);
+    await click(page, `button.research-tree-node${more}[data-testid^="${prefix}"]`);
+    await sleep(1200);
+  };
 const ids = (...all) => all.map(byId);
 
 const PLACES = {
@@ -212,7 +215,16 @@ const PLACES = {
   ],
   evolutions: [
     tabs("tab-evolve", "rubric-cell"),
-    ['button[data-testid^="evolution-"]', byId("tab-evolve")],
+    [
+      'button[data-testid^="evolution-"]',
+      'button.is-blocked[data-testid^="evolution-"]',
+      '[data-testid^="express-"]',
+      byId("tab-evolve"),
+    ],
+  ],
+  verrou: [
+    node("rubric-cell", "evolution-", ".is-blocked"),
+    ['.tree-detail button[data-testid^="need-"]'],
   ],
   filles: [node("rubric-troops", "drill-"), ['[data-testid^="drill-buy-"]']],
   carte: [
@@ -286,8 +298,9 @@ const MEASURE = `(() => {
     if (words.currentNode.textContent.trim() !== "" && [...range.getClientRects()].some((one) => one.width > 2 && covers(one)))
       found.push("couvre « " + words.currentNode.textContent.trim() + " »");
   }
-  for (const mark of shown.querySelectorAll(".map-ring-side, .wait-badge"))
-    if (covers(mark.getBoundingClientRect())) found.push("couvre le point");
+  const near = shown.closest(".tree-detail")?.querySelectorAll(".tree-detail-head > *, .legend-button") ?? [];
+  for (const mark of [...near, ...shown.querySelectorAll(".map-ring-side, .wait-badge, .research-tree-lock")])
+    if (covers(mark.getBoundingClientRect())) found.push("couvre " + mark.getAttribute("class"));
   const free = { left: 0, top: 0, right: innerWidth, bottom: innerHeight };
   for (let up = shown.parentElement; up !== null && up !== document.body; up = up.parentElement) {
     const style = getComputedStyle(up);
