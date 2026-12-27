@@ -86,11 +86,15 @@ export function createFriendsBook(
     if (mine !== asked) return;
     if (page !== null) {
       ready(page);
-      heard(page.chests);
+      heard(page);
     } else if (view.status !== "ready") show({ status: "failed" });
   };
   const change = (next: (page: FriendsPageRead) => Partial<FriendsPageRead>): void => {
     if (view.status === "ready") ready({ ...view.page, ...next(view.page) });
+  };
+  const settled = (slot: number): void => {
+    change(({ requests }) => ({ requests: without(requests, slot) }));
+    if (view.status === "ready") pageAsked()({ requests: view.page.requests });
   };
   return {
     read: () => view,
@@ -121,7 +125,7 @@ export function createFriendsBook(
       const asked = read?.asked ?? "failed";
       if (asked === "sent")
         change(({ sent }) => ({ sent: sent === null ? null : [...new Set([...sent, slot])] }));
-      if (asked === "friend") change(({ requests }) => ({ requests: without(requests, slot) }));
+      if (asked === "friend") settled(slot);
       void open();
       return asked;
     },
@@ -130,8 +134,7 @@ export function createFriendsBook(
         FriendAnsweredReadSchema.safeParse(body),
       );
       const answered = read?.answered ?? "failed";
-      if (answered === "friend" || answered === "refused" || answered === "none")
-        change(({ requests }) => ({ requests: without(requests, slot) }));
+      if (answered === "friend" || answered === "refused" || answered === "none") settled(slot);
       void open();
       return answered;
     },
