@@ -18,10 +18,28 @@ const SIZES = [
 const ROBOT = /Sp[ée]cimen\s\d+/u;
 const TOLD = { fr: "Cellule du jeu, pas un joueur", en: "A cell of the game, not a player" };
 
+const HOUR = 3_600_000;
+const ARMY = {
+  troops: { hunter: 60, armored: 60, swift: 60 },
+  organelles: { nursery: 6, receptor: 5 },
+  mine: ({ now }) => ({ spies: 2, spiesAt: now }),
+};
+const WATCHED = {
+  mine: ({ now }) => ({
+    placeReadyAt: { "o:435": now + 1.75 * HOUR },
+    spiedUntil: { "o:469": now + 12 * HOUR },
+  }),
+};
+const onMap = (id, fr, en) => ({
+  ...{ open: ["tab-map", "cut-you"], goes: { fr, en }, spot: id, change: ARMY, robot: true },
+});
+
 const SCENES = {
   carte: { open: ["tab-map", "cut-you"], goes: { fr: "68 O 94 S", en: "68 W 94 S" }, map: true },
-  "fiche-robot-carte": { open: ["tab-stories", "rubric-rivals"], rival: false, robot: true },
-  "fiche-joueur-carte": { open: ["tab-stories", "rubric-rivals"], rival: true, robot: false },
+  "fiche-robot-carte": onMap("o:435", "69 O 96 S", "69 W 96 S"),
+  "fiche-allie-carte": { ...onMap("o:228", "0 114 S", "0 114 S"), ally: true },
+  "fiche-robot-liste": { open: ["tab-stories", "rubric-rivals"], rival: false, robot: true },
+  "fiche-joueur-liste": { open: ["tab-stories", "rubric-rivals"], rival: true, robot: false },
   classement: { open: ["tab-season"], says: ROBOT, show: "ranking-open" },
   "fiche-robot": { open: ["tab-season"], row: "robot", says: ROBOT, robot: true },
   "fiche-joueur": { open: ["tab-season"], row: "human", robot: false },
@@ -30,6 +48,10 @@ const SCENES = {
   rivaux: { open: ["tab-stories", "rubric-rivals"], says: ROBOT },
   "rivaux-gros-chiffres": {
     ...{ open: ["tab-stories", "rubric-rivals"], says: ROBOT },
+    ...{ write: [".rival-guard strong", "13\u202F542–22\u202F065"] },
+  },
+  "rivaux-sur-gardes": {
+    ...{ open: ["tab-stories", "rubric-rivals"], change: WATCHED, says: ROBOT },
     ...{ write: [".rival-guard strong", "13\u202F542–22\u202F065"] },
   },
   alliance: { open: ["tab-alliance", "rubric-help"], show: "alliance-bench" },
@@ -103,6 +125,21 @@ const broken = `(() => {
   }
   return found;
 })()`;
+const words = `[...document.querySelectorAll(".rival-state")].flatMap((one) => {
+  const range = document.createRange();
+  range.selectNodeContents(one);
+  const tops = new Set([...range.getClientRects()].map((box) => Math.round(box.top)));
+  return tops.size > 1 ? [one.textContent + " sur " + tops.size + " lignes"] : [];
+})`;
+const leads = `(() => {
+  const told = document.querySelector('${byId("rival-robot")}');
+  if (told === null) return [];
+  const { bottom } = told.getBoundingClientRect();
+  const others = [...told.parentElement.children].filter((one) => one !== told);
+  return others.every((one) => one.getBoundingClientRect().top >= bottom - 0.5)
+    ? []
+    : ["la phrase du robot n'est pas en tête, seule sur sa ligne"];
+})()`;
 const widths = `(() => {
   const all = [...document.querySelectorAll(".map-ocean .map-label")]
     .filter((one) => /Sp[ée]cimen/u.test(one.textContent));
@@ -121,11 +158,29 @@ async function openRival(page, human) {
   await sleep(700);
 }
 
+function changed(visit, { troops = {}, organelles = {}, mine = () => ({}) }) {
+  const { state } = visit;
+  const own = {
+    troops: { ...state.troops, ...troops },
+    organelles: { ...state.organelles, ...organelles },
+  };
+  return { ...visit, state: { ...state, ...own, ...mine(state) } };
+}
+
 async function play(page, scene, visit, lang) {
   await page.call("Network.enable");
   await page.call("Network.setBlockedURLs", { urls: ["*supabase.co*", "*origins27.com*"] });
   const local = { ...NO_TUTORIAL };
-  await page.before(stub({ lang, visit, page: PAGE, word: null, local, told: {} }));
+  await page.before(
+    stub({
+      lang,
+      visit: changed(visit, scene.change ?? {}),
+      page: PAGE,
+      word: null,
+      local,
+      told: {},
+    }),
+  );
   await load(page, `${BASE}/`);
   await sleep(2500);
   for (const id of scene.open) await touch(page, byId(id));
@@ -143,13 +198,20 @@ async function play(page, scene, visit, lang) {
     await touch(page, byId("coords-go-show"));
     await sleep(1500);
   }
+  if (scene.spot !== undefined) {
+    await touch(page, byId("zoom-in"));
+    await sleep(900);
+    await touch(page, `${byId("cut-target-rival")}[data-id="${scene.spot}"]`);
+  }
   if (scene.rival !== undefined) await openRival(page, scene.rival);
   if (scene.report !== undefined) await touch(page, `${byId("journal-row")} button`, scene.report);
 }
 
 async function check(page, scene, lang) {
   const text = await page.evaluate("document.body.innerText");
-  const found = await page.evaluate(`[...${clipped}, ...${spilled}, ...${broken}]`);
+  const found = await page.evaluate(
+    `[...${clipped}, ...${spilled}, ...${broken}, ...${words}, ...${leads}]`,
+  );
   if (await page.evaluate("document.documentElement.scrollWidth > innerWidth"))
     found.push("la page déborde");
   if (MODE === "avant") return found;
@@ -157,6 +219,11 @@ async function check(page, scene, lang) {
   if (scene.says !== undefined && !scene.says.test(text)) found.push("aucun Spécimen");
   if (scene.robot !== undefined && text.includes(TOLD[lang]) !== scene.robot)
     found.push(`« ${TOLD[lang]} » : ${String(!scene.robot)}`);
+  if (
+    scene.ally === true &&
+    !(await page.evaluate(`document.querySelector('${byId("rival-ally")}') !== null`))
+  )
+    found.push("la fiche ne dit pas « Allié »");
   if (scene.map === true) {
     const [count, wide] = await page.evaluate(widths);
     console.log(`  ${String(count)} étiquettes de robot, la plus large ${wide.toFixed(1)} px`);

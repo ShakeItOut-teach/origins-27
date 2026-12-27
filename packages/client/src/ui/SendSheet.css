@@ -247,6 +247,12 @@
   }
 }
 
+@container send (max-width: 400px) {
+  .send-who h2 {
+    font-size: var(--font-size-5);
+  }
+}
+
 @container send (max-width: 360px) {
   .send-head,
   .send-scroll,
@@ -261,7 +267,6 @@
 
   .send-who h2 {
     min-height: 44px;
-    font-size: var(--font-size-5);
   }
 
   .send-facts {
