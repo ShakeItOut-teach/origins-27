@@ -96,6 +96,26 @@ describe("un rival sur ses gardes", () => {
     const row = html.slice(html.indexOf(`data-testid="rival-${rival.id}"`)).split("</button>")[0];
     expect(row).toContain("1 h 59");
   });
+
+  it("une phrase porte sa marque, une durée seule non : elle seule prend sa propre ligne", () => {
+    const state = allied();
+    const [wary, seen, calm] = nearRivals(state).filter((one) => !isAlly(state, one));
+    if (wary === undefined || seen === undefined || calm === undefined) throw new Error("voisins");
+    const watched = {
+      ...state,
+      placeReadyAt: { [wary.id]: state.now + 119 * 60_000 },
+      spiedUntil: { [seen.id]: state.now + 119 * 60_000 },
+    };
+    const html = renderToStaticMarkup(
+      createElement(RivalsView, { state: watched, lang: "fr", onOrder: () => false }),
+    );
+    const marked = (id: string): boolean =>
+      html
+        .slice(html.indexOf(`data-testid="rival-${id}"`))
+        .split("</button>")[0]
+        ?.includes('class="rival-state is-phrase"') ?? false;
+    expect([marked(wary.id), marked(seen.id), marked(calm.id)]).toEqual([true, true, false]);
+  });
 });
 
 describe("la fiche d'un rival passe par le dialogue commun (F-12, G-17)", () => {

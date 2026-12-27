@@ -40,6 +40,16 @@ export function RivalsView({ state, lang, onOrder }: Props) {
           const spiedFor = (state.spiedUntil[rival.id] ?? 0) - state.now;
           const closedFor = restingMs(state, rival.id);
           const mine = sortieAt(state, "raid", rival.id);
+          const told =
+            mine !== null
+              ? backTime(mine.returnsAt, state.now, lang)
+              : closedFor > 0
+                ? `${t("state.rivalClosed")} ${formatDuration(closedFor, lang)}`
+                : spiedFor > 0
+                  ? `${t("state.spied")} ${formatAway(spiedFor, lang)}`
+                  : formatDuration(offer.durationMs, lang);
+          const isPhrase =
+            mine === null ? closedFor > 0 || spiedFor > 0 : mine.returnsAt <= state.now;
           const guard = rivalFight(state, rival).guard;
           const shown = guard.known === "none" ? t("label.guardUnknown") : guardText(guard, lang);
           return (
@@ -61,15 +71,7 @@ export function RivalsView({ state, lang, onOrder }: Props) {
                   <span className="rival-name-text">{organismName(lang, rival.name)}</span>
                 </span>
                 <RivalGuard human={rival.human} value={shown} lang={lang} />
-                <span className="rival-state">
-                  {mine !== null
-                    ? backTime(mine.returnsAt, state.now, lang)
-                    : closedFor > 0
-                      ? `${t("state.rivalClosed")} ${formatDuration(closedFor, lang)}`
-                      : spiedFor > 0
-                        ? `${t("state.spied")} ${formatAway(spiedFor, lang)}`
-                        : formatDuration(offer.durationMs, lang)}
-                </span>
+                <span className={`rival-state${isPhrase ? " is-phrase" : ""}`}>{told}</span>
               </button>
             </li>
           );

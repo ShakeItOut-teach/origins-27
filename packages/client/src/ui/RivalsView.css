@@ -152,4 +152,8 @@
   .rival-state {
     grid-area: 2 / 2;
   }
+
+  .rival-state.is-phrase {
+    grid-area: 3 / 2 / auto / 4;
+  }
 }
