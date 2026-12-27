@@ -1,0 +1,166 @@
+.passage-page {
+  position: fixed;
+  inset: 0;
+  z-index: var(--layer-top);
+  display: grid;
+  align-content: safe center;
+  justify-items: center;
+  overflow-y: auto;
+  padding: max(var(--space-5), env(safe-area-inset-top)) var(--space-5)
+    max(var(--space-5), env(safe-area-inset-bottom));
+  background: var(--night);
+}
+
+.passage-body {
+  display: grid;
+  gap: var(--space-4);
+  width: min(100%, 420px);
+}
+
+.passage-body > h1 {
+  margin: 0;
+  font-family: var(--font-title);
+  font-weight: 600;
+  font-size: var(--font-size-6);
+  line-height: 1.1;
+}
+
+.passage-text,
+.passage-soft,
+.passage-said {
+  margin: 0;
+  line-height: 1.35;
+}
+
+.passage-text {
+  font-size: var(--font-size-4);
+}
+
+.passage-soft {
+  color: var(--text-soft);
+  font-size: var(--font-size-3);
+}
+
+.passage-label {
+  color: var(--text-soft);
+  font-size: var(--font-size-2);
+  line-height: 1.35;
+}
+
+.passage-acts,
+.passage-form {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.passage-acts > .button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
+.passage-form {
+  padding-bottom: var(--keyboard);
+}
+
+.passage-form.is-lifted > .passage-text {
+  display: none;
+}
+
+.passage-code {
+  display: grid;
+  gap: var(--space-1);
+  justify-items: center;
+  padding: var(--space-4) 0;
+  border-top: var(--line);
+  border-bottom: var(--line);
+}
+
+.passage-digits {
+  color: var(--text);
+  font: 500 var(--font-size-8) / 1 var(--font-number);
+  text-align: center;
+  white-space: nowrap;
+  user-select: text;
+}
+
+.field.passage-field {
+  width: 100%;
+  font: 500 var(--font-size-6) / 1 var(--font-number);
+  text-align: center;
+}
+
+.field.passage-field[aria-invalid="true"] {
+  border-color: var(--coral);
+}
+
+.passage-said {
+  display: flex;
+  align-items: start;
+  gap: var(--space-2);
+  color: var(--text-soft);
+  font-size: var(--font-size-3);
+}
+
+.passage-said.is-wrong {
+  color: var(--coral);
+}
+
+.passage-steps {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.passage-steps > li {
+  display: flex;
+  align-items: start;
+  gap: var(--space-3);
+  font-size: var(--font-size-3);
+  line-height: 1.35;
+}
+
+.passage-steps .line-icon {
+  margin-left: auto;
+  color: var(--icon);
+}
+
+.passage-rank {
+  flex: none;
+  min-width: var(--space-3);
+  color: var(--accent);
+  font: 500 var(--font-size-3) / 1.35 var(--font-number);
+}
+
+.passage-games {
+  display: grid;
+  margin: 0;
+}
+
+.passage-game {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-3) 0;
+  border-top: var(--line);
+}
+
+.passage-game:last-child {
+  border-bottom: var(--line);
+}
+
+.passage-game > dd {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+}
+
+.passage-pair {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  margin-top: var(--space-2);
+}

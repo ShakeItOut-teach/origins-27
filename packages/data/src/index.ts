@@ -191,3 +191,5 @@ export type { LinkTextKey } from "./i18n/link";
 export { enAddress, frAddress } from "./i18n/address";
 export type { AddressTextKey } from "./i18n/address";
 export type { ScienceTexts } from "./i18n/science";
+export { enPassage, frPassage } from "./i18n/passage";
+export type { PassageTextKey } from "./i18n/passage";
