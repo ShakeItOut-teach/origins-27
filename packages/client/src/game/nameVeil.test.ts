@@ -81,6 +81,20 @@ describe("un nom signalé ne se voit plus chez celui qui l'a signalé", () => {
     expect(unnamed({ name: "Vilain" })).toEqual({ name: SPECIES });
   });
 
+  it("la partie d'un autre compte arrive sans rechargement : les noms cachés s'oublient", async () => {
+    await hear("etat", { state: { seed: 1 } });
+    hideName(VILAIN);
+    await hear("ordre", { state: { seed: 1 } });
+    await hear("etat", { reportedNames: null });
+    expect(unnamed({ name: "Vilain" })).toEqual({ name: SPECIES });
+    const visit = { state: { seed: 2, name: "Vilain" }, reportedNames: null };
+    expect(await hear("etat", visit)).toEqual(visit);
+    expect(unnamed({ name: "Vilain" })).toEqual({ name: "Vilain" });
+    hideName(VILAIN);
+    await hear("ordre", { state: { seed: 3 } });
+    expect(unnamed({ name: "Vilain" })).toEqual({ name: "Vilain" });
+  });
+
   it("son propre nom et les écrans du gardien disent toujours vrai", async () => {
     hideName(VILAIN);
     for (const path of ["nom", "noms", "triche"])

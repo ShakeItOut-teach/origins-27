@@ -10,6 +10,7 @@ const listeners = new Set<() => void>();
 const told = new Map<string, string>();
 let known: ReadonlyMap<string, string> = new Map();
 let hidden: ReadonlyMap<string, string> = new Map();
+let game: number | null = null;
 
 const plain = (word: string): string => word.replace(/[$()*+.?[\\\]^{|}]/g, "\\$&");
 
@@ -71,12 +72,19 @@ function learn(names: unknown): void {
   show();
 }
 
+function visited(state: unknown): void {
+  if (!isRecord(state) || typeof state.seed !== "number") return;
+  if (game !== null && game !== state.seed) forgetHiddenNames();
+  game = state.seed;
+}
+
 export function heardFrom(path: string, response: Response): Response {
   if (UNVEILED.has(path)) return response;
   const read = response.json.bind(response);
   response.json = async () => {
     const payload: unknown = await read();
-    if (path === "etat" && isRecord(payload)) learn(payload.reportedNames);
+    if (isRecord(payload) && (path === "etat" || path === "ordre")) visited(payload.state);
+    if (isRecord(payload) && path === "etat") learn(payload.reportedNames);
     return unnamed(payload);
   };
   return response;
