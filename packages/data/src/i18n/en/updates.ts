@@ -2,6 +2,8 @@
 import type { UpdateTextKey } from "../fr/updates";
 
 export const enUpdates = {
+  "update.chosenName":
+    "Choose your name: in “My game”, Profile tab, tap the pencil next to your name. Everyone will see it, and you can change it once a week.",
   "update.friendsTab":
     "“My game” has a Friends tab: share your link or your QR code. Each friend it brings gets a hero chest, and earns you another when they are well under way.",
   "update.friendAsk":

@@ -124,6 +124,7 @@ export const enGuardGestures = {
   "gesture.friendAskSent": "Friend requests: sent",
   "gesture.friendAskAccepted": "Friend requests: accepted, crossed ones included",
   "gesture.friendAskRefused": "Friend requests: refused",
+  "gesture.nameEdit": "Player name: the pencil touched",
   "gesture.nameFirst": "Player name: chosen for the first time",
   "gesture.nameChanged": "Player name: changed",
   "gesture.nameShape": "Player name: refused, its length or its characters",

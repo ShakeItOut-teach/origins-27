@@ -122,6 +122,7 @@ export const frGuardGestures = {
   "gesture.friendAskSent": "Demandes d’ami\u00A0: envoyées",
   "gesture.friendAskAccepted": "Demandes d’ami\u00A0: acceptées, celles qui se croisent comprises",
   "gesture.friendAskRefused": "Demandes d’ami\u00A0: refusées",
+  "gesture.nameEdit": "Nom du joueur\u00A0: le crayon touché",
   "gesture.nameFirst": "Nom du joueur\u00A0: choisi pour la première fois",
   "gesture.nameChanged": "Nom du joueur\u00A0: changé",
   "gesture.nameShape": "Nom du joueur\u00A0: refusé, sa longueur ou ses caractères",

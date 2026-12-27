@@ -51,6 +51,7 @@ export const PORTRAIT_GESTURES = [
   "portraitPath",
   "playerOpen",
   "playerMap",
+  "nameEdit",
 ] as const;
 
 export function portraitGesture<Kind extends keyof Portrait>(

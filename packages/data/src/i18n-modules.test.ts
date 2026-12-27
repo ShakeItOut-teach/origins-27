@@ -4,6 +4,7 @@ import { en, fr } from "./index";
 import { enArrivalFilm, frArrivalFilm } from "./arrival-film";
 import { enCentrosomePage, frCentrosomePage } from "./centrosome-page";
 import { enFriendsPage, frFriendsPage } from "./friends-page";
+import { enProfileName, frProfileName } from "./profile-name";
 import { enUpdates, frUpdates } from "./updates";
 
 /** Le disque, pour lister les modules de textes (Node, dans un essai seulement). */
@@ -43,11 +44,27 @@ describe("une clé de texte, un seul module", () => {
   for (const [lang, texts] of [
     [
       "fr",
-      { ...fr, ...frUpdates, ...frGuard, ...frCentrosomePage, ...frArrivalFilm, ...frFriendsPage },
+      {
+        ...fr,
+        ...frUpdates,
+        ...frGuard,
+        ...frCentrosomePage,
+        ...frArrivalFilm,
+        ...frFriendsPage,
+        ...frProfileName,
+      },
     ],
     [
       "en",
-      { ...en, ...enUpdates, ...enGuard, ...enCentrosomePage, ...enArrivalFilm, ...enFriendsPage },
+      {
+        ...en,
+        ...enUpdates,
+        ...enGuard,
+        ...enCentrosomePage,
+        ...enArrivalFilm,
+        ...enFriendsPage,
+        ...enProfileName,
+      },
     ],
   ] as const) {
     it(`${lang} : aucune clé n'est écrite dans deux modules`, async () => {
