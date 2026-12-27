@@ -3,12 +3,22 @@ import type { PlayerState } from "@o27/core";
 import { BALANCE, EVOLUTION_BRANCHES, EVOLUTION_IDS } from "@o27/data";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import type * as React from "react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { BRANCH_TONES } from "../game/glyphsBranches";
+import { mountLive } from "../game/liveHooks.fixture";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { readSheet, ruleOf } from "../game/tokenSheet.fixture";
+import { choose, forget } from "../game/treeChoice";
+import { EvolutionDetail } from "./EvolutionDetail";
 import { EvolutionPanel } from "./EvolutionPanel";
+import { propsOf } from "./heldHooks.fixture";
+
+vi.mock("react", async (original) => {
+  const real = await original<typeof React>();
+  return { ...real, ...(await import("../game/liveHooks.fixture")).liveHooks({ ...real }) };
+});
 
 /**
  * L'arbre des évolutions sans tirage de saison (RJ-03, maquette « après » de RJ-02) : les
@@ -172,5 +182,53 @@ describe("le « ? » de l'onglet Évoluer (ADR 0233)", () => {
       expect(button).toBeGreaterThan(html.indexOf('class="tree-detail-tag"'));
       expect(button).toBeLessThan(html.indexOf('class="tree-detail-effect"'));
     }
+  });
+});
+
+describe("l'aide ouverte dans la fiche (ADR 0233)", () => {
+  const sheet = readSheet("../ui/TreeDetail.css");
+
+  it("le prix collé descend jusqu'au bord de la fiche", () => {
+    expect(ruleOf(sheet, ".tree-detail-act")).toMatch(
+      /^\s*bottom: calc\(-1 \* var\(--space-2\)\);$/m,
+    );
+  });
+
+  it("la phrase d'aide garde sa marge dans la fiche", () => {
+    expect(ruleOf(sheet, ".tree-detail .legend p")).toContain("margin-top: var(--space-3)");
+  });
+
+  it("aide ouverte, le prix se décolle sur tout écran court, même large", () => {
+    const [, short = ""] = sheet.split("@media (max-height: 640px) {");
+    expect(ruleOf(short, ".tree-detail:has(> .legend) .tree-detail-act")).toContain(
+      "position: static",
+    );
+  });
+});
+
+describe("le lien du refus", () => {
+  beforeEach(() => {
+    forget("evolutions");
+  });
+  afterEach(() => {
+    forget("evolutions");
+  });
+
+  it("ouvre la fiche de la case nommée", () => {
+    choose("evolutions", "frenzy");
+    const base = player(27);
+    const live = mountLive(EvolutionPanel, {
+      state: { ...base, organelles: { ...base.organelles, plasmid: 3 } },
+      lang: "fr",
+      onOrder: () => undefined,
+      onOpenStore: () => undefined,
+      title: "",
+      help: null,
+    });
+    const shown = () => propsOf(live.tree(), EvolutionDetail);
+    expect(shown()?.id).toBe("frenzy");
+    shown()?.onChoose("venom");
+    expect(shown()?.id).toBe("venom");
+    live.unmount();
   });
 });

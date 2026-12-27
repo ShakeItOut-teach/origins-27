@@ -104,7 +104,7 @@ function branchIcon(branch: EvolutionBranch): TreeIcon {
   return { name: `branch-${branch}`, layers: BRANCH_GLYPHS[branch], tone: BRANCH_TONES[branch] };
 }
 
-function evolutionLook(state: PlayerState, id: EvolutionId): TreeLook {
+export function evolutionLook(state: PlayerState, id: EvolutionId): TreeLook {
   if (state.research?.evolution === id) return "running";
   const blocked = researchOffer(state, id).blocked;
   if (blocked === "maxLevel") return "maxed";

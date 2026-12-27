@@ -12,6 +12,7 @@ const SIZES = [
   { width: 320, height: 568 },
   { width: 375, height: 812 },
   { width: 412, height: 900 },
+  { width: 812, height: 375 },
   { width: 1280, height: 800 },
 ];
 
@@ -71,7 +72,11 @@ const legendSeen = `(() => {
 })()`;
 
 async function oneScene(browser, size, scene) {
-  const page = await browser.page({ ...size, scale: 2, mobile: size.width < 768 });
+  const page = await browser.page({
+    ...size,
+    scale: 2,
+    mobile: Math.min(size.width, size.height) < 768,
+  });
   try {
     await openTrial(page, {
       base: BASE,
