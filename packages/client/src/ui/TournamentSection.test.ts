@@ -43,7 +43,7 @@ describe("le tournoi du monde, compté", () => {
     // La ligne du joueur dit « Vous », pas seulement sa graisse (G-57).
     expect(html).toContain("tournament-row is-apex is-me");
     expect(text).toContain("Ankylosaure · Les Abyssaux");
-    expect(text).toContain("Ptérosaure · Organisme de l’océan");
+    expect(text).toContain("Ptérosaure · Cellule du jeu");
     expect(text).toContain("Stégosaure · Sans alliance");
     expect(text).toContain("leurs points ne comptent pour aucune alliance");
   });

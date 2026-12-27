@@ -21,9 +21,9 @@ export const enTournament = {
   "tournament.won.other": "{n} meetings won",
   "tournament.banners": "The alliances",
   "tournament.standings": "The APEX of world {world}",
-  "tournament.ocean": "Ocean organism",
+  "tournament.ocean": "Cell of the game",
   "tournament.oceanNote":
-    "Ocean organisms that left the water played too; their points count for no alliance.",
+    "Cells of the game that left the water played too; their points count for no alliance.",
   "tournament.unaligned": "No alliance",
   "tournament.unknownFoe": "Another lineage",
   "tournament.showAll": "See all {n} APEX",

@@ -366,7 +366,7 @@
       "packages/client/src/game/tournament-army.test.ts": 2,
       "packages/client/src/game/tournament-army.ts": 1,
       "packages/client/src/game/tournament-text.test.ts": 2,
-      "packages/client/src/game/tournament-text.ts": 19,
+      "packages/client/src/game/tournament-text.ts": 18,
       "packages/client/src/game/tournament.fixture.ts": 10,
       "packages/client/src/game/tournament.test.ts": 3,
       "packages/client/src/game/tournament.ts": 27,

@@ -115,7 +115,6 @@ export function seasonDate(lang: Lang, seasonStart: number): string {
   });
 }
 
-/** Sous le nom d'un APEX : sa lignée, puis son alliance, « Sans alliance » ou « Organisme de l'océan ». */
 export function standingCaption(lang: Lang, row: StandingRow): string {
   const t = (key: TextKey): string => translate(lang, key);
   let who = t("tournament.ocean");
