@@ -48,7 +48,8 @@ Règles :
 - On ne bloque jamais un joueur qui a de quoi payer (décision du propriétaire, 2026-11-25) :
   aucun plafond de niveau n'est daté. Organites jusqu'au niveau 20, évolutions du Noyau
   jusqu'au niveau 10, recherche militaire jusqu'au niveau 8, dès que leur mécanique est
-  ouverte. Ce sont les prix et les durées qui ralentissent. Au bout du chemin ordinaire
+  ouverte, sauf l'ordre des évolutions dans une branche (ADR 0234). Ce sont les prix et les durées
+  qui ralentissent. Au bout du chemin ordinaire
   (organites au niveau 5), la fenêtre « Aller plus loin » montre ces voies aux plus assidus.
 
 - Les cellules filles de niveau 2 à 5 ne s'ouvrent pas à date (lot 3, ADR 0104, décision 6B ;

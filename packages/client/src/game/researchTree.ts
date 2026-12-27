@@ -27,7 +27,7 @@ import type { Layer } from "./engrave";
 import { BRANCH_GLYPHS, BRANCH_TONES } from "./glyphsBranches";
 import type { BranchTone } from "./glyphsBranches";
 import { EVOLUTION_GLYPHS } from "./glyphsEvolutions";
-import { missingText } from "./organelle-needs";
+import { missingEvolution, missingText } from "./organelle-needs";
 import { fillText, levelOutOf, localeOf, translate } from "./text";
 import type { Lang } from "./text";
 
@@ -104,7 +104,7 @@ function branchIcon(branch: EvolutionBranch): TreeIcon {
   return { name: `branch-${branch}`, layers: BRANCH_GLYPHS[branch], tone: BRANCH_TONES[branch] };
 }
 
-function evolutionLook(state: PlayerState, id: EvolutionId): TreeLook {
+export function evolutionLook(state: PlayerState, id: EvolutionId): TreeLook {
   if (state.research?.evolution === id) return "running";
   const blocked = researchOffer(state, id).blocked;
   if (blocked === "maxLevel") return "maxed";
@@ -331,6 +331,10 @@ export function drillEffect(state: PlayerState, lang: Lang, id: DrillId): string
 export function evolutionBlockReason(state: PlayerState, lang: Lang, id: EvolutionId) {
   const offer = researchOffer(state, id);
   if (offer.blocked === "maxLevel") return translate(lang, "tree.state.maxed");
+  if (offer.blocked === "needsEvolution" && offer.below !== null) {
+    const { before, item, after } = missingEvolution(lang, offer.below);
+    return `${before}${item}${after}`;
+  }
   // Le Plasmide n'est pas au niveau voulu : le refus commun le nomme (ADR 0104).
   if (offer.blocked === "needsOrganelle") return missingText(lang, offer.missing);
   return null;

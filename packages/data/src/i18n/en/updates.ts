@@ -4,6 +4,8 @@ import type { UpdateTextKey } from "../fr/updates";
 export const enUpdates = {
   "update.keptGame":
     "When an email opens another game, your previous game stays kept: open it again in “My game”, Settings tab.",
+  "update.evolutionChain":
+    "Evolutions now climb step by step: raise an evolution to open the next on its branch. You keep all your levels.",
   "update.specimens":
     "The cells of the game are now called “Specimen”, followed by a number. Behind every other name there is a real person: the “human” label is no longer needed, so it is gone.",
   "update.quickFinish": "Your boosters finish a worksite or an evolution at once: tap “Finish”.",

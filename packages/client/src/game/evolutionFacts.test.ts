@@ -4,6 +4,7 @@ import { EVOLUTION_IDS } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { evolutionLegend, runningFact } from "./evolutionFacts";
 import { evolutionPriceIcons } from "./priceIcons";
+import { translate } from "./text";
 
 const NOW = Date.UTC(2026, 11, 7, 9, 0);
 const FIRST = EVOLUTION_IDS[0];
@@ -48,6 +49,16 @@ describe("la légende des évolutions", () => {
     }
     expect(shown).not.toContain("boost");
     expect(new Set(shown).size).toBe(shown.length);
+  });
+
+  it("le cadenas est nommé quand une case est fermée, et seulement alors", () => {
+    const lock = evolutionLegend(player(), "fr", FIRST).find((entry) => entry.id === "lock");
+    expect(lock?.text).toBe(translate("fr", "legend.closed"));
+    const base = player();
+    const evolutions = { ...base.evolutions };
+    for (const id of EVOLUTION_IDS) evolutions[id] = 3;
+    const open = player({ evolutions, organelles: { ...base.organelles, plasmid: 5 } });
+    expect(ids(open, FIRST)).not.toContain("lock");
   });
 
   it("Fourrage : la légende dit la récolte dans l'océan", () => {

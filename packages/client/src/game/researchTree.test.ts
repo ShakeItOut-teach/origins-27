@@ -37,6 +37,13 @@ function expressing(state: PlayerState, evolution: EvolutionId): PlayerState {
   return { ...state, research: { evolution, toLevel: 1, endsAt: NOW + 60_000 } };
 }
 
+function linesOpen(): PlayerState {
+  const base = player();
+  const evolutions = { ...base.evolutions };
+  for (const id of EVOLUTION_IDS) evolutions[id] = BALANCE.research.openLevel;
+  return { ...base, organelles: { ...base.organelles, plasmid: 4 }, evolutions };
+}
+
 const nodes = (tree: Tree) => tree.branches.flatMap((branch) => branch.nodes);
 
 describe("textes de l'arbre", () => {
@@ -88,11 +95,24 @@ describe("les évolutions de la cellule en arbre", () => {
 
   it("dans tous les mondes, aucune n'est dormante ni favorisée : chacune dit son niveau (RJ-03)", () => {
     for (let worldSeed = 0; worldSeed <= 40; worldSeed++) {
-      for (const node of nodes(evolutionTree({ ...player(), worldSeed }, "fr"))) {
+      for (const node of nodes(evolutionTree({ ...linesOpen(), worldSeed }, "fr"))) {
         expect(node.look).toBe("open");
-        expect(node.tag).toBe(`0/${String(BALANCE.research.maxLevel)}`);
-        expect(node.label).toBe(`${node.name}, niveau 0 sur ${String(BALANCE.research.maxLevel)}.`);
+        expect(node.tag).toBe(`3/${String(BALANCE.research.maxLevel)}`);
+        expect(node.label).toBe(`${node.name}, niveau 3 sur ${String(BALANCE.research.maxLevel)}.`);
       }
+    }
+  });
+
+  it("au départ, seule la première case de chaque branche est ouverte, les autres disent laquelle monter", () => {
+    for (const branch of evolutionTree(player(), "fr").branches) {
+      expect(branch.nodes.map((node) => node.look)).toEqual([
+        "open",
+        ...branch.nodes.slice(1).map(() => "blocked"),
+      ]);
+      branch.nodes.slice(1).forEach((node, index) => {
+        const below = branch.nodes[index]?.name ?? "";
+        expect(node.label).toContain(`Il vous manque\u00A0: ${below} 3`);
+      });
     }
   });
 
@@ -307,7 +327,7 @@ describe("la recherche militaire en arbre", () => {
 
 describe("ce qui empêche d'exprimer une évolution", () => {
   it("sous le Plasmide, aucune ne dit rien : la saison n'en endort plus (RJ-03)", () => {
-    const state = player();
+    const state = linesOpen();
     for (const id of EVOLUTION_IDS) expect(evolutionBlockReason(state, "fr", id)).toBeNull();
   });
 
