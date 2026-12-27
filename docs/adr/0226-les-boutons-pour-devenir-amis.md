@@ -5,8 +5,8 @@ Date : 2026-12-27 · État : proposée ; ce que le propriétaire a dit est cité
 `docs/specs/2026-12-24-amis-et-photo-de-profil-design.md`, parties 5.5, 5.6, 9.3, 9.4 et la ligne 9 b de la partie 12.
 
 Change en partie l'ADR 0193 (la fiche d'un joueur porte l'amitié, sous « Voir sur la carte ») et l'ADR 0216 (l'onglet Amis montre les demandes reçues ;
-« Ne plus être amis » est dans la même zone que les autres boutons). Change la charte : `docs/identite/charte.md` (le jeton `--gold`, la pastille d'attente, G-13) et
-`docs/identite/charte-ecrans.md` (les demandes, les tailles).
+le point jaune du dehors s'allume aussi pour une demande, son point 9 ; « Ne plus être amis » est dans la même zone que les autres boutons, y compris depuis le classement, son point 10). Change la charte : `docs/identite/charte.md` (le jeton `--gold`, la pastille d'attente, G-13),
+`docs/identite/charte-ecrans.md` (les demandes, les tailles) et `docs/identite/charte-mouvement-son.md` (le silence d'une demande d'ami).
 
 Aucun ordre, aucune migration, aucun format de partie. Les réponses du serveur sont celles des ADR 0225 et 0227.
 
@@ -52,7 +52,8 @@ Toutes sont des **choix de Claude, à confirmer**.
     fermer finit le lien. **L'attente ne se montre pas** : la réponse peut être « rien à dire », et une fenêtre se serait ouverte pour rien ; la partie reste jouable, et une panne se dit.
     **Saison close : aucune fenêtre**, et le lien est fini. « Voir sur la carte » ne mènerait nulle part, et la demande ne serait lue par personne.
 13. **Seule une partie qui existait déjà (`created: false`) demande où est l'ami.** Un joueur qui vient de naître garde son arrivée, sans appel ni fenêtre de plus (ADR 0215).
-14. **La note de nouveautés arrive avec le classement**, pas avec l'onglet Amis : elle envoie toucher un nom dans le classement, qui s'ouvre plus tard (F-03).
+14. **Demander, devenir amis et refuser sont muets** (G-22) : le `click` du bouton suffit, et la fiche dit la suite. Un son quand on devient amis serait un ajout.
+15. **La note de nouveautés arrive avec le classement**, pas avec l'onglet Amis : elle envoie toucher un nom dans le classement, qui s'ouvre plus tard (F-03).
 
 ## Mesures (C-17)
 

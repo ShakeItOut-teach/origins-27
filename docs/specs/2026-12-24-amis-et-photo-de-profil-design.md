@@ -781,7 +781,7 @@ Même Wi-Fi : jamais un refus. Le nombre d'amis comptés venus de la même adres
 - Le portrait suit la partie ; le titre d'APEX se relit si elle n'en a pas (7.6).
 - Sans courriel donné, une réinstallation perd tout, comme la partie aujourd'hui : l'onglet Amis le dit, avec le
   chemin vers Réglages.
-- Les demandes s'effacent après sept jours. À la fin de la saison, elles ne se montrent plus et ne s'acceptent plus, mais comptent encore dans les dix jusqu'à leurs sept jours. Elles ne suivent pas une partie retrouvée par courriel : celles des deux comptes s'effacent. **Construit (ADR 0225).**
+- Les demandes s'effacent après sept jours. Au début de la saison suivante, elles ne se montrent plus et ne s'acceptent plus, mais comptent encore dans les dix jusqu'à leurs sept jours. Entre la fermeture et ce jour, le serveur les accepte encore, sans aucun écran pour le faire. Elles ne suivent pas une partie retrouvée par courriel : celles des deux comptes s'effacent. **Construit (ADR 0225).**
 - Supprimer son compte efface tout ; il disparaît de la liste des autres, sans nom gardé (C-09). La page des
   règles et de la confidentialité dit ce que le lien garde.
 

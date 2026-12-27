@@ -71,8 +71,8 @@ La ligne 9 de la conception réunissait le serveur et les boutons. Elle est coup
       joueur lié par une demande dans chaque sens, qui supprime son compte à cet instant, pouvait bloquer la reprise : PostgreSQL annulait l'une ou l'autre.
     - **Après elle**, si la partie est passée, deux sortes de nouvelles s'effacent en plus. Un ami commun par accord ne se lit qu'une fois : la plus ancienne « … est votre ami. » reste,
       pour ne pas rallumer une nouvelle déjà lue. Et une fin d'amitié du compte part si le visiteur lui rend cet ami.
-14. **Supprimer son compte** les efface avec lui. **À la fin de la saison**, elles ne se montrent plus et ne s'acceptent plus ; elles comptent encore dans les dix jusqu'à leurs
-    sept jours, puis la purge les efface. **La purge** passe après celle des nouvelles, par lots. À une remise à zéro, la table est dans la liste gardée, comme les autres tables d'amis.
+14. **Supprimer son compte** les efface avec lui. **Au début de la saison suivante**, elles ne se montrent plus et ne s'acceptent plus ; elles comptent encore dans les dix jusqu'à leurs
+    sept jours, puis la purge les efface. Entre la fermeture d'une saison et ce jour, le serveur les accepte encore, mais aucun écran ne permet plus de demander ni de répondre (ADR 0226, point 12). **La purge** passe après celle des nouvelles, par lots. À une remise à zéro, la table est dans la liste gardée, comme les autres tables d'amis.
 
 ### Les verrous (B-29)
 
