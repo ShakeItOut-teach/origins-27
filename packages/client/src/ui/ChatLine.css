@@ -38,3 +38,9 @@
 .chat-actions .chat-count {
   padding: 0 var(--space-2);
 }
+.chat-head strong {
+  overflow-wrap: anywhere;
+}
+.chat-head span {
+  flex: none;
+}

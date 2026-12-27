@@ -4,7 +4,7 @@
 }
 
 .chat-form textarea {
-  flex: 1;
+  flex: 1 1 160px;
   min-height: 44px;
   padding: var(--space-1) var(--space-2);
   border: 1px solid var(--ink);
@@ -13,4 +13,9 @@
   color: var(--ink);
   font: inherit;
   resize: vertical;
+}
+
+.chat-form .button {
+  flex-basis: 160px;
+  min-width: auto;
 }
