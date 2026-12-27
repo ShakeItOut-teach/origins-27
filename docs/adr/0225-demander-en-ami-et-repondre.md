@@ -140,7 +140,7 @@ plus avec les demandes.
 
 ## Ce qui reste
 
-- **`amis-deja-la`** (ADR 0226, écrite, sauf le lien) : les boutons sur la fiche, les demandes dans l'onglet, le point jaune, le lien ouvert par qui joue déjà, et dans « Règles et confidentialité », les
+- **`amis-deja-la`** (ADR 0226, écrite) : les boutons sur la fiche, les demandes dans l'onglet, le point jaune, le lien ouvert par qui joue déjà, et dans « Règles et confidentialité », les
   demandes gardées sept jours.
 - **Une demande écrite pendant un changement de compte**, entre la lecture de la liste des comptes et le verrou d'amis : son compte n'est pas pris d'avance. S'il était supprimé à cet
   instant, PostgreSQL arrêterait l'un des deux, sans rien laisser à moitié. Même limite que l'ADR 0209 pour un ami arrivé par le lien.

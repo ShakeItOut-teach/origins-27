@@ -1,14 +1,14 @@
 # ADR 0226 — Les boutons pour devenir amis quand on joue déjà
 
 Date : 2026-12-27 · État : proposée ; ce que le propriétaire a dit est cité entre guillemets, le reste est marqué « choix de Claude,
-à confirmer ». Branche `amis-deja-la`, partie de `prochaine-version` (fab236b1). Suite des ADR 0177, 0186, 0193, 0216 et 0225. Conception :
-`docs/specs/2026-12-24-amis-et-photo-de-profil-design.md`, parties 5.5, 5.6, 9.4 et la ligne 9 b de la partie 12.
+à confirmer ». Branche `amis-deja-la`, partie de `prochaine-version` (fab236b1). Suite des ADR 0177, 0186, 0193, 0216, 0225 et 0227. Conception :
+`docs/specs/2026-12-24-amis-et-photo-de-profil-design.md`, parties 5.5, 5.6, 9.3, 9.4 et la ligne 9 b de la partie 12.
 
 Change en partie l'ADR 0193 (la fiche d'un joueur porte l'amitié, sous « Voir sur la carte ») et l'ADR 0216 (l'onglet Amis montre les demandes reçues ;
 « Ne plus être amis » est dans la même zone que les autres boutons). Change la charte : `docs/identite/charte.md` (le jeton `--gold` et la pastille d'attente) et
 `docs/identite/charte-ecrans.md` (les demandes, les tailles).
 
-Aucun ordre, aucune migration, aucun format de partie. Les réponses du serveur sont celles de l'ADR 0225.
+Aucun ordre, aucune migration, aucun format de partie. Les réponses du serveur sont celles des ADR 0225 et 0227.
 
 ## Ce que le propriétaire a dit
 
@@ -20,7 +20,7 @@ Aucun ordre, aucune migration, aucun format de partie. Les réponses du serveur 
 Toutes sont des **choix de Claude, à confirmer**.
 
 1. **Tout se fait sur la fiche d'un joueur**, dans une seule zone sous « Voir sur la carte » : demander, lire « Demande envoyée », accepter, refuser, arrêter. On y vient du
-   classement, de l'onglet Amis et de la fenêtre de l'ami pillé. **Pas du portrait sur la carte** : sa fiche est déjà une fenêtre, et celle-ci s'ouvrirait
+   classement, de l'onglet Amis, du lien d'un ami et de la fenêtre de l'ami pillé. **Pas du portrait sur la carte** : sa fiche est déjà une fenêtre, et celle-ci s'ouvrirait
    par-dessus (G-18). La conception le prévoyait ; elle est corrigée.
 2. **La zone a une hauteur réservée** : le plus grand état y tient. Demander, attendre, échouer ou réussir ne fait bouger ni le portrait ni les boutons. Sur un écran de moins de 600 px de haut, le portrait passe de 140 à 104 px : « Accepter » et « Refuser » se voient sans défiler.
 3. **Un seul bouton blanc** (G-10) : « Voir sur la carte » le reste quand on peut demander ; il s'efface devant « Accepter » quand une demande attend.
@@ -37,15 +37,21 @@ Toutes sont des **choix de Claude, à confirmer**.
    la demande. Il s'éteint dès que la fiche s'ouvre, d'où qu'elle s'ouvre. L'appareil ne le retient qu'en mémoire : au rechargement, une demande sans réponse le rallume.
 10. **Une seule page d'amis en mémoire** pour la fiche et pour l'onglet : ce qu'on fait sur l'une se voit sur l'autre, sans relire deux fois.
 11. **« Règles et confidentialité »** dit qu'une demande est gardée sept jours, même refusée ; le nombre de jours vient de `FRIENDS.askDays`.
+12. **Le lien d'un ami, ouvert par qui joue déjà.** Le code quitte l'appareil dès que `/etat` a rendu la partie, comme avant ; l'écran le garde en mémoire et demande où est
+    l'ami. Même océan : sa fiche s'ouvre. Autre océan : son visage et « Joue dans un autre océan. ». Panne, ou `slot: null` : on le dit, avec « Réessayer ». Rien à dire, ou un
+    code inconnu : aucune fenêtre, la partie s'ouvre comme d'habitude. La fenêtre attend que rien d'autre ne soit ouvert (G-18).
+13. **Seule une partie qui existait déjà (`created: false`) demande où est l'ami.** Un joueur qui vient de naître garde son arrivée, sans appel ni fenêtre de plus (ADR 0215).
+14. **La note de nouveautés arrive avec le classement**, pas avec l'onglet Amis : elle envoie toucher un nom dans le classement, qui s'ouvre plus tard (F-03).
 
 ## Mesures (C-17)
 
 Le serveur compte déjà les demandes envoyées, acceptées et refusées (ADR 0225). L'écran n'ajoute que `friendRequestSheet`, la fiche ouverte depuis une demande :
 l'écart avec les réponses dit si l'on hésite.
+Pour le lien ouvert par qui joue déjà : la fiche ouverte (`friendLinkSheet`) et « Joue dans un autre océan » lu (`friendLinkOtherOcean`), à part de `friendSheet`.
 
 ## Contrôles
 
-- `game/friendRequests.test.ts`, `game/friendsBook.test.ts`, `ui/FriendAction.test.ts`, `ui/FriendRequests.test.ts`, `data/src/friends-page.test.ts`.
+- `game/friendRequests.test.ts`, `game/friendsBook.test.ts`, `ui/FriendAction.test.ts`, `ui/FriendRequests.test.ts`, `ui/FriendLinkSheet.test.ts`, `game/friendVisit.test.ts`, `data/src/friends-page.test.ts`.
 - `scripts/essais/amis-deja-la.cjs` : chaque état dans un vrai navigateur, à 320, 375 et 1280 px, avec un serveur joué dans la page. Il vérifie la phrase, les zones de
   44 px, ce qui déborde, les points, et que la zone ne bouge pas d'un état à l'autre. Aucune requête ne part vers le vrai serveur.
 
@@ -57,4 +63,7 @@ l'écart avec les réponses dit si l'on hésite.
 
 ## Ce qui reste
 
-- **Le lien d'ami ouvert par quelqu'un qui joue déjà** (5.6, 9.3) : il attend la réponse du serveur de la branche `lien-meme-ocean`.
+- **Recharger la page pendant la panne du lien** : le code n'est plus sur l'appareil, il faut rouvrir le lien. Le garder referait partir le code à la visite suivante, jusque dans une
+  partie neuve née sur cet appareil.
+- **Une demande vue qui s'efface pendant qu'on joue, et une autre qui arrive avant que l'onglet soit rouvert** : le point peut rester éteint jusqu'à la prochaine ouverture de l'onglet, ou
+  au rechargement. Le serveur ne dit que le nombre.
