@@ -152,6 +152,9 @@ begin
   ) or exists (
     select 1 from public.signalements_nom s
     where s.forme = p_forme and s.porteur <> p_joueur and s.etat = 'a_regarder'
+      and exists (
+        select 1 from public.signalements_nom_joueurs j where j.signalement = s.id
+      )
   ) then
     v_reponse := 'pris';
   else

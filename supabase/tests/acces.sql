@@ -10226,11 +10226,19 @@ begin
   delete from auth.users where id = pg_temp.no(36);
   perform pg_temp.egal('compte supprimé : les signalements reçus partent',
     (select count(*)::text from public.signalements_nom s where s.nom = 'Autre'), '0');
+  perform pg_temp.choisit(34, 'Orphelin');
+  perform pg_temp.signale(2, 34, 'Orphelin');
+  delete from public.noms where joueur = pg_temp.no(34);
+  perform pg_temp.vieillir(31, 8);
+  perform pg_temp.egal('un nom quitté, encore signalé, ne se prend pas',
+    pg_temp.choisit(31, 'Orphelin'), 'pris NOM 6');
   delete from auth.users where id = pg_temp.no(2);
   perform pg_temp.egal('compte supprimé : les signalements faits partent',
     (select string_agg(right(j.joueur::text, 2), ',') from public.signalements_nom_joueurs j), '18');
   perform pg_temp.egal('un nom que plus personne ne signale quitte la file', pg_temp.file(16),
     'Lagune (' || e || ') Lagune ["Velum"] 1 false');
+  perform pg_temp.egal('un nom que plus personne ne signale se prend',
+    pg_temp.choisit(31, 'Orphelin'), 'fait neuf Orphelin');
 
   perform public.retirer_nom(pg_temp.no(16), pg_temp.dossier(18, 'Passager'), 30);
   perform pg_temp.egal('les copies d''avant la reprise perdent aussi le nom retiré', pg_temp.copies(35),
@@ -10368,7 +10376,8 @@ begin
       union select j.signalement from public.signalements_nom_joueurs j where j.joueur = %1$L
     ) order by s.id for update', j), 'signalements_nom', 'signalements_nom_porteur_nom_key');
   perform pg_temp.plan_par_index(format(
-    'select 1 from public.signalements_nom s where s.forme = ''p120'' and s.porteur <> %L and s.etat = ''a_regarder''', j),
+    'select 1 from public.signalements_nom s where s.forme = ''p120'' and s.porteur <> %L and s.etat = ''a_regarder''
+      and exists (select 1 from public.signalements_nom_joueurs j where j.signalement = s.id)', j),
     'signalements_nom', 'signalements_nom_attendus');
   perform pg_temp.plan_par_index(
     'select s.id from public.signalements_nom s where s.revoir_le <= now() order by s.revoir_le, s.id limit 200',

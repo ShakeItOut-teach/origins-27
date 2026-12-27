@@ -65,7 +65,7 @@ Toutes sont des **choix de Claude, à confirmer**, sauf l'attente de la décisio
     retrait est en cours (verrou 27005), il écrit l'espèce. Sinon il relit après le verrou, et suit la règle du point 14 : pendant les trente jours du dossier retiré, seul le nom du moment passe, sous n'importe quelle écriture du nom
     retiré. Signaler, garder et changer de nom ne prennent pas ce verrou : les copies écrites pendant ce temps gardent le nom.
 16. **Le nom retiré ne se reprend jamais**, ni par lui ni par un autre, sous aucune forme voisine (« V1lain » vaut « Vilain »). `noms_retires` garde une empreinte de la forme et la date, sans le joueur ni le texte. Le retrait
-    ne vise que son porteur, et cela suffit : un nom signalé puis quitté ne se prend pas tant que sa décision est attendue. Qui le demande lit qu'il est déjà pris.
+    ne vise que son porteur, et cela suffit : un nom signalé puis quitté ne se prend pas tant que sa décision est attendue et qu'au moins un signalement reste : qui le demande lit qu'il est déjà pris. Sans signalement (compte supprimé, ou partie passée au compte signalé), le gardien ne voit plus le dossier, et le nom redevient libre comme un autre.
 17. **Le joueur l'apprend au Profil**, là où il lit déjà la date de son prochain changement : « Votre nom a été retiré. Choisissez-en un autre. » Son crayon est revenu, sans attendre la semaine. La phrase
     part avec le nouveau nom, ou après trente jours. L'ancien nom quitte son écran aussitôt : la foule d'une autre instance du serveur ne le ramène pas pendant 90 secondes. Pas de fenêtre ni d'avis : une seule phrase, au seul endroit où il peut agir.
 18. **Reprendre un nom retiré se refuse comme une insulte**, « Ce nom n'est pas permis » : un site d'avant connaît ce mot (C-16).
