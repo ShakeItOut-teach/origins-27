@@ -87,6 +87,6 @@ nouveau dessin se lit au temps du premier geste d'un tuto, déjà compté.
 ## Reste ouvert
 
 - Rien n'a été essayé sur un vrai téléphone.
-- À 320 px de large, le guide touche encore le bord de quelques textes voisins (la légende de la plaque, le nom d'un lieu voisin sur la carte), sans les rendre
-  illisibles.
+- Le guide ne couvre pas le texte de ce qu'il montre, mais il cache encore une partie de deux textes voisins : à 375, 412 et 1280 px de
+  large, l'échelle « 10 µm » de la légende sous la plaque ; à 320 px, le début du nom d'un lieu voisin sur la carte.
 - L'icône du repère « Tuto en cours » reste la main (ADR 0137).
