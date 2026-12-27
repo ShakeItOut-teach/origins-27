@@ -7,6 +7,9 @@ présent au jour 27). Le lot du plan est BP-05.
 Remplacé en partie par l'ADR 0170 (23/12/2026) : le héros du tournoi est celui du joueur, venu des
 coffres ; le compagnon n'existe plus.
 
+Complété par l'ADR 0228 (27/12/2026) : le classement, le Hall of Fame et le podium montrent le nom choisi, ajouté à la lecture ; la ligne gardée ne
+porte que l'espèce.
+
 ## Contexte
 
 Le cahier du 14/12/2026 cite le propriétaire, mot pour mot :

@@ -223,6 +223,25 @@ describe("le chemin tournoi", () => {
     expect(t.logs).toEqual([]);
   });
 
+  it("un nom choisi arrive avec son espèce, au classement et au Hall of Fame", async () => {
+    const t = setup();
+    const named = { name: "Mirtal", species: "Lycozoon abyssalis" };
+    t.db.answer("lire_tournoi", () => {
+      const row = counted(5);
+      const kept = row.classement as { standings: object[] };
+      const fame = row.palmares as { champion: object };
+      return {
+        ...row,
+        classement: { ...kept, standings: kept.standings.map((one) => ({ ...one, ...named })) },
+        palmares: { ...fame, champion: { ...fame.champion, ...named } },
+      };
+    });
+    const view = (await read(t)).body.tournament;
+    if (view === null || !view.counted) throw new Error("tournoi non compté");
+    expect(view.standings).toEqual(view.standings.map((row) => ({ ...row, ...named })));
+    expect(view.hallOfFame?.champion).toMatchObject(named);
+  });
+
   it("le classement et le Hall of Fame sont refaits champ par champ : un champ inconnu part", async () => {
     const t = setup();
     t.db.answer("lire_tournoi", () => {

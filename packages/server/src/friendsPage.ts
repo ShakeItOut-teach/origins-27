@@ -128,7 +128,10 @@ async function giveCode(deps: FriendsPageDeps, playerId: string, tier: number): 
   return given.data;
 }
 
-async function currentTier(deps: FriendsPageDeps, playerId: string): Promise<number | null> {
+export async function currentTier(
+  deps: Pick<FriendsPageDeps, "clock" | "repo">,
+  playerId: string,
+): Promise<number | null> {
   const stored = await deps.repo.load(playerId);
   if (stored === null) return null;
   const state = deserializeState(stored.state);

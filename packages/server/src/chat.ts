@@ -66,7 +66,7 @@ export interface ChatRepository {
  * Les mots masqués. Une liste courte et franche, comparée sans accents ni majuscules, mot par
  * mot : un mot qui en contient un autre (« concours ») n'est pas touché.
  */
-const BLOCKED = [
+export const BLOCKED = [
   // Français
   "con",
   "cons",
@@ -131,7 +131,7 @@ const BLOCKED = [
 const BLOCKED_SET = new Set(BLOCKED);
 
 /** Un mot ramené à sa forme simple : sans accents, en minuscules, chiffres « leet » remplacés. */
-function plain(word: string): string {
+export function plain(word: string): string {
   return word
     .normalize("NFD")
     .replace(/\p{M}/gu, "")
@@ -147,7 +147,7 @@ function plain(word: string): string {
     .replace(/(.)\1+/g, "$1$1");
 }
 
-function blocked(word: string): boolean {
+export function blocked(word: string): boolean {
   const simple = plain(word);
   // « coooonnard » : on essaie aussi avec les lettres doublées ramenées à une seule.
   return BLOCKED_SET.has(simple) || BLOCKED_SET.has(simple.replace(/(.)\1/g, "$1"));

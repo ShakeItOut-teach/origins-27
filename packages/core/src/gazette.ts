@@ -11,7 +11,7 @@ import { oceanEvents } from "./events";
 import { leagueOf, ranking } from "./power";
 import type { RankRow } from "./power";
 import { createRng, shuffled } from "./rng";
-import { speciesOf } from "./species";
+import { shownName } from "./species";
 import { DAY_MS } from "./types";
 import type { HumanApex, PlayerState } from "./types";
 import { seasonDay } from "./unlock";
@@ -77,7 +77,7 @@ function apexJournal(state: PlayerState): ApexEntry[] {
   });
   const mine = apexShown(state).apex;
   const entries =
-    mine === undefined ? [] : [{ at: mine.at, entry: entry(speciesOf(state).name, mine, true) }];
+    mine === undefined ? [] : [{ at: mine.at, entry: entry(shownName(state), mine, true) }];
   for (const card of humansBySlot(state).values()) {
     if (card.apex !== undefined)
       entries.push({ at: card.apex.at, entry: entry(card.name, card.apex, false) });

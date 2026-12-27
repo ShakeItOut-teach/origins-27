@@ -1,6 +1,7 @@
 import { z } from "zod/mini";
 import { BALANCE } from "./balance";
 import { FriendCodeSchema } from "./friends";
+import { PLAYER_NAME_REQUEST_MAX } from "./player-name";
 
 const RowNumberSchema = z.int().check(z.positive(), z.lte(Number.MAX_SAFE_INTEGER));
 
@@ -32,6 +33,12 @@ export const FriendsRequestSchema = z.union([
   z.strictObject({}),
 ]);
 export type FriendsRequest = z.infer<typeof FriendsRequestSchema>;
+
+export const NameRequestSchema = z.union([
+  z.strictObject({ choisir: z.string().check(z.maxLength(PLAYER_NAME_REQUEST_MAX)) }),
+  z.strictObject({}),
+]);
+export type NameRequest = z.infer<typeof NameRequestSchema>;
 
 /** Les sortes d'appareil que la mesure d'audience distingue. */
 export const DEVICE_KINDS = ["phone", "tablet", "desktop"] as const;

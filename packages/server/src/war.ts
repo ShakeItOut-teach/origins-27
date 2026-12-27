@@ -16,9 +16,9 @@ import {
   humansBySlot,
   resolveDuel,
   serializeState,
+  shownName,
   slotOf,
   sortiesOf,
-  speciesOf,
   withoutFoeAt,
 } from "@o27/core";
 import type {
@@ -318,7 +318,7 @@ function raidRecords(state: PlayerState, playerId: string): readonly RaidRecord[
     return {
       attacker: playerId,
       attackerSlot: state.slot,
-      attackerName: speciesOf(state).name,
+      attackerName: shownName(state),
       attackerBanner: state.alliance?.banner ?? null,
       defenderSlot: raid.versus,
       defenderName: card?.name ?? "",
@@ -340,7 +340,7 @@ export async function afterCommit(
   targetId: string | null,
 ): Promise<void> {
   if (war === undefined) return;
-  const me = speciesOf(state).name;
+  const me = shownName(state);
   const banner = state.alliance?.banner ?? null;
   const raids = raidRecords(state, playerId);
   if (raids.length > 0) await war.syncRaids(playerId, raids);

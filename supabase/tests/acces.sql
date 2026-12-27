@@ -9424,6 +9424,456 @@ begin
 end;
 $$;
 
+create function pg_temp.no (n integer) returns uuid language sql immutable as $$
+  select ('00000000-0000-4000-8000-0000ab1' || lpad(n::text, 5, '0'))::uuid;
+$$;
+create function pg_temp.saison_des_noms () returns bigint language sql stable as $$
+  select s.id from public.saisons s where s.debut = '2000-09-01';
+$$;
+create function pg_temp.choisit (n integer, p_nom text, p_forme text default null)
+returns text language sql as $$
+  select (r ->> 'reponse') || case when (r ->> 'neuf')::boolean then ' neuf' else '' end
+    || case when (r ->> 'premier')::boolean then ' premier' else '' end
+    || ' ' || coalesce(r ->> 'nom', 'rien')
+  from public.choisir_nom(
+    pg_temp.saison_des_noms(), pg_temp.no(n), p_nom, coalesce(p_forme, lower(p_nom)), 7, 7, 2
+  ) r;
+$$;
+create function pg_temp.vieillir (n integer, p_jours integer) returns void language sql as $$
+  update public.noms set choisi_le = choisi_le - make_interval(days => p_jours)
+  where joueur = pg_temp.no(n);
+  update public.noms_precedents set quitte_le = quitte_le - make_interval(days => p_jours)
+  where joueur = pg_temp.no(n);
+$$;
+create function pg_temp.montre (n integer, p_espece text) returns void language sql as $$
+  select public.montrer_vitrine(pg_temp.no(n), pg_temp.saison_des_noms(), n,
+    jsonb_build_object('name', p_espece, 'hue', 7));
+$$;
+create function pg_temp.vu (n integer) returns text language sql stable as $$
+  select (v.carte ->> 'name') || coalesce(' / ' || (v.carte ->> 'species'), '')
+  from public.vitrines v where v.joueur = pg_temp.no(n);
+$$;
+create function pg_temp.precedents (n integer) returns text language sql stable as $$
+  select coalesce(string_agg(d.nom, ',' order by d.quitte_le desc, d.forme), '')
+  from public.noms_precedents d where d.joueur = pg_temp.no(n);
+$$;
+
+do $$
+declare
+  la_saison bigint;
+begin
+  insert into public.saisons (debut, graine) values ('2000-09-01', 9) returning id into la_saison;
+  insert into auth.users (id, is_anonymous) select pg_temp.no(n), n >= 20
+  from generate_series(1, 60) n;
+  insert into public.places (joueur, saison, monde, place)
+  select pg_temp.no(n), la_saison, 1, n from generate_series(1, 60) n;
+  perform pg_temp.montre(n, 'Lycozoon abyssalis') from generate_series(1, 5) n;
+
+  perform pg_temp.egal('un premier nom', pg_temp.choisit(1, 'Mirtal'), 'fait neuf premier Mirtal');
+  perform pg_temp.egal('la vitrine le porte aussitôt, avec l''espèce', pg_temp.vu(1),
+    'Mirtal / Lycozoon abyssalis');
+  perform pg_temp.montre(1, 'Lycocaris nocturna');
+  perform pg_temp.egal('une visite, même d''un serveur d''avant, garde le nom et suit l''espèce',
+    pg_temp.vu(1), 'Mirtal / Lycocaris nocturna');
+  if (select v.carte ->> 'hue' from public.vitrines v where v.joueur = pg_temp.no(1)) <> '7' then
+    raise exception 'ECHEC : nommer une vitrine perd le reste de la carte';
+  end if;
+  perform pg_temp.egal('sans nom choisi, la vitrine ne change pas', pg_temp.vu(2),
+    'Lycozoon abyssalis');
+
+  perform pg_temp.egal('le même nom redemandé', pg_temp.choisit(1, 'Mirtal'), 'fait Mirtal');
+  perform pg_temp.egal('un changement trop tôt', pg_temp.choisit(1, 'Corail'), 'trop_tot Mirtal');
+  perform pg_temp.egal('changer une majuscule est un changement', pg_temp.choisit(1, 'MIRTAL'),
+    'trop_tot Mirtal');
+  perform pg_temp.egal('un nom porté est pris, à la forme près',
+    pg_temp.choisit(2, 'M1rtal', 'mirtal'), 'pris rien');
+
+  perform pg_temp.vieillir(1, 8);
+  perform pg_temp.egal('huit jours après, il change', pg_temp.choisit(1, 'Corail'),
+    'fait neuf Corail');
+  perform pg_temp.egal('et la vitrine aussi', pg_temp.vu(1), 'Corail / Lycocaris nocturna');
+  perform pg_temp.egal('l''ancien nom lui est gardé', pg_temp.choisit(2, 'Mirtal'), 'pris rien');
+  perform pg_temp.vieillir(1, 6);
+  perform pg_temp.egal('six jours après, toujours', pg_temp.choisit(2, 'Mirtal'), 'pris rien');
+  perform pg_temp.vieillir(1, 2);
+  perform pg_temp.egal('huit jours après, il est libre', pg_temp.choisit(2, 'Mirtal'),
+    'fait neuf premier Mirtal');
+  perform pg_temp.egal('le joueur ne le reprend plus', pg_temp.choisit(1, 'Mirtal'), 'pris Corail');
+
+  perform pg_temp.egal('un autre nom', pg_temp.choisit(1, 'Velum'), 'fait neuf Velum');
+  perform pg_temp.egal('deux noms précédents', pg_temp.precedents(1), 'Corail,Mirtal');
+  perform pg_temp.vieillir(1, 8);
+  perform pg_temp.egal('un de plus', pg_temp.choisit(1, 'Nacre'), 'fait neuf Nacre');
+  perform pg_temp.egal('le plus vieux des trois est oublié', pg_temp.precedents(1), 'Velum,Corail');
+  perform pg_temp.vieillir(1, 8);
+  perform pg_temp.egal('il reprend un des siens', pg_temp.choisit(1, 'Velum'), 'fait neuf Velum');
+  perform pg_temp.egal('le nom porté n''est plus un précédent', pg_temp.precedents(1),
+    'Nacre,Corail');
+  perform pg_temp.vieillir(1, 8);
+  perform pg_temp.egal('la même forme, écrite autrement', pg_temp.choisit(1, 'VELUM'),
+    'fait neuf VELUM');
+  perform pg_temp.egal('n''est pas un nom de plus', pg_temp.precedents(1), 'Nacre,Corail');
+
+  insert into public.sanctions (saison, joueur, sorte, role, par)
+  values (la_saison, pg_temp.no(3), 'avertissement', 'tricheur', 'jeu');
+  perform pg_temp.egal('sanctionné, il ne choisit pas', pg_temp.choisit(3, 'Ambre'), 'sanction rien');
+  update public.sanctions set etat = 'annulee' where joueur = pg_temp.no(3);
+  perform pg_temp.egal('sanction annulée, il choisit', pg_temp.choisit(3, 'Ambre'),
+    'fait neuf premier Ambre');
+  perform pg_temp.vieillir(3, 8);
+  update public.sanctions set etat = 'en_cours', saison = (
+    select s.id from public.saisons s where s.debut = '2000-06-01'
+  ) where joueur = pg_temp.no(3);
+  perform pg_temp.egal('une sanction d''une autre saison ne compte plus',
+    pg_temp.choisit(3, 'Ambre Gris', 'ambregris'), 'fait neuf Ambre Gris');
+
+  if public.choisir_nom(la_saison, pg_temp.no(3), 'Ambre', 'ambre', 1, 30, 2) ->> 'reponse'
+    <> 'trop_tot' then
+    raise exception 'ECHEC : le délai entre deux noms n''est pas celui du serveur';
+  end if;
+  perform pg_temp.vieillir(3, 2);
+  if public.choisir_nom(la_saison, pg_temp.no(3), 'Ambre', 'ambre', 1, 30, 2) ->> 'reponse' <> 'fait'
+  then
+    raise exception 'ECHEC : son propre nom d''avant lui est refusé';
+  end if;
+  begin
+    insert into public.noms (joueur, nom, forme) values (pg_temp.no(6), 'Ambré', 'ambre');
+    raise exception 'ECHEC : deux joueurs portent la même forme';
+  exception when unique_violation then null;
+  end;
+
+  if public.choisir_nom(la_saison, gen_random_uuid(), 'Fantôme', 'fantome', 7, 7, 2) is not null then
+    raise exception 'ECHEC : un compte qui n''existe pas choisit un nom';
+  end if;
+
+  update public.vitrines set joueur = pg_temp.no(4) where joueur = pg_temp.no(2);
+  perform pg_temp.egal('une vitrine reprise par un joueur sans nom ne garde pas le nom d''avant',
+    (select v.carte ->> 'name' from public.vitrines v where v.place = 2 and v.saison = la_saison),
+    'Lycozoon abyssalis');
+end;
+$$;
+
+do $$
+declare
+  la_saison constant bigint := pg_temp.saison_des_noms();
+begin
+  insert into public.etats_joueur (joueur, saison, etat, version)
+  select pg_temp.no(n), la_saison, '{"counters": {"harvests": 3}}', 1
+  from unnest(array[21, 22, 23, 13]) n;
+  perform pg_temp.montre(n, 'Photomonas originis') from generate_series(21, 23) n;
+  perform pg_temp.choisit(21, 'Visiteur Un', 'visiteurun');
+  perform pg_temp.vieillir(21, 8);
+  perform pg_temp.choisit(21, 'Visiteur Deux', 'visiteurdeux');
+  perform pg_temp.choisit(22, 'Reste');
+  perform pg_temp.choisit(12, 'Compte');
+  perform pg_temp.choisit(23, 'Seul');
+
+  if not public.reprendre_partie(pg_temp.no(21), pg_temp.no(11), 30, 30, 1, 10) then
+    raise exception 'ECHEC : la partie du visiteur 21 ne passe pas';
+  end if;
+  perform pg_temp.egal('le nom suit le visiteur dans son compte', public.lire_nom(pg_temp.no(11)) ->> 'nom',
+    'Visiteur Deux');
+  perform pg_temp.egal('avec son nom précédent', pg_temp.precedents(11), 'Visiteur Un');
+  perform pg_temp.egal('et sa date', pg_temp.choisit(11, 'Encore'), 'trop_tot Visiteur Deux');
+  if public.lire_nom(pg_temp.no(21)) is not null or pg_temp.precedents(21) <> '' then
+    raise exception 'ECHEC : le visiteur parti garde un nom';
+  end if;
+
+  if not public.reprendre_partie(pg_temp.no(22), pg_temp.no(12), 30, 30, 1, 10) then
+    raise exception 'ECHEC : la partie du visiteur 22 ne passe pas';
+  end if;
+  perform pg_temp.egal('un compte qui a déjà un nom le garde', public.lire_nom(pg_temp.no(12)) ->> 'nom',
+    'Compte');
+  perform pg_temp.egal('celui du visiteur est libre aussitôt', pg_temp.choisit(5, 'Reste'),
+    'fait neuf premier Reste');
+  perform pg_temp.egal('et sa vieille vitrine ne le montre plus', pg_temp.vu(22),
+    'Photomonas originis');
+
+  if public.reprendre_partie(pg_temp.no(23), pg_temp.no(13), 30, 30, 1, 10) then
+    raise exception 'ECHEC : une partie jouée a été remplacée';
+  end if;
+  perform pg_temp.egal('une partie qui ne passe pas garde son nom', public.lire_nom(pg_temp.no(23)) ->> 'nom',
+    'Seul');
+end;
+$$;
+
+do $$
+declare
+  passes integer[];
+begin
+  delete from public.noms;
+  delete from public.noms_precedents;
+  insert into public.noms (joueur, nom, forme, choisi_le)
+  select pg_temp.no(n), 'Nom ' || n, 'nom' || n, now() - interval '61 days'
+  from unnest(array[14, 31, 32, 33, 34]) n;
+  update public.noms set choisi_le = now() - interval '3 days' where joueur = pg_temp.no(34);
+  insert into public.presences (joueur, jour, jour_saison, palier, derniere) values
+    (pg_temp.no(31), current_date - 70, 1, 4, now() - interval '70 days'),
+    (pg_temp.no(32), current_date - 70, 1, 4, now() - interval '70 days'),
+    (pg_temp.no(32), current_date - 59, 1, 4, now() - interval '59 days');
+  passes[1] := public.purger_noms(60, 30, 200);
+  perform pg_temp.egal('seuls les visiteurs partis depuis soixante jours perdent leur nom',
+    (select string_agg(n.nom, ',' order by n.nom) from public.noms n), 'Nom 14,Nom 32,Nom 34');
+  perform pg_temp.egal('le prochain examen vient soixante jours après la dernière visite',
+    (select string_agg((n.revoir_le::date - current_date)::text, ',' order by n.nom)
+      from public.noms n), '60,1,57');
+  update public.noms set revoir_le = now() where joueur = pg_temp.no(32);
+  update public.presences set derniere = now() - interval '61 days'
+  where joueur = pg_temp.no(32) and jour = current_date - 59;
+  passes[2] := public.purger_noms(60, 30, 200);
+  perform pg_temp.egal('un nom libre se reprend', pg_temp.choisit(1, 'Nom 32', 'nom32'),
+    'fait neuf premier Nom 32');
+
+  insert into public.noms_precedents (joueur, nom, forme, quitte_le)
+  select pg_temp.no(40), 'Vieux ' || n, 'vieux' || n, now() - make_interval(days => 28 + n)
+  from generate_series(1, 5) n;
+  passes[3] := public.purger_noms(60, 30, 2);
+  passes[4] := public.purger_noms(60, 30, 2);
+  perform pg_temp.egal('les noms précédents partent après trente jours', pg_temp.precedents(40),
+    'Vieux 1,Vieux 2');
+  if passes <> array[2, 1, 2, 1] then
+    raise exception 'ECHEC : la purge des noms ne va pas par lots : %', passes;
+  end if;
+
+  update public.noms set revoir_le = now() - interval '1 day';
+  insert into public.noms (joueur, nom, forme, choisi_le, revoir_le)
+  select pg_temp.no(n), 'Lot ' || n, 'lot' || n, now() - interval '61 days', now() - interval '2 days'
+  from generate_series(41, 45) n;
+  if public.purger_noms(60, 30, 2) <> 2 or public.purger_noms(60, 30, 200) <> 3 then
+    raise exception 'ECHEC : la purge des noms de visiteurs ne tient pas sa borne';
+  end if;
+end;
+$$;
+
+do $$
+declare
+  la_saison constant bigint := pg_temp.saison_des_noms();
+  apex constant jsonb := '{"name": "Dinozoon lucifera", "points": 9}';
+  classement jsonb;
+  fame jsonb;
+  resultat jsonb;
+begin
+  delete from public.noms;
+  delete from public.noms_precedents;
+  perform pg_temp.choisit(1, 'Mirtal');
+  perform pg_temp.choisit(2, 'Corail');
+  perform pg_temp.choisit(4, 'Simulacre');
+  insert into public.fins_de_saison (saison, joueur, monde, place, pris_le, etat, resultat, cle, tournoi)
+  select la_saison, pg_temp.no(n), 1, n, now(), '{}',
+    jsonb_build_object('name', 'Espèce ' || n, 'slot', n), n::text, '{"name": "x"}'
+  from generate_series(1, 4) n;
+  classement := jsonb_build_object('simulated', true, 'standings', (
+    select jsonb_agg(apex || jsonb_build_object('slot', n, 'rank', n, 'human', n <> 4) order by n)
+    from generate_series(1, 4) n
+  ));
+  fame := jsonb_build_object(
+    'winner', jsonb_build_object('banner', 'lum', 'points', 9, 'members', jsonb_build_array(
+      apex || '{"rank": 2}', apex || '{"rank": 3}', apex || '{"rank": 4}'
+    )),
+    'champion', apex || '{"rank": 1}'
+  );
+  insert into public.clotures_monde (saison, monde, comptee_le, tournoi)
+  values (la_saison, 1, now(), classement);
+  insert into public.palmares (saison, monde, entree, mesure) values (la_saison, 1, fame, '{}');
+  resultat := '{"name": "Dinozoon lucifera", "slot": 1}';
+  insert into public.podiums (saison, pret_le, podium) values (la_saison, now(), jsonb_build_object(
+    'joueurs', jsonb_build_array(jsonb_build_object('monde', 1, 'resultat', resultat)),
+    'lignes', jsonb_build_array(
+      '{"sorte": "banner", "entree": {"banner": "lum", "world": 1}}'::jsonb,
+      jsonb_build_object('sorte', 'first:cell', 'entree',
+        jsonb_build_object('world', 1, 'result', resultat || '{"slot": 2}')),
+      jsonb_build_object('sorte', 'first:loot', 'entree',
+        jsonb_build_object('world', 1, 'result', resultat || '{"slot": 3}'))
+    ),
+    'lignees', '[]'::jsonb
+  ));
+
+  perform pg_temp.egal('le lien vers chaque APEX du Hall of Fame, et eux seuls',
+    (select string_agg(a.rang || '>' || right(a.joueur::text, 1), ',' order by a.rang)
+      from public.palmares_apex a where a.saison = la_saison), '1>1,2>2,3>3');
+end;
+$$;
+
+create function pg_temp.fin (n integer) returns text language sql stable as $$
+  select concat_ws(' | ',
+    (select (l #>> '{champion,name}') || coalesce('/' || (l #>> '{champion,species}'), '') || ','
+        || (l #>> '{winner,members,0,name}') || ',' || (l #>> '{winner,members,1,name}')
+      from jsonb_array_elements(public.lire_palmares(100, 5)) l
+      where l ->> 'seasonStart' = (extract(epoch from timestamptz '2000-09-01') * 1000)::bigint::text),
+    (select (t #>> '{palmares,champion,name}') || ',' || string_agg(r ->> 'name', ',')
+      from public.lire_tournoi(pg_temp.saison_des_noms(), pg_temp.no(n), 500) t,
+        jsonb_array_elements(t #> '{classement,standings}') r group by t),
+    (select (p #>> '{podium,joueurs,0,resultat,name}') || ','
+        || (p #>> '{podium,lignes,1,entree,result,name}') || ','
+        || (p #>> '{podium,lignes,2,entree,result,name}') || ',' || (p #>> '{joueur,resultat,name}')
+      from public.lire_podium(pg_temp.saison_des_noms(), pg_temp.no(n)) p));
+$$;
+
+do $$
+declare
+  la_saison constant bigint := pg_temp.saison_des_noms();
+  d constant text := 'Dinozoon lucifera';
+begin
+  perform pg_temp.egal('la fin de saison et le Hall of Fame portent les noms choisis',
+    pg_temp.fin(2),
+    'Mirtal/Dinozoon lucifera,Corail,Dinozoon lucifera'
+      || ' | Mirtal,Mirtal,Corail,Dinozoon lucifera,Dinozoon lucifera'
+      || ' | Mirtal,Corail,Dinozoon lucifera,Corail');
+  if (select p.podium #> '{lignes,0,entree}' from public.podiums p where p.saison = la_saison)
+    <> (public.lire_podium(la_saison, pg_temp.no(2)) #> '{podium,lignes,0,entree}') then
+    raise exception 'ECHEC : la ligne d''une alliance change au podium';
+  end if;
+  if exists (select 1 from public.palmares p where p.saison = la_saison and p.entree::text ~ 'Mirtal')
+    or exists (select 1 from public.podiums p where p.saison = la_saison and p.podium::text ~ 'Mirtal')
+    or exists (select 1 from public.clotures_monde c where c.saison = la_saison and c.tournoi::text ~ 'Mirtal')
+  then
+    raise exception 'ECHEC : un nom choisi est recopié là où il survivrait au compte (C-09)';
+  end if;
+
+  delete from auth.users where id = pg_temp.no(1);
+  perform pg_temp.egal('compte supprimé : l''espèce revient partout', pg_temp.fin(2),
+    'Dinozoon lucifera,Corail,Dinozoon lucifera'
+      || ' | Dinozoon lucifera,Dinozoon lucifera,Corail,Dinozoon lucifera,Dinozoon lucifera'
+      || ' | Dinozoon lucifera,Corail,Dinozoon lucifera,Corail');
+  perform pg_temp.egal('et son nom est libre', pg_temp.choisit(5, 'Mirtal'),
+    'fait neuf premier Mirtal');
+  perform pg_temp.egal('sans passer sur le Hall of Fame à qui le reprend',
+    split_part(pg_temp.fin(2), ',', 1), d);
+
+  insert into public.palmares_apex (saison, monde, rang, joueur) values (la_saison, 1, 1, pg_temp.no(24));
+  insert into public.etats_joueur (joueur, saison, etat, version) values (pg_temp.no(24), la_saison, '{}', 1);
+  perform pg_temp.choisit(24, 'Nacre');
+  if not public.reprendre_partie(pg_temp.no(24), pg_temp.no(15), 30, 30, 1, 10) then
+    raise exception 'ECHEC : la partie du visiteur 24 ne passe pas';
+  end if;
+  perform pg_temp.egal('la place au Hall of Fame suit le compte',
+    split_part(pg_temp.fin(2), ',', 1), 'Nacre/Dinozoon lucifera');
+  if not exists (select 1 from public.palmares_apex a where a.joueur = pg_temp.no(15)) then
+    raise exception 'ECHEC : la place au Hall of Fame reste au visiteur';
+  end if;
+end;
+$$;
+
+do $$
+declare
+  faux text;
+begin
+  foreach faux in array array[
+    'choisir_nom(null, %1$L, ''A'', ''a'', 7, 7, 2)', 'choisir_nom(1, null, ''A'', ''a'', 7, 7, 2)',
+    'choisir_nom(1, %1$L, null, ''a'', 7, 7, 2)', 'choisir_nom(1, %1$L, ''A'', null, 7, 7, 2)',
+    'choisir_nom(1, %1$L, ''A'', ''a'', 0, 7, 2)', 'choisir_nom(1, %1$L, ''A'', ''a'', 7, null, 2)',
+    'choisir_nom(1, %1$L, ''A'', ''a'', 7, 7, 0)', 'purger_noms(0, 30, 200)', 'purger_noms(60, null, 200)',
+    'purger_noms(60, 30, 0)', 'purger_noms(60, 30, 1001)'
+  ] loop
+    begin
+      execute format('select public.' || faux, pg_temp.no(4));
+      raise exception 'ECHEC : accepté hors bornes : %', faux;
+    exception when invalid_parameter_value then null;
+    end;
+  end loop;
+end;
+$$;
+
+insert into auth.users (id, is_anonymous) select pg_temp.no(n), true from generate_series(101, 700) n;
+insert into public.noms (joueur, nom, forme) select pg_temp.no(n), 'P' || n, 'p' || n
+from generate_series(101, 700) n;
+insert into public.noms_precedents (joueur, nom, forme) select pg_temp.no(n), 'Q' || n, 'q' || n
+from generate_series(101, 700) n;
+analyze public.noms, public.noms_precedents, public.palmares_apex, public.fins_de_saison,
+  public.presences, public.sanctions;
+set local enable_seqscan = off;
+do $$
+declare
+  s constant bigint := pg_temp.saison_des_noms();
+  j constant uuid := pg_temp.no(150);
+  la_fin text;
+begin
+  perform pg_temp.plan_par_index(format('select n.nom from public.noms n where n.joueur = %L', j),
+    'noms', 'noms_pkey');
+  perform pg_temp.plan_par_index(
+    'select 1 from public.noms n where n.forme = ''p150''', 'noms', 'noms_par_forme');
+  perform pg_temp.plan_par_index(
+    'select 1 from public.noms_precedents d where d.forme = ''q150'' and d.quitte_le > now() - interval ''7 days''',
+    'noms_precedents', 'noms_precedents_par_forme');
+  perform pg_temp.plan_par_index(format(
+    'select g.forme from public.noms_precedents g where g.joueur = %L', j),
+    'noms_precedents', 'noms_precedents_pkey');
+  perform pg_temp.plan_par_index(
+    'select n.joueur from public.noms n where n.revoir_le <= now() order by n.revoir_le, n.joueur limit 200',
+    'noms', 'noms_a_revoir');
+  perform pg_temp.plan_par_index(
+    'select d.joueur from public.noms_precedents d where d.quitte_le < now() - interval ''30 days'' '
+    'order by d.quitte_le, d.joueur, d.forme limit 200',
+    'noms_precedents', 'noms_precedents_par_date');
+  perform pg_temp.plan_par_index(format(
+    'select p.derniere from public.presences p where p.joueur = %L order by p.jour desc limit 1', j),
+    'presences', 'presences_pkey');
+  perform pg_temp.plan_par_index(format(
+    'select 1 from public.sanctions x where x.joueur = %L and x.saison = %s and x.etat = ''en_cours''', j, s),
+    'sanctions', null);
+  perform pg_temp.plan_par_index(format(
+    'select a.rang from public.palmares_apex a where a.saison = %s and a.monde = 1', s),
+    'palmares_apex', 'palmares_apex_pkey');
+  perform pg_temp.plan_par_index(format(
+    'select a.rang from public.palmares_apex a where a.joueur = %L', j),
+    'palmares_apex', 'palmares_apex_par_joueur');
+  la_fin := format('select f.joueur from public.fins_de_saison f where f.saison = %s and f.monde = 1', s);
+  perform pg_temp.plan_par_index(la_fin || ' and f.place = 2', 'fins_de_saison', 'fins_par_monde');
+  perform pg_temp.plan_par_index(la_fin, 'fins_de_saison', null);
+end;
+$$;
+set local enable_seqscan = on;
+
+set local role service_role;
+do $$
+begin
+  if public.choisir_nom(1, '00000000-0000-4000-8000-0000ab100010', 'Service', 'service', 7, 7, 2)
+      ->> 'reponse' <> 'fait'
+    or public.lire_nom('00000000-0000-4000-8000-0000ab100010') ->> 'nom' <> 'Service'
+    or public.purger_noms(60, 30, 1) is null
+    or public.lire_palmares(1, 1) is null
+    or public.lire_podium(1, '00000000-0000-4000-8000-0000ab100004') is null
+    or public.lire_tournoi(1, '00000000-0000-4000-8000-0000ab100004', 1) is not null then
+    raise exception 'ECHEC : le serveur ne tient pas les noms';
+  end if;
+end;
+$$;
+reset role;
+
+do $$
+declare
+  un_role text;
+  demande text;
+begin
+  foreach demande in array array[
+    'select 1 from public.noms', 'select 1 from public.noms_precedents',
+    'select 1 from public.palmares_apex',
+    'insert into public.noms (joueur, nom, forme) values (gen_random_uuid(), ''A'', ''a'')',
+    'update public.noms set nom = ''A''', 'delete from public.noms',
+    'delete from public.noms_precedents', 'delete from public.palmares_apex',
+    'select public.lire_nom(gen_random_uuid())',
+    'select public.choisir_nom(1, gen_random_uuid(), ''A'', ''a'', 7, 7, 2)',
+    'select public.purger_noms(60, 30, 1)',
+    'select public.avec_nom(''{}'', ''A'')',
+    'select public.porter_le_nom(gen_random_uuid(), gen_random_uuid())',
+    'select public.porter_sans_demandes(gen_random_uuid(), gen_random_uuid(), 1, 1, 1, 1)',
+    'select public.palmares_nomme(1, 1, ''{}'')', 'select public.nom_a_la_fin(1, 1, 1)',
+    'select public.podium_nomme(1, ''{}'')', 'select public.lire_palmares(1, 1)',
+    'select public.lire_podium(1, gen_random_uuid())', 'select public.lire_tournoi(1, gen_random_uuid(), 1)'
+  ] loop
+    foreach un_role in array array['anon', 'authenticated'] loop
+      begin
+        execute format('set local role %I', un_role);
+        execute demande;
+        raise exception 'ECHEC : % peut faire : %', un_role, demande;
+      exception when insufficient_privilege then null;
+      end;
+      reset role;
+    end loop;
+  end loop;
+end;
+$$;
+
 -- 9. Suppression d'un compte : tout ce qui est au joueur s'en va ; son avis reste, sans lui.
 reset role;
 do $$

@@ -87,6 +87,14 @@ export type {
   RaidingFriendRead,
 } from "./friends";
 export {
+  PLAYER_NAME,
+  PLAYER_NAME_GESTURES,
+  PLAYER_NAME_REQUEST_MAX,
+  PlayerNameRulesSchema,
+  RESERVED_NAMES,
+} from "./player-name";
+export type { PlayerNameGesture, PlayerNameRules } from "./player-name";
+export {
   GESTURE_KEEP_DAYS,
   GESTURE_MAX,
   GESTURES,

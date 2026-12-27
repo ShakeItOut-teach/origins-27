@@ -17,6 +17,7 @@ import { handleFeedback } from "./community";
 import { friendsOf } from "./friends";
 import { friendRequestsPurge } from "./friendRequests";
 import { friendNewsPurge, handleFriends } from "./friendsPage";
+import { handleName, namesPurge } from "./playerName";
 import { playOrder, playPodium, playState, playTournament } from "./play";
 import type { PlayDeps } from "./play";
 import { handleMove } from "./move";
@@ -119,6 +120,13 @@ async function discuss(visit: Visit, season: Season): Promise<GameResponse> {
   }
 }
 
+async function showName(visit: Visit, season: Season): Promise<GameResponse> {
+  const { deps, playerId, crowd } = visit;
+  const { repo } = createSupabaseRepositories(deps.db, season.id, playerId, crowd.forget);
+  const named = { ...deps, repo, onRenamed: crowd.forget };
+  return handleName(named, season.id, playerId, await visit.request.body());
+}
+
 async function showFriends(visit: Visit, season: Season): Promise<GameResponse> {
   const { deps, playerId } = visit;
   const { repo } = createSupabaseRepositories(deps.db, season.id, playerId, visit.crowd.forget);
@@ -182,6 +190,8 @@ function purgeLater(visit: Visit): void {
       .then(report, fail)
       .then(() => deps.db.rpc("purger_demandes_ami", friendRequestsPurge(deps.clock())))
       .then(report, fail)
+      .then(() => deps.db.rpc("purger_noms", namesPurge()))
+      .then(report, fail)
       .then(() => deps.db.rpc("purger_visiteurs", visitorsPurge(deps.clock())))
       .then(report, fail),
   );
@@ -219,6 +229,7 @@ const HANDLERS: Readonly<Record<ServerRoute, Handler>> = {
   fils: inSeason(readFeeds),
   discussion: inSeason(discuss),
   amis: inSeason(showFriends),
+  nom: inSeason(showName),
   etat: playing(async (game, v) => {
     const reply = await playState(game, v.playerId, await v.request.body(), await visitMark(v));
     // Une visite lance aussi, après la réponse, l'effacement des saisons finies s'il est dû.

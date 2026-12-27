@@ -108,6 +108,10 @@ Le serveur fait foi. Il reçoit des ordres, appelle `core`, écrit en base.
   `repondre_ami`) ; la réponse est un mot d'une liste fermée, `locked` avant le palier des amis, et un refus ne se lit nulle part. La page y ajoute `requests` et `sent`
   (`lire_demandes_ami`), `null` si la base n'a pas répondu, sans empêcher le reste de la page ; `/etat` rend `friendRequests` (`demandes_ami_recues`), absent s'il n'y en a pas, `null` si la base n'a pas répondu. Les mesures
   (`FRIEND_ASK_GESTURES`) ne comptent pas un rejeu. La purge (`purger_demandes_ami`, sept jours) suit celle des nouvelles. `friendFace.ts` : ce qu'on montre d'un joueur dans ces listes.
+- `playerName.ts` : `/nom` (ADR 0228) — `{}` le nom choisi et le prochain changement, `{ choisir }` un nom neuf, dès le palier des amis. Le moteur juge
+  l'écriture (`nameProblem`), `nameInsults.ts` les insultes, qui ne sortent jamais du serveur, et la base le reste (`choisir_nom` : déjà pris, une fois par
+  semaine, sanction). La réponse est un mot d'une liste fermée. La base pose le nom sur la vitrine, à chaque écriture ; l'espèce va dans `species`. Les
+  noms de visiteurs partis se libèrent après une visite (`purger_noms`).
 - `friendChests.ts` : les coffres d'ami (ADR 0205) — `countFriends` compte les invités arrivés au palier 4 (`compter_amis`), à chaque visite à
   partir de ce palier et avant de lire la page, sans jamais les faire échouer ; les mesures (`FRIEND_CHEST_GESTURES`). `friendCount.ts` : les
   chiffres envoyés à la base et la lecture de sa réponse. L'ordre `takeFriendChests`, ouvert au palier 4 (ADR 0216), lit _n_ (`coffres_ami`) dans `service.ts` ;

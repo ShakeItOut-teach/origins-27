@@ -18,6 +18,12 @@ export const HALL_OF_FAME_LINES = 20;
 export const HALL_OF_FAME_MEMBERS = 5;
 const NAME_MAX = 60;
 
+export function readSpeciesName(raw: unknown): { readonly species?: string } {
+  return typeof raw === "string" && raw.length > 0 && raw.length <= NAME_MAX
+    ? { species: raw }
+    : {};
+}
+
 const isBanner = (value: unknown): value is BannerId =>
   BANNER_IDS.some((banner) => banner === value);
 
@@ -38,7 +44,7 @@ export function readFameApex(raw: unknown): FameApex | null {
   ) {
     return null;
   }
-  return { name, lineage: known, banner, points, won, rank };
+  return { name, ...readSpeciesName(raw.species), lineage: known, banner, points, won, rank };
 }
 
 /** La bannière gagnante d'une ligne ; `undefined` si elle est abîmée. */

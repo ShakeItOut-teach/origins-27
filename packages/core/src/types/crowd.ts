@@ -8,8 +8,8 @@ import type { ApexLineage, BannerId, GeneFamily, Portrait, RankingId } from "@o2
 export interface HumanCard {
   /** Sa place dans l'océan. */
   readonly slot: number;
-  /** Le nom de son espèce. */
   readonly name: string;
+  readonly species?: string;
   readonly hue: number;
   readonly tier: number;
   readonly zone: number;
@@ -96,6 +96,7 @@ export interface Politics {
 /** Un APEX humain au Hall of Fame. */
 export interface FameApex {
   readonly name: string;
+  readonly species?: string;
   readonly lineage: ApexLineage;
   readonly banner: BannerId | null;
   readonly points: number;

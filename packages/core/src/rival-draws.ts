@@ -28,6 +28,12 @@ export function drawName(rng: Rng): string {
   return `${pickFrom(NAME_START)}${pickFrom(NAME_MIDDLE)}${pickFrom(NAME_END)}`;
 }
 
+export function organismNames(): readonly string[] {
+  return NAME_START.flatMap((start) =>
+    NAME_MIDDLE.flatMap((middle) => NAME_END.map((end) => `${start}${middle}${end}`)),
+  );
+}
+
 /** Le type d'un rival, tiré dans la suite donnée. */
 export function drawKind(rng: Rng): PreyKind {
   return PREY_KINDS[rng.int(PREY_KINDS.length)] ?? "soft";

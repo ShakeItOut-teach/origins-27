@@ -1,6 +1,6 @@
 import { APEX_LINEAGES, BANNER_IDS, GENE_FAMILIES, RANKING_IDS } from "@o27/data";
 import type { BannerId, RankingId } from "@o27/data";
-import { readHallOfFame } from "./hall-of-fame";
+import { readHallOfFame, readSpeciesName } from "./hall-of-fame";
 import { WORLD_PLACES, slotOf } from "./places";
 import { readShownPortrait } from "./portrait";
 import { isCount, isRecord } from "./save-guards";
@@ -42,7 +42,7 @@ function refresh(state: PlayerState): void {
   lastStamp = [...map.values()]
     .map(
       (card) =>
-        `${String(card.slot)}@${String(card.seenAt)}${card.banner ?? ""}${whereMark(card)}${portraitMark(card)}`,
+        `${String(card.slot)}@${String(card.seenAt)}${card.name}/${card.banner ?? ""}${whereMark(card)}${portraitMark(card)}`,
     )
     .join();
 }
@@ -136,6 +136,7 @@ function readCard(raw: unknown): HumanCard | null {
   return {
     slot,
     name,
+    ...readSpeciesName(raw.species),
     hue,
     tier,
     zone,

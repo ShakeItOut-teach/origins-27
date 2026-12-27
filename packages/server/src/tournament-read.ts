@@ -3,7 +3,7 @@
  * vérifiée, puis l'objet est refait avec elles seules. Un champ inconnu ne passe jamais, ni vers
  * le moteur, ni vers l'appareil (règle B-18). Aucune assertion de type.
  */
-import { NO_PATHS, partyOf } from "@o27/core";
+import { NO_PATHS, partyOf, readSpeciesName } from "@o27/core";
 import type { BannerStanding, FoePaths, TournamentEntry, TournamentUnit } from "@o27/core";
 import { APEX_LINEAGES, BANNER_IDS, HERO_IDS, PATH_FORKS, PATH_IDS, TROOP_IDS } from "@o27/data";
 import type { ApexLineage, BannerId, PathFork, PathId } from "@o27/data";
@@ -13,6 +13,7 @@ import { isCount, isRecord, unreadable } from "./db";
 export interface StandingView {
   readonly slot: number;
   readonly name: string;
+  readonly species?: string;
   readonly lineage: ApexLineage;
   readonly banner: BannerId | null;
   readonly human: boolean;
@@ -189,7 +190,17 @@ function readStanding(value: unknown): StandingView | null {
   ) {
     return null;
   }
-  return { slot, name, lineage, banner, human, points, won, rank };
+  return {
+    slot,
+    name,
+    ...readSpeciesName(value.species),
+    lineage,
+    banner,
+    human,
+    points,
+    won,
+    rank,
+  };
 }
 
 function readBannerStanding(value: unknown): BannerStanding | null {

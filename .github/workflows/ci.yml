@@ -104,6 +104,8 @@ jobs:
           }
       - name: Deux sessions en même temps
         run: node supabase/tests/deux-sessions.cjs "postgresql://postgres:postgres@127.0.0.1:54322/postgres"
+      - name: Deux sessions en même temps, le nom choisi
+        run: node supabase/tests/deux-sessions-nom.cjs "postgresql://postgres:postgres@127.0.0.1:54322/postgres"
 
   # Règle C-14 : rien ne sort sans le verdict du gardien. Le verdict est un commit vide qui nomme
   # l'empreinte exacte de ce qui a été relu (`pnpm gardien bon`). Sur une PR, ce contrôle reste

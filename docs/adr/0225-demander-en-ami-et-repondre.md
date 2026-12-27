@@ -8,6 +8,8 @@ Change en partie l'ADR 0199 (point 1 : deux corps de plus à `/amis`, deux liste
 et `reprendre_partie` effacent les demandes des deux comptes et deux sortes de nouvelles en trop, et prennent d'abord les comptes liés par une demande)
 et l'ADR 0215 (la boucle de verrous est partagée et prend d'abord les comptes ; « Ce qui reste », deuxième et troisième points).
 
+Changée en partie par l'ADR 0228 (27/12/2026) : `porter_sans_demandes` prend aussi le verrou des noms et fait suivre le nom.
+
 Une migration et le serveur. Aucun écran, aucun format de partie changé, aucune règle du livre changée, aucune dépendance. Les boutons viennent dans la
 branche `amis-deja-la`.
 

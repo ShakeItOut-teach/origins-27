@@ -12,6 +12,7 @@ import {
   FRIEND_LINK_GESTURES,
   FRIEND_RAIDED_GESTURE,
   GESTURES,
+  PLAYER_NAME_GESTURES,
   SORTIE_GESTURES,
   SPLICING_GESTURES,
   RETIRED_TUTORIALS,
@@ -25,6 +26,7 @@ import type {
   FriendAskGesture,
   FriendLinkGesture,
   Gesture,
+  PlayerNameGesture,
   SortieGesture,
   SplicingGesture,
   RetiredTutorial,
@@ -61,6 +63,7 @@ type NamedGesture =
   | FriendChestGesture
   | FriendLinkGesture
   | FriendAskGesture
+  | PlayerNameGesture
   | typeof FRIEND_RAIDED_GESTURE
   | "tutoSkipAll";
 
@@ -73,6 +76,7 @@ const OTHERS: ReadonlySet<string> = new Set([
   ...FRIEND_CHEST_GESTURES,
   ...FRIEND_LINK_GESTURES,
   ...FRIEND_ASK_GESTURES,
+  ...Object.values(PLAYER_NAME_GESTURES),
   FRIEND_RAIDED_GESTURE,
   "tutoSkipAll",
 ]);

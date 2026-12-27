@@ -970,7 +970,7 @@
       "packages/core/src/tutorials.ts": 8,
       "packages/core/src/types.ts": 2,
       "packages/core/src/types/combat.ts": 98,
-      "packages/core/src/types/crowd.ts": 44,
+      "packages/core/src/types/crowd.ts": 43,
       "packages/core/src/types/events.ts": 42,
       "packages/core/src/types/result.ts": 42,
       "packages/core/src/types/state.ts": 156,

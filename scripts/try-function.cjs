@@ -64,6 +64,15 @@ async function main() {
     demander_ami: () => ({ reponse: "envoyee", neuve: true }),
     repondre_ami: () => ({ reponse: "refusee", neuve: true }),
     purger_demandes_ami: () => 0,
+    purger_noms: () => 0,
+    lire_nom: () => null,
+    choisir_nom: (a) => ({
+      reponse: "fait",
+      neuf: true,
+      premier: true,
+      nom: a.p_nom,
+      choisi_le: Date.now(),
+    }),
     donner_code_ami: (a) => a.p_codes[0],
     purger_nouvelles_ami: () => 0,
     purger_visiteurs: () => 0,
@@ -695,6 +704,8 @@ async function main() {
   const wished = await post("amis", { demander: 7 });
   const answered = await post("amis", { repondre: 7, accepte: false });
   const astray = await post("amis", { demander: 510 });
+  const named = await post("nom", { choisir: "Mirtal" });
+  const insulted = await post("nom", { choisir: "C0nnard" });
   states.set(holder, held);
   check(
     "amis : demander et répondre passent la place visée à la base, une place impossible est refusée",
@@ -704,6 +715,14 @@ async function main() {
       rpcCall("repondre_ami")?.p_accepte === false &&
       astray.status === 400,
     { wished, answered, astray },
+  );
+  check(
+    "nom : la forme va à la base, une insulte n'y va pas",
+    named.body.chosen === "done" &&
+      named.body.name === "Mirtal" &&
+      rpcCall("choisir_nom")?.p_forme === "mirtai" &&
+      insulted.body.chosen === "insult",
+    { named, insulted },
   );
   check(
     "amis : 200, un code de six signes tiré par le serveur, sans ami ni nouvelle",

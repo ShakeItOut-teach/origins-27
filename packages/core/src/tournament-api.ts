@@ -8,6 +8,7 @@ export {
   HALL_OF_FAME_MEMBERS,
   hallOfFame,
   readHallOfFame,
+  readSpeciesName,
 } from "./hall-of-fame";
 export { tournamentMeeting } from "./tournament";
 export { tournamentEntry } from "./tournament-entry";

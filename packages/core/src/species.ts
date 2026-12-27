@@ -34,12 +34,23 @@ const COUSINS: Readonly<Record<GeneFamily, readonly FossilId[]>> = {
   resilience: ["trilobite", "wiwaxia", "cloudina", "hallucigenia", "coelacanth", "kimberella"],
 };
 
+export function speciesGenera(): readonly string[] {
+  return Object.values(ROOTS)
+    .flat()
+    .flatMap((root) => ENDINGS.map((ending) => `${root}${ending}`));
+}
+
 export interface Species {
   /** Le nom latin : genre et épithète. */
   readonly name: string;
   /** La famille de gènes qui domine ; `null` tant que le joueur n'a aucun gène. */
   readonly family: GeneFamily | null;
   readonly cousin: FossilId;
+}
+
+export function shownName(state: PlayerState): string {
+  const mine = state.crowd?.cards.find((card) => card.slot === state.slot);
+  return mine?.species === undefined ? speciesOf(state).name : mine.name;
 }
 
 /** L'espèce que la cellule du joueur est devenue. */

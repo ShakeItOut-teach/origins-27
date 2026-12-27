@@ -93,6 +93,8 @@ function answerTheRest(db: FakeDb, worlds: ReadonlyMap<string, number>): void {
   db.answer("purger_nouvelles_ami", () => 0);
   db.answer("purger_demandes_ami", () => 0);
   db.answer("purger_visiteurs", () => 0);
+  db.answer("purger_noms", () => 0);
+  db.answer("lire_nom", () => null);
   db.answer("sanction_a_voir", () => null);
   db.answer("compter_amis", () => null);
   db.answer("coffres_ami", () => 0);

@@ -12,6 +12,9 @@ remplace celle-ci.
 Mise à jour du 03/12/2026 : pour « Le podium APEX », le propriétaire a choisi ensuite « Un par
 lignée » (ADR 0056, section 4) ; la puissance classe toujours, dans chaque lignée.
 
+Remplacé en partie par l'ADR 0228 (27/12/2026) : « un nom et un code » devient un nom que deux joueurs ne peuvent pas porter, sans code ;
+il se choisit dans le jeu et reste d'une saison à l'autre.
+
 ## Contexte
 
 L'ADR 0027 laissait ouvert, au point 4 de sa liste « Ce qui reste à préciser pour R-139 », la

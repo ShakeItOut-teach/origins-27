@@ -24,22 +24,23 @@
 
 do $$
 declare
-  -- Ce qui part (25 tables), dans l'ordre où le bloc les verrouille (étape 2) : les parties,
+  -- Ce qui part (26 tables), dans l'ordre où le bloc les verrouille (étape 2) : les parties,
   -- les combats, les alliances, puis les souvenirs de la saison 1 (podium, Hall of Fame,
   -- Muséum, triche).
   v_effacees constant text[] := array[
     'notifications_prevues', 'renforts', 'attaques', 'espionnages', 'signalements_messages',
     'masques_discussion', 'messages_alliance', 'votes_chef', 'guerres', 'vitrines', 'prises',
     'fins_de_saison', 'clotures_monde', 'podium_lignes', 'podium_lignees',
-    'podiums', 'palmares', 'planches', 'sanctions', 'signalements_comptes', 'signalements_triche',
-    'places', 'sauvegardes', 'etats_joueur', 'ordres'
+    'podiums', 'palmares_apex', 'palmares', 'planches', 'sanctions', 'signalements_comptes',
+    'signalements_triche', 'places', 'sauvegardes', 'etats_joueur', 'ordres'
   ];
   v_gardees constant text[] := array[
     'saisons', 'gardiens', 'arrivees', 'abonnements_push', 'demenagements', 'marques_adresse',
     'debits', 'avis', 'presences', 'parts_mutations', 'mesures_terre', 'mesures_heros',
     'mesures_reserve', 'usage_ordres', 'usage_refus', 'usage_gestes', 'stats_notifications',
     'stats_demenagements', 'appels_pousser', 'codes_ami', 'invitations', 'amities',
-    'nouvelles_ami', 'demandes_ami', 'comptes_ayant_joue', 'passage_visiteurs'
+    'nouvelles_ami', 'demandes_ami', 'comptes_ayant_joue', 'passage_visiteurs',
+    'noms', 'noms_precedents'
   ];
   -- Ce qui est retiré s'il est là (3 tables du premier brouillon) : aucune ne pointe vers une
   -- autre, toutes pointent vers `auth.users`, et aucune table du jeu ne pointe vers elles.
@@ -125,7 +126,7 @@ begin
   perform set_config('lock_timeout', v_reste::text, true);
   v_comptes := array(select u.id from auth.users u);
 
-  -- 4. L'effacement : le bilan d'abord, puis un seul `truncate` des 25 tables, en un temps qui ne
+  -- 4. L'effacement : le bilan d'abord, puis un seul `truncate` des 26 tables, en un temps qui ne
   -- dépend pas du nombre de lignes, puis le retrait des tables du brouillon. Sans `cascade` : une
   -- table gardée qui pointerait vers une table effacée, ou un objet inattendu qui dépendrait d'une
   -- table du brouillon (une vue), fait échouer le bloc au lieu de partir avec elle. Leurs règles

@@ -69,6 +69,7 @@ begin
   -- Ce qui part aussi : les souvenirs de la saison 1.
   insert into public.podiums (saison) values (s);
   insert into public.palmares (saison, monde, entree, mesure) values (s, 1, '{}', '{}');
+  insert into public.palmares_apex (saison, monde, rang, joueur) values (s, 1, 1, a);
   insert into public.planches (joueur, saison, planche) values (a, 1700000000000, '{}');
   insert into public.signalements_triche (saison, sorte) values (s, 'meme_ip')
   returning id into v_signalement;
@@ -102,6 +103,8 @@ begin
   insert into public.invitations (invite, inviteur, saison, naissance) values (b, a, s, 'ocean');
   insert into public.amities (petit, grand) values (a, b);
   insert into public.demandes_ami (de, vers, saison) values (a, b, s);
+  insert into public.noms (joueur, nom, forme) values (a, 'Mirtal', 'mirtal');
+  insert into public.noms_precedents (joueur, nom, forme) values (a, 'Corail', 'corail');
 end;
 $$;
 
@@ -130,7 +133,7 @@ from (values
   ('fins_de_saison', 'efface'), ('clotures_monde', 'efface'), ('podium_lignes', 'efface'),
   ('podium_lignees', 'efface'), ('podiums', 'efface'), ('palmares', 'efface'),
   ('planches', 'efface'), ('signalements_triche', 'efface'), ('signalements_comptes', 'efface'),
-  ('sanctions', 'efface'),
+  ('sanctions', 'efface'), ('palmares_apex', 'efface'),
   ('saisons', 'garde'), ('gardiens', 'garde'), ('arrivees', 'garde'), ('presences', 'garde'),
   ('avis', 'garde'), ('debits', 'garde'), ('marques_adresse', 'garde'),
   ('abonnements_push', 'garde'), ('demenagements', 'garde'), ('parts_mutations', 'garde'),
@@ -139,7 +142,8 @@ from (values
   ('stats_notifications', 'garde'), ('stats_demenagements', 'garde'),
   ('appels_pousser', 'garde'), ('codes_ami', 'garde'), ('invitations', 'garde'),
   ('amities', 'garde'), ('nouvelles_ami', 'garde'), ('demandes_ami', 'garde'),
-  ('comptes_ayant_joue', 'garde'), ('passage_visiteurs', 'garde')
+  ('comptes_ayant_joue', 'garde'), ('passage_visiteurs', 'garde'),
+  ('noms', 'garde'), ('noms_precedents', 'garde')
 ) as t(nom, sort);
 
 do $$
