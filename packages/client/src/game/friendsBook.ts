@@ -17,10 +17,27 @@ export type FriendsView =
 
 export const PAGE_FRESH_MS = 30_000;
 
+type BookStore = Pick<
+  GameStore,
+  "friendPageAsked" | "getFriendRequests" | "getSeenRequests" | "getFriendChests"
+>;
+
 export interface BookDesk {
   readonly ask: AskFriends;
   readonly clock: () => number;
-  readonly store: Pick<GameStore, "friendPageAsked">;
+  readonly store: BookStore;
+}
+
+const NO_STORE: BookStore = {
+  friendPageAsked: () => () => undefined,
+  getFriendRequests: () => 0,
+  getSeenRequests: () => new Set(),
+  getFriendChests: () => 0,
+};
+
+function announcesMore(store: BookStore, { requests, chests }: FriendsPageRead): boolean {
+  const waiting = store.getFriendRequests() + store.getSeenRequests().size;
+  return waiting > (requests?.length ?? waiting) || store.getFriendChests() > chests;
 }
 
 export interface FriendsBook {
@@ -64,7 +81,7 @@ const without = (requests: FriendsPageRead["requests"], slot: number) =>
 const shared = new WeakMap<AskFriends, FriendsBook>();
 
 export function sharedFriendsBook({ ask, clock, store }: BookDesk): FriendsBook {
-  const book = shared.get(ask) ?? createFriendsBook(ask, clock, store.friendPageAsked);
+  const book = shared.get(ask) ?? createFriendsBook(ask, clock, store);
   shared.set(ask, book);
   return book;
 }
@@ -111,8 +128,9 @@ function requestMoves(desk: OpenBook): Pick<FriendsBook, "ask" | "answer"> {
 export function createFriendsBook(
   ask: AskFriends,
   clock: () => number,
-  pageAsked: GameStore["friendPageAsked"] = () => () => undefined,
+  store: BookStore = NO_STORE,
 ): FriendsBook {
+  const pageAsked = store.friendPageAsked;
   let view: FriendsView = { status: "waiting" };
   let asked = 0;
   let answered = 0;
@@ -157,8 +175,10 @@ export function createFriendsBook(
     read: () => view,
     subscribe: subscriber(listeners),
     visit() {
-      const isOld = clock() - readAt >= PAGE_FRESH_MS;
+      const age = clock() - readAt;
       const page = view.status === "ready" ? view.page : null;
+      const isBehind = page !== null && announcesMore(store, page);
+      const isOld = age < 0 || age >= PAGE_FRESH_MS || isBehind;
       if (page !== null && isOld) show({ status: "waiting" });
       const isWhole = page !== null && page.requests !== null && page.sent !== null;
       if (answered === asked && (isOld || !isWhole)) void open();

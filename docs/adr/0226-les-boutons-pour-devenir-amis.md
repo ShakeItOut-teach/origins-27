@@ -43,6 +43,8 @@ Toutes sont des **choix de Claude, à confirmer**.
     « Ne plus être amis », depuis la fenêtre de l'ami pillé, passe aussi par elle. À l'ouverture d'une fiche ou de l'onglet, une page lue depuis moins de **30 secondes** se montre
     telle quelle, et une lecture déjà en route suffit ; plus vieille, elle ne se montre plus : « Un instant… », puis la page neuve ou la panne. Un bouton ne change donc
     pas sous le doigt, et une page d'avant une remise à zéro ne dit rien d'un joueur neuf. Une page en panne, ou une liste `null`, se relit tout de suite.
+    **Exception** : une page récente passe pour vieille quand une visite au serveur annonce plus de demandes ou de coffres qu'elle n'en montre, sans quoi le point jaune mènerait à un onglet
+    vide (décision 9) ; de même quand l'heure de l'appareil a reculé depuis la lecture.
 11. **« Règles et confidentialité »** dit qu'une demande est gardée sept jours, même refusée ; le nombre de jours vient de `FRIENDS.askDays`.
     Elle dit aussi que le code du lien d'ami naît dès qu'on ouvre l'onglet Amis **ou la fiche d'un autre joueur** : la fiche lit la page d'amis, et le serveur donne alors un code à qui n'en a pas.
 12. **Le lien d'un ami, ouvert par qui joue déjà.** Le code quitte l'appareil dès que `/etat` a rendu la partie, comme avant ; l'écran le garde en mémoire et demande où est

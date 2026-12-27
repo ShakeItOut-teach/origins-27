@@ -131,7 +131,14 @@ describe("la fiche d'un joueur (ADR 0193)", () => {
         ? Promise.resolve(Response.json({ ...page, requests: [], sent: [] }))
         : Promise.reject(new Error("coupure"));
     },
-    store: { friendPageAsked: () => noop, friendRequestSeen: noop },
+    store: {
+      ...{ friendPageAsked: () => noop, friendRequestSeen: noop },
+      ...{
+        getFriendRequests: () => 0,
+        getSeenRequests: () => new Set<number>(),
+        getFriendChests: () => 0,
+      },
+    },
     link: createPlayedLink(),
   });
 

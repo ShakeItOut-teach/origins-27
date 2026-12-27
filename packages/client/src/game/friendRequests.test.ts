@@ -20,12 +20,13 @@ afterEach(() => {
 
 function playing(first: number | null | undefined) {
   let count = first;
+  let friendChests = 0;
   let hold: Promise<void> = Promise.resolve();
   const remote: Remote = {
     fetchState: async () => {
       const told = count === undefined ? {} : { friendRequests: count };
       await hold;
-      return { state, absence, ...told };
+      return { state, absence, friendChests, ...told };
     },
     sendOrder: () => Promise.resolve({ state, refused: false }),
   };
@@ -35,15 +36,20 @@ function playing(first: number | null | undefined) {
   stop = store.start();
   let requests: readonly object[] | null = [];
   let word = {};
+  let chests = 0;
+  let asked = 0;
   const ask = (request: FriendsRequest) => {
-    const page = { code: "K7PM2Q", counted: 0, chests: 0, friends: [], news: [], sent: [] };
+    asked += 1;
+    const page = { code: "K7PM2Q", counted: 0, chests, friends: [], news: [], sent: [] };
     const asks = "demander" in request || "repondre" in request;
     return Promise.resolve(Response.json(asks ? word : { ...page, requests }));
   };
-  const book = createFriendsBook(ask, () => START, store.friendPageAsked);
+  const book = createFriendsBook(ask, () => START, store);
   return {
     store,
     book,
+    asked: () => asked,
+    gives: (next: number) => (friendChests = chests = next),
     says: (next: number | null | undefined) => (count = next),
     lists: (next: readonly object[] | null) => (requests = next),
     answers: (next: object) => (word = next),
@@ -118,6 +124,40 @@ describe("les demandes d'ami qui attendent (ADR 0225)", () => {
     t.lists(null);
     await t.book.open();
     expect(t.store.getFriendRequests()).toBe(1);
+  });
+
+  it("une visite annonce une demande de plus : la page récente se relit à l'ouverture", async () => {
+    const t = playing(1);
+    await answersIn();
+    t.lists(at(12));
+    await t.book.open();
+    t.store.friendRequestSeen(12);
+    await t.visit();
+    t.book.visit();
+    expect(t.asked()).toBe(1);
+    t.says(2);
+    t.lists(at(12, 40));
+    await t.visit();
+    t.book.visit();
+    expect(t.book.read()).toEqual({ status: "waiting" });
+    await answersIn();
+    expect(t.book.read()).toMatchObject({ page: { requests: [{ slot: 12 }, { slot: 40 }] } });
+    t.book.visit();
+    expect(t.asked()).toBe(2);
+  });
+
+  it("une visite annonce un coffre de plus : la page récente se relit à l'ouverture", async () => {
+    const t = playing(0);
+    await answersIn();
+    await t.book.open();
+    t.gives(1);
+    await t.visit();
+    t.book.visit();
+    expect(t.book.read()).toEqual({ status: "waiting" });
+    await answersIn();
+    expect(t.book.read()).toMatchObject({ page: { chests: 1 } });
+    t.book.visit();
+    expect(t.asked()).toBe(2);
   });
 
   it("une demande nouvelle après une réponse rallume le point", async () => {

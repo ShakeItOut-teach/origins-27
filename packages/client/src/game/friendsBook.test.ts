@@ -111,6 +111,19 @@ describe("ouvrir une fiche ou l'onglet : la page se relit une fois vieille (ADR 
     expect(asked).toHaveLength(2);
   });
 
+  it("l'heure de l'appareil recule : la page se relit", async () => {
+    const { book, asked, later } = desk(always(whole));
+    book.visit();
+    await answersIn();
+    later(-7_200_000);
+    book.visit();
+    expect(book.read()).toEqual({ status: "waiting" });
+    expect(asked).toEqual([{}, {}]);
+    await answersIn();
+    book.visit();
+    expect(asked).toHaveLength(2);
+  });
+
   it("une panne ou une liste inconnue se relit tout de suite", async () => {
     for (const broken of [
       always({}, 500),

@@ -252,7 +252,7 @@ describe("les coffres d'ami qui attendent", () => {
       await hold;
       return new Response(body);
     };
-    const book = createFriendsBook(ask, () => 0, store.friendPageAsked);
+    const book = createFriendsBook(ask, () => 0, store);
     await book.open();
     expect(store.getFriendChests()).toBe(0);
     chests = 3;

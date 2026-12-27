@@ -85,6 +85,9 @@ function stage(first: Answer, state = at(9), lang: Lang = "fr", slot = 12, toldN
     },
     store: {
       friendPageAsked: () => () => undefined,
+      getFriendRequests: () => 0,
+      getSeenRequests: () => new Set(),
+      getFriendChests: () => 0,
       friendRequestSeen: (one) => seen.push(one),
     },
     link: createPlayedLink(),

@@ -4,7 +4,7 @@ import type { PlayedLink } from "./playedLink";
 import type { GameStore } from "./store";
 
 export interface FriendDesk extends BookDesk {
-  readonly store: Pick<GameStore, "friendPageAsked" | "friendRequestSeen">;
+  readonly store: BookDesk["store"] & Pick<GameStore, "friendRequestSeen">;
   readonly link: PlayedLink;
 }
 
