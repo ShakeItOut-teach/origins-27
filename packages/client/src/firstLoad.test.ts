@@ -187,6 +187,15 @@ describe("le premier chargement (F-15)", () => {
     for (const name of ["react", "react-dom/client", "zod/mini"]) expect(names).toContain(name);
   });
 
+  it("la fiche d'un joueur ne porte pas l'écran des dix places", () => {
+    const sheet = loadedAtOnce("./ui/PlayerSheet.tsx");
+    expect(sheet).toContain("client/src/ui/FriendAction.tsx");
+    for (const path of ["ui/FriendPlaces.tsx", "ui/IconLegend.tsx", "game/friendPlaces.ts"]) {
+      expect(disk.existsSync(new URL(`client/src/${path}`, PACKAGES)), path).toBe(true);
+      expect(sheet).not.toContain(`client/src/${path}`);
+    }
+  });
+
   it("le classement charge la fiche d'un joueur avec lui, sans attente à son ouverture", () => {
     expect(loadedAtOnce("./ui/RankingSheet.tsx")).toContain("client/src/ui/PlayerSheet.tsx");
   });

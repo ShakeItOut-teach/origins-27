@@ -1,11 +1,11 @@
-import { elementTier, FRIENDS, UNLOCKS } from "@o27/data";
+import { FRIENDS } from "@o27/data";
 import type { FriendRead, FriendsPageRead } from "@o27/data/friends-page";
 import { useMemo } from "react";
 import type { LegendEntry } from "../game/facts";
 import { friendLook } from "../game/friendCard";
 import { friendPlaces } from "../game/friendPlaces";
 import type { FriendPlace } from "../game/friendPlaces";
-import { SOMEONE, friendsText } from "../game/friendsText";
+import { SOMEONE, friendsText, harvestsToCount } from "../game/friendsText";
 import { capsuleImage } from "../game/heroView";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
@@ -22,14 +22,6 @@ interface Props {
   readonly taking: boolean;
   readonly onTake: (count: number) => void;
   readonly onFriend: (friend: FriendRead) => void;
-}
-
-export function harvestsToCount(): number {
-  const unlock = UNLOCKS.find(({ tier }) => tier === elementTier("friends"));
-  const condition = unlock?.condition;
-  return condition !== undefined && condition !== null && "atLeast" in condition
-    ? condition.atLeast
-    : 0;
 }
 
 export function friendsLegend(lang: Lang): LegendEntry[] {

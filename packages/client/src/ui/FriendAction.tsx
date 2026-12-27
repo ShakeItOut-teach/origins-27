@@ -2,12 +2,11 @@ import { FRIENDS } from "@o27/data";
 import type { FriendsPageTextKey } from "@o27/data/friends-page";
 import { useEffect, useId, useRef } from "react";
 import { UNANSWERED } from "../game/friendBond";
-import { friendsText } from "../game/friendsText";
+import { friendsText, harvestsToCount } from "../game/friendsText";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import type { FriendLink, FriendMove } from "../game/useFriendBond";
 import { EndFriendship } from "./EndFriendship";
-import { harvestsToCount } from "./FriendPlaces";
 import { Voice } from "./Voice";
 import "./FriendAction.css";
 
