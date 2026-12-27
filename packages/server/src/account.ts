@@ -52,7 +52,7 @@ export async function handleResume(
 
 /** Supprime le compte `{ confirm: true }`. Tout ce qui est au joueur part avec ; ses avis restent. */
 export async function handleDelete(
-  deps: AccountDeps,
+  deps: AccountDeps & { readonly onDeleted: () => void },
   playerId: string,
   body: unknown,
 ): Promise<GameResponse> {
@@ -62,6 +62,7 @@ export async function handleDelete(
     deps.log(error);
     return serverError();
   }
+  deps.onDeleted();
   return json(200, { deleted: true });
 }
 

@@ -790,6 +790,21 @@ describe("/supprimer", () => {
     ]);
   });
 
+  it("la foule gardée en mémoire est relue après un compte supprimé, pas après un refus ni une panne", async () => {
+    const reads = async (body: object, failure: object | null) => {
+      const t = setup();
+      t.db.answer("monde_de", () => 1);
+      await t.post("etat", { info: INFO });
+      if (failure !== null) t.auth.failDelete(failure);
+      await t.post("supprimer", body);
+      await t.post("etat", { info: INFO });
+      return t.db.argsOf("lire_foule_du_monde").length;
+    };
+    const kept = await reads({}, null);
+    expect(await reads({ confirm: true }, { message: "suppression" })).toBe(kept);
+    expect(await reads({ confirm: true }, null)).toBe(kept + 1);
+  });
+
   it("une erreur : 500 { error: server }", async () => {
     const t = setup();
     const failure = { message: "suppression" };

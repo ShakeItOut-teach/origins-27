@@ -217,7 +217,8 @@ async function visitMark(visit: Visit): Promise<string | null> {
 const HANDLERS: Readonly<Record<ServerRoute, Handler>> = {
   reprendre: async (v) =>
     handleResume(v.deps, { id: v.playerId, anonymous: v.anonymous }, await v.request.body()),
-  supprimer: async (v) => handleDelete(v.deps, v.playerId, await v.request.body()),
+  supprimer: async (v) =>
+    handleDelete({ ...v.deps, onDeleted: v.crowd.forget }, v.playerId, await v.request.body()),
   demenagement: async (v) =>
     handleMove(v.deps, { playerId: v.playerId, access: v.access }, await v.request.body()),
   musee: (v) => handleMuseum(v.deps, v.playerId),

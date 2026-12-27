@@ -71,11 +71,7 @@ export async function currentSeason(db: DbClient, now: number): Promise<SeasonRe
 const CROWD_MS = 60_000;
 /** Une instance garde la foule de quelques mondes au plus : la mémoire reste bornée (règle B-14). */
 const CROWD_WORLDS = 8;
-/**
- * Le Hall of Fame des saisons passées (ADR 0111) ne change qu'au compte d'un monde, à la fin d'une
- * saison : une instance le relit au plus toutes les dix minutes, pour tous les mondes à la fois.
- */
-export const HALL_OF_FAME_MS = 600_000;
+export const HALL_OF_FAME_MS = 60_000;
 
 export interface CrowdCache {
   /**

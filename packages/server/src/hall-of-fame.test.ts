@@ -59,6 +59,16 @@ describe("le Hall of Fame donné avec la foule", () => {
     expect(t.db.argsOf("lire_palmares")).toHaveLength(2);
   });
 
+  it("un nom changé ou un compte supprimé quitte le Hall of Fame en une minute", async () => {
+    const t = setup();
+    const named = { ...LINE, champion: { ...LINE.champion, name: "Mirtal", species: "Velum" } };
+    t.db.answer("lire_palmares", () => [named]);
+    expect((await t.cache.read(1, "joueur-1")).hallOfFame).toEqual([named]);
+    t.db.answer("lire_palmares", () => [LINE]);
+    t.time.now += 60_000;
+    expect((await t.cache.read(1, "joueur-1")).hallOfFame).toEqual([LINE]);
+  });
+
   it("n'est pas lu pour figer une partie : seulement pour une visite", async () => {
     const t = setup();
     await t.cache.tryWorld(1, 3);
