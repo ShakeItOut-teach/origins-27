@@ -35,7 +35,7 @@ export interface MoveContext {
 }
 
 /** Des cellules du joueur sont dehors : on ne part pas en les laissant. */
-function cellsOut(state: PlayerState): boolean {
+export function cellsOut(state: PlayerState): boolean {
   return state.sorties.length > 0 || state.escort !== null;
 }
 
@@ -72,7 +72,7 @@ function freeFrom(state: PlayerState, wanted: OceanCell): OceanCell {
   return nearestCell(wanted, MOVE.searchCells, (cell) => hasRoom(state, cell, state.now)) ?? wanted;
 }
 
-function arrivalIn(state: PlayerState, zone: number): OceanCell {
+export function arrivalIn(state: PlayerState, zone: number): OceanCell {
   return freeFrom({ ...state, zone }, cellIn(state.worldSeed, state.slot, zone));
 }
 
@@ -211,7 +211,11 @@ export function migrateArrival(state: PlayerState): OceanCell | null {
   return offer === null ? null : arrivalIn(state, offer.zone);
 }
 
-function placeOnArrival(state: PlayerState, zone: number, arrival: OceanCell): OceanCell | null {
+export function placeOnArrival(
+  state: PlayerState,
+  zone: number,
+  arrival: OceanCell,
+): OceanCell | null {
   const usual = cellIn(state.worldSeed, state.slot, zone);
   return arrival.x === usual.x && arrival.y === usual.y ? null : arrival;
 }
@@ -222,7 +226,6 @@ export function settleNewborn(state: PlayerState, friend?: OceanCell): PlayerSta
   return { ...state, place: placeOnArrival(state, state.zone, arrival) };
 }
 
-/** Remonter d'une zone : la cellule s'installe plus près de la surface, pour de bon. */
 export function migrate(state: PlayerState): Outcome {
   const blocked = migrateBlocked(state);
   const offer = migrateOffer(state, state.now);

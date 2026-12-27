@@ -198,6 +198,7 @@ export const OrderSchema = z.discriminatedUnion("type", [
   }),
   /** Remonter d'une zone vers la surface. */
   z.strictObject({ type: z.literal("migrate") }),
+  z.strictObject({ type: z.literal("descend") }),
   /** Se déplacer, lentement, vers une case libre de sa zone (R-141). */
   z.strictObject({
     type: z.literal("moveCell"),

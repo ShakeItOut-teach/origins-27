@@ -1,5 +1,7 @@
 /** Textes français : les notes de mise à jour (ADR 0100, point 8). */
 export const frUpdates = {
+  "update.backDown":
+    "Vous pouvez redescendre d’une zone de l’océan\u00A0: touchez la flèche, en haut à droite de l’océan, puis «\u00A0Redescendre\u00A0». C’est gratuit\u00A0; remonter ensuite se paie.",
   "update.evolutionChain":
     "Les évolutions se remontent case par case\u00A0: montez celle d’en dessous pour ouvrir la suivante. Vous gardez tous vos niveaux.",
   "update.specimens":

@@ -18,6 +18,8 @@ export const frMap = {
   "action.zoomOut": "Réduire",
   "action.gather": "Récolter",
   "action.migrate": "Remonter",
+  "action.descend": "Redescendre",
+  "action.descendStay": "Rester ici",
   "label.you": "Votre cellule",
   "label.backToCell": "Votre cellule : y retourner",
   "label.worldHint": "Agrandissez pour toucher un organisme ou un gisement.",
@@ -28,11 +30,19 @@ export const frMap = {
   "label.migrateToZone": "Remonter vers {zone}",
   "label.migrateAbout": "{science} · {text}",
   "state.zoneOpensDay": "Cette zone n’est pas encore ouverte. (ouvre au jour {n})",
-  "label.migrateText":
-    "Plus près de la surface : gisements plus riches, rivaux mieux gardés. On ne redescend pas.",
+  "label.migrateText": "Plus près de la surface : gisements plus riches, rivaux mieux gardés.",
+  "label.descendToZone": "Redescendre vers {zone}",
+  "label.descendText":
+    "{zone}, juste en dessous\u00A0: gisements moins riches, rivaux moins gardés. C’est gratuit.",
+  "label.descendSure": "Vous quittez cette zone. Pour y remonter ensuite, il faudra payer\u00A0:",
+  "state.descendLeaving":
+    "Votre lignée sort des eaux depuis cette zone\u00A0: attendez la fin de sa sortie, dans Saison, page APEX.",
   "state.depleted": "Épuisé",
   "state.zoneClosed": "Trop haut pour vous : remontez d’abord.",
-  "state.migrateBusy": "Rappelez d’abord vos cellules.",
+  "state.migrateBusy":
+    "Des cellules filles sont dehors\u00A0: attendez leur retour, ou rappelez-les par le bouton des marches, sur la carte.",
+  "state.busyHelping":
+    "Vos renforts sont chez un allié\u00A0: attendez leur retour, après son combat.",
   "state.missing": "Il vous manque des ressources.",
   "state.surface":
     "Vous êtes dans la zone éclairée, la plus haute des eaux. La terre ferme, au-dessus, se gagne en sortant des eaux\u00A0: Saison, page APEX.",
@@ -129,6 +139,6 @@ export const frMap = {
   "state.moveCellTaken":
     "Cette case est prise : un organisme est trop près. Touchez une case un peu plus loin.",
   "state.moveOtherZone":
-    "Cette case est dans une autre zone. Pour changer de zone : « Remonter », le bouton à la flèche qui monte, en haut à droite de l’océan.",
+    "Cette case est dans une autre zone. Pour changer de zone : le bouton à la flèche qui monte, en haut à droite de l’océan.",
   "state.moving": "Un trajet est déjà en cours : attendez l’arrivée.",
 } as const;

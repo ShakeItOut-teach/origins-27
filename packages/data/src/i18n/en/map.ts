@@ -20,6 +20,8 @@ export const enMap = {
   "action.zoomOut": "Zoom out",
   "action.gather": "Gather",
   "action.migrate": "Rise",
+  "action.descend": "Go down",
+  "action.descendStay": "Stay here",
   "label.you": "Your cell",
   "label.backToCell": "Your cell: go back to it",
   "label.worldHint": "Zoom in to tap an organism or a deposit.",
@@ -30,11 +32,18 @@ export const enMap = {
   "label.migrateToZone": "Rise to {zone}",
   "label.migrateAbout": "{science} · {text}",
   "state.zoneOpensDay": "This zone is not open yet. (opens on day {n})",
-  "label.migrateText":
-    "Closer to the surface: richer deposits, better guarded rivals. There is no way back down.",
+  "label.migrateText": "Closer to the surface: richer deposits, better guarded rivals.",
+  "label.descendToZone": "Go down to {zone}",
+  "label.descendText": "{zone}, just below: poorer deposits, less guarded rivals. It is free.",
+  "label.descendSure": "You are leaving this zone. Rising back to it will cost:",
+  "state.descendLeaving":
+    "Your lineage is leaving the water from this zone: wait until it is out, in Season, APEX page.",
   "state.depleted": "Run out",
   "state.zoneClosed": "Too high for you: rise first.",
-  "state.migrateBusy": "Call your cells back first.",
+  "state.migrateBusy":
+    "Daughter cells are out: wait for their return, or call them back with the marches button, on the map.",
+  "state.busyHelping":
+    "Your reinforcements are with an ally: wait for their return, after its fight.",
   "state.missing": "You are missing resources.",
   "state.surface":
     "You are in the sunlight zone, the highest of the waters. Dry land, above, is reached by leaving the water: Season, APEX page.",
@@ -130,6 +139,6 @@ export const enMap = {
   "state.moveCellTaken":
     "This spot is taken: an organism is too close. Tap a spot a little further away.",
   "state.moveOtherZone":
-    "This spot is in another zone. To change zones: “Rise”, the button with the rising arrow, top right of the ocean.",
+    "This spot is in another zone. To change zones: the button with the rising arrow, top right of the ocean.",
   "state.moving": "A trip is already under way: wait until you arrive.",
 } as const satisfies Record<keyof typeof frMap, string>;
