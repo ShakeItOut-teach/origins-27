@@ -74,51 +74,70 @@ describe("l'écran des noms signalés, pour un gardien", () => {
     expect(html(REPORTED, "en")).toContain("Reported by 3 players since 27 Dec");
   });
 
-  it("« Garder » part tout de suite, « Retirer » demande d'abord", () => {
+  function choosing(attach?: (tree: unknown) => void) {
     const calls: string[] = [];
-    const live = mountLive(NameChoice, {
-      ...{ name: "Vilain", lang: "fr" as const, isBusy: false },
-      onKeep: () => calls.push("keep"),
-      onWithdraw: () => calls.push("withdraw"),
-    });
+    const live = mountLive(
+      NameChoice,
+      {
+        ...{ name: "Vilain", lang: "fr" as const, isBusy: false },
+        onKeep: () => calls.push("keep"),
+        onWithdraw: () => calls.push("withdraw"),
+      },
+      attach,
+    );
     const press = (testId: string): void => {
       const button = walk(live.tree()).find(
         ({ props }) => (props as { "data-testid"?: string })["data-testid"] === testId,
       ) as ReactElement<{ onClick: () => void }> | undefined;
       if (button === undefined) throw new Error(`${testId} absent`);
       button.props.onClick();
+      live.tree();
     };
-    press("names-keep");
-    press("names-withdraw");
-    expect(calls).toEqual(["keep"]);
-    expect(renderToStaticMarkup(live.tree() as ReactElement)).toContain(
-      "Retirer «\u00A0Vilain\u00A0» partout\u00A0?",
-    );
+    const seen = (): string => renderToStaticMarkup(live.tree() as ReactElement);
+    return { calls, press, seen };
+  }
+
+  it.each([
+    ["keep", "Garder «\u00A0Vilain\u00A0»\u00A0?"],
+    ["withdraw", "Retirer «\u00A0Vilain\u00A0» partout\u00A0?"],
+  ])("Garder et Retirer demandent d'abord : %s", (what, question) => {
+    const { calls, press, seen } = choosing();
+    press(`names-${what}`);
+    expect(calls).toEqual([]);
+    expect(seen()).toContain(question);
     press("names-back");
-    press("names-withdraw");
+    expect(seen()).not.toContain(question);
+    press(`names-${what}`);
     press("names-confirm");
-    expect(calls).toEqual(["keep", "withdraw"]);
+    expect(calls).toEqual([what]);
   });
 
-  it("la confirmation du retrait est un bouton danger (G-10)", () => {
-    const live = mountLive(NameChoice, {
-      ...{ name: "Vilain", lang: "fr" as const, isBusy: false },
-      ...{ onKeep: () => undefined, onWithdraw: () => undefined },
-    });
-    const kinds = () =>
-      [
-        ...renderToStaticMarkup(live.tree() as ReactElement).matchAll(
-          /<button[^>]*class="([^"]*)"/g,
-        ),
-      ].map(([, kind]) => kind);
-    const opener = walk(live.tree()).find(
-      ({ props }) => (props as { "data-testid"?: string })["data-testid"] === "names-withdraw",
-    ) as ReactElement<{ onClick: () => void }> | undefined;
-    opener?.props.onClick();
-    expect(kinds()).toEqual([
-      "button button-small button-danger",
-      "button button-small button-quiet",
-    ]);
+  it.each(["names-keep", "names-withdraw"])(
+    "la question prend le focus, et « Annuler » le rend à %s (F-11)",
+    (opener) => {
+      const focused: string[] = [];
+      const { press } = choosing((tree) => {
+        for (const { props } of walk(tree) as ReactElement<Record<string, unknown>>[]) {
+          const ref = props.ref as { current: unknown } | undefined;
+          if (ref !== undefined)
+            ref.current = { focus: () => focused.push(String(props["data-testid"])) };
+        }
+      });
+      press(opener);
+      press("names-back");
+      expect(focused).toEqual(["names-question", opener]);
+    },
+  );
+
+  it("la confirmation du retrait est un bouton danger (G-10), jamais celle de garder", () => {
+    const kinds = (what: string) => {
+      const { press, seen } = choosing();
+      press(what);
+      return [...seen().matchAll(/<button[^>]*class="([^"]*)"/g)].map(([, kind]) => kind);
+    };
+    const quiet = "button button-small button-quiet";
+    expect(kinds("names-withdraw")).toEqual(["button button-small button-danger", quiet]);
+    expect(kinds("names-keep")).toEqual([quiet, quiet]);
   });
 
   it("chaque bouton dit au serveur le signalement visé", async () => {

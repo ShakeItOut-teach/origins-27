@@ -65,9 +65,23 @@ const SCENES = {
     has: ["names-confirm", "names-back"],
   },
   "gardien-retire": { ...GUARD, press: ["names-withdraw", "names-confirm"], left: 2 },
-  "gardien-garde": { ...GUARD, press: ["names-keep"], left: 2 },
-  "gardien-deja-retire": { ...GUARD, word: "withdrawn", press: ["names-keep"], left: 2 },
-  "gardien-panne": { ...GUARD, word: "panne", press: ["names-keep"], has: ["names-failed"] },
+  "gardien-garder": {
+    ...{ ...GUARD, press: ["names-keep"], says: /Il restera, même signalé encore/ },
+    has: ["names-confirm", "names-back"],
+  },
+  "gardien-garde": { ...GUARD, press: ["names-keep", "names-confirm"], left: 2 },
+  "gardien-deja-retire": {
+    ...GUARD,
+    word: "withdrawn",
+    press: ["names-keep", "names-confirm"],
+    left: 2,
+  },
+  "gardien-panne": {
+    ...GUARD,
+    word: "panne",
+    press: ["names-keep", "names-confirm"],
+    has: ["names-failed"],
+  },
   "joueur-sans-entree": {
     ...{ open: ["account-open", "account-tab-settings"] },
     misses: ["menu-names", "menu-cheat"],

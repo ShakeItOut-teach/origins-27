@@ -24,23 +24,20 @@ interface ChoiceProps {
   readonly onWithdraw: () => void;
 }
 
+type Decision = "keep" | "withdraw";
+
 export function NameChoice({ name, lang, isBusy, onKeep, onWithdraw }: ChoiceProps) {
-  const [isAsking, setAsking] = useState(false);
+  const [step, setStep] = useState<{ what: Decision; isAsking: boolean } | null>(null);
   const opener = useRef<HTMLButtonElement>(null);
   const question = useRef<HTMLParagraphElement>(null);
-  const hasMoved = useRef(false);
   useEffect(() => {
-    if (hasMoved.current) (isAsking ? question : opener).current?.focus({ preventScroll: true });
-  }, [isAsking]);
-  const ask = (next: boolean) => (): void => {
-    hasMoved.current = true;
-    setAsking(next);
-  };
-  const button = (key: GuardKey, testId: string, onClick: () => void, className = "") => (
+    if (step !== null) (step.isAsking ? question : opener).current?.focus({ preventScroll: true });
+  }, [step]);
+  const button = (key: GuardKey, testId: string, onClick: () => void, kind = "button-quiet") => (
     <button
-      ref={testId === "names-withdraw" ? opener : undefined}
+      ref={key === `names.${step?.what ?? ""}` ? opener : undefined}
       type="button"
-      className={`button button-small${className}`}
+      className={`button button-small ${kind}`}
       disabled={isBusy}
       data-testid={testId}
       onClick={onClick}
@@ -48,21 +45,27 @@ export function NameChoice({ name, lang, isBusy, onKeep, onWithdraw }: ChoicePro
       {guardScreenText(lang, key)}
     </button>
   );
-  if (!isAsking)
+  const ask = (what: Decision, isAsking: boolean) => (): void => {
+    setStep({ what, isAsking });
+  };
+  if (step?.isAsking !== true)
     return (
       <div className="names-actions">
-        {button("names.keep", "names-keep", onKeep, " button-quiet")}
-        {button("names.withdraw", "names-withdraw", ask(true), " button-quiet")}
+        {button("names.keep", "names-keep", ask("keep", true))}
+        {button("names.withdraw", "names-withdraw", ask("withdraw", true))}
       </div>
     );
+  const { what } = step;
   return (
     <>
       <p className="names-question" ref={question} tabIndex={-1} data-testid="names-question">
-        {fillText(guardScreenText(lang, "names.withdraw.ask"), { name })}
+        {fillText(guardScreenText(lang, `names.${what}.ask`), { name })}
       </p>
       <div className="names-actions">
-        {button("names.withdraw.confirm", "names-confirm", onWithdraw, " button-danger")}
-        {button("names.withdraw.back", "names-back", ask(false), " button-quiet")}
+        {what === "keep"
+          ? button("names.keep.confirm", "names-confirm", onKeep)
+          : button("names.withdraw.confirm", "names-confirm", onWithdraw, "button-danger")}
+        {button("names.back", "names-back", ask(what, false))}
       </div>
     </>
   );

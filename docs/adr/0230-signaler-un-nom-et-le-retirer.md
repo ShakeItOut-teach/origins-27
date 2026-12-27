@@ -37,7 +37,7 @@ Toutes sont des **choix de Claude, à confirmer**, sauf l'attente de la décisio
 7. **« Noms signalés », dans les Réglages d'un gardien**, à côté de « Triche », avec le même compte. L'accès est la table `gardiens`, relue par la base à chaque demande. La liste se demande quand l'écran
    de la triche a répondu : un joueur ordinaire n'envoie rien de plus.
 8. **On y lit** le nom, l'espèce, les deux noms précédents, combien de joueurs l'ont signalé, depuis quand, et le nom porté aujourd'hui s'il a changé. Pas qui a signalé : le gardien n'en a pas besoin.
-9. **« Garder » part tout de suite, « Retirer » demande d'abord** : lui seul ne se défait pas.
+9. **« Garder » et « Retirer » demandent d'abord** : aucune des deux décisions ne se défait depuis le jeu. Un nom gardé ne revient plus dans la file, même signalé encore (point 10).
 10. **Un nom gardé ne revient pas dans la file.** Un signalement de plus se compte et cache le nom chez celui qui le fait, sans redéranger. Si le porteur quitte ce nom, puis le reprend, il reste jugé tant que le
     dossier est gardé.
 11. **Un gardien ne juge pas son propre nom** : il le voit sans bouton, et la base refuse. Deux gardiens à la fois : le premier passe, le second lit ce qui a été décidé.
@@ -112,4 +112,4 @@ recalculée pour chacun) ; une fenêtre au retour du joueur (elle dirait la mêm
 - **Une minute au plus**, la foule gardée par une autre instance du serveur peut encore montrer le nom (ADR 0228).
 - **Une page du tournoi ou du podium déjà ouverte** chez celui qui signale garde le nom jusqu'à ce qu'il la rouvre.
 - **Un ancien membre de l'alliance, sorti de l'océan**, n'a plus de fiche, donc pas de lien : son message, lui, se signale.
-- **Annuler un retrait** n'est pas possible depuis le jeu.
+- **Annuler une décision**, garder ou retirer, n'est pas possible depuis le jeu.
