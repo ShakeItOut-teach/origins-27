@@ -14,11 +14,11 @@ import {
   filmTitleAt,
 } from "../game/arrivalFilm";
 import { emphasisParts } from "../game/emphasis";
-import { focusUntilTouched } from "../game/fingerFocus";
 import { FILM_START, FILM_STILL, runFilm, stillPicture } from "../game/filmPlayer";
 import type { FilmControl, FilmShown } from "../game/filmPlayer";
 import { filmFits, filmStage } from "../game/filmStage";
 import { noteGesture } from "../game/gestures";
+import { watchKeyboard } from "../game/keyboardInUse";
 import { holdMusic } from "../game/musicHold";
 import { fillText, formatCount, translate } from "../game/text";
 import type { Lang } from "../game/text";
@@ -53,6 +53,8 @@ function useFilm() {
 export function ArrivalFilm({ lang, titleId, top, onDescend }: Props) {
   const { video, control, shown } = useFilm();
   const [tried] = useState(() => !shown.still);
+  const [keys, setKeys] = useState(false);
+  useEffect(() => watchKeyboard(window, setKeys), []);
   const page = useRef<HTMLDivElement>(null);
   const play = useRef<HTMLButtonElement>(null);
   const go = useRef<HTMLButtonElement>(null);
@@ -60,14 +62,13 @@ export function ArrivalFilm({ lang, titleId, top, onDescend }: Props) {
   const goIsWhite = shown.still || shown.seen;
   const playIsWhite = shown.asks && !shown.seen;
   useEffect(() => {
-    if (playIsWhite && play.current !== null) return focusUntilTouched(play.current);
-    if (still && page.current?.contains(document.activeElement) !== true) go.current?.focus();
-    return undefined;
+    if (playIsWhite) play.current?.focus();
+    else if (still && page.current?.contains(document.activeElement) !== true) go.current?.focus();
   }, [shown, still, playIsWhite]);
   return (
     <div
       ref={page}
-      className={still ? "film is-still" : "film"}
+      className={`film${still ? " is-still" : ""}${keys ? " has-keys" : ""}`}
       style={{ "--film-shape": FILM_WIDTH / FILM_HEIGHT } as CSSProperties}
       data-testid="arrival-film"
     >

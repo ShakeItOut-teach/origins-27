@@ -7,6 +7,15 @@
   width: 100%;
 }
 
+.film:not(.has-keys) :focus-visible {
+  outline: none;
+}
+
+.film.has-keys :focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
 .film-screen {
   position: absolute;
   inset: 0;

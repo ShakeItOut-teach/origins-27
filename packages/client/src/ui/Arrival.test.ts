@@ -174,6 +174,13 @@ describe("les feuilles de l'arrivée", () => {
     expect(wide).toMatch(/\.film-ask\.is-aside \{\s*padding: 0;/u);
   });
 
+  it("sans clavier, aucun contour de focus ; au clavier, celui de la charte (F-11)", () => {
+    expect(rule(".film:not(.has-keys) :focus-visible")).toContain("outline: none;");
+    const ring = rule(".film.has-keys :focus");
+    expect(ring).toContain("outline: 2px solid var(--accent);");
+    expect(ring).toContain("outline-offset: 2px;");
+  });
+
   it("le bouton du son actif a l'état de la charte (G-07)", () => {
     const pressed = rule('.film-sound[aria-pressed="true"]');
     expect(pressed).toContain("background: var(--raised);");

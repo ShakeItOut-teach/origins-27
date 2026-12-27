@@ -3,7 +3,7 @@
 Date : 2026-12-27 · État : acceptée pour les couleurs et la taille des deux boutons (propriétaire, 27/12/2026) ; les points marqués
 « Choix de Claude » restent à confirmer. Branche `film-lecture-visible`, partie de `prochaine-version`.
 Change en partie l'ADR 0184 (point 1 : « C'est parti » est sombre tant que le film n'a pas été vu) et l'ADR 0221 (la forme et la place du
-bouton « lecture », et qui a le focus pendant l'attente). Change la charte : `docs/identite/charte.md` (G-10),
+bouton « lecture », et qui a le focus pendant l'attente). Change la charte : `docs/identite/charte.md` (G-10, et le focus au § 6),
 `docs/identite/charte-ecrans.md` (les tailles) et `docs/identite/charte-mouvement-son.md` (l'arrivée). Rien sur le serveur, aucun texte
 nouveau, aucune dépendance.
 
@@ -43,10 +43,13 @@ perdait sur l'image : tout invitait à passer le film.
   droite. Le bandeau, qui arrive après, ne le déplace pas. Il n'est jamais à la place du bouton du son. Tant que ce dernier n'est pas là, le
   bandeau prend toute la largeur : son texte tient sur moins de lignes et ne touche plus les étapes à 320 × 455.
 - **Le focus va au bouton blanc.** Pendant l'attente, c'est le bouton « lecture » qui le reçoit, et non plus « C'est parti » : c'est le geste
-  proposé, et le contour du focus, à l'accent, ferait ressortir le bouton qu'on veut sombre. Au clavier, Entrée lance le film et Tab mène à
+  proposé. Au clavier, Entrée lance le film et Tab mène à
   « C'est parti ». Un lecteur d'écran dit « Lancer le film ». Touché, il rend le focus à « C'est parti », comme avant ; refusé une fois de
-  plus, il le reprend. Touché du doigt, il se défait d'abord du focus que la page lui avait donné (`game/fingerFocus.ts`) : sinon le contour du
-  clavier passerait à « C'est parti » et l'entourerait pendant tout le film.
+  plus, il le reprend.
+- **Le contour du focus attend le clavier**, sur tout l'écran du film et là seulement. La page donne le focus elle-même, et le navigateur
+  l'entoure alors même au téléphone : autour d'un bouton sombre, ce trait à l'accent attirait l'œil. La première touche du clavier, quelle
+  qu'elle soit, le montre tout de suite sur le bouton qui a le focus, sans le déplacer (F-11) ; un toucher ou un clic l'efface
+  (`game/keyboardInUse.ts`). Le focus lui-même ne change pas : un lecteur d'écran et Entrée marchent comme avant.
 - **Le film déjà vu, puis refusé au retour sur la page** : « C'est parti » est blanc et garde le focus ; le bouton « lecture » reste aussi grand,
   mais sur son panneau sombre. Il n'y a jamais deux boutons blancs.
 
@@ -66,15 +69,13 @@ les jours d'avant et d'après la mise en ligne. Les gestes `arriveApex…` disen
 ## Contrôles
 
 - `game/filmPlayer.test.ts` : le film vu au moment où c'est compté, puis pour de bon, boucle et refus au retour compris.
-- `game/fingerFocus.test.ts` : le focus donné par la page, retiré quand le doigt se pose.
+- `game/keyboardInUse.test.ts` : une touche dit le clavier, le doigt ou la souris dit le contraire.
 - `ui/ArrivalFilm.test.ts` : sombre pendant l'attente et la lecture, blanc à la fin et après la boucle, blanc sans film, toujours touchable,
-  en français et en anglais ; le focus dans chaque cas.
+  en français et en anglais ; le focus dans chaque cas, et son contour après une touche, pour les deux boutons.
 - `node scripts/essais/film-accueil.cjs` : dans un vrai navigateur, la couleur des deux boutons, leur place et leur taille, de 320 × 455 à
-  1280 × 800, invité ou non ; le contour du clavier absent après un toucher.
+  1280 × 800, invité ou non ; aucun contour avant la première touche du clavier.
 
 ## Reste ouvert
 
 - Rien n'a été essayé sur un vrai iPhone.
-- Quand le film part seul, « C'est parti » garde le focus qu'il avait déjà, donc le contour à l'accent autour d'un bouton sombre tant que rien
-  n'a été touché. Rien n'est changé ici.
 - Sur un téléphone couché, la ligne du bandeau d'invitation touche les premières étapes : c'était déjà le cas (ADR 0216).

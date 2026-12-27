@@ -79,7 +79,12 @@ const seen = `(() => {
       src: video.getAttribute("src"),
     },
     focus: document.activeElement?.dataset.testid ?? null,
-    ringed: document.querySelector(":focus-visible")?.dataset.testid ?? null,
+    ringed: (() => {
+      const { activeElement } = document;
+      if (activeElement === null) return null;
+      const { outlineStyle } = getComputedStyle(activeElement);
+      return outlineStyle === "none" ? null : (activeElement.dataset.testid ?? "ailleurs");
+    })(),
   };
 })()`;
 
@@ -178,6 +183,7 @@ async function looks(browser, report) {
             ...layoutProblems(shown, width, height),
             ...whiteProblems(shown, { go: at >= 59.7 }),
           ];
+          if (shown.ringed !== null) problems.push("sans clavier, un contour paraît");
           if (shown.step === null && shown.title === null) problems.push("aucun texte");
           report(`${name} ${moment}`, problems);
           await shoot(page, OUT, { width, height }, `${moment}-${lang}`);
@@ -207,6 +213,7 @@ async function looks(browser, report) {
       const shown = await fixed.evaluate(seen);
       const problems = layoutProblems(shown, width, height);
       if (!shown.still || shown.list === null) problems.push("pas de page sans film");
+      if (shown.ringed !== null) problems.push("sans clavier, un contour paraît");
       problems.push(...whiteProblems(shown, { go: true }));
       report(`${name} sans film`, problems);
       await shoot(fixed, OUT, { width, height }, `sans-film-${lang}`);
@@ -223,6 +230,7 @@ async function leaves(page) {
 }
 
 const TAB = key("Tab", 9);
+const ARROW = key("ArrowDown", 40);
 
 async function falls(browser, report, name, options, { limit, asked, onSound = false }) {
   const page = await arrive(browser, {
@@ -314,6 +322,7 @@ async function asksEverywhere(browser, report) {
     if (!shown.still || shown.list === null || shown.goal === null)
       problems.push("la page sans film n'est pas entière");
     if (shown.focus !== "arrival-play") problems.push("le bouton « lecture » n'a pas le focus");
+    if (shown.ringed !== null) problems.push("sans clavier, un contour paraît");
     problems.push(...whiteProblems(shown, { go: false, play: true }));
     await shoot(page, OUT, size, `lecture-${size.lang}`);
     await page.tap(PLAY);
@@ -353,6 +362,13 @@ async function asksAgain(browser, report) {
   check((await plays()) === 2, "toucher refusé : le film est redemandé sans fin");
   await page.evaluate("window.touchIsEnough = true");
   check(refused.focus === "arrival-play", "le focus ne revient pas au bouton");
+  check(refused.ringed === null, "touché du doigt, un contour paraît");
+  await page.press(ARROW);
+  const keyed = await page.evaluate(seen);
+  check(
+    keyed.focus === "arrival-play" && keyed.ringed === "arrival-play",
+    "la première touche ne montre pas le contour de « lecture »",
+  );
   await page.press(TAB);
   check((await page.evaluate(seen)).focus === "arrival-descend", "Tab ne mène pas à la suite");
   await page.press({ ...TAB, modifiers: 8 });
@@ -593,9 +609,17 @@ async function living(browser, report, size) {
   check(first?.video.muted === true, "le film ne part pas muet");
   check(first?.play === null, "un bouton « lecture » paraît sans raison");
   check(first?.focus === "arrival-descend", "le focus n'est pas sur le bouton");
+  check(first?.ringed === null, "sans clavier, un contour paraît");
+  await page.press(ARROW);
+  const keyed = await page.evaluate(seen);
+  check(
+    keyed.focus === "arrival-descend" && keyed.ringed === "arrival-descend",
+    "la première touche ne montre pas le contour de « C'est parti »",
+  );
+  await shoot(page, OUT, size, "clavier-c-est-parti-fr");
 
   await page.press(TAB);
-  check((await page.evaluate(seen)).focus === "arrival-sound", "Tab ne mène pas au son");
+  check((await page.evaluate(seen)).ringed === "arrival-sound", "Tab ne mène pas au son");
   await shoot(page, OUT, size, "clavier-sur-le-son-fr");
   await page.press({ key: " ", code: "Space", text: " ", windowsVirtualKeyCode: 32 });
   await sleep(300);

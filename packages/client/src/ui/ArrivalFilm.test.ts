@@ -82,7 +82,7 @@ const opened: { readonly unmount: () => void }[] = [];
 function openPage(lang: "fr" | "en" = "fr", top?: ReactNode) {
   const video = phoneSavingPower();
   const go = { focus: vi.fn() };
-  const play = { focus: vi.fn(), addEventListener: vi.fn(), removeEventListener: vi.fn() };
+  const play = { focus: vi.fn() };
   const onDescend = vi.fn();
   const page = mountLive(ArrivalFilm, { lang, titleId: "titre", top, onDescend }, (tree) => {
     for (const { props } of walk(tree) as Node[]) {
@@ -117,6 +117,7 @@ async function asking(lang: "fr" | "en" = "fr", top?: ReactNode) {
 beforeEach(() => {
   held.fits = true;
   vi.stubGlobal("document", { activeElement: null });
+  vi.stubGlobal("window", new EventTarget());
 });
 
 afterEach(() => {
@@ -294,5 +295,46 @@ describe("« C'est parti », sombre tant que le film n'a pas été vu jusqu'au b
         expect(stage.onDescend).toHaveBeenCalledTimes(1);
       }
     }
+  });
+});
+
+describe("le contour du focus attend la première touche du clavier", () => {
+  type Stage = ReturnType<typeof openPage>;
+  const ringed = ({ page }: Stage): boolean =>
+    String((page.tree() as Node).props["className"])
+      .split(" ")
+      .includes("has-keys");
+  const focuses = ({ play, go }: Stage): number[] =>
+    [play, go].map(({ focus }) => focus.mock.calls.length);
+
+  async function playing(): Promise<Stage> {
+    const stage = await asking();
+    stage.touchPlay();
+    await answersIn();
+    stage.page.tree();
+    return stage;
+  }
+
+  it.each([
+    ["« lecture », pendant l'attente", asking],
+    ["« C'est parti », pendant le film", playing],
+  ])("%s : une touche le montre, sans bouger le focus ; le doigt l'efface", async (_, open) => {
+    const stage = await open();
+    const before = focuses(stage);
+    expect(ringed(stage)).toBe(false);
+    window.dispatchEvent(new Event("keydown"));
+    expect(ringed(stage)).toBe(true);
+    window.dispatchEvent(new Event("pointerdown"));
+    expect(ringed(stage)).toBe(false);
+    expect(focuses(stage)).toEqual(before);
+  });
+
+  it("« C'est parti » tout seul, sans film, l'attend aussi", () => {
+    held.fits = false;
+    const stage = openPage();
+    stage.page.tree();
+    expect(ringed(stage)).toBe(false);
+    window.dispatchEvent(new Event("keydown"));
+    expect(ringed(stage)).toBe(true);
   });
 });

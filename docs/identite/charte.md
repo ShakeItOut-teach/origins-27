@@ -133,7 +133,7 @@ Partagés par tous les écrans :
 - **Bouton.** Cinq sortes, deux tailles, cinq états : G-10 à G-14.
 - **Fiche.** Panneau qui monte du bas, coins de 26 px en haut, sans filet double, sur le voile. La croix ronde au trait en haut à droite.
 - **Étiquette.** Petite pilule au filet, chiffres en Plex Mono (« Niv. 2 »).
-- **Focus.** Au clavier, un contour de 2 px en accent (`--accent`), décalé de 2 px.
+- **Focus.** Au clavier, un contour de 2 px en accent (`--accent`), décalé de 2 px. Devant le film de l'arrivée, il attend la première touche du clavier (ADR 0231).
 
 Propres à un écran, décrits dans `charte-ecrans.md` : l'en-tête, la pastille de ressource, la barre
 des onglets, les pages d'un onglet, la page, la bande de l'attaque, la languette et la rangée des
