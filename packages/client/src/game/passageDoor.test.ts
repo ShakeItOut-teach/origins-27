@@ -1,0 +1,92 @@
+import { describe, expect, it } from "vitest";
+import { shelf } from "./keptServer.fixture";
+import { hasLeft, openPassage, passageDoor } from "./passageDoor";
+import { PASSAGE_KEY, passageStart, readPassage } from "./passageRecord";
+import { SESSION_KEY } from "./session";
+
+const IPHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X)";
+const WAY_OUT = { step: "erase", secret: "s", loser: null };
+
+describe("où la porte du passage se montre (ADR 0237)", () => {
+  const door = (iphoneApp: boolean, userAgent: string) => {
+    const found = passageDoor({ iphoneApp, userAgent }, () => undefined);
+    return found === null ? null : [found.side, found.browser];
+  };
+
+  it("sur iPhone seulement, dans l'application comme dans le navigateur", () => {
+    expect(door(false, `${IPHONE} Version/26.0 Safari/604.1`)).toEqual(["browser", "safari"]);
+    expect(door(false, `${IPHONE} CriOS/140.0 Safari/604.1`)).toEqual(["browser", "chrome"]);
+    expect(door(true, IPHONE)).toEqual(["app", "safari"]);
+    expect(door(false, "Mozilla/5.0 (Windows NT 10.0) Chrome/140.0")).toBeNull();
+    expect(door(false, "Mozilla/5.0 (Linux; Android 15) Chrome/140.0")).toBeNull();
+  });
+});
+
+describe("ouvrir le passage", () => {
+  const opened = async (
+    saved: unknown,
+    finish: (storage: ReturnType<typeof shelf>) => Promise<void> = () => Promise.resolve(),
+  ) => {
+    const storage = shelf(saved === null ? {} : { [PASSAGE_KEY]: JSON.stringify(saved) });
+    let reloads = 0;
+    const deps = { storage, finish: () => finish(storage), reload: () => (reloads += 1) };
+    await openPassage(deps, "type");
+    return { step: readPassage(storage)?.step, reloads };
+  };
+
+  it("note l'étape demandée, puis recharge", async () => {
+    expect(await opened(null)).toEqual({ step: "type", reloads: 1 });
+  });
+
+  it("un départ en cours n'est jamais remplacé", async () => {
+    expect(await opened({ step: "gone" })).toEqual({ step: "gone", reloads: 1 });
+  });
+
+  it("un effacement en attente se finit d'abord ; coupé, il reste à finir", async () => {
+    const done = await opened(WAY_OUT, (storage) => {
+      storage.setItem(PASSAGE_KEY, "");
+      return Promise.resolve();
+    });
+    expect(done).toEqual({ step: "type", reloads: 1 });
+    const cut = await opened(WAY_OUT, () => Promise.reject(new Error("coupé")));
+    expect(cut).toEqual({ step: "erase", reloads: 1 });
+  });
+});
+
+describe("ce que la page fait en s'ouvrant", () => {
+  const SESSION = '{"access":"a","refresh":"r"}';
+  const start = (saved: string | null, at: { newApp?: boolean; byLink?: boolean } = {}) => {
+    const { newApp = false, byLink = false } = at;
+    const storage = shelf(saved === null ? {} : { [PASSAGE_KEY]: saved });
+    if (!newApp) storage.setItem(SESSION_KEY, SESSION);
+    return [passageStart(storage, { newApp, byLink }), readPassage(storage)?.step ?? null];
+  };
+
+  it("l'application neuve demande ; une partie déjà là, jamais", () => {
+    expect(start(null, { newApp: true })).toEqual(["ask", null]);
+    expect(start(null)).toEqual([null, null]);
+  });
+
+  it("revenue par un lien, elle ne demande rien et lâche ce qui n'engage à rien", () => {
+    expect(start(null, { newApp: true, byLink: true })).toEqual([null, null]);
+    expect(start('{"step":"gone"}', { byLink: true })).toEqual([null, null]);
+    const give = { step: "give", receipt: "r", code: "1", session: JSON.parse(SESSION) as unknown };
+    expect(start(JSON.stringify(give), { byLink: true })).toEqual(["resume", "give"]);
+  });
+
+  it("un effacement à finir n'empêche pas de jouer", () => {
+    expect(start(JSON.stringify(WAY_OUT))).toEqual(["finish", "erase"]);
+  });
+
+  it("une valeur abîmée ne bloque pas le jeu (F-19)", () => {
+    for (const saved of ["{", "[]", "null", '{"step":"ailleurs"}', '{"step":"give"}'])
+      expect(start(saved)).toEqual([null, null]);
+  });
+
+  it("un autre onglet ne se recharge que si la partie est partie", () => {
+    const left = (step: unknown) => hasLeft(shelf({ [PASSAGE_KEY]: JSON.stringify(step) }));
+    expect(left({ step: "gone" })).toBe(true);
+    expect(left({ step: "find" })).toBe(false);
+    expect(left(WAY_OUT)).toBe(false);
+  });
+});
