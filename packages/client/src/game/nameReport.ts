@@ -55,7 +55,7 @@ export function useNameReport(desk: ReportDesk | null, slot: number): NameReport
 const TEXTS = { fr: frNameReports, en: enNameReports } as const;
 
 export const reportText = (lang: Lang, key: NameReportsTextKey): string =>
-  fillText(TEXTS[lang][key], { n: NAME_REPORTS.perWindow });
+  fillText(TEXTS[lang][key], { n: NAME_REPORTS.perWindow, hours: NAME_REPORTS.windowHours });
 
 export const reportEndText = (lang: Lang, end: ReportEnd): string =>
   end === "tooMany" ? translate(lang, "account.tooMany") : reportText(lang, `nameReport.${end}`);

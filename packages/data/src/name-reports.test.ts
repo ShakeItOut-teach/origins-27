@@ -82,9 +82,9 @@ describe("l'écran du gardien", () => {
 });
 
 describe("les réglages et les textes", () => {
-  it("la limite se compte sur un jour, comme le dit son texte", () => {
-    expect(NAME_REPORTS.windowHours).toBe(24);
-    expect(frNameReports["nameReport.limit"]).toContain("aujourd’hui");
+  it("la limite glisse sur des heures, comme le dit son texte", () => {
+    expect(frNameReports["nameReport.limit"]).toContain("{n} noms en {hours} heures");
+    expect(enNameReports["nameReport.limit"]).toContain("{n} names in {hours} hours");
   });
 
   it("un signalement dure au moins autant qu'un nom précédent reste lisible", () => {

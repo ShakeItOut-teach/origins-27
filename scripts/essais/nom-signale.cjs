@@ -45,7 +45,7 @@ const SCENES = {
   envoye: sends("done", { misses: LINK, says: /Nom signalé/, gone: true, still: true }),
   "envoye-puis-classement": sends("done", { gone: true, after: ["glyph-close"] }),
   panne: sends("panne", { has: LINK, says: /pas parti/, still: true }),
-  "refus-limite": sends("limit", { has: LINK, says: /10 noms signalés aujourd’hui/, still: true }),
+  "refus-limite": sends("limit", { has: LINK, says: /Au plus 10 noms en 24 heures/, still: true }),
   "refus-trop-de-demandes": sends("trop", { has: LINK, says: /Trop de demandes/, still: true }),
   "refus-nom-change": sends("gone", { misses: LINK, says: /ne porte plus ce nom/, still: true }),
   recharge: { ...SHEET, knows: true, gone: true, misses: ["report-name"] },

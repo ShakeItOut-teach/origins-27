@@ -2,6 +2,7 @@ import { humansBySlot, withCrowd } from "@o27/core";
 import type { HumanCard, PlayerState } from "@o27/core";
 import { elementTier } from "@o27/data";
 import type { NameRequest } from "@o27/data";
+import { NAME_REPORTS } from "@o27/data/name-reports";
 import type * as React from "react";
 import type { ReactElement, ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -23,6 +24,7 @@ vi.mock("react", async (original) => {
 
 const TIER = elementTier("friends");
 const SPECIES = "Lycozoon abyssalis";
+const LIMIT = `Au plus ${String(NAME_REPORTS.perWindow)} noms en ${String(NAME_REPORTS.windowHours)} heures.`;
 const NAMED: HumanCard = { ...humanCard(12), name: "Vilain", species: SPECIES };
 const held = NameReports as unknown as { _currentValue: ReportDesk | null };
 
@@ -121,7 +123,7 @@ describe("« Signaler ce nom », en bas de la fiche d'un joueur", () => {
     ["une réponse illisible", { reported: "peut-être" }, "Le signalement n’est pas parti."],
     ["sans espèce", { reported: "done", species: null }, "Le signalement n’est pas parti."],
     ["trop de demandes", 429, "Trop de demandes."],
-    ["la limite du jour", { reported: "limit", species: null }, "10 noms signalés aujourd’hui"],
+    ["la limite des vingt-quatre heures", { reported: "limit", species: null }, LIMIT],
   ])("%s se dit sous le lien, qui reste ; le nom aussi", async (_, answer, text) => {
     const t = stage(answer);
     await t.press();
