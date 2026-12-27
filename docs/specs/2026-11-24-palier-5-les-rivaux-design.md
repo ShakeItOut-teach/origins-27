@@ -121,8 +121,8 @@ Ces règles remplacent celles du dessus quand elles se contredisent.
 - **Prévenir l'attaqué** : la carte du combat s'ouvre d'elle-même, à l'écran ou au retour, et le
   bilan du retour le compte (ADR 0094 ; avant, une note à l'écran et une ligne dans le résumé
   d'absence). Les notifications sur le téléphone : ADR 0083.
-- **Bouclier de nuit** : 8 heures par jour (7 h 30 depuis la décision 4 de l'ADR 0080, le
-  08/12/2026), à l'heure que le joueur choisit. Personne ne
+- **Bouclier de nuit** : 8 h 30 par jour depuis l'ADR 0240, le 27/12/2026 (8 heures à l'origine,
+  7 h 30 depuis l'ADR 0080, le 08/12/2026), à l'heure que le joueur choisit. Personne ne
   l'attaque pendant ces heures. S'il attaque pendant sa nuit, il perd la nuit en cours ; les
   suivantes reviennent. L'heure ne peut être changée qu'une fois par 24 heures.
 - **Nouveau joueur** : personne ne l'attaque avant son palier 6. S'il attaque lui-même, il

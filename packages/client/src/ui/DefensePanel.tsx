@@ -33,7 +33,6 @@ export function DefensePanel({ state, lang, onOrder, incoming }: Props) {
   const [hour, setHour] = useState<number>(localHour ?? 23);
   const nightRest = state.nightReadyAt - state.now;
   const awayRest = state.awayReadyAt - state.now;
-  // La durée de la nuit vient de l'équilibrage : « 7 h 30 ».
   const nightLength = formatHours(BALANCE.rivals.night.hours, t("unit.hours"));
 
   return (

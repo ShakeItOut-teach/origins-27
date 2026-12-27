@@ -2,6 +2,8 @@
 import type { UpdateTextKey } from "../fr/updates";
 
 export const enUpdates = {
+  "update.longerNight":
+    "Your night shield lasts longer: nobody attacks you while it protects your cell.",
   "update.evolutionChain":
     "Evolutions now climb step by step: raise an evolution to open the next on its branch. You keep all your levels.",
   "update.specimens":

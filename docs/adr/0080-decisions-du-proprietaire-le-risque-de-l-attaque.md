@@ -5,6 +5,9 @@ Date : 2026-12-08 · État : acceptée (réponses du propriétaire du 08/12/2026
 Remplacé en partie par l'ADR 0170 (23/12/2026) : dans la décision 6, le héros est celui des coffres
 (ADR 0135) ; le compagnon n'existe plus.
 
+Changé en partie par l'ADR 0240 (27/12/2026) : dans la décision 4, le bouclier de nuit dure 8 h 30 au lieu
+de 7 h 30 ; les pertes de la défense restent à 15,5 %.
+
 ## Contexte
 
 L'audit des 27 chemins (`docs/audits/2026-12-08-audit-27-chemins.md`) a montré que l'attaque ne

@@ -582,7 +582,7 @@ describe("être attaqué", () => {
     expect(spied.shieldUntil).toBe(state.shieldUntil);
   });
 
-  it("bouclier de nuit : huit heures par jour à l'heure choisie, sans aucune attaque", () => {
+  it("bouclier de nuit : chaque jour à l'heure choisie, sans aucune attaque", () => {
     const NIGHT = BALANCE.rivals.night;
     const state = atTier5({ hunter: 2 });
     expect(nightEnd(state, T0)).toBe(0);

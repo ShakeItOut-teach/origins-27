@@ -273,6 +273,5 @@ export const RIVALS: Rivals = RivalsSchema.parse({
     weeklyLootPercent: 70,
     holdHours: 12,
   },
-  /** 7 h 30 (8 heures avant la décision 4 de l'ADR 0080, journal d'équilibrage). */
-  night: { hours: 7.5, changeHours: 24 },
+  night: { hours: 8.5, changeHours: 24 },
 });

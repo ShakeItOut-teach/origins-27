@@ -35,6 +35,7 @@ const NOTE_ORDERS: readonly (readonly [UpdateId, OrderType])[] = [
   ["trueHome", "moveCell"],
   ["exposedCell", "moveCell"],
   ["returnFights", "sendRaid"],
+  ["longerNight", "setNight"],
 ];
 
 const orderTier = (order: OrderType) =>

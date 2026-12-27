@@ -1,5 +1,7 @@
 /** Textes français : les notes de mise à jour (ADR 0100, point 8). */
 export const frUpdates = {
+  "update.longerNight":
+    "Votre bouclier de nuit dure plus longtemps\u00A0: personne ne vous attaque tant qu’il protège votre cellule.",
   "update.evolutionChain":
     "Les évolutions se remontent case par case\u00A0: montez celle d’en dessous pour ouvrir la suivante. Vous gardez tous vos niveaux.",
   "update.specimens":

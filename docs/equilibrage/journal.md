@@ -5811,3 +5811,47 @@ propriétaire. Les mesures faites avant ce jour, avec l'ancien robot, ne se comp
 **Pas mesuré** : de vrais joueurs.
 
 **À surveiller** : `missingEvolutionLink`.
+
+## 2026-12-27 — Le bouclier de nuit passe à 8 h 30 (ADR 0240)
+
+**Demande.** Le propriétaire, le 27/12/2026 au soir : « Mettons un shield de nuit a 8h30. Vaut mieux plus que pas assez ».
+
+**Intention.** Qui dort une vraie nuit n'est pas attaqué, et le joueur présent qui pille garde plus de 25 % de puissance sur celui qui récolte seulement (ADR 0080).
+
+**Changement.** `rivals.night.hours` : 7,5 → **8,5**. Rien d'autre : les pertes de la défense restent à 15,5 %.
+
+**Mesure avant et après**, robots, saisons entières, les huit mondes de `pnpm test:mondes`, en médiane :
+
+| Rythme                     | Rang final     | Puissance      | Tout au rang 20   | Sortie des eaux au plus tard |
+| -------------------------- | -------------- | -------------- | ----------------- | ---------------------------- |
+| Présent (10 visites)       | 1 puis 1       | 217k puis 215k | jour 23 puis 24   | jour 25 puis 25              |
+| Grand pilleur (6 pillages) | 1 puis 1       | 256k puis 256k | jour 23 puis 23   | jour 25 puis 25              |
+| Quatre visites             | 2,5 puis 3     | 170k puis 176k | jour 23 puis 22,5 | jour 24 puis 25              |
+| Récolteur (aucun pillage)  | 5 puis 5       | 167k puis 165k | jamais puis 27    | jamais puis jamais           |
+| Deux visites               | 29,5 puis 24,5 | 87k puis 100k  | jour 23 puis 23   | jour 25 puis 25              |
+
+Le grand pilleur face au récolteur, en puissance, monde par monde (graines 1 à 8, puis le monde 27 de `human.test.ts`) :
+
+| Nuit   | 1   | 2   | 3   | 4   | 5   | 6   | 7   | 8   | monde 27 | médiane des huit |
+| ------ | --- | --- | --- | --- | --- | --- | --- | --- | -------- | ---------------- |
+| 7 h 30 | 196 | 150 | 145 | 150 | 157 | 174 | 151 | 168 | 124      | 154 %            |
+| 8 h 30 | 187 | 156 | 153 | 156 | 156 | 166 | 147 | 168 | 142      | 156 %            |
+
+**Un contrôle est rouge** dans trois des huit mondes (33, 66 et 88) : le joueur aux quatre visites y a tout au rang 20 au jour 24, pour 23 au plus. Les autres contrôles passent. Pour savoir si
+c'est un vrai retard, le même joueur sur 40 mondes (graines 1 à 40) :
+
+| Réglage                                               | Jour moyen | Après le jour 23 | dont au jour 25 | Rouges parmi les huit mondes |
+| ----------------------------------------------------- | ---------- | ---------------- | --------------- | ---------------------------- |
+| Nuit de 7 h 30 (avant)                                | 22,60      | 4 sur 40         | 0               | 0                            |
+| **Nuit de 8 h 30 (retenu)**                           | **22,60**  | **7 sur 40**     | **0**           | **3**                        |
+| Nuit de 8 h 15                                        | 22,68      | 3 sur 40         | 1               | 0                            |
+| 8 h 30, prochaine attaque après 6 heures au lieu de 5 | 22,73      | 5 sur 40         | 3               | 0                            |
+| 8 h 30, le robot règle sa nuit à 22 h 30, pas à 23 h  | 22,45      | 4 sur 40         | 0               | 1                            |
+
+**Lecture.** Ce n'est pas un retard, c'est un tirage : décaler les attaques d'une heure rebat les mondes, sans changer la moyenne. Avec les huit mondes seulement, la nuit de 8 heures en rougit un,
+8 h 15 aucun, 8 h 30 trois, 8 h 45 un. La plus petite compensation qui rend les huit mondes verts est `rivals.incoming.minHours` de 5 à 6 ; sur 40 mondes elle fait plutôt pire (trois fois le
+jour 25). Elle n'est pas appliquée : ce serait choisir un tirage. Aucun seuil n'est déplacé ; la suite est au propriétaire.
+
+**Pas mesuré** : de vrais joueurs, et les combats entre joueurs, qui tombent une heure de moins par jour sur chaque cible.
+
+**À surveiller** : les attaques subies par palier, et les demi-tours pour cause de nuit.
