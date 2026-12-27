@@ -5,7 +5,7 @@ Date : 2026-12-27 · État : proposée ; ce que le propriétaire a dit est cité
 `docs/specs/2026-12-24-amis-et-photo-de-profil-design.md`, parties 5.5, 5.6, 9.3, 9.4 et la ligne 9 b de la partie 12.
 
 Change en partie l'ADR 0193 (la fiche d'un joueur porte l'amitié, sous « Voir sur la carte ») et l'ADR 0216 (l'onglet Amis montre les demandes reçues ;
-« Ne plus être amis » est dans la même zone que les autres boutons). Change la charte : `docs/identite/charte.md` (le jeton `--gold` et la pastille d'attente) et
+« Ne plus être amis » est dans la même zone que les autres boutons). Change la charte : `docs/identite/charte.md` (le jeton `--gold`, la pastille d'attente, G-13) et
 `docs/identite/charte-ecrans.md` (les demandes, les tailles).
 
 Aucun ordre, aucune migration, aucun format de partie. Les réponses du serveur sont celles des ADR 0225 et 0227.
@@ -24,7 +24,9 @@ Toutes sont des **choix de Claude, à confirmer**.
    par-dessus (G-18). La conception le prévoyait ; elle est corrigée.
 2. **La zone a une hauteur réservée** : le plus grand état y tient. Demander, attendre, échouer ou réussir ne fait bouger ni le portrait ni les boutons. Sur un écran de moins de 600 px de haut, le portrait passe de 140 à 104 px : « Accepter » et « Refuser » se voient sans défiler.
 3. **Un seul bouton blanc** (G-10) : « Voir sur la carte » le reste quand on peut demander ; il s'efface devant « Accepter » quand une demande attend.
-   « Accepter » vient d'abord, « Refuser » à côté.
+   « Accepter » vient d'abord, « Refuser » à côté. Pendant l'envoi de l'un, l'autre est éteint. Quand « Accepter » est éteint, **sa raison s'écrit sous les deux, sur toute la
+   largeur** : une exception à G-13, écrite dans la charte. Dans sa colonne, à 320 px, la phrase prendrait quatre ou cinq lignes et la zone bougerait (décision 2). À voix haute, elle n'est
+   rattachée qu'à « Accepter ».
 4. **Chaque refus dit son chemin.** Trente amis : où faire de la place. L'autre trop jeune : après combien de ses récoltes, jamais « palier » (ADR 0216). L'autre sans
    place : « en ce moment ». Trente amis se sait avant de toucher ; « trop jeune », seulement après, de la bouche du serveur : la foule de l'appareil peut être plus vieille que lui. La limite : « Au plus 10 demandes en 7 jours. », sans renvoyer aux demandes affichées, qui peuvent toutes avoir disparu.
 5. **On ne devine pas.** Une liste que la base n'a pas rendue (`null`) n'est jamais lue comme vide : la fiche propose « Réessayer », et l'onglet dit « Vos demandes ne

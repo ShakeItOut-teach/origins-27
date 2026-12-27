@@ -52,7 +52,7 @@ function Move(props: {
     <button
       type="button"
       className={`button${isQuiet ? " button-quiet" : ""}`}
-      disabled={isOff}
+      disabled={isOff || (link.moving !== null && !isMine)}
       aria-disabled={link.moving !== null}
       aria-describedby={noteId}
       data-testid={`friend-${move}`}
@@ -99,7 +99,7 @@ export function FriendAction(props: Props) {
       {act === "answer" && (
         <div className="friend-answer">
           <Move {...button} move="accept" isQuiet={false} isOff={off} />
-          <Move {...button} move="refuse" isQuiet />
+          <Move {...button} noteId={off ? undefined : button.noteId} move="refuse" isQuiet />
         </div>
       )}
       <p

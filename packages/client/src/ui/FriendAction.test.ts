@@ -462,7 +462,7 @@ describe("répondre", () => {
     expect(t.card()?.isMapQuiet).toBe(true);
     expect(t.seen).toEqual([12]);
     t.press("friend-accept");
-    expect(t.buttons()).toEqual(["Accepter…", "Refuser"]);
+    expect(t.buttons()).toEqual(["Accepter…", "éteint Refuser"]);
     t.press("friend-refuse");
     t.then({ word: { answered: "friend" }, page: {} });
     await t.answered();
@@ -476,6 +476,7 @@ describe("répondre", () => {
     const t = stage(FROM_HIM);
     await answersIn();
     t.press("friend-refuse");
+    expect(t.buttons()).toEqual(["éteint Accepter", "Refuser…"]);
     t.then({ word: { answered: "refused" }, page: {} });
     await t.answered();
     expect(t.asked[1]).toEqual({ repondre: 12, accepte: false });
@@ -487,6 +488,20 @@ describe("répondre", () => {
     await answersIn();
     expect(t.buttons()).toEqual(["éteint Accepter", "Refuser"]);
     expect(t.note()).toMatch(/^Vous avez 30 amis\./);
+  });
+
+  it("à trente amis, Refuser ne porte pas la raison d'Accepter", async () => {
+    const t = stage({ ...FROM_HIM, friends: thirty });
+    await answersIn();
+    const tag = (id: string) => new RegExp(`<button[^>]*data-testid="${id}"`).exec(t.html())?.[0];
+    expect(tag("friend-accept")).toContain("aria-describedby");
+    expect(tag("friend-refuse")).not.toContain("aria-describedby");
+    const lost = stage(FROM_HIM);
+    await answersIn();
+    lost.press("friend-refuse");
+    lost.then({ word: new Error("coupure") });
+    await lost.answered();
+    expect(lost.html()).toMatch(/<button[^>]*aria-describedby[^>]*data-testid="friend-refuse"/);
   });
 
   it("l'autre sans place : dit, la demande reste, on peut encore refuser", async () => {
