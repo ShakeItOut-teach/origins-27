@@ -41,6 +41,15 @@ const SCENES = {
     open: ["account-open", "account-tab-friends", "friends-all", "friend-row-1"],
     ...{ friends: true, has: LINK },
   },
+  "ami-envoye": {
+    open: ["account-open", "account-tab-friends", "friends-all", "friend-row-1"],
+    ...{ friends: true, press: ["report-name-send"], misses: LINK },
+    ...{ says: /Nom signalé/, gone: true, still: true },
+  },
+  "page-legale": {
+    open: ["account-open", "account-tab-settings", "menu-legal"],
+    ...{ title: /^(Les noms signalés|Reported names)$/, says: /Les noms signalés/ },
+  },
   envoi: sends("attente", { has: LINK, says: /Signaler ce nom…/ }),
   envoye: sends("done", { misses: LINK, says: /Nom signalé/, gone: true, still: true }),
   "envoye-puis-classement": sends("done", { gone: true, after: ["glyph-close"] }),
@@ -80,6 +89,14 @@ const SCENES = {
     press: ["names-keep", "names-confirm"],
     left: 2,
   },
+  "gardien-trop": {
+    ...{ ...GUARD, word: "trop", press: ["names-keep", "names-confirm"] },
+    ...{ has: ["names-failed"], says: /Trop de demandes/ },
+  },
+  "gardien-non-lu": {
+    ...{ ...GUARD, word: "non-lu", has: ["names-retry"] },
+    says: /Pas de réponse du serveur/,
+  },
   "gardien-panne": {
     ...GUARD,
     word: "panne",
@@ -103,7 +120,8 @@ const server = (scene) => `(() => {
     noms: (body) => {
       const id = body.garder ?? body.retirer;
       if (!world.guardian) return json({}, 403);
-      if (id === undefined) return json({ names: world.waiting });
+      if (id === undefined)
+        return world.word === "non-lu" ? json({}, 500) : json({ names: world.waiting });
       if (cut[world.word]) return cut[world.word]();
       world.waiting = world.waiting.filter((one) => one.id !== id);
       return json({ names: world.waiting, decided: world.word });
@@ -174,6 +192,10 @@ async function play(page, scene, visit) {
   if (scene.show !== undefined)
     await page.evaluate(
       `document.querySelector('${byId(scene.show)}').scrollIntoView({ block: "center" })`,
+    );
+  if (scene.title !== undefined)
+    await page.evaluate(
+      `[...document.querySelectorAll("h3")].find((one) => ${String(scene.title)}.test(one.textContent)).scrollIntoView({ block: "start" })`,
     );
   if (scene.still === true) {
     await page.evaluate(
