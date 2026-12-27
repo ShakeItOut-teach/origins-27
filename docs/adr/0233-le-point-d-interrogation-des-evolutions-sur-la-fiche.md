@@ -3,6 +3,7 @@
 Date : 2026-12-27 · État : acceptée (demande du propriétaire du 27/12/2026) ; la place choisie est de
 Claude, d'après l'ADR 0188.
 Complète l'ADR 0120 (l'arbre des évolutions sur un écran) et la règle G-60 (un « ? » par écran).
+Change en partie l'ADR 0097 (point 6) et l'ADR 0128 (point 3) : la place du « ? » dans l'onglet Évoluer.
 
 ## Contexte
 
