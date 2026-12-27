@@ -74,6 +74,10 @@ export function EvolutionPanel({ state, lang, onOrder, onOpenStore, title, help 
           id={chosen.id}
           onOrder={onOrder}
           onOpenStore={onOpenStore}
+          onChoose={(id) => {
+            setTouched(id);
+            worked(true);
+          }}
           help={
             arrived
               ? null

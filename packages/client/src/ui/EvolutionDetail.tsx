@@ -11,6 +11,7 @@ import { tutorialText } from "../game/tutorial";
 import type { Lang } from "../game/text";
 import { CostLine } from "./CostLine";
 import { MissingBuildings } from "./MissingBuildings";
+import { MissingEvolution } from "./MissingEvolution";
 import { MissingHint } from "./MissingHint";
 import { StorageHint } from "./StorageHint";
 import { TreeDetail } from "./TreeDetail";
@@ -22,6 +23,7 @@ interface Props {
   readonly id: EvolutionId;
   readonly onOrder: (order: Order) => void;
   readonly onOpenStore: () => void;
+  readonly onChoose: (id: EvolutionId) => void;
   readonly help?: TreeHelp | null;
 }
 
@@ -46,7 +48,8 @@ function EvolutionEffect({ state, lang, id }: Pick<Props, "state" | "lang" | "id
  * Le détail d'une évolution, sous l'arbre : ce qu'elle fait par niveau, ce qui l'empêche,
  * ce qui manque pour la payer, son prix, et le geste « Exprimer ».
  */
-export function EvolutionDetail({ state, lang, id, onOrder, onOpenStore, help = null }: Props) {
+export function EvolutionDetail(props: Props) {
+  const { state, lang, id, onOrder, onOpenStore, onChoose, help = null } = props;
   const offer = researchOffer(state, id);
   const running = state.research;
   const blocked = evolutionBlockReason(state, lang, id);
@@ -64,6 +67,11 @@ export function EvolutionDetail({ state, lang, id, onOrder, onOpenStore, help = 
       {offer.blocked === "needsOrganelle" && (
         <div className="tree-detail-act">
           <MissingBuildings lang={lang} missing={offer.missing} />
+        </div>
+      )}
+      {offer.blocked === "needsEvolution" && offer.below !== null && (
+        <div className="tree-detail-act">
+          <MissingEvolution lang={lang} need={offer.below} onChoose={onChoose} />
         </div>
       )}
       {offer.blocked === "maxLevel" && blocked !== null && (

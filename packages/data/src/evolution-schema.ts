@@ -13,6 +13,7 @@ export const ResearchSchema = z
   .strictObject({
     tier: positiveInt,
     maxLevel: positiveInt,
+    openLevel: positiveInt,
     /** Le coût et la durée sont multipliés par ces pourcentages à chaque niveau. */
     costGrowthPercent: z.int().check(z.gte(100)),
     timeGrowthPercent: z.int().check(z.gte(100)),
@@ -31,7 +32,8 @@ export const ResearchSchema = z
     /** Une réduction ne descend jamais plus bas, quel que soit son niveau. */
     reductionFloorPercent: z.int().check(z.lte(0)),
   })
-  .check(z.refine((research) => research.bonusAnchorLevel <= research.maxLevel));
+  .check(z.refine((research) => research.bonusAnchorLevel <= research.maxLevel))
+  .check(z.refine((research) => research.openLevel <= research.maxLevel));
 
 /** Chaque évolution : sa branche, sa statistique, ce qu'elle rapporte et ce qu'elle coûte. */
 export const EvolutionsSchema = z.record(

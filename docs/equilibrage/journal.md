@@ -5760,3 +5760,28 @@ question, l'inconvénient et l'essai de deux autres conduites du robot.
 **Pas mesuré** : de vrais joueurs, et le rythme « Deux visites ».
 
 **À surveiller** : `boostHour`, `boostFinish` et `boostAll` par palier.
+
+## 2026-12-27 — Une évolution s'ouvre au niveau 3 de celle d'en dessous (ADR 0234)
+
+**Demande.** Le propriétaire, le 27/12/2026 : « Oui, niveau 3 de la case d'en dessous ».
+
+**Changement.** Un chiffre nouveau, `BALANCE.research.openLevel: 3`. Ni prix, ni durée, ni bonus ne bougent.
+
+**Mesure avant et après**, 41 mondes : celui du test (graine 7, monde 27) et les graines 1 à 40. Médianes.
+
+| Joueur          | Tout au rang 20 | Sortie des eaux | Puissance finale (milliers) | Mondes avec famine | Cellules mortes de faim, en tout |
+| --------------- | --------------- | --------------- | --------------------------- | ------------------ | -------------------------------- |
+| Présent         | jour 24 puis 23 | jour 25 puis 25 | 218 puis 217                | 32 puis 35         | 6 098 puis 6 957                 |
+| Grand pilleur   | jour 23 puis 23 | jour 24 puis 24 | 254 puis 253                | 23 puis 19         | 6 070 puis 4 965                 |
+| Quatre visites  | jour 22 puis 22 | jour 24 puis 24 | 166 puis 169                | 20 puis 18         | 2 496 puis 2 440                 |
+| Ne pille jamais | jamais          | jamais          | 161 puis 163                | 32 puis 33         | 5 776 puis 5 553                 |
+
+`pnpm test:mondes` passe.
+
+**Un contrôle rouge**, dans `human.test.ts` : « il ne meurt pas de faim ». Dans le monde du test, le présent
+perd 341 cellules au jour 27, aucune avant. Ce monde était l'un des neuf épargnés sur 41 : la famine du robot,
+le plus souvent au jour 19, existait déjà.
+
+**Pas mesuré** : de vrais joueurs.
+
+**À surveiller** : `missingEvolutionLink`.

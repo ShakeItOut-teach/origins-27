@@ -9,7 +9,7 @@ import { BALANCE, EVOLUTION_IDS, RESOURCE_IDS } from "@o27/data";
 import type { EvolutionId, ResourceId, StatId } from "@o27/data";
 import { genomeLevel, genomeNeed, researchMs } from "./buildings";
 import { MICRO } from "./types";
-import type { OrderErrorCode, OrganelleNeed, PlayerState, Step } from "./types";
+import type { EvolutionNeed, OrderErrorCode, OrganelleNeed, PlayerState, Step } from "./types";
 import { openUndo } from "./undo-window";
 
 /**
@@ -89,9 +89,10 @@ export interface ResearchOffer {
   readonly cost: Readonly<Record<ResourceId, number>>;
   readonly durationMs: number;
   /** Ce qui empêche de lancer la recherche, s'il y a quelque chose. */
-  readonly blocked: "maxLevel" | "needsOrganelle" | null;
+  readonly blocked: "maxLevel" | "needsEvolution" | "needsOrganelle" | null;
   /** Avec `needsOrganelle` : le Plasmide, au niveau que l'on veut exprimer. Vide sinon. */
   readonly missing: readonly OrganelleNeed[];
+  readonly below: EvolutionNeed | null;
 }
 
 function grow(base: number, percent: number, times: number): number {
@@ -112,6 +113,19 @@ function evolutionDone(evolution: EvolutionId, level: number): boolean {
   );
 }
 
+export function evolutionBelow(id: EvolutionId): EvolutionId | null {
+  const { branch } = BALANCE.evolutions[id];
+  const line = EVOLUTION_IDS.filter((one) => BALANCE.evolutions[one].branch === branch);
+  return line[line.indexOf(id) - 1] ?? null;
+}
+
+function needBelow(state: PlayerState, id: EvolutionId): EvolutionNeed | null {
+  const evolution = evolutionBelow(id);
+  const level = BALANCE.research.openLevel;
+  if (evolution === null || state.evolutions[id] > 0) return null;
+  return state.evolutions[evolution] < level ? { evolution, level } : null;
+}
+
 /** Ce que coûte le niveau suivant d'une évolution, et ce qui pourrait l'empêcher. */
 export function researchOffer(state: PlayerState, evolution: EvolutionId): ResearchOffer {
   const rules = BALANCE.research;
@@ -127,7 +141,9 @@ export function researchOffer(state: PlayerState, evolution: EvolutionId): Resea
   const done = evolutionDone(evolution, level);
   const missing = !done && genomeLevel(state) < toLevel ? genomeNeed(toLevel) : [];
   let blocked: ResearchOffer["blocked"] = null;
+  const below = needBelow(state, evolution);
   if (done) blocked = "maxLevel";
+  else if (below !== null) blocked = "needsEvolution";
   else if (missing.length > 0) blocked = "needsOrganelle";
   return {
     toLevel,
@@ -140,6 +156,7 @@ export function researchOffer(state: PlayerState, evolution: EvolutionId): Resea
     durationMs: researchMs(state, raw),
     blocked,
     missing,
+    below,
   };
 }
 

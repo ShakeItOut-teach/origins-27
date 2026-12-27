@@ -16,6 +16,7 @@ const SIZES = [
 ];
 
 const SCENES = [
+  { name: "fermee", change: "state.research = null;", pick: "evolution-frenzy" },
   { name: "repos", change: "state.research = null;" },
   {
     name: "en-cours",
@@ -83,6 +84,7 @@ async function oneScene(browser, size, scene) {
     });
     await touch(page, byId("tab-evolve"));
     await sleep(500);
+    if (scene.pick !== undefined) await touch(page, byId(scene.pick));
     await page.evaluate("scrollTo(0, 0)");
     await sleep(300);
     if (size.height <= 640 && scene.name === "en-cours")
@@ -95,6 +97,14 @@ async function oneScene(browser, size, scene) {
     const open = await page.evaluate(legendSeen);
     await shoot(page, OUT, size, `${scene.name}-2-ouvert`);
     const found = [];
+    if (scene.pick !== undefined) {
+      await touch(page, byId("legend-open"));
+      await touch(page, byId("need-venom"));
+      const title = await page.evaluate(
+        `document.querySelector('${byId("evolution-detail")} h3').textContent`,
+      );
+      if (title !== "Toxines") found.push(`le lien mène à « ${title} »`);
+    }
     if (seen.count !== 1) found.push(`${String(seen.count)} « ? » au lieu d'un`);
     if (!seen.after || !seen.level) found.push("le « ? » n'est pas à droite du niveau");
     if (!seen.touchable) found.push("le « ? » est couvert");

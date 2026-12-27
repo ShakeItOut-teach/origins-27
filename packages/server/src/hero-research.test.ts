@@ -16,7 +16,7 @@ function id(n: number): string {
   return `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 }
 
-async function ready(at: { now: number }) {
+async function ready(at: { now: number }, below = 3) {
   const repo = createMemoryRepository();
   const deps: ServerDeps = {
     repo,
@@ -34,6 +34,7 @@ async function ready(at: { now: number }) {
     tier: 7,
     counters: { ...start.state.counters, harvests: 10, organellesBuilt: 4, mutationsChosen: 1 },
     organelles: { ...start.state.organelles, nucleus: 3, plasmid: 3 },
+    evolutions: { ...start.state.evolutions, pursuit: below, repair: below, digestion: below },
     resources: { sugar: 500_000 * MICRO, bricks: 500_000 * MICRO, proteins: 50_000 * MICRO },
     heroes: {
       ...start.state.heroes,
@@ -95,5 +96,21 @@ describe("les recherches des héros passent par le serveur", () => {
       order: { type: "research", evolution: "notAResearch" },
     });
     expect(refused).toEqual({ status: "invalid" });
+  });
+
+  it("sous le niveau 3 de la case d'en dessous, le serveur refuse et ne prend rien", async () => {
+    const deps = await ready({ now: NOW }, 2);
+    const before = await handleState(deps, ALICE);
+    const reply = await handleOrder(deps, ALICE, {
+      orderId: id(5),
+      order: { type: "research", evolution: "ferocity" },
+    });
+    expect(reply).toMatchObject({
+      status: "done",
+      outcome: { ok: false, error: "needsEvolution" },
+    });
+    if (before.status !== "done" || reply.status !== "done") throw new Error("réponse attendue");
+    expect(reply.state.resources).toEqual(before.state.resources);
+    expect(reply.state.research).toBeNull();
   });
 });
