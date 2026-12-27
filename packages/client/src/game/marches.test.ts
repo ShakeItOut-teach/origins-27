@@ -192,6 +192,15 @@ describe("mes marches : toutes les sorties en cours, dites une à une (ADR 0161)
     expect(duelling?.art).not.toEqual(known?.art);
   });
 
+  it("un joueur parti pendant le trajet : la ligne dit « Un rival », au camp des joueurs", () => {
+    const chasing = sent(troopPlayer(), raid(0));
+    const versus = Number(at(RIVALS, 0).slice(2));
+    const sorties = chasing.sorties.map((out) => ({ ...out, versus }));
+    const [row] = marches({ ...chasing, sorties }, SHOW, "fr");
+    expect(row).toMatchObject({ side: "pvp", name: "Un rival" });
+    expect(row?.art).not.toEqual(marches(chasing, SHOW, "fr")[0]?.art);
+  });
+
   it("un invité dont la vitrine a disparu garde le camp des joueurs, et se dit « Un rival »", () => {
     const chasing = sent(troopPlayer(), raid(0));
     const sorties = chasing.sorties.map((out) => ({ ...out, rival: "o:503" }));

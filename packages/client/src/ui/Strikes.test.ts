@@ -120,6 +120,9 @@ describe("frapper pendant un combat, à plusieurs sorties", () => {
       `Votre groupe attaque ${organismName("fr", rivalName(state, target))} · 7 s`,
     );
     expect(html(taken({ versus: slot }))).toContain("Votre groupe attaque Nova recens · 7 s");
+    expect(html({ ...taken({ versus: slot }), crowd: { cards: [] } })).toContain(
+      "Votre groupe attaque un rival · 7 s",
+    );
   });
 
   it("une chasse et une attaque en même temps : le bouton de la chasse n'est pas recouvert", () => {

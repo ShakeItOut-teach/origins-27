@@ -41,6 +41,11 @@ export function playerLeft(state: PlayerState, report: Report): boolean {
   return metPlayer(report) && isSpecimen(rivalName(state, report.who, foeTime(report)));
 }
 
+export function raidFoe(state: PlayerState, raid: Raid): string {
+  const left = raid.versus !== undefined && isSpecimen(rivalName(state, raid.rival));
+  return left ? "" : raid.rival;
+}
+
 function foeNamed(lang: Lang, state: PlayerState, report: Report, place: NamePlace): string {
   const id = playerLeft(state, report) ? "" : report.who;
   return rivalOrUnknown(lang, state, id, place, foeTime(report));
