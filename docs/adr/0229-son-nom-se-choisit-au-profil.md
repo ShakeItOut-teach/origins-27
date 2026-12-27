@@ -60,15 +60,20 @@ Toutes sont des **choix de Claude, à confirmer**, sauf ce que le dessin montrai
 **Écarté** : un aperçu du nom dans les listes pendant la frappe (une seconde idée sur l'écran) ; un bouton éteint tant que le nom est faux (il ne dit rien) ; vérifier « déjà pris » pendant la
 frappe (vingt demandes par minute au plus, et une porte pour deviner les noms).
 
+**Écart réparé (C-13).** Deux commits mêlaient au nom un rangement sans effet : `e86a8764` sortait `queueOf` de `packages/client/src/game/store.ts` vers `orderQueue.ts`, et `b51cee77` sortait les
+styles du chef et des guerres de `packages/client/src/theme/app.css` vers `packages/client/src/ui/PoliticsPanel.css`. Ces rangements sont entrés d'abord, seuls, par leur propre branche
+`rangement-avant-nom` (commits `2ba137ab` et `4b2556a8`), fusionnée ensuite dans celle-ci. L'historique n'est pas réécrit : les deux commits y restent, mais les rangements n'arrivent plus
+avec le nom.
+
 ## Mesures (C-17)
 
 Le serveur compte déjà les noms choisis et chaque refus (ADR 0228). Un seul geste s'ajoute, `nameEdit` : le crayon touché. Sans lui, on ne verrait pas ceux qui ouvrent le champ et repartent.
 
 ## Poids
 
-Premier chargement : 361,1 puis 361,5 Ko de code (plafond 375), 19,5 Ko de styles avant et après (plafond 20) : ceux du chef et des guerres, corrigés ici, ont quitté
-`packages/client/src/theme/app.css` pour `packages/client/src/ui/PoliticsPanel.css`, chargé avec leur écran. La règle du nom (`packages/core/src/player-name.ts`), l'écran d'écriture, ses textes et ses styles arrivent avec le Profil, tenus par
-`packages/client/src/firstLoad.test.ts`.
+Premier chargement : 361,1 puis 361,5 Ko de code (plafond 375), 19,5 Ko de styles avant et après (plafond 20) ; 362,6 et 19,6 Ko une fois « Finir » (ADR 0219)
+fusionné. Les styles du chef et des guerres, corrigés ici, se chargent avec leur écran. La règle du nom (`packages/core/src/player-name.ts`), l'écran d'écriture, ses textes et ses styles arrivent
+avec le Profil, tenus par `packages/client/src/firstLoad.test.ts`.
 
 ## Vérification
 
