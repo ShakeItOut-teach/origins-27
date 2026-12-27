@@ -192,6 +192,7 @@ describe("le nom choisi : les noms du jeu", () => {
   it.each([
     ...["Specimen", "spécimen", "SPÉCIMENS", "Spécimen 12", "Specimen12", "12 Specimen"],
     ...["Spec1men 3", "5pec1men", "Sp3cim3n", "Speclmen 7", "Specirnen 4", "Spe-ci-men 9"],
+    ...["Sþécimen 214", "Spécæmen 214", "Spéœimen 214", "Spécimrn 214"],
     ...["S p e c i m e n", "Speecimenn 8", "Specymen 2", "Spesimen 5", "Spécimin 6"],
     ...["Le Spécimen", "MonSpecimen", "Mon Spécinen 214"],
     ...["Spécemen 214", "Spécinen 214", "Spécimem 214", "Spécmen 214", "Specimn 214"],

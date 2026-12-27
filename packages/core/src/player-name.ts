@@ -103,12 +103,16 @@ function reserved(name: string): boolean {
   );
 }
 
-const robotForm = (text: string): string =>
+const looseForm = (text: string): string =>
   nameForm(text)
     .replace(/[sk]/gu, "c")
     .replace(/y/gu, "i")
-    .replace(/r+n+/gu, "m")
     .replace(/(.)\1+/gu, "$1");
+
+const robotForm = (text: string): string => looseForm(nameForm(text).replace(/r+n+/gu, "m"));
+
+const signBySign = (word: string): string =>
+  Array.from(word, (sign) => plainLetters(sign).slice(0, 1)).join("");
 
 const oneSlip = (word: string): string =>
   Array.from(word, (sign, at) => {
@@ -131,8 +135,9 @@ function likeRobot(name: string): boolean {
   const words = nameWords(name.replace(/\d+$/u, ""));
   return words.some(
     (word, from) =>
-      near.test(robotForm(word)) ||
-      words.some((_, to) => split.test(robotForm(words.slice(from, to + 1).join("")))),
+      [word, signBySign(word)].some(
+        (one) => near.test(robotForm(one)) || near.test(looseForm(one)),
+      ) || words.some((_, to) => split.test(robotForm(words.slice(from, to + 1).join("")))),
   );
 }
 
