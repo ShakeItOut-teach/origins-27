@@ -40,7 +40,7 @@ declare
     'mesures_reserve', 'usage_ordres', 'usage_refus', 'usage_gestes', 'stats_notifications',
     'stats_demenagements', 'appels_pousser', 'codes_ami', 'invitations', 'amities',
     'nouvelles_ami', 'demandes_ami', 'comptes_ayant_joue', 'passage_visiteurs',
-    'noms', 'noms_precedents'
+    'noms', 'noms_precedents', 'signalements_nom', 'signalements_nom_joueurs', 'noms_retires'
   ];
   -- Ce qui est retiré s'il est là (3 tables du premier brouillon) : aucune ne pointe vers une
   -- autre, toutes pointent vers `auth.users`, et aucune table du jeu ne pointe vers elles.

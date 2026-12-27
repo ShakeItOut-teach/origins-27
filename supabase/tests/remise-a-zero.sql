@@ -105,6 +105,11 @@ begin
   insert into public.demandes_ami (de, vers, saison) values (a, b, s);
   insert into public.noms (joueur, nom, forme) values (a, 'Mirtal', 'mirtal');
   insert into public.noms_precedents (joueur, nom, forme) values (a, 'Corail', 'corail');
+  insert into public.signalements_nom (porteur, nom, forme, revoir_le)
+    values (a, 'Mirtal', 'mirtal', now())
+  returning id into v_signalement;
+  insert into public.signalements_nom_joueurs (signalement, joueur) values (v_signalement, b);
+  insert into public.noms_retires (forme) values ('velum');
 end;
 $$;
 
@@ -143,7 +148,8 @@ from (values
   ('appels_pousser', 'garde'), ('codes_ami', 'garde'), ('invitations', 'garde'),
   ('amities', 'garde'), ('nouvelles_ami', 'garde'), ('demandes_ami', 'garde'),
   ('comptes_ayant_joue', 'garde'), ('passage_visiteurs', 'garde'),
-  ('noms', 'garde'), ('noms_precedents', 'garde')
+  ('noms', 'garde'), ('noms_precedents', 'garde'), ('signalements_nom', 'garde'),
+  ('signalements_nom_joueurs', 'garde'), ('noms_retires', 'garde')
 ) as t(nom, sort);
 
 do $$

@@ -9928,6 +9928,404 @@ begin
 end;
 $$;
 
+create function pg_temp.signale (n integer, p_place integer, p_nom text) returns text
+language sql as $$
+  select (r ->> 'reponse') || case when (r ->> 'neuf')::boolean then ' neuf' else '' end
+    || coalesce(' ' || (r ->> 'espece'), '')
+  from public.signaler_nom(
+    pg_temp.saison_des_noms(), pg_temp.no(n), p_place, p_nom, 3, 24, 30
+  ) r;
+$$;
+create function pg_temp.dossier (n integer, p_nom text) returns bigint language sql stable as $$
+  select s.id from public.signalements_nom s where s.porteur = pg_temp.no(n) and s.nom = p_nom;
+$$;
+create function pg_temp.file (n integer) returns text language sql stable as $$
+  select coalesce(string_agg(concat_ws(' ', l ->> 'name', '(' || (l ->> 'species') || ')',
+    coalesce(l ->> 'now', '-'), l ->> 'former', l ->> 'reports', l ->> 'own'), ' ; '), 'rien')
+  from jsonb_array_elements(public.lire_noms_signales(pg_temp.no(n), 50, 2)) l;
+$$;
+create function pg_temp.copies (n integer) returns text language sql stable as $$
+  select string_agg(distinct c.ou || '=' || c.nom, ' ' order by c.ou || '=' || c.nom)
+  from (
+    select 1 as ou, a.nom_attaquant as nom from public.attaques a where a.attaquant = pg_temp.no(n)
+    union all select 2, a.nom_defenseur from public.attaques a where a.defenseur = pg_temp.no(n)
+    union all select 3, r.nom_aidant from public.renforts r where r.aidant = pg_temp.no(n)
+    union all select 4, e.nom_espion from public.espionnages e where e.espion = pg_temp.no(n)
+    union all select 5, e.nom_cible from public.espionnages e where e.cible = pg_temp.no(n)
+    union all select 6, m.nom from public.messages_alliance m where m.auteur = pg_temp.no(n)
+    union all select 7, k.nom from public.masques_discussion k where k.auteur = pg_temp.no(n)
+  ) c;
+$$;
+create function pg_temp.ecrit_les_copies (n integer, autre integer, p_nom text, p_depart bigint)
+returns void language sql as $$
+  insert into public.attaques (saison, monde, attaquant, defenseur, place_attaquant,
+    place_defenseur, nom_attaquant, nom_defenseur, troupes, depart, arrivee, combat)
+  values
+    (pg_temp.saison_des_noms(), 1, pg_temp.no(n), pg_temp.no(autre), n, autre, p_nom, 'Voisin',
+      '{}', p_depart, 2, 3),
+    (pg_temp.saison_des_noms(), 1, pg_temp.no(autre), pg_temp.no(n), autre, n, 'Voisin', p_nom,
+      '{}', p_depart, 2, 3);
+  insert into public.attaques (saison, monde, attaquant, defenseur, place_attaquant,
+    place_defenseur, nom_attaquant, nom_defenseur, troupes, depart, arrivee, combat)
+  values (pg_temp.saison_des_noms(), 1, pg_temp.no(59), pg_temp.no(60), 59, 60, 'Tiers', 'Tiers',
+    '{}', p_depart, 2, 3);
+  insert into public.renforts (attaque, aidant, nom_aidant, troupes, arrivee)
+  select a.id, pg_temp.no(n), p_nom, '{}', 2 from public.attaques a
+  where a.attaquant = pg_temp.no(59) and a.depart = p_depart;
+  insert into public.espionnages (saison, monde, espion, cible, place_espion, place_cible,
+    nom_espion, nom_cible, reussi, moment)
+  values
+    (pg_temp.saison_des_noms(), 1, pg_temp.no(n), pg_temp.no(autre), n, autre, p_nom, 'Voisin', true, 1),
+    (pg_temp.saison_des_noms(), 1, pg_temp.no(autre), pg_temp.no(n), autre, n, 'Voisin', p_nom, true, 1);
+  insert into public.messages_alliance (saison, monde, banniere, auteur, place, nom, texte)
+  values (pg_temp.saison_des_noms(), 1, 'lum', pg_temp.no(n), n, p_nom, 'Bonjour');
+  insert into public.masques_discussion (saison, joueur, auteur, place, nom)
+  values (pg_temp.saison_des_noms(), pg_temp.no(autre), pg_temp.no(n), n, p_nom);
+$$;
+
+do $$
+declare
+  la_saison constant bigint := pg_temp.saison_des_noms();
+  e constant text := 'Lycozoon abyssalis';
+  lus text;
+begin
+  delete from public.noms;
+  delete from public.noms_precedents;
+  delete from public.vitrines v where v.saison = la_saison;
+  insert into public.gardiens (joueur) values (pg_temp.no(16)), (pg_temp.no(17));
+  perform pg_temp.montre(n, e) from unnest(array[2, 3, 4, 5, 6, 7, 16, 17, 31, 32, 33, 34]) n;
+
+  perform pg_temp.egal('sans nom choisi, rien à signaler', pg_temp.signale(2, 3, e), 'parti');
+  perform pg_temp.choisit(3, 'Corail');
+  perform pg_temp.vieillir(3, 8);
+  perform pg_temp.choisit(3, 'Velum');
+  perform pg_temp.vieillir(3, 8);
+  perform pg_temp.choisit(3, 'Mirtal');
+  perform pg_temp.egal('le nom vu n''est pas celui porté', pg_temp.signale(2, 3, 'Velum'), 'parti');
+  perform pg_temp.egal('une place vide', pg_temp.signale(2, 499, 'Mirtal'), 'parti');
+  perform pg_temp.egal('soi-même', pg_temp.signale(3, 3, 'Mirtal'), 'parti');
+  perform pg_temp.egal('un premier signalement rend l''espèce', pg_temp.signale(2, 3, 'Mirtal'),
+    'fait neuf ' || e);
+  perform pg_temp.egal('rejoué, il ne compte pas deux fois', pg_temp.signale(2, 3, 'Mirtal'), 'fait ' || e);
+  perform pg_temp.egal('qui n''a rien signalé ne cache rien',
+    public.noms_caches(pg_temp.no(4), 50)::text, '[]');
+  perform pg_temp.egal('qui a signalé cache le nom, l''espèce à la place',
+    public.noms_caches(pg_temp.no(2), 50)::text,
+    jsonb_build_array(jsonb_build_object('name', 'Mirtal', 'species', e))::text);
+
+  perform pg_temp.signale(n, 3, 'Mirtal') from unnest(array[4, 5, 6, 7, 31, 32, 33, 34, 16]) n;
+  perform pg_temp.egal('dix signalements ne cachent rien aux autres', pg_temp.vu(3), 'Mirtal / ' || e);
+  perform pg_temp.egal('le gardien voit le nom, l''espèce, les noms d''avant et combien',
+    pg_temp.file(16), 'Mirtal (' || e || ') Mirtal ["Velum", "Corail"] 10 false');
+  if (public.lire_noms_signales(pg_temp.no(16), 50, 2) #>> '{0,since}')::bigint
+    <> floor(extract(epoch from now()) * 1000)::bigint then
+    raise exception 'ECHEC : le gardien ne voit pas depuis quand';
+  end if;
+  if public.lire_noms_signales(pg_temp.no(2), 50, 2) is not null
+    or public.garder_nom(pg_temp.no(2), pg_temp.dossier(3, 'Mirtal'), 30) is not null
+    or public.retirer_nom(pg_temp.no(2), pg_temp.dossier(3, 'Mirtal'), 30) is not null then
+    raise exception 'ECHEC : un joueur ordinaire lit ou décide les noms signalés';
+  end if;
+  if public.lire_noms_signales(pg_temp.no(16), 50, 2)::text ~ '00000000-0000-4000' then
+    raise exception 'ECHEC : le gardien reçoit un numéro de compte (B-18)';
+  end if;
+
+  perform pg_temp.egal('garder', public.garder_nom(pg_temp.no(16), pg_temp.dossier(3, 'Mirtal'), 30), 'fait');
+  perform pg_temp.egal('garder vide la file', pg_temp.file(16), 'rien');
+  perform pg_temp.egal('rejoué', public.garder_nom(pg_temp.no(16), pg_temp.dossier(3, 'Mirtal'), 30),
+    'deja_garde');
+  perform pg_temp.egal('le second gardien arrive trop tard',
+    public.retirer_nom(pg_temp.no(17), pg_temp.dossier(3, 'Mirtal'), 30), 'deja_garde');
+  perform pg_temp.egal('le nom gardé reste', pg_temp.vu(3), 'Mirtal / ' || e);
+  perform pg_temp.egal('un signalement de plus se prend', pg_temp.signale(17, 3, 'Mirtal'), 'fait neuf ' || e);
+  perform pg_temp.egal('sans rouvrir la décision', pg_temp.file(16), 'rien');
+  perform pg_temp.egal('un dossier inconnu', public.retirer_nom(pg_temp.no(16), 0, 30), 'parti');
+
+  perform pg_temp.choisit(n, 'Nom ' || n, 'nom' || n) from unnest(array[4, 5, 6, 16]) n;
+  perform pg_temp.egal('le deuxième du jour', pg_temp.signale(2, 4, 'Nom 4'), 'fait neuf ' || e);
+  perform pg_temp.egal('le troisième', pg_temp.signale(2, 5, 'Nom 5'), 'fait neuf ' || e);
+  perform pg_temp.egal('le quatrième est de trop', pg_temp.signale(2, 6, 'Nom 6'), 'trop');
+  perform pg_temp.egal('un déjà signalé passe encore', pg_temp.signale(2, 5, 'Nom 5'), 'fait ' || e);
+  update public.signalements_nom_joueurs set cree_le = now() - interval '25 hours'
+  where joueur = pg_temp.no(2);
+  perform pg_temp.egal('le lendemain, il peut', pg_temp.signale(2, 6, 'Nom 6'), 'fait neuf ' || e);
+
+  perform pg_temp.signale(3, 16, 'Nom 16');
+  perform pg_temp.egal('un gardien voit son propre nom signalé',
+    split_part(pg_temp.file(16), ' ; ', 4), 'Nom 16 (' || e || ') Nom 16 [] 1 true');
+  perform pg_temp.egal('sans le garder', public.garder_nom(pg_temp.no(16), pg_temp.dossier(16, 'Nom 16'), 30),
+    'sien');
+  perform pg_temp.egal('ni le retirer', public.retirer_nom(pg_temp.no(16), pg_temp.dossier(16, 'Nom 16'), 30),
+    'sien');
+  perform pg_temp.egal('un autre gardien décide',
+    public.retirer_nom(pg_temp.no(17), pg_temp.dossier(16, 'Nom 16'), 30), 'fait');
+  perform pg_temp.egal('et l''espèce revient', pg_temp.vu(16), e);
+
+  select string_agg(distinct l ->> 'name', ',') into lus
+  from jsonb_array_elements(public.noms_caches(pg_temp.no(2), 1)) l;
+  perform pg_temp.egal('la liste cachée est bornée, le plus récent d''abord', lus, 'Nom 6');
+end;
+$$;
+
+do $$
+declare
+  e constant text := 'Lycozoon abyssalis';
+  avant text;
+begin
+  delete from public.signalements_nom;
+  perform pg_temp.ecrit_les_copies(3, 7, 'Mirtal', 1000);
+  perform pg_temp.egal('les sept copies portent le nom', pg_temp.copies(3),
+    '1=Mirtal 2=Mirtal 3=Mirtal 4=Mirtal 5=Mirtal 6=Mirtal 7=Mirtal');
+  insert into public.messages_alliance (saison, monde, banniere, auteur, place, nom, texte)
+  select pg_temp.saison_des_noms(), 1, 'lum', pg_temp.no(7), 7, 'Voisin', t
+  from unnest(array[
+    E'«\u00a0Mirtal\u00a0: Bonjour\u00a0» Salut', '"Mirtal: hello" hi', 'Mirtal est là',
+    E'«\u00a0Mirtalo\u00a0: rien\u00a0»'
+  ]) t;
+  perform pg_temp.signale(2, 3, 'Mirtal');
+  avant := pg_temp.vu(7) || pg_temp.copies(59) || pg_temp.copies(60);
+  perform pg_temp.egal('retirer', public.retirer_nom(pg_temp.no(16), pg_temp.dossier(3, 'Mirtal'), 30), 'fait');
+  perform pg_temp.egal('la vitrine reprend l''espèce', pg_temp.vu(3), e);
+  perform pg_temp.egal('les sept copies aussi', pg_temp.copies(3),
+    format('1=%1$s 2=%1$s 3=%1$s 4=%1$s 5=%1$s 6=%1$s 7=%1$s', e));
+  perform pg_temp.egal('celles des autres ne bougent pas', pg_temp.copies(7),
+    '1=Voisin 2=Voisin 4=Voisin 5=Voisin 6=Voisin');
+  perform pg_temp.egal('ni leurs vitrines', pg_temp.vu(7) || pg_temp.copies(59) || pg_temp.copies(60), avant);
+  perform pg_temp.egal('une réponse qui le cite dit l''espèce, une phrase libre reste',
+    (select string_agg(translate(m.texte, U&'\00a0', ' '), ' | ' order by m.id)
+      from public.messages_alliance m where m.auteur = pg_temp.no(7)),
+    format('« %1$s : Bonjour » Salut | "%1$s: hello" hi | Mirtal est là | « Mirtalo : rien »', e));
+  perform pg_temp.egal('rejoué, rien ne bouge',
+    public.retirer_nom(pg_temp.no(16), pg_temp.dossier(3, 'Mirtal'), 30), 'deja_retire');
+  perform pg_temp.egal('le porteur apprend le retrait', public.lire_nom(pg_temp.no(3))::text,
+    '{"nom": null, "retire": true, "choisi_le": null}');
+  if public.lire_nom(pg_temp.no(7)) is not null then
+    raise exception 'ECHEC : un retrait se lit chez un autre';
+  end if;
+  perform pg_temp.egal('il ne le reprend pas', pg_temp.choisit(3, 'Mirtal'), 'retire rien');
+  perform pg_temp.egal('personne ne le prend, même écrit autrement', pg_temp.choisit(7, 'M1rtal', 'mirtal'),
+    'retire rien');
+  if exists (select 1 from public.noms n where n.forme = 'mirtal') then
+    raise exception 'ECHEC : un nom retiré est de nouveau porté';
+  end if;
+
+  perform pg_temp.ecrit_les_copies(3, 31, 'Mirtal', 2000);
+  perform pg_temp.egal('une attaque qui part avec le nom lu avant le retrait dit l''espèce',
+    (select string_agg(distinct a.nom_attaquant, '+') from public.attaques a
+      where a.attaquant = pg_temp.no(3)), e);
+  delete from public.attaques where depart = 2000;
+  delete from public.espionnages where cible = pg_temp.no(31) or espion = pg_temp.no(31);
+  delete from public.masques_discussion where joueur = pg_temp.no(31);
+
+  perform pg_temp.egal('il en choisit un autre aussitôt, sans compter comme un premier nom',
+    pg_temp.choisit(3, 'Nacre'), 'fait neuf Nacre');
+  perform pg_temp.egal('et le retrait ne se dit plus', public.lire_nom(pg_temp.no(3)) ->> 'retire', null);
+end;
+$$;
+
+do $$
+declare
+  e constant text := 'Lycozoon abyssalis';
+begin
+  delete from public.renforts where aidant = pg_temp.no(3);
+  delete from public.attaques where pg_temp.no(3) in (attaquant, defenseur);
+  delete from public.espionnages where pg_temp.no(3) in (espion, cible);
+  delete from public.messages_alliance where auteur = pg_temp.no(3);
+  delete from public.masques_discussion where auteur = pg_temp.no(3);
+  perform pg_temp.signale(4, 3, 'Nacre');
+  perform pg_temp.ecrit_les_copies(3, 32, 'Nacre', 3000);
+  perform pg_temp.vieillir(3, 8);
+  perform pg_temp.egal('un nom signalé se quitte', pg_temp.choisit(3, 'Lagune'), 'fait neuf Lagune');
+  update public.renforts set nom_aidant = 'Lagune' where aidant = pg_temp.no(3);
+  perform pg_temp.egal('le gardien voit qu''il a changé', pg_temp.file(16),
+    'Nacre (' || e || ') Lagune ["Velum"] 1 false');
+  perform pg_temp.egal('retirer l''ancien', public.retirer_nom(pg_temp.no(16), pg_temp.dossier(3, 'Nacre'), 30),
+    'fait');
+  perform pg_temp.egal('laisse le nouveau', pg_temp.vu(3), 'Lagune / ' || e);
+  perform pg_temp.egal('ôte l''ancien de ses noms d''avant', pg_temp.precedents(3), 'Velum');
+  perform pg_temp.egal('et des copies, sauf celle au nouveau nom', pg_temp.copies(3),
+    format('1=%1$s 2=%1$s 3=Lagune 4=%1$s 5=%1$s 6=%1$s 7=%1$s', e));
+  perform pg_temp.egal('le nouveau n''est pas dit retiré', public.lire_nom(pg_temp.no(3)) ->> 'retire', null);
+  perform pg_temp.vieillir(3, 8);
+  perform pg_temp.egal('l''ancien ne se reprend pas', pg_temp.choisit(3, 'Nacre'), 'retire Lagune');
+
+  perform pg_temp.vieillir(5, 8);
+  perform pg_temp.signale(4, 5, 'Nom 5');
+  perform pg_temp.choisit(5, 'NOM 5', 'nom5');
+  perform pg_temp.signale(6, 5, 'NOM 5');
+  perform pg_temp.egal('deux façons d''écrire un nom, deux dossiers',
+    (select count(*)::text from public.signalements_nom s where s.porteur = pg_temp.no(5)), '2');
+  perform public.retirer_nom(pg_temp.no(16), pg_temp.dossier(5, 'Nom 5'), 30);
+  perform pg_temp.egal('retirer l''un retire l''autre', pg_temp.vu(5), e);
+  perform pg_temp.egal('et ferme les deux', pg_temp.file(16), 'rien');
+end;
+$$;
+
+do $$
+declare
+  la_saison constant bigint := pg_temp.saison_des_noms();
+  e constant text := 'Lycozoon abyssalis';
+begin
+  delete from public.signalements_nom;
+  insert into public.etats_joueur (joueur, saison, etat, version)
+  values (pg_temp.no(35), la_saison, '{"counters": {"harvests": 3}}', 1);
+  perform pg_temp.montre(35, e);
+  perform pg_temp.choisit(35, 'Passager');
+  perform pg_temp.choisit(36, 'Autre');
+  perform pg_temp.montre(36, e);
+  perform pg_temp.signale(n, 35, 'Passager') from unnest(array[2, 18]) n;
+  perform pg_temp.signale(35, 36, 'Autre');
+  perform pg_temp.signale(18, 36, 'Autre');
+  if not public.reprendre_partie(pg_temp.no(35), pg_temp.no(18), 30, 30, 1, 10) then
+    raise exception 'ECHEC : la partie du visiteur 35 ne passe pas';
+  end if;
+  perform pg_temp.egal('le signalement suit le nom dans le compte',
+    (select string_agg(s.nom || ' ' || right(s.porteur::text, 2) || ' ' || (
+        select string_agg(right(j.joueur::text, 2), '+') from public.signalements_nom_joueurs j
+        where j.signalement = s.id
+      ), ',' order by s.nom) from public.signalements_nom s), 'Autre 36 18,Passager 18 02');
+
+  delete from auth.users where id = pg_temp.no(36);
+  perform pg_temp.egal('compte supprimé : les signalements reçus partent',
+    (select count(*)::text from public.signalements_nom s where s.nom = 'Autre'), '0');
+  delete from auth.users where id = pg_temp.no(2);
+  perform pg_temp.egal('compte supprimé : les signalements faits partent',
+    (select count(*)::text from public.signalements_nom_joueurs), '0');
+  perform pg_temp.egal('un nom que plus personne ne signale quitte la file', pg_temp.file(16), 'rien');
+end;
+$$;
+
+do $$
+declare
+  passes integer[];
+begin
+  delete from public.signalements_nom;
+  insert into public.signalements_nom (porteur, nom, forme, etat, revoir_le)
+  select pg_temp.no(3), 'Vieux ' || n, 'vieux' || n, 'retire', now() - make_interval(days => n)
+  from generate_series(1, 3) n;
+  insert into public.signalements_nom (porteur, nom, forme, revoir_le) values
+    (pg_temp.no(3), 'Lagune', 'lagune', now() - interval '9 days'),
+    (pg_temp.no(3), 'Neuf', 'neuf', now() + interval '1 day');
+  passes[1] := public.purger_signalements_nom(30, 2);
+  passes[2] := public.purger_signalements_nom(30, 2);
+  passes[3] := public.purger_signalements_nom(30, 2);
+  if passes <> array[1, 2, 0] then
+    raise exception 'ECHEC : la purge des noms signalés ne va pas par lots : %', passes;
+  end if;
+  perform pg_temp.egal('un nom porté se garde, un nom quitté s''oublie au bout du délai',
+    (select string_agg(s.nom || ' ' || (s.revoir_le::date - current_date), ',' order by s.nom)
+      from public.signalements_nom s), 'Lagune 30,Neuf 1');
+  if not exists (select 1 from public.noms_retires r where r.forme = 'mirtal') then
+    raise exception 'ECHEC : la purge rend un nom retiré';
+  end if;
+end;
+$$;
+
+do $$
+declare
+  faux text;
+begin
+  foreach faux in array array[
+    'signaler_nom(null, %1$L, 1, ''A'', 3, 24, 30)', 'signaler_nom(1, null, 1, ''A'', 3, 24, 30)',
+    'signaler_nom(1, %1$L, null, ''A'', 3, 24, 30)', 'signaler_nom(1, %1$L, 1, null, 3, 24, 30)',
+    'signaler_nom(1, %1$L, 1, ''A'', 0, 24, 30)', 'signaler_nom(1, %1$L, 1, ''A'', 3, null, 30)',
+    'signaler_nom(1, %1$L, 1, ''A'', 3, 24, 401)', 'garder_nom(%1$L, 1, 0)', 'retirer_nom(%1$L, 1, null)',
+    'purger_signalements_nom(0, 1)', 'purger_signalements_nom(30, 1001)'
+  ] loop
+    begin
+      execute format('select public.' || faux, pg_temp.no(4));
+      raise exception 'ECHEC : accepté hors bornes : %', faux;
+    exception when invalid_parameter_value then null;
+    end;
+  end loop;
+end;
+$$;
+
+insert into public.signalements_nom (porteur, nom, forme, revoir_le, etat)
+select pg_temp.no(n), 'P' || n, 'p' || n, now() + make_interval(days => n),
+  case when n % 20 = 0 then 'a_regarder' else 'garde' end
+from generate_series(101, 700) n;
+insert into public.signalements_nom_joueurs (signalement, joueur, cree_le)
+select s.id, pg_temp.no(100 + m), now() - make_interval(hours => m)
+from public.signalements_nom s, generate_series(1, 10) m where s.porteur <> pg_temp.no(100 + m);
+insert into public.noms_retires (forme) select 'r' || n from generate_series(1, 600) n;
+analyze public.signalements_nom, public.signalements_nom_joueurs, public.noms_retires;
+set local enable_seqscan = off;
+do $$
+declare
+  j constant uuid := pg_temp.no(105);
+begin
+  perform pg_temp.plan_par_index(format(
+    'select 1 from public.signalements_nom_joueurs j where j.joueur = %L and j.cree_le > now() - interval ''24 hours''', j),
+    'signalements_nom_joueurs', 'signalements_nom_par_joueur');
+  perform pg_temp.plan_par_index(
+    'select s.id from public.signalements_nom s where s.etat = ''a_regarder'' order by s.ouvert_le, s.id limit 50',
+    'signalements_nom', 'signalements_nom_a_regarder');
+  perform pg_temp.plan_par_index(
+    'select s.id from public.signalements_nom s where s.revoir_le <= now() order by s.revoir_le, s.id limit 200',
+    'signalements_nom', 'signalements_nom_a_revoir');
+  perform pg_temp.plan_par_index(format(
+    'select 1 from public.signalements_nom s where s.porteur = %L and s.nom = ''P105'' and s.etat = ''retire''', j),
+    'signalements_nom', 'signalements_nom_porteur_nom_key');
+  perform pg_temp.plan_par_index(
+    'select 1 from public.noms_retires r where r.forme = ''r5''', 'noms_retires', 'noms_retires_pkey');
+end;
+$$;
+set local enable_seqscan = on;
+
+set local role service_role;
+do $$
+begin
+  if public.signaler_nom(1, '00000000-0000-4000-8000-0000ab100010', 499, 'A', 3, 24, 30) is null
+    or public.noms_caches('00000000-0000-4000-8000-0000ab100010', 5) is null
+    or public.lire_noms_signales('00000000-0000-4000-8000-0000ab100016', 5, 2) is null
+    or public.garder_nom('00000000-0000-4000-8000-0000ab100016', 0, 30) <> 'parti'
+    or public.retirer_nom('00000000-0000-4000-8000-0000ab100016', 0, 30) <> 'parti'
+    or public.purger_signalements_nom(30, 1) is null then
+    raise exception 'ECHEC : le serveur ne tient pas les noms signalés';
+  end if;
+end;
+$$;
+reset role;
+
+do $$
+declare
+  un_role text;
+  demande text;
+begin
+  foreach demande in array array[
+    'select 1 from public.signalements_nom', 'select 1 from public.signalements_nom_joueurs',
+    'select 1 from public.noms_retires', 'delete from public.signalements_nom',
+    'delete from public.signalements_nom_joueurs', 'delete from public.noms_retires',
+    'update public.signalements_nom set etat = ''garde''',
+    'insert into public.signalements_nom_joueurs (signalement, joueur) values (1, gen_random_uuid())',
+    'insert into public.noms_retires (forme) values (''a'')',
+    'select public.signaler_nom(1, gen_random_uuid(), 1, ''A'', 3, 24, 30)',
+    'select public.noms_caches(gen_random_uuid(), 1)',
+    'select public.lire_noms_signales(gen_random_uuid(), 1, 1)',
+    'select public.garder_nom(gen_random_uuid(), 1, 30)',
+    'select public.retirer_nom(gen_random_uuid(), 1, 30)',
+    'select public.purger_signalements_nom(30, 1)',
+    'select public.verrouiller_noms(array[gen_random_uuid()])',
+    'select public.espece_de(gen_random_uuid())', 'select public.ouvrir_signalement_nom(1)',
+    'select public.nettoyer_nom(gen_random_uuid(), array[''A''])',
+    'select public.nom_a_ecrire(gen_random_uuid(), ''A'')', 'select public.ecrire_noms_du_moment()'
+  ] loop
+    foreach un_role in array array['anon', 'authenticated', 'service_role'] loop
+      continue when un_role = 'service_role' and demande !~
+        '\.(verrouiller_noms|espece_de|ouvrir_signalement_nom|nettoyer_nom|nom_a_ecrire|ecrire_noms_du_moment)\(';
+      begin
+        execute format('set local role %I', un_role);
+        execute demande;
+        raise exception 'ECHEC : % peut faire : %', un_role, demande;
+      exception when insufficient_privilege then null;
+      end;
+      reset role;
+    end loop;
+  end loop;
+end;
+$$;
+
 -- 9. Suppression d'un compte : tout ce qui est au joueur s'en va ; son avis reste, sans lui.
 reset role;
 do $$

@@ -13,10 +13,24 @@ const RENDU = { visiteur: id(19), autre: id(20) };
 const PURGE = { monde: 2, apex: id(21), autre: id(22) };
 const TENU = { monde: 3, apex: id(23), autre: id(24) };
 const CLOS = [PURGE, TENU];
-const JOUEURS = [MEME, ONGLETS, REJEU, SUPPRIME, PASSE, VITRINE, RENDU].flatMap((comptes) =>
-  Object.values(comptes),
-);
-const VISITEURS = [PASSE.visiteur, RENDU.visiteur];
+const GARDIENS = [id(30), id(31)];
+const PORTEURS = {
+  Change: id(32),
+  Changeur: id(33),
+  Garde: id(34),
+  Parti: id(35),
+  Attend: id(36),
+  Suivi: id(38),
+  Efface: id(39),
+  Redit: id(40),
+};
+const VOISIN = id(41);
+const ARRIVEE = id(42);
+const SIGNALES = [...Object.values(PORTEURS), ...GARDIENS, VOISIN, ARRIVEE];
+const JOUEURS = [MEME, ONGLETS, REJEU, SUPPRIME, PASSE, VITRINE, RENDU]
+  .flatMap((comptes) => Object.values(comptes))
+  .concat(SIGNALES);
+const VISITEURS = [PASSE.visiteur, RENDU.visiteur, PORTEURS.Suivi];
 const SAISON = `(select s.id from public.saisons s where s.debut = '2000-04-01')`;
 const VERROU = 146;
 
@@ -65,6 +79,27 @@ const APEX = CLOS.flatMap(({ monde, apex, autre }) =>
   [apex, autre].map((joueur, rang) => ({ monde, joueur, rang: rang + 1 })),
 );
 
+const place = (joueur) => 100 + SIGNALES.indexOf(joueur);
+
+const PREPARER_LES_NOMS_SIGNALES = `
+insert into public.gardiens (joueur) values ${GARDIENS.map((un) => `('${un}')`).join(", ")};
+insert into public.places (joueur, saison, monde, place) values
+  ${SIGNALES.map((un) => `('${un}', ${SAISON}, 1, ${String(place(un))})`).join(", ")};
+insert into public.etats_joueur (joueur, saison, etat, version)
+values ('${PORTEURS.Suivi}', ${SAISON}, '{"tier":4,"counters":{"harvests":3}}', 1);
+insert into public.vitrines (saison, place, joueur, carte) values
+  ${SIGNALES.map((un) => `(${SAISON}, ${String(place(un))}, '${un}', '{"name":"Lycozoon abyssalis"}')`).join(", ")};
+insert into public.noms (joueur, nom, forme, choisi_le) values
+  ${Object.entries(PORTEURS)
+    .map(([nom, un]) => `('${un}', '${nom}', '${nom.toLowerCase()}', now() - interval '8 days')`)
+    .join(", ")};
+update public.vitrines set carte = carte where saison = ${SAISON};
+insert into public.signalements_nom (porteur, nom, forme, revoir_le)
+select n.joueur, n.nom, n.forme, now() + interval '30 days' from public.noms n
+where n.joueur in (${Object.values(PORTEURS)
+  .map((un) => `'${un}'`)
+  .join(", ")}) and n.nom <> 'Redit';`;
+
 const PREPARER = `
 insert into auth.users (id, is_anonymous) values
   ${JOUEURS.map((un) => `('${un}', ${String(VISITEURS.includes(un))})`).join(", ")};
@@ -80,9 +115,14 @@ insert into public.fins_de_saison (saison, joueur, monde, place, pris_le) values
   ${APEX.map(({ monde, joueur, rang }) => `(${SAISON}, '${joueur}', ${String(monde)}, ${String(rang)}, now())`).join(", ")};
 insert into public.noms (joueur, nom, forme) values ('${PASSE.visiteur}', 'Passe', 'passe');
 insert into public.noms (joueur, nom, forme, choisi_le) values
-  ('${RENDU.visiteur}', 'Rendu', 'rendu', now() - interval '61 days');`;
+  ('${RENDU.visiteur}', 'Rendu', 'rendu', now() - interval '61 days');
+${PREPARER_LES_NOMS_SIGNALES}`;
 
 const NETTOYER = `
+delete from public.noms_retires r
+where r.forme in (${Object.keys(PORTEURS)
+  .map((nom) => `'${nom.toLowerCase()}'`)
+  .join(", ")});
 delete from public.palmares p where p.saison = ${SAISON};
 delete from auth.users where id in (${[...JOUEURS, ...APEX.map(({ joueur }) => joueur)].map((un) => `'${un}'`).join(", ")});
 delete from public.saisons s where s.debut = '2000-04-01';`;
@@ -93,6 +133,24 @@ const choisir = (joueur, nom) => `
 
 const montrer = (joueur) => `
   select public.montrer_vitrine('${joueur}', ${SAISON}, 1, '{"name":"Lycozoon abyssalis"}');`;
+
+const dossier = (nom) => `(select s.id from public.signalements_nom s where s.nom = '${nom}')`;
+const decider = (quoi, nom, gardien = 0) =>
+  `select public.${quoi}_nom('${GARDIENS[gardien]}', ${dossier(nom)}, 30);`;
+const signaler = (joueur, nom) => `
+  select r ->> 'reponse', r ->> 'neuf' from public.signaler_nom(${SAISON}, '${joueur}',
+    ${String(place(PORTEURS[nom]))}, '${nom}', 10, 24, 30) r;`;
+const attaquer = (nom) => `
+  insert into public.attaques (saison, monde, attaquant, defenseur, place_attaquant,
+    place_defenseur, nom_attaquant, nom_defenseur, troupes, depart, arrivee, combat)
+  values (${SAISON}, 1, '${PORTEURS[nom]}', '${VOISIN}', ${String(place(PORTEURS[nom]))},
+    ${String(place(VOISIN))}, '${nom}', 'Voisin', '{}', 1, 2, 3);`;
+const attaque = (nom) => `(
+  select a.nom_attaquant from public.attaques a where a.attaquant = '${PORTEURS[nom]}'
+)`;
+const montre = (joueur) =>
+  sql(`select v.carte ->> 'name' from public.vitrines v where v.joueur = '${joueur}';`);
+const ESPECE = "Lycozoon abyssalis";
 
 const porte = (joueur) => sql(`select n.nom from public.noms n where n.joueur = '${joueur}';`);
 
@@ -205,6 +263,69 @@ const ESSAIS = {
       );
       attendu(essai, await lies(TENU), "24");
     },
+  "un nom est retiré pendant que son porteur en change : le nouveau reste": async (essai) => {
+    const rendus = await ensemble(decider("retirer", "Change"), choisir(PORTEURS.Change, "Neuf"));
+    attendu(essai, rendus, "fait, fait|true|Neuf");
+    attendu(essai, await montre(PORTEURS.Change), "Neuf");
+  },
+  "son porteur en change pendant que le gardien le retire : le nouveau reste, l'ancien est retiré":
+    async (essai) => {
+      const rendus = await ensemble(
+        choisir(PORTEURS.Changeur, "Suivant"),
+        decider("retirer", "Changeur"),
+      );
+      attendu(essai, rendus, "fait|true|Suivant, fait");
+      attendu(essai, await montre(PORTEURS.Changeur), "Suivant");
+      attendu(essai, await sql(choisir(VOISIN, "Changeur")), "retire|false|");
+    },
+  "deux gardiens décident du même nom au même instant : la première décision tient": async (
+    essai,
+  ) => {
+    const rendus = await ensemble(decider("garder", "Garde"), decider("retirer", "Garde", 1));
+    attendu(essai, rendus, "fait, deja_garde");
+    attendu(essai, await montre(PORTEURS.Garde), "Garde");
+  },
+  "une attaque part pendant le retrait : elle n'attend pas, et dit l'espèce": async (essai) => {
+    await deuxSessions(
+      `begin; ${decider("retirer", "Parti")} ${SIGNAL}
+      ${jusqua(`${attaque("Parti")} is not null`, "l''attaque attend le retrait")} commit;`,
+      attaquer("Parti"),
+    );
+    attendu(essai, await sql(`select ${attaque("Parti")};`), ESPECE);
+  },
+  "une attaque est en train de s'écrire quand le retrait arrive : il l'attend, et la nettoie":
+    async (essai) => {
+      await ensemble(attaquer("Attend"), decider("retirer", "Attend"));
+      attendu(essai, await sql(`select ${attaque("Attend")};`), ESPECE);
+    },
+  "la partie passe à un compte pendant le retrait : rien à moitié, le gardien recommence": async (
+    essai,
+  ) => {
+    await ensemble(
+      `select public.reprendre_partie('${PORTEURS.Suivi}', '${ARRIVEE}', 30, 30, 1, 10);`,
+      `do $$ begin
+        perform public.retirer_nom('${GARDIENS[0]}', ${dossier("Suivi")}, 30);
+        raise exception 'ECHEC : le retrait vise le compte d''avant';
+      exception when serialization_failure then null; end; $$;`,
+    );
+    attendu(essai, await montre(ARRIVEE), "Suivi");
+    attendu(essai, await sql(decider("retirer", "Suivi")), "fait");
+    attendu(essai, await montre(ARRIVEE), ESPECE);
+  },
+  "le porteur supprime son compte pendant le retrait : plus rien à retirer": async (essai) => {
+    const rendus = await ensemble(
+      `delete from auth.users where id = '${PORTEURS.Efface}';`,
+      decider("retirer", "Efface"),
+    );
+    attendu(essai, rendus, ", parti");
+  },
+  "le même signalement part deux fois ensemble : il compte une fois": async (essai) => {
+    const rendus = await ensemble(signaler(VOISIN, "Redit"), signaler(VOISIN, "Redit"));
+    attendu(essai, rendus, "fait|true, fait|false");
+    const lignes = await sql(`
+      select count(*) from public.signalements_nom_joueurs j where j.joueur = '${VOISIN}';`);
+    attendu(essai, lignes, "1");
+  },
 };
 
 async function lancer() {
