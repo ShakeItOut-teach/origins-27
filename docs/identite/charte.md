@@ -330,7 +330,8 @@ code neuf. Seule la question 5 reste ouverte : un son pour un ordre refusé (G-2
   4. **icône** : un rond de 44 à 48 px, l'icône au trait de 24 px, son nom dit à voix haute ;
   5. **lien** : un mot souligné, qui ouvre une autre fiche ou une autre page.
 
-  Seule exception : la bande de l'attaque (propriétaire, ADR 0102). Une ligne de liste qui s'ouvre d'un
+  Deux exceptions (propriétaire) : la bande de l'attaque (ADR 0102) ; à l'arrivée, le bouton « lecture »,
+  grand rond blanc au triangle plein, seul bouton blanc tant que le film n'est pas vu (ADR 0231). Une ligne de liste qui s'ouvre d'un
   toucher sur toute sa largeur n'est pas un bouton : ni fond ni filet de bouton (propriétaire, ADR 0144,
   0152). Un bouton porte la classe de sa sorte (`button`, `button-quiet`, `button-danger`,
   `glyph-button`, `link-button`) ou passe par le composant de sa sorte. — _Machine, à construire._
