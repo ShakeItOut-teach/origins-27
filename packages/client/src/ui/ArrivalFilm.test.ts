@@ -114,8 +114,13 @@ async function asking(lang: "fr" | "en" = "fr", top?: ReactNode) {
   return stage;
 }
 
+const pointer = (kind: "coarse" | "fine"): void => {
+  vi.stubGlobal("matchMedia", (query: string) => ({ matches: query === `(pointer: ${kind})` }));
+};
+
 beforeEach(() => {
   held.fits = true;
+  pointer("coarse");
   vi.stubGlobal("document", { activeElement: null });
   vi.stubGlobal("window", new EventTarget());
 });
@@ -298,7 +303,7 @@ describe("« C'est parti », sombre tant que le film n'a pas été vu jusqu'au b
   });
 });
 
-describe("le contour du focus attend la première touche du clavier", () => {
+describe("au doigt, le contour du focus attend la première touche du clavier", () => {
   type Stage = ReturnType<typeof openPage>;
   const ringed = ({ page }: Stage): boolean =>
     String((page.tree() as Node).props["className"])
@@ -327,6 +332,14 @@ describe("le contour du focus attend la première touche du clavier", () => {
     window.dispatchEvent(new Event("pointerdown"));
     expect(ringed(stage)).toBe(false);
     expect(focuses(stage)).toEqual(before);
+  });
+
+  it("à l'ordinateur, le contour est là dès l'arrivée ; un clic l'efface (F-11)", () => {
+    pointer("fine");
+    const stage = openPage();
+    expect(ringed(stage)).toBe(true);
+    window.dispatchEvent(new Event("pointerdown"));
+    expect(ringed(stage)).toBe(false);
   });
 
   it("« C'est parti » tout seul, sans film, l'attend aussi", () => {

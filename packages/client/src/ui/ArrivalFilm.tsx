@@ -18,7 +18,7 @@ import { FILM_START, FILM_STILL, runFilm, stillPicture } from "../game/filmPlaye
 import type { FilmControl, FilmShown } from "../game/filmPlayer";
 import { filmFits, filmStage } from "../game/filmStage";
 import { noteGesture } from "../game/gestures";
-import { watchKeyboard } from "../game/keyboardInUse";
+import { startsAtKeyboard, watchKeyboard } from "../game/keyboardInUse";
 import { holdMusic } from "../game/musicHold";
 import { fillText, formatCount, translate } from "../game/text";
 import type { Lang } from "../game/text";
@@ -53,7 +53,7 @@ function useFilm() {
 export function ArrivalFilm({ lang, titleId, top, onDescend }: Props) {
   const { video, control, shown } = useFilm();
   const [tried] = useState(() => !shown.still);
-  const [keys, setKeys] = useState(false);
+  const [keys, setKeys] = useState(startsAtKeyboard);
   useEffect(() => watchKeyboard(window, setKeys), []);
   const page = useRef<HTMLDivElement>(null);
   const play = useRef<HTMLButtonElement>(null);

@@ -136,12 +136,21 @@ async function until(page, test, limit) {
 
 const playing = (shown) => shown.video !== null && shown.video.at > 0;
 
+const isTouched = ({ width, height }) => Math.min(width, height) < 600;
+
+function ringProblem(shown, size) {
+  const expected = isTouched(size) ? null : shown.focus;
+  return shown.ringed === expected ? [] : [`avant tout geste, contour : ${shown.ringed}`];
+}
+
 async function arrive(
   browser,
   { width, height, lang = "fr", still = false, before = "", network, base = BASE },
 ) {
-  const small = Math.min(width, height) < 600;
+  const small = isTouched({ width, height });
   const page = await browser.page({ width, height, scale: small ? 2 : 1, mobile: small });
+  if (small)
+    await page.call("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 5 });
   if (still)
     await page.call("Emulation.setEmulatedMedia", {
       features: [{ name: "prefers-reduced-motion", value: "reduce" }],
@@ -183,7 +192,7 @@ async function looks(browser, report) {
             ...layoutProblems(shown, width, height),
             ...whiteProblems(shown, { go: at >= 59.7 }),
           ];
-          if (shown.ringed !== null) problems.push("sans clavier, un contour paraît");
+          problems.push(...ringProblem(shown, { width, height }));
           if (shown.step === null && shown.title === null) problems.push("aucun texte");
           report(`${name} ${moment}`, problems);
           await shoot(page, OUT, { width, height }, `${moment}-${lang}`);
@@ -213,7 +222,7 @@ async function looks(browser, report) {
       const shown = await fixed.evaluate(seen);
       const problems = layoutProblems(shown, width, height);
       if (!shown.still || shown.list === null) problems.push("pas de page sans film");
-      if (shown.ringed !== null) problems.push("sans clavier, un contour paraît");
+      problems.push(...ringProblem(shown, { width, height }));
       problems.push(...whiteProblems(shown, { go: true }));
       report(`${name} sans film`, problems);
       await shoot(fixed, OUT, { width, height }, `sans-film-${lang}`);
@@ -322,7 +331,7 @@ async function asksEverywhere(browser, report) {
     if (!shown.still || shown.list === null || shown.goal === null)
       problems.push("la page sans film n'est pas entière");
     if (shown.focus !== "arrival-play") problems.push("le bouton « lecture » n'a pas le focus");
-    if (shown.ringed !== null) problems.push("sans clavier, un contour paraît");
+    problems.push(...ringProblem(shown, size));
     problems.push(...whiteProblems(shown, { go: false, play: true }));
     await shoot(page, OUT, size, `lecture-${size.lang}`);
     await page.tap(PLAY);
@@ -609,7 +618,7 @@ async function living(browser, report, size) {
   check(first?.video.muted === true, "le film ne part pas muet");
   check(first?.play === null, "un bouton « lecture » paraît sans raison");
   check(first?.focus === "arrival-descend", "le focus n'est pas sur le bouton");
-  check(first?.ringed === null, "sans clavier, un contour paraît");
+  if (first !== null) problems.push(...ringProblem(first, size));
   await page.press(ARROW);
   const keyed = await page.evaluate(seen);
   check(

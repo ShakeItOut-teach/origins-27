@@ -1,3 +1,8 @@
+export function startsAtKeyboard(): boolean {
+  const { matchMedia } = globalThis as { matchMedia?: (query: string) => MediaQueryList };
+  return typeof matchMedia === "function" && !matchMedia("(pointer: coarse)").matches;
+}
+
 export function watchKeyboard(page: EventTarget, tell: (inUse: boolean) => void): () => void {
   const pressed = (): void => {
     tell(true);

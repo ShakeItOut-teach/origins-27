@@ -1,7 +1,21 @@
-import { describe, expect, it } from "vitest";
-import { watchKeyboard } from "./keyboardInUse";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { startsAtKeyboard, watchKeyboard } from "./keyboardInUse";
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
 
 describe("la page sait si le joueur se sert du clavier", () => {
+  it("avant tout geste, il s'en sert peut-être, sauf au doigt", () => {
+    expect(startsAtKeyboard()).toBe(false);
+    for (const coarse of [true, false]) {
+      vi.stubGlobal("matchMedia", (query: string) => ({
+        matches: coarse && query === "(pointer: coarse)",
+      }));
+      expect(startsAtKeyboard()).toBe(!coarse);
+    }
+  });
+
   it("une touche le dit tout de suite, le doigt ou la souris dit le contraire", () => {
     const page = new EventTarget();
     const told: boolean[] = [];

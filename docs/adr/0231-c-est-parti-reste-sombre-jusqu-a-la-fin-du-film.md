@@ -46,10 +46,12 @@ perdait sur l'image : tout invitait à passer le film.
   proposé. Au clavier, Entrée lance le film et Tab mène à
   « C'est parti ». Un lecteur d'écran dit « Lancer le film ». Touché, il rend le focus à « C'est parti », comme avant ; refusé une fois de
   plus, il le reprend.
-- **Le contour du focus attend le clavier**, sur tout l'écran du film et là seulement. La page donne le focus elle-même, et le navigateur
-  l'entoure alors même au téléphone : autour d'un bouton sombre, ce trait à l'accent attirait l'œil. La première touche du clavier, quelle
-  qu'elle soit, le montre tout de suite sur le bouton qui a le focus, sans le déplacer (F-11) ; un toucher ou un clic l'efface
-  (`game/keyboardInUse.ts`). Le focus lui-même ne change pas : un lecteur d'écran et Entrée marchent comme avant.
+- **Au doigt, le contour du focus attend le clavier**, sur tout l'écran du film et là seulement. La page donne le focus elle-même, et le
+  navigateur l'entoure alors même au téléphone : autour d'un bouton sombre, ce trait à l'accent attirait l'œil. La première touche du
+  clavier, quelle qu'elle soit, le montre tout de suite sur le bouton qui a le focus, sans le déplacer (F-11) ; un toucher ou un clic
+  l'efface (`game/keyboardInUse.ts`). À l'ordinateur (aucun pointeur grossier), il est là dès l'arrivée : Entrée ne lance jamais un bouton
+  que rien ne montrait choisi. Il reste un cas : au téléphone ou sur une tablette avec un clavier, le contour ne paraît qu'après une
+  première touche. Le focus lui-même ne change pas.
 - **Le film déjà vu, puis refusé au retour sur la page** : « C'est parti » est blanc et garde le focus ; le bouton « lecture » reste aussi grand,
   mais sur son panneau sombre. Il n'y a jamais deux boutons blancs.
 
@@ -69,11 +71,13 @@ les jours d'avant et d'après la mise en ligne. Les gestes `arriveApex…` disen
 ## Contrôles
 
 - `game/filmPlayer.test.ts` : le film vu au moment où c'est compté, puis pour de bon, boucle et refus au retour compris.
-- `game/keyboardInUse.test.ts` : une touche dit le clavier, le doigt ou la souris dit le contraire.
+- `game/keyboardInUse.test.ts` : une touche dit le clavier, le doigt ou la souris dit le contraire ; avant tout geste, l'ordinateur le
+  suppose, le téléphone non.
 - `ui/ArrivalFilm.test.ts` : sombre pendant l'attente et la lecture, blanc à la fin et après la boucle, blanc sans film, toujours touchable,
   en français et en anglais ; le focus dans chaque cas, et son contour après une touche, pour les deux boutons.
 - `node scripts/essais/film-accueil.cjs` : dans un vrai navigateur, la couleur des deux boutons, leur place et leur taille, de 320 × 455 à
-  1280 × 800, invité ou non ; aucun contour avant la première touche du clavier.
+  1280 × 800, invité ou non ; aucun contour avant la première touche du clavier au téléphone, un contour dès l'arrivée à
+  l'ordinateur.
 
 ## Reste ouvert
 
