@@ -46,6 +46,13 @@ describe("les organismes simulés sortis des eaux", () => {
     expect(without.map((one) => one.slot)).toEqual(all.slice(1).map((one) => one.slot));
   });
 
+  it("chaque organisme simulé y porte le numéro de sa place, pour un site resté ouvert", () => {
+    const all = simulatedEntries(SEED, START, new Set());
+    expect(all.map((one) => one.name)).toEqual(
+      all.map((one) => `Specimen ${String(one.slot + 1)}`),
+    );
+  });
+
   it("leur armée vient des courbes : une seule sorte de cellule, sans branche", () => {
     const troop = TOURNAMENT.simulated.troop;
     expect(pathOf(troop)).toBeNull();
