@@ -62,6 +62,15 @@ describe("la page des amis, lue par l'appareil", () => {
     expect(FriendHostReadSchema.safeParse({ status: "done" }).success).toBe(false);
   });
 
+  it("celui qui invite, pour qui joue déjà : sa place, ou ailleurs ; illisible, son visage reste", () => {
+    const host = { name: "Kraken", portrait: {}, hue: 12 };
+    const read = (where: object): unknown =>
+      FriendHostReadSchema.parse({ host: { ...host, ...where } }).host;
+    expect(read({ slot: 0 })).toEqual({ ...host, slot: 0 });
+    expect(read({ elsewhere: true })).toEqual({ ...host, elsewhere: true });
+    expect(read({ slot: "7", elsewhere: false, zone: 2 })).toEqual(host);
+  });
+
   it("les textes disent les mêmes trous dans les deux langues", () => {
     const holes = (text: string): string[] => [...text.matchAll(/\{\w+\}/g)].map(String).sort();
     for (const [key, text] of Object.entries(frFriendsPage))

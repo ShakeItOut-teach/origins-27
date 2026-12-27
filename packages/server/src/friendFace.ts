@@ -16,6 +16,10 @@ export interface FriendSpot {
   readonly zone?: number;
 }
 
+export interface HostSpot extends Pick<FriendSpot, "slot"> {
+  readonly elsewhere?: true;
+}
+
 const MAP_TIER = elementTier("worldMap");
 
 export const nameOf = ({ nom }: Row): string | null => (typeof nom === "string" ? nom : null);
@@ -28,6 +32,12 @@ export const faceOf = (row: Row): FriendFace => ({
 
 export const seatOf = ({ place }: Row): Pick<FriendSpot, "slot"> =>
   isCount(place) ? { slot: place } : {};
+
+export function whereOf(row: Row): HostSpot | null {
+  const seat = seatOf(row);
+  if (seat.slot !== undefined) return seat;
+  return row.ailleurs === true ? { elsewhere: true } : null;
+}
 
 export function spotOf(row: Row, tier: number): FriendSpot {
   const slot = seatOf(row);

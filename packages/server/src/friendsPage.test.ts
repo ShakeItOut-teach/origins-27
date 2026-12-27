@@ -77,6 +77,15 @@ function opened(found: unknown = page(), state?: PlayerState) {
   return t;
 }
 
+const HOST = { name: "Vorticella", portrait: PORTRAIT, hue: 210 };
+
+function visiting(state: PlayerState, where: unknown) {
+  const t = started(state);
+  t.db.answer("regarder_code_ami", () => NEIGHBOUR);
+  t.db.answer("situer_hote_ami", () => where);
+  return t;
+}
+
 function exploring() {
   const start = saved(FRIENDS_TIER - 1);
   const ready = { ...start, counters: { ...start.counters, mapHarvests: 4 } };
@@ -375,13 +384,70 @@ describe("/amis {} : donner un code", () => {
 });
 
 describe("/amis { regarder } : qui invite", () => {
-  it("son nom et son portrait, jamais sa place ni son océan", async () => {
+  it("à qui n'a pas de partie : son nom et son portrait, jamais sa place ni son océan", async () => {
     const t = setup();
     t.db.answer("regarder_code_ami", () => ({ ...NEIGHBOUR, monde: 3 }));
     const reply = await t.post("amis", { regarder: "ABC234" });
-    expect(reply).toEqual(done({ host: { name: "Vorticella", portrait: PORTRAIT, hue: 210 } }));
+    expect(reply).toEqual(done({ host: HOST }));
     expect(t.db.argsOf("regarder_code_ami")).toEqual([{ p_saison: 1, p_code: "ABC234" }]);
-    expect(t.names()).not.toContain("etats_joueur");
+    expect(t.names()).not.toContain("situer_hote_ami");
+  });
+
+  it.each([
+    [{ place: 7 }, { slot: 7 }],
+    [{ place: 509 }, { slot: 509 }],
+    [{ ailleurs: true }, { elsewhere: true }],
+    [null, {}],
+  ])("pour qui joue déjà, dès le palier des amis : %j devient %j", async (found, where) => {
+    const t = visiting(saved(FRIENDS_TIER), found);
+    expect(await t.post("amis", { regarder: "ABC234" })).toEqual(
+      done({ host: { ...HOST, ...where } }),
+    );
+    expect(t.db.argsOf("situer_hote_ami")).toEqual([
+      { p_saison: 1, p_joueur: "10000000-0000-4000-8000-000000000001", p_code: "ABC234" },
+    ]);
+  });
+
+  it("une liste fermée : ni l'océan, ni la zone, même la carte ouverte", async () => {
+    const t = visiting(saved(MAP_TIER), { ...LEAKS, place: 7, monde: 3, zone: 2, ailleurs: true });
+    const { body } = await t.post("amis", { regarder: "ABC234" });
+    expect(body).toEqual({ status: "done", host: { ...HOST, slot: 7 } });
+  });
+
+  it("avant le palier des amis, sa place n'est pas demandée à la base", async () => {
+    const t = visiting(saved(FRIENDS_TIER - 1), { place: 7 });
+    expect(await t.post("amis", { regarder: "ABC234" })).toEqual(done({ host: HOST }));
+    expect(t.names()).not.toContain("situer_hote_ami");
+  });
+
+  it("un code que personne n'a reste personne, même pour qui joue", async () => {
+    const t = visiting(saved(FRIENDS_TIER), null);
+    t.db.answer("regarder_code_ami", () => null);
+    expect(await t.post("amis", { regarder: "ZZZZZZ" })).toEqual(done({ host: null }));
+  });
+
+  it.each([["ici"], [{}], [{ place: -1 }], [{ place: "7" }], [{ ailleurs: 1 }]])(
+    "sa place illisible %j : son visage reste, le journal le dit",
+    async (found) => {
+      const t = visiting(saved(FRIENDS_TIER), found);
+      expect(await t.post("amis", { regarder: "ABC234" })).toEqual(done({ host: HOST }));
+      expect(t.logs).toHaveLength(1);
+    },
+  );
+
+  it("sa place en panne, ou la partie de qui regarde illisible : son visage reste", async () => {
+    const down = visiting(saved(FRIENDS_TIER), null);
+    down.db.fail("situer_hote_ami", { message: "panne" });
+    expect(await down.post("amis", { regarder: "ABC234" })).toEqual(done({ host: HOST }));
+    expect(down.logs).toEqual([{ message: "panne" }]);
+
+    const torn = visiting(saved(FRIENDS_TIER), { place: 7 });
+    torn.states.set("10000000-0000-4000-8000-000000000001", {
+      etat: { version: 9999 },
+      version: 1,
+    });
+    expect(await torn.post("amis", { regarder: "ABC234" })).toEqual(done({ host: HOST }));
+    expect(torn.logs).toHaveLength(1);
   });
 
   it("un code que personne n'a : null", async () => {

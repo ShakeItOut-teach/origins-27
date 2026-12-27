@@ -12,8 +12,8 @@ import { dayOf } from "./community";
 import { isCount, isRecord, mustCall, unreadable } from "./db";
 import { FRIENDS_TIER, countFriends } from "./friendChests";
 import type { CountDeps } from "./friendChests";
-import { faceOf, nameOf, seatOf, spotOf } from "./friendFace";
-import type { FriendFace, FriendSpot, Row } from "./friendFace";
+import { faceOf, nameOf, seatOf, spotOf, whereOf } from "./friendFace";
+import type { FriendFace, FriendSpot, HostSpot, Row } from "./friendFace";
 import { closeRaidWarning } from "./friendRaids";
 import { answerFriend, askFriend, readFriendRequests } from "./friendRequests";
 import type { FriendRequests } from "./friendRequests";
@@ -159,15 +159,36 @@ async function openPage(
   return { ...page, ...asked, code: page.code ?? (await giveCode(deps, playerId, tier)) };
 }
 
+async function placeHost(
+  deps: FriendsPageDeps,
+  seasonId: number,
+  playerId: string,
+  code: string,
+): Promise<HostSpot> {
+  const tier = await currentTier(deps, playerId);
+  if (tier === null || tier < FRIENDS_TIER) return {};
+  const args = { p_saison: seasonId, p_joueur: playerId, p_code: code };
+  const found = await mustCall(deps.db, "situer_hote_ami", args);
+  if (found === null) return {};
+  const where = isRecord(found) ? whereOf(found) : null;
+  if (where === null) throw unreadable("situer_hote_ami");
+  return where;
+}
+
 async function lookAtHost(
   deps: FriendsPageDeps,
   seasonId: number,
+  playerId: string,
   code: string,
-): Promise<FriendFace | null> {
+): Promise<(FriendFace & HostSpot) | null> {
   const found = await mustCall(deps.db, "regarder_code_ami", { p_saison: seasonId, p_code: code });
   if (found === null) return null;
   if (!isRecord(found)) throw unreadable("regarder_code_ami");
-  return faceOf(found);
+  const where = await placeHost(deps, seasonId, playerId, code).catch((error: unknown) => {
+    deps.log(error);
+    return {};
+  });
+  return { ...faceOf(found), ...where };
 }
 
 async function answer(
@@ -176,7 +197,8 @@ async function answer(
   playerId: string,
   request: FriendsRequest,
 ): Promise<object> {
-  if ("regarder" in request) return { host: await lookAtHost(deps, seasonId, request.regarder) };
+  if ("regarder" in request)
+    return { host: await lookAtHost(deps, seasonId, playerId, request.regarder) };
   const tier = await currentTier(deps, playerId);
   const open = tier !== null && tier >= FRIENDS_TIER;
   if ("finir" in request) {

@@ -11,6 +11,8 @@ Changée en partie par l'ADR 0216 (26/12/2026) : la page rend aussi les payés d
 Changée en partie par l'ADR 0225 (27/12/2026) : `/amis` a deux corps de plus, `{ demander }` et `{ repondre, accepte }`, la page rend les demandes reçues et envoyées, et une nouvelle dit
 qu'une demande est acceptée (point 1).
 
+Changée en partie par l'ADR 0227 (27/12/2026) : à qui joue déjà, `{ regarder }` rend aussi la place de qui invite dans le même océan, ou dit qu'il est ailleurs (points 2 et 6).
+
 Une migration, rien de neuf à l'écran d'un joueur, aucun format de partie changé, aucune règle du livre changée.
 
 ## Contexte
