@@ -10224,6 +10224,24 @@ end;
 $$;
 
 do $$
+begin
+  delete from public.signalements_nom;
+  perform pg_temp.choisit(38, 'Jean Dupont', 'jeandupont');
+  perform pg_temp.montre(38, 'Lycozoon abyssalis');
+  perform pg_temp.signale(4, 38, 'Jean Dupont');
+  perform public.retirer_nom(pg_temp.no(16), pg_temp.dossier(38, 'Jean Dupont'), 30);
+  delete from auth.users where id = pg_temp.no(38);
+  if exists (
+    select 1 from public.noms_retires r where row_to_json(r)::text ~* 'jean.?dupont'
+  ) then
+    raise exception 'ECHEC : un nom retiré ne laisse aucun texte, même après la suppression du compte';
+  end if;
+  perform pg_temp.egal('sans son texte, il reste interdit',
+    pg_temp.choisit(39, 'J3an Dupont', 'jeandupont'), 'retire rien');
+end;
+$$;
+
+do $$
 declare
   passes integer[];
 begin
@@ -10247,7 +10265,9 @@ begin
   perform pg_temp.egal('un nom écrit autrement est encore porté',
     (select s.etat || ' ' || (s.revoir_le::date - current_date)
       from public.signalements_nom s where s.nom = 'LAGUNE'), 'a_regarder 30');
-  if not exists (select 1 from public.noms_retires r where r.forme = 'mirtal') then
+  if not exists (
+    select 1 from public.noms_retires r where r.empreinte = public.empreinte_du_nom('mirtal')
+  ) then
     raise exception 'ECHEC : la purge rend un nom retiré';
   end if;
 end;
@@ -10280,7 +10300,8 @@ from generate_series(101, 700) n;
 insert into public.signalements_nom_joueurs (signalement, joueur, cree_le)
 select s.id, pg_temp.no(100 + m), now() - make_interval(hours => m)
 from public.signalements_nom s, generate_series(1, 10) m where s.porteur <> pg_temp.no(100 + m);
-insert into public.noms_retires (forme) select 'r' || n from generate_series(1, 600) n;
+insert into public.noms_retires (empreinte)
+select public.empreinte_du_nom('r' || n) from generate_series(1, 600) n;
 analyze public.signalements_nom, public.signalements_nom_joueurs, public.noms_retires;
 set local enable_seqscan = off;
 do $$
@@ -10300,7 +10321,7 @@ begin
     'select 1 from public.signalements_nom s where s.porteur = %L and s.etat = ''retire''', j),
     'signalements_nom', 'signalements_nom_porteur_nom_key');
   perform pg_temp.plan_par_index(
-    'select 1 from public.noms_retires r where r.forme = ''r5''', 'noms_retires', 'noms_retires_pkey');
+    'select 1 from public.noms_retires r where r.empreinte = public.empreinte_du_nom(''r5'')', 'noms_retires', 'noms_retires_pkey');
 end;
 $$;
 set local enable_seqscan = on;
@@ -10331,13 +10352,14 @@ begin
     'delete from public.signalements_nom_joueurs', 'delete from public.noms_retires',
     'update public.signalements_nom set etat = ''garde''',
     'insert into public.signalements_nom_joueurs (signalement, joueur) values (1, gen_random_uuid())',
-    'insert into public.noms_retires (forme) values (''a'')',
+    'insert into public.noms_retires (empreinte) values (repeat(''a'', 64))',
     'select public.signaler_nom(1, gen_random_uuid(), 1, ''A'', 3, 24, 30)',
     'select public.noms_caches(gen_random_uuid(), 1)',
     'select public.lire_noms_signales(gen_random_uuid(), 1, 1)',
     'select public.garder_nom(gen_random_uuid(), 1)',
     'select public.retirer_nom(gen_random_uuid(), 1, 30)',
     'select public.purger_signalements_nom(30, 1)',
+    'select public.empreinte_du_nom(''a'')',
     'select public.verrouiller_noms(array[gen_random_uuid()])',
     'select public.espece_de(gen_random_uuid())', 'select public.ouvrir_signalement_nom(1)',
     'select public.nettoyer_nom(gen_random_uuid(), array[''A''])',
@@ -10345,7 +10367,7 @@ begin
   ] loop
     foreach un_role in array array['anon', 'authenticated', 'service_role'] loop
       continue when un_role = 'service_role' and demande !~
-        '\.(verrouiller_noms|espece_de|ouvrir_signalement_nom|nettoyer_nom|nom_a_ecrire|ecrire_noms_du_moment)\(';
+        '\.(empreinte_du_nom|verrouiller_noms|espece_de|ouvrir_signalement_nom|nettoyer_nom|nom_a_ecrire|ecrire_noms_du_moment)\(';
       begin
         execute format('set local role %I', un_role);
         execute demande;

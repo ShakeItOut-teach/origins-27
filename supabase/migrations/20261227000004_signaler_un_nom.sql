@@ -1,7 +1,15 @@
 create table public.noms_retires (
-  forme text primary key check (forme ~ '^[a-z0-9]{1,80}$'),
+  empreinte text primary key check (empreinte ~ '^[0-9a-f]{64}$'),
   retire_le timestamptz not null default now()
 );
+
+create function public.empreinte_du_nom (p_forme text) returns text
+language sql
+immutable
+set search_path = ''
+as $$
+  select encode(sha256(convert_to(p_forme, 'UTF8')), 'hex');
+$$;
 
 create table public.signalements_nom (
   id bigint generated always as identity primary key,
@@ -146,7 +154,9 @@ begin
       insert into public.noms (joueur, nom, forme) values (p_joueur, p_nom, p_forme)
       on conflict (joueur) do update
         set nom = excluded.nom, forme = excluded.forme, choisi_le = excluded.choisi_le;
-      if exists (select 1 from public.noms_retires r where r.forme = p_forme) then
+      if exists (
+        select 1 from public.noms_retires r where r.empreinte = public.empreinte_du_nom(p_forme)
+      ) then
         raise exception 'nom retiré' using errcode = 'restrict_violation';
       end if;
       v_reponse := 'fait';
@@ -497,8 +507,9 @@ begin
   update public.signalements_nom s
   set etat = 'retire', decide_le = now(), revoir_le = now() + make_interval(days => p_jours)
   where s.porteur = v_porteur and s.forme = v_signalement.forme;
-  insert into public.noms_retires (forme) values (v_signalement.forme)
-  on conflict (forme) do nothing;
+  insert into public.noms_retires (empreinte)
+  values (public.empreinte_du_nom(v_signalement.forme))
+  on conflict (empreinte) do nothing;
   v_noms := array(
     select s.nom from public.signalements_nom s
     where s.porteur = v_porteur and s.forme = v_signalement.forme
@@ -654,6 +665,7 @@ end;
 $$;
 
 revoke all on function
+  public.empreinte_du_nom (text),
   public.verrouiller_noms (uuid[]),
   public.espece_de (uuid),
   public.ouvrir_signalement_nom (bigint),

@@ -109,7 +109,7 @@ begin
     values (a, 'Mirtal', 'mirtal', now())
   returning id into v_signalement;
   insert into public.signalements_nom_joueurs (signalement, joueur) values (v_signalement, b);
-  insert into public.noms_retires (forme) values ('velum');
+  insert into public.noms_retires (empreinte) values (public.empreinte_du_nom('velum'));
 end;
 $$;
 

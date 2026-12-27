@@ -121,8 +121,8 @@ ${PREPARER_LES_NOMS_SIGNALES}`;
 
 const NETTOYER = `
 delete from public.noms_retires r
-where r.forme in (${Object.keys(PORTEURS)
-  .map((nom) => `'${nom.toLowerCase()}'`)
+where r.empreinte in (${Object.keys(PORTEURS)
+  .map((nom) => `public.empreinte_du_nom('${nom.toLowerCase()}')`)
   .join(", ")});
 delete from public.palmares p where p.saison = ${SAISON};
 delete from auth.users where id in (${[...JOUEURS, ...APEX.map(({ joueur }) => joueur)].map((un) => `'${un}'`).join(", ")});
