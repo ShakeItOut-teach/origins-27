@@ -58,6 +58,8 @@ export const frFriendsPage = {
   "friends.ask.limit": "Au plus {n} demandes en {days} jours. Réessayez dans quelques jours.",
   "friends.ask.nobody": "{name} n’est plus dans votre océan.",
   "friends.ask.none": "Cette demande n’existe plus.",
+  "friends.link.otherOcean": "Joue dans un autre océan.",
+  "friends.link.lost": "Le lien de votre ami",
   "friends.requests": "Demandes",
   "friends.requests.all": "Toutes les demandes",
   "friends.requests.unknown": "Vos demandes ne sont pas arrivées.",

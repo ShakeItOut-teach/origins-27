@@ -131,6 +131,9 @@ export const enGuardGestures = {
   "gesture.friendListOpen": "Friends: “Your friends” opened",
   "gesture.friendSheet": "Friends: a friend’s sheet opened",
   "gesture.friendRequestSheet": "Friends: sheet of a player who asks, opened",
+  "gesture.friendLinkSheet": "Friend’s link, opened by someone already playing: the friend’s sheet",
+  "gesture.friendLinkOtherOcean":
+    "Friend’s link, opened by someone already playing: “plays in another ocean”",
   "gesture.friendRaidedSheet": "Raids between friends: “See their sheet”",
   "gesture.legendFriends": "Friends: “?” legend opened",
   "gesture.friendRaiderWarned": "Raids between friends: the raider told, before the third",

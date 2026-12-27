@@ -79,6 +79,8 @@ export const FRIEND_SCREEN_GESTURES = [
   "friendListOpen",
   "friendSheet",
   "friendRequestSheet",
+  "friendLinkSheet",
+  "friendLinkOtherOcean",
   "friendRaidedSheet",
   "legendFriends",
 ] as const;

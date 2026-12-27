@@ -64,6 +64,23 @@ describe("arriver par un lien d'ami (F-06, spécification 9.3)", () => {
     expect(t.calls.map(({ path }) => path)).toEqual(["/functions/v1/jeu/etat"]);
   });
 
+  it("le lien reste à montrer à qui jouait déjà, jamais à qui vient de naître", async () => {
+    for (const [more, code] of [
+      [{ created: false }, "K7PM2Q"],
+      [{ created: true }, null],
+      [{ created: true, friend: "near" }, null],
+      [{ created: undefined }, null],
+    ] as const) {
+      const t = visitor({ ...SESSION, [FRIEND_KEY]: "K7PM2Q" }, () => visited(more));
+      expect(t.api.played.read()).toBeNull();
+      await t.api.fetchState();
+      expect(t.api.played.read()).toBe(code);
+      t.api.played.set(null);
+      await t.api.fetchState();
+      expect(t.api.played.read()).toBeNull();
+    }
+  });
+
   it("une session perdue le reste : le lien n'en crée pas une autre", async () => {
     const t = visitor(
       { ...SESSION, [FRIEND_KEY]: "K7PM2Q" },

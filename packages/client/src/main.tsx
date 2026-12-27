@@ -13,6 +13,7 @@ import { bringsCode, createApi, isLinkReturn } from "./game/api";
 import type { ApiDeps } from "./game/api";
 import { SERVER } from "./game/config";
 import { Friends } from "./game/friendDesk";
+import { FriendLink } from "./ui/LazyFriendLink";
 import { Raiding } from "./game/raiding";
 import { countGesturesOn, noteGesture } from "./game/gestures";
 import { dropOrphanGame } from "./game/orphanGame";
@@ -312,6 +313,9 @@ function Root() {
         )}
         <SoundDirector store={store} device={device} />
         <Friends.Provider value={desk}>
+          {api !== null && (
+            <FriendLink {...{ lang, store }} link={api.played} ask={api.community.friends} />
+          )}
           <Raiding.Provider value={raiding}>
             <SeasonGate
               store={store}
