@@ -51,7 +51,7 @@ Tout le reste est un **choix de Claude, à confirmer**.
 6. **Dès le palier des amis** (4), par la table de déblocage. Aucun élément neuf à cette table : l'écran le décidera avec sa présentation.
 7. **Un nom, puis un changement par sept jours.** Changer une majuscule est un changement. Redemander le nom porté rend `done` et ne change rien.
 8. **Une sanction en cours cette saison bloque tout choix**, le premier compris.
-9. **L'ancien nom reste quatorze jours à qui le quitte**, puis redevient libre (choix de Claude, à confirmer). Son porteur peut changer de nouveau au bout de sept jours : il a donc
+9. **L'ancien nom reste quatorze jours à qui le quitte**, puis redevient libre, sauf s'il est signalé et attend une décision (ADR 0230, point 16) (choix de Claude, à confirmer). Son porteur peut changer de nouveau au bout de sept jours : il a donc
    sept jours pour le reprendre avant tous les autres. Deux noms précédents sont gardés, trente jours.
 10. **Un visiteur absent soixante jours perd son nom.** Un compte ne perd jamais le sien.
 

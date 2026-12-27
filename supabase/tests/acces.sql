@@ -10181,7 +10181,17 @@ begin
   perform pg_temp.signale(7, 6, 'Nom 6');
   delete from public.noms where joueur = pg_temp.no(6);
   perform pg_temp.egal('un nom quitté reste caché', public.noms_caches(pg_temp.no(7), 9) #>> '{0,name}', 'Nom 6');
-  perform pg_temp.choisit(31, 'NOM 6', 'nom6');
+  perform pg_temp.egal('un nom qui attend une décision ne se prend pas',
+    pg_temp.choisit(31, 'NOM 6', 'nom6'), 'pris rien');
+  perform public.garder_nom(pg_temp.no(16), pg_temp.dossier(6, 'Nom 6'));
+  perform pg_temp.egal('gardé, il se prend', pg_temp.choisit(31, 'NOM 6', 'nom6'),
+    'fait neuf premier NOM 6');
+  perform pg_temp.choisit(6, 'Nom 60', 'nom60');
+  perform pg_temp.signale(32, 6, 'Nom 60');
+  delete from public.noms where joueur = pg_temp.no(6);
+  perform public.retirer_nom(pg_temp.no(16), pg_temp.dossier(6, 'Nom 60'), 30);
+  perform pg_temp.egal('retiré, il ne se prend plus', pg_temp.choisit(32, 'NOM 60', 'nom60'),
+    'retire rien');
   perform pg_temp.egal('un autre l''a pris : il n''a rien fait, son nom se voit',
     public.noms_caches(pg_temp.no(7), 9)::text, '[]');
 end;
@@ -10295,7 +10305,7 @@ $$;
 
 insert into public.signalements_nom (porteur, nom, forme, revoir_le, etat)
 select pg_temp.no(n), 'P' || n, 'p' || n, now() + make_interval(days => n),
-  case when n % 20 = 0 then 'a_regarder' else 'garde' end
+  case when n % 2 = 0 then 'a_regarder' else 'garde' end
 from generate_series(101, 700) n;
 insert into public.signalements_nom_joueurs (signalement, joueur, cree_le)
 select s.id, pg_temp.no(100 + m), now() - make_interval(hours => m)
@@ -10314,6 +10324,9 @@ begin
   perform pg_temp.plan_par_index(
     'select s.id from public.signalements_nom s where s.etat = ''a_regarder'' order by s.ouvert_le, s.id limit 50',
     'signalements_nom', 'signalements_nom_a_regarder');
+  perform pg_temp.plan_par_index(format(
+    'select 1 from public.signalements_nom s where s.forme = ''p120'' and s.porteur <> %L and s.etat = ''a_regarder''', j),
+    'signalements_nom', 'signalements_nom_attendus');
   perform pg_temp.plan_par_index(
     'select s.id from public.signalements_nom s where s.revoir_le <= now() order by s.revoir_le, s.id limit 200',
     'signalements_nom', 'signalements_nom_a_revoir');

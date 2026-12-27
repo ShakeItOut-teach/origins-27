@@ -25,6 +25,8 @@ create table public.signalements_nom (
 create index signalements_nom_a_regarder on public.signalements_nom (ouvert_le, id)
   where etat = 'a_regarder';
 create index signalements_nom_a_revoir on public.signalements_nom (revoir_le, id);
+create index signalements_nom_attendus on public.signalements_nom (forme)
+  where etat = 'a_regarder';
 
 create table public.signalements_nom_joueurs (
   signalement bigint not null references public.signalements_nom (id) on delete cascade,
@@ -147,6 +149,9 @@ begin
     where d.forme = p_forme
       and d.joueur <> p_joueur
       and d.quitte_le > now() - make_interval(days => p_jours_garde)
+  ) or exists (
+    select 1 from public.signalements_nom s
+    where s.forme = p_forme and s.porteur <> p_joueur and s.etat = 'a_regarder'
   ) then
     v_reponse := 'pris';
   else
