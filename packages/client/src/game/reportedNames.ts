@@ -5,14 +5,15 @@ import { fillText, formatCount, translate } from "./text";
 import type { Lang } from "./text";
 
 export type AskReportedNames = (request: NameJudgeRequest) => Promise<Response>;
-export type NameOutcome = NameDecision | "failed";
+export type NameOutcome = NameDecision | "failed" | "tooMany";
 
 export async function askReportedNames(
   ask: AskReportedNames,
   request: NameJudgeRequest,
-): Promise<ReportedNames | null> {
+): Promise<ReportedNames | "tooMany" | null> {
   try {
     const response = await ask(request);
+    if (response.status === 429) return "tooMany";
     if (!response.ok) return null;
     const read = ReportedNamesSchema.safeParse(await response.json());
     return read.success ? read.data : null;

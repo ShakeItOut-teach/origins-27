@@ -30,7 +30,7 @@ export function useGuardViews(community: Community | null): GuardViews {
       if (!alive || view === null) return;
       setCheat(view);
       void askReportedNames(community.reportedNames, {}).then((waiting) => {
-        if (alive) setNames(waiting);
+        if (alive) setNames(waiting === "tooMany" ? null : waiting);
       });
     });
     return () => {
@@ -50,6 +50,7 @@ export function useGuardViews(community: Community | null): GuardViews {
     decideName: async (request) => {
       if (community === null) return "failed";
       const found = await askReportedNames(community.reportedNames, request);
+      if (found === "tooMany") return found;
       setNames((shown) => found ?? shown);
       return found?.decided ?? "failed";
     },

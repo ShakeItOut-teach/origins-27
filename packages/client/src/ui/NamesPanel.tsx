@@ -99,7 +99,7 @@ function NameFacts({ one, lang }: { readonly one: ReportedName; readonly lang: L
 
 export function NamesPanel({ view, lang, onDecide }: Props) {
   const [busy, setBusy] = useState<number | null>(null);
-  const [failed, setFailed] = useState<number | null>(null);
+  const [failed, setFailed] = useState<{ id: number; key: GuardKey } | null>(null);
   const [told, setTold] = useState<string | null>(null);
   const root = useRef<HTMLDivElement>(null);
   const decide = (one: ReportedName, request: NameJudgeRequest) => (): void => {
@@ -110,7 +110,8 @@ export function NamesPanel({ view, lang, onDecide }: Props) {
     void onDecide(request).then((outcome) => {
       setBusy(null);
       setTold(decidedBefore(outcome, one.name, lang));
-      if (outcome === "failed") setFailed(one.id);
+      if (outcome === "failed") setFailed({ id: one.id, key: "names.failed" });
+      else if (outcome === "tooMany") setFailed({ id: one.id, key: "account.tooMany" });
       else root.current?.focus();
     });
   };
@@ -139,9 +140,9 @@ export function NamesPanel({ view, lang, onDecide }: Props) {
               onWithdraw={decide(one, { retirer: one.id })}
             />
           )}
-          {failed === one.id && (
+          {failed?.id === one.id && (
             <p className="account-error" role="alert" data-testid="names-failed">
-              {guardScreenText(lang, "names.failed")}
+              {guardScreenText(lang, failed.key)}
             </p>
           )}
         </section>

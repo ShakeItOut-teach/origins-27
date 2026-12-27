@@ -73,4 +73,11 @@ describe("ce que voit un gardien dans « Ma partie »", () => {
     expect(read().names?.names).toEqual([]);
     expect(names.slice(1)).toEqual([{ garder: 7 }, { garder: 7 }, { garder: 7 }, { retirer: 7 }]);
   });
+
+  it("trop de demandes : la décision rend tooMany et la liste reste", async () => {
+    const { read, told } = await guard(CHEAT_VIEW);
+    told.push(429);
+    expect(await read().decideName({ garder: 7 })).toBe("tooMany");
+    expect(read().names).toEqual(REPORTED);
+  });
 });

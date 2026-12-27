@@ -202,6 +202,16 @@ describe("l'écran des noms signalés, pour un gardien", () => {
     expect(t.choice().isBusy).toBe(false);
   });
 
+  it("trop de demandes se dit sur le nom touché", async () => {
+    const t = desk("tooMany");
+    t.choice().onKeep();
+    await answersIn();
+    expect(t.said("names-failed")).toMatchObject({
+      children: "Trop de demandes. Réessayez dans quelques minutes.",
+    });
+    expect(t.said("names-told")).toMatchObject({ children: null });
+  });
+
   it.each([
     ["kept", "«\u00A0Vilain\u00A0» avait déjà été gardé."],
     ["withdrawn", "«\u00A0Vilain\u00A0» avait déjà été retiré."],
