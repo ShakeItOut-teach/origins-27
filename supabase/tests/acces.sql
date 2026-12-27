@@ -10213,6 +10213,7 @@ begin
   perform pg_temp.signale(35, 36, 'Autre');
   perform pg_temp.signale(35, 3, 'Lagune');
   perform pg_temp.signale(18, 36, 'Autre');
+  perform pg_temp.ecrit_les_copies(35, 34, 'Passager', 5000);
   if not public.reprendre_partie(pg_temp.no(35), pg_temp.no(18), 30, 30, 1, 10) then
     raise exception 'ECHEC : la partie du visiteur 35 ne passe pas';
   end if;
@@ -10230,6 +10231,17 @@ begin
     (select string_agg(right(j.joueur::text, 2), ',') from public.signalements_nom_joueurs j), '18');
   perform pg_temp.egal('un nom que plus personne ne signale quitte la file', pg_temp.file(16),
     'Lagune (' || e || ') Lagune ["Velum"] 1 false');
+
+  perform public.retirer_nom(pg_temp.no(16), pg_temp.dossier(18, 'Passager'), 30);
+  perform pg_temp.egal('les copies d''avant la reprise perdent aussi le nom retiré', pg_temp.copies(35),
+    format('1=%1$s 2=%1$s 3=%1$s 4=%1$s 5=%1$s 6=%1$s 7=%1$s', e));
+  update public.vitrines set carte = carte || '{"banner": "lum"}'
+  where joueur = pg_temp.no(33) and saison = la_saison;
+  perform public.masquer_joueur(la_saison, pg_temp.no(33), m.id, 50)
+  from public.messages_alliance m where m.auteur = pg_temp.no(35);
+  perform pg_temp.egal('et le masque posé après aussi',
+    (select k.nom from public.masques_discussion k
+      where k.joueur = pg_temp.no(33) and k.auteur = pg_temp.no(35)), e);
 end;
 $$;
 

@@ -456,6 +456,55 @@ begin
     and k.nom <> v_espece
     and k.nom is distinct from v_nom;
 
+  update public.attaques a
+  set nom_attaquant = coalesce(public.espece_de(a.attaquant), v_espece)
+  from public.places l
+  where l.joueur = p_porteur
+    and a.saison = l.saison
+    and a.monde = l.monde
+    and a.nom_attaquant = any (p_noms);
+  update public.attaques a
+  set nom_defenseur = coalesce(public.espece_de(a.defenseur), v_espece)
+  from public.places l
+  where l.joueur = p_porteur
+    and a.saison = l.saison
+    and a.monde = l.monde
+    and a.nom_defenseur = any (p_noms);
+  update public.renforts r
+  set nom_aidant = coalesce(public.espece_de(r.aidant), v_espece)
+  from public.places l
+  join public.attaques a on a.saison = l.saison and a.monde = l.monde
+  where l.joueur = p_porteur
+    and r.attaque = a.id
+    and r.nom_aidant = any (p_noms);
+  update public.espionnages e
+  set nom_espion = coalesce(public.espece_de(e.espion), v_espece)
+  from public.places l
+  where l.joueur = p_porteur
+    and e.saison = l.saison
+    and e.monde = l.monde
+    and e.nom_espion = any (p_noms);
+  update public.espionnages e
+  set nom_cible = coalesce(public.espece_de(e.cible), v_espece)
+  from public.places l
+  where l.joueur = p_porteur
+    and e.saison = l.saison
+    and e.monde = l.monde
+    and e.nom_cible = any (p_noms);
+  update public.messages_alliance m
+  set nom = coalesce(public.espece_de(m.auteur), v_espece)
+  from public.places l
+  where l.joueur = p_porteur
+    and m.saison = l.saison
+    and m.monde = l.monde
+    and m.nom = any (p_noms);
+  update public.masques_discussion k
+  set nom = coalesce(public.espece_de(k.auteur), v_espece)
+  from public.places l
+  where l.joueur = p_porteur
+    and k.saison = l.saison
+    and k.nom = any (p_noms);
+
   foreach v_retire in array p_noms loop
     update public.messages_alliance m
     set texte = left(

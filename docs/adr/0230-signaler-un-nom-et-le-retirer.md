@@ -57,7 +57,8 @@ Toutes sont des **choix de Claude, à confirmer**, sauf l'attente de la décisio
 | `podiums`, `clotures_monde`, `palmares`, `fins_de_saison` | l'espèce ; le nom s'ajoute à la lecture depuis `noms`   | rien à faire, l'espèce revient seule |
 | `planches` (Muséum), parties, rapports de combat          | l'espèce                                                | rien à faire                         |
 
-14. **Les anciens noms choisis du même joueur, dans ces copies, redeviennent l'espèce aussi.** La base ne sait pas de quel nom date chaque copie sans les comparer une à une ; seul son nom du moment reste.
+14. **Les anciens noms choisis du même joueur, dans ces copies, redeviennent l'espèce aussi.** La base ne sait pas de quel nom date chaque copie sans les comparer une à une ; seul son nom du moment reste. Une copie écrite sous
+    un autre compte, avant que sa partie passe à celui-ci, garde l'identifiant d'avant : on la reconnaît au nom retiré lui-même, dans la même saison et le même océan.
 15. **Une copie écrite pendant le retrait ne garde pas le nom** : un déclencheur sur les cinq tables regarde le nom au moment d'écrire. Il n'attend jamais : si un
     retrait est en cours (verrou 27005), il écrit l'espèce. Sinon il relit après le verrou, et suit la règle du point 14 : pendant les trente jours du dossier retiré, seul le nom du moment passe, sous n'importe quelle écriture du nom
     retiré. Signaler, garder et changer de nom ne prennent pas ce verrou : les copies écrites pendant ce temps gardent le nom.
@@ -100,6 +101,8 @@ recalculée pour chacun) ; une fenêtre au retour du joueur (elle dirait la mêm
 
 - **Un nom écrit à la main** dans un message n'est pas touché : la discussion a son propre signalement. Une citation d'un message d'avant, envoyée après le retrait depuis un écran resté ouvert, garde l'ancien nom : elle part
   avec la discussion, sept jours au plus.
+- **Une copie écrite sous l'ancien compte à l'instant même du retrait**, après une partie passée à un compte, peut garder le nom : le verrou 27005 suit le nouveau compte. Seul un masque posé pendant ces quelques
+  millisecondes est dans ce cas.
 - **Une minute au plus**, la foule gardée par une autre instance du serveur peut encore montrer le nom (ADR 0228).
 - **Une page du tournoi ou du podium déjà ouverte** chez celui qui signale garde le nom jusqu'à ce qu'il la rouvre.
 - **Un ancien membre de l'alliance, sorti de l'océan**, n'a plus de fiche, donc pas de lien : son message, lui, se signale.
