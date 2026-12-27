@@ -5,7 +5,7 @@ confirmer ». Branche `finir-avec-accelerateurs`, partie de `prochaine-version`.
 
 Change en partie l'ADR 0139 : un coffre donne toujours des heures, mais une heure entamée ne se perd plus. Change en partie l'ADR 0145 : trois
 contrôles du grand pilleur se jugent en médiane, avec les mêmes limites. Change en partie l'ADR 0085, point 1 : sur un petit téléphone, la fiche
-de l'évolution choisie se décolle tant que les deux boutons d'accélérateur sont là. Suit l'ADR 0082 (la minute d'« Annuler ») et l'ADR 0062 (les gestes
+de l'évolution choisie se décolle pendant qu'une évolution est en cours. Suit l'ADR 0082 (la minute d'« Annuler ») et l'ADR 0062 (les gestes
 comptés).
 
 **La sauvegarde passe de la version 44 à la 45** (B-20, C-16). Pas de migration de la base, aucun chiffre d'équilibre changé, aucune règle du
@@ -89,9 +89,9 @@ Elle a demandé : « Est-ce que je fais corriger ce panneau comme ça ? » Sa r�
 
 > « Ça me va très bien »
 
-Sur un écran de 640 px de haut au plus et de 767 px de large au plus, la fiche suit donc la page, entière, tant que le second bouton
-d'accélérateur est là (`ui/TreeDetail.css`). « Exprimer » y est éteint de toute façon pendant une évolution. Avec un seul bouton, la fiche
-reste collée : à 320 × 568, page ouverte sans défiler, elle recouvre les 8 derniers pixels du bouton, dont le texte reste lisible. La page des cellules filles ne change pas.
+Sur un écran de 640 px de haut au plus et de 767 px de large au plus, la fiche suit donc la page, entière, pendant qu'une évolution est en
+cours, qu'il y ait deux boutons d'accélérateur, un seul ou aucun (`ui/TreeDetail.css`). « Exprimer » y est éteint de toute façon. Sans évolution en
+cours, la fiche reste collée. La page des cellules filles ne change pas.
 
 ## Choix de Claude, à confirmer
 

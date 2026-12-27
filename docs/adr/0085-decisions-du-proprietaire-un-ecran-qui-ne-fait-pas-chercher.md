@@ -15,7 +15,7 @@ Changé en partie par l'ADR 0102 (14/12/2026) : au point 4, l'attaque qui vient 
 l'icône « Alertes », elle a sa bande sous les ressources.
 
 Changé en partie par l'ADR 0219 (27/12/2026) : au point 1, sur un petit téléphone, la fiche de
-l'évolution choisie n'est plus collée tant que les deux boutons d'accélérateur sont à l'écran.
+l'évolution choisie n'est plus collée pendant qu'une évolution est en cours.
 
 ## Contexte
 

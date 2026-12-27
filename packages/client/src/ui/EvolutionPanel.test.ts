@@ -128,26 +128,36 @@ describe("sur un petit téléphone, une évolution en cours (ADR 0219)", () => {
     boostMs: reserve * BOOST_MS,
     research: { evolution: "venom", toLevel: 3, endsAt: NOW + left * BOOST_MS },
   });
-  const button = '<button[^>]*class="button[^>]*>[^<]*<span class="sheet-boost-left"';
-  const two = new RegExp(`class="sheet-tools">${button}.*?</button>${button}`);
+  const RUNNING =
+    /<p class="sheet-building" data-testid="research">.*?<\/p><div class="sheet-tools">/;
+  const boosts = (html: string): number => html.match(/class="sheet-boost-left"/g)?.length ?? 0;
 
-  it("les deux boutons d'accélérateur se voient sans défiler", () => {
+  it("les deux boutons d'accélérateur se voient sans défiler, un seul aussi", () => {
     for (const lang of ["fr", "en"] as const) {
-      expect(panel(running(14, 30), lang)).toMatch(two);
-      expect(panel(running(135, 3), lang)).toMatch(two);
-      expect(panel(running(135, 0.5), lang)).not.toMatch(two);
-      expect(panel(running(0.4, 5), lang)).not.toMatch(two);
-      expect(panel(player(27), lang)).not.toMatch(two);
+      for (const [reserve, left, count] of [
+        [14, 30, 2],
+        [135, 3, 2],
+        [135, 0.5, 1],
+        [0.4, 5, 1],
+        [0, 5, 0],
+      ] as const) {
+        const html = panel(running(reserve, left), lang);
+        expect(html).toMatch(RUNNING);
+        expect(boosts(html)).toBe(count);
+      }
+      const still = panel({ ...player(27), boostMs: 135 * BOOST_MS }, lang);
+      expect(still).not.toContain("sheet-building");
+      expect(still).toContain('class="tree-detail"');
     }
     const [tall = "", small = ""] = readSheet("../ui/TreeDetail.css").split(
       "@media (max-height: 640px) and (max-width: 767px) {",
     );
-    const both = ".evolutions:has(.sheet-tools > .button + .button > .sheet-boost-left)";
-    const detail = ruleOf(small, `${both} > .tree-detail`);
+    const busy = ".evolutions:has(> .sheet-building)";
+    const detail = ruleOf(small, `${busy} > .tree-detail:not(.is-still)`);
     expect(detail).toContain("position: static");
     expect(detail).toContain("max-height: none");
     expect(detail).toContain("overflow: visible");
-    expect(ruleOf(small, `${both} .tree-detail-act`)).toContain("position: static");
+    expect(ruleOf(small, `${busy} .tree-detail-act`)).toContain("position: static");
     expect(tall).not.toContain(".evolutions");
     expect(ruleOf(tall, ".tree-detail")).toContain("position: sticky");
   });
