@@ -90,8 +90,9 @@ avec le Profil, tenus par `packages/client/src/firstLoad.test.ts`.
 ## Ce qui reste
 
 - **Un envoi peut encore partir pour l'autre compte.** Entre le moment où la session de l'appareil change et celui où la partie du nouveau compte s'affiche, l'écran montre l'ancienne partie
-  mais parle déjà pour le nouveau compte : un nom choisi à ce moment-là renomme le nouveau, pour sept jours. Cela dure le temps d'une réponse du serveur ; avec deux fenêtres côte à côte, ou
-  en panne, jusqu'à la prochaine réponse. L'appareil ne peut pas le voir ; seul le serveur le pourrait, et il n'est pas touché ici.
+  mais parle déjà pour le nouveau compte : un nom choisi à ce moment-là renomme le nouveau, pour sept jours. Une simple lecture à ce moment-là montre de même le nom et le délai du nouveau compte
+  sur l'ancienne partie, sans rien écrire au serveur ; tout se relit quand la nouvelle s'affiche. Cela dure le temps d'une réponse du serveur ; avec deux fenêtres côte à côte, ou
+  en panne, jusqu'à la prochaine réponse. L'écran ne le voit pas ; seul le serveur le pourrait, et il n'est pas touché ici.
 - **La partie d'un visiteur qui suit vers un compte sans partie** garde sa graine : l'écran ne voit pas de changement, et ce qu'il disait du nom reste jusqu'à la prochaine lecture.
 - **Signaler un nom** : `nom-signale`.
 - **Revenir à son nom d'espèce** n'est toujours pas possible.
