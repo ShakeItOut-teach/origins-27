@@ -5,6 +5,8 @@ acceptées ; ce qui est marqué « Choix de Claude » est à confirmer par le pr
 `profil-onglets`, dans le tableau de la partie 12 de
 `docs/specs/2026-12-24-amis-et-photo-de-profil-design.md`.
 
+Changé en partie par l'ADR 0229 (27/12/2026) : le Profil commence par le nom du joueur, avec un crayon pour le changer.
+
 Construit l'écran que l'**ADR 0187** attendait (ses données existent) et les onglets de l'**ADR 0186**.
 Étend l'**ADR 0183** : « Ma partie » se charge à son ouverture, chacun de ses onglets aussi.
 

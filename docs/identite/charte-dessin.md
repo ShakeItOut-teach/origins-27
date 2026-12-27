@@ -127,7 +127,8 @@ au trait (`ui/LineIcon.tsx`, par `ui/icons.tsx`), ceux des proies aussi (`ui/ico
 **Les icônes des boutons sont au trait** (ADR 0138, qui remplace sur ce point les ADR 0089 et 0090) : les onglets, les boutons de l'en-tête, les repères, la croix des fiches, les signes des
 ressources. Elles sont dessinées une fois, dans `packages/client/src/ui/LineIcon.tsx` (G-08).
 Trois étoiles y ont trois rôles, que le nombre de leurs branches sépare (G-04) : quatre pour l'étoile
-d'un héros, cinq pour la puissance, six pour la note de « Votre avis » (ADR 0164). Les
+d'un héros, cinq pour la puissance, six pour la note de « Votre avis » (ADR 0164).
+Le crayon (`edit`, ADR 0229) a un seul sens : modifier un texte à soi. Bâtir reste le marteau. Les
 icônes gravées par `packages/client/src/game/engrave.ts` restent, jusqu'au lot qui refait leur
 écran, sur les signes du Centrosome, la grille des gènes,
 l'arbre des évolutions et les marques d'allié et d'ennemi (écart compté dans G-01). Gravées, elles
