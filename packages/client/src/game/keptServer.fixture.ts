@@ -100,6 +100,26 @@ function movesGame(previous: Player, to: Player): boolean {
   return true;
 }
 
+const session = (pair: { readonly access: string; readonly refresh: string | null }) =>
+  [200, { access_token: pair.access, refresh_token: pair.refresh }] as const;
+
+function holdDesk() {
+  const holds: { readonly text: string; readonly until: Promise<void> }[] = [];
+  return {
+    heldBack: async (body: unknown): Promise<void> => {
+      await holds.find(({ text }) => JSON.stringify(body).includes(text))?.until;
+    },
+    hold: (text: string): (() => void) => {
+      let release = (): void => undefined;
+      const until = new Promise<void>((resolve) => {
+        release = resolve;
+      });
+      holds.push({ text, until });
+      return release;
+    },
+  };
+}
+
 export function keptServer() {
   const players = new Map<string, Player>();
   const flows = new Map<string, { readonly challenge: string; readonly player: string }>();
@@ -107,6 +127,7 @@ export function keptServer() {
   const cuts = new Map<string, number | "lost">();
   const settings = { saysKept: true, resume: null as number | null };
   const { tokens, accesses, reused, issue, rotate } = tokenDesk(players);
+  const { hold, heldBack } = holdDesk();
   let games = 1000;
 
   const add = (id: string, more: Partial<Player> = {}): Player => {
@@ -125,9 +146,6 @@ export function keptServer() {
     };
     return said(movesGame(previous, to));
   };
-
-  const session = (pair: { readonly access: string; readonly refresh: string | null }) =>
-    [200, { access_token: pair.access, refresh_token: pair.refresh }] as const;
 
   const auth = async (path: string, body: Record<string, unknown>): Promise<Answer> => {
     if (path === "/auth/v1/signup") return session(issue(add(`neuf-${String(players.size)}`).id));
@@ -175,12 +193,13 @@ export function keptServer() {
     const cut = [...cuts].find(([part]) => path.includes(part))?.[1];
     if (typeof cut === "number") return new Response("{}", { status: cut });
     const [status, payload] = await answer(path, body, token);
+    await heldBack(body);
     if (cut === "lost") throw new TypeError("réponse perdue");
     return new Response(JSON.stringify(payload), { status });
   }) as typeof fetch;
 
   return {
-    ...{ players, tokens, calls, reused, cuts, settings, add, issue, fetchLike },
+    ...{ players, tokens, accesses, calls, reused, cuts, settings, add, issue, hold, fetchLike },
     sentTo: (part: string) => calls.filter((call) => call.path.includes(part)),
     playerIn: (storage: FakeShelf, key: string) => {
       const kept = loadSession(storage, key);
@@ -198,6 +217,7 @@ export function openPage(
     readonly address?: PageAddress;
     readonly locks?: SessionLocks;
     readonly now?: number;
+    readonly onOtherPlayer?: () => void;
   } = {},
 ): Api {
   return createApi({
@@ -209,6 +229,7 @@ export function openPage(
     watch: (listener) => storage.watchers.add(listener),
     ...(more.address === undefined ? {} : { address: more.address }),
     ...(more.locks === undefined ? {} : { locks: more.locks }),
+    ...(more.onOtherPlayer === undefined ? {} : { onOtherPlayer: more.onOtherPlayer }),
   });
 }
 

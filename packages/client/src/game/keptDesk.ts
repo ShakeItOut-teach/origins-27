@@ -1,9 +1,21 @@
 import { createContext } from "react";
-import type { KeptGames } from "./keptGames";
+import { forgetArrival } from "./arrival";
+import type { KeptGame, KeptGames } from "./keptGames";
+import { saveReportsSeen } from "./reports-seen";
+import { SAVE_KEY } from "./store";
 
 export interface KeptDesk {
   readonly games: KeptGames;
-  readonly onOpened: () => void;
+  readonly onOpened: (game: KeptGame) => void;
 }
 
 export const Kept = createContext<KeptDesk | null>(null);
+
+export function comeBackTo(
+  storage: Pick<Storage, "getItem" | "setItem" | "removeItem">,
+  { since }: Pick<KeptGame, "since">,
+): void {
+  storage.removeItem(SAVE_KEY);
+  forgetArrival(storage);
+  saveReportsSeen(storage, since);
+}

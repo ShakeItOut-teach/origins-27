@@ -18,8 +18,8 @@ import { Friends } from "./game/friendDesk";
 import { createPlayedLink } from "./game/playedLink";
 import { Raiding } from "./game/raiding";
 import { countGesturesOn, noteGesture } from "./game/gestures";
-import { Kept } from "./game/keptDesk";
-import { changesPlayer } from "./game/keptGames";
+import type { KeptDesk } from "./game/keptDesk";
+import { Kept, comeBackTo } from "./game/keptDesk";
 import { dropOrphanGame } from "./game/orphanGame";
 import { isNotifyOpen, openedFromNotification } from "./game/notify";
 import { followVisibility } from "./game/pageVisibility";
@@ -27,7 +27,6 @@ import { keepPinchSettingOn, viewportContent } from "./game/pinch";
 import { keepSoundSettingsOn } from "./game/soundSettings";
 import { TRIAL_SAVE_KEY, readSpeed, resetTrial, trialClock } from "./game/speed";
 import { NameReports } from "./game/reportDesk";
-import { SESSION_KEY } from "./game/session";
 import { SAVE_KEY, createStore } from "./game/store";
 import { forgetArrival } from "./game/arrival";
 import { friendAddress, keepFriend } from "./game/friendLink";
@@ -192,6 +191,9 @@ const api =
         now: () => Date.now(),
         ...(linkReturn ? { address } : {}),
         ...tabLinks(),
+        onOtherPlayer: () => {
+          if (!document.hidden) window.location.reload();
+        },
         played,
         visitInfo: () => ({
           lang: initialLang(window.localStorage, navigator.languages),
@@ -267,12 +269,16 @@ const restart = (): void => {
   forgetArrival(window.localStorage);
   window.location.reload();
 };
-const keptDesk = api === null ? null : { games: api.kept, onOpened: restart };
-if (api !== null) {
-  window.addEventListener("storage", ({ key, oldValue, newValue }) => {
-    if (key === SESSION_KEY && changesPlayer(oldValue, newValue)) window.location.reload();
-  });
-}
+const keptDesk: KeptDesk | null =
+  api === null
+    ? null
+    : {
+        games: api.kept,
+        onOpened: (game) => {
+          comeBackTo(window.localStorage, game);
+          window.location.reload();
+        },
+      };
 const reportDesk = api === null ? null : { ask: api.community.playerName, store };
 
 function Root() {

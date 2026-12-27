@@ -6,6 +6,7 @@
 import type { ArrivalPace, ArrivalStep, Gesture } from "@o27/data";
 import type { PlayerState } from "@o27/core";
 import { LAST_BIRTH_KEY } from "./birthMemory";
+import { MAP_MEMORY_KEY } from "./mapMemory";
 import { isRecord } from "./read";
 import { readJson, writeJson } from "./shelf";
 import type { Shelf } from "./shelf";
@@ -90,6 +91,7 @@ export function forgetArrival(storage: Pick<Storage, "removeItem">): void {
     storage.removeItem(TABS_MET_V1_KEY);
     storage.removeItem(LAST_BIRTH_KEY);
     storage.removeItem(TABS_TOLD_KEY);
+    storage.removeItem(MAP_MEMORY_KEY);
   } catch {
     // Un stockage bloqué : rien à oublier.
   }

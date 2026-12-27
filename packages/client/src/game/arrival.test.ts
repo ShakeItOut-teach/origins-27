@@ -14,6 +14,7 @@ import {
   stepGesture,
 } from "./arrival";
 import { LAST_BIRTH_KEY } from "./birthMemory";
+import { MAP_MEMORY_KEY } from "./mapMemory";
 import { TABS_MET_KEY, TABS_MET_V1_KEY, TABS_TOLD_KEY } from "./tabsMet";
 import { depthText, descentStops } from "./arrivalScreen";
 
@@ -111,13 +112,14 @@ describe("chaque pas de l'arrivée se mesure (C-17)", () => {
     expect(ARRIVAL_STEPS_KEY).toBe("o27.arrivee.v1");
   });
 
-  it("la partie change : l'appareil oublie l'arrivée, les onglets vus et la dernière naissance, rien d'autre", () => {
+  it("la partie change : l'appareil oublie l'arrivée, les onglets vus, la dernière naissance et la carte, rien d'autre", () => {
     const data = new Map([
       [ARRIVAL_STEPS_KEY, "{}"],
       [TABS_MET_KEY, "[]"],
       [TABS_MET_V1_KEY, "[]"],
       [LAST_BIRTH_KEY, '"toxic"'],
       [TABS_TOLD_KEY, "[]"],
+      [MAP_MEMORY_KEY, "{}"],
       ["o27.partie-locale.v1", "x"],
     ]);
     forgetArrival({ removeItem: (key) => data.delete(key) });

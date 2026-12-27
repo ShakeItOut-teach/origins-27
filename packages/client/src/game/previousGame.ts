@@ -8,6 +8,7 @@ import {
   readSession,
   withLock,
 } from "./session";
+import { writeText } from "./shelf";
 import type { Post, Session, SessionLocks, SessionStorage } from "./session";
 
 interface Transfer {
@@ -28,9 +29,9 @@ async function isLeftBehind(reply: Response): Promise<boolean> {
 async function bring({ storage, post, call, keep }: Transfer): Promise<void> {
   const previous = loadSession(storage, PREVIOUS_KEY);
   if (previous === null) return;
-  const replace = (known: Session, next: string): void => {
+  const replace = (known: Session, next: string): boolean => {
     const waiting = loadSession(storage, PREVIOUS_KEY);
-    if (waiting?.refresh === known.refresh) storage.setItem(PREVIOUS_KEY, next);
+    return waiting?.refresh !== known.refresh || writeText(storage, PREVIOUS_KEY, next);
   };
   const renewed = await post(REFRESH_PATH, { refresh_token: previous.refresh }, null);
   if (renewed.status === 400 || renewed.status === 401) {
@@ -39,10 +40,10 @@ async function bring({ storage, post, call, keep }: Transfer): Promise<void> {
   }
   const fresh = renewed.ok ? readSession(await renewed.json()) : null;
   if (fresh === null) throw new Error("ancienne session indisponible");
-  replace(previous, JSON.stringify(fresh));
+  const held = replace(previous, JSON.stringify(fresh)) ? fresh : previous;
   const leftBehind = await isLeftBehind(await call("reprendre", { ancien: fresh.access }));
   if (leftBehind && !keep(fresh)) return;
-  replace(fresh, "");
+  replace(held, "");
 }
 
 export async function bringPreviousGame(transfer: Transfer): Promise<void> {
