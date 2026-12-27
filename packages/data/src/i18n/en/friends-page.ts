@@ -56,7 +56,7 @@ export const enFriendsPage = {
   "friends.ask.theyAreFull": "{name} has no room for a friend right now.",
   "friends.ask.tooYoung": "A species still young: ask them after their {n} harvests on the map.",
   "friends.ask.limit": "At most {n} requests in {days} days. Try again in a few days.",
-  "friends.ask.nobody": "This player is no longer in your ocean.",
+  "friends.ask.nobody": "{name} is no longer in your ocean.",
   "friends.ask.none": "This request no longer exists.",
   "friends.requests": "Requests",
   "friends.requests.all": "All requests",

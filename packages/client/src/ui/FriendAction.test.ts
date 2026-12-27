@@ -213,7 +213,7 @@ describe("demander (ADR 0226)", () => {
     t.then({ word: { asked: "nobody" } });
     await t.answered();
     expect(t.buttons()).toEqual([]);
-    expect(t.text()).toBe("Ce joueur n’est plus dans votre océan.");
+    expect(t.text()).toBe("Ragophe n’est plus dans votre océan.");
   });
 
   it.each([

@@ -56,7 +56,7 @@ export const frFriendsPage = {
   "friends.ask.tooYoung":
     "Une espèce encore jeune\u00A0: demandez-lui après ses {n} récoltes sur la carte.",
   "friends.ask.limit": "Au plus {n} demandes en {days} jours. Réessayez dans quelques jours.",
-  "friends.ask.nobody": "Ce joueur n’est plus dans votre océan.",
+  "friends.ask.nobody": "{name} n’est plus dans votre océan.",
   "friends.ask.none": "Cette demande n’existe plus.",
   "friends.requests": "Demandes",
   "friends.requests.all": "Toutes les demandes",
