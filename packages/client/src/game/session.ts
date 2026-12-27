@@ -36,7 +36,7 @@ export function readSession(value: unknown): Session | null {
 }
 
 /** La session rangée sous cette clé, ou `null` si elle est absente ou illisible. */
-export function loadSession(storage: SessionStorage, key: string): Session | null {
+export function loadSession(storage: Pick<Storage, "getItem">, key: string): Session | null {
   try {
     return readSession(JSON.parse(storage.getItem(key) ?? "null"));
   } catch {
@@ -132,6 +132,7 @@ export interface KeeperDeps {
 
 /** Le verrou des onglets autour de la session : un seul onglet à la fois la renouvelle ou la change. */
 export const SESSION_LOCK = "o27.session";
+export const PREVIOUS_LOCK = "o27.session.precedente";
 /** Le chemin qui renouvelle une session avec son jeton de renouvellement. */
 export const REFRESH_PATH = "/auth/v1/token?grant_type=refresh_token";
 
@@ -255,8 +256,12 @@ function usable(tab: Tab): Session | null {
   return stored;
 }
 
-function withLock<T>(locks: SessionLocks | undefined, run: () => Promise<T>): Promise<T> {
-  return locks === undefined ? run() : locks.request(SESSION_LOCK, run);
+export function withLock<T>(
+  locks: SessionLocks | undefined,
+  run: () => Promise<T>,
+  name = SESSION_LOCK,
+): Promise<T> {
+  return locks === undefined ? run() : locks.request(name, run);
 }
 
 function statusOf(tab: Tab, forget: () => void): SessionStatus {
@@ -298,7 +303,6 @@ export function createSessionKeeper(deps: KeeperDeps): SessionKeeper {
   const forget = (): void => {
     tab.session = null;
     deps.storage.setItem(SESSION_KEY, "");
-    deps.storage.setItem(PREVIOUS_KEY, "");
     // Une demande de lien en cours ne concerne plus personne (règle C-09).
     deps.storage.setItem(LINK_KEY, "");
   };

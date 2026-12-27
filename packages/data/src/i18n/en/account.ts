@@ -13,7 +13,7 @@ export const enAccount = {
   "account.sent": "Sent. Open the link on this device, in this browser.",
   "account.linked": "Game linked to",
   "account.note":
-    "Open the link on this device, in this browser. If this email already has a game, the link will open it here instead of this one.",
+    "Open the link on this device, in this browser. If this email already has a game, the link will open it here instead of this one, which stays kept on this device.",
   "account.invalid": "This address does not look right.",
   "account.tooMany": "Too many requests. Try again in a few minutes.",
   "account.unlinked":

@@ -17,6 +17,18 @@ export const frLink = {
   "link.retry": "Réessayer",
   "link.again":
     "Votre partie n’a pas bougé : redemandez le lien ici, depuis « Ma partie », onglet Réglages.",
+  "link.kept.title": "Votre partie d’avant est gardée",
+  "link.kept.text":
+    "Ce courriel avait déjà une partie\u00a0: c’est elle qui s’ouvre. Celle que vous jouiez ici n’est pas effacée.",
+  "link.kept.where":
+    "Elle vous attend sur cet appareil, dans ce navigateur\u00a0: «\u00a0Ma partie\u00a0», onglet Réglages.",
+  "link.kept.back": "Rouvrir ma partie d’avant",
+  "link.kept.menu": "Une autre partie gardée ici",
+  "link.kept.since": "Gardée depuis le {date}. En l’ouvrant, vous gardez celle-ci à sa place.",
+  "link.kept.open": "Ouvrir cette partie",
+  "link.kept.opening": "Ouverture…",
+  "link.kept.gone": "Votre autre partie ne s’ouvre plus",
+  "link.kept.stays": "Celle que vous jouez maintenant ne change pas.",
 } as const;
 
 export type LinkTextKey = keyof typeof frLink;
@@ -34,4 +46,15 @@ export const enLink = {
   "link.retry": "Try again",
   "link.again":
     "Your game has not moved: ask for the link again here, from “My game”, Settings tab.",
+  "link.kept.title": "Your previous game is kept",
+  "link.kept.text":
+    "This email already had a game: that one opens. The game you were playing here is not erased.",
+  "link.kept.where": "It waits on this device, in this browser: “My game”, Settings tab.",
+  "link.kept.back": "Open my previous game again",
+  "link.kept.menu": "Another game kept here",
+  "link.kept.since": "Kept since {date}. Opening it keeps this one in its place.",
+  "link.kept.open": "Open this game",
+  "link.kept.opening": "Opening…",
+  "link.kept.gone": "Your other game no longer opens",
+  "link.kept.stays": "The game you are playing now does not change.",
 } as const satisfies Record<LinkTextKey, string>;

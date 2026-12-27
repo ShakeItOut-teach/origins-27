@@ -12,6 +12,7 @@ import type { Installer } from "../game/visit";
 import { CountDot } from "./CountDot";
 import { GoMark } from "./GoMark";
 import { InstallEntry } from "./InstallEntry";
+import { KeptGameEntries } from "./KeptGameEntries";
 import { NotifyEntry } from "./NotifyPanel";
 import { SettingsEntries } from "./SettingsEntries";
 import { ZoomEntry } from "./ZoomPanel";
@@ -58,6 +59,7 @@ export function SettingsMenu(props: Props) {
       <ZoomEntry lang={lang} onOpen={onPanel} />
       <NotifyEntry lang={lang} tier={tier} community={community} onOpen={onPanel} />
       {community !== null && entry("feedback", "menu.feedback")}
+      <KeptGameEntries lang={lang} />
       <InstallEntry installer={installer} lang={lang} />
       {entry("legal", "menu.legal")}
       {guard.stats !== null && entry("stats", "menu.stats")}

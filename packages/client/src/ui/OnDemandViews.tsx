@@ -20,6 +20,7 @@ import type { HeroPurse as HeroPurseNow } from "./HeroPurse";
 import type { HeroPurseSheets as HeroPurseSheetsNow } from "./HeroPurseSheets";
 import type { HeroesView as HeroesViewNow } from "./HeroesView";
 import type { JournalSheet as JournalSheetNow } from "./JournalSheet";
+import type { KeptGameSheet as KeptGameNow } from "./KeptGameSheet";
 import type { KnowFacts as KnowFactsNow } from "./KnowFacts";
 import type { LexiconSheet as LexiconNow } from "./LexiconSheet";
 import type { LinkArrivalSheet as LinkArrivalNow } from "./LinkArrivalSheet";
@@ -81,6 +82,7 @@ const journalSheet = createPart(() =>
 const lexiconSheet = createPart(() =>
   import("./LexiconSheet").then((module) => module.LexiconSheet),
 );
+const keptGame = createPart(() => import("./KeptGameSheet").then((module) => module.KeptGameSheet));
 const knowFacts = createPart(() => import("./KnowFacts").then((module) => module.KnowFacts));
 const linkArrival = createPart(() =>
   import("./LinkArrivalSheet").then((module) => module.LinkArrivalSheet),
@@ -171,6 +173,10 @@ export function AddressMoveSheet(props: ComponentProps<typeof AddressMoveNow>) {
  */
 export function LinkArrivalSheet(props: ComponentProps<typeof LinkArrivalNow>) {
   return <OnDemand part={linkArrival} props={props} sheet />;
+}
+
+export function KeptGameSheet(props: ComponentProps<typeof KeptGameNow>) {
+  return <OnDemand part={keptGame} props={props} sheet onDismiss={props.onClose} />;
 }
 
 /** La goutte et l'océan : ils n'existent qu'à partir de leur palier. */

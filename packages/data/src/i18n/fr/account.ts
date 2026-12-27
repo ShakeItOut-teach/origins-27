@@ -11,7 +11,7 @@ export const frAccount = {
   "account.sent": "C’est envoyé. Ouvrez le lien sur cet appareil, dans ce navigateur.",
   "account.linked": "Partie liée à",
   "account.note":
-    "Ouvrez le lien sur cet appareil, dans ce navigateur. Si ce courriel a déjà une partie, le lien l’ouvrira ici à la place de celle-ci.",
+    "Ouvrez le lien sur cet appareil, dans ce navigateur. Si ce courriel a déjà une partie, le lien l’ouvrira ici à la place de celle-ci, qui restera gardée sur cet appareil.",
   "account.invalid": "Cette adresse ne semble pas correcte.",
   "account.tooMany": "Trop de demandes. Réessayez dans quelques minutes.",
   "account.unlinked":

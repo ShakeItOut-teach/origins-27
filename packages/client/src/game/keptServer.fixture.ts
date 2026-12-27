@@ -1,0 +1,239 @@
+import { createPlayer, summarizeAbsence } from "@o27/core";
+import { createApi } from "./api";
+import type { Api, PageAddress } from "./api";
+import { challengeOf } from "./link";
+import { PREVIOUS_KEY, SESSION_KEY, isRecord, loadSession } from "./session";
+import type { SessionLocks } from "./session";
+
+export const START = 1_000_000;
+const TOKEN_PATH = "/auth/v1/token?grant_type=";
+
+export interface Player {
+  readonly id: string;
+  email: string | null;
+  harvests: number;
+  game: number | null;
+}
+
+type Answer = readonly [number, unknown];
+
+interface Token {
+  readonly player: string;
+  state: "live" | "parent" | "dead";
+  readonly child: string | null;
+}
+
+const base64url = (text: string): string =>
+  btoa(text).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+
+const jwt = (player: string, n: number): string =>
+  `${base64url('{"alg":"HS256"}')}.${base64url(JSON.stringify({ sub: player, n }))}.signature`;
+
+export function shelf(initial: Record<string, string> = {}) {
+  const items = new Map(Object.entries(initial));
+  const watchers = new Set<(key: string) => void>();
+  return {
+    items,
+    refuses: new Set<string>(),
+    watchers,
+    getItem: (key: string) => items.get(key) ?? null,
+    setItem(key: string, value: string) {
+      if (this.refuses.has(key)) throw new Error("stockage plein");
+      items.set(key, value);
+      for (const watcher of watchers) watcher(key);
+    },
+  };
+}
+
+export type FakeShelf = ReturnType<typeof shelf>;
+
+export function tabLocks(): SessionLocks {
+  const tails = new Map<string, Promise<unknown>>();
+  return {
+    request(name, run) {
+      const next = (tails.get(name) ?? Promise.resolve()).then(run, run);
+      tails.set(
+        name,
+        next.catch(() => undefined),
+      );
+      return next;
+    },
+  };
+}
+
+function tokenDesk(players: ReadonlyMap<string, Player>) {
+  const tokens = new Map<string, Token>();
+  const accesses = new Map<string, string>();
+  const reused: string[] = [];
+  let count = 0;
+
+  const issue = (player: string, parent: string | null = null) => {
+    count += 1;
+    const pair = { access: jwt(player, count), refresh: `R${String(count)}` };
+    if (parent !== null) tokens.set(parent, { player, state: "parent", child: pair.refresh });
+    tokens.set(pair.refresh, { player, state: "live", child: null });
+    accesses.set(pair.access, player);
+    return pair;
+  };
+
+  const rotate = (refresh: string) => {
+    const token = tokens.get(refresh);
+    if (token === undefined || token.state === "dead" || !players.has(token.player)) return null;
+    if (token.state === "live") return issue(token.player, refresh);
+    reused.push(refresh);
+    const child = token.child === null ? undefined : tokens.get(token.child);
+    if (child?.state !== "live") return null;
+    count += 1;
+    const access = jwt(token.player, count);
+    accesses.set(access, token.player);
+    return { access, refresh: token.child };
+  };
+
+  return { tokens, accesses, reused, issue, rotate };
+}
+
+function movesGame(previous: Player, to: Player): boolean {
+  if (previous.id === to.id || previous.email !== null || to.email === null) return false;
+  if (previous.game === null || to.harvests > 0) return false;
+  Object.assign(to, { game: previous.game, harvests: previous.harvests });
+  Object.assign(previous, { game: null, harvests: 0 });
+  return true;
+}
+
+export function keptServer() {
+  const players = new Map<string, Player>();
+  const flows = new Map<string, { readonly challenge: string; readonly player: string }>();
+  const calls: { readonly path: string; readonly body: unknown; readonly player: string }[] = [];
+  const cuts = new Map<string, number | "lost">();
+  const settings = { saysKept: true, resume: null as number | null };
+  const { tokens, accesses, reused, issue, rotate } = tokenDesk(players);
+  let games = 1000;
+
+  const add = (id: string, more: Partial<Player> = {}): Player => {
+    const player = { id, email: null, harvests: 0, game: null, ...more };
+    players.set(id, player);
+    return player;
+  };
+
+  const resume = (from: string | undefined, to: Player): Answer => {
+    const previous = from === undefined ? undefined : players.get(from);
+    if (settings.resume !== null) return [settings.resume, { error: "ancien" }];
+    if (previous === undefined) return [400, { error: "ancien" }];
+    const said = (moved: boolean): Answer => {
+      const kept = !moved && previous.id !== to.id && previous.harvests > 0;
+      return [200, settings.saysKept ? { moved, kept } : { moved }];
+    };
+    return said(movesGame(previous, to));
+  };
+
+  const session = (pair: { readonly access: string; readonly refresh: string | null }) =>
+    [200, { access_token: pair.access, refresh_token: pair.refresh }] as const;
+
+  const auth = async (path: string, body: Record<string, unknown>): Promise<Answer> => {
+    if (path === "/auth/v1/signup") return session(issue(add(`neuf-${String(players.size)}`).id));
+    if (path === `${TOKEN_PATH}pkce`) {
+      const flow = flows.get(String(body.auth_code));
+      if ((await challengeOf(String(body.code_verifier))) !== flow?.challenge) return [400, {}];
+      flows.delete(String(body.auth_code));
+      return session(issue(flow.player));
+    }
+    const pair = rotate(String(body.refresh_token));
+    return pair === null ? [400, { error_code: "refresh_token_not_found" }] : session(pair);
+  };
+
+  const mail = (path: string, body: Record<string, unknown>): Answer => {
+    const owner = [...players.values()].find((one) => one.email === body.email);
+    if (path.startsWith("/auth/v1/user") && owner !== undefined)
+      return [422, { error_code: "email_exists" }];
+    if (owner === undefined) return [422, { error_code: "otp_disabled" }];
+    flows.set("CODE", { challenge: String(body.code_challenge), player: owner.id });
+    return [200, {}];
+  };
+
+  const answer = async (
+    path: string,
+    body: Record<string, unknown>,
+    token: string | null,
+  ): Promise<Answer> => {
+    if (path === "/auth/v1/signup" || path.startsWith(TOKEN_PATH)) return auth(path, body);
+    if (path.startsWith("/auth/v1/")) return mail(path, body);
+    const player = players.get(accesses.get(token ?? "") ?? "");
+    if (player === undefined) return [401, {}];
+    if (path.endsWith("/reprendre")) return resume(accesses.get(String(body.ancien)), player);
+    player.game ??= games++;
+    const state = createPlayer(player.game, START, START);
+    return [200, { state, absence: summarizeAbsence(state, state) }];
+  };
+
+  const fetchLike = (async (input: RequestInfo | URL, init?: RequestInit) => {
+    const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+    const path = url.replace("https://serveur.test", "");
+    const token = new Headers(init?.headers).get("Authorization")?.replace("Bearer ", "") ?? null;
+    const raw: unknown = typeof init?.body === "string" ? JSON.parse(init.body) : {};
+    const body = isRecord(raw) ? raw : {};
+    calls.push({ path, body, player: accesses.get(token ?? "") ?? "" });
+    const cut = [...cuts].find(([part]) => path.includes(part))?.[1];
+    if (typeof cut === "number") return new Response("{}", { status: cut });
+    const [status, payload] = await answer(path, body, token);
+    if (cut === "lost") throw new TypeError("réponse perdue");
+    return new Response(JSON.stringify(payload), { status });
+  }) as typeof fetch;
+
+  return {
+    ...{ players, tokens, calls, reused, cuts, settings, add, issue, fetchLike },
+    sentTo: (part: string) => calls.filter((call) => call.path.includes(part)),
+    playerIn: (storage: FakeShelf, key: string) => {
+      const kept = loadSession(storage, key);
+      return kept === null ? null : (accesses.get(kept.access) ?? null);
+    },
+  };
+}
+
+export type KeptServer = ReturnType<typeof keptServer>;
+
+export function openPage(
+  server: KeptServer,
+  storage: FakeShelf,
+  more: {
+    readonly address?: PageAddress;
+    readonly locks?: SessionLocks;
+    readonly now?: number;
+  } = {},
+): Api {
+  return createApi({
+    url: "https://serveur.test",
+    key: "k",
+    fetch: server.fetchLike,
+    storage,
+    now: () => more.now ?? START,
+    watch: (listener) => storage.watchers.add(listener),
+    ...(more.address === undefined ? {} : { address: more.address }),
+    ...(more.locks === undefined ? {} : { locks: more.locks }),
+  });
+}
+
+export function twoGames(harvests: { readonly a?: number; readonly b?: number } = {}) {
+  const server = keptServer();
+  server.add("A", { game: 11, harvests: harvests.a ?? 40 });
+  server.add("B", { game: 22, harvests: harvests.b ?? 7, email: "ada@exemple.test" });
+  const storage = shelf({ [SESSION_KEY]: JSON.stringify(server.issue("A")) });
+  return { server, storage };
+}
+
+export async function askLink(server: KeptServer, storage: FakeShelf): Promise<void> {
+  const page = openPage(server, storage);
+  const sent = await page.account.linkEmail("ada@exemple.test", "https://jeu.test");
+  if (sent !== "sent") throw new Error(`lien non envoyé : ${sent}`);
+}
+
+export const BACK: { readonly address: PageAddress } = {
+  address: { search: "?code=CODE", hash: "" },
+};
+
+export const reachable = (server: KeptServer, storage: FakeShelf): readonly string[] => {
+  const live = [...server.tokens].filter(([, token]) => token.state === "live");
+  const text = [...storage.items.values()].join("\n");
+  return [...new Set(live.filter(([key]) => text.includes(`"${key}"`)).map(([, t]) => t.player))];
+};
+
+export { PREVIOUS_KEY, SESSION_KEY };
