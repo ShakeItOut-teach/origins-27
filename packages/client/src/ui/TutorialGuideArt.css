@@ -29,6 +29,10 @@
   background: var(--signature);
 }
 
+.page:has([data-tuto-ring]) {
+  overflow-x: clip;
+}
+
 .map-spot[data-tuto-ring] {
   --tuto-guide-turn: -110deg;
   --tuto-guide-top: -40px;
