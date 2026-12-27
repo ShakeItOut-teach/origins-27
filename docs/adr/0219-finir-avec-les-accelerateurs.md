@@ -41,7 +41,8 @@ Le même jour, sur la première forme proposée, qui aurait dépensé des heures
 ### L'ordre
 
 5. **`useBoost` reçoit un champ facultatif**, `through: { goal, what, level }`. Sans lui, l'ordre veut dire ce qu'il voulait dire : une heure au
-   plus. Un site resté ouvert continue donc d'accélérer (C-16), et le serveur ne lui prend plus que le temps utile.
+   plus. L'ordre parti d'un site resté ouvert est donc encore accepté, et ne prend que le temps utile ; à la réponse, en version 45,
+   ce site propose de recharger (C-16).
    - `goal: "finish"` finit le travail, ou refuse (`noBoost`) si la réserve ne suffit pas ;
    - `goal: "all"` dépense toute la réserve, jamais plus que le temps qui reste.
 6. **L'ordre nomme le travail visé**, l'organite ou l'évolution et le niveau qu'il atteint. Si ce travail est fini, parce que l'envoi a tardé ou
@@ -61,25 +62,30 @@ Le même jour, sur la première forme proposée, qui aurait dépensé des heures
    | Il reste une heure ou moins         | « Finir », seul                                  | « Finir le chantier », seul                           |
    | Moins d'une heure en réserve        | « Accélérer de 25 min », seul                    | « Accélérer le chantier · 25 min », seul              |
 
-   Le premier porte le nombre d'accélérateurs, comme avant. Le second ne s'éteint pas quand la réserve est courte : il dit ce qu'il fera.
+   Sur la fiche et la page d'une évolution, chaque bouton porte le signe de l'accélérateur (G-20), et le premier seul leur nombre. Le second ne s'éteint pas quand la réserve est courte : il dit ce qu'il fera.
 
 10. **Un second toucher trop rapide ne part pas.** Après « Finir », le chantier suivant de la file prend la place du premier sous le doigt.
-    Pendant 400 ms, le délai de `doubleSend.ts`, un nouveau toucher est ignoré.
-11. **Rien avant le palier 7**, où `useBoost` s'ouvre : les boutons n'existent que si une réserve existe, et le serveur refuse l'ordre avant.
+    Tant que 400 ms (le délai de `doubleSend.ts`) ne se sont pas écoulées sans toucher, un nouveau toucher est ignoré : chaque toucher ignoré
+    relance le délai.
+11. **Rien avant le palier 7**, où `useBoost` s'ouvre : une réserve existe dès les coffres d'arrivée, mais `boostChoices` lit la table de
+    déblocage et ne propose rien avant ce palier, ni bouton, ni ligne dans la légende. Le serveur refuse aussi l'ordre avant.
 
 ### La mesure (C-17)
 
 12. Trois compteurs par palier, sans nom de joueur, dans la table des gestes (ADR 0062), écrits par le serveur à chaque ordre accepté :
-    `boostHour`, `boostFinish` et `boostAll`. On lira si « Finir » remplace les touchers répétés, et combien de joueurs manquent d'accélérateurs.
+    `boostHour`, `boostFinish` et `boostAll`. Ils comptent des ordres, pas des joueurs : une heure à la fois, un travail fini d'un coup (même à moins
+    d'une heure de sa fin), ou toute la réserve donnée sans finir. On lira la part de chacun, par palier.
 
 ## Choix de Claude, à confirmer
 
 - L'arrondi au-dessus : 14 h 05 s'affichent « 15 ».
 - Le même bouton sur la page d'une évolution que sur la fiche d'un organite. Il était seul sur toute la largeur, avec le dessin du chronomètre.
-- Quand la réserve ne suffit pas, le second bouton écrit le temps exact qu'il dépensera (« Accélérer de 14 h 05 »). C'est le seul endroit où ce
-  temps se lit ; l'arrondir annoncerait plus que ce que le bouton fait.
+- Quand la réserve ne suffit pas, le second bouton écrit le temps qu'il dépensera, à la minute, arrondie au-dessus, comme le temps restant
+  (« Accélérer de 14 h 05 », à côté d'une réserve qui dit « 15 »). C'est le seul endroit où ce temps se lit.
 - Le temps ne s'écrit pas à côté de « Finir » sur la fiche ni sur la page d'une évolution : il y est déjà, juste au-dessus. Le stock ne le montre
   nulle part, il l'écrit donc dans son bouton.
+- Les robots accélèrent toujours une heure à la fois, comme avant. S'ils touchaient « Finir », le grand pilleur du monde 33 sortirait des eaux au jour 26,
+  pour 25 au plus ; en moyenne, sur 41 mondes, il finirait 0,09 jour plus tard.
 
 ## Le grand pilleur jugé sur plusieurs parties d'essai
 
@@ -113,8 +119,8 @@ La fin de sa phrase répond à une autre question, sans rapport avec celle-ci.
   la médiane.
 - `human.test.ts` garde, dans le monde 27, tout le reste sur le grand pilleur : son rang au moins égal à celui de qui ne pille jamais, sa sortie au jour 23 au
   plus tôt et parmi les dix premiers, et le récolteur qui finit après lui. Les contrôles du présent et des autres rythmes ne bougent pas.
-- **Ce que l'on perd** : le monde 27 n'est plus surveillé sur ces trois points, et `pnpm check` ne les joue plus. La CI les joue à chaque envoi
-  (`pnpm test:mondes`), et rien ne part en ligne sans elle.
+- **Ce que l'on perd** : le monde 27 n'est plus surveillé sur ces trois points, et `pnpm check` ne les joue plus. La CI les joue à chaque PR et à chaque
+  push sur `main` (`pnpm test:mondes`, à lancer à la main avant), et rien ne part en ligne sans elle.
 
 **Contre-épreuve**, sur une copie des mesures falsifiée hors du dépôt : le contrôle échoue quand la médiane du rang 20 passe à 25, à 20 ou à jamais, quand
 celle de la sortie passe à 26 ou à jamais, et quand celle de la puissance tombe à 116 %. Un seul monde hors borne ne le fait pas échouer.

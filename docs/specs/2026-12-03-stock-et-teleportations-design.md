@@ -233,7 +233,8 @@ table côté moteur, serveur et écran (`B-23`, `F-03`).
   sans évolution en cours, le bouton est éteint et dit à côté ce qui manque et où le trouver
   (_lancez-en un en touchant un organite de la cellule_, _lancez-en une dans Recherche_ ;
   règle F-03). Les boutons d'accélérateur du chantier et de l'évolution restent aussi où ils
-  étaient. Depuis l'ADR 0219, « Finir » s'y ajoute partout quand il reste plus d'une heure.
+  étaient. Depuis l'ADR 0219, un second bouton finit le travail ou, si la réserve est trop
+  courte, la dépense toute ; quand un seul geste suffit, il n'y a qu'un bouton (tableau de l'ADR, point 9).
 - Les objets qui viendront plus tard prendront une rangée de plus, sans changer la fiche.
 
 ## 5. Le point rouge et l'effet
