@@ -47,6 +47,8 @@ const HARMLESS = forms([
 ]);
 
 const GAPS = /[\s’'-]+/u;
+const X_EDGES = /^x+|x+$/giu;
+const SEA_OF_WORDS = /mer de/u;
 const PART_GAP = /(\p{Ll})(?=(?!I)\p{Lu}\p{Ll}{2})/gu;
 
 function readings(text: string): readonly string[] {
@@ -54,8 +56,16 @@ function readings(text: string): readonly string[] {
   return [nameForm(text), twice, twice.replace(/(.)\1/gu, "$1")];
 }
 
+const trims = (text: string): readonly string[] => [
+  text,
+  text.replace(X_EDGES, ""),
+  bareWord(text),
+];
+
 const isOneOf = (list: ReadonlySet<string>, text: string): boolean =>
-  [text, bareWord(text)].flatMap(readings).some((form) => list.has(form));
+  trims(text)
+    .flatMap(readings)
+    .some((form) => list.has(form));
 
 function matches(
   list: ReadonlySet<string>,
@@ -71,8 +81,8 @@ const hidesInsult = (part: string): boolean =>
   matches(INSIDE, part, (form, word) => form.includes(word));
 
 function edgeInsult(whole: string): boolean {
-  const words = nameWords(bareWord(whole));
-  const list = words.some((word) => nameForm(word).endsWith("mer")) ? CUT : EDGE;
+  const words = nameWords(whole);
+  const list = SEA_OF_WORDS.test(words.map(nameForm).join(" ")) ? CUT : EDGE;
   return words.some(
     (_, at) =>
       matches(list, words.slice(at).join(""), (form, word) => form.startsWith(word)) ||
@@ -95,7 +105,7 @@ export function insulting(name: string): boolean {
   return (
     [...words, ...wholes, words.join("")].some((word) => isOneOf(ALONE, word)) ||
     parts.some(hidesInsult) ||
-    wholes.some(edgeInsult) ||
+    wholes.flatMap(trims).some(edgeInsult) ||
     cutInsult(words)
   );
 }

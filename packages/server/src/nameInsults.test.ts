@@ -61,6 +61,16 @@ describe("les insultes d'un nom", () => {
     "saleCoNne",
     "encultamere",
     "enculsale",
+    "3nCuleur",
+    "Nova 3nCuleur",
+    "LesaLop3",
+    "5aLaud27",
+    "cOuill327",
+    "xx5AlauDxx",
+    "xxput3xx",
+    "MeRdeMer",
+    "MeRdeDeMer",
+    "MeRdeMerNova",
   ])("%s est refusé", (name) => {
     expect(insulting(name)).toBe(true);
   });
@@ -127,6 +137,10 @@ describe("les insultes d'un nom", () => {
     "FilsDéputé",
     "GrosseConnexion",
     "LeSalopette",
+    "FauconArdent27",
+    "LeSalopette27",
+    "LaMerDesSages",
+    "MerDense",
   ])("%s est permis", (name) => {
     expect(insulting(name)).toBe(false);
   });
