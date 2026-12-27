@@ -1,12 +1,16 @@
 import { enLink, frLink } from "@o27/data";
 import type { LinkTextKey } from "@o27/data";
-import { pillButton, plainButton } from "../game/buttonKind";
+import { useEffect, useRef } from "react";
+import { pillButton } from "../game/buttonKind";
+import { noteGesture } from "../game/gestures";
 import type { KeptDesk } from "../game/keptDesk";
 import type { KeptGame } from "../game/keptGames";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { useReopening } from "../game/useReopening";
 import { Dialog } from "./Dialog";
+import { GlyphClose } from "./GlyphClose";
+import { KeptGameTrouble } from "./KeptGameTrouble";
 import "./LinkArrivalSheet.css";
 
 export function KeptGameSheet(props: {
@@ -18,8 +22,13 @@ export function KeptGameSheet(props: {
   const { desk, game, lang, onClose } = props;
   const t = (key: LinkTextKey): string => (lang === "fr" ? frLink : enLink)[key];
   const { view, open } = useReopening(desk);
+  const goOn = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    noteGesture("keptGameSeen");
+  }, []);
   const opening = view === "opening";
   const gone = view === "gone";
+  const close = translate(lang, "action.close");
   const leave = (): void => {
     if (gone) desk.games.drop(game);
     onClose();
@@ -29,7 +38,8 @@ export function KeptGameSheet(props: {
       veilClassName="veil veil-bottom link-arrival"
       className="sheet"
       testId="kept-game"
-      close={{ label: translate(lang, "action.close"), onClose: leave }}
+      close={{ label: close, onClose: leave }}
+      initialFocus={goOn}
     >
       {(titleId) => (
         <>
@@ -37,10 +47,11 @@ export function KeptGameSheet(props: {
             <div>
               <h2 id={titleId}>{t(gone ? "link.kept.gone" : "link.kept.title")}</h2>
             </div>
+            <GlyphClose label={close} onClose={leave} />
           </div>
           {gone ? (
             <p className="sheet-role" role="alert">
-              {t("link.kept.stays")}
+              {t("link.kept.lost")} {t("link.kept.stays")}
             </p>
           ) : (
             <>
@@ -49,16 +60,12 @@ export function KeptGameSheet(props: {
             </>
           )}
           <div className="account-form">
-            {view === "failed" && (
-              <p className="account-error" role="alert">
-                {t("link.failed.text")}
-              </p>
-            )}
+            <KeptGameTrouble view={view} t={t} />
             <button
+              ref={goOn}
               type="button"
               {...pillButton("main")}
               data-testid="kept-game-continue"
-              disabled={opening}
               onClick={leave}
             >
               {translate(lang, "action.continue")}
@@ -66,14 +73,14 @@ export function KeptGameSheet(props: {
             {!gone && (
               <button
                 type="button"
-                {...plainButton("link")}
+                {...pillButton("quiet")}
                 data-testid="kept-game-back"
                 disabled={opening}
                 onClick={() => {
                   open(game);
                 }}
               >
-                {t(opening ? "link.kept.opening" : "link.kept.back")}
+                {t(opening ? "link.kept.back.wait" : "link.kept.back")}
               </button>
             )}
           </div>

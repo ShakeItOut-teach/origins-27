@@ -18,16 +18,18 @@ import { heardFrom } from "./nameVeil";
 import { forgetFriend, invitedIn, keptFriend } from "./friendLink";
 import type { PlayedLink } from "./playedLink";
 import { gesturesSent, noteGesture, pendingGestures } from "./gestures";
+import type { LinkDeps } from "./link";
 import { isLinkReturn } from "./linkAddress";
 import type { LinkArrival, PageAddress } from "./linkAddress";
 import type { Community } from "./community";
-import { createKeptGames } from "./keptGames";
+import { KEPT_KEY, createKeptGames } from "./keptGames";
 import type { KeptGames } from "./keptGames";
 import { bringPreviousGame } from "./previousGame";
 import { createSessionKeeper, dropStaleLink, isRecord } from "./session";
-import type { Post, SessionLocks, SessionStatus, SessionStorage, StorageWatch } from "./session";
+import type { SessionLocks, SessionStatus, SessionStorage, StorageWatch } from "./session";
 import type { Remote } from "./store";
 import { readSanctionNotice, sendSanctionSeen } from "./sanction";
+import { writeJson } from "./shelf";
 import { refuseNewerState } from "./tooOld";
 
 export { bringsCode, isLinkReturn } from "./linkAddress";
@@ -47,6 +49,7 @@ export interface ApiDeps {
   readonly locks?: SessionLocks;
   /** Prévient quand un autre onglet change le stockage (une session neuve, par exemple). */
   readonly watch?: StorageWatch;
+  readonly onOtherPlayer?: () => void;
   /** L'heure de l'appareil : un secret de lien a une durée de vie. */
   readonly now: () => number;
   /** L'adresse de la page au chargement : elle revient peut-être d'un lien reçu par e-mail. */
@@ -74,18 +77,13 @@ type GameCall = (path: string, body: unknown) => Promise<Response>;
  * Le retour d'un lien, au chargement de la page ; une panne est dite, jamais avalée.
  * L'échange ne sert qu'au retour d'un lien : son code se charge à la demande (règle F-15).
  */
-function arrive(
-  deps: ApiDeps,
-  post: Post,
-  keep: KeptGames["keep"],
-  ownEmail: () => Promise<string | null>,
-) {
+function arrive(deps: ApiDeps, own: Pick<LinkDeps, "post" | "keep" | "take" | "ownEmail">) {
   const address = deps.address;
   if (address === undefined || !isLinkReturn(address)) {
     dropStaleLink(deps.storage, deps.now());
     return Promise.resolve<LinkArrival>("none");
   }
-  const link = { storage: deps.storage, post, now: deps.now, keep, ownEmail };
+  const link = { ...own, storage: deps.storage, now: deps.now, locks: deps.locks };
   return import("./link")
     .then(({ openLink }) => openLink(link, address))
     .catch((): LinkArrival => "failed");
@@ -182,10 +180,11 @@ export function createApi(deps: ApiDeps): Api {
   // Tant que le retour d'un lien n'est pas réglé, aucun appel ne part : la session va
   // peut-être changer.
   const keeper = createSessionKeeper({ ...deps, post });
-  const kept = createKeptGames({ ...deps, post });
-  const link = arrive(deps, post, kept.keep, async () =>
-    (await import("./accountLinks")).ownEmailOf(keeper, request),
-  );
+  const kept = createKeptGames({ ...deps, post, held: keeper.held });
+  const link = arrive(deps, {
+    ...{ post, keep: kept.keep, take: keeper.take },
+    ownEmail: async () => (await import("./accountLinks")).ownEmailOf(keeper, request),
+  });
   const renew = keeper.renew;
 
   /** Appelle la fonction du jeu ; si le jeton est périmé, le renouvelle et réessaie une fois. */
@@ -251,7 +250,10 @@ export function createApi(deps: ApiDeps): Api {
   );
 
   // Le compte n'existe plus : la prochaine visite en recevra un neuf.
-  const community = createCommunity(call, keeper.forget);
+  const community = createCommunity(call, () => {
+    writeJson(deps.storage, KEPT_KEY, kept.list());
+    keeper.forget();
+  });
 
   const sanctionSeen = (id: number): Promise<boolean> => sendSanctionSeen(call, id);
   const { status: session } = keeper;

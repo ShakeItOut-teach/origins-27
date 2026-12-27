@@ -635,7 +635,8 @@ describe("les sauvegardes figées se relisent toujours (B-20)", () => {
     expect(evolutionPercent(state, "attack")).toBe(evolutionBonus("venom", 2));
     expect(evolutionBonus("venom", 2)).toBeGreaterThan(0);
     // Et l'évolution que l'ancien tirage endormait s'exprime.
-    const result = applyOrder(state, { type: "research", evolution: "pursuit" }, state.now);
+    const open = { ...state, evolutions: { ...state.evolutions, plunder: 3 } };
+    const result = applyOrder(open, { type: "research", evolution: "pursuit" }, state.now);
     expect(result.ok).toBe(true);
   });
 

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { changesPlayer, KEPT_KEY } from "./keptGames";
+import { comeBackTo } from "./keptDesk";
+import { KEPT_KEY } from "./keptGames";
 import {
   BACK,
   PREVIOUS_KEY,
@@ -13,6 +14,10 @@ import {
   twoGames,
 } from "./keptServer.fixture";
 import type { FakeShelf, KeptServer } from "./keptServer.fixture";
+import { MAP_MEMORY_KEY } from "./mapMemory";
+import { freshReports, readReportsSeen, saveReportsSeen } from "./reports-seen";
+import { SessionLostError } from "./session";
+import { SAVE_KEY } from "./store";
 
 const both = (server: KeptServer, storage: FakeShelf) => [...reachable(server, storage)].sort();
 
@@ -26,6 +31,20 @@ async function setAside() {
   const t = await arrived();
   await t.page.fetchState();
   return t;
+}
+
+const HARVEST = { type: "harvest", taps: 1 } as const;
+
+const answersIn = () => new Promise((done) => setTimeout(done, 0));
+
+function waitingAndKept() {
+  const { server, storage } = twoGames();
+  server.add("C", { game: 33, harvests: 5, email: "eva@exemple.test" });
+  const kept = { session: server.issue("A"), since: START, told: true };
+  storage.setItem(KEPT_KEY, JSON.stringify([kept]));
+  storage.setItem(PREVIOUS_KEY, JSON.stringify(server.issue("B")));
+  storage.setItem(SESSION_KEY, JSON.stringify(server.issue("C")));
+  return { server, storage };
 }
 
 const only = <T>(list: readonly T[]): T => {
@@ -171,12 +190,108 @@ describe("réseau coupé, réponse perdue, deux onglets (ADR 0238)", () => {
 
   it("l'autre onglet se recharge si le joueur change, pas si sa session est renouvelée", () => {
     const { server } = twoGames();
-    const [a, renewed, b] = ["A", "A", "B"].map((id) => JSON.stringify(server.issue(id)));
-    expect(changesPlayer(a ?? "", b ?? "")).toBe(true);
-    expect(changesPlayer(a ?? "", renewed ?? "")).toBe(false);
-    expect(changesPlayer(a ?? "", "")).toBe(false);
-    expect(changesPlayer(null, b ?? "")).toBe(false);
-    expect(changesPlayer("{abîmé", '{"access":"x","refresh":"y"}')).toBe(false);
+    const changes = (before: string, ...after: readonly string[]): number => {
+      const storage = shelf({ [SESSION_KEY]: before });
+      let reloads = 0;
+      openPage(server, storage, { onOtherPlayer: () => (reloads += 1) });
+      for (const text of after) storage.setItem(SESSION_KEY, text);
+      return reloads;
+    };
+    const session = (id: string) => JSON.stringify(server.issue(id));
+    expect(changes(session("A"), session("B"))).toBe(1);
+    expect(changes(session("A"), session("A"))).toBe(0);
+    expect(changes(session("A"), "")).toBe(0);
+    expect(changes(session("A"), "", session("B"))).toBe(1);
+    expect(changes("", session("B"))).toBe(0);
+    expect(changes("{abîmé", '{"access":"x","refresh":"y"}')).toBe(0);
+  });
+
+  it("rouvrir une partie pendant un transfert n'oublie pas celle qui vient d'être rangée", async () => {
+    const { server, storage } = waitingAndKept();
+    const locks = tabLocks();
+    const page = openPage(server, storage, { locks });
+    const release = server.hold(only(page.kept.list()).session.refresh);
+    const reopened = page.kept.reopen(only(page.kept.list()));
+    await page.fetchState();
+    release();
+    expect(await reopened).toBe("opened");
+    expect(server.playerIn(storage, SESSION_KEY)).toBe("A");
+    expect(both(server, storage)).toEqual(["A", "B", "C"]);
+  });
+
+  it("une fois l'autre partie rouverte, rien ne part plus de cette page", async () => {
+    const { server, page } = await setAside();
+    expect(await page.kept.reopen(only(page.kept.list()))).toBe("opened");
+    const sent = server.calls.length;
+    await expect(page.sendOrder("o1", HARVEST)).rejects.toBeInstanceOf(SessionLostError);
+    await expect(page.fetchState()).rejects.toBeInstanceOf(SessionLostError);
+    expect(server.calls.slice(sent)).toEqual([]);
+    expect(page.session.lost()).toBe(false);
+  });
+
+  it("un ordre refusé en 401 pendant l'échange ne part pas dans l'autre partie", async () => {
+    const { server, storage } = await setAside();
+    const page = openPage(server, storage, { locks: tabLocks() });
+    const game = only(page.kept.list());
+    const release = server.hold(game.session.refresh);
+    const reopened = page.kept.reopen(game);
+    server.accesses.clear();
+    const order = page.sendOrder("o1", HARVEST);
+    await answersIn();
+    release();
+    expect(await reopened).toBe("opened");
+    await expect(order).rejects.toBeInstanceOf(SessionLostError);
+    expect(server.sentTo("ordre").map(({ player }) => player)).toEqual([""]);
+  });
+
+  it("un lien ouvert pendant qu'un autre onglet renouvelle : la partie du lien reste", async () => {
+    for (const locks of [tabLocks(), undefined]) {
+      const { server, storage } = twoGames();
+      await askLink(server, storage);
+      const links = locks === undefined ? {} : { locks };
+      const other = openPage(server, storage, links);
+      const release = server.hold('"refresh_token":"R1"');
+      server.accesses.clear();
+      const visit = other.fetchState().catch((error: unknown) => error);
+      await answersIn();
+      const page = openPage(server, storage, { ...BACK, ...links });
+      await answersIn();
+      release();
+      expect(await page.link).toBe("opened");
+      await visit;
+      expect(server.playerIn(storage, SESSION_KEY)).toBe("B");
+      await page.fetchState();
+      expect(both(server, storage)).toEqual(["A", "B"]);
+      if (locks !== undefined) expect(server.reused).toEqual([]);
+    }
+  });
+
+  it("renoncer pendant l'ouverture : la partie du moment reste, l'autre se rouvre plus tard", async () => {
+    const { server, storage, page } = await setAside();
+    const game = only(page.kept.list());
+    let isWanted = true;
+    const release = server.hold(game.session.refresh);
+    const reopened = page.kept.reopen(game, () => isWanted);
+    page.kept.seen();
+    isWanted = false;
+    release();
+    expect(await reopened).toBe("left");
+    expect(server.playerIn(storage, SESSION_KEY)).toBe("B");
+    expect(only(page.kept.list()).told).toBe(true);
+    expect(await page.kept.reopen(only(page.kept.list()))).toBe("opened");
+    expect(both(server, storage)).toEqual(["A", "B"]);
+    expect(server.reused).toEqual([]);
+  });
+
+  it("une session perdue ne se range pas parmi les parties gardées", async () => {
+    const { server, storage, page } = await setAside();
+    server.players.delete("B");
+    await expect(page.fetchState()).rejects.toBeInstanceOf(SessionLostError);
+    expect(page.session.lost()).toBe(true);
+    expect(await page.kept.reopen(only(page.kept.list()))).toBe("opened");
+    const back = openPage(server, storage);
+    expect((await back.fetchState()).state.seed).toBe(11);
+    expect(back.kept.list()).toEqual([]);
   });
 });
 
@@ -197,12 +312,121 @@ describe("ce que l'appareil garde (F-19)", () => {
       const { server, storage, page } = await setAside();
       const game = only(page.kept.list());
       storage.refuses.add(key);
-      expect(await page.kept.reopen(game)).toBe("failed");
+      expect(await page.kept.reopen(game)).toBe("full");
       expect(server.playerIn(storage, SESSION_KEY)).toBe("B");
       storage.refuses.clear();
       expect(await page.kept.reopen(only(page.kept.list()))).toBe("opened");
       expect(both(server, storage)).toEqual(["A", "B"]);
     }
+  });
+
+  it("un second lien sur un stockage plein ne remplace pas la partie en attente", async () => {
+    const { server, storage, page } = await arrived();
+    await page.link;
+    server.add("C", { game: 33, harvests: 5, email: "eva@exemple.test" });
+    await openPage(server, storage).account.recover("eva@exemple.test", "https://jeu.test");
+    storage.refuses.add(KEPT_KEY);
+    expect(await openPage(server, storage, BACK).link).toBe("failed");
+    expect(server.playerIn(storage, PREVIOUS_KEY)).toBe("A");
+    expect(server.playerIn(storage, SESSION_KEY)).toBe("B");
+  });
+
+  it("un appareil qui refuse la session du lien garde celle d'avant, et la page aussi", async () => {
+    const { server, storage } = twoGames();
+    await askLink(server, storage);
+    storage.refuses.add(SESSION_KEY);
+    const page = openPage(server, storage, BACK);
+    expect(await page.link).toBe("failed");
+    storage.refuses.clear();
+    expect((await page.fetchState()).state.seed).toBe(11);
+    expect(server.playerIn(storage, SESSION_KEY)).toBe("A");
+  });
+
+  it("un appareil qui refuse la session en attente ouvre quand même le jeu", async () => {
+    const { server, storage, page } = await arrived();
+    await page.link;
+    storage.refuses.add(PREVIOUS_KEY);
+    expect((await page.fetchState()).state.seed).toBe(22);
+    storage.refuses.clear();
+    await openPage(server, storage).fetchState();
+    expect(both(server, storage)).toEqual(["A", "B"]);
+    expect(storage.getItem(PREVIOUS_KEY)).toBe("");
+  });
+
+  it("une session renouvelée que l'appareil refuse, puis l'attente vidée : une seule demande", async () => {
+    const { server, storage, page } = await arrived();
+    await page.link;
+    const release = server.hold('"ancien"');
+    storage.refuses.add(PREVIOUS_KEY);
+    const visit = page.fetchState();
+    await answersIn();
+    storage.refuses.clear();
+    release();
+    await visit;
+    expect(storage.getItem(PREVIOUS_KEY)).toBe("");
+    await openPage(server, storage).fetchState();
+    expect(server.sentTo("reprendre")).toHaveLength(1);
+  });
+
+  it("une session que l'appareil avait refusée ne recouvre pas la partie rouverte", async () => {
+    const { server, storage, page } = await setAside();
+    storage.refuses.add(SESSION_KEY);
+    server.accesses.clear();
+    await page.fetchState();
+    storage.refuses.clear();
+    expect(await page.kept.reopen(only(page.kept.list()))).toBe("opened");
+    await expect(page.fetchState()).rejects.toBeInstanceOf(SessionLostError);
+    expect(server.playerIn(storage, SESSION_KEY)).toBe("A");
+    expect(both(server, storage)).toEqual(["A", "B"]);
+  });
+
+  it("une session refusée ici ne recouvre pas la partie rouverte dans un autre onglet", async () => {
+    const { server, storage, page } = await setAside();
+    storage.refuses.add(SESSION_KEY);
+    server.accesses.clear();
+    await page.fetchState();
+    storage.refuses.clear();
+    const other = openPage(server, storage);
+    expect(await other.kept.reopen(only(other.kept.list()))).toBe("opened");
+    await expect(page.fetchState()).rejects.toBeInstanceOf(SessionLostError);
+    expect(server.playerIn(storage, SESSION_KEY)).toBe("A");
+  });
+
+  it("la fenêtre se ferme même si l'appareil refuse de noter qu'elle est lue", async () => {
+    const { storage, page } = await setAside();
+    storage.refuses.add(KEPT_KEY);
+    page.kept.seen();
+    const closed = page.kept.list();
+    expect(only(closed).told).toBe(true);
+    expect(page.kept.list()).toBe(closed);
+    storage.refuses.clear();
+    page.kept.keep({ access: "autre", refresh: "R" });
+    expect(page.kept.list().map(({ told }) => told)).toEqual([false, false]);
+  });
+
+  it("une partie supprimée ne revient pas parmi les parties gardées", async () => {
+    const { server, storage, page } = await setAside();
+    const b = storage.getItem(SESSION_KEY) ?? "";
+    const { refresh } = JSON.parse(b) as { refresh: string };
+    const kept = JSON.parse(storage.getItem(KEPT_KEY) ?? "[]") as unknown[];
+    const again = { session: JSON.parse(b) as unknown, since: START, told: true };
+    storage.setItem(KEPT_KEY, JSON.stringify([again, ...kept]));
+    expect(await page.community.deleteAccount()).toBe(true);
+    expect(storage.getItem(KEPT_KEY)).not.toContain(refresh);
+    expect(openPage(server, storage).kept.list()).toHaveLength(1);
+    expect(both(server, storage)).toEqual(["A"]);
+  });
+
+  it("rouvrir une partie marque neufs les rapports arrivés depuis sa mise de côté", () => {
+    const HOUR = 3_600_000;
+    const { items, ...base } = shelf({ [SAVE_KEY]: "{}", [MAP_MEMORY_KEY]: '{"zone":1}' });
+    const storage = { ...base, removeItem: (key: string) => items.delete(key) };
+    saveReportsSeen(storage, 11 * HOUR);
+    comeBackTo(storage, { since: 9 * HOUR });
+    const attacks = [{ at: 8 * HOUR }, { at: 10 * HOUR }];
+    expect(freshReports(attacks, readReportsSeen(storage))).toBe(1);
+    expect(items.has(SAVE_KEY)).toBe(false);
+    expect(items.has(MAP_MEMORY_KEY)).toBe(false);
   });
 
   it("une valeur absente, abîmée ou d'une autre forme ne casse rien", () => {

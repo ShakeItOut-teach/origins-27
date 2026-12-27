@@ -35,6 +35,27 @@ export function readSession(value: unknown): Session | null {
   return typeof access === "string" && typeof refresh === "string" ? { access, refresh } : null;
 }
 
+function playerOf({ access }: Session): string | null {
+  try {
+    const part = (access.split(".")[1] ?? "").replace(/-/g, "+").replace(/_/g, "/");
+    const claims: unknown = JSON.parse(atob(part));
+    return isRecord(claims) && typeof claims.sub === "string" ? claims.sub : null;
+  } catch {
+    return null;
+  }
+}
+
+function isOtherPlayer(one: Session, other: Session): boolean {
+  const [player, known] = [playerOf(one), playerOf(other)];
+  return player !== null && known !== null && player !== known;
+}
+
+export function isSamePlayer(one: Session, other: Session): boolean {
+  return playerOf(one) === null || playerOf(other) === null
+    ? one.refresh === other.refresh
+    : !isOtherPlayer(one, other);
+}
+
 /** La session rangée sous cette clé, ou `null` si elle est absente ou illisible. */
 export function loadSession(storage: Pick<Storage, "getItem">, key: string): Session | null {
   try {
@@ -118,6 +139,8 @@ export interface SessionKeeper {
   readonly current: () => Session | null;
   /** Ouvre ou renouvelle la session ; deux demandes en même temps n'en font qu'une. */
   readonly renew: () => Promise<Session>;
+  readonly held: () => Session | null;
+  readonly take: (next: Session) => void;
   /** Le compte n'existe plus : l'appareil oublie sa session. */
   readonly forget: () => void;
   readonly status: SessionStatus;
@@ -128,6 +151,7 @@ export interface KeeperDeps {
   readonly post: Post;
   readonly locks?: SessionLocks | undefined;
   readonly watch?: StorageWatch | undefined;
+  readonly onOtherPlayer?: (() => void) | undefined;
 }
 
 /** Le verrou des onglets autour de la session : un seul onglet à la fois la renouvelle ou la change. */
@@ -171,8 +195,18 @@ function setLost(tab: Tab, refresh: string | null): void {
   tell(tab);
 }
 
+function otherPlayer({ deps, session }: Tab): Session | null {
+  const stored = loadSession(deps.storage, SESSION_KEY);
+  return stored !== null && session !== null && isOtherPlayer(stored, session) ? stored : null;
+}
+
 /** Relit la session sur l'appareil ; une session neuve rangée par un autre onglet lève la perte. */
 function reread(tab: Tab): Session | null {
+  const other = otherPlayer(tab);
+  if (other !== null) {
+    tab.deps.onOtherPlayer?.();
+    return other;
+  }
   // Une session que l'appareil n'a pas pu ranger ne doit pas être écrasée par l'ancienne :
   // on retente l'écriture, et tant qu'elle échoue, la mémoire fait foi.
   if (tab.unsaved && tab.session !== null && !write(tab, tab.session)) return tab.session;
@@ -181,6 +215,12 @@ function reread(tab: Tab): Session | null {
   tab.session = stored;
   setCrowded(tab, false);
   if (stored.refresh !== tab.lostRefresh) setLost(tab, null);
+  return stored;
+}
+
+function own(tab: Tab): Session | null {
+  const stored = reread(tab);
+  if (otherPlayer(tab) !== null) throw new SessionLostError();
   return stored;
 }
 
@@ -226,12 +266,13 @@ async function refresh(tab: Tab, stale: Session): Promise<Session> {
   if (renewed.ok) {
     const next = readSession(await renewed.json());
     if (next === null) throw new Error("réponse illisible");
+    own(tab);
     return save(tab, next);
   }
   // Panne ou trop d'appels : on réessaiera, avec la même session.
   if (renewed.status !== 400 && renewed.status !== 401) throw new Error("serveur indisponible");
   // Refusé : un autre onglet a peut-être fait tourner ce jeton entre-temps.
-  const after = reread(tab);
+  const after = own(tab);
   if (after !== null && after.refresh !== stale.refresh) return after;
   return giveUp(tab, stale.refresh);
 }
@@ -242,7 +283,7 @@ async function refresh(tab: Tab, stale: Session): Promise<Session> {
  * Un compte n'est créé que si aucune session n'a jamais existé.
  */
 async function open(tab: Tab, known: Session | null): Promise<Session> {
-  const stored = reread(tab);
+  const stored = own(tab);
   if (stored === null) return known === null ? signUp(tab) : giveUp(tab, known.refresh);
   if (stored.refresh === tab.lostRefresh) return giveUp(tab, stored.refresh);
   if (known === null || stored.refresh !== known.refresh) return stored;
@@ -251,7 +292,7 @@ async function open(tab: Tab, known: Session | null): Promise<Session> {
 
 /** La session à utiliser pour un appel ; aucune tant qu'elle est perdue et non remplacée. */
 function usable(tab: Tab): Session | null {
-  const stored = reread(tab);
+  const stored = own(tab);
   if (tab.lostRefresh !== null) throw new SessionLostError();
   return stored;
 }
@@ -307,5 +348,20 @@ export function createSessionKeeper(deps: KeeperDeps): SessionKeeper {
     deps.storage.setItem(LINK_KEY, "");
   };
 
-  return { current: () => usable(tab), renew, forget, status: statusOf(tab, forget) };
+  const held = (): Session | null => {
+    const stored = reread(tab);
+    return stored?.refresh === tab.lostRefresh ? null : stored;
+  };
+
+  const take = (next: Session): void => {
+    const before = tab.session;
+    save(tab, next);
+    if (!tab.unsaved) return;
+    tab.session = before;
+    tab.unsaved = false;
+    throw new Error("session non rangée");
+  };
+
+  const status = statusOf(tab, forget);
+  return { current: () => usable(tab), renew, held, take, forget, status };
 }

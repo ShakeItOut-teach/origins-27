@@ -3,11 +3,14 @@ import type { ReactNode } from "react";
 import { postTo } from "./addressBoot";
 import type { Browser, Server } from "./addressBoot";
 import { countGesturesOn } from "./game/gestures";
+import { comeBackTo } from "./game/keptDesk";
 import { createKeptGames } from "./game/keptGames";
+import type { KeptGame } from "./game/keptGames";
 import type { PassageDeps } from "./game/passageCalls";
 import { createPassageDesk } from "./game/passageDesk";
 import { finishErasing } from "./game/passageReceive";
 import { PASSAGE_KEY, dropPassage } from "./game/passageRecord";
+import { SESSION_KEY, loadSession } from "./game/session";
 import type { PassageSide } from "./game/passageText";
 import type { Lang } from "./game/text";
 import { PassageScreen } from "./ui/PassageScreen";
@@ -43,9 +46,10 @@ export function enterPassage(room: PassageRoom, start: "ask" | "resume"): Promis
       resolve();
     });
     const kept = {
-      games: createKeptGames(deps),
-      onOpened: () => {
+      games: createKeptGames({ ...deps, held: () => loadSession(deps.storage, SESSION_KEY) }),
+      onOpened: (game: KeptGame) => {
         dropPassage(deps.storage);
+        comeBackTo(window.localStorage, game);
         browser.reload();
       },
     };

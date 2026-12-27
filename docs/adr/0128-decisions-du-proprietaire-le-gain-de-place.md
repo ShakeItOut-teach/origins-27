@@ -19,6 +19,8 @@ est sous la barre du haut et sous le titre d'un écran qui en a un (fin de saiso
 le titre d'une page d'onglet, qui n'est plus écrit.
 
 Changé en partie par l'ADR 0177 (24/12/2026) : la place des repères.
+Changé en partie par l'ADR 0233 (27/12/2026) : au point 3, dans l'onglet Évoluer, le « ? » des
+évolutions est sur la fiche.
 
 ## Contexte
 

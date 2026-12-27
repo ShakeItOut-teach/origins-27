@@ -19,8 +19,9 @@ import {
   isRecord,
   loadSession,
   readSession,
+  withLock,
 } from "./session";
-import type { Post, Session, SessionStorage } from "./session";
+import type { Post, Session, SessionLocks, SessionStorage } from "./session";
 
 export { LINK_LIFETIME_MS } from "./session";
 
@@ -131,6 +132,8 @@ export interface LinkDeps {
    */
   readonly ownEmail: () => Promise<string | null>;
   readonly keep: (session: Session) => boolean;
+  readonly take: (session: Session) => void;
+  readonly locks?: SessionLocks | undefined;
 }
 
 /**
@@ -147,14 +150,14 @@ async function linkedAnyway(deps: LinkDeps, pending: Pending): Promise<boolean> 
 }
 
 /** Range la session ouverte ; celle d'avant est gardée pour y amener la partie en cours. */
-function adopt({ storage, keep }: LinkDeps, opened: Session): void {
+function adopt({ storage, keep, take }: LinkDeps, opened: Session): void {
   const before = storage.getItem(SESSION_KEY);
   if (before !== null && before !== "") {
     const waiting = loadSession(storage, PREVIOUS_KEY);
-    if (waiting !== null) keep(waiting);
+    if (waiting !== null && !keep(waiting)) throw new Error("partie en attente non rangée");
     storage.setItem(PREVIOUS_KEY, before);
   }
-  storage.setItem(SESSION_KEY, JSON.stringify(opened));
+  take(opened);
 }
 
 /**
@@ -183,6 +186,9 @@ export async function openLink(deps: LinkDeps, address: PageAddress): Promise<Li
   const session = readSession(payload);
   if (session === null) throw new Error("réponse illisible");
   deps.storage.setItem(LINK_KEY, "");
-  adopt(deps, session);
+  await withLock(deps.locks, () => {
+    adopt(deps, session);
+    return Promise.resolve();
+  });
   return "opened";
 }

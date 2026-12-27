@@ -3,7 +3,7 @@
  * son compte, lire ses planches du Muséum. Chaque réponse est déjà celle que voit le joueur.
  */
 import { FRIENDS } from "@o27/data";
-import { isRecord, readAccount } from "./db";
+import { isRecord, mustCall, readAccount } from "./db";
 import type { Account, AuthClient, DbClient } from "./db";
 import { json, serverError } from "./http";
 import type { GameResponse } from "./http";
@@ -19,6 +19,13 @@ const harvestsOf = (row: unknown): unknown => {
   return isRecord(state) && isRecord(state.counters) ? state.counters.harvests : null;
 };
 
+async function outlivesSeason({ db }: AccountDeps, playerId: string): Promise<boolean> {
+  const plates = await mustCall(db, "lire_planches", { p_joueur: playerId });
+  if (Array.isArray(plates) && plates.length > 0) return true;
+  const name = await mustCall(db, "lire_nom", { p_joueur: playerId });
+  return isRecord(name) && typeof name.nom === "string";
+}
+
 async function gameStays(deps: AccountDeps, playerId: string): Promise<GameResponse> {
   const rows = deps.db.from("etats_joueur").select("etat").eq("joueur", playerId);
   const { data: row, error } = await rows.maybeSingle();
@@ -26,7 +33,13 @@ async function gameStays(deps: AccountDeps, playerId: string): Promise<GameRespo
     deps.log(error);
     return serverError();
   }
-  return json(200, { moved: false, kept: row !== null && harvestsOf(row) !== 0 });
+  if (row !== null && harvestsOf(row) !== 0) return json(200, { moved: false, kept: true });
+  try {
+    return json(200, { moved: false, kept: await outlivesSeason(deps, playerId) });
+  } catch (failure) {
+    deps.log(failure);
+    return serverError();
+  }
 }
 
 /**

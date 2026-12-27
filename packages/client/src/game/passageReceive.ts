@@ -1,6 +1,5 @@
 import { isPassageCode } from "@o27/core";
 import { noteGesture } from "./gestures";
-import { isSamePlayer } from "./keptGames";
 import {
   ask,
   asPlayer,
@@ -16,7 +15,14 @@ import type { PassageDeps, Said } from "./passageCalls";
 import { newKeys, newSecret, printOf, publicKeyOf, unseal } from "./passageCrypto";
 import { dropPassage, readPassage, savePassage } from "./passageRecord";
 import type { Passage, PassageKeep } from "./passageRecord";
-import { SESSION_KEY, SessionLostError, isRecord, loadSession, withLock } from "./session";
+import {
+  SESSION_KEY,
+  SessionLostError,
+  isRecord,
+  isSamePlayer,
+  loadSession,
+  withLock,
+} from "./session";
 
 export interface PassageGame {
   readonly name: string | null;

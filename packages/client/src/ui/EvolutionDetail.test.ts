@@ -15,7 +15,8 @@ function expressingVenom(): PlayerState {
     ...base,
     tier: 8,
     organelles: { ...base.organelles, nucleus: 3, plasmid: 3 },
-    research: { evolution: "venom", toLevel: 1, endsAt: NOW + 60_000 },
+    evolutions: { ...base.evolutions, venom: 3 },
+    research: { evolution: "venom", toLevel: 4, endsAt: NOW + 60_000 },
   };
 }
 
@@ -27,6 +28,7 @@ const detail = (lang: "fr" | "en") =>
       id: "frenzy",
       onOrder: () => undefined,
       onOpenStore: () => undefined,
+      onChoose: () => undefined,
     }),
   );
 
@@ -45,6 +47,7 @@ describe("ce qui empêche une évolution, collé à son bouton", () => {
         ...{ state, lang: "fr", id: "frenzy" },
         onOrder: () => undefined,
         onOpenStore: () => undefined,
+        onChoose: () => undefined,
       }),
     ).split('class="tree-detail-act"')[1] ?? "";
 
@@ -64,6 +67,53 @@ describe("ce qui empêche une évolution, collé à son bouton", () => {
       expect(html.indexOf(why)).toBeLessThan(html.indexOf('class="costs"'));
       expect(html).toMatch(/<button[^>]*disabled=""[^>]*data-testid="express-frenzy"/);
     }
+  });
+});
+
+describe("une case fermée par celle d'en dessous", () => {
+  const closed = (lang: "fr" | "en"): string => {
+    const state = expressingVenom();
+    return renderToStaticMarkup(
+      createElement(EvolutionDetail, {
+        state: { ...state, research: null, evolutions: { ...state.evolutions, venom: 2 } },
+        lang,
+        id: "frenzy",
+        onOrder: () => undefined,
+        onOpenStore: () => undefined,
+        onChoose: () => undefined,
+      }),
+    );
+  };
+
+  it("nomme la case à monter, en lien, sans prix ni bouton", () => {
+    expect(closed("fr")).toContain("Il vous manque\u00A0: ");
+    expect(closed("fr")).toContain("Toxines 3</button>");
+    expect(closed("en")).toContain("Toxins 3</button>");
+    expect(closed("fr")).toContain('data-testid="need-venom"');
+    expect(closed("fr")).not.toContain("express-frenzy");
+    expect(closed("fr")).not.toContain('class="costs"');
+  });
+});
+
+describe("une évolution lancée avant la règle", () => {
+  it("dit qu'elle s'exprime, pas ce qui lui manque", () => {
+    const state = expressingVenom();
+    const html = renderToStaticMarkup(
+      createElement(EvolutionDetail, {
+        state: {
+          ...state,
+          evolutions: { ...state.evolutions, pursuit: 1, ferocity: 0 },
+          research: { evolution: "ferocity", toLevel: 1, endsAt: NOW + 60_000 },
+        },
+        lang: "fr",
+        id: "ferocity",
+        onOrder: () => undefined,
+        onOpenStore: () => undefined,
+        onChoose: () => undefined,
+      }),
+    );
+    expect(html).toContain("S’exprime en ce moment");
+    expect(html).not.toContain('data-testid="missing-evolution"');
   });
 });
 
@@ -87,6 +137,7 @@ describe("le détail d'une évolution au plancher (T1-63)", () => {
         id: "repair",
         onOrder: () => undefined,
         onOpenStore: () => undefined,
+        onChoose: () => undefined,
       }),
     );
 

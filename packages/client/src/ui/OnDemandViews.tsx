@@ -20,6 +20,7 @@ import type { HeroPurse as HeroPurseNow } from "./HeroPurse";
 import type { HeroPurseSheets as HeroPurseSheetsNow } from "./HeroPurseSheets";
 import type { HeroesView as HeroesViewNow } from "./HeroesView";
 import type { JournalSheet as JournalSheetNow } from "./JournalSheet";
+import type { KeptGameBack as KeptGameBackNow } from "./KeptGameBack";
 import type { KeptGameSheet as KeptGameNow } from "./KeptGameSheet";
 import type { KnowFacts as KnowFactsNow } from "./KnowFacts";
 import type { LexiconSheet as LexiconNow } from "./LexiconSheet";
@@ -82,6 +83,9 @@ const journalSheet = createPart(() =>
 );
 const lexiconSheet = createPart(() =>
   import("./LexiconSheet").then((module) => module.LexiconSheet),
+);
+const keptGameBack = createPart(() =>
+  import("./KeptGameBack").then((module) => module.KeptGameBack),
 );
 const keptGame = createPart(() => import("./KeptGameSheet").then((module) => module.KeptGameSheet));
 const knowFacts = createPart(() => import("./KnowFacts").then((module) => module.KnowFacts));
@@ -179,8 +183,14 @@ export function LinkArrivalSheet(props: ComponentProps<typeof LinkArrivalNow>) {
   return <OnDemand part={linkArrival} props={props} sheet />;
 }
 
-export function KeptGameSheet(props: ComponentProps<typeof KeptGameNow>) {
-  return <OnDemand part={keptGame} props={props} sheet onDismiss={props.onClose} />;
+export function KeptGameSheet(
+  props: ComponentProps<typeof KeptGameNow> & { readonly onMissed: () => void },
+) {
+  return <OnDemand part={keptGame} props={props} sheet onDismiss={props.onMissed} />;
+}
+
+export function KeptGameBack(props: ComponentProps<typeof KeptGameBackNow>) {
+  return <OnDemand part={keptGameBack} props={props} />;
 }
 
 /** La goutte et l'océan : ils n'existent qu'à partir de leur palier. */

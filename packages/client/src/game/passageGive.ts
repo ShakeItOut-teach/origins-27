@@ -1,10 +1,9 @@
-import { isSamePlayer } from "./keptGames";
 import { ask, asPlayer, freshSession, numberIn, oneTab, saidIn, withAccess } from "./passageCalls";
 import type { PassageDeps, Said } from "./passageCalls";
 import { newSecret, printOf } from "./passageCrypto";
 import { dropPassage, readPassage, savePassage } from "./passageRecord";
 import type { Passage } from "./passageRecord";
-import { SESSION_KEY, loadSession, withLock } from "./session";
+import { SESSION_KEY, isSamePlayer, loadSession, withLock } from "./session";
 
 export type Refusal = "wrong" | "expired" | "same" | "tooMany";
 

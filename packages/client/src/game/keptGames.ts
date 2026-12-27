@@ -1,5 +1,14 @@
 import { noteGesture } from "./gestures";
-import { REFRESH_PATH, SESSION_KEY, isRecord, loadSession, readSession, withLock } from "./session";
+import {
+  PREVIOUS_KEY,
+  REFRESH_PATH,
+  SESSION_KEY,
+  isRecord,
+  isSamePlayer,
+  loadSession,
+  readSession,
+  withLock,
+} from "./session";
 import type { Post, Session, SessionLocks, SessionStorage, StorageWatch } from "./session";
 import { readJson, writeJson, writeText } from "./shelf";
 import { subscriber } from "./subscriber";
@@ -12,7 +21,7 @@ export interface KeptGame {
   readonly told: boolean;
 }
 
-export type Reopening = "opened" | "gone" | "failed";
+export type Reopening = "opened" | "gone" | "failed" | "full" | "left";
 
 export interface KeptGames {
   readonly list: () => readonly KeptGame[];
@@ -20,43 +29,16 @@ export interface KeptGames {
   readonly keep: (session: Session) => boolean;
   readonly seen: () => void;
   readonly drop: (game: KeptGame) => void;
-  readonly reopen: (game: KeptGame) => Promise<Reopening>;
+  readonly reopen: (game: KeptGame, isWanted?: () => boolean) => Promise<Reopening>;
 }
 
 export interface KeptDeps {
   readonly storage: SessionStorage;
   readonly post: Post;
   readonly now: () => number;
+  readonly held: () => Session | null;
   readonly locks?: SessionLocks | undefined;
   readonly watch?: StorageWatch | undefined;
-}
-
-function playerOf({ access }: Session): string | null {
-  try {
-    const part = (access.split(".")[1] ?? "").replace(/-/g, "+").replace(/_/g, "/");
-    const claims: unknown = JSON.parse(atob(part));
-    return isRecord(claims) && typeof claims.sub === "string" ? claims.sub : null;
-  } catch {
-    return null;
-  }
-}
-
-export function isSamePlayer(one: Session, other: Session): boolean {
-  const player = playerOf(one);
-  return player === null || playerOf(other) === null
-    ? one.refresh === other.refresh
-    : player === playerOf(other);
-}
-
-function readText(text: string | null): Session | null {
-  return loadSession({ getItem: () => text }, SESSION_KEY);
-}
-
-export function changesPlayer(before: string | null, after: string | null): boolean {
-  const from = readText(before);
-  const to = readText(after);
-  if (from === null || to === null) return false;
-  return playerOf(from) !== null && playerOf(to) !== null && !isSamePlayer(from, to);
 }
 
 function readKept(value: unknown): KeptGame | null {
@@ -79,23 +61,42 @@ function load(storage: SessionStorage): readonly KeptGame[] {
 const without = (games: readonly KeptGame[], session: Session): readonly KeptGame[] =>
   games.filter((one) => !isSamePlayer(one.session, session));
 
-async function swap({ storage, post, now }: KeptDeps, wanted: KeptGame): Promise<Reopening> {
-  const games = load(storage);
-  const game = games.find(({ session }) => isSamePlayer(session, wanted.session));
+async function swap(
+  { storage, post, now, held }: KeptDeps,
+  wanted: KeptGame,
+  isWanted: () => boolean,
+): Promise<Reopening> {
+  const isIt = (one: KeptGame): boolean => isSamePlayer(one.session, wanted.session);
+  const game = load(storage).find(isIt);
   if (game === undefined) return "gone";
-  const rest = without(games, game.session);
   const reply = await post(REFRESH_PATH, { refresh_token: game.session.refresh }, null);
   if (reply.status === 400 || reply.status === 401) return "gone";
   const session = reply.ok ? readSession(await reply.json()) : null;
   if (session === null) return "failed";
-  const left = loadSession(storage, SESSION_KEY);
+  const games = load(storage);
+  if (!isWanted()) {
+    const told = games.map((one) => (isIt(one) ? { ...one, session, told: true } : one));
+    writeJson(storage, KEPT_KEY, told);
+    return "left";
+  }
+  const rest = games.filter((one) => !isIt(one));
+  const left = held();
   const next = left === null ? rest : [...rest, { session: left, since: now(), told: true }];
   const safe =
     writeJson(storage, KEPT_KEY, [...next, { ...game, session }]) &&
     writeText(storage, SESSION_KEY, JSON.stringify(session));
-  if (!safe) return "failed";
+  if (!safe) return "full";
   writeJson(storage, KEPT_KEY, next);
   return "opened";
+}
+
+export function openKeptHere(storage: SessionStorage): boolean {
+  const waiting = loadSession(storage, PREVIOUS_KEY);
+  const game = load(storage).at(-1)?.session ?? waiting;
+  if (game === null || !writeText(storage, SESSION_KEY, JSON.stringify(game))) return false;
+  if (game === waiting) writeText(storage, PREVIOUS_KEY, "");
+  else writeJson(storage, KEPT_KEY, load(storage));
+  return true;
 }
 
 export function createKeptGames(deps: KeptDeps): KeptGames {
@@ -104,19 +105,21 @@ export function createKeptGames(deps: KeptDeps): KeptGames {
   const tell = (): void => {
     for (const listener of listeners) listener();
   };
+  let closed = false;
   let read = { from: "", games: [] as readonly KeptGame[] };
   deps.watch?.((key) => {
     if (key === null || key === KEPT_KEY || key === SESSION_KEY) tell();
   });
   return {
     list() {
-      const games = load(storage);
+      const games = load(storage).map((one) => (closed ? { ...one, told: true } : one));
       const from = JSON.stringify(games);
       if (from !== read.from) read = { from, games };
       return read.games;
     },
     subscribe: subscriber(listeners),
     keep(session) {
+      closed = false;
       const game = { session, since: deps.now(), told: false };
       const kept = writeJson(storage, KEPT_KEY, [...without(load(storage), session), game]);
       tell();
@@ -124,8 +127,7 @@ export function createKeptGames(deps: KeptDeps): KeptGames {
     },
     seen() {
       if (load(storage).every(({ told }) => told)) return;
-      noteGesture("keptGameSeen");
-      writeJson(
+      closed = !writeJson(
         storage,
         KEPT_KEY,
         load(storage).map((one) => ({ ...one, told: true })),
@@ -136,8 +138,8 @@ export function createKeptGames(deps: KeptDeps): KeptGames {
       writeJson(storage, KEPT_KEY, without(load(storage), game.session));
       tell();
     },
-    async reopen(game) {
-      const outcome = await withLock(deps.locks, () => swap(deps, game)).catch(
+    async reopen(game, isWanted = () => true) {
+      const outcome = await withLock(deps.locks, () => swap(deps, game, isWanted)).catch(
         (): Reopening => "failed",
       );
       if (outcome === "opened") noteGesture("keptGameOpened");

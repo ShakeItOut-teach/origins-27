@@ -20,6 +20,8 @@ const SIZES = [
 
 const SETTINGS = ["account-open", "account-tab-settings"];
 const SEEN = ["kept-game-continue"];
+const IN_SETTINGS = { open: [...SEEN, ...SETTINGS], show: "kept-entry", tier: MAILED };
+const LOST = { lost: true, tier: null };
 const SCENES = {
   "1-avertissement": { arrives: false, open: SETTINGS, show: "account-email", tier: HERE },
   "2-fenetre": { has: ["kept-game"], tier: MAILED },
@@ -39,6 +41,25 @@ const SCENES = {
     ...{ show: "kept-entry", has: ["kept-entry"], misses: ["kept-game"], tier: HERE },
   },
   "9-rechargee": { open: SEEN, again: true, misses: ["kept-game"], tier: MAILED },
+  "10-reglages-attente": { ...IN_SETTINGS, word: "attente", press: ["kept-open"] },
+  "11-reglages-disparue": {
+    ...{ ...IN_SETTINGS, word: "disparue", press: ["kept-open"] },
+    ...{ has: ["kept-drop"], misses: ["kept-open"] },
+  },
+  "12-reglages-retrait": {
+    ...{ ...IN_SETTINGS, press: ["kept-forget"] },
+    ...{ has: ["kept-forget-yes"], misses: ["kept-open"] },
+  },
+  "13-session-perdue": { ...LOST, has: ["kept-back"] },
+  "14-session-perdue-attente": { ...LOST, word: "attente", press: ["kept-back"] },
+  "15-session-perdue-disparue": {
+    ...{ ...LOST, word: "disparue", press: ["kept-back"] },
+    ...{ has: ["kept-drop"], misses: ["kept-back"] },
+  },
+  "16-lien-expire": {
+    ...{ path: "#error_code=otp_expired", has: ["link-arrival"], misses: ["kept-game"] },
+    tier: MAILED,
+  },
 };
 
 const server = (scene) => `(() => {
@@ -49,8 +70,12 @@ const server = (scene) => `(() => {
     sessionStorage.setItem("essai", "1");
     localStorage.clear();
     localStorage.setItem("o27.langue", scene.lang);
-    localStorage.setItem("o27.session.v1", JSON.stringify(session(scene.arrives ? "mailed" : "here", 1)));
+    localStorage.setItem("o27.session.v1", JSON.stringify(session(scene.arrives || scene.lost ? "mailed" : "here", 1)));
     if (scene.arrives) localStorage.setItem("o27.session.precedente", JSON.stringify(session("here", 1)));
+    if (scene.lost) {
+      const kept = [{ session: session("here", 1), since: Date.now(), told: true }];
+      localStorage.setItem("o27.parties-gardees.v1", JSON.stringify(kept));
+    }
     for (const [key, value] of Object.entries(scene.local)) localStorage.setItem(key, value);
   }
   const real = window.fetch.bind(window);
@@ -64,12 +89,14 @@ const server = (scene) => `(() => {
     if (url.includes("grant_type=refresh_token")) {
       if (cut[window.__mot]) return cut[window.__mot]();
       const [player, n] = body.refresh_token.split("-");
+      if (scene.lost && player === "mailed") return json({ error_code: "refresh_token_not_found" }, 400);
       const { access, refresh } = session(player, Number(n) + 1);
       return json({ access_token: access, refresh_token: refresh });
     }
     if (url.includes("/auth/")) return json({ email: null });
     const bearer = new Headers(init?.headers).get("Authorization") ?? "";
     const player = JSON.parse(atob(bearer.split(".")[1] ?? btoa("{}"))).sub;
+    if (scene.lost && player === "mailed") return json({}, 401);
     if (url.endsWith("/reprendre")) return json({ moved: false, kept: true });
     if (url.endsWith("/etat")) return json(scene.visits[player]);
     return json({}, 403);
@@ -79,7 +106,7 @@ const server = (scene) => `(() => {
 const problems = `(() => {
   const found = [];
   if (document.documentElement.scrollWidth > innerWidth) found.push("la page déborde");
-  for (const root of document.querySelectorAll('${byId("kept-game")}, ${byId("kept-entry")}'))
+  for (const root of document.querySelectorAll('${byId("kept-game")}, ${byId("kept-entry")}, ${byId("session-lost")}'))
     for (const one of root.querySelectorAll("button, p, h2, span, strong")) {
       const box = one.getBoundingClientRect();
       if (box.width === 0) continue;
@@ -94,9 +121,10 @@ const problems = `(() => {
 async function play(page, scene, visits) {
   await page.call("Network.enable");
   await page.call("Network.setBlockedURLs", { urls: ["*supabase.co*", "*origins27.com*"] });
-  const { arrives = true } = scene;
-  await page.before(server({ arrives, visits, lang: LANG, local: NO_TUTORIAL }));
-  await load(page, `${BASE}/`);
+  const { lost = false, arrives = !lost, path: at = "" } = scene;
+  await page.before(server({ arrives, lost, visits, lang: LANG, local: NO_TUTORIAL }));
+  if (lost) await page.goto(`${BASE}/`);
+  else await load(page, `${BASE}/${at}`);
   await sleep(2500);
   for (const id of scene.open ?? []) await touch(page, byId(id));
   if (scene.again === true) await load(page, `${BASE}/`);
@@ -108,7 +136,7 @@ async function play(page, scene, visits) {
     await page.evaluate(
       `document.querySelector('${byId(scene.show)}')?.scrollIntoView({ block: "center" })`,
     );
-  await sleep(300);
+  await sleep(scene.word === undefined ? 300 : 2000);
 }
 
 async function check(page, scene) {
@@ -117,7 +145,7 @@ async function check(page, scene) {
   for (const id of scene.has ?? []) if ((await count(id)) === 0) found.push(`${id} manque`);
   for (const id of scene.misses ?? []) if ((await count(id)) > 0) found.push(`${id} est là`);
   const tier = await page.evaluate(`document.querySelector("main.page")?.dataset.tier`);
-  if (tier !== String(scene.tier)) found.push(`palier ${String(tier)}`);
+  if (scene.tier !== null && tier !== String(scene.tier)) found.push(`palier ${String(tier)}`);
   return found;
 }
 
@@ -125,7 +153,7 @@ async function main() {
   const states = await makeStates();
   const visits = { here: states.build(HERE), mailed: states.build(MAILED) };
   await states.close();
-  const wanted = Object.keys(SCENES).filter((name) => new RegExp(ONLY).test(name));
+  const wanted = Object.keys(SCENES).filter((name) => new RegExp(`^(${ONLY})`).test(name));
   if (OUT !== null) fs.mkdirSync(OUT, { recursive: true });
   let wrong = 0;
   await alone(PORT, async (browser) => {

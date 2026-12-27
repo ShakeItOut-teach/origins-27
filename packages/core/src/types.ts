@@ -55,4 +55,10 @@ export type {
   UndoWindow,
 } from "./types/state";
 export type { GameEvent } from "./types/events";
-export type { OrderErrorCode, OrderResult, OrganelleNeed, Step } from "./types/result";
+export type {
+  EvolutionNeed,
+  OrderErrorCode,
+  OrderResult,
+  OrganelleNeed,
+  Step,
+} from "./types/result";

@@ -46,6 +46,7 @@ export type {
   Training,
   OrderErrorCode,
   OrganelleNeed,
+  EvolutionNeed,
   OrderResult,
   PlayerState,
   Presence,
@@ -89,8 +90,7 @@ export {
   researchSpeedPercent,
 } from "./buildings";
 export { nucleusNeeds, orderMissing, rotationRow } from "./rotation";
-export { rankAcquired, rankNeeds, rankResearchOffer } from "./troop-ranks";
-export type { RankResearchOffer } from "./troop-ranks";
+export { rankAcquired, rankNeeds, rankResearchOffer, type RankResearchOffer } from "./troop-ranks";
 export { closedRanks } from "./closed-ranks";
 export type { ClosedRank } from "./closed-ranks";
 export { aliveParty, cellsMissing, groupLeft, troopForce } from "./troop-force";

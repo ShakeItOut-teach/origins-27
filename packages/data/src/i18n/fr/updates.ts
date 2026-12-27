@@ -4,6 +4,8 @@ export const frUpdates = {
     "Sur iPhone, votre partie passe du navigateur à l’application de l’écran d’accueil, sans courriel\u00A0: suivez «\u00A0Le jeu sur l’écran d’accueil\u00A0» dans «\u00A0Ma partie\u00A0», onglet Réglages.",
   "update.keptGame":
     "Quand un courriel ouvre une autre partie, celle que vous jouiez reste gardée\u00A0: rouvrez-la dans «\u00A0Ma partie\u00A0», onglet Réglages.",
+  "update.evolutionChain":
+    "Les évolutions se remontent case par case\u00A0: montez celle d’en dessous pour ouvrir la suivante. Vous gardez tous vos niveaux.",
   "update.specimens":
     "Les cellules du jeu s’appellent maintenant «\u00A0Spécimen\u00A0», suivi d’un numéro. Derrière tout autre nom, il y a une vraie personne\u00A0: l’étiquette «\u00A0humain\u00A0» n’est plus utile, elle disparaît.",
   "update.quickFinish":

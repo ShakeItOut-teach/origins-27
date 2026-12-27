@@ -203,6 +203,7 @@ export const enGuardGestures = {
   "gesture.arrivalBand": "Arrival band tapped: the sheet opened",
   "gesture.levelFromPage": "Organelle upgraded from its page, in one tap",
   "gesture.missingBuildingLink": "Refusal: missing organelle tapped",
+  "gesture.missingEvolutionLink": "Refusal: missing evolution tapped",
   "gesture.missingMoreLink": "Refusal: “and n more” tapped",
   "gesture.rankPathLink": "Daughter cells: next level path tapped",
   "gesture.landRankLink": "Top level under the sea: race to the APEX tapped",

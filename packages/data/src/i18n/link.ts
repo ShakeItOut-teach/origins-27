@@ -19,16 +19,26 @@ export const frLink = {
     "Votre partie n’a pas bougé : redemandez le lien ici, depuis « Ma partie », onglet Réglages.",
   "link.kept.title": "Votre partie d’avant est gardée",
   "link.kept.text":
-    "Ce courriel avait déjà une partie\u00a0: c’est elle qui s’ouvre. Celle que vous jouiez ici n’est pas effacée.",
+    "Une autre partie est ouverte ici. Celle que vous jouiez avant d’ouvrir un lien n’est pas effacée.",
   "link.kept.where":
     "Elle vous attend sur cet appareil, dans ce navigateur\u00a0: «\u00a0Ma partie\u00a0», onglet Réglages.",
   "link.kept.back": "Rouvrir ma partie d’avant",
+  "link.kept.back.wait": "Rouvrir ma partie d’avant…",
   "link.kept.menu": "Une autre partie gardée ici",
   "link.kept.since": "Gardée depuis le {date}. En l’ouvrant, vous gardez celle-ci à sa place.",
   "link.kept.open": "Ouvrir cette partie",
-  "link.kept.opening": "Ouverture…",
+  "link.kept.open.wait": "Ouvrir cette partie…",
+  "link.kept.full":
+    "Cet appareil n’a pas pu enregistrer le changement. Libérez de la place, puis réessayez.",
   "link.kept.gone": "Votre autre partie ne s’ouvre plus",
+  "link.kept.lost":
+    "Cet appareil n’a plus accès à votre autre partie. Si elle est liée à un courriel, donnez-le dans «\u00a0Ma partie\u00a0», onglet Réglages, ici ou dans un autre navigateur.",
   "link.kept.stays": "Celle que vous jouez maintenant ne change pas.",
+  "link.kept.remove": "Retirer de la liste",
+  "link.kept.forget": "Retirer de cet appareil",
+  "link.kept.forget.text":
+    "Cet appareil n’ouvrira plus cette partie. Si aucun courriel n’y est lié, elle sera perdue pour de bon.",
+  "link.kept.forget.no": "Non, la garder",
 } as const;
 
 export type LinkTextKey = keyof typeof frLink;
@@ -48,13 +58,22 @@ export const enLink = {
     "Your game has not moved: ask for the link again here, from “My game”, Settings tab.",
   "link.kept.title": "Your previous game is kept",
   "link.kept.text":
-    "This email already had a game: that one opens. The game you were playing here is not erased.",
+    "Another game is open here. The one you were playing before opening a link is not erased.",
   "link.kept.where": "It waits on this device, in this browser: “My game”, Settings tab.",
   "link.kept.back": "Open my previous game again",
+  "link.kept.back.wait": "Open my previous game again…",
   "link.kept.menu": "Another game kept here",
   "link.kept.since": "Kept since {date}. Opening it keeps this one in its place.",
   "link.kept.open": "Open this game",
-  "link.kept.opening": "Opening…",
+  "link.kept.open.wait": "Open this game…",
+  "link.kept.full": "This device could not save the change. Free up some space, then try again.",
   "link.kept.gone": "Your other game no longer opens",
+  "link.kept.lost":
+    "This device can no longer reach your other game. If it is linked to an email, give it in “My game”, Settings tab, here or in another browser.",
   "link.kept.stays": "The game you are playing now does not change.",
+  "link.kept.remove": "Remove from the list",
+  "link.kept.forget": "Remove from this device",
+  "link.kept.forget.text":
+    "This device will no longer open this game. If no email is linked to it, it is lost for good.",
+  "link.kept.forget.no": "No, keep it",
 } as const satisfies Record<LinkTextKey, string>;
