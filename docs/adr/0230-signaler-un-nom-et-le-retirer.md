@@ -90,6 +90,9 @@ Toutes sont des **choix de Claude, à confirmer**, sauf l'attente de la décisio
 **Écarté** : demander une raison (le nom se lit, la raison n'apprend rien) ; cacher un nom à partir d'un nombre de signalements (point 4) ; voiler au serveur (la foule est gardée en mémoire pour tous, elle aurait été
 recalculée pour chacun) ; une fenêtre au retour du joueur (elle dirait la même phrase loin de l'endroit où agir).
 
+**Écart réparé (C-13).** Le commit `121a9917`, annoncé comme un document, sortait aussi `renamed` de `packages/client/src/game/store.ts` vers `nameActions.ts` et ajoutait la sortie immédiate du nom retiré chez son porteur.
+Le rangement de `renamed` entre d'abord, seul, par sa propre branche `rangement-nom-actions` (commit `8f79c4c0`), fusionnée ensuite dans celle-ci. L'historique n'est pas réécrit : le commit y reste, mais le rangement n'arrive plus avec le signalement.
+
 ## Vérification
 
 - `packages/server/src/nameReports.test.ts`, `playerName.test.ts` : chaque réponse, le palier, l'accès, les mesures, les réponses abîmées, la purge.
