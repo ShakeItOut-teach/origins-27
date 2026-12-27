@@ -550,9 +550,10 @@ describe("les vues de l'onglet", () => {
 
   const NAMED = { name: "Vilain", species: "Lycocaris pelagica" };
 
-  async function named(cards: readonly HumanCard[] = [{ ...humanCard(12), ...NAMED }]) {
+  async function named() {
     const held = friend(7, true, { slot: 12, name: NAMED.name });
     const { props } = stage(page({ friends: [held], counted: 1, paid: 1 }));
+    const cards = [{ ...humanCard(12), ...NAMED }];
     let seen = { ...withCrowd(allied(), { cards }), tier: elementTier("friends") };
     const { inner } = open({ ...props, store: { ...props.store, getState: () => seen } });
     await answersIn();
@@ -566,7 +567,7 @@ describe("les vues de l'onglet", () => {
       seen = { ...seen, ...withCrowd(seen, { cards: next }) };
       card.set(sheet.props);
     };
-    return { view, card, crowd };
+    return { card, crowd };
   }
 
   it("le nom qu'on vient de cacher ne revient pas sur la fiche d'un ami sorti de la foule", async () => {
