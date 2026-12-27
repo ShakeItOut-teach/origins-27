@@ -26,7 +26,7 @@ Toutes sont des **choix de Claude, à confirmer**.
 3. **Un seul bouton blanc** (G-10) : « Voir sur la carte » le reste quand on peut demander ; il s'efface devant « Accepter » quand une demande attend.
    « Accepter » vient d'abord, « Refuser » à côté.
 4. **Chaque refus dit son chemin.** Trente amis : où faire de la place. L'autre trop jeune : après combien de ses récoltes, jamais « palier » (ADR 0216). L'autre sans
-   place : « en ce moment ». La limite : « Au plus 10 demandes en 7 jours. », sans renvoyer aux demandes affichées, qui peuvent toutes avoir disparu.
+   place : « en ce moment ». Trente amis se sait avant de toucher ; « trop jeune », seulement après, de la bouche du serveur : la foule de l'appareil peut être plus vieille que lui. La limite : « Au plus 10 demandes en 7 jours. », sans renvoyer aux demandes affichées, qui peuvent toutes avoir disparu.
 5. **On ne devine pas.** Une liste que la base n'a pas rendue (`null`) n'est jamais lue comme vide : la fiche propose « Réessayer », et l'onglet dit « Vos demandes ne
    sont pas arrivées. ». Un mot du serveur que l'écran ne connaît pas, ou `locked`, est traité comme une panne.
 6. **Un refus ne se voit que chez qui refuse.** Chez qui a demandé, « Demande envoyée » reste.

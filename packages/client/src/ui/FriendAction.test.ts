@@ -298,14 +298,16 @@ describe("ce que la fiche sait avant de demander", () => {
     expect(t.note()).toMatch(/^Vous avez 30 amis\./);
   });
 
-  it("l'autre trop jeune : éteint, avec sa raison ; au palier 4, plus rien ne l'arrête", async () => {
-    const young = stage({}, at(9, human({ tier: FRIENDS.countTier - 1 })));
+  it("l'autre jeune dans la foule de l'appareil, qui peut être vieille : le serveur seul le dit", async () => {
+    const t = stage({}, at(9, human({ tier: FRIENDS.countTier - 1 })));
     await answersIn();
-    expect(young.buttons()).toEqual(["éteint Demander en ami"]);
-    expect(young.note()).toMatch(/^Une espèce encore jeune/);
-    const grown = stage({}, at(9, human({ tier: FRIENDS.countTier })));
-    await answersIn();
-    expect(grown.buttons()).toEqual(["Demander en ami"]);
+    expect(t.buttons()).toEqual(["Demander en ami"]);
+    expect(t.note()).toBe("");
+    t.press("friend-ask");
+    t.then({ word: { asked: "tooYoung" } });
+    await t.answered();
+    expect(t.buttons()).toEqual(["éteint Demander en ami"]);
+    expect(t.note()).toMatch(/^Une espèce encore jeune/);
   });
 
   it("`requests` ou `sent` à `null` : on ne sait pas, et on ne propose que de réessayer", async () => {

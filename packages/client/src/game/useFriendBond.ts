@@ -48,7 +48,7 @@ export function useFriendBond(asks: {
   const [led, setLed] = useState(false);
   const [leaving, setLeaving] = useState<Befriended | null>(null);
   const isOpen = canBeFriend(state, slot, isNamed);
-  const bond = leaving ?? (isOpen ? friendBond(state, slot, view) : null);
+  const bond = leaving ?? (isOpen ? friendBond(slot, view) : null);
   const received = bond?.kind === "received";
   useEffect(() => {
     if (received) onSeen?.(slot);

@@ -6,7 +6,7 @@ import type { FriendsView } from "./friendsBook";
 import { isVisible } from "./unlock";
 
 export type FriendBond =
-  | { readonly kind: "wait" | "unknown" | "sent" | "full" | "young" | "open" }
+  | { readonly kind: "wait" | "unknown" | "sent" | "full" | "open" }
   | { readonly kind: "friend"; readonly id: number }
   | { readonly kind: "received"; readonly full: boolean };
 
@@ -15,7 +15,7 @@ export function canBeFriend(state: PlayerState, slot: number, isNamed: boolean):
   return isNamed || humansBySlot(state).has(slot);
 }
 
-export function friendBond(state: PlayerState, slot: number, view: FriendsView): FriendBond {
+export function friendBond(slot: number, view: FriendsView): FriendBond {
   if (view.status === "waiting") return { kind: "wait" };
   if (view.status === "failed") return { kind: "unknown" };
   const { friends, requests, sent } = view.page;
@@ -25,9 +25,7 @@ export function friendBond(state: PlayerState, slot: number, view: FriendsView):
   const full = friends.length >= FRIENDS.maxFriends;
   if (requests.some((one) => one.slot === slot)) return { kind: "received", full };
   if (sent.includes(slot)) return { kind: "sent" };
-  if (full) return { kind: "full" };
-  const card = humansBySlot(state).get(slot);
-  return { kind: card !== undefined && card.tier < FRIENDS.countTier ? "young" : "open" };
+  return { kind: full ? "full" : "open" };
 }
 
 export type FriendWord = FriendAsked | FriendAnswered | "failed";
@@ -56,16 +54,10 @@ const STOPS: Readonly<Partial<Record<FriendWord, FriendsPageTextKey>>> = {
   tooYoung: "friends.ask.tooYoung",
   limit: "friends.ask.limit",
 };
-const LACKS = { full: "friends.ask.full", young: "friends.ask.tooYoung" } as const;
 
 const told = (text: FriendsPageTextKey): FriendChoice => ({
   ...{ act: null, text, note: null, off: false },
 });
-
-function lackOf(bond: FriendBond): FriendsPageTextKey | null {
-  if (bond.kind === "received") return bond.full ? LACKS.full : null;
-  return bond.kind === "full" || bond.kind === "young" ? LACKS[bond.kind] : null;
-}
 
 export function friendChoice(bond: FriendBond, said: FriendSaid | null): FriendChoice {
   const end = said === null ? undefined : ENDS[said.word];
@@ -74,7 +66,8 @@ export function friendChoice(bond: FriendBond, said: FriendSaid | null): FriendC
   if (bond.kind === "sent") return told("friends.ask.sent");
   if (bond.kind === "friend") return { act: "end", text: null, note: null, off: false };
   if (bond.kind === "unknown") return { act: "retry", text: null, note: UNANSWERED, off: false };
-  const stop = lackOf(bond) ?? (said === null ? undefined : STOPS[said.word]);
+  const isFull = bond.kind === "full" || (bond.kind === "received" && bond.full);
+  const stop = isFull ? STOPS.full : said === null ? undefined : STOPS[said.word];
   const lost = said?.over === bond.kind ? UNANSWERED : null;
   return {
     act: bond.kind === "received" ? "answer" : "ask",
