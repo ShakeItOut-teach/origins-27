@@ -54,6 +54,7 @@
 
 .names-actions > .button {
   flex: 1 1 8rem;
+  padding-inline: var(--space-2);
   min-width: 0;
   max-width: 10.5rem;
 }

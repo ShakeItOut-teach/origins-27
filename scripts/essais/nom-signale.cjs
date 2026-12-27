@@ -79,8 +79,8 @@ const SCENES = {
     has: ["names-confirm", "names-back"],
   },
   "gardien-attente": {
-    ...{ ...GUARD, word: "attente", press: ["names-keep", "names-confirm"] },
-    says: /Garder ce nom…/,
+    ...{ ...GUARD, word: "attente", press: ["names-withdraw", "names-confirm"] },
+    says: /Retirer ce nom…/,
   },
   "gardien-garde": { ...GUARD, press: ["names-keep", "names-confirm"], left: 2 },
   "gardien-deja-retire": {
@@ -150,6 +150,10 @@ const problems = `(() => {
     if (/^(counter-|cut-target-|page-title)/.test(id)) continue;
     if (box.right > innerWidth + 0.5 || box.left < -0.5) found.push(id + " sort de l'écran");
     if (one.tagName === "BUTTON" && box.height < 43.5) found.push(id + " : " + String(box.height));
+    const lines = document.createRange();
+    lines.selectNodeContents(one);
+    if (one.matches(".names-actions > button") && lines.getBoundingClientRect().height > 30)
+      found.push(id + " sur deux lignes");
     if (one.scrollWidth > one.clientWidth + 1 && !one.classList.contains("voice-only")) found.push(id + " coupé");
   }
   return found;
