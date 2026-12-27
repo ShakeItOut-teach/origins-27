@@ -137,6 +137,7 @@ export function ChatPanel({ lang, community, now, titled = false }: Props) {
             }}
           >
             <textarea
+              className="field field-area"
               value={draft}
               maxLength={MAX}
               rows={2}

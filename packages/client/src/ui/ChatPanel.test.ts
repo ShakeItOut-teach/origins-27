@@ -3,6 +3,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { createCommunity } from "../game/community";
+import { readSheet } from "../game/tokenSheet.fixture";
 import { ChatPanel } from "./ChatPanel";
 
 const community = createCommunity(
@@ -25,5 +26,13 @@ describe("le titre de la discussion", () => {
       renderToStaticMarkup(createElement(ChatPanel, { lang: "fr", community, now: 0, titled }));
     expect(html()).not.toContain("Discussion du banc");
     expect(html(true)).toContain("Discussion du banc");
+  });
+});
+
+describe("le champ de la discussion", () => {
+  it("est le champ commun du jeu (G-45, G-46)", () => {
+    const html = renderToStaticMarkup(createElement(ChatPanel, { lang: "fr", community, now: 0 }));
+    expect(html).toMatch(/<textarea [^>]*class="field field-area"/);
+    expect(readSheet("../ui/ChatForm.css")).not.toMatch(/border|background|color|font|padding/);
   });
 });
