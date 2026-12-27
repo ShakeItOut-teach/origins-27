@@ -1,19 +1,21 @@
-import type { NameJudgeRequest, ReportedName, ReportedNames } from "@o27/data/name-reports";
+import type { NameJudgeRequest, ReportedName } from "@o27/data/name-reports";
 import { useEffect, useRef, useState } from "react";
 import { cheatDate } from "../game/cheat-text";
 import { guardScreenText } from "../game/guardText";
 import type { GuardKey } from "../game/guardText";
 import { decidedBefore, nameNowLine, reportsLine } from "../game/names-text";
-import type { NameOutcome } from "../game/reportedNames";
+import { friendsText } from "../game/friendsText";
+import type { NameOutcome, NamesView } from "../game/reportedNames";
 import { fillText } from "../game/text";
 import type { Lang } from "../game/text";
 import "../theme/buttons.css";
 import "./NamesPanel.css";
 
 interface Props {
-  readonly view: ReportedNames;
+  readonly view: NonNullable<NamesView>;
   readonly lang: Lang;
   readonly onDecide: (request: NameJudgeRequest) => Promise<NameOutcome>;
+  readonly onRetry: () => Promise<boolean>;
 }
 
 interface ChoiceProps {
@@ -97,7 +99,38 @@ function NameFacts({ one, lang }: { readonly one: ReportedName; readonly lang: L
   );
 }
 
-export function NamesPanel({ view, lang, onDecide }: Props) {
+function Unread({ lang, onRetry }: { readonly lang: Lang; readonly onRetry: () => Promise<void> }) {
+  const [isAsking, setAsking] = useState(false);
+  const retry = (): void => {
+    if (isAsking) return;
+    setAsking(true);
+    void onRetry().then(() => {
+      setAsking(false);
+    });
+  };
+  return (
+    <>
+      <p className="account-error" role="alert" data-testid="names-unread">
+        {guardScreenText(lang, "names.failed")}
+      </p>
+      <div className="names-actions">
+        <button
+          type="button"
+          className="button button-small button-quiet"
+          aria-disabled={isAsking}
+          data-testid="names-retry"
+          onClick={retry}
+        >
+          {isAsking
+            ? friendsText(lang, "friends.retry.wait")
+            : guardScreenText(lang, "action.retry")}
+        </button>
+      </div>
+    </>
+  );
+}
+
+export function NamesPanel({ view, lang, onDecide, onRetry }: Props) {
   const [busy, setBusy] = useState<number | null>(null);
   const [failed, setFailed] = useState<{ id: number; key: GuardKey } | null>(null);
   const [told, setTold] = useState<string | null>(null);
@@ -115,15 +148,20 @@ export function NamesPanel({ view, lang, onDecide }: Props) {
       else root.current?.focus();
     });
   };
+  const names = view === "failed" ? null : view.names;
+  const retry = async (): Promise<void> => {
+    if (await onRetry()) root.current?.focus();
+  };
   return (
     <div className="names-panel" data-testid="names" ref={root} tabIndex={-1}>
       <p className="names-told" role="status" data-testid="names-told">
         {told}
       </p>
-      {view.names.length === 0 && (
+      {names === null && <Unread {...{ lang }} onRetry={retry} />}
+      {names?.length === 0 && (
         <p data-testid="names-empty">{guardScreenText(lang, "names.empty")}</p>
       )}
-      {view.names.map((one) => (
+      {names?.map((one) => (
         <section
           key={one.id}
           className="names-one"

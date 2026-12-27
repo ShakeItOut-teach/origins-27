@@ -70,9 +70,25 @@ describe("ce que voit un gardien dans « Ma partie »", () => {
     }
     expect(await read().decideName({ garder: 7 })).toBe("failed");
     expect(await read().decideName({ retirer: 7 })).toBe("kept");
-    expect(read().names?.names).toEqual([]);
+    expect(read().names).toMatchObject({ names: [] });
     expect(names.slice(1)).toEqual([{ garder: 7 }, { garder: 7 }, { garder: 7 }, { retirer: 7 }]);
   });
+
+  it.each([500, 429, new Error("coupure")])(
+    "la première lecture des noms en panne se dit et se relance : %s",
+    async (cut) => {
+      const { community, told } = guardServer(STATS, CHEAT_VIEW);
+      told.unshift(cut, 500);
+      const live = mountLive(useGuardViews, community);
+      const read = () => live.tree() as GuardViews;
+      await answersIn();
+      expect(read().names).toBe("failed");
+      expect(await read().readNames()).toBe(false);
+      expect(read().names).toBe("failed");
+      expect(await read().readNames()).toBe(true);
+      expect(read().names).toEqual(REPORTED);
+    },
+  );
 
   it("trop de demandes : la décision rend tooMany et la liste reste", async () => {
     const { read, told } = await guard(CHEAT_VIEW);

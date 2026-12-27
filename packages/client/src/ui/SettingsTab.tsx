@@ -46,7 +46,7 @@ export function SettingsTab(props: Props) {
   const { account, community, installer, lang, tier, troopRank, panel, onPanel } = props;
   const [busy, setBusy] = useState(false);
   const guard = useGuardViews(community);
-  const { stats, cheat, names, decide, decideName } = guard;
+  const { stats, cheat, names, decide, decideName, readNames } = guard;
   const home = panel === "home";
   const back = (): void => {
     onPanel("home");
@@ -77,7 +77,7 @@ export function SettingsTab(props: Props) {
         />
       )}
       {panel === "names" && names !== null && (
-        <NamesPanel view={names} lang={lang} onDecide={decideName} />
+        <NamesPanel view={names} lang={lang} onDecide={decideName} onRetry={readNames} />
       )}
       <DeletePanel
         {...{ community, lang, busy }}

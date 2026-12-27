@@ -7,6 +7,8 @@ import type { Lang } from "./text";
 export type AskReportedNames = (request: NameJudgeRequest) => Promise<Response>;
 export type NameOutcome = NameDecision | "failed" | "tooMany";
 
+export type NamesView = ReportedNames | "failed" | null;
+
 export async function askReportedNames(
   ask: AskReportedNames,
   request: NameJudgeRequest,
@@ -22,8 +24,13 @@ export async function askReportedNames(
   }
 }
 
-export function namesWaiting(view: ReportedNames | null, lang: Lang): CheatWaiting | undefined {
-  const count = view?.names.length ?? 0;
+export async function readReportedNames(ask: AskReportedNames): Promise<ReportedNames | "failed"> {
+  const read = await askReportedNames(ask, {});
+  return read === null || read === "tooMany" ? "failed" : read;
+}
+
+export function namesWaiting(view: NamesView, lang: Lang): CheatWaiting | undefined {
+  const count = view === null || view === "failed" ? 0 : view.names.length;
   if (count === 0) return undefined;
   const name = fillText(translate(lang, "names.entry"), { n: formatCount(count, lang) });
   return { count, name };

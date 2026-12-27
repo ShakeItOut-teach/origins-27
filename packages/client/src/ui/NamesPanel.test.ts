@@ -21,16 +21,19 @@ if (ONE === undefined) throw new Error("un nom attendu");
 const one = (more: Partial<ReportedName>): ReportedNames => ({ names: [{ ...ONE, ...more }] });
 const html = (view: ReportedNames, lang: Lang = "fr"): string =>
   renderToStaticMarkup(
-    createElement(NamesPanel, { view, lang, onDecide: () => Promise.resolve("done" as const) }),
+    createElement(NamesPanel, {
+      ...{ view, lang, onDecide: () => Promise.resolve("done" as const), onRetry: again },
+    }),
   );
 
+const again = () => Promise.resolve(true);
 function desk(outcome: NameOutcome, view: ReportedNames = REPORTED) {
   const asked: NameJudgeRequest[] = [];
   const onDecide = (request: NameJudgeRequest) => {
     asked.push(request);
     return Promise.resolve(outcome);
   };
-  const panel = mountLive(NamesPanel, { view, lang: "fr" as const, onDecide });
+  const panel = mountLive(NamesPanel, { view, lang: "fr" as const, onDecide, onRetry: again });
   const choice = () => {
     const props = propsOf(panel.tree(), NameChoice);
     if (props === null) throw new Error("choix absent");
@@ -63,6 +66,40 @@ describe("l'écran des noms signalés, pour un gardien", () => {
   it("son propre nom n'a pas de bouton : un autre gardien décidera", () => {
     expect(html(one({ own: true }))).not.toContain("<button");
     expect(html(one({ own: true }))).toContain("un autre gardien décidera");
+  });
+
+  it("la liste pas lue : « Réessayer » dit qu'il attend, puis le focus va à la liste", async () => {
+    let answer: (isRead: boolean) => void = () => undefined;
+    const onRetry = vi.fn(() => new Promise<boolean>((done) => (answer = done)));
+    const focus = vi.fn();
+    const live = mountLive(
+      NamesPanel,
+      { view: "failed", lang: "fr", onDecide: () => Promise.resolve("done"), onRetry },
+      (tree) => {
+        const { ref } = (tree as ReactElement<{ ref: { current: unknown } }>).props;
+        ref.current = { focus };
+      },
+    );
+    const inside = walk(live.tree()).find(({ props }) => "onRetry" in (props as object)) as
+      ReactElement<never> | undefined;
+    const unread = mountLive(inside?.type as (all: never) => unknown, inside?.props as never);
+    const shown = (): string => renderToStaticMarkup(unread.tree() as ReactElement);
+    const press = (): void => {
+      const button = walk(unread.tree()).find(({ type }) => type === "button") as
+        ReactElement<{ onClick: () => void }> | undefined;
+      button?.props.onClick();
+    };
+    for (const isRead of [false, true]) {
+      expect(shown()).toContain(">Réessayer</button>");
+      press();
+      expect(shown()).toMatch(/aria-disabled="true"[^>]*>Réessayer…</);
+      press();
+      expect(focus).not.toHaveBeenCalled();
+      answer(isRead);
+      await answersIn();
+    }
+    expect(onRetry).toHaveBeenCalledTimes(2);
+    expect(focus).toHaveBeenCalledOnce();
   });
 
   it("vide, il le dit", () => {

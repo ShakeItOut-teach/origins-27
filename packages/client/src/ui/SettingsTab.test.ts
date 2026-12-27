@@ -11,6 +11,7 @@ import { BackLink } from "./BackLink";
 import { DeletePanel } from "./DeletePanel";
 import { propsOf, walk } from "./heldHooks.fixture";
 import { LegalPanel } from "./LegalPanel";
+import { NamesPanel as NamesNow } from "./NamesPanel";
 import { NotifyEntry, NotifyPanel } from "./NotifyPanel";
 import { CheatPanel, FeedbackPanel, NamesPanel, StatsPanel } from "./OnDemandViews";
 import { SettingsMenu } from "./SettingsMenu";
@@ -125,6 +126,28 @@ describe("Réglages : tout l'ancien menu y est", () => {
     expect(tab.html()).toMatch(/data-testid="menu-cheat" aria-label="Triche, 1 à regarder"/);
     expect(tab.html()).toMatch(/data-testid="menu-names-count"[^>]*>1</);
     expect(tab.html()).toMatch(/data-testid="menu-names" aria-label="Noms signalés, 1 à regarder"/);
+  });
+
+  it("noms signalés en panne : l'entrée reste, l'écran le dit, et « Réessayer » montre la liste", async () => {
+    const { community, names, told } = guardServer(STATS, CHEAT_VIEW);
+    told.unshift(500);
+    const tab = open({ community });
+    await answersIn();
+    expect(tab.entries()).toContain("names");
+    expect(tab.html()).not.toContain("menu-names-count");
+    tab.press("names");
+    const props = () => {
+      const held = propsOf(tab.live.tree(), NamesPanel);
+      if (held === null) throw new Error("écran absent");
+      return held;
+    };
+    const shown = (): string => renderToStaticMarkup(createElement(NamesNow, props()));
+    expect(shown()).toContain("Pas de réponse du serveur. Réessayez.");
+    expect(shown()).toContain(">Réessayer</button>");
+    expect(shown()).not.toContain("Aucun nom");
+    expect(await props().onRetry()).toBe(true);
+    expect(names).toEqual([{}, {}]);
+    expect(shown()).toContain(">Vilain</h3>");
   });
 
   it("chaque entrée ouvre son écran, et « Retour » ramène au menu", async () => {
