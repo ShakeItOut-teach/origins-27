@@ -7,12 +7,12 @@
  * jamais avant celui de l'ordre `choosePath` dans la table de déblocage (règle B-23). Tant que
  * cet ordre n'est dans aucun palier (`UNOPENED_ORDERS`, ADR 0077), aucune fourche ne s'ouvre.
  */
-import { z } from "zod";
+import { z } from "zod/mini";
 import { PATH_FORKS, PATH_IDS, STAT_IDS, TROOP_IDS } from "./ids";
 import type { PathFork, PathId } from "./ids";
 
-const positiveInt = z.number().int().positive();
-const percent = z.number().int().min(-100).max(100);
+const positiveInt = z.int().check(z.positive());
+const percent = z.int().check(z.gte(-100), z.lte(100));
 
 /**
  * Ce qu'une branche ajoute à une statistique, en pourcentage : `percent`, plus `perZonePercent`
@@ -27,25 +27,28 @@ const BranchSchema = z
     /** La cellule fille que la branche ouvre ; elle ne demande aucun gène. */
     troop: z.enum(TROOP_IDS),
     /** Ses bonus de statistiques, un par statistique. */
-    effects: z.array(EffectSchema).min(1),
+    effects: z.array(EffectSchema).check(z.minLength(1)),
     /** Ne perd rien sans air : ni la baisse d'une zone anoxique, ni la crise anoxique. */
     anoxiaProof: z.boolean(),
     /** Des niveaux de Récepteurs en plus pour espionner, et autant pour déjouer les espions. */
-    spyLevels: z.number().int().min(0).max(10),
+    spyLevels: z.int().check(z.gte(0), z.lte(10)),
     /** Le préavis d'une attaque qui approche, en minutes ; `null` : celui de tous. */
-    warningMinutes: positiveInt.nullable(),
+    warningMinutes: z.nullable(positiveInt),
     /**
      * Le butin d'une attaque gagnée (pillage d'un organisme simulé, jamais un duel, ADR 0129),
      * plus grand de ce pourcentage. Jamais en défense, en récolte ni en chasse ; jamais un malus
      * (ADR 0069).
      */
-    wonLootPercent: z.number().int().min(0).max(100),
+    wonLootPercent: z.int().check(z.gte(0), z.lte(100)),
   })
-  .refine(
-    (branch) => new Set(branch.effects.map((effect) => effect.stat)).size === branch.effects.length,
-    {
-      message: "un seul bonus par statistique",
-    },
+  .check(
+    z.refine(
+      (branch) =>
+        new Set(branch.effects.map((effect) => effect.stat)).size === branch.effects.length,
+      {
+        message: "un seul bonus par statistique",
+      },
+    ),
   );
 
 /** Une fourche : son palier, et le cercle de ses branches (chacune bat la suivante). */
@@ -62,8 +65,8 @@ export const PathsSchema = z
      * celle qui les bat. Aucun tirage (règle B-25).
      */
     counter: z.strictObject({
-      strongPercent: z.number().int().min(101),
-      weakPercent: z.number().int().min(1).max(99),
+      strongPercent: z.int().check(z.gte(101)),
+      weakPercent: z.int().check(z.gte(1), z.lte(99)),
     }),
     forks: z.strictObject({
       breath: ForkSchema,
@@ -82,24 +85,32 @@ export const PathsSchema = z
       greatPredator: BranchSchema,
     } satisfies Record<PathId, unknown>),
   })
-  .superRefine((paths, context) => {
-    const troops = PATH_IDS.map((id) => paths.branches[id].troop);
-    if (new Set(troops).size !== troops.length) {
-      context.addIssue({ code: "custom", message: "une troupe pour une seule branche" });
-    }
-    for (const fork of PATH_FORKS) {
-      const mine = PATH_IDS.filter((id) => paths.branches[id].fork === fork);
-      const cycle = [...paths.forks[fork].cycle].sort();
-      if (cycle.join() !== [...mine].sort().join()) {
-        context.addIssue({ code: "custom", message: `le cercle de ${fork} : ses trois branches` });
+  .check(
+    z.superRefine((paths, context) => {
+      const troops = PATH_IDS.map((id) => paths.branches[id].troop);
+      if (new Set(troops).size !== troops.length) {
+        context.addIssue({ code: "custom", message: "une troupe pour une seule branche" });
       }
-    }
-    // Les fourches se suivent : chacune s'ouvre à un palier plus haut que la précédente.
-    const tiers = PATH_FORKS.map((fork) => paths.forks[fork].tier);
-    if (tiers.some((tier, index) => index > 0 && tier <= (tiers[index - 1] ?? 0))) {
-      context.addIssue({ code: "custom", message: "les fourches se suivent, palier après palier" });
-    }
-  });
+      for (const fork of PATH_FORKS) {
+        const mine = PATH_IDS.filter((id) => paths.branches[id].fork === fork);
+        const cycle = [...paths.forks[fork].cycle].sort();
+        if (cycle.join() !== [...mine].sort().join()) {
+          context.addIssue({
+            code: "custom",
+            message: `le cercle de ${fork} : ses trois branches`,
+          });
+        }
+      }
+      // Les fourches se suivent : chacune s'ouvre à un palier plus haut que la précédente.
+      const tiers = PATH_FORKS.map((fork) => paths.forks[fork].tier);
+      if (tiers.some((tier, index) => index > 0 && tier <= (tiers[index - 1] ?? 0))) {
+        context.addIssue({
+          code: "custom",
+          message: "les fourches se suivent, palier après palier",
+        });
+      }
+    }),
+  );
 export type Paths = z.infer<typeof PathsSchema>;
 
 /**

@@ -7,6 +7,7 @@ import {
   FILM_WIDTH,
   filmFit,
   filmGoal,
+  filmPlay,
   filmPromises,
   filmStepAt,
   filmSteps,
@@ -53,25 +54,38 @@ export function ArrivalFilm({ lang, titleId, top, onDescend }: Props) {
   const [tried] = useState(() => !shown.still);
   const page = useRef<HTMLDivElement>(null);
   const go = useRef<HTMLButtonElement>(null);
+  const still = shown.still || shown.asks;
   useEffect(() => {
-    if (shown.still && page.current?.contains(document.activeElement) !== true) go.current?.focus();
-  }, [shown.still]);
+    if (still && page.current?.contains(document.activeElement) !== true) go.current?.focus();
+  }, [still, shown.asks]);
   return (
     <div
       ref={page}
-      className={shown.still ? "film is-still" : "film"}
+      className={still ? "film is-still" : "film"}
       style={{ "--film-shape": FILM_WIDTH / FILM_HEIGHT } as CSSProperties}
       data-testid="arrival-film"
     >
-      {shown.still ? (
-        <FilmPicture first={stillPicture(tried, Reflect.get(navigator, "connection"))} />
-      ) : (
-        <FilmScreen lang={lang} video={video} shown={shown} />
-      )}
+      {!shown.still && <FilmScreen lang={lang} video={video} shown={shown} />}
+      {still && <FilmPicture first={stillPicture(tried, Reflect.get(navigator, "connection"))} />}
       {top}
+      {shown.asks && (
+        <div className={top ? "film-ask is-aside" : "film-ask"}>
+          <GlyphButton
+            name={filmPlay(lang)}
+            className="glyph-round"
+            testId="arrival-play"
+            onClick={() => {
+              control.current?.start();
+              go.current?.focus();
+            }}
+          >
+            <LineIcon name="play" />
+          </GlyphButton>
+        </div>
+      )}
       <div className="film-words">
-        <FilmPitch lang={lang} titleId={titleId} still={shown.still} />
-        {!shown.still && <FilmStep lang={lang} shown={shown} />}
+        <FilmPitch lang={lang} titleId={titleId} still={still} />
+        {!still && <FilmStep lang={lang} shown={shown} />}
         <p className="film-stake" data-testid="arrival-pitch">
           {emphasisParts(
             fillText(translate(lang, "arrival.pitchStrongest"), {
@@ -92,7 +106,7 @@ export function ArrivalFilm({ lang, titleId, top, onDescend }: Props) {
           {translate(lang, "arrival.descend")}
         </button>
       </div>
-      {!shown.still && (
+      {!still && (
         <GlyphButton
           name={translate(lang, "sound.toggle")}
           className="glyph-round film-sound"
@@ -150,7 +164,7 @@ function FilmScreen(props: {
     if (title.current !== null) fitLines(title.current);
   }, [lines]);
   return (
-    <div className="film-screen" aria-hidden="true">
+    <div className={shown.asks ? "film-screen is-away" : "film-screen"} aria-hidden="true">
       <video
         ref={props.video}
         className="film-picture"

@@ -107,7 +107,8 @@ describe("le « ? » d'une fiche ne nomme que ce que cette fiche peut montrer (G
     const report = rivalFacts(seen, "fr", rival, raidOffer(seen, rival, seen.now));
     const guard = rivalFight(seen, rival).guard;
     const signs = rivalSigns(rival, spyingOn(seen, rival), guard, { choosing, going, led });
-    return sendLegend("fr", 9, ["time", "energy"], signs, report).map((one) => one.id);
+    const trip = choosing ? (["time", "energy"] as const) : [];
+    return sendLegend("fr", 9, trip, signs, report).map((one) => one.id);
   }
 
   it("un autre joueur : « Juste assez », jamais « ×2 », ni vainqueur, ni bulle", () => {
@@ -150,9 +151,9 @@ describe("le « ? » d'une fiche ne nomme que ce que cette fiche peut montrer (G
     expect(all).toEqual(expect.arrayContaining(["won", "beaten", "fit", "strike", "level"]));
   });
 
-  it("une fiche bloquée ou en marche ne nomme aucun verdict", () => {
-    expect(named(0, { choosing: false })).toEqual(["time", "energy", "defense", "spy"]);
-    expect(named(0, { choosing: false, crowd: true })).toEqual(["time", "energy", "spy"]);
+  it("une fiche bloquée ou en marche ne nomme ni verdict, ni trajet, ni énergie", () => {
+    expect(named(0, { choosing: false })).toEqual(["defense", "spy"]);
+    expect(named(0, { choosing: false, crowd: true })).toEqual(["spy"]);
   });
 
   it("une proie : ni « Incertain » ni espion", () => {

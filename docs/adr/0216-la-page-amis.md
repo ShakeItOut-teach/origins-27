@@ -8,6 +8,8 @@ Change en partie l'ADR 0205 (l'ordre `takeFriendChests` sort de `UNOPENED_ORDERS
 saison et la teinte de chaque ami ; une sorte de nouvelle de plus). Change les annexes de la charte `docs/identite/charte-ecrans.md` (les tailles d'un
 portrait) et `docs/identite/charte-controles.md` (G-05).
 
+Changée en partie par l'ADR 0218 (26/12/2026) : l'appareil refusé à la création de compte lit pourquoi il attend (« Ce qui reste »).
+
 Une migration, un ordre ouvert, un onglet, un bandeau d'arrivée ; **la sauvegarde passe de la version 43 à la 44**, parce que `tutorialRewards` peut contenir `Friends`, qu'un
 site d'avant ne sait pas lire (B-20, C-16). Une partie 43 se relit telle quelle. Aucune règle du livre changée, aucune dépendance.
 
@@ -133,8 +135,8 @@ pas réécrit : le commit `80fb67ad` y reste, mais ces rangements n'arrivent plu
 - **Avant la mise en ligne de cette branche, un gardien lit les totaux `friendCounted` et `friendSameAddress`** (ADR 0205). Aucun écran ne montrait le lien : tout ami déjà compté vient
   d'un appel à la main. S'ils ne sont pas à zéro, on lit `codes_ami.comptes` dans la base avant d'ouvrir l'ordre.
 
-- **Un appareil refusé à la création de compte ne lit rien** (60 comptes par heure et par adresse, ADR 0214) : la page de chargement reste, et redemande toutes les trois secondes. Le lien
-  n'est pas perdu : le code reste rangé jusqu'à la première partie rendue (`friendVisit.test.ts`). F-05 demande un message ; il manquait déjà avant, et cette branche ne l'écrit pas.
+- **Un appareil refusé à la création de compte** (60 comptes par heure et par adresse, ADR 0214) lit pourquoi il attend et quoi faire, et s'ouvre seul : fait par l'ADR 0218. Le lien
+  n'est pas perdu : le code reste rangé jusqu'à la première partie rendue (`friendVisit.test.ts`, `crowded.test.ts`).
 - **Un visiteur effacé qui revient par le lien d'un ami** lit d'abord que sa partie ne s'ouvre plus (ADR 0214), puis naît près de cet ami s'il commence une nouvelle partie.
 - **La remise à zéro d'une saison** devra compter les amis en attente avant d'effacer les parties (9.1, ADR 0209) : elle n'est pas écrite.
 - **Devenir amis par accord**, et le lien ouvert par qui joue déjà (5.6) : branche 9.

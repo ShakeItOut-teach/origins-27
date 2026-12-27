@@ -5,7 +5,7 @@
  * début. Leurs textes sont `faq.<id>.q` et `faq.<id>.a` ; un chiffre y entre par un trou de
  * `TUTORIAL_VALUES`.
  */
-import { z } from "zod";
+import { z } from "zod/mini";
 import { UI_ELEMENT_IDS } from "./ids";
 import type { UiElementId } from "./ids";
 import { elementTier } from "./unlocks";
@@ -34,8 +34,8 @@ export interface Faq {
 
 const FaqSchema = z.strictObject({
   id: z.enum(FAQ_IDS),
-  ui: z.enum(UI_ELEMENT_IDS).nullable(),
-  link: z.literal("lexicon").optional(),
+  ui: z.nullable(z.enum(UI_ELEMENT_IDS)),
+  link: z.optional(z.literal("lexicon")),
 });
 
 export const FAQS: readonly Faq[] = z.array(FaqSchema).parse([

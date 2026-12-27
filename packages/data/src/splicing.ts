@@ -1,14 +1,14 @@
-import { z } from "zod";
+import { z } from "zod/mini";
 import { TROOP_IDS } from "./ids";
 import type { TroopId } from "./ids";
 import type { TroopsSchema } from "./troops";
 
-const positiveInt = z.number().int().positive();
-const percent = z.number().int().min(1).max(100);
+const positiveInt = z.int().check(z.positive());
+const percent = z.int().check(z.gte(1), z.lte(100));
 
 export const SplicingSchema = z.strictObject({
   costPercent: percent,
-  timePercent: z.number().int().min(100),
+  timePercent: z.int().check(z.gte(100)),
   refundPercent: percent,
   maxSpendPercent: percent,
   queueSize: positiveInt,

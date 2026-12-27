@@ -9,7 +9,7 @@
  * remplace par le nom de l'organite dans le mode de mots du joueur (G-34). Son `shows` est un
  * élément du palier où l'organite s'ouvre, jamais d'avant.
  */
-import { z } from "zod";
+import { z } from "zod/mini";
 import { ORGANELLE_IDS, UI_ELEMENT_IDS } from "./ids";
 
 const UPDATE_IDS = [
@@ -96,17 +96,19 @@ export const UpdatesSchema = z
       id: z.enum(UPDATE_IDS),
       date: DaySchema,
       shows: z.enum(UI_ELEMENT_IDS),
-      organelle: z.enum(ORGANELLE_IDS).optional(),
+      organelle: z.optional(z.enum(ORGANELLE_IDS)),
     }),
   )
-  .refine((notes) => new Set(notes.map((note) => note.id)).size === notes.length, {
-    message: "deux notes ont le même nom",
-  })
-  .refine(
-    (notes) => notes.every((note, index) => note.date <= (notes[index - 1]?.date ?? note.date)),
-    {
-      message: "les notes vont de la plus récente à la plus ancienne",
-    },
+  .check(
+    z.refine((notes) => new Set(notes.map((note) => note.id)).size === notes.length, {
+      message: "deux notes ont le même nom",
+    }),
+    z.refine(
+      (notes) => notes.every((note, index) => note.date <= (notes[index - 1]?.date ?? note.date)),
+      {
+        message: "les notes vont de la plus récente à la plus ancienne",
+      },
+    ),
   );
 export type Update = z.infer<typeof UpdatesSchema>[number];
 

@@ -3,6 +3,7 @@ import {
   advance,
   applyOrder,
   createPlayer,
+  deserializeState,
   drawQuests,
   seasonEndsAt,
   serializeState,
@@ -22,6 +23,9 @@ function memory(initial: Record<string, string> = {}) {
     getItem: (key: string) => items.get(key) ?? null,
     setItem: (key: string, value: string) => {
       items.set(key, value);
+    },
+    removeItem: (key: string) => {
+      items.delete(key);
     },
   };
 }
@@ -79,15 +83,22 @@ function fakeServer(
     failNext: (count: number) => {
       failures = count;
     },
+    become: (next: PlayerState) => {
+      state = next;
+    },
     getState: () => state,
   };
 }
 
-function setup(server: ReturnType<typeof fakeServer>, saved?: Record<string, string>) {
+function setup(
+  server: ReturnType<typeof fakeServer>,
+  saved?: Record<string, string>,
+  storage = memory(saved),
+) {
   let n = 0;
   const store = createStore({
     clock: () => Date.now(),
-    storage: memory(saved),
+    storage,
     newSeed: () => 1,
     remote: server.remote,
     newId: () => `ordre-${String((n += 1))}`,
@@ -634,4 +645,144 @@ describe("après la fermeture de la saison", () => {
     expect(store.getState().now).toBe(end);
     stop();
   });
+});
+
+describe("la partie gardée, retirée ou remplacée par un autre onglet (ADR 0222)", () => {
+  const game = (seed: number): string => serializeState(createPlayer(seed, START, START));
+  const tap: Order = { type: "harvest", taps: 1 };
+  const open = async (servers: readonly ReturnType<typeof fakeServer>[]) => {
+    const storage = memory({ [SAVE_KEY]: game(99) });
+    const stores = servers.map((server) => setup(server, undefined, storage));
+    const stops = stores.map((store) => store.start());
+    await vi.advanceTimersByTimeAsync(10);
+    return {
+      storage,
+      stores,
+      kept: () => storage.getItem(SAVE_KEY),
+      stop: () => {
+        for (const each of stops) each();
+      },
+    };
+  };
+
+  it("une partie effacée par un autre onglet n'est pas réécrite, jusqu'à la réponse du serveur", async () => {
+    const mute = fakeServer();
+    const tabs = await open([fakeServer(), mute]);
+    mute.failNext(3);
+    tabs.storage.removeItem(SAVE_KEY);
+    await vi.advanceTimersByTimeAsync(6_000);
+    expect(tabs.kept()).toBeNull();
+    expect(tabs.stores[1]?.send(tap).ok).toBe(true);
+    await vi.advanceTimersByTimeAsync(6_000);
+    expect(tabs.kept()).toBeNull();
+    mute.become(createPlayer(5, START, START));
+    await vi.advanceTimersByTimeAsync(6_000);
+    expect(mute.received).toHaveLength(1);
+    const received = tabs.kept();
+    expect(deserializeState(received ?? "").seed).toBe(5);
+    await vi.advanceTimersByTimeAsync(6_000);
+    expect(tabs.kept()).not.toBe(received);
+    tabs.stop();
+  });
+
+  it.each([
+    ["la partie neuve reste", game(5)],
+    ["rien ne revient", null],
+  ])(
+    "une réponse de l'ancien compte, arrivée après l'effacement, n'est pas rangée : %s",
+    async (_, fresh) => {
+      const server = fakeServer();
+      let answer = (): void => undefined;
+      const held = new Promise<void>((resolve) => {
+        answer = resolve;
+      });
+      const fetchState: Remote["fetchState"] = () => held.then(server.remote.fetchState);
+      const tabs = await open([{ ...server, remote: { ...server.remote, fetchState } }]);
+      tabs.storage.removeItem(SAVE_KEY);
+      if (fresh !== null) tabs.storage.setItem(SAVE_KEY, fresh);
+      answer();
+      await vi.advanceTimersByTimeAsync(6_000);
+      expect(tabs.stores[0]?.awaitsFirstVisit()).toBe(false);
+      expect(tabs.kept()).toBe(fresh);
+      tabs.stop();
+    },
+  );
+
+  it("l'onglet qui efface ne réécrit rien avant d'être rechargé, même en s'arrêtant", async () => {
+    const tabs = await open([fakeServer()]);
+    tabs.storage.removeItem(SAVE_KEY);
+    await vi.advanceTimersByTimeAsync(6_000);
+    expect(tabs.kept()).toBeNull();
+    tabs.stop();
+    expect(tabs.kept()).toBeNull();
+  });
+
+  it("la partie d'un compte neuf n'est pas remplacée par celle de l'onglet resté ouvert", async () => {
+    const mute = fakeServer();
+    const tabs = await open([mute]);
+    mute.failNext(9);
+    tabs.storage.removeItem(SAVE_KEY);
+    tabs.storage.setItem(SAVE_KEY, game(5));
+    tabs.stores[0]?.send(tap);
+    await vi.advanceTimersByTimeAsync(6_000);
+    expect(tabs.kept()).toBe(game(5));
+    tabs.stop();
+  });
+
+  it("tant qu'aucun autre onglet n'y touche, la partie se range sans attendre le serveur", async () => {
+    const server = fakeServer();
+    const tabs = await open([server]);
+    server.failNext(9);
+    const before = tabs.kept();
+    await vi.advanceTimersByTimeAsync(6_000);
+    const later = tabs.kept();
+    expect(later).not.toBe(before);
+    tabs.stores[0]?.send(tap);
+    expect(tabs.kept()).not.toBe(later);
+    tabs.stop();
+  });
+
+  it("deux onglets de la même partie : chaque réponse du serveur la range", async () => {
+    const tabs = await open([fakeServer(), fakeServer()]);
+    for (const [index, store] of tabs.stores.entries()) {
+      store.send({ type: "harvest", taps: index + 1 });
+      await vi.advanceTimersByTimeAsync(1_000);
+      const { sugar } = deserializeState(tabs.kept() ?? "").resources;
+      expect(sugar).toBe(((index + 1) * MICRO) / 10);
+    }
+    tabs.stop();
+  });
+});
+
+it("un appareil qui refuse d'écrire : le jeu s'ouvre, l'écran suit et les ordres partent", async () => {
+  const kept = serializeState(createPlayer(99, START, START));
+  const shelf = memory({ [SAVE_KEY]: kept });
+  let full = true;
+  const storage = {
+    ...shelf,
+    setItem: (key: string, value: string) => {
+      if (full) throw new Error("plein");
+      shelf.setItem(key, value);
+    },
+  };
+  const server = fakeServer({ sugarBonus: 5 * MICRO });
+  const store = setup(server, undefined, storage);
+  const told = vi.fn();
+  store.subscribe(told);
+  const stop = store.start();
+  expect(told).toHaveBeenCalled();
+  for (const sent of [1, 2]) {
+    expect(store.send({ type: "harvest", taps: 1 }).ok).toBe(true);
+    await vi.advanceTimersByTimeAsync(1_000);
+    expect(server.received).toHaveLength(sent);
+    expect(store.getState().resources).toEqual(server.getState().resources);
+  }
+  expect(shelf.getItem(SAVE_KEY)).toBe(kept);
+  full = false;
+  await vi.advanceTimersByTimeAsync(6_000);
+  expect(server.received).toHaveLength(2);
+  expect(deserializeState(shelf.getItem(SAVE_KEY) ?? "").resources).toEqual(
+    server.getState().resources,
+  );
+  stop();
 });

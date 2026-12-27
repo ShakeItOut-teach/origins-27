@@ -52,6 +52,7 @@ describe("l'arrivée, le film du jeu (ADR 0184)", () => {
     expect(inside(render("en"), "arrival-descend")).toBe("Let’s go");
     expect(html).toMatch(/aria-label="Son" aria-pressed="false" data-testid="arrival-sound"/u);
     expect(html).not.toContain('data-testid="opening-start"');
+    expect(html).not.toContain('data-testid="arrival-play"');
   });
 
   it("arrivé par un lien : tant que qui invite n'est pas connu, l'arrivée reste la même", () => {
@@ -107,6 +108,7 @@ describe("l'arrivée sans film", () => {
     const html = render();
     expect(html).not.toContain("<video");
     expect(html).not.toContain('data-testid="arrival-sound"');
+    expect(html).not.toContain('data-testid="arrival-play"');
     expect(html).toContain(`class="film-picture" src="${FILM_FILES.still}"`);
     expect(html).toMatch(/class="film-pitch" data-testid="film-pitch"/u);
     expect(html.match(/<li>/gu)).toHaveLength(6);
@@ -114,10 +116,14 @@ describe("l'arrivée sans film", () => {
     expect(inside(html, "arrival-descend")).toBe("C’est parti");
   });
 
-  it("données économisées : l'image d'attente, avec son décalage", () => {
-    vi.stubGlobal("navigator", { connection: { saveData: true } });
-    expect(render()).toContain(`class="film-picture is-wait" src="${FILM_FILES.wait}"`);
-  });
+  it.each([{ saveData: true }, { effectiveType: "3g" }])(
+    "données économisées ou réseau faible : l'image d'attente, avec son décalage, sans bouton",
+    (connection) => {
+      vi.stubGlobal("navigator", { connection });
+      expect(render()).toContain(`class="film-picture is-wait" src="${FILM_FILES.wait}"`);
+      expect(render()).not.toContain('data-testid="arrival-play"');
+    },
+  );
 });
 
 describe("les feuilles de l'arrivée", () => {
@@ -148,6 +154,22 @@ describe("les feuilles de l'arrivée", () => {
     expect(rule(".film-screen::before")).toContain("background: var(--film-dusk);");
     const wide = css.split("@media (min-width: 768px), (min-width: 540px)")[1] ?? "";
     expect(wide).toMatch(/\.film-screen::before,[^{]*\{\s*content: none;/u);
+  });
+
+  it("le bouton « lecture » tient dans la place libre, au-dessus des étapes ; sur l'image, en large", () => {
+    const room = rule(".film-ask");
+    for (const line of ["display: grid;", "flex: 1;", "place-items: center;"])
+      expect(room).toContain(line);
+    expect(css).toMatch(/\.film-screen,\s*\.film-ask \{\s*grid-area: 1 \/ 1;/u);
+    expect(rule(".film-screen.is-away")).toContain("opacity: 0;");
+  });
+
+  it("invité par un ami, le bouton « lecture » ne prend aucune hauteur", () => {
+    const banner = disk.readFileSync(new URL("./InvitedBy.css", import.meta.url), "utf8");
+    expect(banner).not.toContain(".film-ask");
+    expect(rule(".film-ask.is-aside")).toContain("position: absolute;");
+    const wide = css.split("@media (min-width: 768px), (min-width: 540px)")[1] ?? "";
+    expect(wide).toMatch(/\.film-ask\.is-aside \{\s*position: relative;\s*inset: auto;/u);
   });
 
   it("le bouton du son actif a l'état de la charte (G-07)", () => {

@@ -2,10 +2,10 @@
  * L'océan : son schéma et ses chiffres, à part de `schema.ts` et de `balance.ts`, qui les
  * reprennent sous `ocean`. Tout changement de chiffre se note dans docs/equilibrage/journal.md.
  */
-import { z } from "zod";
+import { z } from "zod/mini";
 
-const positiveInt = z.number().int().positive();
-const nonNegativeInt = z.number().int().nonnegative();
+const positiveInt = z.int().check(z.positive());
+const nonNegativeInt = z.int().check(z.nonnegative());
 
 /**
  * L'océan : un disque. On naît au bord, dans les abysses ; la terre ferme est au centre.
@@ -26,7 +26,7 @@ export const OceanSchema = z.strictObject({
         /** Profondeur au bord extérieur, en mètres. */
         depth: positiveInt,
         /** Écart entre deux organismes voisins, en cases. */
-        pitch: z.number().int().min(3),
+        pitch: z.int().check(z.gte(3)),
         /** Jour de saison où la zone s'ouvre. */
         openDay: positiveInt,
         /** Richesse des gisements et du butin, en pourcentage de celle des abysses. */
@@ -37,7 +37,7 @@ export const OceanSchema = z.strictObject({
         entrants: positiveInt,
       }),
     )
-    .min(2),
+    .check(z.minLength(2)),
   /** Les organismes simulés montent dans une zone étalés sur ce nombre de jours. */
   riseSpreadDays: positiveInt,
   /** Un « pas » de trajet d'attaque vaut ce nombre de cases. */
@@ -46,11 +46,11 @@ export const OceanSchema = z.strictObject({
   deposit: z.strictObject({
     /** Côté des secteurs qui portent chacun au plus un gisement, en cases. */
     sector: positiveInt,
-    chancePercent: z.number().int().min(1).max(100),
+    chancePercent: z.int().check(z.gte(1), z.lte(100)),
     /** Durée d'un cycle : un gisement neuf peut apparaître dans le secteur à chaque cycle. */
     epochHours: positiveInt,
     /** Un gisement est vidé par les autres en une part du cycle, au moins celle-ci. */
-    minLifePercent: z.number().int().min(10).max(100),
+    minLifePercent: z.int().check(z.gte(10), z.lte(100)),
     /** Un gisement neuf contient ce nombre de chargements. */
     loads: positiveInt,
     /** Un chargement dans les abysses, par sorte de gisement. */
@@ -60,14 +60,14 @@ export const OceanSchema = z.strictObject({
       carcass: positiveInt,
     }),
     /** Part des gisements de sucre, puis de briques ; le reste donne des protéines. */
-    sugarPercent: z.number().int().min(1).max(98),
-    bricksPercent: z.number().int().min(1).max(98),
+    sugarPercent: z.int().check(z.gte(1), z.lte(98)),
+    bricksPercent: z.int().check(z.gte(1), z.lte(98)),
     energy: positiveInt,
     /** Durée de trajet par case, aller simple. */
     secondsPerCell: positiveInt,
     minSeconds: positiveInt,
     /** En dessous de ce pourcentage d'un chargement, la récolte auto va d'abord ailleurs (QV-13). */
-    autoMinPercent: z.number().int().min(1).max(100),
+    autoMinPercent: z.int().check(z.gte(1), z.lte(100)),
   }),
   /** Prix pour remonter dans la zone suivante : une ligne par frontière. */
   migrate: z.array(
@@ -89,7 +89,7 @@ export const OceanSchema = z.strictObject({
   }),
   friend: z
     .strictObject({ nearCells: positiveInt, farCells: positiveInt })
-    .refine(({ nearCells, farCells }) => nearCells < farCells),
+    .check(z.refine(({ nearCells, farCells }) => nearCells < farCells)),
   /**
    * Les eaux riches : dans chaque zone, quelques grands secteurs ronds où les gisements sont
    * plus chargés. Ils changent de place chaque semaine de la saison ; les mêmes pour tout un monde.
@@ -98,9 +98,9 @@ export const OceanSchema = z.strictObject({
     /** Secteurs par zone. */
     sectors: positiveInt,
     /** Part de l'anneau de la zone que les secteurs couvrent ensemble, en pourcentage. */
-    coverPercent: z.number().int().min(1).max(50),
+    coverPercent: z.int().check(z.gte(1), z.lte(50)),
     /** Charge d'un gisement né dans un secteur riche, en pourcentage de la charge ordinaire. */
-    loadPercent: z.number().int().min(101).max(400),
+    loadPercent: z.int().check(z.gte(101), z.lte(400)),
     /** Les secteurs changent de place tous les tant de jours de saison. */
     days: positiveInt,
   }),

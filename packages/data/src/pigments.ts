@@ -3,7 +3,7 @@
  * naissance, parmi six pigments d'aquarelle, et la change quand il veut, gratuitement. Les
  * teintes travaillées ou de saison (Noël…) viendront plus tard, à côté, et seront payantes.
  */
-import { z } from "zod";
+import { z } from "zod/mini";
 
 /** Les six pigments, dans l'ordre du nuancier, du rouge au violet. */
 export const PIGMENT_IDS = [
@@ -21,10 +21,12 @@ export type PigmentId = (typeof PIGMENT_IDS)[number];
  * et deux pigments n'ont jamais la même.
  */
 export const PigmentHuesSchema = z
-  .record(z.enum(PIGMENT_IDS), z.number().int().min(0).max(359))
-  .refine((hues) => new Set(Object.values(hues)).size === PIGMENT_IDS.length, {
-    message: "deux pigments ont la même teinte",
-  });
+  .record(z.enum(PIGMENT_IDS), z.int().check(z.gte(0), z.lte(359)))
+  .check(
+    z.refine((hues) => new Set(Object.values(hues)).size === PIGMENT_IDS.length, {
+      message: "deux pigments ont la même teinte",
+    }),
+  );
 
 export const PIGMENT_HUES: Readonly<Record<PigmentId, number>> = PigmentHuesSchema.parse({
   madder: 340,

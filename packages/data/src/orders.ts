@@ -2,7 +2,7 @@
  * Les ordres du joueur (sortis de schema.ts, au-dessus du plafond de lignes) : le serveur valide
  * toute entrée avec ces schémas.
  */
-import { z } from "zod";
+import { z } from "zod/mini";
 import {
   ALLIANCE_SHOP_IDS,
   ALLIANCE_TECH_IDS,
@@ -25,15 +25,15 @@ import { PortraitOrderSchema } from "./portrait";
 import { PartySchema } from "./party";
 
 const RIVAL_ID = /^(r:-?\d{1,6}:-?\d{1,6}|o:\d{1,4})$/;
-const placeId = z.string().regex(/^-?\d{1,6}:-?\d{1,6}$/);
+const placeId = z.string().check(z.regex(/^-?\d{1,6}:-?\d{1,6}$/));
 const depositId = z
   .string()
-  .regex(/^(d:-?\d{1,4}:-?\d{1,4}:\d{1,9}|v:-?\d{1,4}:-?\d{1,4}:\d{1,9}:\d)$/);
-const preyId = z.string().regex(/^h:-?\d{1,6}:-?\d{1,6}$/);
-const predatorId = z.string().regex(/^p:-?\d{1,4}:-?\d{1,4}:\d{1,9}$/);
-const eventId = z.string().regex(/^e:-?\d{1,4}:-?\d{1,4}:\d{1,9}$/);
-const tripTarget = z.union([placeId, depositId]).optional();
-const quarryTarget = z.union([preyId, predatorId, eventId]).optional();
+  .check(z.regex(/^(d:-?\d{1,4}:-?\d{1,4}:\d{1,9}|v:-?\d{1,4}:-?\d{1,4}:\d{1,9}:\d)$/));
+const preyId = z.string().check(z.regex(/^h:-?\d{1,6}:-?\d{1,6}$/));
+const predatorId = z.string().check(z.regex(/^p:-?\d{1,4}:-?\d{1,4}:\d{1,9}$/));
+const eventId = z.string().check(z.regex(/^e:-?\d{1,4}:-?\d{1,4}:\d{1,9}$/));
+const tripTarget = z.optional(z.union([placeId, depositId]));
+const quarryTarget = z.optional(z.union([preyId, predatorId, eventId]));
 
 /** Le plus grand nombre de cellules filles qu'un ordre accepte : la borne refuse l'absurde. */
 export const TRAIN_COUNT_MAX = 1_000_000;
@@ -43,12 +43,12 @@ export const DONATION_COUNT_MAX = 100;
 const BoostThroughSchema = z.strictObject({
   goal: z.enum(BOOST_GOALS),
   what: z.enum([...ORGANELLE_IDS, ...EVOLUTION_IDS]),
-  level: z.number().int().min(1).max(99),
+  level: z.int().check(z.gte(1), z.lte(99)),
 });
 
 /** Un ordre envoyé par le joueur. Le serveur valide toute entrée avec ce schéma. */
 export const OrderSchema = z.discriminatedUnion("type", [
-  z.strictObject({ type: z.literal("harvest"), taps: z.number().int().min(1).max(100) }),
+  z.strictObject({ type: z.literal("harvest"), taps: z.int().check(z.gte(1), z.lte(100)) }),
   z.strictObject({ type: z.literal("build"), organelle: z.enum(ORGANELLE_IDS) }),
   z.strictObject({ type: z.literal("upgrade"), organelle: z.enum(ORGANELLE_IDS) }),
   /** Ancien choix d'une mutation tirée : refusé depuis la grille (ADR 0112), lu pour un vieux site. */
@@ -66,13 +66,13 @@ export const OrderSchema = z.discriminatedUnion("type", [
     type: z.literal("trainTroop"),
     troop: z.enum(TROOP_IDS),
     // Aucun plafond de jeu : la borne ne sert qu'à refuser un nombre absurde.
-    count: z.number().int().min(1).max(TRAIN_COUNT_MAX),
+    count: z.int().check(z.gte(1), z.lte(TRAIN_COUNT_MAX)),
   }),
   z.strictObject({
     type: z.literal("transformTroop"),
     troop: z.enum(TROOP_IDS),
     into: z.enum(TROOP_IDS),
-    count: z.number().int().min(1).max(TRAIN_COUNT_MAX),
+    count: z.int().check(z.gte(1), z.lte(TRAIN_COUNT_MAX)),
   }),
   /** Une proie est désignée par sa case, précédée de « h: ». */
   z.strictObject({
@@ -90,21 +90,24 @@ export const OrderSchema = z.discriminatedUnion("type", [
    */
   z.strictObject({
     type: z.literal("chooseGenes"),
-    genes: z.array(z.enum(MUTATION_IDS)).min(1).max(GENE_FAMILIES.length),
+    genes: z.array(z.enum(MUTATION_IDS)).check(z.minLength(1), z.maxLength(GENE_FAMILIES.length)),
   }),
   /** Ouvrir le coffre d'une quête terminée, désignée par sa position dans la liste du jour. */
-  z.strictObject({ type: z.literal("claimQuest"), index: z.number().int().min(0).max(9) }),
+  z.strictObject({ type: z.literal("claimQuest"), index: z.int().check(z.gte(0), z.lte(9)) }),
   /**
    * Un rival est désigné par sa place dans la goutte, précédée de « r: », ou, dans l'océan,
    * par son numéro d'organisme, précédé de « o: ».
    */
-  z.strictObject({ type: z.literal("spyRival"), rival: z.string().regex(RIVAL_ID) }),
+  z.strictObject({ type: z.literal("spyRival"), rival: z.string().check(z.regex(RIVAL_ID)) }),
   z.strictObject({
     type: z.literal("sendRaid"),
-    rival: z.string().regex(RIVAL_ID),
+    rival: z.string().check(z.regex(RIVAL_ID)),
     party: PartySchema,
   }),
-  z.strictObject({ type: z.literal("strikeRaid"), target: z.string().regex(RIVAL_ID).optional() }),
+  z.strictObject({
+    type: z.literal("strikeRaid"),
+    target: z.optional(z.string().check(z.regex(RIVAL_ID))),
+  }),
   /**
    * Envoyer des cellules filles défendre un allié humain attaqué : l'attaque (son numéro dans la
    * file du serveur) et la place de l'allié dans l'océan.
@@ -112,16 +115,19 @@ export const OrderSchema = z.discriminatedUnion("type", [
   z.strictObject({
     type: z.literal("reinforceAlly"),
     attack: z.uuid(),
-    slot: z.number().int().min(0).max(9999),
+    slot: z.int().check(z.gte(0), z.lte(9999)),
     party: PartySchema,
   }),
-  z.strictObject({ type: z.literal("cancelRaid"), target: z.string().regex(RIVAL_ID).optional() }),
+  z.strictObject({
+    type: z.literal("cancelRaid"),
+    target: z.optional(z.string().check(z.regex(RIVAL_ID))),
+  }),
   /** Exprimer le niveau suivant d'une évolution, dans le Noyau. */
   z.strictObject({ type: z.literal("research"), evolution: z.enum(EVOLUTION_IDS) }),
   /** Passer en mode absent : une longue protection, que la première attaque envoyée fait tomber. */
   z.strictObject({ type: z.literal("goAway") }),
   /** Choisir l'heure de son bouclier de nuit : la minute du jour (temps universel) où il commence. */
-  z.strictObject({ type: z.literal("setNight"), minute: z.number().int().min(0).max(1439) }),
+  z.strictObject({ type: z.literal("setNight"), minute: z.int().check(z.gte(0), z.lte(1439)) }),
   /**
    * Récolter un gisement commun, désigné par son secteur et son cycle : « d:colonne:ligne:cycle »,
    * ou un gisement né d'un événement : « v:colonne:ligne:cycle:numéro ».
@@ -138,7 +144,7 @@ export const OrderSchema = z.discriminatedUnion("type", [
   /** Voter pour le chef de sa bannière : une espèce humaine du banc, ou soi-même (sa place). */
   z.strictObject({
     type: z.literal("voteLeader"),
-    slot: z.number().int().min(0).max(9999),
+    slot: z.int().check(z.gte(0), z.lte(9999)),
   }),
   /** Le chef déclare la guerre à une autre bannière, ou fait la paix avec elle. */
   z.strictObject({ type: z.literal("declareWar"), banner: z.enum(BANNER_IDS) }),
@@ -146,7 +152,7 @@ export const OrderSchema = z.discriminatedUnion("type", [
   z.strictObject({
     type: z.literal("donate"),
     tech: z.enum(ALLIANCE_TECH_IDS),
-    count: z.number().int().min(1).max(DONATION_COUNT_MAX).optional(),
+    count: z.optional(z.int().check(z.gte(1), z.lte(DONATION_COUNT_MAX))),
   }),
   /** Officier : choisir la technologie que l'alliance recommande. */
   z.strictObject({ type: z.literal("recommend"), tech: z.enum(ALLIANCE_TECH_IDS) }),
@@ -176,11 +182,11 @@ export const OrderSchema = z.discriminatedUnion("type", [
   /** Annuler ce qu'on vient de lancer, dans la minute : tout est rendu (QV-12). */
   z.strictObject({ type: z.literal("undoStart"), target: z.enum(CANCEL_TARGETS) }),
   /** Ouvrir un coffre de récompense en attente, désigné par sa place dans la liste. */
-  z.strictObject({ type: z.literal("openReward"), index: z.number().int().min(0).max(99) }),
+  z.strictObject({ type: z.literal("openReward"), index: z.int().check(z.gte(0), z.lte(99)) }),
   z.strictObject({
     type: z.literal("useBoost"),
     target: z.enum(BOOST_TARGETS),
-    through: BoostThroughSchema.optional(),
+    through: z.optional(BoostThroughSchema),
   }),
   /** Acheter dans la boutique d'alliance, avec ses crédits. */
   z.strictObject({ type: z.literal("buyAlliance"), item: z.enum(ALLIANCE_SHOP_IDS) }),
@@ -195,19 +201,19 @@ export const OrderSchema = z.discriminatedUnion("type", [
   /** Se déplacer, lentement, vers une case libre de sa zone (R-141). */
   z.strictObject({
     type: z.literal("moveCell"),
-    x: z.number().int().min(-999).max(999),
-    y: z.number().int().min(-999).max(999),
+    x: z.int().check(z.gte(-999), z.lte(999)),
+    y: z.int().check(z.gte(-999), z.lte(999)),
   }),
   /** Ouvrir des coffres de héros, un ou plusieurs d'un coup (ADR 0135). */
   z.strictObject({
     type: z.literal("openHeroChest"),
-    count: z.number().int().min(1).max(HEROES.openAtOnce),
+    count: z.int().check(z.gte(1), z.lte(HEROES.openAtOnce)),
   }),
   /** Mettre un héros à une place, ou la laisser vide (`null`). */
   z.strictObject({
     type: z.literal("assignHero"),
     slot: z.enum(HERO_SLOTS),
-    hero: z.enum(HERO_IDS).nullable(),
+    hero: z.nullable(z.enum(HERO_IDS)),
   }),
   z.strictObject({ type: z.literal("starUpHero"), hero: z.enum(HERO_IDS) }),
   z.strictObject({

@@ -2,7 +2,7 @@
  * Les gestes faits à l'écran que le jeu compte (règle C-17) : seulement des totaux par jour et
  * par palier, rien de personnel. Un geste qui n'est pas dans cette liste n'est pas compté.
  */
-import { z } from "zod";
+import { z } from "zod/mini";
 import { ARRIVAL_GESTURES } from "./arrival";
 import { COMFORT_GESTURES } from "./comfort";
 import { FRIEND_SCREEN_GESTURES } from "./friends";
@@ -84,6 +84,7 @@ export const GESTURES = [
   "stockOpen",
   "stockNewSeen",
   "tooOldSeen",
+  "crowdedSeen",
   "foeAtSeen",
   "foeAtMap",
   "spotBack",
@@ -297,5 +298,5 @@ export const GESTURE_MAX = 100;
 /** Les totaux sont effacés au bout de ce nombre de jours, comme les autres compteurs (ADR 0023). */
 export const GESTURE_KEEP_DAYS = 400;
 /** Le compte d'un geste envoyé au serveur : un nombre entier, d'au moins 1. */
-export const GestureCountSchema = z.number().int().min(1).max(GESTURE_MAX);
+export const GestureCountSchema = z.int().check(z.gte(1), z.lte(GESTURE_MAX));
 export type Gestures = Partial<Record<Gesture, number>>;

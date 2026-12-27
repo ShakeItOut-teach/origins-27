@@ -31,12 +31,15 @@ import {
   visitMissed,
 } from "./returnNews";
 import type { Visits } from "./returnNews";
+import { createRetry } from "./retry";
+import type { VisitKind } from "./retry";
+import { AccountsFullError, SessionLostError } from "./session";
+import { writeText } from "./shelf";
 import { subscriber } from "./subscriber";
 
 export const SAVE_KEY = "o27.partie-locale.v1";
 const TICK_MS = 250;
 const SAVE_EVERY_MS = 5000;
-const RETRY_MS = 3000;
 /**
  * Un combat entre humains se joue chez le serveur : passé son heure, l'appareil lui redemande
  * l'état au plus une fois par ce délai, jusqu'à recevoir le résultat.
@@ -74,6 +77,7 @@ export interface GameStore {
   readonly back: () => void;
   /** Faux tant qu'on attend le premier état du serveur pour un joueur sans partie connue. */
   readonly isReady: () => boolean;
+  readonly isSilent: () => boolean;
   /** La sanction que le joueur n'a pas encore vue, jointe à la dernière visite (R-142d). */
   readonly getSanction: () => SanctionNoticeRead | null;
   readonly getRaiding: () => readonly number[];
@@ -112,23 +116,39 @@ export interface StoreDeps {
   readonly newId?: () => string;
   /** Où ranger la partie ; l'essai accéléré a la sienne. */
   readonly saveKey?: string;
+  readonly page?: EventTarget;
 }
 
-function loadSaved(deps: StoreDeps): PlayerState | null {
-  const saved = deps.storage.getItem(deps.saveKey ?? SAVE_KEY);
-  if (saved === null) return null;
+function readKept(kept: string | null): PlayerState | null {
   try {
-    return deserializeState(saved);
+    return kept === null ? null : deserializeState(kept);
   } catch {
-    // Sauvegarde illisible : on fait comme s'il n'y en avait pas.
     return null;
   }
+}
+
+function keptGame({ storage, saveKey = SAVE_KEY, remote }: StoreDeps) {
+  let kept = storage.getItem(saveKey);
+  return {
+    saved: readKept(kept),
+    keep: (state: PlayerState, fromServer = false): void => {
+      const stored = storage.getItem(saveKey);
+      if (remote !== undefined && stored !== kept) {
+        if (!fromServer) return;
+        const holds = (text: string | null) => readKept(text)?.seed === state.seed;
+        if (holds(kept) && !holds(stored)) return;
+      }
+      const next = serializeState(state);
+      if (writeText(storage, saveKey, next)) kept = next;
+    },
+  };
 }
 
 interface Heard {
   visits: Visits;
   takes: number;
   taking: FriendTaking;
+  silent: boolean;
   readonly closed: number[];
 }
 
@@ -136,6 +156,7 @@ const nothingHeard = (seenAt: number | null): Heard => ({
   visits: { ...NO_VISIT, seenAt },
   takes: 0,
   taking: "none",
+  silent: false,
   closed: [],
 });
 
@@ -187,6 +208,7 @@ function visitReaders(
   | "closeRaider"
   | "getFreshSince"
   | "awaitsFirstVisit"
+  | "isSilent"
   | "dismissAbsence"
   | "getFriendChests"
   | "takeFriendChests"
@@ -203,6 +225,7 @@ function visitReaders(
     getSanction: () => heard.visits.sanction,
     getFreshSince: () => heard.visits.freshSince,
     awaitsFirstVisit: () => awaitsFirstVisit(heard.visits),
+    isSilent: () => heard.silent,
     dismissAbsence() {
       write(absenceSeen(heard.visits));
     },
@@ -246,13 +269,17 @@ function visitAsked(
     const current = takes === heard.takes && heard.taking === "none";
     const told = current ? reply : { ...reply, friendChests: 0 };
     heard.visits = heardVisit(heard.visits, told, tell, heard.closed.slice(before));
+    heard.silent = false;
   };
+}
+
+function visitFailed(heard: Heard, error: unknown): void {
+  heard.visits = visitMissed(heard.visits);
+  heard.silent = !(error instanceof AccountsFullError || error instanceof SessionLostError);
 }
 
 const duelsAwaited = (state: PlayerState): number =>
   sortiesOf(state, "raid").filter(awaitsDuel).length;
-
-type VisitKind = "tell" | "leave" | "follow";
 
 /**
  * Le suivi des combats joués chez le serveur, toutes les 15 s. Une visite qui raconte (ouverture,
@@ -303,7 +330,7 @@ function followClock(): {
 
 export function createStore(deps: StoreDeps): GameStore {
   const { remote } = deps;
-  const saved = loadSaved(deps);
+  const { saved, keep } = keptGame(deps);
   let state = saved ?? newGame(deps);
   let ready = remote === undefined || saved !== null;
   let lastSave = 0;
@@ -313,7 +340,6 @@ export function createStore(deps: StoreDeps): GameStore {
   let away = false;
   /** Écart entre l'horloge du serveur et celle de l'appareil. */
   let clockOffset = 0;
-  let retryTimer: ReturnType<typeof setTimeout> | null = null;
   let stopped = false;
   const follow = followClock();
   const listeners = new Set<() => void>();
@@ -321,11 +347,11 @@ export function createStore(deps: StoreDeps): GameStore {
 
   /** L'horloge de l'appareil peut reculer ; le jeu, jamais. */
   const now = (): number => Math.max(deps.clock() + clockOffset, state.now);
+  const retry = createRetry(follow, now, deps.page);
 
-  const save = (): void => {
-    // Tant que le serveur n'a pas répondu, la cellule affichée n'est pas celle du joueur.
+  const save = (fromServer?: boolean): void => {
     if (!ready) return;
-    deps.storage.setItem(deps.saveKey ?? SAVE_KEY, serializeState(state));
+    keep(state, fromServer);
     lastSave = state.now;
   };
 
@@ -346,7 +372,7 @@ export function createStore(deps: StoreDeps): GameStore {
     if (orders?.busy() === true) return;
     state = advance(server, Math.max(deps.clock() + clockOffset, server.now)).state;
     ready = true;
-    save();
+    save(true);
     notify();
   };
 
@@ -367,7 +393,7 @@ export function createStore(deps: StoreDeps): GameStore {
   const visit = (kind: VisitKind, again = false): void => {
     // Sans serveur, rien à demander : l'appareil raconte lui-même.
     if (remote === undefined || stopped || (kind === "leave" && !away)) return;
-    if (kind === "tell" && !again) follow.asked(now());
+    if (!again) retry.fresh(kind);
     const hear = visitAsked(heard);
     remote.fetchState().then(
       (reply) => {
@@ -376,10 +402,10 @@ export function createStore(deps: StoreDeps): GameStore {
         adopt(reply.state);
         notify();
       },
-      () => {
-        heard.visits = visitMissed(heard.visits);
+      (error: unknown) => {
+        visitFailed(heard, error);
         notify();
-        retryTimer = setTimeout(visit, RETRY_MS, kind, true);
+        retry.after(error, visit, kind);
       },
     );
   };
@@ -439,7 +465,7 @@ export function createStore(deps: StoreDeps): GameStore {
         clearInterval(timer);
         orders?.stop();
         stopped = true;
-        if (retryTimer !== null) clearTimeout(retryTimer);
+        retry.stop();
         save();
       };
     },

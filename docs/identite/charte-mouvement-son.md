@@ -65,7 +65,8 @@ tranche.
   geste chacun. **Le film d'abord** (ADR 0184) : une minute du vrai jeu, muette au départ, son bouton de
   son en haut à droite ; six étapes en bas, puis sept gros titres blancs au milieu, l'accroche et
   « C'est parti », là dès la première seconde. Sans film (réseau faible, données économisées,
-  « réduire les animations »), une image, les six étapes et la phrase de fin. **La descente** : l'eau passe
+  « réduire les animations »), une image, les six étapes et la phrase de fin ; si le téléphone refuse de le
+  lancer seul, la même page et un bouton « lecture » (ADR 0221). **La descente** : l'eau passe
   d'une zone à l'autre par paliers (G-29), la profondeur à chacun, jusqu'aux abysses ; un toucher
   la passe, et « réduire les animations » n'y entre jamais. **La naissance** : la bactérie gravée,
   le nuancier « Votre teinte » (six pastilles, un pigment proposé d'office, ADR 0075) et
