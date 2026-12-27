@@ -156,42 +156,6 @@
   text-wrap: balance;
 }
 
-.film-pitch {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-4);
-}
-
-.film-steps {
-  display: grid;
-  gap: var(--space-1) var(--space-5);
-  margin: 0;
-  padding: 0;
-  font-size: var(--font-size-4);
-  line-height: 1.35;
-  list-style: none;
-  text-align: left;
-}
-
-.film-steps li {
-  display: flex;
-  align-items: baseline;
-  gap: var(--space-3);
-}
-
-.film-goal {
-  margin: 0;
-  font-family: var(--font-title);
-  font-size: var(--font-size-6);
-  font-weight: 600;
-  line-height: 1.1;
-}
-
-.film-goal span {
-  display: block;
-}
-
 .film-stake {
   max-width: 335px;
   margin: 0;
@@ -228,12 +192,8 @@
 }
 
 @media (max-height: 700px) {
-  .film-words,
-  .film-pitch {
-    gap: var(--space-3);
-  }
-
   .film-words {
+    gap: var(--space-3);
     padding-bottom: max(var(--space-4), env(safe-area-inset-bottom));
   }
 
@@ -241,17 +201,8 @@
     font-size: var(--font-size-6);
   }
 
-  .film-steps,
   .film-stake {
     font-size: var(--font-size-3);
-  }
-
-  .film-steps {
-    row-gap: 0;
-  }
-
-  .film-goal {
-    font-size: var(--font-size-5);
   }
 }
 
@@ -326,21 +277,16 @@
     content: none;
   }
 
-  .film-words,
-  .film-pitch {
-    align-items: flex-start;
-    text-align: left;
-  }
-
   .film-words {
+    align-items: flex-start;
     padding: var(--space-4) max(var(--space-6), env(safe-area-inset-right)) var(--space-4)
       var(--space-4);
+    text-align: left;
   }
 }
 
 @media (min-width: 768px) and (min-height: 481px) {
-  .film-words,
-  .film-pitch {
+  .film-words {
     gap: var(--space-5);
   }
 
@@ -353,23 +299,9 @@
     font-size: var(--font-size-8);
   }
 
-  .film-steps,
-  .film-stake {
-    font-size: var(--font-size-5);
-  }
-
-  .film-steps {
-    row-gap: var(--space-2);
-  }
-
   .film-stake {
     max-width: 420px;
-  }
-}
-
-@media (min-width: 1024px) and (min-height: 481px) {
-  .film-goal {
-    font-size: var(--font-size-7);
+    font-size: var(--font-size-5);
   }
 }
 
@@ -382,10 +314,5 @@
 
   .film-step {
     min-height: calc(var(--font-size-6) * 1.1 + var(--space-5));
-  }
-
-  .film-steps {
-    grid-template-rows: repeat(3, auto);
-    grid-auto-flow: column;
   }
 }

@@ -127,7 +127,7 @@ describe("l'arrivée sans film", () => {
 });
 
 describe("les feuilles de l'arrivée", () => {
-  const css = ["Arrival", "ArrivalFilm"]
+  const css = ["Arrival", "ArrivalFilm", "FilmPitch"]
     .map((name) => disk.readFileSync(new URL(`./${name}.css`, import.meta.url), "utf8"))
     .join("\n");
   const rule = (selector: string): string => css.split(`\n${selector} {`)[1]?.split("}")[0] ?? "";

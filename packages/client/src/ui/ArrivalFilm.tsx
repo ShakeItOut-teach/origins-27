@@ -6,11 +6,8 @@ import {
   FILM_HEIGHT,
   FILM_WIDTH,
   filmFit,
-  filmGoal,
   filmPlay,
-  filmPromises,
   filmStepAt,
-  filmSteps,
   filmTitleAt,
 } from "../game/arrivalFilm";
 import { emphasisParts } from "../game/emphasis";
@@ -22,6 +19,7 @@ import { startsAtKeyboard, watchKeyboard } from "../game/keyboardInUse";
 import { holdMusic } from "../game/musicHold";
 import { fillText, formatCount, translate } from "../game/text";
 import type { Lang } from "../game/text";
+import { FilmPitch } from "./FilmPitch";
 import { GlyphButton } from "./GlyphButton";
 import { LineIcon } from "./LineIcon";
 import "./ArrivalFilm.css";
@@ -209,37 +207,5 @@ function FilmStep({ lang, shown }: { readonly lang: Lang; readonly shown: FilmSh
       <span className="film-rank">{step?.rank}</span>
       <span className="film-step-text">{step?.text}</span>
     </p>
-  );
-}
-
-function FilmPitch(props: {
-  readonly lang: Lang;
-  readonly titleId: string;
-  readonly still: boolean;
-}) {
-  const { lang, still } = props;
-  return (
-    <div className={still ? "film-pitch" : "voice-only"} data-testid="film-pitch">
-      <ol className="film-steps">
-        {filmSteps(lang).map((step, index) => (
-          <li key={step.text}>
-            <span className="film-rank" aria-hidden="true">
-              {index + 1}
-            </span>
-            {step.text}
-          </li>
-        ))}
-      </ol>
-      {filmPromises(lang).map((promise) => (
-        <p key={promise} className="voice-only">
-          {promise}
-        </p>
-      ))}
-      <h1 className="film-goal" id={props.titleId}>
-        {filmGoal(lang).map((line) => (
-          <span key={line}>{`${line} `}</span>
-        ))}
-      </h1>
-    </div>
   );
 }
