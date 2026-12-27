@@ -1,5 +1,5 @@
 import { withCrowd } from "@o27/core";
-import type { PlayerState } from "@o27/core";
+import type { HumanCard, PlayerState } from "@o27/core";
 import { FRIENDS, elementTier, zoneNameKey } from "@o27/data";
 import type { FriendsRequest } from "@o27/data";
 import type { FriendRead } from "@o27/data/friends-page";
@@ -12,6 +12,7 @@ import { harvestsToCount } from "../game/friendsText";
 import { humanCard } from "../game/human.fixture";
 import { answersIn, mountLive } from "../game/liveHooks.fixture";
 import { takeFreshFocus } from "../game/mapFocus";
+import { forgetHiddenNames, hideName } from "../game/nameVeil";
 import { allied } from "../game/neighbours.fixture";
 import { createStore } from "../game/store";
 import type { FriendTaking } from "../game/store";
@@ -148,6 +149,7 @@ beforeEach(() => {
   vi.stubGlobal("document", { activeElement: null });
 });
 afterEach(() => {
+  forgetHiddenNames();
   vi.unstubAllGlobals();
 });
 
@@ -541,6 +543,36 @@ describe("les vues de l'onglet", () => {
     expect(takeFreshFocus()).toEqual({ spot: { x: 31, y: -44 }, marked: true, id: "o:12" });
     expect(noted.mock.calls).toEqual([["playerMap"]]);
     expect(props.onLeave).toHaveBeenCalledOnce();
+  });
+
+  const NAMED = { name: "Vilain", species: "Lycocaris pelagica" };
+
+  async function named(cards: readonly HumanCard[] = [{ ...humanCard(12), ...NAMED }]) {
+    const held = friend(7, true, { slot: 12, name: NAMED.name });
+    const { props } = stage(page({ friends: [held], counted: 1, paid: 1 }));
+    let seen = { ...withCrowd(allied(), { cards }), tier: elementTier("friends") };
+    const { inner } = open({ ...props, store: { ...props.store, getState: () => seen } });
+    await answersIn();
+    const view = inner();
+    propsOf(view.tree(), FriendPlaces)?.onFriend(held);
+    const sheet = walk(view.tree()).find(({ props: one }) => "friend" in one) as
+      ReactElement<never> | undefined;
+    if (sheet === undefined) throw new Error("fiche absente");
+    const card = mountLive(sheet.type as (all: never) => unknown, sheet.props);
+    const crowd = (next: readonly HumanCard[]): void => {
+      seen = { ...seen, ...withCrowd(seen, { cards: next }) };
+      card.set(sheet.props);
+    };
+    return { view, card, crowd };
+  }
+
+  it("le nom qu'on vient de cacher ne revient pas sur la fiche d'un ami sorti de la foule", async () => {
+    const { card, crowd } = await named();
+    expect(html(card.tree())).toContain(">Vilain</h3>");
+    hideName(NAMED);
+    crowd([]);
+    expect(html(card.tree())).toContain(`>${NAMED.species}</h3>`);
+    expect(html(card.tree())).not.toContain("Vilain");
   });
 
   it("ni ami ni nouvelle : la ligne « Vos amis » n'existe pas", async () => {

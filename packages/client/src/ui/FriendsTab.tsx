@@ -124,7 +124,8 @@ function FriendView(
     readonly onEnded: () => void;
   },
 ) {
-  const { lang, store, book, friend, onLeave, onEnded } = props;
+  const { lang, store, book, onLeave, onEnded } = props;
+  const friend = useUnnamed(props.friend);
   const [asked, setAsked] = useState(false);
   const isKnown = "id" in friend;
   const link = useFriendBond({

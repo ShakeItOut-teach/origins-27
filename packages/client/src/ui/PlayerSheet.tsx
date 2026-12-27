@@ -5,6 +5,7 @@ import { Friends } from "../game/friendDesk";
 import { sharedFriendsBook } from "../game/friendsBook";
 import { noteGesture } from "../game/gestures";
 import { requestMapFocus } from "../game/mapFocus";
+import { useUnnamed } from "../game/nameVeil";
 import { PageFrame } from "../game/pageFrame";
 import { UNKNOWN, playerFacts } from "../game/playerFacts";
 import { translate } from "../game/text";
@@ -29,10 +30,11 @@ export function PlayerSheet({ state, lang, slot, toldName, friend, onClose }: Pr
   const [ending, setEnding] = useState(false);
   const desk = useContext(Friends);
   const book = desk === null ? null : sharedFriendsBook(desk);
-  const told = toldName !== undefined && !humansBySlot(state).has(slot);
-  const known = told ? UNKNOWN : playerFacts(state, slot);
+  const isTold = toldName !== undefined && !humansBySlot(state).has(slot);
+  const known = isTold ? UNKNOWN : playerFacts(state, slot);
   const [met] = useState(known);
-  const facts = met.human && !known.human ? { ...met, place: null } : known;
+  const facts = useUnnamed(met.human && !known.human ? { ...met, place: null } : known);
+  const { name: told } = useUnnamed({ name: toldName });
   const link = useFriendBond({
     ...{ state, slot, isNamed: toldName !== undefined || met.human },
     book: friend === undefined ? book : null,
@@ -43,7 +45,7 @@ export function PlayerSheet({ state, lang, slot, toldName, friend, onClose }: Pr
     if (isAsking) book?.visit();
   }, [isAsking, book]);
   const { place } = facts;
-  const name = facts.name ?? toldName ?? translate(lang, "battle.camp.unknown");
+  const name = facts.name ?? told ?? translate(lang, "battle.camp.unknown");
   const onMap =
     place === null || ending
       ? null
@@ -56,7 +58,7 @@ export function PlayerSheet({ state, lang, slot, toldName, friend, onClose }: Pr
     <PageFrame.Provider value={false}>
       <SheetFrame
         title={name}
-        under={<PlayerSpecies species={facts.species} />}
+        under={<PlayerSpecies species={facts.species ?? null} />}
         testId="player-sheet"
         closeLabel={translate(lang, "action.close")}
         onClose={onClose}

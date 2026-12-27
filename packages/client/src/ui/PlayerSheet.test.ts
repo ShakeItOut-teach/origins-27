@@ -2,7 +2,7 @@ import { withCrowd } from "@o27/core";
 import type { HumanCard, PlayerState } from "@o27/core";
 import type * as React from "react";
 import { createElement } from "react";
-import type { ComponentProps } from "react";
+import type { ComponentProps, ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Friends } from "../game/friendDesk";
@@ -10,6 +10,7 @@ import type { FriendDesk } from "../game/friendDesk";
 import { sharedFriendsBook } from "../game/friendsBook";
 import { humanCard } from "../game/human.fixture";
 import { takeFreshFocus } from "../game/mapFocus";
+import { forgetHiddenNames, hideName } from "../game/nameVeil";
 import { allied } from "../game/neighbours.fixture";
 import { PageFrame } from "../game/pageFrame";
 import { createPlayedLink } from "../game/playedLink";
@@ -63,6 +64,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  forgetHiddenNames();
   vi.unstubAllGlobals();
 });
 
@@ -178,6 +180,23 @@ describe("la fiche d'un joueur (ADR 0193)", () => {
     expect(book.read()).toMatchObject({ status: "ready", page: { friends: [] } });
     end?.onEnded();
     expect(onClose).toHaveBeenCalledOnce();
+  });
+
+  it("le nom qu'on vient de cacher ne revient pas en titre quand le joueur quitte la foule", () => {
+    const species = "Lycocaris pelagica";
+    const all = { lang: "fr" as const, slot: 12, onClose: noop };
+    const named = at(9, { ...card, name: "Vilain", species });
+    const ranked = mountLive(PlayerSheet, { ...all, state: named });
+    const raided = mountLive(PlayerSheet, { ...all, state: at(9), toldName: "Vilain" });
+    const seen = (live: { readonly tree: () => unknown }): string =>
+      renderToStaticMarkup(live.tree() as ReactElement);
+    for (const live of [ranked, raided]) expect(seen(live)).toMatch(/<h2[^>]*>Vilain</);
+    hideName({ name: "Vilain", species });
+    ranked.set({ ...all, state: at(9) });
+    for (const live of [ranked, raided]) {
+      expect(seen(live)).toMatch(new RegExp(`<h2[^>]*>${species}<`));
+      expect(seen(live)).not.toMatch(/Vilain|undefined/);
+    }
   });
 
   it("un invité dont on n'a pas la vitrine : « Un rival », sans visage ni carte (ADR 0192)", () => {
