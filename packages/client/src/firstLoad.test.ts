@@ -96,6 +96,7 @@ describe("le premier chargement (F-15)", () => {
     "client/src/game/useNaming.ts",
     "client/src/game/naming.ts",
     "client/src/game/backKey.ts",
+    "core/src/player-name.ts",
     "client/src/ui/PortraitCase.tsx",
     "client/src/ui/AccountFace.tsx",
     "client/src/ui/Portrait.tsx",

@@ -9,7 +9,7 @@ import { deserializeState, serializeState, summarizeAbsence } from "./index";
 import { SAVE_V27, SAVE_V27_RETIRED } from "./saves.fixture";
 import { levelCost, levelDuration, topLevel } from "./stats";
 import {
-  inVersion44,
+  inVersion45,
   withExperience,
   withSingleSorties,
   withoutCounter,
@@ -34,7 +34,7 @@ describe("l'Emballeur et l'Estomac quittent les sauvegardes (ADR 0136)", () => {
   it("une partie de la version 27 perd leurs niveaux, et retrouve ce qu'elle avait payé", () => {
     const before = raw();
     const state = deserializeState(SAVE_V27_RETIRED);
-    expect(state.version).toBe(44);
+    expect(state.version).toBe(45);
     expect(state.organelles.golgi).toBe(0);
     expect(state.organelles.lysosome).toBe(0);
     expect(state.presence?.organelles.golgi).toBe(0);
@@ -60,7 +60,7 @@ describe("l'Emballeur et l'Estomac quittent les sauvegardes (ADR 0136)", () => {
   });
 
   it("tout le reste de la partie est identique avant et après", () => {
-    const before = JSON.parse(inVersion44(SAVE_V27_RETIRED)) as Raw;
+    const before = JSON.parse(inVersion45(SAVE_V27_RETIRED)) as Raw;
     const written = JSON.parse(serializeState(deserializeState(SAVE_V27_RETIRED))) as Raw;
     const after = { ...written, ...withSingleSorties(written) } as Raw;
     const changed = [

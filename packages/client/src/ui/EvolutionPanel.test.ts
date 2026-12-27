@@ -1,4 +1,4 @@
-import { DAY_MS, createPlayer } from "@o27/core";
+import { BOOST_MS, DAY_MS, createPlayer } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { BALANCE, EVOLUTION_BRANCHES, EVOLUTION_IDS } from "@o27/data";
 import { createElement } from "react";
@@ -7,6 +7,7 @@ import { describe, expect, it } from "vitest";
 import { BRANCH_TONES } from "../game/glyphsBranches";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
+import { readSheet, ruleOf } from "../game/tokenSheet.fixture";
 import { EvolutionPanel } from "./EvolutionPanel";
 
 /**
@@ -118,5 +119,46 @@ describe("l'arbre des évolutions tient sur un écran (ADR 0120)", () => {
     const html = panel(player(27), "fr");
     expect(html).toContain("research-tree is-spread is-compact");
     expect(html).not.toContain("research-tree-name");
+  });
+});
+
+describe("sur un petit téléphone, une évolution en cours (ADR 0219)", () => {
+  const running = (reserve: number, left: number): PlayerState => ({
+    ...player(27),
+    boostMs: reserve * BOOST_MS,
+    research: { evolution: "venom", toLevel: 3, endsAt: NOW + left * BOOST_MS },
+  });
+  const RUNNING =
+    /<p class="sheet-building" data-testid="research">.*?<\/p><div class="sheet-tools">/;
+  const boosts = (html: string): number => html.match(/class="sheet-boost-left"/g)?.length ?? 0;
+
+  it("les deux boutons d'accélérateur se voient sans défiler, un seul aussi", () => {
+    for (const lang of ["fr", "en"] as const) {
+      for (const [reserve, left, count] of [
+        [14, 30, 2],
+        [135, 3, 2],
+        [135, 0.5, 1],
+        [0.4, 5, 1],
+        [0, 5, 0],
+      ] as const) {
+        const html = panel(running(reserve, left), lang);
+        expect(html).toMatch(RUNNING);
+        expect(boosts(html)).toBe(count);
+      }
+      const still = panel({ ...player(27), boostMs: 135 * BOOST_MS }, lang);
+      expect(still).not.toContain("sheet-building");
+      expect(still).toContain('class="tree-detail"');
+    }
+    const [tall = "", small = ""] = readSheet("../ui/TreeDetail.css").split(
+      "@media (max-height: 640px) and (max-width: 767px) {",
+    );
+    const busy = ".evolutions:has(> .sheet-building)";
+    const detail = ruleOf(small, `${busy} > .tree-detail:not(.is-still)`);
+    expect(detail).toContain("position: static");
+    expect(detail).toContain("max-height: none");
+    expect(detail).toContain("overflow: visible");
+    expect(ruleOf(small, `${busy} .tree-detail-act`)).toContain("position: static");
+    expect(tall).not.toContain(".evolutions");
+    expect(ruleOf(tall, ".tree-detail")).toContain("position: sticky");
   });
 });

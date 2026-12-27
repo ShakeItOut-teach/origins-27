@@ -2,12 +2,13 @@
 import type { UpdateTextKey } from "../fr/updates";
 
 export const enUpdates = {
-  "update.chosenName":
-    "Choose your name: in “My game”, Profile tab, tap the pencil next to your name. Everyone will see it, and you can change it once a week.",
+  "update.quickFinish": "Your boosters finish a worksite or an evolution at once: tap “Finish”.",
   "update.friendsTab":
     "“My game” has a Friends tab: share your link or your QR code. Each friend it brings gets a hero chest, and earns you another when they are well under way.",
   "update.friendAsk":
     "A human rival in your ocean can become your friend: tap them in the ranking, then “Ask to be friends”. The requests you receive are in “My game”, Friends tab.",
+  "update.chosenName":
+    "Choose your name: in “My game”, Profile tab, tap the pencil next to your name. Everyone will see it, and you can change it once a week.",
   "update.spliceosomeArrives":
     "New organelle: {organelle}. You can build it once your first research into more powerful daughter cells is done, and it transforms the ones you already have.",
   "update.alliedHelp":

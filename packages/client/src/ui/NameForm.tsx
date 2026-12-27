@@ -4,6 +4,7 @@ import type { CSSProperties } from "react";
 import { useBackKey } from "../game/backKey";
 import { keepKeyboard } from "../game/keyboardRoom";
 import {
+  blamesName,
   isUnfinished,
   nameLength,
   nameText,
@@ -11,6 +12,7 @@ import {
   refusalText,
   typedProblem,
 } from "../game/naming";
+import type { NameRefusal } from "../game/naming";
 import { countOf } from "../game/text";
 import type { Lang } from "../game/text";
 import { useKeyboardRoom } from "../game/useKeyboardRoom";
@@ -31,9 +33,10 @@ function useEscape(onEscape: () => void) {
       event.stopPropagation();
       leave();
     };
-    held.addEventListener("keydown", onKeyDown);
+    const sheet = held.closest<HTMLElement>('[role="dialog"]') ?? held;
+    sheet.addEventListener("keydown", onKeyDown, true);
     return () => {
-      held.removeEventListener("keydown", onKeyDown);
+      sheet.removeEventListener("keydown", onKeyDown, true);
     };
   }, []);
   return form;
@@ -42,12 +45,11 @@ function useEscape(onEscape: () => void) {
 function Said(props: {
   readonly lang: Lang;
   readonly id: string;
-  readonly writing: Writing;
+  readonly refusal: NameRefusal | null;
+  readonly isWrong: boolean;
   readonly left: number;
 }) {
-  const { lang, id, writing, left } = props;
-  const refusal = writing.refusal ?? typedProblem(writing.typed);
-  const isWrong = refusal !== null && (writing.refusal !== null || !isUnfinished(refusal));
+  const { lang, id, refusal, isWrong, left } = props;
   return (
     <p
       className={`name-said${isWrong ? " is-wrong" : ""}`}
@@ -71,6 +73,8 @@ export function NameForm(props: {
 }) {
   const { lang, naming, writing, now } = props;
   const { isSending, leave, send } = naming;
+  const refusal = writing.refusal ?? typedProblem(writing.typed);
+  const isWrong = refusal !== null && (writing.refusal !== null || !isUnfinished(refusal));
   const id = useId();
   const field = useRef<HTMLInputElement>(null);
   const keyboard = useKeyboardRoom();
@@ -110,7 +114,7 @@ export function NameForm(props: {
           enterKeyHint="done"
           maxLength={PLAYER_NAME_REQUEST_MAX}
           readOnly={isSending}
-          aria-invalid={writing.refusal !== null}
+          aria-invalid={isWrong && blamesName(refusal)}
           aria-describedby={`${id}-said`}
           value={writing.typed}
           data-testid="name-input"
@@ -122,12 +126,16 @@ export function NameForm(props: {
           {countOf(lang, nameLength(writing.typed), PLAYER_NAME.maxLength)}
         </span>
       </div>
-      <Said {...{ lang, writing }} id={`${id}-said`} left={nextChange(naming.view, now) ?? 0} />
+      <Said
+        {...{ lang, refusal, isWrong }}
+        id={`${id}-said`}
+        left={nextChange(naming.view, now) ?? 0}
+      />
       <div className="name-actions">
         <button
           type="button"
           className="button button-quiet"
-          aria-disabled={isSending}
+          disabled={isSending}
           data-testid="name-cancel"
           onMouseDown={keepKeyboard}
           onClick={cancel}

@@ -24,6 +24,23 @@ describe("la réponse de /nom, lue par l'appareil", () => {
     ]);
   });
 
+  it("une réponse perdue ne dit que ce qu'on sait : le nom n'est pas confirmé", () => {
+    expect(frProfileName["name.failed"]).toBe(
+      "Ce nom n’est pas confirmé. Réessayez dans un instant.",
+    );
+    expect(enProfileName["name.failed"]).toBe("This name is not confirmed. Try again in a moment.");
+  });
+
+  it("chaque refus dit la suite, dans les deux langues (G-38)", () => {
+    for (const key of ["name.reserved", "name.latin", "name.insult", "name.taken"] as const) {
+      expect(frProfileName[key]).toMatch(/Essayez-en un autre\.$/);
+      expect(enProfileName[key]).toMatch(/Try another one\.$/);
+    }
+    expect(enProfileName["name.sanctioned"]).toBe(
+      "You received a warning: no new name this season.",
+    );
+  });
+
   it("un mot que cet écran ne connaît pas se lit « rien de décidé »", () => {
     expect(NameReadSchema.parse({ ...READ, chosen: "tomorrow" }).chosen).toBeUndefined();
   });

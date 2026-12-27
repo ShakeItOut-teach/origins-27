@@ -19,7 +19,7 @@ describe("l'exemple figé de la version 40 (B-20)", () => {
   it("se relit et se réécrit à l'identique, les crédits des dons du jour compris", () => {
     expect(SAVE_V40).toContain(TODAY);
     const state = deserializeState(SAVE_V40);
-    expect(state.version).toBe(44);
+    expect(state.version).toBe(45);
     expect(allianceToday(state)).toMatchObject({ donations: 5, donationCredits: 260 });
     expect(serializeState(state)).toBe(renumbered(SAVE_V40, 40));
   });

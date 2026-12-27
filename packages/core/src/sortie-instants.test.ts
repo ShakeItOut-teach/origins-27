@@ -2,7 +2,7 @@ import { BALANCE, HEROES, HERO_IDS, HERO_SLOTS } from "@o27/data";
 import type { BannerId, HeroId, HeroSlot, Order } from "@o27/data";
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { formerSave, inVersion44, withoutCounter } from "./save-former.fixture";
+import { formerSave, inVersion45, withoutCounter } from "./save-former.fixture";
 import { SAVE_V33_HALF_INSTANT } from "./saves.fixture";
 import { firstSortie } from "./sorties";
 import { slotAccepts } from "./heroes";
@@ -225,7 +225,7 @@ describe("une partie écrite avec une demi-milliseconde se relit et son groupe r
     );
     const state = deserializeState(SAVE_V33_HALF_INSTANT);
     expect(formerSave(serializeState(state), 33)).toBe(
-      inVersion44(withoutCounter(SAVE_V33_HALF_INSTANT))
+      inVersion45(withoutCounter(SAVE_V33_HALF_INSTANT))
         .replace("993036.5", "993036")
         .replace("1001036.5", "1001036"),
     );

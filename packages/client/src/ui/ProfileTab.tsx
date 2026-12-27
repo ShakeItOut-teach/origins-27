@@ -41,6 +41,11 @@ export function ProfileTab({ lang, store, onGo, hidden, community }: Props) {
       }),
     [store],
   );
+  const isAnswered =
+    naming !== null && (naming.isChanged || (naming.sent?.refusal ?? null) !== null);
+  useEffect(() => {
+    if (isAnswered) setTold(null);
+  }, [isAnswered]);
   if (hidden) return null;
   if (naming !== null && naming.writing !== null) {
     const { writing } = naming;

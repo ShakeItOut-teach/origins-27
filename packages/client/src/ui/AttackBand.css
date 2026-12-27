@@ -83,6 +83,10 @@
   font-size: var(--font-size-4);
 }
 
+.attack-facts dd {
+  overflow-wrap: anywhere;
+}
+
 .attack-facts .attack-number {
   font-family: var(--font-number);
   font-weight: 500;

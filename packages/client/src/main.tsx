@@ -11,6 +11,7 @@ import { createRoot } from "react-dom/client";
 import { browserSide, moveAgain, settleAddress } from "./addressBoot";
 import { bringsCode, createApi, isLinkReturn } from "./game/api";
 import type { ApiDeps } from "./game/api";
+import { leaveHeldPage } from "./game/backMark";
 import { SERVER } from "./game/config";
 import { Friends } from "./game/friendDesk";
 import { createPlayedLink } from "./game/playedLink";
@@ -67,6 +68,7 @@ const browser = browserSide(
 );
 const addressBoot = await settleAddress(SERVER, browser);
 moving = false;
+leaveHeldPage(window.history);
 
 // D'où vient le joueur : on le lit avant de nettoyer l'adresse, et on ne retient que la première fois.
 const source = rememberSource(

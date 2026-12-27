@@ -15,6 +15,9 @@ const SIZES = [
   { width: 1280, height: 800 },
 ];
 const no = () => undefined;
+const CODE = "K7PM2Q";
+const HOST = { name: WIDE, portrait: null, hue: 20 };
+const asked = (reply) => `() => Promise.resolve(Response.json(${JSON.stringify(reply)}))`;
 
 async function views() {
   const { createServer } = await import(
@@ -33,6 +36,8 @@ async function views() {
     require.resolve("react-dom/server", { paths: [CLIENT] }),
   );
   const played = await get("game/tournament.fixture.ts");
+  const { rivalTarget } = await get("game/cutTargets.ts");
+  const { troopPlayer, sent, raid } = await get("game/sorties.fixture.ts");
   const battle = await get("ui/battleSheet.fixture.ts");
   const { allied, NOW } = await get("game/neighbours.fixture.ts");
   const { humanCard } = await get("game/human.fixture.ts");
@@ -68,8 +73,49 @@ async function views() {
   };
   const apex = { name: WIDE, lineage: "ankylosaur", day: 9, place: 12, me: false };
   const friend = { id: 1, name: WIDE, portrait: null, hue: 20, slot: 12, counted: true };
-  const page = { status: "done", code: "K7PM2Q", counted: 1, paid: 1, chests: 1 };
+  const page = { status: "done", code: CODE, counted: 1, paid: 1, chests: 1 };
   const friends = { ...page, friends: [friend], news: [{ id: 1, kind: "counted", name: WIDE }] };
+  const attack = (id, more) => ({
+    ...{ id, attackerSlot: 40, attackerName: WIDE, defenderSlot: 5, defenderName: WIDE },
+    ...{
+      attackerBanner: banner,
+      defenderBanner: banner,
+      arrivesAt: NOW + 9e6,
+      resolveAt: NOW + 9e6,
+      status: "pending",
+      summary: null,
+    },
+    ...{ battle: null, mine: false, aimed: false, helping: false, helpers: [], ...more },
+  });
+  const over = {
+    fought: true,
+    attackerWon: true,
+    attackerLost: 3,
+    defenderLost: 4,
+    helpersLost: 0,
+  };
+  const feeds = {
+    attacks: [
+      attack("a", { helpers: [WIDE] }),
+      attack("b", { aimed: true }),
+      attack("c", { status: "resolved", resolveAt: NOW - 9e6, summary: over }),
+    ],
+    spies: [
+      {
+        id: "s",
+        spyName: WIDE,
+        targetName: WIDE,
+        success: true,
+        at: NOW - 9e6,
+        mine: false,
+        aimed: false,
+      },
+    ],
+  };
+  const politics = { leaders: { [banner]: mates[0] }, votes: {}, wars: [] };
+  const elected = core.withCrowd(state, { ...state.crowd, politics });
+  const foes = { crowd: { cards: [named(battle.human())], taken: {} } };
+  const raided = { ...battle.player(), ...foes, reports: [battle.report()] };
   const list = { lang: "fr", state: crowd, onOrder: no, onClose: no, onNews: no, onFriend: no };
   const asks = {
     lang: "fr",
@@ -123,6 +169,29 @@ async function views() {
       { hidden: [{ slot: 12, name: WIDE }], lang: "fr", onAsk: no },
     ],
     ["ui/PoliticsPanel", "PoliticsPanel", { ...list, state }],
+    [
+      "ui/AllianceSheet",
+      "AllianceSheet",
+      { ...list, state: elected, part: "politics", news: null, chat: null },
+      "ui/AllianceSheet",
+      "chef-elu",
+    ],
+    [
+      "ui/AttackBand",
+      "AttackSheet",
+      { lang: "fr", t, at: NOW + 9e6, now: NOW, who: WIDE, onClose: no },
+    ],
+    [
+      "ui/CutMarches",
+      "CutMarches",
+      {
+        ...{ ...list, state: sent(troopPlayer(), raid(0)), onTarget: no },
+        targetOf: () => rivalTarget(around, named(rival)),
+      },
+      "ui/MapView",
+    ],
+    ["ui/FeedsPanel", "FeedsPanel", { ...list, state, feeds, onRefresh: no, onOpenBattle: no }],
+    ["ui/JournalSheet", "JournalSheet", { ...list, state: raided, isNew: () => true }],
     ["ui/AllianceSheet", "AllianceSheet", { ...list, state, part: "help", news: null, chat: null }],
     ["ui/ContestSheet", "ContestSheet", list],
     ["ui/GazetteSheet", "GazetteSheet", list],
@@ -136,12 +205,36 @@ async function views() {
       { lang: "fr", name: WIDE, onOpen: no, onClose: no },
     ],
   ];
+  const podium = async () => {
+    const { ClosedSpeciesLine } = await get("ui/ClosedSpeciesLine.tsx");
+    const species = {
+      ...{ name: WIDE, banner, landed: true, landedDay: 21, lineage: "ankylosaur" },
+      ...{
+        families: [],
+        mutations: ["harpoon"],
+        zone: 4,
+        nucleus: 3,
+        power: 900,
+        cell: 10,
+        kills: 2,
+      },
+    };
+    const line = { t, lang: "fr", species, world: 1, place: "I" };
+    return renderToStaticMarkup(
+      createElement("ol", { className: "closing-list" }, createElement(ClosedSpeciesLine, line)),
+    );
+  };
   const shown = [];
-  for (const [module, name, props, from = module] of parts) {
+  for (const [module, name, props, from = module, as = name] of parts) {
     const View = (await get(`${module}.tsx`))[name];
     const html = renderToStaticMarkup(createElement(View, props));
-    shown.push({ name, html, module: from });
+    shown.push({ name: as, html, module: from });
   }
+  shown.push({
+    name: "ClosedSeason",
+    html: await podium(),
+    module: "ui/ClosedSeason",
+  });
   const report = battle.report({ at: NOW - 1000, foe: WIDE });
   const facts = { foe: WIDE, attacker: WIDE, defender: WIDE };
   shown.push({
@@ -149,21 +242,66 @@ async function views() {
     html: battle.render(report, true, facts, true),
     module: "ui/BattleSheet",
   });
-  const podium = `<ol class="closing-list"><li class="closing-line"><p class="closing-place">I</p><p class="species-name closing-name">${WIDE}</p></li></ol>`;
-  shown.push({ name: "ClosedSeason", html: podium, module: "ui/ClosedSeason" });
+  shown.push({
+    name: "BattleSheet-rival",
+    html: battle.render(battle.report(), true, undefined, false, foes),
+    module: "ui/BattleSheet",
+  });
+  shown.push(
+    {
+      name: "InvitedBy",
+      module: "ui/InvitedBy",
+      props: `({ lang: "fr", invited: { code: "${CODE}", arrival: "elsewhere" }, ask: ${asked({ host: HOST })} })`,
+    },
+    {
+      name: "FriendLinkSheet",
+      module: "ui/FriendLinkSheet",
+      isAlone: true,
+      props: `(() => {
+        const state = ${JSON.stringify(state)};
+        return {
+          ...{ lang: "fr", code: "${CODE}", isHeld: false, onDone: () => undefined },
+          store: { subscribe: () => () => undefined, getState: () => state },
+          ask: ${asked({ host: { ...HOST, otherOcean: true } })},
+        };
+      })()`,
+    },
+    {
+      name: "FriendsTab",
+      module: "ui/FriendsTab",
+      press: ["friends-all", "friend-row-1"],
+      props: `(async () => {
+        const { createFriendsBook } = await import("/src/game/friendsBook.ts");
+        const state = ${JSON.stringify(state)};
+        const [seen, never] = [new Set(), () => () => undefined];
+        return {
+          ...{ lang: "fr", hidden: false, onScene: never, onLeave: never },
+          book: createFriendsBook(${asked({ ...friends, requests: [], sent: [] })}, () => 1000),
+          store: {
+            ...{ subscribe: never, getState: () => state, send: never, takeFriendChests: never },
+            ...{ getFriendTaking: () => "none", getFriendChests: () => 0 },
+            ...{ getFriendRequests: () => 0, getSeenRequests: () => seen, friendRequestSeen: never },
+          },
+        };
+      })()`,
+    },
+  );
   await vite.close();
   return shown.filter(({ name }) => new RegExp(ONLY).test(name));
 }
 
-const put = ({ html, module }) => `(async () => {
-  await import("/src/${module}.tsx");
+const put = ({ name, html = "", module, props, press = [], isAlone = false }) => `(async () => {
+  const part = await import("/src/${module}.tsx");
+  window.__essai?.unmount();
+  delete window.__essai;
+  document.querySelector("#root")?.remove();
   document.querySelector("#essai")?.remove();
   const box = document.createElement("div");
   box.id = "essai";
   box.style.cssText = "position:fixed;inset:0;z-index:9999;overflow:auto;background:var(--night)";
   const html = ${JSON.stringify(html)};
   box.innerHTML = "<style>#essai * { animation: none !important }</style>" + html;
-  if (box.querySelector(".sheet, .note, .battle") === null) {
+  if (!${String(isAlone)} && box.querySelector(".sheet, .note, .battle") === null) {
     const sheet = document.createElement("div");
     sheet.className = "sheet";
     sheet.style.cssText = "margin:0 auto;width:min(100%,560px)";
@@ -171,6 +309,20 @@ const put = ({ html, module }) => `(async () => {
     box.append(sheet);
   }
   document.body.append(box);
+  const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+  if (${String(props !== undefined)}) {
+    const main = await (await fetch("/src/main.tsx")).text();
+    const lib = async (name) => (await import(main.match(new RegExp('"([^"]*/' + name + '[.]js[^"]*)"'))[1])).default;
+    const [react, dom] = await Promise.all([lib("react"), lib("react-dom_client")]);
+    window.__essai = dom.createRoot(box.querySelector(".sheet") ?? box);
+    window.__essai.render(react.createElement(part["${name}"], await ${props ?? "null"}));
+    await wait(400);
+    for (const id of ${JSON.stringify(press)}) {
+      box.querySelector('[data-testid="' + id + '"]')?.click();
+      await wait(200);
+    }
+  }
+  for (const one of box.querySelectorAll("details")) one.open = true;
   const text = document.createTreeWalker(box, NodeFilter.SHOW_TEXT);
   const found = new Set();
   let names = 0;
@@ -182,6 +334,7 @@ const put = ({ html, module }) => `(async () => {
     names += Number(isName);
     if (isName && getComputedStyle(node.parentElement).fontStyle === "italic") found.add("nom en italique");
     if (getComputedStyle(node.parentElement).textOverflow === "ellipsis") continue;
+    if (node.parentElement.closest(".voice-only")) continue;
     range.selectNodeContents(node);
     for (const line of range.getClientRects())
       if (line.width > 1 && line.right > sheet.right + 0.5) found.add("« " + node.data.slice(0, 20) + " » sort");
@@ -190,6 +343,17 @@ const put = ({ html, module }) => `(async () => {
     if (one.scrollWidth > one.clientWidth + 1 && one.clientWidth > 1 && getComputedStyle(one).display !== "inline"
       && !one.closest("svg") && getComputedStyle(one).textOverflow !== "ellipsis" && one.textContent.includes("${WIDE}"))
       found.add("." + one.className + " déborde");
+  for (const row of box.querySelectorAll(".politics-row")) {
+    const [badge, ...others] = [".badge", ".politics-votes", "button"]
+      .map((one) => row.querySelector(one)?.getBoundingClientRect());
+    if (badge !== undefined && others.some((one) => one !== undefined && badge.right > one.left
+      && badge.left < one.right && badge.bottom > one.top && badge.top < one.bottom))
+      found.add("« Chef » recouvre la voix ou le bouton");
+  }
+  const first = document.createTreeWalker(box, NodeFilter.SHOW_TEXT, (node) =>
+    node.data.includes("${WIDE}") ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP).nextNode();
+  const at = first?.parentElement.getBoundingClientRect();
+  if (at && (at.top < 0 || at.bottom > innerHeight)) first.parentElement.scrollIntoView({ block: "center" });
   return { names, found: [...found] };
 })()`;
 

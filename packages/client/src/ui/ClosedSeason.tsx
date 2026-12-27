@@ -6,11 +6,10 @@
  */
 import { museumPlate } from "@o27/core";
 import type { PlayerState } from "@o27/core";
-import { BALANCE } from "@o27/data";
 import type { TextKey } from "@o27/data";
 import type { ComponentProps, ReactNode } from "react";
 import { useEffect, useState } from "react";
-import type { ClosedSpecies, PodiumMine, SeasonPodium } from "../game/podium";
+import type { PodiumMine, SeasonPodium } from "../game/podium";
 import {
   PODIUM_START,
   mineNote,
@@ -19,22 +18,19 @@ import {
   pollPodium,
 } from "../game/podium-poll";
 import type { PodiumPoll, PodiumView } from "../game/podium-poll";
-import { apexFigureSrc } from "../game/apexFigure";
 import { romanRank } from "../game/roman";
 import {
   apexPlace,
   bannerLine,
-  choicesLine,
   frozenLevels,
   levelTag,
   organelleLevel,
-  speciesDetails,
-  worldLine,
 } from "../game/season-close";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { SLOT_POSITION } from "../cell/slots";
 import type { TournamentReply } from "../game/tournament";
+import { ClosedSpeciesLine } from "./ClosedSpeciesLine";
 import { CellCanvas, TournamentSection } from "./OnDemandViews";
 import { OrganelleGlyph } from "./OrganelleGlyph";
 import { PlateCard } from "./PlateCard";
@@ -79,45 +75,6 @@ function FrozenLevels({ state, lang }: { readonly state: PlayerState; readonly l
   ));
 }
 
-/** Une espèce : sa place, son nom, son monde, sa bannière, sa figure et ses choix réalisés. */
-function Species({
-  t,
-  lang,
-  species,
-  world,
-  place,
-}: {
-  readonly t: Text;
-  readonly lang: Lang;
-  readonly species: ClosedSpecies;
-  readonly world: number;
-  /** Sa place sur le podium ; vide pour la ligne du joueur, que ses rangs disent déjà. */
-  readonly place: string;
-}) {
-  return (
-    <li className="closing-line" data-testid="closing-species">
-      {species.landed && species.lineage !== null && (
-        <img className="fossil-figure" src={apexFigureSrc(species.lineage)} alt="" loading="lazy" />
-      )}
-      {place !== "" && <p className="closing-place">{place}</p>}
-      <p className="species-name closing-name">{species.name}</p>
-      <p>{worldLine(world, species.banner, lang)}</p>
-      <p className="closing-choices">{choicesLine(species, lang)}</p>
-      {species.mutations.length > 0 && (
-        <ul className="closing-mutations">
-          {species.mutations.map((id) => (
-            <li key={id}>
-              {t(`mutation.${id}.name`)}{" "}
-              <small>{t(`family.${BALANCE.mutations[id].family}.name`)}</small>
-            </li>
-          ))}
-        </ul>
-      )}
-      <p className="closing-caption">{speciesDetails(species, lang)}</p>
-    </li>
-  );
-}
-
 /** Le podium de la saison : les premiers, les alliances, les premiers de catégorie, les APEX. */
 function Podium({
   t,
@@ -135,7 +92,7 @@ function Podium({
       {podium.players.length === 0 && none}
       <ol className="closing-list">
         {podium.players.map((player, index) => (
-          <Species
+          <ClosedSpeciesLine
             key={index}
             t={t}
             lang={lang}
@@ -160,7 +117,7 @@ function Podium({
       {podium.firsts.length === 0 && none}
       <ul className="closing-list">
         {podium.firsts.map((first) => (
-          <Species
+          <ClosedSpeciesLine
             key={first.ranking}
             t={t}
             lang={lang}
@@ -174,7 +131,7 @@ function Podium({
       {podium.apex.length === 0 && none}
       <ul className="closing-list" data-testid="closing-apex">
         {podium.apex.map((apex) => (
-          <Species
+          <ClosedSpeciesLine
             key={apex.lineage}
             t={t}
             lang={lang}
@@ -233,7 +190,7 @@ function Mine({
         </li>
       </ul>
       <ul className="closing-list">
-        <Species t={t} lang={lang} species={mine.species} world={mine.world} place="" />
+        <ClosedSpeciesLine t={t} lang={lang} species={mine.species} world={mine.world} place="" />
       </ul>
     </>
   );

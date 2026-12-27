@@ -125,8 +125,9 @@ chaque saison (stromatolithes, Dickinsonia, Opabinia, Tiktaalik, cœlacanthe…)
 
 Demandés par le propriétaire le 2026-11-24, après la première mise en ligne du palier.
 
-- **Accélérateur.** Vaincre un Léviathan en donne un. Il retire une heure au chantier ou à
-  l'évolution en cours (bouton « Accélérer » dans la fiche de l'organite et dans le Noyau).
+- **Accélérateur.** Vaincre un Léviathan en donne un. Il retire jusqu'à une heure au chantier
+  ou à l'évolution en cours, jamais plus que le temps qui reste (boutons « Accélérer » et « Finir »,
+  ADR 0219, dans la fiche de l'organite et dans le Noyau).
   Aujourd'hui un chantier dure au plus un quart d'heure : un accélérateur termine donc
   n'importe quel chantier ; il pèse surtout sur les évolutions de haut niveau.
 - **Alerte.** Dix minutes avant qu'un rival n'attaque, le joueur est prévenu : une bande

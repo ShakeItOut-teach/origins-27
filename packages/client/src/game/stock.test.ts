@@ -1,4 +1,4 @@
-import { orderTier } from "@o27/core";
+import { orderTier, BOOST_MS } from "@o27/core";
 import type { RewardChest } from "@o27/core";
 import { translate } from "./text";
 import { describe, expect, it } from "vitest";
@@ -48,11 +48,11 @@ describe("ce que le stock contient", () => {
 
   it("les accélérateurs n'y sont qu'à partir du palier où ils servent", () => {
     const chests = [chest("quest", 1)];
-    expect(stockItems({ tier: BOOST_TIER - 1, chests, boosts: 3 })).toEqual({
+    expect(stockItems({ tier: BOOST_TIER - 1, chests, boostMs: 3 * BOOST_MS })).toEqual({
       chests: ["quest-1-0"],
       boosts: 0,
     });
-    expect(stockItems({ tier: BOOST_TIER, chests, boosts: 3 })).toEqual({
+    expect(stockItems({ tier: BOOST_TIER, chests, boostMs: 3 * BOOST_MS })).toEqual({
       chests: ["quest-1-0"],
       boosts: 3,
     });

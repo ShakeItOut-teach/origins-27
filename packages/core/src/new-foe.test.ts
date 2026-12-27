@@ -15,6 +15,7 @@ import {
 } from "./index";
 import type { GameEvent, PlayerState, Rival } from "./index";
 import { firstSortie } from "./sorties";
+import { boostsKept } from "./boost";
 
 const HOUR = 3_600_000;
 const SEASON = 1_800_000_000_000;
@@ -100,7 +101,7 @@ describe("un pillage réussi contre un nouvel ennemi (ADR 0080)", () => {
     expect(first.events).toContainEqual(
       expect.objectContaining({ type: "boostGained", count: NEW_FOE }),
     );
-    expect(first.state.boosts).toBe(start.boosts + NEW_FOE);
+    expect(boostsKept(first.state)).toBe(boostsKept(start) + NEW_FOE);
     expect(first.state.beatenRivals).toEqual([target.id]);
 
     // Le même ennemi, une fois rouvert : le butin, mais pas d'accélération.
@@ -110,7 +111,7 @@ describe("un pillage réussi contre un nouvel ennemi (ADR 0080)", () => {
     expect(second?.type === "raidReturned" && second.won).toBe(true);
     expect(second?.type === "raidReturned" && second.boosts).toBe(0);
     expect(again.events.some((event) => event.type === "boostGained")).toBe(false);
-    expect(again.state.boosts).toBe(first.state.boosts);
+    expect(boostsKept(again.state)).toBe(boostsKept(first.state));
     expect(again.state.beatenRivals).toEqual([target.id]);
   });
 
@@ -121,7 +122,7 @@ describe("un pillage réussi contre un nouvel ennemi (ADR 0080)", () => {
     expect(back?.type === "raidReturned" && back.won).toBe(false);
     expect(back?.type === "raidReturned" && back.boosts).toBe(0);
     expect(lost.state.beatenRivals).toEqual([]);
-    expect(lost.state.boosts).toBe(0);
+    expect(boostsKept(lost.state)).toBe(0);
   });
 
   it("deux ennemis différents donnent chacun leur accélération, et la liste se relit", () => {
@@ -129,7 +130,7 @@ describe("un pillage réussi contre un nouvel ennemi (ADR 0080)", () => {
     const first = raidOnce(player({ ...one.army, ...two.army }), one.target, T0);
     const at = first.state.now + HOUR;
     const second = raidOnce(advance(first.state, at).state, two.target, at);
-    expect(second.state.boosts).toBe(2 * NEW_FOE);
+    expect(boostsKept(second.state)).toBe(2 * NEW_FOE);
     expect(second.state.beatenRivals).toEqual([one.target.id, two.target.id].sort());
     const reread = deserializeState(serializeState(second.state));
     expect(reread.beatenRivals).toEqual(second.state.beatenRivals);
@@ -143,7 +144,7 @@ describe("un pillage réussi contre un nouvel ennemi (ADR 0080)", () => {
       expect(back?.type === "raidReturned" && back.won).toBe(true);
       expect(back?.type === "raidReturned" && back.boosts).toBe(0);
       expect(early.events.some((event) => event.type === "boostGained")).toBe(false);
-      expect(early.state.boosts).toBe(0);
+      expect(boostsKept(early.state)).toBe(0);
       expect(early.state.beatenRivals).toEqual([]);
     }
   });
@@ -154,7 +155,7 @@ describe("un pillage réussi contre un nouvel ennemi (ADR 0080)", () => {
     const later = (early.state.placeReadyAt[target.id] ?? early.state.now) + HOUR;
     const opened = { ...advance(early.state, later).state, tier: BOOST_TIER };
     const now = raidOnce(opened, target, later);
-    expect(now.state.boosts).toBe(NEW_FOE);
+    expect(boostsKept(now.state)).toBe(NEW_FOE);
     expect(now.state.beatenRivals).toEqual([target.id]);
   });
 });

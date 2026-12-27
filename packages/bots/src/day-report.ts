@@ -4,6 +4,7 @@
  */
 import {
   allianceView,
+  boostsKept,
   capacity,
   contestBoard,
   leagueOf,
@@ -110,7 +111,7 @@ export function dayReport(state: PlayerState, tally: DayTally): DayReport {
     huntsWon: counts.huntsWon - before.huntsWon,
     starved: counts.starved - before.starved,
     chestsOpened: counts.chestsOpened - before.chestsOpened,
-    boosts: state.boosts,
+    boosts: boostsKept(state),
     allianceLevel:
       view === null
         ? 0

@@ -14,6 +14,7 @@ import type { Lang } from "../game/text";
 import type { BattleReport } from "../game/reportText";
 import { createPart } from "../game/lazyPart";
 import { OnDemand } from "./OnDemand";
+import "./FeedsPanel.css";
 
 const defendSheet = createPart(() => import("./DefendSheet").then((module) => module.DefendSheet));
 

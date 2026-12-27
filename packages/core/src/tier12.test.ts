@@ -18,6 +18,7 @@ import {
 } from "./index";
 import type { PlayerState } from "./index";
 import { SAVE_V26 } from "./saves.fixture";
+import { boostsKept } from "./boost";
 
 const HOUR = 3_600_000;
 const SEASON = 1_800_000_000_000;
@@ -179,7 +180,7 @@ describe("palier 12 : la course à l'APEX", () => {
     expect(
       landed.events.some((event) => event.type === "chestEarned" && event.kind === "apex"),
     ).toBe(false);
-    expect(landed.state.boosts).toBe(sent.state.boosts);
+    expect(boostsKept(landed.state)).toBe(boostsKept(sent.state));
     expect(deserializeState(serializeState(landed.state))).toEqual(landed.state);
     // Une seule fois : le temps qui passe ne le fait pas arriver de nouveau.
     const later = advance(landed.state, endsAt + DAY_MS);
@@ -251,7 +252,7 @@ describe("palier 12 : la course à l'APEX", () => {
     if (!opened.ok) throw new Error("coffre refusé");
     expect(opened.state.chests).toEqual([]);
     expect(opened.state.resources.sugar).toBe(state.resources.sugar + chest.sugar);
-    expect(opened.state.boosts).toBe(state.boosts + chest.boosts);
+    expect(boostsKept(opened.state)).toBe(boostsKept(state) + chest.boosts);
   });
 
   it("la lignée de la terre ferme suit les gènes du joueur", () => {

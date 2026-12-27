@@ -78,13 +78,15 @@ Le serveur fait foi. Il reçoit des ordres, appelle `core`, écrit en base.
 - `notes.ts` (`later`, `noteGestures`) : un travail d'après la réponse, qui ne la retarde ni ne la fait échouer ; lu par `play.ts` et
   `friendChests.ts`.
 - `acceptedOrder.ts` : l'ordre d'un corps, seulement s'il est accepté et pas rejoué ; lu par `sortieMeasure.ts`,
-  `donationMeasure.ts`, `splicingMeasure.ts` et `friendChests.ts`.
+  `donationMeasure.ts`, `splicingMeasure.ts`, `boostMeasure.ts` et `friendChests.ts`.
 - `donationMeasure.ts` : la mesure des dons (règle C-17, ADR 0203) — à chaque `donate` accepté, un don seul ou un lot,
   combien de dons, et combien à `donations` ou à `helping`, sous un nom à part (`noter_gestes`, noms `DONATION_GESTURES`
   que le client ne peut pas envoyer).
 - `splicingMeasure.ts` : la mesure du Spliceosome (règle C-17, ADR 0197) — à chaque `transformTroop`
   accepté, un lot d'un niveau ou de plusieurs, et ses cellules (`noter_gestes`, noms `SPLICING_GESTURES`
   que le client ne peut pas envoyer, 1000 cellules comptées par lot au plus).
+- `boostMeasure.ts` : la mesure des accélérateurs (règle C-17, ADR 0219) — à chaque `useBoost` accepté, une heure,
+  « Finir » ou toute la réserve (`noter_gestes`, noms `BOOST_GESTURES` que le client ne peut pas envoyer).
 - `portraitMeasure.ts` : la mesure de la photo (règle C-17, ADR 0187) — à chaque `choosePortrait`
   accepté, la figure, l'eau et le contour qui changent (`noter_gestes`, sous les noms de
   `portraitGestures`, que le client ne peut pas envoyer). La partie d'avant et celle d'après

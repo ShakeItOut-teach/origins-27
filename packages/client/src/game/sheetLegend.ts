@@ -1,3 +1,4 @@
+import { boostChoices } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import type { OrganelleId } from "@o27/data";
 import { costFacts, queuedLevels } from "./cellFacts";
@@ -25,7 +26,7 @@ export function sheetLegend(state: PlayerState, id: OrganelleId, lang: Lang): Le
   if (shown) icons.push("level");
   if (running !== null) {
     icons.push(line("levelUp"), line("time"), line("clock"));
-    if (state.boosts > 0) icons.push(line("boost"));
+    if (boostChoices(state, "construction").length > 0) icons.push(line("boost"));
   }
   if (queuedLevels(state, id).length > 0) icons.push(line("queue"), "level");
   icons.push(...stepIcons(step, lang));

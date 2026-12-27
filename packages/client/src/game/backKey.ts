@@ -1,4 +1,5 @@
 import { useEffect, useEffectEvent } from "react";
+import { BACK_MARK } from "./backMark";
 
 export interface BackPage {
   readonly history: Pick<History, "pushState" | "back">;
@@ -22,7 +23,7 @@ export function createBackKey(page: BackPage, later: (run: () => void) => void):
     told = onBack;
     if (!isPushed) {
       isPushed = true;
-      page.history.pushState(null, "");
+      page.history.pushState(BACK_MARK, "");
       page.addEventListener("popstate", left);
     }
     return () => {

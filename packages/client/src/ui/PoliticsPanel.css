@@ -14,7 +14,7 @@
 
 .politics-row .politics-name {
   display: inline-flex;
-  flex: 1 1 11rem;
+  flex: 1 1 auto;
   align-items: center;
   min-width: 0;
 }
@@ -36,6 +36,11 @@
 .politics-name,
 .politics p {
   overflow-wrap: anywhere;
+}
+
+.politics-name .badge {
+  flex: none;
+  overflow-wrap: normal;
 }
 
 .politics-list {

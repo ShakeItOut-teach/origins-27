@@ -16,6 +16,7 @@ import {
 } from "./index";
 import type { GameEvent, Heroes, OrderResult, PlayerState } from "./index";
 import { addCells, gainHero } from "./heroes";
+import { boostsKept } from "./boost";
 
 const T0 = 1_800_000_000_000;
 
@@ -342,7 +343,7 @@ describe("le rang d'un coffre (ADR 0139, décisions du 19/12/2026)", () => {
         expect(chest.cells).toBe(chest.cells === 0 ? 0 : rank.essences);
         boosts += chest.boosts;
       }
-      expect(after.boosts).toBe(state.boosts + boosts);
+      expect(boostsKept(after)).toBe(boostsKept(state) + boosts);
       const gained = events.filter((event) => event.type === "boostGained");
       expect(gained).toEqual([{ type: "boostGained", at: state.now, count: boosts }]);
     }

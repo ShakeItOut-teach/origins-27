@@ -1,4 +1,4 @@
-import { bareWord, nameForm, nameWords } from "@o27/core";
+import { bareWord, nameForm, nameWords } from "@o27/core/player-name";
 import { BLOCKED } from "./chat";
 
 const LONG = 5;

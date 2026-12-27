@@ -68,7 +68,7 @@ describe("une partie d'avant le Spliceosome (B-20, ADR 0197)", () => {
   ])("version %s : troupes gardées, bâtiment à zéro, rien en transformation", (_name, save) => {
     const before = raw(save) as unknown as PlayerState;
     const state = deserializeState(save);
-    expect(state.version).toBe(44);
+    expect(state.version).toBe(45);
     expect(state.troops).toMatchObject(before.troops);
     expect(state.organelles.spliceosome).toBe(0);
     expect(state.presence?.organelles.spliceosome ?? 0).toBe(0);

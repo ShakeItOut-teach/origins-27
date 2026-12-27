@@ -81,9 +81,13 @@ export function PortraitCompose(props: Props) {
     const order: Order = { type: "choosePortrait", ...wanted };
     if (!store.send(order).ok) onTold(refusedGap(store.getState(), order));
   };
+  const write = (from: string): void => {
+    onTold(null);
+    naming?.write(from);
+  };
   return (
     <>
-      {naming !== null && <NameHead {...{ state, lang, naming }} />}
+      {naming !== null && <NameHead {...{ state, lang }} naming={{ ...naming, write }} />}
       <div className="portrait-compose">
         <span className="portrait-preview" data-testid="portrait-preview">
           <PlayerFace look={ownLook(state)} size="big" />

@@ -10,7 +10,7 @@ import { NameNote } from "./NameNote";
 const NOW = 5_000_000;
 
 const note = (view: NameView, isChanged = false, lang: Lang = "fr"): string => {
-  const naming = { view, isChanged, isQuiet: false } as Naming;
+  const naming = { view, sent: null, isChanged, isQuiet: false } as Naming;
   return renderToStaticMarkup(
     createElement(NameNote, { lang, naming, now: NOW, children: "rien" }),
   );

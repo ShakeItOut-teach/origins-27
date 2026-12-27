@@ -18,6 +18,10 @@ tournoi.
 
 Changé en partie par l'ADR 0200 (25/12/2026) : la sortie du grand pilleur du monde 77 (graine 7).
 
+Changé en partie par l'ADR 0219 (27/12/2026) : trois contrôles du grand pilleur (tout au rang 20 aux jours 21 à 24, sortie des
+eaux au jour 25 au plus tard, plus de 125 % de la puissance du récolteur) quittent le monde 27 pour la médiane des huit mondes, avec les mêmes
+limites. Le monde 27 garde sa sortie au jour 23 au plus tôt, et `saison.ts` juge toujours ses deux dates dans chacun des huit mondes.
+
 ## Contexte : les mots du propriétaire
 
 La session qui coordonne la refonte a posé trois questions le 19/12/2026 et a transmis ses

@@ -21,6 +21,7 @@ const OPEN = ["account-open"];
 const writes = (typed, more = {}) => ({ press: ["name-edit"], typed, ...more });
 const sends = (word, more = {}) =>
   writes("Mirtal", { word, sends: true, keeps: "Mirtal", ...more });
+const CHOSEN = '[data-testid^="portrait-choice-"][aria-pressed="true"]';
 const HELD = { wears: "Mirtal", name: "Mirtal", nextIn: 2.5 * DAY };
 
 const SCENES = {
@@ -42,21 +43,49 @@ const SCENES = {
     soon: true,
     says: /Prochain changement dans/,
   }),
-  "refus-sanction": sends("sanctioned", { says: /pendant une sanction/ }),
+  "refus-sanction": sends("sanctioned", { says: /avertissement/ }),
   "refus-trop-de-demandes": sends("trop", { says: /Trop de demandes/ }),
   attente: sends("attente", { says: /Choisir ce nom…/ }),
-  panne: sends("panne", { says: /pas parti/ }),
+  panne: sends("panne", { says: /pas confirmé/ }),
   "reponse-perdue": sends("perdue", { keeps: undefined, says: /Nom changé/ }),
   change: sends("done", { keeps: undefined, says: /Nom changé/, misses: ["name-edit"] }),
   semaine: { ...HELD, says: /Prochain changement dans 3 j/, misses: ["name-edit"] },
   "nouveau-changement": { ...HELD, nextIn: null, has: ["name-edit"] },
   "lecture-en-panne": { read: "panne", says: /n’a pas répondu/, has: ["name-retry"] },
+  "lecture-en-attente": { read: "attente", says: /Un instant…/, misses: ["name-edit"] },
+  "panne-apres-une-figure": {
+    ...{ read: "panne", press: [CHOSEN], says: /n’a pas répondu/, has: ["name-retry"] },
+  },
+  eau: { ...HELD, press: ["portrait-part-water"], has: ["name-head"] },
+  contour: { ...HELD, press: ["portrait-part-outline"], has: ["name-head"] },
+  "toucher-le-nom": { ...HELD, nextIn: null, presses: ".name-own", has: ["name-form"] },
+  "toucher-le-nom-la-semaine": { ...HELD, presses: ".name-own", misses: ["name-form"] },
+  "retour-pendant-l-envoi": writes("Mirtal", {
+    ...{ word: "attente", sends: true, back: true },
+    ...{ says: /Un instant…/, has: ["account"], misses: ["name-edit"], focus: "name-head" },
+  }),
+  "retour-puis-refus": writes("Mirtal", {
+    ...{ word: "taken", slow: 2500, sends: true, back: true, rest: 2500 },
+    ...{ says: /Mirtal\s+Ce nom est déjà pris/, has: ["name-edit"] },
+  }),
+  "ferme-pendant-l-envoi": writes("Mirtal", {
+    ...{ word: "attente", sends: true, after: ["glyph-close", "account-open"] },
+    ...{ says: /Un instant…/, misses: ["name-edit"] },
+  }),
+  "ferme-puis-refus": writes(WIDE, {
+    ...{ word: "taken", slow: 3000, sends: true, after: ["glyph-close", "account-open"] },
+    ...{ rest: 2500, says: /Ce nom est déjà pris/, has: ["name-edit"] },
+  }),
   "nom-large": { ...HELD, wears: WIDE, name: WIDE },
   "echap-annule": writes("Mirtal", {
     escape: true,
     has: ["account", "name-edit"],
     focus: "name-edit",
   }),
+  "echap-depuis-un-onglet": writes("Mirtal", {
+    ...{ aside: "account-tab-settings", escape: true, has: ["account", "name-edit"] },
+  }),
+  "recharger-en-ecrivant": writes("Mirtal", { reload: true, misses: ["name-form"] }),
   "retour-annule": writes("Mirtal", {
     back: true,
     has: ["account", "name-edit"],
@@ -112,6 +141,24 @@ const state = `(() => {
   };
 })()`;
 
+async function reload(page) {
+  const entry = "[navigation.currentEntry.index, history.state]";
+  const [writing] = await page.evaluate(entry);
+  await page.evaluate("void setTimeout(() => location.reload(), 0)");
+  await sleep(4000);
+  const [index, mark] = await page.evaluate(entry);
+  return index === writing - 1 && mark === null ? [] : ["un retour de trop après rechargement"];
+}
+
+async function touchThrough(page, selector) {
+  await page.evaluate(`(() => {
+    const box = document.querySelector('${selector}').getBoundingClientRect();
+    document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2)
+      .closest("button")?.click();
+  })()`);
+  await sleep(700);
+}
+
 async function write(page, scene, size) {
   if (size.keys > 0) await keyboard(page, size.keys);
   const before = await page.evaluate(state);
@@ -119,6 +166,8 @@ async function write(page, scene, size) {
   await sleep(300);
   if (scene.soon === true) await page.evaluate(`__nom.nextIn = ${String(2.5 * DAY)}`);
   if (scene.sends === true) await touch(page, byId("name-choose"));
+  if (scene.aside !== undefined)
+    await page.evaluate(`document.querySelector('${byId(scene.aside)}').focus()`);
   if (scene.escape === true)
     for (const type of ["keyDown", "keyUp"])
       await page.call("Input.dispatchKeyEvent", {
@@ -129,7 +178,8 @@ async function write(page, scene, size) {
       });
   if (scene.back === true) await page.evaluate("history.back()");
   for (const id of scene.after ?? []) await touch(page, byId(id));
-  await sleep(500);
+  if (scene.reload === true) return reload(page);
+  await sleep(500 + (scene.rest ?? 0));
   const after = await page.evaluate(state);
   if (after.top === null && size.keys > 0) await keyboard(page, 0);
   return after.top === null || before.top === null || before.top === after.top
@@ -152,13 +202,14 @@ async function play(page, scene, visit, size) {
       told: {},
     }),
   );
-  const { name = null, nextIn = null, word = "done", read = "done" } = scene;
-  await page.before(names({ name, nextIn, word, read }));
+  const { name = null, nextIn = null, word = "done", read = "done", slow = 0 } = scene;
+  await page.before(names({ name, nextIn, word, read, slow }));
   await load(page, `${BASE}/`);
   await sleep(2500);
   for (const id of scene.open ?? OPEN) await touch(page, byId(id));
   if (scene.row !== undefined) await touch(page, byId("ranking-open"), scene.row);
-  for (const id of scene.press ?? []) await touch(page, byId(id));
+  for (const id of scene.press ?? []) await touch(page, id.startsWith("[") ? id : byId(id));
+  if (scene.presses !== undefined) await touchThrough(page, scene.presses);
   if (scene.labels === true)
     await page.evaluate(
       `for (const one of document.querySelectorAll(".map-spot:not(.is-near) .map-label")) one.textContent = "${WIDE}"`,
@@ -180,7 +231,8 @@ async function check(page, scene) {
   if (scene.focus !== undefined && now.focus !== scene.focus)
     found.push(`focus sur ${String(now.focus)}`);
   if (scene.italic !== undefined && now.italic !== scene.italic) found.push("italique");
-  if (scene.wears !== undefined && now.italic !== false) found.push("un nom choisi en italique");
+  if (scene.wears !== undefined && now.typed === null && now.italic !== false)
+    found.push("un nom choisi en italique");
   return found;
 }
 

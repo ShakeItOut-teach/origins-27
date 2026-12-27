@@ -18,6 +18,16 @@ describe("la feuille du Profil", () => {
     );
   });
 
+  it("avec le nom au-dessus, la phrase prend toujours la place libre : les cases ne s'étirent pas", () => {
+    expect(
+      declared(
+        readSheet("../ui/NameHead.css"),
+        ".account-page:has(> .name-head ~ .portrait-note)",
+        "grid-template-rows",
+      ),
+    ).toBe("auto auto auto 1fr");
+  });
+
   it("une partie et une case répondent au survol, seulement à la souris (G-12, G-15)", () => {
     expect(css).toMatch(
       /@media \(hover: hover\) \{\s*\.portrait-part:hover,\s*\.portrait-case:hover \{\s*background: var\(--raised\);/,

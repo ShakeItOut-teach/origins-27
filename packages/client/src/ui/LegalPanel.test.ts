@@ -64,7 +64,14 @@ describe("la page de confidentialité", () => {
     const [fr, en] = (["fr", "en"] as const).map((lang) =>
       renderToStaticMarkup(createElement(LegalPanel, { lang })),
     );
-    const { formerDays, visitorDays } = PLAYER_NAME;
+    const { formerDays, visitorDays, formerShown } = PLAYER_NAME;
+    expect(formerShown).toBe(2);
+    expect(fr).toContain("deux noms précédents");
+    expect(en).toContain("two previous names");
+    for (const word of ["Vos messages", "vos renforts", "attaques", "espionnages", "vous a masqué"])
+      expect(fr).toContain(word);
+    for (const word of ["Your messages", "your reinforcements", "attacks", "spying", "who hid you"])
+      expect(en).toContain(word);
     expect(fr).toContain(`${String(formerDays)} jours`);
     expect(fr).toContain(`${String(visitorDays)} jours`);
     expect(fr).toContain("gardent le nom que vous portiez ce jour-là");

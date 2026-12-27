@@ -14,6 +14,7 @@ import {
 import type { NameRefusal } from "./naming";
 
 const NEXT = 1_800_000_000_000;
+const CHOSEN = NEXT - 7 * 86_400_000;
 type Reply = object | number | "lost";
 
 function server(...replies: Reply[]) {
@@ -30,6 +31,19 @@ function server(...replies: Reply[]) {
   return { asks, renamed, ask, book: createNameBook(ask, { renamed }) };
 }
 
+function slow() {
+  const waiting = new Map<string, (response: Response) => void>();
+  const renamed = vi.fn();
+  const ask = (request: NameRequest): Promise<Response> =>
+    new Promise((done) => {
+      waiting.set("choisir" in request ? "choisir" : "lire", done);
+    });
+  const answer = (to: "choisir" | "lire", reply: object): void => {
+    waiting.get(to)?.(Response.json({ status: "done", name: null, nextAt: null, ...reply }));
+  };
+  return { ask, renamed, answer, book: createNameBook(ask, { renamed }) };
+}
+
 describe("le nom, demandé au serveur", () => {
   it("lire dit quand un changement est possible, et pose le nom du serveur", async () => {
     const { book, renamed, asks } = server({ name: "Mirtal", nextAt: NEXT });
@@ -37,7 +51,60 @@ describe("le nom, demandé au serveur", () => {
     await book.look();
     expect(asks).toEqual([{}]);
     expect(book.read()).toEqual({ status: "known", nextAt: NEXT });
-    expect(renamed).toHaveBeenCalledWith("Mirtal");
+    expect(renamed).toHaveBeenCalledWith("Mirtal", CHOSEN);
+  });
+
+  it("l'envoi en cours, puis son refus, se lisent dans le carnet jusqu'à ce qu'on les oublie", async () => {
+    const { book, answer } = slow();
+    expect(book.sent()).toBeNull();
+    const choice = book.choose(" Mirtal ");
+    book.forget();
+    expect(book.sent()).toEqual({ name: "Mirtal", refusal: null });
+    answer("choisir", { chosen: "taken" });
+    expect(await choice).toBe("taken");
+    expect(book.sent()).toEqual({ name: "Mirtal", refusal: "taken" });
+    const told = vi.fn();
+    book.subscribe(told);
+    book.forget();
+    expect([book.sent(), told.mock.calls.length]).toEqual([null, 1]);
+    const again = book.choose("Mirtal");
+    answer("choisir", { name: "Mirtal", nextAt: NEXT, chosen: "done" });
+    await again;
+    expect(book.sent()).toBeNull();
+  });
+
+  it("rouvrir le Profil avant 30 s ne redemande rien", async () => {
+    const { book, asks } = server({}, 500, {}, {}, {});
+    await book.visit({ now: NEXT, seed: 7 });
+    await book.visit({ now: NEXT + 29_999, seed: 7 });
+    expect(asks).toHaveLength(1);
+    await book.visit({ now: NEXT + 30_000, seed: 7 });
+    expect(asks).toHaveLength(2);
+    await book.visit({ now: NEXT + 31_000, seed: 7 });
+    expect(asks).toHaveLength(2);
+    await book.visit({ now: NEXT, seed: 7 });
+    expect(asks).toHaveLength(3);
+  });
+
+  it("avec la partie d'un autre compte, rouvrir le Profil relit tout de suite", async () => {
+    const { book, asks } = server({}, {});
+    await book.visit({ now: NEXT, seed: 7 });
+    await book.visit({ now: NEXT + 1, seed: 8 });
+    expect(asks).toHaveLength(2);
+  });
+
+  it("après une lecture en panne, rouvrir le Profil redemande tout de suite", async () => {
+    const { book, asks } = server(500, {});
+    await book.visit({ now: NEXT, seed: 7 });
+    await book.visit({ now: NEXT + 1, seed: 7 });
+    expect(asks).toHaveLength(2);
+    expect(book.read()).toEqual({ status: "known", nextAt: null });
+  });
+
+  it("sans délai en cours, le nom lu n'a pas de date de choix", async () => {
+    const { book, renamed } = server({ name: "Mirtal" });
+    await book.look();
+    expect(renamed).toHaveBeenCalledWith("Mirtal", null);
   });
 
   it.each<[string, Reply]>([
@@ -65,7 +132,7 @@ describe("le nom, demandé au serveur", () => {
     const { book, renamed, asks } = server({ chosen: "done", name: "Mir tal", nextAt: NEXT });
     expect(await book.choose("  Mir   tal ")).toBeNull();
     expect(asks).toEqual([{ choisir: "Mir tal" }]);
-    expect(renamed).toHaveBeenCalledWith("Mir tal");
+    expect(renamed).toHaveBeenCalledWith("Mir tal", CHOSEN);
     expect(book.read()).toEqual({ status: "known", nextAt: NEXT });
   });
 
@@ -90,10 +157,10 @@ describe("le nom, demandé au serveur", () => {
     const { book, asks, renamed } = server(reply, { name: "Mirtal", nextAt: NEXT });
     expect(await book.choose("Mirtal")).toBeNull();
     expect(asks).toEqual([{ choisir: "Mirtal" }, {}]);
-    expect(renamed).toHaveBeenCalledWith("Mirtal");
+    expect(renamed).toHaveBeenCalledWith("Mirtal", CHOSEN);
   });
 
-  it("réponse perdue sans changement : le nom n'est pas parti", async () => {
+  it("réponse perdue sans changement : le nom n'est pas confirmé", async () => {
     expect(await server("lost", { name: "Nova", nextAt: NEXT }).book.choose("Mirtal")).toBe(
       "failed",
     );
@@ -107,24 +174,26 @@ describe("le nom, demandé au serveur", () => {
   });
 
   it("une lecture partie avant le choix, arrivée après, ne ramène pas l'ancien nom", async () => {
-    let answer: (response: Response) => void = () => undefined;
-    const renamed = vi.fn();
-    const book = createNameBook(
-      (request) =>
-        "choisir" in request
-          ? Promise.resolve(
-              Response.json({ status: "done", name: "Mirtal", nextAt: NEXT, chosen: "done" }),
-            )
-          : new Promise((done) => {
-              answer = done;
-            }),
-      { renamed },
-    );
+    const { book, renamed, answer } = slow();
     const late = book.look();
-    await book.choose("Mirtal");
-    answer(Response.json({ status: "done", name: null, nextAt: null }));
+    const choice = book.choose("Mirtal");
+    answer("choisir", { name: "Mirtal", nextAt: NEXT, chosen: "done" });
+    await choice;
+    answer("lire", {});
     await late;
-    expect(renamed.mock.calls).toEqual([["Mirtal"]]);
+    expect(renamed.mock.calls).toEqual([["Mirtal", CHOSEN]]);
+    expect(book.read()).toEqual({ status: "known", nextAt: NEXT });
+  });
+
+  it("une lecture partie pendant le choix, arrivée après lui, ne ramène pas l'ancien nom", async () => {
+    const { book, renamed, answer } = slow();
+    const choice = book.choose("Mirtal");
+    const late = book.look();
+    answer("choisir", { name: "Mirtal", nextAt: NEXT, chosen: "done" });
+    await choice;
+    answer("lire", {});
+    await late;
+    expect(renamed.mock.calls).toEqual([["Mirtal", CHOSEN]]);
     expect(book.read()).toEqual({ status: "known", nextAt: NEXT });
   });
 

@@ -5,7 +5,7 @@ import { hideName, unnamed } from "./nameVeil";
 import type { OwnName } from "./ownName";
 
 export interface NameActions {
-  readonly renamed: (name: string | null) => void;
+  readonly renamed: (name: string | null, chosenAt: number | null) => void;
   readonly nameReported: (hidden: HiddenName) => void;
 }
 
@@ -14,8 +14,8 @@ export const nameActions = (
   state: () => PlayerState,
   commit: (next: PlayerState, events: readonly [], forceSave: true) => void,
 ): NameActions => ({
-  renamed(name) {
-    commit(own.take(state(), name), [], true);
+  renamed(name, chosenAt) {
+    commit(own.take(state(), name, chosenAt), [], true);
   },
   nameReported(hidden) {
     hideName(hidden);

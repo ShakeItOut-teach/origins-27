@@ -18,10 +18,14 @@ type Listener = (event: unknown) => void;
 
 function target() {
   const held = new Map<string, Listener>();
+  const phase = (type: string, isCapture = false): string => `${type} ${String(isCapture)}`;
   return {
-    addEventListener: (type: string, listener: Listener) => held.set(type, listener),
-    removeEventListener: (type: string) => held.delete(type),
-    fire: (type: string, event: unknown = {}) => held.get(type)?.(event),
+    addEventListener: (type: string, listener: Listener, isCapture?: boolean) =>
+      held.set(phase(type, isCapture), listener),
+    removeEventListener: (type: string, _: Listener, isCapture?: boolean) =>
+      held.delete(phase(type, isCapture)),
+    fire: (type: string, event: unknown = {}) =>
+      (held.get(phase(type, true)) ?? held.get(phase(type)))?.(event),
   };
 }
 
@@ -37,6 +41,7 @@ afterEach(() => {
 function naming(isSending = false): ComponentProps<typeof NameForm>["naming"] {
   return {
     ...{ view: { status: "known", nextAt: null }, writing: null, isSending },
+    sent: null,
     ...{ isChanged: false, isQuiet: false, takeFocus: () => true },
     ...{ write: vi.fn(), type: vi.fn(), send: vi.fn(), leave: vi.fn() },
     ...{ retry: vi.fn(), hush: vi.fn() },
@@ -44,7 +49,8 @@ function naming(isSending = false): ComponentProps<typeof NameForm>["naming"] {
 }
 
 function shown(isSending = false) {
-  const form = { ...target() };
+  const sheet = target();
+  const form = { ...target(), closest: () => sheet };
   const field = { focus: vi.fn(), select: vi.fn() };
   const held = naming(isSending);
   const writing = { from: "", typed: "Mirtal", refusal: null };
@@ -54,7 +60,7 @@ function shown(isSending = false) {
       if (ref !== undefined) ref.current = node.type === "form" ? form : field;
     }
   });
-  return { form, field, live, naming: held };
+  return { sheet, field, live, naming: held };
 }
 
 const key = (name: string, more = {}) => ({ key: name, stopPropagation: vi.fn(), ...more });
@@ -64,21 +70,24 @@ describe("sortir de l'écriture sans fermer la fiche", () => {
     expect(shown().field.focus).toHaveBeenCalledOnce();
   });
 
-  it("Échap annule l'écriture, et la fiche ne l'entend pas", () => {
-    const { form, naming: held } = shown();
+  it("Échap hors du champ annule l'écriture, et la fiche ne l'entend pas", () => {
+    const { sheet, live, naming: held } = shown();
     const escape = key("Escape");
-    form.fire("keydown", escape);
+    sheet.fire("keydown", escape);
     expect(escape.stopPropagation).toHaveBeenCalledOnce();
     expect(held.leave).toHaveBeenCalledOnce();
-    form.fire("keydown", key("a"));
-    form.fire("keydown", key("Escape", { isComposing: true }));
+    sheet.fire("keydown", key("a"));
+    sheet.fire("keydown", key("Escape", { isComposing: true }));
+    expect(held.leave).toHaveBeenCalledOnce();
+    live.unmount();
+    sheet.fire("keydown", key("Escape"));
     expect(held.leave).toHaveBeenCalledOnce();
   });
 
   it("pendant l'envoi, Échap ne ferme ni l'écriture ni la fiche", () => {
-    const { form, naming: held } = shown(true);
+    const { sheet, naming: held } = shown(true);
     const escape = key("Escape");
-    form.fire("keydown", escape);
+    sheet.fire("keydown", escape);
     expect(escape.stopPropagation).toHaveBeenCalledOnce();
     expect(held.leave).not.toHaveBeenCalled();
   });
@@ -113,6 +122,13 @@ describe("les feuilles de style du nom", () => {
     expect(declared(form, ".name-actions", "position")).toBe("sticky");
     expect(declared(form, ".name-actions", "bottom")).toBe("var(--keyboard)");
     expect(declared(form, ".name-said", "min-height")).toBe("calc(2 * 1.35 * var(--font-size-2))");
+  });
+
+  it("le bouton du crayon couvre aussi le nom", () => {
+    expect(declared(head, ".name-words", "grid-area")).toBe("1 / 1");
+    expect(declared(head, ".name-edit", "grid-area")).toBe("1 / 1 / 2 / 3");
+    expect(declared(head, ".name-edit", "position")).toBeNull();
+    expect(declared(head, ".name-edit", "background")).toBe("transparent");
   });
 
   it("seul un nom d'espèce est en italique, et un nom large passe à la ligne", () => {

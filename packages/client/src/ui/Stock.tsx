@@ -2,8 +2,9 @@ import { onLand } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { BALANCE } from "@o27/data";
 import type { Order, TextKey } from "@o27/data";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { CSSProperties, RefObject } from "react";
+import { useFocusBack } from "../game/focusBack";
 import { useChestBoosts } from "../game/chestBoosts";
 import type { ChestEvents } from "../game/chestBoosts";
 import { noteGesture } from "../game/gestures";
@@ -23,6 +24,7 @@ import type { StockFresh, StockItems, StockSeen } from "../game/stock";
 import { formatAway, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { SheetFrame } from "./SheetFrame";
+import { StockBoost } from "./StockBoost";
 import { WaitBadge } from "./WaitBadge";
 import "./Stock.css";
 
@@ -189,8 +191,12 @@ function StockSheet(props: {
 }) {
   const { state, lang, items, fresh, onOrder } = props;
   const t = (key: TextKey): string => translate(lang, key);
+  const [root, worked] = useFocusBack();
+  const speedUp = (order: Order): void => {
+    onOrder(order);
+    worked(true);
+  };
   const dot = <span className="stock-dot" role="img" aria-label={t("stock.new")} />;
-  const why = useId();
   return (
     <SheetFrame
       title={t("stock.title")}
@@ -198,103 +204,58 @@ function StockSheet(props: {
       closeLabel={t("action.close")}
       onClose={() => undefined}
     >
-      <p className="sheet-role">{t("stock.role")}</p>
-      {items.chests.length === 0 && items.boosts === 0 && (
-        <p className="sheet-note" data-testid="stock-empty">
-          {t("stock.empty")}
-        </p>
-      )}
-      {items.chests.length > 0 && (
-        <section className="stock-row" data-testid="stock-chests">
-          <h3>
-            {t("label.chests")} · {items.chests.length}
-          </h3>
-          <ul className="stock-list">
-            {state.chests.map((chest, index) => {
-              const id = items.chests[index] ?? String(index);
-              return (
-                <li key={id}>
-                  {chestName(chest, t, onLand(state))}
-                  {fresh.chests.includes(id) && dot}
-                </li>
-              );
-            })}
-          </ul>
-          <button
-            type="button"
-            className="button button-small"
-            data-testid="stock-open-chest"
-            onClick={props.onOpenChest}
-          >
-            {t("action.openChest")}
-            <WaitBadge
-              waiting={{ count: items.chests.length, tone: "reward" }}
-              on="button"
-              testId="stock-open-dot"
-            />
-          </button>
-        </section>
-      )}
-      {items.boosts > 0 && (
-        <section className="stock-row" data-testid="stock-boosts">
-          <h3>
-            {t("stock.boosts")} · {items.boosts}
-            {fresh.boosts > 0 && dot}
-          </h3>
-          <p>{t("boost.text").replace("{t}", formatAway(BALANCE.boost.minutes * 60_000, lang))}</p>
-          <BoostButton
-            testId="stock-boost-construction"
-            label={t("action.boostConstruction")}
-            idle={state.construction === null ? t("stock.constructionIdle") : null}
-            noteId={`${why}-construction`}
-            onUse={() => {
-              onOrder({ type: "useBoost", target: "construction" });
-            }}
-          />
-          <BoostButton
-            testId="stock-boost-research"
-            label={t("action.boostResearch")}
-            idle={state.research === null ? t("stock.researchIdle") : null}
-            noteId={`${why}-research`}
-            onUse={() => {
-              onOrder({ type: "useBoost", target: "research" });
-            }}
-          />
-        </section>
-      )}
+      <div className="tab-page" data-testid="stock-body" ref={root} tabIndex={-1}>
+        <p className="sheet-role">{t("stock.role")}</p>
+        {items.chests.length === 0 && items.boosts === 0 && (
+          <p className="sheet-note" data-testid="stock-empty">
+            {t("stock.empty")}
+          </p>
+        )}
+        {items.chests.length > 0 && (
+          <section className="stock-row" data-testid="stock-chests">
+            <h3>
+              {t("label.chests")} · {items.chests.length}
+            </h3>
+            <ul className="stock-list">
+              {state.chests.map((chest, index) => {
+                const id = items.chests[index] ?? String(index);
+                return (
+                  <li key={id}>
+                    {chestName(chest, t, onLand(state))}
+                    {fresh.chests.includes(id) && dot}
+                  </li>
+                );
+              })}
+            </ul>
+            <button
+              type="button"
+              className="button button-small"
+              data-testid="stock-open-chest"
+              onClick={props.onOpenChest}
+            >
+              {t("action.openChest")}
+              <WaitBadge
+                waiting={{ count: items.chests.length, tone: "reward" }}
+                on="button"
+                testId="stock-open-dot"
+              />
+            </button>
+          </section>
+        )}
+        {items.boosts > 0 && (
+          <section className="stock-row" data-testid="stock-boosts">
+            <h3>
+              {t("stock.boosts")} · {items.boosts}
+              {fresh.boosts > 0 && dot}
+            </h3>
+            <p>
+              {t("boost.text").replace("{t}", formatAway(BALANCE.boost.minutes * 60_000, lang))}
+            </p>
+            <StockBoost {...{ state, lang }} onOrder={speedUp} target="construction" />
+            <StockBoost {...{ state, lang }} onOrder={speedUp} target="research" />
+          </section>
+        )}
+      </div>
     </SheetFrame>
-  );
-}
-
-/**
- * Un bouton d’accélérateur, discret : la fiche n’a qu’un bouton principal, « Ouvrir le coffre »
- * (charte, section 6). Sans chantier ou sans évolution en cours, il est éteint et dit à
- * côté ce qui manque et où le trouver (règle F-03).
- */
-function BoostButton(props: {
-  readonly testId: string;
-  readonly label: string;
-  readonly idle: string | null;
-  readonly noteId: string;
-  readonly onUse: () => void;
-}) {
-  return (
-    <div className="stock-boost">
-      <button
-        type="button"
-        className="button button-small button-quiet"
-        data-testid={props.testId}
-        disabled={props.idle !== null}
-        aria-describedby={props.idle === null ? undefined : props.noteId}
-        onClick={props.onUse}
-      >
-        {props.label}
-      </button>
-      {props.idle !== null && (
-        <p className="sheet-note" id={props.noteId}>
-          {props.idle}
-        </p>
-      )}
-    </div>
   );
 }

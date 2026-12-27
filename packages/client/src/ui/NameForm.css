@@ -19,7 +19,7 @@
 .field.name-input {
   width: 100%;
   min-width: 0;
-  padding-right: 84px;
+  padding-right: calc(var(--touch) + var(--space-6));
 }
 
 .field.name-input[aria-invalid="true"] {

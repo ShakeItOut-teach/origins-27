@@ -1,0 +1,140 @@
+import { applyOrder, boostChoices, createPlayer } from "@o27/core";
+import type { PlayerState } from "@o27/core";
+import type { BoostTarget, Order } from "@o27/data";
+import type * as React from "react";
+import type { ReactElement } from "react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { mountLive } from "../game/liveHooks.fixture";
+import { BoostTools } from "./BoostTools";
+import { EvolutionPanel } from "./EvolutionPanel";
+import { walk } from "./heldHooks.fixture";
+import { Stock } from "./Stock";
+import { StockBoost } from "./StockBoost";
+
+vi.mock("react", async (original) => {
+  const real = await original<typeof React>();
+  return { ...real, ...(await import("../game/liveHooks.fixture")).liveHooks({ ...real }) };
+});
+
+const NOW = 1_800_000_000_000;
+const HOUR = 3_600_000;
+
+const alone = (target: BoostTarget, boostMs: number): PlayerState => ({
+  ...createPlayer(7, NOW - 9 * 24 * HOUR, NOW, { worldSeed: 27, slot: 4 }),
+  ...{ tier: 8, boostMs, nextRaidAt: null, chests: [] },
+  construction:
+    target === "construction"
+      ? { organelle: "wall", toLevel: 4, endsAt: NOW + 3 * HOUR, helped: true }
+      : null,
+  research:
+    target === "research" ? { evolution: "venom", toLevel: 2, endsAt: NOW + 3 * HOUR } : null,
+});
+
+type Given = ReactElement<{
+  readonly ref?: { current: unknown };
+  readonly tabIndex?: number;
+  readonly "data-testid"?: string;
+  readonly target?: BoostTarget;
+  readonly onOrder: (order: Order) => void;
+}>;
+type Page = (props: never) => unknown;
+
+function finished(
+  opens: (state: PlayerState, onOrder: (order: Order) => void) => [Page, object],
+  id: string,
+  tools: unknown,
+  target: BoostTarget,
+  first: PlayerState,
+) {
+  let state = first;
+  const onOrder = (order: Order): void => {
+    const step = applyOrder(state, order, state.now);
+    if (!step.ok) throw new Error(step.error);
+    state = step.state;
+  };
+  const body = { matches: () => false };
+  const pressed = { off: false, matches: () => pressed.off };
+  const screen = { body, activeElement: pressed as object };
+  vi.stubGlobal("document", screen);
+  const root = {
+    contains: (one: object) => one === pressed,
+    focus: () => {
+      screen.activeElement = root;
+    },
+  };
+  const [page, props] = opens(state, onOrder);
+  const view = mountLive(page as (props: object) => unknown, props, (tree) => {
+    const held = (walk(tree) as Given[]).find((one) => one.props["data-testid"] === id);
+    if (held?.props.ref !== undefined && held.props.tabIndex === -1) held.props.ref.current = root;
+  });
+  const whole = boostChoices(state, target).at(-1)?.order;
+  const button = (walk(view.tree()) as Given[]).find(
+    (one) => one.type === tools && one.props.target === target,
+  );
+  if (whole === undefined || button === undefined) throw new Error("pas de bouton « Finir »");
+  button.props.onOrder(whole);
+  return {
+    screen,
+    root,
+    body,
+    pressed,
+    state: () => state,
+    show: (active: object) => {
+      screen.activeElement = active;
+      view.set(opens(state, onOrder)[1]);
+    },
+  };
+}
+
+const evolutions = (state: PlayerState, onOrder: (order: Order) => void): [Page, object] => [
+  EvolutionPanel,
+  { state, lang: "fr", onOrder, onOpenStore: () => undefined, title: "", help: null },
+];
+
+const stock = (state: PlayerState, onOrder: (order: Order) => void): [Page, object] => {
+  const props = {
+    ...{ state, onOrder, open: true, anchor: { current: null } },
+    lang: "fr" as const,
+    store: { onEvents: () => () => undefined },
+    onFresh: () => undefined,
+    onOpenChest: () => undefined,
+  };
+  const sheet = (walk(mountLive(Stock, props).tree()) as Given[]).find(
+    (one) => typeof one.type === "function" && "items" in one.props,
+  );
+  if (sheet === undefined) throw new Error("pas de fiche du stock");
+  return [sheet.type as Page, sheet.props];
+};
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+describe("« Finir » au clavier, sans travail suivant (F-11)", () => {
+  it("« Finir » rend le focus à la page des évolutions", () => {
+    const page = finished(
+      evolutions,
+      "evolutions",
+      BoostTools,
+      "research",
+      alone("research", 9 * HOUR),
+    );
+    expect(page.state().research).toBeNull();
+    page.show(page.body);
+    expect(page.screen.activeElement).toBe(page.root);
+  });
+
+  it("« Finir » rend le focus à la page du stock, qu'il reste des accélérateurs ou non", () => {
+    for (const target of ["construction", "research"] as const) {
+      const left = finished(stock, "stock-body", StockBoost, target, alone(target, 9 * HOUR));
+      expect(left.state().boostMs).toBe(6 * HOUR);
+      left.pressed.off = true;
+      left.show(left.pressed);
+      expect(left.screen.activeElement).toBe(left.root);
+      const none = finished(stock, "stock-body", StockBoost, target, alone(target, 3 * HOUR));
+      expect(none.state().boostMs).toBe(0);
+      none.show(none.body);
+      expect(none.screen.activeElement).toBe(none.root);
+    }
+  });
+});

@@ -58,7 +58,7 @@ describe("les Jonctions retirées, par le serveur (ADR 0201)", () => {
       const order = { type: "joinAlliance", banner: "krk" };
       expect(await send(1, order)).toMatchObject({ status: "done", outcome: { ok: true } });
       const once = kept();
-      expect(once.version).toBe(44);
+      expect(once.version).toBe(45);
       expect(once.resources).toEqual(back);
       expect(await send(1, order)).toMatchObject({ replayed: true });
       expect(kept()).toEqual(once);
