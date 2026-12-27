@@ -6,8 +6,8 @@ Branche `nom-serveur`, partie de `prochaine-version` (903c57c3). Suite des ADR 0
 Remplace en partie l'ADR 0028 (« un nom et un code » : plus de code, un nom que deux joueurs ne peuvent pas porter). Change en partie l'ADR 0225
 (`porter_sans_demandes` prend un verrou de plus et fait suivre le nom) et l'ADR 0214 (`purger_visiteurs` ne prend plus les comptes qui ont joué), et complète l'ADR 0111 (le tournoi, le podium et le Hall of Fame montrent le nom choisi).
 
-Fichier de la barrière touché (C-02) : `.github/workflows/ci.yml` (une étape de plus : `supabase/tests/deux-sessions-nom.cjs`, un fichier par sujet,
-pour lire une panne des noms à part de celles des amis et des visiteurs). Aucun contrôle retiré ni assoupli.
+Fichiers de la barrière touchés (C-02) : `.github/workflows/ci.yml` (une étape de plus : `supabase/tests/deux-sessions-nom.cjs`, un fichier par sujet,
+pour lire une panne des noms à part de celles des amis et des visiteurs) et `docs/regles/dette.json`, à la baisse seulement (cinq lignes de commentaire en moins). Aucun contrôle retiré ni assoupli.
 
 Une migration et le serveur. Aucun écran, aucun format de partie changé, aucune règle du livre changée, aucune dépendance.
 
