@@ -82,6 +82,8 @@ La ligne 9 de la conception réunissait le serveur et les boutons. Elle est coup
     d'amis, pendant que la demande tiendrait ce verrou et attendrait la saison : PostgreSQL en arrêterait une. `repondre_ami` n'écrit aucune ligne qui cite la saison.
 17. **Une naissance prend maintenant les comptes avant les verrous d'amis.** Si l'hôte supprime son compte à cet instant, elle attend, relit, ne trouve plus le code, et
     l'arrivée garde sa place, sans ami ni coffre. Avant, tout était annulé puis redemandé, avec une ligne au journal.
+18. **Lire ses nouvelles n'attend jamais personne** : `voir_nouvelles_ami` saute une nouvelle qu'une reprise tient (`skip locked`), sinon les deux pouvaient s'attendre l'une l'autre. Coût
+    accepté : cette nouvelle reste neuve et se relit une fois de plus.
 
 ## Écarts avec la conception
 
@@ -109,9 +111,9 @@ par différence. C'est une approximation : une demande refusée puis croisée co
 
 - `supabase/tests/acces.sql` : toute la partie 5.6, les droits de la table et des fonctions, les index, la purge, le changement et la suppression de compte. Une vérification de plus : toute
   table de `public` a la protection ligne à ligne.
-- `supabase/tests/deux-sessions.cjs`, treize essais : la même demande dans deux onglets ; deux demandes croisées ; deux acceptations pour la dernière place ; accepter et
+- `supabase/tests/deux-sessions.cjs`, quatorze essais : la même demande dans deux onglets ; deux demandes croisées ; deux acceptations pour la dernière place ; accepter et
   refuser ensemble ; une naissance et une acceptation pour la dernière place, dans les deux ordres ; un changement de compte et une suppression, de chaque côté ; un joueur
-  lié par une demande qui supprime son compte pendant un changement de compte ; qui invite supprime le sien pendant une naissance par son lien (point 17) ; la saison prise avant le
+  lié par une demande qui supprime son compte pendant un changement de compte ; qui invite supprime le sien pendant une naissance par son lien (point 17) ; un ami commun qui lit ses nouvelles pendant une reprise (point 18) ; la saison prise avant le
   verrou d'amis.
 - `packages/server/src/friendRequests.test.ts`, `packages/data/src/friends.test.ts`, `friends-page.test.ts`, `scripts/try-function.cjs`.
 

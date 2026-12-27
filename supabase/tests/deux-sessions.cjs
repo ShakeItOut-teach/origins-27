@@ -38,6 +38,7 @@ const SUPPRIME = { reste: id(60), part: id(69) };
 const RETIRE = { reste: id(70), part: id(71) };
 const ORDRE = { un: id(72), deux: id(73) };
 const TIERS = { visiteur: id(76), compte: id(77), lie: id(78) };
+const COMMUN = { ami: id(10), visiteur: id(79), compte: id(80) };
 const DEMANDES = [
   ONGLETS,
   CROISEES,
@@ -51,6 +52,7 @@ const DEMANDES = [
   RETIRE,
   ORDRE,
   TIERS,
+  COMMUN,
 ];
 const PARTI = { hote: id(74), venu: id(75) };
 const placeDe = (joueur) => Number(joueur.slice(-2));
@@ -109,6 +111,7 @@ $$;`;
 
 const VERROU = 143;
 const PURGE_FAITE = 144;
+const LECTURE_FAITE = 145;
 const SIGNAL = `do $$ begin perform pg_advisory_xact_lock(${String(VERROU)}); end; $$;`;
 const AUTRE_ATTEND = jusqua(
   `exists (select 1 from pg_locks l
@@ -191,6 +194,10 @@ insert into public.amities (petit, grand) values
   ('${DOUBLE.compte}', '${CROISE.compte}'), ('${DEPART.reste}', '${DEPART.part}'),
   ('${PERDU.visiteur}', '${PERDU.ami}'), ('${VENU.visiteur}', '${VENU.ancien}');
 insert into public.amities (petit, grand) values ('${VENU.visiteur}', '${VENU.dernier}');
+insert into public.amities (petit, grand, finie_le) values
+  ('${COMMUN.ami}', '${COMMUN.compte}', now()), ('${COMMUN.ami}', '${COMMUN.visiteur}', null);
+insert into public.nouvelles_ami (joueur, sorte, autre) values
+  ('${COMMUN.ami}', 'fini', '${COMMUN.compte}'), ('${COMMUN.ami}', 'ami', '${COMMUN.visiteur}');
 insert into public.amities (petit, grand, cree_le) values
   ('${PILLAGE.pilleur}', '${PILLAGE.pille}', '2000-03-01'),
   ('${FENETRE.pilleur}', '${FENETRE.pille}', '2000-03-01');
@@ -307,6 +314,10 @@ const liens = ({ visiteur, compte, venu }) =>
 
 const demanderCode = (code) =>
   `select public.donner_code_ami('${CROISE.compte}', array['${code}']);`;
+
+const lire = (joueur) => `
+  select public.voir_nouvelles_ami('${joueur}', max(n.id), array['fini', 'ami'])
+  from public.nouvelles_ami n;`;
 
 const finir = (joueur, petit, grand) => `
   select public.finir_ami('${joueur}', (select a.numero from public.amities a
@@ -437,6 +448,22 @@ const ESSAIS = {
       attendu(essai, rendus.join(", "), ", t");
       attendu(essai, await lienEntre(TIERS), "||");
     },
+  "un ami commun lit ses nouvelles pendant une reprise : il n'attend pas, la partie suit": async (
+    essai,
+  ) => {
+    const rendus = await ensemble(
+      `begin; ${transferer(COMMUN)} ${SIGNAL}
+      ${jusqua(verrouTenu(LECTURE_FAITE), "la lecture attend la reprise")} commit;`,
+      `${AUTRE_TIENT} ${lire(COMMUN.ami)}
+      do $$ begin perform pg_advisory_lock(${String(LECTURE_FAITE)}); end; $$;
+      ${jusqua(`not ${verrouTenu(VERROU)}`, "la reprise ne finit pas")}`,
+    );
+    attendu(essai, rendus.join(", "), "t, ");
+    const restes = await sql(`
+      select n.sorte, right(n.autre::text, 2), n.vue_le is null
+      from public.nouvelles_ami n where n.joueur = '${COMMUN.ami}';`);
+    attendu(essai, restes, "ami|80|t");
+  },
   "une demande attend la saison sans tenir le verrou d'ami dont une naissance a besoin": async (
     essai,
   ) => {

@@ -624,7 +624,7 @@ d'abord les deux comptes, ceux des amis du visiteur et de qui l'a invité (ADR 0
 `prendre_place_ami`, `demander_ami`, `repondre_ami` et la part d'amis de `transferer` prennent le verrou d'amis des deux
 joueurs **avant de compter** amis ou demandes ; les trois premières par la même fonction, `verrouiller_amis`. `demander_ami` prend la saison d'abord, parce que sa ligne la cite. `compter_amis` n'en prend pas : le compte de qui invite et sa ligne de `codes_ami`
 suffisent, et elle saute l'invité dont le compte est tenu ailleurs (ADR 0216). Aucune fonction ne
-verrouille une partie après un verrou d'amis.
+verrouille une partie après un verrou d'amis. `voir_nouvelles_ami` ne prend aucun de ces verrous et n'attend jamais une nouvelle tenue ailleurs : elle la saute, et cette nouvelle se relit une fois de plus (ADR 0225).
 
 ### 7.5 Les renforts et la montée
 

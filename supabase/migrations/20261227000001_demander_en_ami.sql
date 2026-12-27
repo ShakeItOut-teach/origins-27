@@ -494,6 +494,30 @@ begin
 end;
 $$;
 
+create or replace function public.voir_nouvelles_ami (
+  p_joueur uuid,
+  p_derniere bigint,
+  p_sortes text[]
+) returns void
+language sql
+security definer
+set search_path = ''
+as $$
+  with neuves as (
+    select w.id
+    from public.nouvelles_ami w
+    where w.joueur = p_joueur
+      and w.vue_le is null
+      and w.id <= p_derniere
+      and w.sorte = any (p_sortes)
+    for update skip locked
+  )
+  update public.nouvelles_ami n
+  set vue_le = now()
+  from neuves v
+  where n.id = v.id;
+$$;
+
 create or replace function public.transferer (p_de uuid, p_vers uuid) returns boolean
 language sql
 security definer
@@ -544,6 +568,7 @@ revoke all on function
   public.demandes_ami_recues (bigint, uuid, integer, integer),
   public.lire_demandes_ami (bigint, uuid, integer, integer),
   public.purger_demandes_ami (timestamptz, integer),
+  public.voir_nouvelles_ami (uuid, bigint, text[]),
   public.transferer (uuid, uuid),
   public.reprendre_partie (uuid, uuid, integer, integer, integer, integer)
 from public, anon, authenticated;
@@ -556,6 +581,7 @@ grant execute on function
   public.demandes_ami_recues (bigint, uuid, integer, integer),
   public.lire_demandes_ami (bigint, uuid, integer, integer),
   public.purger_demandes_ami (timestamptz, integer),
+  public.voir_nouvelles_ami (uuid, bigint, text[]),
   public.transferer (uuid, uuid),
   public.reprendre_partie (uuid, uuid, integer, integer, integer, integer)
 to service_role;
