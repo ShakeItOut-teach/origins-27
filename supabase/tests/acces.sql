@@ -10158,6 +10158,20 @@ begin
   perform pg_temp.egal('retirer l''un retire l''autre', pg_temp.vu(5), e);
   perform pg_temp.egal('et ferme les deux', pg_temp.file(16), 'rien');
 
+  perform pg_temp.choisit(37, 'Nom 37', 'nom37');
+  perform pg_temp.montre(37, e);
+  perform pg_temp.vieillir(37, 8);
+  perform pg_temp.signale(4, 37, 'Nom 37');
+  perform pg_temp.choisit(37, 'NOM 37', 'nom37');
+  perform public.retirer_nom(pg_temp.no(16), pg_temp.dossier(37, 'Nom 37'), 30);
+  perform pg_temp.ecrit_les_copies(37, 34, 'NOM 37', 4000);
+  perform pg_temp.egal('une autre écriture du nom retiré, jamais signalée, ne se recopie pas',
+    pg_temp.copies(37), format('1=%1$s 2=%1$s 3=%1$s 4=%1$s 5=%1$s 6=%1$s 7=%1$s', e));
+  if pg_get_functiondef('public.nom_a_ecrire(uuid, text)'::regprocedure)
+    ~ 'pg_try_advisory[^;]*exists' then
+    raise exception 'ECHEC : le nom à écrire se relit après le verrou';
+  end if;
+
   perform pg_temp.signale(7, 6, 'Nom 6');
   delete from public.noms where joueur = pg_temp.no(6);
   perform pg_temp.egal('un nom quitté reste caché', public.noms_caches(pg_temp.no(7), 9) #>> '{0,name}', 'Nom 6');
@@ -10273,7 +10287,7 @@ begin
     'select s.id from public.signalements_nom s where s.revoir_le <= now() order by s.revoir_le, s.id limit 200',
     'signalements_nom', 'signalements_nom_a_revoir');
   perform pg_temp.plan_par_index(format(
-    'select 1 from public.signalements_nom s where s.porteur = %L and s.nom = ''P105'' and s.etat = ''retire''', j),
+    'select 1 from public.signalements_nom s where s.porteur = %L and s.etat = ''retire''', j),
     'signalements_nom', 'signalements_nom_porteur_nom_key');
   perform pg_temp.plan_par_index(
     'select 1 from public.noms_retires r where r.forme = ''r5''', 'noms_retires', 'noms_retires_pkey');

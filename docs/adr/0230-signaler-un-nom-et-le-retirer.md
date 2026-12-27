@@ -58,7 +58,9 @@ Toutes sont des **choix de Claude, à confirmer**, sauf l'attente de la décisio
 | `planches` (Muséum), parties, rapports de combat          | l'espèce                                                | rien à faire                         |
 
 14. **Les anciens noms choisis du même joueur, dans ces copies, redeviennent l'espèce aussi.** La base ne sait pas de quel nom date chaque copie sans les comparer une à une ; seul son nom du moment reste.
-15. **Une copie écrite pendant le retrait ne garde pas le nom** : un déclencheur sur les cinq tables regarde le nom au moment d'écrire. Il n'attend jamais : si le joueur est tenu, il écrit l'espèce.
+15. **Une copie écrite pendant le retrait ne garde pas le nom** : un déclencheur sur les cinq tables regarde le nom au moment d'écrire. Il n'attend jamais : si un
+    retrait est en cours (verrou 27005), il écrit l'espèce. Sinon il relit après le verrou, et suit la règle du point 14 : pendant les trente jours du dossier retiré, seul le nom du moment passe, sous n'importe quelle écriture du nom
+    retiré. Signaler, garder et changer de nom ne prennent pas ce verrou : les copies écrites pendant ce temps gardent le nom.
 16. **Le nom retiré ne se reprend jamais**, ni par lui ni par un autre, sous aucune forme voisine (« V1lain » vaut « Vilain »). `noms_retires` garde la forme et la date, sans le joueur. L'interdiction
     ne défait pas le nom d'un autre qui le porterait déjà : c'est impossible au même instant, la forme est unique.
 17. **Le joueur l'apprend au Profil**, là où il lit déjà la date de son prochain changement : « Votre nom a été retiré. Choisissez-en un autre. » Son crayon est revenu, sans attendre la semaine. La phrase
@@ -69,8 +71,9 @@ Toutes sont des **choix de Claude, à confirmer**, sauf l'attente de la décisio
 
 19. **Trois tables**, fermées à tous : `signalements_nom` (un dossier par porteur et par nom), `signalements_nom_joueurs` (qui, quand), `noms_retires`. Six fonctions ouvertes au serveur seul :
     `signaler_nom`, `noms_caches`, `lire_noms_signales`, `garder_nom`, `retirer_nom`, `purger_signalements_nom`.
-20. **Ordre des verrous** (B-29) : celui de l'ADR 0228. Les comptes, puis le verrou 27004 de chaque joueur, par identifiant croissant, puis les dossiers, `noms`, les copies, `vitrines` en dernier. Un dossier dont le
-    porteur a changé pendant l'attente (une partie qui passe à un compte) rend `40001` et se rejoue. Les copies attendent 800 ms au plus.
+20. **Ordre des verrous** (B-29) : celui de l'ADR 0228. Les comptes, puis le verrou 27004 de chaque joueur, par identifiant croissant, puis les dossiers, `noms`, les copies, `vitrines` en dernier. **Le verrou 27005**
+    du porteur vient après ses dossiers et avant les copies ; le retrait seul le tient, les déclencheurs l'essaient en partage sans jamais attendre. La partie qui passe à un compte ne le prend pas : elle ne déplace ni ne relit aucune copie.
+    Un dossier dont le porteur a changé pendant l'attente (une partie qui passe à un compte) rend `40001` et se rejoue. Les copies attendent 800 ms au plus.
 21. **Garde** (B-13, C-09) : trente jours, et plus longtemps seulement tant que le joueur porte ce nom, sinon un nom caché reviendrait chez qui l'a signalé. Purge de deux cents dossiers par heure. `noms_retires` ne se purge
     pas : elle ne nomme personne.
 22. **Compte supprimé** : les signalements qu'il a faits et reçus partent. **Partie qui passe à un compte** : ils suivent ; ceux qu'il aurait faits contre lui-même s'effacent. **Remise à zéro** : les trois tables restent, comme

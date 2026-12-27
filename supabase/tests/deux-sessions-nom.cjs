@@ -23,6 +23,7 @@ const PORTEURS = {
   Suivi: id(38),
   Efface: id(39),
   Redit: id(40),
+  Pendant: id(43),
 };
 const VOISIN = id(41);
 const ARRIVEE = id(42);
@@ -98,7 +99,7 @@ insert into public.signalements_nom (porteur, nom, forme, revoir_le)
 select n.joueur, n.nom, n.forme, now() + interval '30 days' from public.noms n
 where n.joueur in (${Object.values(PORTEURS)
   .map((un) => `'${un}'`)
-  .join(", ")}) and n.nom <> 'Redit';`;
+  .join(", ")}) and n.nom not in ('Redit', 'Pendant');`;
 
 const PREPARER = `
 insert into auth.users (id, is_anonymous) values
@@ -145,8 +146,8 @@ const attaquer = (nom) => `
     place_defenseur, nom_attaquant, nom_defenseur, troupes, depart, arrivee, combat)
   values (${SAISON}, 1, '${PORTEURS[nom]}', '${VOISIN}', ${String(place(PORTEURS[nom]))},
     ${String(place(VOISIN))}, '${nom}', 'Voisin', '{}', 1, 2, 3);`;
-const attaque = (nom) => `(
-  select a.nom_attaquant from public.attaques a where a.attaquant = '${PORTEURS[nom]}'
+const attaque = (nom, champs = "a.nom_attaquant") => `(
+  select ${champs} from public.attaques a where a.attaquant = '${PORTEURS[nom]}'
 )`;
 const montre = (joueur) =>
   sql(`select v.carte ->> 'name' from public.vitrines v where v.joueur = '${joueur}';`);
@@ -298,6 +299,15 @@ const ESSAIS = {
       await ensemble(attaquer("Attend"), decider("retirer", "Attend"));
       attendu(essai, await sql(`select ${attaque("Attend")};`), ESPECE);
     },
+  "une attaque part pendant un signalement : elle garde les deux noms": async (essai) => {
+    await deuxSessions(
+      `begin; ${signaler(VOISIN, "Pendant")} ${SIGNAL}
+      ${jusqua(`${attaque("Pendant")} is not null`, "l''attaque attend le signalement")} commit;`,
+      attaquer("Pendant"),
+    );
+    const noms = attaque("Pendant", "a.nom_attaquant || ' ' || a.nom_defenseur");
+    attendu(essai, await sql(`select ${noms};`), "Pendant Voisin");
+  },
   "la partie passe à un compte pendant le retrait : rien à moitié, le gardien recommence": async (
     essai,
   ) => {
@@ -323,7 +333,8 @@ const ESSAIS = {
     const rendus = await ensemble(signaler(VOISIN, "Redit"), signaler(VOISIN, "Redit"));
     attendu(essai, rendus, "fait|true, fait|false");
     const lignes = await sql(`
-      select count(*) from public.signalements_nom_joueurs j where j.joueur = '${VOISIN}';`);
+      select count(*) from public.signalements_nom_joueurs j
+      where j.signalement = ${dossier("Redit")};`);
     attendu(essai, lignes, "1");
   },
 };

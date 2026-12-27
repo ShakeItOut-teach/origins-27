@@ -493,6 +493,7 @@ begin
     return 'deja_' || v_signalement.etat;
   end if;
 
+  perform pg_advisory_xact_lock(27005, hashtext(v_porteur::text));
   perform set_config('lock_timeout', '800ms', true);
   update public.signalements_nom s
   set etat = 'retire', decide_le = now(), revoir_le = now() + make_interval(days => p_jours)
@@ -524,13 +525,15 @@ security definer
 set search_path = ''
 as $$
 begin
-  if pg_try_advisory_xact_lock_shared(27004, hashtext(p_joueur::text)) and not exists (
-    select 1 from public.signalements_nom s
-    where s.porteur = p_joueur and s.nom = p_nom and s.etat = 'retire'
-  ) then
-    return p_nom;
+  if not pg_try_advisory_xact_lock_shared(27005, hashtext(p_joueur::text)) then
+    return coalesce(public.espece_de(p_joueur), p_nom);
   end if;
-  return coalesce(public.espece_de(p_joueur), p_nom);
+  if exists (
+    select 1 from public.signalements_nom s where s.porteur = p_joueur and s.etat = 'retire'
+  ) and p_nom is distinct from (select n.nom from public.noms n where n.joueur = p_joueur) then
+    return coalesce(public.espece_de(p_joueur), p_nom);
+  end if;
+  return p_nom;
 end;
 $$;
 
