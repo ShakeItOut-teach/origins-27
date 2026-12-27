@@ -69,6 +69,10 @@ const SCENES = {
     ...{ ...GUARD, press: ["names-keep"], says: /Il restera, même signalé encore/ },
     has: ["names-confirm", "names-back"],
   },
+  "gardien-attente": {
+    ...{ ...GUARD, word: "attente", press: ["names-keep", "names-confirm"] },
+    says: /Garder ce nom…/,
+  },
   "gardien-garde": { ...GUARD, press: ["names-keep", "names-confirm"], left: 2 },
   "gardien-deja-retire": {
     ...GUARD,

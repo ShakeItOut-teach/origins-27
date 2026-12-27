@@ -20,13 +20,14 @@ interface ChoiceProps {
   readonly name: string;
   readonly lang: Lang;
   readonly isBusy: boolean;
+  readonly isSending: boolean;
   readonly onKeep: () => void;
   readonly onWithdraw: () => void;
 }
 
 type Decision = "keep" | "withdraw";
 
-export function NameChoice({ name, lang, isBusy, onKeep, onWithdraw }: ChoiceProps) {
+export function NameChoice({ name, lang, isBusy, isSending, onKeep, onWithdraw }: ChoiceProps) {
   const [step, setStep] = useState<{ what: Decision; isAsking: boolean } | null>(null);
   const opener = useRef<HTMLButtonElement>(null);
   const question = useRef<HTMLParagraphElement>(null);
@@ -38,7 +39,8 @@ export function NameChoice({ name, lang, isBusy, onKeep, onWithdraw }: ChoicePro
       ref={key === `names.${step?.what ?? ""}` ? opener : undefined}
       type="button"
       className={`button button-small ${kind}`}
-      disabled={isBusy}
+      disabled={isBusy && !(isSending && testId === "names-confirm")}
+      aria-disabled={isBusy}
       data-testid={testId}
       onClick={onClick}
     >
@@ -63,8 +65,13 @@ export function NameChoice({ name, lang, isBusy, onKeep, onWithdraw }: ChoicePro
       </p>
       <div className="names-actions">
         {what === "keep"
-          ? button("names.keep.confirm", "names-confirm", onKeep)
-          : button("names.withdraw.confirm", "names-confirm", onWithdraw, "button-danger")}
+          ? button(isSending ? "names.keep.wait" : "names.keep.confirm", "names-confirm", onKeep)
+          : button(
+              isSending ? "names.withdraw.wait" : "names.withdraw.confirm",
+              "names-confirm",
+              onWithdraw,
+              "button-danger",
+            )}
         {button("names.back", "names-back", ask(what, false))}
       </div>
     </>
@@ -96,6 +103,7 @@ export function NamesPanel({ view, lang, onDecide }: Props) {
   const [told, setTold] = useState<string | null>(null);
   const root = useRef<HTMLDivElement>(null);
   const decide = (one: ReportedName, request: NameJudgeRequest) => (): void => {
+    if (busy !== null) return;
     setBusy(one.id);
     setFailed(null);
     setTold(null);
@@ -126,7 +134,7 @@ export function NamesPanel({ view, lang, onDecide }: Props) {
             <p data-testid="names-own">{guardScreenText(lang, "names.own")}</p>
           ) : (
             <NameChoice
-              {...{ lang, name: one.name, isBusy: busy !== null }}
+              {...{ lang, name: one.name, isBusy: busy !== null, isSending: busy === one.id }}
               onKeep={decide(one, { garder: one.id })}
               onWithdraw={decide(one, { retirer: one.id })}
             />

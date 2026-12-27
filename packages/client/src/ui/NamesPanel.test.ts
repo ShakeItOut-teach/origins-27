@@ -1,7 +1,7 @@
 import type { NameJudgeRequest, ReportedName, ReportedNames } from "@o27/data/name-reports";
 import type * as React from "react";
 import { createElement } from "react";
-import type { ReactElement } from "react";
+import type { ComponentProps, ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { REPORTED } from "../game/guard.fixture";
@@ -24,13 +24,13 @@ const html = (view: ReportedNames, lang: Lang = "fr"): string =>
     createElement(NamesPanel, { view, lang, onDecide: () => Promise.resolve("done" as const) }),
   );
 
-function desk(outcome: NameOutcome) {
+function desk(outcome: NameOutcome, view: ReportedNames = REPORTED) {
   const asked: NameJudgeRequest[] = [];
   const onDecide = (request: NameJudgeRequest) => {
     asked.push(request);
     return Promise.resolve(outcome);
   };
-  const panel = mountLive(NamesPanel, { view: REPORTED, lang: "fr" as const, onDecide });
+  const panel = mountLive(NamesPanel, { view, lang: "fr" as const, onDecide });
   const choice = () => {
     const props = propsOf(panel.tree(), NameChoice);
     if (props === null) throw new Error("choix absent");
@@ -40,7 +40,7 @@ function desk(outcome: NameOutcome) {
     walk(panel.tree()).find(
       ({ props }) => (props as { "data-testid"?: string })["data-testid"] === testId,
     )?.props;
-  return { asked, choice, said };
+  return { asked, choice, said, panel };
 }
 
 describe("l'écran des noms signalés, pour un gardien", () => {
@@ -79,7 +79,7 @@ describe("l'écran des noms signalés, pour un gardien", () => {
     const live = mountLive(
       NameChoice,
       {
-        ...{ name: "Vilain", lang: "fr" as const, isBusy: false },
+        ...{ name: "Vilain", lang: "fr" as const, isBusy: false, isSending: false },
         onKeep: () => calls.push("keep"),
         onWithdraw: () => calls.push("withdraw"),
       },
@@ -148,6 +148,47 @@ describe("l'écran des noms signalés, pour un gardien", () => {
     await answersIn();
     expect(t.asked).toEqual([{ garder: 7 }, { retirer: 7 }]);
     expect(t.said("names-told")).toMatchObject({ children: null });
+  });
+
+  it("pendant la décision, le bouton touché dit qu'il attend, et rien ne repart", async () => {
+    const [more] = one({ id: 8, name: "Autre" }).names;
+    if (more === undefined) throw new Error("un nom attendu");
+    const t = desk("done", { names: [...REPORTED.names, more] });
+    const rows = () =>
+      walk(t.panel.tree())
+        .filter(({ type }) => type === NameChoice)
+        .map(({ props }) => props as ComponentProps<typeof NameChoice>);
+    const first = mountLive(NameChoice, t.choice());
+    const press = (testId: string): void => {
+      const button = walk(first.tree()).find(
+        ({ props }) => (props as { "data-testid"?: string })["data-testid"] === testId,
+      ) as ReactElement<{ onClick: () => void }> | undefined;
+      button?.props.onClick();
+    };
+    for (const [what, word] of [
+      ["names-keep", "Garder ce nom…"],
+      ["names-withdraw", "Retirer ce nom…"],
+    ] as const) {
+      const before = t.asked.length;
+      press(what);
+      press("names-confirm");
+      const [mine, other] = rows();
+      if (mine === undefined || other === undefined) throw new Error("deux noms attendus");
+      first.set(mine);
+      const shown = renderToStaticMarkup(first.tree() as ReactElement);
+      expect(shown).toMatch(new RegExp(`<button[^>]*aria-disabled="true"[^>]*>${word}<`));
+      expect(shown).toMatch(/<button[^>]*disabled=""[^>]*>Annuler</);
+      expect(shown).not.toMatch(new RegExp(`<button[^>]* disabled=""[^>]*>${word}<`));
+      const next = renderToStaticMarkup(createElement(NameChoice, other));
+      expect(next.match(/ disabled=""/g)).toHaveLength(2);
+      expect(next).not.toContain("…");
+      press("names-confirm");
+      other.onKeep();
+      expect(t.asked).toHaveLength(before + 1);
+      await answersIn();
+      first.set(t.choice());
+      press("names-back");
+    }
   });
 
   it("une panne se dit sur le nom touché, et les boutons reviennent", async () => {

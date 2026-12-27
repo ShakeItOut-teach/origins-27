@@ -10,10 +10,12 @@ export const frGuardNames = {
   "names.keep": "Garder",
   "names.keep.ask": "Garder «\u00A0{name}\u00A0»\u00A0? Il restera, même signalé encore.",
   "names.keep.confirm": "Garder ce nom",
+  "names.keep.wait": "Garder ce nom…",
   "names.withdraw": "Retirer",
   "names.withdraw.ask":
     "Retirer «\u00A0{name}\u00A0» partout\u00A0? Personne ne pourra plus le prendre.",
   "names.withdraw.confirm": "Retirer ce nom",
+  "names.withdraw.wait": "Retirer ce nom…",
   "names.back": "Annuler",
   "names.kept": "«\u00A0{name}\u00A0» avait déjà été gardé.",
   "names.withdrawn": "«\u00A0{name}\u00A0» avait déjà été retiré.",
