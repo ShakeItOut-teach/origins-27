@@ -242,6 +242,9 @@ begin
   if public.nombre_d_amis(p_de) >= p_amis then
     return 'autre_plein';
   end if;
+  delete from public.nouvelles_ami n
+  where n.sorte in ('fini', 'ami')
+    and ((n.joueur = p_de and n.autre = p_vers) or (n.joueur = p_vers and n.autre = p_de));
   insert into public.amities (petit, grand)
   values (least(p_de, p_vers), greatest(p_de, p_vers));
   insert into public.nouvelles_ami (joueur, sorte, autre) values (p_de, 'ami', p_vers);
@@ -297,6 +300,10 @@ begin
   elsif (
     select count(*) from public.demandes_ami d
     where d.de = p_joueur and d.cree_le > now() - make_interval(days => p_jours)
+  ) + (
+    select count(*) from public.amities a
+    where a.finie_le is not null and a.cree_le > now() - make_interval(days => p_jours)
+      and (a.petit = p_joueur or a.grand = p_joueur)
   ) >= p_demandes then
     v_reponse := 'limite';
   else
@@ -458,10 +465,31 @@ security definer
 set search_path = ''
 as $$
 begin
+  perform 1 from auth.users u
+  where u.id = any (
+    array[p_de, p_vers] || array(
+      select case when a.petit = p_de then a.grand else a.petit end
+      from public.amities a
+      where a.petit = p_de or a.grand = p_de
+    ) || array(select i.inviteur from public.invitations i where i.invite = p_de)
+      || array(select d.vers from public.demandes_ami d where d.de in (p_de, p_vers))
+      || array(select d.de from public.demandes_ami d where d.vers in (p_de, p_vers))
+  )
+  order by u.id
+  for key share of u;
   if not public.porter_la_partie(p_de, p_vers, p_amis, p_payes, p_coffres, p_bonus) then
     return false;
   end if;
   delete from public.demandes_ami d where d.de in (p_de, p_vers) or d.vers in (p_de, p_vers);
+  delete from public.nouvelles_ami n
+  where n.sorte = 'ami' and (n.joueur = p_vers or n.autre = p_vers)
+    and exists (
+      select 1 from public.nouvelles_ami d
+      where d.joueur = n.joueur and d.sorte = n.sorte and d.autre = n.autre and d.id < n.id
+    );
+  delete from public.nouvelles_ami n
+  where n.sorte = 'fini' and (n.joueur = p_vers or n.autre = p_vers)
+    and public.sont_amis(n.joueur, n.autre);
   return true;
 end;
 $$;

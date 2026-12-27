@@ -7446,6 +7446,48 @@ begin
 end;
 $$;
 
+do $$
+declare
+  v_visiteur constant uuid := pg_temp.tc(63);
+  v_compte constant uuid := pg_temp.tc(93);
+  v_commun constant uuid := pg_temp.tc(43);
+  v_autre constant uuid := pg_temp.tc(91);
+  v_retrouve constant uuid := pg_temp.tc(92);
+  rendu boolean;
+begin
+  insert into public.amities (petit, grand, finie_le) values
+    (v_commun, v_visiteur, null), (v_commun, v_compte, null),
+    (v_visiteur, v_autre, null), (v_autre, v_compte, null),
+    (v_visiteur, v_retrouve, null), (v_retrouve, v_compte, now());
+  insert into public.nouvelles_ami (joueur, sorte, autre, vue_le) values
+    (v_commun, 'ami', v_compte, now()), (v_visiteur, 'ami', v_autre, now()),
+    (v_commun, 'ami', v_visiteur, null), (v_compte, 'ami', v_autre, null),
+    (v_compte, 'fini', v_retrouve, null), (v_retrouve, 'fini', v_compte, null);
+
+  rendu := pg_temp.reprendre(v_visiteur, v_compte, 30);
+  if rendu is distinct from true
+    or pg_temp.amis_de(v_compte) is distinct from '43,91,92' then
+    raise exception 'ECHEC : les amis de deux comptes par accord ne se réunissent plus : %, %',
+      rendu, pg_temp.amis_de(v_compte);
+  end if;
+  if exists (
+    select 1 from public.nouvelles_ami n
+    where n.sorte = 'fini' and v_compte in (n.joueur, n.autre) and v_retrouve in (n.joueur, n.autre)
+  ) then
+    raise exception 'ECHEC : une fin d''amitié du compte reste avec un ami que le visiteur lui rend : %',
+      pg_temp.nouvelles_de(v_compte);
+  end if;
+  if pg_temp.nouvelles_de(v_compte) is distinct from '43 ami 93,93 ami 91'
+    or exists (
+      select 1 from public.nouvelles_ami n
+      where v_compte in (n.joueur, n.autre) and n.vue_le is null
+    ) then
+    raise exception 'ECHEC : un ami commun par accord se lit deux fois, ou se rallume : %',
+      pg_temp.nouvelles_de(v_compte);
+  end if;
+end;
+$$;
+
 insert into auth.users (id, is_anonymous)
 select pg_temp.tc(n), n < 110
 from unnest(array[
@@ -9008,6 +9050,11 @@ begin
   perform public.finir_ami(pg_temp.da(1), (select a.numero from public.amities a
     where a.petit = pg_temp.da(1) and a.grand = pg_temp.da(2)));
   perform pg_temp.egal('redemander après une fin d''amitié', pg_temp.demander(1, 2), 'envoyee true');
+  perform pg_temp.egal('la fin se lit encore', pg_temp.nouvelles_de(pg_temp.da(2)),
+    '01 ami 02,02 fini 01');
+  perform pg_temp.egal('redevenir amis', pg_temp.repondre(2, 1, true), 'ami true');
+  perform pg_temp.egal('redevenus amis, plus aucune fin ne se lit',
+    pg_temp.nouvelles_de(pg_temp.da(2)), '01 ami 02');
 
   perform pg_temp.demander(3, 4);
   ouverte := public.lire_demandes_ami(la_saison, pg_temp.da(3), 7, 50);
@@ -9074,6 +9121,37 @@ begin
   where d.de = pg_temp.da(10) and d.vers = pg_temp.da(15);
   perform pg_temp.egal('une demande d''une autre saison', pg_temp.lues(15), ' |  | 0');
   perform pg_temp.egal('elle ne s''accepte pas', pg_temp.repondre(15, 10, true), 'aucune false');
+
+  insert into public.demandes_ami (de, vers, saison)
+  select pg_temp.da(60), pg_temp.da(n), s.id
+  from public.saisons s, generate_series(61, 70) n where s.debut = '2000-06-01';
+  perform pg_temp.egal('celles d''une autre saison ne se lisent plus', pg_temp.lues(60), ' |  | 0');
+  perform pg_temp.egal('dix demandes de la saison d''avant comptent encore',
+    pg_temp.demander(60, 61), 'limite false');
+  update public.demandes_ami d set cree_le = now() - interval '7 days'
+  where d.de = pg_temp.da(60);
+  perform pg_temp.egal('à sept jours, celles d''avant ne comptent plus',
+    pg_temp.demander(60, 61), 'envoyee true');
+end;
+$$;
+
+do $$
+begin
+  for n in 1..10 loop
+    perform pg_temp.egal('demander, accepter, finir', pg_temp.demander(58, 59) || ', '
+      || pg_temp.repondre(59, 58, true), 'envoyee true, ami true');
+    perform public.finir_ami(pg_temp.da(58), (select a.numero from public.amities a
+      where a.petit = pg_temp.da(58) and a.grand = pg_temp.da(59) and a.finie_le is null));
+  end loop;
+  perform pg_temp.egal('dix amitiés neuves finies, la onzième demande',
+    pg_temp.demander(58, 59) || ', ' || pg_temp.demander(59, 58), 'limite false, limite false');
+  perform pg_temp.egal('elle n''écrit rien', pg_temp.lignes_de(58), '');
+  update public.amities a set cree_le = now() - interval '7 days' + interval '1 second'
+  where a.petit = pg_temp.da(58);
+  perform pg_temp.egal('avant sept jours, elles comptent', pg_temp.demander(58, 59), 'limite false');
+  update public.amities a set cree_le = now() - interval '7 days' where a.petit = pg_temp.da(58);
+  perform pg_temp.egal('à sept jours, elles ne comptent plus',
+    pg_temp.demander(58, 59), 'envoyee true');
 end;
 $$;
 

@@ -37,6 +37,7 @@ const DEMANDEUR = { visiteur: id(57), compte: id(58), autre: id(59) };
 const SUPPRIME = { reste: id(60), part: id(69) };
 const RETIRE = { reste: id(70), part: id(71) };
 const ORDRE = { un: id(72), deux: id(73) };
+const TIERS = { visiteur: id(76), compte: id(77), lie: id(78) };
 const DEMANDES = [
   ONGLETS,
   CROISEES,
@@ -49,7 +50,9 @@ const DEMANDES = [
   SUPPRIME,
   RETIRE,
   ORDRE,
+  TIERS,
 ];
+const PARTI = { hote: id(74), venu: id(75) };
 const placeDe = (joueur) => Number(joueur.slice(-2));
 const enPlace = DEMANDES.flatMap(({ compte, venu, ...places }) => Object.values(places));
 const TOUS = [
@@ -69,6 +72,7 @@ const TOUS = [
   MENACE,
   REJOUE,
   NAISSANCE,
+  PARTI,
   ...DEMANDES,
 ].flatMap((comptes) => Object.values(comptes));
 const BUTIN = '{"fought":true,"attackerWon":true,"loot":5}';
@@ -138,7 +142,7 @@ insert into auth.users (id, is_anonymous) values
     ({ visiteur, compte, venu }) =>
       `('${visiteur}', true), ('${compte}', false), ('${venu}', true)`,
   ).join(", ")},
-  ${[...COFFRES, PILLAGE, FENETRE, MENACE, REJOUE]
+  ${[...COFFRES, PILLAGE, FENETRE, MENACE, REJOUE, PARTI]
     .flatMap((comptes) => Object.values(comptes))
     .map((un) => `('${un}', true)`)
     .join(", ")};
@@ -163,14 +167,18 @@ insert into public.demandes_ami (de, vers, saison) values
   ('${LIEN.de}', '${LIEN.hote}', ${SAISON_AMIS}),
   ('${ACCORD.de}', '${ACCORD.hote}', ${SAISON_AMIS}),
   ('${DEMANDEUR.visiteur}', '${DEMANDEUR.autre}', ${SAISON_AMIS}),
-  ('${RETIRE.part}', '${RETIRE.reste}', ${SAISON_AMIS});
+  ('${RETIRE.part}', '${RETIRE.reste}', ${SAISON_AMIS}),
+  ('${TIERS.visiteur}', '${TIERS.lie}', ${SAISON_AMIS}),
+  ('${TIERS.lie}', '${TIERS.visiteur}', ${SAISON_AMIS});
 insert into public.places (joueur, saison, monde, place)
 values ('${AMIS.hote}', ${SAISON_AMIS}, 1, 0), ('${REJOUE.place}', ${SAISON_AMIS}, 60, 0),
+  ('${PARTI.hote}', ${SAISON_AMIS}, 61, 0),
   ${PENDANT.map(({ visiteur }, rang) => `('${visiteur}', ${SAISON_AMIS}, ${String(50 + rang)}, 0)`).join(", ")};
 insert into public.codes_ami (joueur, code) values
   ('${AMIS.hote}', 'DEUX22'), ('${VENU.visiteur}', 'VENU22'),
   ('${SUIVI.visiteur}', 'SUVE22'), ('${CESSE.visiteur}', 'CESS22'), ('${CESSE.compte}', 'RESTE2'),
-  ('${LACHE.visiteur}', 'TENU22'), ('${MENACE.hote}', 'MENA22'), ('${REJOUE.hote}', 'REJE22');
+  ('${LACHE.visiteur}', 'TENU22'), ('${MENACE.hote}', 'MENA22'), ('${REJOUE.hote}', 'REJE22'),
+  ('${PARTI.hote}', 'PARTE2');
 insert into public.invitations (invite, inviteur, saison, naissance, cree_le) values
   ('${NE.visiteur}', '${NE.hote}', ${SAISON_AMIS}, 'ailleurs', now()),
   ('${MENACE.tenu}', '${MENACE.hote}', ${SAISON_AMIS}, 'ailleurs', '2000-03-01'),
@@ -423,6 +431,12 @@ const ESSAIS = {
     attendu(essai, rendus.join(", "), ", aucune false");
     attendu(essai, await lienEntre(RETIRE), "||");
   },
+  "un joueur lié par une demande supprime son compte pendant le transfert : la partie suit, sans blocage croisé":
+    async (essai) => {
+      const rendus = await supprimerPendant(TIERS.lie, transferer(TIERS));
+      attendu(essai, rendus.join(", "), ", t");
+      attendu(essai, await lienEntre(TIERS), "||");
+    },
   "une demande attend la saison sans tenir le verrou d'ami dont une naissance a besoin": async (
     essai,
   ) => {
@@ -703,6 +717,13 @@ const ESSAIS = {
       const restes = await sql(`
         select count(*) from public.invitations i where i.inviteur = '${REJOUE.hote}';`);
       attendu(essai, restes, "0");
+    },
+  "qui invite supprime son compte pendant une naissance par son lien : la place reste, sans aucun lien":
+    async (essai) => {
+      const { hote, venu } = PARTI;
+      const rendus = await supprimerPendant(hote, arriver(venu, "PARTE2"));
+      attendu(essai, rendus.join(", "), ", 1|");
+      attendu(essai, await liens({ visiteur: hote, compte: hote, venu }), "|||75 1");
     },
   "l'ami pillé supprime son compte pendant le troisième pillage : ni blocage croisé, ni triche":
     async (essai) => {
