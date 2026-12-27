@@ -237,11 +237,14 @@ describe("écrire son nom", () => {
   });
 
   it.each<[Reply, string]>([
-    [{ chosen: "reserved" }, "Ce nom est réservé à l’équipe du jeu."],
-    [{ chosen: "latin" }, "Ce nom est celui d’un organisme du jeu."],
+    [{ chosen: "reserved" }, "Ce nom est réservé à l’équipe du jeu. Essayez-en un autre."],
+    [{ chosen: "latin" }, "Ce nom est celui d’un organisme du jeu. Essayez-en un autre."],
     [{ chosen: "insult" }, "Ce nom n’est pas permis. Essayez-en un autre."],
     [{ chosen: "taken" }, "Ce nom est déjà pris. Essayez-en un autre."],
-    [{ chosen: "sanctioned" }, "Pas de changement de nom pendant une sanction."],
+    [
+      { chosen: "sanctioned" },
+      "Vous avez reçu un avertissement\u00A0: pas de nouveau nom cette saison.",
+    ],
     [{ chosen: "tooSoon", nextAt: NOW + 2.5 * DAY }, "Prochain changement dans 3 j."],
   ])("le serveur refuse par %o : le nom reste, la raison est dite", async (reply, said) => {
     const game = await profile([{}, reply]);
