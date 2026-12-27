@@ -10329,7 +10329,33 @@ set local enable_seqscan = off;
 do $$
 declare
   j constant uuid := pg_temp.no(105);
+  v_copie text[];
 begin
+  foreach v_copie slice 1 in array array[
+    ['attaques a where a.attaquant = %1$L',
+      'attaques', 'attaques_attaquant_depart_place_key|attaques_par_paire'],
+    ['attaques a where a.defenseur = %1$L',
+      'attaques', 'attaques_par_defenseur'],
+    ['renforts r where r.aidant = %1$L',
+      'renforts', 'renforts_par_aidant'],
+    ['espionnages e where e.espion = %1$L',
+      'espionnages', 'espionnages_par_espion'],
+    ['espionnages e where e.cible = %1$L',
+      'espionnages', 'espionnages_par_cible'],
+    ['messages_alliance m where m.auteur = %1$L',
+      'messages_alliance', 'messages_par_auteur'],
+    ['places l join public.attaques a on a.saison = l.saison and a.monde = l.monde where l.joueur = %1$L',
+      'attaques', 'attaques_par_monde'],
+    ['places l join public.espionnages e on e.saison = l.saison and e.monde = l.monde where l.joueur = %1$L',
+      'espionnages', 'espionnages_par_monde'],
+    ['places l join public.messages_alliance m on m.saison = l.saison and m.monde = l.monde where l.joueur = %1$L',
+      'messages_alliance', 'messages_par_monde'],
+    ['places l join public.masques_discussion k on k.saison = l.saison where l.joueur = %1$L',
+      'masques_discussion', 'masques_par_saison']
+  ] loop
+    perform pg_temp.plan_par_index(
+      format('select 1 from public.' || v_copie[1], j), v_copie[2], v_copie[3]);
+  end loop;
   perform pg_temp.plan_par_index(format(
     'select 1 from public.signalements_nom_joueurs j where j.joueur = %L and j.cree_le > now() - interval ''24 hours''', j),
     'signalements_nom_joueurs', 'signalements_nom_par_joueur');
