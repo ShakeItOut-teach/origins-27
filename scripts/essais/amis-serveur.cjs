@@ -44,7 +44,8 @@ async function makeStates() {
       );
       return { ...card, ...face(index), scores, tier: young && index === 0 ? 3 : 9 };
     });
-    const shown = { ...mine, tier, energy: 10, counters: { ...mine.counters, harvests: 200 } };
+    const harvests = { 1: 0, 3: 2, 4: 5 }[tier] ?? 200;
+    const shown = { ...mine, tier, energy: 10, counters: { ...mine.counters, harvests } };
     return core.withCrowd(shown, { cards });
   };
   const build = (tier, young = false) => {
@@ -73,9 +74,10 @@ const stub = (scene) => `(() => {
   const world = window.__monde = { page: scene.page, word: scene.word };
   const answer = (path, body) => {
     told.push([path, body]);
-    if (path === "etat") return json({ ...scene.visit, ...scene.told, created: false });
+    if (path === "etat") return json({ ...scene.visit, ...scene.told, created: scene.created === true, ...(scene.created ? { friend: "near" } : {}) });
     if (path !== "amis") return json({ state: scene.visit.state, outcome: { ok: true } });
-    if ("regarder" in body) return json({ status: "done", host: scene.host ?? null });
+    if ("regarder" in body)
+      return typeof scene.host === "string" ? say(scene.host) : json({ status: "done", host: scene.host ?? null });
     if ("demander" in body || "repondre" in body) {
       if (scene.after !== undefined && typeof world.word === "object") world.page = scene.after;
       return say(world.word);
@@ -90,4 +92,4 @@ const stub = (scene) => `(() => {
   };
 })();`;
 
-module.exports = { LONG, PAGE, SLOTS, asker, friend, makeStates, stub };
+module.exports = { LONG, PAGE, SLOTS, asker, face, friend, makeStates, stub };

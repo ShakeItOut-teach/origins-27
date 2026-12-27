@@ -1,13 +1,14 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { sleep } = require("../video/navigateur.cjs");
-const { LONG, PAGE, SLOTS, asker, friend, makeStates, stub } = require("./amis-serveur.cjs");
+const { LONG, PAGE, SLOTS, asker, face, friend, makeStates, stub } = require("./amis-serveur.cjs");
 const { alone, byId, shoot, touch } = require("./gestes.cjs");
 const { NO_TUTORIAL, load } = require("./partie.cjs");
 
 const BASE = process.argv[2] ?? "http://127.0.0.1:5173";
 const OUT = process.argv[3] === "-" ? null : (process.argv[3] ?? null);
 const ONLY = process.argv[4] ?? "";
+const LANG = process.argv[5] ?? "fr";
 const PORT = 9471;
 const SIZES = [
   { width: 320, height: 568 },
@@ -27,10 +28,18 @@ const tab = (requests, more = {}) => ({
   ...more,
 });
 
+const link = (host, more) => ({ row: null, open: [], address: "/?ami=K7PM2Q", host, ...more });
+
 const SCENES = {
   "rien-demande": { row: 0, says: /Demander en ami|Ask to be friends/ },
-  "avant-la-carte": { row: 0, tier: 5, says: /Demander en ami/ },
-  "avant-le-palier-4": { row: 0, tier: 3, misses: "friend-action" },
+  "avant-la-carte": tab([asker(1)], {
+    ...{ tier: 4, told: 1, press: ["friend-request-40"] },
+    ...{ says: /Accepter/, misses: "player-map" },
+  }),
+  "avant-le-palier-4": tab([asker(1)], {
+    ...{ tier: 3, told: 1, open: ["account-open"] },
+    ...{ misses: "account-tab-friends", dark: ["account-waits"] },
+  }),
   simule: { row: 5, misses: "friend-action" },
   chargement: { row: 0, page: "attente", says: /Un instant/ },
   "attente-demander": { ...asks("sent"), word: "attente", says: /Demander en ami…/ },
@@ -67,6 +76,15 @@ const SCENES = {
     press: ["friend-requests-all"],
   }),
   "demandes-inconnues": tab(null),
+  "lien-meme-ocean": link({ ...face(1), slot: SLOTS[1] }, { says: /Demander en ami/ }),
+  "lien-autre-ocean": link({ ...face(1), otherOcean: true }, { says: /Joue dans un autre océan/ }),
+  "lien-panne": link("panne", { says: /n’a pas répondu/ }),
+  "lien-rien-a-dire": link(face(1), { misses: "friend-link-other" }),
+  "lien-nouveau-venu": link(face(1), {
+    tier: 1,
+    created: true,
+    says: /vous attend dans son océan/,
+  }),
 };
 
 const problems = `(() => {
@@ -99,11 +117,13 @@ async function play(page, scene, visit, lang) {
       ...{ lang, visit, page: scene.page ?? PAGE, word: scene.word ?? null, after: scene.after },
       ...{
         local: NO_TUTORIAL,
+        host: scene.host,
+        created: scene.created,
         told: scene.told === undefined ? {} : { friendRequests: scene.told },
       },
     }),
   );
-  await load(page, `${BASE}/`);
+  await load(page, `${BASE}${scene.address ?? "/"}`);
   await sleep(2500);
   for (const id of scene.open ?? ["tab-season"]) await touch(page, byId(id));
   if (scene.row !== null) await touch(page, byId("ranking-open"), scene.row ?? 0);
@@ -117,7 +137,8 @@ async function check(page, scene, before) {
   const found = await page.evaluate(problems);
   const text = await page.evaluate("document.body.innerText");
   const has = (selector) => page.evaluate(`document.querySelector('${selector}') !== null`);
-  if (scene.says !== undefined && !scene.says.test(text)) found.push(`absent : ${scene.says}`);
+  if (LANG === "fr" && scene.says !== undefined && !scene.says.test(text))
+    found.push(`absent : ${scene.says}`);
   if (scene.misses !== undefined && (await has(byId(scene.misses))))
     found.push(`${scene.misses} est là`);
   for (const id of scene.dots ?? [])
@@ -150,8 +171,8 @@ async function main() {
         const mobile = size.width < 600;
         const page = await browser.page({ ...size, scale: mobile ? 2 : 1, mobile });
         const scene = SCENES[name];
-        const found = await check(page, scene, await play(page, scene, visitOf(scene), "fr"));
-        await shoot(page, OUT === null ? null : path.resolve(OUT), size, `fr-${name}`);
+        const found = await check(page, scene, await play(page, scene, visitOf(scene), LANG));
+        await shoot(page, OUT === null ? null : path.resolve(OUT), size, `${LANG}-${name}`);
         if (found.length > 0) console.log(`${name} ${String(size.width)} : ${found.join(" ; ")}`);
         wrong += found.length;
         await page.close();
