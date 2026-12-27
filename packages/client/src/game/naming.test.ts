@@ -75,21 +75,28 @@ describe("le nom, demandé au serveur", () => {
 
   it("rouvrir le Profil avant 30 s ne redemande rien", async () => {
     const { book, asks } = server({}, 500, {}, {}, {});
-    await book.visit(NEXT);
-    await book.visit(NEXT + 29_999);
+    await book.visit({ now: NEXT, seed: 7 });
+    await book.visit({ now: NEXT + 29_999, seed: 7 });
     expect(asks).toHaveLength(1);
-    await book.visit(NEXT + 30_000);
+    await book.visit({ now: NEXT + 30_000, seed: 7 });
     expect(asks).toHaveLength(2);
-    await book.visit(NEXT + 31_000);
+    await book.visit({ now: NEXT + 31_000, seed: 7 });
     expect(asks).toHaveLength(2);
-    await book.visit(NEXT);
+    await book.visit({ now: NEXT, seed: 7 });
     expect(asks).toHaveLength(3);
+  });
+
+  it("avec la partie d'un autre compte, rouvrir le Profil relit tout de suite", async () => {
+    const { book, asks } = server({}, {});
+    await book.visit({ now: NEXT, seed: 7 });
+    await book.visit({ now: NEXT + 1, seed: 8 });
+    expect(asks).toHaveLength(2);
   });
 
   it("après une lecture en panne, rouvrir le Profil redemande tout de suite", async () => {
     const { book, asks } = server(500, {});
-    await book.visit(NEXT);
-    await book.visit(NEXT + 1);
+    await book.visit({ now: NEXT, seed: 7 });
+    await book.visit({ now: NEXT + 1, seed: 7 });
     expect(asks).toHaveLength(2);
     expect(book.read()).toEqual({ status: "known", nextAt: null });
   });

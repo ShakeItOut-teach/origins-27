@@ -1,3 +1,4 @@
+import type { PlayerState } from "@o27/core";
 import { nameShape, tidyName } from "@o27/core/player-name";
 import type { NameShape } from "@o27/core/player-name";
 import { PLAYER_NAME } from "@o27/data";
@@ -34,7 +35,7 @@ export interface NameBook {
   readonly forget: () => void;
   readonly subscribe: (listener: () => void) => () => void;
   readonly look: () => Promise<void>;
-  readonly visit: (now: number) => Promise<void>;
+  readonly visit: (game: Pick<PlayerState, "now" | "seed">) => Promise<void>;
   readonly choose: (typed: string) => Promise<NameRefusal | null>;
 }
 
@@ -59,7 +60,7 @@ export function createNameBook(ask: AskName, store: NameStore): NameBook {
   const listeners = new Set<() => void>();
   let view: NameView = { status: "waiting" };
   let sent: NameSent | null = null;
-  let visitedAt = 0;
+  let visited = { now: 0, seed: 0 };
   let turn = 0;
   const tell = (): void => {
     for (const listener of listeners) listener();
@@ -103,10 +104,11 @@ export function createNameBook(ask: AskName, store: NameStore): NameBook {
     },
     subscribe: subscriber(listeners),
     look,
-    async visit(now) {
-      const age = now - visitedAt;
-      if (view.status === "known" && age >= 0 && age < FRESH_MS) return;
-      visitedAt = now;
+    async visit({ now, seed }) {
+      const age = now - visited.now;
+      const isFresh = seed === visited.seed && age >= 0 && age < FRESH_MS;
+      if (view.status === "known" && isFresh) return;
+      visited = { now, seed };
       await look();
     },
     async choose(typed) {

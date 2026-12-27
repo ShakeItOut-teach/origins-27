@@ -29,8 +29,8 @@ Toutes sont des **choix de Claude, à confirmer**, sauf ce que le dessin montrai
 3. **Avant le palier 4, rien** (F-03, B-23) : le même élément de la table, `friends`, que le serveur vérifie déjà. Avant lui, le Profil est celui d'avant.
 4. **La semaine se dit en bas**, dans la ligne qui dit déjà ce qu'on touche : « Votre nom · Prochain changement dans 3 j. ». Elle laisse sa place dès qu'on touche une figure. Jamais plus que
    « 7 j », même si l'horloge du jeu a une seconde de retard. Une première lecture en panne s'y dit aussi, avec « Réessayer », et se
-   relance seule au retour du réseau ; elle ne laisse pas sa place, sinon « Réessayer » se perdrait. L'attente s'y dit : « Votre nom · Un instant… ». Rouvrir le Profil dans les 30 secondes ne
-   redemande rien, comme pour les amis.
+   relance seule au retour du réseau ; elle ne laisse pas sa place, sinon « Réessayer » se perdrait. L'attente s'y dit : « Votre nom · Un instant… ». Rouvrir le Profil de la même partie dans les 30
+   secondes ne redemande rien, comme pour les amis.
 5. **Écrire remplace le contenu de l'onglet.** Le champ prend la frappe tout de suite. Les deux boutons restent au-dessus du clavier ; sous 600 px de haut, les onglets s'effacent tant que le
    clavier est là. Le nom actuel est déjà dans le champ, sélectionné ; le renvoyer tel quel revient au Profil sans rien demander.
 6. **Une limite se dit pendant la frappe**, avec les fonctions du serveur (`tidyName`, `nameShape`). « Trop court » et « deux lettres » restent gris tant qu'on tape : on n'a pas fini, on n'a pas

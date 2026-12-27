@@ -48,7 +48,7 @@ function useNameBook(ask: AskName | null, store: NamingStore, isOpen: boolean) {
   );
   useEffect(() => {
     if (!isOpen || book === null) return;
-    void book.visit(store.getState().now);
+    void book.visit(store.getState());
     const again = (): void => {
       if (book.read().status === "failed") void book.look();
     };
