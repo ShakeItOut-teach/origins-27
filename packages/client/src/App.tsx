@@ -221,6 +221,9 @@ export function App({
     noteMove(move);
     setPlace(move.place);
   }
+  const toSlide = (): void => {
+    go("cell", "slide");
+  };
   const tabs = tabsOf(tabsContext);
   // L'arrivée, puis les onglets un à un, chaque pas mesuré ; les coffres d'abord (ADR 0147).
   const arrival = useArrival({ state, store, open: tabs, here, hue: creature.hue, go, clock });
@@ -442,9 +445,7 @@ export function App({
             showPredators={show("predators")}
             onOrder={(order) => store.send(order).ok}
             onOpenStore={openStore}
-            onHome={() => {
-              go("cell", "slide");
-            }}
+            onHome={toSlide}
           />
         )}
 
@@ -504,14 +505,7 @@ export function App({
           <section
             className={`lens lens-cell${arrival.newborn ? " is-newborn" : ""}${onSlide(here) ? "" : " is-aside"}${hit ? " is-hit" : ""}`}
           >
-            {!onSlide(here) && (
-              <LensBack
-                label={t("tabs.backToCell")}
-                onBack={() => {
-                  go("cell", "slide");
-                }}
-              />
-            )}
+            {!onSlide(here) && <LensBack label={t("tabs.backToCell")} onBack={toSlide} />}
             <CellLive {...{ state, creature, lang }} label={t("label.cell")} onTap={tap} />
             {!touched && state.counters.harvests === 0 && <p className="hint">{t("hint.tap")}</p>}
             <CellSlots state={state} lang={lang} onPick={arrived.touch} />
