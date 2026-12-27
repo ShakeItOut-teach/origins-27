@@ -153,7 +153,7 @@ const attaque = (nom, champs = "a.nom_attaquant") => `(
   select ${champs} from public.attaques a where a.attaquant = '${PORTEURS[nom]}'
 )`;
 const montre = (joueur) =>
-  sql(`select v.carte ->> 'name' from public.vitrines v where v.joueur = '${joueur}';`);
+  sql(`select distinct v.carte ->> 'name' from public.vitrines v where v.joueur = '${joueur}';`);
 const ESPECE = "Lycozoon abyssalis";
 
 const porte = (joueur) => sql(`select n.nom from public.noms n where n.joueur = '${joueur}';`);
