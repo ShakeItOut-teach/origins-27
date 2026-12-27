@@ -1,5 +1,7 @@
 # Monde partagé, étape 2 : les bancs — conception
 
+L'étiquette « humain » n'existe plus depuis l'ADR 0232 (27/12/2026).
+
 Date : 2026-11-26 · État : **demandé par le propriétaire** (« Oui, les bancs »). Suit l'étape 1
 (`2026-11-26-monde-partage-etape-1-design.md`) et le bilan des jeux comparables (partie 4.1).
 
