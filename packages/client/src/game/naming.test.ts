@@ -1,3 +1,4 @@
+import { createPlayer } from "@o27/core";
 import type { NameRequest } from "@o27/data";
 import { NAME_ANSWERS } from "@o27/data/profile-name";
 import { describe, expect, it, vi } from "vitest";
@@ -17,6 +18,17 @@ const NEXT = 1_800_000_000_000;
 const CHOSEN = NEXT - 7 * 86_400_000;
 type Reply = object | number | "lost";
 
+function party(renamed = vi.fn()) {
+  let state = createPlayer(7, NEXT, NEXT, { worldSeed: 27, slot: 4 });
+  return {
+    renamed,
+    store: { renamed, getState: () => state },
+    at: (now: number, seed = 7): void => {
+      state = { ...state, now, seed };
+    },
+  };
+}
+
 function server(...replies: Reply[]) {
   const asks: NameRequest[] = [];
   const ask = (request: NameRequest): Promise<Response> => {
@@ -27,21 +39,29 @@ function server(...replies: Reply[]) {
       return Promise.resolve(new Response(JSON.stringify({}), { status: reply }));
     return Promise.resolve(Response.json({ status: "done", name: null, nextAt: null, ...reply }));
   };
-  const renamed = vi.fn();
-  return { asks, renamed, ask, book: createNameBook(ask, { renamed }) };
+  const { store, ...game } = party();
+  return { asks, ...game, store, ask, book: createNameBook(ask, store) };
 }
 
 function slow() {
   const waiting = new Map<string, (response: Response) => void>();
-  const renamed = vi.fn();
+  const losing = new Map<string, (error: Error) => void>();
+  const { store, ...game } = party();
+  const asks: NameRequest[] = [];
   const ask = (request: NameRequest): Promise<Response> =>
-    new Promise((done) => {
-      waiting.set("choisir" in request ? "choisir" : "lire", done);
+    new Promise((done, lose) => {
+      asks.push(request);
+      const to = "choisir" in request ? "choisir" : "lire";
+      waiting.set(to, done);
+      losing.set(to, lose);
     });
   const answer = (to: "choisir" | "lire", reply: object): void => {
     waiting.get(to)?.(Response.json({ status: "done", name: null, nextAt: null, ...reply }));
   };
-  return { ask, renamed, answer, book: createNameBook(ask, { renamed }) };
+  const lose = (to: "choisir" | "lire"): void => {
+    losing.get(to)?.(new Error("coupure"));
+  };
+  return { asks, ...game, answer, lose, book: createNameBook(ask, store) };
 }
 
 describe("le nom, demandé au serveur", () => {
@@ -74,31 +94,121 @@ describe("le nom, demandé au serveur", () => {
   });
 
   it("rouvrir le Profil avant 30 s ne redemande rien", async () => {
-    const { book, asks } = server({}, 500, {}, {}, {});
-    await book.visit({ now: NEXT, seed: 7 });
-    await book.visit({ now: NEXT + 29_999, seed: 7 });
+    const { book, asks, at } = server({}, 500, {}, {}, {});
+    at(NEXT);
+    await book.visit();
+    at(NEXT + 29_999);
+    await book.visit();
     expect(asks).toHaveLength(1);
-    await book.visit({ now: NEXT + 30_000, seed: 7 });
+    at(NEXT + 30_000);
+    await book.visit();
     expect(asks).toHaveLength(2);
-    await book.visit({ now: NEXT + 31_000, seed: 7 });
+    at(NEXT + 31_000);
+    await book.visit();
     expect(asks).toHaveLength(2);
-    await book.visit({ now: NEXT, seed: 7 });
+    at(NEXT);
+    await book.visit();
     expect(asks).toHaveLength(3);
   });
 
   it("avec la partie d'un autre compte, rouvrir le Profil relit tout de suite", async () => {
-    const { book, asks } = server({}, {});
-    await book.visit({ now: NEXT, seed: 7 });
-    await book.visit({ now: NEXT + 1, seed: 8 });
+    const { book, asks, at } = server({}, {});
+    at(NEXT);
+    await book.visit();
+    at(NEXT + 1, 8);
+    await book.visit();
     expect(asks).toHaveLength(2);
   });
 
   it("après une lecture en panne, rouvrir le Profil redemande tout de suite", async () => {
-    const { book, asks } = server(500, {});
-    await book.visit({ now: NEXT, seed: 7 });
-    await book.visit({ now: NEXT + 1, seed: 7 });
+    const { book, asks, at } = server(500, {});
+    at(NEXT);
+    await book.visit();
+    at(NEXT + 1);
+    await book.visit();
     expect(asks).toHaveLength(2);
     expect(book.read()).toEqual({ status: "known", nextAt: null });
+  });
+
+  it("une autre partie oublie la vue de l'ancienne, même si sa lecture échoue", async () => {
+    const { book, asks, at } = server({ nextAt: NEXT + 5 }, "lost", {});
+    await book.visit();
+    expect(book.read()).toEqual({ status: "known", nextAt: NEXT + 5 });
+    at(NEXT + 1, 8);
+    const visit = book.visit();
+    expect(book.read()).toEqual({ status: "waiting" });
+    await visit;
+    expect(book.read()).toEqual({ status: "failed" });
+    at(NEXT + 2, 8);
+    await book.visit();
+    expect(asks).toHaveLength(3);
+    expect(book.read()).toEqual({ status: "known", nextAt: null });
+  });
+
+  it("une lecture de l'ancienne partie, arrivée après le changement, est ignorée", async () => {
+    const { book, renamed, answer, at } = slow();
+    const visit = book.visit();
+    at(NEXT, 8);
+    answer("lire", { name: "Mirtal", nextAt: NEXT + 5 });
+    await visit;
+    expect(renamed).not.toHaveBeenCalled();
+    expect(book.read()).toEqual({ status: "waiting" });
+  });
+
+  it.each(["réussie", "refusée", "perdue"])(
+    "une réponse %s, arrivée après un changement de partie, ne touche ni le nom ni le carnet",
+    async (way) => {
+      const { book, renamed, asks, answer, lose, at } = slow();
+      const choice = book.choose("Mirtal");
+      at(NEXT, 8);
+      if (way === "perdue") lose("choisir");
+      else
+        answer("choisir", {
+          ...(way === "réussie" ? { name: "Mirtal", chosen: "done" } : { chosen: "taken" }),
+          nextAt: NEXT + 5,
+        });
+      await vi.waitFor(() => {
+        expect(book.sent()).toBeNull();
+      });
+      expect(asks).toEqual([{ choisir: "Mirtal" }]);
+      expect(renamed).not.toHaveBeenCalled();
+      expect(await choice).toBeUndefined();
+      expect(book.read()).toEqual({ status: "waiting" });
+    },
+  );
+
+  it("une relecture de l'ancienne partie, après un envoi perdu, est ignorée aussi", async () => {
+    const { book, renamed, asks, answer, lose, at } = slow();
+    const choice = book.choose("Mirtal");
+    lose("choisir");
+    await vi.waitFor(() => {
+      expect(asks).toHaveLength(2);
+    });
+    at(NEXT, 8);
+    answer("lire", { name: "Mirtal", nextAt: NEXT + 5 });
+    const refusal = await choice;
+    expect([book.sent(), renamed.mock.calls, refusal]).toEqual([null, [], undefined]);
+  });
+
+  it("l'envoi et le refus d'une partie ne se lisent pas sur une autre", async () => {
+    const { book, answer, at } = slow();
+    const choice = book.choose("Mirtal");
+    answer("choisir", { chosen: "sanctioned" });
+    await choice;
+    expect(book.sent()).toEqual({ name: "Mirtal", refusal: "sanctioned" });
+    at(NEXT, 8);
+    const visit = book.visit();
+    expect(book.sent()).toBeNull();
+    answer("lire", {});
+    await visit;
+    expect(book.sent()).toBeNull();
+  });
+
+  it("un nom tapé sous une partie ne part pas pour une autre", async () => {
+    const { book, asks, at } = server();
+    at(NEXT, 8);
+    expect(await book.choose("Mirtal")).toBeUndefined();
+    expect([asks, book.sent()]).toEqual([[], null]);
   });
 
   it("sans délai en cours, le nom lu n'a pas de date de choix", async () => {
@@ -198,8 +308,8 @@ describe("le nom, demandé au serveur", () => {
   });
 
   it("un seul carnet par serveur : rouvrir le Profil garde ce qu'on savait", () => {
-    const { ask, renamed } = server();
-    expect(sharedNameBook(ask, { renamed })).toBe(sharedNameBook(ask, { renamed }));
+    const { ask, store } = server();
+    expect(sharedNameBook(ask, store)).toBe(sharedNameBook(ask, { ...store }));
   });
 });
 

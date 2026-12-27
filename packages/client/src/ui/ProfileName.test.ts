@@ -9,6 +9,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { answersIn, mountLive } from "../game/liveHooks.fixture";
 import { networkLine } from "../game/network.fixture";
 import { named } from "../game/ownName";
+import { subscriber } from "../game/subscriber";
 import { GlyphButton } from "./GlyphButton";
 import { propsOf, walk } from "./heldHooks.fixture";
 import { NameForm } from "./NameForm";
@@ -43,6 +44,7 @@ async function profile(
 ) {
   let state: PlayerState = { ...named(seen, name), tier };
   const asks: NameRequest[] = [];
+  const listeners = new Set<() => void>();
   const answer = (reply: Reply): Promise<Response> => {
     if (reply instanceof Promise) return reply.then(answer);
     if (reply === "never") return new Promise(() => undefined);
@@ -59,7 +61,7 @@ async function profile(
     ...{ lang: "fr", hidden, community: isOnline ? { playerName } : null, onGo: () => undefined },
     store: {
       getState: () => state,
-      subscribe: () => () => undefined,
+      subscribe: subscriber(listeners),
       onRefused: () => () => undefined,
       send: () => ({ ok: true, state, events: [] }),
       renamed: (next) => {
@@ -123,9 +125,17 @@ async function profile(
       await answersIn();
     },
     naming: () => propsOf(tab.tree(), PortraitCompose)?.naming,
-    reopen: () => {
+    close: () => {
       live.unmount();
-      live = mountLive(ProfileTab, props);
+    },
+    open: (more: Partial<typeof props> = {}) => {
+      live = mountLive(ProfileTab, { ...props, ...more });
+    },
+    otherParty: (own: string | null = null) => {
+      const next = createPlayer(8, NOW, NOW, { worldSeed: 27, slot: 4 });
+      state = { ...named(withCrowd(next, { cards: [cardOf(next)] }), own), tier };
+      for (const listener of listeners) listener();
+      live.tree();
     },
     set: (more: Partial<typeof props>) => {
       live.set({ ...props, ...more });
@@ -414,7 +424,8 @@ describe("écrire son nom", () => {
 
   it("Profil refermé pendant l'envoi, puis rouvert : l'attente, sans crayon, puis le refus avec le nom envoyé", async () => {
     const { game, answer } = await sending();
-    game.reopen();
+    game.close();
+    game.open();
     await answersIn();
     expect(game.note()).toContain("<span>Un instant…</span>");
     expect(game.pencil()).toBeNull();
@@ -495,5 +506,71 @@ describe("écrire son nom", () => {
     expect(game.tab.tree()).toBeNull();
     game.set({ hidden: false });
     expect(game.part("name-input").value).toBe("Mirtal");
+  });
+});
+
+describe("quand la partie change sans recharger", () => {
+  it("Profil ouvert : le nom se relit, sans le délai de l'ancienne", async () => {
+    const game = await profile([{ nextAt: NOW + 2.5 * DAY }, {}], { name: "Mirtal" });
+    expect(game.note()).toContain("Prochain changement dans 3 j.");
+    game.otherParty();
+    expect(game.note()).toContain("Un instant…");
+    await answersIn();
+    expect(game.asks).toEqual([{}, {}]);
+    expect(game.note()).not.toContain("Prochain changement");
+    expect(game.pencil()).not.toBeNull();
+  });
+
+  it("un champ ouvert se ferme, et rien ne part", async () => {
+    const game = await profile([{}, {}]);
+    game.write();
+    game.type("Mirtal");
+    game.otherParty();
+    await answersIn();
+    await game.send();
+    expect(game.asks).toEqual([{}, {}]);
+    expect(game.formProps()).toBeNull();
+    expect(game.naming()?.takeFocus()).toBe(true);
+  });
+
+  it("un champ ouvert derrière un autre onglet se ferme aussi, sans prendre le focus", async () => {
+    const game = await profile([{}, {}]);
+    game.write();
+    game.type("Mirtal");
+    game.set({ hidden: true });
+    game.otherParty();
+    game.set({ hidden: false });
+    expect(game.formProps()).toBeNull();
+    expect(game.naming()?.takeFocus()).toBe(false);
+  });
+
+  it.each<[string, Said]>([
+    ["réussie", { chosen: "done", name: "Mirtal", nextAt: NOW + 7 * DAY }],
+    ["refusée", { chosen: "taken" }],
+  ])(
+    "la réponse %s de l'ancienne ne ferme ni ne refuse l'écriture de la nouvelle",
+    async (_, reply) => {
+      const { game, answer } = await sending();
+      game.otherParty();
+      await answersIn();
+      game.write();
+      game.type("Nova");
+      await answer(reply);
+      expect(game.part("name-input").value).toBe("Nova");
+      expect(game.isWrong()).toBe(false);
+      expect(game.name()).not.toBe("Mirtal");
+    },
+  );
+
+  it("« Nom changé » ne se dit pas sur l'autre partie", async () => {
+    const done = { chosen: "done", name: "Mirtal", nextAt: NOW + 7 * DAY };
+    const game = await profile([{}, done, {}]);
+    game.write();
+    game.type("Mirtal");
+    await game.send();
+    expect(game.note()).toContain("Nom changé");
+    game.otherParty();
+    await answersIn();
+    expect(game.note()).not.toContain("Nom changé");
   });
 });

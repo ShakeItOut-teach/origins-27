@@ -1,4 +1,3 @@
-import type { PlayerState } from "@o27/core";
 import { nameShape, tidyName } from "@o27/core/player-name";
 import type { NameShape } from "@o27/core/player-name";
 import { PLAYER_NAME } from "@o27/data";
@@ -14,7 +13,7 @@ const WEEK_MS = PLAYER_NAME.changeDays * 86_400_000;
 const FRESH_MS = 30_000;
 
 export type AskName = (request: NameRequest) => Promise<Response>;
-export type NameStore = Pick<GameStore, "renamed">;
+export type NameStore = Pick<GameStore, "renamed" | "getState">;
 
 export type NameView =
   | { readonly status: "none" }
@@ -35,8 +34,8 @@ export interface NameBook {
   readonly forget: () => void;
   readonly subscribe: (listener: () => void) => () => void;
   readonly look: () => Promise<void>;
-  readonly visit: (game: Pick<PlayerState, "now" | "seed">) => Promise<void>;
-  readonly choose: (typed: string) => Promise<NameRefusal | null>;
+  readonly visit: () => Promise<void>;
+  readonly choose: (typed: string) => Promise<NameRefusal | null | undefined>;
 }
 
 async function asked(ask: AskName, request: NameRequest): Promise<NameRead | "tooMany" | null> {
@@ -60,7 +59,8 @@ export function createNameBook(ask: AskName, store: NameStore): NameBook {
   const listeners = new Set<() => void>();
   let view: NameView = { status: "waiting" };
   let sent: NameSent | null = null;
-  let visited = { now: 0, seed: 0 };
+  let { seed } = store.getState();
+  let visited = 0;
   let turn = 0;
   const tell = (): void => {
     for (const listener of listeners) listener();
@@ -73,6 +73,15 @@ export function createNameBook(ask: AskName, store: NameStore): NameBook {
     sent = next;
     tell();
   };
+  const hasChangedGame = (): boolean => {
+    const { seed: current } = store.getState();
+    if (current === seed) return false;
+    seed = current;
+    turn += 1;
+    sent = null;
+    show({ status: "waiting" });
+    return true;
+  };
   const adopt = ({ name, nextAt }: NameRead): void => {
     store.renamed(name, nextAt === null ? null : nextAt - WEEK_MS);
     show({ status: "known", nextAt });
@@ -81,15 +90,19 @@ export function createNameBook(ask: AskName, store: NameStore): NameBook {
     const mine = ++turn;
     if (view.status === "failed") show({ status: "waiting" });
     const read = await asked(ask, {});
-    if (mine !== turn) return;
+    if (hasChangedGame() || mine !== turn) return;
     if (read !== null && read !== "tooMany") adopt(read);
     else if (view.status !== "known") show({ status: "failed" });
   };
-  const send = async (name: string): Promise<NameRefusal | null> => {
+  const send = async (name: string): Promise<NameRefusal | null | undefined> => {
     turn += 1;
+    const from = seed;
+    const isLeft = (): boolean => hasChangedGame() || seed !== from;
     const reply = await asked(ask, { choisir: name });
+    if (isLeft()) return undefined;
     if (reply === "tooMany") return reply;
     const read = reply ?? (await asked(ask, {}));
+    if (isLeft()) return undefined;
     if (read === null || read === "tooMany") return "failed";
     turn += 1;
     adopt(read);
@@ -104,18 +117,20 @@ export function createNameBook(ask: AskName, store: NameStore): NameBook {
     },
     subscribe: subscriber(listeners),
     look,
-    async visit({ now, seed }) {
-      const age = now - visited.now;
-      const isFresh = seed === visited.seed && age >= 0 && age < FRESH_MS;
-      if (view.status === "known" && isFresh) return;
-      visited = { now, seed };
+    async visit() {
+      hasChangedGame();
+      const { now } = store.getState();
+      const age = now - visited;
+      if (view.status === "known" && age >= 0 && age < FRESH_MS) return;
+      visited = now;
       await look();
     },
     async choose(typed) {
+      if (hasChangedGame()) return undefined;
       const name = tidyName(typed);
       post({ name, refusal: null });
       const refusal = await send(name);
-      post(refusal === null ? null : { name, refusal });
+      if (refusal !== undefined) post(refusal === null ? null : { name, refusal });
       return refusal;
     },
   };
