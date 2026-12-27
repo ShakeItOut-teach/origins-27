@@ -246,7 +246,8 @@
   --dock-fade: linear-gradient(transparent, var(--panel));
   --film-shade: linear-gradient(transparent 34%, var(--cut-water-0) 58%);
   --film-dusk: linear-gradient(transparent, var(--cut-water-0) 60%);
-  --film-dawn: linear-gradient(var(--cut-water-0) 58%, transparent);
+  --film-rise: linear-gradient(transparent, var(--cut-water-0) var(--space-6));
+  --film-dawn: linear-gradient(var(--cut-water-0) calc(100% - 48px), transparent);
   --film-fade-x: linear-gradient(90deg, transparent, #000 3% 97%, transparent);
   --film-fade-y: linear-gradient(transparent, #000 3% 97%, transparent);
   --guard-hatch: repeating-linear-gradient(
@@ -352,6 +353,7 @@
   --layer-chest: 40;
   --layer-flights: 51;
   --layer-slider-range: 1;
+  --layer-film-front: 1;
   /* La hauteur de l'en-tête, avant qu'elle soit mesurée (game/useRoom.ts) : la ligne de la zone
      et des boutons, puis une ligne de pastilles. */
   --counters-room: calc(max(var(--space-2), env(safe-area-inset-top)) + 44px + 41px);

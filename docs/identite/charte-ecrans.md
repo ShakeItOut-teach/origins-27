@@ -166,7 +166,7 @@ jamais la proie qu'il faut toucher pendant le combat.
   de la goutte, 36 dans celui de 44 d'un lieu ou d'une proie de l'océan ; 52 px dans une ligne du
   tableau, 132 en tête de fiche.
 - Arrivée (ADR 0231) : le bouton « lecture » du film, un rond de 96 px et son triangle de 48 ; 80 et 40
-  sur un téléphone debout de 540 px de haut ou moins.
+  dans une fenêtre de moins de 540 px de large et de 540 px de haut au plus.
 - Envoi (ADR 0174) : 88 px en tête, 40 en tête d'une fiche étroite. Rangée des héros (ADR 0208) :
   40 px, sa marque de 14 dans un rond de 20.
 - Photo de profil (ADR 0191, 0193, 0216) : 140 px en aperçu et dans la fiche d'un joueur (104 sous 600 px de haut, ADR 0226), 60 dans une case

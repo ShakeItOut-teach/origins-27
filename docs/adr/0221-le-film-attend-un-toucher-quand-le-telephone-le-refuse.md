@@ -54,8 +54,8 @@ refus pour un échec : il rendait la vidéo et montrait la page sans film, sans 
 - **La forme du bouton** : le bouton icône du jeu (`GlyphButton`), un rond blanc de 96 px au triangle plein depuis l'ADR 0231 (48 px, sur son
   panneau, au départ). Son icône est `play` dans `ui/LineIcon.tsx`, qu'aucune autre icône n'emploie ; le double chevron reste l'accélérateur (G-04).
 - **Sa place** : au téléphone, au milieu de l'espace libre au-dessus des six étapes, et non au milieu exact de l'écran, où il couvrirait les
-  étapes ; sur deux colonnes, au milieu de l'image. Invité par un ami (ADR 0216), au téléphone, il est au milieu, sous le bandeau qui dit
-  qui invite, ou à droite des étapes sur un petit écran (ADR 0231) : « C'est parti » reste à l'écran, et le bandeau ne le déplace pas en
+  étapes ; sur deux colonnes, au milieu de l'image ; dans une fenêtre basse et étroite, à droite des étapes (ADR 0231). Invité par un ami
+  (ADR 0216), au téléphone, il est sous le bandeau qui dit qui invite : « C'est parti » reste à l'écran, et le bandeau ne le déplace pas en
   arrivant. Il ne prend pas la place du bouton du son : un double toucher mettrait le son.
 - **Son nom dit à voix haute** : « Lancer le film », « Play the film ». Rien d'écrit à côté.
 - « C'est parti » a le focus au départ, et le reprend quand le bouton « lecture » s'en va ; pendant l'attente, le bouton « lecture » l'a, et

@@ -27,19 +27,18 @@
   opacity: 0;
 }
 
+.film.is-invited {
+  --banner-room: calc(max(var(--space-3), env(safe-area-inset-top)) + 60px + var(--space-3));
+
+  padding-top: var(--banner-room);
+}
+
 .film-ask {
   position: relative;
+  z-index: var(--layer-film-front);
   display: grid;
   flex: 1;
   place-items: center;
-}
-
-.film-ask.is-aside {
-  padding-top: calc(max(var(--space-3), env(safe-area-inset-top)) + 72px);
-}
-
-.film.is-still .invited-by {
-  padding-right: max(var(--space-4), env(safe-area-inset-right));
 }
 
 .film-play {
@@ -206,30 +205,41 @@
   }
 }
 
-@media (max-height: 600px) and (orientation: portrait) {
-  .is-still .film-picture {
-    margin-top: -62%;
+@media (max-width: 359px) {
+  .film.is-invited {
+    --banner-room: calc(max(var(--space-3), env(safe-area-inset-top)) + 100px + var(--space-3));
   }
 }
 
-@media (max-height: 540px) and (orientation: portrait) {
+@media (max-height: 600px) and (orientation: portrait), (max-height: 600px) and (max-width: 539px) {
+  .is-still .film-picture {
+    margin-top: -62%;
+  }
+
+  .is-still .film-words {
+    margin-top: calc(-1 * var(--space-6));
+    padding-top: var(--space-6);
+    background: var(--film-rise);
+  }
+}
+
+@media (max-height: 540px) and (max-width: 539px) {
   .film-play {
     --film-play: 80px;
   }
 
-  .film-ask.is-aside {
-    position: absolute;
-    z-index: 1;
-    right: max(var(--space-5), env(safe-area-inset-right));
-    bottom: calc(max(var(--space-4), env(safe-area-inset-bottom)) + 227px);
-    padding: 0;
+  .film-ask {
+    inset: var(--space-5) max(var(--space-5), env(safe-area-inset-right)) auto auto;
+    flex: none;
+    align-self: flex-end;
+    height: 0;
   }
 
-  .is-aside ~ .film-words .film-pitch {
+  .film-ask ~ .film-words .film-pitch {
     align-self: stretch;
   }
 
-  .is-aside ~ .film-words .film-steps {
+  .film-ask ~ .film-words .film-steps {
     align-self: flex-start;
   }
 }
@@ -256,8 +266,8 @@
     height: var(--film-height);
   }
 
-  .film-ask.is-aside {
-    padding: 0;
+  .film.is-invited {
+    padding-top: 0;
   }
 
   .film-screen {
@@ -302,6 +312,12 @@
   .film-stake {
     max-width: 420px;
     font-size: var(--font-size-5);
+  }
+}
+
+@media (max-height: 540px) and (orientation: landscape) and (min-width: 540px) {
+  .is-invited .film-words {
+    padding-top: var(--banner-room);
   }
 }
 

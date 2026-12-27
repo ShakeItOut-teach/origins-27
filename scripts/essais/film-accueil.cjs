@@ -19,6 +19,12 @@ const SIZES = [
   [768, 1024],
   [1280, 800],
 ];
+const LOW_SIZES = [
+  [412, 400],
+  [360, 410],
+  [375, 553],
+];
+const EVERY_SIZE = [...SIZES, ...LOW_SIZES];
 const MOMENTS = [
   ["etape-armee", 18],
   ["etape-heros", 24],
@@ -100,13 +106,50 @@ function layoutProblems(shown, width, height) {
   )
     problems.push("le bouton « lecture » fait moins de 44 px");
   if (shown.scrolls) problems.push("la page défile");
-  const boxes = ["go", "stake", "sound", "play", "step", "title", "list", "goal"];
+  const boxes = ["banner", "go", "stake", "sound", "play", "step", "title", "list", "goal"];
   for (const [index, one] of boxes.entries())
     for (const other of boxes.slice(index + 1))
       if (meets(shown[one], shown[other])) problems.push(`${one} touche ${other}`);
   for (const wide of shown.lines)
     if (wide > shown.room) problems.push(`un titre de ${wide} px pour ${shown.room} px`);
   return problems;
+}
+
+const STEP_CONTRAST = 4.5;
+
+async function stepsProblems(page) {
+  const steps = (visibility) =>
+    page.evaluate(`document.querySelector(".film-steps").style.visibility = "${visibility}"; true`);
+  await steps("hidden");
+  const behind = (await page.shot(95)).toString("base64");
+  await steps("");
+  const contrast = await page.evaluate(`(async () => {
+    const bytes = Uint8Array.from(atob("${behind}"), (letter) => letter.charCodeAt(0));
+    const shot = await createImageBitmap(new Blob([bytes], { type: "image/jpeg" }));
+    const box = document.querySelector(".film-steps").getBoundingClientRect();
+    const scale = shot.width / innerWidth;
+    const [left, top, width, height] = [box.x, box.y, box.width, box.height].map(
+      (side) => Math.round(side * scale),
+    );
+    const canvas = new OffscreenCanvas(width, height).getContext("2d");
+    canvas.drawImage(shot, left, top, width, height, 0, 0, width, height);
+    const { data } = canvas.getImageData(0, 0, width, height);
+    const light = (parts) => {
+      const [red, green, blue] = parts.map((part) => {
+        const share = part / 255;
+        return share <= 0.03928 ? share / 12.92 : ((share + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+    };
+    let brightest = 0;
+    for (let at = 0; at < data.length; at += 4)
+      brightest = Math.max(brightest, light([data[at], data[at + 1], data[at + 2]]));
+    const texts = [".film-rank", ".film-steps li"].map((selector) =>
+      light(getComputedStyle(document.querySelector(selector)).color.match(/\\d+/g).map(Number)),
+    );
+    return (Math.min(...texts) + 0.05) / (brightest + 0.05);
+  })()`);
+  return contrast < STEP_CONTRAST ? [`étapes au contraste de ${contrast.toFixed(1)}`] : [];
 }
 
 const isWhite = (light) => light !== null && light > 0.9;
@@ -176,7 +219,7 @@ const holdFilm = (page) =>
 
 async function looks(browser, report) {
   for (const lang of ["fr", "en"])
-    for (const [width, height] of SIZES) {
+    for (const [width, height] of EVERY_SIZE) {
       const name = `${width}x${height}-${lang}`;
       const page = await arrive(browser, { width, height, lang });
       if ((await until(page, playing, 8000)) === null) report(name, ["le film ne part pas"]);
@@ -220,6 +263,7 @@ async function looks(browser, report) {
       const problems = layoutProblems(shown, width, height);
       if (!shown.still || shown.list === null) problems.push("pas de page sans film");
       problems.push(...ringProblem(shown, { width, height }));
+      problems.push(...(await stepsProblems(fixed)));
       problems.push(...whiteProblems(shown, { go: true }));
       report(`${name} sans film`, problems);
       await shoot(fixed, OUT, { width, height }, `sans-film-${lang}`);
@@ -301,6 +345,7 @@ async function failures(browser, report) {
   );
 }
 
+const isLow = ({ width, height }) => width < 540 && height <= 540;
 const PLAY = '[data-testid="arrival-play"]';
 const ENTER = { ...key("Enter", 13), text: "\r" };
 
@@ -312,7 +357,7 @@ async function askingPage(browser, { before = "", ...size }) {
 }
 
 async function asksEverywhere(browser, report) {
-  const sizes = [...SIZES, [390, 844]].flatMap(([width, height]) =>
+  const sizes = [...EVERY_SIZE, [390, 844]].flatMap(([width, height]) =>
     ["fr", "en"].map((lang) => ({ width, height, lang })),
   );
   for (const size of sizes) {
@@ -323,11 +368,16 @@ async function asksEverywhere(browser, report) {
     else {
       const middle = (shown.play[0] + shown.play[2]) / 2;
       const wide = (shown.screen[0] + shown.screen[2]) / 2;
-      if (Math.abs(middle - wide) > 1) problems.push("le bouton n'est pas au milieu de l'image");
+      if (isLow(size)) {
+        if (shown.play[0] < shown.list[2] || shown.play[3] > shown.list[3])
+          problems.push("le bouton n'est pas à côté des étapes");
+      } else if (Math.abs(middle - wide) > 1)
+        problems.push("le bouton n'est pas au milieu de l'image");
     }
     if (!shown.still || shown.list === null || shown.goal === null)
       problems.push("la page sans film n'est pas entière");
     if (shown.focus !== "arrival-play") problems.push("le bouton « lecture » n'a pas le focus");
+    problems.push(...(await stepsProblems(page)));
     problems.push(...ringProblem(shown, size));
     problems.push(...whiteProblems(shown, { go: false, play: true }));
     await shoot(page, OUT, size, `lecture-${size.lang}`);
@@ -474,7 +524,7 @@ function invite(request, response) {
 async function asksInvited(browser, report) {
   const server = await between(invite);
   const base = `http://127.0.0.1:${server.address().port}`;
-  for (const [width, height] of SIZES)
+  for (const [width, height] of EVERY_SIZE)
     for (const lang of ["fr", "en"]) {
       const size = { width, height };
       const { page, shown } = await askingPage(browser, { ...size, lang, base, before: hostLater });
@@ -485,16 +535,20 @@ async function asksInvited(browser, report) {
       if (met === null) problems.push("le bandeau ne paraît pas");
       else {
         if (String(met.play) !== String(shown?.play)) problems.push("le bouton a bougé");
-        if (meets(met.play, met.banner)) problems.push("le bouton touche le texte du bandeau");
         problems.push(...layoutProblems(met, width, height));
+        problems.push(...(await stepsProblems(page)));
         problems.push(...whiteProblems(met, { go: false, play: true }));
       }
       await shoot(page, OUT, size, `lecture-invite-${lang}`);
       await page.tap(PLAY);
       const after = await until(page, playing, 8000);
       if (after === null) problems.push("le toucher ne lance pas le film");
-      else if (meets(shown?.play ?? null, after.sound))
-        problems.push("le bouton « lecture » était à la place de celui du son");
+      else {
+        problems.push(...layoutProblems(after, width, height));
+        if (String(after.banner) !== String(met?.banner)) problems.push("le bandeau a bougé");
+        if (meets(shown?.play ?? null, after.sound))
+          problems.push("le bouton « lecture » était à la place de celui du son");
+      }
       report(`${width}x${height}-${lang} invité, économie d'énergie`, problems);
       await page.close();
     }

@@ -25,8 +25,8 @@ perdait sur l'image : tout invitait à passer le film.
    (`FilmShown.seen`, `game/filmPlayer.ts`).
 3. **Sans film à voir, il est blanc tout de suite** : « réduire les animations », données économisées, réseau 2g ou 3g, fichier absent, film
    parti seul qui n'avance plus. Il le devient aussi dès que le film laisse la place à la page sans film.
-4. **Le bouton « lecture » est un grand rond blanc plein, au triangle sombre** : 96 px, le double d'une zone de toucher, et 80 px sur un
-   téléphone debout dont l'écran ne dépasse pas 540 px de haut. Pendant l'attente, c'est la seule chose blanche avec les textes. L'icône `play`, son nom
+4. **Le bouton « lecture » est un grand rond blanc plein, au triangle sombre** : 96 px, le double d'une zone de toucher, et 80 px dans
+   une fenêtre de moins de 540 px de large et de 540 px de haut au plus. Pendant l'attente, c'est la seule chose blanche avec les textes. L'icône `play`, son nom
    dit à voix haute et `play()` lancé dans le geste même ne changent pas (ADR 0221). Rien n'est écrit à côté.
 
 ### Choix de Claude, à confirmer
@@ -38,10 +38,16 @@ perdait sur l'image : tout invitait à passer le film.
   elle ne part pas de zéro, donc le texte reste lisible à chaque instant. Avec « réduire les animations », il change d'un coup.
 - **Le triangle est plein**, et non au trait : c'est le signe que tout le monde connaît, et il se lit de loin. `LineIcon` sait déjà remplir une
   icône (les étoiles des héros).
-- **Quand un ami invite** (ADR 0216), le bouton est aussi grand que sans invitation. Il est au milieu, entre le bandeau qui dit qui invite et
-  les six étapes. À 540 px de haut ou moins, la place manque : les étapes se rangent à gauche, et le bouton se pose à leur
-  droite. Le bandeau, qui arrive après, ne le déplace pas. Il n'est jamais à la place du bouton du son. Tant que ce dernier n'est pas là, le
-  bandeau prend toute la largeur : son texte tient sur moins de lignes et ne touche plus les étapes à 320 × 455.
+- **Dans une fenêtre basse et étroite** (moins de 540 px de large, 540 px de haut au plus), invité ou non, les étapes se rangent à gauche et
+  le bouton se pose à leur droite : au milieu, il pousserait « C'est parti » hors de l'écran. Il part du haut des étapes et les suit.
+- **Quand un ami invite** (ADR 0216), le bouton est aussi grand que sans invitation, au milieu entre le bandeau qui dit qui invite et les six
+  étapes. La place du bandeau est gardée dès le premier instant (`--banner-room`) : quand il arrive, rien ne bouge, et aucun texte ne passe
+  dessous, téléphone couché compris. S'il faut de la place, la phrase du but coule sur deux ou trois lignes au lieu de quatre.
+- **Le bouton du son ne change jamais de place, et le bandeau lui laisse toujours la sienne**, même quand il n'est pas encore là : la phrase
+  du bandeau ne se recoupe plus au toucher de « lecture ». Sous 360 px de large, elle prend donc une ligne de plus. Le bouton
+  « lecture » est toujours plus bas que celui du son.
+- **Sur un écran de 600 px de haut ou moins**, un voile sombre suit le haut des étapes (`--film-rise`) : elles se lisaient mal sur la tortue
+  ou la cellule. Le bas de l'image disparaît ; invité, à 320 × 455, il n'en reste presque rien.
 - **Le focus va au bouton blanc.** Pendant l'attente, c'est le bouton « lecture » qui le reçoit, et non plus « C'est parti » : c'est le geste
   proposé. Au clavier, Entrée lance le film et Tab mène à
   « C'est parti ». Un lecteur d'écran dit « Lancer le film ». Touché, il rend le focus à « C'est parti », comme avant ; refusé une fois de
@@ -73,13 +79,14 @@ les jours d'avant et d'après la mise en ligne. Les gestes `arriveApex…` disen
 - `game/filmPlayer.test.ts` : le film vu au moment où c'est compté, puis pour de bon, boucle et refus au retour compris.
 - `game/keyboardInUse.test.ts` : une touche dit le clavier, le doigt ou la souris dit le contraire ; avant tout geste, l'ordinateur le
   suppose, le téléphone non.
+- `ui/Arrival.test.ts` : la place du bouton, celle du bandeau, le voile des étapes, les couches et le passage au blanc.
 - `ui/ArrivalFilm.test.ts` : sombre pendant l'attente et la lecture, blanc à la fin et après la boucle, blanc sans film, toujours touchable,
   en français et en anglais ; le focus dans chaque cas, et son contour après une touche, pour les deux boutons.
 - `node scripts/essais/film-accueil.cjs` : dans un vrai navigateur, la couleur des deux boutons, leur place et leur taille, de 320 × 455 à
-  1280 × 800, invité ou non ; aucun contour avant la première touche du clavier au téléphone, un contour dès l'arrivée à
+  1280 × 800 et dans trois fenêtres basses (412 × 400, 360 × 410, 375 × 553), invité ou non ; le contraste des étapes, mesuré sur l'image ; le
+  bandeau qui ne touche rien et ne bouge pas ; aucun contour avant la première touche du clavier au téléphone, un contour dès l'arrivée à
   l'ordinateur.
 
 ## Reste ouvert
 
 - Rien n'a été essayé sur un vrai iPhone.
-- Sur un téléphone couché, la ligne du bandeau d'invitation touche les premières étapes : c'était déjà le cas (ADR 0216).

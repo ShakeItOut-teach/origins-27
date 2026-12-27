@@ -191,11 +191,11 @@ describe("le film refusé par un iPhone en économie d'énergie", () => {
     expect(go.focus).toHaveBeenCalledTimes(1);
   });
 
-  it("invité, le bouton « lecture » a sa place dès le refus, avant le bandeau", async () => {
+  it("invité, la place du bandeau est gardée dès le refus, avant qu'il paraisse", async () => {
     const banner = createElement(() => null);
-    expect((await asking("fr", banner)).html()).toContain('class="film-ask is-aside"');
+    expect((await asking("fr", banner)).html()).toContain('class="film is-invited is-still"');
     for (const nobody of [undefined, false])
-      expect((await asking("fr", nobody)).html()).toContain('class="film-ask"');
+      expect((await asking("fr", nobody)).html()).toContain('class="film is-still"');
   });
 
   it("la musique du jeu se tait pendant l'attente du toucher, et revient quand l'écran s'en va", async () => {

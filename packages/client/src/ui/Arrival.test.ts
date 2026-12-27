@@ -127,9 +127,13 @@ describe("l'arrivée sans film", () => {
 });
 
 describe("les feuilles de l'arrivée", () => {
+  const sheet = (path: string): string => disk.readFileSync(new URL(path, import.meta.url), "utf8");
   const css = ["Arrival", "ArrivalFilm", "FilmPitch"]
-    .map((name) => disk.readFileSync(new URL(`./${name}.css`, import.meta.url), "utf8"))
+    .map((name) => sheet(`./${name}.css`))
     .join("\n");
+  const film = sheet("./ArrivalFilm.css");
+  const within = (media: string): string =>
+    film.split(`\n@media ${media} {`)[1]?.split("\n}\n")[0] ?? "";
   const rule = (selector: string): string => css.split(`\n${selector} {`)[1]?.split("}")[0] ?? "";
 
   it("sous l'arrivée, la cellule est cachée : sa boucle s'arrête (F-16)", () => {
@@ -164,14 +168,43 @@ describe("les feuilles de l'arrivée", () => {
     expect(rule(".film-screen.is-away")).toContain("opacity: 0;");
   });
 
-  it("invité par un ami, le bouton « lecture » est sous le bandeau, ou à côté des étapes", () => {
-    const banner = disk.readFileSync(new URL("./InvitedBy.css", import.meta.url), "utf8");
-    expect(banner).not.toContain(".film-ask");
-    expect(rule(".film-ask.is-aside")).toMatch(/padding-top: calc\(.*\+ 72px\);/u);
-    const small = css.split("@media (max-height: 540px) and (orientation: portrait)")[1] ?? "";
-    expect(small).toMatch(/\.film-ask\.is-aside \{\s*position: absolute;\s*z-index: 1;/u);
-    const wide = css.split("@media (min-width: 768px), (min-width: 540px)")[1] ?? "";
-    expect(wide).toMatch(/\.film-ask\.is-aside \{\s*padding: 0;/u);
+  it("fenêtre basse et étroite : « lecture » se range à droite des étapes et les suit (F-10, G-44)", () => {
+    const low = within("(max-height: 540px) and (max-width: 539px)");
+    expect(low).toMatch(/\.film-ask \{\s*inset: var\(--space-5\) [^;]*auto auto;/u);
+    expect(low).toContain("height: 0;");
+    expect(low).toMatch(/\.film-ask ~ \.film-words \.film-steps \{\s*align-self: flex-start;/u);
+    expect(low).not.toContain("bottom:");
+  });
+
+  it("invité : tout commence sous le bandeau, dont la place est gardée d'avance", () => {
+    expect(rule(".film.is-invited")).toContain("padding-top: var(--banner-room);");
+    expect(film).not.toContain(".invited-by");
+  });
+
+  it("invité, téléphone couché : les textes commencent sous le bandeau", () => {
+    const flat = within("(max-height: 540px) and (orientation: landscape) and (min-width: 540px)");
+    expect(flat).toMatch(/\.is-invited \.film-words \{\s*padding-top: var\(--banner-room\);/u);
+  });
+
+  it("le bandeau garde sa largeur quand le film part : la place du son y est toujours libre (G-51)", () => {
+    const banner = sheet("./InvitedBy.css");
+    expect(banner).toMatch(/padding: [^;]*safe-area-inset-right\)\) \+ var\(--touch\) \+/u);
+    expect(banner.match(/padding/gu)).toHaveLength(1);
+  });
+
+  it("téléphone court : les étapes ont leur voile, qui suit le texte (G-56)", () => {
+    const short = within(
+      "(max-height: 600px) and (orientation: portrait), (max-height: 600px) and (max-width: 539px)",
+    );
+    expect(short).toMatch(
+      /\.is-still \.film-words \{\s*margin-top: calc\(-1 \* var\(--space-6\)\);\s*padding-top: var\(--space-6\);\s*background: var\(--film-rise\);/u,
+    );
+  });
+
+  it("les couches viennent des jetons (F-08)", () => {
+    for (const layers of [css, sheet("./InvitedBy.css")])
+      expect(layers).not.toMatch(/z-index: (?!var\(--layer-)/u);
+    expect(rule(".film-ask")).toContain("z-index: var(--layer-film-front);");
   });
 
   it("sans clavier, aucun contour de focus ; au clavier, celui de la charte (F-11)", () => {

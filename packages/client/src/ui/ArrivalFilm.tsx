@@ -66,7 +66,7 @@ export function ArrivalFilm({ lang, titleId, top, onDescend }: Props) {
   return (
     <div
       ref={page}
-      className={`film${still ? " is-still" : ""}${keys ? " has-keys" : ""}`}
+      className={`film${still ? (top ? " is-invited is-still" : " is-still") : ""}${keys ? " has-keys" : ""}`}
       style={{ "--film-shape": FILM_WIDTH / FILM_HEIGHT } as CSSProperties}
       data-testid="arrival-film"
     >
@@ -74,7 +74,7 @@ export function ArrivalFilm({ lang, titleId, top, onDescend }: Props) {
       {still && <FilmPicture first={stillPicture(tried, Reflect.get(navigator, "connection"))} />}
       {top}
       {shown.asks && (
-        <div className={top ? "film-ask is-aside" : "film-ask"}>
+        <div className="film-ask">
           <GlyphButton
             ref={play}
             name={filmPlay(lang)}
