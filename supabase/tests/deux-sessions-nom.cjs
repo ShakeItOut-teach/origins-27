@@ -136,7 +136,7 @@ const montrer = (joueur) => `
 
 const dossier = (nom) => `(select s.id from public.signalements_nom s where s.nom = '${nom}')`;
 const decider = (quoi, nom, gardien = 0) =>
-  `select public.${quoi}_nom('${GARDIENS[gardien]}', ${dossier(nom)}, 30);`;
+  `select public.${quoi}_nom('${GARDIENS[gardien]}', ${dossier(nom)}${quoi === "retirer" ? ", 30" : ""});`;
 const signaler = (joueur, nom) => `
   select r ->> 'reponse', r ->> 'neuf' from public.signaler_nom(${SAISON}, '${joueur}',
     ${String(place(PORTEURS[nom]))}, '${nom}', 10, 24, 30) r;`;

@@ -35,6 +35,7 @@ export const enAccount = {
   "menu.legal": "Rules and privacy",
   "menu.stats": "Statistics",
   "menu.cheat": "Cheating",
+  "menu.names": "Reported names",
   "menu.delete": "Delete my account",
   "menu.language": "Language: English",
   "menu.words": "The words of the game: real words or plain words",
@@ -68,6 +69,7 @@ export const enAccount = {
   "stats.percent": "{n}%",
 
   "cheat.entry": "Cheating, {n} to look at",
+  "names.entry": "Reported names, {n} to look at",
   "sanction.warning.title": "Warning",
   "sanction.warning.text":
     "Your cell received resources from another account through arranged raids. This is forbidden. If it happens again, your cell will go back down to the first zone, and leviathans will destroy your troops and take back everything these raids brought you, plus a share of your reserves at each strike.",

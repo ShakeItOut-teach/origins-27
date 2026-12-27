@@ -65,6 +65,11 @@ async function main() {
     repondre_ami: () => ({ reponse: "refusee", neuve: true }),
     purger_demandes_ami: () => 0,
     purger_noms: () => 0,
+    purger_signalements_nom: () => 0,
+    noms_caches: () => [{ name: "Vilain", species: "Lycozoon abyssalis" }],
+    signaler_nom: () => ({ reponse: "fait", neuf: true, espece: "Lycozoon abyssalis" }),
+    lire_noms_signales: () => (guardian ? [] : null),
+    retirer_nom: () => (guardian ? "fait" : null),
     lire_nom: () => null,
     choisir_nom: (a) => ({
       reponse: "fait",
@@ -706,7 +711,21 @@ async function main() {
   const astray = await post("amis", { demander: 510 });
   const named = await post("nom", { choisir: "Mirtal" });
   const insulted = await post("nom", { choisir: "C0nnard" });
+  const reported = await post("nom", { signaler: { place: 7, nom: "Vilain" } });
+  const outsider = await post("noms", { retirer: 7 });
+  guardian = true;
+  const withdrawn = await post("noms", { retirer: 7 });
+  guardian = false;
   states.set(holder, held);
+  check(
+    "noms : le nom vu part à la base, seul un gardien retire",
+    reported.body.reported === "done" &&
+      rpcCall("signaler_nom")?.p_nom === "Vilain" &&
+      outsider.status === 403 &&
+      withdrawn.status === 200 &&
+      withdrawn.body.decided === "done",
+    { reported, outsider, withdrawn },
+  );
   check(
     "amis : demander et répondre passent la place visée à la base, une place impossible est refusée",
     wished.body.asked === "sent" &&

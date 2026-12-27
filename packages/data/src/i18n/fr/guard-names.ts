@@ -1,0 +1,20 @@
+export const frGuardNames = {
+  "names.empty": "Aucun nom à regarder.",
+  "names.reports.one": "Signalé par 1 joueur",
+  "names.reports.many": "Signalé par {n} joueurs",
+  "names.since": "depuis {t}",
+  "names.former": "Avant\u00A0: {names}",
+  "names.now": "Porte maintenant «\u00A0{name}\u00A0»",
+  "names.now.none": "Ne porte plus aucun nom choisi",
+  "names.own": "C’est votre nom\u00A0: un autre gardien décidera.",
+  "names.keep": "Garder",
+  "names.withdraw": "Retirer",
+  "names.withdraw.ask":
+    "Retirer «\u00A0{name}\u00A0» partout\u00A0? Personne ne pourra plus le prendre.",
+  "names.withdraw.confirm": "Retirer ce nom",
+  "names.withdraw.back": "Annuler",
+  "names.kept": "Un autre gardien avait déjà gardé «\u00A0{name}\u00A0».",
+  "names.withdrawn": "Un autre gardien avait déjà retiré «\u00A0{name}\u00A0».",
+  "names.gone": "«\u00A0{name}\u00A0» n’est plus à regarder.",
+  "names.failed": "Pas de réponse du serveur. Réessayez.",
+} as const;

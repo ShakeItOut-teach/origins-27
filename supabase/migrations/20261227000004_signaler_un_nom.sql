@@ -368,8 +368,7 @@ begin
 end;
 $$;
 
-create function public.garder_nom (p_joueur uuid, p_signalement bigint, p_jours integer)
-returns text
+create function public.garder_nom (p_joueur uuid, p_signalement bigint) returns text
 language plpgsql
 security definer
 set search_path = ''
@@ -377,9 +376,6 @@ as $$
 declare
   v_signalement public.signalements_nom%rowtype;
 begin
-  if p_jours is null or p_jours not between 1 and 400 then
-    raise exception 'garder_nom : paramètres hors bornes' using errcode = '22023';
-  end if;
   if not exists (select 1 from public.gardiens g where g.joueur = p_joueur) then
     return null;
   end if;
@@ -394,7 +390,7 @@ begin
     return 'deja_' || v_signalement.etat;
   end if;
   update public.signalements_nom s
-  set etat = 'garde', decide_le = now(), revoir_le = now() + make_interval(days => p_jours)
+  set etat = 'garde', decide_le = now()
   where s.id = p_signalement;
   return 'fait';
 end;
@@ -668,7 +664,7 @@ revoke all on function
   public.signaler_nom (bigint, uuid, integer, text, integer, integer, integer),
   public.noms_caches (uuid, integer),
   public.lire_noms_signales (uuid, integer, integer),
-  public.garder_nom (uuid, bigint, integer),
+  public.garder_nom (uuid, bigint),
   public.retirer_nom (uuid, bigint, integer),
   public.purger_signalements_nom (integer, integer)
 from public, anon, authenticated;
@@ -677,7 +673,7 @@ grant execute on function
   public.signaler_nom (bigint, uuid, integer, text, integer, integer, integer),
   public.noms_caches (uuid, integer),
   public.lire_noms_signales (uuid, integer, integer),
-  public.garder_nom (uuid, bigint, integer),
+  public.garder_nom (uuid, bigint),
   public.retirer_nom (uuid, bigint, integer),
   public.purger_signalements_nom (integer, integer)
 to service_role;

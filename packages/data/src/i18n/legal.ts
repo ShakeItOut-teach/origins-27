@@ -10,6 +10,9 @@ export const frLegal = {
   "legal.data.title": "Ce que nous gardons",
   "legal.data.text":
     "Votre partie. Votre courriel, seulement si vous le donnez pour retrouver votre partie. Le nom que vous choisissez, que tout le monde voit, avec sa date, et vos deux noms précédents pendant {nameDays} jours. Il est effacé avec votre compte\u00A0; sans compte, il redevient libre après {nameVisitorDays} jours sans visite. Vos messages et vos attaques gardent le nom que vous portiez ce jour-là. Les jours où vous venez, la sorte d’appareil, la langue et ce qui est joué, pour savoir si le jeu plaît. Vos avis, si vous en donnez. Le code de votre lien d’ami, dès que vous ouvrez l’onglet Amis ou la fiche d’un autre joueur. Si vous avez des amis dans le jeu\u00A0: qui a invité qui, vos amitiés, et leurs nouvelles pendant {newsDays} jours. Vos demandes d’ami, envoyées et reçues, pendant {askDays} jours. Si vous allumez les notifications, l’adresse d’envoi de votre appareil et les sortes choisies, jusqu’à ce que vous les éteigniez. Un compte neuf qui ne commence aucune partie est effacé après {visitorDays} jours sans visite. Aucune publicité, aucun traceur d’un autre site ; rien n’est vendu ni partagé.",
+  "legal.names.title": "Les noms signalés",
+  "legal.names.text":
+    "Si vous signalez le nom d’un joueur\u00A0: ce nom, la date, et le fait que c’est vous. Ce joueur ne le sait pas. C’est effacé {reportDays} jours après, ou plus tard s’il porte encore ce nom. Un gardien décide de garder le nom ou de le retirer. Un nom retiré du jeu est gardé seul, sans rien qui dise qui le portait, pour que personne ne le reprenne.",
   "legal.mark.title": "Contre la triche",
   "legal.mark.text":
     "Pour repérer les comptes multiples, nous gardons une marque brouillée de votre adresse IP : on ne peut pas retrouver l’adresse avec. Elle est effacée au bout de {days} jours.",
@@ -36,6 +39,9 @@ export const enLegal = {
   "legal.data.title": "What we keep",
   "legal.data.text":
     "Your game. Your e-mail, only if you give it to find your game again. The name you choose, which everyone can see, with its date, and your two previous names for {nameDays} days. It is deleted with your account; without an account, it becomes free again after {nameVisitorDays} days without a visit. Your messages and attacks keep the name you had that day. The days you come, the kind of device, the language and what is played, to know whether the game is enjoyed. Your opinions, if you give any. The code of your friend link, as soon as you open the Friends tab or another player’s sheet. If you have friends in the game: who invited whom, your friendships, and their news for {newsDays} days. Your friend requests, sent and received, for {askDays} days. If you turn on notifications, your device’s delivery address and the kinds you chose, until you turn them off. A new account that never starts a game is deleted after {visitorDays} days without a visit. No advertising, no tracker from another site; nothing is sold or shared.",
+  "legal.names.title": "Reported names",
+  "legal.names.text":
+    "If you report a player’s name: that name, the date, and the fact that it was you. That player does not know. It is deleted {reportDays} days later, or later still if they keep that name. A guardian decides to keep the name or to withdraw it. A name withdrawn from the game is kept alone, with nothing that says who had it, so that nobody takes it again.",
   "legal.mark.title": "Against cheating",
   "legal.mark.text":
     "To spot multiple accounts, we keep a scrambled mark of your IP address: the address cannot be recovered from it. It is deleted after {days} days.",

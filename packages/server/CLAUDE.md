@@ -112,6 +112,9 @@ Le serveur fait foi. Il reçoit des ordres, appelle `core`, écrit en base.
   l'écriture (`nameProblem`), `nameInsults.ts` les insultes, qui ne sortent jamais du serveur, et la base le reste (`choisir_nom` : déjà pris, une fois par
   semaine, sanction). La réponse est un mot d'une liste fermée. La base pose le nom sur la vitrine, à chaque écriture ; l'espèce va dans `species`. Les
   noms de visiteurs partis se libèrent après une visite (`purger_noms`).
+- `nameReports.ts` : les noms signalés (ADR 0230) — `{ signaler: { place, nom } }` de `/nom` (`signaler_nom`), le nom vu et non celui d’à présent ; `reportedNames` de `/etat`
+  (`noms_caches`), à tout palier, absent s’il n’y en a pas, `null` si la base n’a pas répondu ; `/noms`, pour un gardien seulement et même hors saison : lire, `{ garder }`,
+  `{ retirer }` (`retirer_nom`, qui nettoie toutes les copies). Un nom retiré est refusé d’un mot que les anciens sites connaissent (`insult`). La purge suit celle des noms.
 - `friendChests.ts` : les coffres d'ami (ADR 0205) — `countFriends` compte les invités arrivés au palier 4 (`compter_amis`), à chaque visite à
   partir de ce palier et avant de lire la page, sans jamais les faire échouer ; les mesures (`FRIEND_CHEST_GESTURES`). `friendCount.ts` : les
   chiffres envoyés à la base et la lecture de sa réponse. L'ordre `takeFriendChests`, ouvert au palier 4 (ADR 0216), lit _n_ (`coffres_ami`) dans `service.ts` ;

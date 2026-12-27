@@ -34,8 +34,13 @@ export const FriendsRequestSchema = z.union([
 ]);
 export type FriendsRequest = z.infer<typeof FriendsRequestSchema>;
 
+const NameTextSchema = z.string().check(z.maxLength(PLAYER_NAME_REQUEST_MAX));
+
 export const NameRequestSchema = z.union([
-  z.strictObject({ choisir: z.string().check(z.maxLength(PLAYER_NAME_REQUEST_MAX)) }),
+  z.strictObject({ choisir: NameTextSchema }),
+  z.strictObject({
+    signaler: z.strictObject({ place: SlotSchema, nom: NameTextSchema.check(z.minLength(1)) }),
+  }),
   z.strictObject({}),
 ]);
 export type NameRequest = z.infer<typeof NameRequestSchema>;

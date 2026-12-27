@@ -24,5 +24,6 @@ export const NameReadSchema = z.object({
   name: z.nullable(z.string().check(z.minLength(1))),
   nextAt: z.nullable(z.int().check(z.gte(0))),
   chosen: z.catch(z.optional(z.enum(NAME_ANSWERS)), undefined),
+  withdrawn: z.catch(z.optional(z.boolean()), undefined),
 });
 export type NameRead = z.infer<typeof NameReadSchema>;

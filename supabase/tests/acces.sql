@@ -10022,7 +10022,7 @@ begin
     raise exception 'ECHEC : le gardien ne voit pas depuis quand';
   end if;
   if public.lire_noms_signales(pg_temp.no(2), 50, 2) is not null
-    or public.garder_nom(pg_temp.no(2), pg_temp.dossier(3, 'Mirtal'), 30) is not null
+    or public.garder_nom(pg_temp.no(2), pg_temp.dossier(3, 'Mirtal')) is not null
     or public.retirer_nom(pg_temp.no(2), pg_temp.dossier(3, 'Mirtal'), 30) is not null then
     raise exception 'ECHEC : un joueur ordinaire lit ou décide les noms signalés';
   end if;
@@ -10030,9 +10030,9 @@ begin
     raise exception 'ECHEC : le gardien reçoit un numéro de compte (B-18)';
   end if;
 
-  perform pg_temp.egal('garder', public.garder_nom(pg_temp.no(16), pg_temp.dossier(3, 'Mirtal'), 30), 'fait');
+  perform pg_temp.egal('garder', public.garder_nom(pg_temp.no(16), pg_temp.dossier(3, 'Mirtal')), 'fait');
   perform pg_temp.egal('garder vide la file', pg_temp.file(16), 'rien');
-  perform pg_temp.egal('rejoué', public.garder_nom(pg_temp.no(16), pg_temp.dossier(3, 'Mirtal'), 30),
+  perform pg_temp.egal('rejoué', public.garder_nom(pg_temp.no(16), pg_temp.dossier(3, 'Mirtal')),
     'deja_garde');
   perform pg_temp.egal('le second gardien arrive trop tard',
     public.retirer_nom(pg_temp.no(17), pg_temp.dossier(3, 'Mirtal'), 30), 'deja_garde');
@@ -10053,7 +10053,7 @@ begin
   perform pg_temp.signale(3, 16, 'Nom 16');
   perform pg_temp.egal('un gardien voit son propre nom signalé',
     split_part(pg_temp.file(16), ' ; ', 4), 'Nom 16 (' || e || ') Nom 16 [] 1 true');
-  perform pg_temp.egal('sans le garder', public.garder_nom(pg_temp.no(16), pg_temp.dossier(16, 'Nom 16'), 30),
+  perform pg_temp.egal('sans le garder', public.garder_nom(pg_temp.no(16), pg_temp.dossier(16, 'Nom 16')),
     'sien');
   perform pg_temp.egal('ni le retirer', public.retirer_nom(pg_temp.no(16), pg_temp.dossier(16, 'Nom 16'), 30),
     'sien');
@@ -10229,7 +10229,7 @@ begin
     'signaler_nom(null, %1$L, 1, ''A'', 3, 24, 30)', 'signaler_nom(1, null, 1, ''A'', 3, 24, 30)',
     'signaler_nom(1, %1$L, null, ''A'', 3, 24, 30)', 'signaler_nom(1, %1$L, 1, null, 3, 24, 30)',
     'signaler_nom(1, %1$L, 1, ''A'', 0, 24, 30)', 'signaler_nom(1, %1$L, 1, ''A'', 3, null, 30)',
-    'signaler_nom(1, %1$L, 1, ''A'', 3, 24, 401)', 'garder_nom(%1$L, 1, 0)', 'retirer_nom(%1$L, 1, null)',
+    'signaler_nom(1, %1$L, 1, ''A'', 3, 24, 401)', 'retirer_nom(%1$L, 1, null)',
     'purger_signalements_nom(0, 1)', 'purger_signalements_nom(30, 1001)'
   ] loop
     begin
@@ -10279,7 +10279,7 @@ begin
   if public.signaler_nom(1, '00000000-0000-4000-8000-0000ab100010', 499, 'A', 3, 24, 30) is null
     or public.noms_caches('00000000-0000-4000-8000-0000ab100010', 5) is null
     or public.lire_noms_signales('00000000-0000-4000-8000-0000ab100016', 5, 2) is null
-    or public.garder_nom('00000000-0000-4000-8000-0000ab100016', 0, 30) <> 'parti'
+    or public.garder_nom('00000000-0000-4000-8000-0000ab100016', 0) <> 'parti'
     or public.retirer_nom('00000000-0000-4000-8000-0000ab100016', 0, 30) <> 'parti'
     or public.purger_signalements_nom(30, 1) is null then
     raise exception 'ECHEC : le serveur ne tient pas les noms signalés';
@@ -10303,7 +10303,7 @@ begin
     'select public.signaler_nom(1, gen_random_uuid(), 1, ''A'', 3, 24, 30)',
     'select public.noms_caches(gen_random_uuid(), 1)',
     'select public.lire_noms_signales(gen_random_uuid(), 1, 1)',
-    'select public.garder_nom(gen_random_uuid(), 1, 30)',
+    'select public.garder_nom(gen_random_uuid(), 1)',
     'select public.retirer_nom(gen_random_uuid(), 1, 30)',
     'select public.purger_signalements_nom(30, 1)',
     'select public.verrouiller_noms(array[gen_random_uuid()])',

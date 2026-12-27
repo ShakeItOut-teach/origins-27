@@ -2,6 +2,8 @@ import { DAY_MS, nameForm, nameProblem, tidyName } from "@o27/core";
 import type { NameProblem } from "@o27/core";
 import { NameRequestSchema, PLAYER_NAME, PLAYER_NAME_GESTURES } from "@o27/data";
 import type { NameRequest, PlayerNameGesture } from "@o27/data";
+import { NAME_REPORT_GESTURES } from "@o27/data/name-reports";
+import type { NameReportGesture } from "@o27/data/name-reports";
 import { dayOf } from "./community";
 import { isCount, isRecord, mustCall, unreadable } from "./db";
 import { FRIENDS_TIER } from "./friendChests";
@@ -10,15 +12,17 @@ import type { FriendsPageDeps } from "./friendsPage";
 import { json, serverError, STATUS } from "./http";
 import type { GameResponse } from "./http";
 import { insulting } from "./nameInsults";
+import { LOCKED, reportName } from "./nameReports";
 import { noteGestures } from "./notes";
 import type { NoteDeps } from "./notes";
 
-type Decided = "done" | "taken" | "tooSoon" | "sanctioned";
-type Chosen = Decided | NameProblem | "insult" | "locked";
+type Decided = "done" | "taken" | "tooSoon" | "sanctioned" | "withdrawn";
+type Chosen = Exclude<Decided, "withdrawn"> | NameProblem | "insult" | "locked";
 
 interface ShownName {
   readonly name: string | null;
   readonly nextAt: number | null;
+  readonly withdrawn?: true;
 }
 
 interface NameDeps extends NoteDeps, Pick<FriendsPageDeps, "clock" | "repo"> {
@@ -38,6 +42,7 @@ const DECIDED: ReadonlyMap<unknown, Decided> = new Map([
   ["pris", "taken"],
   ["trop_tot", "tooSoon"],
   ["sanction", "sanctioned"],
+  ["retire", "withdrawn"],
 ]);
 
 const REFUSED: Readonly<Record<Exclude<Chosen, "done" | "locked">, PlayerNameGesture>> = {
@@ -57,7 +62,7 @@ function readShown(found: unknown, from: string, now: number): ShownName {
   if (found === null) return NOBODY;
   if (!isRecord(found)) throw unreadable(from);
   const { nom, choisi_le: chosenAt } = found;
-  if (nom === null) return NOBODY;
+  if (nom === null) return found.retire === true ? { ...NOBODY, withdrawn: true } : NOBODY;
   if (typeof nom !== "string" || !isCount(chosenAt)) throw unreadable(from);
   const nextAt = chosenAt + PLAYER_NAME.changeDays * DAY_MS;
   return { name: nom, nextAt: nextAt > now ? nextAt : null };
@@ -73,7 +78,7 @@ async function choose(
   { seasonId, playerId, tier }: Namer,
   typed: string,
 ): Promise<ShownName & { readonly chosen: Chosen }> {
-  const note = (gesture: PlayerNameGesture): void => {
+  const note = (gesture: PlayerNameGesture | NameReportGesture): void => {
     noteGestures(deps, dayOf(deps.clock()), tier, { [gesture]: 1 });
   };
   const name = tidyName(typed);
@@ -97,6 +102,10 @@ async function choose(
   const { neuf: isNew, premier: isFirst } = reply;
   if (typeof isNew !== "boolean" || typeof isFirst !== "boolean") throw unreadable(from);
   const shown = readShown(reply, from, deps.clock());
+  if (chosen === "withdrawn") {
+    note(NAME_REPORT_GESTURES.refused);
+    return { chosen: "insult", ...shown };
+  }
   if (chosen !== "done") note(REFUSED[chosen]);
   else if (isNew) {
     deps.onRenamed();
@@ -105,18 +114,18 @@ async function choose(
   return { chosen, ...shown };
 }
 
-async function answer(
-  deps: NameDeps,
-  seasonId: number,
-  playerId: string,
-  request: NameRequest,
-): Promise<ShownName & { readonly chosen?: Chosen }> {
-  if (!("choisir" in request)) return readName(deps, playerId);
+async function answer(deps: NameDeps, seasonId: number, playerId: string, request: NameRequest) {
+  const isReport = "signaler" in request;
+  if (!isReport && !("choisir" in request)) return readName(deps, playerId);
   const tier = await currentTier(deps, playerId);
   if (tier === null || tier < FRIENDS_TIER) {
+    if (isReport) return LOCKED;
     return { chosen: "locked", ...(await readName(deps, playerId)) };
   }
-  return choose(deps, { seasonId, playerId, tier }, request.choisir);
+  const player = { seasonId, playerId, tier };
+  return isReport
+    ? reportName(deps, player, request.signaler)
+    : choose(deps, player, request.choisir);
 }
 
 export async function handleName(

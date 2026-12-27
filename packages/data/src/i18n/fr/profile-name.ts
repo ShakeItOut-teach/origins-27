@@ -6,6 +6,8 @@ export const frProfileName = {
   "name.choose": "Choisir ce nom",
   "name.choose.wait": "Choisir ce nom…",
   "name.changed": "Nom changé",
+  "name.withdrawn": "Votre nom a été retiré",
+  "name.withdrawn.next": "Choisissez-en un autre.",
   "name.unread": "Le serveur n’a pas répondu.",
   "name.short": "Il faut au moins {min} caractères.",
   "name.long": "{max} caractères au plus.",

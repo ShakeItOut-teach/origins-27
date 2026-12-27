@@ -8,6 +8,8 @@ export const enProfileName: Readonly<Record<ProfileNameTextKey, string>> = {
   "name.choose": "Choose this name",
   "name.choose.wait": "Choose this name…",
   "name.changed": "Name changed",
+  "name.withdrawn": "Your name was withdrawn",
+  "name.withdrawn.next": "Choose another one.",
   "name.unread": "The server did not answer.",
   "name.short": "At least {min} characters.",
   "name.long": "{max} characters at most.",

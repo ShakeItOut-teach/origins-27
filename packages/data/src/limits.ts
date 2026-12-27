@@ -30,6 +30,7 @@ export const SERVER_ROUTES = [
   "demenagement",
   "amis",
   "nom",
+  "noms",
 ] as const;
 export type ServerRoute = (typeof SERVER_ROUTES)[number];
 
@@ -70,6 +71,7 @@ const LIMITS = {
   demenagement: { max: 10, windowSeconds: MINUTE },
   amis: { max: 30, windowSeconds: MINUTE },
   nom: { max: 20, windowSeconds: MINUTE },
+  noms: { max: 30, windowSeconds: MINUTE },
 } satisfies Record<ServerRoute, RateLimit>;
 
 export const RATE_LIMITS: Readonly<Record<ServerRoute, RateLimit>> = z

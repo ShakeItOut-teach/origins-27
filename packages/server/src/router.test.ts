@@ -110,6 +110,7 @@ describe("/etat", () => {
       "lire_palmares",
       "enregistrer",
       "sanction_a_voir",
+      "noms_caches",
       "montrer_vitrine",
       "prevoir_notifications",
       "noter_visite",

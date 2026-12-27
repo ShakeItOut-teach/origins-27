@@ -34,6 +34,7 @@ export const frAccount = {
   "menu.legal": "Règles et confidentialité",
   "menu.stats": "Statistiques",
   "menu.cheat": "Triche",
+  "menu.names": "Noms signalés",
   "menu.delete": "Supprimer mon compte",
   "menu.language": "Langue : français",
   "menu.words": "Les mots du jeu : vrais mots ou mots simples",
@@ -69,6 +70,7 @@ export const frAccount = {
   "stats.percent": "{n}\u00A0%",
 
   "cheat.entry": "Triche, {n} à regarder",
+  "names.entry": "Noms signalés, {n} à regarder",
   "sanction.warning.title": "Avertissement",
   "sanction.warning.text":
     "Votre cellule a reçu des ressources d’un autre compte par des pillages arrangés. C’est interdit. Si cela recommence, votre cellule redescendra à la première zone, et des léviathans détruiront vos troupes et reprendront tout ce que ces pillages vous ont rapporté, plus une part de vos réserves à chaque frappe.",
