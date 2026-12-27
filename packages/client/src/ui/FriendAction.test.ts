@@ -44,7 +44,7 @@ const FROM_HIM = { requests: [{ name: "Ragophe", portrait: null, slot: 12 }] };
 
 type Answer = object | Error;
 
-function stage(first: Answer, state = at(9), lang: Lang = "fr", slot = 12) {
+function stage(first: Answer, state = at(9), lang: Lang = "fr", slot = 12, toldName?: string) {
   let page = first;
   let word: Answer = {};
   let done = (): void => undefined;
@@ -73,7 +73,9 @@ function stage(first: Answer, state = at(9), lang: Lang = "fr", slot = 12) {
     },
   };
   const onClose = vi.fn();
-  let sheet = mountLive(PlayerSheet, { state, lang, slot, onClose });
+  const named = toldName === undefined ? {} : { toldName };
+  const props = { ...{ state, lang, slot, onClose }, ...named };
+  let sheet = mountLive(PlayerSheet, props);
   const action = () => propsOf(sheet.tree(), FriendAction);
   const board = mountLive<ComponentProps<typeof FriendAction> | null>(
     (props) => (props === null ? null : (FriendAction as (all: typeof props) => unknown)(props)),
@@ -105,8 +107,12 @@ function stage(first: Answer, state = at(9), lang: Lang = "fr", slot = 12) {
     reopened: (ms: number, next: PlayerState = state) => {
       now += ms;
       sheet.unmount();
-      sheet = mountLive(PlayerSheet, { state: next, lang, slot, onClose });
+      sheet = mountLive(PlayerSheet, { ...props, state: next });
     },
+    crowd: (...cards: HumanCard[]) => {
+      sheet.set({ ...props, state: { ...withCrowd(state, { cards }), tier: state.tier } });
+    },
+    whole: () => renderToStaticMarkup(sheet.tree() as ReactNode),
     text: () => said("friend-action-said"),
     note: () => said("friend-action-note"),
     card: () => propsOf(sheet.tree(), PlayerCard),
@@ -146,6 +152,20 @@ describe("qui a le bouton (F-03, conception 5.6)", () => {
       ...{ state: at(9), lang: "fr" as const, slot: 12, onClose: () => undefined },
     });
     expect(propsOf(alone.tree(), FriendAction)).toBeNull();
+  });
+
+  it("nommé par le lien, absent de la foule : la fiche a son bouton", async () => {
+    const empty = { ...withCrowd(allied(), { cards: [] }), tier: 9 };
+    const ask = stage({}, empty, "fr", 12, "Ragophe");
+    await answersIn();
+    expect(ask.asked).toEqual([{}]);
+    expect(ask.buttons()).toEqual(["Demander en ami"]);
+    const answer = stage(FROM_HIM, empty, "fr", 12, "Ragophe");
+    await answersIn();
+    expect(answer.buttons()).toEqual(["Accepter", "Refuser"]);
+    expect(answer.seen).toEqual([12]);
+    const early = stage({}, { ...empty, tier: TIER - 1 }, "fr", 12, "Ragophe");
+    expect(early.action()).toBeNull();
   });
 
   it("dès ce palier : « Demander en ami », principal quand la carte n'est pas là (G-10)", async () => {
@@ -222,6 +242,30 @@ describe("demander (ADR 0226)", () => {
     await t.answered();
     expect(t.buttons()).toEqual([]);
     expect(t.text()).toBe("Ragophe n’est plus dans votre océan.");
+    expect(t.whole()).toMatch(/<button[^>]* disabled=""[^>]*data-testid="player-map"/);
+    expect(t.whole()).not.toContain("player-zone");
+  });
+
+  it("il quitte la foule fiche ouverte : son nom et la phrase restent", async () => {
+    const gone = stage({});
+    await answersIn();
+    expect(gone.whole()).toMatch(/data-testid="player-map"/);
+    expect(gone.whole()).toContain("player-zone");
+    gone.press("friend-ask");
+    gone.then({ word: { asked: "nobody" } });
+    await gone.answered();
+    const sent = stage({ sent: [12] });
+    await answersIn();
+    for (const [t, said] of [
+      [gone, "Ragophe n’est plus dans votre océan."],
+      [sent, "Demande envoyée"],
+    ] as const) {
+      t.crowd();
+      expect(t.whole()).toMatch(/<h2[^>]*>Ragophe<\/h2>/);
+      expect(t.whole()).toContain("player-human");
+      expect(t.text()).toBe(said);
+      expect(t.whole()).not.toMatch(/player-map|player-zone/);
+    }
   });
 
   it.each([

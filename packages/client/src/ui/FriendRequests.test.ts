@@ -1,4 +1,5 @@
 import { withCrowd } from "@o27/core";
+import type { HumanCard } from "@o27/core";
 import { elementTier } from "@o27/data";
 import type { FriendsRequest } from "@o27/data";
 import type * as React from "react";
@@ -33,7 +34,13 @@ const from = (...slots: number[]) =>
 const html = (node: unknown): string => renderToStaticMarkup(node as ReactNode);
 const dots = (shown: string): number => shown.match(/wait-dot/g)?.length ?? 0;
 
-function stage(requests: readonly object[] | null, tier = elementTier("friends")) {
+const CROWD = [humanCard(12), humanCard(40)];
+
+function stage(
+  requests: readonly object[] | null,
+  tier = elementTier("friends"),
+  cards: readonly HumanCard[] = CROWD,
+) {
   let list = requests;
   const asked: FriendsRequest[] = [];
   const ask = (request: FriendsRequest): Promise<Response> => {
@@ -48,7 +55,7 @@ function stage(requests: readonly object[] | null, tier = elementTier("friends")
     ...{ clock: () => 1_000, newSeed: () => 7 },
     storage: { getItem: () => null, setItem: () => undefined },
   });
-  const state = { ...withCrowd(allied(), { cards: [humanCard(12), humanCard(40)] }), tier };
+  const state = { ...withCrowd(allied(), { cards }), tier };
   const store = { ...real, getState: () => state };
   let now = 1_000;
   const book = sharedFriendsBook({ ask, clock: () => now, store });
@@ -80,6 +87,13 @@ const rows = (view: { readonly tree: () => unknown }): Requests => {
   const found = propsOf(view.tree(), FriendRequests);
   if (found === null) throw new Error("demandes absentes");
   return found;
+};
+const touched = (view: { readonly tree: () => unknown }) => {
+  const [request] = rows(view).requests ?? [];
+  if (request === undefined) throw new Error("une demande attendue");
+  rows(view).onRequest(request);
+  const card = walk(view.tree()).find(({ props }) => "friend" in props) as ReactElement<never>;
+  return mountLive(card.type as (all: never) => unknown, card.props);
 };
 const drawn = (view: { readonly tree: () => unknown }): string => html(FriendRequests(rows(view)));
 
@@ -117,11 +131,7 @@ describe("les demandes reçues, dans l'onglet Amis (ADR 0226)", () => {
     expect(t.tabDot()).toEqual({ count: 1, tone: "request" });
     const view = t.page();
     expect(drawn(view)).toMatch(/aria-label="Espèce 12, 1 en attente"[^]*wait-dot/);
-    const [request] = rows(view).requests ?? [];
-    if (request === undefined) throw new Error("une demande attendue");
-    rows(view).onRequest(request);
-    const card = walk(view.tree()).find(({ props }) => "friend" in props) as ReactElement<never>;
-    const open = mountLive(card.type as (all: never) => unknown, card.props);
+    const open = touched(view);
     expect(propsOf(open.tree(), FriendAction)?.link.choice.act).toBe("answer");
     expect(noted).toHaveBeenCalledWith("friendRequestSheet");
     expect(dots(t.icon())).toBe(0);
@@ -131,16 +141,26 @@ describe("les demandes reçues, dans l'onglet Amis (ADR 0226)", () => {
     expect(dots(drawn(view))).toBe(0);
   });
 
+  it("une demande d'un joueur absent de la foule se lit, se répond et éteint son point", async () => {
+    const t = stage(from(12), elementTier("friends"), []);
+    await t.book.open();
+    const view = t.page();
+    const open = touched(view);
+    const link = () => propsOf(open.tree(), FriendAction)?.link;
+    expect(link()?.choice).toMatchObject({ act: "answer", off: false });
+    expect([dots(t.icon()), t.tabDot()?.count]).toEqual([0, 0]);
+    expect(dots(drawn(t.page()))).toBe(0);
+    link()?.move("refuse");
+    await answersIn();
+    expect(link()?.choice.text).toBe("friends.refused");
+  });
+
   it("touchée longtemps après la lecture, sa fiche reste ouverte, sans relire la page", async () => {
     const t = stage(from(12));
     await t.book.open();
     const view = t.page();
     t.later(PAGE_FRESH_MS);
-    const [request] = rows(view).requests ?? [];
-    if (request === undefined) throw new Error("une demande attendue");
-    rows(view).onRequest(request);
-    const card = walk(view.tree()).find(({ props }) => "friend" in props) as ReactElement<never>;
-    const open = mountLive(card.type as (all: never) => unknown, card.props);
+    const open = touched(view);
     expect(propsOf(open.tree(), FriendAction)?.link.choice.act).toBe("answer");
     expect(t.book.read().status).toBe("ready");
     expect(t.asked).toEqual([{}]);

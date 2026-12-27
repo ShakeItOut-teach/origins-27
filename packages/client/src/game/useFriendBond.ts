@@ -10,6 +10,7 @@ export interface FriendLink {
   readonly choice: FriendChoice;
   readonly moving: FriendMove | null;
   readonly leads: boolean;
+  readonly isGone: boolean;
   readonly move: (move: FriendMove) => void;
   readonly end: () => Promise<boolean>;
 }
@@ -31,10 +32,11 @@ const said = (word: FriendWord | null, over: FriendBond["kind"]): FriendSaid | n
 export function useFriendBond(asks: {
   readonly state: PlayerState;
   readonly slot: number;
+  readonly isNamed: boolean;
   readonly book: FriendsBook | null;
   readonly onSeen: ((slot: number) => void) | undefined;
 }): FriendLink | null {
-  const { state, slot, book, onSeen } = asks;
+  const { state, slot, isNamed, book, onSeen } = asks;
   const view = useSyncExternalStore(
     book?.subscribe ?? never,
     book?.read ?? waiting,
@@ -43,7 +45,7 @@ export function useFriendBond(asks: {
   const [word, setWord] = useState<FriendSaid | null>(null);
   const [moving, setMoving] = useState<FriendMove | null>(null);
   const [led, setLed] = useState(false);
-  const isOpen = canBeFriend(state, slot);
+  const isOpen = canBeFriend(state, slot, isNamed);
   const bond = isOpen ? friendBond(state, slot, view) : null;
   const received = bond?.kind === "received";
   useEffect(() => {
@@ -54,6 +56,7 @@ export function useFriendBond(asks: {
     choice: friendChoice(bond, word),
     moving,
     leads: received || led,
+    isGone: word?.word === "nobody",
     move(move) {
       if (moving !== null) return;
       setMoving(move);

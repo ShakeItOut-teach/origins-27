@@ -28,8 +28,12 @@ export function PlayerSheet({ state, lang, slot, toldName, friend, onClose }: Pr
   const [ending, setEnding] = useState(false);
   const desk = useContext(Friends);
   const book = desk === null ? null : sharedFriendsBook(desk);
+  const told = toldName !== undefined && !humansBySlot(state).has(slot);
+  const known = told ? UNKNOWN : playerFacts(state, slot);
+  const [met] = useState(known);
+  const facts = met.human && !known.human ? { ...met, place: null } : known;
   const link = useFriendBond({
-    ...{ state, slot },
+    ...{ state, slot, isNamed: toldName !== undefined || met.human },
     book: friend === undefined ? book : null,
     onSeen: desk?.store.friendRequestSeen,
   });
@@ -37,8 +41,6 @@ export function PlayerSheet({ state, lang, slot, toldName, friend, onClose }: Pr
   useLayoutEffect(() => {
     if (isAsking) book?.visit();
   }, [isAsking, book]);
-  const told = toldName !== undefined && !humansBySlot(state).has(slot);
-  const facts = told ? UNKNOWN : playerFacts(state, slot);
   const { place } = facts;
   const name = facts.name ?? toldName ?? translate(lang, "battle.camp.unknown");
   const onMap =
@@ -58,7 +60,11 @@ export function PlayerSheet({ state, lang, slot, toldName, friend, onClose }: Pr
         onClose={onClose}
         side
       >
-        <PlayerCard {...{ lang, facts, onMap }} isMapQuiet={link?.leads === true}>
+        <PlayerCard
+          {...{ lang, facts, onMap }}
+          isMapQuiet={link?.leads === true}
+          isGone={link?.isGone === true}
+        >
           {friend !== undefined && book !== null && (
             <EndFriendship
               {...{ lang, name }}

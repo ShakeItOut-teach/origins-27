@@ -128,6 +128,7 @@ function FriendView(
   const link = useFriendBond({
     state: store.getState(),
     slot: friend.slot ?? NOWHERE,
+    isNamed: !isKnown,
     book: isKnown ? null : book,
     onSeen: store.friendRequestSeen,
   });
@@ -146,7 +147,11 @@ function FriendView(
   return (
     <>
       <h3 className="friends-name">{name}</h3>
-      <PlayerCard {...{ lang, facts, onMap }} isMapQuiet={link?.leads === true}>
+      <PlayerCard
+        {...{ lang, facts, onMap }}
+        isMapQuiet={link?.leads === true}
+        isGone={link?.isGone === true}
+      >
         {book !== null && isKnown && (
           <EndFriendship
             {...{ lang, name, onEnded }}

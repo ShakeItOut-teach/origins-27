@@ -10,8 +10,9 @@ export type FriendBond =
   | { readonly kind: "friend"; readonly id: number }
   | { readonly kind: "received"; readonly full: boolean };
 
-export function canBeFriend(state: PlayerState, slot: number): boolean {
-  return isVisible("friends", state.tier) && slot !== state.slot && humansBySlot(state).has(slot);
+export function canBeFriend(state: PlayerState, slot: number, isNamed: boolean): boolean {
+  if (!isVisible("friends", state.tier) || slot === state.slot) return false;
+  return isNamed || humansBySlot(state).has(slot);
 }
 
 export function friendBond(state: PlayerState, slot: number, view: FriendsView): FriendBond {

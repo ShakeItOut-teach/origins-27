@@ -31,7 +31,9 @@ Toutes sont des **choix de Claude, à confirmer**.
    sont pas arrivées. ». Un mot du serveur que l'écran ne connaît pas, ou `locked`, est traité comme une panne.
 6. **Un refus ne se voit que chez qui refuse.** Chez qui a demandé, « Demande envoyée » reste.
 7. **Après une réponse, la fiche garde sa phrase jusqu'à ce qu'on la ferme** (« … est votre ami. », « Demande refusée ») : un second toucher ne tombe pas sur « Ne plus
-   être amis ».
+   être amis ». Même si ce joueur sort de la foule pendant ce temps : la fiche garde le nom et le portrait lus à son ouverture, sans sa case. Quand le serveur répond qu'il n'est
+   plus dans l'océan, « Voir sur la carte » s'éteint et la zone ne s'écrit plus. **Un joueur que le serveur nomme** (une demande reçue, le lien d'un ami) a ses boutons même absent
+   de la foule de l'appareil, qui peut être plus vieille ; le classement, lui, ne montre que la foule.
 8. **Trois demandes au plus dans l'onglet**, au-dessus des dix places ; au-delà, deux et « Toutes les demandes ». Les plus récentes d'abord, dans l'ordre du serveur.
 9. **Le point est jaune, et dit « en attente »** : une demande n'est ni une tâche ni une menace (corail), et rien n'est « à prendre ». Il est sur « Ma partie », sur Amis, sur
    la demande. Il s'éteint dès que la fiche s'ouvre, d'où qu'elle s'ouvre. L'appareil ne le retient qu'en mémoire : au rechargement, une demande sans réponse le rallume.
