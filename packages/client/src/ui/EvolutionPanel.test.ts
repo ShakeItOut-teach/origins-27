@@ -162,3 +162,15 @@ describe("sur un petit téléphone, une évolution en cours (ADR 0219)", () => {
     expect(ruleOf(tall, ".tree-detail")).toContain("position: sticky");
   });
 });
+
+describe("le « ? » de l'onglet Évoluer (ADR 0233)", () => {
+  it("se pose sur la fiche, à droite du niveau, sans rangée à lui au-dessus de l'arbre", () => {
+    for (const lang of ["fr", "en"] as const) {
+      const html = panel(player(27), lang);
+      expect(html.match(/data-testid="legend-open"/g)).toHaveLength(1);
+      const button = html.indexOf('data-testid="legend-open"');
+      expect(button).toBeGreaterThan(html.indexOf('class="tree-detail-tag"'));
+      expect(button).toBeLessThan(html.indexOf('class="tree-detail-effect"'));
+    }
+  });
+});

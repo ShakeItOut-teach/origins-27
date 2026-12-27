@@ -4,10 +4,14 @@ import { useMemo } from "react";
 import { evolutionLegend, runningFact } from "../game/evolutionFacts";
 import { useFocusBack } from "../game/focusBack";
 import { chosenNode, evolutionTree } from "../game/researchTree";
+import { useArrived } from "../game/pageFrame";
+import { translate } from "../game/text";
 import type { Lang } from "../game/text";
+import { useLegend } from "../game/useLegend";
 import { BoostTools } from "./BoostTools";
 import { EvolutionDetail } from "./EvolutionDetail";
 import { FactView } from "./FactView";
+import { IconLegend, LegendButton } from "./IconLegend";
 import { OrganelleGlyph } from "./OrganelleGlyph";
 import { useTreeChoice } from "../game/treeChoice";
 import { ResearchHead } from "./ResearchHead";
@@ -31,17 +35,17 @@ export function EvolutionPanel({ state, lang, onOrder, onOpenStore, title, help 
   const [touched, setTouched] = useTreeChoice("evolutions");
   const tree = evolutionTree(state, lang);
   const chosen = chosenNode(tree, touched);
+  const gesture = help?.gesture ?? "legendResearch";
+  const legend = useLegend(gesture);
+  const arrived = useArrived() !== null;
+  const own = () => evolutionLegend(state, lang, chosen?.id ?? null);
+  const text = help !== null && <p>{help.text}</p>;
   const [root, worked] = useFocusBack();
   const runLine = useMemo(() => runningFact(state, lang), [state, lang]);
   return (
     <div className="evolutions" data-testid="evolutions" ref={root} tabIndex={-1}>
-      <ResearchHead
-        {...{ state, lang, title }}
-        gesture={help?.gesture ?? "legendResearch"}
-        helped
-        own={() => evolutionLegend(state, lang, chosen?.id ?? null)}
-      >
-        {help !== null && <p>{help.text}</p>}
+      <ResearchHead {...{ state, lang, title }} gesture={gesture} helped={arrived} own={own}>
+        {text}
       </ResearchHead>
       {runLine !== null && (
         <p className="sheet-building" data-testid="research">
@@ -70,6 +74,22 @@ export function EvolutionPanel({ state, lang, onOrder, onOpenStore, title, help 
           id={chosen.id}
           onOrder={onOrder}
           onOpenStore={onOpenStore}
+          help={
+            arrived
+              ? null
+              : {
+                  button: <LegendButton legend={legend} label={translate(lang, "legend.open")} />,
+                  panel: (
+                    <IconLegend
+                      legend={legend}
+                      label={translate(lang, "legend.title")}
+                      entries={legend.open ? own() : []}
+                    >
+                      {text}
+                    </IconLegend>
+                  ),
+                }
+          }
         />
       )}
     </div>
