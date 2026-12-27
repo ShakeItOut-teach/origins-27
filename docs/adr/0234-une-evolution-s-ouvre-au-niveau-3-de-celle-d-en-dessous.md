@@ -26,6 +26,15 @@ dessous ? » L'autre voie était de garder le choix libre et d'enlever les trait
    Toxines 3 », et ce nom est un lien qui montre la case.
 4. **Le moteur refuse par `needsEvolution`**, un code nouveau. La forme de la sauvegarde ne change pas.
 
+5. **Le robot prévoit ses mauvais jours.** Un contrôle, « il ne meurt pas de faim », est devenu rouge :
+   le robot nourrissait son armée sur ses bons jours et perdait des cellules dès qu'une zone sans oxygène
+   (−30 %) ou la crise (−25 % au plus) baissait sa production. À la proposition d'assouplir le contrôle, le
+   propriétaire a répondu, mot pour mot : « Non s'il gère mal la faim c'est tant pis pour lui. Il devrait
+   mieux anticiper et c'est tout. Ça sera pareil pour les gros pilleurs qui devront a ticiper et piller
+   plus toujours plus ». Le contrôle et la famine du jeu ne changent pas. Le robot ne fait plus naître
+   que ce que nourriraient sa production pendant la pire de ces deux baisses (`leanSugarRate`), et sa réserve étalée sur la
+   durée d'une zone sans oxygène ou son butin, le plus grand des deux (`upkeepBudget`).
+
 ## Mesure (C-17)
 
 `missingEvolutionLink` : la case nommée par le refus, touchée.
@@ -39,5 +48,7 @@ même jour : la fin des organites, la sortie des eaux et le rang ne bougent pas,
 
 - `packages/core/src/evolutions.test.ts` : l'ordre des cases, le niveau 2 refusé, le niveau 3 accepté,
   une case commencée qui reste ouverte.
+- `packages/bots/src/raider.test.ts` : le robot prévoit la pire des deux baisses, sans la compter deux fois.
+- `packages/bots/src/human.test.ts` : il ne meurt pas de faim, contrôle inchangé.
 - `packages/server/src/hero-research.test.ts` : le serveur refuse et ne prend rien.
 - `packages/client/src/ui/EvolutionDetail.test.ts` : la case à monter, en lien, sans prix ni bouton.
