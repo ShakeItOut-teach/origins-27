@@ -1,33 +1,36 @@
 import { describe, expect, it, vi } from "vitest";
 import { createBackKey } from "./backKey";
+import { leaveHeldPage } from "./backMark";
 
 function phone() {
   const listeners = new Set<() => void>();
   const waiting: (() => void)[] = [];
-  let entries = 1;
+  const states: unknown[] = [null];
   const pop = (): void => {
-    entries -= 1;
+    states.pop();
     for (const listener of [...listeners]) listener();
+  };
+  const history = {
+    get state() {
+      return states.at(-1);
+    },
+    pushState: (state: unknown) => states.push(state),
+    back: pop,
   };
   const hold = createBackKey(
     {
-      history: {
-        pushState: () => {
-          entries += 1;
-        },
-        back: pop,
-      },
+      history,
       addEventListener: (_, listener) => listeners.add(listener),
       removeEventListener: (_, listener) => listeners.delete(listener),
     },
     (run) => waiting.push(run),
   );
   return {
-    ...{ hold, pop },
+    ...{ hold, pop, history },
     later: () => {
       for (const run of waiting.splice(0)) run();
     },
-    entries: () => entries,
+    entries: () => states.length,
     heard: () => listeners.size,
   };
 }
@@ -52,6 +55,15 @@ describe("la touche retour du téléphone, pendant l'écriture", () => {
     later();
     expect(back).not.toHaveBeenCalled();
     expect([entries(), heard()]).toEqual([1, 0]);
+  });
+
+  it("rechargée pendant l'écriture, la page ne garde pas un retour de trop", () => {
+    const { hold, history, entries } = phone();
+    hold(vi.fn());
+    leaveHeldPage(history);
+    expect(entries()).toBe(1);
+    leaveHeldPage(history);
+    expect(entries()).toBe(1);
   });
 
   it("rouverte aussitôt, elle garde la même page et n'est pas annulée", () => {

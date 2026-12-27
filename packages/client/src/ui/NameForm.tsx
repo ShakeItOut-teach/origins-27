@@ -33,9 +33,10 @@ function useEscape(onEscape: () => void) {
       event.stopPropagation();
       leave();
     };
-    held.addEventListener("keydown", onKeyDown);
+    const sheet = held.closest<HTMLElement>('[role="dialog"]') ?? held;
+    sheet.addEventListener("keydown", onKeyDown, true);
     return () => {
-      held.removeEventListener("keydown", onKeyDown);
+      sheet.removeEventListener("keydown", onKeyDown, true);
     };
   }, []);
   return form;

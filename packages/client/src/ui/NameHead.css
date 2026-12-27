@@ -1,4 +1,4 @@
-.account-page:has(> .name-head) {
+.account-page:has(> .name-head ~ .portrait-note) {
   grid-template-rows: auto auto auto 1fr;
 }
 
@@ -15,6 +15,7 @@
 }
 
 .name-words {
+  grid-area: 1 / 1;
   min-width: 0;
 }
 
@@ -23,7 +24,7 @@
   font-family: var(--font-title);
   font-size: var(--font-size-5);
   font-weight: 600;
-  line-height: 1.2;
+  line-height: 1.1;
   overflow-wrap: anywhere;
 }
 
@@ -40,20 +41,35 @@
 }
 
 .name-edit {
+  grid-area: 1 / 1 / 2 / 3;
   display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--touch);
+  align-self: stretch;
   place-items: center;
-  width: var(--touch);
-  height: var(--touch);
   padding: 0;
   border: 0;
-  border-radius: 50%;
   background: transparent;
   color: var(--text-soft);
 }
 
+.name-edit::before,
+.name-edit .line-icon {
+  grid-area: 1 / 2;
+}
+
+.name-edit::before {
+  width: var(--touch);
+  height: var(--touch);
+  border-radius: 50%;
+  content: "";
+}
+
 @media (hover: hover) {
   .name-edit:hover {
-    background: var(--raised);
     color: var(--text);
+  }
+
+  .name-edit:hover::before {
+    background: var(--raised);
   }
 }
