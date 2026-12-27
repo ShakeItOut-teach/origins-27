@@ -64,7 +64,7 @@ function Missing({ lang, isAsking, onRetry }: Pick<ListProps, "lang" | "isAsking
       <p>{text}</p>
       <button
         type="button"
-        className="link-button"
+        className="button button-small button-quiet"
         aria-disabled={isAsking}
         data-testid="friend-requests-retry"
         onClick={onRetry}
