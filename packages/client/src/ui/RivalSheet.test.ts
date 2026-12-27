@@ -144,6 +144,16 @@ describe("qui est ce rival", () => {
     const stranger = withHuman(state, neighbour(state));
     expect(tags(stranger.state, stranger.rival)).toEqual([false, false]);
     expect(tags(state, neighbour(state))).toEqual([false, true]);
+    const armed = ready({ troops: partyOf({ hunter: 60 }) });
+    for (const [from, rival] of [
+      [state, friend],
+      [state, neighbour(state)],
+      [armed, neighbour(armed)],
+    ] as const) {
+      const facts = sheet(from, rival).split('class="send-facts"')[1] ?? "";
+      expect(facts).toMatch(/^><span class="send-note" data-testid="rival-robot">/);
+      expect(facts).toMatch(/class="[^"]*send-fact/);
+    }
     expect(sheet(state, friend)).toContain("Cellule du jeu, pas un joueur");
     expect(sheet(state, friend)).toMatch(/<h2.*Spécimen\u00A0\d+<\/h2>/);
   });

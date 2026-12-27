@@ -80,6 +80,7 @@ export function RivalSheet({ state, rival, lang, onClose, onOrder }: Props) {
       title={<RivalTitle {...known} />}
       facts={
         <>
+          <RobotTag {...known} />
           {!choosing && !rival.human && (
             <SendFact
               lang={lang}
@@ -92,7 +93,7 @@ export function RivalSheet({ state, rival, lang, onClose, onOrder }: Props) {
             <TripFacts {...{ state, lang }} durationMs={offer.durationMs} energy={offer.energy} />
           )}
           {spying.more && <ProbesLeft {...{ lang, spying }} />}
-          <RivalTag {...known} />
+          <AllyTag {...known} />
         </>
       }
       entries={() => {
@@ -195,20 +196,23 @@ function RivalTitle({ state, lang, rival }: Known) {
   );
 }
 
-function RivalTag({ state, lang, rival }: Known) {
+function RobotTag({ lang, rival }: Known) {
   return (
-    <>
-      {isAlly(state, rival) && (
-        <span className="badge" data-testid="rival-ally">
-          {translate(lang, "label.ally")}
-        </span>
-      )}
-      {isSpecimen(rival.name) && (
-        <span className="send-note" data-testid="rival-robot">
-          {translate(lang, "organism.robot")}
-        </span>
-      )}
-    </>
+    isSpecimen(rival.name) && (
+      <span className="send-note" data-testid="rival-robot">
+        {translate(lang, "organism.robot")}
+      </span>
+    )
+  );
+}
+
+function AllyTag({ state, lang, rival }: Known) {
+  return (
+    isAlly(state, rival) && (
+      <span className="badge" data-testid="rival-ally">
+        {translate(lang, "label.ally")}
+      </span>
+    )
   );
 }
 
