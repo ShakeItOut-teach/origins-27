@@ -37,6 +37,23 @@ dessous ? » L'autre voie était de garder le choix libre et d'enlever les trait
    plus sa réserve étalée sur la durée d'une zone sans oxygène (`upkeepBudget`). Déjà dans une zone, il
    y ajoute donc la crise. Jamais plus qu'avant : 85 % de sa production du moment, plus son butin moyen.
 
+## Écart à F-05 : le site resté ouvert
+
+Un site resté ouvert depuis la version d'avant ne connaît pas la règle : « Exprimer » y reste offert sur
+une case fermée. L'évolution semble partir, le serveur la refuse, et elle disparaît sans dire pourquoi.
+Rien n'est pris au joueur, et recharger la page suffit. F-05 demande pourtant qu'« un ordre refusé affiche
+sa raison ».
+
+L'éviter demandait de passer la sauvegarde en version 46. Tous les sites ouverts auraient dû recharger, et
+le serveur d'avant n'aurait plus relu les parties : plus de retour arrière simple en cas de panne (B-27).
+
+Question posée au propriétaire, mot pour mot : « **Joueurs qui ont le jeu ouvert pendant la mise en
+ligne.** S'ils touchent une case maintenant fermée, l'évolution semble partir, puis disparaît sans
+explication. Ils ne perdent rien, et ça s'arrête dès qu'ils rechargent la page. L'éviter obligerait tous
+les joueurs à recharger, et je ne pourrais plus revenir facilement à la version d'avant en cas de panne.
+Je conseille de laisser comme ça : **d'accord ?** » Sa réponse, le 27/12/2026, à cette question et à celle
+de l'ADR 0233 : « oui aux deux ». **C'est un écart à F-05, accepté pour cette mise en ligne seulement.**
+
 ## Mesure (C-17)
 
 `missingEvolutionLink` : la case nommée par le refus, touchée.

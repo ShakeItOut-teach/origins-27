@@ -26,6 +26,17 @@ passait sous la fiche du bas.
 
 Le geste compté à l'ouverture reste le même.
 
+## Écart à C-13
+
+Cette branche porte deux idées : la place du « ? » (cet ADR, commit `b22b9956`) et l'ouverture des cases
+au niveau 3 (ADR 0234). Le propriétaire a demandé les deux dans le même message, mais chacune aurait dû
+avoir sa branche. Question posée au propriétaire, mot pour mot : « **Deux changements dans la même
+version.** Tu avais demandé ensemble le « ? » déplacé sur la fiche et l'ouverture au niveau 3. Notre règle
+veut une version par idée, mais les séparer ne changerait rien pour toi. **Je les garde ensemble, juste
+pour cette fois ?** » Sa réponse, le 27/12/2026, à cette question et à celle de l'ADR 0234 : « oui aux
+deux ». **C'est un écart à C-13, accepté pour cette branche seulement** ; la règle ne change pas pour les
+suivantes.
+
 ## Ce qu'on vérifie
 
 - `packages/client/src/ui/EvolutionPanel.test.ts` : un seul « ? », sur la fiche, après le niveau.
