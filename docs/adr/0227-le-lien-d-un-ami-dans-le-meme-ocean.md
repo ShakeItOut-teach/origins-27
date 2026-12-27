@@ -47,6 +47,19 @@ trois clés. Un code inconnu ne lit rien de plus. Un joueur neuf, qui regarde un
 - `packages/data/src/friends-page.test.ts` : les deux champs lus, `slot: null` gardé et distinct d'un champ absent, et un champ illisible laissé de côté sans perdre le visage.
 - `supabase/tests/acces.sql` : même océan, autre océan dans les deux sens, son propre code, code inconnu, place sans partie, sans place, autre saison pour l'un, pour l'autre, et pour la partie seule ;
   les droits. Onze fautes mises exprès dans la fonction font chacune échouer un essai.
+- Le plan de la jointure (B-12) : trois appels à `plan_par_index` dans `acces.sql`, pour `codes_ami_code_key`, `places_pkey` et `etats_joueur_pkey`. L'index du code est nommé : sans lui,
+  PostgreSQL lirait tous les codes par la clé du joueur, et « n'importe quel index » laisserait passer. Mesuré à part dans PGlite, 20 000 joueurs dans 41 océans, 16 blocs lus :
+
+  ```text
+  Nested Loop
+    ->  Nested Loop
+          ->  Nested Loop
+                ->  Index Scan using codes_ami_code_key on codes_ami c   (code = …)
+                ->  Index Scan using places_pkey on places h             (joueur = c.joueur)
+          ->  Index Scan using etats_joueur_pkey on etats_joueur e       (joueur = h.joueur)
+    ->  Index Scan using places_pkey on places m                         (joueur = …)
+  ```
+
 - Sur le poste qui l'a écrit, le SQL a tourné dans PGlite 0.6.3, un PostgreSQL 19. La CI le joue sur PostgreSQL 17. Aucun essai à deux sessions : la fonction
   ne prend aucun verrou et n'écrit rien.
 

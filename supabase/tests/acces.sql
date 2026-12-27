@@ -9333,11 +9333,12 @@ from unnest(array(select generate_series(1, 47)) || array(select generate_series
   unnest(array(select generate_series(1, 47)) || array(select generate_series(49, 79))) b
 where a <> b
 on conflict do nothing;
-analyze public.demandes_ami, public.places, public.etats_joueur;
+analyze public.demandes_ami, public.places, public.etats_joueur, public.codes_ami;
 set local enable_seqscan = off;
 do $$
 declare
   recues text;
+  hote text;
 begin
   recues := format(
     'select d.de from public.demandes_ami d '
@@ -9354,6 +9355,16 @@ begin
   perform pg_temp.plan_par_index(
     'select w.de, w.vers, w.saison from public.demandes_ami w where w.cree_le < ''2000-01-01'' '
     'order by w.cree_le limit 100', 'demandes_ami', 'demandes_ami_par_date');
+  hote := format(
+    'select case when h.monde = m.monde then h.place end from public.codes_ami c '
+    'join public.places h on h.joueur = c.joueur and h.saison = %1$s '
+    'join public.etats_joueur e on e.joueur = h.joueur and e.saison = h.saison '
+    'join public.places m on m.joueur = %2$L and m.saison = %1$s '
+    'where c.code = ''MEME22'' and c.joueur <> %2$L',
+    pg_temp.la_saison_des_demandes(), pg_temp.da(1));
+  perform pg_temp.plan_par_index(hote, 'codes_ami', 'codes_ami_code_key');
+  perform pg_temp.plan_par_index(hote, 'places', 'places_pkey');
+  perform pg_temp.plan_par_index(hote, 'etats_joueur', 'etats_joueur_pkey');
 end;
 $$;
 set local enable_seqscan = on;
