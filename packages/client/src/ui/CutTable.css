@@ -93,6 +93,7 @@
   display: grid;
   gap: var(--space-1);
   font-weight: 600;
+  overflow-wrap: anywhere;
 }
 
 .cut-row-name small {

@@ -11,13 +11,22 @@ const NAMES = [
   [APP, ".gazette-briefs"],
   [APP, ".gazette-top span"],
   [APP, ".gazette-columns strong"],
+  [APP, ".journal-head strong"],
+  [APP, ".journal-detail"],
+  ["../ui/AttackBand.css", ".attack-facts dd"],
   ["../ui/BattleFacing.css", ".battle-camp-name"],
   ["../ui/BattleSheet.css", ".battle-head h2"],
+  ["../ui/BattleSheet.css", ".battle-foe"],
   ["../ui/ChatLine.css", ".chat-hidden li span"],
   ["../ui/ClosedSeason.css", ".closing-name"],
+  ["../ui/CutTable.css", ".cut-row-name"],
+  ["../ui/FriendsTab.css", ".friends-name"],
   ["../ui/GazetteApexes.css", ".apex-journal-who"],
   ["../ui/HallOfFame.css", ".fame-name"],
+  ["../ui/InvitedBy.css", ".invited-by p"],
+  ["../ui/Journal.css", ".story-row-title .fact-name"],
   ["../ui/NameHead.css", ".name-own"],
+  ["../ui/NoteHead.css", ".note-head h2"],
   ["../ui/PoliticsPanel.css", ".politics-name"],
   ["../ui/PoliticsPanel.css", ".politics p"],
   ["../ui/Tournament.css", ".tournament-name"],
@@ -46,6 +55,8 @@ describe("un nom choisi, partout où il s'écrit", () => {
   it("au vote, le nom garde sa ligne : la voix et le bouton passent dessous", () => {
     const vote = readSheet("../ui/PoliticsPanel.css");
     expect(declared(vote, ".politics-row", "flex-wrap")).toBe("wrap");
-    expect(declared(vote, ".politics-row .politics-name", "flex")).toBe("1 1 11rem");
+    expect(declared(vote, ".politics-row .politics-name", "flex")).toBe("1 1 auto");
+    expect(declared(vote, ".politics-name .badge", "flex")).toBe("none");
+    expect(declared(vote, ".politics-name .badge", "overflow-wrap")).toBe("normal");
   });
 });

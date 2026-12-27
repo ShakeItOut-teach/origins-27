@@ -9,4 +9,5 @@
 
 .note-head h2 {
   margin: 0;
+  overflow-wrap: anywhere;
 }

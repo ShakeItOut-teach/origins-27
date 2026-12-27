@@ -43,6 +43,7 @@
   font-family: var(--font-title);
   font-size: var(--font-size-5);
   font-weight: 600;
+  overflow-wrap: anywhere;
 }
 
 @media (max-width: 359px) {

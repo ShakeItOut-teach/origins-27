@@ -81,6 +81,7 @@
 .attack-facts dd {
   margin: 0;
   font-size: var(--font-size-4);
+  overflow-wrap: anywhere;
 }
 
 .attack-facts .attack-number {
