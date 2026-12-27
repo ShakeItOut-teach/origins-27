@@ -41,7 +41,8 @@ Tout le reste est un **choix de Claude, à confirmer**.
    « réservé à l'équipe » serait faux.
 5. **Insultes** : la liste de la discussion, élargie à quelques mots, comparée par la forme du point 2 : « Sa1ope » et « Cønnard » sont refusés. Les mots se cherchent
    dans chaque mot du nom, puis dans des mots entiers recollés (« Sal Ope »), jamais à cheval sur deux mots : « Faucon Ardent » passe,
-   et « Mer de Glace » aussi, car « merde » ne se recolle pas. Quelques composés
+   et « Mer de Glace » aussi, car « merde » ne se recolle pas. Dans un mot sans espace, une majuscule
+   ne cache pas une insulte qui touche le début ou la fin d'un morceau : « enCuleur » et « LesalOpe » sont refusés, « FauconArdent » passe. Quelques composés
    courants sont refusés aussi (« filsdepute », « neonazi ») ; **la liste n'est pas complète**. Les mots courts ne sont refusés que seuls : « Cassandre », « Mongolie » et
    « KK Slider » passent, « KKK » non. Elle reste au serveur (`nameInsults.ts`).
 6. **Dès le palier des amis** (4), par la table de déblocage. Aucun élément neuf à cette table : l'écran le décidera avec sa présentation.
@@ -127,7 +128,9 @@ porté suffit).
 - **La règle des noms latins** refuse quelques vrais prénoms ou mots qui sont aussi des noms d'organismes simulés (« Line », « Ornella », « Kane »).
 - **Le filtre de l'équipe a des limites.** Acceptés : « lemodo », « modonova », « M o d o », « M0d027 », « supporteric », « Suport », « LeMoDo », « MoDoNova »,
   « LeStaFF ». Refusés à tort : « VladMinuit », « Brad Min », « Ad Minuit », « Sup Porto », et « KoModo » ou « FalStaff » avec cette majuscule.
-- **Celui des insultes aussi.** Acceptés : « laconne », « Connerie », « En-culeur », et tout composé absent de la liste. Refusé à tort : « Gogoi ». Le signalement (`nom-signale`) prendra le relais.
+- **Celui des insultes aussi.** Acceptés : « laconne », « Connerie », « En-culeur », « Pedo Phile », et tout composé absent de la liste ; avec une majuscule au milieu, une insulte
+  prise des deux côtés dans un mot (« bigfuCkyou », « LencUleur », « LefuCkyou »), un mot court ou un composé après un préfixe collé (« LaPuTe », « LeCoNne », « LesuceMabite »), « LeMerDes » et
+  « filsDepute ». Refusés à tort : « Gogoi » ; et, écrits collés seulement, « SalOpera », « GoGolden », « MonGolem », « EnCulotte », « EnCuir », « DeBillet », « MerDeGlace », « ConArdent ». Le signalement (`nom-signale`) prendra le relais.
 - **`rn` pour `m`, `vv` pour `w`** ne sont pas vus comme des imitations.
 - **Une minute au plus, un ancien nom ou celui d'un compte supprimé peut encore se lire** : dans la foule gardée par une autre instance du serveur, et dans le Hall of Fame gardé par
   chaque instance, celle qui a reçu la demande comprise. L'instance qui change le nom ou supprime le compte relit sa foule aussitôt.

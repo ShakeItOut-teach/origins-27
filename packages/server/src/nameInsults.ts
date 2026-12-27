@@ -13,8 +13,8 @@ const ROOTS = [
   "hitler",
   "pedophil",
 ];
+const ONLY_INSIDE = "filsdepute";
 const COMPOUNDS = [
-  "filsdepute",
   "salepute",
   "grossepute",
   "saleconne",
@@ -26,8 +26,9 @@ const COMPOUNDS = [
 const SEA_OF: ReadonlySet<string> = new Set(["merde", "merdes"]);
 
 const forms = (words: readonly string[]): ReadonlySet<string> => new Set(words.map(nameForm));
-const ALONE = forms([...BLOCKED, "nazi", "nazis", "kkk"]);
-const INSIDE = forms([...ROOTS, ...COMPOUNDS]);
+const ALONE = forms([...BLOCKED, ...COMPOUNDS, "nazi", "nazis", "kkk"]);
+const INSIDE = forms([...ROOTS, ...COMPOUNDS, ONLY_INSIDE]);
+const EDGE = forms(ROOTS);
 const CUT = forms(ROOTS.filter((word) => !SEA_OF.has(word)));
 const HARMLESS = forms([
   "mongolie",
@@ -37,6 +38,12 @@ const HARMLESS = forms([
   "negresco",
   "whittier",
   "whittler",
+  "encuisine",
+  "encuisse",
+  "encuisson",
+  "encuivre",
+  "encuirasse",
+  "encuiller",
 ]);
 
 const GAPS = /[\s’'-]+/u;
@@ -50,10 +57,27 @@ function readings(text: string): readonly string[] {
 const isOneOf = (list: ReadonlySet<string>, text: string): boolean =>
   [text, bareWord(text)].flatMap(readings).some((form) => list.has(form));
 
-function hidesInsult(part: string): boolean {
-  let calm = nameForm(part);
+function matches(
+  list: ReadonlySet<string>,
+  text: string,
+  fits: (form: string, word: string) => boolean,
+): boolean {
+  let calm = nameForm(text);
   for (const word of HARMLESS) calm = calm.replaceAll(word, " ");
-  return readings(calm).some((form) => [...INSIDE].some((word) => form.includes(word)));
+  return readings(calm).some((form) => [...list].some((word) => fits(form, word)));
+}
+
+const hidesInsult = (part: string): boolean =>
+  matches(INSIDE, part, (form, word) => form.includes(word));
+
+function edgeInsult(whole: string): boolean {
+  const words = nameWords(bareWord(whole));
+  const list = words.some((word) => nameForm(word).endsWith("mer")) ? CUT : EDGE;
+  return words.some(
+    (_, at) =>
+      matches(list, words.slice(at).join(""), (form, word) => form.startsWith(word)) ||
+      matches(list, words.slice(0, at + 1).join(""), (form, word) => form.endsWith(word)),
+  );
 }
 
 const cutInsult = (words: readonly string[]): boolean =>
@@ -66,10 +90,12 @@ const cutInsult = (words: readonly string[]): boolean =>
 
 export function insulting(name: string): boolean {
   const words = nameWords(name);
+  const wholes = name.split(GAPS);
   const parts = name.replace(PART_GAP, "$1 ").split(GAPS);
   return (
-    [...words, words.join("")].some((word) => isOneOf(ALONE, word)) ||
+    [...words, ...wholes, words.join("")].some((word) => isOneOf(ALONE, word)) ||
     parts.some(hidesInsult) ||
+    wholes.some(edgeInsult) ||
     cutInsult(words)
   );
 }

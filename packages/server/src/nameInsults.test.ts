@@ -47,6 +47,20 @@ describe("les insultes d'un nom", () => {
     "Sucemabite",
     "niquetoi",
     "Neonazi",
+    "peDophile",
+    "enCuleur",
+    "fuCkyou",
+    "NiQuetamere",
+    "MeRde Nova",
+    "Nova CoNne",
+    "puTe Nova",
+    "LesalOpe",
+    "LaMeRde",
+    "xxfuCkyouxx",
+    "suceMabite",
+    "saleCoNne",
+    "encultamere",
+    "enculsale",
   ])("%s est refusé", (name) => {
     expect(insulting(name)).toBe(true);
   });
@@ -103,6 +117,16 @@ describe("les insultes d'un nom", () => {
     "Fils Député",
     "Amabilité",
     "Habite",
+    "FauconArdent",
+    "HabitChic",
+    "GreenCult",
+    "BalconNeuf",
+    "MoniqueTan",
+    "EnCuisine",
+    "MerDesSages",
+    "FilsDéputé",
+    "GrosseConnexion",
+    "LeSalopette",
   ])("%s est permis", (name) => {
     expect(insulting(name)).toBe(false);
   });
