@@ -51,6 +51,15 @@ describe("la page de confidentialité", () => {
     for (const html of [fr, en]) expect(html).not.toContain("{newsDays}");
   });
 
+  it("dit combien de temps les demandes d'ami sont gardées (ADR 0226)", () => {
+    const [fr, en] = (["fr", "en"] as const).map((lang) =>
+      renderToStaticMarkup(createElement(LegalPanel, { lang })),
+    );
+    const days = String(FRIENDS.askDays);
+    expect(fr).toContain(`Vos demandes d’ami, envoyées et reçues, pendant ${days} jours.`);
+    expect(en).toContain(`Your friend requests, sent and received, for ${days} days.`);
+  });
+
   it("dit quand part un compte qui n'a jamais joué, avec la durée de la purge (ADR 0214)", () => {
     const [fr, en] = (["fr", "en"] as const).map((lang) =>
       renderToStaticMarkup(createElement(LegalPanel, { lang })),
