@@ -34,6 +34,8 @@
 
 .friend-requests-unknown .button {
   min-width: 0;
+  flex: none;
+  padding-inline: var(--space-4);
 }
 
 .friend-requests .friends-all .wait-dot {
