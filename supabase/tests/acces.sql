@@ -9241,6 +9241,54 @@ begin
 end;
 $$;
 
+insert into public.codes_ami (joueur, code)
+values (pg_temp.da(1), 'PRPR22'), (pg_temp.da(2), 'MEME22'), (pg_temp.da(71), 'AUTR22'),
+  (pg_temp.da(72), 'ZAXS22')
+on conflict (joueur) do update set code = excluded.code;
+
+create function pg_temp.situe (p_qui integer, p_code text) returns text
+language sql
+as $$
+  select coalesce(public.situer_hote_ami(
+    pg_temp.la_saison_des_demandes(), pg_temp.da(p_qui), p_code)::text, 'rien')
+$$;
+
+do $$
+begin
+  perform pg_temp.egal('le lien, même océan : la place seule', pg_temp.situe(1, 'MEME22'),
+    '{"place": 2}');
+  perform pg_temp.egal('le lien, un autre océan, sans dire lequel',
+    pg_temp.situe(1, 'AUTR22') || pg_temp.situe(71, 'MEME22'),
+    '{"autre_ocean": true}{"autre_ocean": true}');
+  perform pg_temp.egal('le lien : son propre code', pg_temp.situe(1, 'PRPR22'), 'rien');
+  perform pg_temp.egal('le lien : un code que personne n''a', pg_temp.situe(1, 'ZZZZZZ'), 'rien');
+  perform pg_temp.egal('le lien : qui invite a une place sans partie', pg_temp.situe(1, 'ZAXS22'),
+    'rien');
+  perform pg_temp.egal('le lien : qui regarde n''a pas de place',
+    coalesce(public.situer_hote_ami(pg_temp.la_saison_des_demandes(), gen_random_uuid(),
+      'MEME22')::text, 'rien'), 'rien');
+  perform pg_temp.egal('le lien : une autre saison que celle des places',
+    coalesce(public.situer_hote_ami((select s.id from public.saisons s where s.debut = '2000-06-01'),
+      pg_temp.da(1), 'MEME22')::text, 'rien'), 'rien');
+
+  update public.places set saison = (select s.id from public.saisons s where s.debut = '2000-06-01')
+  where joueur = pg_temp.da(2);
+  update public.etats_joueur set saison = (select s.id from public.saisons s
+    where s.debut = '2000-06-01') where joueur = pg_temp.da(2);
+  perform pg_temp.egal('le lien : qui invite joue une autre saison', pg_temp.situe(1, 'MEME22'),
+    'rien');
+  perform pg_temp.egal('le lien : qui regarde joue une autre saison', pg_temp.situe(2, 'PRPR22'),
+    'rien');
+  update public.places set saison = pg_temp.la_saison_des_demandes() where joueur = pg_temp.da(2);
+  perform pg_temp.egal('le lien : la partie de qui invite est d''une autre saison que sa place',
+    pg_temp.situe(1, 'MEME22'), 'rien');
+  update public.etats_joueur set saison = pg_temp.la_saison_des_demandes()
+  where joueur = pg_temp.da(2);
+  perform pg_temp.egal('le lien, de nouveau dans le même océan', pg_temp.situe(1, 'MEME22'),
+    '{"place": 2}');
+end;
+$$;
+
 do $$
 declare
   la_saison constant bigint := pg_temp.la_saison_des_demandes();
@@ -9285,11 +9333,12 @@ from unnest(array(select generate_series(1, 47)) || array(select generate_series
   unnest(array(select generate_series(1, 47)) || array(select generate_series(49, 79))) b
 where a <> b
 on conflict do nothing;
-analyze public.demandes_ami, public.places, public.etats_joueur;
+analyze public.demandes_ami, public.places, public.etats_joueur, public.codes_ami;
 set local enable_seqscan = off;
 do $$
 declare
   recues text;
+  hote text;
 begin
   recues := format(
     'select d.de from public.demandes_ami d '
@@ -9306,6 +9355,16 @@ begin
   perform pg_temp.plan_par_index(
     'select w.de, w.vers, w.saison from public.demandes_ami w where w.cree_le < ''2000-01-01'' '
     'order by w.cree_le limit 100', 'demandes_ami', 'demandes_ami_par_date');
+  hote := format(
+    'select case when h.monde = m.monde then h.place end from public.codes_ami c '
+    'join public.places h on h.joueur = c.joueur and h.saison = %1$s '
+    'join public.etats_joueur e on e.joueur = h.joueur and e.saison = h.saison '
+    'join public.places m on m.joueur = %2$L and m.saison = %1$s '
+    'where c.code = ''MEME22'' and c.joueur <> %2$L',
+    pg_temp.la_saison_des_demandes(), pg_temp.da(1));
+  perform pg_temp.plan_par_index(hote, 'codes_ami', 'codes_ami_code_key');
+  perform pg_temp.plan_par_index(hote, 'places', 'places_pkey');
+  perform pg_temp.plan_par_index(hote, 'etats_joueur', 'etats_joueur_pkey');
 end;
 $$;
 set local enable_seqscan = on;
@@ -9316,6 +9375,7 @@ begin
   if public.demander_ami(1, '00000000-0000-4000-8000-0000dea00001', 400, 4, 30, 10, 7) is null
     or public.repondre_ami(1, '00000000-0000-4000-8000-0000dea00001', 400, true, 30, 7) is null
     or public.lire_demandes_ami(1, '00000000-0000-4000-8000-0000dea00001', 7, 50) is null
+    or public.situer_hote_ami(1, '00000000-0000-4000-8000-0000dea00001', 'ZZZZZZ') is not null
     or public.demandes_ami_recues(1, '00000000-0000-4000-8000-0000dea00001', 7, 50) <> 0
     or public.purger_demandes_ami('1970-01-01', 1) <> 0 then
     raise exception 'ECHEC : le serveur ne tient pas les demandes d''ami';
@@ -9339,6 +9399,7 @@ begin
     'select public.lire_demandes_ami(1, gen_random_uuid(), 7, 50)',
     'select public.demandes_ami_recues(1, gen_random_uuid(), 7, 50)',
     'select public.purger_demandes_ami(now(), 1)',
+    'select public.situer_hote_ami(1, gen_random_uuid(), ''HATE23'')',
     'select public.ami_vise(gen_random_uuid(), ''HATE23'', 1, 1)',
     'select public.verrouiller_amis(gen_random_uuid(), ''HATE23'', 1, 1)',
     'select public.nombre_d_amis(gen_random_uuid())',

@@ -71,5 +71,9 @@ export const FriendAnsweredReadSchema = z.object({
 });
 export type FriendAnswered = z.infer<typeof FriendAnsweredReadSchema>["answered"];
 
-export const FriendHostReadSchema = z.object({ host: z.nullable(FaceSchema) });
-export type FriendHostRead = z.infer<typeof FaceSchema>;
+const HostSchema = z.extend(FaceSchema, {
+  slot: z.catch(z.optional(z.nullable(CountSchema)), undefined),
+  otherOcean: z.catch(z.optional(z.literal(true)), undefined),
+});
+export const FriendHostReadSchema = z.object({ host: z.nullable(HostSchema) });
+export type FriendHostRead = z.infer<typeof HostSchema>;
