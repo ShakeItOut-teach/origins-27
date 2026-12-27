@@ -11,9 +11,9 @@ describe("la discussion d'alliance tient sur un petit téléphone", () => {
     expect(declared(edge, ".edge-body", "grid-template-columns")).toBe("minmax(0, 1fr)");
   });
 
-  it("le champ et « Envoyer » se partagent la place qui manque", () => {
-    const share = declared(form, ".chat-form .button", "flex-basis");
-    expect(declared(form, ".chat-form textarea", "flex")).toBe(`1 1 ${String(share)}`);
+  it("« Envoyer » se réduit à son mot avant que le champ ne rétrécisse", () => {
+    expect(declared(form, ".chat-form textarea", "flex")).toBe("1");
+    expect(declared(form, ".chat-form .button", "flex")).toBe("none");
     expect(declared(form, ".chat-form .button", "min-width")).toBe("auto");
   });
 

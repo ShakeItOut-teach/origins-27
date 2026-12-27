@@ -7,9 +7,9 @@ const { NO_TUTORIAL, openTrial } = require("./partie.cjs");
 const BASE = process.argv[2] ?? "http://127.0.0.1:5173";
 const OUT = process.argv[3] === "-" ? null : (process.argv[3] ?? null);
 const WIDTH = process.argv[4] ?? null;
-const PORT = 9475;
+const PORT = 9488;
 const TIER = 12;
-const NARROW_FIELD = 100;
+const NARROW_FIELD = 140;
 
 const SIZES = [
   { width: 320, height: 568 },

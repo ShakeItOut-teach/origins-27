@@ -5,10 +5,10 @@
 }
 
 .chat-form textarea {
-  flex: 1 1 160px;
+  flex: 1;
 }
 
 .chat-form .button {
-  flex-basis: 160px;
+  flex: none;
   min-width: auto;
 }
