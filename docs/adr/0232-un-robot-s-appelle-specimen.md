@@ -3,9 +3,9 @@
 Date : 2026-12-27 · État : acceptée pour ce que le propriétaire a dit (cité entre guillemets) ; proposée pour ce qui est marqué « choix de Claude, à confirmer ».
 Branche `robots-specimen`, partie de `nom-signale` (cdb2d5ee). Suite des ADR 0015, 0193, 0228, 0229 et 0230.
 
-Change en partie l'ADR 0015 (le nom d'un organisme simulé, l'étiquette « humain »), l'ADR 0193 (la fiche d'un joueur), l'ADR 0228 (les noms du jeu qu'un joueur ne peut pas prendre)
-et l'ADR 0121 (décision 5, sur un petit écran seulement).
-Change la charte : `docs/identite/charte.md` (G-57), `docs/identite/charte-ecrans.md` (le nom d'un robot et la phrase de sa fiche).
+Change en partie l'ADR 0015 (le nom d'un organisme simulé, l'étiquette « humain »), l'ADR 0193 (la fiche d'un joueur), l'ADR 0228 (les noms du jeu qu'un joueur ne peut pas prendre),
+l'ADR 0121 (décision 5, sur un petit écran seulement) et l'ADR 0198 (sa limite « Deux joueurs de suite sur la même place »).
+Change la charte : `docs/identite/charte.md` (G-34, G-57), `docs/identite/charte-ecrans.md` (le nom d'un robot et la phrase de sa fiche).
 
 Fichier de la barrière touché (C-02) : `docs/regles/dette.json`, à la baisse seulement. Aucun contrôle retiré ni assoupli, aucune dépendance, aucune migration. Aucun format de sauvegarde changé.
 
@@ -49,7 +49,13 @@ Toutes sont des **choix de Claude, à confirmer**.
 
 - **Rapports, fils, attaque annoncée** : ils gardent l'identifiant de l'adversaire, pas son nom. Les anciens disent donc « Spécimen 214 » tout de suite, à la bonne place. Un rapport
   d'avant l'arrivée d'un joueur nomme encore le robot d'alors.
-- **Un joueur combattu puis parti** : sa place est rendue au robot. Le rapport d'un combat entre joueurs dit alors « Un rival », jamais le robot, qui n'y était pas.
+- **Un joueur parti** : sa place est rendue au robot, qui n'était pas là. Une seule règle, `playerLeft` (`game/reportText.ts`), le reconnaît à ce que le rapport garde ; aucun écran ne prend plus le nom, le portrait, la
+  couleur ni le camp du robot. Choix de Claude, à confirmer :
+  - **un combat** contre lui dit « Un rival », au camp des joueurs ; le filtre « contre cet adversaire » ne le mélange pas aux combats contre le robot ; « Refaire » s'éteint et dit que la cible n'est plus là ;
+  - **un espionnage réussi** dit « Espionnage chez un rival » : le total des réserves n'existe que dans le rapport d'un joueur ;
+  - **des renforts** disent « Un allié », puisque leur attaquant se dit déjà « Un rival » ;
+  - **une attaque en route** dit « Un rival » dans les marches et sur le repère du combat.
+  - Limite : une **sonde perdue** ne garde rien qui dise si la cible était un joueur ; le rapport nomme encore le robot.
 - **Tournoi** : la seule ligne qui garde un nom de robot en base. Le client l'ignore et le refait d'après la place ; un tournoi déjà compté se lit donc aussi en Spécimens. Le serveur y écrit
   désormais « Specimen 214 », pour un site resté ouvert.
 - **Hall of Fame, fils entre joueurs, discussion** : des joueurs seulement, rien à faire. **Notifications du téléphone** : elles ne nomment personne.
@@ -66,7 +72,7 @@ Toutes sont des **choix de Claude, à confirmer**.
 
 ## Conséquences
 
-- **Poids** : le premier chargement passe de 364,1 à 364,6 Ko de code (plafond 375) ; les styles restent à 19,6 Ko (plafond 20). Le contrôle des noms ressemblants ne part pas au téléphone : le serveur seul s'en sert.
+- **Poids** : le premier chargement passe de 364,1 à 364,7 Ko de code (plafond 375) ; les styles restent à 19,6 Ko (plafond 20). Le contrôle des noms ressemblants ne part pas au téléphone : le serveur seul s'en sert.
 - **Mesure** (C-17) : l'ouverture d'une fiche et le refus d'un nom du jeu se comptaient déjà.
 - **Ce qui n'est pas vu comme une imitation** : « Robot 12 », « Bot 214 », « Spec 12 », un mot étranger qui veut dire la même chose ; deux fautes à la fois (« Specinem », « Spaciman », « Spécim 214 ») ; une faute dans un
   nom coupé par une espace ou une majuscule (« Spé cinen 214 »). Le signalement prend le relais.
