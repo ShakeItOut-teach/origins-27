@@ -1,10 +1,10 @@
-import { z } from "zod";
+import { z } from "zod/mini";
 import { ORGANELLE_IDS, RESOURCE_IDS, TROOP_IDS } from "./ids";
 
 const CountSchema = z.number();
 const AmountsSchema = z.record(z.enum(RESOURCE_IDS), CountSchema);
 const TallySchema = z.object({ home: CountSchema, away: CountSchema, lost: CountSchema });
-const LaterCountSchema = CountSchema.exactOptional();
+const LaterCountSchema = z.exactOptional(CountSchema);
 
 export const AbsenceReadSchema = z.object({
   elapsedMs: CountSchema,
@@ -16,12 +16,12 @@ export const AbsenceReadSchema = z.object({
   attacksSuffered: CountSchema,
   troopsStarved: CountSchema,
   since: LaterCountSchema,
-  lost: AmountsSchema.exactOptional(),
+  lost: z.exactOptional(AmountsSchema),
   raidsWon: LaterCountSchema,
   raidsLost: LaterCountSchema,
   escortsFought: LaterCountSchema,
   lostOther: LaterCountSchema,
-  troops: z
-    .record(z.enum(TROOP_IDS), TallySchema.default({ home: 0, away: 0, lost: 0 }))
-    .exactOptional(),
+  troops: z.exactOptional(
+    z.record(z.enum(TROOP_IDS), z._default(TallySchema, { home: 0, away: 0, lost: 0 })),
+  ),
 });

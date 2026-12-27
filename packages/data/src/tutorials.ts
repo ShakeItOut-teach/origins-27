@@ -4,7 +4,7 @@
  * toucher ; l'interface montre le geste, elle ne décide de rien. Un test vérifie que tout ce qui
  * s'ouvre à l'écran a son tuto.
  */
-import { z } from "zod";
+import { z } from "zod/mini";
 import { BALANCE } from "./balance";
 import { SEASON_DAYS, TUTORIAL_IDS, UI_ELEMENT_IDS } from "./ids";
 import type { ResourceId, TutorialId, UiElementId } from "./ids";
@@ -123,19 +123,19 @@ const organelle = (slot: TutorialMark): TutorialStep[] => [
 const TutorialSchema = z.object({
   id: z.enum(TUTORIAL_IDS),
   ui: z.array(z.enum(UI_ELEMENT_IDS)),
-  chapter: z.number().int().min(0).optional(),
+  chapter: z.optional(z.int().check(z.gte(0))),
   steps: z
     .array(
       z.union([
         z.strictObject({ at: z.enum(TUTORIAL_PLACES) }),
         z.strictObject({
           touch: z.enum(TUTORIAL_MARKS),
-          times: z.number().int().min(1).optional(),
-          via: z.array(z.enum(TUTORIAL_MARKS)).optional(),
+          times: z.optional(z.int().check(z.gte(1))),
+          via: z.optional(z.array(z.enum(TUTORIAL_MARKS))),
         }),
       ]),
     )
-    .min(1),
+    .check(z.minLength(1)),
 });
 
 export const TUTORIALS: readonly Tutorial[] = z.array(TutorialSchema).parse([

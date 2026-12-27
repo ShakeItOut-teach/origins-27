@@ -6,7 +6,7 @@
  * Les chiffres marqués « à valider » dans l'ADR 0135 sont des propositions de maquette.
  * Tout changement se note dans docs/equilibrage/journal.md, avec la mesure avant et après.
  */
-import { z } from "zod";
+import { z } from "zod/mini";
 import { STAT_IDS } from "./ids";
 
 /** Les raretés, de la plus courante à la plus rare. */
@@ -47,16 +47,16 @@ export const HERO_IDS = [
 ] as const;
 export type HeroId = (typeof HERO_IDS)[number];
 
-const positiveInt = z.number().int().positive();
-const nonNegativeInt = z.number().int().nonnegative();
-const percent = z.number().int().min(0).max(100);
-const positivePercent = percent.min(1);
+const positiveInt = z.int().check(z.positive());
+const nonNegativeInt = z.int().check(z.nonnegative());
+const percent = z.int().check(z.gte(0), z.lte(100));
+const positivePercent = percent.check(z.gte(1));
 
 const HeroSchema = z.strictObject({
   rarity: z.enum(HERO_RARITIES),
   role: z.enum(HERO_ROLES),
   /** Le bonus propre à chaque héros, selon ses affinités : fixe, tant qu'il tient une place. */
-  unique: z.strictObject({ stat: z.enum(STAT_IDS), percent: z.number().int().min(-50).max(50) }),
+  unique: z.strictObject({ stat: z.enum(STAT_IDS), percent: z.int().check(z.gte(-50), z.lte(50)) }),
 });
 
 const RaritySchema = z.strictObject({
@@ -150,20 +150,20 @@ const HeroRulesShape = z.strictObject({
   openAtOnce: positiveInt,
   devourLevelDivisor: positiveInt,
   /** Un héros de mouvement : part de sa force qui raccourcit les trajets, en %. */
-  movementPercent: positiveInt.max(200),
+  movementPercent: positiveInt.check(z.lte(200)),
   /**
    * Le plancher de la part des héros sur les trajets, en % : elle s'applique après le plancher des
    * durées (propriétaire, 21/12/2026 : « Ok pour 550 sucres et Courant porteur au-delà de la
    * limite », ADR 0145), et ne retire jamais plus que ce pourcentage de ce qui reste. Un trajet
    * n'est jamais instantané.
    */
-  movementFloorPercent: z.number().int().min(-99).max(-1),
+  movementFloorPercent: z.int().check(z.gte(-99), z.lte(-1)),
   /**
    * La plus grande part des héros en place dans la force de l'armée, en attaque comme en défense,
    * en % (propriétaire, 19/12/2026 : « le héros ne dépasse pas les 25% de la puissance de notre
    * armée sans l'APEX »). Les recherches qui renforcent les héros n'y changent rien.
    */
-  maxArmySharePercent: z.number().int().min(1).max(99),
+  maxArmySharePercent: z.int().check(z.gte(1), z.lte(99)),
   /** Les tâches du jour : un coffre chacune, et un de plus quand toutes sont faites. */
   daily: z.strictObject({ perQuest: nonNegativeInt, allDone: nonNegativeInt }),
 });
@@ -175,26 +175,31 @@ function humanTeachesMore(rules: HeroRules): boolean {
   return timesPve < timesLeviathan && timesLeviathan < timesHuman;
 }
 
-export const HeroRulesSchema = HeroRulesShape.refine(
-  (rules) => sums(rules, "cellsPercent") === 100,
-  "parts des cellules",
-)
-  .refine((rules) => sums(rules, "guaranteedPercent") === 100, "parts du héros garanti")
-  .refine((rules) => rules.rarities.common.guaranteedPercent === 0, "garanti : Peu commun au moins")
-  .refine((rules) => legendaryClosesCycle(rules), "le Légendaire tombe sur un multiple du garanti")
-  .refine((rules) => ranksClimb(rules), "chaque rang de coffre est plus rare et plus riche")
-  .refine((rules) => bonusIsBetter(rules), "le coffre de plus des tâches est plus généreux")
-  .refine(
+export const HeroRulesSchema = HeroRulesShape.check(
+  z.refine((rules) => sums(rules, "cellsPercent") === 100, "parts des cellules"),
+  z.refine((rules) => sums(rules, "guaranteedPercent") === 100, "parts du héros garanti"),
+  z.refine(
+    (rules) => rules.rarities.common.guaranteedPercent === 0,
+    "garanti : Peu commun au moins",
+  ),
+  z.refine(
+    (rules) => legendaryClosesCycle(rules),
+    "le Légendaire tombe sur un multiple du garanti",
+  ),
+  z.refine((rules) => ranksClimb(rules), "chaque rang de coffre est plus rare et plus riche"),
+  z.refine((rules) => bonusIsBetter(rules), "le coffre de plus des tâches est plus généreux"),
+  z.refine(
     (rules) => rules.legendaryGuaranteed.mythicPercent * 2 < 100,
     "le Mythique garanti reste plus rare que le Légendaire",
-  )
-  .refine((rules) => everyRarityHasHero(rules), "chaque rareté a ses héros")
-  .refine((rules) => climbs(rules), "chaque rareté est plus forte et plus rare que la précédente")
-  .refine((rules) => humanTeachesMore(rules), "plus d'expérience contre une espèce humaine")
-  .refine(
+  ),
+  z.refine((rules) => everyRarityHasHero(rules), "chaque rareté a ses héros"),
+  z.refine((rules) => climbs(rules), "chaque rareté est plus forte et plus rare que la précédente"),
+  z.refine((rules) => humanTeachesMore(rules), "plus d'expérience contre une espèce humaine"),
+  z.refine(
     (rules) => rules.devourLevelDivisor < rules.maxLevel,
     "un héros au plus haut niveau nourrit toujours",
-  );
+  ),
+);
 
 function legendaryClosesCycle(rules: HeroRules): boolean {
   const { guaranteedEvery, legendaryGuaranteed } = rules;

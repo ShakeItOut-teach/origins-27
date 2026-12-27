@@ -3,13 +3,13 @@
  * qui les reprennent sous `troops`. Tout changement de chiffre se note dans
  * docs/equilibrage/journal.md.
  */
-import { z } from "zod";
+import { z } from "zod/mini";
 import { GENE_FAMILIES } from "./ids";
 import type { PreyKind, TROOP_IDS, TroopId } from "./ids";
 import { PATH_TROOP_STATS } from "./path-troops";
 
-const positiveInt = z.number().int().positive();
-const nonNegativeInt = z.number().int().nonnegative();
+const positiveInt = z.int().check(z.positive());
+const nonNegativeInt = z.int().check(z.nonnegative());
 
 export const CostSchema = z.strictObject({ sugar: nonNegativeInt, bricks: nonNegativeInt });
 
@@ -25,7 +25,7 @@ export const TroopSchema = z.strictObject({
    * Sa famille, qui dit son rôle et sa teinte. Elle ne demande plus de gènes : une cellule fille
    * s'ouvre par son palier, son rang et sa branche (ADR 0112). `null` : aucune.
    */
-  family: z.enum(GENE_FAMILIES).nullable(),
+  family: z.nullable(z.enum(GENE_FAMILIES)),
   cost: CostSchema,
   /** Protéines demandées en plus, à la naissance. */
   proteins: nonNegativeInt,

@@ -1,22 +1,22 @@
-import { z } from "zod";
+import { z } from "zod/mini";
 
 export const FRIEND_CODE_SIGNS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 export const FRIEND_CODE_LENGTH = 6;
 export const FriendCodeSchema = z
   .string()
-  .regex(new RegExp(`^[${FRIEND_CODE_SIGNS}]{${String(FRIEND_CODE_LENGTH)}}$`));
+  .check(z.regex(new RegExp(`^[${FRIEND_CODE_SIGNS}]{${String(FRIEND_CODE_LENGTH)}}$`)));
 
 export const FriendRulesSchema = z.strictObject({
-  maxFriends: z.number().int().positive().max(100),
-  inviteeChests: z.number().int().positive().max(10),
-  newsKeepDays: z.number().int().positive().max(400),
-  newsShown: z.number().int().positive().max(100),
-  countTier: z.number().int().positive().max(20),
-  chestsPerFriend: z.number().int().positive().max(10),
-  paidPerSeason: z.number().int().positive().max(100),
-  bonusAt: z.number().int().positive().max(100),
-  bonusChests: z.number().int().positive().max(100),
-  pendingInvitations: z.number().int().positive().max(1000),
+  maxFriends: z.int().check(z.positive(), z.lte(100)),
+  inviteeChests: z.int().check(z.positive(), z.lte(10)),
+  newsKeepDays: z.int().check(z.positive(), z.lte(400)),
+  newsShown: z.int().check(z.positive(), z.lte(100)),
+  countTier: z.int().check(z.positive(), z.lte(20)),
+  chestsPerFriend: z.int().check(z.positive(), z.lte(10)),
+  paidPerSeason: z.int().check(z.positive(), z.lte(100)),
+  bonusAt: z.int().check(z.positive(), z.lte(100)),
+  bonusChests: z.int().check(z.positive(), z.lte(100)),
+  pendingInvitations: z.int().check(z.positive(), z.lte(1000)),
 });
 export type FriendRules = z.infer<typeof FriendRulesSchema>;
 
@@ -71,21 +71,22 @@ export const FRIEND_SCREEN_GESTURES = [
 
 export const FRIEND_RAIDED_GESTURE = "friendRaidedWarned";
 
-export const FriendChestsReadSchema = z.number().int().min(0).catch(0);
+export const FriendChestsReadSchema = z.catch(z.int().check(z.gte(0)), 0);
 
 const NO_FRIEND_RAIDS = { raiding: [], raidedBy: [] };
-const PlaceNumberSchema = z.number().int().min(0);
+const PlaceNumberSchema = z.int().check(z.gte(0));
 const RaidingFriendReadSchema = z.object({
-  id: z.number().int().min(1),
-  name: z.string().min(1).nullable().catch(null),
+  id: z.int().check(z.gte(1)),
+  name: z.catch(z.nullable(z.string().check(z.minLength(1))), null),
   slot: PlaceNumberSchema,
 });
 export type RaidingFriendRead = z.infer<typeof RaidingFriendReadSchema>;
 
-export const FriendRaidsReadSchema = z
-  .object({
-    raiding: z.array(PlaceNumberSchema).catch([]),
-    raidedBy: z.array(RaidingFriendReadSchema).catch([]),
-  })
-  .catch(NO_FRIEND_RAIDS);
+export const FriendRaidsReadSchema = z.catch(
+  z.object({
+    raiding: z.catch(z.array(PlaceNumberSchema), []),
+    raidedBy: z.catch(z.array(RaidingFriendReadSchema), []),
+  }),
+  NO_FRIEND_RAIDS,
+);
 export type FriendRaidsRead = z.infer<typeof FriendRaidsReadSchema>;

@@ -3,19 +3,19 @@
  * Le moteur, le serveur et l'interface la lisent tous les trois.
  * Une mécanique dont le palier n'est pas atteint n'existe pas pour le joueur.
  */
-import { z } from "zod";
+import { z } from "zod/mini";
 import { COUNTER_IDS, ORDER_TYPES, UI_ELEMENT_IDS } from "./ids";
 import type { OrderType, OrganelleId, UiElementId } from "./ids";
 
-const positiveInt = z.number().int().positive();
+const positiveInt = z.int().check(z.positive());
 
 /** Un palier de la table : ce qu'il demande, et ce qu'il ouvre. */
 export const UnlockSchema = z.strictObject({
-  tier: z.number().int().nonnegative(),
+  tier: z.int().check(z.nonnegative()),
   /** Ce que le joueur doit avoir accompli. `null` : rien à accomplir. */
-  condition: z.strictObject({ counter: z.enum(COUNTER_IDS), atLeast: positiveInt }).nullable(),
+  condition: z.nullable(z.strictObject({ counter: z.enum(COUNTER_IDS), atLeast: positiveInt })),
   /** Jour de saison minimal (1 = premier jour). `null` : pas de date. */
-  minDay: positiveInt.nullable(),
+  minDay: z.nullable(positiveInt),
   /** Éléments d'interface qui apparaissent à ce palier. */
   ui: z.array(z.enum(UI_ELEMENT_IDS)),
   /** Ordres qui deviennent autorisés à ce palier. */

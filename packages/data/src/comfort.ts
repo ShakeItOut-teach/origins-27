@@ -1,17 +1,17 @@
-import { z } from "zod";
+import { z } from "zod/mini";
 
 /**
  * QV-12 : un chantier, une évolution ou des naissances qu'on vient de lancer s'annulent pendant
  * ce temps-là, tout rendu (ADR 0082).
  */
-export const UNDO = z.strictObject({ seconds: z.number().int().positive() }).parse({ seconds: 60 });
+export const UNDO = z.strictObject({ seconds: z.int().check(z.positive()) }).parse({ seconds: 60 });
 
 /**
  * QV-18 : la part des espèces qui ont choisi une mutation ne se montre qu'à partir de ce nombre
  * de joueurs ayant choisi, pour ne trahir le choix de personne (ADR 0082).
  */
 export const MUTATION_SHARE = z
-  .strictObject({ minPlayers: z.number().int().min(2) })
+  .strictObject({ minPlayers: z.int().check(z.gte(2)) })
   .parse({ minPlayers: 20 });
 
 /**
@@ -66,8 +66,8 @@ export type ComfortGesture = (typeof COMFORT_GESTURES)[number];
  */
 export const CHAT_COMFORT = z
   .strictObject({
-    hideMax: z.number().int().min(1).max(200),
-    takeBackSeconds: z.number().int().positive().max(600),
-    quoteLength: z.number().int().min(10).max(100),
+    hideMax: z.int().check(z.gte(1), z.lte(200)),
+    takeBackSeconds: z.int().check(z.positive(), z.lte(600)),
+    quoteLength: z.int().check(z.gte(10), z.lte(100)),
   })
   .parse({ hideMax: 50, takeBackSeconds: 120, quoteLength: 60 });

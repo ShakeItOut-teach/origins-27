@@ -15,12 +15,21 @@ const PACKAGES = new URL("../../", import.meta.url);
 const STATIC =
   /^(?:import|export)\s+(?!type\b)(?:[\w*{][^;]*?\sfrom\s+)?"((?:\.|@o27\/)[^"]+)";$/gm;
 
-function packageEntry(name: string): URL {
-  const [, folder = "", inside] = name.split("/");
-  const root = new URL(`${folder}/`, PACKAGES);
+function exportsOf(root: URL): Readonly<Record<string, string>> {
   const { exports } = JSON.parse(disk.readFileSync(new URL("package.json", root), "utf8")) as {
     readonly exports: Readonly<Record<string, string>>;
   };
+  return exports;
+}
+
+const DATA_ENTRIES = Object.values(exportsOf(new URL("data/", PACKAGES))).map((path) =>
+  path.replace("./", "../../data/"),
+);
+
+function packageEntry(name: string): URL {
+  const [, folder = "", inside] = name.split("/");
+  const root = new URL(`${folder}/`, PACKAGES);
+  const exports = exportsOf(root);
   const target = exports[inside === undefined ? "." : `./${inside}`];
   if (target === undefined) throw new Error(`entrée inconnue : ${name}`);
   return new URL(target, root);
@@ -48,6 +57,16 @@ function loadedAtOnce(start: string): Set<string> {
       if (name !== undefined) next.push(fileOf(name, from));
   }
   return seen;
+}
+
+const LIBRARY = /^import\s+(?!type\b)[^;]*?"([^".@][^"]*)";$/gm;
+
+function librariesAtOnce(start: string): Set<string> {
+  const names = [...loadedAtOnce(start)]
+    .filter((path) => /\.tsx?$/.test(path))
+    .flatMap((path) => [...disk.readFileSync(new URL(path, PACKAGES), "utf8").matchAll(LIBRARY)])
+    .map(([, name = ""]) => name);
+  return new Set(names);
 }
 
 describe("le premier chargement (F-15)", () => {
@@ -149,6 +168,18 @@ describe("le premier chargement (F-15)", () => {
   ])("ne porte pas %s : les textes du gardien viennent avec ses écrans", (path) => {
     expect(disk.existsSync(new URL(path, PACKAGES))).toBe(true);
     expect(first).not.toContain(path);
+  });
+
+  it.each(["./main.tsx", ...DATA_ENTRIES])(
+    "%s vérifie ses données par la petite écriture de zod, jamais par la complète",
+    (start) => {
+      expect(librariesAtOnce(start)).not.toContain("zod");
+    },
+  );
+
+  it("voit les bibliothèques que le jeu importe", () => {
+    const names = librariesAtOnce("./main.tsx");
+    for (const name of ["react", "react-dom/client", "zod/mini"]) expect(names).toContain(name);
   });
 
   it("le classement charge la fiche d'un joueur avec lui, sans attente à son ouverture", () => {
