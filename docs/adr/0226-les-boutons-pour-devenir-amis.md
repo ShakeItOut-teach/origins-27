@@ -44,6 +44,7 @@ Toutes sont des **choix de Claude, à confirmer**.
     telle quelle, et une lecture déjà en route suffit ; plus vieille, elle ne se montre plus : « Un instant… », puis la page neuve ou la panne. Un bouton ne change donc
     pas sous le doigt, et une page d'avant une remise à zéro ne dit rien d'un joueur neuf. Une page en panne, ou une liste `null`, se relit tout de suite.
 11. **« Règles et confidentialité »** dit qu'une demande est gardée sept jours, même refusée ; le nombre de jours vient de `FRIENDS.askDays`.
+    Elle dit aussi que le code du lien d'ami naît dès qu'on ouvre l'onglet Amis **ou la fiche d'un autre joueur** : la fiche lit la page d'amis, et le serveur donne alors un code à qui n'en a pas.
 12. **Le lien d'un ami, ouvert par qui joue déjà.** Le code quitte l'appareil dès que `/etat` a rendu la partie, comme avant ; l'écran le garde en mémoire et demande où est
     l'ami. Même océan : sa fiche s'ouvre. Autre océan : son visage et « Joue dans un autre océan. ». Panne, ou `slot: null` : on le dit, avec « Réessayer ». Rien à dire, ou un
     code inconnu : aucune fenêtre, la partie s'ouvre comme d'habitude. La fenêtre attend que rien d'autre ne soit ouvert (G-18),
@@ -57,6 +58,7 @@ Toutes sont des **choix de Claude, à confirmer**.
 
 Le serveur compte déjà les demandes envoyées, acceptées et refusées (ADR 0225). L'écran n'ajoute que `friendRequestSheet`, la fiche ouverte depuis une demande :
 l'écart avec les réponses dit si l'on hésite.
+`friendCodeGiven` compte donc les codes créés, pas les liens vus ; l'ouverture de l'onglet a déjà `friendsOpen`.
 Pour le lien ouvert par qui joue déjà : la fiche ouverte (`friendLinkSheet`) et « Joue dans un autre océan » lu (`friendLinkOtherOcean`), à part de `friendSheet`.
 
 ## Contrôles

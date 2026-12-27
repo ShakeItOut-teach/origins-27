@@ -32,10 +32,10 @@ describe("la page de confidentialité", () => {
     );
     const days = String(FRIENDS.newsKeepDays);
     expect(fr).toContain(
-      "Le code de votre lien d’ami, dès que vous ouvrez l’onglet Amis. Si vous avez des amis",
+      "Le code de votre lien d’ami, dès que vous ouvrez l’onglet Amis ou la fiche d’un autre joueur. Si vous avez des amis",
     );
     expect(en).toContain(
-      "The code of your friend link, as soon as you open the Friends tab. If you have friends",
+      "The code of your friend link, as soon as you open the Friends tab or another player’s sheet. If you have friends",
     );
     expect(fr).toContain("Votre courriel, seulement si vous le donnez");
     expect(fr).not.toContain("e-mail");

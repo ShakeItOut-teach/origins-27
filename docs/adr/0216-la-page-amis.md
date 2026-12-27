@@ -76,7 +76,7 @@ La planche disait « quand il revient jouer un autre jour ». C'est périmé : l
 ### Ce que disent les textes
 
 14. **« Règles et confidentialité »** dit, en français et en anglais, que piller toujours dans le même sens entre amis est de la triche pour les deux et ce que chacun reçoit ; que la
-    cellule perdue dès la première fois vaut pour deux comptes de la même adresse ; et ce que le lien garde : le code, dès que l'onglet Amis s'ouvre ; puis qui a invité qui, les amitiés, leurs
+    cellule perdue dès la première fois vaut pour deux comptes de la même adresse ; et ce que le lien garde : le code, dès que s'ouvre l'onglet Amis ou, depuis l'ADR 0226, la fiche d'un autre joueur ; puis qui a invité qui, les amitiés, leurs
     nouvelles et pendant combien de jours, lu dans `FRIENDS`. Elle dit aussi qu'un compte neuf qui ne commence aucune partie est effacé, et après combien de jours sans visite,
     lu dans `VISITORS` (ADR 0214) : **choix de Claude, à confirmer**. « Neuf » compte : les comptes d'avant cette purge restent tous.
 15. **Une note de nouveautés** et un guidage au premier passage, comme pour chaque écran neuf. Le guidage donne la même petite récompense que les autres.
