@@ -148,8 +148,8 @@ describe("les titres en demi-gras, sans capitales (ADR 0117, ADR 0138)", () => {
     expect(wrong).toEqual([]);
   });
 
-  it("G-41 : les titres de l'onglet Amis sont en 600", () => {
-    for (const title of [".friends-title", ".friends-name"]) {
+  it("G-41 : les titres de l'onglet Amis et le nom signalé sont en 600", () => {
+    for (const title of [".friends-title", ".friends-name", ".names-name"]) {
       expect(titles).toContain(title);
       expect(seen(title, "font-weight")).toBe("600");
     }

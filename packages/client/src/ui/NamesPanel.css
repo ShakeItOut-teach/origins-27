@@ -10,6 +10,13 @@
   margin: 0;
 }
 
+.names-name {
+  font-family: var(--font-title);
+  font-size: var(--font-size-5);
+  font-weight: 600;
+  line-height: 1.1;
+}
+
 .names-told:empty {
   display: none;
 }
