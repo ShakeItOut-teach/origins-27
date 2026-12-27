@@ -13,6 +13,7 @@ import { useFriendBond } from "../game/useFriendBond";
 import { EndFriendship } from "./EndFriendship";
 import { FriendAction } from "./FriendAction";
 import { PlayerCard, PlayerSpecies } from "./PlayerCard";
+import { ReportName } from "./ReportName";
 import { SheetFrame } from "./SheetFrame";
 
 interface Props {
@@ -82,6 +83,7 @@ export function PlayerSheet({ state, lang, slot, toldName, friend, onClose }: Pr
               onEnded={onClose}
             />
           )}
+          {!ending && <ReportName key={slot} {...{ state, lang, slot }} />}
         </PlayerCard>
       </SheetFrame>
     </PageFrame.Provider>

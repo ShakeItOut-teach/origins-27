@@ -3,6 +3,7 @@ import type { AccountPanel } from "../game/accountPanels";
 import { cheatWaiting } from "../game/cheat";
 import type { CheatWaiting } from "../game/cheat";
 import type { Community } from "../game/community";
+import { namesWaiting } from "../game/reportedNames";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { openUpdates } from "../game/updates";
@@ -21,7 +22,7 @@ interface Props {
   readonly installer: Installer;
   readonly lang: Lang;
   readonly tier: number;
-  readonly guard: Pick<GuardViews, "stats" | "cheat">;
+  readonly guard: Pick<GuardViews, "stats" | "cheat" | "names">;
   readonly onSwitchLang: () => void;
   readonly onWords?: (() => void) | undefined;
   readonly onPanel: (panel: AccountPanel) => void;
@@ -61,6 +62,7 @@ export function SettingsMenu(props: Props) {
       {entry("legal", "menu.legal")}
       {guard.stats !== null && entry("stats", "menu.stats")}
       {guard.cheat !== null && entry("cheat", "menu.cheat", cheatWaiting(guard.cheat, lang))}
+      {guard.names !== null && entry("names", "menu.names", namesWaiting(guard.names, lang))}
       {community !== null && entry("delete", "menu.delete")}
     </nav>
   );

@@ -2,7 +2,7 @@ export const frGuardNames = {
   "names.empty": "Aucun nom à regarder.",
   "names.reports.one": "Signalé par 1 joueur",
   "names.reports.many": "Signalé par {n} joueurs",
-  "names.since": "depuis {t}",
+  "names.since": "depuis le {t}",
   "names.former": "Avant\u00A0: {names}",
   "names.now": "Porte maintenant «\u00A0{name}\u00A0»",
   "names.now.none": "Ne porte plus aucun nom choisi",

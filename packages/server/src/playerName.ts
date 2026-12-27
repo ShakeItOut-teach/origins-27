@@ -2,8 +2,6 @@ import { DAY_MS, nameForm, nameProblem, tidyName } from "@o27/core";
 import type { NameProblem } from "@o27/core";
 import { NameRequestSchema, PLAYER_NAME, PLAYER_NAME_GESTURES } from "@o27/data";
 import type { NameRequest, PlayerNameGesture } from "@o27/data";
-import { NAME_REPORT_GESTURES } from "@o27/data/name-reports";
-import type { NameReportGesture } from "@o27/data/name-reports";
 import { dayOf } from "./community";
 import { isCount, isRecord, mustCall, unreadable } from "./db";
 import { FRIENDS_TIER } from "./friendChests";
@@ -78,7 +76,7 @@ async function choose(
   { seasonId, playerId, tier }: Namer,
   typed: string,
 ): Promise<ShownName & { readonly chosen: Chosen }> {
-  const note = (gesture: PlayerNameGesture | NameReportGesture): void => {
+  const note = (gesture: PlayerNameGesture): void => {
     noteGestures(deps, dayOf(deps.clock()), tier, { [gesture]: 1 });
   };
   const name = tidyName(typed);
@@ -103,7 +101,7 @@ async function choose(
   if (typeof isNew !== "boolean" || typeof isFirst !== "boolean") throw unreadable(from);
   const shown = readShown(reply, from, deps.clock());
   if (chosen === "withdrawn") {
-    note(NAME_REPORT_GESTURES.refused);
+    note(PLAYER_NAME_GESTURES.banned);
     return { chosen: "insult", ...shown };
   }
   if (chosen !== "done") note(REFUSED[chosen]);

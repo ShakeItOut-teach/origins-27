@@ -1,0 +1,28 @@
+.report-name {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  justify-self: stretch;
+  min-height: calc(var(--touch) + 2.7 * var(--font-size-2));
+}
+
+.report-name .link-button {
+  color: var(--text-soft);
+  font-size: var(--font-size-2);
+  font-weight: 400;
+}
+
+.report-name > p {
+  margin: 0;
+  color: var(--text-soft);
+  font-size: var(--font-size-2);
+  line-height: 1.35;
+  text-align: center;
+  outline: none;
+}
+
+.report-name > .is-over {
+  display: grid;
+  align-content: center;
+  min-height: var(--touch);
+}

@@ -12,7 +12,7 @@ import { DeletePanel } from "./DeletePanel";
 import { propsOf, walk } from "./heldHooks.fixture";
 import { LegalPanel } from "./LegalPanel";
 import { NotifyEntry, NotifyPanel } from "./NotifyPanel";
-import { CheatPanel, FeedbackPanel, StatsPanel } from "./OnDemandViews";
+import { CheatPanel, FeedbackPanel, NamesPanel, StatsPanel } from "./OnDemandViews";
 import { SettingsMenu } from "./SettingsMenu";
 import { SettingsTab } from "./SettingsTab";
 import { SoundPanel } from "./SoundPanel";
@@ -93,6 +93,7 @@ describe("Réglages : tout l'ancien menu y est", () => {
       expect(shown, id).toContain(id);
     expect(shown).not.toContain("stats");
     expect(shown).not.toContain("cheat");
+    expect(shown).not.toContain("names");
   });
 
   it("sans serveur, ni avis ni suppression ; saison close, pas les mots du jeu", () => {
@@ -122,6 +123,8 @@ describe("Réglages : tout l'ancien menu y est", () => {
     await answersIn();
     expect(tab.html()).toMatch(/data-testid="menu-cheat-count"[^>]*>1</);
     expect(tab.html()).toMatch(/data-testid="menu-cheat" aria-label="Triche, 1 à regarder"/);
+    expect(tab.html()).toMatch(/data-testid="menu-names-count"[^>]*>1</);
+    expect(tab.html()).toMatch(/data-testid="menu-names" aria-label="Noms signalés, 1 à regarder"/);
   });
 
   it("chaque entrée ouvre son écran, et « Retour » ramène au menu", async () => {
@@ -137,6 +140,7 @@ describe("Réglages : tout l'ancien menu y est", () => {
       legal: () => tab.has(LegalPanel),
       stats: () => tab.has(StatsPanel),
       cheat: () => tab.has(CheatPanel),
+      names: () => tab.has(NamesPanel),
       delete: () => propsOf(tab.live.tree(), DeletePanel)?.shown === true,
     };
     for (const [id, isShown] of Object.entries(screens)) {

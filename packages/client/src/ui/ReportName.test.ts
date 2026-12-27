@@ -1,0 +1,138 @@
+import { humansBySlot, withCrowd } from "@o27/core";
+import type { HumanCard, PlayerState } from "@o27/core";
+import { elementTier } from "@o27/data";
+import type { NameRequest } from "@o27/data";
+import type * as React from "react";
+import type { ReactElement, ReactNode } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { humanCard } from "../game/human.fixture";
+import { answersIn, mountLive } from "../game/liveHooks.fixture";
+import { forgetHiddenNames, hideName, unnamed } from "../game/nameVeil";
+import { allied } from "../game/neighbours.fixture";
+import { NameReports } from "../game/reportDesk";
+import type { ReportDesk } from "../game/reportDesk";
+import type { Lang } from "../game/text";
+import { walk } from "./heldHooks.fixture";
+import { ReportName } from "./ReportName";
+
+vi.mock("react", async (original) => {
+  const real = await original<typeof React>();
+  return { ...real, ...(await import("../game/liveHooks.fixture")).liveHooks({ ...real }) };
+});
+
+const TIER = elementTier("friends");
+const SPECIES = "Lycozoon abyssalis";
+const NAMED: HumanCard = { ...humanCard(12), name: "Vilain", species: SPECIES };
+const held = NameReports as unknown as { _currentValue: ReportDesk | null };
+
+type Answer = object | Error | number;
+
+function stage(answer: Answer, card: HumanCard = NAMED, more: { tier?: number; lang?: Lang } = {}) {
+  let state: PlayerState = {
+    ...withCrowd(allied(), { cards: [card] }),
+    tier: more.tier ?? TIER,
+  };
+  const asked: NameRequest[] = [];
+  held._currentValue = {
+    ask: (request) => {
+      asked.push(request);
+      if (answer instanceof Error) return Promise.reject(answer);
+      return Promise.resolve(
+        typeof answer === "number" ? new Response("{}", { status: answer }) : Response.json(answer),
+      );
+    },
+    store: {
+      nameReported(hidden) {
+        hideName(hidden);
+        state = withCrowd(state, unnamed(state.crowd ?? { cards: [] }));
+        live.set({ ...props, state });
+      },
+    },
+  };
+  const props = { state, lang: more.lang ?? ("fr" as const), slot: card.slot };
+  const focus = vi.fn();
+  const live = mountLive(ReportName, props, (tree) => {
+    const said = walk(tree).find(
+      ({ props: one }) => (one as { "data-testid"?: string })["data-testid"] === "report-name-said",
+    ) as ReactElement<{ ref: { current: unknown } }> | undefined;
+    if (said !== undefined) said.props.ref.current = { focus };
+  });
+  const html = (): string => renderToStaticMarkup(live.tree() as ReactNode);
+  const press = async (): Promise<void> => {
+    const button = walk(live.tree()).find(({ type }) => type === "button") as
+      ReactElement<{ onClick: () => void }> | undefined;
+    button?.props.onClick();
+    await answersIn();
+  };
+  return { asked, html, press, focus, live, name: () => humansBySlot(state).get(12)?.name };
+}
+
+afterEach(() => {
+  held._currentValue = null;
+  forgetHiddenNames();
+});
+
+describe("« Signaler ce nom », en bas de la fiche d'un joueur", () => {
+  it("n'existe que pour un nom choisi, chez un autre, quand les noms sont ouverts, avec un serveur", () => {
+    expect(stage({}).html()).toContain(">Signaler ce nom</button>");
+    expect(stage({}, humanCard(12)).html()).toBe("");
+    expect(stage({}, NAMED, { tier: TIER - 1 }).html()).toBe("");
+    expect(stage({}, { ...NAMED, slot: allied().slot }).html()).toBe("");
+    stage({});
+    held._currentValue = null;
+    const live = mountLive(ReportName, {
+      ...{ state: withCrowd(allied(), { cards: [NAMED] }), lang: "fr" as const, slot: 12 },
+    });
+    expect(live.tree()).toBeNull();
+  });
+
+  it("envoie la place et le nom qu'on voit, puis l'espèce le remplace et le lien devient un mot", async () => {
+    const t = stage({ reported: "done", species: SPECIES });
+    await t.press();
+    expect(t.asked).toEqual([{ signaler: { place: 12, nom: "Vilain" } }]);
+    expect(t.name()).toBe(SPECIES);
+    expect(t.html()).toContain(">Nom signalé</p>");
+    expect(t.html()).not.toContain("<button");
+    expect(t.focus).toHaveBeenCalledOnce();
+  });
+
+  it("pendant l'envoi, un second toucher ne renvoie rien", async () => {
+    const t = stage({ reported: "limit", species: null });
+    const [first, second] = [t.press(), t.press()];
+    expect(t.html()).toContain(">Signaler ce nom…</button>");
+    await Promise.all([first, second]);
+    expect(t.asked).toHaveLength(1);
+  });
+
+  it.each([
+    ["une coupure", new Error("coupure"), "Le signalement n’est pas parti."],
+    ["une panne", 500, "Le signalement n’est pas parti."],
+    ["une réponse illisible", { reported: "peut-être" }, "Le signalement n’est pas parti."],
+    ["sans espèce", { reported: "done", species: null }, "Le signalement n’est pas parti."],
+    ["trop de demandes", 429, "Trop de demandes."],
+    ["la limite du jour", { reported: "limit", species: null }, "10 noms signalés aujourd’hui"],
+  ])("%s se dit sous le lien, qui reste ; le nom aussi", async (_, answer, text) => {
+    const t = stage(answer);
+    await t.press();
+    expect(t.html()).toContain(text);
+    expect(t.html()).toContain(">Signaler ce nom</button>");
+    expect(t.name()).toBe("Vilain");
+    await t.press();
+    expect(t.asked).toHaveLength(2);
+  });
+
+  it("le joueur a changé de nom entre-temps : dit à la place du lien", async () => {
+    const t = stage({ reported: "gone", species: null });
+    await t.press();
+    expect(t.html()).toContain(">Ce joueur ne porte plus ce nom.</p>");
+    expect(t.html()).not.toContain("<button");
+  });
+
+  it("en anglais", async () => {
+    const t = stage({ reported: "done", species: SPECIES }, NAMED, { lang: "en" });
+    expect(t.html()).toContain(">Report this name</button>");
+    await t.press();
+    expect(t.html()).toContain(">Name reported</p>");
+  });
+});

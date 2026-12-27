@@ -8,6 +8,7 @@ import type { Order, TextKey } from "@o27/data";
 import { useEffect, useState } from "react";
 import type { BattleNames } from "../game/battleReport";
 import type { Community, FeedAttack, Feeds } from "../game/community";
+import { useUnnamed } from "../game/nameVeil";
 import { formatAway, formatCount, formatDuration, translate, fillText } from "../game/text";
 import type { Lang } from "../game/text";
 import type { BattleReport } from "../game/reportText";
@@ -48,7 +49,7 @@ export function useFeeds(community: Community | null, active: boolean) {
     };
   }, [community, active, tick]);
   return {
-    feeds,
+    feeds: useUnnamed(feeds),
     refresh: () => {
       setTick((value) => value + 1);
     },

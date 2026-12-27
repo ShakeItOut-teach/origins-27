@@ -26,14 +26,6 @@ export const NAME_REPORTS: NameReportRules = NameReportRulesSchema.parse({
   purgeBatch: 200,
 });
 
-export const NAME_REPORT_GESTURES = {
-  reported: "nameReported",
-  kept: "nameKept",
-  withdrawn: "nameWithdrawn",
-  refused: "nameWithdrawnAsked",
-} as const;
-export type NameReportGesture = (typeof NAME_REPORT_GESTURES)[keyof typeof NAME_REPORT_GESTURES];
-
 const Name = z.string().check(z.minLength(1));
 
 export const HiddenNameSchema = z.object({ name: Name, species: Name });

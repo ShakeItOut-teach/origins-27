@@ -12,6 +12,7 @@ export type AccountPanel =
   | "legal"
   | "stats"
   | "cheat"
+  | "names"
   | "delete";
 
 export const PANEL_TITLE: Readonly<Record<AccountPanel, TextKey>> = {
@@ -24,5 +25,6 @@ export const PANEL_TITLE: Readonly<Record<AccountPanel, TextKey>> = {
   legal: "menu.legal",
   stats: "menu.stats",
   cheat: "menu.cheat",
+  names: "menu.names",
   delete: "menu.delete",
 };

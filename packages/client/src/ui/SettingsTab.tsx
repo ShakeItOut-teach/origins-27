@@ -10,7 +10,7 @@ import { BackLink } from "./BackLink";
 import { DeletePanel } from "./DeletePanel";
 import { LegalPanel } from "./LegalPanel";
 import { NotifyPanel } from "./NotifyPanel";
-import { CheatPanel, FeedbackPanel, StatsPanel } from "./OnDemandViews";
+import { CheatPanel, FeedbackPanel, NamesPanel, StatsPanel } from "./OnDemandViews";
 import { SettingsMenu } from "./SettingsMenu";
 import { SoundPanel } from "./SoundPanel";
 import { UpdatesPanel } from "./UpdatesPanel";
@@ -46,7 +46,7 @@ export function SettingsTab(props: Props) {
   const { account, community, installer, lang, tier, troopRank, panel, onPanel } = props;
   const [busy, setBusy] = useState(false);
   const guard = useGuardViews(community);
-  const { stats, cheat, decide } = guard;
+  const { stats, cheat, names, decide, decideName } = guard;
   const home = panel === "home";
   const back = (): void => {
     onPanel("home");
@@ -75,6 +75,9 @@ export function SettingsTab(props: Props) {
           onDismiss={async (id) => (await decide({ ecarter: id })) === "done"}
           onJudge={(juger) => decide({ juger })}
         />
+      )}
+      {panel === "names" && names !== null && (
+        <NamesPanel view={names} lang={lang} onDecide={decideName} />
       )}
       <DeletePanel
         {...{ community, lang, busy }}

@@ -24,6 +24,7 @@ import type { KnowFacts as KnowFactsNow } from "./KnowFacts";
 import type { LexiconSheet as LexiconNow } from "./LexiconSheet";
 import type { LinkArrivalSheet as LinkArrivalNow } from "./LinkArrivalSheet";
 import type { MapView as MapViewNow } from "./MapView";
+import type { NamesPanel as NamesPanelNow } from "./NamesPanel";
 import { OnDemand } from "./OnDemand";
 import type { PlayerSheet as PlayerSheetNow } from "./PlayerSheet";
 import type { RankingSheet as RankingSheetNow } from "./RankingSheet";
@@ -85,6 +86,7 @@ const linkArrival = createPart(() =>
   import("./LinkArrivalSheet").then((module) => module.LinkArrivalSheet),
 );
 const mapView = createPart(() => import("./MapView").then((module) => module.MapView));
+const namesPanel = createPart(() => import("./NamesPanel").then((module) => module.NamesPanel));
 const playerSheet = createPart(() => import("./PlayerSheet").then((module) => module.PlayerSheet));
 const rankingSheet = createPart(() =>
   import("./RankingSheet").then((module) => module.RankingSheet),
@@ -201,6 +203,10 @@ export function FriendRaidedSheet(
   props: ComponentProps<typeof FriendRaidedNow> & { readonly onMissed: () => void },
 ) {
   return <OnDemand part={friendRaided} props={props} sheet onDismiss={props.onMissed} />;
+}
+
+export function NamesPanel(props: ComponentProps<typeof NamesPanelNow>) {
+  return <OnDemand part={namesPanel} props={props} />;
 }
 
 export function PlayerSheet(props: ComponentProps<typeof PlayerSheetNow>) {

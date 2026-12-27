@@ -1,5 +1,6 @@
 import { CHEAT, FRIENDS, PLAYER_NAME, VISITORS } from "@o27/data";
 import { enLegal, frLegal } from "@o27/data/legal";
+import { NAME_REPORTS } from "@o27/data/name-reports";
 import type { LegalTextKey } from "@o27/data/legal";
 import { DISCORD_URL } from "../game/config";
 import { fillText, translate } from "../game/text";
@@ -15,8 +16,9 @@ const HOLES = {
   visitorDays: VISITORS.keepDays,
   nameDays: PLAYER_NAME.formerDays,
   nameVisitorDays: PLAYER_NAME.visitorDays,
+  reportDays: NAME_REPORTS.keepDays,
 };
-const PARTS = ["game", "fair", "age", "data", "mark", "where", "rights"] as const;
+const PARTS = ["game", "fair", "age", "data", "names", "mark", "where", "rights"] as const;
 
 /** Les règles du jeu et ce que nous gardons des joueurs, en mots simples. */
 export function LegalPanel({ lang }: { readonly lang: Lang }) {

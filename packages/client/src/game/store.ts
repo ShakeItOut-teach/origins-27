@@ -15,12 +15,15 @@ import {
   serializeState,
   stampPresence,
   sortiesOf,
+  withCrowd,
 } from "@o27/core";
 import type { AbsenceNews, AbsenceSummary, GameEvent, OrderResult, PlayerState } from "@o27/core";
 import type { FriendRaidsRead, Order, RaidingFriendRead, SanctionNoticeRead } from "@o27/data";
+import type { HiddenName } from "@o27/data/name-reports";
 import type { Invited } from "./friendLink";
 import { noRequestHeard, requestReaders, requestsRead } from "./friendRequests";
 import type { FriendPageHeard, RequestReaders, RequestsHeard } from "./friendRequests";
+import { hideName, unnamed } from "./nameVeil";
 import { ownName } from "./ownName";
 import { queueOf } from "./orderQueue";
 import type { OrderQueue, OrderReply } from "./orderQueue";
@@ -92,6 +95,7 @@ export interface GameStore extends RequestReaders {
   readonly friendPageAsked: () => (page: FriendPageHeard) => void;
   readonly getInvited: () => Invited | null;
   readonly renamed: (name: string | null) => void;
+  readonly nameReported: (hidden: HiddenName) => void;
 }
 
 export type SendOrder = (order: Order, onlyIfPreviousAccepted?: boolean) => OrderResult;
@@ -408,6 +412,10 @@ export function createStore(deps: StoreDeps): GameStore {
     isReady: () => ready,
     renamed(name) {
       commit(own.take(state, name), [], true);
+    },
+    nameReported(hidden) {
+      hideName(hidden);
+      if (state.crowd !== undefined) commit(withCrowd(state, unnamed(state.crowd)), [], true);
     },
     ...hearing(listeners, eventListeners, orders),
     send(order, onlyIfPreviousAccepted) {

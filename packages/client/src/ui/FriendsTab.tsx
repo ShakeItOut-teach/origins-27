@@ -10,6 +10,7 @@ import { friendFacts } from "../game/friendCard";
 import { freshNews } from "../game/friendNews";
 import type { FriendScene } from "../game/friendTake";
 import type { FriendsBook, FriendsView } from "../game/friendsBook";
+import { useUnnamed } from "../game/nameVeil";
 import { SOMEONE, friendsText } from "../game/friendsText";
 import { noteGesture } from "../game/gestures";
 import { requestMapFocus } from "../game/mapFocus";
@@ -32,6 +33,7 @@ import { FriendRequests } from "./FriendRequests";
 import { FriendShare } from "./FriendShare";
 import { GoMark } from "./GoMark";
 import { PlayerCard, PlayerSpecies } from "./PlayerCard";
+import { ReportName } from "./ReportName";
 import { WaitBadge } from "./WaitBadge";
 import "./FriendsTab.css";
 
@@ -169,6 +171,9 @@ function FriendView(
             onEnding={setAsked}
           />
         )}
+        {!asked && slot !== undefined && (
+          <ReportName key={slot} {...{ lang, slot }} state={store.getState()} />
+        )}
       </PlayerCard>
     </>
   );
@@ -283,11 +288,12 @@ const NEVER: FriendsBook["subscribe"] = () => () => undefined;
 
 export function FriendsTab(props: Props) {
   const { lang, hidden, book } = props;
-  const view = useSyncExternalStore(
+  const heard = useSyncExternalStore(
     book?.subscribe ?? NEVER,
     book?.read ?? OFFLINE,
     book?.read ?? OFFLINE,
   );
+  const view = useUnnamed(heard);
   useLayoutEffect(() => {
     if (!hidden) book?.visit();
   }, [book, hidden]);

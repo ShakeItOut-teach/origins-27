@@ -4,7 +4,7 @@ export const enGuardNames = {
   "names.empty": "No name to look at.",
   "names.reports.one": "Reported by 1 player",
   "names.reports.many": "Reported by {n} players",
-  "names.since": "for {t}",
+  "names.since": "since {t}",
   "names.former": "Before: {names}",
   "names.now": "Now has “{name}”",
   "names.now.none": "No longer has a chosen name",

@@ -14,6 +14,7 @@ import type { Order, VisitInfo } from "@o27/data";
 import type { Account } from "./accountLinks";
 import { cutLate } from "./callTime";
 import { createCommunity } from "./community";
+import { heardFrom } from "./nameVeil";
 import { forgetFriend, invitedIn, keptFriend } from "./friendLink";
 import type { PlayedLink } from "./playedLink";
 import { gesturesSent, noteGesture, pendingGestures } from "./gestures";
@@ -231,9 +232,9 @@ export function createApi(deps: ApiDeps): Api {
     await link;
     const current = keeper.current() ?? (await renew());
     const first = await post(`/functions/v1/jeu/${path}`, body, current.access);
-    if (first.status !== 401) return first;
+    if (first.status !== 401) return heardFrom(path, first);
     const renewed = await renew();
-    return post(`/functions/v1/jeu/${path}`, body, renewed.access);
+    return heardFrom(path, await post(`/functions/v1/jeu/${path}`, body, renewed.access));
   };
 
   const fetchState: Remote["fetchState"] = async () => {

@@ -1,4 +1,5 @@
 import { zoneNameKey } from "@o27/data";
+import { useState } from "react";
 import type { ReactNode } from "react";
 import { figureLabel } from "../game/portrait-stats";
 import type { PlayerFacts } from "../game/playerFacts";
@@ -28,10 +29,11 @@ function Told({ lang, facts }: { readonly lang: Lang; readonly facts: PlayerFact
 }
 
 export function PlayerSpecies({ species }: Pick<PlayerFacts, "species">) {
-  if (species === null) return null;
+  const [wasNamed] = useState(species !== null);
+  if (species === null && !wasNamed) return null;
   return (
     <p className="player-species" data-testid="player-species">
-      {species}
+      {species ?? "\u00A0"}
     </p>
   );
 }

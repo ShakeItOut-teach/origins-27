@@ -55,5 +55,9 @@ export const PLAYER_NAME_GESTURES = {
   taken: "nameTaken",
   tooSoon: "nameTooSoon",
   sanctioned: "nameSanctioned",
+  banned: "nameWithdrawnAsked",
+  reported: "nameReported",
+  kept: "nameKept",
+  withdrawn: "nameWithdrawn",
 } as const;
 export type PlayerNameGesture = (typeof PLAYER_NAME_GESTURES)[keyof typeof PLAYER_NAME_GESTURES];

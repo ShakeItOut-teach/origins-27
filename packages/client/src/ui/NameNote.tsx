@@ -25,6 +25,14 @@ export function NameNote(props: {
       </>
     );
   }
+  if (!isChanged && view.status === "known" && view.isWithdrawn === true) {
+    return (
+      <>
+        <strong>{nameText(lang, "name.withdrawn")}</strong>
+        <span>{nameText(lang, "name.withdrawn.next")}</span>
+      </>
+    );
+  }
   if (!isChanged && left === null) return children;
   return (
     <>

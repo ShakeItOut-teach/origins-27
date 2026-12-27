@@ -2,7 +2,7 @@ import type * as React from "react";
 import { describe, expect, it, vi } from "vitest";
 import type { CheatAnswer } from "./cheat";
 import type { Community } from "./community";
-import { CHEAT_VIEW, STATS, guardServer } from "./guard.fixture";
+import { CHEAT_VIEW, REPORTED, STATS, guardServer } from "./guard.fixture";
 import { answersIn, mountLive } from "./liveHooks.fixture";
 import { useGuardViews } from "./useGuardViews";
 import type { GuardViews } from "./useGuardViews";
@@ -15,10 +15,10 @@ vi.mock("react", async (original) => {
 const CLEARED = { signalements: [], marquesDuJour: 2 };
 
 async function guard(...answers: readonly CheatAnswer[]) {
-  const { community, asked, stats } = guardServer(STATS, ...answers);
+  const { community, asked, stats, names, told } = guardServer(STATS, ...answers);
   const live = mountLive(useGuardViews, community);
   await answersIn();
-  return { read: () => live.tree() as GuardViews, asked, stats };
+  return { read: () => live.tree() as GuardViews, asked, stats, names, told };
 }
 
 describe("ce que voit un gardien dans « Ma partie »", () => {
@@ -49,5 +49,28 @@ describe("ce que voit un gardien dans « Ma partie »", () => {
     const views = live.tree() as GuardViews;
     expect(views).toMatchObject({ stats: null, cheat: null });
     expect(await views.decide({ ecarter: 7 })).toBe("failed");
+    expect(await views.decideName({ garder: 7 })).toBe("failed");
+  });
+
+  it("les noms signalés ne se demandent que pour un gardien", async () => {
+    const guardian = await guard(CHEAT_VIEW);
+    expect(guardian.read().names).toEqual(REPORTED);
+    expect(guardian.names).toEqual([{}]);
+    const other = await guard(null);
+    expect(other.read().names).toBeNull();
+    expect(other.names).toEqual([]);
+  });
+
+  it("une décision sur un nom rend son mot et la liste à jour ; une panne garde la liste", async () => {
+    const { read, names, told } = await guard(CHEAT_VIEW);
+    told.push(500, new Error("coupure"), { names: [] }, { names: [], decided: "kept" });
+    for (const cut of ["panne", "coupure"]) {
+      expect(await read().decideName({ garder: 7 }), cut).toBe("failed");
+      expect(read().names).toEqual(REPORTED);
+    }
+    expect(await read().decideName({ garder: 7 })).toBe("failed");
+    expect(await read().decideName({ retirer: 7 })).toBe("kept");
+    expect(read().names?.names).toEqual([]);
+    expect(names.slice(1)).toEqual([{ garder: 7 }, { garder: 7 }, { garder: 7 }, { retirer: 7 }]);
   });
 });

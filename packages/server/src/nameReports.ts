@@ -1,7 +1,6 @@
 import {
   HiddenNameSchema,
   NAME_REPORTS,
-  NAME_REPORT_GESTURES,
   NameJudgeRequestSchema,
   ReportedNamesSchema,
 } from "@o27/data/name-reports";
@@ -10,9 +9,9 @@ import type {
   NameDecision,
   NameJudgeRequest,
   NameReportAnswer,
-  NameReportGesture,
 } from "@o27/data/name-reports";
-import { PLAYER_NAME } from "@o27/data";
+import { PLAYER_NAME, PLAYER_NAME_GESTURES } from "@o27/data";
+import type { PlayerNameGesture } from "@o27/data";
 import { dayOf } from "./community";
 import { isRecord, mustCall, unreadable } from "./db";
 import { json, serverError, STATUS } from "./http";
@@ -77,7 +76,7 @@ export async function reportName(
   const species = typeof reply.espece === "string" && reply.espece !== "" ? reply.espece : null;
   if (reported === "done" && species === null) throw unreadable(from);
   if (reply.neuf) {
-    noteGestures(deps, dayOf(deps.clock()), tier, { [NAME_REPORT_GESTURES.reported]: 1 });
+    noteGestures(deps, dayOf(deps.clock()), tier, { [PLAYER_NAME_GESTURES.reported]: 1 });
   }
   return { reported, species };
 }
@@ -111,11 +110,11 @@ async function decide(
 ): Promise<NameDecision | "notGuardian" | undefined> {
   let from: string;
   let args: Readonly<Record<string, unknown>>;
-  let gesture: NameReportGesture;
+  let gesture: PlayerNameGesture;
   if ("garder" in request) {
     from = "garder_nom";
     args = { p_joueur: playerId, p_signalement: request.garder };
-    gesture = NAME_REPORT_GESTURES.kept;
+    gesture = PLAYER_NAME_GESTURES.kept;
   } else if ("retirer" in request) {
     from = "retirer_nom";
     args = {
@@ -123,7 +122,7 @@ async function decide(
       p_signalement: request.retirer,
       p_jours: NAME_REPORTS.keepDays,
     };
-    gesture = NAME_REPORT_GESTURES.withdrawn;
+    gesture = PLAYER_NAME_GESTURES.withdrawn;
   } else {
     return undefined;
   }

@@ -11,6 +11,7 @@ import { useEffect, useState } from "react";
 import { quoteOf } from "../game/chat";
 import type { ChatLine, ChatRequest, ChatResult, HiddenLine } from "../game/chat";
 import { noteGesture } from "../game/gestures";
+import { useUnnamed } from "../game/nameVeil";
 import { ChatLineItem, HiddenList } from "./ChatLineItem";
 import type { Community } from "../game/community";
 import { countOf, translate } from "../game/text";
@@ -28,8 +29,9 @@ interface Props {
 
 export function ChatPanel({ lang, community, now, titled = false }: Props) {
   const t = (key: TextKey): string => translate(lang, key);
-  const [lines, setLines] = useState<readonly ChatLine[] | null>(null);
-  const [hidden, setHidden] = useState<readonly HiddenLine[]>([]);
+  const [read, setLines] = useState<readonly ChatLine[] | null>(null);
+  const [masked, setHidden] = useState<readonly HiddenLine[]>([]);
+  const { lines, hidden } = useUnnamed({ lines: read, hidden: masked });
   const [status, setStatus] = useState<ChatResult["status"] | "loading">("loading");
   const [draft, setDraft] = useState("");
   const [sending, setSending] = useState(false);

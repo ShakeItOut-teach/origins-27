@@ -14,7 +14,7 @@ export type NameStore = Pick<GameStore, "renamed">;
 export type NameView =
   | { readonly status: "waiting" }
   | { readonly status: "failed" }
-  | { readonly status: "known"; readonly nextAt: number | null };
+  | { readonly status: "known"; readonly nextAt: number | null; readonly isWithdrawn?: true };
 
 export type NameRefusal = Exclude<NameAnswer, "done" | "locked"> | "failed" | "tooMany";
 
@@ -50,9 +50,9 @@ export function createNameBook(ask: AskName, store: NameStore): NameBook {
     view = next;
     for (const listener of listeners) listener();
   };
-  const adopt = ({ name, nextAt }: NameRead): void => {
+  const adopt = ({ name, nextAt, withdrawn }: NameRead): void => {
     store.renamed(name);
-    show({ status: "known", nextAt });
+    show({ status: "known", nextAt, ...(withdrawn === true ? { isWithdrawn: true } : {}) });
   };
   return {
     read: () => view,

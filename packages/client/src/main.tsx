@@ -22,6 +22,7 @@ import { followVisibility } from "./game/pageVisibility";
 import { keepPinchSettingOn, viewportContent } from "./game/pinch";
 import { keepSoundSettingsOn } from "./game/soundSettings";
 import { TRIAL_SAVE_KEY, readSpeed, resetTrial, trialClock } from "./game/speed";
+import { NameReports } from "./game/reportDesk";
 import { SAVE_KEY, createStore } from "./game/store";
 import { forgetArrival } from "./game/arrival";
 import { friendAddress, keepFriend } from "./game/friendLink";
@@ -254,6 +255,7 @@ const store = createStore({
 // s'est passé ; la page cachée dit que le joueur part.
 followVisibility(document, store);
 const desk = api === null ? null : { ask: api.community.friends, clock, link: played, store };
+const reportDesk = api === null ? null : { ask: api.community.playerName, store };
 
 function Root() {
   const [lang, setLang] = useState<Lang>(() =>
@@ -315,28 +317,30 @@ function Root() {
         )}
         <SoundDirector store={store} device={device} />
         <Friends.Provider value={desk}>
-          <Raiding.Provider value={raiding}>
-            <SeasonGate
-              store={store}
-              clock={clock}
-              session={api?.session ?? null}
-              account={api?.account ?? null}
-              community={api?.community ?? null}
-              installer={installer}
-              onAccountDeleted={() => {
-                // Le compte n'existe plus : l'appareil oublie la partie et repart de zéro.
-                window.localStorage.removeItem(SAVE_KEY);
-                forgetArrival(window.localStorage);
-                window.location.reload();
-              }}
-              lang={lang}
-              onSwitchLang={() => {
-                const next = lang === "fr" ? "en" : "fr";
-                saveLang(window.localStorage, next);
-                setLang(next);
-              }}
-            />
-          </Raiding.Provider>
+          <NameReports.Provider value={reportDesk}>
+            <Raiding.Provider value={raiding}>
+              <SeasonGate
+                store={store}
+                clock={clock}
+                session={api?.session ?? null}
+                account={api?.account ?? null}
+                community={api?.community ?? null}
+                installer={installer}
+                onAccountDeleted={() => {
+                  // Le compte n'existe plus : l'appareil oublie la partie et repart de zéro.
+                  window.localStorage.removeItem(SAVE_KEY);
+                  forgetArrival(window.localStorage);
+                  window.location.reload();
+                }}
+                lang={lang}
+                onSwitchLang={() => {
+                  const next = lang === "fr" ? "en" : "fr";
+                  saveLang(window.localStorage, next);
+                  setLang(next);
+                }}
+              />
+            </Raiding.Provider>
+          </NameReports.Provider>
         </Friends.Provider>
       </OutdatedGate>
     </ErrorBoundary>
