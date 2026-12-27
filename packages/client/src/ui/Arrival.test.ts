@@ -164,12 +164,12 @@ describe("les feuilles de l'arrivée", () => {
     expect(rule(".film-screen.is-away")).toContain("opacity: 0;");
   });
 
-  it("invité par un ami, au téléphone, le bouton « lecture » passe sous le bandeau", () => {
+  it("invité par un ami, le bouton « lecture » ne prend aucune hauteur", () => {
     const banner = disk.readFileSync(new URL("./InvitedBy.css", import.meta.url), "utf8");
-    const height = /min-height: (\d+px);/u.exec(banner)?.[1] ?? "aucune";
-    expect(banner).toMatch(
-      new RegExp(`\\.invited-by \\+ \\.film-ask \\{\\s*padding-top: ${height};`, "u"),
-    );
+    expect(banner).not.toContain(".film-ask");
+    expect(rule(".film-ask.is-aside")).toContain("position: absolute;");
+    const wide = css.split("@media (min-width: 768px), (min-width: 540px)")[1] ?? "";
+    expect(wide).toMatch(/\.film-ask\.is-aside \{\s*position: relative;\s*inset: auto;/u);
   });
 
   it("le bouton du son actif a l'état de la charte (G-07)", () => {

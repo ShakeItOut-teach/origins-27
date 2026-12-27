@@ -25,6 +25,12 @@
   place-items: center;
 }
 
+.film-ask.is-aside {
+  position: absolute;
+  top: calc(max(var(--space-3), env(safe-area-inset-top)) + var(--touch) + var(--space-2));
+  right: max(var(--space-3), env(safe-area-inset-right));
+}
+
 .film-picture {
   display: block;
   width: 100%;
@@ -235,6 +241,11 @@
     justify-self: end;
     width: calc(var(--film-height) * var(--film-shape));
     height: var(--film-height);
+  }
+
+  .film-ask.is-aside {
+    position: relative;
+    inset: auto;
   }
 
   .film-screen {

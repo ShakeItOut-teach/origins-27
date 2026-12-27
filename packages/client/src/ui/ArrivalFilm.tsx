@@ -57,7 +57,7 @@ export function ArrivalFilm({ lang, titleId, top, onDescend }: Props) {
   const still = shown.still || shown.asks;
   useEffect(() => {
     if (still && page.current?.contains(document.activeElement) !== true) go.current?.focus();
-  }, [still]);
+  }, [still, shown.asks]);
   return (
     <div
       ref={page}
@@ -69,7 +69,7 @@ export function ArrivalFilm({ lang, titleId, top, onDescend }: Props) {
       {still && <FilmPicture first={stillPicture(tried, Reflect.get(navigator, "connection"))} />}
       {top}
       {shown.asks && (
-        <div className="film-ask">
+        <div className={top ? "film-ask is-aside" : "film-ask"}>
           <GlyphButton
             name={filmPlay(lang)}
             className="glyph-round"

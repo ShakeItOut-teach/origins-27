@@ -1,10 +1,12 @@
 import type * as React from "react";
+import { createElement } from "react";
 import type { ReactElement, ReactNode, RefObject } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { FILM_FILES } from "../game/arrivalFilm";
 import type { FilmShown } from "../game/filmPlayer";
 import { answersIn, mountLive } from "../game/liveHooks.fixture";
+import { musicHeld } from "../game/musicHold";
 import { ArrivalFilm } from "./ArrivalFilm";
 import { walk } from "./heldHooks.fixture";
 
@@ -15,7 +17,10 @@ vi.mock("react", async (original) => {
 
 const quiet = () => () => undefined;
 
-const held = vi.hoisted(() => ({ calm: (): void => undefined }));
+const held = vi.hoisted(() => ({
+  calm: (): void => undefined,
+  lessMotion: (): void => undefined,
+}));
 
 vi.mock("../game/filmStage", () => ({
   filmFits: () => true,
@@ -26,7 +31,10 @@ vi.mock("../game/filmStage", () => ({
       return () => undefined;
     },
     everySecond: quiet,
-    onLessMotion: quiet,
+    onLessMotion: (run: () => void) => {
+      held.lessMotion = run;
+      return () => undefined;
+    },
     nextFrame: () => 1,
     dropFrame: () => undefined,
     note: () => undefined,
@@ -60,12 +68,14 @@ const marked = (tree: unknown, testId: string): Node | undefined =>
     ({ props }) => props["testId"] === testId || props["data-testid"] === testId,
   );
 
-function openPage(lang: "fr" | "en" = "fr") {
+const opened: { readonly unmount: () => void }[] = [];
+
+function openPage(lang: "fr" | "en" = "fr", top?: ReactNode) {
   const video = phoneSavingPower();
   const go = { focus: vi.fn() };
   const page = mountLive(
     ArrivalFilm,
-    { lang, titleId: "titre", onDescend: () => undefined },
+    { lang, titleId: "titre", top, onDescend: () => undefined },
     (tree) => {
       for (const { props } of walk(tree) as Node[]) {
         if ("video" in props) (props["video"] as RefObject<unknown>).current = video;
@@ -74,6 +84,7 @@ function openPage(lang: "fr" | "en" = "fr") {
       }
     },
   );
+  opened.push(page);
   const html = (): string => renderToStaticMarkup(page.tree() as ReactNode);
   const touchPlay = (): void => {
     video.touched = true;
@@ -87,13 +98,17 @@ beforeEach(() => {
   vi.stubGlobal("document", { activeElement: null });
 });
 
+afterEach(() => {
+  for (const page of opened.splice(0)) page.unmount();
+});
+
 describe("le film refusé par un iPhone en économie d'énergie", () => {
-  async function asking(lang: "fr" | "en" = "fr") {
-    const opened = openPage(lang);
+  async function asking(lang: "fr" | "en" = "fr", top?: ReactNode) {
+    const stage = openPage(lang, top);
     held.calm();
     await answersIn();
-    opened.page.tree();
-    return opened;
+    stage.page.tree();
+    return stage;
   }
 
   it("la page sans film, entière, avec un seul bouton de plus, nommé dans les deux langues", async () => {
@@ -123,6 +138,29 @@ describe("le film refusé par un iPhone en économie d'énergie", () => {
     expect(go.focus).toHaveBeenCalledTimes(1);
     touchPlay();
     expect(go.focus).toHaveBeenCalledTimes(2);
+  });
+
+  it("le bouton « lecture » parti sans être touché, « C'est parti » reprend le focus", async () => {
+    const { page, go } = await asking();
+    held.lessMotion();
+    expect(marked(page.tree(), "arrival-play")).toBeUndefined();
+    expect(go.focus).toHaveBeenCalledTimes(2);
+  });
+
+  it("invité, le bouton « lecture » a sa place dès le refus, avant le bandeau", async () => {
+    const banner = createElement(() => null);
+    expect((await asking("fr", banner)).html()).toContain('class="film-ask is-aside"');
+    for (const nobody of [undefined, false])
+      expect((await asking("fr", nobody)).html()).toContain('class="film-ask"');
+  });
+
+  it("la musique du jeu se tait pendant l'attente du toucher, et revient quand l'écran s'en va", async () => {
+    expect(musicHeld()).toBe(false);
+    const { page } = await asking();
+    expect(marked(page.tree(), "arrival-play")).toBeDefined();
+    expect(musicHeld()).toBe(true);
+    page.unmount();
+    expect(musicHeld()).toBe(false);
   });
 
   it("un toucher lance la même vidéo dans le geste ; la page devient l'écran du film", async () => {

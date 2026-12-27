@@ -42,6 +42,7 @@ const seen = `(() => {
     stake: at(".film-stake"),
     sound: at(".film-sound"),
     play: at('[data-testid="arrival-play"]'),
+    banner: at(".invited-by p"),
     step: at(".film-step.is-lit .film-step-text"),
     title: at(".film-title.is-lit"),
     lines: [...document.querySelectorAll(".film-title.is-lit span")].map((line) => {
@@ -248,8 +249,8 @@ async function failures(browser, report) {
 const PLAY = '[data-testid="arrival-play"]';
 const ENTER = { ...key("Enter", 13), text: "\r" };
 
-async function askingPage(browser, size) {
-  const page = await arrive(browser, { ...size, before: savingPower });
+async function askingPage(browser, { before = "", ...size }) {
+  const page = await arrive(browser, { ...size, before: `${savingPower}; ${before}` });
   const shown = await until(page, (now) => now.play !== null, 4000);
   await sleep(400);
   return { page, shown };
@@ -338,16 +339,90 @@ async function asksAgain(browser, report) {
   await page.close();
 }
 
+async function asksInVain(browser, report) {
+  for (const size of [PHONE, { width: 1280, height: 800 }]) {
+    const { page } = await askingPage(browser, { ...size, network: holdFilm });
+    const problems = [];
+    await page.tap(PLAY);
+    await sleep(600);
+    const waits = await page.evaluate(seen);
+    if (waits.play !== null || waits.still) problems.push("touché, le film n'est pas attendu");
+    problems.push(...layoutProblems(waits, size.width, size.height));
+    await shoot(page, OUT, size, "lecture-attente-fr");
+    const failed = await until(page, (now) => now.play !== null, 11_000);
+    if (failed === null) problems.push("le film ne vient pas : le bouton ne revient pas");
+    else problems.push(...layoutProblems(failed, size.width, size.height));
+    await sleep(400);
+    await shoot(page, OUT, size, "lecture-echec-fr");
+    report(
+      `${size.width}x${size.height} économie d'énergie, le film touché ne vient pas`,
+      problems,
+    );
+    await page.close();
+  }
+}
+
+const INVITED = [
+  ["useState(store.getInvited)", 'useState({ code: "K7PM2Q", arrival: "guest" })'],
+  ["community !== null", "true"],
+  ["community.friends", "window.askHost"],
+];
+const HOST = { name: "Thoracopleura abyssalis", portrait: null, hue: 210 };
+const hostLater = `const ready = new Promise((answers) => { window.hostAnswers = answers; });
+  window.askHost = () => ready.then(() => Response.json(${JSON.stringify({ host: HOST })}));`;
+
+function invite(request, response) {
+  if (new URL(request.url, BASE).pathname !== "/src/ui/Arrival.tsx") return false;
+  void fetch(new URL(request.url, BASE))
+    .then((answer) => answer.text())
+    .then((code) => {
+      let invited = code;
+      for (const [from, to] of INVITED) {
+        if (!invited.includes(from)) throw new Error(`Arrival.tsx ne dit plus : ${from}`);
+        invited = invited.replaceAll(from, to);
+      }
+      response.writeHead(200, { "content-type": "text/javascript" });
+      response.end(invited);
+    });
+  return true;
+}
+
+async function asksInvited(browser, report) {
+  const server = await between(invite);
+  const base = `http://127.0.0.1:${server.address().port}`;
+  for (const [width, height] of [[320, 455], ...SIZES])
+    for (const lang of ["fr", "en"]) {
+      const size = { width, height };
+      const { page, shown } = await askingPage(browser, { ...size, lang, base, before: hostLater });
+      const problems = [];
+      await page.evaluate("window.hostAnswers()");
+      const met = await until(page, (now) => now.banner !== null, 4000);
+      await sleep(400);
+      if (met === null) problems.push("le bandeau ne paraît pas");
+      else {
+        if (String(met.play) !== String(shown?.play)) problems.push("le bouton a bougé");
+        if (meets(met.play, met.banner)) problems.push("le bouton touche le texte du bandeau");
+        problems.push(...layoutProblems(met, width, height));
+      }
+      await shoot(page, OUT, size, `lecture-invite-${lang}`);
+      report(`${width}x${height}-${lang} invité, économie d'énergie`, problems);
+      await page.close();
+    }
+  server.closeAllConnections();
+  server.close();
+}
+
 const FILM_KEPT = 2_000_000;
 
 function cutFilm(request, response) {
+  if (!request.url.includes(".mp4")) return false;
   const bytes = fs.readFileSync(
     path.join(__dirname, "../../packages/client/public", new URL(request.url, BASE).pathname),
   );
   const from = Number(/bytes=(\d+)/.exec(request.headers.range ?? "")?.[1] ?? 0);
   if (from >= FILM_KEPT) {
     response.destroy();
-    return;
+    return true;
   }
   response.writeHead(206, {
     "accept-ranges": "bytes",
@@ -357,14 +432,12 @@ function cutFilm(request, response) {
   });
   response.write(bytes.subarray(from, FILM_KEPT));
   setTimeout(() => response.destroy(), 1000);
+  return true;
 }
 
-function cuttingServer() {
+function between(answers) {
   const server = http.createServer((request, response) => {
-    if (request.url.includes(".mp4")) {
-      cutFilm(request, response);
-      return;
-    }
+    if (answers(request, response)) return;
     const passed = http.request(
       new URL(request.url, BASE),
       { method: request.method, headers: { ...request.headers, host: new URL(BASE).host } },
@@ -380,7 +453,7 @@ function cuttingServer() {
 }
 
 async function cutMidway(browser, report) {
-  const server = await cuttingServer();
+  const server = await between(cutFilm);
   const page = await arrive(browser, {
     ...PHONE,
     base: `http://127.0.0.1:${server.address().port}`,
@@ -501,6 +574,8 @@ alone(PORT, async (browser) => {
   await living(browser, report, { width: 1280, height: 800 });
   await asksAgain(browser, report);
   await asksEverywhere(browser, report);
+  await asksInvited(browser, report);
+  await asksInVain(browser, report);
   await failures(browser, report);
   await cutMidway(browser, report);
   await lostPicture(browser, report);
