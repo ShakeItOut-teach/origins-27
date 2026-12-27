@@ -7,6 +7,7 @@ import { decidedBefore, nameNowLine, reportsLine } from "../game/names-text";
 import type { NameOutcome } from "../game/reportedNames";
 import { fillText } from "../game/text";
 import type { Lang } from "../game/text";
+import "../theme/buttons.css";
 import "./NamesPanel.css";
 
 interface Props {
@@ -60,7 +61,7 @@ export function NameChoice({ name, lang, isBusy, onKeep, onWithdraw }: ChoicePro
         {fillText(guardScreenText(lang, "names.withdraw.ask"), { name })}
       </p>
       <div className="names-actions">
-        {button("names.withdraw.confirm", "names-confirm", onWithdraw)}
+        {button("names.withdraw.confirm", "names-confirm", onWithdraw, " button-danger")}
         {button("names.withdraw.back", "names-back", ask(false), " button-quiet")}
       </div>
     </>

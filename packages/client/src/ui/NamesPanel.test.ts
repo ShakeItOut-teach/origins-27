@@ -100,6 +100,27 @@ describe("l'écran des noms signalés, pour un gardien", () => {
     expect(calls).toEqual(["keep", "withdraw"]);
   });
 
+  it("la confirmation du retrait est un bouton danger (G-10)", () => {
+    const live = mountLive(NameChoice, {
+      ...{ name: "Vilain", lang: "fr" as const, isBusy: false },
+      ...{ onKeep: () => undefined, onWithdraw: () => undefined },
+    });
+    const kinds = () =>
+      [
+        ...renderToStaticMarkup(live.tree() as ReactElement).matchAll(
+          /<button[^>]*class="([^"]*)"/g,
+        ),
+      ].map(([, kind]) => kind);
+    const opener = walk(live.tree()).find(
+      ({ props }) => (props as { "data-testid"?: string })["data-testid"] === "names-withdraw",
+    ) as ReactElement<{ onClick: () => void }> | undefined;
+    opener?.props.onClick();
+    expect(kinds()).toEqual([
+      "button button-small button-danger",
+      "button button-small button-quiet",
+    ]);
+  });
+
   it("chaque bouton dit au serveur le signalement visé", async () => {
     const t = desk("done");
     t.choice().onKeep();
