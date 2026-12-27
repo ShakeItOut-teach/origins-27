@@ -9,3 +9,13 @@
   font-weight: 500;
   font-size: var(--font-size-2);
 }
+
+.settings-entry-state {
+  flex: none;
+  color: var(--ink-soft);
+  font-weight: 500;
+}
+
+[aria-pressed="true"] > .settings-entry-state {
+  color: var(--text);
+}

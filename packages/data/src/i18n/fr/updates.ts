@@ -1,5 +1,7 @@
 /** Textes français : les notes de mise à jour (ADR 0100, point 8). */
 export const frUpdates = {
+  "update.questTrip":
+    "Une quête finie vous mène à son coffre, dès que vous ne faites rien d’autre. Pour couper cela\u00A0: «\u00A0Ma partie\u00A0», onglet Réglages.",
   "update.specimens":
     "Les cellules du jeu s’appellent maintenant «\u00A0Spécimen\u00A0», suivi d’un numéro. Derrière tout autre nom, il y a une vraie personne\u00A0: l’étiquette «\u00A0humain\u00A0» n’est plus utile, elle disparaît.",
   "update.quickFinish":

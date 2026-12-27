@@ -44,7 +44,11 @@ export function PoliticsPanel({ state, lang, onOrder }: Props) {
   const enemies = enemiesOf(state, mine);
 
   return (
-    <section className="politics" data-testid="politics">
+    <section
+      className="politics"
+      data-testid="politics"
+      data-draft={confirming === null ? undefined : ""}
+    >
       <h3 className="sheet-title">{t("leader.title")}</h3>
       <RelationLegend lang={lang} />
       {opensIn > 0 ? (

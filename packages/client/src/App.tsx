@@ -55,6 +55,7 @@ import type { BattleReport } from "./game/reportText";
 import { CellStage } from "./ui/CellStage";
 import { CellSlots } from "./ui/CellSlots";
 import { Arrival, HelpSheet, LexiconSheet, MapView } from "./ui/OnDemandViews";
+import { QuestTrip } from "./ui/QuestTrip";
 import { QueuedWindows } from "./ui/QueuedWindows";
 import { useArrival } from "./game/useArrival";
 import { CellLive } from "./ui/CellLive";
@@ -397,6 +398,10 @@ export function App({
           chestOpen={chest.covers}
         />
         <TutorialLayer t={t} lang={lang} view={tutorial} />
+        <QuestTrip
+          {...{ store, state, lang, here, news, arrival, tutorial, announcing }}
+          onGo={go}
+        />
         <Counters
           {...{ state, lang, t }}
           ids={counters}
