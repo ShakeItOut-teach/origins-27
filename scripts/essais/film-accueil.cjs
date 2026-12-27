@@ -55,6 +55,9 @@ const seen = `(() => {
     goLight: light(document.querySelector(".film-go")),
     playLight: light(document.querySelector('[data-testid="arrival-play"]')),
     stake: at(".film-stake"),
+    said: document.querySelector('.film [role="status"]:not(.invited-by)')?.textContent ?? "",
+    shownStake: document.querySelector(".film-stake")?.textContent ?? "",
+    shownStep: document.querySelector(".film-step.is-lit .film-step-text")?.textContent ?? "",
     sound: at(".film-sound"),
     play: at('[data-testid="arrival-play"]'),
     banner: at(".invited-by p"),
@@ -388,6 +391,9 @@ async function asksEverywhere(browser, report) {
     if (after === null) problems.push("le toucher ne lance pas le film");
     else {
       if (after.play !== null || after.still) problems.push("la page reste sans film");
+      await sleep(300);
+      if ((await page.evaluate(seen)).said !== "")
+        problems.push("le film avance, l'attente reste écrite");
       problems.push(...layoutProblems(after, size.width, size.height));
       problems.push(...whiteProblems(after, { go: false }));
       if (after.focus !== "arrival-descend") problems.push("touché, le focus est perdu");
@@ -475,23 +481,45 @@ async function asksAgain(browser, report) {
   await page.close();
 }
 
+const NEWS = {
+  fr: ["Le film arrive…", "Le film n’est pas venu. Vous pouvez réessayer, ou continuer."],
+  en: ["The film is coming…", "The film didn’t come. You can try again, or carry on."],
+};
+
 async function asksInVain(browser, report) {
-  for (const size of [PHONE, { width: 1280, height: 800 }]) {
-    const { page } = await askingPage(browser, { ...size, network: holdFilm });
+  const sizes = [PHONE, { width: 1280, height: 800 }, { width: 320, height: 455 }].concat(
+    LOW_SIZES.map(([width, height]) => ({ width, height })),
+  );
+  for (const size of sizes.flatMap((one) => ["fr", "en"].map((lang) => ({ ...one, lang })))) {
+    const { page, shown } = await askingPage(browser, { ...size, network: holdFilm });
+    const [coming, missed] = NEWS[size.lang];
     const problems = [];
+    if (shown?.said !== "") problems.push("avant le toucher, une nouvelle est dite");
     await page.tap(PLAY);
     await sleep(600);
     const waits = await page.evaluate(seen);
     if (waits.play !== null || waits.still) problems.push("touché, le film n'est pas attendu");
+    if (waits.said !== coming || waits.shownStep !== coming)
+      problems.push("rien ne dit que le film arrive");
     problems.push(...layoutProblems(waits, size.width, size.height));
-    await shoot(page, OUT, size, "lecture-attente-fr");
+    await shoot(page, OUT, size, `lecture-attente-${size.lang}`);
     const failed = await until(page, (now) => now.play !== null, 11_000);
     if (failed === null) problems.push("le film ne vient pas : le bouton ne revient pas");
-    else problems.push(...layoutProblems(failed, size.width, size.height));
+    else {
+      problems.push(...layoutProblems(failed, size.width, size.height));
+      if (failed.said !== missed || failed.shownStake !== missed)
+        problems.push("rien ne dit que le film n'est pas venu");
+      if (String(failed.list) !== String(shown?.list))
+        problems.push("à l'échec, les étapes ont bougé");
+    }
     await sleep(400);
-    await shoot(page, OUT, size, "lecture-echec-fr");
+    await shoot(page, OUT, size, `lecture-echec-${size.lang}`);
+    await page.tap(PLAY);
+    await sleep(300);
+    if ((await page.evaluate(seen)).said !== coming)
+      problems.push("touché de nouveau, l'échec reste écrit");
     report(
-      `${size.width}x${size.height} économie d'énergie, le film touché ne vient pas`,
+      `${size.width}x${size.height}-${size.lang} économie d'énergie, le film touché ne vient pas`,
       problems,
     );
     await page.close();

@@ -104,6 +104,11 @@ export function filmPlay(lang: Lang): string {
   return TEXTS[lang]["film.play"];
 }
 
+export function filmNews(lang: Lang, news: { waits: boolean; failed: boolean }): string {
+  if (news.waits) return TEXTS[lang]["film.comes"];
+  return news.failed ? TEXTS[lang]["film.missed"] : "";
+}
+
 export function filmPromises(lang: Lang): string[] {
   return FILM_TITLES.filter(({ key }) => key !== "film.goal").map(({ key }) =>
     onOneLine(TEXTS[lang][key]),

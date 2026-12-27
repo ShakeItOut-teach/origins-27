@@ -4,8 +4,8 @@ Date : 2026-12-27 · État : acceptée pour les couleurs et la taille des deux b
 « Choix de Claude » restent à confirmer. Branche `film-lecture-visible`, partie de `prochaine-version`.
 Change en partie l'ADR 0184 (point 1 : « C'est parti » est sombre tant que le film n'a pas été vu) et l'ADR 0221 (la forme et la place du
 bouton « lecture », et qui a le focus pendant l'attente). Change la charte : `docs/identite/charte.md` (G-10, et le focus au § 6),
-`docs/identite/charte-ecrans.md` (les tailles) et `docs/identite/charte-mouvement-son.md` (l'arrivée). Rien sur le serveur, aucun texte
-nouveau, aucune dépendance.
+`docs/identite/charte-ecrans.md` (les tailles) et `docs/identite/charte-mouvement-son.md` (l'arrivée). Rien sur le serveur, deux
+textes nouveaux, aucune dépendance.
 
 ## Contexte
 
@@ -58,6 +58,11 @@ perdait sur l'image : tout invitait à passer le film.
   l'efface (`game/keyboardInUse.ts`). À l'ordinateur (aucun pointeur grossier), il est là dès l'arrivée : Entrée ne lance jamais un bouton
   que rien ne montrait choisi. Il reste un cas : au téléphone ou sur une tablette avec un clavier, le contour ne paraît qu'après une
   première touche. Le focus lui-même ne change pas.
+- **« Lecture » touché, l'écran dit ce qui se passe** (F-05, G-12). Tant que le film n'a pas avancé : « Le film arrive… » (« The film is
+  coming… »), à la place où paraîtra la première étape. S'il ne vient pas en huit secondes, ou si le toucher est refusé, le bouton revient et
+  l'accroche laisse sa place à : « Le film n'est pas venu. Vous pouvez réessayer, ou continuer. » (« The film didn't come. You can try again,
+  or carry on. »). Elle est juste au-dessus de « C'est parti », à toutes les tailles, et rien d'autre ne bouge. Elle s'efface au toucher
+  suivant. Les deux se disent aussi à voix haute. Le film qui part seul n'annonce rien, et rien n'arrête le film.
 - **Le film déjà vu, puis refusé au retour sur la page** : « C'est parti » est blanc et garde le focus ; le bouton « lecture » reste aussi grand,
   mais sur son panneau sombre. Il n'y a jamais deux boutons blancs.
 
@@ -76,13 +81,13 @@ les jours d'avant et d'après la mise en ligne. Les gestes `arriveApex…` disen
 
 ## Contrôles
 
-- `game/filmPlayer.test.ts` : le film vu au moment où c'est compté, puis pour de bon, boucle et refus au retour compris.
+- `game/filmPlayer.test.ts` : l'attente jusqu'à la première image, l'échec, et l'arrêt par le téléphone, qui n'en est pas un ; le film vu au moment où c'est compté, puis pour de bon, boucle et refus au retour compris.
 - `game/keyboardInUse.test.ts` : une touche dit le clavier, le doigt ou la souris dit le contraire ; avant tout geste, l'ordinateur le
   suppose, le téléphone non.
 - `theme/charte.test.ts` : les deux tailles du bouton « lecture ».
 - `ui/Arrival.test.ts` : la place du bouton, celle du bandeau, le voile des étapes, les couches et le passage au blanc.
 - `ui/ArrivalFilm.test.ts` : sombre pendant l'attente et la lecture, blanc à la fin et après la boucle, blanc sans film, toujours touchable,
-  en français et en anglais ; le focus dans chaque cas, et son contour après une touche, pour les deux boutons.
+  l'attente et l'échec dits et montrés, en français et en anglais ; le focus dans chaque cas, et son contour après une touche, pour les deux boutons.
 - `node scripts/essais/film-accueil.cjs` : dans un vrai navigateur, la couleur des deux boutons, leur place et leur taille, de 320 × 455 à
   1280 × 800 et dans trois fenêtres basses (412 × 400, 360 × 410, 375 × 553), invité ou non ; le contraste des étapes, mesuré sur l'image ; le
   bandeau qui ne touche rien et ne bouge pas ; aucun contour avant la première touche du clavier au téléphone, un contour dès l'arrivée à

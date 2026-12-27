@@ -36,6 +36,7 @@ refus pour un échec : il rendait la vidéo et montrait la page sans film, sans 
 3. **Pendant l'attente, rien ne bouge** : ni nouvel essai chaque seconde, ni abandon au bout de huit secondes, ni boucle d'images. Quitter la
    page et y revenir n'essaie rien non plus. Au toucher, les huit secondes repartent de zéro. Un film lancé par un toucher et qui
    n'avance pas pendant huit secondes, au départ comme en route, s'arrête, son coupé, et le bouton revient : le joueur peut réessayer.
+   L'écran dit que le film arrive, puis qu'il n'est pas venu (ADR 0231).
 4. **Le toucher refusé lui aussi : le bouton revient.** Un essai par toucher, jamais plus. WebKit 216887 rapporte des iPhone où même un toucher
    ne suffit pas ; « C'est parti » marche toujours.
 5. **Le film déjà lancé, puis arrêté par le téléphone** (page quittée puis retrouvée, pause imposée, son mis ou coupé) : il essaie de reprendre
@@ -57,7 +58,7 @@ refus pour un échec : il rendait la vidéo et montrait la page sans film, sans 
   étapes ; sur deux colonnes, au milieu de l'image ; dans une fenêtre basse et étroite, à droite des étapes (ADR 0231). Invité par un ami
   (ADR 0216), au téléphone, il est sous le bandeau qui dit qui invite : « C'est parti » reste à l'écran, et le bandeau ne le déplace pas en
   arrivant. Il ne prend pas la place du bouton du son : un double toucher mettrait le son.
-- **Son nom dit à voix haute** : « Lancer le film », « Play the film ». Rien d'écrit à côté.
+- **Son nom dit à voix haute** : « Lancer le film », « Play the film ». Rien d'écrit à côté tant qu'il n'a pas été touché.
 - « C'est parti » a le focus au départ, et le reprend quand le bouton « lecture » s'en va ; pendant l'attente, le bouton « lecture » l'a, et
   c'est lui qui est blanc (ADR 0231).
 - La musique du jeu se tait aussi pendant cette attente : elle ne part pas une seconde avant le film.

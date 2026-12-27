@@ -6,6 +6,7 @@ import {
   FILM_HEIGHT,
   FILM_WIDTH,
   filmFit,
+  filmNews,
   filmPlay,
   filmStepAt,
   filmTitleAt,
@@ -92,15 +93,10 @@ export function ArrivalFilm({ lang, titleId, top, onDescend }: Props) {
       <div className="film-words">
         <FilmPitch lang={lang} titleId={titleId} still={still} />
         {!still && <FilmStep lang={lang} shown={shown} />}
-        <p className="film-stake" data-testid="arrival-pitch">
-          {emphasisParts(
-            fillText(translate(lang, "arrival.pitchStrongest"), {
-              n: formatCount(BALANCE.world.organisms, lang),
-            }),
-          ).map((part, index) =>
-            part.strong ? <strong key={index}>{part.text}</strong> : part.text,
-          )}
+        <p className="voice-only" role="status">
+          {filmNews(lang, shown)}
         </p>
+        <FilmStake lang={lang} failed={shown.failed} />
         <button
           ref={go}
           type="button"
@@ -196,16 +192,32 @@ function FilmScreen(props: {
   );
 }
 
+function FilmStake({ lang, failed }: { readonly lang: Lang; readonly failed: boolean }) {
+  const stake = fillText(translate(lang, "arrival.pitchStrongest"), {
+    n: formatCount(BALANCE.world.organisms, lang),
+  });
+  return (
+    <p className="film-stake" aria-hidden={failed || undefined} data-testid="arrival-pitch">
+      {failed
+        ? filmNews(lang, { waits: false, failed })
+        : emphasisParts(stake).map((part, index) =>
+            part.strong ? <strong key={index}>{part.text}</strong> : part.text,
+          )}
+    </p>
+  );
+}
+
 function FilmStep({ lang, shown }: { readonly lang: Lang; readonly shown: FilmShown }) {
   const step = useMemo(() => filmStepAt(lang, shown.moment), [lang, shown.moment]);
+  const isLit = shown.waits || (shown.lit && step !== null);
   return (
     <p
-      className={shown.lit && step !== null ? "film-step is-lit" : "film-step"}
+      className={isLit ? "film-step is-lit" : "film-step"}
       aria-hidden="true"
       data-testid="film-step"
     >
       <span className="film-rank">{step?.rank}</span>
-      <span className="film-step-text">{step?.text}</span>
+      <span className="film-step-text">{shown.waits ? filmNews(lang, shown) : step?.text}</span>
     </p>
   );
 }

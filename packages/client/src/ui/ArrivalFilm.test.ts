@@ -220,6 +220,59 @@ describe("le film refusé par un iPhone en économie d'énergie", () => {
   });
 });
 
+describe("« lecture » touché : l'attente et l'échec se voient (F-05, G-12)", () => {
+  const TEXTS = [
+    [
+      "fr",
+      "Le film arrive…",
+      "Le film n’est pas venu. Vous pouvez réessayer, ou continuer.",
+      "500 joueurs",
+    ],
+    [
+      "en",
+      "The film is coming…",
+      "The film didn’t come. You can try again, or carry on.",
+      "500 players",
+    ],
+  ] as const;
+  const said = (html: string): string | undefined =>
+    /<p[^>]*role="status"[^>]*>(.*?)<\/p>/u.exec(html)?.[1];
+  const seen = (html: string, testId: string): string =>
+    new RegExp(`<p[^>]*data-testid="${testId}"[^>]*>(.*?)</p>`, "su")
+      .exec(html)?.[1]
+      ?.replace(/<[^>]*>/gu, "") ?? "";
+
+  it.each(TEXTS)(
+    "touché, l'écran dit que le film arrive, puis qu'il n'est pas venu (%s)",
+    async (lang, coming, missed, stake) => {
+      const { html, page, touchPlay, filmAt } = await asking(lang);
+      expect(said(html())).toBe("");
+      expect(seen(html(), "arrival-pitch")).toContain(stake);
+
+      touchPlay();
+      await answersIn();
+      expect([said(html()), seen(html(), "film-step")]).toEqual([coming, coming]);
+      for (let second = 0; second < 9; second += 1) held.second();
+      page.tree();
+      expect(html()).toContain('data-testid="arrival-play"');
+      expect([said(html()), seen(html(), "arrival-pitch")]).toEqual([missed, missed]);
+
+      touchPlay();
+      await answersIn();
+      expect(said(html())).toBe(coming);
+      filmAt(0.1);
+      expect([said(html()), seen(html(), "film-step")]).toEqual(["", ""]);
+      expect(seen(html(), "arrival-pitch")).toContain(stake);
+    },
+  );
+
+  it("le film qui part seul n'annonce rien", () => {
+    const { html } = openPage();
+    held.calm();
+    expect([said(html()), seen(html(), "film-step")]).toEqual(["", ""]);
+  });
+});
+
 describe("« C'est parti », sombre tant que le film n'a pas été vu jusqu'au bout", () => {
   type Stage = ReturnType<typeof openPage>;
   const goOf = ({ page }: Stage): Record<string, unknown> =>
