@@ -115,6 +115,10 @@ describe("ce qui est déjà ouvert à l'écran", () => {
     expect([told(), attacker()]).toEqual(["Vilain", "Vilain"]);
     hideName(VILAIN);
     expect([told(), attacker()]).toEqual([SPECIES, SPECIES]);
+    const shown = () => propsOf(chat.tree(), ChatLineItem)?.line;
+    const before = shown();
+    chat.set({ lang: "fr", community, now: START + 250 });
+    expect(shown()).toBe(before);
     chat.unmount();
     feeds.unmount();
   });

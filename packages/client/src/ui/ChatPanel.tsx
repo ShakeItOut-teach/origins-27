@@ -31,7 +31,8 @@ export function ChatPanel({ lang, community, now, titled = false }: Props) {
   const t = (key: TextKey): string => translate(lang, key);
   const [read, setLines] = useState<readonly ChatLine[] | null>(null);
   const [masked, setHidden] = useState<readonly HiddenLine[]>([]);
-  const { lines, hidden } = useUnnamed({ lines: read, hidden: masked });
+  const lines = useUnnamed(read);
+  const hidden = useUnnamed(masked);
   const [status, setStatus] = useState<ChatResult["status"] | "loading">("loading");
   const [draft, setDraft] = useState("");
   const [sending, setSending] = useState(false);

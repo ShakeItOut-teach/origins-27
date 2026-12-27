@@ -10,12 +10,14 @@ const listeners = new Set<() => void>();
 const told = new Map<string, string>();
 let known: ReadonlyMap<string, string> = new Map();
 let hidden: ReadonlyMap<string, string> = new Map();
+let veils = new WeakMap<object, unknown>();
 let game: number | null = null;
 
 const plain = (word: string): string => word.replace(/[$()*+.?[\\\]^{|}]/g, "\\$&");
 
 function show(): void {
   hidden = new Map([...known, ...told]);
+  veils = new WeakMap();
   for (const listener of listeners) listener();
 }
 
@@ -47,7 +49,9 @@ function veiled(value: unknown, key: string): unknown {
 }
 
 export function unnamed<T>(value: T): T {
-  return hidden.size === 0 ? value : (veiled(value, "") as T);
+  if (hidden.size === 0 || typeof value !== "object" || value === null) return value;
+  if (!veils.has(value)) veils.set(value, veiled(value, ""));
+  return veils.get(value) as T;
 }
 
 export function hideName({ name, species }: HiddenName): void {

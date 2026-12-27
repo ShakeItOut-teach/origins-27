@@ -24,6 +24,15 @@ describe("un nom signalé ne se voit plus chez celui qui l'a signalé", () => {
     expect(seen.cards[1]).toBe(other);
   });
 
+  it("le même objet ne se revoile pas, sauf après un nouveau signalement", () => {
+    hideName(VILAIN);
+    const crowd = { cards: [card, { slot: 3, name: "Mirtal" }] };
+    const seen = unnamed(crowd);
+    expect(unnamed(crowd)).toBe(seen);
+    hideName({ name: "Mirtal", species: "Lycocaris pelagica" });
+    expect(unnamed(crowd).cards.map(({ name }) => name)).toEqual([SPECIES, "Lycocaris pelagica"]);
+  });
+
   it("dans les fils, les renforts et la discussion aussi, citations comprises", async () => {
     hideName(VILAIN);
     const feeds = {
