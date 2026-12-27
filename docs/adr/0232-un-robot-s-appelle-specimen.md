@@ -32,8 +32,9 @@ Toutes sont des **choix de Claude, à confirmer**.
    l'empreinte de tous les organismes et voisins de trois océans, sans leur nom, à celle relevée sur cdb2d5ee.
 6. **La phrase de la fiche** est en tête, sous le portrait ou sous le titre, depuis le classement comme depuis la carte. Dans une fiche d'envoi, elle est seule sur sa ligne, avant la garde, le trajet et « Allié ». Elle dit « joueur », mot que G-34 écarte pour nommer un rival : elle ne
    nomme personne, elle dit ce qu'un robot n'est pas, et ce sont les mots annoncés au propriétaire.
-7. **Le nom refusé** : tout nom qui contient « spécimen » écrit autrement (chiffres à la place des lettres, lettres doublées, espaces, `rn` pour `m`, « spesimen », « specymen »), et tout nom qui le contient
-   d'un seul morceau avec **une seule faute** : une lettre changée, oubliée, ajoutée ou deux lettres échangées (« Spécemen 214 », « Specmen »). Refuser plus large touchait des noms honnêtes : « Specky Miner » était refusé, il passe.
+7. **Le nom refusé** : tout nom dont **un mot** contient « spécimen », écrit autrement (chiffres à la place des lettres, lettres doublées, `rn` pour `m`, « spesimen », « specymen ») ou avec **une seule faute** :
+   une lettre changée, oubliée, ajoutée ou deux lettres échangées (« Spécemen 214 », « Specmen »). Coupé par une espace, un tiret, une apostrophe ou une majuscule, « spécimen » n'est refusé que si des morceaux
+   qui se suivent, recollés, le donnent exactement, au pluriel ou écrit autrement compris, sans rien de collé autour que le numéro de la fin (« Spe-ci-men 9 »). Refuser plus large touchait des noms honnêtes : « Specky Miner » était refusé, il passe.
    La réponse est celle des noms du jeu, « Ce nom est celui d'un organisme du jeu », que tout site connaît déjà (C-16). Les anciens noms de trois syllabes ne sont plus réservés : « Line », « Kane » et « Ornella »
    redeviennent libres.
 8. **Quatre cercles de cellules filles au lieu de trois** autour d'une cible. « Spécimen 214 » est plus large que « Rax » : sur un téléphone, 6,5 % des cellules d'une grande troupe passaient sous une étiquette,
@@ -75,7 +76,8 @@ Toutes sont des **choix de Claude, à confirmer**.
 - **Poids** : le premier chargement passe de 364,1 à 364,7 Ko de code (plafond 375) ; les styles restent à 19,6 Ko (plafond 20). Le contrôle des noms ressemblants ne part pas au téléphone : le serveur seul s'en sert.
 - **Mesure** (C-17) : l'ouverture d'une fiche et le refus d'un nom du jeu se comptaient déjà.
 - **Ce qui n'est pas vu comme une imitation** : « Robot 12 », « Bot 214 », « Spec 12 », un mot étranger qui veut dire la même chose ; deux fautes à la fois (« Specinem », « Spaciman », « Spécim 214 ») ; une faute dans un
-  nom coupé par une espace ou une majuscule (« Spé cinen 214 »). Le signalement prend le relais.
-- **Refusé avant la revue, accepté maintenant** : « Specky Miner » et les autres noms honnêtes ; et quatre découpages rares, « Spe cimin 21 », « Monspe cimen », « Spéc imen2 14 », « Spe 1 cimen ».
-- **Encore refusé, bien qu'honnête** : un nom dont deux mots collés donnent « spécimen » (« Les Pécimen », « Speci Men », « Aspekimen »), et « Specimania », « Secimen ». Sur 348 353 mots de dictionnaire, seuls « spécimen » et
+  nom coupé (« Spé cinen 214 »), ou une lettre ou un chiffre en trop autour de ses morceaux (« Spé cimena 214 », « Monspe cimen », « 214Spé cimen », « Spe 1 cimen »). Le signalement prend le relais.
+- **Refusé avant la revue, accepté maintenant** : « Specky Miner » et presque tous les noms honnêtes de ce genre ; et, en échange, la plupart des noms coupés qui ont une faute ou un signe collé : « Spe cimin 21 », « Monspe cimen », « Spéc imen2 14 »,
+  « Spé cimena 214 ».
+- **Refusé, bien qu'honnête** : des mots qui, recollés, donnent « spécimen » (« Speci Men ») ; un mot qui le contient, écrit autrement (« Aspekimen ») ou à une faute près (« Les Pécimen », « Specimania », « Secimen »). Sur 348 353 mots de dictionnaire, seuls « spécimen » et
   « specimen », et leurs pluriels, sont refusés.
