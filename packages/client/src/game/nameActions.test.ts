@@ -23,7 +23,10 @@ function game(body: object) {
     },
   );
   const reply = { status: "done", name: null, nextAt: null, ...body };
-  const book = createNameBook(() => Promise.resolve(Response.json(reply)), actions);
+  const book = createNameBook(() => Promise.resolve(Response.json(reply)), {
+    ...actions,
+    getState: () => state,
+  });
   return { book, own, shown: () => shownName(state) };
 }
 

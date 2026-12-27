@@ -22,6 +22,7 @@ const writes = (typed, more = {}) => ({ press: ["name-edit"], typed, ...more });
 const sends = (word, more = {}) =>
   writes("Mirtal", { word, sends: true, keeps: "Mirtal", ...more });
 const CHOSEN = '[data-testid^="portrait-choice-"][aria-pressed="true"]';
+const OTHER_PARTY = "une-autre-partie";
 const HELD = { wears: "Mirtal", name: "Mirtal", nextIn: 2.5 * DAY };
 
 const SCENES = {
@@ -94,6 +95,18 @@ const SCENES = {
   "annuler-rend-le-focus": writes("Mirtal", {
     ...{ after: ["name-cancel"], has: ["name-edit"], focus: "name-edit" },
   }),
+  "autre-partie-champ-ouvert": writes("Mirtal", {
+    ...{ after: [OTHER_PARTY], misses: ["name-form"], has: ["account", "name-edit"] },
+    ...{ focus: "name-head", silent: true },
+  }),
+  "autre-partie-pendant-l-envoi": writes("Mirtal", {
+    ...{ word: "taken", slow: 3000, sends: true, after: [OTHER_PARTY], rest: 2500 },
+    ...{ misses: ["name-form"], has: ["name-edit"], hides: /déjà pris|Un instant/ },
+  }),
+  "autre-partie-la-semaine": {
+    ...{ ...HELD, wears: undefined, press: [OTHER_PARTY] },
+    ...{ has: ["name-edit"], hides: /Prochain changement/ },
+  },
   "fiche-d-un-autre": {
     ...{ open: ["tab-season"], row: 0, others: "Mirtal", says: /Lycocaris pelagica/ },
   },
@@ -159,6 +172,13 @@ async function touchThrough(page, selector) {
   await sleep(700);
 }
 
+async function press(page, id) {
+  if (id !== OTHER_PARTY) return touch(page, id.startsWith("[") ? id : byId(id));
+  await page.evaluate(`Object.assign(__nom, { seed: 987654, name: null, nextIn: null });
+    document.dispatchEvent(new Event("visibilitychange"))`);
+  return sleep(1500);
+}
+
 async function write(page, scene, size) {
   if (size.keys > 0) await keyboard(page, size.keys);
   const before = await page.evaluate(state);
@@ -177,7 +197,7 @@ async function write(page, scene, size) {
         windowsVirtualKeyCode: 27,
       });
   if (scene.back === true) await page.evaluate("history.back()");
-  for (const id of scene.after ?? []) await touch(page, byId(id));
+  for (const id of scene.after ?? []) await press(page, id);
   if (scene.reload === true) return reload(page);
   await sleep(500 + (scene.rest ?? 0));
   const after = await page.evaluate(state);
@@ -208,7 +228,7 @@ async function play(page, scene, visit, size) {
   await sleep(2500);
   for (const id of scene.open ?? OPEN) await touch(page, byId(id));
   if (scene.row !== undefined) await touch(page, byId("ranking-open"), scene.row);
-  for (const id of scene.press ?? []) await touch(page, id.startsWith("[") ? id : byId(id));
+  for (const id of scene.press ?? []) await press(page, id);
   if (scene.presses !== undefined) await touchThrough(page, scene.presses);
   if (scene.labels === true)
     await page.evaluate(
@@ -224,6 +244,9 @@ async function check(page, scene) {
   const has = (id) => page.evaluate(`document.querySelector('${byId(id)}') !== null`);
   if (LANG === "fr" && scene.says !== undefined && !scene.says.test(text))
     found.push(`absent : ${scene.says}`);
+  if (scene.hides?.test(text)) found.push(`encore là : ${scene.hides}`);
+  if (scene.silent === true && (await page.evaluate('__noms.some((one) => "choisir" in one)')))
+    found.push("un nom est parti");
   for (const id of scene.has ?? []) if (!(await has(id))) found.push(`${id} manque`);
   for (const id of scene.misses ?? []) if (await has(id)) found.push(`${id} est là`);
   if (scene.keeps !== undefined && now.typed !== scene.keeps)

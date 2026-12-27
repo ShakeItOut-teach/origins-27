@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { createNameBook } from "../game/naming";
 import type { NameView } from "../game/naming";
+import { allied } from "../game/neighbours.fixture";
 import type { Lang } from "../game/text";
 import type { Naming } from "../game/useNaming";
 import { NameNote } from "./NameNote";
@@ -32,6 +33,7 @@ describe("un nom retiré par un gardien", () => {
     ];
     const book = createNameBook(() => Promise.resolve(Response.json(reads.shift())), {
       renamed: () => undefined,
+      getState: allied,
     });
     await book.look();
     expect(note(book.read())).toContain("Votre nom a été retiré");

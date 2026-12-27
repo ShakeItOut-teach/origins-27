@@ -44,9 +44,12 @@ Toutes sont des **choix de Claude, à confirmer**, sauf ce que le dessin montrai
 9. **Changé, le nom se voit aussitôt partout**, sans recharger : il est posé sur la vitrine du joueur dans l'état du jeu. Une autre instance du serveur peut rendre l'ancien pendant une
    minute (ADR 0228) : l'écran garde le sien **90 secondes après le choix**, dans cette partie seulement, puis le serveur reprend la main. Un nom
    choisi avant et relu n'est donc jamais gardé contre un nom plus juste.
+   **Ce que l'écran sait du nom appartient à une partie** : quand la partie change sans recharger (un lien d'e-mail ouvert dans un autre onglet), le délai, l'envoi, son refus et le champ ouvert
+   de l'ancienne s'effacent, une réponse qui lui revient en retard est ignorée, et le nom de la nouvelle se relit.
 10. **Échap et la touche retour du téléphone annulent l'écriture, sans fermer « Ma partie »**, où que soit le focus dans la fiche. Le focus revient au crayon, ou au nom s'il n'y est plus. Pendant l'envoi, Échap ne fait rien et
     « Annuler » est éteint ; la touche retour, elle, sort toujours. **Ni elle, ni fermer « Ma partie » n'annulent un envoi** : au Profil, l'attente puis le refus (avec le nom envoyé) se disent en
-    bas, sans crayon avant la réponse, donc sans second envoi. Le refus reste dit jusqu'au prochain geste. Une page rechargée pendant l'écriture ne garde pas un retour de trop.
+    bas, sans crayon avant la réponse, donc sans second envoi. Le refus reste dit jusqu'au prochain geste, même après une
+    ouverture de coffres. Une page rechargée pendant l'écriture ne garde pas un retour de trop.
 11. **Sur la fiche d'un joueur ou d'un ami, l'espèce est en petit sous le nom choisi.** Elle vient de la vitrine (`species`). Un ami qui joue dans un autre océan n'a pas la sienne : le
     serveur ne l'envoie pas, et la fiche ne dit que son nom.
 12. **Plus d'italique pour un nom de joueur** : il y en avait au podium de fin de saison et face à face au tournoi. Le serveur n'y dit pas si le nom est choisi ; droit, il est juste dans les
@@ -80,7 +83,7 @@ avec le Profil, tenus par `packages/client/src/firstLoad.test.ts`.
 ## Vérification
 
 - `packages/client/src/game/naming.test.ts`, `ownName.test.ts`, `renamed.test.ts`, `backKey.test.ts` : lire, choisir, chaque refus, 429, réponse perdue, lecture en retard, envoi suivi, 30 secondes,
-  délai, nom gardé, page rechargée.
+  délai, nom gardé, page rechargée, partie changée.
 - `packages/client/src/ui/ProfileName.test.ts`, `NameForm.test.ts` : chaque état du Profil, la frappe, l'envoi, le retour et la fermeture pendant l'envoi, le focus, Échap, la touche retour.
 - `packages/client/src/theme/wideNames.test.ts` : les styles qui laissent un nom passer à la ligne.
 - `node scripts/essais/nom-profil.cjs <adresse> [dossier] [état] [langue]` : chaque état dans un vrai navigateur, à 320, 375 et 1280 px, avec un faux serveur (`VITE_SERVER=on`).
@@ -88,6 +91,11 @@ avec le Profil, tenus par `packages/client/src/firstLoad.test.ts`.
 
 ## Ce qui reste
 
+- **Un envoi peut encore partir pour l'autre compte.** Entre le moment où la session de l'appareil change et celui où la partie du nouveau compte s'affiche, l'écran montre l'ancienne partie
+  mais parle déjà pour le nouveau compte : un nom choisi à ce moment-là renomme le nouveau, pour sept jours. Une simple lecture à ce moment-là montre de même le nom et le délai du nouveau compte
+  sur l'ancienne partie, sans rien écrire au serveur ; tout se relit quand la nouvelle s'affiche. Cela dure le temps d'une réponse du serveur ; avec deux fenêtres côte à côte, ou
+  en panne, jusqu'à la prochaine réponse. L'écran ne le voit pas ; seul le serveur le pourrait, et il n'est pas touché ici.
+- **La partie d'un visiteur qui suit vers un compte sans partie** garde sa graine : l'écran ne voit pas de changement, et ce qu'il disait du nom reste jusqu'à la prochaine lecture.
 - **Signaler un nom** : `nom-signale`.
 - **Revenir à son nom d'espèce** n'est toujours pas possible.
 - **Un vrai clavier de téléphone** n'a pas été essayé : le clavier de l'essai est simulé.
