@@ -17,7 +17,7 @@ import {
   sortieTarget,
 } from "@o27/core";
 import type { CellsMissing, OrderErrorCode, PlayerState, Report } from "@o27/core";
-import { foeTime } from "./reportText";
+import { foeTime, playerLeft } from "./reportText";
 import type { Order, TextKey } from "@o27/data";
 import { preyTarget } from "./partyMemory";
 import { keptPer } from "./recheck";
@@ -85,9 +85,13 @@ export function foeOf(report: Report): string | null {
   return withRival && report.who !== "" ? report.who : null;
 }
 
-export function foeReports(reports: readonly Report[], foe: Report, since: number): Report[] {
+export function foeReports(state: PlayerState, foe: Report): Report[] {
+  const since = occupantSince(state, foe.who);
   const met = (report: Report): boolean => heldAt(since, foeTime(report));
-  return reports.filter((report) => foeOf(report) === foe.who && met(report) === met(foe));
+  const left = (report: Report): boolean => playerLeft(state, report);
+  return state.reports.filter(
+    (report) => foeOf(report) === foe.who && met(report) === met(foe) && left(report) === left(foe),
+  );
 }
 
 /**
@@ -133,7 +137,8 @@ export function againChoice(
 ): AgainChoice | null {
   const order = canOrder ? againOrder(report) : null;
   if (order === null) return null;
-  if (report.kind === "raid" && !heldAt(occupantSince(state, report.who), foeTime(report))) {
+  const held = heldAt(occupantSince(state, report.who), foeTime(report));
+  if (report.kind === "raid" && (!held || playerLeft(state, report))) {
     return { order: null, refusal: "unknownRival" };
   }
   const result = applyOrder(state, order, state.now);

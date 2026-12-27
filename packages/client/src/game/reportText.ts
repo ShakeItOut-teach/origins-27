@@ -33,11 +33,15 @@ export function raidTime(raid: Raid): number {
   return raid.versus === undefined ? 0 : Number.POSITIVE_INFINITY;
 }
 
-function foeNamed(lang: Lang, state: PlayerState, report: Report, place: NamePlace): string {
+export function playerLeft(state: PlayerState, report: Report): boolean {
   const { battle, who } = report;
-  const fought = battle !== undefined && !isFoeSimulated(battle);
-  const hasLeft = fought && isSpecimen(rivalName(state, who, foeTime(report)));
-  return rivalOrUnknown(lang, state, hasLeft ? "" : who, place, foeTime(report));
+  const metPlayer = battle !== undefined && !isFoeSimulated(battle);
+  return metPlayer && isSpecimen(rivalName(state, who, foeTime(report)));
+}
+
+function foeNamed(lang: Lang, state: PlayerState, report: Report, place: NamePlace): string {
+  const id = playerLeft(state, report) ? "" : report.who;
+  return rivalOrUnknown(lang, state, id, place, foeTime(report));
 }
 
 function withRival(lang: Lang, state: PlayerState, report: Report, text: string): string {
