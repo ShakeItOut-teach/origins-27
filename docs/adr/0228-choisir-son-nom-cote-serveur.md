@@ -34,9 +34,9 @@ Tout le reste est un **choix de Claude, à confirmer**.
 2. **La forme de comparaison** ignore majuscules, accents, espaces, tirets, apostrophes, et rend les chiffres déguisés à leur lettre (0 o, 1 et l i, 3 e, 4 a, 5 s, 7 t) :
    « M1rtal » vaut « Mirtal ». Elle est unique dans tout le jeu, par un index de la base.
 3. **Réservés** : « origins », « gardien », « guardian », « admin », « support » et la famille de « modérateur », cherchés à l'intérieur de
-   chaque mot, lettres doublées comprises (« Suppport », « Superad-min ») ; d'un mot à l'autre, seulement s'ils touchent le début ou la fin d'un mot (« Ad Min », « Le Gar-dien »,
-   mais pas « Vlad Minuit »). « modo » et « staff » seulement comme mot, sans compter les chiffres et les x du bord ; une majuscule après une minuscule
-   commence un mot (« Modo27 », « LeModo »). « Badminton » et « Supporter » passent.
+   chaque mot, lettres doublées comprises (« Suppport », « Superadmin ») ; d'un mot à l'autre, seulement s'ils touchent le début ou la fin d'un mot (« Ad Min », « Le Gar-dien »,
+   « Superad-min », mais pas « Vlad Minuit »). « modo » et « staff » seulement comme mot, sans compter les chiffres et les x du bord ; une majuscule après une minuscule
+   commence un mot (« Modo27 », « LeModo »), sans cacher le mot entier (« MoDo », « StaFF Nova »). « Badminton » et « Supporter » passent.
 4. **Noms du jeu** : un organisme simulé (nom exact) et tout nom qui commence par un genre latin. Le mot de refus est `latin`, à part de `reserved` : dire
    « réservé à l'équipe » serait faux.
 5. **Insultes** : la liste de la discussion, élargie à quelques mots, comparée par la forme du point 2 : « Sa1ope » et « Cønnard » sont refusés. Les mots se cherchent
@@ -125,8 +125,8 @@ porté suffit).
   copies : `attaques`, `renforts`, `espionnages`, `messages_alliance`, `masques_discussion`.
 - **Revenir à son nom d'espèce** n'est pas possible une fois un nom choisi : la conception n'en parle pas.
 - **La règle des noms latins** refuse quelques vrais prénoms ou mots qui sont aussi des noms d'organismes simulés (« Line », « Ornella », « Kane »).
-- **Le filtre de l'équipe a des limites.** Acceptés : « lemodo », « modonova », « M o d o », « M0d027 », « supporteric », « Suport ». Refusés à tort : « VladMinuit », « Brad Min »,
-  « Ad Minuit », « Sup Porto ».
+- **Le filtre de l'équipe a des limites.** Acceptés : « lemodo », « modonova », « M o d o », « M0d027 », « supporteric », « Suport », « LeMoDo », « MoDoNova »,
+  « LeStaFF ». Refusés à tort : « VladMinuit », « Brad Min », « Ad Minuit », « Sup Porto », et « KoModo » ou « FalStaff » avec cette majuscule.
 - **Celui des insultes aussi.** Acceptés : « laconne », « Connerie », « En-culeur », et tout composé absent de la liste. Refusé à tort : « Gogoi ». Le signalement (`nom-signale`) prendra le relais.
 - **`rn` pour `m`, `vv` pour `w`** ne sont pas vus comme des imitations.
 - **Une minute au plus, un ancien nom ou celui d'un compte supprimé peut encore se lire** : dans la foule gardée par une autre instance du serveur, et dans le Hall of Fame gardé par

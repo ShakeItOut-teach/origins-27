@@ -90,11 +90,10 @@ function teamAcross(words: readonly string[]): boolean {
 
 function reserved(name: string): boolean {
   const words = nameWords(name);
+  const readings = [...name.split(WORD_GAPS), ...words];
   return (
-    [...name.split(WORD_GAPS), ...words].some((word) =>
-      TEAM_INSIDE.test(nameForm(word).replace(HARMLESS, " ")),
-    ) ||
-    words.some((word) => [word, bareWord(word)].some((one) => TEAM_WHOLE.test(nameForm(one)))) ||
+    readings.some((word) => TEAM_INSIDE.test(nameForm(word).replace(HARMLESS, " "))) ||
+    readings.some((word) => [word, bareWord(word)].some((one) => TEAM_WHOLE.test(nameForm(one)))) ||
     teamAcross(words)
   );
 }
