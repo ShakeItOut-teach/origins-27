@@ -130,7 +130,7 @@ describe("le lien d'un ami, ouvert par qui joue déjà (ADR 0226, 0227)", () => 
     t.then({ ...HOST, slot: 12 });
     t.press("friend-link-retry");
     t.press("friend-link-retry");
-    expect(t.html()).toContain("Un instant…");
+    expect(t.html()).toContain("Réessayer…</button>");
     expect(t.asked).toHaveLength(2);
     await answersIn();
     expect(propsOf(t.tree(), PlayerSheet)?.slot).toBe(12);

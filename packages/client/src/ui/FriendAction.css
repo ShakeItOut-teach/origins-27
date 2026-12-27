@@ -15,7 +15,7 @@
 }
 
 .friend-action > p:empty {
-  display: none;
+  position: absolute;
 }
 
 .friend-action > .friend-action-said {

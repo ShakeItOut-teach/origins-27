@@ -12,6 +12,7 @@ import { PAGE_FRESH_MS, sharedFriendsBook } from "../game/friendsBook";
 import { humanCard } from "../game/human.fixture";
 import { answersIn, mountLive } from "../game/liveHooks.fixture";
 import { allied } from "../game/neighbours.fixture";
+import { declared } from "../game/sheetRules";
 import type { Lang } from "../game/text";
 import { EndFriendship } from "./EndFriendship";
 import { FriendAction } from "./FriendAction";
@@ -19,6 +20,7 @@ import { harvestsToCount } from "./FriendPlaces";
 import { propsOf, walk } from "./heldHooks.fixture";
 import { PlayerCard } from "./PlayerCard";
 import { PlayerSheet } from "./PlayerSheet";
+import { Voice } from "./Voice";
 
 vi.mock("react", async (original) => {
   const real = await original<typeof React>();
@@ -26,6 +28,16 @@ vi.mock("react", async (original) => {
 });
 vi.mock("../game/gestures", () => ({ noteGesture: vi.fn() }));
 
+const disk = (
+  globalThis as unknown as {
+    process: {
+      getBuiltinModule: (name: "node:fs") => {
+        readFileSync: (path: URL, encoding: "utf8") => string;
+      };
+    };
+  }
+).process.getBuiltinModule("node:fs");
+const css = disk.readFileSync(new URL("./FriendAction.css", import.meta.url), "utf8");
 const TIER = elementTier("friends");
 const held = Friends as unknown as { _currentValue: FriendDesk | null };
 const human = (more: Partial<HumanCard> = {}): HumanCard => ({
@@ -97,7 +109,7 @@ function stage(first: Answer, state = at(9), lang: Lang = "fr", slot = 12, toldN
   };
   const press = (id: string): void => {
     const found = walk(draw()).flatMap((node) =>
-      typeof node.type === "function"
+      typeof node.type === "function" && node.type !== Voice
         ? walk((node.type as (props: unknown) => unknown)(node.props))
         : [node],
     ) as ReactElement<{ "data-testid"?: string; onClick?: () => void }>[];
@@ -318,10 +330,32 @@ describe("ce que la fiche sait avant de demander", () => {
       expect(t.note()).toBe("Le serveur n’a pas répondu. Réessayez.");
       t.then({ page: { sent: [12] } });
       t.press("friend-retry");
-      expect(t.html()).toContain("Un instant…");
+      expect(t.buttons()).toEqual(["Réessayer…"]);
       await answersIn();
       expect(t.text()).toBe("Demande envoyée");
     }
+  });
+
+  it("réessayer garde le bouton pendant l'attente et après un nouvel échec", async () => {
+    for (const lost of [new Error("coupure"), { requests: null }]) {
+      const t = stage(lost, at(9), "en");
+      await answersIn();
+      expect(t.note()).toBe("The server did not answer. Try again.");
+      t.press("friend-retry");
+      t.press("friend-retry");
+      expect([t.buttons(), t.text(), t.note()]).toEqual([["Try again…"], "", ""]);
+      expect(t.html()).toContain('aria-disabled="true"');
+      expect(t.asked).toEqual([{}, {}]);
+      await answersIn();
+      expect(t.buttons()).toEqual(["Try again"]);
+      expect(t.note()).toBe("The server did not answer. Try again.");
+    }
+  });
+
+  it("vide, la note de l'amitié reste lue par le navigateur (ADR 0164)", () => {
+    const empty = (property: string) => declared(css, ".friend-action > p:empty", property);
+    expect(empty("position")).toBe("absolute");
+    expect([empty("display"), empty("visibility")]).toEqual([null, null]);
   });
 
   it("déjà amis : « Ne plus être amis », qui finit la bonne amitié et ferme la fiche", async () => {

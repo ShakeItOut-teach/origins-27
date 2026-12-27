@@ -176,6 +176,14 @@ function Page(props: Props & { readonly page: FriendsPageRead }) {
   const [view, setView] = useState<View>(PLACES);
   const { taking, note, take } = useFriendTake(props);
   const seen = useSyncExternalStore(store.subscribe, store.getSeenRequests, store.getSeenRequests);
+  const [isAsking, setAsking] = useState(false);
+  const retry = (): void => {
+    if (isAsking || book === null) return;
+    setAsking(true);
+    void book.open().then(() => {
+      setAsking(false);
+    });
+  };
   const noted = useReveal<HTMLParagraphElement>(note !== null);
   const root = useRef<HTMLDivElement>(null);
   const openers = useRef<Readonly<Partial<Record<View["kind"], string | null>>> | null>(null);
@@ -202,12 +210,12 @@ function Page(props: Props & { readonly page: FriendsPageRead }) {
   };
   const requests = (from: "places" | "requests", onAll?: () => void) => (
     <FriendRequests
-      {...{ lang, requests: page.requests, seen, onAll }}
+      {...{ lang, requests: page.requests, seen, isAsking, onAll }}
       onRequest={(friend) => {
         noteGesture("friendRequestSheet");
         go({ kind: "friend", friend, from });
       }}
-      onRetry={() => void book?.open()}
+      onRetry={retry}
     />
   );
   if (view.kind === "places") {

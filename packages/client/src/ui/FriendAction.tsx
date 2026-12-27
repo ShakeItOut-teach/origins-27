@@ -7,6 +7,7 @@ import type { Lang } from "../game/text";
 import type { FriendLink, FriendMove } from "../game/useFriendBond";
 import { EndFriendship } from "./EndFriendship";
 import { harvestsToCount } from "./FriendPlaces";
+import { Voice } from "./Voice";
 import "./FriendAction.css";
 
 interface Props {
@@ -43,7 +44,7 @@ function Move(props: {
   const label =
     move === "retry"
       ? isMine
-        ? friendsText(lang, "friends.taking")
+        ? friendsText(lang, "friends.retry.wait")
         : translate(lang, "action.retry")
       : friendsText(lang, MOVES[move][isMine ? 1 : 0]);
   return (
@@ -84,7 +85,6 @@ export function FriendAction(props: Props) {
           ref={said}
           className={act === null ? "friend-action-said" : undefined}
           tabIndex={-1}
-          role={act === null ? "status" : undefined}
           data-testid="friend-action-said"
         >
           {told(text)}
@@ -104,6 +104,7 @@ export function FriendAction(props: Props) {
       <p id={noteId} role="status" data-testid="friend-action-note">
         {note !== null && told(note)}
       </p>
+      <Voice>{act === null && text !== null && !link.hasMoved && told(text)}</Voice>
     </div>
   );
 }

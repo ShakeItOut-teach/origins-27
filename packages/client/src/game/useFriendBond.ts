@@ -12,11 +12,13 @@ export interface FriendLink {
   readonly moving: FriendMove | null;
   readonly leads: boolean;
   readonly isGone: boolean;
+  readonly hasMoved: boolean;
   readonly move: (move: FriendMove) => void;
   readonly end: () => Promise<boolean>;
 }
 
 const WAITING: FriendsView = { status: "waiting" };
+const UNKNOWN: FriendBond = { kind: "unknown" };
 const never = () => () => undefined;
 const waiting = (): FriendsView => WAITING;
 
@@ -46,22 +48,26 @@ export function useFriendBond(asks: {
   const [word, setWord] = useState<FriendSaid | null>(null);
   const [moving, setMoving] = useState<FriendMove | null>(null);
   const [led, setLed] = useState(false);
+  const [hasMoved, setHasMoved] = useState(false);
   const [leaving, setLeaving] = useState<Befriended | null>(null);
   const isOpen = canBeFriend(state, slot, isNamed);
-  const bond = leaving ?? (isOpen ? friendBond(slot, view) : null);
+  const isRetrying = moving === "retry";
+  const read = isOpen ? friendBond(slot, view) : null;
+  const bond = leaving ?? (isRetrying && read?.kind === "wait" ? UNKNOWN : read);
   const received = bond?.kind === "received";
   useEffect(() => {
     if (received) onSeen?.(slot);
   }, [received, slot, onSeen]);
   if (book === null || bond === null) return null;
   return {
-    choice: friendChoice(bond, word),
-    moving,
+    choice: { ...friendChoice(bond, word), ...(isRetrying ? { note: null } : {}) },
+    ...{ moving, hasMoved },
     leads: received || led,
     isGone: word?.word === "nobody",
     move(move) {
       if (moving !== null) return;
       setMoving(move);
+      setHasMoved(true);
       setWord(null);
       setLed(received);
       void made(book, slot, move).then((answer) => {

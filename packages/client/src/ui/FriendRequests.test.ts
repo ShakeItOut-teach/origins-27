@@ -124,6 +124,27 @@ describe("les demandes reçues, dans l'onglet Amis (ADR 0226)", () => {
     expect(html(t.page().tree())).toContain('data-testid="friend-request-12"');
   });
 
+  it("réessayer les demandes : le bouton attend, puis redit la panne", async () => {
+    for (const lang of ["fr", "en"] as const) {
+      const t = stage(null);
+      await t.book.open();
+      const view = t.page(lang);
+      await answersIn();
+      const before = t.asked.length;
+      const [rest, wait] =
+        lang === "fr" ? ["Réessayer", "Réessayer…"] : ["Try again", "Try again…"];
+      const button = (): string => /<button[^>]*>[^<]*/.exec(drawn(view))?.[0] ?? "";
+      expect(button()).toMatch(new RegExp(`aria-disabled="false".*>${rest}$`));
+      rows(view).onRetry();
+      rows(view).onRetry();
+      expect(button()).toMatch(new RegExp(`aria-disabled="true".*>${wait}$`));
+      expect(t.asked).toHaveLength(before + 1);
+      await answersIn();
+      expect(button()).toMatch(new RegExp(`aria-disabled="false".*>${rest}$`));
+      expect(drawn(view)).toContain('data-testid="friend-requests-unknown"');
+    }
+  });
+
   it("le point jaune : « Ma partie », Amis, la demande ; il s'éteint au toucher, partout", async () => {
     const t = stage(from(12));
     await t.book.open();

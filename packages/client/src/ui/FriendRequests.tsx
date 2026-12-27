@@ -7,6 +7,7 @@ import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { GoMark } from "./GoMark";
 import { PlayerFace } from "./PlayerFace";
+import { Voice } from "./Voice";
 import { WaitBadge } from "./WaitBadge";
 import "./FriendList.css";
 import "./FriendRequests.css";
@@ -18,6 +19,12 @@ interface Props {
   readonly requests: readonly FriendRequestRead[] | null;
   readonly seen: ReadonlySet<number>;
   readonly onRequest: (request: FriendRequestRead) => void;
+}
+
+interface ListProps extends Props {
+  readonly isAsking: boolean;
+  readonly onAll?: (() => void) | undefined;
+  readonly onRetry: () => void;
 }
 
 const freshAmong = (requests: readonly FriendRequestRead[], seen: Props["seen"]): Waiting => ({
@@ -50,24 +57,28 @@ function Row(props: Omit<Props, "requests"> & { readonly request: FriendRequestR
   );
 }
 
-export function FriendRequests(
-  props: Props & { readonly onAll?: (() => void) | undefined; readonly onRetry: () => void },
-) {
-  const { lang, requests, seen, onAll, onRetry } = props;
-  if (requests === null)
-    return (
-      <div className="friend-requests-unknown" role="status" data-testid="friend-requests-unknown">
-        <p>{friendsText(lang, "friends.requests.unknown")}</p>
-        <button
-          type="button"
-          className="link-button"
-          data-testid="friend-requests-retry"
-          onClick={onRetry}
-        >
-          {translate(lang, "action.retry")}
-        </button>
-      </div>
-    );
+function Missing({ lang, isAsking, onRetry }: Pick<ListProps, "lang" | "isAsking" | "onRetry">) {
+  const text = friendsText(lang, "friends.requests.unknown");
+  return (
+    <div className="friend-requests-unknown" data-testid="friend-requests-unknown">
+      <p>{text}</p>
+      <button
+        type="button"
+        className="link-button"
+        aria-disabled={isAsking}
+        data-testid="friend-requests-retry"
+        onClick={onRetry}
+      >
+        {isAsking ? friendsText(lang, "friends.retry.wait") : translate(lang, "action.retry")}
+      </button>
+      <Voice>{!isAsking && text}</Voice>
+    </div>
+  );
+}
+
+export function FriendRequests(props: ListProps) {
+  const { lang, requests, seen, isAsking, onAll, onRetry } = props;
+  if (requests === null) return <Missing {...{ lang, isAsking, onRetry }} />;
   if (requests.length === 0) return null;
   const isCut = onAll !== undefined && requests.length > SHOWN;
   const shown = isCut ? requests.slice(0, SHOWN - 1) : requests;

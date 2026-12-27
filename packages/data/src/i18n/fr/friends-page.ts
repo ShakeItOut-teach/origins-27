@@ -15,6 +15,7 @@ export const frFriendsPage = {
   "friends.take.unanswered":
     "Le serveur ne répond pas. Vos coffres sont gardés\u00A0: la prise repart toute seule.",
   "friends.taking": "Un instant…",
+  "friends.retry.wait": "Réessayer…",
   "friends.stored": "Vos coffres vous attendent dans le {organelle}.",
   "friends.offline": "Les amis demandent une partie en ligne.",
   "friends.places": "Vos places\u00A0: {n} sur {max}",

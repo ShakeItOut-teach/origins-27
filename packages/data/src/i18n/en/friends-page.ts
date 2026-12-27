@@ -17,6 +17,7 @@ export const enFriendsPage = {
   "friends.take.unanswered":
     "The server is not answering. Your chests are kept: this will go through on its own.",
   "friends.taking": "One moment…",
+  "friends.retry.wait": "Try again…",
   "friends.stored": "Your chests are waiting in the {organelle}.",
   "friends.offline": "Friends need an online game.",
   "friends.places": "Your places: {n} of {max}",

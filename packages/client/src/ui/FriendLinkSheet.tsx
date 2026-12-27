@@ -100,7 +100,7 @@ function LinkSheet(props: {
         data-enter=""
         onClick={onRetry}
       >
-        {isAsking ? friendsText(lang, "friends.taking") : translate(lang, "action.retry")}
+        {isAsking ? friendsText(lang, "friends.retry.wait") : translate(lang, "action.retry")}
       </button>
     </LinkNote>
   );
