@@ -32,7 +32,7 @@ export interface PassageGame {
 
 export type ReceiveView =
   | { readonly kind: "code"; readonly code: string; readonly until: number }
-  | { readonly kind: "expired" | "arriving" | "done" | "refused" }
+  | { readonly kind: "expired" | "done" | "refused" }
   | { readonly kind: "choice"; readonly coming: PassageGame; readonly here: PassageGame };
 
 const SEASON_CLOSED = 403;

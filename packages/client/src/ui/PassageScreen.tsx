@@ -47,7 +47,7 @@ function PassageMessage(
   props: Omit<Props, "now"> & {
     readonly view: Extract<
       PassageView,
-      { kind: "ask" | "loading" | "arriving" | "expired" | "done" | "refused" | "failed" | "gone" }
+      { kind: "ask" | "loading" | "expired" | "done" | "refused" | "failed" | "gone" }
     >;
     readonly busy: boolean;
   },
@@ -115,7 +115,6 @@ export function PassageScreen({ desk, words, now, kept }: Props) {
       return <PassageErase {...{ words, busy, view }} onBack={desk.unpick} onErase={desk.erase} />;
     case "ask":
     case "loading":
-    case "arriving":
     case "expired":
     case "done":
     case "refused":

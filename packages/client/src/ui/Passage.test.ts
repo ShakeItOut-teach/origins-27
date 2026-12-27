@@ -197,7 +197,6 @@ describe("les autres écrans du passage", () => {
     [{ kind: "done" }, ["passage-play"], ["play"]],
     [{ kind: "refused" }, ["passage-play"], ["play"]],
     [{ kind: "failed", closes: false }, ["passage-retry"], ["retry"]],
-    [{ kind: "arriving" }, [], []],
   ] as unknown as readonly (readonly [PassageView, string[], string[]])[])(
     "%o : chaque bouton fait ce qu'il dit",
     (view, ids, said) => {
@@ -246,7 +245,7 @@ describe("les autres écrans du passage", () => {
 
   it("chaque écran a un titre et aucun texte à trou, dans les deux langues", () => {
     const views: readonly PassageView[] = [
-      ...(["ask", "arriving", "expired", "done", "refused", "gone"] as const).map((kind) => ({
+      ...(["ask", "expired", "done", "refused", "gone"] as const).map((kind) => ({
         kind,
       })),
       { kind: "code", code: "12345678", until: NOW },

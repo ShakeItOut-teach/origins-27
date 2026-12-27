@@ -8,7 +8,7 @@ import { translate } from "../game/text";
 import { PassageFrame } from "./PassageFrame";
 
 export type PassageNoteKind =
-  "ask" | "ready" | "gone" | "loading" | "arriving" | "expired" | "done" | "refused" | "failed";
+  "ask" | "ready" | "gone" | "loading" | "expired" | "done" | "refused" | "failed";
 
 export type PassageAct = "find" | "play" | "cancel" | "back" | "again" | "retry";
 type Look = "main" | "quiet";
@@ -20,7 +20,7 @@ interface Note {
 }
 
 const plain = (
-  kind: "arriving" | "failed" | "refused" | "expired" | "ready" | "ask",
+  kind: "failed" | "refused" | "expired" | "ready" | "ask",
 ): Pick<Note, "title" | "texts"> => ({
   title: `passage.${kind}.title`,
   texts: () => [`passage.${kind}.text`],
@@ -40,7 +40,6 @@ const NOTES: Readonly<Record<Exclude<PassageNoteKind, "loading">, Note>> = {
     texts: (side) => [side === "app" ? "passage.gone.browser" : "passage.gone.app"],
     acts: [["back", "quiet"]],
   },
-  arriving: { ...plain("arriving"), acts: [] },
   expired: { ...plain("expired"), acts: [["again", "main"]] },
   done: {
     title: "passage.done.title",

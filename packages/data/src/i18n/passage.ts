@@ -81,8 +81,6 @@ export const frPassage = {
   "passage.code.left": "Ce code sert encore {n}\u00a0min.",
   "passage.code.copy": "Copier le code",
   "passage.code.copied": "Code copié",
-  "passage.arriving.title": "Votre partie arrive",
-  "passage.arriving.text": "Un instant, gardez cette page ouverte.",
   "passage.expired.title": "Ce code ne sert plus",
   "passage.expired.text":
     "Il valait quinze minutes. Votre partie n’a pas bougé\u00a0: elle est toujours dans {there}.",
@@ -171,8 +169,6 @@ export const enPassage = {
   "passage.code.left": "This code works for {n} more minutes.",
   "passage.code.copy": "Copy the code",
   "passage.code.copied": "Code copied",
-  "passage.arriving.title": "Your game is arriving",
-  "passage.arriving.text": "One moment, keep this page open.",
   "passage.expired.title": "This code no longer works",
   "passage.expired.text":
     "It lasted fifteen minutes. Your game has not moved: it is still in {there}.",
