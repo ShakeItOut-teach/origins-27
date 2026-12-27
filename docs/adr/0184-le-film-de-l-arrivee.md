@@ -74,7 +74,8 @@ en français, et ce même film sert aux joueurs anglais.
    charger en huit secondes passe aussi à la page sans film, sans demander le film. Réseau faible,
    données économisées ou film abandonné en route : c'est l'image d'attente (30 Ko), déjà là quand le film a été tenté.
    Aucun bouton n'arrête le film : le propriétaire l'a refusé. Sur la page sans film, « C'est parti » est
-   blanc tout de suite (ADR 0231).
+   blanc tout de suite, sauf quand elle porte le bouton « lecture » : il reste alors sombre tant que le
+   film n'a pas été vu (ADR 0231).
    « Réduire les animations » donne la page sans film.
 5. **Le son.** Le film part muet. Un seul bouton, en haut à droite, le met et le coupe. La musique du
    jeu se tait tant que le film est à l'écran (`game/musicHold.ts`), puis revient au réglage du joueur ;

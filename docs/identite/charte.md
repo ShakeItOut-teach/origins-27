@@ -133,7 +133,7 @@ Partagés par tous les écrans :
 - **Bouton.** Cinq sortes, deux tailles, cinq états : G-10 à G-14.
 - **Fiche.** Panneau qui monte du bas, coins de 26 px en haut, sans filet double, sur le voile. La croix ronde au trait en haut à droite.
 - **Étiquette.** Petite pilule au filet, chiffres en Plex Mono (« Niv. 2 »).
-- **Focus.** Au clavier, un contour de 2 px en accent (`--accent`), décalé de 2 px. Devant le film de l'arrivée, il attend la première touche du clavier (ADR 0231).
+- **Focus.** Au clavier, un contour de 2 px en accent (`--accent`), décalé de 2 px. Devant le film de l'arrivée, au doigt, il attend une touche du clavier (choix de Claude, à confirmer, ADR 0231).
 
 Propres à un écran, décrits dans `charte-ecrans.md` : l'en-tête, la pastille de ressource, la barre
 des onglets, les pages d'un onglet, la page, la bande de l'attaque, la languette et la rangée des
@@ -331,7 +331,7 @@ code neuf. Seule la question 5 reste ouverte : un son pour un ordre refusé (G-2
   5. **lien** : un mot souligné, qui ouvre une autre fiche ou une autre page.
 
   Deux exceptions (propriétaire) : la bande de l'attaque (ADR 0102) ; à l'arrivée, le bouton « lecture »,
-  grand rond blanc au triangle plein, seul bouton blanc tant que le film n'est pas vu (ADR 0231). Une ligne de liste qui s'ouvre d'un
+  grand rond blanc, seul bouton blanc tant que le film n'est pas vu (ADR 0231 ; son triangle plein : choix de Claude, à confirmer). Une ligne de liste qui s'ouvre d'un
   toucher sur toute sa largeur n'est pas un bouton : ni fond ni filet de bouton (propriétaire, ADR 0144,
   0152). Un bouton porte la classe de sa sorte (`button`, `button-quiet`, `button-danger`,
   `glyph-button`, `link-button`) ou passe par le composant de sa sorte. — _Machine, à construire._
@@ -339,7 +339,8 @@ code neuf. Seule la question 5 reste ouverte : un son pour un ordre refusé (G-2
 - **G-11 — Toujours deux tailles de bouton seulement** : normal (48 px de haut, texte de 15 px) et
   petit (44 px de haut, texte de 13 px). Jamais une zone à toucher sous 44 × 44 px. — _Machine, à
   construire ; Gardien._
-- **G-12 — Toujours les cinq états du bouton.** Repos. Survol (ordinateur) : le fond se lève.
+- **G-12 — Toujours les cinq états du bouton.** Repos. Survol (ordinateur) : le fond se lève,
+  sauf s'il est blanc (choix de Claude, à confirmer, ADR 0231).
   Appuyé : il descend d'un point (0,1 s). Éteint : fond levé, filet en pointillé, texte secondaire.
   En attente : le libellé reste, un minuteur ou « … » le suit ; jamais une roue qui tourne. — _Gardien._
 - **G-13 — Jamais un bouton éteint muet.** Il dit, juste dessous, ce qui manque et où le trouver (F-03).

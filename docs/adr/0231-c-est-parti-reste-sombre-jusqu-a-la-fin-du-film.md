@@ -3,7 +3,7 @@
 Date : 2026-12-27 · État : acceptée pour les couleurs et la taille des deux boutons (propriétaire, 27/12/2026) ; les points marqués
 « Choix de Claude » restent à confirmer. Branche `film-lecture-visible`, partie de `prochaine-version`.
 Change en partie l'ADR 0184 (point 1 : « C'est parti » est sombre tant que le film n'a pas été vu) et l'ADR 0221 (la forme et la place du
-bouton « lecture », et qui a le focus pendant l'attente). Change la charte : `docs/identite/charte.md` (G-10, et le focus au § 6),
+bouton « lecture », et qui a le focus pendant l'attente). Change la charte : `docs/identite/charte.md` (G-10, G-12, et le focus au § 6),
 `docs/identite/charte-ecrans.md` (les tailles) et `docs/identite/charte-mouvement-son.md` (l'arrivée). Rien sur le serveur, deux
 textes nouveaux, aucune dépendance.
 
@@ -40,6 +40,7 @@ perdait sur l'image : tout invitait à passer le film.
   icône (les étoiles des héros).
 - **Dans une fenêtre basse et étroite** (moins de 540 px de large, 540 px de haut au plus), invité ou non, les étapes se rangent à gauche et
   le bouton se pose à leur droite : au milieu, il pousserait « C'est parti » hors de l'écran. Il part du haut des étapes et les suit.
+- **Un bouton blanc ne change pas au survol** (G-12) : rien n'est plus levé que le blanc. C'était déjà le cas du bouton principal.
 - **Quand un ami invite** (ADR 0216), le bouton est aussi grand que sans invitation, au milieu entre le bandeau qui dit qui invite et les six
   étapes. La place du bandeau est gardée dès le premier instant (`--banner-room`) : quand il arrive, rien ne bouge, et aucun texte ne passe
   dessous, téléphone couché compris. S'il faut de la place, la phrase du but coule sur deux ou trois lignes au lieu de quatre.
@@ -61,7 +62,7 @@ perdait sur l'image : tout invitait à passer le film.
 - **« Lecture » touché, l'écran dit ce qui se passe** (F-05, G-12). Tant que le film n'a pas avancé : « Le film arrive… » (« The film is
   coming… »), à la place où paraîtra la première étape. S'il ne vient pas en huit secondes, ou si le toucher est refusé, le bouton revient et
   l'accroche laisse sa place à : « Le film n'est pas venu. Vous pouvez réessayer, ou continuer. » (« The film didn't come. You can try again,
-  or carry on. »). Elle est juste au-dessus de « C'est parti », à toutes les tailles, et rien d'autre ne bouge. Elle s'efface au toucher
+  or carry on. »). Cette phrase est juste au-dessus de « C'est parti », à toutes les tailles, et rien d'autre ne bouge. Elle s'efface au toucher
   suivant. Les deux se disent aussi à voix haute. Le film qui part seul n'annonce rien, et rien n'arrête le film.
 - **Le film déjà vu, puis refusé au retour sur la page** : « C'est parti » est blanc et garde le focus ; le bouton « lecture » reste aussi grand,
   mais sur son panneau sombre. Il n'y a jamais deux boutons blancs.
@@ -70,7 +71,8 @@ perdait sur l'image : tout invitait à passer le film.
 
 Les gestes déjà comptés suffisent (C-17), rien n'est ajouté. La part de ceux qui voient le film en entier est `arriveFilmEnd` sur
 `arriveFilmStart` ; la part de ceux qui le lancent quand le téléphone attend un toucher, `arriveFilmTouch` sur `arriveFilmAsk`. On compare
-les jours d'avant et d'après la mise en ligne. Les gestes `arriveApex…` disent combien de temps le premier écran reste affiché.
+les jours d'avant et d'après la mise en ligne dans `usage_gestes`, qui garde les totaux par jour ; l'écran du gardien n'en montre que la
+somme sur 30 jours, qui mêle les deux pendant un mois. Les gestes `arriveApex…` disent combien de temps le premier écran reste affiché.
 
 ## Écarté
 
