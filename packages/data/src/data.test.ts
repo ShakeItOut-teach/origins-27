@@ -409,6 +409,7 @@ describe("textes", () => {
     const told = [
       [fr["account.unlinked"], en["account.unlinked"]],
       [frLink["link.again"], enLink["link.again"]],
+      [frLink["link.kept.lost"], enLink["link.kept.lost"]],
       [frAddress["address.moved.again"], enAddress["address.moved.again"]],
     ] as const;
     for (const [french, english] of told) {

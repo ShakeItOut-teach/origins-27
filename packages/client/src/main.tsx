@@ -330,6 +330,7 @@ function Root() {
           <SessionLostSheet
             session={api.session}
             account={api.account}
+            kept={keptDesk}
             lang={lang}
             onStartOver={() => {
               // Le choix du joueur : une nouvelle partie, l'ancienne n'est plus montrée ici.
