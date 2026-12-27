@@ -91,10 +91,18 @@ function stage(first: Answer, state = at(9), lang: Lang = "fr", slot = 12, toldN
   const named = toldName === undefined ? {} : { toldName };
   const props = { ...{ state, lang, slot, onClose }, ...named };
   let sheet = mountLive(PlayerSheet, props);
+  const focus = vi.fn();
   const action = () => propsOf(sheet.tree(), FriendAction);
   const board = mountLive<ComponentProps<typeof FriendAction> | null>(
     (props) => (props === null ? null : (FriendAction as (all: typeof props) => unknown)(props)),
     action(),
+    (tree) => {
+      const found = walk(tree).find(
+        ({ props: one }) =>
+          (one as { "data-testid"?: string })["data-testid"] === "friend-action-said",
+      ) as ReactElement<{ ref: { current: unknown } }> | undefined;
+      if (found !== undefined) found.props.ref.current = { focus };
+    },
   );
   const draw = (): unknown => {
     board.set(action());
@@ -118,7 +126,7 @@ function stage(first: Answer, state = at(9), lang: Lang = "fr", slot = 12, toldN
   const said = (id: string): string =>
     new RegExp(`data-testid="${id}">([^<]*)<`).exec(html())?.[1] ?? "";
   return {
-    ...{ asked, seen, onClose, action, html, buttons, press, draw },
+    ...{ asked, seen, onClose, focus, action, html, buttons, press, draw },
     reopened: (ms: number, next: PlayerState = state) => {
       now += ms;
       sheet.unmount();
@@ -412,6 +420,30 @@ describe("ce que la fiche sait avant de demander", () => {
     question.unmount();
     expect(t.card()?.onMap).not.toBeNull();
   });
+});
+
+describe("le focus après un geste (ADR 0164)", () => {
+  it.each([
+    ["friend-ask", {}, { word: { asked: "sent" }, page: { sent: [12] } }, 1],
+    ["friend-accept", FROM_HIM, { word: { answered: "friend" }, page: {} }, 1],
+    ["friend-refuse", FROM_HIM, { word: { answered: "refused" }, page: {} }, 1],
+    ["friend-ask", {}, { word: new Error("coupure") }, 0],
+    ["friend-accept", FROM_HIM, { word: new Error("coupure") }, 0],
+  ] as const)(
+    "après une réponse, le focus va à la phrase, sans défiler : %s",
+    async (id, first, next, times) => {
+      const t = stage(first);
+      await answersIn();
+      t.draw();
+      expect(t.focus).not.toHaveBeenCalled();
+      t.press(id);
+      t.draw();
+      t.then(next);
+      await t.answered();
+      t.draw();
+      expect(t.focus.mock.calls).toEqual(times === 1 ? [[{ preventScroll: true }]] : []);
+    },
+  );
 });
 
 describe("rouvrir une fiche (ADR 0226, décision 10)", () => {

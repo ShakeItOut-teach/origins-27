@@ -197,7 +197,7 @@ function Page(props: Props & { readonly page: FriendsPageRead }) {
   };
   useEffect(() => {
     if (openers.current === null) return;
-    for (const to of [openers.current[view.kind], "friends-back", "friends-qr-open"]) {
+    for (const to of [openers.current[view.kind], "friends-back"]) {
       const found = to && root.current?.querySelector<HTMLElement>(`[data-testid="${to}"]`);
       if (!found) continue;
       found.focus();

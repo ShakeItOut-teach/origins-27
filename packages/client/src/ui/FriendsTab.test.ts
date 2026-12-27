@@ -19,6 +19,7 @@ import { UNLOCKS } from "@o27/data";
 import { BackLink } from "./BackLink";
 import { EndFriendship } from "./EndFriendship";
 import { FriendList } from "./FriendList";
+import { FriendRequests } from "./FriendRequests";
 import { FriendPlaces, friendsLegend, harvestsToCount } from "./FriendPlaces";
 import { FriendQr } from "./FriendQr";
 import { FriendShare } from "./FriendShare";
@@ -489,6 +490,33 @@ describe("les vues de l'onglet", () => {
     expect(focused.slice(3)).toEqual(["friends-back", "friends-back"]);
     touch("friends-back", () => propsOf(view.tree(), BackLink)?.onBack());
     expect(focused.at(-1)).toBe("friends-all");
+  });
+
+  it("la demande traitée a disparu : Retour ne met le focus sur aucun autre bouton", async () => {
+    const request = { name: "Ragophe", portrait: null, slot: 12 };
+    const { props } = stage(page({ requests: [request] }));
+    const { inner } = open(props);
+    await answersIn();
+    const focused: string[] = [];
+    const root = {
+      querySelector: (query: string) => {
+        const id = /"([^"]+)"/.exec(query)?.[1] ?? "";
+        return id === "friend-request-12" ? null : { focus: () => focused.push(id) };
+      },
+    };
+    const view = inner((tree) => {
+      const [top] = walk(tree) as ReactElement<{ ref?: { current: unknown } }>[];
+      if (top?.props.ref !== undefined) top.props.ref.current = root;
+    });
+    vi.stubGlobal("document", { activeElement: { getAttribute: () => "friend-request-12" } });
+    propsOf(view.tree(), FriendRequests)?.onRequest(request);
+    view.tree();
+    expect(focused).toEqual(["friends-back"]);
+    root.querySelector = (query) =>
+      /friend-request-12|friends-back/.test(query) ? null : { focus: () => focused.push(query) };
+    propsOf(view.tree(), BackLink)?.onBack();
+    expect(html(view.tree())).toContain('data-testid="friends"');
+    expect(focused).toEqual(["friends-back"]);
   });
 
   it("Voir sur la carte, depuis la fiche d'un ami, demande sa case, compte le geste et quitte Ma partie", async () => {
