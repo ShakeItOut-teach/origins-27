@@ -65,6 +65,7 @@ export {
   FRIENDS,
   FRIEND_ARRIVALS,
   FRIEND_ARRIVAL_GESTURES,
+  FRIEND_ASK_GESTURES,
   FRIEND_CHEST_GESTURES,
   FRIEND_LINK_GESTURES,
   FRIEND_CODE_LENGTH,
@@ -78,6 +79,7 @@ export {
 export type {
   FriendArrival,
   FriendArrivalGesture,
+  FriendAskGesture,
   FriendChestGesture,
   FriendLinkGesture,
   FriendRaidsRead,

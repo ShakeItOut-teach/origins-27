@@ -31,6 +31,7 @@ export const enFriendsPage = {
   "friends.news.arrived": "{name} joins the game.",
   "friends.news.counted": "{name} counts among your guests.",
   "friends.news.ended": "{name} is no longer your friend.",
+  "friends.news.befriended": "{name} is now your friend.",
   "friends.invited.near": "is waiting for you in their ocean",
   "friends.invited.guest": "Their ocean was full: you take a guest place there.",
   "friends.invited.full": "Their ocean is full. You are born in another.",

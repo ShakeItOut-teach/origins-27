@@ -91,11 +91,14 @@ function answerTheRest(db: FakeDb, worlds: ReadonlyMap<string, number>): void {
   db.answer("purger_signalements", () => 0);
   db.answer("purger_sanctions", () => 0);
   db.answer("purger_nouvelles_ami", () => 0);
+  db.answer("purger_demandes_ami", () => 0);
   db.answer("purger_visiteurs", () => 0);
   db.answer("sanction_a_voir", () => null);
   db.answer("compter_amis", () => null);
   db.answer("coffres_ami", () => 0);
   db.answer("avertissements_ami", () => null);
+  db.answer("demandes_ami_recues", () => 0);
+  db.answer("lire_demandes_ami", () => ({ recues: [], envoyees: [] }));
   db.answer("prendre_lot_a_figer", () => null);
   db.answer("ecrire_lot_fige", () => 0);
   // Le pas de la clôture (R-139, tâche A4) : rien à compter tant que le test ne le dit pas.

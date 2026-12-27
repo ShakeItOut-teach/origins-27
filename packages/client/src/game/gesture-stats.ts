@@ -8,6 +8,7 @@ import {
   FAQ_IDS,
   FRIEND_ARRIVAL_GESTURES,
   FRIEND_CHEST_GESTURES,
+  FRIEND_ASK_GESTURES,
   FRIEND_LINK_GESTURES,
   FRIEND_RAIDED_GESTURE,
   GESTURES,
@@ -21,6 +22,7 @@ import type {
   DonationGesture,
   FriendArrivalGesture,
   FriendChestGesture,
+  FriendAskGesture,
   FriendLinkGesture,
   Gesture,
   SortieGesture,
@@ -58,6 +60,7 @@ type NamedGesture =
   | FriendArrivalGesture
   | FriendChestGesture
   | FriendLinkGesture
+  | FriendAskGesture
   | typeof FRIEND_RAIDED_GESTURE
   | "tutoSkipAll";
 
@@ -69,6 +72,7 @@ const OTHERS: ReadonlySet<string> = new Set([
   ...Object.values(FRIEND_ARRIVAL_GESTURES),
   ...FRIEND_CHEST_GESTURES,
   ...FRIEND_LINK_GESTURES,
+  ...FRIEND_ASK_GESTURES,
   FRIEND_RAIDED_GESTURE,
   "tutoSkipAll",
 ]);

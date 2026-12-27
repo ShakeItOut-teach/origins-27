@@ -104,6 +104,10 @@ Le serveur fait foi. Il reçoit des ordres, appelle `core`, écrit en base.
   amis, et `/etat` rend `friendRaids` (`raiding` : les places des amis à ne plus piller ; `raidedBy` : qui vous pille), absent s'il n'y a rien ; une
   panne va au journal et rend `friendRaids: null` (la base n'a pas répondu, l'appareil garde ce qu'il savait), la visite répond. `closeRaidWarning` (`voir_avertissement_ami`) note que la fenêtre est fermée, et la compte (`FRIEND_RAIDED_GESTURE`).
   Le signalement et les sanctions sont écrits par la base, dans `regler_attaque` (`signaler_amis`).
+- `friendRequests.ts` : demander en ami et répondre (ADR 0225) — `{ demander }` et `{ repondre, accepte }` de `/amis`, une place de l'océan (`demander_ami`,
+  `repondre_ami`) ; la réponse est un mot d'une liste fermée, `locked` avant le palier des amis, et un refus ne se lit nulle part. La page y ajoute `requests` et `sent`
+  (`lire_demandes_ami`), `/etat` rend `friendRequests` (`demandes_ami_recues`), absent s'il n'y en a pas, `null` si la base n'a pas répondu. Les mesures
+  (`FRIEND_ASK_GESTURES`) ne comptent pas un rejeu. La purge (`purger_demandes_ami`, sept jours) suit celle des nouvelles. `friendFace.ts` : ce qu'on montre d'un joueur dans ces listes.
 - `friendChests.ts` : les coffres d'ami (ADR 0205) — `countFriends` compte les invités arrivés au palier 4 (`compter_amis`), à chaque visite à
   partir de ce palier et avant de lire la page, sans jamais les faire échouer ; les mesures (`FRIEND_CHEST_GESTURES`). `friendCount.ts` : les
   chiffres envoyés à la base et la lecture de sa réponse. L'ordre `takeFriendChests`, ouvert au palier 4 (ADR 0216), lit _n_ (`coffres_ami`) dans `service.ts` ;

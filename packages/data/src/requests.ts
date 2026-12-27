@@ -1,4 +1,5 @@
 import { z } from "zod/mini";
+import { BALANCE } from "./balance";
 import { FriendCodeSchema } from "./friends";
 
 const RowNumberSchema = z.int().check(z.positive(), z.lte(Number.MAX_SAFE_INTEGER));
@@ -18,11 +19,16 @@ export const ChatRequestSchema = z.union([
 ]);
 export type ChatRequest = z.infer<typeof ChatRequestSchema>;
 
+const { organisms, guests } = BALANCE.world;
+const SlotSchema = z.int().check(z.gte(0), z.lt(organisms + guests));
+
 export const FriendsRequestSchema = z.union([
   z.strictObject({ regarder: FriendCodeSchema }),
   z.strictObject({ finir: RowNumberSchema }),
   z.strictObject({ vues: RowNumberSchema }),
   z.strictObject({ compris: RowNumberSchema }),
+  z.strictObject({ demander: SlotSchema }),
+  z.strictObject({ repondre: SlotSchema, accepte: z.boolean() }),
   z.strictObject({}),
 ]);
 export type FriendsRequest = z.infer<typeof FriendsRequestSchema>;

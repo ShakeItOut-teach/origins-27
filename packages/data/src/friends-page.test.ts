@@ -33,6 +33,13 @@ describe("la page des amis, lue par l'appareil", () => {
     expect([read?.hue, read?.slot, read?.zone]).toEqual([undefined, undefined, undefined]);
   });
 
+  it("une demande acceptée se lit, avec le nom de l'ami, dans les deux langues", () => {
+    const news = [{ id: 11, kind: "befriended", name: "Kraken", seen: false }];
+    expect(FriendsPageReadSchema.parse({ ...PAGE, news }).news).toEqual(news);
+    expect(frFriendsPage["friends.news.befriended"]).toBe("{name} est votre ami.");
+    expect(enFriendsPage["friends.news.befriended"]).toBe("{name} is now your friend.");
+  });
+
   it("une nouvelle d'une sorte inconnue n'est pas montrée", () => {
     const news = [{ id: 10, kind: "asked", name: null, seen: false }, ...PAGE.news];
     expect(FriendsPageReadSchema.parse({ ...PAGE, news }).news.map(({ id }) => id)).toEqual([9]);

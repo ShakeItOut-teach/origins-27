@@ -29,6 +29,7 @@ export const frFriendsPage = {
   "friends.news.arrived": "{name} entre dans le jeu.",
   "friends.news.counted": "{name} compte parmi vos invités.",
   "friends.news.ended": "{name} n’est plus votre ami.",
+  "friends.news.befriended": "{name} est votre ami.",
   "friends.invited.near": "vous attend dans son océan",
   "friends.invited.guest": "Son océan était complet\u00A0: vous y prenez une place d’invité.",
   "friends.invited.full": "Son océan est plein. Vous naissez dans un autre.",

@@ -15,6 +15,7 @@ import { addressFrom, markOf } from "./mark";
 import type { Signer } from "./mark";
 import { handleFeedback } from "./community";
 import { friendsOf } from "./friends";
+import { friendRequestsPurge } from "./friendRequests";
 import { friendNewsPurge, handleFriends } from "./friendsPage";
 import { playOrder, playPodium, playState, playTournament } from "./play";
 import type { PlayDeps } from "./play";
@@ -178,6 +179,8 @@ function purgeLater(visit: Visit): void {
       .then(() => deps.db.rpc("purger_sanctions", reportsPurge(deps.clock())))
       .then(report, fail)
       .then(() => deps.db.rpc("purger_nouvelles_ami", friendNewsPurge(deps.clock())))
+      .then(report, fail)
+      .then(() => deps.db.rpc("purger_demandes_ami", friendRequestsPurge(deps.clock())))
       .then(report, fail)
       .then(() => deps.db.rpc("purger_visiteurs", visitorsPurge(deps.clock())))
       .then(report, fail),

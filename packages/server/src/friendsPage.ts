@@ -1,4 +1,4 @@
-import { DAY_MS, advance, deserializeState, readShownPortrait } from "@o27/core";
+import { DAY_MS, advance, deserializeState } from "@o27/core";
 import {
   FRIENDS,
   FRIEND_CODE_LENGTH,
@@ -6,14 +6,17 @@ import {
   FriendCodeSchema,
   FriendsRequestSchema,
   SEASON_CLOSING,
-  elementTier,
 } from "@o27/data";
-import type { FriendLinkGesture, FriendsRequest, Portrait } from "@o27/data";
+import type { FriendLinkGesture, FriendsRequest } from "@o27/data";
 import { dayOf } from "./community";
 import { isCount, isRecord, mustCall, unreadable } from "./db";
 import { FRIENDS_TIER, countFriends } from "./friendChests";
 import type { CountDeps } from "./friendChests";
+import { faceOf, nameOf, seatOf, spotOf } from "./friendFace";
+import type { FriendFace, FriendSpot, Row } from "./friendFace";
 import { closeRaidWarning } from "./friendRaids";
+import { answerFriend, askFriend, readFriendRequests } from "./friendRequests";
+import type { FriendRequests } from "./friendRequests";
 import { json, serverError, STATUS } from "./http";
 import type { GameResponse } from "./http";
 import { noteGestures } from "./notes";
@@ -24,17 +27,6 @@ export interface FriendsPageDeps extends CountDeps {
   readonly repo: Pick<Repository, "load">;
 }
 
-interface FriendFace {
-  readonly name: string | null;
-  readonly portrait: Portrait;
-  readonly hue?: number;
-}
-
-interface FriendSpot {
-  readonly slot?: number;
-  readonly zone?: number;
-}
-
 interface Friend extends FriendFace, FriendSpot {
   readonly id: number;
   readonly counted?: boolean;
@@ -42,7 +34,7 @@ interface Friend extends FriendFace, FriendSpot {
   readonly host?: true;
 }
 
-type NewsKind = "arrived" | "counted" | "ended";
+type NewsKind = "arrived" | "counted" | "ended" | "befriended";
 
 interface FriendNews extends Pick<FriendSpot, "slot"> {
   readonly id: number;
@@ -60,44 +52,25 @@ interface FriendsPage {
   readonly news: readonly FriendNews[];
 }
 
-const CLOSED_PAGE: FriendsPage = {
+const CLOSED_PAGE: FriendsPage & FriendRequests = {
   code: null,
   counted: 0,
   paid: 0,
   chests: 0,
   friends: [],
   news: [],
+  requests: [],
+  sent: [],
 };
 
-type Row = Readonly<Record<string, unknown>>;
-
 const CODE_TRIES = 5;
-
-const MAP_TIER = elementTier("worldMap");
 
 const NEWS_KINDS: ReadonlyMap<string, NewsKind> = new Map([
   ["arrive", "arrived"],
   ["compte", "counted"],
   ["fini", "ended"],
+  ["ami", "befriended"],
 ]);
-
-const nameOf = ({ nom }: Row): string | null => (typeof nom === "string" ? nom : null);
-
-const faceOf = (row: Row): FriendFace => ({
-  name: nameOf(row),
-  portrait: readShownPortrait(row.portrait),
-  ...(isCount(row.teinte) && row.teinte < 360 ? { hue: row.teinte } : {}),
-});
-
-const seatOf = ({ place }: Row): Pick<FriendSpot, "slot"> =>
-  isCount(place) ? { slot: place } : {};
-
-function spotOf(row: Row, tier: number): FriendSpot {
-  const slot = seatOf(row);
-  return slot.slot !== undefined && tier >= MAP_TIER && isCount(row.zone)
-    ? { ...slot, zone: row.zone }
-    : slot;
-}
 
 const bondOf = ({ compte, compte_saison, hote }: Row): Omit<Friend, keyof FriendFace | "id"> => ({
   ...(typeof compte === "boolean" ? { counted: compte } : {}),
@@ -165,19 +138,20 @@ async function openPage(
   seasonId: number,
   playerId: string,
   tier: number,
-): Promise<FriendsPage> {
+): Promise<FriendsPage & FriendRequests> {
   await countFriends(deps, seasonId, playerId);
-  const page = readPage(
-    await mustCall(deps.db, "lire_amis", {
+  const [found, asked] = await Promise.all([
+    mustCall(deps.db, "lire_amis", {
       p_saison: seasonId,
       p_joueur: playerId,
       p_amis: FRIENDS.maxFriends,
       p_nouvelles: FRIENDS.newsShown,
     }),
-    tier,
-  );
+    readFriendRequests(deps, { seasonId, playerId, tier }),
+  ]);
+  const page = readPage(found, tier);
   if (page === null) return CLOSED_PAGE;
-  return page.code === null ? { ...page, code: await giveCode(deps, playerId, tier) } : page;
+  return { ...page, ...asked, code: page.code ?? (await giveCode(deps, playerId, tier)) };
 }
 
 async function lookAtHost(
@@ -222,6 +196,9 @@ async function answer(
     if (open) await closeRaidWarning(deps, seasonId, playerId, tier, request.compris);
     return {};
   }
+  const asker = open ? { seasonId, playerId, tier } : null;
+  if ("demander" in request) return askFriend(deps, asker, request.demander);
+  if ("repondre" in request) return answerFriend(deps, asker, request.repondre, request.accepte);
   return open ? openPage(deps, seasonId, playerId, tier) : CLOSED_PAGE;
 }
 

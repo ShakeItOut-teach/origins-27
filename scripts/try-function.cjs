@@ -59,6 +59,11 @@ async function main() {
     compter_amis: () => null,
     avertissements_ami: () => null,
     lire_amis: () => ({ code: null, comptes: 0, payes: 0, coffres: 0, amis: [], nouvelles: [] }),
+    lire_demandes_ami: () => ({ recues: [], envoyees: [] }),
+    demandes_ami_recues: () => 0,
+    demander_ami: () => ({ reponse: "envoyee", neuve: true }),
+    repondre_ami: () => ({ reponse: "refusee", neuve: true }),
+    purger_demandes_ami: () => 0,
     donner_code_ami: (a) => a.p_codes[0],
     purger_nouvelles_ami: () => 0,
     purger_visiteurs: () => 0,
@@ -687,7 +692,19 @@ async function main() {
   const [[holder, held]] = states;
   states.set(holder, { ...held, etat: { ...held.etat, tier: BOB_CARD.tier } });
   const friends = await post("amis", {});
+  const wished = await post("amis", { demander: 7 });
+  const answered = await post("amis", { repondre: 7, accepte: false });
+  const astray = await post("amis", { demander: 510 });
   states.set(holder, held);
+  check(
+    "amis : demander et répondre passent la place visée à la base, une place impossible est refusée",
+    wished.body.asked === "sent" &&
+      rpcCall("demander_ami")?.p_place === 7 &&
+      answered.body.answered === "refused" &&
+      rpcCall("repondre_ami")?.p_accepte === false &&
+      astray.status === 400,
+    { wished, answered, astray },
+  );
   check(
     "amis : 200, un code de six signes tiré par le serveur, sans ami ni nouvelle",
     friends.status === 200 &&

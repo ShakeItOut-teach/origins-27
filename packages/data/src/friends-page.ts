@@ -25,7 +25,7 @@ export type FriendRead = z.infer<typeof FriendReadSchema>;
 
 const FriendNewsReadSchema = z.object({
   id: NumberSchema,
-  kind: z.enum(["arrived", "counted", "ended"]),
+  kind: z.enum(["arrived", "counted", "ended", "befriended"]),
   name: z.catch(z.nullable(z.string().check(z.minLength(1))), null),
   seen: z.catch(z.boolean(), true),
 });
