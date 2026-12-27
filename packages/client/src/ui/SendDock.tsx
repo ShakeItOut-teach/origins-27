@@ -35,39 +35,41 @@ export function SendDock(props: Props) {
   const missing = going && fight !== undefined ? shortfall(fight, pick.party, state.troops) : null;
   return (
     <>
-      <DockSaid {...props} missing={missing} />
+      {free && <DockSaid {...props} missing={missing} />}
       {props.note !== undefined && <p className="send-note">{props.note}</p>}
       <div className="send-actions">
         <FirstButton {...{ lang, pick }} spy={props.spy} add={missing?.add ?? null} />
-        <button
-          type="button"
-          className="button send-go"
-          disabled={!going}
-          data-testid={props.testId}
-          onMouseDown={keepKeyboard}
-          onClick={props.onSend}
-        >
-          {props.label}
-          {going && (
-            <>
-              <LineIcon name="cells" size={20} />
-              <b>{formatShortCount(pick.count, lang)}</b>
-            </>
+        <div className="send-side">
+          {!free && (
+            <p className="send-why" id={blocked.testId} data-testid={blocked.testId}>
+              {blocked.text}
+            </p>
           )}
-        </button>
+          <button
+            type="button"
+            className="button send-go"
+            disabled={!going}
+            aria-describedby={blocked?.testId}
+            data-testid={props.testId}
+            onMouseDown={keepKeyboard}
+            onClick={props.onSend}
+          >
+            {props.label}
+            {going && (
+              <>
+                <LineIcon name="cells" size={20} />
+                <b>{formatShortCount(pick.count, lang)}</b>
+              </>
+            )}
+          </button>
+        </div>
       </div>
     </>
   );
 }
 
 function DockSaid(props: Props & { readonly missing: Shortfall | null }) {
-  const { state, lang, pick, blocked, fight, missing } = props;
-  if (blocked !== null)
-    return (
-      <p className="send-why" data-testid={blocked.testId}>
-        {blocked.text}
-      </p>
-    );
+  const { state, lang, pick, fight, missing } = props;
   if (fight === undefined)
     return (
       <p className="send-note send-empty" data-testid="send-empty">

@@ -87,7 +87,7 @@ export function RivalSheet({ state, rival, lang, onClose, onOrder }: Props) {
               value={guardText(fight.guard, lang)}
             />
           )}
-          {mine === null && (
+          {choosing && (
             <TripFacts {...{ state, lang }} durationMs={offer.durationMs} energy={offer.energy} />
           )}
           {spying.more && <ProbesLeft {...{ lang, spying }} />}
@@ -101,7 +101,7 @@ export function RivalSheet({ state, rival, lang, onClose, onOrder }: Props) {
           sendLegend(
             lang,
             state.tier,
-            mine === null ? ["time", "energy"] : [],
+            choosing ? ["time", "energy"] : [],
             rivalSigns(rival, spying, fight.guard, asked),
             report,
           ),
