@@ -169,7 +169,13 @@ async function views() {
       { hidden: [{ slot: 12, name: WIDE }], lang: "fr", onAsk: no },
     ],
     ["ui/PoliticsPanel", "PoliticsPanel", { ...list, state }],
-    ["ui/PoliticsPanel", "PoliticsPanel", { ...list, state: elected }, , "chef-elu"],
+    [
+      "ui/AllianceSheet",
+      "AllianceSheet",
+      { ...list, state: elected, part: "politics", news: null, chat: null },
+      "ui/AllianceSheet",
+      "chef-elu",
+    ],
     [
       "ui/AttackBand",
       "AttackSheet",
@@ -337,6 +343,13 @@ const put = ({ name, html = "", module, props, press = [], isAlone = false }) =>
     if (one.scrollWidth > one.clientWidth + 1 && one.clientWidth > 1 && getComputedStyle(one).display !== "inline"
       && !one.closest("svg") && getComputedStyle(one).textOverflow !== "ellipsis" && one.textContent.includes("${WIDE}"))
       found.add("." + one.className + " déborde");
+  for (const row of box.querySelectorAll(".politics-row")) {
+    const [badge, ...others] = [".badge", ".politics-votes", "button"]
+      .map((one) => row.querySelector(one)?.getBoundingClientRect());
+    if (badge !== undefined && others.some((one) => one !== undefined && badge.right > one.left
+      && badge.left < one.right && badge.bottom > one.top && badge.top < one.bottom))
+      found.add("« Chef » recouvre la voix ou le bouton");
+  }
   const first = document.createTreeWalker(box, NodeFilter.SHOW_TEXT, (node) =>
     node.data.includes("${WIDE}") ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP).nextNode();
   const at = first?.parentElement.getBoundingClientRect();
