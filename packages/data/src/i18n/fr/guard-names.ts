@@ -13,8 +13,8 @@ export const frGuardNames = {
     "Retirer «\u00A0{name}\u00A0» partout\u00A0? Personne ne pourra plus le prendre.",
   "names.withdraw.confirm": "Retirer ce nom",
   "names.withdraw.back": "Annuler",
-  "names.kept": "Un autre gardien avait déjà gardé «\u00A0{name}\u00A0».",
-  "names.withdrawn": "Un autre gardien avait déjà retiré «\u00A0{name}\u00A0».",
+  "names.kept": "«\u00A0{name}\u00A0» avait déjà été gardé.",
+  "names.withdrawn": "«\u00A0{name}\u00A0» avait déjà été retiré.",
   "names.gone": "«\u00A0{name}\u00A0» n’est plus à regarder.",
   "names.failed": "Pas de réponse du serveur. Réessayez.",
 } as const;

@@ -122,8 +122,8 @@ describe("l'écran des noms signalés, pour un gardien", () => {
   });
 
   it.each([
-    ["kept", "Un autre gardien avait déjà gardé «\u00A0Vilain\u00A0»."],
-    ["withdrawn", "Un autre gardien avait déjà retiré «\u00A0Vilain\u00A0»."],
+    ["kept", "«\u00A0Vilain\u00A0» avait déjà été gardé."],
+    ["withdrawn", "«\u00A0Vilain\u00A0» avait déjà été retiré."],
     ["gone", "«\u00A0Vilain\u00A0» n’est plus à regarder."],
   ] as const)("déjà réglé, %s : dit en tête de la liste", async (outcome, text) => {
     const t = desk(outcome);

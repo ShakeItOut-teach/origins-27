@@ -14,8 +14,8 @@ export const enGuardNames = {
   "names.withdraw.ask": "Withdraw “{name}” everywhere? Nobody will be able to take it again.",
   "names.withdraw.confirm": "Withdraw it",
   "names.withdraw.back": "Cancel",
-  "names.kept": "Another guardian had already kept “{name}”.",
-  "names.withdrawn": "Another guardian had already withdrawn “{name}”.",
+  "names.kept": "“{name}” had already been kept.",
+  "names.withdrawn": "“{name}” had already been withdrawn.",
   "names.gone": "“{name}” is no longer waiting.",
   "names.failed": "No answer from the server. Try again.",
 } as const satisfies Record<keyof typeof frGuardNames, string>;
