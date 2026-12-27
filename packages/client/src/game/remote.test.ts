@@ -3,6 +3,7 @@ import {
   advance,
   applyOrder,
   createPlayer,
+  deserializeState,
   drawQuests,
   seasonEndsAt,
   serializeState,
@@ -22,6 +23,9 @@ function memory(initial: Record<string, string> = {}) {
     getItem: (key: string) => items.get(key) ?? null,
     setItem: (key: string, value: string) => {
       items.set(key, value);
+    },
+    removeItem: (key: string) => {
+      items.delete(key);
     },
   };
 }
@@ -83,11 +87,15 @@ function fakeServer(
   };
 }
 
-function setup(server: ReturnType<typeof fakeServer>, saved?: Record<string, string>) {
+function setup(
+  server: ReturnType<typeof fakeServer>,
+  saved?: Record<string, string>,
+  storage = memory(saved),
+) {
   let n = 0;
   const store = createStore({
     clock: () => Date.now(),
-    storage: memory(saved),
+    storage,
     newSeed: () => 1,
     remote: server.remote,
     newId: () => `ordre-${String((n += 1))}`,
@@ -633,5 +641,85 @@ describe("après la fermeture de la saison", () => {
     expect(store.getState().seed).toBe(99);
     expect(store.getState().now).toBe(end);
     stop();
+  });
+});
+
+describe("la partie gardée, retirée ou remplacée par un autre onglet (ADR 0222)", () => {
+  const game = (seed: number): string => serializeState(createPlayer(seed, START, START));
+  const tap: Order = { type: "harvest", taps: 1 };
+  const open = async (servers: readonly ReturnType<typeof fakeServer>[]) => {
+    const storage = memory({ [SAVE_KEY]: game(99) });
+    const stores = servers.map((server) => setup(server, undefined, storage));
+    const stops = stores.map((store) => store.start());
+    await vi.advanceTimersByTimeAsync(10);
+    return {
+      storage,
+      stores,
+      kept: () => storage.getItem(SAVE_KEY),
+      stop: () => {
+        for (const each of stops) each();
+      },
+    };
+  };
+
+  it("une partie effacée par un autre onglet n'est pas réécrite, jusqu'à la réponse du serveur", async () => {
+    const mute = fakeServer();
+    const tabs = await open([fakeServer(), mute]);
+    mute.failNext(3);
+    tabs.storage.removeItem(SAVE_KEY);
+    await vi.advanceTimersByTimeAsync(6_000);
+    expect(tabs.kept()).toBeNull();
+    expect(tabs.stores[1]?.send(tap).ok).toBe(true);
+    await vi.advanceTimersByTimeAsync(6_000);
+    expect(tabs.kept()).toBeNull();
+    await vi.advanceTimersByTimeAsync(6_000);
+    expect(mute.received).toHaveLength(1);
+    expect(tabs.kept()).not.toBeNull();
+    tabs.stop();
+  });
+
+  it("l'onglet qui efface ne réécrit rien avant d'être rechargé, même en s'arrêtant", async () => {
+    const tabs = await open([fakeServer()]);
+    tabs.storage.removeItem(SAVE_KEY);
+    await vi.advanceTimersByTimeAsync(6_000);
+    expect(tabs.kept()).toBeNull();
+    tabs.stop();
+    expect(tabs.kept()).toBeNull();
+  });
+
+  it("la partie d'un compte neuf n'est pas remplacée par celle de l'onglet resté ouvert", async () => {
+    const mute = fakeServer();
+    const tabs = await open([mute]);
+    mute.failNext(9);
+    tabs.storage.removeItem(SAVE_KEY);
+    tabs.storage.setItem(SAVE_KEY, game(5));
+    tabs.stores[0]?.send(tap);
+    await vi.advanceTimersByTimeAsync(6_000);
+    expect(tabs.kept()).toBe(game(5));
+    tabs.stop();
+  });
+
+  it("tant qu'aucun autre onglet n'y touche, la partie se range sans attendre le serveur", async () => {
+    const server = fakeServer();
+    const tabs = await open([server]);
+    server.failNext(9);
+    const before = tabs.kept();
+    await vi.advanceTimersByTimeAsync(6_000);
+    const later = tabs.kept();
+    expect(later).not.toBe(before);
+    tabs.stores[0]?.send(tap);
+    expect(tabs.kept()).not.toBe(later);
+    tabs.stop();
+  });
+
+  it("deux onglets de la même partie : chaque réponse du serveur la range", async () => {
+    const tabs = await open([fakeServer(), fakeServer()]);
+    for (const [index, store] of tabs.stores.entries()) {
+      store.send({ type: "harvest", taps: index + 1 });
+      await vi.advanceTimersByTimeAsync(1_000);
+      const { sugar } = deserializeState(tabs.kept() ?? "").resources;
+      expect(sugar).toBe(((index + 1) * MICRO) / 10);
+    }
+    tabs.stop();
   });
 });

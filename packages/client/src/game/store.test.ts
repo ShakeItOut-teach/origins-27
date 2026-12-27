@@ -87,6 +87,18 @@ describe("retour du joueur", () => {
     stop();
   });
 
+  it("sans serveur, une partie retirée du stockage s'y range de nouveau", () => {
+    const items = new Map([[SAVE_KEY, savedBuilding()]]);
+    const storage = {
+      getItem: (key: string) => items.get(key) ?? null,
+      setItem: (key: string, value: string) => void items.set(key, value),
+    };
+    const stop = createStore({ clock: () => 2000, storage, newSeed: () => 1 }).start();
+    items.delete(SAVE_KEY);
+    stop();
+    expect(items.has(SAVE_KEY)).toBe(true);
+  });
+
   it("ne dit rien à un nouveau joueur", () => {
     const store = createStore({ clock: () => 5000, storage: memory(), newSeed: () => 1 });
     store.start()();

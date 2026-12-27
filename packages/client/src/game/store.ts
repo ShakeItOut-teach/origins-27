@@ -118,15 +118,25 @@ export interface StoreDeps {
   readonly page?: EventTarget;
 }
 
-function loadSaved(deps: StoreDeps): PlayerState | null {
-  const saved = deps.storage.getItem(deps.saveKey ?? SAVE_KEY);
-  if (saved === null) return null;
+function readKept(kept: string | null): PlayerState | null {
   try {
-    return deserializeState(saved);
+    return kept === null ? null : deserializeState(kept);
   } catch {
-    // Sauvegarde illisible : on fait comme s'il n'y en avait pas.
     return null;
   }
+}
+
+function keptGame({ storage, saveKey = SAVE_KEY, remote }: StoreDeps) {
+  let kept = storage.getItem(saveKey);
+  return {
+    saved: readKept(kept),
+    keep: (state: PlayerState, fromServer = false): void => {
+      if (remote !== undefined && !fromServer && storage.getItem(saveKey) !== kept) return;
+      const next = serializeState(state);
+      storage.setItem(saveKey, next);
+      kept = next;
+    },
+  };
 }
 
 interface Heard {
@@ -315,7 +325,7 @@ function followClock(): {
 
 export function createStore(deps: StoreDeps): GameStore {
   const { remote } = deps;
-  const saved = loadSaved(deps);
+  const { saved, keep } = keptGame(deps);
   let state = saved ?? newGame(deps);
   let ready = remote === undefined || saved !== null;
   let lastSave = 0;
@@ -334,10 +344,9 @@ export function createStore(deps: StoreDeps): GameStore {
   const now = (): number => Math.max(deps.clock() + clockOffset, state.now);
   const retry = createRetry(follow, now, deps.page);
 
-  const save = (): void => {
-    // Tant que le serveur n'a pas répondu, la cellule affichée n'est pas celle du joueur.
+  const save = (fromServer?: boolean): void => {
     if (!ready) return;
-    deps.storage.setItem(deps.saveKey ?? SAVE_KEY, serializeState(state));
+    keep(state, fromServer);
     lastSave = state.now;
   };
 
@@ -358,7 +367,7 @@ export function createStore(deps: StoreDeps): GameStore {
     if (orders?.busy() === true) return;
     state = advance(server, Math.max(deps.clock() + clockOffset, server.now)).state;
     ready = true;
-    save();
+    save(true);
     notify();
   };
 

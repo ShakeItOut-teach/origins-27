@@ -5,6 +5,8 @@ Date : 2026-12-26 · État : proposée ; rien ici n'est une phrase du propriéta
 
 Change en partie l'ADR 0214 (« Ce qu'un joueur refusé voit » : il lit maintenant ce qui se passe) et l'ADR 0216 (« Ce qui reste », deuxième point).
 
+Changée en partie par l'ADR 0222 (27/12/2026) : l'autre onglet, resté ouvert, ne réécrit plus la partie retirée (décision 7).
+
 Aucune migration, aucun changement du serveur, aucune règle du livre changée, aucune dépendance, aucune clé de stockage nouvelle.
 
 Fichier de la barrière touché (C-02) : `docs/regles/dette.json`, à la baisse seulement (des lignes de commentaire en moins dans `CrashScreen.tsx`
