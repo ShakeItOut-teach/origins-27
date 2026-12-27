@@ -435,6 +435,33 @@ describe("avec le serveur : le suivi pendant que le joueur est là", () => {
     stop();
   });
 
+  it("de retour, on sait que les nouvelles sont demandées, jusqu'à la réponse ou la panne", async () => {
+    const server = fakeServer();
+    const store = setup(server);
+    expect(store.awaitsNews()).toBe(false);
+    const stop = store.start();
+    expect(store.awaitsNews()).toBe(true);
+    await vi.advanceTimersByTimeAsync(10);
+    expect(store.awaitsNews()).toBe(false);
+    store.leave();
+    await vi.advanceTimersByTimeAsync(10);
+    const answer = server.holdNext();
+    store.back();
+    await vi.advanceTimersByTimeAsync(2000);
+    expect(store.awaitsNews()).toBe(true);
+    answer();
+    await vi.advanceTimersByTimeAsync(10);
+    expect(store.awaitsNews()).toBe(false);
+    server.failNext(3);
+    store.back();
+    expect(store.awaitsNews()).toBe(true);
+    await vi.advanceTimersByTimeAsync(10);
+    expect(store.awaitsNews()).toBe(false);
+    await vi.advanceTimersByTimeAsync(3000);
+    expect(store.awaitsNews()).toBe(false);
+    stop();
+  });
+
   it("la page revenue raconte toujours le bilan, renforts ou pas", async () => {
     const server = fakeServer({ initial: presentWithEscort(Date.now()) });
     const store = setup(server);
