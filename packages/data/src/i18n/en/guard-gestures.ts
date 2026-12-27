@@ -16,6 +16,7 @@ export const enGuardGestures = {
   "gesture.stockOpen": "Stock opened",
   "gesture.stockNewSeen": "New item seen in the stock",
   "gesture.tooOldSeen": "Site too old: reload offered",
+  "gesture.crowdedSeen": "Too many new accounts on the connection: wait shown",
   "gesture.foeAtSeen": "Other side’s position seen in a report",
   "gesture.foeAtMap": "“See on the map” from a report",
   "gesture.spotBack": "Page reopened where it was left",

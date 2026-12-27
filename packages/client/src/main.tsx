@@ -14,6 +14,7 @@ import type { ApiDeps } from "./game/api";
 import { SERVER } from "./game/config";
 import { Raiding } from "./game/raiding";
 import { countGesturesOn, noteGesture } from "./game/gestures";
+import { dropOrphanGame } from "./game/orphanGame";
 import { isNotifyOpen, openedFromNotification } from "./game/notify";
 import { followVisibility } from "./game/pageVisibility";
 import { keepPinchSettingOn, viewportContent } from "./game/pinch";
@@ -189,7 +190,10 @@ const api =
       });
 
 // Les gestes faits à l'écran ne se comptent que s'ils peuvent partir au serveur (règle C-17).
-if (api !== null) countGesturesOn(window.localStorage);
+if (api !== null) {
+  countGesturesOn(window.localStorage);
+  dropOrphanGame(window.localStorage);
+}
 
 // Le jeu ouvert en touchant une notification (QV-20) : compté une fois, puis l'adresse nettoyée.
 if (openedFromNotification(window.location.search)) {
@@ -239,6 +243,7 @@ const store = createStore({
   ...(trial ? { saveKey: TRIAL_SAVE_KEY } : {}),
   storage: window.localStorage,
   newSeed: () => crypto.getRandomValues(new Uint32Array(1))[0] ?? 1,
+  page: window,
   ...(guarded === null ? {} : { remote: guarded.remote }),
 });
 // Revenu dans le jeu sans recharger la page (souvent, sur un téléphone) : le jeu redemande ce qui
@@ -308,6 +313,7 @@ function Root() {
           <SeasonGate
             store={store}
             clock={clock}
+            session={api?.session ?? null}
             account={api?.account ?? null}
             community={api?.community ?? null}
             installer={installer}
