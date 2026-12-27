@@ -10,6 +10,7 @@ const OUT = process.argv[3] ?? null;
 const PORT = Number(process.argv[4] ?? 9391);
 
 const SIZES = [
+  [320, 455],
   [320, 568],
   [375, 667],
   [375, 812],
@@ -35,10 +36,21 @@ const seen = `(() => {
     const box = element.getBoundingClientRect();
     return [box.left, box.top, box.right, box.bottom].map(Math.round);
   };
+  const brightness = (color) =>
+    Math.max(...(color.match(/[\\d.]+/g) ?? [0]).slice(0, 3).map(Number)) / 255;
+  const light = (element, cover) => {
+    if (element === null) return null;
+    const over = cover === undefined ? null : getComputedStyle(element, cover);
+    const hidden = over === null ? 0 : Number(over.opacity);
+    const under = brightness(getComputedStyle(element).backgroundColor);
+    return hidden * brightness(over?.backgroundColor ?? "0") + (1 - hidden) * under;
+  };
   const video = document.querySelector(".film video");
   return {
     still: document.querySelector(".film.is-still") !== null,
     go: at(".film-go"),
+    goLight: light(document.querySelector(".film-go"), "::after"),
+    playLight: light(document.querySelector('[data-testid="arrival-play"]')),
     stake: at(".film-stake"),
     sound: at(".film-sound"),
     play: at('[data-testid="arrival-play"]'),
@@ -67,6 +79,7 @@ const seen = `(() => {
       src: video.getAttribute("src"),
     },
     focus: document.activeElement?.dataset.testid ?? null,
+    ringed: document.querySelector(":focus-visible")?.dataset.testid ?? null,
   };
 })()`;
 
@@ -91,6 +104,18 @@ function layoutProblems(shown, width, height) {
       if (meets(shown[one], shown[other])) problems.push(`${one} touche ${other}`);
   for (const wide of shown.lines)
     if (wide > shown.room) problems.push(`un titre de ${wide} px pour ${shown.room} px`);
+  return problems;
+}
+
+const isWhite = (light) => light !== null && light > 0.9;
+const isDark = (light) => light !== null && light < 0.2;
+
+function whiteProblems(shown, { go, play = false }) {
+  const problems = [];
+  if (!(go ? isWhite : isDark)(shown.goLight))
+    problems.push(`« C'est parti » n'est pas ${go ? "blanc" : "sombre"} (${shown.goLight})`);
+  if (play !== (shown.playLight === null ? false : isWhite(shown.playLight)))
+    problems.push(`le bouton « lecture » ${play ? "n'est pas" : "est"} blanc`);
   return problems;
 }
 
@@ -149,17 +174,32 @@ async function looks(browser, report) {
           await page.evaluate(seek(at));
           await sleep(500);
           const shown = await page.evaluate(seen);
-          const problems = layoutProblems(shown, width, height);
+          const problems = [
+            ...layoutProblems(shown, width, height),
+            ...whiteProblems(shown, { go: at >= 59.7 }),
+          ];
           if (shown.step === null && shown.title === null) problems.push("aucun texte");
           report(`${name} ${moment}`, problems);
           await shoot(page, OUT, { width, height }, `${moment}-${lang}`);
         }
+      await page.evaluate(seek(18));
+      await sleep(500);
+      const again = await page.evaluate(seen);
+      report(`${name} film vu, qui recommence`, [
+        ...layoutProblems(again, width, height),
+        ...whiteProblems(again, { go: true }),
+      ]);
+      await shoot(page, OUT, { width, height }, `film-vu-${lang}`);
       await page.close();
 
       const wait = await arrive(browser, { width, height, lang, network: holdFilm });
       await sleep(600);
-      report(`${name} attente`, layoutProblems(await wait.evaluate(seen), width, height));
-      await shoot(wait, OUT, { width, height }, `attente-${lang}`);
+      const waited = await wait.evaluate(seen);
+      report(`${name} film qui charge`, [
+        ...layoutProblems(waited, width, height),
+        ...whiteProblems(waited, { go: false }),
+      ]);
+      await shoot(wait, OUT, { width, height }, `film-qui-charge-${lang}`);
       await wait.close();
 
       const fixed = await arrive(browser, { width, height, lang, still: true });
@@ -167,6 +207,7 @@ async function looks(browser, report) {
       const shown = await fixed.evaluate(seen);
       const problems = layoutProblems(shown, width, height);
       if (!shown.still || shown.list === null) problems.push("pas de page sans film");
+      problems.push(...whiteProblems(shown, { go: true }));
       report(`${name} sans film`, problems);
       await shoot(fixed, OUT, { width, height }, `sans-film-${lang}`);
       await fixed.close();
@@ -272,7 +313,8 @@ async function asksEverywhere(browser, report) {
     }
     if (!shown.still || shown.list === null || shown.goal === null)
       problems.push("la page sans film n'est pas entière");
-    if (shown.focus !== "arrival-descend") problems.push("« C'est parti » n'a pas le focus");
+    if (shown.focus !== "arrival-play") problems.push("le bouton « lecture » n'a pas le focus");
+    problems.push(...whiteProblems(shown, { go: false, play: true }));
     await shoot(page, OUT, size, `lecture-${size.lang}`);
     await page.tap(PLAY);
     const after = await until(page, playing, 8000);
@@ -280,6 +322,9 @@ async function asksEverywhere(browser, report) {
     else {
       if (after.play !== null || after.still) problems.push("la page reste sans film");
       problems.push(...layoutProblems(after, size.width, size.height));
+      problems.push(...whiteProblems(after, { go: false }));
+      if (after.focus !== "arrival-descend") problems.push("touché, le focus est perdu");
+      if (after.ringed !== null) problems.push("touché du doigt, un contour de clavier paraît");
       await page.evaluate(seek(18));
       await sleep(500);
       await shoot(page, OUT, size, `lecture-touchee-${size.lang}`);
@@ -307,13 +352,16 @@ async function asksAgain(browser, report) {
   check(refused.play !== null && refused.still, "toucher refusé : le bouton ne revient pas");
   check((await plays()) === 2, "toucher refusé : le film est redemandé sans fin");
   await page.evaluate("window.touchIsEnough = true");
+  check(refused.focus === "arrival-play", "le focus ne revient pas au bouton");
+  await page.press(TAB);
+  check((await page.evaluate(seen)).focus === "arrival-descend", "Tab ne mène pas à la suite");
   await page.press({ ...TAB, modifiers: 8 });
   check((await page.evaluate(seen)).focus === "arrival-play", "le clavier ne mène pas au bouton");
   await shoot(page, OUT, PHONE, "lecture-clavier-fr");
   await page.press(ENTER);
   const started = await until(page, playing, 8000);
   check(started !== null && started.play === null, "au clavier, le film ne part pas");
-  check(started?.focus === "arrival-descend", "le film parti, le focus est perdu");
+  check(started?.ringed === "arrival-descend", "le film parti, le focus est perdu");
   check(started?.video?.muted === true, "le film part avec du son");
 
   await page.tap(".film-sound");
@@ -330,6 +378,20 @@ async function asksAgain(browser, report) {
     (await until(page, (now) => now.play !== null, 2000)) !== null,
     "page retrouvée : le bouton ne revient pas",
   );
+  problems.push(...whiteProblems(await page.evaluate(seen), { go: false, play: true }));
+  await page.tap(PLAY);
+  await until(page, playing, 2000);
+  await page.evaluate(seek(60));
+  await sleep(500);
+  await page.evaluate(seek(18));
+  await page.evaluate(hide(true));
+  await page.evaluate(hide(false));
+  const seenAgain = await until(page, (now) => now.play !== null, 2000);
+  check(seenAgain !== null, "film vu, page retrouvée : le bouton ne revient pas");
+  if (seenAgain !== null) problems.push(...whiteProblems(seenAgain, { go: true }));
+  check(seenAgain?.focus === "arrival-descend", "film vu : « C'est parti » perd le focus");
+  await sleep(400);
+  await shoot(page, OUT, PHONE, "lecture-film-vu-fr");
   check(await leaves(page), "« C'est parti » ne mène pas à la suite");
   check(
     (await page.evaluate(`window.film.getAttribute("src")`)) === null,
@@ -390,7 +452,7 @@ function invite(request, response) {
 async function asksInvited(browser, report) {
   const server = await between(invite);
   const base = `http://127.0.0.1:${server.address().port}`;
-  for (const [width, height] of [[320, 455], ...SIZES])
+  for (const [width, height] of SIZES)
     for (const lang of ["fr", "en"]) {
       const size = { width, height };
       const { page, shown } = await askingPage(browser, { ...size, lang, base, before: hostLater });
@@ -403,8 +465,14 @@ async function asksInvited(browser, report) {
         if (String(met.play) !== String(shown?.play)) problems.push("le bouton a bougé");
         if (meets(met.play, met.banner)) problems.push("le bouton touche le texte du bandeau");
         problems.push(...layoutProblems(met, width, height));
+        problems.push(...whiteProblems(met, { go: false, play: true }));
       }
       await shoot(page, OUT, size, `lecture-invite-${lang}`);
+      await page.tap(PLAY);
+      const after = await until(page, playing, 8000);
+      if (after === null) problems.push("le toucher ne lance pas le film");
+      else if (meets(shown?.play ?? null, after.sound))
+        problems.push("le bouton « lecture » était à la place de celui du son");
       report(`${width}x${height}-${lang} invité, économie d'énergie`, problems);
       await page.close();
     }
@@ -480,7 +548,7 @@ async function cutMidway(browser, report) {
 const TURTLE = [248 / 1170, 580 / 1170];
 
 async function lostPicture(browser, report) {
-  for (const [width, height] of [...SIZES.slice(0, 3), SIZES[5]]) {
+  for (const [width, height] of SIZES.filter(([wide, tall]) => tall > 500 && tall > wide)) {
     const page = await arrive(browser, {
       width,
       height,
