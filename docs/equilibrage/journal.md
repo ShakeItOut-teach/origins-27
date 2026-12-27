@@ -5721,3 +5721,13 @@ dixième (`friendTenth`) et à trente payés (`friendThirtieth`), coffres pris (
 - **Mesure avant et après** : aucune. Les robots n'invitent personne et ne font pas de tutos.
 
 **À surveiller** : les cinq totaux de l'entrée du 25/12, et le nombre de coffres pris par joueur et par saison.
+
+## 2026-12-27 — Demander en ami (ADR 0225, aucun chiffre existant changé)
+
+Trois chiffres nouveaux dans `FRIENDS` (`packages/data/src/friends.ts`) : `asksPerWindow: 10`, `askDays: 7` et `asksShown: 50`.
+
+- **D'où ils viennent** : dix demandes au plus en sept jours, de la conception (5.6) ; cinquante demandes reçues montrées. Les trois sont des **choix de Claude, à confirmer**.
+- **Ce que cela change** : rien aujourd'hui, aucun bouton n'existe encore. Des amis par accord ne donnent ni coffre, ni bonus.
+- **Mesure avant et après** : aucune. Les robots ne demandent personne en ami.
+
+**À surveiller** quand les boutons seront là : demandes envoyées (`friendAskSent`), acceptées (`friendAskAccepted`) et refusées (`friendAskRefused`).

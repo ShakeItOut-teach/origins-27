@@ -6,6 +6,9 @@ partie de `prochaine-version` (a3d369a5). Suite des ADR 0194, 0199, 0205 et 0211
 
 Change en partie l'ADR 0209 (« Ce qui reste », deuxième point) : l'ami né pendant le transfert n'est plus inscrit sous l'ancien compte.
 
+Changée en partie par l'ADR 0225 (27/12/2026) : la boucle de verrous est dans `verrouiller_amis`, partagée avec les demandes d'ami, et prend les deux comptes avant les verrous d'amis. « Ce qui
+reste » : le deuxième point est fermé (l'arrivée garde sa place, sans erreur), le troisième est fait. Deux fonctions de plus prennent ces verrous, dans le même ordre.
+
 Une migration, rien à l'écran, aucun format de partie changé, aucune règle du livre changée.
 
 ## Contexte
