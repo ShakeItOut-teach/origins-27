@@ -31,3 +31,8 @@
 .friend-requests-unknown p {
   margin: 0;
 }
+
+.friend-requests .friends-all .wait-dot {
+  top: calc(50% - 5px);
+  right: var(--space-1);
+}

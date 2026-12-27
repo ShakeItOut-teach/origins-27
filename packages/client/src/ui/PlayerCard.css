@@ -22,3 +22,10 @@
 .player .button {
   justify-self: stretch;
 }
+
+@media (max-height: 600px) {
+  .player-face {
+    width: 104px;
+    height: 104px;
+  }
+}
