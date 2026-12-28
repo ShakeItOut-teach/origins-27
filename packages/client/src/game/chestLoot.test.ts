@@ -68,6 +68,32 @@ describe("plusieurs coffres ouverts d'un geste (QV-09)", () => {
     expect(addLoot(one, two)).toEqual({ sugar: 4, bricks: 4, proteins: 1, energy: 2, boosts: 3 });
   });
 
+  it("les coffres de héros aussi s'additionnent, même quand un seul coffre en contient", () => {
+    const plain = { sugar: 1, bricks: 0, proteins: 0, energy: 0, boosts: 0 };
+    const top = { ...plain, heroChests: 5 };
+    expect(addLoot(top, { ...plain, heroChests: 4 }).heroChests).toBe(9);
+    expect(addLoot(top, plain).heroChests).toBe(5);
+    expect(addLoot(plain, top).heroChests).toBe(5);
+    expect(addLoot(plain, plain)).not.toHaveProperty("heroChests");
+  });
+
+  it("« Tout ouvrir » annonce autant de coffres de héros que le moteur en donne", () => {
+    const league = (heroChests: number): RewardChest => ({ ...chest, kind: "league", heroChests });
+    let state: PlayerState = {
+      ...createPlayer(1, 0, 1000),
+      tier: 7,
+      chests: [chest, league(5), chest, league(3)],
+    };
+    const before = state.heroes.chests;
+    const send = (order: Order) => {
+      const result = applyOrder(state, order, 1000);
+      if (result.ok) state = result.state;
+      return result;
+    };
+    expect(openAllChests(send, 4)).toMatchObject({ loot: { heroChests: 8 }, count: 4 });
+    expect(state.heroes.chests - before).toBe(8);
+  });
+
   it("chaque coffre part par son propre ordre, et le moteur les vide tous", () => {
     let state: PlayerState = {
       ...createPlayer(1, 0, 1000),

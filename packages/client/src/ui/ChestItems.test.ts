@@ -48,6 +48,17 @@ describe("les gains du champignon (G-35, G-60, ADR 0166)", () => {
     expect(html).toContain('aria-label="ATP\u00a0: +120"');
   });
 
+  it("un coffre de ligue des premiers dit ses coffres de héros, au singulier comme au pluriel", () => {
+    const html = items({ ...FULL, heroChests: 5 });
+    expect(html).toContain('aria-label="+5 coffres de héros"');
+    expect(html.match(/data-icon="chest"/g)).toHaveLength(1);
+    expect(html.replace(/<[^>]*>/g, " ").trim()).toMatch(/\+5$/);
+    expect(items({ ...NOTHING, heroChests: 1 })).toContain('aria-label="+1 coffre de héros"');
+    expect(items({ ...NOTHING, heroChests: 1 }, "en")).toContain('aria-label="+1 hero chest"');
+    expect(items({ ...NOTHING, heroChests: 4 }, "en")).toContain('aria-label="+4 hero chests"');
+    expect(items(FULL)).not.toContain('data-icon="chest"');
+  });
+
   it("les gains du champignon sont posés en moins d'une seconde", () => {
     const { seconds } = readTokens();
     const orders = [...items(FULL).matchAll(/--chest-order:([\d.]+)/g)].map(([, n]) => Number(n));

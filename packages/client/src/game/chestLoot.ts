@@ -13,6 +13,7 @@ export interface ChestLoot {
   readonly proteins: number;
   readonly energy: number;
   readonly boosts: number;
+  readonly heroChests?: number;
 }
 
 export interface OpenedChests {
@@ -22,12 +23,14 @@ export interface OpenedChests {
 
 /** Ce que plusieurs coffres ont donné, mis ensemble (QV-09). */
 export function addLoot(a: ChestLoot, b: ChestLoot): ChestLoot {
+  const heroChests = (a.heroChests ?? 0) + (b.heroChests ?? 0);
   return {
     sugar: a.sugar + b.sugar,
     bricks: a.bricks + b.bricks,
     proteins: a.proteins + b.proteins,
     energy: a.energy + b.energy,
     boosts: a.boosts + b.boosts,
+    ...(heroChests > 0 ? { heroChests } : {}),
   };
 }
 

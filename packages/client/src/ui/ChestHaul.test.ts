@@ -63,6 +63,7 @@ describe("le bilan de plusieurs coffres de ressources (ADR 0185)", () => {
 
   it.each([
     ["tout", FULL],
+    ["tout, et des coffres de héros", { ...FULL, heroChests: 8 }],
     ["du sucre seul", { ...FULL, bricks: 0, proteins: 0, energy: 0, boosts: 0 }],
   ])("le « ? » nomme chaque icône montrée, et aucune autre : %s (G-60)", (_, loot) => {
     const foot = haul(loot).split('data-testid="summary-gains"')[1] ?? "";
