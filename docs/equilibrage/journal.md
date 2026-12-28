@@ -5836,8 +5836,8 @@ rencontres gagnées par la meilleure lignée, à armée égale, dans la pire des
 | ---------------------- | ------ | ------ | ------ | ------- | ------ | ------ | ------- | ------ | ------- |
 | Pilleur, avant         | 2      | 2      | 2      | 2       | **1**  | 2      | 2       | 2      | 2       |
 | Pilleur, après         | **1**  | 2      | 2      | 2       | 2      | 2      | 2       | 2      | 2       |
-| Lignée, avant          | 6,5    | **8**  | 6,5    | 7       | 7,5    | 7      | 6,5     | 6,5    | 7       |
-| Lignée, après          | **8**  | **8**  | 6,5    | 7       | 7      | 7      | 7       | 7      | 7,5     |
+| Lignée, avant          | 6,5    | **8**  | 7      | 7       | 7,5    | 7      | 6,5     | 6,5    | 7       |
+| Lignée, après          | **8**  | **8**  | 7      | 7       | 7      | 7      | 7       | 7      | 7,5     |
 
 Le pilleur bat le récolteur et le paisible dans les neuf mondes, avant et après.
 
@@ -5846,7 +5846,23 @@ au lieu de 2 au moins) et « aucune lignée ne gagne toutes ses rencontres » (8
 monde sur neuf manquait déjà le premier (1/27/4) et un sur neuf le second (7/27/5). Après, c'est un sur neuf et deux sur neuf.
 `tournoi-mondes.test.ts`, qui joue le premier sur plusieurs mondes, est vert. Les autres contrôles des robots aussi (170 sur 172).
 
-**Pas mesuré** : `pnpm test:mondes`, qui juge les lignées en médiane sur huit mondes ; de vrais joueurs.
+**Les huit mondes de `pnpm test:mondes`**, joués avec et sans ce changement, sur la même base (`23bf786f`). « Tout au rang 20 » : pilleur
+/ présent. Le récolteur ne bouge pas.
+
+| Graine / monde / place | 1/11/3  | 2/22/7  | 3/33/12 | 4/44/20     | 5/55/31 | 6/66/3  | 7/77/10 | 8/88/17 |
+| ---------------------- | ------- | ------- | ------- | ----------- | ------- | ------- | ------- | ------- |
+| Rang 20, avant         | 23 / 22 | 22 / 23 | 24 / 24 | 24 / 22     | 23 / 24 | 23 / 24 | 23 / 23 | 24 / 24 |
+| Rang 20, après         | 22 / 22 | 23 / 22 | 24 / 23 | **25** / 24 | 24 / 24 | 23 / 24 | 22 / 23 | 24 / 23 |
+| Pilleur, avant         | 2       | 2       | 2       | 2           | 2       | 2       | 2       | 2       |
+| Pilleur, après         | 2       | 2       | 2       | 2           | 2       | 2       | 2       | 2       |
+| Lignée, avant          | **8**   | **8**   | 7       | 6           | **8**   | 6       | 7       | 7,5     |
+| Lignée, après          | 7       | 7,5     | 7,5     | 7           | 6,5     | 6       | 7       | 7,5     |
+
+**Un troisième contrôle est rouge**, dans le monde 44 : le grand pilleur a tout au rang 20 au jour 25, la borne est le jour 24. Sans ce
+changement, les 32 contrôles des huit mondes passent ; avec lui, 31. Les médianes passent toutes. Sur les seize mondes des deux tableaux (3/33/12 est
+dans les deux), le pilleur perd contre le présent dans un monde avant comme après, et une lignée est invincible dans quatre mondes avant, deux après.
+
+**Pas mesuré** : de vrais joueurs.
 
 **À surveiller** : `raidFirst` par palier, et la part de `raidFirstTired`, les attaques que l'ancien prix aurait bloquées. La part des tutos
 « Attaquer » finis monte aussi à cause des attaques rentrées avant le tuto : elle ne dit pas si l'énergie bloquait.
