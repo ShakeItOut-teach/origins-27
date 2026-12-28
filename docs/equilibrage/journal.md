@@ -6235,3 +6235,14 @@ même, n'envoie qu'une sortie à la fois jusqu'au palier 4. Ce programme est hor
 `C:/Users/thier/Desktop/origins-27/reports/outils-premiere-heure/`. Défi : `simulate(PROFILES.debutant, graine, 6 * 3600, { huntsWon: 99 })`,
 graines 1 à 24. Nés en cours de saison : les mêmes graines, dix heures après le début du jour 9, 14 ou 20. Duels, 48 mondes : les seize de l'ADR 0241, puis graine 20 + i, monde 100 + 13 × i, place 1 + (7 × i modulo 50), i de 0 à 31 ; 48 autres : graine
 101 + i, monde 2000 + 17 × i, place 1 + (11 × i modulo 500), i de 0 à 47.
+
+## 2026-12-28 — Un rival pillé garde sa rancune (ADR 0249, aucun chiffre du jeu changé)
+
+**Intention :** un rival pillé cherche à se venger pendant environ 26 heures, comme annoncé le 07/12/2026. Le nombre d'attaques ne
+bouge pas : elles viennent plus souvent de ceux qu'on a pillés.
+
+**Changement :** aucun chiffre. `grudgeHours` (24) et les envies de chaque caractère restent. Le moteur effaçait la rancune à minuit,
+à chaque visite et à chaque ordre ; il la garde maintenant jusqu'à sa fin (`packages/core/src/grudge.ts`).
+
+**Correction de l'entrée du 07/12/2026.** Elle disait que la rancune « vaut aussi après un pillage raté ». C'est faux, et ça l'était
+déjà ce jour-là : seul un pillage réussi ferme la place, donc seul un pillage réussi laisse une rancune. La règle ne change pas.

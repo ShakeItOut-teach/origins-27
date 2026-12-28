@@ -1,0 +1,58 @@
+# ADR 0249 — Un rival pillé garde sa rancune
+
+Date : 2026-12-28 · État : acceptée (demande du propriétaire du 28/12/2026).
+Branche `rancune-gardee`, partie de `prochaine-version`.
+
+## Contexte
+
+Le propriétaire, le 28/12/2026 vers 13 h, mot pour mot :
+
+> « Corrige aussi la rancune des rivaux quand c'est prêt »
+
+Il répondait à ceci, écrit par Claude :
+
+> « Un rival que tu pilles est censé chercher à se venger pendant environ 26 heures. En réalité, il oublie dès que
+> tu reviens dans le jeu. (…) La corriger ne donnerait pas plus d'attaques, mais elles viendraient plus souvent de
+> ceux que tu as pillés. Je le ferai à part, après les lots promis, avec ses propres mesures pour ne pas pénaliser
+> ceux qui jouent peu. »
+
+La règle existe depuis le 07/12/2026 (ADR 0073, décision 2 ; journal d'équilibrage du même jour). Un rival défensif
+pillé a six fois plus envie de venir, un opportuniste quatre fois, jusqu'à 24 heures après la réouverture de sa place.
+
+Le moteur la lit dans `placeReadyAt`, l'instant où une place pillée se rouvre. Mais `settle`
+(`packages/core/src/advance.ts`) effaçait cette entrée dès l'instant passé : à minuit, à chaque visite et à chaque ordre.
+La rancune ne tenait donc que les deux heures de repos de la place, puis jusqu'à la première de ces trois choses.
+
+## Décision
+
+1. **L'entrée d'un rival reste jusqu'à la fin de sa rancune**, puis part. Un lieu, une proie, un gisement, un
+   prédateur ou un Léviathan s'oublient dès qu'ils sont prêts, comme avant.
+2. **Aucun chiffre ne change** : ni la durée, ni l'envie de chaque caractère, ni le nombre d'attaques.
+3. **Une seule définition** : `packages/core/src/grudge.ts` dit quand une rancune finit. Le tirage de l'attaquant et
+   le ménage la lisent tous les deux.
+4. **Un pillage raté ne laisse pas de rancune**, comme depuis toujours. Le journal du 07/12/2026 et deux commentaires
+   disaient le contraire : c'était une erreur de lecture du code par Claude, pas une décision du propriétaire. L'ADR 0073
+   dit « vient de le piller ».
+
+## Ce qui ne bouge pas
+
+- **Le repos.** Une entrée passée ne ferme rien : `restingMs` rend 0, la place se pille à nouveau, et l'écran ne montre
+  aucun compte à rebours.
+- **La sauvegarde.** Sa forme est la même (un identifiant, un instant) : pas de nouvelle version. Une version d'avant
+  relit ces entrées sans erreur et les efface à la visite suivante : le retour arrière est simple.
+- **Sa taille.** Une entrée pèse une vingtaine de signes. Il y en a une au plus par rival, et chacune part 24 heures
+  après la réouverture de la place.
+- **Les autres joueurs.** Cette table ne sort pas de la partie de celui qui pille.
+- **Un site resté ouvert** peut montrer un autre attaquant que le serveur jusqu'au rechargement, comme avant.
+
+Le serveur calcule une absence d'un bond, l'écran par petits pas. Après un pillage, ils pouvaient désigner deux
+attaquants différents ; ils désignent maintenant le même.
+
+Une rancune déjà effacée en ligne ne revient pas : la règle vaut pour les pillages rentrés après la mise en ligne, et pour ceux
+dont la place était encore fermée.
+
+## Ce qu'on vérifie
+
+`packages/core/src/grudge.test.ts`, dans la goutte et dans l'océan : la rancune tient après une visite, un ordre et
+minuit ; elle finit à l'heure et ne laisse rien dans la sauvegarde ; la place reste ouverte ; un pillage raté n'en
+laisse pas ; les autres lieux s'oublient comme avant ; d'un bond ou par petits pas, le même attaquant vient.
