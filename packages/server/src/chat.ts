@@ -195,19 +195,17 @@ export async function handleChat(
   chat: ChatRepository,
   playerId: string,
   body: unknown,
-  onSaid?: (text: string) => Promise<boolean>,
+  onRead?: (messages: readonly ChatMessage[]) => Promise<boolean>,
 ): Promise<ChatReply> {
   const parsed = ChatRequestSchema.safeParse(body ?? {});
   if (!parsed.success) return { status: "invalid" };
   const request = parsed.data;
-  let moved = false;
   if ("texte" in request) {
     const text = cleanMessage(request.texte);
     if (text === null) return { status: "invalid" };
     const written = await chat.write(playerId, text);
     if (written === "noBench") return { status: "closed" };
     if (written === "tooMany") return { status: "tooMany" };
-    moved = (await onSaid?.(text)) === true;
   } else if ("signaler" in request) {
     await chat.report(playerId, request.signaler);
   } else if ("masquer" in request) {
@@ -220,6 +218,7 @@ export async function handleChat(
   const messages = await chat.read(playerId);
   if (messages === null) return { status: "closed" };
   const hidden = await chat.hidden(playerId);
+  const moved = Object.keys(request).length === 0 && (await onRead?.(messages)) === true;
   return { status: "done", messages, hidden, ...(moved ? { quest: true } : {}) };
 }
 

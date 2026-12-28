@@ -5,11 +5,11 @@ export interface Said {
 
 const HELLO: ReadonlySet<string> = new Set([
   ...["bonjour", "bonsoir", "salut", "coucou", "hello", "hey", "hi"],
-  ...["yo", "slt", "bjr", "bsr", "cc", "wesh", "hola"],
+  ...["yo", "slt", "bjr", "bsr", "cc", "wesh", "hola", "helo"],
 ]);
 
 const EMOJI =
-  /(?![©®™])\p{Extended_Pictographic}|\p{Regional_Indicator}|(?<!\S)(?:[:;]-?[)D(P]|<3)(?!\S)/u;
+  /(?![©®™])\p{Extended_Pictographic}|\p{Regional_Indicator}|(?<!\S)(?:[:;]-?[)D(Pp]|<3)(?!\S)/u;
 
 const plain = (word: string): string =>
   word
@@ -18,7 +18,15 @@ const plain = (word: string): string =>
     .toLowerCase()
     .replace(/(.)\1{2,}/gu, "$1");
 
+const QUOTE = /^(?:« .+? : .+? »|".+?: .+?")(?= |$)/u;
+
+const greets = (word: string): boolean => {
+  const simple = plain(word);
+  return HELLO.has(simple) || HELLO.has(simple.replace(/(.)\1/gu, "$1"));
+};
+
 export function saidIn(text: string): Said {
-  const words = text.match(/\p{L}[\p{L}\p{M}]*/gu) ?? [];
-  return { hello: words.some((word) => HELLO.has(plain(word))), emoji: EMOJI.test(text) };
+  const own = text.replace(QUOTE, "");
+  const words = own.match(/\p{L}[\p{L}\p{M}]*/gu) ?? [];
+  return { hello: words.some(greets), emoji: EMOJI.test(own) };
 }

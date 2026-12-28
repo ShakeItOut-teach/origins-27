@@ -638,8 +638,7 @@ describe("/discussion", () => {
     expect(t.db.argsOf("ecrire_message")).toEqual([
       { ...READ, p_texte: "Salut à tous", p_par_minute: CHAT_LIMITS.perMinute },
     ]);
-    const talk = t.names().filter((name) => name !== "etats_joueur");
-    expect(talk.slice(-3)).toEqual(["ecrire_message", "lire_messages", "lire_masques"]);
+    expect(t.names().slice(-3)).toEqual(["ecrire_message", "lire_messages", "lire_masques"]);
   });
 
   it("signaler : la base reçoit le message et le seuil de masquage", async () => {

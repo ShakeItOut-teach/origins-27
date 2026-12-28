@@ -307,6 +307,7 @@ export async function handleSaid(
   playerId: string,
   said: Parameters<typeof allianceSaid>[1],
 ): Promise<boolean> {
+  if (deps.clock() >= seasonEndOf(deps.seasonStart)) return false;
   const stored = await deps.repo.load(playerId);
   if (stored === null) return false;
   if (!awaitsWords(deserializeState(stored.state), said, deps.clock())) return false;
@@ -318,7 +319,7 @@ export async function handleSaid(
     if (now >= seasonEndsAt(loaded.state)) return false;
     const step = advance(loaded.state, now);
     const { state } = allianceSaid(step.state, said);
-    if (state.quests === step.state.quests) return false;
+    if (state.quests === loaded.state.quests) return false;
     const written = await deps.repo.commit({
       playerId,
       expectedVersion: loaded.version,
@@ -328,7 +329,7 @@ export async function handleSaid(
     if (!written) continue;
     await follow(deps, playerId, state, [], null);
     if (step.events.length > 0) deps.onCatchUp?.(step.events);
-    return true;
+    return state.quests !== step.state.quests;
   }
   return false;
 }

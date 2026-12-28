@@ -1,5 +1,6 @@
 import { DAY_MS, advance, createPlayer, serializeState } from "@o27/core";
 import type { PlayerState } from "@o27/core";
+import { CHAT_COMFORT } from "@o27/data";
 import type { QuestId } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { saidIn } from "./chatWords";
@@ -7,6 +8,8 @@ import { MESSAGE, START, setup } from "./router-setup";
 
 const AT = START + 10 * DAY_MS;
 const PLAYER = "10000000-0000-4000-8000-000000000001";
+
+const LATER = 15_000;
 
 describe("reconnaître un bonjour et un émoji", () => {
   it("un bonjour, accents, majuscules et lettres répétées compris", () => {
@@ -21,6 +24,19 @@ describe("reconnaître un bonjour et un émoji", () => {
       expect(saidIn(text), text).toEqual({ hello: true, emoji: false });
     for (const text of ["on attaque", "this", "12", "chill", ""])
       expect(saidIn(text), text).toEqual({ hello: false, emoji: false });
+  });
+
+  it("heyy, saluut, helloo et :p comptent", () => {
+    for (const text of ["heyy", "saluut", "helloo"]) expect(saidIn(text).hello, text).toBe(true);
+    expect(saidIn("bien joué :p").emoji).toBe(true);
+    for (const text of ["c bon", "chill"]) expect(saidIn(text).hello, text).toBe(false);
+  });
+
+  it("le message cité d'un allié ne compte pas, ce qui le suit oui", () => {
+    for (const quote of ["« Nora : Bonjour 🎉 »", "« Hey : on attaque »", '"Nora: Hello 🎉"']) {
+      expect(saidIn(`${quote} ok`), quote).toEqual({ hello: false, emoji: false });
+      expect(saidIn(`${quote} salut 👍`), quote).toEqual({ hello: true, emoji: true });
+    }
   });
 
   it("un émoji, un drapeau ou un sourire tapé, jamais un chiffre ni une marque", () => {
@@ -40,13 +56,23 @@ function talking(id: QuestId, change: Partial<PlayerState> = {}) {
   t.time.now = AT;
   const text = serializeState({ ...state, quests: { day: 11, items }, ...change });
   t.states.set(PLAYER, { etat: JSON.parse(text), version: 1 });
-  t.db.answer("ecrire_message", () => "ok");
-  t.db.answer("lire_messages", () => [MESSAGE]);
+  const written: object[] = [];
+  t.db.answer("ecrire_message", (args) => {
+    const { p_texte: words } = args as { readonly p_texte: string };
+    written.push({ ...MESSAGE, text: words, at: t.time.now });
+    return "ok";
+  });
+  t.db.answer("lire_messages", () => written);
   t.db.answer("lire_masques", () => []);
-  const say = (texte: string) => t.post("discussion", { texte });
+  const read = () => t.post("discussion", {});
+  const say = async (texte: string) => {
+    const sent = await t.post("discussion", { texte });
+    expect(sent.body).not.toHaveProperty("quest");
+    return sent.status === 200 ? await read() : sent;
+  };
   const kept = () => t.states.get(PLAYER);
   const moved = () => (kept()?.etat as PlayerState).quests?.items[0]?.progress;
-  return { t, say, kept, moved };
+  return { t, say, read, kept, moved };
 }
 
 describe("les quêtes de la discussion, par le serveur (ADR 0244)", () => {
@@ -87,5 +113,36 @@ describe("les quêtes de la discussion, par le serveur (ADR 0244)", () => {
     const reply = await say("Bonjour");
     expect(reply.status).toBe(200);
     expect(reply.body).not.toHaveProperty("quest");
+  });
+
+  it("la base refuse la partie : le message part, et la lecture suivante finit la quête", async () => {
+    const { t, say, read, moved } = talking("sayHello");
+    t.db.fail("enregistrer", { message: "base occupée" });
+    const reply = await say("Bonjour");
+    expect(reply.status).toBe(200);
+    expect(reply.body).not.toHaveProperty("quest");
+    expect(moved()).toBe(0);
+    expect(t.logs).toHaveLength(1);
+    t.db.answer("enregistrer", t.write);
+    t.time.now += LATER;
+    expect((await read()).body).toMatchObject({ quest: true });
+    expect(moved()).toBe(1);
+  });
+
+  it("deux minutes après, un message ancien ne compte plus", async () => {
+    const { t, say, read, kept } = talking("sendEmoji");
+    await say("bonjour");
+    t.time.now += (CHAT_COMFORT.questSeconds + 1) * 1000;
+    expect((await read()).body).not.toHaveProperty("quest");
+    expect(kept()?.version).toBe(1);
+  });
+
+  it("une partie de la veille sans quête de discussion s'écrit une fois, puis plus", async () => {
+    const { t, say, kept } = talking("tapSugar");
+    t.time.now += DAY_MS;
+    await say("Bonjour");
+    expect(kept()?.version).toBe(2);
+    await say("Bonjour encore");
+    expect(kept()?.version).toBe(2);
   });
 });

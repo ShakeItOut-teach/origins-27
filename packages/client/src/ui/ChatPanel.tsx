@@ -7,7 +7,7 @@
  */
 import { BALANCE, CHAT_COMFORT } from "@o27/data";
 import type { ComfortGesture, TextKey } from "@o27/data";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { quoteOf } from "../game/chat";
 import type { ChatLine, ChatRequest, ChatResult, HiddenLine } from "../game/chat";
 import { noteGesture } from "../game/gestures";
@@ -39,13 +39,17 @@ export function ChatPanel({ lang, community, now, titled = false, onQuest }: Pro
   const [draft, setDraft] = useState("");
   const [sending, setSending] = useState(false);
 
-  const take = (result: ChatResult): void => {
-    setStatus(result.status);
-    if (result.status === "done" || result.status === "closed") {
-      setLines(result.messages);
-      setHidden(result.hidden);
-    }
-  };
+  const take = useCallback(
+    (result: ChatResult): void => {
+      setStatus(result.status);
+      if (result.status === "done" || result.status === "closed") {
+        setLines(result.messages);
+        setHidden(result.hidden);
+        if (result.quest === true) onQuest?.();
+      }
+    },
+    [onQuest],
+  );
 
   useEffect(() => {
     if (community === null) return;
@@ -61,7 +65,7 @@ export function ChatPanel({ lang, community, now, titled = false, onQuest }: Pro
       live = false;
       clearInterval(timer);
     };
-  }, [community]);
+  }, [community, take]);
 
   if (community === null) {
     return (
@@ -81,7 +85,7 @@ export function ChatPanel({ lang, community, now, titled = false, onQuest }: Pro
       take(result);
       if (result.status !== "done") return;
       setDraft("");
-      if (result.quest === true) onQuest?.();
+      void community.chat({}).then(take);
     });
   };
 

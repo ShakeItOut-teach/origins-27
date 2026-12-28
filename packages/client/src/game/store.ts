@@ -179,16 +179,14 @@ function visitReaders(
   remote: Remote | undefined,
   orders: OrderQueue | null,
   notify: () => void,
-  visit: (kind: VisitKind) => void,
+  owe: () => void,
 ) {
   const write = (visits: Visits): void => {
     heard.visits = visits;
     notify();
   };
   return {
-    refresh: () => {
-      visit("follow");
-    },
+    refresh: owe,
     getAbsence: () => heard.visits.absence,
     getSanction: () => heard.visits.sanction,
     getFreshSince: () => heard.visits.freshSince,
@@ -263,6 +261,7 @@ function followClock(): {
   readonly answered: () => void;
   readonly reset: (at: number) => void;
   readonly due: (at: number, state: PlayerState) => boolean;
+  readonly owe: () => void;
   readonly watching: (
     count: () => number,
     adopt: (server: PlayerState) => void,
@@ -296,6 +295,10 @@ function followClock(): {
       last = at;
       owed = false;
       return true;
+    },
+    owe() {
+      owed = true;
+      last = 0;
     },
     watching: (count, adopt) => (server) => {
       const before = count();
@@ -386,7 +389,7 @@ export function createStore(deps: StoreDeps): GameStore {
 
   return {
     getState: () => state,
-    ...visitReaders(heard, remote, orders, notify, visit),
+    ...visitReaders(heard, remote, orders, notify, follow.owe),
     isReady: () => ready,
     ...nameActions(own, () => state, commit),
     ...hearing(listeners, eventListeners, orders),

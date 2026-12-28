@@ -397,6 +397,37 @@ describe("avec le serveur : le suivi pendant que le joueur est là", () => {
     stop();
   });
 
+  it("un rafraîchissement redemande l'état, et l'écran l'adopte", async () => {
+    const server = fakeServer();
+    const store = setup(server);
+    const stop = store.start();
+    await vi.advanceTimersByTimeAsync(1_000);
+    const before = server.visits();
+    server.attack();
+    store.refresh();
+    await vi.advanceTimersByTimeAsync(1_000);
+    expect(server.visits()).toBe(before + 1);
+    expect(store.getState().reports).toHaveLength(1);
+    stop();
+  });
+
+  it("un rafraîchissement demandé avant la réponse du retour l'attend, et le bilan se raconte", async () => {
+    const server = fakeServer({ initial: presentWithEscort(Date.now()) });
+    const store = setup(server);
+    const stop = store.start();
+    await vi.advanceTimersByTimeAsync(10);
+    store.leave();
+    await vi.advanceTimersByTimeAsync(20_000);
+    server.attack();
+    await vi.advanceTimersByTimeAsync(1_000);
+    server.failNext(1);
+    store.back();
+    store.refresh();
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(store.getAbsence()?.attacksSuffered).toBe(1);
+    stop();
+  });
+
   it("page ouverte à minuit de saison : l'état est redemandé une fois, les quêtes sont celles du serveur", async () => {
     vi.setSystemTime(DAY_MS - 30_000);
     const born = createPlayer(99, 0, Date.now());
