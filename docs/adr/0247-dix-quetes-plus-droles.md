@@ -57,7 +57,8 @@ humains : à minuit de saison, l'appareil redemande l'état, le serveur fait foi
    écrits depuis moins de deux minutes, le même jour de saison. L'envoi n'attend rien ; si la base refuse la partie, la
    lecture suivante recommence. Rien du message n'est gardé dans la partie. Un message refusé ne compte pas. Un mot de
    salut oublié de la liste ne compte pas ; un « bonjour » dans une phrase compte, lettres doublées comprises. Le message
-   cité d'un allié ne compte pas. Retirer ensuite son message ne défait pas la quête : le bonjour a été dit, et il ne
+   cité d'un allié ne compte pas. Si ce message contient lui-même des guillemets, ses derniers
+   mots peuvent encore compter : c'est rare, et un bonjour ne coûte rien (choix de Claude). Retirer ensuite son message ne défait pas la quête : le bonjour a été dit, et il ne
    coûte rien (choix de Claude).
 4. **Lancer une évolution** compte au lancement ; l'annuler dans la minute l'efface, si c'est ce lancement qui a compté.
    Prendre le coffre, ou passer minuit, ferme la minute de ce lancement-là, pas d'un autre : pas de coffre gratuit

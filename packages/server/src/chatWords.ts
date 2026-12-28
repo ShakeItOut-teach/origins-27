@@ -18,7 +18,7 @@ const plain = (word: string): string =>
     .toLowerCase()
     .replace(/(.)\1{2,}/gu, "$1");
 
-const QUOTE = /^(?:« .+? : .+? »|".+?: .+?")(?= |$)/u;
+const QUOTE = /^(?:(?:« .+? : .+? »|".+?: .+?")(?: |$))+/u;
 
 const greets = (word: string): boolean => {
   const simple = plain(word);

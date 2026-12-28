@@ -33,7 +33,14 @@ describe("reconnaître un bonjour et un émoji", () => {
   });
 
   it("le message cité d'un allié ne compte pas, ce qui le suit oui", () => {
-    for (const quote of ["« Nora : Bonjour 🎉 »", "« Hey : on attaque »", '"Nora: Hello 🎉"']) {
+    for (const quote of [
+      "« Nora : Bonjour 🎉 »",
+      "« Hey : on attaque »",
+      '"Nora: Hello 🎉"',
+      "« Max : on attaque » « Zoé : d'accord »",
+      "« Nora : on attaque » « Max : Salut 👍 »",
+      '"Nora: Attack" "Max: Hi 👍"',
+    ]) {
       expect(saidIn(`${quote} ok`), quote).toEqual({ hello: false, emoji: false });
       expect(saidIn(`${quote} salut 👍`), quote).toEqual({ hello: true, emoji: true });
     }
