@@ -63,7 +63,7 @@ function PassageMessage(
         actsOf(desk)[act]();
       }}
     >
-      {kind === "gone" && <KeptGameList desk={kept} lang={words.lang} />}
+      {kind === "gone" && <KeptGameList desk={kept} lang={words.lang} isAlone />}
     </PassageNote>
   );
 }

@@ -184,6 +184,7 @@ describe("les autres écrans du passage", () => {
     const { html, asked, press } = open({ kind: "gone" }, { side: "browser" });
     expect(html).toContain("Votre partie est dans l’application");
     expect(html).toContain("kept-open");
+    expect(html).not.toContain("à sa place");
     expect(html).not.toContain("nouvelle partie");
     expect(html).not.toContain("Commencer");
     press("passage-back");

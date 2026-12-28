@@ -166,6 +166,13 @@ const problems = `(() => {
   return found;
 })()`;
 
+async function appears(page, selector) {
+  for (let turn = 0; turn < 60; turn += 1) {
+    if (await page.evaluate(`document.querySelector('${selector}') !== null`)) return;
+    await sleep(300);
+  }
+}
+
 async function play(page, scene, visit) {
   await page.call("Network.enable");
   await page.call("Network.setBlockedURLs", { urls: ["*supabase.co*", "*origins27.com*"] });
@@ -175,14 +182,17 @@ async function play(page, scene, visit) {
   );
   if (scene.game === true) await load(page, `${BASE}/`);
   else await page.goto(`${BASE}/`);
-  await sleep(2500);
+  await appears(page, `.passage-page, ${byId("account-open")}`);
+  await sleep(1200);
   for (const id of scene.open ?? []) await touch(page, byId(id));
+  if (scene.type !== undefined) await appears(page, byId("passage-input"));
   if (scene.type !== undefined) await page.evaluate(typeIn(scene.type));
   for (const id of scene.press ?? []) {
     await touch(page, byId(id));
     await sleep(800);
   }
-  await sleep(1500);
+  await appears(page, byId(scene.is ?? "passage-type"));
+  await sleep(700);
   await page.evaluate(
     `document.querySelector('${byId("passage-entry")}')?.scrollIntoView({ block: "center" })`,
   );

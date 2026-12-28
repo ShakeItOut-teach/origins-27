@@ -273,9 +273,9 @@ describe("la partie gardée dans les Réglages (ADR 0238)", () => {
     expect(entries(deskOf([GAME]).desk, "en")).toContain("Kept since");
   });
 
-  function entry(outcomes: readonly Reopening[]) {
+  function entry(outcomes: readonly Reopening[], isAlone = false) {
     const { desk, told } = deskOf([GAME], outcomes);
-    const live = mountLive(KeptGameEntry, { desk, game: GAME, lang: "fr" });
+    const live = mountLive(KeptGameEntry, { desk, game: GAME, lang: "fr", isAlone });
     const html = () =>
       renderToStaticMarkup(createElement("div", null, live.tree() as ReactElement));
     const button = (id: string) =>
@@ -289,6 +289,18 @@ describe("la partie gardée dans les Réglages (ADR 0238)", () => {
     };
     return { told, html, button, press };
   }
+
+  it("sans partie ouverte ici, rien ne parle de celle du moment (ADR 0237)", async () => {
+    const [alone, usual] = [entry(["gone"], true), entry(["gone"])];
+    expect(usual.html()).toContain("à sa place");
+    expect(alone.html()).toMatch(/Gardée depuis le [^.<]+\.</);
+    alone.press("kept-open");
+    usual.press("kept-open");
+    await answersIn();
+    expect(usual.html()).toContain("maintenant ne change pas");
+    expect(alone.html()).toContain("ne s’ouvre plus");
+    expect(alone.html()).not.toContain("maintenant ne change pas");
+  });
 
   it("ouvrir, attente, panne, puis partie disparue : le bouton suit", async () => {
     const one = entry(["failed", "gone"]);

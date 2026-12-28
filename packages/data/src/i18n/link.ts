@@ -26,6 +26,7 @@ export const frLink = {
   "link.kept.back.wait": "Rouvrir ma partie d’avant…",
   "link.kept.menu": "Une autre partie gardée ici",
   "link.kept.since": "Gardée depuis le {date}. En l’ouvrant, vous gardez celle-ci à sa place.",
+  "link.kept.alone": "Gardée depuis le {date}.",
   "link.kept.open": "Ouvrir cette partie",
   "link.kept.open.wait": "Ouvrir cette partie…",
   "link.kept.full":
@@ -64,6 +65,7 @@ export const enLink = {
   "link.kept.back.wait": "Open my previous game again…",
   "link.kept.menu": "Another game kept here",
   "link.kept.since": "Kept since {date}. Opening it keeps this one in its place.",
+  "link.kept.alone": "Kept since {date}.",
   "link.kept.open": "Open this game",
   "link.kept.open.wait": "Open this game…",
   "link.kept.full": "This device could not save the change. Free up some space, then try again.",

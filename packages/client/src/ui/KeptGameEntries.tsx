@@ -16,6 +16,7 @@ interface EntryProps {
   readonly desk: KeptDesk;
   readonly game: KeptGame;
   readonly lang: Lang;
+  readonly isAlone?: boolean | undefined;
 }
 
 type Say = (key: LinkTextKey) => string;
@@ -52,19 +53,24 @@ function EntryButton(props: {
   );
 }
 
-function GoneEntry({ t, onDrop }: { readonly t: Say; readonly onDrop: () => void }) {
+function GoneEntry(props: {
+  readonly t: Say;
+  readonly isAlone: boolean;
+  readonly onDrop: () => void;
+}) {
+  const { t, isAlone, onDrop } = props;
   return (
     <>
       <strong>{t("link.kept.gone")}</strong>
       <span role="alert">
-        {t("link.kept.lost")} {t("link.kept.stays")}
+        {t("link.kept.lost")} {isAlone ? null : t("link.kept.stays")}
       </span>
       <EntryButton id="kept-drop" label={t("link.kept.remove")} onPress={onDrop} />
     </>
   );
 }
 
-export function KeptGameEntry({ desk, game, lang }: EntryProps) {
+export function KeptGameEntry({ desk, game, lang, isAlone = false }: EntryProps) {
   const t = sayIn(lang);
   const { view, open } = useReopening(desk);
   const [isRemoving, setRemoving] = useState(false);
@@ -78,11 +84,15 @@ export function KeptGameEntry({ desk, game, lang }: EntryProps) {
   return (
     <div className="install-entry" data-testid="kept-entry">
       {view === "gone" ? (
-        <GoneEntry t={t} onDrop={drop} />
+        <GoneEntry {...{ t, isAlone }} onDrop={drop} />
       ) : (
         <>
           <strong>{t("link.kept.menu")}</strong>
-          <span>{fillText(t("link.kept.since"), { date: heldSince(lang, game.since) })}</span>
+          <span>
+            {fillText(t(isAlone ? "link.kept.alone" : "link.kept.since"), {
+              date: heldSince(lang, game.since),
+            })}
+          </span>
           <KeptGameTrouble view={view} t={t} />
           {isRemoving ? (
             <>
@@ -121,9 +131,9 @@ export function KeptGameEntry({ desk, game, lang }: EntryProps) {
 const useKeptList = ({ games }: KeptDesk): readonly KeptGame[] =>
   useSyncExternalStore(games.subscribe, games.list, games.list);
 
-export function KeptGameList({ desk, lang }: { readonly desk: KeptDesk; readonly lang: Lang }) {
+export function KeptGameList({ desk, lang, isAlone }: Omit<EntryProps, "game">) {
   return useKeptList(desk).map((game) => (
-    <KeptGameEntry key={String(game.since)} {...{ desk, game, lang }} />
+    <KeptGameEntry key={String(game.since)} {...{ desk, game, lang, isAlone }} />
   ));
 }
 
