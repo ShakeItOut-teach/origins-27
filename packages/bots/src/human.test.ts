@@ -1,5 +1,11 @@
-import { APEX_ORGANELLES, createPlayer, evolutionBonus, nucleusHeroChests } from "@o27/core";
-import type { Heroes } from "@o27/core";
+import {
+  APEX_ORGANELLES,
+  createPlayer,
+  evolutionBonus,
+  nightEnd,
+  nucleusHeroChests,
+} from "@o27/core";
+import type { Heroes, PlayerState } from "@o27/core";
 import { BALANCE, EVOLUTION_IDS, HEROES, HERO_IDS, OrderSchema, SEASON_DAYS } from "@o27/data";
 import type { HeroId } from "@o27/data";
 import { describe, expect, it, vi } from "vitest";
@@ -54,6 +60,42 @@ describe("les évolutions comptées au maximum par les jalons du robot", () => {
       },
     };
     expect(toppedEvolutions(state)).toEqual(["frenzy"]);
+  });
+});
+
+describe("la nuit du robot (ADR 0240)", () => {
+  const DAYS = 6;
+  const visits: number[] = [];
+  const evenings: PlayerState[] = [];
+  simulateHuman({
+    ...HUMAN_TEN_A_DAY,
+    days: DAYS,
+    seed: 7,
+    worldSeed: 27,
+    slot: 4,
+    observe: {
+      order(_order, _result, before) {
+        visits.push(before.now);
+      },
+      dayEnd(state) {
+        evenings.push(state);
+      },
+    },
+  });
+  const lastNight = evenings[DAYS - 1];
+  const bedtime = SEASON_START + (DAYS - 1) * DAY + 23 * HOUR;
+  const quarters = Array.from({ length: 32 }, (_, i) => bedtime + i * 15 * MINUTE);
+
+  it("il ne vient jamais entre 23 h et 7 h de son heure", () => {
+    const hours = visits.map((at) => ((at - SEASON_START) % DAY) / HOUR);
+    expect(Math.min(...hours)).toBeGreaterThanOrEqual(7);
+    expect(Math.max(...hours)).toBeLessThan(23);
+  });
+
+  it("la nuit du robot couvre son sommeil", () => {
+    if (lastNight === undefined) throw new Error("dernier soir attendu");
+    const exposed = quarters.filter((at) => nightEnd(lastNight, at) <= at);
+    expect(exposed.map((at) => ((at - SEASON_START) % DAY) / HOUR)).toEqual([]);
   });
 });
 
