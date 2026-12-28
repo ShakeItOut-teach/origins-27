@@ -1,6 +1,5 @@
 import { noteGesture } from "./gestures";
 import {
-  PREVIOUS_KEY,
   REFRESH_PATH,
   SESSION_KEY,
   isRecord,
@@ -88,15 +87,6 @@ async function swap(
   if (!safe) return "full";
   writeJson(storage, KEPT_KEY, next);
   return "opened";
-}
-
-export function openKeptHere(storage: SessionStorage): boolean {
-  const waiting = loadSession(storage, PREVIOUS_KEY);
-  const game = load(storage).at(-1)?.session ?? waiting;
-  if (game === null || !writeText(storage, SESSION_KEY, JSON.stringify(game))) return false;
-  if (game === waiting) writeText(storage, PREVIOUS_KEY, "");
-  else writeJson(storage, KEPT_KEY, load(storage));
-  return true;
 }
 
 export function createKeptGames(deps: KeptDeps): KeptGames {

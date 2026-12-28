@@ -18,7 +18,8 @@ import {
 } from "./newAddress";
 import { returnHome } from "./newAddressArrive";
 import { leaveFormer, silencePush } from "./newAddressMove";
-import { SESSION_KEY, loadSession } from "./session";
+import { KEPT_KEY } from "./keptGames";
+import { PREVIOUS_KEY, SESSION_KEY, loadSession } from "./session";
 import { SAVE_KEY } from "./store";
 
 const OLD = "origins-27.pages.dev";
@@ -301,6 +302,24 @@ describe("le déménagement qui échoue : la partie reste à l'ancienne adresse"
     expect([...world.server.users.values()].some((user) => user.deleted)).toBe(false);
     expect(world.server.state.reused).toEqual([]);
   });
+
+  it.each([KEPT_KEY, PREVIOUS_KEY])(
+    "une partie gardée à l'ancienne adresse (%s) y reste, clé entière, quand l'autre a déménagé",
+    async (key) => {
+      const { world } = withGame();
+      const old = world.storageOf(OLD);
+      const other = world.server.player();
+      const kept = [{ session: other, since: 1, told: true }];
+      const left = JSON.stringify(key === KEPT_KEY ? kept : other);
+      old.setItem(key, left);
+      await world.travel(`https://${OLD}/`);
+      world.server.expireAccess(readPending(old)?.session.access ?? "");
+      await world.travel(`https://${OLD}/`);
+      expect(old.getItem(key)).toBe(left);
+      expect(await world.server.renews(other.refresh)).toBe(200);
+      expect(world.server.state.reused).toEqual([]);
+    },
+  );
 
   it("un code jamais pris, purgé au bout de 30 jours : inconnu, donc la partie est ici", async () => {
     const { world, me } = withGame();

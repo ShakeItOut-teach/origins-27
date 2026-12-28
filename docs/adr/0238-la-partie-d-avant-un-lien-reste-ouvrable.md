@@ -44,7 +44,9 @@ Même perte quand le serveur ne reconnaît plus la session de A, **400 `{ "error
 9. **Retirer une partie gardée d'un appareil partagé** : « Retirer de cet appareil », dans les Réglages, après une confirmation qui dit qu'une partie sans
    courriel sera perdue. Rien n'est effacé au serveur.
 10. **Session perdue** : la fiche qui bloque le jeu propose aussi la partie gardée la plus récente. La session perdue, elle, ne se range pas.
-11. **À l'ancienne adresse** (ADR 0132), une fois la partie du moment emportée, une partie gardée s'y rouvre au lieu de suivre l'autre.
+11. **À l'ancienne adresse** (ADR 0132), rien ne change dans cette version : une partie gardée s'y ouvre tant que la partie du moment y est. Une fois celle-ci
+    partie à la nouvelle adresse, l'ancienne y renvoie le joueur à chaque visite, et la partie gardée ne s'ouvre plus. Rien n'est effacé : sa clé reste
+    dans le navigateur, à l'ancienne adresse, et sa partie au serveur. **Réponse du propriétaire sur cette limite : attendue.**
 
 ## Écarté
 
@@ -64,6 +66,8 @@ Même perte quand le serveur ne reconnaît plus la session de A, **400 `{ "error
 - **Les parties déjà perdues de vue avant cette version ne reviennent pas** : leur clé n'est plus nulle part.
 - **Au second lien, la fenêtre peut annoncer une partie vide ou déjà amenée.** La partie en attente est rangée sans que le serveur ait dit ce qu'elle
   vaut : mieux vaut une annonce de trop qu'une clé perdue.
+- **Une partie gardée à l'ancienne adresse peut y rester fermée** (point 11). Sa clé attend, sauf si le navigateur vide les données du site : Safari le
+  fait de lui-même pour un site que le joueur ne touche plus pendant sept jours d'usage.
 - **Les notifications** restent au compte qui les a demandées, comme avant.
 
 ## Mesure (C-17)
@@ -77,7 +81,7 @@ l'autre partie : il faudrait alors demander avant.
   panne et réponse perdue à chaque appel ; deux onglets ; renoncer ; stockage plein, absent ou abîmé (F-19) ; second lien ; nouvelle partie.
 - `packages/client/src/ui/KeptGame.test.ts` et `SessionLostSheet.test.ts` : la fenêtre, son tour, la ligne des Réglages, le retrait et la session perdue,
   avec attente, panne, appareil plein et partie qui ne s'ouvre plus.
-- `packages/client/src/game/newAddressMove.test.ts` : la partie gardée à l'ancienne adresse.
+- `packages/client/src/game/newAddressMove.test.ts` : à l'ancienne adresse, la clé de la partie gardée reste entière après le départ de l'autre, avant comme après une heure.
 - `packages/server/src/router.test.ts` et `keptBehind.test.ts` : la réponse `kept`, planches et nom compris, et le 500 si une lecture échoue.
 - `node scripts/essais/partie-gardee.cjs <adresse> [dossier] [état] [langue]` : seize états dans un vrai navigateur, à 375, 412 et 1280 px, avec un faux
   serveur (`VITE_SERVER=on`).
