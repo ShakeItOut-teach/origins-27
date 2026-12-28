@@ -37,6 +37,14 @@ class Kept {
     return Promise.resolve(this.body);
   }
 }
+class Cut extends Kept {
+  override clone(): Kept {
+    return new Cut(this.body, this.type);
+  }
+  override text(): Promise<string> {
+    return Promise.reject(new Error("coupée en route"));
+  }
+}
 const html = (body: string) => new Kept(body, "text/html; charset=utf-8");
 const js = (body: string) => new Kept(body, "application/javascript");
 const css = (body: string) => new Kept(body, "text/css");
@@ -56,9 +64,9 @@ class Shelf {
     if (this.reads > 100) return Promise.reject(new Error("la réserve est lue sans fin"));
     return Promise.resolve(this.entries.get(href(key)));
   }
-  put(key: Key, response: Kept): Promise<void> {
+  async put(key: Key, response: Kept): Promise<void> {
+    await response.text();
     this.entries.set(href(key), response);
-    return Promise.resolve();
   }
 }
 
@@ -274,6 +282,28 @@ describe("le site rend sa page à la place d'un fichier absent (sw.js, F-21)", (
     online.file = js("français");
     expect(await bodyOf(dispatch("fetch", file(path)))).toBe("français");
     expect(shelves.get(CACHE)?.entries.get(url)?.body).toBe("français");
+  });
+
+  it("réserve pleine : un fichier téléchargé est servi quand même", async () => {
+    const { online, shelves, dispatch } = site();
+    shelves.set(CACHE, new FullShelf());
+    online.file = js("français");
+    expect(await bodyOf(dispatch("fetch", file(path)))).toBe("français");
+  });
+
+  it("réserve pleine : la page neuve est servie, pas l'ancienne", async () => {
+    const { online, shelves, dispatch } = site();
+    const full = new FullShelf();
+    full.entries.set(href("/"), html("la page passée"));
+    shelves.set(CACHE, full);
+    online.file = html("la page neuve");
+    expect(await bodyOf(dispatch("fetch", page("/")))).toBe("la page neuve");
+  });
+
+  it("une page coupée en route laisse la place à celle de la réserve", async () => {
+    const { online, dispatch } = site({ "/": html("la page passée") });
+    online.file = new Cut("la page neuve", "text/html");
+    expect(await bodyOf(dispatch("fetch", page("/")))).toBe("la page passée");
   });
 
   it("un fichier présent est demandé une seule fois, puis vient de la réserve", async () => {

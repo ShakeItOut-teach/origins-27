@@ -54,11 +54,20 @@ self.addEventListener("activate", (event) => {
   );
 });
 
+async function keepIfPossible(cache, key, fresh) {
+  if (!fresh.ok) return;
+  try {
+    await cache.put(key, fresh.clone());
+  } catch {
+    await fresh.clone().text();
+  }
+}
+
 async function pageFirstFromNetwork(request) {
   const cache = await caches.open(CACHE);
   try {
     const fresh = await fetch(request);
-    if (fresh.ok) await cache.put("/", fresh.clone());
+    await keepIfPossible(cache, "/", fresh);
     return fresh;
   } catch (error) {
     const kept = await cache.match("/");
@@ -74,7 +83,7 @@ async function assetFirstFromCache(request) {
   let fresh = await fetch(request);
   if (isPage(fresh)) fresh = await fetch(request, { cache: "reload" });
   if (isPage(fresh)) return Response.error();
-  if (fresh.ok) await cache.put(request, fresh.clone());
+  await keepIfPossible(cache, request, fresh);
   return fresh;
 }
 
