@@ -1,7 +1,9 @@
 /** Textes français : les notes de mise à jour (ADR 0100, point 8). */
 export const frUpdates = {
+  "update.queueRunning":
+    "Le chantier en cours s’affiche en haut de la file des chantiers. Le bouton de la file, sous la cellule, est là dès qu’un chantier avance, même quand rien n’attend.",
   "update.queueFinish":
-    "Le chantier en cours s’affiche en haut de la file des chantiers, avec vos accélérateurs\u00A0: touchez «\u00A0Finir\u00A0». Le bouton de la file, sous la cellule, est là dès qu’un chantier avance.",
+    "Le chantier en cours se finit aussi depuis la file des chantiers, avec les boutons de vos accélérateurs\u00A0: «\u00A0Finir\u00A0» quand ils suffisent.",
   "update.firstStrike":
     "Chaque saison, votre première attaque contre un rival est offerte\u00A0: elle ne coûte pas d’énergie. Le tuto vous laisse choisir lequel.",
   "update.longTrips":

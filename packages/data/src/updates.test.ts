@@ -29,6 +29,7 @@ const NOTE_ORDERS: readonly (readonly [UpdateId, OrderType])[] = [
   ["ownPortrait", "choosePortrait"],
   ["clearGifts", "donate"],
   ["queueRow", "unqueue"],
+  ["queueRunning", "unqueue"],
   ["swimmingCells", "sendHunt"],
   ["questChest", "claimQuest"],
   ["chestList", "openHeroChest"],

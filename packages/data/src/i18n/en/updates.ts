@@ -2,8 +2,10 @@
 import type { UpdateTextKey } from "../fr/updates";
 
 export const enUpdates = {
+  "update.queueRunning":
+    "The current worksite shows at the top of the worksite queue. The queue button, below the cell, is there as soon as a worksite is under way, even when nothing waits.",
   "update.queueFinish":
-    "The current worksite shows at the top of the worksite queue, with your boosters: tap “Finish”. The queue button, below the cell, is there as soon as a worksite is under way.",
+    "The current worksite can also be finished from the worksite queue, with your booster buttons: “Finish” when they are enough.",
   "update.firstStrike":
     "Each season, your first attack on a rival is free: it costs no energy. The tutorial now lets you choose which one.",
   "update.longTrips":

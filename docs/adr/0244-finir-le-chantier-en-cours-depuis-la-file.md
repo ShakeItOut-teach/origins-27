@@ -69,8 +69,11 @@ en cours ? » Sa réponse, mot pour mot :
    de la file (`buildQueue` dans la table de déblocage, F-03), ni sans chantier et sans file. Sa voix dit
    « File des chantiers : rien n'attend après le chantier en cours » (« Worksite queue: nothing waits after
    the current worksite »). L'icône de la file entre alors aussi dans le « ? » de la Cellule (G-60).
-8. **Une note de nouveautés le dit** (`update.queueFinish`, ADR 0100, point 8), au palier des accélérateurs
-   (`shows: "evolutions"`, F-03) : sans eux, le joueur n'a pas « Finir ».
+8. **Deux notes de nouveautés le disent, une par palier** (ADR 0100, point 8 ; F-03).
+   `update.queueRunning`, au palier de la file (`shows: "buildQueue"`) : la ligne du chantier en cours en
+   tête de la file, et le bouton de la file dès qu'un chantier avance ; ni « Finir » ni chiffre.
+   `update.queueFinish`, au palier des accélérateurs (`shows: "evolutions"`) : « Finir » sur le chantier en
+   cours depuis la file, quand les accélérateurs suffisent ; sans eux, le joueur n'a pas « Finir ».
 
 ## Ce qu'on mesure (C-17)
 
