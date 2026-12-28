@@ -5895,7 +5895,7 @@ aucune lignée n'est invincible.
 
 **La marge est mince.** Sur la base d'avant la récolte lointaine (`23bf786f`), le même changement rendait trois contrôles rouges : dans le
 monde 7/27/4, le pilleur gagnait 1 duel sur 3 et une lignée 8 rencontres ; dans le monde 44, le grand pilleur avait tout au rang 20 au
-jour 25 au lieu de 24. Ni borne, ni monde, ni prix n'a changé depuis : un autre changement peut les faire revenir.
+jour 25 au lieu de 24. Les bornes de ces trois contrôles, les mondes et les prix n'ont pas changé depuis ; seule la limite des dix premiers a quitté le monde 27 (ADR 0242). Un autre changement peut les faire revenir.
 
 **Pas mesuré** : de vrais joueurs.
 
