@@ -177,7 +177,7 @@ export const enGuardGestures = {
   "gesture.hourLater": "First hour: seen later",
   "gesture.hourBack": "First hour: returns with time left",
   "gesture.hourUsed": "First hour: played in full",
-  "gesture.hourLost": "First hour: lost, the day has passed",
+  "gesture.hourLost": "First hour: lost, deadline passed",
   "gesture.spliceNext": "Transformation: single-level batches",
   "gesture.spliceFar": "Transformation: batches of several levels at once",
   "gesture.spliceCells": "Transformation: cells sent, in all",

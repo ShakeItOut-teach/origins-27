@@ -103,6 +103,12 @@ describe("les questions fréquentes", () => {
     }
   });
 
+  it("la réponse sur l'énergie dit la saison et d'où part le délai", () => {
+    expect(french["faq.Energy.a"]).toMatch(/par saison.*vos \{energyFirstHours\} premières heures/);
+    expect(english["faq.Energy.a"]).toMatch(/each season.*your first \{energyFirstHours\} hours/);
+    expect(Number.isInteger(TUTORIAL_VALUES.energyFirstHours)).toBe(true);
+  });
+
   it("la page « Aide » a ses textes, en français et en anglais", () => {
     for (const key of Object.keys(french).filter((entry) => entry.startsWith("help."))) {
       expect(english[key], key).toBeTruthy();

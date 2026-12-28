@@ -67,6 +67,7 @@ const FIGURES = {
   repelled: PORTRAIT.cuirassRepelled,
   human: HEROES.experience.timesHuman,
   giant: HEROES.experience.timesLeviathan,
+  hourWithin: BALANCE.energy.firstRefillWithinSeconds / 3600,
   meal: `1/${String(HEROES.devourLevelDivisor)}`,
 };
 

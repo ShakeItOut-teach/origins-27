@@ -66,7 +66,8 @@ export const enTutorials = {
     "By fighting, a hero levels up on its own. Its stars cost essences and amber, including those from chests already opened.",
   "tuto.AutoHarvest.title": "Harvesting without thinking",
   "tuto.AutoHarvest.goal": "Turn on auto-harvest.",
-  "tuto.AutoHarvest.know": "Your harvests leave again on their own while energy and room last.",
+  "tuto.AutoHarvest.know":
+    "Your harvests leave again on their own while there is enough energy and room.",
   "tuto.BuildQueue.title": "Chaining builds",
   "tuto.BuildQueue.goal": "Start one build, then another.",
   "tuto.BuildQueue.know": "They start on their own, one after the other, even while you are away.",

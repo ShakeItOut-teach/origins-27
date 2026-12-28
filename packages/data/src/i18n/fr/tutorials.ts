@@ -63,7 +63,8 @@ export const frTutorials = {
     "En combattant, un héros monte seul de niveau. Ses étoiles se paient en essences et en ambre, ceux des coffres déjà ouverts compris.",
   "tuto.AutoHarvest.title": "Récolter sans y penser",
   "tuto.AutoHarvest.goal": "Activez la récolte automatique.",
-  "tuto.AutoHarvest.know": "Vos récoltes repartent seules tant qu’il reste énergie et place.",
+  "tuto.AutoHarvest.know":
+    "Vos récoltes repartent seules tant qu’il reste assez d’énergie et de place.",
   "tuto.BuildQueue.title": "Enchaîner les chantiers",
   "tuto.BuildQueue.goal": "Lancez un chantier, puis un autre.",
   "tuto.BuildQueue.know": "Ils démarrent seuls l’un après l’autre, même en votre absence.",

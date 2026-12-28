@@ -175,7 +175,7 @@ export const frGuardGestures = {
   "gesture.hourLater": "Première heure\u00A0: vus plus tard",
   "gesture.hourBack": "Première heure\u00A0: retours avec du temps restant",
   "gesture.hourUsed": "Première heure\u00A0: jouée en entier",
-  "gesture.hourLost": "Première heure\u00A0: perdue, le jour est passé",
+  "gesture.hourLost": "Première heure\u00A0: perdue, délai passé",
   "gesture.spliceNext": "Transformation\u00A0: lots d’un seul niveau",
   "gesture.spliceFar": "Transformation\u00A0: lots de plusieurs niveaux d’un coup",
   "gesture.spliceCells": "Transformation\u00A0: cellules envoyées, en tout",

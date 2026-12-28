@@ -15,8 +15,8 @@ const SAVE = "o27.partie-essai.v1";
 const SCENE = "essai-scene";
 const PLACE = byId("cut-target-place");
 const SAID = {
-  fr: /60 premières minutes jouées, sous 24.h\. Le temps s’arrête quand vous partez/,
-  en: /first 60 minutes of play, within 24.h\. The clock stops when you leave/,
+  fr: /60 minutes jouées par saison, pas forcément d’affilée, dans vos 24 premières heures\. Ensuite/,
+  en: /60 minutes of play each season, paused while away, in your first 24 hours\. Then/,
 };
 const NOTE = {
   fr: /ne compte plus que le temps où vous jouez/,
@@ -31,13 +31,13 @@ const GUARD = {
     "énergie remplie dès qu’elle est vide",
     "retours avec du temps restant",
     "jouée en entier",
-    "perdue, le jour est passé",
+    "perdue, délai passé",
   ],
   en: [
     "energy refilled as soon as it is empty",
     "returns with time left",
     "played in full",
-    "lost, the day has passed",
+    "lost, deadline passed",
   ],
 };
 const COUNTED = [

@@ -91,6 +91,11 @@ describe("la page « Nouveautés »", () => {
       ],
       ["heroHumans", `${String(timesHuman)} fois`, `${String(timesHuman)} times`],
       ["heroGiant", `${String(timesLeviathan)} fois`, `${String(timesLeviathan)} times`],
+      [
+        "hourWaits",
+        `${String(BALANCE.energy.firstRefillWithinSeconds / 3600)} heures après votre première visite`,
+        `${String(BALANCE.energy.firstRefillWithinSeconds / 3600)} hours after your first visit`,
+      ],
       ["heroMeal", `${share} de son niveau`, `${share} of its level`],
       [
         "cuirassOutline",
