@@ -3,12 +3,14 @@ import { createElement, isValidElement } from "react";
 import type { ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { Account } from "../game/api";
 import { noteGesture } from "../game/gestures";
 import { Kept } from "../game/keptDesk";
 import type { KeptDesk } from "../game/keptDesk";
 import type { KeptGame, Reopening } from "../game/keptGames";
 import { answersIn, mountLive } from "../game/liveHooks.fixture";
 import { useReopening } from "../game/useReopening";
+import { AccountLink, LinkNote } from "./AccountLink";
 import { Dialog } from "./Dialog";
 import { GlyphClose } from "./GlyphClose";
 import { propsOf, walk } from "./heldHooks.fixture";
@@ -255,6 +257,36 @@ describe("rouvrir, puis partir avant la réponse (ADR 0238)", () => {
     await answersIn();
     await answersIn();
     expect(told).toEqual([]);
+  });
+});
+
+describe("avant de recevoir un lien (ADR 0238)", () => {
+  const { desk } = deskOf([]);
+  const shut = { ...desk, games: { ...desk.games, canReopen: () => false } };
+  const note = (value: KeptDesk | null, lang: "fr" | "en") =>
+    renderToStaticMarkup(
+      createElement(Kept.Provider, { value }, createElement(LinkNote, { lang })),
+    );
+
+  it.each([
+    ["fr", "qui restera gardée sur cet appareil", "que vous risquez de ne plus pouvoir rouvrir"],
+    ["en", "which stays kept on this device", "which you may not be able to open again"],
+  ] as const)(
+    "avant l'envoi du lien, la phrase ne promet la partie d'ici que là où elle se rouvre : %s",
+    (lang, promise, warning) => {
+      expect(note(desk, lang)).toContain(promise);
+      expect(note(null, lang)).toContain(promise);
+      expect(note(shut, lang)).toContain(warning);
+      expect(note(shut, lang)).not.toContain(promise);
+    },
+  );
+
+  it("le formulaire du lien porte cette phrase", async () => {
+    const account = { whoAmI: () => Promise.resolve(null) } as unknown as Account;
+    const onBusy = () => undefined;
+    const live = mountLive(AccountLink, { account, lang: "fr", shown: true, busy: false, onBusy });
+    await answersIn();
+    expect(propsOf(live.tree(), LinkNote)).toEqual({ lang: "fr" });
   });
 });
 

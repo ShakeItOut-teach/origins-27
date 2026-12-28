@@ -5,7 +5,7 @@ export const enUpdates = {
   "update.passage":
     "On iPhone, your game moves from the browser to the app on your home screen, without an email: follow “The game on your home screen” in “My game”, Settings tab.",
   "update.keptGame":
-    "When an email opens another game, your previous game stays kept: open it again in “My game”, Settings tab.",
+    "When an email opens another game, your previous game stays kept: if it can open again here, it is in “My game”, Settings tab.",
   "update.evolutionChain":
     "Evolutions now climb step by step: raise an evolution to open the next on its branch. You keep all your levels.",
   "update.specimens":

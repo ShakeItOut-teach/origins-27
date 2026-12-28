@@ -17,6 +17,8 @@ export const frLink = {
   "link.retry": "Réessayer",
   "link.again":
     "Votre partie n’a pas bougé : redemandez le lien ici, depuis « Ma partie », onglet Réglages.",
+  "link.kept.note":
+    "Ouvrez le lien sur cet appareil, dans ce navigateur. Si ce courriel a déjà une partie, le lien l’ouvrira ici à la place de celle-ci, que vous risquez de ne plus pouvoir rouvrir.",
   "link.kept.title": "Votre partie d’avant est gardée",
   "link.kept.text":
     "Une autre partie est ouverte ici. Celle que vous jouiez avant d’ouvrir un lien n’est pas effacée.",
@@ -57,6 +59,8 @@ export const enLink = {
   "link.retry": "Try again",
   "link.again":
     "Your game has not moved: ask for the link again here, from “My game”, Settings tab.",
+  "link.kept.note":
+    "Open the link on this device, in this browser. If this email already has a game, the link will open it here instead of this one, which you may not be able to open again.",
   "link.kept.title": "Your previous game is kept",
   "link.kept.text":
     "Another game is open here. The one you were playing before opening a link is not erased.",

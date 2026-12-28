@@ -25,8 +25,9 @@ Même perte quand le serveur ne reconnaît plus la session de A, **400 `{ "error
 2. **L'appareil n'oublie A que si le serveur dit l'avoir amenée, ou qu'il n'y a rien à garder** (`kept` faux). Dans tout autre cas, 400 et champ absent
    compris, il range sa session dans `o27.parties-gardees.v1`. **Une exception** : si le service des comptes refuse de renouveler cette session (400 ou
    401, avant même l'appel à `/reprendre`), elle n'ouvre plus rien ; elle est oubliée, sans fenêtre. Le téléphone neuf qui retrouve sa partie n'a rien récolté : il ne voit aucune fenêtre.
-3. **Le joueur le sait, avant et après.** Avant : la phrase sous « Recevoir le lien » dit que la partie d'ici restera gardée. Après : une seule fois,
-   une fenêtre dit qu'une autre partie est ouverte, que celle d'avant n'est pas effacée, et où elle est. « Continuer » est le premier bouton. Elle
+3. **Le joueur le sait, avant et après.** Avant : la phrase sous « Recevoir le lien » dit que la partie d'ici restera gardée ; là où elle ne
+   peut pas se rouvrir (point 11), elle dit que le joueur risque de ne plus pouvoir la rouvrir. Après, là où elle peut se rouvrir : une seule fois, une
+   fenêtre dit qu'une autre partie est ouverte, que celle d'avant n'est pas effacée, et où elle est. « Continuer » est le premier bouton. Elle
    attend que le lien ait répondu et que l'écran soit libre. Si son morceau n'arrive pas, elle revient à la visite suivante.
 4. **Il peut en changer.** La fenêtre et les Réglages ouvrent la partie gardée ; celle du moment prend alors sa place. Aucune des deux n'est effacée, sur
    l'appareil comme au serveur. **Fermer pendant l'ouverture, c'est renoncer** : la partie du moment reste, l'autre garde sa session renouvelée. La partie
@@ -45,11 +46,14 @@ Même perte quand le serveur ne reconnaît plus la session de A, **400 `{ "error
    courriel sera perdue. Rien n'est effacé au serveur.
 10. **Session perdue** : la fiche qui bloque le jeu propose aussi la partie gardée la plus récente. La session perdue, elle, ne se range pas.
     La partie proposée suit les conditions du point 11.
-11. **Une partie gardée ne se rouvre que là où rien ne peut écraser sa clé.** Rouverte, elle n'a plus que la clé du moment, que huit endroits du site
-    écrivent, dont plusieurs sans regarder ce qu'ils remplacent. Quatre conditions, les mêmes pour la montrer et pour l'ouvrir (`canReopen`) : être à la
-    nouvelle adresse (ADR 0132), dans un navigateur qui a des verrous (`navigator.locks`), sans déménagement noté, sans arrivée en attente de sa réponse.
+11. **Une partie gardée ne se rouvre que là où rien ne peut écraser sa clé.** Rouverte, elle n'a plus que la clé du moment, que dix endroits du site
+    écrivent, dont plusieurs sans regarder ce qu'ils remplacent. Cinq conditions, les mêmes pour la montrer et pour l'ouvrir (`canReopen`) : être à la
+    nouvelle adresse (ADR 0132), dans un navigateur qui a des verrous (`navigator.locks`), sans déménagement noté, sans arrivée en attente de sa réponse,
+    sans passage engagé vers l'application ou depuis elle (ADR 0237).
     Ailleurs, elle reste gardée sans être montrée : ni fenêtre, ni ligne dans les Réglages, ni bouton « Retirer de cet appareil ». Une arrivée soldée la
-    fait revenir. À l'ancienne adresse, elle ne s'ouvre donc jamais : sa clé reste dans le navigateur, et sa partie au serveur.
+    fait revenir. À l'ancienne adresse, elle ne s'ouvre donc jamais : sa clé reste dans le navigateur, et sa partie au serveur. Si la partie du moment
+    déménage ensuite (« Emporter ma partie »), l'ancienne adresse n'a plus de session et renvoie aussitôt à la nouvelle : la partie gardée y attend
+    toujours, mais plus aucun chemin n'y ramène.
     **Réponse du propriétaire sur cette limite : attendue.**
 12. **Oublier une session ne vide que la sienne.** Supprimer son compte, ou repartir de zéro, laisse en place la partie qu'un autre onglet vient de
     rouvrir. Le compte supprimé quitte la liste par son identité. À la nouvelle adresse, un code renvoyé par l'ancienne est noté avant d'être présenté :
@@ -60,8 +64,8 @@ Même perte quand le serveur ne reconnaît plus la session de A, **400 `{ "error
 - **Demander avant l'échange laquelle garder** : l'appareil ne sait qu'un courriel a une partie que par le refus du service des comptes, et ne sait pas
   si elle est commencée. Un écran de choix en plus, pour un cas rare, alors qu'on peut revenir en arrière.
 - **Effacer la partie non choisie.** Question posée au propriétaire le 27/12/2026 : « Passage dans l'appli : j'efface après confirmation la partie que le
-  joueur n'a pas choisie ? » Réponse : « Oui on doit effacer celle non choisie ». Elle porte sur le passage par code (chantier de la branche
-  `partie-dans-l-appli`, pas encore dans le dépôt). Ne pas l'appliquer au retour d'un lien est un choix de Claude, à confirmer.
+  joueur n'a pas choisie ? » Réponse : « Oui on doit effacer celle non choisie ». Elle porte sur le passage par code
+  (ADR 0237). Ne pas l'appliquer au retour d'un lien est un choix de Claude, à confirmer.
 - **Fusionner les deux parties** : une règle du jeu, pas une réparation.
 
 ## Coûts acceptés
@@ -86,7 +90,8 @@ Même perte quand le serveur ne reconnaît plus la session de A, **400 `{ "error
   - un compte neuf ouvert à l'ancienne adresse par un lien refusé, pendant un déménagement. Déjà en ligne ;
   - un onglet resté sur la version d'avant au moment de la mise en ligne : il vide encore la session sans vérifier ;
   - une session refusée à tort par le service des comptes : la partie du moment n'est pas rangée (point 10) ;
-  - un appareil plein pendant plusieurs renouvellements, puis une page fermée : la clé rangée est trop vieille. Déjà en ligne ;
+  - un appareil plein pendant plusieurs renouvellements, puis une page fermée ou le jeu ouvert dans un second onglet : la clé rangée est
+    trop vieille. Déjà en ligne ;
   - les données du site vidées, par le joueur ou par le navigateur.
 - **Les notifications** restent au compte qui les a demandées, comme avant.
 
