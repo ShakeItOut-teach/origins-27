@@ -67,7 +67,8 @@ Rise of Kingdoms et The Ants tiennent leurs joueurs des mois avec les mêmes res
   Il faut que toutes ses cellules soient rentrées.
 - **Redescendre** (ADR 0243) est gratuit, d'une zone à la fois, jamais depuis les abysses. Refusé pendant
   un trajet, avec des cellules dehors, dès qu'une attaque est annoncée ou attend son combat, et pendant
-  la sortie des eaux. Aucune récompense, à l'aller comme au retour.
+  la sortie des eaux. « Remonter » est refusé lui aussi dès qu'une attaque est annoncée. Aucune
+  récompense, à l'aller comme au retour, sauf le détour du concours que décrit l'ADR 0243.
 - La liste « Les rivaux » montre les six organismes les plus proches. Ceux qui attaquent sont les
   six organismes simulés les plus proches : un vrai joueur attaque quand il le décide (ADR 0189).
 

@@ -4,6 +4,9 @@ Date : 2026-12-06 · État : acceptée (réponses du propriétaire du 06/12/2026
 l'ADR 0066 et répond à « Ce qui reste à trancher » ; valide la spécification
 `docs/specs/2026-12-06-les-27-chemins-design.md`.
 
+Mise à jour du 28/12/2026 : l'ADR 0243 déroge à la décision 7 pour changer de zone. Avec l'Œil, « Remonter » et
+« Redescendre » sont refusés 30 minutes avant une attaque au lieu de 10 (à confirmer par le propriétaire).
+
 ## Contexte
 
 L'ADR 0066 a retenu deux concepts : les 27 chemins (concept 3) et un océan neuf à chaque
