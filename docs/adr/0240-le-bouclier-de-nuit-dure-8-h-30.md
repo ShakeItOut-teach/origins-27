@@ -5,6 +5,8 @@ Branche `nuit-plus-longue`, posée sur `main` (28bbac63).
 
 Change en partie l'ADR 0080 (décision 4, le bouclier de nuit seulement). Change en partie l'ADR 0145 (les bornes du grand pilleur et du récolteur dans les huit mondes). Change en partie l'ADR 0200 (la sortie au jour 25 au plus tard dans les sept autres mondes) et l'ADR 0142 (les dates du grand pilleur, jugées dans chaque monde).
 
+Changé en partie par l'ADR 0247 (28/12/2026) : le grand pilleur peut sortir des eaux au jour 26 dans un monde sur huit au plus, même s'il a tout fini au jour 24.
+
 Fichier de la barrière touché (C-02) : `docs/regles/dette.json`, à la baisse seulement. Aucun format de sauvegarde changé, aucune migration, aucune
 dépendance. Une seule borne de contrôle change, avec l'accord du propriétaire : voir « La borne du grand pilleur ».
 
@@ -87,7 +89,7 @@ Aucune règle, aucune borne et aucun chiffre du jeu ne changent. Les chiffres pl
   puissance du récolteur, en médiane des huit mondes.
 - **Les 33 contrôles de `pnpm test:mondes` sont verts, et le jour 25 ne sert plus à aucun des huit mondes.** Le monde 33 finit au jour 23 et sort au jour 24. Les contrôles d'avant cet ADR
   (jour 24, sortie au jour 25, récolteur strictement après) sont verts eux aussi.
-- **Le jour 25 existe toujours ailleurs** : 3 mondes sur 80 (4 avec l'ancien robot). Cinq sur 80 sortent des eaux au jour 26, dont deux après avoir fini au jour 24, ce que la borne refuse.
+- **Le jour 25 existe toujours ailleurs** : 3 mondes sur 80 (4 avec l'ancien robot). Cinq sur 80 sortent des eaux au jour 26, dont deux après avoir fini au jour 24, ce que la borne refusait (permis dans un monde sur huit au plus depuis l'ADR 0247).
 
 **La borne n'est ni resserrée ni élargie ici.** La garder, ou revenir au jour 24, revient au propriétaire : aujourd'hui les deux sont vertes. Si un changement rebattait les huit mondes au
 hasard, les contrôles du grand pilleur tomberaient environ deux fois sur cinq avec le jour 24, une fois sur cinq avec cette borne. Le récolteur doit aussi finir au jour 25 au plus tôt, dans
@@ -108,8 +110,9 @@ C'est la règle que le joueur présent a déjà (ADR 0145, complément « le mon
 
 - **Le grand pilleur a tout au rang 20 au jour 24 au plus tard dans sept mondes sur huit au moins ; un monde au plus peut finir au jour 25 ; jamais après le jour 25.** Le
   plancher, le jour 21, ne change pas.
-- **Dans ce monde-là seulement**, il peut sortir des eaux au jour 26, et le récolteur peut finir le même jour que lui.
-- **Dans tous les autres**, il sort au jour 25 au plus tard et le récolteur finit après lui. Partout, le récolteur finit au jour 25 au plus tôt et le pilleur sort parmi les dix
+- **Dans ce monde-là seulement**, il peut sortir des eaux au jour 26, et le récolteur peut finir le même jour que lui. (Changé par l'ADR 0247 pour la sortie : un monde sur huit au plus au jour 26,
+  qu'il ait fini au jour 24 ou 25.)
+- **Dans tous les autres**, il sort au jour 25 au plus tard (sortie changée par l'ADR 0247) et le récolteur finit après lui. Partout, le récolteur finit au jour 25 au plus tôt et le pilleur sort parmi les dix
   premiers.
 
 Deux contrôles : `packages/bots/mondes/saison.ts` (chaque monde : jours 21 à 25, et la sortie qui en dépend) et `packages/bots/mondes/equilibre.test.ts` (les huit ensemble : au plus
@@ -118,7 +121,7 @@ un au jour 25, et le récolteur). Les médianes de l'ADR 0219 gardent leurs limi
 **Avec cette borne, les 33 contrôles de `pnpm test:mondes` sont verts.** Seul le monde 33 s'en sert.
 
 **Contre-épreuve**, par des essais jetables sur des dates falsifiées : un contrôle échoue si le grand pilleur finit au jour 26 ou jamais, si deux mondes finissent au jour 25, s'il
-sort au jour 26 après avoir fini au jour 24, ou au jour 27 après avoir fini au jour 25, et si le récolteur finit avant le jour 25.
+sort au jour 26 après avoir fini au jour 24 (permis dans un monde depuis l'ADR 0247), ou au jour 27 après avoir fini au jour 25, et si le récolteur finit avant le jour 25.
 
 **Ce qui reste fragile** : sur 40 mondes, trois finissent au jour 25, et quatre des huit sont au jour 24. Un prochain changement peut en mettre deux au jour 25 parmi les huit.
 Sur ces 40 mondes, quatre sortent des eaux après le jour 25, pour trois qui finissent au jour 25 : un au moins finit au jour 24 au plus tard et sort pourtant après le jour 25, ce que

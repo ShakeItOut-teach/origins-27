@@ -9,6 +9,8 @@ Complète l'ADR 0135 (les tâches du jour) et l'ADR 0242 (une quête dit ce qu'e
 Change en partie l'ADR 0082 : la minute d'« Annuler » d'une évolution se ferme quand le coffre de la quête
 qu'elle a finie est pris ou mis de côté à minuit.
 
+Change en partie l'ADR 0240, et avec lui l'ADR 0145 : le jour où le grand pilleur sort des eaux, voir « La sortie du grand pilleur ».
+
 ## Contexte
 
 Le propriétaire, le 28/12/2026, mot pour mot :
@@ -68,11 +70,30 @@ humains : à minuit de saison, l'appareil redemande l'état, le serveur fait foi
 6. **Mesure (C-17)** : chaque coffre de tâche pris le jour même compte sous le nom de sa quête ; ceux rangés à minuit
    ne sont pas comptés, et les quêtes d'avant comptent ensemble. Un gardien les lit avec les autres gestes.
 
+## La sortie du grand pilleur
+
+Avec les dix quêtes, dans le monde 55, le grand pilleur a tout au rang 20 au jour 24, comme avant, mais sort des eaux au jour 26. L'ADR 0240
+le refusait à qui finit au jour 24. La session qui coordonne a demandé au propriétaire, le 28/12/2026, mot pour mot :
+
+> « Es-tu d'accord pour que le plus gros pilleur puisse sortir des eaux au jour 26 dans un monde d'essai sur huit au plus, même s'il a tout
+> fini au jour 24 ? »
+
+Sa réponse, mot pour mot (l'autre question portait sur la récolte automatique) :
+
+> « Oui aux deux »
+
+**Ce qui change, et rien de plus**, dans les huit mondes de `pnpm test:mondes` : le grand pilleur sort des eaux au jour 25 au plus tard dans
+sept mondes sur huit au moins ; un monde au plus peut sortir au jour 26, qu'il ait tout fini au jour 24 ou 25 ; jamais après. Finir au jour 25
+reste permis dans un monde sur huit au plus, et le récolteur ne peut finir le même jour que lui que dans ce monde-là (ADR 0240).
+
+Deux contrôles : `packages/bots/mondes/saison.ts` (chaque monde, jour 26 au plus) et `packages/bots/mondes/equilibre.test.ts` (les huit ensemble,
+un au plus au jour 26).
+
 ## Conséquences
 
 - Le tirage du jour change à partir du premier minuit, pour tous, dès le palier 4. L'empreinte figée des naissances
   (`births.test.ts`) a été refaite : la façon de tirer change aussi. Avec l'ancien tirage, les anciennes empreintes passent.
 - Les défis ne changent pas, mais ils ont leur propre tirage : celui du jour peut être un autre qu'avant.
 - Les robots font aussi les dons et le rapprochement (`packages/bots/src/quest-orders.ts`) : sans cela, ils n’en finissaient
-  presque aucun, ce qu’un joueur ne ferait pas. Aucune borne, aucun prix, aucun monde ne change.
+  presque aucun, ce qu’un joueur ne ferait pas. Aucun prix, aucun monde ne change ; une seule borne change, celle qui suit.
 - Équilibrage : voir `docs/equilibrage/journal.md`, 28/12/2026.

@@ -48,6 +48,12 @@ describe("l'équilibre en médiane sur les huit mondes (ADR 0145)", () => {
     for (const { raider } of late) expect(raider.maxed).toBe(25);
   });
 
+  it("le grand pilleur sort des eaux au jour 25 au plus tard, sauf dans un monde sur huit au plus, au jour 26 (ADR 0247)", () => {
+    const late = seasons.filter(({ raider }) => (raider.landed ?? SEASON_DAYS + 1) > 25);
+    expect(late.length).toBeLessThanOrEqual(1);
+    for (const { raider } of late) expect(raider.landed).toBe(26);
+  });
+
   it("dans chaque monde, le récolteur a tout au rang 20 au jour 25 au plus tôt, après le grand pilleur, ou le même jour si celui-ci finit au jour 25 (ADR 0240)", () => {
     for (const { raider, farmer } of seasons) {
       const farmed = farmer.maxed ?? SEASON_DAYS + 1;
