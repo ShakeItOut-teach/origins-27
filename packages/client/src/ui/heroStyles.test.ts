@@ -17,6 +17,8 @@ const FILES = [
   "CapsuleSummary.css",
   "ChestSummary.css",
   "Hatch.css",
+  "HeroFormed.css",
+  "EssenceGains.css",
   "Essence.css",
 ];
 const GLOW =

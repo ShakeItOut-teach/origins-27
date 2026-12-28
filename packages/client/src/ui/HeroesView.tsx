@@ -5,6 +5,7 @@ import type { ChestLoot } from "../game/chestLoot";
 import { useChestsRequest } from "../game/chestsFocus";
 import { noteGesture } from "../game/gestures";
 import { homeLegend, homeNotes } from "../game/heroFacts";
+import { gainedIn } from "../game/formedHeroes";
 import { revealsOf } from "../game/heroReveal";
 import type { Reveal } from "../game/heroReveal";
 import type { HeroView } from "../game/heroView";
@@ -153,6 +154,11 @@ export function HeroesView(props: Props) {
     const result = send({ type: "openHeroChest", count });
     if (result.ok) show({ reveals: revealsOf(result.events, before), taken: null });
   };
+  const sendFromSheet: SendOrder = (order) => {
+    const result = send(order);
+    if (result.ok && gainedIn(result.events).byFights.length > 0) setSheet(null);
+    return result;
+  };
   const claim = (index: number): ChestLoot | null => {
     const { loot, opened } = takeQuest(send, index);
     const reveals = revealsOf(opened, state);
@@ -199,7 +205,7 @@ export function HeroesView(props: Props) {
           state={state}
           lang={lang}
           hero={sheet}
-          send={send}
+          send={sendFromSheet}
           onClose={() => {
             setSheet(null);
           }}

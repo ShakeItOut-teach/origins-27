@@ -1,0 +1,18 @@
+.hero-formed h2 {
+  z-index: var(--layer-hatch-top);
+  justify-self: center;
+}
+
+.hero-formed-rise {
+  position: relative;
+  z-index: var(--layer-hatch-card);
+  padding-bottom: var(--space-5);
+  clip-path: inset(-100vh -100vw 0);
+  pointer-events: none;
+}
+
+.hero-formed-mouth {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+}
