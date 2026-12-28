@@ -72,7 +72,11 @@ const SCENES = {
     first: "passage-erase-no",
   },
   "14-appli-reussite": { ...APP, passage: "swap", is: "passage-done" },
-  "15-appli-refusee": { ...APP, passage: "swap", refused: true, is: "passage-refused" },
+  "15-appli-refusee": { ...APP, passage: "swap", refused: "coming", is: "passage-refused" },
+  "15b-appli-partie-d-ici-perdue": {
+    ...{ ...APP, passage: "swap", keep: "here", refused: "here", is: "passage-kept" },
+    says: ["navigateur"],
+  },
   "16-navigateur-apres": { passage: { step: "gone" }, is: "passage-gone" },
   "17-navigateur-apres-partie-gardee": {
     ...{ passage: { step: "gone" }, kept: true, is: "passage-gone", says: [] },
@@ -89,6 +93,8 @@ const SCENES = {
     replies: { attendre: "never" },
     is: "passage-loading",
   },
+  "22-fichier-en-retard": { ...APP, passage: WAIT, holds: true, is: "boot-wait" },
+  "23-fichier-absent": { ...APP, passage: WAIT, holds: true, is: "late" },
 };
 
 const server = (scene) => `(() => {
@@ -106,7 +112,7 @@ const server = (scene) => `(() => {
     if (scene.kept) put("o27.parties-gardees.v1", [{ session: session("kept"), since: Date.now(), told: true }]);
     if (scene.passage === "swap")
       put("o27.passage.v1", {
-        step: "swap", secret: "${TEXT}", keep: "coming", erase: true,
+        step: "swap", secret: "${TEXT}", keep: scene.keep ?? "coming", erase: true,
         coming: session("coming"), here: session("here"),
       });
     else if (scene.passage)
@@ -126,13 +132,13 @@ const server = (scene) => `(() => {
     const url = String(input?.url ?? input);
     if (!url.includes("supabase.co")) return real(input, init);
     const body = init?.body ? JSON.parse(init.body) : {};
-    const lost = scene.refused && (body.refresh_token === "coming");
+    const lost = scene.refused !== undefined && body.refresh_token === scene.refused;
     if (lost) return json({ error_code: "refresh_token_not_found" }, 400);
     if (url.includes("/auth/v1/signup")) return json({ access_token: session("neuf").access, refresh_token: "neuf" });
     if (url.includes("refresh_token")) return json({ access_token: session(body.refresh_token).access, refresh_token: body.refresh_token });
     if (url.includes("/auth/")) return json({ email: null });
     const player = JSON.parse(atob((new Headers(init?.headers).get("Authorization") ?? "").split(".")[1] ?? btoa("{}"))).sub;
-    if (scene.refused && player === "coming") return json({}, 401);
+    if (scene.refused !== undefined && player === scene.refused) return json({}, 401);
     if (/\\/passage(-code)?$/.test(url)) {
       const step = Object.keys(usual).find((name) => name in body);
       const reply = scene.replies[step] ?? usual[step];
@@ -154,7 +160,7 @@ const typeIn = (code) => `(() => {
 const problems = `(() => {
   const found = [];
   if (document.documentElement.scrollWidth > innerWidth) found.push("la page déborde");
-  for (const root of document.querySelectorAll('.passage-page, ${byId("passage-entry")}, [data-testid^="passage-install"]'))
+  for (const root of document.querySelectorAll('.passage-page, .crash, ${byId("passage-entry")}, [data-testid^="passage-install"]'))
     for (const one of root.querySelectorAll("button, a, p, h1, h2, span, strong, li, input")) {
       const box = one.getBoundingClientRect();
       if (box.width === 0 || one.closest(".sr-only") !== null) continue;
@@ -177,12 +183,15 @@ async function play(page, scene, visit) {
   await page.call("Network.enable");
   await page.call("Network.setBlockedURLs", { urls: ["*supabase.co*", "*origins27.com*"] });
   const { passage = null, replies = {}, agent = SAFARI } = scene;
+  if (scene.holds === true)
+    await page.call("Fetch.enable", { patterns: [{ urlPattern: "*passageRoom*" }] });
   await page.before(
     server({ ...scene, ...{ passage, replies, agent, visit, lang: LANG, local: NO_TUTORIAL } }),
   );
   if (scene.game === true) await load(page, `${BASE}/`);
   else await page.goto(`${BASE}/`);
-  await appears(page, `.passage-page, ${byId("account-open")}`);
+  const { is: expected = "passage-type" } = scene;
+  await appears(page, `.passage-page, ${byId("account-open")}, ${byId(expected)}`);
   await sleep(1200);
   for (const id of scene.open ?? []) await touch(page, byId(id));
   if (scene.type !== undefined) await appears(page, byId("passage-input"));
@@ -191,7 +200,7 @@ async function play(page, scene, visit) {
     await touch(page, byId(id));
     await sleep(800);
   }
-  await appears(page, byId(scene.is ?? "passage-type"));
+  await appears(page, byId(expected));
   await sleep(700);
   await page.evaluate(
     `document.querySelector('${byId("passage-entry")}')?.scrollIntoView({ block: "center" })`,

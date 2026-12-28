@@ -60,10 +60,15 @@ const SCENES = {
     ...{ path: "#error_code=otp_expired", has: ["link-arrival"], misses: ["kept-game"] },
     tier: MAILED,
   },
+  "17-avertissement-sans-retour": {
+    ...{ arrives: false, open: SETTINGS, show: "account-email", tier: HERE },
+    ...{ locks: false, has: ["account-email"] },
+  },
 };
 
 const server = (scene) => `(() => {
   const scene = ${JSON.stringify(scene)};
+  if (!scene.locks) Object.defineProperty(navigator, "locks", { get: () => undefined });
   const token = (player, n) => "x." + btoa(JSON.stringify({ sub: player, n })) + ".y";
   const session = (player, n) => ({ access: token(player, n), refresh: player + "-" + n });
   if (sessionStorage.getItem("essai") === null) {
@@ -121,8 +126,8 @@ const problems = `(() => {
 async function play(page, scene, visits) {
   await page.call("Network.enable");
   await page.call("Network.setBlockedURLs", { urls: ["*supabase.co*", "*origins27.com*"] });
-  const { lost = false, arrives = !lost, path: at = "" } = scene;
-  await page.before(server({ arrives, lost, visits, lang: LANG, local: NO_TUTORIAL }));
+  const { lost = false, arrives = !lost, locks = true, path: at = "" } = scene;
+  await page.before(server({ arrives, lost, locks, visits, lang: LANG, local: NO_TUTORIAL }));
   if (lost) await page.goto(`${BASE}/`);
   else await load(page, `${BASE}/${at}`);
   await sleep(2500);
