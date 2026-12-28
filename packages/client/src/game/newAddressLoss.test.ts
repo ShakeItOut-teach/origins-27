@@ -108,6 +108,36 @@ describe("à l'arrivée, le serveur n'a pas dit où est la partie", () => {
     expect(world.server.state.reused).toEqual([]);
   });
 
+  it("trop de comptes créés à l'arrivée : l'attente se dit, le code reste, et la partie arrive ensuite", async () => {
+    const { world, me } = withGame();
+    const arrival = await departFrom(world);
+    world.server.state.crowded = true;
+    const { browser, left, url } = world.tab(arrival);
+    const boot = await settleAddress(SERVER, browser);
+    expect(boot?.view).toEqual({ kind: "crowded" });
+    expect(arrival).toContain(readArrival(world.storageOf(NEW))?.code);
+    boot?.retry();
+    expect(await left).toEqual({ kind: "reloaded" });
+    world.server.state.crowded = false;
+    expect(viewOf(await world.visit(url()))).toEqual({ kind: "moved" });
+    expect(playerAt(world, NEW)).toBe(me);
+    expect(world.server.state.reused).toEqual([]);
+  });
+
+  it("trop de comptes créés, un code renvoyé : il attend aussi, puis l'ancienne adresse reprend", async () => {
+    const { world, me } = withGame();
+    await departFrom(world);
+    world.advance(6 * MINUTE);
+    const returned = await returnedFrom(world);
+    world.server.state.crowded = true;
+    const { browser, url } = world.tab(returned);
+    expect((await settleAddress(SERVER, browser))?.view).toEqual({ kind: "crowded" });
+    world.server.state.crowded = false;
+    const back = urlAfter(await world.visit(url()));
+    expect(viewOf(await world.visit(back))).toEqual({ kind: "stay" });
+    expect(playerAt(world, OLD)).toBe(me);
+  });
+
   it("compte d'arrivée refusé, puis nouvelle partie : la partie qui déménageait arrive", async () => {
     const { world, me } = withGame();
     const arrival = await departFrom(world);

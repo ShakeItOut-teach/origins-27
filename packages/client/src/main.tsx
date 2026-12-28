@@ -11,6 +11,7 @@ import { StrictMode, useEffect, useState, useSyncExternalStore } from "react";
 import { createRoot } from "react-dom/client";
 import { browserSide, moveAgain, settleAddress } from "./addressBoot";
 import type { AddressBoot } from "./addressBoot";
+import type { AddressView } from "./ui/AddressMoveSheet";
 import { bringsCode, createApi, isLinkReturn } from "./game/api";
 import type { ApiDeps } from "./game/api";
 import { leaveHeldPage } from "./game/backMark";
@@ -19,7 +20,7 @@ import { SERVER } from "./game/config";
 import { Friends } from "./game/friendDesk";
 import { createPlayedLink } from "./game/playedLink";
 import { Raiding } from "./game/raiding";
-import { countGesturesOn, noteGesture } from "./game/gestures";
+import { addGesture, countGesturesOn, noteGesture, pendingGestures } from "./game/gestures";
 import { dropOrphanGame } from "./game/orphanGame";
 import { isNotifyOpen, openedFromNotification } from "./game/notify";
 import { followVisibility } from "./game/pageVisibility";
@@ -31,6 +32,7 @@ import { SAVE_KEY, createStore } from "./game/store";
 import { forgetArrival } from "./game/arrival";
 import { friendAddress, keepFriend } from "./game/friendLink";
 import { sanctionTexts } from "./game/sanction";
+import { ACCOUNT_RETRY_MS } from "./game/retry";
 import { stopWhenTooOld } from "./game/tooOld";
 import { initialLang, saveLang } from "./game/text";
 import type { Lang } from "./game/text";
@@ -55,17 +57,6 @@ const root = createRoot(rootElement);
 // Pendant le transfert, une attente se voit (chargée à la demande). Arrivée après la fin du
 // transfert, elle ne recouvre pas le jeu ; jamais arrivée, le transfert continue sans elle (sa
 // durée est bornée, puis la fenêtre parle).
-function holdOnAddress({ view, retry }: AddressBoot): Promise<never> {
-  const lang = initialLang(window.localStorage, navigator.languages);
-  document.documentElement.lang = lang;
-  root.render(
-    <ErrorBoundary fallback={<CrashScreen lang={lang} />}>
-      <AddressMoveSheet view={view} lang={lang} onRetry={retry} onMoveAgain={retry} />
-    </ErrorBoundary>,
-  );
-  return new Promise<never>(() => undefined);
-}
-
 let moving = true;
 const browser = browserSide(
   () => {
@@ -79,9 +70,33 @@ const browser = browserSide(
   },
   () => Date.now(),
 );
+
+async function passAddressGate(boot: AddressBoot | null): Promise<AddressView | null> {
+  if (boot === null) return null;
+  const { view, retry } = boot;
+  if (view.kind !== "unreachable" && view.kind !== "crowded") return view;
+  if (view.kind === "crowded") {
+    const counted = pendingGestures(window.localStorage).crowdedSeen !== undefined;
+    if (!counted) addGesture(window.localStorage, "crowdedSeen");
+    browser.later(retry, ACCOUNT_RETRY_MS);
+  }
+  const lang = initialLang(window.localStorage, navigator.languages);
+  document.documentElement.lang = lang;
+  root.render(
+    <ErrorBoundary fallback={<CrashScreen lang={lang} />}>
+      {view.kind === "crowded" ? (
+        <CrashScreen lang={lang} reason="crowded" />
+      ) : (
+        <AddressMoveSheet view={view} lang={lang} onRetry={retry} onMoveAgain={retry} />
+      )}
+    </ErrorBoundary>,
+  );
+  return new Promise<never>(() => undefined);
+}
+
 const addressBoot = await settleAddress(SERVER, browser);
 moving = false;
-if (addressBoot?.view.kind === "unreachable") await holdOnAddress(addressBoot);
+const addressView = await passAddressGate(addressBoot);
 leaveHeldPage(window.history);
 
 // D'où vient le joueur : on le lit avant de nettoyer l'adresse, et on ne retient que la première fois.
@@ -288,11 +303,11 @@ function Root() {
       {/* Un site devenu trop ancien pour le serveur : le jeu laisse sa place à « Recharger ». */}
       <OutdatedGate outdated={guarded?.outdated ?? null} lang={lang}>
         {speed !== 1 && <SpeedBadge speed={speed} lang={lang} />}
-        {addressBoot !== null && (
+        {addressView !== null && (
           <AddressMoveSheet
-            view={addressBoot.view}
+            view={addressView}
             lang={lang}
-            onRetry={addressBoot.retry}
+            onRetry={browser.reload}
             onMoveAgain={() => {
               moveAgain(browser);
             }}

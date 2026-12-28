@@ -108,6 +108,10 @@ session (rotation des jetons de Supabase).
      fenêtre bloque ; sans le secret de l'appareil, il permet seulement de faire annuler un code
      en attente, et la partie reste alors à l'ancienne adresse. Un code renvoyé par l'ancienne
      adresse est aussi gardé sur l'appareil avant d'être présenté, si c'est celui qu'il attend.
+   - Trop de comptes créés sur cette connexion, au moment d'en ouvrir un à la nouvelle adresse :
+     ce n'est pas une panne non plus. Au même arrêt du démarrage, l'écran dit « Votre partie
+     attend son tour » (ADR 0218), le code reste gardé, et la page se recharge seule toutes les
+     15 secondes. L'attente est comptée une fois (`crowdedSeen`), pas à chaque rechargement.
    - Le serveur refuse le compte ouvert à la nouvelle adresse (sa session est perdue) : ce n'est
      pas une panne, réessayer n'y changerait rien. Le jeu s'ouvre et dit lui-même la session
      perdue, avec une phrase de plus : un déménagement attend ici. **L'arrivée reste gardée**, car

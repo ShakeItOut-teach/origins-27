@@ -45,6 +45,7 @@ interface Db {
     down: boolean;
     /** Le serveur ne répond plus du tout (l'appel n'aboutit qu'en étant coupé). */
     silent: boolean;
+    crowded: boolean;
     /** La prochaine réponse du jeu se perd en route, après avoir été traitée. */
     loseNextReply: boolean;
     readonly calls: { readonly path: string; readonly body: unknown }[];
@@ -162,6 +163,9 @@ function game(db: Db, route: string, body: Fields, caller: string, token: string
 
 function answer(db: Db, path: string, body: unknown, token: string | null): Promise<Answer> {
   const fields: Fields = typeof body === "object" && body !== null ? { ...body } : {};
+  if (path === "/auth/v1/signup" && db.state.crowded) {
+    return Promise.resolve([429, { error_code: "over_request_rate_limit" }]);
+  }
   if (path === "/auth/v1/signup") return Promise.resolve([200, grant(db, addUser(db, true))]);
   if (path.includes("grant_type=pkce")) {
     return Promise.resolve([200, grant(db, addUser(db, false, 1))]);
@@ -207,7 +211,14 @@ export function createServer(clock: () => number) {
     refreshes: new Map(),
     accesses: new Map(),
     moves: new Map(),
-    state: { reused: [], down: false, silent: false, loseNextReply: false, calls: [] },
+    state: {
+      reused: [],
+      down: false,
+      silent: false,
+      crowded: false,
+      loseNextReply: false,
+      calls: [],
+    },
     n: 0,
   };
   return {

@@ -30,7 +30,7 @@ import type { AddressView } from "./ui/AddressMoveSheet";
 
 /** Ce que la fenêtre du déménagement montre, et comment refaire la demande. */
 export interface AddressBoot {
-  readonly view: AddressView;
+  readonly view: AddressView | { readonly kind: "crowded" };
   readonly retry: () => void;
 }
 
@@ -87,14 +87,14 @@ function never(): Promise<never> {
   return new Promise<never>(() => undefined);
 }
 
-function showing(browser: Browser, view: AddressView): AddressBoot {
+function showing(browser: Browser, view: AddressBoot["view"]): AddressBoot {
   return { view, retry: browser.reload };
 }
 
 /** Une issue qui bloque tout : rien ne s'ouvre ; réessayer, c'est recharger. */
-function stuck(browser: Browser): AddressBoot {
+function stuck(browser: Browser, kind: "unreachable" | "crowded" = "unreachable"): AddressBoot {
   if (browser.location.hash.includes(ARRIVAL_PARAM)) browser.restoreHash();
-  return showing(browser, { kind: "unreachable" });
+  return showing(browser, { kind });
 }
 
 /** Le stockage, ou `null` s'il est refusé : sans lui, il n'y a ni partie ni déménagement. */
@@ -160,7 +160,9 @@ async function atHome(browser: Browser, post: Post, storage: Storage) {
     return never();
   }
   if (outcome.kind === "none" || outcome.kind === "lost") return null;
-  return outcome.kind === "unreachable" ? stuck(browser) : showing(browser, outcome);
+  return outcome.kind === "unreachable" || outcome.kind === "crowded"
+    ? stuck(browser, outcome.kind)
+    : showing(browser, outcome);
 }
 
 /** Le déménagement à faire, borné dans le temps : `null` s'il n'y a rien à dire. */

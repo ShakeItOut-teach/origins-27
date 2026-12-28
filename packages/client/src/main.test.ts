@@ -2,8 +2,10 @@ import type * as React from "react";
 import type { ReactElement } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createWorld } from "./game/addressWorld.fixture";
+import { pendingGestures } from "./game/gestures";
 import type { mountLive } from "./game/liveHooks.fixture";
 import { loadSession, LINK_KEY, SESSION_KEY } from "./game/session";
+import { ACCOUNT_RETRY_MS } from "./game/retry";
 import { SAVE_KEY } from "./game/store";
 import { walk } from "./ui/heldHooks.fixture";
 
@@ -15,6 +17,7 @@ type World = ReturnType<typeof createWorld>;
 interface Shown {
   readonly view?: { readonly kind: string };
   readonly moving?: boolean;
+  readonly reason?: string;
   readonly onRetry?: () => void;
   readonly children?: unknown;
 }
@@ -72,7 +75,8 @@ function playerAt(world: World, host: string) {
 function shownIn(screen: unknown): Shown | null {
   const props = (screen as Partial<ReactElement<Shown>> | null | undefined)?.props;
   if (props === undefined) return null;
-  return props.view === undefined ? shownIn(props.children) : props;
+  const shown = props.view ?? props.reason;
+  return shown === undefined ? shownIn(props.children) : props;
 }
 
 function openPage(world: World, address: string) {
@@ -222,4 +226,22 @@ describe("au démarrage, tant que le serveur n'a pas dit où est la partie", () 
     },
     30_000,
   );
+
+  it("trop de comptes créés à l'arrivée : l'attente se voit, se compte, et la page se recharge seule", async () => {
+    const { world } = withGame();
+    const arrival = await departFrom(world);
+    world.server.state.crowded = true;
+    const game = await boot(world, arrival);
+    expect(game.ran()).toBe(false);
+    expect(game.screen()?.reason).toBe("crowded");
+    expect(game.documentElement.lang).toBe("en");
+    expect(game.page.url.href).toBe(arrival);
+    expect(pendingGestures(world.storageOf(NEW))).toEqual({ crowdedSeen: 1 });
+    world.advance(ACCOUNT_RETRY_MS - 1);
+    expect(game.page.reloads).toBe(0);
+    world.advance(1);
+    expect(game.page.reloads).toBe(1);
+    expect((await boot(world, arrival)).screen()?.reason).toBe("crowded");
+    expect(pendingGestures(world.storageOf(NEW))).toEqual({ crowdedSeen: 1 });
+  }, 30_000);
 });
