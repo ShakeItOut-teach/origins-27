@@ -7,6 +7,7 @@ import { PASSAGE_KEY } from "./game/passageRecord";
 import { settlePassage } from "./passageBoot";
 import { CrashScreen } from "./ui/CrashScreen";
 import { ErrorBoundary } from "./ui/ErrorBoundary";
+import type { LinkReturn } from "./game/linkAddress";
 import type { Lang } from "./game/text";
 
 interface Entered {
@@ -60,22 +61,31 @@ interface Visit {
   readonly off?: boolean;
   readonly locked?: boolean;
   readonly lang?: Lang;
+  readonly link?: LinkReturn["kind"];
 }
 
 function visit(saved: unknown, at: Visit = {}) {
-  const { iphoneApp = false, session = true, off = false, locked = true, lang = "fr" } = at;
+  const {
+    iphoneApp = false,
+    session = true,
+    off = false,
+    locked = true,
+    lang = "fr",
+    link = "none",
+  } = at;
   const { storage } = device(session ? SESSION : null);
   if (saved !== null) storage.setItem(PASSAGE_KEY, JSON.stringify(saved));
   const drawn: ReactElement[] = [];
   const count = { reloads: 0 };
   const browser = {
+    location: { pathname: "/" },
     storage: () => storage,
     reload: () => (count.reloads += 1),
     later: () => undefined,
     ...(locked ? { locks: { request: () => undefined } } : {}),
   } as unknown as Browser;
   const door = settlePassage({
-    ...{ browser, iphoneApp, link: "none" as const, ...IPHONE, lang: () => lang },
+    ...{ browser, iphoneApp, link, ...IPHONE, lang: () => lang },
     server: off ? null : { url: "https://serveur.test", key: "k" },
     render: (page) => drawn.push(page as ReactElement),
   });
@@ -98,6 +108,23 @@ describe("la porte du passage au chargement (ADR 0237)", () => {
     await visit(null, { iphoneApp: true, session: false }).door;
     await visit({ step: "gone" }).door;
     expect(room.entered).toEqual(["app ask", "browser resume"]);
+  });
+
+  it("un lien refusé pendant un départ : adresse nettoyée, page rechargée, étape gardée", async () => {
+    const urls: unknown[] = [];
+    vi.stubGlobal("window", {
+      addEventListener: () => undefined,
+      history: { replaceState: (_: unknown, __: string, url: unknown) => urls.push(url) },
+    });
+    const { door, count, storage } = visit({ step: "gone" }, { link: "refused" });
+    void door;
+    await settled();
+    expect(urls).toEqual(["/"]);
+    expect(count.reloads).toBe(1);
+    expect(room.entered).toEqual([]);
+    expect(storage.getItem(PASSAGE_KEY)).toBe('{"step":"gone"}');
+    await visit({ step: "gone" }).door;
+    expect(room.entered).toEqual(["browser resume"]);
   });
 
   it("sans verrou, ni écran ni porte ; ce qui est déjà en route se finit", async () => {

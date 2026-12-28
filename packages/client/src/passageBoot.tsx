@@ -59,6 +59,11 @@ export async function settlePassage(place: PassagePlace): Promise<PassageDoor | 
     (await import("./passageRoom")).finishPassage({ server, browser });
   const hasLocks = browser.locks !== undefined;
   const start = passageStart(storage, { newApp: iphoneApp && hasLocks, link });
+  if (start === "resume" && link === "refused") {
+    window.history.replaceState(null, "", browser.location.pathname);
+    browser.reload();
+    return new Promise<never>(() => undefined);
+  }
   if (start === "finish") void finish().catch(() => undefined);
   else if (start !== null) await enter(place, server, start);
   window.addEventListener("storage", ({ key }) => {
