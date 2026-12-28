@@ -30,8 +30,12 @@ const STOCK = ["tab-cell", "slot-vacuole"];
 const ONE = "boost-rankResearch";
 const WHOLE = "boost-whole-rankResearch";
 const SAID = "boost-refused-rankResearch";
+const STOCK_WHOLE = "stock-boost-whole-rankResearch";
+const STOCK_SAID = "stock-refused-rankResearch";
 const research = (left) => ({ rankResearch: { rank: 3, endsAt: left } });
 const LONG = research(23 * HOUR + 20 * MINUTE);
+
+const TOO_FEW = { fr: /ne suffisent plus/, en: /no longer have enough/ };
 
 const SCENES = {
   "niveau-assez": { state: { ...LONG, boosts: 40 * HOUR }, has: [ONE, WHOLE] },
@@ -42,29 +46,47 @@ const SCENES = {
   },
   "niveau-vide": { state: { ...LONG, boosts: 0 }, misses: [ONE, WHOLE] },
   "niveau-palier6": { state: { ...LONG, boosts: 40 * HOUR, tier: 6 }, misses: [ONE, WHOLE] },
+  "niveau-palier7": {
+    ...{ state: { ...LONG, boosts: 40 * HOUR, tier: 7 }, press: "legend-open" },
+    ...{ has: [ONE, WHOLE], misses: ["drills"] },
+    says: { fr: /Accélérateurs/, en: /Boosters/ },
+  },
   "niveau-aide": {
-    ...{ state: { ...LONG, boosts: 40 * HOUR }, press: ["legend-open"], has: [ONE] },
+    ...{ state: { ...LONG, boosts: 40 * HOUR }, press: "legend-open", has: [ONE] },
     says: { fr: /Accélérateurs/, en: /Boosters/ },
   },
   "niveau-attente": {
-    ...{ state: { ...LONG, boosts: 40 * HOUR }, press: [WHOLE], word: "attente" },
-    ...{ has: ["rank-next"], misses: [ONE] },
+    ...{ state: { ...LONG, boosts: 40 * HOUR }, press: WHOLE, word: "attente" },
+    ...{ has: ["rank-next", "rank-note"], misses: [ONE] },
   },
   "niveau-reussite": {
-    ...{ state: { ...LONG, boosts: 40 * HOUR }, press: [WHOLE], word: "bon" },
-    ...{ has: ["rank-next"], misses: [ONE, SAID] },
+    ...{ state: { ...LONG, boosts: 40 * HOUR }, press: WHOLE, word: "bon" },
+    ...{ has: ["rank-next", "rank-note"], misses: [ONE, SAID] },
+  },
+  "niveau-suivant": {
+    ...{ state: { ...LONG, boosts: 40 * HOUR, level: 12, rich: true }, press: WHOLE },
+    ...{ has: ["rank-next", "rank-note"], misses: [ONE, SAID], lit: "rank-research-go" },
   },
   "niveau-refus": {
-    ...{ state: { ...LONG, boosts: 40 * HOUR }, press: [WHOLE], word: "refus" },
-    ...{ has: [ONE, WHOLE, SAID] },
-    says: { fr: /ne suffisent plus/, en: /no longer have enough/ },
+    ...{ state: { ...LONG, boosts: 40 * HOUR }, press: WHOLE, word: "refus" },
+    ...{ has: [ONE, WHOLE, SAID], misses: ["rank-note"], says: TOO_FEW },
   },
   "niveau-panne": {
-    ...{ state: { ...LONG, boosts: 40 * HOUR }, press: [WHOLE], word: "panne", misses: [ONE] },
+    ...{ state: { ...LONG, boosts: 40 * HOUR }, press: WHOLE, word: "panne", misses: [ONE] },
   },
   "evolution-assez": {
     ...{ state: { ...LONG, boosts: 40 * HOUR }, open: EVOLUTIONS, root: "evolutions" },
     has: ["boost-research", "boost-whole-research"],
+  },
+  "evolution-refus": {
+    ...{ state: { ...LONG, boosts: 40 * HOUR }, open: EVOLUTIONS, root: "evolutions" },
+    ...{
+      press: "boost-whole-research",
+      look: "boost-refused-research",
+      word: "refus",
+      says: TOO_FEW,
+    },
+    ...{ has: ["boost-whole-research", "boost-refused-research"], misses: ["evolution-note"] },
   },
   "stock-assez": {
     ...{ state: { ...LONG, boosts: 40 * HOUR }, open: STOCK, root: "stock-boosts" },
@@ -73,10 +95,21 @@ const SCENES = {
   "stock-rien": {
     ...{ state: { rankResearch: null, boosts: 40 * HOUR }, open: STOCK, root: "stock-boosts" },
     ...{ has: ["stock-boost-rankResearch"], misses: ["stock-boost-whole-rankResearch"] },
+    says: { fr: /Aucune recherche de niveau/, en: /No level research/ },
   },
   "stock-tous": {
     ...{ state: { rankResearch: null, troopRank: 5, boosts: 40 * HOUR }, open: STOCK },
     ...{ root: "stock-boosts", misses: ["stock-boost-rankResearch"] },
+  },
+  "stock-refus": {
+    ...{ state: { ...LONG, boosts: 40 * HOUR }, open: STOCK, root: "stock-boosts" },
+    ...{ press: STOCK_WHOLE, word: "refus", says: TOO_FEW },
+    has: [STOCK_WHOLE, STOCK_SAID],
+  },
+  "stock-refus-vide": {
+    ...{ state: { ...LONG, boosts: 40 * HOUR }, open: STOCK, root: "stock-body" },
+    ...{ press: STOCK_WHOLE, word: "refus", left: 0, says: TOO_FEW },
+    ...{ has: ["stock-empty", STOCK_SAID], misses: ["stock-boosts", STOCK_WHOLE] },
   },
 };
 
@@ -111,19 +144,28 @@ const LAYOUT = (root) => `(() => {
   return found;
 })()`;
 
+const lookup = (id) => `document.querySelector('${byId(id)}')`;
+
 const place = (id) =>
   `(() => { const box = document.querySelector('${byId(id)}')?.getBoundingClientRect();
     return box === undefined ? null : [box.top, box.bottom, box.left, box.right].map(Math.round); })()`;
 
-function visitOf({ core, build }, { boosts, tier = 8, rankResearch, troopRank = 2 }) {
+const purse = (sugar, bricks, proteins) => ({
+  sugar: sugar * MICRO,
+  bricks: bricks * MICRO,
+  proteins: proteins * MICRO,
+});
+
+function visitOf({ core, build }, scene) {
+  const { boosts, tier = 8, rankResearch, troopRank = 2, level = 8, rich = false } = scene;
   const { state } = build(tier);
   const { now } = state;
-  const organelles = Object.fromEntries(Object.keys(state.organelles).map((id) => [id, 8]));
+  const organelles = Object.fromEntries(Object.keys(state.organelles).map((id) => [id, level]));
   const made = {
     ...state,
-    ...(tier < 7 && { seasonStart: now - 50 * HOUR }),
+    ...(tier < 8 && { seasonStart: now - (tier < 7 ? 50 : 80) * HOUR }),
     ...{ organelles, boostMs: boosts, troopRank, chests: [], nextRaidAt: null },
-    resources: { sugar: 9000 * MICRO, bricks: 9000 * MICRO, proteins: 900 * MICRO },
+    resources: rich ? purse(20_000, 20_000, 2000) : purse(9000, 9000, 900),
     rankResearch: rankResearch && { ...rankResearch, endsAt: now + rankResearch.endsAt },
     research:
       tier < 7 ? null : { evolution: "venom", toLevel: 2, endsAt: now + 3 * HOUR + 20 * MINUTE },
@@ -131,8 +173,8 @@ function visitOf({ core, build }, { boosts, tier = 8, rankResearch, troopRank = 
   return { state: made, absence: core.summarizeAbsence(made, made) };
 }
 
-function answered(core, { state }, word) {
-  if (word !== "bon") return { state };
+function answered(core, { state }, { word = "bon", left = state.boostMs }) {
+  if (word !== "bon") return { state: { ...state, boostMs: left } };
   const order = core.boostChoices(state, "rankResearch").at(-1)?.order;
   const step = order === undefined ? { ok: false } : core.applyOrder(state, order, state.now);
   return { state: step.ok ? step.state : state };
@@ -156,13 +198,14 @@ async function play(page, scene, visit, after) {
   const center = (id) =>
     page.evaluate(`document.querySelector('${byId(id)}')?.scrollIntoView({ block: "center" })`);
   await center(scene.root ?? "rank-research");
-  const [last] = (scene.press ?? []).slice(-1);
-  const from = last === WHOLE ? await page.evaluate(place(WHOLE)) : null;
-  for (const id of scene.press ?? []) await page.tap(byId(id));
+  const { press } = scene;
+  if (press !== undefined) await center(press);
+  const from = press === WHOLE ? await page.evaluate(place(WHOLE)) : null;
+  if (press !== undefined) await page.tap(byId(press));
   await sleep(1200);
   if ((scene.open ?? LEVELS) !== STOCK) await closeWindows(page);
   const go = await page.evaluate(place("rank-research-go"));
-  await center(last === "legend-open" ? "legend" : (scene.root ?? "rank-research"));
+  await center(press === "legend-open" ? "legend" : (scene.look ?? scene.root ?? "rank-research"));
   await sleep(200);
   const under =
     from !== null && go !== null && go[0] < from[1] && from[0] < go[1] && go[2] < from[3];
@@ -174,6 +217,8 @@ async function check(page, scene) {
   const has = (id) => page.evaluate(`document.querySelector('${byId(id)}') !== null`);
   for (const id of scene.has ?? []) if (!(await has(id))) found.push(`${id} manque`);
   for (const id of scene.misses ?? []) if (await has(id)) found.push(`${id} est là`);
+  if (scene.lit !== undefined && (await page.evaluate(`${lookup(scene.lit)}?.disabled`)) !== false)
+    found.push(`${scene.lit} est éteint`);
   const text = await page.evaluate("document.body.innerText");
   if (scene.says !== undefined && !scene.says[LANG].test(text))
     found.push(`absent : ${String(scene.says[LANG])}`);
@@ -188,7 +233,7 @@ async function main() {
   const visits = new Map(
     names.map((name) => {
       const visit = visitOf({ core, build: states.build }, SCENES[name].state);
-      return [name, { visit, after: answered(core, visit, SCENES[name].word) }];
+      return [name, { visit, after: answered(core, visit, SCENES[name]) }];
     }),
   );
   await states.close();
