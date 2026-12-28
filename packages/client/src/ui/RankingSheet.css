@@ -18,7 +18,7 @@ button.rank-line:hover {
   background: var(--raised);
 }
 
-.rank-score {
+.rank-line .rank-score {
   display: grid;
   justify-items: end;
   gap: var(--space-1);
