@@ -60,18 +60,23 @@ l'énergie ne remonterait que 20 minutes après la fin de cette heure, sauf nouv
 
 ## Mesure
 
+Tout est mesuré sur `505ebf56`, ce chantier fusionné avec la nuit de 8 h 30 et le robot corrigé (ADR 0240), avec et sans la règle.
 Première heure de huit parties neuves, robot qui joue bien, médianes (`docs/equilibrage/journal.md`, 28/12/2026).
 
 |                                                    | Avant     | Après     |
 | -------------------------------------------------- | --------- | --------- |
 | Temps passé dans des attentes d'une minute ou plus | 42 min 36 | 26 min 17 |
 | La plus longue attente                             | 7 min 03  | 2 min 30  |
-| Récoltes et chasses                                | 19        | 56        |
+| Récoltes et chasses                                | 19        | 56,5      |
 
 **La demande n'est remplie qu'à moitié.** L'énergie ne bloque plus jamais, mais deux autres freins prennent sa place :
 les trajets de 3 minutes, et le repos des lieux. Ils sont traités à part, avec le chantier « début sans attente ».
 
-La saison ne bouge presque pas : les médianes changent d'un jour au plus, et les 32 contrôles des huit mondes passent.
+Nées aux jours 9, 14 ou 20, les parties gagnent autant : 38 à 39 minutes d'attente avant, 22 à 26 après. Le robot mesuré ne pille pas et ne se sert pas de l'alliance.
+
+La saison ne bouge presque pas : les médianes de fin changent d'un jour au plus, et les 33 contrôles des huit mondes passent. Aucun de ces huit mondes n'a son grand pilleur au
+jour 25 ; un seul a son présent au jour 25, le seul permis. Les niveaux gagnés en restant toute la première heure sont rattrapés le lendemain, qu'on naisse au
+jour 1, 9 ou 18 ; né au jour 9 ou 18, on finit derrière celui du jour 1, dans les huit mondes.
 
 **Le défi du premier jour devient plus facile.** Sur 24 débutants, 12 le réussissaient avant, 20 après. Question posée au
 propriétaire le 28/12/2026, mot pour mot :
@@ -81,8 +86,25 @@ propriétaire le 28/12/2026, mot pour mot :
 Sa réponse : « Accepté ». Le contrôle « le défi reste un défi » garde sa règle (pas réussi par tout le monde) et se lit sur
 24 graines au lieu de 8, qui le réussissent toutes.
 
-**Un contrôle de `packages/bots` est rouge**, laissé tel quel en attendant une décision : « Le combattant passe devant le
-fermier », dans le seul monde 7/27/4, 1 duel sur 3 au lieu de 2. Sur 48 mondes, le pilleur perd ce duel dans 2 avant et 3 après.
+**Le duel du grand pilleur contre le présent se juge sur plusieurs mondes.** L'essai « Le combattant passe devant le fermier » exigeait 2 points sur 3 dans une seule partie : graine 7, monde 27,
+place 4. Avec la règle, le pilleur y perd contre le présent, à 0,2 % de troupes restantes. Ce monde était déjà fragile : sur 19 graines, il y perd 6 fois sans la règle et 5 fois avec. Question
+posée au propriétaire le 28/12/2026, mot pour mot :
+
+> « Es-tu d'accord pour que le gros attaquant doive battre au moins 8 fois sur 10, sur plusieurs mondes, un joueur qui attaque moins que lui, au lieu de devoir gagner dans ce seul monde
+> d'essai ? »
+
+Sa réponse, mot pour mot :
+
+> « Oui tant que le gros joueur pilleur reste globalement plus puissant ça me va. »
+
+Ce que chaque essai juge maintenant :
+
+- `packages/bots/src/tournoi.test.ts`, monde 27 : le grand pilleur prend au moins 2 points sur 3 contre le récolteur et contre le paisible, qui n'attaquent pas. Exigence inchangée.
+- `packages/bots/src/tournoi-mondes.test.ts`, quatre mondes et toutes leurs paires : il gagne au moins 80 % des rencontres contre le présent, et autant contre le récolteur. Cet essai existait
+  (ADR 0124) et ne change pas.
+
+Sa condition est tenue. Face au présent du même monde, le grand pilleur gagne dans 93 mondes sur 96, avec 24 % de troupes restantes de plus en médiane (22 % sans la règle). Sur les huit mondes de la
+saison, il finit avec 254 000 de puissance contre 225 000.
 
 ## Effacer et recommencer
 
