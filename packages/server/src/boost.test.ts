@@ -183,4 +183,21 @@ describe("useBoost sur la recherche d'un niveau des cellules filles, par le serv
     expect(kept().version).toBe(before.version);
     expect(Object.keys(kept()).filter((key) => !(key in before))).toEqual([]);
   });
+
+  it("compte à part ce qui accélère une recherche des cellules filles (C-17)", async () => {
+    const { t, send } = served(40, searching(23 * HOUR));
+    await send(1, { type: "useBoost", target: "rankResearch" });
+    await send(2, level("finish"));
+    await send(3, level("finish"));
+    const poor = served(1, searching(23 * HOUR));
+    await poor.send(1, level("all"));
+    await Promise.all([t.settle(), poor.t.settle()]);
+    const counted = [t, poor.t].map(({ db }) =>
+      (db.argsOf("noter_gestes") as { p_gestes: unknown }[]).map(({ p_gestes }) => p_gestes),
+    );
+    expect(counted).toEqual([
+      [{ boostRankHour: 1 }, { boostRankFinish: 1 }],
+      [{ boostRankAll: 1 }],
+    ]);
+  });
 });
