@@ -270,8 +270,11 @@ async function main() {
       resolveAt: 1,
     },
   ];
+  const tables = new Set(["saisons", "etats_joueur", "ordres"]);
   const builder = (table) => {
+    if (!tables.has(table)) throw surprise(`table inattendue : ${table}`);
     const filters = {};
+    let list = null;
     const api = {
       select: () => api,
       lte(column, value) {
@@ -288,10 +291,17 @@ async function main() {
         if (table !== "etats_joueur" || column !== "joueur") {
           throw surprise(`liste inattendue : ${table}.${column}`);
         }
-        const data = values.flatMap((joueur) =>
+        list = values.flatMap((joueur) =>
           states.has(joueur) ? [{ joueur, ...states.get(joueur) }] : [],
         );
-        return { limit: () => Promise.resolve({ data, error: null }) };
+        return api;
+      },
+      then(resolve, reject) {
+        const reply =
+          list === null
+            ? { data: null, error: surprise(`lecture de liste inattendue : ${table}`) }
+            : { data: list, error: null };
+        return Promise.resolve(reply).then(resolve, reject);
       },
       maybeSingle() {
         if (table === "saisons") {
