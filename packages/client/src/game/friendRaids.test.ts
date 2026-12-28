@@ -74,6 +74,7 @@ describe("l'appel au serveur", () => {
       return reply instanceof Error ? Promise.reject(reply) : Promise.resolve(reply);
     }) as typeof fetch;
     const made = createApi({
+      former: false,
       ...{ url: "https://serveur.test", key: "k", fetch: fetchLike, now: () => START },
       storage: shelf({ "o27.session.v1": JSON.stringify({ access: "A", refresh: "R" }) }),
     });

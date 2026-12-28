@@ -214,6 +214,19 @@ describe("le premier chargement (F-15)", () => {
     expect(boot.indexOf("deviceLanguage();")).toBeGreaterThan(boot.indexOf("await settleAddress("));
   });
 
+  it("la langue est là avant le passage, et le passage fini avant le jeu (ADR 0237, ADR 0245)", () => {
+    const boot = textOf(new URL("./main.tsx", import.meta.url));
+    const steps = [
+      "await language.open(",
+      "await settlePassage({",
+      ": createApi({",
+      "createStore({",
+    ];
+    const places = steps.map((step) => boot.indexOf(step));
+    expect(places).not.toContain(-1);
+    expect(places).toEqual([...places].sort((a, b) => a - b));
+  });
+
   it.each(
     ["fr", "en"].flatMap((lang) => [
       `data/src/texts-${lang}.ts`,

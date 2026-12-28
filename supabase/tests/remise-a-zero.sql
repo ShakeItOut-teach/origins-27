@@ -98,6 +98,8 @@ begin
   insert into public.usage_gestes (jour, palier, geste) values (current_date, 0, 'tap');
   insert into public.stats_notifications (jour, sorte) values (current_date, 'attack');
   insert into public.stats_demenagements (jour, issue) values (current_date, 'donne');
+  insert into public.passages (preuve, code, cle, sel, cree, expire)
+  values (repeat('a', 64), '47291836', repeat('K', 87), repeat('S', 22), 1, 2);
   insert into public.appels_pousser (qui, debut, nombre) values ('tache', 0, 1);
   insert into public.codes_ami (joueur, code) values (a, 'ABC234');
   insert into public.invitations (invite, inviteur, saison, naissance) values (b, a, s, 'ocean');
@@ -149,7 +151,8 @@ from (values
   ('amities', 'garde'), ('nouvelles_ami', 'garde'), ('demandes_ami', 'garde'),
   ('comptes_ayant_joue', 'garde'), ('passage_visiteurs', 'garde'),
   ('noms', 'garde'), ('noms_precedents', 'garde'), ('signalements_nom', 'garde'),
-  ('signalements_nom_joueurs', 'garde'), ('noms_retires', 'garde')
+  ('signalements_nom_joueurs', 'garde'), ('noms_retires', 'garde'),
+  ('passages', 'garde')
 ) as t(nom, sort);
 
 do $$

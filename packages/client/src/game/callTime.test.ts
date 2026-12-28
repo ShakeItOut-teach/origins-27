@@ -31,6 +31,7 @@ function muteServer(initial: Record<string, string>, headers = false) {
     return headers ? Promise.resolve({ ok: true, status: 200, json: () => cut }) : cut;
   }) as unknown as typeof fetch;
   const remote = createApi({
+    former: false,
     ...{ url: "https://serveur.test", key: "k", fetch: fetchMute, storage },
     now: () => Date.now(),
   });

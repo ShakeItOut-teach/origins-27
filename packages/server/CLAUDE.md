@@ -21,7 +21,7 @@ Le serveur fait foi. Il reçoit des ordres, appelle `core`, écrit en base.
 - `season.ts` (saison en cours ; foule du monde du joueur, gardée une minute par monde —
   un monde a 500 places, ADR 0022, et dix d'invités, ADR 0192 —, avec le Hall of Fame des saisons passées, `lire_palmares`,
   relu au plus une fois par minute, ADR 0111 et 0228 ; chaque vitrine dit depuis quand sa place est tenue, `since`, ADR 0198),
-  `account.ts` (`/reprendre`, qui amène la partie et ses amis par `reprendre_partie`, avec ses bornes de `data`, ADR 0209 ;
+  `account.ts` (`/reprendre`, qui amène la partie et ses amis par `reprendre_partie`, avec ses bornes de `data`, ADR 0209, ou dit `kept` quand elle reste sur l'ancien compte, ADR 0238 ;
   `/supprimer`, `/musee`), `stats.ts`, `play.ts` (`/etat`, `/ordre` et les travaux d'après la
   réponse), `http.ts` (CORS, codes).
 - `rate.ts` (`takeToken`) : la limite de débit de chaque chemin (règle B-08), prise dans la base
@@ -162,5 +162,12 @@ Le serveur fait foi. Il reçoit des ordres, appelle `core`, écrit en base.
   jamais été pris (`reprendre`). La base n'a que les empreintes du code et du secret, et la
   session chiffrée par le code ; le calcul (`crypto.subtle`) est branché par la fonction. Les
   issues sont comptées par jour (`stats_demenagements`), lues dans `/stats` (`stats.ts`).
+- `passage.ts` : `/passage` et `/passage-code` (ADR 0237), le passage d'une partie dans
+  l'application installée. L'application demande un code (`{ouvrir, cle, sel}`), l'attend
+  (`{attendre, choisi}`), y renonce (`{fermer}`) ou accuse réception (`{finir}`) ; le navigateur
+  regarde le code (`{voir}`), donne sa session (`{donner, jeton, recu}`) et demande ce qu'elle
+  est devenue (`{reprendre, annuler}`). La session est chiffrée pour l'application, la base ne garde ni
+  les secrets ni les jetons en clair, et chaque ordre se rejoue sans rien changer. Ici, rien n'est
+  effacé : la partie écartée part ensuite par `/supprimer`, demandé par l'application.
 - `service.ts`, `war.ts`, `politics.ts`, `community.ts`, `chat.ts` : la logique, derrière des
   interfaces. `memory.ts` et `fake-db.ts` sont des bases pour les tests.

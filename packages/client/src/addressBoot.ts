@@ -10,7 +10,7 @@
  * blanche.
  */
 import { cutLate } from "./game/callTime";
-import { isLinkReturn } from "./game/linkAddress";
+import { bringsCode, isLinkReturn, readLinkReturn } from "./game/linkAddress";
 import {
   ARRIVAL_PARAM,
   STAY_KEY,
@@ -20,17 +20,21 @@ import {
   homeUrl,
   isFormerHost,
   readArrival,
+  readJson,
+  readPending,
   returnedIn,
 } from "./game/newAddress";
+import { isEngaged, isGone } from "./game/passageRecord";
 import type { PageLocation } from "./game/newAddress";
 import type { PushHandle } from "./game/newAddressMove";
+import { LINK_KEY } from "./game/session";
 import type { Post, SessionLocks } from "./game/session";
 import type { AddressView } from "./ui/AddressMoveSheet";
 
 /** Ce que la fenêtre du déménagement montre, et comment refaire la demande. */
 export interface AddressBoot {
-  readonly view: AddressView;
-  readonly retry: () => Promise<AddressView>;
+  readonly view: AddressView | { readonly kind: "crowded" };
+  readonly retry: () => void;
 }
 
 export interface Server {
@@ -48,6 +52,7 @@ export interface Browser {
   readonly fetch: typeof fetch;
   /** Effacer le fragment de l'adresse, sans recharger ni laisser de trace dans l'historique. */
   readonly eraseHash: () => void;
+  readonly restoreHash: () => void;
   /** Partir pour une autre adresse ; la page ne revient pas. */
   readonly go: (url: string) => void;
   readonly reload: () => void;
@@ -64,6 +69,14 @@ export interface Browser {
 export const SETTLE_MS = 30_000;
 /** Le temps laissé aux notifications pour se taire : le départ ne les attend pas plus. */
 const SILENCE_MS = 2000;
+
+export const briefly = (browser: Pick<Browser, "later">, work: Promise<void>): Promise<void> =>
+  Promise.race([
+    work,
+    new Promise<void>((resolve) => {
+      browser.later(resolve, SILENCE_MS);
+    }),
+  ]);
 
 /** Un appel au serveur, coupé au bout de `CALL_MS`. */
 export function postTo(server: Server, browser: Pick<Browser, "fetch" | "later">): Post {
@@ -85,15 +98,14 @@ function never(): Promise<never> {
   return new Promise<never>(() => undefined);
 }
 
+function showing(browser: Browser, view: AddressBoot["view"]): AddressBoot {
+  return { view, retry: browser.reload };
+}
+
 /** Une issue qui bloque tout : rien ne s'ouvre ; réessayer, c'est recharger. */
-function stuck(browser: Browser): AddressBoot {
-  return {
-    view: { kind: "unreachable" },
-    retry: () => {
-      browser.reload();
-      return never();
-    },
-  };
+function stuck(browser: Browser, kind: "unreachable" | "crowded" = "unreachable"): AddressBoot {
+  if (browser.location.hash.includes(ARRIVAL_PARAM)) browser.restoreHash();
+  return showing(browser, { kind });
 }
 
 /** Le stockage, ou `null` s'il est refusé : sans lui, il n'y a ni partie ni déménagement. */
@@ -108,6 +120,17 @@ function storageOf(browser: Browser): Storage | null {
   }
 }
 
+function leavesLink(at: PageLocation, storage: Storage): boolean {
+  if (!isLinkReturn(at)) return false;
+  return !bringsCode(at) || readJson(storage, LINK_KEY)?.purpose !== "link";
+}
+
+function tellingLink(url: string): string {
+  const next = new URL(url);
+  next.searchParams.set("error_code", "otp_expired");
+  return next.href;
+}
+
 async function atFormer(browser: Browser, post: Post, storage: Storage) {
   const move = await import("./game/newAddressMove");
   const outcome = await move.leaveFormer({
@@ -117,20 +140,14 @@ async function atFormer(browser: Browser, post: Post, storage: Storage) {
     at: browser.location,
     referrer: browser.referrer,
     now: browser.now,
-    beforeLeave: (access) =>
-      Promise.race([
-        move.silencePush(browser.push, post, access),
-        new Promise<void>((resolve) => {
-          browser.later(resolve, SILENCE_MS);
-        }),
-      ]),
+    beforeLeave: (access) => briefly(browser, move.silencePush(browser.push, post, access)),
   });
   if (outcome.kind === "go") {
-    browser.go(outcome.url);
+    browser.go(leavesLink(browser.location, storage) ? tellingLink(outcome.url) : outcome.url);
     return never();
   }
   if (outcome.kind === "play") return null;
-  return outcome.kind === "stay" ? { view: outcome, retry: never } : stuck(browser);
+  return outcome.kind === "stay" ? showing(browser, outcome) : stuck(browser);
 }
 
 async function atHome(browser: Browser, post: Post, storage: Storage) {
@@ -150,19 +167,19 @@ async function atHome(browser: Browser, post: Post, storage: Storage) {
   }
   const code = codeIn(browser.location.hash, ARRIVAL_PARAM);
   const returned = returnedIn(browser.location.hash);
-  const once = async (): Promise<AddressView | null> => {
-    const outcome = await (returned === null
-      ? arrive.arriveHome(deps, code)
-      : arrive.returnHome(deps, returned));
-    // Un code renvoyé, fini sans avoir été pris : l'ancienne adresse reprend sa partie.
-    if (outcome.kind === "go") {
-      browser.go(outcome.url);
-      return never();
-    }
-    return outcome.kind === "none" ? null : outcome;
-  };
-  const view = await once();
-  return view === null ? null : { view, retry: async () => (await once()) ?? { kind: "moved" } };
+  const outcome = await (returned === null
+    ? arrive.arriveHome(deps, code)
+    : arrive.returnHome(deps, returned));
+  // Un code renvoyé, fini sans avoir été pris : l'ancienne adresse reprend sa partie.
+  if (outcome.kind === "go") {
+    const told = readLinkReturn(browser.location).kind === "refused";
+    browser.go(told ? tellingLink(outcome.url) : outcome.url);
+    return never();
+  }
+  if (outcome.kind === "none" || outcome.kind === "lost") return null;
+  return outcome.kind === "unreachable" || outcome.kind === "crowded"
+    ? stuck(browser, outcome.kind)
+    : showing(browser, outcome);
 }
 
 /** Le déménagement à faire, borné dans le temps : `null` s'il n'y a rien à dire. */
@@ -170,12 +187,17 @@ async function settle(server: Server, browser: Browser, storage: Storage, former
   browser.wait();
   const post = postTo(server, browser);
   const work = former ? atFormer(browser, post, storage) : atHome(browser, post, storage);
-  const late = new Promise<AddressBoot>((resolve) => {
+  const late = new Promise<"late">((resolve) => {
     browser.later(() => {
-      resolve(stuck(browser));
+      resolve("late");
     }, SETTLE_MS);
   });
-  return Promise.race([work, late]);
+  const settled = await Promise.race([work, late]);
+  return settled === "late" ? stuck(browser) : settled;
+}
+
+function isArriving(at: PageLocation, storage: Storage): boolean {
+  return at.hash.includes(ARRIVAL_PARAM) || (readArrival(storage)?.code ?? null) !== null;
 }
 
 /**
@@ -187,24 +209,21 @@ export async function settleAddress(
   browser: Browser,
 ): Promise<AddressBoot | null> {
   const at = browser.location;
-  // Le code ne reste pas dans l'adresse (ni dans l'historique, ni sur une capture d'écran) :
-  // effacé avant tout appel.
   if (at.hash.includes(ARRIVAL_PARAM)) browser.eraseHash();
   if (server === null) return null;
   const former = isFormerHost(at.hostname);
-  // Le retour d'un lien par courriel demandé à l'ancienne adresse s'y ouvre : la partie
-  // déménagera à la visite suivante.
-  if (former && isLinkReturn({ search: at.search, hash: at.hash })) return null;
   const storage = storageOf(browser);
+  const linked = former && isLinkReturn(at);
+  if (linked && (storage === null || readPending(storage) === null)) return null;
   if (storage === null) {
     if (!former) return null;
     browser.go(homeUrl(at, browser.referrer));
     return never();
   }
-  const arriving = at.hash.includes(ARRIVAL_PARAM) || (readArrival(storage)?.code ?? null) !== null;
-  if (!former && !arriving) return null;
+  if (former ? isEngaged(storage) || isGone(storage) : !isArriving(at, storage)) return null;
   try {
-    return await settle(server, browser, storage, former);
+    const settled = await settle(server, browser, storage, former);
+    return linked && settled?.view.kind === "stay" ? null : settled;
   } catch {
     // Une panne imprévue (un fichier du jeu qui ne vient pas…) : la fenêtre, pas une page blanche.
     return stuck(browser);
@@ -241,12 +260,13 @@ async function pushHandle(): Promise<PushHandle | null> {
 /** Le vrai navigateur ; `wait` montre l'attente pendant le transfert, `now` donne l'heure. */
 export function browserSide(wait: () => void, now: () => number): Browser {
   const page = window.location;
+  const { hash } = page;
   return {
     location: {
       hostname: page.hostname,
       pathname: page.pathname,
       search: page.search,
-      hash: page.hash,
+      hash,
     },
     referrer: document.referrer,
     storage: () => window.localStorage,
@@ -254,6 +274,9 @@ export function browserSide(wait: () => void, now: () => number): Browser {
     fetch: (input, init) => window.fetch(input, init),
     eraseHash: () => {
       window.history.replaceState(null, "", page.pathname + page.search);
+    },
+    restoreHash: () => {
+      window.history.replaceState(null, "", page.pathname + page.search + hash);
     },
     go: (url) => {
       page.replace(url);

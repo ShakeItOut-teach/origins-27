@@ -93,6 +93,7 @@ function openTab(world: Shared, address: string, referrer: string, overrides: Pa
     resolveLeft = resolve;
   });
   const { hostname, pathname, search, hash } = url;
+  let shown = hash;
   const browser: Browser = {
     location: { hostname, pathname, search, hash },
     referrer,
@@ -102,7 +103,14 @@ function openTab(world: Shared, address: string, referrer: string, overrides: Pa
       world.events.push("fetch");
       return world.server.fetch(input, init);
     },
-    eraseHash: () => world.events.push("eraseHash") && undefined,
+    eraseHash: () => {
+      world.events.push("eraseHash");
+      shown = "";
+    },
+    restoreHash: () => {
+      world.events.push("restoreHash");
+      shown = hash;
+    },
     go: (to) => {
       resolveLeft({ kind: "went", url: to });
     },
@@ -117,7 +125,7 @@ function openTab(world: Shared, address: string, referrer: string, overrides: Pa
     wait: () => world.events.push("wait") && undefined,
     ...overrides,
   };
-  return { browser, left };
+  return { browser, left, url: () => `${url.origin}${pathname}${search}${shown}` };
 }
 
 /** Le monde : un serveur, une horloge, et un stockage et un verrou par adresse. */

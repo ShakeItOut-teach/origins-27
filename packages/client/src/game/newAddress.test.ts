@@ -208,6 +208,17 @@ describe("le départ et l'arrivée gardés (règle F-19 : absents, abîmés, ref
     expect(readArrival(storage)).toEqual(arrival);
   });
 
+  it("le second code d'une arrivée se relit, et s'omet s'il est absent ou abîmé (F-19)", () => {
+    const storage = memory();
+    const arrival = { device: CODE, from: "origins-27.pages.dev", code: CODE };
+    writeArrival(storage, { ...arrival, next: "N".repeat(43) });
+    expect(readArrival(storage)).toStrictEqual({ ...arrival, next: "N".repeat(43) });
+    for (const next of [undefined, null, 3, "abîmé"]) {
+      storage.setItem(ARRIVAL_KEY, JSON.stringify({ ...arrival, next }));
+      expect(readArrival(storage)).toStrictEqual(arrival);
+    }
+  });
+
   it("un stockage refusé se lit comme vide, sans lever d'erreur", () => {
     expect(readPending(blocked)).toBeNull();
     expect(readDeparture(blocked)).toBeNull();

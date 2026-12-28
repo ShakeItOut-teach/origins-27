@@ -24,6 +24,8 @@ import { playOrder, playPodium, playState, playTournament } from "./play";
 import type { PlayDeps } from "./play";
 import { handleMove } from "./move";
 import type { MoveCrypto } from "./move";
+import { handlePassage, handlePassageCode } from "./passage";
+import type { PassageDeps } from "./passage";
 import { handleMutationShares } from "./mutationShare";
 import { handleNotifications } from "./notify";
 import type { PushCrypto } from "./push";
@@ -59,6 +61,7 @@ export interface GameDeps {
   readonly push?: PushCrypto | undefined;
   /** Le calcul du déménagement (`crypto.subtle`, ADR 0132) ; sans lui, aucun déménagement. */
   readonly move?: MoveCrypto | undefined;
+  readonly passage?: PassageDeps["passage"];
 }
 
 interface Visit {
@@ -222,6 +225,10 @@ const HANDLERS: Readonly<Record<ServerRoute, Handler>> = {
     handleDelete({ ...v.deps, onDeleted: v.crowd.forget }, v.playerId, await v.request.body()),
   demenagement: async (v) =>
     handleMove(v.deps, { playerId: v.playerId, access: v.access }, await v.request.body()),
+  passage: async (v) =>
+    handlePassage(v.deps, { playerId: v.playerId, access: v.access }, await v.request.body()),
+  "passage-code": async (v) =>
+    handlePassageCode(v.deps, { playerId: v.playerId, access: v.access }, await v.request.body()),
   musee: (v) => handleMuseum(v.deps, v.playerId),
   mutations: inSeason((v, season) => handleMutationShares(v.deps, season.id)),
   notifications: async (v) => handleNotifications(v.deps, v.playerId, await v.request.body()),
