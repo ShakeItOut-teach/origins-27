@@ -35,6 +35,10 @@ const REFUSALS: Readonly<Record<Exclude<MoveRefusal, "busy">, TextKey>> = {
 };
 
 function busyKey(state: PlayerState): TextKey {
+  const goesAgain =
+    state.autoHarvest &&
+    state.sorties.some(({ type, cancelled }) => type === "expedition" && !cancelled);
+  if (goesAgain) return "state.busyAuto";
   return state.sorties.length > 0 ? "state.migrateBusy" : "state.busyHelping";
 }
 
@@ -93,11 +97,10 @@ export function weekRichWaters(state: PlayerState): readonly RichWater[] {
 
 /** Ce que le joueur lit quand le moteur refuse de remonter (la zone fermée a sa phrase). */
 const MIGRATE_REFUSALS: Readonly<
-  Record<Exclude<MigrateRefusal, "zoneClosed" | "surface">, TextKey>
+  Record<Exclude<MigrateRefusal, "zoneClosed" | "surface" | "busy">, TextKey>
 > = {
   moving: "state.moving",
   underAttack: "state.moveUnderAttack",
-  busy: "state.migrateBusy",
   insufficient: "state.missing",
 };
 
@@ -145,5 +148,6 @@ export function migrateRefusal(state: PlayerState, lang: Lang): string | null {
     return fillText(translate(lang, "state.zoneOpensDay"), { n: String(day) });
   }
   if (code === "surface") return surfaceText(state, lang);
+  if (code === "busy") return translate(lang, busyKey(state));
   return translate(lang, MIGRATE_REFUSALS[code]);
 }

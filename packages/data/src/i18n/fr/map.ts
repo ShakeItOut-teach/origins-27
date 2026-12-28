@@ -43,6 +43,8 @@ export const frMap = {
   "state.zoneClosed": "Trop haut pour vous : remontez d’abord.",
   "state.migrateBusy":
     "Des cellules filles sont dehors\u00A0: attendez leur retour, ou rappelez-les par le bouton des marches, sur la carte.",
+  "state.busyAuto":
+    "Des cellules filles sont dehors, et la récolte automatique les renvoie dès leur retour\u00A0: éteignez-la, ou rappelez-les par le bouton des marches, sur la carte.",
   "state.busyHelping":
     "Vos renforts sont chez un allié\u00A0: attendez leur retour, après son combat.",
   "state.missing": "Il vous manque des ressources.",

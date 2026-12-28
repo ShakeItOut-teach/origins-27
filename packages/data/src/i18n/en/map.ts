@@ -43,6 +43,8 @@ export const enMap = {
   "state.zoneClosed": "Too high for you: rise first.",
   "state.migrateBusy":
     "Daughter cells are out: wait for their return, or call them back with the marches button, on the map.",
+  "state.busyAuto":
+    "Daughter cells are out, and automatic harvest sends them back as soon as they return: turn it off, or call them back with the marches button, on the map.",
   "state.busyHelping":
     "Your reinforcements are with an ally: wait for their return, after its fight.",
   "state.missing": "You are missing resources.",

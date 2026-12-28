@@ -1,5 +1,13 @@
-import { DAY_MS, MICRO, advance, applyOrder, createPlayer, reachableDeposits } from "@o27/core";
-import type { OceanCell, PlayerState, Report } from "@o27/core";
+import {
+  DAY_MS,
+  MICRO,
+  advance,
+  applyOrder,
+  createPlayer,
+  partyOf,
+  reachableDeposits,
+} from "@o27/core";
+import type { Escort, OceanCell, PlayerState, Report } from "@o27/core";
 import type { Order, TextKey } from "@o27/data";
 import type * as React from "react";
 import type { ComponentProps, ReactNode } from "react";
@@ -169,7 +177,14 @@ describe("la fiche de la zone : « Redescendre » sous « Remonter » (ADR 0243)
 
 describe("chaque refus est écrit sous le bouton éteint (G-13, G-38)", () => {
   const trip = { x: 3, y: 4, startsAt: NOW - 60_000, arrivesAt: NOW + 3_600_000 };
+  const escort: Escort = {
+    attack: "00000000-0000-4000-8000-000000000001",
+    ...{ slot: 5, party: partyOf({ hunter: 1 }), losses: partyOf({}), held: false },
+    ...{ startedAt: NOW, arrivesAt: NOW + 3_600_000, returnsAt: null },
+  };
   const cases: readonly [string, PlayerState, string][] = [
+    ["des cellules dehors", gathering(), said("state.migrateBusy")],
+    ["des renforts chez un allié", player(2, { escort }), said("state.busyHelping")],
     ["un trajet en cours", player(2, { move: trip }), said("state.moving")],
     [
       "la sortie des eaux",

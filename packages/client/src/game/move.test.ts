@@ -1,8 +1,9 @@
 import { DAY_MS, ZONE_COUNT, createPlayer, migrateBlocked, zoneAt, zoneOpenDay } from "@o27/core";
-import type { MoveOffer, MoveRefusal } from "@o27/core";
+import type { MoveOffer, MoveRefusal, PlayerState } from "@o27/core";
 import { BALANCE } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import {
+  descentRefusalKey,
   formatArrival,
   migrateRefusal,
   surfaceText,
@@ -41,6 +42,41 @@ describe("les refus d'un déplacement", () => {
     const text = translate("fr", moveRefusalKey("busy", STATE) ?? "state.missing");
     expect(text).toContain("allié");
     expect(text).not.toContain("rappelez");
+  });
+});
+
+describe("des cellules filles dehors (T1-17)", () => {
+  const now = SEASON + 26 * DAY_MS;
+  const born = createPlayer(7, SEASON, now, { worldSeed: 27, slot: 4 });
+  const trip = {
+    type: "expedition",
+    id: "e",
+    ...{ place: "d:0:0:1", party: { ...born.troops } },
+    ...{ startedAt: now, returnsAt: now + 60_000, loot: born.resources, cancelled: false },
+  } as unknown as PlayerState["sorties"][number];
+  const out = (autoHarvest: boolean, cancelled = false): PlayerState => ({
+    ...born,
+    ...{ tier: 9, zone: 1, autoHarvest },
+    nextRaidAt: now + 9 * DAY_MS,
+    sorties: [{ ...trip, cancelled }],
+  });
+  const told = (state: PlayerState): readonly (string | null)[] => [
+    translate("fr", descentRefusalKey(state, false) ?? "state.missing"),
+    migrateRefusal(state, "fr"),
+    translate("fr", moveRefusalKey("busy", state) ?? "state.missing"),
+  ];
+  const three = (key: "state.busyAuto" | "state.migrateBusy"): readonly string[] =>
+    [0, 1, 2].map(() => translate("fr", key));
+
+  it("récolte automatique allumée : le refus ne dit pas d'attendre le retour", () => {
+    expect(told(out(true))).toEqual(three("state.busyAuto"));
+    expect(translate("fr", "state.busyAuto")).toContain("récolte automatique");
+    expect(translate("fr", "state.busyAuto")).not.toContain("attendez");
+  });
+
+  it("éteinte, ou la récolte déjà rappelée : on attend le retour", () => {
+    expect(told(out(false))).toEqual(three("state.migrateBusy"));
+    expect(told(out(true, true))).toEqual(three("state.migrateBusy"));
   });
 });
 
