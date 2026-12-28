@@ -1,3 +1,4 @@
+import { SAVE_VERSION } from "./save-version";
 import { createPlayer } from "./player";
 import type { PlayerState } from "./types";
 import { levelCost } from "./stats";
@@ -116,7 +117,7 @@ function withFirstRaid(former: string): string {
   );
 }
 
-export function inVersion46(former: string): string {
+export function inThisVersion(former: string): string {
   return withoutJunctions(
     withFirstRaid(former).replace(/("sharedUpkeep":\d+)\}/, '$1,"donations":0,"helping":0}'),
   )
@@ -128,5 +129,8 @@ export function inVersion46(former: string): string {
 }
 
 export function renumbered(former: string, version: number): string {
-  return inVersion46(former).replace(`"version":${String(version)}`, '"version":46');
+  return inThisVersion(former).replace(
+    `"version":${String(version)}`,
+    `"version":${String(SAVE_VERSION)}`,
+  );
 }

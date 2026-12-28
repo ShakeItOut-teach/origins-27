@@ -3,6 +3,7 @@ import type { MutationId, Order } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { drillMaxLevel } from "./drills";
 import {
+  SAVE_VERSION,
   DAY_MS,
   MICRO,
   advance,
@@ -237,7 +238,7 @@ describe("les cellules filles de rang 2", () => {
     old.version = 7;
     old.troops = { hunter: 4, armored: 0, swift: 0 };
     const back = deserializeState(JSON.stringify(withSingleSorties(old)));
-    expect(back.version).toBe(46);
+    expect(back.version).toBe(SAVE_VERSION);
     expect(back.troops).toEqual(partyOf({ hunter: 4 }));
     const full = { ...player(8, two), troops: partyOf({ toxic: 3, hunter: 2 }) };
     expect(deserializeState(serializeState(full))).toEqual(full);

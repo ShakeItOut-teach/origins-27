@@ -3,6 +3,7 @@ import type { Order, TroopId } from "@o27/data";
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import {
+  SAVE_VERSION,
   advance,
   applyOrder,
   createPlayer,
@@ -807,7 +808,7 @@ describe("garanties du moteur avec les rivaux", () => {
       organelles: Object.fromEntries(Object.entries(organelles).filter(([key]) => key !== "wall")),
     });
     const back = deserializeState(text);
-    expect(back.version).toBe(46);
+    expect(back.version).toBe(SAVE_VERSION);
     expect(back.organelles.wall).toBe(0);
     expect(back.nextRaidAt).toBeNull();
     expect(back.troops.hunter).toBe(3);

@@ -24,6 +24,7 @@ import { PLACE_ID, readReports, writeReports } from "./save-reports";
 import { readDonations, readResearch, writeDonations } from "./save-donations";
 import { noDuels } from "./duels";
 import { firstHourFrom, readEnergy } from "./energy";
+import { SAVE_VERSION } from "./save-version";
 import { readDuels, writeDuels } from "./save-duels";
 import { noChoices } from "./paths";
 import {
@@ -68,7 +69,7 @@ export function createPlayer(
 ): PlayerState {
   if (now < seasonStart) throw new RangeError("createPlayer : la saison n'a pas commencé");
   return {
-    version: 46,
+    version: SAVE_VERSION,
     paths: noChoices(),
     alliance: null,
     daily: { day: 0, wins: 0, losses: 0 },
@@ -457,7 +458,7 @@ export function deserializeState(text: string, world?: WorldPlace): PlayerState 
   }
   const extras = readExtras(raw);
   return migratedOrganelles(version, {
-    version: 46,
+    version: SAVE_VERSION,
     ...readPaths(raw),
     // Avant les alliances : aucune bannière (le moteur en donnera une le moment venu).
     alliance: version < 11 ? null : readAlliance(raw.alliance, version),

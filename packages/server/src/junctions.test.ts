@@ -1,4 +1,4 @@
-import { DAY_MS, createPlayer, serializeState } from "@o27/core";
+import { SAVE_VERSION, DAY_MS, createPlayer, serializeState } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { describe, expect, it } from "vitest";
 import { START, setup } from "./router-setup";
@@ -58,7 +58,7 @@ describe("les Jonctions retirées, par le serveur (ADR 0201)", () => {
       const order = { type: "joinAlliance", banner: "krk" };
       expect(await send(1, order)).toMatchObject({ status: "done", outcome: { ok: true } });
       const once = kept();
-      expect(once.version).toBe(46);
+      expect(once.version).toBe(SAVE_VERSION);
       expect(once.resources).toEqual(back);
       expect(await send(1, order)).toMatchObject({ replayed: true });
       expect(kept()).toEqual(once);

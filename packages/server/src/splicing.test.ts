@@ -1,4 +1,4 @@
-import { DAY_MS, MICRO, createPlayer, partyOf, serializeState } from "@o27/core";
+import { SAVE_VERSION, DAY_MS, MICRO, createPlayer, partyOf, serializeState } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { GESTURE_KEEP_DAYS, SPLICED_CELLS_MAX } from "@o27/data";
 import { describe, expect, it } from "vitest";
@@ -121,7 +121,7 @@ describe("transformTroop, par le serveur (ADR 0197)", () => {
       t.states.set(PLAYER, { etat: { ...saved, organelles, version }, version: 1 });
       expect((await send(1, { type: "harvest", taps: 1 })).status).toBe(200);
       expect(kept()).toMatchObject({
-        version: 46,
+        version: SAVE_VERSION,
         organelles: { ...organelles, spliceosome: 0 },
         troops: saved.troops,
       });

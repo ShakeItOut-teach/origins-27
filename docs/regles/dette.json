@@ -920,7 +920,7 @@
       "packages/core/src/save-reports.ts": 9,
       "packages/core/src/save-retired.test.ts": 18,
       "packages/core/src/save-spy.ts": 8,
-      "packages/core/src/save-version.ts": 7,
+      "packages/core/src/save-version.ts": 6,
       "packages/core/src/saves.fixture.ts": 102,
       "packages/core/src/saves.test.ts": 53,
       "packages/core/src/scale.test.ts": 8,

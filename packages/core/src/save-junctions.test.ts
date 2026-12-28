@@ -1,6 +1,7 @@
 import { BALANCE } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import {
+  SAVE_VERSION,
   DAY_MS,
   applyOrder,
   deserializeState,
@@ -58,7 +59,7 @@ describe("les Jonctions quittent les sauvegardes (ADR 0201)", () => {
       bricks: back.bricks + QUEUED.bricks,
       proteins: 0,
     });
-    expect(read.version).toBe(46);
+    expect(read.version).toBe(SAVE_VERSION);
     expect(read.organelles.junctions).toBe(0);
     expect(read.presence?.organelles.junctions).toBe(0);
     expect(serializeState(read).match(/"organelle":"junctions"/)).toBeNull();

@@ -2,6 +2,7 @@ import { BALANCE, BIRTH_ORGANELLES, RANKING_IDS } from "@o27/data";
 import type { Order } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import {
+  SAVE_VERSION,
   DAY_MS,
   MICRO,
   advance,
@@ -341,7 +342,7 @@ describe("la sauvegarde", () => {
       ),
     );
     const back = deserializeState(JSON.stringify(withSingleSorties(old)));
-    expect(back.version).toBe(46);
+    expect(back.version).toBe(SAVE_VERSION);
     expect(back.counters.lootTaken).toBe(0);
     expect(back.counters.attacksRepelled).toBe(0);
   });

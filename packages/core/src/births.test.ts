@@ -2,6 +2,7 @@ import type { TroopId } from "@o27/data";
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import {
+  SAVE_VERSION,
   DAY_MS,
   MICRO,
   advance,
@@ -206,7 +207,7 @@ function asVersion11(state: PlayerState): string {
   delete parsed.heroes;
   const { version, place, move, undo, ...rest } = parsed;
   const organelles = rest.organelles;
-  if (version !== 46) throw new Error("une autre version");
+  if (version !== SAVE_VERSION) throw new Error("une autre version");
   if (typeof organelles !== "object" || organelles === null) throw new Error("sans organites");
   const { plasmid, reticulum, symbiosome, junctions, spliceosome, ...older } = organelles as Record<
     string,

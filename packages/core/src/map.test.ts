@@ -3,6 +3,7 @@ import type { Order } from "@o27/data";
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import {
+  SAVE_VERSION,
   advance,
   applyOrder,
   capacity,
@@ -412,7 +413,7 @@ describe("garanties du moteur avec la carte", () => {
     const text = JSON.stringify({ ...old, version: 1 });
 
     const alone = deserializeState(text);
-    expect(alone.version).toBe(46);
+    expect(alone.version).toBe(SAVE_VERSION);
     expect(alone.counters.harvests).toBe(10);
     expect(alone.energy).toBe(BALANCE.energy.max);
     expect(alone.slot).toBe(0);

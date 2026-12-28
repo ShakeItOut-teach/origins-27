@@ -1,6 +1,7 @@
 import { BALANCE, BIRTH_ORGANELLES, HEROES, SEASON_DAYS, UNLOCKS } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import {
+  SAVE_VERSION,
   DAY_MS,
   createPlayer,
   deserializeState,
@@ -177,7 +178,7 @@ describe("une partie de la version 34 reçoit son Symbiosome (B-20)", () => {
   it("une fois reçue, la partie se relit telle quelle", () => {
     for (const save of [SAVE_V34_COMPANION, SAVE_V34_TAMING, SAVE_V34_SITE]) {
       const state = deserializeState(save);
-      expect(state.version).toBe(46);
+      expect(state.version).toBe(SAVE_VERSION);
       expect(deserializeState(serializeState(state))).toEqual(state);
     }
   });

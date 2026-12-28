@@ -2,6 +2,7 @@ import { ALLIANCE_TECH_IDS, BALANCE, BANNER_IDS, FOSSIL_IDS, SEASON_DAYS } from 
 import type { AllianceTechId, Order } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import {
+  SAVE_VERSION,
   DAY_MS,
   MICRO,
   advance,
@@ -493,7 +494,7 @@ describe("alliés et ennemis", () => {
       version: 10,
     };
     const back = deserializeState(JSON.stringify(withSingleSorties(old)));
-    expect(back.version).toBe(46);
+    expect(back.version).toBe(SAVE_VERSION);
     expect(back.alliance).toBeNull();
     expect(back.daily).toEqual({ day: 0, wins: 0, losses: 0 });
     expect(back.construction?.helped).toBe(false);

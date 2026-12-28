@@ -1,4 +1,4 @@
-import { DAY_MS, MICRO } from "@o27/core";
+import { SAVE_VERSION, DAY_MS, MICRO } from "@o27/core";
 import { describe, expect, it } from "vitest";
 import { createMemoryRepository } from "./memory";
 import { handleOrder, handleState } from "./service";
@@ -99,7 +99,7 @@ describe("les bâtiments de l'ADR 0104 passent par le serveur", () => {
     const saved = await repo.load(ALICE);
     if (saved === null) throw new Error("partie attendue");
     expect(JSON.parse(saved.state)).toMatchObject({
-      version: 46,
+      version: SAVE_VERSION,
       organelles: { plasmid: 0, reticulum: 0, symbiosome: 1, junctions: 0 },
       construction: { organelle: "plasmid", toLevel: 1 },
     });
