@@ -154,7 +154,7 @@ export const enCell = {
   "research.title.troops": "Military research",
   "research.title.genes": "Your genes",
   "research.cell.text":
-    "The level of the {o:plasmid} sets how far each evolution can go. Only one evolution is expressed at a time.",
+    "The level of the {o:plasmid} sets how far each evolution can go. Raise an evolution to level {evolutionOpens} to open the one above it. Only one evolution is expressed at a time.",
   "research.genes.text":
     "Your genes are taken row after row, for good: the ones you leave in the row are set aside. Each row costs more than the one before.",
   "research.genes.families":

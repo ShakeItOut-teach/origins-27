@@ -18,7 +18,7 @@ import {
   serializeState,
 } from "./index";
 import type { OrderErrorCode, PlayerState } from "./index";
-import { curvedBonus } from "./evolutions";
+import { curvedBonus, evolutionBelow } from "./evolutions";
 import { withSingleSorties } from "./save-former.fixture";
 
 const HOUR = 3_600_000;
@@ -66,6 +66,12 @@ function ok(state: PlayerState, order: Order, now: number): PlayerState {
   return result.state;
 }
 
+function linesOpen(state: PlayerState): PlayerState {
+  const evolutions = { ...state.evolutions };
+  for (const id of EVOLUTION_IDS) evolutions[id] = BALANCE.research.openLevel;
+  return { ...state, evolutions };
+}
+
 /** Un joueur du même palier dans un autre monde : sa graine de monde change, rien d'autre. */
 function inWorld(worldSeed: number, plasmid = 1): PlayerState {
   return { ...player(plasmid), worldSeed };
@@ -74,8 +80,9 @@ function inWorld(worldSeed: number, plasmid = 1): PlayerState {
 describe("sans tirage de saison (RJ-03, ADR 0069)", () => {
   it("dans tous les mondes, les quinze évolutions s'expriment", () => {
     for (let worldSeed = 0; worldSeed <= 40; worldSeed++) {
-      const state = inWorld(worldSeed);
+      const ready = linesOpen(inWorld(worldSeed));
       for (const id of EVOLUTION_IDS) {
+        const state = { ...ready, evolutions: { ...ready.evolutions, [id]: 0 } };
         expect(researchOffer(state, id).blocked).toBeNull();
         expect(refusal(state, { type: "research", evolution: id }, state.now)).toBeNull();
       }
@@ -99,7 +106,7 @@ describe("sans tirage de saison (RJ-03, ADR 0069)", () => {
 
 describe("exprimer une évolution", () => {
   it("demande le palier 7, un Plasmide et de quoi payer", () => {
-    const id: EvolutionId = "pursuit";
+    const id: EvolutionId = "venom";
     const order: Order = { type: "research", evolution: id };
     const state = player();
     expect(
@@ -221,6 +228,66 @@ describe("exprimer une évolution", () => {
     expect(EVOLUTION_IDS.every((id) => back.evolutions[id] === 0)).toBe(true);
     // Le Noyau, lui, est là dès le départ : une vieille partie le reçoit au niveau 1.
     expect(back.organelles.nucleus).toBe(1);
+  });
+});
+
+describe("l'arbre se remonte case par case", () => {
+  const LINES = [
+    ["venom", "frenzy", "plunder", "pursuit", "ferocity"],
+    ["shell", "frugal", "reserve", "repair", "rampart"],
+    ["enzymes", "synthesis", "foraging", "digestion", "current"],
+  ] as const;
+  const at = (levels: Partial<Record<EvolutionId, number>>): PlayerState => {
+    const base = player(5);
+    return { ...base, evolutions: { ...base.evolutions, ...levels } };
+  };
+
+  it("chaque case en a une dessous, sauf la première de sa branche", () => {
+    for (const line of LINES) {
+      line.forEach((id, index) => {
+        expect(evolutionBelow(id)).toBe(line[index - 1] ?? null);
+      });
+    }
+  });
+
+  it("une case s'ouvre au niveau 3 de celle d'en dessous, pas avant", () => {
+    expect(RULES.openLevel).toBe(3);
+    for (const line of LINES) {
+      const [first] = line;
+      expect(researchOffer(at({}), first).blocked).toBeNull();
+      line.slice(1).forEach((id, index) => {
+        const below = line[index] ?? first;
+        const order: Order = { type: "research", evolution: id };
+        const short = at({ [below]: 2 });
+        expect(researchOffer(short, id)).toMatchObject({
+          blocked: "needsEvolution",
+          below: { evolution: below, level: 3 },
+        });
+        expect(refusal(short, order, short.now)).toBe("needsEvolution");
+        const enough = at({ [below]: 3 });
+        expect(researchOffer(enough, id)).toMatchObject({ blocked: null, below: null });
+        expect(refusal(enough, order, enough.now)).toBeNull();
+      });
+    }
+  });
+
+  it("une case déjà commencée reste ouverte, même si celle d'en dessous est à zéro", () => {
+    const state: PlayerState = {
+      ...at({ ferocity: 1 }),
+      resources: { sugar: 900 * MICRO, bricks: 900 * MICRO, proteins: 400 * MICRO },
+    };
+    expect(researchOffer(state, "ferocity").blocked).toBeNull();
+    expect(refusal(state, { type: "research", evolution: "ferocity" }, state.now)).toBeNull();
+  });
+
+  it("une évolution en cours avant la règle s'achève", () => {
+    const base = at({});
+    const endsAt = base.now + HOUR;
+    const state: PlayerState = {
+      ...base,
+      research: { evolution: "ferocity", toLevel: 1, endsAt },
+    };
+    expect(advance(state, endsAt).state.evolutions.ferocity).toBe(1);
   });
 });
 

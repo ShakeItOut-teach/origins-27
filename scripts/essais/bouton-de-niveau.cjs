@@ -72,6 +72,7 @@ const SCENES = [
     pick: "evolution-venom",
     change: `state.research = { evolution: "frenzy", toLevel: 1, endsAt: state.now + ${String(5 * HOUR)} };`,
   },
+  { name: "case-fermee", ids: ["plasmid"], pick: "evolution-frenzy" },
   {
     name: "en-chantier",
     ids: ["mitochondrion", "nursery", "reticulum", "plasmid"],

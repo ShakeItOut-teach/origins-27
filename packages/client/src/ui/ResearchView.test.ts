@@ -7,6 +7,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ResearchPart } from "../game/research";
 import { translate } from "../game/text";
+import type { Lang } from "../game/text";
 import { tutorialText } from "../game/tutorial";
 import type * as UseLegend from "../game/useLegend";
 import { ResearchView } from "./ResearchView";
@@ -58,11 +59,11 @@ function ranked(tier: number, troopRank: number, more: { day?: number; hunts?: n
   return { ...base, tier, troopRank, counters };
 }
 
-function page(part: ResearchPart, state: PlayerState, families = false): string {
+function page(part: ResearchPart, state: PlayerState, families = false, lang: Lang = "fr"): string {
   return renderToStaticMarkup(
     createElement(ResearchView, {
       state,
-      lang: "fr",
+      lang,
       part,
       families,
       community: null,
@@ -93,6 +94,16 @@ describe("les rubriques d'évolution, leurs aides repliées", () => {
     // Un seul « ? » : celui de la légende des icônes, qui porte aussi la règle de la rubrique.
     expect(html).toMatch(/<button[^>]*aria-expanded="false"[^>]*data-testid="legend-open"/);
     expect(copies(html, "research.cell.text")).toBe(0);
+  });
+
+  it("l'aide des évolutions dit qu'une case ouvre celle du dessus", () => {
+    legendHeld.open = true;
+    const french = page("cell", player(2));
+    expect(french).toContain("Montez une évolution au niveau 3 pour ouvrir celle du dessus.");
+    expect(french).not.toMatch(/\{[a-zA-Z:]+\}/);
+    const english = page("cell", player(2), false, "en");
+    expect(english).toContain("Raise an evolution to level 3 to open the one above it.");
+    expect(english).not.toMatch(/\{[a-zA-Z:]+\}/);
   });
 
   it("cellule sans Plasmide : un seul « ? », celui de la légende ; le refus nomme le Plasmide, en lien", () => {

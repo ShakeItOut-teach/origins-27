@@ -2,11 +2,14 @@
  * Le robot pillard : qui il pille, et l'armée que son butin lui permet de nourrir.
  */
 import {
+  anoxiaProof,
   combatLossPercent,
+  crisisOf,
   foePower,
   isAlly,
   partyOf,
   partyPower,
+  playerAnoxia,
   productionRate,
   raidOffer,
   reachableRivals,
@@ -35,8 +38,9 @@ export const MARGIN_PERCENT = 130;
  * Part de la production qu'il consacre à nourrir son armée, en pourcentage : celle du robot de
  * référence des petits déplacements (environ six heures de production nette par traversée).
  */
-const UPKEEP_PERCENT = 85;
+export const UPKEEP_PERCENT = 85;
 const DAY_SECONDS = 86_400;
+const HOUR_MS = 3_600_000;
 
 /** Un pillage prévu : la cible, et le groupe qu'il y envoie. */
 export interface RaidPlan {
@@ -143,17 +147,23 @@ export function raidTarget(
   return bestRaid(candidates);
 }
 
-/**
- * Le sucre par seconde (en millièmes) qu'il accepte de donner à manger à son armée : une part de
- * sa production, plus ce que ses pillages lui rapportent en moyenne. Le butin ne compte que tant
- * que la réserve tiendrait une journée entière sans piller : son armée ne meurt pas de faim.
- */
+export function leanSugarRate(state: PlayerState): number {
+  const rate = productionRate(state, "sugar");
+  const spared =
+    state.tier < BALANCE.events.tier || anoxiaProof(state) || playerAnoxia(state) !== null;
+  const airless = spared ? 0 : BALANCE.events.anoxia.productionPercent;
+  const crisis = crisisOf(state);
+  const coming = crisis === null || crisis.phase === "done" ? 0 : Math.min(0, crisis.percent);
+  return Math.floor((rate * (100 + Math.min(airless, coming))) / 100);
+}
+
 export function upkeepBudget(state: PlayerState): number {
-  const own = Math.floor((productionRate(state, "sugar") * UPKEEP_PERCENT) / 100);
-  // Le butin se compte en unités, le budget en millièmes de sucre par seconde.
+  const usual = Math.floor((productionRate(state, "sugar") * UPKEEP_PERCENT) / 100);
   const lootPerDay = (state.counters.lootTaken * 1000) / Math.max(1, seasonDay(state, state.now));
   const reserve = state.resources.sugar / 1000;
-  return own + Math.floor(Math.min(lootPerDay, reserve) / DAY_SECONDS);
+  const loot = Math.floor(Math.min(lootPerDay, reserve) / DAY_SECONDS);
+  const tank = Math.floor(state.resources.sugar / (BALANCE.events.anoxia.hours * HOUR_MS));
+  return Math.min(usual + loot, leanSugarRate(state) + tank);
 }
 
 /** La Porteuse : la cellule fille faite pour rapporter le butin. */

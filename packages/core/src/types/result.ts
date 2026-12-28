@@ -1,5 +1,5 @@
 // Ce que rend un ordre : un nouvel état et ses événements, ou une erreur typée.
-import type { OrganelleId } from "@o27/data";
+import type { EvolutionId, OrganelleId } from "@o27/data";
 import type { GameEvent } from "./events";
 import type { PlayerState } from "./state";
 
@@ -67,6 +67,7 @@ export type OrderErrorCode =
    * (`missing`), pour que l’écran dise le chemin (ADR 0104).
    */
   | "needsOrganelle"
+  | "needsEvolution"
   | "researching"
   | "unknownEvent"
   /** On n'espionne ni n'attaque un membre de sa propre alliance. */
@@ -136,6 +137,11 @@ export type OrderErrorCode =
 /** Un bâtiment qui manque, et le niveau qu’il lui faudrait : « Symbiosome 1 ». */
 export interface OrganelleNeed {
   readonly organelle: OrganelleId;
+  readonly level: number;
+}
+
+export interface EvolutionNeed {
+  readonly evolution: EvolutionId;
   readonly level: number;
 }
 
