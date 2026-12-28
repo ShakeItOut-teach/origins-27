@@ -6,6 +6,8 @@ export const enUpdates = {
     "The current worksite shows at the top of the worksite queue. The queue button, below the cell, is there as soon as a worksite is under way, even when nothing waits.",
   "update.queueFinish":
     "The current worksite can also be finished from the worksite queue, with your booster buttons: “Finish” when they are enough.",
+  "update.longerNight":
+    "The night shield lasts longer. It only protects you once you have chosen its hour: Stories tab, Defence page.",
   "update.firstStrike":
     "Each season, your first attack on a rival is free: it costs no energy. The tutorial now lets you choose which one.",
   "update.longTrips":

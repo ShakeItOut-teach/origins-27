@@ -5901,3 +5901,66 @@ jour 25 au lieu de 24. Les bornes de ces trois contrôles, les mondes et les pri
 
 **À surveiller** : `raidFirst` par palier, et la part de `raidFirstTired`, les attaques que l'ancien prix aurait bloquées. La part des tutos
 « Attaquer » finis monte aussi à cause des attaques rentrées avant le tuto : elle ne dit pas si l'énergie bloquait.
+
+## 2026-12-28 — Le bouclier de nuit passe à 8 h 30 (ADR 0240)
+
+**Demande.** Le propriétaire, le 27/12/2026 au soir : « Mettons un shield de nuit a 8h30. Vaut mieux plus que pas assez ».
+
+**Intention.** Qui dort une vraie nuit n'est pas attaqué, et le joueur présent qui pille garde plus de 25 % de puissance sur celui qui récolte seulement (ADR 0080).
+
+**Changement.** `rivals.night.hours` : 7,5 → **8,5**. Rien d'autre : les pertes de la défense restent à 15,5 %.
+
+**Mesure avant et après**, robots, saisons entières, sur 28bbac63, les huit mondes de `pnpm test:mondes`, en médiane :
+
+| Rythme                     | Rang final   | Puissance (milliers) | Tout au rang 20   | Sortie des eaux, au plus tard |
+| -------------------------- | ------------ | -------------------- | ----------------- | ----------------------------- |
+| Présent (10 visites)       | 1 puis 1     | 227 puis 228         | jour 23,5 puis 24 | jour 26 puis 26               |
+| Grand pilleur (6 pillages) | 1 puis 1     | 257 puis 257         | jour 23 puis 24   | jour 25 puis 26               |
+| Quatre visites             | 2 puis 2     | 186 puis 183         | jour 22 puis 22   | jour 24 puis 24               |
+| Récolteur (aucun pillage)  | 3 puis 3     | 172 puis 174         | jour 26 puis 27   | jamais puis jamais            |
+| Deux visites               | 29 puis 30,5 | 87 puis 90           | jour 22 puis 22   | jour 25 puis 25               |
+
+Le grand pilleur face au récolteur, en puissance (%), et le jour où ses organites sont tous au rang 20. Graines 1 à 8, puis le monde 27 de `human.test.ts` :
+
+| Nuit              | 1   | 2   | 3      | 4   | 5   | 6   | 7   | 8   | monde 27 | médiane des huit |
+| ----------------- | --- | --- | ------ | --- | --- | --- | --- | --- | -------- | ---------------- |
+| 7 h 30, puissance | 157 | 152 | 130    | 145 | 146 | 143 | 142 | 168 | 125      | 145              |
+| 8 h 30, puissance | 160 | 147 | 124    | 148 | 144 | 131 | 141 | 167 | 129      | 146              |
+| 7 h 30, jour      | 23  | 23  | 24     | 24  | 24  | 23  | 23  | 23  | 24       | 23               |
+| 8 h 30, jour      | 23  | 23  | **25** | 24  | 24  | 24  | 23  | 24  | 25       | 24               |
+
+**Deux contrôles rouges** sur 32 avec les bornes d'avant, dans le même monde 33 (graine 3) : le grand pilleur a tout au rang 20 au jour 25, pour 24 au plus (et sort des eaux au jour 26, pour 25 au plus) ; le
+récolteur finit le même jour que lui, alors qu'il devait finir après. Les 172 contrôles de `packages/bots` sont verts.
+
+**Vrai retard ou tirage ?** Les mêmes joueurs sur 40 mondes (graines 1 à 40) :
+
+| Réglage                | Grand pilleur : jour moyen | après le jour 24 | sorti après le jour 25 | Quatre visites : jour moyen | après le jour 23 |
+| ---------------------- | -------------------------- | ---------------- | ---------------------- | --------------------------- | ---------------- |
+| Nuit de 7 h 30 (avant) | 23,25                      | 1 sur 40         | 1                      | 22,02                       | 0                |
+| **Nuit de 8 h 30**     | **23,45**                  | **3 sur 40**     | **4**                  | **21,88**                   | **0**            |
+
+Le grand pilleur finit plus tard dans 12 mondes, le même jour dans 23, plus tôt dans 5 : 0,2 jour de plus en moyenne, avec une erreur type de 0,11. C'est peut-être un léger retard, à peine
+plus grand que le hasard des mondes.
+
+**La marge est mince partout.** Avec 8 h 30, le grand pilleur est au jour 24, sa borne, dans quatre autres mondes. Le présent est au jour 25 dans un monde, le seul permis. Le récolteur est au
+jour 25, sa borne, dans deux mondes.
+
+**Compensations essayées, aucune retenue.** La prochaine attaque après 6 heures au lieu de 5 (`rivals.incoming.minHours`) remet le grand pilleur au jour 24 au plus dans les 40 mondes, mais le présent
+passe au jour 25 dans deux mondes et au jour 26 dans un troisième. Après 4 heures, le grand pilleur du monde 66 passe au jour 25.
+
+**La borne, décidée par le propriétaire le 28/12/2026** (« Oui aux trois, mets en ligne quand c'est prêt » ; la question est citée dans l'ADR 0240). Le grand pilleur a tout au rang 20 au jour 24 au
+plus tard, et au jour 25 dans un monde sur huit au plus, jamais après. Dans ce monde-là seulement, il peut sortir des eaux au jour 26 et le récolteur peut finir le même jour que lui. Aucun chiffre du
+jeu ne change. **Mesure après** : les 33 contrôles de `pnpm test:mondes` sont verts (32 avant, un de plus pour « un sur huit »).
+
+| Nuit de 8 h 30, graine                | 1   | 2   | 3      | 4   | 5   | 6      | 7      | 8   |
+| ------------------------------------- | --- | --- | ------ | --- | --- | ------ | ------ | --- |
+| Grand pilleur, tout au rang 20 (jour) | 23  | 23  | **25** | 24  | 24  | 24     | 23     | 24  |
+| Grand pilleur, sortie des eaux (jour) | 24  | 24  | **26** | 25  | 25  | 25     | 24     | 25  |
+| Récolteur, tout au rang 20 (jour)     | 25  | 27  | **25** | 26  | 27  | jamais | jamais | 27  |
+
+**Une première mesure**, le 27/12, sur 62aee8d3 et l'ancien robot, donnait d'autres rouges : quatre visites, au jour 24 dans les mondes 33, 66 et 88. Ils ont disparu avec la base actuelle.
+
+**Pas mesuré** : une nuit posée sur le sommeil (le robot règle la sienne à 23 h UTC, soit 15 h à son heure, et n'est couvert que 30 minutes pendant qu'il dort ; défaut du 24/11/2026, à corriger à part,
+avec toutes les saisons remesurées, voir l'ADR 0240) ; de vrais joueurs ; et les combats entre joueurs, qui tombent une heure de moins par jour sur chaque cible.
+
+**À surveiller** : les attaques subies par palier, et les demi-tours pour cause de nuit. Aucune statistique ne les compte aujourd'hui : ces deux mesures restent à construire.

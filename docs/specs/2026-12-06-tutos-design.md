@@ -202,7 +202,7 @@ palier plus un. Les trous restent tels quels : `{harvests}` vient de la table de
 nombre de touchers qui ouvre le palier 1) ; `{energyMinutes}`, `{energyMax}`,
 `{h:nightHours}`, `{lineageGenes}` et `{adaptedGenes}` viennent de `BALANCE` ; `{o:…}` et
 `{r:…}` sont des noms d'organites et de ressources ; `{h:nightHours}` écrit un nombre d'heures
-de `BALANCE` en durée (« 7 h 30 », depuis la décision 4 de l'ADR 0080). Aucun réglage n'est écrit en lettres
+de `BALANCE` en durée (« 8 h 30 », depuis l'ADR 0240). Aucun réglage n'est écrit en lettres
 (« deux », « double »…) : un test (`tutorials.test.ts`) le vérifie. Le chiffre de « de niveau 2 »
 et de « niveau 2 des cellules filles » est un nom, et le « 1 » de « 1 toutes les » est l'unité,
 pas un réglage. Les textes disent « niveau » des cellules filles, jamais « rang » (ADR 0107).
