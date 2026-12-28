@@ -50,6 +50,10 @@ const APP_SCENES = {
     ...{ ...APP, passage: WAIT, replies: { attendre: [WAITING, 500] } },
     ...{ is: "passage-code", alert: true, says: ["4729"] },
   },
+  "02e-appli-fermeture-en-attente": {
+    ...{ ...FRESH, press: ["passage-find", "glyph-close"], replies: { fermer: "never" } },
+    ...{ is: "passage-code", waits: "glyph-close" },
+  },
   "12-appli-code-perime": {
     ...{ ...APP, passage: WAIT, replies: { attendre: { status: "expired" } } },
     ...{ is: "passage-expired", also: "glyph-close" },

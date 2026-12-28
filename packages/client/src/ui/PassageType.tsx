@@ -33,7 +33,7 @@ export function PassageType(props: {
   const t = (key: PassageTextKey): string => passageText(words, key);
   return (
     <PassageFrame
-      {...{ words, busy, onClose }}
+      {...{ words, waits, onClose }}
       title={t("passage.type.title")}
       testId="passage-type"
     >

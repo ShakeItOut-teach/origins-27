@@ -1,6 +1,7 @@
 import { codeShown, codeSpelled } from "@o27/core";
 import type { PassageTextKey } from "@o27/data";
 import { pillButton } from "../game/buttonKind";
+import type { PassageMove } from "../game/passageDesk";
 import { otherSide, passageText } from "../game/passageText";
 import type { PassageWords } from "../game/passageText";
 import { copyLink } from "../game/shareLink";
@@ -15,9 +16,10 @@ export function PassageCode(props: {
   readonly code: string;
   readonly minutes: number;
   readonly isLost: boolean;
+  readonly waits: PassageMove | null;
   readonly onClose: () => void;
 }) {
-  const { words, code, minutes, isLost, onClose } = props;
+  const { words, code, minutes, isLost, waits, onClose } = props;
   const [copy, setCopy] = useCopied();
   const isCopied = copy === "copied";
   const t = (key: PassageTextKey): string => passageText(words, key);
@@ -27,7 +29,11 @@ export function PassageCode(props: {
     { text: "passage.code.return" },
   ] as const;
   return (
-    <PassageFrame {...{ words, onClose }} title={t("passage.code.title")} testId="passage-code">
+    <PassageFrame
+      {...{ words, waits, onClose }}
+      title={t("passage.code.title")}
+      testId="passage-code"
+    >
       <div className="passage-code">
         <span className="passage-label">{t("passage.code.label")}</span>
         <strong

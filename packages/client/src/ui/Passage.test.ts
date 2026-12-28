@@ -212,17 +212,23 @@ describe("les autres écrans du passage", () => {
     [SURE, "give", "passage-yes"],
     [ERASE, "erase", "passage-erase-yes"],
     [CHOICE, "close", "passage-later"],
-    [{ kind: "expired" }, "close", null],
-    [SURE, "close", null],
-  ] as unknown as readonly (readonly [PassageView, PassageMove, string | null])[])(
+    [{ kind: "code", code: "12345678", until: NOW }, "close", "glyph-close"],
+    [{ kind: "expired" }, "close", "glyph-close"],
+    [{ kind: "failed", closes: true, full: false }, "close", "glyph-close"],
+    [SURE, "close", "glyph-close"],
+  ] as unknown as readonly (readonly [PassageView, PassageMove, string])[])(
     "pendant l'attente, le bouton touché le dit, et lui seul (%o, %s)",
     (view, waits, id) => {
       for (const lang of ["fr", "en"] as const) {
-        const idle = buttonsIn(open(view, { lang }).html);
-        const held = buttonsIn(open(view, { lang, waits }).html);
+        const [calm, busy] = [open(view, { lang }).html, open(view, { lang, waits }).html];
+        const [idle, held] = [buttonsIn(calm), buttonsIn(busy)];
+        expect(calm).toContain('aria-busy="false"');
+        expect(busy).toContain('aria-busy="true"');
+        expect(calm).not.toContain('class="voice-only"');
+        expect(busy.includes('class="voice-only"')).toBe(waits === "close");
         expect(idle.some(({ name }) => name.endsWith("…"))).toBe(false);
         const said = held.filter(({ name }) => name.endsWith("…"));
-        expect(said.map((one) => one.id)).toEqual(id === null ? [] : [id]);
+        expect(said.map((one) => one.id)).toEqual([id]);
         for (const { id: known, name } of said)
           expect(idle.find((one) => one.id === known)?.name).toBe(name.slice(0, -1));
       }

@@ -42,7 +42,7 @@ export function PassageChoice(props: {
   const of = (which: PassageKeep) => t(`passage.${sideOf(words, which)}.of`);
   return (
     <PassageFrame
-      {...{ words, busy }}
+      {...{ words, waits }}
       title={t("passage.choice.title")}
       testId="passage-choice"
       onClose={null}
@@ -102,7 +102,7 @@ export function PassageErase(props: {
   const facts = factsOf(words, view[lost]);
   return (
     <PassageFrame
-      {...{ words, busy }}
+      {...{ words, waits }}
       title={passageText(words, "passage.erase.title", { name: nameOf(words, view[lost]) })}
       testId="passage-erase"
       onClose={null}

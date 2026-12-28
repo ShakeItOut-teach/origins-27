@@ -19,7 +19,7 @@ export function PassageConfirm(props: {
   const when = passageText(words, `passage.confirm.${minutes < 1 ? "now" : "ago"}`, { n: minutes });
   return (
     <PassageFrame
-      {...{ words, busy }}
+      {...{ words, waits }}
       title={passageText(words, "passage.confirm.title")}
       testId="passage-confirm"
       onClose={onNo}

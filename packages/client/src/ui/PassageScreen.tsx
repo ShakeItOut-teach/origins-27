@@ -74,7 +74,7 @@ export function PassageScreen({ desk, words, now, kept }: Props) {
     case "code":
       return (
         <PassageCode
-          {...{ words, isLost, code: view.code }}
+          {...{ words, waits, isLost, code: view.code }}
           minutes={left(view.until)}
           onClose={desk.close}
         />

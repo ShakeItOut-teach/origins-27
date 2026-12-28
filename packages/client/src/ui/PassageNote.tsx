@@ -140,7 +140,7 @@ export function PassageNote(props: {
   const { title, texts, acts } = NOTES[kind];
   return (
     <PassageFrame
-      {...{ words, onClose, busy: waits !== null }}
+      {...{ words, waits, onClose }}
       title={said(words, title)}
       testId={`passage-${kind}`}
     >
