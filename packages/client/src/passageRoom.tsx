@@ -1,5 +1,4 @@
 import { StrictMode } from "react";
-import type { ReactNode } from "react";
 import { briefly, postTo } from "./addressBoot";
 import type { Browser, Server } from "./addressBoot";
 import { countGesturesOn } from "./game/gestures";
@@ -14,15 +13,14 @@ import { PASSAGE_KEY, leaveGone } from "./game/passageRecord";
 import { isFormerHost } from "./game/newAddress";
 import { SESSION_KEY, loadSession } from "./game/session";
 import type { PassageSide } from "./game/passageText";
-import type { Lang } from "./game/text";
 import { PassageScreen } from "./ui/PassageScreen";
+import type { SpokenPage } from "./ui/Spoken";
 
 export interface PassageRoom {
   readonly server: Server;
   readonly browser: Browser;
   readonly side: PassageSide;
-  readonly lang: Lang;
-  readonly render: (page: ReactNode) => void;
+  readonly render: (page: SpokenPage) => void;
 }
 
 export function passageDeps(room: Pick<PassageRoom, "server" | "browser">): PassageDeps {
@@ -40,7 +38,7 @@ export const finishPassage = (room: Pick<PassageRoom, "server" | "browser">): Pr
 
 export function enterPassage(room: PassageRoom, start: "ask" | "resume"): Promise<void> {
   const deps = passageDeps(room);
-  const { side, lang, browser } = room;
+  const { side, browser } = room;
   countGesturesOn(deps.storage);
   return new Promise((resolve) => {
     const others = (event: StorageEvent): void => {
@@ -64,10 +62,10 @@ export function enterPassage(room: PassageRoom, start: "ask" | "resume"): Promis
         browser.reload();
       },
     };
-    room.render(
+    room.render((lang) => (
       <StrictMode>
         <PassageScreen {...{ desk, kept, words: { lang, side } }} now={deps.now} />
-      </StrictMode>,
-    );
+      </StrictMode>
+    ));
   });
 }

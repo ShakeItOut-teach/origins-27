@@ -189,7 +189,7 @@ const device = deviceKind(
 const passage = await settlePassage({
   server: trial ? null : SERVER,
   ...{ browser, iphoneApp, link: readLinkReturn(address).kind, ...agent },
-  lang: language.lang,
+  language,
   render: (page) => {
     root.render(page);
   },

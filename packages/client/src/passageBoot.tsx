@@ -7,10 +7,11 @@ import { hasLeft, openPassage, passageDoor } from "./game/passageDoor";
 import type { PassageDoor } from "./game/passageDoor";
 import { PASSAGE_KEY, passageStart } from "./game/passageRecord";
 import type { LinkReturn } from "./game/linkAddress";
-import type { Lang } from "./game/text";
 import { BootWait } from "./ui/BootWait";
 import { CrashScreen } from "./ui/CrashScreen";
 import { ErrorBoundary } from "./ui/ErrorBoundary";
+import { Spoken } from "./ui/Spoken";
+import type { Speech, SpokenPage } from "./ui/Spoken";
 
 const WAIT_MS = 400;
 
@@ -19,36 +20,40 @@ export interface PassagePlace extends DeviceAgent {
   readonly browser: Browser;
   readonly iphoneApp: boolean;
   readonly link: LinkReturn["kind"];
-  readonly lang: () => Lang;
+  readonly language: Speech;
   readonly render: (page: ReactNode) => void;
 }
 
 async function enter(place: PassagePlace, server: Server, start: "ask" | "resume"): Promise<void> {
-  const { browser, iphoneApp } = place;
-  const lang = place.lang();
-  document.documentElement.lang = lang;
-  const render = (page: ReactNode): void => {
-    place.render(<ErrorBoundary fallback={<CrashScreen lang={lang} />}>{page}</ErrorBoundary>);
+  const { browser, iphoneApp, language } = place;
+  const crash = <Spoken language={language} page={(lang) => <CrashScreen lang={lang} />} />;
+  const render = (page: SpokenPage): void => {
+    place.render(
+      <ErrorBoundary fallback={crash}>
+        <Spoken language={language} page={page} />
+      </ErrorBoundary>,
+    );
   };
+  const late: SpokenPage = (lang) => <CrashScreen lang={lang} reason="late" />;
   let isWaiting = true;
-  const show = (page: ReactNode, ms: number): void => {
+  const show = (page: SpokenPage, ms: number): void => {
     browser.later(() => {
       if (isWaiting) render(page);
     }, ms);
   };
-  show(<BootWait lang={lang} />, WAIT_MS);
-  show(<CrashScreen lang={lang} reason="late" />, CALL_MS);
+  show((lang) => <BootWait lang={lang} />, WAIT_MS);
+  show(late, CALL_MS);
   const room = await import("./passageRoom").catch(() => {
     recordCrash("morceau_absent");
     return null;
   });
   isWaiting = false;
   if (room === null) {
-    render(<CrashScreen lang={lang} reason="late" />);
+    render(late);
     return new Promise(() => undefined);
   }
   const side = iphoneApp ? "app" : "browser";
-  return room.enterPassage({ server, browser, side, lang, render }, start);
+  return room.enterPassage({ server, browser, side, render }, start);
 }
 
 export async function settlePassage(place: PassagePlace): Promise<PassageDoor | null> {

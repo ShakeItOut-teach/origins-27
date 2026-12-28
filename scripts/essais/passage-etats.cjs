@@ -180,6 +180,14 @@ const BROWSER_SCENES = {
     ...{ passage: GONE, press: ["passage-back"], replies: { ouvrir: "never" } },
     ...{ is: "passage-gone", waits: "passage-back" },
   },
+  "25-langue-changee-avant-le-passage": {
+    ...{ game: true, open: [...SETTINGS, "menu-lang", "passage-type-open"], swaps: true },
+    tells: { fr: "Take my game with me", en: "Emporter ma partie" },
+  },
+  "26-langue-arrivee-pendant-le-passage": {
+    ...{ passage: { step: "type" }, type: CODE, misses: true },
+    tells: { fr: "Emporter ma partie", en: "Take my game with me" },
+  },
   "20-navigateur-panne": { passage: GIVE, replies: { reprendre: 500 }, is: "passage-failed" },
 };
 

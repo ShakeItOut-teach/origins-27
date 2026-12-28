@@ -12,8 +12,12 @@ const ONLY = process.argv[4] ?? "";
 const LANG = process.argv[5] ?? "fr";
 const PORT = 9483;
 const TIER = 10;
+const OTHER = LANG === "fr" ? "en" : "fr";
+const HTML_LANG = "document.documentElement.lang";
+const BLOCKED = ["*supabase.co*", "*origins27.com*"];
 const KEYBOARD = 260;
 const SIZES = [
+  { width: 320, height: 568 },
   { width: 375, height: 667 },
   { width: 412, height: 900 },
   { width: 1280, height: 800 },
@@ -120,9 +124,17 @@ async function appears(page, selector) {
   }
 }
 
+async function languageComes(page) {
+  const before = await page.evaluate(HTML_LANG);
+  if (before !== OTHER) throw new Error(`la page attendait ${LANG}, elle parle ${before}`);
+  await page.call("Network.setBlockedURLs", { urls: BLOCKED });
+  await appears(page, `html[lang="${LANG}"]`);
+}
+
 async function play(page, scene, visit) {
   await page.call("Network.enable");
-  await page.call("Network.setBlockedURLs", { urls: ["*supabase.co*", "*origins27.com*"] });
+  const missing = scene.misses === true ? [`*texts-${LANG}-*`] : [];
+  await page.call("Network.setBlockedURLs", { urls: [...BLOCKED, ...missing] });
   const { passage = null, replies = {}, agent = SAFARI } = scene;
   if (scene.holds === true)
     await page.call("Fetch.enable", { patterns: [{ urlPattern: "*passageRoom*" }] });
@@ -137,6 +149,7 @@ async function play(page, scene, visit) {
   for (const id of scene.open ?? []) await touch(page, byId(id));
   if (scene.type !== undefined) await appears(page, byId("passage-input"));
   if (scene.type !== undefined) await page.evaluate(typeIn(scene.type));
+  if (scene.misses === true) await languageComes(page);
   for (const id of scene.press ?? []) {
     if (typeof id === "string") await touch(page, byId(id));
     else await page.evaluate(opens(id.opens));
@@ -165,6 +178,11 @@ async function check(page, scene) {
   const pressed = `(({ disabled, innerText }) => disabled && innerText.endsWith("…"))(document.querySelector('${byId(waits)}') ?? {})`;
   if (waits !== null && !(await page.evaluate(pressed)))
     found.push(`${waits} ne dit pas qu'il attend`);
+  const spoken = scene.swaps === true ? OTHER : LANG;
+  if ((await page.evaluate(HTML_LANG)) !== spoken) found.push(`la page ne parle pas ${spoken}`);
+  const typed = `document.querySelector('${byId("passage-input")}')?.value`;
+  if (scene.misses === true && (await page.evaluate(typed)) !== scene.type)
+    found.push("le code tapé est perdu");
   const covered = `document.querySelector('${byId("passage-input")}').getBoundingClientRect().bottom > innerHeight - ${String(KEYBOARD)}`;
   if (keys && (await page.evaluate(covered))) found.push("le clavier cache le code");
   const hidden = `(document.querySelector('${byId("passage-missing")}')?.getBoundingClientRect().bottom ?? 0) > innerHeight - ${String(KEYBOARD)}`;
@@ -184,9 +202,7 @@ async function main() {
   let wrong = 0;
   await alone(PORT, async (browser) => {
     for (const name of wanted)
-      for (const size of SCENES[name].keys === true
-        ? [{ width: 320, height: 568 }, SIZES[0]]
-        : SIZES) {
+      for (const size of SCENES[name].keys === true ? SIZES.slice(0, 2) : SIZES) {
         const mobile = size.width < 600;
         const page = await browser.page({ ...size, scale: mobile ? 2 : 1, mobile });
         await play(page, SCENES[name], visit);

@@ -1,3 +1,4 @@
+import { en, fr } from "@o27/data";
 import type { ReactElement, ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -5,17 +6,15 @@ import type { Browser } from "./addressBoot";
 import { device } from "./game/passageServer.fixture";
 import { PASSAGE_KEY } from "./game/passageRecord";
 import { settlePassage } from "./passageBoot";
-import { CrashScreen } from "./ui/CrashScreen";
 import { ErrorBoundary } from "./ui/ErrorBoundary";
 import type { LinkReturn } from "./game/linkAddress";
 import type { Lang } from "./game/text";
 
 interface Entered {
   readonly side: string;
-  readonly render: (page: ReactNode) => void;
+  readonly render: (page: (lang: Lang) => ReactNode) => void;
 }
 
-const root = { lang: "" };
 const room = vi.hoisted(() => ({
   entered: [] as string[],
   finished: 0,
@@ -25,7 +24,7 @@ const room = vi.hoisted(() => ({
 vi.mock("./passageRoom", () => ({
   enterPassage: (place: Entered, start: string): Promise<void> => {
     room.entered.push(`${place.side} ${start}`);
-    place.render("la page du passage");
+    place.render((lang) => `la page du passage (${lang})`);
     return Promise.resolve();
   },
   finishPassage: () => {
@@ -39,8 +38,6 @@ let heard: (event: { readonly key: string | null }) => void = () => undefined;
 beforeEach(() => {
   Object.assign(room, { entered: [], finished: 0 });
   room.finish = () => Promise.resolve();
-  root.lang = "fr";
-  vi.stubGlobal("document", { documentElement: root });
   vi.stubGlobal("window", {
     addEventListener: (_: string, run: typeof heard) => {
       heard = run;
@@ -54,13 +51,19 @@ afterEach(() => {
 const SESSION = { access: "a", refresh: "r" };
 const IPHONE = { userAgent: "Mozilla/5.0 (iPhone) CriOS/140", maxTouchPoints: 5 };
 const settled = () => new Promise((done) => setTimeout(done, 0));
+const spoken = (lang: () => Lang) => ({ lang, subscribe: () => () => undefined });
+
+interface Barrier {
+  readonly fallback: ReactElement;
+  readonly children: ReactElement;
+}
 
 interface Visit {
   readonly iphoneApp?: boolean;
   readonly session?: boolean;
   readonly off?: boolean;
   readonly locked?: boolean;
-  readonly lang?: Lang;
+  readonly lang?: () => Lang;
   readonly link?: LinkReturn["kind"];
 }
 
@@ -70,7 +73,7 @@ function visit(saved: unknown, at: Visit = {}) {
     session = true,
     off = false,
     locked = true,
-    lang = "fr",
+    lang = () => "fr" as const,
     link = "none",
   } = at;
   const { storage } = device(session ? SESSION : null);
@@ -85,7 +88,7 @@ function visit(saved: unknown, at: Visit = {}) {
     ...(locked ? { locks: { request: () => undefined } } : {}),
   } as unknown as Browser;
   const door = settlePassage({
-    ...{ browser, iphoneApp, link, ...IPHONE, lang: () => lang },
+    ...{ browser, iphoneApp, link, ...IPHONE, language: spoken(lang) },
     server: off ? null : { url: "https://serveur.test", key: "k" },
     render: (page) => drawn.push(page as ReactElement),
   });
@@ -140,21 +143,25 @@ describe("la porte du passage au chargement (ADR 0237)", () => {
     expect(room.finished).toBe(1);
   });
 
-  it("la page prend la langue du joueur avant le premier écran du passage", async () => {
-    await visit(null, { lang: "en" }).door;
-    expect(root.lang).toBe("fr");
-    await visit({ step: "gone" }, { lang: "en" }).door;
-    expect(root.lang).toBe("en");
+  it("la langue du joueur, arrivée en retard, change la page déjà ouverte et sa panne", async () => {
+    let now: Lang = "en";
+    const { door, drawn } = visit({ step: "gone" }, { lang: () => now });
+    await door;
+    const { props } = drawn.at(-1) as ReactElement<Barrier>;
+    const told = () => [props.children, props.fallback].map((one) => renderToStaticMarkup(one));
+    expect(told()).toEqual(["la page du passage (en)", expect.stringContaining(en["crash.title"])]);
+    now = "fr";
+    expect(told()).toEqual(["la page du passage (fr)", expect.stringContaining(fr["crash.title"])]);
+    expect(room.entered).toEqual(["browser resume"]);
   });
 
   it("une erreur de rendu du passage propose de recharger, sans toucher à l'étape", async () => {
     const { door, drawn, storage } = visit({ step: "gone" });
     await door;
-    const barrier = drawn.at(-1) as ReactElement<{ fallback: ReactElement; children: unknown }>;
+    const barrier = drawn.at(-1) as ReactElement<Barrier>;
     expect(barrier.type).toBe(ErrorBoundary);
-    expect(barrier.props.children).toBe("la page du passage");
-    expect(barrier.props.fallback.type).toBe(CrashScreen);
-    expect(barrier.props.fallback.props).toEqual({ lang: "fr" });
+    expect(renderToStaticMarkup(barrier.props.children)).toBe("la page du passage (fr)");
+    expect(renderToStaticMarkup(barrier.props.fallback)).toContain('data-testid="crash-reload"');
     expect(storage.getItem(PASSAGE_KEY)).toBe('{"step":"gone"}');
   });
 
@@ -217,7 +224,7 @@ describe("le morceau du passage tarde (F-05)", () => {
     const [drawn, timers]: [ReactElement[], { run: () => void; ms: number }[]] = [[], []];
     let isOpen = false;
     void settle({
-      ...{ iphoneApp: true, link: "none" as const, ...IPHONE, lang: () => "fr" as const },
+      ...{ iphoneApp: true, link: "none" as const, ...IPHONE, language: spoken(() => "fr") },
       browser: {
         ...{ storage: () => storage, reload: () => undefined },
         later: (run: () => void, ms: number) => timers.push({ run, ms }),
@@ -274,7 +281,7 @@ describe("le morceau du passage n'arrive pas", () => {
     const drawn: ReactElement[] = [];
     let opened = false;
     void settle({
-      ...{ iphoneApp: false, link: "none" as const, ...IPHONE, lang: () => "fr" as const },
+      ...{ iphoneApp: false, link: "none" as const, ...IPHONE, language: spoken(() => "fr") },
       browser: {
         ...{ storage: () => storage, reload: () => undefined, later: () => undefined },
       } as unknown as Browser,
@@ -282,9 +289,8 @@ describe("le morceau du passage n'arrive pas", () => {
       render: (page) => drawn.push(page as ReactElement),
     }).then(() => (opened = true));
     await expect.poll(() => drawn.length).toBe(1);
-    const { children } = (drawn[0] as ReactElement<{ children: ReactElement }>).props;
-    expect((children.type as { readonly name: string }).name).toBe(CrashScreen.name);
-    expect(children.props).toMatchObject({ reason: "late" });
+    const { children } = (drawn[0] as ReactElement<Barrier>).props;
+    expect(renderToStaticMarkup(children)).toContain('data-testid="late"');
     expect(opened).toBe(false);
     const { takeCrashes } = await import("./game/crash");
     expect(takeCrashes()).toEqual(["morceau_absent"]);

@@ -54,6 +54,8 @@ celle non choisie ». Elle vaut pour ce passage, pas pour le retour d'un lien pa
    L'écran le dit, et comment la rouvrir là où elle peut l'être.
 9. **Un seul onglet à la fois.** Le passage a son verrou, pris avant celui de la session. Un onglet du navigateur dont la partie est partie se recharge.
 10. **Rien ne se charge avant.** Les écrans viennent à la demande ; le premier chargement n'a que la porte des Réglages et la lecture de l'étape.
+    Sa langue, elle, est là avant lui : le jeu l'attend, puis règle le passage, puis ouvre la partie (ADR 0245). Si elle arrive en retard, la page du
+    passage déjà ouverte la prend, sans perdre le code tapé ni changer d'étape.
 11. **Chaque étape se redemande sans effet de plus** : même secret, même code ; même reçu, même départ ; `/finir` deux fois ne change rien. Celui qui attend
     retrouve sa ligne par la seule preuve de son secret, même si le compte qui l'avait posée a disparu : un don déjà pris reste récupérable. Un reçu
     annulé avant d'arriver laisse une trace, qui refuse l'envoi en retard. Deux verrous de base, par joueur puis par reçu, règlent deux demandes en même
@@ -121,9 +123,9 @@ d'un compte vide). Beaucoup de codes et peu d'arrivées diraient que les étapes
   après un départ, l'ancienne adresse.
 - `packages/client/src/game/sessionWrites.test.ts` : chaque écriture de la session par le passage, avec une partie rouverte au milieu.
 - `packages/client/src/game/passageDoor.test.ts`, `packages/client/src/passageBoot.test.ts` : qui voit la porte, l'arrivée, le morceau absent ou en retard,
-  les navigateurs sans verrous, F-19.
+  la langue arrivée en retard, les navigateurs sans verrous, F-19. `packages/client/src/firstLoad.test.ts` : l'ordre du démarrage.
 - `packages/client/src/ui/Passage.test.ts` : chaque écran dans les deux langues, la confirmation qui nomme la partie effacée, l'ordre des boutons.
 - `packages/server/src/passage.test.ts`, `scripts/try-function.cjs` : les formes refusées, le chiffrement, les réponses.
 - `supabase/tests/acces.sql`, `supabase/tests/deux-sessions-passage.cjs` (en CI) : les accès, les états, le ménage, deux demandes en même temps.
-- `node scripts/essais/passage.cjs <adresse> [dossier] [état] [langue]` : chaque écran dans un vrai navigateur, à 375, 412 et 1280 px ; les
+- `node scripts/essais/passage.cjs <adresse> [dossier] [état] [langue]` : chaque écran dans un vrai navigateur, à 320, 375, 412 et 1280 px, et la langue qui change avant ou pendant le passage ; les
   états sont dans `scripts/essais/passage-etats.cjs`.
