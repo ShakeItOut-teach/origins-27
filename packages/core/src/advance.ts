@@ -218,7 +218,6 @@ function settle(state: PlayerState, now: number): PlayerState {
  */
 const KINDS = [
   "midnight",
-  "refill",
   "build",
   "research",
   "rank",
@@ -237,11 +236,6 @@ const KINDS = [
 ] as const;
 type Kind = (typeof KINDS)[number];
 
-/**
- * L'instant de chaque événement attendu. `edge` : un bonus du joueur change tout seul (une
- * technologie d'alliance gagne un niveau, une zone anoxique arrive ou se dissipe) ; on s'y
- * arrête pour produire juste, sans rien résoudre.
- */
 type Due = Readonly<Record<Kind | "edge", number>>;
 
 /**
@@ -258,7 +252,6 @@ function dueTimes(current: PlayerState): Due {
     // Chaque minuit de saison est un événement : les quêtes changent, et un palier qui
     // attendait son jour s'ouvre à cet instant précis, pas « quand le joueur revient ».
     midnight: inSeason(current, nextSeasonDayAt(current)),
-    refill: inSeason(current, firstHourEnd(current)),
     build: current.construction?.endsAt ?? never,
     research: current.research?.endsAt ?? never,
     rank: current.rankResearch?.endsAt ?? never,
@@ -277,8 +270,12 @@ function dueTimes(current: PlayerState): Due {
     apex: apexDue(current),
     leviathan: leviathanDue(current),
     hunger: hungerAt(current),
-    edge: Math.min(allianceDue(current), anoxiaEdge(current)),
+    edge: Math.min(allianceDue(current), anoxiaEdge(current), firstHourEnd(current)),
   };
+}
+
+function rested(state: PlayerState, at: number): PlayerState {
+  return firstHourEnd(state) === at ? { ...state, ...filledEnergy(state, at) } : state;
 }
 
 function idle(state: PlayerState): Step {
@@ -354,7 +351,6 @@ function escortStep(ready: PlayerState, at: number): Step {
 
 const HANDLERS: Readonly<Record<Kind, (ready: PlayerState, at: number) => Step>> = {
   midnight: atMidnight,
-  refill: (ready, at) => idle({ ...ready, ...filledEnergy(ready, at) }),
   build: buildDone,
   research: researchDone,
   rank: rankResearchDone,
@@ -410,7 +406,7 @@ export function advanceTurn(current: PlayerState, now: number): Step | null {
   if (at > now) return null;
   const batch = kind === "birth" || kind === "splice" ? grown(current, due, now) : null;
   if (batch !== null) return batch;
-  const ready = produce(current, at);
+  const ready = produce(rested(current, at), at);
   return settleTurn(kind === undefined ? idle(ready) : HANDLERS[kind](ready, at), at);
 }
 
@@ -426,7 +422,7 @@ function settled(current: PlayerState, at: number): boolean {
 function grown(current: PlayerState, due: Due, now: number): Step | null {
   const { trip, hunt, raid, escort, move, announce, attack, apex, leviathan } = due;
   const until = Math.min(now, trip, hunt, raid, escort, move, announce, attack, apex, leviathan);
-  const before = Math.min(due.midnight, due.refill, due.build, due.research, due.rank, due.edge);
+  const before = Math.min(due.midnight, due.build, due.research, due.rank, due.edge);
   const limits = { until, before };
   const first = Math.min(due.birth, due.splice);
   if (!growsTogether(current, limits) || !settled(current, first)) return null;

@@ -65,8 +65,13 @@ export interface EnergyFrame {
   readonly refills: boolean;
 }
 
-export function energyRefill(before: EnergyFrame, after: EnergyFrame, chestOpen: boolean): number {
-  return before.refills && !chestOpen ? Math.max(0, after.energy - before.energy) : 0;
+export function energyRefill(
+  before: EnergyFrame,
+  after: EnergyFrame,
+  frame: { readonly elapsedMs: number; readonly chestOpen: boolean },
+): number {
+  if (!before.refills || frame.chestOpen) return 0;
+  return suddenGain(before.energy, after.energy, frame.elapsedMs, 0, 1);
 }
 
 /** L'angle d'or, en radians : deux grains qui se suivent ne partent jamais du même côté. */

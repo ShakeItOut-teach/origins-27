@@ -154,15 +154,15 @@ export function GainFlights({ state, rateOf, chestOpen }: Props) {
     before.current = { resources, gauge, now };
     const still = reducedMotion();
     const made: Grain[] = [];
+    const frame = { elapsedMs: now - previous.now, chestOpen: chestOpenRef.current };
     const gains = suddenGains(RESOURCE_IDS, {
+      ...frame,
       before: previous.resources,
       after: resources,
-      elapsedMs: now - previous.now,
       rateOf: rates.current,
       unit: SMALLEST,
-      chestOpen: chestOpenRef.current,
     });
-    const refill = energyRefill(previous.gauge, gauge, chestOpenRef.current);
+    const refill = energyRefill(previous.gauge, gauge, frame);
     const flying: { readonly id: FlightKind; readonly count: number }[] = [
       ...gains.map(({ id, gain }) => ({ id, count: grainCount(gain, MICRO) })),
       ...(refill > 0 ? [{ id: "energy" as const, count: grainCount(refill, 1) }] : []),

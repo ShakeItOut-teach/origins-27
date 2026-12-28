@@ -184,6 +184,14 @@ describe("l'énergie de la première heure", () => {
     expect(advance(spent, spent.now + REGEN).state.energy).toBe(MAX - cost + 1);
   });
 
+  it("une fin d'heure à minuit pile donne quand même la dernière énergie pleine", () => {
+    const midnight = SEASON + 4 * DAY_MS;
+    const low = hunter({ energy: TOP_COST, now: midnight - 1000, energyAt: midnight });
+    const over = advance(low, midnight).state;
+    expect(over.energy).toBe(MAX);
+    expect(inFirstHour(over)).toBe(false);
+  });
+
   it("l'attente du prochain point n'existe pas pendant l'heure", () => {
     expect(nextEnergyIn(hunter({ energy: 5 }))).toBeNull();
     const over = { ...hunter({ energy: 5 }), now: BIRTH + HOUR_MS };

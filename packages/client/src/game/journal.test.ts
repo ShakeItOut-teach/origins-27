@@ -4,7 +4,9 @@ import {
   higherRivals,
   nearRivals,
   partyOf,
+  preyOffer,
   raidOffer,
+  visiblePrey,
   withCrowd,
 } from "@o27/core";
 import type { Alliance, Battle, HumanCard, PlayerState, Report, Rival } from "@o27/core";
@@ -191,6 +193,19 @@ describe("« Refaire » (QV-08)", () => {
         `data-testid="journal-again-energy">.*${String(raidOffer(state, rival as Rival, state.now).energy)}</span>`,
       ),
     );
+  });
+
+  it("pendant la première heure, « Refaire » garde le prix de la chasse, même quand l'envoi remplit l'énergie", () => {
+    const base = troopPlayer();
+    const state = { ...base, energy: 3, energyAt: base.now + 60_000 };
+    for (const prey of visiblePrey(27, 4)) {
+      const again = againChoice(
+        state,
+        report("hunt", { who: prey.id, battle: battle(1, 2) }),
+        true,
+      );
+      expect(again).toMatchObject({ refusal: null, energy: preyOffer(prey, state).energy });
+    }
   });
 
   it("un refus du moteur est dit avec le chemin", () => {

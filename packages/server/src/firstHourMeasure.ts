@@ -1,4 +1,4 @@
-import { inFirstHour } from "@o27/core";
+import { firstHourEnd, inFirstHour } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { FIRST_HOUR_STAY_MINUTES } from "@o27/data";
 import type { FirstHourGesture } from "@o27/data";
@@ -11,7 +11,7 @@ export function refillMeasure(before: PlayerState, after: PlayerState): Counted 
 }
 
 export function firstHourMeasure(before: PlayerState, after: PlayerState): Counted {
-  if (!inFirstHour(before) || after.now < before.energyAt) return {};
-  const late = after.now - before.energyAt;
+  const late = after.now - firstHourEnd(before);
+  if (late < 0) return {};
   return late <= FIRST_HOUR_STAY_MINUTES * 60_000 ? { hourStayed: 1 } : { hourLater: 1 };
 }

@@ -54,7 +54,7 @@ import {
   payable,
   rankResearchReady,
 } from "./habits";
-import { closingAt, discoveryDay, sessionsOn } from "./profiles";
+import { bornAt, closingAt, sessionsOn, visitMinutes } from "./profiles";
 import { genesToChoose, planFor } from "./genes";
 import { dayReport, toppedEvolutions } from "./day-report";
 import type { DayReport } from "./day-report";
@@ -99,7 +99,7 @@ export interface HumanReport {
 /** Fait jouer une saison à un joueur au rythme humain, et raconte chaque jour. */
 export function simulateHuman(options: HumanOptions): HumanReport {
   const seasonStart = 1_800_000_000_000;
-  let state = createPlayer(options.seed, seasonStart, seasonStart + 7 * HOUR_MS, {
+  let state = createPlayer(options.seed, seasonStart, bornAt(options, seasonStart + 7 * HOUR_MS), {
     worldSeed: options.worldSeed,
     slot: options.slot,
   });
@@ -138,7 +138,7 @@ export function simulateHuman(options: HumanOptions): HumanReport {
     }
   };
   const pass = (now: number): void => {
-    const step = advance(state, now);
+    const step = advance(state, Math.max(now, state.now));
     state = step.state;
     absorb(step.events);
   };
@@ -415,8 +415,7 @@ export function simulateHuman(options: HumanOptions): HumanReport {
     for (let session = 0; session < sessions; session++) {
       const start =
         seasonStart + (day - 1) * DAY_MS + 7 * HOUR_MS + Math.floor((session * awake) / sessions);
-      // Le premier jour joué, on découvre : les connexions sont trois fois plus longues.
-      const length = options.sessionMinutes * 60_000 * (day === discoveryDay(options) ? 3 : 1);
+      const length = visitMinutes(options, day, session) * 60_000;
       let lastBuild = "";
       let lastResearch = "";
       let started = false;

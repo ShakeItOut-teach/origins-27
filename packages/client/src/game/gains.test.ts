@@ -85,17 +85,22 @@ describe("la place de départ d'un grain", () => {
 describe("l'énergie qui se remplit pendant la première heure", () => {
   const low = { energy: 3, refills: true };
   const full = { energy: 10, refills: true };
+  const frame = { elapsedMs: 16, chestOpen: false };
 
   it("vole jusqu'à sa jauge, à chaque remplissage et à la fin de l'heure", () => {
-    expect(energyRefill(low, full, false)).toBe(7);
-    expect(energyRefill(low, { ...full, refills: false }, false)).toBe(7);
+    expect(energyRefill(low, full, frame)).toBe(7);
+    expect(energyRefill(low, { ...full, refills: false }, frame)).toBe(7);
   });
 
   it("rien pour une dépense, sous un coffre ouvert, ni pour un point qui revient après l'heure", () => {
-    expect(energyRefill(full, low, false)).toBe(0);
-    expect(energyRefill(low, full, true)).toBe(0);
-    expect(energyRefill({ energy: 3, refills: false }, { energy: 4, refills: false }, false)).toBe(
+    expect(energyRefill(full, low, frame)).toBe(0);
+    expect(energyRefill(low, full, { ...frame, chestOpen: true })).toBe(0);
+    expect(energyRefill({ energy: 3, refills: false }, { energy: 4, refills: false }, frame)).toBe(
       0,
     );
+  });
+
+  it("rien au retour d'une absence, comme pour les ressources", () => {
+    expect(energyRefill(low, full, { ...frame, elapsedMs: 3 * 3_600_000 })).toBe(0);
   });
 });
