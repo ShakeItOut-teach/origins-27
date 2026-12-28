@@ -5824,6 +5824,346 @@ $$;
 set local enable_seqscan = on;
 delete from public.demenagements;
 
+insert into auth.users (id, is_anonymous, created_at) values
+  ('00000000-0000-4000-8000-0000000e3701', true, now()),
+  ('00000000-0000-4000-8000-0000000e3702', true, now()),
+  ('00000000-0000-4000-8000-0000000e3703', true, now()),
+  ('00000000-0000-4000-8000-0000000e3704', false, now());
+
+do $$
+declare
+  navigateur constant uuid := '00000000-0000-4000-8000-0000000e3701';
+  appli constant uuid := '00000000-0000-4000-8000-0000000e3702';
+  joue constant uuid := '00000000-0000-4000-8000-0000000e3703';
+  mail constant uuid := '00000000-0000-4000-8000-0000000e3704';
+  t constant bigint := 1800000000000;
+  un_jour constant bigint := 86400000;
+  quart constant bigint := 900000;
+  cle constant text := repeat('K', 87);
+  autre_cle constant text := repeat('L', 87);
+  sel constant text := repeat('S', 22);
+  a constant text := repeat('a', 64);
+  b constant text := repeat('b', 64);
+  c constant text := repeat('c', 64);
+  d constant text := repeat('d', 64);
+  r1 constant text := repeat('1', 64);
+  r2 constant text := repeat('2', 64);
+  r3 constant text := repeat('3', 64);
+  r4 constant text := repeat('4', 64);
+  r5 constant text := repeat('5', 64);
+  e constant text := repeat('e', 64);
+  saison bigint;
+  rendu jsonb;
+begin
+  select id into strict saison from public.saisons order by debut desc limit 1;
+  perform public.enregistrer(joue, saison, 0, '{"counters":{"harvests":3}}', null, null);
+
+  rendu := public.ouvrir_passage(appli, a, '47291836', cle, sel, t, quart);
+  if rendu <> jsonb_build_object('etat', 'ouvert', 'code', '47291836', 'expire', t + quart) then
+    raise exception 'ECHEC : le passage ne s''ouvre pas : %', rendu;
+  end if;
+  if public.ouvrir_passage(appli, a, '11111111', cle, sel, t + 1, quart) <> rendu then
+    raise exception 'ECHEC : une réponse perdue à l''ouverture donne un autre code';
+  end if;
+  if public.ouvrir_passage(joue, b, '47291836', cle, sel, t, quart) <> '{"etat":"pris"}'::jsonb then
+    raise exception 'ECHEC : deux applications montrent le même code en même temps';
+  end if;
+  if public.voir_passage('00000000', navigateur, t) <> '{"etat":"inconnu"}'::jsonb
+    or public.voir_passage('47291836', appli, t) <> '{"etat":"meme"}'::jsonb
+    or public.voir_passage('47291836', navigateur, t + quart) <> '{"etat":"perime"}'::jsonb
+    or public.voir_passage('47291836', navigateur, t + 5)
+      <> jsonb_build_object('etat', 'ouvert', 'cle', cle, 'sel', sel, 'cree', t) then
+    raise exception 'ECHEC : un code tapé n''est pas reconnu pour ce qu''il est';
+  end if;
+  if public.attendre_passage(a, appli, false, false, t + 5)
+    <> jsonb_build_object('etat', 'ouvert', 'code', '47291836', 'expire', t + quart) then
+    raise exception 'ECHEC : l''application qui attend ne le sait pas';
+  end if;
+  if public.donner_passage('47291836', autre_cle, navigateur, r1, 'SECRET', t + 6, quart)
+    ->> 'etat' <> 'perime' then
+    raise exception 'ECHEC : la partie part, chiffrée pour une autre application';
+  end if;
+  rendu := public.donner_passage('47291836', cle, navigateur, r1, 'SECRET', t + 6, quart);
+  if rendu <> jsonb_build_object('etat', 'donne', 'expire', t + 6 + quart)
+    or public.donner_passage('47291836', cle, navigateur, r1, 'AUTRE', t + 7, quart) <> rendu
+    or public.donner_passage('47291836', cle, navigateur, r1, 'AUTRE', t + 6 + quart, quart)
+      ->> 'etat' <> 'perime'
+    or public.donner_passage('47291836', cle, joue, r1, 'AUTRE', t + 7, quart)
+      ->> 'etat' <> 'perime' then
+    raise exception 'ECHEC : donner sa partie n''est pas rejouable, ou l''est par un autre';
+  end if;
+  if public.reprendre_passage(r1, false, t + 8) <> 'attente' then
+    raise exception 'ECHEC : le navigateur ne sait pas que sa partie attend';
+  end if;
+  if public.attendre_passage(a, joue, false, false, t + 9) <> '{"etat":"inconnu"}'::jsonb then
+    raise exception 'ECHEC : un autre compte prend la partie';
+  end if;
+  rendu := public.attendre_passage(a, appli, false, false, t + 9);
+  if rendu <> '{"etat":"parti","secret":"SECRET","vide":true,"autre":false}'::jsonb then
+    raise exception 'ECHEC : la partie n''arrive pas : %', rendu;
+  end if;
+  if public.attendre_passage(a, appli, false, false, t + 40 * un_jour) <> rendu then
+    raise exception 'ECHEC : une réponse perdue, redemandée plus tard, perd la partie';
+  end if;
+  if public.attendre_passage(a, joue, false, false, t + 10)
+    <> '{"etat":"parti","secret":"SECRET","vide":false,"autre":true}'::jsonb
+    or public.attendre_passage(a, appli, false, true, t + 10) <> rendu then
+    raise exception 'ECHEC : une partie déjà partie ne se redonne pas à qui en a la preuve';
+  end if;
+  if public.donner_passage('47291836', cle, navigateur, r1, 'AUTRE', t + 10, quart)
+    <> '{"etat":"parti"}'::jsonb then
+    raise exception 'ECHEC : un envoi rejoué ne dit pas que la partie est arrivée';
+  end if;
+  if public.reprendre_passage(r1, true, t + 10) <> 'parti' then
+    raise exception 'ECHEC : une partie partie est aussi reprise par le navigateur';
+  end if;
+
+  perform public.ouvrir_passage(mail, repeat('9', 64), '99999999', cle, sel, t + 40 * un_jour, quart);
+  if (select secret from public.passages where preuve = a) is distinct from 'SECRET' then
+    raise exception 'ECHEC : la purge perd une partie que l''application n''a pas encore reçue';
+  end if;
+  perform public.finir_passage(a);
+  if (select secret from public.passages where preuve = a) <> '' then
+    raise exception 'ECHEC : le secret reste après l''arrivée';
+  end if;
+  if public.attendre_passage(a, appli, false, false, t + 11) <> '{"etat":"inconnu"}'::jsonb then
+    raise exception 'ECHEC : une partie arrivée se redonne';
+  end if;
+
+  perform public.ouvrir_passage(joue, b, '22222222', cle, sel, t, quart);
+  perform public.donner_passage('22222222', cle, navigateur, r2, 'SECRET-B', t + 1, quart);
+  rendu := public.attendre_passage(b, joue, false, false, t + 2);
+  if rendu ->> 'etat' <> 'choix' or rendu ->> 'de' <> navigateur::text or rendu ? 'secret'
+    or jsonb_typeof(rendu -> 'debut_de') <> 'number' then
+    raise exception 'ECHEC : l''application qui a joué ne choisit pas : %', rendu;
+  end if;
+  if public.reprendre_passage(r2, false, t + 3) <> 'attente' then
+    raise exception 'ECHEC : la partie est partie avant le choix';
+  end if;
+  if public.attendre_passage(b, joue, true, false, t + 4)
+    <> '{"etat":"parti","secret":"SECRET-B","vide":false,"autre":false}'::jsonb then
+    raise exception 'ECHEC : le choix fait, la partie n''arrive pas, ou la partie jouée est dite vide';
+  end if;
+  if not exists (select 1 from public.etats_joueur where joueur = joue)
+    or not exists (select 1 from auth.users where id = navigateur) then
+    raise exception 'ECHEC : la base efface une partie d''elle-même';
+  end if;
+
+  delete from public.etats_joueur where joueur = joue;
+  perform public.ouvrir_passage(joue, repeat('8', 64), '88888888', cle, sel, t, quart);
+  perform public.donner_passage('88888888', cle, navigateur, repeat('7', 64), 'SECRET-8', t + 1, quart);
+  if public.attendre_passage(repeat('8', 64), joue, false, false, t + 2) ->> 'etat' <> 'choix' then
+    raise exception 'ECHEC : un compte d''avant la remise à zéro est dit vide, donc effacé sans demander';
+  end if;
+
+  insert into public.planches (joueur, saison, planche) values (appli, 1, '{}');
+  perform public.ouvrir_passage(appli, repeat('5', 64), '77777777', cle, sel, t, quart);
+  perform public.donner_passage('77777777', cle, navigateur, repeat('6', 64), 'SECRET-7', t + 1, quart);
+  if public.attendre_passage(repeat('5', 64), appli, false, false, t + 2) ->> 'etat' <> 'choix' then
+    raise exception 'ECHEC : un compte qui a des planches est dit vide, donc effacé sans demander';
+  end if;
+  delete from public.planches where joueur = appli;
+  insert into public.noms (joueur, nom, forme) values (appli, 'Essai passage', 'essaipassage');
+  rendu := public.attendre_passage(repeat('5', 64), appli, false, false, t + 2);
+  if rendu ->> 'etat' <> 'choix' or rendu ->> 'nom_pour' is distinct from 'Essai passage'
+    or rendu -> 'nom_de' <> 'null'::jsonb then
+    raise exception 'ECHEC : un compte qui a un nom est dit vide, donc effacé sans demander';
+  end if;
+  delete from public.noms where joueur = appli;
+  perform public.enregistrer(appli, saison, 0, '{"counters":{"harvests":0}}', null, null);
+  insert into public.amities (petit, grand) values (appli, joue);
+  if public.attendre_passage(repeat('5', 64), appli, false, false, t + 2) ->> 'etat' <> 'choix' then
+    raise exception 'ECHEC : un compte qui a un ami est dit vide, donc effacé sans demander';
+  end if;
+  delete from public.amities where petit = appli and grand = joue;
+  if public.attendre_passage(repeat('5', 64), appli, false, false, t + 2) ->> 'vide'
+    is distinct from 'true' then
+    raise exception 'ECHEC : un compte sans rien n''est pas dit vide';
+  end if;
+
+  perform public.ouvrir_passage(mail, c, '33333333', cle, sel, t, quart);
+  perform public.donner_passage('33333333', cle, navigateur, r3, 'SECRET-C', t + 1, quart);
+  if public.reprendre_passage(r3, false, t + 1 + quart) <> 'garde' then
+    raise exception 'ECHEC : au bout du délai, la partie ne revient pas au navigateur';
+  end if;
+  if (select secret from public.passages where preuve = c) is distinct from '' then
+    raise exception 'ECHEC : au bout du délai, le secret de la partie reste';
+  end if;
+  if public.attendre_passage(c, mail, true, false, t + 2) <> '{"etat":"perime"}'::jsonb then
+    raise exception 'ECHEC : au bout du délai, la partie ne revient pas au navigateur seul';
+  end if;
+
+  perform public.ouvrir_passage(mail, d, '44444444', cle, sel, t, quart);
+  if public.reprendre_passage(r4, true, t + 1) <> 'inconnu'
+    or public.donner_passage('44444444', cle, navigateur, r4, 'TARD', t + 2, quart)
+      ->> 'etat' <> 'perime' then
+    raise exception 'ECHEC : gardée ici, la partie part quand l''envoi arrive en retard';
+  end if;
+  if public.voir_passage('44444444', navigateur, t + 3) ->> 'etat' <> 'ouvert' then
+    raise exception 'ECHEC : un reçu inconnu annule le code d''une autre application';
+  end if;
+  if public.reprendre_passage(r4, true, t + 4) <> 'garde' then
+    raise exception 'ECHEC : garder sa partie deux fois ne rend pas la même chose';
+  end if;
+
+  perform public.donner_passage('44444444', cle, navigateur, r5, 'SECRET-D', t + 5, quart);
+  perform public.ouvrir_passage(mail, e, '45454545', cle, sel, t + 6, quart);
+  if (select secret from public.passages where preuve = d) is distinct from '' then
+    raise exception 'ECHEC : un nouveau code laisse la partie donnée au précédent';
+  end if;
+  if public.reprendre_passage(r5, false, t + 7) <> 'garde' then
+    raise exception 'ECHEC : un nouveau code ne rend pas au navigateur la partie donnée au précédent';
+  end if;
+
+  delete from public.passages;
+  perform public.ouvrir_passage(appli, a, '12121212', cle, sel, t, quart);
+  if public.attendre_passage(a, appli, false, true, t + 1) <> '{"etat":"perime"}'::jsonb
+    or public.attendre_passage(a, appli, true, false, t + 2) <> '{"etat":"perime"}'::jsonb
+    or public.donner_passage('12121212', cle, navigateur, r1, 'TARD', t + 2, quart)
+      ->> 'etat' <> 'perime' then
+    raise exception 'ECHEC : un code fermé sert encore';
+  end if;
+  perform public.ouvrir_passage(appli, b, '23232323', cle, sel, t, quart);
+  perform public.donner_passage('23232323', cle, navigateur, r2, 'DONNE', t + 1, quart);
+  if public.attendre_passage(b, joue, false, true, t + 2) <> '{"etat":"perime"}'::jsonb then
+    raise exception 'ECHEC : fermer un code donné ne le périme pas';
+  end if;
+  if (select secret from public.passages where preuve = b) is distinct from '' then
+    raise exception 'ECHEC : fermer un code donné laisse le secret de la partie';
+  end if;
+  if public.attendre_passage(b, appli, true, false, t + 3) <> '{"etat":"perime"}'::jsonb
+    or public.reprendre_passage(r2, false, t + 4) <> 'garde' then
+    raise exception 'ECHEC : fermer un code donné ne rend pas la partie au navigateur';
+  end if;
+  if public.attendre_passage(c, appli, false, true, t + 2) <> '{"etat":"inconnu"}'::jsonb then
+    raise exception 'ECHEC : fermer un code qui n''existe pas dit autre chose';
+  end if;
+
+  delete from public.passages;
+  perform public.ouvrir_passage(appli, a, '55555555', cle, sel, t, quart);
+  perform public.donner_passage('55555555', cle, navigateur, r1, 'UN', t + 1, quart);
+  perform public.ouvrir_passage(mail, b, '66666666', cle, sel, t, quart);
+  perform public.donner_passage('66666666', cle, navigateur, r2, 'DEUX', t + 2, quart);
+  if public.attendre_passage(a, appli, false, false, t + 3) <> '{"etat":"perime"}'::jsonb then
+    raise exception 'ECHEC : la même partie attend deux applications';
+  end if;
+  if public.attendre_passage(b, mail, false, false, t + 3) ->> 'etat' <> 'choix' then
+    raise exception 'ECHEC : un compte lié à un courriel cède sa place sans question';
+  end if;
+  perform public.attendre_passage(b, mail, true, false, t + 3);
+  delete from auth.users where id = navigateur;
+  if (select p.de is null and p.etat = 'parti' from public.passages p where p.preuve = b)
+    is not true then
+    raise exception 'ECHEC : un compte supprimé reste nommé, ou sa trace de départ se perd';
+  end if;
+  if public.reprendre_passage(r2, false, t + 4) <> 'parti' then
+    raise exception 'ECHEC : la partie effacée, le navigateur croit l''avoir encore';
+  end if;
+
+  delete from public.passages;
+  insert into public.passages (preuve, code, cle, sel, pour, de, recu, secret, etat, cree, expire) values
+    (a, '11111111', cle, sel, appli, null, null, '', 'annule', t - 31 * un_jour, t),
+    (b, '22222222', cle, sel, appli, null, r1, '', 'parti', t - 367 * un_jour, t),
+    (c, '33333333', cle, sel, appli, mail, r2, '', 'parti', t - 367 * un_jour, t),
+    (d, '44444444', cle, sel, appli, mail, r3, 'OUBLIE', 'pret', t - 2 * un_jour, t - un_jour),
+    (repeat('e', 64), '55555555', cle, sel, appli, mail, r4, 'ATTENDU', 'parti', t - 365 * un_jour, t),
+    (repeat('f', 64), '66666666', cle, sel, null, mail, repeat('5', 64), 'SANS-APPLI', 'parti',
+      t - 2 * un_jour, t),
+    (repeat('0', 64), '77777777', cle, sel, appli, null, repeat('6', 64), 'SANS-PARTIE', 'parti',
+      t - 2 * un_jour, t),
+    (repeat('7', 64), '88888888', cle, sel, appli, mail, repeat('7', 64), 'VIEUX', 'parti',
+      t - 367 * un_jour, t);
+  perform public.purger_passages(t);
+  if (select string_agg(left(p.preuve, 1) || p.secret, ',' order by p.preuve) from public.passages p)
+    <> '0,7VIEUX,d,eATTENDU,fSANS-APPLI' then
+    raise exception 'ECHEC : la purge des passages garde trop, ou perd une partie encore attendue';
+  end if;
+  if public.attendre_passage(repeat('f', 64), appli, false, false, t) ->> 'secret'
+    is distinct from 'SANS-APPLI' then
+    raise exception 'ECHEC : le compte qui a demandé est supprimé, et la partie arrivée se perd';
+  end if;
+  begin
+    perform public.ouvrir_passage(appli, a, '1234', cle, sel, t, quart);
+    raise exception 'ECHEC : un code mal formé est accepté';
+  exception when check_violation then null;
+  end;
+  begin
+    perform public.ouvrir_passage(appli, a, '77777777', cle, sel, t, 3600001);
+    raise exception 'ECHEC : un passage de plus d''une heure est accepté';
+  exception when invalid_parameter_value then null;
+  end;
+  delete from public.passages;
+end;
+$$;
+
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-4000-8000-0000000e3702","role":"authenticated"}';
+do $$
+declare
+  v_ordre text;
+begin
+  foreach v_ordre in array array[
+    'select count(*) from public.passages',
+    'select public.purger_passages(1)',
+    'select public.ouvrir_passage(null, null, null, null, null, 1, 1)',
+    'select public.voir_passage(''11111111'', null, 1)',
+    'select public.donner_passage(null, null, null, null, null, 1, 1)',
+    'select public.attendre_passage(null, null, true, true, 1)',
+    'select public.finir_passage(null)',
+    'select public.reprendre_passage(null, true, 1)'
+  ] loop
+    begin
+      execute v_ordre;
+      raise exception 'ECHEC : un joueur se sert des passages sans le serveur : %', v_ordre;
+    exception when insufficient_privilege then null;
+    end;
+  end loop;
+end;
+$$;
+
+reset role;
+insert into public.passages (preuve, code, cle, sel, pour, secret, etat, cree, expire)
+select encode(sha256(convert_to(g::text, 'UTF8')), 'hex'), lpad(g::text, 8, '0'),
+  repeat('K', 87), repeat('S', 22), '00000000-0000-4000-8000-0000000e3702',
+  case when g % 2 = 0 then 'S' else '' end,
+  case when g % 3 = 0 then 'parti' else 'annule' end, g, g + 1
+from generate_series(1, 2000) g;
+analyze public.passages;
+set local enable_seqscan = off;
+do $$
+declare
+  v_plan text;
+  v_ligne text;
+  v_menage record;
+begin
+  perform pg_temp.plan_par_index(
+    'select p.etat from public.passages p where p.code = ''00000007'' order by p.cree desc limit 1',
+    'passages', 'passages_code');
+  for v_menage in
+    select * from (values
+      ('passages_jamais_partis', 'v.etat <> ''parti'''),
+      ('passages_secrets', 'v.secret <> '''' and (v.etat <> ''parti'' or v.de is null)'),
+      ('passages_partis', 'v.etat = ''parti'' and (v.secret = '''' or v.de is null)')
+    ) as m (index_attendu, condition)
+  loop
+    v_plan := '';
+    for v_ligne in execute
+      'explain (analyze, costs off, timing off, summary off) select v.preuve '
+      'from public.passages v where ' || v_menage.condition || ' and v.cree < 100000 '
+      'order by v.cree limit 100'
+    loop
+      v_plan := v_plan || v_ligne || chr(10);
+    end loop;
+    if v_plan !~ '\(actual rows=100(\.0+)? ' or v_plan !~ 'Index Scan using passages_' then
+      raise exception 'ECHEC : la purge des passages lit plus que sa borne par % (B-12). Plan : %',
+        v_menage.index_attendu, v_plan;
+    end if;
+  end loop;
+end;
+$$;
+set local enable_seqscan = on;
+delete from public.passages;
+
 insert into auth.users (id, is_anonymous) values
   ('00000000-0000-4000-8000-00000ab00001', true),
   ('00000000-0000-4000-8000-00000ab00002', true),

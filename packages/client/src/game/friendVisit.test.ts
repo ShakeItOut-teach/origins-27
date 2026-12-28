@@ -40,6 +40,7 @@ function visitor(initial: Record<string, string>, answer: () => Response | Error
   }) as typeof fetch;
   const played = createPlayedLink();
   const api = createApi({
+    former: false,
     played,
     ...{ url: "https://serveur.test", key: "k", fetch: fetchLike, now: () => START, storage },
   });

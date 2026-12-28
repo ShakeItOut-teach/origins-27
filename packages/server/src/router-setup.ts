@@ -97,6 +97,7 @@ function answerTheRest(db: FakeDb, worlds: ReadonlyMap<string, number>): void {
   db.answer("purger_signalements_nom", () => 0);
   db.answer("noms_caches", () => []);
   db.answer("lire_nom", () => null);
+  db.answer("lire_planches", () => []);
   db.answer("sanction_a_voir", () => null);
   db.answer("compter_amis", () => null);
   db.answer("coffres_ami", () => 0);

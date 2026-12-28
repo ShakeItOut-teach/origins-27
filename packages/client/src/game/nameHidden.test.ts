@@ -35,6 +35,7 @@ function online(answers: Readonly<Record<string, object>>) {
   const items = new Map([[SESSION_KEY, JSON.stringify({ access: "A", refresh: "R" })]]);
   const replies = { ...answers };
   const api = createApi({
+    former: false,
     ...{ url: "https://serveur.test", key: "k", now: () => START },
     fetch: ((input: string) =>
       Promise.resolve(Response.json(replies[input.split("/").at(-1) ?? ""] ?? {}))) as typeof fetch,

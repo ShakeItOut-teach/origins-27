@@ -14,6 +14,13 @@ export const frGuardGestures = {
   "gesture.stockOpen": "Stock ouvert",
   "gesture.stockNewSeen": "Objet nouveau vu au stock",
   "gesture.tooOldSeen": "Site trop ancien : rechargement proposé",
+  "gesture.keptGameSeen": "Autre partie gardée après un lien\u00A0: fenêtre montrée",
+  "gesture.keptGameOpened": "Autre partie gardée\u00A0: rouverte",
+  "gesture.passageAsked":
+    "Application neuve\u00A0: «\u00A0Avez-vous déjà une partie\u00A0?\u00A0» montré",
+  "gesture.passageCodeShown": "Passage d’une partie\u00A0: code montré",
+  "gesture.passageArrived": "Passage d’une partie\u00A0: arrivée",
+  "gesture.passageErased": "Passage d’une partie\u00A0: l’autre effacée",
   "gesture.crowdedSeen": "Trop de nouveaux comptes sur la connexion\u00A0: attente montrée",
   "gesture.foeAtSeen": "Position de l’autre camp vue dans un rapport",
   "gesture.foeAtMap": "« Voir sur la carte » depuis un rapport",

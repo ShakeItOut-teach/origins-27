@@ -57,7 +57,7 @@ describe("le réglage « Me mener au coffre d'une quête finie » (ADR 0239)", (
   it("est rangé dans le menu des Réglages, à son palier", () => {
     const tree = SettingsMenu({
       community: null,
-      installer: { mode: () => "menu", subscribe: () => nothing, install: nothing },
+      installer: { passage: null, mode: () => "menu", subscribe: () => nothing, install: nothing },
       lang: "fr",
       tier: TIER,
       guard: { stats: null, cheat: null, names: null },
