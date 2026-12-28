@@ -9,6 +9,7 @@ import { LINK_KEY, SESSION_KEY, loadSession } from "./session";
 const OLD = "origins-27.pages.dev";
 const NEW = "origins27.com";
 const MINUTE = 60_000;
+const HOUR = 60 * MINUTE;
 
 type World = ReturnType<typeof createWorld>;
 
@@ -62,6 +63,13 @@ async function harvestOn(world: World, page: string) {
   return { player, link };
 }
 
+const REFUSED_HERE = JSON.stringify({ access: "X", refresh: "inconnu" });
+
+async function newGameAt(world: World, page: string) {
+  world.storageOf(NEW).setItem(SESSION_KEY, "");
+  return viewOf(await world.visit(page));
+}
+
 async function stuckOn(world: World, page: string) {
   const { browser, left, url } = world.tab(page);
   const boot = await settleAddress(SERVER, browser);
@@ -90,15 +98,74 @@ describe("à l'arrivée, le serveur n'a pas dit où est la partie", () => {
   it("le compte d'arrivée est refusé : le jeu s'ouvre et le dit, sans boucle", async () => {
     const { world, me } = withGame();
     const arrival = await departFrom(world);
-    const refused = JSON.stringify({ access: "X", refresh: "inconnu" });
-    world.storageOf(NEW).setItem(SESSION_KEY, refused);
+    world.storageOf(NEW).setItem(SESSION_KEY, REFUSED_HERE);
     expect(await world.visit(arrival)).toEqual({ kind: "opened", boot: null });
-    expect(world.storageOf(NEW).getItem(SESSION_KEY)).toBe(refused);
-    expect(world.storageOf(NEW).getItem(ARRIVAL_KEY)).toBe("");
+    expect(world.storageOf(NEW).getItem(SESSION_KEY)).toBe(REFUSED_HERE);
+    expect(arrival).toContain(readArrival(world.storageOf(NEW))?.code);
     world.advance(6 * MINUTE);
     expect(viewOf(await world.visit(`https://${OLD}/`))).toEqual({ kind: "stay" });
     expect(playerAt(world, OLD)).toBe(me);
     expect(world.server.state.reused).toEqual([]);
+  });
+
+  it("compte d'arrivée refusé, puis nouvelle partie : la partie qui déménageait arrive", async () => {
+    const { world, me } = withGame();
+    const arrival = await departFrom(world);
+    world.storageOf(NEW).setItem(SESSION_KEY, REFUSED_HERE);
+    for (const page of [arrival, `https://${NEW}/`]) {
+      expect(await world.visit(page)).toEqual({ kind: "opened", boot: null });
+    }
+    expect(await newGameAt(world, `https://${NEW}/`)).toEqual({ kind: "moved" });
+    expect(playerAt(world, NEW)).toBe(me);
+    expect(world.server.state.reused).toEqual([]);
+  });
+
+  it("compte d'arrivée refusé sur un ancien code gardé : c'est le code neuf qui reste", async () => {
+    const { world, me } = withGame();
+    const first = await departFrom(world);
+    world.server.state.down = true;
+    await stuckOn(world, first);
+    world.server.state.down = false;
+    world.advance(6 * MINUTE);
+    await world.visit(`https://${OLD}/`);
+    moveAgain(world.tab(`https://${OLD}/`).browser);
+    const second = await departFrom(world);
+    world.storageOf(NEW).setItem(SESSION_KEY, REFUSED_HERE);
+    expect(await world.visit(second)).toEqual({ kind: "opened", boot: null });
+    expect(await newGameAt(world, `https://${NEW}/`)).toEqual({ kind: "moved" });
+    expect(playerAt(world, NEW)).toBe(me);
+  });
+
+  it.each([
+    ["l'appareil l'attendait", false],
+    ["l'appareil ne l'attendait plus", true],
+  ])(
+    "code renvoyé (%s), compte d'arrivée refusé, puis nouvelle partie : l'ancienne adresse reprend la partie",
+    async (_, forgotten) => {
+      const { world, me } = withGame();
+      await departFrom(world);
+      world.advance(2 * HOUR);
+      const returned = await returnedFrom(world);
+      if (forgotten) world.storageOf(NEW).clear();
+      world.storageOf(NEW).setItem(SESSION_KEY, REFUSED_HERE);
+      expect(await world.visit(returned)).toEqual({ kind: "opened", boot: null });
+      const failed = await newGameAt(world, `https://${NEW}/`);
+      if (failed?.kind !== "failed") throw new Error("le code renvoyé n'a pas eu de réponse");
+      expect(viewOf(await world.visit(failed.back))).toEqual({ kind: "stay" });
+      expect(playerAt(world, OLD)).toBe(me);
+      expect(world.server.state.reused).toEqual([]);
+    },
+  );
+
+  it("un code renvoyé, compte refusé : une arrivée gardée pour un autre code ne change pas", async () => {
+    const { world } = withGame();
+    await departFrom(world);
+    const returned = await returnedFrom(world);
+    const other = JSON.stringify({ device: "D".repeat(43), from: OLD, code: "C".repeat(43) });
+    world.storageOf(NEW).setItem(ARRIVAL_KEY, other);
+    world.storageOf(NEW).setItem(SESSION_KEY, REFUSED_HERE);
+    expect(await world.visit(returned)).toEqual({ kind: "opened", boot: null });
+    expect(world.storageOf(NEW).getItem(ARRIVAL_KEY)).toBe(other);
   });
 
   it("un code renvoyé dont la réponse se perd : la visite suivante attend encore la partie", async () => {

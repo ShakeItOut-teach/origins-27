@@ -109,8 +109,14 @@ session (rotation des jetons de Supabase).
      en attente, et la partie reste alors à l'ancienne adresse. Un code renvoyé par l'ancienne
      adresse est aussi gardé sur l'appareil avant d'être présenté, si c'est celui qu'il attend.
    - Le serveur refuse le compte ouvert à la nouvelle adresse (sa session est perdue) : ce n'est
-     pas une panne, réessayer n'y changerait rien. L'arrivée gardée s'efface et le jeu s'ouvre,
-     qui dit lui-même la session perdue. Un code pas encore pris revient à l'ancienne adresse.
+     pas une panne, réessayer n'y changerait rien. Le jeu s'ouvre et dit lui-même la session
+     perdue, avec une phrase de plus : un déménagement attend ici. **L'arrivée reste gardée**, car
+     la base n'a pas reçu le code : elle se représente dès que le joueur a rouvert sa partie ou
+     commencé une nouvelle. Après une nouvelle partie, celle qui déménageait arrive si le code est
+     encore bon ; sinon, ou si la partie rouverte est liée à un courriel, le code est annulé et la
+     fenêtre ramène à l'ancienne adresse. Seul le code le plus récent est gardé. Un code renvoyé
+     l'est aussi, même si l'appareil ne l'attendait plus : rangé alors avec un secret jetable, il
+     ne prend rien et sert seulement à le faire annuler.
 
 6. **Deux onglets.** À l'ancienne adresse, tout le passage se fait sous le verrou de la session
    (`o27.session`, `navigator.locks`) et relit sous ce verrou le déménagement en cours : deux
@@ -200,7 +206,8 @@ l'ancienne adresse a déjà oublié sa session.
   rejoué au chargement suivant, pendant un jour au plus après la création du code.
 - **Une réponse perdue, puis plus d'un jour sans revenir**, ou un compte d'arrivée refusé après
   avoir pris le code : la base répond que la partie est partie, et plus aucun appareil n'en a la
-  session. Seul un courriel la rouvre.
+  session. Seul un courriel la rouvre. Si le refus du compte n'était que passager, la partie est
+  redonnée à la visite suivante, et ce que ce compte aurait récolté entre-temps est remplacé.
 - **Un lien par courriel ouvert à l'ancienne adresse à l'instant même où un autre onglet emporte
   la partie** : la page a pu lire « aucun déménagement noté » juste avant qu'il ne le soit.
 

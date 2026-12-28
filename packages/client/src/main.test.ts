@@ -1,8 +1,11 @@
+import type * as React from "react";
 import type { ReactElement } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createWorld } from "./game/addressWorld.fixture";
+import type { mountLive } from "./game/liveHooks.fixture";
 import { loadSession, LINK_KEY, SESSION_KEY } from "./game/session";
 import { SAVE_KEY } from "./game/store";
+import { walk } from "./ui/heldHooks.fixture";
 
 const OLD = "origins-27.pages.dev";
 const NEW = "origins27.com";
@@ -11,13 +14,21 @@ type World = ReturnType<typeof createWorld>;
 
 interface Shown {
   readonly view?: { readonly kind: string };
+  readonly moving?: boolean;
   readonly onRetry?: () => void;
   readonly children?: unknown;
 }
 
 const screens = vi.hoisted((): unknown[] => []);
+const held = vi.hoisted((): { mount?: typeof mountLive } => ({}));
 
 vi.mock("@fontsource/ibm-plex-mono/500.css", () => ({}));
+vi.mock("react", async (original) => {
+  const real = await original<typeof React>();
+  const { liveHooks, mountLive } = await import("./game/liveHooks.fixture");
+  held.mount = mountLive;
+  return { ...real, ...liveHooks({ ...real }) };
+});
 vi.mock("react-dom/client", () => ({
   createRoot: () => ({ render: (screen: unknown) => screens.push(screen) }),
 }));
@@ -138,6 +149,11 @@ async function boot(world: World, address: string) {
     ran: () => ran,
     screen: () => shownIn(screens.at(-1)),
     exchanged: exchanged.length,
+    root: () => {
+      const root = walk(screens.at(-1)).find(({ type }) => typeof type === "function");
+      const drawn = held.mount?.(root?.type as (props: object) => unknown, {});
+      return walk(drawn?.tree()).map(({ props }) => props as Shown);
+    },
   };
 }
 
@@ -189,4 +205,21 @@ describe("au démarrage, tant que le serveur n'a pas dit où est la partie", () 
     expect(game.page.url.href).toBe(`https://${OLD}/`);
     expect(world.storageOf(OLD).getItem(LINK_KEY)).toBe("");
   }, 30_000);
+
+  it.each([
+    ["un déménagement attend", true],
+    ["rien n'attend", false],
+  ])(
+    "compte d'arrivée refusé, %s : la fiche de la session perdue le sait",
+    async (_, waits) => {
+      const { world } = withGame();
+      const arrival = await departFrom(world);
+      const refused = JSON.stringify({ access: "X", refresh: "inconnu" });
+      world.storageOf(NEW).setItem(SESSION_KEY, refused);
+      if (waits) await world.visit(arrival);
+      const game = await boot(world, `https://${NEW}/`);
+      expect(game.root().find(({ moving }) => moving !== undefined)?.moving).toBe(waits);
+    },
+    30_000,
+  );
 });

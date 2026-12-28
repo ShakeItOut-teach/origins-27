@@ -23,6 +23,8 @@ export const enAccount = {
   "session.lost.text":
     "This device lost track of your game. If it is linked to an email, get the link that opens it again, and open it on this device, in this browser.",
   "session.lost.failed": "Could not send. Give the email linked to your game, or try again later.",
+  "session.lost.moving":
+    "A game is waiting to move here. It will carry on as soon as you reopen this game, or start a new one.",
   "session.lost.new": "Start a new game",
   "session.lost.confirm":
     "Without a linked email, the previous game will be lost for good. With one, it will only come back here through its link.",

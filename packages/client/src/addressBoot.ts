@@ -159,7 +159,7 @@ async function atHome(browser: Browser, post: Post, storage: Storage) {
     browser.go(outcome.url);
     return never();
   }
-  if (outcome.kind === "none") return null;
+  if (outcome.kind === "none" || outcome.kind === "lost") return null;
   return outcome.kind === "unreachable" ? stuck(browser) : showing(browser, outcome);
 }
 

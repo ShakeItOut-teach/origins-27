@@ -1,6 +1,6 @@
 import type { TextKey } from "@o27/data";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import type { RefObject } from "react";
+import type { ReactNode, RefObject } from "react";
 import type { Account, LinkResult } from "../game/api";
 import type { SessionStatus } from "../game/session";
 import { translate } from "../game/text";
@@ -12,6 +12,7 @@ interface Props {
   readonly session: SessionStatus;
   readonly account: Account;
   readonly lang: Lang;
+  readonly moving: boolean;
   /** Le joueur a choisi une nouvelle partie : l'appareil oublie l'ancienne et recharge. */
   readonly onStartOver: () => void;
 }
@@ -26,6 +27,7 @@ const RESULT_TEXT: Readonly<Record<Exclude<LinkResult, "sent">, TextKey>> = {
 /** « Commencer une nouvelle partie ? » : dire ce qui sera perdu, puis oui ou non. */
 function ConfirmStart(props: {
   readonly t: (key: TextKey) => string;
+  readonly moving: ReactNode;
   readonly noRef: RefObject<HTMLButtonElement | null>;
   readonly onYes: () => void;
   readonly onNo: () => void;
@@ -33,6 +35,7 @@ function ConfirmStart(props: {
   return (
     <div className="account-form">
       <p className="sheet-role">{props.t("session.lost.confirm")}</p>
+      {props.moving}
       <button type="button" className="button" data-testid="session-lost-yes" onClick={props.onYes}>
         {props.t("session.lost.yes")}
       </button>
@@ -57,7 +60,7 @@ type View = "link" | "sent" | "confirm";
  * il choisit lui-même de rouvrir sa partie par e-mail, ou d'en commencer une nouvelle. La fiche
  * ne se ferme pas d'elle-même ; un seul bouton principal se voit à la fois.
  */
-export function SessionLostSheet({ session, account, lang, onStartOver }: Props) {
+export function SessionLostSheet({ session, account, lang, moving, onStartOver }: Props) {
   const lost = useSyncExternalStore(session.subscribe, session.lost);
   const t = (key: TextKey): string => translate(lang, key);
   const [email, setEmail] = useState("");
@@ -76,6 +79,12 @@ export function SessionLostSheet({ session, account, lang, onStartOver }: Props)
   }, [view]);
 
   if (!lost) return null;
+
+  const waits = moving && (
+    <p className="sheet-role" data-testid="session-lost-moving">
+      {t("session.lost.moving")}
+    </p>
+  );
 
   const submit = (): void => {
     setBusy(true);
@@ -121,6 +130,7 @@ export function SessionLostSheet({ session, account, lang, onStartOver }: Props)
               }}
             >
               <p className="sheet-role">{t("session.lost.text")}</p>
+              {waits}
               <input
                 ref={emailRef}
                 className="field"
@@ -149,6 +159,7 @@ export function SessionLostSheet({ session, account, lang, onStartOver }: Props)
           {view === "confirm" ? (
             <ConfirmStart
               t={t}
+              moving={waits}
               noRef={noRef}
               onYes={onStartOver}
               onNo={() => {

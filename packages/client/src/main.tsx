@@ -14,6 +14,7 @@ import type { AddressBoot } from "./addressBoot";
 import { bringsCode, createApi, isLinkReturn } from "./game/api";
 import type { ApiDeps } from "./game/api";
 import { leaveHeldPage } from "./game/backMark";
+import { readArrival } from "./game/newAddress";
 import { SERVER } from "./game/config";
 import { Friends } from "./game/friendDesk";
 import { createPlayedLink } from "./game/playedLink";
@@ -315,6 +316,7 @@ function Root() {
             session={api.session}
             account={api.account}
             lang={lang}
+            moving={typeof readArrival(window.localStorage)?.code === "string"}
             onStartOver={() => {
               // Le choix du joueur : une nouvelle partie, l'ancienne n'est plus montrée ici.
               api.session.startOver();

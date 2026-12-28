@@ -33,6 +33,7 @@ export type HomeOutcome =
   | { readonly kind: "go"; readonly url: string }
   | { readonly kind: "moved" }
   | { readonly kind: "unreachable" }
+  | { readonly kind: "lost" }
   | {
       readonly kind: "failed";
       readonly reason: "conflict" | "expired";
@@ -52,6 +53,8 @@ export interface HomeDeps {
 
 const NONE: HomeOutcome = { kind: "none" };
 const NETWORK: HomeOutcome = { kind: "unreachable" };
+const LOST: HomeOutcome = { kind: "lost" };
+const isOpen = (outcome: HomeOutcome): boolean => outcome === NETWORK || outcome === LOST;
 
 function withLock<T>(locks: SessionLocks | undefined, name: string, run: () => Promise<T>) {
   return locks === undefined ? run() : locks.request(name, run);
@@ -131,7 +134,7 @@ async function exchange(
     }
     return status === "gone" || status === "unknown" ? NONE : NETWORK;
   } catch (error) {
-    return error instanceof SessionLostError ? NONE : NETWORK;
+    return error instanceof SessionLostError ? LOST : NETWORK;
   }
 }
 
@@ -150,7 +153,8 @@ async function arrive(deps: HomeDeps, fresh: string | null): Promise<HomeOutcome
   for (const code of codes) {
     writeArrival(deps.storage, { ...arrival, code });
     outcome = await exchange(deps, arrival, code);
-    if (outcome === NETWORK) return outcome;
+    if (outcome === LOST) writeArrival(deps.storage, { ...arrival, code: fresh ?? code });
+    if (isOpen(outcome)) return outcome;
     if (outcome.kind === "moved") break;
   }
   if (codes.length > 0) writeArrival(deps.storage, null);
@@ -175,7 +179,8 @@ export function returnHome(deps: HomeDeps, returned: Returned): Promise<HomeOutc
     const arrival: Arrival = { device, from: returned.from, code: returned.code };
     if (mine) writeArrival(deps.storage, arrival);
     const outcome = await exchange(deps, arrival, returned.code, true);
-    if (mine && outcome !== NETWORK) writeArrival(deps.storage, null);
+    if (mine && !isOpen(outcome)) writeArrival(deps.storage, null);
+    if (kept === null && outcome === LOST) writeArrival(deps.storage, arrival);
     return outcome;
   });
 }
