@@ -1,0 +1,125 @@
+# ADR 0256 — Les combats donnent des essences au héros que le joueur suit
+
+Date : 2026-12-28 · État : acceptée pour les quatre gains (accord du propriétaire du 28/12/2026) ; les points marqués « choix de Claude, à
+confirmer » le restent. Branche `essences-au-combat`, partie de `prochaine-version` (sauvegarde 49). La règle, le serveur et la mesure ;
+l'écran vient ensuite.
+**Change en partie** l'ADR 0135 et l'ADR 0173 (les essences ne viennent plus des coffres seulement). **S'appuie** sur les ADR 0018 (combats sans
+hasard), 0080 (l'ennemi nouveau), 0139 (l'écran des héros), 0145 (25 % de l'armée au plus) et 0249 (la rancune des Spécimens, une autre règle).
+
+## Contexte
+
+Les essences d'un héros ne venaient que des coffres. Le propriétaire, mot pour mot, le 28/12/2026 :
+
+> « On doit donc augmenter le drop des essences. Par exemple attaquer un nouvel ennemi devrait en donner. / Se venger d'un attaquant pourrait en
+> donner plus des idées ? »
+
+Question posée ensuite : « Es-tu d'accord pour ces quatre gains, versés au héros que le joueur choisit de suivre ? » Sa réponse :
+
+> « Oui aux essences et oui à « Finir » pour les troupes »
+
+La seconde moitié de la phrase répond à une autre question, sur les troupes.
+
+## Décision
+
+| Combat                                      | Essences | Par jour |
+| ------------------------------------------- | -------- | -------- |
+| se venger d'un attaquant dans les 24 heures | 4        | 1 fois   |
+| vaincre le Léviathan                        | 3        | 1 fois   |
+| battre un ennemi nouveau                    | 2        | 2 fois   |
+| repousser une attaque                       | 1        | 2 fois   |
+
+1. **Tout va au héros que le joueur suit.** Aucun tirage au sort, rien par troupe tuée, rien entre amis.
+2. **Jamais deux fois pour le même rival**, sauf la vengeance.
+3. Les nombres vivent dans `packages/data/src/fight-essences.ts`. Le schéma refuse un gain plus fort que la vengeance.
+
+## Les choix de Claude, tous à confirmer
+
+**Le héros suivi**
+
+- **Il se choisit et se change à tout moment**, sans attente ni perte : les essences déjà versées restent au héros d'avant. L'ordre est `followHero`.
+- **Sans héros choisi, les essences attendent**, sans limite de temps. Au premier choix, tout est versé.
+- **Un héros déjà trouvé peut être suivi** : ses essences paient ses étoiles (ADR 0173).
+- **Rien de trop** : un héros reçoit au plus de quoi atteindre cinq étoiles. Le surplus attend. Un héros plein ne peut plus être choisi.
+- **Un Mythique ne se suit pas.** Ses 500 essences et « jamais un Mythique par les essences » restent vrais. C'est une donnée, `highestRarity`.
+
+**Ce qui compte**
+
+- **Une vengeance** : attaquer et battre celui qui vous a attaqué, qu'il ait gagné ou perdu. L'attaque doit **partir** dans les 24 heures ; le retour peut
+  être plus tard. Perdue, elle peut se retenter. Gagnée, elle est soldée, même si la vengeance du jour était déjà payée. S'il attaque à nouveau pendant
+  le trajet, cette attaque-là reste à venger. Ne compter que les attaques subies aurait vidé la règle : un joueur présent en
+  subit moins d'une par saison, et en repousse 43.
+- **Une attaque repoussée** : une fois par rival et par saison. Celle d'un humain doit valoir au moins la moitié de la défense, le seuil des
+  combats « égaux » qui existe déjà (`evenForcePercent`). Celle d'un Spécimen compte toujours : il ne triche pas.
+- **Un ennemi nouveau** : la définition du jeu (ADR 0080), celle de l'accélérateur gagné. Le troisième du jour ne paie pas, et ne paiera plus.
+- **Le Léviathan** : la chasse gagnée, à son retour. Repousser sa frappe ne compte pas.
+- **Un même combat peut payer deux gains** : se venger d'un ennemi nouveau donne 6.
+- **Le jour** est le jour de saison du combat ou du retour, à l'instant exact. Une absence rattrapée d'un coup donne la même chose que le temps vécu.
+
+**L'ouverture : palier 8, jour 5** (table des déblocages, ordre `followHero`). L'ennemi nouveau n'est reconnu qu'au palier 7, déjà chargé ; le
+palier 8 est le plus léger. Avant, rien n'est gagné, noté ni montré (B-23).
+
+**La triche**
+
+- **Amis** : aucun gain, d'aucun côté, et l'attaque n'ouvre pas de vengeance. La base répond si les deux joueurs ont été amis **à un moment de la
+  saison** (`attaque_entre_amis`) : rompre avant d'attaquer ne sert à rien. Le serveur le pose sur l'attaque avant le combat.
+- **Attaque vide pour se faire repousser** : sous la moitié de la défense, ni « repoussée », ni vengeance ouverte.
+- **Complices qui ne sont pas amis** : accepté et borné. Deux complices qui s'attaquent chaque jour gagnent chacun la vengeance du jour, 4 essences,
+  comme un joueur honnête qui se venge d'un Spécimen. Le reste ne paie qu'une fois par rival.
+
+**Le rapport** garde les gains par source, le héros qui les a reçus et la part qui attend. **La mesure d'usage** (C-17) compte les essences par source
+(`essences:revenge`…), celles qui attendent un choix (`essences:waiting`), les choix (`hero:followed`) et les héros formés par les combats
+(`hero:byFights`), en totaux par saison, sans le joueur.
+
+## Sauvegarde 51
+
+`heroes.essences`, `avenges` et `friend` sur une attaque en route, `essences` sur un rapport : tous facultatifs, écrits seulement s'ils existent. Une partie
+plus ancienne ne change que de numéro ; ces champs y sont ignorés.
+
+**La 50 est réservée à `debut-sans-attente`**, qui sort avant. Rien ici ne dépend de la version 50. Fusion essayée à blanc avec sa tête `83811543`, deux
+endroits se contredisent :
+
+- `save-version.ts` : garder 51 ;
+- `loot.ts`, `isNewFoe` : garder les deux, `allBoostsOpen(state.tier) && !state.beatenRivals.includes(raidMark(state, raid))`.
+
+Le test qui relit l'exemple figé de la 50 à l'identique devra le comparer à `renumbered(SAVE_V50, 50)`, comme ici pour la 49.
+
+La migration `20261228000001` ajoute une fonction et ne touche aucune table. Elle passe avant le serveur, qui l'appelle à chaque combat entre humains.
+
+## Mesures
+
+Essences par saison. « Sans chercher » : le robot attaque comme avant. « En cherchant » : il va d'abord se venger, puis voir un ennemi nouveau, tant que
+le pillage paie.
+
+| Rythme                     | sans chercher | en cherchant | 100 essences, en cherchant |
+| -------------------------- | ------------- | ------------ | -------------------------- |
+| grand pilleur (6 attaques) | 114           | 179          | jour 17                    |
+| dix visites (2 attaques)   | 74            | 165          | jour 18                    |
+| quatre visites (1 attaque) | 49            | 125          | jour 22                    |
+| deux visites (2 attaques)  | 70            | 168          | jour 18                    |
+| dix visites, jamais        | 21            | 21           | jamais                     |
+| une visite, jamais         | 19            | 19           | jamais                     |
+
+Huit mondes ; quarante pour « en cherchant » du grand pilleur, de dix et de deux visites. Le détail est dans `docs/equilibrage/journal.md`.
+
+**L'objectif est tenu à moitié.** Le gros attaquant réunit bien 100 essences. Le joueur normal en a la moitié **seulement s'il ne cherche pas** : dès qu'il pense à se
+venger, il fait presque comme le gros attaquant (92 %). Chacun reçoit une ou deux attaques par jour, et une seule vengeance par jour suffit : 75 essences
+sur la saison.
+
+**Former un Légendaire n'arrive presque jamais par les combats : les coffres sont passés avant.** Tous les robots ont leur premier Légendaire
+au jour 11 au plus tard, le plus souvent dès les premiers jours (le garanti du 50ᵉ coffre). Les essences paient donc des étoiles, où l'ambre manque avant elles : 0,4 étoile de plus.
+
+**Ce qui tient.** Le grand pilleur bat le joueur à dix visites dans toutes les rencontres et reste plus puissant dans les 40 mondes ; de même contre
+qui n'attaque jamais (8 mondes). Un héros pèse 19 % de l'armée au plus. `pnpm test:mondes` : 36 contrôles sur 36.
+
+**Un contrôle casse, et attend le propriétaire.** Dans la partie témoin (monde 27, dix visites), une saison permet de payer 39 étoiles de héros ; `human.test.ts`
+en permet 38, une limite acceptée le même jour (ADR 0250) et déjà touchée sans les essences. 82 essences suffisent à la passer, comme 146 ou 164 : baisser une valeur ne la rend pas.
+Dans les huit autres parties, 37 à 44 étoiles avant, 39 à 46 après. **La borne n'est pas changée ici : le test reste rouge** jusqu'à sa réponse (39 proposé).
+
+**Une seule autre valeur proposée, pas codée : 3 essences pour une vengeance au lieu de 4.** Elle donnerait 160, 146, 108 et 150. Elle retire là où il y a trop,
+mais la vengeance ne ferait alors qu'égaler le Léviathan, ce que le schéma refuse aujourd'hui. Elle n'atteint pas « la moitié » non plus, et aucune valeur seule ne le peut : les
+plafonds par jour se remplissent avec deux attaques. Conseil de Claude : garder 4, puisque la puissance ne bouge pas.
+
+## Ce qui reste ouvert
+
+- **L'écran** : choisir le héros, voir ses gains du jour, « se venger », le rapport. Sans lui, les essences attendent.
+- **L'essai de la base** ne tourne qu'en CI : la fonction `attaque_entre_amis` n'a pas été jouée sur ce poste.

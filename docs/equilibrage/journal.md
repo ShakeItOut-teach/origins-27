@@ -6660,3 +6660,59 @@ reste plus puissant que le joueur à dix visites dans les 88 mondes.
 **Contre-épreuve :** avec les anciens nombres, `pnpm test:mondes` échoue cinq fois et `human.test.ts` trois ; avec 165, 129 et 129, une fois (récolteur au jour 24).
 
 **Pas mesuré :** le joueur né en cours de saison, un océan plein d'humains.
+
+## 2026-12-28 — Des essences de héros gagnées au combat (ADR 0256)
+
+**Intention :** un gros attaquant réunit 100 essences dans la saison, un joueur normal environ la moitié ; la puissance et la fin de saison ne bougent pas ; le grand pilleur bat un moins gros
+pilleur au moins 8 fois sur 10 et reste devant qui n'attaque jamais.
+
+**Changement** (`FIGHT_ESSENCES`, nouveau) : vengeance 4 (1 par jour, 24 heures), Léviathan 3 (1), ennemi nouveau 2 (2), attaque repoussée 1 (2). Ouvert au palier 8. Valeurs du propriétaire.
+
+**Les robots :** ils suivent d'abord un héros placé dont la prochaine étoile manque d'essences, sinon le Légendaire le plus avancé. Pour attaquer, ils vont d'abord là où des
+essences les attendent, jamais à perte.
+
+**Mesure, huit mondes** (graines 1 à 8 de `test:mondes`), moyenne et écart entre mondes :
+
+| Rythme, visites / attaques | sans chercher | en cherchant   | vengeance | Léviathan | ennemi nouveau | repoussée |
+| -------------------------- | ------------- | -------------- | --------- | --------- | -------------- | --------- |
+| grand pilleur, 10 / 6      | 114 [97, 128] | 182 [161, 198] | 31 → 77   | 4 → 3     | 60 → 82        | 19 → 20   |
+| 10 / 2                     | 74 [51, 100]  | 168 [148, 177] | 12 → 76   | 4 → 4     | 41 → 69        | 18 → 19   |
+| 4 / 1                      | 49 [37, 65]   | 125 [114, 132] | 6 → 71    | 3 → 3     | 22 → 34        | 19 → 18   |
+| 2 / 2                      | 70 [58, 88]   | 169 [151, 186] | 12 → 74   | 3 → 3     | 39 → 75        | 16 → 17   |
+| 10 / 0                     | 21 [18, 26]   | 21             | 0         | 3         | 0              | 17        |
+| 1 / 0                      | 19 [12, 23]   | 19             | 0         | 3         | 0              | 16        |
+
+**Avant et après, en cherchant.** Quarante mondes pour les trois premières lignes, huit pour les autres :
+
+| Rythme        | puissance finale  | étoiles     | tout au rang 20 | sortie des eaux | 100 essences     | part du héros, au plus |
+| ------------- | ----------------- | ----------- | --------------- | --------------- | ---------------- | ---------------------- |
+| grand pilleur | 262 175 → 257 676 | 8,4 → 8,7   | 23,0 → 23,6     | 24,0 → 24,7     | 40 / 40, jour 17 | 19,1 % → 19,0 %        |
+| 10 / 2        | 229 459 → 225 502 | 8,2 → 8,6   | 22,8 → 23,4     | 23,8 → 24,4     | 40 / 40, jour 18 | 17,4 % → 17,3 %        |
+| 2 / 2         | 56 050 → 58 742   | 7,5 → 7,8   | 22,2 → 22,0     | 23,6 → 23,3     | 40 / 40, jour 18 | 18,1 % → 17,7 %        |
+| 4 / 1         | 187 010 → 183 272 | 8,5 → 8,6   | 22,5 → 22,6     | 23,6 → 23,8     | 8 / 8, jour 22   | 17,1 % → 17,3 %        |
+| 10 / 0        | 193 528, pareil   | 8,4, pareil | 25,9            | 26,9            | jamais           | 16,9 %                 |
+| 1 / 0         | 20 694, pareil    | 8,0 → 8,1   | jamais          | jamais          | jamais           | 13,8 %                 |
+
+Sans chercher, puissance et dates sont celles d'avant, au chiffre près : les essences seules ne changent rien. Les 1,7 % perdus et le demi-jour de plus viennent des cibles moins riches que le robot
+choisit pour ses essences. À deux visites, la puissance varie trop d'un monde à l'autre pour conclure.
+
+**Le premier Légendaire** vient des coffres dans toutes les saisons, au jour 1,5 en moyenne à dix visites, 2,4 à quatre, 3,7 à deux et 7 à une. Une seule saison sur 144 en a formé un par les combats, au
+jour 25. Les robots finissent avec des centaines d'essences de Légendaire en trop : c'est l'ambre qui leur manque, ou bien leur Mythique qui tient la place.
+
+**Le cas le plus fort essayé :** un robot qui étoile aussi ses Légendaires non placés, huit mondes. Grand pilleur 11,5 → 12,0 étoiles, dix visites 11,0 → 11,3 ; mêmes conclusions, part du héros 18,3 % au plus.
+
+**Règle du propriétaire** (« Oui tant que le gros joueur pilleur reste globalement plus puissant ça me va. ») : grand pilleur contre dix visites, 1 600 rencontres gagnées sur 1 600 et devant dans les 40 mondes ; contre
+qui n'attaque jamais, 320 sur 320 et devant dans les 8. Pareil avant.
+
+**Contrôle cassé, borne laissée telle quelle :** `human.test.ts` permet 38 étoiles payables dans le monde 27. Étoiles payables à dix visites, monde 27 puis les huit mondes :
+
+| Essai                             | monde 27 | huit mondes             |
+| --------------------------------- | -------- | ----------------------- |
+| avant                             | 38       | 44 37 42 41 37 40 37 39 |
+| sans chercher (82 essences)       | 39       | 44 38 43 42 38 41 37 40 |
+| en cherchant (164)                | 39       | 44 39 46 44 39 42 39 40 |
+| en cherchant, vengeance à 3 (146) | 39       | 44 38 46 43 39 42 39 40 |
+
+**Autre valeur, calculée et pas codée :** vengeance à 3. Essences en cherchant : 160, 146, 108 et 150 (grand pilleur, dix, quatre et deux visites).
+
+**Pas mesuré :** un océan plein d'humains, le joueur né en cours de saison.
