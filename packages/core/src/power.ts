@@ -183,7 +183,6 @@ export interface Ranking {
   readonly mine: RankRow;
 }
 
-let othersKey = "";
 interface Other {
   readonly slot: number;
   readonly name: OrganismName;
@@ -194,35 +193,39 @@ interface Other {
   readonly portrait: Portrait;
 }
 
-let others: readonly Other[] = [];
+const kept = new Map<RankingId, { readonly key: string; readonly others: readonly Other[] }>();
+
+function othersIn(state: PlayerState, category: RankingId): readonly Other[] {
+  const day = seasonDay(state, state.now);
+  const key = [state.worldSeed, state.slot, day, crowdStamp(state)].join("/");
+  const known = kept.get(category);
+  if (known?.key === key) return known.others;
+  const humans = humansBySlot(state);
+  const found: Other[] = [];
+  for (let slot = 0; slot < WORLD_PLACES; slot++) {
+    if (slot === state.slot) continue;
+    const human = humans.get(slot);
+    if (human !== undefined) {
+      const { name, hue, banner, portrait } = human;
+      const score = human.scores[category];
+      found.push({ slot, name, hue, score, human: true, banner, portrait });
+      continue;
+    }
+    if (isGuestPlace(slot)) continue;
+    const { name, hue } = organismProfile(state.worldSeed, slot);
+    const score = organismScore(state.worldSeed, slot, day, category);
+    const banner = bannerOf(state.worldSeed, slot);
+    const portrait = PLAIN_PORTRAIT;
+    found.push({ slot, name, hue, score, human: false, banner, portrait });
+  }
+  found.sort((one, other) => other.score - one.score || one.slot - other.slot);
+  kept.set(category, { key, others: found });
+  return found;
+}
 
 /** Le classement de l'océan dans une catégorie, à l'instant de l'état du joueur. */
 export function ranking(state: PlayerState, category: RankingId): Ranking {
-  const day = seasonDay(state, state.now);
-  const key = [state.worldSeed, state.slot, day, category, crowdStamp(state)].join("/");
-  if (key !== othersKey) {
-    const humans = humansBySlot(state);
-    const found: Other[] = [];
-    for (let slot = 0; slot < WORLD_PLACES; slot++) {
-      if (slot === state.slot) continue;
-      const human = humans.get(slot);
-      if (human !== undefined) {
-        const { name, hue, banner, portrait } = human;
-        const score = human.scores[category];
-        found.push({ slot, name, hue, score, human: true, banner, portrait });
-        continue;
-      }
-      if (isGuestPlace(slot)) continue;
-      const { name, hue } = organismProfile(state.worldSeed, slot);
-      const score = organismScore(state.worldSeed, slot, day, category);
-      const banner = bannerOf(state.worldSeed, slot);
-      const portrait = PLAIN_PORTRAIT;
-      found.push({ slot, name, hue, score, human: false, banner, portrait });
-    }
-    found.sort((one, other) => other.score - one.score || one.slot - other.slot);
-    others = found;
-    othersKey = key;
-  }
+  const others = othersIn(state, category);
   const score = playerScore(state, category);
   // À score égal, le joueur passe devant : il ne perd jamais une place sur une égalité.
   const ahead = others.filter((entry) => entry.score > score).length;
