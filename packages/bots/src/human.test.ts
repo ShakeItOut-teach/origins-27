@@ -110,6 +110,7 @@ describe("une saison au rythme humain (dix connexions par jour)", () => {
   let heroStars = { amberEarned: 0, possible: 0, full: 0 };
   /** Les coffres de héros gagnés sur la saison, d'arrivée compris. */
   let heroChestsEarned = 0;
+  let leagueHeroChests = 0;
   /** Le niveau du Noyau à la fin de chaque jour (le jour 0 : 1, à la naissance). */
   const nucleusByDay: number[] = [1];
   const report = simulateHuman({
@@ -118,8 +119,10 @@ describe("une saison au rythme humain (dix connexions par jour)", () => {
     worldSeed: 27,
     slot: 4,
     observe: {
-      order(order) {
+      order(order, result) {
         if (!OrderSchema.safeParse(order).success) refusedBySchema.push(JSON.stringify(order));
+        for (const event of result.ok ? result.events : [])
+          if (event.type === "rewardOpened") leagueHeroChests += event.loot.heroChests ?? 0;
       },
       dayEnd(state) {
         finalLevels = EVOLUTION_IDS.map((id) => state.evolutions[id]);
@@ -259,9 +262,9 @@ describe("une saison au rythme humain (dix connexions par jour)", () => {
     // tous les 50 coffres ordinaires.
     const nucleus = nucleusHeroChests(BALANCE.higherRanks.maxLevel);
     expect(heroChestsEarned).toBeGreaterThan(HEROES.arrivalChests + nucleus);
-    // Moins que celui qui fait toutes ses tâches chaque jour de sa saison, et au moins cinq garantis.
     const farmer = HEROES.arrivalChests + HUMAN_TEN_A_DAY.days * ALL_TASKS_PER_DAY + nucleus;
-    expect(heroChestsEarned).toBeLessThan(farmer);
+    expect(leagueHeroChests).toBeGreaterThan(0);
+    expect(heroChestsEarned - leagueHeroChests).toBeLessThan(farmer);
     expect(heroChestsEarned).toBeGreaterThan(
       HEROES.arrivalChests + 5 * HEROES.legendaryGuaranteed.every,
     );
