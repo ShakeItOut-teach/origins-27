@@ -63,6 +63,7 @@ function page(start: PlayerState, shown: boolean[] = [], root: unknown = null) {
     },
     onView: () => undefined,
     onScene: (open: boolean) => shown.push(open),
+    isHeld: false,
   };
   const view = mountLive(HeroesView, props, (tree) => {
     const [top] = walk(tree) as ReactElement<{ ref?: { current: unknown } }>[];

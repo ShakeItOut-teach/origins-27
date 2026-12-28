@@ -164,7 +164,10 @@ describe("les zones vocales de l'ADR 0164 naissent vides", () => {
     ): string => {
       const session = { ...openSession({ done: new Set(), skipped: new Set() }, 0), know };
       const view = { session, band: null, ring: null, skipAll: null, reward };
-      const doing = { skip: nothing, gotIt: nothing, start: nothing, helpOpened: nothing };
+      const doing = {
+        ...{ skip: nothing, gotIt: nothing, start: nothing, helpOpened: nothing },
+        refuseAll: nothing,
+      };
       const t = (key: TextKey): string => translate("fr", key);
       return draw(createElement(TutorialLayer, { t, lang: "fr", view: { ...view, ...doing } }));
     };

@@ -3,28 +3,38 @@ import { MOVING_MAX } from "./livingTroops";
 import { MAX_SWIMS, SWIM_PARTS, addSwim, endSwim, guideSpot, tutoMoving } from "./tutorialGuide";
 import type { Swim } from "./tutorialGuide";
 
-const swim = (id: number, element: string): Swim<string> => ({ id, element, ink: "", x: 0, y: 0 });
+const swim = (id: number, element: string): Swim<string> => ({
+  id,
+  element,
+  turn: "",
+  transform: "none",
+  x: 0,
+  y: 0,
+});
 
 describe("le guide du tuto qui file (ADR 0137)", () => {
-  it("part de sa place exacte : le coin intérieur de l'élément plus la place que lui donne sa feuille", () => {
+  it("part de sa place exacte, aller et venir compris", () => {
     const spot = guideSpot(
       { left: 80, top: 259 },
-      { left: "18.9773px", top: "12.95px" },
+      { left: "18.9773px", top: "12.95px", transform: "matrix(1, 0, 0, 1, 5, 7)" },
       { x: 1, y: 1 },
     );
     expect(spot.x).toBeCloseTo(98.9773);
     expect(spot.y).toBeCloseTo(271.95);
+    expect(spot.transform).toBe("matrix(1, 0, 0, 1, 5, 7)");
   });
 
   it("une place illisible : il part du point touché", () => {
-    expect(guideSpot({ left: 80, top: 259 }, { left: "auto", top: "" }, { x: 5, y: 6 })).toEqual({
+    const place = { left: "auto", top: "", transform: "matrix(1, 0, 0, 1, 5, 7)" };
+    expect(guideSpot({ left: 80, top: 259 }, place, { x: 5, y: 6 })).toEqual({
       x: 5,
       y: 6,
+      transform: "none",
     });
   });
 
   it("le tuto, cadre compris, ne fait pas bouger plus que le budget du téléphone (G-54)", () => {
-    expect(tutoMoving(MAX_SWIMS)).toBe(1 + MAX_SWIMS * SWIM_PARTS);
+    expect(tutoMoving(MAX_SWIMS)).toBe(2 + MAX_SWIMS * SWIM_PARTS);
     expect(tutoMoving(MAX_SWIMS)).toBeLessThanOrEqual(MOVING_MAX);
   });
 

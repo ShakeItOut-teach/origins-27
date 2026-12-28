@@ -11,6 +11,7 @@ import { readJson, writeJson } from "./shelf";
 import type { Shelf } from "./shelf";
 import { TABS_MET_KEY, TABS_MET_V1_KEY, TABS_TOLD_KEY } from "./tabsMet";
 import { tutorialGoal } from "./tutorialGoals";
+import { WELCOME_KEY } from "./welcome";
 
 /**
  * L'arrivée se montre à une partie neuve : aucun pigment pris, aucune récolte. Un joueur né avant
@@ -90,6 +91,7 @@ export function forgetArrival(storage: Pick<Storage, "removeItem">): void {
     storage.removeItem(TABS_MET_V1_KEY);
     storage.removeItem(LAST_BIRTH_KEY);
     storage.removeItem(TABS_TOLD_KEY);
+    storage.removeItem(WELCOME_KEY);
   } catch {
     // Un stockage bloqué : rien à oublier.
   }

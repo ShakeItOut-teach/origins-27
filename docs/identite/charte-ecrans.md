@@ -39,6 +39,10 @@ Au palier des étoiles (ADR 0207) : sur `--bar`, bordée du filet, elle pend sou
 
 Pour choisir qui mène ou qui garde (ADR 0208), dans l'envoi et sous chaque place du Symbiosome : des médaillons de 40 px côte à côte, 56 px au moins pour le doigt, le plus fort d'abord, sa force dessous en Plex Mono. Celui qui tient la place : un anneau à l'accent, sa force à l'accent. Parti : éteint, le temps avant son retour. Une marque de 14 px dans un rond de 20 px au coin dit où il est. Elle glisse au doigt, un médaillon coupé au bord dit la suite, passe à la ligne à la souris.
 
+### Coffre d'une quête finie
+
+Au moment calme, la page des coffres s'ouvre d'elle-même, le bouton « Prendre » de la quête à l'écran, avec son point or et le focus ; rien d'autre ne bouge, le joueur touche (ADR 0239). Au troisième coffre pris ainsi, une fenêtre au centre l'explique, une fois : deux lignes, « Continuer » en principal, « Ne plus m'y mener » en discret. Dans les Réglages, une ligne se coupe et se rallume d'un toucher, son état écrit à droite : « Activé » en `--text`, « Coupé » en `--ink-soft`.
+
 ## Les bâtiments
 
 ### Bouton de niveau
@@ -167,6 +171,12 @@ jamais la proie qu'il faut toucher pendant le combat.
   tableau, 132 en tête de fiche.
 - Arrivée (ADR 0231) : le bouton « lecture » du film, un rond de 96 px et son triangle de 48 ; 80 et 40
   dans une fenêtre de moins de 540 px de large et de 540 px de haut au plus.
+- Guide des tutos (ADR 0235) : 52 px, la couleur de la signature sur un détour de nuit ; 112 px dans la
+  fenêtre d'accueil. Il touche ce qu'il montre sans cacher ni son nom, ni son prix, ni son point : debout
+  sur le bord droit d'un bouton, à mi-hauteur, à droite d'un médaillon ou d'un repère du haut, au coin opposé au point d'un lieu de la
+  carte, au-dessus de la barre des onglets. Il ne sort ni de l'écran ni de la page, et ne fait bouger aucun libellé.
+- Fenêtre d'accueil du guide (ADR 0235) : la petite cellule, deux phrases de deux lignes au plus chacune
+  de 320 à 1280 px de large, « Non merci » discret et « Je te suis » blanc.
 - Envoi (ADR 0174) : 88 px en tête, 40 en tête d'une fiche étroite. Rangée des héros (ADR 0208) :
   40 px, sa marque de 14 dans un rond de 20.
 - Photo de profil (ADR 0191, 0193, 0216) : 140 px en aperçu et dans la fiche d'un joueur (104 sous 600 px de haut, ADR 0226), 60 dans une case

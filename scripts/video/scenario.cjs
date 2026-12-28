@@ -28,6 +28,7 @@ const PLANS = [
       tap(200, '[data-testid="arrival-descend"]'),
       tap(350, '[data-testid="arrival-skip"]'),
       tap(500, '[data-testid="opening-start"]'),
+      tap(1500, '[data-testid="guide-welcome-follow"]'),
       ...Array.from({ length: 26 }, (_, index) => tap(2200 + index * 150, ".lens-canvas")),
     ],
     still: "jour-1",

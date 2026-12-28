@@ -25,7 +25,7 @@ général.
 - **G-14** — Gardien ; Machine pour le texte de la première exception (`packages/client/src/ui/Arrival.test.ts`).
 - **G-15** — Gardien.
 - **G-16** — Gardien.
-- **G-17** — Machine, à construire (test du composant de dialogue, règle F-12) ; Gardien.
+- **G-17** — Machine, à construire (test du composant de dialogue, règle F-12) ; pour l'accueil du guide, `packages/client/src/ui/GuideWelcomeSheet.test.ts` ; Gardien.
 - **G-18** — Gardien.
 - **G-19** — Gardien.
 - **G-20** — Gardien.
@@ -39,7 +39,7 @@ général.
 - **G-28** — Machine (`game/tripPaint.test.ts` : la cellule fille qui tourne) ; Gardien.
 - **G-29** — Machine (`theme/typography.test.ts` : l'eau de la goutte, en marches nettes) ; Gardien.
 - **G-30** — Machine, à construire (aucun `filter: blur`, `drop-shadow` ou `text-shadow` hors des jetons) ; Gardien.
-- **G-31** — Machine (`packages/data/src/charte.test.ts` : les pronoms « tu », « toi », « ton », « ta », « tes », « te », « t’ ») ; Gardien (le reste de la phrase).
+- **G-31** — Machine (`packages/data/src/charte.test.ts` : les pronoms « tu », « toi », « ton », « ta », « tes », « te », « t’ », sauf `welcome.follow` et le nom de sa mesure, `gesture.welcomeFollow`) ; Gardien (le reste de la phrase).
 - **G-32** — Machine (`packages/data/src/charte.test.ts` : le point d'exclamation, et une liste de mots des coulisses qui grandit avec chaque phrase retirée) ; Gardien (le reste).
 - **G-33** — Machine (`packages/data/src/charte.test.ts`).
 - **G-34** — Machine (ADR 0118) pour le nom des lignées : chaque mot qui commence comme le nom d'une lignée est ce nom, dans les textes du jeu (`charte.test.ts` de `data`) et sur la page de présentation (`theme/presentation.test.ts` du client) ; pour les mots interdits dans les textes des quêtes, des tutos, de la carte, des classements et des nouveautés, en français et en anglais (`charte.test.ts` de `data`) ; à construire : les mots interdits dans les autres textes (liste dans `@o27/data`).
@@ -59,7 +59,7 @@ général.
 - **G-48** — Machine, à construire ; Gardien.
 - **G-49** — Gardien.
 - **G-50** — Machine, à construire.
-- **G-51** — Gardien.
+- **G-51** — Gardien ; Machine pour le guide des tutos (`packages/client/src/ui/TutorialGuide.test.ts` : sa place sur un bouton, « Espionner », « Améliorer » et un organite du bord droit sous 360 px, un lieu de la carte, un repère du haut et sa bulle ; aucune marge changée ; le mouvement que « réduire les animations » coupe).
 - **G-52** — Machine, à construire (aucun `scale` au-delà de 1 dans une animation) ; Gardien.
 - **G-53** — Machine (`theme/charte.test.ts` : un seul endroit lit le réglage ; `game/motion.test.ts` : la planche figée n'est ni redessinée ni repeinte tant que le contenu de ce qu'elle montre et sa taille ne changent pas, même avec une scène neuve ; le réglage lu, et son changement annoncé ; le bloc universel de `theme/app.css` coupe animations et transitions).
 - **G-54** — Machine, à construire (propriétés animées) ; Gardien.

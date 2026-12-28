@@ -55,6 +55,7 @@ import type { BattleReport } from "./game/reportText";
 import { CellStage } from "./ui/CellStage";
 import { CellSlots } from "./ui/CellSlots";
 import { Arrival, HelpSheet, LexiconSheet, MapView } from "./ui/OnDemandViews";
+import { QuestTrip } from "./ui/QuestTrip";
 import { QueuedWindows } from "./ui/QueuedWindows";
 import { useArrival } from "./game/useArrival";
 import { CellLive } from "./ui/CellLive";
@@ -221,6 +222,9 @@ export function App({
     noteMove(move);
     setPlace(move.place);
   }
+  const toSlide = (): void => {
+    go("cell", "slide");
+  };
   const tabs = tabsOf(tabsContext);
   // L'arrivée, puis les onglets un à un, chaque pas mesuré ; les coffres d'abord (ADR 0147).
   const arrival = useArrival({ state, store, open: tabs, here, hue: creature.hue, go, clock });
@@ -253,12 +257,12 @@ export function App({
     store,
     here,
     tabs: tabsContext,
-    free: !news.pending && !arrival.covered && !sheetOpen,
+    free: !news.pending && !arrival.busy && !sheetOpen,
     announcing,
   });
   // Une carte ou le bilan attend la fin du tuto en cours, et que l'écran soit libre.
   const { running, know } = tutorial.session;
-  useReturnGate(news, arrival.covered || running !== null || know !== null, state.now);
+  useReturnGate(news, arrival.busy || running !== null || know !== null, state.now);
   // Au bout du chemin ordinaire, « Aller plus loin » s'ouvre de lui-même, une fois, quand plus
   // rien d'autre n'est ouvert (G-18).
   useAdvancedOnce(setAdvancedOpen, {
@@ -394,6 +398,10 @@ export function App({
           chestOpen={chest.covers}
         />
         <TutorialLayer t={t} lang={lang} view={tutorial} />
+        <QuestTrip
+          {...{ store, state, lang, here, news, arrival, tutorial, announcing }}
+          onGo={go}
+        />
         <Counters
           {...{ state, lang, t }}
           ids={counters}
@@ -442,15 +450,12 @@ export function App({
             showPredators={show("predators")}
             onOrder={(order) => store.send(order).ok}
             onOpenStore={openStore}
-            onHome={() => {
-              go("cell", "slide");
-            }}
+            onHome={toSlide}
           />
         )}
 
         <TabPages
-          state={state}
-          lang={lang}
+          {...{ state, lang, news, announcing }}
           place={here}
           isNew={isNewReport}
           waiting={rubricWaiting}
@@ -504,14 +509,7 @@ export function App({
           <section
             className={`lens lens-cell${arrival.newborn ? " is-newborn" : ""}${onSlide(here) ? "" : " is-aside"}${hit ? " is-hit" : ""}`}
           >
-            {!onSlide(here) && (
-              <LensBack
-                label={t("tabs.backToCell")}
-                onBack={() => {
-                  go("cell", "slide");
-                }}
-              />
-            )}
+            {!onSlide(here) && <LensBack label={t("tabs.backToCell")} onBack={toSlide} />}
             <CellLive {...{ state, creature, lang }} label={t("label.cell")} onTap={tap} />
             {!touched && state.counters.harvests === 0 && <p className="hint">{t("hint.tap")}</p>}
             <CellSlots state={state} lang={lang} onPick={arrived.touch} />
@@ -628,7 +626,7 @@ export function App({
 
         <ReturnWindows {...{ news, state, lang }} onBattle={setBattle} />
 
-        <QueuedWindows {...{ news, announcing, state, store, lang }} onGo={go} />
+        <QueuedWindows {...{ news, announcing, state, store, lang, arrival, tutorial }} onGo={go} />
         <ApexAnnounce {...{ store, state, lang }} />
       </main>
     </Ways>

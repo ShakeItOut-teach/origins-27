@@ -134,6 +134,7 @@ describe("les rubriques d'évolution, leurs aides repliées", () => {
     const rule = /\.tree-detail\s*\{([^}]*)\}/.exec(treeDetailCss)?.[1] ?? "";
     expect(rule).toContain("position: sticky");
     expect(rule).toContain("bottom:");
+    expect(rule).toContain("overflow: hidden auto;");
   });
 
   it("troupes, avant les exercices : les niveaux des cellules filles seuls (ADR 0200, F-03)", () => {

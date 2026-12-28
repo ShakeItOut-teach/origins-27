@@ -118,7 +118,7 @@ export function AllianceTechs(props: Shared & { readonly onOrder: (order: Order)
     ]);
   };
   return (
-    <div className="alliance-techs">
+    <div className="alliance-techs" data-draft={asked > 1 ? "" : undefined}>
       <DonationDay {...{ state, lang }} given={shown} />
       <TechList
         {...{ state, lang, picked }}
