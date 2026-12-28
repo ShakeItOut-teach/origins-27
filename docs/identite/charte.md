@@ -274,8 +274,8 @@ code neuf. Seule la question 5 reste ouverte : un son pour un ordre refusé (G-2
 - **G-07 — Toujours les mêmes états, dits de la même façon**, jamais par la couleur seule.
   - **Actif ou choisi** : le fond se lève (`--raised`) et l'icône passe à l'accent. Sur la planche, le
     filet passe à l'os. Sur la lame, un seul anneau à l'accent (ADR 0151) et, pendant qu'on le glisse, un
-    rond pointillé à l'accent là où il se posera, si ce n'est pas sous le doigt (choix de Claude, à
-    confirmer, ADR 0182). Au Centrosome, la silhouette garde ses couleurs : le nom du rôle passe à
+    rond pointillé à l'accent là où il se posera, si ce n'est pas sous le doigt (propriétaire,
+    ADR 0182 et 0254). Au Centrosome, la silhouette garde ses couleurs : le nom du rôle passe à
     l'accent, l'étiquette du niveau s'en cercle (ADR 0196). Au Profil, ce qui est porté a le fond levé et
     un anneau à l'accent, le cadenas touché le fond levé seul (ADR 0191). Dans la rangée des héros, un
     anneau et la force à l'accent, sans fond levé (ADR 0208).
@@ -346,7 +346,7 @@ code neuf. Seule la question 5 reste ouverte : un son pour un ordre refusé (G-2
 - **G-13 — Jamais un bouton éteint muet.** Il dit, juste dessous, ce qui manque et où le trouver (F-03).
   Les exceptions : au Centrosome, où rien ne bouge (propriétaire, ADR 0163), et au Spliceosome
   (ADR 0197), juste au-dessus du bouton, à la place du curseur (lecture de Claude) ; de même dans le
-  panneau des dons de l'alliance (choix de Claude, à confirmer, ADR 0203) ; le bouton de niveau le dit sur
+  panneau des dons de l'alliance (propriétaire, ADR 0203 et 0254) ; le bouton de niveau le dit sur
   lui-même, l'explication longue juste dessous (ADR 0195) ; à l'envoi d'un groupe, juste au-dessus. À côté
   d'un autre bouton, la raison reste dans la colonne du sien, sauf la ligne des sondes et le verdict du
   groupe choisi (« Aucune cellule »), sur toute la largeur (choix de Claude, à confirmer, ADR 0220) ; de même
@@ -394,8 +394,8 @@ code neuf. Seule la question 5 reste ouverte : un son pour un ordre refusé (G-2
   « Changer les couleurs des organites », « Changer le fond de la lame », « Remettre en place »). Une ligne
   l'explique tant qu'il n'a pas servi, et le clavier y mène aussi (les flèches, la touche Menu). Un organite
   reste où on le lâche, n'importe où sur la plaque (ADR 0182) ; soulevé puis lâché sur place, il reste
-  pris, et un toucher sur la plaque l'y pose, sans glisser (choix de Claude, à confirmer, ADR 0178
-  et 0182). Sur la carte, aucun appui long : chaque action a son bouton (ADR 0169). — _Gardien._
+  pris, et un toucher sur la plaque l'y pose, sans glisser (propriétaire, ADR 0178,
+  0182 et 0254). Sur la carte, aucun appui long : chaque action a son bouton (ADR 0169). — _Gardien._
 - **G-20 — Toujours le coût avant l'action** : le signe de la ressource et son chiffre sont sur le
   bouton ou juste au-dessus, en corail s'il manque. — _Gardien._
 
