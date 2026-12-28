@@ -16,10 +16,10 @@ export type Who = keyof typeof ACCOUNTS;
 
 interface Row {
   readonly preuve: string;
-  readonly code: string;
+  readonly code: string | null;
   readonly cle: string;
   readonly sel: string;
-  readonly pour: string;
+  readonly pour: string | null;
   de: string | null;
   recu: string | null;
   secret: string;
@@ -83,7 +83,7 @@ function passagesTable(played: ReadonlySet<string>, taken: Set<string>) {
     if (row.etat !== "parti" && row.expire <= Number(a.p_maintenant)) drop(row);
     if (row.etat === "annule") return { etat: "perime" };
     if (row.etat === "ouvert") return { etat: "ouvert", expire: row.expire };
-    const mine = played.has(row.pour);
+    const mine = row.pour !== null && played.has(row.pour);
     if (row.etat === "pret" && mine && a.p_choisi !== true)
       return { etat: "choix", de: row.de, debut_de: START, debut_pour: START + 5 };
     row.etat = "parti";
@@ -92,8 +92,12 @@ function passagesTable(played: ReadonlySet<string>, taken: Set<string>) {
   const back = (a: Args): unknown => {
     const row = rows.find((one) => one.recu === a.p_recu);
     if (row === undefined) {
+      const [recu, now] = [String(a.p_recu), Number(a.p_maintenant)];
       if (a.p_annuler === true)
-        rows.filter((one) => one.code === a.p_code && one.etat === "ouvert").forEach(drop);
+        rows.push({
+          ...{ preuve: recu, code: null, cle: "", sel: "", pour: null, de: null, recu },
+          ...{ secret: "", etat: "annule", cree: now, expire: now },
+        });
       return "inconnu";
     }
     if (row.etat === "parti") return "parti";

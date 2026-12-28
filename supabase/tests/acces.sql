@@ -5885,7 +5885,7 @@ begin
     or public.donner_passage('47291836', cle, joue, r1, 'AUTRE', t + 7, quart) <> 'perime' then
     raise exception 'ECHEC : donner sa partie n''est pas rejouable, ou l''est par un autre';
   end if;
-  if public.reprendre_passage(r1, '47291836', false, t + 8) <> 'attente' then
+  if public.reprendre_passage(r1, false, t + 8) <> 'attente' then
     raise exception 'ECHEC : le navigateur ne sait pas que sa partie attend';
   end if;
   if public.attendre_passage(a, joue, false, t + 9) <> '{"etat":"inconnu"}'::jsonb then
@@ -5898,7 +5898,7 @@ begin
   if public.attendre_passage(a, appli, false, t + 40 * un_jour) <> rendu then
     raise exception 'ECHEC : une réponse perdue, redemandée plus tard, perd la partie';
   end if;
-  if public.reprendre_passage(r1, '47291836', true, t + 10) <> 'parti' then
+  if public.reprendre_passage(r1, true, t + 10) <> 'parti' then
     raise exception 'ECHEC : une partie partie est aussi reprise par le navigateur';
   end if;
 
@@ -5921,7 +5921,7 @@ begin
     or jsonb_typeof(rendu -> 'debut_de') <> 'number' then
     raise exception 'ECHEC : l''application qui a joué ne choisit pas : %', rendu;
   end if;
-  if public.reprendre_passage(r2, '22222222', false, t + 3) <> 'attente' then
+  if public.reprendre_passage(r2, false, t + 3) <> 'attente' then
     raise exception 'ECHEC : la partie est partie avant le choix';
   end if;
   if public.attendre_passage(b, joue, true, t + 4)
@@ -5958,16 +5958,22 @@ begin
 
   perform public.ouvrir_passage(mail, c, '33333333', cle, sel, t, quart);
   perform public.donner_passage('33333333', cle, navigateur, r3, 'SECRET-C', t + 1, quart);
-  if public.reprendre_passage(r3, '33333333', false, t + 1 + quart) <> 'garde'
+  if public.reprendre_passage(r3, false, t + 1 + quart) <> 'garde'
     or public.attendre_passage(c, mail, true, t + 2) <> '{"etat":"perime"}'::jsonb
     or (select secret from public.passages where preuve = c) <> '' then
     raise exception 'ECHEC : au bout du délai, la partie ne revient pas au navigateur seul';
   end if;
 
   perform public.ouvrir_passage(mail, d, '44444444', cle, sel, t, quart);
-  if public.reprendre_passage(r4, '44444444', true, t + 1) <> 'inconnu'
+  if public.reprendre_passage(r4, true, t + 1) <> 'inconnu'
     or public.donner_passage('44444444', cle, navigateur, r4, 'TARD', t + 2, quart) <> 'perime' then
     raise exception 'ECHEC : gardée ici, la partie part quand l''envoi arrive en retard';
+  end if;
+  if public.voir_passage('44444444', navigateur, t + 3) ->> 'etat' <> 'ouvert' then
+    raise exception 'ECHEC : un reçu inconnu annule le code d''une autre application';
+  end if;
+  if public.reprendre_passage(r4, true, t + 4) <> 'garde' then
+    raise exception 'ECHEC : garder sa partie deux fois ne rend pas la même chose';
   end if;
 
   delete from public.passages;
@@ -5983,7 +5989,7 @@ begin
   if (select p.de is not null or p.etat <> 'parti' from public.passages p where p.preuve = b) then
     raise exception 'ECHEC : un compte supprimé reste nommé, ou sa trace de départ se perd';
   end if;
-  if public.reprendre_passage(r2, '66666666', false, t + 4) <> 'parti' then
+  if public.reprendre_passage(r2, false, t + 4) <> 'parti' then
     raise exception 'ECHEC : la partie effacée, le navigateur croit l''avoir encore';
   end if;
 
@@ -6026,7 +6032,7 @@ begin
     'select public.donner_passage(null, null, null, null, null, 1, 1)',
     'select public.attendre_passage(null, null, true, 1)',
     'select public.finir_passage(null)',
-    'select public.reprendre_passage(null, null, true, 1)'
+    'select public.reprendre_passage(null, true, 1)'
   ] loop
     begin
       execute v_ordre;

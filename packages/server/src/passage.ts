@@ -53,7 +53,7 @@ const SHAPES = {
   open: { ouvrir: PRINT, cle: KEY, sel: SALT },
   wait: { attendre: SECRET, choisi: "boolean" },
   finish: { finir: SECRET },
-  back: { reprendre: SECRET, code: CODE, annuler: "boolean" },
+  back: { reprendre: SECRET, annuler: "boolean" },
 } as const satisfies Readonly<Record<string, Shape>>;
 
 const CODE_SHAPES = {
@@ -191,7 +191,6 @@ const BACK: Readonly<Record<string, string>> = {
 async function back({ deps, crypto, body, now }: Ask): Promise<GameResponse> {
   const reply = await mustCall(deps.db, "reprendre_passage", {
     p_recu: await printOf(crypto, textIn(body, "reprendre")),
-    p_code: textIn(body, "code"),
     p_annuler: body.annuler === true,
     p_maintenant: now,
   });

@@ -76,7 +76,7 @@ function away(deps: PassageDeps): GiveView {
 }
 
 async function whatOf(deps: PassageDeps, give: Give, cancel: boolean): Promise<Said> {
-  const body = { reprendre: give.receipt, code: give.code, annuler: cancel };
+  const body = { reprendre: give.receipt, annuler: cancel };
   const own = await withAccess(deps, "passage", body, give.session);
   return saidIn(own.status === 401 ? await askAsGuest(deps, give, body) : own);
 }

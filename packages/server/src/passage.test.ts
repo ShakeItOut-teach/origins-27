@@ -29,8 +29,8 @@ const give = async (t: Table, code: string, receipt = RECEIPT, who: Who = "NAVIG
 const wait = (t: Table, choisi = false, secret = APP, who: Who = "APPLI") =>
   t.post("passage", who, { attendre: secret, choisi });
 
-const back = (t: Table, code: string, annuler: boolean, receipt = RECEIPT) =>
-  t.post("passage", "NAVIGATEUR", { reprendre: receipt, code, annuler });
+const back = (t: Table, annuler: boolean, receipt = RECEIPT) =>
+  t.post("passage", "NAVIGATEUR", { reprendre: receipt, annuler });
 
 describe("le passage d'une partie vers l'application (ADR 0237)", () => {
   it("l'application montre un code, le navigateur le tape, la partie part", async () => {
@@ -42,10 +42,10 @@ describe("le passage d'une partie vers l'application (ADR 0237)", () => {
     const seen = await t.post("passage-code", "NAVIGATEUR", { voir: code });
     expect(seen.body).toEqual({ status: "open", minutes: 2 });
     expect((await give(t, code)).body).toEqual({ status: "ready", left: PASSAGE_MS });
-    expect((await back(t, code, false)).body).toEqual({ status: "waiting" });
+    expect((await back(t, false)).body).toEqual({ status: "waiting" });
     const moved = await wait(t);
     expect(moved.body).toMatchObject({ status: "moved", empty: true });
-    expect((await back(t, code, true)).body).toEqual({ status: "gone" });
+    expect((await back(t, true)).body).toEqual({ status: "gone" });
   });
 
   it("la base ne garde ni le jeton, ni les secrets, et aucun n'entre au journal", async () => {
@@ -53,7 +53,7 @@ describe("le passage d'une partie vers l'application (ADR 0237)", () => {
     const code = await open(t);
     await give(t, code);
     await wait(t);
-    await back(t, code, false);
+    await back(t, false);
     const kept = JSON.stringify([t.rows, t.db.calls.filter((call) => call.kind === "rpc"), t.logs]);
     for (const secret of ["rafraichir_1", APP, RECEIPT]) expect(kept).not.toContain(secret);
   });
@@ -76,7 +76,7 @@ describe("le passage d'une partie vers l'application (ADR 0237)", () => {
       const t = setup();
       const code = await open(t);
       await give(t, code);
-      const orders = { wait: () => wait(t), back: () => back(t, code, true) };
+      const orders = { wait: () => wait(t), back: () => back(t, true) };
       const second = first === "wait" ? "back" : "wait";
       const [one, other] = await Promise.all([orders[first](), orders[second]()]);
       const said = [one.body.status, other.body.status].join(" ");
@@ -95,7 +95,7 @@ describe("le passage d'une partie vers l'application (ADR 0237)", () => {
       coming: { name: shownName(createPlayer(3, START, START)), level: 1, since: START },
       here: { name: shownName(createPlayer(4, START, START)), level: 1, since: START + 5 },
     });
-    expect((await back(t, code, false)).body.status).toBe("waiting");
+    expect((await back(t, false)).body.status).toBe("waiting");
     expect((await wait(t, true)).body).toMatchObject({ status: "moved", empty: false });
     expect(t.db.calls.some((call) => call.name === "deleteUser")).toBe(false);
   });
@@ -119,15 +119,17 @@ describe("le passage d'une partie vers l'application (ADR 0237)", () => {
     const code = await open(t);
     await give(t, code);
     t.time.now += PASSAGE_MS;
-    expect((await back(t, code, false)).body).toEqual({ status: "kept" });
+    expect((await back(t, false)).body).toEqual({ status: "kept" });
     expect((await wait(t)).body).toEqual({ status: "expired" });
   });
 
   it("gardée avant que l'envoi n'arrive : l'envoi en retard ne la donne plus", async () => {
     const t = setup();
     const code = await open(t);
-    expect((await back(t, code, true)).body).toEqual({ status: "unknown" });
+    expect((await back(t, true)).body).toEqual({ status: "unknown" });
     expect((await give(t, code)).body).toEqual({ status: "expired" });
+    const seen = await t.post("passage-code", "NAVIGATEUR", { voir: code });
+    expect(seen.body.status).toBe("open");
   });
 
   it("le secret d'une autre application, ou un autre compte, n'obtient rien", async () => {
@@ -156,7 +158,7 @@ describe("ce que la porte refuse (B-02, B-08, B-15)", () => {
       ["passage", { ouvrir: APP, ...KEYS }],
       ["passage", { attendre: APP }],
       ["passage", { attendre: APP, choisi: "oui" }],
-      ["passage", { reprendre: RECEIPT, code: "123", annuler: true }],
+      ["passage", { reprendre: RECEIPT, code: "47291836", annuler: true }],
       ["passage-code", { voir: 47291836 }],
       ["passage-code", { donner: "47291836", jeton: "a b", recu: print }],
       ["passage-code", { attendre: APP, choisi: true }],

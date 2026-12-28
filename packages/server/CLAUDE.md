@@ -153,7 +153,7 @@ Le serveur fait foi. Il reçoit des ordres, appelle `core`, écrit en base.
   l'application installée. L'application demande un code (`{ouvrir, cle, sel}`), l'attend
   (`{attendre, choisi}`) puis accuse réception (`{finir}`) ; le navigateur regarde le code
   (`{voir}`), donne sa session (`{donner, jeton, recu}`) et demande ce qu'elle est devenue
-  (`{reprendre, code, annuler}`). La session est chiffrée pour l'application, la base ne garde ni
+  (`{reprendre, annuler}`). La session est chiffrée pour l'application, la base ne garde ni
   les secrets ni les jetons en clair, et chaque ordre se rejoue sans rien changer. Ici, rien n'est
   effacé : la partie écartée part ensuite par `/supprimer`, demandé par l'application.
 - `service.ts`, `war.ts`, `politics.ts`, `community.ts`, `chat.ts` : la logique, derrière des

@@ -75,7 +75,7 @@ const donner = (qui, recu) => `
 const prendre = (qui, pour) => `
   select public.attendre_passage('${PREUVE[qui]}', '${pour}', false, ${String(T + 2)}) ->> 'etat';`;
 const garder = `
-  select public.reprendre_passage('${RECU.un}', '${CODE.appli}', true, ${String(T + 2)});`;
+  select public.reprendre_passage('${RECU.un}', true, ${String(T + 2)});`;
 
 const ESSAIS = {
   "l'application prend la partie pendant que le navigateur la garde": {
@@ -98,10 +98,19 @@ const ESSAIS = {
     ordres: [prendre("appli", APPLI), donner("tablette", "deux")],
     voulu: "parti puis parti",
   },
+  "le navigateur garde la partie pendant que son envoi arrive : elle n'est qu'à lui": {
+    avant: "",
+    ordres: [donner("appli", "un"), garder],
+    voulu: "donne puis garde",
+  },
+  "l'envoi arrive pendant que le navigateur garde la partie : elle ne part plus": {
+    avant: "",
+    ordres: [garder, donner("appli", "un")],
+    voulu: "inconnu puis perime",
+  },
 };
 
-const VIDER = `delete from public.passages p
-  where p.preuve in ('${PREUVE.appli}', '${PREUVE.tablette}');`;
+const VIDER = "delete from public.passages;";
 
 async function lancer() {
   await sql(`insert into auth.users (id, is_anonymous) values

@@ -872,7 +872,7 @@ async function main() {
     { typed, sent },
   );
   const arrived = await post("passage", { attendre: proof, choisi: false });
-  const over = await post("passage", { reprendre: proof, code: offered.body.code, annuler: false });
+  const over = await post("passage", { reprendre: proof, annuler: false });
   const ended = await post("passage", { finir: proof });
   check(
     "passage : l'application la reçoit, le navigateur le sait",

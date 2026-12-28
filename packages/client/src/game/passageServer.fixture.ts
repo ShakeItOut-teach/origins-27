@@ -69,7 +69,7 @@ interface Time {
   now: number;
 }
 
-function asking(rows: Row[], time: Time) {
+function asking(rows: Row[], time: Time, kept: Set<string>) {
   let count = 0;
   const alive = (row: Row): boolean => row.until > time.now;
   const cardOf = ({ id, game }: Player) => ({ name: id, level: game ?? 1, since: START });
@@ -106,8 +106,7 @@ function asking(rows: Row[], time: Time) {
     const receipt = await hash(body.reprendre);
     const row = rows.find((one) => one.receipt === receipt);
     if (row === undefined) {
-      const opened = rows.find((one) => one.code === body.code && one.state === "open");
-      if (body.annuler === true && opened !== undefined) opened.state = "off";
+      if (body.annuler === true) kept.add(receipt);
       return say("unknown");
     }
     if (row.state === "gone") return say("gone");
@@ -127,7 +126,7 @@ function asking(rows: Row[], time: Time) {
 
 type Asker = Parameters<ReturnType<typeof keptServer>["more"]["set"]>[1];
 
-function giving(rows: readonly Row[], time: Time): Asker {
+function giving(rows: readonly Row[], time: Time, kept: ReadonlySet<string>): Asker {
   const alive = (row: Row): boolean => row.until > time.now;
   return async ({ player, body, access }) => {
     const row = rows.filter((one) => one.code === (body.voir ?? body.donner)).at(-1);
@@ -139,7 +138,7 @@ function giving(rows: readonly Row[], time: Time): Asker {
     const given = rows.find((one) => one.receipt === body.recu);
     if (given !== undefined)
       return say(given.state === "off" ? "expired" : "ready", { left: LIFE });
-    if (row?.state !== "open" || !alive(row)) return say("expired");
+    if (kept.has(String(body.recu)) || row?.state !== "open" || !alive(row)) return say("expired");
     const sealed = await seal(row, JSON.stringify({ access, refresh: body.jeton }));
     const until = time.now + LIFE;
     Object.assign(row, { de: player, receipt: body.recu, state: "ready", sealed, until });
@@ -165,13 +164,14 @@ export function passageServer() {
   const rows: Row[] = [];
   const time = { now: START };
   const erased: string[] = [];
-  const { open, wait, back, finish } = asking(rows, time);
+  const kept = new Set<string>();
+  const { open, wait, back, finish } = asking(rows, time, kept);
   server.more.set("passage", ({ player, body }) => {
     if ("ouvrir" in body) return open(player, body);
     if ("attendre" in body) return wait(player, body);
     return "reprendre" in body ? back(body) : finish(body);
   });
-  server.more.set("passage-code", giving(rows, time));
+  server.more.set("passage-code", giving(rows, time, kept));
   server.more.set("supprimer", ({ player }) => {
     server.players.delete(player.id);
     erased.push(player.id);

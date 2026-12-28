@@ -1,15 +1,16 @@
 create table public.passages (
   preuve text primary key check (preuve ~ '^[0-9a-f]{64}$'),
-  code text not null check (code ~ '^[0-9]{8}$'),
-  cle text not null check (cle ~ '^[A-Za-z0-9_-]{87}$'),
-  sel text not null check (sel ~ '^[A-Za-z0-9_-]{22}$'),
+  code text check (code ~ '^[0-9]{8}$'),
+  cle text check (cle ~ '^[A-Za-z0-9_-]{87}$'),
+  sel text check (sel ~ '^[A-Za-z0-9_-]{22}$'),
   pour uuid references auth.users (id) on delete set null,
   de uuid references auth.users (id) on delete set null,
   recu text unique check (recu ~ '^[0-9a-f]{64}$'),
   secret text not null default '' check (length(secret) <= 8000),
   etat text not null default 'ouvert' check (etat in ('ouvert', 'pret', 'parti', 'annule')),
   cree bigint not null,
-  expire bigint not null
+  expire bigint not null,
+  check (etat = 'annule' or num_nonnulls(code, cle, sel) = 3)
 );
 
 create unique index passages_code_ouvert on public.passages (code) where etat = 'ouvert';
@@ -151,6 +152,7 @@ begin
     raise exception 'donner_passage : paramètres hors bornes' using errcode = '22023';
   end if;
   perform pg_advisory_xact_lock(27237, hashtext(p_de::text));
+  perform pg_advisory_xact_lock(27238, hashtext(p_recu));
 
   select * into v from public.passages p where p.recu = p_recu for update;
   if found then
@@ -255,7 +257,6 @@ $$;
 
 create function public.reprendre_passage (
   p_recu text,
-  p_code text,
   p_annuler boolean,
   p_maintenant bigint
 ) returns text
@@ -266,11 +267,13 @@ as $$
 declare
   v public.passages%rowtype;
 begin
+  perform pg_advisory_xact_lock(27238, hashtext(p_recu));
   select * into v from public.passages p where p.recu = p_recu for update;
   if not found then
     if p_annuler then
-      update public.passages p set etat = 'annule'
-      where p.code = p_code and p.etat = 'ouvert';
+      insert into public.passages (preuve, recu, etat, cree, expire)
+      values (p_recu, p_recu, 'annule', p_maintenant, p_maintenant)
+      on conflict do nothing;
     end if;
     return 'inconnu';
   end if;
@@ -292,7 +295,7 @@ revoke all on function
   public.donner_passage (text, text, uuid, text, text, bigint, bigint),
   public.attendre_passage (text, uuid, boolean, bigint),
   public.finir_passage (text),
-  public.reprendre_passage (text, text, boolean, bigint)
+  public.reprendre_passage (text, boolean, bigint)
 from public, anon, authenticated;
 
 grant execute on function
@@ -301,5 +304,5 @@ grant execute on function
   public.donner_passage (text, text, uuid, text, text, bigint, bigint),
   public.attendre_passage (text, uuid, boolean, bigint),
   public.finir_passage (text),
-  public.reprendre_passage (text, text, boolean, bigint)
+  public.reprendre_passage (text, boolean, bigint)
 to service_role;
