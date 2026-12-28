@@ -221,6 +221,15 @@ l'ancienne adresse a déjà oublié sa session.
   redonnée à la visite suivante, et ce que ce compte aurait récolté entre-temps est remplacé.
 - **Un lien par courriel ouvert à l'ancienne adresse à l'instant même où un autre onglet emporte
   la partie** : la page a pu lire « aucun déménagement noté » juste avant qu'il ne le soit.
+- **Un compte déjà ouvert à l'ancienne adresse par un lien refusé, avant cette version**, pendant
+  un déménagement noté : à la visite suivante, sa clé est effacée si le code a moins d'une heure
+  ou n'a jamais été pris ; plus tard, si la partie est arrivée, la clé reste mais ce compte ne
+  s'ouvre plus. L'appareil ne peut pas trancher seul : il ne sait pas si ce compte a récolté, et
+  l'épargner toujours laisserait des joueurs bloqués à l'ancienne adresse sur un jeu vide, loin
+  de leur vraie partie. Le garder demande la liste des parties gardées de la branche
+  `partie-d-avant-gardee` (ADR 0238) et un chemin pour les rouvrir à l'ancienne adresse, qui
+  dépend de la réponse du propriétaire. Cette version ferme la seule entrée connue vers de
+  nouveaux comptes de ce genre.
 
 ## Ce qui reste au propriétaire
 
