@@ -45,6 +45,11 @@ const orderTier = (order: OrderType) =>
   UNLOCKS.find((unlock) => unlock.orders.includes(order))?.tier;
 
 describe("les notes de mise à jour (ADR 0100, point 8)", () => {
+  it("la récompense de ligue dit que le dernier minuit ne donne rien", () => {
+    expect(fr["update.leagueHours"]).toContain("sauf le dernier");
+    expect(en["update.leagueHours"]).toContain("but the last");
+  });
+
   it("le schéma refuse une date fausse, deux notes du même nom, et le désordre", () => {
     const note = { id: "stillMotion", date: "2026-12-14", shows: "cell" } as const;
     expect(UpdatesSchema.safeParse([note]).success).toBe(true);

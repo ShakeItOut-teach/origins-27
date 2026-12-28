@@ -60,6 +60,13 @@ describe("les questions fréquentes", () => {
     }
   });
 
+  it("la récompense de ligue dit que le dernier minuit ne donne rien", () => {
+    for (const key of ["faq.Rank.a", "tuto.Rank.know"]) {
+      expect(french[key], key).toContain("sauf le dernier");
+      expect(english[key], key).toContain("but the last");
+    }
+  });
+
   it("la réponse sur les attaques dit où choisir l'heure de sa nuit", () => {
     for (const lang of texts)
       for (const key of ["tab.stories", "rub.defense"])

@@ -101,7 +101,7 @@ export const frTutorials = {
   "tuto.Rank.title": "Votre rang",
   "tuto.Rank.goal": "Trouvez votre rang.",
   "tuto.Rank.know":
-    "Chaque minuit, votre ligue vous récompense. Les {leagueTop} premiers de l’océan gagnent des coffres de héros.",
+    "Chaque minuit sauf le dernier, votre ligue vous récompense. Aux {leagueTop} premiers de l’océan, des coffres de héros.",
   "tuto.Contest.title": "Le concours",
   "tuto.Contest.goal": "Ouvrez le concours de la semaine.",
   "tuto.Contest.know": "Chaque semaine, un thème. Les meilleurs de la semaine gagnent un coffre.",
