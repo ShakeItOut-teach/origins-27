@@ -1,8 +1,8 @@
 # ADR 0256 — Les combats donnent des essences au héros que le joueur suit
 
 Date : 2026-12-28 · État : acceptée pour les quatre gains (accord du propriétaire du 28/12/2026) ; les points marqués « choix de Claude, à
-confirmer » le restent. Branche `essences-au-combat`, partie de `prochaine-version` (sauvegarde 49). La règle, le serveur et la mesure ;
-l'écran vient ensuite.
+confirmer » le restent. Branche `essences-au-combat`, partie de `prochaine-version` (sauvegarde 49). La règle, le serveur, la mesure et
+l'écran.
 **Change en partie** l'ADR 0135 et l'ADR 0173 (les essences ne viennent plus des coffres seulement). **S'appuie** sur les ADR 0018 (combats sans
 hasard), 0080 (l'ennemi nouveau), 0139 (l'écran des héros), 0145 (25 % de l'armée au plus) et 0249 (la rancune des Spécimens, une autre règle).
 
@@ -70,6 +70,37 @@ palier 8 est le plus léger. Avant, rien n'est gagné, noté ni montré (B-23).
 (`essences:revenge`…), celles qui attendent un choix (`essences:waiting`), les choix (`hero:followed`) et les héros formés par les combats
 (`hero:byFights`), en totaux par saison, sans le joueur.
 
+## L'écran (choix de Claude, à confirmer)
+
+**Suivre un héros**
+
+- **Un bouton « Suivre » sur la fiche du héros**, sous ses essences : c'est là qu'elles se lisent. Une fois touché, « Suivi » prend sa place, même taille, et rien ne bouge.
+- **Pas de bouton pour arrêter de suivre** : en suivre un autre suffit. Aucune confirmation, puisque rien ne se perd.
+- **L'écran répond tout de suite**, sans attendre le serveur. S'il refuse, « Suivre » revient avec « Choix refusé. Réessayez. ».
+- **Un point jaune quand des essences attendent** : sur la Cellule, la porte de la collection, puis « Suivre ». Celui du chemin s'éteint au toucher (`game/followWait.ts`) et ne
+  revient que si d'autres essences arrivent. La phrase de la collection dit combien attendent ; après le choix elle nomme le héros, à la même place.
+- **Les quatre gains et leur compte du jour sont dans le « ? » de la fiche**, jamais dessus. Le Léviathan n'y paraît qu'au palier qui ouvre sa chasse (9).
+- **Un Mythique** n'a ni bouton ni gains : son « ? » dit qu'il se trouve dans les coffres. Un héros plein dit d'en suivre un autre.
+
+**Les combats**
+
+- **La fiche d'un rival à punir** dit « Vengeance : encore 5 h 00, +4 essences ». « D'ici 5 h 00 » se lisait comme une heure de la journée.
+- **Le rapport d'une attaque reçue** propose « Se venger : +4 essences » et le temps qui reste. Il ouvre la fiche du rival sur la carte ; rien ne part sans choisir ses troupes. Un rival
+  hors de portée, un allié ou une vengeance déjà payée aujourd'hui : rien n'est proposé.
+- **Le rapport et la carte courte** ajoutent les essences sous le butin : le héros, puis une ligne par gain. Sans héros suivi, le titre dit qu'elles attendent.
+- **Des mots, pas de pictogramme**, à ces endroits : celui des essences ressemble trop à celui des cellules filles, qui y est déjà.
+- **Un ami** : une phrase sur sa fiche, dans la page Amis et sur sa fiche de rival. Cette dernière demande la page des amis, au plus une fois toutes les 30 secondes.
+
+**La fête sans coffre.** Un héros formé par les combats a la fête des coffres (ADR 0139), sans l'œuf, avec « Formé par vos combats » et un seul bouton. Elle attend que les autres fenêtres
+soient fermées, et vient au retour du joueur s'il était absent. `game/formedHeroes.ts` compare les héros du joueur à ceux déjà vus sur l'appareil : un nouveau est fêté si un rapport plus récent le
+dit payé, ou si l'événement porte `byFights`. Au premier passage et à chaque saison, les héros présents sont tenus pour connus. **Limite** : la fête se
+revoit sur un autre appareil s'il connaissait déjà la partie.
+
+Sur l'appareil, deux clés (F-19) : `o27.suivre-vu.v1` et `o27.heros-connus.v1`, chacune liée à la partie et à la saison. Deux gestes comptés de plus : `revengeGo` et `heroFormed`.
+
+**L'essai** : `node scripts/essais/essences-au-combat.cjs <adresse> [dossier] [langue] [scène] [largeur]`, vingt-sept scènes dans un vrai navigateur, à 320, 375, 412 et 1280 px. Le jeu se lance avec
+`VITE_SERVER=on` ; le serveur est imité, et le site en ligne est bloqué.
+
 ## Sauvegarde 51
 
 `heroes.essences`, `avenges` et `friend` sur une attaque en route, `essences` sur un rapport : tous facultatifs, écrits seulement s'ils existent. Une partie
@@ -126,5 +157,4 @@ plafonds par jour se remplissent avec deux attaques. Conseil de Claude : garder 
 
 ## Ce qui reste ouvert
 
-- **L'écran** : choisir le héros, voir ses gains du jour, « se venger », le rapport. Sans lui, les essences attendent.
 - **L'essai de la base** ne tourne qu'en CI : la fonction `attaque_entre_amis` n'a pas été jouée sur ce poste.

@@ -39,6 +39,12 @@ Une attaque annoncée (ADR 0102) : une rangée sous les pastilles, sur chaque é
 
 Au palier des étoiles (ADR 0207) : sur `--bar`, bordée du filet, elle pend sous l'en-tête à droite, 22 px de haut, 48 px pour le doigt. L'ambre au trait et son nombre ; puis l'étoile pleine en or et le nombre d'étoiles payables ensemble, ou le médaillon de 20 px du héros le plus proche et ses essences (« 7/10 »). À partir de 1100 px, une pastille au bout de la rangée. Jamais vide, et rien ne se décale autour d'elle.
 
+### Héros suivi
+
+Au palier 8 (ADR 0256). Sur la fiche, sous la jauge des essences : le bouton secondaire « Suivre », ou le mot « Suivi » à la même place. Dans la collection, une ligne au-dessus des raretés, et « Suivi » sous le héros. Les gains et leur compte du jour vivent dans le « ? ». Sur un rapport et la fiche d'un rival, les essences s'écrivent en mots : leur pictogramme ressemble à celui des cellules filles.
+
+La fête d'un héros formé par les combats reprend celle des coffres, sans l'œuf : le titre dans la pilule `--night`, la carte, un bouton.
+
 ### Rangée des héros
 
 Pour choisir qui mène ou qui garde (ADR 0208), dans l'envoi et sous chaque place du Symbiosome : des médaillons de 40 px côte à côte, 56 px au moins pour le doigt, le plus fort d'abord, sa force dessous en Plex Mono. Celui qui tient la place : un anneau à l'accent, sa force à l'accent. Parti : éteint, le temps avant son retour. Une marque de 14 px dans un rond de 20 px au coin dit où il est. Elle glisse au doigt, un médaillon coupé au bord dit la suite, passe à la ligne à la souris.
