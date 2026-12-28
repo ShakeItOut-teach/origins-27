@@ -75,8 +75,7 @@ describe("la quête « avancez vers un allié » (ADR 0247)", () => {
     );
     (button?.props as { onClick: () => void }).onClick();
     const focus = takeFreshFocus();
-    expect(focus?.id).toBe("o:212");
-    expect(focus?.spot).toBeDefined();
+    expect(focus).toEqual({ spot: { x: -115, y: 10 }, marked: true, id: "o:212" });
     expect(noted.mock.calls).toEqual([["questAllyMap"]]);
   });
 });
