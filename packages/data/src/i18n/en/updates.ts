@@ -2,6 +2,8 @@
 import type { UpdateTextKey } from "../fr/updates";
 
 export const enUpdates = {
+  "update.raidRevenge":
+    "A rival you raided may now seek revenge for {revengeHours}\u00A0h after your group returns.",
   "update.allianceQuests":
     "Some daily quests are done with your alliance: say hello, send an emoji, donate, help your allies, move closer to an ally.",
   "update.playfulQuests":
