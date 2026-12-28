@@ -34,7 +34,7 @@ describe("une partie passe du navigateur à l'application (ADR 0237)", () => {
     expect(browser.storage.getItem(SESSION_KEY)).toBe("");
     expect(
       await until(here, (desk) => {
-        desk.poll();
+        void desk.poll();
       }),
     ).toBe("code");
     await expect.poll(() => here.desk?.view().kind).toBe("done");
@@ -43,7 +43,7 @@ describe("une partie passe du navigateur à l'application (ADR 0237)", () => {
     expect(server.erased).toEqual(["neuf-1"]);
     expect(readPassage(app.storage)).toBeNull();
     expect(app.storage.getItem(PASSAGE_KEY)).toBe("");
-    there.desk?.poll();
+    void there.desk?.poll();
     await expect.poll(() => there.desk?.view().kind).toBe("gone");
     expect(browser.storage.getItem(PASSAGE_KEY)).toBe('{"step":"gone"}');
     expect(pendingGestures(app.storage)).toMatchObject({
@@ -60,7 +60,7 @@ describe("une partie passe du navigateur à l'application (ADR 0237)", () => {
     const { server, browser, app } = table({ harvests: 9 });
     const here = await showCode(server, app);
     await typeCode(server, browser, codeOn(here));
-    here.desk?.poll();
+    void here.desk?.poll();
     await expect.poll(() => here.desk?.view().kind).toBe("choice");
     here.desk?.pick("coming");
     await here.rest();
@@ -86,7 +86,7 @@ describe("une partie passe du navigateur à l'application (ADR 0237)", () => {
     const { server, browser, app } = table({ harvests: 9 });
     const here = await showCode(server, app);
     await typeCode(server, browser, codeOn(here));
-    here.desk?.poll();
+    void here.desk?.poll();
     await expect.poll(() => here.desk?.view().kind).toBe("choice");
     await until(here, (desk) => {
       desk.pick("here");
@@ -106,7 +106,7 @@ describe("une partie passe du navigateur à l'application (ADR 0237)", () => {
     const { server, browser, app } = table({ harvests: 9 });
     const here = await showCode(server, app);
     await typeCode(server, browser, codeOn(here));
-    here.desk?.poll();
+    void here.desk?.poll();
     await expect.poll(() => here.desk?.view().kind).toBe("choice");
     expect(
       await until(here, (desk) => {
@@ -129,7 +129,7 @@ describe("une partie passe du navigateur à l'application (ADR 0237)", () => {
       }),
     ).toBe("play");
     expect(player(server, browser)).toBe("NAVIGATEUR");
-    here.desk?.poll();
+    void here.desk?.poll();
     await expect.poll(() => here.desk?.view().kind).toBe("expired");
   });
 
@@ -137,7 +137,7 @@ describe("une partie passe du navigateur à l'application (ADR 0237)", () => {
     const { server, browser, app } = table();
     const here = await showCode(server, app);
     await typeCode(server, browser, codeOn(here));
-    here.desk?.poll();
+    void here.desk?.poll();
     await expect.poll(() => here.desk?.view().kind).toBe("done");
     const given = browser.storage.getItem(PASSAGE_KEY) ?? "";
     const { access, refresh } = (
@@ -152,7 +152,7 @@ describe("une partie passe du navigateur à l'application (ADR 0237)", () => {
     const { server, browser, app } = table();
     const here = await showCode(server, app);
     await typeCode(server, browser, codeOn(here));
-    here.desk?.poll();
+    void here.desk?.poll();
     await expect.poll(() => here.desk?.view().kind).toBe("done");
     const gone = openGate(server, browser);
     expect(await gone.rest()).toBe("gone");
@@ -171,7 +171,7 @@ describe("une partie passe du navigateur à l'application (ADR 0237)", () => {
     });
     const leaving = await typeCode(server, app, codeOn(gone));
     expect(await leaving.rest()).toBe("ready");
-    gone.desk?.poll();
+    void gone.desk?.poll();
     await expect.poll(() => gone.desk?.view().kind).toBe("done");
     expect(player(server, browser)).toBe("NAVIGATEUR");
     expect(await openGate(server, app).rest()).toBe("gone");
@@ -216,8 +216,8 @@ describe("une partie passe du navigateur à l'application (ADR 0237)", () => {
     expect(await two.rest()).toBe("code");
     expect(codeOn(two)).toBe(codeOn(one));
     await typeCode(server, browser, codeOn(one));
-    one.desk?.poll();
-    two.desk?.poll();
+    void one.desk?.poll();
+    void two.desk?.poll();
     await expect.poll(() => one.desk?.view().kind).toBe("done");
     expect(player(server, app)).toBe("NAVIGATEUR");
     expect(server.erased).toEqual(["APPLI"]);
@@ -249,7 +249,7 @@ describe("une partie passe du navigateur à l'application (ADR 0237)", () => {
     const { server, browser, app } = table({ harvests: 9 });
     const here = await showCode(server, app);
     await typeCode(server, browser, codeOn(here));
-    here.desk?.poll();
+    void here.desk?.poll();
     await expect.poll(() => here.desk?.view().kind).toBe("choice");
     server.players.delete("NAVIGATEUR");
     await until(here, (desk) => {
@@ -270,7 +270,7 @@ describe("une partie passe du navigateur à l'application (ADR 0237)", () => {
     Object.assign(server.players.get("APPLI") ?? {}, { email: "ada@exemple.test" });
     const here = await showCode(server, app);
     await typeCode(server, browser, codeOn(here));
-    here.desk?.poll();
+    void here.desk?.poll();
     await expect.poll(() => here.desk?.view().kind).toBe("choice");
     expect(player(server, app)).toBe("APPLI");
     expect(server.erased).toEqual([]);
@@ -282,7 +282,7 @@ describe("après une panne au moment d'effacer", () => {
     const { server, browser, app } = table({ harvests: 9 });
     const here = await showCode(server, app);
     await typeCode(server, browser, codeOn(here));
-    here.desk?.poll();
+    void here.desk?.poll();
     await expect.poll(() => here.desk?.view().kind).toBe("choice");
     await until(here, (desk) => {
       desk.pick("coming");
@@ -392,7 +392,7 @@ describe("une autre partie s'ouvre entre-temps dans une autre fenêtre (ADR 0237
     const { server, browser, app } = withOther();
     const here = await showCode(server, app);
     await typeCode(server, browser, codeOn(here));
-    here.desk?.poll();
+    void here.desk?.poll();
     await expect.poll(() => here.desk?.view().kind).toBe("choice");
     server.players.delete("NAVIGATEUR");
     const next = server.issue("APPLI");
@@ -410,7 +410,7 @@ describe("une autre partie s'ouvre entre-temps dans une autre fenêtre (ADR 0237
     const { server, browser, app, openOther } = withOther();
     const here = await showCode(server, app);
     await typeCode(server, browser, codeOn(here));
-    here.desk?.poll();
+    void here.desk?.poll();
     await expect.poll(() => here.desk?.view().kind).toBe("choice");
     server.players.delete("NAVIGATEUR");
     const slipped = slipIn(server, text, () => {

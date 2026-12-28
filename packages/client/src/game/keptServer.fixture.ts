@@ -33,7 +33,7 @@ const base64url = (text: string): string =>
   btoa(text).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 
 const jwt = (player: string, n: number): string =>
-  `${base64url('{"alg":"HS256"}')}.${base64url(JSON.stringify({ sub: player, n }))}.signature`;
+  `${base64url('{"alg":"HS256"}')}.${base64url(JSON.stringify({ sub: player, n }))}.${"signature".repeat(30)}`;
 
 export function shelf(initial: Record<string, string> = {}) {
   const items = new Map(Object.entries(initial));

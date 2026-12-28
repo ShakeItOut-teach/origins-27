@@ -28,6 +28,7 @@ export interface PassageGame {
 export type ReceiveView =
   | { readonly kind: "code"; readonly code: string; readonly until: number }
   | { readonly kind: "expired" | "done" }
+  | { readonly kind: "play" }
   | { readonly kind: "refused"; readonly keep: PassageKeep }
   | { readonly kind: "choice"; readonly coming: PassageGame; readonly here: PassageGame };
 
@@ -162,17 +163,17 @@ async function poll(deps: PassageDeps, wait: Wait): Promise<ReceiveView> {
   return show(deps, wait);
 }
 
-async function goOn(deps: PassageDeps): Promise<ReceiveView | null> {
+async function goOn(deps: PassageDeps): Promise<ReceiveView> {
   const passage = readPassage(deps.storage);
   if (passage?.step === "swap") return settle(deps, passage);
   if (passage?.step === "erase") return { kind: "done" };
-  return passage?.step === "wait" ? poll(deps, passage) : null;
+  return passage?.step === "wait" ? poll(deps, passage) : { kind: "play" };
 }
 
-export const resumeReceiving = (deps: PassageDeps): Promise<ReceiveView | null> =>
+export const resumeReceiving = (deps: PassageDeps): Promise<ReceiveView> =>
   oneTab(deps, () => goOn(deps));
 
-export const choose = (deps: PassageDeps, keep: PassageKeep): Promise<ReceiveView | null> =>
+export const choose = (deps: PassageDeps, keep: PassageKeep): Promise<ReceiveView> =>
   oneTab(deps, () => {
     const passage = readPassage(deps.storage);
     if (passage?.step === "wait") keepStep(deps, { ...passage, keep });

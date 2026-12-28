@@ -16,13 +16,12 @@ export interface EraseView {
 }
 
 export type PassageView =
-  | Exclude<GiveView, { kind: "play" }>
-  | ReceiveView
+  | Exclude<GiveView | ReceiveView, { readonly kind: "play" }>
   | EraseView
   | { readonly kind: "ask" | "loading" }
   | { readonly kind: "failed"; readonly closes: boolean; readonly full: boolean };
 
-type Next = PassageView | { readonly kind: "play" } | null;
+type Next = PassageView | { readonly kind: "play" };
 
 export interface PassageDesk {
   readonly view: () => PassageView;
@@ -39,10 +38,10 @@ export interface PassageDesk {
   readonly cancel: () => void;
   readonly bringBack: () => void;
   readonly retry: () => void;
-  readonly poll: () => void;
+  readonly poll: () => Promise<unknown>;
 }
 
-const POLLED: ReadonlySet<PassageView["kind"]> = new Set(["code", "ready", "choice"]);
+const POLLED: ReadonlySet<PassageView["kind"]> = new Set(["code", "ready"]);
 const HELD: ReadonlySet<string | undefined> = new Set(["give", "swap", "gone"]);
 
 interface Room {
@@ -53,6 +52,7 @@ interface Room {
   view: PassageView;
   busy: boolean;
   turn: number;
+  polling: Promise<Next | null> | null;
   task: () => Promise<Next>;
 }
 
@@ -62,8 +62,8 @@ function tell(room: Room, more: Partial<Room> = {}): void {
 }
 
 function show(room: Room, next: Next): void {
-  if (next?.kind === "play") room.onPlay();
-  else tell(room, { busy: false, ...(next === null ? {} : { view: next }) });
+  if (next.kind === "play") room.onPlay();
+  else tell(room, { busy: false, view: next });
 }
 
 function failed({ deps }: Room, error: unknown): PassageView {
@@ -105,19 +105,25 @@ function leave({ deps, asked }: Room): Promise<Next> {
   return Promise.resolve({ kind: asked ? "ask" : "play" });
 }
 
-function poll(room: Room): void {
-  if (room.busy || !POLLED.has(room.view.kind)) return;
-  const turn = room.turn;
-  const task = room.view.kind === "ready" ? resumeGiving : resumeReceiving;
-  task(room.deps).then(
-    (next) => {
-      if (room.turn === turn) show(room, next);
-    },
-    (error: unknown) => {
-      if (room.turn !== turn || !(error instanceof StorageFullError)) return;
+async function pollOnce(room: Room): Promise<Next | null> {
+  const { turn, view, deps } = room;
+  try {
+    const next = await (view.kind === "ready" ? resumeGiving : resumeReceiving)(deps);
+    if (room.turn === turn) show(room, next);
+    return next;
+  } catch (error) {
+    if (room.turn === turn && error instanceof StorageFullError)
       tell(room, { view: failed(room, error), task: () => resume(room) });
-    },
-  );
+    return null;
+  }
+}
+
+function poll(room: Room): Promise<Next | null> {
+  if (room.busy || !POLLED.has(room.view.kind)) return Promise.resolve(room.view);
+  room.polling ??= pollOnce(room).finally(() => {
+    room.polling = null;
+  });
+  return room.polling;
 }
 
 const isBack = ({ deps }: Room): boolean => {
@@ -132,7 +138,7 @@ export function createPassageDesk(
 ): PassageDesk {
   const asked = start === "ask";
   const room: Room = {
-    ...{ deps, onPlay, asked, listeners: new Set(), busy: false, turn: 0 },
+    ...{ deps, onPlay, asked, listeners: new Set(), busy: false, turn: 0, polling: null },
     view: { kind: asked ? "ask" : "loading" },
     task: () => resume(room),
   };
@@ -177,8 +183,6 @@ export function createPassageDesk(
     retry() {
       run(room, room.task);
     },
-    poll() {
-      poll(room);
-    },
+    poll: () => poll(room),
   };
 }

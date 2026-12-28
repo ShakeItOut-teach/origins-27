@@ -23,7 +23,7 @@ interface Props {
 function usePolling(desk: PassageDesk): void {
   useEffect(() => {
     const poll = (): void => {
-      if (document.visibilityState === "visible") desk.poll();
+      if (document.visibilityState === "visible") void desk.poll();
     };
     const timer = window.setInterval(poll, POLL_MS);
     document.addEventListener("visibilitychange", poll);

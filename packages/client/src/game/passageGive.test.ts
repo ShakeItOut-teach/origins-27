@@ -53,7 +53,7 @@ describe("donner sa partie quand le réseau casse (ADR 0237)", () => {
       expect(new Set(gifts(server).map(({ body }) => (body as { recu: string }).recu)).size).toBe(
         1,
       );
-      here.desk?.poll();
+      void here.desk?.poll();
       await expect.poll(() => here.desk?.view().kind).toBe("done");
       expect(player(server, app)).toBe("NAVIGATEUR");
     },
@@ -69,7 +69,7 @@ describe("donner sa partie quand le réseau casse (ADR 0237)", () => {
     });
     await give(there, codeOn(here));
     expect(there.desk?.view()).toEqual({ kind: "failed", closes: false, full: true });
-    here.desk?.poll();
+    void here.desk?.poll();
     await expect.poll(() => here.desk?.view().kind).toBe("done");
     expect(await retry(there)).toBe("gone");
   });
@@ -116,7 +116,7 @@ describe("donner sa partie quand le réseau casse (ADR 0237)", () => {
     expect(readPassage(browser.storage)?.step).toBe("give");
     expect(server.rows[0]?.state).toBe("ready");
     expect(server.calls.some(({ body }) => hasToken(body, '"annuler":true'))).toBe(false);
-    here.desk?.poll();
+    void here.desk?.poll();
     await expect.poll(() => here.desk?.view().kind).toBe("done");
   });
 });
@@ -184,7 +184,7 @@ describe("l'appareil qui n'a plus la partie se tait (ADR 0237)", () => {
     await typeCode(server, app, codeOn(here));
     const deps = { ...depsOf(server, app), silence };
     const arrive = async () => {
-      here.desk?.poll();
+      void here.desk?.poll();
       await expect.poll(() => here.desk?.view().kind).toBe("done");
     };
     return { server, app, deps, arrive };

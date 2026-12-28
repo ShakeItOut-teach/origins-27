@@ -23,7 +23,7 @@ describe("un appareil sans place le dit, et rien ne se perd (G-38)", () => {
     const here = await showCode(server, app);
     await typeCode(server, browser, codeOn(here));
     app.storage.refuses.add(PASSAGE_KEY);
-    here.desk?.poll();
+    void here.desk?.poll();
     await expect.poll(() => here.desk?.view()).toEqual({ ...FULL, closes: true });
     expect(readPassage(app.storage)?.step).toBe("wait");
     app.storage.refuses.clear();
@@ -41,7 +41,7 @@ describe("un appareil sans place le dit, et rien ne se perd (G-38)", () => {
     const here = await showCode(server, app);
     await typeCode(server, browser, codeOn(here));
     app.storage.refusesOnce.add(PASSAGE_KEY);
-    here.desk?.poll();
+    void here.desk?.poll();
     await expect.poll(() => here.desk?.view().kind).toBe("done");
     expect(app.storage.items.has(SAVE_KEY)).toBe(false);
     expect(player(server, app)).toBe("NAVIGATEUR");
@@ -66,11 +66,11 @@ describe("un appareil sans place le dit, et rien ne se perd (G-38)", () => {
     expect(there.desk?.view()).toEqual({ ...FULL, closes: false });
     const gifts = () => server.sentTo("/passage-code").filter(({ body }) => hasToken(body, "recu"));
     expect(gifts()).toHaveLength(1);
-    for (let time = 0; time < 5; time += 1) there.desk?.poll();
+    for (let time = 0; time < 5; time += 1) void there.desk?.poll();
     expect(await there.rest()).toBe("failed");
     expect(gifts()).toHaveLength(1);
     expect(server.calls.some(({ body }) => hasToken(body, '"annuler":true'))).toBe(false);
-    here.desk?.poll();
+    void here.desk?.poll();
     await expect.poll(() => here.desk?.view().kind).toBe("done");
     expect(player(server, app)).toBe("NAVIGATEUR");
   });
