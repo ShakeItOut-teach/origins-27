@@ -408,13 +408,20 @@ async function suspended({ browser, site, size, lang }) {
   await page.close();
 }
 
-async function owed({ browser, site, size, lang }) {
-  const name = `${lang}-${String(size.width)}`;
+const OWED = [
+  { how: "", rule: "gone", guarded: true },
+  { how: "-sans-reserve", rule: "gone", guarded: false },
+  { how: "-panne", rule: "broken", guarded: false },
+];
+
+async function owedBy({ browser, site, size, lang }, { how, rule, guarded }) {
+  const name = `${lang}-${String(size.width)}${how}`;
   const page = await visitor(browser, size, lang);
   await clean(page, site.base);
+  if (!guarded) await page.call("Network.setBypassServiceWorker", { bypass: true });
   await trial(page, site, other(lang));
   await page.evaluate(`localStorage.setItem("o27.langue", "${lang}")`);
-  site.rules.gone = fileOf(lang);
+  site.rules[rule] = fileOf(lang);
   await load(page, `${site.base}/`);
   await sleep(1500);
   await closeWindows(page);
@@ -422,10 +429,12 @@ async function owed({ browser, site, size, lang }) {
   const note = await page.evaluate(NOTE);
   await save(page, `langue-due-${name}`);
   check(`due-${name} : la rangée dit que sa langue manque`, note !== null, note);
-  const guarded = await page.evaluate("navigator.serviceWorker.controller !== null");
-  check(`due-${name} : la réserve de l'appareil est active`, guarded, guarded);
+  if (guarded) {
+    const active = await page.evaluate("navigator.serviceWorker.controller !== null");
+    check(`due-${name} : la réserve de l'appareil est active`, active, active);
+  }
   const before = await page.evaluate(ENTRY);
-  site.rules.gone = null;
+  site.rules[rule] = null;
   const back = await until(page, HTML_LANG, lang, 40_000);
   check(`due-${name} : sa langue revient seule, sans rien toucher`, back === lang, back);
   await sleep(300);
@@ -438,6 +447,10 @@ async function owed({ browser, site, size, lang }) {
   check(`due-${name} : la note s'efface`, (await page.evaluate(NOTE)) === null, null);
   await save(page, `langue-due-revenue-${name}`);
   await page.close();
+}
+
+async function owed(scene) {
+  for (const way of OWED) await owedBy(scene, way);
 }
 
 async function deployed({ browser, site, size, lang }) {
