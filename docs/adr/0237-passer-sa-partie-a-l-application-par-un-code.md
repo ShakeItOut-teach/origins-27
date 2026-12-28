@@ -84,7 +84,7 @@ celle non choisie ». Elle vaut pour ce passage, pas pour le retour d'un lien pa
     jeu, que le serveur garde, et réessaie une fois. Aucune partie n'est donnée ni prise sans que son étape soit écrite.
 19. **Les tutos vus restent sur leur appareil**, avec le « Non merci » du guide (ADR 0235) : au départ, le navigateur les garde, même si un lien par courriel
     s'ouvre ensuite ; à l'arrivée, l'application garde les siens, ceux du navigateur ne suivent pas ; une partie neuve les oublie, même quand elle remplace
-    une partie ramenée qui ne s'ouvre plus.
+    une partie ramenée qui ne s'ouvre plus, sauf si le réseau tombe pendant ce remplacement : les anciens tutos restent alors.
 
 ## Écarté
 
