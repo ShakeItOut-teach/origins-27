@@ -41,8 +41,8 @@ export interface PassageCaller {
 }
 
 export interface PassageGame {
-  readonly name: string;
-  readonly level: number;
+  readonly name: string | null;
+  readonly level: number | null;
   readonly since: number;
 }
 
@@ -123,19 +123,20 @@ async function open({ deps, crypto, caller, body, now }: Ask): Promise<GameRespo
   throw new Error("aucun code libre");
 }
 
+type Shown = Omit<PassageGame, "since">;
+
 async function gamesOf(
   deps: PassageDeps,
-  since: Readonly<Record<string, number>>,
-): Promise<Readonly<Record<string, PassageGame>>> {
+  players: readonly string[],
+): Promise<Readonly<Record<string, Shown>>> {
   const rows = dataOf(
-    await deps.db.from("etats_joueur").select("joueur, etat").in("joueur", Object.keys(since)),
+    await deps.db.from("etats_joueur").select("joueur, etat").in("joueur", players),
   );
   if (!Array.isArray(rows)) throw unreadable("etats_joueur");
   const games = rows.filter(isRecord).map((row) => {
-    const player = String(row.joueur);
     const state = deserializeState(JSON.stringify(row.etat));
     const level = state.organelles.nucleus;
-    return [player, { name: shownName(state), level, since: since[player] ?? 0 }] as const;
+    return [String(row.joueur), { name: shownName(state), level }] as const;
   });
   return Object.fromEntries(games);
 }
@@ -143,14 +144,15 @@ async function gamesOf(
 async function choice({ deps, caller }: Ask, reply: Body): Promise<GameResponse> {
   const from = reply.de;
   if (typeof from !== "string") throw unreadable("attendre_passage");
-  const since = {
-    [from]: countIn(reply, "debut_de", "attendre_passage"),
-    [caller.playerId]: countIn(reply, "debut_pour", "attendre_passage"),
-  };
-  const games = await gamesOf(deps, since);
+  const games = await gamesOf(deps, [from, caller.playerId]);
+  const cardOf = (player: string, name: unknown, begun: string): PassageGame => ({
+    ...{ level: null, ...games[player] },
+    name: typeof name === "string" ? name : (games[player]?.name ?? null),
+    since: countIn(reply, begun, "attendre_passage"),
+  });
   return said("choice", {
-    coming: games[from] ?? { name: null, level: null, since: since[from] },
-    here: games[caller.playerId] ?? { name: null, level: null, since: since[caller.playerId] },
+    coming: cardOf(from, reply.nom_de, "debut_de"),
+    here: cardOf(caller.playerId, reply.nom_pour, "debut_pour"),
   });
 }
 

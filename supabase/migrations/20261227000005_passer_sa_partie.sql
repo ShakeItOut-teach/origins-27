@@ -253,7 +253,9 @@ begin
        from auth.users u where u.id = v.de),
       'debut_pour',
       (select floor(extract(epoch from u.created_at) * 1000)::bigint
-       from auth.users u where u.id = p_pour)
+       from auth.users u where u.id = p_pour),
+      'nom_de', (select n.nom from public.noms n where n.joueur = v.de),
+      'nom_pour', (select n.nom from public.noms n where n.joueur = p_pour)
     );
   end if;
   update public.passages p set etat = 'parti' where p.preuve = p_preuve and p.etat = 'pret';

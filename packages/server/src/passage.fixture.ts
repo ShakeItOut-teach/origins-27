@@ -34,7 +34,14 @@ const drop = (row: Row): void => {
   Object.assign(row, { etat: "annule", secret: "" });
 };
 
-function passagesTable(played: ReadonlySet<string>, taken: Set<string>) {
+interface World {
+  readonly played: Set<string>;
+  readonly taken: Set<string>;
+  readonly names: Map<string, string>;
+  readonly lost: Set<string>;
+}
+
+function passagesTable({ played, taken, names }: World) {
   const rows: Row[] = [];
   const open = (a: Args): unknown => {
     const now = Number(a.p_maintenant);
@@ -92,7 +99,11 @@ function passagesTable(played: ReadonlySet<string>, taken: Set<string>) {
     if (row.etat === "ouvert") return { etat: "ouvert", expire: row.expire };
     const mine = row.pour !== null && played.has(row.pour);
     if (row.etat === "pret" && mine && a.p_choisi !== true)
-      return { etat: "choix", de: row.de, debut_de: START, debut_pour: START + 5 };
+      return {
+        ...{ etat: "choix", de: row.de, debut_de: START, debut_pour: START + 5 },
+        nom_de: names.get(String(row.de)) ?? null,
+        nom_pour: names.get(row.pour) ?? null,
+      };
     row.etat = "parti";
     return { etat: "parti", secret: row.secret, vide: !mine };
   };
@@ -123,9 +134,8 @@ function passagesTable(played: ReadonlySet<string>, taken: Set<string>) {
 
 export function setup(options: { readonly withCrypto?: boolean } = {}) {
   const db = createFakeDb();
-  const played = new Set<string>();
-  const taken = new Set<string>();
-  const table = passagesTable(played, taken);
+  const world: World = { played: new Set(), taken: new Set(), names: new Map(), lost: new Set() };
+  const table = passagesTable(world);
   const time = { now: NOW };
   const logs: unknown[] = [];
   db.answer("ouvrir_passage", table.open);
@@ -135,10 +145,12 @@ export function setup(options: { readonly withCrypto?: boolean } = {}) {
   db.answer("reprendre_passage", table.back);
   db.answer("finir_passage", table.finish);
   db.table("etats_joueur", ({ joueur }) => ({
-    data: (joueur as readonly string[]).map((id, index) => ({
-      joueur: id,
-      etat: JSON.parse(serializeState(createPlayer(index + 3, START, START))) as unknown,
-    })),
+    data: (joueur as readonly string[])
+      .map((id, index) => ({
+        joueur: id,
+        etat: JSON.parse(serializeState(createPlayer(index + 3, START, START))) as unknown,
+      }))
+      .filter((row) => !world.lost.has(row.joueur)),
     error: null,
   }));
   const game = createGame({
@@ -157,7 +169,7 @@ export function setup(options: { readonly withCrypto?: boolean } = {}) {
     const said = JSON.parse(reply.body ?? "null") as Readonly<Record<string, unknown>>;
     return { status: reply.status, body: said };
   }
-  return { db, rows: table.rows, played, taken, time, logs, post };
+  return { db, rows: table.rows, ...world, time, logs, post };
 }
 
 function digest(algorithm: string, data: Uint8Array): Promise<ArrayBuffer> {

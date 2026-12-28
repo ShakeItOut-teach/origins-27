@@ -118,6 +118,20 @@ describe("le passage d'une partie vers l'application (ADR 0237)", () => {
     expect(t.db.calls.some((call) => call.name === "deleteUser")).toBe(false);
   });
 
+  it("le choix montre le nom choisi, même sans partie en base", async () => {
+    const t = setup();
+    const [app, browser] = [ACCOUNTS.APPLI.id, ACCOUNTS.NAVIGATEUR.id];
+    t.played.add(app);
+    t.names.set(app, "Ada").set(browser, "Grace");
+    t.lost.add(app);
+    await give(t, await open(t));
+    expect((await wait(t)).body).toEqual({
+      status: "choice",
+      coming: { name: "Grace", level: 1, since: START },
+      here: { name: "Ada", level: null, since: START + 5 },
+    });
+  });
+
   it("un code faux, périmé, ou le sien : rien ne part", async () => {
     const t = setup();
     const code = await open(t);

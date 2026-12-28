@@ -5959,7 +5959,9 @@ begin
   end if;
   delete from public.planches where joueur = appli;
   insert into public.noms (joueur, nom, forme) values (appli, 'Essai passage', 'essaipassage');
-  if public.attendre_passage(repeat('5', 64), appli, false, t + 2) ->> 'etat' <> 'choix' then
+  rendu := public.attendre_passage(repeat('5', 64), appli, false, t + 2);
+  if rendu ->> 'etat' <> 'choix' or rendu ->> 'nom_pour' is distinct from 'Essai passage'
+    or rendu -> 'nom_de' <> 'null'::jsonb then
     raise exception 'ECHEC : un compte qui a un nom est dit vide, donc effacé sans demander';
   end if;
   delete from public.noms where joueur = appli;
