@@ -242,7 +242,7 @@ Une étape vers un bouton de fiche passe d'abord par l'organite qui la porte (`v
 | VII  | Puiser dans un gisement             | Envoyez une récolte vers un gisement.          | Les gisements sont à tous : ils se vident, puis se remplissent. Arrivez tôt.                                                                      | Carte → un gisement → Envoyer                                                                              |
 | VII  | Migrer                              | Voyez où votre cellule peut monter.            | Plus haut : plus de richesses, mais des voisins plus forts.                                                                                       | Carte → Migrer                                                                                             |
 | VII  | Le calendrier                       | Ouvrez le calendrier.                          | Désormais, chaque ouverture a sa date : le calendrier la donne.                                                                                   | Carte · Calendrier                                                                                         |
-| VIII | Votre rang                          | Trouvez votre rang.                            | Votre puissance vous classe. Votre ligue vous récompense chaque minuit.                                                                           | Saison · Classement                                                                                        |
+| VIII | Votre rang                          | Trouvez votre rang.                            | Chaque minuit sauf le dernier, votre ligue vous récompense. Aux {leagueTop} premiers de l’océan, des coffres de héros.                            | Saison · Classement                                                                                        |
 | VIII | Le concours                         | Ouvrez le concours de la semaine.              | Chaque semaine, un thème. Les meilleurs de la semaine gagnent un coffre.                                                                          | Saison · Concours                                                                                          |
 | VIII | Un prédateur                        | Trouvez un prédateur dans l’océan.             | Durs à battre, ils rapportent gros.                                                                                                               | Carte → un prédateur                                                                                       |
 | VIII | Les évolutions                      | Exprimez une évolution.                        | Le {o:nucleus} exprime des bonus durables pour votre cellule.                                                                                     | Évoluer · Évolutions → Exprimer                                                                            |
@@ -273,7 +273,8 @@ table de déblocage, jamais recopié. Première liste, et l'élément de chacune
 - « Je n'ai plus d'énergie. » (`energy`) ;
 - « Mes cellules filles meurent. Pourquoi ? » (`troops`) ;
 - « Peut-on m'attaquer ? » (`defense`) ;
-- « Quand s'ouvre la suite ? » (`calendar`).
+- « Quand s'ouvre la suite ? » (`calendar`) ;
+- « Que gagne-t-on au classement ? » (`leagues`).
 
 Elles sont dans `packages/data/src/faq.ts`, leurs textes `faq.<id>.q` et `faq.<id>.a` dans
 `i18n/fr/faq.ts` et `i18n/en/faq.ts`. Une réponse prend ses chiffres par les mêmes trous que
