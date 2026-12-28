@@ -56,7 +56,9 @@ export const frPassage = {
     "La partie ouverte ici a changé\u00a0: rien n’est parti. Pour emporter celle d’ici maintenant, touchez «\u00a0Continuer\u00a0».",
   "passage.confirm.title": "Votre partie va quitter {here}",
   "passage.confirm.text":
-    "Elle s’ouvrira sur l’appareil qui affiche ce code, demandé il y a {n}\u00a0min. Tout la suit\u00a0: votre cellule, votre alliance, vos amis.",
+    "Elle s’ouvrira sur l’appareil qui affiche ce code, demandé {when}. Tout la suit\u00a0: votre cellule, vos héros et tout ce que vous avez gagné.",
+  "passage.confirm.now": "il y a moins d’une minute",
+  "passage.confirm.ago": "il y a {n}\u00a0min",
   "passage.confirm.after":
     "Elle ne s’ouvrira plus ici, à moins que vous ne la rameniez. Si ce code vient de quelqu’un d’autre, c’est lui qui aura votre partie.",
   "passage.confirm.yes": "Oui, emporter ma partie",
@@ -98,7 +100,7 @@ export const frPassage = {
   "passage.choice.later": "Décider plus tard",
   "passage.erase.title": "Effacer «\u00a0{name}\u00a0»\u00a0?",
   "passage.erase.text":
-    "C’est la partie {of}\u00a0: {facts}. Sa cellule, ses héros, ses amis et son nom disparaissent, et personne ne pourra les retrouver.",
+    "C’est la partie {of}. {facts}. Sa cellule, ses héros et tout le reste disparaissent, et personne ne pourra les retrouver.",
   "passage.erase.other": "«\u00a0{name}\u00a0» reste, et s’ouvre ici.",
   "passage.erase.no": "Revenir au choix",
   "passage.erase.yes": "Effacer cette partie",
@@ -107,7 +109,7 @@ export const frPassage = {
   "passage.done.stayed":
     "Vous gardez la partie qui était déjà ici. Celle {of} s’efface pour de bon.",
   "passage.done.notify":
-    "Pour être prévenu d’une attaque, allumez les notifications dans «\u00a0Ma partie\u00a0», onglet Réglages.",
+    "Pour que le téléphone vous prévienne, allumez les notifications dans «\u00a0Ma partie\u00a0», onglet Réglages.",
   "passage.refused.title": "Cette partie ne s’ouvre pas",
   "passage.refused.text": "Rien n’a été effacé. Vous retrouvez la partie qui était déjà ici.",
   "passage.refused.kept":
@@ -156,7 +158,9 @@ export const enPassage = {
     "The game open here has changed: nothing has left. To take the one open here now, tap “Continue”.",
   "passage.confirm.title": "Your game is about to leave {here}",
   "passage.confirm.text":
-    "It will open on the device showing this code, requested {n}\u00a0min ago. Everything follows: your cell, your alliance, your friends.",
+    "It will open on the device showing this code, requested {when}. Everything follows: your cell, your heroes and all you have earned.",
+  "passage.confirm.now": "less than a minute ago",
+  "passage.confirm.ago": "{n}\u00a0min ago",
   "passage.confirm.after":
     "It will no longer open here, unless you bring it back. If this code comes from someone else, they will have your game.",
   "passage.confirm.yes": "Yes, take my game",
@@ -178,7 +182,7 @@ export const enPassage = {
   "passage.code.app": "Open Origins\u00a027 from your home screen.",
   "passage.code.path": "Tap “My game”, “Settings”, then “Type the code”.",
   "passage.code.return": "Come back here: your game arrives.",
-  "passage.code.left": "This code works for {n} more minutes.",
+  "passage.code.left": "This code still works for {n}\u00a0min.",
   "passage.code.copy": "Copy the code",
   "passage.code.copied": "Code copied",
   "passage.expired.title": "This code no longer works",
@@ -196,7 +200,7 @@ export const enPassage = {
   "passage.choice.later": "Decide later",
   "passage.erase.title": "Erase “{name}”?",
   "passage.erase.text":
-    "This is the game {of}: {facts}. Its cell, its heroes, its friends and its name disappear, and nobody can bring them back.",
+    "This is the game {of}. {facts}. Its cell, its heroes and everything else disappear, and nobody can bring them back.",
   "passage.erase.other": "“{name}” stays, and opens here.",
   "passage.erase.no": "Back to the choice",
   "passage.erase.yes": "Erase this game",
@@ -205,7 +209,7 @@ export const enPassage = {
   "passage.done.stayed":
     "You keep the game that was already here. The one {of} is being erased for good.",
   "passage.done.notify":
-    "To be warned of an attack, turn notifications on in “My game”, Settings tab.",
+    "To have your phone alert you, turn notifications on in “My game”, Settings tab.",
   "passage.refused.title": "This game does not open",
   "passage.refused.text": "Nothing was erased. You are back in the game that was already here.",
   "passage.refused.kept":

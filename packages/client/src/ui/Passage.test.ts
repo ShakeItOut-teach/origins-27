@@ -144,7 +144,7 @@ describe("effacer la partie qu'on ne garde pas (ADR 0237)", () => {
       ...{ kind: "erase", keep, coming: COMING, here: HERE },
     });
     expect(html).toMatch(new RegExp(`<h1[^>]*>Effacer «\u00a0${name}\u00a0»\u00a0\\?</h1>`));
-    expect(html).toContain(`C’est la partie ${of}\u00a0: ${facts}.`);
+    expect(html).toContain(`C’est la partie ${of}. ${facts}.`);
     expect(buttons.map(({ props }) => [props["data-testid"], props["data-kind"]])).toEqual([
       ["passage-erase-no", "main"],
       ["passage-erase-yes", "danger"],
@@ -174,6 +174,28 @@ describe("les autres écrans du passage", () => {
 
   it("un code déjà fini ne promet jamais zéro minute", () => {
     expect(open({ kind: "code", code: "12345678", until: NOW - 1 }).html).toContain("1\u00a0min");
+  });
+
+  it.each([
+    ["fr", 0, "demandé il y a moins d’une minute.", "0"],
+    ["fr", 2, "demandé il y a 2\u00a0min.", "moins"],
+    ["en", 0, "requested less than a minute ago.", "0"],
+    ["en", 2, "requested 2\u00a0min ago.", "less"],
+  ] as const)(
+    "un code demandé (%s, %i min) ne dit jamais zéro minute",
+    (lang, minutes, said, not) => {
+      const by = { access: "a", refresh: "r" };
+      const { html } = open({ kind: "confirm", code: "12345674", minutes, by }, { lang });
+      const text = /passage-text"[^>]*>([^<]+)/.exec(html)?.[1] ?? "";
+      expect(text).toContain(said);
+      expect(text).not.toContain(not);
+    },
+  );
+
+  it("la dernière minute du code s'écrit juste en anglais", () => {
+    const { html } = open({ kind: "code", code: "12345678", until: NOW + 1 }, { lang: "en" });
+    expect(html).toContain("still works for 1\u00a0min.");
+    expect(html).not.toContain("minutes");
   });
 
   it("emporter prévient avant, et « Non » garde la partie ici", () => {

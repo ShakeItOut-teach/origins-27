@@ -14,6 +14,7 @@ export function PassageConfirm(props: {
   readonly onNo: () => void;
 }) {
   const { words, code, minutes, busy, onYes, onNo } = props;
+  const when = passageText(words, `passage.confirm.${minutes < 1 ? "now" : "ago"}`, { n: minutes });
   return (
     <PassageFrame
       {...{ words, busy }}
@@ -24,7 +25,7 @@ export function PassageConfirm(props: {
       <strong className="passage-digits" aria-label={codeSpelled(code)}>
         {codeShown(code)}
       </strong>
-      <p className="passage-text">{passageText(words, "passage.confirm.text", { n: minutes })}</p>
+      <p className="passage-text">{passageText(words, "passage.confirm.text", { when })}</p>
       <p className="passage-said is-wrong">
         <LineIcon name="warning" size={20} />
         <span>{passageText(words, "passage.confirm.after")}</span>

@@ -388,6 +388,11 @@ const APART: readonly (readonly [
 ];
 
 describe("textes", () => {
+  it("les textes du passage ne nomment aucune mécanique à débloquer (F-03)", () => {
+    const told = [...Object.values(frPassage), ...Object.values(enPassage)].join("\n");
+    expect(told).not.toMatch(/alliance|\bamis?\b|attaque|friend|attack/i);
+  });
+
   it.each(APART)(
     "les textes %s : mêmes clés, aucun texte vide, aucune apostrophe droite, aucune clé partagée",
     (name, french, english) => {
