@@ -1,7 +1,6 @@
 import { BALANCE } from "@o27/data";
 import { isRivalId } from "./places";
-
-const HOUR_MS = 3_600_000;
+import { HOUR_MS } from "./types";
 
 export function grudgeEndsAt(reopensAt: number): number {
   return reopensAt + BALANCE.rivals.grudgeHours * HOUR_MS;

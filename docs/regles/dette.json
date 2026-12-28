@@ -968,7 +968,7 @@
       "packages/core/src/types/crowd.ts": 43,
       "packages/core/src/types/events.ts": 42,
       "packages/core/src/types/result.ts": 41,
-      "packages/core/src/types/state.ts": 155,
+      "packages/core/src/types/state.ts": 154,
       "packages/core/src/types/units.ts": 7,
       "packages/core/src/undo-window.ts": 13,
       "packages/core/src/undo.test.ts": 6,
