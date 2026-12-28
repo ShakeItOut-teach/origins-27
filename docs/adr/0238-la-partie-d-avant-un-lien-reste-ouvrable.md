@@ -25,8 +25,9 @@ Même perte quand le serveur ne reconnaît plus la session de A, **400 `{ "error
 2. **L'appareil n'oublie A que si le serveur dit l'avoir amenée, ou qu'il n'y a rien à garder** (`kept` faux). Dans tout autre cas, 400 et champ absent
    compris, il range sa session dans `o27.parties-gardees.v1`. **Une exception** : si le service des comptes refuse de renouveler cette session (400 ou
    401, avant même l'appel à `/reprendre`), elle n'ouvre plus rien ; elle est oubliée, sans fenêtre. Le téléphone neuf qui retrouve sa partie n'a rien récolté : il ne voit aucune fenêtre.
-3. **Le joueur le sait, avant et après.** Avant : la phrase sous « Recevoir le lien » dit que la partie d'ici restera gardée. Après : une seule fois,
-   une fenêtre dit qu'une autre partie est ouverte, que celle d'avant n'est pas effacée, et où elle est. « Continuer » est le premier bouton. Elle
+3. **Le joueur le sait, avant et après.** Avant : la phrase sous « Recevoir le lien » dit que la partie d'ici restera gardée ; là où elle ne
+   peut pas se rouvrir (point 11), elle dit que le joueur risque de ne plus pouvoir la rouvrir. Après, là où elle peut se rouvrir : une seule fois, une
+   fenêtre dit qu'une autre partie est ouverte, que celle d'avant n'est pas effacée, et où elle est. « Continuer » est le premier bouton. Elle
    attend que le lien ait répondu et que l'écran soit libre. Si son morceau n'arrive pas, elle revient à la visite suivante.
 4. **Il peut en changer.** La fenêtre et les Réglages ouvrent la partie gardée ; celle du moment prend alors sa place. Aucune des deux n'est effacée, sur
    l'appareil comme au serveur. **Fermer pendant l'ouverture, c'est renoncer** : la partie du moment reste, l'autre garde sa session renouvelée. La partie
@@ -49,7 +50,9 @@ Même perte quand le serveur ne reconnaît plus la session de A, **400 `{ "error
     écrivent, dont plusieurs sans regarder ce qu'ils remplacent. Quatre conditions, les mêmes pour la montrer et pour l'ouvrir (`canReopen`) : être à la
     nouvelle adresse (ADR 0132), dans un navigateur qui a des verrous (`navigator.locks`), sans déménagement noté, sans arrivée en attente de sa réponse.
     Ailleurs, elle reste gardée sans être montrée : ni fenêtre, ni ligne dans les Réglages, ni bouton « Retirer de cet appareil ». Une arrivée soldée la
-    fait revenir. À l'ancienne adresse, elle ne s'ouvre donc jamais : sa clé reste dans le navigateur, et sa partie au serveur.
+    fait revenir. À l'ancienne adresse, elle ne s'ouvre donc jamais : sa clé reste dans le navigateur, et sa partie au serveur. Si la partie du moment
+    déménage ensuite (« Emporter ma partie »), l'ancienne adresse n'a plus de session et renvoie aussitôt à la nouvelle : la partie gardée y attend
+    toujours, mais plus aucun chemin n'y ramène.
     **Réponse du propriétaire sur cette limite : attendue.**
 12. **Oublier une session ne vide que la sienne.** Supprimer son compte, ou repartir de zéro, laisse en place la partie qu'un autre onglet vient de
     rouvrir. Le compte supprimé quitte la liste par son identité. À la nouvelle adresse, un code renvoyé par l'ancienne est noté avant d'être présenté :

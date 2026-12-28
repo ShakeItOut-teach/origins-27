@@ -1,7 +1,7 @@
 /** Textes français : les notes de mise à jour (ADR 0100, point 8). */
 export const frUpdates = {
   "update.keptGame":
-    "Quand un courriel ouvre une autre partie, celle que vous jouiez reste gardée\u00A0: rouvrez-la dans «\u00A0Ma partie\u00A0», onglet Réglages.",
+    "Quand un courriel ouvre une autre partie, celle que vous jouiez reste gardée\u00A0: si elle peut se rouvrir ici, elle est dans «\u00A0Ma partie\u00A0», onglet Réglages.",
   "update.evolutionChain":
     "Les évolutions se remontent case par case\u00A0: montez celle d’en dessous pour ouvrir la suivante. Vous gardez tous vos niveaux.",
   "update.specimens":

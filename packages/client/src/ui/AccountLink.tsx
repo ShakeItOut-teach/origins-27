@@ -1,6 +1,8 @@
+import { enLink, frLink } from "@o27/data";
 import type { TextKey } from "@o27/data";
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import type { Account, LinkResult } from "../game/api";
+import { Kept } from "../game/keptDesk";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 
@@ -25,6 +27,12 @@ const RESULT_TEXT: Readonly<Record<LinkResult, TextKey>> = {
   tooMany: "account.tooMany",
   failed: "account.failed",
 };
+
+export function LinkNote({ lang }: { readonly lang: Lang }) {
+  const isShut = useContext(Kept)?.games.canReopen() === false;
+  const shut = (lang === "fr" ? frLink : enLink)["link.kept.note"];
+  return <p className="account-note">{isShut ? shut : translate(lang, "account.note")}</p>;
+}
 
 export function AccountLink({ account, lang, shown, busy, onBusy }: Props) {
   const t = (key: TextKey): string => translate(lang, key);
@@ -110,7 +118,7 @@ export function AccountLink({ account, lang, shown, busy, onBusy }: Props) {
       <button type="submit" className="button" disabled={busy} data-testid="account-send">
         {t("account.send")}
       </button>
-      <p className="account-note">{t("account.note")}</p>
+      <LinkNote lang={lang} />
     </form>
   );
 }

@@ -3,7 +3,7 @@ import type { UpdateTextKey } from "../fr/updates";
 
 export const enUpdates = {
   "update.keptGame":
-    "When an email opens another game, your previous game stays kept: open it again in “My game”, Settings tab.",
+    "When an email opens another game, your previous game stays kept: if it can open again here, it is in “My game”, Settings tab.",
   "update.evolutionChain":
     "Evolutions now climb step by step: raise an evolution to open the next on its branch. You keep all your levels.",
   "update.specimens":
