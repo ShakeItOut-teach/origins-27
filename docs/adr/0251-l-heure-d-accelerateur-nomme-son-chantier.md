@@ -8,6 +8,8 @@ Change en partie l'ADR 0219, points 5 à 7 : l'ordre « une heure » nomme lui a
 cours se dit, sous les boutons ouverts. Aucun chiffre d'équilibre, aucune règle du livre, aucune
 dépendance, aucune migration ; la sauvegarde ne change pas de version.
 
+Complété par l'ADR 0255 (2026-12-28) : la recherche d'un niveau des cellules filles est une troisième cible, avec sa propre phrase.
+
 ## Contexte
 
 La revue de « Finir depuis la file » (ADR 0244) a relevé ce point (T1-10) : l'ordre « Accélérer de 1 h » (`useBoost` sans `through`) ne

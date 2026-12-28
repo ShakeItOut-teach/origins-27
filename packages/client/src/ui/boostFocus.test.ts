@@ -115,18 +115,23 @@ const stock = (state: PlayerState, onOrder: (order: Order) => boolean): [Page, o
 };
 
 it("le stock ne propose plus d'accélérer une recherche quand tous les niveaux sont acquis", () => {
-  const targets = (troopRank: number, more: Partial<PlayerState> = {}) => {
+  const rows = (troopRank: number, more: Partial<PlayerState> = {}) => {
     const first = { ...alone("construction", HOUR), troopRank, ...more };
     const [page, props] = stock(first, () => true);
     const view = mountLive(page as (props: object) => unknown, props);
-    return (walk(view.tree()) as Given[])
-      .filter((one) => one.type === StockBoost)
-      .map((one) => one.props.target);
+    return (walk(view.tree()) as Given[]).filter((one) => one.type === StockBoost);
   };
+  const targets = (...given: Parameters<typeof rows>) =>
+    rows(...given)
+      .filter(
+        (one) => mountLive(one.type as (props: object) => unknown, one.props).tree() !== false,
+      )
+      .map((one) => one.props.target);
   expect(targets(4)).toEqual(["construction", "research", "rankResearch"]);
   const last = { rank: 5, endsAt: NOW + HOUR };
   expect(targets(4, { rankResearch: last })).toContain("rankResearch");
   expect(targets(5)).toEqual(["construction", "research"]);
+  expect(rows(5)).toHaveLength(3);
 });
 
 afterEach(() => {

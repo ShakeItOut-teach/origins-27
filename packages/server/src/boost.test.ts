@@ -173,6 +173,7 @@ describe("useBoost sur la recherche d'un niveau des cellules filles, par le serv
     t.time.now = AT + 4 * HOUR;
     expect(await send(1, level("finish"))).toMatchObject(refusal("nothingToBoost"));
     expect(await send(2, level("all"))).toMatchObject(refusal("nothingToBoost"));
+    expect(await send(4, level("hour"))).toMatchObject(refusal("nothingToBoost"));
     expect(await send(3, { type: "useBoost", target: "rankResearch" })).toMatchObject(
       refusal("nothingToBoost"),
     );
@@ -186,6 +187,16 @@ describe("useBoost sur la recherche d'un niveau des cellules filles, par le serv
     expect(await send(1, level("finish", 3))).toMatchObject(refusal("nothingToBoost"));
     expect(kept()).toMatchObject({ troopRank: 3, boostMs: 90 * HOUR });
     expect(kept().rankResearch).toEqual({ rank: 4, endsAt: AT + 36 * HOUR });
+  });
+
+  it("une heure en retard n'entame pas la recherche du niveau suivant, nommée elle l'accélère", async () => {
+    const { send, kept } = served(90, searching(36 * HOUR, 4));
+    expect(await send(1, level("hour", 3))).toMatchObject(refusal("nothingToBoost"));
+    expect(kept().boostMs).toBe(90 * HOUR);
+    expect(kept().rankResearch).toEqual({ rank: 4, endsAt: AT + 36 * HOUR });
+    expect(await send(2, level("hour", 4))).toMatchObject(DONE);
+    expect(kept().boostMs).toBe(89 * HOUR);
+    expect(kept().rankResearch).toEqual({ rank: 4, endsAt: AT + 35 * HOUR });
   });
 
   it("refusé quand la réserve ne suffit pas, et avant le palier des accélérateurs", async () => {
@@ -216,8 +227,9 @@ describe("useBoost sur la recherche d'un niveau des cellules filles, par le serv
   it("compte à part ce qui accélère une recherche des cellules filles (C-17)", async () => {
     const { t, send } = served(40, searching(23 * HOUR));
     await send(1, { type: "useBoost", target: "rankResearch" });
-    await send(2, level("finish"));
+    await send(2, level("hour"));
     await send(3, level("finish"));
+    await send(4, level("finish"));
     const poor = served(1, searching(23 * HOUR));
     await poor.send(1, level("all"));
     await Promise.all([t.settle(), poor.t.settle()]);
@@ -225,7 +237,7 @@ describe("useBoost sur la recherche d'un niveau des cellules filles, par le serv
       (db.argsOf("noter_gestes") as { p_gestes: unknown }[]).map(({ p_gestes }) => p_gestes),
     );
     expect(counted).toEqual([
-      [{ boostRankHour: 1 }, { boostRankFinish: 1 }],
+      [{ boostRankHour: 1 }, { boostRankHour: 1 }, { boostRankFinish: 1 }],
       [{ boostRankAll: 1 }],
     ]);
   });

@@ -1,4 +1,4 @@
-import { boostChoices } from "@o27/core";
+import { boostChoices, rankResearchOffer } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import type { BoostTarget, Order, TextKey } from "@o27/data";
 import { useId } from "react";
@@ -34,7 +34,8 @@ export function StockBoost({ state, lang, target, onOrder }: Props) {
       {translate(lang, refused)}
     </p>
   );
-  if (state.boostMs <= 0 || !isOrderOpen("useBoost", state.tier)) return told;
+  const over = target === "rankResearch" && rankResearchOffer(state).blocked === "maxLevel";
+  if (over || state.boostMs <= 0 || !isOrderOpen("useBoost", state.tier)) return told;
   const [speedUp, finish, idle] = WORDS[target];
   const [first, whole] = boostChoices(state, target);
   const waiting = state[target] === null;

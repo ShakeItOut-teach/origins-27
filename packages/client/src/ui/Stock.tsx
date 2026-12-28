@@ -1,4 +1,4 @@
-import { onLand, rankResearchOffer } from "@o27/core";
+import { onLand } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { BALANCE } from "@o27/data";
 import type { Order, TextKey } from "@o27/data";
@@ -260,9 +260,7 @@ function StockSheet(props: {
           )}
           <StockBoost {...{ state, lang }} onOrder={speedUp} target="construction" />
           <StockBoost {...{ state, lang }} onOrder={speedUp} target="research" />
-          {rankResearchOffer(state).blocked !== "maxLevel" && (
-            <StockBoost {...{ state, lang }} onOrder={speedUp} target="rankResearch" />
-          )}
+          <StockBoost {...{ state, lang }} onOrder={speedUp} target="rankResearch" />
         </section>
       </div>
     </SheetFrame>

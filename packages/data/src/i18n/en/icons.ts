@@ -30,6 +30,7 @@ export const enIcons = {
     "Nothing was sped up: you no longer have enough boosters. Chests give more.",
   "boost.refusedGone": "Nothing was spent: that worksite was no longer under way.",
   "boost.refusedGoneResearch": "Nothing was spent: that evolution was no longer under way.",
+  "boost.refusedGoneRank": "Nothing was spent: that research was no longer under way.",
   "slide.next.label": "Next step: {what}",
   "slide.withQueue": "{o}, {n} queued",
   "sheet.about": "About this organelle",

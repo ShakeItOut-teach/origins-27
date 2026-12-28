@@ -27,6 +27,7 @@ export const frIcons = {
     "Rien n’a été accéléré\u00A0: vos accélérateurs ne suffisent plus. Les coffres en donnent.",
   "boost.refusedGone": "Rien n’a été dépensé\u00A0: ce chantier n’était plus en cours.",
   "boost.refusedGoneResearch": "Rien n’a été dépensé\u00A0: cette évolution n’était plus en cours.",
+  "boost.refusedGoneRank": "Rien n’a été dépensé\u00A0: cette recherche n’était plus en cours.",
   "slide.next.label": "Prochain pas\u00A0: {what}",
   "slide.withQueue": "{o}, {n} en file",
   "sheet.about": "À propos de cet organite",

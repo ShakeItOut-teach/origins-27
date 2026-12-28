@@ -35,6 +35,8 @@ const STOCK_SAID = "stock-refused-rankResearch";
 const research = (left) => ({ rankResearch: { rank: 3, endsAt: left } });
 const LONG = research(23 * HOUR + 20 * MINUTE);
 
+const GONE = { fr: /cette recherche n’était plus en cours/, en: /that research was no longer/ };
+const DONE = { rankResearch: null, boostMs: 40 * HOUR };
 const TOO_FEW = { fr: /ne suffisent plus/, en: /no longer have enough/ };
 
 const SCENES = {
@@ -71,6 +73,11 @@ const SCENES = {
     ...{ state: { ...LONG, boosts: 40 * HOUR }, press: WHOLE, word: "refus" },
     ...{ has: [ONE, WHOLE, SAID], misses: ["rank-note"], says: TOO_FEW },
   },
+  "niveau-refus-fini": {
+    ...{ state: { ...LONG, boosts: 40 * HOUR }, press: WHOLE, word: "refus", says: GONE },
+    ...{ error: "nothingToBoost", late: { ...DONE, troopRank: 3 } },
+    ...{ look: SAID, has: ["rank-next", "rank-note", SAID], misses: [ONE, WHOLE] },
+  },
   "niveau-panne": {
     ...{ state: { ...LONG, boosts: 40 * HOUR }, press: WHOLE, word: "panne", misses: [ONE] },
   },
@@ -106,9 +113,15 @@ const SCENES = {
     ...{ press: STOCK_WHOLE, word: "refus", says: TOO_FEW },
     has: [STOCK_WHOLE, STOCK_SAID],
   },
+  "stock-refus-fini": {
+    state: { rankResearch: { rank: 5, endsAt: 3 * HOUR }, troopRank: 4, boosts: 40 * HOUR },
+    ...{ open: STOCK, root: "stock-boosts", press: STOCK_WHOLE, word: "refus", says: GONE },
+    ...{ error: "nothingToBoost", late: { ...DONE, troopRank: 5 } },
+    ...{ has: [STOCK_SAID], misses: ["stock-boost-rankResearch", STOCK_WHOLE] },
+  },
   "stock-refus-vide": {
     ...{ state: { ...LONG, boosts: 40 * HOUR }, open: STOCK, root: "stock-body" },
-    ...{ press: STOCK_WHOLE, word: "refus", left: 0, says: TOO_FEW },
+    ...{ press: STOCK_WHOLE, word: "refus", late: { boostMs: 0 }, says: TOO_FEW },
     ...{ has: ["stock-empty", STOCK_SAID], misses: ["stock-boosts", STOCK_WHOLE] },
   },
 };
@@ -117,12 +130,12 @@ const ORDERS = `(() => {
   const real = window.fetch.bind(window);
   window.fetch = (input, init) => {
     if (!/jeu\\/ordre$/.test(String(input?.url ?? input))) return real(input, init);
-    const { word, after } = window.__monde.word;
+    const { word, after, error } = window.__monde.word;
     const json = (body, status = 200) =>
       Promise.resolve(new Response(JSON.stringify(body), { status }));
     if (word === "attente") return new Promise(() => undefined);
     if (word === "panne") return json({}, 500);
-    if (word === "refus") return json({ ...after, outcome: { ok: false, error: "noBoost" } });
+    if (word === "refus") return json({ ...after, outcome: { ok: false, error } });
     return json({ ...after, outcome: { ok: true } });
   };
 })();`;
@@ -173,8 +186,8 @@ function visitOf({ core, build }, scene) {
   return { state: made, absence: core.summarizeAbsence(made, made) };
 }
 
-function answered(core, { state }, { word = "bon", left = state.boostMs }) {
-  if (word !== "bon") return { state: { ...state, boostMs: left } };
+function answered(core, { state }, { word = "bon", late }) {
+  if (word !== "bon") return { state: { ...state, ...late } };
   const order = core.boostChoices(state, "rankResearch").at(-1)?.order;
   const step = order === undefined ? { ok: false } : core.applyOrder(state, order, state.now);
   return { state: step.ok ? step.state : state };
@@ -186,7 +199,7 @@ async function play(page, scene, visit, after) {
   await page.before(
     stub({
       ...{ lang: LANG, visit, page: PAGE, local: LOCAL, told: {} },
-      word: { word: scene.word ?? "bon", after },
+      word: { word: scene.word ?? "bon", after, error: scene.error ?? "noBoost" },
     }),
   );
   await page.before(ORDERS);

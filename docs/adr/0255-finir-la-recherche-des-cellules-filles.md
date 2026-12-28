@@ -3,8 +3,8 @@
 Date : 2026-12-28 · État : acceptée (accord du propriétaire du 28/12/2026) ; les points marqués « choix de Claude » sont à confirmer.
 Branche `finir-troupes`, partie de `main` (70e84f39).
 
-Change en partie l'ADR 0219 : un accélérateur a une troisième cible, et ses mesures d'usage aussi. Ni sauvegarde nouvelle, ni migration, ni
-chiffre d'équilibre, ni palier, ni dépendance.
+Change en partie l'ADR 0219 : un accélérateur a une troisième cible, et ses mesures d'usage aussi. Complète l'ADR 0251 :
+l'heure nomme aussi le niveau visé. Ni sauvegarde nouvelle, ni migration, ni chiffre d'équilibre, ni palier, ni dépendance.
 
 ## Contexte
 
@@ -29,8 +29,9 @@ Ces recherches durent 1, 24, 36 et 48 heures (`TROOP_RANKS`), moins ce que le R�
 1. **`useBoost` reçoit une troisième cible, `rankResearch`**, à côté de `construction` et `research`. Mêmes règles que l'ADR 0219 : on ne retire
    que le temps gagné, à la milliseconde ; une heure à la fois, « Finir », ou toute la réserve quand elle est courte ; rien avant le palier 7, où
    les accélérateurs s'ouvrent. La première de ces recherches s'ouvre au palier 4 : elle s'attend encore entre les paliers 4 et 6.
-2. **L'ordre nomme le niveau cherché** : `through: { goal, what: "troopRank", level }`. Un « Finir » arrivé trop tard est refusé
-   (`nothingToBoost`) : il n'entame jamais la recherche du niveau suivant.
+2. **L'ordre nomme le niveau cherché** : `through: { goal, what: "troopRank", level }`. Une heure ou un « Finir » arrivé trop tard est
+   refusé (`nothingToBoost`) : il n'entame jamais la recherche du niveau suivant. Comme pour les deux autres cibles (ADR 0251), l'écran dit alors, sous
+   les boutons et dans le stock : « Rien n’a été dépensé : cette recherche n’était plus en cours. »
 3. **Les mêmes boutons** (`ui/BoostTools.tsx`), sous le temps qui reste, dans l'onglet Évoluer, page Cellules filles. Le focus revient à
    la rubrique après « Finir » ; un refus se dit sous les boutons, comme ailleurs. Le « ? » de la page nomme l'accélérateur quand il se montre (G-60).
    Pas d'« Annuler » : cette recherche n'en a jamais eu.
@@ -48,8 +49,8 @@ Aucun tuto ne parle des accélérateurs : il n'y a rien à y corriger. La légen
 
 ## Deux versions en même temps (C-16)
 
-- **Un site resté ouvert** envoie ses ordres d'avant : ils veulent dire la même chose et ne touchent pas à la recherche. La partie garde sa forme
-  (`rankResearch: { rank, endsAt }`) et sa version : il la relit sans recharger.
+- **Un site resté ouvert** envoie ses ordres d'avant, l'heure sans nom comprise : ils veulent dire la même chose et ne
+  touchent pas à la recherche. La partie garde sa forme (`rankResearch: { rank, endsAt }`) et sa version : il la relit sans recharger.
 - **Un site neuf devant un serveur d'avant**, le temps d'une mise en ligne : l'ordre est refusé comme mal formé, rien n'est retiré, l'écran reprend la
   partie du serveur et dit que rien n'a été accéléré.
 

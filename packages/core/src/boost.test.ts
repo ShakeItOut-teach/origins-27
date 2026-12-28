@@ -216,6 +216,21 @@ describe("finir d'un coup", () => {
     );
   });
 
+  it("une heure nomme le niveau visé : en retard, elle n'entame pas la recherche du suivant", () => {
+    const state = working(3 * HOUR, 40 * HOUR);
+    const [hour] = boostChoices(state, "rankResearch");
+    expect(hour?.order).toEqual(levelThree("hour"));
+    expect(refused(state, levelThree("hour"), NOW + 4 * HOUR)).toBe("nothingToBoost");
+    const next: PlayerState = {
+      ...state,
+      ...{ troopRank: 3, rankResearch: { rank: 4, endsAt: NOW + 9 * HOUR } },
+    };
+    expect(refused(next, levelThree("hour"))).toBe("nothingToBoost");
+    expect(done(next, levelThree("hour", 4))).toMatchObject({
+      ...{ boostMs: 39 * HOUR, rankResearch: { rank: 4, endsAt: NOW + 8 * HOUR } },
+    });
+  });
+
   it("rien n'est proposé avant le palier des accélérateurs", () => {
     const opens = orderTier("useBoost");
     for (const target of BOOST_TARGETS) {

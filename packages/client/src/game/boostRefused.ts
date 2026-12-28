@@ -6,11 +6,16 @@ import { isSameObject } from "./orderQueue";
 import { OrderRefusals } from "./orderRefusals";
 
 export type BoostRefusal =
-  "boost.refused" | "boost.refusedShort" | "boost.refusedGone" | "boost.refusedGoneResearch";
+  | "boost.refused"
+  | "boost.refusedShort"
+  | "boost.refusedGone"
+  | "boost.refusedGoneResearch"
+  | "boost.refusedGoneRank";
 
 const GONE = {
   construction: "boost.refusedGone",
   research: "boost.refusedGoneResearch",
+  rankResearch: "boost.refusedGoneRank",
 } as const satisfies Record<BoostTarget, BoostRefusal>;
 
 export const boostRefusal = (code: string | null): BoostRefusal =>

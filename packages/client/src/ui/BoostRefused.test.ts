@@ -201,6 +201,41 @@ describe("un « Finir » refusé dit pourquoi (F-05, G-38)", () => {
     expect(sheet.told()).toBe("Rien n’a été dépensé\u00A0: ce chantier n’était plus en cours.");
   });
 
+  it("refusé alors que la recherche d'un niveau a fini : dit sous les boutons et dans le stock", () => {
+    const gone = "Rien n’a été dépensé\u00A0: cette recherche n’était plus en cours.";
+    const next = { rank: 4, endsAt: NOW + 9 * HOUR };
+    for (const after of [
+      { troopRank: 3, rankResearch: null },
+      { troopRank: 3, rankResearch: next },
+      { troopRank: 3, rankResearch: null, boostMs: 0 },
+      { troopRank: 5, rankResearch: null },
+    ])
+      for (const goal of ["hour", "finish"] as const) {
+        const heard = hearing();
+        const page = tools("rankResearch", () => true);
+        const props = { lang: "fr" as const, target: "rankResearch" as const, onOrder: () => true };
+        const row = mountLive(StockBoost, { ...props, state: working });
+        const late: Order = {
+          ...{ type: "useBoost", target: "rankResearch" },
+          through: { goal, what: "troopRank", level: 3 },
+        };
+        const inStock = () => {
+          const nodes = walk(row.tree()) as Node[];
+          const told = nodes.find(
+            (one) => one.props["data-testid"] === "stock-refused-rankResearch",
+          );
+          return told?.props.children;
+        };
+        for (const listener of heard) listener(late, "nothingToBoost");
+        const state = { ...working, ...after };
+        page.become(state);
+        row.set({ ...props, state });
+        expect([page.told(), inStock()]).toEqual([gone, gone]);
+        page.touch("boost-rankResearch", 1000);
+        expect(page.told()).toBe(after.rankResearch === null ? gone : null);
+      }
+  });
+
   it("un toucher accepté efface la raison", () => {
     let answer = false;
     const sheet = tools("construction", () => answer);
