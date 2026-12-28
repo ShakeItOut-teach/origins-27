@@ -202,7 +202,7 @@ describe("un « Finir » refusé dit pourquoi (F-05, G-38)", () => {
   });
 
   it("refusé alors que la recherche d'un niveau a fini : dit sous les boutons et dans le stock", () => {
-    const gone = "Rien n’a été dépensé\u00A0: cette recherche n’était plus en cours.";
+    const gone = "Rien n’a été dépensé\u00A0: cette recherche de niveau n’était plus en cours.";
     const next = { rank: 4, endsAt: NOW + 9 * HOUR };
     for (const after of [
       { troopRank: 3, rankResearch: null },

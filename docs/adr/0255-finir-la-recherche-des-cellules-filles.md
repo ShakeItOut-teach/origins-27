@@ -31,7 +31,7 @@ Ces recherches durent 1, 24, 36 et 48 heures (`TROOP_RANKS`), moins ce que le R�
    les accélérateurs s'ouvrent. La première de ces recherches s'ouvre au palier 4 : elle s'attend encore entre les paliers 4 et 6.
 2. **L'ordre nomme le niveau cherché** : `through: { goal, what: "troopRank", level }`. Une heure ou un « Finir » arrivé trop tard est
    refusé (`nothingToBoost`) : il n'entame jamais la recherche du niveau suivant. Comme pour les deux autres cibles (ADR 0251), l'écran dit alors, sous
-   les boutons et dans le stock : « Rien n’a été dépensé : cette recherche n’était plus en cours. »
+   les boutons et dans le stock : « Rien n’a été dépensé : cette recherche de niveau n’était plus en cours. »
 3. **Les mêmes boutons** (`ui/BoostTools.tsx`), sous le temps qui reste, dans l'onglet Évoluer, page Cellules filles. Le focus revient à
    la rubrique après « Finir » ; un refus se dit sous les boutons, comme ailleurs. Le « ? » de la page nomme l'accélérateur quand il se montre (G-60).
    Pas d'« Annuler » : cette recherche n'en a jamais eu.

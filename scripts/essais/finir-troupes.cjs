@@ -35,7 +35,10 @@ const STOCK_SAID = "stock-refused-rankResearch";
 const research = (left) => ({ rankResearch: { rank: 3, endsAt: left } });
 const LONG = research(23 * HOUR + 20 * MINUTE);
 
-const GONE = { fr: /cette recherche n’était plus en cours/, en: /that research was no longer/ };
+const GONE = {
+  fr: /cette recherche de niveau n’était plus en cours/,
+  en: /that level research was no longer/,
+};
 const DONE = { rankResearch: null, boostMs: 40 * HOUR };
 const TOO_FEW = { fr: /ne suffisent plus/, en: /no longer have enough/ };
 
