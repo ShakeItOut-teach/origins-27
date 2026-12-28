@@ -283,6 +283,7 @@ export const ORDER_TYPES = [
   "assignHero",
   "starUpHero",
   "devourHero",
+  "followHero",
   "takeFriendChests",
 ] as const;
 export type OrderType = (typeof ORDER_TYPES)[number];

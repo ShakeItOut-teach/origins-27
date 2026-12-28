@@ -118,7 +118,7 @@ export const UNLOCKS: readonly Unlock[] = z.array(UnlockSchema).parse([
     condition: null,
     minDay: 5,
     ui: ["genome", "militaryResearch"],
-    orders: ["drill"],
+    orders: ["drill", "followHero"],
   },
   {
     tier: 9,

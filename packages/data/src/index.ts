@@ -150,6 +150,8 @@ export {
   HeroRulesSchema,
 } from "./heroes";
 export type { ChestRank, HeroId, HeroRarity, HeroRole, HeroSlot } from "./heroes";
+export { ESSENCE_SOURCES, FIGHT_ESSENCES, FightEssencesSchema } from "./fight-essences";
+export type { EssenceSource } from "./fight-essences";
 export { TROOP_NEXT } from "./splicing";
 export { PATHS, PathsSchema } from "./paths";
 export { GENE_ROWS } from "./gene-grid";
