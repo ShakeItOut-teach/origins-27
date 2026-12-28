@@ -12,6 +12,7 @@ import {
   deserializeState,
   friendCell,
   needsWorldPlace,
+  seasonDay,
   seasonEndOf,
   seasonEndsAt,
   serializeState,
@@ -36,7 +37,7 @@ import { OrderRequestSchema } from "@o27/data";
 import type { FriendArrival, Order } from "@o27/data";
 import { arrivalOf, takeBirthSeat } from "./friends";
 import type { FriendDeps, FriendSeat } from "./friends";
-import { afterCommit, contextFor, settleDue } from "./war";
+import { FightWaits, afterCommit, contextFor, settleDue } from "./war";
 import type { OrderContext, WarRepository } from "./war";
 import { recordPolitics } from "./politics";
 import type { PoliticsRepository } from "./politics";
@@ -96,7 +97,7 @@ export interface ServerDeps extends Pick<
    * Les vitrines des humains de la saison (monde partagé). Sans elle, l'océan n'a que des
    * organismes simulés.
    */
-  readonly crowd?: () => Promise<Crowd>;
+  readonly crowd?: (must?: boolean) => Promise<Crowd>;
   readonly apexTitle?: (playerId: string) => Promise<ApexTitle | null>;
   /** La file des combats entre humains. Sans elle, on n'attaque ni n'espionne un humain. */
   readonly war?: WarRepository;
@@ -149,6 +150,9 @@ interface Visit {
   readonly friendCode: string | null;
 }
 
+const meetsMidnight = (state: PlayerState, now: number): boolean =>
+  now < seasonEndsAt(state) && seasonDay(state, now) > seasonDay(state, state.now);
+
 /** La partie du joueur ; `null` pour un nouveau venu dans une saison déjà fermée. */
 async function loadOrCreate(
   deps: ServerDeps,
@@ -161,7 +165,7 @@ async function loadOrCreate(
   const born = loaded.version === 0;
   const unread = loaded.state.apexTitle === null && now < seasonEndsAt(loaded.state);
   const [crowd, title] = await Promise.all([
-    deps.crowd?.(),
+    deps.crowd?.(meetsMidnight(loaded.state, now)),
     unread && (visit !== null || born) ? deps.apexTitle?.(playerId) : null,
   ]);
   const titled = title ? withApexTitle(loaded.state, title) : loaded.state;
@@ -201,16 +205,13 @@ async function loadOrCreateAlone(
   return { state: invited ? welcomeInvitee(born) : born, version: 0, seat };
 }
 
-/**
- * Les combats entre humains arrivés à leur heure, joués avant de lire la partie. Une panne de
- * la file n'empêche jamais de jouer : on l'écrit dans le journal du serveur, et on continue.
- */
 async function settleFirst(deps: ServerDeps, playerId: string): Promise<void> {
   // Après la fermeture, aucun combat n'est plus joué : celui dû plus tard ne l'est jamais.
   const until = Math.min(deps.clock(), seasonEndOf(deps.seasonStart));
   try {
     await settleDue(deps, playerId, until);
   } catch (error) {
+    if (error instanceof FightWaits) throw error;
     deps.log?.(error);
   }
 }

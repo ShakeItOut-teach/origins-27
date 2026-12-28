@@ -11,6 +11,7 @@
  */
 import { ORGANELLE_IDS, RESOURCE_IDS, TROOP_IDS } from "@o27/data";
 import type { OrganelleId, ReportKind, ResourceId, TroopId } from "@o27/data";
+import { playerSeen } from "./energy";
 import { partyOf } from "./hunt";
 import { lockedIn } from "./splice-lots";
 import { awayParty } from "./troop-force";
@@ -55,7 +56,7 @@ export interface AbsenceSummary {
 /** Le joueur est là (un ordre, une visite) : on fige ce qu'il a, pour le prochain bilan. */
 export function stampPresence(state: PlayerState, at: number): PlayerState {
   return {
-    ...state,
+    ...playerSeen(state),
     presence: {
       at,
       resources: { ...state.resources },

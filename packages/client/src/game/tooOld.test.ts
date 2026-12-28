@@ -1,7 +1,9 @@
 import { createPlayer, serializeState, summarizeAbsence } from "@o27/core";
+import type { PlayerState } from "@o27/core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createApi } from "./api";
 import { countGesturesOn, pendingGestures } from "./gestures";
+import { duel } from "./sorties.fixture";
 import { createStore } from "./store";
 import type { Remote } from "./store";
 import { ClientTooOld, stopWhenTooOld } from "./tooOld";
@@ -147,6 +149,35 @@ describe("un site plus ancien que le serveur (R-06)", () => {
     await vi.advanceTimersByTimeAsync(3000 * 3 + 10);
     expect(tries).toBe(4);
     expect(guarded.outdated.isOutdated()).toBe(false);
+    stop();
+  });
+
+  it("la sorte de visite traverse la garde", async () => {
+    const told: (boolean | undefined)[] = [];
+    let server: PlayerState = state;
+    const remote: Remote = {
+      fetchState: (back) => {
+        told.push(back);
+        return Promise.resolve({ state: { ...server, now: Date.now() }, absence: null });
+      },
+      sendOrder: () => new Promise(() => undefined),
+    };
+    const store = createStore({
+      clock: () => Date.now(),
+      storage: memory(),
+      newSeed: () => 1,
+      remote: stopWhenTooOld(remote).remote,
+    });
+    const stop = store.start();
+    await vi.advanceTimersByTimeAsync(10);
+    expect(told).toEqual([true]);
+    store.leave();
+    await vi.advanceTimersByTimeAsync(10);
+    expect(told).toEqual([true, false]);
+    server = duel({ resolveAt: Date.now() + 1000 });
+    store.back();
+    await vi.advanceTimersByTimeAsync(20_000);
+    expect(told).toEqual([true, false, true, false]);
     stop();
   });
 

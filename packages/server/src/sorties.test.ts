@@ -231,8 +231,24 @@ describe("trois attaques contre des humains en même temps (ADR 0161)", () => {
   });
 });
 
+describe("l'heure de jeu réel de l'attaqué (ADR 0248)", () => {
+  it("un combat réglé pendant l'absence ne compte pas comme une présence", async () => {
+    const { war, time, deps, stateOf, order, raid } = await world();
+    const before = await stateOf("cible-0");
+    expect(before.firstHour?.leftMs).toBeGreaterThan(0);
+    expect(done(await order(raid(0)))).toMatchObject({ ok: true });
+    time.now = Math.max(...war.attacks().map((attack) => attack.record.resolveAt), before.energyAt);
+    time.now += 1000;
+    await handleState(deps, ALICE);
+    const after = await stateOf("cible-0");
+    expect(after.reports.filter((report) => report.kind === "defense")).toHaveLength(1);
+    expect(after.now).toBeGreaterThan(before.now);
+    expect(after.firstHour).toEqual(before.firstHour);
+  });
+});
+
 describe("la première attaque contre un rival est offerte (ADR 0241)", () => {
-  const TIRED = { energy: 0, energyAt: NOW };
+  const TIRED = { energy: 0, energyAt: NOW, firstHour: null };
 
   it("sans énergie, elle part contre un vrai joueur ; rejouée, elle ne donne rien de plus", async () => {
     const { war, stateOf, order, raid } = await world(TIRED);
@@ -364,7 +380,9 @@ describe("les ordres de sortie passent la porte du serveur", () => {
       const born = createPlayer(7, START, at, { worldSeed: 27, slot });
       const { state } = advance({ ...born, tier: 7, troops: partyOf({ hunter: 40 }) }, at);
       const targets = nearRivals(state).filter((rival) => !isAlly(state, rival));
-      const etat = JSON.parse(serializeState({ ...state, energy, energyAt: at })) as unknown;
+      const etat = JSON.parse(
+        serializeState({ ...state, energy, energyAt: at, firstHour: null }),
+      ) as unknown;
       const t = setup();
       t.states.set(player, { etat, version: 1 });
       const post = async (n: number, order: Order) =>

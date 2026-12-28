@@ -1,7 +1,7 @@
 import { BALANCE } from "@o27/data";
 import type { HeroId, Order, OrderType, TroopId } from "@o27/data";
 import type { OrderErrorCode, PlayerState, Sortie } from "./types";
-import { energyAt } from "./energy";
+import { energyAt, keptEnergy } from "./energy";
 
 export const SORTIE_ORDERS: readonly OrderType[] = [
   "sendExpedition",
@@ -179,7 +179,8 @@ function relaunched(state: PlayerState): Sortie | null {
   const next =
     trips.find((trip) => trip.auto === true) ?? trips.find((trip) => !trip.cancelled) ?? null;
   if (next === null || next.cancelled) return null;
-  return energyAt(state, next.returnsAt).energy < relaunchCost(next) ? null : next;
+  const spare = energyAt(state, next.returnsAt).energy - keptEnergy(state, next.returnsAt);
+  return spare < relaunchCost(next) ? null : next;
 }
 
 export function sortieSlots(state: PlayerState): SortieSlots {

@@ -31,11 +31,11 @@ la sortie des eaux, pas le jour.
   qui double »). Sous la mer, le plus haut rang de chaque organite est le 20
   (`BALANCE.higherRanks.maxLevel`). Une fois la lignée sur la terre ferme (`onLand`), chacun peut
   monter au rang 21 (`BALANCE.apex.landRanks.levels` = 1). Ce rang coûte et dure ce que donne la
-  suite des rangs (+27 % de prix, +22 % de durée, comme du 13 au 20), et son effet est celui d'un
+  suite des rangs (+28 % de prix, +29 % de durée, comme du 13 au 20, ADR 0250), et son effet est celui d'un
   rang de plus (production, bonus, défense… tous linéaires). Les règles d'augmentation restent :
   le Noyau commande, la Vacuole peut le devancer d'un rang. Seule la réserve change : au rang 21,
   la Vacuole la double (`landRanks.storageGrowthPercent` = 200) au lieu de la faire grandir de
-  27 %. Sous la mer, demander le rang 21 est refusé avec `needsLand` (« sortir des eaux »),
+  28 %. Sous la mer, demander le rang 21 est refusé avec `needsLand` (« sortir des eaux »),
   pendant la sortie des eaux comprise ; au rang 21, le refus redevient `maxLevel`. Les robots le
   prennent d'eux-mêmes (ils lisent `maxLevelOf`). Mesure : journal d'équilibrage, 15/12/2026.
   À l'écran (`game/landRank.ts`) : un APEX au rang 20 voit le rang 21 comme un niveau de plus,

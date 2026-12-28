@@ -1,5 +1,11 @@
 /** Textes français : les notes de mise à jour (ADR 0100, point 8). */
 export const frUpdates = {
+  "update.leagueHours":
+    "Chaque minuit sauf le dernier de la saison, votre ligue donne maintenant {leagueHours} heures de production de la cellule classée en son milieu. Les {leagueTop} premiers de l’océan gagnent aussi des coffres de héros.",
+  "update.higherLevels":
+    "Monter un organite coûte un peu plus à partir du niveau {dearFrom}, et peut prendre plus de temps à partir du niveau {slowFrom}. Vos niveaux et le chantier en cours ne changent pas. Un chantier en file garde son prix, mais peut durer plus longtemps.",
+  "update.hourWaits":
+    "Chaque saison, la première heure, où l’énergie se remplit dès qu’elle est vide, ne compte plus que le temps où vous jouez. Quittez le jeu\u00A0: le reste vous attend, jusqu’à {hourWithin} heures après votre première visite de la saison.",
   "update.passage":
     "Sur iPhone, votre partie passe du navigateur à l’application de l’écran d’accueil, sans courriel\u00A0: suivez «\u00A0Le jeu sur l’écran d’accueil\u00A0» dans «\u00A0Ma partie\u00A0», onglet Réglages.",
   "update.keptGame":
@@ -33,7 +39,7 @@ export const frUpdates = {
   "update.specimens":
     "Les cellules du jeu s’appellent maintenant «\u00A0Spécimen\u00A0», suivi d’un numéro. Derrière tout autre nom, il y a une vraie personne\u00A0: l’étiquette «\u00A0humain\u00A0» n’est plus utile, elle disparaît.",
   "update.quickFinish":
-    "Vos accélérateurs finissent d’un coup un chantier ou une évolution\u00A0: touchez «\u00A0Finir\u00A0».",
+    "Quand vos accélérateurs suffisent, ils finissent d’un coup un chantier ou une évolution\u00A0: touchez «\u00A0Finir\u00A0». Sinon, «\u00A0Accélérer\u00A0» le fait avancer, tant qu’il vous en reste.",
   "update.friendsTab":
     "«\u00A0Ma partie\u00A0» a un onglet Amis\u00A0: partagez votre lien ou votre QR code. Chaque ami qu’il amène reçoit un coffre de héros, et vous en vaut un dès qu’il est bien lancé.",
   "update.friendAsk":

@@ -168,8 +168,17 @@ describe("B-22 : le temps avance d'un bond, à coût borné", () => {
     expect(turns(state, state.now + 365 * DAY_MS)).toBeLessThanOrEqual(TURN_BUDGET);
   });
 
+  it("partir pendant la première heure ne coûte que quelques tours de plus", () => {
+    const open = army(1, BIGGEST_FILE);
+    const closed: PlayerState = { ...open, energyAt: open.now, firstHour: null };
+    const now = open.now + DAY_MS;
+    expect(open.energyAt).toBeGreaterThan(open.now);
+    expect(turns(open, now) - turns(closed, now)).toBeLessThanOrEqual(5);
+  });
+
   it("entre deux autres événements, toutes les naissances tiennent en un seul événement", () => {
-    const state = army(3, 500);
+    const open = army(3, 500);
+    const state: PlayerState = { ...open, energyAt: open.now, firstHour: null };
     const interval = trainMs(state, "hunter");
     const caught = advance(state, state.now + 100 * interval);
     const births = caught.events.filter((event) => event.type === "troopBorn");

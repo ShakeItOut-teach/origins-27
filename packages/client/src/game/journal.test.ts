@@ -195,18 +195,25 @@ describe("« Refaire » (QV-08)", () => {
     );
   });
 
-  it("pendant la première heure, « Refaire » garde le prix de la chasse, même quand l'envoi remplit l'énergie", () => {
-    const base = troopPlayer();
-    const state = { ...base, energy: 3, energyAt: base.now + 60_000 };
-    for (const prey of visiblePrey(27, 4)) {
-      const again = againChoice(
-        state,
-        report("hunt", { who: prey.id, battle: battle(1, 2) }),
-        true,
-      );
-      expect(again).toMatchObject({ refusal: null, energy: preyOffer(prey, state).energy });
-    }
-  });
+  it.each([
+    ["pendant une fenêtre", 60_000],
+    ["au retour d'une pause, avant la visite", -600_000],
+  ])(
+    "tant qu'il reste de la première heure, « Refaire » garde le prix de la chasse, même quand l'envoi remplit l'énergie : %s",
+    (_, window) => {
+      const base = troopPlayer();
+      const firstHour = { leftMs: 600_000, endsBy: base.now + 3_600_000 };
+      const state = { ...base, energy: 3, energyAt: base.now + window, firstHour };
+      for (const prey of visiblePrey(27, 4)) {
+        const again = againChoice(
+          state,
+          report("hunt", { who: prey.id, battle: battle(1, 2) }),
+          true,
+        );
+        expect(again).toMatchObject({ refusal: null, energy: preyOffer(prey, state).energy });
+      }
+    },
+  );
 
   it("un refus du moteur est dit avec le chemin", () => {
     const state = createPlayer(1, 0, 1000);

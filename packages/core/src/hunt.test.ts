@@ -3,6 +3,7 @@ import type { Order, TroopId } from "@o27/data";
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import {
+  SAVE_VERSION,
   advance,
   applyOrder,
   capacity,
@@ -41,7 +42,7 @@ function party(values: Partial<Record<TroopId, number>>): Record<TroopId, number
 
 /** Un joueur au palier 4, Pouponnière construite, riche, avec les cellules filles demandées. */
 function atTier4(troops: Partial<Record<TroopId, number>> = {}, seed = 7): PlayerState {
-  const base = { ...createPlayer(seed, T0, T0, WORLD), energyAt: T0 };
+  const base = { ...createPlayer(seed, T0, T0, WORLD), energyAt: T0, firstHour: null };
   return {
     ...base,
     tier: 4,
@@ -657,7 +658,7 @@ describe("garanties du moteur avec la chasse", () => {
       ),
     });
     const back = deserializeState(text);
-    expect(back.version).toBe(47);
+    expect(back.version).toBe(SAVE_VERSION);
     expect(back.resources).toEqual({ sugar: 500 * MICRO, bricks: 300 * MICRO, proteins: 0 });
     expect(back.organelles.nursery).toBe(0);
     expect(back.troops).toEqual(NONE);

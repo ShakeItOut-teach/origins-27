@@ -1,4 +1,4 @@
-import { DAY_MS, createPlayer, serializeState } from "@o27/core";
+import { SAVE_VERSION, DAY_MS, createPlayer, serializeState } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { GESTURE_KEEP_DAYS, GESTURE_MAX } from "@o27/data";
 import type { BoostGoal } from "@o27/data";
@@ -113,7 +113,7 @@ describe("useBoost, par le serveur (ADR 0219)", () => {
     expect(boostMs).toBe(0);
     store({ ...former, version: 44, boosts: 135 });
     expect(await send(1, HOUR_ORDER)).toMatchObject(DONE);
-    expect(kept()).toMatchObject({ version: 47, boostMs: 134 * HOUR });
+    expect(kept()).toMatchObject({ version: SAVE_VERSION, boostMs: 134 * HOUR });
     expect(kept()).not.toHaveProperty("boosts");
     expect(kept().construction?.endsAt).toBe(AT + 2 * HOUR);
   });

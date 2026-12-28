@@ -128,7 +128,7 @@ async function openChosen(
   const chosen = swap[swap.keep];
   await putSession(deps, chosen, [swap.here, swap.coming]);
   try {
-    const { reply, by } = await asPlayer(deps, "etat", {});
+    const { reply, by } = await asPlayer(deps, "etat", { retour: true });
     if (!isSamePlayer(by, chosen)) throw new Error("une autre partie est ouverte");
     if (!reply.ok && reply.status !== SEASON_CLOSED)
       throw new Error(`état : ${String(reply.status)}`);

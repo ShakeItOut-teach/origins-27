@@ -375,7 +375,6 @@ export type GameEvent =
       readonly loot: Readonly<Record<ResourceId, number>>;
     }
   | { readonly type: "chestEarned"; readonly at: number; readonly kind: RewardChestKind }
-  /** Un concours de la semaine s'achève : le rang du joueur et sa progression. */
   | {
       readonly type: "contestEnded";
       readonly at: number;
@@ -395,6 +394,7 @@ export type GameEvent =
         readonly proteins: number;
         readonly energy: number;
         readonly boosts: number;
+        readonly heroChests?: number;
       };
       /** Ouvert tout seul, parce que le joueur en avait trop en attente. */
       readonly auto: boolean;

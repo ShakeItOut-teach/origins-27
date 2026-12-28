@@ -59,6 +59,7 @@ describe("prévenir avant le pillage de trop (R-142g)", () => {
     ...base,
     energy: 100,
     energyAt: base.now,
+    firstHour: null,
     troops: partyOf({ hunter: 20 }),
   };
   const { state, rival } = withHuman(ready, neighbour(ready));

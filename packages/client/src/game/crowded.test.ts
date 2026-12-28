@@ -95,7 +95,7 @@ describe("trop de comptes créés sur cette connexion (ADR 0214, 0218)", () => {
     await vi.advanceTimersByTimeAsync(ACCOUNT_RETRY_MS);
     expect(t.store.isReady()).toBe(true);
     expect(t.api.session.crowded()).toBe(false);
-    expect(t.bodies).toEqual([{ ami: "K7PM2Q" }]);
+    expect(t.bodies).toEqual([{ ami: "K7PM2Q", retour: true }]);
     expect(t.store.getInvited()).toEqual({ code: "K7PM2Q", arrival: "near" });
     const asked = t.signups.length;
     await vi.advanceTimersByTimeAsync(ACCOUNT_RETRY_MS * 4);
@@ -311,7 +311,7 @@ describe("trop de comptes créés sur cette connexion (ADR 0214, 0218)", () => {
     expect(pendingGestures(t.storage)).toEqual({ crowdedSeen: 1 });
     t.line.answer = "open";
     await vi.advanceTimersByTimeAsync(ACCOUNT_RETRY_MS);
-    expect(t.bodies).toEqual([{ gestures: { crowdedSeen: 1 } }]);
+    expect(t.bodies).toEqual([{ retour: true, gestures: { crowdedSeen: 1 } }]);
     expect(pendingGestures(t.storage)).toEqual({});
   });
 });

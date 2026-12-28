@@ -4,6 +4,7 @@ import { CHEST_RANKS, HEROES, HERO_RARITIES } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import {
   HERO_RESEARCH,
+  catchUpMeasures,
   experienceMeasure,
   heroMeasures,
   rankMeasure,
@@ -154,6 +155,29 @@ describe("la mesure des héros", () => {
     expect(heroMeasures(placed, { status: "invalid" })).toEqual([]);
   });
 
+  it("un coffre de ligue ouvert compte, avec les coffres de héros qu'il donnait (ADR 0250)", () => {
+    const opened = (kind: "league" | "quest", heroChests?: number): GameEvent => ({
+      ...{ type: "rewardOpened", at: AT, kind, level: 0, auto: false },
+      loot: {
+        ...{ sugar: 1, bricks: 1, proteins: 1, energy: 0, boosts: 0 },
+        ...(heroChests === undefined ? {} : { heroChests }),
+      },
+    });
+    const events: GameEvent[] = [
+      opened("league", 5),
+      { type: "heroChestsEarned", at: AT, count: 5 },
+      opened("league"),
+      opened("quest"),
+    ];
+    const expected = [
+      { measure: "chests:earned", amount: 5 },
+      { measure: "chests:league", amount: 5 },
+      { measure: "league:opened", amount: 2 },
+    ];
+    expect(heroMeasures(body({ type: "openReward", index: 0 }), done(events))).toEqual(expected);
+    expect(catchUpMeasures(events)).toEqual(expected);
+  });
+
   it("une des trois recherches des héros lancée compte ; une autre recherche, non (ADR 0145)", () => {
     expect(HERO_RESEARCH).toEqual(["ferocity", "rampart", "current"]);
     for (const evolution of HERO_RESEARCH) {
@@ -171,7 +195,9 @@ describe("la mesure des héros", () => {
     const shape = /^[a-zA-Z]{1,20}(:[a-zA-Z]{1,20}){0,2}$/;
     const names = [
       "chests:earned",
+      "chests:league",
       "chests:opened",
+      "league:opened",
       "hero:placed",
       "hero:starred",
       "hero:devoured",

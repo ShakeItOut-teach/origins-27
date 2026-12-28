@@ -1,5 +1,5 @@
 import { HEROES } from "@o27/data";
-import { drawQuests, partyOf, visiblePrey, boostsKept } from "@o27/core";
+import { SAVE_VERSION, drawQuests, partyOf, visiblePrey, boostsKept } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { describe, expect, it } from "vitest";
 import { createMemoryRepository } from "./memory";
@@ -200,7 +200,7 @@ describe("les ordres des héros passent par le serveur (ADR 0135)", () => {
     expect(HEROES.bonusRankPercent[chest.rank]).toBeGreaterThan(0);
     const seen = await handleState(deps, ALICE);
     if (seen.status !== "done") throw new Error("état attendu");
-    expect(seen.state.version).toBe(47);
+    expect(seen.state.version).toBe(SAVE_VERSION);
     expect(seen.state.heroes).toMatchObject({ chests: 0, bonus: 0 });
     expect(boostsKept(seen.state)).toBe(HEROES.chestRanks[chest.rank].boosts);
   });
@@ -268,7 +268,7 @@ describe("les ordres des héros passent par le serveur (ADR 0135)", () => {
     expect(HEROES.heroes[chest.hero].rarity).not.toBe("common");
     expect(await handleOrder(deps, ALICE, body)).toMatchObject({ status: "done", replayed: true });
     const saved = String((await repo.load(ALICE))?.state);
-    expect(saved).toContain('"version":47');
+    expect(saved).toContain(`"version":${String(SAVE_VERSION)}`);
     expect(saved).toContain(`"opened":${String(arrivalChests + guaranteedEvery)}`);
     expect(saved).not.toContain("sinceGuaranteed");
   });

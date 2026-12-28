@@ -185,7 +185,7 @@ describe("les rangs des cellules filles (lot 3)", () => {
   it("aucun jour n'est demandé : au palier des cellules filles, dès le jour 1 (ADR 0200)", () => {
     const base = player(4, RANKS_TIER);
     const now = SEASON + HOUR_MS;
-    const first = { ...base, now, energyAt: now };
+    const first = { ...base, now, energyAt: now, firstHour: null };
     const going = sent(first);
     expect(going.tier).toBe(RANKS_TIER);
     const done = advance(going, now + rankResearchOffer(first).durationMs).state;

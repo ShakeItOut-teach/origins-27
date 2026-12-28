@@ -79,7 +79,7 @@ export interface CrowdCache {
    * dit le monde ; deux mondes ne se voient jamais. Elle porte aussi le Hall of Fame des saisons
    * passées, le même pour tous.
    */
-  readonly read: (season: number, playerId: string) => Promise<Crowd>;
+  readonly read: (season: number, playerId: string, must?: boolean) => Promise<Crowd>;
   readonly tryWorld: (season: number, world: number) => Promise<Crowd | null>;
   /** Oublie la foule : la prochaine visite la relira (un chef élu, une guerre déclarée). */
   readonly forget: () => void;
@@ -137,7 +137,6 @@ function createFameKeeper(
   };
 }
 
-/** Si la lecture échoue, on l'écrit au journal et le jeu continue sans la foule. */
 export function createCrowdCache(
   db: DbClient,
   clock: () => number,
@@ -164,17 +163,19 @@ export function createCrowdCache(
       p_taille: WORLD_PLACES,
       p_prises: CROWD_MAX_TAKEN,
     });
-    if (error !== null) {
-      log(error);
+    if (error !== null || !isRecord(data) || !Array.isArray(data.cards)) {
+      log(error ?? unreadable("lire_foule_du_monde"));
       return null;
     }
     keep(key, { at: now, cards: data });
     return readCrowd(data);
   };
   return {
-    async read(season, playerId) {
+    async read(season, playerId, must = false) {
       const world = await worldOf(db, season, playerId, log);
-      const crowd = (world === null ? null : await tryWorld(season, world)) ?? readCrowd([]);
+      const found = world === null ? null : await tryWorld(season, world);
+      if (found === null && must) throw unreadable("lire_foule_du_monde");
+      const crowd = found ?? readCrowd([]);
       // Le Hall of Fame ne part qu'avec une visite, jamais avec une partie qu'on fige.
       const hallOfFame = await fame();
       return hallOfFame === null ? crowd : { ...crowd, hallOfFame };
