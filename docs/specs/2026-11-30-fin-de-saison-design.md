@@ -119,7 +119,8 @@ Ce que le jeu promet déjà au joueur, et que cette conception doit tenir :
   la ligne (`on conflict (joueur) do update`) quand le joueur prend une place dans une autre
   saison (`20261130000005_un_monde_de_500_places.sql`). `etats_joueur` a aussi `joueur` pour
   clé : une seule partie par compte.
-- **Se déplacer** : le seul déplacement est `migrate`, monter d'une zone, payant et définitif.
+- **Se déplacer** : `migrate` monte d'une zone, payant. Depuis, on peut aussi changer de case dans sa zone
+  (`moveCell`) et redescendre d'une zone (`descend`, ADR 0243).
   La case d'un joueur se déduit de sa place et de sa zone (`cellIn`, `ocean.ts:140`).
 - **Rien** : ni podium, ni médaille, ni apparence gagnée, ni récapitulatif, ni lien vers la
   saison suivante.

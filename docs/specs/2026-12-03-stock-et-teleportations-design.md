@@ -676,11 +676,12 @@ La tâche 3 se fait en deux PR. **La première, le moteur et le serveur, est fai
   eaux riches si la case en fait partie. C'est un vrai bouton sous les organismes
   (`MovePick`, `MoveMarks.tsx`) ; au clavier, il choisit la case au centre de la vue ;
 - un refus dit le chemin, avec le texte prévu par le moteur (`moveBlocked`, `game/move.ts`) :
-  une autre zone renvoie à « Remonter » (depuis l'ADR 0090, en disant où est son bouton : la flèche qui monte), une case prise à une case un peu plus loin, des
-  cellules dehors à les rappeler. Une attaque d'un autre joueur, seul le serveur la connaît :
+  une autre zone renvoie au bouton aux flèches, « Changer de zone » (ADR 0243), une case prise à une case un
+  peu plus loin, des cellules dehors à les attendre ou à les rappeler, et à éteindre la récolte automatique si
+  elle les renvoie. Des renforts s'attendent : ils ne se rappellent pas. Une attaque d'un autre joueur, seul le serveur la connaît :
   la fiche dit la règle (« Impossible tant qu'une attaque vous vise »), et le serveur refuse.
-  Ce refus-là arrive après coup : comme tout refus du serveur aujourd'hui, le trajet disparaît
-  de l'écran sans un mot, et ce manque est celui de R-38 (_Un ordre refusé dit pourquoi_) ;
+  Ce refus-là arrive après coup : le trajet disparaît de l'écran sans un mot. « Redescendre » dit le sien
+  depuis l'ADR 0243, pas encore le petit déplacement, et ce manque est celui de R-38 (_Un ordre refusé dit pourquoi_) ;
 - pendant le trajet, chaque fiche qui ferait sortir des cellules (récolte, expédition, chasse,
   prédateur, Léviathan, attaque d'un rival, renforts) et « Remonter » s'éteignent et disent
   « Un trajet est déjà en cours » : la raison vient du moteur (`waitsForMove`,
