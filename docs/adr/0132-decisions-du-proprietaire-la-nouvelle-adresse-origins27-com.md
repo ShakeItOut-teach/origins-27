@@ -142,7 +142,9 @@ session (rotation des jetons de Supabase).
    lien par courriel n'est donc ni consommé ni effacé derrière elle, la partie gardée sur
    l'appareil n'est pas prise pour une orpheline, et aucune session n'en remplace une autre.
    Rien n'étant affiché derrière elle, la fenêtre se fait attendre à vue pendant qu'elle se
-   charge, et sa propre panne reste dans la page, avec « Réessayer », sans pouvoir être fermée.
+   charge, et sa propre panne reste dans la page, avec « Réessayer », sans pouvoir être fermée. Elle
+   dit alors que la partie est gardée : la coupure qui rend le serveur injoignable empêche aussi de
+   télécharger la fenêtre, et le message commun à tous les écrans ne parle pas de la partie.
 
 8. **Les notifications** sont liées à l'adresse (un abonnement par programme de mise en réserve).
    Avant de partir, l'ancienne adresse désabonne l'appareil, chez le serveur puis chez le

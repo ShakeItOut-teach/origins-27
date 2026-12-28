@@ -79,9 +79,9 @@ describe("la fenêtre du déménagement, avant que son morceau ne soit là", () 
     vi.doUnmock("./AddressMoveSheet");
   });
 
-  const onDemand = (view: AddressView) => {
+  const onDemand = (view: AddressView, lang: "fr" | "en" = "fr") => {
     const action = (): void => undefined;
-    const props = { view, lang: "fr", onRetry: action, onMoveAgain: action } as const;
+    const props = { view, lang, onRetry: action, onMoveAgain: action } as const;
     const element = AddressMoveOnDemand(props) as ReactElement<
       ComponentProps<typeof OnDemand<ComponentProps<typeof AddressMoveSheet>>>
     >;
@@ -100,6 +100,10 @@ describe("la fenêtre du déménagement, avant que son morceau ne soit là", () 
     expect(alone.html()).toContain('data-testid="on-demand-failed"');
     expect(alone.html()).toContain('data-testid="on-demand-retry"');
     expect(alone.html()).not.toContain("dialog-backdrop");
+    expect(alone.html()).toContain("Elle est gardée");
+    expect(alone.html()).not.toContain("Cette planche");
+    expect(onDemand({ kind: "unreachable" }, "en").html()).toContain("It is safe");
+    expect(over.html()).toContain("Cette planche");
     expect(over.html()).toContain("dialog-backdrop");
   });
 });

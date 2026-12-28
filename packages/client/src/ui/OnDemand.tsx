@@ -14,6 +14,13 @@ import { GlyphClose } from "./GlyphClose";
 import { Voice } from "./Voice";
 import "./OnDemand.css";
 
+interface Failure {
+  readonly title: TextKey;
+  readonly text: TextKey;
+}
+
+const PART_FAILED: Failure = { title: "part.failed.title", text: "part.failed.text" };
+
 interface Props<P> {
   /** Le morceau qui porte l'écran. */
   readonly part: Part<ComponentType<P>>;
@@ -23,6 +30,7 @@ interface Props<P> {
   readonly showWait?: boolean;
   readonly isHeld?: boolean;
   readonly onDismiss?: () => void;
+  readonly failure?: Failure | undefined;
   /** Pour une fiche : à qui la panne rend le focus en se fermant (F-12). */
   readonly returnFocus?: (() => HTMLElement | null) | undefined;
   /**
@@ -69,12 +77,13 @@ function FailedMessage(props: {
   readonly titleId: string;
   readonly lang: Lang;
   readonly tries: number;
+  readonly failure: Failure;
   readonly onRetry: () => void;
 }) {
   const t = (key: TextKey): string => translate(props.lang, key);
   const action = failedAction(props.tries);
   return (
-    <GapMessage titleId={props.titleId} title={t("part.failed.title")} text={t("part.failed.text")}>
+    <GapMessage titleId={props.titleId} title={t(props.failure.title)} text={t(props.failure.text)}>
       <GapButton
         testId={`on-demand-${action}`}
         label={t(`action.${action}`)}
@@ -153,6 +162,7 @@ export function OnDemand<P extends { readonly lang: Lang }>({
   showWait = false,
   isHeld,
   onDismiss,
+  failure = PART_FAILED,
   returnFocus,
   still,
 }: Props<P>) {
@@ -212,6 +222,7 @@ export function OnDemand<P extends { readonly lang: Lang }>({
       titleId={id}
       lang={props.lang}
       tries={state.tries}
+      failure={failure}
       onRetry={() => {
         void part.start();
       }}

@@ -160,9 +160,22 @@ export function GazetteSheet(props: ComponentProps<typeof GazetteSheetNow>) {
   return <OnDemand part={gazetteSheet} props={props} />;
 }
 
+const MOVE_FAILED = {
+  title: "part.failed.moving.title",
+  text: "part.failed.moving.text",
+} as const;
+
 /** La fenêtre du déménagement vers la nouvelle adresse (ADR 0132) : rare, chargée à la demande. */
 export function AddressMoveSheet(props: ComponentProps<typeof AddressMoveNow>) {
-  return <OnDemand part={addressMove} props={props} sheet={props.view.kind !== "unreachable"} />;
+  const isAlone = props.view.kind === "unreachable";
+  return (
+    <OnDemand
+      part={addressMove}
+      props={props}
+      sheet={!isAlone}
+      failure={isAlone ? MOVE_FAILED : undefined}
+    />
+  );
 }
 
 /**
