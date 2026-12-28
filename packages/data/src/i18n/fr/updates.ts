@@ -2,6 +2,8 @@
 export const frUpdates = {
   "update.firstStrike":
     "Chaque saison, votre première attaque contre un rival est offerte\u00A0: elle ne coûte pas d’énergie. Le tuto vous laisse choisir lequel.",
+  "update.longTrips":
+    "Quêtes\u00A0: la récolte lointaine et la proie lointaine disent maintenant la durée demandée. Tout gisement et toute proie comptent, pourvu que le trajet soit assez long.",
   "update.backDown":
     "Vous pouvez redescendre d’une zone de l’océan\u00A0: touchez le bouton aux flèches, en haut à droite de l’océan, puis «\u00A0Redescendre\u00A0». C’est gratuit\u00A0; remonter ensuite se paie.",
   "update.brightGuide":

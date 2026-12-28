@@ -5812,6 +5812,41 @@ propriétaire. Les mesures faites avant ce jour, avec l'ancien robot, ne se comp
 
 **À surveiller** : `missingEvolutionLink`.
 
+## 2026-12-28 — La récolte lointaine compte à la durée (ADR 0242)
+
+**Intention :** une quête qu'on peut finir, et qui dit ce qu'elle demande.
+
+**Changement :** `quests.longTripMinutes`, récolte 10 et chasse 8. Avant, seuls les lieux et les proies de la
+bande la plus éloignée comptaient.
+
+**Mesure, grand pilleur, 23 mondes** (graines 1 à 23, monde 1000 + 7 × graine), avant puis après :
+
+| Quête finie             | Sortie des eaux (médiane) | Puissance (médiane)  | Place à la sortie   |
+| ----------------------- | ------------------------- | -------------------- | ------------------- |
+| 14 / 260 puis 226 / 261 | jour 24 puis 24           | 258 962 puis 257 605 | 1re dans 21 puis 23 |
+
+Avant, les deux autres mondes donnaient les places 5 et 17.
+
+**Dans le monde 27**, celui de `human.test.ts`, le grand pilleur : place 5 puis 11, sortie au jour 26 puis 26, plus
+tard dans la même journée. La borne du contrôle était la dixième place au plus : **elle était dépassée, le contrôle
+était rouge**. Le propriétaire l'a fait retirer dans ce seul monde (« Oui tu peux retirer », 28/12/2026, ADR 0242) ;
+les huit mondes de `pnpm test:mondes` la gardent.
+
+**Les autres rythmes**, avant puis après :
+
+| Joueur          | Monde | Sortie des eaux     | Puissance            |
+| --------------- | ----- | ------------------- | -------------------- |
+| Présent         | 27    | jour 25 puis 25     | 204 275 puis 212 677 |
+| Présent         | 1007  | jour 25 puis 23     | 213 415 puis 231 090 |
+| Présent         | 1014  | jour 25 puis 24     | 229 710 puis 229 280 |
+| Ne pille jamais | 27    | jamais puis jamais  | 163 255 puis 181 105 |
+| Ne pille jamais | 1007  | jamais puis jour 26 | 160 925 puis 164 485 |
+
+Toutes les saisons d'après ont été rejouées une fois la durée arrondie comme sur la fiche : mêmes chiffres.
+
+**Pas mesuré** : le rythme « Quatre visites » ; le défi de chasse, que les robots ne gagnent jamais (0 sur 86 avant et
+après) ; de vrais joueurs. `pnpm test:mondes` n'est pas encore lancé.
+
 ## 2026-12-28 — La première attaque contre un rival coûte 0 énergie (ADR 0241)
 
 **Intention :** le tuto « Attaquer » ne bloque plus un joueur à court d'énergie.

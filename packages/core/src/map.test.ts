@@ -181,6 +181,7 @@ describe("palier 3 : expéditions", () => {
       gained: offer.loot,
       lost: 0,
       cancelled: false,
+      tripMs: offer.durationMs,
     });
   });
 

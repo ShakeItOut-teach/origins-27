@@ -175,6 +175,7 @@ const BalanceFields = z.strictObject({
     tier: positiveInt,
     /** Nombre de quêtes ordinaires par jour ; un défi s'y ajoute. */
     perDay: positiveInt,
+    longTripMinutes: z.strictObject({ harvest: positiveInt, hunt: positiveInt }),
     pool: z.record(
       z.enum(QUEST_IDS),
       z.strictObject({
