@@ -28,6 +28,10 @@ describe("le panneau du don sur la page (ADR 0203)", () => {
     expect(rule(".donation-panel")).toContain("box-shadow: var(--float);");
   });
 
+  it("il défile de haut en bas, jamais de côté, même quand un guide dépasse de son bouton", () => {
+    expect(rule(".donation-panel")).toContain("overflow: hidden auto;");
+  });
+
   it("au clavier, la recherche visée s'arrête entre les chiffres et le panneau (F-11)", () => {
     const row = rule(".tech-row");
     expect(row).toMatch(/scroll-margin-top: calc\(var\(--counters-room\) \+ var\(--day-room\)\);/);
