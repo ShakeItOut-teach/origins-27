@@ -92,3 +92,17 @@
 .queue-sheet-remove:hover {
   background: var(--raised);
 }
+
+.queue-sheet-running {
+  flex-wrap: wrap;
+  row-gap: var(--space-2);
+}
+
+.queue-sheet-running > .queue-sheet-when {
+  flex: 1 1 0;
+  color: var(--text);
+}
+
+.queue-sheet-running > .sheet-tools {
+  flex: 1 0 100%;
+}

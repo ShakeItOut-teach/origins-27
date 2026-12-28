@@ -97,6 +97,8 @@ export {
 export type { PlayerNameGesture, PlayerNameRules } from "./player-name";
 export {
   BOOST_GESTURES,
+  FIRST_HOUR_GESTURES,
+  FIRST_HOUR_STAY_MINUTES,
   FIRST_RAID_GESTURES,
   QUEST_GESTURES,
   OTHER_QUEST_GESTURE,
@@ -112,6 +114,7 @@ export {
 export type {
   BoostGesture,
   QuestGesture,
+  FirstHourGesture,
   FirstRaidGesture,
   DonationGesture,
   Gesture,

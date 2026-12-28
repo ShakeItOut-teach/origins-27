@@ -101,7 +101,7 @@ const richAbsences = fc.tuple(
 /** Le joueur à l'instant de la commande, la file de naissances lancée. */
 function ordered(absence: Absence, extra: Extra = NO_EXTRA): PlayerState {
   const start = SEASON + (absence.day - 1) * DAY_MS + absence.offsetMs;
-  const base = createPlayer(absence.seed, SEASON, start, WORLD);
+  const base = { ...createPlayer(absence.seed, SEASON, start, WORLD), energyAt: start };
   const cost = absence.count * 40;
   const ready: PlayerState = {
     ...base,

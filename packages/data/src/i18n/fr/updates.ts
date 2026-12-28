@@ -4,6 +4,14 @@ export const frUpdates = {
     "Des quêtes du jour se font avec votre alliance\u00A0: dire bonjour, envoyer un émoji, faire des dons, aider vos alliés, avancer vers un allié.",
   "update.playfulQuests":
     "De nouvelles quêtes du jour\u00A0: ouvrir des coffres de héros, et d’autres qui s’ajoutent à mesure que votre cellule grandit.",
+  "update.firstHour":
+    "Chaque saison, pendant votre première heure, l’énergie se remplit dès qu’elle est vide. Une partie commencée avant cette nouveauté en profite dès la prochaine saison.",
+  "update.queueRunning":
+    "Le chantier en cours s’affiche en haut de la file des chantiers. Le bouton de la file, sous la cellule, est là dès qu’un chantier avance, même quand rien n’attend.",
+  "update.queueFinish":
+    "Le chantier en cours se finit aussi depuis la file des chantiers, avec les boutons de vos accélérateurs\u00A0: «\u00A0Finir\u00A0» quand ils suffisent.",
+  "update.longerNight":
+    "Le bouclier de nuit dure plus longtemps. Il ne protège que si vous avez choisi son heure\u00A0: onglet Récits, page Défense.",
   "update.firstStrike":
     "Chaque saison, votre première attaque contre un rival est offerte\u00A0: elle ne coûte pas d’énergie. Le tuto vous laisse choisir lequel.",
   "update.longTrips":

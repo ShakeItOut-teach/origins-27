@@ -34,11 +34,12 @@ export const frRivals = {
   "label.shieldDrop": "Attaquer met fin à votre protection.",
   "label.bubble": "Bulle de protéines",
   "label.night": "Bouclier de nuit : {t} à partir de",
-  "label.nightNone": "pas réglé",
+  "label.nightNone":
+    "Pas encore réglé\u00A0: choisissez son heure, et chaque jour personne ne vous attaquera pendant ces {t}. Attaquer fait perdre la nuit en cours.",
   "label.nightHint":
     "Chaque jour, personne ne vous attaque pendant ces {t}. Attaquer fait perdre la nuit en cours.",
   "label.nightResting": "Heure modifiable dans {t}",
-  "action.setNight": "Valider",
+  "action.setNight": "Régler ma nuit",
   "label.newcomer":
     "Nouveau joueur : personne ne vous attaque jusqu’au palier 6, tant que vous n’attaquez pas.",
 

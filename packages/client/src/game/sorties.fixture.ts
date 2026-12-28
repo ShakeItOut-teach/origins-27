@@ -33,6 +33,7 @@ export function troopPlayer(more: Partial<PlayerState> = {}): PlayerState {
       resources: { sugar: 900 * MICRO, bricks: 900 * MICRO, proteins: 0 },
       troops: partyOf({ hunter: 60, armored: 60, swift: 60 }),
       energy: BALANCE.energy.max,
+      energyAt: NOW,
       shieldUntil: NOW + 20 * DAY_MS,
       nextRaidAt: NOW + 25 * DAY_MS,
       heroes: { ...base.heroes, owned, offense: LEADER, defense: null },

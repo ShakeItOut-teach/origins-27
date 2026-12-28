@@ -5,6 +5,8 @@ Date : 2026-12-19 · État : proposé par l'agent `tests-qualite` (tâche RD-03 
 n'en affaiblit aucun.
 Changé par l'ADR 0200 (25/12/2026) : dans le monde 77 (graine 7), et lui seul, le grand pilleur peut sortir des eaux au jour
 22 (« 43 B », propriétaire).
+Changé en partie par l'ADR 0240 (28/12/2026) : dans un monde sur huit au plus, le grand pilleur peut avoir tout au rang 20 au
+jour 25 et sortir des eaux au jour 26, et le récolteur peut y finir le même jour que lui.
 
 ## Contexte
 

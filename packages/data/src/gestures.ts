@@ -214,6 +214,7 @@ export const GESTURES = [
   "slideCut",
   "slideTap",
   "queueSheet",
+  "queueBoost",
   "nucleusMenu",
   "menuSlide",
   "menuColors",
@@ -314,6 +315,9 @@ export const QUEST_GESTURES = {
 export const OTHER_QUEST_GESTURE = "questOther";
 export type QuestGesture =
   (typeof QUEST_GESTURES)[keyof typeof QUEST_GESTURES] | typeof OTHER_QUEST_GESTURE;
+export const FIRST_HOUR_GESTURES = ["hourRefill", "hourStayed", "hourLater"] as const;
+export type FirstHourGesture = (typeof FIRST_HOUR_GESTURES)[number];
+export const FIRST_HOUR_STAY_MINUTES = 5;
 export const SPLICED_CELLS_MAX = 1000;
 /**
  * Au plus, pour un geste, entre deux visites : un compte plus grand serait abîmé ou inventé.

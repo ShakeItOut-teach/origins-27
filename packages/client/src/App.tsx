@@ -391,12 +391,7 @@ export function App({
           />
         )}
         {/* La vie de l'écran : un gain soudain envoie des grains jusqu'à son compteur. */}
-        <GainFlights
-          resources={state.resources}
-          now={state.now}
-          rateOf={(id) => netRate(state, id)}
-          chestOpen={chest.covers}
-        />
+        <GainFlights state={state} rateOf={(id) => netRate(state, id)} chestOpen={chest.covers} />
         <TutorialLayer t={t} lang={lang} view={tutorial} />
         <QuestTrip
           {...{ store, state, lang, here, news, arrival, tutorial, announcing }}
@@ -504,7 +499,7 @@ export function App({
           onPick={arrived.touch}
           onOpen={openOrganelle}
           waiting={rubricWaiting}
-          onUnqueue={() => store.send({ type: "unqueue" })}
+          onOrder={(order) => store.send(order).ok}
         >
           <section
             className={`lens lens-cell${arrival.newborn ? " is-newborn" : ""}${onSlide(here) ? "" : " is-aside"}${hit ? " is-hit" : ""}`}
@@ -618,9 +613,7 @@ export function App({
             onAct={(order) => {
               if (store.send(order).ok) setSelected(null);
             }}
-            onOrder={(order) => {
-              store.send(order);
-            }}
+            onOrder={(order) => store.send(order).ok}
           />
         )}
 

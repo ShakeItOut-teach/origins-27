@@ -87,7 +87,7 @@ export const BALANCE: Balance = BalanceSchema.parse({
     mobility: { stat: "losses", percent: -10 },
     resilience: { stat: "defense", percent: 30 },
   },
-  energy: { max: 10, regenSeconds: 1200 },
+  energy: { max: 10, regenSeconds: 1200, firstRefillSeconds: 3600 },
   troops: TROOPS,
   paths: PATHS,
   training: { maxSpendPercent: 90, queueSize: 5 },

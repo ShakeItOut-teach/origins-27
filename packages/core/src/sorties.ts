@@ -1,7 +1,7 @@
 import { BALANCE } from "@o27/data";
 import type { HeroId, Order, OrderType, TroopId } from "@o27/data";
 import type { OrderErrorCode, PlayerState, Sortie } from "./types";
-import { energyAt } from "./world";
+import { energyAt } from "./energy";
 
 export const SORTIE_ORDERS: readonly OrderType[] = [
   "sendExpedition",

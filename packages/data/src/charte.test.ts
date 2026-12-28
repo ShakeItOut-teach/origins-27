@@ -216,6 +216,11 @@ describe("la voix de la charte", () => {
     expect(offenders((text) => text.includes("!"))).toEqual([]);
   });
 
+  it("G-14 : jamais un bouton « OK », « Valider » ou « Cliquez ici »", () => {
+    expect(offenders((text) => /^(OK|Valider|Cliquez ici|Click here)$/.test(text))).toEqual([]);
+    expect(en["action.setNight"]).not.toBe("Confirm");
+  });
+
   it("G-32 : jamais un texte des coulisses (« aucun hasard », « viendra avec le serveur »…)", () => {
     expect(offenders(backstage)).toEqual([]);
   });

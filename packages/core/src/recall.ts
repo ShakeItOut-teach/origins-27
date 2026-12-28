@@ -2,10 +2,11 @@
  * Rappeler un groupe parti chasser ou attaquer, tant qu'il n'est pas arrivé : l'énergie est
  * rendue, et il rentre à vide, d'autant plus vite qu'il était parti depuis peu.
  */
+import { refundedEnergy } from "./energy";
 import type { GameEvent, OrderErrorCode, PlayerState } from "./types";
 import { canCancelSortie, pickSortie, updateSortie } from "./sorties";
 import type { GroupSortie } from "./sorties";
-import { cancelReturnMs, refundedEnergy } from "./world";
+import { cancelReturnMs } from "./world";
 
 type Outcome =
   | { readonly state: PlayerState; readonly events: readonly GameEvent[] }

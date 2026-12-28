@@ -20,7 +20,7 @@ interface Props {
   readonly state: PlayerState;
   readonly id: OrganelleId;
   readonly lang: Lang;
-  readonly onOrder: (order: Order) => void;
+  readonly onOrder: (order: Order) => boolean | undefined;
   readonly onClose: () => void;
   readonly onOpen: (id: OrganelleId) => void;
   readonly onResearch: (part: ResearchPart) => void;

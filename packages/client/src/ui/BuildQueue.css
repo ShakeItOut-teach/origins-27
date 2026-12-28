@@ -2,6 +2,8 @@
   display: flex;
   flex: none;
   align-items: center;
+  justify-content: center;
+  min-width: var(--touch);
   gap: var(--space-2);
   height: 100%;
   padding: 0;

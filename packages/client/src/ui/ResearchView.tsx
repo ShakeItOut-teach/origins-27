@@ -22,7 +22,7 @@ interface Props {
   /** Les familles de gènes ne se montrent qu'à leur palier. */
   readonly families: boolean;
   readonly community: ShareSource | null;
-  readonly onOrder: (order: Order) => void;
+  readonly onOrder: (order: Order) => boolean | undefined;
   readonly onOpenStore: () => void;
 }
 

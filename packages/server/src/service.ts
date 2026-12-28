@@ -106,6 +106,7 @@ export interface ServerDeps extends Pick<
   readonly log?: (error: unknown) => void;
   readonly onCatchUp?: (events: readonly GameEvent[]) => void;
   readonly onAccepted?: (before: PlayerState, after: PlayerState) => void;
+  readonly onKept?: (before: PlayerState, after: PlayerState) => void;
   readonly onFriendBorn?: (born: PlayerState, arrival: FriendArrival) => void;
 }
 
@@ -296,6 +297,7 @@ export async function handleOrder(
       await follow(deps, playerId, state, result.ok ? result.events : [], aimed.targetId);
       tell(deps, result.ok, step, state);
       tellBirth(deps, loaded, state);
+      deps.onKept?.(loaded.state, state);
       return { status: "done", outcome, state };
     }
   }
@@ -365,6 +367,7 @@ export async function handleState(
       await follow(deps, playerId, state, [], null);
       if (step.events.length > 0) deps.onCatchUp?.(step.events);
       tellBirth(deps, loaded, state);
+      deps.onKept?.(loaded.state, state);
       const friend = loaded.friend ?? null;
       const created = loaded.version === 0;
       return { status: "done", state, absence, created, ...(friend === null ? {} : { friend }) };
