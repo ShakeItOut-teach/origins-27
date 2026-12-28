@@ -43,6 +43,11 @@ async function main() {
     family: "predation",
   };
   const calls = [];
+  const surprises = [];
+  const surprise = (message) => {
+    surprises.push(message);
+    return new Error(message);
+  };
   const states = new Map();
   const seasonStart = new Date(Date.now() - 3 * 86_400_000).toISOString();
   const outcomes = new Map();
@@ -66,6 +71,9 @@ async function main() {
     purger_demandes_ami: () => 0,
     purger_noms: () => 0,
     purger_signalements_nom: () => 0,
+    purger_signalements: () => 0,
+    purger_sanctions: () => 0,
+    sanction_a_voir: () => ({ id: 3, sorte: "avertissement" }),
     noms_caches: () => [{ name: "Vilain", species: "Lycozoon abyssalis" }],
     signaler_nom: () => ({ reponse: "fait", neuf: true, espece: "Lycozoon abyssalis" }),
     lire_noms_signales: () => (guardian ? [] : null),
@@ -262,7 +270,7 @@ async function main() {
       },
       in(column, values) {
         if (table !== "etats_joueur" || column !== "joueur") {
-          throw new Error(`liste inattendue : ${table}.${column}`);
+          throw surprise(`liste inattendue : ${table}.${column}`);
         }
         const data = values.flatMap((joueur) =>
           states.has(joueur) ? [{ joueur, ...states.get(joueur) }] : [],
@@ -287,7 +295,7 @@ async function main() {
             error: null,
           });
         }
-        throw new Error(`table inattendue : ${table}`);
+        throw surprise(`table inattendue : ${table}`);
       },
     };
     return api;
@@ -313,7 +321,7 @@ async function main() {
     from: builder,
     rpc(name, args) {
       calls.push([name, args]);
-      if (!(name in rpc)) throw new Error(`fonction inattendue : ${name}`);
+      if (!(name in rpc)) throw surprise(`fonction inattendue : ${name}`);
       // Comme le vrai client : un objet « thenable », qui ne part que si on l'attend.
       return {
         then: (resolve, reject) =>
@@ -408,6 +416,14 @@ async function main() {
       shown.p_carte.scores?.power >= 0 &&
       !JSON.stringify(shown.p_carte).includes("10000000-0000-4000-8000-000000000001"),
     shown,
+  );
+  check(
+    "etat : la sanction pas encore vue accompagne l'état, lue pour ce joueur et cette saison",
+    visit.body.sanction?.id === 3 &&
+      visit.body.sanction.sorte === "avertissement" &&
+      rpcCall("sanction_a_voir")?.p_joueur === "10000000-0000-4000-8000-000000000001" &&
+      rpcCall("sanction_a_voir").p_saison === 1,
+    { sanction: visit.body.sanction, lue: rpcCall("sanction_a_voir") },
   );
   const placed = rpcCall("accueillir_joueur");
   check(
@@ -934,6 +950,12 @@ async function main() {
     { pushedBody, sentHeaders },
   );
   globalThis.fetch = realFetch;
+  await Promise.all(waiting);
+  check(
+    "la fausse base connaît chaque fonction, table et liste que le serveur lui demande",
+    surprises.length === 0,
+    [...new Set(surprises)],
+  );
   fs.unlinkSync(pusherOut);
   fs.unlinkSync(out);
   if (process.exitCode !== 1) {
