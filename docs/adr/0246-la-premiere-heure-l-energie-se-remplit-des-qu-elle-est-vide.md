@@ -115,4 +115,6 @@ Le nombre de naissances est déjà connu (`arrivees`). Les remplissages dus à l
 - `packages/server/src/firstHour.test.ts` : l'heure du serveur seule compte, l'ordre rejoué ne remplit pas deux fois.
 - `packages/client/src/game/firstHour.test.ts` : rouvrir la page ne rallonge pas l'heure.
 - `packages/bots/src/human.test.ts` : les robots naissent à leur première visite, avec elle, même en cours de saison.
-- `scripts/essais/energie-premiere-heure.cjs` : la jauge avant, pendant et après, en français et en anglais.
+- `scripts/essais/energie-premiere-heure.cjs <adresse> [dossier] [langues] [adresse du faux serveur]` : la jauge avant, pendant, juste avant
+  la fin et à la fin, l'aide, les nouveautés, le tuto de récolte, « Refaire » et les trois lignes du gardien (cette dernière page
+  demande un serveur local lancé avec `VITE_SERVER=on`), en français et en anglais.
