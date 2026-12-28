@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { settleAddress } from "../addressBoot";
 import type { Browser } from "../addressBoot";
-import { deviceCrypto, writeArrival } from "./newAddress";
+import { deviceCrypto, readArrival, writeArrival } from "./newAddress";
 import type { Answer } from "./keptServer.fixture";
-import { depsOf, openGate } from "./passageServer.fixture";
+import { SESSION_KEY, depsOf, openGate } from "./passageServer.fixture";
 import type { Device, PassageServer } from "./passageServer.fixture";
 import { codeOn, owned, player, showCode, table, typeCode, until } from "./passageTable.fixture";
 import { cancelGiving } from "./passageGive";
+import { savePassage } from "./passageRecord";
 
 const OLD = "origins-27.pages.dev";
 const CODE = "C".repeat(43);
@@ -64,6 +65,20 @@ async function opens(server: PassageServer, at: Device): Promise<string> {
   return openGate(server, at).rest();
 }
 
+function cutAfterTaking() {
+  const { server, browser, app } = table({ harvests: 9 });
+  server.add("PROVISOIRE");
+  browser.storage.setItem(SESSION_KEY, JSON.stringify(server.issue("PROVISOIRE")));
+  moveOf(server);
+  awaits(browser);
+  const cut = async (): Promise<void> => {
+    server.breakOnce("demenagement", 1, "lost");
+    expect(await arrives(server, browser)).toEqual({ kind: "unreachable" });
+    expect(readArrival(browser.storage)?.code).toBe(CODE);
+  };
+  return { server, browser, app, cut };
+}
+
 describe("une partie arrive de l'ancienne adresse pendant un passage (ADR 0132 et 0237)", () => {
   it("la partie d'ici est déjà dans l'application : celle qui arrive s'ouvre", async () => {
     const { server, browser, app, taken } = await givenAway();
@@ -99,6 +114,27 @@ describe("une partie arrive de l'ancienne adresse pendant un passage (ADR 0132 e
     expect(await owned(server, [browser, app])).toEqual(
       expect.arrayContaining(["NAVIGATEUR", "ANCIENNE"]),
     );
+    expect(server.reused).toEqual([]);
+  });
+
+  it("le compte provisoire a pris le code, sa réponse s'est perdue : un autre onglet ne le donne pas", async () => {
+    const { server, browser, app, cut } = cutAfterTaking();
+    const code = codeOn(await showCode(server, app));
+    savePassage(browser.storage, { step: "type" });
+    const other = openGate(server, browser);
+    await other.rest();
+    await until(other, (desk) => {
+      desk.look(code);
+    });
+    expect(other.desk?.view().kind).toBe("confirm");
+    await cut();
+    await until(other, (desk) => {
+      desk.give(code);
+    });
+    expect.soft(player(server, browser)).toBe("PROVISOIRE");
+    expect.soft(server.rows.at(-1)?.de ?? null).toBeNull();
+    expect(await arrives(server, browser)).toEqual({ kind: "moved" });
+    expect(player(server, browser)).toBe("ANCIENNE");
     expect(server.reused).toEqual([]);
   });
 

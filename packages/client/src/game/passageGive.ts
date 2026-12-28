@@ -1,3 +1,4 @@
+import { readArrival } from "./newAddress";
 import {
   ask,
   askAsGuest,
@@ -52,6 +53,8 @@ function leave(deps: PassageDeps, code: string, by: Session): Promise<boolean> {
   return withLock(locks, () => {
     const session = stillOpen(deps, by);
     if (session === null) return Promise.resolve(false);
+    if ((readArrival(storage)?.code ?? null) !== null)
+      return Promise.reject(new Error("une partie arrive de l'ancienne adresse"));
     const receipt = newSecret(crypto);
     const give: Give = { step: "give", receipt, code, session, until: 0, guest: null };
     keepStep(deps, give);

@@ -84,7 +84,8 @@ celle non choisie ». Elle vaut pour ce passage, pas pour le retour d'un lien pa
     le lien pour réessayer. Aucun compte n'est créé tant que cet écran est dû.
     Une partie arrivée de l'ancienne adresse fait aussi quitter cet écran, comme un lien qui en ouvre une : tout de suite si l'autre partie est déjà dans
     l'application, sinon dès qu'elle y est, ou quand le code du retour est refermé. L'étape du don reste jusque-là : elle porte la seule clé de la partie
-    donnée.
+    donnée. Tant qu'un code d'arrivée attend sa réponse, rien n'est donné : le compte d'ici est peut-être le seul à qui le serveur redonnera la partie qui
+    arrive. L'écran propose de réessayer, et la croix rend le jeu.
 18. **Un appareil plein se dit** : « Cet appareil n'a plus de place », jamais « vérifiez la connexion ». Avant de le dire, le passage retire l'état affiché du
     jeu, que le serveur garde, et réessaie une fois. Aucune partie n'est donnée ni prise sans que son étape soit écrite.
 19. **Les tutos vus restent sur leur appareil**, avec le « Non merci » du guide (ADR 0235) : au départ, le navigateur les garde, même si un lien par courriel
