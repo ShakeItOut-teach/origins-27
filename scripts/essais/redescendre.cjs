@@ -5,12 +5,13 @@ const { PAGE, makeStates, stub } = require("./amis-serveur.cjs");
 const { NO_TUTORIAL, closeWindows, load, openTrial, tierProblems } = require("./partie.cjs");
 
 const BASE = process.argv[2] ?? "http://127.0.0.1:5173";
-const OUT = process.argv[3] ?? null;
+const OUT = process.argv[3] || null;
 const PORT = Number(process.argv[4] ?? 9391);
 const TIER = 12;
 const ONLY = process.argv[5] ?? "";
 const LANG = process.argv[6] ?? "fr";
 const SIZES = [
+  [320, 568],
   [375, 667],
   [412, 900],
   [1280, 800],
@@ -70,6 +71,8 @@ const SCENES = [
     },
   },
   { name: "abysses", zone: 0 },
+  { name: "abysses-bord-bas", zone: 0, change: "state.place = { x: 0, y: 139 };" },
+  { name: "abysses-bord-droit", zone: 0, change: "state.place = { x: 139, y: 0 };" },
   {
     name: "refus-trajet",
     zone: 2,
@@ -158,9 +161,9 @@ const LOOK = `(() => {
 })()`;
 
 const CELL_SEEN = `(() => {
-  const cell = document.querySelector('${byId("map-home-ocean")} .map-home-face')?.getBoundingClientRect();
+  const cell = document.querySelector('${byId("map-home-ocean")} .map-home-ring')?.getBoundingClientRect();
   if (cell === undefined || cell.width === 0) return null;
-  const covers = [...document.querySelectorAll('${SHEET}, .tabbar, .counters')].map((one) => one.getBoundingClientRect());
+  const covers = [...document.querySelectorAll('${SHEET}, .tabbar, .counters, .map-tools button')].map((one) => one.getBoundingClientRect());
   const within = (box, x, y) => x >= box.left && x <= box.right && y >= box.top && y <= box.bottom;
   let all = 0;
   let seen = 0;
@@ -173,10 +176,17 @@ const CELL_SEEN = `(() => {
       if (x >= 0 && y >= 0 && x <= innerWidth && y <= innerHeight && !covers.some((box) => within(box, x, y))) seen += 1;
     }
   const sheet = document.querySelector('${SHEET}')?.getBoundingClientRect();
-  return { seen: Math.round((seen / all) * 100), top: Math.round(cell.top), bottom: Math.round(cell.bottom), sheet: sheet === undefined ? null : Math.round(sheet.top) };
+  return { seen: Math.floor((seen / all) * 100), top: Math.round(cell.top), bottom: Math.round(cell.bottom), sheet: sheet === undefined ? null : Math.round(sheet.top) };
 })()`;
 
 const ZONE = `JSON.parse(localStorage.getItem("o27.partie-essai.v1")).zone`;
+
+async function cellHidden(page, file) {
+  const cell = await page.evaluate(CELL_SEEN);
+  if (cell === null) return [`${file} : la cellule n'est pas sur la carte`];
+  if (cell.seen === 100) return [];
+  return [`${file} : cellule visible à ${String(cell.seen)} % (${JSON.stringify(cell)})`];
+}
 
 async function touch(page, id) {
   await page.tap(byId(id));
@@ -243,11 +253,11 @@ async function roundTrip(page, shoot) {
 async function oneScene(browser, [width, height], scene) {
   const page = await browser.page({ width, height, scale: 2, mobile: width < 768 });
   const name = named([width, height], scene.name);
+  const hidden = [];
   const shoot = async (more = "") => {
-    if (OUT === null) return;
     const file = more === "" ? name : `${name}-${more}`;
-    fs.writeFileSync(path.join(OUT, `${file}.jpg`), await page.shot(88));
-    console.log(`      cellule ${file} : ${JSON.stringify(await page.evaluate(CELL_SEEN))}`);
+    hidden.push(...(await cellHidden(page, file)));
+    if (OUT !== null) fs.writeFileSync(path.join(OUT, `${file}.jpg`), await page.shot(88));
   };
   try {
     await openTrial(page, {
@@ -281,6 +291,7 @@ async function oneScene(browser, [width, height], scene) {
     found.push(...offer(scene, await page.evaluate(LOOK), height));
     if (scene.says !== undefined) found.push(...(await asks(page, scene, shoot, height)));
     if (scene.round === true) found.push(...(await roundTrip(page, shoot)));
+    found.push(...hidden);
     console.log(found.length === 0 ? `ok    ${name}` : `ÉCHEC ${name} : ${found.join(" ; ")}`);
     return found.length === 0 ? 0 : 1;
   } finally {
@@ -330,6 +341,7 @@ async function lateRefusal(browser, [width, height], visit, last) {
     const seen = await page.evaluate(LOOK);
     if (OUT !== null) fs.writeFileSync(path.join(OUT, `${name}.jpg`), await page.shot(88));
     const found = offer({ zone: visit.state.zone, refused: UNDER_ATTACK }, seen, height);
+    found.push(...(await cellHidden(page, name)));
     if (last === LATE_AND_QUEST) found.push(...(await chestAfter(page)));
     console.log(found.length === 0 ? `ok    ${name}` : `ÉCHEC ${name} : ${found.join(" ; ")}`);
     return found.length === 0 ? 0 : 1;

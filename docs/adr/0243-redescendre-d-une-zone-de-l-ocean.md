@@ -122,6 +122,11 @@ ne ferait rien de plus ».
 - La règle est dans `packages/core/src/descent.ts`, la fiche dans `ui/MigrateSheet.tsx` et
   `ui/DescentPart.tsx`, le refus par la file dans `packages/server/src/war.ts`.
 - Le même refus tardif pour un petit déplacement reste muet, comme avant : à reprendre à part.
+- Quand la fiche cache la cellule du joueur, ou grandit jusqu'à la cacher, la carte l'amène dans la partie
+  libre, par son glissement habituel (`game/cellClear.ts`, G-16). Déjà visible, rien ne bouge ; la fiche
+  fermée, la carte reste là. Au bord du monde, elle dépasse un peu sa limite pour cela, et un doigt qui la
+  glisse ensuite repart de là, sans saut.
 - `scripts/essais/redescendre.cjs` joue l'aller-retour dans un vrai navigateur, en français ou en
-  anglais, mesure la hauteur de la fiche et la part visible de la cellule, et joue un refus tardif avec un
-  faux serveur (`VITE_SERVER=on`). Une quête finie au même instant attend que cette fiche soit fermée.
+  anglais, à quatre tailles, et un refus tardif avec un faux serveur (`VITE_SERVER=on`). La mesure juge :
+  il échoue si la fiche dépasse le demi-écran à 375x667, ou si la cellule du joueur, anneau compris, n'est
+  pas visible en entier. Une quête finie au même instant attend que cette fiche soit fermée.
