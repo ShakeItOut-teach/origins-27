@@ -111,12 +111,12 @@ const SHOWN = `(() => {
 const NEWS = `(() => {
   const list = [...document.querySelectorAll('${byId("updates")} li')].map((one) => one.textContent);
   document.querySelector('${byId("updates")}')?.scrollIntoView({ block: "start" });
-  return list.slice(0, 2);
+  return list;
 })()`;
 
 const TOLD = {
-  fr: [/votre alliance/, /quêtes du jour/],
-  en: [/your alliance/, /daily quests/],
+  fr: [/Des quêtes du jour se font avec votre alliance/, /De nouvelles quêtes du jour/],
+  en: [/Some daily quests are done with your alliance/, /New daily quests/],
 };
 
 async function news(page, size) {
@@ -125,8 +125,8 @@ async function news(page, size) {
   const list = await page.evaluate(NEWS);
   await sleep(300);
   await shoot(page, OUT, size, `${LANG}-quetes-nouveautes`);
-  const told = TOLD[LANG].every((words, index) => words.test(list[index] ?? ""));
-  return problem(!told, `les deux notes manquent : ${list.join(" / ")}`);
+  const told = TOLD[LANG].every((words) => list.some((note) => words.test(note)));
+  return problem(!told, `une des deux notes manque : ${list.join(" / ").slice(0, 300)}`);
 }
 
 const problem = (bad, text) => (bad ? [text] : []);
