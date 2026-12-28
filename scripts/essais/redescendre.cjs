@@ -9,6 +9,7 @@ const OUT = process.argv[3] ?? null;
 const PORT = Number(process.argv[4] ?? 9391);
 const TIER = 12;
 const ONLY = process.argv[5] ?? "";
+const LANG = process.argv[6] ?? "fr";
 const SIZES = [
   [375, 667],
   [412, 900],
@@ -38,25 +39,64 @@ const CALM = `const real = Date.now.bind(Date);
 const MOVED = "state.place = { x: -43, y: 49 };";
 
 const LATE_REFUSAL = "refus-tardif";
+const LATE_AND_QUEST = "refus-tardif-et-quete-finie";
+const UNDER_ATTACK = { fr: "attaque vous vise", en: "an attack is heading for you" };
 
 const SCENES = [
-  { name: "peut", zone: 2, says: "Zone de minuit, juste en dessous", round: true },
-  { name: "case-choisie", zone: 2, change: MOVED, says: "Votre case est perdue" },
-  { name: "tout-en-haut", zone: 3, says: "Zone crépusculaire, juste en dessous" },
+  {
+    name: "peut",
+    zone: 2,
+    says: {
+      fr: "Zone de minuit, juste en dessous",
+      en: "Midnight zone, just below",
+    },
+    round: true,
+  },
+  {
+    name: "case-choisie",
+    zone: 2,
+    change: MOVED,
+    says: {
+      fr: "Votre case est perdue",
+      en: "Your spot is lost",
+    },
+  },
+  {
+    name: "tout-en-haut",
+    zone: 3,
+    says: {
+      fr: "Zone crépusculaire, juste en dessous",
+      en: "Twilight zone, just below",
+    },
+  },
   { name: "abysses", zone: 0 },
   {
     name: "refus-trajet",
     zone: 2,
     change: `state.move = { x: 3, y: 4, startsAt: state.now - 60000, arrivesAt: state.now + 86400000 };`,
-    refused: "Un trajet est déjà en cours",
+    refused: {
+      fr: "Un trajet est déjà en cours",
+      en: "A trip is already under way",
+    },
   },
-  { name: "refus-cellules-dehors", zone: 2, sends: true, refused: "attendez leur retour, ou" },
+  {
+    name: "refus-cellules-dehors",
+    zone: 2,
+    sends: true,
+    refused: {
+      fr: "attendez leur retour, ou",
+      en: "wait for their return, or",
+    },
+  },
   {
     name: "refus-recolte-auto",
     zone: 2,
     sends: true,
     change: "state.autoHarvest = true;",
-    refused: "La récolte automatique",
+    refused: {
+      fr: "La récolte automatique",
+      en: "Automatic harvest",
+    },
   },
   {
     name: "refus-renforts",
@@ -66,24 +106,30 @@ const SCENES = [
       party: { ...state.troops, hunter: 1, armored: 0, swift: 0 },
       startedAt: state.now, arrivesAt: state.now + 86400000, returnsAt: null,
       losses: { ...state.troops, hunter: 0, armored: 0, swift: 0 }, held: false };`,
-    refused: "Vos renforts sont chez un allié",
+    refused: {
+      fr: "Vos renforts sont chez un allié",
+      en: "Your reinforcements are with an ally",
+    },
   },
   {
     name: "refus-attaque",
     zone: 2,
     change: `state.shieldUntil = 0; state.nextRaidAt = state.now + 480000;`,
-    refused: "attaque vous vise",
+    refused: UNDER_ATTACK,
   },
   {
     name: "refus-sortie-des-eaux",
     zone: 3,
     change: `state.apex = { endsAt: state.now + 86400000, place: 0 };`,
-    refused: "Votre lignée sort des eaux",
+    refused: {
+      fr: "Votre lignée sort des eaux",
+      en: "Your lineage is leaving the water",
+    },
   },
-  { name: "anglais", zone: 2, lang: "en", change: MOVED, says: "Midnight zone, just below" },
 ];
 
-const named = ([width, height], name) => `${String(width)}x${String(height)}-${name}`;
+const named = ([width, height], name) =>
+  `${String(width)}x${String(height)}-${name}${LANG === "fr" ? "" : `-${LANG}`}`;
 const wanted = (size, name) => named(size, name).includes(ONLY);
 
 const LOOK = `(() => {
@@ -109,6 +155,25 @@ const LOOK = `(() => {
     sideways: document.documentElement.scrollWidth > innerWidth,
     focused: document.activeElement?.dataset?.testid ?? null,
   };
+})()`;
+
+const CELL_SEEN = `(() => {
+  const cell = document.querySelector('${byId("map-home-ocean")} .map-home-face')?.getBoundingClientRect();
+  if (cell === undefined || cell.width === 0) return null;
+  const covers = [...document.querySelectorAll('${SHEET}, .tabbar, .counters')].map((one) => one.getBoundingClientRect());
+  const within = (box, x, y) => x >= box.left && x <= box.right && y >= box.top && y <= box.bottom;
+  let all = 0;
+  let seen = 0;
+  for (let row = 0; row < 40; row++)
+    for (let column = 0; column < 40; column++) {
+      const [dx, dy] = [(column + 0.5) / 40 - 0.5, (row + 0.5) / 40 - 0.5];
+      if (Math.hypot(dx, dy) > 0.5) continue;
+      const [x, y] = [cell.left + cell.width * (dx + 0.5), cell.top + cell.height * (dy + 0.5)];
+      all += 1;
+      if (x >= 0 && y >= 0 && x <= innerWidth && y <= innerHeight && !covers.some((box) => within(box, x, y))) seen += 1;
+    }
+  const sheet = document.querySelector('${SHEET}')?.getBoundingClientRect();
+  return { seen: Math.round((seen / all) * 100), top: Math.round(cell.top), bottom: Math.round(cell.bottom), sheet: sheet === undefined ? null : Math.round(sheet.top) };
 })()`;
 
 const ZONE = `JSON.parse(localStorage.getItem("o27.partie-essai.v1")).zone`;
@@ -137,7 +202,7 @@ function offer(scene, seen, screen) {
   if (seen === null) return found;
   if (seen.has !== scene.zone > 0) found.push(`bouton présent : ${String(seen.has)}`);
   if (seen.off !== (scene.refused !== undefined)) found.push(`bouton éteint : ${String(seen.off)}`);
-  if (scene.refused !== undefined && !(seen.status ?? "").includes(scene.refused))
+  if (scene.refused !== undefined && !(seen.status ?? "").includes(scene.refused[LANG]))
     found.push(`refus : ${String(seen.status)}`);
   return found;
 }
@@ -147,7 +212,7 @@ async function asks(page, scene, shoot, screen) {
   const asked = await page.evaluate(LOOK);
   await shoot("confirmation");
   const found = frame(asked, screen);
-  if (!(asked?.text ?? "").includes(scene.says)) found.push(`texte : ${String(asked?.text)}`);
+  if (!(asked?.text ?? "").includes(scene.says[LANG])) found.push(`texte : ${String(asked?.text)}`);
   if (asked?.focused !== "descend-stay") found.push(`focus demandé : ${String(asked?.focused)}`);
   return found;
 }
@@ -182,6 +247,7 @@ async function oneScene(browser, [width, height], scene) {
     if (OUT === null) return;
     const file = more === "" ? name : `${name}-${more}`;
     fs.writeFileSync(path.join(OUT, `${file}.jpg`), await page.shot(88));
+    console.log(`      cellule ${file} : ${JSON.stringify(await page.evaluate(CELL_SEEN))}`);
   };
   try {
     await openTrial(page, {
@@ -189,7 +255,7 @@ async function oneScene(browser, [width, height], scene) {
       tier: TIER,
       change: `${CALM} state.zone = ${String(scene.zone)}; ${scene.change ?? ""}`,
       local: {
-        "o27.langue": scene.lang ?? "fr",
+        "o27.langue": LANG,
         "o27.onglets.v2": JSON.stringify([
           "cell",
           "evolve",
@@ -222,28 +288,39 @@ async function oneScene(browser, [width, height], scene) {
   }
 }
 
-const REFUSES = `(() => {
+const refuses = (isQuestDone) => `(() => {
   const real = window.fetch.bind(window);
   window.fetch = async (input, init) => {
     const isDescent = String(init?.body ?? "").includes('"descend"');
     const reply = await real(input, init);
     if (!isDescent) return reply;
     const outcome = { ok: false, error: "underAttack" };
-    return new Response(JSON.stringify({ ...(await reply.json()), outcome }));
+    const told = await reply.json();
+    if (${String(isQuestDone)}) told.state.quests.items[0].progress = told.state.quests.items[0].target;
+    return new Response(JSON.stringify({ ...told, outcome }));
   };
 })();`;
 
-async function lateRefusal(browser, [width, height], visit) {
+async function chestAfter(page) {
+  const at = `document.querySelector('${byId("quests")}')?.checkVisibility() === true`;
+  await sleep(2500);
+  if (await page.evaluate(at)) return ["la quête finie passe devant le refus"];
+  await page.tap(`${SHEET} .glyph-close`);
+  await sleep(3000);
+  return (await page.evaluate(at)) ? [] : ["la fiche fermée, la quête finie ne mène pas au coffre"];
+}
+
+async function lateRefusal(browser, [width, height], visit, last) {
   const page = await browser.page({ width, height, scale: 2, mobile: width < 768 });
-  const name = named([width, height], LATE_REFUSAL);
+  const name = named([width, height], last);
   try {
     await page.call("Network.enable");
     await page.call("Network.setBlockedURLs", { urls: ["*supabase.co*", "*origins27.com*"] });
     const map = { "o27.carte.v1": JSON.stringify({ zone: visit.state.zone, world: true }) };
     await page.before(
-      stub({ lang: "fr", visit, page: PAGE, word: null, local: { ...NO_TUTORIAL, ...map } }),
+      stub({ lang: LANG, visit, page: PAGE, word: null, local: { ...NO_TUTORIAL, ...map } }),
     );
-    await page.before(REFUSES);
+    await page.before(refuses(last === LATE_AND_QUEST));
     await load(page, `${BASE}/`);
     await sleep(2500);
     await closeWindows(page);
@@ -252,7 +329,8 @@ async function lateRefusal(browser, [width, height], visit) {
     await sleep(900);
     const seen = await page.evaluate(LOOK);
     if (OUT !== null) fs.writeFileSync(path.join(OUT, `${name}.jpg`), await page.shot(88));
-    const found = offer({ zone: visit.state.zone, refused: "attaque vous vise" }, seen, height);
+    const found = offer({ zone: visit.state.zone, refused: UNDER_ATTACK }, seen, height);
+    if (last === LATE_AND_QUEST) found.push(...(await chestAfter(page)));
     console.log(found.length === 0 ? `ok    ${name}` : `ÉCHEC ${name} : ${found.join(" ; ")}`);
     return found.length === 0 ? 0 : 1;
   } finally {
@@ -268,23 +346,30 @@ async function visitAt(zone) {
   const calm = { shieldUntil: state.now + 86400000, nextRaidAt: state.now + 5 * 86400000 };
   const organelles = { ...state.organelles, vacuole: 20 };
   const resources = { sugar: 3e9, bricks: 3e9, proteins: 1e9 };
-  return { ...visit, state: { ...state, ...calm, organelles, resources, zone, nightStart: null } };
+  const heroes = { ...state.heroes, chests: 0, arrival: 0 };
+  const quest = { id: "winHunts", target: 3, progress: 0, challenge: false, claimed: false };
+  const quests = { day: 13, items: [quest] };
+  const kept = { organelles, resources, heroes, quests };
+  return { ...visit, state: { ...state, ...calm, ...kept, zone, nightStart: null } };
 }
 
 async function main() {
-  const names = [...SCENES.map(({ name }) => name), LATE_REFUSAL];
+  const lates = [LATE_REFUSAL, LATE_AND_QUEST];
+  const names = [...SCENES.map(({ name }) => name), ...lates];
   if (!SIZES.some((size) => names.some((name) => wanted(size, name))))
     throw new Error(`aucune scène ne correspond à « ${ONLY} »`);
   if (OUT !== null) fs.mkdirSync(OUT, { recursive: true });
-  const isLate = (size) => wanted(size, LATE_REFUSAL);
-  const visit = SIZES.some(isLate) ? await visitAt(2) : null;
+  const visit = SIZES.some((size) => lates.some((name) => wanted(size, name)))
+    ? await visitAt(2)
+    : null;
   const browser = await open(PORT);
   let failed = 0;
   try {
     for (const size of SIZES) {
       for (const scene of SCENES.filter(({ name }) => wanted(size, name)))
         failed += await oneScene(browser, size, scene);
-      if (isLate(size)) failed += await lateRefusal(browser, size, visit);
+      for (const last of lates.filter((name) => wanted(size, name)))
+        failed += await lateRefusal(browser, size, visit, last);
     }
   } finally {
     await browser.close();

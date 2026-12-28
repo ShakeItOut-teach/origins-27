@@ -122,5 +122,6 @@ ne ferait rien de plus ».
 - La règle est dans `packages/core/src/descent.ts`, la fiche dans `ui/MigrateSheet.tsx` et
   `ui/DescentPart.tsx`, le refus par la file dans `packages/server/src/war.ts`.
 - Le même refus tardif pour un petit déplacement reste muet, comme avant : à reprendre à part.
-- `scripts/essais/redescendre.cjs` joue l'aller-retour dans un vrai navigateur, mesure la hauteur de la
-  fiche, et joue un refus tardif avec un faux serveur (`VITE_SERVER=on`).
+- `scripts/essais/redescendre.cjs` joue l'aller-retour dans un vrai navigateur, en français ou en
+  anglais, mesure la hauteur de la fiche et la part visible de la cellule, et joue un refus tardif avec un
+  faux serveur (`VITE_SERVER=on`). Une quête finie au même instant attend que cette fiche soit fermée.
