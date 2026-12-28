@@ -57,8 +57,22 @@ le mène à 376,5 Ko. Le plafond ne monte pas.
 ## Les cas
 
 - **Site ouvert pendant une mise en ligne** (C-16) : l'ancien fichier de l'autre langue n'existe plus,
-  l'hébergeur rend la page à sa place. L'import échoue, la rangée propose de réessayer puis de
-  recharger ; la page rechargée est la nouvelle, dans la langue voulue. Au démarrage, c'est le point 6.
+  l'import échoue, la rangée propose de réessayer puis de recharger ; la page rechargée est la nouvelle,
+  dans la langue voulue. Au démarrage, c'est le point 6.
+- **Fichier absent, puis revenu sous le même nom** (F-21) : l'hébergeur rendait la page du jeu à sa
+  place, en 200, et le navigateur la gardait 4 heures. Trois réponses à cela :
+  - `public/assets/404.html` lui fait rendre un vrai 404 sous `/assets/`, et la page du jeu partout
+    ailleurs. C'est ce qui répare un navigateur sans service worker. L'en-tête de cache de ce 404 se
+    vérifie après la mise en ligne : gardé 4 heures lui aussi, il ne réparerait plus ce cas-là.
+  - Le service worker ne sert ni ne garde la page du jeu sous `/assets/` ou `/icons/`, même gardée par
+    une version passée. Devant elle, ou devant un 404, il redemande le fichier une fois en contournant
+    le cache du navigateur, sinon la même réponse reviendrait pendant 4 heures.
+  - Si c'est encore la page, il rend une erreur : l'onglet la garderait et ne redemanderait plus rien.
+    Un 404, comme une panne (429, 5xx, demandée une seule fois), est rendu tel quel, et rien n'en est
+    gardé.
+- **Appareil plein** (F-21) : une réserve qui refuse d'écrire n'empêche pas de servir ce que le réseau
+  a rendu, sinon le joueur resterait sur une version passée, ou devant une page blanche. Un
+  téléchargement coupé en route, lui, laisse la place à la page gardée.
 - **Stockage refusé** : la langue de l'appareil sert, et rien n'est lu avant le renvoi de l'ancienne
   adresse (ADR 0132).
 - **Application installée, hors connexion** (F-21) : le service worker garde la langue du joueur comme

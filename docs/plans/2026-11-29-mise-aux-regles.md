@@ -1494,7 +1494,10 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
 - **Fait le 28/12/2026 :** la page renvoyée à la place d'un fichier absent n'est plus gardée sous
   son nom, et une page déjà gardée ainsi est remplacée dès que le fichier revient. `sw.js` rend
   une erreur à sa place : l'hébergeur la dit bonne 4 heures, et l'onglet la resservirait sans
-  rien redemander (`serviceWorker.test.ts`, `scripts/essais/langue-seule.cjs`).
+  rien redemander (`serviceWorker.test.ts`, `scripts/essais/langue-seule.cjs`). Une réserve
+  pleine n'empêche plus de servir ce que le réseau a rendu ; un téléchargement coupé laisse
+  toujours la place à la page gardée. Sous `/assets/`, `public/assets/404.html` fait rendre un
+  vrai 404 (ADR 0245).
 - **Attend :** rien
 - **Écarts couverts :** socle n° 16, 17
 
