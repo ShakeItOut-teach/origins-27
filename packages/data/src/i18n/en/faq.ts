@@ -39,7 +39,8 @@ export const enFaq: Record<keyof typeof frFaq, string> = {
   "faq.Attacked.a":
     "Yes. A defence at least equal to the attack repels it. The night shield lasts {h:nightHours}, once its hour is chosen (Stories tab, Defence page).",
   "faq.Revenge.q": "What if I raid a rival?",
-  "faq.Revenge.a": "A rival you raided may seek revenge for about a day.",
+  "faq.Revenge.a":
+    "A rival you raided may seek revenge for {h:revengeHours} after your group returns.",
   "faq.Next.q": "When does the next part open?",
   "faq.Next.a":
     "Each chapter opens on its day, or as you play. The calendar, at the top, tells you when.",

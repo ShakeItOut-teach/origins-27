@@ -40,7 +40,7 @@ export const frFaq = {
     "Oui. Une défense au moins égale à l’attaque la repousse. Le bouclier de nuit protège {h:nightHours}, une fois son heure choisie (onglet Récits, page Défense).",
   "faq.Revenge.q": "Et si je pille un rival\u00A0?",
   "faq.Revenge.a":
-    "Un rival que vous avez pillé peut chercher à se venger pendant un jour environ.",
+    "Un rival pillé peut chercher à se venger pendant {h:revengeHours} après le retour de votre groupe.",
   "faq.Next.q": "Quand s’ouvre la suite ?",
   "faq.Next.a":
     "Chaque chapitre s’ouvre à son jour, ou en jouant. Le calendrier, en haut, dit quand.",
