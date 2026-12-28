@@ -38,7 +38,9 @@ celle non choisie ». Elle vaut pour ce passage, pas pour le retour d'un lien pa
    un autre annule le précédent. Vingt demandes par dix minutes et par joueur sur `/passage-code` : deviner un code parmi dix millions n'est pas à portée.
    Passé cette limite au moment d'envoyer, la partie revient au navigateur et l'écran dit « Trop d'essais ». Une partie donnée que personne ne prend
    revient aussi. Fermer l'écran du code l'annule au serveur : un code affiché puis abandonné ne reçoit plus rien, et si la partie était déjà prise à cet
-   instant, elle s'ouvre au lieu de se perdre. Sans réseau, le jeu s'ouvre quand même et l'étape reste notée : elle reprend à l'ouverture suivante.
+   instant, elle s'ouvre au lieu de se perdre. Sans réseau, l'étape reste notée et reprend à l'ouverture suivante. Fermer l'écran du code ouvre alors le jeu,
+   ou revient à « Avez-vous déjà une partie ? » si le code vient d'être demandé depuis cette question. Un retour vers le navigateur, ou une partie déjà en
+   train de s'ouvrir, ne se ferme pas : il ne reste que « Réessayer ».
 5. **Deux parties : le joueur choisit, et l'autre est effacée pour de bon.** L'application montre le nom, le niveau du Noyau et la date de chacune. Une
    confirmation nomme ensuite celle qui disparaît ; « Revenir au choix » est le premier bouton, « Effacer cette partie » le second. « Décider plus tard »
    ne touche à rien. La partie d'ici est celle qui a posé la question au serveur, jamais une autre ouverte pendant la réponse.

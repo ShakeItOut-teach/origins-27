@@ -101,6 +101,20 @@ describe("fermer ne jette jamais la seule clé d'une partie (ADR 0237)", () => {
     expect(reachable(server, app.storage)).toEqual(expect.arrayContaining(["NAVIGATEUR", "APPLI"]));
   });
 
+  it("application neuve : fermer revient à la question, et sans réseau l'étape reste", async () => {
+    const linked = table();
+    expect(await close(await showCode(linked.server, linked.app))).toBe("ask");
+    expect(readPassage(linked.app.storage)).toBeNull();
+    expect(linked.server.rows.map(({ state }) => state)).toEqual(["off"]);
+    const { server, app } = table();
+    const here = await showCode(server, app);
+    server.cuts.set("/passage", 500);
+    expect(await close(here)).toBe("ask");
+    expect(readPassage(app.storage)?.step).toBe("wait");
+    server.cuts.clear();
+    expect(await openGate(server, app).rest()).toBe("code");
+  });
+
   it("sans réseau, un nouveau code n'écrase rien", async () => {
     const { server, app, here } = await lostArrival(0);
     const wait = app.storage.getItem(PASSAGE_KEY);
