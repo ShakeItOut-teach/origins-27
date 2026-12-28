@@ -94,6 +94,7 @@ describe("la première session, au rythme de ce que l'écran montre", () => {
       seconds: 900,
       harvests: true,
       tapsWhenShort: 2,
+      finishes: true,
     };
     expect(playFirstSession(options)).toEqual(playFirstSession(options));
   });
@@ -107,6 +108,7 @@ describe("la première session, au rythme de ce que l'écran montre", () => {
         seconds: FIRST_MINUTES_SECONDS,
         harvests: true,
         tapsWhenShort: 2,
+        finishes: true,
       });
       expect(report.fabriqueSeconds).not.toBeNull();
       expect(report.longestIdleSeconds).toBeLessThanOrEqual(180);
@@ -123,7 +125,7 @@ describe("la première session, au rythme de ce que l'écran montre", () => {
   it.each(WORLDS)(
     "en une heure sans pause, les organites du niveau 2 ne sont pas prêts : son tuto attend (graine %i, monde %i, place %i, ADR 0200)",
     (seed, worldSeed, slot) => {
-      const options = { seed, worldSeed, slot, harvests: true, tapsWhenShort: 2 };
+      const options = { seed, worldSeed, slot, harvests: true, tapsWhenShort: 2, finishes: true };
       const report = playFirstSession({ ...options, seconds: 60 * 60 });
       expect(report.rankOrganellesSeconds).toBeNull();
       expect(report.arrival.hunt).not.toBeNull();
@@ -140,6 +142,7 @@ describe("la première session, au rythme de ce que l'écran montre", () => {
         seconds: FIRST_MINUTES_SECONDS,
         harvests: false,
         tapsWhenShort: 2,
+        finishes: false,
       });
       expect(report.longestWithoutWorkSeconds).toBeLessThanOrEqual(180);
       expect(report.nucleusSeconds[0]).toBeLessThanOrEqual(10 * 60);

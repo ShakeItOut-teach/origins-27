@@ -2,7 +2,7 @@
  * Le joueur de la première session (demande du propriétaire du 19/12/2026 : « les 20 mins du
  * debut doivent etre fluides ») : il fait ce que l'écran lui montre, rien de plus. Il ouvre ses
  * dix coffres d'arrivée d'abord (ADR 0147), bâtit le prochain pas, choisit ses gènes dès qu'il le peut, reçoit les récompenses des tutos qu'il vient
- * de faire et ouvre ses coffres. Il ne chasse pas et ne fait pas naître de cellules : le prochain
+ * de faire, ouvre ses coffres et touche « Finir » tant qu'il lui reste de l'heure offerte. Il ne chasse pas et ne fait pas naître de cellules : le prochain
  * pas ne l'y mène pas.
  *
  * Il mesure ce que les robots de `simulate.ts` ne voient pas : là-bas, toucher la cellule compte
@@ -26,6 +26,7 @@ import type { PlayerState } from "@o27/core";
 import { HEROES, ORGANELLE_IDS, elementTier } from "@o27/data";
 import type { Order, TutorialId } from "@o27/data";
 import { genesToChoose } from "./genes";
+import { boostTarget } from "./habits";
 import { isGathering } from "./groups";
 
 const SEASON_START = 1_800_000_000_000;
@@ -44,6 +45,7 @@ export interface FirstSessionOptions {
   readonly harvests: boolean;
   /** Touchers par seconde quand l'ATP manque au prochain rang du Noyau (et avant le palier 1). */
   readonly tapsWhenShort: number;
+  readonly finishes: boolean;
 }
 
 /**
@@ -164,9 +166,10 @@ interface Waits {
   longestIdle: number;
 }
 
-function countWaits(waits: Waits, state: PlayerState, second: number): void {
-  waits.withoutWork = state.construction === null ? waits.withoutWork + 1 : 0;
-  waits.idle = state.construction === null && !isGathering(state) ? waits.idle + 1 : 0;
+function countWaits(waits: Waits, state: PlayerState, second: number, finished: boolean): void {
+  const working = finished || state.construction !== null;
+  waits.withoutWork = working ? 0 : waits.withoutWork + 1;
+  waits.idle = working || isGathering(state) ? 0 : waits.idle + 1;
   // Avant le palier 1, aucun chantier n'est encore possible : ces secondes ne comptent pas.
   if (second > FIRST_MINUTES_SECONDS || state.tier < 1) return;
   waits.longestWithoutWork = Math.max(waits.longestWithoutWork, waits.withoutWork);
@@ -231,6 +234,9 @@ export function playFirstSession(options: FirstSessionOptions): FirstSessionRepo
     const step = nextStepOrder(state);
     if (step !== null) send(step);
     noteNucleus(nucleusSeconds, state, second);
+    const target = options.finishes ? boostTarget(state, now) : null;
+    const finished = target !== null && send({ type: "useBoost", target });
+    noteNucleus(nucleusSeconds, state, second);
     const place = options.harvests ? harvestTarget(state, now) : undefined;
     if (place !== undefined) send({ type: "sendExpedition", place });
     if (fabriqueSeconds === null && state.organelles.ribosome >= 1) {
@@ -241,7 +247,7 @@ export function playFirstSession(options: FirstSessionOptions): FirstSessionRepo
       };
     }
     if (rankResearchOffer(state).blocked === null) rankOrganellesSeconds ??= second;
-    countWaits(waits, state, second);
+    countWaits(waits, state, second, finished);
     noteArrival(arrival, state, second);
   }
   return {

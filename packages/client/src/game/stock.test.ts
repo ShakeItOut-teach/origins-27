@@ -1,5 +1,6 @@
-import { orderTier, BOOST_MS } from "@o27/core";
+import { BOOST_MS } from "@o27/core";
 import type { RewardChest } from "@o27/core";
+import { BALANCE } from "@o27/data";
 import { translate } from "./text";
 import { describe, expect, it } from "vitest";
 import {
@@ -38,7 +39,7 @@ function chest(kind: RewardChest["kind"], at: number, level = 0): RewardChest {
   return { kind, at, level, sugar: 0, bricks: 0, proteins: 0, energy: 0, boosts: 0 };
 }
 
-const BOOST_TIER = orderTier("useBoost");
+const BOOST_TIER = BALANCE.boost.tier;
 
 describe("ce que le stock contient", () => {
   it("chaque coffre a son identifiant, même deux coffres pareils", () => {

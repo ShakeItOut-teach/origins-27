@@ -311,7 +311,7 @@ export const BALANCE: Balance = BalanceSchema.parse({
     ],
   },
   rewardChests: { kept: 30 },
-  boost: { minutes: 60 },
+  boost: { minutes: 60, startMinutes: 60, tier: 7 },
   buildQueue: { tier: 1, size: 5 },
   alliance: {
     tier: 9,

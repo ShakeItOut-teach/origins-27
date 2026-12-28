@@ -1,4 +1,4 @@
-import { boostChoices, boostsKept } from "@o27/core";
+import { boostChoices, boostsReady } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import type { BoostTarget, Order } from "@o27/data";
 import { boostWork, useBoostRefused } from "../game/boostRefused";
@@ -22,7 +22,7 @@ export function BoostTools({ state, lang, target, onOrder }: Props) {
   const tap = useBoostTap((order) => {
     answered(order, onOrder(order) !== false);
   });
-  const n = boostsKept(state);
+  const n = boostsReady(state);
   return (
     <div className="sheet-tools">
       {boostChoices(state, target).map((choice, index) => {

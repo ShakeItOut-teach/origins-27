@@ -1,0 +1,25 @@
+import { BALANCE } from "@o27/data";
+import type { PlayerState } from "./types";
+
+const START_MS = BALANCE.boost.startMinutes * 60_000;
+
+type Purse = Pick<PlayerState, "boostMs" | "startBoostMs">;
+
+export function allBoostsOpen(tier: number): boolean {
+  return tier >= BALANCE.boost.tier;
+}
+
+export function usableBoostMs(state: Purse & Pick<PlayerState, "tier">): number {
+  return allBoostsOpen(state.tier) ? state.boostMs : state.startBoostMs;
+}
+
+export function startPurse(gainedMs: number): number {
+  return Math.min(START_MS, gainedMs);
+}
+
+export function spentPurse(state: Purse, spentMs: number): Purse {
+  return {
+    boostMs: state.boostMs - spentMs,
+    startBoostMs: Math.max(0, state.startBoostMs - spentMs),
+  };
+}

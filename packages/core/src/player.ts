@@ -14,7 +14,8 @@ import {
 } from "@o27/data";
 import type { CounterId, MutationId, ResourceId } from "@o27/data";
 import { readBattle, writeBattle } from "./save-battle";
-import { isCount, isRecord, readBoosts, readCounts } from "./save-guards";
+import { isCount, isRecord, readCounts } from "./save-guards";
+import { readBoosts, writeBoosts } from "./save-boosts";
 import { readQuests, writeQuests } from "./save-quests";
 import { readSorties, writeSorties } from "./save-sorties";
 import { readPaths, writeIntels, writePaths, writeTroops } from "./save-paths";
@@ -73,7 +74,7 @@ export function createPlayer(
     paths: noChoices(),
     alliance: null,
     daily: { day: 0, wins: 0, losses: 0 },
-    boostMs: 0,
+    ...{ boostMs: 0, startBoostMs: 0 },
     drills: fill(DRILL_IDS, 0),
     autoHarvest: false,
     buildQueue: [],
@@ -148,7 +149,7 @@ export function serializeState(state: PlayerState): string {
             ...(state.alliance.vote === undefined ? {} : { vote: state.alliance.vote }),
           },
     daily: { day: state.daily.day, wins: state.daily.wins, losses: state.daily.losses },
-    boostMs: state.boostMs,
+    ...writeBoosts(state),
     drills: pick(DRILL_IDS, state.drills),
     autoHarvest: state.autoHarvest,
     buildQueue: state.buildQueue.map((entry) => ({
@@ -424,7 +425,7 @@ export function deserializeState(text: string, world?: WorldPlace): PlayerState 
     // Avant les alliances : aucune bannière (le moteur en donnera une le moment venu).
     alliance: version < 11 ? null : readAlliance(raw.alliance, version),
     daily: version < 11 ? { day: 0, wins: 0, losses: 0 } : readDaily(raw.daily),
-    boostMs: readBoosts(raw, version),
+    ...readBoosts(raw, version, tier),
     // Avant la recherche militaire et la récolte automatique : rien d'acquis, rien d'enclenché.
     drills: raw.drills === undefined ? fill(DRILL_IDS, 0) : readCounts(DRILL_IDS, raw.drills),
     autoHarvest: raw.autoHarvest === true,

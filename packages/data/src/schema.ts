@@ -411,7 +411,7 @@ const BalanceFields = z.strictObject({
   /** Coffres de récompense : au-delà de ce nombre en attente, le plus ancien s'ouvre tout seul. */
   rewardChests: z.strictObject({ kept: positiveInt }),
   /** Un accélérateur retire ce temps-là au chantier ou à l'évolution en cours. */
-  boost: z.strictObject({ minutes: positiveInt }),
+  boost: z.strictObject({ minutes: positiveInt, startMinutes: positiveInt, tier: positiveInt }),
   /**
    * La file de chantiers : derrière le chantier en cours, d'autres attendent, payés d'avance,
    * et démarrent tout seuls l'un après l'autre.

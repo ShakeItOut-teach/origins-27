@@ -330,6 +330,7 @@ export interface PlayerState {
   /** Les chantiers qui attendent derrière celui en cours, dans l'ordre. */
   readonly buildQueue: readonly QueuedBuild[];
   readonly boostMs: number;
+  readonly startBoostMs: number;
   /** Le journal, du plus récent au plus ancien. */
   readonly reports: readonly Report[];
   /**

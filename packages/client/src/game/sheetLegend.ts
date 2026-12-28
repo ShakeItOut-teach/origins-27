@@ -1,6 +1,7 @@
 import { boostChoices } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import type { OrganelleId } from "@o27/data";
+import { boostLegend } from "./boostWords";
 import { costFacts, queuedLevels } from "./cellFacts";
 import { factIcons, legendOf, line } from "./facts";
 import type { FactIcon, LegendEntry } from "./facts";
@@ -30,7 +31,11 @@ export function sheetLegend(state: PlayerState, id: OrganelleId, lang: Lang): Le
   }
   if (queuedLevels(state, id).length > 0) icons.push(line("queue"), "level");
   icons.push(...stepIcons(step, lang));
-  return legendOf(lang, icons, undefined, { lock: "legend.closed", done: "level.top" });
+  return legendOf(lang, icons, undefined, {
+    ...boostLegend(state.tier),
+    lock: "legend.closed",
+    done: "level.top",
+  });
 }
 
 export function arrivalLegend(

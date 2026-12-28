@@ -46,6 +46,22 @@ describe("useBoost, par le serveur (ADR 0219)", () => {
     expect(kept().boostMs).toBe(133 * HOUR);
   });
 
+  it("l'heure du premier coffre sert avant le palier des accélérateurs, elle seule (ADR 0236)", async () => {
+    const { send, kept, store } = served(0);
+    store({
+      ...JSON.parse(serializeState(createPlayer(7, AT, AT, { worldSeed: 27, slot: 3 }))),
+      ...{ tier: 1, counters: { ...createPlayer(7, AT, AT).counters, harvests: 10 } },
+      construction: { organelle: "nucleus", toLevel: 2, endsAt: AT + 10 * 60_000, helped: true },
+    });
+    const finish = { ...HOUR_ORDER, through: { goal: "finish", what: "nucleus", level: 2 } };
+    expect(await send(1, finish)).toMatchObject(refusal("noBoost"));
+    expect(await send(2, { type: "openHeroChest", count: 10 })).toMatchObject(DONE);
+    expect(kept()).toMatchObject({ boostMs: 10 * HOUR, startBoostMs: HOUR });
+    expect(await send(3, finish)).toMatchObject(DONE);
+    expect(kept().organelles.nucleus).toBe(2);
+    expect(kept().startBoostMs).toBe(50 * 60_000);
+  });
+
   it("rejoué, ou touché deux fois, il n'entame pas le chantier suivant", async () => {
     const { send, kept } = served(135);
     await send(1, wall("finish"));

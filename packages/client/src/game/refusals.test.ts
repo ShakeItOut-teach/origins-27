@@ -1,5 +1,6 @@
-import { createPlayer, orderTier, serializeState } from "@o27/core";
+import { createPlayer, serializeState } from "@o27/core";
 import type { PlayerState } from "@o27/core";
+import { BALANCE } from "@o27/data";
 import type { BoostTarget, Order, WaterId } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { isSameObject } from "./orderQueue";
@@ -12,7 +13,7 @@ const MINE: PlayerState = { ...BORN, heroes: { ...BORN.heroes, owned: OWNED } };
 const HOUR = 3_600_000;
 const WORKING: PlayerState = {
   ...MINE,
-  ...{ tier: orderTier("useBoost"), boostMs: 10 * HOUR },
+  ...{ tier: BALANCE.boost.tier, boostMs: 10 * HOUR },
   construction: { organelle: "wall", toLevel: 2, endsAt: 5 * HOUR, helped: false },
   research: { evolution: "venom", toLevel: 1, endsAt: 5 * HOUR },
 };

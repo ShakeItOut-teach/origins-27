@@ -4,6 +4,8 @@
  */
 import {
   ZONE_COUNT,
+  allBoostsOpen,
+  boostsReady,
   capacity,
   orderTier,
   organelleOpen,
@@ -89,9 +91,10 @@ const LONG_RESEARCH_MS = 20 * 60_000;
 const WORTH_BOOSTING_MS = 8 * 60_000;
 
 export function boostTarget(state: PlayerState, now: number): BoostTarget | null {
-  if (state.boostMs <= 0) return null;
+  if (boostsReady(state) === 0) return null;
   const research = (state.research?.endsAt ?? now) - now;
   const construction = (state.construction?.endsAt ?? now) - now;
+  if (!allBoostsOpen(state.tier)) return construction > 0 ? "construction" : null;
   if (research > LONG_RESEARCH_MS) return "research";
   if (construction > WORTH_BOOSTING_MS) return "construction";
   return research > WORTH_BOOSTING_MS ? "research" : null;

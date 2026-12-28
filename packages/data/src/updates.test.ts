@@ -19,8 +19,6 @@ const NOTE_ORDERS: readonly (readonly [UpdateId, OrderType])[] = [
   ["earlyQueue", "unqueue"],
   ["genesPage", "chooseGenes"],
   ["evolutionPrice", "research"],
-  ["quickFinish", "useBoost"],
-  ["queueFinish", "useBoost"],
   ["strongerSooner", "researchRank"],
   ["bigTroop", "trainTroop"],
   ["readyBirths", "trainTroop"],
@@ -154,6 +152,7 @@ describe("les notes de mise à jour (ADR 0100, point 8)", () => {
       [/alliance|allié|\bdons?\b/i, /alliance|\bally\b|allies|donat/i, elementTier("alliances")],
       [/prédateur/i, /predator/i, elementTier("predators")],
       [/accélér/i, /speed up|booster/i, orderTier("useBoost")],
+      [/évolution/i, /evolution/i, elementTier("evolutions")],
     ] as const;
     for (const { id, shows } of UPDATES)
       for (const [french, english, tier] of told) {

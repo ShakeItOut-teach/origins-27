@@ -1,5 +1,6 @@
-import { MICRO, applyOrder, createPlayer, orderTier, serializeState } from "@o27/core";
+import { MICRO, applyOrder, createPlayer, serializeState } from "@o27/core";
 import type { PlayerState } from "@o27/core";
+import { BALANCE } from "@o27/data";
 import type { Order } from "@o27/data";
 import type * as React from "react";
 import { createElement, isValidElement } from "react";
@@ -25,7 +26,7 @@ vi.mock("react", async (original) => {
 const NOW = Date.UTC(2026, 11, 7, 9, 0);
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
-const OPENS = orderTier("useBoost");
+const OPENS = BALANCE.boost.tier;
 
 function working(more: Partial<PlayerState> = {}): PlayerState {
   const base = createPlayer(7, NOW - 86_400_000, NOW);
