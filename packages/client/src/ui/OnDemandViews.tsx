@@ -162,7 +162,7 @@ export function GazetteSheet(props: ComponentProps<typeof GazetteSheetNow>) {
 
 /** La fenêtre du déménagement vers la nouvelle adresse (ADR 0132) : rare, chargée à la demande. */
 export function AddressMoveSheet(props: ComponentProps<typeof AddressMoveNow>) {
-  return <OnDemand part={addressMove} props={props} sheet />;
+  return <OnDemand part={addressMove} props={props} sheet={props.view.kind !== "unreachable"} />;
 }
 
 /**

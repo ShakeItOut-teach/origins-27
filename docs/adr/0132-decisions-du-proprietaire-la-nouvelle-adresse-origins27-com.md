@@ -124,6 +124,8 @@ session (rotation des jetons de Supabase).
    affichage : `main.tsx` s'arrête à cette fenêtre, et on n'en sort que par un rechargement. Un
    lien par courriel n'est donc ni consommé ni effacé derrière elle, la partie gardée sur
    l'appareil n'est pas prise pour une orpheline, et aucune session n'en remplace une autre.
+   Rien n'étant affiché derrière elle, la fenêtre se fait attendre à vue pendant qu'elle se
+   charge, et sa propre panne reste dans la page, avec « Réessayer », sans pouvoir être fermée.
 
 8. **Les notifications** sont liées à l'adresse (un abonnement par programme de mise en réserve).
    Avant de partir, l'ancienne adresse désabonne l'appareil, chez le serveur puis chez le

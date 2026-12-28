@@ -1,11 +1,14 @@
 import { enAddress, frAddress } from "@o27/data";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import type { ComponentProps, ReactElement } from "react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { AddressWait } from "./AddressWait";
 import { Voice } from "./Voice";
 import { AddressMoveSheet } from "./AddressMoveSheet";
 import type { AddressView } from "./AddressMoveSheet";
+import type { OnDemand } from "./OnDemand";
+import { AddressMoveSheet as AddressMoveOnDemand } from "./OnDemandViews";
 
 const BACK = "https://origins-27.pages.dev/#demenagement-annule=abc";
 const render = (view: AddressView, lang: "fr" | "en" = "fr"): string =>
@@ -68,5 +71,38 @@ describe("l'attente pendant le transfert", () => {
       expect(html).toContain(texts["address.wait.title"]);
       expect(html).not.toContain("<button");
     }
+  });
+});
+
+describe("la fenêtre du déménagement, avant que son morceau ne soit là", () => {
+  afterEach(() => {
+    vi.doUnmock("./AddressMoveSheet");
+  });
+
+  const onDemand = (view: AddressView) => {
+    const action = (): void => undefined;
+    const props = { view, lang: "fr", onRetry: action, onMoveAgain: action } as const;
+    const element = AddressMoveOnDemand(props) as ReactElement<
+      ComponentProps<typeof OnDemand<ComponentProps<typeof AddressMoveSheet>>>
+    >;
+    return { part: element.props.part, html: () => renderToStaticMarkup(element) };
+  };
+
+  it("la fenêtre injoignable n'est jamais un écran vide", async () => {
+    vi.doMock("./AddressMoveSheet", () => {
+      throw new Error("morceau absent");
+    });
+    const alone = onDemand({ kind: "unreachable" });
+    expect(alone.html()).toContain('data-testid="on-demand-wait"');
+    await alone.part.start();
+    expect(alone.html()).toContain('data-testid="on-demand-failed"');
+    expect(alone.html()).toContain('data-testid="on-demand-retry"');
+    expect(alone.html()).not.toContain("dialog-backdrop");
+  });
+
+  it("le jeu derrière : l'attente ne le recouvre pas", async () => {
+    const over = onDemand({ kind: "moved" });
+    await over.part.start();
+    expect(over.html()).toContain("dialog-backdrop");
   });
 });
