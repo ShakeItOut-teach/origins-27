@@ -1,12 +1,12 @@
 # ADR 0240 — Le bouclier de nuit dure 8 h 30
 
-Date : 2026-12-27 · État : acceptée pour la durée (décision du propriétaire, citée entre guillemets) ; proposée pour ce qui est marqué « choix de Claude, à confirmer ».
+Date : 2026-12-27 · État : acceptée pour la durée et pour la borne du grand pilleur (décisions du propriétaire, citées entre guillemets) ; proposée pour ce qui est marqué « choix de Claude, à confirmer ».
 Branche `nuit-plus-longue`, posée sur `main` (28bbac63).
 
-Change en partie l'ADR 0080 (décision 4, le bouclier de nuit seulement).
+Change en partie l'ADR 0080 (décision 4, le bouclier de nuit seulement). Change en partie l'ADR 0145 (les bornes du grand pilleur et du récolteur dans les huit mondes).
 
 Fichier de la barrière touché (C-02) : `docs/regles/dette.json`, à la baisse seulement. Aucun format de sauvegarde changé, aucune migration, aucune
-dépendance, aucun seuil de contrôle déplacé.
+dépendance. Une seule borne de contrôle change, avec l'accord du propriétaire : voir « La borne du grand pilleur ».
 
 ## Ce que le propriétaire a décidé
 
@@ -45,10 +45,39 @@ Les mêmes mondes avec 7 h 30 et 8 h 30, sur 28bbac63 (journal d'équilibrage, 2
 - le pilleur garde son avance sur le récolteur : 145 % puis 146 % en médiane, pour plus de 125 % exigés ; le monde 33 descend de 130 à 124 %, le monde du test monte de 125 à 129 % ;
 - rangs et puissances ne bougent presque pas : 3 % de puissance au plus, en plus ou en moins, dans les cinq rythmes.
 
-**Deux contrôles de `pnpm test:mondes` sont rouges, tous deux à cause du grand pilleur du monde 33** (graine 3, place 12) :
+**Avec les bornes d'avant, deux contrôles de `pnpm test:mondes` étaient rouges, tous deux à cause du grand pilleur du monde 33** (graine 3, place 12) :
 
-- il a tout au rang 20 au **jour 25**, pour 24 au plus. Il sort des eaux au **jour 26**, pour 25 au plus : cette seconde borne n'est pas atteinte par l'essai, arrêté avant ;
-- le récolteur de ce monde finit le même jour, le 25, alors qu'il doit finir après lui.
+- il a tout au rang 20 au **jour 25**, pour 24 au plus. Il sort des eaux au **jour 26**, pour 25 au plus : cette seconde borne n'était pas atteinte par l'essai, arrêté avant ;
+- le récolteur de ce monde finit le même jour, le 25, alors qu'il devait finir après lui.
 
-Sur 40 mondes, le grand pilleur finit après le jour 24 dans trois mondes, au lieu d'un, toujours au jour 25 ; en moyenne, 0,2 jour plus tard. Aucun seuil n'a été déplacé et aucun autre
-chiffre n'a été réglé. La suite est à décider.
+Sur 40 mondes, le grand pilleur finit après le jour 24 dans trois mondes, au lieu d'un, toujours au jour 25 ; en moyenne, 0,2 jour plus tard. Les
+compensations essayées dérèglent un autre joueur (journal) : aucun autre chiffre du jeu n'a été réglé.
+
+## La borne du grand pilleur
+
+Le 28/12/2026, la session qui coordonne a posé trois questions au propriétaire. La première, mot pour mot :
+
+> « dans une partie d'essai sur huit, le plus gros attaquant peut-il tout finir au jour 25 au lieu de 24, et donc sortir des eaux au jour 26, le joueur qui ne fait que récolter pouvant finir le même jour que lui ? »
+
+Sa réponse aux trois, mot pour mot :
+
+> « Oui aux trois, mets en ligne quand c'est prêt »
+
+C'est la règle que le joueur présent a déjà (ADR 0145, complément « le monde 88 », « D »). **Ce qui change, et rien de plus**, dans les huit mondes de `pnpm test:mondes` :
+
+- **Le grand pilleur a tout au rang 20 au jour 24 au plus tard dans sept mondes sur huit au moins ; un monde au plus peut finir au jour 25 ; jamais après le jour 25.** Le
+  plancher, le jour 21, ne change pas.
+- **Dans ce monde-là seulement**, il peut sortir des eaux au jour 26, et le récolteur peut finir le même jour que lui.
+- **Dans tous les autres**, il sort au jour 25 au plus tard et le récolteur finit après lui. Partout, le récolteur finit au jour 25 au plus tôt et le pilleur sort parmi les dix
+  premiers.
+
+Deux contrôles : `packages/bots/mondes/saison.ts` (chaque monde : jours 21 à 25, et la sortie qui en dépend) et `packages/bots/mondes/equilibre.test.ts` (les huit ensemble : au plus
+un au jour 25, et le récolteur). Les médianes de l'ADR 0219 gardent leurs limites, et `packages/bots/src/human.test.ts` ne change pas.
+
+**Avec cette borne, les 33 contrôles de `pnpm test:mondes` sont verts.** Seul le monde 33 s'en sert.
+
+**Contre-épreuve**, par des essais jetables sur des dates falsifiées : un contrôle échoue si le grand pilleur finit au jour 26 ou jamais, si deux mondes finissent au jour 25, s'il
+sort au jour 26 après avoir fini au jour 24, ou au jour 27 après avoir fini au jour 25, et si le récolteur finit avant le jour 25.
+
+**Ce qui reste fragile** : sur 40 mondes, trois finissent au jour 25, et quatre des huit sont au jour 24. Un prochain changement peut en mettre deux au jour 25 parmi les huit. Le
+contrôle sera alors rouge, et la question reviendra au propriétaire.

@@ -5929,8 +5929,8 @@ Le grand pilleur face au récolteur, en puissance (%), et le jour où ses organi
 | 7 h 30, jour      | 23  | 23  | 24     | 24  | 24  | 23  | 23  | 23  | 24       | 23               |
 | 8 h 30, jour      | 23  | 23  | **25** | 24  | 24  | 24  | 23  | 24  | 25       | 24               |
 
-**Deux contrôles rouges** sur 32, dans le même monde 33 (graine 3) : le grand pilleur a tout au rang 20 au jour 25, pour 24 au plus (et sort des eaux au jour 26, pour 25 au plus) ; le
-récolteur finit le même jour que lui, alors qu'il doit finir après. Les 172 contrôles de `packages/bots` sont verts.
+**Deux contrôles rouges** sur 32 avec les bornes d'avant, dans le même monde 33 (graine 3) : le grand pilleur a tout au rang 20 au jour 25, pour 24 au plus (et sort des eaux au jour 26, pour 25 au plus) ; le
+récolteur finit le même jour que lui, alors qu'il devait finir après. Les 172 contrôles de `packages/bots` sont verts.
 
 **Vrai retard ou tirage ?** Les mêmes joueurs sur 40 mondes (graines 1 à 40) :
 
@@ -5946,7 +5946,17 @@ plus grand que le hasard des mondes.
 jour 25, sa borne, dans deux mondes.
 
 **Compensations essayées, aucune retenue.** La prochaine attaque après 6 heures au lieu de 5 (`rivals.incoming.minHours`) remet le grand pilleur au jour 24 au plus dans les 40 mondes, mais le présent
-passe au jour 25 dans deux mondes et au jour 26 dans un troisième. Après 4 heures, le grand pilleur du monde 66 passe au jour 25. Aucun seuil n'est déplacé.
+passe au jour 25 dans deux mondes et au jour 26 dans un troisième. Après 4 heures, le grand pilleur du monde 66 passe au jour 25.
+
+**La borne, décidée par le propriétaire le 28/12/2026** (« Oui aux trois, mets en ligne quand c'est prêt » ; la question est citée dans l'ADR 0240). Le grand pilleur a tout au rang 20 au jour 24 au
+plus tard, et au jour 25 dans un monde sur huit au plus, jamais après. Dans ce monde-là seulement, il peut sortir des eaux au jour 26 et le récolteur peut finir le même jour que lui. Aucun chiffre du
+jeu ne change. **Mesure après** : les 33 contrôles de `pnpm test:mondes` sont verts (32 avant, un de plus pour « un sur huit »).
+
+| Nuit de 8 h 30, graine                | 1   | 2   | 3      | 4   | 5   | 6      | 7      | 8   |
+| ------------------------------------- | --- | --- | ------ | --- | --- | ------ | ------ | --- |
+| Grand pilleur, tout au rang 20 (jour) | 23  | 23  | **25** | 24  | 24  | 24     | 23     | 24  |
+| Grand pilleur, sortie des eaux (jour) | 24  | 24  | **26** | 25  | 25  | 25     | 24     | 25  |
+| Récolteur, tout au rang 20 (jour)     | 25  | 27  | **25** | 26  | 27  | jamais | jamais | 27  |
 
 **Une première mesure**, le 27/12, sur 62aee8d3 et l'ancien robot, donnait d'autres rouges : quatre visites, au jour 24 dans les mondes 33, 66 et 88. Ils ont disparu avec la base actuelle.
 
