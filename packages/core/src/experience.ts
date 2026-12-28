@@ -109,6 +109,10 @@ function evenness({ attacker, defender }: Battle): number {
   return Math.min(100, Math.floor((attacker.total * 10_000) / enough));
 }
 
+export function isEven(battle: Battle): boolean {
+  return evenness(battle) >= 100;
+}
+
 export interface FightExperience {
   readonly hero: HeroId;
   readonly experience: number;

@@ -305,6 +305,7 @@ export type { AbsenceNews, AbsenceSummary, TroopTally } from "./absence";
 export { describeCreature } from "./creature";
 export type { Creature } from "./creature";
 export { SAVE_VERSION, isNewerSave } from "./save-version";
+export { amongFriends } from "./duel-raid";
 export {
   cancelReturnMs,
   cellSlot,

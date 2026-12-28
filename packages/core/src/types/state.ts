@@ -5,6 +5,7 @@ import type {
   BannerId,
   CounterId,
   DrillId,
+  EssenceSource,
   EvolutionId,
   HeroId,
   MutationId,
@@ -255,6 +256,16 @@ export interface Heroes {
   /** Le héros qui mène les attaques, et celui qui garde la cellule ; `null` : place vide. */
   readonly offense: HeroId | null;
   readonly defense: HeroId | null;
+  readonly essences?: HeroEssences;
+}
+
+export interface HeroEssences {
+  readonly followed: HeroId | null;
+  readonly waiting: number;
+  readonly day: number;
+  readonly paid: Readonly<Partial<Record<EssenceSource, number>>>;
+  readonly attackers: Readonly<Record<string, number>>;
+  readonly repelled: readonly string[];
 }
 
 /** Une case de l'océan. */

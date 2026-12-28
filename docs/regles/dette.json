@@ -27,7 +27,7 @@
       "packages/client/src/ui/StatsPanel.tsx › StatsPanel": 42,
       "packages/core/src/player.ts › deserializeState": 2,
       "packages/core/src/player.ts › serializeState": 34,
-      "packages/core/src/versus.ts › resolveDuel": 107
+      "packages/core/src/versus.ts › resolveDuel": 106
     },
     "C-03/parametres": {
       "packages/client/src/cell/draw.ts › drawScene": 4,

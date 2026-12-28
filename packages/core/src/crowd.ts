@@ -68,6 +68,11 @@ export function occupantSince(state: PlayerState, id: string): number {
   return slot === null ? 0 : (humansBySlot(state).get(slot)?.since ?? 0);
 }
 
+export function foeMark(state: PlayerState, rival: string, human: boolean): string {
+  const since = human ? occupantSince(state, rival) : 0;
+  return since === 0 ? rival : `${rival}@${String(since)}`;
+}
+
 /** Le nombre d'humains dans l'océan de son monde, le joueur compris. */
 export function humanCount(state: PlayerState): number {
   return humansBySlot(state).size + 1;

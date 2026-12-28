@@ -16,4 +16,4 @@ export { experienceNeeded } from "./hero-growth";
 export { payableStars, starUpCost, starsInOrder } from "./hero-stars";
 export type { StarCost } from "./hero-stars";
 export { heroArmyHundredths, heroArmyPercent, heroSlotBonusIn } from "./stats";
-export type { Heroes, OwnedHero } from "./types";
+export type { EssenceGain, HeroEssences, Heroes, OwnedHero } from "./types";

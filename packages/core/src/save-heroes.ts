@@ -10,6 +10,7 @@ import { HEROES, HERO_IDS, HERO_SLOTS } from "@o27/data";
 import type { HeroId, HeroRarity } from "@o27/data";
 import { ordinaryOpened } from "./hero-chests";
 import { newHeroes } from "./heroes";
+import { readEssences, writeEssences } from "./save-essences";
 import { isCount, isRecord } from "./save-guards";
 import type { Heroes, OwnedHero, PlayerState } from "./types";
 
@@ -53,6 +54,7 @@ export function writeHeroes(state: PlayerState): { heroes: Heroes } {
       owned,
       offense: heroes.offense,
       defense: heroes.defense,
+      ...writeEssences(heroes),
     },
   };
 }
@@ -189,6 +191,7 @@ export function readHeroes(raw: Readonly<Record<string, unknown>>): { heroes: He
       owned,
       offense,
       defense,
+      ...readEssences(value.essences, version),
     },
   };
 }

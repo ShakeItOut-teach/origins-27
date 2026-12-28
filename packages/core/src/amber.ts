@@ -1,5 +1,6 @@
 import { trackDaily } from "./daily";
 import { amberOf } from "./experience";
+import { trackEssences } from "./fight-essences";
 import { teachHeroes } from "./hero-growth";
 import type { GameEvent, PlayerState, Step } from "./types";
 
@@ -10,5 +11,6 @@ export function trackAmber(state: PlayerState, events: readonly GameEvent[]): Pl
 }
 
 export function trackFights(state: PlayerState, events: readonly GameEvent[]): Step {
-  return teachHeroes(trackAmber(trackDaily(state, events), events), events);
+  const taught = teachHeroes(trackAmber(trackDaily(state, events), events), events);
+  return trackEssences(taught.state, taught.events);
 }

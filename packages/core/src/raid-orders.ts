@@ -1,6 +1,7 @@
 import type { PreyKind } from "@o27/data";
 import { spentEnergy } from "./energy";
 import { restingMs } from "./expeditions";
+import { attackToAvenge } from "./fight-essences";
 import { sortieTimes } from "./hunt-orders";
 import { partyOf } from "./hunt";
 import { missingTroops, troopsLeft } from "./party";
@@ -28,6 +29,7 @@ function raidFrom(
   party: Party,
 ): Raid {
   const human = aim.slot !== null;
+  const attackedAt = attackToAvenge(state, aim.rival, human, state.now);
   return {
     type: "raid",
     rival: aim.rival,
@@ -43,6 +45,7 @@ function raidFrom(
     outcome: null,
     cancelled: false,
     ...leaderOf(state),
+    ...(attackedAt === null ? {} : { avenges: attackedAt }),
     ...(aim.slot === null ? atDeparture(state) : { versus: aim.slot }),
   };
 }

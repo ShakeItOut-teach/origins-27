@@ -161,7 +161,7 @@ function withoutFoeAt(value: unknown): string {
   const without = (entry: object, dropped: string): object =>
     Object.fromEntries(Object.entries(entry).filter(([name]) => name !== dropped));
   return JSON.stringify(value, (key, entry: unknown) => {
-    if (key === "foeAt") return undefined;
+    if (key === "foeAt" || key === "essences") return undefined;
     if (typeof entry !== "object" || entry === null) return entry;
     if ("type" in entry && String(entry.type).startsWith("leviathan"))
       return without(entry, "battle");

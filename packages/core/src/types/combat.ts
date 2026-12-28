@@ -1,6 +1,14 @@
 // Les combats et leurs traces : le journal, le détail d'un combat, les sorties armées
 // (chasse, attaque, renfort), les garde-fous entre humains et l'espionnage.
-import type { HeroId, PreyKind, ReportKind, ResourceId, TroopId, TurnbackReason } from "@o27/data";
+import type {
+  EssenceSource,
+  HeroId,
+  PreyKind,
+  ReportKind,
+  ResourceId,
+  TroopId,
+  TurnbackReason,
+} from "@o27/data";
 
 /** Une ligne du journal : ce qui est arrivé, à qui, et ce que cela a rapporté ou coûté. */
 export interface Report {
@@ -27,6 +35,24 @@ export interface Report {
    */
   readonly spy?: SpySeen;
   readonly trained?: HeroTraining;
+  readonly essences?: EssenceGain;
+}
+
+export interface EssenceGain {
+  readonly hero: HeroId | null;
+  readonly gains: Readonly<Partial<Record<EssenceSource, number>>>;
+  readonly waiting: number;
+}
+
+export interface FightNews {
+  readonly trained?: HeroTraining;
+  readonly essences?: EssenceGain;
+  readonly friend?: true;
+}
+
+export interface RaidNews extends FightNews {
+  readonly newFoe?: true;
+  readonly avenges?: number;
 }
 
 export interface HeroTraining {
@@ -220,6 +246,8 @@ export interface Raid {
    */
   readonly attackPercent?: number;
   readonly leader?: HeroId;
+  readonly avenges?: number;
+  readonly friend?: true;
 }
 
 /** Des cellules filles parties défendre un allié humain attaqué. */

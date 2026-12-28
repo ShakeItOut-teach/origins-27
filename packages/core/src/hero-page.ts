@@ -173,3 +173,12 @@ export function chestsToLegendary(heroes: Heroes): number {
   const every = HEROES.legendaryGuaranteed.every;
   return heroes.arrival + (every - (ordinaryOpened(heroes) % every));
 }
+
+export {
+  attackToAvenge,
+  essencesOf,
+  essencesOpen,
+  essencesWanted,
+  followRefusal,
+  paidToday,
+} from "./fight-essences";

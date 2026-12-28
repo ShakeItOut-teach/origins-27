@@ -13,7 +13,7 @@ describe("l'exemple figé de la version 49 : les coffres de héros d'un coffre d
       ["quest", undefined],
       ["league", 4],
     ]);
-    expect(serializeState(state)).toBe(SAVE_V49);
+    expect(serializeState(state)).toBe(renumbered(SAVE_V49, 49));
   });
 
   it("le coffre relu donne bien ses coffres de héros", () => {

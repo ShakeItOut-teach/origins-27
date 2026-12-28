@@ -30,3 +30,12 @@ export function foughtRaid(
     counters: { ...state.counters, duelPoints: state.counters.duelPoints + points },
   };
 }
+
+export function amongFriends(
+  attacker: PlayerState,
+  slot: number,
+  resolveAt: number | undefined,
+): PlayerState {
+  const raid = awaitedRaid(attacker, slot, resolveAt);
+  return raid === undefined ? attacker : updateSortie(attacker, { ...raid, friend: true });
+}

@@ -6,6 +6,7 @@
  */
 import { HERO_IDS, REPORT_KINDS, TURNBACK_REASONS } from "@o27/data";
 import { readBattle, writeBattle } from "./save-battle";
+import { readGain, writeGain } from "./save-essences";
 import { isCount, isRecord } from "./save-guards";
 import { readSpySeen, writeSpySeen } from "./save-spy";
 import type { HeroTraining, Report } from "./types";
@@ -29,6 +30,7 @@ export function writeReports(reports: readonly Report[]): readonly Record<string
     ...(report.battle === undefined ? {} : { battle: writeBattle(report.battle) }),
     ...(report.spy === undefined ? {} : { spy: writeSpySeen(report.spy) }),
     ...writeTraining(report.trained),
+    ...writeGain(report.essences),
   }));
 }
 
@@ -90,7 +92,7 @@ function readReport(entry: unknown): Report {
     withReason({ at, kind, won, who, sugar, bricks, proteins, lost, troops }, entry.reason),
     entry.spy,
   );
-  const report = withTraining(told, entry.trained);
+  const report = { ...withTraining(told, entry.trained), ...readGain(entry.essences) };
   return entry.battle === undefined ? report : { ...report, battle: readBattle(entry.battle) };
 }
 
