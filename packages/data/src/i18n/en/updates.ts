@@ -2,6 +2,8 @@
 import type { UpdateTextKey } from "../fr/updates";
 
 export const enUpdates = {
+  "update.rankFinish":
+    "Your boosters now also shorten the research for more powerful daughter cells: Evolve tab, Daughter cells page. “Finish” appears when they are enough.",
   "update.leagueHours":
     "Every midnight but the last of the season, your league now gives {leagueHours} hours of production of the cell ranked in its middle. The ocean’s top {leagueTop} also win hero chests.",
   "update.higherLevels":

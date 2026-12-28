@@ -1,5 +1,7 @@
 /** Textes français : les notes de mise à jour (ADR 0100, point 8). */
 export const frUpdates = {
+  "update.rankFinish":
+    "Vos accélérateurs raccourcissent aussi la recherche de vos cellules filles plus puissantes\u00A0: onglet Évoluer, page Cellules filles. «\u00A0Finir\u00A0» paraît quand ils suffisent.",
   "update.leagueHours":
     "Chaque minuit sauf le dernier de la saison, votre ligue donne maintenant {leagueHours} heures de production de la cellule classée en son milieu. Les {leagueTop} premiers de l’océan gagnent aussi des coffres de héros.",
   "update.higherLevels":

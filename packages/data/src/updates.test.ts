@@ -20,6 +20,7 @@ const NOTE_ORDERS: readonly (readonly [UpdateId, OrderType])[] = [
   ["genesPage", "chooseGenes"],
   ["evolutionPrice", "research"],
   ["quickFinish", "useBoost"],
+  ["rankFinish", "useBoost"],
   ["queueFinish", "useBoost"],
   ["strongerSooner", "researchRank"],
   ["bigTroop", "trainTroop"],
