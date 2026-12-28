@@ -18,13 +18,13 @@ const SAID = {
     boosts: "60 minutes de votre premier coffre servent tout de suite",
     auto: "Elle vous garde 6 d’énergie",
     news: ["60 minutes d’accélérateurs", "reviennent bien plus vite", "vous garde 6 d’énergie"],
-    tuto: "tant qu’il y a de la place, et vous gardent 6 d’énergie",
+    tuto: "s’arrêtent à 6 d’énergie et repartent seules à 10",
   },
   en: {
     boosts: "60 minutes from your first chest work right away",
     auto: "It keeps 6 energy for you",
     news: ["60 minutes of boosters", "come back much sooner", "keeps 6 energy for you"],
-    tuto: "while there is room, and keep 6 energy for you",
+    tuto: "stop at 6 energy and leave again on their own at 10",
   },
 };
 
@@ -46,9 +46,9 @@ const BUILDING = `${CLOCK}
   state.organelles.mitochondrion = 1;`;
 
 const HARVESTING = `${CLOCK}
-  Object.assign(state, { construction: null, autoHarvest: true, autoNext: "0:0", energy: 6 });
+  Object.assign(state, { construction: null, autoHarvest: true, autoNext: "0:0", energy: 9 });
   Object.assign(state.resources, { sugar: 0, bricks: 0 });
-  state.energyAt = state.now - 1_200_000 + 100;`;
+  state.energyAt = state.now - 1_200_000 + 12_000;`;
 
 const RESTED = `${CLOCK}
   Object.assign(state, { construction: null, autoHarvest: false, energy: 10, energyAt: state.now });`;
@@ -105,15 +105,18 @@ async function leaves(page, { photo }) {
   await touch(page, byId("tab-map"));
   await sleep(500);
   const before = await page.evaluate(saved);
-  await sleep(9000);
+  const lit = await seen(page, `${byId("auto-harvest")}[aria-pressed="true"]`);
+  await photo("4-attente");
+  await sleep(13_000);
   await photo("4-recolte-repartie");
   const after = await page.evaluate(saved);
   const [trip] = after.sorties;
   return [
-    ...problem(before.energy !== 6 && before.sorties.length === 0, "l'énergie n'était pas à 6"),
+    ...problem(before.sorties.length > 0, "elle est repartie avant l'énergie pleine"),
+    ...problem(!lit, "le bouton n'est pas allumé pendant l'attente"),
     ...problem(trip === undefined, "la récolte n'est pas repartie"),
     ...problem(trip !== undefined && trip.auto !== true, "la sortie n'est pas automatique"),
-    ...problem(after.energy !== 6, `énergie : ${String(after.energy)}`),
+    ...problem(after.energy !== 10 - (trip?.energy ?? 0), `énergie : ${String(after.energy)}`),
   ];
 }
 
