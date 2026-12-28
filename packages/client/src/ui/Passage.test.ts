@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { en, enLink, enPassage, fr, frLink, frPassage } from "@o27/data";
 import type { KeptDesk } from "../game/keptDesk";
 import { mountLive } from "../game/liveHooks.fixture";
-import type { PassageDesk, PassageView } from "../game/passageDesk";
+import type { PassageDesk, PassageMove, PassageView } from "../game/passageDesk";
 import type { PassageDoor } from "../game/passageDoor";
 import type { PassageSide } from "../game/passageText";
 import type { Lang } from "../game/text";
@@ -79,25 +79,25 @@ const pressables = (tree: unknown): readonly Pressable[] =>
 interface More {
   readonly side?: PassageSide;
   readonly lang?: Lang;
-  readonly busy?: boolean;
+  readonly waits?: PassageMove | null;
   readonly canReopen?: boolean;
   readonly answer?: () => unknown;
 }
 
 function open(view: PassageView, more: More = {}) {
   let now = NOW;
-  const { side = "app", lang = "fr", busy = false, canReopen = true } = more;
+  const { side = "app", lang = "fr", waits = null, canReopen = true } = more;
   const { answer = () => view } = more;
   const asked: string[] = [];
   let polls = 0;
-  let isBusy = busy;
+  let waiting = waits;
   const note =
     (name: string) =>
     (...said: readonly unknown[]): void => {
       asked.push([name, ...said.filter((one) => one !== "cancel")].join(" "));
     };
   const desk = {
-    ...{ view: () => view, busy: () => isBusy, subscribe: () => () => undefined },
+    ...{ view: () => view, waits: () => waiting, subscribe: () => () => undefined },
     ...Object.fromEntries(
       (["find", "play", "close", "pick", "unpick", "erase", "look", "give", "cancel"] as const).map(
         (name) => [name, note(name)],
@@ -128,8 +128,8 @@ function open(view: PassageView, more: More = {}) {
   return {
     ...{ html, shown, asked, buttons, press },
     polls: () => polls,
-    hold: (next: boolean) => {
-      isBusy = next;
+    hold: (next: PassageMove | null) => {
+      waiting = next;
       live.set(props);
     },
     later: (ms: number) => {
@@ -175,14 +175,54 @@ describe("effacer la partie qu'on ne garde pas (ADR 0237)", () => {
 
   it("pendant l'attente, aucun bouton ne part deux fois", () => {
     for (const view of [CHOICE, { ...CHOICE, kind: "erase", keep: "here" }] as PassageView[]) {
-      const { buttons } = open(view, { busy: true });
+      const { buttons } = open(view, { waits: "erase" });
       expect(buttons.length).toBeGreaterThan(1);
       expect(buttons.every(({ props }) => props.disabled === true)).toBe(true);
     }
   });
 });
 
+const TYPING: PassageView = { kind: "type", code: "12345674", refusal: null };
+const SURE: PassageView = {
+  ...{ kind: "confirm", code: "12345674", minutes: 2, by: { access: "a", refresh: "r" } },
+};
+const ERASE: PassageView = { kind: "erase", keep: "here", coming: COMING, here: HERE };
+const BUTTON = /<button([^>]*)>(.*?)<\/button>/g;
+
+const buttonsIn = (html: string): readonly { readonly id: string; readonly name: string }[] =>
+  [...html.matchAll(BUTTON)].map(([, tag = "", name = ""]) => ({
+    id: /data-testid="([^"]+)"/.exec(tag)?.[1] ?? "",
+    name: name.replace(/<[^>]+>/g, ""),
+  }));
+
 describe("les autres écrans du passage", () => {
+  it.each([
+    [{ kind: "ask" }, "ask", "passage-find"],
+    [{ kind: "expired" }, "ask", "passage-again"],
+    [{ kind: "gone" }, "ask", "passage-back"],
+    [{ kind: "ready", until: NOW }, "cancel", "passage-cancel"],
+    [{ kind: "failed", closes: true, full: false }, "retry", "passage-retry"],
+    [TYPING, "look", "passage-send"],
+    [SURE, "give", "passage-yes"],
+    [ERASE, "erase", "passage-erase-yes"],
+    [CHOICE, "close", "passage-later"],
+    [{ kind: "expired" }, "close", null],
+    [SURE, "close", null],
+  ] as unknown as readonly (readonly [PassageView, PassageMove, string | null])[])(
+    "pendant l'attente, le bouton touché le dit, et lui seul (%o, %s)",
+    (view, waits, id) => {
+      for (const lang of ["fr", "en"] as const) {
+        const idle = buttonsIn(open(view, { lang }).html);
+        const held = buttonsIn(open(view, { lang, waits }).html);
+        expect(idle.some(({ name }) => name.endsWith("…"))).toBe(false);
+        const said = held.filter(({ name }) => name.endsWith("…"));
+        expect(said.map((one) => one.id)).toEqual(id === null ? [] : [id]);
+        for (const { id: known, name } of said)
+          expect(idle.find((one) => one.id === known)?.name).toBe(name.slice(0, -1));
+      }
+    },
+  );
+
   it("le code se lit, se dit chiffre par chiffre, et dit combien de temps il sert", () => {
     const { html } = open({ kind: "code", code: "12345678", until: NOW + 9 * 60_000 - 1 });
     expect(html).toContain("1234\u00a05678");
@@ -310,18 +350,62 @@ describe("les autres écrans du passage", () => {
     expect(told(true, "browser")).toBe(false);
   });
 
-  it("un code faux se dit sans rien envoyer ; un code juste part", () => {
-    const { shown, asked } = open({ kind: "type", code: "", refusal: null }, { side: "browser" });
+  const typingIn = (view: PassageView, lang: Lang = "fr") => {
+    const { shown, asked } = open(view, { side: "browser", lang });
     const typing = mountLive(PassageType, shown.props as Parameters<typeof PassageType>[0]);
     const find = (type: string) =>
       walk(typing.tree()).find((node) => node.type === type)?.props as unknown as {
+        readonly value: string;
         readonly onChange: (event: { readonly target: { readonly value: string } }) => void;
         readonly onSubmit: (event: { readonly preventDefault: () => void }) => void;
       };
-    const enter = (value: string): void => {
+    const type = (value: string): string => {
       find("input").onChange({ target: { value } });
+      return find("input").value;
+    };
+    const enter = (value: string): void => {
+      type(value);
       find("form").onSubmit({ preventDefault: () => undefined });
     };
+    const html = () => renderToStaticMarkup(typing.tree() as ReactElement);
+    return { asked, typing, type, enter, html };
+  };
+
+  it("corriger un chiffre au milieu ne réécrit pas le champ", () => {
+    const { type } = typingIn({ kind: "type", code: "", refusal: null });
+    for (const typed of ["47291", "4291836", "457291836"]) expect(type(typed)).toBe(typed);
+  });
+
+  it.each([
+    ["fr", "Le code a huit chiffres\u00a0: ceux que l’application affiche."],
+    ["en", "The code has eight digits: the ones the app shows."],
+  ] as const)("le bouton éteint dit qu'il faut huit chiffres (%s)", (lang, said) => {
+    const { type, html } = typingIn({ kind: "type", code: "", refusal: null }, lang);
+    for (const [typed, isShort] of [
+      ["", true],
+      ["1234567", true],
+      ["123456745", true],
+      ["12345674", false],
+    ] as const) {
+      type(typed);
+      expect(html().includes(said), typed).toBe(isShort);
+      expect(/<button[^>]*passage-send[^>]*>/.exec(html())?.[0].includes("disabled"), typed).toBe(
+        isShort,
+      );
+      if (isShort) expect(html().indexOf(said)).toBeGreaterThan(html().indexOf("passage-send"));
+    }
+  });
+
+  it("après trop d'essais, le même code peut repartir", () => {
+    const { enter, asked, html } = typingIn({ ...TYPING, refusal: "tooMany" });
+    expect(html()).toContain("Trop d’essais");
+    expect(html()).not.toContain('disabled=""');
+    enter("12345674");
+    expect(asked).toEqual(["look 12345674"]);
+  });
+
+  it("un code faux se dit sans rien envoyer ; un code juste part", () => {
+    const { asked, typing, enter } = typingIn({ kind: "type", code: "", refusal: null });
     enter("1234 5678");
     expect(asked).toEqual([]);
     const wrong = renderToStaticMarkup(typing.tree() as ReactElement);
@@ -404,10 +488,10 @@ describe("l'écran redemande où en est le passage (F-04, F-05)", () => {
     expect(polls()).toBe(1);
     await seconds(4);
     expect(polls()).toBe(2);
-    hold(true);
+    hold("cancel");
     await seconds(60);
     expect(polls()).toBe(2);
-    hold(false);
+    hold(null);
     expect(polls()).toBe(3);
     for (const view of [CHOICE, { kind: "gone" } as const]) expect(open(view).polls()).toBe(0);
   });

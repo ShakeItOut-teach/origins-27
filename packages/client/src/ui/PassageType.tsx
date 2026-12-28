@@ -1,8 +1,9 @@
-import { PASSAGE_CODE_LENGTH, codeDigits, codeShown, isPassageCode } from "@o27/core";
+import { PASSAGE_CODE_LENGTH, isPassageCode } from "@o27/core";
 import type { PassageTextKey } from "@o27/data";
 import { useId, useState } from "react";
 import type { CSSProperties } from "react";
 import { pillButton } from "../game/buttonKind";
+import type { PassageMove } from "../game/passageDesk";
 import type { Refusal } from "../game/passageGive";
 import { passageText } from "../game/passageText";
 import type { PassageWords } from "../game/passageText";
@@ -15,15 +16,17 @@ export function PassageType(props: {
   readonly words: PassageWords;
   readonly code: string;
   readonly refusal: Refusal | null;
-  readonly busy: boolean;
+  readonly waits: PassageMove | null;
   readonly onClose: () => void;
   readonly onSend: (code: string) => void;
 }) {
-  const { words, busy, onClose, onSend } = props;
+  const { words, waits, onClose, onSend } = props;
+  const busy = waits !== null;
   const [typed, setTyped] = useState(props.code);
   const [tried, setTried] = useState<string | null>(null);
   const said = typed === props.code ? props.refusal : null;
   const refusal = tried === typed ? "wrong" : said;
+  const isShort = typed.length !== PASSAGE_CODE_LENGTH;
   const keyboard = useKeyboardRoom();
   const id = useId();
   const saidId = useId();
@@ -40,7 +43,7 @@ export function PassageType(props: {
         noValidate
         onSubmit={(event) => {
           event.preventDefault();
-          if (isPassageCode(typed)) onSend(codeDigits(typed));
+          if (isPassageCode(typed)) onSend(typed);
           else setTried(typed);
         }}
       >
@@ -53,12 +56,12 @@ export function PassageType(props: {
           className="field passage-field"
           inputMode="numeric"
           autoComplete="off"
-          value={codeShown(typed)}
+          value={typed}
           aria-invalid={refusal !== null}
           aria-describedby={saidId}
           data-testid="passage-input"
           onChange={(event) => {
-            setTyped(codeDigits(event.target.value));
+            setTyped(event.target.value.replace(/\D/g, ""));
           }}
         />
         <p
@@ -74,10 +77,17 @@ export function PassageType(props: {
           type="submit"
           {...pillButton("main")}
           data-testid="passage-send"
-          disabled={busy || codeDigits(typed).length < PASSAGE_CODE_LENGTH || refusal === "tooMany"}
+          disabled={busy || isShort}
         >
-          {translate(words.lang, "action.continue")}
+          {waits === "look"
+            ? t("passage.type.send.wait")
+            : translate(words.lang, "action.continue")}
         </button>
+        {isShort && (
+          <p className="passage-soft" data-testid="passage-missing">
+            {t("passage.type.missing")}
+          </p>
+        )}
       </form>
     </PassageFrame>
   );

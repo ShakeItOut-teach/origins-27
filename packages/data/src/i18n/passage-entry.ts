@@ -6,6 +6,7 @@ export const frPassageEntry = {
   "passage.here.title": "Votre partie du navigateur",
   "passage.here.text": "Commencée dans Safari ou dans Chrome, elle peut venir ici.",
   "passage.find": "Retrouver ma partie",
+  "passage.find.wait": "Retrouver ma partie…",
 } as const;
 
 export type PassageEntryKey = keyof typeof frPassageEntry;
@@ -18,4 +19,5 @@ export const enPassageEntry = {
   "passage.here.title": "Your game from the browser",
   "passage.here.text": "Started in Safari or Chrome, it can come here.",
   "passage.find": "Find my game",
+  "passage.find.wait": "Find my game…",
 } as const satisfies Readonly<Record<PassageEntryKey, string>>;

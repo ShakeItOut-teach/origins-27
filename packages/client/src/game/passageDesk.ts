@@ -24,9 +24,11 @@ export type PassageView =
 
 type Next = PassageView | { readonly kind: "play" };
 
+export type PassageMove = "ask" | "cancel" | "close" | "erase" | "give" | "look" | "retry" | "show";
+
 export interface PassageDesk {
   readonly view: () => PassageView;
-  readonly busy: () => boolean;
+  readonly waits: () => PassageMove | null;
   readonly subscribe: (listener: () => void) => () => void;
   readonly find: () => void;
   readonly play: () => void;
@@ -51,7 +53,7 @@ interface Room {
   readonly listeners: Set<() => void>;
   readonly asked: boolean;
   view: PassageView;
-  busy: boolean;
+  waits: PassageMove | null;
   turn: number;
   polling: Promise<Next | null> | null;
   task: () => Promise<Next>;
@@ -64,7 +66,7 @@ function tell(room: Room, more: Partial<Room> = {}): void {
 
 function show(room: Room, next: Next): void {
   if (next.kind === "play") room.onPlay();
-  else tell(room, { busy: false, view: next });
+  else tell(room, { waits: null, view: next });
 }
 
 function failed({ deps }: Room, error: unknown): PassageView {
@@ -73,10 +75,10 @@ function failed({ deps }: Room, error: unknown): PassageView {
   return { kind: "failed", closes, full: error instanceof StorageFullError };
 }
 
-function run(room: Room, task: () => Promise<Next>): void {
-  if (room.busy) return;
+function run(room: Room, waits: PassageMove, task: () => Promise<Next>): void {
+  if (room.waits !== null) return;
   room.turn += 1;
-  tell(room, { busy: true, task });
+  tell(room, { waits, task });
   task().then(
     (next) => {
       show(room, next);
@@ -122,7 +124,7 @@ async function pollOnce(room: Room): Promise<Next | null> {
 }
 
 function poll(room: Room): Promise<Next | null> {
-  if (room.busy || !POLLED.has(room.view.kind)) return Promise.resolve(room.view);
+  if (room.waits !== null || !POLLED.has(room.view.kind)) return Promise.resolve(room.view);
   room.polling ??= pollOnce(room).finally(() => {
     room.polling = null;
   });
@@ -136,50 +138,51 @@ export function createPassageDesk(
 ): PassageDesk {
   const asked = start === "ask";
   const room: Room = {
-    ...{ deps, onPlay, asked, listeners: new Set(), busy: false, turn: 0, polling: null },
+    ...{ deps, onPlay, asked, listeners: new Set(), waits: null, turn: 0, polling: null },
     view: { kind: asked ? "ask" : "loading" },
     task: () => resume(room),
   };
   if (asked) noteGesture("passageAsked");
-  else run(room, room.task);
+  else run(room, "show", room.task);
   const ask = (): void => {
-    run(room, () => newCode(deps));
+    run(room, "ask", () => newCode(deps));
   };
   return {
     view: () => room.view,
-    busy: () => room.busy,
+    waits: () => room.waits,
     subscribe: subscriber(room.listeners),
     find: ask,
     bringBack: ask,
     play: onPlay,
     close() {
-      run(room, () => leave(room));
+      run(room, "close", () => leave(room));
     },
     pick(keep) {
       const { view } = room;
       if (view.kind === "choice")
-        run(room, () => Promise.resolve({ ...view, kind: "erase", keep }));
+        run(room, "show", () => Promise.resolve({ ...view, kind: "erase", keep }));
     },
     unpick() {
       const { view } = room;
-      if (view.kind === "erase") run(room, () => Promise.resolve({ ...view, kind: "choice" }));
+      if (view.kind === "erase")
+        run(room, "show", () => Promise.resolve({ ...view, kind: "choice" }));
     },
     erase() {
       const { view } = room;
-      if (view.kind === "erase") run(room, () => choose(deps, view.keep));
+      if (view.kind === "erase") run(room, "erase", () => choose(deps, view.keep));
     },
     look(code) {
-      run(room, () => lookAt(deps, code));
+      run(room, "look", () => lookAt(deps, code));
     },
     give(code) {
       const { view } = room;
-      if (view.kind === "confirm") run(room, () => giveGame(deps, code, view.by));
+      if (view.kind === "confirm") run(room, "give", () => giveGame(deps, code, view.by));
     },
     cancel() {
-      run(room, () => cancelGiving(deps));
+      run(room, "cancel", () => cancelGiving(deps));
     },
     retry() {
-      run(room, room.task);
+      run(room, "retry", room.task);
     },
     poll: () => poll(room),
   };

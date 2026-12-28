@@ -2,6 +2,7 @@ import type { PassageTextKey } from "@o27/data";
 import type { ReactNode } from "react";
 import { pillButton } from "../game/buttonKind";
 import { passageEntryText } from "../game/passageEntryText";
+import type { PassageMove } from "../game/passageDesk";
 import { passageText } from "../game/passageText";
 import type { PassageSide, PassageWords } from "../game/passageText";
 import { translate } from "../game/text";
@@ -92,6 +93,23 @@ const NOTES: Readonly<Record<PassageNoteKind, Note>> = {
   full: { ...plain("full"), acts: [["retry", "main"]] },
 };
 
+const MOVES: Readonly<Record<PassageAct, PassageMove | "play">> = {
+  ...{ find: "ask", back: "ask", again: "ask" },
+  ...{ cancel: "cancel", retry: "retry", play: "play" },
+};
+
+const WAITING = {
+  cancel: "passage.ready.cancel.wait",
+  back: "passage.gone.back.wait",
+  again: "passage.expired.again.wait",
+  retry: "passage.retry.wait",
+} as const;
+
+function waitOf(words: PassageWords, act: Exclude<PassageAct, "play">): string {
+  if (act === "find") return passageEntryText(words.lang, "passage.find.wait");
+  return passageText(words, WAITING[act]);
+}
+
 function nameOf(words: PassageWords, kind: PassageNoteKind, act: PassageAct): string {
   const { lang } = words;
   if (act === "find") return passageEntryText(lang, "passage.find");
@@ -113,16 +131,16 @@ export function PassageNote(props: {
   readonly words: PassageWords;
   readonly kind: PassageNoteKind;
   readonly minutes?: number;
-  readonly busy?: boolean;
+  readonly waits: PassageMove | null;
   readonly onClose: (() => void) | null;
   readonly onAct: (act: PassageAct) => void;
   readonly children?: ReactNode;
 }) {
-  const { words, kind, minutes = 0, busy = false, onClose, onAct, children } = props;
+  const { words, kind, minutes = 0, waits, onClose, onAct, children } = props;
   const { title, texts, acts } = NOTES[kind];
   return (
     <PassageFrame
-      {...{ words, busy, onClose }}
+      {...{ words, onClose, busy: waits !== null }}
       title={said(words, title)}
       testId={`passage-${kind}`}
     >
@@ -137,13 +155,13 @@ export function PassageNote(props: {
             key={act}
             type="button"
             {...pillButton(look)}
-            disabled={busy}
+            disabled={waits !== null}
             data-testid={`passage-${act}`}
             onClick={() => {
               onAct(act);
             }}
           >
-            {nameOf(words, kind, act)}
+            {act !== "play" && waits === MOVES[act] ? waitOf(words, act) : nameOf(words, kind, act)}
           </button>
         ))}
       </div>

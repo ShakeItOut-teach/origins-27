@@ -1,6 +1,6 @@
 import type { PassageTextKey } from "@o27/data";
 import { pillButton, plainButton } from "../game/buttonKind";
-import type { EraseView } from "../game/passageDesk";
+import type { EraseView, PassageMove } from "../game/passageDesk";
 import type { PassageGame } from "../game/passageReceive";
 import type { PassageKeep } from "../game/passageRecord";
 import { otherSide, passageText } from "../game/passageText";
@@ -31,11 +31,12 @@ type Games = Readonly<Record<PassageKeep, PassageGame>>;
 export function PassageChoice(props: {
   readonly words: PassageWords;
   readonly games: Games;
-  readonly busy: boolean;
+  readonly waits: PassageMove | null;
   readonly onKeep: (keep: PassageKeep) => void;
   readonly onLater: () => void;
 }) {
-  const { words, games, busy, onKeep, onLater } = props;
+  const { words, games, waits, onKeep, onLater } = props;
+  const busy = waits !== null;
   const t = (key: PassageTextKey, holes = {}): string => passageText(words, key, holes);
   const the = (which: PassageKeep) => t(`passage.${sideOf(words, which)}.the`);
   const of = (which: PassageKeep) => t(`passage.${sideOf(words, which)}.of`);
@@ -80,7 +81,7 @@ export function PassageChoice(props: {
           data-testid="passage-later"
           onClick={onLater}
         >
-          {t("passage.choice.later")}
+          {t(`passage.choice.later${waits === "close" ? ".wait" : ""}`)}
         </button>
       </div>
     </PassageFrame>
@@ -90,11 +91,12 @@ export function PassageChoice(props: {
 export function PassageErase(props: {
   readonly words: PassageWords;
   readonly view: EraseView;
-  readonly busy: boolean;
+  readonly waits: PassageMove | null;
   readonly onBack: () => void;
   readonly onErase: () => void;
 }) {
-  const { words, view, busy, onBack, onErase } = props;
+  const { words, view, waits, onBack, onErase } = props;
+  const busy = waits !== null;
   const lost = view.keep === "here" ? "coming" : "here";
   const of = passageText(words, `passage.${sideOf(words, lost)}.of`);
   const facts = factsOf(words, view[lost]);
@@ -129,7 +131,7 @@ export function PassageErase(props: {
           data-testid="passage-erase-yes"
           onClick={onErase}
         >
-          {passageText(words, "passage.erase.yes")}
+          {passageText(words, `passage.erase.yes${waits === "erase" ? ".wait" : ""}`)}
         </button>
       </div>
     </PassageFrame>

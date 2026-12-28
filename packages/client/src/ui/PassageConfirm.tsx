@@ -1,5 +1,6 @@
 import { codeShown, codeSpelled } from "@o27/core";
 import { pillButton } from "../game/buttonKind";
+import type { PassageMove } from "../game/passageDesk";
 import { passageText } from "../game/passageText";
 import type { PassageWords } from "../game/passageText";
 import { LineIcon } from "./LineIcon";
@@ -9,11 +10,12 @@ export function PassageConfirm(props: {
   readonly words: PassageWords;
   readonly code: string;
   readonly minutes: number;
-  readonly busy: boolean;
+  readonly waits: PassageMove | null;
   readonly onYes: () => void;
   readonly onNo: () => void;
 }) {
-  const { words, code, minutes, busy, onYes, onNo } = props;
+  const { words, code, minutes, waits, onYes, onNo } = props;
+  const busy = waits !== null;
   const when = passageText(words, `passage.confirm.${minutes < 1 ? "now" : "ago"}`, { n: minutes });
   return (
     <PassageFrame
@@ -38,7 +40,7 @@ export function PassageConfirm(props: {
           data-testid="passage-yes"
           onClick={onYes}
         >
-          {passageText(words, "passage.confirm.yes")}
+          {passageText(words, `passage.confirm.yes${waits === "give" ? ".wait" : ""}`)}
         </button>
         <button
           type="button"

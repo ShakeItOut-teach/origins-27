@@ -251,7 +251,8 @@ export function openGate(server: PassageServer, at: Device): Page {
     desk,
     played: () => playing,
     async rest() {
-      while (desk?.busy() === true && !playing) await new Promise((r) => setTimeout(r, 0));
+      while (desk !== null && desk.waits() !== null && !playing)
+        await new Promise((r) => setTimeout(r, 0));
       return playing ? "play" : (desk?.view().kind ?? "play");
     },
   };

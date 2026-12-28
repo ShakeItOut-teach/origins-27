@@ -251,7 +251,7 @@ describe("un seul onglet écrit l'étape à la fois", () => {
     const wait = browser.storage.getItem(PASSAGE_KEY);
     browser.storage.refuses.add(PASSAGE_KEY);
     expect(await close(back)).toBe("failed");
-    expect(back.desk?.busy()).toBe(false);
+    expect(back.desk?.waits()).toBeNull();
     expect(browser.storage.getItem(PASSAGE_KEY)).toBe(wait);
     browser.storage.refuses.clear();
     expect(await retry(back)).toBe("gone");
@@ -301,7 +301,7 @@ describe("ramener sa partie ici", () => {
     void later.desk?.poll();
     await expect.poll(() => later.desk?.view().kind).toBe("done");
     expect(player(server, browser)).toBe("APPLI");
-    expect(back.desk?.busy()).toBe(false);
+    expect(back.desk?.waits()).toBeNull();
   });
 
   it("une partie ouverte par un lien pendant ce temps n'est jamais écrasée", async () => {
