@@ -1,5 +1,5 @@
 import type { PlayerState } from "@o27/core";
-import type { OrganelleId, TextKey } from "@o27/data";
+import type { Order, OrganelleId, TextKey } from "@o27/data";
 import { useMemo } from "react";
 import type { ReactNode } from "react";
 import type { Rubric, Waiting } from "../game/tabs";
@@ -43,7 +43,7 @@ interface Props {
   readonly onPick: (id: OrganelleId) => void;
   /** Ouvre la fiche d'un organite. */
   readonly onOpen: (id: OrganelleId) => void;
-  readonly onUnqueue: () => void;
+  readonly onOrder: (order: Order) => void;
   readonly waiting?: Partial<Record<Rubric, Waiting>> | undefined;
   /** La cellule vivante. */
   readonly children: ReactNode;
@@ -64,7 +64,7 @@ function Caption({ text, scale }: { readonly text: string; readonly scale: strin
 }
 
 export function CellStage(props: Props) {
-  const { state, lang, shown, onPick, onOpen, onUnqueue, waiting, children } = props;
+  const { state, lang, shown, onPick, onOpen, onOrder, waiting, children } = props;
   const t = (key: TextKey): string => translate(lang, key);
   const [view, setView] = useCellView();
   const [look, saveLook] = useSlideLook();
@@ -171,7 +171,7 @@ export function CellStage(props: Props) {
                   )}
                 </div>
                 <div className="cell-more" data-testid="cell-more">
-                  <BuildQueue state={state} lang={lang} onUnqueue={onUnqueue} />
+                  <BuildQueue state={state} lang={lang} onOrder={onOrder} />
                   <NextStep step={step} lang={lang} onOpen={onOpen} />
                 </div>
               </>

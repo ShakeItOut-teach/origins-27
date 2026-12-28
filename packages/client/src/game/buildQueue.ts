@@ -8,8 +8,9 @@ import { queueSchedule } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import type { OrganelleId } from "@o27/data";
 import { costFacts, doneAtFact, durationFact, organelleFact } from "./cellFacts";
+import { line } from "./facts";
 import type { Fact } from "./facts";
-import { fillText, translate } from "./text";
+import { fillText, formatDuration, translate } from "./text";
 import type { Lang } from "./text";
 
 /** Une ligne de la file, en faits : chacun ses icônes, ses chiffres et sa phrase. */
@@ -25,6 +26,11 @@ export interface QueueLine {
   readonly when: readonly [Fact, Fact];
   /** Le nom du bouton qui le retire, ou `null` : seul le dernier se retire. */
   readonly removeLabel: string | null;
+}
+
+export interface RunningLine {
+  readonly what: Fact;
+  readonly when: readonly [Fact, Fact];
 }
 
 const queuedName = (lang: Lang, organelle: OrganelleId, toLevel: number): string =>
@@ -64,4 +70,23 @@ export function queueLines(state: PlayerState, lang: Lang, timeZone?: string): Q
           : null,
     };
   });
+}
+
+export function runningLine(state: PlayerState, lang: Lang, timeZone?: string): RunningLine | null {
+  const site = state.construction;
+  if (site === null) return null;
+  const d = formatDuration(site.endsAt - state.now, lang);
+  return {
+    what: {
+      ...organelleFact(lang, site.organelle, site.toLevel),
+      label: queuedName(lang, site.organelle, site.toLevel),
+    },
+    when: [
+      {
+        label: fillText(translate(lang, "fact.building"), { d }),
+        parts: [{ icon: line("time"), text: d }],
+      },
+      doneAtFact(lang, site.endsAt, state.now, timeZone),
+    ],
+  };
 }

@@ -19,7 +19,7 @@ const queued = (): PlayerState => ({
 });
 
 const shown = (state: PlayerState, lang: "fr" | "en" = "fr"): string =>
-  renderToStaticMarkup(createElement(BuildQueue, { state, lang, onUnqueue: () => undefined }));
+  renderToStaticMarkup(createElement(BuildQueue, { state, lang, onOrder: () => undefined }));
 
 const seen = (markup: string): string => markup.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ");
 

@@ -18,7 +18,7 @@ const queued: PlayerState = {
   buildQueue: [{ organelle: "vacuole", toLevel: 7, paid: { sugar: 0, bricks: 0 } }],
 };
 const rendered = (state: PlayerState): unknown =>
-  renderHeld(BuildQueue, { state, lang: "fr", onUnqueue: () => undefined });
+  renderHeld(BuildQueue, { state, lang: "fr", onOrder: () => undefined });
 const sheetOf = (state: PlayerState) => propsOf(rendered(state), QueueSheet);
 const touch = (state: PlayerState): void => {
   const button = walk(rendered(state)).find(({ type }) => type === "button");
@@ -63,5 +63,16 @@ describe("la fiche de la file, ouverte depuis la rangée (ADR 0179)", () => {
     expect(sheetOf(queued)).not.toBeNull();
     expect(sheetOf(empty)).toBeNull();
     expect(sheetOf(queued)).toBeNull();
+  });
+
+  it("reste ouverte tant qu'un chantier avance : celui monté en tête se finit aussi", () => {
+    const running: PlayerState = {
+      ...empty,
+      construction: { organelle: "vacuole", toLevel: 7, endsAt: 5000, helped: false },
+    };
+    touch({ ...running, buildQueue: queued.buildQueue });
+    expect(sheetOf(running)).not.toBeNull();
+    expect(sheetOf(empty)).toBeNull();
+    expect(sheetOf(running)).toBeNull();
   });
 });

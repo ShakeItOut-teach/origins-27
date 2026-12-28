@@ -23,7 +23,7 @@ const stage = (shown: boolean): unknown =>
     shown,
     onPick: noop,
     onOpen: noop,
-    onUnqueue: noop,
+    onOrder: noop,
     children: null,
   });
 

@@ -504,7 +504,7 @@ export function App({
           onPick={arrived.touch}
           onOpen={openOrganelle}
           waiting={rubricWaiting}
-          onUnqueue={() => store.send({ type: "unqueue" })}
+          onOrder={store.send}
         >
           <section
             className={`lens lens-cell${arrival.newborn ? " is-newborn" : ""}${onSlide(here) ? "" : " is-aside"}${hit ? " is-hit" : ""}`}
