@@ -45,8 +45,23 @@ describe("le moment calme : quand le jeu peut emmener le joueur (ADR 0239)", () 
   });
 
   it("une frappe en direct, un choix pas envoyé ou une aide dépliée font attendre", () => {
-    for (const one of [".strike", "[data-draft]", '[aria-expanded="true"]'])
+    for (const one of [".strike", "[data-draft]", '[aria-expanded="true"]:not([hidden] *)'])
       expect(calmMoment(screen([one]), FREE), one).toBe(false);
+  });
+
+  it("une aide restée dépliée sous une page cachée ne fait pas attendre", () => {
+    const page = (isUnderHidden: boolean) => ({
+      ...screen(),
+      querySelector: (selector: string) =>
+        selector.split(", ").some((one) => {
+          const [help, sparesHidden] = one.split(":not([hidden] *)");
+          return help === '[aria-expanded="true"]' && !(isUnderHidden && sparesHidden === "");
+        })
+          ? ({} as Element)
+          : null,
+    });
+    expect(calmMoment(page(false), FREE)).toBe(false);
+    expect(calmMoment(page(true), FREE)).toBe(true);
   });
 
   it("une saisie fait attendre : texte, liste ou curseur sous le focus", () => {

@@ -2,7 +2,7 @@ import { useEffect, useEffectEvent, useState } from "react";
 import { screenBusy } from "./screenBusy";
 import { tokenMs } from "./tokens";
 
-const ENGAGED = '.strike, [data-draft], [aria-expanded="true"]';
+const ENGAGED = '.strike, [data-draft], [aria-expanded="true"]:not([hidden] *)';
 const TYPING = "input, textarea, select, [contenteditable]";
 
 type Page = Pick<Document, "hidden" | "querySelector"> & {
