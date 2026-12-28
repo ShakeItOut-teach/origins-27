@@ -1,7 +1,7 @@
 /** Textes français : les notes de mise à jour (ADR 0100, point 8). */
 export const frUpdates = {
   "update.longerNight":
-    "Votre bouclier de nuit dure plus longtemps\u00A0: personne ne vous attaque tant qu’il protège votre cellule.",
+    "Le bouclier de nuit dure plus longtemps. Il ne protège que si vous avez choisi son heure\u00A0: onglet Récits, page Défense.",
   "update.firstStrike":
     "Chaque saison, votre première attaque contre un rival est offerte\u00A0: elle ne coûte pas d’énergie. Le tuto vous laisse choisir lequel.",
   "update.longTrips":

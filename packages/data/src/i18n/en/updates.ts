@@ -3,7 +3,7 @@ import type { UpdateTextKey } from "../fr/updates";
 
 export const enUpdates = {
   "update.longerNight":
-    "Your night shield lasts longer: nobody attacks you while it protects your cell.",
+    "The night shield lasts longer. It only protects you once you have chosen its hour: Stories tab, Defence page.",
   "update.firstStrike":
     "Each season, your first attack on a rival is free: it costs no energy. The tutorial now lets you choose which one.",
   "update.longTrips":
