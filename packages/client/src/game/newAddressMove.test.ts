@@ -303,9 +303,14 @@ describe("le déménagement qui échoue : la partie reste à l'ancienne adresse"
     expect(world.server.state.reused).toEqual([]);
   });
 
-  it.each([KEPT_KEY, PREVIOUS_KEY])(
-    "une partie gardée à l'ancienne adresse (%s) y reste, clé entière, quand l'autre a déménagé",
-    async (key) => {
+  it.each([
+    [KEPT_KEY, "dans l'heure", false],
+    [KEPT_KEY, "jeton confié expiré", true],
+    [PREVIOUS_KEY, "dans l'heure", false],
+    [PREVIOUS_KEY, "jeton confié expiré", true],
+  ] as const)(
+    "une partie gardée à l'ancienne adresse (%s) y reste, clé entière, l'autre partie : %s",
+    async (key, _when, expired) => {
       const { world } = withGame();
       const old = world.storageOf(OLD);
       const other = world.server.player();
@@ -313,7 +318,7 @@ describe("le déménagement qui échoue : la partie reste à l'ancienne adresse"
       const left = JSON.stringify(key === KEPT_KEY ? kept : other);
       old.setItem(key, left);
       await world.travel(`https://${OLD}/`);
-      world.server.expireAccess(readPending(old)?.session.access ?? "");
+      if (expired) world.server.expireAccess(readPending(old)?.session.access ?? "");
       await world.travel(`https://${OLD}/`);
       expect(old.getItem(key)).toBe(left);
       expect(await world.server.renews(other.refresh)).toBe(200);
