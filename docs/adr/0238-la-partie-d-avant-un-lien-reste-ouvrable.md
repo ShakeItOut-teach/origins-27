@@ -3,6 +3,8 @@
 Date : 2026-12-27 · État : proposée ; sauf la réponse citée dans « Écarté », rien ici n'est une phrase du propriétaire : tout est « choix de Claude, à confirmer ». Branche
 `partie-d-avant-gardee`, partie de `prochaine-version` (62aee8d3).
 
+Changée en partie par l'ADR 0237 (28/12/2026) : une cinquième condition au point 11.
+
 Suite des ADR 0018, 0209, 0218 et 0222. Aucune migration, aucune règle du livre changée, aucune dépendance.
 
 Fichier de la barrière touché (C-02) : `docs/regles/dette.json`, à la baisse seulement.
