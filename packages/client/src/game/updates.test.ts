@@ -1,5 +1,5 @@
 import { createPlayer } from "@o27/core";
-import { BALANCE, HEROES, MAX_RELEASED_TIER, PORTRAIT } from "@o27/data";
+import { BALANCE, HEROES, MAX_RELEASED_TIER, PORTRAIT, TUTORIAL_VALUES } from "@o27/data";
 import { UPDATES } from "@o27/data/updates";
 import type { UpdateId } from "@o27/data/updates";
 import { afterEach, describe, expect, it } from "vitest";
@@ -82,6 +82,7 @@ describe("la page « Nouveautés »", () => {
 
   it("les nombres d'une note sont ceux des réglages, dans les deux langues (B-24)", () => {
     const { timesHuman, timesLeviathan } = HEROES.experience;
+    const revenge = String(TUTORIAL_VALUES.revengeHours);
     const share = `1/${String(HEROES.devourLevelDivisor)}`;
     for (const [id, french, english] of [
       [
@@ -89,6 +90,7 @@ describe("la page « Nouveautés »", () => {
         `${String(BALANCE.sorties.places)} marches`,
         `${String(BALANCE.sorties.places)} marches`,
       ],
+      ["raidRevenge", `pendant ${revenge}\u00A0h après`, `for ${revenge}\u00A0h after`],
       ["heroHumans", `${String(timesHuman)} fois`, `${String(timesHuman)} times`],
       ["heroGiant", `${String(timesLeviathan)} fois`, `${String(timesLeviathan)} times`],
       ["heroMeal", `${share} de son niveau`, `${share} of its level`],
@@ -138,6 +140,11 @@ describe("la page « Nouveautés »", () => {
         `palier ${String(tier)}`,
       ).toEqual(first.filter(([, shows]) => isVisible(shows, tier)).map(([id]) => id));
     expect(notesOf("2026-12-26", MAX_RELEASED_TIER).slice(0, first.length)).toEqual(ids);
+  });
+
+  it("la mise à jour du 28 décembre annonce la partie gardée, dès la partie neuve (F-03)", () => {
+    for (const tier of TIERS)
+      expect(notesOf("2026-12-28", tier), `palier ${String(tier)}`).toContain("keptGame");
   });
 
   it("la mise à jour du 28 décembre annonce le guide plus visible, dès la partie neuve", () => {

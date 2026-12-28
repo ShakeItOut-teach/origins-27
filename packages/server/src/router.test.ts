@@ -687,12 +687,18 @@ describe("/discussion", () => {
   });
 });
 
+const PLAYED = { etat: { counters: { harvests: 3 } } };
+
 describe("/reprendre", () => {
   it("la partie d'un compte anonyme, prouvée par son jeton, est amenée : 200 { moved }", async () => {
     const t = setup();
     t.db.answer("reprendre_partie", () => true);
     const reply = await t.post("reprendre", { ancien: "ANCIEN" }, "COMPTE");
-    expect(reply).toEqual({ status: 200, headers: JSON_HEADERS, body: { moved: true } });
+    expect(reply).toEqual({
+      status: 200,
+      headers: JSON_HEADERS,
+      body: { moved: true, kept: false },
+    });
     expect(t.db.calls).toEqual([
       TOKEN("reprendre", "40000000-0000-4000-8000-000000000001"),
       { kind: "auth", name: "getUser", args: "COMPTE" },
@@ -710,18 +716,48 @@ describe("/reprendre", () => {
         },
       },
     ]);
-    t.db.answer("reprendre_partie", () => null);
-    const again = await t.post("reprendre", { ancien: "ANCIEN" }, "COMPTE");
-    expect(again.body).toEqual({ moved: false });
   });
 
-  it("vers un compte anonyme : 200 { moved: false }, rien ne bouge", async () => {
+  it("une partie commencée qui n'est pas amenée est dite gardée : 200 { moved: false, kept } (ADR 0238)", async () => {
+    const t = setup();
+    const said = async (etat: unknown) => {
+      t.db.table("etats_joueur", ({ joueur }) => ({
+        data: joueur === "30000000-0000-4000-8000-000000000001" ? etat : null,
+        error: null,
+      }));
+      return (await t.post("reprendre", { ancien: "ANCIEN" }, "COMPTE")).body;
+    };
+    const played = (harvests: number) => ({ etat: { counters: { harvests } } });
+    t.db.answer("reprendre_partie", () => false);
+    expect(await said(played(40))).toEqual({ moved: false, kept: true });
+    expect(await said({ etat: "abîmé" })).toEqual({ moved: false, kept: true });
+    expect(await said(played(0))).toEqual({ moved: false, kept: false });
+    expect(await said(null)).toEqual({ moved: false, kept: false });
+    t.db.answer("reprendre_partie", () => null);
+    expect(await said(played(1))).toEqual({ moved: false, kept: true });
+  });
+
+  it("la lecture de la partie laissée échoue : 500, l'appareil redemandera", async () => {
+    const t = setup();
+    t.db.answer("reprendre_partie", () => false);
+    t.db.table("etats_joueur", () => ({ data: null, error: { message: "lecture" } }));
+    const reply = await t.post("reprendre", { ancien: "ANCIEN" }, "COMPTE");
+    expect(reply).toEqual({ status: 500, headers: JSON_HEADERS, body: { error: "server" } });
+    expect(t.logs).toEqual([{ message: "lecture" }]);
+  });
+
+  it("vers un compte anonyme : 200 { moved: false, kept: true }, rien ne bouge", async () => {
     // Une partie ne part que vers un compte lié à un e-mail : jamais vers un compte de visiteur,
     // qu'un lien piégé aurait pu poser sur l'appareil.
     const t = setup();
     t.db.answer("reprendre_partie", () => true);
+    t.db.table("etats_joueur", () => ({ data: PLAYED, error: null }));
     const reply = await t.post("reprendre", { ancien: "ANCIEN" });
-    expect(reply).toEqual({ status: 200, headers: JSON_HEADERS, body: { moved: false } });
+    expect(reply).toEqual({
+      status: 200,
+      headers: JSON_HEADERS,
+      body: { moved: false, kept: true },
+    });
     expect(t.db.argsOf("reprendre_partie")).toEqual([]);
   });
 
@@ -729,10 +765,11 @@ describe("/reprendre", () => {
     // Le compte d'arrivée a un e-mail : seules ces deux gardes-là peuvent refuser.
     const t = setup();
     t.db.answer("reprendre_partie", () => true);
+    t.db.table("etats_joueur", () => ({ data: PLAYED, error: null }));
     const same = await t.post("reprendre", { ancien: "COMPTE" }, "COMPTE");
-    expect(same.body).toEqual({ moved: false });
+    expect(same.body).toEqual({ moved: false, kept: false });
     const linked = await t.post("reprendre", { ancien: "AUTRE" }, "COMPTE");
-    expect(linked.body).toEqual({ moved: false });
+    expect(linked.body).toEqual({ moved: false, kept: true });
     expect(t.db.argsOf("reprendre_partie")).toEqual([]);
   });
 

@@ -1,6 +1,6 @@
 import { DAY_MS, advance, createPlayer, serializeState } from "@o27/core";
 import type { PlayerState } from "@o27/core";
-import { CHAT_COMFORT } from "@o27/data";
+import { BALANCE, CHAT_COMFORT } from "@o27/data";
 import type { QuestId } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { saidIn } from "./chatWords";
@@ -10,6 +10,7 @@ const AT = START + 10 * DAY_MS;
 const PLAYER = "10000000-0000-4000-8000-000000000001";
 
 const LATER = 15_000;
+const HOUR = DAY_MS / 24;
 
 describe("reconnaître un bonjour et un émoji", () => {
   it("un bonjour, accents, majuscules et lettres répétées compris", () => {
@@ -98,6 +99,19 @@ describe("les quêtes de la discussion, par le serveur (ADR 0247)", () => {
     expect((await say("encore 🎉")).body).not.toHaveProperty("quest");
     expect(moved()).toBe(1);
     expect(kept()?.version).toBe(version);
+  });
+
+  it.each([
+    ["sayHello", "Bonjour à tous"],
+    ["sendEmoji", "bravo 🎉"],
+  ] as const)("%s finie, un rival pillé garde sa rancune (ADR 0249)", async (quest, words) => {
+    const grudge = BALANCE.rivals.grudgeHours * HOUR;
+    const grudges = { "o:40": AT - HOUR, "r:3:4": AT - grudge + 1 };
+    const over = { "o:41": AT - grudge, "d:0:1:5": AT - HOUR };
+    const { say, moved, kept } = talking(quest, { placeReadyAt: { ...grudges, ...over } });
+    expect((await say(words)).body).toMatchObject({ quest: true });
+    expect(moved()).toBe(1);
+    expect((kept()?.etat as PlayerState).placeReadyAt).toEqual(grudges);
   });
 
   it("un autre message, ou une autre quête, ne change rien", async () => {

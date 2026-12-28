@@ -38,7 +38,7 @@ const TEXTS: Readonly<Record<Shown, { readonly title: LinkTextKey; readonly text
  */
 export function LinkArrivalSheet({ link, lang, onRetry }: Props) {
   const t = (key: LinkTextKey): string => LINK_TEXTS[lang][key];
-  const [arrival, setArrival] = useState<LinkArrival>("none");
+  const [arrival, setArrival] = useState<LinkArrival | null>(null);
   const [closed, setClosed] = useState(false);
 
   useEffect(() => {
@@ -51,6 +51,7 @@ export function LinkArrivalSheet({ link, lang, onRetry }: Props) {
     };
   }, [link]);
 
+  if (arrival === null) return <span hidden data-sheet-wait="" />;
   if (closed || arrival === "none" || arrival === "opened") return null;
   const texts = TEXTS[arrival];
   const close = (): void => {

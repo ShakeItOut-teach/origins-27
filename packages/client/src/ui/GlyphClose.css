@@ -1,6 +1,8 @@
 /* La croix qui ferme une fenêtre (charte, G-17) : un rond levé, son filet, la croix au trait. */
 .glyph-close {
   display: grid;
+  grid-auto-flow: column;
+  justify-content: center;
   place-items: center;
   flex: none;
   width: 44px;

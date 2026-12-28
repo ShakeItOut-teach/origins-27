@@ -20,12 +20,15 @@ import type { HeroPurse as HeroPurseNow } from "./HeroPurse";
 import type { HeroPurseSheets as HeroPurseSheetsNow } from "./HeroPurseSheets";
 import type { HeroesView as HeroesViewNow } from "./HeroesView";
 import type { JournalSheet as JournalSheetNow } from "./JournalSheet";
+import type { KeptGameBack as KeptGameBackNow } from "./KeptGameBack";
+import type { KeptGameSheet as KeptGameNow } from "./KeptGameSheet";
 import type { KnowFacts as KnowFactsNow } from "./KnowFacts";
 import type { LexiconSheet as LexiconNow } from "./LexiconSheet";
 import type { LinkArrivalSheet as LinkArrivalNow } from "./LinkArrivalSheet";
 import type { MapView as MapViewNow } from "./MapView";
 import type { NamesPanel as NamesPanelNow } from "./NamesPanel";
 import { OnDemand } from "./OnDemand";
+import type { PassageInstall as PassageInstallNow } from "./PassageInstall";
 import type { PlayerSheet as PlayerSheetNow } from "./PlayerSheet";
 import type { RankingSheet as RankingSheetNow } from "./RankingSheet";
 import type { ResearchView as ResearchViewNow } from "./ResearchView";
@@ -81,12 +84,19 @@ const journalSheet = createPart(() =>
 const lexiconSheet = createPart(() =>
   import("./LexiconSheet").then((module) => module.LexiconSheet),
 );
+const keptGameBack = createPart(() =>
+  import("./KeptGameBack").then((module) => module.KeptGameBack),
+);
+const keptGame = createPart(() => import("./KeptGameSheet").then((module) => module.KeptGameSheet));
 const knowFacts = createPart(() => import("./KnowFacts").then((module) => module.KnowFacts));
 const linkArrival = createPart(() =>
   import("./LinkArrivalSheet").then((module) => module.LinkArrivalSheet),
 );
 const mapView = createPart(() => import("./MapView").then((module) => module.MapView));
 const namesPanel = createPart(() => import("./NamesPanel").then((module) => module.NamesPanel));
+const passageInstall = createPart(() =>
+  import("./PassageInstall").then((module) => module.PassageInstall),
+);
 const playerSheet = createPart(() => import("./PlayerSheet").then((module) => module.PlayerSheet));
 const rankingSheet = createPart(() =>
   import("./RankingSheet").then((module) => module.RankingSheet),
@@ -173,6 +183,16 @@ export function LinkArrivalSheet(props: ComponentProps<typeof LinkArrivalNow>) {
   return <OnDemand part={linkArrival} props={props} sheet />;
 }
 
+export function KeptGameSheet(
+  props: ComponentProps<typeof KeptGameNow> & { readonly onMissed: () => void },
+) {
+  return <OnDemand part={keptGame} props={props} sheet onDismiss={props.onMissed} />;
+}
+
+export function KeptGameBack(props: ComponentProps<typeof KeptGameBackNow>) {
+  return <OnDemand part={keptGameBack} props={props} />;
+}
+
 /** La goutte et l'océan : ils n'existent qu'à partir de leur palier. */
 export function MapView(props: ComponentProps<typeof MapViewNow>) {
   return <OnDemand part={mapView} props={props} />;
@@ -207,6 +227,10 @@ export function FriendRaidedSheet(
 
 export function NamesPanel(props: ComponentProps<typeof NamesPanelNow>) {
   return <OnDemand part={namesPanel} props={props} />;
+}
+
+export function PassageInstall(props: ComponentProps<typeof PassageInstallNow>) {
+  return <OnDemand part={passageInstall} props={props} />;
 }
 
 export function PlayerSheet(props: ComponentProps<typeof PlayerSheetNow>) {

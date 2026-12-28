@@ -6,14 +6,19 @@ import { describe, expect, it, vi } from "vitest";
 import type { AccountPanel } from "../game/accountPanels";
 import { CHEAT_VIEW, REPORTED, STATS, guardServer } from "../game/guard.fixture";
 import { answersIn, mountLive } from "../game/liveHooks.fixture";
+import type { PassageDoor } from "../game/passageDoor";
+import type { Installer } from "../game/visit";
 import { AccountLink } from "./AccountLink";
 import { BackLink } from "./BackLink";
 import { DeletePanel } from "./DeletePanel";
 import { propsOf, walk } from "./heldHooks.fixture";
+import { InstallEntry } from "./InstallEntry";
+import { PassageEntry } from "./PassageEntry";
+import { PassageInstall as InstallNow } from "./PassageInstall";
 import { LegalPanel } from "./LegalPanel";
 import { NamesPanel as NamesNow } from "./NamesPanel";
 import { NotifyEntry, NotifyPanel } from "./NotifyPanel";
-import { CheatPanel, FeedbackPanel, NamesPanel, StatsPanel } from "./OnDemandViews";
+import { CheatPanel, FeedbackPanel, NamesPanel, PassageInstall, StatsPanel } from "./OnDemandViews";
 import { SettingsMenu } from "./SettingsMenu";
 import { SettingsTab } from "./SettingsTab";
 import { SoundPanel } from "./SoundPanel";
@@ -28,12 +33,30 @@ vi.mock("react", async (original) => {
 const nothing = (): void => undefined;
 type Props = ComponentProps<typeof SettingsTab>;
 
+const INSTALLER: Installer = {
+  ...{ passage: null, mode: () => "menu", subscribe: () => nothing, install: nothing },
+};
+const DOOR: PassageDoor = {
+  side: "browser",
+  browser: "safari",
+  open: () => Promise.resolve("open"),
+};
+
+function pressHow(props: ComponentProps<typeof InstallEntry> | null): void {
+  if (props === null) throw new Error("installation absente");
+  const entry = mountLive(InstallEntry, props).tree() as ReactElement<never>;
+  const how = walk(mountLive(PassageEntry, entry.props).tree()).find(
+    (node) => (node.props as { "data-testid"?: string })["data-testid"] === "passage-act",
+  ) as ReactElement<{ onClick: () => void }> | undefined;
+  how?.props.onClick();
+}
+
 function open(change: Partial<Props> = {}) {
   let panel: AccountPanel = "home";
   const base: Props = {
     account: null,
     community: null,
-    installer: { mode: () => "menu", subscribe: () => nothing, install: nothing },
+    installer: INSTALLER,
     lang: "fr",
     tier: 12,
     troopRank: 2,
@@ -64,6 +87,7 @@ function open(change: Partial<Props> = {}) {
     ) as ReactElement<{ onClick: () => void }> | undefined;
     if (button !== undefined) button.props.onClick();
     else if (target === "zoom") propsOf(SettingsMenu(shown), ZoomEntry)?.onOpen(target);
+    else if (target === "install") pressHow(propsOf(SettingsMenu(shown), InstallEntry));
     else if (target === "notify") propsOf(SettingsMenu(shown), NotifyEntry)?.onOpen(target);
     else throw new Error(`menu-${target} absent`);
   };
@@ -95,6 +119,15 @@ describe("Réglages : tout l'ancien menu y est", () => {
     expect(shown).not.toContain("stats");
     expect(shown).not.toContain("cheat");
     expect(shown).not.toContain("names");
+  });
+
+  it("comment installer s'ouvre dans la fiche, avec son retour (G-18)", () => {
+    const tab = open({ installer: { ...INSTALLER, passage: DOOR } });
+    tab.press("install");
+    const shown = propsOf(tab.live.tree(), PassageInstall);
+    const html = renderToStaticMarkup(createElement(InstallNow, shown as never));
+    expect(html).toContain("passage-install-safari");
+    expect(html).not.toContain('role="dialog"');
   });
 
   it("sans serveur, ni avis ni suppression ; saison close, pas les mots du jeu", () => {
@@ -169,13 +202,15 @@ describe("Réglages : tout l'ancien menu y est", () => {
 
   it("chaque entrée ouvre son écran, et « Retour » ramène au menu", async () => {
     vi.stubGlobal("window", { localStorage: { getItem: () => null, setItem: nothing } });
-    const tab = open({ community: guardServer(STATS, CHEAT_VIEW).community });
+    const community = guardServer(STATS, CHEAT_VIEW).community;
+    const tab = open({ community, installer: { ...INSTALLER, passage: DOOR } });
     await answersIn();
     const screens: Readonly<Record<Exclude<AccountPanel, "home">, () => boolean>> = {
       updates: () => tab.has(UpdatesPanel),
       sound: () => tab.has(SoundPanel),
       zoom: () => tab.has(ZoomPanel),
       notify: () => propsOf(tab.live.tree(), NotifyPanel)?.shown === true,
+      install: () => tab.has(PassageInstall),
       feedback: () => tab.has(FeedbackPanel),
       legal: () => tab.has(LegalPanel),
       stats: () => tab.has(StatsPanel),

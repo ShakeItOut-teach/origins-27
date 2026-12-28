@@ -1,12 +1,3 @@
-/**
- * Redemander au serveur ce qui se compte encore après la fermeture : le podium, le tournoi des
- * APEX (spécification fin de saison, partie 4.3, points 8 et 9). Tant que la réponse est en
- * attente, l'écran la redemande toutes les `podiumPollSeconds`. Une panne se dit à l'écran, et
- * l'attente double après chaque échec, jusqu'à `podiumRetryMaxSeconds`. Chaque joueur y ajoute son
- * propre décalage, tiré de sa graine et non du hasard : à la fermeture, tous les écrans basculent
- * à la même seconde ; leurs demandes suivantes s'étalent. Quand le réseau revient, une panne est
- * réessayée tout de suite (règle F-04).
- */
 import { SEASON_CLOSING } from "@o27/data";
 
 /** Ce que l'écran sait : la dernière réponse lue, et si la dernière demande a échoué. */
@@ -21,10 +12,19 @@ export function pollOffsetSeconds(seed: number): number {
   return ((Math.trunc(seed) % span) + span) % span;
 }
 
+export interface PollPace {
+  readonly stepSeconds: number;
+  readonly maxSeconds: number;
+}
+
+const PODIUM_PACE: PollPace = {
+  stepSeconds: SEASON_CLOSING.podiumPollSeconds,
+  maxSeconds: SEASON_CLOSING.podiumRetryMaxSeconds,
+};
+
 /** L'attente avant la prochaine demande, en millisecondes, après `failures` échecs de suite. */
-export function pollWaitMs(failures: number, offsetSeconds: number): number {
-  const { podiumPollSeconds, podiumRetryMaxSeconds } = SEASON_CLOSING;
-  const seconds = Math.min(podiumRetryMaxSeconds, podiumPollSeconds * 2 ** Math.min(failures, 16));
+export function pollWaitMs(failures: number, offsetSeconds: number, pace = PODIUM_PACE): number {
+  const seconds = Math.min(pace.maxSeconds, pace.stepSeconds * 2 ** Math.min(failures, 16));
   return (seconds + offsetSeconds) * 1000;
 }
 
@@ -35,6 +35,7 @@ export interface ServerPoll<T> {
   readonly pending: (reply: T) => boolean;
   readonly onView: (view: ServerView<T>) => void;
   readonly offsetSeconds: number;
+  readonly pace?: PollPace;
   /** Lance `run` dans `ms` millisecondes ; rend de quoi l'annuler. */
   readonly later?: (run: () => void, ms: number) => () => void;
   /** Ce qui annonce le retour du réseau (`online`) : la fenêtre ; absent, on ne l'écoute pas. */
@@ -54,6 +55,7 @@ export function pollServer<T>({
   pending,
   onView,
   offsetSeconds,
+  pace,
   later = afterDelay,
   network,
 }: ServerPoll<T>): () => void {
@@ -74,7 +76,7 @@ export function pollServer<T>({
         onView(view);
         if (reply === null || pending(reply)) {
           waiting = true;
-          cancel = later(ask, pollWaitMs(failures, offsetSeconds));
+          cancel = later(ask, pollWaitMs(failures, offsetSeconds, pace));
         }
       });
   };

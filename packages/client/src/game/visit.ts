@@ -4,6 +4,9 @@
  * Et de quoi proposer l'installation du jeu sur l'écran d'accueil.
  */
 import type { DeviceKind } from "@o27/data";
+import { isIphoneOrIpad } from "./deviceAgent";
+import type { DeviceAgent } from "./deviceAgent";
+import type { PassageDoor } from "./passageDoor";
 
 /** Où l'appareil retient la source de la toute première visite. */
 const SOURCE_KEY = "o27.source";
@@ -63,18 +66,17 @@ export function deviceKind(shortSide: number, touch: boolean): DeviceKind {
  */
 export type InstallMode = "done" | "button" | "ios" | "menu";
 
-export function installMode(device: {
-  readonly standalone: boolean;
-  readonly canPrompt: boolean;
-  readonly userAgent: string;
-}): InstallMode {
+export function installMode(
+  device: DeviceAgent & { readonly standalone: boolean; readonly canPrompt: boolean },
+): InstallMode {
   if (device.standalone) return "done";
   if (device.canPrompt) return "button";
-  return /iphone|ipad|ipod/i.test(device.userAgent) ? "ios" : "menu";
+  return isIphoneOrIpad(device) ? "ios" : "menu";
 }
 
 /** L'installation du jeu, vue de l'interface : où on en est, et de quoi la lancer. */
 export interface Installer {
+  readonly passage: PassageDoor | null;
   readonly mode: () => InstallMode;
   /** Ouvre la fenêtre d'installation du navigateur, quand il en a une. */
   readonly install: () => void;

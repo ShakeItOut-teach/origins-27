@@ -12,3 +12,9 @@
 .button.button-danger:hover:not(:disabled) {
   background: var(--raised);
 }
+
+.link-button:disabled {
+  color: var(--text-soft);
+  text-decoration: none;
+  cursor: default;
+}

@@ -37,6 +37,7 @@ function setup(reply: (call: Call) => [number, unknown], extra: { info?: boolean
   }) as typeof fetch;
   const storage = memory({ "o27.session.v1": JSON.stringify({ access: "A", refresh: "R" }) });
   const api = createApi({
+    former: false,
     url: "https://serveur.test",
     key: "k",
     fetch: fetchLike,

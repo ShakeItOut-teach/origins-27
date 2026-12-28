@@ -91,6 +91,7 @@ describe("les demandes d'ami qui attendent (ADR 0225)", () => {
   ])("lue de la réponse du serveur : %j vaut %s (C-16)", async (more, count) => {
     const session = JSON.stringify({ access: "A", refresh: "R" });
     const api = createApi({
+      former: false,
       ...{ url: "https://serveur.test", key: "k", now: () => START },
       fetch: () => Promise.resolve(Response.json({ state, absence, created: false, ...more })),
       storage: { ...shelf(), getItem: (key) => (key === "o27.session.v1" ? session : null) },
