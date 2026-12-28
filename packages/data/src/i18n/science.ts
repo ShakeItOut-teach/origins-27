@@ -1,7 +1,3 @@
-/**
- * Les vrais termes de la biologie. Ils remplacent les mots simples quand le joueur le veut
- * (c'est le réglage par défaut). Seuls les textes qui changent sont ici.
- */
 import type { TextKey } from "./fr";
 import type { frScience } from "./science-fr";
 

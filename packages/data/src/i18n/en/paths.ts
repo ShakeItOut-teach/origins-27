@@ -1,8 +1,3 @@
-/**
- * English texts: the 27 paths, the breath, sense and body forks. Plain names first; the real
- * biology terms are in `science.ts`. No numbers: they come in as parameters, filled from
- * `BALANCE.paths`.
- */
 export const enPaths = {
   "fork.breath.name": "Breathe",
   "path.photosynthesis.name": "Light",
