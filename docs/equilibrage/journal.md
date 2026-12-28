@@ -6207,8 +6207,9 @@ récoltes. Question posée au propriétaire le 28/12/2026 : « Acceptes-tu que l
 8 débutants sur 10 qui le réussissent ? » Sa réponse : « Accepté ». Le contrôle « le défi reste un défi » garde sa règle et se lit sur 24 graines ;
 les huit premières le réussissent toutes.
 
-**Un contrôle de `packages/bots` est rouge** (191 sur 192) : « Le combattant passe devant le fermier », graine 7, monde 27, place 4. Le pilleur gagne 1 point sur 3 contre le présent, il lui en
-faut 2. Laissé tel quel, dans l'attente d'une décision.
+**Le duel du grand pilleur contre le présent.** Un contrôle de `packages/bots` était rouge (191 verts sur 192) : « Le combattant passe devant le fermier », graine 7, monde 27, place 4. Le
+pilleur y gagne 1 point sur 3 contre le présent, il lui en fallait 2. Rejoué sur `505ebf56` : il en gagne 2 contre le récolteur et 2 contre le paisible. Il ne perd que contre le présent, qui
+pille aussi, deux fois par jour.
 
 - **Sa cause.** Dans les 96 mondes essayés, celui qui attaque gagne toujours : chacun prend un point, et le troisième va à qui garde les troupes qui valent le plus. Ici, il se joue à 0,2 % :
   130 428 contre 130 710. Sans la règle, le pilleur l'emportait de 12 % (140 908 contre 125 792). Avec elle, il finit avec 1 924 troupes au lieu de 2 021, le présent avec 1 617 au lieu de
@@ -6218,6 +6219,10 @@ faut 2. Laissé tel quel, dans l'attente d'une décision.
   perdus sur 96, c'est ce que le hasard peut donner.
 - **C'est ce monde qui est à part.** Avec seize autres graines (8 à 23) dans ce même monde 27, place 4, le pilleur perd 5 fois sans la règle et 2 fois avec. Les dix-neuf graines ensemble : 6 puis 5.
   Le contrôle passait avant par la graine choisie, pas parce que ce monde était sûr.
+- **Décision du propriétaire, le 28/12/2026.** Question : « Es-tu d'accord pour que le gros attaquant doive battre au moins 8 fois sur 10, sur plusieurs mondes, un joueur qui attaque moins que lui,
+  au lieu de devoir gagner dans ce seul monde d'essai ? » Réponse : « Oui tant que le gros joueur pilleur reste globalement plus puissant ça me va. » Le duel contre le présent se juge donc dans
+  `tournoi-mondes.test.ts` seulement (80 % des paires de quatre mondes, inchangé) ; `tournoi.test.ts` garde ses 2 points sur 3 contre le récolteur et le paisible. Sa condition est tenue :
+  93 mondes sur 96, et 254 k de puissance contre 225 k.
 
 Ni borne, ni monde, ni prix n'ont été touchés.
 

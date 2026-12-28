@@ -86,9 +86,25 @@ propriétaire le 28/12/2026, mot pour mot :
 Sa réponse : « Accepté ». Le contrôle « le défi reste un défi » garde sa règle (pas réussi par tout le monde) et se lit sur
 24 graines au lieu de 8, qui le réussissent toutes.
 
-**Un contrôle de `packages/bots` est rouge**, laissé tel quel en attendant une décision : « Le combattant passe devant le fermier », graine 7, monde 27, place 4, 1 point sur 3 au lieu de 2.
-Le point qui manque se joue à 0,2 % de troupes restantes. Sur 96 mondes, le pilleur perd dans 1 sans la règle et dans 3 avec, tous les trois dans ce monde 27, place 4. Dans ce monde-là, sur 19 graines, il perd 6 fois sans
-la règle et 5 fois avec : ce monde était déjà fragile. En moyenne, l'avance du pilleur ne baisse pas.
+**Le duel du grand pilleur contre le présent se juge sur plusieurs mondes.** L'essai « Le combattant passe devant le fermier » exigeait 2 points sur 3 dans une seule partie : graine 7, monde 27,
+place 4. Avec la règle, le pilleur y perd contre le présent, à 0,2 % de troupes restantes. Ce monde était déjà fragile : sur 19 graines, il y perd 6 fois sans la règle et 5 fois avec. Question
+posée au propriétaire le 28/12/2026, mot pour mot :
+
+> « Es-tu d'accord pour que le gros attaquant doive battre au moins 8 fois sur 10, sur plusieurs mondes, un joueur qui attaque moins que lui, au lieu de devoir gagner dans ce seul monde
+> d'essai ? »
+
+Sa réponse, mot pour mot :
+
+> « Oui tant que le gros joueur pilleur reste globalement plus puissant ça me va. »
+
+Ce que chaque essai juge maintenant :
+
+- `packages/bots/src/tournoi.test.ts`, monde 27 : le grand pilleur prend au moins 2 points sur 3 contre le récolteur et contre le paisible, qui n'attaquent pas. Exigence inchangée.
+- `packages/bots/src/tournoi-mondes.test.ts`, quatre mondes et toutes leurs paires : il gagne au moins 80 % des rencontres contre le présent, et autant contre le récolteur. Cet essai existait
+  (ADR 0124) et ne change pas.
+
+Sa condition est tenue. Face au présent du même monde, le grand pilleur gagne dans 93 mondes sur 96, avec 24 % de troupes restantes de plus en médiane (22 % sans la règle). Sur les huit mondes de la
+saison, il finit avec 254 000 de puissance contre 225 000.
 
 ## Effacer et recommencer
 
