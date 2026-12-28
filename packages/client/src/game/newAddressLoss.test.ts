@@ -3,6 +3,7 @@ import { SETTLE_MS, moveAgain, settleAddress } from "../addressBoot";
 import { SERVER, createWorld } from "./addressWorld.fixture";
 import type { Visit } from "./addressWorld.fixture";
 import { createApi } from "./api";
+import { pendingGestures } from "./gestures";
 import { ARRIVAL_KEY, readArrival, readPending } from "./newAddress";
 import { LINK_KEY, SESSION_KEY, loadSession } from "./session";
 
@@ -137,6 +138,22 @@ describe("à l'arrivée, le serveur n'a pas dit où est la partie", () => {
     expect(viewOf(await world.visit(back))).toEqual({ kind: "stay" });
     expect(playerAt(world, OLD)).toBe(me);
   });
+
+  it.each([
+    ["cut", { arrivalAccountKept: 1 }],
+    ["broken", { arrivalAccountKept: 1 }],
+    ["done", {}],
+  ] as const)(
+    "la suppression du compte provisoire (%s) : la partie arrive toujours, et un échec est compté",
+    async (deletion, counted) => {
+      const { world, me } = withGame();
+      const arrival = await departFrom(world);
+      world.server.state.deletion = deletion;
+      expect(viewOf(await world.visit(arrival))).toEqual({ kind: "moved" });
+      expect(playerAt(world, NEW)).toBe(me);
+      expect(pendingGestures(world.storageOf(NEW))).toEqual(counted);
+    },
+  );
 
   it("compte d'arrivée refusé, puis nouvelle partie : la partie qui déménageait arrive", async () => {
     const { world, me } = withGame();

@@ -46,6 +46,7 @@ interface Db {
     /** Le serveur ne répond plus du tout (l'appel n'aboutit qu'en étant coupé). */
     silent: boolean;
     crowded: boolean;
+    deletion: "done" | "cut" | "broken";
     /** La prochaine réponse du jeu se perd en route, après avoir été traitée. */
     loseNextReply: boolean;
     readonly calls: { readonly path: string; readonly body: unknown }[];
@@ -149,6 +150,10 @@ function give(db: Db, body: Fields, caller: string, token: string): Answer {
 }
 
 function game(db: Db, route: string, body: Fields, caller: string, token: string) {
+  if (route === "supprimer" && db.state.deletion === "cut") throw new TypeError("réseau");
+  if (route === "supprimer" && db.state.deletion === "broken") {
+    return Promise.resolve<Answer>([500, {}]);
+  }
   if (route === "supprimer") {
     const user = db.users.get(caller);
     if (user !== undefined) user.deleted = true;
@@ -216,6 +221,7 @@ export function createServer(clock: () => number) {
       down: false,
       silent: false,
       crowded: false,
+      deletion: "done",
       loseNextReply: false,
       calls: [],
     },

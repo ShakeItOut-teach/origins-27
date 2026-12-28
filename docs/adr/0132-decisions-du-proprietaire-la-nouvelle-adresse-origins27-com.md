@@ -63,7 +63,9 @@ session (rotation des jetons de Supabase).
 5. **Un code est pris OU repris, jamais les deux** : la base en décide sous un verrou. La
    session ne sert jamais aux deux adresses à la fois, donc jamais de jeton présenté deux fois.
    - Pris : la nouvelle adresse a la partie. Le compte vide qu'elle avait ouvert est supprimé
-     (il garderait une place dans un monde).
+     (il garderait une place dans un monde). Si cette suppression échoue, la partie arrive quand
+     même et le compte vide reste : l'appareil n'en a plus la session. L'échec est compté
+     (`arrivalAccountKept`), envoyé avec la visite suivante et lu dans `/stats`.
    - **Une réponse perdue** : la nouvelle adresse garde le code jusqu'à une issue sûre, et le
      représente à chaque chargement. Le compte qui l'a pris le redemande et reçoit la même
      session, même au-delà des 5 minutes, tant que la session gardée sert (un jour). La base ne

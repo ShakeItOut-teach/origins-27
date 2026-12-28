@@ -12,6 +12,7 @@
  *     au serveur, même sans le secret (règle F-06). Sans le secret, le serveur ne donne aucune
  *     session : il dit le code pris, ou l'annule pour de bon s'il attendait encore.
  */
+import { addGesture } from "./gestures";
 import { MOVE_LOCK, backUrl, deviceUrl, readArrival, writeArrival } from "./newAddress";
 import type { Arrival, Returned } from "./newAddress";
 import { MOVE_PATH } from "./newAddressMove";
@@ -103,7 +104,11 @@ async function settle(deps: HomeDeps, session: unknown, token: string): Promise<
     deps.storage.removeItem(SAVE_KEY);
     return Promise.resolve();
   });
-  await deps.post("/functions/v1/jeu/supprimer", { confirm: true }, token).catch(() => undefined);
+  const isDeleted = await deps.post("/functions/v1/jeu/supprimer", { confirm: true }, token).then(
+    ({ ok }) => ok,
+    () => false,
+  );
+  if (!isDeleted) addGesture(deps.storage, "arrivalAccountKept");
   return { kind: "moved" };
 }
 
