@@ -109,3 +109,17 @@ describe("les essences entre humains", () => {
     expect([cells(back.state), essencesOf(back.state.heroes).waiting]).toEqual([0, 0]);
   });
 });
+
+describe("une absence rattrapée d'un coup", () => {
+  it("donne les mêmes essences que vécue heure par heure, plafonds du jour compris", () => {
+    const { a } = pair(60, 20);
+    const start: PlayerState = { ...fed(following(a), 3000), shieldUntil: 0, nextRaidAt: NOW + 1 };
+    const end = NOW + 14 * DAY_MS;
+    const once = advance(start, end).state.heroes;
+    let state = start;
+    while (state.now < end) state = advance(state, Math.min(end, state.now + DAY_MS / 24)).state;
+    expect(once.essences).toEqual(state.heroes.essences);
+    expect(once.cells[HERO]).toBe(cells(state));
+    expect(once.cells[HERO]).toBeGreaterThan(gains.repelled.perDay);
+  });
+});
