@@ -2,7 +2,7 @@ import { DAY_MS } from "@o27/core";
 import { CHAT_COMFORT } from "@o27/data";
 import type { ChatMessage } from "./chat";
 import { saidIn } from "./chatWords";
-import { catchUpNotes } from "./play";
+import { catchUpNotes, keptNotes } from "./play";
 import type { PlayDeps } from "./play";
 import { handleSaid } from "./service";
 
@@ -23,7 +23,12 @@ export function questOfChat(
     };
     if (!words.hello && !words.emoji) return false;
     try {
-      const judged = { ...deps, clock: () => now, onCatchUp: catchUpNotes(deps) };
+      const judged = {
+        ...deps,
+        clock: () => now,
+        onCatchUp: catchUpNotes(deps),
+        ...keptNotes(deps),
+      };
       return await handleSaid(judged, playerId, words);
     } catch (error) {
       deps.log(error);

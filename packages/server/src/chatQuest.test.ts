@@ -165,4 +165,17 @@ describe("les quêtes de la discussion, par le serveur (ADR 0247)", () => {
     await say("Bonjour encore");
     expect(kept()?.version).toBe(2);
   });
+
+  it("un bonjour qui passe la fin de la première heure la compte, une seule fois (C-17)", async () => {
+    const { t, say, read, moved } = talking("sayHello", { energyAt: AT + 60_000 });
+    t.time.now += 120_000;
+    expect((await say("Bonjour")).body).toMatchObject({ quest: true });
+    await read();
+    expect((await t.post("etat", {})).status).toBe(200);
+    await t.settle();
+    const noted = t.db.argsOf("noter_gestes") as { readonly p_gestes: object }[];
+    const hours = noted.flatMap(({ p_gestes }) => Object.entries(p_gestes));
+    expect(hours.filter(([name]) => name.startsWith("hour"))).toEqual([["hourStayed", 1]]);
+    expect(moved()).toBe(1);
+  });
 });

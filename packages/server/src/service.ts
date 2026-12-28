@@ -331,6 +331,7 @@ export async function handleSaid(
     if (!written) continue;
     await follow(deps, playerId, state, [], null);
     if (step.events.length > 0) deps.onCatchUp?.(step.events);
+    deps.onKept?.(loaded.state, state);
     return state.quests !== step.state.quests;
   }
   return false;

@@ -72,7 +72,7 @@ function stepNotes(deps: NoteDeps): (before: PlayerState, after: PlayerState) =>
   };
 }
 
-function keptNotes(deps: NoteDeps): Pick<ServerDeps, "onKept"> {
+export function keptNotes(deps: NoteDeps): Pick<ServerDeps, "onKept"> {
   return {
     onKept: (before, after) => {
       noteGestures(deps, dayOf(after.now), after.tier, firstHourMeasure(before, after));
