@@ -15,6 +15,7 @@ import {
   descentBlocked,
   descentOffer,
   leavesChosenCell,
+  leviathanThreat,
   migrateBlocked,
   migrateOffer,
   nearestFree,
@@ -28,6 +29,7 @@ import {
   zoneAt,
 } from "./index";
 import type { OrderErrorCode, PlayerState } from "./index";
+import { cellTroubles } from "./events";
 import { attackImminent } from "./protection";
 import type { Escort } from "./types";
 import { living, seenBy, slotOfRank } from "./true-cell.fixture";
@@ -143,7 +145,27 @@ describe("redescendre d'une zone (ADR 0243)", () => {
     expect(deserializeState(serializeState(below))).toEqual(below);
   });
 
-  it("redescendre ne met hors de portée de personne : on y voit moins de rivaux, jamais plus", () => {
+  it("un Léviathan menace : on peut redescendre, et il ne frappe plus la cellule partie", () => {
+    const { worldSeed, seasonStart } = dweller(1);
+    const found = Array.from({ length: BALANCE.world.organisms }, (_, slot) => {
+      const beast = cellTroubles(worldSeed, cellIn(worldSeed, slot, 1), seasonStart).find(
+        (event) => event.kind === "leviathan",
+      );
+      return beast === undefined ? null : { slot, at: beast.startsAt + HOUR };
+    }).find((one) => one !== null);
+    if (found === undefined) throw new Error("Léviathan attendu");
+    const { slot, at } = found;
+    const calm = { now: at, shieldUntil: 0, nextRaidAt: at + 9 * DAY_MS, nightStart: null };
+    const threatened: PlayerState = { ...living(slot, 1), ...calm };
+    const threat = leviathanThreat(threatened);
+    if (threat === null) throw new Error("menace attendue");
+    const struck = (state: PlayerState): boolean =>
+      advance(state, threat.strikesAt).events.some(({ type }) => type.startsWith("leviathan"));
+    expect(struck(threatened)).toBe(true);
+    expect(struck(done(threatened, descendTo(0)))).toBe(false);
+  });
+
+  it("redescendre ne fait voir aucun rival de plus", () => {
     const state = dweller(3);
     const above = new Set(reachableRivals(state).map(({ id }) => id));
     const below = reachableRivals(done(state, down(state))).map(({ id }) => id);
@@ -243,7 +265,7 @@ describe("redescendre est refusé, et le refus dit pourquoi", () => {
   });
 });
 
-describe("redescendre puis remonter ne rapporte rien (ADR 0243)", () => {
+describe("la même semaine, redescendre puis remonter ne rapporte rien (ADR 0243)", () => {
   const RISE: Order = { type: "migrate" };
 
   it("quêtes, coffres, compteurs, énergie, rapports, concours : tout est comme avant, moins le prix", () => {
