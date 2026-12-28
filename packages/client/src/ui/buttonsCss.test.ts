@@ -17,12 +17,12 @@ const disk = (
 const UI = new URL("./", import.meta.url);
 
 describe("la sorte « danger » charge son style (G-10)", () => {
-  it("chaque composant qui porte button-danger importe theme/buttons.css", () => {
+  it("chaque composant qui porte la sorte danger importe theme/buttons.css", () => {
     const sources = disk
       .readdirSync(UI)
       .filter((name) => name.endsWith(".tsx"))
       .map((name) => ({ name, text: disk.readFileSync(new URL(name, UI), "utf8") }));
-    const users = sources.filter((file) => file.text.includes("button-danger"));
+    const users = sources.filter((file) => /button-danger|"danger"/.test(file.text));
     expect(users.length).toBeGreaterThan(0);
     for (const file of users) {
       expect(file.text, file.name).toContain('import "../theme/buttons.css";');
