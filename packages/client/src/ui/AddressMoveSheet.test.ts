@@ -37,11 +37,10 @@ describe("la fenêtre du déménagement", () => {
     expect(html).toContain("address-continue");
   });
 
-  it("trop tard : le même chemin ; pas de réseau : réessayer d'abord", () => {
-    expect(render({ kind: "failed", reason: "expired", back: BACK })).toContain(`href="${BACK}"`);
-    const network = render({ kind: "failed", reason: "network", back: null });
-    expect(network).toContain("address-retry");
-    expect(network).not.toContain("href=");
+  it("trop tard : le même chemin, et le jeu d'ici reste ouvert", () => {
+    const html = render({ kind: "failed", reason: "expired", back: BACK });
+    expect(html).toContain(`href="${BACK}"`);
+    expect(html).toContain("address-continue");
   });
 
   it("restée à l'ancienne adresse : on peut relancer le déménagement", () => {
@@ -52,8 +51,10 @@ describe("la fenêtre du déménagement", () => {
 
   it("le serveur n'a pas dit où est la partie : seulement réessayer", () => {
     const html = render({ kind: "unreachable" });
+    expect(html).toContain("Votre partie est gardée");
     expect(html).toContain("address-retry");
     expect(html).not.toContain("address-continue");
+    expect(html).not.toContain("href=");
   });
 });
 

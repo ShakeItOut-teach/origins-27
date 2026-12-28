@@ -11,9 +11,8 @@ export type AddressView =
   | { readonly kind: "moved" }
   | {
       readonly kind: "failed";
-      readonly reason: "conflict" | "expired" | "network";
-      /** L'ancienne adresse, où la partie attend ; `null` : réessayer d'abord. */
-      readonly back: string | null;
+      readonly reason: "conflict" | "expired";
+      readonly back: string;
     }
   | { readonly kind: "stay" }
   | { readonly kind: "unreachable" };
@@ -40,10 +39,9 @@ const TITLE: Readonly<Record<AddressView["kind"], AddressTextKey>> = {
   unreachable: "address.unreachable.title",
 };
 
-const FAILED_TEXT: Readonly<Record<"conflict" | "expired" | "network", AddressTextKey>> = {
+const FAILED_TEXT: Readonly<Record<"conflict" | "expired", AddressTextKey>> = {
   conflict: "address.failed.conflict",
   expired: "address.failed.expired",
-  network: "address.failed.network",
 };
 
 function textsOf(view: AddressView): readonly AddressTextKey[] {
@@ -61,14 +59,14 @@ function MainAction(props: {
   readonly onMoveAgain: () => void;
 }) {
   const { view, t } = props;
-  if (view.kind === "failed" && view.back !== null) {
+  if (view.kind === "failed") {
     return (
       <a className="button" href={view.back} data-testid="address-back">
         {t("address.back")}
       </a>
     );
   }
-  if ((view.kind === "failed" && view.back === null) || view.kind === "unreachable") {
+  if (view.kind === "unreachable") {
     return (
       <button type="button" className="button" data-testid="address-retry" onClick={props.onRetry}>
         {t("address.retry")}

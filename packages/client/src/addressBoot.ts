@@ -162,7 +162,10 @@ async function atHome(browser: Browser, post: Post, storage: Storage) {
     return outcome.kind === "none" ? null : outcome;
   };
   const view = await once();
-  return view === null ? null : { view, retry: async () => (await once()) ?? { kind: "moved" } };
+  if (view === null) return null;
+  const again = stuck(browser);
+  if (view.kind === "unreachable" && returned === null) return again;
+  return { view, retry: async () => (await once()) ?? again.retry() };
 }
 
 /** Le déménagement à faire, borné dans le temps : `null` s'il n'y a rien à dire. */

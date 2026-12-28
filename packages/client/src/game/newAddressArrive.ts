@@ -15,7 +15,14 @@
 import { MOVE_LOCK, backUrl, deviceUrl, readArrival, writeArrival } from "./newAddress";
 import type { Arrival, Returned } from "./newAddress";
 import { MOVE_PATH } from "./newAddressMove";
-import { SESSION_KEY, SESSION_LOCK, createSessionKeeper, isRecord, readSession } from "./session";
+import {
+  SESSION_KEY,
+  SESSION_LOCK,
+  SessionLostError,
+  createSessionKeeper,
+  isRecord,
+  readSession,
+} from "./session";
 import type { Post, SessionLocks, SessionStorage } from "./session";
 import { SAVE_KEY } from "./store";
 
@@ -25,11 +32,12 @@ export type HomeOutcome =
   /** Rapporter l'empreinte de l'appareil à l'ancienne adresse qui l'a demandée. */
   | { readonly kind: "go"; readonly url: string }
   | { readonly kind: "moved" }
+  | { readonly kind: "unreachable" }
   | {
       readonly kind: "failed";
-      readonly reason: "conflict" | "expired" | "network";
+      readonly reason: "conflict" | "expired";
       /** Le retour vers l'ancienne adresse, quand le serveur a annulé le code. */
-      readonly back: string | null;
+      readonly back: string;
     };
 
 export interface HomeDeps {
@@ -43,7 +51,7 @@ export interface HomeDeps {
 }
 
 const NONE: HomeOutcome = { kind: "none" };
-const NETWORK: HomeOutcome = { kind: "failed", reason: "network", back: null };
+const NETWORK: HomeOutcome = { kind: "unreachable" };
 
 function withLock<T>(locks: SessionLocks | undefined, name: string, run: () => Promise<T>) {
   return locks === undefined ? run() : locks.request(name, run);
@@ -89,8 +97,6 @@ async function settle(deps: HomeDeps, session: unknown, token: string): Promise<
     deps.storage.removeItem(SAVE_KEY);
     return Promise.resolve();
   });
-  // Le serveur a vérifié que ce compte n'avait rien (ni courriel, ni récolte). S'il reste, il
-  // garde une place dans un monde : on le supprime, et un échec n'est qu'un compte vide de plus.
   await deps.post("/functions/v1/jeu/supprimer", { confirm: true }, token).catch(() => undefined);
   return { kind: "moved" };
 }
@@ -124,9 +130,8 @@ async function exchange(
       return { kind: "failed", reason: "expired", back };
     }
     return status === "gone" || status === "unknown" ? NONE : NETWORK;
-  } catch {
-    // Pas de réseau, ou une réponse illisible : le code reste gardé, on réessaiera.
-    return NETWORK;
+  } catch (error) {
+    return error instanceof SessionLostError ? NONE : NETWORK;
   }
 }
 
@@ -167,12 +172,9 @@ export function returnHome(deps: HomeDeps, returned: Returned): Promise<HomeOutc
     const kept = readArrival(deps.storage);
     const mine = kept !== null && (kept.code === null || kept.code === returned.code);
     const device = mine ? kept.device : deps.secret();
-    const outcome = await exchange(
-      deps,
-      { device, from: returned.from, code: null },
-      returned.code,
-      true,
-    );
+    const arrival: Arrival = { device, from: returned.from, code: returned.code };
+    if (mine) writeArrival(deps.storage, arrival);
+    const outcome = await exchange(deps, arrival, returned.code, true);
     if (mine && outcome !== NETWORK) writeArrival(deps.storage, null);
     return outcome;
   });

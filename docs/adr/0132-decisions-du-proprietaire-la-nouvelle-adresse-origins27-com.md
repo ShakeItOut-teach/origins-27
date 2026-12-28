@@ -65,7 +65,9 @@ session (rotation des jetons de Supabase).
      (il garderait une place dans un monde).
    - **Une réponse perdue** : la nouvelle adresse garde le code jusqu'à une issue sûre, et le
      représente à chaque chargement. Le compte qui l'a pris le redemande et reçoit la même
-     session, même au-delà des 5 minutes, tant que la session gardée sert (un jour).
+     session, même au-delà des 5 minutes, tant que la session gardée sert (un jour). La base ne
+     regarde plus alors si ce compte a récolté : c'est la page qui garantit qu'il n'a rien joué,
+     en n'ouvrant pas le jeu tant que l'issue n'est pas connue.
    - Une vraie partie déjà ouverte à la nouvelle adresse (un courriel, ou une récolte) n'est
      jamais écrasée : le code est annulé (`conflit`), et chacune reste où elle est. C'est la même
      garde que `transferer`.
@@ -94,7 +96,14 @@ session (rotation des jetons de Supabase).
    - L'ancienne adresse n'oublie le déménagement en cours que sur une issue sûre : partie suivie
      (`gone`) ou reprise (`kept`).
    - Pas de réseau : rien n'est décidé. À l'ancienne adresse, la fenêtre bloque le jeu et propose
-     de réessayer ; à la nouvelle, aussi, et le code reste gardé.
+     de réessayer ; à la nouvelle, aussi, et le code reste gardé. Ni « Continuer », ni compte à
+     jouer en attendant : une partie commencée là serait remplacée, puis supprimée, par la
+     réponse suivante. Réessayer recharge la page, qui représente le code gardé. Un code renvoyé
+     par l'ancienne adresse est gardé lui aussi avant d'être présenté, si c'est celui que cet
+     appareil attend ; sinon il n'est que dans la page, et réessayer le représente sans recharger.
+   - Le serveur refuse le compte ouvert à la nouvelle adresse (sa session est perdue) : ce n'est
+     pas une panne, réessayer n'y changerait rien. L'arrivée gardée s'efface et le jeu s'ouvre,
+     qui dit lui-même la session perdue. Un code pas encore pris revient à l'ancienne adresse.
 
 6. **Deux onglets.** À l'ancienne adresse, tout le passage se fait sous le verrou de la session
    (`o27.session`, `navigator.locks`) et relit sous ce verrou le déménagement en cours : deux
@@ -150,6 +159,21 @@ session (rotation des jetons de Supabase).
   d'une adresse à l'autre ; ils sont effacés dès l'issue connue. Claude les lit comme la session
   en transit. Si le gardien les lit autrement, F-19 devra changer par un ADR accepté par le
   propriétaire.
+
+## Ce qui reste ouvert
+
+Trouvé le 28/12/2026, en corrigeant l'arrivée qui laissait jouer avant la réponse. Fermer les deux
+premiers cas demande une garde au serveur (revérifier les récoltes quand un code est redemandé),
+donc une migration, à concevoir à part : annuler un code déjà pris perdrait la partie si
+l'ancienne adresse a déjà oublié sa session.
+
+- **Un second onglet déjà ouvert** à la nouvelle adresse, sur le compte provisoire : s'il récolte
+  pendant que le premier attend la réponse, cette récolte part avec le compte supprimé.
+- **Un joueur qui a touché « Continuer » avant cette correction** : son code est encore gardé, et
+  rejoué au chargement suivant, pendant un jour au plus après la création du code.
+- **Une réponse perdue, puis plus d'un jour sans revenir**, ou un compte d'arrivée refusé après
+  avoir pris le code : la base répond que la partie est partie, et plus aucun appareil n'en a la
+  session. Seul un courriel la rouvre.
 
 ## Ce qui reste au propriétaire
 
