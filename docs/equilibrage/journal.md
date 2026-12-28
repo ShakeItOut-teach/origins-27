@@ -6170,3 +6170,16 @@ d'un joueur resté toute la première heure.
 même, n'envoie qu'une sortie à la fois jusqu'au palier 4. Ce programme est hors du dépôt, avec sa façon de le lancer, dans
 `C:/Users/thier/Desktop/origins-27/reports/outils-premiere-heure/`. Défi : `simulate(PROFILES.debutant, graine, 6 * 3600, { huntsWon: 99 })`,
 graines 1 à 24. Duels, 48 mondes : les seize de l'ADR 0241, puis graine 20 + i, monde 100 + 13 × i, place 1 + (7 × i modulo 50), i de 0 à 31.
+
+## 2026-12-28 — La première heure compte le temps joué (ADR 0248)
+
+**Intention :** qui joue trois minutes puis revient deux heures plus tard retrouve le reste de sa première heure.
+
+**Changement :** `energy.firstRefillPauseSeconds`, 120 : une absence coûte deux minutes de l'heure au plus. `energy.firstRefillWithinSeconds`, 86 400 :
+l'heure se joue dans les 24 heures après la naissance. L'énergie est pleine à la fin de chaque fenêtre de deux minutes, et la récolte automatique
+garde de quoi faire la sortie la plus chère (3) tant qu'il reste de l'heure. Aucun autre chiffre, aucune borne ne bouge.
+
+**Les robots** posent une présence au début et à la fin de chaque connexion (`packages/bots/src/human.ts`), comme un vrai appareil.
+
+**Pas encore mesuré** : la première heure des huit parties, la saison des huit mondes, le défi du premier jour, le duel du monde 7/27/4, et
+« trois minutes de jeu, retour deux heures plus tard ».

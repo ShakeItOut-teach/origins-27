@@ -35,6 +35,7 @@ import {
   predatorOffer,
   preyOffer,
   researchOffer,
+  stampPresence,
   techLevel,
   troopShown,
   cellDistance,
@@ -139,9 +140,9 @@ export function simulateHuman(options: HumanOptions): HumanReport {
       if (event.type === "rewardOpened" || event.type === "chestOpened") counts.chestsOpened += 1;
     }
   };
-  const pass = (now: number): void => {
+  const pass = (now: number, signal = false): void => {
     const step = advance(state, Math.max(now, state.now));
-    state = step.state;
+    state = signal ? stampPresence(step.state, step.state.now) : step.state;
     absorb(step.events);
   };
   /** Ce que le dernier refus du Noyau a nommé : il le bâtit d'abord (rotation du lot 3). */
@@ -422,7 +423,7 @@ export function simulateHuman(options: HumanOptions): HumanReport {
       let lastResearch = "";
       let started = false;
       for (let now = start; now <= start + length; now += 15_000) {
-        pass(now);
+        pass(now, [start, start + length].includes(now));
         const did = act(now);
         if (did.build === "started" || did.research === "started") started = true;
         lastBuild = did.build;
