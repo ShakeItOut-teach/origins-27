@@ -357,6 +357,26 @@ describe("à l'arrivée, le serveur n'a pas dit où est la partie", () => {
     expect(world.server.state.reused).toEqual([]);
   });
 
+  it("code pris, réponse perdue, puis un troisième code pendant que le compte est refusé : la partie arrive", async () => {
+    const { world, me } = withGame();
+    const first = codeOf(await departFrom(world));
+    world.advance(6 * MINUTE);
+    await world.visit(`https://${OLD}/`);
+    moveAgain(world.tab(`https://${OLD}/`).browser);
+    const second = codeOf(await departFrom(world));
+    keepTwo(world, first, second);
+    await world.visit(`https://${NEW}/`, "", cutOn(world, second, true));
+    expect(world.server.moves.get(second)?.state).toBe("parti");
+    const waiting = world.storageOf(NEW).getItem(SESSION_KEY) ?? "";
+    world.storageOf(NEW).setItem(SESSION_KEY, REFUSED_HERE);
+    const third = `https://${NEW}/#demenagement=${"F".repeat(43)}`;
+    expect(await world.visit(third)).toEqual({ kind: "opened", boot: null });
+    world.storageOf(NEW).setItem(SESSION_KEY, waiting);
+    expect(viewOf(await world.visit(`https://${NEW}/`))).toEqual({ kind: "moved" });
+    expect(playerAt(world, NEW)).toBe(me);
+    expect(world.server.state.reused).toEqual([]);
+  });
+
   it("un code renvoyé dont la réponse se perd : la visite suivante attend encore la partie", async () => {
     const { world, me } = withGame();
     await departFrom(world);

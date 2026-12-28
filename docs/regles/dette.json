@@ -258,7 +258,7 @@
       "packages/client/src/game/mutationShares.test.ts": 1,
       "packages/client/src/game/mutationShares.ts": 7,
       "packages/client/src/game/newAddress.test.ts": 4,
-      "packages/client/src/game/newAddress.ts": 72,
+      "packages/client/src/game/newAddress.ts": 71,
       "packages/client/src/game/newAddressArrive.ts": 45,
       "packages/client/src/game/newAddressMove.test.ts": 34,
       "packages/client/src/game/newAddressMove.ts": 49,

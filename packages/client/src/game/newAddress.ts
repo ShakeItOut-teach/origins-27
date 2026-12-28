@@ -89,7 +89,6 @@ export interface Arrival {
   readonly device: string;
   /** L'ancienne adresse d'où vient la partie, pour l'y ramener si elle ne peut pas venir. */
   readonly from: string;
-  /** Le code reçu, tant que son issue n'est pas connue ; `null` avant. */
   readonly code: string | null;
   readonly next?: string;
 }

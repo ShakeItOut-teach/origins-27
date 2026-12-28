@@ -167,7 +167,7 @@ async function arrive(deps: HomeDeps, fresh: string | null): Promise<HomeOutcome
   for (const [index, code] of codes.entries()) {
     writeArrival(deps.storage, {
       ...arrival,
-      ...(failed === null ? { code } : { code: failed, next: code }),
+      ...(failed === null ? { code } : { code, next: failed }),
     });
     const answer = await exchange(deps, arrival, code);
     const next = codes.slice(index + 1).at(-1);

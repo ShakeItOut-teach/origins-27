@@ -26,10 +26,11 @@ session (rotation des jetons de Supabase).
 2. L'ancienne adresse renvoie tout le monde vers la nouvelle. À la question « Acceptez-vous que
    l'ancienne adresse origins-27.pages.dev renvoie tout le monde, parties comprises, vers
    origins27.com ? », il a répondu, mot pour mot : **« oui »**.
-3. Le 28/12/2026, sur les deux codes gardés par un même appareil (proposition 5) : à la question « je
-   corrige aussi le cas très rare du passage depuis l'ancienne adresse, avant de le mettre en
-   ligne ? », la troisième de trois, il a répondu, mot pour mot : **« Oui aux trois, mets en ligne
-   quand c'est prêt »**.
+
+Le 28/12/2026, sur les deux codes gardés par un même appareil (point 5 plus bas) : à la question « je
+corrige aussi le cas très rare du passage depuis l'ancienne adresse, avant de le mettre en ligne ? »,
+la troisième de trois, il a répondu, mot pour mot : **« Oui aux trois, mets en ligne quand c'est
+prêt »**.
 
 ## Propositions de Claude
 
@@ -107,7 +108,7 @@ session (rotation des jetons de Supabase).
      jouer en attendant : une partie commencée là serait remplacée, puis supprimée, par la
      réponse suivante. **Réessayer recharge toujours la page**, et le fragment du déménagement
      revient dans l'adresse dès que la fenêtre bloque : au chargement suivant, tout est représenté
-     comme la première fois, l'ancien code gardé d'abord, puis le neuf. L'attente se voit de
+     comme la première fois, les codes gardés d'abord, puis celui de l'adresse. L'attente se voit de
      nouveau, bornée comme au premier essai, et un code qui n'a pas eu le temps d'être gardé n'est
      pas oublié. Rien de plus n'est écrit sur l'appareil : un code étranger, venu d'un lien forgé,
      ne vit que dans l'adresse. Coût accepté : le code se voit dans la barre d'adresse tant que la
@@ -131,15 +132,19 @@ session (rotation des jetons de Supabase).
      un vieil onglet en apporte un aussi. **Les deux restent gardés**, l'ancien est
      présenté d'abord, et aucun n'est oublié avant la réponse de la base ; un code inconnu
      n'efface pas l'échec que l'autre vient de dire. Limite : deux codes au plus. Un troisième,
-     arrivé pendant que le compte est toujours refusé, remplace le second ; l'ancienne adresse
-     garde la partie. Un code renvoyé est gardé aussi, même si l'appareil ne l'attendait plus :
-     rangé alors avec un secret jetable, il ne prend rien et sert seulement à le faire annuler.
+     arrivé pendant que le compte est toujours refusé, remplace le second. C'est pourquoi un code
+     dont l'appel est en cours est toujours gardé en premier : il est peut-être déjà pris, et sa
+     réponse perdue. Le second n'a pas encore été présenté, ou a déjà échoué : l'ancienne adresse
+     garde la partie (une exception, sous « Ce qui reste ouvert »). Un code renvoyé que l'appareil
+     n'attendait plus est gardé aussi, si aucune autre arrivée n'est gardée : rangé alors avec un
+     secret jetable, il ne prend rien et sert seulement à le faire annuler.
      **Un code renvoyé qui est l'un des deux gardés** est présenté avec le secret de l'appareil, et
      l'autre reste gardé jusqu'à sa propre réponse, sauf si la partie vient d'arriver. **Si l'appel
-     suivant est coupé**, le dernier code qui a échoué reste gardé avec le code coupé : au
-     rechargement, l'échec se redit au lieu d'un jeu vide. Coût accepté : un échec par conflit se
-     redit alors comme un code périmé ; le retour proposé est le même. Le secret vaut pour les deux
-     codes gardés, sinon une réponse perdue sur le second ouvrirait le jeu sur le compte provisoire.
+     suivant est coupé**, le dernier code qui a échoué reste gardé après le code coupé, qui sera
+     représenté d'abord : au rechargement, l'échec se redit au lieu d'un jeu vide. Coût accepté :
+     un échec par conflit se redit alors comme un code périmé ; le retour proposé est le même. Le
+     secret vaut pour les deux codes gardés, sinon une réponse perdue sur le second ouvrirait le jeu
+     sur le compte provisoire.
 
 6. **Deux onglets.** À l'ancienne adresse, tout le passage se fait sous le verrou de la session
    (`o27.session`, `navigator.locks`) et relit sous ce verrou le déménagement en cours : deux
@@ -225,9 +230,9 @@ session (rotation des jetons de Supabase).
   d'un code a été coupé après l'échec d'un autre.
   F-19 n'admet de secret sur l'appareil que la session du joueur. Le secret d'appareil et le code
   ne donnent que cette session, rien d'autre, et ne servent qu'au passage d'une adresse à
-  l'autre ; ils sont effacés dès l'issue connue. Claude les lit comme la session
-  en transit. Si le gardien les lit autrement, F-19 devra changer par un ADR accepté par le
-  propriétaire.
+  l'autre ; ils sont effacés dès que chaque code gardé a eu sa réponse, ou dès que la partie est
+  arrivée. Claude les lit comme la session en transit. Si le gardien les lit autrement, F-19 devra
+  changer par un ADR accepté par le propriétaire.
 
 ## Ce qui reste ouvert
 
@@ -244,6 +249,11 @@ l'ancienne adresse a déjà oublié sa session.
   avoir pris le code : la base répond que la partie est partie, et plus aucun appareil n'en a la
   session. Seul un courriel la rouvre. Si le refus du compte n'était que passager, la partie est
   redonnée à la visite suivante, et ce que ce compte aurait récolté entre-temps est remplacé.
+- **Un code pris dont la réponse s'est perdue, puis deux visites ratées** : un vieil onglet
+  renvoie un autre code, déjà fini, et cet appel n'aboutit pas non plus ; puis un troisième code
+  arrive pendant que le compte est refusé. Le code pris était devenu le second : il
+  est remplacé, et seul un courriel rouvre la partie. L'appareil ne sait pas lequel de deux appels
+  sans réponse a abouti.
 - **Un lien par courriel ouvert à l'ancienne adresse à l'instant même où un autre onglet emporte
   la partie** : la page a pu lire « aucun déménagement noté » juste avant qu'il ne le soit.
 - **Un compte déjà ouvert à l'ancienne adresse par un lien refusé, avant cette version**, pendant
