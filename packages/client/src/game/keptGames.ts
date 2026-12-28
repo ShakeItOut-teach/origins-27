@@ -1,7 +1,6 @@
 import { noteGesture } from "./gestures";
 import { ARRIVAL_KEY, readArrival, readPending } from "./newAddress";
-import { PASSAGE_KEY, readPassage } from "./passageRecord";
-import type { Passage } from "./passageRecord";
+import { PASSAGE_KEY, isEngaged } from "./passageRecord";
 import {
   REFRESH_PATH,
   SESSION_KEY,
@@ -46,7 +45,6 @@ export interface KeptDeps {
 }
 
 const FOLLOWED: ReadonlySet<string> = new Set([KEPT_KEY, SESSION_KEY, ARRIVAL_KEY, PASSAGE_KEY]);
-const ENGAGED: ReadonlySet<Passage["step"] | undefined> = new Set(["wait", "give", "swap"]);
 
 function readKept(value: unknown): KeptGame | null {
   const session = isRecord(value) ? readSession(value.session) : null;
@@ -71,7 +69,7 @@ const without = (games: readonly KeptGame[], session: Session): readonly KeptGam
 function canReopen({ storage, locks, former }: KeptDeps): boolean {
   if (locks === undefined || former) return false;
   if (readPending(storage) !== null || (readArrival(storage)?.code ?? null) !== null) return false;
-  return !ENGAGED.has(readPassage(storage)?.step);
+  return !isEngaged(storage);
 }
 
 export const keepAside = (storage: SessionStorage, session: Session, since: number): boolean =>

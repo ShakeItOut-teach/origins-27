@@ -127,8 +127,15 @@ export function dropPassage(storage: SessionStorage): void {
   writeText(storage, PASSAGE_KEY, "");
 }
 
+const ENGAGED: ReadonlySet<Passage["step"] | undefined> = new Set(["wait", "give", "swap"]);
+
+export const isEngaged = (storage: SessionStorage): boolean =>
+  ENGAGED.has(readPassage(storage)?.step);
+
+export const isGone = (storage: SessionStorage): boolean => readPassage(storage)?.step === "gone";
+
 export function leaveGone(storage: SessionStorage): void {
-  if (readPassage(storage)?.step === "gone") dropPassage(storage);
+  if (isGone(storage)) dropPassage(storage);
 }
 
 export type PassageStart = "ask" | "resume" | "finish" | null;

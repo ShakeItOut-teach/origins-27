@@ -22,6 +22,7 @@ import {
   readArrival,
   returnedIn,
 } from "./game/newAddress";
+import { isEngaged, isGone } from "./game/passageRecord";
 import type { PageLocation } from "./game/newAddress";
 import type { PushHandle } from "./game/newAddressMove";
 import type { Post, SessionLocks } from "./game/session";
@@ -203,6 +204,7 @@ export async function settleAddress(
     browser.go(homeUrl(at, browser.referrer));
     return never();
   }
+  if (former && (isEngaged(storage) || isGone(storage))) return null;
   const arriving = at.hash.includes(ARRIVAL_PARAM) || (readArrival(storage)?.code ?? null) !== null;
   if (!former && !arriving) return null;
   try {
