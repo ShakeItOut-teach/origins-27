@@ -49,6 +49,7 @@ export const DEVICE_PARAM = "demenagement-appareil";
 export const ARRIVAL_PARAM = "demenagement";
 /** Fragment vers l'ancienne adresse : le code, que le serveur a annulé. */
 export const CANCELLED_PARAM = "demenagement-annule";
+export const GONE_PARAM = "demenagement-parti";
 /**
  * Fragment vers la nouvelle adresse : le code que l'ancienne renvoie quand son jeton a expiré
  * (elle ne peut plus demander au serveur ce qu'il est devenu), avec l'adresse d'où il revient.
@@ -180,6 +181,9 @@ export function returnUrl(target: string, from: string, code: string): string {
 export function backUrl(from: string, code: string): string {
   return `https://${from}/#${CANCELLED_PARAM}=${code}`;
 }
+
+export const goneUrl = (from: string, code: string): string =>
+  `https://${from}/#${GONE_PARAM}=${code}`;
 
 /** La valeur JSON rangée sous `key`, ou `null` (absente, abîmée, ou stockage bloqué). */
 function readJson(storage: SessionStorage, key: string): Record<string, unknown> | null {

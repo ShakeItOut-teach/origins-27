@@ -541,6 +541,67 @@ describe("un échec, puis l'ancienne adresse rouverte bien plus tard (règle F-0
     expect(world.server.state.reused).toEqual([]);
   });
 
+  it.each([KEPT_KEY, PREVIOUS_KEY])(
+    "la partie avait suivi, une autre gardée ici (%s) : elle s'ouvre dès le retour, sans tourner en rond",
+    async (key) => {
+      const { world, me } = withGame();
+      const old = world.storageOf(OLD);
+      const other = world.server.player();
+      const kept = [{ session: other, since: 1, told: true }];
+      old.setItem(key, JSON.stringify(key === KEPT_KEY ? kept : other));
+      await world.travel(`https://${OLD}/`);
+      world.advance(HOURS_2);
+      expireAccess(world);
+      expect(viewOf((await world.travel(`https://${OLD}/`)).last)).toEqual({ kind: "stay" });
+      expect(loadSession(old, SESSION_KEY)).toEqual(other);
+      expect(old.getItem(MOVE_KEY)).toBe("");
+      expect(viewOf(await world.visit(`https://${OLD}/`))).toEqual({ kind: "stay" });
+      const moved = loadSession(world.storageOf(NEW), SESSION_KEY);
+      expect(moved === null ? null : world.server.userOf(moved.access)).toBe(me);
+      expect(await world.server.renews(moved?.refresh)).toBe(200);
+      expect(await world.server.renews(other.refresh)).toBe(200);
+      expect(world.server.state.reused).toEqual([]);
+    },
+  );
+
+  it("la partie avait suivi, rien d'autre ici : un seul aller-retour, puis tout droit", async () => {
+    const { world } = withGame();
+    await world.travel(`https://${OLD}/`);
+    world.advance(HOURS_2);
+    expireAccess(world);
+    expect((await world.travel(`https://${OLD}/`)).last).toEqual({ kind: "opened", boot: null });
+    expect(await world.travel(`https://${OLD}/`)).toEqual({
+      trail: [`https://${OLD}/`, `https://${NEW}/`],
+      last: { kind: "opened", boot: null },
+    });
+  });
+
+  it("un code dit parti qui n'est pas le sien ne fait rien oublier ici", async () => {
+    const { world } = withGame();
+    const { code } = await departFrom(world);
+    expireAccess(world);
+    const forged = `https://${OLD}/#demenagement-parti=${"z".repeat(43)}`;
+    expect(await world.visit(forged)).toEqual({
+      kind: "went",
+      url: `https://${NEW}/#demenagement-retour=${code}&demenagement-de=${OLD}`,
+    });
+    expect(readPending(world.storageOf(OLD))?.code).toBe(code);
+  });
+
+  it.each([OLD, NEW])("prise, jamais reçue, un jour passé, %s rouverte : reprise", async (host) => {
+    const { world, me } = withGame();
+    const { arrival } = await departFrom(world);
+    world.server.state.loseNextReply = true;
+    expect(viewOf(await world.visit(arrival))).toMatchObject({ reason: "network" });
+    world.advance(25 * 60 * MINUTE);
+    expireAccess(world);
+    expect(viewOf((await world.travel(`https://${host}/`)).last)).toEqual({ kind: "stay" });
+    const back = loadSession(world.storageOf(OLD), SESSION_KEY);
+    expect(back === null ? null : world.server.userOf(back.access)).toBe(me);
+    expect(await world.server.renews(back?.refresh)).toBe(200);
+    expect(world.server.state.reused).toEqual([]);
+  });
+
   it("jeton refusé dans les 5 minutes, arrivée gardée avec un ancien code : jamais deux fois", async () => {
     // L'essai du gardien : une panne de l'authentification refuse le jeton de l'ancienne adresse
     // pendant que le code vaut encore, et l'arrivée garde le code d'un essai précédent coupé.
@@ -582,7 +643,10 @@ describe("un échec, puis l'ancienne adresse rouverte bien plus tard (règle F-0
       { storage, post, digest, secret: () => "S".repeat(43) },
       returned,
     );
-    expect(outcome).toEqual({ kind: "none" });
+    expect(outcome).toEqual({
+      kind: "go",
+      url: `https://${OLD}/#demenagement-parti=${returned.code}`,
+    });
     expect(sent).toEqual([{ prendre: returned.code, preuve: "S".repeat(43) }]);
     expect(readArrival(storage)).toEqual(other);
   });

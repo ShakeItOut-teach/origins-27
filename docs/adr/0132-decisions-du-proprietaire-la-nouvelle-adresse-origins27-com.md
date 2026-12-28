@@ -6,6 +6,8 @@ marquée comme telle. Il change un fichier de la barrière : `.github/workflows/
 (règle C-02). Il ajoute deux tables (`demenagements`, `stats_demenagements`) et un chemin du
 serveur (`demenagement`), sans dépendance nouvelle.
 
+Changée en partie par l'ADR 0238 (28/12/2026) : la nouvelle adresse dit aussi à l'ancienne qu'un code est parti (point 5).
+
 ## Contexte
 
 Le propriétaire a acheté un nom de domaine chez Cloudflare pour le lancement du jeu, et l'a relié

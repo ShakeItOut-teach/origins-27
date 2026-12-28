@@ -154,7 +154,6 @@ async function atHome(browser: Browser, post: Post, storage: Storage) {
     const outcome = await (returned === null
       ? arrive.arriveHome(deps, code)
       : arrive.returnHome(deps, returned));
-    // Un code renvoyé, fini sans avoir été pris : l'ancienne adresse reprend sa partie.
     if (outcome.kind === "go") {
       browser.go(outcome.url);
       return never();
