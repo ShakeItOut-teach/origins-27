@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  BALANCE,
   FAQS,
   FAQ_IDS,
   GESTURES,
@@ -73,6 +74,12 @@ describe("les questions fréquentes", () => {
         expect(lang["faq.Attacked.a"], key).toContain(lang[key]);
   });
 
+  it("la réponse sur la vengeance compte le repos de la place, puis la rancune", () => {
+    const { raid, grudgeHours } = BALANCE.rivals;
+    expect(TUTORIAL_VALUES.revengeHours).toBe(raid.restHours + grudgeHours);
+    for (const lang of texts) expect(lang["faq.Revenge.a"]).toContain("{h:revengeHours}");
+  });
+
   it("les trous des réponses existent : organites, ressources, chiffres de l'équilibrage", () => {
     for (const id of FAQ_IDS) {
       for (const lang of texts) {
@@ -104,7 +111,7 @@ describe("les questions fréquentes", () => {
           .replace(/1 toutes|1 every/g, "");
         expect(bare, id).not.toMatch(/\d/);
         expect(bare, id).not.toMatch(
-          /\b(zéro|zero|un seul|deux|trois|quatre|cinq|dix|double|triple|moitié|two|three|four|five|ten|twice|half)\b/i,
+          /\b(zéro|zero|un seul|deux|trois|quatre|cinq|dix|double|triple|moitié|two|three|four|five|ten|twice|half|un jour|a day)\b/i,
         );
       }
     }

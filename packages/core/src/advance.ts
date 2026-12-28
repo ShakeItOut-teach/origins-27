@@ -3,6 +3,7 @@ import { autoHelp, ensureAlliance } from "./alliance";
 import { allianceDue } from "./banners";
 import { born, hungerAt, produce, starve } from "./births";
 import { growsTogether, growth } from "./growth";
+import { placeKeptUntil } from "./grudge";
 import { trackFights } from "./amber";
 import { awaitsDuel, bounceRaid, escortBack, escortDue, holdMs } from "./escort";
 import { apexDue, apexLand } from "./apex";
@@ -175,17 +176,17 @@ function nextDue(state: PlayerState, type: SortieType): number {
   return sortie === null ? Number.POSITIVE_INFINITY : sortieDue(sortie);
 }
 
-/** Énergie remise à jour, lieux regarnis oubliés. */
 function settle(state: PlayerState, now: number): PlayerState {
   const energy = energyAt(state, now);
   const spies = spiesAt(state, now);
-  const resting = Object.entries(state.placeReadyAt).filter(([, readyAt]) => readyAt > now);
+  const places = Object.entries(state.placeReadyAt);
+  const kept = places.filter(([id, readyAt]) => placeKeptUntil(id, readyAt) > now);
   const isSpied = ([id]: readonly [string, unknown]): boolean => spyHolds(state, id, now);
   const spied = Object.entries(state.spiedUntil).filter(isSpied);
   const intel = Object.entries(state.intel).filter(isSpied);
   const levels = Object.entries(state.spyLevels).filter(isSpied);
   const pruned =
-    resting.length !== Object.keys(state.placeReadyAt).length ||
+    kept.length !== places.length ||
     spied.length !== Object.keys(state.spiedUntil).length ||
     levels.length !== Object.keys(state.spyLevels).length ||
     intel.length !== Object.keys(state.intel).length;
@@ -202,7 +203,7 @@ function settle(state: PlayerState, now: number): PlayerState {
     ...state,
     ...energy,
     ...spies,
-    placeReadyAt: Object.fromEntries(resting),
+    placeReadyAt: Object.fromEntries(kept),
     spiedUntil: Object.fromEntries(spied),
     spyLevels: Object.fromEntries(levels),
     intel: Object.fromEntries(intel),

@@ -13,6 +13,10 @@ export function slotOf(rivalId: string): number | null {
   return found === null ? null : Number(found[1]);
 }
 
+export function isRivalId(id: string): boolean {
+  return id.startsWith("r:") || slotOf(id) !== null;
+}
+
 export function hasOrganism(slot: number): boolean {
   return slot < organisms;
 }

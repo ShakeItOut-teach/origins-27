@@ -6,6 +6,8 @@ export const enUpdates = {
     "Every midnight but the last of the season, your league now gives {leagueHours} hours of production of the cell ranked in its middle. The ocean’s top {leagueTop} also win hero chests.",
   "update.hourWaits":
     "Each season, the first hour, when energy refills as soon as it is empty, now only counts the time you play. Leave the game: what is left waits for you, up to {hourWithin} hours after your first visit of the season.",
+  "update.raidRevenge":
+    "A rival you raided may now seek revenge for {revengeHours}\u00A0h after your group returns.",
   "update.allianceQuests":
     "Some daily quests are done with your alliance: say hello, send an emoji, donate, help your allies, move closer to an ally.",
   "update.playfulQuests":

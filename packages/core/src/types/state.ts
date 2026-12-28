@@ -389,7 +389,6 @@ export interface PlayerState {
   readonly energyAt: number;
   readonly firstHour: FirstHour | null;
   readonly sorties: readonly Sortie[];
-  /** Lieux qui se regarnissent : pour chacun, l'instant où il redevient disponible. */
   readonly placeReadyAt: Readonly<Record<string, number>>;
   /** Cellules filles à la maison, par type. */
   readonly troops: Readonly<Record<TroopId, number>>;

@@ -67,9 +67,10 @@ moteur refuse ces parties ; on répare en avant, comme pour l'ADR 0241.
   540 points au plus, contre 82 au rythme ordinaire, et environ 220 pour dix visites brèves. Les trois sorties, le repos des lieux et la place en réserve les freinent :
   mesuré sur huit mondes, 285 points pour trente visites brèves et 178 pour dix, contre 151 pour dix visites de 15 minutes. Aucun effet
   visible sur la puissance finale (0,4 % ± 1,2 et 0,8 % ± 1,0), et le pilleur reste plus puissant que le récolteur dans les huit mondes.
+  Un pilleur à dix visites brèves y perd un peu : −1,0 % ± 0,3 sur 48 autres mondes, en restant devant le récolteur dans tous.
   À dix visites brèves, le récolteur finit au jour 23 dans un monde, avant le grand pilleur ordinaire, avec ou sans cette règle, en restant moins puissant.
 - **Variante écartée, « signe »** : ne remplir la jauge qu'au signe suivant ramènerait ces 285 points à 204, sans effet visible
-  sur les trois rythmes étalés, les seuls essayés.
+  sur les quatre rythmes étalés, les seuls essayés.
 - L'heure et les champs envoyés par l'appareil ne sont jamais lus par la règle ; `retour`, envoyé par la visite, ne sert qu'à la mesure `hourBack`.
 - La partie ne se lit ni ne s'écrit plus souvent : chaque visite et chaque ordre l'écrivait déjà. Seul ajout : un appel `noter_gestes` après la
   réponse, par retour compté (29 au plus par partie), puis un à la fin de l'heure.
@@ -111,38 +112,38 @@ compte les événements de naissance : la fenêtre de deux minutes les couperait
 Au retour d'une récolte, la récolte automatique lisait une énergie pas à jour. Le serveur calcule une absence d'un seul bond, l'écran par petits
 pas : ils pouvaient donner deux nombres de récoltes, alors que les ADR 0099 et 0246 promettent la même partie. C'était déjà vrai hors de la
 première heure ; les pauses l'amenaient dedans. `tripBack` (`packages/core/src/advance.ts`) met maintenant l'énergie à jour avant le nouveau
-départ, et rien d'autre : les repos échus restent, car la rancune d'un rival pillé les lit encore pendant 24 heures.
+départ, et rien d'autre : il n'oublie aucun lieu, donc aucune rancune d'un rival pillé, qui se lit encore 24 heures après la réouverture de sa place.
 
 L'effet pour un absent est petit, mesuré par la relecture sur des parties fabriquées parties avec 10 points : aucune récolte de plus dans la
 goutte ; vers le gisement le plus proche, 0,03 en moyenne et 1 au plus en 8 h 30 ; vers un gisement à 30 cases ou plus, 0,3 en moyenne en
 8 heures, et 0,8 à 60 cases ou plus ; 5 au plus dans le pire cas construit (un gisement à plus de 100 cases, seule ressource qui manque).
 Qui vient attaquer ne change pas.
 
-**Reste un écart plus ancien, laissé tel quel** : la rancune d'un rival pillé s'efface à minuit, à chaque visite et à chaque ordre, au lieu de
-durer environ 26 heures. Après un pillage, l'écran et le serveur peuvent donc encore désigner deux attaquants différents. Le corriger change qui
-attaque, pour tous les joueurs : à faire à part, avec ses mesures.
+**Avec la rancune gardée (ADR 0249)** : un groupe qui rentre d'un pillage pendant une pause laisse la même rancune qu'à un autre moment, deux heures de
+repos de la place puis 24 heures, même quand la première heure finit entre-temps. D'un bond ou par petits pas, la partie est la même.
 
-## Mesures, et ce qui reste à mesurer
+## Mesures
 
-Les tableaux avant et après sont dans `docs/equilibrage/journal.md`. Aucune borne mesurée n'est franchie. Mesurée avant la fusion
+Les tableaux avant et après sont dans `docs/equilibrage/journal.md`. Mesurée avant la fusion
 avec les dix quêtes, la condition du propriétaire, le gros pilleur « globalement plus puissant », tient : il gagne 92 duels sur 96 contre le présent
-(93 avant), et finit plus puissant que le récolteur dans les huit mondes. Ses duels contre ceux qui n'attaquent jamais restent à lancer.
+(93 avant), et finit plus puissant que le récolteur dans les huit mondes. Après la fusion, `tournoi-mondes.test.ts` le confirme sur quatre mondes.
 
-**À remesurer après la fusion avec les dix quêtes (ADR 0247)**, sur le code final :
+**Remesuré après la fusion avec les dix quêtes (ADR 0247)**, avant la rancune gardée (ADR 0249) :
 
-- le retour deux heures plus tard, la première heure d'une traite et le défi du premier jour, mesurés avant la dernière version de `tripBack` ;
-- `pnpm test:mondes` : les 24 essais des mondes sont passés, mais `equilibre.test.ts` a échoué sans lire ses médianes (« le monde de graine 1
-  n'a pas laissé ses mesures »), et la cause n'est pas trouvée ;
-- `tournoi.test.ts` et `tournoi-mondes.test.ts` (`packages/bots/src`) : les duels contre ceux qui n'attaquent jamais ;
-- puis la saison, l'étalé ou les 96 duels, si quelque chose a bougé.
+- le retour deux heures plus tard rend bien le reste de l'heure (55 minutes après 3 minutes de jeu), et la première heure d'une traite ne change pas ;
+- `pnpm test:mondes` passe, 34 essais sur 34 ;
+- à la fin de la saison, aucun écart démontré pour qui naît au jour 9 ou 18 ;
+- **deux contrôles échouent dans `pnpm check`**, sur trois graines (`deplacements.test.ts`) et sur un seul monde (`tournoi.test.ts`). Sur 24 groupes
+  et 24 mondes fixés d'avance, aucune baisse du prix de la traversée ni dérive des lignées n'est démontrée ; une baisse de 0,36 h au plus en
+  zone 1 reste possible. Le prix d'une case ne bouge pas. Changer ces essais demande l'accord du propriétaire : ils sont laissés tels quels.
 
 Le robot au rythme humain (`packages/bots/src/human.ts`) pose maintenant une présence au début et à la fin de chaque connexion, comme un vrai
 appareil. Ceux de `simulate.ts` et de `first-session.ts` n'en posent pas : ils jouent sans partir, et leurs ordres acceptés sont leurs signes,
 sauf le profil « absent », dont l'écart est de quelques secondes par visite.
 
 Celui de dix connexions joue 15 minutes à chaque visite du premier jour : son heure couvre environ quatre visites au lieu
-d'une. Le propriétaire a accepté « environ 8 débutants sur 10 » pour le défi du premier jour : 20 sur 24 mesurés, comme
-avant, à remesurer après la fusion.
+d'une. Le propriétaire a accepté « environ 8 débutants sur 10 » pour le défi du premier jour, d'après 20 sur 24 mesurés. Sur 240 débutants, c'est
+plutôt 7 sur 10 (70 % ± 3), avec ou sans ce chantier : le premier chiffre était un bon tirage.
 
 ## Ce qu'on vérifie
 

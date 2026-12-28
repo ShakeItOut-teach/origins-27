@@ -20,6 +20,7 @@ export const FAQ_IDS = [
   "Energy",
   "Starve",
   "Attacked",
+  "Revenge",
   "Next",
   "Rank",
 ] as const;
@@ -49,6 +50,7 @@ export const FAQS: readonly Faq[] = z.array(FaqSchema).parse([
   { id: "Energy", ui: "energy" },
   { id: "Starve", ui: "troops" },
   { id: "Attacked", ui: "defense" },
+  { id: "Revenge", ui: "defense" },
   { id: "Next", ui: "calendar" },
   { id: "Rank", ui: "leagues" },
 ]);

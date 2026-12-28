@@ -273,6 +273,7 @@ table de déblocage, jamais recopié. Première liste, et l'élément de chacune
 - « Je n'ai plus d'énergie. » (`energy`) ;
 - « Mes cellules filles meurent. Pourquoi ? » (`troops`) ;
 - « Peut-on m'attaquer ? » (`defense`) ;
+- « Et si je pille un rival ? » (`defense`, ADR 0249) ;
 - « Quand s'ouvre la suite ? » (`calendar`) ;
 - « Que gagne-t-on au classement ? » (`leagues`).
 

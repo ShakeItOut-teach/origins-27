@@ -6325,6 +6325,90 @@ joueur né en cours de saison ; de vrais joueurs.
 
 **À surveiller :** les coffres pris le jour même par quête (`QUEST_GESTURES`) ; ceux rangés à minuit ne sont pas comptés.
 
+## 2026-12-28 — Un rival pillé garde sa rancune (ADR 0249, aucun chiffre du jeu changé)
+
+**Intention :** un rival pillé cherche à se venger pendant environ 26 heures, comme annoncé le 07/12/2026. Le nombre d'attaques ne
+devrait presque pas bouger : elles viennent plus souvent de ceux qu'on a pillés.
+
+**Changement :** aucun chiffre. `grudgeHours` (24) et les envies de chaque caractère restent. Le moteur effaçait la rancune à minuit,
+à chaque visite et à chaque ordre ; il la garde maintenant jusqu'à sa fin (`packages/core/src/grudge.ts`).
+
+**Correction de l'entrée du 07/12/2026.** Elle disait que la rancune « vaut aussi après un pillage raté ». C'est faux, et ça l'était
+déjà ce jour-là : seul un pillage réussi ferme la place, donc seul un pillage réussi laisse une rancune. La règle ne change pas.
+
+**Méthode.** Le jeu de `2d7f01c1`, puis celui de `7cebea27`, saisons entières de 27 jours, mêmes graines. Quarante mondes : les huit de `pnpm test:mondes`, puis
+graine 101 + i, monde 2000 + 17 × i, place 1 + (11 × i modulo 500), i de 0 à 31 ; « 160 » continue jusqu'à i = 151. « 10/2 » se lit 10 visites et 2 pillages par jour ;
+les visites durent 5 minutes, ou 10 quand c'est écrit. « Le soir » : une visite à 7 h, l'autre à 23 h, au début de la nuit protégée, avec le pillage le soir. Le robot
+habituel ne vient jamais le soir : pour lui, l'heure de la seconde visite a été changée dans une copie. L'erreur type est entre parenthèses, après l'écart moyen par saison.
+
+**Avant puis après**, en moyenne par saison :
+
+| Rythme              | Mondes | Puissance            | Écart            | Attaques subies | Écart        | Butin perdu, écart (milliers) | Rang, écart  |
+| ------------------- | ------ | -------------------- | ---------------- | --------------- | ------------ | ----------------------------- | ------------ |
+| 2/2                 | 160    | 42 922 puis 43 351   | +1,00 % (1,89 %) | 8,69 puis 8,56  | −0,14 (0,18) | −26 (27)                      | −1,17 (4,39) |
+| 2/2, les quarante   | 40     | 51 673 puis 52 081   | +0,79 % (3,52 %) | 6,72 puis 6,70  | −0,03 (0,49) | +12 (76)                      | −1,05 (9,15) |
+| 2 × 10 min, 1       | 40     | 115 972 puis 116 486 | +0,44 % (0,46 %) | 0,35 puis 0,35  | 0            | 0 (0)                         | −0,50 (0,39) |
+| 2 × 10 min, 2       | 40     | 121 068 puis 121 399 | +0,27 % (0,47 %) | 0,88 puis 0,85  | −0,03 (0,03) | −7 (7)                        | −0,73 (0,72) |
+| Le soir, 5 min, 1   | 160    | 35 521 puis 36 132   | +1,72 % (1,48 %) | 9,08 puis 8,91  | −0,17 (0,12) | −18 (15)                      | −2,25 (2,16) |
+| Le soir, 10 min, 1  | 160    | 79 527 puis 80 131   | +0,76 % (0,59 %) | 1,27 puis 1,25  | −0,03 (0,06) | −12 (13)                      | −0,73 (0,92) |
+| 3/1                 | 40     | 142 879 puis 142 608 | −0,19 % (0,23 %) | 0,40 puis 0,40  | 0            | 0 (0)                         | +0,13 (0,15) |
+| 10/2                | 40     | 221 804 puis 222 467 | +0,30 % (0,26 %) | 1,00 puis 0,97  | −0,03 (0,03) | −2 (1)                        | 0            |
+| 10/6, grand pilleur | 40     | 251 792 puis 251 762 | −0,01 % (0,05 %) | 0,95 puis 0,95  | 0            | −5 (3)                        | 0            |
+
+La médiane des écarts est zéro partout, pour les quatre mesures. Le récolteur et le paisible, qui ne pillent jamais, sont identiques avant et après : ils n'ont pas
+de rancune, ils servent seulement de témoins. En 2/2, l'écart en pourcentage pris monde par monde vaut +6,7 % (3,4 %), parce que quelques mondes très bas doublent ou triplent ; le tableau
+donne l'écart entre les moyennes. La puissance médiane y passe de 33 420 à 31 309, avec 54 mondes en hausse, 48 égaux et 58 en baisse.
+
+**Les limites.** Pas de perte visible. Avec une marge de deux erreurs types environ, une perte de moins de 3 % n'est pas exclue en 2/2, de moins de 1,2 % le soir en 5 minutes, de
+moins de 1 % dans les autres rythmes qui pillent.
+
+**La rancune est lue.** Sur les rancunes dues à une annonce, comptées avant puis après : 2/2, 736 sur 2 338 puis 2 377 sur 2 377 ; 10/2, 23 sur 756 puis 753 sur 753 ; 10/6, 84 sur 1 563 puis
+toutes ; le soir, 10 minutes, 555 sur 1 434 puis 1 446 sur 1 446. Les annonces menées par un rival pillé : 1 496 puis 1 898, 428 puis 598, 970 puis 1 264, 746 puis 979.
+
+**Sans effet boule de neige.** Une saison qui change au jour 5 change tout le reste. À chaque annonce hors de la nuit protégée, dans une partie de l'ancien moteur, on a donc calculé, sur le même état, la force attendue de
+l'attaquant et la chance qu'il passe la défense, avec l'ancienne puis la nouvelle règle. À part, les annonces où aucun pillard n'est parmi les voisins :
+
+| Rythme             | Annonces | Force attendue            | Chance de passer     | Sans pillard : force | Sans pillard : chance |
+| ------------------ | -------- | ------------------------- | -------------------- | -------------------- | --------------------- |
+| 2/2                | 6 871    | 1 945 puis 1 932 (−0,7 %) | 20,11 % puis 20,06 % | +0,9 %               | 7,64 % puis 7,93 %    |
+| 2 × 10 min, 1      | 1 740    | 1 952 puis 1 937 (−0,8 %) | 1,43 % puis 1,43 %   | +0,6 %               | 0,88 % puis 0,88 %    |
+| 2 × 10 min, 2      | 1 744    | 1 950 puis 1 925 (−1,3 %) | 2,27 % puis 2,17 %   | +1,4 %               | 0,64 % puis 0,64 %    |
+| Le soir, 5 min, 1  | 11 711   | 2 025 puis 2 015 (−0,5 %) | 12,61 % puis 12,57 % | +0,4 %               | 3,15 % puis 3,19 %    |
+| Le soir, 10 min, 1 | 11 887   | 2 064 puis 2 051 (−0,6 %) | 1,72 % puis 1,71 %   | +0,3 %               | 0,77 % puis 0,77 %    |
+| 3/1                | 1 739    | 1 965 puis 1 945 (−1,0 %) | 2,05 % puis 2,06 %   | +0,8 %               | 1,05 % puis 1,05 %    |
+| 10/2               | 1 743    | 1 977 puis 1 933 (−2,2 %) | 2,33 % puis 2,33 %   | +2,3 %               | 1,20 % puis 1,20 %    |
+| 10/6               | 1 754    | 1 966 puis 1 866 (−5,1 %) | 1,86 % puis 1,85 %   | +2,0 %               | 0,69 % puis 0,74 %    |
+
+Une rancune donne du poids au défensif et à l'opportuniste, donc en retire au pillard, qui frappe le plus fort. Sans pillard voisin, c'est l'inverse : l'attaque attendue monte un peu.
+
+**Les duels du grand pilleur**, quarante mondes. Toutes paires, contre 10/2 : 94,0 % puis 93,9 % (il en faut 80) ; même monde : 40 puis 39 sur 40. Contre 3/1, 2/2, le récolteur et le paisible : toujours,
+avant comme après. Aucune borne n'a bougé.
+
+**Pourquoi 2/2 finit si bas.** Ce n'est pas la rancune, et c'était déjà vrai avant. Puissance médiane à l'ancien moteur, quarante mondes :
+
+| Visites        | Aucun pillage | Un pillage | Deux pillages |
+| -------------- | ------------- | ---------- | ------------- |
+| 2 × 5 minutes  | 79 558        | 81 190     | **34 237**    |
+| 2 × 10 minutes | 100 211       | 118 474    | 125 954       |
+
+Ni les visites courtes seules, ni les pillages seuls : les deux ensemble. Sur seize mondes, nouveau moteur, une cause retirée à la fois :
+
+| 2/2 en visites de 5 minutes                          | Puissance moyenne | Écart (erreur type) | Attaques subies |
+| ---------------------------------------------------- | ----------------- | ------------------- | --------------- |
+| Tel quel                                             | 53 940            |                     | 7,06            |
+| Aucune rancune                                       | 54 038            | +98 (2 708)         | 6,44            |
+| Pertes en pillage réduites (987 puis 411)            | 93 315            | +39 374 (7 506)     | 0,50            |
+| Aucune attaque de rival ne passe                     | 99 716            | +45 776 (5 834)     | 0               |
+| Un pillage à chaque visite, au lieu de deux le matin | 52 498            | −1 442 (9 493)      | 7,13            |
+
+Il perd 987 cellules filles par saison en pillant, et part avant de les avoir remplacées : 5 naissances lancées par saison après un pillage du matin, contre 22 en visites de 10 minutes. Les rivaux passent
+alors sa défense, surtout entre 12 h et 16 h, et emportent des ressources. Il finit avec 417 cellules filles au lieu de 1 016, et autant de niveaux d'organites. **Supposé :** qu'une petite armée se
+refait mal ensuite, ce qui creuse l'écart de jour en jour ; et qu'un vrai joueur s'en sort mieux, car ce robot n'utilise pas la file des naissances. C'est un autre sujet, noté ici sans rien changer.
+
+**Pas mesuré :** de vrais joueurs ; des pillages entre humains ; ce qui a changé depuis `2d7f01c1` (les dix quêtes). `pnpm test:mondes` est passé avec elles (34 sur 34, le 28/12 sur `cb66c63e`).
+
+**Pour rejouer :** `C:/Users/thier/Desktop/origins-27/reports/rancune/saisons/LISEZ-MOI.txt`, hors du dépôt.
+
 ## 2026-12-28 — La première heure compte le temps joué (ADR 0248)
 
 **Intention :** qui joue trois minutes puis revient deux heures plus tard retrouve le reste de sa première heure.
@@ -6336,10 +6420,8 @@ garde de quoi faire la sortie la plus chère (3) tant qu'il reste de l'heure. Au
 
 **Correction pour tous**, aucun chiffre changé : au retour d'une récolte, la récolte automatique compte l'énergie revenue pendant le trajet, comme le faisait déjà
 l'écran. Rien de plus pour un absent dans la goutte, presque rien vers le gisement le plus proche, moins d'une récolte en moyenne vers un
-gisement lointain (ADR 0248). La rancune d'un rival pillé n'est pas touchée.
-
-**À corriger à part** : cette rancune, annoncée à environ 26 heures (07/12/2026), s'efface en fait à minuit, à chaque visite et à chaque ordre.
-Chez le robot à dix visites et deux pillages par jour, elle n'a compté que dans 3 annonces d'attaque sur 156 où elle aurait dû.
+gisement lointain (ADR 0248). La rancune d'un rival pillé n'est pas touchée : elle dure ses 24 heures
+après la réouverture de la place, pauses comprises (ADR 0249).
 
 **Le robot au rythme humain** (`packages/bots/src/human.ts`) pose une présence au début et à la fin de chaque connexion, comme un vrai appareil.
 
@@ -6359,7 +6441,7 @@ en vrais pourcentages. Les trois mesures du retour, de la première heure et du 
 | — la plus longue attente                                           | 12 min 04 | 7 min 55   |
 
 « Retour » y donne les mêmes chiffres que « avant ». Première heure d'une traite : rien ne change (26 min 17 d'attente, la plus longue 2 min 30).
-Défi du premier jour : 20 débutants sur 24 avant et après, les mêmes.
+Défi du premier jour : 20 débutants sur 24 avant et après, les mêmes (240 débutants plus bas).
 
 | Saison, huit mondes              | tout au rang 20, jour médian | puissance finale (k) |
 | -------------------------------- | ---------------------------- | -------------------- |
@@ -6376,26 +6458,31 @@ ne se retrouve pas sur 48 autres mondes, +2,0 % ± 3,3 entre « retour » et « 
 
 **Premier jour étalé**, huit mondes, saison entière. « Signe » est une variante écartée : la jauge ne se remplit qu'au signe suivant.
 
-| (retour / après / signe)       | dix visites brèves  | trente visites brèves | trente, six pillages  |
-| ------------------------------ | ------------------- | --------------------- | --------------------- |
-| énergie du premier jour        | 60,5 / 178 / 148,5  | 64 / 285 / 203,5      | 64 / 285 / 203,5      |
-| — dont récolte automatique     | 22,5 / 115 / 85     | 10,5 / 174 / 92,5     | 10,5 / 174 / 92,5     |
-| récoltes du premier jour       | 38,5 / 104,5 / 85,5 | 32 / 175,5 / 129,5    | 32 / 175,5 / 129,5    |
-| niveaux au jour 1              | 53 / 53 / 53        | 58,5 / 59 / 60        | 58,5 / 59 / 60        |
-| niveaux au jour 2              | 76 / 76 / 76        | 81,5 / 81,5 / 82      | 81,5 / 81,5 / 82      |
-| niveaux au jour 7              | 149 / 148 / 148     | 133 / 134 / 133       | 139,5 / 140,5 / 139,5 |
-| puissance finale (k)           | 169 / 169 / 169     | 154 / 154 / 158       | 209 / 211 / 213       |
-| — écart avec « retour », après | 0,8 % ± 1,0         | 0,4 % ± 1,2           | −0,3 % ± 0,4          |
-| — écart avec « retour », signe | 0,8 % ± 1,0         | 1,6 % ± 1,5           | 0,8 % ± 1,1           |
-| tout au rang 20, jour médian   | 25 / 24 / 24        | jamais                | 25 / 25 / 25          |
+| (retour / après / signe)       | dix visites brèves  | dix, six pillages   | trente visites brèves | trente, six pillages  |
+| ------------------------------ | ------------------- | ------------------- | --------------------- | --------------------- |
+| énergie du premier jour        | 60,5 / 178 / 148,5  | 60,5 / 177,5 / 148  | 64 / 285 / 203,5      | 64 / 285 / 203,5      |
+| — dont récolte automatique     | 22,5 / 115 / 85     | 22,5 / 114 / 84,5   | 10,5 / 174 / 92,5     | 10,5 / 174 / 92,5     |
+| récoltes du premier jour       | 38,5 / 104,5 / 85,5 | 38,5 / 104,5 / 84,5 | 32 / 175,5 / 129,5    | 32 / 175,5 / 129,5    |
+| niveaux au jour 1              | 53 / 53 / 53        | 53 / 53 / 53        | 58,5 / 59 / 60        | 58,5 / 59 / 60        |
+| niveaux au jour 2              | 76 / 76 / 76        | 76 / 76 / 76        | 81,5 / 81,5 / 82      | 81,5 / 81,5 / 82      |
+| niveaux au jour 7              | 149 / 148 / 148     | 150 / 150 / 150     | 133 / 134 / 133       | 139,5 / 140,5 / 139,5 |
+| puissance finale (k)           | 169 / 169 / 169     | 248 / 247 / 247     | 154 / 154 / 158       | 209 / 211 / 213       |
+| — écart avec « retour », après | 0,8 % ± 1,0         | −1,1 % ± 0,7        | 0,4 % ± 1,2           | −0,3 % ± 0,4          |
+| — écart avec « retour », signe | 0,8 % ± 1,0         | −1,4 % ± 0,8        | 1,6 % ± 1,5           | 0,8 % ± 1,1           |
+| tout au rang 20, jour médian   | 25 / 24 / 24        | 22 / 22 / 21,5      | jamais                | 25 / 25 / 25          |
 
-Étaler rapporte beaucoup d'énergie le premier jour, et rien de visible ensuite. Avec 8 mondes, un écart de 2 % ne se verrait pas. Le
-pilleur étalé reste plus puissant que le récolteur étalé dans les huit mondes et les trois versions, de 3 % au plus serré ; le pilleur ordinaire
+Étaler rapporte beaucoup d'énergie le premier jour, et aucun gain visible ensuite. Avec 8 mondes, un écart de 2 % ne se verrait pas. Le
+pilleur étalé reste plus puissant que le récolteur étalé dans les huit mondes et les trois versions, de 3 % au plus serré à trente visites et de 28 % à dix ; le pilleur ordinaire
 aussi, dans « retour » et « après » (il n'a pas été joué avec « signe »).
 
 À dix visites brèves, le récolteur finit avant le jour 25 dans 5 mondes au lieu de 3, avec « signe » aussi ; aucun
 contrôle du dépôt ne surveille ce rythme. Dans le monde 5/55/31, il finit même au jour 23, avant le grand pilleur ordinaire (jour 24), avec ou sans
-la branche ; il reste bien moins puissant (166 k contre 266 k). Sur ces trois rythmes étalés, les seuls essayés, « signe » n'apporte rien de visible.
+la branche ; il reste bien moins puissant (166 k contre 266 k). Sur ces quatre rythmes étalés, les seuls essayés, « signe » n'apporte rien de visible.
+
+**À dix visites brèves, le pilleur perd un peu** : 7 mondes sur 8 baissent, dont un de 5,9 %. Rejoué sur 48 autres mondes, de « retour » à « après » :
+−1,0 % ± 0,3 de puissance finale (32 baisses, de 10,5 % au pire), contre +0,8 % ± 0,5 pour le récolteur au même rythme. La cause n'est pas cherchée.
+Il reste plus puissant que ce récolteur dans les 48 mondes, de 26 % au plus serré ; son avance moyenne passe de 51 à 48 %. Il a tout au rang 20
+entre les jours 20 et 23, avec ou sans la branche.
 
 | Nés en cours de saison, puissance (k) au soir de la naissance / 1 jour après / 3 jours après / à la fin | retour                   | après                    |
 | ------------------------------------------------------------------------------------------------------- | ------------------------ | ------------------------ |
@@ -6419,12 +6506,79 @@ Aucun ne rattrape celui du jour 1 (226 pour le présent, 254 pour le pilleur).
 Écart de puissance : pilleur −0,25 % ± 0,24, présent +0,70 % ± 0,28. L'avance du pilleur en troupes baisse de 1,9 point ± 0,7 en moyenne : petit, mais réel.
 Le monde 7/27/4 reste perdu ; « retour » seul y repoussait le présent du jour 24 au 25, « après » le remet au jour 24.
 
-**Contrôle en échec, à refaire** : une course des huit mondes a passé ses 24 essais, puis `equilibre.test.ts` s'est arrêté sur « le monde de graine 1
-n'a pas laissé ses mesures ». Ses médianes n'ont donc jamais été lues sur cette branche. La cause n'est pas trouvée.
+**Mesuré après la fusion avec les dix quêtes.** « Quêtes » est `a9326b09`, le jeu en ligne ; « fusion » est `46a0ce18`, ce chantier
+par-dessus, avant la rancune gardée (ADR 0249). Mêmes parties des deux côtés.
 
-**À remesurer après la fusion avec les dix quêtes**, car elles changent les gains du premier jour : le retour deux heures plus tard, la première
-heure et le défi, sur le code final ; `pnpm test:mondes` ; `tournoi.test.ts` et `tournoi-mondes.test.ts`, les duels contre ceux qui n'attaquent
-jamais, pas encore lancés ici ; puis la saison, l'étalé ou les 96 duels si quelque chose a bougé.
+| Retour deux heures plus tard, puis une heure de jeu (huit parties) | quêtes    | fusion    |
+| ------------------------------------------------------------------ | --------- | --------- |
+| après 3 minutes de jeu : reste de l'heure                          | 0         | 55 min    |
+| — récoltes, chasses pendant l'heure rejouée                        | 7, 3      | 37, 18,5  |
+| — temps sous 3 points d'énergie                                    | 58 min 55 | 43 s      |
+| — la plus longue attente                                           | 7 min 16  | 2 min 31  |
+| après 20 minutes de jeu : reste de l'heure                         | 0         | 38 min    |
+| — récoltes, chasses pendant l'heure rejouée                        | 3, 4      | 26, 14    |
+| — temps sous 3 points d'énergie                                    | 59 min 08 | 18 min 41 |
+| — la plus longue attente                                           | 13 min 14 | 8 min 03  |
+
+Première heure d'une traite : rien ne change entre les deux (27 min 14 d'attente, la plus longue 2 min 25 ; en suivant le guide, 25 min 43 et
+2 min 31).
+
+**Défi du premier jour : l'heure de jeu réel n'y change rien, mais « 20 sur 24 » était un bon tirage.** Depuis les dix quêtes, le défi a son
+propre tirage, et les 24 mêmes débutants ne sont plus que 14 à le réussir, avec ou sans ce chantier. Sur 240 débutants, graines fixées
+d'avance : 74 % ± 3 avant les quêtes, 70 % ± 3 avec elles, 70 % ± 3 avec ce chantier, dont le résultat est le même pour les 240. L'écart dû
+aux quêtes, −3,8 points ± 3,9, ne se distingue pas du hasard ; sans les 24 premiers, déjà vus, c'est 73 % et 72 %. Le propriétaire avait accepté « environ 8 débutants sur 10 » : c'est plutôt 7.
+
+| Nés en cours de saison, huit mondes, puissance (k) au soir / 1 jour après / 3 jours après / à la fin | quêtes                   | fusion                   | écart à la fin |
+| ---------------------------------------------------------------------------------------------------- | ------------------------ | ------------------------ | -------------- |
+| présent, né au jour 9                                                                                | 5,2 / 9,3 / 18,9 / 169,8 | 5,3 / 9,4 / 19,4 / 171,4 | +1,5 % ± 1,1   |
+| présent, né au jour 18                                                                               | 2,0 / 5,6 / 17,0 / 57,6  | 4,0 / 7,1 / 18,1 / 61,4  | +4,1 % ± 2,5   |
+| pilleur, né au jour 9                                                                                | 4,4 / 9,8 / 20,9 / 215,4 | 4,3 / 9,5 / 20,9 / 222,3 | +2,0 % ± 1,7   |
+| pilleur, né au jour 18                                                                               | 2,1 / 4,6 / 15,3 / 72,3  | 3,4 / 5,8 / 14,9 / 81,5  | +6,0 % ± 4,0   |
+| présent, première visite de 60 minutes, né au jour 9                                                 | 5,4 / 9,7 / 18,6 / 170,1 | 5,4 / 9,5 / 17,7 / 169,3 | +1,7 % ± 1,5   |
+| présent, première visite de 60 minutes, né au jour 18                                                | 4,8 / 7,5 / 18,5 / 60,0  | 4,1 / 6,6 / 17,8 / 56,7  | −3,0 % ± 2,2   |
+
+Qui naît au jour 18 en courtes visites finit son premier soir plus fort (+54 % ± 21 pour le présent, +40 % ± 20 pour le pilleur). Le présent né au
+jour 9, première visite de 60 minutes, est un peu moins fort trois jours après (−2,8 % ± 1,1). À la fin de la saison, aucun écart n'atteint
+deux erreurs types ; avec huit mondes, un écart peut passer inaperçu jusqu'à environ 2 à 3,5 % pour qui naît au jour 9, et 4,5 à 8 % au jour 18.
+
+**Les huit mondes** : `pnpm test:mondes` passe, 34 essais sur 34, médianes comprises. Le message « n'a pas laissé ses mesures », vu une fois
+avant la fusion dans une course à un seul fil, n'est pas revenu ; sa cause n'est pas trouvée. `tournoi-mondes.test.ts` passe aussi : le pilleur
+bat le présent et le récolteur dans 8 paires de mondes sur 10 au moins.
+
+**Deux contrôles échouent dans `pnpm check`**, chacun sur les quelques parties qu'il regarde : `deplacements.test.ts` (graines 1 à 3, 3,97 h de
+sucre pour traverser la zone 1, il en faut plus de 4) et `tournoi.test.ts` (monde 7/27/4, une lignée du présent gagne ses 8 rencontres sur 8).
+Vraie baisse ou tirage ? Graines et mondes ont été écrits avant de lancer, et n'ont pas changé ensuite.
+
+| Traversée, 24 groupes de trois graines (1 à 72), heures de production | médiane, quêtes → fusion | minimum     | groupes à 4 h ou moins | écart apparié |
+| --------------------------------------------------------------------- | ------------------------ | ----------- | ---------------------- | ------------- |
+| zone 0, sucre                                                         | 6,00 → 6,23              | 5,40 → 5,31 | 0 → 0                  | +0,17 ± 0,07  |
+| zone 1, sucre                                                         | 6,08 → 6,12              | 4,34 → 3,97 | 0 → 1                  | −0,16 ± 0,10  |
+| zone 2, sucre                                                         | 5,61 → 5,91              | 3,94 → 3,67 | 1 → 1                  | +0,07 ± 0,16  |
+| zone 3, sucre                                                         | 6,11 → 5,88              | 5,13 → 4,88 | 0 → 0                  | −0,17 ± 0,13  |
+| zone 0, briques                                                       | 6,95 → 6,95              | 6,77 → 6,77 | 0 → 0                  | −0,02 ± 0,03  |
+| zone 1, briques                                                       | 4,94 → 4,94              | 4,70 → 4,70 | 0 → 0                  | +0,03 ± 0,02  |
+| zone 2, briques                                                       | 4,79 → 4,79              | 4,79 → 4,79 | 0 → 0                  | −0,04 ± 0,03  |
+| zone 3, briques                                                       | 4,40 → 4,40              | 4,40 → 4,37 | 0 → 0                  | +0,02 ± 0,01  |
+
+Aucun groupe n'atteint 8 h. La baisse en zone 1 n'est pas démontrée : 1,6 erreur type, et −0,12 h ± 0,11 sur les 18 groupes jamais vus avant.
+Elle reste possible, jusqu'à 0,36 h environ, ce qui laisserait la traversée près des six heures voulues. Avec les quêtes seules, les graines
+55 à 57 auraient déjà fait échouer l'essai, en zone 2. **Le prix d'une case ne bouge pas.**
+
+| Meilleure lignée sur 8 rencontres, 24 mondes | médiane, quêtes → fusion | mondes à 8 sur 8 | écart apparié |
+| -------------------------------------------- | ------------------------ | ---------------- | ------------- |
+| présent                                      | 6,5 → 6,75               | 1 → 2            | +0,13 ± 0,17  |
+| grand pilleur                                | 6,5 → 6,5                | 2 → 1            | +0,06 ± 0,18  |
+| récolteur                                    | 5,5 → 5,5                | 1 → 0            | +0,10 ± 0,16  |
+| paisible                                     | 6 → 6                    | 0 → 0            | +0,02 ± 0,10  |
+
+Aucune dérive ne se voit. Dans un seul monde, l'essai échouerait dans 2 mondes sur 24 avec les quêtes seules et dans 3 avec ce chantier. Les
+deux essais ne sont pas changés ici : la question est posée au propriétaire.
+
+**Sans la rancune gardée (ADR 0249)** : toutes les mesures de cette entrée datent d'avant sa fusion. Seule, elle ne changeait de
+façon visible ni le nombre d'attaques subies (−0,14 par saison, erreur type 0,18, à deux visites et deux pillages par jour) ni la puissance (entrée précédente) ; les
+deux ensemble n'ont pas été mesurées.
+
+**Pas rejoué après la fusion avec les dix quêtes** : la saison en 40 mondes, le premier jour étalé et les 96 duels. Les tableaux du dessus datent d'avant.
 
 ## 2026-12-28 — Une ligue donne deux heures de production (ADR 0250)
 

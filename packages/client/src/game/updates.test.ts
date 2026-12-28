@@ -1,5 +1,5 @@
 import { createPlayer } from "@o27/core";
-import { BALANCE, HEROES, MAX_RELEASED_TIER, PORTRAIT } from "@o27/data";
+import { BALANCE, HEROES, MAX_RELEASED_TIER, PORTRAIT, TUTORIAL_VALUES } from "@o27/data";
 import { UPDATES } from "@o27/data/updates";
 import type { UpdateId } from "@o27/data/updates";
 import { afterEach, describe, expect, it } from "vitest";
@@ -82,6 +82,7 @@ describe("la page « Nouveautés »", () => {
 
   it("les nombres d'une note sont ceux des réglages, dans les deux langues (B-24)", () => {
     const { timesHuman, timesLeviathan } = HEROES.experience;
+    const revenge = String(TUTORIAL_VALUES.revengeHours);
     const share = `1/${String(HEROES.devourLevelDivisor)}`;
     for (const [id, french, english] of [
       [
@@ -89,6 +90,7 @@ describe("la page « Nouveautés »", () => {
         `${String(BALANCE.sorties.places)} marches`,
         `${String(BALANCE.sorties.places)} marches`,
       ],
+      ["raidRevenge", `pendant ${revenge}\u00A0h après`, `for ${revenge}\u00A0h after`],
       ["heroHumans", `${String(timesHuman)} fois`, `${String(timesHuman)} times`],
       ["heroGiant", `${String(timesLeviathan)} fois`, `${String(timesLeviathan)} times`],
       [

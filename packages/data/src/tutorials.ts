@@ -276,6 +276,7 @@ export const TUTORIAL_VALUES: Readonly<Record<string, number>> = {
   nightHours: BALANCE.rivals.night.hours,
   leagueHours: BALANCE.leagueReward.productionHours,
   leagueTop: BALANCE.leagueReward.topChests.length,
+  revengeHours: BALANCE.rivals.raid.restHours + BALANCE.rivals.grudgeHours,
   lineageGenes: BALANCE.genes.lineageGenes,
   evolutionOpens: BALANCE.research.openLevel,
   adaptedGenes: BALANCE.crisis.adaptedGenes,
