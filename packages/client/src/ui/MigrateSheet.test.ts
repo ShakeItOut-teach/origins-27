@@ -114,11 +114,29 @@ describe("la fiche de la zone : « Redescendre » sous « Remonter » (ADR 0243)
     );
   });
 
+  it("le nom de la zone s'écrit dans la phrase (G-36)", () => {
+    const titles = (zone: number, lang: Lang): readonly (string | undefined)[] => {
+      const sheet = open(player(zone), { lang });
+      const title = (): string | undefined => /<h2[^>]*>([^<]*)</.exec(sheet.html())?.[1];
+      const rise = title();
+      sheet.ask();
+      return [rise, title()];
+    };
+    expect(titles(2, "fr")).toEqual([
+      "Remonter vers la zone éclairée",
+      "Redescendre vers la zone de minuit",
+    ]);
+    expect(titles(1, "fr")[1]).toBe("Redescendre vers les abysses");
+    expect(titles(2, "en")).toEqual(["Rise to the sunlight zone", "Go down to the midnight zone"]);
+    expect(open(player(2)).html()).toContain("Zone épipélagique · ");
+    expect(open(player(2), { lang: "en" }).html()).toContain("Epipelagic zone · ");
+  });
+
   it("un premier toucher demande confirmation, avec le prix pour remonter ; rien n'est envoyé (F-13)", () => {
     const sheet = open(player(2));
     sheet.ask();
     const html = sheet.html();
-    expect(html).toContain(said("label.descendToZone").replace("{zone}", said("zone.1.name")));
+    expect(html).toContain(said("label.descendToZone").replace("{zone}", said("zone.1.toward")));
     expect(html).toContain(said("label.descendSure"));
     expect(html).toContain('class="costs"');
     expect(has(html, "migrate-send")).toBe(false);

@@ -6,7 +6,7 @@ import {
   migrateOffer,
 } from "@o27/core";
 import type { OceanCell, PlayerState } from "@o27/core";
-import { zoneNameKey, zoneScienceKey } from "@o27/data";
+import { zoneNameKey, zoneScienceKey, zoneTowardKey } from "@o27/data";
 import { useState } from "react";
 import type { Order, TextKey } from "@o27/data";
 import {
@@ -42,8 +42,8 @@ export function MigrateSheet(props: Props) {
   const isAttacked = attackStands(state, props.refused);
   const isLeaving = isAsked && descentBlocked(state, isAttacked) === null;
   if (isAsked && !isLeaving) setAsked(false);
-  const zoneName = (key: TextKey, zone: number): string =>
-    fillText(translate(lang, key), { zone: translate(lang, zoneNameKey(zone)) });
+  const toward = (key: TextKey, zone: number): string =>
+    fillText(translate(lang, key), { zone: translate(lang, zoneTowardKey(zone)) });
   const go = (order: Order, arrival: OceanCell | null): void => {
     if (!props.onOrder(order)) return;
     onClose();
@@ -51,10 +51,10 @@ export function MigrateSheet(props: Props) {
   };
   const title =
     isLeaving && descent !== null
-      ? zoneName("label.descendToZone", descent.zone)
+      ? toward("label.descendToZone", descent.zone)
       : offer === null
         ? translate(lang, zoneNameKey(state.zone))
-        : zoneName("label.migrateToZone", offer.zone);
+        : toward("label.migrateToZone", offer.zone);
   return (
     <SheetFrame
       title={title}
