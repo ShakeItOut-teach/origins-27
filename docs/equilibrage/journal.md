@@ -6365,7 +6365,7 @@ moins de 1 % dans les autres rythmes qui pillent.
 **La rancune est lue.** Sur les rancunes dues à une annonce, comptées avant puis après : 2/2, 736 sur 2 338 puis 2 377 sur 2 377 ; 10/2, 23 sur 756 puis 753 sur 753 ; 10/6, 84 sur 1 563 puis
 toutes ; le soir, 10 minutes, 555 sur 1 434 puis 1 446 sur 1 446. Les annonces menées par un rival pillé : 1 496 puis 1 898, 428 puis 598, 970 puis 1 264, 746 puis 979.
 
-**Sans effet boule de neige.** Une saison qui change au jour 5 change tout le reste. À chaque annonce d'une partie de l'ancien moteur, on a donc calculé, sur le même état, la force attendue de
+**Sans effet boule de neige.** Une saison qui change au jour 5 change tout le reste. À chaque annonce hors de la nuit protégée, dans une partie de l'ancien moteur, on a donc calculé, sur le même état, la force attendue de
 l'attaquant et la chance qu'il passe la défense, avec l'ancienne puis la nouvelle règle. À part, les annonces où aucun pillard n'est parmi les voisins :
 
 | Rythme             | Annonces | Force attendue            | Chance de passer     | Sans pillard : force | Sans pillard : chance |
@@ -6405,6 +6405,6 @@ Il perd 987 cellules filles par saison en pillant, et part avant de les avoir re
 alors sa défense, surtout entre 12 h et 16 h, et emportent des ressources. Il finit avec 417 cellules filles au lieu de 1 016, et autant de niveaux d'organites. **Supposé :** qu'une petite armée se
 refait mal ensuite, ce qui creuse l'écart de jour en jour ; et qu'un vrai joueur s'en sort mieux, car ce robot n'utilise pas la file des naissances. C'est un autre sujet, noté ici sans rien changer.
 
-**Pas mesuré :** de vrais joueurs ; des pillages entre humains ; ce qui a changé depuis `2d7f01c1` (les dix quêtes). `pnpm test:mondes` n'a pas encore été relancé.
+**Pas mesuré :** de vrais joueurs ; des pillages entre humains ; ce qui a changé depuis `2d7f01c1` (les dix quêtes). `pnpm test:mondes` est passé avec elles (34 sur 34, le 28/12 sur `cb66c63e`).
 
 **Pour rejouer :** `C:/Users/thier/Desktop/origins-27/reports/rancune/saisons/LISEZ-MOI.txt`, hors du dépôt.
