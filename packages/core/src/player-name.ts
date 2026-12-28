@@ -136,7 +136,10 @@ function likeRobot(name: string): boolean {
   return words.some(
     (word, from) =>
       [word, signBySign(word)].some(
-        (one) => near.test(robotForm(one)) || near.test(looseForm(one)),
+        (one) =>
+          near.test(robotForm(one)) ||
+          near.test(looseForm(one)) ||
+          near.test(looseForm(nameForm(one).replace(/r+n/u, "m"))),
       ) || words.some((_, to) => split.test(robotForm(words.slice(from, to + 1).join("")))),
   );
 }

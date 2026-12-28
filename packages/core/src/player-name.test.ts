@@ -197,6 +197,7 @@ describe("le nom choisi : les noms du jeu", () => {
     ...["Le Spécimen", "MonSpecimen", "Mon Spécinen 214"],
     ...["Spécemen 214", "Spécinen 214", "Spécimem 214", "Spécmen 214", "Specimn 214"],
     ...["Spezimen 214", "Speciman 214", "Sepcimen 214", "Specinnen 214"],
+    ...["Spécirnn 214", "Spécirnrn 214", "Spécirnnn 214", "Spéciernn 214"],
   ])("« %s » ressemble à un organisme simulé : refusé", (name) => {
     expect(nameProblem(name)).toBe("latin");
   });
