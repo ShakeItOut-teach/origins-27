@@ -43,6 +43,11 @@ describe("la session perdue, pendant qu'un déménagement attend", () => {
     expect(sheet.html()).toContain("session-lost-yes");
   });
 
+  it("la phrase nomme une partie de l'ancienne adresse, dans les deux langues", () => {
+    expect(openSheet(true, "fr").html()).toContain("partie de l’ancienne adresse");
+    expect(openSheet(true, "en").html()).toContain("game from the old address");
+  });
+
   it("sans déménagement qui attend, rien n'en parle", () => {
     expect(openSheet(false, "fr").html()).not.toContain("session-lost-moving");
   });

@@ -23,7 +23,7 @@ export const frAccount = {
   "session.lost.failed":
     "Envoi impossible. Donnez le courriel lié à votre partie, ou réessayez plus tard.",
   "session.lost.moving":
-    "Un déménagement attend ici. Il reprendra dès que vous aurez rouvert cette partie, ou commencé une nouvelle.",
+    "Une partie de l’ancienne adresse attend de déménager ici. Son déménagement reprendra dès que vous aurez rouvert la partie d’ici, ou commencé une nouvelle.",
   "session.lost.new": "Commencer une nouvelle partie",
   "session.lost.confirm":
     "Sans courriel lié, la partie d’avant sera perdue pour de bon. Avec un courriel, elle ne reviendra ici que par son lien.",

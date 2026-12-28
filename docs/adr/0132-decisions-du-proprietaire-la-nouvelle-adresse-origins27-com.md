@@ -116,7 +116,9 @@ session (rotation des jetons de Supabase).
      15 secondes. L'attente est comptée une fois (`crowdedSeen`), pas à chaque rechargement.
    - Le serveur refuse le compte ouvert à la nouvelle adresse (sa session est perdue) : ce n'est
      pas une panne, réessayer n'y changerait rien. Le jeu s'ouvre et dit lui-même la session
-     perdue, avec une phrase de plus : un déménagement attend ici. **L'arrivée reste gardée**, car
+     perdue, avec une phrase de plus : une partie de l'ancienne adresse attend de déménager ici.
+     Elle ne dit pas « une autre partie » : le compte refusé peut être celui qui déménage, et
+     l'appareil ne le sait pas. **L'arrivée reste gardée**, car
      la base n'a pas reçu le code : elle se représente dès que le joueur a rouvert sa partie ou
      commencé une nouvelle. Après une nouvelle partie, celle qui déménageait arrive si le code est
      encore bon ; sinon, ou si la partie rouverte est liée à un courriel, le code est annulé et la
