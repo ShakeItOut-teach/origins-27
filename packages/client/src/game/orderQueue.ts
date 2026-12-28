@@ -75,6 +75,9 @@ interface Queued {
   readonly unanswered?: (() => void) | undefined;
 }
 
+const changesZone = (order: Order | undefined): boolean =>
+  order?.type === "migrate" || order?.type === "descend";
+
 export function createOrderQueue(deps: {
   readonly send: (orderId: string, order: Order) => Promise<OrderReply>;
   readonly newId: () => string;
@@ -99,7 +102,7 @@ export function createOrderQueue(deps: {
       (reply) => {
         inFlight = false;
         queue.shift();
-        if (reply.refused && queue[0]?.linked === true) queue.shift();
+        while (reply.refused && queue[0]?.linked === true) queue.shift();
         refusals.note(head.order, reply.refused);
         deps.adopt(reply.state);
         head.answer?.(!reply.refused);
@@ -134,7 +137,8 @@ export function createOrderQueue(deps: {
         return;
       }
       flushTaps();
-      queue.push({ id: deps.newId(), order, linked: onlyIfPreviousAccepted });
+      const isNextZone = changesZone(order) && changesZone(queue.at(-1)?.order);
+      queue.push({ id: deps.newId(), order, linked: onlyIfPreviousAccepted || isNextZone });
       pump();
     },
     ask: (order, unanswered) =>
