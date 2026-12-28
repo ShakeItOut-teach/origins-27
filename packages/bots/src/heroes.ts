@@ -57,8 +57,10 @@ export function followOrder(state: PlayerState): Order | null {
   if (!essencesOpen(state)) return null;
   const rank = (hero: HeroId) => HERO_RARITIES.indexOf(HEROES.heroes[hero].rarity);
   const placed = (hero: HeroId) => Number(HERO_SLOTS.some((slot) => heroes[slot] === hero));
+  const short = (hero: HeroId) => placed(hero) * Number(starUpRefusal(heroes, hero) === "noCells");
   const [hero] = HERO_IDS.filter((one) => followRefusal(heroes, one) === null).sort(
     (one, other) =>
+      short(other) - short(one) ||
       rank(other) - rank(one) ||
       placed(other) - placed(one) ||
       essencesWanted(heroes, one) - essencesWanted(heroes, other),

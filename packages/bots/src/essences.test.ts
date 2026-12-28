@@ -49,6 +49,17 @@ describe("le héros que le robot suit (ADR 0256)", () => {
     });
   });
 
+  it("d'abord un héros placé dont la prochaine étoile manque d'essences, même moins rare", () => {
+    const [first] = LEGENDS;
+    const guard = "heros-ammonite";
+    const owned = { [first]: OWN, [guard]: OWN };
+    const cells = { ...newHeroes().cells, [first]: 100 };
+    const both = { cells, offense: first, defense: guard, owned } as const;
+    expect(followOrder(robot(both))).toEqual({ type: "followHero", hero: guard });
+    const paid = { ...both, cells: { ...cells, [first]: 99 } };
+    expect(followOrder(robot(paid))).toEqual({ type: "followHero", hero: first });
+  });
+
   it("le Légendaire qui mène ses attaques d'abord, pour ses étoiles ; l'autre une fois toutes payées", () => {
     const [first, second] = LEGENDS;
     const cells = { ...newHeroes().cells, [second]: 60 };
