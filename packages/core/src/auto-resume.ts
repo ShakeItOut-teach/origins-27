@@ -1,9 +1,9 @@
 import { BALANCE } from "@o27/data";
-import { energyAt, enoughEnergyAt, inFirstHour, keptEnergy } from "./energy";
+import { energyAt, enoughEnergyAt, inFirstHour } from "./energy";
 import { autoHarvest } from "./expeditions";
 import { sortiesOf } from "./sorties";
 import type { PlayerState, Step } from "./types";
-import { placeOffer, visiblePlaces } from "./world";
+import { visiblePlaces } from "./world";
 
 const AWAY_MS = BALANCE.expedition.autoAwayHours * 3_600_000;
 const NEVER = Number.POSITIVE_INFINITY;
@@ -23,11 +23,10 @@ export function harvestAgain(state: PlayerState, place: string): Step {
 }
 
 function leavableAt(state: PlayerState, place: string): readonly number[] {
-  const ready = (cost: number): number =>
-    enoughEnergyAt(state, cost + keptEnergy(state, state.now));
-  if (inOcean(place)) return [ready(BALANCE.ocean.deposit.energy)];
+  const full = enoughEnergyAt(state, BALANCE.energy.max);
+  if (inOcean(place)) return [full];
   return visiblePlaces(state.worldSeed, state.slot).map((entry) =>
-    Math.max(state.placeReadyAt[entry.id] ?? 0, ready(placeOffer(entry).energy)),
+    Math.max(state.placeReadyAt[entry.id] ?? 0, full),
   );
 }
 

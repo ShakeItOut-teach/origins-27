@@ -79,6 +79,8 @@ function waiting(state = gatherer()): PlayerState {
   return current;
 }
 
+const fullAt = (state: PlayerState): number => state.energyAt + (MAX - state.energy) * REGEN;
+
 const nearestDeposit = (state: PlayerState): string => {
   const home = playerCell(state);
   const [deposit] = playerDeposits(state, state.now)
@@ -102,11 +104,11 @@ describe("la récolte automatique garde de l'énergie et repart seule (ADR 0236)
     }
   });
 
-  it("arrêtée faute d'énergie, elle repart à l'instant où un point revient", () => {
+  it("arrêtée faute d'énergie, elle repart à l'instant où l'énergie est pleine", () => {
     const state = waiting();
     expect(state.energy).toBe(KEPT);
     expect(state.sorties).toEqual([]);
-    const back = state.energyAt + REGEN;
+    const back = fullAt(state);
     expect(departures(state, back - 1)).toEqual([]);
     expect(departures(state, back)).toEqual([back]);
     const after = advance(state, back).state;
@@ -114,27 +116,45 @@ describe("la récolte automatique garde de l'énergie et repart seule (ADR 0236)
     expect(sortiesOf(after, "expedition")).toMatchObject([{ auto: true }]);
   });
 
-  it("dans l'océan aussi, dès que l'énergie d'un gisement est revenue", () => {
+  it("dans l'océan aussi, quand l'énergie est pleine", () => {
     const start = gatherer({ tier: 6 });
     let state = ok(start, { type: "gather", deposit: nearestDeposit(start) });
     while (state.autoNext === null) state = advance(state, state.now + 1000).state;
-    const missing = KEPT + BALANCE.ocean.deposit.energy - state.energy;
-    const back = state.energyAt + missing * REGEN;
+    const back = fullAt(state);
     expect(departures(state, back - 1)).toEqual([]);
     expect(departures(state, back)).toEqual([back]);
   });
 
-  it("arrêtée par une réserve pleine, elle repart dès que le joueur dépense", () => {
+  it("arrêtée par une réserve pleine, l'énergie pleine, elle repart dès que le joueur dépense", () => {
     const heap = 1_000_000 * MICRO;
     const full = gatherer({ resources: { sugar: heap, bricks: heap, proteins: heap } });
-    const state = waiting(full);
-    expect(state.energy).toBeGreaterThan(KEPT);
-    expect(departures(state, state.now + 6 * HOUR)).toEqual([]);
+    const state = advance(waiting(full), NOW + 6 * HOUR).state;
+    expect(state).toMatchObject({ energy: MAX, sorties: [] });
     const poor = { ...state, resources: { ...state.resources, sugar: 60 * MICRO } };
     const spent = applyOrder(poor, { type: "trainTroop", troop: "hunter", count: 1 }, poor.now);
     if (!spent.ok) throw new Error(spent.error);
     expect(sortiesOf(spent.state, "expedition")).toMatchObject([{ auto: true }]);
     expect(spent.events.filter((event) => event.type === "expeditionSent")).toHaveLength(1);
+  });
+
+  it("le joueur récolte dès qu'il a l'énergie, et la suite s'enchaîne jusqu'à la réserve gardée", () => {
+    const state = waiting();
+    const later = advance(state, state.energyAt + 2 * REGEN).state;
+    expect(later.energy).toBe(KEPT + 2);
+    expect(later.sorties).toEqual([]);
+    const gone = sent(later);
+    const [trip] = sortiesOf(gone, "expedition");
+    const next = advance(gone, trip?.returnsAt ?? 0).state;
+    expect(next.autoNext).toBeNull();
+    expect(sortiesOf(next, "expedition")).toMatchObject([{ auto: true }]);
+  });
+
+  it("allumée pendant une récolte, elle s'enchaîne au retour sans attendre l'énergie pleine", () => {
+    const off = sent(gatherer({ autoHarvest: false, energy: KEPT + 2 }));
+    const on = ok(off, { type: "setAutoHarvest", on: true });
+    const [trip] = sortiesOf(on, "expedition");
+    const back = trip?.returnsAt ?? 0;
+    expect(departures(on, back)).toEqual([back]);
   });
 
   it("éteinte, rappelée ou prise à la main, elle n'attend plus rien", () => {
@@ -149,7 +169,7 @@ describe("la récolte automatique garde de l'énergie et repart seule (ADR 0236)
 
   it("pendant un déplacement, elle attend l'arrivée", () => {
     const state = waiting();
-    const arrivesAt = state.energyAt + 3 * REGEN + 1234;
+    const arrivesAt = fullAt(state) + 1234;
     const { x, y } = playerCell(state);
     const moving = { ...state, move: { x, y: y + 1, startsAt: state.now, arrivesAt } };
     expect(departures(moving, arrivesAt - 1)).toEqual([]);
@@ -165,6 +185,33 @@ describe("la récolte automatique garde de l'énergie et repart seule (ADR 0236)
     expect(ok(playing, { type: "trainTroop", troop: "hunter", count: 1 }).sorties).toEqual([]);
     expect(departures(playing, energyAt)).toEqual([energyAt]);
   });
+
+  it.each(["jeu ouvert", "jeu fermé"])(
+    "première heure, %s : elle ne prend rien au joueur, et ne repart qu'énergie pleine",
+    (play) => {
+      const born = createPlayer(7, NOW, NOW, WORLD);
+      const { tier, autoHarvest, counters, organelles, resources, troops } = gatherer();
+      let state: PlayerState = {
+        ...born,
+        ...{ tier, autoHarvest, counters, organelles, resources, troops, nextRaidAt: null },
+      };
+      state = sent(state);
+      const seen: PlayerState[] = [];
+      for (let minute = 1; minute <= 6 * 60; minute += 1) {
+        const now = NOW + minute * MINUTE;
+        if (play === "jeu ouvert" && minute <= 50) state = stampPresence(state, now);
+        const before = state;
+        state = advance(state, now).state;
+        seen.push(state);
+        const left = state.sorties.length > before.sorties.length;
+        if (left && before.sorties.length === 0)
+          expect(before.energy, String(minute)).toBeGreaterThanOrEqual(MAX - 1);
+        if (state.energyAt <= state.now) expect(state.energy).toBeGreaterThanOrEqual(KEPT);
+      }
+      expect(seen.some((one) => one.autoNext !== null)).toBe(true);
+      expect(seen.slice(60).some((one) => one.sorties.length > 0)).toBe(true);
+    },
+  );
 
   it("elle attend le joueur un temps borné, puis reprend à son premier ordre", () => {
     const state = waiting();
@@ -246,7 +293,7 @@ describe("d'un bond ou par petits pas, la même partie", () => {
         fc.integer({ min: 0, max: MAX }),
         (moves, stock, energy) => {
           const resources = { sugar: stock * MICRO, bricks: stock * MICRO, proteins: 0 };
-          let whole = gatherer({ tier, energy, resources });
+          let whole = advance(gatherer({ tier, energy, resources }), NOW + 1).state;
           let parts = whole;
           for (const { order, wait, cut } of moves) {
             const until = whole.now + wait;
@@ -260,6 +307,7 @@ describe("d'un bond ou par petits pas, la même partie", () => {
             for (let index = 1; index <= cut; index += 1)
               parts = advance(parts, Math.floor(other.now + (wait * index) / cut)).state;
             expect(parts.sorties).toEqual(whole.sorties);
+            expect(parts.resources).toEqual(whole.resources);
             expect(parts.autoNext).toBe(whole.autoNext);
             expect(parts.energy).toBe(whole.energy);
             expect(deserializeState(serializeState(parts))).toEqual(parts);
