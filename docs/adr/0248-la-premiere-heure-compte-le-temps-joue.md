@@ -67,9 +67,10 @@ moteur refuse ces parties ; on répare en avant, comme pour l'ADR 0241.
   540 points au plus, contre 82 au rythme ordinaire, et environ 220 pour dix visites brèves. Les trois sorties, le repos des lieux et la place en réserve les freinent :
   mesuré sur huit mondes, 285 points pour trente visites brèves et 178 pour dix, contre 151 pour dix visites de 15 minutes. Aucun effet
   visible sur la puissance finale (0,4 % ± 1,2 et 0,8 % ± 1,0), et le pilleur reste plus puissant que le récolteur dans les huit mondes.
+  Un pilleur à dix visites brèves y perd un peu : −1,0 % ± 0,3 sur 48 autres mondes, en restant devant le récolteur dans tous.
   À dix visites brèves, le récolteur finit au jour 23 dans un monde, avant le grand pilleur ordinaire, avec ou sans cette règle, en restant moins puissant.
 - **Variante écartée, « signe »** : ne remplir la jauge qu'au signe suivant ramènerait ces 285 points à 204, sans effet visible
-  sur les trois rythmes étalés, les seuls essayés.
+  sur les quatre rythmes étalés, les seuls essayés.
 - L'heure et les champs envoyés par l'appareil ne sont jamais lus par la règle ; `retour`, envoyé par la visite, ne sert qu'à la mesure `hourBack`.
 - La partie ne se lit ni ne s'écrit plus souvent : chaque visite et chaque ordre l'écrivait déjà. Seul ajout : un appel `noter_gestes` après la
   réponse, par retour compté (29 au plus par partie), puis un à la fin de l'heure.

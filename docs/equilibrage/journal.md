@@ -6458,27 +6458,31 @@ ne se retrouve pas sur 48 autres mondes, +2,0 % ± 3,3 entre « retour » et « 
 
 **Premier jour étalé**, huit mondes, saison entière. « Signe » est une variante écartée : la jauge ne se remplit qu'au signe suivant.
 
-| (retour / après / signe)       | dix visites brèves  | trente visites brèves | trente, six pillages  |
-| ------------------------------ | ------------------- | --------------------- | --------------------- |
-| énergie du premier jour        | 60,5 / 178 / 148,5  | 64 / 285 / 203,5      | 64 / 285 / 203,5      |
-| — dont récolte automatique     | 22,5 / 115 / 85     | 10,5 / 174 / 92,5     | 10,5 / 174 / 92,5     |
-| récoltes du premier jour       | 38,5 / 104,5 / 85,5 | 32 / 175,5 / 129,5    | 32 / 175,5 / 129,5    |
-| niveaux au jour 1              | 53 / 53 / 53        | 58,5 / 59 / 60        | 58,5 / 59 / 60        |
-| niveaux au jour 2              | 76 / 76 / 76        | 81,5 / 81,5 / 82      | 81,5 / 81,5 / 82      |
-| niveaux au jour 7              | 149 / 148 / 148     | 133 / 134 / 133       | 139,5 / 140,5 / 139,5 |
-| puissance finale (k)           | 169 / 169 / 169     | 154 / 154 / 158       | 209 / 211 / 213       |
-| — écart avec « retour », après | 0,8 % ± 1,0         | 0,4 % ± 1,2           | −0,3 % ± 0,4          |
-| — écart avec « retour », signe | 0,8 % ± 1,0         | 1,6 % ± 1,5           | 0,8 % ± 1,1           |
-| tout au rang 20, jour médian   | 25 / 24 / 24        | jamais                | 25 / 25 / 25          |
+| (retour / après / signe)       | dix visites brèves  | dix, six pillages   | trente visites brèves | trente, six pillages  |
+| ------------------------------ | ------------------- | ------------------- | --------------------- | --------------------- |
+| énergie du premier jour        | 60,5 / 178 / 148,5  | 60,5 / 177,5 / 148  | 64 / 285 / 203,5      | 64 / 285 / 203,5      |
+| — dont récolte automatique     | 22,5 / 115 / 85     | 22,5 / 114 / 84,5   | 10,5 / 174 / 92,5     | 10,5 / 174 / 92,5     |
+| récoltes du premier jour       | 38,5 / 104,5 / 85,5 | 38,5 / 104,5 / 84,5 | 32 / 175,5 / 129,5    | 32 / 175,5 / 129,5    |
+| niveaux au jour 1              | 53 / 53 / 53        | 53 / 53 / 53        | 58,5 / 59 / 60        | 58,5 / 59 / 60        |
+| niveaux au jour 2              | 76 / 76 / 76        | 76 / 76 / 76        | 81,5 / 81,5 / 82      | 81,5 / 81,5 / 82      |
+| niveaux au jour 7              | 149 / 148 / 148     | 150 / 150 / 150     | 133 / 134 / 133       | 139,5 / 140,5 / 139,5 |
+| puissance finale (k)           | 169 / 169 / 169     | 248 / 247 / 247     | 154 / 154 / 158       | 209 / 211 / 213       |
+| — écart avec « retour », après | 0,8 % ± 1,0         | −1,1 % ± 0,7        | 0,4 % ± 1,2           | −0,3 % ± 0,4          |
+| — écart avec « retour », signe | 0,8 % ± 1,0         | −1,4 % ± 0,8        | 1,6 % ± 1,5           | 0,8 % ± 1,1           |
+| tout au rang 20, jour médian   | 25 / 24 / 24        | 22 / 22 / 21,5      | jamais                | 25 / 25 / 25          |
 
-Étaler rapporte beaucoup d'énergie le premier jour, et rien de visible ensuite. Avec 8 mondes, un écart de 2 % ne se verrait pas. Le
-pilleur étalé reste plus puissant que le récolteur étalé dans les huit mondes et les trois versions, de 3 % au plus serré ; le pilleur ordinaire
+Étaler rapporte beaucoup d'énergie le premier jour, et aucun gain visible ensuite. Avec 8 mondes, un écart de 2 % ne se verrait pas. Le
+pilleur étalé reste plus puissant que le récolteur étalé dans les huit mondes et les trois versions, de 3 % au plus serré à trente visites et de 28 % à dix ; le pilleur ordinaire
 aussi, dans « retour » et « après » (il n'a pas été joué avec « signe »).
 
 À dix visites brèves, le récolteur finit avant le jour 25 dans 5 mondes au lieu de 3, avec « signe » aussi ; aucun
 contrôle du dépôt ne surveille ce rythme. Dans le monde 5/55/31, il finit même au jour 23, avant le grand pilleur ordinaire (jour 24), avec ou sans
-la branche ; il reste bien moins puissant (166 k contre 266 k). Sur ces trois rythmes étalés, les seuls essayés, « signe » n'apporte rien de visible.
-Le pilleur à dix visites brèves n'a pas été joué.
+la branche ; il reste bien moins puissant (166 k contre 266 k). Sur ces quatre rythmes étalés, les seuls essayés, « signe » n'apporte rien de visible.
+
+**À dix visites brèves, le pilleur perd un peu** : 7 mondes sur 8 baissent, dont un de 5,9 %. Rejoué sur 48 autres mondes, de « retour » à « après » :
+−1,0 % ± 0,3 de puissance finale (32 baisses, de 10,5 % au pire), contre +0,8 % ± 0,5 pour le récolteur au même rythme. La cause n'est pas cherchée.
+Il reste plus puissant que ce récolteur dans les 48 mondes, de 26 % au plus serré ; son avance moyenne passe de 51 à 48 %. Il a tout au rang 20
+entre les jours 20 et 23, avec ou sans la branche.
 
 | Nés en cours de saison, puissance (k) au soir de la naissance / 1 jour après / 3 jours après / à la fin | retour                   | après                    |
 | ------------------------------------------------------------------------------------------------------- | ------------------------ | ------------------------ |
