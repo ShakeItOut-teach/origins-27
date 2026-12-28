@@ -106,6 +106,20 @@ const DESCENT_REFUSALS: Readonly<Record<Exclude<DescentRefusal, "busy" | "deepes
   underAttack: "state.moveUnderAttack",
 };
 
+export interface DescentRefused {
+  readonly code: string | null;
+  readonly at: number;
+}
+
+export function attackStands(state: PlayerState, refused: DescentRefused | undefined): boolean {
+  if (refused?.code !== "underAttack") return false;
+  return !state.reports.some(({ kind, at }) => kind === "defense" && at > refused.at);
+}
+
+export function descentLost(refused: DescentRefused | undefined): boolean {
+  return refused !== undefined && refused.code !== "underAttack";
+}
+
 export function descentRefusalKey(state: PlayerState, isAttacked: boolean): TextKey | null {
   const code = descentBlocked(state, isAttacked);
   if (code === null || code === "deepest") return null;

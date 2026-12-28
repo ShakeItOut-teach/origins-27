@@ -36,6 +36,7 @@ export const enMap = {
   "label.descendToZone": "Go down to {zone}",
   "label.descendText": "{zone}, just below: poorer deposits, less guarded rivals. It is free.",
   "label.descendSure": "You are leaving this zone. Rising back to it will cost:",
+  "state.descendLost": "This way down was not taken. Touch “Go down” again.",
   "state.descendLeaving":
     "Your lineage is leaving the water from this zone: wait until it is out, in Season, APEX page.",
   "state.depleted": "Run out",

@@ -35,6 +35,8 @@ export const frMap = {
   "label.descendText":
     "{zone}, juste en dessous\u00A0: gisements moins riches, rivaux moins gardés. C’est gratuit.",
   "label.descendSure": "Vous quittez cette zone. Pour y remonter ensuite, il faudra payer\u00A0:",
+  "state.descendLost":
+    "Cette descente n’a pas eu lieu. Touchez «\u00A0Redescendre\u00A0» à nouveau.",
   "state.descendLeaving":
     "Votre lignée sort des eaux depuis cette zone\u00A0: attendez la fin de sa sortie, dans Saison, page APEX.",
   "state.depleted": "Épuisé",

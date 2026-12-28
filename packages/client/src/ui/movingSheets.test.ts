@@ -40,7 +40,6 @@ describe("pendant un trajet, les fiches attendent l'arrivée", () => {
         onOrder: () => true,
         onOpenStore: () => undefined,
         onMoved: () => undefined,
-        isAttacked: false,
       }),
     );
 

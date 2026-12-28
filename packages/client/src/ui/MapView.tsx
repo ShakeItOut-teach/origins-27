@@ -1,7 +1,7 @@
-import { playerCell } from "@o27/core";
+import { descentOffer, playerCell } from "@o27/core";
 import type { OceanCell, PlayerState } from "@o27/core";
 import type { Order } from "@o27/data";
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useMemo, useRef, useState } from "react";
 import { cutTrips } from "../game/cutTrips";
 import { useTripLeaves } from "../game/useTripLeaves";
 import { noteGesture } from "../game/gestures";
@@ -16,6 +16,7 @@ import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { isOrderOpen } from "../game/unlock";
 import { useCellMoved } from "../game/useCellMoved";
+import { useDescentRefused } from "../game/useDescentRefused";
 import { useMapThread } from "../game/useMapThread";
 import type { MapThread } from "../game/useMapThread";
 import type { WorldCamera } from "../game/worldView";
@@ -207,17 +208,16 @@ export function MapOverlays(
 ) {
   const { state, lang, hidden, thread, open } = props;
   const { moment } = thread;
-  const { onRefused, onOpen } = props;
-  useEffect(
-    () =>
-      onRefused("descend", () => {
-        onOpen({ type: "rise", isAttacked: true });
-      }),
-    [onRefused, onOpen],
-  );
+  const forget = useDescentRefused(props.onRefused, { now: state.now, hidden }, (refused) => {
+    if (descentOffer(state) !== null) props.onOpen({ type: "rise", refused });
+  });
+  const send = (order: Order): boolean => {
+    if (order.type === "descend") forget();
+    return props.onOrder(order);
+  };
   return (
     <>
-      {open !== null && <CutSheets {...props} open={open} />}
+      {open !== null && <CutSheets {...props} open={open} onOrder={send} />}
       {!hidden && props.notice && <AutoHarvestWindow lang={lang} onClose={props.onNoticeClose} />}
       {!hidden && open === null && !props.notice && moment !== null && (
         <CutMomentCard

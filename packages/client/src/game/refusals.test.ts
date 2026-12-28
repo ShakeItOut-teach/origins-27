@@ -19,13 +19,13 @@ const wear = (water: WaterId): Order => ({
 const settle = () => new Promise((done) => setTimeout(done, 0));
 
 function play() {
-  const answers: ((refused: boolean) => void)[] = [];
+  const answers: ((refused: boolean, code?: string) => void)[] = [];
   const remote: Remote = {
     fetchState: () => Promise.reject(new Error("pas de visite")),
     sendOrder: () =>
       new Promise((answer) => {
-        answers.push((refused) => {
-          answer({ state: BORN, refused });
+        answers.push((refused, code) => {
+          answer({ state: BORN, refused, code });
         });
       }),
   };
@@ -42,8 +42,8 @@ function play() {
     store.onRefused("choosePortrait", (order) => {
       heard.push([order.water, Object.keys(store.getState().heroes.owned).length]);
     });
-  const reply = async (refused: boolean): Promise<void> => {
-    answers.shift()?.(refused);
+  const reply = async (refused: boolean, code?: string): Promise<void> => {
+    answers.shift()?.(refused, code);
     await settle();
   };
   return { store, heard, listen, reply };
@@ -57,6 +57,19 @@ describe("un ordre refusé par le serveur (ADR 0191)", () => {
     await reply(true);
     expect(heard).toEqual([["cobalt", 0]]);
     expect(store.getState().portrait).toBeNull();
+  });
+
+  it("le code du serveur arrive jusqu'à l'écran ; sans code, l'écran le sait", async () => {
+    const { store, reply } = play();
+    const codes: (string | null)[] = [];
+    store.onRefused("choosePortrait", (_order, code) => {
+      codes.push(code);
+    });
+    store.send(wear("cobalt"));
+    await reply(true, "insufficient");
+    store.send(wear("madder"));
+    await reply(true);
+    expect(codes).toEqual(["insufficient", null]);
   });
 
   it("un choix plus récent, accepté, le remplace : rien n'est dit", async () => {

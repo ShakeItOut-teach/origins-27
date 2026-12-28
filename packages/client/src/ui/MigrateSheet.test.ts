@@ -1,11 +1,12 @@
-import { DAY_MS, MICRO, createPlayer } from "@o27/core";
-import type { OceanCell, PlayerState } from "@o27/core";
+import { DAY_MS, MICRO, advance, applyOrder, createPlayer, reachableDeposits } from "@o27/core";
+import type { OceanCell, PlayerState, Report } from "@o27/core";
 import type { Order, TextKey } from "@o27/data";
 import type * as React from "react";
 import type { ComponentProps, ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mountLive } from "../game/liveHooks.fixture";
+import type { DescentRefused } from "../game/move";
 import type { ListenRefusals } from "../game/orderQueue";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
@@ -36,14 +37,13 @@ function player(zone: number, change: Partial<PlayerState> = {}): PlayerState {
   };
 }
 
-function open(state: PlayerState, more: { lang?: Lang; isAttacked?: boolean } = {}) {
+function open(state: PlayerState, more: { lang?: Lang; refused?: DescentRefused } = {}) {
   const sent: Order[] = [];
   const went: OceanCell[] = [];
   const closed = vi.fn();
   const props: ComponentProps<typeof MigrateSheet> = {
     state,
     lang: "fr",
-    isAttacked: false,
     onClose: closed,
     onOrder: (order) => {
       sent.push(order);
@@ -74,6 +74,11 @@ function open(state: PlayerState, more: { lang?: Lang; isAttacked?: boolean } = 
     ...{ sent, went, closed },
   };
 }
+
+const REPORT: Report = {
+  ...{ at: NOW, kind: "defense", won: true, who: "o:9" },
+  ...{ sugar: 0, bricks: 0, proteins: 0, lost: 0, troops: 0 },
+};
 
 const said = (key: TextKey, lang: Lang = "fr"): string => translate(lang, key);
 const has = (html: string, testId: string): boolean => html.includes(`data-testid="${testId}"`);
@@ -146,53 +151,178 @@ describe("la fiche de la zone : « Redescendre » sous « Remonter » (ADR 0243)
 
 describe("chaque refus est écrit sous le bouton éteint (G-13, G-38)", () => {
   const trip = { x: 3, y: 4, startsAt: NOW - 60_000, arrivesAt: NOW + 3_600_000 };
-  const cases: readonly [string, PlayerState, boolean, string][] = [
-    ["un trajet en cours", player(2, { move: trip }), false, said("state.moving")],
+  const cases: readonly [string, PlayerState, string][] = [
+    ["un trajet en cours", player(2, { move: trip }), said("state.moving")],
     [
       "la sortie des eaux",
       player(3, { apex: { endsAt: NOW + 60_000, place: 0 } }),
-      false,
       said("state.descendLeaving"),
     ],
-    ["un vrai joueur attaque", player(2), true, said("state.moveUnderAttack")],
   ];
-  it.each(cases)("%s", (_name, state, isAttacked, text) => {
-    const html = open(state, { isAttacked }).html();
+  it.each(cases)("%s", (_name, state, text) => {
+    const html = open(state).html();
     expect(isOff(html, "descend")).toBe(true);
     expect(html.slice(html.indexOf('data-testid="descend"'))).toContain(text);
   });
 });
 
-describe("le serveur refuse après coup : un vrai joueur attaquait", () => {
-  it("la fiche se rouvre et dit pourquoi", () => {
-    const heard = new Map<string, () => void>();
+function gathering(): PlayerState {
+  const calm = advance(player(2, { troops: { ...player(2).troops, hunter: 60 } }), NOW).state;
+  const [deposit] = reachableDeposits(calm);
+  if (deposit === undefined) throw new Error("gisement attendu");
+  const sent = applyOrder(calm, { type: "gather", deposit: deposit.id }, NOW);
+  if (!sent.ok) throw new Error(sent.error);
+  return sent.state;
+}
+
+describe("le serveur refuse après coup (F-05, G-18)", () => {
+  const page = { covered: false, look: [] as (() => void)[] };
+
+  beforeEach(() => {
+    Object.assign(page, { covered: false, look: [] });
+    vi.stubGlobal("document", { querySelector: () => (page.covered ? {} : null), body: {} });
+    vi.stubGlobal(
+      "MutationObserver",
+      class {
+        constructor(readonly look: () => void) {}
+        observe(): void {
+          page.look.push(this.look);
+        }
+        disconnect(): void {
+          page.look = page.look.filter((look) => look !== this.look);
+        }
+      },
+    );
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  function overMap(state = player(2), hidden = false) {
+    const heard = new Map<string, (order: Order, code: string | null) => void>();
     const listen: ListenRefusals = (type, listener) => {
-      heard.set(type, listener as () => void);
+      heard.set(type, listener as (order: Order, code: string | null) => void);
       return () => undefined;
     };
-    const opened: (CutOpen | null)[] = [];
-    const props: ComponentProps<typeof MapOverlays> = {
-      ...mapProps(true),
-      state: player(2),
+    let opened: CutOpen | null = null;
+    let times = 0;
+    let props: ComponentProps<typeof MapOverlays> = {
+      ...mapProps(true, hidden),
+      state,
       onRefused: listen,
       thread: { ocean: true, moment: null, endMoment: () => undefined },
       open: null,
       notice: false,
       onOpen: (next) => {
-        opened.push(next);
+        opened = next;
+        times += next === null ? 0 : 1;
       },
       onMoved: () => undefined,
       onNoticeClose: () => undefined,
     };
     const live = mountLive(MapOverlays, props);
-    expect([...heard.keys()]).toEqual(["descend"]);
-    heard.get("descend")?.();
-    const [asked = null] = opened;
-    live.set({ ...props, open: asked });
-    const sheets = propsOf(live.tree(), CutSheets);
-    if (sheets === null) throw new Error("fiche attendue");
-    const html = renderToStaticMarkup(mountLive(CutSheets, sheets).tree() as ReactNode);
-    expect(html).toContain(said("state.moveUnderAttack"));
-    expect(isOff(html, "descend")).toBe(true);
+    const become = (more: Partial<typeof props>): void => {
+      props = { ...props, ...more };
+      live.set(props);
+    };
+    const sheets = () => {
+      live.tree();
+      become({ open: opened });
+      return propsOf(live.tree(), CutSheets);
+    };
+    return {
+      ...{ heard, become, sheets },
+      confirm: () => propsOf(live.tree(), CutSheets)?.onOrder({ type: "descend", zone: 1 }),
+      times: () => times,
+      refuse: (code: string | null) => {
+        heard.get("descend")?.({ type: "descend", zone: 1 }, code);
+        live.tree();
+      },
+      cover: (covered: boolean) => {
+        page.covered = covered;
+        for (const look of page.look) look();
+        live.tree();
+      },
+      html: () => {
+        const shown = sheets();
+        if (shown === null) return "";
+        return renderToStaticMarkup(mountLive(CutSheets, shown).tree() as ReactNode);
+      },
+    };
+  }
+
+  it("un vrai joueur attaquait : la fiche se rouvre et dit pourquoi", () => {
+    const map = overMap();
+    expect([...map.heard.keys()]).toEqual(["descend"]);
+    map.refuse("underAttack");
+    expect(map.html()).toContain(said("state.moveUnderAttack"));
+    expect(isOff(map.html(), "descend")).toBe(true);
+  });
+
+  it("refusé pendant que la carte est cachée, il se dit au retour sur la carte, une seule fois", () => {
+    const map = overMap(player(2), true);
+    map.refuse("underAttack");
+    expect(map.html()).toBe("");
+    map.become({ hidden: false });
+    expect(map.html()).toContain(said("state.moveUnderAttack"));
+    map.sheets()?.onOpen(null);
+    expect(map.html()).toBe("");
+    map.become({ hidden: true });
+    map.become({ hidden: false });
+    expect(map.html()).toBe("");
+    expect(map.times()).toBe(1);
+  });
+
+  it("refusé pendant qu'une autre fiche est ouverte, il attend sa fermeture (G-18)", () => {
+    const map = overMap();
+    page.covered = true;
+    map.refuse("underAttack");
+    map.cover(true);
+    expect(map.times()).toBe(0);
+    map.cover(false);
+    expect(map.html()).toContain(said("state.moveUnderAttack"));
+  });
+
+  it("une nouvelle descente demandée entre-temps efface le refus d'avant", () => {
+    const map = overMap();
+    map.become({ open: { type: "rise" } });
+    page.covered = true;
+    map.refuse("underAttack");
+    map.confirm();
+    map.cover(false);
+    expect(map.times()).toBe(0);
+  });
+
+  it("le serveur refuse pour des cellules dehors : la fiche ne parle pas d'attaque", () => {
+    const map = overMap(gathering());
+    map.refuse("busy");
+    expect(map.html()).toContain(said("state.migrateBusy"));
+    expect(map.html()).not.toContain(said("state.moveUnderAttack"));
+  });
+
+  it("un refus sans raison connue ne parle pas d'attaque, et le bouton reste allumé", () => {
+    for (const code of [null, "otherZone", "un-code-de-demain"]) {
+      const map = overMap();
+      map.refuse(code);
+      expect(map.html(), String(code)).toContain(said("state.descendLost"));
+      expect(map.html()).not.toContain(said("state.moveUnderAttack"));
+      expect(isOff(map.html(), "descend")).toBe(false);
+    }
+  });
+
+  it("déjà tout en bas : rien à rouvrir", () => {
+    const map = overMap(player(0));
+    map.refuse("deepest");
+    expect(map.times()).toBe(0);
+  });
+
+  it("le combat arrivé dans la partie reprise lève le refus", () => {
+    const refused = { code: "underAttack", at: NOW };
+    const fought = (at: number, kind: "defense" | "raid") =>
+      open(player(2, { reports: [{ ...REPORT, at, kind }] }), { refused }).html();
+    expect(isOff(fought(NOW - 1, "defense"), "descend")).toBe(true);
+    expect(isOff(fought(NOW + 1, "raid"), "descend")).toBe(true);
+    expect(isOff(fought(NOW + 1, "defense"), "descend")).toBe(false);
+    expect(fought(NOW + 1, "defense")).not.toContain(said("state.descendLost"));
   });
 });

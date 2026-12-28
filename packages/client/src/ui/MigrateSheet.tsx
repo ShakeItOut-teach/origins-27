@@ -9,7 +9,14 @@ import type { OceanCell, PlayerState } from "@o27/core";
 import { zoneNameKey, zoneScienceKey } from "@o27/data";
 import { useState } from "react";
 import type { Order, TextKey } from "@o27/data";
-import { descentRefusalKey, migrateRefusal, surfaceText } from "../game/move";
+import {
+  attackStands,
+  descentLost,
+  descentRefusalKey,
+  migrateRefusal,
+  surfaceText,
+} from "../game/move";
+import type { DescentRefused } from "../game/move";
 import { fillText, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { DescentPart } from "./DescentPart";
@@ -20,7 +27,7 @@ import { ZoneCost } from "./ZoneCost";
 interface Props {
   readonly state: PlayerState;
   readonly lang: Lang;
-  readonly isAttacked: boolean;
+  readonly refused?: DescentRefused | undefined;
   readonly onClose: () => void;
   readonly onOrder: (order: Order) => boolean;
   readonly onOpenStore: () => void;
@@ -32,7 +39,8 @@ export function MigrateSheet(props: Props) {
   const [isAsked, setAsked] = useState(false);
   const offer = migrateOffer(state, state.now);
   const descent = descentOffer(state);
-  const isLeaving = isAsked && descentBlocked(state, props.isAttacked) === null;
+  const isAttacked = attackStands(state, props.refused);
+  const isLeaving = isAsked && descentBlocked(state, isAttacked) === null;
   if (isAsked && !isLeaving) setAsked(false);
   const zoneName = (key: TextKey, zone: number): string =>
     fillText(translate(lang, key), { zone: translate(lang, zoneNameKey(zone)) });
@@ -59,7 +67,8 @@ export function MigrateSheet(props: Props) {
         <DescentPart
           {...{ lang, isLeaving }}
           offer={descent}
-          refusal={descentRefusalKey(state, props.isAttacked)}
+          refusal={descentRefusalKey(state, isAttacked)}
+          isLost={descentLost(props.refused)}
           onAsk={setAsked}
           onGo={() => {
             go({ type: "descend", zone: descent.zone }, descentArrival(state));

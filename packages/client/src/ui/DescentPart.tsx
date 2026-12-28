@@ -12,11 +12,13 @@ export function DescentPart(props: {
   readonly lang: Lang;
   readonly offer: DescentOffer;
   readonly refusal: TextKey | null;
+  readonly isLost: boolean;
   readonly isLeaving: boolean;
   readonly onAsk: (isAsked: boolean) => void;
   readonly onGo: () => void;
 }) {
   const { lang, offer, refusal, isLeaving, onAsk, onGo } = props;
+  const told = refusal ?? (props.isLost ? "state.descendLost" : null);
   const t = (key: TextKey): string =>
     fillText(translate(lang, key), { zone: translate(lang, zoneNameKey(offer.zone)) });
   const buttons = useTakeFocus(isLeaving ? "sure" : "take");
@@ -51,7 +53,7 @@ export function DescentPart(props: {
   }
   return (
     <div className="descent is-below">
-      {refusal === null && <p className="sheet-role">{t("label.descendText")}</p>}
+      {told === null && <p className="sheet-role">{t("label.descendText")}</p>}
       <button
         ref={buttons.take}
         type="button"
@@ -64,9 +66,9 @@ export function DescentPart(props: {
       >
         {t("action.descend")}
       </button>
-      {refusal !== null && (
+      {told !== null && (
         <p className="sheet-building" role="status" data-testid="descend-status">
-          {t(refusal)}
+          {t(told)}
         </p>
       )}
     </div>

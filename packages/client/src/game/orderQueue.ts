@@ -17,6 +17,7 @@ const MAX_TAPS_PER_ORDER = 100;
 export interface OrderReply {
   readonly state: PlayerState;
   readonly refused: boolean;
+  readonly code?: string | undefined;
 }
 
 export interface OrderQueue {
@@ -34,27 +35,35 @@ export interface OrderQueue {
 type OrderOf<K extends OrderType> = Extract<Order, { readonly type: K }>;
 export type ListenRefusals = <K extends OrderType>(
   type: K,
-  listener: (order: OrderOf<K>) => void,
+  listener: (order: OrderOf<K>, code: string | null) => void,
 ) => () => void;
 
+interface Refused {
+  readonly order: Order;
+  readonly code: string | null;
+}
+
 function createRefusals(busy: () => boolean) {
-  const listeners = new Set<(order: Order) => boolean>();
-  let untold: readonly Order[] = [];
+  const listeners = new Set<(refused: Refused) => boolean>();
+  let untold: readonly Refused[] = [];
   const tell = (): void => {
     if (busy()) return;
     const due = untold;
-    untold = due.filter((order) => [...listeners].filter((hears) => hears(order)).length === 0);
+    untold = due.filter((one) => [...listeners].filter((hears) => hears(one)).length === 0);
   };
   return {
     tell,
-    note(order: Order, refused: boolean) {
-      untold = untold.filter(({ type }) => type !== order.type);
-      if (refused) untold = [...untold, order];
+    note(order: Order, { refused, code }: OrderReply) {
+      untold = untold.filter((one) => one.order.type !== order.type);
+      if (refused) untold = [...untold, { order, code: code ?? null }];
     },
-    listen: <K extends OrderType>(type: K, listener: (order: OrderOf<K>) => void) => {
-      const leave = subscriber(listeners)((order) => {
+    listen: <K extends OrderType>(
+      type: K,
+      listener: (order: OrderOf<K>, code: string | null) => void,
+    ) => {
+      const leave = subscriber(listeners)(({ order, code }) => {
         if (!isOf(order, type)) return false;
-        listener(order);
+        listener(order, code);
         return true;
       });
       tell();
@@ -103,7 +112,7 @@ export function createOrderQueue(deps: {
         inFlight = false;
         queue.shift();
         while (reply.refused && queue[0]?.linked === true) queue.shift();
-        refusals.note(head.order, reply.refused);
+        refusals.note(head.order, reply);
         deps.adopt(reply.state);
         head.answer?.(!reply.refused);
         refusals.tell();
