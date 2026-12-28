@@ -72,7 +72,7 @@ Un écran, une idée : la fiche d'un lieu a la même forme que la fiche d'un org
 ### L'énergie
 
 - Jauge de **10 points**, pleine à l'ouverture du palier 3.
-- **1 point regagné toutes les 20 minutes** (pleine en 3 h 20 environ).
+- **1 point regagné toutes les 20 minutes** (pleine en 3 h 20 environ). Pendant la première heure d'une partie, elle revient à 10 dès qu'elle ne paie plus la sortie la plus chère (ADR 0246).
 - Coût : 1 point (proche), 2 (moyen), 3 (loin).
 - L'énergie ne sert qu'à la carte. Toucher la cellule et construire restent gratuits.
 

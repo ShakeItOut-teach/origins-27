@@ -1,6 +1,7 @@
 import { BALANCE } from "@o27/data";
 import type { PreyKind } from "@o27/data";
 import { offenseAtDeparture } from "./battle-hero";
+import { spentEnergy } from "./energy";
 import { findEvent } from "./events";
 import { restingMs } from "./expeditions";
 import { partyOf, resolveHunt } from "./hunt";
@@ -49,7 +50,7 @@ function launch(state: PlayerState, quarry: Quarry, party: Party): Outcome {
   const times = sortieTimes(state.now, offer.durationMs);
   return {
     state: addSortie(
-      { ...state, energy: state.energy - offer.energy, troops: troopsLeft(state, party) },
+      { ...state, energy: spentEnergy(state, offer.energy), troops: troopsLeft(state, party) },
       {
         type: "hunt",
         prey,

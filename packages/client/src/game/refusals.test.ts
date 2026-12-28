@@ -1,13 +1,21 @@
-import { createPlayer, serializeState } from "@o27/core";
+import { createPlayer, orderTier, serializeState } from "@o27/core";
 import type { PlayerState } from "@o27/core";
-import type { Order, WaterId } from "@o27/data";
+import type { BoostTarget, Order, WaterId } from "@o27/data";
 import { describe, expect, it } from "vitest";
+import { isSameObject } from "./orderQueue";
 import { createStore } from "./store";
 import type { Remote } from "./store";
 
 const BORN: PlayerState = { ...createPlayer(1, 0, 0), apexTitle: "none" };
 const OWNED = { "heros-ammonite": { level: 1, stars: 1, experience: 0 } } as const;
 const MINE: PlayerState = { ...BORN, heroes: { ...BORN.heroes, owned: OWNED } };
+const HOUR = 3_600_000;
+const WORKING: PlayerState = {
+  ...MINE,
+  ...{ tier: orderTier("useBoost"), boostMs: 10 * HOUR },
+  construction: { organelle: "wall", toLevel: 2, endsAt: 5 * HOUR, helped: false },
+  research: { evolution: "venom", toLevel: 1, endsAt: 5 * HOUR },
+};
 
 const wear = (water: WaterId): Order => ({
   type: "choosePortrait",
@@ -18,7 +26,7 @@ const wear = (water: WaterId): Order => ({
 
 const settle = () => new Promise((done) => setTimeout(done, 0));
 
-function play() {
+function play(saved: PlayerState = MINE) {
   const answers: ((refused: boolean, code?: string) => void)[] = [];
   const remote: Remote = {
     fetchState: () => Promise.reject(new Error("pas de visite")),
@@ -32,7 +40,7 @@ function play() {
   let made = 0;
   const store = createStore({
     clock: () => 0,
-    storage: { getItem: () => serializeState(MINE), setItem: () => undefined },
+    storage: { getItem: () => serializeState(saved), setItem: () => undefined },
     newSeed: () => 1,
     newId: () => `o-${String(made++)}`,
     remote,
@@ -138,6 +146,52 @@ describe("un ordre refusé par le serveur (ADR 0191)", () => {
     listen();
     expect(heard).toEqual([]);
     await reply(false);
+    expect(heard).toEqual([]);
+  });
+});
+
+describe("un refus d'accélérateur attend l'écouteur de sa cible (F-05)", () => {
+  const boost = (target: BoostTarget): Order => ({ type: "useBoost", target });
+
+  function boosting() {
+    const game = play(WORKING);
+    const heard: BoostTarget[] = [];
+    const hearing = (target: BoostTarget) =>
+      game.store.onRefused("useBoost", (order) => {
+        if (!isSameObject(order, boost(target))) return false;
+        heard.push(target);
+        return true;
+      });
+    return { ...game, heard, hearing };
+  }
+
+  it("l'écouteur des évolutions seul monté ne l'emporte pas : le chantier le dit ensuite", async () => {
+    const { store, heard, hearing, reply } = boosting();
+    hearing("research");
+    store.send(boost("construction"));
+    await reply(true);
+    expect(heard).toEqual([]);
+    hearing("construction");
+    expect(heard).toEqual(["construction"]);
+  });
+
+  it("la réponse d'un accélérateur sur l'autre cible ne l'efface pas", async () => {
+    const { store, heard, hearing, reply } = boosting();
+    store.send(boost("construction"));
+    store.send(boost("research"));
+    await reply(true);
+    await reply(false);
+    hearing("construction");
+    expect(heard).toEqual(["construction"]);
+  });
+
+  it("un accélérateur plus récent sur la même cible, accepté, le remplace : rien n'est dit", async () => {
+    const { store, heard, hearing, reply } = boosting();
+    store.send(boost("construction"));
+    store.send(boost("construction"));
+    await reply(true);
+    await reply(false);
+    hearing("construction");
     expect(heard).toEqual([]);
   });
 });

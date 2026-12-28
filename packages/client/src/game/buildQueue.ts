@@ -8,9 +8,11 @@ import { queueSchedule } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import type { OrganelleId } from "@o27/data";
 import { costFacts, doneAtFact, durationFact, organelleFact } from "./cellFacts";
+import { line } from "./facts";
 import type { Fact } from "./facts";
-import { fillText, translate } from "./text";
+import { fillText, formatDuration, translate } from "./text";
 import type { Lang } from "./text";
+import { isVisible } from "./unlock";
 
 /** Une ligne de la file, en faits : chacun ses icônes, ses chiffres et sa phrase. */
 export interface QueueLine {
@@ -27,13 +29,26 @@ export interface QueueLine {
   readonly removeLabel: string | null;
 }
 
+export interface RunningLine {
+  readonly what: Fact;
+  readonly when: readonly [Fact, Fact];
+}
+
 const queuedName = (lang: Lang, organelle: OrganelleId, toLevel: number): string =>
   fillText(translate(lang, "queue.what"), {
     o: translate(lang, `organelle.${organelle}.name`),
     n: toLevel,
   });
 
+export function queueShown(state: PlayerState): boolean {
+  return (
+    isVisible("buildQueue", state.tier) &&
+    (state.buildQueue.length > 0 || state.construction !== null)
+  );
+}
+
 export function queuedNames(state: PlayerState, lang: Lang): string {
+  if (state.buildQueue.length === 0) return translate(lang, "queue.openRunning");
   const names = state.buildQueue.map((one) => queuedName(lang, one.organelle, one.toLevel));
   return fillText(translate(lang, "queue.open"), {
     list: new Intl.ListFormat(lang, { type: "unit" }).format(names),
@@ -64,4 +79,23 @@ export function queueLines(state: PlayerState, lang: Lang, timeZone?: string): Q
           : null,
     };
   });
+}
+
+export function runningLine(state: PlayerState, lang: Lang, timeZone?: string): RunningLine | null {
+  const site = state.construction;
+  if (site === null) return null;
+  const d = formatDuration(site.endsAt - state.now, lang);
+  return {
+    what: {
+      ...organelleFact(lang, site.organelle, site.toLevel),
+      label: queuedName(lang, site.organelle, site.toLevel),
+    },
+    when: [
+      {
+        label: fillText(translate(lang, "fact.building"), { d }),
+        parts: [{ icon: line("time"), text: d }],
+      },
+      doneAtFact(lang, site.endsAt, state.now, timeZone),
+    ],
+  };
 }

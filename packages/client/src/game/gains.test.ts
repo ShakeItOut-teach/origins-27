@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { grainCount, grainOffset, suddenGain, suddenGains } from "./gains";
+import { energyRefill, grainCount, grainOffset, suddenGain, suddenGains } from "./gains";
 
 const UNIT = 1_000_000;
 
@@ -79,5 +79,28 @@ describe("la place de départ d'un grain", () => {
     for (let index = 1; index < places.length; index++) {
       expect(places[index]).not.toEqual(places[index - 1]);
     }
+  });
+});
+
+describe("l'énergie qui se remplit pendant la première heure", () => {
+  const low = { energy: 3, refills: true };
+  const full = { energy: 10, refills: true };
+  const frame = { elapsedMs: 16, chestOpen: false };
+
+  it("vole jusqu'à sa jauge, à chaque remplissage et à la fin de l'heure", () => {
+    expect(energyRefill(low, full, frame)).toBe(7);
+    expect(energyRefill(low, { ...full, refills: false }, frame)).toBe(7);
+  });
+
+  it("rien pour une dépense, sous un coffre ouvert, ni pour un point qui revient après l'heure", () => {
+    expect(energyRefill(full, low, frame)).toBe(0);
+    expect(energyRefill(low, full, { ...frame, chestOpen: true })).toBe(0);
+    expect(energyRefill({ energy: 3, refills: false }, { energy: 4, refills: false }, frame)).toBe(
+      0,
+    );
+  });
+
+  it("rien au retour d'une absence, comme pour les ressources", () => {
+    expect(energyRefill(low, full, { ...frame, elapsedMs: 3 * 3_600_000 })).toBe(0);
   });
 });

@@ -31,12 +31,13 @@ export const enFaq: Record<keyof typeof frFaq, string> = {
   "faq.Faster.a":
     "Upgrade the organelles that produce. The green figure under each counter shows what you earn per minute.",
   "faq.Energy.q": "I’m out of energy.",
-  "faq.Energy.a": "It comes back on its own: 1 every {energyMinutes} min, up to {energyMax}.",
+  "faq.Energy.a":
+    "In your first {energyFirstMinutes} minutes of each season, it refills as soon as it is empty. After that: 1 every {energyMinutes} min, up to {energyMax}.",
   "faq.Starve.q": "My daughter cells are dying. Why?",
   "faq.Starve.a": "Each one eats from your stores. When they run dry, the extra cells starve.",
   "faq.Attacked.q": "Can I be attacked?",
   "faq.Attacked.a":
-    "Yes. A defence at least equal to the attack pushes it back. And each day, {h:nightHours} are safe from attacks.",
+    "Yes. A defence at least equal to the attack repels it. The night shield lasts {h:nightHours}, once its hour is chosen (Stories tab, Defence page).",
   "faq.Next.q": "When does the next part open?",
   "faq.Next.a":
     "Each chapter opens on its day, or as you play. The calendar, at the top, tells you when.",

@@ -9,6 +9,7 @@ import { apexDue, apexLand } from "./apex";
 import { huntBattle } from "./beast-battle";
 import { earnChest } from "./chests";
 import { contestStep } from "./contest";
+import { energyAt, filledEnergy, firstHourEnd } from "./energy";
 import { earnHeroChests, nucleusHeroChests } from "./hero-chests";
 import { autoHarvest } from "./expeditions";
 import { anoxiaEdge } from "./events";
@@ -32,7 +33,6 @@ import type { Construction, Expedition, GameEvent, Hunt, PlayerState, Sortie, St
 import { DAY_MS } from "./types";
 import { evaluateTier, nextSeasonDayAt, seasonEndsAt } from "./unlock";
 import { spiesAt, spyHolds } from "./spy";
-import { energyAt } from "./world";
 import { spliceDue, spliced } from "./splicing";
 import { closeStaleUndo } from "./undo-window";
 import { rankResearchDone } from "./troop-ranks";
@@ -236,11 +236,6 @@ const KINDS = [
 ] as const;
 type Kind = (typeof KINDS)[number];
 
-/**
- * L'instant de chaque événement attendu. `edge` : un bonus du joueur change tout seul (une
- * technologie d'alliance gagne un niveau, une zone anoxique arrive ou se dissipe) ; on s'y
- * arrête pour produire juste, sans rien résoudre.
- */
 type Due = Readonly<Record<Kind | "edge", number>>;
 
 /**
@@ -275,8 +270,12 @@ function dueTimes(current: PlayerState): Due {
     apex: apexDue(current),
     leviathan: leviathanDue(current),
     hunger: hungerAt(current),
-    edge: Math.min(allianceDue(current), anoxiaEdge(current)),
+    edge: Math.min(allianceDue(current), anoxiaEdge(current), firstHourEnd(current)),
   };
+}
+
+function rested(state: PlayerState, at: number): PlayerState {
+  return firstHourEnd(state) === at ? { ...state, ...filledEnergy(state, at) } : state;
 }
 
 function idle(state: PlayerState): Step {
@@ -407,7 +406,7 @@ export function advanceTurn(current: PlayerState, now: number): Step | null {
   if (at > now) return null;
   const batch = kind === "birth" || kind === "splice" ? grown(current, due, now) : null;
   if (batch !== null) return batch;
-  const ready = produce(current, at);
+  const ready = produce(rested(current, at), at);
   return settleTurn(kind === undefined ? idle(ready) : HANDLERS[kind](ready, at), at);
 }
 

@@ -25,7 +25,7 @@ describe("la légende de la Cellule et son « ? » (ADR 0149, G-60)", () => {
         shown: true,
         onPick: noop,
         onOpen: noop,
-        onUnqueue: noop,
+        onOrder: () => true,
         children: createElement("section", { className: "lens lens-cell" }),
       }),
     );

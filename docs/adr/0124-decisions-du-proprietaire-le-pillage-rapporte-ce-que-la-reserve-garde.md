@@ -114,4 +114,5 @@ lit déjà dans son `attackSuffered`.
   toutes leurs paires : le pilleur bat le présent et le récolteur dans au moins 80 % des paires
   (après : 16 et 16 sur 16 ; sur `main` avant : 8 et 8 sur 16). Le test d'un seul monde ne
   l'avait pas vu.
+  Depuis l'ADR 0246 (28/12/2026, accord du propriétaire), le duel contre le présent ne se juge plus que là.
 - La conception du palier 5 renvoie à cet ADR.

@@ -192,7 +192,7 @@ export function formatDuration(ms: number, lang: Lang): string {
   const seconds = Math.max(0, Math.ceil(ms / 1000));
   if (seconds < 60) return `${String(seconds)} ${translate(lang, "unit.seconds")}`;
   if (seconds >= 3600)
-    return formatHours(Math.ceil(seconds / 60) / 60, translate(lang, "unit.hours"));
+    return formatHours(Math.ceil(seconds / 60) / 60, translate(lang, "unit.hours"), " ");
   const minutes = Math.floor(seconds / 60);
   const rest = seconds % 60;
   return rest === 0
@@ -225,10 +225,10 @@ export function formatAway(ms: number, lang: Lang): string {
 }
 
 /** Un nombre d'heures de l'équilibrage écrit en durée : « 7 h 30 », « 8 h ». */
-export function formatHours(hours: number, unit: string): string {
+export function formatHours(hours: number, unit: string, space = "\u00A0"): string {
   const minutes = Math.round(hours * 60);
-  const whole = `${String(Math.floor(minutes / 60))} ${unit}`;
-  return minutes % 60 === 0 ? whole : `${whole} ${String(minutes % 60).padStart(2, "0")}`;
+  const whole = `${String(Math.floor(minutes / 60))}${space}${unit}`;
+  return minutes % 60 === 0 ? whole : `${whole}${space}${String(minutes % 60).padStart(2, "0")}`;
 }
 
 /** Un compte à rebours : « 3 j 4 h », « 5 h 12 », « 8 min ». */
