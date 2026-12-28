@@ -1,0 +1,111 @@
+# ADR 0248 — La première heure compte le temps joué
+
+Date : 2026-12-28 · État : acceptée (accord du propriétaire du 28/12/2026) ; les points marqués « choix de
+Claude » sont à confirmer.
+Branche `heure-de-jeu-reel`, partie de `energie-premiere-heure`. **Change les points 3 et 4 de l'ADR 0246** ; le reste de
+l'ADR 0246 tient.
+
+## Contexte
+
+L'ADR 0246 compte l'heure depuis la naissance de la partie. Un joueur qui crée sa partie, joue 3 minutes et revient
+2 heures plus tard l'a perdue. Question posée au propriétaire, mot pour mot :
+
+> « Es-tu d'accord pour une heure de jeu réel, à utiliser dans les 24 premières heures, ajoutée juste après la mise
+> en ligne de l'énergie ? »
+
+Sa réponse, le 28/12/2026 : « D'accord ! ».
+
+**On lui avait annoncé 57 minutes restantes après 3 minutes de jeu ; la règle en laisse 55.** Le serveur ne voit pas quelqu'un
+qui regarde l'écran, il voit des visites et des ordres. Le dernier signe d'une visite peut être suivi de deux minutes de
+lecture, et rien ne distingue lire de partir. Ces deux minutes sont comptées à chaque départ. L'autre choix, compter
+seulement jusqu'au dernier signe, retirerait l'énergie sans fin à qui lit deux minutes entre deux gestes.
+
+## Décision
+
+1. **L'heure ne compte que le temps joué.** Chaque signe de vie ouvre une fenêtre de deux minutes ; le signe suivant rend ce qui
+   en reste et en ouvre une neuve. Entre deux signes, le joueur dépense le temps passé, deux minutes au plus.
+2. **Un signe de vie est une visite ou un ordre, accepté ou refusé**, à l'heure du serveur. Un ordre rejoué n'en est pas un, un combat
+   réglé pendant l'absence non plus.
+3. **Elle se termine à 60 minutes jouées, ou 24 heures après la naissance.** Ce qui reste est alors perdu.
+4. **L'énergie est pleine à la fin de chaque fenêtre** (choix de Claude), et plus seulement à la fin de l'heure. Le joueur parti revient
+   avec de quoi jouer.
+5. **En pause, l'énergie reprend son rythme ordinaire**, et la récolte automatique garde 3 points (choix de Claude). Sans cette réserve,
+   elle viderait la jauge pendant l'absence, et l'écran refuserait la sortie que le serveur accepterait.
+6. **À l'écran, aucun compte à rebours** (choix de Claude) : le chiffre serait approché et presserait le joueur. Le « ? » de l'énergie dit que
+   le temps s'arrête quand on part, et le délai de 24 heures.
+
+Les chiffres sont dans `packages/data` : `energy.firstRefillPauseSeconds` (120) et `energy.firstRefillWithinSeconds` (86 400). Le schéma
+refuse une fenêtre plus longue que l'heure, ou une heure plus longue que le délai.
+
+## Dans la partie
+
+`firstHour: { leftMs, endsBy } | null` : ce qui reste après la fenêtre en cours, et l'instant où tout est perdu. `energyAt` dans le futur
+dit toujours la fin de la fenêtre. Le champ ne s'écrit plus une fois l'heure finie.
+
+- `playerSeen` (`packages/core/src/energy.ts`) est le seul endroit qui ouvre une fenêtre. `applyOrder` et `stampPresence` l'appellent.
+  Deux signes au même instant ne coûtent rien.
+- `advance` ne sait rien de la présence. La fin d'une fenêtre est un instant daté, comme avant.
+- `energyAt` et `relaunched` prévoient l'énergie d'un instant futur en comptant la fin de la fenêtre. Sans cela, avec des fenêtres de deux
+  minutes et des trajets de trois, l'écran se tromperait de place libre à chaque récolte.
+
+**Sauvegarde 47** (`packages/core/src/save-version.ts`, seul endroit où le numéro s'écrit, avec l'exemple figé
+`saves-premiere-heure.fixture.ts`). Une partie 46 dans sa première heure garde son reste, jusqu'à 24 heures après sa naissance :
+`energyAt` disait encore quand elle est née. Une partie 46 dont l'heure est finie n'a rien de plus, car rien ne dit sa naissance.
+
+**Site resté ouvert** : il reçoit une partie plus récente que lui et propose de recharger. **Retour arrière** : l'ancien
+moteur refuse ces parties ; on répare en avant, comme pour l'ADR 0241.
+
+## Abus
+
+- Ne rien envoyer pour figer l'heure ne sert à rien : l'énergie ne sert qu'à envoyer des ordres, et chaque ordre est un signe.
+- Un signe toutes les deux minutes ou plus donne au plus 30 fins de fenêtre, donc 30 jauges pleines étalées sur 24 heures. Les trois
+  sorties et le repos des lieux les freinent. Pas mesuré.
+- L'heure et les champs envoyés par l'appareil ne sont jamais lus.
+- Aucune requête ni écriture de plus : chaque visite et chaque ordre écrivait déjà la partie.
+
+## Mesures d'usage (C-17)
+
+`packages/server/src/firstHourMeasure.ts` :
+
+- `hourRefill` : une sortie a rempli l'énergie, tant qu'il reste de l'heure ;
+- `hourBack` : le joueur revient après plus de cinq minutes, avec du temps restant. C'est elle qui dit si la décision sert ;
+- `hourUsed` : l'heure est jouée en entier ;
+- `hourLost` : les 24 heures sont passées avant, vu à son retour.
+
+`hourStayed` et `hourLater` ne s'écrivent plus : elles se compteraient à chaque fenêtre. Leurs noms restent lisibles chez le gardien.
+Ceux qui ne reviennent jamais sont les naissances moins `hourUsed` et `hourLost`. Une heure finie par un combat entre joueurs, réglé
+avant la visite, n'est pas comptée.
+
+## Essais réécrits
+
+Aucun contrôle n'est relâché. Trois essais de l'ADR 0246 étaient faux par nature, puisque les visites comptent maintenant :
+
+- « des visites ou une seule après l'absence : la même partie » devient « les mêmes visites, reçues à la même heure, donnent la même partie » ;
+- « compte une seule fois qui est encore là à la fin » devient « chaque mesure d'heure compte une fois » ;
+- « d'un bond ou par petits pas, c'est pareil » garde sa règle entre deux signes. La récolte automatique n'y est essayée que
+  sans absence : en pause, elle rencontre un défaut plus ancien, ci-dessous.
+
+Les essais qui disaient « heure finie » en posant `energyAt` posent aussi `firstHour: null`. L'essai du robot passe dans
+`packages/bots/src/first-hour.test.ts`, avec les mêmes contrôles.
+
+## Défaut plus ancien, laissé tel quel
+
+Pendant une absence calculée d'un seul bond, la récolte automatique ne compte pas les points d'énergie revenus entre deux départs.
+Calculée par petits pas, la même absence peut finir avec une jauge différente. Le défaut est déjà dans la branche de départ, hors de la première heure.
+Le corriger donnerait plus de récoltes à tous les absents : c'est un choix d'équilibrage, à décider à part.
+
+## Ce qui reste à mesurer
+
+La première heure de huit parties, la saison des huit mondes, le défi du premier jour, le duel du monde 7/27/4, et le cas « 3 minutes
+de jeu, retour 2 heures plus tard ». Les robots posent maintenant une présence au début et à la fin de chaque connexion, comme un vrai
+appareil. Celui de dix connexions joue 15 minutes à chaque visite du premier jour : son heure couvre environ quatre visites au lieu
+d'une. Le propriétaire a accepté « environ 8 débutants sur 10 » pour le défi du premier jour ; nettement plus, il faudra lui
+redemander.
+
+## Ce qu'on vérifie
+
+- `packages/core/src/energy.test.ts` et `save-first-hour.test.ts` : la règle, le hasard des signes, la réserve, la relecture d'une partie 46.
+- `packages/server/src/firstHour.test.ts` et `sorties.test.ts` : ordre rejoué, deux appareils, retour sans visite, combat pendant l'absence.
+- `packages/client/src/game/firstHour.test.ts` et `journal.test.ts` : page cachée puis revenue, « Refaire » au retour.
+- `packages/bots/src/first-hour.test.ts` : l'heure des robots, d'une traite et en courtes visites.
+- `scripts/essais/energie-premiere-heure.cjs` : la jauge, l'aide, les nouveautés et le gardien, en français et en anglais.
