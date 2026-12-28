@@ -247,7 +247,6 @@ async function failures({ browser, site, size, lang }) {
   const name = `${lang}-${String(size.width)}`;
   const page = await visitor(browser, size, lang);
   await clean(page, site.base);
-  await page.call("Network.setBypassServiceWorker", { bypass: true });
   await trial(page, site, lang);
   await openSettings(page);
   site.rules.gone = fileOf(other(lang));
@@ -287,7 +286,6 @@ async function retried({ browser, site, size, lang }) {
   const name = `${lang}-${String(size.width)}`;
   const page = await visitor(browser, size, lang);
   await clean(page, site.base);
-  await page.call("Network.setBypassServiceWorker", { bypass: true });
   await trial(page, site, lang);
   await openSettings(page);
   site.rules.broken = fileOf(other(lang));
@@ -347,7 +345,6 @@ async function noLanguage({ browser, site, size, lang }) {
   const name = `${lang}-${String(size.width)}`;
   const page = await visitor(browser, size, lang);
   await clean(page, site.base);
-  await page.call("Network.setBypassServiceWorker", { bypass: true });
   site.rules.gone = fileOf(lang);
   await page.call("Page.navigate", { url: `${site.base}/?vitesse=60` });
   await until(page, PLAYING);
@@ -364,7 +361,6 @@ async function noLanguage({ browser, site, size, lang }) {
 
   const alone = await visitor(browser, size, lang);
   await clean(alone, site.base);
-  await alone.call("Network.setBypassServiceWorker", { bypass: true });
   site.rules.gone = LANGUAGE_FILE;
   await alone.call("Page.navigate", { url: `${site.base}/?vitesse=60` });
   await until(alone, `${LOST} !== null`);
@@ -416,9 +412,9 @@ async function owed({ browser, site, size, lang }) {
   const name = `${lang}-${String(size.width)}`;
   const page = await visitor(browser, size, lang);
   await clean(page, site.base);
-  await page.call("Network.setBypassServiceWorker", { bypass: true });
-  await trial(page, site, lang);
-  site.rules.broken = fileOf(lang);
+  await trial(page, site, other(lang));
+  await page.evaluate(`localStorage.setItem("o27.langue", "${lang}")`);
+  site.rules.gone = fileOf(lang);
   await load(page, `${site.base}/`);
   await sleep(1500);
   await closeWindows(page);
@@ -426,8 +422,10 @@ async function owed({ browser, site, size, lang }) {
   const note = await page.evaluate(NOTE);
   await save(page, `langue-due-${name}`);
   check(`due-${name} : la rangée dit que sa langue manque`, note !== null, note);
+  const guarded = await page.evaluate("navigator.serviceWorker.controller !== null");
+  check(`due-${name} : la réserve de l'appareil est active`, guarded, guarded);
   const before = await page.evaluate(ENTRY);
-  site.rules.broken = null;
+  site.rules.gone = null;
   const back = await until(page, HTML_LANG, lang, 40_000);
   check(`due-${name} : sa langue revient seule, sans rien toucher`, back === lang, back);
   await sleep(300);
@@ -447,7 +445,6 @@ async function deployed({ browser, site, size, lang }) {
   const name = `${lang}-${String(size.width)}`;
   const page = await visitor(browser, size, lang);
   await clean(page, site.base);
-  await page.call("Network.setBypassServiceWorker", { bypass: true });
   site.rules.gone = LANGUAGE_FILE;
   site.asked.length = 0;
   await page.call("Page.navigate", { url: `${site.base}/?vitesse=60` });
@@ -470,7 +467,6 @@ async function closed({ browser, site, size, lang }) {
   const name = `${lang}-${String(size.width)}`;
   const page = await visitor(browser, size, lang);
   await clean(page, site.base);
-  await page.call("Network.setBypassServiceWorker", { bypass: true });
   await trial(page, site, lang, "state.seasonStart = Date.now() - 28 * 86_400_000;");
   await save(page, `saison-close-1-${name}`);
   await touch(page, "account-open");

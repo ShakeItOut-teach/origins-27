@@ -12,6 +12,7 @@ const TYPES = {
   ".woff2": "font/woff2",
   ".webmanifest": "application/manifest+json",
 };
+const KEPT_BY_BROWSER = "public, max-age=14400, must-revalidate";
 const GAME_SERVER = /https:\/\/[a-z]+\.supabase\.co/g;
 
 const readable = (dist, name) => {
@@ -39,7 +40,10 @@ async function serveSite(dist) {
       const gone = rules.gone?.test(pathname) === true;
       const file = (gone ? null : readable(dist, wanted)) ?? path.join(dist, "index.html");
       const kind = path.extname(file);
-      response.writeHead(200, { "Content-Type": TYPES[kind] ?? "application/octet-stream" });
+      response.writeHead(200, {
+        "Content-Type": TYPES[kind] ?? "application/octet-stream",
+        ...(pathname === "/" ? {} : { "Cache-Control": KEPT_BY_BROWSER }),
+      });
       if (kind !== ".js") {
         response.end(fs.readFileSync(file));
         return;

@@ -11,7 +11,7 @@ const NO_TUTORIAL = {
   "o27.tutos.v1": JSON.stringify({ done: TUTORIALS, skipped: [] }),
 };
 
-const prepare = ({ tier, change }) => `(() => {
+const prepare = ({ tier, change, lang }) => `(() => {
   if (sessionStorage.getItem("essai-pret") === "1") {
     const raw = localStorage.getItem("o27.partie-essai.v1");
     if (raw) {
@@ -24,7 +24,7 @@ const prepare = ({ tier, change }) => `(() => {
   }
   if (sessionStorage.getItem("essai")) return;
   localStorage.clear();
-  localStorage.setItem("o27.langue", "fr");
+  localStorage.setItem("o27.langue", "${lang}");
   sessionStorage.setItem("essai", "1");
 })();`;
 
@@ -70,7 +70,7 @@ async function load(page, url) {
 }
 
 async function openTrial(page, { base, tier, change = "", local = {} }) {
-  await page.before(prepare({ tier, change }));
+  await page.before(prepare({ tier, change, lang: local["o27.langue"] ?? "fr" }));
   await load(page, `${base}/?vitesse=60`);
   await sleep(2500);
   for (const id of ["arrival-descend", "arrival-skip", "opening-start"]) {

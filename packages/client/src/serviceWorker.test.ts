@@ -19,6 +19,7 @@ const ORIGIN = "https://origins27.com";
 const CACHE = /const CACHE = "([^"]+)";/.exec(SOURCE)?.[1] ?? "";
 
 class Kept {
+  readonly ok = true;
   readonly body: string;
   readonly type: string;
   readonly headers = {
@@ -73,7 +74,14 @@ interface Event {
   respondWith(answer: Promise<unknown>): void;
 }
 
-function device(old: string, kept: Readonly<Record<string, Kept>>) {
+const MISSING = "une erreur de réseau";
+type Network = (
+  request: { readonly url: string },
+  how?: { readonly cache?: string },
+) => Promise<Kept>;
+const offline: Network = () => Promise.reject(new Error("hors connexion"));
+
+function device(old: string, kept: Readonly<Record<string, Kept>>, network = offline) {
   const shelves = new Map<string, Shelf>();
   const shelf = new Shelf();
   for (const [path, response] of Object.entries(kept)) shelf.entries.set(href(path), response);
@@ -104,7 +112,8 @@ function device(old: string, kept: Readonly<Record<string, Kept>>) {
       },
       delete: (name: string) => Promise.resolve(shelves.delete(name)),
     },
-    fetch: () => Promise.reject(new Error("hors connexion")),
+    fetch: network,
+    Response: { error: () => MISSING },
   };
   runInNewContext(SOURCE, context);
   async function dispatch(type: string, request?: Event["request"]): Promise<unknown> {
@@ -229,5 +238,49 @@ describe("la réserve de l'appareil change de nom (sw.js, ADR 0155)", () => {
     await expect(dispatch("activate")).rejects.toThrow("réserve pleine");
     expect(shelves.has("o27-v2")).toBe(false);
     expect(claims.length).toBe(1);
+  });
+});
+
+describe("le site rend sa page à la place d'un fichier absent (sw.js, F-21)", () => {
+  const path = "/assets/texts-fr-abc.js";
+  const url = `${ORIGIN}${path}`;
+  const instead = html("la page du jeu");
+
+  function site(kept: Readonly<Record<string, Kept>> = {}) {
+    const online = { file: null as Kept | null };
+    const browser = new Map<string, Kept>();
+    const asked: (string | undefined)[] = [];
+    const network: Network = (request, how) => {
+      asked.push(how?.cache);
+      const known = how?.cache === "reload" ? undefined : browser.get(request.url);
+      const answer = known ?? online.file ?? instead;
+      browser.set(request.url, answer);
+      return Promise.resolve(answer.clone());
+    };
+    return { online, asked, ...device(CACHE, kept, network) };
+  }
+
+  it("une page rendue à la place d'un fichier absent n'est pas gardée : le fichier revenu est servi", async () => {
+    const { online, shelves, dispatch } = site();
+    expect(await dispatch("fetch", file(path))).toBe(MISSING);
+    expect(shelves.get(CACHE)?.entries.has(url)).toBe(false);
+    online.file = js("français");
+    expect(await bodyOf(dispatch("fetch", file(path)))).toBe("français");
+    expect(shelves.get(CACHE)?.entries.get(url)?.body).toBe("français");
+  });
+
+  it("une page déjà gardée sous /assets/ n'est pas resservie", async () => {
+    const { online, shelves, dispatch } = site({ [path]: instead });
+    online.file = js("français");
+    expect(await bodyOf(dispatch("fetch", file(path)))).toBe("français");
+    expect(shelves.get(CACHE)?.entries.get(url)?.body).toBe("français");
+  });
+
+  it("un fichier présent est demandé une seule fois, puis vient de la réserve", async () => {
+    const { online, asked, dispatch } = site();
+    online.file = js("français");
+    for (let visit = 0; visit < 2; visit += 1)
+      expect(await bodyOf(dispatch("fetch", file(path)))).toBe("français");
+    expect(asked).toEqual([undefined]);
   });
 });

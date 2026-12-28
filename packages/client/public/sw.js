@@ -70,8 +70,10 @@ async function pageFirstFromNetwork(request) {
 async function assetFirstFromCache(request) {
   const cache = await caches.open(CACHE);
   const kept = await cache.match(request);
-  if (kept !== undefined) return kept;
-  const fresh = await fetch(request);
+  if (kept !== undefined && !isPage(kept)) return kept;
+  let fresh = await fetch(request);
+  if (isPage(fresh)) fresh = await fetch(request, { cache: "reload" });
+  if (isPage(fresh)) return Response.error();
   if (fresh.ok) await cache.put(request, fresh.clone());
   return fresh;
 }
