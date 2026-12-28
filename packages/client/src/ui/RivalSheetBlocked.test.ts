@@ -135,14 +135,18 @@ describe("ce qui empêche d'attaquer ne vaut que pour « Attaquer »", () => {
 
   it("la première attaque, sans énergie : le bouton est allumé et dit qu'elle est offerte, une seule fois", () => {
     const tired = { ...ready, energy: 0 };
-    const said = { fr: "Offerte\u00a0: 0\u00a0énergie", en: "Free: 0 energy" };
+    const said = { fr: "Offerte", en: "Free" };
     for (const lang of ["fr", "en"] as const) {
       const html = sheet(tired, rival, lang);
       const [, tag = "", inside = ""] =
         /(<button[^>]*data-testid="rival-raid"[^>]*>)([^]*?)<\/button>/.exec(html) ?? [];
       expect(tag).not.toContain("disabled");
       expect(inside.replace(/<[^>]*>/g, "")).toContain(translate(lang, "action.raid"));
-      expect(inside.replace(/<[^>]*>/g, "")).toContain(said[lang]);
+      const offer = /<small data-testid="send-offer">([^]*?)<\/small>/.exec(inside)?.[1] ?? "";
+      expect(offer.replace(/<[^>]*>/g, "").trim()).toBe(`${said[lang]} 0`);
+      expect(offer).toContain('data-icon="energy"');
+      expect(offer).toContain('<span class="fact-text">0</span>');
+      expect(offer).toMatch(new RegExp(`aria-label="${translate(lang, "label.energy")}[^"]*0"`));
     }
     const other = nearRivals(ready).find((one) => one.id !== rival.id && !isAlly(ready, one));
     if (other === undefined) throw new Error("autre rival attendu");
@@ -152,6 +156,11 @@ describe("ce qui empêche d'attaquer ne vaut que pour « Attaquer »", () => {
     expect(sheet({ ...later, energy: 100 }, other)).not.toContain('data-testid="send-offer"');
     const busy = { ...tired, placeReadyAt: { [rival.id]: ready.now + HOUR } };
     expect(sheet(busy, rival)).not.toContain('data-testid="send-offer"');
+  });
+
+  it("l'éclair de la mention prend la couleur du texte du bouton (G-09)", () => {
+    const css = readSheet("../ui/SendSheet.css");
+    expect(css).toMatch(/\.send-actions small \[data-icon="energy"\] \{\s*color: inherit;/);
   });
 
   it("une marche vers ce rival : aucune raison, et « Espionner » reste allumé", () => {

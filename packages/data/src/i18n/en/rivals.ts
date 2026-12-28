@@ -22,7 +22,7 @@ export const enRivals = {
   "spy.troops": "Its troops (attack strength): between {a} and {b}.",
   "spy.troopsExact": "Its troops (attack strength): {n}.",
   "action.raid": "Attack",
-  "action.raidOffered": "Free: {n} energy",
+  "action.raidOffered": "Free",
   "action.strikeRaid": "Catch the bubble.",
   "state.spied": "Spied on for",
   "state.rivalClosed": "On guard for",

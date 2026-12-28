@@ -213,7 +213,14 @@
 }
 
 .send-actions small {
-  font: 500 var(--font-size-1)/1.2 var(--font-text);
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  font: 400 var(--font-size-1)/1.35 var(--font-text);
+}
+
+.send-actions small [data-icon="energy"] {
+  color: inherit;
 }
 
 .send-actions b {

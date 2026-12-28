@@ -23,7 +23,7 @@ Ce que le code faisait, reproduit par des essais avant d'y toucher :
 
 1. **La première attaque contre un rival coûte 0 énergie** au lieu de 2 (`rivals.raid.firstEnergy`). La règle vit dans le moteur
    (`core/first-raid.ts`), et l'ordre passe par le serveur comme les autres.
-2. **Le bouton le dit** : « Attaquer », le nombre de cellules, et dessous « Offerte : 0 énergie ». L'énergie de l'en-tête affiche 0 aussi.
+2. **Le bouton le dit** : « Attaquer », le nombre de cellules, et dessous « Offerte », l'éclair et son chiffre, 0. L'énergie de l'en-tête affiche 0 aussi.
 3. **Le guide montre tous les rivaux qu'on peut attaquer.** La petite cellule reste sur le premier, avec le cadre qui respire ; les autres
    portent le même cadre, fixe. Un allié, un rival encore sur ses gardes, un joueur protégé ou trop jeune n'en porte pas. L'objectif devient « Attaquez le rival de votre choix. »
 4. **Attaquer n'importe quel rival, robot ou joueur, finit le tuto**, depuis la liste ou la carte, avant ou pendant le tuto, même si

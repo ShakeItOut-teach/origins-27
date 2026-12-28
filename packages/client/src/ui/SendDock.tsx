@@ -3,12 +3,14 @@ import type { ReactNode } from "react";
 import { missingText } from "../game/cutText";
 import { noteGesture } from "../game/gestures";
 import { keepKeyboard } from "../game/keyboardRoom";
+import type { SendOffer } from "../game/sendText";
 import { shortfall } from "../game/targetForecast";
 import type { Fight, Shortfall } from "../game/targetForecast";
 import { fillText, formatCount, formatShortCount, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import type { PartyPick } from "../game/useParty";
 import { LineIcon } from "./LineIcon";
+import { SendFact } from "./SendFact";
 import { TargetForecast } from "./TargetForecast";
 import { TroopIcon } from "./TroopGlyph";
 
@@ -24,7 +26,7 @@ interface Props {
   readonly spy?: { readonly first: boolean; readonly button: ReactNode } | undefined;
   readonly note?: string | undefined;
   readonly label: string;
-  readonly offer?: string | undefined;
+  readonly offer?: SendOffer | undefined;
   readonly testId: string;
   readonly onSend: () => void;
 }
@@ -68,7 +70,12 @@ export function SendDock(props: Props) {
             onClick={props.onSend}
           >
             {offer === undefined ? line : <span className="send-line">{line}</span>}
-            {offer !== undefined && <small data-testid="send-offer">{offer}</small>}
+            {offer !== undefined && (
+              <small data-testid="send-offer">
+                {offer.word}{" "}
+                <SendFact lang={lang} icon="energy" name="label.energy" value={offer.energy} />
+              </small>
+            )}
           </button>
         </div>
       </div>
