@@ -1,7 +1,7 @@
 import { applyOrder, createPlayer, tutorialLoot } from "@o27/core";
 import type { OrderResult } from "@o27/core";
 import type { Order } from "@o27/data";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { startTutorial } from "./tutorial";
 import { claimReward, rewardDue, rewardGains, shownReward } from "./tutorialReward";
 import { openSession } from "./tutorialRun";
@@ -33,16 +33,6 @@ describe("la demande au moteur", () => {
 
   it("rend ce que le moteur a donné", () => {
     expect(claimReward("Harvest", send)).toEqual({ id: "Harvest", loot: tutorialLoot("Harvest") });
-  });
-
-  it("déjà donnée par ce que le joueur vient de faire : montrée, sans la redemander", () => {
-    const loot = tutorialLoot("Attack");
-    const event = { type: "tutorialRewarded", at: T0, tutorial: "Attack", loot } as const;
-    const asked = vi.fn(send);
-    expect(claimReward("Attack", asked, [event])).toEqual({ id: "Attack", loot });
-    expect(asked).not.toHaveBeenCalled();
-    expect(claimReward("Harvest", asked, [event])?.id).toBe("Harvest");
-    expect(asked).toHaveBeenCalledOnce();
   });
 
   it("rien si le moteur refuse", () => {

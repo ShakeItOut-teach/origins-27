@@ -5816,26 +5816,36 @@ propriétaire. Les mesures faites avant ce jour, avec l'ancien robot, ne se comp
 
 **Intention :** le tuto « Attaquer » ne bloque plus un joueur à court d'énergie.
 
-**Changement :** `rivals.raid.firstEnergy`, 0, une fois par saison ; les suivantes coûtent toujours 2 (`rivals.raid.energy`). Le petit
-cadeau du tuto (40 sucre, 20 briques, 3 protéines) vient avec cette attaque, au lieu d'être demandé après. Aucun autre chiffre.
+**Changement :** `rivals.raid.firstEnergy`, 0, une fois par saison ; les suivantes coûtent toujours 2 (`rivals.raid.energy`). Aucun autre
+chiffre : le petit cadeau du tuto se donne comme avant.
 
 **Mesure, joueur présent (dix connexions par jour), neuf mondes** : le jour où tout est au rang 20.
 
-| Graine / monde / place         | 7/27/4 | 7/27/5 | 7/31/4 | 7/33/12 | 1/27/4 | 1/31/4 | 1/33/12 | 3/27/4 | 3/33/12 | Médiane |
-| ------------------------------ | ------ | ------ | ------ | ------- | ------ | ------ | ------- | ------ | ------- | ------- |
-| Avant                          | 24     | 25     | 24     | 26      | 22     | 23     | 24      | 22     | 24      | 24      |
-| 0 énergie, sans le cadeau      | 24     | 25     | 24     | 25      | 22     | 23     | 22      | 24     | 23      | 24      |
-| Le cadeau, à 2 énergie         | 24     | 25     | 24     | 26      | 22     | 23     | 24      | 24     | 24      | 24      |
-| Après (0 énergie et le cadeau) | 25     | 25     | 24     | 25      | 22     | 24     | 25      | 24     | 24      | 24      |
+| Graine / monde / place | 7/27/4 | 7/27/5 | 7/31/4 | 7/33/12 | 1/27/4 | 1/31/4 | 1/33/12 | 3/27/4 | 3/33/12 | Médiane |
+| ---------------------- | ------ | ------ | ------ | ------- | ------ | ------ | ------- | ------ | ------- | ------- |
+| Avant                  | 24     | 25     | 24     | 26      | 22     | 23     | 24      | 22     | 24      | 24      |
+| Après                  | 24     | 25     | 24     | 25      | 22     | 23     | 22      | 24     | 23      | 24      |
 
-La médiane ne bouge pas. Chaque monde bouge de zéro à deux jours, dans les deux sens : un départ différent change toute la suite de la
-saison du robot. Ce robot ne demandait jamais les cadeaux des tutos ; il en reçoit un maintenant, alors qu'un vrai joueur l'avait déjà.
+La médiane ne bouge pas, et la borne du jour 24 (`human.test.ts`, monde 7/27/4) tient. Chaque monde bouge de zéro à deux jours, dans les
+deux sens : un départ différent change toute la suite de la saison du robot.
 
-**Dans le monde 27**, celui de `human.test.ts`, le présent passe du jour 24 au jour 25. La borne du contrôle est le jour 24 au plus : **elle
-est dépassée, le contrôle est rouge**, et il n'est pas touché. Avant ce changement, deux des neuf mondes la dépassaient déjà.
+**Le tournoi, dans les mêmes mondes.** « Pilleur » : ses duels contre le présent, sur trois ; il lui en faut deux. « Lignée » : les
+rencontres gagnées par la meilleure lignée, à armée égale, dans la pire des quatre parties (pilleur, présent, récolteur, paisible) ; huit est une lignée invincible, et le contrôle refuse.
 
-**Les autres contrôles des robots** (`packages/bots`) sont verts.
+| Graine / monde / place | 7/27/4 | 7/27/5 | 7/31/4 | 7/33/12 | 1/27/4 | 1/31/4 | 1/33/12 | 3/27/4 | 3/33/12 |
+| ---------------------- | ------ | ------ | ------ | ------- | ------ | ------ | ------- | ------ | ------- |
+| Pilleur, avant         | 2      | 2      | 2      | 2       | **1**  | 2      | 2       | 2      | 2       |
+| Pilleur, après         | **1**  | 2      | 2      | 2       | 2      | 2      | 2       | 2      | 2       |
+| Lignée, avant          | 6,5    | **8**  | 6,5    | 7       | 7,5    | 7      | 6,5     | 6,5    | 7       |
+| Lignée, après          | **8**  | **8**  | 6,5    | 7       | 7      | 7      | 7       | 7      | 7,5     |
 
-**Pas mesuré** : les autres rythmes monde par monde ; `pnpm test:mondes` ; de vrais joueurs.
+Le pilleur bat le récolteur et le paisible dans les neuf mondes, avant et après.
+
+**Deux contrôles sont rouges** dans `tournoi.test.ts`, qui ne joue que le monde 7/27/4 : « le combattant passe devant le fermier » (1 duel
+au lieu de 2 au moins) et « aucune lignée ne gagne toutes ses rencontres » (8, il faut moins de 8, dans la partie du présent). Ils ne sont pas touchés. Avant ce changement, un
+monde sur neuf manquait déjà le premier (1/27/4) et un sur neuf le second (7/27/5). Après, c'est un sur neuf et deux sur neuf.
+`tournoi-mondes.test.ts`, qui joue le premier sur plusieurs mondes, est vert. Les autres contrôles des robots aussi (170 sur 172).
+
+**Pas mesuré** : `pnpm test:mondes`, qui juge les lignées en médiane sur huit mondes ; de vrais joueurs.
 
 **À surveiller** : `tutoGoAttack`, `tutoOkAttack` et `tutoNoAttack`.

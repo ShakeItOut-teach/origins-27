@@ -65,7 +65,7 @@ function atTier5(troops: Partial<Record<TroopId, number>> = {}, seed = 7): Playe
     ...state,
     shieldUntil: T0 + 12 * HOUR,
     nextRaidAt: T0 + 19 * HOUR,
-    tutorialRewards: ["Attack"],
+    firstRaidDone: true,
   };
 }
 
@@ -807,7 +807,7 @@ describe("garanties du moteur avec les rivaux", () => {
       organelles: Object.fromEntries(Object.entries(organelles).filter(([key]) => key !== "wall")),
     });
     const back = deserializeState(text);
-    expect(back.version).toBe(45);
+    expect(back.version).toBe(46);
     expect(back.organelles.wall).toBe(0);
     expect(back.nextRaidAt).toBeNull();
     expect(back.troops.hunter).toBe(3);

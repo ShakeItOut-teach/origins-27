@@ -1,9 +1,9 @@
 # ADR 0241 — La première attaque contre un rival est offerte, et le tuto les montre tous
 
 Date : 2026-12-28 · État : acceptée pour la demande citée (propriétaire, 27/12/2026) ; les points marqués « Choix de Claude » restent à
-confirmer. Branche `premiere-attaque-offerte`. Complète l'ADR 0068 (les tutos) et change en partie l'ADR 0070 (la récompense d'un tuto),
-pour « Attaquer » seulement. S'appuie sur l'ADR 0092 (le cadre du tuto) et l'ADR 0235 (la petite cellule). La forme de la partie
-gardée ne change pas (version 45) ; rien sur la base de données, aucune dépendance.
+confirmer. Branche `premiere-attaque-offerte`. Complète l'ADR 0068 (les tutos). S'appuie sur l'ADR 0070 (la récompense d'un tuto),
+l'ADR 0092 (le cadre du tuto) et l'ADR 0235 (la petite cellule), qui ne changent pas. La partie gardée passe de la version 45 à la 46
+(B-20, C-16) ; rien sur la base de données, aucune dépendance.
 
 ## Contexte
 
@@ -32,28 +32,39 @@ Ce que le code faisait, reproduit par des essais avant d'y toucher :
 
 ## Comment le jeu s'en souvient
 
-Aucun champ nouveau. La partie garde déjà les tutos récompensés (`tutorialRewards`). L'attaque offerte y inscrit « Attaquer » et donne aussitôt
-le petit cadeau de ce tuto (40 sucre, 20 briques, 3 protéines), celui que le joueur recevait déjà à la fin du tuto. Elle n'est offerte que si « Attaquer » n'y est pas
-et si la partie ne montre aucune attaque passée : ni rival vaincu, ni attaque en route, ni rapport d'attaque. L'écran montre le cadeau à la fin du tuto sans le redemander.
+Un champ nouveau dans la partie : `firstRaidDone`, « première attaque faite ». Le moteur le pose quand la première attaque part, contre
+un robot ou un joueur, depuis la liste ou la carte. Rien ne le retire ensuite. Une partie neuve ne l'a pas, donc chaque saison en offre une.
 
-| Joueur                                              | Sa prochaine attaque                                                    |
-| --------------------------------------------------- | ----------------------------------------------------------------------- |
-| Nouveau                                             | offerte                                                                 |
-| En cours de partie, jamais attaqué                  | offerte                                                                 |
-| En cours de partie, tuto fini ou attaque déjà faite | 2 énergie                                                               |
-| « Non merci », ou tuto passé, jamais attaqué        | offerte, et le petit cadeau vient avec elle                             |
-| « J'ai déjà joué » (une saison d'avant)             | 2 énergie, une fois le cadeau du tuto reçu ; offerte s'il attaque avant |
-| Saison nouvelle                                     | offerte de nouveau : la partie repart de zéro                           |
+Le petit cadeau du tuto (ADR 0070) n'en dépend pas et ne change pas : il vient à la fin du tuto, une fois.
 
-Un cas passe entre les mailles : un joueur qui a refusé le tuto, attaqué, toujours perdu, et dont les rapports sont effacés depuis. Sa
-prochaine attaque est offerte, une fois.
+| Joueur                                             | Sa prochaine attaque                              |
+| -------------------------------------------------- | ------------------------------------------------- |
+| Nouveau                                            | offerte                                           |
+| En cours de partie, jamais attaqué                 | offerte                                           |
+| En cours de partie, tuto récompensé ou attaque vue | 2 énergie                                         |
+| « Non merci », ou tuto passé, jamais attaqué       | offerte, sans cadeau (ADR 0235)                   |
+| « J'ai déjà joué » (une saison d'avant)            | offerte, comme à tout le monde ; le cadeau à part |
+| Saison nouvelle                                    | offerte de nouveau : la partie repart de zéro     |
+
+La règle tient en une phrase pour le joueur : **la première attaque de la saison est offerte.**
+
+### La version 46
+
+- **Une partie de la version 45 ou d'avant** est relue ainsi : « faite » si le cadeau d'« Attaquer » est déjà reçu, si une attaque est en route,
+  si un rapport d'attaque est gardé, ou si un rival a déjà été pillé cette saison. Sinon « pas faite » : dans le doute, offerte.
+- **Un joueur sans aucune de ces traces** (tuto refusé, attaques toutes perdues, rapports effacés) reçoit une attaque offerte, une fois.
+- **« J'ai déjà joué » touché avant la mise à jour** : le cadeau est déjà reçu, donc « faite », même sans attaque. Ces joueurs-là, et eux
+  seuls, paient leur première attaque de la saison en cours.
+- **Écrit seulement quand il est vrai** : une partie qui n'a jamais attaqué ne change que de numéro. Une valeur abîmée est refusée.
+- **Un site resté ouvert en version 45** : ses ordres sont encore acceptés, et son attaque part offerte. La partie qui lui revient est en 46 : il
+  propose de recharger, comme aux montées précédentes. Avant de recharger, il peut montrer l'attaque éteinte : l'ancien écran ne connaît pas l'attaque offerte.
+- **Pas de retour arrière simple** : une partie écrite en 46 est refusée par un moteur en 45. Si cette mise en ligne casse, elle se répare
+  (ADR 0217, encore sur sa branche).
 
 ## Choix de Claude, à confirmer
 
 - **Chasser un animal ne finit pas le tuto** et ne prend pas l'attaque offerte : la demande dit « l'attaque d'un rival », et la chasse a son tuto.
 - **Offerte à tous, tuto suivi ou non.** Le serveur ne sait pas si un tuto est en cours : cela vit sur l'appareil (ADR 0070).
-- **« Non merci » reçoit le petit cadeau avec son attaque**, alors que l'ADR 0235 dit qu'un tuto refusé ne rapporte pas. L'éviter demande un champ
-  de plus dans la partie, donc une version de plus.
 - **Contre un vrai joueur aussi.** Le bouclier, les deux attaques par jour et les autres refus ne changent pas.
 - **« Espionner » encadre aussi tous les rivaux** : même liste, même geste.
 
@@ -64,8 +75,8 @@ des finis doit monter. Les refus `noEnergy` comptés par le serveur ne disent ri
 
 ## Écarté
 
-- **Un champ « première attaque faite »** dans la partie : une version de plus pour un fait qu'elle garde déjà. Il reste la voie à prendre si le
-  cadeau de « Non merci » gêne.
+- **Se servir du cadeau du tuto comme mémoire** (`tutorialRewards`), sans champ ni version : essayé, puis retiré. « Non merci » recevait
+  un cadeau que l'ADR 0235 lui refuse, et le rythme mesuré des robots passait la borne du jour 24.
 - **Rendre l'énergie après coup** : à 0 point, l'attaque serait encore refusée.
 - **Un seul cadre autour de la liste** : il entourerait aussi les rivaux qu'on ne peut pas attaquer.
 - **Une petite cellule sur chaque rival** : un seul appel à la fois (G-51).
@@ -73,12 +84,15 @@ des finis doit monter. Les refus `noEnergy` comptés par le serveur ne disent ri
 ## Contrôles
 
 - `core/first-raid.test.ts` : partie à 0 énergie contre chaque rival, la suivante au prix, l'annulation, la relecture, dix jours plus tard,
-  le cadeau une seule fois, la chasse, l'attaque subie, l'ordre refusé, les parties en cours.
-- `server/sorties.test.ts` : contre un vrai joueur, l'ordre rejoué, l'annulation, deux départs au même instant, le cadeau déjà pris.
-- `game/useTutorial.test.ts` : les cadres, un autre rival que celui du guide, l'attaque d'avant le tuto.
-- `game/tutorialGoals.test.ts`, `game/tutorialReward.test.ts`, `game/tutorialFrame.test.ts`, `ui/RivalSheetBlocked.test.ts`.
+  le cadeau du tuto à part, la chasse, l'attaque subie, l'ordre refusé.
+- `core/save-first-raid.test.ts` : l'exemple figé de la version 46, une partie 45 avec et sans chaque trace, la valeur abîmée.
+- `server/sorties.test.ts` : contre un vrai joueur, l'ordre rejoué, l'annulation, deux départs au même instant, le cadeau déjà pris, un site
+  resté ouvert en 45.
+- `game/useTutorial.test.ts` : les cadres, un autre rival que celui du guide et son cadeau, l'attaque d'avant le tuto, « Non merci » sans cadeau.
+- `game/tutorialGoals.test.ts`, `game/tutorialFrame.test.ts`, `ui/RivalSheetBlocked.test.ts`.
+- `scripts/essais/premiere-attaque.cjs` : la liste, la fiche et la carte dans un navigateur, quatre tailles et deux langues.
 
 ## Reste ouvert
 
-- Rien n'a encore été regardé dans un navigateur ni sur un téléphone.
-- L'effet sur les robots est dans `docs/equilibrage/journal.md` : un contrôle de rythme y est rouge.
+- Rien n'a encore été regardé dans un navigateur ni sur un téléphone : le script d'essai est écrit, pas lancé.
+- L'effet sur les robots est dans `docs/equilibrage/journal.md` : deux contrôles du tournoi y sont rouges.

@@ -148,7 +148,7 @@ Le tuto « Le compagnon » n'existe plus depuis l'ADR 0170 (23/12/2026).
    « Espionner » à l'envoi d'une sonde (`rivalSpied`, ou `rivalSpyFailed` quand elle est
    perdue : l'état ne garde que les espionnages réussis, et les oublie à l'expiration) ;
    « Attaquer » au départ d'un pillage (`raidSent`), et parce que la première attaque offerte est
-   déjà prise, même avant le tuto (`firstRaidOffered`, ADR 0241). Un tuto qui commence déjà fait est compté fini
+   déjà faite, même avant le tuto (`firstRaidDone`, ADR 0241). Un tuto qui commence déjà fait est compté fini
    sans temps du premier geste ; « À savoir » et la récompense viennent comme pour les autres.
    À l'inverse, ses gestes faits sans que le but le soit (le bouton d'une autre fiche, un ordre
    refusé) ne le finissent pas : il revient à son dernier geste. Un tuto rejoué depuis l'aide se

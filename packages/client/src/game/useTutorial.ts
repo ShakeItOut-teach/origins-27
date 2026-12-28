@@ -33,7 +33,7 @@ import { canSkipAll, refuseAll, seasonMove, skipAll } from "./tutorialSeason";
 import type { TutorialReward } from "./tutorialReward";
 import type { Band, Move, Ring, Scene, TutorialSession } from "./tutorialRun";
 import type { Place, TabsContext } from "./tabs";
-import type { GameEvent, PlayerState } from "@o27/core";
+import type { PlayerState } from "@o27/core";
 import type { GameStore } from "./store";
 import type { TutorialId, TutorialMark } from "@o27/data";
 
@@ -208,14 +208,14 @@ export function useTutorial(input: TutorialInput): TutorialView {
   const latest = useRef(input);
   latest.current = input;
 
-  const apply = useCallback((move: Move, events: readonly GameEvent[] = []) => {
+  const apply = useCallback((move: Move) => {
     if (move.session === current.current) return;
     const due = move.claim ?? rewardDue(current.current, move.session);
     current.current = move.session;
     setSession(move.session);
     for (const gesture of move.gestures) noteGesture(gesture);
     if (move.save) saveTutorialMemory(window.localStorage, move.session.memory);
-    const got = due === null ? null : claimReward(due, latest.current.store.send, events);
+    const got = due === null ? null : claimReward(due, latest.current.store.send);
     if (got !== null) noteGesture("tutoReward");
     if (due !== null || move.session.running !== null) setReward(got);
   }, []);
@@ -250,7 +250,7 @@ export function useTutorial(input: TutorialInput): TutorialView {
   useEffect(
     () =>
       onEvents((events) => {
-        apply(happened(current.current, events, latest.current.state.now), events);
+        apply(happened(current.current, events, latest.current.state.now));
       }),
     [apply, onEvents],
   );

@@ -385,6 +385,17 @@ describe("une fenêtre à la fois : les tutos et le petit menu du noyau (G-18)",
     expect(now().session.running).toBeNull();
     expect(now().session.memory.done.has("Attack")).toBe(true);
     expect(now().reward).toEqual({ id: "Attack", loot: tutorialLoot("Attack") });
+    expect(claimed).toEqual(["Attack"]);
+    unmount();
+  });
+
+  it("« Non merci », puis une attaque : elle part offerte, sans cadeau ni carte (ADR 0235)", () => {
+    const { view, now, attack, claimed, unmount } = attacking();
+    now().refuseAll();
+    attack(0);
+    const later = view(4_000_000);
+    expect(later.session.know).toBeNull();
+    expect(later.reward).toBeNull();
     expect(claimed).toEqual([]);
     unmount();
   });
@@ -397,6 +408,7 @@ describe("une fenêtre à la fois : les tutos et le petit menu du noyau (G-18)",
     const later = view(4_000_000);
     expect(later.session.running).toBeNull();
     expect(later.session.memory.done.has("Attack")).toBe(true);
+    expect(later.reward).toEqual({ id: "Attack", loot: tutorialLoot("Attack") });
     unmount();
   });
 

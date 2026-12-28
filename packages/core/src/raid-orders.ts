@@ -1,6 +1,5 @@
 import type { PreyKind } from "@o27/data";
 import { restingMs } from "./expeditions";
-import { takeFirstRaid } from "./first-raid";
 import { sortieTimes } from "./hunt-orders";
 import { partyOf } from "./hunt";
 import { missingTroops, troopsLeft } from "./party";
@@ -78,14 +77,14 @@ export function sendRaid(
   if (state.energy < offer.energy) return { error: "noEnergy" };
   const slot = human.target?.slot ?? null;
   const raid = raidFrom(state, { rival: rivalId, kind: rival.kind, slot }, offer, party);
-  const { state: gifted, events: gifts } = takeFirstRaid(state);
-  const sent = slot === null ? gifted : countAttack(gifted, slot);
+  const sent = slot === null ? state : countAttack(state, slot);
   return {
     state: addSortie(
       {
         ...dropShield(sent, sent.now),
         energy: state.energy - offer.energy,
         troops: troopsLeft(state, party),
+        firstRaidDone: true,
       },
       raid,
     ),
@@ -97,7 +96,6 @@ export function sendRaid(
         arrivesAt: raid.arrivesAt,
         returnsAt: raid.returnsAt,
       },
-      ...gifts,
     ],
   };
 }

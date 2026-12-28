@@ -21,6 +21,7 @@ import type { EvolutionId, PigmentId, TroopId, TutorialId, UndoTarget } from "@o
 import { PATH_TROOPS } from "./paths";
 import { readSplicing, writeSplicing } from "./save-splicing";
 import { readTrainingQueue, writeTrainingQueue } from "./save-births";
+import { writeFirstRaid } from "./save-first-raid";
 import { isCount, isRecord, readCounts } from "./save-guards";
 import { readIncoming, writeIncoming } from "./save-incoming";
 import { readPresenceOrganelles } from "./save-organelles";
@@ -104,12 +105,13 @@ type Extras = Pick<
  * choisi : une partie qui n'a ni l'un ni l'autre s'écrit comme avant (les sauvegardes figées se
  * relisent à l'identique).
  */
-export function writeExtras(state: PlayerState): Partial<Extras> {
+export function writeExtras(state: PlayerState): Partial<PlayerState> {
   const chests = writeChests(state.chests);
   const tutorials = state.tutorialRewards;
   return {
     chests,
     ...(tutorials.length === 0 ? {} : { tutorialRewards: [...tutorials] }),
+    ...writeFirstRaid(state),
     ...(state.pigment === null ? {} : { pigment: state.pigment }),
     ...(state.beatenRivals.length === 0 ? {} : { beatenRivals: [...state.beatenRivals] }),
     ...(state.undo === null ? {} : { undo: { ...state.undo, paid: { ...state.undo.paid } } }),

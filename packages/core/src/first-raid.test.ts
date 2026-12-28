@@ -1,7 +1,6 @@
-import { BALANCE, elementTier } from "@o27/data";
+import { BALANCE } from "@o27/data";
 import type { Order } from "@o27/data";
 import { describe, expect, it } from "vitest";
-import { takeFirstRaid } from "./first-raid";
 import {
   DAY_MS,
   MICRO,
@@ -9,13 +8,11 @@ import {
   applyOrder,
   createPlayer,
   deserializeState,
-  firstRaidOffered,
   firstSortie,
   nearRivals,
   partyOf,
   raidOffer,
   serializeState,
-  tutorialLoot,
   visiblePrey,
 } from "./index";
 import type { PlayerState } from "./index";
@@ -92,7 +89,7 @@ describe("la première attaque contre un rival est offerte", () => {
 
   it("la suivante coûte son prix, même partie dans la même seconde", () => {
     const { state } = sent(player(), raid(0));
-    expect(firstRaidOffered(state)).toBe(false);
+    expect(state.firstRaidDone).toBe(true);
     expect(raidOffer(state, target(1), NOW).energy).toBe(PRICE);
     expect(refusal(state, raid(1))).toBe("noEnergy");
     expect(sent({ ...state, energy: PRICE }, raid(1)).state.energy).toBe(0);
@@ -104,60 +101,38 @@ describe("la première attaque contre un rival est offerte", () => {
     expect(called.energy).toBe(0);
     const home = advance(called, NOW + 60_000).state;
     expect(firstSortie(home, "raid")).toBeNull();
-    expect(firstRaidOffered(home)).toBe(false);
+    expect(home.firstRaidDone).toBe(true);
     expect(refusal({ ...home, energy: 0, energyAt: home.now }, raid(0))).toBe("noEnergy");
   });
 
   it("rentrée, relue et des jours plus tard, elle ne revient pas", () => {
     const { state } = sent(player(), raid(0));
     const later = advance(state, NOW + 10 * DAY_MS).state;
-    expect(firstRaidOffered({ ...later, reports: [], beatenRivals: [] })).toBe(false);
-    expect(firstRaidOffered(deserializeState(serializeState(later), WORLD))).toBe(false);
+    expect(later.firstRaidDone).toBe(true);
+    expect(deserializeState(serializeState(later), WORLD).firstRaidDone).toBe(true);
   });
 
-  it("elle donne la récompense du tuto « Attaquer », une seule fois", () => {
+  it("elle ne touche pas au cadeau du tuto, et le prendre d'abord ne la retire pas (ADR 0070)", () => {
     const start = player();
     const { state, events } = sent(start, raid(0));
-    const loot = tutorialLoot("Attack");
-    expect(events).toContainEqual({ type: "tutorialRewarded", at: NOW, tutorial: "Attack", loot });
-    expect(state.resources.sugar).toBe(start.resources.sugar + loot.sugar * MICRO);
-    expect(refusal(state, { type: "claimTutorial", tutorial: "Attack" })).toBe("alreadyClaimed");
-    const again = sent({ ...state, energy: PRICE }, raid(1));
-    expect(again.events.some((event) => event.type === "tutorialRewarded")).toBe(false);
-  });
-
-  it("dès que l'attaque s'ouvre, le tuto a une récompense à prendre : elle ne reste jamais offerte", () => {
-    const young = player({ tier: elementTier("raid") });
-    expect(firstRaidOffered(takeFirstRaid(young).state)).toBe(false);
+    expect(events.map(({ type }) => type)).toEqual(["raidSent"]);
+    expect(state.resources).toEqual(start.resources);
+    expect(state.tutorialRewards).toEqual([]);
+    const claim: Order = { type: "claimTutorial", tutorial: "Attack" };
+    expect(refusal(state, claim)).toBeNull();
+    const gifted = sent(start, claim).state;
+    expect(gifted.firstRaidDone).toBe(false);
+    expect(sent(gifted, raid(0)).state.energy).toBe(0);
   });
 
   it("chasser ne la prend pas ; une attaque subie non plus", () => {
     const [prey] = visiblePrey(WORLD.worldSeed, WORLD.slot);
     if (prey === undefined) throw new Error("proie attendue");
     const hunt: Order = { type: "sendHunt", prey: prey.id, party: partyOf({ hunter: 5 }) };
-    expect(firstRaidOffered(sent(player({ energy: 10 }), hunt).state)).toBe(true);
-    const base = player();
-    const fought = { ...base, counters: { ...base.counters, rivalFights: 4 } };
-    expect(firstRaidOffered(fought)).toBe(true);
-  });
-
-  it("un ordre refusé ne la prend pas", () => {
-    const start = player();
-    expect(refusal(start, { ...raid(0), party: partyOf({ hunter: 31 }) } as Order)).toBe(
-      "noTroops",
-    );
-    expect(firstRaidOffered(start)).toBe(true);
-  });
-
-  it("une partie en cours qui a déjà attaqué ne la reçoit pas ; une qui n'a jamais attaqué, si", () => {
-    const report = advance(
-      sent(player({ tutorialRewards: ["Attack"], energy: PRICE }), raid(0)).state,
-      NOW + HOUR,
-    ).state.reports.filter((one) => one.kind === "raid");
-    expect(report).toHaveLength(1);
-    expect(firstRaidOffered(player({ reports: report }))).toBe(false);
-    expect(firstRaidOffered(player({ beatenRivals: [target(0).id] }))).toBe(false);
-    expect(firstRaidOffered(player({ tutorialRewards: ["Attack"] }))).toBe(false);
-    expect(firstRaidOffered(player({ tutorialRewards: ["Hunt", "Chest"] }))).toBe(true);
+    expect(sent(player({ energy: 10 }), hunt).state.firstRaidDone).toBe(false);
+    const calm = player({ shieldUntil: 0, nextRaidAt: NOW + HOUR });
+    const attacked = advance(calm, NOW + 12 * HOUR).state;
+    expect(attacked.reports.some(({ kind }) => kind === "defense")).toBe(true);
+    expect(attacked.firstRaidDone).toBe(false);
   });
 });

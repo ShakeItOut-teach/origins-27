@@ -206,10 +206,7 @@ describe("choisir son groupe contre un rival", () => {
     const build = translate("fr", "spy.needReceptors");
     expect(reason(html)).toBe(build);
     expect(html.split(build)).toHaveLength(2);
-    const stopped = sheet(
-      { ...human.state, energy: 0, tutorialRewards: ["Attack" as const] },
-      human.rival,
-    );
+    const stopped = sheet({ ...human.state, energy: 0, firstRaidDone: true }, human.rival);
     expect(tag(stopped, "rival-spy-locked")).not.toBe("");
     expect(tag(sheet(state, neighbour(state)), "rival-spy-locked")).not.toBe("");
   });

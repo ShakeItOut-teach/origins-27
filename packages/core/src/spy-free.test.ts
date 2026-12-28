@@ -63,7 +63,7 @@ const CASES: readonly (readonly [string, PlayerState, string])[] = [
   ["toutes dehors", hunts([60]), "noTroops"],
   ["trois marches, il reste des cellules", hunts([20, 20, 10]), "sortiesFull"],
   ["trois marches, toutes dehors", hunts([20, 20, 20]), "sortiesFull"],
-  ["sans énergie", { ...spying(player()), energy: 0, tutorialRewards: ["Attack"] }, "noEnergy"],
+  ["sans énergie", { ...spying(player()), energy: 0, firstRaidDone: true }, "noEnergy"],
   ["pendant un trajet", moving(spying(player())), "moving"],
 ];
 

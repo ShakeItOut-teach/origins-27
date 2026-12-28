@@ -6,9 +6,6 @@ l'ADR 0068 (des tutos plutôt que des fenêtres).
 Changé en partie par l'ADR 0176 (24/12/2026) : au point 5, où se voit la récompense, pour trois
 tutos seulement.
 
-Remplacé en partie par l'ADR 0241 (28/12/2026) : au point 1, le cadeau du tuto « Attaquer » vient avec la
-première attaque contre un rival, que le tuto soit suivi ou non.
-
 ## Contexte
 
 Les tutos (ADR 0068, `docs/specs/2026-12-06-tutos-design.md`) apprennent une mécanique à la

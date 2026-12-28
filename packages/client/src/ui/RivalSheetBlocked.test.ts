@@ -80,12 +80,7 @@ const CASES: readonly (readonly [string, PlayerState, Rival, TextKey])[] = [
   ["trois marches, il reste des cellules", hunts([20, 20, 10]), rival, "state.sortiesFull"],
   ["trois marches, toutes dehors", hunts([20, 20, 20]), rival, "state.sortiesFull"],
   ["aucune cellule fille", { ...ready, troops: partyOf() }, rival, "state.noTroops"],
-  [
-    "sans énergie",
-    { ...ready, energy: 0, tutorialRewards: ["Attack"] },
-    rival,
-    "state.noEnergyFor",
-  ],
+  ["sans énergie", { ...ready, energy: 0, firstRaidDone: true }, rival, "state.noEnergyFor"],
   [
     "rival sur ses gardes",
     { ...ready, placeReadyAt: { [rival.id]: ready.now + HOUR } },

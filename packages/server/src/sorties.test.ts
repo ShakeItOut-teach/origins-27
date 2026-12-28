@@ -237,10 +237,11 @@ describe("la première attaque contre un rival est offerte (ADR 0241)", () => {
     expect(done(await order(raid(2), id(60)))).toMatchObject({ ok: true });
     const alice = await stateOf(ALICE);
     expect(alice.energy).toBe(0);
-    expect(alice.tutorialRewards).toEqual(["Attack"]);
+    expect(alice.firstRaidDone).toBe(true);
+    expect(alice.tutorialRewards).toEqual([]);
     expect(war.attacks()).toHaveLength(1);
     expect(await order(raid(2), id(60))).toMatchObject({ replayed: true, outcome: { ok: true } });
-    expect((await stateOf(ALICE)).resources).toEqual(alice.resources);
+    expect((await stateOf(ALICE)).energy).toBe(0);
     expect(done(await order(raid(1), id(61)))).toMatchObject({ ok: false, error: "noEnergy" });
   });
 
@@ -259,16 +260,32 @@ describe("la première attaque contre un rival est offerte (ADR 0241)", () => {
     const outcomes = (await Promise.all([order(raid(0)), order(raid(1))])).map(done);
     expect(outcomes.filter((one) => typeof one === "object" && one.ok)).toHaveLength(1);
     expect(war.attacks()).toHaveLength(1);
-    expect((await stateOf(ALICE)).tutorialRewards).toEqual(["Attack"]);
+    expect((await stateOf(ALICE)).firstRaidDone).toBe(true);
   });
 
-  it("la récompense du tuto déjà prise sans attaquer : l'attaque se paie", async () => {
+  it("le cadeau du tuto déjà pris sans attaquer : l'attaque reste offerte", async () => {
     const { stateOf, order, raid } = await world(TIRED);
     expect(done(await order({ type: "claimTutorial", tutorial: "Attack" }))).toMatchObject({
       ok: true,
     });
-    expect(done(await order(raid(0)))).toMatchObject({ ok: false, error: "noEnergy" });
-    expect(sortiesOf(await stateOf(ALICE), "raid")).toHaveLength(0);
+    expect(done(await order(raid(0)))).toMatchObject({ ok: true });
+    expect((await stateOf(ALICE)).energy).toBe(0);
+  });
+
+  it("un site resté ouvert en version 45 : sa partie s'ouvre en 46, son attaque part, offerte ou non selon son passé (C-16)", async () => {
+    for (const [tutorialRewards, reply] of [
+      [undefined, { ok: true }],
+      [["Attack"], { ok: false, error: "noEnergy" }],
+    ] as const) {
+      const { repo, stateOf, order, raid } = await world(TIRED);
+      const stored = await repo.load(ALICE);
+      if (stored === null) throw new Error("partie attendue");
+      const former = JSON.parse(stored.state) as object;
+      const state = JSON.stringify({ ...former, version: 45, tutorialRewards });
+      await repo.commit({ playerId: ALICE, expectedVersion: stored.version, state, order: null });
+      expect(done(await order(raid(0)))).toMatchObject(reply);
+      expect((await stateOf(ALICE)).firstRaidDone).toBe(true);
+    }
   });
 });
 
