@@ -36,6 +36,12 @@ const SEASON_CLOSED = 403;
 type Wait = Extract<Passage, { step: "wait" }>;
 type Swap = Extract<Passage, { step: "swap" }>;
 
+function codeIn(deps: PassageDeps, said: Said): ReceiveView {
+  const { code } = said;
+  if (typeof code !== "string" || !isPassageCode(code)) throw new Error("code illisible");
+  return { kind: "code", code, until: deps.now() + numberIn(said, "left") };
+}
+
 async function show(deps: PassageDeps, wait: Wait): Promise<ReceiveView> {
   const { said } = await ask(deps, "passage", {
     ouvrir: await printOf(deps.crypto, wait.secret),
@@ -43,10 +49,8 @@ async function show(deps: PassageDeps, wait: Wait): Promise<ReceiveView> {
     sel: wait.keys.salt,
   });
   if (said.status === "expired") return { kind: "expired" };
-  const { code } = said;
-  if (said.status !== "open" || typeof code !== "string" || !isPassageCode(code))
-    throw new Error("code illisible");
-  return { kind: "code", code, until: deps.now() + numberIn(said, "left") };
+  if (said.status !== "open") throw new Error(`passage : ${said.status}`);
+  return codeIn(deps, said);
 }
 
 export async function newCode(deps: PassageDeps, back: boolean): Promise<ReceiveView> {
@@ -153,6 +157,8 @@ async function poll(deps: PassageDeps, wait: Wait): Promise<ReceiveView> {
   if (said.status === "expired") return { kind: "expired" };
   if (said.status === "choice")
     return { kind: "choice", coming: gameIn(said.coming), here: gameIn(said.here) };
+  if (said.status === "waiting") return codeIn(deps, said);
+  if (said.status !== "unknown") throw new Error(`passage : ${said.status}`);
   return show(deps, wait);
 }
 
