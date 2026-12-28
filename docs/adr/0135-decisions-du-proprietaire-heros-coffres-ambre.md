@@ -24,6 +24,8 @@ l'apprivoisement sont retirés.
 
 Changé en partie par l'ADR 0177 (24/12/2026) : la façon de prendre le coffre d'une quête.
 
+Remplacé en partie par l'ADR 0250 (28/12/2026) : le classement donne aussi des coffres, aux cinq premiers de l'océan.
+
 ## Contexte : les mots du propriétaire
 
 Recopiés de la conversation, mot pour mot, fautes comprises. Quand il a choisi une réponse

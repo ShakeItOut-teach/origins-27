@@ -28,6 +28,8 @@ après ; dans ce monde-là seulement, il peut sortir des eaux au jour 26 et le r
 Changé en partie par l'ADR 0247 (28/12/2026) : le grand pilleur peut sortir des eaux au jour 26 dans un monde sur huit au plus, qu'il ait tout au rang 20
 au jour 24 ou 25, jamais après.
 
+Complété par l'ADR 0250 (28/12/2026) : le coffre de ligue donne aussi deux heures de production, celle du milieu de la ligue.
+
 ## Contexte : les mots du propriétaire
 
 La session qui coordonne la refonte a posé trois questions le 19/12/2026 et a transmis ses

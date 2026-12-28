@@ -4,6 +4,8 @@ Date : 2026-11-26 · État : acceptée
 
 Changée en partie par l'ADR 0232 (27/12/2026) : un organisme simulé s'appelle « Spécimen 214 », et l'étiquette « humain » disparaît.
 
+Complétée par l'ADR 0250 (28/12/2026) : la ligue de minuit se lit sur le jour qui s'achève.
+
 ## Contexte
 
 Le propriétaire a choisi le monde hybride (`docs/veille/2026-11-25-bilan-jeux-comparables.md`,

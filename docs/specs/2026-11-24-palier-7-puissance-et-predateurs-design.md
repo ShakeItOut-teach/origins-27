@@ -25,8 +25,9 @@ la biologie, et un dessin de la carte inspiré du réel.
   (Revu le 2026-11-25 : avant, tous suivaient la même courbe à 30 % près.)
 - **Six ligues**, d'après le rang de puissance : Superprédateur (1 % des organismes),
   Prédateur (5 %), Chasseur (15 %), Brouteur (35 %), Filtreur (65 %), Plancton (le reste).
-- **Chaque minuit**, la ligue donne 100 sucres, 50 briques et 10 protéines, multipliés par
-  3 pour un Superprédateur, 2, 1,5, 1,1, 0,8, et 0,5 pour le Plancton.
+- **Chaque minuit**, la ligue donne deux heures de production du joueur classé au milieu de la ligue, en
+  sucre et en briques, et 30, 20, 15, 11, 8 ou 5 protéines selon la ligue. Les cinq premiers de l’océan
+  gagnent aussi 5, 4, 3, 2 et 1 coffres de héros. Rien au dernier minuit (ADR 0250).
 - **Prédateurs** : environ 130 sur la carte, visibles par tous, remplacés toutes les
   12 heures. Trois animaux réels du Cambrien, du plus faible au plus fort : Ottoia,
   Opabinia, Anomalocaris. Force 30, 80 et 180 dans les abysses, pour 72, 210 et 528

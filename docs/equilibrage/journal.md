@@ -6425,3 +6425,45 @@ n'a pas laissé ses mesures ». Ses médianes n'ont donc jamais été lues sur c
 **À remesurer après la fusion avec les dix quêtes**, car elles changent les gains du premier jour : le retour deux heures plus tard, la première
 heure et le défi, sur le code final ; `pnpm test:mondes` ; `tournoi.test.ts` et `tournoi-mondes.test.ts`, les duels contre ceux qui n'attaquent
 jamais, pas encore lancés ici ; puis la saison, l'étalé ou les 96 duels si quelque chose a bougé.
+
+## 2026-12-28 — Une ligue donne deux heures de production (ADR 0250)
+
+**Intention :** la récompense de minuit compte vraiment (deux heures de production du milieu de la ligue), les cinq premiers de l'océan gagnent 5, 4, 3,
+2, 1 coffres de héros, et la saison finit au même moment : le joueur à dix visites a tout au rang 20 au jour 22 ou après en moyenne, le grand pilleur au
+jour 21 ou après et avant le récolteur.
+
+**Changement :** `leagues` et `leagueReward` (`packages/data/src/league.ts`) : courbe puissance → ATP par heure, lipides à 38 %, protéines inchangées,
+`topChests`. Avant : 100 ATP, 50 lipides, 10 protéines, multipliés par 3 à 0,5 selon la ligue.
+
+**Mesure :** 40 mondes (les huit de `pnpm test:mondes`, puis les graines 1 à 32), 27 jours, sur la version ce61aa81, donc **sans l'heure de jeu réel**. Règle
+essayée hors du dépôt, même calcul que le code ; seule différence, les coffres de héros y arrivent à minuit et non à l'ouverture. « Jamais » compte pour le jour 28.
+Moyenne ± erreur type.
+
+| avant → après  | tout au rang 20          | sortie des eaux | puissance (k) | coffres de ligue | jours premier |
+| -------------- | ------------------------ | --------------- | ------------- | ---------------- | ------------- |
+| dix visites    | 23,4 → 21,4 (−2,0 ± 0,2) | 24,4 → 22,4     | 226,6 → 231,8 | 86               | 5,0 → 7,6     |
+| grand pilleur  | 23,1 → 21,5 (−1,7 ± 0,1) | 24,2 → 22,5     | 258,7 → 264,5 | 107              | 10,4 → 14,3   |
+| quatre visites | 21,7 → 20,8 (−0,9 ± 0,1) | 22,8 → 22,0     | 181,2 → 191,3 | 25               | 0,9 → 1,7     |
+| récolteur      | 26,3 → 23,9 (−2,4 ± 0,2) | 27,3 → 25,0     | 176,5 → 202,0 | 51               | 0,7 → 2,6     |
+| deux visites   | 22,7 → 21,8 (−0,8 ± 0,1) | 24,0 → 23,3     | 94,1 → 100,2  | 5                | 0 → 0         |
+| une visite     | jamais → jamais          | jamais → jamais | 18,9 → 22,2   | 0                | 0 → 0         |
+
+**Lecture.** L'avance vient des ressources seules : les coffres seuls ne bougent ni la date ni la puissance. Dix visites sous le jour 22 dans 22 mondes sur 40 au lieu
+de 0 ; récolteur avant le jour 25 dans 30 au lieu de 1. **Premier seuil manqué**, second tenu. Qui joue peu gagne le plus en puissance : +22 % ± 4,5 à une visite,
+contre +2,3 % ± 0,5 à dix. Connexions où il manque de quoi bâtir : 36 → 52 par saison à dix visites, 32 → 53 pour le pilleur ; ce sont les coffres, dont les
+accélérateurs vont plus vite que les ressources. Réserve pleine à quatre visites : 4 % → 24 % des connexions après le jour 10, et 31 % → 50 % à deux.
+
+**Essai non appliqué, les niveaux 13 à 20 des bâtiments plus chers** (`higherRanks.late.costGrowthPercent`), mêmes 40 mondes, avec la règle entière. À 129, ces huit
+niveaux coûtent ensemble 9 % de plus, le dernier 13 %.
+
+| Tout au rang 20 | avant la règle | règle, 127 (actuel) | règle, 129 | règle, 131 |
+| --------------- | -------------- | ------------------- | ---------- | ---------- |
+| dix visites     | 23,4           | 21,4 ± 0,2          | 22,6 ± 0,2 | 24,0 ± 0,2 |
+| grand pilleur   | 23,1           | 21,5 ± 0,1          | 22,8 ± 0,2 | 24,5 ± 0,2 |
+| quatre visites  | 21,7           | 20,8 ± 0,1          | 21,5 ± 0,1 | 22,6 ± 0,1 |
+| récolteur       | 26,3           | 23,9 ± 0,2          | 25,8 ± 0,2 | 27,5 ± 0,1 |
+
+129 rend presque la date d'avant et tient les deux seuils ; restent 9 mondes sur 40 sous le jour 22 à dix visites, et 6 où le récolteur finit avant le jour 25. 131 va trop loin :
+29 récolteurs sur 40 ne finissent plus. La valeur 129 est choisie parmi deux sur ces mêmes mondes : à confirmer sur d'autres.
+
+**Pas mesuré :** le joueur né en cours de saison, les duels sur 96 mondes, les huit mondes de la CI et l'heure de jeu réel avec cette règle, un océan plein d'humains.
