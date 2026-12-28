@@ -5,6 +5,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { mountLive } from "../game/liveHooks.fixture";
 import { createQuestTrip } from "../game/questTrip";
+import { declared } from "../game/sheetRules";
+import { readSheet } from "../game/tokenSheet.fixture";
 import { elementTier } from "../game/unlock";
 import { walk } from "./heldHooks.fixture";
 import { QuestTripEntry } from "./QuestTripEntry";
@@ -44,6 +46,12 @@ describe("le réglage « Me mener au coffre d'une quête finie » (ADR 0239)", (
     expect(said()).toContain(`id="${String(label)}">Me mener`);
     button().onClick?.({} as never);
     expect(trip.get().on).toBe(true);
+  });
+
+  it("l'état garde un pas de l'échelle après le nom (G-44), en graisse de texte (G-41)", () => {
+    const css = readSheet("../ui/SettingsEntries.css");
+    expect(declared(css, ".settings-entry-state", "margin-left")).toBe("var(--space-3)");
+    expect(declared(css, ".settings-entry-state", "font-weight")).toBe("400");
   });
 
   it("est rangé dans le menu des Réglages, à son palier", () => {
