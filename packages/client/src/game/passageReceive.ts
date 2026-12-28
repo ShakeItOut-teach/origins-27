@@ -162,17 +162,19 @@ async function poll(deps: PassageDeps, wait: Wait): Promise<ReceiveView> {
   return show(deps, wait);
 }
 
-export function resumeReceiving(deps: PassageDeps): Promise<ReceiveView | null> {
-  return oneTab(deps, async () => {
-    const passage = readPassage(deps.storage);
-    if (passage?.step === "swap") return settle(deps, passage);
-    if (passage?.step === "erase") return { kind: "done" };
-    return passage?.step === "wait" ? poll(deps, passage) : null;
-  });
+async function goOn(deps: PassageDeps): Promise<ReceiveView | null> {
+  const passage = readPassage(deps.storage);
+  if (passage?.step === "swap") return settle(deps, passage);
+  if (passage?.step === "erase") return { kind: "done" };
+  return passage?.step === "wait" ? poll(deps, passage) : null;
 }
 
-export async function choose(deps: PassageDeps, keep: PassageKeep): Promise<ReceiveView | null> {
-  const passage = readPassage(deps.storage);
-  if (passage?.step === "wait") savePassage(deps.storage, { ...passage, keep });
-  return resumeReceiving(deps);
-}
+export const resumeReceiving = (deps: PassageDeps): Promise<ReceiveView | null> =>
+  oneTab(deps, () => goOn(deps));
+
+export const choose = (deps: PassageDeps, keep: PassageKeep): Promise<ReceiveView | null> =>
+  oneTab(deps, () => {
+    const passage = readPassage(deps.storage);
+    if (passage?.step === "wait") keepStep(deps, { ...passage, keep });
+    return goOn(deps);
+  });
