@@ -5,7 +5,7 @@ propriétaire, qui confirme que le glisser marche ; le second chemin est un choi
 Modifie l'ADR 0150, point 1 (ce qui retient le navigateur, un organite lâché sur sa case, les gestes
 comptés). Complète les règles G-07 et G-19 de la charte (`docs/identite/charte.md`).
 Modifiée par l'ADR 0182 (24/12/2026) : plus de cases ; un organite pris se pose où l'on touche la
-plaque.
+plaque. La pose d'un simple toucher est confirmée par le propriétaire le 28/12/2026 (ADR 0254).
 
 ## Contexte
 
