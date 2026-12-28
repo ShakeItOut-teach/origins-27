@@ -1,6 +1,6 @@
 import type { PlayerState } from "@o27/core";
 import type { Order, TextKey } from "@o27/data";
-import { useId, useRef } from "react";
+import { useId, useRef, useState } from "react";
 import { canResearch, rankStep, runningWhen, troopsOfRank } from "../game/rankResearch";
 import type { RankStep } from "../game/rankResearch";
 import { isTooSoon } from "../game/doubleSend";
@@ -101,10 +101,11 @@ export function RankResearch(props: Props) {
   const step = rankStep(state);
   const [root, worked] = useFocusBack();
   const finished = useRef<number | null>(null);
+  const [starts, setStarts] = useState(0);
   const start = (at: number): void => {
     const again = isTooSoon(finished.current, at);
     finished.current = again ? at : null;
-    if (!again) onOrder({ type: "researchRank" });
+    if (!again && onOrder({ type: "researchRank" }) !== false) setStarts((n) => n + 1);
   };
   return (
     <section
@@ -132,6 +133,7 @@ export function RankResearch(props: Props) {
         </p>
       )}
       <BoostTools
+        key={starts}
         {...{ state, lang }}
         target="rankResearch"
         onOrder={(order, at) => {

@@ -10,6 +10,7 @@ import type { ListenRefusals } from "../game/orderQueue";
 import { OrderRefusals } from "../game/orderRefusals";
 import { translate } from "../game/text";
 import { BoostTools } from "./BoostTools";
+import { EvolutionDetail } from "./EvolutionDetail";
 import { EvolutionPanel } from "./EvolutionPanel";
 import { walk } from "./heldHooks.fixture";
 import { RankResearch } from "./RankResearch";
@@ -38,6 +39,7 @@ type Node = ReactElement<{
   readonly children?: unknown;
   readonly onClick?: (event: { readonly timeStamp: number }) => void;
   readonly onOrder?: (order: Order) => boolean | undefined;
+  readonly onStart?: (at: number) => void;
 }>;
 
 const held = OrderRefusals as unknown as { _currentValue: ListenRefusals };
@@ -78,6 +80,96 @@ function tools(target: BoostTarget, onOrder: (order: Order) => boolean | undefin
     },
   };
 }
+
+function launching(target: "research" | "rankResearch", boostMs: number, answer: boolean) {
+  const idle: PlayerState = {
+    ...working,
+    boostMs,
+    troopRank: 3,
+    research: null,
+    rankResearch: null,
+  };
+  const sent: Order[] = [];
+  const onOrder = (order: Order): boolean => {
+    sent.push(order);
+    return answer;
+  };
+  const props = (state: PlayerState) => ({
+    ...{ state, lang: "fr" as const, onOrder, onOpenStore: () => undefined },
+    ...{ title: "", help: null },
+  });
+  const page = mountLive(target === "research" ? EvolutionPanel : RankResearch, props(idle));
+  const parts = () => walk(page.tree()) as Node[];
+  const tool = () => {
+    const found = parts().find((one) => one.type === BoostTools);
+    if (found === undefined) throw new Error("pas d'accélérateurs");
+    return found as ReactElement<Parameters<typeof BoostTools>[0]>;
+  };
+  let key = tool().key;
+  let shown = mountLive(BoostTools, tool().props);
+  const refresh = (): void => {
+    const next = tool();
+    if (next.key === key) shown.set(next.props);
+    else {
+      shown.unmount();
+      shown = mountLive(BoostTools, next.props);
+    }
+    key = next.key;
+  };
+  return {
+    sent,
+    launch: () => {
+      if (target === "rankResearch")
+        parts()
+          .find((one) => one.props.onStart !== undefined)
+          ?.props.onStart?.(9000);
+      else
+        parts()
+          .find((one) => one.type === EvolutionDetail)
+          ?.props.onOrder?.({ type: "research", evolution: "venom" });
+      refresh();
+    },
+    become: (change: Partial<PlayerState>) => {
+      page.set(props({ ...idle, ...change }));
+      refresh();
+    },
+    told: (): unknown =>
+      (walk(shown.tree()) as Node[]).find(
+        ({ props: { "data-testid": id } }) => id === `boost-refused-${target}`,
+      )?.props.children,
+  };
+}
+
+describe("lancer la recherche suivante efface le refus d'avant", () => {
+  const late = {
+    research: { goal: "finish", what: "venom", level: 1 },
+    rankResearch: { goal: "finish", what: "troopRank", level: 3 },
+  } as const;
+  const next = {
+    research: { research: { evolution: "venom", toLevel: 2, endsAt: NOW + 3 * HOUR } },
+    rankResearch: { rankResearch: { rank: 4, endsAt: NOW + 9 * HOUR } },
+  } as const;
+  const gone = {
+    research: "boost.refusedGoneResearch",
+    rankResearch: "boost.refusedGoneRank",
+  } as const;
+  for (const target of ["research", "rankResearch"] as const)
+    for (const boostMs of [0, 40 * HOUR])
+      it(`${target}, réserve de ${String(boostMs / HOUR)} h`, () => {
+        for (const accepted of [true, false]) {
+          const heard = hearing();
+          const page = launching(target, boostMs, accepted);
+          const order: Order = { type: "useBoost", target, through: late[target] };
+          for (const listener of heard) listener(order, "nothingToBoost");
+          const phrase = translate("fr", gone[target]);
+          expect(page.told()).toBe(phrase);
+          page.launch();
+          expect(page.sent).toHaveLength(1);
+          if (accepted) page.become(next[target]);
+          expect(page.told()).toBe(accepted ? undefined : phrase);
+        }
+      });
+});
 
 describe("un « Finir » refusé dit pourquoi (F-05, G-38)", () => {
   it("refusé sur l'appareil : la fiche dit que rien n'a été accéléré", () => {
