@@ -193,6 +193,10 @@ async function settle(server: Server, browser: Browser, storage: Storage, former
   return settled === "late" ? stuck(browser) : settled;
 }
 
+function isArriving(at: PageLocation, storage: Storage): boolean {
+  return at.hash.includes(ARRIVAL_PARAM) || (readArrival(storage)?.code ?? null) !== null;
+}
+
 /**
  * Le déménagement, s'il y a lieu : `null` quand il n'y a rien à dire. À l'ancienne adresse,
  * sans partie ou après l'avoir confiée, la page part pour la nouvelle et ne rend jamais la main.
@@ -213,8 +217,7 @@ export async function settleAddress(
     browser.go(homeUrl(at, browser.referrer));
     return never();
   }
-  const arriving = at.hash.includes(ARRIVAL_PARAM) || (readArrival(storage)?.code ?? null) !== null;
-  if (!former && !arriving) return null;
+  if (!former && !isArriving(at, storage)) return null;
   try {
     const settled = await settle(server, browser, storage, former);
     return linked && settled?.view.kind === "stay" ? null : settled;
