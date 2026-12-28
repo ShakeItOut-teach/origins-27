@@ -1,5 +1,5 @@
 import { BALANCE } from "@o27/data";
-import { energyAt, enoughEnergyAt, keptEnergy } from "./energy";
+import { energyAt, enoughEnergyAt, inFirstHour, keptEnergy } from "./energy";
 import { autoHarvest } from "./expeditions";
 import { sortiesOf } from "./sorties";
 import type { PlayerState, Step } from "./types";
@@ -12,6 +12,8 @@ const inOcean = (place: string): boolean => /^[dv]:/.test(place);
 
 export const stillAwaited = (state: PlayerState, at: number): boolean =>
   at <= (state.presence?.at ?? at) + AWAY_MS;
+
+const onHold = (state: PlayerState): boolean => state.move !== null || inFirstHour(state);
 
 export function harvestAgain(state: PlayerState, place: string): Step {
   const step = autoHarvest(state, { place });
@@ -32,7 +34,7 @@ function leavableAt(state: PlayerState, place: string): readonly number[] {
 export function resumeHarvest(state: PlayerState): Step {
   const waiting: Step = { state, events: [] };
   const { autoNext, now } = state;
-  if (autoNext === null || state.move !== null) return waiting;
+  if (autoNext === null || onHold(state)) return waiting;
   const ready = { ...state, ...energyAt(state, now) };
   if (!leavableAt(ready, autoNext).some((at) => at <= now)) return waiting;
   const step = harvestAgain(ready, autoNext);
@@ -40,7 +42,7 @@ export function resumeHarvest(state: PlayerState): Step {
 }
 
 export function harvestResumesAt(state: PlayerState): number {
-  if (state.autoNext === null || state.move !== null) return NEVER;
+  if (state.autoNext === null || onHold(state)) return NEVER;
   const later = leavableAt(state, state.autoNext).filter((at) => at > state.now);
   const next = Math.min(...later, NEVER);
   return stillAwaited(state, next) ? next : NEVER;

@@ -157,6 +157,15 @@ describe("la récolte automatique garde de l'énergie et repart seule (ADR 0236)
     expect(departures(moving, arrivesAt)).toEqual([arrivesAt]);
   });
 
+  it("tant que la première heure remplit l'énergie, elle laisse les lieux au joueur", () => {
+    const state = waiting();
+    const energyAt = state.now + 20 * MINUTE;
+    const playing = { ...state, energy: MAX, energyAt };
+    expect(departures(playing, energyAt - 1)).toEqual([]);
+    expect(ok(playing, { type: "trainTroop", troop: "hunter", count: 1 }).sorties).toEqual([]);
+    expect(departures(playing, energyAt)).toEqual([energyAt]);
+  });
+
   it("elle attend le joueur un temps borné, puis reprend à son premier ordre", () => {
     const state = waiting();
     const trips = departures(state, NOW + 20 * DAY_MS);
