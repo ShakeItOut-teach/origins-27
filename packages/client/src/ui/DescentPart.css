@@ -1,0 +1,11 @@
+.descent {
+  display: grid;
+  justify-self: stretch;
+  align-self: stretch;
+  gap: var(--space-3);
+}
+
+.descent.is-below {
+  padding-top: var(--space-3);
+  border-top: var(--line);
+}

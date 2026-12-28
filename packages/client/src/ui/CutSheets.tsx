@@ -13,7 +13,7 @@ import { TargetHead } from "./TargetHead";
 
 export type CutOpen =
   | { readonly type: "target"; readonly id: string }
-  | { readonly type: "rise" }
+  | { readonly type: "rise"; readonly isAttacked?: true }
   | { readonly type: "marches" }
   | { readonly type: "cell"; readonly cell: OceanCell };
 
@@ -57,6 +57,7 @@ export function CutSheets(props: Props) {
         onOrder={props.onOrder}
         onOpenStore={props.onOpenStore}
         onMoved={props.onMoved}
+        isAttacked={open.isAttacked === true}
       />
     );
   }

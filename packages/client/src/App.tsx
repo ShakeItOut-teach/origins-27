@@ -435,8 +435,8 @@ export function App({
         {show("map") && (
           <MapView
             hidden={here.tab !== "map" || here.rubric !== "chart"}
-            state={state}
-            lang={lang}
+            {...{ state, lang }}
+            onRefused={store.onRefused}
             showPrey={show("hunt")}
             showWorld={show("worldMap")}
             showPredators={show("predators")}

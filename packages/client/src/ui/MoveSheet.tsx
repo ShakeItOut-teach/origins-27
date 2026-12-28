@@ -27,7 +27,7 @@ export function MoveSheet(props: {
   const { state, lang, cell, onClose, onOrder, onOpenStore } = props;
   const t = (key: TextKey): string => translate(lang, key);
   const offer = moveOffer(state, cell);
-  const refusal = moveRefusalKey(moveBlocked(state, cell, false));
+  const refusal = moveRefusalKey(moveBlocked(state, cell, false), state);
   const rich = inRichWater(state.worldSeed, state.seasonStart, cell, state.now);
   const cost = { ...offer.cost, proteins: 0 };
   return (

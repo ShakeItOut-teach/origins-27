@@ -1,7 +1,7 @@
 import { playerCell } from "@o27/core";
 import type { OceanCell, PlayerState } from "@o27/core";
 import type { Order } from "@o27/data";
-import { memo, useCallback, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { cutTrips } from "../game/cutTrips";
 import { useTripLeaves } from "../game/useTripLeaves";
 import { noteGesture } from "../game/gestures";
@@ -10,6 +10,7 @@ import { SHOW_ALL } from "../game/mapFilter";
 import { focusMove, useFocusSpot } from "../game/mapFocus";
 import { rivalAsked } from "../game/mapBeings";
 import { dockTools, topTools } from "../game/mapTools";
+import type { ListenRefusals } from "../game/orderQueue";
 import { refocus } from "../game/refocus";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
@@ -42,6 +43,7 @@ interface Props {
   readonly onOrder: (order: Order) => boolean;
   readonly onOpenStore: () => void;
   readonly onHome: () => void;
+  readonly onRefused: ListenRefusals;
 }
 
 const toLegend = (): void => {
@@ -55,7 +57,7 @@ function MapViewNow(props: Props) {
     () => ({ prey: showPrey, world: showWorld, predators: showPredators }),
     [showPrey, showWorld, showPredators],
   );
-  const thread = useMapThread(state.zone, showWorld, hidden);
+  const thread = useMapThread(state, showWorld, hidden);
   const { ocean } = thread;
   const [open, setOpen] = useKeptOpen<CutOpen>(!hidden);
   const [table, setTable] = useState(false);
@@ -205,6 +207,14 @@ export function MapOverlays(
 ) {
   const { state, lang, hidden, thread, open } = props;
   const { moment } = thread;
+  const { onRefused, onOpen } = props;
+  useEffect(
+    () =>
+      onRefused("descend", () => {
+        onOpen({ type: "rise", isAttacked: true });
+      }),
+    [onRefused, onOpen],
+  );
   return (
     <>
       {open !== null && <CutSheets {...props} open={open} />}

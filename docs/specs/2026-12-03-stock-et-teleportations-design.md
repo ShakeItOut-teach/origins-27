@@ -163,7 +163,8 @@ première alliance, la candidature et l'alliance créée par un joueur. Quitter 
 - **Avant la tâche 3, aucun endroit d'une zone n'était plus riche qu'un autre** : la charge d'un
   gisement dépendait de son type et de sa zone (`depositLoad`, `ocean.ts`). Depuis, un gisement
   né dans des eaux riches a une charge plus grande (partie 9, `richWaters`).
-- **« Remonter »** (`migrate`, dans `moves.ts` depuis la tâche 3) : payant, définitif, refusé si
+- **« Remonter »** (`migrate`, dans `moves.ts` depuis la tâche 3) : payant (on peut redescendre depuis
+  l'ADR 0243, `descent.ts`), refusé si
   des cellules sont dehors (`busy`) ou si la zone n'est pas ouverte. La cellule arrive à sa case
   habituelle de la nouvelle zone (`place` remis à `null`), ou, si elle est prise, à la case libre
   la plus proche, gardée dans `place` (ADR 0189).

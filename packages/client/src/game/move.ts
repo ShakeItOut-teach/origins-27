@@ -3,8 +3,22 @@
  * d'arrivée, le motif d'un refus, les eaux riches à dessiner. Aucune règle ici : le prix, la
  * durée et les refus viennent du moteur.
  */
-import { ZONE_COUNT, migrateBlocked, migrateOffer, richWaters, richWeek } from "@o27/core";
-import type { MigrateRefusal, MoveOffer, MoveRefusal, PlayerState, RichWater } from "@o27/core";
+import {
+  ZONE_COUNT,
+  descentBlocked,
+  migrateBlocked,
+  migrateOffer,
+  richWaters,
+  richWeek,
+} from "@o27/core";
+import type {
+  DescentRefusal,
+  MigrateRefusal,
+  MoveOffer,
+  MoveRefusal,
+  PlayerState,
+  RichWater,
+} from "@o27/core";
 import { BALANCE } from "@o27/data";
 import type { TextKey } from "@o27/data";
 import { formatCountdown, translate, fillText } from "./text";
@@ -12,17 +26,20 @@ import type { Lang } from "./text";
 import { isVisible } from "./unlock";
 
 /** Ce que le joueur lit quand le moteur refuse un déplacement. */
-const REFUSALS: Readonly<Record<MoveRefusal, TextKey>> = {
+const REFUSALS: Readonly<Record<Exclude<MoveRefusal, "busy">, TextKey>> = {
   moving: "state.moving",
   otherZone: "state.moveOtherZone",
   underAttack: "state.moveUnderAttack",
-  busy: "state.migrateBusy",
   cellTaken: "state.moveCellTaken",
   insufficient: "state.missing",
 };
 
-/** Le texte d'un refus de déplacement ; `null` quand rien ne l'empêche. */
-export function moveRefusalKey(code: MoveRefusal | null): TextKey | null {
+function busyKey(state: PlayerState): TextKey {
+  return state.sorties.length > 0 ? "state.migrateBusy" : "state.busyHelping";
+}
+
+export function moveRefusalKey(code: MoveRefusal | null, state: PlayerState): TextKey | null {
+  if (code === "busy") return busyKey(state);
   return code === null ? null : REFUSALS[code];
 }
 
@@ -82,6 +99,18 @@ const MIGRATE_REFUSALS: Readonly<
   busy: "state.migrateBusy",
   insufficient: "state.missing",
 };
+
+const DESCENT_REFUSALS: Readonly<Record<Exclude<DescentRefusal, "busy" | "deepest">, TextKey>> = {
+  moving: "state.moving",
+  leavingWater: "state.descendLeaving",
+  underAttack: "state.moveUnderAttack",
+};
+
+export function descentRefusalKey(state: PlayerState, isAttacked: boolean): TextKey | null {
+  const code = descentBlocked(state, isAttacked);
+  if (code === null || code === "deepest") return null;
+  return code === "busy" ? busyKey(state) : DESCENT_REFUSALS[code];
+}
 
 /**
  * Tout en haut des eaux. La sortie des eaux (la course à l'APEX) n'existe pas encore pour le

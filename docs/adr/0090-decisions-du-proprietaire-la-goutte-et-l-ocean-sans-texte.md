@@ -9,6 +9,8 @@ puis par l'ADR 0169 (23/12/2026) : la goutte est revenue, mais seulement avant l
 l'océan, sans retour ensuite ; les icônes y sont au trait, plus gravées, et la place des boutons
 est celle de son point 6.
 
+Mise à jour du 28/12/2026 : changée par l'ADR 0243 : le bouton à la flèche s'appelle « Changer de zone ».
+
 ## Contexte
 
 Après la mise en ligne des icônes gravées (ADR 0089), le propriétaire, le 10/12/2026, avec deux

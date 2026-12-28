@@ -45,10 +45,11 @@ function play(tier: number, change: Partial<PlayerState> = {}) {
     store: {
       getState: () => state,
       subscribe: () => () => undefined,
-      onRefused: (listener) => {
-        refusals.add(listener);
+      onRefused: (_type, listener) => {
+        const hears = listener as (order: Order) => void;
+        refusals.add(hears);
         return () => {
-          refusals.delete(listener);
+          refusals.delete(hears);
         };
       },
       send: (order) => {

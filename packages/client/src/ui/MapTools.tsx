@@ -86,7 +86,7 @@ function TopButton(props: Props & { readonly tool: TopTool }) {
   return (
     <RoundTool
       testId="cut-rise"
-      label={translate(lang, "action.migrate")}
+      label={translate(lang, "cut.icon.rise")}
       icon="rise"
       go={migrateBlocked(state) === null}
       onPress={() => {

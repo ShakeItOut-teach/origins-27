@@ -27,6 +27,7 @@ export const mapProps = (world: boolean, hidden = false): ComponentProps<typeof 
   onOrder: () => true,
   onOpenStore: noop,
   onHome: noop,
+  onRefused: () => noop,
 });
 
 export function stubShelf(world = true): Map<string, string> {

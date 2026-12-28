@@ -39,9 +39,8 @@ function play() {
   });
   const heard: [string, number][] = [];
   const listen = () =>
-    store.onRefused((order) => {
-      const word = order.type === "choosePortrait" ? order.water : order.type;
-      heard.push([word, Object.keys(store.getState().heroes.owned).length]);
+    store.onRefused("choosePortrait", (order) => {
+      heard.push([order.water, Object.keys(store.getState().heroes.owned).length]);
     });
   const reply = async (refused: boolean): Promise<void> => {
     answers.shift()?.(refused);
@@ -92,6 +91,19 @@ describe("un ordre refusé par le serveur (ADR 0191)", () => {
     expect(heard).toEqual([["cobalt", 0]]);
     listen();
     expect(heard).toHaveLength(1);
+  });
+
+  it("un écran qui écoute un autre ordre ne l'emporte pas : le refus attend le sien", async () => {
+    const { store, heard, listen, reply } = play();
+    const others: string[] = [];
+    store.onRefused("descend", ({ type }) => {
+      others.push(type);
+    });
+    store.send(wear("cobalt"));
+    await reply(true);
+    expect(others).toEqual([]);
+    listen();
+    expect(heard).toEqual([["cobalt", 0]]);
   });
 
   it("rouvrir pendant qu'un ordre attend ne dit rien d'avance", async () => {

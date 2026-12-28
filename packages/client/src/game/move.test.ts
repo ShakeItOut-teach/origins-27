@@ -14,6 +14,7 @@ import {
 import { translate } from "./text";
 
 const SEASON = 1_800_000_000_000;
+const STATE = createPlayer(7, SEASON, SEASON);
 
 describe("les refus d'un déplacement", () => {
   it("chaque refus du moteur a son texte, qui dit quoi faire", () => {
@@ -26,14 +27,20 @@ describe("les refus d'un déplacement", () => {
       "insufficient",
     ];
     const texts = codes.map((code) => {
-      const key = moveRefusalKey(code);
+      const key = moveRefusalKey(code, STATE);
       if (key === null) throw new Error(code);
       return translate("fr", key);
     });
     expect(new Set(texts).size).toBe(codes.length);
-    expect(texts[1]).toContain("Remonter");
+    expect(texts[1]).toContain("flèche");
     expect(texts[2]).toContain("attaque");
-    expect(moveRefusalKey(null)).toBeNull();
+    expect(moveRefusalKey(null, STATE)).toBeNull();
+  });
+
+  it("des renforts partis ne se rappellent pas : le refus ne dit pas de le faire", () => {
+    const text = translate("fr", moveRefusalKey("busy", STATE) ?? "state.missing");
+    expect(text).toContain("allié");
+    expect(text).not.toContain("rappelez");
   });
 });
 

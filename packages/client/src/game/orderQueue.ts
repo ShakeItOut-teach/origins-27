@@ -5,7 +5,7 @@
  * (`remote.test.ts`).
  */
 import type { PlayerState } from "@o27/core";
-import type { Order } from "@o27/data";
+import type { Order, OrderType } from "@o27/data";
 import { subscriber } from "./subscriber";
 
 /** Les touchers sont regroupés et envoyés au plus une fois par ce délai. */
@@ -24,21 +24,26 @@ export interface OrderQueue {
   readonly busy: () => boolean;
   readonly forward: (order: Order, onlyIfPreviousAccepted?: boolean) => void;
   readonly ask: (order: Order, unanswered?: () => void) => Promise<boolean>;
-  readonly onRefused: (listener: (order: Order) => void) => () => void;
+  readonly onRefused: ListenRefusals;
   /** Le jeu reprend après un arrêt. */
   readonly resume: () => void;
   /** Le jeu s'arrête : les touchers en attente partent, puis plus rien. */
   readonly stop: () => void;
 }
 
+type OrderOf<K extends OrderType> = Extract<Order, { readonly type: K }>;
+export type ListenRefusals = <K extends OrderType>(
+  type: K,
+  listener: (order: OrderOf<K>) => void,
+) => () => void;
+
 function createRefusals(busy: () => boolean) {
-  const listeners = new Set<(order: Order) => void>();
+  const listeners = new Set<(order: Order) => boolean>();
   let untold: readonly Order[] = [];
   const tell = (): void => {
-    if (busy() || listeners.size === 0) return;
+    if (busy()) return;
     const due = untold;
-    untold = [];
-    for (const order of due) for (const listener of listeners) listener(order);
+    untold = due.filter((order) => [...listeners].filter((hears) => hears(order)).length === 0);
   };
   return {
     tell,
@@ -46,12 +51,20 @@ function createRefusals(busy: () => boolean) {
       untold = untold.filter(({ type }) => type !== order.type);
       if (refused) untold = [...untold, order];
     },
-    listen: (listener: (order: Order) => void) => {
-      const leave = subscriber(listeners)(listener);
+    listen: <K extends OrderType>(type: K, listener: (order: OrderOf<K>) => void) => {
+      const leave = subscriber(listeners)((order) => {
+        if (!isOf(order, type)) return false;
+        listener(order);
+        return true;
+      });
       tell();
       return leave;
     },
   };
+}
+
+function isOf<K extends OrderType>(order: Order, type: K): order is OrderOf<K> {
+  return order.type === type;
 }
 
 interface Queued {
