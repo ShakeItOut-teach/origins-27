@@ -163,14 +163,18 @@ async function arrive(deps: HomeDeps, fresh: string | null): Promise<HomeOutcome
     (code, index, all): code is string => code !== null && all.indexOf(code) === index,
   );
   let outcome = NONE;
+  let failed: string | null = null;
   for (const [index, code] of codes.entries()) {
-    writeArrival(deps.storage, { ...arrival, code });
+    writeArrival(deps.storage, {
+      ...arrival,
+      ...(failed === null ? { code } : { code: failed, next: code }),
+    });
     const answer = await exchange(deps, arrival, code);
     const next = codes.slice(index + 1).at(-1);
     if (answer === LOST && next !== undefined)
       writeArrival(deps.storage, { ...arrival, code, next });
     if (OPEN.has(answer)) return answer;
-    if (answer !== NONE) outcome = answer;
+    if (answer !== NONE) [outcome, failed] = [answer, code];
     if (answer.kind === "moved") break;
   }
   if (codes.length > 0) writeArrival(deps.storage, null);
@@ -183,19 +187,26 @@ export function arriveHome(deps: HomeDeps, fresh: string | null): Promise<HomeOu
 }
 
 /**
- * À la nouvelle adresse, un code renvoyé par l'ancienne. Le secret gardé ici ne sert que pour ce
- * code (ou une arrivée qui n'a pas encore reçu le sien) : présenté pour un autre code, il ferait
+ * À la nouvelle adresse, un code renvoyé par l'ancienne. Le secret gardé ici ne sert que pour un
+ * code gardé (ou une arrivée sans code encore) : présenté pour un autre code, il ferait
  * redonner une session déjà servie. Sinon, un secret jetable, qui ne prend rien.
  */
 export function returnHome(deps: HomeDeps, returned: Returned): Promise<HomeOutcome> {
   return withLock(deps.locks, MOVE_LOCK, async () => {
     const kept = readArrival(deps.storage);
-    const mine = kept !== null && (kept.code === null || kept.code === returned.code);
+    const mine =
+      kept !== null && (kept.code === null || [kept.code, kept.next].includes(returned.code));
     const device = mine ? kept.device : deps.secret();
     const arrival: Arrival = { device, from: returned.from, code: returned.code };
-    if (mine) writeArrival(deps.storage, arrival);
+    const next = (mine ? [kept.code, kept.next] : []).find(
+      (code): code is string => typeof code === "string" && code !== returned.code,
+    );
+    if (mine) writeArrival(deps.storage, next === undefined ? arrival : { ...arrival, next });
     const outcome = await exchange(deps, arrival, returned.code, true);
-    if (mine && !OPEN.has(outcome)) writeArrival(deps.storage, null);
+    if (mine && !OPEN.has(outcome)) {
+      const done = next === undefined || outcome.kind === "moved";
+      writeArrival(deps.storage, done ? null : { ...arrival, code: next });
+    }
     if (kept === null && outcome === LOST) writeArrival(deps.storage, arrival);
     return outcome;
   });

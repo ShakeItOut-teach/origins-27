@@ -26,6 +26,10 @@ session (rotation des jetons de Supabase).
 2. L'ancienne adresse renvoie tout le monde vers la nouvelle. À la question « Acceptez-vous que
    l'ancienne adresse origins-27.pages.dev renvoie tout le monde, parties comprises, vers
    origins27.com ? », il a répondu, mot pour mot : **« oui »**.
+3. Le 28/12/2026, sur les deux codes gardés par un même appareil (proposition 5) : à la question « je
+   corrige aussi le cas très rare du passage depuis l'ancienne adresse, avant de le mettre en
+   ligne ? », la troisième de trois, il a répondu, mot pour mot : **« Oui aux trois, mets en ligne
+   quand c'est prêt »**.
 
 ## Propositions de Claude
 
@@ -94,8 +98,8 @@ session (rotation des jetons de Supabase).
      rend aussitôt la main à l'ancienne avec le code annulé (`#demenagement-annule=<code>`),
      qui reprend sa session et le dit. Pris, la nouvelle adresse s'ouvre sur la partie, qui y
      est. Jamais un renvoi muet vers un jeu vide (règle F-06). Le secret gardé par la nouvelle
-     adresse n'est présenté que pour le code qu'il attend : pour un autre, il ferait redonner
-     une session déjà servie.
+     adresse n'est présenté que pour un code qu'elle garde (deux au plus) : pour un autre, il
+     ferait redonner une session déjà servie.
    - L'ancienne adresse n'oublie le déménagement en cours que sur une issue sûre : partie suivie
      (`gone`) ou reprise (`kept`).
    - Pas de réseau : rien n'est décidé. À l'ancienne adresse, la fenêtre bloque le jeu et propose
@@ -109,7 +113,7 @@ session (rotation des jetons de Supabase).
      ne vit que dans l'adresse. Coût accepté : le code se voit dans la barre d'adresse tant que la
      fenêtre bloque ; sans le secret de l'appareil, il permet seulement de faire annuler un code
      en attente, et la partie reste alors à l'ancienne adresse. Un code renvoyé par l'ancienne
-     adresse est aussi gardé sur l'appareil avant d'être présenté, si c'est celui qu'il attend.
+     adresse est aussi gardé sur l'appareil avant d'être présenté, si c'est un de ceux qu'il attend.
    - Trop de comptes créés sur cette connexion, au moment d'en ouvrir un à la nouvelle adresse :
      ce n'est pas une panne non plus. Au même arrêt du démarrage, l'écran dit « Votre partie
      attend son tour » (ADR 0218), le code reste gardé, et la page se recharge seule toutes les
@@ -130,6 +134,12 @@ session (rotation des jetons de Supabase).
      arrivé pendant que le compte est toujours refusé, remplace le second ; l'ancienne adresse
      garde la partie. Un code renvoyé est gardé aussi, même si l'appareil ne l'attendait plus :
      rangé alors avec un secret jetable, il ne prend rien et sert seulement à le faire annuler.
+     **Un code renvoyé qui est l'un des deux gardés** est présenté avec le secret de l'appareil, et
+     l'autre reste gardé jusqu'à sa propre réponse, sauf si la partie vient d'arriver. **Si l'appel
+     suivant est coupé**, le dernier code qui a échoué reste gardé avec le code coupé : au
+     rechargement, l'échec se redit au lieu d'un jeu vide. Coût accepté : un échec par conflit se
+     redit alors comme un code périmé ; le retour proposé est le même. Le secret vaut pour les deux
+     codes gardés, sinon une réponse perdue sur le second ouvrirait le jeu sur le compte provisoire.
 
 6. **Deux onglets.** À l'ancienne adresse, tout le passage se fait sous le verrou de la session
    (`o27.session`, `navigator.locks`) et relit sous ce verrou le déménagement en cours : deux
@@ -211,7 +221,8 @@ session (rotation des jetons de Supabase).
   le départ noté (`o27.demenagement-depart.v1`), le déménagement en cours avec la session confiée
   (`o27.demenagement.v1`), le choix de rester (`o27.demenagement-reste.v1`) ; à la nouvelle,
   l'arrivée attendue (`o27.demenagement-arrivee.v1`) : le secret d'appareil, l'ancienne adresse,
-  le code, et un second code (`next`) si le compte d'ici a été refusé entre-temps.
+  le code, et un second code (`next`) si le compte d'ici a été refusé entre-temps, ou si l'appel
+  d'un code a été coupé après l'échec d'un autre.
   F-19 n'admet de secret sur l'appareil que la session du joueur. Le secret d'appareil et le code
   ne donnent que cette session, rien d'autre, et ne servent qu'au passage d'une adresse à
   l'autre ; ils sont effacés dès l'issue connue. Claude les lit comme la session

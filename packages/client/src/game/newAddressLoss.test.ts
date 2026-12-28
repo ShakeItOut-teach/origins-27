@@ -1,10 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
 import { SETTLE_MS, moveAgain, settleAddress } from "../addressBoot";
+import type { Browser } from "../addressBoot";
 import { SERVER, createWorld } from "./addressWorld.fixture";
 import type { Visit } from "./addressWorld.fixture";
 import { createApi } from "./api";
 import { pendingGestures } from "./gestures";
-import { ARRIVAL_KEY, readArrival, readPending } from "./newAddress";
+import { ARRIVAL_KEY, readArrival, readPending, writeArrival } from "./newAddress";
 import { LINK_KEY, SESSION_KEY, loadSession } from "./session";
 
 const OLD = "origins-27.pages.dev";
@@ -81,6 +82,28 @@ async function stuckOn(world: World, page: string) {
     return url();
   };
   return { retried };
+}
+
+function cutOn(world: World, code: string, reached: boolean): Partial<Browser> {
+  return {
+    fetch: async (input, init) => {
+      const isCut = JSON.stringify([init?.body]).includes(code);
+      if (isCut && !reached) throw new TypeError("réseau");
+      const reply = await world.server.fetch(input, init);
+      if (isCut) throw new TypeError("réseau");
+      return reply;
+    },
+  };
+}
+
+function keepTwo(world: World, code: string, next: string) {
+  const kept = readArrival(world.storageOf(NEW));
+  if (kept === null) throw new Error("aucune arrivée gardée");
+  writeArrival(world.storageOf(NEW), { ...kept, code, next });
+}
+
+function codeOf(page: string): string {
+  return new URLSearchParams(new URL(page).hash.slice(1)).get("demenagement") ?? "";
 }
 
 describe("à l'arrivée, le serveur n'a pas dit où est la partie", () => {
@@ -259,6 +282,79 @@ describe("à l'arrivée, le serveur n'a pas dit où est la partie", () => {
     world.storageOf(NEW).setItem(SESSION_KEY, REFUSED_HERE);
     expect(await world.visit(returned)).toEqual({ kind: "opened", boot: null });
     expect(world.storageOf(NEW).getItem(ARRIVAL_KEY)).toBe(other);
+  });
+
+  it.each([
+    ["compte refusé", true],
+    ["compte bon", false],
+  ])(
+    "un code renvoyé, premier de deux gardés : le second reste, et la partie arrive (%s)",
+    async (_, refused) => {
+      const { world, me } = withGame();
+      const [first, second] = ["A".repeat(43), codeOf(await departFrom(world))];
+      keepTwo(world, first, second);
+      const page = `https://${NEW}/#demenagement-retour=${first}&demenagement-de=${OLD}`;
+      if (refused) {
+        world.storageOf(NEW).setItem(SESSION_KEY, REFUSED_HERE);
+        expect(await world.visit(page)).toEqual({ kind: "opened", boot: null });
+        expect(readArrival(world.storageOf(NEW))).toMatchObject({ code: first, next: second });
+        expect(await newGameAt(world, `https://${NEW}/`)).toEqual({ kind: "moved" });
+      } else {
+        expect(viewOf((await world.travel(page)).last)).toEqual({ kind: "moved" });
+      }
+      expect(playerAt(world, NEW)).toBe(me);
+      expect(world.server.state.reused).toEqual([]);
+    },
+  );
+
+  it("premier code périmé, l'appel du second coupé : réessayer dit encore que la partie est restée à l'ancienne adresse", async () => {
+    const { world, me } = withGame();
+    const arrival = await departFrom(world);
+    const foreign = "F".repeat(43);
+    world.storageOf(NEW).setItem(SESSION_KEY, REFUSED_HERE);
+    await world.visit(arrival);
+    await world.visit(`https://${NEW}/#demenagement=${foreign}`);
+    world.advance(6 * MINUTE);
+    world.storageOf(NEW).setItem(SESSION_KEY, "");
+    const cut = await world.visit(`https://${NEW}/`, "", cutOn(world, foreign, false));
+    expect(viewOf(cut)).toEqual({ kind: "unreachable" });
+    const told = viewOf(await world.visit(`https://${NEW}/`));
+    if (told?.kind !== "failed") throw new Error("l'échec du premier code n'est plus dit");
+    expect(told.reason).toBe("expired");
+    expect(viewOf(await world.visit(told.back))).toEqual({ kind: "stay" });
+    expect(playerAt(world, OLD)).toBe(me);
+  });
+
+  it("deux codes gardés, le second périmé, l'appel d'un troisième coupé : c'est l'échec du second qui reste dit", async () => {
+    const { world, me } = withGame();
+    const second = codeOf(await departFrom(world));
+    keepTwo(world, "A".repeat(43), second);
+    world.advance(6 * MINUTE);
+    const third = "G".repeat(43);
+    const page = `https://${NEW}/#demenagement=${third}`;
+    const cut = await world.visit(page, "", cutOn(world, third, false));
+    expect(viewOf(cut)).toEqual({ kind: "unreachable" });
+    const told = viewOf(await world.visit(page));
+    if (told?.kind !== "failed") throw new Error("l'échec du second code n'est plus dit");
+    expect(viewOf(await world.visit(told.back))).toEqual({ kind: "stay" });
+    expect(playerAt(world, OLD)).toBe(me);
+  });
+
+  it("second code pris, réponse perdue, puis renvoyé par l'ancienne adresse : la partie arrive", async () => {
+    const { world, me } = withGame();
+    const first = codeOf(await departFrom(world));
+    world.advance(6 * MINUTE);
+    await world.visit(`https://${OLD}/`);
+    moveAgain(world.tab(`https://${OLD}/`).browser);
+    const second = codeOf(await departFrom(world));
+    keepTwo(world, first, second);
+    const cut = await world.visit(`https://${NEW}/`, "", cutOn(world, second, true));
+    expect(viewOf(cut)).toEqual({ kind: "unreachable" });
+    expect(world.server.moves.get(second)?.state).toBe("parti");
+    expect(viewOf(await world.visit(await returnedFrom(world)))).toEqual({ kind: "moved" });
+    expect(readArrival(world.storageOf(NEW))).toBeNull();
+    expect(playerAt(world, NEW)).toBe(me);
+    expect(world.server.state.reused).toEqual([]);
   });
 
   it("un code renvoyé dont la réponse se perd : la visite suivante attend encore la partie", async () => {
