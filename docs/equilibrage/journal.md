@@ -5906,7 +5906,8 @@ jour 25 au lieu de 24. Les bornes de ces trois contrôles, les mondes et les pri
 
 **Intention :** des quêtes plus drôles, surtout d’alliance, sans changer le rythme de la saison.
 
-**Changement :** dix quêtes de plus dans le tirage du jour ; aucun autre chiffre. Mesuré avec et sans elles, sur `28bbac63` (sans : les dix
+**Changement :** dix quêtes de plus dans le tirage du jour, et `quests.approachHours` : 1, le prix au plus du rapprochement, en heures de
+production. Mesuré avec et sans elles, sur `28bbac63` (sans : les dix
 rendues infaisables, le tirage d’avant revient à l’identique).
 
 **Une première course avait quatre contrôles rouges dans les huit mondes, et un dans `packages/bots`** : les robots ne donnaient
@@ -5929,9 +5930,17 @@ puissance finale monte d’environ 1,5 % (présent 223 767 puis 227 456 ; pilleu
 rencontres dans 3 mondes sans, 2 avec.
 
 **Contrôles :** `packages/bots` 175 sur 175. `pnpm test:mondes` **30 sur 32 : deux rouges, tous deux pour le monde 88** (8/88/17), où le
-présent a tout au rang 20 au jour 26 au lieu de 23 ; la borne est 25. Les sept autres mondes finissent aux jours 22 à 24. En moyenne la saison
+présent a tout au rang 20 au jour 26 au lieu de 23. La borne est 25 au pire dans chaque monde (`saison.ts`), et 24 sauf un monde sur huit
+au jour 25 (`equilibre.test.ts`) : les deux rouges. Les sept autres mondes finissent aux jours 22 à 24. En moyenne la saison
 va donc un peu plus vite, et ce monde-là plus lentement. Aucune borne n’a été touchée.
 
-**Pas mesuré :** le bonjour et l’émoji, qui demandent un autre humain dans l’alliance (les robots n’en ont pas) ; de vrais joueurs.
+**Un biais des robots :** ils n’espionnent jamais. La quête d’espionnage, toujours ratée, sort moins souvent avec dix quêtes de plus : une
+part de la hausse des quêtes finies vient de là, pas des quêtes.
 
-**À surveiller :** les coffres pris par quête (`QUEST_GESTURES`).
+**Pas mesuré :** le bonjour et l’émoji, qui demandent un autre humain dans l’alliance (les robots n’en ont pas) ; le rythme « Quatre
+visites », contrôlé mais non chiffré, et une visite par jour ; de vrais joueurs.
+
+**À remesurer :** ces chiffres datent d’avant les corrections de la revue (le tirage, l’objectif d’aide à 5) et d’avant la nuit corrigée des
+robots.
+
+**À surveiller :** les coffres pris le jour même par quête (`QUEST_GESTURES`) ; ceux rangés à minuit ne sont pas comptés.
