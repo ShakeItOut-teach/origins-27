@@ -23,8 +23,10 @@ import { translate } from "../game/text";
 import { ChatPanel } from "./ChatPanel";
 import { ClosedSeason } from "./ClosedSeason";
 import { CrashScreen } from "./CrashScreen";
+import { GlyphButton } from "./GlyphButton";
 import { AccountSheet, accountSheet } from "./LazyAccountSheet";
 import { FriendLink } from "./LazyFriendLink";
+import { ScreenGlyph } from "./ScreenGlyph";
 
 /** Ce que reçoit le jeu, dont l'heure de l'appareil, celle que suit le magasin du jeu. */
 type Props = ComponentProps<typeof App> & { readonly session: Entry | null };
@@ -85,29 +87,16 @@ function Closed({
   const scene = useMemo(() => cellScene(state, describeCreature(state)), [state]);
   const top = (
     <>
-      <button
-        type="button"
-        className="lang"
-        aria-label={translate(lang, "action.switchLanguage")}
-        data-testid="lang"
-        onClick={onSwitchLang}
-      >
-        {translate(lang, "closing.otherLang")}
-      </button>
-      <button
-        type="button"
+      <GlyphButton
+        name={translate(lang, "account.open")}
         className="account-open"
-        aria-label={translate(lang, "account.open")}
-        data-testid="account-open"
+        testId="account-open"
         onClick={() => {
           setAccountOpen(true);
         }}
       >
-        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
-          <circle cx="12" cy="8" r="4" />
-          <path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" />
-        </svg>
-      </button>
+        <ScreenGlyph id="account" />
+      </GlyphButton>
       <FriendLink {...{ lang, store }} isHeld />
       {accountOpen && (
         <AccountSheet

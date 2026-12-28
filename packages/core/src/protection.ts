@@ -30,7 +30,7 @@ export function nightEnd(state: PlayerState, at: number): number {
   const today = at - (at % DAY) + state.nightStart * 60_000;
   for (const start of [today, today - DAY]) {
     const end = start + length;
-    if (at >= start && at < end) return end > state.nightOffUntil ? end : 0;
+    if (at >= start && at < end) return at >= state.nightOffUntil ? end : 0;
   }
   return 0;
 }

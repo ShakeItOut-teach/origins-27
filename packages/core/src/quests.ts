@@ -2,14 +2,16 @@
  * Quêtes du jour et coffres.
  * Chaque jour de saison, le joueur reçoit quelques quêtes tirées au hasard, plus un défi
  * facultatif. Le tirage dépend de la graine du joueur et du jour : il est différent pour
- * chacun, ne suit aucune rotation, et le serveur comme l'appareil trouvent le même.
+ * chacun et ne suit aucune rotation.
  */
 import { BALANCE, CHEST_REWARDS, QUEST_IDS } from "@o27/data";
 import type { ChestReward, QuestId } from "@o27/data";
 import { earnChest } from "./chests";
 import { earnHeroChests, taskHeroChests } from "./hero-chests";
-import { canChooseGenes } from "./gene-grid";
-import { maxLevelOf, productionRate } from "./stats";
+import { aimAgain, allyToApproach } from "./quest-approach";
+import { feasible } from "./quest-feasible";
+import { evolved, launchedBy, playfulProgress } from "./quest-gains";
+import { productionRate } from "./stats";
 import { createRng } from "./rng";
 import type { Rng } from "./rng";
 import { DAY_MS, HOUR_MS, MICRO } from "./types";
@@ -34,47 +36,43 @@ function seeded(seed: number, day: number, salt: number): Rng {
   return rng;
 }
 
-/** Une quête n'est proposée que si le joueur peut vraiment la faire aujourd'hui. */
-function feasible(state: PlayerState, id: QuestId): boolean {
-  if (BALANCE.quests.pool[id].tier > state.tier) return false;
-  // Muter : une ligne de la grille des gènes est ouverte aujourd'hui (ADR 0112).
-  if (id === "mutate") return canChooseGenes(state);
-  if (id === "upgradeStore") return state.organelles.vacuole < maxLevelOf(state, "vacuole");
-  return true;
-}
-
 function pick<T>(pool: T[], rng: Rng): T | undefined {
   if (pool.length === 0) return undefined;
   const [picked] = pool.splice(rng.int(pool.length), 1);
   return picked;
 }
 
-function makeQuest(id: QuestId, rng: Rng): Quest {
+function makeQuest(state: PlayerState, id: QuestId, rng: Rng): Quest | null {
   const data = BALANCE.quests.pool[id];
   const target = data.min + rng.int(data.max - data.min + 1);
-  return {
+  if (!feasible(state, id)) return null;
+  const quest: Quest = {
     id,
     target: questIsAmount(id) ? target * MICRO : target,
     progress: 0,
     challenge: data.challenge,
     claimed: false,
   };
+  if (id !== "nearAlly") return quest;
+  const toward = allyToApproach(state, data.max);
+  return toward === null ? null : { ...quest, toward };
 }
 
 /** Tire les quêtes d'un jour : jamais celles de la veille, tant qu'il en reste assez d'autres. */
 export function drawQuests(state: PlayerState, day: number): DailyQuests {
-  const rng = seeded(state.seed, day, 0);
   const yesterday = new Set((state.quests?.items ?? []).map((quest) => quest.id));
   const choose = (challenge: boolean, count: number): Quest[] => {
-    const all = QUEST_IDS.filter(
-      (id) => BALANCE.quests.pool[id].challenge === challenge && feasible(state, id),
-    );
-    const fresh = all.filter((id) => !yesterday.has(id));
-    const pool = fresh.length >= count ? fresh : all;
+    const rng = seeded(state.seed, day, Number(challenge));
+    const all = QUEST_IDS.filter((id) => BALANCE.quests.pool[id].challenge === challenge);
     const quests: Quest[] = [];
-    for (let i = 0; i < count; i++) {
-      const id = pick(pool, rng);
-      if (id !== undefined) quests.push(makeQuest(id, rng));
+    for (const again of [false, true]) {
+      const pool = all.filter((id) => yesterday.has(id) === again);
+      while (quests.length < count) {
+        const id = pick(pool, rng);
+        if (id === undefined) break;
+        const quest = makeQuest(state, id, rng);
+        if (quest !== null) quests.push(quest);
+      }
     }
     return quests;
   };
@@ -111,7 +109,10 @@ type Idle =
   | "heroStarred"
   | "heroDevoured"
   | "heroChestsEarned"
-  | "troopSpliced";
+  | "troopSpliced"
+  | "allianceSaid"
+  | "evolutionStarted"
+  | "evolutionUndone";
 type QuestEvent = Exclude<GameEvent, { readonly type: Idle }>;
 
 function forQuests(event: GameEvent): event is QuestEvent {
@@ -129,6 +130,9 @@ function forQuests(event: GameEvent): event is QuestEvent {
     "heroDevoured",
     "heroChestsEarned",
     "troopSpliced",
+    "allianceSaid",
+    "evolutionStarted",
+    "evolutionUndone",
   ] satisfies Idle[];
   return !idle.includes(event.type);
 }
@@ -215,21 +219,25 @@ function gain(id: QuestId, event: QuestEvent): number {
   }
 }
 
+function after(state: PlayerState, quest: Quest, events: readonly GameEvent[]): Quest {
+  if (quest.id === "startEvolution") return events.reduce(evolved, quest);
+  let current = quest;
+  for (const event of events) {
+    current = aimAgain(state, current, event);
+    const added = forQuests(event) ? gain(quest.id, event) : 0;
+    const wanted = playfulProgress(state, current, event) ?? current.progress + added;
+    const progress = Math.min(quest.target, Math.max(0, wanted));
+    if (progress !== current.progress) current = { ...current, progress };
+  }
+  return current;
+}
+
 /** Fait avancer les quêtes du jour d'après ce qui vient de se passer. */
 export function trackQuests(state: PlayerState, events: readonly GameEvent[]): PlayerState {
   const quests = state.quests;
   if (quests === null || events.length === 0) return state;
-  const items = quests.items.map((quest) => {
-    if (quest.claimed || quest.progress >= quest.target) return quest;
-    let progress = quest.progress;
-    for (const event of events) {
-      // Ce qui s'est passé un autre jour ne compte pas pour les quêtes d'aujourd'hui.
-      if (seasonDay(state, event.at) !== quests.day || !forQuests(event)) continue;
-      progress += gain(quest.id, event);
-    }
-    if (progress === quest.progress) return quest;
-    return { ...quest, progress: Math.min(quest.target, progress) };
-  });
+  const today = events.filter((event) => seasonDay(state, event.at) === quests.day);
+  const items = quests.items.map((quest) => (quest.claimed ? quest : after(state, quest, today)));
   const changed = items.some((quest, index) => quest !== quests.items[index]);
   return changed ? { ...state, quests: { ...quests, items } } : state;
 }
@@ -296,6 +304,10 @@ function heroChestsAtMidnight(items: readonly Quest[]): HeroChests {
   return taskHeroChests(pending.length, allDone);
 }
 
+function keptUndo({ undo }: PlayerState, quest: Quest): PlayerState["undo"] {
+  return undo?.target === "research" && launchedBy(quest, undo.what, undo.level) ? null : undo;
+}
+
 /**
  * Ouvre le coffre d'une quête terminée. Un coffre est un cadeau : son contenu entre même si
  * la réserve ou la jauge est pleine.
@@ -311,6 +323,7 @@ export function openChest(state: PlayerState, index: number, at: number): Step {
   return {
     state: {
       ...heroes.state,
+      undo: keptUndo(state, quest),
       quests: { ...quests, items },
       energy: state.energy + (loot.energy ?? 0),
       resources: {
@@ -359,7 +372,7 @@ export function renewQuests(state: PlayerState, at: number): Step {
       energy: loot.energy ?? 0,
       boosts: 0,
     });
-    current = step.state;
+    current = { ...step.state, undo: keptUndo(step.state, quest) };
     events.push(...step.events);
   });
   const earned = heroChestsAtMidnight(quests?.items ?? []);
@@ -368,4 +381,26 @@ export function renewQuests(state: PlayerState, at: number): Step {
     state: { ...heroes.state, quests: drawQuests(heroes.state, seasonDay(current, at)) },
     events: [...events, ...heroes.events],
   };
+}
+
+interface Said {
+  readonly hello: boolean;
+  readonly emoji: boolean;
+}
+
+export function awaitsWords(state: PlayerState, said: Said, at: number): boolean {
+  const { quests } = state;
+  if (state.alliance === null || quests === null) return false;
+  if (seasonDay(state, at) !== quests.day) return true;
+  return quests.items.some(
+    ({ id, progress, target }) =>
+      progress < target &&
+      ((id === "sayHello" && said.hello) || (id === "sendEmoji" && said.emoji)),
+  );
+}
+
+export function allianceSaid(state: PlayerState, said: Said): Step {
+  if (state.alliance === null) return { state, events: [] };
+  const events: GameEvent[] = [{ type: "allianceSaid", at: state.now, ...said }];
+  return { state: trackQuests(state, events), events };
 }

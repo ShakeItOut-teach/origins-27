@@ -11,7 +11,7 @@ export { SEASON_CLOSING, SeasonClosingSchema } from "./closing";
 export type { SeasonClosing } from "./closing";
 export { TOURNAMENT, TournamentSchema } from "./tournament";
 export type { Tournament } from "./tournament";
-export { RATE_LIMITS, RateLimitSchema, SERVER_ROUTES } from "./limits";
+export { PASSAGE_PACE, RATE_LIMITS, RateLimitSchema, SERVER_ROUTES } from "./limits";
 export type { RateLimit, ServerRoute } from "./limits";
 export { VISITORS, VisitorsSchema } from "./visitors";
 export {
@@ -97,7 +97,11 @@ export {
 export type { PlayerNameGesture, PlayerNameRules } from "./player-name";
 export {
   BOOST_GESTURES,
+  FIRST_HOUR_GESTURES,
+  FIRST_HOUR_STAY_MINUTES,
   FIRST_RAID_GESTURES,
+  QUEST_GESTURES,
+  OTHER_QUEST_GESTURE,
   GESTURE_KEEP_DAYS,
   GESTURE_MAX,
   GESTURES,
@@ -109,6 +113,8 @@ export {
 } from "./gestures";
 export type {
   BoostGesture,
+  QuestGesture,
+  FirstHourGesture,
   FirstRaidGesture,
   DonationGesture,
   Gesture,
@@ -188,9 +194,15 @@ export {
   zoneTowardKey,
 } from "./i18n/keys";
 export { en } from "./i18n/en";
+export { enAlways } from "./i18n/en/always";
+export { frAlways } from "./i18n/fr/always";
 export { LEXICON, enScience, frScience } from "./i18n/science";
 export { enLink, frLink } from "./i18n/link";
 export type { LinkTextKey } from "./i18n/link";
 export { enAddress, frAddress } from "./i18n/address";
 export type { AddressTextKey } from "./i18n/address";
 export type { ScienceTexts } from "./i18n/science";
+export { enPassage, frPassage } from "./i18n/passage";
+export type { PassageTextKey } from "./i18n/passage";
+export { enPassageEntry, frPassageEntry } from "./i18n/passage-entry";
+export type { PassageEntryKey } from "./i18n/passage-entry";

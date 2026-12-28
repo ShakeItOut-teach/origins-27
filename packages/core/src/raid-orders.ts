@@ -1,4 +1,5 @@
 import type { PreyKind } from "@o27/data";
+import { spentEnergy } from "./energy";
 import { restingMs } from "./expeditions";
 import { sortieTimes } from "./hunt-orders";
 import { partyOf } from "./hunt";
@@ -82,7 +83,7 @@ export function sendRaid(
     state: addSortie(
       {
         ...dropShield(sent, sent.now),
-        energy: state.energy - offer.energy,
+        energy: spentEnergy(state, offer.energy),
         troops: troopsLeft(state, party),
         firstRaidDone: true,
       },

@@ -5,6 +5,8 @@
  */
 import {
   advance,
+  allianceSaid,
+  awaitsWords,
   applyOrder,
   createPlayer,
   deserializeState,
@@ -104,6 +106,7 @@ export interface ServerDeps extends Pick<
   readonly log?: (error: unknown) => void;
   readonly onCatchUp?: (events: readonly GameEvent[]) => void;
   readonly onAccepted?: (before: PlayerState, after: PlayerState) => void;
+  readonly onKept?: (before: PlayerState, after: PlayerState) => void;
   readonly onFriendBorn?: (born: PlayerState, arrival: FriendArrival) => void;
 }
 
@@ -294,10 +297,44 @@ export async function handleOrder(
       await follow(deps, playerId, state, result.ok ? result.events : [], aimed.targetId);
       tell(deps, result.ok, step, state);
       tellBirth(deps, loaded, state);
+      deps.onKept?.(loaded.state, state);
       return { status: "done", outcome, state };
     }
   }
   return { status: "busy" };
+}
+
+export async function handleSaid(
+  deps: ServerDeps,
+  playerId: string,
+  said: Parameters<typeof allianceSaid>[1],
+): Promise<boolean> {
+  if (deps.clock() >= seasonEndOf(deps.seasonStart)) return false;
+  const stored = await deps.repo.load(playerId);
+  if (stored === null) return false;
+  if (!awaitsWords(deserializeState(stored.state), said, deps.clock())) return false;
+  await settleFirst(deps, playerId);
+  for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt += 1) {
+    const loaded = await loadOrCreate(deps, playerId, deps.clock(), null);
+    if (loaded === null || loaded.version === 0) return false;
+    const now = Math.max(deps.clock(), loaded.state.now);
+    if (now >= seasonEndsAt(loaded.state)) return false;
+    const step = advance(loaded.state, now);
+    const { state } = allianceSaid(step.state, said);
+    if (state.quests === loaded.state.quests) return false;
+    const written = await deps.repo.commit({
+      playerId,
+      expectedVersion: loaded.version,
+      state: serializeState(state),
+      order: null,
+    });
+    if (!written) continue;
+    await follow(deps, playerId, state, [], null);
+    if (step.events.length > 0) deps.onCatchUp?.(step.events);
+    deps.onKept?.(loaded.state, state);
+    return state.quests !== step.state.quests;
+  }
+  return false;
 }
 
 /** Renvoie l'état à jour. Crée le joueur à sa première visite. */
@@ -331,6 +368,7 @@ export async function handleState(
       await follow(deps, playerId, state, [], null);
       if (step.events.length > 0) deps.onCatchUp?.(step.events);
       tellBirth(deps, loaded, state);
+      deps.onKept?.(loaded.state, state);
       const friend = loaded.friend ?? null;
       const created = loaded.version === 0;
       return { status: "done", state, absence, created, ...(friend === null ? {} : { friend }) };

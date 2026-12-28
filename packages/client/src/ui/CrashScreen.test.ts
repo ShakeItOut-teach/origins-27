@@ -27,6 +27,7 @@ it.each([
   ["silent", 0],
   ["crash", 1],
   ["outdated", 1],
+  ["late", 1],
 ] as const)(
   "l'attente ne prend pas le focus, la panne et le site trop ancien le prennent : « %s »",
   (reason, times) => {

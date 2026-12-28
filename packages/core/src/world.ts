@@ -169,30 +169,6 @@ export function placeOffer(place: Place): Offer {
   };
 }
 
-export interface Energy {
-  readonly energy: number;
-  /** Instant à partir duquel le prochain point se regagne. */
-  readonly energyAt: number;
-}
-
-/** L'énergie à l'instant `now` : un point regagné à intervalle fixe, jusqu'au maximum. */
-export function energyAt(state: PlayerState, now: number): Energy {
-  const { max, regenSeconds } = BALANCE.energy;
-  const regenMs = regenSeconds * 1000;
-  if (state.energy >= max) return { energy: state.energy, energyAt: now };
-  const gained = Math.floor(Math.max(0, now - state.energyAt) / regenMs);
-  if (state.energy + gained >= max) return { energy: max, energyAt: now };
-  return { energy: state.energy + gained, energyAt: state.energyAt + gained * regenMs };
-}
-
-/**
- * L'énergie rendue quand on annule une sortie : jamais au-delà du plein, mais jamais en
- * dessous de ce qu'on a déjà (l'énergie d'un coffre, au-delà du plein, n'est pas reprise).
- */
-export function refundedEnergy(energy: number, cost: number): number {
-  return Math.max(energy, Math.min(BALANCE.energy.max, energy + cost));
-}
-
 /** Durée du retour si on annule maintenant : le chemin déjà parcouru, en accéléré. */
 export function cancelReturnMs(startedAt: number, returnsAt: number, now: number): number {
   const fromHome = Math.max(0, Math.min(now - startedAt, returnsAt - now));

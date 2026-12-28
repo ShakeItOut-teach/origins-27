@@ -156,7 +156,9 @@ prêt »**.
    passage au bout de 30. Une panne imprévue montre la fenêtre « injoignable », qui propose de
    réessayer. Pendant le transfert, une attente se voit : « Votre partie déménage ».
    **Tant que l'issue n'est pas connue, le reste du démarrage n'a pas lieu**, et pas seulement son
-   affichage : `main.tsx` s'arrête à cette fenêtre, et on n'en sort que par un rechargement. Un
+   affichage : `main.tsx` s'arrête à cette fenêtre, et on n'en sort que par un rechargement. Seule
+   la langue du joueur (ADR 0245) vient avant elle, puisque la fenêtre parle : si aucune langue
+   n'arrive, « Le jeu ne répond pas » tient la place, et rien ne s'ouvre non plus. Un
    lien par courriel n'est donc ni consommé ni effacé derrière elle, la partie gardée sur
    l'appareil n'est pas prise pour une orpheline, et aucune session n'en remplace une autre.
    Rien n'étant affiché derrière elle, la fenêtre se fait attendre à vue pendant qu'elle se
@@ -257,9 +259,9 @@ l'ancienne adresse a déjà oublié sa session.
   ou n'a jamais été pris ; plus tard, si la partie est arrivée, la clé reste mais ce compte ne
   s'ouvre plus. L'appareil ne peut pas trancher seul : il ne sait pas si ce compte a récolté, et
   l'épargner toujours laisserait des joueurs bloqués à l'ancienne adresse sur un jeu vide, loin
-  de leur vraie partie. Le garder demande la liste des parties gardées de la branche
-  `partie-d-avant-gardee` (ADR 0238) et un chemin pour les rouvrir à l'ancienne adresse, qui
-  dépend de la réponse du propriétaire. Cette version ferme la seule entrée connue vers de
+  de leur vraie partie. Le garder demanderait de le ranger parmi les parties gardées (ADR 0238)
+  et un chemin pour les rouvrir à l'ancienne adresse ; l'ADR 0238 n'en ouvre pas (point 11), et le
+  propriétaire a accepté cette limite. Cette version ferme la seule entrée connue vers de
   nouveaux comptes de ce genre.
 
 ## Ce qui reste au propriétaire

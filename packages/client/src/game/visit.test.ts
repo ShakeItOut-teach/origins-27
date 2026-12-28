@@ -81,22 +81,28 @@ describe("la sorte d'appareil", () => {
 });
 
 describe("comment proposer d'installer le jeu", () => {
-  const iphone = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Safari/604.1";
-  const android = "Mozilla/5.0 (Linux; Android 15) Chrome/140 Mobile Safari/537.36";
+  const iphone = {
+    userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Safari/604.1",
+    maxTouchPoints: 5,
+  };
+  const android = {
+    userAgent: "Mozilla/5.0 (Linux; Android 15) Chrome/140 Mobile Safari/537.36",
+    maxTouchPoints: 5,
+  };
 
   it("déjà installé : rien à proposer", () => {
-    expect(installMode({ standalone: true, canPrompt: true, userAgent: android })).toBe("done");
+    expect(installMode({ ...android, standalone: true, canPrompt: true })).toBe("done");
   });
 
   it("le navigateur sait installer : un bouton", () => {
-    expect(installMode({ standalone: false, canPrompt: true, userAgent: android })).toBe("button");
+    expect(installMode({ ...android, standalone: false, canPrompt: true })).toBe("button");
   });
 
   it("sur iPhone, pas de bouton possible : on explique le geste", () => {
-    expect(installMode({ standalone: false, canPrompt: false, userAgent: iphone })).toBe("ios");
+    expect(installMode({ ...iphone, standalone: false, canPrompt: false })).toBe("ios");
   });
 
   it("ailleurs : une explication générale", () => {
-    expect(installMode({ standalone: false, canPrompt: false, userAgent: android })).toBe("menu");
+    expect(installMode({ ...android, standalone: false, canPrompt: false })).toBe("menu");
   });
 });

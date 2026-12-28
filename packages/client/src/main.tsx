@@ -7,43 +7,50 @@ import "./ui/Notes.css";
 import "./theme/plate.css";
 import "./theme/motion.css";
 import "./theme/pinch.css";
-import { StrictMode, useEffect, useReducer, useState, useSyncExternalStore } from "react";
+import { StrictMode, useReducer, useSyncExternalStore } from "react";
 import { createRoot } from "react-dom/client";
 import { browserSide, moveAgain, settleAddress } from "./addressBoot";
 import type { AddressBoot } from "./addressBoot";
 import type { AddressView } from "./ui/AddressMoveSheet";
+import { settlePassage } from "./passageBoot";
 import { bringsCode, createApi, isLinkReturn } from "./game/api";
 import type { ApiDeps } from "./game/api";
 import { leaveHeldPage } from "./game/backMark";
-import { readArrival } from "./game/newAddress";
+import { isFormerHost, readArrival } from "./game/newAddress";
 import { SERVER } from "./game/config";
 import { Friends } from "./game/friendDesk";
 import { createPlayedLink } from "./game/playedLink";
 import { Raiding } from "./game/raiding";
 import { addGesture, countGesturesOn, noteGesture, pendingGestures } from "./game/gestures";
-import { dropOrphanGame } from "./game/orphanGame";
+import type { KeptDesk } from "./game/keptDesk";
+import { readLinkReturn } from "./game/linkAddress";
+import { Kept, comeBackTo, offeredOf } from "./game/keptDesk";
+import { dropOrphanGame, forgetGame } from "./game/orphanGame";
 import { isNotifyOpen, openedFromNotification } from "./game/notify";
+import { Languages, deviceLanguage } from "./game/language";
 import { followVisibility } from "./game/pageVisibility";
 import { keepPinchSettingOn, viewportContent } from "./game/pinch";
 import { keepSoundSettingsOn } from "./game/soundSettings";
 import { TRIAL_SAVE_KEY, readSpeed, resetTrial, trialClock } from "./game/speed";
 import { NameReports } from "./game/reportDesk";
+import { OrderRefusals } from "./game/orderRefusals";
 import { SAVE_KEY, createStore } from "./game/store";
 import { forgetArrival } from "./game/arrival";
 import { friendAddress, keepFriend } from "./game/friendLink";
 import { sanctionTexts } from "./game/sanction";
 import { ACCOUNT_RETRY_MS } from "./game/retry";
 import { stopWhenTooOld } from "./game/tooOld";
-import { initialLang, saveLang } from "./game/text";
-import type { Lang } from "./game/text";
+import { initialLang } from "./game/text";
 import { deviceKind, installMode, rememberSource, sourceOf } from "./game/visit";
 import type { Installer } from "./game/visit";
 import { CrashScreen } from "./ui/CrashScreen";
 import { ErrorBoundary } from "./ui/ErrorBoundary";
+import { KeptGameGate } from "./ui/KeptGameGate";
 import { AddressMoveSheet, LinkArrivalSheet, SanctionSheet } from "./ui/OnDemandViews";
 import { OutdatedGate } from "./ui/OutdatedGate";
 import { SessionLostSheet } from "./ui/SessionLostSheet";
 import { SoundDirector } from "./ui/SoundDirector";
+import { Spoken } from "./ui/Spoken";
 import { SeasonGate } from "./ui/SeasonGate";
 import { SpeedBadge } from "./ui/SpeedBadge";
 import { Voice } from "./ui/Voice";
@@ -52,11 +59,6 @@ const rootElement = document.getElementById("root");
 if (rootElement === null) throw new Error("Élément #root introuvable");
 const root = createRoot(rootElement);
 
-// Le déménagement vers la nouvelle adresse (ADR 0132) passe avant tout : à l'ancienne adresse,
-// la page part pour la nouvelle avant d'avoir rien lu, rien créé ni rien demandé au serveur.
-// Pendant le transfert, une attente se voit (chargée à la demande). Arrivée après la fin du
-// transfert, elle ne recouvre pas le jeu ; jamais arrivée, le transfert continue sans elle (sa
-// durée est bornée, puis la fenêtre parle).
 let moving = true;
 const browser = browserSide(
   () => {
@@ -80,15 +82,19 @@ async function passAddressGate(boot: AddressBoot | null): Promise<AddressView | 
     if (!counted) addGesture(window.localStorage, "crowdedSeen");
     browser.later(retry, ACCOUNT_RETRY_MS);
   }
-  const lang = initialLang(window.localStorage, navigator.languages);
-  document.documentElement.lang = lang;
+  const crash = <Spoken language={language} page={(lang) => <CrashScreen lang={lang} />} />;
   root.render(
-    <ErrorBoundary fallback={<CrashScreen lang={lang} />}>
-      {view.kind === "crowded" ? (
-        <CrashScreen lang={lang} reason="crowded" />
-      ) : (
-        <AddressMoveSheet view={view} lang={lang} onRetry={retry} onMoveAgain={retry} />
-      )}
+    <ErrorBoundary fallback={crash}>
+      <Spoken
+        language={language}
+        page={(lang) =>
+          view.kind === "crowded" ? (
+            <CrashScreen lang={lang} reason="crowded" />
+          ) : (
+            <AddressMoveSheet view={view} lang={lang} onRetry={retry} onMoveAgain={retry} />
+          )
+        }
+      />
     </ErrorBoundary>,
   );
   return new Promise<never>(() => undefined);
@@ -96,7 +102,6 @@ async function passAddressGate(boot: AddressBoot | null): Promise<AddressView | 
 
 const addressBoot = await settleAddress(SERVER, browser);
 moving = false;
-const addressView = await passAddressGate(addressBoot);
 leaveHeldPage(window.history);
 
 // D'où vient le joueur : on le lit avant de nettoyer l'adresse, et on ne retient que la première fois.
@@ -114,9 +119,9 @@ if (friend.given) {
 
 // Installé sur l'écran d'accueil ? Android et ordinateur le disent par le mode d'affichage,
 // l'iPhone par un drapeau à lui.
+const iphoneApp = (navigator as { standalone?: boolean }).standalone === true;
 const standalone = (): boolean =>
-  window.matchMedia("(display-mode: standalone)").matches ||
-  (navigator as { standalone?: boolean }).standalone === true;
+  window.matchMedia("(display-mode: standalone)").matches || iphoneApp;
 
 /** Le navigateur propose l'installation par un événement qu'il faut garder pour plus tard. */
 interface InstallEvent extends Event {
@@ -136,12 +141,14 @@ window.addEventListener("appinstalled", () => {
   installEvent = null;
   installChanged();
 });
-const installer: Installer = {
+const { userAgent, maxTouchPoints } = navigator;
+const agent = { userAgent, maxTouchPoints };
+const installer: Omit<Installer, "passage"> = {
   mode: () =>
     installMode({
       standalone: standalone(),
       canPrompt: installEvent !== null,
-      userAgent: navigator.userAgent,
+      ...agent,
     }),
   install() {
     void installEvent?.prompt();
@@ -160,6 +167,12 @@ if (import.meta.env.PROD && "serviceWorker" in navigator) {
     void navigator.serviceWorker.register("/sw.js").catch(() => undefined);
   });
 }
+
+const language = deviceLanguage();
+await language.open((lang) => {
+  root.render(<CrashScreen lang={lang} reason="silent" />);
+});
+const addressView = await passAddressGate(addressBoot);
 
 // Essai accéléré (×60, ×600) : une partie à part, sur l'appareil, sans serveur.
 const speed = readSpeed(window.location.search, window.localStorage);
@@ -205,6 +218,16 @@ const device = deviceKind(
   navigator.maxTouchPoints > 0,
 );
 
+const passage = await settlePassage({
+  server: trial ? null : SERVER,
+  ...{ browser, iphoneApp, link: readLinkReturn(address).kind, ...agent },
+  language,
+  render: (page) => {
+    root.render(page);
+  },
+});
+const homeScreen: Installer = { ...installer, passage };
+
 const played = createPlayedLink();
 const api =
   SERVER === null || trial
@@ -214,8 +237,16 @@ const api =
         fetch: (input, init) => window.fetch(input, init),
         storage: window.localStorage,
         now: () => Date.now(),
+        former: isFormerHost(window.location.hostname),
         ...(linkReturn ? { address } : {}),
         ...tabLinks(),
+        onOtherPlayer: () => {
+          if (!document.hidden) window.location.reload();
+        },
+        onDeadLink: () => {
+          window.history.replaceState(null, "", window.location.pathname);
+          window.location.reload();
+        },
         played,
         visitInfo: () => ({
           lang: initialLang(window.localStorage, navigator.languages),
@@ -286,15 +317,24 @@ const store = createStore({
 // s'est passé ; la page cachée dit que le joueur part.
 followVisibility(document, store);
 const desk = api === null ? null : { ask: api.community.friends, clock, link: played, store };
+const restart = (): void => {
+  forgetGame(window.localStorage);
+  window.location.reload();
+};
+const keptDesk: KeptDesk | null =
+  api === null
+    ? null
+    : {
+        games: offeredOf(api.kept),
+        onOpened: (game) => {
+          comeBackTo(window.localStorage, game);
+          window.location.reload();
+        },
+      };
 const reportDesk = api === null ? null : { ask: api.community.playerName, store };
 
 function Root() {
-  const [lang, setLang] = useState<Lang>(() =>
-    initialLang(window.localStorage, navigator.languages),
-  );
-  useEffect(() => {
-    document.documentElement.lang = lang;
-  }, [lang]);
+  const lang = useSyncExternalStore(language.subscribe, language.lang);
   const [linkOpen, leaveLink] = useReducer(() => false, api !== null && linkReturn);
   const sanction = useSyncExternalStore(store.subscribe, store.getSanction);
   const raiding = useSyncExternalStore(store.subscribe, store.getRaiding);
@@ -322,6 +362,7 @@ function Root() {
             onRetry={browser.reload}
           />
         )}
+        <KeptGameGate desk={keptDesk} lang={lang} />
         {/* Après la fiche du lien, avant la session perdue : même couche, l'ordre décide. */}
         {api !== null && sanctionTexts(sanction) !== null && sanction !== null && (
           <SanctionSheet notice={sanction} lang={lang} onSeen={api.sanctionSeen} />
@@ -330,42 +371,36 @@ function Root() {
           <SessionLostSheet
             session={api.session}
             account={api.account}
+            kept={keptDesk}
             lang={lang}
             moving={typeof readArrival(window.localStorage)?.code === "string"}
             onStartOver={() => {
               // Le choix du joueur : une nouvelle partie, l'ancienne n'est plus montrée ici.
               api.session.startOver();
-              window.localStorage.removeItem(SAVE_KEY);
-              forgetArrival(window.localStorage);
-              window.location.reload();
+              restart();
             }}
           />
         )}
         <SoundDirector store={store} device={device} />
         <Friends.Provider value={desk}>
           <NameReports.Provider value={reportDesk}>
-            <Raiding.Provider value={raiding}>
-              <SeasonGate
-                store={store}
-                clock={clock}
-                session={api?.session ?? null}
-                account={api?.account ?? null}
-                community={api?.community ?? null}
-                installer={installer}
-                onAccountDeleted={() => {
-                  // Le compte n'existe plus : l'appareil oublie la partie et repart de zéro.
-                  window.localStorage.removeItem(SAVE_KEY);
-                  forgetArrival(window.localStorage);
-                  window.location.reload();
-                }}
-                lang={lang}
-                onSwitchLang={() => {
-                  const next = lang === "fr" ? "en" : "fr";
-                  saveLang(window.localStorage, next);
-                  setLang(next);
-                }}
-              />
-            </Raiding.Provider>
+            <Kept.Provider value={keptDesk}>
+              <Raiding.Provider value={raiding}>
+                <OrderRefusals value={store.onRefused}>
+                  <SeasonGate
+                    store={store}
+                    clock={clock}
+                    session={api?.session ?? null}
+                    account={api?.account ?? null}
+                    community={api?.community ?? null}
+                    installer={homeScreen}
+                    onAccountDeleted={restart}
+                    lang={lang}
+                    onSwitchLang={language.change}
+                  />
+                </OrderRefusals>
+              </Raiding.Provider>
+            </Kept.Provider>
           </NameReports.Provider>
         </Friends.Provider>
       </OutdatedGate>
@@ -375,6 +410,8 @@ function Root() {
 
 root.render(
   <StrictMode>
-    <Root />
+    <Languages.Provider value={language}>
+      <Root />
+    </Languages.Provider>
   </StrictMode>,
 );

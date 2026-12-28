@@ -41,6 +41,7 @@ export function human(
     organelles: { ...born.organelles, vacuole: born.organelles.vacuole + levels },
     tier: 9,
     energy: BALANCE.energy.max,
+    energyAt: when,
     troops: partyOf({ hunter: hunters }),
     shieldUntil: 0,
     nextRaidAt: NOW + 20 * DAY_MS,

@@ -8,6 +8,7 @@ import { PROFILES, simulate } from "./index";
 import type { Report } from "./index";
 
 const SEEDS = [1, 2, 3, 4, 5, 6, 7, 8];
+const CHALLENGE_SEEDS = Array.from({ length: 24 }, (_, index) => index + 1);
 const HOUR = 3600;
 
 // Ces tests rejouent des heures de partie seconde par seconde : ils ont besoin de temps,
@@ -202,7 +203,7 @@ describe("cibles des quêtes du jour", () => {
     },
   );
 
-  it.each(SEEDS)(
+  it.each(CHALLENGE_SEEDS)(
     "un débutant en ouvre au moins un : les quêtes ne sont pas réservées aux meilleurs (graine %i)",
     (seed) => {
       const report = played(PROFILES.debutant, seed, 6 * HOUR, { huntsWon: 99 });
@@ -211,11 +212,11 @@ describe("cibles des quêtes du jour", () => {
   );
 
   it("le défi reste un défi : il n'est pas réussi par tout le monde dès le premier jour", () => {
-    const wins = SEEDS.filter(
+    const wins = CHALLENGE_SEEDS.filter(
       (seed) =>
         played(PROFILES.debutant, seed, 6 * HOUR, { huntsWon: 99 }).challengeChestsOpened > 0,
     ).length;
-    expect(wins).toBeLessThan(SEEDS.length);
+    expect(wins).toBeLessThan(CHALLENGE_SEEDS.length);
   });
 });
 

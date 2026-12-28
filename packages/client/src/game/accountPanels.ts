@@ -8,6 +8,7 @@ export type AccountPanel =
   | "sound"
   | "zoom"
   | "notify"
+  | "install"
   | "feedback"
   | "legal"
   | "stats"
@@ -21,6 +22,7 @@ export const PANEL_TITLE: Readonly<Record<AccountPanel, TextKey>> = {
   sound: "menu.sound",
   zoom: "menu.zoom",
   notify: "menu.notify",
+  install: "menu.install",
   feedback: "feedback.title",
   legal: "menu.legal",
   stats: "menu.stats",

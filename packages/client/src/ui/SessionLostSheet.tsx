@@ -2,15 +2,18 @@ import type { TextKey } from "@o27/data";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { ReactNode, RefObject } from "react";
 import type { Account, LinkResult } from "../game/api";
+import type { KeptDesk } from "../game/keptDesk";
 import type { SessionStatus } from "../game/session";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { Dialog } from "./Dialog";
+import { KeptGameBack } from "./OnDemandViews";
 import "./SessionLostSheet.css";
 
 interface Props {
   readonly session: SessionStatus;
   readonly account: Account;
+  readonly kept: KeptDesk | null;
   readonly lang: Lang;
   readonly moving: boolean;
   /** Le joueur a choisi une nouvelle partie : l'appareil oublie l'ancienne et recharge. */
@@ -52,6 +55,13 @@ function ConfirmStart(props: {
   );
 }
 
+function OtherGame({ desk, lang }: { readonly desk: KeptDesk; readonly lang: Lang }) {
+  const { subscribe, list } = desk.games;
+  const game = useSyncExternalStore(subscribe, list).at(-1);
+  if (game === undefined) return null;
+  return <KeptGameBack key={String(game.since)} {...{ desk, game, lang }} />;
+}
+
 /** Ce que montre la fiche : le lien par e-mail, le lien envoyé, ou la confirmation. */
 type View = "link" | "sent" | "confirm";
 
@@ -60,7 +70,8 @@ type View = "link" | "sent" | "confirm";
  * il choisit lui-même de rouvrir sa partie par e-mail, ou d'en commencer une nouvelle. La fiche
  * ne se ferme pas d'elle-même ; un seul bouton principal se voit à la fois.
  */
-export function SessionLostSheet({ session, account, lang, moving, onStartOver }: Props) {
+export function SessionLostSheet(props: Props) {
+  const { session, account, kept, lang, moving, onStartOver } = props;
   const lost = useSyncExternalStore(session.subscribe, session.lost);
   const t = (key: TextKey): string => translate(lang, key);
   const [email, setEmail] = useState("");
@@ -156,6 +167,7 @@ export function SessionLostSheet({ session, account, lang, moving, onStartOver }
               </button>
             </form>
           )}
+          {view !== "confirm" && kept !== null && <OtherGame desk={kept} lang={lang} />}
           {view === "confirm" ? (
             <ConfirmStart
               t={t}

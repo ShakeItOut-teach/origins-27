@@ -7,6 +7,7 @@ import { ARRIVAL_GESTURES } from "./arrival";
 import { COMFORT_GESTURES } from "./comfort";
 import { FRIEND_SCREEN_GESTURES } from "./friends";
 import { HELP_GESTURES } from "./faq";
+import type { QuestId } from "./ids";
 import { PIGMENT_GESTURES } from "./pigments";
 import { PORTRAIT_GESTURES } from "./portrait";
 import { SOUND_GESTURES } from "./sound";
@@ -86,6 +87,12 @@ export const GESTURES = [
   "tooOldSeen",
   "crowdedSeen",
   "arrivalAccountKept",
+  "keptGameSeen",
+  "keptGameOpened",
+  "passageAsked",
+  "passageCodeShown",
+  "passageArrived",
+  "passageErased",
   "foeAtSeen",
   "foeAtMap",
   "spotBack",
@@ -214,6 +221,7 @@ export const GESTURES = [
   "slideCut",
   "slideTap",
   "queueSheet",
+  "queueBoost",
   "nucleusMenu",
   "menuSlide",
   "menuColors",
@@ -264,6 +272,7 @@ export const GESTURES = [
   "questTripTold",
   "questTripOff",
   "questTripOn",
+  "questAllyMap",
   ...TUTORIAL_GESTURES,
   ...TUTORIAL_TIMING_GESTURES,
   ...HELP_GESTURES,
@@ -298,6 +307,24 @@ export const BOOST_GESTURES = ["boostHour", "boostFinish", "boostAll"] as const;
 export type BoostGesture = (typeof BOOST_GESTURES)[number];
 export const FIRST_RAID_GESTURES = ["raidFirst", "raidFirstTired"] as const;
 export type FirstRaidGesture = (typeof FIRST_RAID_GESTURES)[number];
+export const QUEST_GESTURES = {
+  openHeroChests: "questOpenHeroChests",
+  boostBuild: "questBoostBuild",
+  startEvolution: "questStartEvolution",
+  beatPredator: "questBeatPredator",
+  giveAlliance: "questGiveAlliance",
+  sayHello: "questSayHello",
+  sendEmoji: "questSendEmoji",
+  helpAllies: "questHelpAllies",
+  takeGift: "questTakeGift",
+  nearAlly: "questNearAlly",
+} as const satisfies Partial<Record<QuestId, string>>;
+export const OTHER_QUEST_GESTURE = "questOther";
+export type QuestGesture =
+  (typeof QUEST_GESTURES)[keyof typeof QUEST_GESTURES] | typeof OTHER_QUEST_GESTURE;
+export const FIRST_HOUR_GESTURES = ["hourRefill", "hourStayed", "hourLater"] as const;
+export type FirstHourGesture = (typeof FIRST_HOUR_GESTURES)[number];
+export const FIRST_HOUR_STAY_MINUTES = 5;
 export const SPLICED_CELLS_MAX = 1000;
 /**
  * Au plus, pour un geste, entre deux visites : un compte plus grand serait abîmé ou inventé.

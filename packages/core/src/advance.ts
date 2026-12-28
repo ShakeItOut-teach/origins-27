@@ -3,12 +3,14 @@ import { autoHelp, ensureAlliance } from "./alliance";
 import { allianceDue } from "./banners";
 import { born, hungerAt, produce, starve } from "./births";
 import { growsTogether, growth } from "./growth";
+import { placeKeptUntil } from "./grudge";
 import { trackFights } from "./amber";
 import { awaitsDuel, bounceRaid, escortBack, escortDue, holdMs } from "./escort";
 import { apexDue, apexLand } from "./apex";
 import { huntBattle } from "./beast-battle";
 import { earnChest } from "./chests";
 import { contestStep } from "./contest";
+import { energyAt, filledEnergy, firstHourEnd } from "./energy";
 import { earnHeroChests, nucleusHeroChests } from "./hero-chests";
 import { autoHarvest } from "./expeditions";
 import { anoxiaEdge } from "./events";
@@ -32,7 +34,6 @@ import type { Construction, Expedition, GameEvent, Hunt, PlayerState, Sortie, St
 import { DAY_MS } from "./types";
 import { evaluateTier, nextSeasonDayAt, seasonEndsAt } from "./unlock";
 import { spiesAt, spyHolds } from "./spy";
-import { energyAt } from "./world";
 import { spliceDue, spliced } from "./splicing";
 import { closeStaleUndo } from "./undo-window";
 import { rankResearchDone } from "./troop-ranks";
@@ -175,17 +176,17 @@ function nextDue(state: PlayerState, type: SortieType): number {
   return sortie === null ? Number.POSITIVE_INFINITY : sortieDue(sortie);
 }
 
-/** Énergie remise à jour, lieux regarnis oubliés. */
 function settle(state: PlayerState, now: number): PlayerState {
   const energy = energyAt(state, now);
   const spies = spiesAt(state, now);
-  const resting = Object.entries(state.placeReadyAt).filter(([, readyAt]) => readyAt > now);
+  const places = Object.entries(state.placeReadyAt);
+  const kept = places.filter(([id, readyAt]) => placeKeptUntil(id, readyAt) > now);
   const isSpied = ([id]: readonly [string, unknown]): boolean => spyHolds(state, id, now);
   const spied = Object.entries(state.spiedUntil).filter(isSpied);
   const intel = Object.entries(state.intel).filter(isSpied);
   const levels = Object.entries(state.spyLevels).filter(isSpied);
   const pruned =
-    resting.length !== Object.keys(state.placeReadyAt).length ||
+    kept.length !== places.length ||
     spied.length !== Object.keys(state.spiedUntil).length ||
     levels.length !== Object.keys(state.spyLevels).length ||
     intel.length !== Object.keys(state.intel).length;
@@ -202,7 +203,7 @@ function settle(state: PlayerState, now: number): PlayerState {
     ...state,
     ...energy,
     ...spies,
-    placeReadyAt: Object.fromEntries(resting),
+    placeReadyAt: Object.fromEntries(kept),
     spiedUntil: Object.fromEntries(spied),
     spyLevels: Object.fromEntries(levels),
     intel: Object.fromEntries(intel),
@@ -236,11 +237,6 @@ const KINDS = [
 ] as const;
 type Kind = (typeof KINDS)[number];
 
-/**
- * L'instant de chaque événement attendu. `edge` : un bonus du joueur change tout seul (une
- * technologie d'alliance gagne un niveau, une zone anoxique arrive ou se dissipe) ; on s'y
- * arrête pour produire juste, sans rien résoudre.
- */
 type Due = Readonly<Record<Kind | "edge", number>>;
 
 /**
@@ -275,8 +271,12 @@ function dueTimes(current: PlayerState): Due {
     apex: apexDue(current),
     leviathan: leviathanDue(current),
     hunger: hungerAt(current),
-    edge: Math.min(allianceDue(current), anoxiaEdge(current)),
+    edge: Math.min(allianceDue(current), anoxiaEdge(current), firstHourEnd(current)),
   };
+}
+
+function rested(state: PlayerState, at: number): PlayerState {
+  return firstHourEnd(state) === at ? { ...state, ...filledEnergy(state, at) } : state;
 }
 
 function idle(state: PlayerState): Step {
@@ -407,7 +407,7 @@ export function advanceTurn(current: PlayerState, now: number): Step | null {
   if (at > now) return null;
   const batch = kind === "birth" || kind === "splice" ? grown(current, due, now) : null;
   if (batch !== null) return batch;
-  const ready = produce(current, at);
+  const ready = produce(rested(current, at), at);
   return settleTurn(kind === undefined ? idle(ready) : HANDLERS[kind](ready, at), at);
 }
 

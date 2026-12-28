@@ -52,6 +52,7 @@ function player(): PlayerState {
     ...base,
     tier: 6,
     energy: 50,
+    energyAt: NOW,
     troops: partyOf({ hunter: 3 }),
     resources: { sugar: 5_000 * MICRO, bricks: 5_000 * MICRO, proteins: 100 * MICRO },
   };
@@ -125,6 +126,12 @@ describe("attaquer un rival", () => {
 
   it("rien ne l'empêche", () => {
     expect(raidBlocked(player(), raid, "fr")).toBeNull();
+  });
+
+  it("un allié : le refus dit comment avancer vers lui (G-38)", () => {
+    const said = (lang: "fr" | "en") => raidBlocked(player(), { ...raid, ally: true }, lang);
+    expect(said("fr")).toContain("touchez une case libre");
+    expect(said("en")).toContain("tap a free spot");
   });
 
   it("chaque raison, dans l'ordre", () => {

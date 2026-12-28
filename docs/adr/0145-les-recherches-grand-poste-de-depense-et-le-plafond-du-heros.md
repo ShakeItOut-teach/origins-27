@@ -22,6 +22,12 @@ Changé en partie par l'ADR 0219 (27/12/2026) : trois contrôles du grand pilleu
 eaux au jour 25 au plus tard, plus de 125 % de la puissance du récolteur) quittent le monde 27 pour la médiane des huit mondes, avec les mêmes
 limites. Le monde 27 garde sa sortie au jour 23 au plus tôt, et `saison.ts` juge toujours ses deux dates dans chacun des huit mondes.
 
+Changé en partie par l'ADR 0240 (28/12/2026) : dans un monde sur huit au plus, le grand pilleur peut avoir tout au rang 20 au jour 25, jamais
+après ; dans ce monde-là seulement, il peut sortir des eaux au jour 26 et le récolteur peut finir le même jour que lui.
+
+Changé en partie par l'ADR 0247 (28/12/2026) : le grand pilleur peut sortir des eaux au jour 26 dans un monde sur huit au plus, qu'il ait tout au rang 20
+au jour 24 ou 25, jamais après.
+
 ## Contexte : les mots du propriétaire
 
 La session qui coordonne la refonte a posé trois questions le 19/12/2026 et a transmis ses

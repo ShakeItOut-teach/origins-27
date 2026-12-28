@@ -13,7 +13,7 @@ export const enAccount = {
   "account.sent": "Sent. Open the link on this device, in this browser.",
   "account.linked": "Game linked to",
   "account.note":
-    "Open the link on this device, in this browser. If this email already has a game, the link will open it here instead of this one.",
+    "Open the link on this device, in this browser. If this email already has a game, the link will open it here instead of this one, which stays kept on this device.",
   "account.invalid": "This address does not look right.",
   "account.tooMany": "Too many requests. Try again in a few minutes.",
   "account.unlinked":
@@ -40,6 +40,9 @@ export const enAccount = {
   "menu.names": "Reported names",
   "menu.delete": "Delete my account",
   "menu.language": "Language: English",
+  "language.wait": "French is on its way…",
+  "language.failed": "French did not arrive. Check the connection.",
+  "language.stuck": "French still has not arrived. Check the connection.",
   "menu.words": "The words of the game: real words or plain words",
   "menu.back": "Back",
   "feedback.title": "Your opinion",

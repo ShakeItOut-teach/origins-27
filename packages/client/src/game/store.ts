@@ -6,19 +6,11 @@
  * l'écran s'aligne sur la réponse du serveur, qui fait foi. Les ordres partent un par un,
  * dans l'ordre ; un envoi raté est réessayé avec le même identifiant, donc jamais compté deux fois.
  */
-import {
-  advance,
-  applyOrder,
-  awaitsDuel,
-  createPlayer,
-  deserializeState,
-  serializeState,
-  stampPresence,
-  sortiesOf,
-} from "@o27/core";
+import { advance, applyOrder, awaitsDuel, createPlayer, stampPresence, sortiesOf } from "@o27/core";
 import type { AbsenceNews, AbsenceSummary, GameEvent, OrderResult, PlayerState } from "@o27/core";
 import type { FriendRaidsRead, Order, RaidingFriendRead, SanctionNoticeRead } from "@o27/data";
 import type { Invited } from "./friendLink";
+import { SAVE_KEY, keptGame } from "./keptGame";
 import { noRequestHeard, requestReaders, requestsRead } from "./friendRequests";
 import type { FriendPageHeard, RequestReaders, RequestsHeard } from "./friendRequests";
 import { nameActions } from "./nameActions";
@@ -39,10 +31,9 @@ import type { Visits } from "./returnNews";
 import { createRetry } from "./retry";
 import type { VisitKind } from "./retry";
 import { AccountsFullError, SessionLostError } from "./session";
-import { writeText } from "./shelf";
 import { subscriber } from "./subscriber";
 
-export const SAVE_KEY = "o27.partie-locale.v1";
+export { SAVE_KEY };
 const TICK_MS = 250;
 const SAVE_EVERY_MS = 5000;
 /**
@@ -81,6 +72,7 @@ export interface GameStore extends RequestReaders, NameActions {
   readonly leave: () => void;
   /** La page revient : le jeu redemande ce qui s'est passé. */
   readonly back: () => void;
+  readonly refresh: () => void;
   /** Faux tant qu'on attend le premier état du serveur pour un joueur sans partie connue. */
   readonly isReady: () => boolean;
   readonly isSettled: () => boolean;
@@ -125,31 +117,6 @@ export interface StoreDeps {
   /** Où ranger la partie ; l'essai accéléré a la sienne. */
   readonly saveKey?: string;
   readonly page?: EventTarget;
-}
-
-function readKept(kept: string | null): PlayerState | null {
-  try {
-    return kept === null ? null : deserializeState(kept);
-  } catch {
-    return null;
-  }
-}
-
-function keptGame({ storage, saveKey = SAVE_KEY, remote }: StoreDeps) {
-  let kept = storage.getItem(saveKey);
-  return {
-    saved: readKept(kept),
-    keep: (state: PlayerState, fromServer = false): void => {
-      const stored = storage.getItem(saveKey);
-      if (remote !== undefined && stored !== kept) {
-        if (!fromServer) return;
-        const holds = (text: string | null) => readKept(text)?.seed === state.seed;
-        if (holds(kept) && !holds(stored)) return;
-      }
-      const next = serializeState(state);
-      if (writeText(storage, saveKey, next)) kept = next;
-    },
-  };
 }
 
 interface Heard {
@@ -212,12 +179,14 @@ function visitReaders(
   remote: Remote | undefined,
   orders: OrderQueue | null,
   notify: () => void,
+  owe: () => void,
 ) {
   const write = (visits: Visits): void => {
     heard.visits = visits;
     notify();
   };
   return {
+    refresh: owe,
     getAbsence: () => heard.visits.absence,
     getSanction: () => heard.visits.sanction,
     getFreshSince: () => heard.visits.freshSince,
@@ -292,6 +261,7 @@ function followClock(): {
   readonly answered: () => void;
   readonly reset: (at: number) => void;
   readonly due: (at: number, state: PlayerState) => boolean;
+  readonly owe: () => void;
   readonly watching: (
     count: () => number,
     adopt: (server: PlayerState) => void,
@@ -300,11 +270,13 @@ function followClock(): {
   let last = 0;
   let telling = 0;
   let owed = false;
+  let day: number | undefined;
   return {
     asked(at) {
       telling += 1;
       last = at;
       owed = false;
+      day = undefined;
     },
     answered() {
       telling = Math.max(0, telling - 1);
@@ -315,11 +287,18 @@ function followClock(): {
       owed = false;
     },
     due(at, state) {
+      const today = state.quests?.day;
+      owed ||= day !== undefined && today !== undefined && today !== day;
+      day = today;
       if (!owed && !awaitsServer(state, at)) return false;
       if (telling > 0 || at - last < DUEL_POLL_MS) return false;
       last = at;
       owed = false;
       return true;
+    },
+    owe() {
+      owed = true;
+      last = 0;
     },
     watching: (count, adopt) => (server) => {
       const before = count();
@@ -410,7 +389,7 @@ export function createStore(deps: StoreDeps): GameStore {
 
   return {
     getState: () => state,
-    ...visitReaders(heard, remote, orders, notify),
+    ...visitReaders(heard, remote, orders, notify, follow.owe),
     isReady: () => ready,
     ...nameActions(own, () => state, commit),
     ...hearing(listeners, eventListeners, orders),

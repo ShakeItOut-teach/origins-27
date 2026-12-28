@@ -13,6 +13,9 @@ const CITED = /(?:\/?assets\/|\.\/)([\w.-]+\.\w+)/g;
 
 const isPage = (response) => (response.headers.get("content-type") || "").includes("text/html");
 
+const isGamePage = (response) => response.ok && isPage(response);
+const isAbsent = (response) => response.status === 404 || isGamePage(response);
+
 self.addEventListener("install", () => {
   self.skipWaiting();
 });
@@ -54,25 +57,44 @@ self.addEventListener("activate", (event) => {
   );
 });
 
+async function keptInReserve(key) {
+  try {
+    const cache = await caches.open(CACHE);
+    return await cache.match(key);
+  } catch {
+    return undefined;
+  }
+}
+
+async function keepIfPossible(key, fresh) {
+  if (!fresh.ok) return;
+  try {
+    const cache = await caches.open(CACHE);
+    await cache.put(key, fresh.clone());
+  } catch {
+    await fresh.clone().text();
+  }
+}
+
 async function pageFirstFromNetwork(request) {
-  const cache = await caches.open(CACHE);
   try {
     const fresh = await fetch(request);
-    if (fresh.ok) await cache.put("/", fresh.clone());
+    await keepIfPossible("/", fresh);
     return fresh;
   } catch (error) {
-    const kept = await cache.match("/");
+    const kept = await keptInReserve("/");
     if (kept !== undefined) return kept;
     throw error;
   }
 }
 
 async function assetFirstFromCache(request) {
-  const cache = await caches.open(CACHE);
-  const kept = await cache.match(request);
-  if (kept !== undefined) return kept;
-  const fresh = await fetch(request);
-  if (fresh.ok) await cache.put(request, fresh.clone());
+  const kept = await keptInReserve(request);
+  if (kept !== undefined && !isPage(kept)) return kept;
+  let fresh = await fetch(request);
+  if (isAbsent(fresh)) fresh = await fetch(request, { cache: "reload" });
+  if (isGamePage(fresh)) return Response.error();
+  await keepIfPossible(request, fresh);
   return fresh;
 }
 

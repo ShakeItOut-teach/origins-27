@@ -45,6 +45,16 @@ export const frRanking = {
   "league.note": "Récompense de ligue",
 
   "quest.spyRival": "Rivaux à espionner : {n}",
+  "quest.openHeroChests": "Ouvrez {n} coffres de héros",
+  "quest.boostBuild": "Accélérez un chantier",
+  "quest.startEvolution": "Lancez une évolution",
+  "quest.beatPredator": "Gagnez une chasse contre un prédateur de l’océan",
+  "quest.giveAlliance": "Dons à faire à votre alliance\u00A0: {n}",
+  "quest.sayHello": "Dites bonjour dans la discussion de votre alliance",
+  "quest.sendEmoji": "Envoyez un émoji dans la discussion de votre alliance",
+  "quest.helpAllies": "Aidez {n} fois vos alliés",
+  "quest.takeGift": "Prenez le cadeau du jour de votre alliance",
+  "quest.nearAlly": "Avancez de {n} cases vers {name}",
   "quest.challengeRaid": "Gagnez une attaque contre un rival",
   "quest.challengeRaids": "Gagnez {n} attaques contre des rivaux",
 

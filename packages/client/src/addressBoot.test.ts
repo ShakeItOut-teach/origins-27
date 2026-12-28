@@ -6,6 +6,7 @@ import { SETTLE_MS, moveAgain, postTo, settleAddress } from "./addressBoot";
 import { CALL_MS } from "./game/callTime";
 import { SERVER, createWorld, urlOf } from "./game/addressWorld.fixture";
 import { ARRIVAL_KEY, STAY_KEY } from "./game/newAddress";
+import { PASSAGE_KEY } from "./game/passageRecord";
 import { SESSION_KEY } from "./game/session";
 
 const OLD = "origins-27.pages.dev";
@@ -134,6 +135,33 @@ describe("rien ne fige la page", () => {
     expect(seen[0]?.init?.signal).toBeInstanceOf(AbortSignal);
     expect(timers).toEqual([CALL_MS, CALL_MS]);
   });
+});
+
+describe("un passage en cours (ADR 0237)", () => {
+  const session = { access: "a", refresh: "r" };
+  const keys = { x: "x", y: "y", d: "d", salt: "s" };
+  const STEPS = [
+    { step: "wait", secret: "s", keys, back: false, keep: null, guest: null },
+    { step: "give", receipt: "r", code: "1", session, until: 0, guest: null },
+    { step: "swap", secret: "s", coming: session, here: session, keep: "coming", erase: true },
+    { step: "gone" },
+  ];
+
+  it.each(STEPS.flatMap((step) => [true, false].map((stays) => ({ ...step, stays }))))(
+    "à l'ancienne adresse, un passage en cours retient la page : $step, reste $stays",
+    async ({ stays, ...step }) => {
+      const world = createWorld();
+      const storage = world.storageOf(OLD);
+      if (stays) storage.setItem(STAY_KEY, "1");
+      storage.setItem(SESSION_KEY, "");
+      storage.setItem(PASSAGE_KEY, JSON.stringify(step));
+      expect(await world.visit(`https://${OLD}/`)).toEqual({ kind: "opened", boot: null });
+      expect(storage.getItem(PASSAGE_KEY)).toBe(JSON.stringify(step));
+      expect(world.events).toEqual([]);
+      storage.setItem(PASSAGE_KEY, "");
+      expect((await world.visit(`https://${OLD}/`)).kind).toBe("went");
+    },
+  );
 });
 
 describe("un stockage refusé", () => {

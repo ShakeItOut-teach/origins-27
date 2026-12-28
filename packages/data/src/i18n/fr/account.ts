@@ -11,7 +11,7 @@ export const frAccount = {
   "account.sent": "C’est envoyé. Ouvrez le lien sur cet appareil, dans ce navigateur.",
   "account.linked": "Partie liée à",
   "account.note":
-    "Ouvrez le lien sur cet appareil, dans ce navigateur. Si ce courriel a déjà une partie, le lien l’ouvrira ici à la place de celle-ci.",
+    "Ouvrez le lien sur cet appareil, dans ce navigateur. Si ce courriel a déjà une partie, le lien l’ouvrira ici à la place de celle-ci, qui restera gardée sur cet appareil.",
   "account.invalid": "Cette adresse ne semble pas correcte.",
   "account.tooMany": "Trop de demandes. Réessayez dans quelques minutes.",
   "account.unlinked":
@@ -39,6 +39,9 @@ export const frAccount = {
   "menu.names": "Noms signalés",
   "menu.delete": "Supprimer mon compte",
   "menu.language": "Langue : français",
+  "language.wait": "L’anglais arrive…",
+  "language.failed": "L’anglais n’est pas arrivé. Vérifiez la connexion.",
+  "language.stuck": "L’anglais n’est toujours pas arrivé. Vérifiez la connexion.",
   "menu.words": "Les mots du jeu : vrais mots ou mots simples",
   "menu.back": "Retour",
   "feedback.title": "Votre avis",

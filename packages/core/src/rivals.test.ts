@@ -71,7 +71,7 @@ function atTier5(troops: Partial<Record<TroopId, number>> = {}, seed = 7): Playe
 
 /** Un joueur qui vient d'arriver au palier 5, riche, avec les cellules filles demandées. */
 function newcomer(troops: Partial<Record<TroopId, number>> = {}, seed = 7): PlayerState {
-  const base = createPlayer(seed, SEASON, T0, WORLD);
+  const base = { ...createPlayer(seed, SEASON, T0, WORLD), energyAt: T0 };
   const ready: PlayerState = {
     ...base,
     tier: 4,
@@ -587,7 +587,7 @@ describe("être attaqué", () => {
     expect(spied.shieldUntil).toBe(state.shieldUntil);
   });
 
-  it("bouclier de nuit : huit heures par jour à l'heure choisie, sans aucune attaque", () => {
+  it("bouclier de nuit : chaque jour à l'heure choisie, sans aucune attaque", () => {
     const NIGHT = BALANCE.rivals.night;
     const state = atTier5({ hunter: 2 });
     expect(nightEnd(state, T0)).toBe(0);
@@ -807,7 +807,7 @@ describe("garanties du moteur avec les rivaux", () => {
       organelles: Object.fromEntries(Object.entries(organelles).filter(([key]) => key !== "wall")),
     });
     const back = deserializeState(text);
-    expect(back.version).toBe(46);
+    expect(back.version).toBe(47);
     expect(back.organelles.wall).toBe(0);
     expect(back.nextRaidAt).toBeNull();
     expect(back.troops.hunter).toBe(3);

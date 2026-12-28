@@ -1,7 +1,7 @@
 import { APEX_LINEAGES, SEASON_DAYS } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { median } from "../src/equilibre";
-import { MONDES, readMeasures } from "./saison";
+import { MONDES, raiderFinishesLate, readMeasures } from "./saison";
 
 const seasons = MONDES.map((world) => readMeasures(world.seed));
 
@@ -42,12 +42,25 @@ describe("l'équilibre en médiane sur les huit mondes (ADR 0145)", () => {
     expect(median(seasons.map(({ raider }) => raider.landed ?? never))).toBeLessThanOrEqual(25);
   });
 
-  it("dans chaque monde, le récolteur a tout au rang 20 au jour 25 au plus tôt, après le grand pilleur", () => {
-    // La borne de `human.test.ts`, monde par monde : un monde seul peut tromper (ADR 0142).
+  it("le grand pilleur a tout au rang 20 au jour 24 au plus tard, sauf dans un monde sur huit au plus, au jour 25 (ADR 0240)", () => {
+    const late = seasons.filter(({ raider }) => (raider.maxed ?? SEASON_DAYS + 1) > 24);
+    expect(late.length).toBeLessThanOrEqual(1);
+    for (const { raider } of late) expect(raider.maxed).toBe(25);
+  });
+
+  it("le grand pilleur sort des eaux au jour 25 au plus tard, sauf dans un monde sur huit au plus, au jour 26 (ADR 0247)", () => {
+    const late = seasons.filter(({ raider }) => (raider.landed ?? SEASON_DAYS + 1) > 25);
+    expect(late.length).toBeLessThanOrEqual(1);
+    for (const { raider } of late) expect(raider.landed).toBe(26);
+  });
+
+  it("dans chaque monde, le récolteur a tout au rang 20 au jour 25 au plus tôt, après le grand pilleur, ou le même jour si celui-ci finit au jour 25 (ADR 0240)", () => {
     for (const { raider, farmer } of seasons) {
       const farmed = farmer.maxed ?? SEASON_DAYS + 1;
       expect(farmed).toBeGreaterThanOrEqual(25);
-      expect(farmed).toBeGreaterThan(raider.maxed ?? SEASON_DAYS);
+      const raided = raider.maxed ?? SEASON_DAYS;
+      const earliest = raiderFinishesLate(raider.maxed) ? raided : raided + 1;
+      expect(farmed).toBeGreaterThanOrEqual(earliest);
     }
   });
 

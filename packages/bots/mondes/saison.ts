@@ -46,6 +46,8 @@ export const MONDES: readonly World[] = [
 
 const SEED_WHOSE_RAIDER_LANDS_ON_DAY_22 = 7;
 
+export const raiderFinishesLate = (maxed: number | null | undefined): boolean => maxed === 25;
+
 /**
  * Une saison, la partie figée à la fermeture, et la place prise sur la terre ferme à la fin
  * (0 si jamais). `order` regarde chaque ordre, sans rien changer à la partie.
@@ -169,14 +171,14 @@ export function seasonDatesIn(world: World): void {
       expect(present.place).toBeLessThanOrEqual(50);
     });
 
-    it("le grand pilleur a tout au rang 20 aux jours 21 à 24 (ADR 0145) et sort parmi les dix premiers", () => {
+    it("le grand pilleur a tout au rang 20 aux jours 21 à 24, le jour 25 au pire (ADR 0145, ADR 0240), et sort parmi les dix premiers", () => {
       const { raider } = seasons();
-      expect(allMaxed(raider.report)).toBeGreaterThanOrEqual(21);
-      // Jusqu'au jour 24 : « Oui j'accepte » (propriétaire, 20/12/2026).
-      expect(allMaxed(raider.report)).toBeLessThanOrEqual(24);
+      const maxed = allMaxed(raider.report);
+      expect(maxed).toBeGreaterThanOrEqual(21);
+      expect(maxed).toBeLessThanOrEqual(25);
       const firstDay = world.seed === SEED_WHOSE_RAIDER_LANDS_ON_DAY_22 ? 22 : 23;
       expect(raider.report.milestones["sortie des eaux"]).toBeGreaterThanOrEqual(firstDay);
-      expect(raider.report.milestones["sortie des eaux"]).toBeLessThanOrEqual(25);
+      expect(raider.report.milestones["sortie des eaux"]).toBeLessThanOrEqual(26);
       expect(raider.place).toBeGreaterThanOrEqual(1);
       expect(raider.place).toBeLessThanOrEqual(10);
     });

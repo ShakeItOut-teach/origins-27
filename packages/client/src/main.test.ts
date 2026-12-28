@@ -1,5 +1,6 @@
 import type * as React from "react";
-import type { ReactElement } from "react";
+import type { ReactElement, ReactNode } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createWorld } from "./game/addressWorld.fixture";
 import { pendingGestures } from "./game/gestures";
@@ -7,6 +8,8 @@ import type { mountLive } from "./game/liveHooks.fixture";
 import { loadSession, LINK_KEY, SESSION_KEY } from "./game/session";
 import { ACCOUNT_RETRY_MS } from "./game/retry";
 import { SAVE_KEY } from "./game/store";
+import { translate } from "./game/text";
+import type { Lang } from "./game/text";
 import { walk } from "./ui/heldHooks.fixture";
 
 const OLD = "origins-27.pages.dev";
@@ -22,6 +25,8 @@ interface Shown {
   readonly link?: unknown;
   readonly onDone?: () => void;
   readonly children?: unknown;
+  readonly page?: (lang: Lang) => unknown;
+  readonly language?: { readonly lang: () => Lang };
 }
 
 const screens = vi.hoisted((): unknown[] => []);
@@ -77,6 +82,7 @@ function playerAt(world: World, host: string) {
 function shownIn(screen: unknown): Shown | null {
   const props = (screen as Partial<ReactElement<Shown>> | null | undefined)?.props;
   if (props === undefined) return null;
+  if (props.page !== undefined) return shownIn(props.page(props.language?.lang() ?? "fr"));
   const shown = props.view ?? props.reason;
   return shown === undefined ? shownIn(props.children) : props;
 }
@@ -158,6 +164,7 @@ async function boot(world: World, address: string) {
     ...opened,
     ran: () => ran,
     screen: () => shownIn(screens.at(-1)),
+    html: () => renderToStaticMarkup(screens.at(-1) as ReactNode),
     exchanged: exchanged.length,
     root: () => {
       const root = walk(screens.at(-1)).find(({ type }) => typeof type === "function");
@@ -269,6 +276,7 @@ describe("au démarrage, tant que le serveur n'a pas dit où est la partie", () 
     const game = await boot(world, arrival);
     expect(game.ran()).toBe(false);
     expect(game.screen()?.reason).toBe("crowded");
+    expect(game.html()).toContain(translate("en", "crowded.title"));
     expect(game.documentElement.lang).toBe("en");
     expect(game.page.url.href).toBe(arrival);
     expect(pendingGestures(world.storageOf(NEW))).toEqual({ crowdedSeen: 1 });

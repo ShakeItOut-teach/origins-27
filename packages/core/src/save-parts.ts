@@ -39,7 +39,7 @@ import type {
 } from "./types";
 
 /** Une coordonnée de case : un entier, dans les bornes de l'ordre de déplacement. */
-function isCoord(value: unknown): value is number {
+export function isCoord(value: unknown): value is number {
   return typeof value === "number" && Number.isSafeInteger(value) && Math.abs(value) <= 999;
 }
 

@@ -52,6 +52,10 @@ l'atelier : `capture\audit\` (captures, `outil\parcours.cjs`, `outil\checks.js`,
 Limite : les robots jouent seuls contre des organismes simulés. Ils ne disent rien de ce que de
 vrais joueurs se feraient entre eux.
 
+Mention du 28/12/2026 : le robot `simulateHuman` réglait sa nuit à 15 h de son heure au lieu de 23 h, et dormait sans elle. Les
+saisons entières de cette page portent ce défaut : elles ne se comparent pas à celles du robot corrigé (journal d'équilibrage,
+« La nuit du robot couvre son sommeil »).
+
 ## Les chiffres
 
 Valeurs médianes sur 40 saisons par rythme.

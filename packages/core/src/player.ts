@@ -8,7 +8,6 @@ import {
   DRILL_IDS,
   MUTATION_IDS,
   ORGANELLE_IDS,
-  QUEST_IDS,
   EVOLUTION_IDS,
   RESOURCE_IDS,
   TROOP_IDS,
@@ -16,6 +15,7 @@ import {
 import type { CounterId, MutationId, ResourceId } from "@o27/data";
 import { readBattle, writeBattle } from "./save-battle";
 import { isCount, isRecord, readBoosts, readCounts } from "./save-guards";
+import { readQuests, writeQuests } from "./save-quests";
 import { readSorties, writeSorties } from "./save-sorties";
 import { readPaths, writeIntels, writePaths, writeTroops } from "./save-paths";
 import { KNOWN_VERSIONS, readTraining, writeTraining } from "./save-births";
@@ -23,6 +23,7 @@ import { migratedOrganelles, readOrganelles } from "./save-organelles";
 import { PLACE_ID, readReports, writeReports } from "./save-reports";
 import { readDonations, readResearch, writeDonations } from "./save-donations";
 import { noDuels } from "./duels";
+import { firstHourFrom, readEnergy } from "./energy";
 import { readDuels, writeDuels } from "./save-duels";
 import { noChoices } from "./paths";
 import {
@@ -44,7 +45,6 @@ import type {
   HumanIntel,
   Construction,
   QueuedBuild,
-  DailyQuests,
   PlayerState,
 } from "./types";
 
@@ -67,7 +67,7 @@ export function createPlayer(
 ): PlayerState {
   if (now < seasonStart) throw new RangeError("createPlayer : la saison n'a pas commencé");
   return {
-    version: 46,
+    version: 47,
     paths: noChoices(),
     alliance: null,
     daily: { day: 0, wins: 0, losses: 0 },
@@ -103,7 +103,7 @@ export function createPlayer(
     worldSeed: (world?.worldSeed ?? seed) >>> 0,
     slot: world?.slot ?? 0,
     energy: BALANCE.energy.max,
-    energyAt: now,
+    energyAt: firstHourFrom(now),
     sorties: [],
     placeReadyAt: {},
     troops: fill(TROOP_IDS, 0),
@@ -205,19 +205,7 @@ export function serializeState(state: PlayerState): string {
         .sort()
         .map((id) => [id, state.taken[id]]),
     ),
-    quests:
-      state.quests === null
-        ? null
-        : {
-            day: state.quests.day,
-            items: state.quests.items.map((quest) => ({
-              id: quest.id,
-              target: quest.target,
-              progress: quest.progress,
-              challenge: quest.challenge,
-              claimed: quest.claimed,
-            })),
-          },
+    quests: writeQuests(state.quests),
     escort:
       state.escort === null
         ? null
@@ -393,31 +381,6 @@ function readIntel(value: unknown): Record<string, HumanIntel> {
   return found;
 }
 
-function readQuests(value: unknown): DailyQuests | null {
-  if (value === null) return null;
-  if (!isRecord(value) || !isCount(value.day) || !Array.isArray(value.items)) {
-    throw new TypeError("sauvegarde invalide : quêtes");
-  }
-  const items = value.items.map((entry: unknown) => {
-    if (!isRecord(entry)) throw new TypeError("sauvegarde invalide : quête");
-    const id = QUEST_IDS.find((known) => known === entry.id);
-    const { target, progress, challenge, claimed } = entry;
-    if (
-      id === undefined ||
-      !isCount(target) ||
-      target < 1 ||
-      !isCount(progress) ||
-      progress > target ||
-      typeof challenge !== "boolean" ||
-      typeof claimed !== "boolean"
-    ) {
-      throw new TypeError("sauvegarde invalide : quête");
-    }
-    return { id, target, progress, challenge, claimed };
-  });
-  return { day: value.day, items };
-}
-
 /** Vrai pour une sauvegarde d'avant la carte : il faudra lui donner une place dans la goutte. */
 export function needsWorldPlace(text: string): boolean {
   const raw: unknown = JSON.parse(text);
@@ -456,7 +419,7 @@ export function deserializeState(text: string, world?: WorldPlace): PlayerState 
   }
   const extras = readExtras(raw);
   return migratedOrganelles(version, {
-    version: 46,
+    version: 47,
     ...readPaths(raw),
     // Avant les alliances : aucune bannière (le moteur en donnera une le moment venu).
     alliance: version < 11 ? null : readAlliance(raw.alliance, version),
@@ -501,9 +464,7 @@ export function deserializeState(text: string, world?: WorldPlace): PlayerState 
     training: beforeHunt ? null : readTraining(raw.training),
     worldSeed: old ? (world?.worldSeed ?? seed) >>> 0 : (worldSeed as number),
     slot: old ? (world?.slot ?? 0) : (slot as number),
-    // Un cadeau peut faire dépasser la jauge : on relit l'énergie telle qu'elle est.
-    energy: old ? BALANCE.energy.max : (energy as number),
-    energyAt: old ? now : (energyAt as number),
+    ...readEnergy(old ? null : [energy as number, energyAt as number], now),
     ...readSorties(raw, version, extras.heroes.offense),
     placeReadyAt: old ? {} : readPlaceTimes(raw.placeReadyAt),
     seed,

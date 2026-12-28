@@ -37,10 +37,12 @@ import { readTournament } from "./tournament";
 import { reserveMeasures } from "./reserveMeasure";
 import { portraitMeasure } from "./portraitMeasure";
 import { firstRaidMeasure } from "./firstRaidMeasure";
+import { firstHourMeasure, refillMeasure } from "./firstHourMeasure";
 import { pendingSanction } from "./sanction";
 import { sortieMeasure } from "./sortieMeasure";
 import { boostMeasure } from "./boostMeasure";
 import { donationMeasure } from "./donationMeasure";
+import { questMeasure } from "./questMeasure";
 import { splicingMeasure } from "./splicingMeasure";
 import { handleOrder, handleState } from "./service";
 import type { ServerDeps } from "./service";
@@ -65,7 +67,16 @@ function stepNotes(deps: NoteDeps): (before: PlayerState, after: PlayerState) =>
     noteGestures(deps, dayOf(after.now), after.tier, {
       ...portraitMeasure(before, after),
       ...firstRaidMeasure(before, after),
+      ...refillMeasure(before, after),
     });
+  };
+}
+
+export function keptNotes(deps: NoteDeps): Pick<ServerDeps, "onKept"> {
+  return {
+    onKept: (before, after) => {
+      noteGestures(deps, dayOf(after.now), after.tier, firstHourMeasure(before, after));
+    },
   };
 }
 
@@ -179,7 +190,7 @@ export async function playState(
 ): Promise<GameResponse> {
   await closeFirst(deps, playerId);
   const reply = await handleState(
-    { ...deps, onCatchUp: catchUpNotes(deps), ...birthNotes(deps) },
+    { ...deps, onCatchUp: catchUpNotes(deps), ...birthNotes(deps), ...keptNotes(deps) },
     playerId,
     friendCodeOf(body),
   );
@@ -246,6 +257,7 @@ export async function playOrder(
       onCatchUp: catchUpNotes(deps),
       onAccepted: stepNotes(deps),
       ...birthNotes(deps),
+      ...keptNotes(deps),
     },
     playerId,
     body,
@@ -282,6 +294,7 @@ export async function playOrder(
       ...sortieMeasure(body, reply),
       ...donationMeasure(body, reply),
       ...boostMeasure(body, reply),
+      ...questMeasure(body, reply),
       ...friendChestMeasure(body, reply),
     };
     noteGestures(deps, record.day, record.tier, counts);

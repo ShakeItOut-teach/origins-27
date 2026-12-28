@@ -1,9 +1,13 @@
-import { MICRO, questIsAmount, questReady, questsRenewAt } from "@o27/core";
-import type { PlayerState, Quest } from "@o27/core";
+import { MICRO, allySpot, questIsAmount, questReady, questsRenewAt, rivalName } from "@o27/core";
+import type { PlayerState, Quest, QuestAlly } from "@o27/core";
 import { BALANCE } from "@o27/data";
 import type { TextKey } from "@o27/data";
 import { useState } from "react";
 import type { ChestLoot } from "../game/chestLoot";
+import { noteGesture } from "../game/gestures";
+import { requestMapFocus } from "../game/mapFocus";
+import { useUnnamed } from "../game/nameVeil";
+import { organismName } from "../game/organismName";
 import { bonusChestFact, renewFact, takenFact, taskChestFact } from "../game/heroFacts";
 import { readyFirst, rowsIn } from "../game/questOrder";
 import { countOf, fillText, translate } from "../game/text";
@@ -24,6 +28,8 @@ interface Props {
   readonly takes: number;
 }
 
+const allyId = ({ slot }: QuestAlly): string => `o:${String(slot)}`;
+
 /** Objectif et avancement d'une quête, en unités lisibles. */
 function inUnits(quest: Quest, value: number): number {
   return questIsAmount(quest.id) ? Math.floor(value / MICRO) : value;
@@ -34,12 +40,20 @@ function inUnits(quest: Quest, value: number): number {
  * son coffre, le bouton qui le prend, ou la coche quand il est pris (G-60).
  */
 function Task(props: Props & { readonly quest: Quest; readonly index: number }) {
-  const { quest, index, lang } = props;
+  const { quest, index, lang, state } = props;
+  const { toward } = quest;
   const t = (key: TextKey): string => translate(lang, key);
   const target = inUnits(quest, quest.target);
   const now = inUnits(quest, Math.min(quest.progress, quest.target));
+  const { name } = useUnnamed({
+    name:
+      toward === undefined
+        ? ""
+        : organismName(lang, rivalName(state, allyId(toward))) || t("reports.someAlly"),
+  });
   const asked = fillText(t(`quest.${quest.id}`), {
     n: String(target),
+    name,
     ...BALANCE.quests.longTripMinutes,
   });
   return (
@@ -48,6 +62,19 @@ function Task(props: Props & { readonly quest: Quest; readonly index: number }) 
         <strong>{asked}</strong>
         <span className="hero-task-count">{countOf(lang, now, target)}</span>
         <HeroBar label={asked} now={now} max={target} />
+        {toward !== undefined && quest.progress < quest.target && (
+          <button
+            type="button"
+            className="button button-quiet button-small hero-task-see"
+            data-testid="quest-ally"
+            onClick={() => {
+              noteGesture("questAllyMap");
+              requestMapFocus(allySpot(state, toward), allyId(toward));
+            }}
+          >
+            {t("battle.foeAt.show")}
+          </button>
+        )}
       </span>
       {quest.claimed ? (
         <FactView fact={takenFact(lang)} className="hero-task-taken" />

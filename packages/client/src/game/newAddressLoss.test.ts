@@ -54,6 +54,7 @@ async function harvestOn(world: World, page: string) {
     fetch: world.server.fetch,
     storage: world.storageOf(hostname),
     now: () => world.clock.now,
+    former: hostname === OLD,
     address: { search, hash },
   });
   const link = await api.link;

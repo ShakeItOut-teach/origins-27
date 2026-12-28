@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { FILM_FILES } from "./game/arrivalFilm";
+import { withPreload } from "./languagePreload";
 
 const node = (
   globalThis as unknown as {
@@ -18,21 +19,33 @@ const ORIGIN = "https://origins27.com";
 const CACHE = /const CACHE = "([^"]+)";/.exec(SOURCE)?.[1] ?? "";
 
 class Kept {
+  readonly ok: boolean;
+  readonly status: number;
   readonly body: string;
   readonly type: string;
   readonly headers = {
     get: (name: string): string | null =>
       name.toLowerCase() === "content-type" ? this.type : null,
   };
-  constructor(body: string, type: string) {
+  constructor(body: string, type: string, status = 200) {
     this.body = body;
     this.type = type;
+    this.status = status;
+    this.ok = status === 200;
   }
   clone(): Kept {
-    return new Kept(this.body, this.type);
+    return new Kept(this.body, this.type, this.status);
   }
   text(): Promise<string> {
     return Promise.resolve(this.body);
+  }
+}
+class Cut extends Kept {
+  override clone(): Kept {
+    return new Cut(this.body, this.type);
+  }
+  override text(): Promise<string> {
+    return Promise.reject(new Error("coupée en route"));
   }
 }
 const html = (body: string) => new Kept(body, "text/html; charset=utf-8");
@@ -46,6 +59,9 @@ const href = (key: Key): string => new URL(typeof key === "string" ? key : key.u
 class Shelf {
   readonly entries = new Map<string, Kept>();
   private reads = 0;
+  open(): Promise<Shelf> {
+    return Promise.resolve(this);
+  }
   keys(): Promise<{ url: string }[]> {
     return Promise.resolve([...this.entries.keys()].map((url) => ({ url })));
   }
@@ -54,9 +70,9 @@ class Shelf {
     if (this.reads > 100) return Promise.reject(new Error("la réserve est lue sans fin"));
     return Promise.resolve(this.entries.get(href(key)));
   }
-  put(key: Key, response: Kept): Promise<void> {
+  async put(key: Key, response: Kept): Promise<void> {
+    await response.text();
     this.entries.set(href(key), response);
-    return Promise.resolve();
   }
 }
 
@@ -66,13 +82,32 @@ class FullShelf extends Shelf {
   }
 }
 
+class ShutShelf extends Shelf {
+  override open(): Promise<Shelf> {
+    return Promise.reject(new Error("réserve impossible à ouvrir"));
+  }
+}
+
+class UnreadableShelf extends Shelf {
+  override match(): Promise<Kept | undefined> {
+    return Promise.reject(new Error("réserve impossible à lire"));
+  }
+}
+
 interface Event {
   readonly request?: { readonly url: string; readonly method: string; readonly mode: string };
   waitUntil(work: Promise<unknown>): void;
   respondWith(answer: Promise<unknown>): void;
 }
 
-function device(old: string, kept: Readonly<Record<string, Kept>>) {
+const MISSING = "une erreur de réseau";
+type Network = (
+  request: { readonly url: string },
+  how?: { readonly cache?: string },
+) => Promise<Kept>;
+const offline: Network = () => Promise.reject(new Error("hors connexion"));
+
+function device(old: string, kept: Readonly<Record<string, Kept>>, network = offline) {
   const shelves = new Map<string, Shelf>();
   const shelf = new Shelf();
   for (const [path, response] of Object.entries(kept)) shelf.entries.set(href(path), response);
@@ -99,11 +134,12 @@ function device(old: string, kept: Readonly<Record<string, Kept>>) {
       open: (name: string) => {
         const found = shelves.get(name) ?? new Shelf();
         shelves.set(name, found);
-        return Promise.resolve(found);
+        return found.open();
       },
       delete: (name: string) => Promise.resolve(shelves.delete(name)),
     },
-    fetch: () => Promise.reject(new Error("hors connexion")),
+    fetch: network,
+    Response: { error: () => MISSING },
   };
   runInNewContext(SOURCE, context);
   async function dispatch(type: string, request?: Event["request"]): Promise<unknown> {
@@ -186,6 +222,19 @@ describe("la réserve de l'appareil change de nom (sw.js, ADR 0155)", () => {
     );
   });
 
+  it("la langue du joueur, nommée par le script de la page, passe aussi", async () => {
+    const files = { fr: "/assets/texts-fr-abc.js", en: "/assets/texts-en-def.js" };
+    const { shelves, dispatch } = device("o27-v2", {
+      "/": html(withPreload('<script type="module" src="/assets/index-abc.js"></script>', files)),
+      "/assets/index-abc.js": js("jeu"),
+      "/assets/texts-fr-abc.js": js("français"),
+    });
+    await dispatch("activate");
+    const kept = [...(shelves.get(CACHE)?.entries.keys() ?? [])];
+    expect(kept).toContain(`${ORIGIN}/assets/texts-fr-abc.js`);
+    expect(kept).not.toContain(`${ORIGIN}/assets/texts-en-def.js`);
+  });
+
   it("l'ancienne icône n'est jamais resservie : elle vient du réseau, la nouvelle", async () => {
     const { dispatch } = device("o27-v2", before);
     await dispatch("activate");
@@ -215,5 +264,114 @@ describe("la réserve de l'appareil change de nom (sw.js, ADR 0155)", () => {
     await expect(dispatch("activate")).rejects.toThrow("réserve pleine");
     expect(shelves.has("o27-v2")).toBe(false);
     expect(claims.length).toBe(1);
+  });
+});
+
+describe("le site rend sa page à la place d'un fichier absent (sw.js, F-21)", () => {
+  const path = "/assets/texts-fr-abc.js";
+  const url = `${ORIGIN}${path}`;
+  const instead = html("la page du jeu");
+
+  function site(kept: Readonly<Record<string, Kept>> = {}) {
+    const online = { file: null as Kept | null };
+    const browser = new Map<string, Kept>();
+    const asked: (string | undefined)[] = [];
+    const network: Network = (request, how) => {
+      asked.push(how?.cache);
+      const known = how?.cache === "reload" ? undefined : browser.get(request.url);
+      const answer = known ?? online.file ?? instead;
+      browser.set(request.url, answer);
+      return Promise.resolve(answer.clone());
+    };
+    return { online, asked, ...device(CACHE, kept, network) };
+  }
+
+  it("une page rendue à la place d'un fichier absent n'est pas gardée : le fichier revenu est servi", async () => {
+    const { online, shelves, dispatch } = site();
+    expect(await dispatch("fetch", file(path))).toBe(MISSING);
+    expect(shelves.get(CACHE)?.entries.has(url)).toBe(false);
+    online.file = js("français");
+    expect(await bodyOf(dispatch("fetch", file(path)))).toBe("français");
+    expect(shelves.get(CACHE)?.entries.get(url)?.body).toBe("français");
+  });
+
+  it("une page déjà gardée sous /assets/ n'est pas resservie", async () => {
+    const { online, shelves, dispatch } = site({ [path]: instead });
+    online.file = js("français");
+    expect(await bodyOf(dispatch("fetch", file(path)))).toBe("français");
+    expect(shelves.get(CACHE)?.entries.get(url)?.body).toBe("français");
+  });
+
+  it.each([429, 503])(
+    "une page d'erreur %i de l'hébergeur n'est demandée qu'une fois et rendue telle quelle",
+    async (status) => {
+      const { online, asked, shelves, dispatch } = site();
+      online.file = new Kept("en panne", "text/html", status);
+      expect(await bodyOf(dispatch("fetch", file(path)))).toBe("en panne");
+      expect(asked).toEqual([undefined]);
+      expect(shelves.get(CACHE)?.entries.has(url)).toBe(false);
+    },
+  );
+
+  it("un 404 est redemandé une fois sans le cache du navigateur, puis rendu tel quel", async () => {
+    const { online, asked, shelves, dispatch } = site();
+    online.file = new Kept("absent", "text/html", 404);
+    expect(await bodyOf(dispatch("fetch", file(path)))).toBe("absent");
+    expect(asked).toEqual([undefined, "reload"]);
+    expect(shelves.get(CACHE)?.entries.has(url)).toBe(false);
+    online.file = js("français");
+    expect(await bodyOf(dispatch("fetch", file(path)))).toBe("français");
+    expect(shelves.get(CACHE)?.entries.get(url)?.body).toBe("français");
+  });
+
+  it("réserve pleine : un fichier téléchargé est servi quand même", async () => {
+    const { online, shelves, dispatch } = site();
+    shelves.set(CACHE, new FullShelf());
+    online.file = js("français");
+    expect(await bodyOf(dispatch("fetch", file(path)))).toBe("français");
+  });
+
+  it("réserve pleine : la page neuve est servie, pas l'ancienne", async () => {
+    const { online, shelves, dispatch } = site();
+    const full = new FullShelf();
+    full.entries.set(href("/"), html("la page passée"));
+    shelves.set(CACHE, full);
+    online.file = html("la page neuve");
+    expect(await bodyOf(dispatch("fetch", page("/")))).toBe("la page neuve");
+  });
+
+  it("réserve impossible à ouvrir : la page du réseau est servie", async () => {
+    const { online, shelves, dispatch } = site();
+    shelves.set(CACHE, new ShutShelf());
+    online.file = html("la page neuve");
+    expect(await bodyOf(dispatch("fetch", page("/")))).toBe("la page neuve");
+  });
+
+  it("réserve impossible à ouvrir : un fichier du réseau est servi", async () => {
+    const { online, shelves, dispatch } = site();
+    shelves.set(CACHE, new ShutShelf());
+    online.file = js("français");
+    expect(await bodyOf(dispatch("fetch", file(path)))).toBe("français");
+  });
+
+  it("réserve impossible à lire : un fichier du réseau est servi", async () => {
+    const { online, shelves, dispatch } = site();
+    shelves.set(CACHE, new UnreadableShelf());
+    online.file = js("français");
+    expect(await bodyOf(dispatch("fetch", file(path)))).toBe("français");
+  });
+
+  it("une page coupée en route laisse la place à celle de la réserve", async () => {
+    const { online, dispatch } = site({ "/": html("la page passée") });
+    online.file = new Cut("la page neuve", "text/html");
+    expect(await bodyOf(dispatch("fetch", page("/")))).toBe("la page passée");
+  });
+
+  it("un fichier présent est demandé une seule fois, puis vient de la réserve", async () => {
+    const { online, asked, dispatch } = site();
+    online.file = js("français");
+    for (let visit = 0; visit < 2; visit += 1)
+      expect(await bodyOf(dispatch("fetch", file(path)))).toBe("français");
+    expect(asked).toEqual([undefined]);
   });
 });

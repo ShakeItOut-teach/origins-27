@@ -41,7 +41,7 @@ function party(values: Partial<Record<TroopId, number>>): Record<TroopId, number
 
 /** Un joueur au palier 4, Pouponnière construite, riche, avec les cellules filles demandées. */
 function atTier4(troops: Partial<Record<TroopId, number>> = {}, seed = 7): PlayerState {
-  const base = createPlayer(seed, T0, T0, WORLD);
+  const base = { ...createPlayer(seed, T0, T0, WORLD), energyAt: T0 };
   return {
     ...base,
     tier: 4,
@@ -657,7 +657,7 @@ describe("garanties du moteur avec la chasse", () => {
       ),
     });
     const back = deserializeState(text);
-    expect(back.version).toBe(46);
+    expect(back.version).toBe(47);
     expect(back.resources).toEqual({ sugar: 500 * MICRO, bricks: 300 * MICRO, proteins: 0 });
     expect(back.organelles.nursery).toBe(0);
     expect(back.troops).toEqual(NONE);

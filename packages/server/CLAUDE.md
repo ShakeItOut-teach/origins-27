@@ -21,7 +21,7 @@ Le serveur fait foi. Il reçoit des ordres, appelle `core`, écrit en base.
 - `season.ts` (saison en cours ; foule du monde du joueur, gardée une minute par monde —
   un monde a 500 places, ADR 0022, et dix d'invités, ADR 0192 —, avec le Hall of Fame des saisons passées, `lire_palmares`,
   relu au plus une fois par minute, ADR 0111 et 0228 ; chaque vitrine dit depuis quand sa place est tenue, `since`, ADR 0198),
-  `account.ts` (`/reprendre`, qui amène la partie et ses amis par `reprendre_partie`, avec ses bornes de `data`, ADR 0209 ;
+  `account.ts` (`/reprendre`, qui amène la partie et ses amis par `reprendre_partie`, avec ses bornes de `data`, ADR 0209, ou dit `kept` quand elle reste sur l'ancien compte, ADR 0238 ;
   `/supprimer`, `/musee`), `stats.ts`, `play.ts` (`/etat`, `/ordre` et les travaux d'après la
   réponse), `http.ts` (CORS, codes).
 - `rate.ts` (`takeToken`) : la limite de débit de chaque chemin (règle B-08), prise dans la base
@@ -78,7 +78,7 @@ Le serveur fait foi. Il reçoit des ordres, appelle `core`, écrit en base.
 - `notes.ts` (`later`, `noteGestures`) : un travail d'après la réponse, qui ne la retarde ni ne la fait échouer ; lu par `play.ts` et
   `friendChests.ts`.
 - `acceptedOrder.ts` : l'ordre d'un corps, seulement s'il est accepté et pas rejoué ; lu par `sortieMeasure.ts`,
-  `donationMeasure.ts`, `splicingMeasure.ts`, `boostMeasure.ts` et `friendChests.ts`.
+  `donationMeasure.ts`, `splicingMeasure.ts`, `boostMeasure.ts`, `questMeasure.ts` et `friendChests.ts`.
 - `donationMeasure.ts` : la mesure des dons (règle C-17, ADR 0203) — à chaque `donate` accepté, un don seul ou un lot,
   combien de dons, et combien à `donations` ou à `helping`, sous un nom à part (`noter_gestes`, noms `DONATION_GESTURES`
   que le client ne peut pas envoyer).
@@ -87,6 +87,12 @@ Le serveur fait foi. Il reçoit des ordres, appelle `core`, écrit en base.
   que le client ne peut pas envoyer, 1000 cellules comptées par lot au plus).
 - `boostMeasure.ts` : la mesure des accélérateurs (règle C-17, ADR 0219) — à chaque `useBoost` accepté, une heure,
   « Finir » ou toute la réserve (`noter_gestes`, noms `BOOST_GESTURES` que le client ne peut pas envoyer).
+- `questMeasure.ts` : la mesure des quêtes (règle C-17, ADR 0247) — à chaque coffre de tâche pris le jour même (`claimQuest` ; ceux rangés à minuit ne sont pas comptés), un nom par quête
+  nouvelle, un seul pour toutes les autres (`noter_gestes`, noms `QUEST_GESTURES` que le client ne peut pas envoyer).
+- `chatQuest.ts` : les quêtes « dites bonjour » et « envoyez un émoji » (ADR 0247) — appelé par `chat.ts` à chaque lecture seule de la
+  discussion, jamais pendant l'envoi : il cherche dans les messages du joueur de moins de deux minutes (`CHAT_COMFORT.questSeconds`) ;
+  `chatWords.ts` reconnaît le bonjour et l'émoji, `handleSaid` (`service.ts`) fait avancer la quête. Seul l'avancement est gardé, jamais le
+  message ; une panne va au journal et la lecture suivante recommence. La réponse dit `quest: true` si elle a avancé.
 - `portraitMeasure.ts` : la mesure de la photo (règle C-17, ADR 0187) — à chaque `choosePortrait`
   accepté, la figure, l'eau et le contour qui changent (`noter_gestes`, sous les noms de
   `portraitGestures`, que le client ne peut pas envoyer). La partie d'avant et celle d'après
@@ -94,6 +100,10 @@ Le serveur fait foi. Il reçoit des ordres, appelle `core`, écrit en base.
 - `firstRaidMeasure.ts` : la mesure de l'attaque offerte (règle C-17, ADR 0241) — au départ de la première attaque, `raidFirst`, et
   `raidFirstTired` si l'énergie ne suffisait pas au prix des suivantes (`noter_gestes`, noms `FIRST_RAID_GESTURES` que le client ne
   peut pas envoyer). Lue par `onAccepted`, comme la photo.
+- `firstHourMeasure.ts` : la mesure de l'énergie de la première heure (règle C-17, ADR 0246) — `hourRefill` au départ d'une sortie qui l'a
+  remplie (lue par `onAccepted`), `hourStayed` ou `hourLater` quand la partie écrite passe la fin de l'heure (lue par `onKept`, à chaque visite, à chaque ordre et à chaque message qui
+  écrit la partie, `chatQuest.ts`). Une partie dont la fin de l'heure est passée par un combat entre joueurs, joué avant la visite, n'est pas
+  comptée. Noms `FIRST_HOUR_GESTURES`, que le client ne peut pas envoyer.
 - `friends.ts` : naître par le lien d'un ami (ADR 0194) — `/etat` lit `ami` quand la partie n'existe pas ; le moteur range les places
   (`friendPlaces`), la base donne la première libre (`lire_hote_ami`, `accueillir_joueur`, qui garde aussi 300 invitations en attente au plus ; en panne, `prendre_place_ami` seule, sans compter ; le code passé au compte
   pendant l'arrivée : l'ami va au compte ; le code qui ne marche plus : la place reste, sans ami ni coffre, ADR 0215). Un code inconnu ou une panne
@@ -152,5 +162,12 @@ Le serveur fait foi. Il reçoit des ordres, appelle `core`, écrit en base.
   jamais été pris (`reprendre`). La base n'a que les empreintes du code et du secret, et la
   session chiffrée par le code ; le calcul (`crypto.subtle`) est branché par la fonction. Les
   issues sont comptées par jour (`stats_demenagements`), lues dans `/stats` (`stats.ts`).
+- `passage.ts` : `/passage` et `/passage-code` (ADR 0237), le passage d'une partie dans
+  l'application installée. L'application demande un code (`{ouvrir, cle, sel}`), l'attend
+  (`{attendre, choisi}`), y renonce (`{fermer}`) ou accuse réception (`{finir}`) ; le navigateur
+  regarde le code (`{voir}`), donne sa session (`{donner, jeton, recu}`) et demande ce qu'elle
+  est devenue (`{reprendre, annuler}`). La session est chiffrée pour l'application, la base ne garde ni
+  les secrets ni les jetons en clair, et chaque ordre se rejoue sans rien changer. Ici, rien n'est
+  effacé : la partie écartée part ensuite par `/supprimer`, demandé par l'application.
 - `service.ts`, `war.ts`, `politics.ts`, `community.ts`, `chat.ts` : la logique, derrière des
   interfaces. `memory.ts` et `fake-db.ts` sont des bases pour les tests.

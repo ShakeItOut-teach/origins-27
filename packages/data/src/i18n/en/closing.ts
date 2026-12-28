@@ -36,6 +36,5 @@ export const enClosing = {
   "closing.details": "{zone} · Nucleus {n}",
   "closing.detailsLanded": "{zone} · Nucleus {n} · left the water on day {day}",
   /** Le bouton de langue montre l'autre langue. */
-  "closing.otherLang": "FR",
   "closing.none": "Nobody.",
 } as const;

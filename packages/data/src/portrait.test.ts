@@ -11,7 +11,10 @@ import {
   PortraitRulesSchema,
   PortraitSchema,
   BOOST_GESTURES,
+  FIRST_HOUR_GESTURES,
   FIRST_RAID_GESTURES,
+  OTHER_QUEST_GESTURE,
+  QUEST_GESTURES,
   DONATION_GESTURES,
   SORTIE_GESTURES,
   WATER_IDS,
@@ -77,6 +80,9 @@ describe("la photo de profil : trois listes fermées (ADR 0187)", () => {
       ...DONATION_GESTURES,
       ...BOOST_GESTURES,
       ...FIRST_RAID_GESTURES,
+      ...Object.values(QUEST_GESTURES),
+      OTHER_QUEST_GESTURE,
+      ...FIRST_HOUR_GESTURES,
     ]);
     for (const name of names) {
       expect(name).toMatch(/^[a-zA-Z]{1,24}$/);

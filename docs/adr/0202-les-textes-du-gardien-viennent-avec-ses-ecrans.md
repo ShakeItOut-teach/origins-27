@@ -6,6 +6,10 @@ Remplace en partie l'ADR 0183 (point 3 : le nom d'un geste compté n'est plus da
 l'entrée du menu y reste).
 Branche `textes-a-la-demande`, partie de `prochaine-version`.
 
+Changé en partie par l'ADR 0245 (28/12/2026) : au point 3, un texte du gardien se lit dans sa propre table,
+tout autre par `translate` ; et ces textes ne sont pas entrés dans les fichiers par langue, ils viennent
+toujours dans les deux langues, avec leurs écrans.
+
 ## Contexte
 
 Le premier chargement pesait 374,5 Ko de code pour un plafond de 375 (`scripts/regles/budgets.json`). Chaque joueur

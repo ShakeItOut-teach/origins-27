@@ -13,6 +13,22 @@ export function deviceShelf(): Shelf | null {
   }
 }
 
+export function tabShelf(): Shelf | null {
+  try {
+    return typeof window === "undefined" ? null : window.sessionStorage;
+  } catch {
+    return null;
+  }
+}
+
+export function readText(shelf: Pick<Shelf, "getItem"> | null, key: string): string | null {
+  try {
+    return shelf?.getItem(key) ?? null;
+  } catch {
+    return null;
+  }
+}
+
 /** Ce qui est gardé sous cette clé, relu en JSON ; `null` s'il n'y a rien, ou rien de lisible. */
 export function readJson(shelf: Shelf | null, key: string): unknown {
   try {

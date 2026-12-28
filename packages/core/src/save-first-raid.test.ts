@@ -3,6 +3,7 @@ import { createPlayer, deserializeState, serializeState } from "./index";
 import { SAVE_V45 } from "./saves-accelerateurs.fixture";
 import { SAVE_V33_RAID } from "./saves-sorties.fixture";
 import { SAVE_V46 } from "./saves-premiere-attaque.fixture";
+import { renumbered } from "./save-former.fixture";
 
 interface Save {
   readonly tutorialRewards: readonly string[];
@@ -17,11 +18,11 @@ const QUIET = { sorties: V45.sorties.filter(({ type }) => type !== "raid") };
 const opened = (change: object) => deserializeState(JSON.stringify({ ...V45, ...change }));
 
 describe("l'exemple figé de la version 46 (B-20, ADR 0241)", () => {
-  it("se relit et se réécrit à l'identique, la première attaque faite", () => {
+  it("ne change que de numéro, la première attaque faite", () => {
     expect(SAVE_V46).toContain('"version":46');
     const state = deserializeState(SAVE_V46);
     expect(state.firstRaidDone).toBe(true);
-    expect(serializeState(state)).toBe(SAVE_V46);
+    expect(serializeState(state)).toBe(renumbered(SAVE_V46, 46));
   });
 
   it("une partie neuve ne l'a pas faite, et le reste une fois relue", () => {
@@ -43,7 +44,7 @@ describe("une partie de la version 45 (B-20, C-16)", () => {
   it("jamais attaqué : son attaque est offerte, et seul le numéro change", () => {
     const state = opened(QUIET);
     expect(state.firstRaidDone).toBe(false);
-    expect(JSON.parse(serializeState(state))).toEqual({ ...V45, ...QUIET, version: 46 });
+    expect(JSON.parse(serializeState(state))).toEqual({ ...V45, ...QUIET, version: 47 });
   });
 
   it("une attaque en route, même annulée : faite", () => {

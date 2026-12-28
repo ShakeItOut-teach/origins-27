@@ -3,7 +3,7 @@
  * son compte, lire ses planches du Muséum. Chaque réponse est déjà celle que voit le joueur.
  */
 import { FRIENDS } from "@o27/data";
-import { isRecord, readAccount } from "./db";
+import { isRecord, mustCall, readAccount } from "./db";
 import type { Account, AuthClient, DbClient } from "./db";
 import { json, serverError } from "./http";
 import type { GameResponse } from "./http";
@@ -12,6 +12,34 @@ export interface AccountDeps {
   readonly db: DbClient;
   readonly auth: AuthClient;
   readonly log: (error: unknown) => void;
+}
+
+const harvestsOf = (row: unknown): unknown => {
+  const state = isRecord(row) ? row.etat : null;
+  return isRecord(state) && isRecord(state.counters) ? state.counters.harvests : null;
+};
+
+async function outlivesSeason({ db }: AccountDeps, playerId: string): Promise<boolean> {
+  const plates = await mustCall(db, "lire_planches", { p_joueur: playerId });
+  if (Array.isArray(plates) && plates.length > 0) return true;
+  const name = await mustCall(db, "lire_nom", { p_joueur: playerId });
+  return isRecord(name) && typeof name.nom === "string";
+}
+
+async function gameStays(deps: AccountDeps, playerId: string): Promise<GameResponse> {
+  const rows = deps.db.from("etats_joueur").select("etat").eq("joueur", playerId);
+  const { data: row, error } = await rows.maybeSingle();
+  if (error !== null) {
+    deps.log(error);
+    return serverError();
+  }
+  if (row !== null && harvestsOf(row) !== 0) return json(200, { moved: false, kept: true });
+  try {
+    return json(200, { moved: false, kept: await outlivesSeason(deps, playerId) });
+  } catch (failure) {
+    deps.log(failure);
+    return serverError();
+  }
 }
 
 /**
@@ -33,8 +61,8 @@ export async function handleResume(
   }
   if (reading.kind === "refused") return json(400, { error: "ancien" });
   const previous = reading.account;
-  const kept = previous.id === playerId || !previous.anonymous || account.anonymous;
-  if (kept) return json(200, { moved: false });
+  if (previous.id === playerId) return json(200, { moved: false, kept: false });
+  if (!previous.anonymous || account.anonymous) return gameStays(deps, previous.id);
   const { data, error } = await deps.db.rpc("reprendre_partie", {
     p_de: previous.id,
     p_vers: playerId,
@@ -47,7 +75,7 @@ export async function handleResume(
     deps.log(error);
     return serverError();
   }
-  return json(200, { moved: data === true });
+  return data === true ? json(200, { moved: true, kept: false }) : gameStays(deps, previous.id);
 }
 
 /** Supprime le compte `{ confirm: true }`. Tout ce qui est au joueur part avec ; ses avis restent. */

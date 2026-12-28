@@ -167,10 +167,11 @@ describe("un second toucher (ADR 0219)", () => {
   function player(tools: Tools, first: PlayerState, target: BoostTarget) {
     let state = first;
     const sent: Order[] = [];
-    const onOrder = (order: Order): void => {
+    const onOrder = (order: Order): boolean => {
       sent.push(order);
       const step = applyOrder(state, order, state.now);
       if (step.ok) state = step.state;
+      return step.ok;
     };
     const props = () => ({ ...{ state, target, onOrder }, lang: "fr" as const });
     const view = mountLive(tools, props());

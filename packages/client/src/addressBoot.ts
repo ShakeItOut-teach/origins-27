@@ -24,6 +24,7 @@ import {
   readPending,
   returnedIn,
 } from "./game/newAddress";
+import { isEngaged, isGone } from "./game/passageRecord";
 import type { PageLocation } from "./game/newAddress";
 import type { PushHandle } from "./game/newAddressMove";
 import { LINK_KEY } from "./game/session";
@@ -68,6 +69,14 @@ export interface Browser {
 export const SETTLE_MS = 30_000;
 /** Le temps laissé aux notifications pour se taire : le départ ne les attend pas plus. */
 const SILENCE_MS = 2000;
+
+export const briefly = (browser: Pick<Browser, "later">, work: Promise<void>): Promise<void> =>
+  Promise.race([
+    work,
+    new Promise<void>((resolve) => {
+      browser.later(resolve, SILENCE_MS);
+    }),
+  ]);
 
 /** Un appel au serveur, coupé au bout de `CALL_MS`. */
 export function postTo(server: Server, browser: Pick<Browser, "fetch" | "later">): Post {
@@ -131,13 +140,7 @@ async function atFormer(browser: Browser, post: Post, storage: Storage) {
     at: browser.location,
     referrer: browser.referrer,
     now: browser.now,
-    beforeLeave: (access) =>
-      Promise.race([
-        move.silencePush(browser.push, post, access),
-        new Promise<void>((resolve) => {
-          browser.later(resolve, SILENCE_MS);
-        }),
-      ]),
+    beforeLeave: (access) => briefly(browser, move.silencePush(browser.push, post, access)),
   });
   if (outcome.kind === "go") {
     browser.go(leavesLink(browser.location, storage) ? tellingLink(outcome.url) : outcome.url);
@@ -217,7 +220,7 @@ export async function settleAddress(
     browser.go(homeUrl(at, browser.referrer));
     return never();
   }
-  if (!former && !isArriving(at, storage)) return null;
+  if (former ? isEngaged(storage) || isGone(storage) : !isArriving(at, storage)) return null;
   try {
     const settled = await settle(server, browser, storage, former);
     return linked && settled?.view.kind === "stay" ? null : settled;

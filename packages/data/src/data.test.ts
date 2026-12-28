@@ -19,9 +19,13 @@ import {
   en,
   enAddress,
   enLink,
+  enPassage,
+  enPassageEntry,
   fr,
   frAddress,
   frLink,
+  frPassage,
+  frPassageEntry,
   MAX_RELEASED_TIER,
   MUTATION_IDS,
   ORDER_TYPES,
@@ -374,6 +378,8 @@ const APART: readonly (readonly [
 ])[] = [
   ["du retour d'un lien", frLink, enLink],
   ["du déménagement (ADR 0132)", frAddress, enAddress],
+  ["du passage dans l'application (ADR 0237)", frPassage, enPassage],
+  ["de l'entrée du passage (ADR 0237)", frPassageEntry, enPassageEntry],
   ["des règles et de la confidentialité", frLegal, enLegal],
   ["des notes de mise à jour", frUpdates, enUpdates],
   ["de la page du Centrosome", frCentrosomePage, enCentrosomePage],
@@ -382,6 +388,23 @@ const APART: readonly (readonly [
 ];
 
 describe("textes", () => {
+  it("les textes d'entrée du passage vivent dans leur propre fichier (ADR 0237, point 10)", async () => {
+    const entry = await import("./i18n/passage-entry");
+    expect(Object.keys(entry).sort()).toEqual(["enPassageEntry", "frPassageEntry"]);
+    const screens = await import("./i18n/passage");
+    expect(Object.keys(screens).sort()).toEqual(["enPassage", "frPassage"]);
+  });
+
+  it("aucun texte du passage n'écrit une durée en lettres", () => {
+    const told = [...Object.values(frPassage), ...Object.values(enPassage)].join("\n");
+    expect(told).not.toMatch(/quinze|dix|fifteen|\bten\b/i);
+  });
+
+  it("les textes du passage ne nomment aucune mécanique à débloquer (F-03)", () => {
+    const told = [...Object.values(frPassage), ...Object.values(enPassage)].join("\n");
+    expect(told).not.toMatch(/alliance|\bamis?\b|attaque|friend|attack/i);
+  });
+
   it.each(APART)(
     "les textes %s : mêmes clés, aucun texte vide, aucune apostrophe droite, aucune clé partagée",
     (name, french, english) => {
@@ -409,6 +432,8 @@ describe("textes", () => {
     const told = [
       [fr["account.unlinked"], en["account.unlinked"]],
       [frLink["link.again"], enLink["link.again"]],
+      [frLink["link.kept.lost"], enLink["link.kept.lost"]],
+      [frLink["link.kept.lostAlone"], enLink["link.kept.lostAlone"]],
       [frAddress["address.moved.again"], enAddress["address.moved.again"]],
     ] as const;
     for (const [french, english] of told) {

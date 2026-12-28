@@ -55,7 +55,12 @@ const among = (raiding: readonly number[], inside: ReactElement): string =>
 
 describe("prévenir avant le pillage de trop (R-142g)", () => {
   const base = allied();
-  const ready: PlayerState = { ...base, energy: 100, troops: partyOf({ hunter: 20 }) };
+  const ready: PlayerState = {
+    ...base,
+    energy: 100,
+    energyAt: base.now,
+    troops: partyOf({ hunter: 20 }),
+  };
   const { state, rival } = withHuman(ready, neighbour(ready));
   const slot = Number(rival.id.slice(2));
   const sheet = (known: PlayerState, raiding: readonly number[], lang: Lang = "fr"): string =>
