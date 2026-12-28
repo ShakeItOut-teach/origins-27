@@ -4,6 +4,8 @@ Date : 2026-12-19 · État : accepté. Le propriétaire a tranché le conflit av
 l'ADR 0108 (plus bas) : « Garde le jour 23 ». Réglages
 et règle écrits par l'agent `equilibrage`. Il remplace, dans l'ADR 0135 (partie 6), le prix des rangs 6
 à 12 (170 % par rang), et dans l'ADR 0093 (version B), le chiffre de Sobriété (−2 % par niveau).
+Changé en partie par l'ADR 0250 (28/12/2026) : les rangs 6 à 12 coûtent 166 % du précédent, et le joueur présent peut avoir tout au rang 20 au jour 21 dans un
+monde sur huit au plus.
 
 ## Contexte : les mots du propriétaire
 

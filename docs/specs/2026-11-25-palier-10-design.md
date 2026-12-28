@@ -9,11 +9,11 @@ l'armée faite le premier jour, et le joueur premier du serveur sans effort.
 
 - **Les organites montent jusqu'au niveau 10.** Du niveau 6 au niveau 10, le coût grandit de
   30 % par niveau (60 % avant ; 37 % depuis l'ADR 0073, puis **65 %** depuis l'ADR 0080, tâche
-  RA-03 du 08/12/2026), et chaque niveau est un vrai chantier : au moins une
+  RA-03 du 08/12/2026, et 66 % depuis l'ADR 0250), et chaque niveau est un vrai chantier : au moins une
   demi-heure par rang au-dessus du 5 (deux heures et demie pour le niveau 10). C'est là que
   les accélérateurs servent.
 - **La Vacuole de haut niveau agrandit toute la réserve** : 60 % de plus par niveau au-dessus
-  du 5, pour pouvoir payer ces chantiers (aujourd'hui au même rythme que les prix : 65 %).
+  du 5, pour pouvoir payer ces chantiers (aujourd'hui au même rythme que les prix : 66 %).
 - **La Mitochondrie de niveau 10 produit deux fois plus** : l'armée que l'on peut nourrir
   double.
 - **Cellules filles de rang 3**, une par famille, avec trois gènes de la famille (la lignée).

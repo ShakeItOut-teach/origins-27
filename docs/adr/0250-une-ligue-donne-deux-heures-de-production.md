@@ -2,8 +2,9 @@
 
 Date : 2026-12-28 · État : acceptée (accord du propriétaire du 28/12/2026) ; les points marqués « choix de Claude »
 sont à confirmer. Branche `recompense-de-ligue`, partie de `heure-de-jeu-reel` (sauvegarde 48).
-**Change l'ADR 0135** (d'où viennent les coffres de héros). **Complète** les ADR 0139 et 0145 (le contenu des coffres),
-et 0015 (qui compte dans l'océan). Les dix invités de l'ADR 0192 comptent comme les autres.
+**Change l'ADR 0135** (d'où viennent les coffres de héros). **Change en partie** les ADR 0141 et 0145 (le prix et la
+durée des niveaux 6 à 20), 0142 et 0200 (les dates des huit mondes), 0173 (les étoiles d'une saison). **Complète** les ADR 0139 et 0145 (le contenu des
+coffres), et 0015 (qui compte dans l'océan). Les dix invités de l'ADR 0192 comptent comme les autres.
 
 ## Contexte
 
@@ -101,5 +102,43 @@ par saison, sans le joueur. Aucune migration : la base accepte ces noms.
 pilleur (jour 21 ou après, avant le récolteur) est tenu, et il reste plus puissant que le joueur à dix visites dans les 40 mondes. Le détail et l'essai
 des derniers niveaux plus chers sont dans `docs/equilibrage/journal.md`.
 
-**En attente du propriétaire** : la fin plus tôt contredit « Garde le jour 23 » (ADR 0141) et le récolteur au jour 25 au plus tôt (ADR 0145). Tant qu'il n'a pas
-tranché, quatre bornes de `human.test.ts` échouent, et cette branche ne sort pas.
+## Les hauts niveaux coûtent un peu plus et durent plus longtemps
+
+La règle seule avançait la fin de deux jours, contre « Garde le jour 23 » (ADR 0141). Ce qui a été exposé au propriétaire le 28/12/2026 : niveau 10, prix +3 %, durée
+pareille ; niveau 15, +7 % et +7 % ; niveau 20, +11 % et +21 % ; le Noyau au niveau 20 de 66 à 80 heures avant bonus et accélérateurs ; qui vient quatre fois par jour finit
+environ un jour plus tard. Puis, mot pour mot :
+
+> « Il faudrait accepter : **Un jour plus tôt**, dans une partie d'essai sur huit au plus : le joueur très présent finit au jour 21, et le pilleur sort des eaux
+> au jour 22. **Dans notre partie témoin**, un même joueur premier 4 jours au lieu de 3, et jusqu'à 38 étoiles de héros au lieu de 34. La plupart des autres
+> parties dépassent déjà ces deux limites aujourd'hui. »
+>
+> « Es-tu d'accord pour ces prix et ces durées, et pour ces petits écarts ? »
+
+Sa réponse : « Oui au réglage et oui aux pannes » (« pannes » répond à une autre question, sur le serveur).
+
+**Le réglage** (`BALANCE.higherRanks`) : prix des niveaux 6 à 12, 166 % du précédent au lieu de 165 ; niveaux 13 à 20, prix 128 % au lieu de 127 et durée 129 % au lieu de 126. La
+réserve grandit au rythme des prix. Ce qui est déjà bâti reste acquis, un chantier lancé garde sa durée.
+
+| Noyau, avant → après | ATP               | lipides           | durée           |
+| -------------------- | ----------------- | ----------------- | --------------- |
+| niveau 10            | 16 030 → 16 522   | 30 056 → 30 978   | 5,8 h → 5,8 h   |
+| niveau 15            | 89 394 → 95 476   | 167 614 → 179 018 | 20,8 h → 22,3 h |
+| niveau 20            | 295 343 → 328 055 | 553 769 → 615 103 | 66,0 h → 79,7 h |
+
+« Tout au rang 20 », jour moyen de 40 mondes neufs, version fusionnée avec l'heure de jeu réel :
+
+| Rythme         | sans la règle | règle seule | règle et réglage |
+| -------------- | ------------- | ----------- | ---------------- |
+| dix visites    | 23,0          | 21,4        | 22,7             |
+| grand pilleur  | 23,1          | 21,6        | 23,0             |
+| quatre visites | 21,6          | 20,7        | 22,3             |
+| récolteur      | 25,9          | 23,7        | 25,7             |
+
+**Les bornes changées, et elles seules :**
+
+- `packages/bots/mondes` : le joueur à dix visites a tout au rang 20 au jour 22 au plus tôt, sauf dans un monde sur huit au plus, au jour 21 (monde 11 aujourd'hui). Le grand pilleur
+  sort des eaux au jour 23 au plus tôt, sauf dans un monde sur huit au plus, au jour 22 (monde 66 aujourd'hui). Chacun se compte à part : aucun ne peut être en avance dans deux mondes.
+- L'exception nommée du monde 77 (ADR 0200) disparaît dans ce compte : gardée à côté, elle aurait permis deux mondes au pilleur. Il y sort maintenant au jour 23.
+- `packages/bots/src/human.test.ts`, monde 27 : premier 4 jours au plus (3 avant), 38 étoiles de héros au plus (34 avant).
+
+Dans les huit mondes et le monde 27, rien d'autre ne bouge : jours 22 à 24 du monde 27, récolteur au jour 25 au plus tôt, 60 visites à court au plus.

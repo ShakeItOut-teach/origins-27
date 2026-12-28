@@ -7,6 +7,7 @@ l'ADR 0145 (la sortie du grand pilleur du monde 77, graine 7) et l'ADR 0176 (poi
 Changée en partie par l'ADR 0201 (25/12/2026) : le niveau 4 n'attend plus les Jonctions ni leur jour 9.
 Changée en partie par l'ADR 0240 (28/12/2026) : dans un monde sur huit au plus, celui où le grand pilleur a tout au rang 20 au jour 25, il peut
 sortir des eaux au jour 26.
+Changée en partie par l'ADR 0250 (28/12/2026) : la sortie au jour 22 n'est plus réservée au monde 77, elle vaut dans un monde sur huit au plus.
 
 ## Contexte
 

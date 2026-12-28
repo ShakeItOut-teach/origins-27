@@ -6621,3 +6621,42 @@ niveaux coûtent ensemble 9 % de plus, le dernier 13 %.
 29 récolteurs sur 40 ne finissent plus. La valeur 129 est choisie parmi deux sur ces mêmes mondes : à confirmer sur d'autres.
 
 **Pas mesuré :** le joueur né en cours de saison, les duels sur 96 mondes, les huit mondes de la CI et l'heure de jeu réel avec cette règle, un océan plein d'humains.
+
+## 2026-12-28 — Les hauts niveaux plus chers et plus longs, pour la récompense de ligue (ADR 0250)
+
+**Intention :** garder les deux heures de production, et rendre à la saison sa fin d'avant : dix visites au jour 22 ou après, grand pilleur sorti au jour 23 ou après, récolteur au
+jour 25 ou après, 60 visites à court au plus.
+
+**Changement** (`BALANCE.higherRanks`) : prix des rangs 6 à 12, 165 → 166 ; rangs 13 à 20, prix 127 → 128, durée 126 → 129. Accepté par le propriétaire le 28/12/2026.
+
+**Mesure :** version fusionnée avec l'heure de jeu réel et les dix quêtes. Réglage choisi sur 40 mondes, vérifié sur 40 autres, puis sur les huit de la CI. Contrôles de `pnpm test:mondes`
+hors limite, avec les limites d'avant (cinq lots de huit mondes, 34 contrôles chacun) :
+
+| Réglage (prix 6 à 12, prix 13 à 20, durée 13 à 20) | 40 mondes du choix | 40 mondes neufs | huit mondes de la CI |
+| -------------------------------------------------- | ------------------ | --------------- | -------------------- |
+| sans la règle, 165, 127, 126                       | 5 sur 170          | 12 sur 170      | 0 sur 34             |
+| règle, 165, 127, 126                               | 50                 | 49              | 9                    |
+| règle, 165, 129, 126 (essai du dessus)             | 18                 | 19              | 3                    |
+| règle, 165, 129, 129                               | 10                 | 19              | 3                    |
+| **règle, 166, 128, 129 (retenu)**                  | **5**              | **16**          | **2**                |
+
+129 seul ne suffisait pas, et il mettait le joueur à dix visites à court 60 fois par saison pour 60 permises. Les deux contrôles restants sont ceux que le propriétaire a acceptés, chacun dans un
+monde sur huit au plus. Avec ces deux tolérances, les 80 mondes donnent 14 contrôles hors limite sur 340, comme sans la règle.
+
+| Jour où tout est au rang 20, mondes 11 à 88 | avant la règle, moyenne | retenu                  | moyenne |
+| ------------------------------------------- | ----------------------- | ----------------------- | ------- |
+| dix visites                                 | 23,3                    | 21 23 24 22 23 22 22 24 | 22,6    |
+| grand pilleur                               | 22,6                    | 22 22 24 23 25 21 22 23 | 22,8    |
+| grand pilleur, sortie des eaux              | 23,8                    | 23 23 25 25 26 22 23 24 | 23,9    |
+| quatre visites                              | 21,5                    | 23 23 23 23 22 22 21 23 | 22,5    |
+| récolteur                                   | 26,8                    | 25 27 26 25 25 26 27 26 | 25,9    |
+
+Monde 27 : dix visites au jour 23, sortie au jour 24, premier 4 jours, à court 49 visites, 38 étoiles, 413 coffres ; grand pilleur au jour 22, sortie au jour 23 ; récolteur au jour 25 ; quatre
+visites au jour 22. À court, médiane des 40 mondes neufs : 34 sans la règle, 54 avec, 44,5 avec le réglage.
+
+**Ce que cela coûte :** qui vient quatre fois par jour finit 0,7 jour plus tard qu'avant la règle, et au jour 24 dans 3 mondes sur 88 ; à deux visites, un jour plus tard. Le grand pilleur
+reste plus puissant que le joueur à dix visites dans les 88 mondes.
+
+**Contre-épreuve :** avec les anciens nombres, `pnpm test:mondes` échoue cinq fois et `human.test.ts` trois ; avec 165, 129 et 129, une fois (récolteur au jour 24).
+
+**Pas mesuré :** le joueur né en cours de saison, un océan plein d'humains.
