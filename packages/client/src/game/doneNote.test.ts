@@ -2,7 +2,8 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { DoneNote } from "../ui/DoneNote";
-import { doneNoteOf } from "./doneNote";
+import { createPlayer } from "@o27/core";
+import { doneNoteOf, stillDone } from "./doneNote";
 
 const AT = 1_800_000_000_000;
 
@@ -30,6 +31,19 @@ describe("la note d'une recherche achevée", () => {
     expect(html).toContain('data-testid="rank-note"');
     expect(html).toContain("Niveau 3 des cellules filles acquis");
     expect(html).toContain("Ses cellules filles rejoignent la liste des naissances.");
+  });
+
+  it("une note que la partie ne confirme plus se tait", () => {
+    const born = createPlayer(1, 0, 0);
+    const level = { kind: "rank", rank: 3 } as const;
+    const kept = [2, 3, 4].map((troopRank) => stillDone(level, { ...born, troopRank }));
+    expect(kept).toEqual([null, level, level]);
+    const venom = { kind: "evolution", evolution: "venom", level: 2 } as const;
+    const shown = [1, 2].map((reached) =>
+      stillDone(venom, { ...born, evolutions: { ...born.evolutions, venom: reached } }),
+    );
+    expect(shown).toEqual([null, venom]);
+    expect(stillDone(null, born)).toBeNull();
   });
 
   it("un autre événement ne donne aucune note", () => {

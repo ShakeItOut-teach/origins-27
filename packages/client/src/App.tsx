@@ -18,7 +18,7 @@ import { ApexAnnounce } from "./ui/ApexAnnounce";
 import { geneRowReady, useFirstRowOpen } from "./game/geneWindow";
 import { MomentNotes } from "./ui/MomentNotes";
 import type { Moments } from "./ui/MomentNotes";
-import { doneNoteOf } from "./game/doneNote";
+import { doneNoteOf, stillDone } from "./game/doneNote";
 import { withHunt } from "./game/huntNotes";
 import type { HuntNote } from "./game/huntNotes";
 import { firstNote, withLoss } from "./game/lossNotes";
@@ -131,7 +131,7 @@ export function App({
   /** La dernière frappe du Léviathan : repoussée, ou ce qu'elle a coûté. */
   const [beastNote, setBeastNote] = useState<Moments["beastNote"]>(null);
   /** La dernière recherche achevée (évolution, niveau de cellules filles) : dite une fois. */
-  const [doneNote, setDoneNote] = useState<Moments["doneNote"]>(null);
+  const [lastDone, setDoneNote] = useState<Moments["doneNote"]>(null);
   /** Cellules filles mortes de faim depuis la dernière note. */
   const [starved, setStarved] = useState(0);
   /** Dernière récompense de ligue reçue. */
@@ -142,6 +142,7 @@ export function App({
   /** Contenu du dernier coffre ouvert. */
   const [hunts, setHunts] = useState<readonly HuntNote[]>([]);
   const state = useSyncExternalStore(store.subscribe, store.getState);
+  const doneNote = stillDone(lastDone, state);
   /** Le coffre que le joueur est en train d'ouvrir, et sa scène. */
   const chest = useChestOpening(store, state, lang);
   /** La page « Aide » derrière la bouée (l'aide) : questions fréquentes et tutos (ADR 0068). */
@@ -180,8 +181,7 @@ export function App({
               troopsLost: event.troopsLost,
             });
           }
-          const done = doneNoteOf(event);
-          if (done !== null) setDoneNote(done);
+          setDoneNote((note) => doneNoteOf(event) ?? note);
           if (event.type === "troopsStarved") {
             const dead = event.count;
             setStarved((count) => count + dead);
@@ -443,7 +443,7 @@ export function App({
             showPrey={show("hunt")}
             showWorld={show("worldMap")}
             showPredators={show("predators")}
-            onOrder={(order) => store.send(order).ok}
+            onOrder={store.send}
             onOpenStore={openStore}
             onHome={toSlide}
           />
@@ -465,7 +465,7 @@ export function App({
                 lang={lang}
                 feeds={feeds}
                 onRefresh={refreshFeeds}
-                onOrder={(order) => store.send(order).ok}
+                onOrder={store.send}
                 onOpenBattle={(opened) => {
                   setBattle(opened.report);
                   setBattleNames(opened.names);
@@ -499,7 +499,7 @@ export function App({
           onPick={arrived.touch}
           onOpen={openOrganelle}
           waiting={rubricWaiting}
-          onOrder={(order) => store.send(order).ok}
+          onOrder={store.send}
         >
           <section
             className={`lens lens-cell${arrival.newborn ? " is-newborn" : ""}${onSlide(here) ? "" : " is-aside"}${hit ? " is-hit" : ""}`}
@@ -572,7 +572,7 @@ export function App({
             <BattleWindow
               report={battle}
               {...{ state, lang, onOpenOrganelle: openOrganelle, names: battleNames }}
-              onOrder={(order) => store.send(order).ok}
+              onOrder={store.send}
               onClose={() => {
                 setBattle(null);
                 setBattleNames(undefined);
@@ -613,7 +613,7 @@ export function App({
             onAct={(order) => {
               if (store.send(order).ok) setSelected(null);
             }}
-            onOrder={(order) => store.send(order).ok}
+            onOrder={store.send}
           />
         )}
 
