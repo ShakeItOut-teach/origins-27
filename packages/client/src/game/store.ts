@@ -6,19 +6,11 @@
  * l'écran s'aligne sur la réponse du serveur, qui fait foi. Les ordres partent un par un,
  * dans l'ordre ; un envoi raté est réessayé avec le même identifiant, donc jamais compté deux fois.
  */
-import {
-  advance,
-  applyOrder,
-  awaitsDuel,
-  createPlayer,
-  deserializeState,
-  serializeState,
-  stampPresence,
-  sortiesOf,
-} from "@o27/core";
+import { advance, applyOrder, awaitsDuel, createPlayer, stampPresence, sortiesOf } from "@o27/core";
 import type { AbsenceNews, AbsenceSummary, GameEvent, OrderResult, PlayerState } from "@o27/core";
 import type { FriendRaidsRead, Order, RaidingFriendRead, SanctionNoticeRead } from "@o27/data";
 import type { Invited } from "./friendLink";
+import { SAVE_KEY, keptGame } from "./keptGame";
 import { noRequestHeard, requestReaders, requestsRead } from "./friendRequests";
 import type { FriendPageHeard, RequestReaders, RequestsHeard } from "./friendRequests";
 import { nameActions } from "./nameActions";
@@ -39,10 +31,9 @@ import type { Visits } from "./returnNews";
 import { createRetry } from "./retry";
 import type { VisitKind } from "./retry";
 import { AccountsFullError, SessionLostError } from "./session";
-import { writeText } from "./shelf";
 import { subscriber } from "./subscriber";
 
-export const SAVE_KEY = "o27.partie-locale.v1";
+export { SAVE_KEY };
 const TICK_MS = 250;
 const SAVE_EVERY_MS = 5000;
 /**
@@ -125,31 +116,6 @@ export interface StoreDeps {
   /** Où ranger la partie ; l'essai accéléré a la sienne. */
   readonly saveKey?: string;
   readonly page?: EventTarget;
-}
-
-function readKept(kept: string | null): PlayerState | null {
-  try {
-    return kept === null ? null : deserializeState(kept);
-  } catch {
-    return null;
-  }
-}
-
-function keptGame({ storage, saveKey = SAVE_KEY, remote }: StoreDeps) {
-  let kept = storage.getItem(saveKey);
-  return {
-    saved: readKept(kept),
-    keep: (state: PlayerState, fromServer = false): void => {
-      const stored = storage.getItem(saveKey);
-      if (remote !== undefined && stored !== kept) {
-        if (!fromServer) return;
-        const holds = (text: string | null) => readKept(text)?.seed === state.seed;
-        if (holds(kept) && !holds(stored)) return;
-      }
-      const next = serializeState(state);
-      if (writeText(storage, saveKey, next)) kept = next;
-    },
-  };
 }
 
 interface Heard {

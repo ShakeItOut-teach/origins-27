@@ -8,8 +8,8 @@ import { BALANCE, CHEST_REWARDS, QUEST_IDS } from "@o27/data";
 import type { ChestReward, QuestId } from "@o27/data";
 import { earnChest } from "./chests";
 import { earnHeroChests, taskHeroChests } from "./hero-chests";
-import { canChooseGenes } from "./gene-grid";
-import { maxLevelOf, productionRate } from "./stats";
+import { feasible } from "./quest-feasible";
+import { productionRate } from "./stats";
 import { createRng } from "./rng";
 import type { Rng } from "./rng";
 import { DAY_MS, HOUR_MS, MICRO } from "./types";
@@ -32,15 +32,6 @@ function seeded(seed: number, day: number, salt: number): Rng {
   rng.next();
   rng.next();
   return rng;
-}
-
-/** Une quête n'est proposée que si le joueur peut vraiment la faire aujourd'hui. */
-function feasible(state: PlayerState, id: QuestId): boolean {
-  if (BALANCE.quests.pool[id].tier > state.tier) return false;
-  // Muter : une ligne de la grille des gènes est ouverte aujourd'hui (ADR 0112).
-  if (id === "mutate") return canChooseGenes(state);
-  if (id === "upgradeStore") return state.organelles.vacuole < maxLevelOf(state, "vacuole");
-  return true;
 }
 
 function pick<T>(pool: T[], rng: Rng): T | undefined {

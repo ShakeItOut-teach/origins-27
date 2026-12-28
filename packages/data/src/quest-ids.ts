@@ -1,0 +1,23 @@
+export const QUEST_IDS = [
+  "tapSugar",
+  "build",
+  "upgradeStore",
+  "expeditions",
+  "bricksFromMap",
+  "sugarFromMap",
+  "farExpedition",
+  "trainCells",
+  "winHunts",
+  "strikeWin",
+  "cleanHunt",
+  "mutate",
+  "spyRival",
+  "challengeFarHunt",
+  "challengeHunts",
+  "challengeExpeditions",
+  "challengeStrikes",
+  "challengeCleanHunts",
+  "challengeRaid",
+  "challengeRaids",
+] as const;
+export type QuestId = (typeof QUEST_IDS)[number];

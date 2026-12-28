@@ -27,6 +27,7 @@ import { handleMutationShares } from "./mutationShare";
 import { handleNotifications } from "./notify";
 import type { PushCrypto } from "./push";
 import { createSupabaseRepositories } from "./repositories";
+import type { SupabaseRepositories } from "./repositories";
 import { takeToken } from "./rate";
 import { createCrowdCache, currentSeason } from "./season";
 import { createPurge } from "./freeze";
@@ -107,13 +108,8 @@ async function readFeeds(visit: Visit, season: Season): Promise<GameResponse> {
 async function discuss(visit: Visit, season: Season): Promise<GameResponse> {
   const body = await visit.request.body();
   try {
-    const { chat } = createSupabaseRepositories(
-      visit.deps.db,
-      season.id,
-      visit.playerId,
-      visit.crowd.forget,
-    );
-    const reply = await handleChat(chat, visit.playerId, body);
+    const game = gameOf(visit, season);
+    const reply = await handleChat(game.chat, visit.playerId, body);
     return json(STATUS[reply.status], reply);
   } catch (error) {
     visit.deps.log(error);
@@ -134,36 +130,32 @@ async function showFriends(visit: Visit, season: Season): Promise<GameResponse> 
   return handleFriends({ ...deps, repo }, season.id, playerId, await visit.request.body());
 }
 
+function gameOf(visit: Visit, season: Season): PlayDeps & Pick<SupabaseRepositories, "chat"> {
+  const { deps } = visit;
+  return {
+    ...createSupabaseRepositories(deps.db, season.id, visit.playerId, visit.crowd.forget),
+    friends: friendsOf(deps.db, season.id, visit.playerId),
+    db: deps.db,
+    log: deps.log,
+    waitUntil: deps.waitUntil,
+    clock: deps.clock,
+    newSeed: deps.newSeed,
+    seasonId: season.id,
+    seasonStart: season.start,
+    worldSeed: season.seed,
+    crowd: () => visit.crowd.read(season.id, visit.playerId),
+    crowdOfWorld: (world) => visit.crowd.tryWorld(season.id, world),
+    apexTitle: (playerId) => readApexTitle(deps, season.start, playerId),
+  };
+}
+
 /** Le jeu lui-même : l'état, les ordres, les avis. Une panne ici répond 500. */
 function playing(run: (game: PlayDeps, visit: Visit) => Promise<GameResponse>): Handler {
   return inSeason(async (visit, season) => {
-    const { deps } = visit;
-    const repos = createSupabaseRepositories(
-      deps.db,
-      season.id,
-      visit.playerId,
-      visit.crowd.forget,
-    );
-    const game: PlayDeps = {
-      ...repos,
-      friends: friendsOf(deps.db, season.id, visit.playerId),
-      db: deps.db,
-      log: deps.log,
-      waitUntil: deps.waitUntil,
-      clock: deps.clock,
-      newSeed: deps.newSeed,
-      seasonId: season.id,
-      seasonStart: season.start,
-      worldSeed: season.seed,
-      // La foule du monde du joueur de la visite, jamais celle d'un autre monde.
-      crowd: () => visit.crowd.read(season.id, visit.playerId),
-      crowdOfWorld: (world) => visit.crowd.tryWorld(season.id, world),
-      apexTitle: (playerId) => readApexTitle(deps, season.start, playerId),
-    };
     try {
-      return await run(game, visit);
+      return await run(gameOf(visit, season), visit);
     } catch (error) {
-      deps.log(error);
+      visit.deps.log(error);
       return serverError();
     }
   });
