@@ -1,13 +1,14 @@
 import { codeShown, codeSpelled } from "@o27/core";
 import type { PassageTextKey } from "@o27/data";
-import { useState } from "react";
 import { pillButton } from "../game/buttonKind";
 import { otherSide, passageText } from "../game/passageText";
 import type { PassageWords } from "../game/passageText";
 import { copyLink } from "../game/shareLink";
+import { useCopied } from "../game/useCopied";
 import { LineIcon } from "./LineIcon";
 import { PassageFrame } from "./PassageFrame";
 import { PassageSteps } from "./PassageSteps";
+import { Voice } from "./Voice";
 
 export function PassageCode(props: {
   readonly words: PassageWords;
@@ -17,7 +18,8 @@ export function PassageCode(props: {
   readonly onClose: () => void;
 }) {
   const { words, code, minutes, isLost, onClose } = props;
-  const [copied, setCopied] = useState(false);
+  const [copy, setCopy] = useCopied();
+  const isCopied = copy === "copied";
   const t = (key: PassageTextKey): string => passageText(words, key);
   const steps = [
     { text: `passage.code.${otherSide(words.side)}` },
@@ -46,14 +48,18 @@ export function PassageCode(props: {
           {...pillButton("main")}
           data-testid="passage-copy"
           onClick={() => {
-            void copyLink(navigator, code).then((outcome) => {
-              setCopied(outcome === "copied");
-            });
+            void copyLink(navigator, code).then(setCopy);
           }}
         >
-          <LineIcon name="copy" size={20} />
-          <span role="status">{t(copied ? "passage.code.copied" : "passage.code.copy")}</span>
+          <LineIcon name={isCopied ? "done" : "copy"} size={20} />
+          {t(isCopied ? "passage.code.copied" : "passage.code.copy")}
         </button>
+        {isCopied && <Voice>{t("passage.code.copied")}</Voice>}
+        {copy === "refused" && (
+          <p className="passage-said is-wrong" role="alert" data-testid="passage-copy-refused">
+            {t("passage.code.copyFailed")}
+          </p>
+        )}
       </div>
     </PassageFrame>
   );

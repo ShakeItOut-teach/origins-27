@@ -67,6 +67,8 @@ export const frPassage = {
   "passage.code.left": "Ce code sert encore {n}\u00a0min.",
   "passage.code.copy": "Copier le code",
   "passage.code.copied": "Code copié",
+  "passage.code.copyFailed":
+    "Votre appareil refuse la copie. Sélectionnez le code, puis copiez-le.",
   "passage.lost": "Le jeu ne répond pas pour l’instant. Cet écran redemande tout seul.",
   "passage.expired.title": "Ce code ne sert plus",
   "passage.expired.text": "Votre partie n’a pas bougé\u00a0: elle est toujours dans {there}.",
@@ -173,6 +175,7 @@ export const enPassage = {
   "passage.code.left": "This code still works for {n}\u00a0min.",
   "passage.code.copy": "Copy the code",
   "passage.code.copied": "Code copied",
+  "passage.code.copyFailed": "Your device refuses to copy. Select the code, then copy it.",
   "passage.lost": "The game is not answering right now. This screen keeps asking on its own.",
   "passage.expired.title": "This code no longer works",
   "passage.expired.text": "Your game has not moved: it is still in {there}.",

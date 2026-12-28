@@ -12,6 +12,8 @@ import type { PassageSide } from "../game/passageText";
 import type { Lang } from "../game/text";
 import { walk } from "./heldHooks.fixture";
 import { InstallEntry } from "./InstallEntry";
+import { PassageCode } from "./PassageCode";
+import { PassageFrame } from "./PassageFrame";
 import { PassageInstall } from "./PassageInstall";
 import { PassageScreen } from "./PassageScreen";
 import { PassageType } from "./PassageType";
@@ -84,6 +86,13 @@ interface More {
   readonly answer?: () => unknown;
 }
 
+function treeOf({ type, props }: ReactElement<object>): unknown {
+  const live = mountLive(type as (props: object) => unknown, props);
+  const tree = live.tree();
+  live.unmount();
+  return tree;
+}
+
 function open(view: PassageView, more: More = {}) {
   let now = NOW;
   const { side = "app", lang = "fr", waits = null, canReopen = true } = more;
@@ -114,10 +123,10 @@ function open(view: PassageView, more: More = {}) {
   const live = mountLive(PassageScreen, props);
   left.push(live.unmount);
   const shown = live.tree() as ReactElement<object>;
-  const part = mountLive(shown.type as (props: object) => unknown, shown.props).tree();
+  const part = treeOf(shown);
   const inner =
     isValidElement(part) && typeof part.type === "function" && pressables(part).length === 0
-      ? mountLive(part.type as (props: object) => unknown, part.props as object).tree()
+      ? treeOf(part as ReactElement<object>)
       : part;
   const buttons = pressables(inner);
   const press = (id: string): void => {
@@ -413,6 +422,58 @@ describe("les autres écrans du passage", () => {
     expect(wrong).toContain('aria-invalid="true"');
     enter("1234 5674");
     expect(asked).toEqual(["look 12345674"]);
+  });
+
+  it("Échap ferme ce qui a une croix, et rien d'autre", () => {
+    const pressed = (view: PassageView, over: object = {}) => {
+      const { shown, asked } = open(view, { side: "browser" });
+      const inner = treeOf(shown) as ReactElement<object>;
+      const frame = [...walk(inner), inner].find(({ type }) => type === PassageFrame);
+      const note = frame ?? (treeOf(inner) as typeof inner);
+      const live = mountLive(PassageFrame, note.props as Parameters<typeof PassageFrame>[0]);
+      page.dispatchEvent(Object.assign(new Event("keydown"), { key: "Escape", ...over }));
+      live.unmount();
+      page.dispatchEvent(Object.assign(new Event("keydown"), { key: "Escape", ...over }));
+      return asked;
+    };
+    const failed = (closes: boolean): PassageView => ({ kind: "failed", closes, full: false });
+    const code: PassageView = { kind: "code", code: "12345678", until: NOW };
+    for (const view of [code, TYPING, SURE, { kind: "expired" } as const, failed(true)])
+      expect(pressed(view), view.kind).toEqual(["close"]);
+    for (const view of [CHOICE, ERASE, { kind: "ready", until: NOW } as const, failed(false)])
+      expect(pressed(view), view.kind).toEqual([]);
+    expect(pressed(code, { isComposing: true })).toEqual([]);
+    expect(pressed(code, { key: "Enter" })).toEqual([]);
+    expect(new Set(bar.tokens)).toEqual(new Set(["--night"]));
+  });
+
+  it("une copie refusée se dit, une copie réussie se dit puis s'efface", async () => {
+    vi.useFakeTimers();
+    const code = { kind: "code", code: "12345678", until: NOW } as const;
+    const copying = async (navigator: object) => {
+      vi.stubGlobal("navigator", navigator);
+      const { shown } = open(code);
+      const live = mountLive(PassageCode, shown.props as Parameters<typeof PassageCode>[0]);
+      left.push(live.unmount);
+      pressables(live.tree())
+        .find(({ props }) => props["data-testid"] === "passage-copy")
+        ?.props.onClick();
+      await vi.advanceTimersByTimeAsync(0);
+      return () => renderToStaticMarkup(live.tree() as ReactElement);
+    };
+    const written: string[] = [];
+    const good = await copying({
+      clipboard: { writeText: (text: string) => Promise.resolve(written.push(text)) },
+    });
+    expect(written).toEqual(["12345678"]);
+    expect(good()).toContain("Code copié");
+    expect(good()).toContain('data-icon="done"');
+    expect(good()).toContain('class="voice-only"');
+    await vi.advanceTimersByTimeAsync(2500);
+    expect(good()).not.toContain("Code copié");
+    const bad = await copying({});
+    expect(bad()).toMatch(/role="alert"[^>]*>Votre appareil refuse la copie/);
+    expect(bad()).toContain("1234\u00a05678");
   });
 
   it("une panne au milieu d'un départ ne se ferme pas ; avant, si", () => {

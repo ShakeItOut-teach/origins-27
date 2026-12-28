@@ -1,9 +1,25 @@
-import { useEffect, useId, useRef } from "react";
+import { useEffect, useEffectEvent, useId, useRef } from "react";
 import type { ReactNode } from "react";
+import { useBrowserBar } from "../game/browserBar";
 import { translate } from "../game/text";
 import type { PassageWords } from "../game/passageText";
 import { GlyphClose } from "./GlyphClose";
 import "./Passage.css";
+
+function useEscape(onClose: (() => void) | null): void {
+  const closes = onClose !== null;
+  const leave = useEffectEvent(() => onClose?.());
+  useEffect(() => {
+    if (!closes) return undefined;
+    const onKeyDown = (event: KeyboardEvent): void => {
+      if (event.key === "Escape" && !event.isComposing) leave();
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [closes]);
+}
 
 export function PassageFrame(props: {
   readonly words: PassageWords;
@@ -19,6 +35,8 @@ export function PassageFrame(props: {
   useEffect(() => {
     head.current?.focus();
   }, []);
+  useBrowserBar("--night");
+  useEscape(onClose);
   return (
     <main className="passage-page" aria-labelledby={titleId} aria-busy={busy} data-testid={testId}>
       <div className="passage-body">
