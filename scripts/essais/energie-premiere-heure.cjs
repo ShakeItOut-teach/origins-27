@@ -14,20 +14,37 @@ const FULL = 10;
 const SAVE = "o27.partie-essai.v1";
 const SCENE = "essai-scene";
 const PLACE = byId("cut-target-place");
-const SAID = { fr: /60 premières minutes/, en: /first 60 minutes/ };
-const NOTE = { fr: /votre première heure, l’énergie/, en: /your first hour, your energy/ };
+const SAID = {
+  fr: /60 premières minutes jouées, sous 24.h\. Le temps s’arrête quand vous partez/,
+  en: /first 60 minutes of play, within 24.h\. The clock stops when you leave/,
+};
+const NOTE = {
+  fr: /ne compte plus que le temps où vous jouez/,
+  en: /now only counts the time you play/,
+};
 const KNOW = {
   fr: "Une récolte coûte de l’énergie, qui revient toute seule.",
   en: "A harvest costs energy, which comes back by itself.",
 };
 const GUARD = {
-  fr: ["énergie remplie dès qu’elle est vide", "encore là à la fin", "vus plus tard"],
-  en: ["energy refilled as soon as it is empty", "still here at the end", "seen later"],
+  fr: [
+    "énergie remplie dès qu’elle est vide",
+    "revenus avec du temps restant",
+    "jouée en entier",
+    "perdue, le jour est passé",
+  ],
+  en: [
+    "energy refilled as soon as it is empty",
+    "came back with time left",
+    "played in full",
+    "lost, the day has passed",
+  ],
 };
 const COUNTED = [
   { geste: "hourRefill", nombre: 214 },
-  { geste: "hourStayed", nombre: 31 },
-  { geste: "hourLater", nombre: 12 },
+  { geste: "hourBack", nombre: 58 },
+  { geste: "hourUsed", nombre: 31 },
+  { geste: "hourLost", nombre: 12 },
 ];
 const PREY = { id: "h:-5:1", energy: 2 };
 const side = (total) => ({ troops: [], lines: [], total, lossPercent: 0 });
@@ -57,7 +74,8 @@ const CHANGE = `${SLOW}
   const scene = JSON.parse(sessionStorage.getItem("${SCENE}") ?? "{}");
   state.now = Date.now();
   state.energy = scene.energy ?? 3;
-  state.energyAt = state.now + (scene.leftMs ?? 3_000_000);
+  state.energyAt = state.now + (scene.windowMs ?? 120_000);
+  state.firstHour = scene.windowMs < 0 ? null : { leftMs: scene.leftMs ?? 3_000_000, endsBy: state.now + 80_000_000 };
   state.sorties = [];
   state.placeReadyAt = {};
   state.autoHarvest = false;
@@ -135,13 +153,13 @@ const FILLED = `new Promise((done) => {
 })`;
 
 async function end(page, { photo, size }) {
-  await play(page, { energy: 4, leftMs: 6000 });
+  await play(page, { energy: 4, windowMs: 6000, leftMs: 0 });
   const before = await page.evaluate(GAUGE);
   await photo("5-juste-avant-la-fin");
   await page.evaluate(FILLED);
   const full = await page.evaluate(GAUGE);
   await photo("6-fin-de-l-heure");
-  await play(page, { energy: 6, leftMs: -5000 });
+  await play(page, { energy: 6, windowMs: -5000 });
   const later = await page.evaluate(GAUGE);
   await photo("7-ensuite");
   return [
