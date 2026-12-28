@@ -4,6 +4,8 @@ import type { UpdateTextKey } from "../fr/updates";
 export const enUpdates = {
   "update.firstStrike":
     "Each season, your first attack on a rival is free: it costs no energy. The tutorial now lets you choose which one.",
+  "update.backDown":
+    "You can go back down to the ocean zone below: tap the button with the arrows, top right of the ocean, then “Go down”. It is free; rising again has its price.",
   "update.brightGuide":
     "In the tutorials, the little cell showing you where to tap is bigger and brighter. It no longer hides what it points at.",
   "update.questTrip":

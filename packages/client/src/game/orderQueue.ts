@@ -5,7 +5,7 @@
  * (`remote.test.ts`).
  */
 import type { PlayerState } from "@o27/core";
-import type { Order } from "@o27/data";
+import type { Order, OrderType } from "@o27/data";
 import { subscriber } from "./subscriber";
 
 /** Les touchers sont regroupés et envoyés au plus une fois par ce délai. */
@@ -17,6 +17,7 @@ const MAX_TAPS_PER_ORDER = 100;
 export interface OrderReply {
   readonly state: PlayerState;
   readonly refused: boolean;
+  readonly code?: string | undefined;
 }
 
 export interface OrderQueue {
@@ -24,34 +25,57 @@ export interface OrderQueue {
   readonly busy: () => boolean;
   readonly forward: (order: Order, onlyIfPreviousAccepted?: boolean) => void;
   readonly ask: (order: Order, unanswered?: () => void) => Promise<boolean>;
-  readonly onRefused: (listener: (order: Order) => void) => () => void;
+  readonly onRefused: ListenRefusals;
   /** Le jeu reprend après un arrêt. */
   readonly resume: () => void;
   /** Le jeu s'arrête : les touchers en attente partent, puis plus rien. */
   readonly stop: () => void;
 }
 
+type OrderOf<K extends OrderType> = Extract<Order, { readonly type: K }>;
+export type ListenRefusals = <K extends OrderType>(
+  type: K,
+  listener: (order: OrderOf<K>, code: string | null) => void,
+) => () => void;
+
+export const neverRefused: ListenRefusals = () => () => undefined;
+
+interface Refused {
+  readonly order: Order;
+  readonly code: string | null;
+}
+
 function createRefusals(busy: () => boolean) {
-  const listeners = new Set<(order: Order) => void>();
-  let untold: readonly Order[] = [];
+  const listeners = new Set<(refused: Refused) => boolean>();
+  let untold: readonly Refused[] = [];
   const tell = (): void => {
-    if (busy() || listeners.size === 0) return;
+    if (busy()) return;
     const due = untold;
-    untold = [];
-    for (const order of due) for (const listener of listeners) listener(order);
+    untold = due.filter((one) => [...listeners].filter((hears) => hears(one)).length === 0);
   };
   return {
     tell,
-    note(order: Order, refused: boolean) {
-      untold = untold.filter(({ type }) => type !== order.type);
-      if (refused) untold = [...untold, order];
+    note(order: Order, { refused, code }: OrderReply) {
+      untold = untold.filter((one) => one.order.type !== order.type);
+      if (refused) untold = [...untold, { order, code: code ?? null }];
     },
-    listen: (listener: (order: Order) => void) => {
-      const leave = subscriber(listeners)(listener);
+    listen: <K extends OrderType>(
+      type: K,
+      listener: (order: OrderOf<K>, code: string | null) => void,
+    ) => {
+      const leave = subscriber(listeners)(({ order, code }) => {
+        if (!isOf(order, type)) return false;
+        listener(order, code);
+        return true;
+      });
       tell();
       return leave;
     },
   };
+}
+
+function isOf<K extends OrderType>(order: Order, type: K): order is OrderOf<K> {
+  return order.type === type;
 }
 
 interface Queued {
@@ -61,6 +85,9 @@ interface Queued {
   readonly answer?: (accepted: boolean) => void;
   readonly unanswered?: (() => void) | undefined;
 }
+
+const changesZone = (order: Order | undefined): boolean =>
+  order?.type === "migrate" || order?.type === "descend";
 
 export function createOrderQueue(deps: {
   readonly send: (orderId: string, order: Order) => Promise<OrderReply>;
@@ -86,8 +113,8 @@ export function createOrderQueue(deps: {
       (reply) => {
         inFlight = false;
         queue.shift();
-        if (reply.refused && queue[0]?.linked === true) queue.shift();
-        refusals.note(head.order, reply.refused);
+        while (reply.refused && queue[0]?.linked === true) queue.shift();
+        refusals.note(head.order, reply);
         deps.adopt(reply.state);
         head.answer?.(!reply.refused);
         refusals.tell();
@@ -121,7 +148,8 @@ export function createOrderQueue(deps: {
         return;
       }
       flushTaps();
-      queue.push({ id: deps.newId(), order, linked: onlyIfPreviousAccepted });
+      const isNextZone = changesZone(order) && changesZone(queue.at(-1)?.order);
+      queue.push({ id: deps.newId(), order, linked: onlyIfPreviousAccepted || isNextZone });
       pump();
     },
     ask: (order, unanswered) =>

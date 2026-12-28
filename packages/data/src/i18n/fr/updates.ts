@@ -2,6 +2,8 @@
 export const frUpdates = {
   "update.firstStrike":
     "Chaque saison, votre première attaque contre un rival est offerte\u00A0: elle ne coûte pas d’énergie. Le tuto vous laisse choisir lequel.",
+  "update.backDown":
+    "Vous pouvez redescendre d’une zone de l’océan\u00A0: touchez le bouton aux flèches, en haut à droite de l’océan, puis «\u00A0Redescendre\u00A0». C’est gratuit\u00A0; remonter ensuite se paie.",
   "update.brightGuide":
     "Dans les tutos, la petite cellule qui vous montre où toucher est plus grande et colorée. Elle ne cache plus ce qu’elle montre.",
   "update.questTrip":

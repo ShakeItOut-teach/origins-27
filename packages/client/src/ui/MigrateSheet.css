@@ -1,0 +1,34 @@
+.zone-ways,
+.zone-way {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.zone-ways {
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+}
+
+.zone-way {
+  align-content: start;
+}
+
+.zone-way.is-leaving {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.zone-way.is-leaving > :not(.button) {
+  grid-column: 1 / -1;
+}
+
+.zone-way .button {
+  min-width: 0;
+  padding: 0 var(--space-2);
+}
+
+.zone-why {
+  margin: 0;
+  color: var(--coral);
+  font-size: var(--font-size-2);
+  line-height: 1.35;
+}

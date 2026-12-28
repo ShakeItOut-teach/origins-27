@@ -185,6 +185,7 @@ export {
   ZONE_SCIENCE_KEYS,
   zoneNameKey,
   zoneScienceKey,
+  zoneTowardKey,
 } from "./i18n/keys";
 export { en } from "./i18n/en";
 export { LEXICON, enScience, frScience } from "./i18n/science";

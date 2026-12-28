@@ -12,6 +12,17 @@ export const ZONE_NAME_KEYS = [
   "zone.4.name",
 ] as const satisfies readonly TextKey[];
 
+export const ZONE_TOWARD_KEYS = [
+  "zone.0.toward",
+  "zone.1.toward",
+  "zone.2.toward",
+  "zone.3.toward",
+] as const satisfies readonly TextKey[];
+
+export function zoneTowardKey(zone: number): TextKey {
+  return ZONE_TOWARD_KEYS[zone] ?? ZONE_TOWARD_KEYS[0];
+}
+
 /** Le nom savant de chaque zone, de la plus profonde (0) à la terre ferme (la dernière). */
 export const ZONE_SCIENCE_KEYS = [
   "zone.0.science",

@@ -6,6 +6,9 @@ Mise à jour du 01/12/2026 : le propriétaire a précisé ensuite la zone « ski
 une boutique qui vend des apparences, modèle économique du jeu. La liste « Ce qui reste à
 préciser pour R-139 » de l'ADR 0033 remplace celle-ci.
 
+Mise à jour du 28/12/2026 : changée par l'ADR 0243 : on peut redescendre vers un chef qui vit plus profond.
+L'ADR 0035 (c'est au chef de remonter) ne change pas.
+
 ## Contexte
 
 L'ADR 0031 laissait six points ouverts dans sa liste « Ce qui reste à préciser pour R-139 ».
@@ -114,7 +117,7 @@ Réponse : « Non il faut un message l'expliquant et dès qu'il est remonté dan
   jusqu'à la zone du chef (zone pas ouverte, ressources manquantes), les 3 jours
   continuent-ils de courir ?
 - Ouvert : si le chef vit dans une zone plus profonde, le joueur ne peut pas le rejoindre,
-  puisqu'on ne redescend pas (ADR 0031). Que fait-on ?
+  puisqu'on ne redescend pas (ADR 0031). Que fait-on ? Depuis l'ADR 0243, il peut redescendre.
 
 ## 6. Les coordonnées sur la carte
 
