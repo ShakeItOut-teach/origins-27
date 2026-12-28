@@ -4,7 +4,8 @@ Date : 2026-12-28 · État : proposée ; un correctif de la revue, sans demande 
 marqué « choix de Claude, à confirmer ». Branche `claude/o27-heure-nomme-chantier`, partie de `prochaine-version`.
 
 Change en partie l'ADR 0219, points 5 à 7 : l'ordre « une heure » nomme lui aussi son travail. Change en partie l'ADR 0244, point 6 :
-« Accélérer de 1 h » nomme désormais le travail visé, comme « Finir ». Aucun chiffre d'équilibre, aucune règle du livre, aucune
+« Accélérer de 1 h » nomme désormais le travail visé, comme « Finir », et un accélérateur refusé parce que son travail n'est plus en
+cours se dit, sous les boutons ouverts. Aucun chiffre d'équilibre, aucune règle du livre, aucune
 dépendance, aucune migration ; la sauvegarde ne change pas de version.
 
 ## Contexte
@@ -29,9 +30,22 @@ façon de livrer, pas sur le contenu du correctif ; la question qu'on lui a pos�
 4. **L'ordre sans `through` reste accepté tel quel** (C-16, B-20) : un site resté ouvert pendant une mise en ligne envoie encore l'heure
    sans la nommer, et elle vaut une heure sur le travail en cours, comme avant. Ce site-là garde donc le défaut jusqu'à son rechargement.
 5. **La mesure ne change pas** (C-17) : l'heure nommée compte `boostHour`, comme l'heure d'avant (`server/src/boostMeasure.ts`).
-6. **Le refus se dit sous son travail.** Le client relie déjà un refus d'accélérateur au travail que son ordre nomme
-   (`client/src/game/boostRefused.ts`). L'heure refusée parce que son chantier a fini se dit donc sous ce chantier, à la réouverture d'une
-   fiche qui le montre, et jamais sous le chantier suivant ; il n'y a plus rien à accélérer, rien ne se dit (ADR 0244, point 6).
+6. **Un refus parce que le travail nommé n'est plus en cours se dit, sous les boutons ouverts** (F-05). Avant, ce refus attendait les
+   boutons de son propre travail, qui ne reparaissent jamais une fois ce travail fini : le joueur n'en savait rien (ADR 0244, point 6,
+   choix de Claude). Désormais, quand le serveur répond `nothingToBoost` à une heure ou à un « Finir » dont le travail nommé n'est plus
+   celui en cours, `client/src/game/boostRefused.ts` le dit une fois, sous les boutons des accélérateurs de la même cible (chantier ou
+   évolution) qui sont ouverts, ou à leur prochaine ouverture, quel que soit le travail qu'ils montrent. La phrase ne dit rien du travail
+   en cours :
+   - chantier : « Rien n’a été dépensé : ce chantier n’était plus en cours. » (« Nothing was spent: that worksite was no longer under
+     way. ») ;
+   - évolution : « Rien n’a été dépensé : cette évolution n’était plus en cours. » (« Nothing was spent: that evolution was no longer
+     under way. »).
+
+   Elle s'efface au toucher suivant d'un de ces boutons. La phrase se choisit à l'affichage, pas à la réponse : la réponse du serveur
+   arrive avant que l'écran montre le chantier suivant. Tant que les boutons montrent le travail nommé, c'est la phrase de l'ADR 0244 ;
+   dès qu'ils en montrent un autre, celle-ci. La phrase de l'ADR 0244 (« ce travail a déjà avancé ou changé ») garde donc sa règle : elle
+   ne paraît que sous le travail visé, jamais sous un autre chantier. **Choix de Claude** : « n’était plus en cours » plutôt que
+   « avait déjà fini », parce qu'un chantier annulé dans la minute depuis un autre appareil donne le même refus.
 
 ## Compatibilité (C-16)
 
@@ -53,4 +67,9 @@ façon de livrer, pas sur le contenu du correctif ; la question qu'on lui a pos�
 - `server/src/boost.test.ts`, de vrais ordres par le routeur : l'heure nommée touchée quand le chantier a fini est refusée
   (`nothingToBoost`), la réserve et le chantier suivant intacts ; l'heure d'un site resté ouvert, sans nom, toujours acceptée ; la mesure
   compte l'heure nommée `boostHour`.
-- `client/src/ui/BoostRefused.test.ts` : « Accélérer de 1 h » refusé par le serveur se dit sous son chantier, jamais sous le suivant.
+- `client/src/ui/BoostRefused.test.ts` : « « Accélérer de 1 h » refusé parce que son chantier a fini : la fiche dit que rien n'a été
+  dépensé » (la phrase du chantier, pas sous les évolutions, effacée au toucher suivant ; une heure encore en cours refusée garde la
+  phrase de l'ADR 0244 ; la phrase de l'évolution) ; « refusé pendant que la fiche montre encore son chantier, qui a fini : la phrase suit
+  le chantier suivant ».
+- `client/src/ui/QueueSheetRunning.test.ts` : « Finir » refusé par le serveur la fiche fermée, son chantier fini : à la réouverture, la
+  phrase « rien n’a été dépensé ».
