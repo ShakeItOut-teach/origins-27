@@ -46,6 +46,16 @@ export function keepStep({ storage }: PassageDeps, passage: Passage): void {
   }
 }
 
+function mustWrite({ storage }: PassageDeps, write: () => boolean): void {
+  if (write()) return;
+  storage.removeItem(SAVE_KEY);
+  if (!write()) throw new StorageFullError();
+}
+
+const setAside = (deps: PassageDeps, session: Session): void => {
+  mustWrite(deps, () => keepAside(deps.storage, session, deps.now()));
+};
+
 export async function openSession(deps: PassageDeps): Promise<Session> {
   const keeper = createSessionKeeper(deps);
   const session = keeper.current() ?? (await keeper.renew());
@@ -127,23 +137,24 @@ export async function renewed(deps: PassageDeps, old: Session): Promise<Session 
   return session;
 }
 
-export const putAside = ({ storage, locks, now }: PassageDeps, session: Session): Promise<void> =>
-  withLock(locks, () => {
-    if (!keepAside(storage, session, now())) throw new StorageFullError();
+export const putAside = (deps: PassageDeps, session: Session): Promise<void> =>
+  withLock(deps.locks, () => {
+    setAside(deps, session);
     return Promise.resolve();
   });
 
 export const putSession = (
-  { storage, locks, now }: PassageDeps,
+  deps: PassageDeps,
   session: Session,
   known: readonly Session[],
 ): Promise<void> =>
-  withLock(locks, () => {
+  withLock(deps.locks, () => {
+    const { storage } = deps;
     const current = loadSession(storage, SESSION_KEY);
     if (current !== null && isSamePlayer(current, session)) return Promise.resolve();
     const isKnown = current === null || known.some((one) => isSamePlayer(one, current));
-    if (!isKnown && !keepAside(storage, current, now())) throw new StorageFullError();
-    if (!writeText(storage, SESSION_KEY, JSON.stringify(session))) throw new StorageFullError();
+    if (!isKnown) setAside(deps, current);
+    mustWrite(deps, () => writeText(storage, SESSION_KEY, JSON.stringify(session)));
     dropKept(storage, session);
     if (current === null) return Promise.resolve();
     storage.removeItem(SAVE_KEY);

@@ -47,6 +47,28 @@ describe("un appareil sans place le dit, et rien ne se perd (G-38)", () => {
     expect(player(server, app)).toBe("NAVIGATEUR");
   });
 
+  it.each([
+    ["la session", SESSION_KEY, false],
+    ["la liste des parties gardées", KEPT_KEY, true],
+  ])(
+    "%s refusée une seule fois : l'état du jeu laisse sa place, la partie revient",
+    async (_, key, other) => {
+      const { server, browser, app, openOther } = withOther();
+      const there = await typeCode(server, browser, codeOn(await showCode(server, app)));
+      if (other) openOther(browser);
+      browser.storage.setItem(SAVE_KEY, "relu au serveur");
+      browser.storage.refusesOnce.add(key);
+      expect(
+        await until(there, (desk) => {
+          desk.cancel();
+        }),
+      ).toBe("play");
+      expect(browser.storage.items.has(SAVE_KEY)).toBe(false);
+      expect(player(server, browser)).toBe("NAVIGATEUR");
+      expect(listed(browser)).toEqual(other ? ["AUTRE"] : []);
+    },
+  );
+
   it("don accepté mais heure non gardée : le don n'est ni renvoyé tout seul, ni repris", async () => {
     const { server, browser, app } = table({ harvests: 0 });
     const here = await showCode(server, app);
