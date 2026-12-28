@@ -50,10 +50,6 @@ export const RivalsSchema = z.strictObject({
     peaceful: CharacterSchema,
     opportunist: CharacterSchema,
   }),
-  /**
-   * Le temps pendant lequel un organisme que le joueur est venu piller (réussi ou non) s'en
-   * souvient, et riposte s'il en a le caractère. Il compte à partir de la réouverture de la place.
-   */
   grudgeHours: positiveInt,
   raid: z.strictObject({
     energy: positiveInt,

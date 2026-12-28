@@ -1,5 +1,7 @@
 /** Textes français : les notes de mise à jour (ADR 0100, point 8). */
 export const frUpdates = {
+  "update.raidRevenge":
+    "Un rival pillé peut maintenant chercher à se venger pendant {revengeHours}\u00A0h après le retour de votre groupe.",
   "update.allianceQuests":
     "Des quêtes du jour se font avec votre alliance\u00A0: dire bonjour, envoyer un émoji, faire des dons, aider vos alliés, avancer vers un allié.",
   "update.playfulQuests":
