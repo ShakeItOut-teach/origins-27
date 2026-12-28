@@ -2,10 +2,6 @@ import { isAlly, reachableRivals } from "@o27/core";
 import type { PlayerState, Report, Rival } from "@o27/core";
 import { attackToAvenge, essencesOpen, paidToday } from "@o27/core/hero-page";
 import { FIGHT_ESSENCES } from "@o27/data";
-import { ESSENCE_WORDS } from "./essenceReport";
-import { legendOf, line } from "./facts";
-import type { LegendEntry } from "./facts";
-import type { Lang } from "./text";
 
 const REVENGE_MS = FIGHT_ESSENCES.revengeHours * 3_600_000;
 
@@ -22,11 +18,6 @@ export function revengeOffer(state: PlayerState, rival: Rival): RevengeOffer | n
   if (attackedAt === null || paidToday(state, "revenge", state.now) >= perDay) return null;
   if (!reachableRivals(state).some(({ id }) => id === rival.id)) return null;
   return { rival, leftMs: attackedAt + REVENGE_MS - state.now, essences };
-}
-
-export function revengeLegend(lang: Lang, state: PlayerState, rival: Rival): LegendEntry[] {
-  const icons = revengeOffer(state, rival) === null ? [] : [line("heroCells")];
-  return legendOf(lang, icons, undefined, ESSENCE_WORDS);
 }
 
 export function revengeFor(state: PlayerState, report: Report): RevengeOffer | null {

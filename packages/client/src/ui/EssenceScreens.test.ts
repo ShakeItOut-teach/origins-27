@@ -62,9 +62,8 @@ describe("la fiche d'un rival à punir (ADR 0256)", () => {
   it("dit le temps qui reste et ce que la vengeance rapporte, en français et en anglais", () => {
     const page = html(sheet(punished, rival));
     expect(page).toContain('data-testid="revenge"');
-    expect(page).toMatch(/aria-label="Essences pour un héros\s: \+4"/);
-    expect(page).toMatch(/Vengeance\s: encore 19 h/);
-    expect(html(sheet(punished, rival, "en"))).toMatch(/aria-label="Essences for a hero: \+4"/);
+    expect(page).toMatch(/Vengeance\s: encore 19 h 00, \+4\sessences/);
+    expect(html(sheet(punished, rival, "en"))).toMatch(/Revenge: 19 h 00 left, \+4\sessences/);
   });
 
   it("rien pour un autre, une vengeance déjà payée, ni avant le palier", () => {
@@ -146,7 +145,7 @@ describe("« Se venger » sous le rapport d'une attaque reçue (ADR 0256)", () =
     const page = under(punished, suffered, () => true);
     expect(ids(page, "revenge")).toEqual(["revenge-go", "revenge-left"]);
     expect(page.match(/class="button"/g)).toHaveLength(1);
-    expect(page).toContain("Se venger");
+    expect(page).toMatch(/Se venger\s: \+4\sessences/);
   });
 
   it("jamais sans pouvoir agir, une fois vengé, ni sous une attaque envoyée", () => {

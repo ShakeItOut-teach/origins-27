@@ -1,6 +1,6 @@
-.hero-formed h2 {
-  z-index: var(--layer-hatch-top);
-  justify-self: center;
+.hero-formed .stage-head {
+  grid-template-columns: auto;
+  justify-content: center;
 }
 
 .hero-formed-rise {

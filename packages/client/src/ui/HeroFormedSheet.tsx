@@ -41,7 +41,9 @@ export function HeroFormedScene({ lang, hero, onDone }: Omit<Props, "isHeld">) {
     >
       {(titleId) => (
         <>
-          <h2 id={titleId}>{translate(lang, "essence.formed")}</h2>
+          <header className="stage-head">
+            <h2 id={titleId}>{translate(lang, "essence.formed")}</h2>
+          </header>
           <p className="voice-only" role="status">
             {revealSaid(lang, reveal)}
           </p>

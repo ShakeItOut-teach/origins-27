@@ -7,8 +7,6 @@ import { heroName } from "./heroView";
 import { fillText, formatCount, pluralForm, translate } from "./text";
 import type { Lang } from "./text";
 
-export const ESSENCE_WORDS = { heroCells: "legend.heroCellsGained" } as const;
-
 export function essencesFact(lang: Lang, essences: number): Fact {
   const gain = signed(lang, essences);
   return {

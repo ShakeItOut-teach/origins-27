@@ -4,7 +4,7 @@ import { FIGHT_ESSENCES } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { HOUR_MS, NOW, SEASON, ago, essences, fighter } from "./essences.fixture";
 import { allied, neighbour, withHuman } from "./neighbours.fixture";
-import { revengeFor, revengeLegend, revengeOffer } from "./revenge";
+import { revengeFor, revengeOffer } from "./revenge";
 
 const hit = (state: PlayerState, mark: string, hours: number, more = {}): PlayerState => ({
   ...state,
@@ -63,12 +63,5 @@ describe("se venger (ADR 0256)", () => {
     expect(revengeFor(state, { ...attack(rival.id), kind: "raid" })).toBeNull();
     expect(revengeFor(state, attack("o:9999"))).toBeNull();
     expect(revengeFor({ ...state, now: NOW + DAY_MS }, attack(rival.id))).toBeNull();
-  });
-
-  it("la légende ne nomme les essences que si la fiche les montre", () => {
-    expect(revengeLegend("fr", calm, rival)).toEqual([]);
-    expect(revengeLegend("fr", hit(calm, rival.id, 5), rival).map(({ text }) => text)).toEqual([
-      "Essences gagnées pour un héros",
-    ]);
   });
 });

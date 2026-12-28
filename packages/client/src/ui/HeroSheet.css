@@ -76,6 +76,7 @@
 
 .hero-lines dd {
   display: grid;
+  justify-items: end;
   gap: var(--space-1);
   margin: 0;
   color: var(--text);

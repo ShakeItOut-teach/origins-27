@@ -14,12 +14,10 @@ import type { BattleNames, Spoils } from "../game/battleReport";
 import { battleRules, battleWhy, whyIcons } from "../game/battleWhy";
 import { factIcons, legendOf, line } from "../game/facts";
 import type { FactIcon } from "../game/facts";
-import { ESSENCE_WORDS } from "../game/essenceReport";
 import { noteGesture } from "../game/gestures";
 import { againChoiceKept } from "../game/journal";
 import { reportAgo } from "../game/reportFacts";
 import { hasBattle, reportTitle } from "../game/reportText";
-import { revengeFor } from "../game/revenge";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { useLegend } from "../game/useLegend";
@@ -75,10 +73,6 @@ export function BattleSheet({ state, lang, report, known, names, onClose, ...act
           ...facingIcons(fight.facing),
           ...whyIcons(battleWhy(lang, state, fight.report, fight.facing.camps)),
         ]),
-    ...(essences !== undefined ||
-    (actions.onOrder !== undefined && revengeFor(state, report) !== null)
-      ? [line("heroCells")]
-      : []),
     ...(placed ? [line("place")] : []),
     ...(known && canRedo(state, report, actions) ? [line("again"), line("energy")] : []),
   ];
@@ -110,7 +104,7 @@ export function BattleSheet({ state, lang, report, known, names, onClose, ...act
           <IconLegend
             legend={legend}
             label={t("legend.title")}
-            entries={legend.open ? legendOf(lang, icons(), legendText, ESSENCE_WORDS) : []}
+            entries={legend.open ? legendOf(lang, icons(), legendText) : []}
           >
             {legend.open &&
               fought !== null &&

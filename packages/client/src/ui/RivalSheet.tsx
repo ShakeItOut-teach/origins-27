@@ -13,7 +13,6 @@ import { joinLegend, stripLegend } from "../game/heroStrip";
 import { noteGesture } from "../game/gestures";
 import { keepKeyboard } from "../game/keyboardRoom";
 import { organismName } from "../game/organismName";
-import { revengeLegend } from "../game/revenge";
 import { weakenedKey } from "../game/rivalGuard";
 import {
   countsDouble,
@@ -113,10 +112,7 @@ export function RivalSheet({ state, rival, lang, onClose, onOrder }: Props) {
             rivalSigns(rival, spying, fight.guard, asked),
             report,
           ),
-          [
-            ...(isFriend ? [] : revengeLegend(lang, state, rival)),
-            ...(choosing ? stripLegend(lang, state, "offense") : []),
-          ],
+          choosing ? stripLegend(lang, state, "offense") : [],
         );
       }}
       quick={choosing && <PartyShortcuts {...{ lang, pick, why }} just />}
