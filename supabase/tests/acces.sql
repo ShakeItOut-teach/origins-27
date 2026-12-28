@@ -5954,6 +5954,12 @@ begin
     raise exception 'ECHEC : un compte qui a un nom est dit vide, donc effacé sans demander';
   end if;
   delete from public.noms where joueur = appli;
+  perform public.enregistrer(appli, saison, 0, '{"counters":{"harvests":0}}', null, null);
+  insert into public.amities (petit, grand) values (appli, joue);
+  if public.attendre_passage(repeat('5', 64), appli, false, t + 2) ->> 'etat' <> 'choix' then
+    raise exception 'ECHEC : un compte qui a un ami est dit vide, donc effacé sans demander';
+  end if;
+  delete from public.amities where petit = appli and grand = joue;
   if public.attendre_passage(repeat('5', 64), appli, false, t + 2) ->> 'vide' <> 'true' then
     raise exception 'ECHEC : un compte sans rien n''est pas dit vide';
   end if;
@@ -5993,7 +5999,10 @@ begin
   if public.attendre_passage(a, appli, false, t + 3) <> '{"etat":"perime"}'::jsonb then
     raise exception 'ECHEC : la même partie attend deux applications';
   end if;
-  perform public.attendre_passage(b, mail, false, t + 3);
+  if public.attendre_passage(b, mail, false, t + 3) ->> 'etat' <> 'choix' then
+    raise exception 'ECHEC : un compte lié à un courriel cède sa place sans question';
+  end if;
+  perform public.attendre_passage(b, mail, true, t + 3);
   delete from auth.users where id = navigateur;
   if (select p.de is not null or p.etat <> 'parti' from public.passages p where p.preuve = b) then
     raise exception 'ECHEC : un compte supprimé reste nommé, ou sa trace de départ se perd';

@@ -198,8 +198,7 @@ set search_path = ''
 as $$
 declare
   v public.passages%rowtype;
-  v_joue boolean;
-  v_anonyme boolean;
+  v_partie boolean;
 begin
   select * into v from public.passages p
   where p.preuve = p_preuve and p.pour = p_pour
@@ -221,8 +220,9 @@ begin
     return jsonb_build_object('etat', 'ouvert', 'expire', v.expire);
   end if;
 
-  select u.is_anonymous into v_anonyme from auth.users u where u.id = p_pour;
-  v_joue := exists (
+  v_partie := not exists (
+    select 1 from auth.users u where u.id = p_pour and u.is_anonymous
+  ) or exists (
     select 1 from public.etats_joueur e
     where e.joueur = p_pour
       and coalesce((e.etat -> 'counters' ->> 'harvests')::bigint, 0) > 0
@@ -231,8 +231,9 @@ begin
     and exists (select 1 from public.comptes_ayant_joue c where c.joueur = p_pour)
   )
   or exists (select 1 from public.planches g where g.joueur = p_pour)
-  or exists (select 1 from public.noms n where n.joueur = p_pour);
-  if v.etat = 'pret' and v_joue and p_choisi is not true then
+  or exists (select 1 from public.noms n where n.joueur = p_pour)
+  or public.nombre_d_amis(p_pour) > 0;
+  if v.etat = 'pret' and v_partie and p_choisi is not true then
     return jsonb_build_object(
       'etat', 'choix',
       'de', v.de,
@@ -245,9 +246,7 @@ begin
     );
   end if;
   update public.passages p set etat = 'parti' where p.preuve = p_preuve and p.etat = 'pret';
-  return jsonb_build_object(
-    'etat', 'parti', 'secret', v.secret, 'vide', v_anonyme is true and not v_joue
-  );
+  return jsonb_build_object('etat', 'parti', 'secret', v.secret, 'vide', not v_partie);
 end;
 $$;
 

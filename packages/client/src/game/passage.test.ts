@@ -309,14 +309,14 @@ describe("une partie passe du navigateur à l'application (ADR 0237)", () => {
     expect(readPassage(app.storage)).toBeNull();
   });
 
-  it("un compte lié à un courriel, jamais joué, n'est pas effacé sans le demander", async () => {
+  it("un compte lié à un courriel, jamais joué, est proposé au choix", async () => {
     const { server, browser, app } = table({ harvests: 0 });
     Object.assign(server.players.get("APPLI") ?? {}, { email: "ada@exemple.test" });
     const here = await showCode(server, app);
     await typeCode(server, browser, codeOn(here));
     here.desk?.poll();
-    await expect.poll(() => here.desk?.view().kind).toBe("done");
-    expect(player(server, app)).toBe("NAVIGATEUR");
+    await expect.poll(() => here.desk?.view().kind).toBe("choice");
+    expect(player(server, app)).toBe("APPLI");
     expect(server.erased).toEqual([]);
   });
 });

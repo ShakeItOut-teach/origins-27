@@ -96,11 +96,11 @@ function asking(rows: Row[], time: Time, kept: Set<string>) {
     if (row.state !== "gone" && !alive(row)) row.state = "off";
     if (row.state === "off") return say("expired");
     if (row.state === "open") return say("waiting", { left: row.until - time.now });
-    if (row.state === "ready" && pour.harvests > 0 && body.choisi !== true && row.de !== null)
+    const isEmpty = pour.harvests === 0 && pour.email === null;
+    if (row.state === "ready" && !isEmpty && body.choisi !== true && row.de !== null)
       return say("choice", { coming: cardOf(row.de), here: cardOf(pour) });
     row.state = "gone";
-    const empty = pour.harvests === 0 && pour.email === null;
-    return say("moved", { sealed: row.sealed, empty });
+    return say("moved", { sealed: row.sealed, empty: isEmpty });
   };
   const back = async (body: Record<string, unknown>): Promise<Answer> => {
     const receipt = await hash(body.reprendre);
