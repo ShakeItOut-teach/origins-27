@@ -108,7 +108,7 @@ function lonely(): { readonly state: PlayerState; readonly toward: NonNullable<Q
   throw new Error("un allié attendu");
 }
 
-describe("dix quêtes de plus (ADR 0244)", () => {
+describe("dix quêtes de plus (ADR 0247)", () => {
   it("toutes finissent par sortir, avant l'alliance aucune des siennes", () => {
     const drawn = (tier: number): ReadonlySet<QuestId> => {
       const seen = new Set<QuestId>();

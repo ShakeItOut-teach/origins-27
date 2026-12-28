@@ -5902,7 +5902,7 @@ jour 25 au lieu de 24. Les bornes de ces trois contrôles, les mondes et les pri
 **À surveiller** : `raidFirst` par palier, et la part de `raidFirstTired`, les attaques que l'ancien prix aurait bloquées. La part des tutos
 « Attaquer » finis monte aussi à cause des attaques rentrées avant le tuto : elle ne dit pas si l'énergie bloquait.
 
-## 2026-12-28 — Dix quêtes du jour de plus (ADR 0244)
+## 2026-12-28 — Dix quêtes du jour de plus (ADR 0247)
 
 **Intention :** des quêtes plus drôles, surtout d’alliance, sans changer le rythme de la saison.
 

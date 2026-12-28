@@ -40,7 +40,7 @@ function inside(node: unknown, name: string): unknown {
   return mountLive(found.type as (props: unknown) => unknown, found.props).tree();
 }
 
-describe("la quête « avancez vers un allié » (ADR 0244)", () => {
+describe("la quête « avancez vers un allié » (ADR 0247)", () => {
   const noted = vi.spyOn(gestures, "noteGesture");
   beforeEach(() => {
     noted.mockReset();

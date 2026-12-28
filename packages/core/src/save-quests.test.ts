@@ -4,7 +4,7 @@ import { renumbered } from "./save-former.fixture";
 import { SAVE_V46 } from "./saves-premiere-attaque.fixture";
 import { SAVE_V47 } from "./saves-quetes.fixture";
 
-describe("l'exemple figé de la version 47 (B-20, ADR 0244)", () => {
+describe("l'exemple figé de la version 47 (B-20, ADR 0247)", () => {
   it("se relit et se réécrit à l'identique, l'allié visé compris", () => {
     expect(SAVE_V47).toContain('"version":47');
     const state = deserializeState(SAVE_V47);

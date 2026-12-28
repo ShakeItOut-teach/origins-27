@@ -22,7 +22,7 @@ function ready(quest: QuestId, challenge = false) {
   return { claim, noted };
 }
 
-describe("la mesure des quêtes (C-17, ADR 0244)", () => {
+describe("la mesure des quêtes (C-17, ADR 0247)", () => {
   it("un coffre pris compte sous le nom de sa quête, une seule fois même rejoué", async () => {
     const { claim, noted } = ready("sayHello");
     await claim(1);

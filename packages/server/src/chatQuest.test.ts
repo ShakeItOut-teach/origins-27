@@ -75,7 +75,7 @@ function talking(id: QuestId, change: Partial<PlayerState> = {}) {
   return { t, say, read, kept, moved };
 }
 
-describe("les quêtes de la discussion, par le serveur (ADR 0244)", () => {
+describe("les quêtes de la discussion, par le serveur (ADR 0247)", () => {
   it("un bonjour accepté finit la quête, et la réponse le dit", async () => {
     const { say, moved } = talking("sayHello");
     const reply = await say("Bonjour à tous");

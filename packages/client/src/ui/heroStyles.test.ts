@@ -63,7 +63,7 @@ describe("ce qui se touche répond, dans les pages des héros (G-12, G-15)", () 
     );
   });
 
-  it("le nom large d’un allié passe à la ligne, le coffre reste à l’écran (ADR 0244)", () => {
+  it("le nom large d’un allié passe à la ligne, le coffre reste à l’écran (ADR 0247)", () => {
     const lists = readSheet("../ui/HeroLists.css");
     expect(lists).toMatch(/\.hero-task-text \{[^}]*minmax\(0, 1fr\)[^}]*min-width: 0/);
     expect(lists).toMatch(/\.hero-task-text strong \{[^}]*overflow-wrap: anywhere/);

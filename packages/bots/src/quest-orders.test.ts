@@ -32,7 +32,7 @@ function asked(id: "giveAlliance" | "nearAlly", toward?: QuestAlly): PlayerState
   return { ...state, resources: plenty, quests: { day, items: [quest] } };
 }
 
-describe("les robots font aussi les quêtes d'alliance (ADR 0244)", () => {
+describe("les robots font aussi les quêtes d'alliance (ADR 0247)", () => {
   it("donnent ce que la quête demande", () => {
     const ready = asked("giveAlliance");
     const orders = questOrders(ready);

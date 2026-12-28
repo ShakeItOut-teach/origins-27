@@ -1,4 +1,4 @@
-# ADR 0244 — Dix quêtes du jour de plus, surtout d'alliance
+# ADR 0247 — Dix quêtes du jour de plus, surtout d'alliance
 
 Date : 2026-12-28 · État : acceptée (demande et réponse du propriétaire du 28/12/2026) ; les points
 marqués « choix de Claude » restent à confirmer en jouant.

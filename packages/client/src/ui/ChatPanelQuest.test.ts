@@ -21,7 +21,7 @@ interface Named {
 
 const settled = () => vi.advanceTimersByTimeAsync(0);
 
-describe("la discussion finit une quête (ADR 0244)", () => {
+describe("la discussion finit une quête (ADR 0247)", () => {
   beforeEach(() => {
     vi.useFakeTimers();
   });
