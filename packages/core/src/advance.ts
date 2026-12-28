@@ -15,7 +15,7 @@ import { autoHarvest } from "./expeditions";
 import { anoxiaEdge } from "./events";
 import { leviathanDue, leviathanStrike } from "./leviathan";
 import { moveArrives } from "./moves";
-import { leagueStep } from "./power";
+import { leagueStep } from "./league";
 import { trackReports } from "./reports";
 import { BALANCE, PLACE_RESOURCE, SEASON_DAYS, TROOP_IDS } from "@o27/data";
 import { capacity, levelDuration, modifierPercent } from "./stats";

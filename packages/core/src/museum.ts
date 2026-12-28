@@ -4,7 +4,8 @@
  */
 import { apexLineage } from "./apex";
 import { crisisKind, crisisOf } from "./crisis";
-import { leagueOf, ranking } from "./power";
+import { leagueOf } from "./league";
+import { ranking } from "./power";
 import { speciesOf } from "./species";
 import type { PlayerState } from "./types";
 import { seasonEndsAt } from "./unlock";

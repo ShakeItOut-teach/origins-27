@@ -1,15 +1,14 @@
 /**
- * La puissance, les classements et les ligues.
+ * La puissance et les classements.
  * La puissance d'un joueur se calcule à partir de son état. Celle des organismes simulés se
  * calcule à partir de la graine du monde, de leur place et du jour : elle grandit avec la saison,
  * plus ou moins vite selon leur ambition.
  */
 import { BALANCE, ORGANELLE_IDS, PLAIN_PORTRAIT, SEASON_DAYS, TROOP_IDS } from "@o27/data";
-import type { BannerId, Portrait, RankingId, ResourceId } from "@o27/data";
+import type { BannerId, Portrait, RankingId } from "@o27/data";
 import { groupsOut } from "./sorties";
 import { lockedIn } from "./splice-lots";
 import { bannerOf } from "./banners";
-import { earnChest } from "./chests";
 import { crowdStamp, humansBySlot } from "./crowd";
 import { evolutionLevels } from "./evolutions";
 import { perSlot } from "./memo";
@@ -20,8 +19,7 @@ import { organismProfile } from "./rivals";
 import type { OrganismName } from "./specimen";
 import { along } from "./curve";
 import { createRng } from "./rng";
-import { MICRO } from "./types";
-import type { PlayerState, Step } from "./types";
+import type { PlayerState } from "./types";
 import { seasonDay } from "./unlock";
 
 export { along } from "./curve";
@@ -256,45 +254,4 @@ export function ranking(state: PlayerState, category: RankingId): Ranking {
   });
   if (ahead >= others.length) rows.push(mine);
   return { rows, mine };
-}
-
-/** La ligue d'un rang : 0 pour la plus haute. */
-export function leagueOf(rank: number, total: number): number {
-  const leagues = BALANCE.leagues;
-  for (let index = 0; index < leagues.length; index++) {
-    const league = leagues[index];
-    if (league !== undefined && rank * 100 <= total * league.topPercent) return index;
-  }
-  return leagues.length - 1;
-}
-
-/** Ce que rapporte une ligue chaque minuit, en millionièmes d'unité. */
-export function leagueRewardFor(league: number): Readonly<Record<ResourceId, number>> {
-  const percent = BALANCE.leagues[league]?.rewardPercent ?? 0;
-  const base = BALANCE.leagueReward;
-  const scaled = (amount: number): number => Math.floor((amount * percent * MICRO) / 100);
-  return {
-    sugar: scaled(base.sugar),
-    bricks: scaled(base.bricks),
-    proteins: scaled(base.proteins),
-  };
-}
-
-/**
- * Minuit : le joueur reçoit la récompense de sa ligue, d'après son rang de puissance, dans un
- * coffre qu'il ouvrira lui-même.
- */
-export function leagueStep(state: PlayerState, at: number): Step {
-  if (state.tier < BALANCE.ranking.tier) return { state, events: [] };
-  const { mine, rows } = ranking(state, "power");
-  const league = leagueOf(mine.rank, rows.length);
-  const loot = leagueRewardFor(league);
-  const earned = earnChest(
-    { ...state, counters: { ...state.counters, leagueEntered: state.counters.leagueEntered + 1 } },
-    { kind: "league", at, level: league, ...loot, energy: 0, boosts: 0 },
-  );
-  return {
-    state: earned.state,
-    events: [{ type: "leagueReward", at, league, rank: mine.rank, loot }, ...earned.events],
-  };
 }
