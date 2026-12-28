@@ -5827,7 +5827,21 @@ bande la plus éloignée comptaient.
 
 Avant, les deux autres mondes donnaient les places 5 et 17.
 
-**Dans le monde 27**, celui de `human.test.ts`, mesuré à part : place 5 puis 11, sortie au jour 26 puis 26.
+**Dans le monde 27**, celui de `human.test.ts`, le grand pilleur : place 5 puis 11, sortie au jour 26 puis 26, plus
+tard dans la même journée. La borne du contrôle est la dixième place au plus : **elle est dépassée, le contrôle est
+rouge**. La question est posée au propriétaire ; sans réponse à ce jour, le contrôle n'est pas touché.
 
-**Pas mesuré** : le défi de chasse, que les robots ne gagnent jamais (0 sur 86 avant et après) ; de vrais joueurs.
-Le présent et celui qui ne pille jamais n'ont été joués que dans trois et deux mondes.
+**Les autres rythmes**, avant puis après :
+
+| Joueur          | Monde | Sortie des eaux     | Puissance            |
+| --------------- | ----- | ------------------- | -------------------- |
+| Présent         | 27    | jour 25 puis 25     | 204 275 puis 212 677 |
+| Présent         | 1007  | jour 25 puis 23     | 213 415 puis 231 090 |
+| Présent         | 1014  | jour 25 puis 24     | 229 710 puis 229 280 |
+| Ne pille jamais | 27    | jamais puis jamais  | 163 255 puis 181 105 |
+| Ne pille jamais | 1007  | jamais puis jour 26 | 160 925 puis 164 485 |
+
+Toutes les saisons d'après ont été rejouées une fois la durée arrondie comme sur la fiche : mêmes chiffres.
+
+**Pas mesuré** : le rythme « Quatre visites » ; le défi de chasse, que les robots ne gagnent jamais (0 sur 86 avant et
+après) ; de vrais joueurs. `pnpm test:mondes` n'est pas encore lancé.

@@ -37,6 +37,9 @@ Le grand pilleur, 23 mondes, avant puis après (`docs/equilibrage/journal.md`, 2
 finie 14 jours sur 260, puis 226 sur 261. Sa sortie des eaux reste au jour 24 en médiane. Les robots n'ont
 gagné ce défi dans aucun des 86 jours où il était proposé, ni avant ni après : il n'est donc pas mesuré.
 
+**Un contrôle est dépassé** : dans le monde 27, `human.test.ts` veut le grand pilleur parmi les dix premiers sortis
+des eaux ; il passe de la 5e à la 11e place. La question est posée au propriétaire, sans réponse à ce jour.
+
 ## Ce qu'on vérifie
 
 - `packages/core/src/quests.test.ts` : la durée affichée compte, une seconde de moins non ; les deux
