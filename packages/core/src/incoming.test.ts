@@ -5,6 +5,7 @@
 import { BALANCE } from "@o27/data";
 import type { RivalCharacter, TroopId } from "@o27/data";
 import { describe, expect, it } from "vitest";
+import { advanceTurn } from "./advance";
 import { attackBy, attackEnvy, resolveIncoming } from "./incoming";
 import {
   advance,
@@ -14,6 +15,7 @@ import {
   MICRO,
   partyOf,
   rivalStats,
+  visiblePlaces,
   visibleRivals,
 } from "./index";
 import type { PlayerState, Rival } from "./index";
@@ -94,6 +96,27 @@ describe("l'envie d'attaquer", () => {
     );
     const later = T0 + BALANCE.rivals.grudgeHours * HOUR + 1;
     expect(attackEnvy(robbed, target, later)).toBe(rules.envy);
+  });
+
+  it("le retour d'une récolte ne fait pas oublier le pillage", () => {
+    const target = neighbour(state, "defender");
+    const rules = BALANCE.rivals.characters.defender;
+    const place = visiblePlaces(state.worldSeed, state.slot)[0];
+    if (place === undefined) throw new Error("lieu attendu");
+    const robbed: PlayerState = {
+      ...state,
+      firstHour: null,
+      energyAt: T0,
+      placeReadyAt: { [target.id]: T0 + 1 },
+    };
+    const sent = applyOrder(robbed, { type: "sendExpedition", place: place.id }, T0);
+    if (!sent.ok) throw new Error(sent.error);
+    const turn = advanceTurn(sent.state, T0 + HOUR);
+    if (turn === null) throw new Error("retour attendu");
+    expect(turn.events[0]?.type).toBe("expeditionReturned");
+    expect(attackEnvy(turn.state, target, turn.state.now)).toBe(
+      Math.floor((rules.envy * rules.grudgePercent) / 100),
+    );
   });
 
   it("sur des centaines d'attaques, les pillards viennent bien plus souvent que les paisibles", () => {

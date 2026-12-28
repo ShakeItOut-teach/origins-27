@@ -102,12 +102,18 @@ compte les événements de naissance : la fenêtre de deux minutes les couperait
 ## Un défaut plus ancien, corrigé pour tous
 
 Au retour d'une récolte, la récolte automatique lisait une énergie pas à jour. Le serveur calcule une absence d'un seul bond, l'écran par petits
-pas : ils donnaient deux parties différentes, alors que les ADR 0099 et 0246 promettent la même. C'était déjà vrai hors de la première heure ; les
-pauses l'amenaient dedans. `tripBack` (`packages/core/src/advance.ts`) met maintenant l'énergie à jour avant le nouveau départ.
+pas : ils pouvaient donner deux nombres de récoltes, alors que les ADR 0099 et 0246 promettent la même partie. C'était déjà vrai hors de la
+première heure ; les pauses l'amenaient dedans. `tripBack` (`packages/core/src/advance.ts`) met maintenant l'énergie à jour avant le nouveau
+départ, et rien d'autre : les repos échus restent, car la rancune d'un rival pillé les lit encore pendant 24 heures.
 
-L'effet pour un absent est presque nul, mesuré par la relecture sur des parties fabriquées parties avec 10 points : aucune récolte de plus dans la
-goutte, 0,03 en moyenne et 1 au plus vers le gisement le plus proche, 5 au plus dans le pire cas construit (un gisement à plus de 100 cases, seule
-ressource qui manque).
+L'effet pour un absent est petit, mesuré par la relecture sur des parties fabriquées parties avec 10 points : aucune récolte de plus dans la
+goutte ; vers le gisement le plus proche, 0,03 en moyenne et 1 au plus en 8 h 30 ; vers un gisement à 30 cases ou plus, 0,3 en moyenne en
+8 heures, et 0,8 à 60 cases ou plus ; 5 au plus dans le pire cas construit (un gisement à plus de 100 cases, seule ressource qui manque).
+Qui vient attaquer ne change pas.
+
+**Reste un écart plus ancien, laissé tel quel** : la rancune d'un rival pillé s'efface à minuit, à chaque visite et à chaque ordre, au lieu de
+durer environ 26 heures. Après un pillage, l'écran et le serveur peuvent donc encore désigner deux attaquants différents. Le corriger change qui
+attaque, pour tous les joueurs : à faire à part, avec ses mesures.
 
 ## Ce qui reste à mesurer
 

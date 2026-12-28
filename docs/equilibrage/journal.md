@@ -6246,7 +6246,11 @@ l'heure se joue dans les 24 heures après la naissance. L'énergie est pleine à
 garde de quoi faire la sortie la plus chère (3) tant qu'il reste de l'heure. Aucun autre chiffre, aucune borne ne bouge.
 
 **Correction pour tous**, aucun chiffre changé : au retour d'une récolte, la récolte automatique compte l'énergie revenue pendant le trajet, comme le faisait déjà
-l'écran. Presque sans effet pour un absent (ADR 0248).
+l'écran. Rien de plus pour un absent dans la goutte, presque rien vers le gisement le plus proche, moins d'une récolte en moyenne vers un
+gisement lointain (ADR 0248). La rancune d'un rival pillé n'est pas touchée.
+
+**À corriger à part** : cette rancune, annoncée à environ 26 heures (07/12/2026), s'efface en fait à minuit, à chaque visite et à chaque ordre.
+Chez le robot à dix visites et deux pillages par jour, elle n'a compté que dans 3 annonces d'attaque sur 156 où elle aurait dû.
 
 **Le robot au rythme humain** (`packages/bots/src/human.ts`) pose une présence au début et à la fin de chaque connexion, comme un vrai appareil.
 
