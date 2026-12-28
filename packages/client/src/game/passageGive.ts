@@ -75,7 +75,8 @@ async function askAsGuest(deps: PassageDeps, give: Give, body: unknown): Promise
   return withAccess(deps, "passage", body, guest);
 }
 
-function away(deps: PassageDeps): GiveView {
+async function away(deps: PassageDeps, { session }: Give): Promise<GiveView> {
+  await deps.silence?.(session.access).catch(() => undefined);
   savePassage(deps.storage, { step: "gone" });
   return { kind: "gone" };
 }
@@ -92,7 +93,7 @@ function mustBeFree(status: string): void {
 
 async function keepHere(deps: PassageDeps, give: Give): Promise<GiveView> {
   const { status } = await whatOf(deps, give, true);
-  if (status === "gone") return away(deps);
+  if (status === "gone") return away(deps, give);
   mustBeFree(status);
   return stay(deps, give);
 }
@@ -109,7 +110,7 @@ async function send(deps: PassageDeps, give: Give): Promise<GiveView> {
     keepStep(deps, { ...give, until });
     return { kind: "ready", until };
   }
-  if (said.status === "gone") return away(deps);
+  if (said.status === "gone") return away(deps, give);
   if (said.status !== "expired" && said.status !== "tooMany")
     throw new Error(`passage : ${said.status}`);
   const view = await keepHere(deps, give);
@@ -120,7 +121,7 @@ async function askAgain(deps: PassageDeps, give: Give): Promise<GiveView> {
   if (give.until === 0) return send(deps, give);
   const { status } = await whatOf(deps, give, false);
   if (status === "waiting") return { kind: "ready", until: give.until };
-  if (status === "gone") return away(deps);
+  if (status === "gone") return away(deps, give);
   mustBeFree(status);
   return keepHere(deps, give);
 }

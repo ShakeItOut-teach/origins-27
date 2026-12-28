@@ -65,6 +65,14 @@ export const SETTLE_MS = 30_000;
 /** Le temps laissé aux notifications pour se taire : le départ ne les attend pas plus. */
 const SILENCE_MS = 2000;
 
+export const briefly = (browser: Pick<Browser, "later">, work: Promise<void>): Promise<void> =>
+  Promise.race([
+    work,
+    new Promise<void>((resolve) => {
+      browser.later(resolve, SILENCE_MS);
+    }),
+  ]);
+
 /** Un appel au serveur, coupé au bout de `CALL_MS`. */
 export function postTo(server: Server, browser: Pick<Browser, "fetch" | "later">): Post {
   return (path, body, token) =>
@@ -117,13 +125,7 @@ async function atFormer(browser: Browser, post: Post, storage: Storage) {
     at: browser.location,
     referrer: browser.referrer,
     now: browser.now,
-    beforeLeave: (access) =>
-      Promise.race([
-        move.silencePush(browser.push, post, access),
-        new Promise<void>((resolve) => {
-          browser.later(resolve, SILENCE_MS);
-        }),
-      ]),
+    beforeLeave: (access) => briefly(browser, move.silencePush(browser.push, post, access)),
   });
   if (outcome.kind === "go") {
     browser.go(outcome.url);

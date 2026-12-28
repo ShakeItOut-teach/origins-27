@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { KEPT_KEY } from "./keptGames";
-import { resumeGiving } from "./passageGive";
+import { cancelGiving, resumeGiving } from "./passageGive";
 import { PASSAGE_KEY, readPassage, savePassage } from "./passageRecord";
-import { SESSION_KEY, depsOf, openGate, slipIn } from "./passageServer.fixture";
+import { SESSION_KEY, depsOf, device, openGate, slipIn } from "./passageServer.fixture";
 import type { Device, Page, PassageServer } from "./passageServer.fixture";
 import {
   codeOn,
@@ -174,5 +174,51 @@ describe("la partie ouverte change entre la confirmation et l'envoi", () => {
     browser.storage.setItem(PASSAGE_KEY, wait);
     expect(await give(there, code)).toBe("play");
     expect(browser.storage.getItem(PASSAGE_KEY)).toBe(wait);
+  });
+});
+
+describe("l'appareil qui n'a plus la partie se tait (ADR 0237)", () => {
+  async function leaving(silence: (access: string) => Promise<void>) {
+    const { server, app } = table({ harvests: 9 });
+    const here = await showCode(server, device());
+    await typeCode(server, app, codeOn(here));
+    const deps = { ...depsOf(server, app), silence };
+    const arrive = async () => {
+      here.desk?.poll();
+      await expect.poll(() => here.desk?.view().kind).toBe("done");
+    };
+    return { server, app, deps, arrive };
+  }
+
+  it("dès que la partie est arrivée, avec son jeton, avant de l'oublier", async () => {
+    const told: unknown[] = [];
+    const { app, deps, arrive } = await leaving((access) => {
+      told.push([access, readPassage(app.storage)?.step]);
+      return Promise.resolve();
+    });
+    const give = readPassage(app.storage);
+    if (give?.step !== "give") throw new Error("rien n'est donné");
+    expect(await resumeGiving(deps)).toMatchObject({ kind: "ready" });
+    expect(told).toEqual([]);
+    await arrive();
+    expect(await resumeGiving(deps)).toEqual({ kind: "gone" });
+    expect(told).toEqual([[give.session.access, "give"]]);
+  });
+
+  it("gardée ici, elle continue de prévenir", async () => {
+    let told = 0;
+    const { deps } = await leaving(() => {
+      told += 1;
+      return Promise.resolve();
+    });
+    expect(await cancelGiving(deps)).toEqual({ kind: "play" });
+    expect(told).toBe(0);
+  });
+
+  it("une panne en se taisant ne retient pas la partie", async () => {
+    const { app, deps, arrive } = await leaving(() => Promise.reject(new Error("coupé")));
+    await arrive();
+    expect(await resumeGiving(deps)).toEqual({ kind: "gone" });
+    expect(readPassage(app.storage)?.step).toBe("gone");
   });
 });

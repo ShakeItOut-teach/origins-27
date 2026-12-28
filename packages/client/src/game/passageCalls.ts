@@ -25,6 +25,7 @@ export interface PassageDeps {
   readonly now: () => number;
   readonly crypto: PassageCrypto;
   readonly locks?: SessionLocks | undefined;
+  readonly silence?: (access: string) => Promise<void>;
 }
 
 export type Said = Readonly<Record<string, unknown>> & { readonly status: string };

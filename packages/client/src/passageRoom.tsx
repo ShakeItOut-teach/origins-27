@@ -1,12 +1,13 @@
 import { StrictMode } from "react";
 import type { ReactNode } from "react";
-import { postTo } from "./addressBoot";
+import { briefly, postTo } from "./addressBoot";
 import type { Browser, Server } from "./addressBoot";
 import { countGesturesOn } from "./game/gestures";
 import { comeBackTo, offeredOf } from "./game/keptDesk";
 import { createKeptGames } from "./game/keptGames";
 import type { KeptGame } from "./game/keptGames";
 import type { PassageDeps } from "./game/passageCalls";
+import { silencePush } from "./game/newAddressMove";
 import { createPassageDesk } from "./game/passageDesk";
 import { finishErasing } from "./game/passageReceive";
 import { PASSAGE_KEY, leaveGone } from "./game/passageRecord";
@@ -24,17 +25,21 @@ export interface PassageRoom {
   readonly render: (page: ReactNode) => void;
 }
 
-function depsOf({ server, browser }: Pick<PassageRoom, "server" | "browser">): PassageDeps {
+export function passageDeps(room: Pick<PassageRoom, "server" | "browser">): PassageDeps {
+  const { server, browser } = room;
   const { locks, now } = browser;
-  const storage = browser.storage();
-  return { storage, post: postTo(server, browser), now, crypto: window.crypto, locks };
+  const post = postTo(server, browser);
+  return {
+    ...{ storage: browser.storage(), post, now, crypto: window.crypto, locks },
+    silence: (access) => briefly(browser, silencePush(browser.push, post, access)),
+  };
 }
 
 export const finishPassage = (room: Pick<PassageRoom, "server" | "browser">): Promise<void> =>
-  finishErasing(depsOf(room));
+  finishErasing(passageDeps(room));
 
 export function enterPassage(room: PassageRoom, start: "ask" | "resume"): Promise<void> {
-  const deps = depsOf(room);
+  const deps = passageDeps(room);
   const { side, lang, browser } = room;
   countGesturesOn(deps.storage);
   return new Promise((resolve) => {
