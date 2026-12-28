@@ -8,7 +8,7 @@ import type { OceanOrganism } from "./ocean";
 import { isGuestPlace } from "./places";
 import { seenOrganisms } from "./seen-organisms";
 import { productionRate } from "./stats";
-import type { OceanCell, PlayerState, QuestAlly } from "./types";
+import type { GameEvent, OceanCell, PlayerState, Quest, QuestAlly } from "./types";
 import { seasonDay } from "./unlock";
 
 const HOUR_MS = 3_600_000;
@@ -65,6 +65,13 @@ export function allyToApproach(state: PlayerState, cells: number): QuestAlly | n
     return { slot: ally.slot, x: ally.x, y: ally.y, fromX: home.x, fromY: home.y };
   }
   return null;
+}
+
+export function aimAgain(state: PlayerState, quest: Quest, event: GameEvent): Quest {
+  if (event.type !== "migrated" || quest.toward === undefined) return quest;
+  if (quest.progress >= quest.target) return quest;
+  const toward = allyToApproach(state, quest.target);
+  return toward === null ? quest : { ...quest, toward };
 }
 
 export function allySpot(state: PlayerState, toward: QuestAlly): OceanCell {

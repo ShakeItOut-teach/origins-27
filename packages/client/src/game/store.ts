@@ -271,11 +271,13 @@ function followClock(): {
   let last = 0;
   let telling = 0;
   let owed = false;
+  let day: number | undefined;
   return {
     asked(at) {
       telling += 1;
       last = at;
       owed = false;
+      day = undefined;
     },
     answered() {
       telling = Math.max(0, telling - 1);
@@ -286,6 +288,9 @@ function followClock(): {
       owed = false;
     },
     due(at, state) {
+      const today = state.quests?.day;
+      owed ||= day !== undefined && today !== undefined && today !== day;
+      day = today;
       if (!owed && !awaitsServer(state, at)) return false;
       if (telling > 0 || at - last < DUEL_POLL_MS) return false;
       last = at;

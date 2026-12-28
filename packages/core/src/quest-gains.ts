@@ -26,7 +26,6 @@ const GAINS: Partial<Readonly<Record<QuestId, Gain>>> = {
 };
 
 function approached(state: PlayerState, quest: Quest, event: GameEvent): number {
-  if (event.type === "migrated") return quest.target;
   if (event.type !== "cellMoved" || quest.toward === undefined) return quest.progress;
   return Math.max(quest.progress, cellsGained(state, quest.toward, event));
 }

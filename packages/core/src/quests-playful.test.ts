@@ -1,4 +1,4 @@
-import { ALLIANCE_TECH_IDS, BALANCE, EVOLUTION_IDS } from "@o27/data";
+import { ALLIANCE_TECH_IDS, BALANCE, EVOLUTION_IDS, ORGANELLE_IDS } from "@o27/data";
 import type { Order, QuestId } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import {
@@ -24,6 +24,7 @@ import {
 } from "./index";
 import type { GameEvent, PlayerState, Quest } from "./index";
 import { cellFree } from "./moves";
+import { organelleOpen } from "./open-organelles";
 import { allyToApproach, cellsGained } from "./quest-approach";
 import { feasible } from "./quest-feasible";
 import { trackQuests } from "./quests";
@@ -140,6 +141,66 @@ describe("dix quêtes de plus (ADR 0244)", () => {
       expect(feasible({ ...talking(state), alliance: null }, id), id).toBe(false);
   });
 
+  it("tout au rang 20 dans l'eau : ni chantier ni accélérateur demandé", () => {
+    const state = member(7, 4, { boostMs: HOUR });
+    const full = { ...state.organelles };
+    for (const id of ORGANELLE_IDS) if (organelleOpen(state, id)) full[id] = 20;
+    const both = (organelles: PlayerState["organelles"]) =>
+      (["build", "boostBuild"] as const).map((id) => feasible({ ...state, organelles }, id));
+    expect(both(full)).toEqual([false, false]);
+    expect(both({ ...full, mitochondrion: 19 })).toEqual([true, true]);
+  });
+
+  it("toutes les recherches pleines : aucun don demandé", () => {
+    const state = member();
+    const { alliance } = state;
+    if (alliance === null) throw new Error("alliance attendue");
+    const top = BALANCE.alliance.tech.maxLevel * BALANCE.alliance.tech.maxLevel * 1e6;
+    const tech = { ...alliance.tech };
+    for (const id of ALLIANCE_TECH_IDS) tech[id] = top;
+    const giving = (pool: typeof tech) =>
+      feasible({ ...state, alliance: { ...alliance, tech: pool } }, "giveAlliance");
+    expect(giving(tech)).toBe(false);
+    expect(giving({ ...tech, network: 0 })).toBe(true);
+  });
+
+  it("l'aide demandée est déjà là à minuit", () => {
+    expect(BALANCE.quests.pool.helpAllies.max).toBeLessThanOrEqual(BALANCE.alliance.help.start);
+  });
+
+  it("la foule ne change que les quêtes qu'elle permet : les autres gardent leur ordre et leur objectif", () => {
+    const crowded: readonly QuestId[] = ["sayHello", "sendEmoji", "nearAlly", "giveAlliance"];
+    let changed = 0;
+    for (let slot = 1; slot <= 60; slot += 1) {
+      const state = member(slot * 31, slot, { quests: null });
+      const plain = (player: PlayerState) =>
+        drawQuests(player, slot)
+          .items.filter(({ id, challenge }) => !challenge && !crowded.includes(id))
+          .map(({ id, target }) => `${id}:${String(target)}`);
+      const [alone, among] = [plain(state), plain(talking(state))];
+      const shared = Math.min(alone.length, among.length);
+      changed += Number(alone.length !== among.length);
+      expect(among.slice(0, shared)).toEqual(alone.slice(0, shared));
+    }
+    expect(changed).toBeGreaterThan(0);
+  });
+
+  it("la dernière évolution ouverte est en cours : pas d'autre à demander", () => {
+    const state = member();
+    const evolutions = { ...state.evolutions };
+    for (const id of EVOLUTION_IDS) evolutions[id] = 3;
+    const evolution = EVOLUTION_IDS[0];
+    evolutions[evolution] = 2;
+    const research = { evolution, toLevel: 3, endsAt: NOW + HOUR };
+    const busy = { ...state, evolutions, research };
+    const at = (plasmid: number) => ({
+      ...busy,
+      organelles: { ...state.organelles, plasmid },
+    });
+    expect(feasible(at(3), "startEvolution")).toBe(false);
+    expect(feasible(at(4), "startEvolution")).toBe(true);
+  });
+
   it("une évolution qui occupe toute la journée ne laisse pas en demander une autre", () => {
     const state = member();
     const [evolution] = EVOLUTION_IDS;
@@ -248,7 +309,8 @@ describe("avancer vers un allié", () => {
       ...state,
       organelles: { ...state.organelles, mitochondrion: 0, ribosome: 0, cilia: 0 },
     };
-    expect(allyToApproach(poor, 10)).toBeNull();
+    expect(allyToApproach(poor, 6)).toBeNull();
+    expect(allyToApproach({ ...state, apex: { endsAt: NOW, place: 12 } }, 6)).toBeNull();
     const move = { x: 1, y: 1, startedAt: NOW, endsAt: NOW + HOUR };
     expect(allyToApproach({ ...state, move } as unknown as PlayerState, 6)).toBeNull();
   });
@@ -277,10 +339,34 @@ describe("avancer vers un allié", () => {
     expect(told(quest, moved(at(-5)))).toBe(0);
   });
 
-  it("changer de zone la finit : l'allié n'est plus à portée", () => {
-    const { state, toward } = lonely();
-    const quest = asked(state, "nearAlly", 6, { toward });
-    expect(told(quest, { type: "migrated", at: NOW, zone: 1 } as unknown as GameEvent)).toBe(6);
+  it("redescendre ne fait rien gagner : la quête vise un allié de la nouvelle zone, et un trajet la finit", () => {
+    let tried = 0;
+    for (let slot = 1; slot <= 60 && tried === 0; slot += 1) {
+      const state = member(7, slot, { zone: 1 });
+      const toward = allyToApproach(state, 6);
+      if (toward === null) continue;
+      const step = applyOrder(
+        asked(state, "nearAlly", 6, { toward }),
+        { type: "descend", zone: 0 },
+        NOW,
+      );
+      if (!step.ok) continue;
+      const [quest] = step.state.quests?.items ?? [];
+      expect(quest?.progress).toBe(0);
+      if (quest?.toward === undefined || quest.toward.slot === toward.slot) continue;
+      const aim = quest.toward;
+      const home = playerCell(step.state);
+      expect({ x: aim.fromX, y: aim.fromY }).toEqual({ x: home.x, y: home.y });
+      const total = cellDistance(home, aim);
+      const landed = {
+        ...({ type: "cellMoved", at: NOW } as const),
+        x: Math.round(home.x + ((aim.x - home.x) * 8) / total),
+        y: Math.round(home.y + ((aim.y - home.y) * 8) / total),
+      };
+      expect(told(step.state, landed)).toBe(6);
+      tried += 1;
+    }
+    expect(tried).toBe(1);
   });
 
   it("l'allié part, change de zone ou d'alliance, ou le joueur en change : elle reste faisable", () => {

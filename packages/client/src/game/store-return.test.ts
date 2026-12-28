@@ -1,4 +1,5 @@
 import {
+  DAY_MS,
   MICRO,
   advance,
   applyOrder,
@@ -393,6 +394,29 @@ describe("avec le serveur : le suivi pendant que le joueur est là", () => {
     expect(store.getAbsence()).toBeNull();
     const cards = enqueueCombats(NO_COMBATS, store.getState().reports, store.getFreshSince());
     expect(cards.waiting).toHaveLength(1);
+    stop();
+  });
+
+  it("page ouverte à minuit de saison : l'état est redemandé une fois, les quêtes sont celles du serveur", async () => {
+    vi.setSystemTime(DAY_MS - 30_000);
+    const born = createPlayer(99, 0, Date.now());
+    const initial = stampPresence(advance({ ...born, tier: 4 }, Date.now()).state, Date.now());
+    const server = fakeServer({ initial });
+    const kept = serializeState({ ...initial, seed: 5 });
+    const store = createStore({
+      clock: () => Date.now(),
+      storage: memory({ [SAVE_KEY]: kept }),
+      newSeed: () => 1,
+      remote: server.remote,
+    });
+    const stop = store.start();
+    await vi.advanceTimersByTimeAsync(20_000);
+    expect(server.visits()).toBe(1);
+    await vi.advanceTimersByTimeAsync(40_000);
+    expect(server.visits()).toBe(2);
+    expect(store.getState().quests?.day).toBe(2);
+    await vi.advanceTimersByTimeAsync(120_000);
+    expect(server.visits()).toBe(2);
     stop();
   });
 

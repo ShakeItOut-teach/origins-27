@@ -130,7 +130,7 @@ export const BALANCE: Balance = BalanceSchema.parse({
       giveAlliance: { tier: 9, challenge: false, min: 1, max: 3 },
       sayHello: { tier: 9, challenge: false, min: 1, max: 1 },
       sendEmoji: { tier: 9, challenge: false, min: 1, max: 1 },
-      helpAllies: { tier: 9, challenge: false, min: 5, max: 10 },
+      helpAllies: { tier: 9, challenge: false, min: 5, max: 5 },
       takeGift: { tier: 9, challenge: false, min: 1, max: 1 },
       nearAlly: { tier: 9, challenge: false, min: 5, max: 10 },
       challengeFarHunt: { tier: 4, challenge: true, min: 1, max: 1 },
