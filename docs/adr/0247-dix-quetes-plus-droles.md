@@ -51,7 +51,8 @@ humains : à minuit de saison, l'appareil redemande l'état, le serveur fait foi
 2. **L'allié est choisi au tirage** (un humain d'abord, puis le plus proche) et gardé dans la quête (`toward`), avec sa
    case et la nôtre. Compte le meilleur rapprochement, vers sa case du matin ou celle d'à présent : un allié qui
    s'éloigne ne fait rien perdre. Changer de zone ne la fait pas avancer : elle vise alors un allié de la nouvelle zone,
-   depuis la nouvelle case, au même prix maximal. S'il n'y en a aucun, elle garde le sien (choix de Claude).
+   depuis la nouvelle case, au même prix maximal. S'il n'y en a aucun, elle garde le
+   sien, compté lui aussi depuis la nouvelle case (choix de Claude).
 3. **Le bonjour et l'émoji** se reconnaissent sur le serveur, à la lecture de la discussion, dans les messages du joueur
    écrits depuis moins de deux minutes, le même jour de saison. L'envoi n'attend rien ; si la base refuse la partie, la
    lecture suivante recommence. Rien du message n'est gardé dans la partie. Un message refusé ne compte pas. Un mot de

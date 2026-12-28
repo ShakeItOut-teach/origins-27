@@ -70,8 +70,9 @@ export function allyToApproach(state: PlayerState, cells: number): QuestAlly | n
 export function aimAgain(state: PlayerState, quest: Quest, event: GameEvent): Quest {
   if (event.type !== "migrated" || quest.toward === undefined) return quest;
   if (quest.progress >= quest.target) return quest;
-  const toward = allyToApproach(state, quest.target);
-  return toward === null ? quest : { ...quest, toward };
+  const { x: fromX, y: fromY } = playerCell(state);
+  const toward = allyToApproach(state, quest.target) ?? { ...quest.toward, fromX, fromY };
+  return { ...quest, toward };
 }
 
 export function allySpot(state: PlayerState, toward: QuestAlly): OceanCell {

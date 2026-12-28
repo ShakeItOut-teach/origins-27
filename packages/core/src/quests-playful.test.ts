@@ -414,6 +414,28 @@ describe("avancer vers un allié", () => {
     expect(tried).toBe(1);
   });
 
+  it("changer de zone sans nouvel allié : elle garde le sien, comptée depuis la nouvelle case", () => {
+    let tried = 0;
+    for (let slot = 1; slot <= 60 && tried === 0; slot += 1) {
+      const state = member(7, slot, { zone: 1 });
+      const toward = allyToApproach(state, 6);
+      if (toward === null) continue;
+      const apex = { endsAt: NOW, place: 12 };
+      const landed = { ...asked(state, "nearAlly", 6, { toward }), apex };
+      const below = applyOrder(landed, { type: "descend", zone: 0 }, NOW);
+      if (!below.ok) continue;
+      const home = playerCell(below.state);
+      expect(below.state.quests?.items[0]).toMatchObject({
+        progress: 0,
+        toward: { ...toward, fromX: home.x, fromY: home.y },
+      });
+      const step = { type: "cellMoved", at: NOW, x: home.x + 1, y: home.y } as const;
+      expect(told(below.state, step)).toBeLessThanOrEqual(2);
+      tried += 1;
+    }
+    expect(tried).toBe(1);
+  });
+
   it("l'allié part, change de zone ou d'alliance, ou le joueur en change : elle reste faisable", () => {
     const { state, toward } = lonely();
     const quest = asked(state, "nearAlly", 6, { toward });
