@@ -28,7 +28,8 @@ combattre (`docs/specs/2026-11-26-monde-partage-etape-1-design.md`). Le moteur d
   refusé (`human`) ; un humain ne lance pas non plus d'attaque simulée.
 - **Une lecture de la base par minute** au plus : la fonction garde les vitrines une minute en
   mémoire. Si la lecture échoue, le jeu continue sans foule, sauf pour passer minuit :
-  la requête échoue et sera refaite (ADR 0250). Un combat dû entre humains attend de même la foule.
+  la requête échoue et sera refaite (ADR 0250). Un combat dû entre humains attend de même la foule :
+  la requête de l'attaquant ou du défenseur est refusée, celle d'un autre joueur continue.
 
 ## Pourquoi
 

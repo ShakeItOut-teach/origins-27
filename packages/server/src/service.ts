@@ -37,7 +37,7 @@ import { OrderRequestSchema } from "@o27/data";
 import type { FriendArrival, Order } from "@o27/data";
 import { arrivalOf, takeBirthSeat } from "./friends";
 import type { FriendDeps, FriendSeat } from "./friends";
-import { afterCommit, contextFor, settleDue } from "./war";
+import { FightWaits, afterCommit, contextFor, settleDue } from "./war";
 import type { OrderContext, WarRepository } from "./war";
 import { recordPolitics } from "./politics";
 import type { PoliticsRepository } from "./politics";
@@ -205,16 +205,13 @@ async function loadOrCreateAlone(
   return { state: invited ? welcomeInvitee(born) : born, version: 0, seat };
 }
 
-/**
- * Les combats entre humains arrivés à leur heure, joués avant de lire la partie. Une panne de
- * la file n'empêche jamais de jouer : on l'écrit dans le journal du serveur, et on continue.
- */
 async function settleFirst(deps: ServerDeps, playerId: string): Promise<void> {
   // Après la fermeture, aucun combat n'est plus joué : celui dû plus tard ne l'est jamais.
   const until = Math.min(deps.clock(), seasonEndOf(deps.seasonStart));
   try {
     await settleDue(deps, playerId, until);
   } catch (error) {
+    if (error instanceof FightWaits) throw error;
     deps.log?.(error);
   }
 }

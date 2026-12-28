@@ -63,7 +63,8 @@ et ses coffres déjà gagnés gardent leur contenu. Un site resté ouvert reçoi
 - **Accepté** : minuit se calcule à la visite suivante, avec les autres humains tels qu'ils sont alors (ADR 0015). Le rang peut avoir
   bougé, et deux humains peuvent toucher les cinq coffres de la même nuit. L'éviter demanderait de calculer tout l'océan à minuit.
 - **Jamais sans eux** : si le serveur ne peut pas lire les autres humains, il refuse la requête qui franchit un minuit, sans rien écrire ;
-  l'appareil la refait, et ce minuit est payé une seule fois. Un combat dû attend aussi.
+  l'appareil la refait, et ce minuit est payé une seule fois. Un combat dû entre humains attend aussi : la requête de
+  l'attaquant ou du défenseur est refusée, sans rien écrire, et celle d'un autre joueur continue.
 - **Accepté** : un coffre fermé ne se pille pas et passe au-dessus du plafond de la réserve, comme un coffre de quête.
 
 ## À l'écran (choix de Claude)
