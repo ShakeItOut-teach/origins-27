@@ -106,7 +106,7 @@ venger, il fait presque comme le gros attaquant (92 %). Chacun reçoit une ou de
 sur la saison.
 
 **Former un Légendaire n'arrive presque jamais par les combats : les coffres sont passés avant.** Tous les robots ont leur premier Légendaire
-au jour 11 au plus tard, le plus souvent dès les premiers jours (le garanti du 50ᵉ coffre). Les essences paient donc des étoiles, où l'ambre manque avant elles : 0,4 étoile de plus.
+au jour 11 au plus tard, le plus souvent dès les premiers jours (le garanti du 50ᵉ coffre). Les essences paient donc des étoiles, où l'ambre manque avant elles : 0,3 à 0,4 étoile de plus.
 
 **Ce qui tient.** Le grand pilleur bat le joueur à dix visites dans toutes les rencontres et reste plus puissant dans les 40 mondes ; de même contre
 qui n'attaque jamais (8 mondes). Un héros pèse 19 % de l'armée au plus. `pnpm test:mondes` : 36 contrôles sur 36.
