@@ -143,7 +143,7 @@ describe("depuis la languette, le chemin des coffres (G-38)", () => {
     const props = (shown: "chests" | "collection") => ({
       ...{ state, lang: "fr" as const, view: shown },
       send: () => ({ ok: false, error: "locked" }) as const,
-      ...{ onScene: () => undefined, onView: () => undefined },
+      ...{ onScene: () => undefined, onView: () => undefined, isHeld: false },
     });
     const live = mountLive(HeroesView, props(view));
     mounted.push(live);

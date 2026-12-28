@@ -39,6 +39,10 @@ Au palier des étoiles (ADR 0207) : sur `--bar`, bordée du filet, elle pend sou
 
 Pour choisir qui mène ou qui garde (ADR 0208), dans l'envoi et sous chaque place du Symbiosome : des médaillons de 40 px côte à côte, 56 px au moins pour le doigt, le plus fort d'abord, sa force dessous en Plex Mono. Celui qui tient la place : un anneau à l'accent, sa force à l'accent. Parti : éteint, le temps avant son retour. Une marque de 14 px dans un rond de 20 px au coin dit où il est. Elle glisse au doigt, un médaillon coupé au bord dit la suite, passe à la ligne à la souris.
 
+### Coffre d'une quête finie
+
+Au moment calme, la page des coffres s'ouvre d'elle-même, le bouton « Prendre » de la quête à l'écran, avec son point or et le focus ; rien d'autre ne bouge, le joueur touche (ADR 0239). Au troisième coffre pris ainsi, une fenêtre au centre l'explique, une fois : deux lignes, « Continuer » en principal, « Ne plus m'y mener » en discret. Dans les Réglages, une ligne se coupe et se rallume d'un toucher, son état écrit à droite : « Activé » en `--text`, « Coupé » en `--ink-soft`.
+
 ## Les bâtiments
 
 ### Bouton de niveau

@@ -26,6 +26,7 @@ const page = (state: PlayerState, view: HeroView): string =>
       send: () => ({ ok: false, error: "tier" }) as never,
       onView: () => undefined,
       onScene: () => undefined,
+      isHeld: false,
     }),
   );
 

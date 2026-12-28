@@ -226,4 +226,12 @@ describe("la page « Nouveautés »", () => {
     expect(updateText("fr", "nucleusRotation", false)).toMatch(/^Noyau\u00A0: /);
     expect(updateText("fr", "rankResearch", false)).toContain("au Réticulum,");
   });
+
+  it("la quête menée à son coffre s'annonce le 28 décembre, dès les quêtes du jour et pas avant", () => {
+    for (const tier of TIERS)
+      expect(notesOf("2026-12-28", tier).includes("questTrip"), String(tier)).toBe(
+        isVisible("dailyQuests", tier),
+      );
+    expect(tiersShowing("questTrip")).not.toEqual([]);
+  });
 });

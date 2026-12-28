@@ -9,3 +9,14 @@
   font-weight: 500;
   font-size: var(--font-size-2);
 }
+
+.settings-entry-state {
+  flex: none;
+  margin-left: var(--space-3);
+  color: var(--ink-soft);
+  font-weight: 400;
+}
+
+[aria-pressed="true"] > .settings-entry-state {
+  color: var(--text);
+}

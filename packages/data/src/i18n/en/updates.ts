@@ -4,6 +4,8 @@ import type { UpdateTextKey } from "../fr/updates";
 export const enUpdates = {
   "update.brightGuide":
     "In the tutorials, the little cell showing you where to tap is bigger and brighter. It no longer hides what it points at.",
+  "update.questTrip":
+    "A finished quest takes you to its chest, as soon as you are not doing anything else. To turn this off: “My game”, Settings tab.",
   "update.evolutionChain":
     "Evolutions now climb step by step: raise an evolution to open the next on its branch. You keep all your levels.",
   "update.specimens":

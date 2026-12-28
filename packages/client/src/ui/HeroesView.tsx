@@ -12,6 +12,7 @@ import { takeQuest } from "../game/questChest";
 import type { SendOrder } from "../game/store";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
+import { useQuestVisit } from "../game/useQuestVisit";
 import { useWaitingView } from "../game/waitingView";
 import { CapsuleOpening } from "./CapsuleOpening";
 import { HeroChests } from "./HeroChests";
@@ -20,6 +21,7 @@ import { HeroSheet } from "./HeroSheet";
 import { HeroTeam } from "./HeroTeam";
 import { IconLegend, LegendButton } from "./IconLegend";
 import { PageHead } from "./PageHead";
+import { QuestTripNote } from "./QuestTripNote";
 import { useArrived } from "../game/pageFrame";
 import { arrivalLegend } from "../game/sheetLegend";
 import { useLegend } from "../game/useLegend";
@@ -35,6 +37,7 @@ interface Props {
   readonly send: SendOrder;
   readonly onView: (view: HeroView) => void;
   readonly onScene: (open: boolean) => void;
+  readonly isHeld: boolean;
 }
 
 interface Opening {
@@ -123,6 +126,7 @@ export function HeroesView(props: Props) {
   const [toChests, setToChests] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const waiting = useWaitingView(root);
+  const visit = useQuestVisit(root, props.view);
   const askChests = useCallback(() => {
     setToChests(true);
   }, []);
@@ -154,8 +158,12 @@ export function HeroesView(props: Props) {
     const reveals = revealsOf(opened, state);
     if (reveals.length > 0) show({ reveals, taken: loot });
     setTaken(loot);
-    if (loot !== null) setTakes((count) => count + 1);
-    if (loot !== null && reveals.length === 0) root.current?.focus({ preventScroll: true });
+    if (loot === null) return loot;
+    setTakes((count) => count + 1);
+    visit.took();
+    if (reveals.length > 0) return loot;
+    root.current?.focus({ preventScroll: true });
+    visit.tell();
     return loot;
   };
   return (
@@ -211,8 +219,12 @@ export function HeroesView(props: Props) {
           onClose={() => {
             show(null);
             waiting.closed();
+            visit.tell();
           }}
         />
+      )}
+      {visit.telling && opening === null && (
+        <QuestTripNote {...{ lang, isHeld: props.isHeld }} onClose={visit.told} />
       )}
     </div>
   );

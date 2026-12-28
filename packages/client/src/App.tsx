@@ -55,6 +55,7 @@ import type { BattleReport } from "./game/reportText";
 import { CellStage } from "./ui/CellStage";
 import { CellSlots } from "./ui/CellSlots";
 import { Arrival, HelpSheet, LexiconSheet, MapView } from "./ui/OnDemandViews";
+import { QuestTrip } from "./ui/QuestTrip";
 import { QueuedWindows } from "./ui/QueuedWindows";
 import { useArrival } from "./game/useArrival";
 import { CellLive } from "./ui/CellLive";
@@ -221,6 +222,9 @@ export function App({
     noteMove(move);
     setPlace(move.place);
   }
+  const toSlide = (): void => {
+    go("cell", "slide");
+  };
   const tabs = tabsOf(tabsContext);
   // L'arrivée, puis les onglets un à un, chaque pas mesuré ; les coffres d'abord (ADR 0147).
   const arrival = useArrival({ state, store, open: tabs, here, hue: creature.hue, go, clock });
@@ -394,6 +398,10 @@ export function App({
           chestOpen={chest.covers}
         />
         <TutorialLayer t={t} lang={lang} view={tutorial} />
+        <QuestTrip
+          {...{ store, state, lang, here, news, arrival, tutorial, announcing }}
+          onGo={go}
+        />
         <Counters
           {...{ state, lang, t }}
           ids={counters}
@@ -442,15 +450,12 @@ export function App({
             showPredators={show("predators")}
             onOrder={(order) => store.send(order).ok}
             onOpenStore={openStore}
-            onHome={() => {
-              go("cell", "slide");
-            }}
+            onHome={toSlide}
           />
         )}
 
         <TabPages
-          state={state}
-          lang={lang}
+          {...{ state, lang, news, announcing }}
           place={here}
           isNew={isNewReport}
           waiting={rubricWaiting}
@@ -504,14 +509,7 @@ export function App({
           <section
             className={`lens lens-cell${arrival.newborn ? " is-newborn" : ""}${onSlide(here) ? "" : " is-aside"}${hit ? " is-hit" : ""}`}
           >
-            {!onSlide(here) && (
-              <LensBack
-                label={t("tabs.backToCell")}
-                onBack={() => {
-                  go("cell", "slide");
-                }}
-              />
-            )}
+            {!onSlide(here) && <LensBack label={t("tabs.backToCell")} onBack={toSlide} />}
             <CellLive {...{ state, creature, lang }} label={t("label.cell")} onTap={tap} />
             {!touched && state.counters.harvests === 0 && <p className="hint">{t("hint.tap")}</p>}
             <CellSlots state={state} lang={lang} onPick={arrived.touch} />

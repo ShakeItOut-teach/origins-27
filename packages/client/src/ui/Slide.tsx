@@ -72,6 +72,7 @@ export function Slide(props: Props) {
         {...away.data}
         aria-label={t("slide.label")}
         data-testid="slide"
+        data-draft={held ? "" : undefined}
       >
         <header className="slide-head">
           <p className="slide-tag">
