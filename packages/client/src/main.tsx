@@ -23,7 +23,7 @@ import type { KeptDesk } from "./game/keptDesk";
 import { readLinkReturn } from "./game/linkAddress";
 import { isFormerHost } from "./game/newAddress";
 import { Kept, comeBackTo, offeredOf } from "./game/keptDesk";
-import { dropOrphanGame } from "./game/orphanGame";
+import { dropOrphanGame, forgetGame } from "./game/orphanGame";
 import { isNotifyOpen, openedFromNotification } from "./game/notify";
 import { followVisibility } from "./game/pageVisibility";
 import { keepPinchSettingOn, viewportContent } from "./game/pinch";
@@ -285,8 +285,7 @@ const store = createStore({
 followVisibility(document, store);
 const desk = api === null ? null : { ask: api.community.friends, clock, link: played, store };
 const restart = (): void => {
-  window.localStorage.removeItem(SAVE_KEY);
-  forgetArrival(window.localStorage);
+  forgetGame(window.localStorage);
   window.location.reload();
 };
 const keptDesk: KeptDesk | null =

@@ -14,6 +14,7 @@ import {
   until,
   withOther,
 } from "./passageTable.fixture";
+import { TUTORIALS_KEY } from "./tutorial";
 
 const close = (page: Page) =>
   until(page, (desk) => {
@@ -321,6 +322,7 @@ describe("ramener sa partie ici", () => {
 
   it("la partie ramenée ne s'ouvre plus : le compte de l'étape devient la partie d'ici", async () => {
     const { server, browser, app, back, bring } = await comingBack();
+    browser.storage.setItem(TUTORIALS_KEY, "{}");
     await bring();
     const guest = guestIn(browser);
     await typeCode(server, app, codeOn(back));
@@ -332,6 +334,7 @@ describe("ramener sa partie ici", () => {
     await expect.poll(() => back.desk?.view()).toEqual({ kind: "refused", keep: "coming" });
     expect(guest).not.toBeNull();
     expect(loadSession(browser.storage, SESSION_KEY)).toEqual(guest);
+    expect(browser.storage.items.has(TUTORIALS_KEY)).toBe(false);
     expect(readPassage(browser.storage)).toBeNull();
     expect(server.erased).toEqual([]);
   });

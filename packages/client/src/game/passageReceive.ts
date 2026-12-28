@@ -22,6 +22,7 @@ import type { Passage, PassageKeep } from "./passageRecord";
 import { saveReportsSeen } from "./reports-seen";
 import { SESSION_KEY, SessionLostError, isRecord, isSamePlayer, loadSession } from "./session";
 import type { Session } from "./session";
+import { TUTORIALS_KEY } from "./tutorial";
 
 export interface PassageGame {
   readonly name: string | null;
@@ -146,10 +147,13 @@ const doneBy = (chosen: PassageKeep | null, notify = false): ReceiveView => ({
 });
 
 async function settle(deps: PassageDeps, swap: Swap): Promise<ReceiveView> {
+  const wasAway = loadSession(deps.storage, SESSION_KEY) === null;
   const opened = await openChosen(deps, swap);
   if (opened === null) {
-    if (swap.keep === "coming") await putSession(deps, swap.here, [swap.here, swap.coming]);
-    else await putAside(deps, swap.coming);
+    if (swap.keep === "coming") {
+      await putSession(deps, swap.here, [swap.here, swap.coming]);
+      if (wasAway) deps.storage.removeItem(TUTORIALS_KEY);
+    } else await putAside(deps, swap.coming);
     dropPassage(deps.storage);
     return { kind: "refused", keep: swap.keep };
   }

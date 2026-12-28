@@ -82,6 +82,9 @@ celle non choisie ». Elle vaut pour ce passage, pas pour le retour d'un lien pa
     le lien pour réessayer. Aucun compte n'est créé tant que cet écran est dû.
 18. **Un appareil plein se dit** : « Cet appareil n'a plus de place », jamais « vérifiez la connexion ». Avant de le dire, le passage retire l'état affiché du
     jeu, que le serveur garde, et réessaie une fois. Aucune partie n'est donnée ni prise sans que son étape soit écrite.
+19. **Les tutos vus restent sur leur appareil**, avec le « Non merci » du guide (ADR 0235) : au départ, le navigateur les garde, même si un lien par courriel
+    s'ouvre ensuite ; à l'arrivée, l'application garde les siens, ceux du navigateur ne suivent pas ; une partie neuve les oublie, même quand elle remplace
+    une partie ramenée qui ne s'ouvre plus.
 
 ## Écarté
 

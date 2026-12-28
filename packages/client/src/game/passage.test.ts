@@ -23,6 +23,7 @@ import {
 import { finishErasing } from "./passageReceive";
 import { loadSession } from "./session";
 import { SAVE_KEY } from "./store";
+import { TUTORIALS_KEY } from "./tutorial";
 
 describe("une partie passe du navigateur à l'application (ADR 0237)", () => {
   it("l'application neuve demande, montre un code, et la partie arrive entière", async () => {
@@ -248,6 +249,7 @@ describe("une partie passe du navigateur à l'application (ADR 0237)", () => {
 
   it("la session donnée est déjà morte : l'application garde la sienne, rien n'est effacé", async () => {
     const { server, browser, app } = table({ harvests: 9 });
+    app.storage.setItem(TUTORIALS_KEY, "{}");
     const here = await showCode(server, app);
     await typeCode(server, browser, codeOn(here));
     void here.desk?.poll();
@@ -262,6 +264,7 @@ describe("une partie passe du navigateur à l'application (ADR 0237)", () => {
       }),
     ).toBe("refused");
     expect(player(server, app)).toBe("APPLI");
+    expect(app.storage.getItem(TUTORIALS_KEY)).toBe("{}");
     expect(server.erased).toEqual([]);
     expect(readPassage(app.storage)).toBeNull();
   });
