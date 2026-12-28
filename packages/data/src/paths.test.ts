@@ -199,13 +199,9 @@ describe("les 27 chemins : les fourches du souffle, de la perception et du corps
     }
     expect(fr["fork.breath.name"]).toBe("Respirer");
     expect(fr["fork.sense.name"]).toBe("Percevoir");
-    // Les noms validés par le propriétaire (ADR 0069), en deux jeux : le nom savant (science.ts)
-    // et le mot simple. Le joueur choisit lequel il lit, dans ses réglages.
     expect(frScience["path.ocellus.name"]).toBe("Ocelle");
     expect(fr["path.ocellus.name"]).toBe("Œil");
     expect(fr["fork.body.name"]).toBe("Le corps");
-    // Au corps, la spécification ne donne qu’un nom par branche : `science.ts` n’en a pas
-    // d’autre, et le joueur lit le même dans les deux jeux.
     const science: Readonly<Record<string, string>> = frScience;
     for (const [id, name] of [
       ["shell", "Coque"],

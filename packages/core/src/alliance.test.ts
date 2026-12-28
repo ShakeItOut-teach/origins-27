@@ -272,6 +272,7 @@ describe("donner", () => {
       at: NOW,
       tech: plain,
       points: RULES.donation.points,
+      count: 1,
     });
     const given = step.state;
     expect(given.resources.sugar).toBe(state.resources.sugar - donationCost().sugar);
@@ -493,7 +494,7 @@ describe("alliés et ennemis", () => {
       version: 10,
     };
     const back = deserializeState(JSON.stringify(withSingleSorties(old)));
-    expect(back.version).toBe(46);
+    expect(back.version).toBe(47);
     expect(back.alliance).toBeNull();
     expect(back.daily).toEqual({ day: 0, wins: 0, losses: 0 });
     expect(back.construction?.helped).toBe(false);

@@ -55,6 +55,7 @@ import {
   rankResearchReady,
 } from "./habits";
 import { bornAt, closingAt, sessionsOn, visitMinutes } from "./profiles";
+import { questOrders } from "./quest-orders";
 import { genesToChoose, planFor } from "./genes";
 import { dayReport, toppedEvolutions } from "./day-report";
 import type { DayReport } from "./day-report";
@@ -338,7 +339,7 @@ export function simulateHuman(options: HumanOptions): HumanReport {
 
   /** Tout ce que le joueur fait à un instant de sa connexion. */
   const act = (now: number): { build: string; research: string } => {
-    for (const order of strikes(state)) send(order, now);
+    for (const order of [...strikes(state), ...questOrders(state)]) send(order, now);
     collectRewards(
       () => state,
       (order) => send(order, now),

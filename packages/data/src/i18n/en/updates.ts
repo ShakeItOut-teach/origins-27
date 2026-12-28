@@ -2,6 +2,10 @@
 import type { UpdateTextKey } from "../fr/updates";
 
 export const enUpdates = {
+  "update.allianceQuests":
+    "Some daily quests are done with your alliance: say hello, send an emoji, donate, help your allies, move closer to an ally.",
+  "update.playfulQuests":
+    "New daily quests: open hero chests, with more joining as your cell grows.",
   "update.firstHour":
     "Each season, during your first hour, your energy refills as soon as it is empty. A game started before this update gets it from next season.",
   "update.queueRunning":

@@ -1,5 +1,9 @@
 /** Textes français : les notes de mise à jour (ADR 0100, point 8). */
 export const frUpdates = {
+  "update.allianceQuests":
+    "Des quêtes du jour se font avec votre alliance\u00A0: dire bonjour, envoyer un émoji, faire des dons, aider vos alliés, avancer vers un allié.",
+  "update.playfulQuests":
+    "De nouvelles quêtes du jour\u00A0: ouvrir des coffres de héros, et d’autres qui s’ajoutent à mesure que votre cellule grandit.",
   "update.firstHour":
     "Chaque saison, pendant votre première heure, l’énergie se remplit dès qu’elle est vide. Une partie commencée avant cette nouveauté en profite dès la prochaine saison.",
   "update.queueRunning":

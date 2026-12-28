@@ -30,6 +30,7 @@ export type ChatResult =
       readonly status: "done" | "closed";
       readonly messages: readonly ChatLine[];
       readonly hidden: readonly HiddenLine[];
+      readonly quest?: boolean;
     }
   | { readonly status: "invalid" | "tooMany" | "failed" };
 
@@ -130,7 +131,8 @@ export async function askChat(
     if (response.status === 403) return { status: "closed", messages: [], hidden: [] };
     if (!response.ok) return { status: "failed" };
     const payload: unknown = await response.json();
-    return { status: "done", messages: readChat(payload), hidden: readHidden(payload) };
+    const quest = isRecord(payload) && payload.quest === true ? { quest: true } : {};
+    return { status: "done", messages: readChat(payload), hidden: readHidden(payload), ...quest };
   } catch {
     return { status: "failed" };
   }

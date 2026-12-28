@@ -128,6 +128,12 @@ describe("attaquer un rival", () => {
     expect(raidBlocked(player(), raid, "fr")).toBeNull();
   });
 
+  it("un allié : le refus dit comment avancer vers lui (G-38)", () => {
+    const said = (lang: "fr" | "en") => raidBlocked(player(), { ...raid, ally: true }, lang);
+    expect(said("fr")).toContain("touchez une case libre");
+    expect(said("en")).toContain("tap a free spot");
+  });
+
   it("chaque raison, dans l'ordre", () => {
     const state = player();
     expect(raidBlocked(state, { ...raid, ally: true, humanBlock: "x" }, "fr")).toBe(

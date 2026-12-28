@@ -8,7 +8,9 @@ import { mountLive } from "../game/liveHooks.fixture";
 import { allied } from "../game/neighbours.fixture";
 import { accountSheet } from "./LazyAccountSheet";
 import { FriendLink } from "./LazyFriendLink";
-import { propsOf } from "./heldHooks.fixture";
+import { GlyphButton } from "./GlyphButton";
+import { propsOf, walk } from "./heldHooks.fixture";
+import { ScreenGlyph } from "./ScreenGlyph";
 import { SeasonGate } from "./SeasonGate";
 
 const season = vi.hoisted(() => ({ closed: false }));
@@ -72,15 +74,29 @@ describe("la porte du jeu", () => {
   });
 });
 
+function closedTop() {
+  season.closed = true;
+  const full = allied();
+  const store = { ...props.store, getState: () => full };
+  const gate = mountLive(SeasonGate, { ...props, lang: "fr", store });
+  const closed = gate.tree() as React.ReactElement<never>;
+  const page = mountLive(closed.type as (all: never) => unknown, closed.props);
+  const { top } = (page.tree() as React.ReactElement<{ top: unknown }>).props;
+  return { top, store };
+}
+
 describe("la saison close", () => {
+  it("un seul bouton en haut, le compte, avec son icône au trait : la langue est dans sa fiche", () => {
+    const { top } = closedTop();
+    const account = propsOf(top, GlyphButton);
+    expect(account).toMatchObject({ className: "account-open", name: "Ma partie" });
+    expect(propsOf(account?.children, ScreenGlyph)).toEqual({ id: "account" });
+    const buttons = walk(top).filter(({ type }) => type === "button" || type === GlyphButton);
+    expect(buttons).toHaveLength(1);
+  });
+
   it("le lien d'un ami s'y finit aussi, sans rien montrer (ADR 0226)", () => {
-    season.closed = true;
-    const full = allied();
-    const store = { ...props.store, getState: () => full };
-    const gate = mountLive(SeasonGate, { ...props, lang: "fr", store });
-    const closed = gate.tree() as React.ReactElement<never>;
-    const page = mountLive(closed.type as (all: never) => unknown, closed.props);
-    const { top } = (page.tree() as React.ReactElement<{ top: unknown }>).props;
+    const { top, store } = closedTop();
     expect(propsOf(top, FriendLink)).toMatchObject({ lang: "fr", store, isHeld: true });
   });
 });

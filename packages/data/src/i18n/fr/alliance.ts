@@ -96,7 +96,8 @@ export const frAlliance = {
   "state.human": "Une espèce humaine, comme la vôtre.",
   "ranking.humans": "{n} espèces humaines dans l’océan cette saison, la vôtre comprise.",
   "ranking.humansAlone": "Pour l’instant, votre espèce est la seule humaine de l’océan.",
-  "state.ally": "C’est un allié : on ne l’attaque pas.",
+  "state.ally":
+    "C’est un allié : on ne l’attaque pas. Pour avancer vers lui, touchez une case libre.",
 
   "relation.ally": "allié",
   "relation.enemy": "ennemi",

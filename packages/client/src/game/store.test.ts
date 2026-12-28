@@ -129,4 +129,15 @@ describe("textes", () => {
     expect(initialLang(memory(), ["fr-FR"])).toBe("fr");
     expect(initialLang(memory({ "o27.langue": "xx" }), ["de"])).toBe("en");
   });
+
+  it("un stockage absent ou qui lève : la langue de l'appareil", () => {
+    const refused = {
+      getItem: () => {
+        throw new Error("stockage refusé");
+      },
+    };
+    expect(initialLang(null, ["fr-FR"])).toBe("fr");
+    expect(initialLang(refused, ["fr-FR"])).toBe("fr");
+    expect(initialLang(refused, ["de"])).toBe("en");
+  });
 });

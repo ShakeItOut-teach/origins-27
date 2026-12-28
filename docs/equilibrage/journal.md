@@ -6236,6 +6236,95 @@ même, n'envoie qu'une sortie à la fois jusqu'au palier 4. Ce programme est hor
 graines 1 à 24. Nés en cours de saison : les mêmes graines, dix heures après le début du jour 9, 14 ou 20. Duels, 48 mondes : les seize de l'ADR 0241, puis graine 20 + i, monde 100 + 13 × i, place 1 + (7 × i modulo 50), i de 0 à 31 ; 48 autres : graine
 101 + i, monde 2000 + 17 × i, place 1 + (11 × i modulo 500), i de 0 à 47.
 
+## 2026-12-28 — Dix quêtes du jour de plus (ADR 0247)
+
+**Intention :** des quêtes plus drôles, surtout d’alliance, sans changer le rythme de la saison.
+
+**Changement :** dix quêtes de plus dans le tirage du jour, et `quests.approachHours` : 1, le prix au plus du rapprochement, en heures de
+production. L’objectif d’aide est à 5.
+
+**Les robots font ces quêtes exprès.** Sans cela, ils ne donnaient presque jamais pour la quête et ne se rapprochaient jamais : un joueur le
+ferait (`packages/bots/src/quest-orders.ts`).
+
+**Mesure**, saisons entières. « Sans » : le jeu en ligne, `2d7f01c1` (nuit de 8 h 30, robot corrigé, énergie de la première heure) ; il
+redonne monde par monde les dates de l’entrée précédente. « Avec » : `bc726d93`, le même jeu et ce chantier. « Huit » : les mondes de
+`pnpm test:mondes`. « Quarante » : ces huit et les graines 1 à 32 de l’audit (monde 1000 + 7 × graine, place 13 × graine modulo 500).
+Paisible : deux visites de 10 minutes, aucun pillage. « Jamais » compte pour le jour 28. Entre parenthèses, l’erreur type.
+
+**Quêtes et coffres**, quarante mondes, sans puis avec :
+
+| Rythme         | Quêtes finies par jour (sur 5) | Jours où les cinq sont finies | Coffres de héros ouverts par saison |
+| -------------- | ------------------------------ | ----------------------------- | ----------------------------------- |
+| Grand pilleur  | 3,97 puis 4,28                 | 24 % puis 44 %                | 324 puis 337                        |
+| Présent        | 3,97 puis 4,30                 | 25 % puis 45 %                | 324 puis 338                        |
+| Quatre visites | 3,86 puis 4,22                 | 23 % puis 42 %                | 320 puis 335                        |
+| Récolteur      | 3,95 puis 4,26                 | 23 % puis 43 %                | 314 puis 329                        |
+| Paisible       | 3,65 puis 4,05                 | 17 % puis 32 %                | 313 puis 328                        |
+
+**Les dates et la puissance**, quarante mondes, sans puis avec, en moyenne :
+
+| Rythme         | Tout au rang 20 (jour) | Écart        | Sortie des eaux (jour) | Puissance (milliers) | Écart        |
+| -------------- | ---------------------- | ------------ | ---------------------- | -------------------- | ------------ |
+| Grand pilleur  | 23,13 puis 23,13       | 0,00 (0,19)  | 24,15 puis 24,18       | 255 puis 259         | +2,0 % (1,2) |
+| Présent        | 23,60 puis 23,35       | −0,25 (0,19) | 24,63 puis 24,38       | 225 puis 227         | +0,8 % (0,7) |
+| Quatre visites | 21,95 puis 21,68       | −0,28 (0,11) | 23,15 puis 22,82       | 178 puis 181         | +2,1 % (1,4) |
+| Récolteur      | 26,30 puis 26,32       | +0,03 (0,17) | 27,45 puis 27,32       | 174 puis 177         | +1,8 % (0,9) |
+| Paisible       | 23,25 puis 22,65       | −0,60 (0,09) | 24,52 puis 24,02       | 100 puis 94          | −5,0 % (2,2) |
+
+**Les huit mondes**, tout au rang 20, dans l’ordre 11, 22, 33, 44, 55, 66, 77, 88 :
+
+| Rythme                | Sans                           | Avec                               |
+| --------------------- | ------------------------------ | ---------------------------------- |
+| Présent               | 22, 24, 24, 23, 25, 23, 23, 24 | 22, 24, 22, 22, 23, 24, 25, 24     |
+| Grand pilleur         | 23, 23, 24, 24, 24, 23, 21, 23 | 22, 23, 22, 23, 24, 22, 21, 24     |
+| Grand pilleur, sortie | 24, 24, 25, 25, 25, 24, 22, 24 | 23, 24, 23, 24, **26**, 23, 22, 25 |
+| Quatre visites        | 22, 22, 22, 22, 23, 22, 22, 23 | 21, 21, 23, 22, 22, 21, 20, 22     |
+| Récolteur             | 25, 26, 27, 27, 26, 26, 27, 27 | 26, 27, 27, 27, 25, 26, jamais, 27 |
+
+**Contrôles :** `packages/bots` 195 sur 195, « il n’est pas premier d’office » compris, rouge avant la fusion. `pnpm test:mondes` avait **un
+rouge sur 33, le monde 55** (5/55/31) : le grand pilleur y a tout au rang 20 au jour 24, comme sans les quêtes, mais il sort des eaux au
+jour 26. La borne était 25 pour qui finit au jour 24 (ADR 0240). Le propriétaire a accepté le jour 26 dans un monde sur huit au plus, quel que
+soit le jour où il a fini (« Oui aux deux », ADR 0247). Le monde 88, rouge à la mesure d’avant, est vert : le présent y finit au jour 24.
+
+**Vrai retard ou tirage ?** Sur quarante mondes, le grand pilleur sort au jour 26 dans 2 mondes sans les quêtes et dans 2 avec, et ses dates
+moyennes ne bougent pas. Mais finir au jour 24 et sortir au jour 26, ce que la borne refusait, arrive dans 0 monde sans et dans 1 avec, celui-ci.
+La même chose arrivait dans 1 monde sur 96 avant ce chantier (entrée précédente). Rien ne montre un retard ; un seul cas ne prouve pas non plus
+son absence. Aucun monde, aucun prix n’a été touché.
+
+**Le gros pilleur reste devant.** Il est plus puissant que le présent dans 38 mondes sur 40 sans les quêtes, dans les 40 avec. Il gagne le duel
+contre le présent dans 38, puis 40, et contre le récolteur et le paisible dans les 40, avant comme après. Dans les huit mondes, sa puissance
+médiane face au récolteur passe de 146 % à 152 %.
+
+**Le paisible finit plus tôt, mais moins puissant** : 5 % de puissance en moins et environ 3 rangs perdus (22,4 puis 25,6 en moyenne, erreur
+type 1,4). Quatre contrôles de `packages/bots/src/tournoi.test.ts` jouent ce rythme, dans un seul monde : le duel perdu contre le pilleur, la
+part de son héros (deux contrôles) et ses lignées. Aucun ne surveille ses dates, sa puissance ni son rang.
+
+**Pourquoi : le trajet vers l’allié.** Le paisible seul, sur 80 mondes (les quarante et les graines 33 à 72), comparé au jeu en ligne :
+
+| Robot                             | Puissance    | Rangs perdus | Récoltes et chasses aux prédateurs, par saison | Quêtes finies par saison |
+| --------------------------------- | ------------ | ------------ | ---------------------------------------------- | ------------------------ |
+| Jeu en ligne, sans les dix quêtes | 102 326      |              | 245                                            | 98                       |
+| Avec, tel quel                    | −5,8 % (1,5) | 4,1 (1,2)    | 226                                            | 110                      |
+| Avec, sans faire de don exprès    | −6,7 % (1,5) | 4,8 (1,1)    | 226                                            | 105                      |
+| Avec, sans partir vers l’allié    | −2,0 % (1,1) | 1,0 (0,7)    | 243                                            | 106                      |
+| Avec, en partant en fin de visite | −0,8 % (1,4) | 0,6 (0,8)    | 244                                            | 107                      |
+
+Le robot part au début de sa visite de 10 minutes, pour 23 minutes de trajet en moyenne, 3,8 fois par saison. Pendant ce temps, aucune cellule
+ne sort : il perd presque toute la visite. S’il part en fin de visite, la perte ne se distingue plus du hasard, mais il ne finit qu’environ
+la moitié de ces quêtes : ses cellules sont souvent dehors, et on ne part pas sans elles. Rien ne montre que le tirage y soit pour quelque chose : le paisible finit plus
+de quêtes et ouvre plus de coffres presque chaque jour, et rate moins de quêtes hors de sa portée. L’écart de −2,0 % sans trajet
+n’est pas expliqué ; il peut être du hasard. Le départ en fin de visite a été essayé hors du dépôt : le robot n’a pas changé.
+
+**Le présent** finit au jour 26 dans 1 monde sur 40, dans aucun sans les quêtes ; au jour 25 ou après dans 5, contre 6 sans.
+
+**Un biais des robots :** ils n’espionnent jamais. La quête d’espionnage, toujours ratée, sort moins souvent avec dix quêtes de plus : une
+part de la hausse des quêtes finies vient de là, pas des quêtes.
+
+**Pas mesuré :** le bonjour et l’émoji, qui demandent un autre humain dans l’alliance (les robots n’en ont pas) ; une visite par jour ; un
+joueur né en cours de saison ; de vrais joueurs.
+
+**À surveiller :** les coffres pris le jour même par quête (`QUEST_GESTURES`) ; ceux rangés à minuit ne sont pas comptés.
+
 ## 2026-12-28 — Un rival pillé garde sa rancune (ADR 0249, aucun chiffre du jeu changé)
 
 **Intention :** un rival pillé cherche à se venger pendant environ 26 heures, comme annoncé le 07/12/2026. Le nombre d'attaques ne

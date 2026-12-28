@@ -339,34 +339,8 @@ export type PreyKind = (typeof PREY_KINDS)[number];
 export { PATH_FORKS, PATH_IDS } from "./path-ids";
 export type { PathFork, PathId } from "./path-ids";
 
-/**
- * Les quêtes du jour. Chacune rappelle un geste du jeu ; les dernières sont des défis,
- * facultatifs et mieux récompensés. Pour en ajouter une : un nom ici, une ligne dans
- * l'équilibrage, un texte, et la règle de progression dans le moteur.
- */
-export const QUEST_IDS = [
-  "tapSugar",
-  "build",
-  "upgradeStore",
-  "expeditions",
-  "bricksFromMap",
-  "sugarFromMap",
-  "farExpedition",
-  "trainCells",
-  "winHunts",
-  "strikeWin",
-  "cleanHunt",
-  "mutate",
-  "spyRival",
-  "challengeFarHunt",
-  "challengeHunts",
-  "challengeExpeditions",
-  "challengeStrikes",
-  "challengeCleanHunts",
-  "challengeRaid",
-  "challengeRaids",
-] as const;
-export type QuestId = (typeof QUEST_IDS)[number];
+export { QUEST_IDS } from "./quest-ids";
+export type { QuestId } from "./quest-ids";
 
 /** Les classements : puissance totale, cellule seule, troupes seules, butin pillé, attaques repoussées. */
 export const RANKING_IDS = ["power", "cell", "troops", "loot", "defense", "duel"] as const;
