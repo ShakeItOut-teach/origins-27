@@ -1,10 +1,8 @@
 import type { PassageEntryKey } from "@o27/data";
-import { useState } from "react";
 import { pillButton, plainButton } from "../game/buttonKind";
 import type { PassageDoor } from "../game/passageDoor";
 import { passageEntryText } from "../game/passageEntryText";
 import type { Lang } from "../game/text";
-import { PassageInstall } from "./OnDemandViews";
 import "./InstallEntry.css";
 
 const ENTRIES = {
@@ -12,13 +10,14 @@ const ENTRIES = {
   app: ["passage.here.title", "passage.here.text", "passage.find"],
 } as const satisfies Readonly<Record<PassageDoor["side"], readonly PassageEntryKey[]>>;
 
-export function PassageEntry({ lang, door }: { readonly lang: Lang; readonly door: PassageDoor }) {
-  const [how, setHow] = useState(false);
+export function PassageEntry(props: {
+  readonly lang: Lang;
+  readonly door: PassageDoor;
+  readonly onHow: () => void;
+}) {
+  const { lang, door, onHow } = props;
   const t = (key: PassageEntryKey): string => passageEntryText(lang, key);
   const [title, text, act] = ENTRIES[door.side];
-  const type = (): void => {
-    door.open("type");
-  };
   return (
     <div className="install-entry" data-testid="passage-entry">
       <strong>{t(title)}</strong>
@@ -30,7 +29,7 @@ export function PassageEntry({ lang, door }: { readonly lang: Lang; readonly doo
           data-testid="passage-act"
           onClick={() => {
             if (door.side === "app") door.open("find");
-            else setHow(true);
+            else onHow();
           }}
         >
           {t(act)}
@@ -39,19 +38,13 @@ export function PassageEntry({ lang, door }: { readonly lang: Lang; readonly doo
           type="button"
           {...plainButton("link")}
           data-testid="passage-type-open"
-          onClick={type}
+          onClick={() => {
+            door.open("type");
+          }}
         >
           {t("passage.entry.type")}
         </button>
       </div>
-      {how && (
-        <PassageInstall
-          {...{ lang, browser: door.browser, onType: type }}
-          onClose={() => {
-            setHow(false);
-          }}
-        />
-      )}
     </div>
   );
 }

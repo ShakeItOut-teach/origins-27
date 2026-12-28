@@ -230,7 +230,7 @@ export function NamesPanel(props: ComponentProps<typeof NamesPanelNow>) {
 }
 
 export function PassageInstall(props: ComponentProps<typeof PassageInstallNow>) {
-  return <OnDemand part={passageInstall} props={props} sheet onDismiss={props.onClose} />;
+  return <OnDemand part={passageInstall} props={props} />;
 }
 
 export function PlayerSheet(props: ComponentProps<typeof PlayerSheetNow>) {

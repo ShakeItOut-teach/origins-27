@@ -1,11 +1,9 @@
 import { pillButton } from "../game/buttonKind";
+import type { PassageDoor } from "../game/passageDoor";
 import { passageEntryText } from "../game/passageEntryText";
-import { passageText } from "../game/passageText";
-import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { PassageSteps } from "./PassageSteps";
 import type { PassageStep } from "./PassageSteps";
-import { SheetFrame } from "./SheetFrame";
 
 const SAFARI = [
   { text: "passage.install.safari.share", icon: "sendLink" },
@@ -25,32 +23,24 @@ const STEPS = {
   ],
 } as const satisfies Readonly<Record<string, readonly PassageStep[]>>;
 
-export function PassageInstall(props: {
-  readonly lang: Lang;
-  readonly browser: keyof typeof STEPS;
-  readonly onClose: () => void;
-  readonly onType: () => void;
-}) {
-  const { lang, browser, onClose, onType } = props;
+export function PassageInstall(props: { readonly lang: Lang; readonly door: PassageDoor }) {
+  const { lang, door } = props;
   const words = { lang, side: "browser" } as const;
   return (
-    <SheetFrame
-      title={passageText(words, "passage.install.title")}
-      testId={`passage-install-${browser}`}
-      closeLabel={translate(lang, "action.close")}
-      onClose={onClose}
-    >
-      <PassageSteps words={words} steps={STEPS[browser]} />
+    <div className="passage-body" data-testid={`passage-install-${door.browser}`}>
+      <PassageSteps words={words} steps={STEPS[door.browser]} />
       <div className="passage-acts">
         <button
           type="button"
           {...pillButton("main")}
           data-testid="passage-install-type"
-          onClick={onType}
+          onClick={() => {
+            door.open("type");
+          }}
         >
           {passageEntryText(lang, "passage.entry.type")}
         </button>
       </div>
-    </SheetFrame>
+    </div>
   );
 }

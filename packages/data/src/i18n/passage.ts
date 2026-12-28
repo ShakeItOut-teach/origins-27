@@ -7,7 +7,6 @@ export const frPassage = {
   "passage.browser.The": "Le navigateur",
   "passage.browser.this": "ce navigateur",
   "passage.browser.of": "du navigateur",
-  "passage.install.title": "Mettre le jeu sur l’écran d’accueil",
   "passage.install.other": "Ouvrez origins27.com dans Safari.",
   "passage.install.safari.share":
     "Touchez «\u00a0Partager\u00a0». S’il ne se voit pas, ouvrez d’abord le «\u00a0Menu de la page\u00a0», à côté de l’adresse.",
@@ -120,7 +119,6 @@ export const enPassage = {
   "passage.browser.The": "The browser",
   "passage.browser.this": "this browser",
   "passage.browser.of": "in the browser",
-  "passage.install.title": "Put the game on your home screen",
   "passage.install.other": "Open origins27.com in Safari.",
   "passage.install.safari.share":
     "Tap “Share”. If you cannot see it, open the “Page Menu” first, next to the address.",

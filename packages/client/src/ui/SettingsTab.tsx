@@ -10,7 +10,7 @@ import { BackLink } from "./BackLink";
 import { DeletePanel } from "./DeletePanel";
 import { LegalPanel } from "./LegalPanel";
 import { NotifyPanel } from "./NotifyPanel";
-import { CheatPanel, FeedbackPanel, NamesPanel, StatsPanel } from "./OnDemandViews";
+import { CheatPanel, FeedbackPanel, NamesPanel, PassageInstall, StatsPanel } from "./OnDemandViews";
 import { SettingsMenu } from "./SettingsMenu";
 import { SoundPanel } from "./SoundPanel";
 import { UpdatesPanel } from "./UpdatesPanel";
@@ -66,6 +66,9 @@ export function SettingsTab(props: Props) {
         <FeedbackPanel community={community} lang={lang} />
       )}
       {plainPanel({ panel, lang, tier, troopRank })}
+      {panel === "install" && installer.passage !== null && (
+        <PassageInstall lang={lang} door={installer.passage} />
+      )}
       <NotifyPanel shown={panel === "notify"} {...{ lang, tier, community }} />
       {panel === "stats" && stats !== null && <StatsPanel stats={stats} lang={lang} />}
       {panel === "cheat" && cheat !== null && (

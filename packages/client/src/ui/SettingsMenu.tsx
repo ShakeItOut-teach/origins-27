@@ -60,7 +60,12 @@ export function SettingsMenu(props: Props) {
       <NotifyEntry lang={lang} tier={tier} community={community} onOpen={onPanel} />
       {community !== null && entry("feedback", "menu.feedback")}
       <KeptGameEntries lang={lang} />
-      <InstallEntry installer={installer} lang={lang} />
+      <InstallEntry
+        {...{ installer, lang }}
+        onHow={() => {
+          onPanel("install");
+        }}
+      />
       {entry("legal", "menu.legal")}
       {guard.stats !== null && entry("stats", "menu.stats")}
       {guard.cheat !== null && entry("cheat", "menu.cheat", cheatWaiting(guard.cheat, lang))}

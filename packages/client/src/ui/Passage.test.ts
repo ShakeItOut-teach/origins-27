@@ -26,10 +26,6 @@ const bar = vi.hoisted(() => ({ tokens: [] as unknown[] }));
 vi.mock("../game/browserBar", () => ({
   useBrowserBar: (token: unknown) => bar.tokens.push(token),
 }));
-vi.mock("./OnDemandViews", async (original) => ({
-  ...(await original<object>()),
-  PassageInstall: (await import("./PassageInstall")).PassageInstall,
-}));
 
 let page = Object.assign(new EventTarget(), { hidden: false });
 let network = Object.assign(new EventTarget(), { visualViewport: null });
@@ -643,7 +639,7 @@ describe("l'entrée des Réglages", () => {
     const steps = (browser: PassageDoor["browser"]) =>
       renderToStaticMarkup(
         createElement(PassageInstall, {
-          ...{ lang: "fr", browser, onClose: () => undefined, onType: () => undefined },
+          ...{ lang: "fr", door: { ...door("browser"), browser } },
         }),
       );
     expect(steps("safari")).toContain("Ouvrir comme app web");
