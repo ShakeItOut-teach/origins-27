@@ -3,7 +3,7 @@ import type { UpdateTextKey } from "../fr/updates";
 
 export const enUpdates = {
   "update.firstStrike":
-    "Your first attack on a rival is free: it costs no energy. The tutorial now lets you choose which one.",
+    "Each season, your first attack on a rival is free: it costs no energy. The tutorial now lets you choose which one.",
   "update.brightGuide":
     "In the tutorials, the little cell showing you where to tap is bigger and brighter. It no longer hides what it points at.",
   "update.questTrip":
