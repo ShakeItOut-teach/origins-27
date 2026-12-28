@@ -5848,4 +5848,5 @@ monde sur neuf manquait déjà le premier (1/27/4) et un sur neuf le second (7/2
 
 **Pas mesuré** : `pnpm test:mondes`, qui juge les lignées en médiane sur huit mondes ; de vrais joueurs.
 
-**À surveiller** : `tutoGoAttack`, `tutoOkAttack` et `tutoNoAttack`.
+**À surveiller** : `raidFirst` par palier, et la part de `raidFirstTired`, les attaques que l'ancien prix aurait bloquées. La part des tutos
+« Attaquer » finis monte aussi à cause des attaques rentrées avant le tuto : elle ne dit pas si l'énergie bloquait.

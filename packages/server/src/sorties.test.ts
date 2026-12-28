@@ -6,6 +6,8 @@ import {
   createPlayer,
   deserializeState,
   humanCard,
+  isAlly,
+  nearRivals,
   oceanRivals,
   partyOf,
   playerDeposits,
@@ -348,6 +350,53 @@ describe("les ordres de sortie passent la porte du serveur", () => {
       count("sortieTwo"),
       count("sortieThree"),
     ]);
+  });
+
+  it("compte l'attaque offerte une fois, et à part celle que l'énergie aurait bloquée ; ni rejouée, ni la suivante, ni un refus (C-17)", async () => {
+    if (!prey) throw new Error("proie attendue");
+    const player = "10000000-0000-4000-8000-000000000001";
+    for (const [energy, first, hunted] of [
+      [0, { raidFirst: 1, raidFirstTired: 1 }, false],
+      [BALANCE.rivals.raid.energy - 1, { raidFirst: 1, raidFirstTired: 1 }, true],
+      [BALANCE.rivals.raid.energy, { raidFirst: 1 }, false],
+      [BALANCE.energy.max, { raidFirst: 1 }, true],
+    ] as const) {
+      const born = createPlayer(7, START, at, { worldSeed: 27, slot });
+      const { state } = advance({ ...born, tier: 7, troops: partyOf({ hunter: 40 }) }, at);
+      const targets = nearRivals(state).filter((rival) => !isAlly(state, rival));
+      const etat = JSON.parse(serializeState({ ...state, energy, energyAt: at })) as unknown;
+      const t = setup();
+      t.states.set(player, { etat, version: 1 });
+      const post = async (n: number, order: Order) =>
+        (await t.post("ordre", { orderId: id(n), order })).body;
+      const raid = (index: number, hunter = 5): Order => ({
+        type: "sendRaid",
+        rival: targets[index]?.id ?? "",
+        party: partyOf({ hunter }),
+      });
+      const ok = { outcome: { ok: true } };
+      expect(await post(1, raid(0, 41))).toMatchObject({ outcome: { ok: false } });
+      expect(await post(3, raid(0))).toMatchObject(ok);
+      expect(await post(3, raid(0))).toMatchObject({ replayed: true });
+      expect(await post(4, raid(1))).toMatchObject({
+        outcome: { ok: energy >= BALANCE.rivals.raid.energy },
+      });
+      const hunt: Order = { type: "sendHunt", prey: prey.id, party: partyOf({ hunter: 5 }) };
+      expect(await post(5, hunt)).toMatchObject({ outcome: { ok: hunted } });
+      await t.settle();
+      const firsts = t.db
+        .argsOf("noter_gestes")
+        .filter((args) => JSON.stringify(args).includes('"raid'));
+      expect(firsts, String(energy)).toEqual([
+        {
+          p_jour: "2027-01-04",
+          p_palier: 7,
+          p_gestes: first,
+          p_plafond: GESTURE_MAX,
+          p_garder_jours: GESTURE_KEEP_DAYS,
+        },
+      ]);
+    }
   });
 
   it("un rappel rend sa prise aux autres humains, une seule fois", async () => {

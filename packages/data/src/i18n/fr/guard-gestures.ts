@@ -168,6 +168,8 @@ export const frGuardGestures = {
   "gesture.boostHour": "Accélérateurs\u00A0: une heure à la fois",
   "gesture.boostFinish": "Accélérateurs\u00A0: «\u00A0Finir\u00A0», d’un coup",
   "gesture.boostAll": "Accélérateurs\u00A0: toute la réserve d’un coup",
+  "gesture.raidFirst": "Première attaque contre un rival, offerte",
+  "gesture.raidFirstTired": "Première attaque offerte, sans l’énergie d’une attaque",
   "gesture.spliceNext": "Transformation\u00A0: lots d’un seul niveau",
   "gesture.spliceFar": "Transformation\u00A0: lots de plusieurs niveaux d’un coup",
   "gesture.spliceCells": "Transformation\u00A0: cellules envoyées, en tout",

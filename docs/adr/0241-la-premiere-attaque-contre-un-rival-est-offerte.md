@@ -70,8 +70,13 @@ La règle tient en une phrase pour le joueur : **la première attaque de la sais
 
 ## La mesure
 
-Rien de nouveau à compter. `tutoGoAttack`, `tutoOkAttack` et `tutoNoAttack` disent combien commencent, finissent et passent le tuto : la part
-des finis doit monter. Les refus `noEnergy` comptés par le serveur ne disent rien ici : le bouton éteint n'envoyait aucun ordre.
+Le serveur compte deux gestes, par jour et par palier, sans le joueur (`server/firstRaidMeasure.ts`, C-17) :
+
+- `raidFirst` : une attaque offerte est partie ;
+- `raidFirstTired` : elle est partie avec moins de 2 points d'énergie. L'ancien prix l'aurait bloquée.
+
+La part de `raidFirstTired` dit si l'énergie bloquait vraiment. Celle des tutos finis (`tutoGoAttack`, `tutoOkAttack`, `tutoNoAttack`) ne le dit pas : elle
+monte aussi parce qu'une attaque déjà rentrée finit maintenant le tuto. Les refus `noEnergy` ne disent rien non plus : le bouton éteint n'envoyait aucun ordre.
 
 ## Écarté
 
@@ -87,7 +92,7 @@ des finis doit monter. Les refus `noEnergy` comptés par le serveur ne disent ri
   le cadeau du tuto à part, la chasse, l'attaque subie, l'ordre refusé.
 - `core/save-first-raid.test.ts` : l'exemple figé de la version 46, une partie 45 avec et sans chaque trace, la valeur abîmée.
 - `server/sorties.test.ts` : contre un vrai joueur, l'ordre rejoué, l'annulation, deux départs au même instant, le cadeau déjà pris, un site
-  resté ouvert en 45.
+  resté ouvert en 45, les deux gestes comptés.
 - `game/useTutorial.test.ts` : les cadres, un autre rival que celui du guide et son cadeau, l'attaque d'avant le tuto, « Non merci » sans cadeau.
 - `game/tutorialGoals.test.ts`, `game/tutorialFrame.test.ts`, `ui/RivalSheetBlocked.test.ts`.
 - `scripts/essais/premiere-attaque.cjs` : la liste, la fiche et la carte dans un navigateur, quatre tailles et deux langues.
