@@ -4,6 +4,7 @@ import type { TextKey } from "@o27/data";
 import { useTakeFocus } from "../game/geneTakeFocus";
 import { fillText, translate } from "../game/text";
 import type { Lang } from "../game/text";
+import { useSettled } from "../game/useSettled";
 import { CostLine } from "./CostLine";
 import "../theme/buttons.css";
 import "./MigrateSheet.css";
@@ -22,7 +23,9 @@ export function DescentPart(props: {
   const { state, lang, offer, refusal, isLeaving, onAsk, onGo } = props;
   const told = refusal ?? (props.isLost ? "state.descendLost" : null);
   const t = (key: TextKey): string => translate(lang, key);
-  const buttons = useTakeFocus(isLeaving ? "sure" : "take");
+  const step = isLeaving ? "sure" : "take";
+  const buttons = useTakeFocus(step);
+  const isReady = useSettled(step);
   if (isLeaving) {
     return (
       <div className="zone-way is-leaving" role="group" aria-label={t("action.descend")}>
@@ -36,7 +39,9 @@ export function DescentPart(props: {
           type="button"
           className="button button-danger"
           data-testid="descend-confirm"
-          onClick={onGo}
+          onClick={() => {
+            if (isReady()) onGo();
+          }}
         >
           {t("action.descend")}
         </button>
