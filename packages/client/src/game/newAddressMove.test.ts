@@ -18,7 +18,7 @@ import {
 } from "./newAddress";
 import { returnHome } from "./newAddressArrive";
 import { leaveFormer, silencePush } from "./newAddressMove";
-import { KEPT_KEY } from "./keptGames";
+import { KEPT_KEY, createKeptGames } from "./keptGames";
 import { PREVIOUS_KEY, SESSION_KEY, loadSession } from "./session";
 import { SAVE_KEY } from "./store";
 
@@ -322,6 +322,47 @@ describe("le déménagement qui échoue : la partie reste à l'ancienne adresse"
       await world.travel(`https://${OLD}/`);
       expect(old.getItem(key)).toBe(left);
       expect(await world.server.renews(other.refresh)).toBe(200);
+      expect(world.server.state.reused).toEqual([]);
+    },
+  );
+
+  it.each([
+    ["gone", null],
+    ["kept", 6 * MINUTE],
+  ] as const)(
+    "une partie gardée ne se rouvre pas pendant un déménagement noté : %s",
+    async (status, late) => {
+      const { world, me } = withGame();
+      const old = world.storageOf(OLD);
+      const other = world.server.player();
+      old.setItem(KEPT_KEY, JSON.stringify([{ session: other, since: 1, told: true }]));
+      if (late === null) await world.travel(`https://${OLD}/`);
+      else await departFrom(world);
+      world.advance(late ?? 0);
+      const kept = createKeptGames({
+        storage: old,
+        post: (path, body, token) =>
+          world.server.fetch(`https://jeu.test${path}`, {
+            body: JSON.stringify(body),
+            headers: token === null ? {} : { Authorization: `Bearer ${token}` },
+          }),
+        now: () => world.clock.now,
+        held: () => loadSession(old, SESSION_KEY),
+        locks: world.locksOf(OLD),
+      });
+      const [game] = kept.list();
+      if (game === undefined) throw new Error("aucune partie gardée");
+      expect(await kept.reopen(game)).toBe("left");
+      await world.travel(`https://${OLD}/`);
+      const [left] = kept.list();
+      expect(world.server.userOf(left?.session.access ?? "")).toBe(
+        world.server.userOf(other.access),
+      );
+      expect(await world.server.renews(left?.session.refresh)).toBe(200);
+      const here = loadSession(old, SESSION_KEY);
+      expect(here === null ? null : world.server.userOf(here.access)).toBe(
+        status === "kept" ? me : null,
+      );
       expect(world.server.state.reused).toEqual([]);
     },
   );

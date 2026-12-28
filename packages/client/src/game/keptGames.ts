@@ -1,4 +1,5 @@
 import { noteGesture } from "./gestures";
+import { readPending } from "./newAddress";
 import {
   REFRESH_PATH,
   SESSION_KEY,
@@ -73,7 +74,7 @@ async function swap(
   const session = reply.ok ? readSession(await reply.json()) : null;
   if (session === null) return "failed";
   const games = load(storage);
-  if (!isWanted()) {
+  if (!isWanted() || readPending(storage) !== null) {
     const told = games.map((one) => (isIt(one) ? { ...one, session, told: true } : one));
     writeJson(storage, KEPT_KEY, told);
     return "left";

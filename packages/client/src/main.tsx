@@ -19,7 +19,7 @@ import { createPlayedLink } from "./game/playedLink";
 import { Raiding } from "./game/raiding";
 import { countGesturesOn, noteGesture } from "./game/gestures";
 import type { KeptDesk } from "./game/keptDesk";
-import { Kept, comeBackTo } from "./game/keptDesk";
+import { Kept, comeBackTo, offeredOf } from "./game/keptDesk";
 import { dropOrphanGame } from "./game/orphanGame";
 import { isNotifyOpen, openedFromNotification } from "./game/notify";
 import { followVisibility } from "./game/pageVisibility";
@@ -273,7 +273,7 @@ const keptDesk: KeptDesk | null =
   api === null
     ? null
     : {
-        games: api.kept,
+        games: offeredOf(api.kept, window.localStorage),
         onOpened: (game) => {
           comeBackTo(window.localStorage, game);
           window.location.reload();

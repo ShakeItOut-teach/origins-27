@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { comeBackTo } from "./keptDesk";
+import { comeBackTo, offeredOf } from "./keptDesk";
 import { KEPT_KEY } from "./keptGames";
 import {
   BACK,
@@ -15,6 +15,7 @@ import {
 } from "./keptServer.fixture";
 import type { FakeShelf, KeptServer } from "./keptServer.fixture";
 import { MAP_MEMORY_KEY } from "./mapMemory";
+import { MOVE_KEY, writePending } from "./newAddress";
 import { freshReports, readReportsSeen, saveReportsSeen } from "./reports-seen";
 import { SessionLostError } from "./session";
 import { SAVE_KEY } from "./store";
@@ -413,6 +414,33 @@ describe("ce que l'appareil garde (F-19)", () => {
     storage.setItem(KEPT_KEY, JSON.stringify([again, ...kept]));
     expect(await page.community.deleteAccount()).toBe(true);
     expect(storage.getItem(KEPT_KEY)).not.toContain(refresh);
+    expect(openPage(server, storage).kept.list()).toHaveLength(1);
+    expect(both(server, storage)).toEqual(["A"]);
+  });
+
+  const moving = (storage: FakeShelf): void => {
+    const session = { access: "partie", refresh: "partie" };
+    writePending(storage, { code: "C".repeat(43), session, target: "https://origins27.com/" });
+  };
+
+  it("déménagement noté : la partie gardée n'est pas proposée, et revient ensuite", async () => {
+    const { server, storage, page } = await setAside();
+    const offered = offeredOf(page.kept, storage);
+    expect(offered.list()).toBe(page.kept.list());
+    moving(storage);
+    expect(offered.list()).toEqual([]);
+    expect(offered.list()).toBe(offered.list());
+    expect(page.kept.list()).toHaveLength(1);
+    storage.setItem(MOVE_KEY, "");
+    expect(only(offered.list())).toMatchObject({ since: START });
+    expect(both(server, storage)).toEqual(["A", "B"]);
+  });
+
+  it("compte supprimé pendant un déménagement noté : la partie gardée reste dans l'appareil", async () => {
+    const { server, storage, page } = await setAside();
+    moving(storage);
+    expect(await page.community.deleteAccount()).toBe(true);
+    storage.setItem(MOVE_KEY, "");
     expect(openPage(server, storage).kept.list()).toHaveLength(1);
     expect(both(server, storage)).toEqual(["A"]);
   });
