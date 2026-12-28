@@ -149,8 +149,15 @@ async function open(port = 9333) {
       await call("Input.dispatchMouseEvent", { type: "mouseReleased", ...at });
     }
 
+    const on = (method, heard) => {
+      listeners.add((message) => {
+        if (message.method === method && message.sessionId === sessionId) heard(message.params);
+      });
+    };
+
     return {
       call,
+      on,
       evaluate,
       tapAt,
       async press(key) {
