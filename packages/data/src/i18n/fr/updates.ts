@@ -4,6 +4,8 @@ export const frUpdates = {
     "Sur iPhone, votre partie passe du navigateur à l’application de l’écran d’accueil, sans courriel\u00A0: suivez «\u00A0Le jeu sur l’écran d’accueil\u00A0» dans «\u00A0Ma partie\u00A0», onglet Réglages.",
   "update.keptGame":
     "Quand un courriel ouvre une autre partie, celle que vous jouiez reste gardée\u00A0: si elle peut se rouvrir ici, elle est dans «\u00A0Ma partie\u00A0», onglet Réglages.",
+  "update.raidRevenge":
+    "Un rival pillé peut maintenant chercher à se venger pendant {revengeHours}\u00A0h après le retour de votre groupe.",
   "update.allianceQuests":
     "Des quêtes du jour se font avec votre alliance\u00A0: dire bonjour, envoyer un émoji, faire des dons, aider vos alliés, avancer vers un allié.",
   "update.playfulQuests":
