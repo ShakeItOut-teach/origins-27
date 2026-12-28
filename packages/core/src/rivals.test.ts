@@ -72,7 +72,7 @@ function atTier5(troops: Partial<Record<TroopId, number>> = {}, seed = 7): Playe
 
 /** Un joueur qui vient d'arriver au palier 5, riche, avec les cellules filles demandées. */
 function newcomer(troops: Partial<Record<TroopId, number>> = {}, seed = 7): PlayerState {
-  const base = { ...createPlayer(seed, SEASON, T0, WORLD), energyAt: T0 };
+  const base = { ...createPlayer(seed, SEASON, T0, WORLD), energyAt: T0, firstHour: null };
   const ready: PlayerState = {
     ...base,
     tier: 4,

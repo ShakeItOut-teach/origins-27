@@ -42,7 +42,7 @@ function party(values: Partial<Record<TroopId, number>>): Record<TroopId, number
 
 /** Un joueur au palier 4, Pouponnière construite, riche, avec les cellules filles demandées. */
 function atTier4(troops: Partial<Record<TroopId, number>> = {}, seed = 7): PlayerState {
-  const base = { ...createPlayer(seed, T0, T0, WORLD), energyAt: T0 };
+  const base = { ...createPlayer(seed, T0, T0, WORLD), energyAt: T0, firstHour: null };
   return {
     ...base,
     tier: 4,

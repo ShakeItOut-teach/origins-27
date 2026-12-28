@@ -205,7 +205,7 @@ describe("palier 3 : expéditions", () => {
   });
 
   it("refuse l'envoi sans assez d'énergie, et rien ne change", () => {
-    const state = atTier3({ energy: 2, energyAt: T0 });
+    const state = atTier3({ energy: 2, energyAt: T0, firstHour: null });
     expect(refusal(state, send(place(2)), T0)).toBe("noEnergy");
     expect(ok(state, send(place(1)), T0).energy).toBe(0);
   });
@@ -310,7 +310,7 @@ describe("annuler une expédition", () => {
 
 describe("énergie", () => {
   it("un point revient à intervalle fixe, jamais au-delà du maximum", () => {
-    const state = atTier3({ energy: 0, energyAt: T0 });
+    const state = atTier3({ energy: 0, energyAt: T0, firstHour: null });
     expect(advance(state, T0 + REGEN - 1).state.energy).toBe(0);
     expect(advance(state, T0 + REGEN).state.energy).toBe(1);
     expect(advance(state, T0 + 3 * REGEN + 5).state.energy).toBe(3);
@@ -318,14 +318,14 @@ describe("énergie", () => {
   });
 
   it("le temps déjà attendu vers le prochain point n'est pas perdu", () => {
-    const state = atTier3({ energy: 0, energyAt: T0 });
+    const state = atTier3({ energy: 0, energyAt: T0, firstHour: null });
     const partial = advance(state, T0 + REGEN + 500_000).state;
     expect(advance(partial, T0 + 2 * REGEN).state.energy).toBe(2);
   });
 
   it("une jauge pleine ne met rien de côté : le compte repart à la dépense", () => {
     const later = T0 + 50 * REGEN;
-    const sent = ok(atTier3(), send(place(0)), later);
+    const sent = ok(atTier3({ firstHour: null }), send(place(0)), later);
     expect(sent.energy).toBe(BALANCE.energy.max - 1);
     expect(advance(sent, later + REGEN - 1).state.energy).toBe(BALANCE.energy.max - 1);
     expect(advance(sent, later + REGEN).state.energy).toBe(BALANCE.energy.max);

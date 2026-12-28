@@ -9,7 +9,7 @@ import { apexDue, apexLand } from "./apex";
 import { huntBattle } from "./beast-battle";
 import { earnChest } from "./chests";
 import { contestStep } from "./contest";
-import { energyAt, filledEnergy, firstHourEnd } from "./energy";
+import { energyAt, firstHourEnd, windowClosed } from "./energy";
 import { earnHeroChests, nucleusHeroChests } from "./hero-chests";
 import { autoHarvest } from "./expeditions";
 import { anoxiaEdge } from "./events";
@@ -275,7 +275,7 @@ function dueTimes(current: PlayerState): Due {
 }
 
 function rested(state: PlayerState, at: number): PlayerState {
-  return firstHourEnd(state) === at ? { ...state, ...filledEnergy(state, at) } : state;
+  return firstHourEnd(state) === at ? windowClosed(state) : state;
 }
 
 function idle(state: PlayerState): Step {

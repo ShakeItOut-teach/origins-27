@@ -26,7 +26,7 @@
       "packages/client/src/game/store.ts › createStore": 39,
       "packages/client/src/ui/StatsPanel.tsx › StatsPanel": 42,
       "packages/core/src/player.ts › deserializeState": 2,
-      "packages/core/src/player.ts › serializeState": 47,
+      "packages/core/src/player.ts › serializeState": 46,
       "packages/core/src/versus.ts › resolveDuel": 107
     },
     "C-03/parametres": {

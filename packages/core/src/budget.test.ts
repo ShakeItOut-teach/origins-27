@@ -42,6 +42,8 @@ function army(day: number, count: number): PlayerState {
     resources: { sugar: fed * MICRO, bricks: 1000 * MICRO, proteins: 1000 * MICRO },
     troops: { ...partyOf(), hunter: 50 },
     shieldUntil: 0,
+    energyAt: start,
+    firstHour: null,
   };
   const settled = advance(ready, start).state;
   const order = { type: "trainTroop", troop: "hunter", count } as const;

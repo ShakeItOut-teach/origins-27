@@ -274,6 +274,11 @@ export interface IncomingRaid {
 
 export type ApexTitle = ApexLineage | "none";
 
+export interface FirstHour {
+  readonly leftMs: number;
+  readonly endsBy: number;
+}
+
 export interface PlayerState {
   /**
    * 23 : l’attaque annoncée (ADR 0105, champ `incoming`). 24 : les quatre bâtiments de l’ADR 0104
@@ -367,6 +372,7 @@ export interface PlayerState {
   /** Points d'énergie, et instant à partir duquel le prochain se regagne. */
   readonly energy: number;
   readonly energyAt: number;
+  readonly firstHour: FirstHour | null;
   readonly sorties: readonly Sortie[];
   /** Lieux qui se regarnissent : pour chacun, l'instant où il redevient disponible. */
   readonly placeReadyAt: Readonly<Record<string, number>>;

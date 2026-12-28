@@ -53,6 +53,7 @@ function player(): PlayerState {
     tier: 6,
     energy: 50,
     energyAt: NOW,
+    firstHour: null,
     troops: partyOf({ hunter: 3 }),
     resources: { sugar: 5_000 * MICRO, bricks: 5_000 * MICRO, proteins: 100 * MICRO },
   };
