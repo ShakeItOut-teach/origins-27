@@ -2,6 +2,7 @@ import {
   descentArrival,
   descentBlocked,
   descentOffer,
+  leavesChosenCell,
   migrateArrival,
   migrateOffer,
 } from "@o27/core";
@@ -73,6 +74,7 @@ export function MigrateSheet(props: Props) {
             offer={descent}
             refusal={descentRefusalKey(state, isAttacked)}
             isLost={descentLost(props.refused)}
+            isMoved={isLeaving && leavesChosenCell(state)}
             onAsk={setAsked}
             onGo={() => {
               go({ type: "descend", zone: descent.zone }, descentArrival(state));

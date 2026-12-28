@@ -34,6 +34,8 @@ export const frMap = {
   "label.descendToZone": "Redescendre vers {zone}",
   "label.descendText":
     "{zone}, juste en dessous\u00A0: gisements moins riches, rivaux moins gardés. C’est gratuit.",
+  "label.descendPlace":
+    "Votre case ne sera pas gardée\u00A0: en remontant, vous retrouverez votre case d’origine, ou la plus proche si elle est prise.",
   "label.descendSure": "Vous quittez cette zone. Pour y remonter ensuite, il faudra payer\u00A0:",
   "state.descendLost":
     "Cette descente n’a pas eu lieu. Touchez «\u00A0Redescendre\u00A0» à nouveau.",

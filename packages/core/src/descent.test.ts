@@ -14,8 +14,10 @@ import {
   descentArrival,
   descentBlocked,
   descentOffer,
+  leavesChosenCell,
   migrateBlocked,
   migrateOffer,
+  nearestFree,
   onLand,
   playerCell,
   partyOf,
@@ -104,6 +106,23 @@ describe("redescendre d'une zone (ADR 0243)", () => {
     const cell = playerCell(done(crowded, down(crowded)));
     expect(cellDistance(cell, usual)).toBe(BALANCE.ocean.move.clearance);
     expect(descentArrival(crowded)).toEqual(cell);
+  });
+
+  it("la case perdue ne se dit que si l'on reviendrait ailleurs", () => {
+    const state = dweller(2);
+    const usual = cellIn(state.worldSeed, state.slot, 2);
+    expect(leavesChosenCell(state)).toBe(false);
+    expect(leavesChosenCell({ ...state, place: usual })).toBe(false);
+    const moved = nearestFree(state, { x: usual.x + 9, y: usual.y }, state.now);
+    if (moved === null) throw new Error("case libre attendue");
+    expect(leavesChosenCell({ ...state, place: moved })).toBe(true);
+    const crowded = seenBy(state, { ...living(slotOfRank(10), 2), place: usual });
+    const pushed = done(
+      seenBy({ ...crowded, zone: 1 }, { ...living(slotOfRank(10), 2), place: usual }),
+      { type: "migrate" },
+    );
+    expect(pushed.place).not.toBeNull();
+    expect(leavesChosenCell(pushed)).toBe(false);
   });
 
   it("remonter ensuite se paie au prix habituel, annoncé avant de descendre", () => {

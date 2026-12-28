@@ -1,6 +1,6 @@
 import type { ResourceId } from "@o27/data";
 import { arrivalIn, cellsOut, placeOnArrival } from "./moves";
-import { migrateOffer } from "./ocean";
+import { migrateOffer, playerCell } from "./ocean";
 import { attackWarning } from "./protection";
 import type { OceanCell, OrderErrorCode, PlayerState, Step } from "./types";
 
@@ -32,6 +32,12 @@ export function descentBlocked(state: PlayerState, attacked: boolean): DescentRe
 export function descentArrival(state: PlayerState): OceanCell | null {
   const offer = descentOffer(state);
   return offer === null ? null : arrivalIn(state, offer.zone);
+}
+
+export function leavesChosenCell(state: PlayerState): boolean {
+  const here = playerCell(state);
+  const back = arrivalIn(state, state.zone);
+  return here.x !== back.x || here.y !== back.y;
 }
 
 export function descend(

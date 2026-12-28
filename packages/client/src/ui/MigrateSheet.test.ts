@@ -5,6 +5,8 @@ import {
   applyOrder,
   createPlayer,
   descentOffer,
+  nearestFree,
+  playerCell,
   partyOf,
   reachableDeposits,
 } from "@o27/core";
@@ -189,6 +191,21 @@ describe("la fiche de la zone : « Redescendre » sous « Remonter » (ADR 0243)
     sheet.stay();
     expect(has(sheet.html(), "migrate-send")).toBe(true);
     expect(sheet.sent).toEqual([]);
+  });
+
+  it("la confirmation dit qu'on perd la case où l'on s'est déplacé (F-13)", () => {
+    const home = playerCell(player(2));
+    const place = nearestFree(player(2), { x: home.x + 9, y: home.y }, NOW);
+    for (const lang of ["fr", "en"] as const) {
+      const asked = (state: PlayerState): string => {
+        const sheet = open(state, { lang });
+        expect(sheet.html()).not.toContain(said("label.descendPlace", lang));
+        sheet.ask();
+        return sheet.html();
+      };
+      expect(asked(player(2, { place }))).toContain(said("label.descendPlace", lang));
+      expect(asked(player(2))).not.toContain(said("label.descendPlace", lang));
+    }
   });
 
   it("confirmé : l'ordre part, la fiche se ferme, la carte va à la nouvelle case", () => {

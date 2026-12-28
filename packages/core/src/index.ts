@@ -175,7 +175,7 @@ export {
   settleNewborn,
   waitsForMove,
 } from "./moves";
-export { descentArrival, descentBlocked, descentOffer } from "./descent";
+export { descentArrival, descentBlocked, descentOffer, leavesChosenCell } from "./descent";
 export type { DescentOffer, DescentRefusal } from "./descent";
 export { WORLD_PLACES, slotOf } from "./places";
 export { arrivalBeside, friendCell, friendPlaces, welcomeInvitee } from "./friend-places";

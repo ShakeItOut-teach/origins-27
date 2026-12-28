@@ -15,6 +15,7 @@ export function DescentPart(props: {
   readonly refusal: TextKey | null;
   readonly isLost: boolean;
   readonly isLeaving: boolean;
+  readonly isMoved: boolean;
   readonly onAsk: (isAsked: boolean) => void;
   readonly onGo: () => void;
 }) {
@@ -27,6 +28,7 @@ export function DescentPart(props: {
       <div className="zone-way is-leaving" role="group" aria-label={t("action.descend")}>
         <p className="sheet-role" role="status">
           {fillText(t("label.descendText"), { zone: t(zoneNameKey(offer.zone)) })}{" "}
+          {props.isMoved && `${t("label.descendPlace")} `}
           {t("label.descendSure")}
         </p>
         <CostLine state={state} cost={offer.riseCost} lang={lang} />

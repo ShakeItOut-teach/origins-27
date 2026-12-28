@@ -35,6 +35,8 @@ export const enMap = {
   "label.migrateText": "Closer to the surface: richer deposits, better guarded rivals.",
   "label.descendToZone": "Go down to {zone}",
   "label.descendText": "{zone}, just below: poorer deposits, less guarded rivals. It is free.",
+  "label.descendPlace":
+    "Your spot will not be kept: rising back takes you to your home spot, or the nearest one if it is taken.",
   "label.descendSure": "You are leaving this zone. Rising back to it will cost:",
   "state.descendLost": "This way down was not taken. Touch “Go down” again.",
   "state.descendLeaving":
