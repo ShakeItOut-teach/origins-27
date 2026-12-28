@@ -72,10 +72,24 @@ Les mêmes mondes avec 7 h 30 et 8 h 30, sur 28bbac63 (journal d'équilibrage, 2
 Sur 40 mondes, le grand pilleur finit après le jour 24 dans trois mondes, au lieu d'un, toujours au jour 25 ; en moyenne, 0,2 jour plus tard. Les
 compensations essayées dérèglent un autre joueur (journal) : aucun autre chiffre du jeu n'a été réglé.
 
-**Limite de cette mesure** : le robot règle sa nuit à 23 h UTC, alors que ses journées commencent à 15 h UTC. À son heure, il est protégé de 15 h à 23 h 30 et dort de 23 h à 7 h : la nuit
+**Limite de cette mesure** (levée le 28/12/2026, voir « La mesure refaite ») : le robot règle sa nuit à 23 h UTC, alors que ses journées commencent à 15 h UTC. À son heure, il est protégé de 15 h à 23 h 30 et dort de 23 h à 7 h : la nuit
 de 8 h 30 ne couvre que 30 minutes de son sommeil, celle de 7 h 30 n'en couvrait aucune. Ce défaut date du 24/11/2026. Ces chiffres comparent donc deux durées de protection placées
 l'après-midi et le soir ; ils ne disent pas ce que gagne un joueur protégé pendant son sommeil. Le robot se corrige dans un changement à part, avec toutes les saisons remesurées ; la
 borne ci-dessous sera alors revue, et resserrée si le jour 25 ne sert plus.
+
+## La mesure refaite, avec un robot protégé quand il dort
+
+Le 28/12/2026, sur la branche `nuit-des-robots`, le robot se met à l'abri à 23 h de son heure (`packages/bots/src/human.ts`), gardé par l'essai « la nuit du robot couvre son sommeil ».
+Aucune règle, aucune borne et aucun chiffre du jeu ne changent. Les chiffres plus haut et plus bas restent ceux de l'ancien robot ; les nouveaux sont au journal d'équilibrage, même jour.
+
+- **Presque rien ne bouge** : sur 40 mondes, le grand pilleur a tout au rang 20 0,15 jour plus tôt (erreur type 0,14), avec une médiane au jour 23 au lieu de 24. Il garde 146 % de la
+  puissance du récolteur, en médiane des huit mondes.
+- **Les 33 contrôles de `pnpm test:mondes` sont verts, et le jour 25 ne sert plus à aucun des huit mondes.** Le monde 33 finit au jour 23 et sort au jour 24. Les contrôles d'avant cet ADR
+  (jour 24, sortie au jour 25, récolteur strictement après) sont verts eux aussi.
+- **Le jour 25 existe toujours ailleurs** : 3 mondes sur 80 (4 avec l'ancien robot). Cinq sur 80 sortent des eaux au jour 26, dont deux après avoir fini au jour 24, ce que la borne refuse.
+
+**La borne n'est ni resserrée ni élargie ici.** La garder, ou revenir au jour 24, revient au propriétaire : aujourd'hui les deux sont vertes. Si un changement rebattait les huit mondes au
+hasard, celle du jour 24 tomberait environ deux fois sur cinq, celle-ci une fois sur cinq.
 
 ## La borne du grand pilleur
 
