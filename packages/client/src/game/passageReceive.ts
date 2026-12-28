@@ -18,6 +18,7 @@ import type { PassageDeps, Said } from "./passageCalls";
 import { newKeys, newSecret, printOf, publicKeyOf, unseal } from "./passageCrypto";
 import { dropPassage, readPassage, savePassage } from "./passageRecord";
 import type { Passage, PassageKeep } from "./passageRecord";
+import { saveReportsSeen } from "./reports-seen";
 import { SESSION_KEY, SessionLostError, isRecord, isSamePlayer, loadSession } from "./session";
 import type { Session } from "./session";
 
@@ -139,6 +140,7 @@ async function settle(deps: PassageDeps, swap: Swap): Promise<ReceiveView> {
     dropPassage(deps.storage);
     return { kind: "refused", keep: swap.keep };
   }
+  if (swap.keep === "coming") saveReportsSeen(deps.storage, deps.now());
   const loser = swap[swap.keep === "coming" ? "here" : "coming"];
   const { secret, erase } = swap;
   if (!erase && !isSamePlayer(loser, swap[swap.keep])) await putAside(deps, loser);

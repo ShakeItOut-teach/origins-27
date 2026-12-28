@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { countGesturesOn, pendingGestures } from "./gestures";
 import { finishErasing, resumeReceiving } from "./passageReceive";
+import { freshReports, readReportsSeen } from "./reports-seen";
 import { depsOf, openGate, slipIn } from "./passageServer.fixture";
 import type { Device, Page } from "./passageServer.fixture";
 import {
@@ -56,6 +57,20 @@ describe("ce que dit et compte la fin (C-17)", () => {
       expect(counted(app)).toBe(1);
     },
   );
+
+  it.each([
+    ["coming", 1],
+    ["here", 2],
+  ] as const)("garder « %s » : %i rapport encore neuf", async (keep, count) => {
+    const { server, app, one } = await choosing();
+    await pick(one, keep);
+    await until(one, (desk) => {
+      desk.erase();
+    });
+    const { now } = server.time;
+    const reports = [{ at: now - 60_000 }, { at: now + 60_000 }];
+    expect(freshReports(reports, readReportsSeen(app.storage))).toBe(count);
+  });
 
   it("un compte vide effacé tout seul ne compte pas comme un choix", async () => {
     const { server, browser, app } = table({ harvests: 0 });
