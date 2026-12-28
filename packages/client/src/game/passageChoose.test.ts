@@ -1,7 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { openGate } from "./passageServer.fixture";
+import { openGate, slipIn } from "./passageServer.fixture";
 import type { Page } from "./passageServer.fixture";
-import { codeOn, player, showCode, table, typeCode, until } from "./passageTable.fixture";
+import {
+  chosen,
+  codeOn,
+  listed,
+  player,
+  showCode,
+  table,
+  typeCode,
+  until,
+  withOther,
+} from "./passageTable.fixture";
 
 async function choosing() {
   const t = table({ harvests: 9 });
@@ -30,5 +40,32 @@ describe("choisir la partie à garder (ADR 0237)", () => {
     expect(server.erased).toEqual(["APPLI"]);
     expect(player(server, app)).toBe("NAVIGATEUR");
     await Promise.all([two.rest(), three.rest()]);
+  });
+
+  it("une autre partie s'ouvre pendant le renouvellement : le choix tient", async () => {
+    const { server, browser, app, openOther } = withOther();
+    await typeCode(server, browser, codeOn(await showCode(server, app)));
+    const slipped = slipIn(server, "refresh_token", () => {
+      openOther(app);
+    });
+    let isAged = false;
+    server.watchers.push((path) => {
+      if (!isAged && path.endsWith("/etat")) {
+        isAged = true;
+        server.expire();
+      }
+      return null;
+    });
+    const page = await chosen(slipped, app, "coming");
+    expect(page.desk?.view()).toMatchObject({ kind: "failed", closes: false });
+    expect(server.erased).toEqual([]);
+    expect(
+      await until(page, (desk) => {
+        desk.retry();
+      }),
+    ).toBe("done");
+    expect(player(server, app)).toBe("NAVIGATEUR");
+    expect(server.erased).toEqual(["APPLI"]);
+    expect(listed(app)).toEqual(["AUTRE"]);
   });
 });

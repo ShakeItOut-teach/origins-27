@@ -404,9 +404,9 @@ describe("une autre partie s'ouvre entre-temps dans une autre fenêtre (ADR 0237
   });
 
   it.each([
-    ["pendant la réponse", '"choisi":true', ["AUTRE"]],
-    ["pendant l'ouverture", "refresh_token", ["NAVIGATEUR", "AUTRE"]],
-  ])("la partie choisie est refusée : une autre ouverte %s reste", async (_, text, left) => {
+    ["pendant la réponse", '"choisi":true', "refused"],
+    ["pendant l'ouverture", "refresh_token", "failed"],
+  ])("la partie choisie est refusée : une autre ouverte %s reste", async (_, text, first) => {
     const { server, browser, app, openOther } = withOther();
     const here = await showCode(server, app);
     await typeCode(server, browser, codeOn(here));
@@ -417,9 +417,14 @@ describe("une autre partie s'ouvre entre-temps dans une autre fenêtre (ADR 0237
       openOther(app);
     });
     const page = await chosen(slipped, app, "coming");
+    expect(page.desk?.view().kind).toBe(first);
+    if (first === "failed")
+      await until(page, (desk) => {
+        desk.retry();
+      });
     expect(page.desk?.view()).toEqual({ kind: "refused", keep: "coming" });
     expect(player(server, app)).toBe("APPLI");
-    expect(listed(app)).toEqual(left);
+    expect(listed(app)).toEqual(["AUTRE"]);
     expect(server.erased).toEqual([]);
     expect(reachable(server, app.storage)).toEqual(expect.arrayContaining(["APPLI", "AUTRE"]));
   });

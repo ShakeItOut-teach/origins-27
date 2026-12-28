@@ -118,7 +118,9 @@ async function openChosen(deps: PassageDeps, swap: Swap): Promise<boolean> {
       throw new Error(`état : ${String(reply.status)}`);
     return true;
   } catch (error) {
-    if (error instanceof SessionLostError) return false;
+    const current = loadSession(deps.storage, SESSION_KEY);
+    const isChosen = current !== null && isSamePlayer(current, chosen);
+    if (error instanceof SessionLostError && isChosen) return false;
     throw error;
   }
 }
