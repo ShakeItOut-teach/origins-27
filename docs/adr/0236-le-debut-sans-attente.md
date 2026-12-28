@@ -104,8 +104,8 @@ Usage (C-17) : aucun geste nouveau. `boostFinish` porte déjà le palier du joue
 
 - **Ouvrir tous les accélérateurs dès le début** : 45 heures à la vingtième minute.
 - **Repartir au premier point au-dessus de la réserve** : voir « Pourquoi attendre la jauge pleine ».
-- **Monter le prix des hauts niveaux d'un cran**, pour rendre la date du joueur présent : le récolteur ne finissait plus dans 3 mondes sur 8, et la perte à quatre
-  visites restait.
+- **Monter le prix des hauts niveaux d'un cran**, pour rendre la date du joueur présent : le récolteur ne sortait plus des eaux dans 5 mondes sur 8, et ce prix ne rendait pas
+  la puissance perdue à quatre visites.
 - **Relancer toutes les minutes** : des réveils pour rien, et un coût qui grandit avec l'absence.
 - **Laisser la relance sans limite de temps** : voir le point 5.
 
@@ -117,7 +117,7 @@ Tableaux avant et après dans `docs/equilibrage/journal.md`, « Le début sans a
 - **Première heure, guidé** (une sortie à la fois) : 25 min 43, puis 15 min 45. Sa plus longue attente ne baisse pas : 2 min 31, puis 2 min 36.
 - **Les huit mondes du contrôle** : tout tient, sans changer une borne ni un prix.
 - **Dix visites au jour 21 ou avant**, contre la version en ligne le 28/12/2026 : 4 mondes sur 24 au lieu de 1 dans le premier lot, mais 22 sur 168 au lieu de 18 en tout. La date moyenne avance de
-  0,2 à 0,3 jour, et un monde est tombé au jour 20. La tolérance d'un monde sur huit (ADR 0250) tient dans les huit mondes du contrôle ; elle était déjà au bord avant.
+  0,2 à 0,3 jour. Au jour 20 : 3 mondes sur 168 au lieu de 1. La tolérance d'un monde sur huit (ADR 0250) tient dans les huit mondes du contrôle ; elle était déjà au bord avant.
 - **Le grand pilleur reste le plus puissant** dans les 24 mondes, devant dix visites et devant le récolteur. Il gagne aussi ses 96 duels sur 96 contre le joueur à dix visites, comme avant.
 
 ## Contrôles

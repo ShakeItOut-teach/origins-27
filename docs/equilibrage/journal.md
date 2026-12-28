@@ -6724,7 +6724,7 @@ la fin de l'heure.
 | 96 mondes des duels (plus bas) | 13     | 12     |
 | **les 168 mondes**             | **18** | **22** |
 
-Le « 4 contre 1 » du premier lot vient surtout du tirage : sur 168 mondes, 11 % puis 13 %. La date moyenne avance de 0,2 à 0,3 jour (± 0,1). Un monde est tombé au jour 20, aucun avant ce changement dans les deux premiers lots. La tolérance
+Le « 4 contre 1 » du premier lot vient surtout du tirage : sur 168 mondes, 11 % puis 13 %. La date moyenne avance de 0,2 à 0,3 jour (± 0,1). Au jour 20 : 1 monde avant, 3 après ; le grand pilleur, 0 puis 1 sur 120. La tolérance
 d'un monde sur huit (12,5 %) tient dans les huit mondes du contrôle, mais elle était déjà juste au bord avant : un autre lot de huit peut la dépasser.
 
 **Écarté :** prix des rangs 13 à 20 à 129 au lieu de 128, avec la jauge pleine. Le récolteur finit 0,9 jour plus tard, et ne sort plus des eaux dans 5 mondes du contrôle sur 8 (1 avec le réglage retenu) ; dix visites au jour 26 dans un monde.
