@@ -1,9 +1,3 @@
-/**
- * Textes français : les 27 chemins, les fourches du souffle, de la perception et du corps
- * (spécification du 2026-12-06). Les noms simples d’abord ; les vrais termes de la biologie sont
- * dans `science.ts`. Aucun chiffre : ils entrent par les paramètres, remplis depuis
- * `BALANCE.paths`.
- */
 export const frPaths = {
   "fork.breath.name": "Respirer",
   "path.photosynthesis.name": "Lumière",
