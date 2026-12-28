@@ -256,6 +256,27 @@ describe("une partie passe du navigateur à l'application (ADR 0237)", () => {
     expect(server.reused).toEqual([]);
   });
 
+  it("deux onglets finissent le même effacement, jeton périmé : renouvelé une seule fois", async () => {
+    const { server, browser, app } = table({ harvests: 9 });
+    const loser = server.issue("NAVIGATEUR");
+    savePassage(app.storage, { step: "erase", secret: "s", loser });
+    server.expire();
+    await Promise.all([finishErasing(depsOf(server, app)), finishErasing(depsOf(server, app))]);
+    expect(server.erased).toEqual(["NAVIGATEUR"]);
+    expect(server.reused).toEqual([]);
+    expect(player(server, browser)).toBeNull();
+  });
+
+  it("un effacement qui vise la partie ouverte n'efface rien", async () => {
+    const { server, app } = table({ harvests: 9 });
+    const loser = server.issue("APPLI");
+    savePassage(app.storage, { step: "erase", secret: "s", loser });
+    await finishErasing(depsOf(server, app));
+    expect(server.erased).toEqual([]);
+    expect(player(server, app)).toBe("APPLI");
+    expect(readPassage(app.storage)).toBeNull();
+  });
+
   it("la session donnée est déjà morte : l'application garde la sienne, rien n'est effacé", async () => {
     const { server, browser, app } = table({ harvests: 9 });
     const here = await showCode(server, app);
