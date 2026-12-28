@@ -897,8 +897,8 @@ et 6 ci-dessous) :
   téléphone et ordinateur. L'onglet de la saison finie et le bouton « Entrer dans la saison
   II » sont l'étape B.
   _Construit le 03/12/2026 :_ dès `F`, l'écran de fermeture prend la place du jeu
-  (`ui/SeasonGate.tsx`, `ui/ClosedSeason.tsx`). Il garde la langue, le compte et la discussion
-  de l'alliance (partie 4.4). Le magasin du jeu y tourne encore : la partie montrée est celle
+  (`ui/SeasonGate.tsx`, `ui/ClosedSeason.tsx`). Il garde le compte, où se change la langue
+  (ADR 0245), et la discussion de l'alliance (partie 4.4). Le magasin du jeu y tourne encore : la partie montrée est celle
   que le serveur a figée, et la visite est comptée. L'écran montre la cellule figée avec le
   niveau de chaque organite (des étiquettes à lire : ni la cellule ni ses organites ne se
   touchent), la planche (avec la ligue et la crise traversée), le podium, puis en bas la place

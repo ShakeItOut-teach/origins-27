@@ -1,8 +1,9 @@
 # ADR 0245 — Le premier chargement ne porte que la langue du joueur
 
 Date : 2026-12-28 · État : acceptée pour la décision du propriétaire du 21/12/2026 (ADR 0152,
-décision 8) ; les choix techniques ci-dessous sont ceux de Claude. Complète l'ADR 0152. Applique F-15
-sans toucher à son plafond.
+décision 8) ; les choix techniques ci-dessous sont ceux de Claude. Complète l'ADR 0152. Change en
+partie l'ADR 0202 (point 3 : comment se lit un texte du gardien) et l'ADR 0098 (point 7 : le bouton de
+langue de la saison close). Applique F-15 sans toucher à son plafond.
 
 ## Contexte
 
@@ -37,17 +38,29 @@ le mène à 376,5 Ko. Le plafond ne monte pas.
    G-38) : réessayer, puis, au second échec, recharger la page ; le choix est alors gardé avant de
    recharger. C'est le mécanisme des vues à la demande (`lazyPart.ts`), avec le même compte des échecs.
    Si le réseau revient pendant que la rangée est à l'écran, la langue arrive seule ; la fiche fermée,
-   la demande est oubliée.
-5. **La langue du joueur ne vient pas au démarrage** : le jeu essaie l'autre, sans toucher au choix
-   gardé, et la prochaine ouverture retrouve la sienne. Si aucune ne vient, « Le jeu ne répond pas »
-   s'affiche, et le jeu réessaie au retour du réseau, ou après 3, 6, 12, 24, 48 puis 60 secondes.
-6. **La saison close** a son propre bouton de langue : il dit la même attente et le même échec.
+   la demande est oubliée, même en pleine attente. L'attente dure 10 secondes au plus (F-04), puis
+   l'échec se dit ; le fichier qui arrive quand même ensuite est pris, tant que la fiche est ouverte.
+5. **La langue du joueur ne vient pas au démarrage** (échec, ou 10 secondes sans réponse) : le jeu
+   s'ouvre dans l'autre, sans toucher au choix gardé. La rangée « Langue » dit que la sienne manque, et
+   le jeu la redemande seul, au retour du réseau ou après 3, 6, 12, 24, 48 puis 60 secondes : dès
+   qu'elle arrive, tout l'écran la prend, sans fermer une fiche ni perdre une saisie.
+6. **Aucune ne vient** : « Le jeu ne répond pas » s'affiche, au plus tard après 20 secondes, et le jeu
+   réessaie au même rythme. Après deux tours perdus, si le site répond, la page se recharge **une seule
+   fois** : une mise en ligne a pu remplacer les fichiers, et l'ancienne page ne connaît que les anciens
+   noms. La marque de ce rechargement est gardée dans l'onglet avant de recharger
+   (`o27.langue-rechargee.v1`), et ne s'efface que quand une langue arrive : jamais deux de suite. Site
+   muet, ou onglet qui ne garde rien : pas de rechargement, le bouton « Recharger » reste.
+7. **Saison close, la langue se change dans « Ma partie », comme en jeu.** Le bouton séparé, que celui du
+   compte recouvrait entièrement, est retiré ; celui du compte retrouve son icône au trait, qui se
+   dessinait en noir sur noir.
 
 ## Les cas
 
 - **Site ouvert pendant une mise en ligne** (C-16) : l'ancien fichier de l'autre langue n'existe plus,
   l'hébergeur rend la page à sa place. L'import échoue, la rangée propose de réessayer puis de
-  recharger ; la page rechargée est la nouvelle, dans la langue voulue.
+  recharger ; la page rechargée est la nouvelle, dans la langue voulue. Au démarrage, c'est le point 6.
+- **Stockage refusé** : la langue de l'appareil sert, et rien n'est lu avant le renvoi de l'ancienne
+  adresse (ADR 0132).
 - **Application installée, hors connexion** (F-21) : le service worker garde la langue du joueur comme
   le reste du code, et la recopie quand sa réserve change de nom, puisque la page la nomme. L'autre
   langue n'est pas gardée tant qu'elle n'a pas servi : la rangée le dit.
@@ -73,15 +86,22 @@ le mène à 376,5 Ko. Le plafond ne monte pas.
 
 |                              | avant    | après                         |
 | ---------------------------- | -------- | ----------------------------- |
-| Code du premier chargement   | 369,5 Ko | 341,4 Ko, dont 36,1 de textes |
-| Styles du premier chargement | 19,3 Ko  | 19,4 Ko                       |
+| Code du premier chargement   | 369,5 Ko | 341,5 Ko, dont 36,1 de textes |
+| Styles du premier chargement | 19,3 Ko  | 19,3 Ko                       |
 
 Vingt-huit Ko libérés. À débit ralenti (200 Ko/s, 300 ms d'attente), trois essais chacun : l'arrivée
 s'affiche en 10,1 s avant, en 9,7 à 9,9 s après.
 
 **Laissé de côté** : la décision 8 retirait aussi les textes des vues à la demande (`hero.*`, `story.*`,
 `cut.*`, `arrival.*`). Mesurés dans le fichier de langue, ils pèsent 3,0 Ko à eux quatre : ce sera un
-autre changement (C-13).
+autre changement (C-13). Les textes qui viennent déjà avec leurs écrans (`@o27/data/guard`,
+`centrosome`, `updates`, `legal`) y restent dans les deux langues : ils ne pèsent rien au premier
+chargement.
+
+**Écart réparé (C-13).** Le commit `91863c60` mêlait au chargement un rangement sans effet : les vrais
+termes sortis de `packages/data/src/i18n/science.ts` vers `science-fr.ts` et `science-en.ts`. Ce
+rangement est entré d'abord, seul, par sa propre branche `rangement-vrais-termes` (commit `0718c55a`),
+fusionnée ensuite dans celle-ci. L'historique n'est pas réécrit.
 
 ## Vérifier
 
