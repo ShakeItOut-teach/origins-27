@@ -96,6 +96,13 @@ const SEEN = `(() => {
 
 const LAST = `[...document.querySelectorAll(".hero-task")].at(-2)?.scrollIntoView({ block: "center" })`;
 
+const EMOJI = `(() => {
+  const all = [...document.querySelectorAll(".hero-task")];
+  const one = all.find((task) => /[ée]moji/i.test(task.textContent));
+  one?.scrollIntoView({ block: "center" });
+  return one !== undefined;
+})()`;
+
 const SHOWN = `(() => {
   const sheet = document.querySelector('${byId("rival-sheet")}');
   return sheet?.textContent.includes(${JSON.stringify(String(ALLY.slot + 1))}) === true;
@@ -132,6 +139,10 @@ async function look(page, size, name) {
   await page.evaluate(LAST);
   await sleep(300);
   await shoot(page, OUT, size, `${LANG}-quetes-${name}-bas`);
+  if (await page.evaluate(EMOJI)) {
+    await sleep(300);
+    await shoot(page, OUT, size, `${LANG}-quetes-${name}-emoji`);
+  }
   await page.evaluate(SEEN);
   await sleep(300);
   const found = [
