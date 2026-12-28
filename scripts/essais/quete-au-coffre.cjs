@@ -112,6 +112,7 @@ async function openSettings(page) {
   await sleep(500);
 }
 
+const ranks = (led) => led.map((name) => name.split("/")[1]).join();
 const problem = (bad, text) => (bad ? [text] : []);
 
 async function arrivedAt(page, id) {
@@ -131,7 +132,7 @@ async function arrival(page, size) {
   const found = await arrivedAt(page, "claim-3");
   await photo(page, size, "arrivee-au-coffre");
   const { led, on, opened } = await page.evaluate(memory);
-  found.push(...problem(!on || opened !== 0 || led.join() !== "3", `gardé : ${String(led)}`));
+  found.push(...problem(!on || opened !== 0 || ranks(led) !== "3", `gardé : ${String(led)}`));
   await page.tap(byId("tab-map"));
   await sleep(4000);
   const back = await page.evaluate(HERE);
@@ -143,7 +144,7 @@ async function several(page) {
   await sleep(4200);
   const found = await arrivedAt(page, "claim-1");
   const { led } = await page.evaluate(memory);
-  return [...found, ...problem(led.join() !== "1,3,5", `un seul voyage : ${String(led)}`)];
+  return [...found, ...problem(ranks(led) !== "1,3,5", `un seul voyage : ${String(led)}`)];
 }
 
 const CLOSE_SCENE = `(() => {
@@ -177,7 +178,7 @@ async function third(page, size) {
       small,
     };
   })()`);
-  found.push(...problem(size.width >= 412 && note.lines > 2, `${String(note.lines)} lignes`));
+  found.push(...problem(note.lines > 2, `${String(note.lines)} lignes`));
   found.push(...problem(note.small > 0, "un bouton sous 44 px"));
   await page.tap(byId("quest-trip-stop"));
   await sleep(600);
@@ -185,6 +186,20 @@ async function third(page, size) {
   found.push(...problem(await page.evaluate(has("quest-trip-note")), "la fenêtre reste"));
   found.push(...problem(kept.on || !kept.told || kept.opened !== 3, JSON.stringify(kept)));
   return found;
+}
+
+async function legend(page) {
+  await restart(page, { trip: null, finished: [3] });
+  await page.tap(byId("tab-map"));
+  await sleep(700);
+  await page.tap(byId("cut-legend-open"));
+  await sleep(2600);
+  const open = await page.evaluate(has("cut-legend-panel"));
+  const found = problem(!open, "la légende de la carte ne s'ouvre pas");
+  found.push(...problem((await page.evaluate(HERE)).chests, "l'aide ouverte n'est pas respectée"));
+  await page.tap(byId("tab-stories"));
+  await sleep(3000);
+  return [...found, ...(await arrivedAt(page, "claim-3"))];
 }
 
 async function settings(page, size) {
@@ -232,6 +247,7 @@ const SCENES = [
   { name: "arrivee", act: arrival },
   { name: "ensemble", act: several },
   { name: "troisieme", act: third },
+  { name: "legende", act: legend },
   { name: "reglage", act: settings },
   { name: "attente", act: waits },
 ];
