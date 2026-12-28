@@ -368,6 +368,18 @@ describe("le serveur refuse après coup (F-05, G-18)", () => {
     expect(isOff(map.html(), "descend")).toBe(true);
   });
 
+  it("refusé pour une attaque, entendu après son combat : la fiche ne parle plus d'attaque", () => {
+    const map = overMap();
+    map.become({ open: { type: "rise" } });
+    map.confirm();
+    const reports = [{ ...REPORT, at: NOW + 30_000 }];
+    map.become({ open: null, state: player(2, { now: NOW + 60_000, reports }) });
+    map.refuse("underAttack");
+    expect(map.html()).not.toContain(said("state.moveUnderAttack"));
+    expect(map.html()).toContain(said("state.descendLost"));
+    expect(isOff(map.html(), "descend")).toBe(false);
+  });
+
   it("refusé pendant que la carte est cachée, il se dit au retour sur la carte, une seule fois", () => {
     const map = overMap(player(2), true);
     map.refuse("underAttack");
@@ -432,6 +444,6 @@ describe("le serveur refuse après coup (F-05, G-18)", () => {
     expect(isOff(fought(NOW - 1, "defense"), "descend")).toBe(true);
     expect(isOff(fought(NOW + 1, "raid"), "descend")).toBe(true);
     expect(isOff(fought(NOW + 1, "defense"), "descend")).toBe(false);
-    expect(fought(NOW + 1, "defense")).not.toContain(said("state.descendLost"));
+    expect(fought(NOW + 1, "defense")).toContain(said("state.descendLost"));
   });
 });

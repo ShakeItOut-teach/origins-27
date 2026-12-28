@@ -120,8 +120,8 @@ export function attackStands(state: PlayerState, refused: DescentRefused | undef
   return !state.reports.some(({ kind, at }) => kind === "defense" && at > refused.at);
 }
 
-export function descentLost(refused: DescentRefused | undefined): boolean {
-  return refused !== undefined && refused.code !== "underAttack";
+export function descentLost(state: PlayerState, refused: DescentRefused | undefined): boolean {
+  return refused !== undefined && !attackStands(state, refused);
 }
 
 export function descentRefusalKey(state: PlayerState, isAttacked: boolean): TextKey | null {

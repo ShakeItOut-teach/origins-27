@@ -52,7 +52,7 @@ export function MigrateSheet(props: Props) {
     if (arrival !== null) onMoved(arrival);
   };
   const refusal = descentRefusalKey(state, isAttacked);
-  const isLost = descentLost(props.refused);
+  const isLost = descentLost(state, props.refused);
   const isRefused = isLost || refusal !== null || migrateRefusal(state, lang) !== null;
   const title =
     isLeaving && descent !== null
