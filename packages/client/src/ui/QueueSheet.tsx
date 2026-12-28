@@ -17,16 +17,17 @@ import "./QueueSheet.css";
 export function QueueSheet(props: {
   readonly state: PlayerState;
   readonly lang: Lang;
-  readonly onOrder: (order: Order) => void;
+  readonly onOrder: (order: Order) => boolean;
   readonly onClose: () => void;
   readonly returnFocus: () => HTMLElement | null;
 }) {
   const { state, lang, onOrder, onClose } = props;
   const closeLabel = translate(lang, "action.close");
   const running = runningLine(state, lang);
-  const boost = (order: Order): void => {
-    if (order.type === "useBoost") noteGesture("queueBoost");
-    onOrder(order);
+  const boost = (order: Order): boolean => {
+    const accepted = onOrder(order);
+    if (accepted && order.type === "useBoost") noteGesture("queueBoost");
+    return accepted;
   };
   return (
     <Dialog

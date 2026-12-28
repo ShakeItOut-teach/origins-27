@@ -25,6 +25,7 @@ import { keepPinchSettingOn, viewportContent } from "./game/pinch";
 import { keepSoundSettingsOn } from "./game/soundSettings";
 import { TRIAL_SAVE_KEY, readSpeed, resetTrial, trialClock } from "./game/speed";
 import { NameReports } from "./game/reportDesk";
+import { OrderRefusals } from "./game/orderRefusals";
 import { SAVE_KEY, createStore } from "./game/store";
 import { forgetArrival } from "./game/arrival";
 import { friendAddress, keepFriend } from "./game/friendLink";
@@ -322,26 +323,28 @@ function Root() {
         <Friends.Provider value={desk}>
           <NameReports.Provider value={reportDesk}>
             <Raiding.Provider value={raiding}>
-              <SeasonGate
-                store={store}
-                clock={clock}
-                session={api?.session ?? null}
-                account={api?.account ?? null}
-                community={api?.community ?? null}
-                installer={installer}
-                onAccountDeleted={() => {
-                  // Le compte n'existe plus : l'appareil oublie la partie et repart de zéro.
-                  window.localStorage.removeItem(SAVE_KEY);
-                  forgetArrival(window.localStorage);
-                  window.location.reload();
-                }}
-                lang={lang}
-                onSwitchLang={() => {
-                  const next = lang === "fr" ? "en" : "fr";
-                  saveLang(window.localStorage, next);
-                  setLang(next);
-                }}
-              />
+              <OrderRefusals value={store.onRefused}>
+                <SeasonGate
+                  store={store}
+                  clock={clock}
+                  session={api?.session ?? null}
+                  account={api?.account ?? null}
+                  community={api?.community ?? null}
+                  installer={installer}
+                  onAccountDeleted={() => {
+                    // Le compte n'existe plus : l'appareil oublie la partie et repart de zéro.
+                    window.localStorage.removeItem(SAVE_KEY);
+                    forgetArrival(window.localStorage);
+                    window.location.reload();
+                  }}
+                  lang={lang}
+                  onSwitchLang={() => {
+                    const next = lang === "fr" ? "en" : "fr";
+                    saveLang(window.localStorage, next);
+                    setLang(next);
+                  }}
+                />
+              </OrderRefusals>
             </Raiding.Provider>
           </NameReports.Provider>
         </Friends.Provider>

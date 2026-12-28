@@ -18,7 +18,7 @@ const queued: PlayerState = {
   buildQueue: [{ organelle: "vacuole", toLevel: 7, paid: { sugar: 0, bricks: 0 } }],
 };
 const rendered = (state: PlayerState): unknown =>
-  renderHeld(BuildQueue, { state, lang: "fr", onOrder: () => undefined });
+  renderHeld(BuildQueue, { state, lang: "fr", onOrder: () => true });
 const sheetOf = (state: PlayerState) => propsOf(rendered(state), QueueSheet);
 const touch = (state: PlayerState): void => {
   const button = walk(rendered(state)).find(({ type }) => type === "button");

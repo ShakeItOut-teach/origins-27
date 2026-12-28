@@ -32,7 +32,7 @@ function queued(): PlayerState {
   };
 }
 
-const sheet = (state: PlayerState, onOrder: (order: Order) => void, lang: "fr" | "en" = "fr") =>
+const sheet = (state: PlayerState, onOrder: (order: Order) => boolean, lang: "fr" | "en" = "fr") =>
   createElement(QueueSheet, {
     state,
     lang,
@@ -41,7 +41,7 @@ const sheet = (state: PlayerState, onOrder: (order: Order) => void, lang: "fr" |
     returnFocus: () => null,
   });
 const shown = (state: PlayerState, lang: "fr" | "en" = "fr"): string =>
-  renderToStaticMarkup(sheet(state, () => undefined, lang));
+  renderToStaticMarkup(sheet(state, () => true, lang));
 
 const seen = (markup: string): string => markup.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ");
 
@@ -111,6 +111,7 @@ describe("la fiche de la file des chantiers (ADR 0179)", () => {
       lang: "fr",
       onOrder: (order) => {
         sent.push(order);
+        return true;
       },
       onClose: () => undefined,
       returnFocus: () => null,

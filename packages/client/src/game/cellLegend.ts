@@ -14,12 +14,12 @@ import type { Lang } from "./text";
 
 export function queueLegend(state: PlayerState, lang: Lang): LegendEntry[] {
   const running = runningLine(state, lang);
-  const facts = [
-    ...(running === null ? [] : [running.what, ...running.when]),
-    ...queueLines(state, lang).flatMap((one) => [one.what, ...one.costs, ...one.when]),
-  ];
+  const lines = queueLines(state, lang);
+  const head = running === null ? [] : factIcons([running.what, ...running.when]);
   const boost = boostChoices(state, "construction").length > 0 ? [line("boost")] : [];
-  return legendOf(lang, [line("queue"), ...factIcons(facts), ...boost, line("remove")]);
+  const waiting = factIcons(lines.flatMap((one) => [one.what, ...one.costs, ...one.when]));
+  const remove = lines.some((one) => one.removeLabel !== null) ? [line("remove")] : [];
+  return legendOf(lang, [line("queue"), ...head, ...boost, ...waiting, ...remove]);
 }
 
 export function cellLegend(

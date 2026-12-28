@@ -43,7 +43,7 @@ interface Props {
   readonly onPick: (id: OrganelleId) => void;
   /** Ouvre la fiche d'un organite. */
   readonly onOpen: (id: OrganelleId) => void;
-  readonly onOrder: (order: Order) => void;
+  readonly onOrder: (order: Order) => boolean;
   readonly waiting?: Partial<Record<Rubric, Waiting>> | undefined;
   /** La cellule vivante. */
   readonly children: ReactNode;

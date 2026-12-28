@@ -14,7 +14,7 @@ import "./BuildQueue.css";
 export function BuildQueue(props: {
   readonly state: PlayerState;
   readonly lang: Lang;
-  readonly onOrder: (order: Order) => void;
+  readonly onOrder: (order: Order) => boolean;
 }) {
   const { state, lang } = props;
   const queue = state.buildQueue;

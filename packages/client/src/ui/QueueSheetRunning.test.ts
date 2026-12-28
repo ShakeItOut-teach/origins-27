@@ -2,7 +2,7 @@ import { MICRO, applyOrder, createPlayer, orderTier } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import type { Order } from "@o27/data";
 import type * as React from "react";
-import { createElement } from "react";
+import { createElement, isValidElement } from "react";
 import type { ReactElement, ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -49,7 +49,7 @@ const shown = (state: PlayerState, lang: "fr" | "en" = "fr"): string =>
     createElement(QueueSheet, {
       state,
       lang,
-      onOrder: () => undefined,
+      onOrder: () => true,
       onClose: () => undefined,
       returnFocus: () => null,
     }),
@@ -68,22 +68,27 @@ type Pressed = ReactElement<{
   readonly onClick: (event: { readonly timeStamp: number }) => void;
 }>;
 
-function finishing(first: PlayerState) {
+function finishing(first: PlayerState, accepts = true) {
   let state = first;
   const sent: Order[] = [];
-  const onOrder = (order: Order): void => {
+  const onOrder = (order: Order): boolean => {
     sent.push(order);
+    if (!accepts) return false;
     const step = applyOrder(state, order, state.now);
     if (step.ok) state = step.state;
+    return step.ok;
   };
   const props = () => ({
     ...{ state, onOrder, onClose: () => undefined, returnFocus: () => null },
     lang: "fr" as const,
   });
   const sheet = mountLive(QueueSheet, props());
-  const toolsProps = () => {
+  const inside = () => {
     const dialog = sheet.tree() as ReactElement<{ children: (id: string) => ReactNode }>;
-    const found = walk(dialog.props.children("t")).find((one) => one.type === BoostTools);
+    return walk(dialog.props.children("t"));
+  };
+  const toolsProps = () => {
+    const found = inside().find((one) => one.type === BoostTools);
     if (found === undefined) throw new Error("pas de bouton pour finir");
     return found.props as Parameters<typeof BoostTools>[0];
   };
@@ -91,6 +96,10 @@ function finishing(first: PlayerState) {
   return {
     sent,
     state: () => state,
+    head: (): unknown => {
+      const list = inside().find((one) => one.type === "ol");
+      return (list?.props.children as readonly unknown[] | undefined)?.[0];
+    },
     touch: (id: string, timeStamp: number) => {
       const button = (walk(tools.tree()) as Pressed[]).find(
         (one) => one.props["data-testid"] === id,
@@ -173,6 +182,26 @@ describe("le chantier en cours, en tête de la fiche de la file", () => {
     expect(pendingGestures(shelf)).toEqual({ queueBoost: 1 });
   });
 
+  it("ne compte pas un ordre d'accélérateur refusé", () => {
+    finishing(working(), false).touch("boost-whole-construction", 1000);
+    expect(pendingGestures(shelf)).toEqual({});
+  });
+
+  it("la ligne en tête garde sa place et sa clé quand le suivant y monte", () => {
+    const player = finishing(working());
+    for (const turn of [0, 1]) {
+      if (turn === 1) player.touch("boost-whole-construction", 1000);
+      const head = player.head();
+      expect(isValidElement(head), String(turn)).toBe(true);
+      const li = head as ReactElement<{ readonly "data-testid"?: string }>;
+      expect(li.type).toBe("li");
+      expect(li.props["data-testid"]).toBe("build-queue-running");
+      expect(li.key).toBeNull();
+      expect(walk(li).some((one) => one.type === BoostTools)).toBe(true);
+    }
+    expect(player.state().construction).toMatchObject({ organelle: "vacuole", toLevel: 7 });
+  });
+
   it("aucun bouton ni légende des accélérateurs avant leur palier (F-03)", () => {
     const before = working({ tier: OPENS - 1 });
     expect(runningOf(shown(before))).not.toBe("");
@@ -206,6 +235,37 @@ describe("le chantier en cours, en tête de la fiche de la file", () => {
     const named = queueLegend(working(), "fr").map(({ id }) => id);
     for (const icon of icons) expect(named, icon).toContain(icon);
     expect(icons).toContain("boost");
+  });
+});
+
+describe("le « ? » de la fiche de la file (G-60)", () => {
+  const iconsOf = (html: string): string[] => [
+    ...new Set(
+      [...html.matchAll(/data-(?:icon|glyph)="([^"]+)"/g)]
+        .map((one) => one[1] ?? "")
+        .filter((icon) => !["help", "close"].includes(icon)),
+    ),
+  ];
+  const namedOf = (state: PlayerState): string[] =>
+    queueLegend(state, "fr")
+      .map(({ id }) => id)
+      .filter((id) => id !== "level");
+
+  it("la file vidée, son « ? » ne nomme plus le bouton qui retire (G-60)", () => {
+    const alone = working({ buildQueue: [] });
+    const html = shown(alone);
+    expect(html).not.toContain('data-icon="remove"');
+    expect(namedOf(alone)).not.toContain("remove");
+    for (const icon of iconsOf(html)) expect(namedOf(alone), icon).toContain(icon);
+    for (const id of namedOf(alone)) expect(iconsOf(html), id).toContain(id);
+    expect(namedOf(working())).toContain("remove");
+  });
+
+  it("son « ? » nomme les icônes dans l'ordre où elles paraissent", () => {
+    expect(namedOf(working())).toEqual(iconsOf(shown(working())));
+    const named = namedOf(working());
+    expect(named.indexOf("boost")).toBeLessThan(named.indexOf("organelle-vacuole"));
+    expect(named.indexOf("boost")).toBeLessThan(named.indexOf("sugar"));
   });
 });
 

@@ -1,6 +1,7 @@
 import { boostChoices, boostsKept } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import type { BoostTarget, Order } from "@o27/data";
+import { useBoostRefused } from "../game/boostRefused";
 import { useBoostTap } from "../game/boostTap";
 import { boostWords } from "../game/boostWords";
 import { fillText, translate } from "../game/text";
@@ -13,11 +14,14 @@ interface Props {
   readonly state: PlayerState;
   readonly lang: Lang;
   readonly target: BoostTarget;
-  readonly onOrder: (order: Order) => void;
+  readonly onOrder: (order: Order) => boolean | undefined;
 }
 
 export function BoostTools({ state, lang, target, onOrder }: Props) {
-  const tap = useBoostTap(onOrder);
+  const [refused, answered] = useBoostRefused(target);
+  const tap = useBoostTap((order) => {
+    answered(onOrder(order) !== false);
+  });
   const n = boostsKept(state);
   return (
     <div className="sheet-tools">
@@ -44,6 +48,11 @@ export function BoostTools({ state, lang, target, onOrder }: Props) {
         );
       })}
       <UndoButton state={state} lang={lang} target={target} onOrder={onOrder} />
+      {refused !== null && (
+        <p className="sheet-boost-refused" role="status" data-testid={`boost-refused-${target}`}>
+          {translate(lang, refused)}
+        </p>
+      )}
     </div>
   );
 }
