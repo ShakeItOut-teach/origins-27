@@ -151,17 +151,22 @@ session (rotation des jetons de Supabase).
    **Sauf si un déménagement y est déjà noté** : il se règle d'abord, comme à une visite
    ordinaire, avant que le jeu ne s'ouvre. Sinon l'ancienne adresse, qui n'a plus de session,
    ouvrirait un compte neuf derrière un lien refusé, et la visite suivante en effacerait la clé.
-   - La partie est arrivée : la page part pour la nouvelle adresse, sur la partie.
+   - La partie est arrivée : la page part pour la nouvelle adresse, sur la partie, et le lien
+     abandonné s'y dit : « Ce lien a expiré », et où le redemander.
    - Elle est restée ici : la session est reprise, le jeu s'ouvre dessus et le lien se dit comme
-     d'habitude ; la fenêtre du déménagement attend la visite suivante.
+     d'habitude ; la fenêtre du déménagement attend la visite suivante. C'est vrai aussi quand le
+     jeton confié a expiré et que la question passe par la nouvelle adresse.
    - Pas de réseau : rien ne s'ouvre, et le lien reste dans l'adresse pour l'essai suivant.
 
    La règle vaut pour tout lien : seul le service des comptes sait si un code est encore bon, et
    le lui demander demanderait d'ouvrir une session avant d'avoir réglé l'autre. Un lien encore
    valable pour retrouver une autre partie n'est donc pas ouvert quand la partie d'ici est déjà
-   arrivée : le joueur le redemande à la nouvelle adresse. Jusque-là, l'ancienne ouvrait cette
-   autre partie et l'oubliait à la visite suivante. Un lien qui lie un courriel n'y perd rien : le
-   courriel est lié dès que le lien est ouvert, avant le retour au jeu.
+   arrivée : le joueur le redemande à la nouvelle adresse, qui le lui dit. Pour cela, la page qui
+   part avec un lien emporte dans sa requête l'erreur que Supabase pose lui-même sur un lien mort
+   (`?error_code=otp_expired`), jamais le code du lien ; le retour par la nouvelle adresse la
+   garde. Jusque-là, l'ancienne ouvrait cette autre partie et l'oubliait à la visite suivante. Un lien qui lie un courriel n'y perd rien : le
+   courriel est lié dès que le lien est ouvert, avant le retour au jeu ; on n'en parle donc que s'il
+   revient avec une erreur.
 
 10. **L'ancienne adresse reste en ligne**, sans limite de date : c'est elle qui fait déménager les
     parties et qui renvoie les vieux liens. La fermer serait une décision du propriétaire.

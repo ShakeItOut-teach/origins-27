@@ -10,7 +10,7 @@
  * blanche.
  */
 import { cutLate } from "./game/callTime";
-import { isLinkReturn } from "./game/linkAddress";
+import { bringsCode, isLinkReturn, readLinkReturn } from "./game/linkAddress";
 import {
   ARRIVAL_PARAM,
   STAY_KEY,
@@ -20,11 +20,13 @@ import {
   homeUrl,
   isFormerHost,
   readArrival,
+  readJson,
   readPending,
   returnedIn,
 } from "./game/newAddress";
 import type { PageLocation } from "./game/newAddress";
 import type { PushHandle } from "./game/newAddressMove";
+import { LINK_KEY } from "./game/session";
 import type { Post, SessionLocks } from "./game/session";
 import type { AddressView } from "./ui/AddressMoveSheet";
 
@@ -109,6 +111,17 @@ function storageOf(browser: Browser): Storage | null {
   }
 }
 
+function leavesLink(at: PageLocation, storage: Storage): boolean {
+  if (!isLinkReturn(at)) return false;
+  return !bringsCode(at) || readJson(storage, LINK_KEY)?.purpose !== "link";
+}
+
+function tellingLink(url: string): string {
+  const next = new URL(url);
+  next.searchParams.set("error_code", "otp_expired");
+  return next.href;
+}
+
 async function atFormer(browser: Browser, post: Post, storage: Storage) {
   const move = await import("./game/newAddressMove");
   const outcome = await move.leaveFormer({
@@ -127,7 +140,7 @@ async function atFormer(browser: Browser, post: Post, storage: Storage) {
       ]),
   });
   if (outcome.kind === "go") {
-    browser.go(outcome.url);
+    browser.go(leavesLink(browser.location, storage) ? tellingLink(outcome.url) : outcome.url);
     return never();
   }
   if (outcome.kind === "play") return null;
@@ -156,7 +169,8 @@ async function atHome(browser: Browser, post: Post, storage: Storage) {
     : arrive.returnHome(deps, returned));
   // Un code renvoyé, fini sans avoir été pris : l'ancienne adresse reprend sa partie.
   if (outcome.kind === "go") {
-    browser.go(outcome.url);
+    const told = readLinkReturn(browser.location).kind === "refused";
+    browser.go(told ? tellingLink(outcome.url) : outcome.url);
     return never();
   }
   if (outcome.kind === "none" || outcome.kind === "lost") return null;
@@ -192,7 +206,7 @@ export async function settleAddress(
   if (server === null) return null;
   const former = isFormerHost(at.hostname);
   const storage = storageOf(browser);
-  const linked = former && isLinkReturn({ search: at.search, hash: at.hash });
+  const linked = former && isLinkReturn(at);
   if (linked && (storage === null || readPending(storage) === null)) return null;
   if (storage === null) {
     if (!former) return null;

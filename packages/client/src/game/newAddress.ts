@@ -182,7 +182,7 @@ export function backUrl(from: string, code: string): string {
 }
 
 /** La valeur JSON rangée sous `key`, ou `null` (absente, abîmée, ou stockage bloqué). */
-function readJson(storage: SessionStorage, key: string): Record<string, unknown> | null {
+export function readJson(storage: SessionStorage, key: string): Record<string, unknown> | null {
   try {
     const value: unknown = JSON.parse(storage.getItem(key) ?? "null");
     return isRecord(value) ? value : null;

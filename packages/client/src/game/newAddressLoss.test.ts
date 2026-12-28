@@ -292,12 +292,13 @@ describe("à l'ancienne adresse, un lien par courriel ouvert pendant un déména
   const REFUSED = ["?code=dejaservi", "#error_code=otp_expired", "#access_token=x"];
 
   it.each(REFUSED)(
-    "lien refusé (%s), partie arrivée : rien de joué ensuite n'est perdu",
+    "lien refusé (%s), partie arrivée : la partie s'ouvre et le lien se dit",
     async (link) => {
       const { world, me } = withGame();
       await world.travel(`https://${OLD}/`);
       const { trail } = await world.travel(`https://${OLD}/${link}`);
-      const { player } = await harvestOn(world, trail.at(-1) ?? "");
+      const { player, link: told } = await harvestOn(world, trail.at(-1) ?? "");
+      expect(told).toBe("expired");
       const next = await world.travel(`https://${OLD}/`);
       expect(playerAt(world, new URL(next.trail.at(-1) ?? "").hostname)).toBe(player);
       expect(player).toBe(me);
@@ -319,6 +320,42 @@ describe("à l'ancienne adresse, un lien par courriel ouvert pendant un déména
       expect(player).toBe(me);
     },
   );
+
+  it.each(REFUSED)(
+    "lien refusé (%s), jeton confié expiré : la partie reprise ici s'ouvre et le lien se dit",
+    async (link) => {
+      const { world, me } = withGame();
+      await departFrom(world);
+      world.advance(2 * HOUR);
+      world.server.expireAccess(readPending(world.storageOf(OLD))?.session.access ?? "");
+      const { trail, last } = await world.travel(`https://${OLD}/${link}`);
+      expect(last).toEqual({ kind: "opened", boot: null });
+      expect(new URL(trail.at(-1) ?? "").hostname).toBe(OLD);
+      expect(await harvestOn(world, trail.at(-1) ?? "")).toEqual({ player: me, link: "expired" });
+      expect(viewOf(await world.visit(`https://${OLD}/`))).toEqual({ kind: "stay" });
+      expect(world.server.state.reused).toEqual([]);
+    },
+  );
+
+  it("un code encore valable, un lien ouvert : la partie arrive et le lien se dit", async () => {
+    const { world, me } = withGame();
+    await departFrom(world);
+    const { trail, last } = await world.travel(`https://${OLD}/?code=dejaservi`);
+    expect(viewOf(last)).toEqual({ kind: "moved" });
+    expect(await harvestOn(world, trail.at(-1) ?? "")).toEqual({ player: me, link: "expired" });
+  });
+
+  it.each([
+    ["?code=valable", "none"],
+    ["#error_code=otp_expired", "expired"],
+  ])("un lien qui liait un courriel (%s) : on n'en parle que s'il a manqué", async (link, told) => {
+    const { world, me } = withGame();
+    await world.travel(`https://${OLD}/`);
+    const asked = { verifier: "v", askedAt: world.clock.now, purpose: "link", emailHash: "e" };
+    world.storageOf(OLD).setItem(LINK_KEY, JSON.stringify(asked));
+    const { trail } = await world.travel(`https://${OLD}/${link}`);
+    expect(await harvestOn(world, trail.at(-1) ?? "")).toEqual({ player: me, link: told });
+  });
 
   it("pas de réseau : rien ne s'ouvre, et le lien reste dans l'adresse pour l'essai suivant", async () => {
     const { world } = withGame();
