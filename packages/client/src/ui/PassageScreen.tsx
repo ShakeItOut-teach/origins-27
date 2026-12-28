@@ -3,6 +3,7 @@ import type { KeptDesk } from "../game/keptDesk";
 import type { PassageDesk, PassageView } from "../game/passageDesk";
 import { usePassagePoll } from "../game/usePassagePoll";
 import type { PassageSide, PassageWords } from "../game/passageText";
+import { BootWait } from "./BootWait";
 import { KeptGameList } from "./KeptGameEntries";
 import { PassageChoice, PassageErase } from "./PassageChoice";
 import { PassageCode } from "./PassageCode";
@@ -31,7 +32,7 @@ const actsOf = (desk: PassageDesk): Readonly<Record<PassageAct, () => void>> => 
 
 type Told = Extract<
   PassageView,
-  { kind: "ask" | "loading" | "expired" | "done" | "refused" | "failed" | "gone" }
+  { kind: "ask" | "expired" | "done" | "refused" | "failed" | "gone" }
 >;
 
 function noteOf(view: Told, side: PassageSide, { games }: KeptDesk): PassageNoteKind {
@@ -112,8 +113,9 @@ export function PassageScreen({ desk, words, now, kept }: Props) {
       );
     case "erase":
       return <PassageErase {...{ words, busy, view }} onBack={desk.unpick} onErase={desk.erase} />;
-    case "ask":
     case "loading":
+      return <BootWait lang={words.lang} />;
+    case "ask":
     case "expired":
     case "done":
     case "refused":

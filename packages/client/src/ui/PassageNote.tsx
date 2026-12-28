@@ -12,7 +12,6 @@ export type PassageNoteKind =
   | "ready"
   | "lost"
   | "gone"
-  | "loading"
   | "expired"
   | "done"
   | "stayed"
@@ -26,20 +25,20 @@ export type PassageNoteKind =
 export type PassageAct = "find" | "play" | "cancel" | "back" | "again" | "retry";
 type Look = "main" | "quiet";
 
+type NoteKey = PassageTextKey | "late.title" | "late.text";
+
 interface Note {
-  readonly title: PassageTextKey;
-  readonly texts: (side: PassageSide) => readonly PassageTextKey[];
+  readonly title: NoteKey;
+  readonly texts: (side: PassageSide) => readonly NoteKey[];
   readonly acts: readonly (readonly [PassageAct, Look])[];
 }
 
-const plain = (
-  kind: "failed" | "full" | "refused" | "expired" | "ask",
-): Pick<Note, "title" | "texts"> => ({
+const plain = (kind: "full" | "refused" | "expired" | "ask"): Pick<Note, "title" | "texts"> => ({
   title: `passage.${kind}.title`,
   texts: () => [`passage.${kind}.text`],
 });
 
-const NOTES: Readonly<Record<Exclude<PassageNoteKind, "loading">, Note>> = {
+const NOTES: Readonly<Record<PassageNoteKind, Note>> = {
   ask: {
     ...plain("ask"),
     acts: [
@@ -89,7 +88,7 @@ const NOTES: Readonly<Record<Exclude<PassageNoteKind, "loading">, Note>> = {
     texts: () => ["passage.refused.kept"],
     acts: [["play", "main"]],
   },
-  failed: { ...plain("failed"), acts: [["retry", "main"]] },
+  failed: { title: "late.title", texts: () => ["late.text"], acts: [["retry", "main"]] },
   full: { ...plain("full"), acts: [["retry", "main"]] },
 };
 
@@ -105,6 +104,11 @@ function nameOf(words: PassageWords, kind: PassageNoteKind, act: PassageAct): st
     : translate(lang, "action.continue");
 }
 
+const said = (words: PassageWords, key: NoteKey, minutes = 0): string =>
+  key === "late.title" || key === "late.text"
+    ? translate(words.lang, key)
+    : passageText(words, key, { n: minutes });
+
 export function PassageNote(props: {
   readonly words: PassageWords;
   readonly kind: PassageNoteKind;
@@ -115,24 +119,16 @@ export function PassageNote(props: {
   readonly children?: ReactNode;
 }) {
   const { words, kind, minutes = 0, busy = false, onClose, onAct, children } = props;
-  if (kind === "loading")
-    return (
-      <main className="passage-page" aria-busy="true" data-testid="passage-loading">
-        <p className="passage-soft" role="status">
-          {passageText(words, "passage.waiting")}
-        </p>
-      </main>
-    );
   const { title, texts, acts } = NOTES[kind];
   return (
     <PassageFrame
       {...{ words, busy, onClose }}
-      title={passageText(words, title)}
+      title={said(words, title)}
       testId={`passage-${kind}`}
     >
       {texts(words.side).map((key, at) => (
         <p key={key} className={at === 0 ? "passage-text" : "passage-soft"} role="status">
-          {passageText(words, key, { n: minutes })}
+          {said(words, key, minutes)}
         </p>
       ))}
       <div className="passage-acts">

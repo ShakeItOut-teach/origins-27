@@ -18,7 +18,8 @@ export interface EraseView {
 export type PassageView =
   | Exclude<GiveView | ReceiveView, { readonly kind: "play" }>
   | EraseView
-  | { readonly kind: "ask" | "loading" }
+  | { readonly kind: "ask" }
+  | { readonly kind: "loading" }
   | { readonly kind: "failed"; readonly closes: boolean; readonly full: boolean };
 
 type Next = PassageView | { readonly kind: "play" };

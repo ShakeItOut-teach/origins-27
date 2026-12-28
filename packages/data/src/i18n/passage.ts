@@ -1,25 +1,3 @@
-export const frPassageEntry = {
-  "passage.entry.title": "Le jeu sur l’écran d’accueil",
-  "passage.entry.text": "Il s’ouvre comme une application, avec votre partie.",
-  "passage.entry.how": "Voir comment faire",
-  "passage.entry.type": "Taper le code",
-  "passage.here.title": "Votre partie du navigateur",
-  "passage.here.text": "Commencée dans Safari ou dans Chrome, elle peut venir ici.",
-  "passage.find": "Retrouver ma partie",
-} as const;
-
-export type PassageEntryKey = keyof typeof frPassageEntry;
-
-export const enPassageEntry = {
-  "passage.entry.title": "The game on your home screen",
-  "passage.entry.text": "It opens like an app, with your game in it.",
-  "passage.entry.how": "See how",
-  "passage.entry.type": "Type the code",
-  "passage.here.title": "Your game from the browser",
-  "passage.here.text": "Started in Safari or Chrome, it can come here.",
-  "passage.find": "Find my game",
-} as const satisfies Readonly<Record<PassageEntryKey, string>>;
-
 export const frPassage = {
   "passage.app.the": "l’application",
   "passage.app.The": "L’application",
@@ -29,7 +7,6 @@ export const frPassage = {
   "passage.browser.The": "Le navigateur",
   "passage.browser.this": "ce navigateur",
   "passage.browser.of": "du navigateur",
-  "passage.waiting": "Un instant…",
   "passage.install.title": "Mettre le jeu sur l’écran d’accueil",
   "passage.install.safari.share":
     "Touchez «\u00a0Partager\u00a0». S’il ne se voit pas, ouvrez d’abord le «\u00a0Menu de la page\u00a0», à côté de l’adresse.",
@@ -51,7 +28,7 @@ export const frPassage = {
   "passage.type.expired": "Ce code ne sert plus. Dans {there}, demandez-en un nouveau.",
   "passage.type.same":
     "Ce code vient de la partie déjà ouverte ici. Tapez celui que {there} affiche.",
-  "passage.type.tooMany": "Trop d’essais. Réessayez dans dix minutes.",
+  "passage.type.tooMany": "Trop d’essais. Réessayez dans quelques minutes.",
   "passage.type.changed":
     "La partie ouverte ici a changé\u00a0: rien n’est parti. Pour emporter celle d’ici maintenant, touchez «\u00a0Continuer\u00a0».",
   "passage.confirm.title": "Votre partie va quitter {here}",
@@ -87,8 +64,7 @@ export const frPassage = {
   "passage.code.copied": "Code copié",
   "passage.lost": "Le jeu ne répond pas pour l’instant. Cet écran redemande tout seul.",
   "passage.expired.title": "Ce code ne sert plus",
-  "passage.expired.text":
-    "Il valait quinze minutes. Votre partie n’a pas bougé\u00a0: elle est toujours dans {there}.",
+  "passage.expired.text": "Votre partie n’a pas bougé\u00a0: elle est toujours dans {there}.",
   "passage.expired.again": "Voir un nouveau code",
   "passage.choice.title": "Quelle partie garder\u00a0?",
   "passage.choice.text":
@@ -117,8 +93,6 @@ export const frPassage = {
     "Rien n’a été effacé, mais la partie qui était déjà ici ne s’ouvre plus. Celle {of} est gardée sur cet appareil.",
   "passage.refused.way":
     "Pour la jouer, touchez «\u00a0Continuer\u00a0», puis «\u00a0Rouvrir ma partie d’avant\u00a0».",
-  "passage.failed.title": "Le jeu ne répond pas",
-  "passage.failed.text": "Aucune partie n’est perdue. Vérifiez la connexion, puis réessayez.",
   "passage.full.title": "Cet appareil n’a plus de place",
   "passage.full.text": "Aucune partie n’est perdue. Libérez de la place, puis réessayez.",
 } as const;
@@ -134,7 +108,6 @@ export const enPassage = {
   "passage.browser.The": "The browser",
   "passage.browser.this": "this browser",
   "passage.browser.of": "in the browser",
-  "passage.waiting": "One moment…",
   "passage.install.title": "Put the game on your home screen",
   "passage.install.safari.share":
     "Tap “Share”. If you cannot see it, open the “Page Menu” first, next to the address.",
@@ -154,7 +127,7 @@ export const enPassage = {
   "passage.type.expired": "This code no longer works. In {there}, ask for a new code.",
   "passage.type.same":
     "This code comes from the game already open here. Type the code {there} shows.",
-  "passage.type.tooMany": "Too many tries. Try again in ten minutes.",
+  "passage.type.tooMany": "Too many tries. Try again in a few minutes.",
   "passage.type.changed":
     "The game open here has changed: nothing has left. To take the one open here now, tap “Continue”.",
   "passage.confirm.title": "Your game is about to leave {here}",
@@ -188,8 +161,7 @@ export const enPassage = {
   "passage.code.copied": "Code copied",
   "passage.lost": "The game is not answering right now. This screen keeps asking on its own.",
   "passage.expired.title": "This code no longer works",
-  "passage.expired.text":
-    "It lasted fifteen minutes. Your game has not moved: it is still in {there}.",
+  "passage.expired.text": "Your game has not moved: it is still in {there}.",
   "passage.expired.again": "See a new code",
   "passage.choice.title": "Which game do you keep?",
   "passage.choice.text":
@@ -217,8 +189,6 @@ export const enPassage = {
   "passage.refused.kept":
     "Nothing was erased, but the game that was already here no longer opens. The one {of} is kept on this device.",
   "passage.refused.way": "To play it, tap “Continue”, then “Open my previous game again”.",
-  "passage.failed.title": "The game is not answering",
-  "passage.failed.text": "No game is lost. Check the connection, then try again.",
   "passage.full.title": "This device is out of space",
   "passage.full.text": "No game is lost. Free up some space, then try again.",
 } as const satisfies Readonly<Record<PassageTextKey, string>>;

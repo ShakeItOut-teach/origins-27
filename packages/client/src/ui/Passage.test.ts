@@ -3,7 +3,7 @@ import { createElement, isValidElement } from "react";
 import type { ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { enLink, frLink } from "@o27/data";
+import { en, enLink, enPassage, fr, frLink, frPassage } from "@o27/data";
 import type { KeptDesk } from "../game/keptDesk";
 import { mountLive } from "../game/liveHooks.fixture";
 import type { PassageDesk, PassageView } from "../game/passageDesk";
@@ -20,6 +20,10 @@ vi.mock("react", async (original) => {
   const real = await original<typeof React>();
   return { ...real, ...(await import("../game/liveHooks.fixture")).liveHooks({ ...real }) };
 });
+const bar = vi.hoisted(() => ({ tokens: [] as unknown[] }));
+vi.mock("../game/browserBar", () => ({
+  useBrowserBar: (token: unknown) => bar.tokens.push(token),
+}));
 vi.mock("./OnDemandViews", async (original) => ({
   ...(await original<object>()),
   PassageInstall: (await import("./PassageInstall")).PassageInstall,
@@ -341,6 +345,17 @@ describe("les autres écrans du passage", () => {
     const { html } = open({ kind: "failed", closes: true, full: true }, { lang });
     expect(html).toContain(told);
     expect(html).not.toContain(wrong);
+  });
+
+  it.each(["fr", "en"] as const)("l'attente et la panne sont celles du démarrage (%s)", (lang) => {
+    const shown = (view: PassageView) => open(view, { lang }).html;
+    const texts = lang === "fr" ? fr : en;
+    expect(shown({ kind: "loading" })).toContain('data-testid="boot-wait"');
+    const failed = shown({ kind: "failed", closes: true, full: false });
+    expect(failed).toContain(texts["late.title"]);
+    expect(failed).toContain(texts["late.text"]);
+    for (const passage of [frPassage, enPassage])
+      expect(Object.values(passage)).not.toContain(texts["late.title"]);
   });
 
   it("chaque écran a un titre et aucun texte à trou, dans les deux langues", () => {

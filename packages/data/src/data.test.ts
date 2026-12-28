@@ -388,6 +388,18 @@ const APART: readonly (readonly [
 ];
 
 describe("textes", () => {
+  it("les textes d'entrée du passage vivent dans leur propre fichier (ADR 0237, point 10)", async () => {
+    const entry = await import("./i18n/passage-entry");
+    expect(Object.keys(entry).sort()).toEqual(["enPassageEntry", "frPassageEntry"]);
+    const screens = await import("./i18n/passage");
+    expect(Object.keys(screens).sort()).toEqual(["enPassage", "frPassage"]);
+  });
+
+  it("aucun texte du passage n'écrit une durée en lettres", () => {
+    const told = [...Object.values(frPassage), ...Object.values(enPassage)].join("\n");
+    expect(told).not.toMatch(/quinze|dix|fifteen|\bten\b/i);
+  });
+
   it("les textes du passage ne nomment aucune mécanique à débloquer (F-03)", () => {
     const told = [...Object.values(frPassage), ...Object.values(enPassage)].join("\n");
     expect(told).not.toMatch(/alliance|\bamis?\b|attaque|friend|attack/i);
