@@ -54,11 +54,11 @@ function human(seed: number, slot: number, hunters: number, flag: number): Playe
   return { ...state, alliance: { ...state.alliance, banner } };
 }
 
-async function world() {
+async function world(more: Partial<PlayerState> = {}) {
   const repo = createMemoryRepository();
   const war = createMemoryWar(repo);
   const time = { now: NOW };
-  const alice = human(7, 4, 90, 0);
+  const alice = { ...human(7, 4, 90, 0), ...more };
   const slots = oceanRivals(alice)
     .slice(0, 4)
     .map((rival) => slotOf(rival.id) ?? -1);
@@ -226,6 +226,49 @@ describe("trois attaques contre des humains en même temps (ADR 0161)", () => {
     const card = humanCard(await stateOf(ALICE));
     expect(Object.keys(card).sort()).toEqual(Object.keys(before).sort());
     for (const index of [0, 1, 2]) expect(JSON.stringify(card)).not.toContain(rival(index));
+  });
+});
+
+describe("la première attaque contre un rival est offerte (ADR 0241)", () => {
+  const TIRED = { energy: 0, energyAt: NOW };
+
+  it("sans énergie, elle part contre un vrai joueur ; rejouée, elle ne donne rien de plus", async () => {
+    const { war, stateOf, order, raid } = await world(TIRED);
+    expect(done(await order(raid(2), id(60)))).toMatchObject({ ok: true });
+    const alice = await stateOf(ALICE);
+    expect(alice.energy).toBe(0);
+    expect(alice.tutorialRewards).toEqual(["Attack"]);
+    expect(war.attacks()).toHaveLength(1);
+    expect(await order(raid(2), id(60))).toMatchObject({ replayed: true, outcome: { ok: true } });
+    expect((await stateOf(ALICE)).resources).toEqual(alice.resources);
+    expect(done(await order(raid(1), id(61)))).toMatchObject({ ok: false, error: "noEnergy" });
+  });
+
+  it("l'annuler ne la rend pas, et la suivante coûte son prix", async () => {
+    const { time, stateOf, order, raid, rival } = await world(TIRED);
+    await order(raid(0));
+    time.now += 1000;
+    expect(done(await order({ type: "cancelRaid", target: rival(0) }))).toMatchObject({ ok: true });
+    time.now += 10_000;
+    expect(done(await order(raid(1)))).toMatchObject({ ok: false, error: "noEnergy" });
+    expect((await stateOf(ALICE)).energy).toBe(0);
+  });
+
+  it("deux départs au même instant : une seule est offerte", async () => {
+    const { war, stateOf, order, raid } = await world(TIRED);
+    const outcomes = (await Promise.all([order(raid(0)), order(raid(1))])).map(done);
+    expect(outcomes.filter((one) => typeof one === "object" && one.ok)).toHaveLength(1);
+    expect(war.attacks()).toHaveLength(1);
+    expect((await stateOf(ALICE)).tutorialRewards).toEqual(["Attack"]);
+  });
+
+  it("la récompense du tuto déjà prise sans attaquer : l'attaque se paie", async () => {
+    const { stateOf, order, raid } = await world(TIRED);
+    expect(done(await order({ type: "claimTutorial", tutorial: "Attack" }))).toMatchObject({
+      ok: true,
+    });
+    expect(done(await order(raid(0)))).toMatchObject({ ok: false, error: "noEnergy" });
+    expect(sortiesOf(await stateOf(ALICE), "raid")).toHaveLength(0);
   });
 });
 

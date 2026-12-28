@@ -1,4 +1,4 @@
-import { MICRO, applyOrder, createPlayer, tutorialLoot } from "@o27/core";
+import { MICRO, applyOrder, createPlayer, nearRivals, partyOf, tutorialLoot } from "@o27/core";
 import type { GameEvent, PlayerState } from "@o27/core";
 import { CARDLESS_TUTORIALS, TUTORIALS } from "@o27/data";
 import type { Order, TutorialId } from "@o27/data";
@@ -13,6 +13,8 @@ import type { Place } from "./tabs";
 import type { Lang } from "./text";
 import { openSession } from "./tutorialRun";
 import type { Band } from "./tutorialRun";
+import { ALSO, FRAME } from "./tutorialFrame";
+import { MARK_SELECTORS } from "./tutorialMarks";
 import { useTutorial } from "./useTutorial";
 import type { TutorialInput, TutorialView } from "./useTutorial";
 import { TutorialBand, TutorialLayer } from "../ui/TutorialLayer";
@@ -287,6 +289,116 @@ describe("une fenêtre à la fois : les tutos et le petit menu du noyau (G-18)",
       unmount: live.unmount,
     };
   }
+
+  function attacking() {
+    class Row extends Spot {
+      readonly marks = new Set<string>();
+      override setAttribute(name?: string): void {
+        this.marks.add(name ?? "");
+      }
+      override removeAttribute(name?: string): void {
+        this.marks.delete(name ?? "");
+      }
+    }
+    const done = TUTORIALS.map(({ id }) => id).filter((id) => id !== "Attack");
+    screen({ open: false }, JSON.stringify({ done, skipped: [], season: 0 }));
+    const rows = [new Row(), new Row(), new Row()];
+    let listed = rows;
+    let covered = false;
+    const timers: (() => void)[] = [];
+    window.setInterval = ((run: () => void) => timers.push(run)) as typeof window.setInterval;
+    Object.assign(document, {
+      querySelector: (selector: string) => (covered && selector === ".veil" ? new Spot() : null),
+      querySelectorAll: (selector: string) =>
+        selector === MARK_SELECTORS.rival ? listed : selector.includes("tab-") ? [] : [new Spot()],
+    });
+    const claimed: string[] = [];
+    let heard: (events: readonly GameEvent[]) => void = () => undefined;
+    const born = createPlayer(7, 0, 100_000, { worldSeed: 27, slot: 4 });
+    let state: PlayerState = { ...born, tier: 6, energy: 0, troops: partyOf({ hunter: 9 }) };
+    const send = (order: Order) => {
+      const result = applyOrder(state, order, state.now);
+      if (order.type === "claimTutorial") claimed.push(order.tutorial);
+      if (result.ok) state = result.state;
+      return result;
+    };
+    const onEvents: TutorialInput["store"]["onEvents"] = (listen) => {
+      heard = listen;
+      return () => undefined;
+    };
+    const at = (now: number): TutorialInput => {
+      state = { ...state, now };
+      return {
+        ...input,
+        state,
+        here: { tab: "stories", rubric: "rivals" },
+        tabs: { tier: 6, inAlliance: false },
+        store: { ...input.store, send, onEvents },
+      };
+    };
+    const live = mountLive(useTutorial, at(100_000));
+    return {
+      claimed,
+      now: () => live.tree() as TutorialView,
+      marks: () => rows.map(({ marks }) => [...marks]),
+      view: (time: number) => {
+        live.set(at(time));
+        return live.tree() as TutorialView;
+      },
+      show: (next: { readonly rows?: number; readonly covered?: boolean }) => {
+        listed = rows.slice(0, next.rows ?? rows.length);
+        covered = next.covered ?? false;
+        for (const run of timers) run();
+      },
+      attack: (index: number) => {
+        const rival = nearRivals(state).filter((one) => !one.human)[index];
+        if (rival === undefined) throw new Error("rival attendu");
+        const party = partyOf({ hunter: 5 });
+        const result = send({ type: "sendRaid", rival: rival.id, party });
+        if (!result.ok) throw new Error(result.error);
+        heard(result.events);
+      },
+      unmount: live.unmount,
+    };
+  }
+
+  it("« Attaquer » montre tous les rivaux attaquables : le guide au premier, un cadre à chacun", () => {
+    const { view, now, marks, show, unmount } = attacking();
+    expect(view(160_000).session.running?.id).toBe("Attack");
+    show({});
+    expect(marks()).toEqual([[FRAME], [ALSO], [ALSO]]);
+    show({ rows: 2 });
+    expect(marks()).toEqual([[FRAME], [ALSO], []]);
+    show({ covered: true });
+    expect(marks()).toEqual([[], [], []]);
+    show({});
+    const { skip: leave } = now();
+    leave();
+    unmount();
+    expect(marks()).toEqual([[], [], []]);
+  });
+
+  it("« Attaquer » : un autre rival que celui du guide, sans énergie, le finit et montre son cadeau", () => {
+    const { view, now, attack, claimed, unmount } = attacking();
+    expect(view(160_000).session.running?.id).toBe("Attack");
+    attack(3);
+    expect(now().session.running).toBeNull();
+    expect(now().session.memory.done.has("Attack")).toBe(true);
+    expect(now().reward).toEqual({ id: "Attack", loot: tutorialLoot("Attack") });
+    expect(claimed).toEqual([]);
+    unmount();
+  });
+
+  it("« Attaquer » : une attaque partie avant que le tuto commence compte, il ne la redemande pas", () => {
+    const { view, now, attack, unmount } = attacking();
+    expect(now().session.running).toBeNull();
+    attack(1);
+    expect(now().session.running).toBeNull();
+    const later = view(4_000_000);
+    expect(later.session.running).toBeNull();
+    expect(later.session.memory.done.has("Attack")).toBe(true);
+    unmount();
+  });
 
   it.each(CARDLESS_TUTORIALS)(
     "%s fini sous une fenêtre, puis le jeu rechargé : la récompense vient après, sans carte",

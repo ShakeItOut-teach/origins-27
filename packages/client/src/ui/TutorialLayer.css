@@ -62,6 +62,7 @@
  */
 [data-tuto-ring] {
   --tuto-ink: var(--prussian);
+  --tuto-line: 5px;
   --tuto-offset: 2px;
   --tuto-guide-turn: 0deg;
   --tuto-guide-top: calc(100% - 16px);
@@ -74,9 +75,14 @@
  * la respiration laisse place à celle du cadre tant qu'il est montré.
  */
 [data-tuto-ring][data-tuto-ring][data-tuto-ring] {
-  outline: 5px double var(--tuto-ink);
+  outline: var(--tuto-line) double var(--tuto-ink);
   outline-offset: var(--tuto-offset);
   animation: tuto-breath var(--dur-tuto-breath) var(--ease-natural) infinite alternate;
+}
+
+[data-tuto-also][data-tuto-also]:not(:focus-visible) {
+  outline: 4px double var(--prussian);
+  outline-offset: -2px;
 }
 
 .lens [data-tuto-ring]:not(.lens-canvas) {
@@ -89,6 +95,11 @@
   --tuto-guide-top: calc(41% - 45px);
   --tuto-guide-left: calc(59% - 12px);
   --tuto-offset: 16px;
+}
+
+.rival[data-tuto-ring] {
+  --tuto-line: 4px;
+  --tuto-offset: -2px;
 }
 
 /* Un élément pas encore placé le devient, pour que le guide s'accroche à lui (tutorialFrame.ts). */

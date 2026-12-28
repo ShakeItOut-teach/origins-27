@@ -27,7 +27,7 @@ import {
 } from "../game/rivalView";
 import type { Spying } from "../game/rivalView";
 import { rivalFacts } from "../game/rivalReport";
-import { noProbeText, notEnoughText } from "../game/sendText";
+import { firstRaidText, noProbeText, notEnoughText } from "../game/sendText";
 import { counterOf, rivalFight } from "../game/targetForecast";
 import type { Fight } from "../game/targetForecast";
 import { fillText, translate } from "../game/text";
@@ -173,6 +173,7 @@ function RivalDock(
       blocked={blocked === null ? null : { text: blocked, testId: "rival-status" }}
       spy={{ first: spying.probes > 0 && fight.guard.known === "range", button }}
       label={translate(lang, "action.raid")}
+      offer={firstRaidText(state, lang)}
       testId="rival-raid"
       onSend={() => {
         const order = { type: "sendRaid", rival: rival.id, party: pick.party } as const;

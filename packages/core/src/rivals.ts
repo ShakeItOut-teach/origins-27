@@ -18,6 +18,7 @@ import { NO_PATHS, rivalPaths } from "./paths";
 import type { FoePaths } from "./paths";
 import { WORLD_PLACES, hasOrganism, isGuestPlace, slotOf } from "./places";
 import { anoxiaAt } from "./events";
+import { raidEnergy } from "./first-raid";
 import { combatLossPercent, spared, takeLosses } from "./hunt";
 import {
   applyHundredths,
@@ -350,7 +351,7 @@ export function raidOffer(state: PlayerState, rival: Rival, at: number): RaidOff
     weakened,
     // On ne peut jamais prendre qu'une part des protéines d'un organisme.
     proteins: Math.floor((stats.proteins * raid.proteinSharePercent) / 100),
-    energy: raid.energy,
+    energy: raidEnergy(state),
     durationMs:
       travelMs(departing(state), raid.stepSeconds * rival.steps * 1000) +
       BALANCE.hunt.strikeWindowSeconds * 1000,

@@ -24,6 +24,7 @@ interface Props {
   readonly spy?: { readonly first: boolean; readonly button: ReactNode } | undefined;
   readonly note?: string | undefined;
   readonly label: string;
+  readonly offer?: string | undefined;
   readonly testId: string;
   readonly onSend: () => void;
 }
@@ -32,7 +33,19 @@ export function SendDock(props: Props) {
   const { state, lang, pick, blocked, fight } = props;
   const free = blocked === null;
   const going = free && pick.count > 0;
+  const offer = free ? props.offer : undefined;
   const missing = going && fight !== undefined ? shortfall(fight, pick.party, state.troops) : null;
+  const line = (
+    <>
+      {props.label}
+      {going && (
+        <>
+          <LineIcon name="cells" size={20} />
+          <b>{formatShortCount(pick.count, lang)}</b>
+        </>
+      )}
+    </>
+  );
   return (
     <>
       {free && <DockSaid {...props} missing={missing} />}
@@ -47,20 +60,15 @@ export function SendDock(props: Props) {
           )}
           <button
             type="button"
-            className="button send-go"
+            className={`button send-go${offer === undefined ? "" : " is-offered"}`}
             disabled={!going}
             aria-describedby={blocked?.testId}
             data-testid={props.testId}
             onMouseDown={keepKeyboard}
             onClick={props.onSend}
           >
-            {props.label}
-            {going && (
-              <>
-                <LineIcon name="cells" size={20} />
-                <b>{formatShortCount(pick.count, lang)}</b>
-              </>
-            )}
+            {offer === undefined ? line : <span className="send-line">{line}</span>}
+            {offer !== undefined && <small data-testid="send-offer">{offer}</small>}
           </button>
         </div>
       </div>

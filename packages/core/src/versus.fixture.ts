@@ -44,6 +44,7 @@ export function human(
     troops: partyOf({ hunter: hunters }),
     shieldUntil: 0,
     nextRaidAt: NOW + 20 * DAY_MS,
+    tutorialRewards: ["Attack"],
   };
   const half = (id: "sugar" | "bricks" | "proteins"): number => Math.floor(capacity(ready, id) / 2);
   const rich: PlayerState = {

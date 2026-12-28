@@ -1,4 +1,4 @@
-import type { OrderResult } from "@o27/core";
+import type { GameEvent, OrderResult } from "@o27/core";
 import { RESOURCE_IDS } from "@o27/data";
 import type { Order, ResourceId, TutorialId } from "@o27/data";
 import { isCardless } from "./tutorial";
@@ -20,11 +20,17 @@ export function rewardDue(before: TutorialSession, after: TutorialSession): Tuto
 export function claimReward(
   id: TutorialId,
   send: (order: Order) => OrderResult,
+  events: readonly GameEvent[] = [],
 ): TutorialReward | null {
+  const given = rewardIn(id, events);
+  if (given !== null) return given;
   const result = send({ type: "claimTutorial", tutorial: id });
-  if (!result.ok) return null;
-  for (const event of result.events) {
-    if (event.type === "tutorialRewarded") return { id, loot: event.loot };
+  return result.ok ? rewardIn(id, result.events) : null;
+}
+
+function rewardIn(id: TutorialId, events: readonly GameEvent[]): TutorialReward | null {
+  for (const event of events) {
+    if (event.type === "tutorialRewarded" && event.tutorial === id) return { id, loot: event.loot };
   }
   return null;
 }

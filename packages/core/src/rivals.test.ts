@@ -61,7 +61,12 @@ function party(values: Partial<Record<TroopId, number>>): Record<TroopId, number
  */
 function atTier5(troops: Partial<Record<TroopId, number>> = {}, seed = 7): PlayerState {
   const state = newcomer(troops, seed);
-  return { ...state, shieldUntil: T0 + 12 * HOUR, nextRaidAt: T0 + 19 * HOUR };
+  return {
+    ...state,
+    shieldUntil: T0 + 12 * HOUR,
+    nextRaidAt: T0 + 19 * HOUR,
+    tutorialRewards: ["Attack"],
+  };
 }
 
 /** Un joueur qui vient d'arriver au palier 5, riche, avec les cellules filles demandées. */

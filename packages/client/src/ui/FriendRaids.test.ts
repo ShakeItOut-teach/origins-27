@@ -97,7 +97,9 @@ describe("prévenir avant le pillage de trop (R-142g)", () => {
     const sent = applyOrder(state, order, state.now);
     if (!sent.ok) throw new Error(sent.error);
     expect(sheet(sent.state, [slot])).not.toContain(WARNING);
-    expect(sheet({ ...state, energy: 0 }, [slot])).not.toContain(WARNING);
+    expect(sheet({ ...state, energy: 0, tutorialRewards: ["Attack"] }, [slot])).not.toContain(
+      WARNING,
+    );
   });
 
   it("« Refaire » sous un rapport le dit aussi, seulement quand il est proposé", () => {
@@ -126,7 +128,9 @@ describe("prévenir avant le pillage de trop (R-142g)", () => {
     expect(html.indexOf(WARNING)).toBeLessThan(html.indexOf('data-testid="journal-again"'));
     expect(next(state, [], () => true)).not.toContain(WARNING);
     expect(next(state, [place])).not.toContain(WARNING);
-    expect(next({ ...state, energy: 0 }, [place], () => true)).not.toContain(WARNING);
+    expect(
+      next({ ...state, energy: 0, tutorialRewards: ["Attack"] }, [place], () => true),
+    ).not.toContain(WARNING);
   });
 
   it("rien avant le palier des amis, ni pour qui n'est pas une place (F-03)", () => {

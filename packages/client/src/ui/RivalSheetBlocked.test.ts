@@ -1,4 +1,4 @@
-import { applyOrder, partyOf, partySize } from "@o27/core";
+import { applyOrder, isAlly, nearRivals, partyOf, partySize } from "@o27/core";
 import type { PlayerState, Rival } from "@o27/core";
 import { BALANCE } from "@o27/data";
 import type { TextKey } from "@o27/data";
@@ -80,7 +80,12 @@ const CASES: readonly (readonly [string, PlayerState, Rival, TextKey])[] = [
   ["trois marches, il reste des cellules", hunts([20, 20, 10]), rival, "state.sortiesFull"],
   ["trois marches, toutes dehors", hunts([20, 20, 20]), rival, "state.sortiesFull"],
   ["aucune cellule fille", { ...ready, troops: partyOf() }, rival, "state.noTroops"],
-  ["sans énergie", { ...ready, energy: 0 }, rival, "state.noEnergyFor"],
+  [
+    "sans énergie",
+    { ...ready, energy: 0, tutorialRewards: ["Attack"] },
+    rival,
+    "state.noEnergyFor",
+  ],
   [
     "rival sur ses gardes",
     { ...ready, placeReadyAt: { [rival.id]: ready.now + HOUR } },
@@ -131,6 +136,27 @@ describe("ce qui empêche d'attaquer ne vaut que pour « Attaquer »", () => {
     expect(/<button[^>]*data-testid="rival-raid"[^>]*>/.exec(html)?.[0]).not.toContain(
       "aria-describedby",
     );
+  });
+
+  it("la première attaque, sans énergie : le bouton est allumé et dit qu'elle est offerte, une seule fois", () => {
+    const tired = { ...ready, energy: 0 };
+    const said = { fr: "Offerte\u00a0: 0\u00a0énergie", en: "Free: 0 energy" };
+    for (const lang of ["fr", "en"] as const) {
+      const html = sheet(tired, rival, lang);
+      const [, tag = "", inside = ""] =
+        /(<button[^>]*data-testid="rival-raid"[^>]*>)([^]*?)<\/button>/.exec(html) ?? [];
+      expect(tag).not.toContain("disabled");
+      expect(inside.replace(/<[^>]*>/g, "")).toContain(translate(lang, "action.raid"));
+      expect(inside.replace(/<[^>]*>/g, "")).toContain(said[lang]);
+    }
+    const other = nearRivals(ready).find((one) => one.id !== rival.id && !isAlly(ready, one));
+    if (other === undefined) throw new Error("autre rival attendu");
+    const party = partyOf({ hunter: 10 });
+    const later = sent(tired, { type: "sendRaid", rival: rival.id, party });
+    expect(sheet(later, other)).not.toContain('data-testid="send-offer"');
+    expect(sheet({ ...later, energy: 100 }, other)).not.toContain('data-testid="send-offer"');
+    const busy = { ...tired, placeReadyAt: { [rival.id]: ready.now + HOUR } };
+    expect(sheet(busy, rival)).not.toContain('data-testid="send-offer"');
   });
 
   it("une marche vers ce rival : aucune raison, et « Espionner » reste allumé", () => {

@@ -1,5 +1,7 @@
 /** Textes français : les notes de mise à jour (ADR 0100, point 8). */
 export const frUpdates = {
+  "update.firstStrike":
+    "Votre première attaque contre un rival est offerte\u00A0: elle ne coûte pas d’énergie. Le tuto vous laisse choisir lequel.",
   "update.brightGuide":
     "Dans les tutos, la petite cellule qui vous montre où toucher est plus grande et colorée. Elle ne cache plus ce qu’elle montre.",
   "update.questTrip":

@@ -1,4 +1,4 @@
-import { nextSpyAt } from "@o27/core";
+import { firstRaidOffered, nextSpyAt, raidEnergy } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import type { Guard } from "./targetForecast";
 import { fillText, formatDuration, translate } from "./text";
@@ -15,6 +15,12 @@ export function notEnoughText(guard: Guard, lang: Lang, canSpy = false): string 
   const key =
     guard.known === "range" || guard.known === "none" ? WAYS[guard.known][spied] : "cut.fore.short";
   return tutorialText(translate(lang, key), (name) => translate(lang, name));
+}
+
+export function firstRaidText(state: PlayerState, lang: Lang): string | undefined {
+  return firstRaidOffered(state)
+    ? fillText(translate(lang, "action.raidOffered"), { n: String(raidEnergy(state)) })
+    : undefined;
 }
 
 export function noProbeText(state: PlayerState, lang: Lang): string {

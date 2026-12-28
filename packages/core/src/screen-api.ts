@@ -13,6 +13,7 @@ export { donationPlan, donationsBackAt, givenToday } from "./donation-plan";
 export type { DonationLot, DonationPlan } from "./donation-plan";
 export { eventInReach } from "./events";
 export { restingMs } from "./expeditions";
+export { firstRaidOffered, raidEnergy } from "./first-raid";
 export { higherDeposits, reachableDeposits } from "./gather";
 export { plannedLosses } from "./hunt";
 export { leviathanRefusal } from "./leviathan";

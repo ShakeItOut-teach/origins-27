@@ -5,7 +5,7 @@
  * demande jamais de bâtir ce qui est déjà bâti ou en chantier. Et un geste qui ne mène pas au
  * but (le bouton d'une autre fiche) ne le valide pas. Aucune règle ici : on lit l'état.
  */
-import { applyOrder, firstSortie } from "@o27/core";
+import { applyOrder, firstRaidOffered, firstSortie } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { HEROES } from "@o27/data";
 import type { OrganelleId, TutorialId } from "@o27/data";
@@ -46,9 +46,7 @@ const GOALS: Partial<Readonly<Record<TutorialId, (state: PlayerState) => boolean
   Hunt: (state) => firstSortie(state, "hunt") !== null || state.counters.huntsWon > 0,
   AutoHarvest: (state) => state.autoHarvest,
   BuildQueue: (state) => state.buildQueue.length > 0,
-  // Son propre pillage en route ; pas `rivalFights`, qui compte aussi les attaques subies. Le
-  // départ lui-même finit le tuto par son événement (`DONE_BY`, `tutorialRun.ts`).
-  Attack: (state) => firstSortie(state, "raid") !== null,
+  Attack: (state) => !firstRaidOffered(state),
   Night: (state) => state.nightStart !== null,
   RankTwo: (state) => state.troopRank > 1 || state.rankResearch !== null,
 };

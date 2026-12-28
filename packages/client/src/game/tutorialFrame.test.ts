@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { FRAME, frameValue, moveFrame } from "./tutorialFrame";
+import { ALSO, FRAME, frameValue, moveAlso, moveFrame } from "./tutorialFrame";
 import type { Framable } from "./tutorialFrame";
 
 /** Un élément pour l'essai : ses marques. */
@@ -49,5 +49,15 @@ describe("le cadre du tuto posé sur l'élément lui-même (ADR 0092)", () => {
     // Sa feuille le rend relatif : relu au passage suivant, il ne doit pas perdre la marque.
     moveFrame(same, { element: same, position: "relative" });
     expect(same.marks.get(FRAME)).toBe("anchor");
+  });
+
+  it("les autres choix possibles portent leur marque, et la perdent dès qu'ils n'en sont plus", () => {
+    const [one, two, three] = [element(), element(), element()];
+    const first = moveAlso(new Set<Framable>(), [one, two]);
+    expect([one, two, three].map((each) => each.marks.has(ALSO))).toEqual([true, true, false]);
+    const second = moveAlso(first, [two, three]);
+    expect([one, two, three].map((each) => each.marks.has(ALSO))).toEqual([false, true, true]);
+    moveAlso(second, []);
+    expect([one, two, three].map((each) => each.marks.size)).toEqual([0, 0, 0]);
   });
 });
