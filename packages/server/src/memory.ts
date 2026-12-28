@@ -63,6 +63,7 @@ export function createMemoryRepository(): MemoryRepository {
 export interface MemoryWar extends WarRepository {
   /** Un humain prend une place dans l'océan (la vitrine, côté base). */
   readonly place: (slot: number, playerId: string) => void;
+  readonly befriend: (one: string, other: string) => void;
   readonly attacks: () => readonly MemoryAttack[];
   readonly spies: () => readonly SpyRecord[];
 }
@@ -116,11 +117,18 @@ function awaitsBattle(all: Iterable<MemoryAttack>, playerId: string): boolean {
   return [...all].some((entry) => entry.status === "pending" && entry.defender === playerId);
 }
 
+const friendship = (one: string, other: string): string => [one, other].sort().join("/");
+
+function isBetweenFriends(friendships: ReadonlySet<string>, entry?: MemoryAttack): boolean {
+  return entry !== undefined && friendships.has(friendship(entry.record.attacker, entry.defender));
+}
+
 export function createMemoryWar(repo: MemoryRepository): MemoryWar {
   const owners = new Map<number, string>();
   const attacks = new Map<string, MemoryAttack>();
   const escorts = new Map<string, EscortRecord>();
   const spies: SpyRecord[] = [];
+  const friendships = new Set<string>();
   let next = 1;
   const keyOf = (record: RaidRecord): string =>
     [record.attacker, record.startedAt, record.defenderSlot].join("/");
@@ -142,6 +150,9 @@ export function createMemoryWar(repo: MemoryRepository): MemoryWar {
   return {
     place: (slot, playerId) => {
       owners.set(slot, playerId);
+    },
+    befriend: (one, other) => {
+      friendships.add(friendship(one, other));
     },
     attacks: () => [...attacks.values()],
     spies: () => spies,
@@ -171,6 +182,7 @@ export function createMemoryWar(repo: MemoryRepository): MemoryWar {
           .filter((entry) => entry.attack === attack)
           .map((entry) => entry.helper),
       ),
+    betweenFriends: (attack) => Promise.resolve(isBetweenFriends(friendships, attacks.get(attack))),
     async settle(settlement) {
       const entry = attacks.get(settlement.attack);
       if (entry?.status !== "pending") return false;

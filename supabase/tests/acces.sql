@@ -649,6 +649,25 @@ begin
     raise exception 'ECHEC : renforts faux : %', public.renforts_de(attaque);
   end if;
 
+  if public.attaque_entre_amis(attaque) then
+    raise exception 'ECHEC : deux joueurs sans amitié passent pour des amis';
+  end if;
+  insert into public.amities (petit, grand) values (alice, bob);
+  if not public.attaque_entre_amis(attaque) then
+    raise exception 'ECHEC : une attaque entre amis n''est pas reconnue';
+  end if;
+  update public.amities a set finie_le = s.debut + interval '1 day'
+    from public.saisons s where s.id = saison and a.petit = alice and a.grand = bob;
+  if not public.attaque_entre_amis(attaque) then
+    raise exception 'ECHEC : rompre dans la saison suffit pour se payer des essences';
+  end if;
+  update public.amities a set finie_le = s.debut - interval '1 day'
+    from public.saisons s where s.id = saison and a.petit = alice and a.grand = bob;
+  if public.attaque_entre_amis(attaque) then
+    raise exception 'ECHEC : une amitié d''une saison finie compte encore';
+  end if;
+  delete from public.amities a where a.petit = alice and a.grand = bob;
+
   -- Le combat : une version périmée, et rien n'est écrit.
   select version into strict version_a from public.etats_joueur where joueur = alice;
   select version into strict version_b from public.etats_joueur where joueur = bob;

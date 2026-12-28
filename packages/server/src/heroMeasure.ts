@@ -6,8 +6,8 @@
  */
 import { FIGHT_FOES, HERO_RESEARCH, amberOf, experienceOf } from "@o27/core";
 import type { FightFoe, GameEvent } from "@o27/core";
-import { CHEST_RANKS, HEROES, HERO_RARITIES, OrderRequestSchema } from "@o27/data";
-import type { ChestRank, EvolutionId, HeroRarity } from "@o27/data";
+import { CHEST_RANKS, ESSENCE_SOURCES, HEROES, HERO_RARITIES, OrderRequestSchema } from "@o27/data";
+import type { ChestRank, EssenceSource, EvolutionId, HeroRarity } from "@o27/data";
 import type { OrderReply } from "./service";
 
 /** Une mesure à ajouter : son nom, et la quantité qui s'ajoute à son total. */
@@ -24,6 +24,8 @@ export const rankMeasure = (rank: ChestRank): string => `rank:${rank}`;
 
 /** Les recherches des héros, telles que le moteur les applique (`HERO_RESEARCH`). */
 export { HERO_RESEARCH };
+
+export const essencesMeasure = (source: EssenceSource): string => `essences:${source}`;
 
 export const experienceMeasure = (foe: FightFoe): string => `experience:${foe}`;
 
@@ -42,10 +44,22 @@ const MEASURES: readonly string[] = [
   "hero:starred",
   "hero:devoured",
   ...FIGHT_FOES.map(experienceMeasure),
+  ...ESSENCE_SOURCES.map(essencesMeasure),
+  "essences:waiting",
+  "hero:followed",
+  "hero:byFights",
   "amber:earned",
   "amber:spent",
   ...HERO_RESEARCH.map(researchMeasure),
 ];
+
+function countEssences(event: GameEvent, add: (measure: string, amount: number) => void): void {
+  if (!("essences" in event)) return;
+  for (const source of ESSENCE_SOURCES) {
+    add(essencesMeasure(source), event.essences.gains[source] ?? 0);
+  }
+  if (event.essences.hero === null) add("essences:waiting", event.essences.waiting);
+}
 
 /** Les totaux des événements d'un ordre : ce qui se compte, et combien. */
 function totals(events: readonly GameEvent[]): Map<string, number> {
@@ -74,6 +88,8 @@ function totals(events: readonly GameEvent[]): Map<string, number> {
       add("amber:spent", event.amber);
     }
     if (event.type === "heroDevoured") add("hero:devoured", 1);
+    if (event.type === "heroGained" && event.byFights === true) add("hero:byFights", 1);
+    countEssences(event, add);
     if (!("trained" in event)) continue;
     const foe = experienceOf(event)?.foe;
     if (foe !== undefined) add(experienceMeasure(foe), event.trained.experience);
@@ -98,6 +114,7 @@ export function heroMeasures(body: unknown, reply: OrderReply): HeroMeasure[] {
   const parsed = OrderRequestSchema.safeParse(body);
   const order = parsed.success ? parsed.data.order : null;
   if (order?.type === "assignHero" && order.hero !== null) sums.set("hero:placed", 1);
+  if (order?.type === "followHero" && order.hero !== null) sums.set("hero:followed", 1);
   if (order?.type === "research" && HERO_RESEARCH.includes(order.evolution)) {
     sums.set(researchMeasure(order.evolution), 1);
   }

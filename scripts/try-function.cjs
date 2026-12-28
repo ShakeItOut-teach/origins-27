@@ -118,6 +118,7 @@ async function main() {
     trouver_attaque: () => null,
     attaque_en_attente: () => true,
     renforts_de: () => [],
+    attaque_entre_amis: () => false,
     regler_attaque: () => true,
     noter_espionnage: () => null,
     lire_fils: () => ({ attacks: [{ id: "a-1", status: "en_route" }], spies: [] }),

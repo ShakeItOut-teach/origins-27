@@ -110,6 +110,19 @@ describe("la file des combats", () => {
     await expect(t.war.underAttack("b")).rejects.toThrow("attaque_en_attente");
   });
 
+  it("entre amis : la base le dit pour cette attaque, et rien d’autre ne passe (ADR 0256)", async () => {
+    const t = setup();
+    for (const said of [true, false]) {
+      t.db.answer("attaque_entre_amis", () => said);
+      expect(await t.war.betweenFriends("x")).toBe(said);
+    }
+    expect(t.db.argsOf("attaque_entre_amis").at(-1)).toEqual({ p_attaque: "x" });
+    for (const said of [null, "true"]) {
+      t.db.answer("attaque_entre_amis", () => said);
+      await expect(t.war.betweenFriends("x")).rejects.toThrow("attaque_entre_amis");
+    }
+  });
+
   it("une réponse de la base qui n'a pas la forme attendue est une panne", async () => {
     const t = setup();
     t.db.answer("trouver_attaque", () => [1]);

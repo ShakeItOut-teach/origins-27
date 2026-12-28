@@ -229,6 +229,11 @@ function warOf(db: DbClient, season: number, player: string): WarRepository {
       }
       return ids;
     },
+    async betweenFriends(attack) {
+      const friends = await mustCall(db, "attaque_entre_amis", { p_attaque: attack });
+      if (typeof friends !== "boolean") throw unreadable("attaque_entre_amis");
+      return friends;
+    },
     async settle(settlement) {
       const done = await mustCall(db, "regler_attaque", {
         p_attaque: settlement.attack,

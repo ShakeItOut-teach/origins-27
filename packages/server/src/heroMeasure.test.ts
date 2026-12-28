@@ -1,10 +1,11 @@
 import { FIGHT_FOES, advance, createPlayer, serializeState } from "@o27/core";
 import type { GameEvent, PlayerState } from "@o27/core";
-import { CHEST_RANKS, HEROES, HERO_RARITIES } from "@o27/data";
+import { CHEST_RANKS, ESSENCE_SOURCES, HEROES, HERO_RARITIES } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import {
   HERO_RESEARCH,
   catchUpMeasures,
+  essencesMeasure,
   experienceMeasure,
   heroMeasures,
   rankMeasure,
@@ -28,6 +29,20 @@ function done(events: GameEvent[], replayed = false): OrderReply {
 }
 
 const body = (order: object) => ({ orderId: ORDER_ID, order });
+
+const SIDE = {
+  troops: [{ troop: "hunter", count: 9, each: 1, strong: false, lost: 1 }],
+  lines: [],
+  total: 9,
+  lossPercent: 10,
+} as const;
+const BATTLE = {
+  mine: "attacker",
+  attacker: SIDE,
+  defender: SIDE,
+  attackerWon: true,
+  kind: null,
+} as const;
 
 describe("la mesure des héros", () => {
   it("coffres gagnés et ouverts, raretés obtenues, ambre gagnée et payée", () => {
@@ -84,20 +99,23 @@ describe("la mesure des héros", () => {
     ]);
   });
 
+  it("les essences du combat comptent par source, et celles qui attendent un choix (ADR 0256)", () => {
+    const told = { type: "leviathanRepelled", at: AT, event: "e:1", battle: BATTLE } as const;
+    const events: GameEvent[] = [
+      { ...told, essences: { hero: null, gains: { revenge: 4, newFoe: 2 }, waiting: 6 } },
+      { ...told, essences: { hero: "heros-mosasaure", gains: { newFoe: 2 }, waiting: 1 } },
+      { type: "heroGained", at: AT, hero: "heros-mosasaure", byFights: true },
+    ];
+    expect(catchUpMeasures(events)).toEqual([
+      { measure: "hero:legendary", amount: 1 },
+      { measure: "essences:revenge", amount: 4 },
+      { measure: "essences:newFoe", amount: 4 },
+      { measure: "essences:waiting", amount: 6 },
+      { measure: "hero:byFights", amount: 1 },
+    ]);
+  });
+
   it("l'expérience gagnée compte à part contre le jeu, le Léviathan et un vrai joueur (ADR 0173)", () => {
-    const side = {
-      troops: [{ troop: "hunter", count: 9, each: 1, strong: false, lost: 1 }],
-      lines: [],
-      total: 9,
-      lossPercent: 10,
-    } as const;
-    const battle = {
-      mine: "attacker",
-      attacker: side,
-      defender: side,
-      attackerWon: true,
-      kind: null,
-    } as const;
     const raid = {
       type: "raidReturned",
       at: AT,
@@ -108,7 +126,7 @@ describe("la mesure des héros", () => {
       losses: 0,
       boosts: 0,
       cancelled: false,
-      battle,
+      battle: BATTLE,
       leader: "heros-limule",
     } as const;
     const hunt = {
@@ -120,7 +138,7 @@ describe("la mesure des héros", () => {
       lost: 0,
       losses: 0,
       cancelled: false,
-      battle,
+      battle: BATTLE,
       leader: "heros-limule",
     } as const;
     const trained = (experience: number) =>
@@ -208,6 +226,10 @@ describe("la mesure des héros", () => {
       ...HERO_RARITIES.map(rarityMeasure),
       ...CHEST_RANKS.map(rankMeasure),
       ...HERO_RESEARCH.map(researchMeasure),
+      ...ESSENCE_SOURCES.map(essencesMeasure),
+      "essences:waiting",
+      "hero:followed",
+      "hero:byFights",
     ];
     for (const name of names) expect(name, name).toMatch(shape);
     // Toutes ensemble tiennent dans un lot de `noter_heros_lot`, qui en refuse plus de 40.

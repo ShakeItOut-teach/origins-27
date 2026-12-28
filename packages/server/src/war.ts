@@ -10,6 +10,7 @@
  * Aucune règle ici : tout le combat est dans `core`.
  */
 import {
+  amongFriends,
   chosenPaths,
   deserializeState,
   withCrowd,
@@ -150,6 +151,7 @@ export interface WarRepository {
   readonly dueAttacks: (now: number, playerId: string, limit: number) => Promise<AttackRow[]>;
   /** Les joueurs qui ont envoyé des renforts pour cette attaque. */
   readonly escortsOf: (attack: string) => Promise<string[]>;
+  readonly betweenFriends: (attack: string) => Promise<boolean>;
   /** Écrit le combat : toutes les parties et l'attaque close, ou rien. */
   readonly settle: (settlement: Settlement) => Promise<boolean>;
   readonly recordSpy: (record: SpyRecord) => Promise<void>;
@@ -176,6 +178,7 @@ async function settleOne(
   row: AttackRow,
   crowd?: Crowd,
 ): Promise<readonly GameEvent[]> {
+  const friends = await war.betweenFriends(row.id);
   for (let attempt = 0; attempt < SETTLE_ATTEMPTS; attempt += 1) {
     if (attempt > 0 && (await war.findAttack(row.id)) === null) return [];
     const helperIds = (await war.escortsOf(row.id)).filter(
@@ -197,7 +200,9 @@ async function settleOne(
     }
     const result = resolveDuel({
       attack: row.id,
-      attacker: attacker.state,
+      attacker: friends
+        ? amongFriends(attacker.state, defender.state.slot, row.resolveAt)
+        : attacker.state,
       defender: defender.state,
       helpers: helpers.map((entry) => entry.loaded.state),
       resolveAt: row.resolveAt,

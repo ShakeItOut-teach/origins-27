@@ -111,6 +111,7 @@ function answerTheRest(db: FakeDb, worlds: ReadonlyMap<string, number>): void {
   db.answer("lire_podium", () => ({ podium: null, joueur: null }));
   db.answer("lire_tournoi", () => null);
   db.answer("renforts_de", () => []);
+  db.answer("attaque_entre_amis", () => false);
   db.answer("regler_attaque", () => true);
 }
 
