@@ -70,6 +70,13 @@ interface Time {
   now: number;
 }
 
+function shut(row: Row | undefined, pour: Player, closes: boolean, now: number): Answer | null {
+  if (row === undefined || (row.state === "gone" && row.sealed === "")) return say("unknown");
+  if (row.state !== "gone" && row.pour !== pour && !closes) return say("unknown");
+  if (isPending(row) && (closes || row.until <= now)) row.state = "off";
+  return row.state === "off" ? say("expired") : null;
+}
+
 function asking(rows: Row[], time: Time, kept: Set<string>) {
   let count = 0;
   const alive = (row: Row): boolean => row.until > time.now;
@@ -95,10 +102,8 @@ function asking(rows: Row[], time: Time, kept: Set<string>) {
     const closes = "fermer" in body;
     const print = await hash(closes ? body.fermer : body.attendre);
     const row = rows.find((one) => one.print === print);
-    if (row === undefined || (row.state === "gone" && row.sealed === "")) return say("unknown");
-    if (row.state !== "gone" && row.pour !== pour && !closes) return say("unknown");
-    if (isPending(row) && (closes || !alive(row))) row.state = "off";
-    if (row.state === "off") return say("expired");
+    const refused = shut(row, pour, closes, time.now);
+    if (refused !== null || row === undefined) return refused ?? say("unknown");
     if (row.state === "open") return say("waiting", { code: row.code, left: row.until - time.now });
     const isEmpty = pour.harvests === 0 && pour.email === null;
     if (row.state === "ready" && !isEmpty && body.choisi !== true && row.de !== null)
@@ -128,17 +133,19 @@ function asking(rows: Row[], time: Time, kept: Set<string>) {
   return { open, wait, back, finish };
 }
 
+function look(row: Row | undefined, player: Player, now: number): Answer {
+  if (row === undefined) return say("wrong");
+  if (row.pour === player) return say("same");
+  return row.state === "open" && row.until > now ? say("open", { minutes: 2 }) : say("expired");
+}
+
 type Asker = Parameters<ReturnType<typeof keptServer>["more"]["set"]>[1];
 
 function giving(rows: readonly Row[], time: Time, kept: ReadonlySet<string>): Asker {
   const alive = (row: Row): boolean => row.until > time.now;
   return async ({ player, body, access }) => {
     const row = rows.filter((one) => one.code === (body.voir ?? body.donner)).at(-1);
-    if ("voir" in body) {
-      if (row === undefined) return say("wrong");
-      if (row.pour === player) return say("same");
-      return row.state === "open" && alive(row) ? say("open", { minutes: 2 }) : say("expired");
-    }
+    if ("voir" in body) return look(row, player, time.now);
     const given = rows.find((one) => one.receipt === body.recu);
     if (given?.state === "gone") return say("gone");
     if (given !== undefined)

@@ -41,8 +41,16 @@ interface World {
   readonly lost: Set<string>;
 }
 
-function passagesTable({ played, taken, names }: World) {
-  const rows: Row[] = [];
+function shut(row: Row | undefined, a: Args): { readonly etat: string } | null {
+  if (row === undefined || (row.etat === "parti" && row.secret === "")) return { etat: "inconnu" };
+  if (row.etat !== "parti") {
+    if (row.pour !== a.p_pour && a.p_fermer !== true) return { etat: "inconnu" };
+    if (a.p_fermer === true || row.expire <= Number(a.p_maintenant)) drop(row);
+  }
+  return row.etat === "annule" ? { etat: "perime" } : null;
+}
+
+function asking(rows: Row[], { played, taken, names }: World) {
   const open = (a: Args): unknown => {
     const now = Number(a.p_maintenant);
     const known = rows.find((row) => row.preuve === a.p_preuve);
@@ -64,6 +72,30 @@ function passagesTable({ played, taken, names }: World) {
     });
     return { etat: "ouvert", code, expire };
   };
+  const wait = (a: Args): unknown => {
+    const row = rows.find((one) => one.preuve === a.p_preuve);
+    const refused = shut(row, a);
+    if (refused !== null || row === undefined) return refused;
+    if (row.etat === "ouvert") return { etat: "ouvert", code: row.code, expire: row.expire };
+    const mine = played.has(String(a.p_pour));
+    if (row.etat === "pret" && mine && a.p_choisi !== true)
+      return {
+        ...{ etat: "choix", de: row.de, debut_de: START, debut_pour: START + 5 },
+        nom_de: names.get(String(row.de)) ?? null,
+        nom_pour: names.get(String(a.p_pour)) ?? null,
+      };
+    row.etat = "parti";
+    return { etat: "parti", secret: row.secret, vide: !mine, autre: row.pour !== a.p_pour };
+  };
+  const finish = (a: Args): unknown => {
+    const row = rows.find((one) => one.preuve === a.p_preuve && one.etat === "parti");
+    if (row !== undefined) row.secret = "";
+    return null;
+  };
+  return { open, wait, finish };
+}
+
+function giving(rows: Row[]) {
   const look = (a: Args): unknown => {
     const row = rows.filter((one) => one.code === a.p_code).at(-1);
     if (row === undefined) return { etat: "inconnu" };
@@ -90,27 +122,6 @@ function passagesTable({ played, taken, names }: World) {
     row.expire = now + Number(a.p_duree_ms);
     return { etat: "donne", expire: row.expire };
   };
-  const wait = (a: Args): unknown => {
-    const row = rows.find((one) => one.preuve === a.p_preuve);
-    if (row === undefined || (row.etat === "parti" && row.secret === ""))
-      return { etat: "inconnu" };
-    const autre = row.pour !== a.p_pour;
-    if (row.etat !== "parti") {
-      if (autre && a.p_fermer !== true) return { etat: "inconnu" };
-      if (a.p_fermer === true || row.expire <= Number(a.p_maintenant)) drop(row);
-    }
-    if (row.etat === "annule") return { etat: "perime" };
-    if (row.etat === "ouvert") return { etat: "ouvert", code: row.code, expire: row.expire };
-    const mine = played.has(String(a.p_pour));
-    if (row.etat === "pret" && mine && a.p_choisi !== true)
-      return {
-        ...{ etat: "choix", de: row.de, debut_de: START, debut_pour: START + 5 },
-        nom_de: names.get(String(row.de)) ?? null,
-        nom_pour: names.get(String(a.p_pour)) ?? null,
-      };
-    row.etat = "parti";
-    return { etat: "parti", secret: row.secret, vide: !mine, autre };
-  };
   const back = (a: Args): unknown => {
     const row = rows.find((one) => one.recu === a.p_recu);
     if (row === undefined) {
@@ -128,18 +139,14 @@ function passagesTable({ played, taken, names }: World) {
     drop(row);
     return "garde";
   };
-  const finish = (a: Args): unknown => {
-    const row = rows.find((one) => one.preuve === a.p_preuve && one.etat === "parti");
-    if (row !== undefined) row.secret = "";
-    return null;
-  };
-  return { rows, open, look, give, wait, back, finish };
+  return { look, give, back };
 }
 
 export function setup(options: { readonly withCrypto?: boolean } = {}) {
   const db = createFakeDb();
   const world: World = { played: new Set(), taken: new Set(), names: new Map(), lost: new Set() };
-  const table = passagesTable(world);
+  const rows: Row[] = [];
+  const table = { ...asking(rows, world), ...giving(rows) };
   const time = { now: NOW };
   const logs: unknown[] = [];
   db.answer("ouvrir_passage", table.open);
@@ -173,7 +180,7 @@ export function setup(options: { readonly withCrypto?: boolean } = {}) {
     const said = JSON.parse(reply.body ?? "null") as Readonly<Record<string, unknown>>;
     return { status: reply.status, body: said };
   }
-  return { db, rows: table.rows, ...world, time, logs, post };
+  return { db, rows, ...world, time, logs, post };
 }
 
 function digest(algorithm: string, data: Uint8Array): Promise<ArrayBuffer> {

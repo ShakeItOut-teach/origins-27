@@ -62,13 +62,13 @@ function PassageMessage(
   );
 }
 
+const isPolled = ({ kind }: PassageView, waits: PassageMove | null): boolean =>
+  waits === null && (kind === "code" || kind === "ready");
+
 export function PassageScreen({ desk, words, now, kept }: Props) {
   const view = useSyncExternalStore(desk.subscribe, desk.view, desk.view);
   const waits = useSyncExternalStore(desk.subscribe, desk.waits, desk.waits);
-  const isLost = usePassagePoll(
-    desk,
-    waits === null && (view.kind === "code" || view.kind === "ready"),
-  );
+  const isLost = usePassagePoll(desk, isPolled(view, waits));
   const left = (until: number): number => Math.max(1, Math.ceil((until - now()) / MINUTE_MS));
   switch (view.kind) {
     case "code":
