@@ -1,12 +1,15 @@
 import { en, fr } from "@o27/data";
+import type * as React from "react";
 import type { ReactElement, ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Browser } from "./addressBoot";
+import { mountLive } from "./game/liveHooks.fixture";
 import { device } from "./game/passageServer.fixture";
 import { PASSAGE_KEY } from "./game/passageRecord";
 import { settlePassage } from "./passageBoot";
 import { ErrorBoundary } from "./ui/ErrorBoundary";
+import type { Speech } from "./ui/Spoken";
 import type { LinkReturn } from "./game/linkAddress";
 import type { Lang } from "./game/text";
 
@@ -20,6 +23,12 @@ const room = vi.hoisted(() => ({
   finished: 0,
   finish: () => Promise.resolve(),
 }));
+
+vi.mock("react", async (original) => {
+  const real = await original<typeof React>();
+  const { liveHooks } = await import("./game/liveHooks.fixture");
+  return { ...real, ...liveHooks({ ...real }) };
+});
 
 vi.mock("./passageRoom", () => ({
   enterPassage: (place: Entered, start: string): Promise<void> => {
@@ -51,11 +60,36 @@ afterEach(() => {
 const SESSION = { access: "a", refresh: "r" };
 const IPHONE = { userAgent: "Mozilla/5.0 (iPhone) CriOS/140", maxTouchPoints: 5 };
 const settled = () => new Promise((done) => setTimeout(done, 0));
-const spoken = (lang: () => Lang) => ({ lang, subscribe: () => () => undefined });
+const spoken = (lang: Lang): Speech => ({ lang: () => lang, subscribe: () => () => undefined });
+
+function lateLanguage(first: Lang) {
+  const listeners = new Set<() => void>();
+  let now = first;
+  const language: Speech = {
+    lang: () => now,
+    subscribe(listener) {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
+    },
+  };
+  const comes = (lang: Lang): void => {
+    now = lang;
+    for (const listener of listeners) listener();
+  };
+  return { language, comes, listeners };
+}
+
+type SpokenPart = ReactElement<unknown, (props: unknown) => ReactNode>;
+const open = ({ type, props }: SpokenPart) => {
+  const { tree, unmount } = mountLive(type, props);
+  return { told: () => renderToStaticMarkup(tree() as ReactNode), unmount };
+};
 
 interface Barrier {
-  readonly fallback: ReactElement;
-  readonly children: ReactElement;
+  readonly fallback: SpokenPart;
+  readonly children: SpokenPart;
 }
 
 interface Visit {
@@ -63,7 +97,7 @@ interface Visit {
   readonly session?: boolean;
   readonly off?: boolean;
   readonly locked?: boolean;
-  readonly lang?: () => Lang;
+  readonly language?: Speech;
   readonly link?: LinkReturn["kind"];
 }
 
@@ -73,7 +107,7 @@ function visit(saved: unknown, at: Visit = {}) {
     session = true,
     off = false,
     locked = true,
-    lang = () => "fr" as const,
+    language = spoken("fr"),
     link = "none",
   } = at;
   const { storage } = device(session ? SESSION : null);
@@ -88,7 +122,7 @@ function visit(saved: unknown, at: Visit = {}) {
     ...(locked ? { locks: { request: () => undefined } } : {}),
   } as unknown as Browser;
   const door = settlePassage({
-    ...{ browser, iphoneApp, link, ...IPHONE, language: spoken(lang) },
+    ...{ browser, iphoneApp, link, ...IPHONE, language },
     server: off ? null : { url: "https://serveur.test", key: "k" },
     render: (page) => drawn.push(page as ReactElement),
   });
@@ -144,14 +178,21 @@ describe("la porte du passage au chargement (ADR 0237)", () => {
   });
 
   it("la langue du joueur, arrivée en retard, change la page déjà ouverte et sa panne", async () => {
-    let now: Lang = "en";
-    const { door, drawn } = visit({ step: "gone" }, { lang: () => now });
+    const { language, comes, listeners } = lateLanguage("en");
+    const { door, drawn } = visit({ step: "gone" }, { language });
     await door;
     const { props } = drawn.at(-1) as ReactElement<Barrier>;
-    const told = () => [props.children, props.fallback].map((one) => renderToStaticMarkup(one));
-    expect(told()).toEqual(["la page du passage (en)", expect.stringContaining(en["crash.title"])]);
-    now = "fr";
-    expect(told()).toEqual(["la page du passage (fr)", expect.stringContaining(fr["crash.title"])]);
+    const page = open(props.children);
+    const crash = open(props.fallback);
+    expect(page.told()).toBe("la page du passage (en)");
+    expect(crash.told()).toContain(en["crash.title"]);
+    comes("fr");
+    expect(page.told()).toBe("la page du passage (fr)");
+    expect(crash.told()).toContain(fr["crash.title"]);
+    expect(drawn).toHaveLength(1);
+    page.unmount();
+    crash.unmount();
+    expect(listeners.size).toBe(0);
     expect(room.entered).toEqual(["browser resume"]);
   });
 
@@ -224,7 +265,7 @@ describe("le morceau du passage tarde (F-05)", () => {
     const [drawn, timers]: [ReactElement[], { run: () => void; ms: number }[]] = [[], []];
     let isOpen = false;
     void settle({
-      ...{ iphoneApp: true, link: "none" as const, ...IPHONE, language: spoken(() => "fr") },
+      ...{ iphoneApp: true, link: "none" as const, ...IPHONE, language: spoken("fr") },
       browser: {
         ...{ storage: () => storage, reload: () => undefined },
         later: (run: () => void, ms: number) => timers.push({ run, ms }),
@@ -281,7 +322,7 @@ describe("le morceau du passage n'arrive pas", () => {
     const drawn: ReactElement[] = [];
     let opened = false;
     void settle({
-      ...{ iphoneApp: false, link: "none" as const, ...IPHONE, language: spoken(() => "fr") },
+      ...{ iphoneApp: false, link: "none" as const, ...IPHONE, language: spoken("fr") },
       browser: {
         ...{ storage: () => storage, reload: () => undefined, later: () => undefined },
       } as unknown as Browser,
