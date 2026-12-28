@@ -5919,7 +5919,7 @@ begin
   end if;
 
   perform public.ouvrir_passage(mail, repeat('9', 64), '99999999', cle, sel, t + 40 * un_jour, quart);
-  if (select secret from public.passages where preuve = a) <> 'SECRET' then
+  if (select secret from public.passages where preuve = a) is distinct from 'SECRET' then
     raise exception 'ECHEC : la purge perd une partie que l''application n''a pas encore reçue';
   end if;
   perform public.finir_passage(a);
@@ -5976,15 +5976,20 @@ begin
     raise exception 'ECHEC : un compte qui a un ami est dit vide, donc effacé sans demander';
   end if;
   delete from public.amities where petit = appli and grand = joue;
-  if public.attendre_passage(repeat('5', 64), appli, false, false, t + 2) ->> 'vide' <> 'true' then
+  if public.attendre_passage(repeat('5', 64), appli, false, false, t + 2) ->> 'vide'
+    is distinct from 'true' then
     raise exception 'ECHEC : un compte sans rien n''est pas dit vide';
   end if;
 
   perform public.ouvrir_passage(mail, c, '33333333', cle, sel, t, quart);
   perform public.donner_passage('33333333', cle, navigateur, r3, 'SECRET-C', t + 1, quart);
-  if public.reprendre_passage(r3, false, t + 1 + quart) <> 'garde'
-    or public.attendre_passage(c, mail, true, false, t + 2) <> '{"etat":"perime"}'::jsonb
-    or (select secret from public.passages where preuve = c) <> '' then
+  if public.reprendre_passage(r3, false, t + 1 + quart) <> 'garde' then
+    raise exception 'ECHEC : au bout du délai, la partie ne revient pas au navigateur';
+  end if;
+  if (select secret from public.passages where preuve = c) is distinct from '' then
+    raise exception 'ECHEC : au bout du délai, le secret de la partie reste';
+  end if;
+  if public.attendre_passage(c, mail, true, false, t + 2) <> '{"etat":"perime"}'::jsonb then
     raise exception 'ECHEC : au bout du délai, la partie ne revient pas au navigateur seul';
   end if;
 
@@ -6003,9 +6008,11 @@ begin
 
   perform public.donner_passage('44444444', cle, navigateur, r5, 'SECRET-D', t + 5, quart);
   perform public.ouvrir_passage(mail, e, '45454545', cle, sel, t + 6, quart);
-  if public.reprendre_passage(r5, false, t + 7) <> 'garde'
-    or (select secret from public.passages where preuve = d) <> '' then
+  if (select secret from public.passages where preuve = d) is distinct from '' then
     raise exception 'ECHEC : un nouveau code laisse la partie donnée au précédent';
+  end if;
+  if public.reprendre_passage(r5, false, t + 7) <> 'garde' then
+    raise exception 'ECHEC : un nouveau code ne rend pas au navigateur la partie donnée au précédent';
   end if;
 
   delete from public.passages;
@@ -6018,10 +6025,14 @@ begin
   end if;
   perform public.ouvrir_passage(appli, b, '23232323', cle, sel, t, quart);
   perform public.donner_passage('23232323', cle, navigateur, r2, 'DONNE', t + 1, quart);
-  if public.attendre_passage(b, joue, false, true, t + 2) <> '{"etat":"perime"}'::jsonb
-    or public.attendre_passage(b, appli, true, false, t + 3) <> '{"etat":"perime"}'::jsonb
-    or public.reprendre_passage(r2, false, t + 4) <> 'garde'
-    or (select secret from public.passages where preuve = b) <> '' then
+  if public.attendre_passage(b, joue, false, true, t + 2) <> '{"etat":"perime"}'::jsonb then
+    raise exception 'ECHEC : fermer un code donné ne le périme pas';
+  end if;
+  if (select secret from public.passages where preuve = b) is distinct from '' then
+    raise exception 'ECHEC : fermer un code donné laisse le secret de la partie';
+  end if;
+  if public.attendre_passage(b, appli, true, false, t + 3) <> '{"etat":"perime"}'::jsonb
+    or public.reprendre_passage(r2, false, t + 4) <> 'garde' then
     raise exception 'ECHEC : fermer un code donné ne rend pas la partie au navigateur';
   end if;
   if public.attendre_passage(c, appli, false, true, t + 2) <> '{"etat":"inconnu"}'::jsonb then
@@ -6041,7 +6052,8 @@ begin
   end if;
   perform public.attendre_passage(b, mail, true, false, t + 3);
   delete from auth.users where id = navigateur;
-  if (select p.de is not null or p.etat <> 'parti' from public.passages p where p.preuve = b) then
+  if (select p.de is null and p.etat = 'parti' from public.passages p where p.preuve = b)
+    is not true then
     raise exception 'ECHEC : un compte supprimé reste nommé, ou sa trace de départ se perd';
   end if;
   if public.reprendre_passage(r2, false, t + 4) <> 'parti' then
