@@ -1,0 +1,60 @@
+.league {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+}
+
+.league-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: 44px;
+  margin: calc(-1 * var(--space-2)) calc(-1 * var(--space-2)) calc(-1 * var(--space-2)) 0;
+}
+
+.league-name,
+.league-when {
+  color: var(--text-soft);
+  font-size: var(--font-size-2);
+}
+
+.league-name strong {
+  display: block;
+  color: var(--text);
+  font-family: var(--font-title);
+  font-weight: 600;
+  font-size: var(--font-size-6);
+  line-height: 1.1;
+}
+
+.league-gains {
+  display: grid;
+  grid-template-columns: repeat(2, max-content);
+  gap: var(--space-2) var(--space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.league-gains svg {
+  color: var(--icon);
+}
+
+.league .legend {
+  padding: var(--space-2) 0 0;
+  border: 0;
+}
+
+.league .legend .league-middle {
+  margin: 0 0 var(--space-3);
+}
+
+@media (min-width: 600px) {
+  .league-gains {
+    grid-template-columns: repeat(4, max-content);
+  }
+}

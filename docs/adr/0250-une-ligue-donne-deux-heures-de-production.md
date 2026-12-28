@@ -64,6 +64,18 @@ et ses coffres déjà gagnés gardent leur contenu. Un site resté ouvert reçoi
   bougé, et deux humains peuvent toucher les cinq coffres de la même nuit. L'éviter demanderait de calculer tout l'océan à minuit.
 - **Accepté** : un coffre fermé ne se pille pas et passe au-dessus du plafond de la réserve, comme un coffre de quête.
 
+## À l'écran (choix de Claude)
+
+- **La fiche de la ligue** dit « À minuit » et quatre gains au plus, en icônes et en chiffres ; les coffres n'y sont qu'aux rangs 1 à 5.
+  Au téléphone, deux colonnes : la fiche garde sa hauteur quand on sort des cinq premiers, et 205 500 tient à 320 px.
+- **Page Puissance, lignes 1 à 5** : l'icône du coffre et « +5 » en or, sous le score, qui reste en clair au-dessus ; la ligne ne grandit
+  pas. Un Spécimen montre les siens : c'est ce que gagne qui le dépasse. Les quatre autres classements n'en montrent aucun.
+- **Pas de phrase au-dessus de la liste** : cinq nombres qui descendent de 5 à 1 se lisent seuls. Un joueur au rang 6, qui n'a pas de coffre dans
+  sa fiche, trouve le sens de l'icône derrière le « ? » de la fiche, avec les heures de production et leur origine. Ouverture comptée : `legendLeague`.
+- **« La cellule au milieu de votre ligue »**, et non « le joueur » : ce mot n'entre pas dans les textes du jeu (G-34).
+- **Le dernier jour**, la fiche ne garde que le nom de la ligue : ni gain, ni coffre, ni « ? ».
+- **L'ouverture d'un coffre de ligue** ajoute l'icône du coffre et « +5 », dit « +5 coffres de héros » à voix haute. « Tout ouvrir » les additionne.
+
 ## Mesure d'usage (C-17)
 
 `heroMeasure.ts` compte les coffres de ligue ouverts (`league:opened`) et les coffres de héros qu'ils donnent (`chests:league`), en totaux

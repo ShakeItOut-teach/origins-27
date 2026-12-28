@@ -25,6 +25,10 @@ Une seule rangée en haut, fixe sous l'en-tête (ADR 0130), jamais deux : des no
 
 Une page d'onglet commence par son contenu, sous l'en-tête ou sous la rangée de ses pages : ni titre écrit, ni phrase d'en-tête (ADR 0128), sauf le nom de la page ouverte quand ses pages sont en icônes sur le bord droit (ADR 0172). Dessous, des lignes séparées d'un filet fin, ou des panneaux côte à côte ; jamais un cadre dans un cadre.
 
+### Classement
+
+La fiche de la ligue (ADR 0250) : son nom, « À minuit », puis les gains en icônes et en chiffres, sur deux colonnes au téléphone ; son « ? » dit d'où ils viennent. Le dernier jour, le nom seul. Page Puissance, les cinq premières lignes portent sous le score l'icône du coffre et leur nombre en `--gold` ; la ligne garde sa hauteur.
+
 ### Bande de l'attaque
 
 Une attaque annoncée (ADR 0102) : une rangée sous les pastilles, sur chaque écran. Panneau bordé d'un filet corail, l'icône d'alerte au trait en corail, « Une attaque approche », le temps qui reste en Plex Mono. Un toucher ouvre l'océan centré sur la cellule et sa fiche.

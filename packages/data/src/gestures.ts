@@ -254,6 +254,7 @@ export const GESTURES = [
   "legendArrival",
   "legendBattle",
   "legendReports",
+  "legendLeague",
   "legendStory",
   "legendMap",
   "legendForecast",

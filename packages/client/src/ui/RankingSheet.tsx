@@ -1,13 +1,14 @@
 import { humanCount, leagueGain, ranking } from "@o27/core";
 import type { PlayerState, RankRow } from "@o27/core";
-import { RANKING_IDS, RESOURCE_IDS } from "@o27/data";
+import { RANKING_IDS } from "@o27/data";
 import type { RankingId, TextKey } from "@o27/data";
 import { useState } from "react";
-import { formatAmount, translate } from "../game/text";
+import { leaguePays, shownChests } from "../game/leagueReward";
+import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { EdgeTabs } from "./EdgeTabs";
-import { ResourceIcon } from "./icons";
 import { RANKING_ICONS } from "../game/pageIcons";
+import { LeagueCard } from "./LeagueCard";
 import { PlayerSheet } from "./PlayerSheet";
 import { RankLine } from "./RankLine";
 import { SheetFrame } from "./SheetFrame";
@@ -32,9 +33,7 @@ export function RankingSheet({ state, lang, onClose }: Props) {
   const [category, setCategory] = useState<RankingId>("power");
   const [opened, setOpened] = useState<number | null>(null);
   const { rows, mine } = ranking(state, category);
-  const power = ranking(state, "power");
-  const reward = leagueGain(power);
-  const { league } = reward;
+  const gain = leagueGain(ranking(state, "power"));
   const shown = shownRows(rows, mine);
 
   return (
@@ -56,19 +55,7 @@ export function RankingSheet({ state, lang, onClose }: Props) {
         current={category}
         onPick={setCategory}
       >
-        <div className="league" data-testid="league" data-league={league}>
-          <span className="league-name">
-            {t("label.league")} <strong>{t(`league.${String(league)}.name` as TextKey)}</strong>
-          </span>
-          <span className="costs">
-            <span className="cost">{t("label.leagueReward")}</span>
-            {RESOURCE_IDS.map((id) => (
-              <span key={id} className="cost cost-gain">
-                <ResourceIcon id={id} />+{formatAmount(reward[id], lang)}
-              </span>
-            ))}
-          </span>
-        </div>
+        <LeagueCard {...{ lang, gain, category }} pays={leaguePays(state)} />
         <p className="sheet-role">{t(`ranking.${category}.text`)}</p>
         <ol className="rank-list" data-testid="ranking-list">
           {shown.map((row, index) => (
@@ -76,6 +63,7 @@ export function RankingSheet({ state, lang, onClose }: Props) {
               key={row.slot}
               {...{ state, lang, row }}
               gap={index > 0 && row.rank - (shown[index - 1]?.rank ?? 0) > 1}
+              chests={shownChests(state, category, row.rank)}
               onOpen={setOpened}
             />
           ))}
