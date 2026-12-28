@@ -5,67 +5,23 @@ import { openPage } from "./keptServer.fixture";
 import { KEPT_KEY, createKeptGames } from "./keptGames";
 import { readSealed } from "./passageCrypto";
 import { PASSAGE_KEY, leaveGone, readPassage, savePassage } from "./passageRecord";
+import { SESSION_KEY, depsOf, device, openGate, reachable, slipIn } from "./passageServer.fixture";
 import {
-  SESSION_KEY,
-  depsOf,
-  device,
-  openGate,
-  passageServer,
-  reachable,
-  slipIn,
-} from "./passageServer.fixture";
-import type { Device, Page, PassageServer } from "./passageServer.fixture";
+  chosen,
+  codeOn,
+  hasToken,
+  listed,
+  player,
+  playerOf,
+  showCode,
+  table,
+  typeCode,
+  until,
+  withOther,
+} from "./passageTable.fixture";
 import { finishErasing } from "./passageReceive";
 import { loadSession } from "./session";
 import { SAVE_KEY } from "./store";
-
-function table(app: { readonly harvests?: number } | null = null) {
-  const server = passageServer();
-  server.add("NAVIGATEUR", { game: 11, harvests: 40 });
-  if (app !== null) server.add("APPLI", { game: 22, harvests: app.harvests ?? 0 });
-  return {
-    server,
-    browser: device(server.issue("NAVIGATEUR")),
-    app: device(app === null ? null : server.issue("APPLI"), true),
-  };
-}
-
-async function until(page: Page, act: (desk: NonNullable<Page["desk"]>) => void): Promise<string> {
-  if (page.desk !== null) act(page.desk);
-  return page.rest();
-}
-
-async function showCode(server: PassageServer, at: Device): Promise<Page> {
-  if (!at.newApp || at.storage.getItem(SESSION_KEY) !== null)
-    savePassage(at.storage, { step: "find" });
-  const page = openGate(server, at);
-  if (page.desk?.view().kind === "ask") page.desk.find();
-  expect(await page.rest()).toBe("code");
-  return page;
-}
-
-const codeOn = (page: Page): string => {
-  const view = page.desk?.view();
-  if (view?.kind !== "code") throw new Error("pas de code");
-  return view.code;
-};
-
-async function typeCode(server: PassageServer, at: Device, code: string): Promise<Page> {
-  savePassage(at.storage, { step: "type" });
-  const page = openGate(server, at);
-  await page.rest();
-  expect(
-    await until(page, (desk) => {
-      desk.look(code);
-    }),
-  ).toBe("confirm");
-  await until(page, (desk) => {
-    desk.give(code);
-  });
-  return page;
-}
-
-const player = (server: PassageServer, at: Device) => server.playerIn(at.storage, SESSION_KEY);
 
 describe("une partie passe du navigateur à l'application (ADR 0237)", () => {
   it("l'application neuve demande, montre un code, et la partie arrive entière", async () => {
@@ -350,34 +306,6 @@ describe("après une panne au moment d'effacer", () => {
 });
 
 describe("une autre partie s'ouvre entre-temps dans une autre fenêtre (ADR 0237)", () => {
-  function withOther(app: { readonly harvests?: number } | null = { harvests: 9 }) {
-    const t = table(app);
-    t.server.add("AUTRE", { game: 33, harvests: 5 });
-    const openOther = ({ storage }: Device) => {
-      const here = loadSession(storage, SESSION_KEY);
-      const kept = here === null ? [] : [{ session: here, since: 1, told: true }];
-      storage.setItem(KEPT_KEY, JSON.stringify(kept));
-      storage.setItem(SESSION_KEY, JSON.stringify(t.server.issue("AUTRE")));
-    };
-    return { ...t, openOther };
-  }
-  const listed = ({ storage }: Device) =>
-    (JSON.parse(storage.getItem(KEPT_KEY) ?? "[]") as { session: { access: string } }[]).map(
-      ({ session }) =>
-        (JSON.parse(atob(session.access.split(".")[1] ?? "")) as { sub: unknown }).sub,
-    );
-  const chosen = async (server: PassageServer, at: Device, keep: "coming" | "here") => {
-    const page = openGate(server, at);
-    await page.rest();
-    await until(page, (desk) => {
-      desk.pick(keep);
-    });
-    await until(page, (desk) => {
-      desk.erase();
-    });
-    return page;
-  };
-
   it.each([
     ["la partie d'ici a joué", 9],
     ["la partie d'ici est vide", 0],
@@ -608,8 +536,6 @@ describe("une autre partie s'ouvre entre-temps dans une autre fenêtre (ADR 0237
   });
 });
 
-const hasToken = (body: unknown, token: string): boolean => JSON.stringify(body).includes(token);
-
 const FRESH = [
   ["passage", 1],
   ["passage", 2],
@@ -621,11 +547,6 @@ const FRESH = [
   ["grant_type", 1],
 ] as const;
 const AGED = [...FRESH, ["signup", 1], ["grant_type", 2], ["grant_type", 3]] as const;
-
-const playerOf = ({ storage }: Device): unknown => {
-  const { access } = JSON.parse(storage.getItem(SESSION_KEY) ?? "") as { access: string };
-  return (JSON.parse(atob(access.split(".")[1] ?? "")) as { sub: unknown }).sub;
-};
 
 describe("réseau coupé, réponse perdue : au pire les deux parties restent, jamais zéro", () => {
   for (const keep of ["coming", "here"] as const)

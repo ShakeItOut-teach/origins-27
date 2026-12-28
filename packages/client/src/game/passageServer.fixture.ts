@@ -64,6 +64,7 @@ async function seal(row: Row, text: string): Promise<string> {
 
 const hash = (secret: unknown): Promise<string> => printOf(crypto, String(secret));
 const say = (status: string, more = {}): Answer => [200, { status, ...more }];
+const isPending = ({ state }: Row): boolean => state === "open" || state === "ready";
 
 interface Time {
   now: number;
@@ -80,6 +81,7 @@ function asking(rows: Row[], time: Time, kept: Set<string>) {
       return known.pour === pour && known.state === "open" && alive(known)
         ? say("open", { code: known.code, left: known.until - time.now })
         : say("expired");
+    for (const row of rows) if (row.pour === pour && isPending(row)) row.state = "off";
     count += 1;
     const code = passageCodeFrom(Uint8Array.of(count, 1, 2, 3, 4, 5, 6));
     const [print, key, salt] = [body.ouvrir, body.cle, body.sel].map(String);
@@ -90,17 +92,19 @@ function asking(rows: Row[], time: Time, kept: Set<string>) {
     return say("open", { code, left: LIFE });
   };
   const wait = async (pour: Player, body: Record<string, unknown>): Promise<Answer> => {
-    const print = await hash(body.attendre);
-    const row = rows.find((one) => one.print === print && one.pour === pour);
+    const closes = "fermer" in body;
+    const print = await hash(closes ? body.fermer : body.attendre);
+    const row = rows.find((one) => one.print === print);
     if (row === undefined || (row.state === "gone" && row.sealed === "")) return say("unknown");
-    if (row.state !== "gone" && !alive(row)) row.state = "off";
+    if (row.state !== "gone" && row.pour !== pour && !closes) return say("unknown");
+    if (isPending(row) && (closes || !alive(row))) row.state = "off";
     if (row.state === "off") return say("expired");
-    if (row.state === "open") return say("waiting", { left: row.until - time.now });
+    if (row.state === "open") return say("waiting", { code: row.code, left: row.until - time.now });
     const isEmpty = pour.harvests === 0 && pour.email === null;
     if (row.state === "ready" && !isEmpty && body.choisi !== true && row.de !== null)
       return say("choice", { coming: cardOf(row.de), here: cardOf(pour) });
     row.state = "gone";
-    return say("moved", { sealed: row.sealed, empty: isEmpty });
+    return say("moved", { sealed: row.sealed, empty: isEmpty, other: row.pour !== pour });
   };
   const back = async (body: Record<string, unknown>): Promise<Answer> => {
     const receipt = await hash(body.reprendre);
@@ -144,6 +148,8 @@ function giving(rows: readonly Row[], time: Time, kept: ReadonlySet<string>): As
     if (kept.has(String(body.recu)) || row?.state !== "open" || !alive(row)) return say("expired");
     const sealed = await seal(row, JSON.stringify({ access, refresh: body.jeton }));
     const until = time.now + LIFE;
+    for (const other of rows)
+      if (other.de === player && other.state === "ready") other.state = "off";
     Object.assign(row, { de: player, receipt: body.recu, state: "ready", sealed, until });
     return say("ready", { left: LIFE });
   };
@@ -171,7 +177,7 @@ export function passageServer() {
   const { open, wait, back, finish } = asking(rows, time, kept);
   server.more.set("passage", ({ player, body }) => {
     if ("ouvrir" in body) return open(player, body);
-    if ("attendre" in body) return wait(player, body);
+    if ("attendre" in body || "fermer" in body) return wait(player, body);
     return "reprendre" in body ? back(body) : finish(body);
   });
   server.more.set("passage-code", giving(rows, time, kept));

@@ -42,10 +42,11 @@ export function shelf(initial: Record<string, string> = {}) {
     items,
     locks: tabLocks(),
     refuses: new Set<string>(),
+    refusesOnce: new Set<string>(),
     watchers,
     getItem: (key: string) => items.get(key) ?? null,
     setItem(key: string, value: string) {
-      if (this.refuses.has(key)) throw new Error("stockage plein");
+      if (this.refusesOnce.delete(key) || this.refuses.has(key)) throw new Error("stockage plein");
       items.set(key, value);
       for (const watcher of watchers) watcher(key);
     },
