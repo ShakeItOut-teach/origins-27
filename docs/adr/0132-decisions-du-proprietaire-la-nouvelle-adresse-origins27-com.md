@@ -120,9 +120,14 @@ session (rotation des jetons de Supabase).
      la base n'a pas reçu le code : elle se représente dès que le joueur a rouvert sa partie ou
      commencé une nouvelle. Après une nouvelle partie, celle qui déménageait arrive si le code est
      encore bon ; sinon, ou si la partie rouverte est liée à un courriel, le code est annulé et la
-     fenêtre ramène à l'ancienne adresse. Seul le code le plus récent est gardé. Un code renvoyé
-     l'est aussi, même si l'appareil ne l'attendait plus : rangé alors avec un secret jetable, il
-     ne prend rien et sert seulement à le faire annuler.
+     fenêtre ramène à l'ancienne adresse. Un second code, lu dans l'adresse pendant ce temps, ne
+     prend pas la place du premier : l'appareil ne sait pas lequel est le bon, un lien étranger ou
+     un vieil onglet en apporte un aussi. **Les deux restent gardés**, l'ancien est
+     présenté d'abord, et aucun n'est oublié avant la réponse de la base ; un code inconnu
+     n'efface pas l'échec que l'autre vient de dire. Limite : deux codes au plus. Un troisième,
+     arrivé pendant que le compte est toujours refusé, remplace le second ; l'ancienne adresse
+     garde la partie. Un code renvoyé est gardé aussi, même si l'appareil ne l'attendait plus :
+     rangé alors avec un secret jetable, il ne prend rien et sert seulement à le faire annuler.
 
 6. **Deux onglets.** À l'ancienne adresse, tout le passage se fait sous le verrou de la session
    (`o27.session`, `navigator.locks`) et relit sous ce verrou le déménagement en cours : deux
@@ -197,10 +202,11 @@ session (rotation des jetons de Supabase).
 - **Sur l'appareil** (règle F-19, clés versionnées dans `newAddress.ts`) : à l'ancienne adresse,
   le départ noté (`o27.demenagement-depart.v1`), le déménagement en cours avec la session confiée
   (`o27.demenagement.v1`), le choix de rester (`o27.demenagement-reste.v1`) ; à la nouvelle,
-  l'arrivée attendue (`o27.demenagement-arrivee.v1`) : le secret d'appareil, l'ancienne adresse
-  et le code. F-19 n'admet de secret sur l'appareil que la session du joueur. Le secret
-  d'appareil et le code ne donnent que cette session, rien d'autre, et ne servent qu'au passage
-  d'une adresse à l'autre ; ils sont effacés dès l'issue connue. Claude les lit comme la session
+  l'arrivée attendue (`o27.demenagement-arrivee.v1`) : le secret d'appareil, l'ancienne adresse,
+  le code, et un second code (`next`) si le compte d'ici a été refusé entre-temps.
+  F-19 n'admet de secret sur l'appareil que la session du joueur. Le secret d'appareil et le code
+  ne donnent que cette session, rien d'autre, et ne servent qu'au passage d'une adresse à
+  l'autre ; ils sont effacés dès l'issue connue. Claude les lit comme la session
   en transit. Si le gardien les lit autrement, F-19 devra changer par un ADR accepté par le
   propriétaire.
 

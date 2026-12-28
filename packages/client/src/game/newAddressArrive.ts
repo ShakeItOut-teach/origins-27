@@ -70,6 +70,7 @@ export function askDevice(deps: HomeDeps, from: string): Promise<HomeOutcome> {
     const kept = readArrival(deps.storage);
     // Un secret déjà tiré resservira : deux onglets partis ensemble rapportent la même empreinte.
     const arrival: Arrival = {
+      ...kept,
       device: kept?.device ?? deps.secret(),
       from,
       code: kept?.code ?? null,
@@ -155,16 +156,19 @@ async function arrive(deps: HomeDeps, fresh: string | null): Promise<HomeOutcome
   const arrival = readArrival(deps.storage);
   // Un code sans le secret de cet appareil : un lien qu'il n'a pas demandé, rien n'est envoyé.
   if (arrival === null) return NONE;
-  const codes = [arrival.code, fresh].filter(
+  const codes = [arrival.code, arrival.next ?? null, fresh].filter(
     (code, index, all): code is string => code !== null && all.indexOf(code) === index,
   );
   let outcome = NONE;
-  for (const code of codes) {
+  for (const [index, code] of codes.entries()) {
     writeArrival(deps.storage, { ...arrival, code });
-    outcome = await exchange(deps, arrival, code);
-    if (outcome === LOST) writeArrival(deps.storage, { ...arrival, code: fresh ?? code });
-    if (OPEN.has(outcome)) return outcome;
-    if (outcome.kind === "moved") break;
+    const answer = await exchange(deps, arrival, code);
+    const next = codes.slice(index + 1).at(-1);
+    if (answer === LOST && next !== undefined)
+      writeArrival(deps.storage, { ...arrival, code, next });
+    if (OPEN.has(answer)) return answer;
+    if (answer !== NONE) outcome = answer;
+    if (answer.kind === "moved") break;
   }
   if (codes.length > 0) writeArrival(deps.storage, null);
   return outcome;

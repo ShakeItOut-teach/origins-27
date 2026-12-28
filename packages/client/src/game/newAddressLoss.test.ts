@@ -184,6 +184,52 @@ describe("à l'arrivée, le serveur n'a pas dit où est la partie", () => {
   });
 
   it.each([
+    ["encore bon", 0],
+    ["périmé", 6 * MINUTE],
+  ])(
+    "compte d'arrivée refusé, puis un code étranger dans l'adresse : le vrai code reste, et la partie arrive (code %s)",
+    async (_, later) => {
+      const { world, me } = withGame();
+      const arrival = await departFrom(world);
+      world.storageOf(NEW).setItem(SESSION_KEY, REFUSED_HERE);
+      for (const page of [arrival, `https://${NEW}/#demenagement=${"F".repeat(43)}`]) {
+        expect(await world.visit(page)).toEqual({ kind: "opened", boot: null });
+      }
+      world.advance(later);
+      const view = await newGameAt(world, `https://${NEW}/`);
+      if (later === 0) expect(view).toEqual({ kind: "moved" });
+      else {
+        expect(view).toMatchObject({ kind: "failed", reason: "expired" });
+        const back = view?.kind === "failed" ? view.back : "";
+        expect(viewOf(await world.visit(back))).toEqual({ kind: "stay" });
+      }
+      expect(playerAt(world, later === 0 ? NEW : OLD)).toBe(me);
+      expect(world.server.state.reused).toEqual([]);
+    },
+  );
+
+  it("compte refusé : deux codes gardés survivent aux visites, et un troisième prend la place du second", async () => {
+    const { world } = withGame();
+    const arrival = await departFrom(world);
+    world.storageOf(NEW).setItem(SESSION_KEY, REFUSED_HERE);
+    const [second, third] = ["F".repeat(43), "G".repeat(43)];
+    await world.visit(arrival);
+    const first = readArrival(world.storageOf(NEW));
+    expect(arrival).toContain(first?.code);
+    const steps = [
+      [`#demenagement=${second}`, second],
+      ["", second],
+      [`#demenagement-depuis=${OLD}`, second],
+      [`#demenagement=${String(first?.code)}`, second],
+      [`#demenagement=${third}`, third],
+    ] as const;
+    for (const [hash, next] of steps) {
+      await world.visit(`https://${NEW}/${hash}`);
+      expect(readArrival(world.storageOf(NEW))).toEqual({ ...first, next });
+    }
+  });
+
+  it.each([
     ["l'appareil l'attendait", false],
     ["l'appareil ne l'attendait plus", true],
   ])(
