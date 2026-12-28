@@ -1,7 +1,7 @@
-import { QUEST_IDS } from "@o27/data";
+import { EVOLUTION_IDS, QUEST_IDS } from "@o27/data";
 import { isCount, isRecord } from "./save-guards";
 import { isCoord } from "./save-parts";
-import type { DailyQuests, Quest, QuestAlly } from "./types";
+import type { DailyQuests, Quest, QuestAlly, QuestLaunch } from "./types";
 
 function broken(): never {
   throw new TypeError("sauvegarde invalide : quête");
@@ -20,6 +20,14 @@ function readAlly(value: unknown): QuestAlly {
   return { slot, x, y, fromX, fromY };
 }
 
+function readLaunch(value: unknown): QuestLaunch {
+  if (!isRecord(value)) return broken();
+  const evolution = EVOLUTION_IDS.find((known) => known === value.evolution);
+  const { level } = value;
+  if (evolution === undefined || !isCount(level) || level < 1) return broken();
+  return { evolution, level };
+}
+
 function readQuest(entry: unknown): Quest {
   if (!isRecord(entry)) return broken();
   const id = QUEST_IDS.find((known) => known === entry.id);
@@ -28,16 +36,23 @@ function readQuest(entry: unknown): Quest {
   if (!isCount(progress) || progress > target) return broken();
   if (typeof challenge !== "boolean" || typeof claimed !== "boolean") return broken();
   const quest = { id, target, progress, challenge, claimed };
-  return id === "nearAlly" ? { ...quest, toward: readAlly(entry.toward) } : quest;
+  return {
+    ...quest,
+    ...(id === "nearAlly" ? { toward: readAlly(entry.toward) } : {}),
+    ...(entry.launch === undefined ? {} : { launch: readLaunch(entry.launch) }),
+  };
 }
 
 export function writeQuests(quests: DailyQuests | null): DailyQuests | null {
   if (quests === null) return null;
   return {
     day: quests.day,
-    items: quests.items.map(({ id, target, progress, challenge, claimed, toward }) => ({
+    items: quests.items.map(({ id, target, progress, challenge, claimed, toward, launch }) => ({
       ...{ id, target, progress, challenge, claimed },
       ...(toward === undefined ? {} : { toward: writeAlly(toward) }),
+      ...(launch === undefined
+        ? {}
+        : { launch: { evolution: launch.evolution, level: launch.level } }),
     })),
   };
 }

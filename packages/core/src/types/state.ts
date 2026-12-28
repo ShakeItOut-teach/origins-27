@@ -194,6 +194,11 @@ export interface QuestAlly {
   readonly fromY: number;
 }
 
+export interface QuestLaunch {
+  readonly evolution: EvolutionId;
+  readonly level: number;
+}
+
 export interface Quest {
   readonly id: QuestId;
   /** Objectif et avancement : un nombre de fois, ou une quantité en millionièmes d'unité. */
@@ -204,6 +209,7 @@ export interface Quest {
   /** Son coffre a été ouvert. */
   readonly claimed: boolean;
   readonly toward?: QuestAlly;
+  readonly launch?: QuestLaunch;
 }
 
 export interface DailyQuests {

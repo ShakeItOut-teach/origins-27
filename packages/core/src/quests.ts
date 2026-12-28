@@ -10,7 +10,7 @@ import { earnChest } from "./chests";
 import { earnHeroChests, taskHeroChests } from "./hero-chests";
 import { aimAgain, allyToApproach } from "./quest-approach";
 import { feasible } from "./quest-feasible";
-import { playfulProgress } from "./quest-gains";
+import { evolved, launchedBy, playfulProgress } from "./quest-gains";
 import { productionRate } from "./stats";
 import { createRng } from "./rng";
 import type { Rng } from "./rng";
@@ -220,6 +220,7 @@ function gain(id: QuestId, event: QuestEvent): number {
 }
 
 function after(state: PlayerState, quest: Quest, events: readonly GameEvent[]): Quest {
+  if (quest.id === "startEvolution") return events.reduce(evolved, quest);
   let current = quest;
   for (const event of events) {
     current = aimAgain(state, current, event);
@@ -304,7 +305,7 @@ function heroChestsAtMidnight(items: readonly Quest[]): HeroChests {
 }
 
 function keptUndo({ undo }: PlayerState, quest: Quest): PlayerState["undo"] {
-  return quest.id === "startEvolution" && undo?.target === "research" ? null : undo;
+  return undo?.target === "research" && launchedBy(quest, undo.what, undo.level) ? null : undo;
 }
 
 /**

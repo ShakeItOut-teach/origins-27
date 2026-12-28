@@ -233,6 +233,7 @@ describe("ce qui fait avancer ces quêtes", () => {
     const hunt = { type: "huntReturned", at, prey: "p:1", won: true, cancelled: false, losses: 0 };
     const predator = asked(state, "beatPredator", 1);
     expect(told(predator, hunt as unknown as GameEvent)).toBe(1);
+    expect(told(predator, { ...hunt, prey: "e:1:2:3" } as unknown as GameEvent)).toBe(1);
     for (const change of [{ prey: "1" }, { won: false }, { cancelled: true }])
       expect(told(predator, { ...hunt, ...change } as unknown as GameEvent)).toBe(0);
   });
@@ -260,6 +261,49 @@ describe("ce qui fait avancer ces quêtes", () => {
     });
     expect(claimed.research?.evolution).toBe(evolution);
     expect(applyOrder(claimed, { type: "undoStart", target: "research" }, NOW).ok).toBe(false);
+  });
+
+  it("A finie puis B annulée : la quête reste finie, et B s'annule encore une fois le coffre pris", () => {
+    const undo = { type: "undoStart", target: "research" } as const;
+    const first = done(asked(member(), "startEvolution", 1), {
+      type: "research",
+      evolution: "venom",
+    });
+    const { state: grown } = advance(first, first.research?.endsAt ?? 0);
+    const second = done(grown, { type: "research", evolution: "shell" });
+    expect(progress(done(second, undo))).toBe(1);
+    const claimed = done(second, { type: "claimQuest", index: 0 });
+    const undone = done(claimed, undo);
+    expect(undone.research).toBeNull();
+    expect(undone.quests?.items[0]).toMatchObject({ progress: 1, claimed: true });
+  });
+
+  it("minuit ferme l'annulation du lancement qui a fini la quête, pas celle d'un autre", () => {
+    const undo = { type: "undoStart", target: "research" } as const;
+    const late = NOW + DAY_MS - 30_000;
+    const after = NOW + DAY_MS + 10_000;
+    const day = asked(member(), "startEvolution", 1);
+    const won = done(day, { type: "research", evolution: "venom" }, late);
+    expect(applyOrder(won, undo, after)).toEqual({ ok: false, error: "nothingToUndo" });
+    const first = done(day, { type: "research", evolution: "venom" });
+    const second = done(first, { type: "research", evolution: "shell" }, late);
+    expect(applyOrder(second, undo, after).ok).toBe(true);
+  });
+
+  it("le lancement se garde dans la sauvegarde ; abîmé, il est refusé", () => {
+    const day = asked(member(), "startEvolution", 1);
+    const started = done(day, { type: "research", evolution: "venom" });
+    const launch = started.quests?.items[0]?.launch;
+    expect(launch?.evolution).toBe("venom");
+    const saved = serializeState(started);
+    expect(deserializeState(saved).quests).toEqual(started.quests);
+    for (const bad of [
+      "null",
+      "{}",
+      '{"evolution":"moon","level":1}',
+      '{"evolution":"venom","level":0}',
+    ])
+      expect(() => deserializeState(saved.replace(JSON.stringify(launch), bad))).toThrow(TypeError);
   });
 
   it("bonjour et émoji : chacun sa quête, une seule fois, jamais sans alliance", () => {

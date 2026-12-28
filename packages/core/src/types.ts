@@ -33,6 +33,7 @@ export type {
   Construction,
   DailyQuests,
   QuestAlly,
+  QuestLaunch,
   DailyRecord,
   Expedition,
   Sortie,

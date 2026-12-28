@@ -13,17 +13,29 @@ const GAINS: Partial<Readonly<Record<QuestId, Gain>>> = {
   openHeroChests: once("heroChestOpened"),
   takeGift: once("allianceGift"),
   boostBuild: (event) => Number(event.type === "boostUsed" && event.target === "construction"),
-  startEvolution: (event) =>
-    Number(event.type === "evolutionStarted") - Number(event.type === "evolutionUndone"),
   beatPredator: (event) =>
     Number(
-      event.type === "huntReturned" && event.won && !event.cancelled && event.prey.startsWith("p:"),
+      event.type === "huntReturned" && event.won && !event.cancelled && /^[pe]:/.test(event.prey),
     ),
   giveAlliance: (event) => (event.type === "allianceDonated" ? (event.count ?? 1) : 0),
   helpAllies: (event) => (event.type === "alliesHelped" ? event.count : 0),
   sayHello: (event) => Number(event.type === "allianceSaid" && event.hello),
   sendEmoji: (event) => Number(event.type === "allianceSaid" && event.emoji),
 };
+
+export function launchedBy({ launch }: Quest, what: string, level: number): boolean {
+  return launch !== undefined && launch.evolution === what && launch.level === level;
+}
+
+export function evolved(quest: Quest, event: GameEvent): Quest {
+  if (event.type === "evolutionStarted" && quest.progress < quest.target) {
+    const { evolution, level } = event;
+    return { ...quest, progress: quest.progress + 1, launch: { evolution, level } };
+  }
+  if (event.type === "evolutionUndone" && launchedBy(quest, event.evolution, event.level))
+    return { ...quest, progress: quest.progress - 1 };
+  return quest;
+}
 
 function approached(state: PlayerState, quest: Quest, event: GameEvent): number {
   if (event.type !== "cellMoved" || quest.toward === undefined) return quest.progress;
