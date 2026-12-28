@@ -53,7 +53,7 @@ export function LinkArrivalSheet({ link, lang, onDone, onRetry }: Props) {
     };
   }, [link, onDone]);
 
-  if (arrival === null) return null;
+  if (arrival === null) return <span hidden data-sheet-wait="" />;
   const texts = TEXTS[arrival];
 
   return (

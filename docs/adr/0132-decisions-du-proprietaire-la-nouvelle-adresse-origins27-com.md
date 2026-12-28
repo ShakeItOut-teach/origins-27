@@ -166,7 +166,8 @@ session (rotation des jetons de Supabase).
      abandonné s'y dit : « Ce lien a expiré », et où le redemander. La fiche du lien vient d'abord,
      la fenêtre du déménagement ensuite, une fois la première fermée : jamais deux fenêtres l'une
      sur l'autre (G-18). Dans l'autre ordre, « Retrouver ma partie » ferait quitter la page avant
-     que le lien soit dit.
+     que le lien soit dit. Tant que le lien n'a pas répondu, sa fiche se signale déjà en route
+     (`data-sheet-wait`) : l'accueil du guide, qui attend un écran libre, ne s'ouvre pas dessous.
    - Elle est restée ici : la session est reprise, le jeu s'ouvre dessus et le lien se dit comme
      d'habitude ; la fenêtre du déménagement attend la visite suivante. C'est vrai aussi quand le
      jeton confié a expiré et que la question passe par la nouvelle adresse.

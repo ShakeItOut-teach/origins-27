@@ -3,7 +3,7 @@ import type { ComponentProps, MouseEvent, ReactElement, ReactNode } from "react"
 import { describe, expect, it, vi } from "vitest";
 import type { LinkArrival } from "../game/api";
 import { answersIn, mountLive } from "../game/liveHooks.fixture";
-import type { Dialog } from "./Dialog";
+import { Dialog } from "./Dialog";
 import { walk } from "./heldHooks.fixture";
 import { LinkArrivalSheet } from "./LinkArrivalSheet";
 import type { OnDemand } from "./OnDemand";
@@ -29,7 +29,7 @@ async function openSheet(arrival: LinkArrival) {
 describe("la fiche du lien laisse la place à la suivante", () => {
   it.each(["none", "opened"] as const)("rien à dire (%s) : tout de suite", async (arrival) => {
     const { onDone, tree } = await openSheet(arrival);
-    expect(tree()).toBeNull();
+    expect(tree()?.type).not.toBe(Dialog);
     expect(onDone).toHaveBeenCalledTimes(1);
   });
 
@@ -48,6 +48,20 @@ describe("la fiche du lien laisse la place à la suivante", () => {
       expect(onDone).toHaveBeenCalledTimes(2);
     },
   );
+
+  it("tant que le lien n'a pas répondu, l'écran la sait en route : rien ne passe devant (G-18)", async () => {
+    let answer: (arrival: LinkArrival) => void = () => undefined;
+    const link = new Promise<LinkArrival>((resolve) => {
+      answer = resolve;
+    });
+    const props = { lang: "fr", onDone: vi.fn<() => void>(), onRetry: () => undefined } as const;
+    const sheet = mountLive(LinkArrivalSheet, { ...props, link });
+    await answersIn();
+    expect(sheet.tree()).toHaveProperty(["props", "data-sheet-wait"]);
+    answer("expired");
+    await answersIn();
+    expect(sheet.tree()).toHaveProperty("type", Dialog);
+  });
 
   it("son morceau ne vient pas : fermer la panne laisse aussi la place", () => {
     const onDone = vi.fn<() => void>();
