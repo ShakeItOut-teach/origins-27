@@ -99,7 +99,7 @@ describe("le voyage vers le coffre d'une quête finie (ADR 0239)", () => {
     expect(went).toEqual([]);
     await rest();
     expect(went).toEqual(["cell/chests"]);
-    expect(trip.arrived()).toBe(true);
+    expect(trip.arrived()).toBe(1);
     expect(propsOf(live.tree(), Voice)?.children).toBe(
       "Quête finie\u00A0: son coffre est à prendre.",
     );
@@ -107,6 +107,19 @@ describe("le voyage vers le coffre d'une quête finie (ADR 0239)", () => {
     expect(live.tree()).toBeNull();
     await rest(REST * 5);
     expect(went).toHaveLength(1);
+  });
+
+  it("revenu de lui-même sur la page, rien n'est redit ; un autre voyage, si", async () => {
+    const { live, set, rest } = play();
+    await rest();
+    expect(propsOf(live.tree(), Voice)).not.toBeNull();
+    set({ here: SLIDE });
+    live.tree();
+    set({ here: CHESTS });
+    expect(live.tree()).toBeNull();
+    set({ here: SLIDE, state: finished(1, 2) });
+    await rest();
+    expect(propsOf(live.tree(), Voice)).not.toBeNull();
   });
 
   it("la visite menée finit quand le joueur quitte la page, pas avant", async () => {

@@ -126,13 +126,66 @@ describe("une quête finie mène à son coffre (ADR 0239)", () => {
 
   it("l'arrivée au coffre n'est à montrer qu'une fois par voyage", () => {
     const trip = createQuestTrip(null);
-    expect(trip.arrived()).toBe(false);
-    trip.lead(finished(1));
-    expect(trip.arrived()).toBe(true);
-    expect(trip.arrived()).toBe(false);
-    trip.lead(finished(1, 2));
+    expect(trip.arrived()).toBeNull();
+    trip.lead(finished(0));
+    expect(trip.arrived()).toBe(0);
+    expect(trip.arrived()).toBeNull();
+    trip.lead(finished(0, 2, 3));
+    expect(trip.arrived()).toBe(2);
+    trip.lead(finished(0, 2, 3, 4));
     trip.leave();
-    expect(trip.arrived()).toBe(false);
+    expect(trip.arrived()).toBeNull();
+  });
+
+  it("deux onglets : le réglage coupé dans l'un n'est pas rallumé par l'autre, et les coffres comptés s'additionnent", () => {
+    const shelf = drawer();
+    const [one, other] = [createQuestTrip(shelf), createQuestTrip(shelf)];
+    one.turn(false);
+    other.lead(finished(1));
+    expect(createQuestTrip(shelf).get().on).toBe(false);
+    one.turn(true);
+    one.lead(finished(1));
+    one.took();
+    other.took();
+    expect(createQuestTrip(shelf).get()).toMatchObject({ on: true, opened: 2 });
+    one.told();
+    expect(due(finished(2), other)).toEqual([2]);
+    other.seen(finished(2));
+    expect(createQuestTrip(shelf).get()).toMatchObject({ opened: 2, told: true });
+  });
+
+  it("un réglage déjà coupé ailleurs se montre coupé au toucher, sans compter une coupure de plus", () => {
+    const shelf = drawer();
+    const [one, other] = [createQuestTrip(shelf), createQuestTrip(shelf)];
+    const heard: boolean[] = [];
+    other.subscribe(() => heard.push(other.get().on));
+    one.turn(false);
+    other.turn(false);
+    expect(heard).toEqual([false]);
+    expect(pendingGestures(counted)).toEqual({ questTripOff: 1 });
+  });
+
+  it("un appareil qui laisse lire mais refuse d'écrire ne défait pas le choix du joueur", () => {
+    const stuck = {
+      getItem: () => '{"on":true}',
+      setItem: () => {
+        throw new Error("plein");
+      },
+    };
+    const trip = createQuestTrip(stuck);
+    trip.turn(false);
+    trip.told();
+    expect(trip.get()).toMatchObject({ on: false, told: true });
+  });
+
+  it("une autre partie du même jour a ses propres voyages, et revenir à la première n'y ramène pas", () => {
+    const trip = createQuestTrip(null);
+    const other = { ...finished(1), seed: base.seed + 1 };
+    trip.lead(finished(1));
+    expect(due(other, trip)).toEqual([1]);
+    trip.lead(other);
+    expect(due(other, trip)).toEqual([]);
+    expect(due(finished(1), trip)).toEqual([]);
   });
 
   it("coupé, plus aucun voyage ; rallumé, les coffres qui attendent en valent un", () => {
@@ -164,9 +217,9 @@ describe("une quête finie mène à son coffre (ADR 0239)", () => {
     for (const kept of ["", "{", "null", "12", "[]", '"on"', '{"on":"non","opened":-3,"led":{}}'])
       expect(createQuestTrip(drawer({ [QUEST_TRIP_KEY]: kept })).get(), kept).toEqual(fresh);
     const mixed = drawer({
-      [QUEST_TRIP_KEY]: '{"on":false,"opened":2,"day":3,"led":[1,"x",null]}',
+      [QUEST_TRIP_KEY]: '{"on":false,"opened":2,"day":3,"led":["7/1",1,null]}',
     });
-    expect(createQuestTrip(mixed).get()).toMatchObject({ on: false, opened: 2, led: [1] });
+    expect(createQuestTrip(mixed).get()).toMatchObject({ on: false, opened: 2, led: ["7/1"] });
     const full = {
       getItem: () => {
         throw new Error("bloqué");
@@ -178,6 +231,6 @@ describe("une quête finie mène à son coffre (ADR 0239)", () => {
     const trip = createQuestTrip(full);
     trip.lead(finished(1));
     trip.turn(false);
-    expect(trip.get()).toMatchObject({ on: false, led: [1] });
+    expect(trip.get()).toMatchObject({ on: false, led: ["7/1"] });
   });
 });

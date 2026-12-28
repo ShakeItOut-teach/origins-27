@@ -1,4 +1,4 @@
-import { questReady } from "@o27/core";
+import { questReady, questsRenewAt } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { noteGesture } from "./gestures";
 import { deviceShelf, readJson, writeJson } from "./shelf";
@@ -14,15 +14,15 @@ export interface TripMemory {
   readonly opened: number;
   readonly told: boolean;
   readonly day: number;
-  readonly led: readonly number[];
+  readonly led: readonly string[];
 }
 
-export type QuestDay = Pick<PlayerState, "quests" | "heroes" | "seasonStart" | "tier">;
+export type QuestDay = Pick<PlayerState, "quests" | "heroes" | "seasonStart" | "seed" | "tier">;
 
 const count = (value: unknown): number =>
   typeof value === "number" && Number.isSafeInteger(value) && value > 0 ? value : 0;
 
-const isRank = (value: unknown): value is number => Number.isSafeInteger(value);
+const isText = (value: unknown): value is string => typeof value === "string";
 
 function recalled(kept: unknown): TripMemory {
   const from: Partial<Record<keyof TripMemory, unknown>> =
@@ -32,21 +32,21 @@ function recalled(kept: unknown): TripMemory {
     opened: count(from.opened),
     told: from.told === true,
     day: count(from.day),
-    led: Array.isArray(from.led) ? from.led.filter(isRank) : [],
+    led: Array.isArray(from.led) ? from.led.filter(isText) : [],
   };
 }
 
-const dayOf = (state: QuestDay): number => state.seasonStart + (state.quests?.day ?? 0);
+const nameOf = ({ seed }: QuestDay, rank: number): string => `${String(seed)}/${String(rank)}`;
 
-const ledToday = (state: QuestDay, memory: TripMemory): readonly number[] =>
-  memory.day === dayOf(state) ? memory.led : [];
+const ledToday = (state: QuestDay, memory: TripMemory): readonly string[] =>
+  memory.day === questsRenewAt(state) ? memory.led : [];
 
 export function dueQuests(state: QuestDay, memory: TripMemory): readonly number[] {
   const opens = isVisible("dailyQuests", state.tier) && isVisible("heroes", state.tier);
   if (!memory.on || !opens || state.quests === null || state.heroes.arrival > 0) return [];
   const led = ledToday(state, memory);
   return state.quests.items.flatMap((quest, index) =>
-    questReady(quest) && !led.includes(index) ? [index] : [],
+    questReady(quest) && !led.includes(nameOf(state, index)) ? [index] : [],
   );
 }
 
@@ -56,7 +56,7 @@ export interface QuestTrip {
   readonly turn: (on: boolean) => void;
   readonly seen: (state: QuestDay) => void;
   readonly lead: (state: QuestDay) => void;
-  readonly arrived: () => boolean;
+  readonly arrived: () => number | null;
   readonly leave: () => void;
   readonly took: () => void;
   readonly tells: () => boolean;
@@ -67,16 +67,28 @@ export function createQuestTrip(shelf: Shelf | null): QuestTrip {
   const listeners = new Set<() => void>();
   let memory = recalled(readJson(shelf, QUEST_TRIP_KEY));
   let visiting = false;
-  let landing = false;
-  const keep = (change: Partial<TripMemory>): void => {
-    memory = { ...memory, ...change };
-    writeJson(shelf, QUEST_TRIP_KEY, memory);
+  let landing: number | null = null;
+  let isKept = true;
+  const hold = (next: TripMemory): void => {
+    memory = next;
     for (const listener of listeners) listener();
   };
+  const reread = (): void => {
+    const found = isKept ? readJson(shelf, QUEST_TRIP_KEY) : null;
+    if (found === null) return;
+    const next = recalled(found);
+    if (JSON.stringify(next) !== JSON.stringify(memory)) hold(next);
+  };
+  const keep = (change: Partial<TripMemory>): void => {
+    const next = { ...memory, ...change };
+    isKept = writeJson(shelf, QUEST_TRIP_KEY, next);
+    hold(next);
+  };
   const seen = (state: QuestDay): void => {
-    const due = dueQuests(state, memory);
+    reread();
+    const due = dueQuests(state, memory).map((rank) => nameOf(state, rank));
     if (due.length === 0) return;
-    keep({ day: dayOf(state), led: [...ledToday(state, memory), ...due] });
+    keep({ day: questsRenewAt(state), led: [...ledToday(state, memory), ...due] });
   };
   return {
     get: () => memory,
@@ -87,6 +99,7 @@ export function createQuestTrip(shelf: Shelf | null): QuestTrip {
       };
     },
     turn(on) {
+      reread();
       if (on === memory.on) return;
       noteGesture(on ? "questTripOn" : "questTripOff");
       keep({ on });
@@ -95,25 +108,27 @@ export function createQuestTrip(shelf: Shelf | null): QuestTrip {
     lead(state) {
       noteGesture("questTrip");
       visiting = true;
-      landing = true;
+      landing = dueQuests(state, memory)[0] ?? null;
       seen(state);
     },
     arrived() {
       const first = landing;
-      landing = false;
+      landing = null;
       return first;
     },
     leave() {
       visiting = false;
-      landing = false;
+      landing = null;
     },
     took() {
       if (!visiting) return;
       noteGesture("questTripOpen");
+      reread();
       keep({ opened: memory.opened + 1 });
     },
     tells: () => visiting && memory.on && !memory.told && memory.opened >= TOLD_AT,
     told() {
+      reread();
       if (memory.told) return;
       noteGesture("questTripTold");
       keep({ told: true });

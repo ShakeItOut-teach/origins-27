@@ -25,7 +25,7 @@ export function QuestTrip(props: {
   readonly trip?: Trip;
 }) {
   const { store, state, here, news, tutorial, onGo, trip = questTrip() } = props;
-  const [trips, setTrips] = useState(0);
+  const [isLed, setLed] = useState(false);
   const memory = useSyncExternalStore(trip.subscribe, trip.get, trip.get);
   const asking = useSyncExternalStore(store.subscribe, store.awaitsNews, store.awaitsNews);
   const waiting = dueQuests(state, memory).length > 0;
@@ -41,7 +41,7 @@ export function QuestTrip(props: {
     () => {
       onGo("cell", "chests");
       trip.lead(state);
-      setTrips((count) => count + 1);
+      setLed(true);
     },
   );
   useEffect(() => {
@@ -49,8 +49,11 @@ export function QuestTrip(props: {
   }, [waiting, onPage, trip, state]);
   useEffect(() => {
     if (!onPage) return undefined;
-    return trip.leave;
+    return () => {
+      trip.leave();
+      setLed(false);
+    };
   }, [onPage, trip]);
-  if (trips === 0 || !onPage) return null;
-  return <Voice key={trips}>{translate(props.lang, "questTrip.led")}</Voice>;
+  if (!isLed || !onPage) return null;
+  return <Voice>{translate(props.lang, "questTrip.led")}</Voice>;
 }

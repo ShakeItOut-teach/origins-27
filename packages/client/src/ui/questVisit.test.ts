@@ -9,7 +9,6 @@ import type { HeroView } from "../game/heroView";
 import { mountLive } from "../game/liveHooks.fixture";
 import { createQuestTrip } from "../game/questTrip";
 import type * as Trips from "../game/questTrip";
-import { MARK_SELECTORS } from "../game/tutorialMarks";
 import { CapsuleOpening } from "./CapsuleOpening";
 import { propsOf, walk } from "./heldHooks.fixture";
 import { HeroesView } from "./HeroesView";
@@ -40,12 +39,19 @@ const ready: PlayerState = {
   },
 };
 
-const chest = {
+const chestOf = () => ({
   getBoundingClientRect: () => ({ top: 900, bottom: 944, left: 0, right: 300 }),
   scrollIntoView: vi.fn(),
   focus: vi.fn(),
-};
-const seek = vi.fn((selector: string) => (selector === MARK_SELECTORS.questClaim ? chest : null));
+});
+const chest = chestOf();
+const challengeChest = chestOf();
+const seek = vi.fn((selector: string) => {
+  if (selector === `[data-testid="claim-${String(challenge)}"]`) return challengeChest;
+  return selector.startsWith('[data-testid="claim-') || selector.includes('^="claim-')
+    ? chest
+    : null;
+});
 const root = { querySelector: seek, querySelectorAll: () => [], focus: vi.fn() };
 
 function visit(view: HeroView = "chests") {
@@ -61,6 +67,7 @@ function visit(view: HeroView = "chests") {
     },
     onView: () => undefined,
     onScene: () => undefined,
+    isHeld: false,
   };
   const live = mountLive(HeroesView, props, (tree) => {
     const [top] = walk(tree) as ReactElement<{ ref?: { current: unknown } }>[];
@@ -87,6 +94,7 @@ describe("mené à la page des coffres (ADR 0239)", () => {
     shared.trip = trip;
     chest.scrollIntoView.mockClear();
     chest.focus.mockClear();
+    challengeChest.focus.mockClear();
   });
   afterEach(() => {
     vi.unstubAllGlobals();
@@ -99,6 +107,31 @@ describe("mené à la page des coffres (ADR 0239)", () => {
     expect(chest.focus).toHaveBeenCalledWith({ preventScroll: true });
     expect(trip.get().opened).toBe(0);
     expect(note()).toBeNull();
+  });
+
+  it("un ancien coffre laissé attend encore : c'est celui de la quête qui vient de finir qui est visé", () => {
+    const items = ready.quests?.items.map((quest) =>
+      quest.challenge ? { ...quest, progress: 0 } : quest,
+    );
+    trip.seen({ ...ready, quests: { ...daily, items: items ?? [] } });
+    trip.lead(ready);
+    visit();
+    expect(challengeChest.scrollIntoView).toHaveBeenCalledWith({ block: "center" });
+    expect(challengeChest.focus).toHaveBeenCalledTimes(1);
+    expect(chest.focus).not.toHaveBeenCalled();
+  });
+
+  it("un combat qui attend retient l'explication du troisième coffre", () => {
+    trip.lead(ready);
+    trip.took();
+    trip.took();
+    const { live, props, claim, close, note } = visit();
+    claim(first);
+    live.set({ ...props, isHeld: true });
+    close();
+    expect(note()?.isHeld).toBe(true);
+    live.set(props);
+    expect(note()?.isHeld).toBe(false);
   });
 
   it("venu de lui-même, le joueur garde son focus", () => {
