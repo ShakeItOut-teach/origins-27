@@ -58,7 +58,11 @@ describe("les quêtes de longue sortie", () => {
         "Ramenez une récolte d’au moins 10\u00A0minutes",
         "Gagnez une chasse d’au moins 8\u00A0minutes",
       ],
-      ["en", "Bring back a harvest of 10 minutes or more", "Win a hunt of 8 minutes or more"],
+      [
+        "en",
+        "Bring back a harvest of 10\u00A0minutes or more",
+        "Win a hunt of 8\u00A0minutes or more",
+      ],
     ] as const) {
       const html = renderToStaticMarkup(
         createElement(HeroTasks, {
