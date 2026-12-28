@@ -3,6 +3,7 @@ import {
   isPlayerId,
   occupantSince,
   recallOrder,
+  sortieRoom,
   sortieSlots,
   sortieTo,
   sortieViews,
@@ -114,7 +115,7 @@ export function marches(state: PlayerState, targetOf: TargetOf, lang: Lang): Mar
 }
 
 export function marchCount(state: PlayerState, lang: Lang): string | null {
-  const { used, total } = sortieSlots(state);
+  const { used, total } = sortieRoom(state);
   return used === 0 ? null : fillText(translate(lang, "map.filterMark"), { n: used, m: total });
 }
 

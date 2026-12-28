@@ -8,8 +8,7 @@ export {
   recallOrder,
   sortieArrival,
   sortieAt,
-  sortieRefusal,
-  sortieSlots,
+  sortieRoom,
   sortieTarget,
   sortieTo,
   sortieView,
@@ -17,13 +16,8 @@ export {
   sortiesOf,
   strikeOrder,
 } from "./sorties";
-export type {
-  SortieOf,
-  SortiePhase,
-  SortieRefusal,
-  SortieSlots,
-  SortieType,
-  SortieView,
-} from "./sorties";
+export type { SortieOf, SortiePhase, SortieRoom, SortieType, SortieView } from "./sorties";
+export { sortieRefusal, sortieSlots } from "./sortie-slots";
+export type { SortieRefusal, SortieSlots } from "./sortie-slots";
 export { isHeroAway, leaderAway } from "./sortie-hero";
 export { awaitsDuel } from "./escort";

@@ -15,7 +15,7 @@ import {
   addSortie,
   canCancelSortie,
   pickSortie,
-  sortieRefusal,
+  sortieRefused,
   sortiesOf,
   updateSortie,
 } from "./sorties";
@@ -35,8 +35,8 @@ export function restingMs(state: PlayerState, id: string): number {
 }
 
 export function sendExpedition(state: PlayerState, placeId: string): Outcome {
-  const refused = sortieRefusal(state, placeId);
-  if (refused !== null) return { error: refused.reason };
+  const refused = sortieRefused(state, placeId);
+  if (refused !== null) return { error: refused };
   const place = visiblePlaces(state.worldSeed, state.slot).find((entry) => entry.id === placeId);
   if (place === undefined) return { error: "unknownPlace" };
   if (restingMs(state, placeId) > 0) return { error: "placeResting" };
@@ -97,8 +97,8 @@ export function cancelExpedition(state: PlayerState, target?: string): Outcome {
 
 /** Récolter un gisement commun : ce que l'on charge n'est plus là pour les autres. */
 export function gather(state: PlayerState, depositId: string): Outcome {
-  const refused = sortieRefusal(state, depositId);
-  if (refused !== null) return { error: refused.reason };
+  const refused = sortieRefused(state, depositId);
+  if (refused !== null) return { error: refused };
   const deposit = playerDeposit(state, depositId, state.now);
   if (deposit === null) return { error: "unknownPlace" };
   if (!depositInReach(state, deposit)) return { error: "zoneClosed" };
