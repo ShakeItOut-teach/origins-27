@@ -14,14 +14,14 @@
       "packages/core/src/quests.ts › gain": 69
     },
     "C-03/fichier": {
-      "packages/client/src/App.tsx": 175,
+      "packages/client/src/App.tsx": 173,
       "packages/client/src/cell/draw.ts": 189,
       "packages/core/src/player.ts": 87
     },
     "C-03/fonction": {
       "packages/bots/src/human.ts › simulateHuman": 228,
       "packages/bots/src/simulate.ts › simulate": 132,
-      "packages/client/src/App.tsx › App": 330,
+      "packages/client/src/App.tsx › App": 328,
       "packages/client/src/cell/draw.ts › drawScene": 380,
       "packages/client/src/game/store.ts › createStore": 39,
       "packages/client/src/ui/StatsPanel.tsx › StatsPanel": 42,
@@ -39,7 +39,7 @@
     },
     "C-04/commentaire": {
       "packages/bots/mondes/course.ts": 7,
-      "packages/bots/mondes/equilibre.test.ts": 8,
+      "packages/bots/mondes/equilibre.test.ts": 7,
       "packages/bots/mondes/graine-1.test.ts": 1,
       "packages/bots/mondes/graine-2.test.ts": 1,
       "packages/bots/mondes/graine-3.test.ts": 1,
@@ -50,7 +50,7 @@
       "packages/bots/mondes/graine-8.test.ts": 1,
       "packages/bots/mondes/mesures.cjs": 6,
       "packages/bots/mondes/mesures.d.cts": 3,
-      "packages/bots/mondes/saison.ts": 36,
+      "packages/bots/mondes/saison.ts": 35,
       "packages/bots/src/cibles.test.ts": 23,
       "packages/bots/src/day-report.ts": 16,
       "packages/bots/src/deplacements.test.ts": 8,
@@ -532,7 +532,7 @@
       "packages/client/src/ui/CutTable.css": 2,
       "packages/client/src/ui/CutTable.tsx": 1,
       "packages/client/src/ui/CutTools.test.ts": 3,
-      "packages/client/src/ui/DefensePanel.tsx": 8,
+      "packages/client/src/ui/DefensePanel.tsx": 7,
       "packages/client/src/ui/DeletePanel.tsx": 8,
       "packages/client/src/ui/DepositSheet.tsx": 1,
       "packages/client/src/ui/Dialog.css": 3,
@@ -1074,8 +1074,7 @@
       "packages/data/src/progression.ts": 33,
       "packages/data/src/report-ids.ts": 8,
       "packages/data/src/requests.ts": 13,
-      "packages/data/src/rivals.test.ts": 1,
-      "packages/data/src/rivals.ts": 75,
+      "packages/data/src/rivals.ts": 74,
       "packages/data/src/schema.ts": 173,
       "packages/data/src/sound.ts": 17,
       "packages/data/src/start-reserve.test.ts": 1,

@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { RIVALS, RivalsSchema } from "./rivals";
 
-// ADR 0080, décision 4 : la nuit et les pertes de la défense baissent « très faiblement ».
 describe("les protections au plus fin (ADR 0080, décision 4)", () => {
   it("la nuit se règle au quart d'heure, pas plus fin", () => {
     const night = (hours: number) =>
@@ -10,6 +9,11 @@ describe("les protections au plus fin (ADR 0080, décision 4)", () => {
     expect(night(8)).toBe(true);
     expect(night(7.8)).toBe(false);
     expect(night(0.75)).toBe(false);
+  });
+
+  it("la nuit protège huit heures et demie, sans toucher aux pertes de la défense (ADR 0240)", () => {
+    expect(RIVALS.night.hours).toBe(8.5);
+    expect(RIVALS.combat.defenderLossPercent).toBe(15.5);
   });
 
   it("les pertes de la défense se règlent au demi-point, pas plus fin", () => {

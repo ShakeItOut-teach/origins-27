@@ -20,7 +20,7 @@ import { ResearchTree } from "./ResearchTree";
 interface Props {
   readonly state: PlayerState;
   readonly lang: Lang;
-  readonly onOrder: (order: Order) => void;
+  readonly onOrder: (order: Order) => boolean | undefined;
   readonly onOpenStore: () => void;
   /** Le titre de la rubrique, lu à voix haute (ADR 0128). */
   readonly title: string;
@@ -56,8 +56,9 @@ export function EvolutionPanel({ state, lang, onOrder, onOpenStore, title, help 
         {...{ state, lang }}
         target="research"
         onOrder={(order) => {
-          onOrder(order);
+          const accepted = onOrder(order);
           worked(true);
+          return accepted;
         }}
       />
       <ResearchTree

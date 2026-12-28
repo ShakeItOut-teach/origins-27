@@ -225,6 +225,7 @@ export const frGuardGestures = {
   "gesture.slideLift": "Lame\u00A0: organite soulevé (appui long)",
   "gesture.slideCut": "Lame\u00A0: glisser coupé par le navigateur",
   "gesture.queueSheet": "Cellule\u00A0: file des chantiers ouverte",
+  "gesture.queueBoost": "File des chantiers\u00A0: chantier en cours accéléré ou fini",
   "gesture.slideTap": "Lame\u00A0: organite posé d’un toucher",
   "gesture.nucleusMenu": "Lame\u00A0: menu du noyau ouvert",
   "gesture.menuSlide": "Menu du noyau\u00A0: «\u00A0Voir la lame\u00A0»",

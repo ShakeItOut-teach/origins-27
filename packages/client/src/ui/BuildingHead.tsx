@@ -43,7 +43,9 @@ export function BuildingHead(props: {
       <SheetWorks
         {...{ state, id, lang }}
         onOrder={(order) => {
-          worked(onOrder(order));
+          const accepted = onOrder(order);
+          worked(accepted);
+          return accepted;
         }}
       />
       <LevelNotes {...{ state, lang, id, view, onAct }} />

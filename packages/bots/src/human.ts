@@ -70,6 +70,8 @@ import type { Closing, HumanProfile } from "./profiles";
 const DAY_MS = 86_400_000;
 const HOUR_MS = 3_600_000;
 const MICRO = 1_000_000;
+const WAKES_AT = 7 * HOUR_MS;
+const AWAKE = 16 * HOUR_MS;
 
 export interface HumanOptions extends HumanProfile {
   readonly seed: number;
@@ -99,7 +101,7 @@ export interface HumanReport {
 /** Fait jouer une saison à un joueur au rythme humain, et raconte chaque jour. */
 export function simulateHuman(options: HumanOptions): HumanReport {
   const seasonStart = 1_800_000_000_000;
-  let state = createPlayer(options.seed, seasonStart, bornAt(options, seasonStart + 7 * HOUR_MS), {
+  let state = createPlayer(options.seed, seasonStart, bornAt(options, seasonStart + WAKES_AT), {
     worldSeed: options.worldSeed,
     slot: options.slot,
   });
@@ -160,6 +162,7 @@ export function simulateHuman(options: HumanOptions): HumanReport {
   /** Les rivaux qui l'ont battu : il n'y retourne plus. */
   const lostTo = new Set<string>();
   let nightSet = false;
+  const bedtime = ((seasonStart + WAKES_AT + AWAKE) % DAY_MS) / 60_000;
 
   /** Faute de quoi payer : bloqué si rien ne se construit, sinon il attend seulement la suite. */
   const waiting = (): "poor" | "busy" => (state.construction === null ? "poor" : "busy");
@@ -342,7 +345,7 @@ export function simulateHuman(options: HumanOptions): HumanReport {
     );
     const genes = genesToChoose(state, planFor(options.raidsPerDay));
     if (genes !== null) send(genes, now);
-    if (state.tier >= 5 && !nightSet && send({ type: "setNight", minute: 23 * 60 }, now)) {
+    if (state.tier >= 5 && !nightSet && send({ type: "setNight", minute: bedtime }, now)) {
       nightSet = true;
     }
     if (state.alliance !== null) {
@@ -404,7 +407,6 @@ export function simulateHuman(options: HumanOptions): HumanReport {
   };
 
   const days: DayReport[] = [];
-  const awake = 16 * HOUR_MS;
   for (let day = 1; day <= options.days; day++) {
     today = day;
     raidsToday = 0;
@@ -414,7 +416,7 @@ export function simulateHuman(options: HumanOptions): HumanReport {
     const sessions = sessionsOn(options, day);
     for (let session = 0; session < sessions; session++) {
       const start =
-        seasonStart + (day - 1) * DAY_MS + 7 * HOUR_MS + Math.floor((session * awake) / sessions);
+        seasonStart + (day - 1) * DAY_MS + WAKES_AT + Math.floor((session * AWAKE) / sessions);
       const length = visitMinutes(options, day, session) * 60_000;
       let lastBuild = "";
       let lastResearch = "";

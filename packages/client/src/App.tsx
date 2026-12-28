@@ -499,7 +499,7 @@ export function App({
           onPick={arrived.touch}
           onOpen={openOrganelle}
           waiting={rubricWaiting}
-          onUnqueue={() => store.send({ type: "unqueue" })}
+          onOrder={(order) => store.send(order).ok}
         >
           <section
             className={`lens lens-cell${arrival.newborn ? " is-newborn" : ""}${onSlide(here) ? "" : " is-aside"}${hit ? " is-hit" : ""}`}
@@ -613,9 +613,7 @@ export function App({
             onAct={(order) => {
               if (store.send(order).ok) setSelected(null);
             }}
-            onOrder={(order) => {
-              store.send(order);
-            }}
+            onOrder={(order) => store.send(order).ok}
           />
         )}
 
