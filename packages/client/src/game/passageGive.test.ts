@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { KEPT_KEY } from "./keptGames";
-
+import { resumeGiving } from "./passageGive";
 import { PASSAGE_KEY, readPassage, savePassage } from "./passageRecord";
-import { SESSION_KEY, openGate, slipIn } from "./passageServer.fixture";
+import { SESSION_KEY, depsOf, openGate, slipIn } from "./passageServer.fixture";
 import type { Device, Page, PassageServer } from "./passageServer.fixture";
 import {
   codeOn,
@@ -11,6 +11,7 @@ import {
   playerOf,
   showCode,
   table,
+  typeCode,
   until,
   withOther,
 } from "./passageTable.fixture";
@@ -82,6 +83,41 @@ describe("donner sa partie quand le réseau casse (ADR 0237)", () => {
     expect(await give(two, code)).toBe("ready");
     expect(gifts(server)).toHaveLength(1);
     expect(server.sentTo("signup")).toHaveLength(1);
+  });
+
+  it("trop de demandes au moment de donner : la partie revient, et l'écran le dit", async () => {
+    const { server, browser, app } = table();
+    const code = codeOn(await showCode(server, app));
+    const there = await lookAt(server, browser, code);
+    server.cuts.set("/passage-code", 429);
+    await give(there, code);
+    expect(there.desk?.view()).toEqual({ kind: "type", code, refusal: "tooMany" });
+    expect(player(server, browser)).toBe("NAVIGATEUR");
+    expect(readPassage(browser.storage)).toBeNull();
+    server.cuts.clear();
+    await until(there, (desk) => {
+      desk.look(code);
+    });
+    expect(await give(there, code)).toBe("ready");
+  });
+
+  it("trop de demandes sur l'écran « prête » : le don attend, il ne s'annule pas", async () => {
+    const { server, browser, app } = table({ harvests: 0 });
+    const here = await showCode(server, app);
+    const there = await typeCode(server, browser, codeOn(here));
+    expect(await there.rest()).toBe("ready");
+    let isRefused = false;
+    server.watchers.push((path) => {
+      if (isRefused || !path.endsWith("/passage")) return null;
+      isRefused = true;
+      return 429;
+    });
+    await expect(resumeGiving(depsOf(server, browser))).rejects.toThrow();
+    expect(readPassage(browser.storage)?.step).toBe("give");
+    expect(server.rows[0]?.state).toBe("ready");
+    expect(server.calls.some(({ body }) => hasToken(body, '"annuler":true'))).toBe(false);
+    here.desk?.poll();
+    await expect.poll(() => here.desk?.view().kind).toBe("done");
   });
 });
 

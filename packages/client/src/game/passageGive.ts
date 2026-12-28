@@ -86,10 +86,14 @@ async function whatOf(deps: PassageDeps, give: Give, cancel: boolean): Promise<S
   return saidIn(own.status === 401 ? await askAsGuest(deps, give, body) : own);
 }
 
+function mustBeFree(status: string): void {
+  if (status !== "kept" && status !== "unknown") throw new Error(`passage : ${status}`);
+}
+
 async function keepHere(deps: PassageDeps, give: Give): Promise<GiveView> {
   const { status } = await whatOf(deps, give, true);
   if (status === "gone") return away(deps);
-  if (status !== "kept" && status !== "unknown") throw new Error(`passage : ${status}`);
+  mustBeFree(status);
   return stay(deps, give);
 }
 
@@ -106,9 +110,10 @@ async function send(deps: PassageDeps, give: Give): Promise<GiveView> {
     return { kind: "ready", until };
   }
   if (said.status === "gone") return away(deps);
-  if (said.status !== "expired") throw new Error(`passage : ${said.status}`);
+  if (said.status !== "expired" && said.status !== "tooMany")
+    throw new Error(`passage : ${said.status}`);
   const view = await keepHere(deps, give);
-  return view.kind === "play" ? { kind: "type", code, refusal: "expired" } : view;
+  return view.kind === "play" ? { kind: "type", code, refusal: said.status } : view;
 }
 
 async function askAgain(deps: PassageDeps, give: Give): Promise<GiveView> {
@@ -116,6 +121,7 @@ async function askAgain(deps: PassageDeps, give: Give): Promise<GiveView> {
   const { status } = await whatOf(deps, give, false);
   if (status === "waiting") return { kind: "ready", until: give.until };
   if (status === "gone") return away(deps);
+  mustBeFree(status);
   return keepHere(deps, give);
 }
 
