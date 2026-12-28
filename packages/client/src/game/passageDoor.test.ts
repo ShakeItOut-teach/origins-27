@@ -111,6 +111,23 @@ describe("ce que la page fait en s'ouvrant", () => {
       expect(start(saved)).toEqual([null, null]);
   });
 
+  it("un vieux navigateur sans « Object.hasOwn » ouvre quand même le jeu", () => {
+    const { hasOwn } = Object;
+    Object.defineProperty(Object, "hasOwn", { value: undefined, configurable: true });
+    const seen = ["gone", "toString"].map((step) => {
+      try {
+        return start(JSON.stringify({ step }));
+      } catch {
+        return null;
+      }
+    });
+    Object.defineProperty(Object, "hasOwn", { value: hasOwn, configurable: true, writable: true });
+    expect(seen).toEqual([
+      ["resume", "gone"],
+      [null, null],
+    ]);
+  });
+
   it("un autre onglet ne se recharge que si la partie est partie", () => {
     const left = (step: unknown) => hasLeft(shelf({ [PASSAGE_KEY]: JSON.stringify(step) }));
     expect(left({ step: "gone" })).toBe(true);

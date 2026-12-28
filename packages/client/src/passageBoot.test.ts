@@ -1,4 +1,4 @@
-import type { ReactElement } from "react";
+import type { ReactElement, ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Browser } from "./addressBoot";
@@ -6,7 +6,15 @@ import { device } from "./game/passageServer.fixture";
 import { PASSAGE_KEY } from "./game/passageRecord";
 import { settlePassage } from "./passageBoot";
 import { CrashScreen } from "./ui/CrashScreen";
+import { ErrorBoundary } from "./ui/ErrorBoundary";
+import type { Lang } from "./game/text";
 
+interface Entered {
+  readonly side: string;
+  readonly render: (page: ReactNode) => void;
+}
+
+const root = { lang: "" };
 const room = vi.hoisted(() => ({
   entered: [] as string[],
   finished: 0,
@@ -14,8 +22,9 @@ const room = vi.hoisted(() => ({
 }));
 
 vi.mock("./passageRoom", () => ({
-  enterPassage: (place: { readonly side: string }, start: string): Promise<void> => {
+  enterPassage: (place: Entered, start: string): Promise<void> => {
     room.entered.push(`${place.side} ${start}`);
+    place.render("la page du passage");
     return Promise.resolve();
   },
   finishPassage: () => {
@@ -29,6 +38,8 @@ let heard: (event: { readonly key: string | null }) => void = () => undefined;
 beforeEach(() => {
   Object.assign(room, { entered: [], finished: 0 });
   room.finish = () => Promise.resolve();
+  root.lang = "fr";
+  vi.stubGlobal("document", { documentElement: root });
   vi.stubGlobal("window", {
     addEventListener: (_: string, run: typeof heard) => {
       heard = run;
@@ -43,8 +54,16 @@ const SESSION = { access: "a", refresh: "r" };
 const IPHONE = { userAgent: "Mozilla/5.0 (iPhone) CriOS/140", maxTouchPoints: 5 };
 const settled = () => new Promise((done) => setTimeout(done, 0));
 
-function visit(saved: unknown, at: { iphoneApp?: boolean; session?: boolean; off?: boolean } = {}) {
-  const { iphoneApp = false, session = true, off = false } = at;
+interface Visit {
+  readonly iphoneApp?: boolean;
+  readonly session?: boolean;
+  readonly off?: boolean;
+  readonly locked?: boolean;
+  readonly lang?: Lang;
+}
+
+function visit(saved: unknown, at: Visit = {}) {
+  const { iphoneApp = false, session = true, off = false, locked = true, lang = "fr" } = at;
   const { storage } = device(session ? SESSION : null);
   if (saved !== null) storage.setItem(PASSAGE_KEY, JSON.stringify(saved));
   const drawn: ReactElement[] = [];
@@ -53,9 +72,10 @@ function visit(saved: unknown, at: { iphoneApp?: boolean; session?: boolean; off
     storage: () => storage,
     reload: () => (count.reloads += 1),
     later: () => undefined,
+    ...(locked ? { locks: { request: () => undefined } } : {}),
   } as unknown as Browser;
   const door = settlePassage({
-    ...{ browser, iphoneApp, byLink: false, ...IPHONE, lang: () => "fr" as const },
+    ...{ browser, iphoneApp, byLink: false, ...IPHONE, lang: () => lang },
     server: off ? null : { url: "https://serveur.test", key: "k" },
     render: (page) => drawn.push(page as ReactElement),
   });
@@ -78,6 +98,37 @@ describe("la porte du passage au chargement (ADR 0237)", () => {
     await visit(null, { iphoneApp: true, session: false }).door;
     await visit({ step: "gone" }).door;
     expect(room.entered).toEqual(["app ask", "browser resume"]);
+  });
+
+  it("sans verrou, ni écran ni porte ; ce qui est déjà en route se finit", async () => {
+    const without = { locked: false };
+    const fresh = visit(null, { ...without, iphoneApp: true, session: false });
+    expect(await fresh.door).toBeNull();
+    expect(await visit(null, without).door).toBeNull();
+    expect(room.entered).toEqual([]);
+    await visit({ step: "gone" }, without).door;
+    await visit({ step: "erase", secret: "s", loser: SESSION }, without).door;
+    await settled();
+    expect(room.entered).toEqual(["browser resume"]);
+    expect(room.finished).toBe(1);
+  });
+
+  it("la page prend la langue du joueur avant le premier écran du passage", async () => {
+    await visit(null, { lang: "en" }).door;
+    expect(root.lang).toBe("fr");
+    await visit({ step: "gone" }, { lang: "en" }).door;
+    expect(root.lang).toBe("en");
+  });
+
+  it("une erreur de rendu du passage propose de recharger, sans toucher à l'étape", async () => {
+    const { door, drawn, storage } = visit({ step: "gone" });
+    await door;
+    const barrier = drawn.at(-1) as ReactElement<{ fallback: ReactElement; children: unknown }>;
+    expect(barrier.type).toBe(ErrorBoundary);
+    expect(barrier.props.children).toBe("la page du passage");
+    expect(barrier.props.fallback.type).toBe(CrashScreen);
+    expect(barrier.props.fallback.props).toEqual({ lang: "fr" });
+    expect(storage.getItem(PASSAGE_KEY)).toBe('{"step":"gone"}');
   });
 
   it("un effacement à finir part en arrière-plan, et sa panne n'empêche pas de jouer", async () => {
@@ -195,8 +246,11 @@ describe("le morceau du passage n'arrive pas", () => {
       render: (page) => drawn.push(page as ReactElement),
     }).then(() => (opened = true));
     await expect.poll(() => drawn.length).toBe(1);
-    expect((drawn[0]?.type as { readonly name: string }).name).toBe(CrashScreen.name);
-    expect(drawn[0]?.props).toMatchObject({ reason: "late" });
+    const { children } = (drawn[0] as ReactElement<{ children: ReactElement }>).props;
+    expect((children.type as { readonly name: string }).name).toBe(CrashScreen.name);
+    expect(children.props).toMatchObject({ reason: "late" });
     expect(opened).toBe(false);
+    const { takeCrashes } = await import("./game/crash");
+    expect(takeCrashes()).toEqual(["morceau_absent"]);
   });
 });

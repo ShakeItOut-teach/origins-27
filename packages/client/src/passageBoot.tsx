@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { Browser, Server } from "./addressBoot";
 import { CALL_MS } from "./game/callTime";
+import { recordCrash } from "./game/crash";
 import type { DeviceAgent } from "./game/deviceAgent";
 import { hasLeft, openPassage, passageDoor } from "./game/passageDoor";
 import type { PassageDoor } from "./game/passageDoor";
@@ -8,6 +9,7 @@ import { PASSAGE_KEY, passageStart } from "./game/passageRecord";
 import type { Lang } from "./game/text";
 import { BootWait } from "./ui/BootWait";
 import { CrashScreen } from "./ui/CrashScreen";
+import { ErrorBoundary } from "./ui/ErrorBoundary";
 
 const WAIT_MS = 400;
 
@@ -21,8 +23,12 @@ export interface PassagePlace extends DeviceAgent {
 }
 
 async function enter(place: PassagePlace, server: Server, start: "ask" | "resume"): Promise<void> {
-  const { browser, iphoneApp, render } = place;
+  const { browser, iphoneApp } = place;
   const lang = place.lang();
+  document.documentElement.lang = lang;
+  const render = (page: ReactNode): void => {
+    place.render(<ErrorBoundary fallback={<CrashScreen lang={lang} />}>{page}</ErrorBoundary>);
+  };
   let isWaiting = true;
   const show = (page: ReactNode, ms: number): void => {
     browser.later(() => {
@@ -31,7 +37,10 @@ async function enter(place: PassagePlace, server: Server, start: "ask" | "resume
   };
   show(<BootWait lang={lang} />, WAIT_MS);
   show(<CrashScreen lang={lang} reason="late" />, CALL_MS);
-  const room = await import("./passageRoom").catch(() => null);
+  const room = await import("./passageRoom").catch(() => {
+    recordCrash("morceau_absent");
+    return null;
+  });
   isWaiting = false;
   if (room === null) {
     render(<CrashScreen lang={lang} reason="late" />);
@@ -47,12 +56,14 @@ export async function settlePassage(place: PassagePlace): Promise<PassageDoor | 
   const storage = browser.storage();
   const finish = async (): Promise<void> =>
     (await import("./passageRoom")).finishPassage({ server, browser });
-  const start = passageStart(storage, { newApp: iphoneApp, byLink });
+  const hasLocks = browser.locks !== undefined;
+  const start = passageStart(storage, { newApp: iphoneApp && hasLocks, byLink });
   if (start === "finish") void finish().catch(() => undefined);
   else if (start !== null) await enter(place, server, start);
   window.addEventListener("storage", ({ key }) => {
     if (key === PASSAGE_KEY && hasLeft(storage)) browser.reload();
   });
+  if (!hasLocks) return null;
   return passageDoor(place, (step) =>
     openPassage({ storage, finish, reload: browser.reload }, step),
   );

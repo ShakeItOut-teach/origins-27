@@ -105,8 +105,7 @@ const READERS: Readonly<Record<Passage["step"], Reader>> = {
   },
 };
 
-const isStep = (step: unknown): step is Passage["step"] =>
-  typeof step === "string" && Object.hasOwn(READERS, step);
+const STEPS: ReadonlyMap<unknown, Reader> = new Map(Object.entries(READERS));
 
 export class StorageFullError extends Error {
   constructor() {
@@ -117,7 +116,7 @@ export class StorageFullError extends Error {
 
 export function readPassage(storage: SessionStorage): Passage | null {
   const saved = readJson(storage, PASSAGE_KEY);
-  return isRecord(saved) && isStep(saved.step) ? READERS[saved.step](saved) : null;
+  return isRecord(saved) ? (STEPS.get(saved.step)?.(saved) ?? null) : null;
 }
 
 export function savePassage(storage: SessionStorage, passage: Passage): void {
