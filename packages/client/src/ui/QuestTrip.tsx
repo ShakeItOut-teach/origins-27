@@ -18,7 +18,7 @@ export function QuestTrip(props: {
   readonly lang: Lang;
   readonly here: Place;
   readonly news: Pick<ReturnNews, "pending" | "shown">;
-  readonly arrival: Pick<ArrivalView, "covered">;
+  readonly arrival: Pick<ArrivalView, "busy">;
   readonly tutorial: { readonly session: Pick<TutorialView["session"], "running" | "know"> };
   readonly announcing: boolean;
   readonly onGo: (tab: "cell", rubric: "chests") => void;
@@ -35,7 +35,7 @@ export function QuestTrip(props: {
     waiting && !onPage,
     {
       guided: running !== null || know !== null,
-      arriving: props.arrival.covered,
+      arriving: props.arrival.busy,
       news: asking || news.pending || news.shown || props.announcing,
     },
     () => {

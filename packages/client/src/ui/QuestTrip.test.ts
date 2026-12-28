@@ -58,7 +58,7 @@ function play(change: Partial<Props> = {}) {
     lang: "fr",
     here: SLIDE,
     news: { pending: false, shown: false },
-    arrival: { covered: false },
+    arrival: { busy: false },
     tutorial: NOT_GUIDED,
     announcing: false,
     onGo: (tab, rubric) => {
@@ -138,7 +138,7 @@ describe("le voyage vers le coffre d'une quête finie (ADR 0239)", () => {
     const waits: readonly Partial<Props>[] = [
       { tutorial: running as Props["tutorial"] },
       { tutorial: know as Props["tutorial"] },
-      { arrival: { covered: true } },
+      { arrival: { busy: true } },
       { announcing: true },
       { news: { pending: true, shown: false } },
       { news: { pending: false, shown: true } },
@@ -149,7 +149,7 @@ describe("le voyage vers le coffre d'une quête finie (ADR 0239)", () => {
       expect(went, JSON.stringify(held)).toEqual([]);
       set({
         tutorial: NOT_GUIDED,
-        arrival: { covered: false },
+        arrival: { busy: false },
         announcing: false,
         news: { pending: false, shown: false },
       });
@@ -157,6 +157,16 @@ describe("le voyage vers le coffre d'une quête finie (ADR 0239)", () => {
       expect(went).toHaveLength(1);
       live.unmount();
     }
+  });
+
+  it("la cellule est née, mais la fenêtre d'accueil attend ou se montre : aucun voyage avant la réponse (ADR 0235)", async () => {
+    const born = { covered: false, busy: true };
+    const { went, set, rest } = play({ arrival: born });
+    await rest(REST * 3);
+    expect(went).toEqual([]);
+    set({ arrival: { busy: false } });
+    await rest();
+    expect(went).toEqual(["cell/chests"]);
   });
 
   it("au retour, attend la réponse du serveur : le bilan passe avant le coffre", async () => {
