@@ -111,9 +111,14 @@ au jour 11 au plus tard, le plus souvent dès les premiers jours (le garanti du 
 **Ce qui tient.** Le grand pilleur bat le joueur à dix visites dans toutes les rencontres et reste plus puissant dans les 40 mondes ; de même contre
 qui n'attaque jamais (8 mondes). Un héros pèse 19 % de l'armée au plus. `pnpm test:mondes` : 36 contrôles sur 36.
 
-**Un contrôle casse, et attend le propriétaire.** Dans la partie témoin (monde 27, dix visites), une saison permet de payer 39 étoiles de héros ; `human.test.ts`
-en permet 38, une limite acceptée le même jour (ADR 0250) et déjà touchée sans les essences. 82 essences suffisent à la passer, comme 146 ou 164 : baisser une valeur ne la rend pas.
-Dans les huit autres parties, 37 à 44 étoiles avant, 39 à 46 après. **La borne n'est pas changée ici : le test reste rouge** jusqu'à sa réponse (39 proposé).
+**Un contrôle a cassé, et le propriétaire a tranché.** Dans la partie témoin (monde 27, dix visites), une saison permet de payer 39 étoiles de héros ; `human.test.ts`
+en permettait 38, une limite acceptée le même jour (ADR 0250) et déjà touchée sans les essences. 82 essences suffisent à la passer, comme 146 ou 164 : baisser une valeur ne la rend pas.
+Dans les huit autres parties, 37 à 44 étoiles avant, 39 à 46 après. Question posée au propriétaire le
+28/12/2026 : « Es-tu d'accord pour que cette limite passe de 38 à 39 étoiles de héros par saison ? » Sa réponse :
+
+> « Oui pour les 39 étoiles et oui à la détection des robots »
+
+La seconde moitié de la phrase répond à une autre question. **La borne passe à 39 dans le monde 27, et elle seule.**
 
 **Une seule autre valeur proposée, pas codée : 3 essences pour une vengeance au lieu de 4.** Elle donnerait 160, 146, 108 et 150. Elle retire là où il y a trop,
 mais la vengeance ne ferait alors qu'égaler le Léviathan, ce que le schéma refuse aujourd'hui. Elle n'atteint pas « la moitié » non plus, et aucune valeur seule ne le peut : les

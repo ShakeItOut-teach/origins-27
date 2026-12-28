@@ -6704,7 +6704,7 @@ jour 25. Les robots finissent avec des centaines d'essences de Légendaire en tr
 **Règle du propriétaire** (« Oui tant que le gros joueur pilleur reste globalement plus puissant ça me va. ») : grand pilleur contre dix visites, 1 600 rencontres gagnées sur 1 600 et devant dans les 40 mondes ; contre
 qui n'attaque jamais, 320 sur 320 et devant dans les 8. Pareil avant.
 
-**Contrôle cassé, borne laissée telle quelle :** `human.test.ts` permet 38 étoiles payables dans le monde 27. Étoiles payables à dix visites, monde 27 puis les huit mondes :
+**Contrôle cassé, borne passée de 38 à 39 par le propriétaire** (28/12/2026, sa réponse est dans l'ADR 0256) : `human.test.ts` compte les étoiles payables dans le monde 27. Étoiles payables à dix visites, monde 27 puis les huit mondes :
 
 | Essai                             | monde 27 | huit mondes             |
 | --------------------------------- | -------- | ----------------------- |

@@ -142,6 +142,7 @@ plus et peuvent durer plus, et qu'un chantier en file garde son prix, pas sa dur
   sort des eaux au jour 23 au plus tôt, sauf dans un monde sur huit au plus, au jour 22 (monde 66 aujourd'hui). Chacun se compte à part : aucun ne peut être en avance dans deux mondes.
 - L'exception nommée du monde 77 (ADR 0200) disparaît dans ce compte : gardée à côté, elle aurait permis deux mondes au pilleur. Il y sort maintenant au jour 23.
 - `packages/bots/src/human.test.ts`, monde 27 : premier 4 jours au plus (3 avant), 38 étoiles de héros au plus (34 avant).
+  Le 28/12/2026, la borne des étoiles est passée à 39 : ADR 0256.
 
 Dans les huit mondes et le monde 27, rien d'autre ne bouge : jours 22 à 24 du monde 27, récolteur au jour 25 au plus tôt, 60 visites à court au plus.
 
