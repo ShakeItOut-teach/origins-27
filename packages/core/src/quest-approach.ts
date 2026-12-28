@@ -6,7 +6,7 @@ import { nearestCell } from "./nearest";
 import { cellDistance, playerCell } from "./ocean";
 import type { OceanOrganism } from "./ocean";
 import { isGuestPlace } from "./places";
-import { seenOrganisms } from "./seen-organisms";
+import { seenOrganism, seenOrganisms } from "./seen-organisms";
 import { productionRate } from "./stats";
 import type { GameEvent, OceanCell, PlayerState, Quest, QuestAlly } from "./types";
 import { seasonDay } from "./unlock";
@@ -75,10 +75,8 @@ export function aimAgain(state: PlayerState, quest: Quest, event: GameEvent): Qu
 }
 
 export function allySpot(state: PlayerState, toward: QuestAlly): OceanCell {
-  const now = seenOrganisms(state, seasonDay(state, state.now)).find(
-    ({ slot, zone }) => slot === toward.slot && zone === state.zone,
-  );
-  return { x: now?.x ?? toward.x, y: now?.y ?? toward.y };
+  const { x, y } = seenOrganism(state, toward.slot) ?? toward;
+  return { x, y };
 }
 
 export function cellsGained(state: PlayerState, toward: QuestAlly, landed: OceanCell): number {

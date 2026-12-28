@@ -24,6 +24,7 @@ import {
 } from "./index";
 import type { GameEvent, PlayerState, Quest } from "./index";
 import { cellFree } from "./moves";
+import { cellIn } from "./ocean";
 import { organelleOpen } from "./open-organelles";
 import { allyToApproach, cellsGained } from "./quest-approach";
 import { feasible } from "./quest-feasible";
@@ -439,6 +440,27 @@ describe("avancer vers un allié", () => {
       expect(told(now, landed)).toBe(6);
     expect(rivalName(upstairs, `o:${String(toward.slot)}`)).toBe("Nora des Abysses");
     expect(rivalName(gone, `o:${String(toward.slot)}`)).not.toBe("");
+  });
+
+  it("l'allié a changé de zone : la carte mène à sa vraie case, et s'en approcher compte", () => {
+    const { state, toward } = lonely();
+    const card = {
+      ...{ slot: toward.slot, name: "Nora des Abysses", hue: 200, tier: 9, week: 0, contest: 0 },
+      scores: { power: 5000, cell: 4000, troops: 1000, loot: 0, defense: 0 },
+      ...{ seenAt: NOW - 60_000, family: "predation", zone: 2, banner: "aby" },
+    };
+    const quest = asked(state, "nearAlly", 6, { toward });
+    const upstairs = withCrowd(quest, readCrowd({ cards: [card] }));
+    const there = cellIn(27, toward.slot, 2);
+    expect(allySpot(upstairs, toward)).toEqual({ x: there.x, y: there.y });
+    const from = { x: toward.fromX, y: toward.fromY };
+    const total = cellDistance(from, there);
+    const landed = {
+      ...({ type: "cellMoved", at: NOW } as const),
+      x: Math.round(from.x + ((there.x - from.x) * 8) / total),
+      y: Math.round(from.y + ((there.y - from.y) * 8) / total),
+    };
+    expect(told(upstairs, landed)).toBe(6);
   });
 
   it("l'allié visé se garde dans la sauvegarde ; abîmé, il est refusé", () => {
