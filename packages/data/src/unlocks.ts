@@ -103,7 +103,7 @@ export const UNLOCKS: readonly Unlock[] = z.array(UnlockSchema).parse([
     condition: null,
     minDay: 3,
     ui: ["worldMap", "deposits", "migration", "calendar"],
-    orders: ["gather", "migrate", "moveCell"],
+    orders: ["gather", "migrate", "descend", "moveCell"],
   },
   {
     tier: 7,

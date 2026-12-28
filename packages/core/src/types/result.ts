@@ -123,8 +123,9 @@ export type OrderErrorCode =
   | "underAttack"
   /** Un organisme est trop près de cette case (ou c'est déjà la sienne). */
   | "cellTaken"
-  /** Cette case n'est pas dans la zone du joueur : on change de zone en remontant. */
   | "otherZone"
+  | "deepest"
+  | "leavingWater"
   /** Un déplacement est déjà en route. */
   | "moving"
   /** Une branche est déjà prise à cette fourche : le choix est sans retour (27 chemins). */

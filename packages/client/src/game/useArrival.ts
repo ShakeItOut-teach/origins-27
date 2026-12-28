@@ -18,6 +18,8 @@ import { tutorialOf } from "./tutorial";
 import type { Running } from "./tutorial";
 import { arrivalChestOpened } from "./tutorialGoals";
 import { tutorialTabs } from "./tutorialMarks";
+import { useWelcome } from "./useWelcome";
+import type { WelcomeView } from "./useWelcome";
 
 export interface ArrivalInput {
   readonly state: PlayerState;
@@ -35,6 +37,8 @@ export interface ArrivalInput {
 export interface ArrivalView {
   /** L'arrivée couvre l'écran : une partie neuve, pas encore née. */
   readonly covered: boolean;
+  readonly busy: boolean;
+  readonly welcome: WelcomeView;
   /** La cellule vient de naître : elle part d'un point et prend sa place. */
   readonly newborn: boolean;
   /**
@@ -77,6 +81,7 @@ export function useArrival(input: ArrivalInput): ArrivalView {
   // Une partie neuve s'ouvre sur l'arrivée ; « Naître » la lève et fait naître la cellule.
   const [cover, setCover] = useState(() => needsArrival(state));
   const [newborn, setNewborn] = useState(false);
+  const welcome = useWelcome(state);
   const covered = cover && needsArrival(state);
   const here = covered ? null : input.here.tab;
   const [met, setMet] = useState<readonly Tab[] | null>(null);
@@ -119,6 +124,8 @@ export function useArrival(input: ArrivalInput): ArrivalView {
   const suggested = nearestPigment(input.hue);
   return {
     covered,
+    busy: covered || welcome.due,
+    welcome,
     newborn,
     bar: (running) =>
       arrivalTabs(open, met, state, {
@@ -134,6 +141,7 @@ export function useArrival(input: ArrivalInput): ArrivalView {
         saveArrivalSteps(deviceShelf(), memory.current);
         setCover(false);
         setNewborn(true);
+        welcome.born();
         input.go("cell", "chests");
       },
       clock: input.clock,

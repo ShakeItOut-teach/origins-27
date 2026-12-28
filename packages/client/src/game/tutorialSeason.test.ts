@@ -3,6 +3,8 @@ import { tutorialChapter } from "@o27/data";
 import type { TutorialId } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import {
+  pendingTutorials,
+  rememberTutorial,
   readTutorialMemory,
   saveTutorialMemory,
   startTutorial,
@@ -10,8 +12,16 @@ import {
   tutorialOf,
 } from "./tutorial";
 import type { TutorialMemory } from "./tutorial";
-import { openSession } from "./tutorialRun";
-import { canSkipAll, owedNow, paid, seasonMove, skipAll, turnSeason } from "./tutorialSeason";
+import { openSession, startFromHelp } from "./tutorialRun";
+import {
+  canSkipAll,
+  owedNow,
+  paid,
+  refuseAll,
+  seasonMove,
+  skipAll,
+  turnSeason,
+} from "./tutorialSeason";
 
 /** « J'ai déjà joué » (QV-19) : la saison qui change, le passage d'un coup, les récompenses gardées. */
 const ids = (...list: TutorialId[]): Set<TutorialId> => new Set(list);
@@ -94,6 +104,59 @@ describe("« J'ai déjà joué »", () => {
     const move = skipAll(busy, S2);
     expect(move.gestures).toEqual([]);
     expect(move.session).toBe(busy);
+  });
+});
+
+describe("« Non merci » à la fenêtre d'accueil (ADR 0235)", () => {
+  const fresh = openSession({ done: ids(), skipped: ids(), season: S1 }, S1);
+  const player = createPlayer(7, S1, S1);
+
+  it("tout le guide se coupe d'un coup, compté une fois, et l'appareil le retient", () => {
+    const move = refuseAll({ ...fresh, running: startTutorial("Heroes", S1) }, S1 + 5);
+    expect(move.session.running).toBeNull();
+    expect(move.session.know).toBeNull();
+    expect(move.session.memory.refused).toBe(true);
+    expect(move.gestures).toEqual(["welcomeNo"]);
+    expect(move.save).toBe(true);
+    const data = new Map<string, string>();
+    const shelf = {
+      getItem: (key: string) => data.get(key) ?? null,
+      setItem: (key: string, value: string) => data.set(key, value),
+    };
+    saveTutorialMemory(shelf, move.session.memory);
+    expect(readTutorialMemory(shelf, 0).refused).toBe(true);
+  });
+
+  it("refusé, un tuto que la mémoire ne connaît pas ne commence pas", () => {
+    const { memory } = refuseAll(fresh, S1).session;
+    expect(memory.skipped.size).toBe(0);
+    expect(pendingTutorials(12, memory)).toEqual([]);
+  });
+
+  it("ni les tutos déjà finis ni leurs récompenses gardées ne se perdent", () => {
+    const memory = { ...lastSeason, done: ids("Harvest"), owed: ids("Harvest") };
+    const after = refuseAll(openSession(memory, S1), S1).session.memory;
+    expect(after.done).toEqual(ids("Harvest"));
+    expect(after.skipped).toEqual(ids("Hunt"));
+    expect(after.owed).toEqual(ids("Harvest"));
+  });
+
+  it("à la saison suivante, le guide refusé ne revient pas", () => {
+    const refused = refuseAll(fresh, S1).session;
+    const later = { ...player, seasonStart: S2, now: S2 + 60_000 };
+    const turned = seasonMove(refused, { free: true, state: later }).session;
+    expect(turned.memory.season).toBe(S2);
+    expect(pendingTutorials(12, turned.memory)).toEqual([]);
+    expect(pendingTutorials(12, turnSeason(fresh.memory, S2)).length).toBeGreaterThan(0);
+  });
+
+  it("refusé puis un tuto fait depuis l'aide : à la saison suivante, rien ne recommence", () => {
+    const helped = startFromHelp(refuseAll(fresh, S1).session, "Harvest", S1 + 10);
+    const running = helped.session.running;
+    if (running === null) throw new Error("tuto pas lancé");
+    const memory = rememberTutorial(helped.session.memory, running, "done");
+    expect(memory.done).toEqual(ids("Harvest"));
+    expect(pendingTutorials(12, turnSeason(memory, S2))).toEqual([]);
   });
 });
 

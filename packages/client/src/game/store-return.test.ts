@@ -115,8 +115,8 @@ function fakeServer(options: { old?: boolean; initial?: PlayerState } = {}) {
     options.initial ?? stampPresence(createPlayer(99, 0, Date.now()), Date.now());
   let visits = 0;
   let failures = 0;
-  let holding = false;
-  let release = (): void => undefined;
+  const held: ("reply" | "failure")[] = [];
+  const waiting: (() => void)[] = [];
   const remote: Remote = {
     fetchState() {
       visits += 1;
@@ -141,12 +141,13 @@ function fakeServer(options: { old?: boolean; initial?: PlayerState } = {}) {
           }
         : full;
       const reply = { state, absence };
-      if (!holding) return Promise.resolve(reply);
-      holding = false;
-      return new Promise((resolve) => {
-        release = () => {
-          resolve(reply);
-        };
+      const how = held.shift();
+      if (how === undefined) return Promise.resolve(reply);
+      return new Promise((resolve, reject) => {
+        waiting.push(() => {
+          if (how === "reply") resolve(reply);
+          else reject(new Error("réseau coupé"));
+        });
       });
     },
     sendOrder() {
@@ -162,10 +163,10 @@ function fakeServer(options: { old?: boolean; initial?: PlayerState } = {}) {
       state = { ...state, reports: [hit(Date.now()), ...state.reports] };
     },
     /** La prochaine visite est lue tout de suite, mais sa réponse attend : rend de quoi la lâcher. */
-    holdNext(): () => void {
-      holding = true;
+    holdNext(how: "reply" | "failure" = "reply"): () => void {
+      held.push(how);
       return () => {
-        release();
+        waiting.shift()?.();
       };
     },
     failNext(count: number) {
@@ -432,6 +433,83 @@ describe("avec le serveur : le suivi pendant que le joueur est là", () => {
     answer();
     await vi.advanceTimersByTimeAsync(10);
     expect(store.getAbsence()?.attacksSuffered).toBe(1);
+    stop();
+  });
+
+  it("de retour, on sait que les nouvelles sont demandées, jusqu'à la réponse ou la panne", async () => {
+    const server = fakeServer();
+    const store = setup(server);
+    expect(store.awaitsNews()).toBe(false);
+    const stop = store.start();
+    expect(store.awaitsNews()).toBe(true);
+    await vi.advanceTimersByTimeAsync(10);
+    expect(store.awaitsNews()).toBe(false);
+    store.leave();
+    await vi.advanceTimersByTimeAsync(10);
+    const answer = server.holdNext();
+    store.back();
+    await vi.advanceTimersByTimeAsync(2000);
+    expect(store.awaitsNews()).toBe(true);
+    answer();
+    await vi.advanceTimersByTimeAsync(10);
+    expect(store.awaitsNews()).toBe(false);
+    server.failNext(3);
+    store.back();
+    expect(store.awaitsNews()).toBe(true);
+    await vi.advanceTimersByTimeAsync(10);
+    expect(store.awaitsNews()).toBe(false);
+    await vi.advanceTimersByTimeAsync(3000);
+    expect(store.awaitsNews()).toBe(false);
+    stop();
+  });
+
+  it("un départ qui échoue après le retour ne fait pas croire que les nouvelles sont là", async () => {
+    const server = fakeServer();
+    const store = setup(server);
+    const stop = store.start();
+    await vi.advanceTimersByTimeAsync(10);
+    const failLeave = server.holdNext("failure");
+    const answer = server.holdNext();
+    store.leave();
+    store.back();
+    failLeave();
+    await vi.advanceTimersByTimeAsync(10);
+    expect(store.awaitsNews()).toBe(true);
+    answer();
+    await vi.advanceTimersByTimeAsync(10);
+    expect(store.awaitsNews()).toBe(false);
+    stop();
+  });
+
+  it("deux retours de suite : la première réponse ne vaut pas pour la seconde", async () => {
+    const server = fakeServer();
+    const store = setup(server);
+    const stop = store.start();
+    await vi.advanceTimersByTimeAsync(10);
+    const answer = server.holdNext();
+    server.holdNext();
+    store.back();
+    store.back();
+    answer();
+    await vi.advanceTimersByTimeAsync(10);
+    expect(store.awaitsNews()).toBe(true);
+    answer();
+    await vi.advanceTimersByTimeAsync(10);
+    expect(store.awaitsNews()).toBe(false);
+    stop();
+  });
+
+  it("au retour, l'écran apprend aussitôt que les nouvelles sont demandées", async () => {
+    const server = fakeServer();
+    const store = setup(server);
+    const stop = store.start();
+    await vi.advanceTimersByTimeAsync(10);
+    store.leave();
+    await vi.advanceTimersByTimeAsync(10);
+    const told: boolean[] = [];
+    store.subscribe(() => told.push(store.awaitsNews()));
+    store.back();
+    expect(told).toEqual([true]);
     stop();
   });
 

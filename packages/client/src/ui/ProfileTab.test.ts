@@ -38,17 +38,18 @@ function play(tier: number, change: Partial<PlayerState> = {}) {
   let state: PlayerState = { ...BORN, tier, apexTitle: "none", ...change };
   const sent: Order[] = [];
   const went: unknown[] = [];
-  const refusals = new Set<(order: Order) => void>();
+  const refusals = new Map<(order: Order) => void, Order["type"]>();
   const props: ComponentProps<typeof ProfileTab> = {
     lang: "fr",
     hidden: false,
     store: {
       getState: () => state,
       subscribe: () => () => undefined,
-      onRefused: (listener) => {
-        refusals.add(listener);
+      onRefused: (type, listener) => {
+        const hears = listener as (order: Order) => void;
+        refusals.set(hears, type);
         return () => {
-          refusals.delete(listener);
+          refusals.delete(hears);
         };
       },
       send: (order) => {
@@ -111,7 +112,7 @@ function play(tier: number, change: Partial<PlayerState> = {}) {
     html: () => renderToStaticMarkup(view() as ReactNode),
     refuse: (order: Order, adopted: Partial<PlayerState> = {}) => {
       state = { ...state, ...adopted };
-      for (const tell of refusals) tell(order);
+      for (const [tell, type] of refusals) if (type === order.type) tell(order);
     },
     become: (next: Partial<PlayerState>, hidden = false) => {
       state = { ...state, ...next };

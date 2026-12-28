@@ -106,6 +106,7 @@ describe("le coffre d'une quête pris", () => {
       view: "chests",
       send,
       onScene: () => undefined,
+      isHeld: false,
       onView: () => undefined,
     });
     const home = (): Home => {
@@ -151,6 +152,7 @@ describe("depuis la fiche d'un héros, le chemin des coffres (G-38)", () => {
       view: "chests",
       send: () => ({ ok: false, error: "locked" }),
       onScene: () => undefined,
+      isHeld: false,
       onView: (next) => views.push(next),
     });
     type Page = ReactElement<{ readonly onOpenHero?: (hero: HeroId) => void }>;

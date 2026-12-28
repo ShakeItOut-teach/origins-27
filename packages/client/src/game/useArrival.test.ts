@@ -1,11 +1,18 @@
-import { createPlayer } from "@o27/core";
+import { applyOrder, createPlayer } from "@o27/core";
 import type { Order } from "@o27/data";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import type * as React from "react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { mountLive } from "./liveHooks.fixture";
 import type { Rubric, Tab } from "./tabs";
 import { arrivalTabs, useArrival } from "./useArrival";
 import type { ArrivalView } from "./useArrival";
+
+vi.mock("react", async (original) => {
+  const real = await original<typeof React>();
+  return { ...real, ...(await import("./liveHooks.fixture")).liveHooks({ ...real }) };
+});
 
 const born = createPlayer(1, 1_800_000_000_000, 1_800_000_000_000, { worldSeed: 10, slot: 4 });
 const opened = { ...born, heroes: { ...born.heroes, arrival: born.heroes.arrival - 1 } };
@@ -84,5 +91,47 @@ describe("l'arrivée branchée sur l'écran", () => {
     view.screen.onBorn(view.screen.suggested);
     expect(sent).toEqual([{ type: "choosePigment", pigment: view.screen.suggested }]);
     expect(went).toEqual([["cell", "chests"]]);
+  });
+});
+
+describe("la fenêtre d'accueil du guide après la naissance (ADR 0235)", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("l'écran est pris jusqu'à la réponse, puis rendu : le tuto et le lien d'un ami attendent", () => {
+    const data = new Map<string, string>();
+    vi.stubGlobal("window", {
+      localStorage: {
+        getItem: (key: string) => data.get(key) ?? null,
+        setItem: (key: string, value: string) => data.set(key, value),
+      },
+    });
+    let state = born;
+    const live = mountLive(
+      () =>
+        useArrival({
+          state,
+          store: {
+            send: (order) => {
+              const result = applyOrder(state, order, state.now);
+              if (result.ok) state = result.state;
+              return result;
+            },
+            isReady: () => true,
+          },
+          ...{ open: OPEN, here: { tab: "cell", rubric: null }, hue: 0 },
+          ...{ go: () => undefined, clock: () => 0 },
+        }),
+      null,
+    );
+    const view = () => live.tree() as ArrivalView;
+    const seen = () => [view().covered, view().welcome.due, view().busy];
+    expect(seen()).toEqual([true, false, true]);
+    view().screen.onBorn(view().screen.suggested);
+    expect(seen()).toEqual([false, true, true]);
+    view().welcome.answer();
+    expect(seen()).toEqual([false, false, false]);
+    live.unmount();
   });
 });

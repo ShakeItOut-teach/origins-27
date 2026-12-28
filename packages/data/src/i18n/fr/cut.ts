@@ -77,7 +77,7 @@ export const frCut = {
   "cut.placeLine": "{z} · {d} · {c}",
   "cut.statusTime": "{s} · {t}",
   "cut.listSep": " · ",
-  "cut.icon.rise": "Remonter",
+  "cut.icon.rise": "Changer de zone",
   "cut.icon.rich": "Richesse",
   "cut.row": "{n}, {s}, {l}, {v}",
   "cut.fore.bubble": "Si vous attrapez la bulle\u00A0: {p} · {v}",

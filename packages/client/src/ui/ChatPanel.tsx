@@ -131,6 +131,7 @@ export function ChatPanel({ lang, community, now, titled = false }: Props) {
           <HiddenList hidden={hidden} lang={lang} onAsk={ask} />
           <form
             className="chat-form"
+            data-draft={draft !== "" || sending ? "" : undefined}
             onSubmit={(event) => {
               event.preventDefault();
               send();

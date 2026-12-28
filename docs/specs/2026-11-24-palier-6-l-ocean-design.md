@@ -39,7 +39,7 @@ Rise of Kingdoms et The Ants tiennent leurs joueurs des mois avec les mêmes res
    trajet. Le gisement est à tout le monde et se vide sous ses yeux.
 5. Il touche un organisme : la même fiche qu'avant (espionner, attaquer).
 6. **Remonter** : quand la zone suivante est ouverte et qu'il a de quoi payer, sa cellule
-   s'installe plus haut. On ne redescend pas.
+   s'installe plus haut. Depuis le 28/12/2026, il peut aussi redescendre d'une zone (ADR 0243).
 
 ## Règles
 
@@ -65,6 +65,10 @@ Rise of Kingdoms et The Ants tiennent leurs joueurs des mois avec les mêmes res
   d'abord remonter. Le trajet dure selon la distance.
 - **Remonter** coûte 300 sucres, 150 briques et 40 protéines la première fois, puis plus.
   Il faut que toutes ses cellules soient rentrées.
+- **Redescendre** (ADR 0243) est gratuit, d'une zone à la fois, jamais depuis les abysses. Refusé pendant
+  un trajet, avec des cellules dehors, dès qu'une attaque est annoncée ou attend son combat, et pendant
+  la sortie des eaux. « Remonter » est refusé lui aussi dès qu'une attaque est annoncée. Aucune
+  récompense, à l'aller comme au retour, sauf le détour du concours que décrit l'ADR 0243.
 - La liste « Les rivaux » montre les six organismes les plus proches. Ceux qui attaquent sont les
   six organismes simulés les plus proches : un vrai joueur attaque quand il le décide (ADR 0189).
 

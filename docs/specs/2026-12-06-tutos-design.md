@@ -30,20 +30,24 @@ Le tuto « Le compagnon » n'existe plus depuis l'ADR 0170 (23/12/2026).
 
 ## 2. Ce que voit le joueur
 
+- **L'accueil** (ADR 0235). À la naissance de la cellule, une petite fenêtre montre la petite cellule du
+  guide et deux phrases courtes. « Je te suis » la ferme et lance le guide. « Non merci » coupe tout le
+  guide, pour cette saison et les suivantes ; dans l'aide, chaque tuto se lance encore à la main.
 - **L'objectif.** Il se lit dans l'icône « Tuto en cours », dans la barre du haut, à gauche de la
   bouée (ADR 0085, ADR 0128). Elle s'ouvre d'elle-même à chaque nouvel objectif, sauf si elle
   cacherait l'élément montré, et sans jamais fermer un autre repère que le joueur lit ; ouverte
   d'un toucher, elle reste, et « Passer » avec elle ;
   son icône porte l'étape (« 2 / 3 »). L'objectif porte, en légende, « Chap. II · Objectif »
   et les gestes qui restent (● ○, ou « 3 / 10 »), puis l'objectif en une ligne et « Passer ».
-- **Le cadre et le guide** (ADR 0092, ADR 0137). L'élément à toucher porte lui-même son cadre : un
+- **Le cadre et le guide** (ADR 0092, ADR 0137, ADR 0235). L'élément à toucher porte lui-même son cadre : un
   double filet épais de bleu de Prusse, qui respire doucement (son encre pâlit puis revient) ;
-  sur la planche noire, le bleu de la planche. Une petite bactérie gravée, détourée de papier,
-  est posée sur le bouton, la tête là où il faut toucher ; touchée, elle file en laissant trois
+  sur la planche noire, le bleu de la planche. Une petite cellule pleine, de la couleur
+  de la signature, sur un détour de nuit, avance et recule vers l'élément ; sa place dépend de lui
+  (`charte-ecrans.md`) ; touchée, elle file en laissant trois
   bulles, puis reparaît si l'élément est encore à toucher. Cadre et guide défilent avec l'élément : rien n'est mesuré pour
   les dessiner, ils ne peuvent ni traîner ni passer sur l'en-tête. Ils ne captent aucun
   toucher : tout l'écran reste jouable, sans voile. Rien ne clignote ni ne grossit, et
-  « Réduire les animations » laisse le cadre fixe (charte, § 8). Quand l'élément visé n'est
+  « Réduire les animations » laisse fixes le cadre et le guide (charte, § 8). Quand l'élément visé n'est
   pas entièrement visible (sous le bord d'une fiche d'organite, qui ne monte qu'à mi-écran, ou
   plus bas dans la page, sous la barre des onglets), l'écran défile une fois pour le ramener au
   milieu ; déjà visible, rien ne bouge. Puis le joueur garde la main pour faire défiler.
@@ -162,7 +166,8 @@ Le tuto « Le compagnon » n'existe plus depuis l'ADR 0170 (23/12/2026).
    change pas son état.
 5. **Ce que l'appareil retient** : les tutos faits et passés, la saison, ceux finis une saison
    d'avant (« J'ai déjà joué »), et les récompenses encore dues (`owed`, ADR 0082 et 0176), sous la
-   clé `o27.tutos.v1` (règle F-19). La première fois, un joueur déjà avancé ne reçoit pas tous les tutos d'un coup : ceux
+   clé `o27.tutos.v1` (règle F-19). Le refus du guide y est aussi (`refused`, « Non merci »). L’accueil a sa
+   clé, `o27.accueil.v1` : la réponse est attendue ou donnée (ADR 0235). La première fois, un joueur déjà avancé ne reçoit pas tous les tutos d'un coup : ceux
    des chapitres passés comptent comme faits, comme le faisait le guide.
 6. **Les textes** sont dans `data`, en français et en anglais :
    - `tuto.<id>.title` (le nom dans l’aide (la bouée)) ;

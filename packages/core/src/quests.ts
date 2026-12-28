@@ -88,7 +88,7 @@ export function ensureQuests(state: PlayerState, at: number): PlayerState {
 }
 
 /** Instant où les quêtes en cours laissent la place à celles du lendemain. */
-export function questsRenewAt(state: PlayerState): number {
+export function questsRenewAt(state: Pick<PlayerState, "quests" | "seasonStart">): number {
   if (state.quests === null) return Number.POSITIVE_INFINITY;
   return state.seasonStart + state.quests.day * DAY_MS;
 }

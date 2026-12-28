@@ -3,8 +3,22 @@
  * d'arrivée, le motif d'un refus, les eaux riches à dessiner. Aucune règle ici : le prix, la
  * durée et les refus viennent du moteur.
  */
-import { ZONE_COUNT, migrateBlocked, migrateOffer, richWaters, richWeek } from "@o27/core";
-import type { MigrateRefusal, MoveOffer, MoveRefusal, PlayerState, RichWater } from "@o27/core";
+import {
+  ZONE_COUNT,
+  descentBlocked,
+  migrateBlocked,
+  migrateOffer,
+  richWaters,
+  richWeek,
+} from "@o27/core";
+import type {
+  DescentRefusal,
+  MigrateRefusal,
+  MoveOffer,
+  MoveRefusal,
+  PlayerState,
+  RichWater,
+} from "@o27/core";
 import { BALANCE } from "@o27/data";
 import type { TextKey } from "@o27/data";
 import { formatCountdown, translate, fillText } from "./text";
@@ -12,17 +26,24 @@ import type { Lang } from "./text";
 import { isVisible } from "./unlock";
 
 /** Ce que le joueur lit quand le moteur refuse un déplacement. */
-const REFUSALS: Readonly<Record<MoveRefusal, TextKey>> = {
+const REFUSALS: Readonly<Record<Exclude<MoveRefusal, "busy">, TextKey>> = {
   moving: "state.moving",
   otherZone: "state.moveOtherZone",
   underAttack: "state.moveUnderAttack",
-  busy: "state.migrateBusy",
   cellTaken: "state.moveCellTaken",
   insufficient: "state.missing",
 };
 
-/** Le texte d'un refus de déplacement ; `null` quand rien ne l'empêche. */
-export function moveRefusalKey(code: MoveRefusal | null): TextKey | null {
+function busyKey(state: PlayerState): TextKey {
+  const goesAgain =
+    state.autoHarvest &&
+    state.sorties.some(({ type, cancelled }) => type === "expedition" && !cancelled);
+  if (goesAgain) return "state.busyAuto";
+  return state.sorties.length > 0 ? "state.migrateBusy" : "state.busyHelping";
+}
+
+export function moveRefusalKey(code: MoveRefusal | null, state: PlayerState): TextKey | null {
+  if (code === "busy") return busyKey(state);
   return code === null ? null : REFUSALS[code];
 }
 
@@ -76,12 +97,38 @@ export function weekRichWaters(state: PlayerState): readonly RichWater[] {
 
 /** Ce que le joueur lit quand le moteur refuse de remonter (la zone fermée a sa phrase). */
 const MIGRATE_REFUSALS: Readonly<
-  Record<Exclude<MigrateRefusal, "zoneClosed" | "surface">, TextKey>
+  Record<Exclude<MigrateRefusal, "zoneClosed" | "surface" | "busy">, TextKey>
 > = {
   moving: "state.moving",
-  busy: "state.migrateBusy",
+  underAttack: "state.moveUnderAttack",
   insufficient: "state.missing",
 };
+
+const DESCENT_REFUSALS: Readonly<Record<Exclude<DescentRefusal, "busy" | "deepest">, TextKey>> = {
+  moving: "state.moving",
+  leavingWater: "state.descendLeaving",
+  underAttack: "state.moveUnderAttack",
+};
+
+export interface DescentRefused {
+  readonly code: string | null;
+  readonly at: number;
+}
+
+export function attackStands(state: PlayerState, refused: DescentRefused | undefined): boolean {
+  if (refused?.code !== "underAttack") return false;
+  return !state.reports.some(({ kind, at }) => kind === "defense" && at > refused.at);
+}
+
+export function descentLost(state: PlayerState, refused: DescentRefused | undefined): boolean {
+  return refused !== undefined && !attackStands(state, refused);
+}
+
+export function descentRefusalKey(state: PlayerState, isAttacked: boolean): TextKey | null {
+  const code = descentBlocked(state, isAttacked);
+  if (code === null || code === "deepest") return null;
+  return code === "busy" ? busyKey(state) : DESCENT_REFUSALS[code];
+}
 
 /**
  * Tout en haut des eaux. La sortie des eaux (la course à l'APEX) n'existe pas encore pour le
@@ -101,5 +148,6 @@ export function migrateRefusal(state: PlayerState, lang: Lang): string | null {
     return fillText(translate(lang, "state.zoneOpensDay"), { n: String(day) });
   }
   if (code === "surface") return surfaceText(state, lang);
+  if (code === "busy") return translate(lang, busyKey(state));
   return translate(lang, MIGRATE_REFUSALS[code]);
 }

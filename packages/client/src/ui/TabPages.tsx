@@ -6,6 +6,7 @@ import { PageArrival, PageFrame } from "../game/pageFrame";
 import type { HeroView } from "../game/heroView";
 import type { SendOrder } from "../game/store";
 import type { ResearchPart } from "../game/research";
+import type { ReturnNews } from "../game/useReturnNews";
 import { ALLIANCE_PARTS, pageRow } from "../game/tabs";
 import type { Place, Rubric, Waiting } from "../game/tabs";
 import { translate } from "../game/text";
@@ -59,6 +60,8 @@ interface Props {
   /** La rubrique « Stock », montée ailleurs : elle garde la mémoire de ce qui est nouveau. */
   readonly stock: ReactNode;
   readonly arrival: OrganelleId | null;
+  readonly news: Pick<ReturnNews, "pending">;
+  readonly announcing: boolean;
 }
 
 /** Une page d'onglet n'a pas de croix : on la quitte par la barre des onglets. */
@@ -174,6 +177,7 @@ function Heroes(props: Props & { readonly view: HeroView }) {
       view={props.view}
       send={props.send}
       onScene={props.onScene}
+      isHeld={props.news.pending || props.announcing}
       onView={props.onRubric}
     />
   );

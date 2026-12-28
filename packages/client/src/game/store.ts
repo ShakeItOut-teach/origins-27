@@ -24,7 +24,7 @@ import type { FriendPageHeard, RequestReaders, RequestsHeard } from "./friendReq
 import { nameActions } from "./nameActions";
 import type { NameActions } from "./nameActions";
 import { ownName } from "./ownName";
-import { queueOf } from "./orderQueue";
+import { neverRefused, queueOf } from "./orderQueue";
 import type { OrderQueue, OrderReply } from "./orderQueue";
 import {
   NO_VISIT,
@@ -76,12 +76,14 @@ export interface GameStore extends RequestReaders, NameActions {
   readonly getFreshSince: () => number | null;
   /** Vrai tant que la première visite n'a ni répondu ni échoué : l'écran attend pour s'ouvrir. */
   readonly awaitsFirstVisit: () => boolean;
+  readonly awaitsNews: () => boolean;
   /** La page se cache : le joueur part, on fige ce qu'il a. */
   readonly leave: () => void;
   /** La page revient : le jeu redemande ce qui s'est passé. */
   readonly back: () => void;
   /** Faux tant qu'on attend le premier état du serveur pour un joueur sans partie connue. */
   readonly isReady: () => boolean;
+  readonly isSettled: () => boolean;
   readonly isSilent: () => boolean;
   /** La sanction que le joueur n'a pas encore vue, jointe à la dernière visite (R-142d). */
   readonly getSanction: () => SanctionNoticeRead | null;
@@ -155,6 +157,7 @@ interface Heard {
   takes: number;
   taking: FriendTaking;
   silent: boolean;
+  asking: number;
   readonly requests: RequestsHeard;
   readonly closed: number[];
 }
@@ -164,6 +167,7 @@ const nothingHeard = (seenAt: number | null): Heard => ({
   takes: 0,
   taking: "none",
   silent: false,
+  asking: 0,
   requests: noRequestHeard(),
   closed: [],
 });
@@ -219,6 +223,7 @@ function visitReaders(
     getFreshSince: () => heard.visits.freshSince,
     awaitsFirstVisit: () => awaitsFirstVisit(heard.visits),
     isSilent: () => heard.silent,
+    awaitsNews: () => heard.asking > 0,
     dismissAbsence() {
       write(absenceSeen(heard.visits));
     },
@@ -240,38 +245,38 @@ function newGame({ clock, newSeed }: StoreDeps): PlayerState {
   return createPlayer(newSeed(), now, now);
 }
 
-const neverRefused: OrderQueue["onRefused"] = () => () => undefined;
-
 function hearing(
   ticks: Set<() => void>,
   events: Set<(events: readonly GameEvent[]) => void>,
   orders: OrderQueue | null,
-): Pick<GameStore, "subscribe" | "onEvents" | "onRefused"> {
+): Pick<GameStore, "subscribe" | "onEvents" | "onRefused" | "isSettled"> {
   return {
     subscribe: subscriber(ticks),
     onEvents: subscriber(events),
     onRefused: orders?.onRefused ?? neverRefused,
+    isSettled: () => orders?.busy() !== true,
   };
 }
 
-function visitAsked(
-  heard: Heard,
-): (reply: Awaited<ReturnType<Remote["fetchState"]>>, tell: boolean) => void {
-  const before = heard.closed.length;
-  const { takes } = heard;
-  const { reads } = heard.requests;
-  return (reply, tell) => {
+function visitAsked(heard: Heard, tells: boolean, notify: () => void) {
+  const { takes, closed, requests } = heard;
+  const [before, reads] = [closed.length, requests.reads];
+  heard.asking += Number(tells);
+  if (tells) notify();
+  const answered = (reply: Awaited<ReturnType<Remote["fetchState"]>>, tell: boolean): void => {
+    heard.asking -= Number(tells);
     const current = takes === heard.takes && heard.taking === "none";
     const told = current ? reply : { ...reply, friendChests: 0 };
     const known = reads === heard.requests.reads ? told : { ...told, friendRequests: null };
     heard.visits = heardVisit(heard.visits, known, tell, heard.closed.slice(before));
     heard.silent = false;
   };
-}
-
-function visitFailed(heard: Heard, error: unknown): void {
-  heard.visits = visitMissed(heard.visits);
-  heard.silent = !(error instanceof AccountsFullError || error instanceof SessionLostError);
+  const missed = (error: unknown): void => {
+    heard.asking -= Number(tells);
+    heard.visits = visitMissed(heard.visits);
+    heard.silent = !(error instanceof AccountsFullError || error instanceof SessionLostError);
+  };
+  return { answered, missed };
 }
 
 const duelsAwaited = (state: PlayerState): number =>
@@ -387,16 +392,16 @@ export function createStore(deps: StoreDeps): GameStore {
     // Sans serveur, rien à demander : l'appareil raconte lui-même.
     if (remote === undefined || stopped || (kind === "leave" && !away)) return;
     if (!again) retry.fresh(kind);
-    const hear = visitAsked(heard);
+    const { answered, missed } = visitAsked(heard, kind === "tell" && !again, notify);
     remote.fetchState().then(
       (reply) => {
         if (kind === "tell") follow.answered();
-        hear(reply, kind === "tell");
+        answered(reply, kind === "tell");
         adopt(reply.state);
         notify();
       },
       (error: unknown) => {
-        visitFailed(heard, error);
+        missed(error);
         notify();
         retry.after(error, visit, kind);
       },

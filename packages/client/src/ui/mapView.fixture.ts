@@ -19,6 +19,7 @@ export const state: PlayerState = {
 
 export const mapProps = (world: boolean, hidden = false): ComponentProps<typeof MapView> => ({
   hidden,
+  isSettled: true,
   state,
   lang: "fr",
   showPrey: true,
@@ -27,6 +28,7 @@ export const mapProps = (world: boolean, hidden = false): ComponentProps<typeof 
   onOrder: () => true,
   onOpenStore: noop,
   onHome: noop,
+  onRefused: () => noop,
 });
 
 export function stubShelf(world = true): Map<string, string> {

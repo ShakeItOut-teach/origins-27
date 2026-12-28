@@ -1,10 +1,13 @@
 import type { PlayerState } from "@o27/core";
 import type { ComponentProps } from "react";
 import type { GameStore } from "../game/store";
+import type { ArrivalView } from "../game/useArrival";
 import type { Lang } from "../game/text";
 import type { ReturnNews } from "../game/useReturnNews";
+import type { TutorialView } from "../game/useTutorial";
 import { GenesOpen } from "./GenesOpen";
 import { FriendLink } from "./LazyFriendLink";
+import { GuideWelcome } from "./LazyGuideWelcome";
 
 export function QueuedWindows(props: {
   readonly news: Pick<ReturnNews, "pending">;
@@ -12,13 +15,19 @@ export function QueuedWindows(props: {
   readonly state: PlayerState;
   readonly store: GameStore;
   readonly lang: Lang;
+  readonly arrival: Pick<ArrivalView, "covered" | "busy" | "welcome">;
+  readonly tutorial: Pick<TutorialView, "refuseAll">;
   readonly onGo: ComponentProps<typeof GenesOpen>["onGo"];
 }) {
-  const { news, announcing, state, store, lang, onGo } = props;
+  const { news, announcing, state, store, lang, arrival, tutorial, onGo } = props;
+  const { welcome } = arrival;
   return (
     <>
       {announcing && <GenesOpen {...{ lang, onGo }} season={state.seasonStart} />}
-      <FriendLink {...{ lang, store }} isHeld={news.pending || announcing} />
+      {welcome.due && !arrival.covered && (
+        <GuideWelcome {...{ lang }} answer={welcome.answer} refuse={tutorial.refuseAll} />
+      )}
+      <FriendLink {...{ lang, store }} isHeld={news.pending || announcing || arrival.busy} />
     </>
   );
 }
