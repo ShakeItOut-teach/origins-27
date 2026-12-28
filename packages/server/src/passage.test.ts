@@ -29,6 +29,9 @@ const give = async (t: Table, code: string, receipt = RECEIPT, who: Who = "NAVIG
 const wait = (t: Table, choisi = false, secret = APP, who: Who = "APPLI") =>
   t.post("passage", who, { attendre: secret, choisi });
 
+const close = (t: Table, secret = APP, who: Who = "APPLI") =>
+  t.post("passage", who, { fermer: secret });
+
 const back = (t: Table, annuler: boolean, receipt = RECEIPT) =>
   t.post("passage", "NAVIGATEUR", { reprendre: receipt, annuler });
 
@@ -37,14 +40,14 @@ describe("le passage d'une partie vers l'application (ADR 0237)", () => {
     const t = setup();
     const code = await open(t);
     expect(isPassageCode(code)).toBe(true);
-    expect((await wait(t)).body).toEqual({ status: "waiting", left: PASSAGE_MS });
+    expect((await wait(t)).body).toEqual({ status: "waiting", code, left: PASSAGE_MS });
     t.time.now += 130_000;
     const seen = await t.post("passage-code", "NAVIGATEUR", { voir: code });
     expect(seen.body).toEqual({ status: "open", minutes: 2 });
     expect((await give(t, code)).body).toEqual({ status: "ready", left: PASSAGE_MS });
     expect((await back(t, false)).body).toEqual({ status: "waiting" });
     const moved = await wait(t);
-    expect(moved.body).toMatchObject({ status: "moved", empty: true });
+    expect(moved.body).toMatchObject({ status: "moved", empty: true, other: false });
     expect((await back(t, true)).body).toEqual({ status: "gone" });
   });
 
@@ -172,6 +175,31 @@ describe("le passage d'une partie vers l'application (ADR 0237)", () => {
     expect(seen.body.status).toBe("open");
   });
 
+  it("fermer avant l'arrivée : le code ne sert plus, la partie donnée revient", async () => {
+    const t = setup();
+    const code = await open(t);
+    expect((await close(t)).body).toEqual({ status: "expired" });
+    expect((await give(t, code)).body).toEqual({ status: "expired" });
+    const next = "Autre-secret-de-l-application_0123456789abc";
+    await give(t, await open(t, next));
+    expect((await close(t, next)).body).toEqual({ status: "expired" });
+    expect((await wait(t, true, next)).body).toEqual({ status: "expired" });
+    expect((await back(t, false)).body).toEqual({ status: "kept" });
+    expect((await close(t, RECEIPT)).body).toEqual({ status: "unknown" });
+  });
+
+  it("fermer après l'arrivée rend la partie, même si le compte a changé", async () => {
+    const t = setup();
+    await give(t, await open(t));
+    const moved = await wait(t);
+    expect((await close(t)).body).toEqual(moved.body);
+    t.played.add(ACCOUNTS.AUTRE.id);
+    const { sealed } = moved.body;
+    expect((await close(t, APP, "AUTRE")).body).toEqual({
+      ...{ status: "moved", sealed, empty: false, other: true },
+    });
+  });
+
   it("le secret d'une autre application, ou un autre compte, n'obtient rien", async () => {
     const t = setup();
     await give(t, await open(t));
@@ -198,6 +226,7 @@ describe("ce que la porte refuse (B-02, B-08, B-15)", () => {
       ["passage", { ouvrir: APP, ...KEYS }],
       ["passage", { attendre: APP }],
       ["passage", { attendre: APP, choisi: "oui" }],
+      ["passage", { fermer: print }],
       ["passage", { reprendre: RECEIPT, code: "47291836", annuler: true }],
       ["passage-code", { voir: 47291836 }],
       ["passage-code", { donner: "47291836", jeton: "a b", recu: print }],

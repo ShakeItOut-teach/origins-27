@@ -91,21 +91,25 @@ function passagesTable({ played, taken, names }: World) {
     return { etat: "donne", expire: row.expire };
   };
   const wait = (a: Args): unknown => {
-    const row = rows.find((one) => one.preuve === a.p_preuve && one.pour === a.p_pour);
+    const row = rows.find((one) => one.preuve === a.p_preuve);
     if (row === undefined || (row.etat === "parti" && row.secret === ""))
       return { etat: "inconnu" };
-    if (row.etat !== "parti" && row.expire <= Number(a.p_maintenant)) drop(row);
+    const autre = row.pour !== a.p_pour;
+    if (row.etat !== "parti") {
+      if (autre && a.p_fermer !== true) return { etat: "inconnu" };
+      if (a.p_fermer === true || row.expire <= Number(a.p_maintenant)) drop(row);
+    }
     if (row.etat === "annule") return { etat: "perime" };
-    if (row.etat === "ouvert") return { etat: "ouvert", expire: row.expire };
-    const mine = row.pour !== null && played.has(row.pour);
+    if (row.etat === "ouvert") return { etat: "ouvert", code: row.code, expire: row.expire };
+    const mine = played.has(String(a.p_pour));
     if (row.etat === "pret" && mine && a.p_choisi !== true)
       return {
         ...{ etat: "choix", de: row.de, debut_de: START, debut_pour: START + 5 },
         nom_de: names.get(String(row.de)) ?? null,
-        nom_pour: names.get(row.pour) ?? null,
+        nom_pour: names.get(String(a.p_pour)) ?? null,
       };
     row.etat = "parti";
-    return { etat: "parti", secret: row.secret, vide: !mine };
+    return { etat: "parti", secret: row.secret, vide: !mine, autre };
   };
   const back = (a: Args): unknown => {
     const row = rows.find((one) => one.recu === a.p_recu);

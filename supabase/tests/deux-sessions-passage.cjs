@@ -73,7 +73,11 @@ const donner = (qui, recu) => `
   select public.donner_passage('${CODE[qui]}', '${CLE}', '${NAVIGATEUR}', '${RECU[recu]}',
     'SECRET-${recu}', ${String(T + 1)}, ${String(DUREE)}) ->> 'etat';`;
 const prendre = (qui, pour) => `
-  select public.attendre_passage('${PREUVE[qui]}', '${pour}', false, ${String(T + 2)}) ->> 'etat';`;
+  select public.attendre_passage('${PREUVE[qui]}', '${pour}', false, false,
+    ${String(T + 2)}) ->> 'etat';`;
+const fermer = (qui, pour) => `
+  select public.attendre_passage('${PREUVE[qui]}', '${pour}', false, true,
+    ${String(T + 2)}) ->> 'etat';`;
 const garder = `
   select public.reprendre_passage('${RECU.un}', true, ${String(T + 2)});`;
 const TENIR = `do $$ begin
@@ -118,6 +122,36 @@ const ESSAIS = {
     avant: donner("appli", "un"),
     ordres: [garder, donner("tablette", "deux")],
     voulu: "garde puis donne",
+  },
+  "l'application ferme pendant que sa partie arrive : elle la reçoit": {
+    avant: donner("appli", "un"),
+    ordres: [prendre("appli", APPLI), fermer("appli", APPLI)],
+    voulu: "parti puis parti",
+  },
+  "une demande en retard arrive après la fermeture : la partie ne part plus": {
+    avant: donner("appli", "un"),
+    ordres: [fermer("appli", APPLI), prendre("appli", APPLI)],
+    voulu: "perime puis perime",
+  },
+  "le navigateur donne pendant que l'application ferme : la partie ne part pas": {
+    avant: "",
+    ordres: [fermer("appli", APPLI), donner("appli", "un")],
+    voulu: "perime puis perime",
+  },
+  "l'application ferme pendant que le navigateur donne : le don est annulé": {
+    avant: "",
+    ordres: [donner("appli", "un"), fermer("appli", APPLI)],
+    voulu: "donne puis perime",
+  },
+  "l'application ferme pendant que le navigateur garde sa partie": {
+    avant: donner("appli", "un"),
+    ordres: [garder, fermer("appli", APPLI)],
+    voulu: "garde puis perime",
+  },
+  "le navigateur garde sa partie pendant que l'application ferme": {
+    avant: donner("appli", "un"),
+    ordres: [fermer("appli", APPLI), garder],
+    voulu: "perime puis garde",
   },
   "un code s'ouvre pendant que le même joueur donne sa partie : aucun blocage croisé": {
     avant: VIEUX,

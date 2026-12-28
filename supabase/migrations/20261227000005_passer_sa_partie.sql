@@ -201,6 +201,7 @@ create function public.attendre_passage (
   p_preuve text,
   p_pour uuid,
   p_choisi boolean,
+  p_fermer boolean,
   p_maintenant bigint
 ) returns jsonb
 language plpgsql
@@ -211,24 +212,23 @@ declare
   v public.passages%rowtype;
   v_partie boolean;
 begin
-  select * into v from public.passages p
-  where p.preuve = p_preuve and p.pour = p_pour
-  for update;
-  if not found then
+  select * into v from public.passages p where p.preuve = p_preuve for update;
+  if not found
+    or (v.etat = 'parti' and v.secret = '')
+    or (v.etat <> 'parti' and p_fermer is not true and v.pour is distinct from p_pour) then
     return jsonb_build_object('etat', 'inconnu');
   end if;
   if v.etat = 'annule' then
     return jsonb_build_object('etat', 'perime');
   end if;
-  if v.etat = 'parti' then
-    if v.secret = '' then
-      return jsonb_build_object('etat', 'inconnu');
-    end if;
-  elsif v.expire <= p_maintenant or (v.etat = 'pret' and v.de is null) then
+  if v.etat <> 'parti' and (
+    p_fermer is true or v.expire <= p_maintenant or (v.etat = 'pret' and v.de is null)
+  ) then
     update public.passages p set etat = 'annule', secret = '' where p.preuve = p_preuve;
     return jsonb_build_object('etat', 'perime');
-  elsif v.etat = 'ouvert' then
-    return jsonb_build_object('etat', 'ouvert', 'expire', v.expire);
+  end if;
+  if v.etat = 'ouvert' then
+    return jsonb_build_object('etat', 'ouvert', 'code', v.code, 'expire', v.expire);
   end if;
 
   v_partie := not exists (
@@ -259,7 +259,10 @@ begin
     );
   end if;
   update public.passages p set etat = 'parti' where p.preuve = p_preuve and p.etat = 'pret';
-  return jsonb_build_object('etat', 'parti', 'secret', v.secret, 'vide', not v_partie);
+  return jsonb_build_object(
+    'etat', 'parti', 'secret', v.secret, 'vide', not v_partie,
+    'autre', v.pour is distinct from p_pour
+  );
 end;
 $$;
 
@@ -309,7 +312,7 @@ revoke all on function
   public.ouvrir_passage (uuid, text, text, text, text, bigint, bigint),
   public.voir_passage (text, uuid, bigint),
   public.donner_passage (text, text, uuid, text, text, bigint, bigint),
-  public.attendre_passage (text, uuid, boolean, bigint),
+  public.attendre_passage (text, uuid, boolean, boolean, bigint),
   public.finir_passage (text),
   public.reprendre_passage (text, boolean, bigint)
 from public, anon, authenticated;
@@ -318,7 +321,7 @@ grant execute on function
   public.ouvrir_passage (uuid, text, text, text, text, bigint, bigint),
   public.voir_passage (text, uuid, bigint),
   public.donner_passage (text, text, uuid, text, text, bigint, bigint),
-  public.attendre_passage (text, uuid, boolean, bigint),
+  public.attendre_passage (text, uuid, boolean, boolean, bigint),
   public.finir_passage (text),
   public.reprendre_passage (text, boolean, bigint)
 to service_role;

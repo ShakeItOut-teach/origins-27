@@ -52,6 +52,7 @@ type Shape = Readonly<Record<string, RegExp | "boolean">>;
 const SHAPES = {
   open: { ouvrir: PRINT, cle: KEY, sel: SALT },
   wait: { attendre: SECRET, choisi: "boolean" },
+  close: { fermer: SECRET },
   finish: { finir: SECRET },
   back: { reprendre: SECRET, annuler: "boolean" },
 } as const satisfies Readonly<Record<string, Shape>>;
@@ -156,26 +157,33 @@ async function choice({ deps, caller }: Ask, reply: Body): Promise<GameResponse>
   });
 }
 
-async function wait(ask: Ask): Promise<GameResponse> {
+async function follow(ask: Ask, secret: string, closes: boolean): Promise<GameResponse> {
   const { deps, crypto, caller, body, now } = ask;
   const reply = answerOf(
     await mustCall(deps.db, "attendre_passage", {
-      p_preuve: await printOf(crypto, textIn(body, "attendre")),
+      p_preuve: await printOf(crypto, secret),
       p_pour: caller.playerId,
       p_choisi: body.choisi === true,
+      p_fermer: closes,
       p_maintenant: now,
     }),
     "attendre_passage",
   );
-  if (reply.etat === "ouvert")
-    return said("waiting", { left: countIn(reply, "expire", "attendre_passage") - now });
+  if (reply.etat === "ouvert" && typeof reply.code === "string") {
+    const left = countIn(reply, "expire", "attendre_passage") - now;
+    return said("waiting", { code: reply.code, left });
+  }
   if (reply.etat === "perime") return said("expired");
   if (reply.etat === "inconnu") return said("unknown");
   if (reply.etat === "choix") return choice(ask, reply);
   if (reply.etat !== "parti" || typeof reply.secret !== "string")
     throw unreadable("attendre_passage");
-  return said("moved", { sealed: reply.secret, empty: reply.vide === true });
+  const [empty, other] = [reply.vide === true, reply.autre === true];
+  return said("moved", { sealed: reply.secret, empty, other });
 }
+
+const wait = (ask: Ask): Promise<GameResponse> => follow(ask, textIn(ask.body, "attendre"), false);
+const close = (ask: Ask): Promise<GameResponse> => follow(ask, textIn(ask.body, "fermer"), true);
 
 async function finish({ deps, crypto, body }: Ask): Promise<GameResponse> {
   const p_preuve = await printOf(crypto, textIn(body, "finir"));
@@ -269,6 +277,7 @@ type Step = readonly [Shape, (ask: Ask) => Promise<GameResponse>];
 const APP_STEPS: readonly Step[] = [
   [SHAPES.open, open],
   [SHAPES.wait, wait],
+  [SHAPES.close, close],
   [SHAPES.finish, finish],
   [SHAPES.back, back],
 ];
