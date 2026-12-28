@@ -33,18 +33,19 @@ function firstDay(
 
 describe("l'heure de jeu réel des robots (ADR 0246, 0248)", () => {
   it("le robot naît avec elle, ne manque jamais d'énergie tant qu'il en reste, et la perd ensuite", () => {
-    const seen = { during: 0, later: 0 };
-    let last = 0;
+    const left: number[] = [];
     const refused: string[] = [];
+    let last = 0;
     firstDay(60, (result, before) => {
-      const during = inFirstHour(before);
-      if (during) last = before.now;
-      seen[during ? "during" : "later"] += 1;
-      if (during && !result.ok) refused.push(result.error);
+      left.push(leftOf(before));
+      if (leftOf(before) === 0) return;
+      last = before.now;
+      if (!result.ok) refused.push(result.error);
     });
+    expect(left[0]).toBe(HOUR_MS);
     expect(last - WAKES).toBeGreaterThan(55 * MINUTE);
-    expect(seen.during).toBeGreaterThan(0);
-    expect(seen.later).toBeGreaterThan(0);
+    expect(left).toEqual([...left].sort((one, other) => other - one));
+    expect(left.at(-1)).toBe(0);
     expect(refused).not.toContain("noEnergy");
   });
 
@@ -62,6 +63,7 @@ describe("l'heure de jeu réel des robots (ADR 0246, 0248)", () => {
     expect(second.now - first.now).toBeGreaterThan(HOUR_MS);
     const cost = HUMAN_TEN_A_DAY.sessionMinutes * MINUTE + PAUSE_MS;
     expect(leftOf(second)).toBeGreaterThanOrEqual(HOUR_MS - cost);
+    expect(leftOf(second)).toBeLessThanOrEqual(HOUR_MS - 2 * PAUSE_MS);
     expect(inFirstHour(second)).toBe(true);
   });
 });

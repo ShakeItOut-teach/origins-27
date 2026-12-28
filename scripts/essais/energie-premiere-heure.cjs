@@ -171,6 +171,34 @@ async function end(page, { photo, size }) {
   ];
 }
 
+const KEPT = 3_300_000;
+const TWO_HOURS_LATER = `(() => {
+  const clock = Date.now;
+  Date.now = () => clock() + 120_000;
+})()`;
+
+async function pause(page, { photo }) {
+  await play(page, { energy: 5, leftMs: KEPT });
+  await page.evaluate(TWO_HOURS_LATER);
+  await sleep(1200);
+  await closeWindows(page);
+  const gauge = await page.evaluate(GAUGE);
+  const paused = await page.evaluate(saved);
+  await photo("13-pause");
+  await page.evaluate(`document.dispatchEvent(new Event("visibilitychange"))`);
+  await sleep(1200);
+  await photo("14-retour");
+  const back = await page.evaluate(saved);
+  const left = (back.firstHour?.leftMs ?? 0) + back.energyAt - back.now;
+  return [
+    ...problem(paused.energyAt > paused.now, "pause : la fenêtre court encore"),
+    ...problem((paused.firstHour?.leftMs ?? 0) === 0, "pause : il ne reste plus d'heure"),
+    ...problem(gauge.value !== FULL, `pause : ${String(gauge.value)} d'énergie`),
+    ...problem(back.energyAt <= back.now, "retour : la fenêtre ne se rouvre pas"),
+    ...problem(left > KEPT || left < KEPT - 60_000, `retour : ${String(left)} ms restantes`),
+  ];
+}
+
 async function help(page, { photo, lang }) {
   await play(page, {});
   await touch(page, byId("help-open"));
@@ -267,6 +295,7 @@ async function guard(page, { photo, lang, visit }) {
 const SCENES = {
   remplir: refill,
   fin: end,
+  pause,
   aide: help,
   nouveautes: news,
   tuto: tutorial,

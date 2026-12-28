@@ -87,7 +87,8 @@ Aucun contrôle n'est relâché. Trois essais de l'ADR 0246 étaient faux par na
 - « d'un bond ou par petits pas, c'est pareil » garde sa règle entre deux signes, récolte automatique et absences comprises. Un second essai fait de
   même une fois l'heure finie.
 
-Les essais qui disaient « heure finie » en posant `energyAt` posent aussi `firstHour: null`. L'essai du robot passe dans
+Les essais qui disaient « heure finie » en posant `energyAt` posent aussi `firstHour: null`. `budget.test.ts` ne ferme l'heure que dans l'essai qui
+compte les événements de naissance : la fenêtre de deux minutes les couperait en deux. L'essai du robot passe dans
 `packages/bots/src/first-hour.test.ts`, avec les mêmes contrôles.
 
 ## Un défaut plus ancien, corrigé pour tous
@@ -114,4 +115,4 @@ redemander.
 - `packages/server/src/firstHour.test.ts` et `sorties.test.ts` : ordre rejoué, deux appareils, retour sans visite, combat pendant l'absence.
 - `packages/client/src/game/firstHour.test.ts` et `journal.test.ts` : page cachée puis revenue, « Refaire » au retour.
 - `packages/bots/src/first-hour.test.ts` : l'heure des robots, d'une traite et en courtes visites.
-- `scripts/essais/energie-premiere-heure.cjs` : la jauge, l'aide, les nouveautés et le gardien, en français et en anglais.
+- `scripts/essais/energie-premiere-heure.cjs` : la jauge, la pause et le retour, l'aide, les nouveautés et le gardien, en français et en anglais.
