@@ -57,9 +57,19 @@ self.addEventListener("activate", (event) => {
   );
 });
 
-async function keepIfPossible(cache, key, fresh) {
+async function keptInReserve(key) {
+  try {
+    const cache = await caches.open(CACHE);
+    return await cache.match(key);
+  } catch {
+    return undefined;
+  }
+}
+
+async function keepIfPossible(key, fresh) {
   if (!fresh.ok) return;
   try {
+    const cache = await caches.open(CACHE);
     await cache.put(key, fresh.clone());
   } catch {
     await fresh.clone().text();
@@ -67,26 +77,24 @@ async function keepIfPossible(cache, key, fresh) {
 }
 
 async function pageFirstFromNetwork(request) {
-  const cache = await caches.open(CACHE);
   try {
     const fresh = await fetch(request);
-    await keepIfPossible(cache, "/", fresh);
+    await keepIfPossible("/", fresh);
     return fresh;
   } catch (error) {
-    const kept = await cache.match("/");
+    const kept = await keptInReserve("/");
     if (kept !== undefined) return kept;
     throw error;
   }
 }
 
 async function assetFirstFromCache(request) {
-  const cache = await caches.open(CACHE);
-  const kept = await cache.match(request);
+  const kept = await keptInReserve(request);
   if (kept !== undefined && !isPage(kept)) return kept;
   let fresh = await fetch(request);
   if (isAbsent(fresh)) fresh = await fetch(request, { cache: "reload" });
   if (isGamePage(fresh)) return Response.error();
-  await keepIfPossible(cache, request, fresh);
+  await keepIfPossible(request, fresh);
   return fresh;
 }
 

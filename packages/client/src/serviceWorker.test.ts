@@ -59,6 +59,9 @@ const href = (key: Key): string => new URL(typeof key === "string" ? key : key.u
 class Shelf {
   readonly entries = new Map<string, Kept>();
   private reads = 0;
+  open(): Promise<Shelf> {
+    return Promise.resolve(this);
+  }
   keys(): Promise<{ url: string }[]> {
     return Promise.resolve([...this.entries.keys()].map((url) => ({ url })));
   }
@@ -76,6 +79,18 @@ class Shelf {
 class FullShelf extends Shelf {
   override put(): Promise<void> {
     return Promise.reject(new Error("réserve pleine"));
+  }
+}
+
+class ShutShelf extends Shelf {
+  override open(): Promise<Shelf> {
+    return Promise.reject(new Error("réserve impossible à ouvrir"));
+  }
+}
+
+class UnreadableShelf extends Shelf {
+  override match(): Promise<Kept | undefined> {
+    return Promise.reject(new Error("réserve impossible à lire"));
   }
 }
 
@@ -119,7 +134,7 @@ function device(old: string, kept: Readonly<Record<string, Kept>>, network = off
       open: (name: string) => {
         const found = shelves.get(name) ?? new Shelf();
         shelves.set(name, found);
-        return Promise.resolve(found);
+        return found.open();
       },
       delete: (name: string) => Promise.resolve(shelves.delete(name)),
     },
@@ -323,6 +338,27 @@ describe("le site rend sa page à la place d'un fichier absent (sw.js, F-21)", (
     shelves.set(CACHE, full);
     online.file = html("la page neuve");
     expect(await bodyOf(dispatch("fetch", page("/")))).toBe("la page neuve");
+  });
+
+  it("réserve impossible à ouvrir : la page du réseau est servie", async () => {
+    const { online, shelves, dispatch } = site();
+    shelves.set(CACHE, new ShutShelf());
+    online.file = html("la page neuve");
+    expect(await bodyOf(dispatch("fetch", page("/")))).toBe("la page neuve");
+  });
+
+  it("réserve impossible à ouvrir : un fichier du réseau est servi", async () => {
+    const { online, shelves, dispatch } = site();
+    shelves.set(CACHE, new ShutShelf());
+    online.file = js("français");
+    expect(await bodyOf(dispatch("fetch", file(path)))).toBe("français");
+  });
+
+  it("réserve impossible à lire : un fichier du réseau est servi", async () => {
+    const { online, shelves, dispatch } = site();
+    shelves.set(CACHE, new UnreadableShelf());
+    online.file = js("français");
+    expect(await bodyOf(dispatch("fetch", file(path)))).toBe("français");
   });
 
   it("une page coupée en route laisse la place à celle de la réserve", async () => {

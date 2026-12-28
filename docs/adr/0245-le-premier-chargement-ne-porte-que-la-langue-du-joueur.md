@@ -70,9 +70,10 @@ le mène à 376,5 Ko. Le plafond ne monte pas.
   - Si c'est encore la page, il rend une erreur : l'onglet la garderait et ne redemanderait plus rien.
     Un 404, comme une panne (429, 5xx, demandée une seule fois), est rendu tel quel, et rien n'en est
     gardé.
-- **Appareil plein** (F-21) : une réserve qui refuse d'écrire n'empêche pas de servir ce que le réseau
-  a rendu, sinon le joueur resterait sur une version passée, ou devant une page blanche. Un
-  téléchargement coupé en route, lui, laisse la place à la page gardée.
+- **Appareil plein, ou réserve abîmée** (F-21) : une réserve qui refuse de s'ouvrir, de se lire ou
+  d'écrire n'empêche pas de servir ce que le réseau a rendu, sinon le joueur resterait sur une version
+  passée, ou devant une page blanche. Un téléchargement coupé en route, lui, laisse la place à la page
+  gardée.
 - **Stockage refusé** : la langue de l'appareil sert, et rien n'est lu avant le renvoi de l'ancienne
   adresse (ADR 0132).
 - **Application installée, hors connexion** (F-21) : le service worker garde la langue du joueur comme
