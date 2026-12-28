@@ -65,6 +65,7 @@ function deskOf(games: readonly KeptGame[], outcomes: readonly Reopening[] = [])
       keep: () => true,
       seen: () => told.push("seen"),
       drop: () => told.push("drop"),
+      canReopen: () => true,
       reopen: () => {
         told.push("reopen");
         return Promise.resolve(answers.shift() ?? "failed");

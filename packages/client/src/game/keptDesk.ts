@@ -11,6 +11,13 @@ export interface KeptDesk {
 
 export const Kept = createContext<KeptDesk | null>(null);
 
+const NONE: readonly KeptGame[] = [];
+
+export const offeredOf = (games: KeptGames): KeptGames => ({
+  ...games,
+  list: () => (games.canReopen() ? games.list() : NONE),
+});
+
 export function comeBackTo(
   storage: Pick<Storage, "getItem" | "setItem" | "removeItem">,
   { since }: Pick<KeptGame, "since">,

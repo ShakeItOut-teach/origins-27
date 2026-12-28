@@ -40,6 +40,7 @@ export function shelf(initial: Record<string, string> = {}) {
   const watchers = new Set<(key: string) => void>();
   return {
     items,
+    locks: tabLocks(),
     refuses: new Set<string>(),
     watchers,
     getItem: (key: string) => items.get(key) ?? null,
@@ -252,12 +253,15 @@ export function openPage(
   storage: FakeShelf,
   more: {
     readonly address?: PageAddress;
-    readonly locks?: SessionLocks;
+    readonly former?: boolean;
+    readonly locks?: SessionLocks | null;
     readonly now?: number;
     readonly onOtherPlayer?: () => void;
   } = {},
 ): Api {
+  const locks = more.locks === undefined ? storage.locks : more.locks;
   return createApi({
+    former: more.former ?? false,
     url: "https://serveur.test",
     key: "k",
     fetch: server.fetchLike,
@@ -265,7 +269,7 @@ export function openPage(
     now: () => more.now ?? START,
     watch: (listener) => storage.watchers.add(listener),
     ...(more.address === undefined ? {} : { address: more.address }),
-    ...(more.locks === undefined ? {} : { locks: more.locks }),
+    ...(locks === null ? {} : { locks }),
     ...(more.onOtherPlayer === undefined ? {} : { onOtherPlayer: more.onOtherPlayer }),
   });
 }

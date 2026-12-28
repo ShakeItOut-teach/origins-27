@@ -30,6 +30,7 @@ function opened(initial: Record<string, string>) {
     return Promise.resolve(new Response("{}", { status: 429 }));
   }) as typeof fetch;
   const api = createApi({
+    former: false,
     ...{ url: "https://serveur.test", key: "k", fetch: fetchFull, storage },
     now: () => Date.now(),
   });

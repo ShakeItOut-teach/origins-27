@@ -3,13 +3,14 @@ import type { ReactNode } from "react";
 import { postTo } from "./addressBoot";
 import type { Browser, Server } from "./addressBoot";
 import { countGesturesOn } from "./game/gestures";
-import { comeBackTo } from "./game/keptDesk";
+import { comeBackTo, offeredOf } from "./game/keptDesk";
 import { createKeptGames } from "./game/keptGames";
 import type { KeptGame } from "./game/keptGames";
 import type { PassageDeps } from "./game/passageCalls";
 import { createPassageDesk } from "./game/passageDesk";
 import { finishErasing } from "./game/passageReceive";
 import { PASSAGE_KEY, dropPassage } from "./game/passageRecord";
+import { isFormerHost } from "./game/newAddress";
 import { SESSION_KEY, loadSession } from "./game/session";
 import type { PassageSide } from "./game/passageText";
 import type { Lang } from "./game/text";
@@ -45,8 +46,13 @@ export function enterPassage(room: PassageRoom, start: "ask" | "resume"): Promis
       window.removeEventListener("storage", others);
       resolve();
     });
+    const games = createKeptGames({
+      ...deps,
+      former: isFormerHost(browser.location.hostname),
+      held: () => loadSession(deps.storage, SESSION_KEY),
+    });
     const kept = {
-      games: createKeptGames({ ...deps, held: () => loadSession(deps.storage, SESSION_KEY) }),
+      games: offeredOf(games),
       onOpened: (game: KeptGame) => {
         dropPassage(deps.storage);
         comeBackTo(window.localStorage, game);

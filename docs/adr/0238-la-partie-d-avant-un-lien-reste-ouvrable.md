@@ -30,7 +30,7 @@ Même perte quand le serveur ne reconnaît plus la session de A, **400 `{ "error
    attend que le lien ait répondu et que l'écran soit libre. Si son morceau n'arrive pas, elle revient à la visite suivante.
 4. **Il peut en changer.** La fenêtre et les Réglages ouvrent la partie gardée ; celle du moment prend alors sa place. Aucune des deux n'est effacée, sur
    l'appareil comme au serveur. **Fermer pendant l'ouverture, c'est renoncer** : la partie du moment reste, l'autre garde sa session renouvelée. La partie
-   rouverte annonce les rapports arrivés depuis sa mise de côté.
+   rouverte annonce les rapports arrivés depuis sa mise de côté. Les conditions de la réouverture sont au point 11.
 5. **La liste est relue après la réponse, puis écrite avant la session.** Une partie rangée entre-temps par un autre onglet y reste. Pendant l'échange, les deux parties sont sur l'appareil à chaque instant. Si l'appareil refuse d'écrire,
    rien ne change et l'écran dit que l'appareil est plein ; pendant un retour de lien, la clé d'avant reste en place et la visite suivante réessaie.
 6. **Aucun jeton n'est présenté par deux onglets.** Le transfert a son propre verrou (`o27.session.precedente`) : l'appel qu'il fait peut prendre celui de
@@ -44,7 +44,16 @@ Même perte quand le serveur ne reconnaît plus la session de A, **400 `{ "error
 9. **Retirer une partie gardée d'un appareil partagé** : « Retirer de cet appareil », dans les Réglages, après une confirmation qui dit qu'une partie sans
    courriel sera perdue. Rien n'est effacé au serveur.
 10. **Session perdue** : la fiche qui bloque le jeu propose aussi la partie gardée la plus récente. La session perdue, elle, ne se range pas.
-11. **À l'ancienne adresse** (ADR 0132), une fois la partie du moment emportée, une partie gardée s'y rouvre au lieu de suivre l'autre.
+    La partie proposée suit les conditions du point 11.
+11. **Une partie gardée ne se rouvre que là où rien ne peut écraser sa clé.** Rouverte, elle n'a plus que la clé du moment, que huit endroits du site
+    écrivent, dont plusieurs sans regarder ce qu'ils remplacent. Quatre conditions, les mêmes pour la montrer et pour l'ouvrir (`canReopen`) : être à la
+    nouvelle adresse (ADR 0132), dans un navigateur qui a des verrous (`navigator.locks`), sans déménagement noté, sans arrivée en attente de sa réponse.
+    Ailleurs, elle reste gardée sans être montrée : ni fenêtre, ni ligne dans les Réglages, ni bouton « Retirer de cet appareil ». Une arrivée soldée la
+    fait revenir. À l'ancienne adresse, elle ne s'ouvre donc jamais : sa clé reste dans le navigateur, et sa partie au serveur.
+    **Réponse du propriétaire sur cette limite : attendue.**
+12. **Oublier une session ne vide que la sienne.** Supprimer son compte, ou repartir de zéro, laisse en place la partie qu'un autre onglet vient de
+    rouvrir. Le compte supprimé quitte la liste par son identité. À la nouvelle adresse, un code renvoyé par l'ancienne est noté avant d'être présenté :
+    si la réponse se perd, la visite suivante le représente.
 
 ## Écarté
 
@@ -64,6 +73,21 @@ Même perte quand le serveur ne reconnaît plus la session de A, **400 `{ "error
 - **Les parties déjà perdues de vue avant cette version ne reviennent pas** : leur clé n'est plus nulle part.
 - **Au second lien, la fenêtre peut annoncer une partie vide ou déjà amenée.** La partie en attente est rangée sans que le serveur ait dit ce qu'elle
   vaut : mieux vaut une annonce de trop qu'une clé perdue.
+- **Une partie gardée à l'ancienne adresse, ou dans un navigateur sans verrous, reste fermée** (point 11). Sur un appareil partagé, sa clé y reste sans
+  que le joueur puisse la retirer. Elle attend, sauf si le navigateur vide les données du site : Safari le
+  fait de lui-même pour un site que le joueur ne touche plus pendant sept jours d'usage.
+- **Une session perdue pendant une arrivée en attente** : la fiche ne propose la partie gardée qu'une fois l'arrivée soldée. « Nouvelle partie » la
+  débloque.
+- **Des pertes restent possibles.** Aucune ne vient de la réouverture seule :
+  - à la nouvelle adresse, l'arrivée d'une autre partie supprime au serveur un compte sans courriel ni récolte, même s'il a des planches ou un nom choisi ;
+    une partie gardée de ce type y est exposée une fois rouverte. Déjà en ligne, à corriger au serveur ;
+  - une partie qui déménage, si la réponse se perd et que plus d'un jour passe, ou si le compte d'arrivée change avant que le code soit représenté. Déjà
+    en ligne ;
+  - un compte neuf ouvert à l'ancienne adresse par un lien refusé, pendant un déménagement. Déjà en ligne ;
+  - un onglet resté sur la version d'avant au moment de la mise en ligne : il vide encore la session sans vérifier ;
+  - une session refusée à tort par le service des comptes : la partie du moment n'est pas rangée (point 10) ;
+  - un appareil plein pendant plusieurs renouvellements, puis une page fermée : la clé rangée est trop vieille. Déjà en ligne ;
+  - les données du site vidées, par le joueur ou par le navigateur.
 - **Les notifications** restent au compte qui les a demandées, comme avant.
 
 ## Mesure (C-17)
@@ -75,9 +99,13 @@ l'autre partie : il faudrait alors demander avant.
 
 - `packages/client/src/game/keptGames.test.ts` : le cas de départ, qui échouait avant ; aller et retour ; visites suivantes sans nouvelle demande ;
   panne et réponse perdue à chaque appel ; deux onglets ; renoncer ; stockage plein, absent ou abîmé (F-19) ; second lien ; nouvelle partie.
+- `packages/client/src/game/sessionWrites.test.ts` : compte chaque écriture de la clé du moment, et rouvre une partie pendant chacune, avec et sans
+  verrous. Une écriture nouvelle sans son cas le fait échouer.
 - `packages/client/src/ui/KeptGame.test.ts` et `SessionLostSheet.test.ts` : la fenêtre, son tour, la ligne des Réglages, le retrait et la session perdue,
   avec attente, panne, appareil plein et partie qui ne s'ouvre plus.
-- `packages/client/src/game/newAddressMove.test.ts` : la partie gardée à l'ancienne adresse.
+- `packages/client/src/game/newAddressMove.test.ts` : à l'ancienne adresse, la clé de la partie gardée reste entière après le départ de l'autre, avant comme après une heure ;
+  elle ne se rouvre ni pendant un déménagement noté, ni pendant une arrivée, ni pendant l'échange d'un code renvoyé. Dans `keptGames.test.ts` : chaque
+  condition du point 11, et la suppression d'un compte pendant une réouverture dans un autre onglet.
 - `packages/server/src/router.test.ts` et `keptBehind.test.ts` : la réponse `kept`, planches et nom compris, et le 500 si une lecture échoue.
 - `node scripts/essais/partie-gardee.cjs <adresse> [dossier] [état] [langue]` : seize états dans un vrai navigateur, à 375, 412 et 1280 px, avec un faux
   serveur (`VITE_SERVER=on`).

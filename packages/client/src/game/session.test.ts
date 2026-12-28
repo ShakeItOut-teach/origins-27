@@ -104,6 +104,7 @@ function tab(
   extra: Partial<ApiDeps> = {},
 ) {
   return createApi({
+    former: false,
     url: "https://serveur.test",
     key: "k",
     fetch: server.fetchLike,

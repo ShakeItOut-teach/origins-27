@@ -142,7 +142,7 @@ export interface SessionKeeper {
   readonly held: () => Session | null;
   readonly take: (next: Session) => void;
   /** Le compte n'existe plus : l'appareil oublie sa session. */
-  readonly forget: () => void;
+  readonly forget: () => Session | null;
   readonly status: SessionStatus;
 }
 
@@ -341,11 +341,13 @@ export function createSessionKeeper(deps: KeeperDeps): SessionKeeper {
     return opening;
   };
 
-  const forget = (): void => {
+  const forget = (): Session | null => {
+    const left = tab.session;
+    if (otherPlayer(tab) === null) deps.storage.setItem(SESSION_KEY, "");
     tab.session = null;
-    deps.storage.setItem(SESSION_KEY, "");
     // Une demande de lien en cours ne concerne plus personne (règle C-09).
     deps.storage.setItem(LINK_KEY, "");
+    return left;
   };
 
   const held = (): Session | null => {
