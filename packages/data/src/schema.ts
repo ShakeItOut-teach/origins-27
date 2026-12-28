@@ -15,6 +15,7 @@ import {
 import { CurveSchema } from "./curve";
 import { GeneGridSchema, GeneRowSchema, gridIsFull } from "./gene-grid";
 import { CrisisSchema, EventsSchema } from "./events";
+import { LeagueRewardSchema, LeaguesSchema } from "./league";
 import { OceanSchema } from "./ocean";
 import { RivalsSchema } from "./rivals";
 import { CostSchema, TroopsSchema } from "./troops";
@@ -279,20 +280,8 @@ const BalanceFields = z.strictObject({
       toDay: positiveInt,
     }),
   }),
-  /**
-   * Les ligues, de la plus haute à la plus basse. Chaque minuit, le joueur reçoit la
-   * récompense de base multipliée par le pourcentage de sa ligue.
-   */
-  leagues: z
-    .array(
-      z.strictObject({
-        /** La ligue accueille les joueurs classés dans ce premier pourcentage. */
-        topPercent: z.int().check(z.gte(1), z.lte(100)),
-        rewardPercent: positiveInt,
-      }),
-    )
-    .check(z.minLength(2)),
-  leagueReward: z.strictObject({ sugar: positiveInt, bricks: positiveInt, proteins: positiveInt }),
+  leagues: LeaguesSchema,
+  leagueReward: LeagueRewardSchema,
   /** Les prédateurs de l'océan : des animaux à chasser, plus forts près de la surface. */
   predators: z.strictObject({
     sector: positiveInt,

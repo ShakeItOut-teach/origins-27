@@ -5,6 +5,7 @@
 import { BalanceSchema } from "./schema";
 import type { Balance } from "./schema";
 import { CRISIS, EVENTS } from "./events";
+import { LEAGUES, LEAGUE_REWARD } from "./league";
 import { OCEAN } from "./ocean";
 import { RIVALS } from "./rivals";
 import { TROOPS } from "./troops";
@@ -219,15 +220,8 @@ export const BALANCE: Balance = BalanceSchema.parse({
     pacePercent: 20,
     quit: { belowPercentile: 30, fromDay: 3, toDay: 21 },
   },
-  leagues: [
-    { topPercent: 1, rewardPercent: 300 },
-    { topPercent: 5, rewardPercent: 200 },
-    { topPercent: 15, rewardPercent: 150 },
-    { topPercent: 35, rewardPercent: 110 },
-    { topPercent: 65, rewardPercent: 80 },
-    { topPercent: 100, rewardPercent: 50 },
-  ],
-  leagueReward: { sugar: 100, bricks: 50, proteins: 10 },
+  leagues: LEAGUES,
+  leagueReward: LEAGUE_REWARD,
   predators: {
     sector: 14,
     chancePercent: 55,

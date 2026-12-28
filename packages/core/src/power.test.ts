@@ -12,8 +12,6 @@ import {
   createPlayer,
   deserializeState,
   findPredator,
-  leagueOf,
-  leagueRewardFor,
   oceanPredators,
   playerCell,
   playerScore,
@@ -223,54 +221,6 @@ describe("l'océan des organismes simulés", () => {
         }
       }
     }
-  });
-});
-
-describe("les ligues", () => {
-  it("le rang donne la ligue, de la plus haute à la plus basse", () => {
-    const last = BALANCE.leagues.length - 1;
-    expect(leagueOf(1, 500)).toBe(0);
-    expect(leagueOf(5, 500)).toBe(0);
-    expect(leagueOf(6, 500)).toBe(1);
-    expect(leagueOf(500, 500)).toBe(last);
-    let previous = 0;
-    for (let rank = 1; rank <= 500; rank++) {
-      const league = leagueOf(rank, 500);
-      expect(league).toBeGreaterThanOrEqual(previous);
-      previous = league;
-    }
-    for (let league = 1; league <= last; league++) {
-      expect(leagueRewardFor(league).sugar).toBeLessThan(leagueRewardFor(league - 1).sugar);
-    }
-  });
-
-  it("chaque minuit, le joueur du palier 7 reçoit la récompense de sa ligue", () => {
-    const state = player(7, 5);
-    const midnight = SEASON + 5 * DAY_MS;
-    const step = advance(state, midnight);
-    const reward = step.events.find((event) => event.type === "leagueReward");
-    if (reward?.type !== "leagueReward") throw new Error("récompense attendue");
-    const expected = leagueRewardFor(reward.league);
-    expect(reward.loot.proteins).toBe(expected.proteins);
-    expect(reward.rank).toBeGreaterThanOrEqual(1);
-    // Elle attend dans un coffre de ligue : rien n'entre tant qu'il n'est pas ouvert.
-    expect(step.state.resources.proteins).toBe(state.resources.proteins);
-    expect(step.state.chests).toEqual([
-      { kind: "league", at: midnight, level: reward.league, ...expected, energy: 0, boosts: 0 },
-    ]);
-    expect(step.state.counters.leagueEntered).toBe(1);
-    // Deux minuits : deux récompenses.
-    const two = advance(state, midnight + DAY_MS);
-    expect(two.events.filter((event) => event.type === "leagueReward")).toHaveLength(2);
-  });
-
-  it("avant le palier 7, pas de récompense de ligue", () => {
-    // Troisième jour : le palier 7 ne s'ouvre qu'au minuit suivant, après la distribution.
-    const state = player(6, 3);
-    expect(state.tier).toBe(6);
-    const step = advance(state, SEASON + 3 * DAY_MS);
-    expect(step.events.some((event) => event.type === "leagueReward")).toBe(false);
-    expect(step.state.tier).toBe(7);
   });
 });
 

@@ -271,7 +271,8 @@ export {
 export type { ContestBoard, ContestReward, ContestRow } from "./contest";
 export { fossilOfDay, gazette } from "./gazette";
 export type { ApexEntry, Gazette, GazetteNews } from "./gazette";
-export { leagueOf, leagueRewardFor } from "./league";
+export { leagueGain, leagueOf, topChests } from "./league";
+export type { LeagueGain } from "./league";
 export { cellPower, playerScore, ranking, totalPower, troopPower } from "./power";
 export type { RankRow, Ranking } from "./power";
 export { readShownPortrait, shownPortrait, withApexTitle } from "./portrait";

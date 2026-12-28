@@ -1,4 +1,4 @@
-import { humanCount, leagueOf, leagueRewardFor, ranking } from "@o27/core";
+import { humanCount, leagueGain, ranking } from "@o27/core";
 import type { PlayerState, RankRow } from "@o27/core";
 import { RANKING_IDS, RESOURCE_IDS } from "@o27/data";
 import type { RankingId, TextKey } from "@o27/data";
@@ -33,8 +33,8 @@ export function RankingSheet({ state, lang, onClose }: Props) {
   const [opened, setOpened] = useState<number | null>(null);
   const { rows, mine } = ranking(state, category);
   const power = ranking(state, "power");
-  const league = leagueOf(power.mine.rank, power.rows.length);
-  const reward = leagueRewardFor(league);
+  const reward = leagueGain(power);
+  const { league } = reward;
   const shown = shownRows(rows, mine);
 
   return (

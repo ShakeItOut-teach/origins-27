@@ -104,12 +104,12 @@ export interface RewardChest {
   readonly at: number;
   /** Pour un coffre de ligue : la ligue (0 = la plus haute). Sinon 0. */
   readonly level: number;
-  /** Son contenu : ressources en millionièmes d'unité, énergie et accélérateurs en unités. */
   readonly sugar: number;
   readonly bricks: number;
   readonly proteins: number;
   readonly energy: number;
   readonly boosts: number;
+  readonly heroChests?: number;
 }
 
 /** Les combats du jour, pour la Gazette. */
