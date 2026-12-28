@@ -141,14 +141,14 @@ Le tuto « Le compagnon » n'existe plus depuis l'ADR 0170 (23/12/2026).
    observations de jeu du 19/12/2026 : le tuto demandait de bâtir le Ribosome déjà en
    chantier). Ouvrir un coffre d'arrivée, bâtir, muter, bâtir le Ribosome, monter le Noyau,
    envoyer une récolte, faire naître, chasser, la récolte automatique, la file des chantiers,
-   attaquer (son propre pillage en route, jamais une attaque subie), la nuit, rechercher le
+   attaquer (sa première attaque de la saison partie, même rentrée ou annulée, jamais une
+   attaque subie : `firstRaidDone`, ADR 0241), la nuit, rechercher le
    niveau 2 : dès que l'état du joueur montre le but atteint
    (en chantier, en file, bâti, parti…), le tuto est fini, qu'il soit en cours ou qu'il
    commence. Deux tutos finissent aussi par un événement de `DONE_BY`, comme le coffre :
    « Espionner » à l'envoi d'une sonde (`rivalSpied`, ou `rivalSpyFailed` quand elle est
    perdue : l'état ne garde que les espionnages réussis, et les oublie à l'expiration) ;
-   « Attaquer » au départ d'un pillage (`raidSent`), et parce que la première attaque offerte est
-   déjà faite, même avant le tuto (`firstRaidDone`, ADR 0241). Un tuto qui commence déjà fait est compté fini
+   « Attaquer » au départ d'un pillage (`raidSent`). Un tuto qui commence déjà fait est compté fini
    sans temps du premier geste ; « À savoir » et la récompense viennent comme pour les autres.
    À l'inverse, ses gestes faits sans que le but le soit (le bouton d'une autre fiche, un ordre
    refusé) ne le finissent pas : il revient à son dernier geste. Un tuto rejoué depuis l'aide se

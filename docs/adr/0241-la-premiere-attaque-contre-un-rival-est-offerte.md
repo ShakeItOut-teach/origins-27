@@ -55,8 +55,8 @@ La règle tient en une phrase pour le joueur : **la première attaque de la sais
 - **Une partie de la version 45 ou d'avant** est relue ainsi : « faite » si le cadeau d'« Attaquer » est déjà reçu, si une attaque est en route,
   si un rapport d'attaque est gardé, ou si un rival a déjà été pillé cette saison. Sinon « pas faite » : dans le doute, offerte.
 - **Un joueur sans aucune de ces traces** (tuto refusé, attaques toutes perdues, rapports effacés) reçoit une attaque offerte, une fois.
-- **« J'ai déjà joué » touché avant la mise à jour** : le cadeau est déjà reçu, donc « faite », même sans attaque. Ces joueurs-là, et eux
-  seuls, paient leur première attaque de la saison en cours.
+- **« J'ai déjà joué » touché avant la mise à jour** : si le cadeau d'« Attaquer » est déjà reçu, « faite », même sans attaque. Ces joueurs-là, et eux
+  seuls, paient leur première attaque de la saison en cours. Si ce cadeau attend encore (chapitre pas ouvert, par exemple), l'attaque reste offerte.
 - **Écrit seulement quand il est vrai** : une partie qui n'a jamais attaqué ne change que de numéro. Une valeur abîmée est refusée.
 - **Un site resté ouvert en version 45** : ses ordres sont encore acceptés, et son attaque part offerte. La partie qui lui revient est en 46 : il
   propose de recharger, comme aux montées précédentes. Avant de recharger, il peut montrer l'attaque éteinte : l'ancien écran ne connaît pas l'attaque offerte.
