@@ -55,7 +55,8 @@ session (rotation des jetons de Supabase).
       fabriqué avec la session d'un autre (« lien piégé ») ne fait adopter sa partie à personne,
       et une nouvelle adresse qui n'attend aucun déménagement n'envoie rien au serveur.
       Les fragments (`#…`) ne sont jamais envoyés à un serveur, ni dans l'en-tête `Referer` ; chacun
-      est effacé (`history.replaceState`) avant le premier appel. La base ne garde que les
+      est effacé (`history.replaceState`) avant le premier appel, et n'y revient que si l'issue
+      reste inconnue (point 5, « Pas de réseau »). La base ne garde que les
       empreintes du code et du secret, et la session chiffrée par le code (AES-GCM) : sans le code,
       ce qu'elle garde ne s'ouvre pas. Le secret ne quitte jamais l'appareil d'arrivée.
 
@@ -98,9 +99,15 @@ session (rotation des jetons de Supabase).
    - Pas de réseau : rien n'est décidé. À l'ancienne adresse, la fenêtre bloque le jeu et propose
      de réessayer ; à la nouvelle, aussi, et le code reste gardé. Ni « Continuer », ni compte à
      jouer en attendant : une partie commencée là serait remplacée, puis supprimée, par la
-     réponse suivante. Réessayer recharge la page, qui représente le code gardé. Un code renvoyé
-     par l'ancienne adresse est gardé lui aussi avant d'être présenté, si c'est celui que cet
-     appareil attend ; sinon il n'est que dans la page, et réessayer le représente sans recharger.
+     réponse suivante. **Réessayer recharge toujours la page**, et le fragment du déménagement
+     revient dans l'adresse dès que la fenêtre bloque : au chargement suivant, tout est représenté
+     comme la première fois, l'ancien code gardé d'abord, puis le neuf. L'attente se voit de
+     nouveau, bornée comme au premier essai, et un code qui n'a pas eu le temps d'être gardé n'est
+     pas oublié. Rien de plus n'est écrit sur l'appareil : un code étranger, venu d'un lien forgé,
+     ne vit que dans l'adresse. Coût accepté : le code se voit dans la barre d'adresse tant que la
+     fenêtre bloque ; sans le secret de l'appareil, il permet seulement de faire annuler un code
+     en attente, et la partie reste alors à l'ancienne adresse. Un code renvoyé par l'ancienne
+     adresse est aussi gardé sur l'appareil avant d'être présenté, si c'est celui qu'il attend.
    - Le serveur refuse le compte ouvert à la nouvelle adresse (sa session est perdue) : ce n'est
      pas une panne, réessayer n'y changerait rien. L'arrivée gardée s'efface et le jeu s'ouvre,
      qui dit lui-même la session perdue. Un code pas encore pris revient à l'ancienne adresse.

@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { settleAddress } from "../addressBoot";
+import { describe, expect, it, vi } from "vitest";
+import { SETTLE_MS, moveAgain, settleAddress } from "../addressBoot";
 import { SERVER, createWorld } from "./addressWorld.fixture";
 import type { Visit } from "./addressWorld.fixture";
 import { createApi } from "./api";
@@ -63,10 +63,14 @@ async function harvestOn(world: World, page: string) {
 }
 
 async function stuckOn(world: World, page: string) {
-  const { browser, left } = world.tab(page);
+  const { browser, left, url } = world.tab(page);
   const boot = await settleAddress(SERVER, browser);
   expect(boot?.view).toEqual({ kind: "unreachable" });
-  return { boot, left };
+  const retried = async (): Promise<string> => {
+    expect(await Promise.race([left, boot?.retry()])).toEqual({ kind: "reloaded" });
+    return url();
+  };
+  return { retried };
 }
 
 describe("à l'arrivée, le serveur n'a pas dit où est la partie", () => {
@@ -74,10 +78,9 @@ describe("à l'arrivée, le serveur n'a pas dit où est la partie", () => {
     const { world, me } = withGame();
     const arrival = await departFrom(world);
     world.server.state.loseNextReply = true;
-    const { boot, left } = await stuckOn(world, arrival);
+    const { retried } = await stuckOn(world, arrival);
     expect(arrival).toContain(readArrival(world.storageOf(NEW))?.code);
-    void boot?.retry();
-    expect(await left).toEqual({ kind: "reloaded" });
+    expect(await retried()).toBe(arrival);
     expect(viewOf(await world.visit(`https://${NEW}/`))).toEqual({ kind: "moved" });
     expect(playerAt(world, NEW)).toBe(me);
     expect(world.server.state.reused).toEqual([]);
@@ -111,17 +114,65 @@ describe("à l'arrivée, le serveur n'a pas dit où est la partie", () => {
     expect(world.server.state.reused).toEqual([]);
   });
 
-  it("un code renvoyé que cet appareil n'attend plus : réessayer le représente sans recharger", async () => {
+  it("un ancien code gardé, un code neuf dans l'adresse, une panne sur l'ancien : réessayer prend le neuf", async () => {
+    const { world, me } = withGame();
+    const first = await departFrom(world);
+    world.server.state.down = true;
+    await stuckOn(world, first);
+    world.server.state.down = false;
+    world.advance(6 * MINUTE);
+    expect(viewOf(await world.visit(`https://${OLD}/`))).toEqual({ kind: "stay" });
+    moveAgain(world.tab(`https://${OLD}/`).browser);
+    const second = await departFrom(world);
+    world.server.state.down = true;
+    const { retried } = await stuckOn(world, second);
+    world.server.state.down = false;
+    expect(viewOf(await world.visit(await retried()))).toEqual({ kind: "moved" });
+    expect(playerAt(world, NEW)).toBe(me);
+    expect(world.server.state.reused).toEqual([]);
+  });
+
+  it("transfert coupé avant que le code soit gardé : réessayer le représente", async () => {
+    const { world, me } = withGame();
+    const arrival = await departFrom(world);
+    const { browser, left, url } = world.tab(arrival, "", {
+      locks: { request: () => new Promise(() => undefined) },
+    });
+    const settling = settleAddress(SERVER, browser);
+    await vi.waitFor(() => {
+      expect(world.events.at(-1)).toBe("wait");
+    });
+    world.advance(SETTLE_MS);
+    const boot = await settling;
+    expect(boot?.view).toEqual({ kind: "unreachable" });
+    void boot?.retry();
+    expect(await left).toEqual({ kind: "reloaded" });
+    expect(viewOf(await world.visit(url()))).toEqual({ kind: "moved" });
+    expect(playerAt(world, NEW)).toBe(me);
+  });
+
+  it("une fois la partie arrivée, son code ne revient jamais dans l'adresse", async () => {
+    const { world } = withGame();
+    const arrival = await departFrom(world);
+    const { browser, url } = world.tab(arrival);
+    expect((await settleAddress(SERVER, browser))?.view).toEqual({ kind: "moved" });
+    world.advance(SETTLE_MS);
+    await Promise.resolve();
+    expect(url()).toBe(`https://${NEW}/`);
+  });
+
+  it("un code renvoyé que cet appareil n'attend plus : réessayer recharge et le représente, sans rien garder", async () => {
     const { world, me } = withGame();
     await departFrom(world);
     world.storageOf(NEW).clear();
     const returned = await returnedFrom(world);
     world.server.state.down = true;
-    const { boot, left } = await stuckOn(world, returned);
-    expect(await boot?.retry()).toEqual({ kind: "unreachable" });
+    const { retried } = await stuckOn(world, returned);
+    expect(readArrival(world.storageOf(NEW))).toBeNull();
+    const again = await retried();
+    expect(again).toContain("#demenagement-retour=");
     world.server.state.down = false;
-    void boot?.retry();
-    const back = urlAfter(await left);
+    const back = urlAfter(await world.visit(again));
     expect(back).toContain(`https://${OLD}/#demenagement-annule=`);
     expect(viewOf(await world.visit(back))).toEqual({ kind: "stay" });
     expect(playerAt(world, OLD)).toBe(me);
@@ -132,11 +183,9 @@ describe("à l'arrivée, le serveur n'a pas dit où est la partie", () => {
     await world.travel(`https://${OLD}/`);
     const returned = await returnedFrom(world);
     world.server.state.down = true;
-    const { boot, left } = await stuckOn(world, returned);
+    const { retried } = await stuckOn(world, returned);
     world.server.state.down = false;
-    void boot?.retry();
-    expect(await left).toEqual({ kind: "reloaded" });
-    expect(await world.visit(`https://${NEW}/`)).toEqual({ kind: "opened", boot: null });
+    expect(await world.visit(await retried())).toEqual({ kind: "opened", boot: null });
     expect(playerAt(world, NEW)).toBe(me);
   });
 });

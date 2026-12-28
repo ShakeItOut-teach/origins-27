@@ -49,6 +49,7 @@ export interface Browser {
   readonly fetch: typeof fetch;
   /** Effacer le fragment de l'adresse, sans recharger ni laisser de trace dans l'historique. */
   readonly eraseHash: () => void;
+  readonly restoreHash: () => void;
   /** Partir pour une autre adresse ; la page ne revient pas. */
   readonly go: (url: string) => void;
   readonly reload: () => void;
@@ -88,6 +89,7 @@ function never(): Promise<never> {
 
 /** Une issue qui bloque tout : rien ne s'ouvre ; réessayer, c'est recharger. */
 function stuck(browser: Browser): AddressBoot {
+  if (browser.location.hash.includes(ARRIVAL_PARAM)) browser.restoreHash();
   return {
     view: { kind: "unreachable" },
     retry: () => {
@@ -151,22 +153,16 @@ async function atHome(browser: Browser, post: Post, storage: Storage) {
   }
   const code = codeIn(browser.location.hash, ARRIVAL_PARAM);
   const returned = returnedIn(browser.location.hash);
-  const once = async (): Promise<AddressView | null> => {
-    const outcome = await (returned === null
-      ? arrive.arriveHome(deps, code)
-      : arrive.returnHome(deps, returned));
-    // Un code renvoyé, fini sans avoir été pris : l'ancienne adresse reprend sa partie.
-    if (outcome.kind === "go") {
-      browser.go(outcome.url);
-      return never();
-    }
-    return outcome.kind === "none" ? null : outcome;
-  };
-  const view = await once();
-  if (view === null) return null;
-  const again = stuck(browser);
-  if (view.kind === "unreachable" && returned === null) return again;
-  return { view, retry: async () => (await once()) ?? again.retry() };
+  const outcome = await (returned === null
+    ? arrive.arriveHome(deps, code)
+    : arrive.returnHome(deps, returned));
+  // Un code renvoyé, fini sans avoir été pris : l'ancienne adresse reprend sa partie.
+  if (outcome.kind === "go") {
+    browser.go(outcome.url);
+    return never();
+  }
+  if (outcome.kind === "none") return null;
+  return outcome.kind === "unreachable" ? stuck(browser) : { view: outcome, retry: never };
 }
 
 /** Le déménagement à faire, borné dans le temps : `null` s'il n'y a rien à dire. */
@@ -174,12 +170,13 @@ async function settle(server: Server, browser: Browser, storage: Storage, former
   browser.wait();
   const post = postTo(server, browser);
   const work = former ? atFormer(browser, post, storage) : atHome(browser, post, storage);
-  const late = new Promise<AddressBoot>((resolve) => {
+  const late = new Promise<"late">((resolve) => {
     browser.later(() => {
-      resolve(stuck(browser));
+      resolve("late");
     }, SETTLE_MS);
   });
-  return Promise.race([work, late]);
+  const settled = await Promise.race([work, late]);
+  return settled === "late" ? stuck(browser) : settled;
 }
 
 /**
@@ -191,8 +188,6 @@ export async function settleAddress(
   browser: Browser,
 ): Promise<AddressBoot | null> {
   const at = browser.location;
-  // Le code ne reste pas dans l'adresse (ni dans l'historique, ni sur une capture d'écran) :
-  // effacé avant tout appel.
   if (at.hash.includes(ARRIVAL_PARAM)) browser.eraseHash();
   if (server === null) return null;
   const former = isFormerHost(at.hostname);
@@ -245,12 +240,13 @@ async function pushHandle(): Promise<PushHandle | null> {
 /** Le vrai navigateur ; `wait` montre l'attente pendant le transfert, `now` donne l'heure. */
 export function browserSide(wait: () => void, now: () => number): Browser {
   const page = window.location;
+  const { hash } = page;
   return {
     location: {
       hostname: page.hostname,
       pathname: page.pathname,
       search: page.search,
-      hash: page.hash,
+      hash,
     },
     referrer: document.referrer,
     storage: () => window.localStorage,
@@ -258,6 +254,9 @@ export function browserSide(wait: () => void, now: () => number): Browser {
     fetch: (input, init) => window.fetch(input, init),
     eraseHash: () => {
       window.history.replaceState(null, "", page.pathname + page.search);
+    },
+    restoreHash: () => {
+      window.history.replaceState(null, "", page.pathname + page.search + hash);
     },
     go: (url) => {
       page.replace(url);
