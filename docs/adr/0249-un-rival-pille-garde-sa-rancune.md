@@ -27,7 +27,9 @@ La rancune ne tenait donc que les deux heures de repos de la place, puis jusqu'�
 
 1. **L'entrée d'un rival reste jusqu'à la fin de sa rancune**, puis part. Un lieu, une proie, un gisement, un
    prédateur ou un Léviathan s'oublient dès qu'ils sont prêts, comme avant.
-2. **Aucun chiffre ne change** : ni la durée, ni l'envie de chaque caractère, ni le nombre d'attaques.
+2. **Aucun chiffre du jeu ne change** : ni la durée, ni l'envie de chaque caractère, ni les délais entre deux attaques.
+   Le nombre d'attaques reste presque le même, sans être garanti : la suivante dépend de l'issue de la précédente, et
+   l'attaquant n'est plus toujours le même.
 3. **Une seule définition** : `packages/core/src/grudge.ts` dit quand une rancune finit. Le tirage de l'attaquant et
    le ménage la lisent tous les deux.
 4. **Un pillage raté ne laisse pas de rancune**, comme depuis toujours. Le journal du 07/12/2026 et deux commentaires
@@ -35,7 +37,8 @@ La rancune ne tenait donc que les deux heures de repos de la place, puis jusqu'�
    dit « vient de le piller ».
 5. **L'aide le dit** (choix de Claude). Une question à part, « Et si je pille un rival ? », s'ouvre au palier des attaques. La
    réponse à « Peut-on m'attaquer ? » n'avait plus de place : 25 mots, le maximum. Comme toute question de l'aide, elle a son compteur
-   d'ouvertures (`faqRevenge`) ; la base n'a rien à changer.
+   d'ouvertures (`faqRevenge`) ; la base n'a rien à changer. Elle dit la durée depuis le retour du groupe, lue dans les données
+   (`{h:revengeHours}`) : le repos de la place, puis la rancune.
 
 ## Ce qui ne bouge pas
 
@@ -51,11 +54,19 @@ La rancune ne tenait donc que les deux heures de repos de la place, puis jusqu'�
 Le serveur calcule une absence d'un bond, l'écran par petits pas. Après un pillage, ils pouvaient désigner deux
 attaquants différents ; ils désignent maintenant le même.
 
-Une rancune déjà effacée en ligne ne revient pas : la règle vaut pour les pillages rentrés après la mise en ligne, et pour ceux
-dont la place était encore fermée.
+Une rancune déjà effacée en ligne ne revient pas. Toutes les autres comptent, même celle d'un pillage rentré avant la mise en
+ligne, si la partie n'a pas avancé depuis : au retour d'un joueur absent, toute son absence est rejouée avec la nouvelle règle.
+
+## Limite acceptée
+
+La rancune suit la place, pas son occupant. Un joueur pillé ne se venge jamais par ce tirage, qui ne prend que des
+organismes simulés. S'il supprime son compte avant la fin de la rancune, l'organisme qui reprend sa place en hérite jusqu'à
+cette fin : il a plus de chances d'être l'attaquant, sans une attaque de plus. L'éviter tout à fait demanderait d'écrire
+dans la partie qui a été pillé.
 
 ## Ce qu'on vérifie
 
-`packages/core/src/grudge.test.ts`, dans la goutte et dans l'océan : la rancune tient après une visite, un ordre et
-minuit ; elle finit à l'heure et ne laisse rien dans la sauvegarde ; la place reste ouverte ; un pillage raté n'en
-laisse pas ; les autres lieux s'oublient comme avant ; d'un bond ou par petits pas, le même attaquant vient.
+`packages/core/src/grudge.test.ts`. Dans la goutte et dans l'océan : la rancune tient après une visite, un ordre et
+minuit ; elle finit à l'heure et ne laisse rien dans la sauvegarde ; la place reste ouverte ; d'un bond ou par petits
+pas, le même attaquant vient. Dans la goutte seulement, car le code est le même dans l'océan : un pillage raté n'en
+laisse pas ; les autres lieux s'oublient comme avant.

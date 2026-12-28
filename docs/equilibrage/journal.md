@@ -6239,7 +6239,7 @@ graines 1 à 24. Nés en cours de saison : les mêmes graines, dix heures après
 ## 2026-12-28 — Un rival pillé garde sa rancune (ADR 0249, aucun chiffre du jeu changé)
 
 **Intention :** un rival pillé cherche à se venger pendant environ 26 heures, comme annoncé le 07/12/2026. Le nombre d'attaques ne
-bouge pas : elles viennent plus souvent de ceux qu'on a pillés.
+devrait presque pas bouger : elles viennent plus souvent de ceux qu'on a pillés.
 
 **Changement :** aucun chiffre. `grudgeHours` (24) et les envies de chaque caractère restent. Le moteur effaçait la rancune à minuit,
 à chaque visite et à chaque ordre ; il la garde maintenant jusqu'à sa fin (`packages/core/src/grudge.ts`).
