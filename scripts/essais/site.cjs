@@ -20,6 +20,13 @@ const readable = (dist, name) => {
   return fs.existsSync(file) && fs.statSync(file).isFile() ? file : null;
 };
 
+const missing = (dist, pathname) => {
+  const own = pathname.startsWith("/assets/") ? readable(dist, "assets/404.html") : null;
+  return own === null
+    ? { status: 200, file: path.join(dist, "index.html"), kept: KEPT_BY_BROWSER }
+    : { status: 404, file: own, kept: "no-store" };
+};
+
 async function serveSite(dist) {
   const rules = { gone: null, broken: null, held: null, down: false };
   const asked = [];
@@ -37,12 +44,13 @@ async function serveSite(dist) {
         return;
       }
       const wanted = pathname === "/" ? "index.html" : decodeURIComponent(pathname.slice(1));
-      const gone = rules.gone?.test(pathname) === true;
-      const file = (gone ? null : readable(dist, wanted)) ?? path.join(dist, "index.html");
+      const own = rules.gone?.test(pathname) === true ? null : readable(dist, wanted);
+      const { status, file, kept } =
+        own === null ? missing(dist, pathname) : { status: 200, file: own, kept: KEPT_BY_BROWSER };
       const kind = path.extname(file);
-      response.writeHead(200, {
+      response.writeHead(status, {
         "Content-Type": TYPES[kind] ?? "application/octet-stream",
-        ...(pathname === "/" ? {} : { "Cache-Control": KEPT_BY_BROWSER }),
+        ...(pathname === "/" ? {} : { "Cache-Control": kept }),
       });
       if (kind !== ".js") {
         response.end(fs.readFileSync(file));
