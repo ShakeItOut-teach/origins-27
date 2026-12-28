@@ -47,7 +47,7 @@ export function settingOrder(state: PlayerState, order: SettingOrder): Outcome {
     case "setNight":
       return chooseNight(state, order.minute);
     case "setAutoHarvest":
-      return { state: { ...state, autoHarvest: order.on }, events: [] };
+      return { state: { ...state, autoHarvest: order.on, autoNext: null }, events: [] };
     // Gratuit, quand on veut, autant de fois qu'on veut (ADR 0075).
     case "choosePigment":
       return { state: { ...state, pigment: order.pigment }, events: [] };

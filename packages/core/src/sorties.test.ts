@@ -367,7 +367,8 @@ describe("la récolte automatique et les trois places", () => {
       expect(refusal(full, hunt(1), nextBackAt)).not.toBe("sortiesFull");
       return nextBackAt;
     };
-    const full = send(auto(), trip(0), hunt(0), raid(0));
+    const energy = BALANCE.energy.max;
+    const full = { ...send(auto(), trip(0), hunt(0), raid(0)), energy };
     const first = sortieTo(full, at(PLACES, 0))?.returnsAt ?? 0;
     const chase = sortieTo(full, at(PREYS, 0))?.returnsAt ?? 0;
     const attack = sortieTo(full, at(RIVALS, 0))?.returnsAt ?? 0;
@@ -380,7 +381,7 @@ describe("la récolte automatique et les trois places", () => {
     expect(freed(recalled)).toBe(sortiesOf(recalled, "expedition")[0]?.returnsAt);
     const tired = { ...full, energy: 0, energyAt: NOW };
     expect(freed(tired)).toBe(first);
-    const two = send(auto(), trip(0), trip(1), hunt(0));
+    const two = { ...send(auto(), trip(0), trip(1), hunt(0)), energy };
     expect(freed(two)).toBe(sortieTo(two, at(PLACES, 1))?.returnsAt);
   });
 

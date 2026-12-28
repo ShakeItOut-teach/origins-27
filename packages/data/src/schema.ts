@@ -99,6 +99,7 @@ const BalanceFields = z.strictObject({
       firstRefillSeconds: positiveInt,
       firstRefillPauseSeconds: positiveInt,
       firstRefillWithinSeconds: positiveInt,
+      autoKept: positiveInt,
     })
     .check(
       z.refine(
@@ -109,6 +110,7 @@ const BalanceFields = z.strictObject({
       ),
     ),
   expedition: z.strictObject({
+    autoAwayHours: positiveInt,
     /** Une expédition annulée revient ce nombre de fois plus vite qu'à l'aller. */
     cancelSpeedup: positiveInt,
     /** Nombre de lieux visibles dans chaque bande de distance. */

@@ -13,6 +13,7 @@ import {
   TROOP_IDS,
 } from "@o27/data";
 import type { CounterId, MutationId, ResourceId } from "@o27/data";
+import { readAuto, writeAuto } from "./save-auto";
 import { readBattle, writeBattle } from "./save-battle";
 import { isCount, isRecord, readCounts } from "./save-guards";
 import { readBoosts, writeBoosts } from "./save-boosts";
@@ -76,7 +77,7 @@ export function createPlayer(
     daily: { day: 0, wins: 0, losses: 0 },
     ...{ boostMs: 0, startBoostMs: 0 },
     drills: fill(DRILL_IDS, 0),
-    autoHarvest: false,
+    ...{ autoHarvest: false, autoNext: null },
     buildQueue: [],
     apex: null,
     reports: [],
@@ -151,7 +152,7 @@ export function serializeState(state: PlayerState): string {
     daily: { day: state.daily.day, wins: state.daily.wins, losses: state.daily.losses },
     ...writeBoosts(state),
     drills: pick(DRILL_IDS, state.drills),
-    autoHarvest: state.autoHarvest,
+    ...writeAuto(state),
     buildQueue: state.buildQueue.map((entry) => ({
       organelle: entry.organelle,
       toLevel: entry.toLevel,
@@ -428,7 +429,7 @@ export function deserializeState(text: string, world?: WorldPlace): PlayerState 
     ...readBoosts(raw, version, tier),
     // Avant la recherche militaire et la récolte automatique : rien d'acquis, rien d'enclenché.
     drills: raw.drills === undefined ? fill(DRILL_IDS, 0) : readCounts(DRILL_IDS, raw.drills),
-    autoHarvest: raw.autoHarvest === true,
+    ...readAuto(raw),
     // Avant la file de chantiers : rien n'attendait.
     buildQueue: raw.buildQueue === undefined ? [] : readQueue(raw.buildQueue),
     apex: readApex(raw.apex),

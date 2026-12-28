@@ -94,6 +94,7 @@ export const BALANCE: Balance = BalanceSchema.parse({
     firstRefillSeconds: 3600,
     firstRefillPauseSeconds: 120,
     firstRefillWithinSeconds: 86_400,
+    autoKept: 6,
   },
   troops: TROOPS,
   paths: PATHS,
@@ -374,6 +375,7 @@ export const BALANCE: Balance = BalanceSchema.parse({
   },
   expedition: {
     cancelSpeedup: 10,
+    autoAwayHours: 24,
     placesPerBand: 2,
     bands: [
       { energy: 1, seconds: 30, sugar: 60, bricks: 20, restSeconds: 60 },

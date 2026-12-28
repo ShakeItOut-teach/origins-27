@@ -44,6 +44,7 @@ const COSTS = [
   BALANCE.events.leviathan.energy,
 ];
 const TOP_COST = Math.max(...COSTS);
+const KEPT = BALANCE.energy.autoKept;
 const WORLD = { worldSeed: 27, slot: 4 };
 const PLACES = visiblePlaces(WORLD.worldSeed, WORLD.slot);
 const PREYS = visiblePrey(WORLD.worldSeed, WORLD.slot);
@@ -256,16 +257,19 @@ describe("l'énergie de la première heure", () => {
       away = step.state;
       least = Math.min(least, away.energy);
     }
-    expect(least).toBe(TOP_COST);
-    expect(trips).toBeGreaterThan(MAX - TOP_COST);
+    expect(least).toBe(KEPT);
+    expect(trips).toBeGreaterThan(MAX - KEPT);
     expect(trips).toBeLessThanOrEqual(MAX + WITHIN_MS / REGEN);
     expect(away.sorties.length + trips).toBeGreaterThan(0);
   });
 
-  it("l'heure finie, la récolte automatique dépense jusqu'au dernier point", () => {
-    const start = ok(hunter({ energy: TOP_COST, ...OVER }), { type: "setAutoHarvest", on: true });
+  it("l'heure finie, la récolte automatique garde la même réserve", () => {
+    const start = ok(hunter({ energy: MAX, ...OVER }), { type: "setAutoHarvest", on: true });
     const away = ok(start, harvest(0));
-    expect(advance(away, BIRTH + REGEN - 1).state.energy).toBeLessThan(TOP_COST - 1);
+    expect(advance(away, BIRTH + REGEN - 1).state.energy).toBe(KEPT);
+    const low = ok(hunter({ energy: KEPT, ...OVER }), { type: "setAutoHarvest", on: true });
+    const sent = ok(low, harvest(0));
+    expect(advance(sent, BIRTH + REGEN - 1).state).toMatchObject({ energy: KEPT - 1, sorties: [] });
   });
 
   it("la place d'une marche automatique n'est promise que si elle peut vraiment repartir", () => {
@@ -274,12 +278,12 @@ describe("l'énergie de la première heure", () => {
     const [trip] = away.sorties;
     if (trip === undefined) throw new Error("sortie attendue");
     const paused = { ...away, now: BIRTH + PAUSE_MS, energyAt: BIRTH + PAUSE_MS };
-    for (const [energy, endsBy, leaves] of [
-      [TOP_COST, trip.returnsAt + 1, false],
-      [TOP_COST + 1, trip.returnsAt + 1, true],
-      [TOP_COST, trip.returnsAt, true],
+    for (const [energy, leaves] of [
+      [KEPT, false],
+      [KEPT + 1, true],
     ] as const) {
-      const state = { ...paused, energy, firstHour: { leftMs: MINUTE, endsBy } };
+      const firstHour = { leftMs: MINUTE, endsBy: trip.returnsAt + 1 };
+      const state = { ...paused, energy, firstHour };
       expect(sortieSlots(state).nextBackAt).toBe(leaves ? null : trip.returnsAt);
       expect(advance(state, trip.returnsAt).state.sorties).toHaveLength(leaves ? 1 : 0);
     }

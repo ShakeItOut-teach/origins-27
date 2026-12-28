@@ -173,7 +173,7 @@ function markAuto(state: PlayerState): PlayerState {
  * plus proches, les garnis d'abord ; dans la goutte, parmi les lieux disponibles, le plus proche
  * à besoin égal. Elles ne partent pas si la réserve est pleine, ni sans énergie.
  */
-export function autoHarvest(state: PlayerState, last: Expedition): Step {
+export function autoHarvest(state: PlayerState, last: Pick<Expedition, "place">): Step {
   const nothing: Step = { state, events: [] };
   if (!state.autoHarvest || sortiesOf(state, "expedition").some((trip) => trip.auto === true)) {
     return nothing;

@@ -327,6 +327,7 @@ export interface PlayerState {
   readonly drills: Readonly<Record<DrillId, number>>;
   /** Récolte automatique : au retour d'une récolte, les cellules repartent toutes seules. */
   readonly autoHarvest: boolean;
+  readonly autoNext: string | null;
   /** Les chantiers qui attendent derrière celui en cours, dans l'ordre. */
   readonly buildQueue: readonly QueuedBuild[];
   readonly boostMs: number;
