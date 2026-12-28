@@ -137,13 +137,21 @@
 .hero-task-text {
   display: grid;
   flex: 1;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-1);
+  min-width: 0;
   font-size: var(--font-size-2);
 }
 
 .hero-task-text strong {
+  overflow-wrap: anywhere;
   font-weight: 400;
   font-size: var(--font-size-3);
+}
+
+.button.hero-task-see {
+  justify-self: start;
+  margin-top: var(--space-1);
 }
 
 .hero-task-count {

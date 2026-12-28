@@ -7,7 +7,7 @@
  */
 import { BALANCE, CHAT_COMFORT } from "@o27/data";
 import type { ComfortGesture, TextKey } from "@o27/data";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { quoteOf } from "../game/chat";
 import type { ChatLine, ChatRequest, ChatResult, HiddenLine } from "../game/chat";
 import { noteGesture } from "../game/gestures";
@@ -26,9 +26,10 @@ interface Props {
   readonly community: Community | null;
   readonly now: number;
   readonly titled?: boolean | undefined;
+  readonly onQuest?: () => void;
 }
 
-export function ChatPanel({ lang, community, now, titled = false }: Props) {
+export function ChatPanel({ lang, community, now, titled = false, onQuest }: Props) {
   const t = (key: TextKey): string => translate(lang, key);
   const [read, setLines] = useState<readonly ChatLine[] | null>(null);
   const [masked, setHidden] = useState<readonly HiddenLine[]>([]);
@@ -38,13 +39,17 @@ export function ChatPanel({ lang, community, now, titled = false }: Props) {
   const [draft, setDraft] = useState("");
   const [sending, setSending] = useState(false);
 
-  const take = (result: ChatResult): void => {
-    setStatus(result.status);
-    if (result.status === "done" || result.status === "closed") {
-      setLines(result.messages);
-      setHidden(result.hidden);
-    }
-  };
+  const take = useCallback(
+    (result: ChatResult): void => {
+      setStatus(result.status);
+      if (result.status === "done" || result.status === "closed") {
+        setLines(result.messages);
+        setHidden(result.hidden);
+        if (result.quest === true) onQuest?.();
+      }
+    },
+    [onQuest],
+  );
 
   useEffect(() => {
     if (community === null) return;
@@ -60,7 +65,7 @@ export function ChatPanel({ lang, community, now, titled = false }: Props) {
       live = false;
       clearInterval(timer);
     };
-  }, [community]);
+  }, [community, take]);
 
   if (community === null) {
     return (
@@ -78,7 +83,9 @@ export function ChatPanel({ lang, community, now, titled = false }: Props) {
     void community.chat({ texte: text }).then((result) => {
       setSending(false);
       take(result);
-      if (result.status === "done") setDraft("");
+      if (result.status !== "done") return;
+      setDraft("");
+      void community.chat({}).then(take);
     });
   };
 

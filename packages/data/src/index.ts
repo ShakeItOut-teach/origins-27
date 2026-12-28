@@ -100,6 +100,8 @@ export {
   FIRST_HOUR_GESTURES,
   FIRST_HOUR_STAY_MINUTES,
   FIRST_RAID_GESTURES,
+  QUEST_GESTURES,
+  OTHER_QUEST_GESTURE,
   GESTURE_KEEP_DAYS,
   GESTURE_MAX,
   GESTURES,
@@ -111,6 +113,7 @@ export {
 } from "./gestures";
 export type {
   BoostGesture,
+  QuestGesture,
   FirstHourGesture,
   FirstRaidGesture,
   DonationGesture,

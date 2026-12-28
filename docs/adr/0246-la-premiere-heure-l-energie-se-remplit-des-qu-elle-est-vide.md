@@ -124,7 +124,7 @@ Comptées par le serveur, sans le joueur (`packages/server/src/firstHourMeasure.
 
 - `hourRefill` : une sortie envoyée pendant l'heure a rempli l'énergie ;
 - `hourStayed` : le joueur est encore là dans les 5 minutes qui suivent la fin de l'heure ;
-- `hourLater` : son premier signe après l'heure (visite ou ordre) vient plus tard. Il a pu rester là sans rien envoyer.
+- `hourLater` : son premier signe après l'heure (visite, ordre, ou message de discussion qui écrit la partie, ADR 0247) vient plus tard. Il a pu rester là sans rien envoyer.
 
 Une partie dont la fin de l'heure est passée par un combat entre joueurs, joué avant la visite, n'est pas comptée.
 

@@ -42,6 +42,7 @@ import { pendingSanction } from "./sanction";
 import { sortieMeasure } from "./sortieMeasure";
 import { boostMeasure } from "./boostMeasure";
 import { donationMeasure } from "./donationMeasure";
+import { questMeasure } from "./questMeasure";
 import { splicingMeasure } from "./splicingMeasure";
 import { handleOrder, handleState } from "./service";
 import type { ServerDeps } from "./service";
@@ -71,7 +72,7 @@ function stepNotes(deps: NoteDeps): (before: PlayerState, after: PlayerState) =>
   };
 }
 
-function keptNotes(deps: NoteDeps): Pick<ServerDeps, "onKept"> {
+export function keptNotes(deps: NoteDeps): Pick<ServerDeps, "onKept"> {
   return {
     onKept: (before, after) => {
       noteGestures(deps, dayOf(after.now), after.tier, firstHourMeasure(before, after));
@@ -293,6 +294,7 @@ export async function playOrder(
       ...sortieMeasure(body, reply),
       ...donationMeasure(body, reply),
       ...boostMeasure(body, reply),
+      ...questMeasure(body, reply),
       ...friendChestMeasure(body, reply),
     };
     noteGestures(deps, record.day, record.tier, counts);

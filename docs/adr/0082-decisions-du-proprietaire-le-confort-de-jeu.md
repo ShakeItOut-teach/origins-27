@@ -9,6 +9,9 @@ récompenses gardées, pour trois tutos seulement.
 Complété par l'ADR 0235 (27/12/2026) : « Non merci » à l'accueil du guide passe tous les tutos d'un coup,
 et ils restent passés d'une saison à l'autre, comme un tuto refusé un par un.
 
+Changé en partie par l'ADR 0247 (28/12/2026) : une évolution qui a fini la quête « Lancez une évolution »
+ne s'annule plus une fois le coffre pris, ou minuit passé.
+
 ## Contexte
 
 Le 08/12/2026, le propriétaire a demandé, mot pour mot :

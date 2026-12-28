@@ -271,7 +271,7 @@ function donate(state: PlayerState, tech: AllianceTechId, count: number): Outcom
   const points = (after.alliance?.credits ?? 0) - (state.alliance?.credits ?? 0);
   return {
     state: after,
-    events: [{ type: "allianceDonated", at: state.now, tech, points }],
+    events: [{ type: "allianceDonated", at: state.now, tech, points, count }],
   };
 }
 
