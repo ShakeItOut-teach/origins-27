@@ -38,6 +38,7 @@ export function HeroFormedScene({ lang, hero, onDone }: Omit<Props, "isHeld">) {
       testId="hero-formed"
       close={close}
       initialFocus={next}
+      returnFocus={() => document.querySelector<HTMLElement>(`[data-testid="hero-card-${hero}"]`)}
     >
       {(titleId) => (
         <>

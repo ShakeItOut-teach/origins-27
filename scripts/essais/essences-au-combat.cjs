@@ -83,6 +83,8 @@ const SCENES = {
       press: "hero-follow",
       word: "bon",
       focus: "hero-followed",
+      still: "hero-follow",
+      stays: "hero-followed",
     },
     ...{ has: ["hero-followed"], misses: ["hero-follow", "follow-refused"] },
   },
@@ -187,7 +189,7 @@ const LAYOUT = `(() => {
 
 const placeOf = (id) => `(() => {
   const box = document.querySelector('${byId(id)}')?.getBoundingClientRect();
-  return box === undefined ? null : Math.round(box.top);
+  return box === undefined ? null : [box.left, box.top, box.width].map(Math.round).join(" ");
 })()`;
 
 const side = (troops, hero) => ({
@@ -317,18 +319,17 @@ async function play(page, scene, { visit, after, rival }) {
     await touch(page, byId(`rival-${rival.id}`));
   }
   await sleep(700);
+  if (scene.press !== undefined) await reveal(page, scene.press);
   const from = scene.still === undefined ? null : await page.evaluate(placeOf(scene.still));
-  if (scene.press !== undefined) {
-    await reveal(page, scene.press);
-    await touch(page, byId(scene.press));
-  }
+  if (scene.press !== undefined) await touch(page, byId(scene.press));
   await sleep(scene.rest ?? 600);
   if (scene.look !== undefined)
     await page.evaluate(
       `document.querySelector('${byId(scene.look)}')?.scrollIntoView({ block: "center" })`,
     );
   await sleep(200);
-  const to = scene.still === undefined ? null : await page.evaluate(placeOf(scene.still));
+  const to =
+    scene.still === undefined ? null : await page.evaluate(placeOf(scene.stays ?? scene.still));
   return from === to ? [] : [`${scene.still} bouge de ${String(from)} à ${String(to)}`];
 }
 

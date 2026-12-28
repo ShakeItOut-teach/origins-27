@@ -98,7 +98,9 @@
 .hero-followed {
   display: grid;
   place-items: center;
+  min-width: 0;
   min-height: var(--touch);
+  padding-inline: 0;
 }
 
 .hero-followed {
