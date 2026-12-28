@@ -20,6 +20,7 @@ import { createPlayedLink } from "./game/playedLink";
 import { Raiding } from "./game/raiding";
 import { countGesturesOn, noteGesture } from "./game/gestures";
 import type { KeptDesk } from "./game/keptDesk";
+import { readLinkReturn } from "./game/linkAddress";
 import { isFormerHost } from "./game/newAddress";
 import { Kept, comeBackTo, offeredOf } from "./game/keptDesk";
 import { dropOrphanGame } from "./game/orphanGame";
@@ -186,7 +187,7 @@ const device = deviceKind(
 
 const passage = await settlePassage({
   server: trial ? null : SERVER,
-  ...{ browser, iphoneApp, byLink: linkReturn, ...agent },
+  ...{ browser, iphoneApp, link: readLinkReturn(address).kind, ...agent },
   lang: () => initialLang(window.localStorage, navigator.languages),
   render: (page) => {
     root.render(page);
@@ -208,6 +209,10 @@ const api =
         ...tabLinks(),
         onOtherPlayer: () => {
           if (!document.hidden) window.location.reload();
+        },
+        onDeadLink: () => {
+          window.history.replaceState(null, "", window.location.pathname);
+          window.location.reload();
         },
         played,
         visitInfo: () => ({

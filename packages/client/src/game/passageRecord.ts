@@ -1,4 +1,5 @@
 import { isRecord, loadSession, readSession, SESSION_KEY } from "./session";
+import type { LinkReturn } from "./linkAddress";
 import type { Session, SessionStorage } from "./session";
 import { readJson, writeJson, writeText } from "./shelf";
 
@@ -140,16 +141,18 @@ export function leaveGone(storage: SessionStorage): void {
 
 export type PassageStart = "ask" | "resume" | "finish" | null;
 
-const HARMLESS: ReadonlySet<Passage["step"]> = new Set(["find", "type", "gone"]);
+const HARMLESS: ReadonlySet<Passage["step"]> = new Set(["find", "type"]);
 
 export function passageStart(
   storage: SessionStorage,
-  at: { readonly newApp: boolean; readonly byLink: boolean },
+  at: { readonly newApp: boolean; readonly link: LinkReturn["kind"] },
 ): PassageStart {
   const passage = readPassage(storage);
+  const byLink = at.link !== "none";
   if (passage?.step === "erase") return "finish";
-  if (passage !== null && !(at.byLink && HARMLESS.has(passage.step))) return "resume";
+  if (passage?.step === "gone" && at.link === "code") return null;
+  if (passage !== null && !(byLink && HARMLESS.has(passage.step))) return "resume";
   if (passage !== null) dropPassage(storage);
-  const first = at.newApp && !at.byLink && loadSession(storage, SESSION_KEY) === null;
+  const first = at.newApp && !byLink && loadSession(storage, SESSION_KEY) === null;
   return first ? "ask" : null;
 }

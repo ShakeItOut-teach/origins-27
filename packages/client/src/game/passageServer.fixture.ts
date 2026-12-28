@@ -239,7 +239,7 @@ export interface Page {
 }
 
 export function openGate(server: PassageServer, at: Device): Page {
-  const start = passageStart(at.storage, { newApp: at.newApp, byLink: false });
+  const start = passageStart(at.storage, { newApp: at.newApp, link: "none" });
   let playing = start === null || start === "finish";
   const desk =
     start === null || start === "finish"

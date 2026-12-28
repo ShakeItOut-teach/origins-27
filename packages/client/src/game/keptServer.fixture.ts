@@ -263,6 +263,7 @@ export function openPage(
     readonly locks?: SessionLocks | null;
     readonly now?: number;
     readonly onOtherPlayer?: () => void;
+    readonly onDeadLink?: () => void;
   } = {},
 ): Api {
   const locks = more.locks === undefined ? storage.locks : more.locks;
@@ -277,6 +278,7 @@ export function openPage(
     ...(more.address === undefined ? {} : { address: more.address }),
     ...(locks === null ? {} : { locks }),
     ...(more.onOtherPlayer === undefined ? {} : { onOtherPlayer: more.onOtherPlayer }),
+    ...(more.onDeadLink === undefined ? {} : { onDeadLink: more.onDeadLink }),
   });
 }
 

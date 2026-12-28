@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { shelf } from "./keptServer.fixture";
 import { hasLeft, openPassage, passageDoor } from "./passageDoor";
 import { PASSAGE_KEY, passageStart, readPassage } from "./passageRecord";
+import type { LinkReturn } from "./linkAddress";
 import { SESSION_KEY } from "./session";
 
 const IPHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X)";
@@ -83,11 +84,14 @@ describe("ouvrir le passage", () => {
 
 describe("ce que la page fait en s'ouvrant", () => {
   const SESSION = '{"access":"a","refresh":"r"}';
-  const start = (saved: string | null, at: { newApp?: boolean; byLink?: boolean } = {}) => {
-    const { newApp = false, byLink = false } = at;
+  const start = (
+    saved: string | null,
+    at: { newApp?: boolean; link?: LinkReturn["kind"] } = {},
+  ) => {
+    const { newApp = false, link = "none" } = at;
     const storage = shelf(saved === null ? {} : { [PASSAGE_KEY]: saved });
     if (!newApp) storage.setItem(SESSION_KEY, SESSION);
-    return [passageStart(storage, { newApp, byLink }), readPassage(storage)?.step ?? null];
+    return [passageStart(storage, { newApp, link }), readPassage(storage)?.step ?? null];
   };
 
   it("l'application neuve demande ; une partie déjà là, jamais", () => {
@@ -96,10 +100,17 @@ describe("ce que la page fait en s'ouvrant", () => {
   });
 
   it("revenue par un lien, elle ne demande rien et lâche ce qui n'engage à rien", () => {
-    expect(start(null, { newApp: true, byLink: true })).toEqual([null, null]);
-    expect(start('{"step":"gone"}', { byLink: true })).toEqual([null, null]);
+    expect(start(null, { newApp: true, link: "code" })).toEqual([null, null]);
+    expect(start(null, { newApp: true, link: "refused" })).toEqual([null, null]);
+    expect(start('{"step":"find"}', { link: "code" })).toEqual([null, null]);
+    expect(start('{"step":"type"}', { link: "refused" })).toEqual([null, null]);
     const give = { step: "give", receipt: "r", code: "1", session: JSON.parse(SESSION) as unknown };
-    expect(start(JSON.stringify(give), { byLink: true })).toEqual(["resume", "give"]);
+    expect(start(JSON.stringify(give), { link: "code" })).toEqual(["resume", "give"]);
+  });
+
+  it("un lien mort ne fait pas oublier où est la partie", () => {
+    expect(start('{"step":"gone"}', { link: "refused" })).toEqual(["resume", "gone"]);
+    expect(start('{"step":"gone"}', { link: "code" })).toEqual([null, "gone"]);
   });
 
   it("un effacement à finir n'empêche pas de jouer", () => {

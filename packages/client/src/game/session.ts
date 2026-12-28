@@ -152,6 +152,7 @@ export interface KeeperDeps {
   readonly locks?: SessionLocks | undefined;
   readonly watch?: StorageWatch | undefined;
   readonly onOtherPlayer?: (() => void) | undefined;
+  readonly isAway?: () => boolean;
 }
 
 /** Le verrou des onglets autour de la session : un seul onglet à la fois la renouvelle ou la change. */
@@ -251,6 +252,7 @@ function giveUp(tab: Tab, refresh: string): never {
 
 /** Toute première visite : un compte anonyme, gardé sur l'appareil. */
 async function signUp(tab: Tab): Promise<Session> {
+  if (tab.deps.isAway?.() === true) throw new Error("partie dans l'application");
   const created = await tab.deps.post("/auth/v1/signup", {}, null);
   if (created.status === TOO_MANY) {
     setCrowded(tab, true);

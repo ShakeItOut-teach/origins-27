@@ -11,6 +11,7 @@
  */
 import { EXPIRED_CODES, readLinkReturn } from "./linkAddress";
 import type { LinkArrival, PageAddress } from "./linkAddress";
+import { leaveGone } from "./passageRecord";
 import {
   LINK_KEY,
   LINK_LIFETIME_MS,
@@ -158,6 +159,7 @@ function adopt({ storage, keep, take }: LinkDeps, opened: Session): void {
     storage.setItem(PREVIOUS_KEY, before);
   }
   take(opened);
+  leaveGone(storage);
 }
 
 /**

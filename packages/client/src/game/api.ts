@@ -24,6 +24,7 @@ import type { LinkArrival, PageAddress } from "./linkAddress";
 import type { Community } from "./community";
 import { createKeptGames } from "./keptGames";
 import type { KeptGames } from "./keptGames";
+import { isGone } from "./passageRecord";
 import { bringPreviousGame } from "./previousGame";
 import { createSessionKeeper, dropStaleLink, isRecord } from "./session";
 import type { SessionLocks, SessionStatus, SessionStorage, StorageWatch } from "./session";
@@ -50,6 +51,7 @@ export interface ApiDeps {
   /** Prévient quand un autre onglet change le stockage (une session neuve, par exemple). */
   readonly watch?: StorageWatch;
   readonly onOtherPlayer?: () => void;
+  readonly onDeadLink?: () => void;
   /** L'heure de l'appareil : un secret de lien a une durée de vie. */
   readonly now: () => number;
   /** L'adresse de la page au chargement : elle revient peut-être d'un lien reçu par e-mail. */
@@ -86,7 +88,13 @@ function arrive(deps: ApiDeps, own: Pick<LinkDeps, "post" | "keep" | "take" | "o
   const link = { ...own, storage: deps.storage, now: deps.now, locks: deps.locks };
   return import("./link")
     .then(({ openLink }) => openLink(link, address))
-    .catch((): LinkArrival => "failed");
+    .catch((): LinkArrival => "failed")
+    .then((arrival) => {
+      const isDead = arrival === "expired" || arrival === "notHere";
+      if (!isDead || deps.onDeadLink === undefined || !isGone(deps.storage)) return arrival;
+      deps.onDeadLink();
+      return new Promise<LinkArrival>(() => undefined);
+    });
 }
 
 /** Le compte : son code se charge à la première demande (règle F-15). */
@@ -179,7 +187,8 @@ export function createApi(deps: ApiDeps): Api {
 
   // Tant que le retour d'un lien n'est pas réglé, aucun appel ne part : la session va
   // peut-être changer.
-  const keeper = createSessionKeeper({ ...deps, post });
+  const isAway = (): boolean => isGone(deps.storage);
+  const keeper = createSessionKeeper({ ...deps, post, isAway });
   const kept = createKeptGames({ ...deps, post, held: keeper.held });
   const link = arrive(deps, {
     ...{ post, keep: kept.keep, take: keeper.take },
