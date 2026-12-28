@@ -23,7 +23,8 @@ export function questOfChat(
     };
     if (!words.hello && !words.emoji) return false;
     try {
-      return await handleSaid({ ...deps, onCatchUp: catchUpNotes(deps) }, playerId, words);
+      const judged = { ...deps, clock: () => now, onCatchUp: catchUpNotes(deps) };
+      return await handleSaid(judged, playerId, words);
     } catch (error) {
       deps.log(error);
       return false;

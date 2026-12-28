@@ -136,6 +136,19 @@ describe("les quêtes de la discussion, par le serveur (ADR 0247)", () => {
     expect(moved()).toBe(1);
   });
 
+  it("minuit passe pendant que le serveur lit la partie : le bonjour compte pour son jour", async () => {
+    const { t, say, kept, moved } = talking("sayHello");
+    const midnight = AT + DAY_MS;
+    t.time.now = midnight - 1000;
+    t.db.answer("attaques_dues", () => {
+      t.time.now = midnight + 1000;
+      return [];
+    });
+    expect((await say("Bonjour")).body).toMatchObject({ quest: true });
+    expect((kept()?.etat as PlayerState).quests?.day).toBe(11);
+    expect(moved()).toBe(1);
+  });
+
   it("deux minutes après, un message ancien ne compte plus", async () => {
     const { t, say, read, kept } = talking("sendEmoji");
     await say("bonjour");
