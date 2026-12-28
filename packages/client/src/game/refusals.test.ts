@@ -119,6 +119,17 @@ describe("un ordre refusé par le serveur (ADR 0191)", () => {
     expect(heard).toEqual([["cobalt", 0]]);
   });
 
+  it("tant qu'un ordre attend sa réponse, le magasin n'est pas à jour", async () => {
+    const { store, reply } = play();
+    expect(store.isSettled()).toBe(true);
+    store.send(wear("cobalt"));
+    store.send({ type: "choosePigment", pigment: "cobalt" });
+    await reply(false);
+    expect(store.isSettled()).toBe(false);
+    await reply(true);
+    expect(store.isSettled()).toBe(true);
+  });
+
   it("rouvrir pendant qu'un ordre attend ne dit rien d'avance", async () => {
     const { store, heard, listen, reply } = play();
     store.send(wear("cobalt"));

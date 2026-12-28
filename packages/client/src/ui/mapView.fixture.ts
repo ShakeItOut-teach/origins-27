@@ -19,6 +19,7 @@ export const state: PlayerState = {
 
 export const mapProps = (world: boolean, hidden = false): ComponentProps<typeof MapView> => ({
   hidden,
+  isSettled: true,
   state,
   lang: "fr",
   showPrey: true,

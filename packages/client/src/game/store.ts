@@ -82,6 +82,7 @@ export interface GameStore extends RequestReaders, NameActions {
   readonly back: () => void;
   /** Faux tant qu'on attend le premier état du serveur pour un joueur sans partie connue. */
   readonly isReady: () => boolean;
+  readonly isSettled: () => boolean;
   readonly isSilent: () => boolean;
   /** La sanction que le joueur n'a pas encore vue, jointe à la dernière visite (R-142d). */
   readonly getSanction: () => SanctionNoticeRead | null;
@@ -246,11 +247,12 @@ function hearing(
   ticks: Set<() => void>,
   events: Set<(events: readonly GameEvent[]) => void>,
   orders: OrderQueue | null,
-): Pick<GameStore, "subscribe" | "onEvents" | "onRefused"> {
+): Pick<GameStore, "subscribe" | "onEvents" | "onRefused" | "isSettled"> {
   return {
     subscribe: subscriber(ticks),
     onEvents: subscriber(events),
     onRefused: orders?.onRefused ?? neverRefused,
+    isSettled: () => orders?.busy() !== true,
   };
 }
 

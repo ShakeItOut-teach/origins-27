@@ -147,6 +147,22 @@ describe("une seule vue à la fois", () => {
     expect(propsOf(map(false), OceanView)).not.toBeNull();
   });
 
+  it("tant qu'un ordre attend sa réponse, la carte ne retient pas la zone prévue", () => {
+    const kept = stubShelf(true);
+    const [before] = kept.values();
+    const risen = { ...mapProps(true).state, zone: 1 };
+    map(false, { state: risen, isSettled: false });
+    playEffects();
+    expect([...kept.values()]).toEqual([before]);
+    map(false, { state: risen });
+    playEffects();
+    expect(found(map(false, { state: risen }), MapOverlays).thread.moment).toEqual({
+      type: "ascent",
+      from: 0,
+      to: 1,
+    });
+  });
+
   it("toucher sa cellule dans l'océan mène à la cellule", () => {
     const onHome = vi.fn();
     found(map(false, { onHome }), OceanView).onHome();

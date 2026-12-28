@@ -36,6 +36,7 @@ import "./CutChrome.css";
 
 interface Props {
   readonly hidden: boolean;
+  readonly isSettled: boolean;
   readonly state: PlayerState;
   readonly lang: Lang;
   readonly showPrey: boolean;
@@ -58,7 +59,7 @@ function MapViewNow(props: Props) {
     () => ({ prey: showPrey, world: showWorld, predators: showPredators }),
     [showPrey, showWorld, showPredators],
   );
-  const thread = useMapThread(state, showWorld, hidden);
+  const thread = useMapThread(state, showWorld, hidden || !props.isSettled);
   const { ocean } = thread;
   const [open, setOpen] = useKeptOpen<CutOpen>(!hidden);
   const [table, setTable] = useState(false);
