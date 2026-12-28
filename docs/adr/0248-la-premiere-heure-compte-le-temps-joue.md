@@ -122,27 +122,28 @@ Qui vient attaquer ne change pas.
 durer environ 26 heures. Après un pillage, l'écran et le serveur peuvent donc encore désigner deux attaquants différents. Le corriger change qui
 attaque, pour tous les joueurs : à faire à part, avec ses mesures.
 
-## Mesures, et ce qui reste à mesurer
+## Mesures
 
-Les tableaux avant et après sont dans `docs/equilibrage/journal.md`. Aucune borne mesurée n'est franchie. Mesurée avant la fusion
+Les tableaux avant et après sont dans `docs/equilibrage/journal.md`. Mesurée avant la fusion
 avec les dix quêtes, la condition du propriétaire, le gros pilleur « globalement plus puissant », tient : il gagne 92 duels sur 96 contre le présent
-(93 avant), et finit plus puissant que le récolteur dans les huit mondes. Ses duels contre ceux qui n'attaquent jamais restent à lancer.
+(93 avant), et finit plus puissant que le récolteur dans les huit mondes. Après la fusion, `tournoi-mondes.test.ts` le confirme sur quatre mondes.
 
-**À remesurer après la fusion avec les dix quêtes (ADR 0247)**, sur le code final :
+**Remesuré après la fusion avec les dix quêtes (ADR 0247)** :
 
-- le retour deux heures plus tard, la première heure d'une traite et le défi du premier jour, mesurés avant la dernière version de `tripBack` ;
-- `pnpm test:mondes` : les 24 essais des mondes sont passés, mais `equilibre.test.ts` a échoué sans lire ses médianes (« le monde de graine 1
-  n'a pas laissé ses mesures »), et la cause n'est pas trouvée ;
-- `tournoi.test.ts` et `tournoi-mondes.test.ts` (`packages/bots/src`) : les duels contre ceux qui n'attaquent jamais ;
-- puis la saison, l'étalé ou les 96 duels, si quelque chose a bougé.
+- le retour deux heures plus tard rend bien le reste de l'heure (55 minutes après 3 minutes de jeu), et la première heure d'une traite ne change pas ;
+- `pnpm test:mondes` passe, 34 essais sur 34 ;
+- à la fin de la saison, aucun écart démontré pour qui naît au jour 9 ou 18 ;
+- **deux contrôles échouent dans `pnpm check`**, sur trois graines (`deplacements.test.ts`) et sur un seul monde (`tournoi.test.ts`). Sur 24 groupes
+  et 24 mondes fixés d'avance, aucune baisse du prix de la traversée ni dérive des lignées n'est démontrée ; une baisse de 0,36 h au plus en
+  zone 1 reste possible. Le prix d'une case ne bouge pas. Changer ces essais demande l'accord du propriétaire : ils sont laissés tels quels.
 
 Le robot au rythme humain (`packages/bots/src/human.ts`) pose maintenant une présence au début et à la fin de chaque connexion, comme un vrai
 appareil. Ceux de `simulate.ts` et de `first-session.ts` n'en posent pas : ils jouent sans partir, et leurs ordres acceptés sont leurs signes,
 sauf le profil « absent », dont l'écart est de quelques secondes par visite.
 
 Celui de dix connexions joue 15 minutes à chaque visite du premier jour : son heure couvre environ quatre visites au lieu
-d'une. Le propriétaire a accepté « environ 8 débutants sur 10 » pour le défi du premier jour : 20 sur 24 mesurés, comme
-avant, à remesurer après la fusion.
+d'une. Le propriétaire a accepté « environ 8 débutants sur 10 » pour le défi du premier jour, d'après 20 sur 24 mesurés. Sur 240 débutants, c'est
+plutôt 7 sur 10 (70 % ± 3), avec ou sans ce chantier : le premier chiffre était un bon tirage.
 
 ## Ce qu'on vérifie
 

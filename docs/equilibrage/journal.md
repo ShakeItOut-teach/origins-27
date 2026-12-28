@@ -6359,7 +6359,7 @@ en vrais pourcentages. Les trois mesures du retour, de la première heure et du 
 | — la plus longue attente                                           | 12 min 04 | 7 min 55   |
 
 « Retour » y donne les mêmes chiffres que « avant ». Première heure d'une traite : rien ne change (26 min 17 d'attente, la plus longue 2 min 30).
-Défi du premier jour : 20 débutants sur 24 avant et après, les mêmes.
+Défi du premier jour : 20 débutants sur 24 avant et après, les mêmes (240 débutants plus bas).
 
 | Saison, huit mondes              | tout au rang 20, jour médian | puissance finale (k) |
 | -------------------------------- | ---------------------------- | -------------------- |
@@ -6419,9 +6419,71 @@ Aucun ne rattrape celui du jour 1 (226 pour le présent, 254 pour le pilleur).
 Écart de puissance : pilleur −0,25 % ± 0,24, présent +0,70 % ± 0,28. L'avance du pilleur en troupes baisse de 1,9 point ± 0,7 en moyenne : petit, mais réel.
 Le monde 7/27/4 reste perdu ; « retour » seul y repoussait le présent du jour 24 au 25, « après » le remet au jour 24.
 
-**Contrôle en échec, à refaire** : une course des huit mondes a passé ses 24 essais, puis `equilibre.test.ts` s'est arrêté sur « le monde de graine 1
-n'a pas laissé ses mesures ». Ses médianes n'ont donc jamais été lues sur cette branche. La cause n'est pas trouvée.
+**Mesuré après la fusion avec les dix quêtes.** « Quêtes » est `a9326b09`, le jeu en ligne ; « fusion » est `46a0ce18`, ce chantier
+par-dessus. Mêmes parties des deux côtés, sur le code final.
 
-**À remesurer après la fusion avec les dix quêtes**, car elles changent les gains du premier jour : le retour deux heures plus tard, la première
-heure et le défi, sur le code final ; `pnpm test:mondes` ; `tournoi.test.ts` et `tournoi-mondes.test.ts`, les duels contre ceux qui n'attaquent
-jamais, pas encore lancés ici ; puis la saison, l'étalé ou les 96 duels si quelque chose a bougé.
+| Retour deux heures plus tard, puis une heure de jeu (huit parties) | quêtes    | fusion    |
+| ------------------------------------------------------------------ | --------- | --------- |
+| après 3 minutes de jeu : reste de l'heure                          | 0         | 55 min    |
+| — récoltes, chasses pendant l'heure rejouée                        | 7, 3      | 37, 18,5  |
+| — temps sous 3 points d'énergie                                    | 58 min 55 | 43 s      |
+| — la plus longue attente                                           | 7 min 16  | 2 min 31  |
+| après 20 minutes de jeu : reste de l'heure                         | 0         | 38 min    |
+| — récoltes, chasses pendant l'heure rejouée                        | 3, 4      | 26, 14    |
+| — temps sous 3 points d'énergie                                    | 59 min 08 | 18 min 41 |
+| — la plus longue attente                                           | 13 min 14 | 8 min 03  |
+
+Première heure d'une traite : rien ne change entre les deux (27 min 14 d'attente, la plus longue 2 min 25 ; en suivant le guide, 25 min 43 et
+2 min 31).
+
+**Défi du premier jour : l'heure de jeu réel n'y change rien, mais « 20 sur 24 » était un bon tirage.** Depuis les dix quêtes, le défi a son
+propre tirage, et les 24 mêmes débutants ne sont plus que 14 à le réussir, avec ou sans ce chantier. Sur 240 débutants, graines fixées
+d'avance : 74 % ± 3 avant les quêtes, 70 % ± 3 avec elles, 70 % ± 3 avec ce chantier, dont le résultat est le même pour les 240. L'écart dû
+aux quêtes, −3,8 points ± 3,9, ne se distingue pas du hasard ; sans les 24 premiers, déjà vus, c'est 73 % et 72 %. Le propriétaire avait accepté « environ 8 débutants sur 10 » : c'est plutôt 7.
+
+| Nés en cours de saison, huit mondes, puissance (k) au soir / 1 jour après / 3 jours après / à la fin | quêtes                   | fusion                   | écart à la fin |
+| ---------------------------------------------------------------------------------------------------- | ------------------------ | ------------------------ | -------------- |
+| présent, né au jour 9                                                                                | 5,2 / 9,3 / 18,9 / 169,8 | 5,3 / 9,4 / 19,4 / 171,4 | +1,5 % ± 1,1   |
+| présent, né au jour 18                                                                               | 2,0 / 5,6 / 17,0 / 57,6  | 4,0 / 7,1 / 18,1 / 61,4  | +4,1 % ± 2,5   |
+| pilleur, né au jour 9                                                                                | 4,4 / 9,8 / 20,9 / 215,4 | 4,3 / 9,5 / 20,9 / 222,3 | +2,0 % ± 1,7   |
+| pilleur, né au jour 18                                                                               | 2,1 / 4,6 / 15,3 / 72,3  | 3,4 / 5,8 / 14,9 / 81,5  | +6,0 % ± 4,0   |
+| présent, première visite de 60 minutes, né au jour 9                                                 | 5,4 / 9,7 / 18,6 / 170,1 | 5,4 / 9,5 / 17,7 / 169,3 | +1,7 % ± 1,5   |
+| présent, première visite de 60 minutes, né au jour 18                                                | 4,8 / 7,5 / 18,5 / 60,0  | 4,1 / 6,6 / 17,8 / 56,7  | −3,0 % ± 2,2   |
+
+Qui naît au jour 18 en courtes visites finit son premier soir plus fort (+54 % ± 21 pour le présent, +40 % ± 20 pour le pilleur). À la fin de
+la saison, aucun écart n'atteint deux erreurs types ; avec huit mondes, un écart de 3 % peut passer inaperçu.
+
+**Les huit mondes** : `pnpm test:mondes` passe, 34 essais sur 34, médianes comprises. Le message « n'a pas laissé ses mesures », vu une fois
+avant la fusion dans une course à un seul fil, n'est pas revenu ; sa cause n'est pas trouvée. `tournoi-mondes.test.ts` passe aussi : le pilleur
+bat le présent et le récolteur dans 8 paires de mondes sur 10 au moins.
+
+**Deux contrôles échouent dans `pnpm check`**, chacun sur les quelques parties qu'il regarde : `deplacements.test.ts` (graines 1 à 3, 3,97 h de
+sucre pour traverser la zone 1, il en faut plus de 4) et `tournoi.test.ts` (monde 7/27/4, une lignée du présent gagne ses 8 rencontres sur 8).
+Vraie baisse ou tirage ? Graines et mondes ont été écrits avant de lancer, et n'ont pas changé ensuite.
+
+| Traversée, 24 groupes de trois graines (1 à 72), heures de production | médiane, quêtes → fusion | minimum     | groupes à 4 h ou moins | écart apparié |
+| --------------------------------------------------------------------- | ------------------------ | ----------- | ---------------------- | ------------- |
+| zone 0, sucre                                                         | 6,00 → 6,23              | 5,40 → 5,31 | 0 → 0                  | +0,17 ± 0,07  |
+| zone 1, sucre                                                         | 6,08 → 6,12              | 4,34 → 3,97 | 0 → 1                  | −0,16 ± 0,10  |
+| zone 2, sucre                                                         | 5,61 → 5,91              | 3,94 → 3,67 | 1 → 1                  | +0,07 ± 0,16  |
+| zone 3, sucre                                                         | 6,11 → 5,88              | 5,13 → 4,88 | 0 → 0                  | −0,17 ± 0,13  |
+| zone 0, briques                                                       | 6,95 → 6,95              | 6,77 → 6,77 | 0 → 0                  | −0,02 ± 0,03  |
+| zone 1, briques                                                       | 4,94 → 4,94              | 4,70 → 4,70 | 0 → 0                  | +0,03 ± 0,02  |
+| zone 2, briques                                                       | 4,79 → 4,79              | 4,79 → 4,79 | 0 → 0                  | −0,04 ± 0,03  |
+| zone 3, briques                                                       | 4,40 → 4,40              | 4,40 → 4,37 | 0 → 0                  | +0,02 ± 0,01  |
+
+Aucun groupe n'atteint 8 h. La baisse en zone 1 n'est pas démontrée : 1,6 erreur type, et −0,12 h ± 0,11 sur les 18 groupes jamais vus avant.
+Elle reste possible, jusqu'à 0,36 h environ, ce qui laisserait la traversée près des six heures voulues. Avec les quêtes seules, les graines
+55 à 57 auraient déjà fait échouer l'essai, en zone 2. **Le prix d'une case ne bouge pas.**
+
+| Meilleure lignée sur 8 rencontres, 24 mondes | médiane, quêtes → fusion | mondes à 8 sur 8 | écart apparié |
+| -------------------------------------------- | ------------------------ | ---------------- | ------------- |
+| présent                                      | 6,5 → 6,75               | 1 → 2            | +0,13 ± 0,17  |
+| grand pilleur                                | 6,5 → 6,5                | 2 → 1            | +0,06 ± 0,18  |
+| récolteur                                    | 5,5 → 5,5                | 1 → 0            | +0,10 ± 0,16  |
+| paisible                                     | 6 → 6                    | 0 → 0            | +0,02 ± 0,10  |
+
+Aucune dérive ne se voit. Dans un seul monde, l'essai échouerait dans 2 mondes sur 24 avec les quêtes seules et dans 3 avec ce chantier. Les
+deux essais ne sont pas changés ici : la question est posée au propriétaire.
+
+**Pas rejoué après la fusion** : la saison en 40 mondes, le premier jour étalé et les 96 duels. Les tableaux du dessus datent d'avant.
