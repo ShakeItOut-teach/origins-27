@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { Browser, Server } from "./addressBoot";
 import { CALL_MS } from "./game/callTime";
+import type { DeviceAgent } from "./game/deviceAgent";
 import { hasLeft, openPassage, passageDoor } from "./game/passageDoor";
 import type { PassageDoor } from "./game/passageDoor";
 import { PASSAGE_KEY, passageStart } from "./game/passageRecord";
@@ -10,12 +11,11 @@ import { CrashScreen } from "./ui/CrashScreen";
 
 const WAIT_MS = 400;
 
-export interface PassagePlace {
+export interface PassagePlace extends DeviceAgent {
   readonly server: Server | null;
   readonly browser: Browser;
   readonly iphoneApp: boolean;
   readonly byLink: boolean;
-  readonly userAgent: string;
   readonly lang: () => Lang;
   readonly render: (page: ReactNode) => void;
 }

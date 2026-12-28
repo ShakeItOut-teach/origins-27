@@ -40,7 +40,7 @@ afterEach(() => {
 });
 
 const SESSION = { access: "a", refresh: "r" };
-const IPHONE = "Mozilla/5.0 (iPhone) CriOS/140";
+const IPHONE = { userAgent: "Mozilla/5.0 (iPhone) CriOS/140", maxTouchPoints: 5 };
 const settled = () => new Promise((done) => setTimeout(done, 0));
 
 function visit(saved: unknown, at: { iphoneApp?: boolean; session?: boolean; off?: boolean } = {}) {
@@ -55,7 +55,7 @@ function visit(saved: unknown, at: { iphoneApp?: boolean; session?: boolean; off
     later: () => undefined,
   } as unknown as Browser;
   const door = settlePassage({
-    ...{ browser, iphoneApp, byLink: false, userAgent: IPHONE, lang: () => "fr" as const },
+    ...{ browser, iphoneApp, byLink: false, ...IPHONE, lang: () => "fr" as const },
     server: off ? null : { url: "https://serveur.test", key: "k" },
     render: (page) => drawn.push(page as ReactElement),
   });
@@ -130,7 +130,7 @@ describe("le morceau du passage tarde (F-05)", () => {
     const [drawn, timers]: [ReactElement[], { run: () => void; ms: number }[]] = [[], []];
     let isOpen = false;
     void settle({
-      ...{ iphoneApp: true, byLink: false, userAgent: IPHONE, lang: () => "fr" as const },
+      ...{ iphoneApp: true, byLink: false, ...IPHONE, lang: () => "fr" as const },
       browser: {
         ...{ storage: () => storage, reload: () => undefined },
         later: (run: () => void, ms: number) => timers.push({ run, ms }),
@@ -187,7 +187,7 @@ describe("le morceau du passage n'arrive pas", () => {
     const drawn: ReactElement[] = [];
     let opened = false;
     void settle({
-      ...{ iphoneApp: false, byLink: false, userAgent: IPHONE, lang: () => "fr" as const },
+      ...{ iphoneApp: false, byLink: false, ...IPHONE, lang: () => "fr" as const },
       browser: {
         ...{ storage: () => storage, reload: () => undefined, later: () => undefined },
       } as unknown as Browser,

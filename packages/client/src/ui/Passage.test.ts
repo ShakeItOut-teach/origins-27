@@ -640,7 +640,7 @@ describe("l'entrée des Réglages", () => {
   });
 
   it("les étapes suivent le navigateur du joueur", () => {
-    const steps = (browser: "safari" | "chrome") =>
+    const steps = (browser: PassageDoor["browser"]) =>
       renderToStaticMarkup(
         createElement(PassageInstall, {
           ...{ lang: "fr", browser, onClose: () => undefined, onType: () => undefined },
@@ -649,5 +649,8 @@ describe("l'entrée des Réglages", () => {
     expect(steps("safari")).toContain("Ouvrir comme app web");
     expect(steps("chrome")).toContain("à droite de l’adresse");
     expect(steps("chrome").match(/<li/g)).toHaveLength(4);
+    expect(steps("other")).toContain("Ouvrez origins27.com dans Safari.");
+    expect(steps("other")).toContain("Ouvrir comme app web");
+    expect(steps("safari")).not.toContain("dans Safari");
   });
 });

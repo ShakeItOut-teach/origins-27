@@ -7,13 +7,16 @@ import { PassageSteps } from "./PassageSteps";
 import type { PassageStep } from "./PassageSteps";
 import { SheetFrame } from "./SheetFrame";
 
+const SAFARI = [
+  { text: "passage.install.safari.share", icon: "sendLink" },
+  { text: "passage.install.safari.add" },
+  { text: "passage.install.safari.done" },
+  { text: "passage.install.open" },
+] as const satisfies readonly PassageStep[];
+
 const STEPS = {
-  safari: [
-    { text: "passage.install.safari.share", icon: "sendLink" },
-    { text: "passage.install.safari.add" },
-    { text: "passage.install.safari.done" },
-    { text: "passage.install.open" },
-  ],
+  safari: SAFARI,
+  other: [{ text: "passage.install.other" }, ...SAFARI],
   chrome: [
     { text: "passage.install.chrome.share", icon: "sendLink" },
     { text: "passage.install.chrome.add" },

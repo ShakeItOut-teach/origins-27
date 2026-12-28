@@ -1,10 +1,12 @@
+import { isIphoneOrIpad } from "./deviceAgent";
+import type { DeviceAgent } from "./deviceAgent";
 import { readPassage, savePassage } from "./passageRecord";
 import type { Passage } from "./passageRecord";
 import type { SessionStorage } from "./session";
 
 export interface PassageDoor {
   readonly side: "app" | "browser";
-  readonly browser: "safari" | "chrome";
+  readonly browser: "safari" | "chrome" | "other";
   readonly open: (step: "find" | "type") => void;
 }
 
@@ -12,13 +14,17 @@ const LEFT: ReadonlySet<Passage["step"] | undefined> = new Set(["give", "swap", 
 
 export const hasLeft = (storage: SessionStorage): boolean => LEFT.has(readPassage(storage)?.step);
 
+const SAFARI = /Version\/[\d.]+ (Mobile\/\w+ )?Safari\/[\d.]+$/;
+
 export function passageDoor(
-  place: { readonly iphoneApp: boolean; readonly userAgent: string },
+  place: DeviceAgent & { readonly iphoneApp: boolean },
   open: PassageDoor["open"],
 ): PassageDoor | null {
-  if (!place.iphoneApp && !/iphone|ipad|ipod/i.test(place.userAgent)) return null;
-  const browser = /crios/i.test(place.userAgent) ? "chrome" : "safari";
-  return { side: place.iphoneApp ? "app" : "browser", browser, open };
+  if (place.iphoneApp) return { side: "app", browser: "safari", open };
+  if (!isIphoneOrIpad(place)) return null;
+  const isChrome = place.userAgent.includes("CriOS/");
+  const browser = isChrome ? "chrome" : SAFARI.test(place.userAgent) ? "safari" : "other";
+  return { side: "browser", browser, open };
 }
 
 export async function openPassage(

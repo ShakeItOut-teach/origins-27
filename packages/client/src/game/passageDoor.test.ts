@@ -8,8 +8,9 @@ const IPHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X)";
 const WAY_OUT = { step: "erase", secret: "s", loser: null };
 
 describe("où la porte du passage se montre (ADR 0237)", () => {
-  const door = (iphoneApp: boolean, userAgent: string) => {
-    const found = passageDoor({ iphoneApp, userAgent }, () => undefined);
+  const MAC = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15";
+  const door = (iphoneApp: boolean, userAgent: string, maxTouchPoints = 0) => {
+    const found = passageDoor({ iphoneApp, userAgent, maxTouchPoints }, () => undefined);
     return found === null ? null : [found.side, found.browser];
   };
 
@@ -18,7 +19,25 @@ describe("où la porte du passage se montre (ADR 0237)", () => {
     expect(door(false, `${IPHONE} CriOS/140.0 Safari/604.1`)).toEqual(["browser", "chrome"]);
     expect(door(true, IPHONE)).toEqual(["app", "safari"]);
     expect(door(false, "Mozilla/5.0 (Windows NT 10.0) Chrome/140.0")).toBeNull();
-    expect(door(false, "Mozilla/5.0 (Linux; Android 15) Chrome/140.0")).toBeNull();
+    expect(door(false, "Mozilla/5.0 (Linux; Android 15) Chrome/140.0", 5)).toBeNull();
+  });
+
+  it("un iPad qui s'annonce comme un Mac a la porte, un vrai Mac non", () => {
+    const safari = `${MAC} Version/26.0 Safari/605.1.15`;
+    expect(door(false, safari, 5)).toEqual(["browser", "safari"]);
+    expect(door(false, `${MAC} CriOS/140.0 Safari/605.1.15`, 5)).toEqual(["browser", "chrome"]);
+    expect(door(false, safari, 0)).toBeNull();
+  });
+
+  it("un autre navigateur d'iPhone n'est pas pris pour Safari", () => {
+    const others = [
+      "FxiOS/140.0 Mobile/15E148 Safari/605.1.15",
+      "Version/26.0 EdgiOS/140 Safari/604.1",
+    ];
+    for (const other of [...others, "Version/26.0 Mobile/15E148 Safari/604.1 Autre/1"])
+      expect(door(false, `${IPHONE} ${other}`)).toEqual(["browser", "other"]);
+    const mobile = "Version/26.0 Mobile/15E148 Safari/604.1";
+    expect(door(false, `${IPHONE} ${mobile}`)).toEqual(["browser", "safari"]);
   });
 });
 

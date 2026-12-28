@@ -113,12 +113,14 @@ window.addEventListener("appinstalled", () => {
   installEvent = null;
   installChanged();
 });
+const { userAgent, maxTouchPoints } = navigator;
+const agent = { userAgent, maxTouchPoints };
 const installer: Omit<Installer, "passage"> = {
   mode: () =>
     installMode({
       standalone: standalone(),
       canPrompt: installEvent !== null,
-      userAgent: navigator.userAgent,
+      ...agent,
     }),
   install() {
     void installEvent?.prompt();
@@ -184,7 +186,7 @@ const device = deviceKind(
 
 const passage = await settlePassage({
   server: trial ? null : SERVER,
-  ...{ browser, iphoneApp, byLink: linkReturn, userAgent: navigator.userAgent },
+  ...{ browser, iphoneApp, byLink: linkReturn, ...agent },
   lang: () => initialLang(window.localStorage, navigator.languages),
   render: (page) => {
     root.render(page);
