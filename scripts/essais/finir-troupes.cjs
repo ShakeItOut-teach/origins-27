@@ -39,6 +39,10 @@ const GONE = {
   fr: /cette recherche de niveau n’était plus en cours/,
   en: /that level research was no longer/,
 };
+const GONE_EVOLUTION = {
+  fr: /cette évolution n’était plus en cours/,
+  en: /that evolution was no longer/,
+};
 const DONE = { rankResearch: null, boostMs: 40 * HOUR };
 const TOO_FEW = { fr: /ne suffisent plus/, en: /no longer have enough/ };
 
@@ -81,6 +85,12 @@ const SCENES = {
     ...{ error: "nothingToBoost", late: { ...DONE, troopRank: 3 } },
     ...{ look: SAID, has: ["rank-next", "rank-note", SAID], misses: [ONE, WHOLE] },
   },
+  "niveau-refus-lance": {
+    ...{ state: { ...LONG, boosts: 40 * HOUR, level: 12, rich: true }, press: WHOLE },
+    ...{ word: "refus", error: "nothingToBoost", late: { ...DONE, troopRank: 3 }, says: GONE },
+    then: { press: "rank-research-go", order: { type: "researchRank" }, focus: "rank-research" },
+    ...{ has: ["rank-running", ONE], misses: ["rank-next", SAID] },
+  },
   "niveau-panne": {
     ...{ state: { ...LONG, boosts: 40 * HOUR }, press: WHOLE, word: "panne", misses: [ONE] },
   },
@@ -97,6 +107,13 @@ const SCENES = {
       says: TOO_FEW,
     },
     ...{ has: ["boost-whole-research", "boost-refused-research"], misses: ["evolution-note"] },
+  },
+  "evolution-refus-lance": {
+    ...{ state: { ...LONG, boosts: 40 * HOUR, level: 12, rich: true }, open: EVOLUTIONS },
+    ...{ root: "evolutions", press: "boost-whole-research", word: "refus", says: GONE_EVOLUTION },
+    ...{ error: "nothingToBoost", late: { research: null }, look: "boost-research" },
+    then: { press: "express-venom", order: { type: "research", evolution: "venom" } },
+    ...{ has: ["research", "boost-research"], misses: ["boost-refused-research"] },
   },
   "stock-assez": {
     ...{ state: { ...LONG, boosts: 40 * HOUR }, open: STOCK, root: "stock-boosts" },
@@ -133,7 +150,8 @@ const ORDERS = `(() => {
   const real = window.fetch.bind(window);
   window.fetch = (input, init) => {
     if (!/jeu\\/ordre$/.test(String(input?.url ?? input))) return real(input, init);
-    const { word, after, error } = window.__monde.word;
+    const { word, after, error, then } = window.__monde.word;
+    if (then !== undefined) window.__monde.word = then;
     const json = (body, status = 200) =>
       Promise.resolve(new Response(JSON.stringify(body), { status }));
     if (word === "attente") return new Promise(() => undefined);
@@ -191,18 +209,35 @@ function visitOf({ core, build }, scene) {
 
 function answered(core, { state }, { word = "bon", late }) {
   if (word !== "bon") return { state: { ...state, ...late } };
-  const order = core.boostChoices(state, "rankResearch").at(-1)?.order;
+  return ordered(core, state, core.boostChoices(state, "rankResearch").at(-1)?.order);
+}
+
+function ordered(core, state, order) {
   const step = order === undefined ? { ok: false } : core.applyOrder(state, order, state.now);
   return { state: step.ok ? step.state : state };
 }
 
-async function play(page, scene, visit, after) {
+async function launch(page, { says, then }, center) {
+  const text = await page.evaluate("document.body.innerText");
+  await center(then.press);
+  await page.tap(byId(then.press));
+  await sleep(1200);
+  const after = await page.evaluate("document.body.innerText");
+  const held = await page.evaluate("document.activeElement?.dataset.testid ?? null");
+  return [
+    ...(says[LANG].test(text) ? [] : [`absent avant de lancer : ${String(says[LANG])}`]),
+    ...(says[LANG].test(after) ? [`encore là : ${String(says[LANG])}`] : []),
+    ...(then.focus === undefined || held === then.focus ? [] : [`focus sur ${String(held)}`]),
+  ];
+}
+
+async function play(page, scene, visit, { after, then }) {
   await page.call("Network.enable");
   await page.call("Network.setBlockedURLs", { urls: ["*supabase.co*", "*origins27.com*"] });
   await page.before(
     stub({
       ...{ lang: LANG, visit, page: PAGE, local: LOCAL, told: {} },
-      word: { word: scene.word ?? "bon", after, error: scene.error ?? "noBoost" },
+      word: { word: scene.word ?? "bon", after, error: scene.error ?? "noBoost", then },
     }),
   );
   await page.before(ORDERS);
@@ -221,11 +256,13 @@ async function play(page, scene, visit, after) {
   await sleep(1200);
   if ((scene.open ?? LEVELS) !== STOCK) await closeWindows(page);
   const go = await page.evaluate(place("rank-research-go"));
+  const launched = scene.then === undefined ? [] : await launch(page, scene, center);
   await center(press === "legend-open" ? "legend" : (scene.look ?? scene.root ?? "rank-research"));
   await sleep(200);
   const under =
     from !== null && go !== null && go[0] < from[1] && from[0] < go[1] && go[2] < from[3];
-  return under ? ["« Rechercher » arrive sous le doigt qui a touché « Finir »"] : [];
+  if (under) launched.push("« Rechercher » arrive sous le doigt qui a touché « Finir »");
+  return launched;
 }
 
 async function check(page, scene) {
@@ -236,7 +273,7 @@ async function check(page, scene) {
   if (scene.lit !== undefined && (await page.evaluate(`${lookup(scene.lit)}?.disabled`)) !== false)
     found.push(`${scene.lit} est éteint`);
   const text = await page.evaluate("document.body.innerText");
-  if (scene.says !== undefined && !scene.says[LANG].test(text))
+  if (scene.says !== undefined && scene.then === undefined && !scene.says[LANG].test(text))
     found.push(`absent : ${String(scene.says[LANG])}`);
   return found;
 }
@@ -249,7 +286,10 @@ async function main() {
   const visits = new Map(
     names.map((name) => {
       const visit = visitOf({ core, build: states.build }, SCENES[name].state);
-      return [name, { visit, after: answered(core, visit, SCENES[name]) }];
+      const after = answered(core, visit, SCENES[name]);
+      const { then } = SCENES[name];
+      const next = then && { word: "bon", after: ordered(core, after.state, then.order) };
+      return [name, { visit, after, then: next }];
     }),
   );
   await states.close();
@@ -259,8 +299,8 @@ async function main() {
       for (const size of SIZES) {
         const mobile = size.width < 600;
         const page = await browser.page({ ...size, scale: mobile ? 2 : 1, mobile });
-        const { visit, after } = visits.get(name);
-        const found = await play(page, SCENES[name], visit, after);
+        const { visit, ...replies } = visits.get(name);
+        const found = await play(page, SCENES[name], visit, replies);
         found.push(...(await check(page, SCENES[name])));
         await shoot(page, OUT === null ? null : path.resolve(OUT), size, `${LANG}-${name}`);
         console.log(`${found.length === 0 ? "bon  " : "ÉCART"} ${LANG} ${name} ${size.width}`);
