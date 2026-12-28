@@ -77,6 +77,7 @@ function EnergyCounter({
   readonly lang: Lang;
   readonly t: Translate;
 }) {
+  const next = nextEnergyIn(state);
   return (
     <div className="counter counter-energy" data-testid="counter-energy">
       <EnergyIcon />
@@ -85,9 +86,9 @@ function EnergyCounter({
         <small>{fillText(t("counter.of"), { n: BALANCE.energy.max })}</small>
       </span>
       <span className="counter-label">{t("label.energy")}</span>
-      {state.energy < BALANCE.energy.max && (
+      {next !== null && state.energy < BALANCE.energy.max && (
         <span className="counter-next" data-testid="energy-next">
-          {fillText(t("counter.energyNext"), { t: formatDuration(nextEnergyIn(state), lang) })}
+          {fillText(t("counter.energyNext"), { t: formatDuration(next, lang) })}
         </span>
       )}
     </div>

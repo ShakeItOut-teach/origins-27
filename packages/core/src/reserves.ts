@@ -6,6 +6,7 @@
 import { BALANCE } from "@o27/data";
 import type { ResourceId, TroopId } from "@o27/data";
 import { crisisRate } from "./crisis";
+import { inFirstHour } from "./energy";
 import { upkeepRate } from "./hunt";
 import { spliceEnding } from "./splice-lots";
 import { capacity, productionRate } from "./stats";
@@ -24,13 +25,16 @@ export function netRate(state: PlayerState, resource: ResourceId): number {
   return made - (resource === "sugar" ? upkeepRate(state) : 0);
 }
 
-/** Le temps, en millisecondes, avant la prochaine énergie. */
-export function nextEnergyIn(state: PlayerState): number {
+function nextPointIn(state: PlayerState): number {
   return state.energyAt + BALANCE.energy.regenSeconds * 1000 - state.now;
 }
 
+export function nextEnergyIn(state: PlayerState): number | null {
+  return inFirstHour(state) ? null : nextPointIn(state);
+}
+
 export function energyIn(state: PlayerState, need: number): number {
-  return nextEnergyIn(state) + (need - state.energy - 1) * BALANCE.energy.regenSeconds * 1000;
+  return nextPointIn(state) + (need - state.energy - 1) * BALANCE.energy.regenSeconds * 1000;
 }
 
 export interface BirthUpkeep {

@@ -20,6 +20,7 @@ const NOTE_ORDERS: readonly (readonly [UpdateId, OrderType])[] = [
   ["genesPage", "chooseGenes"],
   ["evolutionPrice", "research"],
   ["quickFinish", "useBoost"],
+  ["queueFinish", "useBoost"],
   ["strongerSooner", "researchRank"],
   ["bigTroop", "trainTroop"],
   ["readyBirths", "trainTroop"],
@@ -28,6 +29,7 @@ const NOTE_ORDERS: readonly (readonly [UpdateId, OrderType])[] = [
   ["ownPortrait", "choosePortrait"],
   ["clearGifts", "donate"],
   ["queueRow", "unqueue"],
+  ["queueRunning", "unqueue"],
   ["swimmingCells", "sendHunt"],
   ["questChest", "claimQuest"],
   ["chestList", "openHeroChest"],
@@ -36,6 +38,7 @@ const NOTE_ORDERS: readonly (readonly [UpdateId, OrderType])[] = [
   ["trueHome", "moveCell"],
   ["exposedCell", "moveCell"],
   ["returnFights", "sendRaid"],
+  ["longerNight", "setNight"],
 ];
 
 const orderTier = (order: OrderType) =>

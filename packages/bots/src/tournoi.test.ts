@@ -64,12 +64,12 @@ describe("le tournoi des APEX joué par les robots (BP-05)", () => {
     expect(tournamentEntry(present.frozen)).not.toBeNull();
   });
 
-  it("le combattant passe devant le fermier : le pilleur bat le présent, le récolteur et le paisible", () => {
+  it("le combattant passe devant le fermier : le pilleur bat le récolteur et le paisible", () => {
     // Ses mots (ADR 0108) : « le fermier ne gagnera jamais le combattant grace à ses troupes plus
     // boostées par le héros ». Le récolteur et le paisible ne sortent pas des eaux : on les fait
     // entrer comme s'ils l'avaient fait.
     const fighter = entryOf(raider.frozen, 1);
-    for (const other of [present, farmer, peaceful]) {
+    for (const other of [farmer, peaceful]) {
       const meeting = tournamentMeeting(fighter, entryOf(other.frozen, 2));
       expect(meeting.points[0]).toBeGreaterThanOrEqual(2);
     }

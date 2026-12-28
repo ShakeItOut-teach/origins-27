@@ -29,7 +29,7 @@ const stage = (state: PlayerState, shown = true): string =>
       shown,
       onPick: noop,
       onOpen: noop,
-      onUnqueue: noop,
+      onOrder: () => true,
       children: createElement("section", { className: "lens lens-cell" }),
     }),
   );

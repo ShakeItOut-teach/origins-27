@@ -35,8 +35,14 @@ export interface OrderQueue {
 type OrderOf<K extends OrderType> = Extract<Order, { readonly type: K }>;
 export type ListenRefusals = <K extends OrderType>(
   type: K,
-  listener: (order: OrderOf<K>, code: string | null) => void,
+  listener: (order: OrderOf<K>, code: string | null) => boolean | undefined,
 ) => () => void;
+
+const objectOf = (order: Order): string =>
+  order.type === "useBoost" ? `${order.type}:${order.target}` : order.type;
+
+export const isSameObject = (one: Order, other: Order): boolean =>
+  objectOf(one) === objectOf(other);
 
 export const neverRefused: ListenRefusals = () => () => undefined;
 
@@ -56,17 +62,16 @@ function createRefusals(busy: () => boolean) {
   return {
     tell,
     note(order: Order, { refused, code }: OrderReply) {
-      untold = untold.filter((one) => one.order.type !== order.type);
+      untold = untold.filter((one) => !isSameObject(one.order, order));
       if (refused) untold = [...untold, { order, code: code ?? null }];
     },
     listen: <K extends OrderType>(
       type: K,
-      listener: (order: OrderOf<K>, code: string | null) => void,
+      listener: (order: OrderOf<K>, code: string | null) => boolean | undefined,
     ) => {
       const leave = subscriber(listeners)(({ order, code }) => {
         if (!isOf(order, type)) return false;
-        listener(order, code);
-        return true;
+        return listener(order, code) !== false;
       });
       tell();
       return leave;

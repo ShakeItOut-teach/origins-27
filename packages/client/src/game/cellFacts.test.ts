@@ -122,11 +122,16 @@ describe("la légende du « ? » de la Cellule", () => {
     expect(entries.find((entry) => entry.id === "organelle-vacuole")?.text).toBe("Vacuole");
   });
 
-  it("et aucune autre : sans file, pas d'icône de file", () => {
-    const state = { ...queued(), buildQueue: [] };
+  it("et aucune autre : sans chantier ni file, pas d'icône de file", () => {
+    const state = { ...queued(), buildQueue: [], construction: null };
     const ids = cellLegend(state, "fr").map((entry) => entry.id);
     expect(ids).not.toContain("queue");
     expect(ids).toContain("level");
+  });
+
+  it("un chantier qui avance, rien n'attendant : la file a son bouton, donc son icône", () => {
+    const ids = cellLegend({ ...queued(), buildQueue: [] }, "fr").map((entry) => entry.id);
+    expect(ids).toContain("queue");
   });
 });
 
