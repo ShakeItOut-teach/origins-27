@@ -194,7 +194,7 @@ async function main() {
     }),
     donner_passage(a) {
       passage.secret = a.p_secret;
-      return "donne";
+      return { etat: "donne", expire: a.p_maintenant + a.p_duree_ms };
     },
     attendre_passage: () => ({ etat: "parti", secret: passage.secret, vide: true }),
     reprendre_passage: () => "parti",

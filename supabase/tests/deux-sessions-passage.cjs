@@ -71,7 +71,7 @@ const ouvrir = (qui, pour) => `
     ${String(T)}, ${String(DUREE)}) ->> 'etat';`;
 const donner = (qui, recu) => `
   select public.donner_passage('${CODE[qui]}', '${CLE}', '${NAVIGATEUR}', '${RECU[recu]}',
-    'SECRET-${recu}', ${String(T + 1)}, ${String(DUREE)});`;
+    'SECRET-${recu}', ${String(T + 1)}, ${String(DUREE)}) ->> 'etat';`;
 const prendre = (qui, pour) => `
   select public.attendre_passage('${PREUVE[qui]}', '${pour}', false, ${String(T + 2)}) ->> 'etat';`;
 const garder = `
@@ -113,6 +113,11 @@ const ESSAIS = {
     avant: "",
     ordres: [garder, donner("appli", "un")],
     voulu: "inconnu puis perime",
+  },
+  "la partie est gardée pendant qu'on la donne ailleurs : elle part là-bas": {
+    avant: donner("appli", "un"),
+    ordres: [garder, donner("tablette", "deux")],
+    voulu: "garde puis donne",
   },
   "un code s'ouvre pendant que le même joueur donne sa partie : aucun blocage croisé": {
     avant: VIEUX,

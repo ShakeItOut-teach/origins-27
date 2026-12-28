@@ -244,18 +244,22 @@ async function give(ask: Ask): Promise<GameResponse> {
   const open = seen.etat === "ouvert" && typeof cle === "string" && typeof sel === "string";
   const sealed = open ? await encryptPush(crypto, { p256dh: cle, auth: sel }, session) : null;
   if (open && sealed === null) return said("expired");
-  const reply = await mustCall(deps.db, "donner_passage", {
-    p_code: code,
-    p_cle: open ? cle : "",
-    p_de: caller.playerId,
-    p_recu: textIn(body, "recu"),
-    p_secret: sealed === null ? "-" : toB64url(sealed),
-    p_maintenant: now,
-    p_duree_ms: PASSAGE_MS,
-  });
-  const status = GIVE[String(reply)];
+  const reply = answerOf(
+    await mustCall(deps.db, "donner_passage", {
+      p_code: code,
+      p_cle: open ? cle : "",
+      p_de: caller.playerId,
+      p_recu: textIn(body, "recu"),
+      p_secret: sealed === null ? "-" : toB64url(sealed),
+      p_maintenant: now,
+      p_duree_ms: PASSAGE_MS,
+    }),
+    "donner_passage",
+  );
+  const status = GIVE[reply.etat];
   if (status === undefined) throw unreadable("donner_passage");
-  return said(status, status === "ready" ? { left: PASSAGE_MS } : {});
+  if (status !== "ready") return said(status);
+  return said(status, { left: countIn(reply, "expire", "donner_passage") - now });
 }
 
 type Step = readonly [Shape, (ask: Ask) => Promise<GameResponse>];

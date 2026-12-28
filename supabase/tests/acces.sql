@@ -5879,12 +5879,17 @@ begin
     <> jsonb_build_object('etat', 'ouvert', 'expire', t + quart) then
     raise exception 'ECHEC : l''application qui attend ne le sait pas';
   end if;
-  if public.donner_passage('47291836', autre_cle, navigateur, r1, 'SECRET', t + 6, quart) <> 'perime' then
+  if public.donner_passage('47291836', autre_cle, navigateur, r1, 'SECRET', t + 6, quart)
+    ->> 'etat' <> 'perime' then
     raise exception 'ECHEC : la partie part, chiffrée pour une autre application';
   end if;
-  if public.donner_passage('47291836', cle, navigateur, r1, 'SECRET', t + 6, quart) <> 'donne'
-    or public.donner_passage('47291836', cle, navigateur, r1, 'AUTRE', t + 7, quart) <> 'donne'
-    or public.donner_passage('47291836', cle, joue, r1, 'AUTRE', t + 7, quart) <> 'perime' then
+  rendu := public.donner_passage('47291836', cle, navigateur, r1, 'SECRET', t + 6, quart);
+  if rendu <> jsonb_build_object('etat', 'donne', 'expire', t + 6 + quart)
+    or public.donner_passage('47291836', cle, navigateur, r1, 'AUTRE', t + 7, quart) <> rendu
+    or public.donner_passage('47291836', cle, navigateur, r1, 'AUTRE', t + 6 + quart, quart)
+      ->> 'etat' <> 'perime'
+    or public.donner_passage('47291836', cle, joue, r1, 'AUTRE', t + 7, quart)
+      ->> 'etat' <> 'perime' then
     raise exception 'ECHEC : donner sa partie n''est pas rejouable, ou l''est par un autre';
   end if;
   if public.reprendre_passage(r1, false, t + 8) <> 'attente' then
@@ -5899,6 +5904,10 @@ begin
   end if;
   if public.attendre_passage(a, appli, false, t + 40 * un_jour) <> rendu then
     raise exception 'ECHEC : une réponse perdue, redemandée plus tard, perd la partie';
+  end if;
+  if public.donner_passage('47291836', cle, navigateur, r1, 'AUTRE', t + 10, quart)
+    <> '{"etat":"parti"}'::jsonb then
+    raise exception 'ECHEC : un envoi rejoué ne dit pas que la partie est arrivée';
   end if;
   if public.reprendre_passage(r1, true, t + 10) <> 'parti' then
     raise exception 'ECHEC : une partie partie est aussi reprise par le navigateur';
@@ -5974,7 +5983,8 @@ begin
 
   perform public.ouvrir_passage(mail, d, '44444444', cle, sel, t, quart);
   if public.reprendre_passage(r4, true, t + 1) <> 'inconnu'
-    or public.donner_passage('44444444', cle, navigateur, r4, 'TARD', t + 2, quart) <> 'perime' then
+    or public.donner_passage('44444444', cle, navigateur, r4, 'TARD', t + 2, quart)
+      ->> 'etat' <> 'perime' then
     raise exception 'ECHEC : gardée ici, la partie part quand l''envoi arrive en retard';
   end if;
   if public.voir_passage('44444444', navigateur, t + 3) ->> 'etat' <> 'ouvert' then

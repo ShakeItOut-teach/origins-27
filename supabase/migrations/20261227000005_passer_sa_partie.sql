@@ -141,15 +141,14 @@ create function public.donner_passage (
   p_secret text,
   p_maintenant bigint,
   p_duree_ms bigint
-) returns text
+) returns jsonb
 language plpgsql
 security definer
 set search_path = ''
 as $$
 declare
   v public.passages%rowtype;
-  v_avant integer;
-  v_repris integer;
+  v_avant text[];
 begin
   if p_de is null or p_recu is null or length(coalesce(p_secret, '')) < 1
     or p_duree_ms is null or p_duree_ms not between 1 and 3600000 then
@@ -160,29 +159,41 @@ begin
 
   select * into v from public.passages p where p.recu = p_recu for update;
   if found then
-    return case when v.de = p_de and v.etat in ('pret', 'parti') then 'donne' else 'perime' end;
+    if v.de is distinct from p_de then
+      return jsonb_build_object('etat', 'perime');
+    end if;
+    if v.etat = 'parti' then
+      return jsonb_build_object('etat', 'parti');
+    end if;
+    if v.etat = 'pret' and v.expire > p_maintenant then
+      return jsonb_build_object('etat', 'donne', 'expire', v.expire);
+    end if;
+    return jsonb_build_object('etat', 'perime');
   end if;
 
   select * into v from public.passages p
   where p.code = p_code and p.cle = p_cle and p.etat = 'ouvert'
   for update;
   if not found or v.expire <= p_maintenant or v.pour is null or v.pour = p_de then
-    return 'perime';
+    return jsonb_build_object('etat', 'perime');
   end if;
 
-  select count(*) into v_avant from public.passages p where p.de = p_de and p.etat = 'pret';
+  v_avant := array(
+    select p.preuve from public.passages p where p.de = p_de and p.etat = 'pret'
+  );
   update public.passages p set etat = 'annule', secret = ''
   where p.de = p_de and p.etat = 'pret';
-  get diagnostics v_repris = row_count;
-  if v_repris < v_avant then
-    return 'parti';
+  if exists (
+    select 1 from public.passages p where p.preuve = any (v_avant) and p.etat = 'parti'
+  ) then
+    return jsonb_build_object('etat', 'parti');
   end if;
 
   update public.passages p
   set etat = 'pret', de = p_de, recu = p_recu, secret = p_secret,
     expire = p_maintenant + p_duree_ms
   where p.preuve = v.preuve;
-  return 'donne';
+  return jsonb_build_object('etat', 'donne', 'expire', p_maintenant + p_duree_ms);
 end;
 $$;
 

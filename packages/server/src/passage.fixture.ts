@@ -66,17 +66,22 @@ function passagesTable(played: ReadonlySet<string>, taken: Set<string>) {
   };
   const give = (a: Args): unknown => {
     const known = rows.find((row) => row.recu === a.p_recu);
-    if (known !== undefined)
-      return known.de === a.p_de && known.etat !== "annule" ? "donne" : "perime";
     const now = Number(a.p_maintenant);
+    if (known !== undefined) {
+      if (known.de !== a.p_de) return { etat: "perime" };
+      if (known.etat === "parti") return { etat: "parti" };
+      return known.etat === "pret" && known.expire > now
+        ? { etat: "donne", expire: known.expire }
+        : { etat: "perime" };
+    }
     const row = rows.find(
       (one) => one.code === a.p_code && one.cle === a.p_cle && one.etat === "ouvert",
     );
-    if (row === undefined || row.expire <= now) return "perime";
+    if (row === undefined || row.expire <= now) return { etat: "perime" };
     rows.filter((one) => one.de === a.p_de && one.etat === "pret").forEach(drop);
     Object.assign(row, { etat: "pret", de: a.p_de, recu: a.p_recu, secret: a.p_secret });
     row.expire = now + Number(a.p_duree_ms);
-    return "donne";
+    return { etat: "donne", expire: row.expire };
   };
   const wait = (a: Args): unknown => {
     const row = rows.find((one) => one.preuve === a.p_preuve && one.pour === a.p_pour);

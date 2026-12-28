@@ -136,8 +136,11 @@ function giving(rows: readonly Row[], time: Time, kept: ReadonlySet<string>): As
       return row.state === "open" && alive(row) ? say("open", { minutes: 2 }) : say("expired");
     }
     const given = rows.find((one) => one.receipt === body.recu);
+    if (given?.state === "gone") return say("gone");
     if (given !== undefined)
-      return say(given.state === "off" ? "expired" : "ready", { left: LIFE });
+      return given.state === "ready" && alive(given)
+        ? say("ready", { left: given.until - time.now })
+        : say("expired");
     if (kept.has(String(body.recu)) || row?.state !== "open" || !alive(row)) return say("expired");
     const sealed = await seal(row, JSON.stringify({ access, refresh: body.jeton }));
     const until = time.now + LIFE;

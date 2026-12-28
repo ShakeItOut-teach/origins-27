@@ -71,6 +71,24 @@ describe("le passage d'une partie vers l'application (ADR 0237)", () => {
     expect((await wait(t)).body).toEqual({ status: "unknown" });
   });
 
+  it("un don renvoyé rend le temps qui reste, puis dit que la partie est arrivée", async () => {
+    const t = setup();
+    const code = await open(t);
+    await give(t, code);
+    t.time.now += 12 * 60_000;
+    expect((await give(t, code)).body).toEqual({ status: "ready", left: 3 * 60_000 });
+    await wait(t);
+    expect((await give(t, code)).body).toEqual({ status: "gone" });
+  });
+
+  it("un don renvoyé après son délai ne l'a pas prolongé", async () => {
+    const t = setup();
+    const code = await open(t);
+    await give(t, code);
+    t.time.now += PASSAGE_MS;
+    expect((await give(t, code)).body).toEqual({ status: "expired" });
+  });
+
   it("deux ordres en même temps : la partie est prise ou reprise, jamais les deux", async () => {
     for (const first of ["wait", "back"] as const) {
       const t = setup();
