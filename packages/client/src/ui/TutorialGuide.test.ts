@@ -121,11 +121,17 @@ describe("le guide du tuto (ADR 0137, ADR 0235)", () => {
     expect(spaced.map((match) => match[1]?.trim())).toEqual([".tree-detail:has([data-tuto-ring])"]);
   });
 
-  it("dans la liste des rivaux, dès 375 px, il se tient sur les pointillés, hors des gardes", () => {
+  it("dans la liste des rivaux, il reste dans sa rangée, hors des noms, des gardes et des durées", () => {
+    const narrow = rule(".rival[data-tuto-ring]");
+    expect(narrow).toContain("--tuto-guide-turn: 55deg;");
+    expect(narrow).toContain("--tuto-guide-top: calc(50% - 27px);");
+    expect(narrow).toContain("--tuto-guide-left: -14px;");
     const wide = /@media \(min-width: 375px\) \{([\s\S]*?)\n\}/.exec(
       sheet("./TutorialGuideArt.css"),
     )?.[1];
-    expect(wide).toMatch(/\.rival\[data-tuto-ring\] \{[^}]*--tuto-guide-left: calc\(50% - 4px\);/);
+    expect(wide).toMatch(
+      /\.rival\[data-tuto-ring\] \{\s*--tuto-guide-turn: -55deg;\s*--tuto-guide-top: calc\(100% - 45px\);\s*--tuto-guide-left: calc\(100% - 62px\);/,
+    );
     expect(sheet("./RivalsView.css")).toContain("@media (max-width: 374px)");
   });
 

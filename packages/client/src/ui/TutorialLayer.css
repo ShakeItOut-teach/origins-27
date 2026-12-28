@@ -110,6 +110,10 @@
 .rival:is([data-tuto-ring], [data-tuto-also]) {
   --tuto-line: 4px;
   --tuto-offset: -2px;
+
+  width: calc(100% + 2 * var(--space-1));
+  margin-inline: calc(-1 * var(--space-1));
+  padding-inline: var(--space-1);
 }
 
 /* Un élément pas encore placé le devient, pour que le guide s'accroche à lui (tutorialFrame.ts). */

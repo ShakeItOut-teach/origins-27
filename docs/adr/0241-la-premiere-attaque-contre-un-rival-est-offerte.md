@@ -28,7 +28,7 @@ Ce que le code faisait, reproduit par des essais avant d'y toucher :
 3. **Le guide montre tous les rivaux qu'on peut attaquer.** La petite cellule reste sur le premier, avec le cadre qui respire ; les autres
    portent le même cadre, fixe. Pour tous, le premier compris, il fait 4 px et se pose sur leur filet. Au clavier, celui du guide passe à l'accent
    et s'arrête de respirer tant qu'il a le focus, sur tout élément montré : avant, le focus ne s'y voyait pas (F-11). Un allié, un rival encore sur ses gardes, un joueur protégé ou trop jeune n'en porte pas. L'objectif devient « Attaquez le rival de votre choix. »
-   Dès 375 px, la petite cellule se tient au milieu de la rangée, sur les pointillés : plus à droite, elle cachait la garde du rival d'en dessous.
+   Dans la liste, la petite cellule se tient dans la rangée encadrée : dès 375 px, couchée sous la garde, à droite de la durée ; plus étroit, debout sur le bord gauche de la vignette. Elle ne cache ni nom, ni garde, ni durée. La rangée encadrée s'élargit de 4 px de chaque côté, sans rien décaler : le cadre ne touche pas la garde.
 4. **Attaquer n'importe quel rival, robot ou joueur, finit le tuto**, depuis la liste ou la carte, avant ou pendant le tuto, même si
    l'attaque est ensuite annulée.
 5. **Offerte une seule fois** : l'annuler, la rejouer ou en lancer deux au même instant ne la redonne pas.
@@ -97,7 +97,8 @@ monte aussi parce qu'une attaque déjà rentrée finit maintenant le tuto. Les r
 - `server/sorties.test.ts` : contre un vrai joueur, l'ordre rejoué, l'annulation, deux départs au même instant, le cadeau déjà pris, un site
   resté ouvert en 45, les deux gestes comptés.
 - `game/useTutorial.test.ts` : les cadres, un autre rival que celui du guide et son cadeau, l'attaque d'avant le tuto, « Non merci » sans cadeau.
-- `game/tutorialGoals.test.ts`, `game/tutorialFrame.test.ts`, `ui/RivalSheetBlocked.test.ts`, `ui/TutorialLayer.test.ts` (le dessin des cadres).
+- `game/tutorialGoals.test.ts`, `game/tutorialFrame.test.ts`, `ui/RivalSheetBlocked.test.ts`, `ui/TutorialLayer.test.ts` (le dessin des cadres),
+  `ui/TutorialGuide.test.ts` (la place de la petite cellule dans la liste).
 - `game/tutorialRun.test.ts` : un tuto déjà fait, lancé depuis l'aide, ne compte pas de premier geste.
 - `scripts/essais/premiere-attaque.cjs` : la liste, la fiche et la carte dans un navigateur, quatre tailles et deux langues. Lancé et regardé
   le 28/12/2026 (320, 375, 412 et 1280 px).

@@ -37,6 +37,7 @@ const CHANGE = `${SLOW}
     alliance: state.alliance === null ? null : { ...state.alliance, banner: "lum" },
   });
   for (const id of scene.resting ?? []) state.placeReadyAt[id] = state.now + 7_200_000;
+  for (const id of scene.spied ?? []) state.spiedUntil[id] = state.now + 3_540_000;
   Object.assign(state.troops, { hunter: 60, armored: 60, swift: 60 });
   Object.assign(state.organelles, { nursery: 6, symbiosome: 1, receptor: scene.receptor ?? 3 });
   state.heroes.arrival = Math.max(0, state.heroes.arrival - 1);`;
@@ -74,19 +75,60 @@ async function openList(page) {
 const saved = `JSON.parse(localStorage.getItem("${SAVE}"))`;
 const problem = (bad, text) => (bad ? [text] : []);
 
+const LONG_NAME = "Mirtal-des-Fonds";
+const NAMES = `[...document.querySelectorAll(".rival-name-text")].map((one) => one.firstChild)`;
+
 const LIST = `(() => {
   const ids = (selector) => [...document.querySelectorAll(selector)].map((one) => one.dataset.testid);
+  const box = (one) => one.getBoundingClientRect();
+  const rows = [...document.querySelectorAll(".rival")];
   const guide = document.querySelector("[data-tuto-ring]");
-  const row = guide?.getBoundingClientRect();
-  const place = guide && getComputedStyle(guide, "::after");
-  const x = row && row.left + guide.clientLeft + parseFloat(place.left);
-  const y = row && row.top + guide.clientTop + parseFloat(place.top);
+  const dots = [];
+  if (guide !== null) {
+    const row = box(guide);
+    const place = getComputedStyle(guide, "::after");
+    const turn = parseFloat(getComputedStyle(guide).getPropertyValue("--tuto-guide-turn"));
+    const lean = ((turn - 35) * Math.PI) / 180;
+    const x = row.left + guide.clientLeft + parseFloat(place.left) + 26;
+    const y = row.top + guide.clientTop + parseFloat(place.top) + 26;
+    for (let along = -23; along <= 32; along++)
+      for (let across = -13; across <= 13; across++)
+        dots.push([
+          x + across * Math.cos(lean) - along * Math.sin(lean),
+          y + across * Math.sin(lean) + along * Math.cos(lean),
+        ]);
+  }
   const hides = (one) => {
-    const { left, right, top, bottom } = one.getBoundingClientRect();
-    return x + 48 > left && x + 10 < right && y + 46 > top && y + 8 < bottom;
+    const text = document.createRange();
+    text.selectNodeContents(one);
+    const { left, top, bottom } = box(text);
+    const right = Math.min(box(text).right, box(one).right);
+    return dots.some(([x, y]) => x > left && x < right && y > top && y < bottom);
   };
+  const crossed = (one) =>
+    box(one.querySelector(".rival-guard")).right >
+    box(one).right + parseFloat(getComputedStyle(one).outlineOffset);
+  const names = ${NAMES};
+  const real = names.map((one) => one.data);
+  const hidden = new Set();
+  for (const long of [null, "${LONG_NAME}", "W".repeat(16)]) {
+    names.forEach((one, index) => (one.data = long ?? real[index]));
+    for (const one of document.querySelectorAll(".rival-name-text, .rival-guard, .rival-state"))
+      if (hides(one)) hidden.add(one.className);
+  }
+  names.forEach((one, index) => (one.data = real[index]));
+  const places = () => JSON.stringify(rows.flatMap((one) => [...one.children].map(box)));
+  const chosen = rows.filter((one) => one.matches("${FRAMED}"));
+  const before = places();
+  const marks = chosen.map((one) =>
+    ["data-tuto-ring", "data-tuto-also"].map((name) => [name, one.getAttribute(name)]));
+  chosen.forEach((one, index) => marks[index].forEach(([name]) => one.removeAttribute(name)));
+  const moved = places() !== before;
+  chosen.forEach((one, index) =>
+    marks[index].forEach(([name, value]) => value !== null && one.setAttribute(name, value)));
   return {
-    hidden: [...document.querySelectorAll(".rival-guard")].filter(hides).length,
+    hidden: [...hidden], crossed: chosen.filter(crossed).length, moved,
+    out: chosen.some((one) => box(one).left < 2 || box(one).right > innerWidth - 2),
     open: ids("${RIVALS}"), framed: ids("${FRAMED}"),
     guides: document.querySelectorAll("[data-tuto-ring]").length,
     sideways: document.documentElement.scrollWidth > innerWidth,
@@ -143,30 +185,34 @@ async function dockProblems(page, { offer, spy, off = false }) {
 }
 
 async function listProblems(page) {
-  const { hidden, open, framed, guides, sideways } = await page.evaluate(LIST);
+  const seen = await page.evaluate(LIST);
+  const { hidden, crossed, moved, out, open, framed, guides, sideways } = seen;
   return [
     ...problem(open.length < 2, `${String(open.length)} rival à portée : la scène ne prouve rien`),
     ...problem(
       open.join() !== framed.join(),
       `encadrés : ${framed.join()} ; à portée : ${open.join()}`,
     ),
-    ...problem(hidden > 0, "la petite cellule cache une garde"),
+    ...problem(hidden.length > 0, `la petite cellule cache : ${hidden.join()}`),
+    ...problem(crossed > 0, `${String(crossed)} gardes touchées par le cadre`),
+    ...problem(moved, "le cadre décale la rangée"),
+    ...problem(out, "un cadre touche le bord de l'écran"),
     ...problem(guides !== 1, `${String(guides)} petites cellules`),
     ...problem(sideways, "la page dépasse en largeur"),
   ];
 }
 
-async function middleOf(page) {
+async function rivalsOf(page) {
   await play(page, {});
   await openList(page);
-  const ids = await page.evaluate(
+  return page.evaluate(
     `[...document.querySelectorAll("${RIVALS}")].map((one) => one.dataset.testid.slice("rival-".length))`,
   );
-  return ids.slice(1, 2);
 }
 
 async function list(page, { photo }) {
-  const resting = await middleOf(page);
+  const [first, second] = await rivalsOf(page);
+  const resting = [second];
   const found = [];
   for (const [tutorial, name] of [
     ["Attack", "liste-attaquer"],
@@ -192,6 +238,16 @@ async function list(page, { photo }) {
       await photo(`${name}-${shot}`);
     }
   }
+  await page.evaluate(`${NAMES}.forEach((one) => (one.data = "${LONG_NAME}"))`);
+  await photo("liste-nom-long");
+  await play(page, { resting, spied: [first] }, "Attack");
+  await openList(page);
+  const spied = await page.evaluate(count(".rival[data-tuto-ring] .rival-state.is-phrase"));
+  found.push(
+    ...problem(spied !== 1, "liste-espionne : le premier rival n'est pas espionné"),
+    ...(await listProblems(page)).map((text) => `liste-espionne : ${text}`),
+  );
+  await photo("liste-espionne");
   return found;
 }
 

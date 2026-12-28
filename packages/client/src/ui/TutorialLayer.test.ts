@@ -81,6 +81,10 @@ describe("le cadre des éléments montrés (ADR 0092, ADR 0241)", () => {
     expect(rule(".rival:is([data-tuto-ring], [data-tuto-also])")).toMatch(
       /--tuto-line: 4px;\s*--tuto-offset: -2px;/,
     );
+    const row = rule(".rival:is([data-tuto-ring], [data-tuto-also])");
+    expect(row).toContain("width: calc(100% + 2 * var(--space-1));");
+    expect(row).toContain("margin-inline: calc(-1 * var(--space-1));");
+    expect(row).toContain("padding-inline: var(--space-1);");
   });
 });
 
