@@ -105,7 +105,9 @@ export function RankResearch(props: Props) {
   const start = (at: number): void => {
     const again = isTooSoon(finished.current, at);
     finished.current = again ? at : null;
-    if (!again && onOrder({ type: "researchRank" }) !== false) setStarts((n) => n + 1);
+    if (again || onOrder({ type: "researchRank" }) === false) return;
+    setStarts((n) => n + 1);
+    worked(true);
   };
   return (
     <section

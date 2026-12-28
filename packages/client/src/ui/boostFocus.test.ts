@@ -38,6 +38,7 @@ type Given = ReactElement<{
   readonly "data-testid"?: string;
   readonly target?: BoostTarget;
   readonly onOrder: (order: Order) => boolean;
+  readonly onStart?: (at: number) => void;
 }>;
 type Page = (props: never) => unknown;
 
@@ -82,6 +83,7 @@ function finished(
     body,
     pressed,
     state: () => state,
+    parts: () => walk(view.tree()) as Given[],
     show: (active: object) => {
       screen.activeElement = active;
       view.set(opens(state, onOrder)[1]);
@@ -161,6 +163,25 @@ describe("« Finir » au clavier, sans travail suivant (F-11)", () => {
       alone("rankResearch", 9 * HOUR),
     );
     expect(page.state()).toMatchObject({ rankResearch: null, troopRank: 2, boostMs: 6 * HOUR });
+    page.show(page.body);
+    expect(page.screen.activeElement).toBe(page.root);
+  });
+
+  it("« Rechercher le niveau » s'en va une fois touché : le focus revient aux niveaux", () => {
+    const first = alone("rankResearch", 9 * HOUR);
+    const rich = 90_000_000_000;
+    const page = finished(levels, "rank-research", BoostTools, "rankResearch", {
+      ...first,
+      resources: { sugar: rich, bricks: rich, proteins: rich },
+      organelles: { ...first.organelles, nursery: 12, reticulum: 12, wall: 12, vacuole: 12 },
+    });
+    page.show(page.pressed);
+    expect(page.screen.activeElement).toBe(page.pressed);
+    page
+      .parts()
+      .find((one) => one.props.onStart !== undefined)
+      ?.props.onStart?.(9000);
+    expect(page.state().rankResearch?.rank).toBe(3);
     page.show(page.body);
     expect(page.screen.activeElement).toBe(page.root);
   });
