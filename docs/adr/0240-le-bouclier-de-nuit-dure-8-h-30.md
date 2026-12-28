@@ -1,7 +1,7 @@
 # ADR 0240 — Le bouclier de nuit dure 8 h 30
 
 Date : 2026-12-27 · État : acceptée pour la durée (décision du propriétaire, citée entre guillemets) ; proposée pour ce qui est marqué « choix de Claude, à confirmer ».
-Branche `nuit-plus-longue`, posée sur `prochaine-version` (913540f4).
+Branche `nuit-plus-longue`, posée sur `prochaine-version` (1c65f424).
 
 Change en partie l'ADR 0080 (décision 4, le bouclier de nuit seulement).
 
