@@ -60,6 +60,7 @@ l'énergie ne remonterait que 20 minutes après la fin de cette heure, sauf nouv
 
 ## Mesure
 
+Tout est mesuré sur `505ebf56`, ce chantier fusionné avec la nuit de 8 h 30 et le robot corrigé (ADR 0240), avec et sans la règle.
 Première heure de huit parties neuves, robot qui joue bien, médianes (`docs/equilibrage/journal.md`, 28/12/2026).
 
 |                                                    | Avant     | Après     |
@@ -71,7 +72,11 @@ Première heure de huit parties neuves, robot qui joue bien, médianes (`docs/eq
 **La demande n'est remplie qu'à moitié.** L'énergie ne bloque plus jamais, mais deux autres freins prennent sa place :
 les trajets de 3 minutes, et le repos des lieux. Ils sont traités à part, avec le chantier « début sans attente ».
 
-La saison ne bouge presque pas : les médianes changent d'un jour au plus, et les 32 contrôles des huit mondes passent.
+Nées aux jours 9, 14 ou 20, les parties gagnent autant : 38 à 39 minutes d'attente avant, 22 à 26 après. Le robot mesuré ne pille pas et ne se sert pas de l'alliance.
+
+La saison ne bouge presque pas : les médianes de fin changent d'un jour au plus, et les 33 contrôles des huit mondes passent. Aucun de ces huit mondes n'a son grand pilleur au
+jour 25 ; un seul a son présent au jour 25, le seul permis. Les niveaux gagnés en restant toute la première heure sont rattrapés le lendemain, qu'on naisse au
+jour 1, 9 ou 18 ; né au jour 9 ou 18, on finit derrière celui du jour 1, dans les huit mondes.
 
 **Le défi du premier jour devient plus facile.** Sur 24 débutants, 12 le réussissaient avant, 20 après. Question posée au
 propriétaire le 28/12/2026, mot pour mot :
@@ -81,8 +86,9 @@ propriétaire le 28/12/2026, mot pour mot :
 Sa réponse : « Accepté ». Le contrôle « le défi reste un défi » garde sa règle (pas réussi par tout le monde) et se lit sur
 24 graines au lieu de 8, qui le réussissent toutes.
 
-**Un contrôle de `packages/bots` est rouge**, laissé tel quel en attendant une décision : « Le combattant passe devant le
-fermier », dans le seul monde 7/27/4, 1 duel sur 3 au lieu de 2. Sur 48 mondes, le pilleur perd ce duel dans 2 avant et 3 après.
+**Un contrôle de `packages/bots` est rouge**, laissé tel quel en attendant une décision : « Le combattant passe devant le fermier », graine 7, monde 27, place 4, 1 point sur 3 au lieu de 2.
+Le point qui manque se joue à 0,2 % de troupes restantes. Sur 96 mondes, le pilleur perd dans 1 sans la règle et dans 3 avec, tous les trois dans ce monde 27, place 4. Dans ce monde-là, sur 19 graines, il perd 6 fois sans
+la règle et 5 fois avec : ce monde était déjà fragile. En moyenne, l'avance du pilleur ne baisse pas.
 
 ## Effacer et recommencer
 

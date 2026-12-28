@@ -6104,7 +6104,8 @@ attaques subies en tout ; « trois » : 3 visites, 1 pillage :
 **Changement :** `energy.firstRefillSeconds`, 3 600. Pendant cette heure, une énergie trop basse pour la sortie la plus chère (3) revient à 10.
 Aucun autre chiffre.
 
-**Mesure**, avec et sans ce changement, sur la même base (`28bbac63`).
+**Mesure**, avec et sans ce changement, sur `505ebf56` : ce chantier fusionné avec la nuit de 8 h 30 et le robot corrigé (ADR 0240). « Sans » : le même jeu,
+`firstRefillSeconds` à 1 seconde. Il redonne monde par monde les dates de l'entrée précédente, « La nuit du robot couvre son sommeil ». Une seule mesure date d'avant cette fusion et est signalée.
 
 **La première heure**, huit parties neuves. « Joue bien » fait un geste toutes les 2 secondes ; « guidé » n'envoie qu'une
 sortie à la fois jusqu'au palier 4. Médiane, puis pire partie.
@@ -6130,43 +6131,99 @@ sortie à la fois jusqu'au palier 4. Médiane, puis pire partie.
 **Lecture :** l'énergie ne bloque plus. Les trajets et le repos des lieux prennent aussitôt sa place, à parts égales. La plus longue attente
 est trois fois plus courte, pas nulle.
 
-**La 61e minute :** l'énergie part pleine, le joueur envoie encore environ six sorties. De la 70e à la 80e minute, il ne peut plus rien
+**La 61e minute** (mesurée avant la fusion, sur `28bbac63`) : l'énergie part pleine, le joueur envoie encore environ six sorties. De la 70e à la 80e minute, il ne peut plus rien
 envoyer. Sans ce changement, il en est là depuis la 20e minute.
 
-**La saison** (`packages/bots/mondes`, huit mondes) : jour où tout est au rang 20, sortie des eaux, puissance, médianes.
+**Une partie née en cours de saison.** Les mêmes huit mondes et le même robot, nés aux jours 9, 14 et 20. Ce robot ne pille pas et ne se sert pas de l'alliance : l'énergie en plus
+ne lui sert qu'à récolter et à chasser. Médiane, puis pire partie, sans la règle puis avec :
 
-| Rythme         | Rang 20, avant                 | Rang 20, après                 | Sortie, avant | Sortie, après | Puissance, avant | Puissance, après |
-| -------------- | ------------------------------ | ------------------------------ | ------------- | ------------- | ---------------- | ---------------- |
-| Présent        | 24, 22, 24, 23, 25, 24, 23, 23 | 22, 22, 25, 24, 24, 23, 23, 24 | 24,5          | 24,5          | 227 k            | 226 k            |
-| Grand pilleur  | 23, 23, 24, 24, 24, 23, 23, 23 | 22, 24, 24, 24, 24, 23, 23, 24 | 24,5          | 25            | 257 k            | 260 k            |
-| Quatre visites | 22, 21, 23, 22, 22, 22, 22, 23 | les mêmes                      | 23            | 23            | 186 k            | 186 k            |
-| Récolteur      | 25, 26, 26, 27, 26, 26, 27, 27 | 25, 26, 26, 27, 27, 26, 27, 27 | 27            | 27            | 172 k            | 172 k            |
-| Deux visites   | 22, 22, 22, 22, 22, 22, 24, 22 | les mêmes                      | 24            | 24            | 87 k             | 87 k             |
+| Né au jour, robot | Attentes d'une minute ou plus                    | La plus longue attente                        | Récoltes et chasses | Palier à 1 h | Niveaux à 1 h |
+| ----------------- | ------------------------------------------------ | --------------------------------------------- | ------------------- | ------------ | ------------- |
+| 9, joue bien      | 39 min 13 (42 min 01) puis 22 min 17 (26 min 55) | 5 min 28 (10 min 55) puis 2 min 30 (3 min 04) | 19 puis 59,5        | 9 puis 9     | 29,5 puis 39  |
+| 9, guidé          | 37 min 36 (42 min 15) puis 23 min 56 (30 min 27) | 5 min 21 (10 min 54) puis 2 min 39 (3 min 07) | 15,5 puis 53,5      | 9 puis 9     | 28,5 puis 35  |
+| 14, joue bien     | 39 min 20 (41 min 02) puis 26 min 15 (31 min 03) | 7 min 37 (10 min 36) puis 3 min 01 (4 min 27) | 18,5 puis 50        | 10 puis 10   | 37 puis 39,5  |
+| 14, guidé         | 36 min 33 (44 min 28) puis 25 min 49 (35 min 05) | 8 min 05 (10 min 45) puis 2 min 47 (4 min 20) | 17,5 puis 48        | 10 puis 10   | 36 puis 39,5  |
+| 20, joue bien     | 38 min 23 (44 min 32) puis 26 min 16 (32 min 16) | 7 min 40 (10 min 13) puis 2 min 48 (3 min 44) | 18,5 puis 54        | 12 puis 12   | 34 puis 41    |
+| 20, guidé         | 36 min 05 (43 min 18) puis 24 min 27 (31 min 50) | 5 min 11 (10 min 27) puis 2 min 29 (4 min 01) | 17 puis 48          | 12 puis 12   | 36 puis 41    |
 
-Les robots à deux et quatre visites ne changent pas : leur première visite dure 15 minutes, comme celle du présent. L'énergie de départ y
-suffit, et ils ne reviennent que huit ou quatre heures plus tard.
+Le gain est le même qu'au jour 1. En pleine saison, tout s'ouvre dès la première chasse gagnée : le joueur a plus à bâtir, et la règle lui donne jusqu'à dix niveaux de plus à une heure.
 
-**Les huit mondes passent** (32 contrôles sur 32).
+**Un présent qui reste toute sa première heure.** Le présent (dix visites, deux pillages par jour), première visite d'une heure entière au lieu de 15 minutes, né aux jours 1, 9 et 18,
+mêmes huit mondes que la saison. Médianes, sans la règle puis avec :
 
-**La marge est mince.** Le grand pilleur touche deux bornes en médiane : tout au rang 20 au jour 24, sortie des eaux au jour 25. Le présent a
-deux mondes au jour 22, sa borne basse, et un au jour 25, le seul permis. À refaire après la fusion avec la nuit de 8 h 30 (ADR 0240).
+| Né au jour | Sorties dans l'heure | Niveaux le soir même | Un jour après | Trois jours après | Puissance trois jours après | Puissance à la fin | Rang à la fin (pire)   |
+| ---------- | -------------------- | -------------------- | ------------- | ----------------- | --------------------------- | ------------------ | ---------------------- |
+| 1          | 12,5 puis 41,5       | 60 puis 60           | 81,5 puis 81  | 118 puis 118      | 9,2 k puis 9,3 k            | 227 k puis 224 k   | 1 (1) puis 1 (1)       |
+| 9          | 16 puis 23           | 84 puis 84           | 109 puis 109  | 140 puis 140      | 18,9 k puis 18,9 k          | 163 k puis 158 k   | 3,5 (7) puis 4 (7)     |
+| 18         | 16,5 puis 21,5       | 79 puis 83           | 109 puis 109  | 133 puis 134      | 16,1 k puis 18,0 k          | 58 k puis 60 k     | 60,5 (87) puis 58 (76) |
+
+- Né au jour 1, avec la règle : tout au rang 20 aux jours 22, 22, 24, 23, 24, 24, 24, 23, sortie des eaux aux jours 23, 23, 25, 25, 25, 25, 25, 24. Il tient les bornes du présent
+  (sans la règle : 23, 22, 24, 23, 23, 23, 24, 23).
+- Né au jour 9 ou 18, il finit derrière le présent né au jour 1 du même monde, dans les huit mondes : au plus près, 190 k contre 230 k, monde 55. Un seul a tout au rang 20, au jour 27.
+- Les niveaux gagnés dans la première heure sont rattrapés le lendemain. Né au jour 1 ou 9, la puissance l'est aussi. Né au jour 18, il en garde un peu : 9 % de plus à trois jours (erreur
+  type 6), 6 % à la fin (4). Trop peu de mondes pour en être sûr, et il finit à 30 % au plus de la puissance du joueur du jour 1.
+
+**La saison** (`packages/bots/mondes`, mêmes huit mondes, même ordre qu'à l'entrée précédente : 11, 22, 33, 44, 55, 66, 77, 88). « Sans » est le robot corrigé, nuit de 8 h 30, sans la règle : ce sont les
+dates de l'entrée précédente. Jour où tout est au rang 20, monde par monde ; sortie des eaux et puissance, médianes. « Jamais » compte pour le jour 28.
+
+| Rythme         | Rang 20, sans la règle             | Rang 20, avec                  | Sortie, sans | Sortie, avec | Puissance, sans | Puissance, avec |
+| -------------- | ---------------------------------- | ------------------------------ | ------------ | ------------ | --------------- | --------------- |
+| Présent        | 22, 22, 24, 24, 23, 25, 24, 24     | 22, 24, 24, 23, 25, 23, 23, 24 | 25           | 24,5         | 226 k           | 225 k           |
+| Grand pilleur  | 24, 22, 23, 24, 24, 23, 21, 24     | 23, 23, 24, 24, 24, 23, 21, 23 | 24,5         | 24           | 254 k           | 254 k           |
+| Quatre visites | 22, 22, 22, 22, 23, 22, 22, 23     | les mêmes                      | 23           | 23           | 181 k           | 183 k           |
+| Récolteur      | 25, 25, 26, 27, 26, 26, jamais, 26 | 25, 26, 27, 27, 26, 26, 27, 27 | 27           | 27,5         | 174 k           | 170 k           |
+| Deux visites   | 23, 24, 23, 24, 23, 23, 24, 24     | 24, 23, 25, 23, 23, 23, 24, 24 | 25           | 25           | 112 k           | 114 k           |
+
+La règle ne pousse personne : sur chaque ligne, des mondes avancent d'un jour et d'autres reculent. « Quatre visites » ne bouge que dans le monde 11, de 2 % de puissance : sa première
+visite dure 15 minutes et la suivante vient quatre heures plus tard. « Deux visites » : deux visites de 10 minutes, aucun pillage, comme à l'entrée précédente.
+
+**Les bornes.** Les 33 contrôles de `pnpm test:mondes` passent. Au ras de leur borne, avec la règle :
+
+- le grand pilleur : aucun des huit mondes au jour 25. Jour 24 dans trois (33, 44 et 55), avec une sortie au jour 25, la plus tardive permise à qui finit au jour 24 ; jour 21, son plancher, et
+  sortie au jour 22, dans le monde 77 ;
+- le présent : jour 25 dans un monde, le 55, le seul permis (sans la règle, le 66) ; jour 22, son plancher, dans le 11 ;
+- le joueur aux quatre visites : jour 23, son plafond, dans les mondes 55 et 88, comme sans la règle ;
+- le récolteur : jour 25, son plancher, dans le monde 11, deux jours après le grand pilleur.
+
+Les bornes, sur 96 mondes (les seize de l'ADR 0241, les 32 de ses duels et 48 autres), présent et grand pilleur seuls :
+
+| Sur 96 mondes                                  | Sans la règle | Avec  |
+| ---------------------------------------------- | ------------- | ----- |
+| Grand pilleur au jour 25 (jamais après)        | 4             | 3     |
+| Grand pilleur sorti des eaux au jour 26        | 5             | 4     |
+| dont fini au jour 24, ce que l'ADR 0240 refuse | 1             | 1     |
+| Présent au jour 25                             | 11            | 11    |
+| Présent au jour 26 ou après                    | 2             | 4     |
+| Tout au rang 20, jour moyen, grand pilleur     | 23,20         | 23,29 |
+| Tout au rang 20, jour moyen, présent           | 23,36         | 23,49 |
+
+La règle n'avance ni ne retarde ces deux joueurs : +0,09 jour pour le grand pilleur (erreur type 0,08), +0,13 pour le présent (0,09).
 
 **Le défi du premier jour devient plus facile.** Sur 24 débutants, 12 le réussissaient avant, 20 après : plus d'énergie, plus de chasses et de
 récoltes. Question posée au propriétaire le 28/12/2026 : « Acceptes-tu que le défi du premier jour devienne plus facile, avec environ
 8 débutants sur 10 qui le réussissent ? » Sa réponse : « Accepté ». Le contrôle « le défi reste un défi » garde sa règle et se lit sur 24 graines ;
 les huit premières le réussissent toutes.
 
-**Un contrôle de `packages/bots` est rouge** : « Le combattant passe devant le fermier », monde 7/27/4. Le pilleur gagne 1 duel sur 3 contre le
-présent, il lui en faut 2. Sur 48 mondes, il perd dans 2 avant (dont 1/27/4) et dans 3 après (7/27/4, 1/27/4, 1/33/12). L'écart est trop petit
-pour dire que la règle y est pour quelque chose : c'est la marge mince déjà notée pour l'ADR 0241.
+**Un contrôle de `packages/bots` est rouge** (191 sur 192) : « Le combattant passe devant le fermier », graine 7, monde 27, place 4. Le pilleur gagne 1 point sur 3 contre le présent, il lui en
+faut 2. Laissé tel quel, dans l'attente d'une décision.
+
+- **Sa cause.** Dans les 96 mondes essayés, celui qui attaque gagne toujours : chacun prend un point, et le troisième va à qui garde les troupes qui valent le plus. Ici, il se joue à 0,2 % :
+  130 428 contre 130 710. Sans la règle, le pilleur l'emportait de 12 % (140 908 contre 125 792). Avec elle, il finit avec 1 924 troupes au lieu de 2 021, le présent avec 1 617 au lieu de
+  1 588.
+- **Sa fréquence.** Le pilleur perd dans 1 monde sur 96 sans la règle (1/27/4), dans 3 avec elle (7/27/4, 1/27/4 et 3/27/4). Les trois sont le monde 27, place 4 ; aucun ailleurs.
+- **La règle n'affaiblit pas le pilleur.** Son avance médiane en troupes restantes passe de 22 % à 24 % ; monde par monde, elle monte de 0,8 % en moyenne (erreur type 0,7). Deux mondes de plus
+  perdus sur 96, c'est ce que le hasard peut donner.
+- **C'est ce monde qui est à part.** Avec seize autres graines (8 à 23) dans ce même monde 27, place 4, le pilleur perd 5 fois sans la règle et 2 fois avec. Les dix-neuf graines ensemble : 6 puis 5.
+  Le contrôle passait avant par la graine choisie, pas parce que ce monde était sûr.
 
 Ni borne, ni monde, ni prix n'ont été touchés.
 
-**Pas mesuré** : de vrais joueurs ; les parties nées avant la mise en ligne, qui n'en profitent pas ; une partie née en cours de saison ; la saison
-d'un joueur resté toute la première heure.
+**Pas mesuré** : de vrais joueurs ; les parties nées avant la mise en ligne, qui n'en profitent pas ; un joueur né en cours de saison qui pille ou se sert de l'alliance dès sa première
+heure ; la 61e minute après la fusion.
 
 **Pour rejouer.** Première heure : graine / monde / place 1/10/4, 2/17/10, 3/24/25, 4/31/60, 5/38/120, 6/45/200, 7/52/300, 8/59/450 (celles de
 `first-session.test.ts`), nées au jour 1, dix heures après le début de la saison. « Joue bien » fait un geste toutes les 2 secondes ; « guidé », le
 même, n'envoie qu'une sortie à la fois jusqu'au palier 4. Ce programme est hors du dépôt, avec sa façon de le lancer, dans
 `C:/Users/thier/Desktop/origins-27/reports/outils-premiere-heure/`. Défi : `simulate(PROFILES.debutant, graine, 6 * 3600, { huntsWon: 99 })`,
-graines 1 à 24. Duels, 48 mondes : les seize de l'ADR 0241, puis graine 20 + i, monde 100 + 13 × i, place 1 + (7 × i modulo 50), i de 0 à 31.
+graines 1 à 24. Nés en cours de saison : les mêmes graines, dix heures après le début du jour 9, 14 ou 20. Duels, 48 mondes : les seize de l'ADR 0241, puis graine 20 + i, monde 100 + 13 × i, place 1 + (7 × i modulo 50), i de 0 à 31 ; 48 autres : graine
+101 + i, monde 2000 + 17 × i, place 1 + (11 × i modulo 500), i de 0 à 47.
