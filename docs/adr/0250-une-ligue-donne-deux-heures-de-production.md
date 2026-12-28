@@ -142,3 +142,6 @@ réserve grandit au rythme des prix. Ce qui est déjà bâti reste acquis, un ch
 - `packages/bots/src/human.test.ts`, monde 27 : premier 4 jours au plus (3 avant), 38 étoiles de héros au plus (34 avant).
 
 Dans les huit mondes et le monde 27, rien d'autre ne bouge : jours 22 à 24 du monde 27, récolteur au jour 25 au plus tôt, 60 visites à court au plus.
+
+**Les coffres de héros d'une saison** : `human.test.ts` compare les coffres des tâches à part de ceux de la ligue ; le total reste sous 372 + 23 nuits × 5 = 487, ce que
+gagne qui fait toutes ses tâches et finit premier chaque nuit. Le joueur du monde 27 en gagne 413.

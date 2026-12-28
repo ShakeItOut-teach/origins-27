@@ -263,7 +263,9 @@ describe("une saison au rythme humain (dix connexions par jour)", () => {
     expect(heroChestsEarned).toBeGreaterThan(HEROES.arrivalChests + nucleus);
     const farmer = HEROES.arrivalChests + HUMAN_TEN_A_DAY.days * ALL_TASKS_PER_DAY + nucleus;
     expect(leagueHeroChests).toBeGreaterThan(0);
+    const firstEveryNight = 23 * 5;
     expect(heroChestsEarned - leagueHeroChests).toBeLessThan(farmer);
+    expect(heroChestsEarned).toBeLessThan(farmer + firstEveryNight);
     expect(heroChestsEarned).toBeGreaterThan(
       HEROES.arrivalChests + 5 * HEROES.legendaryGuaranteed.every,
     );
