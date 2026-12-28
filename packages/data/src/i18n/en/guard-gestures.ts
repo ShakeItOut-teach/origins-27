@@ -278,6 +278,8 @@ export const enGuardGestures = {
   "gesture.heroPurse": "Heroes: the amber and the stars opened, under the resources",
   "gesture.heroPicked": "Heroes: picked while sending an army",
   "gesture.heroPlaced": "Heroes: picked under its place",
+  "gesture.heroFormed": "Heroes: the party of a hero formed by fights",
+  "gesture.revengeGo": "Report of an attack: “Take revenge” touched",
   "gesture.heroCapsule": "Heroes: a capsule opened",
   "gesture.heroChain": "Heroes: capsules opened in a row",
   "gesture.heroPartySkip": "Heroes: a celebration skipped by a touch",

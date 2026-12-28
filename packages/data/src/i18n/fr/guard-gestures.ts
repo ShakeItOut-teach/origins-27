@@ -278,6 +278,8 @@ export const frGuardGestures = {
   "gesture.heroPurse": "Héros\u00a0: l’ambre et les étoiles ouvertes, sous les ressources",
   "gesture.heroPicked": "Héros\u00a0: choisi dans l’envoi d’une armée",
   "gesture.heroPlaced": "Héros\u00a0: choisi sous sa place",
+  "gesture.heroFormed": "Héros\u00a0: la fête d’un héros formé par les combats",
+  "gesture.revengeGo": "Rapport d’une attaque\u00A0: «\u00A0Se venger\u00A0» touché",
   "gesture.heroCapsule": "Héros\u00a0: une capsule ouverte",
   "gesture.heroChain": "Héros\u00a0: capsules ouvertes à la suite",
   "gesture.heroPartySkip": "Héros\u00a0: une fête passée d’un toucher",

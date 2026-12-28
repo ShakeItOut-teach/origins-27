@@ -1,5 +1,7 @@
 /** Textes français : les notes de mise à jour (ADR 0100, point 8). */
 export const frUpdates = {
+  "update.fightEssences":
+    "Suivez un héros\u00A0: vos combats lui donnent des essences. Se venger rapporte le plus.",
   "update.leagueHours":
     "Chaque minuit sauf le dernier de la saison, votre ligue donne maintenant {leagueHours} heures de production de la cellule classée en son milieu. Les {leagueTop} premiers de l’océan gagnent aussi des coffres de héros.",
   "update.higherLevels":

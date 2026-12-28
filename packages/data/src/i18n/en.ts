@@ -34,6 +34,7 @@ import { enGenes } from "./en/genes";
 import { enSlide } from "./en/slide";
 import { enCut } from "./en/cut";
 import { enHeroes } from "./en/heroes";
+import { enEssences } from "./en/essences";
 import { enStories } from "./en/stories";
 import { enIcons } from "./en/icons";
 import { enArrival } from "./en/arrival";
@@ -71,6 +72,7 @@ export const en = {
   ...enSlide,
   ...enCut,
   ...enHeroes,
+  ...enEssences,
   ...enStories,
   ...enIcons,
   ...enArrival,

@@ -39,6 +39,7 @@ const NOTE_ORDERS: readonly (readonly [UpdateId, OrderType])[] = [
   ["exposedCell", "moveCell"],
   ["returnFights", "sendRaid"],
   ["longerNight", "setNight"],
+  ["fightEssences", "followHero"],
   ["raidRevenge", "sendRaid"],
   ["higherLevels", "upgrade"],
 ];

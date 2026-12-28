@@ -2,6 +2,7 @@
 import type { UpdateTextKey } from "../fr/updates";
 
 export const enUpdates = {
+  "update.fightEssences": "Follow a hero: your fights give it essences. Revenge pays the most.",
   "update.leagueHours":
     "Every midnight but the last of the season, your league now gives {leagueHours} hours of production of the cell ranked in its middle. The ocean’s top {leagueTop} also win hero chests.",
   "update.higherLevels":
