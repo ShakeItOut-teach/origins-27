@@ -25,7 +25,8 @@ const prepare = (stored) => `(() => {
 const headerOf = (request, name) =>
   Object.entries(request.headers).find(([key]) => key.toLowerCase() === name)?.[1];
 
-function gameAnswer(route, visit) {
+function gameAnswer(route, { visit, given }) {
+  if (route === "passage") return { status: given };
   if (route === "etat") return { ...visit, created: false };
   if (route === "amis") return PAGE;
   if (route === "nom") return { status: "done", name: null, nextAt: null };
@@ -33,14 +34,14 @@ function gameAnswer(route, visit) {
 }
 
 async function serverAnswer(world, path, request) {
-  const { fake, visit } = world;
+  const { fake } = world;
   const authorization = headerOf(request, "authorization");
   const route = /\/jeu\/(\w+)$/.exec(path)?.[1];
   if (route !== undefined && !["demenagement", "supprimer", "notifications"].includes(route)) {
     const user = fake.userOf(authorization?.replace("Bearer ", "") ?? "");
     const isKnown = user !== undefined && !fake.users.get(user).deleted;
     return isKnown
-      ? new Response(JSON.stringify(gameAnswer(route, visit)))
+      ? new Response(JSON.stringify(gameAnswer(route, world)))
       : new Response("{}", { status: 401 });
   }
   return fake.fetch(`${world.url}${path}`, {
@@ -101,6 +102,7 @@ function createWorld({ createServer, SERVER }, visit) {
     fake: createServer(() => clock.now),
     url: SERVER.url,
     visit,
+    given: "waiting",
     files: { AddressMoveSheet: "open", "texts-": "open" },
     fate: () => "open",
     problems: [],

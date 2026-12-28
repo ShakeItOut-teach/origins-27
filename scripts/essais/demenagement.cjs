@@ -18,6 +18,7 @@ const SIZES = [
 ];
 const MINUTE = 60_000;
 const SESSION = "o27.session.v1";
+const PASSAGE = "o27.passage.v1";
 const REFUSED = JSON.stringify({ access: "X", refresh: "inconnu" });
 const DEAD = "#error_code=otp_expired";
 const GAME = 'main.page:not([data-tier="loading"])';
@@ -31,6 +32,8 @@ const LOST = byId("session-lost");
 const WAITS = byId("session-lost-moving");
 const CROWDED = byId("crowded");
 const SILENT = byId("silent");
+const GONE = byId("passage-gone");
+const READY = byId("passage-ready");
 const NO_WAY_OUT = { misses: [byId("address-continue"), GAME] };
 
 const depart = async (t, fate) => {
@@ -42,6 +45,11 @@ const noted = async (t) => {
   await t.see([RETRY], { host: NEW });
   t.taking("open");
 };
+
+const given = (fake) => ({
+  ...{ step: "give", receipt: "A".repeat(43), code: "47291836", session: fake.player(true, 12) },
+  ...{ until: Date.now() + 14 * MINUTE, guest: null },
+});
 
 const SCENES = {
   "01-attente": async (t) => {
@@ -85,7 +93,7 @@ const SCENES = {
     await t.shot("jeu", [GAME], { host: NEW, misses: [MOVED] });
   },
   "07-autre-partie-ici": {
-    there: (fake) => JSON.stringify(fake.player(true, 30)),
+    there: (fake) => ({ [SESSION]: JSON.stringify(fake.player(true, 30)) }),
     run: async (t) => {
       await t.go(OLD);
       await t.shot("", [byId("address.failed.conflict"), byId("address-back")], { host: NEW });
@@ -98,7 +106,7 @@ const SCENES = {
     await t.shot("", [byId("address.failed.expired"), byId("address-back")], { host: NEW });
   },
   "09-session-perdue": {
-    there: () => REFUSED,
+    there: () => ({ [SESSION]: REFUSED }),
     run: async (t) => {
       await t.go(NEW);
       await t.shot("temoin", [LOST], { host: NEW, misses: [WAITS] });
@@ -176,6 +184,27 @@ const SCENES = {
     await t.shot("silence", [SILENT], { host: NEW, misses: [RETRY, GAME] });
     t.world.files["texts-"] = "open";
     await t.shot("fenetre", [RETRY], { host: NEW, ...NO_WAY_OUT });
+  },
+  "19-partie-d-ici-dans-l-application": {
+    there: () => ({ [SESSION]: "", [PASSAGE]: JSON.stringify({ step: "gone" }) }),
+    run: async (t) => {
+      await t.go(NEW);
+      await t.shot("temoin", [GONE], { host: NEW, misses: [GAME] });
+      await t.go(OLD);
+      await t.shot("arrivee", [MOVED, GAME], { host: NEW, misses: [GONE] });
+      await t.go(NEW);
+      await t.shot("visite-suivante", [GAME], { host: NEW, misses: [GONE, MOVED] });
+    },
+  },
+  "20-partie-d-ici-en-partance": {
+    there: (fake) => ({ [SESSION]: "", [PASSAGE]: JSON.stringify(given(fake)) }),
+    run: async (t) => {
+      await t.go(OLD);
+      await t.shot("arrivee", [READY], { host: NEW, misses: [GONE, GAME] });
+      t.world.given = "gone";
+      await t.go(NEW);
+      await t.shot("visite-suivante", [GAME], { host: NEW, misses: [READY, GONE] });
+    },
   },
 };
 
@@ -262,14 +291,13 @@ function guide(page, made, { size, name, lang, problems, program }) {
 
 async function play(browser, parts, { name, lang, size }) {
   const scene = SCENES[name];
-  const { run, there = () => undefined } = typeof scene === "function" ? { run: scene } : scene;
+  const { run, there = () => ({}) } = typeof scene === "function" ? { run: scene } : scene;
   const made = createWorld(parts.fixture, parts.visit);
   const { fake, problems } = made.world;
   const common = { ...NO_TUTORIAL, "o27.langue": lang };
-  const other = there(fake);
   const stored = {
     [OLD]: { ...common, [SESSION]: JSON.stringify(fake.player(true, 30)) },
-    [NEW]: { ...common, ...(other === undefined ? {} : { [SESSION]: other }) },
+    [NEW]: { ...common, ...there(fake) },
   };
   const mobile = size.width < 600;
   const page = await browser.page({ ...size, scale: mobile ? 2 : 1, mobile });
