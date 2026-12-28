@@ -37,6 +37,7 @@ interface Props {
   readonly send: SendOrder;
   readonly onView: (view: HeroView) => void;
   readonly onScene: (open: boolean) => void;
+  readonly isHeld: boolean;
 }
 
 interface Opening {
@@ -222,7 +223,9 @@ export function HeroesView(props: Props) {
           }}
         />
       )}
-      {visit.telling && opening === null && <QuestTripNote lang={lang} onClose={visit.told} />}
+      {visit.telling && opening === null && (
+        <QuestTripNote {...{ lang, isHeld: props.isHeld }} onClose={visit.told} />
+      )}
     </div>
   );
 }

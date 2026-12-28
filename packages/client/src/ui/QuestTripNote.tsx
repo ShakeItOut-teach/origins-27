@@ -11,11 +11,12 @@ import { NoteHead } from "./NoteHead";
 
 export function QuestTripNote(props: {
   readonly lang: Lang;
+  readonly isHeld: boolean;
   readonly onClose: () => void;
   readonly trip?: QuestTrip;
 }) {
   const { lang, onClose, trip = questTrip() } = props;
-  const [phase] = useAnnounce("due");
+  const [phase] = useAnnounce("due", props.isHeld);
   const shown = phase === "shown";
   const ready = useSettled(phase);
   useEffect(() => {

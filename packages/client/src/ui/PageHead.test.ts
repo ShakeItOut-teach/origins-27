@@ -35,6 +35,8 @@ function tabPage(place: Place): string {
       waiting: {},
       onRubric: () => undefined,
       onScene: () => undefined,
+      news: { pending: false },
+      announcing: false,
       community: null,
       feeds: { news: nothing, chat: nothing },
       incoming: nothing,

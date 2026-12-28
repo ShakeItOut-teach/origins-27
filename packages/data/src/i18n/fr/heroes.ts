@@ -55,8 +55,7 @@ export const frHeroes = {
   "hero.take": "Prendre",
   "questTrip.led": "Quête finie\u00A0: son coffre est à prendre.",
   "questTrip.title": "Tout droit au coffre",
-  "questTrip.text":
-    "Une quête finie vous mène à son coffre. Vous pouvez couper cela dans les Réglages.",
+  "questTrip.text": "Une quête finie vous mène au coffre. Cela se coupe dans les Réglages.",
   "questTrip.stop": "Ne plus m’y mener",
   "questTrip.setting": "Me mener au coffre d’une quête finie",
   "hero.taskChest.one": "Un coffre de héros",

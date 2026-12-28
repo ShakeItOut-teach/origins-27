@@ -455,8 +455,7 @@ export function App({
         )}
 
         <TabPages
-          state={state}
-          lang={lang}
+          {...{ state, lang, news, announcing }}
           place={here}
           isNew={isNewReport}
           waiting={rubricWaiting}
