@@ -12,6 +12,7 @@ const ONLY = process.argv[4] ?? null;
 const PORT = Number(process.argv[5] ?? 9491);
 
 const SIZES = [
+  { width: 320, height: 568 },
   { width: 375, height: 667 },
   { width: 1280, height: 800 },
 ];
@@ -65,7 +66,7 @@ const NOTE = `document.querySelector('[data-testid="menu-lang-note"]')?.textCont
 const ENTRY = `document.querySelector('[data-testid="menu-lang"]')?.innerText ?? null`;
 const HTML_LANG = "document.documentElement.lang";
 const PLAYING = `document.querySelector("main.page") !== null`;
-const LOST = `document.querySelector('[data-testid="silent"]')?.innerText ?? null`;
+const LOST = `(document.querySelector('[data-testid="silent"]')?.innerText ?? null)`;
 
 const until = async (page, expression, wanted = true, ms = 9000) => {
   let seen = null;
@@ -165,25 +166,35 @@ async function firstLook({ browser, site, words, size, lang }) {
   await page.close();
 }
 
+const at = (id) => `[data-testid="${id}"]`;
+const shows = (id) => `document.querySelector('${at(id)}') !== null`;
+
+async function touch(page, id) {
+  await until(page, shows(id));
+  await page.evaluate(`document.querySelector('${at(id)}').scrollIntoView({ block: "center" })`);
+  await sleep(300);
+  const reached = await page.evaluate(`(() => {
+    const one = document.querySelector('${at(id)}');
+    const box = one.getBoundingClientRect();
+    return one.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2));
+  })()`);
+  if (!reached) check(`toucher ${id}`, false, "recouvert");
+  await page.tap(at(id));
+}
+
 async function openSettings(page) {
-  await until(page, `document.querySelector('[data-testid="account-open"]') !== null`);
-  await page.evaluate(`document.querySelector('[data-testid="account-open"]').click()`);
-  await until(page, `document.querySelector('[data-testid="account-tab-settings"]') !== null`);
-  await page.evaluate(`document.querySelector('[data-testid="account-tab-settings"]').click()`);
-  await until(page, `document.querySelector('[data-testid="menu-lang"]') !== null`);
-  await page.evaluate(
-    `document.querySelector('[data-testid="menu-lang"]').scrollIntoView({ block: "center" })`,
-  );
+  await touch(page, "account-open");
+  await touch(page, "account-tab-settings");
+  await until(page, shows("menu-lang"));
   await sleep(500);
 }
 
-const press = (page) =>
-  page.evaluate(`document.querySelector('[data-testid="menu-lang"]').click()`);
+const press = (page) => touch(page, "menu-lang");
 const trial = async (page, site, lang, change = "") => {
   await openTrial(page, {
     base: site.base,
     tier: 12,
-    change: `localStorage.setItem("o27.langue", sessionStorage.getItem("o27-langue") ?? "${lang}"); ${change}`,
+    change,
     local: { ...NO_TUTORIAL, "o27.langue": lang },
   });
 };
@@ -259,7 +270,6 @@ async function failures({ browser, site, size, lang }) {
     stuck,
   );
   site.rules.gone = null;
-  await page.evaluate(`sessionStorage.setItem("o27-langue", "${other(lang)}")`);
   await press(page);
   await sleep(1500);
   await until(page, PLAYING);
@@ -339,20 +349,24 @@ async function noLanguage({ browser, site, size, lang }) {
   await clean(page, site.base);
   await page.call("Network.setBypassServiceWorker", { bypass: true });
   site.rules.gone = fileOf(lang);
-  await page.goto(`${site.base}/?vitesse=60`);
+  await page.call("Page.navigate", { url: `${site.base}/?vitesse=60` });
   await until(page, PLAYING);
   check(
     `demarrage-${name} : sa langue manque, le jeu s'ouvre dans l'autre`,
     (await page.evaluate(HTML_LANG)) === other(lang),
     null,
   );
+  await sleep(1500);
+  await save(page, `demarrage-autre-${name}`);
+  await sleep(1500);
+  await save(page, `demarrage-autre-${name}`);
   await page.close();
 
   const alone = await visitor(browser, size, lang);
   await clean(alone, site.base);
   await alone.call("Network.setBypassServiceWorker", { bypass: true });
   site.rules.gone = LANGUAGE_FILE;
-  await alone.goto(`${site.base}/?vitesse=60`);
+  await alone.call("Page.navigate", { url: `${site.base}/?vitesse=60` });
   await until(alone, `${LOST} !== null`);
   const lost = await alone.evaluate(LOST);
   await save(alone, `demarrage-panne-${name}`);
@@ -367,20 +381,135 @@ async function noLanguage({ browser, site, size, lang }) {
   await alone.close();
 }
 
-const CLOSED_NOTE = `document.querySelector('[data-testid="lang-note"]')?.textContent ?? null`;
+async function suspended({ browser, site, size, lang }) {
+  const name = `${lang}-${String(size.width)}`;
+  const page = await visitor(browser, size, lang);
+  await clean(page, site.base);
+  site.rules.held = LANGUAGE_FILE;
+  await page.call("Page.navigate", { url: `${site.base}/?vitesse=60` });
+  const start = Date.now();
+  await until(page, `${LOST} !== null`, true, 26_000);
+  const seconds = (Date.now() - start) / 1000;
+  const lost = await page.evaluate(LOST);
+  await save(page, `demarrage-suspendu-${name}`);
+  check(
+    `suspendu-${name} : l'écran le dit en moins de 25 s`,
+    lost !== null && seconds < 25,
+    seconds,
+  );
+  check(
+    `suspendu-${name} : la page dit la langue de cet écran`,
+    (await page.evaluate(HTML_LANG)) === lang,
+    null,
+  );
+  site.release();
+  check(
+    `suspendu-${name} : arrivée, la langue ouvre le jeu`,
+    (await until(page, PLAYING)) === true,
+    null,
+  );
+  check(`suspendu-${name} : dans sa langue`, (await page.evaluate(HTML_LANG)) === lang, null);
+  await page.close();
+}
+
+async function owed({ browser, site, size, lang }) {
+  const name = `${lang}-${String(size.width)}`;
+  const page = await visitor(browser, size, lang);
+  await clean(page, site.base);
+  await page.call("Network.setBypassServiceWorker", { bypass: true });
+  await trial(page, site, lang);
+  site.rules.broken = fileOf(lang);
+  await load(page, `${site.base}/`);
+  await sleep(1500);
+  await closeWindows(page);
+  await openSettings(page);
+  const note = await page.evaluate(NOTE);
+  await save(page, `langue-due-${name}`);
+  check(`due-${name} : la rangée dit que sa langue manque`, note !== null, note);
+  const before = await page.evaluate(ENTRY);
+  site.rules.broken = null;
+  const back = await until(page, HTML_LANG, lang, 40_000);
+  check(`due-${name} : sa langue revient seule, sans rien toucher`, back === lang, back);
+  await sleep(300);
+  const after = await page.evaluate(ENTRY);
+  check(
+    `due-${name} : la fiche reste ouverte, dans sa langue`,
+    after !== null && after !== before,
+    after,
+  );
+  check(`due-${name} : la note s'efface`, (await page.evaluate(NOTE)) === null, null);
+  await save(page, `langue-due-revenue-${name}`);
+  await page.close();
+}
+
+async function deployed({ browser, site, size, lang }) {
+  if (size.width !== 375) return;
+  const name = `${lang}-${String(size.width)}`;
+  const page = await visitor(browser, size, lang);
+  await clean(page, site.base);
+  await page.call("Network.setBypassServiceWorker", { bypass: true });
+  site.rules.gone = LANGUAGE_FILE;
+  site.asked.length = 0;
+  await page.call("Page.navigate", { url: `${site.base}/?vitesse=60` });
+  await until(page, `${LOST} !== null`);
+  await sleep(40_000);
+  const opened = await page.evaluate("performance.getEntriesByType('navigation')[0].type");
+  check(`remplacee-${name} : la page se recharge seule`, opened === "reload", opened);
+  const pages = site.asked.filter((one) => one === "/").length;
+  check(`remplacee-${name} : une seule fois (page, sonde, page)`, pages === 3, pages);
+  site.rules.gone = null;
+  check(
+    `remplacee-${name} : puis le jeu s'ouvre`,
+    (await until(page, PLAYING, true, 65_000)) === true,
+    null,
+  );
+  await page.close();
+}
+
 async function closed({ browser, site, size, lang }) {
   const name = `${lang}-${String(size.width)}`;
   const page = await visitor(browser, size, lang);
   await clean(page, site.base);
   await page.call("Network.setBypassServiceWorker", { bypass: true });
   await trial(page, site, lang, "state.seasonStart = Date.now() - 28 * 86_400_000;");
+  await save(page, `saison-close-1-${name}`);
+  await touch(page, "account-open");
+  await until(page, shows("menu-lang"));
   site.rules.gone = fileOf(other(lang));
-  await page.evaluate(`document.querySelector('[data-testid="lang"]').click()`);
+  site.rules.held = LANGUAGE_FILE;
+  await press(page);
+  await sleep(500);
+  const waiting = await page.evaluate(NOTE);
+  await save(page, `saison-close-2-attente-${name}`);
+  check(`saison-close-${name} : l'attente se voit`, waiting !== null, waiting);
+  site.release();
   await sleep(700);
-  const failed = await page.evaluate(CLOSED_NOTE);
-  await save(page, `saison-close-echec-${name}`);
-  check(`saison-close-${name} : l'échec se dit`, failed !== null, failed);
+  const failed = await page.evaluate(NOTE);
+  await save(page, `saison-close-3-echec-${name}`);
+  check(`saison-close-${name} : l'échec se dit`, failed !== null && failed !== waiting, failed);
+  await press(page);
+  await sleep(700);
+  const stuck = await page.evaluate(NOTE);
+  await save(page, `saison-close-4-recharger-${name}`);
+  check(
+    `saison-close-${name} : au second échec, il propose de recharger`,
+    stuck !== null && stuck !== failed,
+    stuck,
+  );
   site.rules.gone = null;
+  await press(page);
+  const back = await until(page, HTML_LANG, other(lang));
+  check(`saison-close-${name} : rechargé, dans l'autre langue`, back === other(lang), back);
+  await sleep(1500);
+  await touch(page, "account-open");
+  await press(page);
+  check(
+    `saison-close-${name} : réussite, sans recharger`,
+    (await until(page, HTML_LANG, lang)) === lang,
+    null,
+  );
+  await sleep(400);
+  await save(page, `saison-close-5-reussite-${name}`);
   await page.close();
 }
 
@@ -392,6 +521,9 @@ const SCENES = {
   installe: installed,
   demarrage: noLanguage,
   close: closed,
+  suspendu: suspended,
+  due: owed,
+  remplacee: deployed,
 };
 
 async function main() {
