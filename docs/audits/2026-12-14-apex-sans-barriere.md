@@ -50,6 +50,10 @@ mesurer chaque nouvelle règle : `sh lancer.sh <étape> <dossier de la branche>`
 
 Limite : les robots jouent seuls contre les organismes simulés.
 
+Mention du 28/12/2026 : le robot `simulateHuman` réglait sa nuit à 15 h de son heure au lieu de 23 h, et dormait sans elle. Les
+saisons entières de cette page portent ce défaut : elles ne se comparent pas à celles du robot corrigé (journal d'équilibrage,
+« La nuit du robot couvre son sommeil »).
+
 ### Deux changements des robots
 
 1. **Le profil « arrivé en retard »** (`HUMAN_LATE`, `firstDay: 18`) : sa partie attend sans lui

@@ -82,14 +82,17 @@ borne ci-dessous sera alors revue, et resserrée si le jour 25 ne sert plus.
 Le 28/12/2026, sur la branche `nuit-des-robots`, le robot se met à l'abri à 23 h de son heure (`packages/bots/src/human.ts`), gardé par l'essai « la nuit du robot couvre son sommeil ».
 Aucune règle, aucune borne et aucun chiffre du jeu ne changent. Les chiffres plus haut et plus bas restent ceux de l'ancien robot ; les nouveaux sont au journal d'équilibrage, même jour.
 
-- **Presque rien ne bouge** : sur 40 mondes, le grand pilleur a tout au rang 20 0,15 jour plus tôt (erreur type 0,14), avec une médiane au jour 23 au lieu de 24. Il garde 146 % de la
+- **Presque rien ne bouge** : sur 80 mondes, le grand pilleur a tout au rang 20 0,06 jour plus tôt (erreur type 0,09), avec une médiane au jour 23 avant comme après ; sur 40 mondes, 0,15 jour
+  plus tôt (0,14). Le plus gros écart est celui du joueur à quatre visites, qui perd 3 % de puissance sur 40 mondes (erreur type 1) et 2 % sur 80 (0,6). Le grand pilleur garde 146 % de la
   puissance du récolteur, en médiane des huit mondes.
 - **Les 33 contrôles de `pnpm test:mondes` sont verts, et le jour 25 ne sert plus à aucun des huit mondes.** Le monde 33 finit au jour 23 et sort au jour 24. Les contrôles d'avant cet ADR
   (jour 24, sortie au jour 25, récolteur strictement après) sont verts eux aussi.
 - **Le jour 25 existe toujours ailleurs** : 3 mondes sur 80 (4 avec l'ancien robot). Cinq sur 80 sortent des eaux au jour 26, dont deux après avoir fini au jour 24, ce que la borne refuse.
 
 **La borne n'est ni resserrée ni élargie ici.** La garder, ou revenir au jour 24, revient au propriétaire : aujourd'hui les deux sont vertes. Si un changement rebattait les huit mondes au
-hasard, celle du jour 24 tomberait environ deux fois sur cinq, celle-ci une fois sur cinq.
+hasard, les contrôles du grand pilleur tomberaient environ deux fois sur cinq avec le jour 24, une fois sur cinq avec cette borne. Le récolteur doit aussi finir au jour 25 au plus tôt, dans
+les deux cas, et 3 mondes sur 80 le font finir au jour 24 (aucun avec l'ancien robot). Avec ce contrôle, le risque monte à environ trois fois sur cinq avec le jour 24, deux fois sur cinq
+avec cette borne. Les bornes du présent et des quatre visites, communes aux deux choix, ne sont pas comptées.
 
 ## La borne du grand pilleur
 

@@ -88,6 +88,9 @@ aux joueurs présents et fait reculer ceux qui jouent peu. Il a répondu, mot po
    (25 % de puissance de plus que le récolteur) : 7 h 30 la garde. Les deux chiffres comptent aussi dans les
    combats entre humains. Le bouclier d'une heure après une attaque subie, le mode absent et la
    part de pillage plafonnée entre humains ne bougent pas.
+   Mention du 28/12/2026 : ces rangs viennent d'un robot qui réglait sa nuit à 15 h de son heure, et dormait sans elle. Rejouée avec
+   le robot corrigé sur le jeu du 28/12, la même baisse (8 heures à 7 h 30, 15 à 15,5 %) coûte 0,2 rang en moyenne à celui qui vient
+   trois fois par jour (erreur type 0,5) : le jeu et le robot ont changé depuis (journal d'équilibrage).
 5. **Le classement du guerrier existe déjà** : le classement « Pillards » (tout ce qui a été pris
    à des rivaux) et le classement « Duels » (les cellules humaines détruites). Rien à créer.
 6. **Un classement des meilleurs héros** viendra avec le héros lui-même (ADR 0073, décision 8 :

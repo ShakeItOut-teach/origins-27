@@ -58,3 +58,6 @@ propriétaire.
   graines (0 à 199), les mêmes profils, comparées chiffre à chiffre à l'audit du 8 décembre.
   Pour l'effet d'une branche, comparer aussi la même graine jouée avec et sans la fourche, comme
   le journal de RJ-09 (ADR 0079) : l'écart d'un monde à l'autre dépasse l'effet d'une branche.
+- **À savoir (28/12/2026) :** l'audit du 8 décembre vient d'un robot qui dormait sans sa nuit protégée ; il est corrigé depuis
+  (journal d'équilibrage, « La nuit du robot couvre son sommeil »). Comparer à cet audit mêle donc le changement du jeu et celui du
+  robot : jouer aussi la boucle avec l'ancien robot (`packages/bots/src/human.ts` à eaa157d3).
