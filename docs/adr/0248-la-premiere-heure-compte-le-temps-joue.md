@@ -1,7 +1,7 @@
 # ADR 0248 — La première heure compte le temps joué
 
 Date : 2026-12-28 · État : acceptée (accord du propriétaire du 28/12/2026) ; les points marqués « choix de
-Claude » sont à confirmer.
+Claude » sont à confirmer. Changée en partie par l'ADR 0236 (29/12/2026) : la récolte automatique garde 6 points, et non plus 3.
 Branche `heure-de-jeu-reel`, partie de `energie-premiere-heure`. **Change les points 3, 4 et 5 de l'ADR 0246,
 sa partie sur la sauvegarde et ses mesures d'usage** ; le reste de l'ADR 0246 tient.
 
@@ -32,7 +32,7 @@ seulement jusqu'au dernier signe, retirerait l'énergie sans fin à qui lit deux
 3. **Elle se termine à 60 minutes jouées, ou 24 heures après la naissance.** Ce qui reste est alors perdu.
 4. **L'énergie est pleine à la fin de chaque fenêtre** (choix de Claude), et plus seulement à la fin de l'heure. Le joueur parti revient
    avec de quoi jouer.
-5. **En pause, l'énergie reprend son rythme ordinaire**, et la récolte automatique garde 3 points (choix de Claude). Sans cette réserve,
+5. _(Changé par l'ADR 0236 : la récolte automatique garde 6 points, en pause comme après l'heure, et repart seule.)_ **En pause, l'énergie reprend son rythme ordinaire**, et la récolte automatique garde 3 points (choix de Claude). Sans cette réserve,
    elle viderait la jauge pendant l'absence, et l'écran refuserait la sortie que le serveur accepterait.
 6. **À l'écran, aucun compte à rebours** (choix de Claude) : le chiffre serait approché et presserait le joueur. Le « ? » de l'énergie dit que
    le temps s'arrête quand on part, et le délai de 24 heures.
@@ -49,7 +49,7 @@ dit toujours la fin de la fenêtre. Le champ ne s'écrit plus une fois l'heure f
   `hourFromFormer` à la lecture d'une partie 46 ou 47, et `playerSeen` à chaque signe de vie. `applyOrder` et `stampPresence` passent par `playerSeen`.
   Deux signes au même instant ne coûtent rien.
 - `advance` ne sait rien de la présence. La fin d'une fenêtre est un instant daté, comme avant.
-- `energyAt` et `relaunched` prévoient l'énergie d'un instant futur en comptant la fin de la fenêtre. Sans cela, avec des fenêtres de deux
+- _(Changé par l'ADR 0236 : `relaunched` n'existe plus, `sortieSlots` suit la partie elle-même.)_ `energyAt` et `relaunched` prévoient l'énergie d'un instant futur en comptant la fin de la fenêtre. Sans cela, avec des fenêtres de deux
   minutes et des trajets de trois, l'écran se tromperait de place libre à chaque récolte.
 
 **Sauvegarde 48** (`packages/core/src/save-version.ts`, seul endroit où le numéro s'écrit, avec l'exemple figé

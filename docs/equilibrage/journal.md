@@ -6660,3 +6660,96 @@ reste plus puissant que le joueur à dix visites dans les 88 mondes.
 **Contre-épreuve :** avec les anciens nombres, `pnpm test:mondes` échoue cinq fois et `human.test.ts` trois ; avec 165, 129 et 129, une fois (récolteur au jour 24).
 
 **Pas mesuré :** le joueur né en cours de saison, un océan plein d'humains.
+
+## 2026-12-29 — Le début sans attente (ADR 0236)
+
+**Intention :** dans la première heure, moitié moins d'attente, et jamais plus de deux minutes d'affilée ; la saison garde ses dates (tolérances de l'ADR 0250) et le grand pilleur
+reste devant. « Avant » : 70e84f39, en ligne le 28/12/2026.
+
+**Changements :** deuxième type de lieux en 1 minute au lieu de 3 ; repos 1 et 3 minutes au lieu de 2 et 10 ; l'heure du premier coffre sert dès le palier 1 ; la récolte automatique garde 6
+points et repart seule quand l'énergie est pleine, jusqu'à 24 h après le dernier signe du joueur.
+
+**La première heure.** Huit mondes, un joueur qui touche tout ce qu'il peut (« joue bien ») et un qui n'envoie qu'une sortie à la fois, comme le tuto (« guidé »). L'attente compte les moments d'une
+minute ou plus sans aucun geste utile. Médiane, et pire monde entre parenthèses :
+
+| Première heure                 | avant                 | après                 |
+| ------------------------------ | --------------------- | --------------------- |
+| joue bien, attente totale      | 27 min 14 (30 min 39) | 14 min 32 (20 min 03) |
+| joue bien, plus longue attente | 2 min 25 (3 min 07)   | 1 min 44 (2 min 01)   |
+| joue bien, 20 premières min    | 4 min 56              | 1 min 15              |
+| joue bien, niveaux bâtis       | 28                    | 36                    |
+| guidé, attente totale          | 25 min 43 (30 min 16) | 15 min 45 (28 min 45) |
+| guidé, plus longue attente     | 2 min 31 (3 min 56)   | 2 min 36 (4 min 57)   |
+| guidé, 20 premières min        | 4 min 58              | 1 min 03              |
+| arrivé au jour 9, joue bien    | 21 min 42 (27 min 23) | 16 min 44 (29 min 42) |
+
+**Cible manquée pour le guidé :** sa plus longue attente ne baisse pas, dans la deuxième demi-heure, quand sa seule sortie est partie pour 10 minutes et que l'heure offerte est dépensée. Dans la deuxième heure,
+l'énergie ne revient plus que d'un point par 20 minutes : 77 à 83 minutes d'attente en deux heures, avant comme après.
+
+**Mesuré puis corrigé :** la relance de la récolte automatique, active pendant la première heure, prenait les lieux proches avant le joueur : 19 min 35 d'attente au lieu de 14 min 32. Elle attend donc
+la fin de l'heure.
+
+**La saison, huit mondes du contrôle** (11 à 88) :
+
+| Jour où tout est au rang 20    | avant                   | après                   |
+| ------------------------------ | ----------------------- | ----------------------- |
+| dix visites                    | 21 23 24 22 23 22 22 24 | 22 22 23 24 22 22 24 23 |
+| grand pilleur                  | 22 22 24 23 25 21 22 23 | 23 22 23 23 24 22 22 22 |
+| grand pilleur, sortie des eaux | 23 23 25 25 26 22 23 24 | 24 23 24 24 25 23 23 23 |
+| quatre visites                 | 23 23 23 23 22 22 21 23 | 23 22 23 23 21 22 22 23 |
+| récolteur                      | 25 27 26 25 25 26 27 26 | 26 26 26 26 27 25 25 26 |
+| deux visites                   | 22 23 22 23 22 22 23 23 | 22 22 22 22 22 22 22 23 |
+
+`pnpm test:mondes` : 36 contrôles sur 36, aucune borne changée. Monde 27 : dix visites 23 → 23, grand pilleur 22 → 24, quatre visites 22 → 22, récolteur 25 → 27 (il ne sort plus des eaux).
+
+**24 autres mondes** (graines 100 à 123), moyenne « avant », puis écart dans le même monde ± erreur type :
+
+| Mesure                                 | avant | sans relance | relance dès 7 points | **relance jauge pleine (retenu)** |
+| -------------------------------------- | ----- | ------------ | -------------------- | --------------------------------- |
+| dix visites, tout au rang 20           | 23,0  | +0,5 ± 0,2   | −0,5 ± 0,2           | −0,2 ± 0,2                        |
+| dix visites, mondes au jour 21         | 1     | 2            | 5                    | 4                                 |
+| grand pilleur, tout au rang 20         | 22,9  | +0,3 ± 0,2   | −0,6 ± 0,2           | −0,5 ± 0,2                        |
+| quatre visites, tout au rang 20        | 22,4  | +0,1 ± 0,1   | −0,3 ± 0,1           | −0,3 ± 0,1                        |
+| quatre visites, puissance (milliers)   | 188   | −4 ± 2       | −19 ± 3              | +2 ± 1                            |
+| récolteur, tout au rang 20             | 25,8  | +0,4 ± 0,2   | −0,2 ± 0,2           | +0,3 ± 0,2                        |
+| pilleur plus puissant que dix visites  | 24/24 | 24/24        | 24/24                | 24/24                             |
+| pilleur plus puissant que le récolteur | 24/24 | 24/24        | 24/24                | 24/24                             |
+
+**Le jour 21 arrive-t-il plus souvent ?** Dix visites, tout au rang 20 avant le jour 22 :
+
+| Lot de mondes                  | avant  | après  |
+| ------------------------------ | ------ | ------ |
+| 24 mondes, graines 100 à 123   | 1      | 4      |
+| 48 mondes, graines 124 à 171   | 4      | 6      |
+| 96 mondes des duels (plus bas) | 13     | 12     |
+| **les 168 mondes**             | **18** | **22** |
+
+Le « 4 contre 1 » du premier lot vient surtout du tirage : sur 168 mondes, 11 % puis 13 %. La date moyenne avance de 0,2 à 0,3 jour (± 0,1). Un monde est tombé au jour 20, aucun avant ce changement dans les deux premiers lots. La tolérance
+d'un monde sur huit (12,5 %) tient dans les huit mondes du contrôle, mais elle était déjà juste au bord avant : un autre lot de huit peut la dépasser.
+
+**Écarté :** prix des rangs 13 à 20 à 129 au lieu de 128, avec la jauge pleine. Le récolteur finit 0,9 jour plus tard, et ne sort plus des eaux dans 5 mondes du contrôle sur 8 (1 avec le réglage retenu) ; dix visites au jour 26 dans un monde.
+
+**La récolte automatique pendant une absence.** Huit cellules au palier 6, réserve vide et énergie pleine au départ :
+
+| Absence        | avant                  | relance dès 7 points   | relance jauge pleine   |
+| -------------- | ---------------------- | ---------------------- | ---------------------- |
+| goutte, 30 min | 7 récoltes, énergie 1  | 4 récoltes, énergie 6  | 3 récoltes, énergie 7  |
+| goutte, 4 h    | 7 récoltes, énergie 10 | 14 récoltes, énergie 6 | 8 récoltes, énergie 9  |
+| goutte, 8 h 30 | 7 récoltes, énergie 10 | 28 récoltes, énergie 6 | 20 récoltes, énergie 7 |
+| océan, 8 h 30  | 5 récoltes, énergie 10 | 14 récoltes, énergie 7 | 14 récoltes, énergie 7 |
+
+Une absence d'une demi-heure rapporte donc moins qu'avant : c'est le prix des 6 points gardés, demandés par le propriétaire.
+
+**Les duels du grand pilleur contre le joueur à dix visites, au dernier jour, 96 mondes :**
+
+| 96 mondes                                       | avant     | après     |
+| ----------------------------------------------- | --------- | --------- |
+| duels gagnés par le pilleur                     | 96        | 96        |
+| marge médiane (log du rapport des restes × 100) | 20,5      | 20,9      |
+| marges sous 5                                   | 1         | 1         |
+| pilleur, tout au rang 20                        | jour 22,8 | jour 22,7 |
+| dix visites, tout au rang 20                    | jour 22,8 | jour 22,6 |
+
+Sa puissance bouge de +0,2 % ± 0,2, celle du joueur à dix visites de +0,1 % ± 0,2.
+
+**Pas mesuré :** un océan plein d'humains, et de vrais joueurs dans leur première heure.
