@@ -1,4 +1,4 @@
-# ADR 0248 — « Accélérer de 1 h » nomme le chantier qu'il vise
+# ADR 0251 — « Accélérer de 1 h » nomme le chantier qu'il vise
 
 Date : 2026-12-28 · État : proposée ; un correctif de la revue, sans demande nouvelle du propriétaire. Ce qui n'est pas de lui est
 marqué « choix de Claude, à confirmer ». Branche `claude/o27-heure-nomme-chantier`, partie de `prochaine-version`.
