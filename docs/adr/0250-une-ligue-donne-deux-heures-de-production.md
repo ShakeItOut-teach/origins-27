@@ -64,7 +64,7 @@ et ses coffres déjà gagnés gardent leur contenu. Un site resté ouvert reçoi
   bougé, et deux humains peuvent toucher les cinq coffres de la même nuit. L'éviter demanderait de calculer tout l'océan à minuit.
 - **Jamais sans eux** : si le serveur ne peut pas lire les autres humains, il refuse la requête qui franchit un minuit, sans rien écrire ;
   l'appareil la refait, et ce minuit est payé une seule fois. Un combat dû entre humains attend aussi : la requête de
-  l'attaquant ou du défenseur est refusée, sans rien écrire, et celle d'un autre joueur continue.
+  l'attaquant, du défenseur ou d'un allié dont les renforts attendent ce combat est refusée, sans rien écrire, et celle d'un autre joueur continue.
 - **Accepté** : un coffre fermé ne se pille pas et passe au-dessus du plafond de la réserve, comme un coffre de quête.
 
 ## À l'écran (choix de Claude)

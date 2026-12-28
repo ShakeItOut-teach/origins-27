@@ -235,11 +235,27 @@ export class FightWaits extends Error {
   }
 }
 
-async function crowdForFights(deps: SettleDeps, mine: boolean): Promise<Crowd | undefined> {
+async function helpsInFight(
+  repo: PlayerStore,
+  war: WarRepository,
+  playerId: string,
+  now: number,
+): Promise<boolean> {
+  const stored = await repo.load(playerId);
+  const escort = stored === null ? null : deserializeState(stored.state).escort;
+  if (escort?.returnsAt !== null) return false;
+  const awaited = await war.findAttack(escort.attack);
+  return awaited !== null && awaited.resolveAt <= now;
+}
+
+async function crowdForFights(
+  deps: SettleDeps,
+  waits: () => Promise<boolean>,
+): Promise<Crowd | undefined> {
   try {
     return await deps.crowd?.(true);
   } catch (error) {
-    if (mine) throw new FightWaits(error);
+    if (await waits()) throw new FightWaits(error);
     throw error;
   }
 }
@@ -252,7 +268,10 @@ export async function settleDue(deps: SettleDeps, playerId: string, now: number)
   const lastMine = due
     .map((row) => row.attacker === playerId || row.defender === playerId)
     .lastIndexOf(true);
-  const known = await crowdForFights(deps, lastMine >= 0);
+  const known = await crowdForFights(
+    deps,
+    async () => lastMine >= 0 || (await helpsInFight(repo, war, playerId, now)),
+  );
   const duels: GameEvent[] = [];
   for (const row of due.slice(0, lastMine + 1 + SETTLE_FOR_OTHERS)) {
     try {
