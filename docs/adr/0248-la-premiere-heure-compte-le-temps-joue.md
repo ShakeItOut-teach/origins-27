@@ -127,7 +127,7 @@ Les tableaux avant et après sont dans `docs/equilibrage/journal.md`. Mesurée a
 avec les dix quêtes, la condition du propriétaire, le gros pilleur « globalement plus puissant », tient : il gagne 92 duels sur 96 contre le présent
 (93 avant), et finit plus puissant que le récolteur dans les huit mondes. Après la fusion, `tournoi-mondes.test.ts` le confirme sur quatre mondes.
 
-**Remesuré après la fusion avec les dix quêtes (ADR 0247)** :
+**Remesuré après la fusion avec les dix quêtes (ADR 0247)**, avant la rancune gardée (ADR 0249) :
 
 - le retour deux heures plus tard rend bien le reste de l'heure (55 minutes après 3 minutes de jeu), et la première heure d'une traite ne change pas ;
 - `pnpm test:mondes` passe, 34 essais sur 34 ;

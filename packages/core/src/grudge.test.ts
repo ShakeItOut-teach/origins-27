@@ -190,25 +190,27 @@ describe.each([
     const reopens = back + RULES.raid.restHours * HOUR;
     const ends = reopens + GRUDGE;
     expect(ends).toBeGreaterThan(paused.firstHour?.endsBy ?? 0);
-    let harvests = 0;
+    let returned = 0;
+    let sentByHand = 0;
     const live = (step: number): PlayerState => {
       let state = sent;
       let visit = back + 5 * HOUR;
       while (state.now < ends - 1) {
         const turn = advance(state, Math.min(ends - 1, state.now + step, visit));
         if (turn.state.now > reopens) {
-          harvests += turn.events.filter((event) => event.type === "expeditionReturned").length;
+          returned += turn.events.filter((event) => event.type === "expeditionReturned").length;
         }
         state = turn.state;
         if (state.now > back) expect(grudges(state, target)).toBe(true);
         if (state.now < visit) continue;
         state = gathering({ ...state, resources: start.resources });
+        sentByHand += 1;
         visit += 5 * HOUR;
       }
       return state;
     };
     const leap = live(30 * HOUR);
-    expect(harvests).toBeGreaterThan(3);
+    expect(returned).toBeGreaterThan(sentByHand);
     expect(live(HOUR / 4)).toEqual(leap);
     expect(leap.firstHour).toBeNull();
     const after = advance(leap, ends).state;

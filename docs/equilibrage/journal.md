@@ -6478,6 +6478,7 @@ aussi, dans « retour » et « après » (il n'a pas été joué avec « signe �
 À dix visites brèves, le récolteur finit avant le jour 25 dans 5 mondes au lieu de 3, avec « signe » aussi ; aucun
 contrôle du dépôt ne surveille ce rythme. Dans le monde 5/55/31, il finit même au jour 23, avant le grand pilleur ordinaire (jour 24), avec ou sans
 la branche ; il reste bien moins puissant (166 k contre 266 k). Sur ces trois rythmes étalés, les seuls essayés, « signe » n'apporte rien de visible.
+Le pilleur à dix visites brèves n'a pas été joué.
 
 | Nés en cours de saison, puissance (k) au soir de la naissance / 1 jour après / 3 jours après / à la fin | retour                   | après                    |
 | ------------------------------------------------------------------------------------------------------- | ------------------------ | ------------------------ |
@@ -6502,7 +6503,7 @@ Aucun ne rattrape celui du jour 1 (226 pour le présent, 254 pour le pilleur).
 Le monde 7/27/4 reste perdu ; « retour » seul y repoussait le présent du jour 24 au 25, « après » le remet au jour 24.
 
 **Mesuré après la fusion avec les dix quêtes.** « Quêtes » est `a9326b09`, le jeu en ligne ; « fusion » est `46a0ce18`, ce chantier
-par-dessus. Mêmes parties des deux côtés, sur le code final.
+par-dessus, avant la rancune gardée (ADR 0249). Mêmes parties des deux côtés.
 
 | Retour deux heures plus tard, puis une heure de jeu (huit parties) | quêtes    | fusion    |
 | ------------------------------------------------------------------ | --------- | --------- |
@@ -6532,8 +6533,9 @@ aux quêtes, −3,8 points ± 3,9, ne se distingue pas du hasard ; sans les 24 p
 | présent, première visite de 60 minutes, né au jour 9                                                 | 5,4 / 9,7 / 18,6 / 170,1 | 5,4 / 9,5 / 17,7 / 169,3 | +1,7 % ± 1,5   |
 | présent, première visite de 60 minutes, né au jour 18                                                | 4,8 / 7,5 / 18,5 / 60,0  | 4,1 / 6,6 / 17,8 / 56,7  | −3,0 % ± 2,2   |
 
-Qui naît au jour 18 en courtes visites finit son premier soir plus fort (+54 % ± 21 pour le présent, +40 % ± 20 pour le pilleur). À la fin de
-la saison, aucun écart n'atteint deux erreurs types ; avec huit mondes, un écart de 3 % peut passer inaperçu.
+Qui naît au jour 18 en courtes visites finit son premier soir plus fort (+54 % ± 21 pour le présent, +40 % ± 20 pour le pilleur). Le présent né au
+jour 9, première visite de 60 minutes, est un peu moins fort trois jours après (−2,8 % ± 1,1). À la fin de la saison, aucun écart n'atteint
+deux erreurs types ; avec huit mondes, un écart peut passer inaperçu jusqu'à environ 2 à 3,5 % pour qui naît au jour 9, et 4,5 à 8 % au jour 18.
 
 **Les huit mondes** : `pnpm test:mondes` passe, 34 essais sur 34, médianes comprises. Le message « n'a pas laissé ses mesures », vu une fois
 avant la fusion dans une course à un seul fil, n'est pas revenu ; sa cause n'est pas trouvée. `tournoi-mondes.test.ts` passe aussi : le pilleur
@@ -6568,7 +6570,8 @@ Elle reste possible, jusqu'à 0,36 h environ, ce qui laisserait la traversée pr
 Aucune dérive ne se voit. Dans un seul monde, l'essai échouerait dans 2 mondes sur 24 avec les quêtes seules et dans 3 avec ce chantier. Les
 deux essais ne sont pas changés ici : la question est posée au propriétaire.
 
-**Sans la rancune gardée (ADR 0249)** : toutes les mesures de cette entrée datent d'avant sa fusion. Seule, elle ne changeait ni le nombre
-d'attaques subies ni, de façon visible, la puissance (entrée précédente) ; les deux ensemble n'ont pas été mesurées.
+**Sans la rancune gardée (ADR 0249)** : toutes les mesures de cette entrée datent d'avant sa fusion. Seule, elle ne changeait de
+façon visible ni le nombre d'attaques subies (−0,14 par saison, erreur type 0,18, à deux visites et deux pillages par jour) ni la puissance (entrée précédente) ; les
+deux ensemble n'ont pas été mesurées.
 
 **Pas rejoué après la fusion avec les dix quêtes** : la saison en 40 mondes, le premier jour étalé et les 96 duels. Les tableaux du dessus datent d'avant.
