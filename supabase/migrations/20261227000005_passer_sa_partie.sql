@@ -17,9 +17,11 @@ create unique index passages_code_ouvert on public.passages (code) where etat = 
 create index passages_code on public.passages (code, cree desc);
 create index passages_pour on public.passages (pour);
 create index passages_de on public.passages (de);
-create index passages_secrets on public.passages (cree) where secret <> '' and etat <> 'parti';
+create index passages_secrets on public.passages (cree)
+  where secret <> '' and (etat <> 'parti' or de is null);
 create index passages_jamais_partis on public.passages (cree) where etat <> 'parti';
-create index passages_sans_compte on public.passages (cree) where etat = 'parti' and de is null;
+create index passages_partis on public.passages (cree)
+  where etat = 'parti' and (secret = '' or de is null);
 
 alter table public.passages enable row level security;
 revoke all on table public.passages from public, anon, authenticated;
@@ -41,7 +43,8 @@ begin
   delete from public.passages p
   where p.preuve in (
     select v.preuve from public.passages v
-    where v.etat = 'parti' and v.de is null and v.cree < p_maintenant - 366::bigint * 86400000
+    where v.etat = 'parti' and (v.secret = '' or v.de is null)
+      and v.cree < p_maintenant - 366::bigint * 86400000
     order by v.cree
     limit 100
     for update skip locked
@@ -49,7 +52,8 @@ begin
   update public.passages p set secret = ''
   where p.preuve in (
     select v.preuve from public.passages v
-    where v.secret <> '' and v.etat <> 'parti' and v.cree < p_maintenant - 86400000
+    where v.secret <> '' and (v.etat <> 'parti' or v.de is null)
+      and v.cree < p_maintenant - 86400000
     order by v.cree
     limit 100
     for update skip locked

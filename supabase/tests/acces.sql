@@ -5998,11 +5998,18 @@ begin
     (a, '11111111', cle, sel, appli, null, null, '', 'annule', t - 31 * un_jour, t),
     (b, '22222222', cle, sel, appli, null, r1, '', 'parti', t - 367 * un_jour, t),
     (c, '33333333', cle, sel, appli, mail, r2, '', 'parti', t - 367 * un_jour, t),
-    (d, '44444444', cle, sel, appli, mail, r3, 'OUBLIE', 'pret', t - 2 * un_jour, t - un_jour);
+    (d, '44444444', cle, sel, appli, mail, r3, 'OUBLIE', 'pret', t - 2 * un_jour, t - un_jour),
+    (repeat('e', 64), '55555555', cle, sel, appli, mail, r4, 'ATTENDU', 'parti', t - 365 * un_jour, t),
+    (repeat('f', 64), '66666666', cle, sel, null, mail, repeat('5', 64), 'SANS-APPLI', 'parti',
+      t - 2 * un_jour, t),
+    (repeat('0', 64), '77777777', cle, sel, appli, null, repeat('6', 64), 'SANS-PARTIE', 'parti',
+      t - 2 * un_jour, t),
+    (repeat('7', 64), '88888888', cle, sel, appli, mail, repeat('7', 64), 'VIEUX', 'parti',
+      t - 367 * un_jour, t);
   perform public.purger_passages(t);
-  if (select string_agg(p.preuve, ',' order by p.preuve) from public.passages p) <> c || ',' || d
-    or (select p.secret from public.passages p where p.preuve = d) <> '' then
-    raise exception 'ECHEC : la purge des passages garde trop, ou perd la trace d''un départ';
+  if (select string_agg(left(p.preuve, 1) || p.secret, ',' order by p.preuve) from public.passages p)
+    <> '0,7VIEUX,d,eATTENDU,fSANS-APPLI' then
+    raise exception 'ECHEC : la purge des passages garde trop, ou perd une partie encore attendue';
   end if;
   begin
     perform public.ouvrir_passage(appli, a, '1234', cle, sel, t, quart);
@@ -6064,8 +6071,8 @@ begin
   for v_menage in
     select * from (values
       ('passages_jamais_partis', 'v.etat <> ''parti'''),
-      ('passages_secrets', 'v.secret <> '''' and v.etat <> ''parti'''),
-      ('passages_sans_compte', 'v.etat = ''parti'' and v.de is null')
+      ('passages_secrets', 'v.secret <> '''' and (v.etat <> ''parti'' or v.de is null)'),
+      ('passages_partis', 'v.etat = ''parti'' and (v.secret = '''' or v.de is null)')
     ) as m (index_attendu, condition)
   loop
     v_plan := '';
