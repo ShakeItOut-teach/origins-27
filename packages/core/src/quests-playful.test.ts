@@ -18,6 +18,7 @@ import {
   playerCell,
   questReady,
   readCrowd,
+  rivalName,
   serializeState,
   withCrowd,
 } from "./index";
@@ -280,6 +281,34 @@ describe("avancer vers un allié", () => {
     const { state, toward } = lonely();
     const quest = asked(state, "nearAlly", 6, { toward });
     expect(told(quest, { type: "migrated", at: NOW, zone: 1 } as unknown as GameEvent)).toBe(6);
+  });
+
+  it("l'allié part, change de zone ou d'alliance, ou le joueur en change : elle reste faisable", () => {
+    const { state, toward } = lonely();
+    const quest = asked(state, "nearAlly", 6, { toward });
+    const step = { x: toward.x - toward.fromX, y: toward.y - toward.fromY };
+    const total = cellDistance({ x: toward.fromX, y: toward.fromY }, toward);
+    const landed = {
+      ...({ type: "cellMoved", at: NOW } as const),
+      x: Math.round(toward.fromX + (step.x * 8) / total),
+      y: Math.round(toward.fromY + (step.y * 8) / total),
+    };
+    const card = {
+      ...{ slot: toward.slot, name: "Nora des Abysses", hue: 200, tier: 9, week: 0, contest: 0 },
+      scores: { power: 5000, cell: 4000, troops: 1000, loot: 0, defense: 0 },
+      ...{ seenAt: NOW - 60_000, family: "predation" },
+    };
+    const upstairs = withCrowd(quest, readCrowd({ cards: [{ ...card, zone: 2, banner: "aby" }] }));
+    const gone = withCrowd(quest, readCrowd({ cards: [] }));
+    const banner = state.alliance?.banner === "aby" ? "krk" : "aby";
+    const changed = {
+      ...quest,
+      alliance: state.alliance === null ? null : { ...state.alliance, banner },
+    } satisfies PlayerState;
+    for (const now of [quest, upstairs, gone, changed, { ...quest, alliance: null }])
+      expect(told(now, landed)).toBe(6);
+    expect(rivalName(upstairs, `o:${String(toward.slot)}`)).toBe("Nora des Abysses");
+    expect(rivalName(gone, `o:${String(toward.slot)}`)).not.toBe("");
   });
 
   it("l'allié visé se garde dans la sauvegarde ; abîmé, il est refusé", () => {
