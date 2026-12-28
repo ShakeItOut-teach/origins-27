@@ -5838,4 +5838,4 @@ est dépassée, le contrôle est rouge**, et il n'est pas touché. Avant ce chan
 
 **Pas mesuré** : les autres rythmes monde par monde ; `pnpm test:mondes` ; de vrais joueurs.
 
-**À surveiller** : les refus `noEnergy` de `sendRaid` au palier 5, `tutoGoAttack` et `tutoOkAttack`.
+**À surveiller** : `tutoGoAttack`, `tutoOkAttack` et `tutoNoAttack`.

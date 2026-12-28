@@ -60,7 +60,7 @@ prochaine attaque est offerte, une fois.
 ## La mesure
 
 Rien de nouveau à compter. `tutoGoAttack`, `tutoOkAttack` et `tutoNoAttack` disent combien commencent, finissent et passent le tuto : la part
-des finis doit monter. Les refus `noEnergy` de `sendRaid` sont déjà comptés par le serveur : ils doivent baisser au palier 5.
+des finis doit monter. Les refus `noEnergy` comptés par le serveur ne disent rien ici : le bouton éteint n'envoyait aucun ordre.
 
 ## Écarté
 
