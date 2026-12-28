@@ -9,7 +9,7 @@ interface Props {
   readonly lang: Lang;
   /** À la place d'une seule vue plutôt que de toute la page. */
   readonly inline?: boolean;
-  readonly reason?: "crash" | "outdated" | "crowded" | "silent";
+  readonly reason?: "crash" | "outdated" | "crowded" | "silent" | "late";
 }
 
 export function CrashScreen({ lang, inline = false, reason = "crash" }: Props) {
@@ -44,7 +44,7 @@ export function CrashScreen({ lang, inline = false, reason = "crash" }: Props) {
           window.location.reload();
         }}
       >
-        {t("action.reload")}
+        {t(reason === "late" ? "action.retry" : "action.reload")}
       </button>
     </section>
   );

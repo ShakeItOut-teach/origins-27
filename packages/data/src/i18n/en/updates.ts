@@ -8,6 +8,10 @@ export const enUpdates = {
     "Upgrading an organelle costs a little more from level {dearFrom} on, and also takes more time from level {slowFrom} on. Your levels and the work already under way do not change.",
   "update.hourWaits":
     "Each season, the first hour, when energy refills as soon as it is empty, now only counts the time you play. Leave the game: what is left waits for you, up to {hourWithin} hours after your first visit of the season.",
+  "update.passage":
+    "On iPhone, your game moves from the browser to the app on your home screen, without an email: follow “The game on your home screen” in “My game”, Settings tab.",
+  "update.keptGame":
+    "When an email opens another game, your previous game stays kept: if it can open again here, it is in “My game”, Settings tab.",
   "update.raidRevenge":
     "A rival you raided may now seek revenge for {revengeHours}\u00A0h after your group returns.",
   "update.allianceQuests":

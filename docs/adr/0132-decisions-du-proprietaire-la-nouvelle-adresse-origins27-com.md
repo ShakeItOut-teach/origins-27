@@ -27,6 +27,11 @@ session (rotation des jetons de Supabase).
    l'ancienne adresse origins-27.pages.dev renvoie tout le monde, parties comprises, vers
    origins27.com ? », il a répondu, mot pour mot : **« oui »**.
 
+Le 28/12/2026, sur les deux codes gardés par un même appareil (point 5 plus bas) : à la question « je
+corrige aussi le cas très rare du passage depuis l'ancienne adresse, avant de le mettre en ligne ? »,
+la troisième de trois, il a répondu, mot pour mot : **« Oui aux trois, mets en ligne quand c'est
+prêt »**.
+
 ## Propositions de Claude
 
 3. **Le visiteur sans partie** qui arrive sur l'ancienne adresse (ou sur `www.origins27.com`) part
@@ -55,17 +60,22 @@ session (rotation des jetons de Supabase).
       fabriqué avec la session d'un autre (« lien piégé ») ne fait adopter sa partie à personne,
       et une nouvelle adresse qui n'attend aucun déménagement n'envoie rien au serveur.
       Les fragments (`#…`) ne sont jamais envoyés à un serveur, ni dans l'en-tête `Referer` ; chacun
-      est effacé (`history.replaceState`) avant le premier appel. La base ne garde que les
+      est effacé (`history.replaceState`) avant le premier appel, et n'y revient que si l'issue
+      reste inconnue (point 5, « Pas de réseau »). La base ne garde que les
       empreintes du code et du secret, et la session chiffrée par le code (AES-GCM) : sans le code,
       ce qu'elle garde ne s'ouvre pas. Le secret ne quitte jamais l'appareil d'arrivée.
 
 5. **Un code est pris OU repris, jamais les deux** : la base en décide sous un verrou. La
    session ne sert jamais aux deux adresses à la fois, donc jamais de jeton présenté deux fois.
    - Pris : la nouvelle adresse a la partie. Le compte vide qu'elle avait ouvert est supprimé
-     (il garderait une place dans un monde).
+     (il garderait une place dans un monde). Si cette suppression échoue, la partie arrive quand
+     même et le compte vide reste : l'appareil n'en a plus la session. L'échec est compté
+     (`arrivalAccountKept`), envoyé avec la visite suivante et lu dans `/stats`.
    - **Une réponse perdue** : la nouvelle adresse garde le code jusqu'à une issue sûre, et le
      représente à chaque chargement. Le compte qui l'a pris le redemande et reçoit la même
-     session, même au-delà des 5 minutes, tant que la session gardée sert (un jour).
+     session, même au-delà des 5 minutes, tant que la session gardée sert (un jour). La base ne
+     regarde plus alors si ce compte a récolté : c'est la page qui garantit qu'il n'a rien joué,
+     en n'ouvrant pas le jeu tant que l'issue n'est pas connue.
    - Une vraie partie déjà ouverte à la nouvelle adresse (un courriel, ou une récolte) n'est
      jamais écrasée : le code est annulé (`conflit`), et chacune reste où elle est. C'est la même
      garde que `transferer`.
@@ -89,12 +99,54 @@ session (rotation des jetons de Supabase).
      rend aussitôt la main à l'ancienne avec le code annulé (`#demenagement-annule=<code>`),
      qui reprend sa session et le dit. Pris, la nouvelle adresse s'ouvre sur la partie, qui y
      est. Jamais un renvoi muet vers un jeu vide (règle F-06). Le secret gardé par la nouvelle
-     adresse n'est présenté que pour le code qu'il attend : pour un autre, il ferait redonner
-     une session déjà servie.
+     adresse n'est présenté que pour un code qu'elle garde (deux au plus) : pour un autre, il
+     ferait redonner une session déjà servie.
    - L'ancienne adresse n'oublie le déménagement en cours que sur une issue sûre : partie suivie
      (`gone`) ou reprise (`kept`).
    - Pas de réseau : rien n'est décidé. À l'ancienne adresse, la fenêtre bloque le jeu et propose
-     de réessayer ; à la nouvelle, aussi, et le code reste gardé.
+     de réessayer ; à la nouvelle, aussi, et le code reste gardé. Ni « Continuer », ni compte à
+     jouer en attendant : une partie commencée là serait remplacée, puis supprimée, par la
+     réponse suivante. **Réessayer recharge toujours la page**, et le fragment du déménagement
+     revient dans l'adresse dès que la fenêtre bloque : au chargement suivant, tout est représenté
+     comme la première fois, les codes gardés d'abord, puis celui de l'adresse. L'attente se voit de
+     nouveau, bornée comme au premier essai, et un code qui n'a pas eu le temps d'être gardé n'est
+     pas oublié. Rien de plus n'est écrit sur l'appareil : un code étranger, venu d'un lien forgé,
+     ne vit que dans l'adresse. Coût accepté : le code se voit dans la barre d'adresse tant que la
+     fenêtre bloque ; sans le secret de l'appareil, il permet seulement de faire annuler un code
+     en attente, et la partie reste alors à l'ancienne adresse. Un code renvoyé par l'ancienne
+     adresse est aussi gardé sur l'appareil avant d'être présenté, si c'est un de ceux qu'il attend.
+   - Trop de comptes créés sur cette connexion, au moment d'en ouvrir un à la nouvelle adresse :
+     ce n'est pas une panne non plus. Au même arrêt du démarrage, l'écran dit « Votre partie
+     attend son tour » (ADR 0218), le code reste gardé, et la page se recharge seule toutes les
+     15 secondes. L'attente est comptée une fois (`crowdedSeen`), pas à chaque rechargement.
+   - Le serveur refuse le compte ouvert à la nouvelle adresse (sa session est perdue) : ce n'est
+     pas une panne, réessayer n'y changerait rien. Le jeu s'ouvre et dit lui-même la session
+     perdue, avec une phrase de plus : une partie de l'ancienne adresse attend de déménager ici.
+     Elle ne dit pas « une autre partie » : le compte refusé peut être celui qui déménage, et
+     l'appareil ne le sait pas. **L'arrivée reste gardée**, car
+     la base n'a pas reçu le code : elle se représente dès que le joueur a rouvert sa partie ou
+     commencé une nouvelle. Après une nouvelle partie, celle qui déménageait arrive si le code est
+     encore bon ; sinon, ou si la partie rouverte est liée à un courriel, le code est annulé et la
+     fenêtre ramène à l'ancienne adresse. Un second code, lu dans l'adresse pendant ce temps, ne
+     prend pas la place du premier : l'appareil ne sait pas lequel est le bon, un lien étranger ou
+     un vieil onglet en apporte un aussi. **Les deux restent gardés**, l'ancien est
+     présenté d'abord, et aucun n'est oublié avant la réponse de la base ; un code inconnu
+     n'efface pas l'échec que l'autre vient de dire. Limite : deux codes au plus. Un troisième,
+     arrivé pendant que le compte est toujours refusé, **n'est pas gardé** : il n'a jamais été
+     présenté, donc l'ancienne adresse a encore sa partie, alors qu'un code gardé est peut-être déjà
+     pris, et sa réponse perdue. Coût accepté : si les deux codes gardés ne sont pas les bons et que
+     le troisième l'est, le jeu s'ouvre vide à la nouvelle adresse, et la partie attend, intacte, à
+     l'ancienne, qui la reprend une fois le code périmé (5 minutes). Un code renvoyé que l'appareil
+     n'attendait plus est gardé aussi, si aucune autre arrivée n'est gardée : rangé alors avec un
+     secret jetable, il ne prend rien et sert seulement à le faire annuler.
+     **Un code renvoyé qui est l'un des deux gardés** est présenté avec le secret de l'appareil, et
+     l'autre reste gardé jusqu'à sa propre réponse, sauf si la partie vient d'arriver. **Si l'appel
+     suivant est coupé**, le dernier code qui a échoué reste gardé après le code coupé, qui sera
+     représenté d'abord : il est peut-être déjà pris, et la partie arrive sans attendre l'autre. Au
+     rechargement, l'échec se redit au lieu d'un jeu vide. Coût accepté :
+     un échec par conflit se redit alors comme un code périmé ; le retour proposé est le même. Le
+     secret vaut pour les deux codes gardés, sinon une réponse perdue sur le second ouvrirait le jeu
+     sur le compte provisoire.
 
 6. **Deux onglets.** À l'ancienne adresse, tout le passage se fait sous le verrou de la session
    (`o27.session`, `navigator.locks`) et relit sous ce verrou le déménagement en cours : deux
@@ -104,6 +156,19 @@ session (rotation des jetons de Supabase).
 7. **Jamais d'écran blanc ni figé.** Chaque appel est coupé au bout de 10 secondes ; tout le
    passage au bout de 30. Une panne imprévue montre la fenêtre « injoignable », qui propose de
    réessayer. Pendant le transfert, une attente se voit : « Votre partie déménage ».
+   **Tant que l'issue n'est pas connue, le reste du démarrage n'a pas lieu**, et pas seulement son
+   affichage : `main.tsx` s'arrête à cette fenêtre, et on n'en sort que par un rechargement. Entre
+   le déménagement et elle passent la marque de retour en arrière, la provenance du joueur et le
+   code d'ami, gardés sur l'appareil (le code quitte alors l'adresse), l'écoute de l'installation,
+   le programme de mise en réserve, puis la langue du joueur (ADR 0245), puisque la fenêtre parle :
+   rien de tout cela ne touche à la session, au lien par courriel ou à la partie. Si aucune langue
+   n'arrive, « Le jeu ne répond pas » tient la place, et rien ne s'ouvre non plus. Un
+   lien par courriel n'est donc ni consommé ni effacé derrière elle, la partie gardée sur
+   l'appareil n'est pas prise pour une orpheline, et aucune session n'en remplace une autre.
+   Rien n'étant affiché derrière elle, la fenêtre se fait attendre à vue pendant qu'elle se
+   charge, et sa propre panne reste dans la page, avec « Réessayer », sans pouvoir être fermée. Elle
+   dit alors que la partie est gardée : la coupure qui rend le serveur injoignable empêche aussi de
+   télécharger la fenêtre, et le message commun à tous les écrans ne parle pas de la partie.
 
 8. **Les notifications** sont liées à l'adresse (un abonnement par programme de mise en réserve).
    Avant de partir, l'ancienne adresse désabonne l'appareil, chez le serveur puis chez le
@@ -116,6 +181,29 @@ session (rotation des jetons de Supabase).
    (`window.location.origin`). La CI ajoute `https://origins27.com` et `https://www.origins27.com`
    aux adresses autorisées de Supabase, en gardant l'ancienne pour les liens déjà envoyés. Un lien
    qui revient à l'ancienne adresse s'y ouvre ; la partie déménage à la visite suivante.
+   **Sauf si un déménagement y est déjà noté** : il se règle d'abord, comme à une visite
+   ordinaire, avant que le jeu ne s'ouvre. Sinon l'ancienne adresse, qui n'a plus de session,
+   ouvrirait un compte neuf derrière un lien refusé, et la visite suivante en effacerait la clé.
+   - La partie est arrivée : la page part pour la nouvelle adresse, sur la partie, et le lien
+     abandonné s'y dit : « Ce lien a expiré », et où le redemander. La fiche du lien vient d'abord,
+     la fenêtre du déménagement ensuite, une fois la première fermée : jamais deux fenêtres l'une
+     sur l'autre (G-18). Dans l'autre ordre, « Retrouver ma partie » ferait quitter la page avant
+     que le lien soit dit. Tant que le lien n'a pas répondu, sa fiche se signale déjà en route
+     (`data-sheet-wait`) : l'accueil du guide, qui attend un écran libre, ne s'ouvre pas dessous.
+   - Elle est restée ici : la session est reprise, le jeu s'ouvre dessus et le lien se dit comme
+     d'habitude ; la fenêtre du déménagement attend la visite suivante. C'est vrai aussi quand le
+     jeton confié a expiré et que la question passe par la nouvelle adresse.
+   - Pas de réseau : rien ne s'ouvre, et le lien reste dans l'adresse pour l'essai suivant.
+
+   La règle vaut pour tout lien : seul le service des comptes sait si un code est encore bon, et
+   le lui demander demanderait d'ouvrir une session avant d'avoir réglé l'autre. Un lien encore
+   valable pour retrouver une autre partie n'est donc pas ouvert quand la partie d'ici est déjà
+   arrivée : le joueur le redemande à la nouvelle adresse, qui le lui dit. Pour cela, la page qui
+   part avec un lien emporte dans sa requête l'erreur que Supabase pose lui-même sur un lien mort
+   (`?error_code=otp_expired`), jamais le code du lien ; le retour par la nouvelle adresse la
+   garde. Jusque-là, l'ancienne ouvrait cette autre partie et l'oubliait à la visite suivante. Un lien qui lie un courriel n'y perd rien : le
+   courriel est lié dès que le lien est ouvert, avant le retour au jeu ; on n'en parle donc que s'il
+   revient avec une erreur.
 
 10. **L'ancienne adresse reste en ligne**, sans limite de date : c'est elle qui fait déménager les
     parties et qui renvoie les vieux liens. La fermer serait une décision du propriétaire.
@@ -144,12 +232,54 @@ session (rotation des jetons de Supabase).
 - **Sur l'appareil** (règle F-19, clés versionnées dans `newAddress.ts`) : à l'ancienne adresse,
   le départ noté (`o27.demenagement-depart.v1`), le déménagement en cours avec la session confiée
   (`o27.demenagement.v1`), le choix de rester (`o27.demenagement-reste.v1`) ; à la nouvelle,
-  l'arrivée attendue (`o27.demenagement-arrivee.v1`) : le secret d'appareil, l'ancienne adresse
-  et le code. F-19 n'admet de secret sur l'appareil que la session du joueur. Le secret
-  d'appareil et le code ne donnent que cette session, rien d'autre, et ne servent qu'au passage
-  d'une adresse à l'autre ; ils sont effacés dès l'issue connue. Claude les lit comme la session
-  en transit. Si le gardien les lit autrement, F-19 devra changer par un ADR accepté par le
-  propriétaire.
+  l'arrivée attendue (`o27.demenagement-arrivee.v1`) : le secret d'appareil, l'ancienne adresse,
+  le code, et un second code (`next`) si le compte d'ici a été refusé entre-temps, ou si l'appel
+  d'un code a été coupé après l'échec d'un autre.
+  F-19 n'admet de secret sur l'appareil que la session du joueur. Le secret d'appareil et le code
+  ne donnent que cette session, rien d'autre, et ne servent qu'au passage d'une adresse à
+  l'autre ; ils sont effacés dès que chaque code gardé a eu sa réponse, ou dès que la partie est
+  arrivée. Claude les lit comme la session en transit. Si le gardien les lit autrement, F-19 devra
+  changer par un ADR accepté par le propriétaire.
+
+## Ce qui reste ouvert
+
+Trouvé le 28/12/2026, en corrigeant l'arrivée qui laissait jouer avant la réponse. Fermer les deux
+premiers cas demande une garde au serveur (revérifier les récoltes quand un code est redemandé),
+donc une migration, à concevoir à part : annuler un code déjà pris perdrait la partie si
+l'ancienne adresse a déjà oublié sa session.
+
+- **Un second onglet déjà ouvert** à la nouvelle adresse, sur le compte provisoire : s'il récolte
+  pendant que le premier attend la réponse, cette récolte part avec le compte supprimé.
+- **Un joueur qui a touché « Continuer » avant cette correction** : son code est encore gardé, et
+  rejoué au chargement suivant, pendant un jour au plus après la création du code.
+- **Une réponse perdue, puis plus d'un jour sans revenir**, ou un compte d'arrivée refusé après
+  avoir pris le code : la base répond que la partie est partie, et plus aucun appareil n'en a la
+  session. Seul un courriel la rouvre. Si le refus du compte n'était que passager, la partie est
+  redonnée à la visite suivante, et ce que ce compte aurait récolté entre-temps est remplacé.
+- **Un lien par courriel ouvert à l'ancienne adresse à l'instant même où un autre onglet emporte
+  la partie** : la page a pu lire « aucun déménagement noté » juste avant qu'il ne le soit.
+- **Une partie ramenée ou gardée ici par un second onglet, pendant qu'une arrivée attend sa
+  réponse.** L'écran du passage (« La ramener ici » qui aboutit, « La garder ici », ou un don
+  périmé, ADR 0237) remplace alors le compte provisoire, qui rejoint les parties gardées. S'il
+  avait déjà pris le code et que la réponse s'était perdue, l'autre partie présente le code, la
+  base répond qu'il est parti, et plus aucun appareil n'a la clé. C'est très rare : il faut un
+  iPhone ou un iPad, deux parties, deux onglets, une réponse perdue, et ce geste avant que le
+  premier onglet recharge. Refuser d'écrire, comme pour un don, enfermerait le joueur : ces
+  étapes n'ont pas de croix, et une arrivée peut rester notée si son compte est refusé.
+  Représenter le code avec le compte gardé demanderait de renouveler sa clé, de ranger la partie
+  du moment, puis de le supprimer : à concevoir à part.
+- **Un compte déjà ouvert à l'ancienne adresse par un lien refusé, avant cette version**, pendant
+  un déménagement noté : à la visite suivante, sa clé est effacée si le code a moins d'une heure
+  ou n'a jamais été pris ; plus tard, si la partie est arrivée, la clé reste mais ce compte ne
+  s'ouvre plus. L'appareil ne peut pas trancher seul : il ne sait pas si ce compte a récolté, et
+  l'épargner toujours laisserait des joueurs bloqués à l'ancienne adresse sur un jeu vide, loin
+  de leur vraie partie. Le garder demanderait de le ranger parmi les parties gardées (ADR 0238)
+  et un chemin pour les rouvrir à l'ancienne adresse ; l'ADR 0238 n'en ouvre pas (point 11).
+  Question posée au propriétaire sur les parties gardées, la deuxième de trois : « je la mets en
+  ligne, sachant qu'elle se rouvre sur origins27.com mais pas à l'ancienne adresse ? » Réponse,
+  28/12/2026 : « Oui aux trois, mets en ligne quand c'est prêt ». Elle porte sur la
+  partie gardée, dont la clé reste dans le navigateur, et non sur le compte dont la clé est effacée
+  ici. Cette version ferme la seule entrée connue vers de nouveaux comptes de ce genre.
 
 ## Ce qui reste au propriétaire
 

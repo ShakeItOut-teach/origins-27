@@ -163,6 +163,11 @@ describe("la page « Nouveautés »", () => {
     expect(notesOf("2026-12-26", MAX_RELEASED_TIER).slice(0, first.length)).toEqual(ids);
   });
 
+  it("la mise à jour du 28 décembre annonce la partie gardée, dès la partie neuve (F-03)", () => {
+    for (const tier of TIERS)
+      expect(notesOf("2026-12-28", tier), `palier ${String(tier)}`).toContain("keptGame");
+  });
+
   it("la mise à jour du 28 décembre annonce le guide plus visible, dès la partie neuve", () => {
     for (const tier of TIERS)
       expect(notesOf("2026-12-28", tier), `palier ${String(tier)}`).toContain("brightGuide");

@@ -43,6 +43,7 @@ function newerServer() {
     );
   }) as typeof fetch;
   const api = createApi({
+    former: false,
     url: "https://serveur.test",
     key: "k",
     fetch: fetchLike,

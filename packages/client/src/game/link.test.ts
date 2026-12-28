@@ -164,6 +164,7 @@ function openPage(
   options: { now?: number; search?: string; hash?: string } = {},
 ) {
   return createApi({
+    former: false,
     url: "https://serveur.test",
     key: "k",
     fetch: server.fetchLike,
@@ -310,6 +311,7 @@ describe("le lien demandé par cet appareil", () => {
         : server.fetchLike(input, init)) as typeof fetch;
     const code = server.lastCode();
     const api = createApi({
+      former: false,
       url: "https://serveur.test",
       key: "k",
       fetch: broken,
@@ -499,6 +501,7 @@ describe("les deux demandes de lien passent par le flux protégé", () => {
       },
     };
     const api = createApi({
+      former: false,
       url: "https://serveur.test",
       key: "k",
       fetch: server.fetchLike,

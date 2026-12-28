@@ -53,6 +53,7 @@ function visitor(first: Answer, initial: Record<string, string> = {}, storage = 
       : Promise.resolve(reply(path));
   }) as typeof fetch;
   const api = createApi({
+    former: false,
     ...{ url: "https://serveur.test", key: "k", fetch: fetchLike, storage },
     now: () => Date.now(),
   });

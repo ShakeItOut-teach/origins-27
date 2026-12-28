@@ -46,6 +46,11 @@ const game = createGame({
     subtle: crypto.subtle,
     random: (length: number) => crypto.getRandomValues(new Uint8Array(length)),
   },
+  passage: {
+    subtle: crypto.subtle,
+    digest: (algorithm: string, data: Uint8Array) => crypto.subtle.digest(algorithm, data),
+    random: (length: number) => crypto.getRandomValues(new Uint8Array(length)),
+  },
 });
 
 Deno.serve(async (request) => {

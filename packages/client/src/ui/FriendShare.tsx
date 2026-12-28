@@ -1,17 +1,13 @@
-import { useEffect, useState } from "react";
 import { friendUrl } from "../game/friendLink";
 import { friendsText } from "../game/friendsText";
 import { noteGesture } from "../game/gestures";
 import { canShare, copyLink, shareLink } from "../game/shareLink";
 import type { Lang } from "../game/text";
+import { useCopied } from "../game/useCopied";
 import { GlyphButton } from "./GlyphButton";
 import { LineIcon } from "./LineIcon";
 import { Voice } from "./Voice";
 import "./FriendShare.css";
-
-const COPIED_MS = 2500;
-
-type Copy = "none" | "copied" | "refused";
 
 export function FriendShare(props: {
   readonly lang: Lang;
@@ -19,16 +15,9 @@ export function FriendShare(props: {
   readonly onQr: () => void;
 }) {
   const { lang, code, onQr } = props;
-  const [copy, setCopy] = useState<Copy>("none");
+  const [copy, setCopy] = useCopied();
   const url = friendUrl(code);
   const shares = canShare(navigator);
-  useEffect(() => {
-    if (copy !== "copied") return undefined;
-    const timer = setTimeout(setCopy, COPIED_MS, "none");
-    return () => {
-      clearTimeout(timer);
-    };
-  }, [copy]);
   const copied = (result: "copied" | "refused"): void => {
     if (result === "copied") noteGesture("friendLinkCopied");
     setCopy(result);

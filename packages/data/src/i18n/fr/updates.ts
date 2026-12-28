@@ -6,6 +6,10 @@ export const frUpdates = {
     "Monter un organite coûte un peu plus à partir du niveau {dearFrom}, et prend aussi plus de temps à partir du niveau {slowFrom}. Vos niveaux et vos chantiers lancés ne changent pas.",
   "update.hourWaits":
     "Chaque saison, la première heure, où l’énergie se remplit dès qu’elle est vide, ne compte plus que le temps où vous jouez. Quittez le jeu\u00A0: le reste vous attend, jusqu’à {hourWithin} heures après votre première visite de la saison.",
+  "update.passage":
+    "Sur iPhone, votre partie passe du navigateur à l’application de l’écran d’accueil, sans courriel\u00A0: suivez «\u00A0Le jeu sur l’écran d’accueil\u00A0» dans «\u00A0Ma partie\u00A0», onglet Réglages.",
+  "update.keptGame":
+    "Quand un courriel ouvre une autre partie, celle que vous jouiez reste gardée\u00A0: si elle peut se rouvrir ici, elle est dans «\u00A0Ma partie\u00A0», onglet Réglages.",
   "update.raidRevenge":
     "Un rival pillé peut maintenant chercher à se venger pendant {revengeHours}\u00A0h après le retour de votre groupe.",
   "update.allianceQuests":

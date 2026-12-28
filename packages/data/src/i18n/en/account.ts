@@ -13,7 +13,7 @@ export const enAccount = {
   "account.sent": "Sent. Open the link on this device, in this browser.",
   "account.linked": "Game linked to",
   "account.note":
-    "Open the link on this device, in this browser. If this email already has a game, the link will open it here instead of this one.",
+    "Open the link on this device, in this browser. If this email already has a game, the link will open it here instead of this one, which stays kept on this device.",
   "account.invalid": "This address does not look right.",
   "account.tooMany": "Too many requests. Try again in a few minutes.",
   "account.unlinked":
@@ -23,6 +23,8 @@ export const enAccount = {
   "session.lost.text":
     "This device lost track of your game. If it is linked to an email, get the link that opens it again, and open it on this device, in this browser.",
   "session.lost.failed": "Could not send. Give the email linked to your game, or try again later.",
+  "session.lost.moving":
+    "A game from the old address is waiting to move here. Its move will carry on as soon as you reopen the game that was here, or start a new one.",
   "session.lost.new": "Start a new game",
   "session.lost.confirm":
     "Without a linked email, the previous game will be lost for good. With one, it will only come back here through its link.",

@@ -2,7 +2,9 @@ import { createPlayer, serializeState } from "@o27/core";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createApi } from "./api";
 import { ARRIVAL_STEPS_KEY } from "./arrival";
-import { dropOrphanGame } from "./orphanGame";
+import { dropOrphanGame, forgetGame } from "./orphanGame";
+import { PASSAGE_KEY } from "./passageRecord";
+import { device } from "./passageServer.fixture";
 import { ACCOUNT_RETRY_MS } from "./retry";
 import { SESSION_KEY } from "./session";
 import { SAVE_KEY, createStore } from "./store";
@@ -32,6 +34,7 @@ function opened(initial: Record<string, string>) {
     return Promise.resolve(new Response("{}", { status: 429 }));
   }) as typeof fetch;
   const api = createApi({
+    former: false,
     ...{ url: "https://serveur.test", key: "k", fetch: fetchFull, storage },
     now: () => Date.now(),
   });
@@ -68,6 +71,35 @@ it.each([
     expect(t.asked).toEqual(["/auth/v1/signup", "/auth/v1/signup"]);
   },
 );
+
+it("une partie partie dans l'application n'est pas neuve : un lien par courriel garde les tutos", () => {
+  const t = opened({ ...KEPT, [SESSION_KEY]: "", [PASSAGE_KEY]: '{"step":"gone"}' });
+  expect(t.store.isReady()).toBe(false);
+  expect(t.items.has(ARRIVAL_STEPS_KEY)).toBe(false);
+  expect(t.items.get(TUTORIALS_KEY)).toBe("{}");
+});
+
+const SESSION = JSON.stringify({ access: "A", refresh: "R" });
+function played(session: string) {
+  const { storage } = device();
+  for (const [key, value] of Object.entries({ ...KEPT, [SESSION_KEY]: session }))
+    storage.setItem(key, value);
+  return storage;
+}
+
+it("recommencer oublie les tutos avant qu'un compte s'ouvre pour le code", () => {
+  const storage = played("");
+  forgetGame(storage);
+  storage.setItem(SESSION_KEY, SESSION);
+  dropOrphanGame(storage);
+  expect([...storage.items.keys()]).toEqual([SESSION_KEY]);
+});
+
+it("recommencer garde les tutos d'une partie rouverte dans un autre onglet", () => {
+  const storage = played(SESSION);
+  forgetGame(storage);
+  expect([...storage.items.keys()].sort()).toEqual([SESSION_KEY, TUTORIALS_KEY].sort());
+});
 
 it("avec une session lisible, la partie gardée reste", () => {
   const t = opened({ ...KEPT, [SESSION_KEY]: JSON.stringify({ access: "A", refresh: "R" }) });

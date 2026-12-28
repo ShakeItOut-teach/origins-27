@@ -6,6 +6,7 @@
  */
 import { NOTIFY, NOTIFY_KINDS, NOTIFY_UNLOCK } from "@o27/data";
 import type { NotifyKind, TextKey } from "@o27/data";
+import { isIphoneOrIpad } from "./deviceAgent";
 import { isRecord } from "./read";
 import { fillText } from "./text";
 import type { Lang } from "./text";
@@ -244,9 +245,7 @@ export function deviceNotifySupport(): NotifySupport {
 /** Ce que le navigateur de cet appareil sait faire. */
 export function deviceTraits(): DeviceTraits {
   const push = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
-  const ios =
-    /iPad|iPhone|iPod/.test(navigator.userAgent) ||
-    (navigator.userAgent.includes("Macintosh") && navigator.maxTouchPoints > 1);
+  const ios = isIphoneOrIpad(navigator);
   const standalone =
     window.matchMedia("(display-mode: standalone)").matches ||
     (navigator as Navigator & { readonly standalone?: boolean }).standalone === true;

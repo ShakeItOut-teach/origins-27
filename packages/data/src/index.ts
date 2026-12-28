@@ -11,7 +11,7 @@ export { SEASON_CLOSING, SeasonClosingSchema } from "./closing";
 export type { SeasonClosing } from "./closing";
 export { TOURNAMENT, TournamentSchema } from "./tournament";
 export type { Tournament } from "./tournament";
-export { RATE_LIMITS, RateLimitSchema, SERVER_ROUTES } from "./limits";
+export { PASSAGE_PACE, RATE_LIMITS, RateLimitSchema, SERVER_ROUTES } from "./limits";
 export type { RateLimit, ServerRoute } from "./limits";
 export { VISITORS, VisitorsSchema } from "./visitors";
 export {
@@ -202,3 +202,7 @@ export type { LinkTextKey } from "./i18n/link";
 export { enAddress, frAddress } from "./i18n/address";
 export type { AddressTextKey } from "./i18n/address";
 export type { ScienceTexts } from "./i18n/science";
+export { enPassage, frPassage } from "./i18n/passage";
+export type { PassageTextKey } from "./i18n/passage";
+export { enPassageEntry, frPassageEntry } from "./i18n/passage-entry";
+export type { PassageEntryKey } from "./i18n/passage-entry";

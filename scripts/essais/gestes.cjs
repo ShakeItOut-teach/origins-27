@@ -78,7 +78,7 @@ async function keyboard(page, height) {
     const keys = document.createElement("div");
     keys.id = "essai-clavier";
     keys.style.cssText = "position:fixed;inset:auto 0 0;height:${String(height)}px;background:#2b2d31";
-    document.querySelector("[role=dialog]").append(keys);
+    (document.querySelector("[role=dialog]") ?? document.body).append(keys);
   })()`);
   await sleep(300);
 }
@@ -113,8 +113,8 @@ async function shoot(page, out, size, name) {
   fs.writeFileSync(path.join(out, file), await page.shot(90));
 }
 
-async function alone(port, run) {
-  const browser = await open(port);
+async function alone(port, run, flags = []) {
+  const browser = await open(port, flags);
   try {
     return await run(browser);
   } finally {
