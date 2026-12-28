@@ -5,6 +5,7 @@ sont à confirmer.
 Change en partie l'ADR 0179 (§ 4, ce que montre la fiche de la file, et quand paraît son bouton). Suit
 l'ADR 0219 (les boutons des accélérateurs). Aucun chiffre d'équilibre, aucune règle du jeu, aucun ordre
 nouveau : l'écran envoie l'ordre `useBoost` qui existe déjà.
+Changé en partie par l'ADR 0248 (2026-12-28) : « Accélérer de 1 h » nomme désormais le travail visé, comme « Finir » (point 6).
 
 ## Contexte
 

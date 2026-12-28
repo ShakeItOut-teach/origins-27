@@ -85,6 +85,24 @@ describe("un « Finir » refusé dit pourquoi (F-05, G-38)", () => {
     expect(evolution.told()).toBeNull();
   });
 
+  it("« Accélérer de 1 h » refusé par le serveur se dit sous son chantier, jamais sous le suivant", () => {
+    const heard: ((order: Order, code: string | null) => void)[] = [];
+    held._currentValue = ((_: string, listener: (order: Order, code: string | null) => void) => {
+      heard.push(listener);
+      return () => undefined;
+    }) as ListenRefusals;
+    const hour = (level: number): Order => ({
+      type: "useBoost",
+      target: "construction",
+      through: { goal: "hour", what: "wall", level },
+    });
+    const sheet = tools("construction", () => true);
+    for (const listener of heard) listener(hour(3), "nothingToBoost");
+    expect(sheet.told()).toBeNull();
+    for (const listener of heard) listener(hour(4), "nothingToBoost");
+    expect(sheet.told()).toBe("Rien n’a été accéléré\u00A0: ce travail a déjà avancé ou changé.");
+  });
+
   it("un toucher accepté efface la raison", () => {
     let answer = false;
     const sheet = tools("construction", () => answer);

@@ -1,0 +1,56 @@
+# ADR 0248 — « Accélérer de 1 h » nomme le chantier qu'il vise
+
+Date : 2026-12-28 · État : proposée ; un correctif de la revue, sans demande nouvelle du propriétaire. Ce qui n'est pas de lui est
+marqué « choix de Claude, à confirmer ». Branche `claude/o27-heure-nomme-chantier`, partie de `prochaine-version`.
+
+Change en partie l'ADR 0219, points 5 à 7 : l'ordre « une heure » nomme lui aussi son travail. Change en partie l'ADR 0244, point 6 :
+« Accélérer de 1 h » nomme désormais le travail visé, comme « Finir ». Aucun chiffre d'équilibre, aucune règle du livre, aucune
+dépendance, aucune migration ; la sauvegarde ne change pas de version.
+
+## Contexte
+
+La revue de « Finir depuis la file » (ADR 0244) a relevé ce point (T1-10) : l'ordre « Accélérer de 1 h » (`useBoost` sans `through`) ne
+nomme pas le chantier visé. Touché au moment où le chantier en cours finit, ou parti en retard sur un réseau lent, il arrive quand le
+chantier suivant de la file est déjà en tête, et il lui prend une heure. Cela vaut depuis la fiche de l'organite, depuis le stock et depuis
+la ligne en tête de la file. « Finir » et « tout dépenser » nomment déjà leur travail et sont refusés dans ce cas (ADR 0219, point 6).
+
+La session qui coordonne rapporte que le propriétaire a choisi de corriger ce point « Dans une branche à part ». C'est sa réponse sur la
+façon de livrer, pas sur le contenu du correctif ; la question qu'on lui a posée n'est pas reproduite ici.
+
+## Décision
+
+1. **Le but `hour` entre dans `through`** (`BOOST_GOALS`, `packages/data/src/ids.ts`), à côté de `finish` et `all`. Le schéma de l'ordre
+   que le serveur vérifie (`OrderSchema`, `packages/data/src/orders.ts`) l'accepte donc ; tout autre mot reste refusé (`invalid`).
+2. **Le moteur propose l'heure avec son travail.** Le choix « 1 h » de `boostChoices` porte
+   `through: { goal: "hour", what, level }` : l'organite ou l'évolution en cours et le niveau qu'il atteint.
+3. **`useBoost` donne une heure au plus** quand `through` est absent ou que son but est `hour`, jamais plus que ce qui reste ni que la
+   réserve. Si le travail nommé n'est plus celui en cours, l'ordre est refusé (`nothingToBoost`) et rien n'est dépensé : il n'entame
+   jamais le chantier suivant de la file.
+4. **L'ordre sans `through` reste accepté tel quel** (C-16, B-20) : un site resté ouvert pendant une mise en ligne envoie encore l'heure
+   sans la nommer, et elle vaut une heure sur le travail en cours, comme avant. Ce site-là garde donc le défaut jusqu'à son rechargement.
+5. **La mesure ne change pas** (C-17) : l'heure nommée compte `boostHour`, comme l'heure d'avant (`server/src/boostMeasure.ts`).
+6. **Le refus se dit sous son travail.** Le client relie déjà un refus d'accélérateur au travail que son ordre nomme
+   (`client/src/game/boostRefused.ts`). L'heure refusée parce que son chantier a fini se dit donc sous ce chantier, à la réouverture d'une
+   fiche qui le montre, et jamais sous le chantier suivant ; il n'y a plus rien à accélérer, rien ne se dit (ADR 0244, point 6).
+
+## Compatibilité (C-16)
+
+- Un site d'avant, sans `through`, sur le serveur nouveau : accepté, une heure (point 4).
+- Le site nouveau sur le serveur d'avant : le serveur d'avant ne connaît pas `hour` et répondrait `invalid`, sans rien dépenser. La mise en
+  ligne passe par le serveur avant le site (B-27), donc ce cas n'arrive qu'après un retour du serveur seul à sa version d'avant.
+- Les ordres ne sont pas gardés sur l'appareil : aucun ordre `hour` ne survit à un rechargement vers un site plus ancien.
+
+## Choix de Claude, à confirmer
+
+- Les robots (`packages/bots/src/human.ts`) envoient toujours l'heure sans la nommer : ils jouent l'ordre à l'instant où ils lisent leur
+  partie, sans retard de réseau : leur heure tombe toujours sur le travail qu'ils ont lu.
+
+## Ce qu'on vérifie
+
+- `core/src/boost.test.ts` : « une heure n'entame pas le chantier suivant de la file » (le choix « 1 h » nomme son chantier ; touché quand il
+  a fini : `nothingToBoost` ; le chantier suivant nommé reçoit une heure, comme l'heure sans nom) ; « une heure nommée ne prend qu'une heure,
+  et ce qu'il y a quand la réserve est courte ».
+- `server/src/boost.test.ts`, de vrais ordres par le routeur : l'heure nommée touchée quand le chantier a fini est refusée
+  (`nothingToBoost`), la réserve et le chantier suivant intacts ; l'heure d'un site resté ouvert, sans nom, toujours acceptée ; la mesure
+  compte l'heure nommée `boostHour`.
+- `client/src/ui/BoostRefused.test.ts` : « Accélérer de 1 h » refusé par le serveur se dit sous son chantier, jamais sous le suivant.
