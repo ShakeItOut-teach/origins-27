@@ -156,7 +156,7 @@ interface Heard {
   takes: number;
   taking: FriendTaking;
   silent: boolean;
-  asking: boolean;
+  asking: number;
   readonly requests: RequestsHeard;
   readonly closed: number[];
 }
@@ -166,7 +166,7 @@ const nothingHeard = (seenAt: number | null): Heard => ({
   takes: 0,
   taking: "none",
   silent: false,
-  asking: false,
+  asking: 0,
   requests: noRequestHeard(),
   closed: [],
 });
@@ -222,7 +222,7 @@ function visitReaders(
     getFreshSince: () => heard.visits.freshSince,
     awaitsFirstVisit: () => awaitsFirstVisit(heard.visits),
     isSilent: () => heard.silent,
-    awaitsNews: () => heard.asking,
+    awaitsNews: () => heard.asking > 0,
     dismissAbsence() {
       write(absenceSeen(heard.visits));
     },
@@ -258,27 +258,25 @@ function hearing(
   };
 }
 
-function visitAsked(
-  heard: Heard,
-  tells: boolean,
-): (reply: Awaited<ReturnType<Remote["fetchState"]>>, tell: boolean) => void {
+function visitAsked(heard: Heard, tells: boolean, notify: () => void) {
   const { takes, closed, requests } = heard;
   const [before, reads] = [closed.length, requests.reads];
-  heard.asking ||= tells;
-  return (reply, tell) => {
-    if (tell) heard.asking = false;
+  heard.asking += Number(tells);
+  if (tells) notify();
+  const answered = (reply: Awaited<ReturnType<Remote["fetchState"]>>, tell: boolean): void => {
+    heard.asking -= Number(tells);
     const current = takes === heard.takes && heard.taking === "none";
     const told = current ? reply : { ...reply, friendChests: 0 };
     const known = reads === heard.requests.reads ? told : { ...told, friendRequests: null };
     heard.visits = heardVisit(heard.visits, known, tell, heard.closed.slice(before));
     heard.silent = false;
   };
-}
-
-function visitFailed(heard: Heard, error: unknown): void {
-  heard.visits = visitMissed(heard.visits);
-  heard.asking = false;
-  heard.silent = !(error instanceof AccountsFullError || error instanceof SessionLostError);
+  const missed = (error: unknown): void => {
+    heard.asking -= Number(tells);
+    heard.visits = visitMissed(heard.visits);
+    heard.silent = !(error instanceof AccountsFullError || error instanceof SessionLostError);
+  };
+  return { answered, missed };
 }
 
 const duelsAwaited = (state: PlayerState): number =>
@@ -394,16 +392,16 @@ export function createStore(deps: StoreDeps): GameStore {
     // Sans serveur, rien à demander : l'appareil raconte lui-même.
     if (remote === undefined || stopped || (kind === "leave" && !away)) return;
     if (!again) retry.fresh(kind);
-    const hear = visitAsked(heard, kind === "tell" && !again);
+    const { answered, missed } = visitAsked(heard, kind === "tell" && !again, notify);
     remote.fetchState().then(
       (reply) => {
         if (kind === "tell") follow.answered();
-        hear(reply, kind === "tell");
+        answered(reply, kind === "tell");
         adopt(reply.state);
         notify();
       },
       (error: unknown) => {
-        visitFailed(heard, error);
+        missed(error);
         notify();
         retry.after(error, visit, kind);
       },
