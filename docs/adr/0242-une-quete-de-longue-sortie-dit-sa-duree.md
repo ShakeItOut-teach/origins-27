@@ -4,6 +4,8 @@ Date : 2026-12-28 · État : acceptée (demande et réponse du propriétaire des
 8 minutes de la chasse sont un choix de Claude, à confirmer.
 Branche `quete-recolte-lointaine`, partie de `prochaine-version`.
 
+Change en partie l'ADR 0219 : dans le monde 27, le grand pilleur n'a plus à sortir parmi les dix premiers.
+
 ## Contexte
 
 Le propriétaire, le 27/12/2026, mot pour mot :
@@ -37,8 +39,19 @@ Le grand pilleur, 23 mondes, avant puis après (`docs/equilibrage/journal.md`, 2
 finie 14 jours sur 260, puis 226 sur 261. Sa sortie des eaux reste au jour 24 en médiane. Les robots n'ont
 gagné ce défi dans aucun des 86 jours où il était proposé, ni avant ni après : il n'est donc pas mesuré.
 
-**Un contrôle est dépassé** : dans le monde 27, `human.test.ts` veut le grand pilleur parmi les dix premiers sortis
-des eaux ; il passe de la 5e à la 11e place. La question est posée au propriétaire, sans réponse à ce jour.
+**Un contrôle était dépassé** : dans le monde 27, `human.test.ts` voulait le grand pilleur parmi les dix premiers sortis
+des eaux ; il passe de la 5e à la 11e place. La question posée au propriétaire, le 28/12/2026 :
+
+> « Est-ce que je retire le contrôle « parmi les 10 premiers » du grand pilleur dans ce seul monde, en le gardant dans
+> les huit autres ? »
+
+Sa réponse, mot pour mot :
+
+> « Oui tu peux retirer »
+
+La limite de dix quitte donc `human.test.ts`, et rien d'autre. Elle reste dans chacun des huit mondes de
+`packages/bots/mondes/saison.ts`. **Ce que l'on perd** : si le grand pilleur recule encore dans le monde 27, aucun
+contrôle ne le dira.
 
 ## Ce qu'on vérifie
 

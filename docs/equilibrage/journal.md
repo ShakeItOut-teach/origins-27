@@ -5828,8 +5828,9 @@ bande la plus éloignée comptaient.
 Avant, les deux autres mondes donnaient les places 5 et 17.
 
 **Dans le monde 27**, celui de `human.test.ts`, le grand pilleur : place 5 puis 11, sortie au jour 26 puis 26, plus
-tard dans la même journée. La borne du contrôle est la dixième place au plus : **elle est dépassée, le contrôle est
-rouge**. La question est posée au propriétaire ; sans réponse à ce jour, le contrôle n'est pas touché.
+tard dans la même journée. La borne du contrôle était la dixième place au plus : **elle était dépassée, le contrôle
+était rouge**. Le propriétaire l'a fait retirer dans ce seul monde (« Oui tu peux retirer », 28/12/2026, ADR 0242) ;
+les huit mondes de `pnpm test:mondes` la gardent.
 
 **Les autres rythmes**, avant puis après :
 
