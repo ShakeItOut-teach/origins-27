@@ -183,7 +183,7 @@ export function AddressMoveSheet(props: ComponentProps<typeof AddressMoveNow>) {
  * fiche le dit et propose de réessayer.
  */
 export function LinkArrivalSheet(props: ComponentProps<typeof LinkArrivalNow>) {
-  return <OnDemand part={linkArrival} props={props} sheet />;
+  return <OnDemand part={linkArrival} props={props} sheet onDismiss={props.onDone} />;
 }
 
 /** La goutte et l'océan : ils n'existent qu'à partir de leur palier. */

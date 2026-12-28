@@ -11,6 +11,7 @@ interface Props {
   /** Ce qu'a donné le retour d'un lien par e-mail. */
   readonly link: Promise<LinkArrival>;
   readonly lang: Lang;
+  readonly onDone: () => void;
   /** Le serveur n'a pas répondu : recharger la page refait l'échange avec le même lien. */
   readonly onRetry: () => void;
 }
@@ -36,33 +37,31 @@ const TEXTS: Readonly<Record<Shown, { readonly title: LinkTextKey; readonly text
  * partie de cet appareil, il a été demandé sur un autre appareil ou un autre navigateur, il
  * a expiré, ou le serveur n'a pas répondu. La fiche le dit, et dit quoi faire.
  */
-export function LinkArrivalSheet({ link, lang, onRetry }: Props) {
+export function LinkArrivalSheet({ link, lang, onDone, onRetry }: Props) {
   const t = (key: LinkTextKey): string => LINK_TEXTS[lang][key];
-  const [arrival, setArrival] = useState<LinkArrival>("none");
-  const [closed, setClosed] = useState(false);
+  const [arrival, setArrival] = useState<Shown | null>(null);
 
   useEffect(() => {
     let alive = true;
     void link.then((found) => {
-      if (alive) setArrival(found);
+      if (!alive) return;
+      if (found === "none" || found === "opened") onDone();
+      else setArrival(found);
     });
     return () => {
       alive = false;
     };
-  }, [link]);
+  }, [link, onDone]);
 
-  if (closed || arrival === "none" || arrival === "opened") return null;
+  if (arrival === null) return null;
   const texts = TEXTS[arrival];
-  const close = (): void => {
-    setClosed(true);
-  };
 
   return (
     <Dialog
       veilClassName="veil veil-bottom link-arrival"
       className="sheet"
       testId="link-arrival"
-      close={{ label: translate(lang, "action.close"), onClose: close }}
+      close={{ label: translate(lang, "action.close"), onClose: onDone }}
     >
       {(titleId) => (
         <>
@@ -87,7 +86,7 @@ export function LinkArrivalSheet({ link, lang, onRetry }: Props) {
               type="button"
               className={arrival === "failed" ? "link-button" : "button"}
               data-testid="link-arrival-back"
-              onClick={close}
+              onClick={onDone}
             >
               {translate(lang, "action.continue")}
             </button>

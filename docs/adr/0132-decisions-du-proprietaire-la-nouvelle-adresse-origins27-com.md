@@ -163,7 +163,10 @@ session (rotation des jetons de Supabase).
    ordinaire, avant que le jeu ne s'ouvre. Sinon l'ancienne adresse, qui n'a plus de session,
    ouvrirait un compte neuf derrière un lien refusé, et la visite suivante en effacerait la clé.
    - La partie est arrivée : la page part pour la nouvelle adresse, sur la partie, et le lien
-     abandonné s'y dit : « Ce lien a expiré », et où le redemander.
+     abandonné s'y dit : « Ce lien a expiré », et où le redemander. La fiche du lien vient d'abord,
+     la fenêtre du déménagement ensuite, une fois la première fermée : jamais deux fenêtres l'une
+     sur l'autre (G-18). Dans l'autre ordre, « Retrouver ma partie » ferait quitter la page avant
+     que le lien soit dit.
    - Elle est restée ici : la session est reprise, le jeu s'ouvre dessus et le lien se dit comme
      d'habitude ; la fenêtre du déménagement attend la visite suivante. C'est vrai aussi quand le
      jeton confié a expiré et que la question passe par la nouvelle adresse.

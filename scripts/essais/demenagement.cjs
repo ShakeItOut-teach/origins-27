@@ -149,10 +149,10 @@ const SCENES = {
   "15b-lien-et-arrivee-ensemble": async (t) => {
     await noted(t);
     await t.go(OLD, "?code=essai");
-    await t.shot("deux-fenetres", [LINK, MOVED], { host: NEW });
+    await t.shot("lien-d-abord", [LINK, GAME], { host: NEW, misses: [MOVED] });
     await t.page.press(key("Escape", 27));
     await sleep(500);
-    await t.shot("apres-une-fermeture", [GAME], { host: NEW });
+    await t.shot("puis-l-arrivee", [MOVED, GAME], { host: NEW, misses: [LINK] });
   },
   "16-lien-sans-demenagement": async (t) => {
     await t.go(OLD, DEAD);

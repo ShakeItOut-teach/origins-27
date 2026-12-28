@@ -19,6 +19,8 @@ interface Shown {
   readonly moving?: boolean;
   readonly reason?: string;
   readonly onRetry?: () => void;
+  readonly link?: unknown;
+  readonly onDone?: () => void;
   readonly children?: unknown;
 }
 
@@ -101,11 +103,14 @@ function openPage(world: World, address: string) {
       page.reloads += 1;
     },
   };
-  const documentElement = { lang: "", classList: { toggle: () => undefined } };
+  const documentElement = {
+    lang: "",
+    classList: { add: () => undefined, toggle: () => undefined },
+  };
   vi.stubGlobal("navigator", { languages: ["en"], userAgent: "essai", maxTouchPoints: 0 });
   vi.stubGlobal("document", {
     ...listening,
-    ...{ documentElement, referrer: "", visibilityState: "visible" },
+    ...{ body: documentElement, documentElement, referrer: "", visibilityState: "visible" },
     getElementById: () => ({}),
     querySelector: () => null,
   });
@@ -147,6 +152,7 @@ async function boot(world: World, address: string) {
   );
   await import("./game/link");
   await settled();
+  let drawn: ReturnType<typeof mountLive<object>> | undefined;
   const exchanged = world.server.state.calls.filter(({ path }) => path.includes("=pkce"));
   return {
     ...opened,
@@ -155,7 +161,7 @@ async function boot(world: World, address: string) {
     exchanged: exchanged.length,
     root: () => {
       const root = walk(screens.at(-1)).find(({ type }) => typeof type === "function");
-      const drawn = held.mount?.(root?.type as (props: object) => unknown, {});
+      drawn ??= held.mount?.(root?.type as (props: object) => unknown, {});
       return walk(drawn?.tree()).map(({ props }) => props as Shown);
     },
   };
@@ -226,6 +232,35 @@ describe("au démarrage, tant que le serveur n'a pas dit où est la partie", () 
     },
     30_000,
   );
+
+  it("un lien refusé et une partie qui arrive : une fenêtre, puis l'autre", async () => {
+    const { world, me } = withGame();
+    const { hash } = new URL(await departFrom(world));
+    const game = await boot(world, `https://${NEW}/?error_code=otp_expired${hash}`);
+    const link = () => game.root().find((props) => "link" in props);
+    const view = () => game.root().find((props) => "view" in props)?.view;
+    expect(link()).toBeDefined();
+    expect(view()).toBeUndefined();
+    link()?.onDone?.();
+    expect(link()).toBeUndefined();
+    expect(view()).toEqual({ kind: "moved" });
+    expect(playerAt(world, NEW)).toBe(me);
+  }, 30_000);
+
+  it("une partie qui arrive sans lien : sa fenêtre s'ouvre tout de suite", async () => {
+    const { world } = withGame();
+    const game = await boot(world, await departFrom(world));
+    expect(game.root().find((props) => "view" in props)?.view).toEqual({ kind: "moved" });
+  }, 30_000);
+
+  it("dans la partie d'essai, sans fiche du lien, la fenêtre du déménagement n'attend personne", async () => {
+    const { world } = withGame();
+    const { hash } = new URL(await departFrom(world));
+    world.storageOf(NEW).setItem("o27.essai.vitesse", "60");
+    const game = await boot(world, `https://${NEW}/?error_code=otp_expired${hash}`);
+    expect(game.root().some((props) => "link" in props)).toBe(false);
+    expect(game.root().find((props) => "view" in props)?.view).toEqual({ kind: "moved" });
+  }, 30_000);
 
   it("trop de comptes créés à l'arrivée : l'attente se voit, se compte, et la page se recharge seule", async () => {
     const { world } = withGame();

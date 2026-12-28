@@ -7,7 +7,7 @@ import "./ui/Notes.css";
 import "./theme/plate.css";
 import "./theme/motion.css";
 import "./theme/pinch.css";
-import { StrictMode, useEffect, useState, useSyncExternalStore } from "react";
+import { StrictMode, useEffect, useReducer, useState, useSyncExternalStore } from "react";
 import { createRoot } from "react-dom/client";
 import { browserSide, moveAgain, settleAddress } from "./addressBoot";
 import type { AddressBoot } from "./addressBoot";
@@ -295,6 +295,7 @@ function Root() {
   useEffect(() => {
     document.documentElement.lang = lang;
   }, [lang]);
+  const [linkOpen, leaveLink] = useReducer(() => false, api !== null && linkReturn);
   const sanction = useSyncExternalStore(store.subscribe, store.getSanction);
   const raiding = useSyncExternalStore(store.subscribe, store.getRaiding);
   // Une erreur de rendu ne laisse jamais une page blanche : la barrière propose de recharger.
@@ -303,7 +304,7 @@ function Root() {
       {/* Un site devenu trop ancien pour le serveur : le jeu laisse sa place à « Recharger ». */}
       <OutdatedGate outdated={guarded?.outdated ?? null} lang={lang}>
         {speed !== 1 && <SpeedBadge speed={speed} lang={lang} />}
-        {addressView !== null && (
+        {addressView !== null && !linkOpen && (
           <AddressMoveSheet
             view={addressView}
             lang={lang}
@@ -313,13 +314,12 @@ function Root() {
             }}
           />
         )}
-        {api !== null && linkReturn && (
+        {api !== null && linkOpen && (
           <LinkArrivalSheet
             link={api.link}
             lang={lang}
-            onRetry={() => {
-              window.location.reload();
-            }}
+            onDone={leaveLink}
+            onRetry={browser.reload}
           />
         )}
         {/* Après la fiche du lien, avant la session perdue : même couche, l'ordre décide. */}
