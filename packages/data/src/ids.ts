@@ -159,7 +159,7 @@ export const FOSSIL_IDS = Object.keys(FOSSIL_AGES) as readonly FossilId[];
 
 export const BOOST_TARGETS = ["construction", "research", "rankResearch"] as const;
 export type BoostTarget = (typeof BOOST_TARGETS)[number];
-export const BOOST_GOALS = ["finish", "all"] as const;
+export const BOOST_GOALS = ["hour", "finish", "all"] as const;
 export type BoostGoal = (typeof BOOST_GOALS)[number];
 
 /** Ce qu'on peut annuler dans la minute qui suit son lancement, tout rendu (QV-12, ADR 0082). */

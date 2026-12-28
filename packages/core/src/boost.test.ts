@@ -142,6 +142,33 @@ describe("finir d'un coup", () => {
     expect(done(after, wall("finish", 5)).organelles.wall).toBe(5);
   });
 
+  it("une heure n'entame pas le chantier suivant de la file", () => {
+    const base = working(3 * HOUR, 135 * HOUR);
+    const state: PlayerState = {
+      ...base,
+      organelles: { ...base.organelles, wall: 7 },
+      construction: { organelle: "wall", toLevel: 8, endsAt: NOW + 3 * HOUR, helped: true },
+      buildQueue: [{ organelle: "wall", toLevel: 9, paid: { sugar: 0, bricks: 0 } }],
+    };
+    const [hour] = boostChoices(state, "construction");
+    expect(hour?.order).toEqual(wall("hour", 8));
+    const late = NOW + 3 * HOUR + MINUTE;
+    expect(refused(state, wall("hour", 8), late)).toBe("nothingToBoost");
+    const ahead = done(state, wall("hour", 9), late);
+    expect(ahead.boostMs).toBe(134 * HOUR);
+    expect(ahead.construction).toMatchObject({ organelle: "wall", toLevel: 9 });
+    expect(done(state, HOUR_ORDER, late)).toEqual(ahead);
+  });
+
+  it("une heure nommée ne prend qu'une heure, et ce qu'il y a quand la réserve est courte", () => {
+    expect(done(working(5 * HOUR, 135 * HOUR), wall("hour")).construction?.endsAt).toBe(
+      NOW + 4 * HOUR,
+    );
+    const short = done(working(5 * HOUR, 25 * MINUTE), wall("hour"));
+    expect(short.boostMs).toBe(0);
+    expect(short.construction?.endsAt).toBe(NOW + 5 * HOUR - 25 * MINUTE);
+  });
+
   it("nomme aussi l'évolution, et ne touche pas à une autre", () => {
     const named = (what: "venom" | "frenzy"): Order => ({
       type: "useBoost",
