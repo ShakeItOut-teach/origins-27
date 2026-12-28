@@ -170,9 +170,22 @@ export function GazetteSheet(props: ComponentProps<typeof GazetteSheetNow>) {
   return <OnDemand part={gazetteSheet} props={props} />;
 }
 
+const MOVE_FAILED = {
+  title: "part.failed.moving.title",
+  text: "part.failed.moving.text",
+} as const;
+
 /** La fenêtre du déménagement vers la nouvelle adresse (ADR 0132) : rare, chargée à la demande. */
 export function AddressMoveSheet(props: ComponentProps<typeof AddressMoveNow>) {
-  return <OnDemand part={addressMove} props={props} sheet />;
+  const isAlone = props.view.kind === "unreachable";
+  return (
+    <OnDemand
+      part={addressMove}
+      props={props}
+      sheet={!isAlone}
+      failure={isAlone ? MOVE_FAILED : undefined}
+    />
+  );
 }
 
 /**
@@ -180,7 +193,7 @@ export function AddressMoveSheet(props: ComponentProps<typeof AddressMoveNow>) {
  * fiche le dit et propose de réessayer.
  */
 export function LinkArrivalSheet(props: ComponentProps<typeof LinkArrivalNow>) {
-  return <OnDemand part={linkArrival} props={props} sheet />;
+  return <OnDemand part={linkArrival} props={props} sheet onDismiss={props.onDone} />;
 }
 
 export function KeptGameSheet(

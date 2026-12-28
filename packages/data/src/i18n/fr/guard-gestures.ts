@@ -14,6 +14,8 @@ export const frGuardGestures = {
   "gesture.stockOpen": "Stock ouvert",
   "gesture.stockNewSeen": "Objet nouveau vu au stock",
   "gesture.tooOldSeen": "Site trop ancien : rechargement proposé",
+  "gesture.arrivalAccountKept":
+    "Partie arrivée à la nouvelle adresse\u00A0: compte provisoire pas supprimé",
   "gesture.keptGameSeen": "Autre partie gardée après un lien\u00A0: fenêtre montrée",
   "gesture.keptGameOpened": "Autre partie gardée\u00A0: rouverte",
   "gesture.passageAsked":

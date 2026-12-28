@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { KEPT_KEY } from "./keptGames";
+import { writeArrival } from "./newAddress";
 import { cancelGiving, resumeGiving } from "./passageGive";
 import { PASSAGE_KEY, readPassage, savePassage } from "./passageRecord";
 import { SESSION_KEY, depsOf, device, openGate, slipIn } from "./passageServer.fixture";
@@ -174,6 +175,48 @@ describe("la partie ouverte change entre la confirmation et l'envoi", () => {
     browser.storage.setItem(PASSAGE_KEY, wait);
     expect(await give(there, code)).toBe("play");
     expect(browser.storage.getItem(PASSAGE_KEY)).toBe(wait);
+  });
+});
+
+describe("une arrivée de l'ancienne adresse attend sa réponse", () => {
+  const waiting = { device: "S".repeat(43), from: "origins-27.pages.dev" };
+
+  it("une arrivée attend sa réponse : rien n'est donné", async () => {
+    const { server, browser, app } = table({ harvests: 0 });
+    const code = codeOn(await showCode(server, app));
+    const there = await lookAt(server, browser, code);
+    writeArrival(browser.storage, { ...waiting, code: "C".repeat(43) });
+    await give(there, code);
+    expect(there.desk?.view()).toEqual({ kind: "failed", closes: true, full: false });
+    expect(player(server, browser)).toBe("NAVIGATEUR");
+    expect(gifts(server)).toHaveLength(0);
+    expect(readPassage(browser.storage)).toEqual({ step: "type" });
+    writeArrival(browser.storage, null);
+    expect(await retry(there)).toBe("ready");
+  });
+
+  it("un secret tiré, sans code encore : le don part", async () => {
+    const { server, browser, app } = table({ harvests: 0 });
+    const code = codeOn(await showCode(server, app));
+    writeArrival(browser.storage, { ...waiting, code: null });
+    const there = await typeCode(server, browser, code);
+    expect(await there.rest()).toBe("ready");
+  });
+});
+
+describe("une autre partie s'ouvre pendant le don", () => {
+  it("une partie arrivée pendant le don s'ouvre quand l'autre est prise", async () => {
+    const { server, browser, app, openOther } = withOther({ harvests: 0 });
+    const here = await showCode(server, app);
+    const there = await typeCode(server, browser, codeOn(here));
+    expect(await there.rest()).toBe("ready");
+    openOther(browser);
+    void here.desk?.poll();
+    await expect.poll(() => here.desk?.view().kind).toBe("done");
+    expect(await resumeGiving(depsOf(server, browser))).toEqual({ kind: "play" });
+    expect(readPassage(browser.storage)).toBeNull();
+    expect(player(server, browser)).toBe("AUTRE");
+    expect(player(server, app)).toBe("NAVIGATEUR");
   });
 });
 

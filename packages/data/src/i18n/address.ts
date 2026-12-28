@@ -14,7 +14,6 @@ export const frAddress = {
     "Une autre partie est déjà ouverte à cette adresse, dans ce navigateur. Votre partie de l’ancienne adresse n’a pas bougé\u00a0: elle vous y attend.",
   "address.failed.expired":
     "Le déménagement a pris trop de temps. Votre partie n’a pas bougé\u00a0: elle vous attend à l’ancienne adresse.",
-  "address.failed.network": "Le serveur n’a pas répondu. Vérifiez la connexion, puis réessayez.",
   "address.back": "Retrouver ma partie",
   "address.retry": "Réessayer",
   "address.stay.title": "Votre partie est restée ici",
@@ -41,7 +40,6 @@ export const enAddress = {
     "Another game is already open at this address, in this browser. Your game from the old address has not moved: it is waiting for you there.",
   "address.failed.expired":
     "The move took too long. Your game has not moved: it is waiting for you at the old address.",
-  "address.failed.network": "The server did not answer. Check the connection, then try again.",
   "address.back": "Find my game",
   "address.retry": "Try again",
   "address.stay.title": "Your game stayed here",

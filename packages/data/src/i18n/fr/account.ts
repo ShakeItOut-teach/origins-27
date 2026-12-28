@@ -22,6 +22,8 @@ export const frAccount = {
     "Cet appareil a perdu le fil de votre partie. Si elle est liée à un courriel, recevez le lien qui la rouvre, et ouvrez-le sur cet appareil, dans ce navigateur.",
   "session.lost.failed":
     "Envoi impossible. Donnez le courriel lié à votre partie, ou réessayez plus tard.",
+  "session.lost.moving":
+    "Une partie de l’ancienne adresse attend de déménager ici. Son déménagement reprendra dès que vous aurez rouvert la partie d’ici, ou commencé une nouvelle.",
   "session.lost.new": "Commencer une nouvelle partie",
   "session.lost.confirm":
     "Sans courriel lié, la partie d’avant sera perdue pour de bon. Avec un courriel, elle ne reviendra ici que par son lien.",

@@ -94,7 +94,7 @@ describe("rien ne fige la page", () => {
     const stuck = await visit;
     expect(stuck.kind === "opened" && stuck.boot?.view).toEqual({ kind: "unreachable" });
     // Réessayer, c'est recharger la page.
-    void (stuck.kind === "opened" ? stuck.boot : null)?.retry();
+    (stuck.kind === "opened" ? stuck.boot : null)?.retry();
     expect(reloaded).toBe(true);
   });
 
@@ -108,7 +108,7 @@ describe("rien ne fige la page", () => {
       },
     });
     expect(opened.kind === "opened" && opened.boot?.view).toEqual({ kind: "unreachable" });
-    void (opened.kind === "opened" ? opened.boot : null)?.retry();
+    (opened.kind === "opened" ? opened.boot : null)?.retry();
     expect(reloaded).toBe(true);
   });
 

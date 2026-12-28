@@ -8,6 +8,7 @@ import {
   createPlayer,
   deserializeState,
   levelDuration,
+  modifierPercent,
   orderTier,
   plannedLevel,
   queueSchedule,
@@ -43,6 +44,42 @@ function ok(state: PlayerState, order: Parameters<typeof applyOrder>[1]): Player
   const result = applyOrder(state, order, state.now);
   if (!result.ok) throw new Error(`refusé : ${result.error}`);
   return result.state;
+}
+
+function midSeason(cilia: number): PlayerState {
+  const base = player(BALANCE.geneGrid.rowTiers[1] ?? 0);
+  const level = 9;
+  return {
+    ...base,
+    counters: { ...base.counters, organellesBuilt: 10, mutationsChosen: 2 },
+    organelles: {
+      ...base.organelles,
+      ...Object.fromEntries(
+        (
+          [
+            "mitochondrion",
+            "vacuole",
+            "ribosome",
+            "nursery",
+            "wall",
+            "plasmid",
+            "reticulum",
+            "symbiosome",
+          ] as const
+        ).map((id) => [id, level]),
+      ),
+      nucleus: level + 1,
+      cilia,
+    },
+    mutations: ["swiftCilia", "thickWall"],
+    resources: { sugar: 1e12 * MICRO, bricks: 1e12 * MICRO, proteins: 0 },
+  };
+}
+
+function busy(state: PlayerState): PlayerState {
+  let next = ok(state, { type: "upgrade", organelle: "vacuole" });
+  next = ok(next, { type: "upgrade", organelle: "ribosome" });
+  return ok(next, { type: "upgrade", organelle: "mitochondrion" });
 }
 
 describe("la file de chantiers", () => {
@@ -165,6 +202,35 @@ describe("la file de chantiers", () => {
         endsAt: entry.endsAt,
       });
     }
+  });
+
+  it("les Cils raccourcissent les trajets, jamais les chantiers en cours ou en file", () => {
+    const few = busy(midSeason(1));
+    const many = busy(midSeason(5));
+    expect(modifierPercent(many, "travelTime")).toBeLessThan(modifierPercent(few, "travelTime"));
+    expect(many.construction).toEqual(few.construction);
+    expect(queueSchedule(many)).toEqual(queueSchedule(few));
+    expect(queueSchedule(many)).toHaveLength(2);
+  });
+
+  it("Division rapide prise pendant un chantier : il garde sa fin, la file raccourcit comme le moteur", () => {
+    const state = busy(midSeason(5));
+    const before = queueSchedule(state);
+    const after = ok(state, { type: "chooseGenes", genes: ["quickDivision", "harpoon"] });
+    const plan = queueSchedule(after);
+    expect(after.construction).toEqual(state.construction);
+    expect(plan).toHaveLength(2);
+    expect(plan[0]?.startsAt).toBe(state.construction?.endsAt);
+    plan.forEach((entry, index) => {
+      const old = before[index]?.durationMs ?? 0;
+      expect(entry.durationMs).toBeLessThan(old);
+      expect(entry.durationMs).toBeGreaterThanOrEqual(Math.floor((old * 79) / 100));
+      expect(advance(after, entry.startsAt).state.construction).toMatchObject({
+        organelle: entry.organelle,
+        toLevel: entry.toLevel,
+        endsAt: entry.endsAt,
+      });
+    });
   });
 
   it("une file vide ne prévoit rien", () => {

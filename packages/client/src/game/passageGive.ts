@@ -1,8 +1,10 @@
+import { readArrival } from "./newAddress";
 import {
   ask,
   askAsGuest,
   freshSession,
   keepStep,
+  markGone,
   numberIn,
   oneTab,
   putSession,
@@ -11,7 +13,7 @@ import {
 } from "./passageCalls";
 import type { PassageDeps, Said } from "./passageCalls";
 import { newSecret, printOf } from "./passageCrypto";
-import { dropPassage, readPassage, savePassage } from "./passageRecord";
+import { dropPassage, readPassage } from "./passageRecord";
 import type { Passage } from "./passageRecord";
 import { SESSION_KEY, isSamePlayer, loadSession, withLock } from "./session";
 import type { Session } from "./session";
@@ -51,6 +53,8 @@ function leave(deps: PassageDeps, code: string, by: Session): Promise<boolean> {
   return withLock(locks, () => {
     const session = stillOpen(deps, by);
     if (session === null) return Promise.resolve(false);
+    if ((readArrival(storage)?.code ?? null) !== null)
+      return Promise.reject(new Error("une partie arrive de l'ancienne adresse"));
     const receipt = newSecret(crypto);
     const give: Give = { step: "give", receipt, code, session, until: 0, guest: null };
     keepStep(deps, give);
@@ -67,8 +71,7 @@ async function stay(deps: PassageDeps, { session }: Give): Promise<GiveView> {
 
 async function away(deps: PassageDeps, { session }: Give): Promise<GiveView> {
   await deps.silence?.(session.access).catch(() => undefined);
-  savePassage(deps.storage, { step: "gone" });
-  return { kind: "gone" };
+  return { kind: (await markGone(deps)) ? "gone" : "play" };
 }
 
 async function whatOf(deps: PassageDeps, give: Give, cancel: boolean): Promise<Said> {

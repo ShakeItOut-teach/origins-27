@@ -5,6 +5,9 @@ export const enDisplay = {
   "part.wait": "Preparing the plate…",
   "part.failed.title": "This plate did not arrive",
   "part.failed.text": "The game could not download it.",
+  "part.failed.moving.title": "Your game is on its way",
+  "part.failed.moving.text":
+    "It is safe, but the game could not download everything. Check the connection.",
   "action.retry": "Try again",
   "crash.title": "The display stopped",
   "crash.text": "Your game is safe. Reload the page to get back to it.",

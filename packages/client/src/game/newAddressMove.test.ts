@@ -134,11 +134,7 @@ describe("le déménagement réussi", () => {
     const { world, me } = withGame();
     const { arrival, code } = await departFrom(world);
     world.server.state.loseNextReply = true;
-    expect(viewOf(await world.visit(arrival))).toEqual({
-      kind: "failed",
-      reason: "network",
-      back: null,
-    });
+    expect(viewOf(await world.visit(arrival))).toEqual({ kind: "unreachable" });
     // Le code est gardé sur l'appareil jusqu'à une issue sûre.
     expect(readArrival(world.storageOf(NEW))?.code).toBe(code);
     world.advance(6 * MINUTE);
@@ -440,7 +436,7 @@ describe("le déménagement qui échoue : la partie reste à l'ancienne adresse"
     const back = await world.visit(`https://${OLD}/`);
     if (back.kind !== "went") throw new Error("pas de renvoi");
     world.server.state.loseNextReply = true;
-    expect(viewOf(await world.visit(back.url))).toMatchObject({ reason: "network" });
+    expect(viewOf(await world.visit(back.url))).toEqual({ kind: "unreachable" });
     expect(readArrival(world.storageOf(NEW))?.code).toBe(code);
     expect(viewOf(await world.visit(`https://${NEW}/`))).toEqual({ kind: "moved" });
     await bothSafe();
@@ -527,11 +523,9 @@ describe("le déménagement qui échoue : la partie reste à l'ancienne adresse"
     const { world } = withGame();
     const { arrival } = await departFrom(world);
     world.server.state.down = true;
-    const failed = await world.visit(arrival);
-    expect(viewOf(failed)).toEqual({ kind: "failed", reason: "network", back: null });
+    expect(viewOf(await world.visit(arrival))).toEqual({ kind: "unreachable" });
     world.server.state.down = false;
-    const boot = failed.kind === "opened" ? failed.boot : null;
-    expect(await boot?.retry()).toEqual({ kind: "moved" });
+    expect(viewOf(await world.visit(`https://${NEW}/`))).toEqual({ kind: "moved" });
   });
 
   it("un code inconnu du serveur : rien, l'arrivée gardée s'efface, le jeu s'ouvre", async () => {

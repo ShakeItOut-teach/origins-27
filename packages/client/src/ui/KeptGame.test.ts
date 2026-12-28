@@ -212,8 +212,12 @@ describe("la fenêtre de la partie gardée (ADR 0238)", () => {
   });
 
   it("la fenêtre attend la réponse du lien et que l'écran soit libre", async () => {
+    let done = false;
     const link = mountLive(LinkArrivalSheet, {
       ...{ lang: "fr" as const, link: Promise.resolve("expired" as const) },
+      onDone: () => {
+        done = true;
+      },
       onRetry: () => undefined,
     });
     expect(link.tree()).toMatchObject({ props: { "data-sheet-wait": "" } });
@@ -225,7 +229,7 @@ describe("la fenêtre de la partie gardée (ADR 0238)", () => {
     look();
     expect(shown()).toBeNull();
     propsOf(link.tree(), Dialog)?.close?.onClose();
-    expect(link.tree()).toBeNull();
+    expect(done).toBe(true);
     covered = false;
     look();
     expect(shown()?.game).toBe(GAME);

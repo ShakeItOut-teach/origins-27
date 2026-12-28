@@ -1,7 +1,7 @@
 import { forgetArrival } from "./arrival";
 import { dropKept, keepAside } from "./keptGames";
 import type { PassageCrypto } from "./passageCrypto";
-import { StorageFullError, savePassage } from "./passageRecord";
+import { StorageFullError, dropPassage, savePassage } from "./passageRecord";
 import type { Passage } from "./passageRecord";
 import {
   REFRESH_PATH,
@@ -45,6 +45,14 @@ export function keepStep({ storage }: PassageDeps, passage: Passage): void {
     savePassage(storage, passage);
   }
 }
+
+export const markGone = (deps: PassageDeps): Promise<boolean> =>
+  withLock(deps.locks, () => {
+    const isAway = loadSession(deps.storage, SESSION_KEY) === null;
+    if (isAway) savePassage(deps.storage, { step: "gone" });
+    else dropPassage(deps.storage);
+    return Promise.resolve(isAway);
+  });
 
 function mustWrite({ storage }: PassageDeps, write: () => boolean): void {
   if (write()) return;

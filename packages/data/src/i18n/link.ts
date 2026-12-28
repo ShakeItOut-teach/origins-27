@@ -16,7 +16,7 @@ export const frLink = {
   "link.failed.text": "Le serveur n’a pas répondu. Vérifiez la connexion, puis réessayez.",
   "link.retry": "Réessayer",
   "link.again":
-    "Votre partie n’a pas bougé : redemandez le lien ici, depuis « Ma partie », onglet Réglages.",
+    "Votre partie est gardée\u00a0: redemandez le lien ici, depuis «\u00a0Ma partie\u00a0», onglet Réglages.",
   "link.kept.note":
     "Ouvrez le lien sur cet appareil, dans ce navigateur. Si ce courriel a déjà une partie, le lien l’ouvrira ici à la place de celle-ci, que vous risquez de ne plus pouvoir rouvrir.",
   "link.kept.title": "Votre partie d’avant est gardée",
@@ -59,8 +59,7 @@ export const enLink = {
   "link.failed.title": "The link did not open",
   "link.failed.text": "The server did not answer. Check the connection, then try again.",
   "link.retry": "Try again",
-  "link.again":
-    "Your game has not moved: ask for the link again here, from “My game”, Settings tab.",
+  "link.again": "Your game is safe: ask for the link again here, from “My game”, Settings tab.",
   "link.kept.note":
     "Open the link on this device, in this browser. If this email already has a game, the link will open it here instead of this one, which you may not be able to open again.",
   "link.kept.title": "Your previous game is kept",
