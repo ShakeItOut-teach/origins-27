@@ -1,4 +1,4 @@
-import { MICRO, applyOrder, createPlayer, orderTier } from "@o27/core";
+import { MICRO, applyOrder, createPlayer, orderTier, serializeState } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import type { Order } from "@o27/data";
 import type * as React from "react";
@@ -8,7 +8,11 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { queueLegend } from "../game/cellLegend";
 import { countGesturesOn, pendingGestures } from "../game/gestures";
-import { mountLive } from "../game/liveHooks.fixture";
+import { answersIn, mountLive } from "../game/liveHooks.fixture";
+import { neverRefused } from "../game/orderQueue";
+import type { ListenRefusals } from "../game/orderQueue";
+import { OrderRefusals } from "../game/orderRefusals";
+import { createStore } from "../game/store";
 import { BoostTools } from "./BoostTools";
 import { walk } from "./heldHooks.fixture";
 import { QueueSheet } from "./QueueSheet";
@@ -96,6 +100,17 @@ function finishing(first: PlayerState, accepts = true) {
   return {
     sent,
     state: () => state,
+    told: () =>
+      walk(tools.tree()).some(
+        (one) =>
+          (one.props as { readonly "data-testid"?: string })["data-testid"] ===
+          "boost-refused-construction",
+      ),
+    become: (next: PlayerState) => {
+      state = next;
+      sheet.set(props());
+      tools.set(toolsProps());
+    },
     head: (): unknown => {
       const list = inside().find((one) => one.type === "ol");
       return (list?.props.children as readonly unknown[] | undefined)?.[0];
@@ -127,7 +142,55 @@ beforeEach(() => {
 afterEach(() => {
   countGesturesOn(null);
   items.clear();
+  held._currentValue = neverRefused;
 });
+
+const held = OrderRefusals as unknown as { _currentValue: ListenRefusals };
+
+function served(first: PlayerState) {
+  const answers: ((reply: { state: PlayerState; code: string }) => void)[] = [];
+  const store = createStore({
+    clock: () => NOW,
+    storage: { getItem: () => serializeState(first), setItem: () => undefined },
+    newSeed: () => 1,
+    newId: () => "o-1",
+    remote: {
+      fetchState: () => Promise.reject(new Error("pas de visite")),
+      sendOrder: () =>
+        new Promise((answer) => {
+          answers.push(({ state, code }) => {
+            answer({ state, refused: true, code });
+          });
+        }),
+    },
+  });
+  held._currentValue = store.onRefused;
+  const open = (state: PlayerState = store.getState()) => {
+    const sheet = mountLive(QueueSheet, {
+      ...{ state, lang: "fr" as const, onClose: () => undefined, returnFocus: () => null },
+      onOrder: (order: Order) => store.send(order).ok,
+    });
+    const dialog = sheet.tree() as ReactElement<{ children: (id: string) => ReactNode }>;
+    const found = walk(dialog.props.children("t")).find((one) => one.type === BoostTools);
+    if (found === undefined) throw new Error("pas de bouton pour finir");
+    const tools = mountLive(BoostTools, found.props as Parameters<typeof BoostTools>[0]);
+    const nodes = () => walk(tools.tree()) as Pressed[];
+    return {
+      finish: () => {
+        nodes()
+          .find((one) => one.props["data-testid"] === "boost-whole-construction")
+          ?.props.onClick({ timeStamp: 1000 });
+      },
+      told: () => nodes().some((one) => one.props["data-testid"] === "boost-refused-construction"),
+      close: tools.unmount,
+    };
+  };
+  const refuse = async (state: PlayerState, code: string): Promise<void> => {
+    answers.shift()?.({ state, code });
+    await answersIn();
+  };
+  return { store, open, refuse };
+}
 
 describe("le chantier en cours, en tête de la fiche de la file", () => {
   it("paraît en tête, sans rang : l'organite, le niveau visé, le temps qui reste et l'heure de fin", () => {
@@ -200,6 +263,42 @@ describe("le chantier en cours, en tête de la fiche de la file", () => {
       expect(walk(li).some((one) => one.type === BoostTools)).toBe(true);
     }
     expect(player.state().construction).toMatchObject({ organelle: "vacuole", toLevel: 7 });
+  });
+
+  it("la phrase de refus s'efface quand un autre chantier monte en tête", () => {
+    const player = finishing(working(), false);
+    player.touch("boost-whole-construction", 1000);
+    expect(player.told()).toBe(true);
+    const next = working().buildQueue;
+    player.become(
+      working({
+        construction: { organelle: "vacuole", toLevel: 7, endsAt: NOW + HOUR, helped: false },
+        buildQueue: next.slice(1),
+      }),
+    );
+    expect(player.told()).toBe(false);
+  });
+
+  it("« Finir » refusé par le serveur, la fiche fermée : dit à sa réouverture, jamais sous le chantier suivant", async () => {
+    const alone = working({ buildQueue: [] });
+    const again = served(alone);
+    const first = again.open();
+    first.finish();
+    expect(again.store.getState().construction).toBeNull();
+    first.close();
+    await again.refuse(alone, "noBoost");
+    expect(again.open().told()).toBe(true);
+
+    const later = served(alone);
+    const sheet = later.open();
+    sheet.finish();
+    sheet.close();
+    await later.refuse(working({ buildQueue: [], construction: null }), "nothingToBoost");
+    const next = working({
+      buildQueue: [],
+      construction: { organelle: "vacuole", toLevel: 7, endsAt: NOW + HOUR, helped: false },
+    });
+    expect(later.open(next).told()).toBe(false);
   });
 
   it("aucun bouton ni légende des accélérateurs avant leur palier (F-03)", () => {

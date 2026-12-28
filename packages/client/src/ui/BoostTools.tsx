@@ -1,7 +1,7 @@
 import { boostChoices, boostsKept } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import type { BoostTarget, Order } from "@o27/data";
-import { useBoostRefused } from "../game/boostRefused";
+import { boostWork, useBoostRefused } from "../game/boostRefused";
 import { useBoostTap } from "../game/boostTap";
 import { boostWords } from "../game/boostWords";
 import { fillText, translate } from "../game/text";
@@ -18,9 +18,9 @@ interface Props {
 }
 
 export function BoostTools({ state, lang, target, onOrder }: Props) {
-  const [refused, answered] = useBoostRefused(target);
+  const [refused, answered] = useBoostRefused(target, boostWork(state, target));
   const tap = useBoostTap((order) => {
-    answered(onOrder(order) !== false);
+    answered(order, onOrder(order) !== false);
   });
   const n = boostsKept(state);
   return (
