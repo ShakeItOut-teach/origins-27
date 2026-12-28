@@ -89,7 +89,8 @@ Même perte quand le serveur ne reconnaît plus la session de A, **400 `{ "error
   - un compte neuf ouvert à l'ancienne adresse par un lien refusé, pendant un déménagement. Déjà en ligne ;
   - un onglet resté sur la version d'avant au moment de la mise en ligne : il vide encore la session sans vérifier ;
   - une session refusée à tort par le service des comptes : la partie du moment n'est pas rangée (point 10) ;
-  - un appareil plein pendant plusieurs renouvellements, puis une page fermée : la clé rangée est trop vieille. Déjà en ligne ;
+  - un appareil plein pendant plusieurs renouvellements, puis une page fermée ou le jeu ouvert dans un second onglet : la clé rangée est
+    trop vieille. Déjà en ligne ;
   - les données du site vidées, par le joueur ou par le navigateur.
 - **Les notifications** restent au compte qui les a demandées, comme avant.
 
