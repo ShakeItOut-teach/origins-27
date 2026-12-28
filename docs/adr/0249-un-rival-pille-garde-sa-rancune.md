@@ -33,6 +33,9 @@ La rancune ne tenait donc que les deux heures de repos de la place, puis jusqu'�
 4. **Un pillage raté ne laisse pas de rancune**, comme depuis toujours. Le journal du 07/12/2026 et deux commentaires
    disaient le contraire : c'était une erreur de lecture du code par Claude, pas une décision du propriétaire. L'ADR 0073
    dit « vient de le piller ».
+5. **L'aide le dit** (choix de Claude). Une question à part, « Et si je pille un rival ? », s'ouvre au palier des attaques. La
+   réponse à « Peut-on m'attaquer ? » n'avait plus de place : 25 mots, le maximum. Comme toute question de l'aide, elle a son compteur
+   d'ouvertures (`faqRevenge`) ; la base n'a rien à changer.
 
 ## Ce qui ne bouge pas
 
