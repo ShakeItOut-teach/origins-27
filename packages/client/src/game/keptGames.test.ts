@@ -15,7 +15,7 @@ import {
 } from "./keptServer.fixture";
 import type { FakeShelf, KeptServer } from "./keptServer.fixture";
 import { MAP_MEMORY_KEY } from "./mapMemory";
-import { MOVE_KEY, writePending } from "./newAddress";
+import { MOVE_KEY, writeArrival, writePending } from "./newAddress";
 import { freshReports, readReportsSeen, saveReportsSeen } from "./reports-seen";
 import { SessionLostError } from "./session";
 import { SAVE_KEY } from "./store";
@@ -33,6 +33,11 @@ async function setAside() {
   await t.page.fetchState();
   return t;
 }
+
+const ARRIVING = {
+  ...{ device: "D".repeat(43), code: "C".repeat(43) },
+  from: "origins-27.pages.dev",
+};
 
 const HARVEST = { type: "harvest", taps: 1 } as const;
 
@@ -425,7 +430,7 @@ describe("ce que l'appareil garde (F-19)", () => {
 
   it("déménagement noté : la partie gardée n'est pas proposée, et revient ensuite", async () => {
     const { server, storage, page } = await setAside();
-    const offered = offeredOf(page.kept, storage);
+    const offered = offeredOf(page.kept);
     expect(offered.list()).toBe(page.kept.list());
     moving(storage);
     expect(offered.list()).toEqual([]);
@@ -434,6 +439,59 @@ describe("ce que l'appareil garde (F-19)", () => {
     storage.setItem(MOVE_KEY, "");
     expect(only(offered.list())).toMatchObject({ since: START });
     expect(both(server, storage)).toEqual(["A", "B"]);
+  });
+
+  it.each([
+    ["ancienne adresse", { former: true }],
+    ["navigateur sans verrous", { locks: null }],
+  ])("%s : la partie reste gardée, ni proposée ni rouverte", async (_, place) => {
+    const { server, storage } = await setAside();
+    const before = storage.getItem(KEPT_KEY);
+    const { kept } = openPage(server, storage, place);
+    expect(offeredOf(kept).list()).toEqual([]);
+    expect(await kept.reopen(only(kept.list()))).toBe("left");
+    expect(storage.getItem(KEPT_KEY)).toBe(before);
+    expect(server.playerIn(storage, SESSION_KEY)).toBe("B");
+    expect(both(server, storage)).toEqual(["A", "B"]);
+  });
+
+  it("une arrivée notée pendant l'ouverture : la partie gardée reste dans la liste", async () => {
+    const { server, storage, page } = await setAside();
+    const game = only(page.kept.list());
+    const release = server.hold(game.session.refresh);
+    const reopened = page.kept.reopen(game);
+    await answersIn();
+    expect(server.tokens.get(game.session.refresh)?.state).toBe("parent");
+    writeArrival(storage, ARRIVING);
+    release();
+    expect(await reopened).toBe("left");
+    expect(server.playerIn(storage, SESSION_KEY)).toBe("B");
+    expect(both(server, storage)).toEqual(["A", "B"]);
+    expect(server.reused).toEqual([]);
+  });
+
+  it("l'arrivée soldée dans un autre onglet repropose la partie gardée", async () => {
+    const { storage, page } = await setAside();
+    const offered = offeredOf(page.kept);
+    writeArrival(storage, ARRIVING);
+    let seen = offered.list().length;
+    offered.subscribe(() => (seen = offered.list().length));
+    expect(seen).toBe(0);
+    writeArrival(storage, null);
+    expect(seen).toBe(1);
+  });
+
+  it("supprimer un compte n'efface pas la partie rouverte dans un autre onglet", async () => {
+    const { server, storage, page } = await setAside();
+    const other = openPage(server, storage);
+    const release = server.hold('"confirm":true');
+    const deleting = page.community.deleteAccount();
+    expect(await other.kept.reopen(only(other.kept.list()))).toBe("opened");
+    release();
+    expect(await deleting).toBe(true);
+    expect(server.playerIn(storage, SESSION_KEY)).toBe("A");
+    expect(JSON.parse(storage.getItem(KEPT_KEY) ?? "null")).toEqual([]);
+    expect(both(server, storage)).toEqual(["A"]);
   });
 
   it("compte supprimé pendant un déménagement noté : la partie gardée reste dans l'appareil", async () => {

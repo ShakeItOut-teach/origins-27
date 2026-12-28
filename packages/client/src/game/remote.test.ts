@@ -283,6 +283,7 @@ describe("dialogue avec le serveur", () => {
       return token === "A" ? [200, { state, absence }] : [401, {}];
     });
     const api = createApi({
+      former: false,
       url: "https://serveur.test",
       key: "k",
       fetch: fetchLike,
@@ -315,6 +316,7 @@ describe("dialogue avec le serveur", () => {
     const shared = { ...state, crowd: { cards: [card, { slot: "x" }] } };
     const { fetchLike } = fakeFetch(() => [200, { state: shared, absence }]);
     const api = createApi({
+      former: false,
       url: "https://serveur.test",
       key: "k",
       fetch: fetchLike,
@@ -331,6 +333,7 @@ describe("dialogue avec le serveur", () => {
     let reply: unknown = { state, absence, sanction };
     const { fetchLike } = fakeFetch(() => [200, reply]);
     const api = createApi({
+      former: false,
       url: "https://serveur.test",
       key: "k",
       fetch: fetchLike,
@@ -347,6 +350,7 @@ describe("dialogue avec le serveur", () => {
     const { fetchLike } = fakeFetch(() => [200, { state, ...more }]);
     const storage = memory({ "o27.session.v1": JSON.stringify({ access: "A", refresh: "R" }) });
     const api = createApi({
+      former: false,
       ...{ url: "https://serveur.test", key: "k", fetch: fetchLike, storage, now: () => START },
     });
     const deps = { clock: () => START, storage: memory(), newSeed: () => 1 };
@@ -387,6 +391,7 @@ describe("dialogue avec le serveur", () => {
     const outcome = { ok: false, error: "dormant" };
     const { fetchLike, calls } = fakeFetch(() => [200, { status: "done", outcome, state }]);
     const api = createApi({
+      former: false,
       url: "https://serveur.test",
       key: "k",
       fetch: fetchLike,
@@ -407,6 +412,7 @@ describe("dialogue avec le serveur", () => {
         : [status, {}],
     );
     const api = createApi({
+      former: false,
       url: "https://serveur.test",
       key: "k",
       fetch: fetchLike,
@@ -428,6 +434,7 @@ describe("dialogue avec le serveur", () => {
       return token === "neuf" ? [200, { state, absence }] : [401, {}];
     });
     const api = createApi({
+      former: false,
       url: "https://serveur.test",
       key: "k",
       fetch: fetchLike,
@@ -445,6 +452,7 @@ describe("dialogue avec le serveur", () => {
       url.includes("/auth/") ? [503, {}] : [401, {}],
     );
     const api = createApi({
+      former: false,
       url: "https://serveur.test",
       key: "k",
       fetch: fetchLike,
@@ -460,6 +468,7 @@ describe("dialogue avec le serveur", () => {
     const storage = memory({ "o27.session.v1": JSON.stringify({ access: "A", refresh: "R" }) });
     const { fetchLike, calls } = fakeFetch(() => [429, { status: "tooMany" }]);
     const api = createApi({
+      former: false,
       url: "https://serveur.test",
       key: "k",
       fetch: fetchLike,
@@ -515,6 +524,7 @@ describe("retrouver sa partie par e-mail", () => {
     }) as typeof fetch;
     const storage = memory({ "o27.session.v1": JSON.stringify({ access: "A", refresh: "R" }) });
     const api = createApi({
+      former: false,
       url: "https://serveur.test",
       key: "k",
       fetch: fetchLike,
@@ -591,6 +601,7 @@ describe("la partie en cours suit le joueur qui se connecte à un compte", () =>
       return reply(200, { state, absence });
     }) as typeof fetch;
     const api = createApi({
+      former: false,
       url: "https://serveur.test",
       key: "k",
       fetch: fetchLike,

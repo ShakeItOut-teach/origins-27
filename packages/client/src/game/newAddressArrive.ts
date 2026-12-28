@@ -167,12 +167,9 @@ export function returnHome(deps: HomeDeps, returned: Returned): Promise<HomeOutc
     const kept = readArrival(deps.storage);
     const mine = kept !== null && (kept.code === null || kept.code === returned.code);
     const device = mine ? kept.device : deps.secret();
-    const outcome = await exchange(
-      deps,
-      { device, from: returned.from, code: null },
-      returned.code,
-      true,
-    );
+    const arrival: Arrival = { device, from: returned.from, code: returned.code };
+    if (mine) writeArrival(deps.storage, arrival);
+    const outcome = await exchange(deps, arrival, returned.code, true);
     if (mine && outcome !== NETWORK) writeArrival(deps.storage, null);
     return outcome;
   });

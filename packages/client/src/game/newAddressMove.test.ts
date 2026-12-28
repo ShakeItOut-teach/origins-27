@@ -37,6 +37,22 @@ function withGame(world = createWorld()) {
   return { world, mine, me: world.server.userOf(mine.access) };
 }
 
+function keptAt(world: ReturnType<typeof createWorld>, host: string) {
+  const storage = world.storageOf(host);
+  return createKeptGames({
+    storage,
+    post: (path, body, token) =>
+      world.server.fetch(`https://jeu.test${path}`, {
+        body: JSON.stringify(body),
+        headers: token === null ? {} : { Authorization: `Bearer ${token}` },
+      }),
+    now: () => world.clock.now,
+    held: () => loadSession(storage, SESSION_KEY),
+    former: false,
+    locks: world.locksOf(host),
+  });
+}
+
 /** Le code parti de l'ancienne adresse, lu dans l'adresse d'arrivée. */
 const codeIn = (url: string) => /#demenagement=([A-Za-z0-9_-]{43})$/.exec(url)?.[1] ?? "";
 
@@ -339,17 +355,7 @@ describe("le déménagement qui échoue : la partie reste à l'ancienne adresse"
       if (late === null) await world.travel(`https://${OLD}/`);
       else await departFrom(world);
       world.advance(late ?? 0);
-      const kept = createKeptGames({
-        storage: old,
-        post: (path, body, token) =>
-          world.server.fetch(`https://jeu.test${path}`, {
-            body: JSON.stringify(body),
-            headers: token === null ? {} : { Authorization: `Bearer ${token}` },
-          }),
-        now: () => world.clock.now,
-        held: () => loadSession(old, SESSION_KEY),
-        locks: world.locksOf(OLD),
-      });
+      const kept = keptAt(world, OLD);
       const [game] = kept.list();
       if (game === undefined) throw new Error("aucune partie gardée");
       expect(await kept.reopen(game)).toBe("left");
@@ -366,6 +372,79 @@ describe("le déménagement qui échoue : la partie reste à l'ancienne adresse"
       expect(world.server.state.reused).toEqual([]);
     },
   );
+
+  function withKeptThere() {
+    const { world, me } = withGame();
+    const there = world.storageOf(NEW);
+    const other = world.server.player(true, 40);
+    there.setItem(KEPT_KEY, JSON.stringify([{ session: other, since: 1, told: true }]));
+    there.setItem(SESSION_KEY, JSON.stringify(world.server.player()));
+    const kept = keptAt(world, NEW);
+    const [game] = kept.list();
+    if (game === undefined) throw new Error("aucune partie gardée");
+    const bothSafe = async (): Promise<void> => {
+      const here = loadSession(there, SESSION_KEY);
+      expect(world.server.userOf(here?.access ?? "")).toBe(me);
+      expect(await world.server.renews(here?.refresh)).toBe(200);
+      const [left] = kept.list();
+      expect(world.server.userOf(left?.session.access ?? "")).toBe(
+        world.server.userOf(other.access),
+      );
+      expect(await world.server.renews(left?.session.refresh)).toBe(200);
+      expect(world.server.state.reused).toEqual([]);
+    };
+    const during = async (page: string): Promise<Visit> => {
+      const { fetch } = world.server;
+      const slow = async (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
+        const reply = await fetch(input, init);
+        const body = typeof init?.body === "string" ? init.body : "";
+        if (body.includes("prendre")) expect(await kept.reopen(game)).toBe("left");
+        return reply;
+      };
+      return world.visit(page, "", { fetch: slow });
+    };
+    return { world, kept, game, bothSafe, during };
+  }
+
+  it("une partie gardée ne se rouvre pas tant qu'une arrivée attend sa réponse", async () => {
+    const { world, kept, game, bothSafe } = withKeptThere();
+    const { arrival } = await departFrom(world);
+    world.server.state.loseNextReply = true;
+    await world.visit(arrival);
+    expect(await kept.reopen(game)).toBe("left");
+    expect(viewOf(await world.visit(`https://${NEW}/`))).toEqual({ kind: "moved" });
+    await bothSafe();
+  });
+
+  it("une partie gardée ne se rouvre pas pendant que la partie arrive", async () => {
+    const { world, during, bothSafe } = withKeptThere();
+    const { arrival } = await departFrom(world);
+    expect(viewOf(await during(arrival))).toEqual({ kind: "moved" });
+    await bothSafe();
+  });
+
+  it("une partie gardée ne se rouvre pas pendant qu'un code renvoyé est échangé", async () => {
+    const { world, during, bothSafe } = withKeptThere();
+    await departFrom(world);
+    world.server.expireAccess(readPending(world.storageOf(OLD))?.session.access ?? "");
+    const back = await world.visit(`https://${OLD}/`);
+    if (back.kind !== "went") throw new Error("pas de renvoi");
+    expect(viewOf(await during(back.url))).toEqual({ kind: "moved" });
+    await bothSafe();
+  });
+
+  it("un code renvoyé dont la réponse se perd : la visite suivante le représente", async () => {
+    const { world, bothSafe } = withKeptThere();
+    const { code } = await departFrom(world);
+    world.server.expireAccess(readPending(world.storageOf(OLD))?.session.access ?? "");
+    const back = await world.visit(`https://${OLD}/`);
+    if (back.kind !== "went") throw new Error("pas de renvoi");
+    world.server.state.loseNextReply = true;
+    expect(viewOf(await world.visit(back.url))).toMatchObject({ reason: "network" });
+    expect(readArrival(world.storageOf(NEW))?.code).toBe(code);
+    expect(viewOf(await world.visit(`https://${NEW}/`))).toEqual({ kind: "moved" });
+    await bothSafe();
+  });
 
   it("un code jamais pris, purgé au bout de 30 jours : inconnu, donc la partie est ici", async () => {
     const { world, me } = withGame();

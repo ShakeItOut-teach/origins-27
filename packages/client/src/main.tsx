@@ -19,6 +19,7 @@ import { createPlayedLink } from "./game/playedLink";
 import { Raiding } from "./game/raiding";
 import { countGesturesOn, noteGesture } from "./game/gestures";
 import type { KeptDesk } from "./game/keptDesk";
+import { isFormerHost } from "./game/newAddress";
 import { Kept, comeBackTo, offeredOf } from "./game/keptDesk";
 import { dropOrphanGame } from "./game/orphanGame";
 import { isNotifyOpen, openedFromNotification } from "./game/notify";
@@ -189,6 +190,7 @@ const api =
         fetch: (input, init) => window.fetch(input, init),
         storage: window.localStorage,
         now: () => Date.now(),
+        former: isFormerHost(window.location.hostname),
         ...(linkReturn ? { address } : {}),
         ...tabLinks(),
         onOtherPlayer: () => {
@@ -273,7 +275,7 @@ const keptDesk: KeptDesk | null =
   api === null
     ? null
     : {
-        games: offeredOf(api.kept, window.localStorage),
+        games: offeredOf(api.kept),
         onOpened: (game) => {
           comeBackTo(window.localStorage, game);
           window.location.reload();

@@ -22,14 +22,13 @@ import type { LinkDeps } from "./link";
 import { isLinkReturn } from "./linkAddress";
 import type { LinkArrival, PageAddress } from "./linkAddress";
 import type { Community } from "./community";
-import { KEPT_KEY, createKeptGames } from "./keptGames";
+import { createKeptGames } from "./keptGames";
 import type { KeptGames } from "./keptGames";
 import { bringPreviousGame } from "./previousGame";
 import { createSessionKeeper, dropStaleLink, isRecord } from "./session";
 import type { SessionLocks, SessionStatus, SessionStorage, StorageWatch } from "./session";
 import type { Remote } from "./store";
 import { readSanctionNotice, sendSanctionSeen } from "./sanction";
-import { writeJson } from "./shelf";
 import { refuseNewerState } from "./tooOld";
 
 export { bringsCode, isLinkReturn } from "./linkAddress";
@@ -47,6 +46,7 @@ export interface ApiDeps {
   readonly visitInfo?: () => VisitInfo;
   /** Le verrou partagé des onglets, pour ne renouveler la session qu'un onglet à la fois. */
   readonly locks?: SessionLocks;
+  readonly former: boolean;
   /** Prévient quand un autre onglet change le stockage (une session neuve, par exemple). */
   readonly watch?: StorageWatch;
   readonly onOtherPlayer?: () => void;
@@ -249,10 +249,9 @@ export function createApi(deps: ApiDeps): Api {
     (await import("./accountLinks")).createAccount(accountDeps),
   );
 
-  // Le compte n'existe plus : la prochaine visite en recevra un neuf.
   const community = createCommunity(call, () => {
-    writeJson(deps.storage, KEPT_KEY, kept.list());
-    keeper.forget();
+    const session = keeper.forget();
+    if (session !== null) kept.drop({ session });
   });
 
   const sanctionSeen = (id: number): Promise<boolean> => sendSanctionSeen(call, id);
