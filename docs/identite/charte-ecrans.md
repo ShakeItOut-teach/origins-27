@@ -176,8 +176,9 @@ jamais la proie qu'il faut toucher pendant le combat.
   fenêtre d'accueil. Il touche ce qu'il montre sans cacher ni son nom, ni son prix, ni son point : debout
   sur le bord droit d'un bouton, à mi-hauteur, à droite d'un médaillon ou d'un repère du haut, au coin opposé au point d'un lieu de la
   carte, au-dessus de la barre des onglets. Il ne sort ni de l'écran ni de la page, et ne fait bouger aucun libellé.
-  Quand plusieurs choix se valent (les rivaux à attaquer), il reste sur le premier ; les autres portent un cadre
-  fixe, double, de 4 px, posé sur leur filet (ADR 0241).
+  Quand plusieurs choix se valent (les rivaux à attaquer), il reste sur le premier. Tous portent un cadre
+  double de 4 px, posé sur leur filet : il respire sur le premier, il est fixe sur les autres (ADR 0241). Au clavier, le
+  cadre de l'élément montré passe à l'accent et ne respire plus tant qu'il a le focus.
 - Fenêtre d'accueil du guide (ADR 0235) : la petite cellule, deux phrases de deux lignes au plus chacune
   de 320 à 1280 px de large, « Non merci » discret et « Je te suis » blanc.
 - Envoi (ADR 0174) : 88 px en tête, 40 en tête d'une fiche étroite. Rangée des héros (ADR 0208) :

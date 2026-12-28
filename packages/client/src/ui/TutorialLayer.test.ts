@@ -50,6 +50,40 @@ describe("le cadre du tuto sur la cellule (C-04)", () => {
   });
 });
 
+describe("le cadre des éléments montrés (ADR 0092, ADR 0241)", () => {
+  const rule = (selector: string): string => {
+    const at = css.indexOf(`\n${selector} {`);
+    return at < 0 ? "" : css.slice(css.indexOf("{", at), css.indexOf("}", at));
+  };
+  const OUTLINE = [
+    "outline: var(--tuto-line) double var(--tuto-ink);",
+    "outline-offset: var(--tuto-offset);",
+  ];
+
+  it("au clavier, le focus se voit sur l'élément que montre le guide (F-11)", () => {
+    const focused = rule("[data-tuto-ring][data-tuto-ring][data-tuto-ring]:focus-visible");
+    expect(focused).toContain("--tuto-ink: var(--accent);");
+    expect(focused).toContain("animation: none;");
+  });
+
+  it("les autres choix portent le même cadre que le premier, sans respirer", () => {
+    const first = rule("[data-tuto-ring][data-tuto-ring][data-tuto-ring]");
+    const others = rule("[data-tuto-also][data-tuto-also]:not(:focus-visible)");
+    for (const line of OUTLINE) {
+      expect(first).toContain(line);
+      expect(others).toContain(line);
+    }
+    expect(first).toContain("animation: tuto-breath");
+    expect(others).not.toContain("animation");
+    expect(rule("[data-tuto-ring],\n[data-tuto-also]")).toMatch(
+      /--tuto-ink: var\(--white\);\s*--tuto-line: 5px;\s*--tuto-offset: 2px;/,
+    );
+    expect(rule(".rival:is([data-tuto-ring], [data-tuto-also])")).toMatch(
+      /--tuto-line: 4px;\s*--tuto-offset: -2px;/,
+    );
+  });
+});
+
 describe("la carte « À savoir » (charte v3)", () => {
   it("un petit menu ouvert la cache aussi, comme une fenêtre (G-18)", () => {
     const covered = /body:has\(([^)]*)\) \.tuto-know \{\s*display: none;/.exec(css)?.[1] ?? "";

@@ -6,6 +6,8 @@ Changé en partie par l'ADR 0137 (19/12/2026) : la petite main (réponse 2, et p
 décision) est remplacée par une petite bactérie ; le cadre (point 2 de la décision) ne change pas.
 Changé en partie par l'ADR 0235 (27/12/2026) : cette petite bactérie est plus grande, colorée, et
 avance vers l'élément au rythme du cadre.
+Changé en partie par l'ADR 0241 (28/12/2026) : le cadre d'un rival (point 2) fait 4 points, posé sur
+son filet ; au clavier, le cadre prend la couleur du focus et ne respire plus tant qu'il l'a.
 
 ## Contexte
 

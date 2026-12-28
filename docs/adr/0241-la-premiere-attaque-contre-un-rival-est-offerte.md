@@ -1,8 +1,9 @@
 # ADR 0241 — La première attaque contre un rival est offerte, et le tuto les montre tous
 
 Date : 2026-12-28 · État : acceptée pour la demande citée (propriétaire, 27/12/2026) ; les points marqués « Choix de Claude » restent à
-confirmer. Branche `premiere-attaque-offerte`. Complète l'ADR 0068 (les tutos). S'appuie sur l'ADR 0070 (la récompense d'un tuto),
-l'ADR 0092 (le cadre du tuto) et l'ADR 0235 (la petite cellule), qui ne changent pas. La partie gardée passe de la version 45 à la 46
+confirmer. Branche `premiere-attaque-offerte`. Complète l'ADR 0068 (les tutos). S'appuie sur l'ADR 0070 (la récompense d'un tuto)
+et l'ADR 0235 (la petite cellule), qui ne changent pas. Change en partie l'ADR 0092 (point 2 : le cadre d'un rival fait 4 px, posé sur son
+filet ; au clavier, le cadre prend la couleur du focus et ne respire plus). La partie gardée passe de la version 45 à la 46
 (B-20, C-16) ; rien sur la base de données, aucune dépendance.
 
 ## Contexte
@@ -25,7 +26,8 @@ Ce que le code faisait, reproduit par des essais avant d'y toucher :
    (`core/first-raid.ts`), et l'ordre passe par le serveur comme les autres.
 2. **Le bouton le dit** : « Attaquer », le nombre de cellules, et dessous « Offerte », l'éclair et son chiffre, 0. L'énergie de l'en-tête affiche 0 aussi.
 3. **Le guide montre tous les rivaux qu'on peut attaquer.** La petite cellule reste sur le premier, avec le cadre qui respire ; les autres
-   portent le même cadre, fixe. Un allié, un rival encore sur ses gardes, un joueur protégé ou trop jeune n'en porte pas. L'objectif devient « Attaquez le rival de votre choix. »
+   portent le même cadre, fixe. Pour tous, le premier compris, il fait 4 px et se pose sur leur filet. Au clavier, celui du guide passe à l'accent
+   et s'arrête de respirer tant qu'il a le focus, sur tout élément montré : avant, le focus ne s'y voyait pas (F-11). Un allié, un rival encore sur ses gardes, un joueur protégé ou trop jeune n'en porte pas. L'objectif devient « Attaquez le rival de votre choix. »
 4. **Attaquer n'importe quel rival, robot ou joueur, finit le tuto**, depuis la liste ou la carte, avant ou pendant le tuto, même si
    l'attaque est ensuite annulée.
 5. **Offerte une seule fois** : l'annuler, la rejouer ou en lancer deux au même instant ne la redonne pas.
@@ -94,7 +96,8 @@ monte aussi parce qu'une attaque déjà rentrée finit maintenant le tuto. Les r
 - `server/sorties.test.ts` : contre un vrai joueur, l'ordre rejoué, l'annulation, deux départs au même instant, le cadeau déjà pris, un site
   resté ouvert en 45, les deux gestes comptés.
 - `game/useTutorial.test.ts` : les cadres, un autre rival que celui du guide et son cadeau, l'attaque d'avant le tuto, « Non merci » sans cadeau.
-- `game/tutorialGoals.test.ts`, `game/tutorialFrame.test.ts`, `ui/RivalSheetBlocked.test.ts`.
+- `game/tutorialGoals.test.ts`, `game/tutorialFrame.test.ts`, `ui/RivalSheetBlocked.test.ts`, `ui/TutorialLayer.test.ts` (le dessin des cadres).
+- `game/tutorialRun.test.ts` : un tuto déjà fait, lancé depuis l'aide, ne compte pas de premier geste.
 - `scripts/essais/premiere-attaque.cjs` : la liste, la fiche et la carte dans un navigateur, quatre tailles et deux langues.
 
 ## Reste ouvert
