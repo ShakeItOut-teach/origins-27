@@ -93,6 +93,23 @@ describe("ce que dit et compte la fin (C-17)", () => {
     expect(one.desk?.view()).toEqual({ kind: "done", stayed: false, notify });
   });
 
+  it.each(["coming", "here"] as const)(
+    "garder « %s » : l'ouverture se dit un retour",
+    async (keep) => {
+      const { server, one } = await choosing();
+      const bodies: unknown[] = [];
+      server.more.set("etat", ({ body }) => {
+        bodies.push(body);
+        return [200, { state: { tier: 0 } }];
+      });
+      await pick(one, keep);
+      await until(one, (desk) => {
+        desk.erase();
+      });
+      expect(bodies).toEqual([{ retour: true }]);
+    },
+  );
+
   it("un compte vide effacé tout seul ne compte pas comme un choix", async () => {
     const { server, browser, app } = table({ harvests: 0 });
     countGesturesOn(app.storage);
