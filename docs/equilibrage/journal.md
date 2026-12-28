@@ -5901,3 +5901,37 @@ jour 25 au lieu de 24. Les bornes de ces trois contrôles, les mondes et les pri
 
 **À surveiller** : `raidFirst` par palier, et la part de `raidFirstTired`, les attaques que l'ancien prix aurait bloquées. La part des tutos
 « Attaquer » finis monte aussi à cause des attaques rentrées avant le tuto : elle ne dit pas si l'énergie bloquait.
+
+## 2026-12-28 — Dix quêtes du jour de plus (ADR 0244)
+
+**Intention :** des quêtes plus drôles, surtout d’alliance, sans changer le rythme de la saison.
+
+**Changement :** dix quêtes de plus dans le tirage du jour ; aucun autre chiffre. Mesuré avec et sans elles, sur `28bbac63` (sans : les dix
+rendues infaisables, le tirage d’avant revient à l’identique).
+
+**Une première course avait quatre contrôles rouges dans les huit mondes, et un dans `packages/bots`** : les robots ne donnaient
+presque jamais pour la quête (0 sur 36 pour le pilleur) et ne se rapprochaient jamais exprès (5 sur 43). Un joueur le ferait : les robots
+le font maintenant (`packages/bots/src/quest-orders.ts`). Tout ce qui suit est mesuré avec ces robots.
+
+**Quêtes et coffres**, neuf mondes (ceux de l’entrée précédente), 27 jours, sans puis avec les dix quêtes :
+
+| Rythme    | Quêtes finies par jour (sur 5) | Jours où les cinq sont finies | Coffres de héros ouverts par saison |
+| --------- | ------------------------------ | ----------------------------- | ----------------------------------- |
+| Pilleur   | 3,97 puis 4,19                 | 18 % puis 35 %                | 322 puis 332                        |
+| Présent   | 3,96 puis 4,16                 | 19 % puis 35 %                | 322 puis 332                        |
+| Récolteur | 3,95 puis 4,16                 | 16 % puis 36 %                | 313 puis 325                        |
+| Paisible  | 3,67 puis 3,94                 | 14 % puis 29 %                | 312 puis 324                        |
+
+**Tout au rang 20, trente-deux mondes**, sans puis avec : présent, jour 23,69 puis 23,13 en moyenne ; pilleur, jour 23,28 puis 23,06. La
+puissance finale monte d’environ 1,5 % (présent 223 767 puis 227 456 ; pilleur 256 195 puis 259 719).
+
+**Répartition du présent**, par jour : 22, 23, 24, 25, 26 : 5, 8, 12, 6, 1 mondes sans ; 11, 12, 5, 2, 2 mondes avec. Une lignée gagne ses huit
+rencontres dans 3 mondes sans, 2 avec.
+
+**Contrôles :** `packages/bots` 175 sur 175. `pnpm test:mondes` **30 sur 32 : deux rouges, tous deux pour le monde 88** (8/88/17), où le
+présent a tout au rang 20 au jour 26 au lieu de 23 ; la borne est 25. Les sept autres mondes finissent aux jours 22 à 24. En moyenne la saison
+va donc un peu plus vite, et ce monde-là plus lentement. Aucune borne n’a été touchée.
+
+**Pas mesuré :** le bonjour et l’émoji, qui demandent un autre humain dans l’alliance (les robots n’en ont pas) ; de vrais joueurs.
+
+**À surveiller :** les coffres pris par quête (`QUEST_GESTURES`).

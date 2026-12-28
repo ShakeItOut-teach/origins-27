@@ -59,4 +59,6 @@ Sa réponse, mot pour mot :
 - Le tirage du jour change à partir du premier minuit, pour tous, dès le palier 4. L'empreinte figée des naissances
   (`births.test.ts`) a été refaite : sans les dix quêtes, l'ancienne passe à l'identique.
 - Les défis ne changent pas.
+- Les robots font aussi les dons et le rapprochement (`packages/bots/src/quest-orders.ts`) : sans cela, ils n’en finissaient
+  presque aucun, ce qu’un joueur ne ferait pas. Aucune borne, aucun prix, aucun monde ne change.
 - Équilibrage : voir `docs/equilibrage/journal.md`, 28/12/2026.
