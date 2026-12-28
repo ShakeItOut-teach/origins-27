@@ -15,7 +15,6 @@ import {
   CANCELLED_PARAM,
   DEPART_MS,
   DEVICE_PARAM,
-  GONE_PARAM,
   MOVE_KEY,
   STAY_KEY,
   askUrl,
@@ -114,8 +113,6 @@ async function checkPending(deps: FormerDeps, pending: PendingMove): Promise<For
   if (reply.status === 401) {
     const back = codeIn(deps.at.hash, CANCELLED_PARAM);
     if (back === pending.code) return restore(deps.storage, pending);
-    const gone = codeIn(deps.at.hash, GONE_PARAM);
-    if (gone === pending.code) return follow(deps.storage, pending);
     return go(returnUrl(pending.target, deps.at.hostname, pending.code));
   }
   const status = reply.ok ? await statusOf(reply).catch(() => null) : null;

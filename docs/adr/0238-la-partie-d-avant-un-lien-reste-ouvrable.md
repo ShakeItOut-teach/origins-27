@@ -45,11 +45,6 @@ Même perte quand le serveur ne reconnaît plus la session de A, **400 `{ "error
    courriel sera perdue. Rien n'est effacé au serveur.
 10. **Session perdue** : la fiche qui bloque le jeu propose aussi la partie gardée la plus récente. La session perdue, elle, ne se range pas.
 11. **À l'ancienne adresse** (ADR 0132), une fois la partie du moment emportée, une partie gardée s'y rouvre au lieu de suivre l'autre.
-    Une heure après, le jeton confié est refusé : seule la nouvelle adresse peut demander à la base ce qu'est devenu le code. Un code **pris** se dit
-    maintenant à l'ancienne adresse (`#demenagement-parti=<code>`), comme un code annulé s'y disait déjà ; elle oublie alors le déménagement, au lieu de
-    refaire l'aller-retour à chaque visite. Un refus seul ne prouve rien et n'efface rien, ni un autre code que le sien. Une partie prise dont la réponse
-    n'est jamais arrivée (la nouvelle adresse garde encore le code, et la base a vidé la session au bout d'un jour) revient à l'ancienne par le chemin du
-    code annulé : personne n'a reçu sa session.
 
 ## Écarté
 

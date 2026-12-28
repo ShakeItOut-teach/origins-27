@@ -12,7 +12,7 @@
  *     au serveur, même sans le secret (règle F-06). Sans le secret, le serveur ne donne aucune
  *     session : il dit le code pris, ou l'annule pour de bon s'il attendait encore.
  */
-import { MOVE_LOCK, backUrl, deviceUrl, goneUrl, readArrival, writeArrival } from "./newAddress";
+import { MOVE_LOCK, backUrl, deviceUrl, readArrival, writeArrival } from "./newAddress";
 import type { Arrival, Returned } from "./newAddress";
 import { MOVE_PATH } from "./newAddressMove";
 import { SESSION_KEY, SESSION_LOCK, createSessionKeeper, isRecord, readSession } from "./session";
@@ -98,12 +98,6 @@ async function settle(deps: HomeDeps, session: unknown, token: string): Promise<
 /** Les issues d'un code fini sans avoir été pris : la partie est restée à l'ancienne adresse. */
 const ENDED = new Set<unknown>(["conflict", "expired", "cancelled", "unknown"]);
 
-function takenUrl(arrival: Arrival, code: string, status: unknown, returned: boolean) {
-  const { from } = arrival;
-  if (status === "gone" && arrival.code === code) return backUrl(from, code);
-  return returned && (status === "gone" || status === "same") ? goneUrl(from, code) : null;
-}
-
 /**
  * Un code, avec le secret de l'appareil : son issue, ou une panne de réseau. `returned` : un
  * code renvoyé par l'ancienne adresse, qui attend qu'on lui dise s'il est fini.
@@ -120,13 +114,11 @@ async function exchange(
     const body: unknown = await reply.json();
     const status = isRecord(body) ? body.status : null;
     if (status === "moved" && isRecord(body)) return await settle(deps, body.session, token);
+    if (status === "same") return { kind: "moved" };
     const back = backUrl(arrival.from, code);
     // Fini sans avoir été pris (ou purgé, donc jamais pris) : l'ancienne adresse reprend sa
     // partie. Jamais un renvoi muet vers un jeu vide.
     if (returned && ENDED.has(status)) return { kind: "go", url: back };
-    const url = takenUrl(arrival, code, status, returned);
-    if (url !== null) return { kind: "go", url };
-    if (status === "same") return { kind: "moved" };
     if (status === "conflict") return { kind: "failed", reason: "conflict", back };
     if (status === "expired" || status === "cancelled") {
       return { kind: "failed", reason: "expired", back };
@@ -177,7 +169,7 @@ export function returnHome(deps: HomeDeps, returned: Returned): Promise<HomeOutc
     const device = mine ? kept.device : deps.secret();
     const outcome = await exchange(
       deps,
-      { device, from: returned.from, code: mine ? kept.code : null },
+      { device, from: returned.from, code: null },
       returned.code,
       true,
     );
