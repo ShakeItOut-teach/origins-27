@@ -1,6 +1,7 @@
+import { boostChoices } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { organelleWaiting } from "./buildingHomes";
-import { queueLines } from "./buildQueue";
+import { queueLines, queueShown, runningLine } from "./buildQueue";
 import { nextStepFact } from "./cellFacts";
 import { cellSlots } from "./cellSlots";
 import { factIcons, legendOf, line } from "./facts";
@@ -12,8 +13,13 @@ import { translate } from "./text";
 import type { Lang } from "./text";
 
 export function queueLegend(state: PlayerState, lang: Lang): LegendEntry[] {
-  const facts = queueLines(state, lang).flatMap((one) => [one.what, ...one.costs, ...one.when]);
-  return legendOf(lang, [line("queue"), ...factIcons(facts), line("remove")]);
+  const running = runningLine(state, lang);
+  const lines = queueLines(state, lang);
+  const head = running === null ? [] : factIcons([running.what, ...running.when]);
+  const boost = boostChoices(state, "construction").length > 0 ? [line("boost")] : [];
+  const waiting = factIcons(lines.flatMap((one) => [one.what, ...one.costs, ...one.when]));
+  const remove = lines.some((one) => one.removeLabel !== null) ? [line("remove")] : [];
+  return legendOf(lang, [line("queue"), ...head, ...boost, ...waiting, ...remove]);
 }
 
 export function cellLegend(
@@ -24,7 +30,7 @@ export function cellLegend(
 ): LegendEntry[] {
   const icons: (FactIcon | "level")[] = [];
   if (cellSlots(state).some((slot) => slot.level > 0)) icons.push("level");
-  if (state.buildQueue.length > 0) icons.push(line("queue"));
+  if (queueShown(state)) icons.push(line("queue"));
   const step = nextStep(state);
   if (step !== null) icons.push(...factIcons([nextStepFact(lang, step)]));
   const entries = legendOf(lang, icons);

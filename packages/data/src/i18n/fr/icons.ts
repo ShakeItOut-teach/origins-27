@@ -22,6 +22,9 @@ export const frIcons = {
   "fact.level": "Niveau {n}",
   "fact.building": "Chantier en cours, encore {d}",
   "boost.voice": "{what}, {n} en réserve",
+  "boost.refused": "Rien n’a été accéléré\u00A0: ce travail a déjà avancé ou changé.",
+  "boost.refusedShort":
+    "Rien n’a été accéléré\u00A0: vos accélérateurs ne suffisent plus. Les coffres en donnent.",
   "slide.next.label": "Prochain pas\u00A0: {what}",
   "slide.withQueue": "{o}, {n} en file",
   "sheet.about": "À propos de cet organite",

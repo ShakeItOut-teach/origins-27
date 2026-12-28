@@ -207,9 +207,7 @@ function Research(props: Props & { readonly part: ResearchPart }) {
       part={props.part}
       families={isVisible("genome", props.state.tier)}
       community={props.community}
-      onOrder={(order) => {
-        props.onOrder(order);
-      }}
+      onOrder={(order) => props.onOrder(order)}
       onOpenStore={props.onOpenStore}
     />
   );
