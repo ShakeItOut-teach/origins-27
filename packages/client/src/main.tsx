@@ -48,13 +48,7 @@ import { Voice } from "./ui/Voice";
 const rootElement = document.getElementById("root");
 if (rootElement === null) throw new Error("Élément #root introuvable");
 const root = createRoot(rootElement);
-const language = deviceLanguage();
 
-// Le déménagement vers la nouvelle adresse (ADR 0132) passe avant tout : à l'ancienne adresse,
-// la page part pour la nouvelle avant d'avoir rien lu, rien créé ni rien demandé au serveur.
-// Pendant le transfert, une attente se voit (chargée à la demande). Arrivée après la fin du
-// transfert, elle ne recouvre pas le jeu ; jamais arrivée, le transfert continue sans elle (sa
-// durée est bornée, puis la fenêtre parle).
 let moving = true;
 const browser = browserSide(
   () => {
@@ -134,6 +128,7 @@ if (import.meta.env.PROD && "serviceWorker" in navigator) {
   });
 }
 
+const language = deviceLanguage();
 await language.open((lang) => {
   root.render(<CrashScreen lang={lang} reason="silent" />);
 });

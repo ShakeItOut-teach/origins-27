@@ -208,6 +208,12 @@ describe("le premier chargement (F-15)", () => {
     expect(first).not.toContain(path);
   });
 
+  it("le déménagement passe avant toute lecture de la langue (ADR 0132)", () => {
+    const boot = textOf(new URL("./main.tsx", import.meta.url));
+    expect(boot.indexOf("await settleAddress(")).toBeGreaterThan(0);
+    expect(boot.indexOf("deviceLanguage();")).toBeGreaterThan(boot.indexOf("await settleAddress("));
+  });
+
   it.each(
     ["fr", "en"].flatMap((lang) => [
       `data/src/texts-${lang}.ts`,

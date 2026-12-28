@@ -1,7 +1,7 @@
 /** Textes et mise en forme des nombres, dans la langue du joueur. */
 import { MICRO } from "@o27/core";
 import type { TextKey } from "@o27/data";
-import { writeText } from "./shelf";
+import { readText, writeText } from "./shelf";
 import type { Shelf } from "./shelf";
 import { spokenText } from "./spoken";
 import type { Lang } from "./spoken";
@@ -248,11 +248,14 @@ export function formatCountdown(ms: number, lang: Lang): string {
 const LANG_KEY = "o27.langue";
 
 /** La langue choisie par le joueur si elle existe, sinon celle de l'appareil. */
-export function initialLang(storage: Pick<Storage, "getItem">, languages: readonly string[]): Lang {
-  const saved = storage.getItem(LANG_KEY);
+export function initialLang(
+  storage: Pick<Storage, "getItem"> | null,
+  languages: readonly string[],
+): Lang {
+  const saved = readText(storage, LANG_KEY);
   return saved === "fr" || saved === "en" ? saved : detectLang(languages);
 }
 
-export function saveLang(shelf: Shelf, lang: Lang): void {
+export function saveLang(shelf: Shelf | null, lang: Lang): void {
   writeText(shelf, LANG_KEY, lang);
 }

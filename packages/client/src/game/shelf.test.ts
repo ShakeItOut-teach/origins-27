@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { deviceShelf, readJson, writeJson, writeText } from "./shelf";
+import { deviceShelf, readJson, readText, tabShelf, writeJson, writeText } from "./shelf";
 import type { Shelf } from "./shelf";
 
 function memoryShelf(
@@ -29,18 +29,23 @@ describe("le stockage de l'appareil ne casse jamais le jeu (F-19)", () => {
     vi.unstubAllGlobals();
   });
 
-  it("celui du navigateur ; accès refusé, ou pas de navigateur : `null`", () => {
+  it.each([
+    ["celui de l'appareil", "localStorage", deviceShelf],
+    ["celui de l'onglet", "sessionStorage", tabShelf],
+  ] as const)("%s ; accès refusé, ou pas de navigateur : `null`", (_, name, read) => {
     const shelf = memoryShelf();
-    vi.stubGlobal("window", { localStorage: shelf });
-    expect(deviceShelf()).toBe(shelf);
-    vi.stubGlobal("window", {
-      get localStorage() {
-        return broken.getItem("");
-      },
-    });
-    expect(deviceShelf()).toBeNull();
+    vi.stubGlobal("window", { [name]: shelf });
+    expect(read()).toBe(shelf);
+    vi.stubGlobal("window", Object.defineProperty({}, name, { get: () => broken.getItem("") }));
+    expect(read()).toBeNull();
     vi.stubGlobal("window", undefined);
-    expect(deviceShelf()).toBeNull();
+    expect(read()).toBeNull();
+  });
+
+  it("un texte brut se relit tel quel ; rien, bloqué ou absent : `null`", () => {
+    expect(readText(memoryShelf({ "o27.brut.v1": "table" }), "o27.brut.v1")).toBe("table");
+    for (const shelf of [memoryShelf(), broken, null])
+      expect(readText(shelf, "o27.brut.v1")).toBeNull();
   });
 
   it("relit ce qui a été écrit", () => {

@@ -1,11 +1,12 @@
 import type { TextKey } from "@o27/data";
 import { createContext } from "react";
+import { CALL_MS, cutLate } from "./callTime";
+import { firstLanguage, isReady, otherThan, regained } from "./languageOpening";
+import type { Device, LanguageParts } from "./languageOpening";
 import { createPart, failedAction } from "./lazyPart";
-import type { Part } from "./lazyPart";
-import { RETRY_MS } from "./retry";
-import type { Shelf } from "./shelf";
+import { deviceShelf, tabShelf } from "./shelf";
 import { speak } from "./spoken";
-import type { GameTexts, Lang } from "./spoken";
+import type { Lang } from "./spoken";
 import { initialLang, saveLang } from "./text";
 
 export interface LanguageAsk {
@@ -24,38 +25,13 @@ export interface Language {
   readonly forget: () => void;
 }
 
-interface Device {
-  readonly shelf: Shelf;
-  readonly languages: readonly string[];
-  readonly network: EventTarget;
-  readonly later: (run: () => void, ms: number) => void;
-  readonly reload: () => void;
-  readonly show: (lang: Lang) => void;
-}
-
-export type LanguageParts = Readonly<Record<Lang, Part<GameTexts>>>;
-
 const downloads = (): LanguageParts => ({
   fr: createPart(() => import("@o27/data/texts-fr")),
   en: createPart(() => import("@o27/data/texts-en")),
 });
 
-const otherThan = (lang: Lang): Lang => (lang === "fr" ? "en" : "fr");
-
-const SLOWEST_RETRY_MS = 60_000;
-
-const nextTry = ({ network, later }: Pick<Device, "network" | "later">, lost: number) =>
-  new Promise<void>((resolve) => {
-    const go = (): void => {
-      network.removeEventListener("online", go);
-      resolve();
-    };
-    network.addEventListener("online", go);
-    later(go, Math.min(RETRY_MS * 2 ** lost, SLOWEST_RETRY_MS));
-  });
-
 export function createLanguage(device: Device, parts: LanguageParts = downloads()): Language {
-  const { shelf, languages, reload, show } = device;
+  const { shelf, languages, later, reload, show } = device;
   const wanted = initialLang(shelf, languages);
   const listeners = new Set<() => void>();
   let current = wanted;
@@ -79,18 +55,22 @@ export function createLanguage(device: Device, parts: LanguageParts = downloads(
       return;
     }
     const state = parts[to].read();
-    hold({ to, status: "failed", tries: state.status === "failed" ? state.tries : 1 });
+    const failures = state.status === "failed" ? state.tries : 0;
+    hold({ to, status: "failed", tries: Math.max(failures, (asked?.tries ?? 0) + 1) });
   };
   const request = (to: Lang): void => {
-    if (parts[to].read().status === "ready") {
+    if (isReady(parts[to])) {
       settle(to);
       return;
     }
-    const loading = parts[to].start();
-    hold({ to, status: "waiting", tries: asked?.tries ?? 0 });
-    void loading.then(() => {
-      settle(to);
-    });
+    const mine: LanguageAsk = { to, status: "waiting", tries: asked?.tries ?? 0 };
+    const end = (): void => {
+      const isLate = asked?.to === to && isReady(parts[to]);
+      if (asked === mine || isLate) settle(to);
+    };
+    void parts[to].start().then(end);
+    hold(mine);
+    later(end, CALL_MS);
   };
   return {
     lang: () => current,
@@ -102,14 +82,13 @@ export function createLanguage(device: Device, parts: LanguageParts = downloads(
       };
     },
     async open(onLost) {
-      for (let lost = 0; ; lost += 1) {
-        for (const lang of [wanted, otherThan(wanted)]) {
-          await parts[lang].start();
-          if (speaks(lang)) return;
-        }
-        onLost(wanted);
-        await nextTry(device, lost);
-      }
+      const lang = await firstLanguage(device, parts, wanted, onLost);
+      speaks(lang);
+      if (lang === wanted) return;
+      hold({ to: wanted, status: "failed", tries: 1 });
+      void regained(device, parts, wanted).then(() => {
+        if (speaks(wanted)) hold(null);
+      });
     },
     change() {
       if (asked?.status === "waiting") return;
@@ -124,17 +103,27 @@ export function createLanguage(device: Device, parts: LanguageParts = downloads(
       if (asked?.status === "failed") request(asked.to);
     },
     forget() {
-      if (asked?.status === "failed") hold(null);
+      if (asked !== null) hold(isReady(parts[wanted]) ? null : { ...asked, status: "failed" });
     },
   };
 }
 
+const later = (run: () => void, ms: number): void => {
+  window.setTimeout(run, ms);
+};
+
 export const deviceLanguage = (): Language =>
   createLanguage({
-    shelf: window.localStorage,
+    shelf: deviceShelf(),
+    tab: tabShelf(),
     languages: navigator.languages,
     network: window,
-    later: (run, ms) => window.setTimeout(run, ms),
+    later,
+    answers: () =>
+      fetch("/", { cache: "no-store", signal: cutLate(later) }).then(
+        ({ ok }) => ok,
+        () => false,
+      ),
     reload: () => {
       window.location.reload();
     },
