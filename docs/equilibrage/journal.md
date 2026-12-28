@@ -6752,4 +6752,14 @@ Une absence d'une demi-heure rapporte donc moins qu'avant : c'est le prix des 6 
 
 Sa puissance bouge de +0,2 % ± 0,2, celle du joueur à dix visites de +0,1 % ± 0,2.
 
+**Deux contrôles rouges dans le monde témoin (27), à trancher.** Aucune borne n'a bougé. Les mêmes mesures dans 25 mondes :
+
+| Mesure                                                  | borne      | monde 27      | 25 mondes, avant  | 25 mondes, après  |
+| ------------------------------------------------------- | ---------- | ------------- | ----------------- | ----------------- |
+| étoiles de héros possibles, dix visites                 | 38 au plus | 38 → 39       | 39,9 en moyenne   | 40,4 en moyenne   |
+| mondes au-dessus de 38                                  |            |               | 17 sur 25         | 20 sur 25         |
+| une lignée du tournoi gagne ses 8 rencontres, 4 joueurs | jamais     | 0 → 2 joueurs | 3 parties sur 100 | 8 parties sur 100 |
+
+Les étoiles viennent de 420 coffres de héros au lieu de 413 dans le monde 27 ; en moyenne, 420 au lieu de 416. Pour les lignées, la médiane des huit mondes tient (`pnpm test:mondes`, la mesure qui fait foi depuis l'ADR 0145).
+
 **Pas mesuré :** un océan plein d'humains, et de vrais joueurs dans leur première heure.
