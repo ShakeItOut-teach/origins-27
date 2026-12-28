@@ -293,6 +293,7 @@ export {
   plannedLevel,
   queueHasRoom,
   queueSchedule,
+  queuedDuration,
   modifierPercent,
   productionRate,
   tapYield,
