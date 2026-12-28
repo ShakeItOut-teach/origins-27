@@ -15,6 +15,7 @@ import {
   withAccess,
 } from "./passageCalls";
 import type { PassageDeps, Said } from "./passageCalls";
+import { deviceNotifySupport, shownKinds } from "./notify";
 import { newKeys, newSecret, printOf, publicKeyOf, unseal } from "./passageCrypto";
 import { dropPassage, readPassage, savePassage } from "./passageRecord";
 import type { Passage, PassageKeep } from "./passageRecord";
@@ -31,7 +32,7 @@ export interface PassageGame {
 export type ReceiveView =
   | { readonly kind: "code"; readonly code: string; readonly until: number }
   | { readonly kind: "expired" }
-  | { readonly kind: "done"; readonly stayed: boolean }
+  | { readonly kind: "done"; readonly stayed: boolean; readonly notify: boolean }
   | { readonly kind: "play" }
   | { readonly kind: "refused"; readonly keep: PassageKeep }
   | { readonly kind: "choice"; readonly coming: PassageGame; readonly here: PassageGame };
@@ -111,7 +112,17 @@ async function take(
   return settle(deps, swap);
 }
 
-async function openChosen(deps: PassageDeps, swap: Swap): Promise<boolean> {
+async function notifiesIn(reply: Response): Promise<boolean> {
+  const body: unknown = await reply.json().catch(() => null);
+  const state = isRecord(body) && isRecord(body.state) ? body.state : {};
+  const kinds = typeof state.tier === "number" ? shownKinds(state.tier) : [];
+  return kinds.length > 0 && deviceNotifySupport() !== "none";
+}
+
+async function openChosen(
+  deps: PassageDeps,
+  swap: Swap,
+): Promise<{ readonly notify: boolean } | null> {
   const chosen = swap[swap.keep];
   await putSession(deps, chosen, [swap.here, swap.coming]);
   try {
@@ -119,22 +130,24 @@ async function openChosen(deps: PassageDeps, swap: Swap): Promise<boolean> {
     if (!isSamePlayer(by, chosen)) throw new Error("une autre partie est ouverte");
     if (!reply.ok && reply.status !== SEASON_CLOSED)
       throw new Error(`état : ${String(reply.status)}`);
-    return true;
+    return { notify: await notifiesIn(reply) };
   } catch (error) {
     const current = loadSession(deps.storage, SESSION_KEY);
     const isChosen = current !== null && isSamePlayer(current, chosen);
-    if (error instanceof SessionLostError && isChosen) return false;
+    if (error instanceof SessionLostError && isChosen) return null;
     throw error;
   }
 }
 
-const doneBy = (chosen: PassageKeep | null): ReceiveView => ({
+const doneBy = (chosen: PassageKeep | null, notify = false): ReceiveView => ({
   kind: "done",
   stayed: chosen === "here",
+  notify,
 });
 
 async function settle(deps: PassageDeps, swap: Swap): Promise<ReceiveView> {
-  if (!(await openChosen(deps, swap))) {
+  const opened = await openChosen(deps, swap);
+  if (opened === null) {
     if (swap.keep === "coming") await putSession(deps, swap.here, [swap.here, swap.coming]);
     else await putAside(deps, swap.coming);
     dropPassage(deps.storage);
@@ -148,7 +161,7 @@ async function settle(deps: PassageDeps, swap: Swap): Promise<ReceiveView> {
   savePassage(deps.storage, { step: "erase", secret, loser: erase ? loser : null, chosen });
   noteGesture("passageArrived");
   await eraseLoser(deps).catch(() => undefined);
-  return doneBy(chosen);
+  return doneBy(chosen, opened.notify);
 }
 
 async function eraseLoser(deps: PassageDeps): Promise<void> {

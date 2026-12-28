@@ -1,7 +1,7 @@
 import { useEffect, useSyncExternalStore } from "react";
 import type { KeptDesk } from "../game/keptDesk";
 import type { PassageDesk, PassageView } from "../game/passageDesk";
-import type { PassageWords } from "../game/passageText";
+import type { PassageSide, PassageWords } from "../game/passageText";
 import { KeptGameList } from "./KeptGameEntries";
 import { PassageChoice, PassageErase } from "./PassageChoice";
 import { PassageCode } from "./PassageCode";
@@ -48,9 +48,10 @@ type Told = Extract<
   { kind: "ask" | "loading" | "expired" | "done" | "refused" | "failed" | "gone" }
 >;
 
-function noteOf(view: Told, { games }: KeptDesk): PassageNoteKind {
+function noteOf(view: Told, side: PassageSide, { games }: KeptDesk): PassageNoteKind {
   if (view.kind === "failed" && view.full) return "full";
   if (view.kind === "done" && view.stayed) return "stayed";
+  if (view.kind === "done" && view.notify && side === "app") return "notify";
   if (view.kind !== "refused" || view.keep === "coming") return view.kind;
   return games.canReopen() ? "kept" : "shut";
 }
@@ -63,7 +64,7 @@ function PassageMessage(
   const closes = kind === "expired" || (kind === "failed" && view.closes);
   return (
     <PassageNote
-      {...{ words, busy, kind: noteOf(view, kept) }}
+      {...{ words, busy, kind: noteOf(view, words.side, kept) }}
       onClose={closes ? desk.close : null}
       onAct={(act) => {
         actsOf(desk)[act]();

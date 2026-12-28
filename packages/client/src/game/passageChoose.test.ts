@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { countGesturesOn, pendingGestures } from "./gestures";
 import { finishErasing, resumeReceiving } from "./passageReceive";
 import { freshReports, readReportsSeen } from "./reports-seen";
@@ -70,6 +70,27 @@ describe("ce que dit et compte la fin (C-17)", () => {
     const { now } = server.time;
     const reports = [{ at: now - 60_000 }, { at: now + 60_000 }];
     expect(freshReports(reports, readReportsSeen(app.storage))).toBe(count);
+  });
+
+  it.each([
+    ["au palier 0", { state: { tier: 0 } }, true, false],
+    ["une sorte ouverte", { state: { tier: 1 } }, true, true],
+    ["l'appareil n'en reçoit pas", { state: { tier: 1 } }, false, false],
+    ["palier inconnu", { error: "saison close" }, true, false],
+  ])("les notifications ne se disent qu'ouvertes : %s", async (_, body, canPush, notify) => {
+    const { server, one } = await choosing();
+    server.more.set("etat", () => ["error" in body ? 403 : 200, body]);
+    vi.stubGlobal("window", {
+      ...(canPush ? { PushManager: 1, Notification: 1 } : {}),
+      matchMedia: () => ({ matches: true }),
+    });
+    vi.stubGlobal("navigator", { serviceWorker: 1, userAgent: "iPhone", maxTouchPoints: 5 });
+    await pick(one, "coming");
+    await until(one, (desk) => {
+      desk.erase();
+    });
+    vi.unstubAllGlobals();
+    expect(one.desk?.view()).toEqual({ kind: "done", stayed: false, notify });
   });
 
   it("un compte vide effacé tout seul ne compte pas comme un choix", async () => {

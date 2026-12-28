@@ -15,6 +15,7 @@ export type PassageNoteKind =
   | "expired"
   | "done"
   | "stayed"
+  | "notify"
   | "refused"
   | "kept"
   | "shut"
@@ -54,8 +55,12 @@ const NOTES: Readonly<Record<Exclude<PassageNoteKind, "loading">, Note>> = {
   expired: { ...plain("expired"), acts: [["again", "main"]] },
   done: {
     title: "passage.done.title",
-    texts: (side) =>
-      side === "app" ? ["passage.done.text", "passage.done.notify"] : ["passage.done.text"],
+    texts: () => ["passage.done.text"],
+    acts: [["play", "main"]],
+  },
+  notify: {
+    title: "passage.done.title",
+    texts: () => ["passage.done.text", "passage.done.notify"],
     acts: [["play", "main"]],
   },
   stayed: {

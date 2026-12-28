@@ -225,8 +225,8 @@ describe("les autres écrans du passage", () => {
     [{ kind: "ask" }, ["passage-find", "passage-play"], ["find", "play"]],
     [{ kind: "ready", until: NOW + 60_000 }, ["passage-cancel"], ["cancel"]],
     [{ kind: "expired" }, ["passage-again"], ["find"]],
-    [{ kind: "done", stayed: false }, ["passage-play"], ["play"]],
-    [{ kind: "done", stayed: true }, ["passage-play"], ["play"]],
+    [{ kind: "done", stayed: false, notify: false }, ["passage-play"], ["play"]],
+    [{ kind: "done", stayed: true, notify: true }, ["passage-play"], ["play"]],
     [{ kind: "refused", keep: "coming" }, ["passage-play"], ["play"]],
     [{ kind: "refused", keep: "here" }, ["passage-play"], ["play"]],
     [{ kind: "failed", closes: false, full: false }, ["passage-retry"], ["retry"]],
@@ -276,13 +276,21 @@ describe("les autres écrans du passage", () => {
   ] as const)(
     "garder celle d'ici : l'écran de fin dit laquelle reste (%s)",
     (lang, kept, lost, not) => {
-      const { html } = open({ kind: "done", stayed: true }, { lang });
+      const { html } = open({ kind: "done", stayed: true, notify: true }, { lang });
       expect(html).toContain(kept);
       expect(html).toContain(lost);
       expect(html).not.toContain(not);
       expect(html).not.toContain("notifications");
     },
   );
+
+  it("l'arrivée ne parle des notifications que si elles sont ouvertes, et dans l'application", () => {
+    const told = (notify: boolean, side: PassageSide) =>
+      open({ kind: "done", stayed: false, notify }, { side }).html.includes("notifications");
+    expect(told(true, "app")).toBe(true);
+    expect(told(false, "app")).toBe(false);
+    expect(told(true, "browser")).toBe(false);
+  });
 
   it("un code faux se dit sans rien envoyer ; un code juste part", () => {
     const { shown, asked } = open({ kind: "type", code: "", refusal: null }, { side: "browser" });
@@ -334,7 +342,7 @@ describe("les autres écrans du passage", () => {
       ...(["ask", "expired", "gone"] as const).map((kind) => ({
         kind,
       })),
-      ...[true, false].map((stayed) => ({ kind: "done" as const, stayed })),
+      ...[true, false].map((stayed) => ({ kind: "done" as const, stayed, notify: true })),
       ...(["coming", "here"] as const).map((keep) => ({ kind: "refused" as const, keep })),
       { kind: "code", code: "12345678", until: NOW },
       { kind: "ready", until: NOW },
