@@ -57,6 +57,18 @@ attaquants différents ; ils désignent maintenant le même.
 Une rancune déjà effacée en ligne ne revient pas. Toutes les autres comptent, même celle d'un pillage rentré avant la mise en
 ligne, si la partie n'a pas avancé depuis : au retour d'un joueur absent, toute son absence est rejouée avec la nouvelle règle.
 
+## Ce qui a été mesuré
+
+Le 28/12/2026, saisons entières de robots, ancien puis nouveau moteur, dans les mêmes mondes. Le détail est au journal d'équilibrage.
+
+- **La rancune compte enfin.** Deux visites et deux pillages par jour, 160 mondes : elle était lue 736 fois sur 2 338 où elle était
+  due, elle l'est 2 377 fois sur 2 377. Les attaques annoncées viennent d'un rival pillé 1 496 puis 1 898 fois.
+- **Pas plus d'attaques subies** : 8,69 puis 8,56 par saison dans ce rythme (écart −0,14, erreur type 0,18). De même dans les autres.
+- **Pas de perte de puissance visible.** Dans ce rythme, le plus fragile : +1,0 % (erreur type 1,9 %). Une perte de moins de 3 % n'y est
+  pas exclue ; de moins de 1,2 % quand on pille le soir ; de moins de 1 % dans les autres rythmes qui pillent.
+- **À un instant donné**, garder la rancune baisse la force attendue de l'attaquant, de 0,5 % à 5 % selon le rythme : le pillard, qui
+  frappe le plus fort, est un peu moins souvent tiré. Sans pillard voisin, elle monte de 0,3 % à 2,3 %.
+
 ## Limite acceptée
 
 La rancune suit la place, pas son occupant. Un joueur pillé ne se venge jamais par ce tirage, qui ne prend que des
