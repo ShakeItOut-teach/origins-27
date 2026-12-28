@@ -41,4 +41,7 @@ export const enFaq: Record<keyof typeof frFaq, string> = {
   "faq.Next.q": "When does the next part open?",
   "faq.Next.a":
     "Each chapter opens on its day, or as you play. The calendar, at the top, tells you when.",
+  "faq.Rank.q": "What does the ranking give?",
+  "faq.Rank.a":
+    "Every midnight, {leagueHours} hours of production of the cell in the middle of your league. The ocean’s top {leagueTop} also win hero chests.",
 };

@@ -102,7 +102,8 @@ export const enTutorials = {
   "tuto.Calendar.know": "From now on, each opening has its date: the calendar gives it.",
   "tuto.Rank.title": "Your rank",
   "tuto.Rank.goal": "Find your rank.",
-  "tuto.Rank.know": "Your power ranks you. Your league rewards you every midnight.",
+  "tuto.Rank.know":
+    "Your power ranks you. Every midnight, your league gives you resources. The ocean’s top {leagueTop} also win hero chests.",
   "tuto.Contest.title": "The contest",
   "tuto.Contest.goal": "Open this week’s contest.",
   "tuto.Contest.know": "A theme each week. The week’s best win a chest.",

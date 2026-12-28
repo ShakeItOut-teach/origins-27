@@ -100,7 +100,8 @@ export const frTutorials = {
   "tuto.Calendar.know": "Désormais, chaque ouverture a sa date\u00A0: le calendrier la donne.",
   "tuto.Rank.title": "Votre rang",
   "tuto.Rank.goal": "Trouvez votre rang.",
-  "tuto.Rank.know": "Votre puissance vous classe. Votre ligue vous récompense chaque minuit.",
+  "tuto.Rank.know":
+    "Votre puissance vous classe. Chaque minuit, votre ligue vous donne des ressources. Les {leagueTop} premiers de l’océan gagnent aussi des coffres de héros.",
   "tuto.Contest.title": "Le concours",
   "tuto.Contest.goal": "Ouvrez le concours de la semaine.",
   "tuto.Contest.know": "Chaque semaine, un thème. Les meilleurs de la semaine gagnent un coffre.",

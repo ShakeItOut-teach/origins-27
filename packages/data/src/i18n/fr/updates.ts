@@ -1,5 +1,7 @@
 /** Textes français : les notes de mise à jour (ADR 0100, point 8). */
 export const frUpdates = {
+  "update.leagueHours":
+    "Chaque minuit, votre ligue donne maintenant {leagueHours} heures de production de la cellule classée en son milieu. Les {leagueTop} premiers de l’océan gagnent aussi des coffres de héros.",
   "update.hourWaits":
     "Chaque saison, la première heure, où l’énergie se remplit dès qu’elle est vide, ne compte plus que le temps où vous jouez. Quittez le jeu\u00A0: le reste vous attend, jusqu’à {hourWithin} heures après votre première visite de la saison.",
   "update.allianceQuests":
