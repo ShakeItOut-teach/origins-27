@@ -52,7 +52,7 @@ async function makeStates() {
     const made = state(tier);
     return { state: made, absence: core.summarizeAbsence(made, made) };
   };
-  return { build, close: () => vite.close() };
+  return { build, load: (id) => vite.ssrLoadModule(id), close: () => vite.close() };
 }
 
 const PAGE = {

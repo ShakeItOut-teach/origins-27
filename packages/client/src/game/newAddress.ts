@@ -89,9 +89,12 @@ export interface Arrival {
   readonly device: string;
   /** L'ancienne adresse d'où vient la partie, pour l'y ramener si elle ne peut pas venir. */
   readonly from: string;
-  /** Le code reçu, tant que son issue n'est pas connue ; `null` avant. */
   readonly code: string | null;
+  readonly next?: string;
 }
+
+const asCode = (value: unknown): string | null =>
+  typeof value === "string" && CODE_PATTERN.test(value) ? value : null;
 
 export function isFormerHost(hostname: string): boolean {
   return FORMER_HOSTS.includes(hostname);
@@ -182,7 +185,7 @@ export function backUrl(from: string, code: string): string {
 }
 
 /** La valeur JSON rangée sous `key`, ou `null` (absente, abîmée, ou stockage bloqué). */
-function readJson(storage: SessionStorage, key: string): Record<string, unknown> | null {
+export function readJson(storage: SessionStorage, key: string): Record<string, unknown> | null {
   try {
     const value: unknown = JSON.parse(storage.getItem(key) ?? "null");
     return isRecord(value) ? value : null;
@@ -234,8 +237,9 @@ export function readArrival(storage: SessionStorage): Arrival | null {
   }
   const from = typeof value.from === "string" && isFormerHost(value.from) ? value.from : null;
   if (from === null) return null;
-  const code = typeof value.code === "string" && CODE_PATTERN.test(value.code) ? value.code : null;
-  return { device: value.device, from, code };
+  const next = asCode(value.next);
+  const arrival = { device: value.device, from, code: asCode(value.code) };
+  return next === null ? arrival : { ...arrival, next };
 }
 
 export function writeArrival(storage: SessionStorage, arrival: Arrival | null): void {

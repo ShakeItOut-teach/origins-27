@@ -3,7 +3,8 @@
 Date : 2026-12-27 · État : proposée ; sauf les deux réponses citées au point 11 et dans « Écarté », rien ici n'est une phrase du propriétaire : tout est « choix de Claude, à confirmer ». Branche
 `partie-d-avant-gardee`, partie de `prochaine-version` (62aee8d3).
 
-Changée en partie par l'ADR 0237 (28/12/2026) : une cinquième condition au point 11.
+Changée en partie par l'ADR 0237 (28/12/2026) : une cinquième condition au point 11 ; et par l'ADR 0132, points 5 et 9, complétés le même jour : deux des
+pertes du déménagement citées dans « Coûts acceptés ».
 
 Suite des ADR 0018, 0209, 0218 et 0222. Aucune migration, aucune règle du livre changée, aucune dépendance.
 
@@ -88,9 +89,10 @@ Même perte quand le serveur ne reconnaît plus la session de A, **400 `{ "error
 - **Des pertes restent possibles.** Aucune ne vient de la réouverture seule :
   - à la nouvelle adresse, l'arrivée d'une autre partie supprime au serveur un compte sans courriel ni récolte, même s'il a des planches ou un nom choisi ;
     une partie gardée de ce type y est exposée une fois rouverte. Déjà en ligne, à corriger au serveur ;
-  - une partie qui déménage, si la réponse se perd et que plus d'un jour passe, ou si le compte d'arrivée change avant que le code soit représenté. Déjà
-    en ligne ;
-  - un compte neuf ouvert à l'ancienne adresse par un lien refusé, pendant un déménagement. Déjà en ligne ;
+  - une partie qui déménage, si la réponse se perd et que plus d'un jour passe, ou si le compte d'arrivée est refusé après avoir pris le code. Tant que la
+    réponse manque, le jeu ne s'ouvre plus : ce compte ne change plus parce qu'on y joue (ADR 0132, « Ce qui reste ouvert ») ;
+  - un compte neuf déjà ouvert à l'ancienne adresse par un lien refusé, pendant un déménagement, avant que l'ADR 0132 (point 9) ne règle le déménagement
+    d'abord. Il ne s'en ouvre plus, sauf si un autre onglet emporte la partie à cet instant ;
   - un onglet resté sur la version d'avant au moment de la mise en ligne : il vide encore la session sans vérifier ;
   - une session refusée à tort par le service des comptes : la partie du moment n'est pas rangée (point 10) ;
   - un appareil plein pendant plusieurs renouvellements, puis une page fermée ou le jeu ouvert dans un second onglet : la clé rangée est

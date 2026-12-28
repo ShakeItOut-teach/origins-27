@@ -360,6 +360,15 @@ describe("ramener sa partie ici", () => {
     expect(reachable(t.server, t.browser.storage)).toContain("AUTRE");
   });
 
+  it("refermer le code du retour laisse la partie ouverte entre-temps", async () => {
+    const { server, browser, openOther, back, bring } = await comingBack();
+    expect(await bring()).toBe("code");
+    openOther(browser);
+    expect(await close(back)).toBe("play");
+    expect(readPassage(browser.storage)).toBeNull();
+    expect(player(server, browser)).toBe("AUTRE");
+  });
+
   it("sans réseau, « Réessayer » reste seul, et fermer n'ouvre pas de jeu vide", async () => {
     const { server, browser, back, bring } = await comingBack();
     await bring();

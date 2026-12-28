@@ -113,8 +113,8 @@ async function shoot(page, out, size, name) {
   fs.writeFileSync(path.join(out, file), await page.shot(90));
 }
 
-async function alone(port, run) {
-  const browser = await open(port);
+async function alone(port, run, flags = []) {
+  const browser = await open(port, flags);
   try {
     return await run(browser);
   } finally {
