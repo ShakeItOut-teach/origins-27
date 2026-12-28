@@ -2,9 +2,9 @@ import { noteGesture } from "./gestures";
 import type { PassageDeps } from "./passageCalls";
 import { cancelGiving, giveGame, lookAt, resumeGiving } from "./passageGive";
 import type { GiveView } from "./passageGive";
-import { choose, newCode, resumeReceiving } from "./passageReceive";
+import { choose, closeReceiving, newCode, resumeReceiving } from "./passageReceive";
 import type { PassageGame, ReceiveView } from "./passageReceive";
-import { StorageFullError, dropPassage, readPassage, savePassage } from "./passageRecord";
+import { StorageFullError, readPassage } from "./passageRecord";
 import type { PassageKeep } from "./passageRecord";
 import { subscriber } from "./subscriber";
 
@@ -67,7 +67,8 @@ function show(room: Room, next: Next): void {
 }
 
 function failed({ deps }: Room, error: unknown): PassageView {
-  const closes = !HELD.has(readPassage(deps.storage)?.step);
+  const passage = readPassage(deps.storage);
+  const closes = !HELD.has(passage?.step) && !(passage?.step === "wait" && passage.back);
   return { kind: "failed", closes, full: error instanceof StorageFullError };
 }
 
@@ -88,21 +89,22 @@ function run(room: Room, task: () => Promise<Next>): void {
 function resume({ deps }: Room): Promise<Next> {
   const passage = readPassage(deps.storage);
   if (passage === null) return Promise.resolve({ kind: "play" });
-  if (passage.step === "find") return newCode(deps, false);
+  if (passage.step === "find") return newCode(deps);
   if (passage.step === "type") return Promise.resolve({ kind: "type", code: "", refusal: null });
   return passage.step === "wait" || passage.step === "swap" || passage.step === "erase"
     ? resumeReceiving(deps)
     : resumeGiving(deps);
 }
 
-function leave({ deps, asked }: Room): Promise<Next> {
-  const passage = readPassage(deps.storage);
-  if (passage?.step === "wait" && passage.back) {
-    savePassage(deps.storage, { step: "gone" });
-    return Promise.resolve({ kind: "gone" });
-  }
-  if (passage !== null && passage.step !== "erase") dropPassage(deps.storage);
-  return Promise.resolve({ kind: asked ? "ask" : "play" });
+async function leave({ deps, asked, polling }: Room): Promise<Next> {
+  const last = await polling;
+  if (last?.kind === "done" || last?.kind === "refused") return last;
+  const stepNow = () => readPassage(deps.storage)?.step;
+  if (stepNow() === "give" || stepNow() === "gone") return resumeGiving(deps);
+  const arrived = await closeReceiving(deps);
+  if (arrived !== null) return arrived;
+  if (stepNow() === "gone") return { kind: "gone" };
+  return { kind: asked ? "ask" : "play" };
 }
 
 async function pollOnce(room: Room): Promise<Next | null> {
@@ -126,11 +128,6 @@ function poll(room: Room): Promise<Next | null> {
   return room.polling;
 }
 
-const isBack = ({ deps }: Room): boolean => {
-  const passage = readPassage(deps.storage);
-  return passage?.step === "gone" || (passage?.step === "wait" && passage.back);
-};
-
 export function createPassageDesk(
   deps: PassageDeps,
   start: "ask" | "resume",
@@ -145,7 +142,7 @@ export function createPassageDesk(
   if (asked) noteGesture("passageAsked");
   else run(room, room.task);
   const ask = (): void => {
-    run(room, () => newCode(deps, isBack(room)));
+    run(room, () => newCode(deps));
   };
   return {
     view: () => room.view,

@@ -1,7 +1,7 @@
 import {
   ask,
+  askAsGuest,
   freshSession,
-  guestSession,
   keepStep,
   numberIn,
   oneTab,
@@ -65,16 +65,6 @@ async function stay(deps: PassageDeps, { session }: Give): Promise<GiveView> {
   return { kind: "play" };
 }
 
-async function askAsGuest(deps: PassageDeps, give: Give, body: unknown): Promise<Response> {
-  if (give.guest !== null) {
-    const known = await withAccess(deps, "passage", body, give.guest);
-    if (known.status !== 401) return known;
-  }
-  const guest = await guestSession(deps);
-  keepStep(deps, { ...give, guest });
-  return withAccess(deps, "passage", body, guest);
-}
-
 async function away(deps: PassageDeps, { session }: Give): Promise<GiveView> {
   await deps.silence?.(session.access).catch(() => undefined);
   savePassage(deps.storage, { step: "gone" });
@@ -84,7 +74,7 @@ async function away(deps: PassageDeps, { session }: Give): Promise<GiveView> {
 async function whatOf(deps: PassageDeps, give: Give, cancel: boolean): Promise<Said> {
   const body = { reprendre: give.receipt, annuler: cancel };
   const own = await withAccess(deps, "passage", body, give.session);
-  return saidIn(own.status === 401 ? await askAsGuest(deps, give, body) : own);
+  return saidIn(own.status === 401 ? (await askAsGuest(deps, give, body)).reply : own);
 }
 
 function mustBeFree(status: string): void {

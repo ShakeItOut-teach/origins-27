@@ -59,9 +59,11 @@ export async function freshSession(deps: PassageDeps): Promise<Session> {
   return keeper.renew();
 }
 
+type Guested = Extract<Passage, { readonly guest: Session | null }>;
+
 const NOWHERE: SessionStorage = { getItem: () => null, setItem: () => undefined };
 
-export const guestSession = ({ post }: PassageDeps): Promise<Session> =>
+const guestSession = ({ post }: PassageDeps): Promise<Session> =>
   createSessionKeeper({ post, storage: NOWHERE }).renew();
 
 export interface Heard {
@@ -83,6 +85,20 @@ export const withAccess = (
   body: unknown,
   { access }: Session,
 ): Promise<Response> => post(GAME + path, body, access);
+
+export async function askAsGuest(
+  deps: PassageDeps,
+  passage: Guested,
+  body: unknown,
+): Promise<Heard> {
+  if (passage.guest !== null) {
+    const reply = await withAccess(deps, "passage", body, passage.guest);
+    if (reply.status !== 401) return { reply, by: passage.guest };
+  }
+  const guest = await guestSession(deps);
+  keepStep(deps, { ...passage, guest });
+  return { reply: await withAccess(deps, "passage", body, guest), by: guest };
+}
 
 export async function saidIn(reply: Response): Promise<Said> {
   if (reply.status === TOO_MANY) return { status: "tooMany" };

@@ -3,6 +3,7 @@ import { noteGesture } from "./gestures";
 import { dropKept } from "./keptGames";
 import {
   ask,
+  askAsGuest,
   asPlayer,
   keepStep,
   numberIn,
@@ -10,6 +11,7 @@ import {
   putAside,
   putSession,
   renewed,
+  saidIn,
   withAccess,
 } from "./passageCalls";
 import type { PassageDeps, Said } from "./passageCalls";
@@ -43,8 +45,14 @@ function codeIn(deps: PassageDeps, said: Said): ReceiveView {
   return { kind: "code", code, until: deps.now() + numberIn(said, "left") };
 }
 
+async function askFor(deps: PassageDeps, wait: Wait, body: unknown) {
+  if (!wait.back) return { ...(await ask(deps, "passage", body)), wait };
+  const { reply, by } = await askAsGuest(deps, wait, body);
+  return { said: await saidIn(reply), by, wait: { ...wait, guest: by } };
+}
+
 async function show(deps: PassageDeps, wait: Wait): Promise<ReceiveView> {
-  const { said } = await ask(deps, "passage", {
+  const { said } = await askFor(deps, wait, {
     ouvrir: await printOf(deps.crypto, wait.secret),
     cle: publicKeyOf(wait.keys),
     sel: wait.keys.salt,
@@ -54,15 +62,22 @@ async function show(deps: PassageDeps, wait: Wait): Promise<ReceiveView> {
   return codeIn(deps, said);
 }
 
-export async function newCode(deps: PassageDeps, back: boolean): Promise<ReceiveView> {
-  const { crypto } = deps;
-  const keys = await newKeys(crypto);
-  const wait: Wait = { step: "wait", secret: newSecret(crypto), keys, back, keep: null };
-  keepStep(deps, wait);
-  const view = await show(deps, wait);
-  noteGesture("passageCodeShown");
-  return view;
-}
+export const newCode = (deps: PassageDeps): Promise<ReceiveView> =>
+  oneTab(deps, async () => {
+    const before = readPassage(deps.storage);
+    const held = before?.step === "wait" ? before : null;
+    const arrived = await closeWait(deps);
+    if (arrived !== null) return arrived;
+    const { crypto } = deps;
+    const [keys, secret] = [await newKeys(crypto), newSecret(crypto)];
+    const back = before?.step === "gone" || held?.back === true;
+    const guest = held?.guest ?? null;
+    const wait: Wait = { step: "wait", secret, keys, back, keep: null, guest };
+    keepStep(deps, wait);
+    const view = await show(deps, wait);
+    noteGesture("passageCodeShown");
+    return view;
+  });
 
 function gameIn(value: unknown): PassageGame {
   if (!isRecord(value) || typeof value.since !== "number") throw new Error("partie illisible");
@@ -82,9 +97,10 @@ async function take(
   if (typeof said.sealed !== "string") throw new Error("session absente");
   const { crypto, storage } = deps;
   const current = loadSession(storage, SESSION_KEY);
+  const keep = said.other === true ? null : wait.keep;
   const swap: Swap = {
-    ...{ step: "swap", secret: wait.secret, keep: wait.keep ?? "coming" },
-    erase: wait.keep !== null || said.empty === true,
+    ...{ step: "swap", secret: wait.secret, keep: keep ?? "coming" },
+    erase: keep !== null || said.empty === true,
     coming: await unseal(crypto, wait.keys, said.sealed),
     here: current !== null && isSamePlayer(current, by) ? current : by,
   };
@@ -116,6 +132,7 @@ async function settle(deps: PassageDeps, swap: Swap): Promise<ReceiveView> {
   }
   const loser = swap[swap.keep === "coming" ? "here" : "coming"];
   const { secret, erase } = swap;
+  if (!erase && !isSamePlayer(loser, swap[swap.keep])) await putAside(deps, loser);
   savePassage(deps.storage, { step: "erase", secret, loser: erase ? loser : null });
   noteGesture("passageArrived");
   await eraseLoser(deps).catch(() => undefined);
@@ -152,7 +169,8 @@ export const finishErasing = (deps: PassageDeps): Promise<void> =>
   oneTab(deps, () => eraseLoser(deps));
 
 async function poll(deps: PassageDeps, wait: Wait): Promise<ReceiveView> {
-  const heard = await ask(deps, "passage", { attendre: wait.secret, choisi: wait.keep !== null });
+  const body = { attendre: wait.secret, choisi: wait.keep !== null };
+  const heard = await askFor(deps, wait, body);
   const { said } = heard;
   if (said.status === "moved") return take(deps, wait, heard);
   if (said.status === "expired") return { kind: "expired" };
@@ -160,8 +178,44 @@ async function poll(deps: PassageDeps, wait: Wait): Promise<ReceiveView> {
     return { kind: "choice", coming: gameIn(said.coming), here: gameIn(said.here) };
   if (said.status === "waiting") return codeIn(deps, said);
   if (said.status !== "unknown") throw new Error(`passage : ${said.status}`);
-  return show(deps, wait);
+  return show(deps, heard.wait);
 }
+
+async function closeWait(deps: PassageDeps): Promise<ReceiveView | null> {
+  const { storage } = deps;
+  const passage = readPassage(storage);
+  if (passage?.step === "swap") return settle(deps, passage);
+  if (passage?.step === "erase") return { kind: "done" };
+  if (passage?.step === "give") throw new Error("une partie part d'ici");
+  if (passage?.step !== "wait") return null;
+  const heard = await askFor(deps, passage, { fermer: passage.secret });
+  const { status } = heard.said;
+  if (status === "moved") return take(deps, passage, heard);
+  if (status !== "expired" && status !== "unknown") throw new Error(`passage : ${status}`);
+  if (passage.back) savePassage(storage, { step: "gone" });
+  else dropPassage(storage);
+  return null;
+}
+
+function disarm({ storage }: PassageDeps, error: unknown): void {
+  const passage = readPassage(storage);
+  if (passage?.step !== "wait" || passage.back) throw error;
+  if (passage.keep !== null) savePassage(storage, { ...passage, keep: null });
+}
+
+export const closeReceiving = (deps: PassageDeps): Promise<ReceiveView | null> =>
+  oneTab(deps, async () => {
+    try {
+      const arrived = await closeWait(deps);
+      if (arrived !== null) return arrived;
+    } catch (error) {
+      disarm(deps, error);
+      return null;
+    }
+    const step = readPassage(deps.storage)?.step;
+    if (step === "find" || step === "type") dropPassage(deps.storage);
+    return null;
+  });
 
 async function goOn(deps: PassageDeps): Promise<ReceiveView> {
   const passage = readPassage(deps.storage);

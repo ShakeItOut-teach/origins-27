@@ -372,7 +372,7 @@ async function passing(withLocks: boolean, held: string, role: "gives" | "receiv
   const door = gate(server.fetchLike, held);
   const slow = depsOf({ ...server, fetchLike: door.fetch }, at);
   const [taker, giver] = role === "gives" ? [far, mine] : [mine, far];
-  const shown = await newCode(depsOf(server, taker), false);
+  const shown = await newCode(depsOf(server, taker));
   if (shown.kind !== "code") throw new Error("pas de code");
   const quick = depsOf(server, giver);
   const seen = await lookAt(quick, shown.code);

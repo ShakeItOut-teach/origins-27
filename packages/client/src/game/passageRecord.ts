@@ -21,6 +21,7 @@ export type Passage =
       readonly keys: PassageKeys;
       readonly back: boolean;
       readonly keep: PassageKeep | null;
+      readonly guest: Session | null;
     }
   | {
       readonly step: "swap";
@@ -71,7 +72,8 @@ const READERS: Readonly<Record<Passage["step"], Reader>> = {
     const secret = textIn(value, "secret");
     const keys = keysIn(value.keys);
     if (secret === null || keys === null) return null;
-    return { step: "wait", secret, keys, back: value.back === true, keep: keepIn(value.keep) };
+    const [back, keep] = [value.back === true, keepIn(value.keep)];
+    return { step: "wait", secret, keys, back, keep, guest: readSession(value.guest) };
   },
   swap(value) {
     const secret = textIn(value, "secret");
