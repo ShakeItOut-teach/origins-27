@@ -40,10 +40,18 @@ const PINCH_GAIN = 10;
 const clamp = (value: number, low: number, high: number): number =>
   Math.max(low, Math.min(high, value));
 
-export function keepInside(camera: WorldCamera): WorldCamera {
-  const slack = Math.max(0, Math.min(camera.span, 2 * EDGE - camera.span));
-  const limit = Math.max(0, EDGE - camera.span / 2) + OVERSHOOT * slack;
-  return { ...camera, x: clamp(camera.x, -limit, limit), y: clamp(camera.y, -limit, limit) };
+function limitAt(span: number): number {
+  const slack = Math.max(0, Math.min(span, 2 * EDGE - span));
+  return Math.max(0, EDGE - span / 2) + OVERSHOOT * slack;
+}
+
+export function keepInside(camera: WorldCamera, from: WorldCamera = camera): WorldCamera {
+  const [limit, was] = [limitAt(camera.span), limitAt(from.span)];
+  const kept = (at: number, before: number): number => {
+    const reach = from === camera ? limit : limit + Math.max(0, Math.abs(before) - was);
+    return clamp(at, -reach, reach);
+  };
+  return { ...camera, x: kept(camera.x, from.x), y: kept(camera.y, from.y) };
 }
 
 export function cellSize(camera: WorldCamera, frame: WorldFrame): number {
@@ -81,14 +89,15 @@ export function zoomCamera(
   around?: ScreenPoint,
 ): WorldCamera {
   const span = clamp(camera.span * factor, SPAN.min, SPAN.max);
-  if (frame === undefined || around === undefined) return keepInside({ ...camera, span });
+  if (frame === undefined || around === undefined) return keepInside({ ...camera, span }, camera);
   const under = unproject(camera, frame, around);
   const cell = cellSize({ ...camera, span }, frame);
-  return keepInside({
+  const next = {
     x: under.x - (around.x - frame.width / 2) / cell,
     y: under.y - (around.y - frame.height / 2) / cell,
     span,
-  });
+  };
+  return keepInside(next, camera);
 }
 
 export function wheelFactor(wheel: { readonly deltaY: number; readonly ctrlKey: boolean }): number {
@@ -108,7 +117,7 @@ export function panCamera(
   dy: number,
 ): WorldCamera {
   const cell = cellSize(camera, frame);
-  return keepInside({ ...camera, x: camera.x - dx / cell, y: camera.y - dy / cell });
+  return keepInside({ ...camera, x: camera.x - dx / cell, y: camera.y - dy / cell }, camera);
 }
 
 export function centerCamera(camera: WorldCamera, spot: Spot): WorldCamera {

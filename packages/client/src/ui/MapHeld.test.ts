@@ -198,6 +198,16 @@ describe("une seule vue à la fois", () => {
     expect(propsOf(map(true), CutTable)).toBeNull();
   });
 
+  it("la fiche « Changer de zone », et elle seule, dit à la carte de garder la cellule en vue", () => {
+    const isTold = (open: CutOpen | null): boolean => {
+      found(map(false), MapOverlays).onOpen(open);
+      return found(map(false), OceanView).isZoneOpen;
+    };
+    expect(isTold({ type: "rise" })).toBe(true);
+    expect(isTold({ type: "cell", cell: { x: 3, y: 4 } })).toBe(false);
+    expect(isTold(null)).toBe(false);
+  });
+
   it("« Aller à » marque la case et y mène", () => {
     found(map(false), MapTools).onGoTo({ x: 60, y: -90 });
     const ocean = found(map(false), OceanView);

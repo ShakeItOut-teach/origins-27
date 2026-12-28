@@ -138,6 +138,7 @@ function MapViewNow(props: Props) {
                 aim={aim}
                 kept={kept}
                 moving={isOrderOpen("moveCell", state.tier)}
+                isZoneOpen={open?.type === "rise"}
                 onPick={pick}
                 tools={topTools(state, true).length}
                 dock={dockTools(state, true).length}
