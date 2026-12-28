@@ -389,6 +389,24 @@ describe("à l'arrivée, le serveur n'a pas dit où est la partie", () => {
     },
   );
 
+  it("code pris, réponse perdue, puis l'appel du vieux code coupé : la partie arrive sans l'attendre", async () => {
+    const { world, me } = withGame();
+    const first = await departFrom(world);
+    world.server.state.down = true;
+    await stuckOn(world, first);
+    world.server.state.down = false;
+    world.advance(6 * MINUTE);
+    await world.visit(`https://${OLD}/`);
+    moveAgain(world.tab(`https://${OLD}/`).browser);
+    const second = await departFrom(world);
+    const lost = await world.visit(second, "", cutOn(world, codeOf(second), true));
+    expect(viewOf(lost)).toEqual({ kind: "unreachable" });
+    const again = await world.visit(second, "", cutOn(world, codeOf(first), false));
+    expect(viewOf(again)).toEqual({ kind: "moved" });
+    expect(playerAt(world, NEW)).toBe(me);
+    expect(world.server.state.reused).toEqual([]);
+  });
+
   it("deux codes étrangers gardés, le bon en troisième, compte refusé : la partie attend à l'ancienne adresse", async () => {
     const { world, me } = withGame();
     const third = await departFrom(world);

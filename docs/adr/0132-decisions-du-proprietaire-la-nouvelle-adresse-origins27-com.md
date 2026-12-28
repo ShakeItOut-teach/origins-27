@@ -142,7 +142,8 @@ prêt »**.
      **Un code renvoyé qui est l'un des deux gardés** est présenté avec le secret de l'appareil, et
      l'autre reste gardé jusqu'à sa propre réponse, sauf si la partie vient d'arriver. **Si l'appel
      suivant est coupé**, le dernier code qui a échoué reste gardé après le code coupé, qui sera
-     représenté d'abord : au rechargement, l'échec se redit au lieu d'un jeu vide. Coût accepté :
+     représenté d'abord : il est peut-être déjà pris, et la partie arrive sans attendre l'autre. Au
+     rechargement, l'échec se redit au lieu d'un jeu vide. Coût accepté :
      un échec par conflit se redit alors comme un code périmé ; le retour proposé est le même. Le
      secret vaut pour les deux codes gardés, sinon une réponse perdue sur le second ouvrirait le jeu
      sur le compte provisoire.
