@@ -111,9 +111,9 @@ export const putSession = (
     const current = loadSession(storage, SESSION_KEY);
     if (current !== null && isSamePlayer(current, session)) return Promise.resolve();
     const isKnown = current === null || known.some((one) => isSamePlayer(one, current));
-    if (!isKnown && !(dropKept(storage, session) && keepAside(storage, current, now())))
-      throw new Error("autre partie non rangée");
+    if (!isKnown && !keepAside(storage, current, now())) throw new Error("autre partie non rangée");
     storage.setItem(SESSION_KEY, JSON.stringify(session));
+    dropKept(storage, session);
     if (current === null) return Promise.resolve();
     storage.removeItem(SAVE_KEY);
     forgetArrival(storage);

@@ -465,20 +465,23 @@ describe("une autre partie s'ouvre entre-temps dans une autre fenêtre (ADR 0237
     expect(loadSession(app.storage, SESSION_KEY)).toEqual(next);
   });
 
-  it("la partie choisie est refusée : une autre partie ouverte entre-temps reste", async () => {
+  it.each([
+    ["pendant la réponse", '"choisi":true', ["AUTRE"]],
+    ["pendant l'ouverture", "refresh_token", ["NAVIGATEUR", "AUTRE"]],
+  ])("la partie choisie est refusée : une autre ouverte %s reste", async (_, text, left) => {
     const { server, browser, app, openOther } = withOther();
     const here = await showCode(server, app);
     await typeCode(server, browser, codeOn(here));
     here.desk?.poll();
     await expect.poll(() => here.desk?.view().kind).toBe("choice");
     server.players.delete("NAVIGATEUR");
-    const slipped = slipIn(server, "refresh_token", () => {
+    const slipped = slipIn(server, text, () => {
       openOther(app);
     });
     const page = await chosen(slipped, app, "coming");
     expect(page.desk?.view().kind).toBe("refused");
     expect(player(server, app)).toBe("APPLI");
-    expect(listed(app)).toEqual(["AUTRE"]);
+    expect(listed(app)).toEqual(left);
     expect(server.erased).toEqual([]);
     expect(reachable(server, app.storage)).toEqual(expect.arrayContaining(["APPLI", "AUTRE"]));
   });
