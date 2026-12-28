@@ -22,7 +22,7 @@ export function KeptGameBack(props: {
     <div className="account-form">
       {gone ? (
         <p key="gone" className="sheet-role" role="alert">
-          {t("link.kept.lost")}
+          {t("link.kept.lostAlone")}
         </p>
       ) : (
         <p key="menu" className="sheet-role">

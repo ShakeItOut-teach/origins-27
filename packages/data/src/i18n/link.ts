@@ -36,6 +36,8 @@ export const frLink = {
   "link.kept.gone": "Votre autre partie ne s’ouvre plus",
   "link.kept.lost":
     "Cet appareil n’a plus accès à votre autre partie. Si elle est liée à un courriel, donnez-le dans «\u00a0Ma partie\u00a0», onglet Réglages, ici ou dans un autre navigateur.",
+  "link.kept.lostAlone":
+    "Cet appareil n’a plus accès à votre autre partie. Si elle est liée à un courriel, donnez-le dans un autre navigateur\u00a0: «\u00a0Ma partie\u00a0», onglet Réglages.",
   "link.kept.stays": "Celle que vous jouez maintenant ne change pas.",
   "link.kept.remove": "Retirer de la liste",
   "link.kept.forget": "Retirer de cet appareil",
@@ -76,6 +78,8 @@ export const enLink = {
   "link.kept.gone": "Your other game no longer opens",
   "link.kept.lost":
     "This device can no longer reach your other game. If it is linked to an email, give it in “My game”, Settings tab, here or in another browser.",
+  "link.kept.lostAlone":
+    "This device can no longer reach your other game. If it is linked to an email, give it in another browser: “My game”, Settings tab.",
   "link.kept.stays": "The game you are playing now does not change.",
   "link.kept.remove": "Remove from the list",
   "link.kept.forget": "Remove from this device",

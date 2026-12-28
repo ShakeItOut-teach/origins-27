@@ -63,7 +63,7 @@ function GoneEntry(props: {
     <>
       <strong>{t("link.kept.gone")}</strong>
       <span role="alert">
-        {t("link.kept.lost")} {isAlone ? null : t("link.kept.stays")}
+        {isAlone ? t("link.kept.lostAlone") : `${t("link.kept.lost")} ${t("link.kept.stays")}`}
       </span>
       <EntryButton id="kept-drop" label={t("link.kept.remove")} onPress={onDrop} />
     </>

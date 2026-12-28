@@ -56,6 +56,11 @@ const GAME: KeptGame = {
   told: false,
 };
 
+const PLACES = [
+  ["fr", "ici ou dans un autre navigateur", "donnez-le dans un autre navigateur"],
+  ["en", "here or in another browser", "give it in another browser"],
+] as const;
+
 function deskOf(games: readonly KeptGame[], outcomes: readonly Reopening[] = []) {
   const told: string[] = [];
   const answers = [...outcomes];
@@ -306,9 +311,9 @@ describe("la partie gardée dans les Réglages (ADR 0238)", () => {
     expect(entries(deskOf([GAME]).desk, "en")).toContain("Kept since");
   });
 
-  function entry(outcomes: readonly Reopening[], isAlone = false) {
+  function entry(outcomes: readonly Reopening[], isAlone = false, lang: "fr" | "en" = "fr") {
     const { desk, told } = deskOf([GAME], outcomes);
-    const live = mountLive(KeptGameEntry, { desk, game: GAME, lang: "fr", isAlone });
+    const live = mountLive(KeptGameEntry, { desk, game: GAME, lang, isAlone });
     const html = () =>
       renderToStaticMarkup(createElement("div", null, live.tree() as ReactElement));
     const button = (id: string) =>
@@ -334,6 +339,19 @@ describe("la partie gardée dans les Réglages (ADR 0238)", () => {
     expect(alone.html()).toContain("ne s’ouvre plus");
     expect(alone.html()).not.toContain("maintenant ne change pas");
   });
+
+  it.each(PLACES)(
+    "une partie morte n'envoie vers « Ma partie » d'ici que là où elle existe (%s)",
+    async (lang, both, away) => {
+      const [alone, usual] = [entry(["gone"], true, lang), entry(["gone"], false, lang)];
+      alone.press("kept-open");
+      usual.press("kept-open");
+      await answersIn();
+      expect(alone.html()).toContain(away);
+      expect(alone.html()).not.toContain(both);
+      expect(usual.html()).toContain(both);
+    },
+  );
 
   it("ouvrir, attente, panne, puis partie disparue : le bouton suit", async () => {
     const one = entry(["failed", "gone"]);
@@ -420,4 +438,22 @@ describe("la partie gardée quand la session est perdue (ADR 0238)", () => {
     button()?.props.onClick();
     expect(told).toEqual(["reopen", "reopen", "drop"]);
   });
+
+  it.each(PLACES)(
+    "la fiche qui bloque le jeu n'envoie pas « ici » (%s)",
+    async (lang, both, away) => {
+      const live = mountLive(KeptGameBack, {
+        desk: deskOf([GAME], ["gone"]).desk,
+        game: GAME,
+        lang,
+      });
+      const button = walk(live.tree()).find((node) => node.type === "button") as
+        Pressable | undefined;
+      button?.props.onClick();
+      await answersIn();
+      const html = renderToStaticMarkup(live.tree() as ReactElement);
+      expect(html).toContain(away);
+      expect(html).not.toContain(both);
+    },
+  );
 });
