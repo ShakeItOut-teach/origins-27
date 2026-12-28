@@ -21,6 +21,7 @@ import type {
   TutorialId,
   UndoTarget,
 } from "@o27/data";
+import type { SAVE_VERSION } from "../save-version";
 import type { Duels, Escort, HumanIntel, Hunt, Raid, Report } from "./combat";
 import type { Crowd } from "./crowd";
 
@@ -288,6 +289,11 @@ export interface IncomingRaid {
 
 export type ApexTitle = ApexLineage | "none";
 
+export interface FirstHour {
+  readonly leftMs: number;
+  readonly endsBy: number;
+}
+
 export interface PlayerState {
   /**
    * 23 : l’attaque annoncée (ADR 0105, champ `incoming`). 24 : les quatre bâtiments de l’ADR 0104
@@ -302,7 +308,7 @@ export interface PlayerState {
    * `evolutions`), les espionnages dans les rapports, le héros et le niveau de la Paroi dans un
    * combat (ADR 0146). 33 : les coffres de plus déjà ouverts (champ `bonusOpened` des héros).
    */
-  readonly version: 47;
+  readonly version: typeof SAVE_VERSION;
   /**
    * Les autres humains de la saison. Donnée par le serveur avant chaque calcul et renvoyée à
    * l'appareil ; jamais sauvegardée dans la partie. Absente : l'océan n'a que des organismes
@@ -381,6 +387,7 @@ export interface PlayerState {
   /** Points d'énergie, et instant à partir duquel le prochain se regagne. */
   readonly energy: number;
   readonly energyAt: number;
+  readonly firstHour: FirstHour | null;
   readonly sorties: readonly Sortie[];
   /** Lieux qui se regarnissent : pour chacun, l'instant où il redevient disponible. */
   readonly placeReadyAt: Readonly<Record<string, number>>;

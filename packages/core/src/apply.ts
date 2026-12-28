@@ -5,6 +5,7 @@ import { advance } from "./advance";
 import { allianceOrder, autoHelp } from "./alliance";
 import { declareWar, makePeace, voteLeader } from "./politics";
 import { leaveWater } from "./apex";
+import { playerSeen } from "./energy";
 import { rewardOrder } from "./chests";
 import { drill } from "./drills";
 import { trackFights } from "./amber";
@@ -195,7 +196,8 @@ export function applyOrder(
   context?: VersusContext & MoveContext & PreviewContext & FriendChestContext,
 ): OrderResult {
   if (!Number.isSafeInteger(now) || now < state.now) return { ok: false, error: "timeBackwards" };
-  const before = advance(state, now);
+  const passed = advance(state, now);
+  const before = { ...passed, state: playerSeen(passed.state) };
   const opened = orderTier(order.type) <= before.state.tier || previewed(order.type, context);
   if (!opened) return { ok: false, error: "locked" };
   // Passé le palier, la mécanique demande encore son bâtiment, le Noyau sa rotation (ADR 0104) :

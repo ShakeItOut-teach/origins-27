@@ -1,4 +1,5 @@
 import {
+  SAVE_VERSION,
   DAY_MS,
   MICRO,
   cellDistance,
@@ -237,7 +238,7 @@ describe("place dans la goutte", () => {
 
     const back = await handleState(deps, ALICE);
     if (back.status !== "done") throw new Error("état attendu");
-    expect(back.state.version).toBe(47);
+    expect(back.state.version).toBe(SAVE_VERSION);
     expect(back.state.counters.harvests).toBe(3);
     expect(back.state.worldSeed).toBe(27);
     expect(back.state.slot).toBeGreaterThan(first.state.slot);

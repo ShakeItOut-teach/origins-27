@@ -1,4 +1,4 @@
-import { DAY_MS, advance, createPlayer, serializeState } from "@o27/core";
+import { DAY_MS, advance, createPlayer, serializeState, stampPresence } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { CHAT_COMFORT } from "@o27/data";
 import type { QuestId } from "@o27/data";
@@ -167,7 +167,10 @@ describe("les quêtes de la discussion, par le serveur (ADR 0247)", () => {
   });
 
   it("un bonjour qui passe la fin de la première heure la compte, une seule fois (C-17)", async () => {
-    const { t, say, read, moved } = talking("sayHello", { energyAt: AT + 60_000 });
+    const { t, say, read, moved } = talking("sayHello", {
+      energyAt: AT + 60_000,
+      firstHour: { leftMs: 0, endsBy: AT + DAY_MS },
+    });
     t.time.now += 120_000;
     expect((await say("Bonjour")).body).toMatchObject({ quest: true });
     await read();
@@ -175,7 +178,17 @@ describe("les quêtes de la discussion, par le serveur (ADR 0247)", () => {
     await t.settle();
     const noted = t.db.argsOf("noter_gestes") as { readonly p_gestes: object }[];
     const hours = noted.flatMap(({ p_gestes }) => Object.entries(p_gestes));
-    expect(hours.filter(([name]) => name.startsWith("hour"))).toEqual([["hourStayed", 1]]);
+    expect(hours.filter(([name]) => name.startsWith("hour"))).toEqual([["hourUsed", 1]]);
     expect(moved()).toBe(1);
+  });
+
+  it("un bonjour n'est pas un signe de vie : il n'entame pas la première heure (ADR 0248)", async () => {
+    const firstHour = { leftMs: 1_800_000, endsBy: AT + DAY_MS / 2 };
+    const { presence } = stampPresence(createPlayer(7, START, AT), AT);
+    const hour = { energyAt: AT + 60_000, firstHour };
+    const { t, say, kept } = talking("sayHello", { ...hour, presence });
+    t.time.now += 300_000;
+    expect((await say("Bonjour")).body).toMatchObject({ quest: true });
+    expect(kept()?.etat).toMatchObject({ firstHour, presence: { at: AT } });
   });
 });

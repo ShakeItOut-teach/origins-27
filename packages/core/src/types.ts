@@ -36,6 +36,7 @@ export type {
   QuestLaunch,
   DailyRecord,
   Expedition,
+  FirstHour,
   Sortie,
   Heroes,
   OwnedHero,

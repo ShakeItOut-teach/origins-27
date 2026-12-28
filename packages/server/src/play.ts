@@ -37,7 +37,7 @@ import { readTournament } from "./tournament";
 import { reserveMeasures } from "./reserveMeasure";
 import { portraitMeasure } from "./portraitMeasure";
 import { firstRaidMeasure } from "./firstRaidMeasure";
-import { firstHourMeasure, refillMeasure } from "./firstHourMeasure";
+import { cameBack, firstHourMeasure, refillMeasure } from "./firstHourMeasure";
 import { pendingSanction } from "./sanction";
 import { sortieMeasure } from "./sortieMeasure";
 import { boostMeasure } from "./boostMeasure";
@@ -72,10 +72,10 @@ function stepNotes(deps: NoteDeps): (before: PlayerState, after: PlayerState) =>
   };
 }
 
-export function keptNotes(deps: NoteDeps): Pick<ServerDeps, "onKept"> {
+export function keptNotes(deps: NoteDeps, back: boolean): Pick<ServerDeps, "onKept"> {
   return {
     onKept: (before, after) => {
-      noteGestures(deps, dayOf(after.now), after.tier, firstHourMeasure(before, after));
+      noteGestures(deps, dayOf(after.now), after.tier, firstHourMeasure(before, after, back));
     },
   };
 }
@@ -190,7 +190,12 @@ export async function playState(
 ): Promise<GameResponse> {
   await closeFirst(deps, playerId);
   const reply = await handleState(
-    { ...deps, onCatchUp: catchUpNotes(deps), ...birthNotes(deps), ...keptNotes(deps) },
+    {
+      ...deps,
+      onCatchUp: catchUpNotes(deps),
+      ...birthNotes(deps),
+      ...keptNotes(deps, cameBack(body)),
+    },
     playerId,
     friendCodeOf(body),
   );
@@ -257,7 +262,7 @@ export async function playOrder(
       onCatchUp: catchUpNotes(deps),
       onAccepted: stepNotes(deps),
       ...birthNotes(deps),
-      ...keptNotes(deps),
+      ...keptNotes(deps, false),
     },
     playerId,
     body,

@@ -27,7 +27,7 @@ export function questOfChat(
         ...deps,
         clock: () => now,
         onCatchUp: catchUpNotes(deps),
-        ...keptNotes(deps),
+        ...keptNotes(deps, false),
       };
       return await handleSaid(judged, playerId, words);
     } catch (error) {

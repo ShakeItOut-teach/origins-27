@@ -2,6 +2,7 @@ import type { TroopId } from "@o27/data";
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import {
+  SAVE_VERSION,
   DAY_MS,
   MICRO,
   advance,
@@ -101,7 +102,11 @@ const richAbsences = fc.tuple(
 /** Le joueur à l'instant de la commande, la file de naissances lancée. */
 function ordered(absence: Absence, extra: Extra = NO_EXTRA): PlayerState {
   const start = SEASON + (absence.day - 1) * DAY_MS + absence.offsetMs;
-  const base = { ...createPlayer(absence.seed, SEASON, start, WORLD), energyAt: start };
+  const base = {
+    ...createPlayer(absence.seed, SEASON, start, WORLD),
+    energyAt: start,
+    firstHour: null,
+  };
   const cost = absence.count * 40;
   const ready: PlayerState = {
     ...base,
@@ -206,7 +211,7 @@ function asVersion11(state: PlayerState): string {
   delete parsed.heroes;
   const { version, place, move, undo, ...rest } = parsed;
   const organelles = rest.organelles;
-  if (version !== 47) throw new Error("une autre version");
+  if (version !== SAVE_VERSION) throw new Error("une autre version");
   if (typeof organelles !== "object" || organelles === null) throw new Error("sans organites");
   const { plasmid, reticulum, symbiosome, junctions, spliceosome, ...older } = organelles as Record<
     string,

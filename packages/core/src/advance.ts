@@ -9,7 +9,7 @@ import { apexDue, apexLand } from "./apex";
 import { huntBattle } from "./beast-battle";
 import { earnChest } from "./chests";
 import { contestStep } from "./contest";
-import { energyAt, filledEnergy, firstHourEnd } from "./energy";
+import { energyAt, firstHourEnd, windowClosed } from "./energy";
 import { earnHeroChests, nucleusHeroChests } from "./hero-chests";
 import { autoHarvest } from "./expeditions";
 import { anoxiaEdge } from "./events";
@@ -275,7 +275,7 @@ function dueTimes(current: PlayerState): Due {
 }
 
 function rested(state: PlayerState, at: number): PlayerState {
-  return firstHourEnd(state) === at ? { ...state, ...filledEnergy(state, at) } : state;
+  return firstHourEnd(state) === at ? windowClosed(state) : state;
 }
 
 function idle(state: PlayerState): Step {
@@ -318,10 +318,10 @@ function researchDone(ready: PlayerState, at: number): Step {
   };
 }
 
-function tripBack(ready: PlayerState): Step {
+function tripBack(ready: PlayerState, at: number): Step {
   const expedition = nextSortie(ready, "expedition");
   if (expedition === null) return idle(ready);
-  const back = comeBack(ready, expedition);
+  const back = comeBack({ ...ready, ...energyAt(ready, at) }, expedition);
   // Récolte automatique : sitôt rentrées, les cellules repartent.
   const again = expedition.cancelled ? null : autoHarvest(back.state, expedition);
   return again === null ? back : { state: again.state, events: [...back.events, ...again.events] };

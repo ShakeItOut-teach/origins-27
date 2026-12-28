@@ -1,5 +1,5 @@
 import { BALANCE } from "@o27/data";
-import type { PlayerState } from "./types";
+import type { FirstHour, PlayerState } from "./types";
 
 export interface Energy {
   readonly energy: number;
@@ -8,6 +8,8 @@ export interface Energy {
 
 const FULL = BALANCE.energy.max;
 const FIRST_HOUR_MS = BALANCE.energy.firstRefillSeconds * 1000;
+const PAUSE_MS = BALANCE.energy.firstRefillPauseSeconds * 1000;
+const WITHIN_MS = BALANCE.energy.firstRefillWithinSeconds * 1000;
 
 const COSTLIEST_SORTIE = Math.max(
   ...[...BALANCE.expedition.bands, ...BALANCE.hunt.bands].map((band) => band.energy),
@@ -17,14 +19,32 @@ const COSTLIEST_SORTIE = Math.max(
   BALANCE.events.leviathan.energy,
 );
 
-export function firstHourFrom(birth: number): number {
-  return birth + FIRST_HOUR_MS;
+interface HourWindow {
+  readonly energyAt: number;
+  readonly firstHour: FirstHour;
 }
 
-export function readEnergy(saved: readonly [number, number] | null, now: number): Energy {
-  if (saved === null) return { energy: FULL, energyAt: now };
-  const [energy, energyAt] = saved;
-  return { energy, energyAt: Math.min(energyAt, firstHourFrom(now)) };
+function openWindow(now: number, total: number, endsBy: number): HourWindow | null {
+  const window = Math.min(PAUSE_MS, total, endsBy - now);
+  if (window <= 0) return null;
+  return { energyAt: now + window, firstHour: { leftMs: total - window, endsBy } };
+}
+
+export function bornEnergy(now: number): Energy & Pick<PlayerState, "firstHour"> {
+  const opened = openWindow(now, FIRST_HOUR_MS, now + WITHIN_MS);
+  return { energy: FULL, energyAt: now, firstHour: null, ...opened };
+}
+
+export function hourFromFormer(energyAt: number, now: number): Partial<HourWindow> {
+  const total = Math.min(energyAt - now, FIRST_HOUR_MS);
+  return openWindow(now, total, now + total - FIRST_HOUR_MS + WITHIN_MS) ?? {};
+}
+
+export function hourWithin(kept: HourWindow, now: number): HourWindow {
+  const endsBy = Math.min(kept.firstHour.endsBy, now + WITHIN_MS);
+  const energyAt = Math.min(kept.energyAt, now + PAUSE_MS);
+  const spare = FIRST_HOUR_MS - Math.max(0, energyAt - now);
+  return { energyAt, firstHour: { leftMs: Math.min(kept.firstHour.leftMs, spare), endsBy } };
 }
 
 export function inFirstHour(state: Pick<PlayerState, "energyAt" | "now">): boolean {
@@ -39,13 +59,35 @@ function refilled(energy: number): number {
   return energy < COSTLIEST_SORTIE ? FULL : energy;
 }
 
+export function playerSeen(state: PlayerState): PlayerState {
+  const { firstHour, now } = state;
+  if (firstHour === null) return state;
+  const total = firstHour.leftMs + Math.max(0, state.energyAt - now);
+  const opened = openWindow(now, total, firstHour.endsBy);
+  if (opened === null) return { ...state, firstHour: null };
+  return { ...state, energy: refilled(state.energy), ...opened };
+}
+
+export function windowClosed(state: PlayerState): PlayerState {
+  const { firstHour, energyAt: at } = state;
+  const spent = firstHour?.leftMs === 0;
+  return { ...state, ...filledEnergy(state, at), firstHour: spent ? null : firstHour };
+}
+
 export function energyAt(state: PlayerState, now: number): Energy {
   if (state.energyAt > now) return { energy: refilled(state.energy), energyAt: state.energyAt };
+  const from = inFirstHour(state) ? filledEnergy(state, state.energyAt) : state;
   const regenMs = BALANCE.energy.regenSeconds * 1000;
-  if (state.energy >= FULL) return { energy: state.energy, energyAt: now };
-  const gained = Math.floor((now - state.energyAt) / regenMs);
-  if (state.energy + gained >= FULL) return { energy: FULL, energyAt: now };
-  return { energy: state.energy + gained, energyAt: state.energyAt + gained * regenMs };
+  if (from.energy >= FULL) return { energy: from.energy, energyAt: now };
+  const gained = Math.floor((now - from.energyAt) / regenMs);
+  if (from.energy + gained >= FULL) return { energy: FULL, energyAt: now };
+  return { energy: from.energy + gained, energyAt: from.energyAt + gained * regenMs };
+}
+
+export function keptEnergy(state: PlayerState, at: number): number {
+  const { firstHour } = state;
+  if (firstHour === null || at < state.energyAt || at >= firstHour.endsBy) return 0;
+  return firstHour.leftMs > 0 ? COSTLIEST_SORTIE : 0;
 }
 
 export function filledEnergy(state: PlayerState, at: number): Energy {

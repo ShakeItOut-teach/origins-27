@@ -2,6 +2,7 @@ import { BALANCE, EVOLUTION_IDS, RESOURCE_IDS, SEASON_DAYS } from "@o27/data";
 import type { EvolutionId, Order } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import {
+  SAVE_VERSION,
   DAY_MS,
   MICRO,
   advance,
@@ -223,7 +224,7 @@ describe("exprimer une évolution", () => {
       ),
     };
     const back = deserializeState(JSON.stringify(withSingleSorties(old)));
-    expect(back.version).toBe(47);
+    expect(back.version).toBe(SAVE_VERSION);
     expect(back.research).toBeNull();
     expect(EVOLUTION_IDS.every((id) => back.evolutions[id] === 0)).toBe(true);
     // Le Noyau, lui, est là dès le départ : une vieille partie le reçoit au niveau 1.
