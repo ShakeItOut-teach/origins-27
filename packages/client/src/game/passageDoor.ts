@@ -4,10 +4,13 @@ import { readPassage, savePassage } from "./passageRecord";
 import type { Passage } from "./passageRecord";
 import type { SessionStorage } from "./session";
 
+export type PassageStep = "find" | "type";
+export type PassageOpened = "open" | "failed" | "full";
+
 export interface PassageDoor {
   readonly side: "app" | "browser";
   readonly browser: "safari" | "chrome" | "other";
-  readonly open: (step: "find" | "type") => void;
+  readonly open: (step: PassageStep) => Promise<PassageOpened>;
 }
 
 const LEFT: ReadonlySet<Passage["step"] | undefined> = new Set(["give", "swap", "gone"]);
@@ -33,10 +36,17 @@ export async function openPassage(
     readonly finish: () => Promise<void>;
     readonly reload: () => void;
   },
-  step: "find" | "type",
-): Promise<void> {
+  step: PassageStep,
+): Promise<PassageOpened> {
   const { storage, finish, reload } = deps;
   if (readPassage(storage)?.step === "erase") await finish().catch(() => undefined);
-  if (readPassage(storage) === null) savePassage(storage, { step });
+  const held = readPassage(storage)?.step;
+  if (held === "erase") return "failed";
+  try {
+    if (held === undefined) savePassage(storage, { step });
+  } catch {
+    return "full";
+  }
   reload();
+  return "open";
 }

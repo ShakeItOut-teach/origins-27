@@ -12,6 +12,7 @@ import type { PassageSide } from "../game/passageText";
 import type { Lang } from "../game/text";
 import { walk } from "./heldHooks.fixture";
 import { InstallEntry } from "./InstallEntry";
+import { PassageEntry } from "./PassageEntry";
 import { PassageCode } from "./PassageCode";
 import { PassageFrame } from "./PassageFrame";
 import { PassageInstall } from "./PassageInstall";
@@ -621,7 +622,10 @@ describe("l'entrée des Réglages", () => {
   };
   const door = (side: PassageSide, said: string[] = []): PassageDoor => ({
     ...{ side, browser: "safari" },
-    open: (step) => said.push(step),
+    open: (step) => {
+      said.push(step);
+      return Promise.resolve("open");
+    },
   });
 
   it("dans le navigateur, elle montre comment faire ; dans l'application, elle va chercher", () => {
@@ -629,6 +633,52 @@ describe("l'entrée des Réglages", () => {
     expect(entry(door("app"))).toContain("Retrouver ma partie");
     expect(entry(door("app"), "en")).toContain("Find my game");
   });
+
+  it.each([
+    ["app", "passage-act", "Retrouver ma partie", "find"],
+    ["app", "passage-type-open", "Taper le code", "type"],
+    ["browser", "passage-type-open", "Taper le code", "type"],
+    ["install", "passage-install-type", "Taper le code", "type"],
+  ] as const)(
+    "%s, %s : l'attente se voit, puis la panne et l'appareil plein",
+    async (at, id, name, step) => {
+      let answer: (outcome: "open" | "failed" | "full") => void = () => undefined;
+      const said: string[] = [];
+      const held: PassageDoor = {
+        ...{ side: at === "app" ? "app" : "browser", browser: "safari" },
+        open: (asked) => {
+          said.push(asked);
+          return new Promise((resolve) => (answer = resolve));
+        },
+      };
+      const props = { lang: "fr" as const, door: held, onHow: () => undefined };
+      const live = mountLive<typeof props>(at === "install" ? PassageInstall : PassageEntry, props);
+      const press = () =>
+        pressables(live.tree()).find(({ props: { "data-testid": known } }) => known === id)?.props;
+      const html = () => renderToStaticMarkup(live.tree() as ReactElement);
+      press()?.onClick();
+      expect(said).toEqual([step]);
+      expect(html()).toContain(`${name}…`);
+      expect(html().match(/…/g)).toHaveLength(1);
+      expect(pressables(live.tree()).every(({ props: { disabled } }) => disabled === true)).toBe(
+        true,
+      );
+      for (const [outcome, told] of [
+        ["failed", "Vérifiez la connexion"],
+        ["full", "place"],
+      ] as const) {
+        answer(outcome);
+        await new Promise((done) => setTimeout(done, 0));
+        expect(html()).toMatch(new RegExp(`role="alert"[^>]*>[^<]*${told}`));
+        expect(html()).not.toContain("…");
+        press()?.onClick();
+        expect(html()).not.toContain('role="alert"');
+      }
+      answer("open");
+      await new Promise((done) => setTimeout(done, 0));
+      expect(html()).toContain(`${name}…`);
+    },
+  );
 
   it("ailleurs que sur iPhone, l'entrée d'avant reste", () => {
     expect(entry(null)).not.toContain("passage-entry");

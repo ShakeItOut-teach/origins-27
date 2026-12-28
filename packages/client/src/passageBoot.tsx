@@ -53,7 +53,7 @@ export async function settlePassage(place: PassagePlace): Promise<PassageDoor | 
   window.addEventListener("storage", ({ key }) => {
     if (key === PASSAGE_KEY && hasLeft(storage)) browser.reload();
   });
-  return passageDoor(place, (step) => {
-    void openPassage({ storage, finish, reload: browser.reload }, step);
-  });
+  return passageDoor(place, (step) =>
+    openPassage({ storage, finish, reload: browser.reload }, step),
+  );
 }

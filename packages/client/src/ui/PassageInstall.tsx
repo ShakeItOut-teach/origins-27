@@ -2,6 +2,8 @@ import { pillButton } from "../game/buttonKind";
 import type { PassageDoor } from "../game/passageDoor";
 import { passageEntryText } from "../game/passageEntryText";
 import type { Lang } from "../game/text";
+import { usePassageOpening } from "../game/usePassageOpening";
+import { PassageTrouble } from "./PassageTrouble";
 import { PassageSteps } from "./PassageSteps";
 import type { PassageStep } from "./PassageSteps";
 
@@ -25,6 +27,8 @@ const STEPS = {
 
 export function PassageInstall(props: { readonly lang: Lang; readonly door: PassageDoor }) {
   const { lang, door } = props;
+  const { opening, trouble, open } = usePassageOpening(door);
+  const busy = opening !== null;
   const words = { lang, side: "browser" } as const;
   return (
     <div className="passage-body" data-testid={`passage-install-${door.browser}`}>
@@ -33,13 +37,15 @@ export function PassageInstall(props: { readonly lang: Lang; readonly door: Pass
         <button
           type="button"
           {...pillButton("main")}
+          disabled={busy}
           data-testid="passage-install-type"
           onClick={() => {
-            door.open("type");
+            open("type");
           }}
         >
-          {passageEntryText(lang, "passage.entry.type")}
+          {passageEntryText(lang, busy ? "passage.entry.type.wait" : "passage.entry.type")}
         </button>
+        <PassageTrouble lang={lang} view={trouble} />
       </div>
     </div>
   );

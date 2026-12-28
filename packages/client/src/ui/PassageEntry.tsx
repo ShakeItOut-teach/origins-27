@@ -3,6 +3,8 @@ import { pillButton, plainButton } from "../game/buttonKind";
 import type { PassageDoor } from "../game/passageDoor";
 import { passageEntryText } from "../game/passageEntryText";
 import type { Lang } from "../game/text";
+import { usePassageOpening } from "../game/usePassageOpening";
+import { PassageTrouble } from "./PassageTrouble";
 import "./InstallEntry.css";
 
 const ENTRIES = {
@@ -16,6 +18,8 @@ export function PassageEntry(props: {
   readonly onHow: () => void;
 }) {
   const { lang, door, onHow } = props;
+  const { opening, trouble, open } = usePassageOpening(door);
+  const busy = opening !== null;
   const t = (key: PassageEntryKey): string => passageEntryText(lang, key);
   const [title, text, act] = ENTRIES[door.side];
   return (
@@ -26,25 +30,28 @@ export function PassageEntry(props: {
         <button
           type="button"
           {...pillButton("quiet", "small")}
+          disabled={busy}
           data-testid="passage-act"
           onClick={() => {
-            if (door.side === "app") door.open("find");
+            if (door.side === "app") open("find");
             else onHow();
           }}
         >
-          {t(act)}
+          {t(opening === "find" ? "passage.find.wait" : act)}
         </button>
         <button
           type="button"
           {...plainButton("link")}
+          disabled={busy}
           data-testid="passage-type-open"
           onClick={() => {
-            door.open("type");
+            open("type");
           }}
         >
-          {t("passage.entry.type")}
+          {t(opening === "type" ? "passage.entry.type.wait" : "passage.entry.type")}
         </button>
       </div>
+      <PassageTrouble lang={lang} view={trouble} />
     </div>
   );
 }

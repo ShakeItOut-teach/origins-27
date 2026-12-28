@@ -10,7 +10,9 @@ const WAY_OUT = { step: "erase", secret: "s", loser: null };
 describe("où la porte du passage se montre (ADR 0237)", () => {
   const MAC = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15";
   const door = (iphoneApp: boolean, userAgent: string, maxTouchPoints = 0) => {
-    const found = passageDoor({ iphoneApp, userAgent, maxTouchPoints }, () => undefined);
+    const found = passageDoor({ iphoneApp, userAgent, maxTouchPoints }, () =>
+      Promise.resolve("open"),
+    );
     return found === null ? null : [found.side, found.browser];
   };
 
@@ -45,30 +47,37 @@ describe("ouvrir le passage", () => {
   const opened = async (
     saved: unknown,
     finish: (storage: ReturnType<typeof shelf>) => Promise<void> = () => Promise.resolve(),
+    refuses = false,
   ) => {
     const storage = shelf(saved === null ? {} : { [PASSAGE_KEY]: JSON.stringify(saved) });
     let reloads = 0;
     const deps = { storage, finish: () => finish(storage), reload: () => (reloads += 1) };
-    await openPassage(deps, "type");
-    return { step: readPassage(storage)?.step, reloads };
+    if (refuses) storage.refuses.add(PASSAGE_KEY);
+    const said = await openPassage(deps, "type");
+    return { step: readPassage(storage)?.step, reloads, said };
   };
 
   it("note l'étape demandée, puis recharge", async () => {
-    expect(await opened(null)).toEqual({ step: "type", reloads: 1 });
+    expect(await opened(null)).toEqual({ step: "type", reloads: 1, said: "open" });
   });
 
   it("un départ en cours n'est jamais remplacé", async () => {
-    expect(await opened({ step: "gone" })).toEqual({ step: "gone", reloads: 1 });
+    expect(await opened({ step: "gone" })).toEqual({ step: "gone", reloads: 1, said: "open" });
   });
 
-  it("un effacement en attente se finit d'abord ; coupé, il reste à finir", async () => {
+  it("un stockage plein se dit, sans recharger", async () => {
+    const full = await opened(null, undefined, true);
+    expect(full).toEqual({ step: undefined, reloads: 0, said: "full" });
+  });
+
+  it("un effacement en attente se finit d'abord ; coupé, il se dit, sans recharger", async () => {
     const done = await opened(WAY_OUT, (storage) => {
       storage.setItem(PASSAGE_KEY, "");
       return Promise.resolve();
     });
-    expect(done).toEqual({ step: "type", reloads: 1 });
+    expect(done).toEqual({ step: "type", reloads: 1, said: "open" });
     const cut = await opened(WAY_OUT, () => Promise.reject(new Error("coupé")));
-    expect(cut).toEqual({ step: "erase", reloads: 1 });
+    expect(cut).toEqual({ step: "erase", reloads: 0, said: "failed" });
   });
 });
 

@@ -36,7 +36,11 @@ type Props = ComponentProps<typeof SettingsTab>;
 const INSTALLER: Installer = {
   ...{ passage: null, mode: () => "menu", subscribe: () => nothing, install: nothing },
 };
-const DOOR: PassageDoor = { side: "browser", browser: "safari", open: nothing };
+const DOOR: PassageDoor = {
+  side: "browser",
+  browser: "safari",
+  open: () => Promise.resolve("open"),
+};
 
 function pressHow(props: ComponentProps<typeof InstallEntry> | null): void {
   if (props === null) throw new Error("installation absente");
