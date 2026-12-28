@@ -77,7 +77,7 @@ export const frRanking = {
   "stock.researchIdle":
     "Aucune évolution en cours : lancez-en une dans l’onglet Évoluer, page Évolutions.",
   "stock.rankIdle":
-    "Aucune recherche en cours\u00A0: lancez-en une dans l’onglet Évoluer, page Cellules filles.",
+    "Aucune recherche de niveau en cours\u00A0: touchez «\u00A0Rechercher le niveau\u00A0» dans l’onglet Évoluer, page Cellules filles.",
   "chest.leagueName": "Coffre de ligue · {league}",
   "action.boostConstruction": "Accélérer le chantier",
   "action.boostResearch": "Accélérer l’évolution",

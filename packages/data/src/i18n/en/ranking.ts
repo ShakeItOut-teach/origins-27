@@ -75,7 +75,8 @@ export const enRanking = {
   "stock.boosts": "Boosters",
   "stock.constructionIdle": "No worksite running: start one by tapping an organelle of the cell.",
   "stock.researchIdle": "No evolution running: start one in the Evolve tab, Evolutions page.",
-  "stock.rankIdle": "No research running: start some in the Evolve tab, Daughter cells page.",
+  "stock.rankIdle":
+    "No level research running: tap “Research level” in the Evolve tab, Daughter cells page.",
   "chest.leagueName": "League chest · {league}",
   "action.boostConstruction": "Speed up the worksite",
   "action.boostResearch": "Speed up the evolution",

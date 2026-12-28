@@ -155,18 +155,24 @@ describe("dans le stock", () => {
   });
 
   it("rien en cours : un seul bouton, éteint, qui dit pourquoi (F-03)", () => {
-    const html = (state: PlayerState): string =>
+    const html = (state: PlayerState, target: BoostTarget): string =>
       renderToStaticMarkup(
         createElement(StockBoost, {
-          ...{ state, target: "construction", lang: "fr" },
+          ...{ state, target, lang: "fr" },
           onOrder: () => undefined,
         }),
       );
-    expect(shown(StockBoost, IDLE, "construction")).toEqual(["Accélérer le chantier"]);
-    expect(html(IDLE)).toMatch(/<button[^>]* disabled=""/);
-    expect(html(IDLE)).toContain("Aucun chantier en cours");
-    expect(html(ENOUGH)).not.toContain("Aucun chantier en cours");
-    expect(shown(StockBoost, IDLE, "rankResearch")).toEqual(["Accélérer la recherche"]);
+    for (const [target, label, why] of [
+      ["construction", "Accélérer le chantier", "Aucun chantier en cours"],
+      ["research", "Accélérer l’évolution", "Aucune évolution en cours"],
+      ["rankResearch", "Accélérer la recherche", "Aucune recherche de niveau en cours"],
+    ] as const) {
+      expect(shown(StockBoost, IDLE, target)).toEqual([label]);
+      expect(html(IDLE, target)).toMatch(/<button[^>]* disabled=""/);
+      expect(html(IDLE, target)).toContain(why);
+      expect(html(ENOUGH, target)).not.toContain(why);
+    }
+    expect(html(IDLE, "rankResearch")).toContain("Rechercher le niveau");
   });
 });
 
