@@ -91,6 +91,9 @@ Le serveur fait foi. Il reçoit des ordres, appelle `core`, écrit en base.
   accepté, la figure, l'eau et le contour qui changent (`noter_gestes`, sous les noms de
   `portraitGestures`, que le client ne peut pas envoyer). La partie d'avant et celle d'après
   viennent de `onAccepted`, appelé une fois l'ordre écrit.
+- `firstRaidMeasure.ts` : la mesure de l'attaque offerte (règle C-17, ADR 0241) — au départ de la première attaque, `raidFirst`, et
+  `raidFirstTired` si l'énergie ne suffisait pas au prix des suivantes (`noter_gestes`, noms `FIRST_RAID_GESTURES` que le client ne
+  peut pas envoyer). Lue par `onAccepted`, comme la photo.
 - `friends.ts` : naître par le lien d'un ami (ADR 0194) — `/etat` lit `ami` quand la partie n'existe pas ; le moteur range les places
   (`friendPlaces`), la base donne la première libre (`lire_hote_ami`, `accueillir_joueur`, qui garde aussi 300 invitations en attente au plus ; en panne, `prendre_place_ami` seule, sans compter ; le code passé au compte
   pendant l'arrivée : l'ami va au compte ; le code qui ne marche plus : la place reste, sans ami ni coffre, ADR 0215). Un code inconnu ou une panne

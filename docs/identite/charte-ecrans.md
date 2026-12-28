@@ -88,7 +88,8 @@ proie, un rival ou un renfort. En tête, l'image, le nom et une ligne de chiffre
 le temps et l'énergie seulement si l'on peut l'attaquer, ADR 0220) ; puis « Tout »,
 « 1/3 » et « Juste assez », celui du groupe montré au filet et au texte à l'accent sur le fond levé ;
 puis une ligne par cellule fille, éteinte à zéro, qui défile. En bas, fixe : le verdict, la jauge et
-le bouton principal, qui dit combien partent. Empêché, la raison en corail prend la place du verdict,
+le bouton principal, qui dit combien partent. À la première attaque contre un rival, une seconde ligne dit
+« Offerte » en 12 px, puis l'éclair et son chiffre, à la taille des autres coûts de la fiche et à la couleur du texte du bouton (ADR 0241). Empêché, la raison en corail prend la place du verdict,
 dans la seule colonne de ce bouton, jamais au-dessus d'« Espionner » (ADR 0220). Sur la jauge, un seul
 chiffre est un repère blanc (la garde exacte, ou la défense qu'a lue l'espion chez un autre joueur, qui
 laisse le verdict incertain) ; une garde estimée est une plage hachurée entre deux repères.
@@ -175,6 +176,9 @@ jamais la proie qu'il faut toucher pendant le combat.
   fenêtre d'accueil. Il touche ce qu'il montre sans cacher ni son nom, ni son prix, ni son point : debout
   sur le bord droit d'un bouton, à mi-hauteur, à droite d'un médaillon ou d'un repère du haut, au coin opposé au point d'un lieu de la
   carte, au-dessus de la barre des onglets. Il ne sort ni de l'écran ni de la page, et ne fait bouger aucun libellé.
+  Quand plusieurs choix se valent (les rivaux à attaquer), il reste sur le premier. Tous portent un cadre
+  double de 4 px, posé sur leur filet : il respire sur le premier, il est fixe sur les autres (ADR 0241). Au clavier, le
+  cadre de l'élément montré passe à l'accent et ne respire plus tant qu'il a le focus.
 - Fenêtre d'accueil du guide (ADR 0235) : la petite cellule, deux phrases de deux lignes au plus chacune
   de 320 à 1280 px de large, « Non merci » discret et « Je te suis » blanc.
 - Envoi (ADR 0174) : 88 px en tête, 40 en tête d'une fiche étroite. Rangée des héros (ADR 0208) :

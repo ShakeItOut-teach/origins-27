@@ -70,6 +70,8 @@ export const MARK_SELECTORS: Readonly<Record<TutorialMark, string>> = {
   friendsTab: id("account-tab-friends"),
 };
 
+export const SHOWN_TOGETHER: ReadonlySet<TutorialMark> = new Set(["rival"]);
+
 /** L'onglet et la rubrique de chaque endroit des tutos. */
 export const TUTORIAL_PLACE_OF: Readonly<Record<TutorialPlace, Place>> = {
   cell: { tab: "cell", rubric: "slide" },

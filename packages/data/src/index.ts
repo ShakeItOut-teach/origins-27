@@ -97,6 +97,7 @@ export {
 export type { PlayerNameGesture, PlayerNameRules } from "./player-name";
 export {
   BOOST_GESTURES,
+  FIRST_RAID_GESTURES,
   GESTURE_KEEP_DAYS,
   GESTURE_MAX,
   GESTURES,
@@ -108,6 +109,7 @@ export {
 } from "./gestures";
 export type {
   BoostGesture,
+  FirstRaidGesture,
   DonationGesture,
   Gesture,
   Gestures,

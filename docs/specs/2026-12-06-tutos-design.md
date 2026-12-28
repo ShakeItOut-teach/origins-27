@@ -118,7 +118,9 @@ Le tuto « Le compagnon » n'existe plus depuis l'ADR 0170 (23/12/2026).
    peut pas attaquer : un allié, un organisme encore sur ses gardes, ou une espèce humaine
    qu'un garde-fou protège, trop jeune par exemple (`outOfReach`, dans
    `packages/client/src/game/blocked.ts` ; demandes du propriétaire du 10/12/2026). Si aucun
-   des six voisins ne s'attaque, le cadre attend, et le tuto se passe.
+   des six voisins ne s'attaque, le cadre attend, et le tuto se passe. Tous les autres sont
+   encadrés ensemble : le guide sur le premier, un cadre fixe sur chacun des suivants
+   (`SHOWN_TOGETHER`, ADR 0241).
 
    **Certains tutos finissent aussi par ce que fait le jeu**, où que le joueur l'ait fait
    (demande du propriétaire du 10/12/2026). La table `DONE_BY` de
@@ -139,7 +141,8 @@ Le tuto « Le compagnon » n'existe plus depuis l'ADR 0170 (23/12/2026).
    observations de jeu du 19/12/2026 : le tuto demandait de bâtir le Ribosome déjà en
    chantier). Ouvrir un coffre d'arrivée, bâtir, muter, bâtir le Ribosome, monter le Noyau,
    envoyer une récolte, faire naître, chasser, la récolte automatique, la file des chantiers,
-   attaquer (son propre pillage en route, jamais une attaque subie), la nuit, rechercher le
+   attaquer (sa première attaque de la saison partie, même rentrée ou annulée, jamais une
+   attaque subie : `firstRaidDone`, ADR 0241), la nuit, rechercher le
    niveau 2 : dès que l'état du joueur montre le but atteint
    (en chantier, en file, bâti, parti…), le tuto est fini, qu'il soit en cours ou qu'il
    commence. Deux tutos finissent aussi par un événement de `DONE_BY`, comme le coffre :
@@ -230,7 +233,7 @@ Une étape vers un bouton de fiche passe d'abord par l'organite qui la porte (`v
 | V    | Ouvrir un coffre                    | Réussissez une quête, ouvrez son coffre.       | Chaque jour, de nouvelles quêtes. Leurs coffres de héros attendent dans le {o:symbiosome} ; un coffre oublié à minuit, dans la {o:vacuole}.       | Quêtes → un coffre prêt                                                                                    |
 | V    | Récolter sans y penser              | Activez la récolte automatique.                | Vos expéditions repartent seules tant qu’il reste énergie et place.                                                                               | Carte → récolte automatique                                                                                |
 | V    | Cellules filles, niveau 2           | Recherchez le niveau 2 des cellules filles.    | Chaque niveau de cellules filles demande des organites assez hauts, puis sa recherche. Ses cellules filles, plus puissantes, s’ouvrent alors.     | Évoluer · Cellules filles → Rechercher le niveau 2 (sinon : l’organite qui manque → le bouton de sa fiche) |
-| VI   | Attaquer un rival                   | Attaquez un rival.                             | Votre attaque doit dépasser sa garde. Le bon type de cellule compte plus.                                                                         | Récits · Rivaux → un rival → Attaquer                                                                      |
+| VI   | Attaquer un rival                   | Attaquez le rival de votre choix.              | Votre attaque doit dépasser sa garde. Le bon type de cellule compte plus.                                                                         | Récits · Rivaux → un rival → Attaquer                                                                      |
 | VI   | Espionner                           | Espionnez un rival.                            | Plus vos {o:receptor} sont hauts, plus le rapport est précis.                                                                                     | Récits · Rivaux → un rival → Espionner                                                                     |
 | VI   | Se défendre                         | Construisez l’organite {o:wall}.               | Une défense au moins égale à l’attaque la repousse. Après une attaque subie, vous êtes protégé un moment.                                         | Cellule → Membrane → le bouton de la fiche                                                                 |
 | VI   | Régler sa nuit                      | Réglez votre nuit.                             | Chaque jour, {h:nightHours} sans attaque. Attaquer met fin à la protection.                                                                       | Récits · Défense → la nuit                                                                                 |

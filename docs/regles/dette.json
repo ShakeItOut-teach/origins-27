@@ -378,7 +378,7 @@
       "packages/client/src/game/tutorialFrame.test.ts": 2,
       "packages/client/src/game/tutorialFrame.ts": 19,
       "packages/client/src/game/tutorialGoals.test.ts": 9,
-      "packages/client/src/game/tutorialGoals.ts": 16,
+      "packages/client/src/game/tutorialGoals.ts": 14,
       "packages/client/src/game/tutorialGuide.ts": 22,
       "packages/client/src/game/tutorialKnow.test.ts": 1,
       "packages/client/src/game/tutorialKnow.ts": 9,

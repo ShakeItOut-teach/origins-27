@@ -492,7 +492,7 @@ const SCENES = [
     name: "rival-sans-energie",
     kind: "rival",
     troops: SMALL,
-    change: `${LATER} state.energy = 0;`,
+    change: `${LATER} state.energy = 0; state.firstRaidDone = true;`,
     seen: all(spyFree, besideSpy, saysWhy("énergie")),
   },
   {

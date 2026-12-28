@@ -21,6 +21,7 @@ import type { EvolutionId, PigmentId, TroopId, TutorialId, UndoTarget } from "@o
 import { PATH_TROOPS } from "./paths";
 import { readSplicing, writeSplicing } from "./save-splicing";
 import { readTrainingQueue, writeTrainingQueue } from "./save-births";
+import { readFirstRaid, writeFirstRaid } from "./save-first-raid";
 import { isCount, isRecord, readCounts } from "./save-guards";
 import { readIncoming, writeIncoming } from "./save-incoming";
 import { readPresenceOrganelles } from "./save-organelles";
@@ -85,6 +86,7 @@ type Extras = Pick<
   PlayerState,
   | "chests"
   | "tutorialRewards"
+  | "firstRaidDone"
   | "pigment"
   | "portrait"
   | "apexTitle"
@@ -110,6 +112,7 @@ export function writeExtras(state: PlayerState): Partial<Extras> {
   return {
     chests,
     ...(tutorials.length === 0 ? {} : { tutorialRewards: [...tutorials] }),
+    ...writeFirstRaid(state),
     ...(state.pigment === null ? {} : { pigment: state.pigment }),
     ...(state.beatenRivals.length === 0 ? {} : { beatenRivals: [...state.beatenRivals] }),
     ...(state.undo === null ? {} : { undo: { ...state.undo, paid: { ...state.undo.paid } } }),
@@ -144,6 +147,7 @@ export function readExtras(raw: Readonly<Record<string, unknown>>): Extras {
     chests: raw.chests === undefined ? [] : readChests(raw.chests),
     tutorialRewards:
       tutorials && raw.tutorialRewards !== undefined ? readTutorials(raw.tutorialRewards) : [],
+    firstRaidDone: readFirstRaid(raw),
     pigment: readPigment(raw),
     beatenRivals: readBeaten(raw),
     undo: readUndo(raw),
