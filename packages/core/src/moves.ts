@@ -16,7 +16,7 @@ import {
   zoneAt,
 } from "./ocean";
 import { isGuestPlace } from "./places";
-import { attackImminent } from "./protection";
+import { attackImminent, attackWarning } from "./protection";
 import { seenOrganisms } from "./seen-organisms";
 import { SORTIE_ORDERS } from "./sorties";
 import { MICRO } from "./types";
@@ -187,7 +187,7 @@ export function moveArrives(ready: PlayerState, at: number): Step {
 /** Les refus de « Remonter ». */
 export type MigrateRefusal = Extract<
   OrderErrorCode,
-  "moving" | "surface" | "zoneClosed" | "busy" | "insufficient"
+  "moving" | "surface" | "zoneClosed" | "underAttack" | "busy" | "insufficient"
 >;
 
 /**
@@ -200,6 +200,7 @@ export function migrateBlocked(state: PlayerState): MigrateRefusal | null {
   const offer = migrateOffer(state, state.now);
   if (offer === null || offer.zone >= ZONE_COUNT) return "surface";
   if (!offer.open) return "zoneClosed";
+  if (attackWarning(state) !== null) return "underAttack";
   // On ne déménage pas en laissant des cellules dehors.
   if (state.sorties.length > 0) return "busy";
   if (RESOURCE_IDS.some((id) => state.resources[id] < offer.cost[id])) return "insufficient";

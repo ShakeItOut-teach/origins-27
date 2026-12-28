@@ -14,6 +14,7 @@ import {
   descentArrival,
   descentBlocked,
   descentOffer,
+  migrateBlocked,
   migrateOffer,
   onLand,
   playerCell,
@@ -59,6 +60,19 @@ function refusal(
   const result = applyOrder(state, down(state), state.now, context);
   return result.ok ? null : result.error;
 }
+
+const raidOn =
+  (state: PlayerState) =>
+  (minutes: number, change: Partial<PlayerState> = {}): PlayerState => ({
+    ...state,
+    ...change,
+    shieldUntil: 0,
+    nextRaidAt: state.now + minutes * 60_000,
+  });
+
+const eyeOf = (state: PlayerState): Pick<PlayerState, "paths"> => ({
+  paths: { ...state.paths, sense: { path: "ocellus", at: state.now } },
+});
 
 const anywhere = { zone: 0, place: null };
 const nowhere = (state: PlayerState): PlayerState => ({ ...state, ...anywhere });
@@ -171,19 +185,28 @@ describe("redescendre est refusé, et le refus dit pourquoi", () => {
 
   it("une attaque simulée annoncée, même plus tôt grâce à l'Œil", () => {
     const state = dweller(2);
-    const raidIn = (minutes: number, path: Partial<PlayerState> = {}): PlayerState => ({
-      ...state,
-      ...path,
-      shieldUntil: 0,
-      nextRaidAt: state.now + minutes * 60_000,
-    });
+    const raidIn = raidOn(state);
+    const eye = eyeOf(state);
     expect(refusal(raidIn(5))).toBe("underAttack");
     expect(refusal(raidIn(25))).toBeNull();
-    const eye = { paths: { ...state.paths, sense: { path: "ocellus", at: state.now } } } as const;
     expect(attackImminent(raidIn(25, eye))).toBe(false);
     expect(attackWarning(raidIn(25, eye))).toBe(state.now + 25 * 60_000);
     expect(refusal(raidIn(25, eye))).toBe("underAttack");
     expect(refusal(raidIn(35, eye))).toBeNull();
+  });
+
+  it("une attaque simulée annoncée : on ne remonte pas non plus, dans la même fenêtre", () => {
+    const state = dweller(2);
+    const raidIn = raidOn(state);
+    const rise = (from: PlayerState): OrderErrorCode | null => {
+      const result = applyOrder(from, { type: "migrate" }, from.now);
+      expect(migrateBlocked(from)).toBe(result.ok ? null : result.error);
+      return result.ok ? null : result.error;
+    };
+    expect(rise(raidIn(5))).toBe("underAttack");
+    expect(rise(raidIn(25))).toBeNull();
+    expect(rise(raidIn(25, eyeOf(state)))).toBe("underAttack");
+    expect(rise(raidIn(35, eyeOf(state)))).toBeNull();
   });
 
   it("un vrai joueur attaque : le serveur le dit à l'ordre", () => {

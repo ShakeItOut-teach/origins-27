@@ -96,6 +96,7 @@ const MIGRATE_REFUSALS: Readonly<
   Record<Exclude<MigrateRefusal, "zoneClosed" | "surface">, TextKey>
 > = {
   moving: "state.moving",
+  underAttack: "state.moveUnderAttack",
   busy: "state.migrateBusy",
   insufficient: "state.missing",
 };

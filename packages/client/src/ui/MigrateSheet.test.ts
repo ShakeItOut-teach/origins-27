@@ -166,6 +166,16 @@ describe("chaque refus est écrit sous le bouton éteint (G-13, G-38)", () => {
   });
 });
 
+describe("une attaque simulée annoncée (ADR 0243)", () => {
+  it("« Remonter » s'éteint aussi, et dit pourquoi", () => {
+    const state = player(1, { shieldUntil: 0, nextRaidAt: NOW + 60_000, nightStart: null });
+    const html = open(state).html();
+    expect(isOff(html, "migrate-send")).toBe(true);
+    expect(html.split(said("state.moveUnderAttack"))).toHaveLength(3);
+    expect(isOff(open(player(1)).html(), "migrate-send")).toBe(false);
+  });
+});
+
 function gathering(): PlayerState {
   const calm = advance(player(2, { troops: { ...player(2).troops, hunter: 60 } }), NOW).state;
   const [deposit] = reachableDeposits(calm);
