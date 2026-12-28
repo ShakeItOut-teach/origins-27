@@ -84,6 +84,7 @@ export function sendRaid(
         ...dropShield(sent, sent.now),
         energy: state.energy - offer.energy,
         troops: troopsLeft(state, party),
+        firstRaidDone: true,
       },
       raid,
     ),

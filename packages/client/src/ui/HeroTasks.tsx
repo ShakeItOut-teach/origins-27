@@ -1,5 +1,6 @@
 import { MICRO, questIsAmount, questReady, questsRenewAt } from "@o27/core";
 import type { PlayerState, Quest } from "@o27/core";
+import { BALANCE } from "@o27/data";
 import type { TextKey } from "@o27/data";
 import { useState } from "react";
 import type { ChestLoot } from "../game/chestLoot";
@@ -37,7 +38,10 @@ function Task(props: Props & { readonly quest: Quest; readonly index: number }) 
   const t = (key: TextKey): string => translate(lang, key);
   const target = inUnits(quest, quest.target);
   const now = inUnits(quest, Math.min(quest.progress, quest.target));
-  const asked = fillText(t(`quest.${quest.id}`), { n: String(target) });
+  const asked = fillText(t(`quest.${quest.id}`), {
+    n: String(target),
+    ...BALANCE.quests.longTripMinutes,
+  });
   return (
     <li className={`hero-task${questReady(quest) ? " is-ready" : ""}`}>
       <span className="hero-task-text">

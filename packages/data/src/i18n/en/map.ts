@@ -20,6 +20,8 @@ export const enMap = {
   "action.zoomOut": "Zoom out",
   "action.gather": "Gather",
   "action.migrate": "Rise",
+  "action.descend": "Go down",
+  "action.descendStay": "Stay here",
   "label.you": "Your cell",
   "label.backToCell": "Your cell: go back to it",
   "label.worldHint": "Zoom in to tap an organism or a deposit.",
@@ -30,26 +32,41 @@ export const enMap = {
   "label.migrateToZone": "Rise to {zone}",
   "label.migrateAbout": "{science} · {text}",
   "state.zoneOpensDay": "This zone is not open yet. (opens on day {n})",
-  "label.migrateText":
-    "Closer to the surface: richer deposits, better guarded rivals. There is no way back down.",
+  "label.migrateText": "Closer to the surface: richer deposits, better guarded rivals.",
+  "label.descendToZone": "Go down to {zone}",
+  "label.descendText": "{zone}, just below: poorer deposits, less guarded rivals. It is free.",
+  "label.descendPlace": "Your spot is lost: on return, your home spot, or the nearest free one.",
+  "label.descendSure": "Rising back has its price:",
+  "state.descendLost": "This way down was not taken. Touch “Go down” again.",
+  "state.descendLeaving":
+    "Your lineage is leaving the water from this zone: wait until it is out, in Season, APEX page.",
   "state.depleted": "Run out",
   "state.zoneClosed": "Too high for you: rise first.",
-  "state.migrateBusy": "Call your cells back first.",
+  "state.migrateBusy":
+    "Daughter cells are out: wait for their return, or call them back with the marches button, on the map.",
+  "state.busyAuto":
+    "Automatic harvest sends your daughter cells out again as soon as they return: turn it off, or call them back with the marches button, on the map.",
+  "state.busyHelping":
+    "Your reinforcements are with an ally: wait for their return, after its fight.",
   "state.missing": "You are missing resources.",
   "state.surface":
     "You are in the sunlight zone, the highest of the waters. Dry land, above, is reached by leaving the water: Season, APEX page.",
   "state.surfaceSoon":
     "You are in the sunlight zone, the highest of the waters. The calendar says when you can try to leave it.",
   "zone.0.name": "Abyss",
-  "zone.0.science": "abyssal zone",
+  "zone.0.science": "Abyssal zone",
+  "zone.0.toward": "the abyss",
   "zone.1.name": "Midnight zone",
-  "zone.1.science": "bathyal zone",
+  "zone.1.science": "Bathyal zone",
+  "zone.1.toward": "the midnight zone",
   "zone.2.name": "Twilight zone",
-  "zone.2.science": "mesopelagic zone",
+  "zone.2.science": "Mesopelagic zone",
+  "zone.2.toward": "the twilight zone",
   "zone.3.name": "Sunlight zone",
-  "zone.3.science": "epipelagic zone",
+  "zone.3.science": "Epipelagic zone",
+  "zone.3.toward": "the sunlight zone",
   "zone.4.name": "Dry land",
-  "zone.4.science": "the shore",
+  "zone.4.science": "The shore",
   "deposit.sugarCluster.name": "Hydrothermal vent",
   "deposit.debris.name": "Marine snow",
   "deposit.carcass.name": "Carcass",
@@ -130,6 +147,6 @@ export const enMap = {
   "state.moveCellTaken":
     "This spot is taken: an organism is too close. Tap a spot a little further away.",
   "state.moveOtherZone":
-    "This spot is in another zone. To change zones: “Rise”, the button with the rising arrow, top right of the ocean.",
+    "This spot is in another zone. To change zones: the button with the arrows, top right of the ocean.",
   "state.moving": "A trip is already under way: wait until you arrive.",
 } as const satisfies Record<keyof typeof frMap, string>;

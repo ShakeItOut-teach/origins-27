@@ -57,6 +57,7 @@ export const RivalsSchema = z.strictObject({
   grudgeHours: positiveInt,
   raid: z.strictObject({
     energy: positiveInt,
+    firstEnergy: z.int().check(z.nonnegative()),
     /** Durée de l'aller-retour par pas de distance (un voisin direct est à un pas). */
     stepSeconds: positiveInt,
     /** Pourcentage de force ajoutée au groupe si le joueur touche pendant le combat. */
@@ -218,6 +219,7 @@ export const RIVALS: Rivals = RivalsSchema.parse({
   grudgeHours: 24,
   raid: {
     energy: 2,
+    firstEnergy: 0,
     stepSeconds: 240,
     /** Attraper la bulle pendant le combat : l'attaque frappe d'autant plus fort. */
     strikeAttackPercent: 25,

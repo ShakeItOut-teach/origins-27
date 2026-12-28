@@ -95,6 +95,7 @@ function comeBack(state: PlayerState, expedition: Expedition): Step {
         gained,
         lost: loot - gained,
         cancelled: expedition.cancelled,
+        tripMs: expedition.returnsAt - expedition.startedAt,
       },
     ],
   };
@@ -133,6 +134,7 @@ function huntBack(state: PlayerState, hunt: Hunt): Step {
     lost: beast ? 0 : promised - gained,
     losses: partySize(losses),
     cancelled: hunt.cancelled,
+    tripMs: hunt.returnsAt - hunt.startedAt,
     ...huntBattle(hunt),
     ...(hunt.leader === undefined ? {} : { leader: hunt.leader }),
   };

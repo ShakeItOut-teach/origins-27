@@ -16,6 +16,11 @@ interface Props {
   readonly onOrder: (order: Order) => boolean;
 }
 
+const LATE = 23;
+
+const draftOf = (hour: number, kept: number | null): "" | undefined =>
+  hour === (kept ?? LATE) ? undefined : "";
+
 /**
  * Se défendre : sa défense, les attaques en route, le bouclier, le mode absent et l'heure de la
  * nuit.
@@ -30,7 +35,7 @@ export function DefensePanel({ state, lang, onOrder, incoming }: Props) {
     state.nightStart === null
       ? null
       : Math.floor(((((state.nightStart - zone) % 1440) + 1440) % 1440) / 60);
-  const [hour, setHour] = useState<number>(localHour ?? 23);
+  const [hour, setHour] = useState<number>(localHour ?? LATE);
   const nightRest = state.nightReadyAt - state.now;
   const awayRest = state.awayReadyAt - state.now;
   const nightLength = formatHours(BALANCE.rivals.night.hours, t("unit.hours"));
@@ -79,7 +84,11 @@ export function DefensePanel({ state, lang, onOrder, incoming }: Props) {
           </p>
         </>
       )}
-      <div className="night" data-testid="night">
+      <div
+        className="night"
+        data-testid="night"
+        data-draft={nightRest > 0 ? undefined : draftOf(hour, localHour)}
+      >
         <label htmlFor="night-hour">{t("label.night").replace("{t}", nightLength)}</label>
         {nightRest > 0 ? (
           <strong data-testid="night-hour">

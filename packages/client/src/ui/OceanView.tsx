@@ -5,6 +5,7 @@ import type { RefObject } from "react";
 import { paintOcean, readInk } from "../game/oceanPaint";
 import type { Ink, OceanScene } from "../game/oceanPaint";
 import { placeWords } from "../game/coords";
+import { useCellClear } from "../game/cellClear";
 import { cellWash } from "../game/cutCell";
 import type { CutShow } from "../game/cutTargets";
 import type { CutTrip } from "../game/cutTrips";
@@ -58,6 +59,7 @@ interface Props {
   readonly aim: MapAim | null;
   readonly kept: RefObject<WorldCamera | null>;
   readonly moving: boolean;
+  readonly isZoneOpen: boolean;
   readonly onOpen: (open: CutOpen) => void;
   readonly onPick: (cell: OceanCell) => void;
   readonly tools: number;
@@ -213,10 +215,13 @@ function Ocean(props: OceanProps) {
     [steady, show, lang, beings, cell, touchable, marks, near, quiet],
   );
   const { tools, dock } = props;
+  const corners = { tools, zoom: ZOOM_TOOLS, dock };
+  const sheet = { isOpen: props.isZoneOpen, clip, aim: props.aim, start: ground.start };
+  useCellClear(view, { home, frame, corners }, sheet);
   const words = touchable ? here : hint;
   const scene = useMemo(() => {
-    const corners = { tools, zoom: ZOOM_TOOLS, dock };
-    return oceanScene(steady, crowd, { lang, faint, cell, tools: corners, line: words });
+    const room = { tools, zoom: ZOOM_TOOLS, dock };
+    return oceanScene(steady, crowd, { lang, faint, cell, tools: room, line: words });
   }, [steady, lang, crowd, faint, cell, tools, dock, words]);
   usePainting({ canvas, ruler, layer, line }, view, scene, frame);
   const placed = useMemo(

@@ -6,6 +6,9 @@ Mise à jour du 01/12/2026 : le propriétaire a répondu ensuite aux quatre poin
 (ADR 0031). La téléportation près du chef est gratuite, immédiate et impossible si on est
 attaqué. La liste « Ce qui reste à préciser pour R-139 » de l'ADR 0031 remplace celle-ci.
 
+Mise à jour du 28/12/2026 : changée par l'ADR 0243 : « Remonter » n'est plus définitif, on peut redescendre
+d'une zone à la fois.
+
 ## Contexte
 
 L'ADR 0029 laissait ouvert, au point 3 de sa liste, le détail du déplacement léger. On a posé

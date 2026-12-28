@@ -85,8 +85,41 @@ function withoutJunctions(former: string): string {
 
 const HOUR = 3_600_000;
 
-export function inVersion45(former: string): string {
-  return withoutJunctions(former.replace(/("sharedUpkeep":\d+)\}/, '$1,"donations":0,"helping":0}'))
+function withFirstRaid(former: string): string {
+  const save = JSON.parse(former) as Raw & {
+    readonly sorties?: readonly Raw[];
+    readonly reports?: readonly Raw[];
+    readonly tutorialRewards?: readonly string[];
+  };
+  const raids = [
+    ...(save.sorties ?? []).map(({ type }) => type),
+    ...(save.reports ?? []).map(({ kind }) => kind),
+  ];
+  const done =
+    Boolean(save.raid) ||
+    raids.includes("raid") ||
+    save.beatenRivals !== undefined ||
+    save.tutorialRewards?.includes("Attack") === true;
+  if (!done) return former;
+  const after = save.tutorialRewards === undefined ? "chests" : "tutorialRewards";
+  return JSON.stringify(
+    Object.fromEntries(
+      Object.entries(save).flatMap(([key, value]) =>
+        key === after
+          ? [
+              [key, value],
+              ["firstRaidDone", true],
+            ]
+          : [[key, value]],
+      ),
+    ),
+  );
+}
+
+export function inVersion46(former: string): string {
+  return withoutJunctions(
+    withFirstRaid(former).replace(/("sharedUpkeep":\d+)\}/, '$1,"donations":0,"helping":0}'),
+  )
     .replace(/("junctions":\d+)\}/g, '$1,"spliceosome":0}')
     .replace(
       /"boosts":(\d+),"drills"/,
@@ -95,5 +128,5 @@ export function inVersion45(former: string): string {
 }
 
 export function renumbered(former: string, version: number): string {
-  return inVersion45(former).replace(`"version":${String(version)}`, '"version":45');
+  return inVersion46(former).replace(`"version":${String(version)}`, '"version":46');
 }

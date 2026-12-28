@@ -18,7 +18,8 @@ import { TabPages } from "./TabPages";
 
 vi.mock("./OnDemandViews", async (original) => {
   const { RankingSheet } = await import("./RankingSheet");
-  return { ...(await original<typeof OnDemandNow>()), RankingSheet };
+  const HeroesView = ({ isHeld }: { readonly isHeld: boolean }) => (isHeld ? "retenu" : "libre");
+  return { ...(await original<typeof OnDemandNow>()), RankingSheet, HeroesView };
 });
 
 const { readFileSync } = (
@@ -59,8 +60,14 @@ const noop = (): void => undefined;
 function page(
   place: Place,
   tier: number,
-  { member = false, lang = "fr" }: { readonly member?: boolean; readonly lang?: Lang } = {},
+  options: {
+    readonly member?: boolean;
+    readonly lang?: Lang;
+    readonly pending?: boolean;
+    readonly announcing?: boolean;
+  } = {},
 ): string {
+  const { member = false, lang = "fr", pending = false, announcing = false } = options;
   const state: PlayerState = { ...base, tier, alliance: member ? alliance : null };
   return renderToStaticMarkup(
     createElement(TabPages, {
@@ -71,6 +78,8 @@ function page(
       waiting: { apex: { count: 1, tone: "reward" }, reports: { count: 4, tone: "alert" } },
       onRubric: noop,
       onScene: noop,
+      news: { pending },
+      announcing,
       community: null,
       feeds: { news: "fil", chat: "discussion" },
       incoming: null,
@@ -115,6 +124,13 @@ describe("les pages d'un onglet, en une seule rangée (ADR 0172)", () => {
   it("une page seule, ou une page qu'un organite ouvre, n'a pas de rangée", () => {
     expect(names(page({ tab: "map", rubric: "calendar" }, 12))).toEqual([]);
     expect(names(page({ tab: "stories", rubric: "reports" }, 5))).toHaveLength(3);
+  });
+
+  it("un combat, un bilan ou une annonce qui attend retient la page des coffres (G-18)", () => {
+    const chests: Place = { tab: "cell", rubric: "chests" };
+    expect(page(chests, 12)).toContain("libre");
+    expect(page(chests, 12, { pending: true })).toContain("retenu");
+    expect(page(chests, 12, { announcing: true })).toContain("retenu");
   });
 
   it("toucher une page la demande", () => {

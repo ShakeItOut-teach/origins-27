@@ -5812,6 +5812,96 @@ propriétaire. Les mesures faites avant ce jour, avec l'ancien robot, ne se comp
 
 **À surveiller** : `missingEvolutionLink`.
 
+## 2026-12-28 — La récolte lointaine compte à la durée (ADR 0242)
+
+**Intention :** une quête qu'on peut finir, et qui dit ce qu'elle demande.
+
+**Changement :** `quests.longTripMinutes`, récolte 10 et chasse 8. Avant, seuls les lieux et les proies de la
+bande la plus éloignée comptaient.
+
+**Mesure, grand pilleur, 23 mondes** (graines 1 à 23, monde 1000 + 7 × graine), avant puis après :
+
+| Quête finie             | Sortie des eaux (médiane) | Puissance (médiane)  | Place à la sortie   |
+| ----------------------- | ------------------------- | -------------------- | ------------------- |
+| 14 / 260 puis 226 / 261 | jour 24 puis 24           | 258 962 puis 257 605 | 1re dans 21 puis 23 |
+
+Avant, les deux autres mondes donnaient les places 5 et 17.
+
+**Dans le monde 27**, celui de `human.test.ts`, le grand pilleur : place 5 puis 11, sortie au jour 26 puis 26, plus
+tard dans la même journée. La borne du contrôle était la dixième place au plus : **elle était dépassée, le contrôle
+était rouge**. Le propriétaire l'a fait retirer dans ce seul monde (« Oui tu peux retirer », 28/12/2026, ADR 0242) ;
+les huit mondes de `pnpm test:mondes` la gardent.
+
+**Les autres rythmes**, avant puis après :
+
+| Joueur          | Monde | Sortie des eaux     | Puissance            |
+| --------------- | ----- | ------------------- | -------------------- |
+| Présent         | 27    | jour 25 puis 25     | 204 275 puis 212 677 |
+| Présent         | 1007  | jour 25 puis 23     | 213 415 puis 231 090 |
+| Présent         | 1014  | jour 25 puis 24     | 229 710 puis 229 280 |
+| Ne pille jamais | 27    | jamais puis jamais  | 163 255 puis 181 105 |
+| Ne pille jamais | 1007  | jamais puis jour 26 | 160 925 puis 164 485 |
+
+Toutes les saisons d'après ont été rejouées une fois la durée arrondie comme sur la fiche : mêmes chiffres.
+
+**Pas mesuré** : le rythme « Quatre visites » ; le défi de chasse, que les robots ne gagnent jamais (0 sur 86 avant et
+après) ; de vrais joueurs. `pnpm test:mondes` n'est pas encore lancé.
+
+## 2026-12-28 — La première attaque contre un rival coûte 0 énergie (ADR 0241)
+
+**Intention :** le tuto « Attaquer » ne bloque plus un joueur à court d'énergie.
+
+**Changement :** `rivals.raid.firstEnergy`, 0, une fois par saison ; les suivantes coûtent toujours 2 (`rivals.raid.energy`). Aucun autre
+chiffre : le petit cadeau du tuto se donne comme avant.
+
+**Mesure**, avec et sans ce changement, sur la même base (`6a0e226b`, qui contient la récolte lointaine de l'ADR 0242).
+
+**Joueur présent (dix connexions par jour), neuf mondes** : le jour où tout est au rang 20.
+
+| Graine / monde / place | 7/27/4 | 7/27/5 | 7/31/4 | 7/33/12 | 1/27/4 | 1/31/4 | 1/33/12 | 3/27/4 | 3/33/12 | Médiane |
+| ---------------------- | ------ | ------ | ------ | ------- | ------ | ------ | ------- | ------ | ------- | ------- |
+| Avant                  | 24     | 24     | 24     | 24      | 21     | 25     | 23      | 23     | 22      | 24      |
+| Après                  | 23     | 24     | 24     | 24      | 22     | 24     | 23      | 23     | 24      | 24      |
+
+La médiane ne bouge pas, et la borne du jour 24 (`human.test.ts`, monde 7/27/4) tient. Chaque monde bouge de zéro à deux jours, dans les
+deux sens : un départ différent change toute la suite de la saison du robot.
+
+**Le tournoi, dans les mêmes mondes.** « Pilleur » : ses duels contre le présent, sur trois ; il lui en faut deux. « Lignée » : les
+rencontres gagnées par la meilleure lignée, à armée égale, dans la pire des quatre parties (pilleur, présent, récolteur, paisible) ; huit est une lignée invincible, et le contrôle refuse.
+
+| Graine / monde / place | 7/27/4 | 7/27/5 | 7/31/4 | 7/33/12 | 1/27/4 | 1/31/4 | 1/33/12 | 3/27/4 | 3/33/12 |
+| ---------------------- | ------ | ------ | ------ | ------- | ------ | ------ | ------- | ------ | ------- |
+| Pilleur, avant         | 2      | 2      | 2      | 2       | **1**  | 2      | 2       | 2      | 2       |
+| Pilleur, après         | 2      | 2      | 2      | 2       | **1**  | 2      | 2       | 2      | 2       |
+| Lignée, avant          | 7      | 7      | 6,5    | 6,5     | 7      | 7      | 6,5     | 7,5    | 6,5     |
+| Lignée, après          | 7,5    | 7      | 6,5    | 7       | 6,5    | 7      | 6,5     | 7,5    | 7       |
+
+Le pilleur bat le récolteur et le paisible dans les neuf mondes, avant et après.
+
+**Les huit mondes de `pnpm test:mondes`.** « Tout au rang 20 » : pilleur / présent. Le récolteur ne bouge pas.
+
+| Graine / monde / place | 1/11/3  | 2/22/7  | 3/33/12 | 4/44/20 | 5/55/31 | 6/66/3  | 7/77/10 | 8/88/17 |
+| ---------------------- | ------- | ------- | ------- | ------- | ------- | ------- | ------- | ------- |
+| Rang 20, avant         | 22 / 22 | 22 / 23 | 24 / 22 | 24 / 24 | 24 / 25 | 24 / 22 | 21 / 23 | 23 / 24 |
+| Rang 20, après         | 23 / 24 | 23 / 22 | 24 / 24 | 24 / 23 | 24 / 25 | 23 / 24 | 23 / 23 | 23 / 23 |
+| Pilleur, avant         | 2       | 2       | 2       | 2       | 2       | 2       | 2       | 2       |
+| Pilleur, après         | 2       | 2       | 2       | 2       | 2       | 2       | 2       | 2       |
+| Lignée, avant          | 6,5     | 6,5     | 6,5     | 6,5     | 7,5     | 6       | 6,5     | 7       |
+| Lignée, après          | 6       | 7       | 7       | 6       | 7,5     | 6       | 6,5     | 6,5     |
+
+**Tous les contrôles des robots sont verts**, avec et sans ce changement : 172 dans `packages/bots`, 32 dans les huit mondes. Sur les seize
+mondes des deux tableaux (3/33/12 est dans les deux), le pilleur perd contre le présent dans un seul monde, avant comme après, et
+aucune lignée n'est invincible.
+
+**La marge est mince.** Sur la base d'avant la récolte lointaine (`23bf786f`), le même changement rendait trois contrôles rouges : dans le
+monde 7/27/4, le pilleur gagnait 1 duel sur 3 et une lignée 8 rencontres ; dans le monde 44, le grand pilleur avait tout au rang 20 au
+jour 25 au lieu de 24. Les bornes de ces trois contrôles, les mondes et les prix n'ont pas changé depuis ; seule la limite des dix premiers a quitté le monde 27 (ADR 0242). Un autre changement peut les faire revenir.
+
+**Pas mesuré** : de vrais joueurs.
+
+**À surveiller** : `raidFirst` par palier, et la part de `raidFirstTired`, les attaques que l'ancien prix aurait bloquées. La part des tutos
+« Attaquer » finis monte aussi à cause des attaques rentrées avant le tuto : elle ne dit pas si l'énergie bloquait.
+
 ## 2026-12-27 — Le bouclier de nuit passe à 8 h 30 (ADR 0240)
 
 **Demande.** Le propriétaire, le 27/12/2026 au soir : « Mettons un shield de nuit a 8h30. Vaut mieux plus que pas assez ».

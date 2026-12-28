@@ -21,6 +21,7 @@ export const frRivals = {
   "spy.troops": "Ses troupes (force d’attaque) : entre {a} et {b}.",
   "spy.troopsExact": "Ses troupes (force d’attaque) : {n}.",
   "action.raid": "Attaquer",
+  "action.raidOffered": "Offerte",
   "action.strikeRaid": "Attrapez la bulle.",
   "state.spied": "Espionné encore",
   "state.rivalClosed": "Sur ses gardes encore",

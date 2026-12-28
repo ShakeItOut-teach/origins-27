@@ -55,6 +55,7 @@ const props = (aim: MapAim | null): ComponentProps<typeof OceanView> => ({
   aim,
   kept,
   moving: false,
+  isZoneOpen: false,
   onOpen: noop,
   onPick: noop,
   tools: 2,

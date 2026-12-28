@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { boostsKept } from "./boost";
 import { deserializeState, serializeState } from "./index";
-import { inVersion45 } from "./save-former.fixture";
+import { inVersion46, renumbered } from "./save-former.fixture";
 import { SAVE_V45 } from "./saves-accelerateurs.fixture";
 import { SAVE_V44 } from "./saves-amis.fixture";
 
@@ -10,12 +10,12 @@ const HOUR = 3_600_000;
 const former = (boosts: string): string => SAVE_V44.replace('"boosts":10', `"boosts":${boosts}`);
 
 describe("l'exemple figé de la version 45 (B-20, ADR 0219)", () => {
-  it("se relit et se réécrit à l'identique, un accélérateur entamé compris", () => {
+  it("se relit et se réécrit dans la version courante, un accélérateur entamé compris", () => {
     expect(SAVE_V45).toContain('"version":45');
     const state = deserializeState(SAVE_V45);
     expect(state.boostMs).toBe(10 * HOUR - 108_600);
     expect(boostsKept(state)).toBe(10);
-    expect(serializeState(state)).toBe(SAVE_V45);
+    expect(serializeState(state)).toBe(renumbered(SAVE_V45, 45));
   });
 
   it("refuse une réserve absente, cassée ou négative", () => {
@@ -39,7 +39,7 @@ describe("une partie de la version 44 (B-20, C-16)", () => {
   it("ne change que de numéro et d'unité", () => {
     const state = deserializeState(SAVE_V44);
     expect(serializeState(state)).toBe(
-      inVersion45(SAVE_V44).replace('"version":44', '"version":45'),
+      inVersion46(SAVE_V44).replace('"version":44', '"version":46'),
     );
     expect(serializeState(state)).not.toContain('"boosts":10');
   });

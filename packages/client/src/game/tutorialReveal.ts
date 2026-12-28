@@ -56,6 +56,9 @@ export interface Revealable {
   readonly scrollIntoView: (options: ScrollIntoViewOptions) => void;
 }
 
+const GUIDE_BELOW = ".rival, .cut-row";
+const GUIDE_DEPTH = 43;
+
 export function revealTarget(
   element: Revealable,
   done: WeakSet<object>,
@@ -66,7 +69,8 @@ export function revealTarget(
   if (element.closest(FIXED_BARS) !== null) return false;
   const box = element.getBoundingClientRect();
   const room = element.closest(SHEET)?.getBoundingClientRect() ?? screen(box);
-  if (fitsIn(room, box)) return false;
+  const below = element.closest(GUIDE_BELOW) === null ? 0 : GUIDE_DEPTH;
+  if (fitsIn(room, { top: box.top, bottom: box.bottom + below })) return false;
   element.scrollIntoView({ block: "center" });
   return true;
 }

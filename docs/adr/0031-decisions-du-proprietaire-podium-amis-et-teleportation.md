@@ -7,6 +7,9 @@ Mise à jour du 01/12/2026 : le propriétaire a répondu ensuite aux six points 
 valable 3 jours. La liste « Ce qui reste à préciser pour R-139 » de l'ADR 0032 remplace
 celle-ci.
 
+Mise à jour du 28/12/2026 : changée par l'ADR 0243 : on peut redescendre d'une zone. Sa règle « une fois par
+étage, redescendre et remonter ne ferait rien de plus » s'applique.
+
 ## Contexte
 
 L'ADR 0030 laissait quatre points ouverts dans sa liste « Ce qui reste à préciser pour R-139 ».
@@ -75,9 +78,9 @@ ferait rien de plus »
   aussi une téléportation. Il y met sa règle : une seule par étage ; redescendre puis remonter
   n'en donne pas de nouvelle.
 - Lecture, à confirmer : un « étage » est une zone, et « monter d'étage », c'est « Remonter ».
-- Fait : aujourd'hui, on ne peut pas redescendre. « Remonter » est définitif (`migrate` dans
-  `packages/core/src/apply.ts`). La règle « une fois par étage » reste utile si la descente
-  arrive un jour.
+- Fait, jusqu'au 28/12/2026 : on ne pouvait pas redescendre. Depuis l'ADR 0243, on le peut, et la
+  règle « une fois par étage » s'applique : le jour où la téléportation de l'étage sera codée, la
+  partie devra garder la zone la plus haute déjà récompensée.
 
 Réponse sur le prix : « Aucun, offert. »
 

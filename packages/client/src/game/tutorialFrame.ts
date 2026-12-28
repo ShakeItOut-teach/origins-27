@@ -9,6 +9,8 @@
 /** La marque posée sur l'élément que montre le tuto. */
 export const FRAME = "data-tuto-ring";
 
+export const ALSO = "data-tuto-also";
+
 /** Ce qu'il faut d'un élément pour le marquer. */
 export interface Framable {
   readonly setAttribute: (name: string, value: string) => void;
@@ -34,4 +36,14 @@ export function moveFrame(
   if (previous === next?.element) return;
   previous?.removeAttribute(FRAME);
   next?.element.setAttribute(FRAME, frameValue(next.position));
+}
+
+export function moveAlso<T extends Framable>(
+  previous: ReadonlySet<T>,
+  next: readonly T[],
+): ReadonlySet<T> {
+  const kept = new Set(next);
+  for (const element of previous) if (!kept.has(element)) element.removeAttribute(ALSO);
+  for (const element of kept) if (!previous.has(element)) element.setAttribute(ALSO, "");
+  return kept;
 }

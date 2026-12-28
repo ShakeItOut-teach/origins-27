@@ -72,7 +72,7 @@ export const enTutorials = {
   "tuto.BuildQueue.goal": "Start one build, then another.",
   "tuto.BuildQueue.know": "They start on their own, one after the other, even while you are away.",
   "tuto.Attack.title": "Attacking a rival",
-  "tuto.Attack.goal": "Attack a rival.",
+  "tuto.Attack.goal": "Attack any rival you like.",
   "tuto.Attack.know": "Your attack must beat their guard. The right cell type counts for more.",
   "tuto.Spy.title": "Spying",
   "tuto.Spy.goal": "Spy on a rival.",

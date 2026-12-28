@@ -39,6 +39,10 @@ Au palier des étoiles (ADR 0207) : sur `--bar`, bordée du filet, elle pend sou
 
 Pour choisir qui mène ou qui garde (ADR 0208), dans l'envoi et sous chaque place du Symbiosome : des médaillons de 40 px côte à côte, 56 px au moins pour le doigt, le plus fort d'abord, sa force dessous en Plex Mono. Celui qui tient la place : un anneau à l'accent, sa force à l'accent. Parti : éteint, le temps avant son retour. Une marque de 14 px dans un rond de 20 px au coin dit où il est. Elle glisse au doigt, un médaillon coupé au bord dit la suite, passe à la ligne à la souris.
 
+### Coffre d'une quête finie
+
+Au moment calme, la page des coffres s'ouvre d'elle-même, le bouton « Prendre » de la quête à l'écran, avec son point or et le focus ; rien d'autre ne bouge, le joueur touche (ADR 0239). Au troisième coffre pris ainsi, une fenêtre au centre l'explique, une fois : deux lignes, « Continuer » en principal, « Ne plus m'y mener » en discret. Dans les Réglages, une ligne se coupe et se rallume d'un toucher, son état écrit à droite : « Activé » en `--text`, « Coupé » en `--ink-soft`.
+
 ## Les bâtiments
 
 ### Bouton de niveau
@@ -84,7 +88,8 @@ proie, un rival ou un renfort. En tête, l'image, le nom et une ligne de chiffre
 le temps et l'énergie seulement si l'on peut l'attaquer, ADR 0220) ; puis « Tout »,
 « 1/3 » et « Juste assez », celui du groupe montré au filet et au texte à l'accent sur le fond levé ;
 puis une ligne par cellule fille, éteinte à zéro, qui défile. En bas, fixe : le verdict, la jauge et
-le bouton principal, qui dit combien partent. Empêché, la raison en corail prend la place du verdict,
+le bouton principal, qui dit combien partent. À la première attaque contre un rival, une seconde ligne dit
+« Offerte » en 12 px, puis l'éclair et son chiffre, à la taille des autres coûts de la fiche et à la couleur du texte du bouton (ADR 0241). Empêché, la raison en corail prend la place du verdict,
 dans la seule colonne de ce bouton, jamais au-dessus d'« Espionner » (ADR 0220). Sur la jauge, un seul
 chiffre est un repère blanc (la garde exacte, ou la défense qu'a lue l'espion chez un autre joueur, qui
 laisse le verdict incertain) ; une garde estimée est une plage hachurée entre deux repères.
@@ -167,6 +172,15 @@ jamais la proie qu'il faut toucher pendant le combat.
   tableau, 132 en tête de fiche.
 - Arrivée (ADR 0231) : le bouton « lecture » du film, un rond de 96 px et son triangle de 48 ; 80 et 40
   dans une fenêtre de moins de 540 px de large et de 540 px de haut au plus.
+- Guide des tutos (ADR 0235) : 52 px, la couleur de la signature sur un détour de nuit ; 112 px dans la
+  fenêtre d'accueil. Il touche ce qu'il montre sans cacher ni son nom, ni son prix, ni son point : debout
+  sur le bord droit d'un bouton, à mi-hauteur, à droite d'un médaillon ou d'un repère du haut, au coin opposé au point d'un lieu de la
+  carte, au-dessus de la barre des onglets. Il ne sort ni de l'écran ni de la page, et ne fait bouger aucun libellé.
+  Quand plusieurs choix se valent (les rivaux à attaquer), il reste sur le premier. Tous portent un cadre
+  double de 4 px, posé sur leur filet : il respire sur le premier, il est fixe sur les autres (ADR 0241). Au clavier, le
+  cadre de l'élément montré passe à l'accent et ne respire plus tant qu'il a le focus.
+- Fenêtre d'accueil du guide (ADR 0235) : la petite cellule, deux phrases de deux lignes au plus chacune
+  de 320 à 1280 px de large, « Non merci » discret et « Je te suis » blanc.
 - Envoi (ADR 0174) : 88 px en tête, 40 en tête d'une fiche étroite. Rangée des héros (ADR 0208) :
   40 px, sa marque de 14 dans un rond de 20.
 - Photo de profil (ADR 0191, 0193, 0216) : 140 px en aperçu et dans la fiche d'un joueur (104 sous 600 px de haut, ADR 0226), 60 dans une case

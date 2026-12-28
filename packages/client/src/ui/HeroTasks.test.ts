@@ -42,6 +42,40 @@ function voice(home: Home): { readonly zone: Key | null; readonly said: Key | nu
   return { zone: zone?.key ?? null, said: said?.key ?? null };
 }
 
+describe("les quêtes de longue sortie", () => {
+  it("écrivent la durée qu'elles demandent", () => {
+    const quest = { target: 1, progress: 0, claimed: false };
+    const quests = {
+      day: 1,
+      items: [
+        { ...quest, id: "farExpedition", challenge: false },
+        { ...quest, id: "challengeFarHunt", challenge: true },
+      ] as const,
+    };
+    for (const [lang, harvest, hunt] of [
+      [
+        "fr",
+        "Ramenez une récolte d’au moins 10\u00A0minutes",
+        "Gagnez une chasse d’au moins 8\u00A0minutes",
+      ],
+      [
+        "en",
+        "Bring back a harvest of 10\u00A0minutes or more",
+        "Win a hunt of 8\u00A0minutes or more",
+      ],
+    ] as const) {
+      const html = renderToStaticMarkup(
+        createElement(HeroTasks, {
+          state: { ...state, quests },
+          ...{ lang, taken: null, takes: 0, onClaim: () => null },
+        }),
+      );
+      expect(html).toContain(`<strong>${harvest}</strong>`);
+      expect(html).toContain(`<strong>${hunt}</strong>`);
+    }
+  });
+});
+
 describe("le coffre d'une quête pris", () => {
   it("un coffre qui donne de l'énergie la montre et la dit", () => {
     const taken = { sugar: 0, bricks: 0, proteins: 0, energy: 2, boosts: 0 };
@@ -72,6 +106,7 @@ describe("le coffre d'une quête pris", () => {
       view: "chests",
       send,
       onScene: () => undefined,
+      isHeld: false,
       onView: () => undefined,
     });
     const home = (): Home => {
@@ -117,6 +152,7 @@ describe("depuis la fiche d'un héros, le chemin des coffres (G-38)", () => {
       view: "chests",
       send: () => ({ ok: false, error: "locked" }),
       onScene: () => undefined,
+      isHeld: false,
       onView: (next) => views.push(next),
     });
     type Page = ReactElement<{ readonly onOpenHero?: (hero: HeroId) => void }>;

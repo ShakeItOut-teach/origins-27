@@ -97,6 +97,7 @@ export {
 export type { PlayerNameGesture, PlayerNameRules } from "./player-name";
 export {
   BOOST_GESTURES,
+  FIRST_RAID_GESTURES,
   GESTURE_KEEP_DAYS,
   GESTURE_MAX,
   GESTURES,
@@ -108,6 +109,7 @@ export {
 } from "./gestures";
 export type {
   BoostGesture,
+  FirstRaidGesture,
   DonationGesture,
   Gesture,
   Gestures,
@@ -183,6 +185,7 @@ export {
   ZONE_SCIENCE_KEYS,
   zoneNameKey,
   zoneScienceKey,
+  zoneTowardKey,
 } from "./i18n/keys";
 export { en } from "./i18n/en";
 export { LEXICON, enScience, frScience } from "./i18n/science";

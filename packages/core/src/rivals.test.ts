@@ -61,7 +61,12 @@ function party(values: Partial<Record<TroopId, number>>): Record<TroopId, number
  */
 function atTier5(troops: Partial<Record<TroopId, number>> = {}, seed = 7): PlayerState {
   const state = newcomer(troops, seed);
-  return { ...state, shieldUntil: T0 + 12 * HOUR, nextRaidAt: T0 + 19 * HOUR };
+  return {
+    ...state,
+    shieldUntil: T0 + 12 * HOUR,
+    nextRaidAt: T0 + 19 * HOUR,
+    firstRaidDone: true,
+  };
 }
 
 /** Un joueur qui vient d'arriver au palier 5, riche, avec les cellules filles demandées. */
@@ -802,7 +807,7 @@ describe("garanties du moteur avec les rivaux", () => {
       organelles: Object.fromEntries(Object.entries(organelles).filter(([key]) => key !== "wall")),
     });
     const back = deserializeState(text);
-    expect(back.version).toBe(45);
+    expect(back.version).toBe(46);
     expect(back.organelles.wall).toBe(0);
     expect(back.nextRaidAt).toBeNull();
     expect(back.troops.hunter).toBe(3);

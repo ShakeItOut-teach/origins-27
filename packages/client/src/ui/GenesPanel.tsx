@@ -71,7 +71,13 @@ export function GenesPanel(props: Props) {
     shown !== null && grid.some((row) => row.row === shown.row && row.state !== "done");
 
   return (
-    <div className="genes" data-testid="genes" ref={root} tabIndex={-1}>
+    <div
+      className="genes"
+      data-testid="genes"
+      data-draft={picks.length > 0 ? "" : undefined}
+      ref={root}
+      tabIndex={-1}
+    >
       <ResearchHead
         {...{ state, lang, title }}
         gesture={help.gesture}

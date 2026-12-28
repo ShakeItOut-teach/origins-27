@@ -291,7 +291,7 @@ export async function contextFor(
 ): Promise<OrderContext> {
   if (war === undefined) return { context: undefined, targetId: null };
   // Un déplacement : le joueur est-il attaqué ? Seule la file le sait (R-141).
-  if (order.type === "moveCell") {
+  if (order.type === "moveCell" || order.type === "descend") {
     return { context: { underAttack: await war.underAttack(playerId) }, targetId: null };
   }
   if (order.type === "reinforceAlly") {
