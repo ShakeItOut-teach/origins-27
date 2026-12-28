@@ -189,7 +189,9 @@ async function chests(page, size, name) {
     ...problem(seen.sideways, "la page déborde"),
   ];
   if (CHESTS[name].length > 1) {
-    await touch(page, byId("legend-open"));
+    await touch(page, `[role="dialog"] ${byId("legend-open")}`);
+    const named = await page.evaluate(`document.querySelector('[data-legend="chest"]') !== null`);
+    found.push(...problem(!named, "le « ? » du bilan ne nomme pas le coffre"));
     await shoot(page, OUT, size, `${LANG}-${name}-aide`);
   }
   return found;
