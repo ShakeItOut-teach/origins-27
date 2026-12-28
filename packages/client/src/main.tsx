@@ -7,7 +7,7 @@ import "./ui/Notes.css";
 import "./theme/plate.css";
 import "./theme/motion.css";
 import "./theme/pinch.css";
-import { StrictMode, useEffect, useState, useSyncExternalStore } from "react";
+import { StrictMode, useState, useSyncExternalStore } from "react";
 import { createRoot } from "react-dom/client";
 import { browserSide, moveAgain, settleAddress } from "./addressBoot";
 import { bringsCode, createApi, isLinkReturn } from "./game/api";
@@ -20,6 +20,7 @@ import { Raiding } from "./game/raiding";
 import { countGesturesOn, noteGesture } from "./game/gestures";
 import { dropOrphanGame } from "./game/orphanGame";
 import { isNotifyOpen, openedFromNotification } from "./game/notify";
+import { Languages, deviceLanguage } from "./game/language";
 import { followVisibility } from "./game/pageVisibility";
 import { keepPinchSettingOn, viewportContent } from "./game/pinch";
 import { keepSoundSettingsOn } from "./game/soundSettings";
@@ -30,8 +31,7 @@ import { forgetArrival } from "./game/arrival";
 import { friendAddress, keepFriend } from "./game/friendLink";
 import { sanctionTexts } from "./game/sanction";
 import { stopWhenTooOld } from "./game/tooOld";
-import { initialLang, saveLang } from "./game/text";
-import type { Lang } from "./game/text";
+import { initialLang } from "./game/text";
 import { deviceKind, installMode, rememberSource, sourceOf } from "./game/visit";
 import type { Installer } from "./game/visit";
 import { CrashScreen } from "./ui/CrashScreen";
@@ -48,6 +48,7 @@ import { Voice } from "./ui/Voice";
 const rootElement = document.getElementById("root");
 if (rootElement === null) throw new Error("Élément #root introuvable");
 const root = createRoot(rootElement);
+const language = deviceLanguage();
 
 // Le déménagement vers la nouvelle adresse (ADR 0132) passe avant tout : à l'ancienne adresse,
 // la page part pour la nouvelle avant d'avoir rien lu, rien créé ni rien demandé au serveur.
@@ -132,6 +133,10 @@ if (import.meta.env.PROD && "serviceWorker" in navigator) {
     void navigator.serviceWorker.register("/sw.js").catch(() => undefined);
   });
 }
+
+await language.open((lang) => {
+  root.render(<CrashScreen lang={lang} reason="silent" />);
+});
 
 // Essai accéléré (×60, ×600) : une partie à part, sur l'appareil, sans serveur.
 const speed = readSpeed(window.location.search, window.localStorage);
@@ -261,12 +266,7 @@ const desk = api === null ? null : { ask: api.community.friends, clock, link: pl
 const reportDesk = api === null ? null : { ask: api.community.playerName, store };
 
 function Root() {
-  const [lang, setLang] = useState<Lang>(() =>
-    initialLang(window.localStorage, navigator.languages),
-  );
-  useEffect(() => {
-    document.documentElement.lang = lang;
-  }, [lang]);
+  const lang = useSyncExternalStore(language.subscribe, language.lang);
   const sanction = useSyncExternalStore(store.subscribe, store.getSanction);
   const raiding = useSyncExternalStore(store.subscribe, store.getRaiding);
   const [addressView, setAddressView] = useState<AddressView | null>(addressBoot?.view ?? null);
@@ -336,11 +336,7 @@ function Root() {
                   window.location.reload();
                 }}
                 lang={lang}
-                onSwitchLang={() => {
-                  const next = lang === "fr" ? "en" : "fr";
-                  saveLang(window.localStorage, next);
-                  setLang(next);
-                }}
+                onSwitchLang={language.change}
               />
             </Raiding.Provider>
           </NameReports.Provider>
@@ -352,6 +348,8 @@ function Root() {
 
 root.render(
   <StrictMode>
-    <Root />
+    <Languages.Provider value={language}>
+      <Root />
+    </Languages.Provider>
   </StrictMode>,
 );

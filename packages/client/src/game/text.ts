@@ -1,9 +1,12 @@
 /** Textes et mise en forme des nombres, dans la langue du joueur. */
 import { MICRO } from "@o27/core";
-import { en, enScience, fr, frScience } from "@o27/data";
 import type { TextKey } from "@o27/data";
+import { writeText } from "./shelf";
+import type { Shelf } from "./shelf";
+import { spokenText } from "./spoken";
+import type { Lang } from "./spoken";
 
-export type Lang = "fr" | "en";
+export type { Lang } from "./spoken";
 
 /** La locale d'une langue du jeu, pour les formateurs d'Intl. */
 export function localeOf(lang: Lang): string {
@@ -64,14 +67,9 @@ export function pickText<K extends string>(
   return (real ? terms[key] : undefined) ?? simple[key];
 }
 
-const GAME_TEXTS: WordSets<TextKey> = {
-  fr: { simple: fr, terms: frScience },
-  en: { simple: en, terms: enScience },
-};
-
 /** Un texte dans la langue du joueur, avec le mot simple ou le vrai terme selon son réglage. */
 export function translate(lang: Lang, key: TextKey, real: boolean = science): string {
-  return pickText(GAME_TEXTS, lang, key, real);
+  return spokenText(lang, key, real);
 }
 
 /** Une quantité de ressource, en unités entières. */
@@ -255,6 +253,6 @@ export function initialLang(storage: Pick<Storage, "getItem">, languages: readon
   return saved === "fr" || saved === "en" ? saved : detectLang(languages);
 }
 
-export function saveLang(storage: Pick<Storage, "setItem">, lang: Lang): void {
-  storage.setItem(LANG_KEY, lang);
+export function saveLang(shelf: Shelf, lang: Lang): void {
+  writeText(shelf, LANG_KEY, lang);
 }

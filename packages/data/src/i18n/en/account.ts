@@ -38,6 +38,10 @@ export const enAccount = {
   "menu.names": "Reported names",
   "menu.delete": "Delete my account",
   "menu.language": "Language: English",
+  "language.wait": "French is on its way…",
+  "language.failed": "French did not arrive. Check the connection, then tap here to try again.",
+  "language.stuck":
+    "French still has not arrived. Check the connection, then tap here to reload the page.",
   "menu.words": "The words of the game: real words or plain words",
   "menu.back": "Back",
   "feedback.title": "Your opinion",

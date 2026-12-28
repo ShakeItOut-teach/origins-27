@@ -37,6 +37,11 @@ export const frAccount = {
   "menu.names": "Noms signalés",
   "menu.delete": "Supprimer mon compte",
   "menu.language": "Langue : français",
+  "language.wait": "L’anglais arrive…",
+  "language.failed":
+    "L’anglais n’est pas arrivé. Vérifiez la connexion, puis touchez ici pour réessayer.",
+  "language.stuck":
+    "L’anglais n’est toujours pas arrivé. Vérifiez la connexion, puis touchez ici pour recharger la page.",
   "menu.words": "Les mots du jeu : vrais mots ou mots simples",
   "menu.back": "Retour",
   "feedback.title": "Votre avis",

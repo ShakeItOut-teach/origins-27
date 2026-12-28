@@ -711,7 +711,7 @@
       "packages/client/src/ui/SessionLostSheet.css": 1,
       "packages/client/src/ui/SessionLostSheet.tsx": 9,
       "packages/client/src/ui/SettingsEntries.css": 1,
-      "packages/client/src/ui/SettingsEntries.tsx": 8,
+      "packages/client/src/ui/SettingsEntries.tsx": 7,
       "packages/client/src/ui/SheetFacts.css": 3,
       "packages/client/src/ui/SheetFrame.css": 3,
       "packages/client/src/ui/SheetFrame.tsx": 7,

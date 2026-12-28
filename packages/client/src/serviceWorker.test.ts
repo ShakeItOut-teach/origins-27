@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { FILM_FILES } from "./game/arrivalFilm";
+import { withPreload } from "./languagePreload";
 
 const node = (
   globalThis as unknown as {
@@ -184,6 +185,19 @@ describe("la réserve de l'appareil change de nom (sw.js, ADR 0155)", () => {
     expect(await bodyOf(dispatch("fetch", file("/assets/lazy-def.js")))).toBe(
       "le code chargé à la demande",
     );
+  });
+
+  it("la langue du joueur, nommée par le script de la page, passe aussi", async () => {
+    const files = { fr: "/assets/texts-fr-abc.js", en: "/assets/texts-en-def.js" };
+    const { shelves, dispatch } = device("o27-v2", {
+      "/": html(withPreload('<script type="module" src="/assets/index-abc.js"></script>', files)),
+      "/assets/index-abc.js": js("jeu"),
+      "/assets/texts-fr-abc.js": js("français"),
+    });
+    await dispatch("activate");
+    const kept = [...(shelves.get(CACHE)?.entries.keys() ?? [])];
+    expect(kept).toContain(`${ORIGIN}/assets/texts-fr-abc.js`);
+    expect(kept).not.toContain(`${ORIGIN}/assets/texts-en-def.js`);
   });
 
   it("l'ancienne icône n'est jamais resservie : elle vient du réseau, la nouvelle", async () => {

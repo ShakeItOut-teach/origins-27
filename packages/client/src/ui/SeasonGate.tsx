@@ -23,6 +23,7 @@ import { translate } from "../game/text";
 import { ChatPanel } from "./ChatPanel";
 import { ClosedSeason } from "./ClosedSeason";
 import { CrashScreen } from "./CrashScreen";
+import { LanguageButton } from "./LanguageButton";
 import { AccountSheet, accountSheet } from "./LazyAccountSheet";
 import { FriendLink } from "./LazyFriendLink";
 
@@ -85,15 +86,7 @@ function Closed({
   const scene = useMemo(() => cellScene(state, describeCreature(state)), [state]);
   const top = (
     <>
-      <button
-        type="button"
-        className="lang"
-        aria-label={translate(lang, "action.switchLanguage")}
-        data-testid="lang"
-        onClick={onSwitchLang}
-      >
-        {translate(lang, "closing.otherLang")}
-      </button>
+      <LanguageButton lang={lang} onSwitchLang={onSwitchLang} />
       <button
         type="button"
         className="account-open"
