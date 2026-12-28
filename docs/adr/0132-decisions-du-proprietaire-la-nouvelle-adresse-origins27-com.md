@@ -258,6 +258,16 @@ l'ancienne adresse a déjà oublié sa session.
   redonnée à la visite suivante, et ce que ce compte aurait récolté entre-temps est remplacé.
 - **Un lien par courriel ouvert à l'ancienne adresse à l'instant même où un autre onglet emporte
   la partie** : la page a pu lire « aucun déménagement noté » juste avant qu'il ne le soit.
+- **Une partie ramenée ou gardée ici par un second onglet, pendant qu'une arrivée attend sa
+  réponse.** L'écran du passage (« La ramener ici » qui aboutit, « La garder ici », ou un don
+  périmé, ADR 0237) remplace alors le compte provisoire, qui rejoint les parties gardées. S'il
+  avait déjà pris le code et que la réponse s'était perdue, l'autre partie présente le code, la
+  base répond qu'il est parti, et plus aucun appareil n'a la clé. C'est très rare : il faut un
+  iPhone ou un iPad, deux parties, deux onglets, une réponse perdue, et ce geste avant que le
+  premier onglet recharge. Refuser d'écrire, comme pour un don, enfermerait le joueur : ces
+  étapes n'ont pas de croix, et une arrivée peut rester notée si son compte est refusé.
+  Représenter le code avec le compte gardé demanderait de renouveler sa clé, de ranger la partie
+  du moment, puis de le supprimer : à concevoir à part.
 - **Un compte déjà ouvert à l'ancienne adresse par un lien refusé, avant cette version**, pendant
   un déménagement noté : à la visite suivante, sa clé est effacée si le code a moins d'une heure
   ou n'a jamais été pris ; plus tard, si la partie est arrivée, la clé reste mais ce compte ne
