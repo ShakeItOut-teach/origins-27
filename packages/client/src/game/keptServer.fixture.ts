@@ -38,15 +38,20 @@ const jwt = (player: string, n: number): string =>
 export function shelf(initial: Record<string, string> = {}) {
   const items = new Map(Object.entries(initial));
   const watchers = new Set<(key: string) => void>();
+  let room = Infinity;
+  const size = (): number => [...items.values()].reduce((sum, { length }) => sum + length, 0);
   return {
     items,
     locks: tabLocks(),
     refuses: new Set<string>(),
     refusesOnce: new Set<string>(),
     watchers,
+    fill: () => (room = size()),
     getItem: (key: string) => items.get(key) ?? null,
     setItem(key: string, value: string) {
       if (this.refusesOnce.delete(key) || this.refuses.has(key)) throw new Error("stockage plein");
+      if (size() - (items.get(key) ?? "").length + value.length > room)
+        throw new Error("stockage plein");
       items.set(key, value);
       for (const watcher of watchers) watcher(key);
     },

@@ -17,7 +17,8 @@ export type PassageNoteKind =
   | "refused"
   | "kept"
   | "shut"
-  | "failed";
+  | "failed"
+  | "full";
 
 export type PassageAct = "find" | "play" | "cancel" | "back" | "again" | "retry";
 type Look = "main" | "quiet";
@@ -29,7 +30,7 @@ interface Note {
 }
 
 const plain = (
-  kind: "failed" | "refused" | "expired" | "ready" | "ask",
+  kind: "failed" | "full" | "refused" | "expired" | "ready" | "ask",
 ): Pick<Note, "title" | "texts"> => ({
   title: `passage.${kind}.title`,
   texts: () => [`passage.${kind}.text`],
@@ -68,6 +69,7 @@ const NOTES: Readonly<Record<Exclude<PassageNoteKind, "loading">, Note>> = {
     acts: [["play", "main"]],
   },
   failed: { ...plain("failed"), acts: [["retry", "main"]] },
+  full: { ...plain("full"), acts: [["retry", "main"]] },
 };
 
 function nameOf(words: PassageWords, kind: PassageNoteKind, act: PassageAct): string {

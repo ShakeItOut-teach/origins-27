@@ -2,6 +2,7 @@ import {
   ask,
   freshSession,
   guestSession,
+  keepStep,
   numberIn,
   oneTab,
   putSession,
@@ -48,7 +49,7 @@ function leave(deps: PassageDeps, code: string, by: Session): Promise<Give> {
       throw new Error("une autre partie est ouverte");
     const receipt = newSecret(crypto);
     const give: Give = { step: "give", receipt, code, session, until: 0, guest: null };
-    savePassage(storage, give);
+    keepStep(deps, give);
     storage.setItem(SESSION_KEY, "");
     return Promise.resolve(give);
   });
@@ -66,7 +67,7 @@ async function askAsGuest(deps: PassageDeps, give: Give, body: unknown): Promise
     if (known.status !== 401) return known;
   }
   const guest = await guestSession(deps);
-  savePassage(deps.storage, { ...give, guest });
+  keepStep(deps, { ...give, guest });
   return withAccess(deps, "passage", body, guest);
 }
 
@@ -97,7 +98,7 @@ async function send(deps: PassageDeps, give: Give): Promise<GiveView> {
   const said = await saidIn(reply);
   if (said.status === "ready") {
     const until = deps.now() + numberIn(said, "left");
-    savePassage(deps.storage, { ...give, until });
+    keepStep(deps, { ...give, until });
     return { kind: "ready", until };
   }
   if (said.status === "gone") return away(deps);

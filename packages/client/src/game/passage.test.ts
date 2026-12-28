@@ -653,7 +653,7 @@ describe("ce que l'appareil garde (F-19)", () => {
         desk.give(codeOn(here));
       }),
     ).toBe("failed");
-    expect(there.desk?.view()).toMatchObject({ closes: true });
+    expect(there.desk?.view()).toMatchObject({ closes: true, full: true });
     expect(player(server, browser)).toBe("NAVIGATEUR");
     expect(server.sentTo("passage-code")).toHaveLength(1);
     expect(browser.storage.getItem(GESTURES_KEY)).toBeNull();

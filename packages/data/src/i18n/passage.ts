@@ -112,6 +112,8 @@ export const frPassage = {
     "Pour la jouer, touchez «\u00a0Continuer\u00a0», puis «\u00a0Rouvrir ma partie d’avant\u00a0».",
   "passage.failed.title": "Le jeu ne répond pas",
   "passage.failed.text": "Aucune partie n’est perdue. Vérifiez la connexion, puis réessayez.",
+  "passage.full.title": "Cet appareil n’a plus de place",
+  "passage.full.text": "Aucune partie n’est perdue. Libérez de la place, puis réessayez.",
 } as const;
 
 export type PassageTextKey = keyof typeof frPassage;
@@ -203,4 +205,6 @@ export const enPassage = {
   "passage.refused.way": "To play it, tap “Continue”, then “Open my previous game again”.",
   "passage.failed.title": "The game is not answering",
   "passage.failed.text": "No game is lost. Check the connection, then try again.",
+  "passage.full.title": "This device is out of space",
+  "passage.full.text": "No game is lost. Free up some space, then try again.",
 } as const satisfies Readonly<Record<PassageTextKey, string>>;

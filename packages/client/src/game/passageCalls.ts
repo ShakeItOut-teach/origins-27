@@ -1,6 +1,8 @@
 import { forgetArrival } from "./arrival";
 import { dropKept, keepAside } from "./keptGames";
 import type { PassageCrypto } from "./passageCrypto";
+import { StorageFullError, savePassage } from "./passageRecord";
+import type { Passage } from "./passageRecord";
 import {
   REFRESH_PATH,
   SESSION_KEY,
@@ -12,6 +14,7 @@ import {
   withLock,
 } from "./session";
 import type { Post, Session, SessionLocks, SessionStorage } from "./session";
+import { writeText } from "./shelf";
 import { SAVE_KEY } from "./store";
 
 export type PassageStorage = SessionStorage & Pick<Storage, "removeItem">;
@@ -33,9 +36,20 @@ const GAME = "/functions/v1/jeu/";
 export const oneTab = <T>(deps: PassageDeps, run: () => Promise<T>): Promise<T> =>
   withLock(deps.locks, run, PASSAGE_LOCK);
 
+export function keepStep({ storage }: PassageDeps, passage: Passage): void {
+  try {
+    savePassage(storage, passage);
+  } catch {
+    storage.removeItem(SAVE_KEY);
+    savePassage(storage, passage);
+  }
+}
+
 export async function openSession(deps: PassageDeps): Promise<Session> {
   const keeper = createSessionKeeper(deps);
-  return keeper.current() ?? keeper.renew();
+  const session = keeper.current() ?? (await keeper.renew());
+  if (loadSession(deps.storage, SESSION_KEY) === null) throw new StorageFullError();
+  return session;
 }
 
 export async function freshSession(deps: PassageDeps): Promise<Session> {
@@ -98,7 +112,7 @@ export async function renewed(deps: PassageDeps, old: Session): Promise<Session 
 
 export const putAside = ({ storage, locks, now }: PassageDeps, session: Session): Promise<void> =>
   withLock(locks, () => {
-    if (!keepAside(storage, session, now())) throw new Error("partie non rangée");
+    if (!keepAside(storage, session, now())) throw new StorageFullError();
     return Promise.resolve();
   });
 
@@ -111,8 +125,8 @@ export const putSession = (
     const current = loadSession(storage, SESSION_KEY);
     if (current !== null && isSamePlayer(current, session)) return Promise.resolve();
     const isKnown = current === null || known.some((one) => isSamePlayer(one, current));
-    if (!isKnown && !keepAside(storage, current, now())) throw new Error("autre partie non rangée");
-    storage.setItem(SESSION_KEY, JSON.stringify(session));
+    if (!isKnown && !keepAside(storage, current, now())) throw new StorageFullError();
+    if (!writeText(storage, SESSION_KEY, JSON.stringify(session))) throw new StorageFullError();
     dropKept(storage, session);
     if (current === null) return Promise.resolve();
     storage.removeItem(SAVE_KEY);

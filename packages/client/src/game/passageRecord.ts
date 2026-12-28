@@ -98,13 +98,20 @@ const READERS: Readonly<Record<Passage["step"], Reader>> = {
 const isStep = (step: unknown): step is Passage["step"] =>
   typeof step === "string" && Object.hasOwn(READERS, step);
 
+export class StorageFullError extends Error {
+  constructor() {
+    super("appareil plein");
+    this.name = "StorageFullError";
+  }
+}
+
 export function readPassage(storage: SessionStorage): Passage | null {
   const saved = readJson(storage, PASSAGE_KEY);
   return isRecord(saved) && isStep(saved.step) ? READERS[saved.step](saved) : null;
 }
 
 export function savePassage(storage: SessionStorage, passage: Passage): void {
-  if (!writeJson(storage, PASSAGE_KEY, passage)) throw new Error("passage non gardé");
+  if (!writeJson(storage, PASSAGE_KEY, passage)) throw new StorageFullError();
 }
 
 export function dropPassage(storage: SessionStorage): void {

@@ -4,6 +4,7 @@ import { dropKept } from "./keptGames";
 import {
   ask,
   asPlayer,
+  keepStep,
   numberIn,
   oneTab,
   putAside,
@@ -49,10 +50,10 @@ async function show(deps: PassageDeps, wait: Wait): Promise<ReceiveView> {
 }
 
 export async function newCode(deps: PassageDeps, back: boolean): Promise<ReceiveView> {
-  const { storage, crypto } = deps;
+  const { crypto } = deps;
   const keys = await newKeys(crypto);
   const wait: Wait = { step: "wait", secret: newSecret(crypto), keys, back, keep: null };
-  savePassage(storage, wait);
+  keepStep(deps, wait);
   const view = await show(deps, wait);
   noteGesture("passageCodeShown");
   return view;
@@ -82,7 +83,7 @@ async function take(
     coming: await unseal(crypto, wait.keys, said.sealed),
     here: current !== null && isSamePlayer(current, by) ? current : by,
   };
-  savePassage(storage, swap);
+  keepStep(deps, swap);
   return settle(deps, swap);
 }
 

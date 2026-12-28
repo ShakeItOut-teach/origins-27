@@ -4,7 +4,7 @@ import { cancelGiving, giveGame, lookAt, resumeGiving } from "./passageGive";
 import type { GiveView } from "./passageGive";
 import { choose, newCode, resumeReceiving } from "./passageReceive";
 import type { PassageGame, ReceiveView } from "./passageReceive";
-import { dropPassage, readPassage, savePassage } from "./passageRecord";
+import { StorageFullError, dropPassage, readPassage, savePassage } from "./passageRecord";
 import type { PassageKeep } from "./passageRecord";
 import { subscriber } from "./subscriber";
 
@@ -20,7 +20,7 @@ export type PassageView =
   | ReceiveView
   | EraseView
   | { readonly kind: "ask" | "loading" }
-  | { readonly kind: "failed"; readonly closes: boolean };
+  | { readonly kind: "failed"; readonly closes: boolean; readonly full: boolean };
 
 type Next = PassageView | { readonly kind: "play" } | null;
 
@@ -66,6 +66,11 @@ function show(room: Room, next: Next): void {
   else tell(room, { busy: false, ...(next === null ? {} : { view: next }) });
 }
 
+function failed({ deps }: Room, error: unknown): PassageView {
+  const closes = !HELD.has(readPassage(deps.storage)?.step);
+  return { kind: "failed", closes, full: error instanceof StorageFullError };
+}
+
 function run(room: Room, task: () => Promise<Next>): void {
   if (room.busy) return;
   room.turn += 1;
@@ -74,9 +79,8 @@ function run(room: Room, task: () => Promise<Next>): void {
     (next) => {
       show(room, next);
     },
-    () => {
-      const closes = !HELD.has(readPassage(room.deps.storage)?.step);
-      show(room, { kind: "failed", closes });
+    (error: unknown) => {
+      show(room, failed(room, error));
     },
   );
 }
@@ -109,7 +113,10 @@ function poll(room: Room): void {
     (next) => {
       if (room.turn === turn) show(room, next);
     },
-    () => undefined,
+    (error: unknown) => {
+      if (room.turn !== turn || !(error instanceof StorageFullError)) return;
+      tell(room, { view: failed(room, error), task: () => resume(room) });
+    },
   );
 }
 

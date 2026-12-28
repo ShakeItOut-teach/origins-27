@@ -206,7 +206,8 @@ describe("les autres écrans du passage", () => {
     [{ kind: "done" }, ["passage-play"], ["play"]],
     [{ kind: "refused", keep: "coming" }, ["passage-play"], ["play"]],
     [{ kind: "refused", keep: "here" }, ["passage-play"], ["play"]],
-    [{ kind: "failed", closes: false }, ["passage-retry"], ["retry"]],
+    [{ kind: "failed", closes: false, full: false }, ["passage-retry"], ["retry"]],
+    [{ kind: "failed", closes: false, full: true }, ["passage-retry"], ["retry"]],
   ] as unknown as readonly (readonly [PassageView, string[], string[]])[])(
     "%o : chaque bouton fait ce qu'il dit",
     (view, ids, said) => {
@@ -277,9 +278,18 @@ describe("les autres écrans du passage", () => {
 
   it("une panne au milieu d'un départ ne se ferme pas ; avant, si", () => {
     const closes = (yes: boolean) =>
-      open({ kind: "failed", closes: yes }).html.includes('aria-label="Fermer"');
+      open({ kind: "failed", closes: yes, full: false }).html.includes('aria-label="Fermer"');
     expect(closes(false)).toBe(false);
     expect(closes(true)).toBe(true);
+  });
+
+  it.each([
+    ["fr", "Libérez de la place", "connexion"],
+    ["en", "Free up some space", "connection"],
+  ] as const)("un appareil plein n'accuse pas la connexion (%s)", (lang, told, wrong) => {
+    const { html } = open({ kind: "failed", closes: true, full: true }, { lang });
+    expect(html).toContain(told);
+    expect(html).not.toContain(wrong);
   });
 
   it("chaque écran a un titre et aucun texte à trou, dans les deux langues", () => {
@@ -295,7 +305,7 @@ describe("les autres écrans du passage", () => {
         ...{ kind: "type" as const, code: "12345678", refusal },
       })),
       { kind: "confirm", code: "12345678", minutes: 1, by: { access: "a", refresh: "r" } },
-      { kind: "failed", closes: true },
+      ...[true, false].map((full) => ({ kind: "failed" as const, closes: true, full })),
       CHOICE,
       { kind: "erase", keep: "coming", coming: COMING, here: HERE },
     ];
