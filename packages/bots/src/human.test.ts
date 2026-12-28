@@ -299,6 +299,17 @@ describe("une saison au rythme humain (dix connexions par jour)", () => {
       expect(season.chests).toBe(372);
     });
 
+    it("premier chaque nuit en plus : 487 coffres, neuf garantis, et les essences seules ne suffisent toujours pas (ADR 0250)", () => {
+      const top = seasonHeroes(400, {
+        ...rhythm,
+        chestsBy: (day) => rhythm.chestsBy(day) + 5 * Math.min(23, Math.max(0, day - 4)),
+      });
+      expect(top.chests).toBe(487);
+      expect(top.guaranteedLegendaries + top.guaranteedMythics).toBe(9);
+      expect(top.legendaryByEssences).toBeLessThanOrEqual(5);
+      expect(top.mythicByEssences).toBe(0);
+    });
+
     it("un Légendaire ou un Mythique tous les 50 coffres : sept garantis dans la saison", () => {
       // « légendaire assuré au 50 ème », « Tous les 50 » (propriétaire, 19/12/2026).
       expect(guaranteed).toBe(7);

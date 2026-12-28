@@ -145,3 +145,6 @@ Dans les huit mondes et le monde 27, rien d'autre ne bouge : jours 22 à 24 du m
 
 **Les coffres de héros d'une saison** : `human.test.ts` compare les coffres des tâches à part de ceux de la ligue ; le total reste sous 372 + 23 nuits × 5 = 487, ce que
 gagne qui fait toutes ses tâches et finit premier chaque nuit. Le joueur du monde 27 en gagne 413.
+
+Qui fait tout et finit premier chaque nuit ouvre 487 coffres au lieu de 372 : neuf Légendaires ou Mythiques garantis au lieu de sept. Les essences seules ne suffisent
+toujours pas : un Légendaire pour 3,5 % de ces joueurs, 5 % permis, et jamais un Mythique.
