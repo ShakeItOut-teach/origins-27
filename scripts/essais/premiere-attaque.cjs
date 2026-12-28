@@ -101,9 +101,9 @@ const LIST = `(() => {
   const hides = (one) => {
     const text = document.createRange();
     text.selectNodeContents(one);
-    const { left, top, bottom } = box(text);
-    const right = Math.min(box(text).right, box(one).right);
-    return dots.some(([x, y]) => x > left && x < right && y > top && y < bottom);
+    const { left, top, right, bottom } = box(one.matches(".rival-guard") ? one : text);
+    const end = Math.min(right, box(one).right);
+    return dots.some(([x, y]) => x > left && x < end && y > top && y < bottom);
   };
   const crossed = (one) =>
     box(one.querySelector(".rival-guard")).right >
