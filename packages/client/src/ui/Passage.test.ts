@@ -301,7 +301,7 @@ describe("les autres écrans du passage", () => {
       { kind: "code", code: "12345678", until: NOW },
       { kind: "ready", until: NOW },
       { kind: "type", code: "", refusal: null },
-      ...(["wrong", "expired", "same", "tooMany"] as const).map((refusal) => ({
+      ...(["wrong", "expired", "same", "tooMany", "changed"] as const).map((refusal) => ({
         ...{ kind: "type" as const, code: "12345678", refusal },
       })),
       { kind: "confirm", code: "12345678", minutes: 1, by: { access: "a", refresh: "r" } },

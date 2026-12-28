@@ -52,6 +52,8 @@ export const frPassage = {
   "passage.type.same":
     "Ce code vient de la partie déjà ouverte ici. Tapez celui que {there} affiche.",
   "passage.type.tooMany": "Trop d’essais. Réessayez dans dix minutes.",
+  "passage.type.changed":
+    "La partie ouverte ici a changé\u00a0: rien n’est parti. Pour emporter celle d’ici maintenant, touchez «\u00a0Continuer\u00a0».",
   "passage.confirm.title": "Votre partie va quitter {here}",
   "passage.confirm.text":
     "Elle s’ouvrira sur l’appareil qui affiche ce code, demandé il y a {n}\u00a0min. Tout la suit\u00a0: votre cellule, votre alliance, vos amis.",
@@ -148,6 +150,8 @@ export const enPassage = {
   "passage.type.same":
     "This code comes from the game already open here. Type the code {there} shows.",
   "passage.type.tooMany": "Too many tries. Try again in ten minutes.",
+  "passage.type.changed":
+    "The game open here has changed: nothing has left. To take the one open here now, tap “Continue”.",
   "passage.confirm.title": "Your game is about to leave {here}",
   "passage.confirm.text":
     "It will open on the device showing this code, requested {n}\u00a0min ago. Everything follows: your cell, your alliance, your friends.",

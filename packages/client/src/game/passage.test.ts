@@ -481,7 +481,7 @@ describe("une autre partie s'ouvre entre-temps dans une autre fenêtre (ADR 0237
       await until(there, (desk) => {
         desk.give(code);
       }),
-    ).toBe("failed");
+    ).toBe("type");
     expect(player(server, browser)).toBe("AUTRE");
     expect(readPassage(browser.storage)?.step).toBe("type");
     expect(server.sentTo("passage-code").some(({ body }) => hasToken(body, "donner"))).toBe(false);
