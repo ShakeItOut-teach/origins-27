@@ -376,8 +376,8 @@ export const BALANCE: Balance = BalanceSchema.parse({
     cancelSpeedup: 10,
     placesPerBand: 2,
     bands: [
-      { energy: 1, seconds: 30, sugar: 60, bricks: 20, restSeconds: 120 },
-      { energy: 2, seconds: 180, sugar: 150, bricks: 50, restSeconds: 600 },
+      { energy: 1, seconds: 30, sugar: 60, bricks: 20, restSeconds: 60 },
+      { energy: 2, seconds: 60, sugar: 150, bricks: 50, restSeconds: 180 },
       { energy: 3, seconds: 600, sugar: 400, bricks: 120, restSeconds: 1800 },
     ],
   },
