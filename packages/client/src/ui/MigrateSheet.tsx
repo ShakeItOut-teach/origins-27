@@ -51,6 +51,9 @@ export function MigrateSheet(props: Props) {
     onClose();
     if (arrival !== null) onMoved(arrival);
   };
+  const refusal = descentRefusalKey(state, isAttacked);
+  const isLost = descentLost(props.refused);
+  const isRefused = isLost || refusal !== null || migrateRefusal(state, lang) !== null;
   const title =
     isLeaving && descent !== null
       ? toward("label.descendToZone", descent.zone)
@@ -65,15 +68,14 @@ export function MigrateSheet(props: Props) {
       onClose={onClose}
       side
     >
-      {!isLeaving && <RiseAbout {...props} />}
+      {!isLeaving && <RiseAbout {...props} isRefused={isRefused} />}
       <div className="zone-ways">
         {!isLeaving && offer !== null && <RiseWay {...props} onGo={go} />}
         {descent !== null && (
           <DescentPart
             {...{ state, lang, isLeaving }}
             offer={descent}
-            refusal={descentRefusalKey(state, isAttacked)}
-            isLost={descentLost(props.refused)}
+            {...{ refusal, isLost }}
             isMoved={isLeaving && leavesChosenCell(state)}
             onAsk={setAsked}
             onGo={() => {
@@ -86,7 +88,8 @@ export function MigrateSheet(props: Props) {
   );
 }
 
-function RiseAbout({ state, lang, onOpenStore }: Props) {
+function RiseAbout(props: Props & { readonly isRefused: boolean }) {
+  const { state, lang, onOpenStore } = props;
   const t = (key: TextKey): string => translate(lang, key);
   const offer = migrateOffer(state, state.now);
   if (offer === null) {
@@ -98,12 +101,14 @@ function RiseAbout({ state, lang, onOpenStore }: Props) {
   }
   return (
     <>
-      <p className="sheet-role">
-        {fillText(t("label.migrateAbout"), {
-          science: t(zoneScienceKey(offer.zone)),
-          text: t("label.migrateText"),
-        })}
-      </p>
+      {!props.isRefused && (
+        <p className="sheet-role">
+          {fillText(t("label.migrateAbout"), {
+            science: t(zoneScienceKey(offer.zone)),
+            text: t("label.migrateText"),
+          })}
+        </p>
+      )}
       <CostLine state={state} cost={offer.cost} lang={lang} />
       <StorageHint state={state} cost={offer.cost} lang={lang} onOpenStore={onOpenStore} />
     </>

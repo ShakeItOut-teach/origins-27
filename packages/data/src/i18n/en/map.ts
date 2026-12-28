@@ -35,9 +35,8 @@ export const enMap = {
   "label.migrateText": "Closer to the surface: richer deposits, better guarded rivals.",
   "label.descendToZone": "Go down to {zone}",
   "label.descendText": "{zone}, just below: poorer deposits, less guarded rivals. It is free.",
-  "label.descendPlace":
-    "Your spot will not be kept: rising back takes you to your home spot, or the nearest one if it is taken.",
-  "label.descendSure": "You are leaving this zone. Rising back to it will cost:",
+  "label.descendPlace": "Your spot is lost: on return, your home spot, or the nearest free one.",
+  "label.descendSure": "Rising back has its price:",
   "state.descendLost": "This way down was not taken. Touch “Go down” again.",
   "state.descendLeaving":
     "Your lineage is leaving the water from this zone: wait until it is out, in Season, APEX page.",
@@ -46,7 +45,7 @@ export const enMap = {
   "state.migrateBusy":
     "Daughter cells are out: wait for their return, or call them back with the marches button, on the map.",
   "state.busyAuto":
-    "Daughter cells are out, and automatic harvest sends them back as soon as they return: turn it off, or call them back with the marches button, on the map.",
+    "Automatic harvest sends your daughter cells out again as soon as they return: turn it off, or call them back with the marches button, on the map.",
   "state.busyHelping":
     "Your reinforcements are with an ally: wait for their return, after its fight.",
   "state.missing": "You are missing resources.",

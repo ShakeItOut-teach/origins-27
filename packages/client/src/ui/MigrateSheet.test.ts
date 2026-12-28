@@ -245,6 +245,12 @@ describe("chaque refus est écrit sous le bouton éteint (G-13, G-38)", () => {
       said("state.descendLeaving"),
     ],
   ];
+  it("un refus prend la place de ce qu'on trouve là-haut, pour tenir dans le demi-écran (G-16)", () => {
+    expect(open(player(2)).html()).toContain(said("label.migrateText"));
+    expect(open(player(2, { move: trip })).html()).not.toContain(said("label.migrateText"));
+    expect(open(player(2, { escort })).html()).not.toContain(said("label.migrateText"));
+  });
+
   it("celui de « Remonter » est sous « Remonter », avant « Redescendre »", () => {
     const html = open(player(2, { move: trip })).html();
     const at = (id: string): number => html.indexOf(`data-testid="${id}"`);

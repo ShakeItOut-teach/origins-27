@@ -35,8 +35,8 @@ export const frMap = {
   "label.descendText":
     "{zone}, juste en dessous\u00A0: gisements moins riches, rivaux moins gardés. C’est gratuit.",
   "label.descendPlace":
-    "Votre case ne sera pas gardée\u00A0: en remontant, vous retrouverez votre case d’origine, ou la plus proche si elle est prise.",
-  "label.descendSure": "Vous quittez cette zone. Pour y remonter ensuite, il faudra payer\u00A0:",
+    "Votre case est perdue\u00A0: au retour, celle d’origine, ou la plus proche libre.",
+  "label.descendSure": "Remonter se paie\u00A0:",
   "state.descendLost":
     "Cette descente n’a pas eu lieu. Touchez «\u00A0Redescendre\u00A0» à nouveau.",
   "state.descendLeaving":
@@ -46,7 +46,7 @@ export const frMap = {
   "state.migrateBusy":
     "Des cellules filles sont dehors\u00A0: attendez leur retour, ou rappelez-les par le bouton des marches, sur la carte.",
   "state.busyAuto":
-    "Des cellules filles sont dehors, et la récolte automatique les renvoie dès leur retour\u00A0: éteignez-la, ou rappelez-les par le bouton des marches, sur la carte.",
+    "La récolte automatique renvoie vos cellules filles dès leur retour\u00A0: éteignez-la, ou rappelez-les par le bouton des marches, sur la carte.",
   "state.busyHelping":
     "Vos renforts sont chez un allié\u00A0: attendez leur retour, après son combat.",
   "state.missing": "Il vous manque des ressources.",

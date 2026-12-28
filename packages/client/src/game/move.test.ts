@@ -70,7 +70,7 @@ describe("des cellules filles dehors (T1-17)", () => {
 
   it("récolte automatique allumée : le refus ne dit pas d'attendre le retour", () => {
     expect(told(out(true))).toEqual(three("state.busyAuto"));
-    expect(translate("fr", "state.busyAuto")).toContain("récolte automatique");
+    expect(translate("fr", "state.busyAuto")).toContain("La récolte automatique");
     expect(translate("fr", "state.busyAuto")).not.toContain("attendez");
   });
 
