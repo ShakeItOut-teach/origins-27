@@ -41,6 +41,12 @@
   --tuto-guide-left: 60%;
 }
 
+@media (min-width: 375px) {
+  .rival[data-tuto-ring] {
+    --tuto-guide-left: calc(50% - 4px);
+  }
+}
+
 .button[data-tuto-ring],
 .season-next[data-tuto-ring] {
   --tuto-guide-turn: 15deg;

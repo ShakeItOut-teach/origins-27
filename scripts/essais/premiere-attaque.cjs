@@ -12,7 +12,7 @@ const {
   shoot,
   touch,
 } = require("./gestes.cjs");
-const { NO_TUTORIAL, load, openTrial, tierProblems } = require("./partie.cjs");
+const { NO_TUTORIAL, closeWindows, load, openTrial, tierProblems } = require("./partie.cjs");
 
 const BASE = process.argv[2] ?? "http://127.0.0.1:5173";
 const OUT = process.argv[3] === "-" ? null : (process.argv[3] ?? null);
@@ -26,13 +26,15 @@ const FRAMED = "[data-tuto-ring], [data-tuto-also]";
 const OFFERED = { fr: "Offerte 0", en: "Free 0" };
 
 const CHANGE = `${SLOW}
+  localStorage.setItem("o27.essai.horloge", JSON.stringify({ real: start, game: start, speed: 60 }));
   const scene = JSON.parse(sessionStorage.getItem("${SCENE}") ?? "{}");
   state.now = Date.now();
   Object.assign(state, {
-    worldSeed: 27, slot: 4, alliance: null, zone: 0, sorties: [], intel: {}, spiedUntil: {},
+    worldSeed: 27, slot: 4, zone: 0, sorties: [], intel: {}, spiedUntil: {},
     energy: scene.energy ?? 0, energyAt: state.now + 864_000_000, spies: 3, spiesAt: state.now,
     tutorialRewards: ["Harvest"], placeReadyAt: {}, firstRaidDone: scene.attacked === true,
-    seasonStart: state.now - 9 * 86_400_000,
+    seasonStart: state.now - 9 * 86_400_000, nextRaidAt: state.now + 864_000_000,
+    alliance: state.alliance === null ? null : { ...state.alliance, banner: "lum" },
   });
   for (const id of scene.resting ?? []) state.placeReadyAt[id] = state.now + 7_200_000;
   Object.assign(state.troops, { hunter: 60, armored: 60, swift: 60 });
@@ -54,6 +56,7 @@ async function play(page, scene, tutorial = null) {
   })()`);
   await load(page, `${BASE}/`);
   await sleep(3000);
+  await closeWindows(page);
   if (tutorial !== null) {
     await touch(page, byId("help-open"));
     await sleep(800);
@@ -73,7 +76,17 @@ const problem = (bad, text) => (bad ? [text] : []);
 
 const LIST = `(() => {
   const ids = (selector) => [...document.querySelectorAll(selector)].map((one) => one.dataset.testid);
+  const guide = document.querySelector("[data-tuto-ring]");
+  const row = guide?.getBoundingClientRect();
+  const place = guide && getComputedStyle(guide, "::after");
+  const x = row && row.left + guide.clientLeft + parseFloat(place.left);
+  const y = row && row.top + guide.clientTop + parseFloat(place.top);
+  const hides = (one) => {
+    const { left, right, top, bottom } = one.getBoundingClientRect();
+    return x + 48 > left && x + 10 < right && y + 46 > top && y + 8 < bottom;
+  };
   return {
+    hidden: [...document.querySelectorAll(".rival-guard")].filter(hides).length,
     open: ids("${RIVALS}"), framed: ids("${FRAMED}"),
     guides: document.querySelectorAll("[data-tuto-ring]").length,
     sideways: document.documentElement.scrollWidth > innerWidth,
@@ -96,6 +109,7 @@ const DOCK = `(() => {
   const button = document.querySelector('${byId("rival-raid")}');
   const offer = document.querySelector('${byId("send-offer")}');
   const box = button?.getBoundingClientRect();
+  const over = box && document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
   const inside = (one) => {
     const { left, right, top, bottom } = one.getBoundingClientRect();
     return left >= box.left && right <= box.right && top >= box.top && bottom <= box.bottom;
@@ -107,6 +121,7 @@ const DOCK = `(() => {
     held: button !== null && [...button.querySelectorAll("*")].every(inside),
     size: box === undefined ? 0 : Math.min(box.width, box.height),
     shown: box !== undefined && box.top >= 0 && box.bottom <= innerHeight,
+    covered: !button?.contains(over ?? null),
     spy: document.querySelector('${byId("rival-spy")}') !== null,
     sideways: document.documentElement.scrollWidth > innerWidth,
   };
@@ -121,19 +136,21 @@ async function dockProblems(page, { offer, spy, off = false }) {
     ...problem(!seen.held, "un texte sort du bouton"),
     ...problem(seen.size < 44, `bouton de ${String(seen.size)} px`),
     ...problem(!seen.shown, "« Attaquer » n'est pas à l'écran"),
+    ...problem(seen.covered, "« Attaquer » est recouvert"),
     ...problem(seen.spy !== spy, `« Espionner » ${seen.spy ? "présent" : "absent"}`),
     ...problem(seen.sideways, "la page dépasse en largeur"),
   ];
 }
 
 async function listProblems(page) {
-  const { open, framed, guides, sideways } = await page.evaluate(LIST);
+  const { hidden, open, framed, guides, sideways } = await page.evaluate(LIST);
   return [
     ...problem(open.length < 2, `${String(open.length)} rival à portée : la scène ne prouve rien`),
     ...problem(
       open.join() !== framed.join(),
       `encadrés : ${framed.join()} ; à portée : ${open.join()}`,
     ),
+    ...problem(hidden > 0, "la petite cellule cache une garde"),
     ...problem(guides !== 1, `${String(guides)} petites cellules`),
     ...problem(sideways, "la page dépasse en largeur"),
   ];
