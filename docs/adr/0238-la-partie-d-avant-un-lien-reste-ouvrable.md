@@ -1,6 +1,6 @@
 # ADR 0238 — La partie jouée avant un lien reste ouvrable
 
-Date : 2026-12-27 · État : proposée ; sauf la réponse citée dans « Écarté », rien ici n'est une phrase du propriétaire : tout est « choix de Claude, à confirmer ». Branche
+Date : 2026-12-27 · État : proposée ; sauf les deux réponses citées au point 11 et dans « Écarté », rien ici n'est une phrase du propriétaire : tout est « choix de Claude, à confirmer ». Branche
 `partie-d-avant-gardee`, partie de `prochaine-version` (62aee8d3).
 
 Changée en partie par l'ADR 0237 (28/12/2026) : une cinquième condition au point 11.
@@ -56,7 +56,8 @@ Même perte quand le serveur ne reconnaît plus la session de A, **400 `{ "error
     fait revenir. À l'ancienne adresse, elle ne s'ouvre donc jamais : sa clé reste dans le navigateur, et sa partie au serveur. Si la partie du moment
     déménage ensuite (« Emporter ma partie »), l'ancienne adresse n'a plus de session et renvoie aussitôt à la nouvelle : la partie gardée y attend
     toujours, mais plus aucun chemin n'y ramène.
-    **Réponse du propriétaire sur cette limite : attendue.**
+    Question posée au propriétaire sur cette limite, la deuxième de trois : « je la mets en ligne, sachant qu'elle se rouvre sur origins27.com mais pas
+    à l'ancienne adresse ? » Réponse, 28/12/2026 : « Oui aux trois, mets en ligne quand c'est prêt ».
 12. **Oublier une session ne vide que la sienne.** Supprimer son compte, ou repartir de zéro, laisse en place la partie qu'un autre onglet vient de
     rouvrir. Le compte supprimé quitte la liste par son identité. À la nouvelle adresse, un code renvoyé par l'ancienne est noté avant d'être présenté :
     si la réponse se perd, la visite suivante le représente.
