@@ -6241,40 +6241,69 @@ graines 1 à 24. Nés en cours de saison : les mêmes graines, dix heures après
 **Intention :** des quêtes plus drôles, surtout d’alliance, sans changer le rythme de la saison.
 
 **Changement :** dix quêtes de plus dans le tirage du jour, et `quests.approachHours` : 1, le prix au plus du rapprochement, en heures de
-production. Mesuré avec et sans elles, sur `28bbac63` (sans : les dix
-rendues infaisables, le tirage d’avant revient à l’identique).
+production. L’objectif d’aide est à 5.
 
-**Une première course avait quatre contrôles rouges dans les huit mondes, et un dans `packages/bots`** : les robots ne donnaient
-presque jamais pour la quête (0 sur 36 pour le pilleur) et ne se rapprochaient jamais exprès (5 sur 43). Un joueur le ferait : les robots
-le font maintenant (`packages/bots/src/quest-orders.ts`). Tout ce qui suit est mesuré avec ces robots.
+**Les robots font ces quêtes exprès.** Sans cela, ils ne donnaient presque jamais pour la quête et ne se rapprochaient jamais : un joueur le
+ferait (`packages/bots/src/quest-orders.ts`).
 
-**Quêtes et coffres**, neuf mondes (ceux de l’entrée précédente), 27 jours, sans puis avec les dix quêtes :
+**Mesure**, saisons entières. « Sans » : le jeu en ligne, `2d7f01c1` (nuit de 8 h 30, robot corrigé, énergie de la première heure) ; il
+redonne monde par monde les dates de l’entrée précédente. « Avec » : `bc726d93`, le même jeu et ce chantier. « Huit » : les mondes de
+`pnpm test:mondes`. « Quarante » : ces huit et les graines 1 à 32 de l’audit (monde 1000 + 7 × graine, place 13 × graine modulo 500).
+Paisible : deux visites de 10 minutes, aucun pillage. « Jamais » compte pour le jour 28. Entre parenthèses, l’erreur type.
 
-| Rythme    | Quêtes finies par jour (sur 5) | Jours où les cinq sont finies | Coffres de héros ouverts par saison |
-| --------- | ------------------------------ | ----------------------------- | ----------------------------------- |
-| Pilleur   | 3,97 puis 4,19                 | 18 % puis 35 %                | 322 puis 332                        |
-| Présent   | 3,96 puis 4,16                 | 19 % puis 35 %                | 322 puis 332                        |
-| Récolteur | 3,95 puis 4,16                 | 16 % puis 36 %                | 313 puis 325                        |
-| Paisible  | 3,67 puis 3,94                 | 14 % puis 29 %                | 312 puis 324                        |
+**Quêtes et coffres**, quarante mondes, sans puis avec :
 
-**Tout au rang 20, trente-deux mondes**, sans puis avec : présent, jour 23,69 puis 23,13 en moyenne ; pilleur, jour 23,28 puis 23,06. La
-puissance finale monte d’environ 1,5 % (présent 223 767 puis 227 456 ; pilleur 256 195 puis 259 719).
+| Rythme         | Quêtes finies par jour (sur 5) | Jours où les cinq sont finies | Coffres de héros ouverts par saison |
+| -------------- | ------------------------------ | ----------------------------- | ----------------------------------- |
+| Grand pilleur  | 3,97 puis 4,28                 | 24 % puis 44 %                | 324 puis 337                        |
+| Présent        | 3,97 puis 4,30                 | 25 % puis 45 %                | 324 puis 338                        |
+| Quatre visites | 3,86 puis 4,22                 | 23 % puis 42 %                | 320 puis 335                        |
+| Récolteur      | 3,95 puis 4,26                 | 23 % puis 43 %                | 314 puis 329                        |
+| Paisible       | 3,65 puis 4,05                 | 17 % puis 32 %                | 313 puis 328                        |
 
-**Répartition du présent**, par jour : 22, 23, 24, 25, 26 : 5, 8, 12, 6, 1 mondes sans ; 11, 12, 5, 2, 2 mondes avec. Une lignée gagne ses huit
-rencontres dans 3 mondes sans, 2 avec.
+**Les dates et la puissance**, quarante mondes, sans puis avec, en moyenne :
 
-**Contrôles :** `packages/bots` 175 sur 175. `pnpm test:mondes` **30 sur 32 : deux rouges, tous deux pour le monde 88** (8/88/17), où le
-présent a tout au rang 20 au jour 26 au lieu de 23. La borne est 25 au pire dans chaque monde (`saison.ts`), et 24 sauf un monde sur huit
-au jour 25 (`equilibre.test.ts`) : les deux rouges. Les sept autres mondes finissent aux jours 22 à 24. En moyenne la saison
-va donc un peu plus vite, et ce monde-là plus lentement. Aucune borne n’a été touchée.
+| Rythme         | Tout au rang 20 (jour) | Écart        | Sortie des eaux (jour) | Puissance (milliers) | Écart        |
+| -------------- | ---------------------- | ------------ | ---------------------- | -------------------- | ------------ |
+| Grand pilleur  | 23,13 puis 23,13       | 0,00 (0,19)  | 24,15 puis 24,18       | 255 puis 259         | +2,0 % (1,2) |
+| Présent        | 23,60 puis 23,35       | −0,25 (0,19) | 24,63 puis 24,38       | 225 puis 227         | +0,8 % (0,7) |
+| Quatre visites | 21,95 puis 21,68       | −0,28 (0,11) | 23,15 puis 22,82       | 178 puis 181         | +2,1 % (1,4) |
+| Récolteur      | 26,30 puis 26,32       | +0,03 (0,17) | 27,45 puis 27,32       | 174 puis 177         | +1,8 % (0,9) |
+| Paisible       | 23,25 puis 22,65       | −0,60 (0,09) | 24,52 puis 24,02       | 100 puis 94          | −5,0 % (2,2) |
+
+**Les huit mondes**, tout au rang 20, dans l’ordre 11, 22, 33, 44, 55, 66, 77, 88 :
+
+| Rythme                | Sans                           | Avec                               |
+| --------------------- | ------------------------------ | ---------------------------------- |
+| Présent               | 22, 24, 24, 23, 25, 23, 23, 24 | 22, 24, 22, 22, 23, 24, 25, 24     |
+| Grand pilleur         | 23, 23, 24, 24, 24, 23, 21, 23 | 22, 23, 22, 23, 24, 22, 21, 24     |
+| Grand pilleur, sortie | 24, 24, 25, 25, 25, 24, 22, 24 | 23, 24, 23, 24, **26**, 23, 22, 25 |
+| Quatre visites        | 22, 22, 22, 22, 23, 22, 22, 23 | 21, 21, 23, 22, 22, 21, 20, 22     |
+| Récolteur             | 25, 26, 27, 27, 26, 26, 27, 27 | 26, 27, 27, 27, 25, 26, jamais, 27 |
+
+**Contrôles :** `packages/bots` 195 sur 195, « il n’est pas premier d’office » compris, rouge avant la fusion. `pnpm test:mondes` **32 sur
+33 : un rouge, le monde 55** (5/55/31). Le grand pilleur y a tout au rang 20 au jour 24, comme sans les quêtes, mais il sort des eaux au
+jour 26. La borne est 25 pour qui finit au jour 24 (ADR 0240). Le monde 88, rouge à la mesure d’avant, est vert : le présent y finit au
+jour 24.
+
+**Vrai retard ou tirage ?** Sur quarante mondes, le grand pilleur sort au jour 26 dans 2 mondes sans les quêtes et dans 2 avec, et ses dates
+moyennes ne bougent pas. Mais finir au jour 24 et sortir au jour 26, ce que la borne refuse, arrive dans 0 monde sans et dans 1 avec, celui-ci.
+La même chose arrivait dans 1 monde sur 96 avant ce chantier (entrée précédente). Rien ne montre un retard ; un seul cas ne prouve pas non plus
+son absence. Aucune borne, aucun monde, aucun prix n’a été touché.
+
+**Le gros pilleur reste devant.** Il est plus puissant que le présent dans 38 mondes sur 40 sans les quêtes, dans les 40 avec. Il gagne le duel
+contre le présent dans 38, puis 40, et contre le récolteur et le paisible dans les 40, avant comme après. Dans les huit mondes, sa puissance
+médiane face au récolteur passe de 146 % à 152 %.
+
+**Le paisible finit plus tôt, mais moins puissant** : 5 % de puissance en moins et environ 3 rangs perdus (22,4 puis 25,6 en moyenne, erreur
+type 1,4). La cause n’a pas été cherchée. Aucun contrôle ne surveille ce rythme.
+
+**Le présent** finit au jour 26 dans 1 monde sur 40, dans aucun sans les quêtes ; au jour 25 ou après dans 5, contre 6 sans.
 
 **Un biais des robots :** ils n’espionnent jamais. La quête d’espionnage, toujours ratée, sort moins souvent avec dix quêtes de plus : une
 part de la hausse des quêtes finies vient de là, pas des quêtes.
 
-**Pas mesuré :** le bonjour et l’émoji, qui demandent un autre humain dans l’alliance (les robots n’en ont pas) ; le rythme « Quatre
-visites », contrôlé mais non chiffré, et une visite par jour ; de vrais joueurs.
-
-**À remesurer :** ces chiffres datent d’avant les corrections de la revue (le tirage, l’objectif d’aide à 5) et d’avant la nuit corrigée des
-robots.
+**Pas mesuré :** le bonjour et l’émoji, qui demandent un autre humain dans l’alliance (les robots n’en ont pas) ; une visite par jour ; un
+joueur né en cours de saison ; de vrais joueurs.
 
 **À surveiller :** les coffres pris le jour même par quête (`QUEST_GESTURES`) ; ceux rangés à minuit ne sont pas comptés.
