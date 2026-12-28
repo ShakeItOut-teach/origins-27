@@ -82,3 +82,6 @@ dans la partie qui a été pillé.
 minuit ; elle finit à l'heure et ne laisse rien dans la sauvegarde ; la place reste ouverte ; d'un bond ou par petits
 pas, le même attaquant vient. Dans la goutte seulement, car le code est le même dans l'océan : un pillage raté n'en
 laisse pas ; les autres lieux s'oublient comme avant.
+
+`packages/server/src/chatQuest.test.ts` : une quête de discussion (ADR 0247) finie à la lecture des messages écrit la partie sans
+effacer une rancune en cours, et efface celle qui est finie.
