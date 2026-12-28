@@ -31,7 +31,7 @@ import type { AddressView } from "./ui/AddressMoveSheet";
 /** Ce que la fenêtre du déménagement montre, et comment refaire la demande. */
 export interface AddressBoot {
   readonly view: AddressView;
-  readonly retry: () => Promise<AddressView>;
+  readonly retry: () => void;
 }
 
 export interface Server {
@@ -87,16 +87,14 @@ function never(): Promise<never> {
   return new Promise<never>(() => undefined);
 }
 
+function showing(browser: Browser, view: AddressView): AddressBoot {
+  return { view, retry: browser.reload };
+}
+
 /** Une issue qui bloque tout : rien ne s'ouvre ; réessayer, c'est recharger. */
 function stuck(browser: Browser): AddressBoot {
   if (browser.location.hash.includes(ARRIVAL_PARAM)) browser.restoreHash();
-  return {
-    view: { kind: "unreachable" },
-    retry: () => {
-      browser.reload();
-      return never();
-    },
-  };
+  return showing(browser, { kind: "unreachable" });
 }
 
 /** Le stockage, ou `null` s'il est refusé : sans lui, il n'y a ni partie ni déménagement. */
@@ -133,7 +131,7 @@ async function atFormer(browser: Browser, post: Post, storage: Storage) {
     return never();
   }
   if (outcome.kind === "play") return null;
-  return outcome.kind === "stay" ? { view: outcome, retry: never } : stuck(browser);
+  return outcome.kind === "stay" ? showing(browser, outcome) : stuck(browser);
 }
 
 async function atHome(browser: Browser, post: Post, storage: Storage) {
@@ -162,7 +160,7 @@ async function atHome(browser: Browser, post: Post, storage: Storage) {
     return never();
   }
   if (outcome.kind === "none") return null;
-  return outcome.kind === "unreachable" ? stuck(browser) : { view: outcome, retry: never };
+  return outcome.kind === "unreachable" ? stuck(browser) : showing(browser, outcome);
 }
 
 /** Le déménagement à faire, borné dans le temps : `null` s'il n'y a rien à dire. */

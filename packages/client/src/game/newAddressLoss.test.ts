@@ -67,7 +67,8 @@ async function stuckOn(world: World, page: string) {
   const boot = await settleAddress(SERVER, browser);
   expect(boot?.view).toEqual({ kind: "unreachable" });
   const retried = async (): Promise<string> => {
-    expect(await Promise.race([left, boot?.retry()])).toEqual({ kind: "reloaded" });
+    boot?.retry();
+    expect(await left).toEqual({ kind: "reloaded" });
     return url();
   };
   return { retried };
@@ -145,7 +146,7 @@ describe("à l'arrivée, le serveur n'a pas dit où est la partie", () => {
     world.advance(SETTLE_MS);
     const boot = await settling;
     expect(boot?.view).toEqual({ kind: "unreachable" });
-    void boot?.retry();
+    boot?.retry();
     expect(await left).toEqual({ kind: "reloaded" });
     expect(viewOf(await world.visit(url()))).toEqual({ kind: "moved" });
     expect(playerAt(world, NEW)).toBe(me);

@@ -10,6 +10,7 @@ import "./theme/pinch.css";
 import { StrictMode, useEffect, useState, useSyncExternalStore } from "react";
 import { createRoot } from "react-dom/client";
 import { browserSide, moveAgain, settleAddress } from "./addressBoot";
+import type { AddressBoot } from "./addressBoot";
 import { bringsCode, createApi, isLinkReturn } from "./game/api";
 import type { ApiDeps } from "./game/api";
 import { leaveHeldPage } from "./game/backMark";
@@ -37,7 +38,6 @@ import type { Installer } from "./game/visit";
 import { CrashScreen } from "./ui/CrashScreen";
 import { ErrorBoundary } from "./ui/ErrorBoundary";
 import { AddressMoveSheet, LinkArrivalSheet, SanctionSheet } from "./ui/OnDemandViews";
-import type { AddressView } from "./ui/AddressMoveSheet";
 import { OutdatedGate } from "./ui/OutdatedGate";
 import { SessionLostSheet } from "./ui/SessionLostSheet";
 import { SoundDirector } from "./ui/SoundDirector";
@@ -54,6 +54,17 @@ const root = createRoot(rootElement);
 // Pendant le transfert, une attente se voit (chargée à la demande). Arrivée après la fin du
 // transfert, elle ne recouvre pas le jeu ; jamais arrivée, le transfert continue sans elle (sa
 // durée est bornée, puis la fenêtre parle).
+function holdOnAddress({ view, retry }: AddressBoot): Promise<never> {
+  const lang = initialLang(window.localStorage, navigator.languages);
+  document.documentElement.lang = lang;
+  root.render(
+    <ErrorBoundary fallback={<CrashScreen lang={lang} />}>
+      <AddressMoveSheet view={view} lang={lang} onRetry={retry} onMoveAgain={retry} />
+    </ErrorBoundary>,
+  );
+  return new Promise<never>(() => undefined);
+}
+
 let moving = true;
 const browser = browserSide(
   () => {
@@ -69,6 +80,7 @@ const browser = browserSide(
 );
 const addressBoot = await settleAddress(SERVER, browser);
 moving = false;
+if (addressBoot?.view.kind === "unreachable") await holdOnAddress(addressBoot);
 leaveHeldPage(window.history);
 
 // D'où vient le joueur : on le lit avant de nettoyer l'adresse, et on ne retient que la première fois.
@@ -269,28 +281,22 @@ function Root() {
   }, [lang]);
   const sanction = useSyncExternalStore(store.subscribe, store.getSanction);
   const raiding = useSyncExternalStore(store.subscribe, store.getRaiding);
-  const [addressView, setAddressView] = useState<AddressView | null>(addressBoot?.view ?? null);
-  const addressSheet = addressView !== null && (
-    <AddressMoveSheet
-      view={addressView}
-      lang={lang}
-      onRetry={() => {
-        void addressBoot?.retry().then(setAddressView);
-      }}
-      onMoveAgain={() => {
-        moveAgain(browser);
-      }}
-    />
-  );
-  // Le serveur n'a pas dit où est la partie : rien d'autre ne s'ouvre, pas même un compte neuf.
-  if (addressView?.kind === "unreachable") return addressSheet;
   // Une erreur de rendu ne laisse jamais une page blanche : la barrière propose de recharger.
   return (
     <ErrorBoundary fallback={<CrashScreen lang={lang} />}>
       {/* Un site devenu trop ancien pour le serveur : le jeu laisse sa place à « Recharger ». */}
       <OutdatedGate outdated={guarded?.outdated ?? null} lang={lang}>
         {speed !== 1 && <SpeedBadge speed={speed} lang={lang} />}
-        {addressSheet}
+        {addressBoot !== null && (
+          <AddressMoveSheet
+            view={addressBoot.view}
+            lang={lang}
+            onRetry={addressBoot.retry}
+            onMoveAgain={() => {
+              moveAgain(browser);
+            }}
+          />
+        )}
         {api !== null && linkReturn && (
           <LinkArrivalSheet
             link={api.link}

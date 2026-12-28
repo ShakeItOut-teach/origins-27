@@ -120,6 +120,10 @@ session (rotation des jetons de Supabase).
 7. **Jamais d'écran blanc ni figé.** Chaque appel est coupé au bout de 10 secondes ; tout le
    passage au bout de 30. Une panne imprévue montre la fenêtre « injoignable », qui propose de
    réessayer. Pendant le transfert, une attente se voit : « Votre partie déménage ».
+   **Tant que l'issue n'est pas connue, le reste du démarrage n'a pas lieu**, et pas seulement son
+   affichage : `main.tsx` s'arrête à cette fenêtre, et on n'en sort que par un rechargement. Un
+   lien par courriel n'est donc ni consommé ni effacé derrière elle, la partie gardée sur
+   l'appareil n'est pas prise pour une orpheline, et aucune session n'en remplace une autre.
 
 8. **Les notifications** sont liées à l'adresse (un abonnement par programme de mise en réserve).
    Avant de partir, l'ancienne adresse désabonne l'appareil, chez le serveur puis chez le

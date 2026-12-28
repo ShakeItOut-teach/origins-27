@@ -163,6 +163,9 @@ function game(db: Db, route: string, body: Fields, caller: string, token: string
 function answer(db: Db, path: string, body: unknown, token: string | null): Promise<Answer> {
   const fields: Fields = typeof body === "object" && body !== null ? { ...body } : {};
   if (path === "/auth/v1/signup") return Promise.resolve([200, grant(db, addUser(db, true))]);
+  if (path.includes("grant_type=pkce")) {
+    return Promise.resolve([200, grant(db, addUser(db, false, 1))]);
+  }
   if (path.startsWith("/auth/v1/token")) return Promise.resolve(refresh(db, fields.refresh_token));
   const access = token === null ? undefined : db.accesses.get(token);
   const user = access === undefined ? undefined : db.users.get(access.user);
