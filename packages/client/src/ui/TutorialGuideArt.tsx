@@ -6,7 +6,7 @@ import "./TutorialGuideArt.css";
 type SwimStyle = CSSProperties & Readonly<Partial<Record<"--tuto-guide-turn", string>>>;
 
 function swimStyle(swim: Swim<Element>): SwimStyle {
-  const place = { left: swim.x, top: swim.y };
+  const place = { left: swim.x, top: swim.y, transform: swim.transform };
   return swim.turn === "" ? place : { ...place, "--tuto-guide-turn": swim.turn };
 }
 

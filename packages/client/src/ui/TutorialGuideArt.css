@@ -31,12 +31,23 @@
   overflow-x: clip;
 }
 
+.sheet:has([data-tuto-ring]),
+.cut-legend-panel:has([data-tuto-ring]) {
+  overflow-x: hidden;
+}
+
 .rival[data-tuto-ring],
 .cut-row[data-tuto-ring] {
   --tuto-guide-left: 60%;
 }
 
 .button[data-tuto-ring],
+.season-next[data-tuto-ring] {
+  --tuto-guide-turn: 15deg;
+  --tuto-guide-top: calc(50% - 24px);
+  --tuto-guide-left: calc(100% - 26px);
+}
+
 .map-dock [data-tuto-ring],
 .research-tree-node[data-tuto-ring] {
   --tuto-guide-turn: -55deg;
@@ -44,39 +55,44 @@
   --tuto-guide-left: calc(100% - 38px);
 }
 
+.send-spy[data-tuto-ring] {
+  --tuto-guide-left: calc(100% - 16px);
+}
+
 .level-button[data-tuto-ring] {
+  --tuto-guide-turn: -55deg;
+  --tuto-guide-top: calc(50% - 26px);
   --tuto-guide-left: 44%;
 }
 
-.send-spy[data-tuto-ring] {
-  --tuto-guide-left: calc(100% - 10px);
+@media (max-width: 359px) {
+  .level-button[data-tuto-ring] {
+    --tuto-guide-turn: 55deg;
+    --tuto-guide-top: calc(50% - 24px);
+    --tuto-guide-left: -26px;
+  }
+
+  .slide-organelle[data-tuto-ring] {
+    --tuto-inward: clamp(0, (var(--x) - 0.8) * 1000, 1);
+    --tuto-guide-turn: calc(var(--tuto-inward) * 125deg);
+    --tuto-guide-top: calc(100% - 16px - var(--tuto-inward) * (50% + 10px));
+    --tuto-guide-left: calc(50% - 17px - var(--tuto-inward) * (50% + 23px));
+  }
 }
 
 .map-dock [data-tuto-ring] {
   --tuto-guide-left: calc(100% - 12px);
 }
 
-.tree-detail-act [data-tuto-ring],
-.gene-take [data-tuto-ring],
-.hero-actions [data-tuto-ring],
-.send-spy + .send-side [data-tuto-ring] {
-  --tuto-guide-left: calc(100% - 50px);
-
-  padding-inline: var(--space-3) 54px;
-}
-
-.send-spy[data-tuto-ring] + .send-side .button {
-  padding-inline: 44px var(--space-3);
+.tree-detail:has([data-tuto-ring]) {
+  margin-inline: calc(-1 * var(--space-4));
+  padding-inline: var(--space-4);
 }
 
 .page-tabs.is-in-sheet [data-tuto-ring] {
   --tuto-guide-turn: -110deg;
   --tuto-guide-top: -42px;
   --tuto-guide-left: calc(50% - 12px);
-}
-
-.cut-action[data-tuto-ring] {
-  --tuto-guide-left: calc(100% - 56px);
 }
 
 .research-tree-node[data-tuto-ring] {
@@ -113,16 +129,25 @@
 }
 
 .tree-detail-act .missing-buildings-link[data-tuto-ring] {
-  --tuto-guide-turn: -55deg;
-  --tuto-guide-top: calc(50% - 26px);
-  --tuto-guide-left: calc(100% - 44px);
-
-  padding-inline: var(--space-1) 48px;
+  --tuto-guide-turn: 15deg;
+  --tuto-guide-top: calc(50% - 24px);
+  --tuto-guide-left: calc(100% - 8px);
 }
 
 .info-rail [data-tuto-ring] {
+  --tuto-guide-turn: -55deg;
+  --tuto-guide-top: calc(50% - 26px);
+  --tuto-guide-left: calc(100% - 12px);
+}
+
+.info-rail-pop [data-tuto-ring] {
+  --tuto-guide-turn: 15deg;
+  --tuto-guide-top: calc(50% - 24px);
+  --tuto-guide-left: calc(100% - 44px);
+}
+
+.info-rail-pop .season-next[data-tuto-ring] {
   --tuto-guide-top: calc(100% - 20px);
-  --tuto-guide-left: calc(100% - 20px);
 }
 
 .account-open[data-tuto-ring] {
@@ -194,6 +219,7 @@
   border: 1px solid var(--accent);
   border-radius: 50%;
   background: var(--night);
+  rotate: calc(-1 * var(--tuto-guide-turn));
   opacity: 0;
   animation: tuto-bubble calc(var(--dur-tuto-swim) * 5 / 7) var(--ease-enter) forwards;
 }

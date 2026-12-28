@@ -28,6 +28,7 @@ export interface Swim<E> extends Spot {
   readonly id: number;
   readonly element: E;
   readonly turn: string;
+  readonly transform: string;
 }
 
 /**
@@ -37,13 +38,13 @@ export interface Swim<E> extends Spot {
  */
 export function guideSpot(
   inner: { readonly left: number; readonly top: number },
-  place: { readonly left: string; readonly top: string },
+  place: { readonly left: string; readonly top: string; readonly transform: string },
   touch: Spot,
-): Spot {
+): Spot & { readonly transform: string } {
   const left = Number.parseFloat(place.left);
   const top = Number.parseFloat(place.top);
-  if (!Number.isFinite(left) || !Number.isFinite(top)) return touch;
-  return { x: inner.left + left, y: inner.top + top };
+  if (!Number.isFinite(left) || !Number.isFinite(top)) return { ...touch, transform: "none" };
+  return { x: inner.left + left, y: inner.top + top, transform: place.transform };
 }
 
 /** Ce qui reste à l'écran, et l'élément qui retrouve son guide (`null` : aucun). */
