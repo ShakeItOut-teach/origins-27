@@ -20,6 +20,7 @@ import {
   homeUrl,
   isFormerHost,
   readArrival,
+  readPending,
   returnedIn,
 } from "./game/newAddress";
 import type { PageLocation } from "./game/newAddress";
@@ -195,10 +196,9 @@ export async function settleAddress(
   if (at.hash.includes(ARRIVAL_PARAM)) browser.eraseHash();
   if (server === null) return null;
   const former = isFormerHost(at.hostname);
-  // Le retour d'un lien par courriel demandé à l'ancienne adresse s'y ouvre : la partie
-  // déménagera à la visite suivante.
-  if (former && isLinkReturn({ search: at.search, hash: at.hash })) return null;
   const storage = storageOf(browser);
+  const linked = former && isLinkReturn({ search: at.search, hash: at.hash });
+  if (linked && (storage === null || readPending(storage) === null)) return null;
   if (storage === null) {
     if (!former) return null;
     browser.go(homeUrl(at, browser.referrer));
@@ -207,7 +207,8 @@ export async function settleAddress(
   const arriving = at.hash.includes(ARRIVAL_PARAM) || (readArrival(storage)?.code ?? null) !== null;
   if (!former && !arriving) return null;
   try {
-    return await settle(server, browser, storage, former);
+    const settled = await settle(server, browser, storage, former);
+    return linked && settled?.view.kind === "stay" ? null : settled;
   } catch {
     // Une panne imprévue (un fichier du jeu qui ne vient pas…) : la fenêtre, pas une page blanche.
     return stuck(browser);

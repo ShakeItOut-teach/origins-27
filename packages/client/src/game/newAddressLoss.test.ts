@@ -2,8 +2,9 @@ import { describe, expect, it } from "vitest";
 import { settleAddress } from "../addressBoot";
 import { SERVER, createWorld } from "./addressWorld.fixture";
 import type { Visit } from "./addressWorld.fixture";
+import { createApi } from "./api";
 import { ARRIVAL_KEY, readArrival, readPending } from "./newAddress";
-import { SESSION_KEY, loadSession } from "./session";
+import { LINK_KEY, SESSION_KEY, loadSession } from "./session";
 
 const OLD = "origins-27.pages.dev";
 const NEW = "origins27.com";
@@ -41,6 +42,24 @@ function viewOf(visit: Visit) {
 function playerAt(world: World, host: string) {
   const session = loadSession(world.storageOf(host), SESSION_KEY);
   return session === null ? null : world.server.userOf(session.access);
+}
+
+async function harvestOn(world: World, page: string) {
+  const { hostname, search, hash } = new URL(page);
+  const api = createApi({
+    ...SERVER,
+    fetch: world.server.fetch,
+    storage: world.storageOf(hostname),
+    now: () => world.clock.now,
+    address: { search, hash },
+  });
+  const link = await api.link;
+  await api.sanctionSeen(1);
+  const player = playerAt(world, hostname) ?? "";
+  const user = world.server.users.get(player);
+  if (user === undefined) throw new Error("personne ne joue ici");
+  world.server.users.set(player, { ...user, harvests: user.harvests + 1 });
+  return { player, link };
 }
 
 async function stuckOn(world: World, page: string) {
@@ -119,5 +138,66 @@ describe("à l'arrivée, le serveur n'a pas dit où est la partie", () => {
     expect(await left).toEqual({ kind: "reloaded" });
     expect(await world.visit(`https://${NEW}/`)).toEqual({ kind: "opened", boot: null });
     expect(playerAt(world, NEW)).toBe(me);
+  });
+});
+
+describe("à l'ancienne adresse, un lien par courriel ouvert pendant un déménagement noté", () => {
+  const REFUSED = ["?code=dejaservi", "#error_code=otp_expired", "#access_token=x"];
+
+  it.each(REFUSED)(
+    "lien refusé (%s), partie arrivée : rien de joué ensuite n'est perdu",
+    async (link) => {
+      const { world, me } = withGame();
+      await world.travel(`https://${OLD}/`);
+      const { trail } = await world.travel(`https://${OLD}/${link}`);
+      const { player } = await harvestOn(world, trail.at(-1) ?? "");
+      const next = await world.travel(`https://${OLD}/`);
+      expect(playerAt(world, new URL(next.trail.at(-1) ?? "").hostname)).toBe(player);
+      expect(player).toBe(me);
+      expect(world.server.state.reused).toEqual([]);
+    },
+  );
+
+  it.each(REFUSED)(
+    "lien refusé (%s), code périmé : la partie reprise ici s'ouvre",
+    async (link) => {
+      const { world, me } = withGame();
+      await departFrom(world);
+      world.advance(6 * MINUTE);
+      const page = `https://${OLD}/${link}`;
+      expect(await world.visit(page)).toEqual({ kind: "opened", boot: null });
+      const { player } = await harvestOn(world, page);
+      expect(viewOf(await world.visit(`https://${OLD}/`))).toEqual({ kind: "stay" });
+      expect(playerAt(world, OLD)).toBe(player);
+      expect(player).toBe(me);
+    },
+  );
+
+  it("pas de réseau : rien ne s'ouvre, et le lien reste dans l'adresse pour l'essai suivant", async () => {
+    const { world } = withGame();
+    await departFrom(world);
+    world.server.state.down = true;
+    const before = world.events.length;
+    await stuckOn(world, `https://${OLD}/?code=dejaservi`);
+    expect(world.events.slice(before)).toEqual(["wait", "fetch"]);
+    expect(playerAt(world, OLD)).toBeNull();
+  });
+
+  it("un lien encore valable suit la même règle, et son secret reste sur l'appareil", async () => {
+    const { world, me } = withGame();
+    await world.travel(`https://${OLD}/`);
+    const asked = JSON.stringify({ verifier: "v", askedAt: world.clock.now });
+    world.storageOf(OLD).setItem(LINK_KEY, asked);
+    const { trail } = await world.travel(`https://${OLD}/?code=valable`);
+    expect(new URL(trail.at(-1) ?? "").hostname).toBe(NEW);
+    expect(playerAt(world, NEW)).toBe(me);
+    expect(world.storageOf(OLD).getItem(LINK_KEY)).toBe(asked);
+  });
+
+  it("sans déménagement noté, le lien s'ouvre à l'ancienne adresse comme avant", async () => {
+    const { world, me } = withGame();
+    const page = `https://${OLD}/?code=dejaservi`;
+    expect(await world.visit(page)).toEqual({ kind: "opened", boot: null });
+    expect(await harvestOn(world, page)).toEqual({ player: me, link: "notHere" });
   });
 });
