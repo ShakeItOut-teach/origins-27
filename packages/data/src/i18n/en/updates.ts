@@ -40,7 +40,8 @@ export const enUpdates = {
     "Evolutions now climb step by step: raise an evolution to open the next on its branch. You keep all your levels.",
   "update.specimens":
     "The cells of the game are now called “Specimen”, followed by a number. Behind every other name there is a real person: the “human” label is no longer needed, so it is gone.",
-  "update.quickFinish": "Your boosters finish a worksite or an evolution at once: tap “Finish”.",
+  "update.quickFinish":
+    "When your boosters are enough, they finish a worksite or an evolution at once: tap “Finish”. Otherwise, “Speed up” moves it forward, as long as you have some left.",
   "update.friendsTab":
     "“My game” has a Friends tab: share your link or your QR code. Each friend it brings gets a hero chest, and earns you another when they are well under way.",
   "update.friendAsk":

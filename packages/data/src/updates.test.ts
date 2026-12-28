@@ -128,6 +128,15 @@ describe("les notes de mise à jour (ADR 0100, point 8)", () => {
     expect(en["update.rankResearch"]).not.toMatch(/date/);
   });
 
+  it("la note « Finir » dit quand le bouton paraît, et « Accélérer » tant qu'il en reste (ADR 0219)", () => {
+    expect(fr["update.quickFinish"]).toMatch(
+      /^Quand vos accélérateurs suffisent, .*«\u00A0Finir\u00A0»\. Sinon, «\u00A0Accélérer\u00A0» .*, tant qu’il vous en reste\.$/,
+    );
+    expect(en["update.quickFinish"]).toMatch(
+      /^When your boosters are enough, .*“Finish”\. Otherwise, “Speed up” .*, as long as you have some left\.$/,
+    );
+  });
+
   it("l'expérience gagnée contre une espèce humaine est dite comme un maximum (ADR 0173)", () => {
     expect(fr["update.heroHumans"]).toContain("jusqu’à {human} fois plus");
     expect(en["update.heroHumans"]).toContain("up to {human} times more");
