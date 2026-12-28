@@ -42,7 +42,7 @@ async function connect(port) {
 }
 
 /** Ouvre le navigateur. Rend de quoi ouvrir des pages, et de quoi tout refermer. */
-async function open(port = 9333) {
+async function open(port = 9333, flags = []) {
   const exe = CANDIDATES.find((candidate) => fs.existsSync(candidate));
   if (exe === undefined) {
     throw new Error("Aucun navigateur trouvé. Indiquez-en un : O27_BROWSER=/chemin/vers/chrome");
@@ -62,6 +62,7 @@ async function open(port = 9333) {
       "--hide-scrollbars",
       "--force-color-profile=srgb",
       "--autoplay-policy=no-user-gesture-required",
+      ...flags,
       "about:blank",
     ],
     { stdio: "ignore" },

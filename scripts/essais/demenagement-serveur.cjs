@@ -3,6 +3,7 @@ const { PAGE } = require("./amis-serveur.cjs");
 const OLD = "origins-27.pages.dev";
 const NEW = "origins27.com";
 const PREFIX = "/__serveur";
+const CUT_OFF = ["--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1"];
 
 const prepare = (stored) => `(() => {
   const mine = ${JSON.stringify(stored)}[location.hostname];
@@ -122,4 +123,4 @@ function createWorld({ createServer, SERVER }, visit) {
   };
 }
 
-module.exports = { NEW, OLD, createWorld, plug };
+module.exports = { CUT_OFF, NEW, OLD, createWorld, plug };

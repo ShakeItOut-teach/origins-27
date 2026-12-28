@@ -2,7 +2,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { sleep } = require("../video/navigateur.cjs");
 const { makeStates } = require("./amis-serveur.cjs");
-const { NEW, OLD, createWorld, plug } = require("./demenagement-serveur.cjs");
+const { CUT_OFF, NEW, OLD, createWorld, plug } = require("./demenagement-serveur.cjs");
 const { alone, byId, key, shoot, touch } = require("./gestes.cjs");
 const { NO_TUTORIAL } = require("./partie.cjs");
 
@@ -184,8 +184,11 @@ const look = (wanted, misses) => `(() => {
     host: location.hostname,
     search: location.search,
     hash: location.hash,
+    program: [...document.scripts].map((one) => new URL(one.src, location.href).pathname),
   };
 })()`;
+
+const programIn = (html) => /<script[^>]* src="([^"]+)"/.exec(html)?.[1];
 
 async function until(ask, ms) {
   const end = Date.now() + ms;
@@ -198,7 +201,7 @@ async function until(ask, ms) {
   return last;
 }
 
-function guide(page, made, { size, name, lang, problems }) {
+function guide(page, made, { size, name, lang, problems, program }) {
   const see = async (wanted, { host, misses = [] }, ms = 20_000) => {
     const ask = async () => {
       const seen = await page.evaluate(look(wanted, misses));
@@ -213,6 +216,7 @@ function guide(page, made, { size, name, lang, problems }) {
     for (const one of seen.extra) add(`${one} est là`);
     for (const one of seen.small) add(`${one} trop petit`);
     if (seen.sideways) add("la page déborde");
+    if (!seen.program.includes(program)) add("un autre jeu que celui à essayer");
     if (search !== undefined && seen.search !== search) add(`requête ${seen.search}`);
   };
   return {
@@ -260,7 +264,7 @@ async function play(browser, parts, { name, lang, size }) {
   const page = await browser.page({ ...size, scale: mobile ? 2 : 1, mobile });
   await plug(page, made.world, BASE, stored);
   try {
-    await run(guide(page, made, { size, name, lang, problems }));
+    await run(guide(page, made, { size, name, lang, problems, program: parts.program }));
   } catch (error) {
     problems.push(`arrêt : ${error.message}`);
   }
@@ -276,18 +280,23 @@ async function main() {
   const visit = states.build(9);
   const fixture = await states.load("/src/game/addressServer.fixture.ts");
   await states.close();
+  const program = programIn(await (await fetch(BASE)).text());
   if (OUT !== null) fs.mkdirSync(OUT, { recursive: true });
   let wrong = 0;
-  await alone(PORT, async (browser) => {
-    for (const name of wanted)
-      for (const lang of LANGS)
-        for (const size of SIZES) {
-          const problems = await play(browser, { visit, fixture }, { name, lang, size });
-          const place = `${lang}-${name} ${String(size.width)}`;
-          if (problems.length > 0) console.log(`${place} : ${problems.join(" ; ")}`);
-          wrong += problems.length;
-        }
-  });
+  await alone(
+    PORT,
+    async (browser) => {
+      for (const name of wanted)
+        for (const lang of LANGS)
+          for (const size of SIZES) {
+            const problems = await play(browser, { visit, fixture, program }, { name, lang, size });
+            const place = `${lang}-${name} ${String(size.width)}`;
+            if (problems.length > 0) console.log(`${place} : ${problems.join(" ; ")}`);
+            wrong += problems.length;
+          }
+    },
+    CUT_OFF,
+  );
   console.log(`${String(wanted.length)} scènes, ${String(wrong)} écart(s)`);
   process.exit(wrong === 0 && wanted.length > 0 ? 0 : 1);
 }
