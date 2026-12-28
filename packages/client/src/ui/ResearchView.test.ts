@@ -1,4 +1,4 @@
-import { DAY_MS, MICRO, applyOrder, createPlayer } from "@o27/core";
+import { DAY_MS, MICRO, applyOrder, createPlayer, orderTier } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { UNLOCKS } from "@o27/data";
 import type { Gesture, TextKey } from "@o27/data";
@@ -171,6 +171,11 @@ describe("les rubriques d'évolution, leurs aides repliées", () => {
     if (!going.ok) throw new Error(going.error);
     expect(marks(going.state)).toHaveLength(0);
     expect(marks({ ...early, tier: 8 })).toHaveLength(1);
+    const boosted = { ...going.state, tier: orderTier("useBoost"), boostMs: 1 };
+    expect(marks(boosted)).toHaveLength(1);
+    legendHeld.open = true;
+    const during = [...page("troops", boosted).matchAll(/data-legend="([^"]+)"/g)];
+    expect(during.map(([, id]) => id)).toEqual(["boost"]);
   });
 
   it("niveau 4 : ses trois organites, tous ouverts dès les rivaux, et plus les Jonctions (ADR 0201)", () => {

@@ -38,7 +38,7 @@ interface Props {
   readonly onFresh: (count: number) => void;
   /** Ouvre le premier coffre, comme avant : le joueur le touche lui-même. */
   readonly onOpenChest: () => void;
-  readonly onOrder: (order: Order) => void;
+  readonly onOrder: (order: Order) => boolean | undefined;
 }
 
 /** Le vol d'un objet vers le bouton : moins d'une seconde, comme les grains de ressources. */
@@ -188,14 +188,15 @@ function StockSheet(props: {
   readonly items: StockItems;
   readonly fresh: StockFresh;
   readonly onOpenChest: () => void;
-  readonly onOrder: (order: Order) => void;
+  readonly onOrder: (order: Order) => boolean | undefined;
 }) {
   const { state, lang, items, fresh, onOrder } = props;
   const t = (key: TextKey): string => translate(lang, key);
   const [root, worked] = useFocusBack();
-  const speedUp = (order: Order): void => {
-    onOrder(order);
+  const speedUp = (order: Order): boolean | undefined => {
+    const accepted = onOrder(order);
     worked(true);
+    return accepted;
   };
   const dot = <span className="stock-dot" role="img" aria-label={t("stock.new")} />;
   return (
@@ -243,22 +244,27 @@ function StockSheet(props: {
             </button>
           </section>
         )}
-        {items.boosts > 0 && (
-          <section className="stock-row" data-testid="stock-boosts">
-            <h3>
-              {t("stock.boosts")} · {items.boosts}
-              {fresh.boosts > 0 && dot}
-            </h3>
-            <p>
-              {t("boost.text").replace("{t}", formatAway(BALANCE.boost.minutes * 60_000, lang))}
-            </p>
-            <StockBoost {...{ state, lang }} onOrder={speedUp} target="construction" />
-            <StockBoost {...{ state, lang }} onOrder={speedUp} target="research" />
-            {rankStep(state).kind !== "all" && (
-              <StockBoost {...{ state, lang }} onOrder={speedUp} target="rankResearch" />
-            )}
-          </section>
-        )}
+        <section
+          className={items.boosts > 0 ? "stock-row" : undefined}
+          data-testid={items.boosts > 0 ? "stock-boosts" : undefined}
+        >
+          {items.boosts > 0 && (
+            <>
+              <h3>
+                {t("stock.boosts")} · {items.boosts}
+                {fresh.boosts > 0 && dot}
+              </h3>
+              <p>
+                {t("boost.text").replace("{t}", formatAway(BALANCE.boost.minutes * 60_000, lang))}
+              </p>
+            </>
+          )}
+          <StockBoost {...{ state, lang }} onOrder={speedUp} target="construction" />
+          <StockBoost {...{ state, lang }} onOrder={speedUp} target="research" />
+          {rankStep(state).kind !== "all" && (
+            <StockBoost {...{ state, lang }} onOrder={speedUp} target="rankResearch" />
+          )}
+        </section>
       </div>
     </SheetFrame>
   );

@@ -14,13 +14,13 @@ interface Props {
   readonly state: PlayerState;
   readonly lang: Lang;
   readonly target: BoostTarget;
-  readonly onOrder: (order: Order) => boolean | undefined;
+  readonly onOrder: (order: Order, at?: number) => boolean | undefined;
 }
 
 export function BoostTools({ state, lang, target, onOrder }: Props) {
   const [refused, answered] = useBoostRefused(target, boostWork(state, target));
-  const tap = useBoostTap((order) => {
-    answered(order, onOrder(order) !== false);
+  const tap = useBoostTap((order, at) => {
+    answered(order, onOrder(order, at) !== false);
   });
   const n = boostsKept(state);
   return (

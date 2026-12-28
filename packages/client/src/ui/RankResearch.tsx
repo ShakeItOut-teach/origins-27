@@ -1,8 +1,9 @@
 import type { PlayerState } from "@o27/core";
 import type { Order, TextKey } from "@o27/data";
-import { useId } from "react";
+import { useId, useRef } from "react";
 import { canResearch, rankStep, runningWhen, troopsOfRank } from "../game/rankResearch";
 import type { RankStep } from "../game/rankResearch";
+import { isTooSoon } from "../game/doubleSend";
 import { useFocusBack } from "../game/focusBack";
 import { fillText, translate } from "../game/text";
 import type { Lang } from "../game/text";
@@ -22,6 +23,11 @@ interface Props {
 }
 
 type Offer = Extract<RankStep, { readonly kind: "offer" }>;
+
+interface OfferProps extends Omit<Props, "onOrder"> {
+  readonly step: Offer;
+  readonly onStart: (at: number) => void;
+}
 
 /**
  * Le niveau des cellules filles sur son étiquette, à la couleur de ce niveau, comme au coin de
@@ -45,7 +51,7 @@ function withTag(text: string, level: number) {
 }
 
 /** Le rang suivant : les cellules qu'il ouvre, ce qui manque, son prix, sa durée et le bouton. */
-function RankOffer({ state, lang, step, onOrder, onOpenStore }: Props & { readonly step: Offer }) {
+function RankOffer({ state, lang, step, onStart, onOpenStore }: OfferProps) {
   const t = (key: TextKey): string => translate(lang, key);
   const { offer } = step;
   const [before = "", after = ""] = t("ranks.opens").split("{list}");
@@ -77,8 +83,8 @@ function RankOffer({ state, lang, step, onOrder, onOpenStore }: Props & { readon
           className="button button-small button-quiet"
           disabled={!canResearch(step)}
           data-testid="rank-research-go"
-          onClick={() => {
-            onOrder({ type: "researchRank" });
+          onClick={({ timeStamp }) => {
+            onStart(timeStamp);
           }}
         >
           {fillText(t("ranks.action"), { n: offer.rank })}
@@ -94,6 +100,12 @@ export function RankResearch(props: Props) {
   const titleId = useId();
   const step = rankStep(state);
   const [root, worked] = useFocusBack();
+  const finished = useRef<number | null>(null);
+  const start = (at: number): void => {
+    const again = isTooSoon(finished.current, at);
+    finished.current = again ? at : null;
+    if (!again) onOrder({ type: "researchRank" });
+  };
   return (
     <section
       className="rank-research"
@@ -122,13 +134,16 @@ export function RankResearch(props: Props) {
       <BoostTools
         {...{ state, lang }}
         target="rankResearch"
-        onOrder={(order) => {
+        onOrder={(order, at) => {
           const accepted = onOrder(order);
+          finished.current = at ?? null;
           worked(true);
           return accepted;
         }}
       />
-      {step.kind === "offer" && <RankOffer {...props} step={step} />}
+      {step.kind === "offer" && (
+        <RankOffer {...{ state, lang, step }} onStart={start} onOpenStore={props.onOpenStore} />
+      )}
     </section>
   );
 }

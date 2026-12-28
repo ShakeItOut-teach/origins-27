@@ -8,11 +8,13 @@ import { mountLive } from "../game/liveHooks.fixture";
 import { neverRefused } from "../game/orderQueue";
 import type { ListenRefusals } from "../game/orderQueue";
 import { OrderRefusals } from "../game/orderRefusals";
+import { translate } from "../game/text";
 import { BoostTools } from "./BoostTools";
 import { EvolutionPanel } from "./EvolutionPanel";
 import { walk } from "./heldHooks.fixture";
 import { RankResearch } from "./RankResearch";
 import { SheetWorks } from "./SheetWorks";
+import { StockBoost } from "./StockBoost";
 
 vi.mock("react", async (original) => {
   const real = await original<typeof React>();
@@ -44,6 +46,18 @@ afterEach(() => {
   held._currentValue = neverRefused;
 });
 
+type Heard = (order: Order, code: string | null) => void;
+
+function hearing(): Heard[] {
+  const heard: Heard[] = [];
+  held._currentValue = ((type: string, listener: Heard) => {
+    expect(type).toBe("useBoost");
+    heard.push(listener);
+    return () => undefined;
+  }) as ListenRefusals;
+  return heard;
+}
+
 function tools(target: BoostTarget, onOrder: (order: Order) => boolean | undefined) {
   const view = mountLive(BoostTools, { state: working, lang: "fr" as const, target, onOrder });
   const nodes = () => walk(view.tree()) as Node[];
@@ -71,12 +85,7 @@ describe("un « Finir » refusé dit pourquoi (F-05, G-38)", () => {
   });
 
   it("refusé par le serveur faute de réserve : elle le dit, et où en trouver", () => {
-    const heard: ((order: Order, code: string | null) => void)[] = [];
-    held._currentValue = ((type: string, listener: (order: Order, code: string | null) => void) => {
-      expect(type).toBe("useBoost");
-      heard.push(listener);
-      return () => undefined;
-    }) as ListenRefusals;
+    const heard = hearing();
     const sheet = tools("construction", () => true);
     const evolution = tools("research", () => true);
     const levels = tools("rankResearch", () => true);
@@ -94,6 +103,53 @@ describe("un « Finir » refusé dit pourquoi (F-05, G-38)", () => {
     for (const listener of heard) listener(finish, "nothingToBoost");
     expect(levels.told()).toBe("Rien n’a été accéléré : ce travail a déjà avancé ou changé.");
     expect(evolution.told()).toBeNull();
+  });
+
+  it("refusé depuis le stock : la rangée dit pourquoi, même sans réserve", () => {
+    const targets = ["construction", "research", "rankResearch"] as const;
+    for (const target of targets)
+      for (const boostMs of [135 * HOUR, 0]) {
+        const heard = hearing();
+        const rows = targets.map((one) => {
+          const props = { lang: "fr" as const, target: one, onOrder: () => true };
+          const view = mountLive(StockBoost, { ...props, state: working });
+          return {
+            one,
+            show: (change: Partial<PlayerState>) => {
+              view.set({ ...props, state: { ...working, ...change } });
+            },
+            nodes: () => walk(view.tree()) as Node[],
+          };
+        });
+        const told = () =>
+          rows.flatMap(({ one, nodes }) =>
+            nodes()
+              .filter(({ props }) => props["data-testid"] === `stock-refused-${one}`)
+              .map(({ props }) => [one, props.role, props.children]),
+          );
+        expect(told()).toEqual([]);
+        for (const { show } of rows) show({ boostMs });
+        for (const listener of heard) listener({ type: "useBoost", target }, "noBoost");
+        expect(told()).toEqual([[target, "status", translate("fr", "boost.refusedShort")]]);
+        const buttons = () =>
+          rows.flatMap(({ nodes }) => nodes().filter(({ type }) => type === "button"));
+        expect(buttons().length > 0).toBe(boostMs > 0);
+        for (const { show } of rows) show({ boostMs, tier: 6 });
+        expect(buttons()).toEqual([]);
+      }
+  });
+
+  it("refusé depuis le stock, sur l'appareil : la rangée le dit aussi", () => {
+    const view = mountLive(StockBoost, {
+      ...{ state: working, lang: "fr" as const, target: "rankResearch" as const },
+      onOrder: () => false,
+    });
+    const find = (id: string) =>
+      (walk(view.tree()) as Node[]).find(({ props }) => props["data-testid"] === id);
+    find("stock-boost-whole-rankResearch")?.props.onClick?.({ timeStamp: 1000 });
+    expect(find("stock-refused-rankResearch")?.props.children).toBe(
+      translate("fr", "boost.refused"),
+    );
   });
 
   it("un toucher accepté efface la raison", () => {

@@ -1,4 +1,4 @@
-import { applyOrder, createPlayer, orderTier } from "@o27/core";
+import { MICRO, applyOrder, boostChoices, createPlayer, orderTier } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import type { BoostTarget, Order } from "@o27/data";
 import type * as React from "react";
@@ -11,6 +11,7 @@ import { sheetLegend } from "../game/sheetLegend";
 import { readSheet, ruleOf } from "../game/tokenSheet.fixture";
 import { BoostTools } from "./BoostTools";
 import { walk } from "./heldHooks.fixture";
+import { RankResearch } from "./RankResearch";
 import { StockBoost } from "./StockBoost";
 
 vi.mock("react", async (original) => {
@@ -223,6 +224,43 @@ describe("un second toucher (ADR 0219)", () => {
       touch(hour, 2500);
       expect(state().boostMs).toBe(once.boostMs - HOUR);
     }
+  });
+
+  it("après « Finir », un toucher pressé ne lance pas la recherche du niveau suivant", () => {
+    const rich = { sugar: 90_000 * MICRO, bricks: 90_000 * MICRO, proteins: 90_000 * MICRO };
+    let state = working(3 * HOUR, 9 * HOUR, { troopRank: 2, resources: rich });
+    const organelles = Object.fromEntries(Object.keys(state.organelles).map((id) => [id, 12]));
+    state = { ...state, organelles: { ...state.organelles, ...organelles } };
+    const sent: Order[] = [];
+    const onOrder = (order: Order): boolean => {
+      sent.push(order);
+      const step = applyOrder(state, order, state.now);
+      if (step.ok) state = step.state;
+      return step.ok;
+    };
+    const props = () => ({ state, lang: "fr" as const, onOrder, onOpenStore: () => undefined });
+    const view = mountLive(RankResearch, props());
+    type Asked = ReactElement<{ onOrder: (order: Order, at: number) => void; step?: unknown }>;
+    const parts = () => walk(view.tree()) as Asked[];
+    const finish = boostChoices(state, "rankResearch").at(-1)?.order;
+    if (finish === undefined) throw new Error("pas de « Finir »");
+    parts()
+      .find((one) => one.type === BoostTools)
+      ?.props.onOrder(finish, 1000);
+    view.set(props());
+    expect(state).toMatchObject({ troopRank: 3, rankResearch: null });
+    const next = parts().find((one) => one.props.step !== undefined);
+    if (next === undefined) throw new Error("pas de niveau suivant");
+    const offer = mountLive(next.type as (props: object) => unknown, next.props);
+    const go = (walk(offer.tree()) as Pressed[]).find(
+      (one) => one.props["data-testid"] === "rank-research-go",
+    );
+    expect(go?.props).toMatchObject({ disabled: false });
+    go?.props.onClick({ timeStamp: 1200 });
+    expect(sent).toEqual([finish]);
+    go?.props.onClick({ timeStamp: 1700 });
+    expect(sent).toEqual([finish, { type: "researchRank" }]);
+    expect(state.rankResearch?.rank).toBe(4);
   });
 
   it("l'heure se touche aussi vite qu'avant", () => {

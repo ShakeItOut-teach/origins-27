@@ -316,7 +316,7 @@ export function App({
       onOpenChest={() => {
         chest.present({ kind: "reward" });
       }}
-      onOrder={store.send}
+      onOrder={(order) => store.send(order).ok}
     />
   );
 
@@ -443,7 +443,7 @@ export function App({
             showPrey={show("hunt")}
             showWorld={show("worldMap")}
             showPredators={show("predators")}
-            onOrder={store.send}
+            onOrder={(order) => store.send(order).ok}
             onOpenStore={openStore}
             onHome={toSlide}
           />
@@ -465,7 +465,7 @@ export function App({
                 lang={lang}
                 feeds={feeds}
                 onRefresh={refreshFeeds}
-                onOrder={store.send}
+                onOrder={(order) => store.send(order).ok}
                 onOpenBattle={(opened) => {
                   setBattle(opened.report);
                   setBattleNames(opened.names);
@@ -499,7 +499,7 @@ export function App({
           onPick={arrived.touch}
           onOpen={openOrganelle}
           waiting={rubricWaiting}
-          onOrder={store.send}
+          onOrder={(order) => store.send(order).ok}
         >
           <section
             className={`lens lens-cell${arrival.newborn ? " is-newborn" : ""}${onSlide(here) ? "" : " is-aside"}${hit ? " is-hit" : ""}`}
@@ -572,7 +572,7 @@ export function App({
             <BattleWindow
               report={battle}
               {...{ state, lang, onOpenOrganelle: openOrganelle, names: battleNames }}
-              onOrder={store.send}
+              onOrder={(order) => store.send(order).ok}
               onClose={() => {
                 setBattle(null);
                 setBattleNames(undefined);
@@ -613,7 +613,7 @@ export function App({
             onAct={(order) => {
               if (store.send(order).ok) setSelected(null);
             }}
-            onOrder={store.send}
+            onOrder={(order) => store.send(order).ok}
           />
         )}
 

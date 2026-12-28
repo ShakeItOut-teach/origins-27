@@ -37,22 +37,23 @@ type Given = ReactElement<{
   readonly tabIndex?: number;
   readonly "data-testid"?: string;
   readonly target?: BoostTarget;
-  readonly onOrder: (order: Order) => void;
+  readonly onOrder: (order: Order) => boolean;
 }>;
 type Page = (props: never) => unknown;
 
 function finished(
-  opens: (state: PlayerState, onOrder: (order: Order) => void) => [Page, object],
+  opens: (state: PlayerState, onOrder: (order: Order) => boolean) => [Page, object],
   id: string,
   tools: unknown,
   target: BoostTarget,
   first: PlayerState,
 ) {
   let state = first;
-  const onOrder = (order: Order): void => {
+  const onOrder = (order: Order): boolean => {
     const step = applyOrder(state, order, state.now);
     if (!step.ok) throw new Error(step.error);
     state = step.state;
+    return true;
   };
   const body = { matches: () => false };
   const pressed = { off: false, matches: () => pressed.off };
@@ -88,17 +89,17 @@ function finished(
   };
 }
 
-const evolutions = (state: PlayerState, onOrder: (order: Order) => void): [Page, object] => [
+const evolutions = (state: PlayerState, onOrder: (order: Order) => boolean): [Page, object] => [
   EvolutionPanel,
   { state, lang: "fr", onOrder, onOpenStore: () => undefined, title: "", help: null },
 ];
 
-const levels = (state: PlayerState, onOrder: (order: Order) => void): [Page, object] => [
+const levels = (state: PlayerState, onOrder: (order: Order) => boolean): [Page, object] => [
   RankResearch,
   { state, lang: "fr", onOrder, onOpenStore: () => undefined },
 ];
 
-const stock = (state: PlayerState, onOrder: (order: Order) => void): [Page, object] => {
+const stock = (state: PlayerState, onOrder: (order: Order) => boolean): [Page, object] => {
   const props = {
     ...{ state, onOrder, open: true, anchor: { current: null } },
     lang: "fr" as const,
@@ -114,8 +115,9 @@ const stock = (state: PlayerState, onOrder: (order: Order) => void): [Page, obje
 };
 
 it("le stock ne propose plus d'accélérer une recherche quand tous les niveaux sont acquis", () => {
-  const targets = (troopRank: number) => {
-    const [page, props] = stock({ ...alone("construction", HOUR), troopRank }, () => undefined);
+  const targets = (troopRank: number, more: Partial<PlayerState> = {}) => {
+    const first = { ...alone("construction", HOUR), troopRank, ...more };
+    const [page, props] = stock(first, () => true);
     const view = mountLive(page as (props: object) => unknown, props);
     return (walk(view.tree()) as Given[])
       .filter((one) => one.type === StockBoost)
