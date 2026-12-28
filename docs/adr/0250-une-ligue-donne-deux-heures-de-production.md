@@ -117,7 +117,8 @@ environ un jour plus tard. Puis, mot pour mot :
 Sa réponse : « Oui au réglage et oui aux pannes » (« pannes » répond à une autre question, sur le serveur).
 
 **Le réglage** (`BALANCE.higherRanks`) : prix des niveaux 6 à 12, 166 % du précédent au lieu de 165 ; niveaux 13 à 20, prix 128 % au lieu de 127 et durée 129 % au lieu de 126. La
-réserve grandit au rythme des prix. Ce qui est déjà bâti reste acquis, un chantier lancé garde sa durée.
+réserve grandit au rythme des prix. Ce qui est déjà bâti reste acquis, un chantier lancé garde sa durée ; un chantier
+en file garde son prix déjà payé, et prend la nouvelle durée quand il commence. La note de nouveautés `higherLevels` dit au joueur que les hauts niveaux coûtent et durent plus.
 
 | Noyau, avant → après | ATP               | lipides           | durée           |
 | -------------------- | ----------------- | ----------------- | --------------- |

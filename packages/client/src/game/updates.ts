@@ -70,6 +70,8 @@ const FIGURES = {
   giant: HEROES.experience.timesLeviathan,
   leagueHours: BALANCE.leagueReward.productionHours,
   leagueTop: BALANCE.leagueReward.topChests.length,
+  dearFrom: BALANCE.organelles.nucleus.maxLevel + 1,
+  slowFrom: BALANCE.higherRanks.late?.fromLevel ?? BALANCE.higherRanks.maxLevel,
   hourWithin: BALANCE.energy.firstRefillWithinSeconds / 3600,
   meal: `1/${String(HEROES.devourLevelDivisor)}`,
 };

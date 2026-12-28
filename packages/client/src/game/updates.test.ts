@@ -108,6 +108,12 @@ describe("la page « Nouveautés »", () => {
         `Les ${String(BALANCE.leagueReward.topChests.length)} premiers de l’océan`,
         `The ocean’s top ${String(BALANCE.leagueReward.topChests.length)}`,
       ],
+      [
+        "higherLevels",
+        "coûte un peu plus à partir du niveau 6,",
+        "costs a little more from level 6 on",
+      ],
+      ["higherLevels", "plus de temps à partir du niveau 13.", "more time from level 13 on"],
       ["heroMeal", `${share} de son niveau`, `${share} of its level`],
       [
         "cuirassOutline",

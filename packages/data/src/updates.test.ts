@@ -40,6 +40,7 @@ const NOTE_ORDERS: readonly (readonly [UpdateId, OrderType])[] = [
   ["returnFights", "sendRaid"],
   ["longerNight", "setNight"],
   ["raidRevenge", "sendRaid"],
+  ["higherLevels", "upgrade"],
 ];
 
 const orderTier = (order: OrderType) =>
@@ -49,6 +50,11 @@ describe("les notes de mise à jour (ADR 0100, point 8)", () => {
   it("la récompense de ligue dit que le dernier minuit ne donne rien", () => {
     expect(fr["update.leagueHours"]).toContain("sauf le dernier");
     expect(en["update.leagueHours"]).toContain("but the last");
+  });
+
+  it("les hauts niveaux plus chers et plus longs se disent sans détour (ADR 0250)", () => {
+    expect(fr["update.higherLevels"]).toMatch(/coûte un peu plus.*prend aussi plus de temps/);
+    expect(en["update.higherLevels"]).toMatch(/costs a little more.*also takes more time/);
   });
 
   it("le schéma refuse une date fausse, deux notes du même nom, et le désordre", () => {
