@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { openGate, slipIn } from "./passageServer.fixture";
-import type { Page } from "./passageServer.fixture";
+import { countGesturesOn, pendingGestures } from "./gestures";
+import { finishErasing, resumeReceiving } from "./passageReceive";
+import { depsOf, openGate, slipIn } from "./passageServer.fixture";
+import type { Device, Page } from "./passageServer.fixture";
 import {
   chosen,
   codeOn,
@@ -26,6 +28,46 @@ const pick = (page: Page, keep: "coming" | "here") =>
   until(page, (desk) => {
     desk.pick(keep);
   });
+
+const counted = (at: Device): number => {
+  countGesturesOn(null);
+  return pendingGestures(at.storage).passageErased ?? 0;
+};
+
+describe("ce que dit et compte la fin (C-17)", () => {
+  it.each([
+    ["coming", false],
+    ["here", true],
+  ] as const)(
+    "garder « %s » : l'écran sait laquelle reste, même relu plus tard",
+    async (keep, stayed) => {
+      const { server, app, one } = await choosing();
+      countGesturesOn(app.storage);
+      server.cuts.set("/supprimer", 500);
+      await pick(one, keep);
+      await until(one, (desk) => {
+        desk.erase();
+      });
+      expect(one.desk?.view()).toMatchObject({ kind: "done", stayed });
+      expect(await resumeReceiving(depsOf(server, app))).toMatchObject({ kind: "done", stayed });
+      server.cuts.clear();
+      await finishErasing(depsOf(server, app));
+      expect(server.erased).toHaveLength(1);
+      expect(counted(app)).toBe(1);
+    },
+  );
+
+  it("un compte vide effacé tout seul ne compte pas comme un choix", async () => {
+    const { server, browser, app } = table({ harvests: 0 });
+    countGesturesOn(app.storage);
+    const here = await showCode(server, app);
+    await typeCode(server, browser, codeOn(here));
+    await here.desk?.poll();
+    expect(here.desk?.view()).toMatchObject({ kind: "done", stayed: false });
+    expect(server.erased).toEqual(["APPLI"]);
+    expect(counted(app)).toBe(0);
+  });
+});
 
 describe("choisir la partie à garder (ADR 0237)", () => {
   it("une attente partie d'un autre onglet ne finit pas le choix à la place du joueur", async () => {

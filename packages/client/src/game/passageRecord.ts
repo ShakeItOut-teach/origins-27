@@ -30,8 +30,14 @@ export type Passage =
       readonly here: Session;
       readonly keep: PassageKeep;
       readonly erase: boolean;
+      readonly chosen: boolean;
     }
-  | { readonly step: "erase"; readonly secret: string; readonly loser: Session | null }
+  | {
+      readonly step: "erase";
+      readonly secret: string;
+      readonly loser: Session | null;
+      readonly chosen: PassageKeep | null;
+    }
   | {
       readonly step: "give";
       readonly receipt: string;
@@ -81,11 +87,13 @@ const READERS: Readonly<Record<Passage["step"], Reader>> = {
     const here = readSession(value.here);
     const keep = keepIn(value.keep);
     if (secret === null || coming === null || here === null || keep === null) return null;
-    return { step: "swap", secret, coming, here, keep, erase: value.erase === true };
+    const [erase, chosen] = [value.erase === true, value.chosen === true];
+    return { step: "swap", secret, coming, here, keep, erase, chosen };
   },
   erase(value) {
     const secret = textIn(value, "secret");
-    return secret === null ? null : { step: "erase", secret, loser: readSession(value.loser) };
+    const [loser, chosen] = [readSession(value.loser), keepIn(value.chosen)];
+    return secret === null ? null : { step: "erase", secret, loser, chosen };
   },
   give(value) {
     const receipt = textIn(value, "receipt");

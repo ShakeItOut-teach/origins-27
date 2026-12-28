@@ -51,8 +51,8 @@ describe("une partie passe du navigateur à l'application (ADR 0237)", () => {
       passageAsked: 1,
       passageCodeShown: 1,
       passageArrived: 1,
-      passageErased: 1,
     });
+    expect(pendingGestures(app.storage).passageErased).toBeUndefined();
     countGesturesOn(null);
     expect(server.reused).toEqual([]);
   });
@@ -228,7 +228,7 @@ describe("une partie passe du navigateur à l'application (ADR 0237)", () => {
   it("deux onglets finissent le même effacement, jeton périmé : renouvelé une seule fois", async () => {
     const { server, browser, app } = table({ harvests: 9 });
     const loser = server.issue("NAVIGATEUR");
-    savePassage(app.storage, { step: "erase", secret: "s", loser });
+    savePassage(app.storage, { step: "erase", secret: "s", loser, chosen: "coming" });
     server.expire();
     await Promise.all([finishErasing(depsOf(server, app)), finishErasing(depsOf(server, app))]);
     expect(server.erased).toEqual(["NAVIGATEUR"]);
@@ -239,7 +239,7 @@ describe("une partie passe du navigateur à l'application (ADR 0237)", () => {
   it("un effacement qui vise la partie ouverte n'efface rien", async () => {
     const { server, app } = table({ harvests: 9 });
     const loser = server.issue("APPLI");
-    savePassage(app.storage, { step: "erase", secret: "s", loser });
+    savePassage(app.storage, { step: "erase", secret: "s", loser, chosen: "coming" });
     await finishErasing(depsOf(server, app));
     expect(server.erased).toEqual([]);
     expect(player(server, app)).toBe("APPLI");

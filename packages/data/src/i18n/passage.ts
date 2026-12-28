@@ -104,6 +104,8 @@ export const frPassage = {
   "passage.erase.yes": "Effacer cette partie",
   "passage.done.title": "Votre partie est ici",
   "passage.done.text": "Elle s’ouvre maintenant ici, et plus dans {there}.",
+  "passage.done.stayed":
+    "Vous gardez la partie qui était déjà ici. Celle {of} s’efface pour de bon.",
   "passage.done.notify":
     "Pour être prévenu d’une attaque, allumez les notifications dans «\u00a0Ma partie\u00a0», onglet Réglages.",
   "passage.refused.title": "Cette partie ne s’ouvre pas",
@@ -200,6 +202,8 @@ export const enPassage = {
   "passage.erase.yes": "Erase this game",
   "passage.done.title": "Your game is here",
   "passage.done.text": "It now opens here, and no longer in {there}.",
+  "passage.done.stayed":
+    "You keep the game that was already here. The one {of} is being erased for good.",
   "passage.done.notify":
     "To be warned of an attack, turn notifications on in “My game”, Settings tab.",
   "passage.refused.title": "This game does not open",

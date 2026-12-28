@@ -50,6 +50,7 @@ type Told = Extract<
 
 function noteOf(view: Told, { games }: KeptDesk): PassageNoteKind {
   if (view.kind === "failed" && view.full) return "full";
+  if (view.kind === "done" && view.stayed) return "stayed";
   if (view.kind !== "refused" || view.keep === "coming") return view.kind;
   return games.canReopen() ? "kept" : "shut";
 }

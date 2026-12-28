@@ -203,7 +203,8 @@ describe("les autres écrans du passage", () => {
     [{ kind: "ask" }, ["passage-find", "passage-play"], ["find", "play"]],
     [{ kind: "ready", until: NOW + 60_000 }, ["passage-cancel"], ["cancel"]],
     [{ kind: "expired" }, ["passage-again"], ["find"]],
-    [{ kind: "done" }, ["passage-play"], ["play"]],
+    [{ kind: "done", stayed: false }, ["passage-play"], ["play"]],
+    [{ kind: "done", stayed: true }, ["passage-play"], ["play"]],
     [{ kind: "refused", keep: "coming" }, ["passage-play"], ["play"]],
     [{ kind: "refused", keep: "here" }, ["passage-play"], ["play"]],
     [{ kind: "failed", closes: false, full: false }, ["passage-retry"], ["retry"]],
@@ -244,6 +245,20 @@ describe("les autres écrans du passage", () => {
       expect((lang === "fr" ? frLink : enLink)["link.kept.back"]).toBe(way);
       expect(refused("here", false)).toContain(other);
       expect(refused("here", false)).not.toContain(way);
+    },
+  );
+
+  it.each([
+    ["fr", "déjà ici", "du navigateur s’efface", "plus dans"],
+    ["en", "already here", "in the browser is being erased", "no longer in"],
+  ] as const)(
+    "garder celle d'ici : l'écran de fin dit laquelle reste (%s)",
+    (lang, kept, lost, not) => {
+      const { html } = open({ kind: "done", stayed: true }, { lang });
+      expect(html).toContain(kept);
+      expect(html).toContain(lost);
+      expect(html).not.toContain(not);
+      expect(html).not.toContain("notifications");
     },
   );
 
@@ -294,9 +309,10 @@ describe("les autres écrans du passage", () => {
 
   it("chaque écran a un titre et aucun texte à trou, dans les deux langues", () => {
     const views: readonly PassageView[] = [
-      ...(["ask", "expired", "done", "gone"] as const).map((kind) => ({
+      ...(["ask", "expired", "gone"] as const).map((kind) => ({
         kind,
       })),
+      ...[true, false].map((stayed) => ({ kind: "done" as const, stayed })),
       ...(["coming", "here"] as const).map((keep) => ({ kind: "refused" as const, keep })),
       { kind: "code", code: "12345678", until: NOW },
       { kind: "ready", until: NOW },

@@ -29,7 +29,8 @@ export interface PassageGame {
 
 export type ReceiveView =
   | { readonly kind: "code"; readonly code: string; readonly until: number }
-  | { readonly kind: "expired" | "done" }
+  | { readonly kind: "expired" }
+  | { readonly kind: "done"; readonly stayed: boolean }
   | { readonly kind: "play" }
   | { readonly kind: "refused"; readonly keep: PassageKeep }
   | { readonly kind: "choice"; readonly coming: PassageGame; readonly here: PassageGame };
@@ -38,6 +39,7 @@ const SEASON_CLOSED = 403;
 
 type Wait = Extract<Passage, { step: "wait" }>;
 type Swap = Extract<Passage, { step: "swap" }>;
+type Erase = Extract<Passage, { step: "erase" }>;
 
 function codeIn(deps: PassageDeps, said: Said): ReceiveView {
   const { code } = said;
@@ -100,7 +102,7 @@ async function take(
   const keep = said.other === true ? null : wait.keep;
   const swap: Swap = {
     ...{ step: "swap", secret: wait.secret, keep: keep ?? "coming" },
-    erase: keep !== null || said.empty === true,
+    ...{ erase: keep !== null || said.empty === true, chosen: keep !== null },
     coming: await unseal(crypto, wait.keys, said.sealed),
     here: current !== null && isSamePlayer(current, by) ? current : by,
   };
@@ -125,6 +127,11 @@ async function openChosen(deps: PassageDeps, swap: Swap): Promise<boolean> {
   }
 }
 
+const doneBy = (chosen: PassageKeep | null): ReceiveView => ({
+  kind: "done",
+  stayed: chosen === "here",
+});
+
 async function settle(deps: PassageDeps, swap: Swap): Promise<ReceiveView> {
   if (!(await openChosen(deps, swap))) {
     if (swap.keep === "coming") await putSession(deps, swap.here, [swap.here, swap.coming]);
@@ -135,36 +142,36 @@ async function settle(deps: PassageDeps, swap: Swap): Promise<ReceiveView> {
   const loser = swap[swap.keep === "coming" ? "here" : "coming"];
   const { secret, erase } = swap;
   if (!erase && !isSamePlayer(loser, swap[swap.keep])) await putAside(deps, loser);
-  savePassage(deps.storage, { step: "erase", secret, loser: erase ? loser : null });
+  const chosen = swap.chosen ? swap.keep : null;
+  savePassage(deps.storage, { step: "erase", secret, loser: erase ? loser : null, chosen });
   noteGesture("passageArrived");
   await eraseLoser(deps).catch(() => undefined);
-  return { kind: "done" };
+  return doneBy(chosen);
 }
 
 async function eraseLoser(deps: PassageDeps): Promise<void> {
   const erase = readPassage(deps.storage);
   if (erase?.step !== "erase") return;
-  const { secret, loser } = erase;
+  const { loser } = erase;
   const current = loadSession(deps.storage, SESSION_KEY);
   if (loser !== null && current !== null && !isSamePlayer(current, loser)) {
     const confirm = { confirm: true };
     const first = await withAccess(deps, "supprimer", confirm, loser);
     if (first.status === 401) {
       const again = await renewed(deps, loser);
-      savePassage(deps.storage, { step: "erase", secret, loser: again });
-      if (again !== null) await saidDeleted(await withAccess(deps, "supprimer", confirm, again));
-    } else await saidDeleted(first);
-    savePassage(deps.storage, { step: "erase", secret, loser: null });
+      savePassage(deps.storage, { ...erase, loser: again });
+      if (again !== null) saidDeleted(await withAccess(deps, "supprimer", confirm, again), erase);
+    } else saidDeleted(first, erase);
+    savePassage(deps.storage, { ...erase, loser: null });
     dropKept(deps.storage, loser);
   }
-  await ask(deps, "passage", { finir: secret });
+  await ask(deps, "passage", { finir: erase.secret });
   dropPassage(deps.storage);
 }
 
-function saidDeleted(reply: Response): Promise<void> {
+function saidDeleted(reply: Response, { chosen }: Erase): void {
   if (!reply.ok) throw new Error(`suppression : ${String(reply.status)}`);
-  noteGesture("passageErased");
-  return Promise.resolve();
+  if (chosen !== null) noteGesture("passageErased");
 }
 
 export const finishErasing = (deps: PassageDeps): Promise<void> =>
@@ -187,7 +194,7 @@ async function closeWait(deps: PassageDeps): Promise<ReceiveView | null> {
   const { storage } = deps;
   const passage = readPassage(storage);
   if (passage?.step === "swap") return settle(deps, passage);
-  if (passage?.step === "erase") return { kind: "done" };
+  if (passage?.step === "erase") return doneBy(passage.chosen);
   if (passage?.step === "give") throw new Error("une partie part d'ici");
   if (passage?.step !== "wait") return null;
   const heard = await askFor(deps, passage, { fermer: passage.secret });
@@ -222,7 +229,7 @@ export const closeReceiving = (deps: PassageDeps): Promise<ReceiveView | null> =
 async function goOn(deps: PassageDeps): Promise<ReceiveView> {
   const passage = readPassage(deps.storage);
   if (passage?.step === "swap") return settle(deps, passage);
-  if (passage?.step === "erase") return { kind: "done" };
+  if (passage?.step === "erase") return doneBy(passage.chosen);
   return passage?.step === "wait" ? poll(deps, passage) : { kind: "play" };
 }
 
