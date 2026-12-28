@@ -19,7 +19,8 @@ Le serveur fait foi. Il reçoit des ordres, appelle `core`, écrit en base.
   `supabase-js`. Tout ce qui en revient est `unknown` et se vérifie (règle C-01).
 - `repositories.ts` (`createSupabaseRepositories`) : les adaptateurs vers les fonctions SQL.
 - `season.ts` (saison en cours ; foule du monde du joueur, gardée une minute par monde —
-  un monde a 500 places, ADR 0022, et dix d'invités, ADR 0192 —, avec le Hall of Fame des saisons passées, `lire_palmares`,
+  un monde a 500 places, ADR 0022, et dix d'invités, ADR 0192 — ; illisible, on joue sans elle, sauf
+  pour passer minuit ou régler un combat : la requête échoue, le combat attend, ADR 0015 —, avec le Hall of Fame des saisons passées, `lire_palmares`,
   relu au plus une fois par minute, ADR 0111 et 0228 ; chaque vitrine dit depuis quand sa place est tenue, `since`, ADR 0198),
   `account.ts` (`/reprendre`, qui amène la partie et ses amis par `reprendre_partie`, avec ses bornes de `data`, ADR 0209 ;
   `/supprimer`, `/musee`), `stats.ts`, `play.ts` (`/etat`, `/ordre` et les travaux d'après la

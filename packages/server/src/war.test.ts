@@ -491,6 +491,29 @@ describe("une visite règle la file sans se bloquer (B-12, B-28, B-29, ADR 0161)
     expect(String(logs[0])).toContain("sauvegarde invalide");
   });
 
+  it("sans la foule, un combat dû attend : aucune partie n'avance", async () => {
+    const { repo, war, time, deps, bob0 } = await world();
+    await accepted(deps, ALICE, 1, raidOn(bob0, 30));
+    time.now = lastFight(war) + 1000;
+    const versions = async () => [
+      (await repo.load(ALICE))?.version,
+      (await repo.load(BOB))?.version,
+    ];
+    const before = await versions();
+    const failure = new Error("foule illisible");
+    const logs: unknown[] = [];
+    const crowd = (must = false) =>
+      must ? Promise.reject(failure) : Promise.resolve({ cards: [] });
+    const seen = await handleState({ ...deps, crowd, log: (error) => logs.push(error) }, CAROL);
+    expect(seen.status).toBe("done");
+    expect(war.attacks()[0]?.status).toBe("pending");
+    expect(await versions()).toEqual(before);
+    expect(logs).toEqual([failure]);
+
+    expect((await handleState(deps, CAROL)).status).toBe("done");
+    expect(war.attacks()[0]?.status).toBe("resolved");
+  });
+
   it("deux attaques contre la même cible : la première arrivée se bat, même si l'autre attaquant ouvre le jeu d'abord", async () => {
     const { repo, war, time, deps, alice0, bob0, carol0 } = await world();
     const carol = serializeState({ ...carol0, alliance: alice0.alliance });

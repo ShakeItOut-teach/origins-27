@@ -130,7 +130,7 @@ export interface Settlement {
 export interface SettleDeps {
   readonly repo: PlayerStore;
   readonly war?: WarRepository;
-  readonly crowd?: () => Promise<Crowd>;
+  readonly crowd?: (must?: boolean) => Promise<Crowd>;
   readonly log?: (error: unknown) => void;
   readonly onCatchUp?: (events: readonly GameEvent[]) => void;
 }
@@ -234,7 +234,7 @@ export async function settleDue(deps: SettleDeps, playerId: string, now: number)
   if (war === undefined) return;
   const due = await war.dueAttacks(now, playerId, SETTLE_READ);
   if (due.length === 0) return;
-  const known = await deps.crowd?.();
+  const known = await deps.crowd?.(true);
   const lastMine = due
     .map((row) => row.attacker === playerId || row.defender === playerId)
     .lastIndexOf(true);

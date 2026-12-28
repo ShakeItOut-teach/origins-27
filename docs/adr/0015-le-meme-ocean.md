@@ -27,7 +27,8 @@ combattre (`docs/specs/2026-11-26-monde-partage-etape-1-design.md`). Le moteur d
 - **Pas de combat entre humains à l'étape 1** : espionner ou attaquer une place humaine est
   refusé (`human`) ; un humain ne lance pas non plus d'attaque simulée.
 - **Une lecture de la base par minute** au plus : la fonction garde les vitrines une minute en
-  mémoire. Si la lecture échoue, le jeu continue sans foule.
+  mémoire. Si la lecture échoue, le jeu continue sans foule, sauf pour passer minuit :
+  la requête échoue et sera refaite (ADR 0250). Un combat dû entre humains attend de même la foule.
 
 ## Pourquoi
 

@@ -12,6 +12,7 @@ import {
   deserializeState,
   friendCell,
   needsWorldPlace,
+  seasonDay,
   seasonEndOf,
   seasonEndsAt,
   serializeState,
@@ -96,7 +97,7 @@ export interface ServerDeps extends Pick<
    * Les vitrines des humains de la saison (monde partagé). Sans elle, l'océan n'a que des
    * organismes simulés.
    */
-  readonly crowd?: () => Promise<Crowd>;
+  readonly crowd?: (must?: boolean) => Promise<Crowd>;
   readonly apexTitle?: (playerId: string) => Promise<ApexTitle | null>;
   /** La file des combats entre humains. Sans elle, on n'attaque ni n'espionne un humain. */
   readonly war?: WarRepository;
@@ -149,6 +150,9 @@ interface Visit {
   readonly friendCode: string | null;
 }
 
+const meetsMidnight = (state: PlayerState, now: number): boolean =>
+  now < seasonEndsAt(state) && seasonDay(state, now) > seasonDay(state, state.now);
+
 /** La partie du joueur ; `null` pour un nouveau venu dans une saison déjà fermée. */
 async function loadOrCreate(
   deps: ServerDeps,
@@ -161,7 +165,7 @@ async function loadOrCreate(
   const born = loaded.version === 0;
   const unread = loaded.state.apexTitle === null && now < seasonEndsAt(loaded.state);
   const [crowd, title] = await Promise.all([
-    deps.crowd?.(),
+    deps.crowd?.(meetsMidnight(loaded.state, now)),
     unread && (visit !== null || born) ? deps.apexTitle?.(playerId) : null,
   ]);
   const titled = title ? withApexTitle(loaded.state, title) : loaded.state;

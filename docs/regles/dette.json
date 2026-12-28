@@ -1141,7 +1141,7 @@
       "packages/server/src/router.ts": 27,
       "packages/server/src/sanction.test.ts": 2,
       "packages/server/src/sanction.ts": 15,
-      "packages/server/src/season.ts": 27,
+      "packages/server/src/season.ts": 26,
       "packages/server/src/service.test.ts": 32,
       "packages/server/src/service.ts": 48,
       "packages/server/src/stats.test.ts": 10,
