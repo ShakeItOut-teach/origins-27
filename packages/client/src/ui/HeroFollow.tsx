@@ -31,6 +31,10 @@ function Followed({ lang, chosen }: { readonly lang: Lang; readonly chosen: bool
 export function HeroFollow({ state, lang, hero, send, onSaid }: Props) {
   const [refused, tell] = useFollowRefused(hero);
   const [chosen, setChosen] = useState(false);
+  const button = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (refused) button.current?.focus({ preventScroll: true });
+  }, [refused]);
   if (!essencesOpen(state)) return null;
   const { followed, waiting } = essencesOf(state.heroes);
   if (followed === hero) return <Followed lang={lang} chosen={chosen} />;
@@ -45,6 +49,7 @@ export function HeroFollow({ state, lang, hero, send, onSaid }: Props) {
   return (
     <>
       <button
+        ref={button}
         type="button"
         className="button button-quiet button-small hero-follow"
         data-testid="hero-follow"

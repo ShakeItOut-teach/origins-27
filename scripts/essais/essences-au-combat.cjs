@@ -8,7 +8,6 @@ const { NO_TUTORIAL, closeWindows, load } = require("./partie.cjs");
 const [BASE = "http://127.0.0.1:5173", OUT = "-", LANG = "fr", ONLY = "tout", SIZE = "tout"] =
   process.argv.slice(2);
 const LANGS = ["fr", "en"];
-const PORT = 9520 + LANGS.indexOf(LANG);
 const HOUR = 3_600_000;
 const MICRO = 1_000_000;
 const SIZES = [
@@ -17,6 +16,8 @@ const SIZES = [
   { width: 412, height: 900 },
   { width: 1280, height: 800 },
 ];
+const PORT =
+  9520 + 5 * LANGS.indexOf(LANG) + SIZES.findIndex(({ width }) => String(width) === SIZE) + 1;
 const LOCAL = {
   ...NO_TUTORIAL,
   "o27.onglets.v2": JSON.stringify(["cell", "evolve", "map", "stories", "season", "alliance"]),
@@ -76,11 +77,23 @@ const SCENES = {
     ...{ has: ["hero-followed"], misses: ["follow-dot"] },
   },
   "ordre-bon": {
-    ...{ essences: WAITS, open: sheetOf(OTHER), press: "hero-follow", word: "bon" },
+    ...{
+      essences: WAITS,
+      open: sheetOf(OTHER),
+      press: "hero-follow",
+      word: "bon",
+      focus: "hero-followed",
+    },
     ...{ has: ["hero-followed"], misses: ["hero-follow", "follow-refused"] },
   },
   "ordre-refus": {
-    ...{ essences: WAITS, open: sheetOf(OTHER), press: "hero-follow", word: "refus" },
+    ...{
+      essences: WAITS,
+      open: sheetOf(OTHER),
+      press: "hero-follow",
+      word: "refus",
+      focus: "hero-follow",
+    },
     ...{ has: ["hero-follow", "follow-refused"], misses: ["hero-followed"] },
   },
   "ordre-panne": {
@@ -136,7 +149,8 @@ const SCENES = {
   },
   "fete-au-choix": {
     ...{ essences: followed(null, { waiting: 99 }), open: sheetOf(UNFOUND), chosen: UNFOUND },
-    ...{ press: "hero-follow", word: "bon", rest: 3500 },
+    ...{ press: "hero-follow", word: "bon", rest: 3500, focus: "hero-formed-next" },
+    ...{ then: "hero-formed-next", back: `hero-card-${UNFOUND}` },
     ...{ has: ["hero-formed", "reveal-card"], misses: ["hero-follow"] },
   },
 };
@@ -323,10 +337,23 @@ async function check(page, scene) {
   const has = (id) => page.evaluate(`document.querySelector('${byId(id)}') !== null`);
   for (const id of scene.has ?? []) if (!(await has(id))) found.push(`${id} manque`);
   for (const id of scene.misses ?? []) if (await has(id)) found.push(`${id} est là`);
+  const held = () => page.evaluate("document.activeElement?.dataset.testid ?? null");
+  if (scene.focus !== undefined && (await held()) !== scene.focus)
+    found.push(`le focus est sur ${String(await held())}`);
   const text = await page.evaluate("document.body.innerText");
   if (scene.says !== undefined && !scene.says[LANG].test(text))
     found.push(`absent : ${String(scene.says[LANG])}`);
   return found;
+}
+
+async function leave(page, { then, back }) {
+  if (then === undefined) return [];
+  await touch(page, byId(then));
+  const held = await page.evaluate("document.activeElement?.dataset.testid ?? null");
+  const open = await page.evaluate(count(".veil"));
+  return held === back && open === 0
+    ? []
+    : [`après : focus sur ${String(held)}, ${String(open)} voile`];
 }
 
 function asked() {
@@ -361,6 +388,7 @@ async function main() {
         const found = await play(page, SCENES[name], visits.get(name));
         found.push(...(await check(page, SCENES[name])));
         await shoot(page, out, size, `${LANG}-${name}`);
+        found.push(...(await leave(page, SCENES[name])));
         console.log(`${found.length === 0 ? "bon  " : "ÉCART"} ${LANG} ${name} ${size.width}`);
         for (const one of found) console.log(`      ${one}`);
         wrong += found.length;
