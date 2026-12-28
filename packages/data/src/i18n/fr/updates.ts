@@ -5,7 +5,7 @@ export const frUpdates = {
   "update.shortTrips":
     "Des récoltes proches reviennent bien plus vite, et leurs lieux se reposent moins longtemps.",
   "update.steadyHarvest":
-    "La récolte automatique vous garde {energyKept} d’énergie. Elle repart seule dès qu’il y a de l’énergie et de la place, jusqu’à {autoAway}\u00A0h après votre passage.",
+    "La récolte automatique vous garde {energyKept} d’énergie. Elle repart seule quand l’énergie est pleine et qu’il y a de la place, jusqu’à {autoAway}\u00A0h après votre passage.",
   "update.leagueHours":
     "Chaque minuit sauf le dernier de la saison, votre ligue donne maintenant {leagueHours} heures de production de la cellule classée en son milieu. Les {leagueTop} premiers de l’océan gagnent aussi des coffres de héros.",
   "update.higherLevels":

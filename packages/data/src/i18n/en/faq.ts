@@ -38,7 +38,7 @@ export const enFaq: Record<keyof typeof frFaq, string> = {
     "When empty, it refills instantly for {energyFirstMinutes} minutes of play each season, paused while away, in your first {energyFirstHours} hours. Then, 1 every {energyMinutes} min.",
   "faq.Auto.q": "Why is my automatic harvest waiting?",
   "faq.Auto.a":
-    "It keeps {energyKept} energy for you. It leaves again once there is energy and room, up to {h:autoAwayHours} after your visit.",
+    "It keeps {energyKept} energy for you. It leaves again when energy is full and there is room, up to {h:autoAwayHours} after your visit.",
   "faq.Starve.q": "My daughter cells are dying. Why?",
   "faq.Starve.a": "Each one eats from your stores. When they run dry, the extra cells starve.",
   "faq.Attacked.q": "Can I be attacked?",

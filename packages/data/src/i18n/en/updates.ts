@@ -7,7 +7,7 @@ export const enUpdates = {
   "update.shortTrips":
     "Some nearby harvests come back much sooner, and their places rest for less time.",
   "update.steadyHarvest":
-    "The automatic harvest keeps {energyKept} energy for you. It leaves again on its own once there is energy and room, up to {autoAway}\u00A0h after your visit.",
+    "The automatic harvest keeps {energyKept} energy for you. It leaves again on its own when energy is full and there is room, up to {autoAway}\u00A0h after your visit.",
   "update.leagueHours":
     "Every midnight but the last of the season, your league now gives {leagueHours} hours of production of the cell ranked in its middle. The ocean’s top {leagueTop} also win hero chests.",
   "update.higherLevels":

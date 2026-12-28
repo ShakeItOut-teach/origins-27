@@ -37,7 +37,7 @@ export const frFaq = {
     "Vide, elle se remplit aussitôt pendant {energyFirstMinutes} minutes jouées par saison, pas forcément d’affilée, dans vos {energyFirstHours} premières heures. Ensuite, 1 toutes les {energyMinutes} min.",
   "faq.Auto.q": "Pourquoi ma récolte automatique attend-elle\u00A0?",
   "faq.Auto.a":
-    "Elle vous garde {energyKept} d’énergie. Elle repart seule dès qu’il y a de l’énergie et de la place, jusqu’à {h:autoAwayHours} après votre passage.",
+    "Elle vous garde {energyKept} d’énergie. Elle repart seule quand l’énergie est pleine et qu’il y a de la place, jusqu’à {h:autoAwayHours} après votre passage.",
   "faq.Starve.q": "Mes cellules filles meurent. Pourquoi ?",
   "faq.Starve.a":
     "Chacune mange sur vos réserves. Quand elles se vident, les cellules en trop meurent de faim.",
