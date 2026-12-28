@@ -29,14 +29,31 @@ Le 08/12/2026, il avait demandé de « baisser les deux très faiblement », la 
 La fin d'une nuit se calcule, elle n'est pas gardée dans la partie. Donc :
 
 - **Une nuit en cours** gagne une heure tout de suite.
-- **Une nuit déjà perdue** parce que le joueur a attaqué le protège de nouveau, jusqu'à sa nouvelle fin, cette nuit-là seulement : la partie garde l'ancienne heure de fin, et la
-  nouvelle la dépasse. S'il attaque encore, il la perd pour de bon. C'est un petit cadeau d'une nuit, laissé tel quel (choix de Claude, à confirmer). Un essai le garde
-  (`packages/core/src/protection.test.ts`).
+- **Une nuit déjà perdue** parce que le joueur a attaqué reste perdue jusqu'à la fin qu'elle avait alors ; seule l'heure ajoutée le protège, cette nuit-là.
 - **Une attaque déjà annoncée** qui tombe dans l'heure ajoutée fait demi-tour, avec la raison « nuit » dans le rapport. Une notification déjà prévue pour elle peut encore partir, une
   fois.
 - **Un site resté ouvert** écrit encore « 7 h 30 », et se dit exposé pendant la dernière heure de la nuit, jusqu'à son rechargement. Il peut même y montrer une attaque qui n'aura pas
   lieu : le serveur, qui connaît la nouvelle durée, la corrige à la visite ou à l'ordre suivant. Le joueur ne perd rien, mais « Recharger » ne lui est pas proposé, puisque la
   partie garde le même format.
+
+## Une nuit perdue ne se rachète pas
+
+La relecture de cette branche a trouvé une faille déjà en ligne. Le jeu reconnaissait une nuit perdue à sa fin recalculée : qui attaquait pendant sa nuit, puis choisissait une heure
+plus tardive, était aussitôt de nouveau à l'abri. C'était contraire à la règle : qui attaque pendant sa nuit la perd, et la suivante revient.
+
+Le 28/12/2026, la session qui coordonne l'a dit au propriétaire, mot pour mot :
+
+> « Un relecteur pense avoir trouvé une faille qui existe déjà en ligne : un joueur pourrait attaquer pendant sa nuit protégée, puis changer l'heure de sa nuit pour être de nouveau à l'abri. »
+
+Sa réponse, mot pour mot :
+
+> « Ok, corrige aussi la faille de la nuit si elle est confirmée »
+
+Une contre-vérification l'a confirmée. **La nuit perdue le reste maintenant jusqu'à la fin qu'elle avait au moment de l'attaque**, même si l'heure ou la durée change ensuite. Ce qui est
+réglé au-delà protège : une nuit neuve qui commence avant cette fin protège à partir d'elle, au lieu d'être perdue en entier. Rien d'autre ne change, ni la partie gardée, ni l'heure
+qui se choisit une fois par 24 heures.
+
+Trois essais le gardent (`packages/core/src/protection.test.ts`). Les huit mondes restent verts : les robots règlent leur nuit une seule fois.
 
 ## Ce que les robots disent
 

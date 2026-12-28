@@ -1,7 +1,7 @@
 import { BALANCE } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { createPlayer } from "./player";
-import { nightEnd } from "./protection";
+import { dropShield, nightEnd, setNight } from "./protection";
 import type { PlayerState } from "./types";
 
 const HOUR = 3_600_000;
@@ -22,12 +22,34 @@ describe("une nuit commencée avant que sa durée ne s'allonge (ADR 0240)", () =
     expect(nightEnd(asleep(), START + SEVEN_AND_A_HALF)).toBe(START + LENGTH);
   });
 
-  it("la nuit rompue avant le changement protège à nouveau, cette nuit-là seulement", () => {
-    const broken = asleep({ nightOffUntil: START + SEVEN_AND_A_HALF });
-    expect(nightEnd(broken, START + 2 * HOUR)).toBe(START + LENGTH);
-    expect(nightEnd(broken, START + LENGTH)).toBe(0);
-    const brokenAgain = asleep({ nightOffUntil: START + LENGTH });
-    expect(nightEnd(brokenAgain, START + 3 * HOUR)).toBe(0);
-    expect(nightEnd(brokenAgain, START + DAY)).toBe(START + DAY + LENGTH);
+  it("la nuit rompue avant le changement reste rompue jusqu'à son ancienne fin", () => {
+    const lost = START + SEVEN_AND_A_HALF;
+    const broken = asleep({ nightOffUntil: lost });
+    expect(nightEnd(broken, START + 2 * HOUR)).toBe(0);
+    expect(nightEnd(broken, lost - 1)).toBe(0);
+    expect(nightEnd(broken, lost)).toBe(START + LENGTH);
+    expect(nightEnd(broken, START + DAY)).toBe(START + DAY + LENGTH);
+  });
+});
+
+describe("attaquer pendant sa nuit, puis en changer l'heure", () => {
+  const attackAt = START + HOUR + 5 * 60_000;
+  const lostUntil = START + LENGTH;
+  const attacked = dropShield(asleep(), attackAt);
+
+  it("une heure plus tardive ne rend pas la nuit perdue", () => {
+    expect(attacked.nightOffUntil).toBe(lostUntil);
+    const later = setNight(attacked, 23 * 60, attackAt);
+    expect(nightEnd(later, attackAt)).toBe(0);
+    expect(nightEnd(later, lostUntil - 1)).toBe(0);
+    expect(nightEnd(later, lostUntil)).toBe(START + HOUR + LENGTH);
+    expect(nightEnd(later, START + HOUR + DAY)).toBe(START + HOUR + DAY + LENGTH);
+  });
+
+  it("une nuit neuve qui commence avant la fin de la nuit perdue protège dès cette fin", () => {
+    const morning = START + 8 * HOUR;
+    const moved = setNight(attacked, 6 * 60, attackAt);
+    expect(nightEnd(moved, morning)).toBe(0);
+    expect(nightEnd(moved, lostUntil)).toBe(morning + LENGTH);
   });
 });

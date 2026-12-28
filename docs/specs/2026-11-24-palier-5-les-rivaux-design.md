@@ -125,7 +125,8 @@ Ces règles remplacent celles du dessus quand elles se contredisent.
 - **Bouclier de nuit** : 8 h 30 par jour depuis l'ADR 0240, le 27/12/2026 (8 heures à l'origine,
   7 h 30 depuis l'ADR 0080, le 08/12/2026), à l'heure que le joueur choisit. Personne ne
   l'attaque pendant ces heures. S'il attaque pendant sa nuit, il perd la nuit en cours ; les
-  suivantes reviennent. L'heure ne peut être changée qu'une fois par 24 heures.
+  suivantes reviennent. L'heure ne peut être changée qu'une fois par 24 heures, et la changer
+  ne rend pas la nuit perdue (ADR 0240).
 - **Nouveau joueur** : personne ne l'attaque avant son palier 6. S'il attaque lui-même, il
   perd cette protection pour de bon. Les 12 heures de protection à l'arrivée disparaissent :
   cette règle les remplace. Le palier 6 n'existe pas encore : d'ici là, seul un joueur qui a
