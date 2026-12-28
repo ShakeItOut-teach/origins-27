@@ -304,7 +304,7 @@ async function play(page, scene, { visit, after, rival }) {
     }),
   );
   await page.before(ORDERS);
-  await load(page, `${BASE}/`);
+  await load(page, `${BASE}/`).catch(() => load(page, `${BASE}/`));
   await sleep(2500);
   if (scene.card !== true) await closeWindows(page);
   if (scene.formed !== undefined) await reachParty(page);
