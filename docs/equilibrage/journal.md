@@ -6240,14 +6240,16 @@ graines 1 à 24. Nés en cours de saison : les mêmes graines, dix heures après
 
 **Intention :** qui joue trois minutes puis revient deux heures plus tard retrouve le reste de sa première heure.
 
-**Changement :** `energy.firstRefillPauseSeconds`, 120 : une absence coûte deux minutes de l'heure au plus. `energy.firstRefillWithinSeconds`, 86 400 :
+**Changement :** `energy.firstRefillPauseSeconds`, 120 : entre deux signes, l'heure perd deux minutes au
+plus ; une absence en coûte donc deux, sauf si le réseau coupe au départ (ADR 0248). `energy.firstRefillWithinSeconds`, 86 400 :
 l'heure se joue dans les 24 heures après la naissance. L'énergie est pleine à la fin de chaque fenêtre de deux minutes, et la récolte automatique
 garde de quoi faire la sortie la plus chère (3) tant qu'il reste de l'heure. Aucun autre chiffre, aucune borne ne bouge.
 
 **Correction pour tous**, aucun chiffre changé : au retour d'une récolte, la récolte automatique compte l'énergie revenue pendant le trajet, comme le faisait déjà
 l'écran. Presque sans effet pour un absent (ADR 0248).
 
-**Les robots** posent une présence au début et à la fin de chaque connexion (`packages/bots/src/human.ts`), comme un vrai appareil.
+**Le robot au rythme humain** (`packages/bots/src/human.ts`) pose une présence au début et à la fin de chaque connexion, comme un vrai appareil.
 
-**Pas encore mesuré** : la première heure des huit parties, la saison des huit mondes, le défi du premier jour, le duel du monde 7/27/4, et
+**Pas encore mesuré** : la première heure des huit parties, la saison des huit mondes, le défi du premier jour, le duel du monde 7/27/4,
+un joueur qui étale dix ou trente visites brèves sur son premier jour, récolteur et pilleur ; les parties nées aux jours 9 et 18 ; et
 « trois minutes de jeu, retour deux heures plus tard ».

@@ -2,8 +2,8 @@
 
 Date : 2026-12-28 · État : acceptée (accord du propriétaire du 28/12/2026) ; les points marqués « choix de
 Claude » sont à confirmer.
-Branche `heure-de-jeu-reel`, partie de `energie-premiere-heure`. **Change les points 3 et 4 de l'ADR 0246** ; le reste de
-l'ADR 0246 tient.
+Branche `heure-de-jeu-reel`, partie de `energie-premiere-heure`. **Change les points 3, 4 et 5 de l'ADR 0246,
+sa partie sur la sauvegarde et ses mesures d'usage** ; le reste de l'ADR 0246 tient.
 
 ## Contexte
 
@@ -24,6 +24,8 @@ seulement jusqu'au dernier signe, retirerait l'énergie sans fin à qui lit deux
 
 1. **L'heure ne compte que le temps joué.** Chaque signe de vie ouvre une fenêtre de deux minutes ; le signe suivant rend ce qui
    en reste et en ouvre une neuve. Entre deux signes, le joueur dépense le temps passé, deux minutes au plus.
+   Si le réseau coupe au départ, la visite ou l'ordre redit page cachée est un signe de plus, et coûte lui aussi deux minutes au plus.
+   Accepté : c'est rare, et le reste de l'heure est gardé.
 2. **Un signe de vie est une visite ou un ordre, accepté ou refusé**, à l'heure du serveur. Un ordre rejoué n'en est pas un, un combat
    réglé pendant l'absence non plus.
 3. **Elle se termine à 60 minutes jouées, ou 24 heures après la naissance.** Ce qui reste est alors perdu.
@@ -42,7 +44,8 @@ refuse une fenêtre plus longue que l'heure, ou une heure plus longue que le dé
 `firstHour: { leftMs, endsBy } | null` : ce qui reste après la fenêtre en cours, et l'instant où tout est perdu. `energyAt` dans le futur
 dit toujours la fin de la fenêtre. Le champ ne s'écrit plus une fois l'heure finie.
 
-- `playerSeen` (`packages/core/src/energy.ts`) est le seul endroit qui ouvre une fenêtre. `applyOrder` et `stampPresence` l'appellent.
+- `openWindow` (`packages/core/src/energy.ts`) calcule chaque fenêtre. Trois fonctions l'appellent : `bornEnergy` à la naissance,
+  `hourFromFormer` à la lecture d'une partie 46, et `playerSeen` à chaque signe de vie. `applyOrder` et `stampPresence` passent par `playerSeen`.
   Deux signes au même instant ne coûtent rien.
 - `advance` ne sait rien de la présence. La fin d'une fenêtre est un instant daté, comme avant.
 - `energyAt` et `relaunched` prévoient l'énergie d'un instant futur en comptant la fin de la fenêtre. Sans cela, avec des fenêtres de deux
@@ -58,8 +61,9 @@ moteur refuse ces parties ; on répare en avant, comme pour l'ADR 0241.
 ## Abus
 
 - Ne rien envoyer pour figer l'heure ne sert à rien : l'énergie ne sert qu'à envoyer des ordres, et chaque ordre est un signe.
-- Un signe toutes les deux minutes ou plus donne au plus 30 fins de fenêtre, donc 30 jauges pleines étalées sur 24 heures. Les trois
-  sorties et le repos des lieux les freinent. Pas mesuré.
+- Un signe isolé coûte deux minutes : au plus 30 fenêtres en 24 heures. Estimé d'après les règles, pas mesuré : à chaque fenêtre, jusqu'à
+  9 points envoyés à la main, puis 9 par la récolte automatique pendant l'absence (7 de la jauge pleine, 2 regagnés). Cela fait environ
+  540 points au plus, contre 82 au rythme ordinaire, et environ 220 pour dix visites brèves. Les trois sorties, le repos des lieux et la place en réserve les freinent.
 - L'heure et les champs envoyés par l'appareil ne sont jamais lus par la règle ; `retour`, envoyé par la visite, ne sert qu'à la mesure `hourBack`.
 - La partie ne se lit ni ne s'écrit plus souvent : chaque visite et chaque ordre l'écrivait déjà. Seul ajout : un appel `noter_gestes` après la
   réponse, par retour compté (29 au plus par partie), puis un à la fin de l'heure.
@@ -75,7 +79,11 @@ moteur refuse ces parties ; on répare en avant, comme pour l'ADR 0241.
 - `hourLost` : les 24 heures sont passées avant, vu à son retour.
 
 `hourStayed` et `hourLater` ne s'écrivent plus : elles se compteraient à chaque fenêtre. Leurs noms restent lisibles chez le gardien.
-Ceux qui ne reviennent jamais sont les naissances moins `hourUsed` et `hourLost`. Une heure finie par un combat entre joueurs, réglé
+
+`hourUsed` et `hourLost` ne s'écrivent qu'au premier signe venu après la fin de l'heure. Les parties qui n'ont ni l'une ni l'autre sont donc
+celles dont l'heure court encore et celles dont le joueur n'a plus donné signe après elle, même s'il était revenu pendant. Aucune mesure ne
+compte à part ceux qui ne reviennent jamais. `arrivees` compte chaque joueur une seule fois, pas une fois par saison : ne pas en soustraire
+ces mesures d'une saison à l'autre. Une heure finie par un combat entre joueurs, réglé
 avant la visite, n'est pas comptée.
 
 ## Essais réécrits
@@ -103,9 +111,15 @@ ressource qui manque).
 
 ## Ce qui reste à mesurer
 
-La première heure de huit parties, la saison des huit mondes, le défi du premier jour, le duel du monde 7/27/4, et le cas « 3 minutes
-de jeu, retour 2 heures plus tard ». Les robots posent maintenant une présence au début et à la fin de chaque connexion, comme un vrai
-appareil. Celui de dix connexions joue 15 minutes à chaque visite du premier jour : son heure couvre environ quatre visites au lieu
+La première heure de huit parties, la saison des huit mondes, le défi du premier jour, le duel du monde 7/27/4, les parties nées aux jours 9 et 18, d'une
+traite et en visites courtes, avec un pilleur, un joueur qui étale dix ou trente visites brèves sur son premier jour, et le cas « 3 minutes
+de jeu, retour 2 heures plus tard ».
+
+Le robot au rythme humain (`packages/bots/src/human.ts`) pose maintenant une présence au début et à la fin de chaque connexion, comme un vrai
+appareil. Ceux de `simulate.ts` et de `first-session.ts` n'en posent pas : ils jouent sans partir, et leurs ordres acceptés sont leurs signes,
+sauf le profil « absent », dont l'écart est de quelques secondes par visite.
+
+Celui de dix connexions joue 15 minutes à chaque visite du premier jour : son heure couvre environ quatre visites au lieu
 d'une. Le propriétaire a accepté « environ 8 débutants sur 10 » pour le défi du premier jour ; nettement plus, il faudra lui
 redemander.
 
