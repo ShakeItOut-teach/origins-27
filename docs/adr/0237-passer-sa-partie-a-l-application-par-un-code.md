@@ -46,8 +46,9 @@ celle non choisie ». Elle vaut pour ce passage, pas pour le retour d'un lien pa
    ne touche à rien. La partie d'ici est celle qui a posé la question au serveur, jamais une autre ouverte pendant la réponse.
 6. **L'effacement est le dernier geste.** L'ordre est : noter les deux sessions, ouvrir la partie choisie, la voir répondre, puis effacer l'autre par
    `/supprimer`, le chemin qui existe. Coupé n'importe où, il reprend ; au pire, les deux parties restent. La base n'efface jamais une partie elle-même.
-7. **Un compte vide de l'application s'efface sans question** : un compte sans courriel, sans récolte, sans planche, sans nom choisi et sans ami. Tout autre
-   compte est une partie. Un compte lié à un courriel n'est jamais tenu pour vide.
+7. **Un compte vide de l'application s'efface sans question** : un compte sans courriel, sans récolte, sans planche, sans nom choisi et sans ami, sauf si la
+   base a noté qu'il a eu une partie (`comptes_ayant_joue`, ADR 0214) et qu'il n'en a plus aucune, par exemple après une remise à zéro. S'il en a rouvert une
+   depuis, c'est la neuve qui compte. Tout autre compte est une partie. Un compte lié à un courriel n'est jamais tenu pour vide.
 8. **La partie choisie ne s'ouvre pas** (compte supprimé entre-temps) : l'application rend celle qui était là, et le dit. Rien n'est effacé. Si c'est la partie d'ici
    qui ne s'ouvre plus, celle qui arrive reste gardée dans l'appareil (ADR 0238) : sa clé n'est plus nulle part ailleurs.
    L'écran le dit, et comment la rouvrir là où elle peut l'être.
