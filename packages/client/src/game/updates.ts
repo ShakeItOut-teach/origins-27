@@ -65,6 +65,7 @@ const NOTE_TEXTS: WordSets<UpdateTextKey> = {
 const FIGURES = {
   marches: BALANCE.sorties.places,
   repelled: PORTRAIT.cuirassRepelled,
+  revengeHours: BALANCE.rivals.raid.restHours + BALANCE.rivals.grudgeHours,
   human: HEROES.experience.timesHuman,
   giant: HEROES.experience.timesLeviathan,
   hourWithin: BALANCE.energy.firstRefillWithinSeconds / 3600,

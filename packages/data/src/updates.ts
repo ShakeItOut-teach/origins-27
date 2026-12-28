@@ -14,6 +14,7 @@ import { ORGANELLE_IDS, UI_ELEMENT_IDS } from "./ids";
 
 const UPDATE_IDS = [
   "hourWaits",
+  "raidRevenge",
   "allianceQuests",
   "playfulQuests",
   "firstHour",
@@ -130,6 +131,7 @@ export type Update = z.infer<typeof UpdatesSchema>[number];
 
 export const UPDATES: readonly Update[] = UpdatesSchema.parse([
   { id: "hourWaits", date: "2026-12-28", shows: "energy" },
+  { id: "raidRevenge", date: "2026-12-28", shows: "defense" },
   { id: "allianceQuests", date: "2026-12-28", shows: "alliances" },
   { id: "playfulQuests", date: "2026-12-28", shows: "dailyQuests" },
   { id: "firstHour", date: "2026-12-28", shows: "energy" },

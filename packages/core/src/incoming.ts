@@ -5,6 +5,7 @@
 import { BALANCE, TROOP_IDS } from "@o27/data";
 import type { TroopId, TurnbackReason } from "@o27/data";
 import { groupsOut } from "./sorties";
+import { grudgeEndsAt } from "./grudge";
 import { defenseTroops, line, side, withFoeAt } from "./battle";
 import { defenseLines, heroSide } from "./battle-hero";
 import { combatLossPercent, partySize, spared, takeLosses } from "./hunt";
@@ -97,18 +98,11 @@ function suffer(state: PlayerState, attacker: Rival, at: number, fight: Defence)
   };
 }
 
-/**
- * L'envie qu'a ce voisin de venir attaquer le joueur à cet instant, d'après son caractère : plus
- * forte si le joueur a un groupe dehors, ou s'il vient de le piller. La rancune compte à partir
- * du moment où la place se rouvre (`placeReadyAt`, le retour du groupe plus le repos du rival) :
- * elle dure donc un peu plus que `grudgeHours` après le combat, et vaut aussi après un pillage
- * raté, puisque le joueur est venu.
- */
 export function attackEnvy(state: PlayerState, rival: Rival, at: number): number {
   const character = BALANCE.rivals.characters[rival.character];
   const out = groupsOut(state).length > 0;
   const robbed = state.placeReadyAt[rival.id];
-  const grudge = robbed !== undefined && robbed + BALANCE.rivals.grudgeHours * HOUR_MS > at;
+  const grudge = robbed !== undefined && grudgeEndsAt(robbed) > at;
   const outPercent = out ? character.troopsOutPercent : 100;
   const grudgePercent = grudge ? character.grudgePercent : 100;
   return Math.max(1, Math.floor((character.envy * outPercent * grudgePercent) / 10_000));

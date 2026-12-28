@@ -2,6 +2,8 @@
 export const frUpdates = {
   "update.hourWaits":
     "Chaque saison, la première heure, où l’énergie se remplit dès qu’elle est vide, ne compte plus que le temps où vous jouez. Quittez le jeu\u00A0: le reste vous attend, jusqu’à {hourWithin} heures après votre première visite de la saison.",
+  "update.raidRevenge":
+    "Un rival pillé peut maintenant chercher à se venger pendant {revengeHours}\u00A0h après le retour de votre groupe.",
   "update.allianceQuests":
     "Des quêtes du jour se font avec votre alliance\u00A0: dire bonjour, envoyer un émoji, faire des dons, aider vos alliés, avancer vers un allié.",
   "update.playfulQuests":
