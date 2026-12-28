@@ -10,17 +10,17 @@ export interface MapThread {
 }
 
 export function useMapThread(place: MapPlace, world: boolean, hidden: boolean): MapThread {
-  const { zone, seasonStart } = place;
+  const { zone, seed } = place;
   const [memory, setMemory] = useState(() => readMapMemory(deviceShelf()));
   const [moment, setMoment] = useState<MapMoment>(null);
   useEffect(() => {
-    const next = nextMapMemory(memory, { zone, seasonStart }, world);
+    const next = nextMapMemory(memory, { zone, seed }, world);
     if (hidden || sameMapMemory(memory, next)) return;
-    setMoment(mapMoment(memory, zone, world));
+    setMoment(mapMoment(memory, { zone, seed }, world));
     setMemory(next);
     saveMapMemory(deviceShelf(), next);
-  }, [hidden, zone, seasonStart, world, memory]);
-  const opening = (moment ?? mapMoment(memory, zone, world))?.type === "ocean";
+  }, [hidden, zone, seed, world, memory]);
+  const opening = (moment ?? mapMoment(memory, place, world))?.type === "ocean";
   return {
     ocean: world && !opening,
     moment,
