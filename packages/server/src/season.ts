@@ -163,8 +163,8 @@ export function createCrowdCache(
       p_taille: WORLD_PLACES,
       p_prises: CROWD_MAX_TAKEN,
     });
-    if (error !== null) {
-      log(error);
+    if (error !== null || !isRecord(data) || !Array.isArray(data.cards)) {
+      log(error ?? unreadable("lire_foule_du_monde"));
       return null;
     }
     keep(key, { at: now, cards: data });

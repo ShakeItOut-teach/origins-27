@@ -69,6 +69,26 @@ describe("minuit sans la foule (ADR 0015, ADR 0250)", () => {
     },
   );
 
+  it.each([[null], [{ taken: {} }], [[]], [{ cards: null }]])(
+    "une foule sans vitrines lisibles compte comme une panne (%j)",
+    async (answer) => {
+      const { t, chests } = strongGame();
+      t.db.answer("lire_foule_du_monde", () => answer);
+      expect((await t.post("etat")).status).toBe(200);
+      expect((await t.post("etat")).status).toBe(200);
+      expect(t.db.argsOf("lire_foule_du_monde")).toHaveLength(2);
+      expect(t.logs.map(String)).toEqual(
+        Array(2).fill("Error: Réponse illisible de la base : lire_foule_du_monde"),
+      );
+
+      t.time.now = MIDNIGHT + 3_600_000;
+      const version = t.states.get(ME)?.version;
+      expect((await t.post("etat")).status).toBe(500);
+      expect(t.states.get(ME)?.version).toBe(version);
+      expect(chests()).toEqual([]);
+    },
+  );
+
   it("le même jour, la partie se joue sans la foule, jusqu'à la dernière seconde", async () => {
     const { t, chests } = strongGame();
     t.db.fail("lire_foule_du_monde", { message: "foule" });
