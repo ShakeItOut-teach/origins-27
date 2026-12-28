@@ -67,7 +67,7 @@ Première heure de huit parties neuves, robot qui joue bien, médianes (`docs/eq
 | -------------------------------------------------- | --------- | --------- |
 | Temps passé dans des attentes d'une minute ou plus | 42 min 36 | 26 min 17 |
 | La plus longue attente                             | 7 min 03  | 2 min 30  |
-| Récoltes et chasses                                | 19        | 56        |
+| Récoltes et chasses                                | 19        | 56,5      |
 
 **La demande n'est remplie qu'à moitié.** L'énergie ne bloque plus jamais, mais deux autres freins prennent sa place :
 les trajets de 3 minutes, et le repos des lieux. Ils sont traités à part, avec le chantier « début sans attente ».

@@ -6114,7 +6114,7 @@ sortie à la fois jusqu'au palier 4. Médiane, puis pire partie.
 | -------------------------------------- | --------------------- | --------------------- | --------------------- | --------------------- |
 | Temps en attentes d'une minute ou plus | 42 min 36 (45 min 27) | 26 min 17 (30 min 34) | 40 min 31 (48 min 48) | 26 min 46 (30 min 54) |
 | La plus longue attente                 | 7 min 03 (9 min 55)   | 2 min 30 (3 min 07)   | 8 min 06 (12 min 05)  | 2 min 48 (2 min 59)   |
-| Récoltes et chasses                    | 19                    | 56                    | 13                    | 53                    |
+| Récoltes et chasses                    | 19                    | 56,5                  | 13                    | 53,5                  |
 | Niveaux de bâtiments à 1 h             | 29,5                  | 30                    | 26,5                  | 28                    |
 
 **Ce qui freine pendant ces attentes** (joue bien ; part du temps d'attente, plusieurs freins à la fois) :
@@ -6160,8 +6160,9 @@ mêmes huit mondes que la saison. Médianes, sans la règle puis avec :
 - Né au jour 1, avec la règle : tout au rang 20 aux jours 22, 22, 24, 23, 24, 24, 24, 23, sortie des eaux aux jours 23, 23, 25, 25, 25, 25, 25, 24. Il tient les bornes du présent
   (sans la règle : 23, 22, 24, 23, 23, 23, 24, 23).
 - Né au jour 9 ou 18, il finit derrière le présent né au jour 1 du même monde, dans les huit mondes : au plus près, 190 k contre 230 k, monde 55. Un seul a tout au rang 20, au jour 27.
-- Les niveaux gagnés dans la première heure sont rattrapés le lendemain. Né au jour 1 ou 9, la puissance l'est aussi. Né au jour 18, il en garde un peu : 9 % de plus à trois jours (erreur
-  type 6), 6 % à la fin (4). Trop peu de mondes pour en être sûr, et il finit à 30 % au plus de la puissance du joueur du jour 1.
+- Les niveaux gagnés dans la première heure sont rattrapés le lendemain. Né au jour 1 ou 9, la puissance l'est aussi. Né au jour 18, il en garde un peu : un jour après,
+  6,1 k puis 8,1 k en médiane, soit 22 % de plus en moyenne (erreur type 14) ; 9 % à trois jours (6), 6 % à la fin (4). Trop peu de mondes pour en être sûr, et il finit à 30 % au plus de la
+  puissance du joueur né au jour 1 et resté une heure dans le même monde (32 % au plus face au présent du tableau de saison).
 
 **La saison** (`packages/bots/mondes`, mêmes huit mondes, même ordre qu'à l'entrée précédente : 11, 22, 33, 44, 55, 66, 77, 88). « Sans » est le robot corrigé, nuit de 8 h 30, sans la règle : ce sont les
 dates de l'entrée précédente. Jour où tout est au rang 20, monde par monde ; sortie des eaux et puissance, médianes. « Jamais » compte pour le jour 28.
@@ -6174,7 +6175,9 @@ dates de l'entrée précédente. Jour où tout est au rang 20, monde par monde ;
 | Récolteur      | 25, 25, 26, 27, 26, 26, jamais, 26 | 25, 26, 27, 27, 26, 26, 27, 27 | 27           | 27,5         | 174 k           | 170 k           |
 | Deux visites   | 23, 24, 23, 24, 23, 23, 24, 24     | 24, 23, 25, 23, 23, 23, 24, 24 | 25           | 25           | 112 k           | 114 k           |
 
-La règle ne pousse personne : sur chaque ligne, des mondes avancent d'un jour et d'autres reculent. « Quatre visites » ne bouge que dans le monde 11, de 2 % de puissance : sa première
+La règle ne pousse personne : chez le présent, le grand pilleur et « deux visites », des mondes avancent et d'autres reculent, d'un jour en général,
+de deux dans quatre mondes (présent, 22, 55 et 66 ; « deux visites », 33). Le récolteur recule d'un jour dans trois mondes et finit enfin dans le 77.
+« Quatre visites » ne bouge que dans le monde 11, de 2 % de puissance : sa première
 visite dure 15 minutes et la suivante vient quatre heures plus tard. « Deux visites » : deux visites de 10 minutes, aucun pillage, comme à l'entrée précédente.
 
 **Les bornes.** Les 33 contrôles de `pnpm test:mondes` passent. Au ras de leur borne, avec la règle :
