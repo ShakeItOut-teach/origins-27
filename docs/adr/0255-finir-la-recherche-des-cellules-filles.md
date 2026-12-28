@@ -34,10 +34,15 @@ Ces recherches durent 1, 24, 36 et 48 heures (`TROOP_RANKS`), moins ce que le R�
 3. **Les mêmes boutons** (`ui/BoostTools.tsx`), sous le temps qui reste, dans l'onglet Évoluer, page Cellules filles. Le focus revient à
    la rubrique après « Finir » ; un refus se dit sous les boutons, comme ailleurs. Le « ? » de la page nomme l'accélérateur quand il se montre (G-60).
    Pas d'« Annuler » : cette recherche n'en a jamais eu.
-4. **Le stock a une troisième rangée**, « Accélérer la recherche ». Sans recherche en cours, elle est éteinte et dit où en lancer une (F-03) ; une fois
-   tous les niveaux acquis, elle disparaît. La phrase du stock devient « 1 h de moins sur un chantier, une évolution ou une recherche. »
+4. **Le stock a une troisième rangée**, « Accélérer la recherche ». Sans recherche en cours, elle est éteinte et nomme le bouton
+   « Rechercher le niveau », car la page a un autre « Rechercher », payant et sans durée (F-03) ; une fois tous les niveaux acquis, elle disparaît. La phrase du stock devient « 1 h de moins sur un chantier, une évolution ou une recherche. »
    **Choix de Claude** : le propriétaire n'a parlé que de la recherche ; sans cette rangée, le stock mentirait sur ce que l'accélérateur sait faire.
 5. **Une note de nouveautés**, `rankFinish`, au palier des accélérateurs.
+6. **Un « Finir » refusé ne laisse aucune fausse nouvelle** : la note « Niveau 3 des cellules filles acquis », comme celle d'une évolution, ne se montre
+   que si la partie affichée la confirme (`stillDone`).
+7. **Le stock dit aussi le refus**, sous la rangée touchée, même quand la réserve revient à zéro et que ses boutons ont disparu (F-05).
+8. **Un toucher pressé après « Finir » ne lance pas la recherche suivante** : pendant 400 ms, « Rechercher le niveau » ne part pas, car cette
+   recherche se paie et ne s'annule pas (ADR 0219, point 10).
 
 Aucun tuto ne parle des accélérateurs : il n'y a rien à y corriger. La légende « Accélérateurs : chacun raccourcit une attente » reste vraie.
 
@@ -56,8 +61,9 @@ libellés, sur l'écran du gardien, le disent maintenant.
 
 ## Les robots n'y touchent pas
 
-**Choix à trancher.** Aucun robot ne touche « Finir » : ils accélèrent une heure à la fois (ADR 0219). Le moteur leur donne donc exactement la même
-saison qu'avant, et `pnpm test:mondes` comme `human.test.ts` restent verts, sans qu'aucune borne ait bougé.
+**Choix à trancher.** Aucun robot n'accélère cette recherche, ni par « Finir », ni une heure à la fois : `boostTarget`
+(`packages/bots/src/habits.ts`) ne choisit qu'une évolution ou un chantier. Leur saison est donc exactement celle d'avant, et `pnpm test:mondes`
+comme `human.test.ts` restent verts, sans qu'aucune borne ait bougé. Claude conseille de les laisser ainsi.
 
 Un robot qui accélère aussi cette recherche, après ses longues évolutions, ses chantiers et ses évolutions courtes, a été essayé sans être gardé. Trois
 contrôles deviennent rouges :
@@ -68,7 +74,8 @@ contrôles deviennent rouges :
 | Monde 33, quatre visites par jour : jour où tout est au rang 20  | 23 au plus | 23    | 24            |
 | Monde 27, étoiles que les essences d'une saison paient, au total | 38 au plus | 38    | 39            |
 
-Sur les huit mondes, ce que ce robot y gagne tient dans le bruit d'une partie à l'autre (médianes) :
+Sur les huit mondes (médianes), ce robot a tout au rang 20 un peu plus tôt à trois rythmes sur quatre, et finit plus puissant aux quatre, de 0,1 à
+1,6 %. Aucune erreur type n'a été calculée : avec huit mondes, un écart si petit ne se distingue pas du hasard, et ne s'exclut pas non plus.
 
 | Joueur          | Tout au rang 20 | Niveau 5 acquis | Heures données aux niveaux | Puissance finale     |
 | --------------- | --------------- | --------------- | -------------------------- | -------------------- |
@@ -77,8 +84,10 @@ Sur les huit mondes, ce que ce robot y gagne tient dans le bruit d'une partie à
 | Quatre visites  | 23 puis 22      | 15 puis 15      | 9 sur 747                  | 188 226 puis 190 331 |
 | Ne pille jamais | 26 puis 25,5    | 15 puis 15      | 20 sur 779                 | 193 796 puis 196 854 |
 
-L'attente d'un niveau vient surtout des organites qu'il demande, pas de sa recherche. **Ce que l'on perd** : les robots ne mesurent pas ce que fait un
-joueur qui finit ses niveaux d'un coup.
+L'attente d'un niveau vient surtout des organites qu'il demande, pas de sa recherche. **Ce que l'on perd** : aucun essai du dépôt ne mesure un joueur
+qui accélère ses niveaux, même une heure à la fois. **Ce que ce joueur gagne au plus** : 33 h 15 d'attente sur la saison pour les niveaux 3, 4 et 5,
+soit 10 h, 11 h 15 et 12 h avec le Réticulum au niveau exigé (8, 12 et 16), et moins s'il est plus haut. S'y ajoutent 37 min 30 pour le niveau 2,
+s'il n'est pas acquis au palier 7. Le robot essayé y a mis de 9 à 20 h.
 
 ## Écarté
 
@@ -98,4 +107,5 @@ joueur qui finit ses niveaux d'un coup.
   avant le palier, le site resté ouvert, les trois compteurs.
 - `client/src/ui/BoostTools.test.ts`, `BoostRefused.test.ts`, `boostFocus.test.ts`, `RankResearch.test.ts`, `game/priceIcons.test.ts` : les boutons, la rangée du
   stock et sa disparition, le refus, le focus, la légende.
+- `client/src/game/doneNote.test.ts`, `refusals.test.ts`, `ui/ResearchView.test.ts` : la note qui se tait après un refus, le « ? » au palier 7.
 - `scripts/essais/finir-troupes.cjs` : chaque état dans un vrai navigateur, à 320, 375 et 1280 px, en français et en anglais.
