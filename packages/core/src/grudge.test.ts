@@ -197,9 +197,9 @@ describe.each([
       let visit = back + 5 * HOUR;
       while (state.now < ends - 1) {
         const turn = advance(state, Math.min(ends - 1, state.now + step, visit));
-        if (turn.state.now > reopens) {
-          returned += turn.events.filter((event) => event.type === "expeditionReturned").length;
-        }
+        returned += turn.events.filter(
+          (event) => event.type === "expeditionReturned" && event.at > reopens,
+        ).length;
         state = turn.state;
         if (state.now > back) expect(grudges(state, target)).toBe(true);
         if (state.now < visit) continue;
