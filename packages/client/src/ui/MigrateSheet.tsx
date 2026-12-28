@@ -1,16 +1,15 @@
 import { migrateArrival, migrateOffer } from "@o27/core";
-import type { PlayerState } from "@o27/core";
-import { RESOURCE_IDS, zoneNameKey, zoneScienceKey } from "@o27/data";
+import type { OceanCell, PlayerState } from "@o27/core";
+import { zoneNameKey, zoneScienceKey } from "@o27/data";
 import type { Order, TextKey } from "@o27/data";
 import { migrateRefusal, surfaceText } from "../game/move";
-import { formatAmount, translate } from "../game/text";
+import { translate } from "../game/text";
 import type { Lang } from "../game/text";
-import { ResourceIcon } from "./icons";
 import { SheetFrame } from "./SheetFrame";
 import { StorageHint } from "./StorageHint";
+import { ZoneCost } from "./ZoneCost";
 
-/** La fiche « Remonter » : la zone suivante, son prix, et ce qui empêche d'y aller. */
-export function MigrateSheet(props: {
+interface Props {
   readonly state: PlayerState;
   readonly lang: Lang;
   readonly onClose: () => void;
@@ -20,12 +19,18 @@ export function MigrateSheet(props: {
   readonly onOpenStore: () => void;
   /** La cellule est remontée : la carte se centre sur sa nouvelle case. */
   readonly onMoved: (cell: { readonly x: number; readonly y: number }) => void;
-}) {
-  const { state, lang, onClose, onOrder, onOpenStore, onMoved } = props;
+}
+
+/** La fiche « Remonter » : la zone suivante, son prix, et ce qui empêche d'y aller. */
+export function MigrateSheet(props: Props) {
+  const { state, lang, onClose, onMoved } = props;
   const t = (key: TextKey): string => translate(lang, key);
   const offer = migrateOffer(state, state.now);
-  // Le refus vient du moteur ; l'écran ne fait que le dire.
-  const blocked = migrateRefusal(state, lang);
+  const go = (order: Order, arrival: OceanCell | null): void => {
+    if (!props.onOrder(order)) return;
+    onClose();
+    if (arrival !== null) onMoved(arrival);
+  };
   return (
     <SheetFrame
       title={
@@ -37,51 +42,51 @@ export function MigrateSheet(props: {
       closeLabel={t("action.close")}
       onClose={onClose}
     >
-      {offer === null ? (
-        <p className="sheet-building" data-testid="migrate-status">
-          {surfaceText(state, lang)}
-        </p>
-      ) : (
-        <>
-          <p className="sheet-role">
-            {t("label.migrateAbout")
-              .replace("{science}", t(zoneScienceKey(offer.zone)))
-              .replace("{text}", t("label.migrateText"))}
-          </p>
-          <div className="costs">
-            {RESOURCE_IDS.map((id) => (
-              <span
-                key={id}
-                className={`cost${state.resources[id] < offer.cost[id] ? " is-missing" : ""}`}
-              >
-                <ResourceIcon id={id} />
-                {formatAmount(offer.cost[id], lang)}
-              </span>
-            ))}
-          </div>
-          <StorageHint state={state} cost={offer.cost} lang={lang} onOpenStore={onOpenStore} />
-          {blocked !== null && (
-            <p className="sheet-building" data-testid="migrate-status">
-              {blocked}
-            </p>
-          )}
-          <button
-            type="button"
-            className="button"
-            disabled={blocked !== null}
-            data-testid="migrate-send"
-            onClick={() => {
-              if (onOrder({ type: "migrate" })) {
-                onClose();
-                const arrival = migrateArrival(state);
-                if (arrival !== null) onMoved(arrival);
-              }
-            }}
-          >
-            {t("action.migrate")}
-          </button>
-        </>
-      )}
+      <RisePart {...props} onGo={go} />
     </SheetFrame>
+  );
+}
+
+function RisePart(
+  props: Props & { readonly onGo: (order: Order, arrival: OceanCell | null) => void },
+) {
+  const { state, lang, onOpenStore, onGo } = props;
+  const t = (key: TextKey): string => translate(lang, key);
+  const offer = migrateOffer(state, state.now);
+  // Le refus vient du moteur ; l'écran ne fait que le dire.
+  const blocked = migrateRefusal(state, lang);
+  if (offer === null) {
+    return (
+      <p className="sheet-building" data-testid="migrate-status">
+        {surfaceText(state, lang)}
+      </p>
+    );
+  }
+  return (
+    <>
+      <p className="sheet-role">
+        {t("label.migrateAbout")
+          .replace("{science}", t(zoneScienceKey(offer.zone)))
+          .replace("{text}", t("label.migrateText"))}
+      </p>
+      <ZoneCost cost={offer.cost} lang={lang} held={state.resources} />
+      <StorageHint state={state} cost={offer.cost} lang={lang} onOpenStore={onOpenStore} />
+      {blocked !== null && (
+        <p className="sheet-building" data-testid="migrate-status">
+          {blocked}
+        </p>
+      )}
+      <button
+        type="button"
+        className="button"
+        disabled={blocked !== null}
+        data-testid="migrate-send"
+        onClick={() => {
+          onGo({ type: "migrate" }, migrateArrival(state));
+        }}
+      >
+        {t("action.migrate")}
+      </button>
+    </>
   );
 }
