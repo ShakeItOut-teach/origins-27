@@ -170,7 +170,7 @@ async function arrive(deps: HomeDeps, fresh: string | null): Promise<HomeOutcome
       ...(failed === null ? { code } : { code, next: failed }),
     });
     const answer = await exchange(deps, arrival, code);
-    const next = codes.slice(index + 1).at(-1);
+    const next = codes[index + 1];
     if (answer === LOST && next !== undefined)
       writeArrival(deps.storage, { ...arrival, code, next });
     if (OPEN.has(answer)) return answer;

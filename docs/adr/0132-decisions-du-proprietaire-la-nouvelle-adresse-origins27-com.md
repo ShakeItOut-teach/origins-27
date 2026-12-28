@@ -132,10 +132,11 @@ prêt »**.
      un vieil onglet en apporte un aussi. **Les deux restent gardés**, l'ancien est
      présenté d'abord, et aucun n'est oublié avant la réponse de la base ; un code inconnu
      n'efface pas l'échec que l'autre vient de dire. Limite : deux codes au plus. Un troisième,
-     arrivé pendant que le compte est toujours refusé, remplace le second. C'est pourquoi un code
-     dont l'appel est en cours est toujours gardé en premier : il est peut-être déjà pris, et sa
-     réponse perdue. Le second n'a pas encore été présenté, ou a déjà échoué : l'ancienne adresse
-     garde la partie (une exception, sous « Ce qui reste ouvert »). Un code renvoyé que l'appareil
+     arrivé pendant que le compte est toujours refusé, **n'est pas gardé** : il n'a jamais été
+     présenté, donc l'ancienne adresse a encore sa partie, alors qu'un code gardé est peut-être déjà
+     pris, et sa réponse perdue. Coût accepté : si les deux codes gardés ne sont pas les bons et que
+     le troisième l'est, le jeu s'ouvre vide à la nouvelle adresse, et la partie attend, intacte, à
+     l'ancienne, qui la reprend une fois le code périmé (5 minutes). Un code renvoyé que l'appareil
      n'attendait plus est gardé aussi, si aucune autre arrivée n'est gardée : rangé alors avec un
      secret jetable, il ne prend rien et sert seulement à le faire annuler.
      **Un code renvoyé qui est l'un des deux gardés** est présenté avec le secret de l'appareil, et
@@ -249,11 +250,6 @@ l'ancienne adresse a déjà oublié sa session.
   avoir pris le code : la base répond que la partie est partie, et plus aucun appareil n'en a la
   session. Seul un courriel la rouvre. Si le refus du compte n'était que passager, la partie est
   redonnée à la visite suivante, et ce que ce compte aurait récolté entre-temps est remplacé.
-- **Un code pris dont la réponse s'est perdue, puis deux visites ratées** : un vieil onglet
-  renvoie un autre code, déjà fini, et cet appel n'aboutit pas non plus ; puis un troisième code
-  arrive pendant que le compte est refusé. Le code pris était devenu le second : il
-  est remplacé, et seul un courriel rouvre la partie. L'appareil ne sait pas lequel de deux appels
-  sans réponse a abouti.
 - **Un lien par courriel ouvert à l'ancienne adresse à l'instant même où un autre onglet emporte
   la partie** : la page a pu lire « aucun déménagement noté » juste avant qu'il ne le soit.
 - **Un compte déjà ouvert à l'ancienne adresse par un lien refusé, avant cette version**, pendant
