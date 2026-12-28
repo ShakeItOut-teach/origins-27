@@ -13,6 +13,9 @@ const CITED = /(?:\/?assets\/|\.\/)([\w.-]+\.\w+)/g;
 
 const isPage = (response) => (response.headers.get("content-type") || "").includes("text/html");
 
+const isGamePage = (response) => response.ok && isPage(response);
+const isAbsent = (response) => response.status === 404 || isGamePage(response);
+
 self.addEventListener("install", () => {
   self.skipWaiting();
 });
@@ -81,8 +84,8 @@ async function assetFirstFromCache(request) {
   const kept = await cache.match(request);
   if (kept !== undefined && !isPage(kept)) return kept;
   let fresh = await fetch(request);
-  if (isPage(fresh)) fresh = await fetch(request, { cache: "reload" });
-  if (isPage(fresh)) return Response.error();
+  if (isAbsent(fresh)) fresh = await fetch(request, { cache: "reload" });
+  if (isGamePage(fresh)) return Response.error();
   await keepIfPossible(cache, request, fresh);
   return fresh;
 }

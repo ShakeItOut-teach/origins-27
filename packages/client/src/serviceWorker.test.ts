@@ -19,19 +19,22 @@ const ORIGIN = "https://origins27.com";
 const CACHE = /const CACHE = "([^"]+)";/.exec(SOURCE)?.[1] ?? "";
 
 class Kept {
-  readonly ok = true;
+  readonly ok: boolean;
+  readonly status: number;
   readonly body: string;
   readonly type: string;
   readonly headers = {
     get: (name: string): string | null =>
       name.toLowerCase() === "content-type" ? this.type : null,
   };
-  constructor(body: string, type: string) {
+  constructor(body: string, type: string, status = 200) {
     this.body = body;
     this.type = type;
+    this.status = status;
+    this.ok = status === 200;
   }
   clone(): Kept {
-    return new Kept(this.body, this.type);
+    return new Kept(this.body, this.type, this.status);
   }
   text(): Promise<string> {
     return Promise.resolve(this.body);
@@ -279,6 +282,28 @@ describe("le site rend sa page à la place d'un fichier absent (sw.js, F-21)", (
 
   it("une page déjà gardée sous /assets/ n'est pas resservie", async () => {
     const { online, shelves, dispatch } = site({ [path]: instead });
+    online.file = js("français");
+    expect(await bodyOf(dispatch("fetch", file(path)))).toBe("français");
+    expect(shelves.get(CACHE)?.entries.get(url)?.body).toBe("français");
+  });
+
+  it.each([429, 503])(
+    "une page d'erreur %i de l'hébergeur n'est demandée qu'une fois et rendue telle quelle",
+    async (status) => {
+      const { online, asked, shelves, dispatch } = site();
+      online.file = new Kept("en panne", "text/html", status);
+      expect(await bodyOf(dispatch("fetch", file(path)))).toBe("en panne");
+      expect(asked).toEqual([undefined]);
+      expect(shelves.get(CACHE)?.entries.has(url)).toBe(false);
+    },
+  );
+
+  it("un 404 est redemandé une fois sans le cache du navigateur, puis rendu tel quel", async () => {
+    const { online, asked, shelves, dispatch } = site();
+    online.file = new Kept("absent", "text/html", 404);
+    expect(await bodyOf(dispatch("fetch", file(path)))).toBe("absent");
+    expect(asked).toEqual([undefined, "reload"]);
+    expect(shelves.get(CACHE)?.entries.has(url)).toBe(false);
     online.file = js("français");
     expect(await bodyOf(dispatch("fetch", file(path)))).toBe("français");
     expect(shelves.get(CACHE)?.entries.get(url)?.body).toBe("français");
