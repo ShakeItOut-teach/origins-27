@@ -73,8 +73,8 @@ celle non choisie ». Elle vaut pour ce passage, pas pour le retour d'un lien pa
 15. **Sans `navigator.locks`, pas de passage** : ni question à l'ouverture, ni porte dans les Réglages. Deux fenêtres sans verrou pourraient croiser leurs
     réponses et effacer la partie que l'autre ouvre. Une étape déjà notée se finit quand même. Le lien par courriel reste. Quels iPhone sont écartés n'a pas
     été vérifié : de mémoire, les verrous arrivent avec iOS 15.4.
-16. **L'écran qui attend redemande tout seul**, toutes les 4 secondes puis de moins en moins souvent, jusqu'à 60 secondes ; une seule demande à la fois, et
-    aucune quand la page est cachée. S'il n'a pas de réponse, il le dit et continue.
+16. **L'écran qui attend redemande tout seul**, 4 secondes après chaque réponse. Sans réponse, il le dit et continue de moins en moins souvent, jusqu'à 60
+    secondes ; il repart dès que le réseau revient. Une seule demande à la fois, et aucune quand la page est cachée.
 17. **Un passage en cours passe avant le reste.** À l'ancienne adresse, il retient la page, qui partirait sinon pour la nouvelle sans sa clé (ADR 0132). Un
     lien par courriel ne fait oublier où est la partie que s'il en ouvre une. Un lien mort nettoie l'adresse et ramène à l'écran du départ ; une panne garde
     le lien pour réessayer. Aucun compte n'est créé tant que cet écran est dû.
