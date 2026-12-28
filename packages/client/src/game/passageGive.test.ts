@@ -177,6 +177,22 @@ describe("la partie ouverte change entre la confirmation et l'envoi", () => {
   });
 });
 
+describe("une autre partie s'ouvre pendant le don", () => {
+  it("une partie arrivée pendant le don s'ouvre quand l'autre est prise", async () => {
+    const { server, browser, app, openOther } = withOther({ harvests: 0 });
+    const here = await showCode(server, app);
+    const there = await typeCode(server, browser, codeOn(here));
+    expect(await there.rest()).toBe("ready");
+    openOther(browser);
+    void here.desk?.poll();
+    await expect.poll(() => here.desk?.view().kind).toBe("done");
+    expect(await resumeGiving(depsOf(server, browser))).toEqual({ kind: "play" });
+    expect(readPassage(browser.storage)).toBeNull();
+    expect(player(server, browser)).toBe("AUTRE");
+    expect(player(server, app)).toBe("NAVIGATEUR");
+  });
+});
+
 describe("l'appareil qui n'a plus la partie se tait (ADR 0237)", () => {
   async function leaving(silence: (access: string) => Promise<void>) {
     const { server, app } = table({ harvests: 9 });

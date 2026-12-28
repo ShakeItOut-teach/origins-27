@@ -16,6 +16,7 @@ import { addGesture } from "./gestures";
 import { MOVE_LOCK, backUrl, deviceUrl, readArrival, writeArrival } from "./newAddress";
 import type { Arrival, Returned } from "./newAddress";
 import { MOVE_PATH } from "./newAddressMove";
+import { leaveGone } from "./passageRecord";
 import {
   AccountsFullError,
   SESSION_KEY,
@@ -100,6 +101,7 @@ async function settle(deps: HomeDeps, session: unknown, token: string): Promise<
   if (moved === null) return NETWORK;
   await withLock(deps.locks, SESSION_LOCK, () => {
     deps.storage.setItem(SESSION_KEY, JSON.stringify(moved));
+    leaveGone(deps.storage);
     writeArrival(deps.storage, null);
     // La partie gardée sur l'appareil était celle du compte d'ici : elle attend celle du serveur.
     deps.storage.removeItem(SAVE_KEY);

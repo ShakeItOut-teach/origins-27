@@ -3,6 +3,7 @@ import {
   askAsGuest,
   freshSession,
   keepStep,
+  markGone,
   numberIn,
   oneTab,
   putSession,
@@ -11,7 +12,7 @@ import {
 } from "./passageCalls";
 import type { PassageDeps, Said } from "./passageCalls";
 import { newSecret, printOf } from "./passageCrypto";
-import { dropPassage, readPassage, savePassage } from "./passageRecord";
+import { dropPassage, readPassage } from "./passageRecord";
 import type { Passage } from "./passageRecord";
 import { SESSION_KEY, isSamePlayer, loadSession, withLock } from "./session";
 import type { Session } from "./session";
@@ -67,8 +68,7 @@ async function stay(deps: PassageDeps, { session }: Give): Promise<GiveView> {
 
 async function away(deps: PassageDeps, { session }: Give): Promise<GiveView> {
   await deps.silence?.(session.access).catch(() => undefined);
-  savePassage(deps.storage, { step: "gone" });
-  return { kind: "gone" };
+  return { kind: (await markGone(deps)) ? "gone" : "play" };
 }
 
 async function whatOf(deps: PassageDeps, give: Give, cancel: boolean): Promise<Said> {

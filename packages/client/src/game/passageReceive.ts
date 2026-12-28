@@ -6,6 +6,7 @@ import {
   askAsGuest,
   asPlayer,
   keepStep,
+  markGone,
   numberIn,
   oneTab,
   putAside,
@@ -220,7 +221,7 @@ async function closeWait(deps: PassageDeps): Promise<ReceiveView | null> {
   const { status } = heard.said;
   if (status === "moved") return take(deps, passage, heard);
   if (status !== "expired" && status !== "unknown") throw new Error(`passage : ${status}`);
-  if (passage.back) savePassage(storage, { step: "gone" });
+  if (passage.back) await markGone(deps);
   else dropPassage(storage);
   return null;
 }

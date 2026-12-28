@@ -6,6 +6,7 @@ import type { Visit } from "./addressWorld.fixture";
 import { createApi } from "./api";
 import { pendingGestures } from "./gestures";
 import { ARRIVAL_KEY, readArrival, readPending, writeArrival } from "./newAddress";
+import { passageStart, readPassage, savePassage } from "./passageRecord";
 import { LINK_KEY, SESSION_KEY, loadSession } from "./session";
 
 const OLD = "origins-27.pages.dev";
@@ -507,6 +508,27 @@ describe("à l'arrivée, le serveur n'a pas dit où est la partie", () => {
     world.server.state.down = false;
     expect(await world.visit(await retried())).toEqual({ kind: "opened", boot: null });
     expect(playerAt(world, NEW)).toBe(me);
+  });
+});
+
+describe("à l'arrivée, la partie d'ici est déjà dans l'application", () => {
+  it("une partie qui arrive fait quitter l'écran du départ", async () => {
+    const { world, me } = withGame();
+    const storage = world.storageOf(NEW);
+    savePassage(storage, { step: "gone" });
+    expect(viewOf(await world.visit(await departFrom(world)))).toEqual({ kind: "moved" });
+    expect(playerAt(world, NEW)).toBe(me);
+    expect(readPassage(storage)).toBeNull();
+    expect(passageStart(storage, { newApp: false, link: "none" })).toBeNull();
+  });
+
+  it("un code périmé n'ouvre pas de jeu vide : l'écran du départ reste", async () => {
+    const { world } = withGame();
+    const arrival = await departFrom(world);
+    savePassage(world.storageOf(NEW), { step: "gone" });
+    world.advance(6 * MINUTE);
+    expect(viewOf(await world.visit(arrival))).toMatchObject({ kind: "failed" });
+    expect(readPassage(world.storageOf(NEW))).toEqual({ step: "gone" });
   });
 });
 
