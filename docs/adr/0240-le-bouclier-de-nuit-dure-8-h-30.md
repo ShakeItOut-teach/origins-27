@@ -115,7 +115,7 @@ C'est la règle que le joueur présent a déjà (ADR 0145, complément « le mon
 - **Dans tous les autres**, il sort au jour 25 au plus tard (sortie changée par l'ADR 0247) et le récolteur finit après lui. Partout, le récolteur finit au jour 25 au plus tôt et le pilleur sort parmi les dix
   premiers.
 
-Deux contrôles : `packages/bots/mondes/saison.ts` (chaque monde : jours 21 à 25, et la sortie qui en dépend) et `packages/bots/mondes/equilibre.test.ts` (les huit ensemble : au plus
+Deux contrôles : `packages/bots/mondes/saison.ts` (chaque monde : jours 21 à 25, et la sortie qui en dépendait, jugée à part depuis l'ADR 0247) et `packages/bots/mondes/equilibre.test.ts` (les huit ensemble : au plus
 un au jour 25, et le récolteur). Les médianes de l'ADR 0219 gardent leurs limites, et `packages/bots/src/human.test.ts` ne change pas.
 
 **Avec cette borne, les 33 contrôles de `pnpm test:mondes` sont verts.** Seul le monde 33 s'en sert.
@@ -126,4 +126,4 @@ sort au jour 26 après avoir fini au jour 24 (permis dans un monde depuis l'ADR 
 **Ce qui reste fragile** : sur 40 mondes, trois finissent au jour 25, et quatre des huit sont au jour 24. Un prochain changement peut en mettre deux au jour 25 parmi les huit.
 Sur ces 40 mondes, quatre sortent des eaux après le jour 25, pour trois qui finissent au jour 25 : un au moins finit au jour 24 au plus tard et sort pourtant après le jour 25, ce que
 la borne refuse. Aucun des huit n'est dans ce cas aujourd'hui ; un prochain changement peut en mettre un. Dans les deux cas, le contrôle sera rouge, et la question reviendra au
-propriétaire.
+propriétaire. (C'est arrivé avec les dix quêtes : depuis l'ADR 0247, un monde sur huit au plus peut sortir au jour 26, même fini au jour 24 ; deux mondes, ou le jour 27, restent rouges.)

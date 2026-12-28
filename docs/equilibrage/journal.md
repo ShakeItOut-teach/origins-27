@@ -6287,7 +6287,7 @@ jour 26. La borne était 25 pour qui finit au jour 24 (ADR 0240). Le propriétai
 soit le jour où il a fini (« Oui aux deux », ADR 0247). Le monde 88, rouge à la mesure d’avant, est vert : le présent y finit au jour 24.
 
 **Vrai retard ou tirage ?** Sur quarante mondes, le grand pilleur sort au jour 26 dans 2 mondes sans les quêtes et dans 2 avec, et ses dates
-moyennes ne bougent pas. Mais finir au jour 24 et sortir au jour 26, ce que la borne refuse, arrive dans 0 monde sans et dans 1 avec, celui-ci.
+moyennes ne bougent pas. Mais finir au jour 24 et sortir au jour 26, ce que la borne refusait, arrive dans 0 monde sans et dans 1 avec, celui-ci.
 La même chose arrivait dans 1 monde sur 96 avant ce chantier (entrée précédente). Rien ne montre un retard ; un seul cas ne prouve pas non plus
 son absence. Aucun monde, aucun prix n’a été touché.
 
@@ -6311,7 +6311,7 @@ part de son héros (deux contrôles) et ses lignées. Aucun ne surveille ses dat
 
 Le robot part au début de sa visite de 10 minutes, pour 23 minutes de trajet en moyenne, 3,8 fois par saison. Pendant ce temps, aucune cellule
 ne sort : il perd presque toute la visite. S’il part en fin de visite, la perte ne se distingue plus du hasard, mais il ne finit qu’environ
-la moitié de ces quêtes : ses cellules sont souvent dehors, et on ne part pas sans elles. Le tirage n’y est pour rien : le paisible finit plus
+la moitié de ces quêtes : ses cellules sont souvent dehors, et on ne part pas sans elles. Rien ne montre que le tirage y soit pour quelque chose : le paisible finit plus
 de quêtes et ouvre plus de coffres presque chaque jour, et rate moins de quêtes hors de sa portée. L’écart de −2,0 % sans trajet
 n’est pas expliqué ; il peut être du hasard. Le départ en fin de visite a été essayé hors du dépôt : le robot n’a pas changé.
 

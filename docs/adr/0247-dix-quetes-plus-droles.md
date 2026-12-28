@@ -95,5 +95,5 @@ un au plus au jour 26).
   (`births.test.ts`) a été refaite : la façon de tirer change aussi. Avec l'ancien tirage, les anciennes empreintes passent.
 - Les défis ne changent pas, mais ils ont leur propre tirage : celui du jour peut être un autre qu'avant.
 - Les robots font aussi les dons et le rapprochement (`packages/bots/src/quest-orders.ts`) : sans cela, ils n’en finissaient
-  presque aucun, ce qu’un joueur ne ferait pas. Aucun prix, aucun monde ne change ; une seule borne change, celle qui suit.
+  presque aucun, ce qu’un joueur ne ferait pas. Aucun prix, aucun monde ne change ; une seule borne change, celle de la section au-dessus.
 - Équilibrage : voir `docs/equilibrage/journal.md`, 28/12/2026.
