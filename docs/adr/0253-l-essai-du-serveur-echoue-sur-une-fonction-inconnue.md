@@ -1,4 +1,4 @@
-# ADR 0250 — L'essai de la fonction du serveur échoue quand la fausse base ne connaît pas une fonction
+# ADR 0253 — L'essai de la fonction du serveur échoue quand la fausse base ne connaît pas une fonction
 
 Date : 2026-12-28 · État : acceptée (choix de Claude, agent `tests-qualite`, sur demande de la
 session qui coordonne ; à confirmer à la revue).
