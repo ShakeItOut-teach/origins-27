@@ -93,6 +93,24 @@
   flex-basis: 200px;
 }
 
+.hero-follow,
+.hero-followed {
+  display: grid;
+  place-items: center;
+  min-height: var(--touch);
+}
+
+.hero-followed {
+  color: var(--text-soft);
+  font-size: var(--font-size-2);
+}
+
+.hero-follow-refused {
+  align-self: center;
+  color: var(--coral);
+  font-size: var(--font-size-2);
+}
+
 .hero-refusal {
   display: flex;
   gap: var(--space-2);

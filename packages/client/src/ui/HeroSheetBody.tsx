@@ -1,6 +1,7 @@
 import type { OrderResult, PlayerState } from "@o27/core";
 import { HERO_SLOTS } from "@o27/data";
 import type { HeroId, Order, TextKey } from "@o27/data";
+import type { ReactNode } from "react";
 import { chanceFacts, slotBonusFact, slotFact, slotLine, uniqueBonusFact } from "../game/heroFacts";
 import { cellsFact } from "../game/heroPurse";
 import { awayText } from "../game/heroAway";
@@ -15,6 +16,7 @@ interface Props {
   readonly lang: Lang;
   readonly hero: HeroId;
   readonly send: (order: Order) => OrderResult;
+  readonly follow?: ReactNode;
   readonly onChests: () => void;
 }
 
@@ -94,7 +96,7 @@ function Placing({ state, lang, hero, send }: Props) {
 }
 
 /** Un héros pas encore trouvé : ses chances par coffre, entier ou en cellules, et ses cellules. */
-function NotFound({ state, lang, hero, onChests }: Props) {
+function NotFound({ state, lang, hero, follow, onChests }: Props) {
   const t = (key: TextKey): string => translate(lang, key);
   const cells = cellsProgress(state.heroes, hero);
   return (
@@ -106,6 +108,7 @@ function NotFound({ state, lang, hero, onChests }: Props) {
         <FactView fact={cellsFact(lang, cells.n, cells.of)} />
       </div>
       <div className="hero-actions">
+        {follow}
         <button type="button" className="button button-quiet" onClick={onChests}>
           <LineIcon name="chest" size={20} />
           {t("hero.toChests")}

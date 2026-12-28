@@ -10,6 +10,7 @@ import { isVisible } from "../game/unlock";
 import { FactView } from "./FactView";
 import { HatchParty } from "./HatchParty";
 import { HeroExperience } from "./HeroExperience";
+import { HeroFollow } from "./HeroFollow";
 import { HeroPlate, HeroStars } from "./HeroPlate";
 import { HeroSheetBody } from "./HeroSheetBody";
 import { HeroStarUp } from "./HeroStarUp";
@@ -48,6 +49,7 @@ export function HeroOverview(props: Props) {
     setWon(({ n }) => ({ n: n + 1, party: !reducedMotion() }));
     props.onSaid(starsLabel(lang, (owned?.stars ?? 0) + 1));
   };
+  const follow = <HeroFollow {...{ state, lang, hero }} send={props.send} onSaid={props.onSaid} />;
   return (
     <>
       <div ref={portrait} className={`hero-portrait${grows ? " is-growing" : ""}`}>
@@ -79,13 +81,16 @@ export function HeroOverview(props: Props) {
           ready={props.ready}
           onStar={onStar}
           onChests={props.onChests}
-        />
+        >
+          {follow}
+        </HeroStarUp>
       )}
       <HeroSheetBody
         state={state}
         lang={lang}
         hero={hero}
         send={props.send}
+        follow={follow}
         onChests={props.onChests}
       />
       {grows && (

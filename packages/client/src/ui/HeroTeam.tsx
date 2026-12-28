@@ -15,6 +15,7 @@ import { stripShown } from "../game/heroStrip";
 import { collectionCount, hasHeroFor, heroName } from "../game/heroView";
 import { fillText, translate } from "../game/text";
 import type { Lang } from "../game/text";
+import { followSeen, followWaits } from "../game/followWait";
 import { starReady, starReadyAway } from "../game/starList";
 import { isVisible } from "../game/unlock";
 import { FactView } from "./FactView";
@@ -22,6 +23,7 @@ import { GoMark } from "./GoMark";
 import { HeroPlate, HeroStars } from "./HeroPlate";
 import { HeroStrip } from "./HeroStrip";
 import { StarDot } from "./StarDot";
+import { WaitBadge } from "./WaitBadge";
 
 interface Props {
   readonly state: PlayerState;
@@ -112,6 +114,8 @@ export function HeroTeam(props: Props) {
   const t = (key: TextKey): string => translate(lang, key);
   const door = fillText(t("hero.collectionDoor"), { count: collection.label });
   const away = starReadyAway(state);
+  const waits = followWaits(state);
+  const told = away ? t("purse.ready") : waits ? t("essence.choose") : null;
   return (
     <section className="hero-team" data-testid="hero-team">
       <div className="hero-places">
@@ -123,13 +127,21 @@ export function HeroTeam(props: Props) {
         <button
           type="button"
           className="link-button hero-door"
-          aria-label={away ? fillText(t("purse.both"), { a: door, b: t("purse.ready") }) : door}
+          aria-label={told === null ? door : fillText(t("purse.both"), { a: door, b: told })}
           data-testid="hero-collection-door"
-          onClick={props.onCollection}
+          onClick={() => {
+            followSeen(state);
+            props.onCollection();
+          }}
         >
           <FactView fact={collection} />
           <GoMark />
           <StarDot shown={away} lang={lang} on="page" />
+          <WaitBadge
+            waiting={waits && !away ? { count: 1, tone: "reward" } : undefined}
+            on="page"
+            testId="follow-dot"
+          />
         </button>
         {isVisible("heroGrowth", state.tier) && (
           <FactView fact={amberFact(lang, state.heroes.amber)} className="hero-amber" />

@@ -14,6 +14,7 @@ import type { Lang } from "../game/text";
 import { Dialog } from "./Dialog";
 import { GlyphClose } from "./GlyphClose";
 import { DevourPick, DevourPreview } from "./HeroDevour";
+import { FightEssences } from "./FightEssences";
 import { HeroOverview } from "./HeroOverview";
 import { FactView } from "./FactView";
 import { IconLegend, LegendButton } from "./IconLegend";
@@ -128,7 +129,10 @@ export function HeroSheet(props: Props) {
           </div>
           <IconLegend legend={legend} label={t("legend.title")} entries={entries}>
             {step.kind === "hero" ? (
-              <GrowthNotes state={state} lang={lang} hero={hero} />
+              <>
+                <FightEssences {...{ state, lang, hero }} />
+                <GrowthNotes {...{ state, lang, hero }} />
+              </>
             ) : (
               <p>{fillText(t("hero.helpDevour"), { n: HEROES.devourLevelDivisor })}</p>
             )}

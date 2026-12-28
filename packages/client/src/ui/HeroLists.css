@@ -312,3 +312,8 @@
     grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
   }
 }
+
+.hero-follow-line {
+  margin: 0;
+  font-size: var(--font-size-2);
+}

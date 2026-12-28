@@ -1,12 +1,13 @@
 import type { PlayerState } from "@o27/core";
 import type { HeroId, TextKey } from "@o27/data";
 import { useMemo } from "react";
-import { cardFacts, collectionFact, collectionLegend } from "../game/heroFacts";
+import { cardFacts, collectionFact, collectionLegend, followedFact } from "../game/heroFacts";
 import { collectionCount, collectionShelves, heroName, rarityName } from "../game/heroView";
 import { starReady } from "../game/starList";
 import { countOf, fillText, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { FactView } from "./FactView";
+import { FollowLine } from "./FollowLine";
 import { HeroMedal } from "./HeroPlate";
 import { IconLegend, LegendButton } from "./IconLegend";
 import { useLegend } from "../game/useLegend";
@@ -30,16 +31,14 @@ function Card({
 }: Omit<Props, "onBack"> & { readonly hero: HeroId }) {
   const unknown = state.heroes.owned[hero] === undefined;
   const facts = cardFacts(lang, state, hero);
+  const followed = followedFact(lang, state, hero);
+  const toFind = fillText(translate(lang, "hero.cardToFind"), { name: heroName(lang, hero) });
   return (
     <li>
       <button
         type="button"
         className={`button-quiet hero-card${unknown ? " is-unknown" : ""}`}
-        aria-label={
-          unknown
-            ? fillText(translate(lang, "hero.cardToFind"), { name: heroName(lang, hero) })
-            : undefined
-        }
+        aria-label={unknown ? [toFind, followed?.label].filter(Boolean).join(", ") : undefined}
         data-testid={`hero-card-${hero}`}
         onClick={() => {
           onOpenHero(hero);
@@ -50,6 +49,9 @@ function Card({
         {facts.map((fact) => (
           <FactView key={fact.label} fact={fact} className="hero-card-fact" />
         ))}
+        {followed !== null && (
+          <FactView fact={followed} className="hero-card-fact" testId="hero-card-followed" />
+        )}
         <StarDot shown={starReady(state, hero)} lang={lang} on="page" />
       </button>
     </li>
@@ -84,6 +86,7 @@ export function HeroCollection(props: Props) {
         <LegendButton legend={legend} label={t("legend.open")} />
       </div>
       <IconLegend legend={legend} label={t("legend.title")} entries={entries} />
+      <FollowLine {...{ state, lang }} />
       {collectionShelves(state.heroes).map((shelf) => (
         <section key={shelf.rarity} className="hero-shelf">
           <h3 className={`hero-caps hero-shelf-head rarity-${shelf.rarity}`}>

@@ -2,6 +2,7 @@ import { starUpCost } from "@o27/core";
 import { starUpRefusal } from "@o27/core/hero-page";
 import type { OrderResult, PlayerState } from "@o27/core";
 import type { HeroId, Order, TextKey } from "@o27/data";
+import type { ReactNode } from "react";
 import { line, signed } from "../game/facts";
 import { starGains, starGauges, starMissing } from "../game/heroGrowthFacts";
 import { translate } from "../game/text";
@@ -19,6 +20,7 @@ interface Props {
   readonly ready: () => boolean;
   readonly onStar: () => void;
   readonly onChests: () => void;
+  readonly children?: ReactNode;
 }
 
 export function HeroStarUp(props: Props) {
@@ -50,6 +52,7 @@ export function HeroStarUp(props: Props) {
         {starGauges(lang, state.heroes, hero, cost).map((gauge) => (
           <HeroGauge key={gauge.fact.label} gauge={gauge} testId="hero-star-gauge" price />
         ))}
+        {props.children}
       </div>
       <button
         type="button"
