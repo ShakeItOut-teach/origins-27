@@ -1,10 +1,14 @@
 import type { ReactNode } from "react";
 import type { Browser, Server } from "./addressBoot";
+import { CALL_MS } from "./game/callTime";
 import { hasLeft, openPassage, passageDoor } from "./game/passageDoor";
 import type { PassageDoor } from "./game/passageDoor";
 import { PASSAGE_KEY, passageStart } from "./game/passageRecord";
 import type { Lang } from "./game/text";
+import { BootWait } from "./ui/BootWait";
 import { CrashScreen } from "./ui/CrashScreen";
+
+const WAIT_MS = 400;
 
 export interface PassagePlace {
   readonly server: Server | null;
@@ -19,9 +23,18 @@ export interface PassagePlace {
 async function enter(place: PassagePlace, server: Server, start: "ask" | "resume"): Promise<void> {
   const { browser, iphoneApp, render } = place;
   const lang = place.lang();
+  let isWaiting = true;
+  const show = (page: ReactNode, ms: number): void => {
+    browser.later(() => {
+      if (isWaiting) render(page);
+    }, ms);
+  };
+  show(<BootWait lang={lang} />, WAIT_MS);
+  show(<CrashScreen lang={lang} reason="late" />, CALL_MS);
   const room = await import("./passageRoom").catch(() => null);
+  isWaiting = false;
   if (room === null) {
-    render(<CrashScreen lang={lang} />);
+    render(<CrashScreen lang={lang} reason="late" />);
     return new Promise(() => undefined);
   }
   const side = iphoneApp ? "app" : "browser";

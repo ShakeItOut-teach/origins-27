@@ -14,6 +14,9 @@ export const enDisplay = {
   "crowded.title": "Your game is waiting its turn",
   "crowded.text":
     "Many games have just started on this connection. Keep this page open and yours will open by itself; or switch to another connection, such as mobile data, then reload.",
+  "late.wait": "One moment…",
+  "late.title": "The game is not answering",
+  "late.text": "No game is lost. Check the connection, then try again.",
   "silent.title": "The game is not answering",
   "silent.text":
     "Keep this page open and the game will open by itself as soon as it answers; or check your connection, then reload.",

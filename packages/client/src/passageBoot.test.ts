@@ -1,4 +1,5 @@
 import type { ReactElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Browser } from "./addressBoot";
 import { device } from "./game/passageServer.fixture";
@@ -51,6 +52,7 @@ function visit(saved: unknown, at: { iphoneApp?: boolean; session?: boolean; off
   const browser = {
     storage: () => storage,
     reload: () => (count.reloads += 1),
+    later: () => undefined,
   } as unknown as Browser;
   const door = settlePassage({
     ...{ browser, iphoneApp, byLink: false, userAgent: IPHONE, lang: () => "fr" as const },
@@ -101,6 +103,78 @@ describe("la porte du passage au chargement (ADR 0237)", () => {
   });
 });
 
+describe("le morceau du passage tarde (F-05)", () => {
+  const SWAP = {
+    ...{ step: "swap", secret: "s", keep: "coming", erase: true },
+    ...{ coming: SESSION, here: { access: "b", refresh: "t" } },
+  };
+
+  async function slow() {
+    vi.resetModules();
+    let arrive = (): void => undefined;
+    const held = new Promise<void>((resolve) => (arrive = resolve));
+    const entered: string[] = [];
+    vi.doMock("./passageRoom", async () => {
+      await held;
+      return {
+        enterPassage: (_: unknown, start: string) => {
+          entered.push(start);
+          return Promise.resolve();
+        },
+      };
+    });
+    const { settlePassage: settle } = await import("./passageBoot");
+    const { storage } = device(SESSION);
+    storage.setItem(PASSAGE_KEY, JSON.stringify(SWAP));
+    const before = new Map(storage.items);
+    const [drawn, timers]: [ReactElement[], { run: () => void; ms: number }[]] = [[], []];
+    let isOpen = false;
+    void settle({
+      ...{ iphoneApp: true, byLink: false, userAgent: IPHONE, lang: () => "fr" as const },
+      browser: {
+        ...{ storage: () => storage, reload: () => undefined },
+        later: (run: () => void, ms: number) => timers.push({ run, ms }),
+      } as unknown as Browser,
+      server: { url: "https://serveur.test", key: "k" },
+      render: (page) => drawn.push(page as ReactElement),
+    }).then(() => (isOpen = true));
+    const shown = () => drawn.map((page) => renderToStaticMarkup(page));
+    const untouched = () => {
+      expect(storage.items).toEqual(before);
+    };
+    return { arrive, entered, timers, shown, untouched, isOpen: () => isOpen };
+  }
+
+  it("une attente se voit, puis la panne avec « Réessayer », sans toucher à aucune clé", async () => {
+    const { timers, shown, untouched, entered, isOpen } = await slow();
+    expect(shown()).toEqual([]);
+    const [soon, late] = [...timers].sort((a, b) => a.ms - b.ms);
+    expect(soon?.ms).toBeLessThan(1000);
+    soon?.run();
+    expect(shown().at(-1)).toContain("Un instant…");
+    untouched();
+    expect(late?.ms).toBe(10_000);
+    late?.run();
+    expect(shown().at(-1)).toContain("Le jeu ne répond pas");
+    expect(shown().at(-1)).toContain("Réessayer");
+    untouched();
+    await settled();
+    expect(entered).toEqual([]);
+    expect(isOpen()).toBe(false);
+  });
+
+  it("arrivé après la panne, le passage s'ouvre ; rien ne le recouvre ensuite", async () => {
+    const { arrive, timers, shown, entered, isOpen } = await slow();
+    for (const { run } of timers) run();
+    const count = shown().length;
+    arrive();
+    await expect.poll(isOpen).toBe(true);
+    expect(entered).toEqual(["resume"]);
+    for (const { run } of timers) run();
+    expect(shown()).toHaveLength(count);
+  });
+});
+
 describe("le morceau du passage n'arrive pas", () => {
   it("la page de panne se montre, la partie en route ne s'ouvre pas deux fois", async () => {
     vi.resetModules();
@@ -114,12 +188,15 @@ describe("le morceau du passage n'arrive pas", () => {
     let opened = false;
     void settle({
       ...{ iphoneApp: false, byLink: false, userAgent: IPHONE, lang: () => "fr" as const },
-      browser: { storage: () => storage, reload: () => undefined } as unknown as Browser,
+      browser: {
+        ...{ storage: () => storage, reload: () => undefined, later: () => undefined },
+      } as unknown as Browser,
       server: { url: "https://serveur.test", key: "k" },
       render: (page) => drawn.push(page as ReactElement),
     }).then(() => (opened = true));
     await expect.poll(() => drawn.length).toBe(1);
     expect((drawn[0]?.type as { readonly name: string }).name).toBe(CrashScreen.name);
+    expect(drawn[0]?.props).toMatchObject({ reason: "late" });
     expect(opened).toBe(false);
   });
 });

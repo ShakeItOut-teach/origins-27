@@ -1,7 +1,6 @@
 .passage-page {
   position: fixed;
   inset: 0;
-  z-index: var(--layer-top);
   display: grid;
   align-content: safe center;
   justify-items: center;

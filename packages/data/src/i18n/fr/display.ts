@@ -13,6 +13,9 @@ export const frDisplay = {
   "crowded.title": "Votre partie attend son tour",
   "crowded.text":
     "Beaucoup de parties viennent de commencer sur cette connexion. Gardez cette page ouverte, la vôtre s’ouvrira toute seule\u00A0; ou passez sur une autre connexion, comme les données mobiles, puis rechargez.",
+  "late.wait": "Un instant…",
+  "late.title": "Le jeu ne répond pas",
+  "late.text": "Aucune partie n’est perdue. Vérifiez la connexion, puis réessayez.",
   "silent.title": "Le jeu ne répond pas",
   "silent.text":
     "Gardez cette page ouverte, le jeu s’ouvrira tout seul dès qu’il répondra\u00A0; ou vérifiez votre connexion, puis rechargez.",
