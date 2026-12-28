@@ -13,6 +13,9 @@ import { z } from "zod/mini";
 import { ORGANELLE_IDS, UI_ELEMENT_IDS } from "./ids";
 
 const UPDATE_IDS = [
+  "offeredHour",
+  "shortTrips",
+  "steadyHarvest",
   "leagueHours",
   "higherLevels",
   "hourWaits",
@@ -134,6 +137,9 @@ export const UpdatesSchema = z
 export type Update = z.infer<typeof UpdatesSchema>[number];
 
 export const UPDATES: readonly Update[] = UpdatesSchema.parse([
+  { id: "offeredHour", date: "2026-12-28", shows: "buildSlots" },
+  { id: "shortTrips", date: "2026-12-28", shows: "map" },
+  { id: "steadyHarvest", date: "2026-12-28", shows: "autoHarvest" },
   { id: "leagueHours", date: "2026-12-28", shows: "leagues" },
   { id: "higherLevels", date: "2026-12-28", shows: "upgradeButton" },
   { id: "hourWaits", date: "2026-12-28", shows: "energy" },

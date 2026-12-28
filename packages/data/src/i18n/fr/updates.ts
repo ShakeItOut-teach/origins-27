@@ -1,5 +1,11 @@
 /** Textes français : les notes de mise à jour (ADR 0100, point 8). */
 export const frUpdates = {
+  "update.offeredHour":
+    "Vos chantiers peuvent se finir sans attendre dès le début\u00A0: chaque saison, {boostStart} minutes d’accélérateurs de votre premier coffre servent tout de suite. Touchez «\u00A0Finir\u00A0».",
+  "update.shortTrips":
+    "Des récoltes proches reviennent bien plus vite, et leurs lieux se reposent moins longtemps.",
+  "update.steadyHarvest":
+    "La récolte automatique vous garde {energyKept} d’énergie. Elle repart seule dès qu’il y a de l’énergie et de la place, jusqu’à {autoAway}\u00A0h après votre passage.",
   "update.leagueHours":
     "Chaque minuit sauf le dernier de la saison, votre ligue donne maintenant {leagueHours} heures de production de la cellule classée en son milieu. Les {leagueTop} premiers de l’océan gagnent aussi des coffres de héros.",
   "update.higherLevels":

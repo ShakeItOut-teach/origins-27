@@ -72,6 +72,9 @@ const FIGURES = {
   leagueTop: BALANCE.leagueReward.topChests.length,
   dearFrom: BALANCE.organelles.nucleus.maxLevel + 1,
   slowFrom: BALANCE.higherRanks.late?.fromLevel ?? BALANCE.higherRanks.maxLevel,
+  boostStart: BALANCE.boost.startMinutes,
+  energyKept: BALANCE.energy.autoKept,
+  autoAway: BALANCE.expedition.autoAwayHours,
   hourWithin: BALANCE.energy.firstRefillWithinSeconds / 3600,
   meal: `1/${String(HEROES.devourLevelDivisor)}`,
 };

@@ -8,6 +8,9 @@ import { enUpdates as en, frUpdates as fr, UPDATES, UpdatesSchema } from "./upda
 import type { UpdateId } from "./updates";
 
 const NOTE_ORDERS: readonly (readonly [UpdateId, OrderType])[] = [
+  ["offeredHour", "useBoost"],
+  ["shortTrips", "sendExpedition"],
+  ["steadyHarvest", "setAutoHarvest"],
   ["backDown", "descend"],
   ["oceanAbove", "moveCell"],
   ["threeMarches", "sendExpedition"],

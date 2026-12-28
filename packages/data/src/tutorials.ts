@@ -274,6 +274,8 @@ export const TUTORIAL_VALUES: Readonly<Record<string, number>> = {
   energyFirstMinutes: Math.round(BALANCE.energy.firstRefillSeconds / 60),
   energyFirstHours: BALANCE.energy.firstRefillWithinSeconds / 3600,
   energyKept: BALANCE.energy.autoKept,
+  autoAwayHours: BALANCE.expedition.autoAwayHours,
+  boostStart: BALANCE.boost.startMinutes,
   nightHours: BALANCE.rivals.night.hours,
   leagueHours: BALANCE.leagueReward.productionHours,
   leagueTop: BALANCE.leagueReward.topChests.length,
