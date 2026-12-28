@@ -1,4 +1,4 @@
-import { capacity, gatherOffer, reachableDeposits } from "@o27/core";
+import { capacity, gatherOffer, playerCell, reachableDeposits } from "@o27/core";
 import type { Deposit, PlayerState } from "@o27/core";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -41,6 +41,16 @@ describe("la fiche d'un gisement", () => {
     expect(sheet(home, second)).not.toContain('data-testid="deposit-warning"');
     const away = sent(home, { type: "gather", deposit: first.id });
     expect(sheet(away, second)).toContain('data-testid="deposit-warning"');
+  });
+
+  it("la fiche montre 10 min pour une récolte que la quête compte", () => {
+    const base = troopPlayer();
+    const near = { ...base, organelles: { ...base.organelles, cilia: 1 } };
+    const [vein] = twoDeposits();
+    const home = playerCell(near);
+    const far = { ...vein, x: home.x + 26, y: home.y };
+    expect(gatherOffer(near, far, near.now).durationMs).toBe(599_040);
+    expect(sheet(near, far)).toContain('<span class="cost cost-time">10 min</span>');
   });
 
   it("gisement vidé par votre récolte : la fiche dit ce qu'elle rapporte, pas zéro", () => {

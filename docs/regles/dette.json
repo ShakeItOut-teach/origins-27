@@ -28,7 +28,6 @@
       "packages/client/src/ui/StatsPanel.tsx › StatsPanel": 42,
       "packages/core/src/player.ts › deserializeState": 3,
       "packages/core/src/player.ts › serializeState": 47,
-      "packages/core/src/quests.ts › gain": 8,
       "packages/core/src/versus.ts › resolveDuel": 107
     },
     "C-03/parametres": {
@@ -379,7 +378,7 @@
       "packages/client/src/game/tutorialFrame.test.ts": 2,
       "packages/client/src/game/tutorialFrame.ts": 19,
       "packages/client/src/game/tutorialGoals.test.ts": 9,
-      "packages/client/src/game/tutorialGoals.ts": 16,
+      "packages/client/src/game/tutorialGoals.ts": 14,
       "packages/client/src/game/tutorialGuide.ts": 22,
       "packages/client/src/game/tutorialKnow.test.ts": 1,
       "packages/client/src/game/tutorialKnow.ts": 9,
@@ -895,7 +894,7 @@
       "packages/core/src/power.ts": 36,
       "packages/core/src/predators.ts": 17,
       "packages/core/src/protection.ts": 32,
-      "packages/core/src/quests.test.ts": 10,
+      "packages/core/src/quests.test.ts": 9,
       "packages/core/src/quests.ts": 41,
       "packages/core/src/queue.test.ts": 7,
       "packages/core/src/recall.ts": 4,

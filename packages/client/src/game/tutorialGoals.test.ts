@@ -2,8 +2,10 @@ import { describe, expect, it } from "vitest";
 import {
   DAY_MS,
   MICRO,
+  advance,
   applyOrder,
   createPlayer,
+  firstSortie,
   partyOf,
   reachableRivals,
   visiblePlaces,
@@ -152,6 +154,18 @@ describe("le but d'un tuto, lu dans la partie", () => {
   it("« Attaquer » : une attaque subie ne le fait pas (seul son propre pillage compte)", () => {
     const defended = { ...player(), counters: { ...player().counters, rivalFights: 3 } };
     expect(tutorialGoal("Attack", defended)).toBe(false);
+  });
+
+  it("« Attaquer » : une attaque partie avant le tuto, rentrée ou annulée, le fait ; une chasse, non", () => {
+    const sent = after({ ...player(), energy: 0 }, { type: "sendRaid", rival: RIVAL, party: ONE });
+    const home = advance(sent, sent.now + 3_600_000).state;
+    expect(firstSortie(home, "raid")).toBeNull();
+    expect(tutorialGoal("Attack", home)).toBe(true);
+    const called = after(sent, { type: "cancelRaid" });
+    expect(tutorialGoal("Attack", advance(called, sent.now + 60_000).state)).toBe(true);
+    const [, hunting] = CASES.Hunt ?? [];
+    if (hunting === undefined) throw new Error("chasse attendue");
+    expect(tutorialGoal("Attack", hunting)).toBe(false);
   });
 
   it("« Espionner » ne se lit pas dans la partie : une sonde perdue le finit par son événement", () => {

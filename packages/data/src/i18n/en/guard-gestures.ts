@@ -171,6 +171,8 @@ export const enGuardGestures = {
   "gesture.boostHour": "Boosters: one hour at a time",
   "gesture.boostFinish": "Boosters: “Finish”, in one go",
   "gesture.boostAll": "Boosters: the whole stock in one go",
+  "gesture.raidFirst": "First attack on a rival, free",
+  "gesture.raidFirstTired": "First free attack, without the energy of an attack",
   "gesture.spliceNext": "Transformation: single-level batches",
   "gesture.spliceFar": "Transformation: batches of several levels at once",
   "gesture.spliceCells": "Transformation: cells sent, in all",

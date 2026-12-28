@@ -3,12 +3,14 @@ import type { ReactNode } from "react";
 import { missingText } from "../game/cutText";
 import { noteGesture } from "../game/gestures";
 import { keepKeyboard } from "../game/keyboardRoom";
+import type { SendOffer } from "../game/sendText";
 import { shortfall } from "../game/targetForecast";
 import type { Fight, Shortfall } from "../game/targetForecast";
 import { fillText, formatCount, formatShortCount, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import type { PartyPick } from "../game/useParty";
 import { LineIcon } from "./LineIcon";
+import { SendFact } from "./SendFact";
 import { TargetForecast } from "./TargetForecast";
 import { TroopIcon } from "./TroopGlyph";
 
@@ -24,6 +26,7 @@ interface Props {
   readonly spy?: { readonly first: boolean; readonly button: ReactNode } | undefined;
   readonly note?: string | undefined;
   readonly label: string;
+  readonly offer?: SendOffer | undefined;
   readonly testId: string;
   readonly onSend: () => void;
 }
@@ -32,7 +35,19 @@ export function SendDock(props: Props) {
   const { state, lang, pick, blocked, fight } = props;
   const free = blocked === null;
   const going = free && pick.count > 0;
+  const offer = free ? props.offer : undefined;
   const missing = going && fight !== undefined ? shortfall(fight, pick.party, state.troops) : null;
+  const line = (
+    <>
+      {props.label}
+      {going && (
+        <>
+          <LineIcon name="cells" size={20} />
+          <b>{formatShortCount(pick.count, lang)}</b>
+        </>
+      )}
+    </>
+  );
   return (
     <>
       {free && <DockSaid {...props} missing={missing} />}
@@ -47,19 +62,19 @@ export function SendDock(props: Props) {
           )}
           <button
             type="button"
-            className="button send-go"
+            className={`button send-go${offer === undefined ? "" : " is-offered"}`}
             disabled={!going}
             aria-describedby={blocked?.testId}
             data-testid={props.testId}
             onMouseDown={keepKeyboard}
             onClick={props.onSend}
           >
-            {props.label}
-            {going && (
-              <>
-                <LineIcon name="cells" size={20} />
-                <b>{formatShortCount(pick.count, lang)}</b>
-              </>
+            {offer === undefined ? line : <span className="send-line">{line}</span>}
+            {offer !== undefined && (
+              <small data-testid="send-offer">
+                {offer.word}{" "}
+                <SendFact lang={lang} icon="energy" name="label.energy" value={offer.energy} />
+              </small>
             )}
           </button>
         </div>

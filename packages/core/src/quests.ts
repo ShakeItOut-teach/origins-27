@@ -15,7 +15,8 @@ import type { Rng } from "./rng";
 import { DAY_MS, HOUR_MS, MICRO } from "./types";
 import type { DailyQuests, GameEvent, OrderErrorCode, PlayerState, Quest, Step } from "./types";
 import { seasonDay } from "./unlock";
-import { visiblePlaces, visiblePrey } from "./world";
+
+const LONG_TRIP = BALANCE.quests.longTripMinutes;
 
 /** Quêtes dont l'objectif est une quantité de ressource (comptée en millionièmes d'unité). */
 const AMOUNT_QUESTS: readonly QuestId[] = ["tapSugar", "bricksFromMap", "sugarFromMap"];
@@ -132,8 +133,12 @@ function forQuests(event: GameEvent): event is QuestEvent {
   return !idle.includes(event.type);
 }
 
+function lasted(event: { readonly tripMs?: number }, minutes: number): boolean {
+  return Math.ceil((event.tripMs ?? 0) / 1000) >= minutes * 60;
+}
+
 /** De combien un événement fait avancer une quête. */
-function gain(state: PlayerState, id: QuestId, event: QuestEvent): number {
+function gain(id: QuestId, event: QuestEvent): number {
   switch (event.type) {
     case "harvested":
       return id === "tapSugar" ? event.amount : 0;
@@ -145,13 +150,7 @@ function gain(state: PlayerState, id: QuestId, event: QuestEvent): number {
       if (id === "expeditions" || id === "challengeExpeditions") return 1;
       if (id === "bricksFromMap") return event.resource === "bricks" ? event.gained : 0;
       if (id === "sugarFromMap") return event.resource === "sugar" ? event.gained : 0;
-      if (id === "farExpedition") {
-        const place = visiblePlaces(state.worldSeed, state.slot).find(
-          (entry) => entry.id === event.place,
-        );
-        return place?.band === 2 ? 1 : 0;
-      }
-      return 0;
+      return id === "farExpedition" && lasted(event, LONG_TRIP.harvest) ? 1 : 0;
     }
     case "migrated":
     case "rivalSpyFailed":
@@ -187,13 +186,7 @@ function gain(state: PlayerState, id: QuestId, event: QuestEvent): number {
       if (event.cancelled || !event.won) return 0;
       if (id === "winHunts" || id === "challengeHunts") return 1;
       if (id === "cleanHunt" || id === "challengeCleanHunts") return event.losses === 0 ? 1 : 0;
-      if (id === "challengeFarHunt") {
-        const prey = visiblePrey(state.worldSeed, state.slot).find(
-          (entry) => entry.id === event.prey,
-        );
-        return prey?.band === 2 ? 1 : 0;
-      }
-      return 0;
+      return id === "challengeFarHunt" && lasted(event, LONG_TRIP.hunt) ? 1 : 0;
     }
     case "genesChosen":
       return id === "mutate" ? event.genes.length : 0;
@@ -232,7 +225,7 @@ export function trackQuests(state: PlayerState, events: readonly GameEvent[]): P
     for (const event of events) {
       // Ce qui s'est passé un autre jour ne compte pas pour les quêtes d'aujourd'hui.
       if (seasonDay(state, event.at) !== quests.day || !forQuests(event)) continue;
-      progress += gain(state, quest.id, event);
+      progress += gain(quest.id, event);
     }
     if (progress === quest.progress) return quest;
     return { ...quest, progress: Math.min(quest.target, progress) };

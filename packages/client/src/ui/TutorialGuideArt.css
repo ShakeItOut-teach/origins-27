@@ -36,9 +36,22 @@
   overflow-x: hidden;
 }
 
-.rival[data-tuto-ring],
 .cut-row[data-tuto-ring] {
   --tuto-guide-left: 60%;
+}
+
+.rival[data-tuto-ring] {
+  --tuto-guide-turn: 55deg;
+  --tuto-guide-top: calc(50% - 27px);
+  --tuto-guide-left: -14px;
+}
+
+@media (min-width: 375px) {
+  .rival[data-tuto-ring] {
+    --tuto-guide-turn: -55deg;
+    --tuto-guide-top: calc(100% - 45px);
+    --tuto-guide-left: calc(100% - 62px);
+  }
 }
 
 .button[data-tuto-ring],

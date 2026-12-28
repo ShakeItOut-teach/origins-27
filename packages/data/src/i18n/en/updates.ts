@@ -2,6 +2,10 @@
 import type { UpdateTextKey } from "../fr/updates";
 
 export const enUpdates = {
+  "update.firstStrike":
+    "Each season, your first attack on a rival is free: it costs no energy. The tutorial now lets you choose which one.",
+  "update.longTrips":
+    "Quests: the far harvest and the far prey now say how long the trip must be. Any deposit and any prey count, as long as the trip is long enough.",
   "update.backDown":
     "You can go back down to the ocean zone below: tap the button with the arrows, top right of the ocean, then “Go down”. It is free; rising again has its price.",
   "update.brightGuide":
