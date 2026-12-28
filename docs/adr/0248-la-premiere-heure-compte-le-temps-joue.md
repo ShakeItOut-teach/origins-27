@@ -82,17 +82,21 @@ Aucun contrôle n'est relâché. Trois essais de l'ADR 0246 étaient faux par na
 
 - « des visites ou une seule après l'absence : la même partie » devient « les mêmes visites, reçues à la même heure, donnent la même partie » ;
 - « compte une seule fois qui est encore là à la fin » devient « chaque mesure d'heure compte une fois » ;
-- « d'un bond ou par petits pas, c'est pareil » garde sa règle entre deux signes. La récolte automatique n'y est essayée que
-  sans absence : en pause, elle rencontre un défaut plus ancien, ci-dessous.
+- « d'un bond ou par petits pas, c'est pareil » garde sa règle entre deux signes, récolte automatique et absences comprises. Un second essai fait de
+  même une fois l'heure finie.
 
 Les essais qui disaient « heure finie » en posant `energyAt` posent aussi `firstHour: null`. L'essai du robot passe dans
 `packages/bots/src/first-hour.test.ts`, avec les mêmes contrôles.
 
-## Défaut plus ancien, laissé tel quel
+## Un défaut plus ancien, corrigé pour tous
 
-Pendant une absence calculée d'un seul bond, la récolte automatique ne compte pas les points d'énergie revenus entre deux départs.
-Calculée par petits pas, la même absence peut finir avec une jauge différente. Le défaut est déjà dans la branche de départ, hors de la première heure.
-Le corriger donnerait plus de récoltes à tous les absents : c'est un choix d'équilibrage, à décider à part.
+Au retour d'une récolte, la récolte automatique lisait une énergie pas à jour. Le serveur calcule une absence d'un seul bond, l'écran par petits
+pas : ils donnaient deux parties différentes, alors que les ADR 0099 et 0246 promettent la même. C'était déjà vrai hors de la première heure ; les
+pauses l'amenaient dedans. `tripBack` (`packages/core/src/advance.ts`) met maintenant l'énergie à jour avant le nouveau départ.
+
+L'effet pour un absent est presque nul, mesuré par la relecture sur des parties fabriquées parties avec 10 points : aucune récolte de plus dans la
+goutte, 0,03 en moyenne et 1 au plus vers le gisement le plus proche, 5 au plus dans le pire cas construit (un gisement à plus de 100 cases, seule
+ressource qui manque).
 
 ## Ce qui reste à mesurer
 

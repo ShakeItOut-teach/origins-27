@@ -318,10 +318,10 @@ function researchDone(ready: PlayerState, at: number): Step {
   };
 }
 
-function tripBack(ready: PlayerState): Step {
+function tripBack(ready: PlayerState, at: number): Step {
   const expedition = nextSortie(ready, "expedition");
   if (expedition === null) return idle(ready);
-  const back = comeBack(ready, expedition);
+  const back = comeBack(settle(ready, at), expedition);
   // Récolte automatique : sitôt rentrées, les cellules repartent.
   const again = expedition.cancelled ? null : autoHarvest(back.state, expedition);
   return again === null ? back : { state: again.state, events: [...back.events, ...again.events] };

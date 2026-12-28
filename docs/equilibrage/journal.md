@@ -6244,6 +6244,9 @@ graines 1 à 24. Nés en cours de saison : les mêmes graines, dix heures après
 l'heure se joue dans les 24 heures après la naissance. L'énergie est pleine à la fin de chaque fenêtre de deux minutes, et la récolte automatique
 garde de quoi faire la sortie la plus chère (3) tant qu'il reste de l'heure. Aucun autre chiffre, aucune borne ne bouge.
 
+**Correction pour tous**, aucun chiffre changé : au retour d'une récolte, la récolte automatique compte l'énergie revenue pendant le trajet, comme le faisait déjà
+l'écran. Presque sans effet pour un absent (ADR 0248).
+
 **Les robots** posent une présence au début et à la fin de chaque connexion (`packages/bots/src/human.ts`), comme un vrai appareil.
 
 **Pas encore mesuré** : la première heure des huit parties, la saison des huit mondes, le défi du premier jour, le duel du monde 7/27/4, et

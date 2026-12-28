@@ -285,7 +285,7 @@ describe("l'énergie de la première heure", () => {
     }
   });
 
-  const sorties: readonly Order[] = [
+  const orders: readonly Order[] = [
     ...PLACES.map((place): Order => ({ type: "sendExpedition", place: place.id })),
     ...PREYS.map((prey): Order => ({
       type: "sendHunt",
@@ -294,50 +294,66 @@ describe("l'énergie de la première heure", () => {
     })),
     { type: "cancelExpedition" },
     { type: "cancelHunt" },
-  ];
-  const automatic: readonly Order[] = [
     { type: "setAutoHarvest", on: true },
     { type: "setAutoHarvest", on: false },
   ];
+  const move = fc.record({
+    order: fc.constantFrom(...orders),
+    wait: fc.integer({ min: 1, max: 9 * MINUTE }),
+    cut: fc.integer({ min: 1, max: 5 }),
+  });
+  const moves = fc.array(move, { minLength: 1, maxLength: 60 });
 
-  it.each([
-    ["des absences, des sorties envoyées à la main", sorties, 9 * MINUTE],
-    ["sans absence, la récolte automatique aussi", [...sorties, ...automatic], PAUSE_MS],
-  ])(
-    "jamais trop basse tant qu'il reste de l'heure ; d'un bond ou par petits pas, c'est pareil : %s",
-    (_, orders, longest) => {
-      const move = fc.record({
-        order: fc.constantFrom(...orders),
-        wait: fc.integer({ min: 1, max: longest }),
-        cut: fc.integer({ min: 1, max: 5 }),
-      });
-      fc.assert(
-        fc.property(fc.array(move, { minLength: 1, maxLength: 60 }), (moves) => {
-          let leap = hunter();
-          let steps = hunter();
-          let left = HOUR_MS;
-          for (const { order, wait, cut } of moves) {
-            if (left === 0) return;
-            const until = leap.now + wait;
-            for (let part = 1; part <= cut; part += 1) {
-              const at = Math.floor(steps.now + ((until - steps.now) * part) / cut);
-              steps = advance(steps, at).state;
-            }
-            leap = advance(leap, until).state;
-            expect(steps).toEqual(leap);
-            left -= Math.min(left, wait, PAUSE_MS);
-            expect(leftOf(leap)).toBe(left);
-            expect(leap.energy).toBeGreaterThanOrEqual(TOP_COST);
-            const sent = applyOrder(leap, order, leap.now);
-            if (!sent.ok && left > 0) expect(sent.error).not.toBe("noEnergy");
-            leap = sent.ok ? sent.state : playerSeen(leap);
-            steps = sent.ok ? ok(steps, order) : playerSeen(steps);
-          }
-        }),
-        { numRuns: 60 },
-      );
-    },
-  );
+  const bySteps = (state: PlayerState, until: number, cut: number): PlayerState => {
+    let steps = state;
+    for (let part = 1; part <= cut; part += 1) {
+      const at = Math.floor(steps.now + ((until - steps.now) * part) / cut);
+      steps = advance(steps, at).state;
+    }
+    return steps;
+  };
+
+  const played = (state: PlayerState, order: Order): PlayerState => {
+    const sent = applyOrder(state, order, state.now);
+    return sent.ok ? sent.state : playerSeen(state);
+  };
+
+  it("jamais trop basse tant qu'il reste de l'heure ; d'un bond ou par petits pas, c'est pareil", () => {
+    fc.assert(
+      fc.property(moves, (list) => {
+        let state = hunter();
+        let left = HOUR_MS;
+        for (const { order, wait, cut } of list) {
+          if (left === 0) return;
+          const leap = advance(state, state.now + wait).state;
+          expect(bySteps(state, state.now + wait, cut)).toEqual(leap);
+          left -= Math.min(left, wait, PAUSE_MS);
+          expect(leftOf(leap)).toBe(left);
+          expect(leap.energy).toBeGreaterThanOrEqual(TOP_COST);
+          const sent = applyOrder(leap, order, leap.now);
+          if (!sent.ok && left > 0) expect(sent.error).not.toBe("noEnergy");
+          state = played(leap, order);
+        }
+      }),
+      { numRuns: 100 },
+    );
+  });
+
+  it("l'heure finie, la récolte automatique : d'un bond ou par petits pas, c'est pareil", () => {
+    fc.assert(
+      fc.property(moves, (list) => {
+        let state = ok(hunter(OVER), { type: "setAutoHarvest", on: true });
+        for (const { order, wait, cut } of list) {
+          const until = state.now + 5 * wait;
+          const leap = advance(state, until).state;
+          expect(bySteps(state, until, cut)).toEqual(leap);
+          expect(leap.firstHour).toBeNull();
+          state = played(leap, order);
+        }
+      }),
+      { numRuns: 100 },
+    );
+  });
 
   it("la règle lit le même instant pour l'avenir et pour maintenant", () => {
     const state = hunter({ energy: 5 });
