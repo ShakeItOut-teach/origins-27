@@ -4,6 +4,7 @@
  */
 import { BALANCE } from "@o27/data";
 import { depositInReach, gatherDrawn, gatherOffer, playerDeposit, playerDeposits } from "./gather";
+import { refundedEnergy } from "./energy";
 import { cellDistance, playerCell } from "./ocean";
 import type { Deposit } from "./ocean";
 import { harvestRoom } from "./loot";
@@ -18,7 +19,7 @@ import {
   sortiesOf,
   updateSortie,
 } from "./sorties";
-import { cancelReturnMs, placeOffer, refundedEnergy, visiblePlaces } from "./world";
+import { cancelReturnMs, placeOffer, visiblePlaces } from "./world";
 
 type Outcome =
   | { readonly state: PlayerState; readonly events: readonly GameEvent[] }

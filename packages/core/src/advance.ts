@@ -9,6 +9,7 @@ import { apexDue, apexLand } from "./apex";
 import { huntBattle } from "./beast-battle";
 import { earnChest } from "./chests";
 import { contestStep } from "./contest";
+import { energyAt } from "./energy";
 import { earnHeroChests, nucleusHeroChests } from "./hero-chests";
 import { autoHarvest } from "./expeditions";
 import { anoxiaEdge } from "./events";
@@ -32,7 +33,6 @@ import type { Construction, Expedition, GameEvent, Hunt, PlayerState, Sortie, St
 import { DAY_MS } from "./types";
 import { evaluateTier, nextSeasonDayAt, seasonEndsAt } from "./unlock";
 import { spiesAt, spyHolds } from "./spy";
-import { energyAt } from "./world";
 import { spliceDue, spliced } from "./splicing";
 import { closeStaleUndo } from "./undo-window";
 import { rankResearchDone } from "./troop-ranks";

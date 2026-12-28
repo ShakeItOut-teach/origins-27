@@ -241,6 +241,7 @@ export { HARVESTS_KEPT, REPORTS_KEPT, SPIES_KEPT } from "./reports";
 export { drillBonus, drillMaxLevel, drillOffer, drillPercent } from "./drills";
 export type { DrillOffer } from "./drills";
 export { crisisFamily, crisisKind, crisisOf, crisisPercent, crisisRate } from "./crisis";
+export { energyAt } from "./energy";
 export { birthUpkeep, energyIn, isFull, netRate, nextEnergyIn } from "./reserves";
 export type { BirthUpkeep } from "./reserves";
 export type { Crisis, CrisisPhase } from "./crisis";
@@ -313,7 +314,6 @@ export { SAVE_VERSION, isNewerSave } from "./save-version";
 export {
   cancelReturnMs,
   cellSlot,
-  energyAt,
   placeOffer,
   recalledAt,
   preyOffer,
@@ -322,7 +322,7 @@ export {
   visiblePlaces,
   visiblePrey,
 } from "./world";
-export type { Energy, Offer, Place, Point, Prey, PreyOffer } from "./world";
+export type { Offer, Place, Point, Prey, PreyOffer } from "./world";
 export {
   receptorLevel,
   rivalReceptors,
