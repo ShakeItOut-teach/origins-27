@@ -124,6 +124,8 @@ it("le stock ne propose plus d'accélérer une recherche quand tous les niveaux 
       .map((one) => one.props.target);
   };
   expect(targets(4)).toEqual(["construction", "research", "rankResearch"]);
+  const last = { rank: 5, endsAt: NOW + HOUR };
+  expect(targets(4, { rankResearch: last })).toContain("rankResearch");
   expect(targets(5)).toEqual(["construction", "research"]);
 });
 

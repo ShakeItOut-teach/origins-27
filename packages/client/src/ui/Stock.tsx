@@ -1,4 +1,4 @@
-import { onLand } from "@o27/core";
+import { onLand, rankResearchOffer } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { BALANCE } from "@o27/data";
 import type { Order, TextKey } from "@o27/data";
@@ -9,7 +9,6 @@ import { useChestBoosts } from "../game/chestBoosts";
 import type { ChestEvents } from "../game/chestBoosts";
 import { noteGesture } from "../game/gestures";
 import { reducedMotion } from "../game/motion";
-import { rankStep } from "../game/rankResearch";
 import { deviceShelf } from "../game/shelf";
 import {
   NOTHING_SEEN,
@@ -261,7 +260,7 @@ function StockSheet(props: {
           )}
           <StockBoost {...{ state, lang }} onOrder={speedUp} target="construction" />
           <StockBoost {...{ state, lang }} onOrder={speedUp} target="research" />
-          {rankStep(state).kind !== "all" && (
+          {rankResearchOffer(state).blocked !== "maxLevel" && (
             <StockBoost {...{ state, lang }} onOrder={speedUp} target="rankResearch" />
           )}
         </section>
