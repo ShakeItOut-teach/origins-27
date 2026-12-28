@@ -16,7 +16,6 @@ import { DAY_MS, HOUR_MS, MICRO } from "./types";
 import type { DailyQuests, GameEvent, OrderErrorCode, PlayerState, Quest, Step } from "./types";
 import { seasonDay } from "./unlock";
 
-const MINUTE_MS = 60_000;
 const LONG_TRIP = BALANCE.quests.longTripMinutes;
 
 /** Quêtes dont l'objectif est une quantité de ressource (comptée en millionièmes d'unité). */
@@ -135,7 +134,7 @@ function forQuests(event: GameEvent): event is QuestEvent {
 }
 
 function lasted(event: { readonly tripMs?: number }, minutes: number): boolean {
-  return (event.tripMs ?? 0) >= minutes * MINUTE_MS;
+  return Math.ceil((event.tripMs ?? 0) / 1000) >= minutes * 60;
 }
 
 /** De combien un événement fait avancer une quête. */

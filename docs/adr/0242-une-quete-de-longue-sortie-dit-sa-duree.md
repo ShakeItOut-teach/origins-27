@@ -22,7 +22,8 @@ corriger le défi de la même façon. Sa réponse, le 28/12/2026, après un rapp
 1. **La quête écrit la durée demandée** : « Ramenez une récolte d'au moins 10 minutes ». Le défi :
    « Gagnez une chasse d'au moins 8 minutes ».
 2. **Seule la durée compte, du départ au retour** : tout gisement, tout lieu, toute proie. Une sortie
-   rappelée ne compte pas, une chasse perdue non plus. C'est la durée que montre la fiche avant l'envoi.
+   rappelée ne compte pas, une chasse perdue non plus. C'est la durée que montre la fiche avant
+   l'envoi, arrondie comme elle à la seconde du dessus.
 3. **8 minutes pour la chasse** : la plus longue chasse proche dure 10 min 08 s, et 8 min 08 s pour qui a
    pris la branche aux trajets 20 % plus courts. À 10 minutes, ce joueur ne pourrait plus finir le défi
    avec ses proies proches. Les récoltes dans les lieux proches ne raccourcissent jamais : 10 minutes.
@@ -38,7 +39,7 @@ gagné ce défi dans aucun des 86 jours où il était proposé, ni avant ni apr�
 
 ## Ce qu'on vérifie
 
-- `packages/core/src/quests.test.ts` : la durée juste compte, une milliseconde de moins non ; les deux
+- `packages/core/src/quests.test.ts` : la durée affichée compte, une seconde de moins non ; les deux
   quêtes restent faisables pour soixante places de naissance, avec les trajets de cette branche.
 - `packages/client/src/ui/HeroTasks.test.ts` : la durée s'écrit, en français et en anglais.
 - Au navigateur, à 320, 375 et 1280 px : une récolte de 10 minutes rentre, la quête passe à 1 / 1.

@@ -264,9 +264,14 @@ describe("progression des quêtes", () => {
     const enough = BALANCE.quests.longTripMinutes.harvest * MINUTE;
     for (const place of ["d:1:1:0", "v:1:1:0", "3:4"]) {
       expect(harvestBack(enough, { place })).toBe(1);
-      expect(harvestBack(enough - 1, { place })).toBe(0);
+      expect(harvestBack(enough - 1000, { place })).toBe(0);
     }
     expect(harvestBack(enough, { cancelled: true })).toBe(0);
+  });
+
+  it("une sortie que la fiche arrondit à la durée demandée compte", () => {
+    expect(harvestBack(599_040)).toBe(1);
+    expect(harvestBack(599_000)).toBe(0);
   });
 
   it("chasse longue : toute chasse gagnée compte, dès la durée écrite dans la quête", () => {
@@ -290,7 +295,8 @@ describe("progression des quêtes", () => {
         ]),
       ).progress;
     expect(back(enough)).toBe(1);
-    expect(back(enough - 1)).toBe(0);
+    expect(back(enough - 832)).toBe(1);
+    expect(back(enough - 1000)).toBe(0);
     expect(back(enough, { won: false })).toBe(0);
     expect(back(enough, { cancelled: true })).toBe(0);
   });

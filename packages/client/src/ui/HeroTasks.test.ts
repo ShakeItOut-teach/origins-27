@@ -43,7 +43,7 @@ function voice(home: Home): { readonly zone: Key | null; readonly said: Key | nu
 }
 
 describe("les quêtes de longue sortie", () => {
-  it("écrivent la durée qu'elles demandent, celle que montre la fiche", () => {
+  it("écrivent la durée qu'elles demandent", () => {
     const quest = { target: 1, progress: 0, claimed: false };
     const quests = {
       day: 1,
