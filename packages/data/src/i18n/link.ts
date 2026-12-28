@@ -16,7 +16,7 @@ export const frLink = {
   "link.failed.text": "Le serveur n’a pas répondu. Vérifiez la connexion, puis réessayez.",
   "link.retry": "Réessayer",
   "link.again":
-    "Votre partie n’a pas bougé : redemandez le lien ici, depuis « Ma partie », onglet Réglages.",
+    "Votre partie est gardée\u00a0: redemandez le lien ici, depuis «\u00a0Ma partie\u00a0», onglet Réglages.",
 } as const;
 
 export type LinkTextKey = keyof typeof frLink;
@@ -32,6 +32,5 @@ export const enLink = {
   "link.failed.title": "The link did not open",
   "link.failed.text": "The server did not answer. Check the connection, then try again.",
   "link.retry": "Try again",
-  "link.again":
-    "Your game has not moved: ask for the link again here, from “My game”, Settings tab.",
+  "link.again": "Your game is safe: ask for the link again here, from “My game”, Settings tab.",
 } as const satisfies Record<LinkTextKey, string>;

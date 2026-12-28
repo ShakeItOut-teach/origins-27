@@ -417,6 +417,11 @@ describe("textes", () => {
     }
   });
 
+  it("après un lien refusé, rien ne dit que la partie n'a pas bougé", () => {
+    expect(frLink["link.again"]).not.toContain("boug");
+    expect(enLink["link.again"]).not.toContain("moved");
+  });
+
   it("mêmes clés en français et en anglais, aucun texte vide", () => {
     expect(Object.keys(en).sort()).toEqual(Object.keys(fr).sort());
     for (const text of [...Object.values(fr), ...Object.values(en)]) {
