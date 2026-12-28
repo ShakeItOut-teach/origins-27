@@ -94,10 +94,11 @@ Le serveur fait foi. Il reçoit des ordres, appelle `core`, écrit en base.
 - `firstRaidMeasure.ts` : la mesure de l'attaque offerte (règle C-17, ADR 0241) — au départ de la première attaque, `raidFirst`, et
   `raidFirstTired` si l'énergie ne suffisait pas au prix des suivantes (`noter_gestes`, noms `FIRST_RAID_GESTURES` que le client ne
   peut pas envoyer). Lue par `onAccepted`, comme la photo.
-- `firstHourMeasure.ts` : la mesure de l'énergie de la première heure (règle C-17, ADR 0246) — `hourRefill` au départ d'une sortie qui l'a
-  remplie (lue par `onAccepted`), `hourStayed` ou `hourLater` quand la partie écrite passe la fin de l'heure (lue par `onKept`, à chaque
-  visite et à chaque ordre). Une partie dont la fin de l'heure est passée par un combat entre joueurs, joué avant la visite, n'est pas
-  comptée. Noms `FIRST_HOUR_GESTURES`, que le client ne peut pas envoyer.
+- `firstHourMeasure.ts` : la mesure de l'énergie de la première heure (règle C-17, ADR 0246 et 0248) — `hourRefill` au départ d'une sortie qui l'a
+  remplie (lue par `onAccepted`) ; `hourBack` au retour après plus de cinq minutes avec du temps restant, `hourUsed` quand l'heure est jouée
+  en entier, `hourLost` quand le jour est passé avant (lues par `onKept`, à chaque visite et à chaque ordre). Une heure finie par un combat
+  entre joueurs, joué avant la visite, n'est pas comptée. `hourStayed` et `hourLater` ne s'écrivent plus. Noms `FIRST_HOUR_GESTURES`, que
+  le client ne peut pas envoyer.
 - `friends.ts` : naître par le lien d'un ami (ADR 0194) — `/etat` lit `ami` quand la partie n'existe pas ; le moteur range les places
   (`friendPlaces`), la base donne la première libre (`lire_hote_ami`, `accueillir_joueur`, qui garde aussi 300 invitations en attente au plus ; en panne, `prendre_place_ami` seule, sans compter ; le code passé au compte
   pendant l'arrivée : l'ami va au compte ; le code qui ne marche plus : la place reste, sans ami ni coffre, ADR 0215). Un code inconnu ou une panne

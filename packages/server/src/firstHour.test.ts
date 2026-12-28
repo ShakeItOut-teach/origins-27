@@ -5,10 +5,11 @@ import {
   deserializeState,
   inFirstHour,
   serializeState,
+  stampPresence,
   visiblePlaces,
 } from "@o27/core";
 import type { PlayerState } from "@o27/core";
-import { BALANCE, FIRST_HOUR_STAY_MINUTES } from "@o27/data";
+import { BALANCE, FIRST_HOUR_AWAY_MINUTES } from "@o27/data";
 import type { Order } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { createMemoryRepository } from "./memory";
@@ -20,8 +21,14 @@ import { START, setup } from "./router-setup";
 const SEASON = 1_800_000_000_000;
 const BIRTH = SEASON + 2 * DAY_MS + 7_200_000;
 const HOUR_MS = BALANCE.energy.firstRefillSeconds * 1000;
+const PAUSE_MS = BALANCE.energy.firstRefillPauseSeconds * 1000;
+const WITHIN_MS = BALANCE.energy.firstRefillWithinSeconds * 1000;
+const MINUTE = 60_000;
 const PLAYER = "joueur-alice";
 const [PLACE] = visiblePlaces(27, 0);
+
+const leftOf = (state: PlayerState): number =>
+  (state.firstHour?.leftMs ?? 0) + Math.max(0, state.energyAt - state.now);
 
 function id(n: number): string {
   return `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
@@ -62,7 +69,8 @@ describe("la première heure, tenue par le serveur", () => {
   it("naît à l'heure du serveur, et l'ordre rejoué ne remplit pas deux fois", async () => {
     const { deps, stateOf, put, order, time } = world();
     await handleState(deps, PLAYER);
-    expect((await stateOf()).energyAt).toBe(BIRTH + HOUR_MS);
+    expect((await stateOf()).energyAt).toBe(BIRTH + PAUSE_MS);
+    expect(leftOf(await stateOf())).toBe(HOUR_MS);
     await put({ tier: 4, energy: 3 });
     const reply = await order(1, harvest);
     expect(reply).toMatchObject({ outcome: { ok: true } });
@@ -70,7 +78,7 @@ describe("la première heure, tenue par le serveur", () => {
     const once = await stateOf();
     expect(await order(1, harvest)).toMatchObject({ replayed: true });
     expect(await stateOf()).toEqual(once);
-    time.now = BIRTH + HOUR_MS + 1;
+    time.now = BIRTH + WITHIN_MS;
     await handleState(deps, PLAYER);
     expect(inFirstHour(await stateOf())).toBe(false);
   });
@@ -79,45 +87,108 @@ describe("la première heure, tenue par le serveur", () => {
     const { deps, stateOf, order } = world();
     await handleState(deps, PLAYER);
     const far = BIRTH + 900 * DAY_MS;
-    await order(2, { type: "harvest", taps: 1 }, { now: far, energyAt: far });
-    expect((await stateOf()).energyAt).toBe(BIRTH + HOUR_MS);
+    await order(
+      2,
+      { type: "harvest", taps: 1 },
+      { now: far, energyAt: far, firstHour: { leftMs: far, endsBy: far } },
+    );
+    expect((await stateOf()).energyAt).toBe(BIRTH + PAUSE_MS);
+    expect((await stateOf()).firstHour).toEqual({
+      leftMs: HOUR_MS - PAUSE_MS,
+      endsBy: BIRTH + WITHIN_MS,
+    });
   });
 
-  it("des visites ou une seule après l'absence : la même partie", async () => {
-    const often = world();
-    const once = world();
-    for (const t of [often, once]) {
-      await handleState(t.deps, PLAYER);
-      await t.put({ tier: 4, energy: 3 });
-      await t.order(1, harvest);
+  it("les mêmes visites, reçues à la même heure, donnent la même partie", async () => {
+    const [left, right] = [world(), world()];
+    for (const t of [left, right]) {
+      for (const minute of [0, 1, 3, 50, 51, 400]) {
+        t.time.now = BIRTH + minute * MINUTE;
+        await handleState(t.deps, PLAYER);
+      }
     }
-    for (let minute = 7; minute < 90; minute += 7) {
-      often.time.now = BIRTH + minute * 60_000;
-      await handleState(often.deps, PLAYER);
-    }
-    for (const t of [often, once]) {
-      t.time.now = BIRTH + 90 * 60_000;
-      await handleState(t.deps, PLAYER);
-    }
-    const { presence } = await once.stateOf();
-    expect({ ...(await often.stateOf()), presence }).toEqual(await once.stateOf());
+    expect(await left.stateOf()).toEqual(await right.stateOf());
+    expect(leftOf(await left.stateOf())).toBe(HOUR_MS - (1 + 2 + 2 + 1 + 2) * MINUTE);
   });
 
-  it("compte une seule fois qui est encore là à la fin (C-17)", async () => {
-    for (const [minutes, gesture] of [
-      [60, "hourStayed"],
-      [60 + FIRST_HOUR_STAY_MINUTES, "hourStayed"],
-      [61 + FIRST_HOUR_STAY_MINUTES, "hourLater"],
+  it("trois minutes jouées, deux heures d'absence : il reste cinquante-cinq minutes", async () => {
+    const { deps, stateOf, time } = world();
+    for (const minute of [0, 1, 2, 3, 123]) {
+      time.now = BIRTH + minute * MINUTE;
+      await handleState(deps, PLAYER);
+    }
+    expect(leftOf(await stateOf())).toBe(55 * MINUTE);
+    expect(inFirstHour(await stateOf())).toBe(true);
+  });
+
+  it("un retour à énergie basse : le premier ordre passe, sans visite avant", async () => {
+    const { deps, stateOf, put, order, time } = world();
+    await handleState(deps, PLAYER);
+    time.now = BIRTH + 3 * MINUTE;
+    await handleState(deps, PLAYER);
+    time.now = BIRTH + 6 * MINUTE;
+    await handleState(deps, PLAYER);
+    await put({ tier: 4, energy: 0, energyAt: time.now });
+    time.now += MINUTE;
+    expect(await order(1, harvest)).toMatchObject({ outcome: { ok: true } });
+    expect((await stateOf()).energy).toBe(BALANCE.energy.max - COST);
+  });
+
+  it("un ordre rejoué ne prend pas de temps, un ordre refusé est un signe de vie", async () => {
+    const { deps, stateOf, order, time } = world();
+    await handleState(deps, PLAYER);
+    await order(1, { type: "harvest", taps: 1 });
+    const once = await stateOf();
+    time.now = BIRTH + 90 * MINUTE;
+    expect(await order(1, { type: "harvest", taps: 1 })).toMatchObject({ replayed: true });
+    expect(await stateOf()).toEqual(once);
+    expect(await order(2, { type: "cancelHunt" })).toMatchObject({ outcome: { ok: false } });
+    expect(leftOf(await stateOf())).toBe(HOUR_MS - PAUSE_MS);
+    expect((await stateOf()).energyAt).toBe(time.now + PAUSE_MS);
+  });
+
+  it("deux appareils ne comptent pas double, même en même temps", async () => {
+    const { deps, stateOf, order, time } = world();
+    await handleState(deps, PLAYER);
+    for (let minute = 1; minute <= 10; minute += 1) {
+      time.now = BIRTH + minute * MINUTE;
+      await Promise.all([
+        handleState(deps, PLAYER),
+        handleState(deps, PLAYER),
+        order(minute, { type: "harvest", taps: 1 }),
+      ]);
+    }
+    expect(leftOf(await stateOf())).toBe(50 * MINUTE);
+  });
+
+  it("vingt-quatre heures après la naissance, plus rien, même jamais revenu", async () => {
+    const { deps, stateOf, time } = world();
+    await handleState(deps, PLAYER);
+    time.now = BIRTH + WITHIN_MS;
+    await handleState(deps, PLAYER);
+    expect((await stateOf()).firstHour).toBeNull();
+    expect(inFirstHour(await stateOf())).toBe(false);
+  });
+
+  it("chaque mesure d'heure compte une fois (C-17)", async () => {
+    const steady = Array.from({ length: 60 }, (_, index) => index + 1);
+    const day = WITHIN_MS / MINUTE;
+    for (const [minutes, counted] of [
+      [[...steady, 90, 300], [{ hourUsed: 1 }]],
+      [[1, 2, 123, 124], [{ hourBack: 1 }]],
+      [[FIRST_HOUR_AWAY_MINUTES], []],
+      [[FIRST_HOUR_AWAY_MINUTES + 1], [{ hourBack: 1 }]],
+      [[1, day, day + 1, 2 * day], [{ hourLost: 1 }]],
     ] as const) {
       const { deps, kept, time } = world();
       await handleState(deps, PLAYER);
-      time.now = BIRTH + 30 * 60_000;
-      await handleState(deps, PLAYER);
-      time.now = BIRTH + minutes * 60_000;
-      await handleState(deps, PLAYER);
-      await handleState(deps, PLAYER);
-      const counted = kept.map(([before, after]) => firstHourMeasure(before, after));
-      expect(counted).toEqual([{}, {}, { [gesture]: 1 }, {}]);
+      for (const minute of minutes) {
+        time.now = BIRTH + minute * MINUTE;
+        await handleState(deps, PLAYER);
+        await handleState(deps, PLAYER);
+      }
+      const all = kept.map(([before, after]) => firstHourMeasure(before, after));
+      expect(all.filter((one) => Object.keys(one).length > 0)).toEqual(counted);
     }
   });
 
@@ -129,20 +200,25 @@ describe("la première heure, tenue par le serveur", () => {
     expect(refillMeasure(before, away)).toEqual({ hourRefill: 1 });
     expect(refillMeasure({ ...before, sorties: [trip] }, away)).toEqual({});
     expect(refillMeasure(before, { ...away, energy: 2 })).toEqual({});
-    const later = { ...before, energyAt: before.now };
+    const later = { ...before, energyAt: before.now, firstHour: null };
     expect(refillMeasure(later, away)).toEqual({});
   });
 
-  it("les deux mesures partent du serveur, par la porte du jeu", async () => {
+  it("les mesures partent du serveur, par la porte du jeu", async () => {
     const [place] = visiblePlaces(27, 4);
     const at = START + 3 * DAY_MS + 3_600_000;
     const player = "10000000-0000-4000-8000-000000000001";
-    for (const [energyAt, gesture] of [
-      [at + 60_000, "hourRefill"],
-      [at - 60_000, "hourStayed"],
+    const endsBy = at + DAY_MS / 2;
+    const born = createPlayer(7, START, at - MINUTE, { worldSeed: 27, slot: 4 });
+    const { presence } = stampPresence(born, at - 10 * MINUTE);
+    for (const [change, gestures] of [
+      [{ energyAt: at + MINUTE }, ["hourRefill"]],
+      [{ energyAt: at - 1, firstHour: { leftMs: 0, endsBy } }, ["hourUsed"]],
+      [{ energyAt: at - 1, firstHour: { leftMs: 1, endsBy: at } }, ["hourLost"]],
+      [{ energyAt: at - 1, presence }, ["hourBack"]],
     ] as const) {
-      const born = createPlayer(7, START, at - 2 * 60_000, { worldSeed: 27, slot: 4 });
-      const etat = JSON.parse(serializeState({ ...born, tier: 4, energy: 3, energyAt })) as unknown;
+      const ready = { ...born, tier: 4, energy: 3, ...change };
+      const etat = JSON.parse(serializeState(ready)) as unknown;
       const t = setup();
       t.states.set(player, { etat, version: 1 });
       const order: Order = { type: "sendExpedition", place: place?.id ?? "" };
@@ -152,16 +228,17 @@ describe("la première heure, tenue par le serveur", () => {
       const noted = (t.db.argsOf("noter_gestes") as { p_gestes: object }[]).map(
         ({ p_gestes }) => p_gestes,
       );
-      expect(noted.filter((one) => JSON.stringify(one).includes("hour"))).toEqual([
-        { [gesture]: 1 },
-      ]);
+      const hours = noted.flatMap((one) => Object.entries(one));
+      expect(hours.filter(([name]) => name.startsWith("hour"))).toEqual(
+        gestures.map((gesture) => [gesture, 1]),
+      );
     }
   });
 
   it("une partie née avant la règle garde son rythme", async () => {
     const { deps, stateOf, put, time } = world();
     await handleState(deps, PLAYER);
-    await put({ energy: 2, energyAt: BIRTH });
+    await put({ energy: 2, energyAt: BIRTH, firstHour: null });
     time.now = BIRTH + BALANCE.energy.regenSeconds * 1000;
     await handleState(deps, PLAYER);
     expect((await stateOf()).energy).toBe(3);
