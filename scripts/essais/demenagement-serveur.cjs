@@ -66,7 +66,8 @@ async function answer(page, world, base, { requestId, request }) {
   if (![OLD, NEW].includes(url.hostname) || url.pathname === "/sw.js") return cut();
   const path = url.pathname + url.search;
   if (!url.pathname.startsWith(PREFIX)) {
-    const fate = /AddressMoveSheet/.test(url.pathname) ? world.sheet : "open";
+    const late = Object.keys(world.files).find((name) => url.pathname.includes(name));
+    const fate = late === undefined ? "open" : world.files[late];
     if (fate === "hold") return undefined;
     return fate === "cut" ? cut() : fulfill(page, requestId, await fetch(`${base}${path}`));
   }
@@ -100,7 +101,7 @@ function createWorld({ createServer, SERVER }, visit) {
     fake: createServer(() => clock.now),
     url: SERVER.url,
     visit,
-    sheet: "open",
+    files: { AddressMoveSheet: "open", "texts-": "open" },
     fate: () => "open",
     problems: [],
     isOver: false,

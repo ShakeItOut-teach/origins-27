@@ -12,6 +12,7 @@ const ONLY = process.argv[4] ?? "";
 const LANGS = process.argv[5] === undefined ? ["fr", "en"] : [process.argv[5]];
 const PORT = 9481;
 const SIZES = [
+  { width: 320, height: 568 },
   { width: 375, height: 812 },
   { width: 1280, height: 800 },
 ];
@@ -29,6 +30,7 @@ const LINK = byId("link-arrival");
 const LOST = byId("session-lost");
 const WAITS = byId("session-lost-moving");
 const CROWDED = byId("crowded");
+const SILENT = byId("silent");
 const NO_WAY_OUT = { misses: [byId("address-continue"), GAME] };
 
 const depart = async (t, fate) => {
@@ -107,10 +109,10 @@ const SCENES = {
     },
   },
   "10-morceau-absent": async (t) => {
-    t.world.sheet = "hold";
+    t.world.files.AddressMoveSheet = "hold";
     await depart(t, "cut");
     await t.shot("attente", [byId("on-demand-wait")], { host: NEW });
-    t.world.sheet = "cut";
+    t.world.files.AddressMoveSheet = "cut";
     await t.go(NEW);
     await t.shot("panne", [byId("on-demand-failed")], { host: NEW });
     await t.page.press(key("Escape", 27));
@@ -165,6 +167,15 @@ const SCENES = {
     t.world.fake.state.crowded = false;
     await t.leaving(() => undefined, 20_000);
     await t.shot("arrivee", [MOVED, GAME], { host: NEW });
+  },
+  "18-langue-absente": async (t) => {
+    await noted(t);
+    t.taking("cut");
+    t.world.files["texts-"] = "cut";
+    await t.go(NEW);
+    await t.shot("silence", [SILENT], { host: NEW, misses: [RETRY, GAME] });
+    t.world.files["texts-"] = "open";
+    await t.shot("fenetre", [RETRY], { host: NEW, ...NO_WAY_OUT });
   },
 };
 
