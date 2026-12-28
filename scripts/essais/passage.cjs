@@ -167,6 +167,9 @@ async function check(page, scene) {
     found.push(`${waits} ne dit pas qu'il attend`);
   const covered = `document.querySelector('${byId("passage-input")}').getBoundingClientRect().bottom > innerHeight - ${String(KEYBOARD)}`;
   if (keys && (await page.evaluate(covered))) found.push("le clavier cache le code");
+  const hidden = `(document.querySelector('${byId("passage-missing")}')?.getBoundingClientRect().bottom ?? 0) > innerHeight - ${String(KEYBOARD)}`;
+  if (keys && (await page.evaluate(hidden)))
+    found.push("le clavier cache la raison du bouton éteint");
   const button = `document.querySelector('${byId(is)} .passage-acts button')?.dataset.testid`;
   if (first !== null && (await page.evaluate(button)) !== first) found.push("l'ordre des boutons");
   return found;
@@ -181,7 +184,9 @@ async function main() {
   let wrong = 0;
   await alone(PORT, async (browser) => {
     for (const name of wanted)
-      for (const size of SCENES[name].keys === true ? SIZES.slice(0, 1) : SIZES) {
+      for (const size of SCENES[name].keys === true
+        ? [{ width: 320, height: 568 }, SIZES[0]]
+        : SIZES) {
         const mobile = size.width < 600;
         const page = await browser.page({ ...size, scale: mobile ? 2 : 1, mobile });
         await play(page, SCENES[name], visit);

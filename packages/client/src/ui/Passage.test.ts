@@ -10,6 +10,8 @@ import type { PassageDesk, PassageMove, PassageView } from "../game/passageDesk"
 import type { PassageDoor } from "../game/passageDoor";
 import type { PassageSide } from "../game/passageText";
 import type { Lang } from "../game/text";
+import { declared } from "../game/sheetRules";
+import { readSheet } from "../game/tokenSheet.fixture";
 import { walk } from "./heldHooks.fixture";
 import { InstallEntry } from "./InstallEntry";
 import { PassageEntry } from "./PassageEntry";
@@ -397,6 +399,43 @@ describe("les autres écrans du passage", () => {
       if (isShort) expect(html().indexOf(said)).toBeGreaterThan(html().indexOf("passage-send"));
     }
   });
+
+  it.each([
+    ["fr", "", [[{ block: "nearest" }]]],
+    ["en", "", [[{ block: "nearest" }]]],
+    ["fr", "12345674", []],
+  ] as const)(
+    "clavier ouvert, la phrase du bouton éteint est amenée à la vue (%s, « %s »)",
+    (lang, code, calls) => {
+      const view = Object.assign(new EventTarget(), { height: 568, offsetTop: 0, scale: 1 });
+      Object.assign(network, { innerHeight: 568, visualViewport: view });
+      const scrollIntoView = vi.fn();
+      const { shown } = open({ kind: "type", code, refusal: null }, { side: "browser", lang });
+      const typing = mountLive(
+        PassageType,
+        shown.props as Parameters<typeof PassageType>[0],
+        (tree) => {
+          for (const { props } of walk(tree)) {
+            const { ref, "data-testid": id } = props as {
+              readonly ref?: { current: unknown };
+              readonly "data-testid"?: string;
+            };
+            if (id === "passage-missing" && ref !== undefined) ref.current = { scrollIntoView };
+          }
+        },
+      );
+      left.push(typing.unmount);
+      expect(scrollIntoView).not.toHaveBeenCalled();
+      view.height = 308;
+      view.dispatchEvent(new Event("resize"));
+      typing.tree();
+      expect(scrollIntoView.mock.calls).toEqual(calls);
+      const css = readSheet("../ui/Passage.css");
+      expect(declared(css, ".passage-form.is-lifted > .passage-soft", "scroll-margin-bottom")).toBe(
+        "calc(var(--keyboard) + var(--space-2))",
+      );
+    },
+  );
 
   it("après trop d'essais, le même code peut repartir", () => {
     const { enter, asked, html } = typingIn({ ...TYPING, refusal: "tooMany" });

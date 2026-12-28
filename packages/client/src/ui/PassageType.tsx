@@ -9,6 +9,7 @@ import { passageText } from "../game/passageText";
 import type { PassageWords } from "../game/passageText";
 import { translate } from "../game/text";
 import { useKeyboardRoom } from "../game/useKeyboardRoom";
+import { useReveal } from "../game/useReveal";
 import { LineIcon } from "./LineIcon";
 import { PassageFrame } from "./PassageFrame";
 
@@ -28,6 +29,7 @@ export function PassageType(props: {
   const refusal = tried === typed ? "wrong" : said;
   const isShort = typed.length !== PASSAGE_CODE_LENGTH;
   const keyboard = useKeyboardRoom();
+  const missing = useReveal<HTMLParagraphElement>(keyboard > 0 && isShort);
   const id = useId();
   const saidId = useId();
   const t = (key: PassageTextKey): string => passageText(words, key);
@@ -84,7 +86,7 @@ export function PassageType(props: {
             : translate(words.lang, "action.continue")}
         </button>
         {isShort && (
-          <p className="passage-soft" data-testid="passage-missing">
+          <p ref={missing} className="passage-soft" data-testid="passage-missing">
             {t("passage.type.missing")}
           </p>
         )}

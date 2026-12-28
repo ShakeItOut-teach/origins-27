@@ -78,6 +78,10 @@
   display: none;
 }
 
+.passage-form.is-lifted > .passage-soft {
+  scroll-margin-bottom: calc(var(--keyboard) + var(--space-2));
+}
+
 .passage-code {
   display: grid;
   gap: var(--space-1);
