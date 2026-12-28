@@ -2,10 +2,12 @@ import type { PlayerState } from "@o27/core";
 import type { TextKey } from "@o27/data";
 import { combatLoot } from "../game/combatQueue";
 import type { CombatReport } from "../game/combatQueue";
+import { essenceTitle } from "../game/essenceReport";
 import { reportTitle } from "../game/reportText";
 import { formatCount, formatSigned, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { Dialog } from "./Dialog";
+import { EssenceLines } from "./EssenceLines";
 import { ResourceIcon } from "./icons";
 import "./CombatCard.css";
 
@@ -76,6 +78,14 @@ export function CombatCard({ state, lang, report, boosts, more, onDetail, onNext
                 </div>
               ))}
             </dl>
+          )}
+          {report.essences !== undefined && (
+            <>
+              <h3 className="combat-card-head" data-testid="combat-card-essences">
+                {essenceTitle(lang, report.essences)}
+              </h3>
+              <EssenceLines lang={lang} gain={report.essences} />
+            </>
           )}
           {boosts > 0 && (
             <p className="combat-card-boosts" data-testid="combat-card-boosts">

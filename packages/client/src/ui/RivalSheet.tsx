@@ -13,6 +13,7 @@ import { joinLegend, stripLegend } from "../game/heroStrip";
 import { noteGesture } from "../game/gestures";
 import { keepKeyboard } from "../game/keyboardRoom";
 import { organismName } from "../game/organismName";
+import { revengeLegend } from "../game/revenge";
 import { weakenedKey } from "../game/rivalGuard";
 import {
   countsDouble,
@@ -33,14 +34,17 @@ import type { Fight } from "../game/targetForecast";
 import { fillText, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { isVisible } from "../game/unlock";
+import { useFriendRival } from "../game/useFriendRival";
 import { useParty } from "../game/useParty";
 import type { PartyPick } from "../game/useParty";
 import { useReveal } from "../game/useReveal";
+import { FriendFights } from "./FriendFights";
 import { LineIcon } from "./LineIcon";
 import { MarchNow } from "./MarchNow";
 import { PartyLeader, PartyRows, PartyShortcuts } from "./PartyPicker";
 import { RaiderWarning } from "./RaiderWarning";
 import { RelationMark } from "./RelationMark";
+import { RevengeNote } from "./RevengeNote";
 import { RivalReport } from "./RivalReport";
 import { SendDock } from "./SendDock";
 import { SendFact, TripFacts } from "./SendFact";
@@ -72,6 +76,7 @@ export function RivalSheet({ state, rival, lang, onClose, onOrder }: Props) {
       : translate(lang, unseen);
   const report = rivalFacts(state, lang, rival, offer);
   const known = { state, lang, rival };
+  const isFriend = useFriendRival(state, rival);
   return (
     <SendSheet
       lang={lang}
@@ -81,6 +86,7 @@ export function RivalSheet({ state, rival, lang, onClose, onOrder }: Props) {
       facts={
         <>
           <RobotTag {...known} />
+          {!isFriend && <RevengeNote {...known} />}
           {!choosing && !rival.human && (
             <SendFact
               lang={lang}
@@ -107,7 +113,10 @@ export function RivalSheet({ state, rival, lang, onClose, onOrder }: Props) {
             rivalSigns(rival, spying, fight.guard, asked),
             report,
           ),
-          choosing ? stripLegend(lang, state, "offense") : [],
+          [
+            ...(isFriend ? [] : revengeLegend(lang, state, rival)),
+            ...(choosing ? stripLegend(lang, state, "offense") : []),
+          ],
         );
       }}
       quick={choosing && <PartyShortcuts {...{ lang, pick, why }} just />}
@@ -136,6 +145,7 @@ export function RivalSheet({ state, rival, lang, onClose, onOrder }: Props) {
         </div>
       )}
       <RivalNotes {...{ ...known, spying, choosing }} />
+      {isFriend && <FriendFights {...{ state, lang }} className="send-note" />}
     </SendSheet>
   );
 }

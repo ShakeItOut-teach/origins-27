@@ -3,11 +3,13 @@ import type { Order, OrganelleId, TextKey } from "@o27/data";
 import { noteGesture } from "../game/gestures";
 import { againChoiceKept, againRefusal, foeOf, missingForce } from "../game/journal";
 import { foeOnlyText } from "../game/reportText";
+import { revengeFor } from "../game/revenge";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { EnergyIcon } from "./icons";
 import { LineIcon } from "./LineIcon";
 import { RaiderWarning } from "./RaiderWarning";
+import { RevengeGo } from "./RevengeGo";
 
 export interface StoryActions {
   readonly onOrder?: ((order: Order) => boolean) | undefined;
@@ -28,6 +30,7 @@ export function StoryNext({ state, lang, report, onClose, ...actions }: Props) {
   const missing = missingForce(report);
   const again = againChoiceKept(state, report, actions.onOrder !== undefined);
   const { onOrder, onOpenOrganelle, onFoe } = actions;
+  const revenge = onOrder === undefined ? null : revengeFor(state, report);
   return (
     <div className="story-next" data-testid="story-next">
       {again !== null && again.refusal !== null && (
@@ -35,6 +38,7 @@ export function StoryNext({ state, lang, report, onClose, ...actions }: Props) {
           {againRefusal(state, report, again.refusal, lang)}
         </p>
       )}
+      {revenge !== null && <RevengeGo {...{ lang, onClose }} offer={revenge} />}
       {again?.order?.type === "sendRaid" && (
         <RaiderWarning {...{ lang, tier: state.tier, rival: again.order.rival }} />
       )}
