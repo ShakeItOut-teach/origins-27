@@ -5854,12 +5854,14 @@ après) ; de vrais joueurs. `pnpm test:mondes` n'est pas encore lancé.
 **Changement :** `rivals.raid.firstEnergy`, 0, une fois par saison ; les suivantes coûtent toujours 2 (`rivals.raid.energy`). Aucun autre
 chiffre : le petit cadeau du tuto se donne comme avant.
 
-**Mesure, joueur présent (dix connexions par jour), neuf mondes** : le jour où tout est au rang 20.
+**Mesure**, avec et sans ce changement, sur la même base (`6a0e226b`, qui contient la récolte lointaine de l'ADR 0242).
+
+**Joueur présent (dix connexions par jour), neuf mondes** : le jour où tout est au rang 20.
 
 | Graine / monde / place | 7/27/4 | 7/27/5 | 7/31/4 | 7/33/12 | 1/27/4 | 1/31/4 | 1/33/12 | 3/27/4 | 3/33/12 | Médiane |
 | ---------------------- | ------ | ------ | ------ | ------- | ------ | ------ | ------- | ------ | ------- | ------- |
-| Avant                  | 24     | 25     | 24     | 26      | 22     | 23     | 24      | 22     | 24      | 24      |
-| Après                  | 24     | 25     | 24     | 25      | 22     | 23     | 22      | 24     | 23      | 24      |
+| Avant                  | 24     | 24     | 24     | 24      | 21     | 25     | 23      | 23     | 22      | 24      |
+| Après                  | 23     | 24     | 24     | 24      | 22     | 24     | 23      | 23     | 24      | 24      |
 
 La médiane ne bouge pas, et la borne du jour 24 (`human.test.ts`, monde 7/27/4) tient. Chaque monde bouge de zéro à deux jours, dans les
 deux sens : un départ différent change toute la suite de la saison du robot.
@@ -5870,32 +5872,30 @@ rencontres gagnées par la meilleure lignée, à armée égale, dans la pire des
 | Graine / monde / place | 7/27/4 | 7/27/5 | 7/31/4 | 7/33/12 | 1/27/4 | 1/31/4 | 1/33/12 | 3/27/4 | 3/33/12 |
 | ---------------------- | ------ | ------ | ------ | ------- | ------ | ------ | ------- | ------ | ------- |
 | Pilleur, avant         | 2      | 2      | 2      | 2       | **1**  | 2      | 2       | 2      | 2       |
-| Pilleur, après         | **1**  | 2      | 2      | 2       | 2      | 2      | 2       | 2      | 2       |
-| Lignée, avant          | 6,5    | **8**  | 7      | 7       | 7,5    | 7      | 6,5     | 6,5    | 7       |
-| Lignée, après          | **8**  | **8**  | 7      | 7       | 7      | 7      | 7       | 7      | 7,5     |
+| Pilleur, après         | 2      | 2      | 2      | 2       | **1**  | 2      | 2       | 2      | 2       |
+| Lignée, avant          | 7      | 7      | 6,5    | 6,5     | 7      | 7      | 6,5     | 7,5    | 6,5     |
+| Lignée, après          | 7,5    | 7      | 6,5    | 7       | 6,5    | 7      | 6,5     | 7,5    | 7       |
 
 Le pilleur bat le récolteur et le paisible dans les neuf mondes, avant et après.
 
-**Deux contrôles sont rouges** dans `tournoi.test.ts`, qui ne joue que le monde 7/27/4 : « le combattant passe devant le fermier » (1 duel
-au lieu de 2 au moins) et « aucune lignée ne gagne toutes ses rencontres » (8, il faut moins de 8, dans la partie du présent). Ils ne sont pas touchés. Avant ce changement, un
-monde sur neuf manquait déjà le premier (1/27/4) et un sur neuf le second (7/27/5). Après, c'est un sur neuf et deux sur neuf.
-`tournoi-mondes.test.ts`, qui joue le premier sur plusieurs mondes, est vert. Les autres contrôles des robots aussi (170 sur 172).
+**Les huit mondes de `pnpm test:mondes`.** « Tout au rang 20 » : pilleur / présent. Le récolteur ne bouge pas.
 
-**Les huit mondes de `pnpm test:mondes`**, joués avec et sans ce changement, sur la même base (`23bf786f`). « Tout au rang 20 » : pilleur
-/ présent. Le récolteur ne bouge pas.
+| Graine / monde / place | 1/11/3  | 2/22/7  | 3/33/12 | 4/44/20 | 5/55/31 | 6/66/3  | 7/77/10 | 8/88/17 |
+| ---------------------- | ------- | ------- | ------- | ------- | ------- | ------- | ------- | ------- |
+| Rang 20, avant         | 22 / 22 | 22 / 23 | 24 / 22 | 24 / 24 | 24 / 25 | 24 / 22 | 21 / 23 | 23 / 24 |
+| Rang 20, après         | 23 / 24 | 23 / 22 | 24 / 24 | 24 / 23 | 24 / 25 | 23 / 24 | 23 / 23 | 23 / 23 |
+| Pilleur, avant         | 2       | 2       | 2       | 2       | 2       | 2       | 2       | 2       |
+| Pilleur, après         | 2       | 2       | 2       | 2       | 2       | 2       | 2       | 2       |
+| Lignée, avant          | 6,5     | 6,5     | 6,5     | 6,5     | 7,5     | 6       | 6,5     | 7       |
+| Lignée, après          | 6       | 7       | 7       | 6       | 7,5     | 6       | 6,5     | 6,5     |
 
-| Graine / monde / place | 1/11/3  | 2/22/7  | 3/33/12 | 4/44/20     | 5/55/31 | 6/66/3  | 7/77/10 | 8/88/17 |
-| ---------------------- | ------- | ------- | ------- | ----------- | ------- | ------- | ------- | ------- |
-| Rang 20, avant         | 23 / 22 | 22 / 23 | 24 / 24 | 24 / 22     | 23 / 24 | 23 / 24 | 23 / 23 | 24 / 24 |
-| Rang 20, après         | 22 / 22 | 23 / 22 | 24 / 23 | **25** / 24 | 24 / 24 | 23 / 24 | 22 / 23 | 24 / 23 |
-| Pilleur, avant         | 2       | 2       | 2       | 2           | 2       | 2       | 2       | 2       |
-| Pilleur, après         | 2       | 2       | 2       | 2           | 2       | 2       | 2       | 2       |
-| Lignée, avant          | **8**   | **8**   | 7       | 6           | **8**   | 6       | 7       | 7,5     |
-| Lignée, après          | 7       | 7,5     | 7,5     | 7           | 6,5     | 6       | 7       | 7,5     |
+**Tous les contrôles des robots sont verts**, avec et sans ce changement : 172 dans `packages/bots`, 32 dans les huit mondes. Sur les seize
+mondes des deux tableaux (3/33/12 est dans les deux), le pilleur perd contre le présent dans un seul monde, avant comme après, et
+aucune lignée n'est invincible.
 
-**Un troisième contrôle est rouge**, dans le monde 44 : le grand pilleur a tout au rang 20 au jour 25, la borne est le jour 24. Sans ce
-changement, les 32 contrôles des huit mondes passent ; avec lui, 31. Les médianes passent toutes. Sur les seize mondes des deux tableaux (3/33/12 est
-dans les deux), le pilleur perd contre le présent dans un monde avant comme après, et une lignée est invincible dans quatre mondes avant, deux après.
+**La marge est mince.** Sur la base d'avant la récolte lointaine (`23bf786f`), le même changement rendait trois contrôles rouges : dans le
+monde 7/27/4, le pilleur gagnait 1 duel sur 3 et une lignée 8 rencontres ; dans le monde 44, le grand pilleur avait tout au rang 20 au
+jour 25 au lieu de 24. Ni borne, ni monde, ni prix n'a changé depuis : un autre changement peut les faire revenir.
 
 **Pas mesuré** : de vrais joueurs.
 

@@ -106,4 +106,5 @@ monte aussi parce qu'une attaque déjà rentrée finit maintenant le tuto. Les r
 ## Reste ouvert
 
 - Rien n'a encore été regardé sur un vrai téléphone.
-- L'effet sur les robots est dans `docs/equilibrage/journal.md` : deux contrôles du tournoi y sont rouges, et un des huit mondes.
+- L'effet sur les robots est dans `docs/equilibrage/journal.md` : tous les contrôles sont verts, avec
+  une marge mince (trois étaient rouges sur la base d'avant l'ADR 0242).
