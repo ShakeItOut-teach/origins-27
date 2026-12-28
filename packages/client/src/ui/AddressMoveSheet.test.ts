@@ -88,21 +88,18 @@ describe("la fenêtre du déménagement, avant que son morceau ne soit là", () 
     return { part: element.props.part, html: () => renderToStaticMarkup(element) };
   };
 
-  it("la fenêtre injoignable n'est jamais un écran vide", async () => {
+  it("la fenêtre injoignable n'est jamais un écran vide ; les autres ne recouvrent pas le jeu", async () => {
     vi.doMock("./AddressMoveSheet", () => {
       throw new Error("morceau absent");
     });
     const alone = onDemand({ kind: "unreachable" });
+    const over = onDemand({ kind: "moved" });
+    expect(over.html()).toContain("data-sheet-wait");
     expect(alone.html()).toContain('data-testid="on-demand-wait"');
     await alone.part.start();
     expect(alone.html()).toContain('data-testid="on-demand-failed"');
     expect(alone.html()).toContain('data-testid="on-demand-retry"');
     expect(alone.html()).not.toContain("dialog-backdrop");
-  });
-
-  it("le jeu derrière : l'attente ne le recouvre pas", async () => {
-    const over = onDemand({ kind: "moved" });
-    await over.part.start();
     expect(over.html()).toContain("dialog-backdrop");
   });
 });
