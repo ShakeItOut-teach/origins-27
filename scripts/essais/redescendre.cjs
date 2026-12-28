@@ -272,6 +272,9 @@ async function visitAt(zone) {
 }
 
 async function main() {
+  const names = [...SCENES.map(({ name }) => name), LATE_REFUSAL];
+  if (!SIZES.some((size) => names.some((name) => wanted(size, name))))
+    throw new Error(`aucune scène ne correspond à « ${ONLY} »`);
   if (OUT !== null) fs.mkdirSync(OUT, { recursive: true });
   const isLate = (size) => wanted(size, LATE_REFUSAL);
   const visit = SIZES.some(isLate) ? await visitAt(2) : null;
