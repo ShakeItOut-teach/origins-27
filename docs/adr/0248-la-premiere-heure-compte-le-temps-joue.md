@@ -60,15 +60,17 @@ moteur refuse ces parties ; on répare en avant, comme pour l'ADR 0241.
 - Ne rien envoyer pour figer l'heure ne sert à rien : l'énergie ne sert qu'à envoyer des ordres, et chaque ordre est un signe.
 - Un signe toutes les deux minutes ou plus donne au plus 30 fins de fenêtre, donc 30 jauges pleines étalées sur 24 heures. Les trois
   sorties et le repos des lieux les freinent. Pas mesuré.
-- L'heure et les champs envoyés par l'appareil ne sont jamais lus.
-- Aucune requête ni écriture de plus : chaque visite et chaque ordre écrivait déjà la partie.
+- L'heure et les champs envoyés par l'appareil ne sont jamais lus par la règle ; `retour`, envoyé par la visite, ne sert qu'à la mesure `hourBack`.
+- La partie ne se lit ni ne s'écrit plus souvent : chaque visite et chaque ordre l'écrivait déjà. Seul ajout : un appel `noter_gestes` après la
+  réponse, par retour compté (29 au plus par partie), puis un à la fin de l'heure.
 
 ## Mesures d'usage (C-17)
 
 `packages/server/src/firstHourMeasure.ts` :
 
 - `hourRefill` : une sortie a rempli l'énergie, tant qu'il reste de l'heure ;
-- `hourBack` : le joueur revient après plus de cinq minutes, avec du temps restant. C'est elle qui dit si la décision sert ;
+- `hourBack` : une ouverture ou un retour de la page, plus de cinq minutes après le dernier signe, avec du temps restant. Compte des retours, pas des
+  joueurs : au plus 29 par partie. C'est elle qui dit si la décision sert ;
 - `hourUsed` : l'heure est jouée en entier ;
 - `hourLost` : les 24 heures sont passées avant, vu à son retour.
 

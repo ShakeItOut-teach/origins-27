@@ -29,13 +29,13 @@ const KNOW = {
 const GUARD = {
   fr: [
     "énergie remplie dès qu’elle est vide",
-    "revenus avec du temps restant",
+    "retours avec du temps restant",
     "jouée en entier",
     "perdue, le jour est passé",
   ],
   en: [
     "energy refilled as soon as it is empty",
-    "came back with time left",
+    "returns with time left",
     "played in full",
     "lost, the day has passed",
   ],

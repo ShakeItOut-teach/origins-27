@@ -187,7 +187,7 @@ describe("la première heure, tenue par le serveur", () => {
         await handleState(deps, PLAYER);
         await handleState(deps, PLAYER);
       }
-      const all = kept.map(([before, after]) => firstHourMeasure(before, after));
+      const all = kept.map(([before, after]) => firstHourMeasure(before, after, true));
       expect(all.filter((one) => Object.keys(one).length > 0)).toEqual(counted);
     }
   });
@@ -215,7 +215,7 @@ describe("la première heure, tenue par le serveur", () => {
       [{ energyAt: at + MINUTE }, ["hourRefill"]],
       [{ energyAt: at - 1, firstHour: { leftMs: 0, endsBy } }, ["hourUsed"]],
       [{ energyAt: at - 1, firstHour: { leftMs: 1, endsBy: at } }, ["hourLost"]],
-      [{ energyAt: at - 1, presence }, ["hourBack"]],
+      [{ energyAt: at - 1, presence }, []],
     ] as const) {
       const ready = { ...born, tier: 4, energy: 3, ...change };
       const etat = JSON.parse(serializeState(ready)) as unknown;
@@ -232,6 +232,33 @@ describe("la première heure, tenue par le serveur", () => {
       expect(hours.filter(([name]) => name.startsWith("hour"))).toEqual(
         gestures.map((gesture) => [gesture, 1]),
       );
+    }
+  });
+
+  it("un départ ou un geste après une longue lecture n'est pas un retour (C-17)", async () => {
+    const [place] = visiblePlaces(27, 4);
+    const at = START + 3 * DAY_MS + 3_600_000;
+    const player = "10000000-0000-4000-8000-000000000001";
+    const born = createPlayer(7, START, at - 8 * MINUTE, { worldSeed: 27, slot: 4 });
+    const { presence } = stampPresence(born, at - 7 * MINUTE);
+    const etat = JSON.parse(
+      serializeState({ ...born, tier: 4, energyAt: at - 1, presence }),
+    ) as unknown;
+    const order: Order = { type: "sendExpedition", place: place?.id ?? "" };
+    for (const [route, body, counted] of [
+      ["etat", {}, 0],
+      ["etat", { retour: "oui" }, 0],
+      ["ordre", { orderId: id(1), order }, 0],
+      ["etat", { retour: true }, 1],
+    ] as const) {
+      const t = setup();
+      t.states.set(player, { etat, version: 1 });
+      expect((await t.post(route, body)).status).toBe(200);
+      await t.post(route, body);
+      await t.settle();
+      const noted = t.db.argsOf("noter_gestes") as { p_gestes: object }[];
+      const backs = noted.filter(({ p_gestes }) => "hourBack" in p_gestes);
+      expect(backs, `${route} ${JSON.stringify(body)}`).toHaveLength(counted);
     }
   });
 

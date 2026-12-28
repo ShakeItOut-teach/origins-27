@@ -173,7 +173,7 @@ export const frGuardGestures = {
   "gesture.hourRefill": "Première heure\u00A0: énergie remplie dès qu’elle est vide",
   "gesture.hourStayed": "Première heure\u00A0: encore là à la fin",
   "gesture.hourLater": "Première heure\u00A0: vus plus tard",
-  "gesture.hourBack": "Première heure\u00A0: revenus avec du temps restant",
+  "gesture.hourBack": "Première heure\u00A0: retours avec du temps restant",
   "gesture.hourUsed": "Première heure\u00A0: jouée en entier",
   "gesture.hourLost": "Première heure\u00A0: perdue, le jour est passé",
   "gesture.spliceNext": "Transformation\u00A0: lots d’un seul niveau",

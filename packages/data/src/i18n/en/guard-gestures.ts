@@ -175,7 +175,7 @@ export const enGuardGestures = {
   "gesture.hourRefill": "First hour: energy refilled as soon as it is empty",
   "gesture.hourStayed": "First hour: still here at the end",
   "gesture.hourLater": "First hour: seen later",
-  "gesture.hourBack": "First hour: came back with time left",
+  "gesture.hourBack": "First hour: returns with time left",
   "gesture.hourUsed": "First hour: played in full",
   "gesture.hourLost": "First hour: lost, the day has passed",
   "gesture.spliceNext": "Transformation: single-level batches",
