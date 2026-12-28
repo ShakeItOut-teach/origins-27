@@ -116,6 +116,17 @@ async function settle(deps: HomeDeps, session: unknown, token: string): Promise<
 /** Les issues d'un code fini sans avoir été pris : la partie est restée à l'ancienne adresse. */
 const ENDED = new Set<unknown>(["conflict", "expired", "cancelled", "unknown"]);
 
+function unsettled(status: unknown, back: string, returned: boolean): HomeOutcome {
+  // Fini sans avoir été pris (ou purgé, donc jamais pris) : l'ancienne adresse reprend sa
+  // partie. Jamais un renvoi muet vers un jeu vide.
+  if (returned && ENDED.has(status)) return { kind: "go", url: back };
+  if (status === "conflict") return { kind: "failed", reason: "conflict", back };
+  if (status === "expired" || status === "cancelled") {
+    return { kind: "failed", reason: "expired", back };
+  }
+  return status === "gone" || status === "unknown" ? NONE : NETWORK;
+}
+
 /**
  * Un code, avec le secret de l'appareil : son issue, ou une panne de réseau. `returned` : un
  * code renvoyé par l'ancienne adresse, qui attend qu'on lui dise s'il est fini.
@@ -133,15 +144,7 @@ async function exchange(
     const status = isRecord(body) ? body.status : null;
     if (status === "moved" && isRecord(body)) return await settle(deps, body.session, token);
     if (status === "same") return { kind: "moved" };
-    const back = backUrl(arrival.from, code);
-    // Fini sans avoir été pris (ou purgé, donc jamais pris) : l'ancienne adresse reprend sa
-    // partie. Jamais un renvoi muet vers un jeu vide.
-    if (returned && ENDED.has(status)) return { kind: "go", url: back };
-    if (status === "conflict") return { kind: "failed", reason: "conflict", back };
-    if (status === "expired" || status === "cancelled") {
-      return { kind: "failed", reason: "expired", back };
-    }
-    return status === "gone" || status === "unknown" ? NONE : NETWORK;
+    return unsettled(status, backUrl(arrival.from, code), returned);
   } catch (error) {
     if (error instanceof SessionLostError) return LOST;
     return error instanceof AccountsFullError ? CROWDED : NETWORK;
