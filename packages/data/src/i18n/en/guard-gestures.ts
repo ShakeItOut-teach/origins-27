@@ -174,7 +174,7 @@ export const enGuardGestures = {
   "gesture.raidFirstTired": "First free attack, without the energy of an attack",
   "gesture.hourRefill": "First hour: energy refilled as soon as it is empty",
   "gesture.hourStayed": "First hour: still here at the end",
-  "gesture.hourLater": "First hour: came back later",
+  "gesture.hourLater": "First hour: seen later",
   "gesture.spliceNext": "Transformation: single-level batches",
   "gesture.spliceFar": "Transformation: batches of several levels at once",
   "gesture.spliceCells": "Transformation: cells sent, in all",

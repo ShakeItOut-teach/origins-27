@@ -3,7 +3,7 @@ import type { UpdateTextKey } from "../fr/updates";
 
 export const enUpdates = {
   "update.firstHour":
-    "In every new game, your energy refills as soon as it is empty, for the whole first hour.",
+    "Each season, during your first hour, your energy refills as soon as it is empty. A game started before this update gets it from next season.",
   "update.firstStrike":
     "Each season, your first attack on a rival is free: it costs no energy. The tutorial now lets you choose which one.",
   "update.longTrips":

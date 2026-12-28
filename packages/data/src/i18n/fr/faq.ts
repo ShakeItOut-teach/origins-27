@@ -31,7 +31,7 @@ export const frFaq = {
     "Montez les organites qui produisent. Le chiffre vert sous chaque compteur dit ce que vous gagnez par minute.",
   "faq.Energy.q": "Je n’ai plus d’énergie.",
   "faq.Energy.a":
-    "Vos {energyFirstMinutes} premières minutes, elle se remplit dès qu’elle est vide. Ensuite\u00A0: 1 toutes les {energyMinutes} min, jusqu’à {energyMax}.",
+    "Pendant vos {energyFirstMinutes} premières minutes de chaque saison, elle se remplit dès qu’elle est vide. Ensuite\u00A0: 1 toutes les {energyMinutes} min, jusqu’à {energyMax}.",
   "faq.Starve.q": "Mes cellules filles meurent. Pourquoi ?",
   "faq.Starve.a":
     "Chacune mange sur vos réserves. Quand elles se vident, les cellules en trop meurent de faim.",

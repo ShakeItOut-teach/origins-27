@@ -5911,7 +5911,8 @@ Aucun autre chiffre.
 
 **Mesure**, avec et sans ce changement, sur la même base (`28bbac63`).
 
-**La première heure**, huit parties neuves. « Joue bien » agit à chaque instant ; « guidé » fait une sortie à la fois. Médiane, puis pire partie.
+**La première heure**, huit parties neuves. « Joue bien » fait un geste toutes les 2 secondes ; « guidé » n'envoie qu'une
+sortie à la fois jusqu'au palier 4. Médiane, puis pire partie.
 
 |                                        | Joue bien, avant      | Joue bien, après      | Guidé, avant          | Guidé, après          |
 | -------------------------------------- | --------------------- | --------------------- | --------------------- | --------------------- |
@@ -5947,16 +5948,30 @@ envoyer. Sans ce changement, il en est là depuis la 20e minute.
 | Récolteur      | 25, 26, 26, 27, 26, 26, 27, 27 | 25, 26, 26, 27, 27, 26, 27, 27 | 27            | 27            | 172 k            | 172 k            |
 | Deux visites   | 22, 22, 22, 22, 22, 22, 24, 22 | les mêmes                      | 24            | 24            | 87 k             | 87 k             |
 
-Les robots à deux et quatre visites ne changent pas : leur première visite dure 10 minutes, l'énergie de départ leur suffit.
+Les robots à deux et quatre visites ne changent pas : leur première visite dure 15 minutes, comme celle du présent. L'énergie de départ y
+suffit, et ils ne reviennent que huit ou quatre heures plus tard.
 
-**Les huit mondes passent** (32 contrôles sur 32). **Deux contrôles de `packages/bots` sont rouges**, sur 173 :
+**Les huit mondes passent** (32 contrôles sur 32).
 
-- « Le défi reste un défi » : les huit débutants réussissent le défi du premier jour ; il en faut sept au plus. Sur 24 graines, 12 le réussissent
-  avant et 20 après. L'effet est donc réel : plus d'énergie, plus de chasses et de récoltes.
-- « Le combattant passe devant le fermier », monde 7/27/4 : le pilleur gagne 1 duel sur 3 contre le présent, il lui en faut 2. Sur 48 mondes, il
-  perd dans 2 avant (dont 1/27/4) et dans 3 après (7/27/4, 1/27/4, 1/33/12). L'écart est trop petit pour dire que la règle y est pour quelque
-  chose : c'est la marge mince déjà notée pour l'ADR 0241.
+**La marge est mince.** Le grand pilleur touche deux bornes en médiane : tout au rang 20 au jour 24, sortie des eaux au jour 25. Le présent a
+deux mondes au jour 22, sa borne basse, et un au jour 25, le seul permis. À refaire après la fusion avec la nuit de 8 h 30 (ADR 0240).
+
+**Le défi du premier jour devient plus facile.** Sur 24 débutants, 12 le réussissaient avant, 20 après : plus d'énergie, plus de chasses et de
+récoltes. Question posée au propriétaire le 28/12/2026 : « Acceptes-tu que le défi du premier jour devienne plus facile, avec environ
+8 débutants sur 10 qui le réussissent ? » Sa réponse : « Accepté ». Le contrôle « le défi reste un défi » garde sa règle et se lit sur 24 graines ;
+les huit premières le réussissent toutes.
+
+**Un contrôle de `packages/bots` est rouge** : « Le combattant passe devant le fermier », monde 7/27/4. Le pilleur gagne 1 duel sur 3 contre le
+présent, il lui en faut 2. Sur 48 mondes, il perd dans 2 avant (dont 1/27/4) et dans 3 après (7/27/4, 1/27/4, 1/33/12). L'écart est trop petit
+pour dire que la règle y est pour quelque chose : c'est la marge mince déjà notée pour l'ADR 0241.
 
 Ni borne, ni monde, ni prix n'ont été touchés.
 
-**Pas mesuré** : de vrais joueurs ; les parties nées avant la mise en ligne, qui n'en profitent pas.
+**Pas mesuré** : de vrais joueurs ; les parties nées avant la mise en ligne, qui n'en profitent pas ; une partie née en cours de saison ; la saison
+d'un joueur resté toute la première heure.
+
+**Pour rejouer.** Première heure : graine / monde / place 1/10/4, 2/17/10, 3/24/25, 4/31/60, 5/38/120, 6/45/200, 7/52/300, 8/59/450 (celles de
+`first-session.test.ts`), nées au jour 1, dix heures après le début de la saison. « Joue bien » fait un geste toutes les 2 secondes ; « guidé », le
+même, n'envoie qu'une sortie à la fois jusqu'au palier 4. Ce programme est hors du dépôt, avec sa façon de le lancer, dans
+`C:/Users/thier/Desktop/origins-27/reports/outils-premiere-heure/`. Défi : `simulate(PROFILES.debutant, graine, 6 * 3600, { huntsWon: 99 })`,
+graines 1 à 24. Duels, 48 mondes : les seize de l'ADR 0241, puis graine 20 + i, monde 100 + 13 × i, place 1 + (7 × i modulo 50), i de 0 à 31.

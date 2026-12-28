@@ -1,7 +1,7 @@
 /** Textes français : les notes de mise à jour (ADR 0100, point 8). */
 export const frUpdates = {
   "update.firstHour":
-    "À chaque nouvelle partie, l’énergie se remplit dès qu’elle est vide, pendant toute la première heure.",
+    "Chaque saison, pendant votre première heure, l’énergie se remplit dès qu’elle est vide. Une partie commencée avant cette nouveauté en profite dès la prochaine saison.",
   "update.firstStrike":
     "Chaque saison, votre première attaque contre un rival est offerte\u00A0: elle ne coûte pas d’énergie. Le tuto vous laisse choisir lequel.",
   "update.longTrips":

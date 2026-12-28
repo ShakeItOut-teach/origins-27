@@ -49,7 +49,7 @@ export const enTutorials = {
   "tuto.Bricks.know": "It makes {r:bricks}, which bigger organelles need.",
   "tuto.Expedition.title": "Sending a harvest",
   "tuto.Expedition.goal": "Send a harvest from the map.",
-  "tuto.Expedition.know": "A harvest costs energy. It comes back by itself.",
+  "tuto.Expedition.know": "A harvest costs energy, which comes back by itself.",
   "tuto.Divide.title": "Growing a daughter cell",
   "tuto.Divide.goal": "Grow a daughter cell.",
   "tuto.Divide.know": "They hunt, attack and defend. Each one eats from your stores.",

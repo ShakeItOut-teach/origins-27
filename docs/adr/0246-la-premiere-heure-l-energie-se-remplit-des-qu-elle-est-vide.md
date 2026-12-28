@@ -35,21 +35,28 @@ L'état ne gardait pas l'instant de naissance. Il gardait `energyAt`, l'instant 
 passé. **Ce champ prend un second sens** : dans le futur, il dit jusqu'à quand dure la première heure.
 
 - `createPlayer` le pose une heure plus loin.
-- Personne ne le compare à la main : `packages/core/src/energy.ts` est le seul fichier qui l'interprète
-  (`inFirstHour`, `firstHourEnd`, `energyAt`, `filledEnergy`, `spentEnergy`).
+- `packages/core/src/energy.ts` dit seul si l'heure court et quand elle finit (`inFirstHour`, `firstHourEnd`).
+  `reserves.ts` lit aussi le champ, pour le rythme ordinaire seulement.
 - Un nouveau palier et un remplissage ne le ramènent jamais en arrière.
 - À la lecture d'une sauvegarde, il est borné à une heure après l'état : une partie abîmée n'a pas une énergie
   sans fin.
-- La fin de l'heure est un événement daté d'`advance` : d'un bond ou par petits pas, le résultat est le même.
+- La fin de l'heure est un arrêt daté d'`advance`, et l'énergie y est remplie avant tout ce qui arrive au même instant :
+  d'un bond ou par petits pas, le résultat est le même.
 
-La forme de la sauvegarde ne change pas : elle reste à la version 46.
+La forme de la sauvegarde ne change pas : elle reste à la version 46 (choix de Claude). Monter à 47 ferait recharger tous les
+sites ouverts et fermerait le retour arrière simple, pour un défaut qui passe seul.
+
+**Site resté ouvert.** Une partie née sur le serveur neuf et jouée sur l'ancien site montre la bonne énergie, mais un délai faux
+avant le prochain point : jusqu'à 1 h 20. À la fin de l'heure, il ne montre la jauge pleine qu'à la réponse suivante du serveur.
+Entre un départ et la réponse du serveur, il peut aussi refuser une sortie que le serveur accepterait. Rien n'est perdu :
+recharger suffit, et l'affichage redevient juste seul après la première heure. Les parties déjà nées ne sont pas touchées.
 
 **Limite acceptée : les parties déjà nées n'en profitent pas**, même nées depuis moins d'une heure à la mise en ligne.
 Rien dans leur état ne dit quand elles sont nées. La date est dans une autre table, et la reprendre demanderait un
 script sur la base pour les quelques joueurs de cette heure-là.
 
 **Retour arrière.** L'ancien code lit ces parties sans erreur. Pour celles qui sont dans leur première heure,
-l'énergie ne remonterait pas avant la fin de cette heure.
+l'énergie ne remonterait que 20 minutes après la fin de cette heure, sauf nouveau palier.
 
 ## Mesure
 
@@ -66,18 +73,28 @@ les trajets de 3 minutes, et le repos des lieux. Ils sont traités à part, avec
 
 La saison ne bouge presque pas : les médianes changent d'un jour au plus, et les 32 contrôles des huit mondes passent.
 
-**Deux contrôles de `packages/bots` sont rouges**, laissés tels quels en attendant une décision :
+**Le défi du premier jour devient plus facile.** Sur 24 débutants, 12 le réussissaient avant, 20 après. Question posée au
+propriétaire le 28/12/2026, mot pour mot :
 
-- « Le défi reste un défi » : les huit débutants réussissent le défi du premier jour, il en faut sept au plus. Sur 24
-  graines, 12 le réussissent avant, 20 après. C'est un vrai effet de la règle.
-- « Le combattant passe devant le fermier », dans le seul monde 7/27/4 : 1 duel sur 3 au lieu de 2. Sur 48 mondes, le
-  pilleur perd ce duel dans 2 avant et 3 après.
+> « Acceptes-tu que le défi du premier jour devienne plus facile, avec environ 8 débutants sur 10 qui le réussissent ? »
+
+Sa réponse : « Accepté ». Le contrôle « le défi reste un défi » garde sa règle (pas réussi par tout le monde) et se lit sur
+24 graines au lieu de 8, qui le réussissent toutes.
+
+**Un contrôle de `packages/bots` est rouge**, laissé tel quel en attendant une décision : « Le combattant passe devant le
+fermier », dans le seul monde 7/27/4, 1 duel sur 3 au lieu de 2. Sur 48 mondes, le pilleur perd ce duel dans 2 avant et 3 après.
 
 ## Effacer et recommencer
 
-Une partie neuve ne donne rien à emporter. Les attaques entre joueurs attendent le jour 2 de la saison et une chasse
-gagnée, les alliances (dons, aide, cadeaux) le jour 9 et tous les paliers d'avant, et le coffre d'un ami invité le
+Avant le jour 9, une partie neuve ne donne rien à emporter. Les rivaux simulés attendent le jour 2 et une chasse gagnée,
+les attaques entre joueurs le jour 3, les alliances (dons, aide, cadeaux) le jour 9. Le coffre d'un ami invité attend le
 palier 4, avec son propre maximum par saison (ADR 0216). L'énergie, elle, ne se donne pas.
+
+Une partie née après le jour 9 ouvre tout cela à sa première chasse gagnée : elle peut donner à une alliance dans son
+heure, et un autre visiteur peut recommencer. C'était déjà possible. La limite reste la même, 20 dons par jour et par
+partie, plus 2 par niveau de la technologie des dons. L'énergie n'était pas le vrai frein : la production, les coffres et
+la boutique d'alliance payaient déjà l'essentiel (estimé d'après les prix, pas mesuré). Aucune garde n'est ajoutée
+(choix de Claude).
 
 ## Mesures d'usage (C-17)
 
@@ -85,7 +102,9 @@ Comptées par le serveur, sans le joueur (`packages/server/src/firstHourMeasure.
 
 - `hourRefill` : une sortie envoyée pendant l'heure a rempli l'énergie ;
 - `hourStayed` : le joueur est encore là dans les 5 minutes qui suivent la fin de l'heure ;
-- `hourLater` : il est revenu plus tard.
+- `hourLater` : son premier signe après l'heure (visite ou ordre) vient plus tard. Il a pu rester là sans rien envoyer.
+
+Une partie dont la fin de l'heure est passée par un combat entre joueurs, joué avant la visite, n'est pas comptée.
 
 Le nombre de naissances est déjà connu (`arrivees`). Les remplissages dus à la récolte automatique ne sont pas comptés.
 
@@ -95,5 +114,5 @@ Le nombre de naissances est déjà connu (`arrivees`). Les remplissages dus à l
   trop peu pour partir pendant l'heure.
 - `packages/server/src/firstHour.test.ts` : l'heure du serveur seule compte, l'ordre rejoué ne remplit pas deux fois.
 - `packages/client/src/game/firstHour.test.ts` : rouvrir la page ne rallonge pas l'heure.
-- `packages/bots/src/human.test.ts` : les robots naissent avec elle.
+- `packages/bots/src/human.test.ts` : les robots naissent à leur première visite, avec elle, même en cours de saison.
 - `scripts/essais/energie-premiere-heure.cjs` : la jauge avant, pendant et après, en français et en anglais.

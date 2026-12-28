@@ -46,7 +46,7 @@ export const frTutorials = {
   "tuto.Bricks.know": "Il fabrique les {r:bricks}, que demandent les grands organites.",
   "tuto.Expedition.title": "Envoyer une récolte",
   "tuto.Expedition.goal": "Envoyez une récolte depuis la carte.",
-  "tuto.Expedition.know": "Une récolte coûte de l’énergie. Elle revient toute seule.",
+  "tuto.Expedition.know": "Une récolte coûte de l’énergie, qui revient toute seule.",
   "tuto.Divide.title": "Faire naître une cellule fille",
   "tuto.Divide.goal": "Faites naître une cellule fille.",
   "tuto.Divide.know": "Elles chassent, attaquent et défendent. Chacune mange sur vos réserves.",
