@@ -94,7 +94,7 @@ const APP_SCENES = {
   "15-appli-refusee": { ...APP, passage: "swap", refused: "coming", is: "passage-refused" },
   "15b-appli-partie-d-ici-perdue": {
     ...{ ...APP, passage: "swap", keep: "here", refused: "here", is: "passage-kept" },
-    says: ["navigateur"],
+    tells: { fr: "navigateur", en: "browser" },
   },
   "15c-appli-partie-d-ici-perdue-sans-verrou": {
     ...{ ...APP, passage: "swap", keep: "here", refused: "here", unlocked: true },
