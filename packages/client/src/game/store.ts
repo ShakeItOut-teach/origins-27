@@ -24,7 +24,7 @@ import type { FriendPageHeard, RequestReaders, RequestsHeard } from "./friendReq
 import { nameActions } from "./nameActions";
 import type { NameActions } from "./nameActions";
 import { ownName } from "./ownName";
-import { queueOf } from "./orderQueue";
+import { neverRefused, queueOf } from "./orderQueue";
 import type { OrderQueue, OrderReply } from "./orderQueue";
 import {
   NO_VISIT,
@@ -244,8 +244,6 @@ function newGame({ clock, newSeed }: StoreDeps): PlayerState {
   const now = clock();
   return createPlayer(newSeed(), now, now);
 }
-
-const neverRefused: OrderQueue["onRefused"] = () => () => undefined;
 
 function hearing(
   ticks: Set<() => void>,

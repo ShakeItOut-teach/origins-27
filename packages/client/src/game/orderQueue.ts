@@ -38,6 +38,8 @@ export type ListenRefusals = <K extends OrderType>(
   listener: (order: OrderOf<K>, code: string | null) => void,
 ) => () => void;
 
+export const neverRefused: ListenRefusals = () => () => undefined;
+
 interface Refused {
   readonly order: Order;
   readonly code: string | null;
