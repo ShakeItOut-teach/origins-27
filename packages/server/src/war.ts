@@ -255,7 +255,11 @@ async function crowdForFights(
   try {
     return await deps.crowd?.(true);
   } catch (error) {
-    if (await waits()) throw new FightWaits(error);
+    const waiting = await waits().catch((unread: unknown) => {
+      deps.log?.(unread);
+      return true;
+    });
+    if (waiting) throw new FightWaits(error);
     throw error;
   }
 }
