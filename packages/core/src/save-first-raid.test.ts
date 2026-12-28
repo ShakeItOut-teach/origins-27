@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createPlayer, deserializeState, serializeState } from "./index";
 import { SAVE_V45 } from "./saves-accelerateurs.fixture";
+import { SAVE_V33_RAID } from "./saves-sorties.fixture";
 import { SAVE_V46 } from "./saves-premiere-attaque.fixture";
 
 interface Save {
@@ -49,6 +50,12 @@ describe("une partie de la version 45 (B-20, C-16)", () => {
     expect(opened({}).firstRaidDone).toBe(true);
     const sorties = V45.sorties.map((sortie) => ({ ...sortie, cancelled: true }));
     expect(opened({ sorties }).firstRaidDone).toBe(true);
+  });
+
+  it("une attaque en route gardée à l'ancienne, avant la version 34 : faite", () => {
+    expect(deserializeState(SAVE_V33_RAID).firstRaidDone).toBe(true);
+    const quiet = JSON.stringify({ ...(JSON.parse(SAVE_V33_RAID) as object), raid: null });
+    expect(deserializeState(quiet).firstRaidDone).toBe(false);
   });
 
   it("le tuto « Attaquer » récompensé, un rapport d'attaque ou un rival pillé : faite", () => {
