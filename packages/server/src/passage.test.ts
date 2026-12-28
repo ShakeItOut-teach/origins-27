@@ -123,6 +123,14 @@ describe("le passage d'une partie vers l'application (ADR 0237)", () => {
     expect((await wait(t)).body).toEqual({ status: "expired" });
   });
 
+  it("un nouveau code rend au navigateur la partie donnée au précédent", async () => {
+    const t = setup();
+    await give(t, await open(t));
+    await open(t, RECEIPT.replace("Recu", "Neuf"));
+    expect((await back(t, false)).body).toEqual({ status: "kept" });
+    expect((await wait(t)).body).toEqual({ status: "expired" });
+  });
+
   it("gardée avant que l'envoi n'arrive : l'envoi en retard ne la donne plus", async () => {
     const t = setup();
     const code = await open(t);

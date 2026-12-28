@@ -90,8 +90,8 @@ begin
     return jsonb_build_object('etat', 'fini');
   end if;
 
-  update public.passages p set etat = 'annule'
-  where p.pour = p_pour and p.etat = 'ouvert';
+  update public.passages p set etat = 'annule', secret = ''
+  where p.pour = p_pour and p.etat in ('ouvert', 'pret');
   update public.passages p set etat = 'annule'
   where p.code = p_code and p.etat = 'ouvert' and p.expire <= p_maintenant;
 

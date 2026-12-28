@@ -46,7 +46,9 @@ function passagesTable(played: ReadonlySet<string>, taken: Set<string>) {
     const code = String(a.p_code);
     if (taken.delete(code) || rows.some((row) => row.code === code && row.etat === "ouvert"))
       return { etat: "pris" };
-    rows.filter((row) => row.pour === a.p_pour && row.etat === "ouvert").forEach(drop);
+    rows
+      .filter((row) => row.pour === a.p_pour && (row.etat === "ouvert" || row.etat === "pret"))
+      .forEach(drop);
     const expire = now + Number(a.p_duree_ms);
     const [preuve, cle, sel, pour] = [a.p_preuve, a.p_cle, a.p_sel, a.p_pour].map(String);
     rows.push({

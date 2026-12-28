@@ -5850,6 +5850,8 @@ declare
   r2 constant text := repeat('2', 64);
   r3 constant text := repeat('3', 64);
   r4 constant text := repeat('4', 64);
+  r5 constant text := repeat('5', 64);
+  e constant text := repeat('e', 64);
   saison bigint;
   rendu jsonb;
 begin
@@ -5974,6 +5976,13 @@ begin
   end if;
   if public.reprendre_passage(r4, true, t + 4) <> 'garde' then
     raise exception 'ECHEC : garder sa partie deux fois ne rend pas la même chose';
+  end if;
+
+  perform public.donner_passage('44444444', cle, navigateur, r5, 'SECRET-D', t + 5, quart);
+  perform public.ouvrir_passage(mail, e, '45454545', cle, sel, t + 6, quart);
+  if public.reprendre_passage(r5, false, t + 7) <> 'garde'
+    or (select secret from public.passages where preuve = d) <> '' then
+    raise exception 'ECHEC : un nouveau code laisse la partie donnée au précédent';
   end if;
 
   delete from public.passages;
