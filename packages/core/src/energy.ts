@@ -84,6 +84,12 @@ export function energyAt(state: PlayerState, now: number): Energy {
   return { energy: from.energy + gained, energyAt: from.energyAt + gained * regenMs };
 }
 
+export function keptEnergy(state: PlayerState, at: number): number {
+  const { firstHour } = state;
+  if (firstHour === null || at < state.energyAt || at >= firstHour.endsBy) return 0;
+  return firstHour.leftMs > 0 ? COSTLIEST_SORTIE : 0;
+}
+
 export function filledEnergy(state: PlayerState, at: number): Energy {
   return { energy: Math.max(state.energy, FULL), energyAt: Math.max(state.energyAt, at) };
 }

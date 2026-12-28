@@ -245,6 +245,46 @@ describe("l'énergie de la première heure", () => {
     expect(advance(step.state, BIRTH + 20 * DAY_MS).state.energy).toBeLessThanOrEqual(MAX);
   });
 
+  it("en pause, la récolte automatique garde de quoi partir", () => {
+    const start = ok(hunter(), { type: "setAutoHarvest", on: true });
+    let away = ok(start, harvest(0));
+    let trips = 0;
+    let least = MAX;
+    while (away.now < BIRTH + WITHIN_MS - MINUTE) {
+      const step = advance(away, away.now + MINUTE);
+      trips += step.events.filter((event) => event.type === "expeditionReturned").length;
+      away = step.state;
+      least = Math.min(least, away.energy);
+    }
+    expect(least).toBe(TOP_COST);
+    expect(trips).toBeGreaterThan(MAX - TOP_COST);
+    expect(trips).toBeLessThanOrEqual(MAX + WITHIN_MS / REGEN);
+    expect(away.sorties.length + trips).toBeGreaterThan(0);
+  });
+
+  it("l'heure finie, la récolte automatique dépense jusqu'au dernier point", () => {
+    const start = ok(hunter({ energy: TOP_COST, ...OVER }), { type: "setAutoHarvest", on: true });
+    const away = ok(start, harvest(0));
+    expect(advance(away, BIRTH + REGEN - 1).state.energy).toBeLessThan(TOP_COST - 1);
+  });
+
+  it("la place d'une marche automatique n'est promise que si elle peut vraiment repartir", () => {
+    const start = ok(hunter(), { type: "setAutoHarvest", on: true });
+    const away = ok(start, harvest(2));
+    const [trip] = away.sorties;
+    if (trip === undefined) throw new Error("sortie attendue");
+    const paused = { ...away, now: BIRTH + PAUSE_MS, energyAt: BIRTH + PAUSE_MS };
+    for (const [energy, endsBy, leaves] of [
+      [TOP_COST, trip.returnsAt + 1, false],
+      [TOP_COST + 1, trip.returnsAt + 1, true],
+      [TOP_COST, trip.returnsAt, true],
+    ] as const) {
+      const state = { ...paused, energy, firstHour: { leftMs: MINUTE, endsBy } };
+      expect(sortieSlots(state).nextBackAt).toBe(leaves ? null : trip.returnsAt);
+      expect(advance(state, trip.returnsAt).state.sorties).toHaveLength(leaves ? 1 : 0);
+    }
+  });
+
   const sorties: readonly Order[] = [
     ...PLACES.map((place): Order => ({ type: "sendExpedition", place: place.id })),
     ...PREYS.map((prey): Order => ({
