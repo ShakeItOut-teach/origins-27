@@ -3,7 +3,7 @@
 Date : 2026-12-27 · État : acceptée pour la durée et pour la borne du grand pilleur (décisions du propriétaire, citées entre guillemets) ; proposée pour ce qui est marqué « choix de Claude, à confirmer ».
 Branche `nuit-plus-longue`, posée sur `main` (28bbac63).
 
-Change en partie l'ADR 0080 (décision 4, le bouclier de nuit seulement). Change en partie l'ADR 0145 (les bornes du grand pilleur et du récolteur dans les huit mondes).
+Change en partie l'ADR 0080 (décision 4, le bouclier de nuit seulement). Change en partie l'ADR 0145 (les bornes du grand pilleur et du récolteur dans les huit mondes). Change en partie l'ADR 0200 (la sortie au jour 25 au plus tard dans les sept autres mondes) et l'ADR 0142 (les dates du grand pilleur, jugées dans chaque monde).
 
 Fichier de la barrière touché (C-02) : `docs/regles/dette.json`, à la baisse seulement. Aucun format de sauvegarde changé, aucune migration, aucune
 dépendance. Une seule borne de contrôle change, avec l'accord du propriétaire : voir « La borne du grand pilleur ».
@@ -31,10 +31,12 @@ La fin d'une nuit se calcule, elle n'est pas gardée dans la partie. Donc :
 - **Une nuit en cours** gagne une heure tout de suite.
 - **Une nuit déjà perdue** parce que le joueur a attaqué reste perdue jusqu'à la fin qu'elle avait alors ; seule l'heure ajoutée le protège, cette nuit-là.
 - **Une attaque déjà annoncée** qui tombe dans l'heure ajoutée fait demi-tour, avec la raison « nuit » dans le rapport. Une notification déjà prévue pour elle peut encore partir, une
-  fois.
+  fois. Pour un joueur absent, les alertes suivantes, écrites d'avance elles aussi (trois attaques au plus en tout), peuvent partir trop tôt ou après l'attaque ; elles redeviennent
+  justes à sa visite suivante.
 - **Un site resté ouvert** écrit encore « 7 h 30 », et se dit exposé pendant la dernière heure de la nuit, jusqu'à son rechargement. Il peut même y montrer une attaque qui n'aura pas
-  lieu : le serveur, qui connaît la nouvelle durée, la corrige à la visite ou à l'ordre suivant. Le joueur ne perd rien, mais « Recharger » ne lui est pas proposé, puisque la
-  partie garde le même format.
+  lieu : le serveur, qui connaît la nouvelle durée, la corrige à la visite ou à l'ordre suivant. S'il attaque pendant cette heure, son écran ne l'avertit pas que l'attaque
+  met fin à sa protection : il perd le reste de sa nuit, et la prochaine attaque contre lui, si elle était prévue plus tard, est avancée à 5 à 11 heures après la sienne.
+  « Recharger » ne lui est pas proposé, puisque la partie garde le même format.
 
 ## Une nuit perdue ne se rachète pas
 
@@ -70,6 +72,11 @@ Les mêmes mondes avec 7 h 30 et 8 h 30, sur 28bbac63 (journal d'équilibrage, 2
 Sur 40 mondes, le grand pilleur finit après le jour 24 dans trois mondes, au lieu d'un, toujours au jour 25 ; en moyenne, 0,2 jour plus tard. Les
 compensations essayées dérèglent un autre joueur (journal) : aucun autre chiffre du jeu n'a été réglé.
 
+**Limite de cette mesure** : le robot règle sa nuit à 23 h UTC, alors que ses journées commencent à 15 h UTC. À son heure, il est protégé de 15 h à 23 h 30 et dort de 23 h à 7 h : la nuit
+de 8 h 30 ne couvre que 30 minutes de son sommeil, celle de 7 h 30 n'en couvrait aucune. Ce défaut date du 24/11/2026. Ces chiffres comparent donc deux durées de protection placées
+l'après-midi et le soir ; ils ne disent pas ce que gagne un joueur protégé pendant son sommeil. Le robot se corrige dans un changement à part, avec toutes les saisons remesurées ; la
+borne ci-dessous sera alors revue, et resserrée si le jour 25 ne sert plus.
+
 ## La borne du grand pilleur
 
 Le 28/12/2026, la session qui coordonne a posé trois questions au propriétaire. La première, mot pour mot :
@@ -96,5 +103,7 @@ un au jour 25, et le récolteur). Les médianes de l'ADR 0219 gardent leurs limi
 **Contre-épreuve**, par des essais jetables sur des dates falsifiées : un contrôle échoue si le grand pilleur finit au jour 26 ou jamais, si deux mondes finissent au jour 25, s'il
 sort au jour 26 après avoir fini au jour 24, ou au jour 27 après avoir fini au jour 25, et si le récolteur finit avant le jour 25.
 
-**Ce qui reste fragile** : sur 40 mondes, trois finissent au jour 25, et quatre des huit sont au jour 24. Un prochain changement peut en mettre deux au jour 25 parmi les huit. Le
-contrôle sera alors rouge, et la question reviendra au propriétaire.
+**Ce qui reste fragile** : sur 40 mondes, trois finissent au jour 25, et quatre des huit sont au jour 24. Un prochain changement peut en mettre deux au jour 25 parmi les huit.
+Sur ces 40 mondes, quatre sortent des eaux après le jour 25, pour trois qui finissent au jour 25 : un au moins finit au jour 24 au plus tard et sort pourtant après le jour 25, ce que
+la borne refuse. Aucun des huit n'est dans ce cas aujourd'hui ; un prochain changement peut en mettre un. Dans les deux cas, le contrôle sera rouge, et la question reviendra au
+propriétaire.

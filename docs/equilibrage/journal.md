@@ -5960,6 +5960,7 @@ jeu ne change. **Mesure après** : les 33 contrôles de `pnpm test:mondes` sont 
 
 **Une première mesure**, le 27/12, sur 62aee8d3 et l'ancien robot, donnait d'autres rouges : quatre visites, au jour 24 dans les mondes 33, 66 et 88. Ils ont disparu avec la base actuelle.
 
-**Pas mesuré** : de vrais joueurs, et les combats entre joueurs, qui tombent une heure de moins par jour sur chaque cible.
+**Pas mesuré** : une nuit posée sur le sommeil (le robot règle la sienne à 23 h UTC, soit 15 h à son heure, et n'est couvert que 30 minutes pendant qu'il dort ; défaut du 24/11/2026, à corriger à part,
+avec toutes les saisons remesurées, voir l'ADR 0240) ; de vrais joueurs ; et les combats entre joueurs, qui tombent une heure de moins par jour sur chaque cible.
 
-**À surveiller** : les attaques subies par palier, et les demi-tours pour cause de nuit.
+**À surveiller** : les attaques subies par palier, et les demi-tours pour cause de nuit. Aucune statistique ne les compte aujourd'hui : ces deux mesures restent à construire.
