@@ -2,8 +2,9 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { sleep } = require("../video/navigateur.cjs");
 const { makeStates } = require("./amis-serveur.cjs");
-const { alone, byId, shoot, touch } = require("./gestes.cjs");
+const { alone, byId, keyboard, shoot, touch } = require("./gestes.cjs");
 const { NO_TUTORIAL, load } = require("./partie.cjs");
+const { CODE, SAFARI, SCENES, TEXT, USUAL } = require("./passage-etats.cjs");
 
 const BASE = process.argv[2] ?? "http://127.0.0.1:5173";
 const OUT = process.argv[3] === "-" ? null : (process.argv[3] ?? null);
@@ -11,96 +12,24 @@ const ONLY = process.argv[4] ?? "";
 const LANG = process.argv[5] ?? "fr";
 const PORT = 9483;
 const TIER = 10;
+const KEYBOARD = 260;
 const SIZES = [
   { width: 375, height: 667 },
   { width: 412, height: 900 },
   { width: 1280, height: 800 },
 ];
-const IPHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.1.15";
-const SAFARI = `${IPHONE} Version/26.0 Mobile/15E148 Safari/604.1`;
-const CHROME = `${IPHONE} CriOS/140.0 Mobile/15E148 Safari/604.1`;
-
-const CODE = "47291836";
-const LEFT = 14 * 60_000;
-const TEXT = "A".repeat(43);
-const KEYS = { x: TEXT, y: TEXT, d: TEXT, salt: "A".repeat(22) };
-const WAIT = { step: "wait", secret: TEXT, keys: KEYS, back: false, keep: null };
-const GIVE = { step: "give", receipt: TEXT, code: CODE, session: "here", until: 1 };
-const COMING = { name: "Corail", level: 12, since: Date.UTC(2026, 11, 2, 12) };
-const YOUNG = { name: null, level: 3, since: Date.UTC(2026, 11, 26, 12) };
-const CHOICE = { status: "choice", coming: COMING, here: YOUNG };
-const SETTINGS = ["account-open", "account-tab-settings"];
-
-const APP = { app: true };
-const TYPING = { passage: { step: "type" }, type: CODE, press: ["passage-send"] };
-const CHOOSING = { ...APP, passage: WAIT, replies: { attendre: CHOICE } };
-const SCENES = {
-  "01-appli-premiere-ouverture": { ...APP, fresh: true, is: "passage-ask" },
-  "02-appli-code": {
-    ...{ ...APP, fresh: true, press: ["passage-find"], is: "passage-code" },
-    says: ["4729"],
-  },
-  "03-navigateur-proposer": { game: true, open: SETTINGS, is: "passage-entry" },
-  "04-navigateur-installer-chrome": {
-    ...{ game: true, agent: CHROME, open: [...SETTINGS, "passage-act"] },
-    is: "passage-install-chrome",
-  },
-  "05-navigateur-installer-safari": {
-    ...{ game: true, open: [...SETTINGS, "passage-act"], is: "passage-install-safari" },
-  },
-  "06-navigateur-taper": {
-    ...{ game: true, open: [...SETTINGS, "passage-type-open"], is: "passage-type" },
-  },
-  "07-navigateur-code-faux": { ...TYPING, replies: { voir: { status: "wrong" } }, alert: true },
-  "08-navigateur-code-perime": { ...TYPING, replies: { voir: { status: "expired" } }, alert: true },
-  "09-navigateur-trop-d-essais": { ...TYPING, replies: { voir: 429 }, alert: true },
-  "10-navigateur-confirmer": { ...TYPING, is: "passage-confirm", says: ["4729"] },
-  "11-navigateur-prete": {
-    ...{ ...TYPING, press: ["passage-send", "passage-yes"], is: "passage-ready" },
-  },
-  "12-appli-code-perime": {
-    ...{ ...APP, passage: WAIT, replies: { attendre: { status: "expired" } } },
-    is: "passage-expired",
-  },
-  "13-appli-choix": { ...CHOOSING, is: "passage-choice", says: ["Corail", "12"] },
-  "13b-appli-effacer-celle-de-l-appli": {
-    ...{ ...CHOOSING, press: ["passage-keep-coming"], is: "passage-erase" },
-    first: "passage-erase-no",
-  },
-  "13c-appli-effacer-celle-du-navigateur": {
-    ...{ ...CHOOSING, press: ["passage-keep-here"], is: "passage-erase", says: ["Corail"] },
-    first: "passage-erase-no",
-  },
-  "14-appli-reussite": { ...APP, passage: "swap", is: "passage-done" },
-  "15-appli-refusee": { ...APP, passage: "swap", refused: "coming", is: "passage-refused" },
-  "15b-appli-partie-d-ici-perdue": {
-    ...{ ...APP, passage: "swap", keep: "here", refused: "here", is: "passage-kept" },
-    says: ["navigateur"],
-  },
-  "16-navigateur-apres": { passage: { step: "gone" }, is: "passage-gone" },
-  "17-navigateur-apres-partie-gardee": {
-    ...{ passage: { step: "gone" }, kept: true, is: "passage-gone", says: [] },
-    also: "kept-entry",
-  },
-  "18-appli-retrouver": { ...APP, game: true, open: SETTINGS, is: "passage-entry" },
-  "19-navigateur-ramener": {
-    ...{ passage: { step: "gone" }, press: ["passage-back"], is: "passage-code" },
-  },
-  "20-navigateur-panne": { passage: GIVE, replies: { reprendre: 500 }, is: "passage-failed" },
-  "21-appli-attente": {
-    ...APP,
-    passage: WAIT,
-    replies: { attendre: "never" },
-    is: "passage-loading",
-  },
-  "22-fichier-en-retard": { ...APP, passage: WAIT, holds: true, is: "boot-wait" },
-  "23-fichier-absent": { ...APP, passage: WAIT, holds: true, is: "late" },
-};
-
 const server = (scene) => `(() => {
   const scene = ${JSON.stringify(scene)};
   if (scene.app) Object.defineProperty(navigator, "standalone", { get: () => true });
   Object.defineProperty(navigator, "userAgent", { get: () => scene.agent });
+  if (scene.unlocked) Object.defineProperty(navigator, "locks", { get: () => undefined });
+  if (scene.silent) delete window.PushManager;
+  if (scene.copy) {
+    const writeText = () => scene.copy === "ok" ? Promise.resolve() : Promise.reject(new Error("refus"));
+    Object.defineProperty(navigator, "clipboard", { get: () => ({ writeText }) });
+    const later = window.setTimeout.bind(window);
+    window.setTimeout = (run, ms, ...more) => later(run, ms === 2500 ? 60_000 : ms, ...more);
+  }
   const session = (player) => ({ access: "x." + btoa(JSON.stringify({ sub: player })) + ".y", refresh: player });
   const put = (key, value) => localStorage.setItem(key, JSON.stringify(value));
   if (sessionStorage.getItem("essai") === null) {
@@ -113,20 +42,27 @@ const server = (scene) => `(() => {
     if (scene.passage === "swap")
       put("o27.passage.v1", {
         step: "swap", secret: "${TEXT}", keep: scene.keep ?? "coming", erase: true,
-        coming: session("coming"), here: session("here"),
+        chosen: scene.keep !== undefined, coming: session("coming"), here: session("here"),
       });
     else if (scene.passage)
       put("o27.passage.v1", { ...scene.passage, ...(scene.passage.session ? { session: session("here") } : {}) });
   }
+  if (scene.full !== undefined) {
+    const { setItem } = Storage.prototype;
+    Storage.prototype.setItem = function (key, value) {
+      if (key === scene.full && value !== "") throw new DOMException("plein", "QuotaExceededError");
+      setItem.call(this, key, value);
+    };
+  }
   const real = window.fetch.bind(window);
   const json = (body, status = 200) => Promise.resolve(new Response(JSON.stringify(body), { status }));
-  const usual = {
-    ouvrir: { status: "open", code: "${CODE}", left: ${LEFT} },
-    attendre: { status: "waiting", left: ${LEFT} },
-    voir: { status: "open", minutes: 2 },
-    donner: { status: "ready", left: ${LEFT} },
-    reprendre: { status: "waiting" },
-    finir: { status: "done" },
+  const usual = ${JSON.stringify(USUAL)};
+  const asked = (body) => {
+    const step = Object.keys(usual).find((name) => name in body);
+    if (step === "attendre" && body.choisi && scene.replies.choisi) return scene.replies.choisi;
+    if (step === "reprendre" && body.annuler) return scene.replies.annuler ?? usual.annuler;
+    const reply = scene.replies[step] ?? usual[step];
+    return Array.isArray(reply) ? (reply.length > 1 ? reply.shift() : reply[0]) : reply;
   };
   window.fetch = (input, init) => {
     const url = String(input?.url ?? input);
@@ -140,8 +76,7 @@ const server = (scene) => `(() => {
     const player = JSON.parse(atob((new Headers(init?.headers).get("Authorization") ?? "").split(".")[1] ?? btoa("{}"))).sub;
     if (scene.refused !== undefined && player === scene.refused) return json({}, 401);
     if (/\\/passage(-code)?$/.test(url)) {
-      const step = Object.keys(usual).find((name) => name in body);
-      const reply = scene.replies[step] ?? usual[step];
+      const reply = asked(body);
       if (reply === "never") return new Promise(() => undefined);
       return typeof reply === "number" ? json({}, reply) : json(reply);
     }
@@ -157,8 +92,14 @@ const typeIn = (code) => `(() => {
   input.dispatchEvent(new Event("input", { bubbles: true }));
 })()`;
 
+const opens = (player) => `localStorage.setItem("o27.session.v1", JSON.stringify({
+  access: "x." + btoa(JSON.stringify({ sub: "${player}" })) + ".y", refresh: "${player}",
+}))`;
+
 const problems = `(() => {
   const found = [];
+  const typed = document.querySelector('${byId("passage-input")}')?.value ?? "";
+  if (/\\D/.test(typed)) found.push("le champ garde autre chose que des chiffres");
   if (document.documentElement.scrollWidth > innerWidth) found.push("la page déborde");
   for (const root of document.querySelectorAll('.passage-page, .crash, ${byId("passage-entry")}, [data-testid^="passage-install"]'))
     for (const one of root.querySelectorAll("button, a, p, h1, h2, span, strong, li, input")) {
@@ -197,10 +138,13 @@ async function play(page, scene, visit) {
   if (scene.type !== undefined) await appears(page, byId("passage-input"));
   if (scene.type !== undefined) await page.evaluate(typeIn(scene.type));
   for (const id of scene.press ?? []) {
-    await touch(page, byId(id));
+    if (typeof id === "string") await touch(page, byId(id));
+    else await page.evaluate(opens(id.opens));
     await sleep(800);
   }
   await appears(page, byId(expected));
+  if (scene.alert === true) await appears(page, '[role="alert"]');
+  if (scene.keys === true) await keyboard(page, KEYBOARD);
   await sleep(700);
   await page.evaluate(
     `document.querySelector('${byId("passage-entry")}')?.scrollIntoView({ block: "center" })`,
@@ -210,12 +154,19 @@ async function play(page, scene, visit) {
 async function check(page, scene) {
   const found = await page.evaluate(problems);
   const { is = "passage-type", says = [], also = null, first = null, alert = false } = scene;
+  const { waits = null, tells = null, keys = false } = scene;
   const text = await page.evaluate(`document.querySelector('${byId(is)}')?.innerText ?? null`);
   if (text === null) return [...found, `${is} manque`];
-  for (const word of says) if (!text.includes(word)) found.push(`« ${word} » manque`);
+  const words = tells === null ? says : [...says, tells[LANG]];
+  for (const word of words) if (!text.includes(word)) found.push(`« ${word} » manque`);
   const has = (selector) => page.evaluate(`document.querySelector('${selector}') !== null`);
   if (also !== null && !(await has(byId(also)))) found.push(`${also} manque`);
   if (alert && !(await has('[role="alert"]'))) found.push("le refus ne se dit pas");
+  const pressed = `(({ disabled, innerText }) => disabled && innerText.endsWith("…"))(document.querySelector('${byId(waits)}') ?? {})`;
+  if (waits !== null && !(await page.evaluate(pressed)))
+    found.push(`${waits} ne dit pas qu'il attend`);
+  const covered = `document.querySelector('${byId("passage-input")}').getBoundingClientRect().bottom > innerHeight - ${String(KEYBOARD)}`;
+  if (keys && (await page.evaluate(covered))) found.push("le clavier cache le code");
   const button = `document.querySelector('${byId(is)} .passage-acts button')?.dataset.testid`;
   if (first !== null && (await page.evaluate(button)) !== first) found.push("l'ordre des boutons");
   return found;
@@ -230,7 +181,7 @@ async function main() {
   let wrong = 0;
   await alone(PORT, async (browser) => {
     for (const name of wanted)
-      for (const size of SIZES) {
+      for (const size of SCENES[name].keys === true ? SIZES.slice(0, 1) : SIZES) {
         const mobile = size.width < 600;
         const page = await browser.page({ ...size, scale: mobile ? 2 : 1, mobile });
         await play(page, SCENES[name], visit);

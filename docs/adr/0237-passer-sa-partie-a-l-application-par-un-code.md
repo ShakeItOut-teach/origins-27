@@ -117,4 +117,5 @@ d'un compte vide). Beaucoup de codes et peu d'arrivées diraient que les étapes
 - `packages/client/src/ui/Passage.test.ts` : chaque écran dans les deux langues, la confirmation qui nomme la partie effacée, l'ordre des boutons.
 - `packages/server/src/passage.test.ts`, `scripts/try-function.cjs` : les formes refusées, le chiffrement, les réponses.
 - `supabase/tests/acces.sql`, `supabase/tests/deux-sessions-passage.cjs` (en CI) : les accès, les états, le ménage, deux demandes en même temps.
-- `node scripts/essais/passage.cjs <adresse> [dossier] [état] [langue]` : chaque écran dans un vrai navigateur, à 375, 412 et 1280 px.
+- `node scripts/essais/passage.cjs <adresse> [dossier] [état] [langue]` : chaque écran dans un vrai navigateur, à 375, 412 et 1280 px ; les
+  états sont dans `scripts/essais/passage-etats.cjs`.
