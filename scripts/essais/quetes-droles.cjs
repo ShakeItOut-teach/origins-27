@@ -1,6 +1,6 @@
 const fs = require("node:fs");
 const { open, sleep } = require("../video/navigateur.cjs");
-const { byId, shoot } = require("./gestes.cjs");
+const { byId, shoot, touch } = require("./gestes.cjs");
 const { NO_TUTORIAL, openTrial, tierProblems } = require("./partie.cjs");
 
 const BASE = process.argv[2] ?? "http://127.0.0.1:5173";
@@ -94,6 +94,34 @@ const SEEN = `(() => {
   };
 })()`;
 
+const LAST = `[...document.querySelectorAll(".hero-task")].at(-2)?.scrollIntoView({ block: "center" })`;
+
+const SHOWN = `(() => {
+  const sheet = document.querySelector('${byId("rival-sheet")}');
+  return sheet?.textContent.includes(${JSON.stringify(String(ALLY.slot + 1))}) === true;
+})()`;
+
+const NEWS = `(() => {
+  const list = [...document.querySelectorAll('${byId("updates")} li')].map((one) => one.textContent);
+  document.querySelector('${byId("updates")}')?.scrollIntoView({ block: "start" });
+  return list.slice(0, 2);
+})()`;
+
+const TOLD = {
+  fr: [/votre alliance/, /quêtes du jour/],
+  en: [/your alliance/, /daily quests/],
+};
+
+async function news(page, size) {
+  for (const id of ["account-open", "account-tab-settings", "menu-updates"])
+    if (!(await touch(page, byId(id)))) return [`${id} introuvable`];
+  const list = await page.evaluate(NEWS);
+  await sleep(300);
+  await shoot(page, OUT, size, `${LANG}-quetes-nouveautes`);
+  const told = TOLD[LANG].every((words, index) => words.test(list[index] ?? ""));
+  return problem(!told, `les deux notes manquent : ${list.join(" / ")}`);
+}
+
 const problem = (bad, text) => (bad ? [text] : []);
 
 async function look(page, size, name) {
@@ -101,6 +129,11 @@ async function look(page, size, name) {
   const seen = await page.evaluate(SEEN);
   await sleep(300);
   await shoot(page, OUT, size, `${LANG}-quetes-${name}`);
+  await page.evaluate(LAST);
+  await sleep(300);
+  await shoot(page, OUT, size, `${LANG}-quetes-${name}-bas`);
+  await page.evaluate(SEEN);
+  await sleep(300);
   const found = [
     ...problem(seen.named.length < 6, `${String(seen.named.length)} quêtes lues`),
     ...problem(
@@ -109,15 +142,16 @@ async function look(page, size, name) {
     ),
     ...problem(seen.cut > 0 || seen.sideways, "un texte déborde"),
   ];
+  if (name === "autres") return [...found, ...(await news(page, size))];
   if (name !== "allie") return found;
   if (seen.see === null) return [...found, "pas de bouton vers l'allié"];
   found.push(...problem(seen.see.height < 43.5, "le bouton fait moins de 44 px"));
   found.push(...problem(seen.see.right > seen.wide, "le bouton sort de l'écran"));
   await page.tap(byId("quest-ally"));
   await sleep(2000);
-  const on = await page.evaluate(`document.querySelector('${byId("quest-ally")}') === null`);
+  const on = await page.evaluate(SHOWN);
   await shoot(page, OUT, size, `${LANG}-quetes-${name}-carte`);
-  return [...found, ...problem(!on, "le bouton ne mène pas à la carte")];
+  return [...found, ...problem(!on, "le bouton ne montre pas l'allié")];
 }
 
 async function main() {
