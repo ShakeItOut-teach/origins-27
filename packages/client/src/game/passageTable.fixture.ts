@@ -1,6 +1,8 @@
 import { expect } from "vitest";
 import { KEPT_KEY } from "./keptGames";
-import { savePassage } from "./passageRecord";
+import { openable } from "./keptServer.fixture";
+import { printOf } from "./passageCrypto";
+import { readPassage, savePassage } from "./passageRecord";
 import { SESSION_KEY, device, openGate, passageServer } from "./passageServer.fixture";
 import type { Device, Page, PassageServer } from "./passageServer.fixture";
 import { loadSession } from "./session";
@@ -86,6 +88,18 @@ export const chosen = async (server: PassageServer, at: Device, keep: "coming" |
 
 export const hasToken = (body: unknown, token: string): boolean =>
   JSON.stringify(body).includes(token);
+
+export async function owned(server: PassageServer, devices: readonly Device[]) {
+  const stores = devices.map(({ storage }) => storage);
+  const secrets = stores.map(readPassage).map((at) => (at?.step === "wait" ? at.secret : ""));
+  const prints = await Promise.all(secrets.map((secret) => printOf(crypto, secret)));
+  const coming = server.rows
+    .filter(
+      ({ state, sealed, print }) => state === "gone" && sealed !== "" && prints.includes(print),
+    )
+    .map(({ de }) => de?.id);
+  return [...openable(server, stores), ...coming];
+}
 
 export const playerOf = ({ storage }: Device): unknown => {
   const { access } = JSON.parse(storage.getItem(SESSION_KEY) ?? "") as { access: string };

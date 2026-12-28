@@ -304,4 +304,15 @@ export const reachable = (server: KeptServer, storage: FakeShelf): readonly stri
   return [...new Set(live.filter(([key]) => text.includes(`"${key}"`)).map(([, t]) => t.player))];
 };
 
+export function openable(server: KeptServer, storages: readonly FakeShelf[]): readonly string[] {
+  const text = storages.flatMap(({ items }) => [...items.values()]).join("\n");
+  const works = (refresh: string): boolean => {
+    const token = server.tokens.get(refresh);
+    if (token?.state !== "parent") return token?.state === "live";
+    return token.child !== null && server.tokens.get(token.child)?.state === "live";
+  };
+  const held = [...server.tokens].filter(([key]) => text.includes(`"${key}"`) && works(key));
+  return [...new Set(held.map(([, { player }]) => player))];
+}
+
 export { PREVIOUS_KEY, SESSION_KEY };

@@ -5,6 +5,7 @@ import type { Device, Page, PassageServer } from "./passageServer.fixture";
 import {
   codeOn,
   listed,
+  owned,
   player,
   showCode,
   table,
@@ -156,6 +157,45 @@ describe("fermer ne jette jamais la seule clé d'une partie (ADR 0237)", () => {
     expect(await close(here)).toBe("play");
     expect(await openGate(server, browser).rest()).toBe("play");
     expect(player(server, browser)).toBe("NAVIGATEUR");
+  });
+});
+
+const CUTS = (["close", "find"] as const).flatMap((act) =>
+  ([500, "lost"] as const).flatMap((cut) =>
+    [1, 2, 3, 4, 5, 6, 7].flatMap((nth) => [0, 1, 2].map((at) => [act, cut, nth, at] as const)),
+  ),
+);
+
+describe("un joueur pressé, un réseau coupé : la clé ouvre toujours sa partie", () => {
+  it.each(CUTS)("%s, %s, demande n° %i, à l'ouverture n° %i", async (act, cut, nth, at) => {
+    const { server, browser, app } = table({ harvests: 0 });
+    server.breakOnce("passage", nth, cut);
+    savePassage(app.storage, { step: "find" });
+    for (let load = 0; load < 8; load += 1) {
+      const here = openGate(server, app);
+      if (here.desk === null) savePassage(app.storage, { step: "find" });
+      await here.rest();
+      await here.desk?.poll();
+      const shown = here.desk?.view();
+      if (load % 3 === at)
+        await until(here, (desk) => {
+          desk[act]();
+        });
+      if (shown?.kind === "code" && readPassage(browser.storage) === null) {
+        savePassage(browser.storage, { step: "type" });
+        const there = openGate(server, browser);
+        await there.rest();
+        await until(there, (desk) => {
+          desk.look(shown.code);
+        });
+        await until(there, (desk) => {
+          desk.give(shown.code);
+        });
+        if (readPassage(browser.storage)?.step === "type") browser.storage.setItem(PASSAGE_KEY, "");
+      } else await openGate(server, browser).rest();
+      expect(await owned(server, [app, browser])).toContain("NAVIGATEUR");
+      expect(server.players.has("NAVIGATEUR")).toBe(true);
+    }
   });
 });
 

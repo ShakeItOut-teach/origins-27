@@ -11,6 +11,7 @@ import {
   codeOn,
   hasToken,
   listed,
+  owned,
   player,
   playerOf,
   showCode,
@@ -594,6 +595,7 @@ describe("réseau coupé, réponse perdue : au pire les deux parties restent, ja
             if (readPassage(app.storage)?.step === "erase")
               await finishErasing(depsOf(server, app)).catch(() => undefined);
             expect(server.players.has(kept)).toBe(true);
+            expect(await owned(server, [app, browser])).toContain(kept);
           }
           expect(broke()).toBe(true);
           if (path !== "grant_type" || cut !== "lost") expect(server.reused).toEqual([]);
