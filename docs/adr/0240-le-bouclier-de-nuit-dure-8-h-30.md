@@ -41,7 +41,7 @@ La fin d'une nuit se calcule, elle n'est pas gardée dans la partie. Donc :
 ## Une nuit perdue ne se rachète pas
 
 La relecture de cette branche a trouvé une faille déjà en ligne. Le jeu reconnaissait une nuit perdue à sa fin recalculée : qui attaquait pendant sa nuit, puis choisissait une heure
-plus tardive, était aussitôt de nouveau à l'abri. C'était contraire à la règle : qui attaque pendant sa nuit la perd, et la suivante revient.
+plus tardive, était de nouveau à l'abri dès cette heure. C'était contraire à la règle : qui attaque pendant sa nuit la perd, et la suivante revient.
 
 Le 28/12/2026, la session qui coordonne l'a dit au propriétaire, mot pour mot :
 
