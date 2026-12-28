@@ -1,7 +1,7 @@
 # ADR 0240 — Le bouclier de nuit dure 8 h 30
 
 Date : 2026-12-27 · État : acceptée pour la durée (décision du propriétaire, citée entre guillemets) ; proposée pour ce qui est marqué « choix de Claude, à confirmer ».
-Branche `nuit-plus-longue`, posée sur `prochaine-version` (1c65f424).
+Branche `nuit-plus-longue`, posée sur `main` (28bbac63).
 
 Change en partie l'ADR 0080 (décision 4, le bouclier de nuit seulement).
 
@@ -40,12 +40,15 @@ La fin d'une nuit se calcule, elle n'est pas gardée dans la partie. Donc :
 
 ## Ce que les robots disent
 
-Les mêmes mondes avec 7 h 30 et 8 h 30 (journal d'équilibrage, 27/12/2026). **Mesuré sur 62aee8d3, avant les évolutions en chaîne et le robot prévoyant de l'ADR 0234 : à refaire sur la
-base d'aujourd'hui avant la revue.**
+Les mêmes mondes avec 7 h 30 et 8 h 30, sur 28bbac63 (journal d'équilibrage, 28/12/2026) :
 
-- le pilleur garde son avance sur le récolteur : 154 % puis 156 % en médiane, et jamais sous 142 %, monde du test compris (124 % avant) ;
-- celui qui vient deux fois par jour gagne environ cinq places et 15 % de puissance ; les autres ne bougent presque pas.
+- le pilleur garde son avance sur le récolteur : 145 % puis 146 % en médiane, pour plus de 125 % exigés ; le monde 33 descend de 130 à 124 %, le monde du test monte de 125 à 129 % ;
+- rangs et puissances ne bougent presque pas : 3 % de puissance au plus, en plus ou en moins, dans les cinq rythmes.
 
-**Un contrôle est rouge** : « le joueur qui vient quatre fois par jour a tout au rang 20 aux jours 19 à 23 » (`packages/bots/mondes/saison.ts`), dans trois mondes sur huit, au jour 24. Ce
-joueur n'est pas plus lent : sur 40 mondes, son jour moyen est 22,60 avant comme après. Il passait déjà le jour 23 dans quatre de ces 40 mondes ; il le passe maintenant dans sept, et
-trois d'entre eux sont parmi les huit que l'essai regarde. Aucun seuil n'a été déplacé et aucun autre chiffre n'a été réglé : la suite est à décider (journal d'équilibrage).
+**Deux contrôles de `pnpm test:mondes` sont rouges, tous deux à cause du grand pilleur du monde 33** (graine 3, place 12) :
+
+- il a tout au rang 20 au **jour 25**, pour 24 au plus. Il sort des eaux au **jour 26**, pour 25 au plus : cette seconde borne n'est pas atteinte par l'essai, arrêté avant ;
+- le récolteur de ce monde finit le même jour, le 25, alors qu'il doit finir après lui.
+
+Sur 40 mondes, le grand pilleur finit après le jour 24 dans trois mondes, au lieu d'un, toujours au jour 25 ; en moyenne, 0,2 jour plus tard. Aucun seuil n'a été déplacé et aucun autre
+chiffre n'a été réglé. La suite est à décider.
