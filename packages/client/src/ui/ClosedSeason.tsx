@@ -200,7 +200,6 @@ interface Props {
   readonly state: PlayerState;
   readonly lang: Lang;
   readonly scene: ComponentProps<typeof CellCanvas>["scene"];
-  /** Les boutons du haut qui restent : la langue et le compte. */
   readonly top: ReactNode;
   /** Lit le podium ; absent quand le jeu tourne sans serveur. */
   readonly loadPodium: PodiumPoll["load"] | null;

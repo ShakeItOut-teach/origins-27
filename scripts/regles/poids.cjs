@@ -18,6 +18,12 @@ function fichiersDEntree() {
   return liens.map(([, chemin, genre]) => ({ chemin, genre }));
 }
 
+function fichiersDesLangues() {
+  const page = fs.readFileSync(path.join(SITE, "index.html"), "utf8");
+  const [, script = ""] = /<script data-language[^>]*>([\s\S]*?)<\/script>/.exec(page) ?? [];
+  return [...script.matchAll(/"(?:fr|en)":"\/(assets\/[^"]+\.js)"/g)].map(([, chemin]) => chemin);
+}
+
 function principal() {
   if (!fs.existsSync(path.join(SITE, "index.html"))) {
     console.error("Le site n'est pas construit : lance `pnpm build` d'abord.");
@@ -28,12 +34,18 @@ function principal() {
     console.error("Aucun script trouvé dans la page d'entrée : la mesure ne voudrait rien dire.");
     process.exit(1);
   }
+  const langues = fichiersDesLangues();
+  if (langues.length !== 2) {
+    console.error("Les deux fichiers de langue sont introuvables dans la page d'entrée.");
+    process.exit(1);
+  }
+  const langue = Math.max(...langues.map((chemin) => compresse(path.join(SITE, chemin))));
   const poidsDe = (genre) =>
     entree
       .filter((fichier) => fichier.genre === genre)
       .reduce((total, fichier) => total + compresse(path.join(SITE, fichier.chemin)), 0);
   const mesures = [
-    ["Code du premier chargement", poidsDe("js"), BUDGETS.code_premier_chargement_ko],
+    ["Code du premier chargement", poidsDe("js") + langue, BUDGETS.code_premier_chargement_ko],
     ["Styles du premier chargement", poidsDe("css"), BUDGETS.styles_premier_chargement_ko],
   ];
   let depasse = false;
@@ -44,6 +56,7 @@ function principal() {
       `${trop ? "✗" : "✓"} ${quoi.padEnd(30)} ${enKo(octets).padStart(10)}  (plafond ${String(plafondKo)} Ko)`,
     );
   }
+  console.log(`  dont les textes de la langue la plus lourde ${enKo(langue)}`);
   if (depasse) {
     console.error("Budget de poids dépassé (règle F-15) : allège, ou charge à la demande.");
     process.exit(1);

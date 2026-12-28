@@ -31,6 +31,8 @@ async function views() {
   });
   const get = (file) => vite.ssrLoadModule(`/src/${file}`);
   const core = await vite.ssrLoadModule("@o27/core");
+  const { speak } = await get("game/spoken.ts");
+  speak("fr", await vite.ssrLoadModule("@o27/data/texts-fr"));
   const { createElement } = require(require.resolve("react", { paths: [CLIENT] }));
   const { renderToStaticMarkup } = require(
     require.resolve("react-dom/server", { paths: [CLIENT] }),
