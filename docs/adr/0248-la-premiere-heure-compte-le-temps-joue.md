@@ -61,9 +61,12 @@ moteur refuse ces parties ; on répare en avant, comme pour l'ADR 0241.
 ## Abus
 
 - Ne rien envoyer pour figer l'heure ne sert à rien : l'énergie ne sert qu'à envoyer des ordres, et chaque ordre est un signe.
-- Un signe isolé coûte deux minutes : au plus 30 fenêtres en 24 heures. Estimé d'après les règles, pas mesuré : à chaque fenêtre, jusqu'à
+- Un signe isolé coûte deux minutes : au plus 30 fenêtres en 24 heures. D'après les règles, à chaque fenêtre, jusqu'à
   9 points envoyés à la main, puis 9 par la récolte automatique pendant l'absence (7 de la jauge pleine, 2 regagnés). Cela fait environ
-  540 points au plus, contre 82 au rythme ordinaire, et environ 220 pour dix visites brèves. Les trois sorties, le repos des lieux et la place en réserve les freinent.
+  540 points au plus, contre 82 au rythme ordinaire, et environ 220 pour dix visites brèves. Les trois sorties, le repos des lieux et la place en réserve les freinent :
+  mesuré sur huit mondes, 285 points pour trente visites brèves et 178 pour dix, contre 151 pour dix visites de 15 minutes. La puissance
+  finale n'en bouge pas (0,3 % ± 1,2 et 0,8 % ± 1,0), et le pilleur reste devant le récolteur dans les huit mondes.
+- **Variante écartée, « signe »** : ne remplir la jauge qu'au signe suivant ramènerait ces 285 points à 204, sans rien changer à la saison.
 - L'heure et les champs envoyés par l'appareil ne sont jamais lus par la règle ; `retour`, envoyé par la visite, ne sert qu'à la mesure `hourBack`.
 - La partie ne se lit ni ne s'écrit plus souvent : chaque visite et chaque ordre l'écrivait déjà. Seul ajout : un appel `noter_gestes` après la
   réponse, par retour compté (29 au plus par partie), puis un à la fin de l'heure.
@@ -115,19 +118,21 @@ Qui vient attaquer ne change pas.
 durer environ 26 heures. Après un pillage, l'écran et le serveur peuvent donc encore désigner deux attaquants différents. Le corriger change qui
 attaque, pour tous les joueurs : à faire à part, avec ses mesures.
 
-## Ce qui reste à mesurer
+## Mesures, et ce qui reste à mesurer
 
-La première heure de huit parties, la saison des huit mondes, le défi du premier jour, le duel du monde 7/27/4, les parties nées aux jours 9 et 18, d'une
-traite et en visites courtes, avec un pilleur, un joueur qui étale dix ou trente visites brèves sur son premier jour, et le cas « 3 minutes
-de jeu, retour 2 heures plus tard ».
+Les tableaux avant et après sont dans `docs/equilibrage/journal.md`. Aucune borne mesurée n'est franchie. La condition du propriétaire, le gros
+pilleur « globalement plus puissant », tient : il gagne 92 duels sur 96 contre le présent (93 avant), et finit devant le récolteur dans les huit mondes.
+
+**Reste, après la fusion avec les dix quêtes (ADR 0247)** : `pnpm test:mondes` et les robots de `packages/bots/src`. Les médianes de
+`equilibre.test.ts` n'ont pas encore été lues sur cette branche. Si une date bouge, refaire la saison, l'étalé et les 96 duels.
 
 Le robot au rythme humain (`packages/bots/src/human.ts`) pose maintenant une présence au début et à la fin de chaque connexion, comme un vrai
 appareil. Ceux de `simulate.ts` et de `first-session.ts` n'en posent pas : ils jouent sans partir, et leurs ordres acceptés sont leurs signes,
 sauf le profil « absent », dont l'écart est de quelques secondes par visite.
 
 Celui de dix connexions joue 15 minutes à chaque visite du premier jour : son heure couvre environ quatre visites au lieu
-d'une. Le propriétaire a accepté « environ 8 débutants sur 10 » pour le défi du premier jour ; nettement plus, il faudra lui
-redemander.
+d'une. Le propriétaire a accepté « environ 8 débutants sur 10 » pour le défi du premier jour : on en mesure 20 sur 24, comme
+avant.
 
 ## Ce qu'on vérifie
 
