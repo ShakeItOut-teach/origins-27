@@ -30,7 +30,8 @@ import type { Escort } from "./types";
 import { living, seenBy, slotOfRank } from "./true-cell.fixture";
 
 const HOUR = 3_600_000;
-const DESCEND: Order = { type: "descend" };
+const descendTo = (zone: number): Order => ({ type: "descend", zone });
+const down = ({ zone }: PlayerState): Order => descendTo(Math.max(zone - 1, 0));
 const PLENTY = 5_000 * MICRO;
 
 function dweller(zone: number, change: Partial<PlayerState> = {}): PlayerState {
@@ -55,7 +56,7 @@ function refusal(
   state: PlayerState,
   context?: { readonly underAttack?: boolean },
 ): OrderErrorCode | null {
-  const result = applyOrder(state, DESCEND, state.now, context);
+  const result = applyOrder(state, down(state), state.now, context);
   return result.ok ? null : result.error;
 }
 
@@ -68,7 +69,7 @@ describe("redescendre d'une zone (ADR 0243)", () => {
     let state = top;
     for (const zone of [2, 1, 0]) {
       expect(descentOffer(state)?.zone).toBe(zone);
-      const result = applyOrder(state, DESCEND, state.now);
+      const result = applyOrder(state, down(state), state.now);
       if (!result.ok) throw new Error(result.error);
       expect(result.events).toEqual([{ type: "migrated", at: state.now, zone }]);
       expect(result.state.zone).toBe(zone);
@@ -82,18 +83,18 @@ describe("redescendre d'une zone (ADR 0243)", () => {
   it("on arrive à sa case habituelle, ou à la plus proche si elle est prise", () => {
     const state = dweller(2);
     const usual = cellIn(state.worldSeed, state.slot, 1);
-    expect(playerCell(done(state, DESCEND))).toEqual(usual);
-    expect(done(state, DESCEND).place).toBeNull();
+    expect(playerCell(done(state, down(state)))).toEqual(usual);
+    expect(done(state, down(state)).place).toBeNull();
     const settled: PlayerState = { ...living(slotOfRank(10), 1), place: usual };
     const crowded = seenBy(state, settled);
-    const cell = playerCell(done(crowded, DESCEND));
+    const cell = playerCell(done(crowded, down(crowded)));
     expect(cellDistance(cell, usual)).toBe(BALANCE.ocean.move.clearance);
     expect(descentArrival(crowded)).toEqual(cell);
   });
 
   it("remonter ensuite se paie au prix habituel, annoncé avant de descendre", () => {
     const state = dweller(3);
-    const below = done(state, DESCEND);
+    const below = done(state, down(state));
     const price = migrateOffer(below, below.now)?.cost;
     expect(descentOffer(state)?.riseCost).toEqual(price);
     const back = done(below, { type: "migrate" });
@@ -105,14 +106,14 @@ describe("redescendre d'une zone (ADR 0243)", () => {
   });
 
   it("une partie redescendue s'enregistre et se relit", () => {
-    const below = done(dweller(2), DESCEND);
+    const below = done(dweller(2), descendTo(1));
     expect(deserializeState(serializeState(below))).toEqual(below);
   });
 
   it("redescendre ne met hors de portée de personne : on y voit moins de rivaux, jamais plus", () => {
     const state = dweller(3);
     const above = new Set(reachableRivals(state).map(({ id }) => id));
-    const below = reachableRivals(done(state, DESCEND)).map(({ id }) => id);
+    const below = reachableRivals(done(state, down(state))).map(({ id }) => id);
     expect(below.length).toBeGreaterThan(0);
     expect(below.filter((id) => !above.has(id))).toEqual([]);
   });
@@ -124,6 +125,17 @@ describe("redescendre est refusé, et le refus dit pourquoi", () => {
     expect(descentBlocked(dweller(0), false)).toBe("deepest");
     expect(descentOffer(dweller(0))).toBeNull();
     expect(descentArrival(dweller(0))).toBeNull();
+  });
+
+  it("redescendre vers une zone qui n'est plus celle du dessous est refusé, rien ne bouge", () => {
+    const state = dweller(2);
+    for (const zone of [0, 2]) {
+      expect(applyOrder(state, descendTo(zone), state.now)).toMatchObject({
+        ok: false,
+        error: "otherZone",
+      });
+    }
+    expect(done(state, descendTo(1)).zone).toBe(1);
   });
 
   it("avant le palier de l'océan, l'ordre est fermé", () => {
@@ -185,7 +197,7 @@ describe("redescendre est refusé, et le refus dit pourquoi", () => {
     expect(refusal(leaving)).toBe("leavingWater");
     const landed = { ...state, apex: { endsAt: state.now - HOUR, place: 12 } };
     expect(refusal(landed)).toBeNull();
-    expect(onLand(done(landed, DESCEND))).toBe(true);
+    expect(onLand(done(landed, down(landed)))).toBe(true);
   });
 });
 
@@ -197,7 +209,7 @@ describe("redescendre puis remonter ne rapporte rien (ADR 0243)", () => {
     expect(state.quests).not.toBeNull();
     expect(state.contest).not.toBeNull();
     let back = state;
-    for (let turn = 0; turn < 3; turn += 1) back = done(done(back, DESCEND), RISE);
+    for (let turn = 0; turn < 3; turn += 1) back = done(done(back, down(back)), RISE);
     expect({ ...back, resources: state.resources }).toEqual(state);
     expect(contestProgress(back)).toBe(contestProgress(state));
     expect(playerScore(back, "power")).toBe(playerScore(state, "power"));
@@ -208,7 +220,7 @@ describe("redescendre puis remonter ne rapporte rien (ADR 0243)", () => {
 
   it("la même semaine de concours, redescendre fait perdre des points de puissance, sans plus", () => {
     const state = dweller(2);
-    const lost = playerScore(state, "power") - playerScore(done(state, DESCEND), "power");
+    const lost = playerScore(state, "power") - playerScore(done(state, down(state)), "power");
     expect(lost).toBe(BALANCE.power.perZone);
   });
 });

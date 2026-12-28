@@ -36,12 +36,14 @@ export function descentArrival(state: PlayerState): OceanCell | null {
 
 export function descend(
   state: PlayerState,
+  wanted: number,
   attacked: boolean,
 ): Step | { readonly error: OrderErrorCode } {
   const blocked = descentBlocked(state, attacked);
   const offer = descentOffer(state);
   if (blocked !== null || offer === null) return { error: blocked ?? "deepest" };
   const { zone } = offer;
+  if (zone !== wanted) return { error: "otherZone" };
   const place = placeOnArrival(state, zone, arrivalIn(state, zone));
   return { state: { ...state, zone, place }, events: [{ type: "migrated", at: state.now, zone }] };
 }

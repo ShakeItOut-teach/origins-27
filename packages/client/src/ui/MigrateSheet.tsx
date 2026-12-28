@@ -62,7 +62,7 @@ export function MigrateSheet(props: Props) {
           refusal={descentRefusalKey(state, props.isAttacked)}
           onAsk={setAsked}
           onGo={() => {
-            go({ type: "descend" }, descentArrival(state));
+            go({ type: "descend", zone: descent.zone }, descentArrival(state));
           }}
         />
       )}

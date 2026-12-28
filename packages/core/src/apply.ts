@@ -100,7 +100,7 @@ function dispatch(
   context?: VersusContext & MoveContext & FriendChestContext,
 ): Outcome {
   if (order.type === "moveCell") return startMove(state, order, context?.underAttack === true);
-  if (order.type === "descend") return descend(state, context?.underAttack === true);
+  if (order.type === "descend") return descend(state, order.zone, context?.underAttack === true);
   if (order.type === "choosePath") return choosePath(state, order.path);
   if (order.type === "undoStart") return undoStart(state, order.target);
   if (order.type === "researchRank") return researchRank(state);

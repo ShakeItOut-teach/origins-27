@@ -128,7 +128,7 @@ describe("la fiche de la zone : « Redescendre » sous « Remonter » (ADR 0243)
     const sheet = open(player(2));
     sheet.ask();
     sheet.go();
-    expect(sheet.sent).toEqual([{ type: "descend" }]);
+    expect(sheet.sent).toEqual([{ type: "descend", zone: 1 }]);
     expect(sheet.closed).toHaveBeenCalledOnce();
     expect(sheet.went).toHaveLength(1);
   });
