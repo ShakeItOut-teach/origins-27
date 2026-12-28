@@ -1,6 +1,7 @@
-import { useEffect, useSyncExternalStore } from "react";
+import { useSyncExternalStore } from "react";
 import type { KeptDesk } from "../game/keptDesk";
 import type { PassageDesk, PassageView } from "../game/passageDesk";
+import { usePassagePoll } from "../game/usePassagePoll";
 import type { PassageSide, PassageWords } from "../game/passageText";
 import { KeptGameList } from "./KeptGameEntries";
 import { PassageChoice, PassageErase } from "./PassageChoice";
@@ -10,7 +11,6 @@ import { PassageNote } from "./PassageNote";
 import type { PassageAct, PassageNoteKind } from "./PassageNote";
 import { PassageType } from "./PassageType";
 
-export const POLL_MS = 4000;
 const MINUTE_MS = 60_000;
 
 interface Props {
@@ -18,20 +18,6 @@ interface Props {
   readonly words: PassageWords;
   readonly now: () => number;
   readonly kept: KeptDesk;
-}
-
-function usePolling(desk: PassageDesk): void {
-  useEffect(() => {
-    const poll = (): void => {
-      if (document.visibilityState === "visible") void desk.poll();
-    };
-    const timer = window.setInterval(poll, POLL_MS);
-    document.addEventListener("visibilitychange", poll);
-    return () => {
-      window.clearInterval(timer);
-      document.removeEventListener("visibilitychange", poll);
-    };
-  }, [desk]);
 }
 
 const actsOf = (desk: PassageDesk): Readonly<Record<PassageAct, () => void>> => ({
@@ -78,13 +64,13 @@ function PassageMessage(
 export function PassageScreen({ desk, words, now, kept }: Props) {
   const view = useSyncExternalStore(desk.subscribe, desk.view, desk.view);
   const busy = useSyncExternalStore(desk.subscribe, desk.busy, desk.busy);
-  usePolling(desk);
+  const isLost = usePassagePoll(desk, !busy && (view.kind === "code" || view.kind === "ready"));
   const left = (until: number): number => Math.max(1, Math.ceil((until - now()) / MINUTE_MS));
   switch (view.kind) {
     case "code":
       return (
         <PassageCode
-          {...{ words, code: view.code }}
+          {...{ words, isLost, code: view.code }}
           minutes={left(view.until)}
           onClose={desk.close}
         />
@@ -92,7 +78,13 @@ export function PassageScreen({ desk, words, now, kept }: Props) {
     case "ready":
       return (
         <PassageNote
-          {...{ words, busy, kind: "ready", minutes: left(view.until), onClose: null }}
+          {...{
+            words,
+            busy,
+            kind: isLost ? "lost" : "ready",
+            minutes: left(view.until),
+            onClose: null,
+          }}
           onAct={desk.cancel}
         />
       );

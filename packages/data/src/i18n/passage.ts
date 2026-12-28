@@ -64,8 +64,8 @@ export const frPassage = {
   "passage.confirm.yes": "Oui, emporter ma partie",
   "passage.confirm.no": "Non, la garder ici",
   "passage.ready.title": "Votre partie est prête à partir",
-  "passage.ready.text":
-    "Retournez dans {there}\u00a0: elle y arrive. Sinon, elle revient ici dans {n}\u00a0min.",
+  "passage.ready.text": "Retournez dans {there}\u00a0: elle y arrive.",
+  "passage.ready.left": "Sinon, elle revient ici dans {n}\u00a0min.",
   "passage.ready.cancel": "La garder ici",
   "passage.gone.title": "Votre partie est dans {there}",
   "passage.gone.app": "Ouvrez Origins\u00a027 depuis l’écran d’accueil pour la retrouver.",
@@ -85,6 +85,7 @@ export const frPassage = {
   "passage.code.left": "Ce code sert encore {n}\u00a0min.",
   "passage.code.copy": "Copier le code",
   "passage.code.copied": "Code copié",
+  "passage.lost": "Le jeu ne répond pas pour l’instant. Cet écran redemande tout seul.",
   "passage.expired.title": "Ce code ne sert plus",
   "passage.expired.text":
     "Il valait quinze minutes. Votre partie n’a pas bougé\u00a0: elle est toujours dans {there}.",
@@ -166,8 +167,8 @@ export const enPassage = {
   "passage.confirm.yes": "Yes, take my game",
   "passage.confirm.no": "No, keep it here",
   "passage.ready.title": "Your game is ready to leave",
-  "passage.ready.text":
-    "Go back to {there}: it arrives there. Otherwise, it comes back here in {n}\u00a0min.",
+  "passage.ready.text": "Go back to {there}: it arrives there.",
+  "passage.ready.left": "Otherwise, it comes back here in {n}\u00a0min.",
   "passage.ready.cancel": "Keep it here",
   "passage.gone.title": "Your game is in {there}",
   "passage.gone.app": "Open Origins\u00a027 from your home screen to find it.",
@@ -185,6 +186,7 @@ export const enPassage = {
   "passage.code.left": "This code still works for {n}\u00a0min.",
   "passage.code.copy": "Copy the code",
   "passage.code.copied": "Code copied",
+  "passage.lost": "The game is not answering right now. This screen keeps asking on its own.",
   "passage.expired.title": "This code no longer works",
   "passage.expired.text":
     "It lasted fifteen minutes. Your game has not moved: it is still in {there}.",

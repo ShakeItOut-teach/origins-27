@@ -10,6 +10,7 @@ import { PassageFrame } from "./PassageFrame";
 export type PassageNoteKind =
   | "ask"
   | "ready"
+  | "lost"
   | "gone"
   | "loading"
   | "expired"
@@ -32,7 +33,7 @@ interface Note {
 }
 
 const plain = (
-  kind: "failed" | "full" | "refused" | "expired" | "ready" | "ask",
+  kind: "failed" | "full" | "refused" | "expired" | "ask",
 ): Pick<Note, "title" | "texts"> => ({
   title: `passage.${kind}.title`,
   texts: () => [`passage.${kind}.text`],
@@ -46,7 +47,16 @@ const NOTES: Readonly<Record<Exclude<PassageNoteKind, "loading">, Note>> = {
       ["play", "quiet"],
     ],
   },
-  ready: { ...plain("ready"), acts: [["cancel", "quiet"]] },
+  ready: {
+    title: "passage.ready.title",
+    texts: () => ["passage.ready.text", "passage.ready.left"],
+    acts: [["cancel", "quiet"]],
+  },
+  lost: {
+    title: "passage.ready.title",
+    texts: () => ["passage.ready.text", "passage.lost"],
+    acts: [["cancel", "quiet"]],
+  },
   gone: {
     title: "passage.gone.title",
     texts: (side) => [side === "app" ? "passage.gone.browser" : "passage.gone.app"],

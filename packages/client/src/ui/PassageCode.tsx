@@ -13,9 +13,10 @@ export function PassageCode(props: {
   readonly words: PassageWords;
   readonly code: string;
   readonly minutes: number;
+  readonly isLost: boolean;
   readonly onClose: () => void;
 }) {
-  const { words, code, minutes, onClose } = props;
+  const { words, code, minutes, isLost, onClose } = props;
   const [copied, setCopied] = useState(false);
   const t = (key: PassageTextKey): string => passageText(words, key);
   const steps = [
@@ -34,8 +35,8 @@ export function PassageCode(props: {
         >
           {codeShown(code)}
         </strong>
-        <span className="passage-soft">
-          {passageText(words, "passage.code.left", { n: minutes })}
+        <span className="passage-soft" role={isLost ? "alert" : undefined}>
+          {isLost ? t("passage.lost") : passageText(words, "passage.code.left", { n: minutes })}
         </span>
       </div>
       <PassageSteps {...{ words, steps }} />

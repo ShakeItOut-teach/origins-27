@@ -11,7 +11,7 @@ export { SEASON_CLOSING, SeasonClosingSchema } from "./closing";
 export type { SeasonClosing } from "./closing";
 export { TOURNAMENT, TournamentSchema } from "./tournament";
 export type { Tournament } from "./tournament";
-export { RATE_LIMITS, RateLimitSchema, SERVER_ROUTES } from "./limits";
+export { PASSAGE_PACE, RATE_LIMITS, RateLimitSchema, SERVER_ROUTES } from "./limits";
 export type { RateLimit, ServerRoute } from "./limits";
 export { VISITORS, VisitorsSchema } from "./visitors";
 export {

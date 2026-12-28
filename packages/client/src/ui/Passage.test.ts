@@ -25,28 +25,20 @@ vi.mock("./OnDemandViews", async (original) => ({
   PassageInstall: (await import("./PassageInstall")).PassageInstall,
 }));
 
-let ticks: (() => void)[] = [];
-let visibility = "visible";
+let page = Object.assign(new EventTarget(), { hidden: false });
+let network = Object.assign(new EventTarget(), { visualViewport: null });
+let left: (() => void)[] = [];
 
 beforeEach(() => {
-  ticks = [];
-  visibility = "visible";
-  const nothing = (): void => undefined;
-  const listens = { addEventListener: nothing, removeEventListener: nothing };
-  vi.stubGlobal("window", {
-    ...listens,
-    visualViewport: null,
-    setInterval: (run: () => void) => ticks.push(run),
-    clearInterval: () => (ticks = []),
-  });
-  vi.stubGlobal("document", {
-    ...listens,
-    get visibilityState() {
-      return visibility;
-    },
-  });
+  page = Object.assign(new EventTarget(), { hidden: false });
+  network = Object.assign(new EventTarget(), { visualViewport: null });
+  vi.stubGlobal("window", network);
+  vi.stubGlobal("document", page);
 });
 afterEach(() => {
+  for (const leave of left) leave();
+  left = [];
+  vi.useRealTimers();
   vi.unstubAllGlobals();
 });
 
@@ -85,28 +77,39 @@ interface More {
   readonly lang?: Lang;
   readonly busy?: boolean;
   readonly canReopen?: boolean;
+  readonly answer?: () => unknown;
 }
 
 function open(view: PassageView, more: More = {}) {
+  let now = NOW;
   const { side = "app", lang = "fr", busy = false, canReopen = true } = more;
+  const { answer = () => view } = more;
   const asked: string[] = [];
+  let polls = 0;
+  let isBusy = busy;
   const note =
     (name: string) =>
     (...said: readonly unknown[]): void => {
       asked.push([name, ...said.filter((one) => one !== "cancel")].join(" "));
     };
   const desk = {
-    ...{ view: () => view, busy: () => busy, subscribe: () => () => undefined },
+    ...{ view: () => view, busy: () => isBusy, subscribe: () => () => undefined },
     ...Object.fromEntries(
       (["find", "play", "close", "pick", "unpick", "erase", "look", "give", "cancel"] as const).map(
         (name) => [name, note(name)],
       ),
     ),
-    ...{ bringBack: note("bringBack"), retry: note("retry"), poll: note("poll") },
+    ...{ bringBack: note("bringBack"), retry: note("retry") },
+    poll: () => {
+      polls += 1;
+      return Promise.resolve(answer());
+    },
   } as unknown as PassageDesk;
-  const props = { desk, words: { lang, side }, now: () => NOW, kept: kept(1, canReopen) };
+  const props = { desk, words: { lang, side }, now: () => now, kept: kept(1, canReopen) };
   const html = renderToStaticMarkup(createElement(PassageScreen, props));
-  const shown = mountLive(PassageScreen, props).tree() as ReactElement<object>;
+  const live = mountLive(PassageScreen, props);
+  left.push(live.unmount);
+  const shown = live.tree() as ReactElement<object>;
   const part = mountLive(shown.type as (props: object) => unknown, shown.props).tree();
   const inner =
     isValidElement(part) && typeof part.type === "function" && pressables(part).length === 0
@@ -118,7 +121,18 @@ function open(view: PassageView, more: More = {}) {
     if (found === undefined) throw new Error(`${id} absent`);
     found.props.onClick();
   };
-  return { html, shown, asked, buttons, press };
+  return {
+    ...{ html, shown, asked, buttons, press },
+    polls: () => polls,
+    hold: (next: boolean) => {
+      isBusy = next;
+      live.set(props);
+    },
+    later: (ms: number) => {
+      now += ms;
+      return renderToStaticMarkup(live.tree() as ReactElement);
+    },
+  };
 }
 
 describe("effacer la partie qu'on ne garde pas (ADR 0237)", () => {
@@ -313,14 +327,6 @@ describe("les autres écrans du passage", () => {
     expect(asked).toEqual(["look 12345674"]);
   });
 
-  it("l'écran redemande où en est le passage, sauf quand la page est cachée", () => {
-    const { asked } = open({ kind: "code", code: "12345678", until: NOW });
-    ticks[0]?.();
-    visibility = "hidden";
-    ticks[0]?.();
-    expect(asked).toEqual(["poll"]);
-  });
-
   it("une panne au milieu d'un départ ne se ferme pas ; avant, si", () => {
     const closes = (yes: boolean) =>
       open({ kind: "failed", closes: yes, full: false }).html.includes('aria-label="Fermer"');
@@ -362,6 +368,87 @@ describe("les autres écrans du passage", () => {
           expect(html, `${lang} ${view.kind}`).toMatch(/<h1[^>]*>[^<]+<\/h1>/);
           expect(html, `${lang} ${view.kind}`).not.toMatch(/[{}]|undefined/);
         }
+  });
+});
+
+describe("l'écran redemande où en est le passage (F-04, F-05)", () => {
+  const CODE: PassageView = { kind: "code", code: "12345678", until: NOW + 9 * 60_000 };
+  const READY: PassageView = { kind: "ready", until: NOW + 9 * 60_000 };
+  const lost = {
+    fr: "Cet écran redemande tout seul",
+    en: "This screen keeps asking on its own",
+  };
+  const seconds = (count: number) => vi.advanceTimersByTimeAsync(count * 1000);
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+
+  it("tout de suite, puis toutes les quatre secondes ; ni pendant un geste, ni ailleurs", async () => {
+    const { polls, hold } = open(CODE);
+    expect(polls()).toBe(1);
+    await seconds(4);
+    expect(polls()).toBe(2);
+    hold(true);
+    await seconds(60);
+    expect(polls()).toBe(2);
+    hold(false);
+    expect(polls()).toBe(3);
+    for (const view of [CHOICE, { kind: "gone" } as const]) expect(open(view).polls()).toBe(0);
+  });
+
+  it("la page cachée ne demande rien ; revenue, elle redemande", async () => {
+    const { polls } = open(READY);
+    page.hidden = true;
+    page.dispatchEvent(new Event("visibilitychange"));
+    await seconds(60);
+    expect(polls()).toBe(1);
+    page.hidden = false;
+    page.dispatchEvent(new Event("visibilitychange"));
+    expect(polls()).toBe(2);
+  });
+
+  it("en panne, il espace jusqu'à une minute, et redemande dès que le réseau revient", async () => {
+    const { polls } = open(CODE, { answer: () => null });
+    const seen: number[] = [];
+    for (const wait of [8, 16, 32, 60, 60]) {
+      await seconds(wait - 1);
+      seen.push(polls());
+      await seconds(1);
+      seen.push(polls());
+    }
+    expect(seen).toEqual([1, 2, 2, 3, 3, 4, 4, 5, 5, 6]);
+    network.dispatchEvent(new Event("online"));
+    expect(polls()).toBe(7);
+  });
+
+  it.each([
+    ["fr", CODE],
+    ["en", CODE],
+    ["fr", READY],
+    ["en", READY],
+  ] as const)(
+    "panne (%s, %o) : l'écran le dit sans promettre de minutes, puis revient",
+    async (lang, view) => {
+      let answer: unknown = null;
+      const { html, later } = open(view, { lang, side: "browser", answer: () => answer });
+      expect(html).not.toContain(lost[lang]);
+      expect(html).toContain("9\u00a0min");
+      await seconds(0);
+      expect(later(0)).toContain(lost[lang]);
+      expect(later(0)).not.toContain("\u00a0min");
+      expect(later(0)).toContain(view.kind === "code" ? "1234\u00a05678" : "passage-cancel");
+      answer = view;
+      await seconds(8);
+      expect(later(60_000)).not.toContain(lost[lang]);
+      expect(later(0)).toContain("8\u00a0min");
+    },
+  );
+
+  it("chaque réponse avance les minutes", async () => {
+    const { later } = open(CODE);
+    await seconds(4);
+    expect(later(3 * 60_000)).toContain("6\u00a0min");
   });
 });
 

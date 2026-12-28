@@ -78,6 +78,8 @@ const LIMITS = {
   "passage-code": { max: 20, windowSeconds: 10 * MINUTE },
 } satisfies Record<ServerRoute, RateLimit>;
 
+export const PASSAGE_PACE = { stepSeconds: 4, maxSeconds: 60 } as const;
+
 export const RATE_LIMITS: Readonly<Record<ServerRoute, RateLimit>> = z
   .record(z.enum(SERVER_ROUTES), RateLimitSchema)
   .parse(LIMITS);

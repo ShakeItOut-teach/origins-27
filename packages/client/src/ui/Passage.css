@@ -85,6 +85,7 @@
   padding: var(--space-4) 0;
   border-top: var(--line);
   border-bottom: var(--line);
+  text-align: center;
 }
 
 .passage-digits {
