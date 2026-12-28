@@ -224,8 +224,12 @@ describe("la voix de la charte", () => {
     expect(offenders((text) => /\p{L}\((s|e|es|x)\)/u.test(text))).toEqual([]);
   });
 
-  it("G-31 : toujours le vouvoiement en français", () => {
-    expect(offenders(tutoie, (set) => set.startsWith("fr"))).toEqual([]);
+  it("G-31 : toujours le vouvoiement en français (sauf « Je te suis », que le joueur dit au guide)", () => {
+    expect(offenders(tutoie, (set) => set.startsWith("fr"))).toEqual([
+      "fr:welcome.follow",
+      "frGuard:gesture.welcomeFollow",
+    ]);
+    expect(fr["welcome.follow"]).toBe("Je te suis");
   });
 
   it("G-33 : jamais de capitales écrites pour crier (seuls les sigles, et « THE » dans l'accroche de l'arrivée)", () => {

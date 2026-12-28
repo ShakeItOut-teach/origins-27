@@ -74,7 +74,7 @@ export const enCut = {
   "cut.placeLine": "{z} · {d} · {c}",
   "cut.statusTime": "{s} · {t}",
   "cut.listSep": " · ",
-  "cut.icon.rise": "Rise",
+  "cut.icon.rise": "Change zones",
   "cut.icon.rich": "Richness",
   "cut.row": "{n}, {s}, {l}, {v}",
   "cut.fore.bubble": "If you catch the bubble: {p} · {v}",

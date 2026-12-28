@@ -6,6 +6,9 @@ l'ADR 0196 (le bouton « Annuler » ne dit plus que « Annuler » ; ce qu'il fai
 Changé en partie par l'ADR 0176 (24/12/2026) : dans « J'ai déjà joué », où se voient les
 récompenses gardées, pour trois tutos seulement.
 
+Complété par l'ADR 0235 (27/12/2026) : « Non merci » à l'accueil du guide passe tous les tutos d'un coup,
+et ils restent passés d'une saison à l'autre, comme un tuto refusé un par un.
+
 ## Contexte
 
 Le 08/12/2026, le propriétaire a demandé, mot pour mot :

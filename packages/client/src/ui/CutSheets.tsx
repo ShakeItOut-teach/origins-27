@@ -3,6 +3,7 @@ import type { Order } from "@o27/data";
 import { useEffect } from "react";
 import { targetById } from "../game/cutTargets";
 import type { CutShow } from "../game/cutTargets";
+import type { DescentRefused } from "../game/move";
 import { SheetLead } from "../game/sheetLead";
 import type { Lang } from "../game/text";
 import { CutMarches } from "./CutMarches";
@@ -13,7 +14,7 @@ import { TargetHead } from "./TargetHead";
 
 export type CutOpen =
   | { readonly type: "target"; readonly id: string }
-  | { readonly type: "rise" }
+  | { readonly type: "rise"; readonly refused?: DescentRefused }
   | { readonly type: "marches" }
   | { readonly type: "cell"; readonly cell: OceanCell };
 
@@ -57,6 +58,7 @@ export function CutSheets(props: Props) {
         onOrder={props.onOrder}
         onOpenStore={props.onOpenStore}
         onMoved={props.onMoved}
+        refused={open.refused}
       />
     );
   }

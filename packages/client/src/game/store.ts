@@ -24,7 +24,7 @@ import type { FriendPageHeard, RequestReaders, RequestsHeard } from "./friendReq
 import { nameActions } from "./nameActions";
 import type { NameActions } from "./nameActions";
 import { ownName } from "./ownName";
-import { queueOf } from "./orderQueue";
+import { neverRefused, queueOf } from "./orderQueue";
 import type { OrderQueue, OrderReply } from "./orderQueue";
 import {
   NO_VISIT,
@@ -83,6 +83,7 @@ export interface GameStore extends RequestReaders, NameActions {
   readonly back: () => void;
   /** Faux tant qu'on attend le premier état du serveur pour un joueur sans partie connue. */
   readonly isReady: () => boolean;
+  readonly isSettled: () => boolean;
   readonly isSilent: () => boolean;
   /** La sanction que le joueur n'a pas encore vue, jointe à la dernière visite (R-142d). */
   readonly getSanction: () => SanctionNoticeRead | null;
@@ -244,17 +245,16 @@ function newGame({ clock, newSeed }: StoreDeps): PlayerState {
   return createPlayer(newSeed(), now, now);
 }
 
-const neverRefused: OrderQueue["onRefused"] = () => () => undefined;
-
 function hearing(
   ticks: Set<() => void>,
   events: Set<(events: readonly GameEvent[]) => void>,
   orders: OrderQueue | null,
-): Pick<GameStore, "subscribe" | "onEvents" | "onRefused"> {
+): Pick<GameStore, "subscribe" | "onEvents" | "onRefused" | "isSettled"> {
   return {
     subscribe: subscriber(ticks),
     onEvents: subscriber(events),
     onRefused: orders?.onRefused ?? neverRefused,
+    isSettled: () => orders?.busy() !== true,
   };
 }
 

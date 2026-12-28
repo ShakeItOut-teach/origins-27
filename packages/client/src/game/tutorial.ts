@@ -43,6 +43,7 @@ export interface TutorialMemory {
   /** Finis une saison d'avant et pas encore refaits : « J'ai déjà joué » les passe d'un coup. */
   readonly known?: ReadonlySet<TutorialId>;
   readonly owed?: ReadonlySet<TutorialId>;
+  readonly refused?: boolean;
 }
 
 /** Le tuto en cours : combien d'étapes « toucher » sont faites, et combien de touchers dans l'étape. */
@@ -87,6 +88,7 @@ export function readTutorialMemory(storage: Shelf, tier: number): TutorialMemory
       done: idsOf(saved.done),
       skipped: idsOf(saved.skipped),
       ...("owed" in saved ? { owed: idsOf(saved.owed) } : {}),
+      ...(saved.refused === true ? { refused: true } : {}),
     };
     if (typeof saved.season !== "number") return memory;
     return { ...memory, season: saved.season, known: idsOf(saved.known) };
@@ -110,6 +112,7 @@ export function saveTutorialMemory(storage: Shelf, memory: TutorialMemory): bool
               known: [...(memory.known ?? [])].sort(),
             }),
         ...(memory.owed === undefined ? {} : { owed: [...memory.owed].sort() }),
+        ...(memory.refused === true ? { refused: true } : {}),
       }),
     );
     return true;
@@ -132,6 +135,7 @@ export function tutorialOf(id: TutorialId): Tutorial {
 
 /** Les tutos ouverts à ce palier et pas encore faits ni passés, dans l'ordre de la table. */
 export function pendingTutorials(tier: number, memory: TutorialMemory): Tutorial[] {
+  if (memory.refused === true) return [];
   return TUTORIALS.filter(
     (tutorial) =>
       tutorialChapter(tutorial) <= tier &&

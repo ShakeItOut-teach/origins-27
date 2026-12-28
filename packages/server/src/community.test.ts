@@ -107,6 +107,12 @@ describe("ce que le serveur note d'une visite", () => {
     expect(describeVisit(ALICE, state, state.now, { info, gestures }).gestures).toEqual(gestures);
   });
 
+  it("les réponses à l'accueil du guide sont comptées (ADR 0235, C-17)", () => {
+    const state = player(1);
+    const gestures = { welcomeSeen: 1, welcomeFollow: 1, welcomeNo: 1 };
+    expect(describeVisit(ALICE, state, state.now, { info, gestures }).gestures).toEqual(gestures);
+  });
+
   it("le voyage vers le coffre d'une quête est compté : mené, ouvert, dit, coupé, rallumé (ADR 0239)", () => {
     const state = player(3);
     const gestures = {

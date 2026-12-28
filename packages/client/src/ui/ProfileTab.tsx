@@ -35,7 +35,7 @@ export function ProfileTab({ lang, store, onGo, hidden, community }: Props) {
   });
   useEffect(
     () =>
-      store.onRefused((order) => {
+      store.onRefused("choosePortrait", (order) => {
         const gap = refusedGap(store.getState(), order);
         if (gap !== null) setTold(gap);
       }),

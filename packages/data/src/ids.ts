@@ -250,6 +250,7 @@ export const ORDER_TYPES = [
   "research",
   "gather",
   "migrate",
+  "descend",
   "moveCell",
   "huntPredator",
   "huntLeviathan",

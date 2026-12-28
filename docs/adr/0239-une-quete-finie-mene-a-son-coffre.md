@@ -46,7 +46,7 @@ Sur un second appareil, le réglage est donc activé, l'explication se montrera 
 - Le joueur qui lit une page sans rien y choisir (un rapport, un classement, la discussion) peut être emmené. L'onglet retrouve sa page à la même hauteur (ADR 0067).
 - Un joueur qui laisse un bandeau ouvert n'est pas emmené tant qu'il ne l'a pas fermé.
 - `App.tsx` ne grossit pas : le retour à la cellule n'y est plus écrit deux fois.
-- La branche `accueil-guide` change la file des fenêtres et l'arrivée : si l'arrivée y gagne un état « occupée », `QuestTrip` doit le lire à la place de `covered`.
+- L'arrivée est « occupée » jusqu'à la réponse à la fenêtre d'accueil du guide (ADR 0235) : `QuestTrip` lit `busy`, et aucun voyage ne part avant.
 
 ## Contrôles
 

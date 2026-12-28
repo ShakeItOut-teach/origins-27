@@ -140,6 +140,11 @@ describe("la page « Nouveautés »", () => {
     expect(notesOf("2026-12-26", MAX_RELEASED_TIER).slice(0, first.length)).toEqual(ids);
   });
 
+  it("la mise à jour du 28 décembre annonce le guide plus visible, dès la partie neuve", () => {
+    for (const tier of TIERS)
+      expect(notesOf("2026-12-28", tier), `palier ${String(tier)}`).toContain("brightGuide");
+  });
+
   it("la rangée des héros attend la première chasse (F-03, ADR 0208)", () => {
     expect(tiersShowing("heroStrip")).toEqual(TIERS.filter((tier) => isVisible("hunt", tier)));
   });

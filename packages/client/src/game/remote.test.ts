@@ -394,7 +394,11 @@ describe("dialogue avec le serveur", () => {
       now: () => START,
     });
     const order: Order = { type: "research", evolution: "pursuit" };
-    expect(await api.sendOrder("o-1", order)).toEqual({ state, refused: true });
+    expect(await api.sendOrder("o-1", order)).toEqual({
+      state,
+      refused: true,
+      code: "dormant",
+    });
     expect(calls).toEqual(["/functions/v1/jeu/ordre"]);
   });
 

@@ -11,15 +11,10 @@ export const SWIM = "data-tuto-swim";
 /** Ce qui bouge dans une nage : la bactérie et ses trois bulles. */
 export const SWIM_PARTS = 4;
 
-/** Au plus deux nages à la fois : avec le cadre qui respire, neuf choses bougent (`tutoMoving`). */
 export const MAX_SWIMS = 2;
 
-/**
- * Ce que le tuto fait bouger hors de la planche avec `swims` nages : le cadre qui respire, et
- * chaque nage. Il reste sous le budget du téléphone (charte, G-54 : `MOVING_MAX`).
- */
 export function tutoMoving(swims: number): number {
-  return 1 + swims * SWIM_PARTS;
+  return 2 + swims * SWIM_PARTS;
 }
 
 /** Un point de l'écran, en pixels. */
@@ -28,12 +23,12 @@ export interface Spot {
   readonly y: number;
 }
 
-/** Une nage à l'écran : d'où elle part, de quelle encre, et l'élément dont le guide s'est absenté. */
+/** Une nage à l'écran : d'où elle part, vers où, et l'élément dont le guide s'est absenté. */
 export interface Swim<E> extends Spot {
   readonly id: number;
   readonly element: E;
-  /** L'encre du guide au repos (`--tuto-guide-ink`), vide si l'élément n'en dit rien. */
-  readonly ink: string;
+  readonly turn: string;
+  readonly transform: string;
 }
 
 /**
@@ -43,13 +38,13 @@ export interface Swim<E> extends Spot {
  */
 export function guideSpot(
   inner: { readonly left: number; readonly top: number },
-  place: { readonly left: string; readonly top: string },
+  place: { readonly left: string; readonly top: string; readonly transform: string },
   touch: Spot,
-): Spot {
+): Spot & { readonly transform: string } {
   const left = Number.parseFloat(place.left);
   const top = Number.parseFloat(place.top);
-  if (!Number.isFinite(left) || !Number.isFinite(top)) return touch;
-  return { x: inner.left + left, y: inner.top + top };
+  if (!Number.isFinite(left) || !Number.isFinite(top)) return { ...touch, transform: "none" };
+  return { x: inner.left + left, y: inner.top + top, transform: place.transform };
 }
 
 /** Ce qui reste à l'écran, et l'élément qui retrouve son guide (`null` : aucun). */

@@ -1,13 +1,13 @@
 import type { CSSProperties } from "react";
 import type { Swim } from "../game/tutorialGuide";
+import "./TutorialGuideShape.css";
 import "./TutorialGuideArt.css";
 
-type SwimStyle = CSSProperties & Readonly<Partial<Record<"--tuto-swim-ink", string>>>;
+type SwimStyle = CSSProperties & Readonly<Partial<Record<"--tuto-guide-turn", string>>>;
 
-/** Sa place, et l'encre qu'il avait au repos quand l'élément en donne une. */
 function swimStyle(swim: Swim<Element>): SwimStyle {
-  const place = { left: swim.x, top: swim.y };
-  return swim.ink === "" ? place : { ...place, "--tuto-swim-ink": swim.ink };
+  const place = { left: swim.x, top: swim.y, transform: swim.transform };
+  return swim.turn === "" ? place : { ...place, "--tuto-guide-turn": swim.turn };
 }
 
 interface Props {

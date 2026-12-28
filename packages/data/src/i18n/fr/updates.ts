@@ -1,5 +1,9 @@
 /** Textes français : les notes de mise à jour (ADR 0100, point 8). */
 export const frUpdates = {
+  "update.backDown":
+    "Vous pouvez redescendre d’une zone de l’océan\u00A0: touchez le bouton aux flèches, en haut à droite de l’océan, puis «\u00A0Redescendre\u00A0». C’est gratuit\u00A0; remonter ensuite se paie.",
+  "update.brightGuide":
+    "Dans les tutos, la petite cellule qui vous montre où toucher est plus grande et colorée. Elle ne cache plus ce qu’elle montre.",
   "update.questTrip":
     "Une quête finie vous mène à son coffre, dès que vous ne faites rien d’autre. Pour couper cela\u00A0: «\u00A0Ma partie\u00A0», onglet Réglages.",
   "update.evolutionChain":

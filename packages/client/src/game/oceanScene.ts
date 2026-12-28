@@ -67,7 +67,7 @@ export interface OceanLook {
 const MARK_BOX = { width: 110, height: 78 } as const;
 const MARK_DOWN = 13;
 
-const HOME_FAR = 52;
+export const HOME_FAR = 52;
 const BADGE = 8;
 const DOT_PX = 12;
 const GROUP = { width: 104, height: 46 } as const;

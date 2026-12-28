@@ -53,6 +53,8 @@ export interface WorldCameraControl {
   readonly put: (camera: WorldCamera) => void;
   readonly cellUnder: (clientX: number, clientY: number) => Spot;
   readonly go: (spot: Spot, span?: number) => void;
+  readonly goal: () => WorldCamera;
+  readonly glide: (camera: WorldCamera) => void;
   readonly zoomIn: () => void;
   readonly zoomOut: () => void;
 }
@@ -64,6 +66,7 @@ export class CameraMover {
   private readonly drawers = new Set<(camera: WorldCamera, frame: WorldFrame) => void>();
   private image = 0;
   private glide = 0;
+  private aimed: WorldCamera | null = null;
   private rest: ReturnType<typeof setTimeout> | undefined;
 
   constructor(
@@ -107,6 +110,10 @@ export class CameraMover {
     this.commit();
   }
 
+  goal(): WorldCamera {
+    return this.glide === 0 ? this.camera : (this.aimed ?? this.camera);
+  }
+
   halt(): void {
     cancelAnimationFrame(this.glide);
     this.glide = 0;
@@ -126,6 +133,7 @@ export class CameraMover {
       this.move(part === 1 ? next : between(from, next, easeOut(part)));
       this.glide = part === 1 ? 0 : requestAnimationFrame(step);
     };
+    this.aimed = next;
     this.glide = requestAnimationFrame(step);
   }
 
@@ -271,6 +279,13 @@ export function useWorldCamera({ start, clip, frame }: CameraStart): WorldCamera
     settled,
     handlers,
     go,
+    goal: useCallback(() => mover.goal(), [mover]),
+    glide: useCallback(
+      (camera) => {
+        mover.glideTo(camera);
+      },
+      [mover],
+    ),
     watch: useCallback((draw) => mover.watch(draw), [mover]),
     look: useCallback(() => mover.camera, [mover]),
     put: useCallback(

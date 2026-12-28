@@ -10,7 +10,7 @@ import { formatDuration, translate } from "../game/text";
 import { CutLegend } from "./CutLegend";
 import { CutMomentCard } from "./CutMomentCard";
 import { CutTargetSheet } from "./CutTargetSheet";
-import { state } from "./mapView.fixture";
+import { map, state } from "./mapView.fixture";
 import { TargetHead } from "./TargetHead";
 
 /** Les fichiers du client tels qu'ils sont écrits (le client n'a pas les types de Node). */
@@ -146,8 +146,18 @@ describe("le « ? » de la carte (règle du propriétaire du 20/12/2026)", () =>
       "map",
     ];
     expect(shown.filter((icon) => !table.has(icon))).toEqual([]);
-    for (const icon of ["zoomIn", "zoomOut", "goto", "layers", "rise", "cell"]) {
+    for (const icon of ["zoomIn", "zoomOut", "goto", "layers", "zones", "cell"]) {
       expect(table.has(icon)).toBe(false);
+    }
+  });
+
+  it("« Changer de zone » a son propre dessin, pas celui de la remontée (G-04)", () => {
+    const named = ICON_NAMES.find((entry) => entry.name === "cut.icon.rise")?.icon;
+    expect(named).toBe("zones");
+    const [, button = ""] = map(true).split('data-testid="cut-rise"');
+    expect(/data-icon="(\w+)"/.exec(button)?.[1]).toBe(named);
+    for (const lang of ["fr", "en"] as const) {
+      expect(translate(lang, "state.moveOtherZone")).toMatch(/aux flèches|with the arrows/);
     }
   });
 

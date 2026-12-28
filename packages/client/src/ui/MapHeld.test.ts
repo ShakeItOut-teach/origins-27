@@ -147,6 +147,22 @@ describe("une seule vue à la fois", () => {
     expect(propsOf(map(false), OceanView)).not.toBeNull();
   });
 
+  it("tant qu'un ordre attend sa réponse, la carte ne retient pas la zone prévue", () => {
+    const kept = stubShelf(true);
+    const [before] = kept.values();
+    const risen = { ...mapProps(true).state, zone: 1 };
+    map(false, { state: risen, isSettled: false });
+    playEffects();
+    expect([...kept.values()]).toEqual([before]);
+    map(false, { state: risen });
+    playEffects();
+    expect(found(map(false, { state: risen }), MapOverlays).thread.moment).toEqual({
+      type: "ascent",
+      from: 0,
+      to: 1,
+    });
+  });
+
   it("toucher sa cellule dans l'océan mène à la cellule", () => {
     const onHome = vi.fn();
     found(map(false, { onHome }), OceanView).onHome();
@@ -180,6 +196,16 @@ describe("une seule vue à la fois", () => {
   it("cachée, elle ne calcule plus un tableau que personne ne voit (F-16)", () => {
     found(map(false), MapTools).onTable();
     expect(propsOf(map(true), CutTable)).toBeNull();
+  });
+
+  it("la fiche « Changer de zone », et elle seule, dit à la carte de garder la cellule en vue", () => {
+    const isTold = (open: CutOpen | null): boolean => {
+      found(map(false), MapOverlays).onOpen(open);
+      return found(map(false), OceanView).isZoneOpen;
+    };
+    expect(isTold({ type: "rise" })).toBe(true);
+    expect(isTold({ type: "cell", cell: { x: 3, y: 4 } })).toBe(false);
+    expect(isTold(null)).toBe(false);
   });
 
   it("« Aller à » marque la case et y mène", () => {
