@@ -36,6 +36,5 @@ export const frClosing = {
   "closing.details": "{zone} · Noyau {n}",
   "closing.detailsLanded": "{zone} · Noyau {n} · sortie des eaux le jour {day}",
   /** Le bouton de langue montre l'autre langue. */
-  "closing.otherLang": "EN",
   "closing.none": "Personne.",
 } as const;

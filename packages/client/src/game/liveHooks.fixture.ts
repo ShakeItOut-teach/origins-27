@@ -78,7 +78,13 @@ const live = {
     return `id-${String(key)}`;
   },
   useMemo: (make: () => unknown) => make(),
-  useCallback: (run: unknown) => run,
+  useCallback: (run: unknown, deps: readonly unknown[]) => {
+    const { owner, key } = slot(() => ({ run, deps }));
+    const kept = owner.slots[key] as { readonly run: unknown; readonly deps: readonly unknown[] };
+    if (!changed(kept.deps, deps)) return kept.run;
+    owner.slots[key] = { run, deps };
+    return run;
+  },
   useEffect: effect,
   useLayoutEffect: effect,
   useSyncExternalStore: (subscribe: (tell: () => void) => () => void, read: () => unknown) => {

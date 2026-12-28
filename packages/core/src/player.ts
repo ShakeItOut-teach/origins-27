@@ -8,7 +8,6 @@ import {
   DRILL_IDS,
   MUTATION_IDS,
   ORGANELLE_IDS,
-  QUEST_IDS,
   EVOLUTION_IDS,
   RESOURCE_IDS,
   TROOP_IDS,
@@ -16,6 +15,7 @@ import {
 import type { CounterId, MutationId, ResourceId } from "@o27/data";
 import { readBattle, writeBattle } from "./save-battle";
 import { isCount, isRecord, readBoosts, readCounts } from "./save-guards";
+import { readQuests, writeQuests } from "./save-quests";
 import { readSorties, writeSorties } from "./save-sorties";
 import { readPaths, writeIntels, writePaths, writeTroops } from "./save-paths";
 import { KNOWN_VERSIONS, readTraining, writeTraining } from "./save-births";
@@ -47,7 +47,6 @@ import type {
   HumanIntel,
   Construction,
   QueuedBuild,
-  DailyQuests,
   PlayerState,
 } from "./types";
 
@@ -206,19 +205,7 @@ export function serializeState(state: PlayerState): string {
         .sort()
         .map((id) => [id, state.taken[id]]),
     ),
-    quests:
-      state.quests === null
-        ? null
-        : {
-            day: state.quests.day,
-            items: state.quests.items.map((quest) => ({
-              id: quest.id,
-              target: quest.target,
-              progress: quest.progress,
-              challenge: quest.challenge,
-              claimed: quest.claimed,
-            })),
-          },
+    quests: writeQuests(state.quests),
     escort:
       state.escort === null
         ? null
@@ -392,31 +379,6 @@ function readIntel(value: unknown): Record<string, HumanIntel> {
     };
   }
   return found;
-}
-
-function readQuests(value: unknown): DailyQuests | null {
-  if (value === null) return null;
-  if (!isRecord(value) || !isCount(value.day) || !Array.isArray(value.items)) {
-    throw new TypeError("sauvegarde invalide : quêtes");
-  }
-  const items = value.items.map((entry: unknown) => {
-    if (!isRecord(entry)) throw new TypeError("sauvegarde invalide : quête");
-    const id = QUEST_IDS.find((known) => known === entry.id);
-    const { target, progress, challenge, claimed } = entry;
-    if (
-      id === undefined ||
-      !isCount(target) ||
-      target < 1 ||
-      !isCount(progress) ||
-      progress > target ||
-      typeof challenge !== "boolean" ||
-      typeof claimed !== "boolean"
-    ) {
-      throw new TypeError("sauvegarde invalide : quête");
-    }
-    return { id, target, progress, challenge, claimed };
-  });
-  return { day: value.day, items };
 }
 
 /** Vrai pour une sauvegarde d'avant la carte : il faudra lui donner une place dans la goutte. */

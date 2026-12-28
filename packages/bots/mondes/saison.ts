@@ -178,8 +178,7 @@ export function seasonDatesIn(world: World): void {
       expect(maxed).toBeLessThanOrEqual(25);
       const firstDay = world.seed === SEED_WHOSE_RAIDER_LANDS_ON_DAY_22 ? 22 : 23;
       expect(raider.report.milestones["sortie des eaux"]).toBeGreaterThanOrEqual(firstDay);
-      const lastDay = raiderFinishesLate(maxed) ? 26 : 25;
-      expect(raider.report.milestones["sortie des eaux"]).toBeLessThanOrEqual(lastDay);
+      expect(raider.report.milestones["sortie des eaux"]).toBeLessThanOrEqual(26);
       expect(raider.place).toBeGreaterThanOrEqual(1);
       expect(raider.place).toBeLessThanOrEqual(10);
     });

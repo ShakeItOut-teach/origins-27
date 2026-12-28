@@ -300,6 +300,19 @@ export type GameEvent =
       readonly at: number;
       readonly tech: AllianceTechId;
       readonly points: number;
+      readonly count?: number;
+    }
+  | {
+      readonly type: "allianceSaid";
+      readonly at: number;
+      readonly hello: boolean;
+      readonly emoji: boolean;
+    }
+  | {
+      readonly type: "evolutionStarted" | "evolutionUndone";
+      readonly at: number;
+      readonly evolution: EvolutionId;
+      readonly level: number;
     }
   | { readonly type: "alliesHelped"; readonly at: number; readonly count: number }
   /** Les alliés ont raccourci le chantier en cours. */

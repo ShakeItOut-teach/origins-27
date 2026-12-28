@@ -27,7 +27,8 @@ seulement jusqu'au dernier signe, retirerait l'énergie sans fin à qui lit deux
    Si le réseau coupe au départ, la visite ou l'ordre redit page cachée est un signe de plus, et coûte lui aussi deux minutes au plus.
    Accepté : c'est rare, et le reste de l'heure est gardé.
 2. **Un signe de vie est une visite ou un ordre, accepté ou refusé**, à l'heure du serveur. Un ordre rejoué n'en est pas un, un combat
-   réglé pendant l'absence non plus.
+   réglé pendant l'absence non plus. Un message de discussion n'en est pas un, même s'il fait avancer une quête.
+   La page restée ouverte refait une visite à minuit et après une telle quête (ADR 0247) : c'est un signe, deux minutes au plus.
 3. **Elle se termine à 60 minutes jouées, ou 24 heures après la naissance.** Ce qui reste est alors perdu.
 4. **L'énergie est pleine à la fin de chaque fenêtre** (choix de Claude), et plus seulement à la fin de l'heure. Le joueur parti revient
    avec de quoi jouer.
@@ -45,15 +46,15 @@ refuse une fenêtre plus longue que l'heure, ou une heure plus longue que le dé
 dit toujours la fin de la fenêtre. Le champ ne s'écrit plus une fois l'heure finie.
 
 - `openWindow` (`packages/core/src/energy.ts`) calcule chaque fenêtre. Trois fonctions l'appellent : `bornEnergy` à la naissance,
-  `hourFromFormer` à la lecture d'une partie 46, et `playerSeen` à chaque signe de vie. `applyOrder` et `stampPresence` passent par `playerSeen`.
+  `hourFromFormer` à la lecture d'une partie 46 ou 47, et `playerSeen` à chaque signe de vie. `applyOrder` et `stampPresence` passent par `playerSeen`.
   Deux signes au même instant ne coûtent rien.
 - `advance` ne sait rien de la présence. La fin d'une fenêtre est un instant daté, comme avant.
 - `energyAt` et `relaunched` prévoient l'énergie d'un instant futur en comptant la fin de la fenêtre. Sans cela, avec des fenêtres de deux
   minutes et des trajets de trois, l'écran se tromperait de place libre à chaque récolte.
 
-**Sauvegarde 47** (`packages/core/src/save-version.ts`, seul endroit où le numéro s'écrit, avec l'exemple figé
-`saves-premiere-heure.fixture.ts`). Une partie 46 dans sa première heure garde son reste, jusqu'à 24 heures après sa naissance :
-`energyAt` disait encore quand elle est née. Une partie 46 dont l'heure est finie n'a rien de plus, car rien ne dit sa naissance.
+**Sauvegarde 48** (`packages/core/src/save-version.ts`, seul endroit où le numéro s'écrit, avec l'exemple figé
+`saves-premiere-heure.fixture.ts`). Une partie 46, ou 47 (celle des dix quêtes, ADR 0247), dans sa première heure garde son reste, jusqu'à 24 heures après sa naissance :
+`energyAt` disait encore quand elle est née. Une partie dont l'heure est déjà finie n'a rien de plus, car rien ne dit sa naissance.
 
 **Site resté ouvert** : il reçoit une partie plus récente que lui et propose de recharger. **Retour arrière** : l'ancien
 moteur refuse ces parties ; on répare en avant, comme pour l'ADR 0241.
@@ -85,7 +86,8 @@ moteur refuse ces parties ; on répare en avant, comme pour l'ADR 0241.
 
 `hourStayed` et `hourLater` ne s'écrivent plus : elles se compteraient à chaque fenêtre. Leurs noms restent lisibles chez le gardien.
 
-`hourUsed` et `hourLost` ne s'écrivent qu'au premier signe venu après la fin de l'heure. Les parties qui n'ont ni l'une ni l'autre sont donc
+`hourUsed` s'écrit à la première visite, au premier ordre ou au premier message qui écrit la partie, venu après la fin de l'heure ; `hourLost`, au
+premier signe. Les parties qui n'ont ni l'une ni l'autre sont donc
 celles dont l'heure court encore et celles dont le joueur n'a plus donné signe après elle, même s'il était revenu pendant. Aucune mesure ne
 compte à part ceux qui ne reviennent jamais. `arrivees` compte chaque joueur une seule fois, pas une fois par saison : ne pas en soustraire
 ces mesures d'une saison à l'autre. Une heure finie par un combat entre joueurs, réglé
@@ -144,7 +146,8 @@ avant, à remesurer après la fusion.
 
 ## Ce qu'on vérifie
 
-- `packages/core/src/energy.test.ts` et `save-first-hour.test.ts` : la règle, le hasard des signes, la réserve, la relecture d'une partie 46.
+- `packages/core/src/energy.test.ts` et `save-first-hour.test.ts` : la règle, le hasard des signes, la réserve, la relecture des parties 46 et 47.
+- `packages/core/src/quests-first-hour.test.ts` et `packages/server/src/chatQuest.test.ts` : les quêtes du jour pendant une pause, un message qui n'est pas un signe.
 - `packages/server/src/firstHour.test.ts` et `sorties.test.ts` : ordre rejoué, deux appareils, retour sans visite, combat pendant l'absence.
 - `packages/client/src/game/firstHour.test.ts` et `journal.test.ts` : page cachée puis revenue, « Refaire » au retour.
 - `packages/bots/src/first-hour.test.ts` : l'heure des robots, d'une traite et en courtes visites.

@@ -179,7 +179,7 @@ défense, à 2 points près) : la Guetteuse passe de 4/11 à 3/7, la Verrière d
 
 Au corps, la branche n'a qu'un nom, le même à l'écran et dans les termes de la biologie
 (`packages/data/src/i18n/fr/paths.ts`) ; la troupe a son mot simple à l'écran (Cuirassée de
-craie, Sphère, Peigne) et son nom savant à part (`packages/data/src/i18n/science.ts`). « Cuirassée
+craie, Sphère, Peigne) et son nom savant à part (`packages/data/src/i18n/science-fr.ts`). « Cuirassée
 de craie » ressemble au nom de la troupe de rang 1 « Cuirassée » (`armored`) : gardé tel que la
 spécification le donne. Les maquettes (RJ-02) ne l'ont pas tranché : la question reste ouverte
 (ADR 0081), elle sera posée avec les captures de l'écran des fourches (RJ-05).

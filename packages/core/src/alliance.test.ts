@@ -273,6 +273,7 @@ describe("donner", () => {
       at: NOW,
       tech: plain,
       points: RULES.donation.points,
+      count: 1,
     });
     const given = step.state;
     expect(given.resources.sugar).toBe(state.resources.sugar - donationCost().sugar);

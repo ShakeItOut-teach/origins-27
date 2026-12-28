@@ -187,6 +187,19 @@ export interface Splicing {
   readonly lots: readonly SpliceLot[];
 }
 
+export interface QuestAlly {
+  readonly slot: number;
+  readonly x: number;
+  readonly y: number;
+  readonly fromX: number;
+  readonly fromY: number;
+}
+
+export interface QuestLaunch {
+  readonly evolution: EvolutionId;
+  readonly level: number;
+}
+
 export interface Quest {
   readonly id: QuestId;
   /** Objectif et avancement : un nombre de fois, ou une quantité en millionièmes d'unité. */
@@ -196,6 +209,8 @@ export interface Quest {
   readonly challenge: boolean;
   /** Son coffre a été ouvert. */
   readonly claimed: boolean;
+  readonly toward?: QuestAlly;
+  readonly launch?: QuestLaunch;
 }
 
 export interface DailyQuests {

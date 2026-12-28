@@ -32,7 +32,7 @@ attend 20 minutes pour chaque point. Sur 43 minutes d'attente dans sa première 
 
 ## Rien n'est ajouté à la sauvegarde
 
-_(Changé par l'ADR 0248 : sauvegarde 47, avec le champ `firstHour`. `energyAt` dit la fin d'une fenêtre de deux minutes, et n'est plus posé à
+_(Changé par l'ADR 0248 : sauvegarde 48, avec le champ `firstHour`. `energyAt` dit la fin d'une fenêtre de deux minutes, et n'est plus posé à
 une heure. Un site resté ouvert propose de recharger, et l'ancien moteur refuse ces parties. Ce qui suit décrit la version 46.)_
 
 L'état ne gardait pas l'instant de naissance. Il gardait `energyAt`, l'instant du dernier point gagné, toujours
@@ -130,7 +130,7 @@ Comptées par le serveur, sans le joueur (`packages/server/src/firstHourMeasure.
 
 - `hourRefill` : une sortie envoyée pendant l'heure a rempli l'énergie ;
 - `hourStayed` : le joueur est encore là dans les 5 minutes qui suivent la fin de l'heure ;
-- `hourLater` : son premier signe après l'heure (visite ou ordre) vient plus tard. Il a pu rester là sans rien envoyer.
+- `hourLater` : son premier signe après l'heure (visite, ordre, ou message de discussion qui écrit la partie, ADR 0247) vient plus tard. Il a pu rester là sans rien envoyer.
 
 Une partie dont la fin de l'heure est passée par un combat entre joueurs, joué avant la visite, n'est pas comptée.
 

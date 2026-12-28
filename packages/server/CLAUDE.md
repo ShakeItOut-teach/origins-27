@@ -78,7 +78,7 @@ Le serveur fait foi. Il reçoit des ordres, appelle `core`, écrit en base.
 - `notes.ts` (`later`, `noteGestures`) : un travail d'après la réponse, qui ne la retarde ni ne la fait échouer ; lu par `play.ts` et
   `friendChests.ts`.
 - `acceptedOrder.ts` : l'ordre d'un corps, seulement s'il est accepté et pas rejoué ; lu par `sortieMeasure.ts`,
-  `donationMeasure.ts`, `splicingMeasure.ts`, `boostMeasure.ts` et `friendChests.ts`.
+  `donationMeasure.ts`, `splicingMeasure.ts`, `boostMeasure.ts`, `questMeasure.ts` et `friendChests.ts`.
 - `donationMeasure.ts` : la mesure des dons (règle C-17, ADR 0203) — à chaque `donate` accepté, un don seul ou un lot,
   combien de dons, et combien à `donations` ou à `helping`, sous un nom à part (`noter_gestes`, noms `DONATION_GESTURES`
   que le client ne peut pas envoyer).
@@ -87,6 +87,12 @@ Le serveur fait foi. Il reçoit des ordres, appelle `core`, écrit en base.
   que le client ne peut pas envoyer, 1000 cellules comptées par lot au plus).
 - `boostMeasure.ts` : la mesure des accélérateurs (règle C-17, ADR 0219) — à chaque `useBoost` accepté, une heure,
   « Finir » ou toute la réserve (`noter_gestes`, noms `BOOST_GESTURES` que le client ne peut pas envoyer).
+- `questMeasure.ts` : la mesure des quêtes (règle C-17, ADR 0247) — à chaque coffre de tâche pris le jour même (`claimQuest` ; ceux rangés à minuit ne sont pas comptés), un nom par quête
+  nouvelle, un seul pour toutes les autres (`noter_gestes`, noms `QUEST_GESTURES` que le client ne peut pas envoyer).
+- `chatQuest.ts` : les quêtes « dites bonjour » et « envoyez un émoji » (ADR 0247) — appelé par `chat.ts` à chaque lecture seule de la
+  discussion, jamais pendant l'envoi : il cherche dans les messages du joueur de moins de deux minutes (`CHAT_COMFORT.questSeconds`) ;
+  `chatWords.ts` reconnaît le bonjour et l'émoji, `handleSaid` (`service.ts`) fait avancer la quête. Seul l'avancement est gardé, jamais le
+  message ; une panne va au journal et la lecture suivante recommence. La réponse dit `quest: true` si elle a avancé.
 - `portraitMeasure.ts` : la mesure de la photo (règle C-17, ADR 0187) — à chaque `choosePortrait`
   accepté, la figure, l'eau et le contour qui changent (`noter_gestes`, sous les noms de
   `portraitGestures`, que le client ne peut pas envoyer). La partie d'avant et celle d'après
@@ -97,7 +103,8 @@ Le serveur fait foi. Il reçoit des ordres, appelle `core`, écrit en base.
 - `firstHourMeasure.ts` : la mesure de l'énergie de la première heure (règle C-17, ADR 0246 et 0248) — `hourRefill` au départ d'une sortie qui l'a
   remplie (lue par `onAccepted`) ; `hourBack` à une visite qui se dit `retour` (la page s'ouvre ou revient), plus de cinq minutes après le dernier signe,
   avec du temps restant, `hourUsed` quand l'heure est jouée
-  en entier, `hourLost` quand le jour est passé avant (lues par `onKept`, à chaque visite et à chaque ordre). Une heure finie par un combat
+  en entier, `hourLost` quand le jour est passé avant (lues par `onKept`, à chaque visite, à chaque ordre et à chaque message qui
+  écrit la partie, `chatQuest.ts`). Une heure finie par un combat
   entre joueurs, joué avant la visite, n'est pas comptée. `hourStayed` et `hourLater` ne s'écrivent plus. Noms `FIRST_HOUR_GESTURES`, que
   le client ne peut pas envoyer.
 - `friends.ts` : naître par le lien d'un ami (ADR 0194) — `/etat` lit `ami` quand la partie n'existe pas ; le moteur range les places

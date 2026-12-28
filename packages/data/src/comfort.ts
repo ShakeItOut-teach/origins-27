@@ -69,5 +69,6 @@ export const CHAT_COMFORT = z
     hideMax: z.int().check(z.gte(1), z.lte(200)),
     takeBackSeconds: z.int().check(z.positive(), z.lte(600)),
     quoteLength: z.int().check(z.gte(10), z.lte(100)),
+    questSeconds: z.int().check(z.gte(30), z.lte(600)),
   })
-  .parse({ hideMax: 50, takeBackSeconds: 120, quoteLength: 60 });
+  .parse({ hideMax: 50, takeBackSeconds: 120, quoteLength: 60, questSeconds: 120 });

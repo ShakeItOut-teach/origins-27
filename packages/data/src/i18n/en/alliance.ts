@@ -95,7 +95,8 @@ export const enAlliance = {
   "state.human": "A human species, like you.",
   "ranking.humans": "{n} human species in the ocean this season, including you.",
   "ranking.humansAlone": "For now, yours is the only human species in the ocean.",
-  "state.ally": "This is an ally: you do not attack it.",
+  "state.ally":
+    "This is an ally: you do not attack it. To move closer, tap a free spot on the map.",
 
   "relation.ally": "ally",
   "relation.enemy": "enemy",

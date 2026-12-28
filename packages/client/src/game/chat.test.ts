@@ -92,4 +92,12 @@ describe("la discussion vue du client (QV-14, QV-15)", () => {
     const down = await askChat(() => Promise.reject(new Error("réseau")), { retirer: 1 });
     expect(down).toEqual({ status: "failed" });
   });
+
+  it("dit qu'une quête est finie quand le serveur le dit, et jamais sinon", async () => {
+    const answer = (more: object) => () =>
+      Promise.resolve(new Response(JSON.stringify({ messages: [], hidden: [], ...more })));
+    expect(await askChat(answer({ quest: true }), {})).toHaveProperty("quest", true);
+    expect(await askChat(answer({}), {})).not.toHaveProperty("quest");
+    expect(await askChat(answer({ quest: "oui" }), {})).not.toHaveProperty("quest");
+  });
 });

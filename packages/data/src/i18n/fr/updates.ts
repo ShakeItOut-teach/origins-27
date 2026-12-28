@@ -2,6 +2,10 @@
 export const frUpdates = {
   "update.hourWaits":
     "Chaque saison, la première heure, où l’énergie se remplit dès qu’elle est vide, ne compte plus que le temps où vous jouez. Quittez le jeu\u00A0: le reste vous attend, jusqu’à {hourWithin} heures après votre première visite de la saison.",
+  "update.allianceQuests":
+    "Des quêtes du jour se font avec votre alliance\u00A0: dire bonjour, envoyer un émoji, faire des dons, aider vos alliés, avancer vers un allié.",
+  "update.playfulQuests":
+    "De nouvelles quêtes du jour\u00A0: ouvrir des coffres de héros, et d’autres qui s’ajoutent à mesure que votre cellule grandit.",
   "update.firstHour":
     "Chaque saison, pendant votre première heure, l’énergie se remplit dès qu’elle est vide. Une partie commencée avant cette nouveauté en profite dès la prochaine saison.",
   "update.queueRunning":

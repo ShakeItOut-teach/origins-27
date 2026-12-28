@@ -247,7 +247,7 @@ describe("l'exemple figé de la version 43 (B-20)", () => {
     return led.flatMap((one) => (one !== undefined && "hero" in one ? [one.hero] : []));
   };
 
-  it("se relit et se réécrit en version 46, les centièmes d'un héros compris", () => {
+  it("se relit et se réécrit en version 48, les centièmes d'un héros compris", () => {
     expect(parsed(SAVE_V43).version).toBe(43);
     const state = deserializeState(SAVE_V43);
     expect(serializeState(state)).toBe(renumbered(SAVE_V43, 43));

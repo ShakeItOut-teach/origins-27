@@ -3,6 +3,7 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
+  "sideEffects": false,
   "exports": {
     ".": "./src/index.ts",
     "./arrival-film": "./src/arrival-film.ts",
@@ -12,6 +13,8 @@
     "./legal": "./src/i18n/legal.ts",
     "./name-reports": "./src/name-reports.ts",
     "./profile-name": "./src/profile-name.ts",
+    "./texts-en": "./src/texts-en.ts",
+    "./texts-fr": "./src/texts-fr.ts",
     "./updates": "./src/updates.ts"
   },
   "dependencies": {

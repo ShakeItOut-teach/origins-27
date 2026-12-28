@@ -124,6 +124,7 @@ describe("donner plusieurs fois en un seul ordre", () => {
         at: NOW,
         tech: plainOf(state),
         points: 5 * RULES.donation.points,
+        count: 5,
       },
     ]);
   });

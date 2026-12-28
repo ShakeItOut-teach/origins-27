@@ -419,10 +419,10 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
   « Recharger ». Suite de R-02 : quand le morceau de la fiche du retour d'un lien ne se
   télécharge pas, le joueur le sait et peut réessayer (fait : `createPart`,
   `client/game/lazyPart.ts`).
-- **Suites, rangées dans d'autres tâches :** après une mise en ligne, `sw.js` garde en réserve
-  la page que le site renvoie à la place d'un morceau disparu : « Réessayer » ne peut alors
-  pas réussir, « Recharger » répare (R-41) ; le journal de `client/game/crash.ts` n'est lu par
-  aucun code, et les erreurs hors rendu ne sont pas notées (R-127) ; la descente du plafond
+- **Suites, rangées dans d'autres tâches :** après une mise en ligne, le site renvoie la
+  page du jeu à la place d'un morceau disparu : « Réessayer » ne peut alors pas réussir,
+  « Recharger » répare (R-41 ; depuis le 28/12/2026, `sw.js` ne garde plus cette page) ;
+  le journal de `client/game/crash.ts` n'est lu par aucun code, et les erreurs hors rendu ne sont pas notées (R-127) ; la descente du plafond
   de poids (R-52). Sans tâche encore, à proposer : une planche fixe par palier (un débutant
   dont l'appareil ne peut pas animer voit une cellule avec des organites qu'il n'a pas) ;
   une autre issue que « Recharger » quand la même erreur revient à chaque chargement ; le
@@ -1489,10 +1489,15 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
   application ouverte garde son ancien code sans limite (`sw.js:13-15`, `main.tsx:71-75`).
 - **Terminé quand :** seuls les fichiers de la version en ligne restent ; mise à jour au retour
   au premier plan, rechargement à un moment calme ; livre le contrôle **F-21 « test du
-  programme de mise en réserve »**. Suite de R-04 : la réserve ne garde que des réponses
-  JavaScript ou CSS (aujourd'hui, après une mise en ligne, la page renvoyée à la place d'un
-  morceau disparu est gardée sous son nom), et l'écran dit qu'une nouvelle version est là au
-  lieu de proposer un nouvel essai qui ne peut pas réussir.
+  programme de mise en réserve »**. Suite de R-04 : l'écran dit qu'une nouvelle version est
+  là au lieu de proposer un nouvel essai qui ne peut pas réussir.
+- **Fait le 28/12/2026 :** la page renvoyée à la place d'un fichier absent n'est plus gardée sous
+  son nom, et une page déjà gardée ainsi est remplacée dès que le fichier revient. `sw.js` rend
+  une erreur à sa place : l'hébergeur la dit bonne 4 heures, et l'onglet la resservirait sans
+  rien redemander (`serviceWorker.test.ts`, `scripts/essais/langue-seule.cjs`). Une réserve
+  pleine, ou qui refuse de s'ouvrir ou de se lire, n'empêche plus de servir ce que le réseau a
+  rendu ; un téléchargement coupé laisse toujours la place à la page gardée. Sous `/assets/`,
+  `public/assets/404.html` fait rendre un vrai 404 (ADR 0245).
 - **Attend :** rien
 - **Écarts couverts :** socle n° 16, 17
 
@@ -1663,7 +1668,10 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
   déjà à la demande, et le premier chargement pèse 225,1 Ko. Restent ici : l'ADR et la descente
   du plafond de `budgets.json` à 250 Ko, la police `opsz-italic.css`, les fiches encore dans
   le premier chargement. Le 25/12/2026, les textes des écrans du gardien viennent avec eux
-  (ADR 0202) : 362,9 Ko, contre 374,5.
+  (ADR 0202) : 362,9 Ko, contre 374,5. Le 28/12/2026, le premier chargement ne porte que la
+  langue du joueur (ADR 0245) : 341,5 Ko, contre 369,5. Reste aussi, de la décision 8 de
+  l'ADR 0152 : sortir les textes des vues à la demande (`hero.*`, `story.*`, `cut.*`,
+  `arrival.*`, 3,0 Ko).
 - **Attend :** rien (R-04 est faite)
 - **Écarts couverts :** écrans n° 28 ; socle n° 15
 
