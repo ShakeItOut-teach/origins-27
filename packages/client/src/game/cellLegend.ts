@@ -1,7 +1,7 @@
 import { boostChoices } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { organelleWaiting } from "./buildingHomes";
-import { queueLines, runningLine } from "./buildQueue";
+import { queueLines, queueShown, runningLine } from "./buildQueue";
 import { nextStepFact } from "./cellFacts";
 import { cellSlots } from "./cellSlots";
 import { factIcons, legendOf, line } from "./facts";
@@ -30,7 +30,7 @@ export function cellLegend(
 ): LegendEntry[] {
   const icons: (FactIcon | "level")[] = [];
   if (cellSlots(state).some((slot) => slot.level > 0)) icons.push("level");
-  if (state.buildQueue.length > 0) icons.push(line("queue"));
+  if (queueShown(state)) icons.push(line("queue"));
   const step = nextStep(state);
   if (step !== null) icons.push(...factIcons([nextStepFact(lang, step)]));
   const entries = legendOf(lang, icons);

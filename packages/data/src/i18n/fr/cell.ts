@@ -122,6 +122,7 @@ export const frCell = {
   "action.queue": "Mettre en file",
   "queue.label": "File des chantiers",
   "queue.open": "File des chantiers\u00A0: {list}",
+  "queue.openRunning": "File des chantiers\u00A0: rien n’attend après le chantier en cours",
   "queue.what": "{o}, vers le niveau {n}",
   "queue.here": "En file : niveau {n}.",
   "queue.full": "La file est pleine : {n} chantiers attendent déjà.",

@@ -10,7 +10,8 @@ décision 17, sans objet) et l'ADR 0182 (§ 7, les pastilles). Change la § 6, l
 G-01, G-04, G-05 et G-07 de la charte (`docs/identite/charte.md`).
 
 Changée en partie par l'ADR 0244 (28/12/2026) : la fiche de la file montre aussi, en tête, le chantier en
-cours et les boutons des accélérateurs.
+cours et les boutons des accélérateurs ; le bouton de la file paraît dès qu'un chantier avance, même
+quand rien n'attend.
 
 ## Contexte
 

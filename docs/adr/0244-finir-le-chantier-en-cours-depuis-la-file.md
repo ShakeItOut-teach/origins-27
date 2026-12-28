@@ -2,9 +2,9 @@
 
 Date : 2026-12-28 · État : acceptée pour la demande du propriétaire ; les choix de Claude listés à la fin
 sont à confirmer.
-Change en partie l'ADR 0179 (§ 4, ce que montre la fiche de la file). Suit l'ADR 0219 (les boutons des
-accélérateurs). Aucun chiffre d'équilibre, aucune règle du jeu, aucun ordre nouveau : l'écran
-envoie l'ordre `useBoost` qui existe déjà.
+Change en partie l'ADR 0179 (§ 4, ce que montre la fiche de la file, et quand paraît son bouton). Suit
+l'ADR 0219 (les boutons des accélérateurs). Aucun chiffre d'équilibre, aucune règle du jeu, aucun ordre
+nouveau : l'écran envoie l'ordre `useBoost` qui existe déjà.
 
 ## Contexte
 
@@ -20,6 +20,15 @@ les accélérations finissent un chantier, et seulement celui en cours. » Sa r�
 
 > « Seulement le chantier en cours »
 
+La revue de la branche a montré qu'un chantier en cours sans rien en attente laissait ce « Finir »
+inatteignable : le bouton de la file n'existait que si un chantier attendait. La session qui coordonne lui
+a demandé, mot pour mot : « Bouton « Finir » dans la file : quand un chantier est en cours mais qu'aucun
+autre n'attend, le bouton de la file (sous la cellule) n'existe pas, donc on ne peut finir ce chantier que
+depuis la fiche de l'organite. Le bouton de la file doit-il apparaître quand même, dès qu'un chantier est
+en cours ? » Sa réponse, mot pour mot :
+
+> « Oui, dès qu'un chantier avance (Recommandé) »
+
 ## Décision
 
 1. **Le chantier en cours est la première ligne de la fiche de la file**, sans rang : l'organite et le
@@ -30,8 +39,8 @@ les accélérations finissent un chantier, et seulement celui en cours. » Sa r�
    voix, le même « Annuler » dans la minute. Une ligne qui attend n'en a aucun : elle les reçoit quand elle
    monte en tête.
 3. **Rien de plus que ce que `boostChoices` propose** : rien avant le palier des accélérateurs, rien sans
-   réserve, jamais un bouton éteint (F-03). La ligne du chantier en cours, elle, se montre dès que la file
-   existe : le chantier et son minuteur sont déjà sur la lame.
+   réserve, jamais un bouton éteint (F-03). La ligne du chantier en cours, elle, se montre chaque fois que
+   la fiche est ouverte et qu'un chantier avance.
 4. **La fiche reste ouverte tant qu'un chantier avance**, même quand la file s'est vidée : après « Finir »,
    le dernier chantier monté en tête se finit aussi d'ici. Elle se ferme quand plus rien n'avance.
 5. **Un toucher de trop ne part pas** : la ligne en tête reste le même élément quand le chantier suivant y
@@ -41,6 +50,12 @@ les accélérations finissent un chantier, et seulement celui en cours. » Sa r�
    réserve, « vos accélérateurs ne suffisent plus. Les coffres en donnent » (G-38). Cela vaut aussi pour
    la fiche de l'organite et le panneau des évolutions, qui partagent ces boutons. Un toucher accepté
    efface la phrase.
+7. **Le bouton de la file paraît dès qu'un chantier avance, même quand rien n'attend** (choix du
+   propriétaire, cité plus haut). Il ne montre alors que l'icône de la file, sur une place tactile de 44 px
+   (`--touch`), et ouvre la fiche avec la seule ligne du chantier en cours. Il n'existe pas avant le palier
+   de la file (`buildQueue` dans la table de déblocage, F-03), ni sans chantier et sans file. Sa voix dit
+   « File des chantiers : rien n'attend après le chantier en cours » (« Worksite queue: nothing waits after
+   the current worksite »). L'icône de la file entre alors aussi dans le « ? » de la Cellule (G-60).
 
 ## Ce qu'on mesure (C-17)
 
@@ -57,7 +72,11 @@ le bouton de la file sert.
   retire quand la file est vide ; la ligne en tête qui garde sa place et sa clé ; un ordre refusé pas compté.
 - `ui/BoostRefused.test.ts` : un « Finir » refusé, sur l'appareil ou par le serveur, dit pourquoi ; la fiche
   de l'organite et le panneau des évolutions rendent la réponse de l'ordre.
-- `ui/BuildQueueHeld.test.ts` : la fiche reste ouverte tant qu'un chantier avance.
+- `ui/BuildQueueHeld.test.ts` : la fiche reste ouverte tant qu'un chantier avance ; le bouton de la file
+  paraît avec un chantier en cours et rien en attente, et ouvre la fiche avec la seule ligne en tête ; sans
+  chantier ni file, ou avant le palier de la file, pas de bouton.
+- `ui/BuildQueue.test.ts` : ce bouton seul, en icône, sa voix en français et en anglais, sa place de 44 px.
+- `game/cellFacts.test.ts` : l'icône de la file dans le « ? » de la Cellule dès qu'un chantier avance.
 - `ui/QueueSheet.test.ts` : les lignes qui attendent, inchangées, et le retrait par l'ordre `unqueue`.
 
 ## Fichier de la barrière touché
@@ -75,3 +94,5 @@ est ajouté.
 - Sur un petit téléphone et dans la fiche de côté de l'ordinateur, les deux boutons passent l'un sous
   l'autre ; la fiche, bornée au demi-écran, défile alors dans sa place, la ligne en tête toujours visible à
   l'ouverture.
+- Quand rien n'attend, le bouton de la file ne montre que l'icône de la file, pas la gravure du chantier
+  en cours : ce chantier et son minuteur sont déjà sur la lame.

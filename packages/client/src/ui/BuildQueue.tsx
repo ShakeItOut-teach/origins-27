@@ -1,7 +1,7 @@
 import type { PlayerState } from "@o27/core";
 import type { Order } from "@o27/data";
 import { useRef } from "react";
-import { queuedNames } from "../game/buildQueue";
+import { queueShown, queuedNames } from "../game/buildQueue";
 import { noteGesture } from "../game/gestures";
 import { useKeptOpen } from "../game/keptOpen";
 import { gravureUrl } from "../game/slideGravure";
@@ -22,7 +22,7 @@ export function BuildQueue(props: {
   const trigger = useRef<HTMLButtonElement>(null);
   return (
     <>
-      {queue.length > 0 && (
+      {queueShown(state) && (
         <button
           ref={trigger}
           type="button"

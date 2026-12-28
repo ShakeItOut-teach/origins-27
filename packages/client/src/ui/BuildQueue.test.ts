@@ -31,6 +31,25 @@ describe("la file des chantiers, une rangée sous la lame (ADR 0179)", () => {
     expect(shown(createPlayer(7, 0, 1000))).toBe("");
   });
 
+  it("paraît seule, en icône, quand un chantier avance et que rien n'attend, et le dit à voix haute", () => {
+    const running: PlayerState = {
+      ...queued(),
+      buildQueue: [],
+      construction: { organelle: "vacuole", toLevel: 7, endsAt: 5000, helped: false },
+    };
+    const html = shown(running);
+    expect(html.match(/<button/g)).toHaveLength(1);
+    expect(html).not.toContain("<img");
+    expect(html).toContain('data-icon="queue"');
+    expect(html).toContain(
+      'aria-label="File des chantiers\u00A0: rien n’attend après le chantier en cours"',
+    );
+    expect(shown(running, "en")).toContain(
+      'aria-label="Worksite queue: nothing waits after the current worksite"',
+    );
+    expect(declared(sheet("BuildQueue.css"), ".build-queue", "min-width")).toBe("var(--touch)");
+  });
+
   it("un seul bouton : une gravure et son niveau visé par chantier, dans l'ordre, sans un mot", () => {
     const html = shown(queued());
     expect(html.match(/<button/g)).toHaveLength(1);

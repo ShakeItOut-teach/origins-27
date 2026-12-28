@@ -12,6 +12,7 @@ import { line } from "./facts";
 import type { Fact } from "./facts";
 import { fillText, formatDuration, translate } from "./text";
 import type { Lang } from "./text";
+import { isVisible } from "./unlock";
 
 /** Une ligne de la file, en faits : chacun ses icônes, ses chiffres et sa phrase. */
 export interface QueueLine {
@@ -39,7 +40,15 @@ const queuedName = (lang: Lang, organelle: OrganelleId, toLevel: number): string
     n: toLevel,
   });
 
+export function queueShown(state: PlayerState): boolean {
+  return (
+    isVisible("buildQueue", state.tier) &&
+    (state.buildQueue.length > 0 || state.construction !== null)
+  );
+}
+
 export function queuedNames(state: PlayerState, lang: Lang): string {
+  if (state.buildQueue.length === 0) return translate(lang, "queue.openRunning");
   const names = state.buildQueue.map((one) => queuedName(lang, one.organelle, one.toLevel));
   return fillText(translate(lang, "queue.open"), {
     list: new Intl.ListFormat(lang, { type: "unit" }).format(names),
