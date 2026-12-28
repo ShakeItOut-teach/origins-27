@@ -1,12 +1,13 @@
-import { MICRO, allySpot, questIsAmount, questReady, questsRenewAt } from "@o27/core";
+import { MICRO, allySpot, questIsAmount, questReady, questsRenewAt, rivalName } from "@o27/core";
 import type { PlayerState, Quest, QuestAlly } from "@o27/core";
 import { BALANCE } from "@o27/data";
 import type { TextKey } from "@o27/data";
 import { useState } from "react";
 import type { ChestLoot } from "../game/chestLoot";
+import { noteGesture } from "../game/gestures";
 import { requestMapFocus } from "../game/mapFocus";
 import { useUnnamed } from "../game/nameVeil";
-import { rivalOrUnknown } from "../game/reportText";
+import { organismName } from "../game/organismName";
 import { bonusChestFact, renewFact, takenFact, taskChestFact } from "../game/heroFacts";
 import { readyFirst, rowsIn } from "../game/questOrder";
 import { countOf, fillText, translate } from "../game/text";
@@ -45,7 +46,10 @@ function Task(props: Props & { readonly quest: Quest; readonly index: number }) 
   const target = inUnits(quest, quest.target);
   const now = inUnits(quest, Math.min(quest.progress, quest.target));
   const { name } = useUnnamed({
-    name: toward === undefined ? "" : rivalOrUnknown(lang, state, allyId(toward), "inSentence"),
+    name:
+      toward === undefined
+        ? ""
+        : organismName(lang, rivalName(state, allyId(toward))) || t("reports.someAlly"),
   });
   const asked = fillText(t(`quest.${quest.id}`), {
     n: String(target),
@@ -64,10 +68,11 @@ function Task(props: Props & { readonly quest: Quest; readonly index: number }) 
             className="button button-quiet button-small hero-task-see"
             data-testid="quest-ally"
             onClick={() => {
+              noteGesture("questAllyMap");
               requestMapFocus(allySpot(state, toward), allyId(toward));
             }}
           >
-            {t("quest.seeAlly")}
+            {t("battle.foeAt.show")}
           </button>
         )}
       </span>

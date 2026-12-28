@@ -55,7 +55,6 @@ export const frRanking = {
   "quest.helpAllies": "Aidez {n} fois vos alliés",
   "quest.takeGift": "Prenez le cadeau du jour de votre alliance",
   "quest.nearAlly": "Avancez de {n} cases vers {name}",
-  "quest.seeAlly": "Voir sur la carte",
   "quest.challengeRaid": "Gagnez une attaque contre un rival",
   "quest.challengeRaids": "Gagnez {n} attaques contre des rivaux",
 

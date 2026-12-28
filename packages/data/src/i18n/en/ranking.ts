@@ -54,9 +54,8 @@ export const enRanking = {
   "quest.sayHello": "Say hello in your alliance chat",
   "quest.sendEmoji": "Send an emoji in your alliance chat",
   "quest.helpAllies": "Help your allies {n} times",
-  "quest.takeGift": "Take your alliance’s gift of the day",
-  "quest.nearAlly": "Move {n} cells closer to {name}",
-  "quest.seeAlly": "See on the map",
+  "quest.takeGift": "Take your alliance’s daily gift",
+  "quest.nearAlly": "Move {n} spots closer to {name}",
   "quest.challengeRaid": "Win an attack against a rival",
   "quest.challengeRaids": "Win {n} attacks against rivals",
 

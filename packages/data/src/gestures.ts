@@ -264,6 +264,7 @@ export const GESTURES = [
   "questTripTold",
   "questTripOff",
   "questTripOn",
+  "questAllyMap",
   ...TUTORIAL_GESTURES,
   ...TUTORIAL_TIMING_GESTURES,
   ...HELP_GESTURES,

@@ -100,6 +100,7 @@ export const enGuardGestures = {
   "gesture.questTripTold": "Finished quest: 3rd chest explanation shown",
   "gesture.questTripOff": "Finished quest: no longer taken to the chest",
   "gesture.questTripOn": "Finished quest: taken to the chest again",
+  "gesture.questAllyMap": "Ally quest: “Show on the map”",
   "gesture.chestAll": "Chests opened at once",
   "gesture.questKept": "Forgotten quests turned into chests",
   "gesture.undo": "Launch undone within the minute",

@@ -130,6 +130,19 @@ describe("les notes de mise à jour (ADR 0100, point 8)", () => {
     expect(first(/espèce humaine/)).toBe(BALANCE.rivals.versus.tier);
   });
 
+  it("l'alliance, les prédateurs et les accélérateurs ne se lisent pas avant leur palier (F-03)", () => {
+    const told = [
+      [/alliance|allié|\bdons?\b/i, /alliance|\bally\b|allies|donat/i, elementTier("alliances")],
+      [/prédateur/i, /predator/i, elementTier("predators")],
+      [/accélér/i, /speed up|booster/i, orderTier("useBoost")],
+    ] as const;
+    for (const { id, shows } of UPDATES)
+      for (const [french, english, tier] of told) {
+        if (!french.test(fr[`update.${id}`]) && !english.test(en[`update.${id}`])) continue;
+        expect(elementTier(shows), id).toBeGreaterThanOrEqual(tier ?? 0);
+      }
+  });
+
   it("le nouvel APEX n'est annoncé qu'à qui a la course (BP-04, F-03)", () => {
     const note = UPDATES.find((entry) => entry.id === "apexAllLevels");
     expect(note?.shows).toBe("apexRace");
