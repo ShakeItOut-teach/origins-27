@@ -8,6 +8,7 @@ contrôles du grand pilleur se jugent en médiane, avec les mêmes limites. Chan
 de l'évolution choisie se décolle pendant qu'une évolution est en cours. Suit l'ADR 0082 (la minute d'« Annuler ») et l'ADR 0062 (les gestes
 comptés).
 
+Changé en partie par l'ADR 0255 : la recherche des cellules filles s'accélère et se finit aussi, avec ses propres compteurs.
 Changé en partie par l'ADR 0242 : dans le monde 27, le grand pilleur n'a plus à sortir parmi les dix premiers.
 
 **La sauvegarde passe de la version 44 à la 45** (B-20, C-16). Pas de migration de la base, aucun chiffre d'équilibre changé, aucune règle du
