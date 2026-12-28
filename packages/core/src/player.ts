@@ -75,11 +75,9 @@ export function createPlayer(
     paths: noChoices(),
     alliance: null,
     daily: { day: 0, wins: 0, losses: 0 },
-    ...{ boostMs: 0, startBoostMs: 0 },
+    ...{ boostMs: 0, startBoostMs: 0, autoHarvest: false, autoNext: null },
     drills: fill(DRILL_IDS, 0),
-    ...{ autoHarvest: false, autoNext: null },
-    buildQueue: [],
-    apex: null,
+    ...{ buildQueue: [], apex: null },
     reports: [],
     // Aucun coffre, aucun tuto récompensé : ce que relit une sauvegarde qui n'en a pas.
     ...readExtras({}),

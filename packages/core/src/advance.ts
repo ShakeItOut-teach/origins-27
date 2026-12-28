@@ -12,7 +12,7 @@ import { earnChest } from "./chests";
 import { contestStep } from "./contest";
 import { energyAt, firstHourEnd, windowClosed } from "./energy";
 import { earnHeroChests, nucleusHeroChests } from "./hero-chests";
-import { harvestAgain, harvestResumesAt, resumeHarvest, stillAwaited } from "./auto-resume";
+import { harvestAgain, harvestResumesAt, resumedAfter } from "./auto-resume";
 import { anoxiaEdge } from "./events";
 import { leviathanDue, leviathanStrike } from "./leviathan";
 import { moveArrives } from "./moves";
@@ -214,7 +214,7 @@ function settle(state: PlayerState, now: number): PlayerState {
  * Ce qui peut arriver pendant l'absence. À la même milliseconde, l'ordre est fixe : minuit,
  * chantier, recherche, recherche d'un rang, naissance, expédition, chasse, attaque envoyée,
  * renforts, arrivée d'un déplacement, attaque subie, APEX, Léviathan, famine, récolte
- * automatique qui repart (ADR 0236). Minuit passe avant
+ * automatique qui repart. Minuit passe avant
  * tout le reste : ce qui arrive à minuit pile compte pour le nouveau jour. Le chantier d'abord
  * ensuite : la réserve agrandie accueille le butin.
  */
@@ -373,14 +373,6 @@ const HANDLERS: Readonly<Record<Kind, (ready: PlayerState, at: number) => Step>>
   again: idle,
 };
 
-function resumed(step: Step): Step {
-  if (!stillAwaited(step.state, step.state.now)) return step;
-  const again = resumeHarvest(step.state);
-  return again.events.length === 0
-    ? step
-    : { state: again.state, events: [...step.events, ...again.events] };
-}
-
 /** Après chaque événement : paliers, alliance, concours, quêtes, bilans et rapports à jour. */
 function settleTurn(step: Step, at: number): Step {
   const tiers = evaluateTier(step.state, at);
@@ -421,7 +413,7 @@ export function advanceTurn(current: PlayerState, now: number): Step | null {
   if (batch !== null) return batch;
   const ready = produce(rested(current, at), at);
   const step = kind === undefined ? idle(ready) : HANDLERS[kind](ready, at);
-  return settleTurn(kind === "birth" || kind === "splice" ? step : resumed(step), at);
+  return settleTurn(kind === "birth" || kind === "splice" ? step : resumedAfter(step), at);
 }
 
 /**

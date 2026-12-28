@@ -10,7 +10,7 @@ const NEVER = Number.POSITIVE_INFINITY;
 
 const inOcean = (place: string): boolean => /^[dv]:/.test(place);
 
-export const stillAwaited = (state: PlayerState, at: number): boolean =>
+const stillAwaited = (state: PlayerState, at: number): boolean =>
   at <= (state.presence?.at ?? at) + AWAY_MS;
 
 const onHold = (state: PlayerState): boolean => state.move !== null || inFirstHour(state);
@@ -38,6 +38,13 @@ export function resumeHarvest(state: PlayerState): Step {
   if (!leavableAt(ready, autoNext).some((at) => at <= now)) return waiting;
   const step = harvestAgain(ready, autoNext);
   return step.state.autoNext === null ? step : waiting;
+}
+
+export function resumedAfter(step: Step): Step {
+  if (!stillAwaited(step.state, step.state.now)) return step;
+  const again = resumeHarvest(step.state);
+  if (again.events.length === 0) return step;
+  return { state: again.state, events: [...step.events, ...again.events] };
 }
 
 export function harvestResumesAt(state: PlayerState): number {
