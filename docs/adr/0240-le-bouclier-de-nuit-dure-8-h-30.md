@@ -22,7 +22,7 @@ Le 08/12/2026, il avait demandé de « baisser les deux très faiblement », la 
 1. `rivals.night.hours` : 7,5 → **8,5** (`packages/data/src/rivals.ts`). Un seul chiffre ; le moteur, le serveur et le site le lisent tous là.
 2. Le reste du bouclier ne change pas : l'heure se choisit une fois par 24 heures, attaquer fait perdre la nuit en cours, et la suivante revient.
 3. L'écran Défense, le tuto « Régler sa nuit » et la FAQ écrivent « 8 h 30 » en français comme en anglais. Une note de nouveautés l'annonce sans chiffre (choix de Claude, à
-   confirmer).
+   confirmer). Tant que l'heure n'est pas choisie, l'écran Défense et la FAQ le disent ; le bouton s'appelle « Régler ma nuit » (choix de Claude, à confirmer).
 
 ## Le jour de la mise en ligne
 

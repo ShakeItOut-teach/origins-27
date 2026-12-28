@@ -47,8 +47,19 @@ describe("le bouclier de nuit, dans la rubrique Défense (ADR 0240)", () => {
   it("sa durée s'écrit « 8 h 30 » en français et en anglais", () => {
     for (const lang of ["fr", "en"] as const) {
       const screen = html(asleep(1), lang);
-      expect(screen).toContain(fillText(translate(lang, "label.night"), { t: "8 h 30" }));
-      expect(screen).toContain(fillText(translate(lang, "label.nightHint"), { t: "8 h 30" }));
+      expect(screen).toContain(fillText(translate(lang, "label.night"), { t: "8\u00A0h\u00A030" }));
+      expect(screen).toContain(
+        fillText(translate(lang, "label.nightHint"), { t: "8\u00A0h\u00A030" }),
+      );
+    }
+  });
+
+  it("une nuit jamais réglée : l'écran le dit, sans la promettre", () => {
+    const t = "8\u00A0h\u00A030";
+    for (const lang of ["fr", "en"] as const) {
+      const screen = html({ ...asleep(1), nightStart: null }, lang);
+      expect(screen).toContain(fillText(translate(lang, "label.nightNone"), { t }));
+      expect(screen).not.toContain(fillText(translate(lang, "label.nightHint"), { t }));
     }
   });
 

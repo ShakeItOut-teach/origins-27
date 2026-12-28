@@ -21,6 +21,9 @@ const LATE = 23;
 const draftOf = (hour: number, kept: number | null): "" | undefined =>
   hour === (kept ?? LATE) ? undefined : "";
 
+const nightHint = (kept: number | null): TextKey =>
+  kept === null ? "label.nightNone" : "label.nightHint";
+
 /**
  * Se défendre : sa défense, les attaques en route, le bouclier, le mode absent et l'heure de la
  * nuit.
@@ -90,11 +93,9 @@ export function DefensePanel({ state, lang, onOrder, incoming }: Props) {
         data-draft={nightRest > 0 ? undefined : draftOf(hour, localHour)}
       >
         <label htmlFor="night-hour">{t("label.night").replace("{t}", nightLength)}</label>
-        {nightRest > 0 ? (
+        {nightRest > 0 && localHour !== null ? (
           <strong data-testid="night-hour">
-            {localHour === null
-              ? t("label.nightNone")
-              : t("label.hourOf").replace("{n}", String(localHour))}
+            {t("label.hourOf").replace("{n}", String(localHour))}
           </strong>
         ) : (
           <>
@@ -129,7 +130,7 @@ export function DefensePanel({ state, lang, onOrder, incoming }: Props) {
         <p className="away-hint">
           {nightRest > 0
             ? t("label.nightResting").replace("{t}", formatAway(nightRest, lang))
-            : t("label.nightHint").replace("{t}", nightLength)}
+            : t(nightHint(localHour)).replace("{t}", nightLength)}
         </p>
       </div>
     </div>
