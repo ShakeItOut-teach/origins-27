@@ -312,18 +312,8 @@ describe("les autres écrans du passage", () => {
   );
 
   it.each([
-    [
-      "fr",
-      "Vous retrouvez la partie",
-      "Celle du navigateur est gardée",
-      "Rouvrir ma partie d’avant",
-    ],
-    [
-      "en",
-      "You are back in the game",
-      "The one in the browser is kept",
-      "Open my previous game again",
-    ],
+    ["fr", "vous la retrouvez", "Celle du navigateur est gardée", "Rouvrir ma partie d’avant"],
+    ["en", "you are back in it", "The one in the browser is kept", "Open my previous game again"],
   ] as const)(
     "la partie d'ici ne s'ouvre plus : l'écran dit où est l'autre, et comment la rouvrir (%s)",
     (lang, back, other, way) => {

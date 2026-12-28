@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { PASSAGE_KEY, readPassage, savePassage } from "./passageRecord";
+import { loadSession } from "./session";
 import { SESSION_KEY, openGate, reachable, slipIn } from "./passageServer.fixture";
 import type { Device, Page, PassageServer } from "./passageServer.fixture";
 import {
@@ -316,6 +317,23 @@ describe("ramener sa partie ici", () => {
     await expect.poll(() => later.desk?.view().kind).toBe("done");
     expect(player(server, browser)).toBe("APPLI");
     expect(back.desk?.waits()).toBeNull();
+  });
+
+  it("la partie ramenée ne s'ouvre plus : le compte de l'étape devient la partie d'ici", async () => {
+    const { server, browser, app, back, bring } = await comingBack();
+    await bring();
+    const guest = guestIn(browser);
+    await typeCode(server, app, codeOn(back));
+    server.watchers.push((path) => {
+      if (path.endsWith("/etat")) server.players.delete("APPLI");
+      return null;
+    });
+    void back.desk?.poll();
+    await expect.poll(() => back.desk?.view()).toEqual({ kind: "refused", keep: "coming" });
+    expect(guest).not.toBeNull();
+    expect(loadSession(browser.storage, SESSION_KEY)).toEqual(guest);
+    expect(readPassage(browser.storage)).toBeNull();
+    expect(server.erased).toEqual([]);
   });
 
   it("une partie ouverte par un lien pendant ce temps n'est jamais écrasée", async () => {

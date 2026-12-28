@@ -67,6 +67,8 @@ celle non choisie ». Elle vaut pour ce passage, pas pour le retour d'un lien pa
     elle qui a répondu. Un choix fait face à un autre compte que celui du moment ne vaut plus : rien n'est effacé. Pendant un passage engagé (`wait`,
     `give`, `swap`), une partie gardée ne se rouvre pas. Le compte ouvert pour suivre une partie donnée, ou pour la ramener, ne sert qu'à cela : il reste
     dans l'étape, jamais à la place de la session.
+    Une exception : si la partie ramenée ne s'ouvre plus, il devient la partie d'ici, pour que le joueur ne reste pas sans jeu ; une partie ouverte
+    entre-temps reste parmi les parties gardées.
 14. **L'écran du passage se fait attendre à vue** (F-05). Au bout de 400 ms, « Un instant… » ; au bout de dix secondes, ou si le fichier manque,
     « Le jeu ne répond pas » et « Réessayer ». Aucune clé ne bouge pendant ce temps, et le passage s'ouvre s'il finit par arriver.
     Une erreur d'affichage propose de recharger, sans toucher à l'étape.

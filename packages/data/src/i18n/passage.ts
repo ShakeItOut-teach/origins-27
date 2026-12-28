@@ -99,7 +99,8 @@ export const frPassage = {
   "passage.done.notify":
     "Pour que le téléphone vous prévienne, allumez les notifications dans «\u00a0Ma partie\u00a0», onglet Réglages.",
   "passage.refused.title": "Cette partie ne s’ouvre pas",
-  "passage.refused.text": "Rien n’a été effacé. Vous retrouvez la partie qui était déjà ici.",
+  "passage.refused.text":
+    "Rien n’a été effacé. S’il y avait déjà une partie ici, vous la retrouvez.",
   "passage.refused.kept":
     "Rien n’a été effacé, mais la partie qui était déjà ici ne s’ouvre plus. Celle {of} est gardée sur cet appareil.",
   "passage.refused.way":
@@ -206,7 +207,7 @@ export const enPassage = {
   "passage.done.notify":
     "To have your phone alert you, turn notifications on in “My game”, Settings tab.",
   "passage.refused.title": "This game does not open",
-  "passage.refused.text": "Nothing was erased. You are back in the game that was already here.",
+  "passage.refused.text": "Nothing was erased. If a game was already here, you are back in it.",
   "passage.refused.kept":
     "Nothing was erased, but the game that was already here no longer opens. The one {of} is kept on this device.",
   "passage.refused.way": "To play it, tap “Continue”, then “Open my previous game again”.",
