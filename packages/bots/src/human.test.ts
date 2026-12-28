@@ -1,5 +1,12 @@
-import { APEX_ORGANELLES, createPlayer, evolutionBonus, nucleusHeroChests } from "@o27/core";
-import type { Heroes } from "@o27/core";
+import {
+  APEX_ORGANELLES,
+  createPlayer,
+  evolutionBonus,
+  inFirstHour,
+  nightEnd,
+  nucleusHeroChests,
+} from "@o27/core";
+import type { Heroes, PlayerState } from "@o27/core";
 import { BALANCE, EVOLUTION_IDS, HEROES, HERO_IDS, OrderSchema, SEASON_DAYS } from "@o27/data";
 import type { HeroId } from "@o27/data";
 import { describe, expect, it, vi } from "vitest";
@@ -54,6 +61,42 @@ describe("les évolutions comptées au maximum par les jalons du robot", () => {
       },
     };
     expect(toppedEvolutions(state)).toEqual(["frenzy"]);
+  });
+});
+
+describe("la nuit du robot (ADR 0240)", () => {
+  const DAYS = 6;
+  const visits: number[] = [];
+  const evenings: PlayerState[] = [];
+  simulateHuman({
+    ...HUMAN_TEN_A_DAY,
+    days: DAYS,
+    seed: 7,
+    worldSeed: 27,
+    slot: 4,
+    observe: {
+      order(_order, _result, before) {
+        visits.push(before.now);
+      },
+      dayEnd(state) {
+        evenings.push(state);
+      },
+    },
+  });
+  const lastNight = evenings[DAYS - 1];
+  const bedtime = SEASON_START + (DAYS - 1) * DAY + 23 * HOUR;
+  const quarters = Array.from({ length: 32 }, (_, i) => bedtime + i * 15 * MINUTE);
+
+  it("il ne vient jamais entre 23 h et 7 h de son heure", () => {
+    const hours = visits.map((at) => ((at - SEASON_START) % DAY) / HOUR);
+    expect(Math.min(...hours)).toBeGreaterThanOrEqual(7);
+    expect(Math.max(...hours)).toBeLessThan(23);
+  });
+
+  it("la nuit du robot couvre son sommeil", () => {
+    if (lastNight === undefined) throw new Error("dernier soir attendu");
+    const exposed = quarters.filter((at) => nightEnd(lastNight, at) <= at);
+    expect(exposed.map((at) => ((at - SEASON_START) % DAY) / HOUR)).toEqual([]);
   });
 });
 
@@ -386,6 +429,7 @@ describe("le joueur qui vient quatre fois par jour (ADR 0141)", () => {
 describe("le joueur arrivé en retard (cinq jours joués sur vingt-deux)", () => {
   const orderDays: number[] = [];
   const orderTimes: number[] = [];
+  const firstHour: boolean[] = [];
   const late = simulateHuman({
     ...HUMAN_LATE,
     days: 19,
@@ -396,6 +440,7 @@ describe("le joueur arrivé en retard (cinq jours joués sur vingt-deux)", () =>
       order(_order, _result, before) {
         orderDays.push(Math.floor((before.now - SEASON_START) / DAY) + 1);
         orderTimes.push(before.now);
+        firstHour.push(inFirstHour(before));
       },
     },
   });
@@ -407,7 +452,11 @@ describe("le joueur arrivé en retard (cinq jours joués sur vingt-deux)", () =>
     expect(Math.min(...orderDays)).toBe(18);
   });
 
-  it("sa partie attend sans lui, puis les ouvertures datées déjà passées s'enchaînent", () => {
+  it("il naît à sa première visite, avec son heure d'énergie", () => {
+    expect(firstHour[0]).toBe(true);
+  });
+
+  it("il n'a pas encore de partie, puis les ouvertures datées déjà passées s'enchaînent", () => {
     expect(late.days[16]?.tier).toBe(0);
     expect(late.days[18]?.tier ?? 0).toBeGreaterThanOrEqual(5);
   });
@@ -424,5 +473,33 @@ describe("le joueur arrivé en retard (cinq jours joués sur vingt-deux)", () =>
     expect(firstSession(18)).toBeGreaterThan(10 * MINUTE);
     expect(firstSession(18)).toBeLessThanOrEqual(15 * MINUTE);
     expect(firstSession(19)).toBeLessThanOrEqual(5 * MINUTE);
+  });
+});
+
+describe("l'énergie de la première heure (ADR 0246)", () => {
+  it("le robot naît avec elle, ne manque jamais d'énergie pendant l'heure, et la perd ensuite", () => {
+    const seen = { during: 0, later: 0 };
+    let last = 0;
+    const refused: string[] = [];
+    simulateHuman({
+      ...HUMAN_TEN_A_DAY,
+      days: 1,
+      firstVisitMinutes: 60,
+      seed: 7,
+      worldSeed: 27,
+      slot: 4,
+      observe: {
+        order(_order, result, before) {
+          const during = inFirstHour(before);
+          if (during) last = before.now;
+          seen[during ? "during" : "later"] += 1;
+          if (during && !result.ok) refused.push(result.error);
+        },
+      },
+    });
+    expect(last - (SEASON_START + 7 * HOUR)).toBeGreaterThan(55 * MINUTE);
+    expect(seen.during).toBeGreaterThan(0);
+    expect(seen.later).toBeGreaterThan(0);
+    expect(refused).not.toContain("noEnergy");
   });
 });

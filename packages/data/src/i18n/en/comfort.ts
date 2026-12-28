@@ -7,7 +7,6 @@ export const enComfort = {
   "chat.hideFull": "{n} hidden players at most: unhide one of them to hide another.",
   "chat.hideFullShort": "{n} hidden at most: list full",
   "chat.reply": "Reply",
-  "chat.quote": '"{name}: {text}"',
   "chat.takeBack": "Take back · {s} s",
   "reports.harvestGroup": "{n} harvests brought home",
   "reports.foeOnly": "See only reports with {name}",

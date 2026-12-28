@@ -1,5 +1,6 @@
 import { MICRO, createPlayer } from "@o27/core";
 import type { PlayerState } from "@o27/core";
+import type { Order } from "@o27/data";
 import { createElement } from "react";
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -31,16 +32,16 @@ function queued(): PlayerState {
   };
 }
 
-const sheet = (state: PlayerState, onUnqueue: () => void, lang: "fr" | "en" = "fr") =>
+const sheet = (state: PlayerState, onOrder: (order: Order) => boolean, lang: "fr" | "en" = "fr") =>
   createElement(QueueSheet, {
     state,
     lang,
-    onUnqueue,
+    onOrder,
     onClose: () => undefined,
     returnFocus: () => null,
   });
 const shown = (state: PlayerState, lang: "fr" | "en" = "fr"): string =>
-  renderToStaticMarkup(sheet(state, () => undefined, lang));
+  renderToStaticMarkup(sheet(state, () => true, lang));
 
 const seen = (markup: string): string => markup.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ");
 
@@ -53,10 +54,10 @@ describe("la fiche de la file des chantiers (ADR 0179)", () => {
     const vacuole = html.indexOf('aria-label="Vacuole, vers le niveau 7"');
     expect(vacuole).toBeGreaterThan(-1);
     expect(vacuole).toBeLessThan(html.indexOf('aria-label="Mitochondrie, vers le niveau 5"'));
-    expect(html.match(/aria-label="Fin vers /g)).toHaveLength(2);
+    expect(html.match(/aria-label="Fin vers /g)).toHaveLength(3);
     expect(html.match(/aria-label="Durée\u00A0: /g)).toHaveLength(2);
-    expect(html.match(/data-icon="time"/g)).toHaveLength(2);
-    expect(html.match(/data-icon="clock"/g)).toHaveLength(2);
+    expect(html.match(/data-icon="time"/g)).toHaveLength(3);
+    expect(html.match(/data-icon="clock"/g)).toHaveLength(3);
     expect(html.match(/data-icon="(sugar|bricks)"/g)).toHaveLength(3);
   });
 
@@ -67,7 +68,7 @@ describe("la fiche de la file des chantiers (ADR 0179)", () => {
       .filter((icon) => !["help", "close"].includes(icon));
     const named = queueLegend(queued(), "fr").map((entry) => entry.id);
     for (const icon of icons) expect(named, icon).toContain(icon);
-    for (const line of ["queue", "time", "clock", "sugar", "bricks", "remove"])
+    for (const line of ["queue", "time", "clock", "sugar", "bricks", "boost", "remove"])
       expect(icons.includes(line), line).toBe(named.includes(line));
   });
 
@@ -104,12 +105,13 @@ describe("la fiche de la file des chantiers (ADR 0179)", () => {
   });
 
   it("retire le dernier chantier quand on touche le bouton", () => {
-    let removed = 0;
+    const sent: Order[] = [];
     const dialog = QueueSheet({
       state: queued(),
       lang: "fr",
-      onUnqueue: () => {
-        removed += 1;
+      onOrder: (order) => {
+        sent.push(order);
+        return true;
       },
       onClose: () => undefined,
       returnFocus: () => null,
@@ -118,6 +120,6 @@ describe("la fiche de la file des chantiers (ADR 0179)", () => {
     const buttons = walk(inside).filter(({ type }) => type === "button");
     expect(buttons).toHaveLength(1);
     (buttons[0]?.props as { readonly onClick?: () => void }).onClick?.();
-    expect(removed).toBe(1);
+    expect(sent).toEqual([{ type: "unqueue" }]);
   });
 });

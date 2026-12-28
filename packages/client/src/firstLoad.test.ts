@@ -58,12 +58,17 @@ function loadedAtOnce(start: string): Set<string> {
   return known;
 }
 
+const DATA_DOOR = "data/src/index.ts";
+const LANGUAGE_TABLES = ["./i18n/fr", "./i18n/en", "./i18n/science"];
+const isShaken = (name: string, from: URL): boolean =>
+  from.href.endsWith(DATA_DOOR) && LANGUAGE_TABLES.includes(name);
+
 const imports = new Map<string, readonly URL[]>();
 function importsOf(file: URL): readonly URL[] {
   const known =
     imports.get(file.href) ??
     [...textOf(file).matchAll(STATIC)].flatMap(([, name]) =>
-      name === undefined ? [] : [fileOf(name, file)],
+      name === undefined || isShaken(name, file) ? [] : [fileOf(name, file)],
     );
   imports.set(file.href, known);
   return known;
@@ -82,6 +87,7 @@ function follow(start: string): Set<string> {
   return seen;
 }
 
+const DATA_NAMES = /^(?:import|export)\s+(?!type\b)([^;]*?)\sfrom\s+"@o27\/data";$/gm;
 const LIBRARY = /^import\s+(?!type\b)[^;]*?"([^".@][^"]*)";$/gm;
 
 function librariesAtOnce(start: string): Set<string> {
@@ -103,7 +109,8 @@ describe("le premier chargement (F-15)", () => {
       "client/src/ui/AccountButton.tsx",
       "client/src/theme/tokens.css",
       "core/src/index.ts",
-      "data/src/i18n/fr/account.ts",
+      "data/src/i18n/fr/always.ts",
+      "data/src/i18n/en/always.ts",
     ])
       expect(first, path).toContain(path);
   });
@@ -199,6 +206,44 @@ describe("le premier chargement (F-15)", () => {
   ])("ne porte pas %s : ces écrans viennent à leur ouverture", (path) => {
     expect(disk.existsSync(new URL(path, PACKAGES))).toBe(true);
     expect(first).not.toContain(path);
+  });
+
+  it("le déménagement passe avant toute lecture de la langue (ADR 0132)", () => {
+    const boot = textOf(new URL("./main.tsx", import.meta.url));
+    expect(boot.indexOf("await settleAddress(")).toBeGreaterThan(0);
+    expect(boot.indexOf("deviceLanguage();")).toBeGreaterThan(boot.indexOf("await settleAddress("));
+  });
+
+  it.each(
+    ["fr", "en"].flatMap((lang) => [
+      `data/src/texts-${lang}.ts`,
+      `data/src/i18n/${lang}.ts`,
+      `data/src/i18n/science-${lang}.ts`,
+      `data/src/i18n/${lang}/account.ts`,
+      `data/src/i18n/${lang}/cell.ts`,
+    ]),
+  )("ne porte pas %s : la langue du joueur vient dans son propre fichier", (path) => {
+    expect(disk.existsSync(new URL(path, PACKAGES))).toBe(true);
+    expect(first).not.toContain(path);
+  });
+
+  it("aucun de ses fichiers ne demande une table de langue à @o27/data", () => {
+    const asks = [...first]
+      .filter((path) => /\.tsx?$/.test(path) && path !== DATA_DOOR)
+      .filter((path) =>
+        [...textOf(new URL(path, PACKAGES)).matchAll(DATA_NAMES)].some(([, names = ""]) =>
+          /\*|\b(?:fr|en|frScience|enScience|LEXICON)\b/.test(names),
+        ),
+      );
+    expect(asks).toEqual([]);
+    expect([...'import { UNLOCKS, fr } from "@o27/data";'.matchAll(DATA_NAMES)]).toHaveLength(1);
+  });
+
+  it("le paquet de données laisse de côté ce que personne ne demande", () => {
+    const { sideEffects } = JSON.parse(textOf(new URL("data/package.json", PACKAGES))) as {
+      readonly sideEffects?: boolean;
+    };
+    expect(sideEffects).toBe(false);
   });
 
   it.each([

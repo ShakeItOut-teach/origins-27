@@ -121,6 +121,7 @@ export const enCell = {
   "action.queue": "Queue it",
   "queue.label": "Worksite queue",
   "queue.open": "Worksite queue: {list}",
+  "queue.openRunning": "Worksite queue: nothing waits after the current worksite",
   "queue.what": "{o}, to level {n}",
   "queue.here": "Queued: level {n}.",
   "queue.full": "The queue is full: {n} worksites are already waiting.",

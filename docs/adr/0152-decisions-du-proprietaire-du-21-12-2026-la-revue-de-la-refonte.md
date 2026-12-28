@@ -20,6 +20,9 @@ Changé en partie par l'ADR 0207 (26/12/2026) : à la décision 14, quand la lan
 là, au téléphone et à la tablette, l'astuce de l'appui long se pose dessous ; son texte est plus
 court partout.
 
+Complété par l'ADR 0245 (28/12/2026) : la décision 8 est faite pour la langue du joueur ; les textes des
+vues à la demande restent à sortir du premier chargement.
+
 ## Contexte
 
 Ce qui n'est pas entre guillemets n'est pas de lui.

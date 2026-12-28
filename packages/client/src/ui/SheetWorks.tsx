@@ -8,7 +8,7 @@ interface Props {
   readonly state: PlayerState;
   readonly id: OrganelleId;
   readonly lang: Lang;
-  readonly onOrder: (order: Order) => void;
+  readonly onOrder: (order: Order) => boolean | undefined;
 }
 
 export function SheetWorks({ state, id, lang, onOrder }: Props) {

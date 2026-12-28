@@ -15,6 +15,7 @@ import {
   partyOf,
   totalPower,
   sortieTarget,
+  sortieTo,
 } from "@o27/core";
 import type { CellsMissing, OrderErrorCode, PlayerState, Report } from "@o27/core";
 import { foeTime, playerLeft } from "./reportText";
@@ -143,7 +144,9 @@ export function againChoice(
   }
   const result = applyOrder(state, order, state.now);
   // L'énergie dépensée, lue dans l'état que rend le moteur : l'écran ne refait pas le prix.
-  if (result.ok) return { order, refusal: null, energy: state.energy - result.state.energy };
+  if (result.ok) {
+    return { order, refusal: null, energy: sortieTo(result.state, report.who)?.energy ?? 0 };
+  }
   const isHigher =
     result.error === "unknownRival" && higherRivals(state).some(({ id }) => id === report.who);
   return { order: null, refusal: isHigher ? "zoneClosed" : result.error };

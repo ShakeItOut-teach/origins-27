@@ -44,6 +44,10 @@ graine change aussi le monde et la place du joueur (`worldSeed = 1000 + 7 × gra
 l'atelier : `research_notes\audit-27-chemins\` (`run.ts`, `analyse.cjs`, `out\*.jsonl`,
 `synthese.json`). Une saison prend 9,5 secondes en moyenne.
 
+Mention du 28/12/2026 : le robot `simulateHuman` réglait sa nuit à 15 h de son heure au lieu de 23 h, et dormait sans elle. Les
+saisons entières de cette page portent ce défaut : elles ne se comparent pas à celles du robot corrigé (journal d'équilibrage,
+« La nuit du robot couvre son sommeil »).
+
 ## 1. Les 27 chemins : tous validés
 
 | Contrôle                                        | Résultat                                   |

@@ -13,6 +13,10 @@ exprime l'évolution favorisée de la saison, nourrit autant de cellules filles 
 production le permet, remonte dès qu'une zone s'ouvre, donne à son alliance avec ce qui déborde,
 ouvre ses coffres. Trois saisons, graines 7, 11 et 23, places 4, 120 et 333.
 
+Mention du 28/12/2026 : jusqu'à cette date, il réglait sa nuit à 15 h de son heure au lieu de 23 h. Elle durait alors 8 heures et
+finissait donc quand il se couchait : il dormait sans elle. Les chiffres de cette page portent ce défaut (journal d'équilibrage,
+« La nuit du robot couvre son sommeil »).
+
 Limite : il joue seul contre des organismes simulés. Il ne mesure pas ce que de vrais joueurs
 se feraient entre eux.
 

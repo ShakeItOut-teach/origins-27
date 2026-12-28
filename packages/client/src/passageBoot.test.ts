@@ -181,6 +181,15 @@ describe("la porte du passage au chargement (ADR 0237)", () => {
   });
 });
 
+async function forget(): Promise<void> {
+  vi.resetModules();
+  const [{ speak }, fr] = await Promise.all([
+    import("./game/spoken"),
+    import("@o27/data/texts-fr"),
+  ]);
+  speak("fr", fr);
+}
+
 describe("le morceau du passage tarde (F-05)", () => {
   const SWAP = {
     ...{ step: "swap", secret: "s", keep: "coming", erase: true },
@@ -188,7 +197,7 @@ describe("le morceau du passage tarde (F-05)", () => {
   };
 
   async function slow() {
-    vi.resetModules();
+    await forget();
     let arrive = (): void => undefined;
     const held = new Promise<void>((resolve) => (arrive = resolve));
     const entered: string[] = [];
@@ -255,7 +264,7 @@ describe("le morceau du passage tarde (F-05)", () => {
 
 describe("le morceau du passage n'arrive pas", () => {
   it("la page de panne se montre, la partie en route ne s'ouvre pas deux fois", async () => {
-    vi.resetModules();
+    await forget();
     vi.doMock("./passageRoom", () => {
       throw new Error("morceau absent");
     });

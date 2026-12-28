@@ -4,6 +4,14 @@ export const frUpdates = {
     "Sur iPhone, votre partie passe du navigateur à l’application de l’écran d’accueil, sans courriel\u00A0: suivez «\u00A0Le jeu sur l’écran d’accueil\u00A0» dans «\u00A0Ma partie\u00A0», onglet Réglages.",
   "update.keptGame":
     "Quand un courriel ouvre une autre partie, celle que vous jouiez reste gardée\u00A0: si elle peut se rouvrir ici, elle est dans «\u00A0Ma partie\u00A0», onglet Réglages.",
+  "update.firstHour":
+    "Chaque saison, pendant votre première heure, l’énergie se remplit dès qu’elle est vide. Une partie commencée avant cette nouveauté en profite dès la prochaine saison.",
+  "update.queueRunning":
+    "Le chantier en cours s’affiche en haut de la file des chantiers. Le bouton de la file, sous la cellule, est là dès qu’un chantier avance, même quand rien n’attend.",
+  "update.queueFinish":
+    "Le chantier en cours se finit aussi depuis la file des chantiers, avec les boutons de vos accélérateurs\u00A0: «\u00A0Finir\u00A0» quand ils suffisent.",
+  "update.longerNight":
+    "Le bouclier de nuit dure plus longtemps. Il ne protège que si vous avez choisi son heure\u00A0: onglet Récits, page Défense.",
   "update.firstStrike":
     "Chaque saison, votre première attaque contre un rival est offerte\u00A0: elle ne coûte pas d’énergie. Le tuto vous laisse choisir lequel.",
   "update.longTrips":

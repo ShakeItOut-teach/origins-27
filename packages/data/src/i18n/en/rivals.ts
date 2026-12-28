@@ -35,11 +35,12 @@ export const enRivals = {
   "label.shieldDrop": "Attacking ends your protection.",
   "label.bubble": "Protein bubble",
   "label.night": "Night shield: {t} starting at",
-  "label.nightNone": "not set",
+  "label.nightNone":
+    "Not set yet: choose its hour, and every day nobody will attack you during these {t}. Attacking loses the current night.",
   "label.nightHint":
     "Every day, nobody attacks you during these {t}. Attacking loses the current night.",
   "label.nightResting": "Hour can change in {t}",
-  "action.setNight": "Confirm",
+  "action.setNight": "Set my night",
   "label.newcomer": "New player: nobody attacks you until tier 6, as long as you do not attack.",
 
   "raid.newFoe": "New enemy beaten, boosters: +{n}",

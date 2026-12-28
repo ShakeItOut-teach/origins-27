@@ -30,13 +30,14 @@ export const frFaq = {
   "faq.Faster.a":
     "Montez les organites qui produisent. Le chiffre vert sous chaque compteur dit ce que vous gagnez par minute.",
   "faq.Energy.q": "Je n’ai plus d’énergie.",
-  "faq.Energy.a": "Elle revient seule : 1 toutes les {energyMinutes} min, jusqu’à {energyMax}.",
+  "faq.Energy.a":
+    "Pendant vos {energyFirstMinutes} premières minutes de chaque saison, elle se remplit dès qu’elle est vide. Ensuite\u00A0: 1 toutes les {energyMinutes} min, jusqu’à {energyMax}.",
   "faq.Starve.q": "Mes cellules filles meurent. Pourquoi ?",
   "faq.Starve.a":
     "Chacune mange sur vos réserves. Quand elles se vident, les cellules en trop meurent de faim.",
   "faq.Attacked.q": "Peut-on m’attaquer ?",
   "faq.Attacked.a":
-    "Oui. Une défense au moins égale à l’attaque la repousse. Et chaque jour, {h:nightHours} sont sans attaque.",
+    "Oui. Une défense au moins égale à l’attaque la repousse. Le bouclier de nuit protège {h:nightHours}, une fois son heure choisie (onglet Récits, page Défense).",
   "faq.Next.q": "Quand s’ouvre la suite ?",
   "faq.Next.a":
     "Chaque chapitre s’ouvre à son jour, ou en jouant. Le calendrier, en haut, dit quand.",

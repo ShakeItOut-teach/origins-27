@@ -8,7 +8,6 @@ export const frComfort = {
     "{n} joueurs masqués au plus : ne masquez plus l’un d’eux pour en masquer un autre.",
   "chat.hideFullShort": "{n} masqués au plus : liste pleine",
   "chat.reply": "Répondre",
-  "chat.quote": "« {name} : {text} »",
   "chat.takeBack": "Retirer · {s} s",
   "reports.harvestGroup": "{n} récoltes rentrées",
   "reports.foeOnly": "Ne voir que les rapports avec {name}",

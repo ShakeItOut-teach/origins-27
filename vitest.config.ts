@@ -7,6 +7,7 @@ export default defineConfig({
     // Les tests tournent à l'heure universelle, comme sur GitHub, même sur un ordinateur réglé
     // à l'heure de Paris (ADR 0060).
     env: { TZ: "UTC" },
+    setupFiles: ["packages/client/src/bothLanguages.setup.ts"],
     include: ["packages/*/src/**/*.test.ts"],
     coverage: {
       provider: "v8",

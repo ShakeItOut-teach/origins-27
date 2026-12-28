@@ -23,6 +23,7 @@ import { migratedOrganelles, readOrganelles } from "./save-organelles";
 import { PLACE_ID, readReports, writeReports } from "./save-reports";
 import { readDonations, readResearch, writeDonations } from "./save-donations";
 import { noDuels } from "./duels";
+import { firstHourFrom, readEnergy } from "./energy";
 import { readDuels, writeDuels } from "./save-duels";
 import { noChoices } from "./paths";
 import {
@@ -103,7 +104,7 @@ export function createPlayer(
     worldSeed: (world?.worldSeed ?? seed) >>> 0,
     slot: world?.slot ?? 0,
     energy: BALANCE.energy.max,
-    energyAt: now,
+    energyAt: firstHourFrom(now),
     sorties: [],
     placeReadyAt: {},
     troops: fill(TROOP_IDS, 0),
@@ -501,9 +502,7 @@ export function deserializeState(text: string, world?: WorldPlace): PlayerState 
     training: beforeHunt ? null : readTraining(raw.training),
     worldSeed: old ? (world?.worldSeed ?? seed) >>> 0 : (worldSeed as number),
     slot: old ? (world?.slot ?? 0) : (slot as number),
-    // Un cadeau peut faire dépasser la jauge : on relit l'énergie telle qu'elle est.
-    energy: old ? BALANCE.energy.max : (energy as number),
-    energyAt: old ? now : (energyAt as number),
+    ...readEnergy(old ? null : [energy as number, energyAt as number], now),
     ...readSorties(raw, version, extras.heroes.offense),
     placeReadyAt: old ? {} : readPlaceTimes(raw.placeReadyAt),
     seed,

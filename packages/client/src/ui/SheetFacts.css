@@ -32,3 +32,10 @@
   font-family: var(--font-number);
   font-weight: 500;
 }
+
+.sheet-boost-refused {
+  flex: 1 0 100%;
+  margin: 0;
+  color: var(--coral);
+  font-size: var(--font-size-2);
+}

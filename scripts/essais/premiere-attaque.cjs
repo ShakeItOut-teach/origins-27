@@ -31,7 +31,7 @@ const CHANGE = `${SLOW}
   state.now = Date.now();
   Object.assign(state, {
     worldSeed: 27, slot: 4, zone: 0, sorties: [], intel: {}, spiedUntil: {},
-    energy: scene.energy ?? 0, energyAt: state.now + 864_000_000, spies: 3, spiesAt: state.now,
+    energy: scene.energy ?? 0, energyAt: state.now, spies: 3, spiesAt: state.now,
     tutorialRewards: ["Harvest"], placeReadyAt: {}, firstRaidDone: scene.attacked === true,
     seasonStart: state.now - 9 * 86_400_000, nextRaidAt: state.now + 864_000_000,
     alliance: state.alliance === null ? null : { ...state.alliance, banner: "lum" },

@@ -97,6 +97,8 @@ export {
 export type { PlayerNameGesture, PlayerNameRules } from "./player-name";
 export {
   BOOST_GESTURES,
+  FIRST_HOUR_GESTURES,
+  FIRST_HOUR_STAY_MINUTES,
   FIRST_RAID_GESTURES,
   GESTURE_KEEP_DAYS,
   GESTURE_MAX,
@@ -109,6 +111,7 @@ export {
 } from "./gestures";
 export type {
   BoostGesture,
+  FirstHourGesture,
   FirstRaidGesture,
   DonationGesture,
   Gesture,
@@ -188,6 +191,8 @@ export {
   zoneTowardKey,
 } from "./i18n/keys";
 export { en } from "./i18n/en";
+export { enAlways } from "./i18n/en/always";
+export { frAlways } from "./i18n/fr/always";
 export { LEXICON, enScience, frScience } from "./i18n/science";
 export { enLink, frLink } from "./i18n/link";
 export type { LinkTextKey } from "./i18n/link";

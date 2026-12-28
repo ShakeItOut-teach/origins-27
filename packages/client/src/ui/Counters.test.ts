@@ -1,4 +1,5 @@
 import { createPlayer } from "@o27/core";
+import { BALANCE } from "@o27/data";
 import type * as React from "react";
 import { createElement, isValidElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -100,5 +101,22 @@ describe("la languette sous les ressources (ADR 0207)", () => {
     const { tongue, sheets } = bar(0);
     expect(tongue()).toBeNull();
     expect(sheets()).toBeNull();
+  });
+});
+
+describe("la jauge d'énergie pendant la première heure (ADR 0246)", () => {
+  const drawn = (state: typeof props.state) =>
+    renderToStaticMarkup(createElement(Counters, { ...props, energy: true, state }));
+
+  it("ne promet aucun prochain point : elle se remplit d'un coup", () => {
+    const born = { ...props.state, energy: 5 };
+    expect(drawn(born)).toContain("counter-energy");
+    expect(drawn(born)).not.toContain("energy-next");
+  });
+
+  it("l'heure passée, le prochain point s'écrit de nouveau, sauf jauge pleine", () => {
+    const later = { ...props.state, energy: 5, now: props.state.energyAt };
+    expect(drawn(later)).toContain("energy-next");
+    expect(drawn({ ...later, energy: BALANCE.energy.max })).not.toContain("energy-next");
   });
 });

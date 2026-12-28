@@ -37,6 +37,7 @@ import { enHeroes } from "./en/heroes";
 import { enStories } from "./en/stories";
 import { enIcons } from "./en/icons";
 import { enArrival } from "./en/arrival";
+import { enAlways } from "./en/always";
 
 export const en = {
   ...enCell,
@@ -73,4 +74,5 @@ export const en = {
   ...enStories,
   ...enIcons,
   ...enArrival,
+  ...enAlways,
 } as const satisfies Record<TextKey, string>;

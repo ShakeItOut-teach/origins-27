@@ -7,7 +7,7 @@ import "./ui/Notes.css";
 import "./theme/plate.css";
 import "./theme/motion.css";
 import "./theme/pinch.css";
-import { StrictMode, useEffect, useState, useSyncExternalStore } from "react";
+import { StrictMode, useState, useSyncExternalStore } from "react";
 import { createRoot } from "react-dom/client";
 import { browserSide, moveAgain, settleAddress } from "./addressBoot";
 import { settlePassage } from "./passageBoot";
@@ -25,18 +25,19 @@ import { isFormerHost } from "./game/newAddress";
 import { Kept, comeBackTo, offeredOf } from "./game/keptDesk";
 import { dropOrphanGame, forgetGame } from "./game/orphanGame";
 import { isNotifyOpen, openedFromNotification } from "./game/notify";
+import { Languages, deviceLanguage } from "./game/language";
 import { followVisibility } from "./game/pageVisibility";
 import { keepPinchSettingOn, viewportContent } from "./game/pinch";
 import { keepSoundSettingsOn } from "./game/soundSettings";
 import { TRIAL_SAVE_KEY, readSpeed, resetTrial, trialClock } from "./game/speed";
 import { NameReports } from "./game/reportDesk";
+import { OrderRefusals } from "./game/orderRefusals";
 import { SAVE_KEY, createStore } from "./game/store";
 import { forgetArrival } from "./game/arrival";
 import { friendAddress, keepFriend } from "./game/friendLink";
 import { sanctionTexts } from "./game/sanction";
 import { stopWhenTooOld } from "./game/tooOld";
-import { initialLang, saveLang } from "./game/text";
-import type { Lang } from "./game/text";
+import { initialLang } from "./game/text";
 import { deviceKind, installMode, rememberSource, sourceOf } from "./game/visit";
 import type { Installer } from "./game/visit";
 import { CrashScreen } from "./ui/CrashScreen";
@@ -55,11 +56,6 @@ const rootElement = document.getElementById("root");
 if (rootElement === null) throw new Error("Élément #root introuvable");
 const root = createRoot(rootElement);
 
-// Le déménagement vers la nouvelle adresse (ADR 0132) passe avant tout : à l'ancienne adresse,
-// la page part pour la nouvelle avant d'avoir rien lu, rien créé ni rien demandé au serveur.
-// Pendant le transfert, une attente se voit (chargée à la demande). Arrivée après la fin du
-// transfert, elle ne recouvre pas le jeu ; jamais arrivée, le transfert continue sans elle (sa
-// durée est bornée, puis la fenêtre parle).
 let moving = true;
 const browser = browserSide(
   () => {
@@ -141,6 +137,11 @@ if (import.meta.env.PROD && "serviceWorker" in navigator) {
   });
 }
 
+const language = deviceLanguage();
+await language.open((lang) => {
+  root.render(<CrashScreen lang={lang} reason="silent" />);
+});
+
 // Essai accéléré (×60, ×600) : une partie à part, sur l'appareil, sans serveur.
 const speed = readSpeed(window.location.search, window.localStorage);
 const params = new URLSearchParams(window.location.search);
@@ -188,7 +189,7 @@ const device = deviceKind(
 const passage = await settlePassage({
   server: trial ? null : SERVER,
   ...{ browser, iphoneApp, link: readLinkReturn(address).kind, ...agent },
-  lang: () => initialLang(window.localStorage, navigator.languages),
+  lang: language.lang,
   render: (page) => {
     root.render(page);
   },
@@ -301,12 +302,7 @@ const keptDesk: KeptDesk | null =
 const reportDesk = api === null ? null : { ask: api.community.playerName, store };
 
 function Root() {
-  const [lang, setLang] = useState<Lang>(() =>
-    initialLang(window.localStorage, navigator.languages),
-  );
-  useEffect(() => {
-    document.documentElement.lang = lang;
-  }, [lang]);
+  const lang = useSyncExternalStore(language.subscribe, language.lang);
   const sanction = useSyncExternalStore(store.subscribe, store.getSanction);
   const raiding = useSyncExternalStore(store.subscribe, store.getRaiding);
   const [addressView, setAddressView] = useState<AddressView | null>(addressBoot?.view ?? null);
@@ -363,21 +359,19 @@ function Root() {
           <NameReports.Provider value={reportDesk}>
             <Kept.Provider value={keptDesk}>
               <Raiding.Provider value={raiding}>
-                <SeasonGate
-                  store={store}
-                  clock={clock}
-                  session={api?.session ?? null}
-                  account={api?.account ?? null}
-                  community={api?.community ?? null}
-                  installer={homeScreen}
-                  onAccountDeleted={restart}
-                  lang={lang}
-                  onSwitchLang={() => {
-                    const next = lang === "fr" ? "en" : "fr";
-                    saveLang(window.localStorage, next);
-                    setLang(next);
-                  }}
-                />
+                <OrderRefusals value={store.onRefused}>
+                  <SeasonGate
+                    store={store}
+                    clock={clock}
+                    session={api?.session ?? null}
+                    account={api?.account ?? null}
+                    community={api?.community ?? null}
+                    installer={homeScreen}
+                    onAccountDeleted={restart}
+                    lang={lang}
+                    onSwitchLang={language.change}
+                  />
+                </OrderRefusals>
               </Raiding.Provider>
             </Kept.Provider>
           </NameReports.Provider>
@@ -389,6 +383,8 @@ function Root() {
 
 root.render(
   <StrictMode>
-    <Root />
+    <Languages.Provider value={language}>
+      <Root />
+    </Languages.Provider>
   </StrictMode>,
 );

@@ -25,6 +25,9 @@ export const enIcons = {
   "fact.level": "Level {n}",
   "fact.building": "Worksite under way, {d} left",
   "boost.voice": "{what}, {n} in stock",
+  "boost.refused": "Nothing was sped up: this work had already moved on or changed.",
+  "boost.refusedShort":
+    "Nothing was sped up: you no longer have enough boosters. Chests give more.",
   "slide.next.label": "Next step: {what}",
   "slide.withQueue": "{o}, {n} queued",
   "sheet.about": "About this organelle",

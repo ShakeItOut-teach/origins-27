@@ -3,6 +3,7 @@ import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import "./SettingsEntries.css";
 import { GoMark } from "./GoMark";
+import { LanguageEntry } from "./LanguageEntry";
 
 interface Props {
   readonly lang: Lang;
@@ -21,14 +22,7 @@ export function SettingsEntries({ lang, onSwitchLang, onWords }: Props) {
   const t = (key: TextKey): string => translate(lang, key);
   return (
     <>
-      <button type="button" className="menu-entry" data-testid="menu-lang" onClick={onSwitchLang}>
-        <span className="settings-entry-text">
-          {t("menu.language")}
-          {/* Dit dans l'autre langue : un lecteur d'écran le prononce comme il faut. */}
-          <small lang={lang === "fr" ? "en" : "fr"}>{t("action.switchLanguage")}</small>
-        </span>
-        <GoMark to="swap" />
-      </button>
+      <LanguageEntry lang={lang} onSwitchLang={onSwitchLang} />
       {onWords !== undefined && (
         <button type="button" className="menu-entry" data-testid="menu-words" onClick={onWords}>
           {t("menu.words")}
