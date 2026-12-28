@@ -3,6 +3,7 @@ import { createElement, isValidElement } from "react";
 import type { ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { enLink, frLink } from "@o27/data";
 import type { KeptDesk } from "../game/keptDesk";
 import { mountLive } from "../game/liveHooks.fixture";
 import type { PassageDesk, PassageView } from "../game/passageDesk";
@@ -61,7 +62,7 @@ type Pressable = ReactElement<{
   readonly onClick: () => void;
 }>;
 
-function kept(count = 0): KeptDesk {
+function kept(count = 0, canReopen = true): KeptDesk {
   const session = { access: "a", refresh: "r" };
   const games = Array.from({ length: count }, (_, at) => ({
     session,
@@ -70,7 +71,7 @@ function kept(count = 0): KeptDesk {
   }));
   return {
     onOpened: () => undefined,
-    games: { list: () => games, subscribe: () => () => undefined },
+    games: { list: () => games, canReopen: () => canReopen, subscribe: () => () => undefined },
   } as unknown as KeptDesk;
 }
 
@@ -79,8 +80,15 @@ const pressables = (tree: unknown): readonly Pressable[] =>
     ({ type, props }) => type === "button" && "onClick" in props,
   ) as readonly unknown[] as readonly Pressable[];
 
-function open(view: PassageView, more: { side?: PassageSide; lang?: Lang; busy?: boolean } = {}) {
-  const { side = "app", lang = "fr", busy = false } = more;
+interface More {
+  readonly side?: PassageSide;
+  readonly lang?: Lang;
+  readonly busy?: boolean;
+  readonly canReopen?: boolean;
+}
+
+function open(view: PassageView, more: More = {}) {
+  const { side = "app", lang = "fr", busy = false, canReopen = true } = more;
   const asked: string[] = [];
   const note =
     (name: string) =>
@@ -96,7 +104,7 @@ function open(view: PassageView, more: { side?: PassageSide; lang?: Lang; busy?:
     ),
     ...{ bringBack: note("bringBack"), retry: note("retry"), poll: note("poll") },
   } as unknown as PassageDesk;
-  const props = { desk, words: { lang, side }, now: () => NOW, kept: kept(1) };
+  const props = { desk, words: { lang, side }, now: () => NOW, kept: kept(1, canReopen) };
   const html = renderToStaticMarkup(createElement(PassageScreen, props));
   const shown = mountLive(PassageScreen, props).tree() as ReactElement<object>;
   const part = mountLive(shown.type as (props: object) => unknown, shown.props).tree();
@@ -196,7 +204,8 @@ describe("les autres écrans du passage", () => {
     [{ kind: "ready", until: NOW + 60_000 }, ["passage-cancel"], ["cancel"]],
     [{ kind: "expired" }, ["passage-again"], ["find"]],
     [{ kind: "done" }, ["passage-play"], ["play"]],
-    [{ kind: "refused" }, ["passage-play"], ["play"]],
+    [{ kind: "refused", keep: "coming" }, ["passage-play"], ["play"]],
+    [{ kind: "refused", keep: "here" }, ["passage-play"], ["play"]],
     [{ kind: "failed", closes: false }, ["passage-retry"], ["retry"]],
   ] as unknown as readonly (readonly [PassageView, string[], string[]])[])(
     "%o : chaque bouton fait ce qu'il dit",
@@ -205,6 +214,35 @@ describe("les autres écrans du passage", () => {
       expect(buttons.map(({ props }) => props["data-testid"])).toEqual(ids);
       for (const button of buttons) button.props.onClick();
       expect(asked).toEqual(said);
+    },
+  );
+
+  it.each([
+    [
+      "fr",
+      "Vous retrouvez la partie",
+      "Celle du navigateur est gardée",
+      "Rouvrir ma partie d’avant",
+    ],
+    [
+      "en",
+      "You are back in the game",
+      "The one in the browser is kept",
+      "Open my previous game again",
+    ],
+  ] as const)(
+    "la partie d'ici ne s'ouvre plus : l'écran dit où est l'autre, et comment la rouvrir (%s)",
+    (lang, back, other, way) => {
+      const refused = (keep: "coming" | "here", canReopen = true) =>
+        open({ kind: "refused", keep }, { lang, canReopen }).html;
+      expect(refused("coming")).toContain(back);
+      expect(refused("coming")).not.toContain(other);
+      expect(refused("here")).not.toContain(back);
+      expect(refused("here")).toContain(other);
+      expect(refused("here")).toContain(way);
+      expect((lang === "fr" ? frLink : enLink)["link.kept.back"]).toBe(way);
+      expect(refused("here", false)).toContain(other);
+      expect(refused("here", false)).not.toContain(way);
     },
   );
 
@@ -246,9 +284,10 @@ describe("les autres écrans du passage", () => {
 
   it("chaque écran a un titre et aucun texte à trou, dans les deux langues", () => {
     const views: readonly PassageView[] = [
-      ...(["ask", "expired", "done", "refused", "gone"] as const).map((kind) => ({
+      ...(["ask", "expired", "done", "gone"] as const).map((kind) => ({
         kind,
       })),
+      ...(["coming", "here"] as const).map((keep) => ({ kind: "refused" as const, keep })),
       { kind: "code", code: "12345678", until: NOW },
       { kind: "ready", until: NOW },
       { kind: "type", code: "", refusal: null },

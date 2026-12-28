@@ -8,7 +8,16 @@ import { translate } from "../game/text";
 import { PassageFrame } from "./PassageFrame";
 
 export type PassageNoteKind =
-  "ask" | "ready" | "gone" | "loading" | "expired" | "done" | "refused" | "failed";
+  | "ask"
+  | "ready"
+  | "gone"
+  | "loading"
+  | "expired"
+  | "done"
+  | "refused"
+  | "kept"
+  | "shut"
+  | "failed";
 
 export type PassageAct = "find" | "play" | "cancel" | "back" | "again" | "retry";
 type Look = "main" | "quiet";
@@ -48,6 +57,16 @@ const NOTES: Readonly<Record<Exclude<PassageNoteKind, "loading">, Note>> = {
     acts: [["play", "main"]],
   },
   refused: { ...plain("refused"), acts: [["play", "main"]] },
+  kept: {
+    title: "passage.refused.title",
+    texts: () => ["passage.refused.kept", "passage.refused.way"],
+    acts: [["play", "main"]],
+  },
+  shut: {
+    title: "passage.refused.title",
+    texts: () => ["passage.refused.kept"],
+    acts: [["play", "main"]],
+  },
   failed: { ...plain("failed"), acts: [["retry", "main"]] },
 };
 

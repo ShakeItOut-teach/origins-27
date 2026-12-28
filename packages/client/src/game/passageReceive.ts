@@ -26,7 +26,8 @@ export interface PassageGame {
 
 export type ReceiveView =
   | { readonly kind: "code"; readonly code: string; readonly until: number }
-  | { readonly kind: "expired" | "done" | "refused" }
+  | { readonly kind: "expired" | "done" }
+  | { readonly kind: "refused"; readonly keep: PassageKeep }
   | { readonly kind: "choice"; readonly coming: PassageGame; readonly here: PassageGame };
 
 const SEASON_CLOSED = 403;
@@ -105,7 +106,7 @@ async function settle(deps: PassageDeps, swap: Swap): Promise<ReceiveView> {
     if (swap.keep === "coming") await putSession(deps, swap.here, [swap.here, swap.coming]);
     else await putAside(deps, swap.coming);
     dropPassage(deps.storage);
-    return { kind: "refused" };
+    return { kind: "refused", keep: swap.keep };
   }
   const loser = swap[swap.keep === "coming" ? "here" : "coming"];
   const { secret, erase } = swap;

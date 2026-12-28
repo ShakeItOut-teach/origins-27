@@ -7,7 +7,7 @@ import { PassageChoice, PassageErase } from "./PassageChoice";
 import { PassageCode } from "./PassageCode";
 import { PassageConfirm } from "./PassageConfirm";
 import { PassageNote } from "./PassageNote";
-import type { PassageAct } from "./PassageNote";
+import type { PassageAct, PassageNoteKind } from "./PassageNote";
 import { PassageType } from "./PassageType";
 
 export const POLL_MS = 4000;
@@ -43,21 +43,25 @@ const actsOf = (desk: PassageDesk): Readonly<Record<PassageAct, () => void>> => 
   retry: desk.retry,
 });
 
+type Told = Extract<
+  PassageView,
+  { kind: "ask" | "loading" | "expired" | "done" | "refused" | "failed" | "gone" }
+>;
+
+function noteOf(view: Told, { games }: KeptDesk): PassageNoteKind {
+  if (view.kind !== "refused" || view.keep === "coming") return view.kind;
+  return games.canReopen() ? "kept" : "shut";
+}
+
 function PassageMessage(
-  props: Omit<Props, "now"> & {
-    readonly view: Extract<
-      PassageView,
-      { kind: "ask" | "loading" | "expired" | "done" | "refused" | "failed" | "gone" }
-    >;
-    readonly busy: boolean;
-  },
+  props: Omit<Props, "now"> & { readonly view: Told; readonly busy: boolean },
 ) {
   const { desk, words, kept, view, busy } = props;
   const { kind } = view;
   const closes = kind === "expired" || (kind === "failed" && view.closes);
   return (
     <PassageNote
-      {...{ words, kind, busy }}
+      {...{ words, busy, kind: noteOf(view, kept) }}
       onClose={closes ? desk.close : null}
       onAct={(act) => {
         actsOf(desk)[act]();

@@ -106,6 +106,10 @@ export const frPassage = {
     "Pour être prévenu d’une attaque, allumez les notifications dans «\u00a0Ma partie\u00a0», onglet Réglages.",
   "passage.refused.title": "Cette partie ne s’ouvre pas",
   "passage.refused.text": "Rien n’a été effacé. Vous retrouvez la partie qui était déjà ici.",
+  "passage.refused.kept":
+    "Rien n’a été effacé, mais la partie qui était déjà ici ne s’ouvre plus. Celle {of} est gardée sur cet appareil.",
+  "passage.refused.way":
+    "Pour la jouer, touchez «\u00a0Continuer\u00a0», puis «\u00a0Rouvrir ma partie d’avant\u00a0».",
   "passage.failed.title": "Le jeu ne répond pas",
   "passage.failed.text": "Aucune partie n’est perdue. Vérifiez la connexion, puis réessayez.",
 } as const;
@@ -194,6 +198,9 @@ export const enPassage = {
     "To be warned of an attack, turn notifications on in “My game”, Settings tab.",
   "passage.refused.title": "This game does not open",
   "passage.refused.text": "Nothing was erased. You are back in the game that was already here.",
+  "passage.refused.kept":
+    "Nothing was erased, but the game that was already here no longer opens. The one {of} is kept on this device.",
+  "passage.refused.way": "To play it, tap “Continue”, then “Open my previous game again”.",
   "passage.failed.title": "The game is not answering",
   "passage.failed.text": "No game is lost. Check the connection, then try again.",
 } as const satisfies Readonly<Record<PassageTextKey, string>>;

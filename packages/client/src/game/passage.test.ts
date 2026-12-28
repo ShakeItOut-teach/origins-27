@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { GESTURES_KEY, countGesturesOn, pendingGestures } from "./gestures";
 import { offeredOf } from "./keptDesk";
+import { openPage } from "./keptServer.fixture";
 import { KEPT_KEY, createKeptGames } from "./keptGames";
 import { readSealed } from "./passageCrypto";
 import { PASSAGE_KEY, leaveGone, readPassage, savePassage } from "./passageRecord";
@@ -444,10 +445,19 @@ describe("une autre partie s'ouvre entre-temps dans une autre fenêtre (ADR 0237
     const slipped = slipIn(server, '"choisi":true', () => {
       server.players.delete("APPLI");
     });
-    expect((await chosen(slipped, app, "here")).desk?.view().kind).toBe("refused");
+    expect((await chosen(slipped, app, "here")).desk?.view()).toEqual({
+      ...{ kind: "refused", keep: "here" },
+    });
     expect(server.erased).toEqual([]);
     expect(listed(app)).toEqual(["NAVIGATEUR"]);
     expect(reachable(server, app.storage)).toContain("NAVIGATEUR");
+    const game = openPage(server, app.storage);
+    await game.fetchState().catch(() => undefined);
+    expect(game.session.lost()).toBe(true);
+    const [other] = offeredOf(game.kept).list();
+    if (other === undefined) throw new Error("rien à rouvrir");
+    expect(await game.kept.reopen(other)).toBe("opened");
+    expect(player(server, app)).toBe("NAVIGATEUR");
   });
 
   it("une session renouvelée pendant la réponse n'est jamais remplacée par l'ancienne", async () => {
@@ -479,7 +489,7 @@ describe("une autre partie s'ouvre entre-temps dans une autre fenêtre (ADR 0237
       openOther(app);
     });
     const page = await chosen(slipped, app, "coming");
-    expect(page.desk?.view().kind).toBe("refused");
+    expect(page.desk?.view()).toEqual({ kind: "refused", keep: "coming" });
     expect(player(server, app)).toBe("APPLI");
     expect(listed(app)).toEqual(left);
     expect(server.erased).toEqual([]);

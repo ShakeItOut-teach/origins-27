@@ -28,6 +28,7 @@ export function passageText(
     here: texts[`passage.${side}.this`],
     there: texts[`passage.${there}.the`],
     There: texts[`passage.${there}.The`],
+    of: texts[`passage.${there}.of`],
     ...holes,
   });
 }

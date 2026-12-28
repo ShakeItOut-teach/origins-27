@@ -38,6 +38,7 @@ celle non choisie ». Elle vaut pour ce passage, pas pour le retour d'un lien pa
 7. **Un compte vide de l'application s'efface sans question** : sans courriel, sans récolte, sans planche et sans nom. Tout autre compte est une partie.
 8. **La partie choisie ne s'ouvre pas** (compte supprimé entre-temps) : l'application rend celle qui était là, et le dit. Rien n'est effacé. Si c'est la partie d'ici
    qui ne s'ouvre plus, celle qui arrive reste gardée dans l'appareil (ADR 0238) : sa clé n'est plus nulle part ailleurs.
+   L'écran le dit, et comment la rouvrir là où elle peut l'être.
 9. **Un seul onglet à la fois.** Le passage a son verrou, pris avant celui de la session. Un onglet du navigateur dont la partie est partie se recharge.
 10. **Rien ne se charge avant.** Les écrans viennent à la demande ; le premier chargement n'a que la porte des Réglages et la lecture de l'étape.
 11. **Chaque étape se redemande sans effet de plus** : même secret, même code ; même reçu, même départ ; `/finir` deux fois ne change rien. Un verrou de base
