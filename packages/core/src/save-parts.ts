@@ -21,7 +21,7 @@ import type { EvolutionId, PigmentId, TroopId, TutorialId, UndoTarget } from "@o
 import { PATH_TROOPS } from "./paths";
 import { readSplicing, writeSplicing } from "./save-splicing";
 import { readTrainingQueue, writeTrainingQueue } from "./save-births";
-import { writeFirstRaid } from "./save-first-raid";
+import { readFirstRaid, writeFirstRaid } from "./save-first-raid";
 import { isCount, isRecord, readCounts } from "./save-guards";
 import { readIncoming, writeIncoming } from "./save-incoming";
 import { readPresenceOrganelles } from "./save-organelles";
@@ -86,6 +86,7 @@ type Extras = Pick<
   PlayerState,
   | "chests"
   | "tutorialRewards"
+  | "firstRaidDone"
   | "pigment"
   | "portrait"
   | "apexTitle"
@@ -105,7 +106,7 @@ type Extras = Pick<
  * choisi : une partie qui n'a ni l'un ni l'autre s'écrit comme avant (les sauvegardes figées se
  * relisent à l'identique).
  */
-export function writeExtras(state: PlayerState): Partial<PlayerState> {
+export function writeExtras(state: PlayerState): Partial<Extras> {
   const chests = writeChests(state.chests);
   const tutorials = state.tutorialRewards;
   return {
@@ -146,6 +147,7 @@ export function readExtras(raw: Readonly<Record<string, unknown>>): Extras {
     chests: raw.chests === undefined ? [] : readChests(raw.chests),
     tutorialRewards:
       tutorials && raw.tutorialRewards !== undefined ? readTutorials(raw.tutorialRewards) : [],
+    firstRaidDone: readFirstRaid(raw),
     pigment: readPigment(raw),
     beatenRivals: readBeaten(raw),
     undo: readUndo(raw),
