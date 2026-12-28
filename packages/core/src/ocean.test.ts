@@ -2,6 +2,7 @@ import { BALANCE } from "@o27/data";
 import type { Order, ResourceId } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import {
+  SAVE_VERSION,
   DAY_MS,
   MICRO,
   ZONE_COUNT,
@@ -454,7 +455,7 @@ describe("la sauvegarde", () => {
     delete old.zone;
     delete old.taken;
     const back = deserializeState(JSON.stringify(withSingleSorties(old)));
-    expect(back.version).toBe(47);
+    expect(back.version).toBe(SAVE_VERSION);
     expect(back.zone).toBe(0);
     expect(back.taken).toEqual({});
   });

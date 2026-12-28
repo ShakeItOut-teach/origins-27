@@ -1,5 +1,11 @@
 /** Textes français : les notes de mise à jour (ADR 0100, point 8). */
 export const frUpdates = {
+  "update.leagueHours":
+    "Chaque minuit sauf le dernier de la saison, votre ligue donne maintenant {leagueHours} heures de production de la cellule classée en son milieu. Les {leagueTop} premiers de l’océan gagnent aussi des coffres de héros.",
+  "update.higherLevels":
+    "Monter un organite coûte un peu plus à partir du niveau {dearFrom}, et peut prendre plus de temps à partir du niveau {slowFrom}. Vos niveaux et le chantier en cours ne changent pas. Un chantier en file garde son prix, mais peut durer plus longtemps.",
+  "update.hourWaits":
+    "Chaque saison, la première heure, où l’énergie se remplit dès qu’elle est vide, ne compte plus que le temps où vous jouez. Quittez le jeu\u00A0: le reste vous attend, jusqu’à {hourWithin} heures après votre première visite de la saison.",
   "update.passage":
     "Sur iPhone, votre partie passe du navigateur à l’application de l’écran d’accueil, sans courriel\u00A0: suivez «\u00A0Le jeu sur l’écran d’accueil\u00A0» dans «\u00A0Ma partie\u00A0», onglet Réglages.",
   "update.keptGame":

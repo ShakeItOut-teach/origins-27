@@ -63,7 +63,8 @@ export const frTutorials = {
     "En combattant, un héros monte seul de niveau. Ses étoiles se paient en essences et en ambre, ceux des coffres déjà ouverts compris.",
   "tuto.AutoHarvest.title": "Récolter sans y penser",
   "tuto.AutoHarvest.goal": "Activez la récolte automatique.",
-  "tuto.AutoHarvest.know": "Vos récoltes repartent seules tant qu’il reste énergie et place.",
+  "tuto.AutoHarvest.know":
+    "Vos récoltes repartent seules tant qu’il reste assez d’énergie et de place.",
   "tuto.BuildQueue.title": "Enchaîner les chantiers",
   "tuto.BuildQueue.goal": "Lancez un chantier, puis un autre.",
   "tuto.BuildQueue.know": "Ils démarrent seuls l’un après l’autre, même en votre absence.",
@@ -99,7 +100,8 @@ export const frTutorials = {
   "tuto.Calendar.know": "Désormais, chaque ouverture a sa date\u00A0: le calendrier la donne.",
   "tuto.Rank.title": "Votre rang",
   "tuto.Rank.goal": "Trouvez votre rang.",
-  "tuto.Rank.know": "Votre puissance vous classe. Votre ligue vous récompense chaque minuit.",
+  "tuto.Rank.know":
+    "Chaque minuit sauf le dernier, votre ligue vous récompense. Aux {leagueTop} premiers de l’océan, des coffres de héros.",
   "tuto.Contest.title": "Le concours",
   "tuto.Contest.goal": "Ouvrez le concours de la semaine.",
   "tuto.Contest.know": "Chaque semaine, un thème. Les meilleurs de la semaine gagnent un coffre.",

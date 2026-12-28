@@ -3,6 +3,7 @@ import type { Order, TroopId } from "@o27/data";
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import {
+  SAVE_VERSION,
   advance,
   applyOrder,
   createPlayer,
@@ -71,7 +72,7 @@ function atTier5(troops: Partial<Record<TroopId, number>> = {}, seed = 7): Playe
 
 /** Un joueur qui vient d'arriver au palier 5, riche, avec les cellules filles demandées. */
 function newcomer(troops: Partial<Record<TroopId, number>> = {}, seed = 7): PlayerState {
-  const base = { ...createPlayer(seed, SEASON, T0, WORLD), energyAt: T0 };
+  const base = { ...createPlayer(seed, SEASON, T0, WORLD), energyAt: T0, firstHour: null };
   const ready: PlayerState = {
     ...base,
     tier: 4,
@@ -807,7 +808,7 @@ describe("garanties du moteur avec les rivaux", () => {
       organelles: Object.fromEntries(Object.entries(organelles).filter(([key]) => key !== "wall")),
     });
     const back = deserializeState(text);
-    expect(back.version).toBe(47);
+    expect(back.version).toBe(SAVE_VERSION);
     expect(back.organelles.wall).toBe(0);
     expect(back.nextRaidAt).toBeNull();
     expect(back.troops.hunter).toBe(3);

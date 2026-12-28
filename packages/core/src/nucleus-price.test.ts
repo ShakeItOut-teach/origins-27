@@ -16,28 +16,23 @@ function bare(): PlayerState {
   return createPlayer(7, T0, T0);
 }
 
-/**
- * Les prix du Noyau des rangs 5 à 20, relevés avant la règle (19/12/2026), en millionièmes :
- * ATP puis lipides. La règle ne doit en changer aucun. Relevés de nouveau quand les rangs 6 à 12
- * sont revenus à +65 % par rang (ADR 0141) : le rang 5 n'a pas bougé.
- */
-const BEFORE: Readonly<Record<number, readonly [number, number]>> = {
+const MEASURED: Readonly<Record<number, readonly [number, number]>> = {
   5: [1_310_720_000, 2_457_600_000],
-  6: [2_162_688_000, 4_055_040_000],
-  7: [3_568_435_200, 6_690_816_000],
-  8: [5_887_918_080, 11_039_846_400],
-  9: [9_715_064_832, 18_215_746_560],
-  10: [16_029_856_972, 30_055_981_824],
-  11: [26_449_264_003, 49_592_370_009],
-  12: [43_641_285_604, 81_827_410_514],
-  13: [55_424_432_717, 103_920_811_352],
-  14: [70_389_029_550, 131_979_430_417],
-  15: [89_394_067_528, 167_613_876_629],
-  16: [113_530_465_760, 212_869_623_318],
-  17: [144_183_691_515, 270_344_421_613],
-  18: [183_113_288_224, 343_337_415_448],
-  19: [232_553_876_044, 436_038_517_618],
-  20: [295_343_422_575, 553_768_917_374],
+  6: [2_175_795_200, 4_079_616_000],
+  7: [3_611_820_032, 6_772_162_560],
+  8: [5_995_621_253, 11_241_789_849],
+  9: [9_952_731_279, 18_661_371_149],
+  10: [16_521_533_923, 30_977_876_107],
+  11: [27_425_746_312, 51_423_274_337],
+  12: [45_526_738_877, 85_362_635_399],
+  13: [58_274_225_762, 109_264_173_310],
+  14: [74_591_008_975, 139_858_141_836],
+  15: [95_476_491_488, 179_018_421_550],
+  16: [122_209_909_104, 229_143_579_584],
+  17: [156_428_683_653, 293_303_781_867],
+  18: [200_228_715_075, 375_428_840_789],
+  19: [256_292_755_296, 480_548_916_209],
+  20: [328_054_726_778, 615_102_612_747],
 };
 
 const units = (micro: number): number => micro / MICRO;
@@ -65,11 +60,11 @@ describe("le prix des premiers rangs du Noyau (ADR 0140)", () => {
     }
   });
 
-  it("rien ne change à partir du rang 5 : les prix des rangs 5 à 20 sont ceux d'avant", () => {
+  it("le premier prix du Noyau ne touche pas les rangs 5 à 20 : ce sont les prix mesurés (ADR 0250)", () => {
     expect(RULE.regularFromRank).toBe(5);
     for (let rank = 5; rank <= BALANCE.higherRanks.maxLevel; rank++) {
       const cost = levelCost(bare(), "nucleus", rank);
-      expect([cost.sugar, cost.bricks], `Noyau ${String(rank)}`).toEqual(BEFORE[rank]);
+      expect([cost.sugar, cost.bricks], `Noyau ${String(rank)}`).toEqual(MEASURED[rank]);
     }
   });
 
@@ -102,13 +97,7 @@ describe("le prix des premiers rangs du Noyau (ADR 0140)", () => {
   });
 });
 
-/**
- * Les durées du chantier du Noyau des rangs 5 à 20, relevées avant la règle (19/12/2026), en
- * millisecondes. La règle ne doit en changer aucune. Rangs 13 à 20 relevés de nouveau quand
- * leur durée est passée de +26 % à +24 % par rang, puis revenue à +26 % depuis le tirage séparé du
- * rang des coffres (T1-2, ADR 0145) : les rangs 5 à 12 n'ont pas bougé.
- */
-const BEFORE_MS: Readonly<Record<number, number>> = {
+const MEASURED_MS: Readonly<Record<number, number>> = {
   5: 911_250,
   6: 4_200_000,
   7: 8_400_000,
@@ -117,14 +106,14 @@ const BEFORE_MS: Readonly<Record<number, number>> = {
   10: 21_000_000,
   11: 25_200_000,
   12: 37_392_100,
-  13: 47_114_046,
-  14: 59_363_697,
-  15: 74_798_258,
-  16: 94_245_805,
-  17: 118_749_714,
-  18: 149_624_639,
-  19: 188_527_045,
-  20: 237_544_076,
+  13: 48_235_809,
+  14: 62_224_193,
+  15: 80_269_208,
+  16: 103_547_278,
+  17: 133_575_988,
+  18: 172_313_024,
+  19: 222_283_800,
+  20: 286_746_102,
 };
 
 describe("la durée des premiers rangs du Noyau (ADR 0140)", () => {
@@ -137,9 +126,11 @@ describe("la durée des premiers rangs du Noyau (ADR 0140)", () => {
     for (const ratio of ratios) expect(Math.abs(ratio / (ratios[0] ?? 1) - 1)).toBeLessThan(0.01);
   });
 
-  it("rien ne change à partir du rang 5 : les durées des rangs 5 à 20 sont celles d'avant", () => {
+  it("la première durée du Noyau ne touche pas les rangs 5 à 20 : ce sont les durées mesurées (ADR 0250)", () => {
     for (let rank = 5; rank <= BALANCE.higherRanks.maxLevel; rank++) {
-      expect(levelDuration(bare(), "nucleus", rank), `Noyau ${String(rank)}`).toBe(BEFORE_MS[rank]);
+      expect(levelDuration(bare(), "nucleus", rank), `Noyau ${String(rank)}`).toBe(
+        MEASURED_MS[rank],
+      );
     }
   });
 

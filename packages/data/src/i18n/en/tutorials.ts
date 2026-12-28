@@ -66,7 +66,8 @@ export const enTutorials = {
     "By fighting, a hero levels up on its own. Its stars cost essences and amber, including those from chests already opened.",
   "tuto.AutoHarvest.title": "Harvesting without thinking",
   "tuto.AutoHarvest.goal": "Turn on auto-harvest.",
-  "tuto.AutoHarvest.know": "Your harvests leave again on their own while energy and room last.",
+  "tuto.AutoHarvest.know":
+    "Your harvests leave again on their own while there is enough energy and room.",
   "tuto.BuildQueue.title": "Chaining builds",
   "tuto.BuildQueue.goal": "Start one build, then another.",
   "tuto.BuildQueue.know": "They start on their own, one after the other, even while you are away.",
@@ -101,7 +102,8 @@ export const enTutorials = {
   "tuto.Calendar.know": "From now on, each opening has its date: the calendar gives it.",
   "tuto.Rank.title": "Your rank",
   "tuto.Rank.goal": "Find your rank.",
-  "tuto.Rank.know": "Your power ranks you. Your league rewards you every midnight.",
+  "tuto.Rank.know":
+    "Every midnight but the last, your league rewards you. The ocean’s top {leagueTop} win hero chests.",
   "tuto.Contest.title": "The contest",
   "tuto.Contest.goal": "Open this week’s contest.",
   "tuto.Contest.know": "A theme each week. The week’s best win a chest.",

@@ -37,7 +37,7 @@ type LineProps = ComponentProps<typeof RankLine>;
 const row = (more: Partial<LineProps>): LineProps => {
   const [first] = ranking(state, "power").rows;
   if (first === undefined) throw new Error("un classement attendu");
-  return { state, lang: "fr", row: first, gap: false, onOpen: () => undefined, ...more };
+  return { state, lang: "fr", row: first, gap: false, chests: 0, onOpen: () => undefined, ...more };
 };
 const drawn = (more: Partial<LineProps> = {}): string => {
   forgetHooks();

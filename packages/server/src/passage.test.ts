@@ -97,11 +97,13 @@ describe("le passage d'une partie vers l'application (ADR 0237)", () => {
       const t = setup();
       const code = await open(t);
       await give(t, code);
-      const orders = { wait: () => wait(t), back: () => back(t, true) };
-      const second = first === "wait" ? "back" : "wait";
-      const [one, other] = await Promise.all([orders[first](), orders[second]()]);
-      const said = [one.body.status, other.body.status].join(" ");
-      expect(["moved gone", "kept expired"]).toContain(said);
+      const said = { wait: "", back: "" };
+      const run = async (order: keyof typeof said) => {
+        const reply = await (order === "wait" ? wait(t) : back(t, true));
+        said[order] = String(reply.body.status);
+      };
+      await Promise.all([run(first), run(first === "wait" ? "back" : "wait")]);
+      expect(["moved gone", "expired kept"]).toContain(`${said.wait} ${said.back}`);
     }
   });
 

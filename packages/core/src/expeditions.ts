@@ -4,7 +4,7 @@
  */
 import { BALANCE } from "@o27/data";
 import { depositInReach, gatherDrawn, gatherOffer, playerDeposit, playerDeposits } from "./gather";
-import { refundedEnergy, spentEnergy } from "./energy";
+import { keptEnergy, refundedEnergy, spentEnergy } from "./energy";
 import { cellDistance, playerCell } from "./ocean";
 import type { Deposit } from "./ocean";
 import { harvestRoom } from "./loot";
@@ -178,8 +178,13 @@ export function autoHarvest(state: PlayerState, last: Expedition): Step {
   if (!state.autoHarvest || sortiesOf(state, "expedition").some((trip) => trip.auto === true)) {
     return nothing;
   }
-  const tryStart = (outcome: Outcome): Step | null =>
-    "error" in outcome ? null : { ...outcome, state: markAuto(outcome.state) };
+  const kept = Math.min(state.energy, keptEnergy(state, state.now));
+  const spare = { ...state, energy: state.energy - kept };
+  const tryStart = (outcome: Outcome): Step | null => {
+    if ("error" in outcome) return null;
+    const { state: sent, events } = outcome;
+    return { events, state: markAuto({ ...sent, energy: sent.energy + kept }) };
+  };
   if (/^[dv]:/.test(last.place)) {
     const home = playerCell(state);
     const near = playerDeposits(state, state.now)
@@ -199,7 +204,7 @@ export function autoHarvest(state: PlayerState, last: Expedition): Step {
     for (const deposit of worthFirst(state, needed)) {
       const offer = gatherOffer(state, deposit, state.now);
       if (harvestRoom(state, offer.resource) <= 0) continue;
-      const started = tryStart(gather(state, deposit.id));
+      const started = tryStart(gather(spare, deposit.id));
       if (started !== null) return started;
     }
     return nothing;
@@ -208,7 +213,7 @@ export function autoHarvest(state: PlayerState, last: Expedition): Step {
   for (const place of byNeed(state, places, (entry) => placeOffer(entry).resource)) {
     const offer = placeOffer(place);
     if (harvestRoom(state, offer.resource) <= 0) continue;
-    const started = tryStart(sendExpedition(state, place.id));
+    const started = tryStart(sendExpedition(spare, place.id));
     if (started !== null) return started;
   }
   return nothing;

@@ -23,7 +23,7 @@ const NOW = SEASON + DAY_MS + HOUR;
 const WORLD = { worldSeed: 27, slot: 4 };
 const PRICE = BALANCE.rivals.raid.energy;
 
-const BORN = { ...createPlayer(7, SEASON, NOW, WORLD), energyAt: NOW };
+const BORN = { ...createPlayer(7, SEASON, NOW, WORLD), energyAt: NOW, firstHour: null };
 const HOME = advance(
   {
     ...BORN,

@@ -8,6 +8,7 @@ l'ADR 0145 (l'ambre des victoires, la force des héros) ; l'ADR 0161 (le prix de
 l'ADR 0166 (l'étoile et l'ambre d'un doublon) ; l'ADR 0170 (le bonus du Symbiosome, l'unité du héros
 au tournoi). Garde le plafond de 25 % de l'armée (ADR 0145) et les combats sans hasard (ADR 0018).
 
+Changé en partie par l'ADR 0250 (28/12/2026) : une saison du monde 27 paie 38 étoiles de héros au plus, au lieu de 34.
 Remplacé en partie par l'ADR 0207 (26/12/2026) : la force d'une place et le bonus d'un héros se lisent au
 dixième de pour cent, coupés, et non plus arrondis au pour cent (« Le combat et le tournoi… » et « À
 l'écran »).

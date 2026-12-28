@@ -24,7 +24,10 @@ export const frRanking = {
   "label.ranking": "Classement",
   "label.league": "Ligue",
   "label.rank": "n° {n} sur {total}",
-  "label.leagueReward": "Chaque minuit",
+  "label.leagueReward": "À minuit",
+  "league.middle":
+    "{leagueHours} heures de production de la cellule classée au milieu de votre ligue, et des protéines.",
+  "league.chests": "Coffres de héros, pour les {leagueTop} premiers de l’océan",
   "ranking.power": "Puissance",
   "ranking.cell": "Cellule",
   "ranking.troops": "Cellules filles",

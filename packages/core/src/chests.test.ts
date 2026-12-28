@@ -8,7 +8,6 @@ import {
   capacity,
   createPlayer,
   deserializeState,
-  leagueRewardFor,
   partyOf,
   serializeState,
 } from "./index";
@@ -143,11 +142,6 @@ describe("les coffres de récompense", () => {
     const back = advance(state, SEASON + 9 * DAY_MS + HOUR);
     const leagues = back.state.chests.filter((entry) => entry.kind === "league");
     expect(leagues).toHaveLength(3);
-    for (const entry of leagues) {
-      expect(entry.sugar).toBe(leagueRewardFor(entry.level).sugar);
-      expect(entry.proteins).toBe(leagueRewardFor(entry.level).proteins);
-    }
-    // La réserve pleine ne fait plus perdre la récompense : elle est dans le coffre.
     const first = applyOrder(back.state, { type: "openReward", index: 0 }, back.state.now);
     if (!first.ok) throw new Error("coffre refusé");
     expect(first.state.resources.bricks).toBe(

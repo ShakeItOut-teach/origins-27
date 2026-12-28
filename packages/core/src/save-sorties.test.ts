@@ -2,6 +2,7 @@ import type { Order } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { boostsKept } from "./boost";
 import {
+  SAVE_VERSION,
   advance,
   applyOrder,
   deserializeState,
@@ -13,7 +14,7 @@ import type { PlayerState } from "./index";
 import { findPredator } from "./predators";
 import {
   renumbered,
-  inVersion47,
+  inThisVersion,
   withExperience,
   withSingleSorties,
   withoutCounter,
@@ -51,7 +52,7 @@ describe("les sorties en cours d'une partie de la version 33 (B-20, ADR 0161)", 
   it("la récolte et l'apprivoisement en route deviennent deux sorties, la bête simplement chassée", () => {
     const before = former(SAVE_V33_TAMING);
     const state = deserializeState(SAVE_V33_TAMING);
-    expect(state.version).toBe(47);
+    expect(state.version).toBe(SAVE_VERSION);
     expect(state.sorties.map((sortie) => sortie.type)).toEqual(["hunt", "expedition"]);
     expect(firstSortie(state, "expedition")).toEqual({ type: "expedition", ...before.expedition });
     expect(before.taming).toBe(0);
@@ -65,8 +66,8 @@ describe("les sorties en cours d'une partie de la version 33 (B-20, ADR 0161)", 
     });
     const single = withSingleSorties(JSON.parse(serializeState(state)) as Record<string, unknown>);
     expect(single).toEqual({
-      ...JSON.parse(inVersion47(withExperience(withoutCounter(SAVE_V33_TAMING)))),
-      version: 47,
+      ...JSON.parse(inThisVersion(withExperience(withoutCounter(SAVE_V33_TAMING)))),
+      version: SAVE_VERSION,
       taming: null,
       hunt: { ...before.hunt, proteins },
     });
@@ -118,13 +119,13 @@ describe("la liste des sorties dans la sauvegarde (version 34)", () => {
     expect(state.sorties.map((sortie) => sortie.type)).toEqual(["hunt", "expedition", "hunt"]);
     const written = serializeState(state);
     const { companion, sorties, ...before } = JSON.parse(
-      inVersion47(withExperience(withoutCounter(SAVE_V34))),
+      inThisVersion(withExperience(withoutCounter(SAVE_V34))),
     ) as Record<string, unknown>;
     expect(companion).toBeNull();
     const kept = (sorties as readonly Record<string, unknown>[]).map(({ taming, ...sortie }) =>
       taming === undefined ? sortie : { ...sortie, proteins: beastPrize(SAVE_V34, sortie) },
     );
-    expect(JSON.parse(written)).toEqual({ ...before, sorties: kept, version: 47 });
+    expect(JSON.parse(written)).toEqual({ ...before, sorties: kept, version: SAVE_VERSION });
     expect(deserializeState(written)).toEqual(state);
   });
 
@@ -140,7 +141,9 @@ describe("la liste des sorties dans la sauvegarde (version 34)", () => {
     const former = written
       .replace(',"donations":0,"helping":0}', "}")
       .replace(`"boostMs":${String(state.boostMs)}`, `"boosts":${String(boostsKept(state))}`);
-    const old = deserializeState(former.replace('"version":47', '"version":37'));
+    const old = deserializeState(
+      former.replace(`"version":${String(SAVE_VERSION)}`, '"version":37'),
+    );
     expect(firstSortie(old, "expedition")).not.toHaveProperty("plannedReturnsAt");
     expect(serializeState(old)).toBe(written);
     for (const bad of ["-1", "1.5", '"demain"', "null"]) {

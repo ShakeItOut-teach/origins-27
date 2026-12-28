@@ -1,7 +1,8 @@
 # ADR 0246 — La première heure, l'énergie se remplit dès qu'elle est vide
 
 Date : 2026-12-28 · État : acceptée (demande du propriétaire du 28/12/2026) ; les points marqués « choix de
-Claude » sont à confirmer.
+Claude » sont à confirmer. **Les points 3, 4 et 5, la partie sur la sauvegarde et les mesures d'usage sont
+changés par l'ADR 0248.**
 Branche `energie-premiere-heure`, partie de `prochaine-version`.
 
 ## Contexte
@@ -20,16 +21,19 @@ attend 20 minutes pour chaque point. Sur 43 minutes d'attente dans sa première 
 2. **« Vide » veut dire « plus assez pour la sortie la plus chère »** (choix de Claude). Avec 1 point et des
    sorties à 2 ou 3, le joueur serait bloqué quand même. Ce seuil se calcule depuis tous les coûts de
    `packages/data` : récoltes, chasses, gisements, attaques, prédateurs, Léviathan. Il vaut 3 aujourd'hui.
-3. **L'heure se compte depuis la naissance de la partie**, à l'heure du serveur. Elle revient à chaque partie
+3. _(Changé par l'ADR 0248 : elle ne compte que le temps joué, dans les 24 premières heures.)_ **L'heure se compte depuis la naissance de la partie**, à l'heure du serveur. Elle revient à chaque partie
    neuve et à chaque saison. Sa durée est `BALANCE.energy.firstRefillSeconds`.
-4. **À la fin de l'heure, l'énergie est pleine une dernière fois** (choix de Claude), puis reprend son rythme : 1 point toutes les 20 minutes.
-5. **La récolte automatique en profite** (choix de Claude) : ses départs suivent la même règle.
+4. _(Changé par l'ADR 0248 : elle est pleine à chaque pause, et à la fin de l'heure.)_ **À la fin de l'heure, l'énergie est pleine une dernière fois** (choix de Claude), puis reprend son rythme : 1 point toutes les 20 minutes.
+5. _(Changé par l'ADR 0248 : en pause, elle garde 3 points.)_ **La récolte automatique en profite** (choix de Claude) : ses départs suivent la même règle.
 6. **À l'écran, rien de plus à lire** : la jauge se remplit avec les grains qui volent déjà pour un gain. Le
    temps avant le prochain point ne s'écrit pas pendant l'heure, puisqu'il ne veut rien dire. Le « ? » de
    l'énergie l'explique en une phrase. Le premier tuto de récolte ne donne plus le chiffre de 20 minutes :
    il serait faux à cet instant.
 
 ## Rien n'est ajouté à la sauvegarde
+
+_(Changé par l'ADR 0248 : sauvegarde 48, avec le champ `firstHour`. `energyAt` dit la fin d'une fenêtre de deux minutes, et n'est plus posé à
+une heure. Un site resté ouvert propose de recharger, et l'ancien moteur refuse ces parties. Ce qui suit décrit la version 46.)_
 
 L'état ne gardait pas l'instant de naissance. Il gardait `energyAt`, l'instant du dernier point gagné, toujours
 passé. **Ce champ prend un second sens** : dans le futur, il dit jusqu'à quand dure la première heure.
@@ -119,6 +123,8 @@ la boutique d'alliance payaient déjà l'essentiel (estimé d'après les prix, p
 (choix de Claude).
 
 ## Mesures d'usage (C-17)
+
+_(Changé par l'ADR 0248 : `hourBack`, `hourUsed` et `hourLost` remplacent `hourStayed` et `hourLater`, qui ne s'écrivent plus.)_
 
 Comptées par le serveur, sans le joueur (`packages/server/src/firstHourMeasure.ts`) :
 

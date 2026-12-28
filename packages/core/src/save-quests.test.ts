@@ -5,13 +5,13 @@ import { SAVE_V46 } from "./saves-premiere-attaque.fixture";
 import { SAVE_V47 } from "./saves-quetes.fixture";
 
 describe("l'exemple figé de la version 47 (B-20, ADR 0247)", () => {
-  it("se relit et se réécrit à l'identique, l'allié visé compris", () => {
+  it("ne change que de numéro, l'allié visé compris", () => {
     expect(SAVE_V47).toContain('"version":47');
     const state = deserializeState(SAVE_V47);
     expect(state.quests?.items[0]?.toward).toEqual({
       ...{ slot: 212, x: -41, y: 37, fromX: -60, fromY: 52 },
     });
-    expect(serializeState(state)).toBe(SAVE_V47);
+    expect(serializeState(state)).toBe(renumbered(SAVE_V47, 47));
   });
 
   it("une partie de la version 46 garde ses quêtes et ne change que de numéro (C-16)", () => {

@@ -31,7 +31,7 @@ export const frFaq = {
     "Montez les organites qui produisent. Le chiffre vert sous chaque compteur dit ce que vous gagnez par minute.",
   "faq.Energy.q": "Je n’ai plus d’énergie.",
   "faq.Energy.a":
-    "Pendant vos {energyFirstMinutes} premières minutes de chaque saison, elle se remplit dès qu’elle est vide. Ensuite\u00A0: 1 toutes les {energyMinutes} min, jusqu’à {energyMax}.",
+    "Vide, elle se remplit aussitôt pendant {energyFirstMinutes} minutes jouées par saison, pas forcément d’affilée, dans vos {energyFirstHours} premières heures. Ensuite, 1 toutes les {energyMinutes} min.",
   "faq.Starve.q": "Mes cellules filles meurent. Pourquoi ?",
   "faq.Starve.a":
     "Chacune mange sur vos réserves. Quand elles se vident, les cellules en trop meurent de faim.",
@@ -44,4 +44,7 @@ export const frFaq = {
   "faq.Next.q": "Quand s’ouvre la suite ?",
   "faq.Next.a":
     "Chaque chapitre s’ouvre à son jour, ou en jouant. Le calendrier, en haut, dit quand.",
+  "faq.Rank.q": "Que gagne-t-on au classement\u00A0?",
+  "faq.Rank.a":
+    "Chaque minuit sauf le dernier, {leagueHours} heures de production d’une cellule au milieu de votre ligue. Aux {leagueTop} premiers de l’océan, des coffres de héros.",
 } as const;

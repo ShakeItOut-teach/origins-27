@@ -36,6 +36,7 @@ const stateOf = ({ troops, hero = "heros-megalodon", change = "" }) => `
   state.zone = 2;
   state.energy = 10;
   state.energyAt = state.now;
+  state.firstHour = null;
   state.sorties = [];
   state.move = null;
   state.training = null;

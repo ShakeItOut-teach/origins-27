@@ -1,4 +1,5 @@
 import {
+  SAVE_VERSION,
   DAY_MS,
   MICRO,
   advance,
@@ -78,7 +79,7 @@ describe("les deux recherches de l'entraide, par le serveur (ADR 0201)", () => {
       const order = { type: "donate", tech, count: 3 };
       expect(await send(1, order)).toMatchObject(DONE);
       const once = kept();
-      expect(once.version).toBe(47);
+      expect(once.version).toBe(SAVE_VERSION);
       expect(once.alliance?.tech[tech]).toBeGreaterThan(0);
       expect(allianceToday(once).donations).toBe(3);
       expect(await send(1, order)).toMatchObject({ replayed: true });

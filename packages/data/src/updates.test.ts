@@ -40,12 +40,27 @@ const NOTE_ORDERS: readonly (readonly [UpdateId, OrderType])[] = [
   ["returnFights", "sendRaid"],
   ["longerNight", "setNight"],
   ["raidRevenge", "sendRaid"],
+  ["higherLevels", "upgrade"],
 ];
 
 const orderTier = (order: OrderType) =>
   UNLOCKS.find((unlock) => unlock.orders.includes(order))?.tier;
 
 describe("les notes de mise à jour (ADR 0100, point 8)", () => {
+  it("la récompense de ligue dit que le dernier minuit ne donne rien", () => {
+    expect(fr["update.leagueHours"]).toContain("sauf le dernier");
+    expect(en["update.leagueHours"]).toContain("but the last");
+  });
+
+  it("les hauts niveaux : plus chers, parfois plus longs ; la file garde son prix (ADR 0250)", () => {
+    expect(fr["update.higherLevels"]).toMatch(
+      /coûte un peu plus.*peut prendre plus de temps.*le chantier en cours ne changent pas.*en file garde son prix, mais peut durer plus longtemps/,
+    );
+    expect(en["update.higherLevels"]).toMatch(
+      /costs a little more.*can take more time.*the current worksite do not change.*queued worksite keeps its price, but can take longer/,
+    );
+  });
+
   it("le schéma refuse une date fausse, deux notes du même nom, et le désordre", () => {
     const note = { id: "stillMotion", date: "2026-12-14", shows: "cell" } as const;
     expect(UpdatesSchema.safeParse([note]).success).toBe(true);

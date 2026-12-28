@@ -6,6 +6,7 @@
 import { BALANCE } from "@o27/data";
 import type { TutorialId } from "@o27/data";
 import { BOOST_MS } from "./boost";
+import { earnHeroChests } from "./hero-chests";
 import { claimTutorial } from "./tutorials";
 import type { GameEvent, OrderErrorCode, PlayerState, RewardChest, Step } from "./types";
 
@@ -27,14 +28,16 @@ export function openReward(state: PlayerState, index: number, at: number, auto =
         proteins: chest.proteins,
         energy: chest.energy,
         boosts: chest.boosts,
+        ...(chest.heroChests === undefined ? {} : { heroChests: chest.heroChests }),
       },
       auto,
     },
   ];
   if (chest.boosts > 0) events.push({ type: "boostGained", at, count: chest.boosts });
+  const opened = earnHeroChests(state, chest.heroChests ?? 0, at);
   return {
     state: {
-      ...state,
+      ...opened.state,
       chests: state.chests.filter((_, position) => position !== index),
       energy: state.energy + chest.energy,
       boostMs: state.boostMs + chest.boosts * BOOST_MS,
@@ -44,7 +47,7 @@ export function openReward(state: PlayerState, index: number, at: number, auto =
         proteins: state.resources.proteins + chest.proteins,
       },
     },
-    events,
+    events: [...events, ...opened.events],
   };
 }
 

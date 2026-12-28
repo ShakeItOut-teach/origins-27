@@ -70,7 +70,7 @@ export function energyRefill(
   after: EnergyFrame,
   frame: { readonly elapsedMs: number; readonly chestOpen: boolean },
 ): number {
-  if (!before.refills || frame.chestOpen) return 0;
+  if (!(before.refills || after.refills) || frame.chestOpen) return 0;
   return suddenGain(before.energy, after.energy, frame.elapsedMs, 0, 1);
 }
 

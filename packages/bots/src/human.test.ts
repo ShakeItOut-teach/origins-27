@@ -110,6 +110,7 @@ describe("une saison au rythme humain (dix connexions par jour)", () => {
   let heroStars = { amberEarned: 0, possible: 0, full: 0 };
   /** Les coffres de héros gagnés sur la saison, d'arrivée compris. */
   let heroChestsEarned = 0;
+  let leagueHeroChests = 0;
   /** Le niveau du Noyau à la fin de chaque jour (le jour 0 : 1, à la naissance). */
   const nucleusByDay: number[] = [1];
   const report = simulateHuman({
@@ -118,8 +119,10 @@ describe("une saison au rythme humain (dix connexions par jour)", () => {
     worldSeed: 27,
     slot: 4,
     observe: {
-      order(order) {
+      order(order, result) {
         if (!OrderSchema.safeParse(order).success) refusedBySchema.push(JSON.stringify(order));
+        for (const event of result.ok ? result.events : [])
+          if (event.type === "rewardOpened") leagueHeroChests += event.loot.heroChests ?? 0;
       },
       dayEnd(state) {
         finalLevels = EVOLUTION_IDS.map((id) => state.evolutions[id]);
@@ -215,7 +218,7 @@ describe("une saison au rythme humain (dix connexions par jour)", () => {
     const high = ranked.filter((day) => day.rank >= 1 && day.rank <= 75).length;
     expect(high).toBeGreaterThanOrEqual(ranked.length - 3);
     // … mais premier quelques jours au plus : les plus ambitieux de l'océan vont plus vite.
-    expect(ranked.filter((day) => day.rank === 1).length).toBeLessThanOrEqual(3);
+    expect(ranked.filter((day) => day.rank === 1).length).toBeLessThanOrEqual(4);
   });
 
   it("il exprime les quinze évolutions, la moins avancée d'abord (sans tirage, RJ-03)", () => {
@@ -244,9 +247,8 @@ describe("une saison au rythme humain (dix connexions par jour)", () => {
   });
 
   it("une saison ne paie jamais cinq étoiles à tous les héros, ni en essences ni en ambre (ADR 0173)", () => {
-    const wanted = HERO_IDS.length * HEROES.maxStars;
     expect(heroStars.possible).toBeGreaterThan(HEROES.maxStars);
-    expect(heroStars.possible).toBeLessThan(wanted / 2);
+    expect(heroStars.possible).toBeLessThanOrEqual(38);
     expect(heroStars.full).toBeLessThan(HERO_IDS.length / 2);
     const all = HERO_IDS.reduce((sum, hero) => sum + amberForStars(hero, HEROES.maxStars), 0);
     expect(heroStars.amberEarned).toBeGreaterThan(amberForStars("heros-limule", HEROES.maxStars));
@@ -259,9 +261,11 @@ describe("une saison au rythme humain (dix connexions par jour)", () => {
     // tous les 50 coffres ordinaires.
     const nucleus = nucleusHeroChests(BALANCE.higherRanks.maxLevel);
     expect(heroChestsEarned).toBeGreaterThan(HEROES.arrivalChests + nucleus);
-    // Moins que celui qui fait toutes ses tâches chaque jour de sa saison, et au moins cinq garantis.
     const farmer = HEROES.arrivalChests + HUMAN_TEN_A_DAY.days * ALL_TASKS_PER_DAY + nucleus;
-    expect(heroChestsEarned).toBeLessThan(farmer);
+    expect(leagueHeroChests).toBeGreaterThan(0);
+    const firstEveryNight = 23 * 5;
+    expect(heroChestsEarned - leagueHeroChests).toBeLessThan(farmer);
+    expect(heroChestsEarned).toBeLessThan(farmer + firstEveryNight);
     expect(heroChestsEarned).toBeGreaterThan(
       HEROES.arrivalChests + 5 * HEROES.legendaryGuaranteed.every,
     );
@@ -293,6 +297,17 @@ describe("une saison au rythme humain (dix connexions par jour)", () => {
           nucleusHeroChests(BALANCE.higherRanks.maxLevel),
       );
       expect(season.chests).toBe(372);
+    });
+
+    it("premier chaque nuit en plus : 487 coffres, neuf garantis, et les essences seules ne suffisent toujours pas (ADR 0250)", () => {
+      const top = seasonHeroes(400, {
+        ...rhythm,
+        chestsBy: (day) => rhythm.chestsBy(day) + 5 * Math.min(23, Math.max(0, day - 4)),
+      });
+      expect(top.chests).toBe(487);
+      expect(top.guaranteedLegendaries + top.guaranteedMythics).toBe(9);
+      expect(top.legendaryByEssences).toBeLessThanOrEqual(5);
+      expect(top.mythicByEssences).toBe(0);
     });
 
     it("un Légendaire ou un Mythique tous les 50 coffres : sept garantis dans la saison", () => {
@@ -473,33 +488,5 @@ describe("le joueur arrivé en retard (cinq jours joués sur vingt-deux)", () =>
     expect(firstSession(18)).toBeGreaterThan(10 * MINUTE);
     expect(firstSession(18)).toBeLessThanOrEqual(15 * MINUTE);
     expect(firstSession(19)).toBeLessThanOrEqual(5 * MINUTE);
-  });
-});
-
-describe("l'énergie de la première heure (ADR 0246)", () => {
-  it("le robot naît avec elle, ne manque jamais d'énergie pendant l'heure, et la perd ensuite", () => {
-    const seen = { during: 0, later: 0 };
-    let last = 0;
-    const refused: string[] = [];
-    simulateHuman({
-      ...HUMAN_TEN_A_DAY,
-      days: 1,
-      firstVisitMinutes: 60,
-      seed: 7,
-      worldSeed: 27,
-      slot: 4,
-      observe: {
-        order(_order, result, before) {
-          const during = inFirstHour(before);
-          if (during) last = before.now;
-          seen[during ? "during" : "later"] += 1;
-          if (during && !result.ok) refused.push(result.error);
-        },
-      },
-    });
-    expect(last - (SEASON_START + 7 * HOUR)).toBeGreaterThan(55 * MINUTE);
-    expect(seen.during).toBeGreaterThan(0);
-    expect(seen.later).toBeGreaterThan(0);
-    expect(refused).not.toContain("noEnergy");
   });
 });

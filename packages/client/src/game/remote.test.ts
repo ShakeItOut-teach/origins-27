@@ -711,7 +711,7 @@ describe("la partie gardée, retirée ou remplacée par un autre onglet (ADR 022
       const held = new Promise<void>((resolve) => {
         answer = resolve;
       });
-      const fetchState: Remote["fetchState"] = () => held.then(server.remote.fetchState);
+      const fetchState: Remote["fetchState"] = () => held.then(() => server.remote.fetchState());
       const tabs = await open([{ ...server, remote: { ...server.remote, fetchState } }]);
       tabs.storage.removeItem(SAVE_KEY);
       if (fresh !== null) tabs.storage.setItem(SAVE_KEY, fresh);

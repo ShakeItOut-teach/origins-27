@@ -11,7 +11,7 @@ import {
 import type { GameEvent, PlayerState } from "@o27/core";
 import { HEROES, SEASON_DAYS } from "@o27/data";
 import type { Order } from "@o27/data";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { MemoryWar } from "./memory";
 import { catchUpMeasures } from "./heroMeasure";
 import { handleOrder, handleState } from "./service";
@@ -490,6 +490,58 @@ describe("une visite règle la file sans se bloquer (B-12, B-28, B-29, ADR 0161)
     expect(logs).toHaveLength(1);
     expect(String(logs[0])).toContain("sauvegarde invalide");
   });
+
+  it("sans la foule, un combat dû attend : aucune partie n'avance", async () => {
+    const { repo, war, time, deps, bob0 } = await world();
+    await accepted(deps, ALICE, 1, raidOn(bob0, 30));
+    time.now = lastFight(war) + 1000;
+    const versions = async () => [
+      (await repo.load(ALICE))?.version,
+      (await repo.load(BOB))?.version,
+    ];
+    const before = await versions();
+    const failure = new Error("foule illisible");
+    const logs: unknown[] = [];
+    const crowd = (must = false) =>
+      must ? Promise.reject(failure) : Promise.resolve({ cards: [] });
+    const seen = await handleState({ ...deps, crowd, log: (error) => logs.push(error) }, CAROL);
+    expect(seen.status).toBe("done");
+    expect(war.attacks()[0]?.status).toBe("pending");
+    expect(await versions()).toEqual(before);
+    expect(logs).toEqual([failure]);
+
+    expect((await handleState(deps, CAROL)).status).toBe("done");
+    expect(war.attacks()[0]?.status).toBe("resolved");
+  });
+
+  it.each([ALICE, BOB, CAROL])(
+    "une seule lecture ratée de la foule : le combattant ou l'allié en renfort est refusé, rien n'est écrit, puis le combat se joue une fois (%s)",
+    async (player) => {
+      const { repo, war, time, deps, bob0 } = await world();
+      await accepted(deps, ALICE, 1, raidOn(bob0, 30));
+      await accepted(deps, CAROL, 2, help(war, bob0));
+      const back = firstSortie(await stateOf(repo, ALICE), "raid")?.returnsAt ?? 0;
+      time.now = player === BOB ? lastFight(war) + 1000 : back + 12 * 3_600_000 + 1000;
+      const games = () => Promise.all([ALICE, BOB, CAROL].map((one) => repo.load(one)));
+      const before = await games();
+      const downOnce = (): ServerDeps => {
+        const crowd = vi.fn(() => Promise.resolve({ cards: [] }));
+        return { ...deps, crowd: crowd.mockRejectedValueOnce(new Error("foule illisible")) };
+      };
+      const order = { orderId: id(3), order: { type: "harvest", taps: 1 } };
+      await expect(handleState(downOnce(), player)).rejects.toThrow("attend la foule");
+      await expect(handleOrder(downOnce(), player, order)).rejects.toThrow("attend la foule");
+      expect(await games()).toEqual(before);
+      expect(war.attacks()[0]?.status).toBe("pending");
+
+      const reply = await handleOrder(deps, player, order);
+      expect(reply.status === "done" && reply.outcome.ok).toBe(true);
+      expect((await handleState(deps, player)).status).toBe("done");
+      expect(war.attacks()[0]).toMatchObject({ status: "resolved", summary: { helpers: 1 } });
+      const fights = (await stateOf(repo, BOB)).reports.filter(({ kind }) => kind === "defense");
+      expect(fights.map(({ at }) => at)).toEqual([lastFight(war)]);
+    },
+  );
 
   it("deux attaques contre la même cible : la première arrivée se bat, même si l'autre attaquant ouvre le jeu d'abord", async () => {
     const { repo, war, time, deps, alice0, bob0, carol0 } = await world();
