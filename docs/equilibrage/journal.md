@@ -5901,3 +5901,62 @@ jour 25 au lieu de 24. Les bornes de ces trois contrôles, les mondes et les pri
 
 **À surveiller** : `raidFirst` par palier, et la part de `raidFirstTired`, les attaques que l'ancien prix aurait bloquées. La part des tutos
 « Attaquer » finis monte aussi à cause des attaques rentrées avant le tuto : elle ne dit pas si l'énergie bloquait.
+
+## 2026-12-28 — La première heure, l'énergie se remplit dès qu'elle est vide (ADR 0246)
+
+**Intention :** un nouveau joueur qui joue bien n'est jamais arrêté par l'énergie pendant sa première heure.
+
+**Changement :** `energy.firstRefillSeconds`, 3 600. Pendant cette heure, une énergie trop basse pour la sortie la plus chère (3) revient à 10.
+Aucun autre chiffre.
+
+**Mesure**, avec et sans ce changement, sur la même base (`28bbac63`).
+
+**La première heure**, huit parties neuves. « Joue bien » agit à chaque instant ; « guidé » fait une sortie à la fois. Médiane, puis pire partie.
+
+|                                        | Joue bien, avant      | Joue bien, après      | Guidé, avant          | Guidé, après          |
+| -------------------------------------- | --------------------- | --------------------- | --------------------- | --------------------- |
+| Temps en attentes d'une minute ou plus | 42 min 36 (45 min 27) | 26 min 17 (30 min 34) | 40 min 31 (48 min 48) | 26 min 46 (30 min 54) |
+| La plus longue attente                 | 7 min 03 (9 min 55)   | 2 min 30 (3 min 07)   | 8 min 06 (12 min 05)  | 2 min 48 (2 min 59)   |
+| Récoltes et chasses                    | 19                    | 56                    | 13                    | 53                    |
+| Niveaux de bâtiments à 1 h             | 29,5                  | 30                    | 26,5                  | 28                    |
+
+**Ce qui freine pendant ces attentes** (joue bien ; part du temps d'attente, plusieurs freins à la fois) :
+
+|                                                      | Avant | Après |
+| ---------------------------------------------------- | ----- | ----- |
+| Plus d'énergie                                       | 91 %  | 0 %   |
+| Les trois sorties sont dehors                        | 5 %   | 49 %  |
+| Il reste une sortie, mais tous les lieux se reposent | 3 %   | 51 %  |
+| Une récolte est en route                             | 12 %  | 77 %  |
+| Un chantier est en cours                             | 78 %  | 83 %  |
+| Les ressources manquent pour bâtir                   | 59 %  | 43 %  |
+
+**Lecture :** l'énergie ne bloque plus. Les trajets et le repos des lieux prennent aussitôt sa place, à parts égales. La plus longue attente
+est trois fois plus courte, pas nulle.
+
+**La 61e minute :** l'énergie part pleine, le joueur envoie encore environ six sorties. De la 70e à la 80e minute, il ne peut plus rien
+envoyer. Sans ce changement, il en est là depuis la 20e minute.
+
+**La saison** (`packages/bots/mondes`, huit mondes) : jour où tout est au rang 20, sortie des eaux, puissance, médianes.
+
+| Rythme         | Rang 20, avant                 | Rang 20, après                 | Sortie, avant | Sortie, après | Puissance, avant | Puissance, après |
+| -------------- | ------------------------------ | ------------------------------ | ------------- | ------------- | ---------------- | ---------------- |
+| Présent        | 24, 22, 24, 23, 25, 24, 23, 23 | 22, 22, 25, 24, 24, 23, 23, 24 | 24,5          | 24,5          | 227 k            | 226 k            |
+| Grand pilleur  | 23, 23, 24, 24, 24, 23, 23, 23 | 22, 24, 24, 24, 24, 23, 23, 24 | 24,5          | 25            | 257 k            | 260 k            |
+| Quatre visites | 22, 21, 23, 22, 22, 22, 22, 23 | les mêmes                      | 23            | 23            | 186 k            | 186 k            |
+| Récolteur      | 25, 26, 26, 27, 26, 26, 27, 27 | 25, 26, 26, 27, 27, 26, 27, 27 | 27            | 27            | 172 k            | 172 k            |
+| Deux visites   | 22, 22, 22, 22, 22, 22, 24, 22 | les mêmes                      | 24            | 24            | 87 k             | 87 k             |
+
+Les robots à deux et quatre visites ne changent pas : leur première visite dure 10 minutes, l'énergie de départ leur suffit.
+
+**Les huit mondes passent** (32 contrôles sur 32). **Deux contrôles de `packages/bots` sont rouges**, sur 173 :
+
+- « Le défi reste un défi » : les huit débutants réussissent le défi du premier jour ; il en faut sept au plus. Sur 24 graines, 12 le réussissent
+  avant et 20 après. L'effet est donc réel : plus d'énergie, plus de chasses et de récoltes.
+- « Le combattant passe devant le fermier », monde 7/27/4 : le pilleur gagne 1 duel sur 3 contre le présent, il lui en faut 2. Sur 48 mondes, il
+  perd dans 2 avant (dont 1/27/4) et dans 3 après (7/27/4, 1/27/4, 1/33/12). L'écart est trop petit pour dire que la règle y est pour quelque
+  chose : c'est la marge mince déjà notée pour l'ADR 0241.
+
+Ni borne, ni monde, ni prix n'ont été touchés.
+
+**Pas mesuré** : de vrais joueurs ; les parties nées avant la mise en ligne, qui n'en profitent pas.

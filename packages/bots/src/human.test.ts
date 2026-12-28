@@ -1,4 +1,10 @@
-import { APEX_ORGANELLES, createPlayer, evolutionBonus, nucleusHeroChests } from "@o27/core";
+import {
+  APEX_ORGANELLES,
+  createPlayer,
+  evolutionBonus,
+  inFirstHour,
+  nucleusHeroChests,
+} from "@o27/core";
 import type { Heroes } from "@o27/core";
 import { BALANCE, EVOLUTION_IDS, HEROES, HERO_IDS, OrderSchema, SEASON_DAYS } from "@o27/data";
 import type { HeroId } from "@o27/data";
@@ -424,5 +430,29 @@ describe("le joueur arrivé en retard (cinq jours joués sur vingt-deux)", () =>
     expect(firstSession(18)).toBeGreaterThan(10 * MINUTE);
     expect(firstSession(18)).toBeLessThanOrEqual(15 * MINUTE);
     expect(firstSession(19)).toBeLessThanOrEqual(5 * MINUTE);
+  });
+});
+
+describe("l'énergie de la première heure (ADR 0246)", () => {
+  it("le robot naît avec elle, ne manque jamais d'énergie pendant l'heure, et la perd ensuite", () => {
+    const seen = { during: 0, later: 0 };
+    const refused: string[] = [];
+    simulateHuman({
+      ...HUMAN_TEN_A_DAY,
+      days: 1,
+      seed: 7,
+      worldSeed: 27,
+      slot: 4,
+      observe: {
+        order(_order, result, before) {
+          const during = inFirstHour(before);
+          seen[during ? "during" : "later"] += 1;
+          if (during && !result.ok) refused.push(result.error);
+        },
+      },
+    });
+    expect(seen.during).toBeGreaterThan(0);
+    expect(seen.later).toBeGreaterThan(0);
+    expect(refused).not.toContain("noEnergy");
   });
 });

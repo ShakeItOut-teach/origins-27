@@ -391,12 +391,7 @@ export function App({
           />
         )}
         {/* La vie de l'écran : un gain soudain envoie des grains jusqu'à son compteur. */}
-        <GainFlights
-          resources={state.resources}
-          now={state.now}
-          rateOf={(id) => netRate(state, id)}
-          chestOpen={chest.covers}
-        />
+        <GainFlights state={state} rateOf={(id) => netRate(state, id)} chestOpen={chest.covers} />
         <TutorialLayer t={t} lang={lang} view={tutorial} />
         <QuestTrip
           {...{ store, state, lang, here, news, arrival, tutorial, announcing }}

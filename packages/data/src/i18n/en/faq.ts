@@ -31,7 +31,8 @@ export const enFaq: Record<keyof typeof frFaq, string> = {
   "faq.Faster.a":
     "Upgrade the organelles that produce. The green figure under each counter shows what you earn per minute.",
   "faq.Energy.q": "I’m out of energy.",
-  "faq.Energy.a": "It comes back on its own: 1 every {energyMinutes} min, up to {energyMax}.",
+  "faq.Energy.a":
+    "For your first {energyFirstMinutes} minutes, it refills as soon as it is empty. After that: 1 every {energyMinutes} min, up to {energyMax}.",
   "faq.Starve.q": "My daughter cells are dying. Why?",
   "faq.Starve.a": "Each one eats from your stores. When they run dry, the extra cells starve.",
   "faq.Attacked.q": "Can I be attacked?",

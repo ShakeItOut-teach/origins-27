@@ -91,7 +91,11 @@ const BalanceFields = z.strictObject({
   } satisfies Record<(typeof MUTATION_IDS)[number], unknown>),
   geneGrid: GeneGridSchema,
   /** L'énergie limite les expéditions. Elle se regagne toute seule, un point à la fois. */
-  energy: z.strictObject({ max: positiveInt, regenSeconds: positiveInt }),
+  energy: z.strictObject({
+    max: positiveInt,
+    regenSeconds: positiveInt,
+    firstRefillSeconds: positiveInt,
+  }),
   expedition: z.strictObject({
     /** Une expédition annulée revient ce nombre de fois plus vite qu'à l'aller. */
     cancelSpeedup: positiveInt,

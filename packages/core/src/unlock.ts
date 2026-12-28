@@ -1,6 +1,7 @@
 /** Déblocage progressif : quel palier le joueur a atteint, et ce que cela ouvre. */
-import { BALANCE, MAX_RELEASED_TIER, SEASON_DAYS, UNLOCKS } from "@o27/data";
+import { MAX_RELEASED_TIER, SEASON_DAYS, UNLOCKS } from "@o27/data";
 import type { OrderType, Unlock } from "@o27/data";
+import { filledEnergy } from "./energy";
 import { DAY_MS } from "./types";
 import type { GameEvent, PlayerState, Step } from "./types";
 
@@ -81,8 +82,7 @@ export function evaluateTier(state: PlayerState, at: number): Step {
     if (!conditionMet(current, next, at)) break;
     // Un nouveau palier remplit la jauge : le joueur peut essayer tout de suite la nouveauté.
     // Il ne la vide jamais : l'énergie gagnée au-delà du plein (un coffre) reste.
-    const energy = Math.max(current.energy, BALANCE.energy.max);
-    current = { ...current, tier: next.tier, energy, energyAt: at };
+    current = { ...current, tier: next.tier, ...filledEnergy(current, at) };
     events.push({ type: "tierReached", at, tier: next.tier });
   }
   return { state: current, events };

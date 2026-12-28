@@ -4,7 +4,7 @@
  */
 import { BALANCE } from "@o27/data";
 import { depositInReach, gatherDrawn, gatherOffer, playerDeposit, playerDeposits } from "./gather";
-import { refundedEnergy } from "./energy";
+import { refundedEnergy, spentEnergy } from "./energy";
 import { cellDistance, playerCell } from "./ocean";
 import type { Deposit } from "./ocean";
 import { harvestRoom } from "./loot";
@@ -45,7 +45,7 @@ export function sendExpedition(state: PlayerState, placeId: string): Outcome {
   const returnsAt = state.now + offer.durationMs;
   return {
     state: addSortie(
-      { ...state, energy: state.energy - offer.energy },
+      { ...state, energy: spentEnergy(state, offer.energy) },
       {
         type: "expedition",
         place: placeId,
@@ -114,7 +114,7 @@ export function gather(state: PlayerState, depositId: string): Outcome {
   taken[depositId] = (taken[depositId] ?? 0) + offer.drawn;
   return {
     state: addSortie(
-      { ...state, energy: state.energy - offer.energy, taken },
+      { ...state, energy: spentEnergy(state, offer.energy), taken },
       {
         type: "expedition",
         place: depositId,

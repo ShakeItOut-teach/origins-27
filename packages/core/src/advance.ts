@@ -9,7 +9,7 @@ import { apexDue, apexLand } from "./apex";
 import { huntBattle } from "./beast-battle";
 import { earnChest } from "./chests";
 import { contestStep } from "./contest";
-import { energyAt } from "./energy";
+import { energyAt, filledEnergy, firstHourEnd } from "./energy";
 import { earnHeroChests, nucleusHeroChests } from "./hero-chests";
 import { autoHarvest } from "./expeditions";
 import { anoxiaEdge } from "./events";
@@ -218,6 +218,7 @@ function settle(state: PlayerState, now: number): PlayerState {
  */
 const KINDS = [
   "midnight",
+  "refill",
   "build",
   "research",
   "rank",
@@ -257,6 +258,7 @@ function dueTimes(current: PlayerState): Due {
     // Chaque minuit de saison est un événement : les quêtes changent, et un palier qui
     // attendait son jour s'ouvre à cet instant précis, pas « quand le joueur revient ».
     midnight: inSeason(current, nextSeasonDayAt(current)),
+    refill: inSeason(current, firstHourEnd(current)),
     build: current.construction?.endsAt ?? never,
     research: current.research?.endsAt ?? never,
     rank: current.rankResearch?.endsAt ?? never,
@@ -352,6 +354,7 @@ function escortStep(ready: PlayerState, at: number): Step {
 
 const HANDLERS: Readonly<Record<Kind, (ready: PlayerState, at: number) => Step>> = {
   midnight: atMidnight,
+  refill: (ready, at) => idle({ ...ready, ...filledEnergy(ready, at) }),
   build: buildDone,
   research: researchDone,
   rank: rankResearchDone,
@@ -423,7 +426,7 @@ function settled(current: PlayerState, at: number): boolean {
 function grown(current: PlayerState, due: Due, now: number): Step | null {
   const { trip, hunt, raid, escort, move, announce, attack, apex, leviathan } = due;
   const until = Math.min(now, trip, hunt, raid, escort, move, announce, attack, apex, leviathan);
-  const before = Math.min(due.midnight, due.build, due.research, due.rank, due.edge);
+  const before = Math.min(due.midnight, due.refill, due.build, due.research, due.rank, due.edge);
   const limits = { until, before };
   const first = Math.min(due.birth, due.splice);
   if (!growsTogether(current, limits) || !settled(current, first)) return null;

@@ -60,6 +60,15 @@ export function suddenGains<Id extends string>(
     .filter((found) => found.gain > 0);
 }
 
+export interface EnergyFrame {
+  readonly energy: number;
+  readonly refills: boolean;
+}
+
+export function energyRefill(before: EnergyFrame, after: EnergyFrame, chestOpen: boolean): number {
+  return before.refills && !chestOpen ? Math.max(0, after.energy - before.energy) : 0;
+}
+
 /** L'angle d'or, en radians : deux grains qui se suivent ne partent jamais du même côté. */
 const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
 
