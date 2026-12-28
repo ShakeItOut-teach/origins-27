@@ -1,10 +1,21 @@
 import { describe, expect, it } from "vitest";
 import { GESTURES_KEY, countGesturesOn, pendingGestures } from "./gestures";
+import { offeredOf } from "./keptDesk";
+import { KEPT_KEY, createKeptGames } from "./keptGames";
 import { readSealed } from "./passageCrypto";
-import { PASSAGE_KEY, readPassage, savePassage } from "./passageRecord";
-import { SESSION_KEY, depsOf, device, openGate, passageServer } from "./passageServer.fixture";
+import { PASSAGE_KEY, leaveGone, readPassage, savePassage } from "./passageRecord";
+import {
+  SESSION_KEY,
+  depsOf,
+  device,
+  openGate,
+  passageServer,
+  reachable,
+  slipIn,
+} from "./passageServer.fixture";
 import type { Device, Page, PassageServer } from "./passageServer.fixture";
 import { finishErasing } from "./passageReceive";
+import { loadSession } from "./session";
 import { SAVE_KEY } from "./store";
 
 function table(app: { readonly harvests?: number } | null = null) {
@@ -306,6 +317,281 @@ describe("une partie passe du navigateur à l'application (ADR 0237)", () => {
     await expect.poll(() => here.desk?.view().kind).toBe("done");
     expect(player(server, app)).toBe("NAVIGATEUR");
     expect(server.erased).toEqual([]);
+  });
+});
+
+describe("après une panne au moment d'effacer", () => {
+  it("« Réessayer » reprend là où le changement s'est arrêté", async () => {
+    const { server, browser, app } = table({ harvests: 9 });
+    const here = await showCode(server, app);
+    await typeCode(server, browser, codeOn(here));
+    here.desk?.poll();
+    await expect.poll(() => here.desk?.view().kind).toBe("choice");
+    await until(here, (desk) => {
+      desk.pick("coming");
+    });
+    server.cuts.set("/etat", 500);
+    expect(
+      await until(here, (desk) => {
+        desk.erase();
+      }),
+    ).toBe("failed");
+    expect(server.erased).toEqual([]);
+    server.cuts.clear();
+    expect(
+      await until(here, (desk) => {
+        desk.retry();
+      }),
+    ).toBe("done");
+    expect(server.erased).toEqual(["APPLI"]);
+    expect(player(server, app)).toBe("NAVIGATEUR");
+  });
+});
+
+describe("une autre partie s'ouvre entre-temps dans une autre fenêtre (ADR 0237)", () => {
+  function withOther(app: { readonly harvests?: number } | null = { harvests: 9 }) {
+    const t = table(app);
+    t.server.add("AUTRE", { game: 33, harvests: 5 });
+    const openOther = ({ storage }: Device) => {
+      const here = loadSession(storage, SESSION_KEY);
+      const kept = here === null ? [] : [{ session: here, since: 1, told: true }];
+      storage.setItem(KEPT_KEY, JSON.stringify(kept));
+      storage.setItem(SESSION_KEY, JSON.stringify(t.server.issue("AUTRE")));
+    };
+    return { ...t, openOther };
+  }
+  const listed = ({ storage }: Device) =>
+    (JSON.parse(storage.getItem(KEPT_KEY) ?? "[]") as { session: { access: string } }[]).map(
+      ({ session }) =>
+        (JSON.parse(atob(session.access.split(".")[1] ?? "")) as { sub: unknown }).sub,
+    );
+  const chosen = async (server: PassageServer, at: Device, keep: "coming" | "here") => {
+    const page = openGate(server, at);
+    await page.rest();
+    await until(page, (desk) => {
+      desk.pick(keep);
+    });
+    await until(page, (desk) => {
+      desk.erase();
+    });
+    return page;
+  };
+
+  it.each([
+    ["la partie d'ici a joué", 9],
+    ["la partie d'ici est vide", 0],
+  ])("ouverte pendant la réponse, elle n'est jamais effacée : %s", async (_, harvests) => {
+    const { server, browser, app, openOther } = withOther({ harvests });
+    const here = await showCode(server, app);
+    await typeCode(server, browser, codeOn(here));
+    const text = harvests > 0 ? '"choisi":true' : "attendre";
+    const slipped = slipIn(server, text, () => {
+      openOther(app);
+    });
+    const page = await chosen(slipped, app, "coming");
+    expect(page.desk?.view().kind).toBe("done");
+    expect(server.erased).toEqual(["APPLI"]);
+    expect(player(server, app)).toBe("NAVIGATEUR");
+    expect(listed(app)).toEqual(["AUTRE"]);
+    expect(reachable(server, app.storage)).toEqual(expect.arrayContaining(["NAVIGATEUR", "AUTRE"]));
+  });
+
+  it("la partie choisie n'est tenue pour ouverte que si c'est elle qui répond", async () => {
+    const { server, browser, app, openOther } = withOther();
+    const here = await showCode(server, app);
+    await typeCode(server, browser, codeOn(here));
+    const slipped = slipIn(server, "/etat", () => {
+      openOther(app);
+    });
+    let isAged = false;
+    server.watchers.push((path) => {
+      if (!isAged && path.endsWith("/etat")) {
+        isAged = true;
+        server.expire();
+      }
+      return null;
+    });
+    const page = await chosen(slipped, app, "coming");
+    expect(page.desk?.view()).toMatchObject({ kind: "failed", closes: false });
+    expect(server.erased).toEqual([]);
+    expect(
+      await until(page, (desk) => {
+        desk.retry();
+      }),
+    ).toBe("done");
+    expect(player(server, app)).toBe("NAVIGATEUR");
+    expect(server.erased).toEqual(["APPLI"]);
+    expect(listed(app)).toEqual(["AUTRE"]);
+  });
+
+  it("la partie gardée ici quitte la liste en revenant à sa place", async () => {
+    const { server, browser, app, openOther } = withOther();
+    const here = await showCode(server, app);
+    await typeCode(server, browser, codeOn(here));
+    const slipped = slipIn(server, '"choisi":true', () => {
+      openOther(app);
+    });
+    expect((await chosen(slipped, app, "here")).desk?.view().kind).toBe("done");
+    expect(player(server, app)).toBe("APPLI");
+    expect(server.erased).toEqual(["NAVIGATEUR"]);
+    expect(listed(app)).toEqual(["AUTRE"]);
+  });
+
+  it("la partie d'ici ne s'ouvre plus alors qu'on la garde : celle qui arrive reste gardée", async () => {
+    const { server, browser, app } = withOther();
+    const here = await showCode(server, app);
+    await typeCode(server, browser, codeOn(here));
+    const slipped = slipIn(server, '"choisi":true', () => {
+      server.players.delete("APPLI");
+    });
+    expect((await chosen(slipped, app, "here")).desk?.view().kind).toBe("refused");
+    expect(server.erased).toEqual([]);
+    expect(listed(app)).toEqual(["NAVIGATEUR"]);
+    expect(reachable(server, app.storage)).toContain("NAVIGATEUR");
+  });
+
+  it("une session renouvelée pendant la réponse n'est jamais remplacée par l'ancienne", async () => {
+    const { server, browser, app } = withOther();
+    const here = await showCode(server, app);
+    await typeCode(server, browser, codeOn(here));
+    here.desk?.poll();
+    await expect.poll(() => here.desk?.view().kind).toBe("choice");
+    server.players.delete("NAVIGATEUR");
+    const next = server.issue("APPLI");
+    const slipped = slipIn(server, '"choisi":true', () => {
+      app.storage.setItem(SESSION_KEY, JSON.stringify(next));
+    });
+    expect((await chosen(slipped, app, "coming")).desk?.view().kind).toBe("refused");
+    expect(loadSession(app.storage, SESSION_KEY)).toEqual(next);
+  });
+
+  it("la partie choisie est refusée : une autre partie ouverte entre-temps reste", async () => {
+    const { server, browser, app, openOther } = withOther();
+    const here = await showCode(server, app);
+    await typeCode(server, browser, codeOn(here));
+    here.desk?.poll();
+    await expect.poll(() => here.desk?.view().kind).toBe("choice");
+    server.players.delete("NAVIGATEUR");
+    const slipped = slipIn(server, "refresh_token", () => {
+      openOther(app);
+    });
+    const page = await chosen(slipped, app, "coming");
+    expect(page.desk?.view().kind).toBe("refused");
+    expect(player(server, app)).toBe("APPLI");
+    expect(listed(app)).toEqual(["AUTRE"]);
+    expect(server.erased).toEqual([]);
+    expect(reachable(server, app.storage)).toEqual(expect.arrayContaining(["APPLI", "AUTRE"]));
+  });
+
+  it("garder la partie ici ne recouvre pas une autre partie ouverte", async () => {
+    const { server, browser, app, openOther } = withOther();
+    const there = await typeCode(server, browser, codeOn(await showCode(server, app)));
+    openOther(browser);
+    browser.storage.refuses.add(KEPT_KEY);
+    const cancel = () =>
+      until(there, (desk) => {
+        desk.cancel();
+      });
+    expect(await cancel()).toBe("failed");
+    expect(player(server, browser)).toBe("AUTRE");
+    expect(readPassage(browser.storage)?.step).toBe("give");
+    browser.storage.refuses.clear();
+    expect(await cancel()).toBe("play");
+    expect(player(server, browser)).toBe("NAVIGATEUR");
+    expect(listed(browser)).toEqual(["AUTRE"]);
+  });
+
+  it("le compte ouvert pour poser la question ne prend la place de personne, et un seul suffit", async () => {
+    const { server, browser, app } = withOther();
+    const there = await typeCode(server, browser, codeOn(await showCode(server, app)));
+    server.expire();
+    for (const status of [500, 500]) {
+      server.cuts.set("/passage", status);
+      expect(
+        await until(there, (desk) => {
+          desk.cancel();
+        }),
+      ).toBe("failed");
+      expect(loadSession(browser.storage, SESSION_KEY)).toBeNull();
+      server.cuts.clear();
+      await openGate(server, browser).rest();
+    }
+    expect(server.sentTo("signup")).toHaveLength(1);
+    const back = openGate(server, browser);
+    await back.rest();
+    await until(back, (desk) => {
+      desk.cancel();
+    });
+    expect(playerOf(browser)).toBe("NAVIGATEUR");
+    expect(listed(browser)).toEqual([]);
+  });
+
+  it("seule la partie confirmée est donnée", async () => {
+    const { server, browser, app, openOther } = withOther();
+    const code = codeOn(await showCode(server, app));
+    savePassage(browser.storage, { step: "type" });
+    const there = openGate(server, browser);
+    await there.rest();
+    await until(there, (desk) => {
+      desk.look(code);
+    });
+    openOther(browser);
+    expect(
+      await until(there, (desk) => {
+        desk.give(code);
+      }),
+    ).toBe("failed");
+    expect(player(server, browser)).toBe("AUTRE");
+    expect(readPassage(browser.storage)?.step).toBe("type");
+    expect(server.sentTo("passage-code").some(({ body }) => hasToken(body, "donner"))).toBe(false);
+  });
+
+  it.each([
+    ["wait", { secret: "s", keys: { x: "1", y: "2", d: "3", salt: "4" }, back: false, keep: null }],
+    ["give", { receipt: "r", code: "1", session: { access: "a", refresh: "r" }, until: 0 }],
+    [
+      "swap",
+      {
+        ...{ secret: "s", keep: "here", erase: true },
+        ...{ coming: { access: "a", refresh: "r" }, here: { access: "b", refresh: "s" } },
+      },
+    ],
+  ])("une partie gardée ne se rouvre pas pendant un passage engagé : %s", async (step, more) => {
+    const { server, app, openOther } = withOther();
+    openOther(app);
+    const kept = createKeptGames({
+      ...depsOf(server, app),
+      ...{ former: false, held: () => loadSession(app.storage, SESSION_KEY) },
+    });
+    const [game] = kept.list();
+    if (game === undefined) throw new Error("aucune partie gardée");
+    app.storage.setItem(PASSAGE_KEY, JSON.stringify({ step, ...more }));
+    expect(kept.canReopen()).toBe(false);
+    expect(await kept.reopen(game)).toBe("left");
+    leaveGone(app.storage);
+    expect(readPassage(app.storage)?.step).toBe(step);
+    savePassage(app.storage, { step: "gone" });
+    expect(await kept.reopen(game)).toBe("opened");
+    leaveGone(app.storage);
+    expect(readPassage(app.storage)).toBeNull();
+  });
+
+  it("un passage engagé ou fini dans un autre onglet cache ou remontre la partie gardée", () => {
+    const { server, app, openOther } = withOther();
+    openOther(app);
+    const kept = createKeptGames({
+      ...{ ...depsOf(server, app), former: false, held: () => null },
+      watch: (listener) => app.storage.watchers.add(listener),
+    });
+    const offered = offeredOf(kept);
+    const seen: number[] = [];
+    offered.subscribe(() => seen.push(offered.list().length));
+    const session = { access: "a", refresh: "r" };
+    savePassage(app.storage, {
+      ...{ step: "give", receipt: "r", code: "1", session, until: 0, guest: null },
+    });
+    savePassage(app.storage, { step: "gone" });
+    expect(seen).toEqual([0, 1]);
   });
 });
 

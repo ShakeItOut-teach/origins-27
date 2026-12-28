@@ -32,17 +32,25 @@ celle non choisie ». Elle vaut pour ce passage, pas pour le retour d'un lien pa
    joueur sur `/passage-code` : deviner un code parmi dix millions n'est pas à portée. Une partie donnée que personne ne prend revient au navigateur.
 5. **Deux parties : le joueur choisit, et l'autre est effacée pour de bon.** L'application montre le nom, le niveau du Noyau et la date de chacune. Une
    confirmation nomme ensuite celle qui disparaît ; « Revenir au choix » est le premier bouton, « Effacer cette partie » le second. « Décider plus tard »
-   ne touche à rien.
+   ne touche à rien. La partie d'ici est celle qui a posé la question au serveur, jamais une autre ouverte pendant la réponse.
 6. **L'effacement est le dernier geste.** L'ordre est : noter les deux sessions, ouvrir la partie choisie, la voir répondre, puis effacer l'autre par
    `/supprimer`, le chemin qui existe. Coupé n'importe où, il reprend ; au pire, les deux parties restent. La base n'efface jamais une partie elle-même.
 7. **Un compte vide de l'application s'efface sans question** : sans courriel, sans récolte, sans planche et sans nom. Tout autre compte est une partie.
-8. **La partie choisie ne s'ouvre pas** (compte supprimé entre-temps) : l'application rend celle qui était là, et le dit. Rien n'est effacé.
+8. **La partie choisie ne s'ouvre pas** (compte supprimé entre-temps) : l'application rend celle qui était là, et le dit. Rien n'est effacé. Si c'est la partie d'ici
+   qui ne s'ouvre plus, celle qui arrive reste gardée dans l'appareil (ADR 0238) : sa clé n'est plus nulle part ailleurs.
 9. **Un seul onglet à la fois.** Le passage a son verrou, pris avant celui de la session. Un onglet du navigateur dont la partie est partie se recharge.
 10. **Rien ne se charge avant.** Les écrans viennent à la demande ; le premier chargement n'a que la porte des Réglages et la lecture de l'étape.
 11. **Chaque étape se redemande sans effet de plus** : même secret, même code ; même reçu, même départ ; `/finir` deux fois ne change rien. Un verrou de base
     par joueur règle deux demandes en même temps.
 12. **Le ménage** : le secret chiffré est vidé à l'accusé de réception, ou au bout d'un jour si la partie n'est pas partie ; la ligne sans départ est retirée
     à 30 jours. Celle d'un départ reste : elle dit au navigateur où est sa partie.
+13. **Le passage n'écrase jamais une partie qu'il ne connaît pas.** Un lien ouvert dans un autre onglet peut changer la partie du moment. Avant d'écrire
+    la sienne, le passage range l'inconnue parmi les parties gardées ; si l'appareil refuse, il n'écrit rien et reste à son étape. Seule la partie que le
+    joueur a confirmée est donnée, et la partie choisie n'est tenue pour ouverte que si c'est elle qui a répondu. Pendant un passage engagé (`wait`,
+    `give`, `swap`), une partie gardée ne se rouvre pas. Le compte ouvert pour demander où est une partie donnée ne sert qu'à cela : il reste dans
+    l'étape, jamais à la place de la session.
+14. **L'écran du passage se fait attendre à vue** (F-05). Au bout d'une demi-seconde, « Un instant… » ; au bout de dix secondes, ou si le fichier manque,
+    « Le jeu ne répond pas » et « Réessayer ». Aucune clé ne bouge pendant ce temps, et le passage s'ouvre s'il finit par arriver.
 
 ## Écarté
 
@@ -66,8 +74,10 @@ ne se comprennent pas.
 ## Contrôles
 
 - `packages/client/src/game/passage.test.ts` : le passage entier entre deux appareils, coupé à chaque appel, réponse perdue comprise ; toujours une partie au
-  moins ; deux onglets ; retour au navigateur ; compte supprimé.
-- `packages/client/src/game/passageDoor.test.ts`, `packages/client/src/passageBoot.test.ts` : qui voit la porte, l'arrivée, le morceau absent, F-19.
+  moins ; deux onglets ; retour au navigateur ; compte supprimé ; une autre partie ouverte à chaque moment du passage.
+- `packages/client/src/game/sessionWrites.test.ts` : chaque écriture de la session par le passage, avec une partie rouverte au milieu.
+- `packages/client/src/game/passageDoor.test.ts`, `packages/client/src/passageBoot.test.ts` : qui voit la porte, l'arrivée, le morceau absent ou en retard,
+  F-19.
 - `packages/client/src/ui/Passage.test.ts` : chaque écran dans les deux langues, la confirmation qui nomme la partie effacée, l'ordre des boutons.
 - `packages/server/src/passage.test.ts`, `scripts/try-function.cjs` : les formes refusées, le chiffrement, les réponses.
 - `supabase/tests/acces.sql`, `supabase/tests/deux-sessions-passage.cjs` (en CI) : les accès, les états, le ménage, deux demandes en même temps.

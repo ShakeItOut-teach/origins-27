@@ -4,6 +4,9 @@ import { KEPT_KEY, createKeptGames } from "./keptGames";
 import type { KeptGames, Reopening } from "./keptGames";
 import { BACK, askLink, keptServer, openPage, shelf, tabLocks } from "./keptServer.fixture";
 import { MOVE_KEY, readPending } from "./newAddress";
+import { cancelGiving, giveGame, lookAt } from "./passageGive";
+import { choose, newCode } from "./passageReceive";
+import { depsOf, device, openGate, passageServer, reachable } from "./passageServer.fixture";
 import { SESSION_KEY, isRecord, loadSession, readSession } from "./session";
 import type { Session } from "./session";
 
@@ -16,6 +19,8 @@ const WRITES: Readonly<Record<string, number>> = {
   "game/keptGames.ts": 1,
   "game/newAddressArrive.ts": 1,
   "game/newAddressMove.ts": 4,
+  "game/passageCalls.ts": 1,
+  "game/passageGive.ts": 1,
   "game/session.ts": 2,
 };
 
@@ -355,7 +360,72 @@ const MOVE_CASES: readonly Case[] = [
   },
 ];
 
-const CASES = [...HOME_CASES, ...MOVE_CASES];
+async function passing(withLocks: boolean, held: string, role: "gives" | "receives") {
+  const server = passageServer();
+  server.add("A", { game: 11, harvests: 40 });
+  server.add("B", { game: 22, harvests: 7 });
+  server.add("D", { game: 44, harvests: 5 });
+  const [a, b, d] = [server.issue("A"), server.issue("B"), server.issue("D")];
+  const [mine, far] = [device(b), device(d)];
+  const at = withLocks ? mine : { ...mine, locks: undefined };
+  mine.storage.setItem(KEPT_KEY, JSON.stringify([keptOf(a)]));
+  const door = gate(server.fetchLike, held);
+  const slow = depsOf({ ...server, fetchLike: door.fetch }, at);
+  const [taker, giver] = role === "gives" ? [far, mine] : [mine, far];
+  const shown = await newCode(depsOf(server, taker), false);
+  if (shown.kind !== "code") throw new Error("pas de code");
+  const quick = depsOf(server, giver);
+  const seen = await lookAt(quick, shown.code);
+  if (seen.kind !== "confirm") throw new Error("code refusé");
+  const { code, by } = seen;
+  const games = createKeptGames({
+    ...depsOf(server, at),
+    ...{ former: false, held: () => loadSession(mine.storage, SESSION_KEY) },
+  });
+  const scene = {
+    ...{ reached: door.reached, release: door.release },
+    reopen: () => games.reopen(firstOf(games, a)),
+    reload: () => openGate(server, mine).rest(),
+    alive: () => Promise.resolve(reachable(server, mine.storage)),
+    reused: () => server.reused,
+  };
+  return { slow, quick, code, by, server, scene };
+}
+
+const PASSAGE_CASES: readonly Case[] = [
+  {
+    name: "le don d'une partie à l'application",
+    writes: "game/passageGive.ts",
+    scene: async (withLocks) => {
+      const { slow, code, by, scene } = await passing(withLocks, "donner", "gives");
+      return { ...scene, begin: () => giveGame(slow, code, by), wanted: ["A", "B"] };
+    },
+  },
+  {
+    name: "une partie donnée, puis gardée ici",
+    writes: "game/passageCalls.ts",
+    scene: async (withLocks) => {
+      const { slow, quick, code, by, scene } = await passing(withLocks, "reprendre", "gives");
+      await giveGame(quick, code, by);
+      return { ...scene, begin: () => cancelGiving(slow), wanted: ["A", "B"] };
+    },
+  },
+  {
+    name: "la réception d'une partie",
+    writes: "game/passageCalls.ts",
+    scene: async (withLocks) => {
+      const { slow, quick, code, by, scene } = await passing(
+        withLocks,
+        '"choisi":true',
+        "receives",
+      );
+      await giveGame(quick, code, by);
+      return { ...scene, begin: () => choose(slow, "coming"), wanted: ["A", "D"], gone: "B" };
+    },
+  },
+];
+
+const CASES = [...HOME_CASES, ...MOVE_CASES, ...PASSAGE_CASES];
 
 describe("qui écrit la session de l'appareil (ADR 0238)", () => {
   it("chaque écriture de SESSION_KEY a son cas", () => {

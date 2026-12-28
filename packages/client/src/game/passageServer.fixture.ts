@@ -77,7 +77,7 @@ function asking(rows: Row[], time: Time) {
   const open = (pour: Player, body: Record<string, unknown>): Answer => {
     const known = rows.find((row) => row.print === body.ouvrir);
     if (known !== undefined)
-      return known.state === "open" && alive(known)
+      return known.pour === pour && known.state === "open" && alive(known)
         ? say("open", { code: known.code, left: known.until - time.now })
         : say("expired");
     count += 1;
@@ -188,7 +188,7 @@ export type PassageServer = ReturnType<typeof passageServer>;
 
 export interface Device {
   readonly storage: FakeShelf & PassageStorage;
-  readonly locks: SessionLocks;
+  readonly locks: SessionLocks | undefined;
   readonly newApp: boolean;
 }
 
@@ -208,6 +208,19 @@ export function depsOf(server: PassageServer, { storage, locks }: Device): Passa
     ...{ storage, locks, crypto, now: () => server.time.now },
     post: postTo({ url: "https://serveur.test", key: "k" }, browser),
   };
+}
+
+export function slipIn(server: PassageServer, text: string, act: () => void): PassageServer {
+  let isDone = false;
+  const fetchLike: typeof fetch = async (input, init) => {
+    const reply = await server.fetchLike(input, init);
+    const body = typeof init?.body === "string" ? init.body : "";
+    if (isDone || !`${typeof input === "string" ? input : ""} ${body}`.includes(text)) return reply;
+    isDone = true;
+    act();
+    return reply;
+  };
+  return { ...server, fetchLike };
 }
 
 export interface Page {

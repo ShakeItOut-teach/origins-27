@@ -161,7 +161,8 @@ export function createPassageDesk(
       run(room, () => lookAt(deps, code));
     },
     give(code) {
-      run(room, () => giveGame(deps, code));
+      const { view } = room;
+      if (view.kind === "confirm") run(room, () => giveGame(deps, code, view.by));
     },
     cancel() {
       run(room, () => cancelGiving(deps));

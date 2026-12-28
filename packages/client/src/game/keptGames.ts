@@ -1,5 +1,7 @@
 import { noteGesture } from "./gestures";
 import { ARRIVAL_KEY, readArrival, readPending } from "./newAddress";
+import { PASSAGE_KEY, readPassage } from "./passageRecord";
+import type { Passage } from "./passageRecord";
 import {
   REFRESH_PATH,
   SESSION_KEY,
@@ -43,7 +45,8 @@ export interface KeptDeps {
   readonly watch?: StorageWatch | undefined;
 }
 
-const FOLLOWED: ReadonlySet<string> = new Set([KEPT_KEY, SESSION_KEY, ARRIVAL_KEY]);
+const FOLLOWED: ReadonlySet<string> = new Set([KEPT_KEY, SESSION_KEY, ARRIVAL_KEY, PASSAGE_KEY]);
+const ENGAGED: ReadonlySet<Passage["step"] | undefined> = new Set(["wait", "give", "swap"]);
 
 function readKept(value: unknown): KeptGame | null {
   const session = isRecord(value) ? readSession(value.session) : null;
@@ -67,8 +70,18 @@ const without = (games: readonly KeptGame[], session: Session): readonly KeptGam
 
 function canReopen({ storage, locks, former }: KeptDeps): boolean {
   if (locks === undefined || former) return false;
-  return readPending(storage) === null && (readArrival(storage)?.code ?? null) === null;
+  if (readPending(storage) !== null || (readArrival(storage)?.code ?? null) !== null) return false;
+  return !ENGAGED.has(readPassage(storage)?.step);
 }
+
+export const keepAside = (storage: SessionStorage, session: Session, since: number): boolean =>
+  writeJson(storage, KEPT_KEY, [
+    ...without(load(storage), session),
+    { session, since, told: false },
+  ]);
+
+export const dropKept = (storage: SessionStorage, session: Session): boolean =>
+  writeJson(storage, KEPT_KEY, without(load(storage), session));
 
 async function swap(deps: KeptDeps, wanted: KeptGame, isWanted: () => boolean): Promise<Reopening> {
   const { storage, post, now, held } = deps;
@@ -119,8 +132,7 @@ export function createKeptGames(deps: KeptDeps): KeptGames {
     subscribe: subscriber(listeners),
     keep(session) {
       closed = false;
-      const game = { session, since: deps.now(), told: false };
-      const kept = writeJson(storage, KEPT_KEY, [...without(load(storage), session), game]);
+      const kept = keepAside(storage, session, deps.now());
       tell();
       return kept;
     },
@@ -134,7 +146,7 @@ export function createKeptGames(deps: KeptDeps): KeptGames {
       tell();
     },
     drop(game) {
-      writeJson(storage, KEPT_KEY, without(load(storage), game.session));
+      dropKept(storage, game.session);
       tell();
     },
     async reopen(game, isWanted = () => true) {

@@ -1,15 +1,30 @@
-import { ask, asPlayer, freshSession, numberIn, oneTab, saidIn, withAccess } from "./passageCalls";
+import {
+  ask,
+  freshSession,
+  guestSession,
+  numberIn,
+  oneTab,
+  putSession,
+  saidIn,
+  withAccess,
+} from "./passageCalls";
 import type { PassageDeps, Said } from "./passageCalls";
 import { newSecret, printOf } from "./passageCrypto";
 import { dropPassage, readPassage, savePassage } from "./passageRecord";
 import type { Passage } from "./passageRecord";
 import { SESSION_KEY, isSamePlayer, loadSession, withLock } from "./session";
+import type { Session } from "./session";
 
 export type Refusal = "wrong" | "expired" | "same" | "tooMany";
 
 export type GiveView =
   | { readonly kind: "type"; readonly code: string; readonly refusal: Refusal | null }
-  | { readonly kind: "confirm"; readonly code: string; readonly minutes: number }
+  | {
+      readonly kind: "confirm";
+      readonly code: string;
+      readonly minutes: number;
+      readonly by: Session;
+    }
   | { readonly kind: "ready"; readonly until: number }
   | { readonly kind: "gone" }
   | { readonly kind: "play" };
@@ -20,17 +35,19 @@ const REFUSALS: ReadonlySet<string> = new Set<Refusal>(["wrong", "expired", "sam
 const isRefusal = (status: string): status is Refusal => REFUSALS.has(status);
 
 export async function lookAt(deps: PassageDeps, code: string): Promise<GiveView> {
-  const said = await ask(deps, "passage-code", { voir: code });
+  const { said, by } = await ask(deps, "passage-code", { voir: code });
   if (isRefusal(said.status)) return { kind: "type", code, refusal: said.status };
-  return { kind: "confirm", code, minutes: numberIn(said, "minutes") };
+  return { kind: "confirm", code, minutes: numberIn(said, "minutes"), by };
 }
 
-function leave(deps: PassageDeps, code: string): Promise<Give> {
+function leave(deps: PassageDeps, code: string, by: Session): Promise<Give> {
   const { storage, locks, crypto } = deps;
   return withLock(locks, () => {
     const session = loadSession(storage, SESSION_KEY);
-    if (session === null) throw new Error("aucune partie à donner");
-    const give: Give = { step: "give", receipt: newSecret(crypto), code, session, until: 0 };
+    if (session === null || !isSamePlayer(session, by))
+      throw new Error("une autre partie est ouverte");
+    const receipt = newSecret(crypto);
+    const give: Give = { step: "give", receipt, code, session, until: 0, guest: null };
     savePassage(storage, give);
     storage.setItem(SESSION_KEY, "");
     return Promise.resolve(give);
@@ -38,15 +55,19 @@ function leave(deps: PassageDeps, code: string): Promise<Give> {
 }
 
 async function stay(deps: PassageDeps, { session }: Give): Promise<GiveView> {
-  const { storage, locks } = deps;
-  await withLock(locks, () => {
-    const current = loadSession(storage, SESSION_KEY);
-    if (current === null || !isSamePlayer(current, session))
-      storage.setItem(SESSION_KEY, JSON.stringify(session));
-    dropPassage(storage);
-    return Promise.resolve();
-  });
+  await putSession(deps, session, []);
+  dropPassage(deps.storage);
   return { kind: "play" };
+}
+
+async function askAsGuest(deps: PassageDeps, give: Give, body: unknown): Promise<Response> {
+  if (give.guest !== null) {
+    const known = await withAccess(deps, "passage", body, give.guest);
+    if (known.status !== 401) return known;
+  }
+  const guest = await guestSession(deps);
+  savePassage(deps.storage, { ...give, guest });
+  return withAccess(deps, "passage", body, guest);
 }
 
 function away(deps: PassageDeps): GiveView {
@@ -57,7 +78,7 @@ function away(deps: PassageDeps): GiveView {
 async function whatOf(deps: PassageDeps, give: Give, cancel: boolean): Promise<Said> {
   const body = { reprendre: give.receipt, code: give.code, annuler: cancel };
   const own = await withAccess(deps, "passage", body, give.session);
-  return saidIn(own.status === 401 ? await asPlayer(deps, "passage", body) : own);
+  return saidIn(own.status === 401 ? await askAsGuest(deps, give, body) : own);
 }
 
 async function keepHere(deps: PassageDeps, give: Give): Promise<GiveView> {
@@ -100,9 +121,9 @@ const giving = (deps: PassageDeps, run: (give: Give) => Promise<GiveView>): Prom
     return passage?.step === "give" ? run(passage) : { kind: "play" };
   });
 
-export async function giveGame(deps: PassageDeps, code: string): Promise<GiveView> {
+export async function giveGame(deps: PassageDeps, code: string, by: Session): Promise<GiveView> {
   await freshSession(deps);
-  await oneTab(deps, () => leave(deps, code));
+  await oneTab(deps, () => leave(deps, code, by));
   return giving(deps, (give) => send(deps, give));
 }
 

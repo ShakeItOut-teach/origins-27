@@ -9,7 +9,7 @@ import type { KeptGame } from "./game/keptGames";
 import type { PassageDeps } from "./game/passageCalls";
 import { createPassageDesk } from "./game/passageDesk";
 import { finishErasing } from "./game/passageReceive";
-import { PASSAGE_KEY, dropPassage } from "./game/passageRecord";
+import { PASSAGE_KEY, leaveGone } from "./game/passageRecord";
 import { isFormerHost } from "./game/newAddress";
 import { SESSION_KEY, loadSession } from "./game/session";
 import type { PassageSide } from "./game/passageText";
@@ -54,7 +54,7 @@ export function enterPassage(room: PassageRoom, start: "ask" | "resume"): Promis
     const kept = {
       games: offeredOf(games),
       onOpened: (game: KeptGame) => {
-        dropPassage(deps.storage);
+        leaveGone(deps.storage);
         comeBackTo(window.localStorage, game);
         browser.reload();
       },

@@ -170,7 +170,7 @@ describe("les autres écrans du passage", () => {
 
   it("emporter prévient avant, et « Non » garde la partie ici", () => {
     const { html, press, asked } = open(
-      { kind: "confirm", code: "12345678", minutes: 2 },
+      { kind: "confirm", code: "12345678", minutes: 2, by: { access: "a", refresh: "r" } },
       { side: "browser" },
     );
     expect(html).toContain("quitter ce navigateur");
@@ -255,7 +255,7 @@ describe("les autres écrans du passage", () => {
       ...(["wrong", "expired", "same", "tooMany"] as const).map((refusal) => ({
         ...{ kind: "type" as const, code: "12345678", refusal },
       })),
-      { kind: "confirm", code: "12345678", minutes: 1 },
+      { kind: "confirm", code: "12345678", minutes: 1, by: { access: "a", refresh: "r" } },
       { kind: "failed", closes: true },
       CHOICE,
       { kind: "erase", keep: "coming", coming: COMING, here: HERE },

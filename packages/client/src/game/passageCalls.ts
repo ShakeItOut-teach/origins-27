@@ -1,10 +1,13 @@
 import { forgetArrival } from "./arrival";
+import { dropKept, keepAside } from "./keptGames";
 import type { PassageCrypto } from "./passageCrypto";
 import {
   REFRESH_PATH,
   SESSION_KEY,
   createSessionKeeper,
   isRecord,
+  isSamePlayer,
+  loadSession,
   readSession,
   withLock,
 } from "./session";
@@ -41,10 +44,22 @@ export async function freshSession(deps: PassageDeps): Promise<Session> {
   return keeper.renew();
 }
 
-export async function asPlayer(deps: PassageDeps, path: string, body: unknown): Promise<Response> {
-  const first = await deps.post(GAME + path, body, (await openSession(deps)).access);
-  if (first.status !== 401) return first;
-  return deps.post(GAME + path, body, (await freshSession(deps)).access);
+const NOWHERE: SessionStorage = { getItem: () => null, setItem: () => undefined };
+
+export const guestSession = ({ post }: PassageDeps): Promise<Session> =>
+  createSessionKeeper({ post, storage: NOWHERE }).renew();
+
+export interface Heard {
+  readonly reply: Response;
+  readonly by: Session;
+}
+
+export async function asPlayer(deps: PassageDeps, path: string, body: unknown): Promise<Heard> {
+  const by = await openSession(deps);
+  const reply = await deps.post(GAME + path, body, by.access);
+  if (reply.status !== 401) return { reply, by };
+  const renewed = await freshSession(deps);
+  return { reply: await deps.post(GAME + path, body, renewed.access), by: renewed };
 }
 
 export const withAccess = (
@@ -62,8 +77,10 @@ export async function saidIn(reply: Response): Promise<Said> {
   return { ...said, status: said.status };
 }
 
-export const ask = async (deps: PassageDeps, path: string, body: unknown): Promise<Said> =>
-  saidIn(await asPlayer(deps, path, body));
+export async function ask(deps: PassageDeps, path: string, body: unknown) {
+  const { reply, by } = await asPlayer(deps, path, body);
+  return { said: await saidIn(reply), by };
+}
 
 export const numberIn = (said: Said, name: string): number => {
   const value = said[name];
@@ -79,8 +96,26 @@ export async function renewed(deps: PassageDeps, old: Session): Promise<Session 
   return session;
 }
 
-export function changeSession({ storage }: PassageDeps, session: Session): void {
-  storage.setItem(SESSION_KEY, JSON.stringify(session));
-  storage.removeItem(SAVE_KEY);
-  forgetArrival(storage);
-}
+export const putAside = ({ storage, locks, now }: PassageDeps, session: Session): Promise<void> =>
+  withLock(locks, () => {
+    if (!keepAside(storage, session, now())) throw new Error("partie non rangée");
+    return Promise.resolve();
+  });
+
+export const putSession = (
+  { storage, locks, now }: PassageDeps,
+  session: Session,
+  known: readonly Session[],
+): Promise<void> =>
+  withLock(locks, () => {
+    const current = loadSession(storage, SESSION_KEY);
+    if (current !== null && isSamePlayer(current, session)) return Promise.resolve();
+    const isKnown = current === null || known.some((one) => isSamePlayer(one, current));
+    if (!isKnown && !(dropKept(storage, session) && keepAside(storage, current, now())))
+      throw new Error("autre partie non rangée");
+    storage.setItem(SESSION_KEY, JSON.stringify(session));
+    if (current === null) return Promise.resolve();
+    storage.removeItem(SAVE_KEY);
+    forgetArrival(storage);
+    return Promise.resolve();
+  });

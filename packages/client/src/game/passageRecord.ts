@@ -37,6 +37,7 @@ export type Passage =
       readonly code: string;
       readonly session: Session;
       readonly until: number;
+      readonly guest: Session | null;
     };
 
 const textIn = (value: Record<string, unknown>, name: string): string | null => {
@@ -89,7 +90,8 @@ const READERS: Readonly<Record<Passage["step"], Reader>> = {
     const code = textIn(value, "code");
     const session = readSession(value.session);
     if (receipt === null || code === null || session === null) return null;
-    return { step: "give", receipt, code, session, until: numberOf(value.until) };
+    const guest = readSession(value.guest);
+    return { step: "give", receipt, code, session, until: numberOf(value.until), guest };
   },
 };
 
@@ -107,6 +109,10 @@ export function savePassage(storage: SessionStorage, passage: Passage): void {
 
 export function dropPassage(storage: SessionStorage): void {
   writeText(storage, PASSAGE_KEY, "");
+}
+
+export function leaveGone(storage: SessionStorage): void {
+  if (readPassage(storage)?.step === "gone") dropPassage(storage);
 }
 
 export type PassageStart = "ask" | "resume" | "finish" | null;
