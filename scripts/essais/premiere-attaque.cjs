@@ -23,7 +23,7 @@ const SAVE = "o27.partie-essai.v1";
 const SCENE = "essai-scene";
 const RIVALS = ".rival:not(.is-out)";
 const FRAMED = "[data-tuto-ring], [data-tuto-also]";
-const OFFERED = { fr: "Offerte\u00a0: 0\u00a0énergie", en: "Free: 0 energy" };
+const OFFERED = { fr: "Offerte 0", en: "Free 0" };
 
 const CHANGE = `${SLOW}
   const scene = JSON.parse(sessionStorage.getItem("${SCENE}") ?? "{}");
@@ -80,6 +80,18 @@ const LIST = `(() => {
   };
 })()`;
 
+const ACCENT = "rgb(255, 164, 125)";
+const focusOn = (aimed) => `(() => {
+  const one = document.activeElement;
+  const style = getComputedStyle(one);
+  return {
+    right: one.matches("${aimed}"),
+    visible: one.matches(":focus-visible"),
+    ink: style.outlineColor,
+    still: style.animationName === "none",
+  };
+})()`;
+
 const DOCK = `(() => {
   const button = document.querySelector('${byId("rival-raid")}');
   const offer = document.querySelector('${byId("send-offer")}');
@@ -90,7 +102,8 @@ const DOCK = `(() => {
   };
   return {
     off: button === null || button.disabled || button.ariaDisabled === "true",
-    offer: offer?.textContent ?? null,
+    offer: offer?.textContent.trim() ?? null,
+    bolt: offer?.querySelector('[data-icon="energy"]') !== null,
     held: button !== null && [...button.querySelectorAll("*")].every(inside),
     size: box === undefined ? 0 : Math.min(box.width, box.height),
     shown: box !== undefined && box.top >= 0 && box.bottom <= innerHeight,
@@ -104,6 +117,7 @@ async function dockProblems(page, { offer, spy, off = false }) {
   return [
     ...problem(seen.off !== off, `« Attaquer » ${seen.off ? "éteint" : "allumé"}`),
     ...problem(seen.offer !== offer, `mention : ${String(seen.offer)}`),
+    ...problem(offer !== null && !seen.bolt, "pas d'éclair sur le bouton"),
     ...problem(!seen.held, "un texte sort du bouton"),
     ...problem(seen.size < 44, `bouton de ${String(seen.size)} px`),
     ...problem(!seen.shown, "« Attaquer » n'est pas à l'écran"),
@@ -145,10 +159,21 @@ async function list(page, { photo }) {
     await openList(page);
     found.push(...(await listProblems(page)).map((text) => `${name} : ${text}`));
     await photo(name);
-    await page.evaluate(`document.querySelectorAll("${RIVALS}")[0].focus()`);
-    await page.press(key("Tab", 9));
-    await sleep(300);
-    await photo(`${name}-clavier`);
+    for (const [shot, aimed] of [
+      ["clavier-guide", "[data-tuto-ring]"],
+      ["clavier-autre", "[data-tuto-also]"],
+    ]) {
+      await page.press(key("Tab", 9));
+      await page.evaluate(`document.querySelector(".rival${aimed}")?.focus()`);
+      await sleep(300);
+      const { right, visible, ink, still } = await page.evaluate(focusOn(aimed));
+      found.push(
+        ...problem(!right || !visible, `${name} : ${shot}, le focus ne se voit pas`),
+        ...problem(ink !== ACCENT, `${name} : ${shot}, contour ${ink}`),
+        ...problem(!still, `${name} : ${shot}, le cadre respire encore`),
+      );
+      await photo(`${name}-${shot}`);
+    }
   }
   return found;
 }
@@ -190,7 +215,8 @@ async function sheet(page, { photo, lang }) {
 async function map(page, { photo }) {
   await play(page, {}, "Attack");
   await openMap(page);
-  if (!(await touch(page, byId("cut-target-rival")))) return ["aucun rival sur la carte"];
+  if (!(await touch(page, `${byId("cut-target-rival")}:not([data-side="ally"])`)))
+    return ["aucun rival sur la carte"];
   await sleep(1200);
   await photo("carte-fiche");
   await touch(page, byId("rival-raid"));
