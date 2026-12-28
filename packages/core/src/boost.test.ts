@@ -1,3 +1,4 @@
+import { BOOST_TARGETS } from "@o27/data";
 import type { BoostGoal, Order } from "@o27/data";
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
@@ -16,6 +17,7 @@ const working = (leftMs: number, boostMs: number, more: Partial<PlayerState> = {
     ...{ tier: 8, boostMs, nextRaidAt: null },
     construction: { organelle: "wall", toLevel: 4, endsAt: NOW + leftMs, helped: true },
     research: { evolution: "venom", toLevel: 2, endsAt: NOW + leftMs },
+    ...{ troopRank: 2, rankResearch: { rank: 3, endsAt: NOW + leftMs } },
     ...more,
   };
 };
@@ -24,6 +26,11 @@ const wall = (goal: BoostGoal, level = 4): Order => ({
   type: "useBoost",
   target: "construction",
   through: { goal, what: "wall", level },
+});
+const levelThree = (goal: BoostGoal, level = 3): Order => ({
+  type: "useBoost",
+  target: "rankResearch",
+  through: { goal, what: "troopRank", level },
 });
 const HOUR_ORDER: Order = { type: "useBoost", target: "construction" };
 
@@ -91,7 +98,7 @@ describe("ce qui est proposé", () => {
       fc.property(
         fc.integer({ min: 1, max: 90 * HOUR }),
         fc.integer({ min: 1, max: 150 * HOUR }),
-        fc.constantFrom("construction" as const, "research" as const),
+        fc.constantFrom(...BOOST_TARGETS),
         (leftMs, boostMs, target) => {
           const state = working(leftMs, boostMs);
           for (const { order, savedMs, goal } of boostChoices(state, target)) {
@@ -149,9 +156,42 @@ describe("finir d'un coup", () => {
     expect(after.construction).toEqual(state.construction);
   });
 
+  it("ouvre le niveau des cellules filles cherché, et ne retire que le temps qui restait", () => {
+    const state = working(23 * HOUR, 40 * HOUR);
+    const after = done(state, levelThree("finish"), NOW + 3 * HOUR);
+    expect(after).toMatchObject({ troopRank: 3, rankResearch: null, boostMs: 20 * HOUR });
+    expect(done(state, levelThree("finish")).construction).toEqual(state.construction);
+    expect(refused(after, levelThree("finish"))).toBe("nothingToBoost");
+  });
+
+  it("une heure ou toute la réserve rapprochent la fin de la recherche, sans l'ouvrir", () => {
+    const state = working(23 * HOUR, 5 * HOUR);
+    const hour = done(state, { type: "useBoost", target: "rankResearch" });
+    expect(hour).toMatchObject({ troopRank: 2, boostMs: 4 * HOUR });
+    expect(hour.rankResearch).toEqual({ rank: 3, endsAt: NOW + 22 * HOUR });
+    expect(refused(state, levelThree("finish"))).toBe("noBoost");
+    expect(done(state, levelThree("all"))).toMatchObject({
+      ...{ boostMs: 0, rankResearch: { rank: 3, endsAt: NOW + 18 * HOUR } },
+    });
+  });
+
+  it("nomme le niveau cherché : ni celui d'après, ni une évolution ou un organite du même niveau", () => {
+    const state = working(3 * HOUR, 40 * HOUR, { rankResearch: { rank: 4, endsAt: NOW + HOUR } });
+    expect(refused(state, levelThree("finish"))).toBe("nothingToBoost");
+    expect(done(state, levelThree("finish", 4)).troopRank).toBe(4);
+    const crossed: Order = {
+      ...{ type: "useBoost", target: "rankResearch" },
+      through: { goal: "finish", what: "wall", level: 4 },
+    };
+    expect(refused(state, crossed)).toBe("nothingToBoost");
+    expect(refused({ ...state, rankResearch: null }, levelThree("finish", 4))).toBe(
+      "nothingToBoost",
+    );
+  });
+
   it("rien n'est proposé avant le palier des accélérateurs", () => {
     const opens = orderTier("useBoost");
-    for (const target of ["construction", "research"] as const) {
+    for (const target of BOOST_TARGETS) {
       const at = (tier: number) => boostChoices(working(3 * HOUR, 4 * HOUR, { tier }), target);
       expect(at(opens - 1)).toEqual([]);
       expect(at(opens).map(({ goal }) => goal)).toEqual(["hour", "finish"]);

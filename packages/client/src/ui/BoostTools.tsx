@@ -47,7 +47,9 @@ export function BoostTools({ state, lang, target, onOrder }: Props) {
           </button>
         );
       })}
-      <UndoButton state={state} lang={lang} target={target} onOrder={onOrder} />
+      {target !== "rankResearch" && (
+        <UndoButton state={state} lang={lang} target={target} onOrder={onOrder} />
+      )}
       {refused !== null && (
         <p className="sheet-boost-refused" role="status" data-testid={`boost-refused-${target}`}>
           {translate(lang, refused)}

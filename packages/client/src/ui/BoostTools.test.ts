@@ -21,7 +21,7 @@ vi.mock("react", async (original) => {
 const NOW = 1_800_000_000_000;
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
-const TARGETS: readonly BoostTarget[] = ["construction", "research"];
+const TARGETS: readonly BoostTarget[] = ["construction", "research", "rankResearch"];
 
 const working = (leftMs: number, boostMs: number, more: Partial<PlayerState> = {}): PlayerState => {
   const base = createPlayer(7, NOW - 9 * 24 * HOUR, NOW, { worldSeed: 27, slot: 4 });
@@ -30,6 +30,7 @@ const working = (leftMs: number, boostMs: number, more: Partial<PlayerState> = {
     ...{ tier: 8, boostMs, nextRaidAt: null },
     construction: { organelle: "wall", toLevel: 4, endsAt: NOW + leftMs, helped: true },
     research: { evolution: "venom", toLevel: 2, endsAt: NOW + leftMs },
+    rankResearch: { rank: 3, endsAt: NOW + leftMs },
     ...more,
   };
 };
@@ -38,7 +39,9 @@ const ENOUGH = working(3 * HOUR + 20 * MINUTE, 135 * HOUR);
 const SHORT = working(30 * HOUR, 14 * HOUR + 5 * MINUTE);
 const LAST = working(40 * MINUTE, 135 * HOUR);
 const REST = working(5 * HOUR, 25 * MINUTE);
-const IDLE = working(HOUR, HOUR, { construction: null, research: null });
+const IDLE = working(HOUR, HOUR, {
+  ...{ construction: null, research: null, rankResearch: null },
+});
 
 type Tools = typeof BoostTools | typeof StockBoost;
 
@@ -55,7 +58,7 @@ function shown(tools: Tools, state: PlayerState, target: BoostTarget, lang: "fr"
   );
 }
 
-describe("accélérer et finir, sur le chantier et sur l'évolution (ADR 0219)", () => {
+describe("accélérer et finir, sur le chantier, l'évolution et la recherche d'un niveau", () => {
   it("assez de réserve : une heure, ou finir", () => {
     for (const target of TARGETS) {
       expect(shown(BoostTools, ENOUGH, target)).toEqual(["Accélérer de 1 h", "Finir"]);
@@ -71,7 +74,7 @@ describe("accélérer et finir, sur le chantier et sur l'évolution (ADR 0219)",
       ]);
   });
 
-  it("un seul bouton quand un seul geste suffit, aucun sans chantier ni évolution", () => {
+  it("un seul bouton quand un seul geste suffit, aucun sans rien en cours", () => {
     for (const target of TARGETS) {
       expect(shown(BoostTools, LAST, target)).toEqual(["Finir"]);
       expect(shown(BoostTools, REST, target)).toEqual(["Accélérer de 25 min"]);
@@ -131,6 +134,7 @@ describe("dans le stock", () => {
     expect(TARGETS.flatMap((target) => shown(StockBoost, ENOUGH, target))).toEqual([
       ...["Accélérer le chantier", "Finir · 3 h 20"],
       ...["Accélérer l’évolution", "Finir · 3 h 20"],
+      ...["Accélérer la recherche", "Finir · 3 h 20"],
     ]);
     expect(shown(StockBoost, SHORT, "research")).toEqual([
       "Accélérer l’évolution",
@@ -139,6 +143,12 @@ describe("dans le stock", () => {
     expect(TARGETS.flatMap((target) => shown(StockBoost, LAST, target))).toEqual([
       "Finir le chantier",
       "Finir l’évolution",
+      "Finir la recherche",
+    ]);
+    expect(TARGETS.flatMap((target) => shown(StockBoost, LAST, target, "en"))).toEqual([
+      "Finish the worksite",
+      "Finish the evolution",
+      "Finish the research",
     ]);
     expect(shown(StockBoost, REST, "construction")).toEqual(["Accélérer le chantier · 25 min"]);
   });
@@ -155,6 +165,7 @@ describe("dans le stock", () => {
     expect(html(IDLE)).toMatch(/<button[^>]* disabled=""/);
     expect(html(IDLE)).toContain("Aucun chantier en cours");
     expect(html(ENOUGH)).not.toContain("Aucun chantier en cours");
+    expect(shown(StockBoost, IDLE, "rankResearch")).toEqual(["Accélérer la recherche"]);
   });
 });
 

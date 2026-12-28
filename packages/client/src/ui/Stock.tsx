@@ -9,6 +9,7 @@ import { useChestBoosts } from "../game/chestBoosts";
 import type { ChestEvents } from "../game/chestBoosts";
 import { noteGesture } from "../game/gestures";
 import { reducedMotion } from "../game/motion";
+import { rankStep } from "../game/rankResearch";
 import { deviceShelf } from "../game/shelf";
 import {
   NOTHING_SEEN,
@@ -253,6 +254,9 @@ function StockSheet(props: {
             </p>
             <StockBoost {...{ state, lang }} onOrder={speedUp} target="construction" />
             <StockBoost {...{ state, lang }} onOrder={speedUp} target="research" />
+            {rankStep(state).kind !== "all" && (
+              <StockBoost {...{ state, lang }} onOrder={speedUp} target="rankResearch" />
+            )}
           </section>
         )}
       </div>

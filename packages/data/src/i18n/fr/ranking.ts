@@ -65,7 +65,8 @@ export const frRanking = {
   "action.finish": "Finir",
   "action.finishConstruction": "Finir le chantier",
   "action.finishResearch": "Finir l’évolution",
-  "boost.text": "{t} de moins sur un chantier ou sur une évolution.",
+  "action.finishRank": "Finir la recherche",
+  "boost.text": "{t} de moins sur un chantier, une évolution ou une recherche.",
   "label.chests": "Coffres à ouvrir",
   "stock.title": "Stock",
   "stock.role": "Ce que vous gardez pour plus tard. Un point rouge montre ce qui est nouveau.",
@@ -75,9 +76,12 @@ export const frRanking = {
     "Aucun chantier en cours : lancez-en un en touchant un organite de la cellule.",
   "stock.researchIdle":
     "Aucune évolution en cours : lancez-en une dans l’onglet Évoluer, page Évolutions.",
+  "stock.rankIdle":
+    "Aucune recherche en cours\u00A0: lancez-en une dans l’onglet Évoluer, page Cellules filles.",
   "chest.leagueName": "Coffre de ligue · {league}",
   "action.boostConstruction": "Accélérer le chantier",
   "action.boostResearch": "Accélérer l’évolution",
+  "action.boostRank": "Accélérer la recherche",
   "chest.tap": "Touchez le coffre pour l’ouvrir",
   "chest.refused": "Ce coffre n’est plus là\u00a0: il a déjà été ouvert.",
   "chest.kind.quest": "Coffre de quête",

@@ -17,6 +17,7 @@ interface Props {
 const WORDS = {
   construction: ["action.boostConstruction", "action.finishConstruction", "stock.constructionIdle"],
   research: ["action.boostResearch", "action.finishResearch", "stock.researchIdle"],
+  rankResearch: ["action.boostRank", "action.finishRank", "stock.rankIdle"],
 } as const satisfies Record<BoostTarget, readonly TextKey[]>;
 
 export function StockBoost({ state, lang, target, onOrder }: Props) {

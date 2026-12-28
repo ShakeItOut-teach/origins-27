@@ -3,8 +3,10 @@ import type { Order, TextKey } from "@o27/data";
 import { useId } from "react";
 import { canResearch, rankStep, runningWhen, troopsOfRank } from "../game/rankResearch";
 import type { RankStep } from "../game/rankResearch";
+import { useFocusBack } from "../game/focusBack";
 import { fillText, translate } from "../game/text";
 import type { Lang } from "../game/text";
+import { BoostTools } from "./BoostTools";
 import { CostLine } from "./CostLine";
 import { TroopIcon } from "./icons";
 import { MissingHint } from "./MissingHint";
@@ -15,7 +17,7 @@ import "./RankResearch.css";
 interface Props {
   readonly state: PlayerState;
   readonly lang: Lang;
-  readonly onOrder: (order: Order) => void;
+  readonly onOrder: (order: Order) => boolean | undefined;
   readonly onOpenStore: () => void;
 }
 
@@ -87,12 +89,19 @@ function RankOffer({ state, lang, step, onOrder, onOpenStore }: Props & { readon
 }
 
 export function RankResearch(props: Props) {
-  const { state, lang } = props;
+  const { state, lang, onOrder } = props;
   const t = (key: TextKey): string => translate(lang, key);
   const titleId = useId();
   const step = rankStep(state);
+  const [root, worked] = useFocusBack();
   return (
-    <section className="rank-research" data-testid="rank-research" aria-labelledby={titleId}>
+    <section
+      className="rank-research"
+      data-testid="rank-research"
+      aria-labelledby={titleId}
+      ref={root}
+      tabIndex={-1}
+    >
       <h3 className="rank-research-title" id={titleId}>
         {t("ranks.title")}
       </h3>
@@ -110,6 +119,15 @@ export function RankResearch(props: Props) {
           <span className="rank-research-timer">{runningWhen(step.endsAt, state.now, lang)}</span>
         </p>
       )}
+      <BoostTools
+        {...{ state, lang }}
+        target="rankResearch"
+        onOrder={(order) => {
+          const accepted = onOrder(order);
+          worked(true);
+          return accepted;
+        }}
+      />
       {step.kind === "offer" && <RankOffer {...props} step={step} />}
     </section>
   );

@@ -11,6 +11,7 @@ import { OrderRefusals } from "../game/orderRefusals";
 import { BoostTools } from "./BoostTools";
 import { EvolutionPanel } from "./EvolutionPanel";
 import { walk } from "./heldHooks.fixture";
+import { RankResearch } from "./RankResearch";
 import { SheetWorks } from "./SheetWorks";
 
 vi.mock("react", async (original) => {
@@ -26,6 +27,7 @@ const working: PlayerState = {
   ...{ tier: 8, boostMs: 135 * HOUR, nextRaidAt: null },
   construction: { organelle: "wall", toLevel: 4, endsAt: NOW + 3 * HOUR, helped: true },
   research: { evolution: "venom", toLevel: 2, endsAt: NOW + 3 * HOUR },
+  rankResearch: { rank: 3, endsAt: NOW + 3 * HOUR },
 };
 
 type Node = ReactElement<{
@@ -77,11 +79,20 @@ describe("un « Finir » refusé dit pourquoi (F-05, G-38)", () => {
     }) as ListenRefusals;
     const sheet = tools("construction", () => true);
     const evolution = tools("research", () => true);
+    const levels = tools("rankResearch", () => true);
     sheet.touch("boost-whole-construction", 1000);
     for (const listener of heard) listener({ type: "useBoost", target: "construction" }, "noBoost");
     expect(sheet.told()).toBe(
       "Rien n’a été accéléré\u00A0: vos accélérateurs ne suffisent plus. Les coffres en donnent.",
     );
+    expect(evolution.told()).toBeNull();
+    expect(levels.told()).toBeNull();
+    const finish: Order = {
+      ...{ type: "useBoost", target: "rankResearch" },
+      through: { goal: "finish", what: "troopRank", level: 3 },
+    };
+    for (const listener of heard) listener(finish, "nothingToBoost");
+    expect(levels.told()).toBe("Rien n’a été accéléré : ce travail a déjà avancé ou changé.");
     expect(evolution.told()).toBeNull();
   });
 
@@ -95,7 +106,7 @@ describe("un « Finir » refusé dit pourquoi (F-05, G-38)", () => {
     expect(sheet.told()).toBeNull();
   });
 
-  it("la fiche de l'organite et le panneau des évolutions rendent la réponse de l'ordre", () => {
+  it("la fiche de l'organite, les évolutions et les niveaux rendent la réponse de l'ordre", () => {
     const refuse = (): boolean => false;
     const works = walk(SheetWorks({ state: working, id: "wall", lang: "fr", onOrder: refuse }));
     const sheetTools = (works as Node[]).find((one) => one.type === BoostTools);
@@ -106,5 +117,10 @@ describe("un « Finir » refusé dit pourquoi (F-05, G-38)", () => {
     });
     const panelTools = (walk(panel.tree()) as Node[]).find((one) => one.type === BoostTools);
     expect(panelTools?.props.onOrder?.({ type: "useBoost", target: "research" })).toBe(false);
+    const levels = mountLive(RankResearch, {
+      ...{ state: working, lang: "fr" as const, onOrder: refuse, onOpenStore: () => undefined },
+    });
+    const levelTools = (walk(levels.tree()) as Node[]).find((one) => one.type === BoostTools);
+    expect(levelTools?.props.onOrder?.({ type: "useBoost", target: "rankResearch" })).toBe(false);
   });
 });

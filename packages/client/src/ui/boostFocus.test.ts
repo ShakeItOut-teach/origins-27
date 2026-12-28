@@ -8,6 +8,7 @@ import { mountLive } from "../game/liveHooks.fixture";
 import { BoostTools } from "./BoostTools";
 import { EvolutionPanel } from "./EvolutionPanel";
 import { walk } from "./heldHooks.fixture";
+import { RankResearch } from "./RankResearch";
 import { Stock } from "./Stock";
 import { StockBoost } from "./StockBoost";
 
@@ -28,6 +29,7 @@ const alone = (target: BoostTarget, boostMs: number): PlayerState => ({
       : null,
   research:
     target === "research" ? { evolution: "venom", toLevel: 2, endsAt: NOW + 3 * HOUR } : null,
+  rankResearch: target === "rankResearch" ? { rank: 2, endsAt: NOW + 3 * HOUR } : null,
 });
 
 type Given = ReactElement<{
@@ -91,6 +93,11 @@ const evolutions = (state: PlayerState, onOrder: (order: Order) => void): [Page,
   { state, lang: "fr", onOrder, onOpenStore: () => undefined, title: "", help: null },
 ];
 
+const levels = (state: PlayerState, onOrder: (order: Order) => void): [Page, object] => [
+  RankResearch,
+  { state, lang: "fr", onOrder, onOpenStore: () => undefined },
+];
+
 const stock = (state: PlayerState, onOrder: (order: Order) => void): [Page, object] => {
   const props = {
     ...{ state, onOrder, open: true, anchor: { current: null } },
@@ -105,6 +112,18 @@ const stock = (state: PlayerState, onOrder: (order: Order) => void): [Page, obje
   if (sheet === undefined) throw new Error("pas de fiche du stock");
   return [sheet.type as Page, sheet.props];
 };
+
+it("le stock ne propose plus d'accélérer une recherche quand tous les niveaux sont acquis", () => {
+  const targets = (troopRank: number) => {
+    const [page, props] = stock({ ...alone("construction", HOUR), troopRank }, () => undefined);
+    const view = mountLive(page as (props: object) => unknown, props);
+    return (walk(view.tree()) as Given[])
+      .filter((one) => one.type === StockBoost)
+      .map((one) => one.props.target);
+  };
+  expect(targets(4)).toEqual(["construction", "research", "rankResearch"]);
+  expect(targets(5)).toEqual(["construction", "research"]);
+});
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -124,8 +143,21 @@ describe("« Finir » au clavier, sans travail suivant (F-11)", () => {
     expect(page.screen.activeElement).toBe(page.root);
   });
 
+  it("« Finir » rend le focus aux niveaux des cellules filles", () => {
+    const page = finished(
+      levels,
+      "rank-research",
+      BoostTools,
+      "rankResearch",
+      alone("rankResearch", 9 * HOUR),
+    );
+    expect(page.state()).toMatchObject({ rankResearch: null, troopRank: 2, boostMs: 6 * HOUR });
+    page.show(page.body);
+    expect(page.screen.activeElement).toBe(page.root);
+  });
+
   it("« Finir » rend le focus à la page du stock, qu'il reste des accélérateurs ou non", () => {
-    for (const target of ["construction", "research"] as const) {
+    for (const target of ["construction", "research", "rankResearch"] as const) {
       const left = finished(stock, "stock-body", StockBoost, target, alone(target, 9 * HOUR));
       expect(left.state().boostMs).toBe(6 * HOUR);
       left.pressed.off = true;
