@@ -108,10 +108,12 @@ describe("le bouton de niveau", () => {
       at(player({}, 9_000_000), { nucleus: 18, mitochondrion: 17 }),
       "mitochondrion",
     );
-    expect(html).toMatch(/aria-label="Lipides\s:\s7\s553"/u);
+    expect(html).toMatch(/aria-label="Lipides\s:\s8\s259"/u);
     const dear = draw(at(player({}, 9_000_000), { nucleus: 18, nursery: 16 }), "nursery");
-    expect(dear).toMatch(/aria-label="Lipides\s:\s95\s\d{3}"[^>]*data-testid="sheet-cost-bricks"/u);
-    expect(words(dear)).toMatch(/95,\dk/);
+    expect(dear).toMatch(
+      /aria-label="Lipides\s:\s103\s\d{3}"[^>]*data-testid="sheet-cost-bricks"/u,
+    );
+    expect(words(dear)).toMatch(/ 103k /);
   });
 
   it("un toucher donne l'ordre ; le second d'un double toucher ne met rien de plus en file", () => {

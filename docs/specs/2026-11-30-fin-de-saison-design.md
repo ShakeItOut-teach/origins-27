@@ -261,8 +261,9 @@ mondes (`B-12`, `B-14`).
      autres et ne compte pas dans le podium ; la mesure la montre ;
    - la taille du lot, le nombre d'essais et la durée de réservation sont des données (`data`).
      Une panne du lot ne fait jamais échouer la requête du joueur : elle est écrite au journal du
-     serveur et la requête continue, comme les combats dus aujourd'hui (`settleFirst`,
-     `packages/server/src/service.ts`). Le nombre d'appels à la base reste fixe et petit.
+     serveur et la requête continue. Un combat dû fait de même (`settleFirst`,
+     `packages/server/src/service.ts`), sauf si la foule est illisible et que le joueur y prend part :
+     sa requête est refusée et sera refaite (ADR 0015). Le nombre d'appels à la base reste fixe et petit.
 4. **Compter un monde.** Quand toutes les parties d'un monde sont figées (ou mises de côté), la
    requête suivante qui travaille dans ce monde le compte : celle d'un de ses joueurs, ou celle
    d'un joueur d'un autre monde déjà compté (point 3). Elle lit ses lignes (au plus la taille d'un monde) ; le moteur

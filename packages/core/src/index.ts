@@ -241,7 +241,7 @@ export { HARVESTS_KEPT, REPORTS_KEPT, SPIES_KEPT } from "./reports";
 export { drillBonus, drillMaxLevel, drillOffer, drillPercent } from "./drills";
 export type { DrillOffer } from "./drills";
 export { crisisFamily, crisisKind, crisisOf, crisisPercent, crisisRate } from "./crisis";
-export { energyAt, firstHourEnd, inFirstHour } from "./energy";
+export { energyAt, firstHourEnd, inFirstHour, playerSeen } from "./energy";
 export { birthUpkeep, energyIn, isFull, netRate, nextEnergyIn } from "./reserves";
 export type { BirthUpkeep } from "./reserves";
 export type { Crisis, CrisisPhase } from "./crisis";
@@ -271,15 +271,9 @@ export {
 export type { ContestBoard, ContestReward, ContestRow } from "./contest";
 export { fossilOfDay, gazette } from "./gazette";
 export type { ApexEntry, Gazette, GazetteNews } from "./gazette";
-export {
-  cellPower,
-  leagueOf,
-  leagueRewardFor,
-  playerScore,
-  ranking,
-  totalPower,
-  troopPower,
-} from "./power";
+export { leagueGain, leagueOf, topChests } from "./league";
+export type { LeagueGain } from "./league";
+export { cellPower, playerScore, ranking, totalPower, troopPower } from "./power";
 export type { RankRow, Ranking } from "./power";
 export { readShownPortrait, shownPortrait, withApexTitle } from "./portrait";
 export { evaluateTier, orderTier, seasonDay, seasonEndOf, seasonEndsAt, tierWait } from "./unlock";

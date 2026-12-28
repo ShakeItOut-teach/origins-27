@@ -6,7 +6,7 @@ import { orderTier } from "./unlock";
 export type BoostOrder = Extract<Order, { readonly type: "useBoost" }>;
 
 export interface BoostChoice {
-  readonly goal: "hour" | BoostGoal;
+  readonly goal: BoostGoal;
   readonly savedMs: number;
   readonly order: BoostOrder;
 }
@@ -41,7 +41,12 @@ export function boostChoices(state: PlayerState, target: BoostTarget): readonly 
     order: { type: "useBoost", target, through: { goal, what, level } },
   };
   if (whole.savedMs <= BOOST_MS) return [whole];
-  return [{ goal: "hour", savedMs: BOOST_MS, order: { type: "useBoost", target } }, whole];
+  const hour: BoostChoice = {
+    goal: "hour",
+    savedMs: BOOST_MS,
+    order: { type: "useBoost", target, through: { goal: "hour", what, level } },
+  };
+  return [hour, whole];
 }
 
 export function useBoost(
@@ -54,7 +59,7 @@ export function useBoost(
   if (through !== undefined && (through.what !== work.what || through.level !== work.level))
     return { error: "nothingToBoost" };
   if (through?.goal === "finish" && state.boostMs < work.leftMs) return { error: "noBoost" };
-  const wanted = through === undefined ? BOOST_MS : work.leftMs;
+  const wanted = (through?.goal ?? "hour") === "hour" ? BOOST_MS : work.leftMs;
   const savedMs = Math.min(wanted, work.leftMs, state.boostMs);
   const sooner = <T extends { readonly endsAt: number }>(running: T | null): T | null =>
     running === null ? null : { ...running, endsAt: running.endsAt - savedMs };

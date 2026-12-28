@@ -57,7 +57,7 @@ export function stopWhenTooOld(remote: Remote): { remote: Remote; outdated: Outd
   };
   return {
     remote: {
-      fetchState: () => guard(() => remote.fetchState()),
+      fetchState: (back) => guard(() => remote.fetchState(back)),
       sendOrder: (orderId, order) => guard(() => remote.sendOrder(orderId, order)),
       ...(remote.raiderSeen === undefined ? {} : { raiderSeen: remote.raiderSeen }),
     },

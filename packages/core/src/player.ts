@@ -23,7 +23,9 @@ import { migratedOrganelles, readOrganelles } from "./save-organelles";
 import { PLACE_ID, readReports, writeReports } from "./save-reports";
 import { readDonations, readResearch, writeDonations } from "./save-donations";
 import { noDuels } from "./duels";
-import { firstHourFrom, readEnergy } from "./energy";
+import { bornEnergy } from "./energy";
+import { readEnergy, writeEnergy } from "./save-first-hour";
+import { SAVE_VERSION } from "./save-version";
 import { readDuels, writeDuels } from "./save-duels";
 import { noChoices } from "./paths";
 import {
@@ -67,7 +69,7 @@ export function createPlayer(
 ): PlayerState {
   if (now < seasonStart) throw new RangeError("createPlayer : la saison n'a pas commencé");
   return {
-    version: 47,
+    version: SAVE_VERSION,
     paths: noChoices(),
     alliance: null,
     daily: { day: 0, wins: 0, losses: 0 },
@@ -102,8 +104,7 @@ export function createPlayer(
     nightReadyAt: 0,
     worldSeed: (world?.worldSeed ?? seed) >>> 0,
     slot: world?.slot ?? 0,
-    energy: BALANCE.energy.max,
-    energyAt: firstHourFrom(now),
+    ...bornEnergy(now),
     sorties: [],
     placeReadyAt: {},
     troops: fill(TROOP_IDS, 0),
@@ -181,8 +182,7 @@ export function serializeState(state: PlayerState): string {
     tapBudgetAt: state.tapBudgetAt,
     worldSeed: state.worldSeed,
     slot: state.slot,
-    energy: state.energy,
-    energyAt: state.energyAt,
+    ...writeEnergy(state),
     sorties: writeSorties(state.sorties),
     placeReadyAt: Object.fromEntries(
       Object.keys(state.placeReadyAt)
@@ -419,7 +419,7 @@ export function deserializeState(text: string, world?: WorldPlace): PlayerState 
   }
   const extras = readExtras(raw);
   return migratedOrganelles(version, {
-    version: 47,
+    version: SAVE_VERSION,
     ...readPaths(raw),
     // Avant les alliances : aucune bannière (le moteur en donnera une le moment venu).
     alliance: version < 11 ? null : readAlliance(raw.alliance, version),
@@ -464,7 +464,7 @@ export function deserializeState(text: string, world?: WorldPlace): PlayerState 
     training: beforeHunt ? null : readTraining(raw.training),
     worldSeed: old ? (world?.worldSeed ?? seed) >>> 0 : (worldSeed as number),
     slot: old ? (world?.slot ?? 0) : (slot as number),
-    ...readEnergy(old ? null : [energy as number, energyAt as number], now),
+    ...readEnergy(old ? null : [energy as number, energyAt as number], raw.firstHour, now),
     ...readSorties(raw, version, extras.heroes.offense),
     placeReadyAt: old ? {} : readPlaceTimes(raw.placeReadyAt),
     seed,

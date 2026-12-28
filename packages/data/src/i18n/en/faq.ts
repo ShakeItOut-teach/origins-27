@@ -32,7 +32,7 @@ export const enFaq: Record<keyof typeof frFaq, string> = {
     "Upgrade the organelles that produce. The green figure under each counter shows what you earn per minute.",
   "faq.Energy.q": "I’m out of energy.",
   "faq.Energy.a":
-    "In your first {energyFirstMinutes} minutes of each season, it refills as soon as it is empty. After that: 1 every {energyMinutes} min, up to {energyMax}.",
+    "When empty, it refills instantly for {energyFirstMinutes} minutes of play each season, paused while away, in your first {energyFirstHours} hours. Then, 1 every {energyMinutes} min.",
   "faq.Starve.q": "My daughter cells are dying. Why?",
   "faq.Starve.a": "Each one eats from your stores. When they run dry, the extra cells starve.",
   "faq.Attacked.q": "Can I be attacked?",
@@ -44,4 +44,7 @@ export const enFaq: Record<keyof typeof frFaq, string> = {
   "faq.Next.q": "When does the next part open?",
   "faq.Next.a":
     "Each chapter opens on its day, or as you play. The calendar, at the top, tells you when.",
+  "faq.Rank.q": "What does the ranking give?",
+  "faq.Rank.a":
+    "Every midnight but the last, {leagueHours} hours of production of the middle cell of your league. The ocean’s top {leagueTop} also win hero chests.",
 };

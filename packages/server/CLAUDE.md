@@ -19,7 +19,8 @@ Le serveur fait foi. Il reçoit des ordres, appelle `core`, écrit en base.
   `supabase-js`. Tout ce qui en revient est `unknown` et se vérifie (règle C-01).
 - `repositories.ts` (`createSupabaseRepositories`) : les adaptateurs vers les fonctions SQL.
 - `season.ts` (saison en cours ; foule du monde du joueur, gardée une minute par monde —
-  un monde a 500 places, ADR 0022, et dix d'invités, ADR 0192 —, avec le Hall of Fame des saisons passées, `lire_palmares`,
+  un monde a 500 places, ADR 0022, et dix d'invités, ADR 0192 — ; illisible, on joue sans elle, sauf
+  pour passer minuit ou régler un combat : la requête échoue, le combat attend (un tiers, ni attaquant, ni défenseur, ni allié dont les renforts attendent ce combat, joue), ADR 0015 —, avec le Hall of Fame des saisons passées, `lire_palmares`,
   relu au plus une fois par minute, ADR 0111 et 0228 ; chaque vitrine dit depuis quand sa place est tenue, `since`, ADR 0198),
   `account.ts` (`/reprendre`, qui amène la partie et ses amis par `reprendre_partie`, avec ses bornes de `data`, ADR 0209, ou dit `kept` quand elle reste sur l'ancien compte, ADR 0238 ;
   `/supprimer`, `/musee`), `stats.ts`, `play.ts` (`/etat`, `/ordre` et les travaux d'après la
@@ -100,10 +101,13 @@ Le serveur fait foi. Il reçoit des ordres, appelle `core`, écrit en base.
 - `firstRaidMeasure.ts` : la mesure de l'attaque offerte (règle C-17, ADR 0241) — au départ de la première attaque, `raidFirst`, et
   `raidFirstTired` si l'énergie ne suffisait pas au prix des suivantes (`noter_gestes`, noms `FIRST_RAID_GESTURES` que le client ne
   peut pas envoyer). Lue par `onAccepted`, comme la photo.
-- `firstHourMeasure.ts` : la mesure de l'énergie de la première heure (règle C-17, ADR 0246) — `hourRefill` au départ d'une sortie qui l'a
-  remplie (lue par `onAccepted`), `hourStayed` ou `hourLater` quand la partie écrite passe la fin de l'heure (lue par `onKept`, à chaque visite, à chaque ordre et à chaque message qui
-  écrit la partie, `chatQuest.ts`). Une partie dont la fin de l'heure est passée par un combat entre joueurs, joué avant la visite, n'est pas
-  comptée. Noms `FIRST_HOUR_GESTURES`, que le client ne peut pas envoyer.
+- `firstHourMeasure.ts` : la mesure de l'énergie de la première heure (règle C-17, ADR 0246 et 0248) — `hourRefill` au départ d'une sortie qui l'a
+  remplie (lue par `onAccepted`) ; `hourBack` à une visite qui se dit `retour` (la page s'ouvre ou revient), plus de cinq minutes après le dernier signe,
+  avec du temps restant, `hourUsed` quand l'heure est jouée
+  en entier, `hourLost` quand le jour est passé avant (lues par `onKept`, à chaque visite, à chaque ordre et à chaque message qui
+  écrit la partie, `chatQuest.ts`). Une heure finie par un combat
+  entre joueurs, joué avant la visite, n'est pas comptée. `hourStayed` et `hourLater` ne s'écrivent plus. Noms `FIRST_HOUR_GESTURES`, que
+  le client ne peut pas envoyer.
 - `friends.ts` : naître par le lien d'un ami (ADR 0194) — `/etat` lit `ami` quand la partie n'existe pas ; le moteur range les places
   (`friendPlaces`), la base donne la première libre (`lire_hote_ami`, `accueillir_joueur`, qui garde aussi 300 invitations en attente au plus ; en panne, `prendre_place_ami` seule, sans compter ; le code passé au compte
   pendant l'arrivée : l'ami va au compte ; le code qui ne marche plus : la place reste, sans ami ni coffre, ADR 0215). Un code inconnu ou une panne
@@ -144,7 +148,8 @@ Le serveur fait foi. Il reçoit des ordres, appelle `core`, écrit en base.
   saison sans le joueur (`noter_terre`) ; un gardien les lit dans `/stats` (`statistiques_terre`).
 - `heroMeasure.ts` : la mesure des héros (règle C-17, ADR 0135, 0145, 0173) — après un ordre accepté,
   et hors d'un ordre accepté (`onCatchUp`) : une visite, un ordre refusé, un duel réglé, alliés en
-  renfort compris. Elle compte les coffres gagnés et ouverts, leurs rangs, les
+  renfort compris. Elle compte les coffres gagnés et ouverts, leurs rangs, ceux des coffres de ligue
+  (`chests:league`) et les coffres de ligue ouverts (`league:opened`, ADR 0250), les
   accélérateurs, les raretés obtenues, les héros mis en place, les étoiles payées, les héros
   dévorés, l'expérience gagnée (`experience:pve`, `leviathan`, `human`), les recherches des
   héros, l'ambre gagnée et payée, en totaux par saison sans le joueur, toutes les mesures d'un

@@ -44,8 +44,6 @@ export const MONDES: readonly World[] = [
   { seed: 8, worldSeed: 88, slot: 17 },
 ];
 
-const SEED_WHOSE_RAIDER_LANDS_ON_DAY_22 = 7;
-
 export const raiderFinishesLate = (maxed: number | null | undefined): boolean => maxed === 25;
 
 /**
@@ -160,9 +158,9 @@ export function seasonDatesIn(world: World): void {
       played = playWorld(world);
     }, WORLD_TIMEOUT_MS);
 
-    it("le présent a tout au rang 20 au jour 23, à un jour près : « Garde le jour 23 » (ADR 0141), le jour 25 au pire", () => {
+    it("le présent a tout au rang 20 aux jours 21 à 25 (ADR 0141, ADR 0145, ADR 0250)", () => {
       const { present } = seasons();
-      expect(allMaxed(present.report)).toBeGreaterThanOrEqual(22);
+      expect(allMaxed(present.report)).toBeGreaterThanOrEqual(21);
       // Jamais après le jour 25, et un monde sur huit au plus au jour 25 (`equilibre.test.ts`) :
       // « D » (propriétaire, 21/12/2026, ADR 0145, complément « le monde 88 »).
       expect(allMaxed(present.report)).toBeLessThanOrEqual(25);
@@ -171,13 +169,12 @@ export function seasonDatesIn(world: World): void {
       expect(present.place).toBeLessThanOrEqual(50);
     });
 
-    it("le grand pilleur a tout au rang 20 aux jours 21 à 24, le jour 25 au pire (ADR 0145, ADR 0240), et sort parmi les dix premiers", () => {
+    it("le grand pilleur a tout au rang 20 aux jours 21 à 24, le jour 25 au pire (ADR 0145, ADR 0240), et sort aux jours 22 à 26 parmi les dix premiers (ADR 0250)", () => {
       const { raider } = seasons();
       const maxed = allMaxed(raider.report);
       expect(maxed).toBeGreaterThanOrEqual(21);
       expect(maxed).toBeLessThanOrEqual(25);
-      const firstDay = world.seed === SEED_WHOSE_RAIDER_LANDS_ON_DAY_22 ? 22 : 23;
-      expect(raider.report.milestones["sortie des eaux"]).toBeGreaterThanOrEqual(firstDay);
+      expect(raider.report.milestones["sortie des eaux"]).toBeGreaterThanOrEqual(22);
       expect(raider.report.milestones["sortie des eaux"]).toBeLessThanOrEqual(26);
       expect(raider.place).toBeGreaterThanOrEqual(1);
       expect(raider.place).toBeLessThanOrEqual(10);

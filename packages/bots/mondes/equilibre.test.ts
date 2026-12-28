@@ -15,12 +15,15 @@ describe("l'équilibre en médiane sur les huit mondes (ADR 0145)", () => {
   });
 
   it("le présent a tout au rang 20 au jour 24 au plus tard, sauf dans un monde sur huit au plus, au jour 25", () => {
-    // La borne de l'ADR 0141 (« Garde le jour 23 », à un jour près) tient dans sept mondes sur
-    // huit ; le huitième peut finir au jour 25, jamais après (`saison.ts`) : « D »
-    // (propriétaire, 21/12/2026, ADR 0145, complément « le monde 88 »).
     const late = seasons.filter(({ present }) => (present.maxed ?? SEASON_DAYS + 1) > 24);
     expect(late.length).toBeLessThanOrEqual(1);
     for (const { present } of late) expect(present.maxed).toBe(25);
+  });
+
+  it("le présent a tout au rang 20 au jour 22 au plus tôt, sauf dans un monde sur huit au plus, au jour 21 (ADR 0250)", () => {
+    const early = seasons.filter(({ present }) => (present.maxed ?? SEASON_DAYS + 1) < 22);
+    expect(early.length).toBeLessThanOrEqual(1);
+    for (const { present } of early) expect(present.maxed).toBe(21);
   });
 
   it("à présence égale, six pillages par jour finissent devant aucun (ADR 0080)", () => {
@@ -52,6 +55,12 @@ describe("l'équilibre en médiane sur les huit mondes (ADR 0145)", () => {
     const late = seasons.filter(({ raider }) => (raider.landed ?? SEASON_DAYS + 1) > 25);
     expect(late.length).toBeLessThanOrEqual(1);
     for (const { raider } of late) expect(raider.landed).toBe(26);
+  });
+
+  it("le grand pilleur sort des eaux au jour 23 au plus tôt, sauf dans un monde sur huit au plus, au jour 22 (ADR 0250)", () => {
+    const early = seasons.filter(({ raider }) => (raider.landed ?? SEASON_DAYS + 1) < 23);
+    expect(early.length).toBeLessThanOrEqual(1);
+    for (const { raider } of early) expect(raider.landed).toBe(22);
   });
 
   it("dans chaque monde, le récolteur a tout au rang 20 au jour 25 au plus tôt, après le grand pilleur, ou le même jour si celui-ci finit au jour 25 (ADR 0240)", () => {

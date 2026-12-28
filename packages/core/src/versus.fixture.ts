@@ -42,6 +42,7 @@ export function human(
     tier: 9,
     energy: BALANCE.energy.max,
     energyAt: when,
+    firstHour: null,
     troops: partyOf({ hunter: hunters }),
     shieldUntil: 0,
     nextRaidAt: NOW + 20 * DAY_MS,

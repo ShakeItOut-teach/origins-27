@@ -1,10 +1,12 @@
 import { bannerRelation } from "@o27/core";
 import type { PlayerState, RankRow } from "@o27/core";
+import { heroChestsFact } from "../game/chestGains";
 import { noteGesture } from "../game/gestures";
 import { organismName } from "../game/organismName";
 import { rowLook } from "../game/playerLook";
 import { formatCount, translate } from "../game/text";
 import type { Lang } from "../game/text";
+import { FactView } from "./FactView";
 import { PlayerFace } from "./PlayerFace";
 import { RelationMark } from "./RelationMark";
 
@@ -13,10 +15,11 @@ interface Props {
   readonly lang: Lang;
   readonly row: RankRow;
   readonly gap: boolean;
+  readonly chests: number;
   readonly onOpen: (slot: number) => void;
 }
 
-function Cells({ state, lang, row }: Pick<Props, "state" | "lang" | "row">) {
+function Cells({ state, lang, row, chests }: Pick<Props, "state" | "lang" | "row" | "chests">) {
   return (
     <>
       <span className="rank-place">{row.rank}</span>
@@ -27,14 +30,22 @@ function Cells({ state, lang, row }: Pick<Props, "state" | "lang" | "row">) {
         <RelationMark relation={bannerRelation(state, row.banner)} lang={lang} />
         {row.me ? translate(lang, "label.you") : organismName(lang, row.name)}
       </span>
-      <span className="rank-score">{formatCount(row.score, lang)}</span>
+      <span className="rank-score">
+        {formatCount(row.score, lang)}
+        {chests > 0 && (
+          <FactView
+            fact={heroChestsFact(lang, chests, "hero.chestsMidnight")}
+            className="rank-chests"
+          />
+        )}
+      </span>
     </>
   );
 }
 
-export function RankLine({ state, lang, row, gap, onOpen }: Props) {
+export function RankLine({ state, lang, row, gap, chests, onOpen }: Props) {
   const look = `rank-row rank-line${row.me ? " is-me" : ""}${gap ? " has-gap" : ""}`;
-  const cells = <Cells {...{ state, lang, row }} />;
+  const cells = <Cells {...{ state, lang, row, chests }} />;
   if (row.me) {
     return (
       <li className={look} data-testid="ranking-me" data-rank={row.rank}>

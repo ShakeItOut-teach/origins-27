@@ -1,4 +1,4 @@
-import { createPlayer } from "@o27/core";
+import { advance, createPlayer, levelDuration } from "@o27/core";
 import { BALANCE, HEROES, MAX_RELEASED_TIER, PORTRAIT, TUTORIAL_VALUES } from "@o27/data";
 import { UPDATES } from "@o27/data/updates";
 import type { UpdateId } from "@o27/data/updates";
@@ -80,6 +80,35 @@ describe("la page « Nouveautés »", () => {
     }
   });
 
+  it("la note des hauts niveaux dit ce que fait le moteur (ADR 0250)", () => {
+    const minute = 60_000;
+    const formerPercent = 126;
+    const born = createPlayer(7, 0, 0);
+    const former = Math.floor((levelDuration(born, "nucleus", 12) * formerPercent) / 100);
+    expect(levelDuration(born, "mitochondrion", 13)).toBe(510 * minute);
+    expect(levelDuration(born, "nucleus", 13)).toBeGreaterThan(former);
+
+    const endsAt = born.now + 7 * minute;
+    const working = {
+      ...born,
+      organelles: { ...born.organelles, nucleus: 12, mitochondrion: 12 },
+      construction: { organelle: "mitochondrion" as const, toLevel: 13, endsAt, helped: false },
+      buildQueue: [{ organelle: "nucleus" as const, toLevel: 13, paid: { sugar: 1, bricks: 2 } }],
+    };
+    expect(advance(working, endsAt - 1).state.construction?.endsAt).toBe(endsAt);
+    const next = advance(working, endsAt).state;
+    expect(next.construction).toMatchObject({
+      organelle: "nucleus",
+      endsAt: endsAt + levelDuration(working, "nucleus", 13),
+    });
+    expect(next.resources.sugar).toBeGreaterThanOrEqual(working.resources.sugar);
+
+    expect(updateText("fr", "higherLevels")).toContain("peut prendre plus de temps");
+    expect(updateText("fr", "higherLevels")).toContain("Un chantier en file garde son prix, mais");
+    expect(updateText("en", "higherLevels")).toContain("can take more time");
+    expect(updateText("en", "higherLevels")).toContain("A queued worksite keeps its price, but");
+  });
+
   it("les nombres d'une note sont ceux des réglages, dans les deux langues (B-24)", () => {
     const { timesHuman, timesLeviathan } = HEROES.experience;
     const revenge = String(TUTORIAL_VALUES.revengeHours);
@@ -93,6 +122,27 @@ describe("la page « Nouveautés »", () => {
       ["raidRevenge", `pendant ${revenge}\u00A0h après`, `for ${revenge}\u00A0h after`],
       ["heroHumans", `${String(timesHuman)} fois`, `${String(timesHuman)} times`],
       ["heroGiant", `${String(timesLeviathan)} fois`, `${String(timesLeviathan)} times`],
+      [
+        "hourWaits",
+        `${String(BALANCE.energy.firstRefillWithinSeconds / 3600)} heures après votre première visite`,
+        `${String(BALANCE.energy.firstRefillWithinSeconds / 3600)} hours after your first visit`,
+      ],
+      [
+        "leagueHours",
+        `${String(BALANCE.leagueReward.productionHours)} heures de production`,
+        `${String(BALANCE.leagueReward.productionHours)} hours of production`,
+      ],
+      [
+        "leagueHours",
+        `Les ${String(BALANCE.leagueReward.topChests.length)} premiers de l’océan`,
+        `The ocean’s top ${String(BALANCE.leagueReward.topChests.length)}`,
+      ],
+      [
+        "higherLevels",
+        "coûte un peu plus à partir du niveau 6,",
+        "costs a little more from level 6 on",
+      ],
+      ["higherLevels", "plus de temps à partir du niveau 13.", "more time from level 13 on"],
       ["heroMeal", `${share} de son niveau`, `${share} of its level`],
       [
         "cuirassOutline",

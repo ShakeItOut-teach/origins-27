@@ -4,7 +4,7 @@ import type { ChestLoot } from "./chestLoot";
 import { line, signed } from "./facts";
 import type { Fact } from "./facts";
 import type { FlightKind } from "./lootFlight";
-import { fillText, formatSigned, translate } from "./text";
+import { fillText, formatSigned, pluralForm, translate } from "./text";
 import type { Lang } from "./text";
 import type { ChestShake } from "./useChestShake";
 
@@ -18,6 +18,18 @@ export function boostsFact(lang: Lang, n: number): Fact {
   return {
     label: fillText(translate(lang, "hero.boostsLine"), { n }),
     parts: [{ icon: line("boost"), text: signed(lang, n) }],
+  };
+}
+
+export function heroChestsFact(
+  lang: Lang,
+  count: number,
+  key: "hero.chestsWon" | "hero.chestsMidnight" = "hero.chestsWon",
+): Fact {
+  const n = signed(lang, count);
+  return {
+    label: fillText(translate(lang, `${key}.${pluralForm(count, lang)}`), { n }),
+    parts: [{ icon: line("chest"), text: n }],
   };
 }
 
@@ -35,9 +47,10 @@ export function chestGains(lang: Lang, loot: ChestLoot): ChestGain[] {
       },
     };
   });
-  return loot.boosts > 0
-    ? [...gains, { kind: "boosts", fact: boostsFact(lang, loot.boosts) }]
-    : gains;
+  const { boosts, heroChests = 0 } = loot;
+  if (boosts > 0) gains.push({ kind: "boosts", fact: boostsFact(lang, boosts) });
+  if (heroChests > 0) gains.push({ kind: "heroChests", fact: heroChestsFact(lang, heroChests) });
+  return gains;
 }
 
 export function chestSaid(

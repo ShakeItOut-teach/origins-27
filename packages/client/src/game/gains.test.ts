@@ -100,6 +100,13 @@ describe("l'énergie qui se remplit pendant la première heure", () => {
     );
   });
 
+  it("vole aussi quand un envoi rouvre l'heure en pause, jamais pour un point ordinaire", () => {
+    const paused = { energy: 3, refills: false };
+    expect(energyRefill(paused, full, frame)).toBe(7);
+    expect(energyRefill(paused, { energy: 4, refills: false }, frame)).toBe(0);
+    expect(energyRefill(paused, full, { ...frame, elapsedMs: 3 * 3_600_000 })).toBe(0);
+  });
+
   it("rien au retour d'une absence, comme pour les ressources", () => {
     expect(energyRefill(low, full, { ...frame, elapsedMs: 3 * 3_600_000 })).toBe(0);
   });

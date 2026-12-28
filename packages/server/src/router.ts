@@ -152,7 +152,7 @@ function gameOf(visit: Visit, season: Season): PlayDeps & Pick<SupabaseRepositor
     seasonId: season.id,
     seasonStart: season.start,
     worldSeed: season.seed,
-    crowd: () => visit.crowd.read(season.id, visit.playerId),
+    crowd: (must) => visit.crowd.read(season.id, visit.playerId, must),
     crowdOfWorld: (world) => visit.crowd.tryWorld(season.id, world),
     apexTitle: (playerId) => readApexTitle(deps, season.start, playerId),
   };

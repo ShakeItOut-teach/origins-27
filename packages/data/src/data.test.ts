@@ -114,6 +114,20 @@ describe("équilibrage", () => {
     expect(BalanceSchema.safeParse({ ...BALANCE, surprise: 1 }).success).toBe(false);
   });
 
+  it("la première heure : la pause tient dans l'heure, et l'heure dans son délai (ADR 0248)", () => {
+    const { energy } = BALANCE;
+    const hour = energy.firstRefillSeconds;
+    for (const [change, valid] of [
+      [{ firstRefillPauseSeconds: hour, firstRefillWithinSeconds: hour }, true],
+      [{ firstRefillPauseSeconds: hour + 1 }, false],
+      [{ firstRefillWithinSeconds: hour - 1 }, false],
+      [{ firstRefillPauseSeconds: 0 }, false],
+    ] as const) {
+      const changed = { ...BALANCE, energy: { ...energy, ...change } };
+      expect(BalanceSchema.safeParse(changed).success, JSON.stringify(change)).toBe(valid);
+    }
+  });
+
   it("l'entretien de la version B (ADR 0093) : 9 millièmes de base, Sobriété à −3 % par niveau (ADR 0141)", () => {
     expect(BALANCE.troopUpkeep.milliPerSecond).toBe(9);
     expect(BALANCE.evolutions.frugal).toMatchObject({ stat: "upkeep", percentPerLevel: -3 });

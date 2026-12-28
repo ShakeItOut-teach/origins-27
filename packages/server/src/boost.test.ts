@@ -1,4 +1,4 @@
-import { DAY_MS, createPlayer, serializeState } from "@o27/core";
+import { SAVE_VERSION, DAY_MS, createPlayer, serializeState } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { GESTURE_KEEP_DAYS, GESTURE_MAX } from "@o27/data";
 import type { BoostGoal } from "@o27/data";
@@ -17,6 +17,11 @@ const wall = (goal: BoostGoal, level = 4) => ({
   ...HOUR_ORDER,
   through: { goal, what: "wall", level },
 });
+
+const LONG_NEXT: Partial<PlayerState> = {
+  construction: { organelle: "wall", toLevel: 8, endsAt: AT + 3 * HOUR, helped: true },
+  buildQueue: [{ organelle: "wall", toLevel: 9, paid: { sugar: 0, bricks: 0 } }],
+};
 
 function served(hours: number, change: Partial<PlayerState> = {}) {
   const born = createPlayer(7, START, AT, { worldSeed: 27, slot: 3 });
@@ -57,6 +62,26 @@ describe("useBoost, par le serveur (ADR 0219)", () => {
     expect(kept().construction).toEqual(once.construction);
   });
 
+  it("une heure touchée au moment où le chantier finit n'entame pas le suivant de la file", async () => {
+    const { t, send, kept } = served(135, LONG_NEXT);
+    t.time.now = AT + 3 * HOUR + 60_000;
+    expect(await send(1, wall("hour", 8))).toMatchObject(refusal("nothingToBoost"));
+    const after = kept();
+    expect(after.boostMs).toBe(135 * HOUR);
+    expect(after.construction).toMatchObject({ organelle: "wall", toLevel: 9 });
+    expect(await send(2, wall("hour", 9))).toMatchObject(DONE);
+    expect(kept().boostMs).toBe(134 * HOUR);
+    expect(kept().construction?.endsAt).toBe((after.construction?.endsAt ?? 0) - HOUR);
+  });
+
+  it("l'heure d'un site resté ouvert, sans chantier nommé, est toujours acceptée (C-16)", async () => {
+    const { t, send, kept } = served(135, LONG_NEXT);
+    t.time.now = AT + 3 * HOUR + 60_000;
+    expect(await send(1, HOUR_ORDER)).toMatchObject(DONE);
+    expect(kept().boostMs).toBe(134 * HOUR);
+    expect(kept().construction).toMatchObject({ organelle: "wall", toLevel: 9 });
+  });
+
   it("refuse ce que le joueur n'a pas, et ne lui retire rien", async () => {
     const { send, kept } = served(2);
     expect(await send(1, wall("finish"))).toMatchObject(refusal("noBoost"));
@@ -88,7 +113,7 @@ describe("useBoost, par le serveur (ADR 0219)", () => {
     expect(boostMs).toBe(0);
     store({ ...former, version: 44, boosts: 135 });
     expect(await send(1, HOUR_ORDER)).toMatchObject(DONE);
-    expect(kept()).toMatchObject({ version: 47, boostMs: 134 * HOUR });
+    expect(kept()).toMatchObject({ version: SAVE_VERSION, boostMs: 134 * HOUR });
     expect(kept()).not.toHaveProperty("boosts");
     expect(kept().construction?.endsAt).toBe(AT + 2 * HOUR);
   });
@@ -97,15 +122,19 @@ describe("useBoost, par le serveur (ADR 0219)", () => {
     const { t, send } = served(6, { buildQueue: [] });
     await send(1, HOUR_ORDER);
     await send(1, HOUR_ORDER);
-    await send(2, wall("finish"));
+    await send(2, wall("hour"));
     await send(3, wall("finish"));
+    await send(4, wall("finish"));
     const poor = served(1);
     await poor.send(1, wall("all"));
     await Promise.all([t.settle(), poor.t.settle()]);
     const counted = [t, poor.t].map(({ db }) =>
       (db.argsOf("noter_gestes") as { p_gestes: unknown }[]).map(({ p_gestes }) => p_gestes),
     );
-    expect(counted).toEqual([[{ boostHour: 1 }, { boostFinish: 1 }], [{ boostAll: 1 }]]);
+    expect(counted).toEqual([
+      [{ boostHour: 1 }, { boostHour: 1 }, { boostFinish: 1 }],
+      [{ boostAll: 1 }],
+    ]);
     expect(t.db.argsOf("noter_gestes")[0]).toMatchObject({
       ...{ p_palier: 9, p_plafond: GESTURE_MAX, p_garder_jours: GESTURE_KEEP_DAYS },
     });

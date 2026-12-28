@@ -14,6 +14,8 @@ import {
   reachableRivals,
   restingMs,
   serializeState,
+  stampPresence,
+  visiblePlaces,
 } from "./index";
 import type { GameEvent, PlayerState, Rival } from "./index";
 
@@ -157,6 +159,63 @@ describe.each([
     const read = deserializeState(serializeState(open));
     expect(read).toEqual(open);
     expect(grudges(read, target)).toBe(true);
+  });
+});
+
+function gathering(state: PlayerState): PlayerState {
+  for (const { id } of visiblePlaces(state.worldSeed, state.slot)) {
+    const trip = applyOrder(state, { type: "sendExpedition", place: id }, state.now);
+    if (trip.ok) return stampPresence(trip.state, state.now);
+  }
+  throw new Error("un lieu attendu");
+}
+
+function busy(home: Home): PlayerState {
+  const start = player(home);
+  return gathering({ ...start, autoHarvest: true });
+}
+
+describe.each([
+  ["dans la goutte", DROP],
+  ["dans l'océan", OCEAN],
+])("un pillage rentré pendant une pause de la première heure (ADR 0248), %s", (_, home) => {
+  it("la rancune dure son repos et ses 24 heures, avec des récoltes automatiques et des visites", () => {
+    const start = busy(home);
+    const target = known(avenger(start));
+    const sent = send(start, target, 4000);
+    const back = sent.sorties.find((sortie) => sortie.type === "raid")?.returnsAt ?? 0;
+    const paused = advance(sent, back).state;
+    expect(paused.energyAt).toBeLessThanOrEqual(back);
+    expect(paused.firstHour?.leftMs).toBeGreaterThan(0);
+    const reopens = back + RULES.raid.restHours * HOUR;
+    const ends = reopens + GRUDGE;
+    expect(ends).toBeGreaterThan(paused.firstHour?.endsBy ?? 0);
+    let returned = 0;
+    let sentByHand = 0;
+    const live = (step: number): PlayerState => {
+      let state = sent;
+      let visit = back + 5 * HOUR;
+      while (state.now < ends - 1) {
+        const turn = advance(state, Math.min(ends - 1, state.now + step, visit));
+        returned += turn.events.filter(
+          (event) => event.type === "expeditionReturned" && event.at > reopens,
+        ).length;
+        state = turn.state;
+        if (state.now > back) expect(grudges(state, target)).toBe(true);
+        if (state.now < visit) continue;
+        state = gathering({ ...state, resources: start.resources });
+        sentByHand += 1;
+        visit += 5 * HOUR;
+      }
+      return state;
+    };
+    const leap = live(30 * HOUR);
+    expect(returned).toBeGreaterThan(sentByHand);
+    expect(live(HOUR / 4)).toEqual(leap);
+    expect(leap.firstHour).toBeNull();
+    const after = advance(leap, ends).state;
+    expect(grudges(after, target)).toBe(false);
+    expect(after.placeReadyAt).not.toHaveProperty([target.id]);
   });
 });
 

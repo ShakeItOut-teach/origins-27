@@ -1,6 +1,6 @@
 /**
  * Des morceaux de la sauvegarde, écrits et relus à part de `player.ts` : la case propre et le
- * déplacement en cours (R-141, version 12 de l'état), les coffres et les tutos récompensés, le
+ * déplacement en cours (R-141, version 12 de l'état), les tutos récompensés, le
  * bouclier de nuit, le pigment de la cellule, la sortie des eaux, les cellules filles venues après
  * les premières, le cliché de la dernière présence, les rangs des cellules filles.
  * Comme pour tout le reste, une forme inattendue est refusée (règle B-20).
@@ -11,7 +11,6 @@ import {
   ORGANELLE_IDS,
   PIGMENT_IDS,
   RESOURCE_IDS,
-  REWARD_CHEST_KINDS,
   TROOP_IDS,
   RETIRED_TUTORIALS,
   TUTORIAL_IDS,
@@ -20,6 +19,7 @@ import {
 import type { EvolutionId, PigmentId, TroopId, TutorialId, UndoTarget } from "@o27/data";
 import { PATH_TROOPS } from "./paths";
 import { readSplicing, writeSplicing } from "./save-splicing";
+import { readChests, writeChests } from "./save-chests";
 import { readTrainingQueue, writeTrainingQueue } from "./save-births";
 import { readFirstRaid, writeFirstRaid } from "./save-first-raid";
 import { isCount, isRecord, readCounts } from "./save-guards";
@@ -28,54 +28,11 @@ import { readPresenceOrganelles } from "./save-organelles";
 import { readHeroes, writeHeroes } from "./save-heroes";
 import { readPortrait, writePortrait } from "./save-portrait";
 import { readRanks, writeRanks } from "./save-ranks";
-import type {
-  CellMove,
-  OceanCell,
-  PlayerState,
-  Presence,
-  Research,
-  RewardChest,
-  UndoWindow,
-} from "./types";
+import type { CellMove, OceanCell, PlayerState, Presence, Research, UndoWindow } from "./types";
 
 /** Une coordonnée de case : un entier, dans les bornes de l'ordre de déplacement. */
 export function isCoord(value: unknown): value is number {
   return typeof value === "number" && Number.isSafeInteger(value) && Math.abs(value) <= 999;
-}
-
-function writeChests(chests: readonly RewardChest[]): readonly RewardChest[] {
-  return chests.map((chest) => ({
-    kind: chest.kind,
-    at: chest.at,
-    level: chest.level,
-    sugar: chest.sugar,
-    bricks: chest.bricks,
-    proteins: chest.proteins,
-    energy: chest.energy,
-    boosts: chest.boosts,
-  }));
-}
-
-function readChests(value: unknown): RewardChest[] {
-  if (!Array.isArray(value)) throw new TypeError("sauvegarde invalide : coffres");
-  return value.map((entry: unknown) => {
-    if (!isRecord(entry)) throw new TypeError("sauvegarde invalide : coffre");
-    const kind = REWARD_CHEST_KINDS.find((id) => id === entry.kind);
-    const { at, level, sugar, bricks, proteins, energy, boosts } = entry;
-    if (
-      kind === undefined ||
-      !isCount(at) ||
-      !isCount(level) ||
-      !isCount(sugar) ||
-      !isCount(bricks) ||
-      !isCount(proteins) ||
-      !isCount(energy) ||
-      !isCount(boosts)
-    ) {
-      throw new TypeError("sauvegarde invalide : coffre");
-    }
-    return { kind, at, level, sugar, bricks, proteins, energy, boosts };
-  });
 }
 
 /**

@@ -18,7 +18,7 @@ récolte repartent aussitôt, vers le besoin le plus fort de la cellule (ADR 009
   garnis d'abord (au moins la moitié d'un chargement, QV-13), puis la ressource la moins
   remplie ; à besoin égal, le gisement de la dernière récolte, puis le plus proche.
 
-Une réserve pleine n'est jamais visée. Elles s'arrêtent quand l'énergie manque. Le moteur la
+Une réserve pleine n'est jamais visée. Elles s'arrêtent quand l'énergie manque. Tant qu'il reste de la première heure, elles gardent pendant l'absence de quoi payer la sortie la plus chère (ADR 0248). Le moteur la
 fait tourner pendant l'absence du joueur.
 
 ## Recherche militaire (jour 5, dans le Centrosome)

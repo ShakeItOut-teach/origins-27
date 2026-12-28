@@ -2,6 +2,12 @@
 import type { UpdateTextKey } from "../fr/updates";
 
 export const enUpdates = {
+  "update.leagueHours":
+    "Every midnight but the last of the season, your league now gives {leagueHours} hours of production of the cell ranked in its middle. The ocean’s top {leagueTop} also win hero chests.",
+  "update.higherLevels":
+    "Upgrading an organelle costs a little more from level {dearFrom} on, and can take more time from level {slowFrom} on. Your levels and the current worksite do not change. A queued worksite keeps its price, but can take longer.",
+  "update.hourWaits":
+    "Each season, the first hour, when energy refills as soon as it is empty, now only counts the time you play. Leave the game: what is left waits for you, up to {hourWithin} hours after your first visit of the season.",
   "update.passage":
     "On iPhone, your game moves from the browser to the app on your home screen, without an email: follow “The game on your home screen” in “My game”, Settings tab.",
   "update.keptGame":
@@ -34,7 +40,8 @@ export const enUpdates = {
     "Evolutions now climb step by step: raise an evolution to open the next on its branch. You keep all your levels.",
   "update.specimens":
     "The cells of the game are now called “Specimen”, followed by a number. Behind every other name there is a real person: the “human” label is no longer needed, so it is gone.",
-  "update.quickFinish": "Your boosters finish a worksite or an evolution at once: tap “Finish”.",
+  "update.quickFinish":
+    "When your boosters are enough, they finish a worksite or an evolution at once: tap “Finish”. Otherwise, “Speed up” moves it forward, as long as you have some left.",
   "update.friendsTab":
     "“My game” has a Friends tab: share your link or your QR code. Each friend it brings gets a hero chest, and earns you another when they are well under way.",
   "update.friendAsk":

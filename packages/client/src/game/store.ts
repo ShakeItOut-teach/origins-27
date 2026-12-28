@@ -93,7 +93,7 @@ export type SendOrder = (order: Order, onlyIfPreviousAccepted?: boolean) => Orde
 
 /** Le serveur, vu du client. Une promesse rejetée veut dire « pas de réponse, réessayer ». */
 export interface Remote {
-  readonly fetchState: () => Promise<{
+  readonly fetchState: (back?: boolean) => Promise<{
     readonly state: PlayerState;
     /** Le bilan ; celui d'un serveur d'avant n'a pas tous les champs (règle C-16). */
     readonly absence: AbsenceNews | null;
@@ -372,7 +372,7 @@ export function createStore(deps: StoreDeps): GameStore {
     if (remote === undefined || stopped || (kind === "leave" && !away)) return;
     if (!again) retry.fresh(kind);
     const { answered, missed } = visitAsked(heard, kind === "tell" && !again, notify);
-    remote.fetchState().then(
+    remote.fetchState(kind === "tell").then(
       (reply) => {
         if (kind === "tell") follow.answered();
         answered(reply, kind === "tell");

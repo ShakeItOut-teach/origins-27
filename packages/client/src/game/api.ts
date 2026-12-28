@@ -166,6 +166,14 @@ function visitHeard(
   return visit;
 }
 
+function visitBody({ visitInfo }: ApiDeps, friend: string | null, back: boolean): object {
+  return {
+    ...(visitInfo === undefined ? {} : { info: visitInfo() }),
+    ...(friend === null ? {} : { ami: friend }),
+    ...(back ? { retour: true } : {}),
+  };
+}
+
 function createRequest(deps: ApiDeps) {
   return (
     method: "GET" | "POST" | "PUT",
@@ -211,7 +219,7 @@ export function createApi(deps: ApiDeps): Api {
     return heardFrom(path, await post(`/functions/v1/jeu/${path}`, body, renewed.access));
   };
 
-  const fetchState: Remote["fetchState"] = async () => {
+  const fetchState: Remote["fetchState"] = async (back = false) => {
     await link;
     keeper.current();
     await bringPreviousGame({ ...deps, post, call, keep: kept.keep });
@@ -221,8 +229,7 @@ export function createApi(deps: ApiDeps): Api {
     const counted = Object.keys(gestures).length > 0;
     const friend = keptFriend(deps.storage);
     const response = await call("etat", {
-      ...(deps.visitInfo === undefined ? {} : { info: deps.visitInfo() }),
-      ...(friend === null ? {} : { ami: friend }),
+      ...visitBody(deps, friend, back),
       ...(counted ? { gestures } : {}),
     });
     if (!response.ok) throw new Error(`état : ${String(response.status)}`);

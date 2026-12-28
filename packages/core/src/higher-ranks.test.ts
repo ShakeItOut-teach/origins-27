@@ -29,14 +29,13 @@ function floorMinutes(level: number): number {
 }
 
 describe("les rangs supérieurs en deux temps (lot 3)", () => {
-  it("les chiffres mesurés : plancher 70 min, puis dès le rang 13 : +27 %, +26 %, 20 min", () => {
-    // +26 % de durée (+24 % un temps avec la courbe des évolutions, puis +26 % de nouveau depuis le
-    // tirage séparé du rang des coffres, T1-2 ; ADR 0145).
+  it("les chiffres mesurés : plancher 70 min, puis dès le rang 13 : +28 %, +29 %, 20 min", () => {
+    expect(RULES.costGrowthPercent).toBe(166);
     expect(RULES.minMinutesPerLevel).toBe(70);
     expect(late()).toEqual({
       fromLevel: 13,
-      costGrowthPercent: 127,
-      timeGrowthPercent: 126,
+      costGrowthPercent: 128,
+      timeGrowthPercent: 129,
       minMinutesPerLevel: 20,
     });
   });
@@ -59,27 +58,22 @@ describe("les rangs supérieurs en deux temps (lot 3)", () => {
     }
   });
 
-  it("le Noyau coûte ce que l'équilibrage a mesuré : 55 k de sucre au rang 13, 295 k au rang 20", () => {
+  it("le Noyau coûte ce que l'équilibrage a mesuré : 58 k de sucre au rang 13, 328 k au rang 20", () => {
     const state = bare();
     const units = (level: number) => {
       const cost = levelCost(state, "nucleus", level);
       return { sugar: Math.round(cost.sugar / MICRO), bricks: Math.round(cost.bricks / MICRO) };
     };
-    // +65 % par rang jusqu'au 12 : 44 k au rang 12 (54 k à +70 %, de l'ADR 0135 à l'ADR 0141).
-    expect(units(12).sugar).toBeGreaterThan(43_000);
-    expect(units(12).sugar).toBeLessThan(44_000);
-    expect(units(13).sugar).toBeGreaterThan(55_000);
-    expect(units(13).sugar).toBeLessThan(56_000);
-    expect(units(20).sugar).toBeGreaterThan(295_000);
-    expect(units(20).sugar).toBeLessThan(296_000);
-    expect(units(20).bricks).toBeGreaterThan(553_000);
-    expect(units(20).bricks).toBeLessThan(554_000);
-    // Le rang 20 dure un peu moins de deux journées trois quarts brutes (au lieu de trente jours ;
-    // +20 % par rang depuis la grille des gènes, ADR 0112, +26 % depuis le retrait, ADR 0135,
-    // +24 % un temps avec la courbe des évolutions, 2,4 à 2,5 journées, puis +26 % de nouveau
-    // depuis le tirage séparé du rang des coffres, T1-2, ADR 0145).
-    expect(levelDuration(state, "nucleus", 20)).toBeGreaterThan(2.7 * DAY_MS);
-    expect(levelDuration(state, "nucleus", 20)).toBeLessThan(2.8 * DAY_MS);
+    expect(units(12).sugar).toBeGreaterThan(45_000);
+    expect(units(12).sugar).toBeLessThan(46_000);
+    expect(units(13).sugar).toBeGreaterThan(58_000);
+    expect(units(13).sugar).toBeLessThan(59_000);
+    expect(units(20).sugar).toBeGreaterThan(328_000);
+    expect(units(20).sugar).toBeLessThan(329_000);
+    expect(units(20).bricks).toBeGreaterThan(615_000);
+    expect(units(20).bricks).toBeLessThan(616_000);
+    expect(levelDuration(state, "nucleus", 20)).toBeGreaterThan(3.3 * DAY_MS);
+    expect(levelDuration(state, "nucleus", 20)).toBeLessThan(3.4 * DAY_MS);
   });
 
   it("chaque durée grandit au rythme lent dès le rang 13, jamais sous le plancher", () => {

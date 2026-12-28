@@ -26,7 +26,10 @@ export const enRanking = {
   "label.ranking": "Ranking",
   "label.league": "League",
   "label.rank": "no. {n} of {total}",
-  "label.leagueReward": "Every midnight",
+  "label.leagueReward": "At midnight",
+  "league.middle":
+    "{leagueHours} hours of production of the cell ranked in the middle of your league, plus proteins.",
+  "league.chests": "Hero chests, for the ocean’s top {leagueTop}",
   "ranking.power": "Power",
   "ranking.cell": "Cell",
   "ranking.troops": "Daughter cells",

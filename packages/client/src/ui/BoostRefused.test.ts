@@ -46,6 +46,9 @@ function tools(target: BoostTarget, onOrder: (order: Order) => boolean | undefin
   const view = mountLive(BoostTools, { state: working, lang: "fr" as const, target, onOrder });
   const nodes = () => walk(view.tree()) as Node[];
   return {
+    become: (state: PlayerState) => {
+      view.set({ state, lang: "fr" as const, target, onOrder });
+    },
     touch: (id: string, timeStamp: number) => {
       nodes()
         .find((one) => one.props["data-testid"] === id)
@@ -83,6 +86,52 @@ describe("un « Finir » refusé dit pourquoi (F-05, G-38)", () => {
       "Rien n’a été accéléré\u00A0: vos accélérateurs ne suffisent plus. Les coffres en donnent.",
     );
     expect(evolution.told()).toBeNull();
+  });
+
+  it("« Accélérer de 1 h » refusé parce que son chantier a fini : la fiche dit que rien n'a été dépensé", () => {
+    const heard: ((order: Order, code: string | null) => void)[] = [];
+    held._currentValue = ((_: string, listener: (order: Order, code: string | null) => void) => {
+      heard.push(listener);
+      return () => undefined;
+    }) as ListenRefusals;
+    const named = (target: BoostTarget, what: "wall" | "venom", level: number): Order => ({
+      type: "useBoost",
+      target,
+      through: { goal: "hour", what, level },
+    });
+    const sheet = tools("construction", () => true);
+    const evolution = tools("research", () => true);
+    for (const listener of heard) listener(named("construction", "wall", 3), "nothingToBoost");
+    expect(sheet.told()).toBe("Rien n’a été dépensé\u00A0: ce chantier n’était plus en cours.");
+    expect(evolution.told()).toBeNull();
+    sheet.touch("boost-construction", 1000);
+    expect(sheet.told()).toBeNull();
+    for (const listener of heard) listener(named("construction", "wall", 4), "nothingToBoost");
+    expect(sheet.told()).toBe("Rien n’a été accéléré\u00A0: ce travail a déjà avancé ou changé.");
+    for (const listener of heard) listener(named("research", "venom", 1), "nothingToBoost");
+    expect(evolution.told()).toBe(
+      "Rien n’a été dépensé\u00A0: cette évolution n’était plus en cours.",
+    );
+  });
+
+  it("refusé pendant que la fiche montre encore son chantier, qui a fini : la phrase suit le chantier suivant", () => {
+    const heard: ((order: Order, code: string | null) => void)[] = [];
+    held._currentValue = ((_: string, listener: (order: Order, code: string | null) => void) => {
+      heard.push(listener);
+      return () => undefined;
+    }) as ListenRefusals;
+    const sheet = tools("construction", () => true);
+    const finish: Order = {
+      type: "useBoost",
+      target: "construction",
+      through: { goal: "finish", what: "wall", level: 4 },
+    };
+    for (const listener of heard) listener(finish, "nothingToBoost");
+    sheet.become({
+      ...working,
+      construction: { organelle: "wall", toLevel: 5, endsAt: NOW + 9 * HOUR, helped: true },
+    });
+    expect(sheet.told()).toBe("Rien n’a été dépensé\u00A0: ce chantier n’était plus en cours.");
   });
 
   it("un toucher accepté efface la raison", () => {
