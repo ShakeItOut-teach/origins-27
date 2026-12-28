@@ -6281,22 +6281,39 @@ Paisible : deux visites de 10 minutes, aucun pillage. « Jamais » compte pour l
 | Quatre visites        | 22, 22, 22, 22, 23, 22, 22, 23 | 21, 21, 23, 22, 22, 21, 20, 22     |
 | Récolteur             | 25, 26, 27, 27, 26, 26, 27, 27 | 26, 27, 27, 27, 25, 26, jamais, 27 |
 
-**Contrôles :** `packages/bots` 195 sur 195, « il n’est pas premier d’office » compris, rouge avant la fusion. `pnpm test:mondes` **32 sur
-33 : un rouge, le monde 55** (5/55/31). Le grand pilleur y a tout au rang 20 au jour 24, comme sans les quêtes, mais il sort des eaux au
-jour 26. La borne est 25 pour qui finit au jour 24 (ADR 0240). Le monde 88, rouge à la mesure d’avant, est vert : le présent y finit au
-jour 24.
+**Contrôles :** `packages/bots` 195 sur 195, « il n’est pas premier d’office » compris, rouge avant la fusion. `pnpm test:mondes` avait **un
+rouge sur 33, le monde 55** (5/55/31) : le grand pilleur y a tout au rang 20 au jour 24, comme sans les quêtes, mais il sort des eaux au
+jour 26. La borne était 25 pour qui finit au jour 24 (ADR 0240). Le propriétaire a accepté le jour 26 dans un monde sur huit au plus, quel que
+soit le jour où il a fini (« Oui aux deux », ADR 0247). Le monde 88, rouge à la mesure d’avant, est vert : le présent y finit au jour 24.
 
 **Vrai retard ou tirage ?** Sur quarante mondes, le grand pilleur sort au jour 26 dans 2 mondes sans les quêtes et dans 2 avec, et ses dates
 moyennes ne bougent pas. Mais finir au jour 24 et sortir au jour 26, ce que la borne refuse, arrive dans 0 monde sans et dans 1 avec, celui-ci.
 La même chose arrivait dans 1 monde sur 96 avant ce chantier (entrée précédente). Rien ne montre un retard ; un seul cas ne prouve pas non plus
-son absence. Aucune borne, aucun monde, aucun prix n’a été touché.
+son absence. Aucun monde, aucun prix n’a été touché.
 
 **Le gros pilleur reste devant.** Il est plus puissant que le présent dans 38 mondes sur 40 sans les quêtes, dans les 40 avec. Il gagne le duel
 contre le présent dans 38, puis 40, et contre le récolteur et le paisible dans les 40, avant comme après. Dans les huit mondes, sa puissance
 médiane face au récolteur passe de 146 % à 152 %.
 
 **Le paisible finit plus tôt, mais moins puissant** : 5 % de puissance en moins et environ 3 rangs perdus (22,4 puis 25,6 en moyenne, erreur
-type 1,4). La cause n’a pas été cherchée. Aucun contrôle ne surveille ce rythme.
+type 1,4). Quatre contrôles de `packages/bots/src/tournoi.test.ts` jouent ce rythme, dans un seul monde : le duel perdu contre le pilleur, la
+part de son héros (deux contrôles) et ses lignées. Aucun ne surveille ses dates, sa puissance ni son rang.
+
+**Pourquoi : le trajet vers l’allié.** Le paisible seul, sur 80 mondes (les quarante et les graines 33 à 72), comparé au jeu en ligne :
+
+| Robot                             | Puissance    | Rangs perdus | Récoltes et chasses aux prédateurs, par saison | Quêtes finies par saison |
+| --------------------------------- | ------------ | ------------ | ---------------------------------------------- | ------------------------ |
+| Jeu en ligne, sans les dix quêtes | 102 326      |              | 245                                            | 98                       |
+| Avec, tel quel                    | −5,8 % (1,5) | 4,1 (1,2)    | 226                                            | 110                      |
+| Avec, sans faire de don exprès    | −6,7 % (1,5) | 4,8 (1,1)    | 226                                            | 105                      |
+| Avec, sans partir vers l’allié    | −2,0 % (1,1) | 1,0 (0,7)    | 243                                            | 106                      |
+| Avec, en partant en fin de visite | −0,8 % (1,4) | 0,6 (0,8)    | 244                                            | 107                      |
+
+Le robot part au début de sa visite de 10 minutes, pour 23 minutes de trajet en moyenne, 3,8 fois par saison. Pendant ce temps, aucune cellule
+ne sort : il perd presque toute la visite. S’il part en fin de visite, la perte ne se distingue plus du hasard, mais il ne finit qu’environ
+la moitié de ces quêtes : ses cellules sont souvent dehors, et on ne part pas sans elles. Le tirage n’y est pour rien : le paisible finit plus
+de quêtes et ouvre plus de coffres presque chaque jour, et rate moins de quêtes hors de sa portée. L’écart de −2,0 % sans trajet
+n’est pas expliqué ; il peut être du hasard. Le départ en fin de visite a été essayé hors du dépôt : le robot n’a pas changé.
 
 **Le présent** finit au jour 26 dans 1 monde sur 40, dans aucun sans les quêtes ; au jour 25 ou après dans 5, contre 6 sans.
 
