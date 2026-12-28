@@ -6,7 +6,7 @@ const { NO_TUTORIAL, openTrial, tierProblems } = require("./partie.cjs");
 const BASE = process.argv[2] ?? "http://127.0.0.1:5173";
 const OUT = process.argv[3] ?? null;
 const LANG = process.argv[4] ?? "fr";
-const PORT = 9610 + (LANG === "en" ? 1 : 0);
+const PORT = 9780 + (LANG === "en" ? 1 : 0);
 const TIER = 12;
 
 const SIZES = [
@@ -30,7 +30,7 @@ const quest = (id, target, progress, more = {}) => ({
   ...more,
 });
 
-const PAGES = {
+const ASKED = {
   allie: [
     quest("nearAlly", 6, 2, { toward: "ALLY" }),
     quest("sayHello", 1, 0),
@@ -45,6 +45,14 @@ const PAGES = {
     quest("boostBuild", 1, 0),
     quest("startEvolution", 1, 0),
   ],
+};
+
+const finished = (items) => items.map((one) => ({ ...one, progress: one.target }));
+
+const PAGES = {
+  ...ASKED,
+  "allie-faites": finished(ASKED.allie),
+  "autres-faites": finished(ASKED.autres),
 };
 
 const change = (items) => `
@@ -108,7 +116,7 @@ async function look(page, size, name) {
   await page.tap(byId("quest-ally"));
   await sleep(2000);
   const on = await page.evaluate(`document.querySelector('${byId("quest-ally")}') === null`);
-  await shoot(page, OUT, size, `${LANG}-quetes-carte`);
+  await shoot(page, OUT, size, `${LANG}-quetes-${name}-carte`);
   return [...found, ...problem(!on, "le bouton ne mène pas à la carte")];
 }
 
@@ -121,7 +129,12 @@ async function main() {
       for (const [name, items] of Object.entries(PAGES)) {
         const page = await browser.page({ ...size, mobile: size.width < 600 });
         const run = async () => {
-          await openTrial(page, { base: BASE, tier: TIER, change: change(items), local: LOCAL });
+          await openTrial(page, {
+            base: BASE,
+            tier: TIER,
+            change: change(items),
+            local: LOCAL,
+          });
           return [...(await tierProblems(page, TIER)), ...(await look(page, size, name))];
         };
         const problems = await run().catch((error) => [String(error)]);

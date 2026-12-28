@@ -125,7 +125,30 @@ async function views() {
     onOpen: no,
     onRetry: no,
   };
+  const toward = { slot: mates[0], x: 10, y: 10, fromX: 0, fromY: 0 };
+  const near = {
+    id: "nearAlly",
+    target: 10,
+    progress: 2,
+    challenge: false,
+    claimed: false,
+    toward,
+  };
+  const nearing = (lang, more) => [
+    "ui/HeroTasks",
+    "HeroTasks",
+    {
+      ...{ lang, taken: null, takes: 0, onClaim: () => null },
+      state: { ...state, quests: { day: 12, items: [{ ...near, ...more }] } },
+    },
+    "ui/HeroesView",
+    `HeroTasks-${lang}-${more.progress === undefined ? "a-faire" : "finie"}`,
+  ];
   const parts = [
+    nearing("fr", {}),
+    nearing("fr", { progress: 10 }),
+    nearing("en", {}),
+    nearing("en", { progress: 10 }),
     [
       "ui/HallOfFame",
       "FameWorldView",
