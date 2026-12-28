@@ -6255,7 +6255,8 @@ Chez le robot à dix visites et deux pillages par jour, elle n'a compté que dan
 **Le robot au rythme humain** (`packages/bots/src/human.ts`) pose une présence au début et à la fin de chaque connexion, comme un vrai appareil.
 
 **Mesuré sur la branche, avant la fusion avec les dix quêtes (ADR 0247).** « Avant » est l'énergie en ligne (ADR 0246). « Retour » y ajoute
-seulement la correction du retour de récolte. « Après » est la branche. Médianes ; un écart « ± » donne la moyenne et son erreur type.
+seulement la correction du retour de récolte. « Après » est la branche. Médianes ; un écart « ± » donne la moyenne et son erreur type,
+en vrais pourcentages. Les trois mesures du retour, de la première heure et du défi datent d'avant la dernière version de la correction du retour.
 
 | Retour deux heures plus tard, puis une heure de jeu (huit parties) | avant     | après      |
 | ------------------------------------------------------------------ | --------- | ---------- |
@@ -6279,48 +6280,59 @@ Défi du premier jour : 20 débutants sur 24 avant et après, les mêmes.
 | récolteur                        | 26,5 → 27 → 27               | 170 → 170 → 173      |
 | deux visites                     | 22 → 22 → 22                 | 88 → 88 → 72         |
 
-Les dates tiennent dans leurs bornes : le présent finit au jour 25 dans un seul monde, comme avant ; le grand pilleur dans aucun. Le pilleur finit
-devant le présent, le récolteur, les quatre et les deux visites dans les huit mondes. **Deux visites** : la baisse ne se retrouve pas sur 48 autres
-mondes, −0,3 % ± 3,2 entre « retour » et « après » (−15,4 % ± 6,9 sur les huit). Ce rythme varie beaucoup d'une partie à l'autre.
+Les dates tiennent dans leurs bornes : le présent finit au jour 25 dans un seul monde, comme avant ; le grand pilleur dans aucun. En
+puissance, le pilleur finit devant le présent, le récolteur, les quatre et les deux visites dans les huit mondes. **Deux visites** : la baisse
+ne se retrouve pas sur 48 autres mondes, +2,0 % ± 3,3 entre « retour » et « après » (−12,9 % ± 5,6 sur les huit). Ce rythme varie beaucoup d'une partie à l'autre.
 Énergie dépensée le premier jour, de « retour » à « après » : 77 → 151 à dix visites, 58 → 116 à quatre, 35 → 39,5 à deux.
 
 **Premier jour étalé**, huit mondes, saison entière. « Signe » est une variante écartée : la jauge ne se remplit qu'au signe suivant.
 
 | (retour / après / signe)       | dix visites brèves  | trente visites brèves | trente, six pillages  |
 | ------------------------------ | ------------------- | --------------------- | --------------------- |
-| énergie du premier jour        | 60,5 / 178 / 148,5  | 64 / 285 / 203,5      | —                     |
-| — dont récolte automatique     | 22,5 / 115 / 85     | 10,5 / 174 / 92,5     | —                     |
-| récoltes du premier jour       | 38,5 / 104,5 / 85,5 | 32 / 175,5 / 129,5    | —                     |
-| niveaux au jour 2              | 76 / 76 / 76        | 81,5 / 81,5 / 82      | —                     |
+| énergie du premier jour        | 60,5 / 178 / 148,5  | 64 / 285 / 203,5      | 64 / 285 / 203,5      |
+| — dont récolte automatique     | 22,5 / 115 / 85     | 10,5 / 174 / 92,5     | 10,5 / 174 / 92,5     |
+| récoltes du premier jour       | 38,5 / 104,5 / 85,5 | 32 / 175,5 / 129,5    | 32 / 175,5 / 129,5    |
+| niveaux au jour 1              | 53 / 53 / 53        | 58,5 / 59 / 60        | 58,5 / 59 / 60        |
+| niveaux au jour 2              | 76 / 76 / 76        | 81,5 / 81,5 / 82      | 81,5 / 81,5 / 82      |
 | niveaux au jour 7              | 149 / 148 / 148     | 133 / 134 / 133       | 139,5 / 140,5 / 139,5 |
 | puissance finale (k)           | 169 / 169 / 169     | 154 / 154 / 158       | 209 / 211 / 213       |
-| — écart avec « retour », après | 0,8 % ± 1,0         | 0,3 % ± 1,2           | −0,3 % ± 0,4          |
-| — écart avec « retour », signe | 0,8 % ± 1,0         | 1,6 % ± 1,4           | 0,8 % ± 1,1           |
+| — écart avec « retour », après | 0,8 % ± 1,0         | 0,4 % ± 1,2           | −0,3 % ± 0,4          |
+| — écart avec « retour », signe | 0,8 % ± 1,0         | 1,6 % ± 1,5           | 0,8 % ± 1,1           |
 | tout au rang 20, jour médian   | 25 / 24 / 24        | jamais                | 25 / 25 / 25          |
 
-Étaler rapporte beaucoup d'énergie le premier jour, et rien de visible ensuite. Le pilleur reste devant le récolteur dans les huit mondes, étalé ou
-non, dans les trois versions. À dix visites brèves, le récolteur finit avant le jour 25 dans 5 mondes au lieu de 3, avec « signe » aussi ; aucun
-contrôle du dépôt ne surveille ce rythme. « Signe » n'améliore donc rien de ce que les bornes protègent.
+Étaler rapporte beaucoup d'énergie le premier jour, et rien de visible ensuite. Avec 8 mondes, un écart de 2 % ne se verrait pas. Le
+pilleur étalé reste plus puissant que le récolteur étalé dans les huit mondes et les trois versions, de 3 % au plus serré ; le pilleur ordinaire
+aussi, dans « retour » et « après » (il n'a pas été joué avec « signe »).
 
-| Nés en cours de saison, puissance (k) au soir de la naissance / 3 jours après / à la fin | retour             | après              |
-| ---------------------------------------------------------------------------------------- | ------------------ | ------------------ |
-| présent, né au jour 9                                                                    | 5,2 / 19,2 / 166,7 | 5,3 / 18,9 / 159,5 |
-| présent, né au jour 18                                                                   | 4,1 / 17,4 / 58,1  | 4,6 / 17,3 / 57,6  |
-| pilleur, né au jour 9                                                                    | 3,8 / 21,2 / 223,6 | 3,8 / 21,1 / 218,7 |
-| pilleur, né au jour 18                                                                   | 2,5 / 13,5 / 70,2  | 3,1 / 15,7 / 76,1  |
+À dix visites brèves, le récolteur finit avant le jour 25 dans 5 mondes au lieu de 3, avec « signe » aussi ; aucun
+contrôle du dépôt ne surveille ce rythme. Dans le monde 5/55/31, il finit même au jour 23, avant le grand pilleur ordinaire (jour 24), avec ou sans
+la branche ; il reste bien moins puissant (166 k contre 266 k). Sur ces trois rythmes étalés, les seuls essayés, « signe » n'apporte rien de visible.
+
+| Nés en cours de saison, puissance (k) au soir de la naissance / 1 jour après / 3 jours après / à la fin | retour                   | après                    |
+| ------------------------------------------------------------------------------------------------------- | ------------------------ | ------------------------ |
+| présent, né au jour 9                                                                                   | 5,2 / 9,1 / 19,2 / 166,7 | 5,3 / 9,2 / 18,9 / 159,5 |
+| présent, né au jour 18                                                                                  | 4,1 / 6,6 / 17,4 / 58,1  | 4,6 / 7,4 / 17,3 / 57,6  |
+| pilleur, né au jour 9                                                                                   | 3,8 / 9,9 / 21,2 / 223,6 | 3,8 / 9,5 / 21,1 / 218,7 |
+| pilleur, né au jour 18                                                                                  | 2,5 / 5,1 / 13,5 / 70,2  | 3,1 / 5,8 / 15,7 / 76,1  |
+| présent, première visite de 60 minutes, né au jour 9 (« avant » à gauche)                               | 5,3 / 9,3 / 18,9 / 158,1 | 5,5 / 9,5 / 19,2 / 167,5 |
+| présent, première visite de 60 minutes, né au jour 18 (« avant » à gauche)                              | 4,9 / 8,1 / 18,0 / 59,6  | 4,6 / 7,6 / 17,4 / 58,6  |
 
 Aucun ne rattrape celui du jour 1 (226 pour le présent, 254 pour le pilleur).
 
 | Grand pilleur contre présent, 96 mondes           | avant  | après  |
 | ------------------------------------------------- | ------ | ------ |
 | duels gagnés par le pilleur (il en faut 8 sur 10) | 93     | 92     |
-| troupes restantes du pilleur en plus, médiane     | 21,2 % | 19,5 % |
+| troupes restantes du pilleur en plus, médiane     | 23,7 % | 21,6 % |
 | pilleur fini au jour 25 ; au jour 26 ou après     | 3 ; 0  | 6 ; 0  |
 | pilleur fini au jour 24, sorti au jour 26         | 1      | 0      |
 | présent fini au jour 25 ; au jour 26 ou après     | 11 ; 4 | 10 ; 1 |
 
-Écart de puissance : pilleur −0,25 % ± 0,24, présent +0,70 % ± 0,28. L'avance du pilleur en troupes baisse de 1,6 point ± 0,5 : petit, mais réel.
+Écart de puissance : pilleur −0,25 % ± 0,24, présent +0,70 % ± 0,28. L'avance du pilleur en troupes baisse de 1,9 point ± 0,7 en moyenne : petit, mais réel.
 Le monde 7/27/4 reste perdu ; « retour » seul y repoussait le présent du jour 24 au 25, « après » le remet au jour 24.
 
-**À remesurer après la fusion avec les dix quêtes**, une seule fois : `pnpm test:mondes` et les robots de `packages/bots/src`. Les quêtes changent les
-gains du premier jour ; si une date bouge, refaire aussi la saison, l'étalé et les 96 duels.
+**Contrôle en échec, à refaire** : une course des huit mondes a passé ses 24 essais, puis `equilibre.test.ts` s'est arrêté sur « le monde de graine 1
+n'a pas laissé ses mesures ». Ses médianes n'ont donc jamais été lues sur cette branche. La cause n'est pas trouvée.
+
+**À remesurer après la fusion avec les dix quêtes**, car elles changent les gains du premier jour : le retour deux heures plus tard, la première
+heure et le défi, sur le code final ; `pnpm test:mondes` ; `tournoi.test.ts` et `tournoi-mondes.test.ts`, les duels contre ceux qui n'attaquent
+jamais, pas encore lancés ici ; puis la saison, l'étalé ou les 96 duels si quelque chose a bougé.

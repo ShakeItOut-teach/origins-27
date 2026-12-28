@@ -64,9 +64,11 @@ moteur refuse ces parties ; on répare en avant, comme pour l'ADR 0241.
 - Un signe isolé coûte deux minutes : au plus 30 fenêtres en 24 heures. D'après les règles, à chaque fenêtre, jusqu'à
   9 points envoyés à la main, puis 9 par la récolte automatique pendant l'absence (7 de la jauge pleine, 2 regagnés). Cela fait environ
   540 points au plus, contre 82 au rythme ordinaire, et environ 220 pour dix visites brèves. Les trois sorties, le repos des lieux et la place en réserve les freinent :
-  mesuré sur huit mondes, 285 points pour trente visites brèves et 178 pour dix, contre 151 pour dix visites de 15 minutes. La puissance
-  finale n'en bouge pas (0,3 % ± 1,2 et 0,8 % ± 1,0), et le pilleur reste devant le récolteur dans les huit mondes.
-- **Variante écartée, « signe »** : ne remplir la jauge qu'au signe suivant ramènerait ces 285 points à 204, sans rien changer à la saison.
+  mesuré sur huit mondes, 285 points pour trente visites brèves et 178 pour dix, contre 151 pour dix visites de 15 minutes. Aucun effet
+  visible sur la puissance finale (0,4 % ± 1,2 et 0,8 % ± 1,0), et le pilleur reste plus puissant que le récolteur dans les huit mondes.
+  À dix visites brèves, le récolteur finit au jour 23 dans un monde, avant le grand pilleur ordinaire, avec ou sans cette règle, en restant moins puissant.
+- **Variante écartée, « signe »** : ne remplir la jauge qu'au signe suivant ramènerait ces 285 points à 204, sans effet visible
+  sur les trois rythmes étalés, les seuls essayés.
 - L'heure et les champs envoyés par l'appareil ne sont jamais lus par la règle ; `retour`, envoyé par la visite, ne sert qu'à la mesure `hourBack`.
 - La partie ne se lit ni ne s'écrit plus souvent : chaque visite et chaque ordre l'écrivait déjà. Seul ajout : un appel `noter_gestes` après la
   réponse, par retour compté (29 au plus par partie), puis un à la fin de l'heure.
@@ -120,19 +122,25 @@ attaque, pour tous les joueurs : à faire à part, avec ses mesures.
 
 ## Mesures, et ce qui reste à mesurer
 
-Les tableaux avant et après sont dans `docs/equilibrage/journal.md`. Aucune borne mesurée n'est franchie. La condition du propriétaire, le gros
-pilleur « globalement plus puissant », tient : il gagne 92 duels sur 96 contre le présent (93 avant), et finit devant le récolteur dans les huit mondes.
+Les tableaux avant et après sont dans `docs/equilibrage/journal.md`. Aucune borne mesurée n'est franchie. Mesurée avant la fusion
+avec les dix quêtes, la condition du propriétaire, le gros pilleur « globalement plus puissant », tient : il gagne 92 duels sur 96 contre le présent
+(93 avant), et finit plus puissant que le récolteur dans les huit mondes. Ses duels contre ceux qui n'attaquent jamais restent à lancer.
 
-**Reste, après la fusion avec les dix quêtes (ADR 0247)** : `pnpm test:mondes` et les robots de `packages/bots/src`. Les médianes de
-`equilibre.test.ts` n'ont pas encore été lues sur cette branche. Si une date bouge, refaire la saison, l'étalé et les 96 duels.
+**À remesurer après la fusion avec les dix quêtes (ADR 0247)**, sur le code final :
+
+- le retour deux heures plus tard, la première heure d'une traite et le défi du premier jour, mesurés avant la dernière version de `tripBack` ;
+- `pnpm test:mondes` : les 24 essais des mondes sont passés, mais `equilibre.test.ts` a échoué sans lire ses médianes (« le monde de graine 1
+  n'a pas laissé ses mesures »), et la cause n'est pas trouvée ;
+- `tournoi.test.ts` et `tournoi-mondes.test.ts` (`packages/bots/src`) : les duels contre ceux qui n'attaquent jamais ;
+- puis la saison, l'étalé ou les 96 duels, si quelque chose a bougé.
 
 Le robot au rythme humain (`packages/bots/src/human.ts`) pose maintenant une présence au début et à la fin de chaque connexion, comme un vrai
 appareil. Ceux de `simulate.ts` et de `first-session.ts` n'en posent pas : ils jouent sans partir, et leurs ordres acceptés sont leurs signes,
 sauf le profil « absent », dont l'écart est de quelques secondes par visite.
 
 Celui de dix connexions joue 15 minutes à chaque visite du premier jour : son heure couvre environ quatre visites au lieu
-d'une. Le propriétaire a accepté « environ 8 débutants sur 10 » pour le défi du premier jour : on en mesure 20 sur 24, comme
-avant.
+d'une. Le propriétaire a accepté « environ 8 débutants sur 10 » pour le défi du premier jour : 20 sur 24 mesurés, comme
+avant, à remesurer après la fusion.
 
 ## Ce qu'on vérifie
 
