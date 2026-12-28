@@ -1,8 +1,8 @@
 # ADR 0182 — Un organite reste où on le lâche : plus de cases sur la lame
 
 Date : 2026-12-24 · État : acceptée pour la pose libre et ses trois limites (propriétaire) ; les
-choix marqués « Claude » plus bas restent à confirmer par lui, sauf les points 4 et 5, confirmés le
-28/12/2026 (ADR 0254).
+choix marqués « Claude » plus bas restent à confirmer par lui, sauf le rond pointillé (point 4) et la
+pose d'un simple toucher (point 5), confirmés le 28/12/2026 (ADR 0254).
 Remplace, dans l'ADR 0134, « Libre, aimanté à la grille » (point 3, Arranger) et les vingt cases du
 tour ; dans l'ADR 0150, l'aimant, l'échange de deux organites et le pas d'une case au clavier ;
 dans l'ADR 0152, les places et les listes de séparation des pastilles (décisions 12, 13 et 15) ;
@@ -87,13 +87,13 @@ pas réécrite, jusqu'à la prochaine pose (§ 3).
 - Un organite neuf dont la place d'origine est prise se pose à côté. Si le joueur a tout serré au
   point de ne laisser aucun trou, quelques organites s'écartent pour lui en faire un.
 
-### 4. Pendant le glisser, l'arrivée se voit (choix de Claude, confirmé, ADR 0254)
+### 4. Pendant le glisser, l'arrivée se voit (choix de Claude, à confirmer, sauf le rond pointillé, confirmé, ADR 0254)
 
 Si l'organite ne peut pas rester sous le doigt, un rond pointillé à l'accent montre où il se posera.
 Dans l'eau libre, rien : il se pose là où il est. Lâché ailleurs, il y glisse en 0,26 s
 (`--dur-glide`) ; « réduire les animations » coupe ce mouvement.
 
-### 5. Le second chemin, sans cases (choix de Claude, confirmé, ADR 0254)
+### 5. Le second chemin, sans cases (choix de Claude, à confirmer, sauf la pose d'un simple toucher, confirmée, ADR 0254)
 
 Le doigt levé sans avoir glissé garde l'organite pris (ADR 0178). La bulle dit « Touchez l'endroit où
 le poser. » : toute la plaque se touche. Repris au doigt ou à la souris, il suit sans nouvel appui
