@@ -250,10 +250,79 @@ async function texts(page, size) {
   ];
 }
 
+const BENCH = `(async () => {
+  const from = async (file, part) => {
+    const text = await (await fetch(file)).text();
+    return import(text.match(new RegExp('"([^"]*' + part + '[^"]*)"'))[1]);
+  };
+  const [{ AllianceSheet }, { humanCard }, core, react, dom] = await Promise.all([
+    import("/src/ui/AllianceSheet.tsx"),
+    import("/src/game/human.fixture.ts"),
+    from("/src/game/store.ts", "/core/src/index[.]ts"),
+    from("/src/main.tsx", "/react[.]js"),
+    from("/src/main.tsx", "/react-dom_client[.]js"),
+  ]);
+  const state = core.deserializeState(localStorage.getItem("o27.partie-essai.v1"));
+  const banner = state.alliance.banner;
+  const slots = Array.from({ length: 500 }, (_, slot) => slot).filter(
+    (slot) => slot !== state.slot && core.bannerOf(state.worldSeed, slot) === banner,
+  );
+  const cards = slots.slice(0, 5).map((slot) => humanCard(slot, banner));
+  const box = document.createElement("div");
+  box.style.cssText = "position:fixed;inset:0;z-index:9999;overflow:auto;background:var(--night)";
+  document.body.append(box);
+  const no = () => undefined;
+  const props = {
+    ...{ lang: "${LANG}", state: core.withCrowd(state, { cards }), part: "help" },
+    ...{ news: null, chat: null, onOrder: no, onClose: no, onNews: no, onFriend: no },
+  };
+  dom.default.createRoot(box).render(react.default.createElement(AllianceSheet, props));
+  await new Promise((done) => setTimeout(done, 600));
+})()`;
+
+const scoresOf = (list) => `(() => {
+  const list = document.querySelector('${byId(list)}');
+  list?.scrollIntoView({ block: "center" });
+  const middle = (one) => {
+    const range = document.createRange();
+    range.selectNodeContents(one);
+    const { top, bottom } = range.getBoundingClientRect();
+    return (top + bottom) / 2;
+  };
+  return [...(list?.querySelectorAll(".rank-row") ?? [])].map((row) => {
+    const score = row.querySelector(".rank-score");
+    return {
+      tight: getComputedStyle(score).display === "grid",
+      shift: Math.round((middle(score) - middle(row.firstElementChild)) * 10) / 10,
+    };
+  });
+})()`;
+
+async function neighbours(page, size) {
+  await touch(page, byId("tab-season"));
+  if (!(await appears(page, "ranking-list"))) return ["le classement ne s'ouvre pas"];
+  await touch(page, byId("rubric-contest"));
+  if (!(await appears(page, "contest-list"))) return ["le concours ne s'ouvre pas"];
+  const found = [];
+  const look = async (list, name) => {
+    const rows = await page.evaluate(scoresOf(list));
+    await shoot(page, OUT, size, `${LANG}-${name}`);
+    const shifts = [...new Set(rows.map(({ shift }) => shift))];
+    console.log(`      ${name} : ${String(rows.length)} lignes, écart ${shifts.join("/")} px`);
+    const tight = rows.length === 0 || rows.some((row) => row.tight || Math.abs(row.shift) > 1);
+    found.push(...problem(tight, `${name} : le score n'est plus sur sa ligne`));
+  };
+  await look("contest-list", "concours");
+  await page.evaluate(BENCH);
+  await look("bench-list", "banc");
+  return found;
+}
+
 const SCENES = [
   ...Object.keys(RANKS).map((name) => [name, RANKS[name].day, [], ranked]),
   ...Object.keys(CHESTS).map((name) => [name, 6, CHESTS[name], chests]),
   ["textes", 6, [], texts],
+  ["voisins", 6, [], neighbours],
 ];
 
 async function main() {
