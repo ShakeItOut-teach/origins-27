@@ -19,10 +19,11 @@ import {
 import type { DescentRefused } from "../game/move";
 import { fillText, translate } from "../game/text";
 import type { Lang } from "../game/text";
+import { CostLine } from "./CostLine";
 import { DescentPart } from "./DescentPart";
 import { SheetFrame } from "./SheetFrame";
 import { StorageHint } from "./StorageHint";
-import { ZoneCost } from "./ZoneCost";
+import "./MigrateSheet.css";
 
 interface Props {
   readonly state: PlayerState;
@@ -61,34 +62,34 @@ export function MigrateSheet(props: Props) {
       testId="migrate-sheet"
       closeLabel={translate(lang, "action.close")}
       onClose={onClose}
+      side
     >
-      {!isLeaving && <RisePart {...props} onGo={go} />}
-      {descent !== null && (
-        <DescentPart
-          {...{ lang, isLeaving }}
-          offer={descent}
-          refusal={descentRefusalKey(state, isAttacked)}
-          isLost={descentLost(props.refused)}
-          onAsk={setAsked}
-          onGo={() => {
-            go({ type: "descend", zone: descent.zone }, descentArrival(state));
-          }}
-        />
-      )}
+      {!isLeaving && <RiseAbout {...props} />}
+      <div className="zone-ways">
+        {!isLeaving && offer !== null && <RiseWay {...props} onGo={go} />}
+        {descent !== null && (
+          <DescentPart
+            {...{ state, lang, isLeaving }}
+            offer={descent}
+            refusal={descentRefusalKey(state, isAttacked)}
+            isLost={descentLost(props.refused)}
+            onAsk={setAsked}
+            onGo={() => {
+              go({ type: "descend", zone: descent.zone }, descentArrival(state));
+            }}
+          />
+        )}
+      </div>
     </SheetFrame>
   );
 }
 
-function RisePart(
-  props: Props & { readonly onGo: (order: Order, arrival: OceanCell | null) => void },
-) {
-  const { state, lang, onOpenStore, onGo } = props;
+function RiseAbout({ state, lang, onOpenStore }: Props) {
   const t = (key: TextKey): string => translate(lang, key);
   const offer = migrateOffer(state, state.now);
-  const blocked = migrateRefusal(state, lang);
   if (offer === null) {
     return (
-      <p className="sheet-building" data-testid="migrate-status">
+      <p className="zone-why" data-testid="migrate-status">
         {surfaceText(state, lang)}
       </p>
     );
@@ -101,13 +102,20 @@ function RisePart(
           text: t("label.migrateText"),
         })}
       </p>
-      <ZoneCost cost={offer.cost} lang={lang} held={state.resources} />
+      <CostLine state={state} cost={offer.cost} lang={lang} />
       <StorageHint state={state} cost={offer.cost} lang={lang} onOpenStore={onOpenStore} />
-      {blocked !== null && (
-        <p className="sheet-building" data-testid="migrate-status">
-          {blocked}
-        </p>
-      )}
+    </>
+  );
+}
+
+function RiseWay({
+  state,
+  lang,
+  onGo,
+}: Props & { readonly onGo: (order: Order, arrival: OceanCell | null) => void }) {
+  const blocked = migrateRefusal(state, lang);
+  return (
+    <div className="zone-way">
       <button
         type="button"
         className="button"
@@ -117,8 +125,13 @@ function RisePart(
           onGo({ type: "migrate" }, migrateArrival(state));
         }}
       >
-        {t("action.migrate")}
+        {translate(lang, "action.migrate")}
       </button>
-    </>
+      {blocked !== null && (
+        <p className="zone-why" data-testid="migrate-status">
+          {blocked}
+        </p>
+      )}
+    </div>
   );
 }

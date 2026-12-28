@@ -4,15 +4,18 @@ import {
   advance,
   applyOrder,
   createPlayer,
+  descentOffer,
   partyOf,
   reachableDeposits,
 } from "@o27/core";
 import type { Escort, OceanCell, PlayerState, Report } from "@o27/core";
+import { RESOURCE_IDS } from "@o27/data";
 import type { Order, TextKey } from "@o27/data";
 import type * as React from "react";
 import type { ComponentProps, ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { amountLabel } from "../game/cellFacts";
 import { mountLive } from "../game/liveHooks.fixture";
 import type { DescentRefused } from "../game/move";
 import type { ListenRefusals } from "../game/orderQueue";
@@ -102,11 +105,43 @@ describe("la fiche de la zone : « Redescendre » sous « Remonter » (ADR 0243)
     expect(html).not.toContain(said("action.descend"));
   });
 
-  it("plus haut, elle dit ce qu'on trouve en bas, et que c'est gratuit", () => {
-    const html = open(player(2)).html();
-    expect(html).toContain(said("label.descendText").replace("{zone}", said("zone.1.name")));
-    expect(isOff(html, "descend")).toBe(false);
-    expect(mains(html)).toBe(1);
+  it("plus haut, les deux boutons ; ce qu'on trouve en bas, et que c'est gratuit, à la confirmation", () => {
+    const sheet = open(player(2));
+    const below = said("label.descendText").replace("{zone}", said("zone.1.name"));
+    expect(isOff(sheet.html(), "descend")).toBe(false);
+    expect(mains(sheet.html())).toBe(1);
+    expect(sheet.html()).not.toContain(below);
+    sheet.ask();
+    expect(sheet.html()).toContain(below);
+  });
+
+  it("elle se pose à droite sur un écran large (G-16)", () => {
+    expect(open(player(2)).html()).toContain('class="veil veil-bottom sheet-side"');
+  });
+
+  it("ses phrases sont dans la police du texte, jamais dans celle des chiffres (G-39)", () => {
+    for (const zone of [2, 3]) {
+      const attack = { shieldUntil: 0, nextRaidAt: NOW + 60_000, nightStart: null };
+      expect(open(player(zone, attack)).html()).not.toContain("sheet-building");
+    }
+  });
+
+  it("le prix pour remonter dit le nom de chaque ressource, et ce qui manque en corail", () => {
+    const poor = { sugar: 0, bricks: 0, proteins: 0 };
+    for (const [resources, missing] of [
+      [player(2).resources, 0],
+      [poor, 3],
+    ] as const) {
+      const state = player(2, { resources });
+      const sheet = open(state);
+      sheet.ask();
+      const price = descentOffer(state)?.riseCost;
+      if (price === undefined) throw new Error("prix attendu");
+      for (const id of RESOURCE_IDS) {
+        expect(sheet.html()).toContain(`aria-label="${amountLabel("fr", id, price[id])}"`);
+      }
+      expect(sheet.html().split("is-missing")).toHaveLength(missing + 1);
+    }
   });
 
   it("tout en haut des eaux, on ne remonte plus, mais on peut redescendre", () => {
@@ -116,8 +151,9 @@ describe("la fiche de la zone : « Redescendre » sous « Remonter » (ADR 0243)
   });
 
   it("en anglais aussi", () => {
-    const html = open(player(2), { lang: "en" }).html();
-    expect(html).toContain(
+    const sheet = open(player(2), { lang: "en" });
+    sheet.ask();
+    expect(sheet.html()).toContain(
       said("label.descendText", "en").replace("{zone}", said("zone.1.name", "en")),
     );
   });
@@ -192,6 +228,13 @@ describe("chaque refus est écrit sous le bouton éteint (G-13, G-38)", () => {
       said("state.descendLeaving"),
     ],
   ];
+  it("celui de « Remonter » est sous « Remonter », avant « Redescendre »", () => {
+    const html = open(player(2, { move: trip })).html();
+    const at = (id: string): number => html.indexOf(`data-testid="${id}"`);
+    expect(at("migrate-status")).toBeGreaterThan(at("migrate-send"));
+    expect(at("descend")).toBeGreaterThan(at("migrate-status"));
+  });
+
   it.each(cases)("%s", (_name, state, text) => {
     const html = open(state).html();
     expect(isOff(html, "descend")).toBe(true);

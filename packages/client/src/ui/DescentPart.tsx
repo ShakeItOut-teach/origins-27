@@ -1,14 +1,15 @@
-import type { DescentOffer } from "@o27/core";
+import type { DescentOffer, PlayerState } from "@o27/core";
 import { zoneNameKey } from "@o27/data";
 import type { TextKey } from "@o27/data";
 import { useTakeFocus } from "../game/geneTakeFocus";
 import { fillText, translate } from "../game/text";
 import type { Lang } from "../game/text";
-import { ZoneCost } from "./ZoneCost";
+import { CostLine } from "./CostLine";
 import "../theme/buttons.css";
-import "./DescentPart.css";
+import "./MigrateSheet.css";
 
 export function DescentPart(props: {
+  readonly state: PlayerState;
   readonly lang: Lang;
   readonly offer: DescentOffer;
   readonly refusal: TextKey | null;
@@ -17,18 +18,26 @@ export function DescentPart(props: {
   readonly onAsk: (isAsked: boolean) => void;
   readonly onGo: () => void;
 }) {
-  const { lang, offer, refusal, isLeaving, onAsk, onGo } = props;
+  const { state, lang, offer, refusal, isLeaving, onAsk, onGo } = props;
   const told = refusal ?? (props.isLost ? "state.descendLost" : null);
-  const t = (key: TextKey): string =>
-    fillText(translate(lang, key), { zone: translate(lang, zoneNameKey(offer.zone)) });
+  const t = (key: TextKey): string => translate(lang, key);
   const buttons = useTakeFocus(isLeaving ? "sure" : "take");
   if (isLeaving) {
     return (
-      <div className="descent" role="group" aria-label={t("action.descend")}>
+      <div className="zone-way is-leaving" role="group" aria-label={t("action.descend")}>
         <p className="sheet-role" role="status">
+          {fillText(t("label.descendText"), { zone: t(zoneNameKey(offer.zone)) })}{" "}
           {t("label.descendSure")}
         </p>
-        <ZoneCost cost={offer.riseCost} lang={lang} />
+        <CostLine state={state} cost={offer.riseCost} lang={lang} />
+        <button
+          type="button"
+          className="button button-danger"
+          data-testid="descend-confirm"
+          onClick={onGo}
+        >
+          {t("action.descend")}
+        </button>
         <button
           ref={buttons.sure}
           type="button"
@@ -40,20 +49,11 @@ export function DescentPart(props: {
         >
           {t("action.descendStay")}
         </button>
-        <button
-          type="button"
-          className="button button-danger"
-          data-testid="descend-confirm"
-          onClick={onGo}
-        >
-          {t("action.descend")}
-        </button>
       </div>
     );
   }
   return (
-    <div className="descent is-below">
-      {told === null && <p className="sheet-role">{t("label.descendText")}</p>}
+    <div className="zone-way">
       <button
         ref={buttons.take}
         type="button"
@@ -67,7 +67,7 @@ export function DescentPart(props: {
         {t("action.descend")}
       </button>
       {told !== null && (
-        <p className="sheet-building" role="status" data-testid="descend-status">
+        <p className="zone-why" role="status" data-testid="descend-status">
           {t(told)}
         </p>
       )}
