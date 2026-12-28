@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { declared } from "../game/sheetRules";
+import { readSheet } from "../game/tokenSheet.fixture";
 
 /**
  * La sorte « danger » (G-10) vit dans `theme/buttons.css`, hors du premier chargement : chaque
@@ -27,5 +29,17 @@ describe("la sorte « danger » charge son style (G-10)", () => {
     for (const file of users) {
       expect(file.text, file.name).toContain('import "../theme/buttons.css";');
     }
+  });
+});
+
+describe("un lien éteint ne ressemble plus à un lien actif (G-12)", () => {
+  it("texte secondaire, sans soulignement, et ses écrans chargent la feuille", () => {
+    const sheet = readSheet("../theme/buttons.css");
+    expect(declared(sheet, ".link-button:disabled", "color")).toBe("var(--text-soft)");
+    expect(declared(sheet, ".link-button:disabled", "text-decoration")).toBe("none");
+    for (const name of ["PassageEntry.tsx", "PassageChoice.tsx"])
+      expect(disk.readFileSync(new URL(name, UI), "utf8"), name).toContain(
+        'import "../theme/buttons.css";',
+      );
   });
 });

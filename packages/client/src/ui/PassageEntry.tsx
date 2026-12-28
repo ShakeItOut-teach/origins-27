@@ -5,6 +5,7 @@ import { passageEntryText } from "../game/passageEntryText";
 import type { Lang } from "../game/text";
 import { usePassageOpening } from "../game/usePassageOpening";
 import { PassageTrouble } from "./PassageTrouble";
+import "../theme/buttons.css";
 import "./InstallEntry.css";
 
 const ENTRIES = {
