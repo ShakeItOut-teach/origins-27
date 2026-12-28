@@ -15,8 +15,15 @@ nomme pas le chantier visé. Touché au moment où le chantier en cours finit, o
 chantier suivant de la file est déjà en tête, et il lui prend une heure. Cela vaut depuis la fiche de l'organite, depuis le stock et depuis
 la ligne en tête de la file. « Finir » et « tout dépenser » nomment déjà leur travail et sont refusés dans ce cas (ADR 0219, point 6).
 
-La session qui coordonne rapporte que le propriétaire a choisi de corriger ce point « Dans une branche à part ». C'est sa réponse sur la
-façon de livrer, pas sur le contenu du correctif ; la question qu'on lui a posée n'est pas reproduite ici.
+La session qui coordonne a posé la question au propriétaire, mot pour mot :
+
+> « Le corriger touche le moteur et le serveur. Où le corriger ? »
+
+Sa réponse, mot pour mot :
+
+> « Dans une branche à part (Recommandé) »
+
+C'est une réponse sur la façon de livrer, pas sur le contenu du correctif.
 
 ## Décision
 
