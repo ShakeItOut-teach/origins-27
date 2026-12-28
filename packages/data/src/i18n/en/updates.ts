@@ -2,6 +2,8 @@
 import type { UpdateTextKey } from "../fr/updates";
 
 export const enUpdates = {
+  "update.hourWaits":
+    "Each season, the first hour, when energy refills as soon as it is empty, now only counts the time you play. Leave the game: what is left waits for you, up to a day after the start.",
   "update.firstHour":
     "Each season, during your first hour, your energy refills as soon as it is empty. A game started before this update gets it from next season.",
   "update.queueRunning":

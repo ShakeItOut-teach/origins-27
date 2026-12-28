@@ -272,6 +272,7 @@ export const TUTORIAL_VALUES: Readonly<Record<string, number>> = {
   energyMax: BALANCE.energy.max,
   energyMinutes: Math.round(BALANCE.energy.regenSeconds / 60),
   energyFirstMinutes: Math.round(BALANCE.energy.firstRefillSeconds / 60),
+  energyFirstHours: BALANCE.energy.firstRefillWithinSeconds / 3600,
   nightHours: BALANCE.rivals.night.hours,
   lineageGenes: BALANCE.genes.lineageGenes,
   evolutionOpens: BALANCE.research.openLevel,
