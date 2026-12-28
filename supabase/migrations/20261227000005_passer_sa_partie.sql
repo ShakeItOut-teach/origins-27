@@ -80,7 +80,6 @@ begin
   if p_pour is null or p_duree_ms is null or p_duree_ms not between 1 and 3600000 then
     raise exception 'ouvrir_passage : paramètres hors bornes' using errcode = '22023';
   end if;
-  perform public.purger_passages(p_maintenant);
   perform pg_advisory_xact_lock(27237, hashtext(p_pour::text));
 
   select * into v from public.passages p where p.preuve = p_preuve for update;
@@ -102,6 +101,7 @@ begin
   if not found then
     return jsonb_build_object('etat', 'pris');
   end if;
+  perform public.purger_passages(p_maintenant);
   return jsonb_build_object('etat', 'ouvert', 'code', p_code, 'expire', p_maintenant + p_duree_ms);
 end;
 $$;

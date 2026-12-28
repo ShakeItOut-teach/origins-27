@@ -11,8 +11,8 @@ const T = 1_800_000_000_000;
 const DUREE = 900_000;
 const CLE = "K".repeat(87);
 const SEL = "S".repeat(22);
-const PREUVE = { appli: "a".repeat(64), tablette: "b".repeat(64) };
-const CODE = { appli: "47291836", tablette: "11111111" };
+const PREUVE = { appli: "a".repeat(64), tablette: "b".repeat(64), navigateur: "c".repeat(64) };
+const CODE = { appli: "47291836", tablette: "11111111", navigateur: "22222222" };
 const RECU = { un: "1".repeat(64), deux: "2".repeat(64) };
 
 function sql(texte) {
@@ -56,9 +56,9 @@ const AUTRE_TIENT = jusqua(
   "la première session n''a rien verrouillé",
 );
 
-async function ensemble(premiere, seconde) {
+async function ensemble(premiere, seconde, ensuite = "") {
   const fins = await Promise.allSettled([
-    sql(`begin; ${premiere} ${SIGNAL} ${AUTRE_ATTEND} commit;`),
+    sql(`begin; ${premiere} ${SIGNAL} ${AUTRE_ATTEND} ${ensuite} commit;`),
     sql(`${AUTRE_TIENT} ${seconde}`),
   ]);
   const ratee = fins.find((fin) => fin.status === "rejected");
@@ -76,6 +76,12 @@ const prendre = (qui, pour) => `
   select public.attendre_passage('${PREUVE[qui]}', '${pour}', false, ${String(T + 2)}) ->> 'etat';`;
 const garder = `
   select public.reprendre_passage('${RECU.un}', true, ${String(T + 2)});`;
+const TENIR = `do $$ begin
+  perform pg_advisory_xact_lock(27237, hashtext('${NAVIGATEUR}')); end; $$;`;
+const VIEUX = `insert into public.passages
+  (preuve, code, cle, sel, pour, de, recu, secret, etat, cree, expire) values
+  ('${"d".repeat(64)}', '33333333', '${CLE}', '${SEL}', '${APPLI}', '${NAVIGATEUR}',
+    '${"3".repeat(64)}', 'VIEUX', 'pret', ${String(T - 2 * 86_400_000)}, ${String(T - 86_400_000)});`;
 
 const ESSAIS = {
   "l'application prend la partie pendant que le navigateur la garde": {
@@ -107,6 +113,11 @@ const ESSAIS = {
     avant: "",
     ordres: [garder, donner("appli", "un")],
     voulu: "inconnu puis perime",
+  },
+  "un code s'ouvre pendant que le même joueur donne sa partie : aucun blocage croisé": {
+    avant: VIEUX,
+    ordres: [TENIR, ouvrir("navigateur", NAVIGATEUR), donner("tablette", "deux")],
+    voulu: "donne puis ouvert",
   },
 };
 
