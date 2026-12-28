@@ -2,6 +2,10 @@
 import type { UpdateTextKey } from "../fr/updates";
 
 export const enUpdates = {
+  "update.passage":
+    "On iPhone, your game moves from the browser to the app on your home screen, without an email: follow “The game on your home screen” in “My game”, Settings tab.",
+  "update.keptGame":
+    "When an email opens another game, your previous game stays kept: if it can open again here, it is in “My game”, Settings tab.",
   "update.raidRevenge":
     "A rival you raided may now seek revenge for {revengeHours}\u00A0h after your group returns.",
   "update.allianceQuests":

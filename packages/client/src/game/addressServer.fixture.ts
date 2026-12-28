@@ -45,6 +45,8 @@ interface Db {
     down: boolean;
     /** Le serveur ne répond plus du tout (l'appel n'aboutit qu'en étant coupé). */
     silent: boolean;
+    crowded: boolean;
+    deletion: "done" | "cut" | "broken";
     /** La prochaine réponse du jeu se perd en route, après avoir été traitée. */
     loseNextReply: boolean;
     readonly calls: { readonly path: string; readonly body: unknown }[];
@@ -148,6 +150,10 @@ function give(db: Db, body: Fields, caller: string, token: string): Answer {
 }
 
 function game(db: Db, route: string, body: Fields, caller: string, token: string) {
+  if (route === "supprimer" && db.state.deletion === "cut") throw new TypeError("réseau");
+  if (route === "supprimer" && db.state.deletion === "broken") {
+    return Promise.resolve<Answer>([500, {}]);
+  }
   if (route === "supprimer") {
     const user = db.users.get(caller);
     if (user !== undefined) user.deleted = true;
@@ -162,7 +168,13 @@ function game(db: Db, route: string, body: Fields, caller: string, token: string
 
 function answer(db: Db, path: string, body: unknown, token: string | null): Promise<Answer> {
   const fields: Fields = typeof body === "object" && body !== null ? { ...body } : {};
+  if (path === "/auth/v1/signup" && db.state.crowded) {
+    return Promise.resolve([429, { error_code: "over_request_rate_limit" }]);
+  }
   if (path === "/auth/v1/signup") return Promise.resolve([200, grant(db, addUser(db, true))]);
+  if (path.includes("grant_type=pkce")) {
+    return Promise.resolve([200, grant(db, addUser(db, false, 1))]);
+  }
   if (path.startsWith("/auth/v1/token")) return Promise.resolve(refresh(db, fields.refresh_token));
   const access = token === null ? undefined : db.accesses.get(token);
   const user = access === undefined ? undefined : db.users.get(access.user);
@@ -204,7 +216,15 @@ export function createServer(clock: () => number) {
     refreshes: new Map(),
     accesses: new Map(),
     moves: new Map(),
-    state: { reused: [], down: false, silent: false, loseNextReply: false, calls: [] },
+    state: {
+      reused: [],
+      down: false,
+      silent: false,
+      crowded: false,
+      deletion: "done",
+      loseNextReply: false,
+      calls: [],
+    },
     n: 0,
   };
   return {

@@ -25,7 +25,7 @@ const nothing = (): void => undefined;
 const props: ComponentProps<typeof AccountSheet> = {
   account: null,
   community: null,
-  installer: { mode: () => "menu", subscribe: () => nothing, install: nothing },
+  installer: { passage: null, mode: () => "menu", subscribe: () => nothing, install: nothing },
   lang: "fr",
   tier: 1,
   troopRank: 1,

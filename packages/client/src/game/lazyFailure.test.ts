@@ -22,6 +22,7 @@ function page(search: string) {
     return Promise.resolve(new Response("{}", { status: 500 }));
   }) as typeof fetch;
   const api = createApi({
+    former: false,
     url: "https://serveur.test",
     key: "k",
     fetch: fetchLike,
