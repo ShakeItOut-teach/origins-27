@@ -104,6 +104,7 @@ async function main() {
       return true;
     },
     noter_visite: () => null,
+    noter_marque: () => null,
     noter_ordre: () => null,
     // Le compte des gestes faits à l'écran (R-141) : des totaux, sans le joueur.
     noter_gestes: () => null,
@@ -369,11 +370,15 @@ async function main() {
   await import(pathToFileURL(out).href);
   if (handler === null) throw new Error("la fonction ne s'est pas branchée");
 
-  const post = async (route, body, token = JETON) => {
+  const post = async (route, body, token = JETON, extra = {}) => {
     const response = await handler(
       new Request(`https://faux.test/functions/v1/jeu/${route}`, {
         method: "POST",
-        headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+          ...extra,
+        },
         body: JSON.stringify(body),
       }),
     );
@@ -396,7 +401,7 @@ async function main() {
   );
 
   const info = { lang: "fr", device: "phone", installed: true, source: "discord" };
-  const visit = await post("etat", { info });
+  const visit = await post("etat", { info }, JETON, { "cf-connecting-ip": "203.0.113.7" });
   await Promise.all(waiting);
   check("etat : 200 et un état", visit.status === 200 && visit.body.state?.tier === 0, visit);
   const [first, token] = calls[0] ?? [];
@@ -409,6 +414,22 @@ async function main() {
       token.p_fenetre_ms > 0 &&
       typeof token.p_maintenant === "number",
     calls.slice(0, 3),
+  );
+  const marked = rpcCall("noter_marque");
+  const expectedMark = require("node:crypto")
+    .createHmac("sha256", "faux-IP_MARK_KEY")
+    .update("ip:203.0.113.7")
+    .digest("hex");
+  check(
+    "etat : la marque de l'adresse est notée, brouillée par la clé, sans l'adresse en clair",
+    marked?.p_joueur === "10000000-0000-4000-8000-000000000001" &&
+      /^\d{4}-\d\d-\d\d$/.test(marked.p_jour) &&
+      /^[0-9a-f]{64}$/.test(marked.p_marque) &&
+      marked.p_marque === expectedMark &&
+      !JSON.stringify(marked).includes("203.0.113.7") &&
+      marked.p_garder_jours > 0 &&
+      marked.p_saison === 1,
+    marked,
   );
   const noted = rpcCall("noter_visite");
   check(
