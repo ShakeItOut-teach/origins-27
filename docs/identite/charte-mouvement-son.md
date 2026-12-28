@@ -7,37 +7,37 @@ tranche.
 
 - **Chaque effet a sa durée et sa courbe** (ADR 0064), en jetons dans `tokens.css` :
 
-  | Effet                            | Durée     | Jeton                | Ce qu'on voit                                                                                                                                   |
-  | -------------------------------- | --------- | -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-  | Toucher un bouton                | 0,1 s     | `--dur-press`        | il descend d'un point                                                                                                                           |
-  | Une fiche, une note qui apparaît | 0,3 s     | `--dur-appear`       | elle monte de 8 points en paraissant                                                                                                            |
-  | La carte qui file vers un point  | 0,26 s    | `--dur-glide`        | l'océan glisse jusqu'à la case demandée, ou d'un cran de zoom, vite puis doucement ; l'organite lâché ailleurs glisse à sa place (ADR 0182)     |
-  | Un niveau qui monte              | 0,9 s     | `--dur-level`        | l'étiquette part d'un cran plus haut et se repose, sans anneau ni couleur qui passe                                                             |
-  | Une attaque reçue                | 0,42 s    | `--dur-hit`          | la planche bouge de 3 points, une fois, cerclée de corail                                                                                       |
-  | Un coffre qui s'ouvre            | 0,85 s    | `--dur-chest`        | la capsule ou le chapeau s'ouvre, puis la carte, les essences ou les gains en sortent (ADR 0166)                                                |
-  | Un coffre touché qui vibre       | 0,45 s    | `--dur-chest-shake`  | il penche de 3 à 4° d'un côté puis de l'autre, sur place ; l'écran ne bouge pas (ADR 0166)                                                      |
-  | Un coffre fermé qui respire      | 2,4 s     | `--dur-chest-breath` | le champignon attend le doigt                                                                                                                   |
-  | Les spores du champignon         | 2,2 s     | `--dur-spores`       | elles s'échappent des lamelles et pâlissent                                                                                                     |
-  | La carte d'un héros très rare    | 1,5 s     | `--dur-hatch-grand`  | à partir de l'Épique, elle montre son dos avant sa face (ADR 0166)                                                                              |
-  | Le plancton qui se rassemble     | 1,1 s     | `--dur-gather`       | avant la carte d'un Mythique (ADR 0166)                                                                                                         |
-  | Lire ce qui est sorti            | 1,1 s     | `--dur-read`         | la pause avant le coffre d'après, quand on les ouvre à la suite ; après un don, le temps de lire ce qui vient de bouger (ADR 0203)              |
-  | La fête d'un héros               | 0,9 à 6 s | `--dur-party-…`      | étoile 0,9 ; Commun 1,2 ; Peu commun 1,8 ; Rare 2,4 ; Épique 3,2 ; Légendaire 4,2 ; Mythique 6 (ADR 0166)                                       |
-  | Une victoire                     | 1,2 s     | `--dur-victory`      | la note paraît, bordée de son seul filet vert, puis le texte paraît                                                                             |
-  | Le cadre d'un tuto qui respire   | 1,6 s     | `--dur-tuto-breath`  | le cadre du tuto pâlit puis revient, sans fin, sans grossir (ADR 0092)                                                                          |
-  | Le guide d’un tuto touché        | 0,7 s     | `--dur-tuto-swim`    | la petite bactérie gravée bat du flagelle de 12° d’un côté puis de l’autre et file en pâlissant ; trois bulles montent derrière elle (ADR 0137) |
-  | La cellule touchée qui frissonne | 0,7 s     | `--dur-shiver`       | elle penche de 2° d'un côté, puis de l'autre, et se repose, une fois (ADR 0151)                                                                 |
-  | Un organite qui flotte           | 6,5 s     | `--dur-float`        | sa gravure glisse de 2 points et tourne d'un degré, chacun à son rythme, sans fin (ADR 0151)                                                    |
-  | L'anneau du prochain pas         | 1,8 s     | `--dur-aim`          | l'anneau signature de l'organite visé pâlit puis revient, sans fin (ADR 0151)                                                                   |
-  | Un palier de la descente         | 0,9 s     | `--dur-descent`      | à l'arrivée, l'eau glisse d'une zone à la suivante, puis la profondeur paraît (ADR 0147)                                                        |
-  | Des cils qui battent             | 0,42 s    | `--dur-beat`         | une couronne de cils d'une cellule fille bascule de 9°, et revient (ADR 0107)                                                                   |
-  | Un coup de fouet ou de patte     | 0,9 s     | `--dur-stroke`       | un flagelle, une queue, une patte bat de 12° d'un côté puis de l'autre                                                                          |
-  | Un balancement lent              | 1,6 s     | `--dur-sway`         | un bras, une proie tenue, une rame se balance de 7°                                                                                             |
-  | Une dérive                       | 3,2 s     | `--dur-drift`        | la cellule fille qui flotte monte d'un point et demi, puis redescend                                                                            |
-  | Un tour complet                  | 16 s      | `--dur-spin`         | les cellules de la Sphère tournent sur elles-mêmes, sans à-coup                                                                                 |
-  | Un onglet nouveau s'annonce      | 6 s       | `--dur-story`        | l'annonce reste le temps d'être lue, puis s'en va d'elle-même (ADR 0147) ; le nom du jeton date des récits en images, retirés par l'ADR 0168    |
+  | Effet                            | Durée     | Jeton                | Ce qu'on voit                                                                                                                                |
+  | -------------------------------- | --------- | -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+  | Toucher un bouton                | 0,1 s     | `--dur-press`        | il descend d'un point                                                                                                                        |
+  | Une fiche, une note qui apparaît | 0,3 s     | `--dur-appear`       | elle monte de 8 points en paraissant                                                                                                         |
+  | La carte qui file vers un point  | 0,26 s    | `--dur-glide`        | l'océan glisse jusqu'à la case demandée, ou d'un cran de zoom, vite puis doucement ; l'organite lâché ailleurs glisse à sa place (ADR 0182)  |
+  | Un niveau qui monte              | 0,9 s     | `--dur-level`        | l'étiquette part d'un cran plus haut et se repose, sans anneau ni couleur qui passe                                                          |
+  | Une attaque reçue                | 0,42 s    | `--dur-hit`          | la planche bouge de 3 points, une fois, cerclée de corail                                                                                    |
+  | Un coffre qui s'ouvre            | 0,85 s    | `--dur-chest`        | la capsule ou le chapeau s'ouvre, puis la carte, les essences ou les gains en sortent (ADR 0166)                                             |
+  | Un coffre touché qui vibre       | 0,45 s    | `--dur-chest-shake`  | il penche de 3 à 4° d'un côté puis de l'autre, sur place ; l'écran ne bouge pas (ADR 0166)                                                   |
+  | Un coffre fermé qui respire      | 2,4 s     | `--dur-chest-breath` | le champignon attend le doigt                                                                                                                |
+  | Les spores du champignon         | 2,2 s     | `--dur-spores`       | elles s'échappent des lamelles et pâlissent                                                                                                  |
+  | La carte d'un héros très rare    | 1,5 s     | `--dur-hatch-grand`  | à partir de l'Épique, elle montre son dos avant sa face (ADR 0166)                                                                           |
+  | Le plancton qui se rassemble     | 1,1 s     | `--dur-gather`       | avant la carte d'un Mythique (ADR 0166)                                                                                                      |
+  | Lire ce qui est sorti            | 1,1 s     | `--dur-read`         | la pause avant le coffre d'après, quand on les ouvre à la suite ; après un don, le temps de lire ce qui vient de bouger (ADR 0203)           |
+  | La fête d'un héros               | 0,9 à 6 s | `--dur-party-…`      | étoile 0,9 ; Commun 1,2 ; Peu commun 1,8 ; Rare 2,4 ; Épique 3,2 ; Légendaire 4,2 ; Mythique 6 (ADR 0166)                                    |
+  | Une victoire                     | 1,2 s     | `--dur-victory`      | la note paraît, bordée de son seul filet vert, puis le texte paraît                                                                          |
+  | Le cadre d'un tuto qui respire   | 1,6 s     | `--dur-tuto-breath`  | le cadre du tuto pâlit puis revient, sans fin, sans grossir (ADR 0092)                                                                       |
+  | Le guide d’un tuto touché        | 0,7 s     | `--dur-tuto-swim`    | la petite cellule penche de 12° d’un côté puis de l’autre et file en pâlissant ; trois bulles montent derrière elle (ADR 0137, 0235)         |
+  | La cellule touchée qui frissonne | 0,7 s     | `--dur-shiver`       | elle penche de 2° d'un côté, puis de l'autre, et se repose, une fois (ADR 0151)                                                              |
+  | Un organite qui flotte           | 6,5 s     | `--dur-float`        | sa gravure glisse de 2 points et tourne d'un degré, chacun à son rythme, sans fin (ADR 0151)                                                 |
+  | L'anneau du prochain pas         | 1,8 s     | `--dur-aim`          | l'anneau signature de l'organite visé pâlit puis revient, sans fin (ADR 0151)                                                                |
+  | Un palier de la descente         | 0,9 s     | `--dur-descent`      | à l'arrivée, l'eau glisse d'une zone à la suivante, puis la profondeur paraît (ADR 0147)                                                     |
+  | Des cils qui battent             | 0,42 s    | `--dur-beat`         | une couronne de cils d'une cellule fille bascule de 9°, et revient (ADR 0107)                                                                |
+  | Un coup de fouet ou de patte     | 0,9 s     | `--dur-stroke`       | un flagelle, une queue, une patte bat de 12° d'un côté puis de l'autre                                                                       |
+  | Un balancement lent              | 1,6 s     | `--dur-sway`         | un bras, une proie tenue, une rame se balance de 7°                                                                                          |
+  | Une dérive                       | 3,2 s     | `--dur-drift`        | la cellule fille qui flotte monte d'un point et demi, puis redescend                                                                         |
+  | Un tour complet                  | 16 s      | `--dur-spin`         | les cellules de la Sphère tournent sur elles-mêmes, sans à-coup                                                                              |
+  | Un onglet nouveau s'annonce      | 6 s       | `--dur-story`        | l'annonce reste le temps d'être lue, puis s'en va d'elle-même (ADR 0147) ; le nom du jeton date des récits en images, retirés par l'ADR 0168 |
 
   Un coffre seul se ferme d'un toucher, et le bilan des héros par « Continuer », après `--dur-read`
-  seulement : le temps de lire (choix de Claude, ADR 0185). Les dix essences d'un coffre (G-54) : le
+  seulement : le temps de lire (G-17) (choix de Claude, ADR 0185). Les dix essences d'un coffre (G-54) : le
   propriétaire les a vues au repos, pas en mouvement (ADR 0166). Le sillage de trois bulles des troupes en
   route (G-54) est une précision de Claude : la question posée ne parlait que des cellules (ADR 0181).
 
@@ -81,7 +81,7 @@ tranche.
   la passe, et « réduire les animations » n'y entre jamais. **La naissance** : la bactérie gravée,
   le nuancier « Votre teinte » (six pastilles, un pigment proposé d'office, ADR 0075) et
   « Naître ». La cellule naît d'un point, en une seconde et demie, et le joueur arrive
-  devant ses dix coffres d'arrivée, dans le Symbiosome. Puis **les onglets paraissent un à un**, chacun annoncé
+  devant ses dix coffres d'arrivée, dans le Symbiosome, où s'ouvre la fenêtre d'accueil du guide (ADR 0235). Puis **les onglets paraissent un à un**, chacun annoncé
   une seule fois (« Nouveau : Évoluer »), six secondes (`--dur-story`), au-dessus
   de la barre au téléphone, sous les onglets du rail sur un écran large ; l'annonce s'en va
   d'elle-même, ou dès qu'on ouvre l'onglet. Aucun filet sur l'onglet.

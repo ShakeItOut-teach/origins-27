@@ -6,8 +6,9 @@ Change en partie l'ADR 0092 (réponse 2 et point 3 de la décision : la petite m
 (ADR 0068, ADR 0089).
 
 Changé en partie par l'ADR 0235 (27/12/2026) : le guide est plus grand et coloré, il avance vers
-l'élément au lieu de rester immobile, et sa place dépend de ce qu'il montre. La nage et la pastille
-de l'aide ne changent pas.
+l'élément au lieu de rester immobile, et sa place dépend de ce qu'il montre. Sa forme et sa taille vivent dans
+`ui/TutorialGuideShape.css`, hors de `tokens.css` (règle F-15). La nage et la pastille de l'aide ne
+changent pas.
 
 ## Contexte
 

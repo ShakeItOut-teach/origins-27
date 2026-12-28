@@ -379,8 +379,8 @@ code neuf. Seule la question 5 reste ouverte : un son pour un ordre refusé (G-2
     libre au-dessus d'elle, mesuré (propriétaire, ADR 0152, décision 18) ;
   - l'ouverture des capsules prend tout l'écran : la toucher fait avancer, la croix et Échap la ferment
     (propriétaire, ADR 0166) ;
-  - un coffre seul, une fois posé, se ferme aussi d'un toucher ; toucher à côté d'un bilan de coffres,
-    capsules ou ressources, ne le ferme pas ;
+  - un coffre seul, une fois posé, se ferme aussi d'un toucher, après `--dur-read` (ADR 0185) ;
+    toucher à côté d'un bilan de coffres ne le ferme pas ;
   - l'accueil du guide se ferme par ses deux réponses et par Échap (choix de Claude, ADR 0235).
 
   — _Machine, à construire ; Gardien._
@@ -500,7 +500,7 @@ code neuf. Seule la question 5 reste ouverte : un son pour un ordre refusé (G-2
   | une adresse           | courriel                                                              | courriel        | e-mail, mail                        |
 
   Les noms des organites passent toujours par `{o:…}` (Centrale / Mitochondrie, Réserve / Vacuole…).
-  Des exceptions : l'accroche de l'arrivée (`arrival.pitchStrongest`) et les textes du film (`film.*`)
+  Exceptions : l'accroche de l'arrivée (`arrival.pitchStrongest`) et les textes du film (`film.*`)
   gardent « joueurs » et « armée » (ADR 0159, 0184), l'accueil du guide « armée » (ADR 0235) ; la fiche du Noyau (`organelle.nucleus.role`),
   « bâtiments » en français (ADR 0176) ; celle d'un robot (`organism.robot`), « joueur » (ADR 0232). — _Machine, en partie._
 

@@ -168,9 +168,9 @@ jamais la proie qu'il faut toucher pendant le combat.
 - Arrivée (ADR 0231) : le bouton « lecture » du film, un rond de 96 px et son triangle de 48 ; 80 et 40
   dans une fenêtre de moins de 540 px de large et de 540 px de haut au plus.
 - Guide des tutos (ADR 0235) : 52 px, la couleur de la signature sur un détour de nuit ; 112 px dans la
-  fenêtre d'accueil. Il touche ce qu'il montre sans cacher ni son nom, ni son prix, ni son point : à
-  mi-hauteur au bout d'un bouton large, à droite d'un médaillon, au coin opposé au point d'un lieu de la
-  carte, au-dessus de la barre des onglets. Il ne sort ni de l'écran ni de la page.
+  fenêtre d'accueil. Il touche ce qu'il montre sans cacher ni son nom, ni son prix, ni son point : debout
+  sur le bord droit d'un bouton, à mi-hauteur, à droite d'un médaillon ou d'un repère du haut, au coin opposé au point d'un lieu de la
+  carte, au-dessus de la barre des onglets. Il ne sort ni de l'écran ni de la page, et ne fait bouger aucun libellé.
 - Fenêtre d'accueil du guide (ADR 0235) : la petite cellule, deux phrases de deux lignes au plus chacune
   de 320 à 1280 px de large, « Non merci » discret et « Je te suis » blanc.
 - Envoi (ADR 0174) : 88 px en tête, 40 en tête d'une fiche étroite. Rangée des héros (ADR 0208) :
