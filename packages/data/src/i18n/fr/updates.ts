@@ -3,7 +3,7 @@ export const frUpdates = {
   "update.leagueHours":
     "Chaque minuit sauf le dernier de la saison, votre ligue donne maintenant {leagueHours} heures de production de la cellule classée en son milieu. Les {leagueTop} premiers de l’océan gagnent aussi des coffres de héros.",
   "update.higherLevels":
-    "Monter un organite coûte un peu plus à partir du niveau {dearFrom}, et prend aussi plus de temps à partir du niveau {slowFrom}. Vos niveaux et vos chantiers lancés ne changent pas.",
+    "Monter un organite coûte un peu plus à partir du niveau {dearFrom}, et peut prendre plus de temps à partir du niveau {slowFrom}. Vos niveaux et le chantier en cours ne changent pas. Un chantier en file garde son prix, mais peut durer plus longtemps.",
   "update.hourWaits":
     "Chaque saison, la première heure, où l’énergie se remplit dès qu’elle est vide, ne compte plus que le temps où vous jouez. Quittez le jeu\u00A0: le reste vous attend, jusqu’à {hourWithin} heures après votre première visite de la saison.",
   "update.passage":

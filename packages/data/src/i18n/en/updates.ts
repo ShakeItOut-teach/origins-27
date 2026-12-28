@@ -5,7 +5,7 @@ export const enUpdates = {
   "update.leagueHours":
     "Every midnight but the last of the season, your league now gives {leagueHours} hours of production of the cell ranked in its middle. The ocean’s top {leagueTop} also win hero chests.",
   "update.higherLevels":
-    "Upgrading an organelle costs a little more from level {dearFrom} on, and also takes more time from level {slowFrom} on. Your levels and the work already under way do not change.",
+    "Upgrading an organelle costs a little more from level {dearFrom} on, and can take more time from level {slowFrom} on. Your levels and the current worksite do not change. A queued worksite keeps its price, but can take longer.",
   "update.hourWaits":
     "Each season, the first hour, when energy refills as soon as it is empty, now only counts the time you play. Leave the game: what is left waits for you, up to {hourWithin} hours after your first visit of the season.",
   "update.passage":

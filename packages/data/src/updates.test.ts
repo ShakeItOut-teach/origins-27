@@ -52,9 +52,13 @@ describe("les notes de mise à jour (ADR 0100, point 8)", () => {
     expect(en["update.leagueHours"]).toContain("but the last");
   });
 
-  it("les hauts niveaux plus chers et plus longs se disent sans détour (ADR 0250)", () => {
-    expect(fr["update.higherLevels"]).toMatch(/coûte un peu plus.*prend aussi plus de temps/);
-    expect(en["update.higherLevels"]).toMatch(/costs a little more.*also takes more time/);
+  it("les hauts niveaux : plus chers, parfois plus longs ; la file garde son prix (ADR 0250)", () => {
+    expect(fr["update.higherLevels"]).toMatch(
+      /coûte un peu plus.*peut prendre plus de temps.*le chantier en cours ne changent pas.*en file garde son prix, mais peut durer plus longtemps/,
+    );
+    expect(en["update.higherLevels"]).toMatch(
+      /costs a little more.*can take more time.*the current worksite do not change.*queued worksite keeps its price, but can take longer/,
+    );
   });
 
   it("le schéma refuse une date fausse, deux notes du même nom, et le désordre", () => {
