@@ -5926,8 +5926,8 @@ Le grand pilleur face au récolteur, en puissance (%), et le jour où ses organi
 | ----------------- | --- | --- | ------ | --- | --- | --- | --- | --- | -------- | ---------------- |
 | 7 h 30, puissance | 157 | 152 | 130    | 145 | 146 | 143 | 142 | 168 | 125      | 145              |
 | 8 h 30, puissance | 160 | 147 | 124    | 148 | 144 | 131 | 141 | 167 | 129      | 146              |
-| 7 h 30, jour      | 23  | 23  | 24     | 24  | 24  | 23  | 23  | 23  | -        | 23               |
-| 8 h 30, jour      | 23  | 23  | **25** | 24  | 24  | 24  | 23  | 24  | -        | 24               |
+| 7 h 30, jour      | 23  | 23  | 24     | 24  | 24  | 23  | 23  | 23  | 24       | 23               |
+| 8 h 30, jour      | 23  | 23  | **25** | 24  | 24  | 24  | 23  | 24  | 25       | 24               |
 
 **Deux contrôles rouges** sur 32, dans le même monde 33 (graine 3) : le grand pilleur a tout au rang 20 au jour 25, pour 24 au plus (et sort des eaux au jour 26, pour 25 au plus) ; le
 récolteur finit le même jour que lui, alors qu'il doit finir après. Les 172 contrôles de `packages/bots` sont verts.
