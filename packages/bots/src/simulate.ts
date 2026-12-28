@@ -9,6 +9,7 @@ import {
   partySize,
   placeOffer,
   preyOffer,
+  raidEnergy,
   raidOffer,
   canTrain,
   productionRate,
@@ -250,7 +251,7 @@ export function simulate(
       // Tant qu'un rival est ouvert, il garde de quoi l'attaquer : le pillage passe avant le reste.
       const raidReserve =
         state.tier >= 5 && nearRivals(state).some((rival) => isOpenTarget(state, rival.id, now))
-          ? BALANCE.rivals.raid.energy
+          ? raidEnergy(state)
           : 0;
       if (state.tier >= 5 && canSendGroup(state)) {
         let best: { id: string; chance: number } | null = null;

@@ -60,23 +60,39 @@
  * la planche noire, le bleu de la planche. « Réduire les animations » le laisse fixe. Sa
  * respiration, `tuto-breath`, est rangée avec les autres effets (`theme/motion.css`).
  */
-[data-tuto-ring] {
-  --tuto-ink: var(--prussian);
+[data-tuto-ring],
+[data-tuto-also] {
+  --tuto-ink: var(--white);
+  --tuto-line: 5px;
   --tuto-offset: 2px;
-  --tuto-guide-ink: var(--tuto-ink);
-  --tuto-guide-top: calc(min(42%, calc(100% - 34px)) - 7px);
-  --tuto-guide-left: calc(100% - min(50%, 28px) - 8px);
+}
+
+[data-tuto-ring] {
+  --tuto-guide-turn: 0deg;
+  --tuto-guide-top: calc(100% - 16px);
+  --tuto-guide-left: max(calc(50% - 17px), calc(100% - 57px));
 }
 
 /*
  * Le cadre lui-même. L'attribut est écrit trois fois pour passer devant ce que l'élément montré
- * porte déjà : le contour du focus, ou l'appel d'une case libre prête (`.slot.is-ready`), dont
- * la respiration laisse place à celle du cadre tant qu'il est montré.
+ * porte déjà : l'appel d'une case libre prête (`.slot.is-ready`), dont la respiration laisse
+ * place à celle du cadre tant qu'il est montré.
  */
 [data-tuto-ring][data-tuto-ring][data-tuto-ring] {
-  outline: 5px double var(--tuto-ink);
+  outline: var(--tuto-line) double var(--tuto-ink);
   outline-offset: var(--tuto-offset);
   animation: tuto-breath var(--dur-tuto-breath) var(--ease-natural) infinite alternate;
+}
+
+[data-tuto-ring][data-tuto-ring][data-tuto-ring]:focus-visible {
+  --tuto-ink: var(--accent);
+
+  animation: none;
+}
+
+[data-tuto-also][data-tuto-also]:not(:focus-visible) {
+  outline: var(--tuto-line) double var(--tuto-ink);
+  outline-offset: var(--tuto-offset);
 }
 
 .lens [data-tuto-ring]:not(.lens-canvas) {
@@ -85,10 +101,19 @@
 
 /* La cellule dessinée (son canevas) : le cadre l'entoure, le guide se pose sur elle. */
 .lens-canvas[data-tuto-ring] {
-  --tuto-guide-ink: var(--plate-prussian);
-  --tuto-guide-top: calc(58% - 7px);
-  --tuto-guide-left: calc(50% - 9px);
+  --tuto-guide-turn: -110deg;
+  --tuto-guide-top: calc(41% - 45px);
+  --tuto-guide-left: calc(59% - 12px);
   --tuto-offset: 16px;
+}
+
+.rival:is([data-tuto-ring], [data-tuto-also]) {
+  --tuto-line: 4px;
+  --tuto-offset: -2px;
+
+  width: calc(100% + 2 * var(--space-1));
+  margin-inline: calc(-1 * var(--space-1));
+  padding-inline: var(--space-1);
 }
 
 /* Un élément pas encore placé le devient, pour que le guide s'accroche à lui (tutorialFrame.ts). */

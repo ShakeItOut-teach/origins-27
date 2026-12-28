@@ -11,12 +11,19 @@ const disk = (
   }
 ).process.getBuiltinModule("node:fs");
 
+const texts = new Map<string, string>();
+function textOf(file: URL): string {
+  const text = texts.get(file.href) ?? disk.readFileSync(file, "utf8");
+  texts.set(file.href, text);
+  return text;
+}
+
 const PACKAGES = new URL("../../", import.meta.url);
 const STATIC =
   /^(?:import|export)\s+(?!type\b)(?:[\w*{][^;]*?\sfrom\s+)?"((?:\.|@o27\/)[^"]+)";$/gm;
 
 function exportsOf(root: URL): Readonly<Record<string, string>> {
-  const { exports } = JSON.parse(disk.readFileSync(new URL("package.json", root), "utf8")) as {
+  const { exports } = JSON.parse(textOf(new URL("package.json", root))) as {
     readonly exports: Readonly<Record<string, string>>;
   };
   return exports;
@@ -44,7 +51,25 @@ function fileOf(name: string, from: URL): URL {
   return found;
 }
 
+const loaded = new Map<string, Set<string>>();
 function loadedAtOnce(start: string): Set<string> {
+  const known = loaded.get(start) ?? follow(start);
+  loaded.set(start, known);
+  return known;
+}
+
+const imports = new Map<string, readonly URL[]>();
+function importsOf(file: URL): readonly URL[] {
+  const known =
+    imports.get(file.href) ??
+    [...textOf(file).matchAll(STATIC)].flatMap(([, name]) =>
+      name === undefined ? [] : [fileOf(name, file)],
+    );
+  imports.set(file.href, known);
+  return known;
+}
+
+function follow(start: string): Set<string> {
   const seen = new Set<string>();
   const next = [new URL(start, import.meta.url)];
   for (let file = next.pop(); file !== undefined; file = next.pop()) {
@@ -52,9 +77,7 @@ function loadedAtOnce(start: string): Set<string> {
     if (seen.has(path)) continue;
     seen.add(path);
     if (!/\.tsx?$/.test(path)) continue;
-    const from = file;
-    for (const [, name] of disk.readFileSync(file, "utf8").matchAll(STATIC))
-      if (name !== undefined) next.push(fileOf(name, from));
+    next.push(...importsOf(file));
   }
   return seen;
 }
@@ -64,7 +87,7 @@ const LIBRARY = /^import\s+(?!type\b)[^;]*?"([^".@][^"]*)";$/gm;
 function librariesAtOnce(start: string): Set<string> {
   const names = [...loadedAtOnce(start)]
     .filter((path) => /\.tsx?$/.test(path))
-    .flatMap((path) => [...disk.readFileSync(new URL(path, PACKAGES), "utf8").matchAll(LIBRARY)])
+    .flatMap((path) => [...textOf(new URL(path, PACKAGES)).matchAll(LIBRARY)])
     .map(([, name = ""]) => name);
   return new Set(names);
 }
@@ -160,6 +183,11 @@ describe("le premier chargement (F-15)", () => {
     "data/src/centrosome-page.ts",
     "data/src/i18n/fr/centrosome-page.ts",
     "data/src/i18n/en/centrosome-page.ts",
+    "client/src/ui/GuideWelcomeSheet.tsx",
+    "client/src/ui/GuideWelcomeSheet.css",
+    "client/src/ui/TutorialGuideArt.tsx",
+    "client/src/ui/TutorialGuideArt.css",
+    "client/src/ui/TutorialGuideShape.css",
     "client/src/ui/Arrival.tsx",
     "client/src/ui/ArrivalFilm.tsx",
     "client/src/ui/ArrivalFilm.css",

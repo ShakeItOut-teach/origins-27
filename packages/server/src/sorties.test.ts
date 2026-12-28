@@ -6,6 +6,8 @@ import {
   createPlayer,
   deserializeState,
   humanCard,
+  isAlly,
+  nearRivals,
   oceanRivals,
   partyOf,
   playerDeposits,
@@ -54,11 +56,11 @@ function human(seed: number, slot: number, hunters: number, flag: number): Playe
   return { ...state, alliance: { ...state.alliance, banner } };
 }
 
-async function world() {
+async function world(more: Partial<PlayerState> = {}) {
   const repo = createMemoryRepository();
   const war = createMemoryWar(repo);
   const time = { now: NOW };
-  const alice = human(7, 4, 90, 0);
+  const alice = { ...human(7, 4, 90, 0), ...more };
   const slots = oceanRivals(alice)
     .slice(0, 4)
     .map((rival) => slotOf(rival.id) ?? -1);
@@ -229,6 +231,66 @@ describe("trois attaques contre des humains en même temps (ADR 0161)", () => {
   });
 });
 
+describe("la première attaque contre un rival est offerte (ADR 0241)", () => {
+  const TIRED = { energy: 0, energyAt: NOW };
+
+  it("sans énergie, elle part contre un vrai joueur ; rejouée, elle ne donne rien de plus", async () => {
+    const { war, stateOf, order, raid } = await world(TIRED);
+    expect(done(await order(raid(2), id(60)))).toMatchObject({ ok: true });
+    const alice = await stateOf(ALICE);
+    expect(alice.energy).toBe(0);
+    expect(alice.firstRaidDone).toBe(true);
+    expect(alice.tutorialRewards).toEqual([]);
+    expect(war.attacks()).toHaveLength(1);
+    expect(await order(raid(2), id(60))).toMatchObject({ replayed: true, outcome: { ok: true } });
+    expect((await stateOf(ALICE)).energy).toBe(0);
+    expect(done(await order(raid(1), id(61)))).toMatchObject({ ok: false, error: "noEnergy" });
+  });
+
+  it("l'annuler ne la rend pas, et la suivante coûte son prix", async () => {
+    const { time, stateOf, order, raid, rival } = await world(TIRED);
+    await order(raid(0));
+    time.now += 1000;
+    expect(done(await order({ type: "cancelRaid", target: rival(0) }))).toMatchObject({ ok: true });
+    time.now += 10_000;
+    expect(done(await order(raid(1)))).toMatchObject({ ok: false, error: "noEnergy" });
+    expect((await stateOf(ALICE)).energy).toBe(0);
+  });
+
+  it("deux départs au même instant : une seule est offerte", async () => {
+    const { war, stateOf, order, raid } = await world(TIRED);
+    const outcomes = (await Promise.all([order(raid(0)), order(raid(1))])).map(done);
+    expect(outcomes.filter((one) => typeof one === "object" && one.ok)).toHaveLength(1);
+    expect(war.attacks()).toHaveLength(1);
+    expect((await stateOf(ALICE)).firstRaidDone).toBe(true);
+  });
+
+  it("le cadeau du tuto déjà pris sans attaquer : l'attaque reste offerte", async () => {
+    const { stateOf, order, raid } = await world(TIRED);
+    expect(done(await order({ type: "claimTutorial", tutorial: "Attack" }))).toMatchObject({
+      ok: true,
+    });
+    expect(done(await order(raid(0)))).toMatchObject({ ok: true });
+    expect((await stateOf(ALICE)).energy).toBe(0);
+  });
+
+  it("un site resté ouvert en version 45 : sa partie s'ouvre en 46, son attaque part, offerte ou non selon son passé (C-16)", async () => {
+    for (const [tutorialRewards, reply] of [
+      [undefined, { ok: true }],
+      [["Attack"], { ok: false, error: "noEnergy" }],
+    ] as const) {
+      const { repo, stateOf, order, raid } = await world(TIRED);
+      const stored = await repo.load(ALICE);
+      if (stored === null) throw new Error("partie attendue");
+      const former = JSON.parse(stored.state) as object;
+      const state = JSON.stringify({ ...former, version: 45, tutorialRewards });
+      await repo.commit({ playerId: ALICE, expectedVersion: stored.version, state, order: null });
+      expect(done(await order(raid(0)))).toMatchObject(reply);
+      expect((await stateOf(ALICE)).firstRaidDone).toBe(true);
+    }
+  });
+});
+
 describe("les ordres de sortie passent la porte du serveur", () => {
   const at = START + 3 * DAY_MS + 3_600_000;
   const slot = 4;
@@ -288,6 +350,53 @@ describe("les ordres de sortie passent la porte du serveur", () => {
       count("sortieTwo"),
       count("sortieThree"),
     ]);
+  });
+
+  it("compte l'attaque offerte une fois, et à part celle que l'énergie aurait bloquée ; ni rejouée, ni la suivante, ni un refus (C-17)", async () => {
+    if (!prey) throw new Error("proie attendue");
+    const player = "10000000-0000-4000-8000-000000000001";
+    for (const [energy, first, hunted] of [
+      [0, { raidFirst: 1, raidFirstTired: 1 }, false],
+      [BALANCE.rivals.raid.energy - 1, { raidFirst: 1, raidFirstTired: 1 }, true],
+      [BALANCE.rivals.raid.energy, { raidFirst: 1 }, false],
+      [BALANCE.energy.max, { raidFirst: 1 }, true],
+    ] as const) {
+      const born = createPlayer(7, START, at, { worldSeed: 27, slot });
+      const { state } = advance({ ...born, tier: 7, troops: partyOf({ hunter: 40 }) }, at);
+      const targets = nearRivals(state).filter((rival) => !isAlly(state, rival));
+      const etat = JSON.parse(serializeState({ ...state, energy, energyAt: at })) as unknown;
+      const t = setup();
+      t.states.set(player, { etat, version: 1 });
+      const post = async (n: number, order: Order) =>
+        (await t.post("ordre", { orderId: id(n), order })).body;
+      const raid = (index: number, hunter = 5): Order => ({
+        type: "sendRaid",
+        rival: targets[index]?.id ?? "",
+        party: partyOf({ hunter }),
+      });
+      const ok = { outcome: { ok: true } };
+      expect(await post(1, raid(0, 41))).toMatchObject({ outcome: { ok: false } });
+      expect(await post(3, raid(0))).toMatchObject(ok);
+      expect(await post(3, raid(0))).toMatchObject({ replayed: true });
+      expect(await post(4, raid(1))).toMatchObject({
+        outcome: { ok: energy >= BALANCE.rivals.raid.energy },
+      });
+      const hunt: Order = { type: "sendHunt", prey: prey.id, party: partyOf({ hunter: 5 }) };
+      expect(await post(5, hunt)).toMatchObject({ outcome: { ok: hunted } });
+      await t.settle();
+      const firsts = t.db
+        .argsOf("noter_gestes")
+        .filter((args) => JSON.stringify(args).includes('"raid'));
+      expect(firsts, String(energy)).toEqual([
+        {
+          p_jour: "2027-01-04",
+          p_palier: 7,
+          p_gestes: first,
+          p_plafond: GESTURE_MAX,
+          p_garder_jours: GESTURE_KEEP_DAYS,
+        },
+      ]);
+    }
   });
 
   it("un rappel rend sa prise aux autres humains, une seule fois", async () => {

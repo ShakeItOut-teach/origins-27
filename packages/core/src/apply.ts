@@ -40,6 +40,7 @@ import { geneOrder, isGeneOrder } from "./gene-grid";
 import { heroOrder, isHeroOrder } from "./hero-orders";
 import type { HeroOrder } from "./hero-orders";
 import type { GeneOrder } from "./gene-grid";
+import { descend } from "./descent";
 import { migrate, startMove, waitsForMove } from "./moves";
 import type { MoveContext } from "./moves";
 
@@ -84,6 +85,7 @@ type CellOrder = Exclude<
   | {
       readonly type:
         | "moveCell"
+        | "descend"
         | "choosePath"
         | "undoStart"
         | "researchRank"
@@ -98,6 +100,7 @@ function dispatch(
   context?: VersusContext & MoveContext & FriendChestContext,
 ): Outcome {
   if (order.type === "moveCell") return startMove(state, order, context?.underAttack === true);
+  if (order.type === "descend") return descend(state, order.zone, context?.underAttack === true);
   if (order.type === "choosePath") return choosePath(state, order.path);
   if (order.type === "undoStart") return undoStart(state, order.target);
   if (order.type === "researchRank") return researchRank(state);
@@ -199,7 +202,6 @@ export function applyOrder(
   // le refus dit ce qui manque.
   const missing = orderMissing(before.state, order);
   if (missing.length > 0) return { ok: false, error: "needsOrganelle", missing };
-  // Pendant un trajet, aucune cellule ne sort, et on ne remonte pas.
   if (waitsForMove(before.state, order.type)) return { ok: false, error: "moving" };
   const executed = dispatch(before.state, order, context);
   if ("error" in executed) return { ok: false, ...executed };

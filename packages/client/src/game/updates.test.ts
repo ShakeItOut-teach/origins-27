@@ -145,6 +145,11 @@ describe("la page « Nouveautés »", () => {
       expect(notesOf("2026-12-28", tier), `palier ${String(tier)}`).toContain("keptGame");
   });
 
+  it("la mise à jour du 28 décembre annonce le guide plus visible, dès la partie neuve", () => {
+    for (const tier of TIERS)
+      expect(notesOf("2026-12-28", tier), `palier ${String(tier)}`).toContain("brightGuide");
+  });
+
   it("la rangée des héros attend la première chasse (F-03, ADR 0208)", () => {
     expect(tiersShowing("heroStrip")).toEqual(TIERS.filter((tier) => isVisible("hunt", tier)));
   });
@@ -225,5 +230,13 @@ describe("la page « Nouveautés »", () => {
     expect(ids(4)).toContain("rankResearch");
     expect(updateText("fr", "nucleusRotation", false)).toMatch(/^Noyau\u00A0: /);
     expect(updateText("fr", "rankResearch", false)).toContain("au Réticulum,");
+  });
+
+  it("la quête menée à son coffre s'annonce le 28 décembre, dès les quêtes du jour et pas avant", () => {
+    for (const tier of TIERS)
+      expect(notesOf("2026-12-28", tier).includes("questTrip"), String(tier)).toBe(
+        isVisible("dailyQuests", tier),
+      );
+    expect(tiersShowing("questTrip")).not.toEqual([]);
   });
 });

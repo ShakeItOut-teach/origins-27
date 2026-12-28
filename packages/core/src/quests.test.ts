@@ -240,6 +240,82 @@ describe("progression des quêtes", () => {
     expect(quest(farBack, 1).progress).toBe(1);
   });
 
+  const MINUTE = 60_000;
+  const harvestBack = (tripMs: number, more: { place?: string; cancelled?: boolean } = {}) => {
+    const start = withQuests(atTier4(), ["farExpedition", 1]);
+    return quest(
+      trackQuests(start, [
+        {
+          type: "expeditionReturned",
+          at: start.now,
+          resource: "sugar",
+          gained: 1,
+          lost: 0,
+          place: "d:1:1:0",
+          cancelled: false,
+          tripMs,
+          ...more,
+        },
+      ]),
+    ).progress;
+  };
+
+  it("récolte longue : tout gisement compte, dès la durée écrite dans la quête, sauf rappelé", () => {
+    const enough = BALANCE.quests.longTripMinutes.harvest * MINUTE;
+    for (const place of ["d:1:1:0", "v:1:1:0", "3:4"]) {
+      expect(harvestBack(enough, { place })).toBe(1);
+      expect(harvestBack(enough - 1000, { place })).toBe(0);
+    }
+    expect(harvestBack(enough, { cancelled: true })).toBe(0);
+  });
+
+  it("une sortie que la fiche arrondit à la durée demandée compte", () => {
+    expect(harvestBack(599_040)).toBe(1);
+    expect(harvestBack(599_000)).toBe(0);
+  });
+
+  it("chasse longue : toute chasse gagnée compte, dès la durée écrite dans la quête", () => {
+    const enough = BALANCE.quests.longTripMinutes.hunt * MINUTE;
+    const start = withQuests(atTier4(), ["challengeFarHunt", 1]);
+    const back = (tripMs: number, more: { won?: boolean; cancelled?: boolean } = {}) =>
+      quest(
+        trackQuests(start, [
+          {
+            type: "huntReturned",
+            at: start.now,
+            prey: "p:1:1:0",
+            gained: 0,
+            lost: 0,
+            won: true,
+            losses: 0,
+            cancelled: false,
+            tripMs,
+            ...more,
+          },
+        ]),
+      ).progress;
+    expect(back(enough)).toBe(1);
+    expect(back(enough - 832)).toBe(1);
+    expect(back(enough - 1000)).toBe(0);
+    expect(back(enough, { won: false })).toBe(0);
+    expect(back(enough, { cancelled: true })).toBe(0);
+  });
+
+  it("les deux restent faisables partout, même avec les trajets les plus courts", () => {
+    const { harvest, hunt } = BALANCE.quests.longTripMinutes;
+    const base = atTier4();
+    const quick: PlayerState = {
+      ...base,
+      paths: { ...base.paths, sense: { path: "magnetosomes", at: T0 } },
+    };
+    for (let slot = 0; slot < 60; slot++) {
+      const places = visiblePlaces(WORLD.worldSeed, slot).map((place) => placeOffer(place));
+      expect(places.some((offer) => offer.durationMs >= harvest * MINUTE)).toBe(true);
+      const prey = visiblePrey(WORLD.worldSeed, slot).map((one) => preyOffer(one, quick));
+      expect(prey.some((offer) => offer.durationMs >= hunt * MINUTE)).toBe(true);
+    }
+  });
+
   it("une expédition rappelée ne compte pas", () => {
     const [near] = visiblePlaces(WORLD.worldSeed, WORLD.slot);
     if (near === undefined) throw new Error("lieu attendu");
@@ -275,8 +351,18 @@ describe("progression des quêtes", () => {
     const home = advance(struck, T0 + 60_000 + preyOffer(prey).durationMs).state;
     expect(quest(home, 1).progress).toBe(1);
     expect(quest(home, 3).progress).toBe(1);
-    // La proie proche n'est pas la proie lointaine du défi.
     expect(quest(home, 4).progress).toBe(0);
+  });
+
+  it("la chasse la plus longue de la goutte remplit le défi, du départ au retour", () => {
+    const far = visiblePrey(WORLD.worldSeed, WORLD.slot).find((prey) => prey.band === 2);
+    if (far === undefined) throw new Error("proie attendue");
+    const strong = TROOP_IDS.find((id) => STRONG_AGAINST[id] === far.kind) ?? "hunter";
+    const party = partyOf({ [strong]: 200 });
+    const start = withQuests(atTier4(7, { troops: party }), ["challengeFarHunt", 1]);
+    const sent = ok(start, { type: "sendHunt", prey: far.id, party }, T0);
+    const home = advance(sent, T0 + preyOffer(far, start).durationMs).state;
+    expect(quest(home).progress).toBe(1);
   });
 
   it("une naissance compte pour une, un lot pour toutes ses cellules", () => {

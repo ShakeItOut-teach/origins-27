@@ -36,6 +36,7 @@ import { countFirst, readPodium } from "./podium";
 import { readTournament } from "./tournament";
 import { reserveMeasures } from "./reserveMeasure";
 import { portraitMeasure } from "./portraitMeasure";
+import { firstRaidMeasure } from "./firstRaidMeasure";
 import { pendingSanction } from "./sanction";
 import { sortieMeasure } from "./sortieMeasure";
 import { boostMeasure } from "./boostMeasure";
@@ -59,9 +60,12 @@ function noteHeroes(deps: SeasonNotes, heroes: readonly HeroMeasure[]): void {
   });
 }
 
-function portraitNotes(deps: NoteDeps): (before: PlayerState, after: PlayerState) => void {
+function stepNotes(deps: NoteDeps): (before: PlayerState, after: PlayerState) => void {
   return (before, after) => {
-    noteGestures(deps, dayOf(after.now), after.tier, portraitMeasure(before, after));
+    noteGestures(deps, dayOf(after.now), after.tier, {
+      ...portraitMeasure(before, after),
+      ...firstRaidMeasure(before, after),
+    });
   };
 }
 
@@ -240,7 +244,7 @@ export async function playOrder(
     {
       ...deps,
       onCatchUp: catchUpNotes(deps),
-      onAccepted: portraitNotes(deps),
+      onAccepted: stepNotes(deps),
       ...birthNotes(deps),
     },
     playerId,

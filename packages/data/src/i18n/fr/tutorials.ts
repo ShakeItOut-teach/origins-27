@@ -69,7 +69,7 @@ export const frTutorials = {
   "tuto.BuildQueue.goal": "Lancez un chantier, puis un autre.",
   "tuto.BuildQueue.know": "Ils démarrent seuls l’un après l’autre, même en votre absence.",
   "tuto.Attack.title": "Attaquer un rival",
-  "tuto.Attack.goal": "Attaquez un rival.",
+  "tuto.Attack.goal": "Attaquez le rival de votre choix.",
   "tuto.Attack.know": "Votre attaque doit dépasser sa garde. Le bon type de cellule compte plus.",
   "tuto.Spy.title": "Espionner",
   "tuto.Spy.goal": "Espionnez un rival.",

@@ -126,6 +126,7 @@ export type GameEvent =
       readonly gained: number;
       readonly lost: number;
       readonly cancelled: boolean;
+      readonly tripMs?: number;
     }
   /**
    * Des cellules filles sont nées, la dernière à `at` : `count` d'un coup. Les résultats
@@ -175,6 +176,7 @@ export type GameEvent =
       readonly lost: number;
       readonly losses: number;
       readonly cancelled: boolean;
+      readonly tripMs?: number;
       readonly battle?: Battle;
       readonly leader?: HeroId;
       readonly trained?: HeroTraining;

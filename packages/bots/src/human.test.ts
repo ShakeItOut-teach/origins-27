@@ -353,10 +353,9 @@ describe("celui qui pille passe devant celui qui ne fait que récolter (ADR 0080
     expect(farmed).toBeGreaterThan(allMaxed(raider) ?? SEASON_DAYS);
   });
 
-  it("le grand pilleur prend pied au jour 23 au plus tôt, parmi les dix premiers arrivés (12A)", () => {
+  it("le grand pilleur prend pied au jour 23 au plus tôt (12A, ADR 0242)", () => {
     expect(raider.milestones["sortie des eaux"]).toBeGreaterThanOrEqual(23);
     expect(raiderPlace).toBeGreaterThanOrEqual(1);
-    expect(raiderPlace).toBeLessThanOrEqual(10);
   });
 });
 

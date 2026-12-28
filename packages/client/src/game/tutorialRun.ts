@@ -111,7 +111,7 @@ function goalOf(running: Running, scene: Scene): boolean | null {
  */
 function carryOn(session: TutorialSession, running: Running, scene: Scene): Move {
   const goal = goalOf(running, scene);
-  if (goal === true) return finish(session, running, scene.now);
+  if (goal === true) return finish(session, running, scene.now, running.firstAt !== null);
   if (currentStep(running, scene.isAt) !== null) return still(session);
   const back = goal === false ? rewindLastTouch(running) : null;
   if (back === null) return finish(session, running, scene.now);

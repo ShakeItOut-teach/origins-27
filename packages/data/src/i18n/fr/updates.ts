@@ -4,6 +4,16 @@ export const frUpdates = {
     "Sur iPhone, votre partie passe du navigateur à l’application de l’écran d’accueil, sans courriel\u00A0: suivez «\u00A0Le jeu sur l’écran d’accueil\u00A0» dans «\u00A0Ma partie\u00A0», onglet Réglages.",
   "update.keptGame":
     "Quand un courriel ouvre une autre partie, celle que vous jouiez reste gardée\u00A0: si elle peut se rouvrir ici, elle est dans «\u00A0Ma partie\u00A0», onglet Réglages.",
+  "update.firstStrike":
+    "Chaque saison, votre première attaque contre un rival est offerte\u00A0: elle ne coûte pas d’énergie. Le tuto vous laisse choisir lequel.",
+  "update.longTrips":
+    "Quêtes\u00A0: la récolte lointaine et la proie lointaine disent maintenant la durée demandée. Tout gisement et toute proie comptent, pourvu que le trajet soit assez long.",
+  "update.backDown":
+    "Vous pouvez redescendre d’une zone de l’océan\u00A0: touchez le bouton aux flèches, en haut à droite de l’océan, puis «\u00A0Redescendre\u00A0». C’est gratuit\u00A0; remonter ensuite se paie.",
+  "update.brightGuide":
+    "Dans les tutos, la petite cellule qui vous montre où toucher est plus grande et colorée. Elle ne cache plus ce qu’elle montre.",
+  "update.questTrip":
+    "Une quête finie vous mène à son coffre, dès que vous ne faites rien d’autre. Pour couper cela\u00A0: «\u00A0Ma partie\u00A0», onglet Réglages.",
   "update.evolutionChain":
     "Les évolutions se remontent case par case\u00A0: montez celle d’en dessous pour ouvrir la suivante. Vous gardez tous vos niveaux.",
   "update.specimens":

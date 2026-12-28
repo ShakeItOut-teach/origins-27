@@ -28,6 +28,7 @@ import { isGone } from "./passageRecord";
 import { bringPreviousGame } from "./previousGame";
 import { createSessionKeeper, dropStaleLink, isRecord } from "./session";
 import type { SessionLocks, SessionStatus, SessionStorage, StorageWatch } from "./session";
+import type { OrderReply } from "./orderQueue";
 import type { Remote } from "./store";
 import { readSanctionNotice, sendSanctionSeen } from "./sanction";
 import { refuseNewerState } from "./tooOld";
@@ -133,8 +134,12 @@ function readVisit(
   };
 }
 
-function refusedIn(payload: unknown): boolean {
-  return isRecord(payload) && isRecord(payload.outcome) && payload.outcome.ok === false;
+function verdictIn(payload: unknown): Pick<OrderReply, "refused" | "code"> {
+  const outcome = isRecord(payload) && isRecord(payload.outcome) ? payload.outcome : {};
+  if (outcome.ok !== false) return { refused: false };
+  return typeof outcome.error === "string"
+    ? { refused: true, code: outcome.error }
+    : { refused: true };
 }
 
 const tellRaiderSeen =
@@ -229,7 +234,7 @@ export function createApi(deps: ApiDeps): Api {
     const response = await call("ordre", { orderId, order });
     if (response.ok) {
       const payload: unknown = await response.json();
-      return { state: readState(payload), refused: refusedIn(payload) };
+      return { state: readState(payload), ...verdictIn(payload) };
     }
     // Demande refusée pour de bon (mal formée, saison fermée) : inutile d'insister,
     // on reprend simplement l'état du serveur.

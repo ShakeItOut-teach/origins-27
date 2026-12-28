@@ -46,9 +46,7 @@ const GOALS: Partial<Readonly<Record<TutorialId, (state: PlayerState) => boolean
   Hunt: (state) => firstSortie(state, "hunt") !== null || state.counters.huntsWon > 0,
   AutoHarvest: (state) => state.autoHarvest,
   BuildQueue: (state) => state.buildQueue.length > 0,
-  // Son propre pillage en route ; pas `rivalFights`, qui compte aussi les attaques subies. Le
-  // départ lui-même finit le tuto par son événement (`DONE_BY`, `tutorialRun.ts`).
-  Attack: (state) => firstSortie(state, "raid") !== null,
+  Attack: (state) => state.firstRaidDone,
   Night: (state) => state.nightStart !== null,
   RankTwo: (state) => state.troopRank > 1 || state.rankResearch !== null,
 };

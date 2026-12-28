@@ -12,13 +12,14 @@ const SCREEN = (): { top: number; bottom: number } => ({ top: 0, bottom: 812 });
  */
 function element(
   top: number,
-  place: "sheet" | "page" | "bar" = "sheet",
+  place: "sheet" | "page" | "bar" | "row" = "sheet",
   left = 100,
 ): Revealable & { readonly scrolls: ScrollIntoViewOptions[] } {
   const scrolls: ScrollIntoViewOptions[] = [];
   const parents = new Map([
     [SHEET, place === "sheet"],
     [FIXED_BARS, place === "bar"],
+    [".rival, .cut-row", place === "row"],
   ]);
   return {
     scrolls,
@@ -103,6 +104,16 @@ describe("la place laissée par l'en-tête et la barre des onglets (ADR 0092)", 
     const bars = [{ top: 480, bottom: 560, ...WIDE }];
     expect(revealTarget(row, new WeakSet(), (box) => screenRoom(560, bars, box))).toBe(true);
     expect(row.scrolls).toEqual([{ block: "center" }]);
+  });
+
+  it("une ligne au ras des onglets : l'écran défile pour que son guide se voie", () => {
+    const bars = [{ top: 480, bottom: 560, ...WIDE }];
+    const room = (box: typeof ROW) => screenRoom(560, bars, box);
+    const row = element(390, "row");
+    expect(revealTarget(row, new WeakSet(), room)).toBe(true);
+    expect(row.scrolls).toEqual([{ block: "center" }]);
+    expect(revealTarget(element(389, "row"), new WeakSet(), room)).toBe(false);
+    expect(revealTarget(element(390, "page"), new WeakSet(), room)).toBe(false);
   });
 
   it("un onglet rangé dans la barre des onglets n'est jamais caché par elle : rien ne défile", () => {

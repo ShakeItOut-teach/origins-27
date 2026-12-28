@@ -32,6 +32,7 @@ export type CutIcon =
   | "table"
   | "goto"
   | "layers"
+  | "zones"
   | "rise"
   | "rich"
   | "zoomIn"
@@ -84,7 +85,8 @@ export const ICON_NAMES: readonly CutIconName[] = [
   // Le calque des rivaux, et celui des alliés, qui est aussi le verdict d'un allié au tableau.
   { icon: "rival", name: "map.layer.rivals", needs: "worldMap" },
   { icon: "ally", name: "map.layer.allies", needs: "alliances" },
-  { icon: "rise", name: "cut.icon.rise", needs: "worldMap" },
+  { icon: "zones", name: "cut.icon.rise", needs: "worldMap" },
+  { icon: "rise", name: "cut.ascent", needs: "worldMap" },
   { icon: "rich", name: "cut.icon.rich", needs: "worldMap" },
   { icon: "cell", name: "cut.toYou", needs: "worldMap" },
   { icon: "slide", name: "cut.ascentCell", needs: "worldMap" },

@@ -23,6 +23,7 @@ export function turnSeason(memory: TutorialMemory, season: number): TutorialMemo
     season,
     known: new Set([...(memory.known ?? none), ...memory.done]),
     owed: new Set(),
+    ...(memory.refused === true ? { refused: true } : {}),
   };
 }
 
@@ -30,6 +31,21 @@ export function turnSeason(memory: TutorialMemory, season: number): TutorialMemo
 export function canSkipAll(session: TutorialSession): boolean {
   const running = session.running;
   return running !== null && !running.replay && (session.memory.known ?? none).has(running.id);
+}
+
+export function refuseAll(session: TutorialSession, now: number): Move {
+  return {
+    session: {
+      ...session,
+      memory: { ...session.memory, refused: true },
+      running: null,
+      since: now,
+      quietAt: now,
+      know: null,
+    },
+    gestures: ["welcomeNo"],
+    save: true,
+  };
 }
 
 /**

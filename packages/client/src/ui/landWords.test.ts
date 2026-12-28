@@ -72,6 +72,7 @@ describe("les alertes, sous les compteurs", () => {
     ring: null,
     skip: noop,
     skipAll: null,
+    refuseAll: noop,
     gotIt: noop,
     start: noop,
     helpOpened: noop,

@@ -1,4 +1,4 @@
-import { MICRO, applyOrder, createPlayer, tutorialLoot } from "@o27/core";
+import { MICRO, applyOrder, createPlayer, nearRivals, partyOf, tutorialLoot } from "@o27/core";
 import type { GameEvent, PlayerState } from "@o27/core";
 import { CARDLESS_TUTORIALS, TUTORIALS } from "@o27/data";
 import type { Order, TutorialId } from "@o27/data";
@@ -13,6 +13,8 @@ import type { Place } from "./tabs";
 import type { Lang } from "./text";
 import { openSession } from "./tutorialRun";
 import type { Band } from "./tutorialRun";
+import { ALSO, FRAME } from "./tutorialFrame";
+import { MARK_SELECTORS } from "./tutorialMarks";
 import { useTutorial } from "./useTutorial";
 import type { TutorialInput, TutorialView } from "./useTutorial";
 import { TutorialBand, TutorialLayer } from "../ui/TutorialLayer";
@@ -140,6 +142,30 @@ describe("une fenêtre à la fois : les tutos et le petit menu du noyau (G-18)",
     live.unmount();
   });
 
+  it("« Non merci » : plus aucun tuto, même relancé, et la partie garde ses coffres (ADR 0235)", () => {
+    screen({ open: false });
+    const send = vi.fn(input.store.send);
+    const props = { ...input, store: { ...input.store, send } };
+    const live = mountLive(useTutorial, props);
+    const view = () => live.tree() as TutorialView;
+    expect(view().session.running?.id).toBe("Heroes");
+    view().refuseAll();
+    const later = { ...input.state, tier: 12, now: 600_000 };
+    live.set({ ...props, state: later });
+    expect(view().session.running).toBeNull();
+    expect(view().session.know).toBeNull();
+    expect(view().band).toBeNull();
+    expect(view().ring).toBeNull();
+    expect(send).not.toHaveBeenCalled();
+    expect(later.heroes.arrival).toBeGreaterThan(0);
+    live.unmount();
+    const again = mountLive(useTutorial, { ...props, state: later });
+    expect((again.tree() as TutorialView).session.running).toBeNull();
+    (again.tree() as TutorialView).start("Harvest");
+    expect((again.tree() as TutorialView).session.running?.id).toBe("Harvest");
+    again.unmount();
+  });
+
   const levels = { nursery: 4, reticulum: 4, symbiosome: 4, ribosome: 4 };
 
   function begins(organelles: Partial<PlayerState["organelles"]>, proteins = 50) {
@@ -264,6 +290,128 @@ describe("une fenêtre à la fois : les tutos et le petit menu du noyau (G-18)",
     };
   }
 
+  function attacking() {
+    class Row extends Spot {
+      readonly marks = new Set<string>();
+      override setAttribute(name?: string): void {
+        this.marks.add(name ?? "");
+      }
+      override removeAttribute(name?: string): void {
+        this.marks.delete(name ?? "");
+      }
+    }
+    const done = TUTORIALS.map(({ id }) => id).filter((id) => id !== "Attack");
+    screen({ open: false }, JSON.stringify({ done, skipped: [], season: 0 }));
+    const rows = [new Row(), new Row(), new Row()];
+    let listed = rows;
+    let covered = false;
+    const timers: (() => void)[] = [];
+    window.setInterval = ((run: () => void) => timers.push(run)) as typeof window.setInterval;
+    Object.assign(document, {
+      querySelector: (selector: string) => (covered && selector === ".veil" ? new Spot() : null),
+      querySelectorAll: (selector: string) =>
+        selector === MARK_SELECTORS.rival ? listed : selector.includes("tab-") ? [] : [new Spot()],
+    });
+    const claimed: string[] = [];
+    let heard: (events: readonly GameEvent[]) => void = () => undefined;
+    const born = createPlayer(7, 0, 100_000, { worldSeed: 27, slot: 4 });
+    let state: PlayerState = { ...born, tier: 6, energy: 0, troops: partyOf({ hunter: 9 }) };
+    const send = (order: Order) => {
+      const result = applyOrder(state, order, state.now);
+      if (order.type === "claimTutorial") claimed.push(order.tutorial);
+      if (result.ok) state = result.state;
+      return result;
+    };
+    const onEvents: TutorialInput["store"]["onEvents"] = (listen) => {
+      heard = listen;
+      return () => undefined;
+    };
+    const at = (now: number): TutorialInput => {
+      state = { ...state, now };
+      return {
+        ...input,
+        state,
+        here: { tab: "stories", rubric: "rivals" },
+        tabs: { tier: 6, inAlliance: false },
+        store: { ...input.store, send, onEvents },
+      };
+    };
+    const live = mountLive(useTutorial, at(100_000));
+    return {
+      claimed,
+      now: () => live.tree() as TutorialView,
+      marks: () => rows.map(({ marks }) => [...marks]),
+      view: (time: number) => {
+        live.set(at(time));
+        return live.tree() as TutorialView;
+      },
+      show: (next: { readonly rows?: number; readonly covered?: boolean }) => {
+        listed = rows.slice(0, next.rows ?? rows.length);
+        covered = next.covered ?? false;
+        for (const run of timers) run();
+      },
+      attack: (index: number) => {
+        const rival = nearRivals(state).filter((one) => !one.human)[index];
+        if (rival === undefined) throw new Error("rival attendu");
+        const party = partyOf({ hunter: 5 });
+        const result = send({ type: "sendRaid", rival: rival.id, party });
+        if (!result.ok) throw new Error(result.error);
+        heard(result.events);
+      },
+      unmount: live.unmount,
+    };
+  }
+
+  it("« Attaquer » montre tous les rivaux attaquables : le guide au premier, un cadre à chacun", () => {
+    const { view, now, marks, show, unmount } = attacking();
+    expect(view(160_000).session.running?.id).toBe("Attack");
+    show({});
+    expect(marks()).toEqual([[FRAME], [ALSO], [ALSO]]);
+    show({ rows: 2 });
+    expect(marks()).toEqual([[FRAME], [ALSO], []]);
+    show({ covered: true });
+    expect(marks()).toEqual([[], [], []]);
+    show({});
+    const { skip: leave } = now();
+    leave();
+    unmount();
+    expect(marks()).toEqual([[], [], []]);
+  });
+
+  it("« Attaquer » : un autre rival que celui du guide, sans énergie, le finit et montre son cadeau", () => {
+    const { view, now, attack, claimed, unmount } = attacking();
+    expect(view(160_000).session.running?.id).toBe("Attack");
+    attack(3);
+    expect(now().session.running).toBeNull();
+    expect(now().session.memory.done.has("Attack")).toBe(true);
+    expect(now().reward).toEqual({ id: "Attack", loot: tutorialLoot("Attack") });
+    expect(claimed).toEqual(["Attack"]);
+    unmount();
+  });
+
+  it("« Non merci », puis une attaque : elle part offerte, sans cadeau ni carte (ADR 0235)", () => {
+    const { view, now, attack, claimed, unmount } = attacking();
+    now().refuseAll();
+    attack(0);
+    const later = view(4_000_000);
+    expect(later.session.know).toBeNull();
+    expect(later.reward).toBeNull();
+    expect(claimed).toEqual([]);
+    unmount();
+  });
+
+  it("« Attaquer » : une attaque partie avant que le tuto commence compte, il ne la redemande pas", () => {
+    const { view, now, attack, unmount } = attacking();
+    expect(now().session.running).toBeNull();
+    attack(1);
+    expect(now().session.running).toBeNull();
+    const later = view(4_000_000);
+    expect(later.session.running).toBeNull();
+    expect(later.session.memory.done.has("Attack")).toBe(true);
+    expect(later.reward).toEqual({ id: "Attack", loot: tutorialLoot("Attack") });
+    unmount();
+  });
+
   it.each(CARDLESS_TUTORIALS)(
     "%s fini sous une fenêtre, puis le jeu rechargé : la récompense vient après, sans carte",
     (id) => {
@@ -328,6 +476,7 @@ describe("la couche des tutos", () => {
     ring: null,
     skip: () => undefined,
     skipAll: null,
+    refuseAll: () => undefined,
     gotIt: () => undefined,
     start: () => undefined,
     helpOpened: () => undefined,

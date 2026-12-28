@@ -54,6 +54,8 @@ export function tabPage(
       waiting: {},
       onRubric: nothing,
       onScene: nothing,
+      news: { pending: false },
+      announcing: false,
       feeds: { news: none, chat: none },
       incoming: none,
       onOrder: () => true,

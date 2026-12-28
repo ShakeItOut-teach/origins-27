@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { MAX_RELEASED_TIER, TUTORIAL_VALUES } from "@o27/data";
-import type { TutorialMark, TutorialPlace } from "@o27/data";
+import type { TutorialId, TutorialMark, TutorialPlace } from "@o27/data";
 import { TUTORIAL_GAP_MS, knowGesture, ringTarget, startTutorial, tutorialOf } from "./tutorial";
 import type { TutorialMemory } from "./tutorial";
 import type { GameEvent } from "@o27/core";
@@ -361,6 +361,15 @@ describe("un but déjà atteint dans la partie (le Réticulum lancé depuis la c
     // Pas de temps jusqu'au premier geste : il n'y en a pas eu.
     expect(move.gestures).toEqual(["tutoGoBricks", "tutoOkBricks"]);
     expect(move.save).toBe(true);
+  });
+
+  it("lancé depuis l'aide, déjà fait : fini, sans temps du premier geste", () => {
+    const passed = { done: new Set<TutorialId>(), skipped: new Set<TutorialId>(["Attack"]) };
+    const started = startFromHelp(openSession(passed, 0), "Attack", 5000);
+    expect(started.gestures).toEqual(["tutoGoAttack"]);
+    const move = advance(started.session, scene({ tier: 6, now: 5000, achieved: () => true }));
+    expect(move.session.memory.done.has("Attack")).toBe(true);
+    expect(move.gestures).toEqual(["tutoOkAttack"]);
   });
 
   it("en cours, il finit dès que la partie le montre, sans attendre un autre geste", () => {

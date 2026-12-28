@@ -6,6 +6,16 @@ export const enUpdates = {
     "On iPhone, your game moves from the browser to the app on your home screen, without an email: follow “The game on your home screen” in “My game”, Settings tab.",
   "update.keptGame":
     "When an email opens another game, your previous game stays kept: if it can open again here, it is in “My game”, Settings tab.",
+  "update.firstStrike":
+    "Each season, your first attack on a rival is free: it costs no energy. The tutorial now lets you choose which one.",
+  "update.longTrips":
+    "Quests: the far harvest and the far prey now say how long the trip must be. Any deposit and any prey count, as long as the trip is long enough.",
+  "update.backDown":
+    "You can go back down to the ocean zone below: tap the button with the arrows, top right of the ocean, then “Go down”. It is free; rising again has its price.",
+  "update.brightGuide":
+    "In the tutorials, the little cell showing you where to tap is bigger and brighter. It no longer hides what it points at.",
+  "update.questTrip":
+    "A finished quest takes you to its chest, as soon as you are not doing anything else. To turn this off: “My game”, Settings tab.",
   "update.evolutionChain":
     "Evolutions now climb step by step: raise an evolution to open the next on its branch. You keep all your levels.",
   "update.specimens":

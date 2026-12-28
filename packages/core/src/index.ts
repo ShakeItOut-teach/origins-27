@@ -91,8 +91,7 @@ export {
 } from "./buildings";
 export { nucleusNeeds, orderMissing, rotationRow } from "./rotation";
 export { rankAcquired, rankNeeds, rankResearchOffer, type RankResearchOffer } from "./troop-ranks";
-export { closedRanks } from "./closed-ranks";
-export type { ClosedRank } from "./closed-ranks";
+export { closedRanks, type ClosedRank } from "./closed-ranks";
 export { aliveParty, cellsMissing, groupLeft, troopForce } from "./troop-force";
 export type { CellsMissing, TroopForce } from "./troop-force";
 export {
@@ -119,8 +118,7 @@ export type { Party } from "./hunt";
 export { drawQuests, questIsAmount, questReady, questsRenewAt } from "./quests";
 export { tutorialLoot } from "./tutorials";
 export { attackWarning, isNewcomer, nightEnd, protectedUntil } from "./protection";
-export { incomingRaid } from "./incoming-raid";
-export type { IncomingView } from "./incoming-raid";
+export { incomingRaid, type IncomingView } from "./incoming-raid";
 export { notifyKindOpen, notifyMoments } from "./notify";
 export type { NotifyMoment } from "./notify";
 export { harvestRoom, loadLoot, onTheWay, partyCarry, reserveRoom, troopCarry } from "./loot";
@@ -177,6 +175,8 @@ export {
   settleNewborn,
   waitsForMove,
 } from "./moves";
+export { descentArrival, descentBlocked, descentOffer, leavesChosenCell } from "./descent";
+export type { DescentOffer, DescentRefusal } from "./descent";
 export { WORLD_PLACES, slotOf } from "./places";
 export { arrivalBeside, friendCell, friendPlaces, welcomeInvitee } from "./friend-places";
 export type { FriendPlaces } from "./friend-places";

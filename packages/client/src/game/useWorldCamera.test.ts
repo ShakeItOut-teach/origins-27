@@ -141,6 +141,17 @@ describe("le trajet de la carte vers un point", () => {
     expect(mover.camera).toBe(THERE);
   });
 
+  it("en route, son but est l'arrivée ; arrêtée ou arrivée, c'est là où elle est", () => {
+    const { mover } = hand();
+    expect(mover.goal()).toBe(START);
+    mover.glideTo(THERE);
+    image(130);
+    expect(mover.goal()).toBe(THERE);
+    mover.halt();
+    expect(mover.goal()).toBe(mover.camera);
+    expect(mover.goal()).not.toBe(THERE);
+  });
+
   it("« réduire les animations », ou une durée absente, va droit au but", () => {
     const { mover } = hand();
     still = true;

@@ -6,11 +6,13 @@ import { dropOrphanGame } from "./orphanGame";
 import { ACCOUNT_RETRY_MS } from "./retry";
 import { SESSION_KEY } from "./session";
 import { SAVE_KEY, createStore } from "./store";
+import { TUTORIALS_KEY } from "./tutorial";
 
 const START = 1_000_000;
 const KEPT = {
   [SAVE_KEY]: serializeState(createPlayer(7, START, START)),
   [ARRIVAL_STEPS_KEY]: "{}",
+  [TUTORIALS_KEY]: "{}",
 };
 
 function opened(initial: Record<string, string>) {
@@ -59,6 +61,7 @@ it.each([
     const t = opened({ ...KEPT, ...session });
     expect(t.store.isReady()).toBe(false);
     expect(t.items.has(ARRIVAL_STEPS_KEY)).toBe(false);
+    expect(t.items.has(TUTORIALS_KEY)).toBe(false);
     stop = t.store.start();
     await vi.advanceTimersByTimeAsync(ACCOUNT_RETRY_MS);
     expect(t.api.session.crowded()).toBe(true);
@@ -72,4 +75,5 @@ it("avec une session lisible, la partie gardée reste", () => {
   expect(t.store.isReady()).toBe(true);
   expect(t.store.getState().seed).toBe(7);
   expect(t.items.has(ARRIVAL_STEPS_KEY)).toBe(true);
+  expect(t.items.has(TUTORIALS_KEY)).toBe(true);
 });

@@ -6,9 +6,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { currentStep, readTutorialMemory, ringTarget, saveTutorialMemory } from "./tutorial";
 import { tutorialGoal, tutorialTimely } from "./tutorialGoals";
-import { MARK_SELECTORS, isAtPlace, placeSelector } from "./tutorialMarks";
+import { MARK_SELECTORS, SHOWN_TOGETHER, isAtPlace, placeSelector } from "./tutorialMarks";
 import { revealTarget, roomOnScreen } from "./tutorialReveal";
-import { moveFrame } from "./tutorialFrame";
+import { moveAlso, moveFrame } from "./tutorialFrame";
 import {
   advance,
   bandOf,
@@ -29,7 +29,7 @@ import { noteGesture } from "./gestures";
 import { panelOpen } from "./screenBusy";
 import { claimReward, rewardDue, shownReward } from "./tutorialReward";
 import { quietMove } from "./tutorialQuiet";
-import { canSkipAll, seasonMove, skipAll } from "./tutorialSeason";
+import { canSkipAll, refuseAll, seasonMove, skipAll } from "./tutorialSeason";
 import type { TutorialReward } from "./tutorialReward";
 import type { Band, Move, Ring, Scene, TutorialSession } from "./tutorialRun";
 import type { Place, TabsContext } from "./tabs";
@@ -58,6 +58,7 @@ export interface TutorialView {
   readonly skip: () => void;
   /** « J'ai déjà joué » (QV-19), seulement pendant un tuto fini une saison d'avant. */
   readonly skipAll: (() => void) | null;
+  readonly refuseAll: () => void;
   readonly gotIt: () => void;
   /** « Commencer » ou « Rejouer », depuis l'aide. */
   readonly start: (id: TutorialId) => void;
@@ -66,10 +67,12 @@ export interface TutorialView {
   readonly reward: TutorialReward | null;
 }
 
+const onScreen = (element: Element): boolean => element.getClientRects().length > 0;
+
 /** Le premier élément visible qui répond au sélecteur. */
 function shown(selector: string): Element | null {
   for (const element of document.querySelectorAll(selector)) {
-    if (element.getClientRects().length > 0) return element;
+    if (onScreen(element)) return element;
   }
   return null;
 }
@@ -102,7 +105,7 @@ function sceneOf(input: TutorialInput): Scene {
 function targetOf(
   session: TutorialSession,
   input: TutorialInput,
-): { readonly element: Element; readonly ring: Ring } | null {
+): { readonly element: Element; readonly also: readonly Element[]; readonly ring: Ring } | null {
   const running = session.running;
   if (running === null) return null;
   const step = currentStep(running, (place) => isAtPlace(input.here, place));
@@ -121,7 +124,9 @@ function targetOf(
   if (revealTarget(element, revealed, roomOnScreen)) {
     noteGesture("tutoScrolled");
   }
-  return { element, ring };
+  const together = target.kind === "mark" && SHOWN_TOGETHER.has(target.mark);
+  const all = together ? [...document.querySelectorAll(selector)] : [];
+  return { element, also: all.filter((one) => one !== element && onScreen(one)), ring };
 }
 
 /** Les touchers : on lit où le doigt est tombé, `tapped` décide. */
@@ -169,6 +174,7 @@ function useRing(
   const [ring, setRing] = useState<Ring | null>(null);
   useEffect(() => {
     let framed: Element | null = null;
+    let also: ReadonlySet<Element> = new Set();
     const follow = (): void => {
       const target = targetOf(current.current, latest.current);
       moveFrame(
@@ -178,6 +184,7 @@ function useRing(
           : { element: target.element, position: getComputedStyle(target.element).position },
       );
       framed = target?.element ?? null;
+      also = moveAlso(also, target?.also ?? []);
       const next = target?.ring ?? null;
       setRing((previous) => (sameRing(previous, next) ? previous : next));
     };
@@ -186,6 +193,7 @@ function useRing(
     return () => {
       if (timer !== null) window.clearInterval(timer);
       moveFrame(framed, null);
+      moveAlso(also, []);
     };
   }, [running, current, latest]);
   return ring;
@@ -262,6 +270,9 @@ export function useTutorial(input: TutorialInput): TutorialView {
           apply(skipAll(current.current, latest.current.state.now));
         }
       : null,
+    refuseAll: () => {
+      apply(refuseAll(current.current, latest.current.state.now));
+    },
     gotIt: () => {
       apply(closeKnow(current.current, latest.current.state.now));
     },

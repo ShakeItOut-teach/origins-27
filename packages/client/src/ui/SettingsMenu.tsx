@@ -14,6 +14,7 @@ import { GoMark } from "./GoMark";
 import { InstallEntry } from "./InstallEntry";
 import { KeptGameEntries } from "./KeptGameEntries";
 import { NotifyEntry } from "./NotifyPanel";
+import { QuestTripEntry } from "./QuestTripEntry";
 import { SettingsEntries } from "./SettingsEntries";
 import { ZoomEntry } from "./ZoomPanel";
 import "./SettingsMenu.css";
@@ -56,6 +57,7 @@ export function SettingsMenu(props: Props) {
       />
       {entry("updates", "menu.updates")}
       {entry("sound", "menu.sound")}
+      <QuestTripEntry lang={lang} tier={tier} />
       <ZoomEntry lang={lang} onOpen={onPanel} />
       <NotifyEntry lang={lang} tier={tier} community={community} onOpen={onPanel} />
       {community !== null && entry("feedback", "menu.feedback")}
