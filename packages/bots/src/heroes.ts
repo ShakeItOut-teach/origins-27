@@ -1,7 +1,14 @@
 import { heroCellsNeeded, heroPower, questReady, slotAccepts } from "@o27/core";
-import { devourPreview, starUpRefusal } from "@o27/core/hero-page";
+import {
+  devourPreview,
+  essencesOf,
+  essencesOpen,
+  essencesWanted,
+  followRefusal,
+  starUpRefusal,
+} from "@o27/core/hero-page";
 import type { Heroes, PlayerState } from "@o27/core";
-import { HEROES, HERO_IDS, HERO_SLOTS } from "@o27/data";
+import { HEROES, HERO_IDS, HERO_RARITIES, HERO_SLOTS } from "@o27/data";
 import type { HeroId, HeroSlot, Order } from "@o27/data";
 
 const LEVELS_AHEAD = 6;
@@ -45,6 +52,21 @@ function mealOrder(state: PlayerState): Order | null {
   return null;
 }
 
+export function followOrder(state: PlayerState): Order | null {
+  const { heroes } = state;
+  if (!essencesOpen(state)) return null;
+  const rank = (hero: HeroId) => HERO_RARITIES.indexOf(HEROES.heroes[hero].rarity);
+  const placed = (hero: HeroId) => Number(HERO_SLOTS.some((slot) => heroes[slot] === hero));
+  const [hero] = HERO_IDS.filter((one) => followRefusal(heroes, one) === null).sort(
+    (one, other) =>
+      rank(other) - rank(one) ||
+      placed(other) - placed(one) ||
+      essencesWanted(heroes, one) - essencesWanted(heroes, other),
+  );
+  if (hero === undefined || hero === essencesOf(heroes).followed) return null;
+  return { type: "followHero", hero };
+}
+
 /** Le prochain ordre des héros, ou `null` quand il n'y a plus rien d'utile à faire. */
 export function nextHeroOrder(state: PlayerState): Order | null {
   const heroes = state.heroes;
@@ -64,7 +86,7 @@ export function nextHeroOrder(state: PlayerState): Order | null {
     const hero = heroes[slot];
     if (hero !== null && starUpRefusal(heroes, hero) === null) return { type: "starUpHero", hero };
   }
-  return mealOrder(state);
+  return followOrder(state) ?? mealOrder(state);
 }
 
 export function collectRewards(state: () => PlayerState, send: (order: Order) => boolean): void {
