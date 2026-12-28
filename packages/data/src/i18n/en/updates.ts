@@ -3,7 +3,7 @@ import type { UpdateTextKey } from "../fr/updates";
 
 export const enUpdates = {
   "update.backDown":
-    "You can go back down to the ocean zone below: tap the arrow, top right of the ocean, then “Go down”. It is free; rising again has its price.",
+    "You can go back down to the ocean zone below: tap the button with the arrows, top right of the ocean, then “Go down”. It is free; rising again has its price.",
   "update.evolutionChain":
     "Evolutions now climb step by step: raise an evolution to open the next on its branch. You keep all your levels.",
   "update.specimens":

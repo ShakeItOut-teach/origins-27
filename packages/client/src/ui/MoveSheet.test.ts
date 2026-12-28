@@ -79,14 +79,14 @@ describe("la fiche « Se déplacer ici »", () => {
     expect(html).toContain("Eaux riches");
   });
 
-  it("une case d'une autre zone : le refus dit d'aller par le bouton à la flèche", () => {
+  it("une case d'une autre zone : le refus dit d'aller par le bouton aux flèches", () => {
     const state = player();
     const home = playerCell(state);
     const other = { x: Math.round(home.x * 0.5), y: Math.round(home.y * 0.5) };
     expect(zoneAt(other.x, other.y)).not.toBe(state.zone);
     const html = sheet(state, other);
     expect(html).toContain("autre zone");
-    expect(html).toContain("le bouton à la flèche qui monte");
+    expect(html).toContain("le bouton aux flèches");
     expect(sendDisabled(html)).toBe(true);
   });
 

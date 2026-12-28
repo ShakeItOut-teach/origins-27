@@ -122,6 +122,7 @@ const PATHS = {
   power: ["M12 3l2.6 5.8 6.4.6-4.8 4.3 1.4 6.3L12 16.8 6.4 20l1.4-6.3L3 9.4l6.4-.6z"],
   // La carte (ADR 0143) : revenir à soi, remonter, le trajet, la garde.
   rise: ["M5 4h14M12 20V8M7 13l5-5 5 5"],
+  zones: ["M12 3.5v17M7.5 8L12 3.5 16.5 8M7.5 16l4.5 4.5 4.5-4.5"],
   route: ["M5 19L19 5M13 5h6v6M5 13v6h6"],
   // Le zoom de la carte : la loupe, plus ou moins.
   zoomIn: [ring(10.5, 10.5, 6.5), "M15.5 15.5L20.5 20.5M8 10.5h5M10.5 8v5"],
