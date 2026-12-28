@@ -72,6 +72,7 @@ export interface GameStore extends RequestReaders, NameActions {
   readonly leave: () => void;
   /** La page revient : le jeu redemande ce qui s'est passé. */
   readonly back: () => void;
+  readonly refresh: () => void;
   /** Faux tant qu'on attend le premier état du serveur pour un joueur sans partie connue. */
   readonly isReady: () => boolean;
   readonly isSettled: () => boolean;
@@ -178,12 +179,16 @@ function visitReaders(
   remote: Remote | undefined,
   orders: OrderQueue | null,
   notify: () => void,
+  visit: (kind: VisitKind) => void,
 ) {
   const write = (visits: Visits): void => {
     heard.visits = visits;
     notify();
   };
   return {
+    refresh: () => {
+      visit("follow");
+    },
     getAbsence: () => heard.visits.absence,
     getSanction: () => heard.visits.sanction,
     getFreshSince: () => heard.visits.freshSince,
@@ -376,7 +381,7 @@ export function createStore(deps: StoreDeps): GameStore {
 
   return {
     getState: () => state,
-    ...visitReaders(heard, remote, orders, notify),
+    ...visitReaders(heard, remote, orders, notify, visit),
     isReady: () => ready,
     ...nameActions(own, () => state, commit),
     ...hearing(listeners, eventListeners, orders),

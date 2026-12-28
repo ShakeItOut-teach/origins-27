@@ -2,6 +2,8 @@
 import type { UpdateTextKey } from "../fr/updates";
 
 export const enUpdates = {
+  "update.playfulQuests":
+    "New daily quests: say hello to your alliance, donate to it, move closer to an ally, speed up a worksite, beat a predator, and more.",
   "update.firstStrike":
     "Each season, your first attack on a rival is free: it costs no energy. The tutorial now lets you choose which one.",
   "update.longTrips":

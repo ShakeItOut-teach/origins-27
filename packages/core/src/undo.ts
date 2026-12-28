@@ -11,6 +11,16 @@ import { cancelSplicing } from "./splicing";
 import type { OrderErrorCode, PlayerState, Step, UndoWindow } from "./types";
 import { undoWindow } from "./undo-window";
 
+function withdrawResearch(state: PlayerState): Step {
+  const { research, now } = state;
+  if (research === null) return { state, events: [] };
+  const { evolution, toLevel } = research;
+  return {
+    state: { ...state, research: null },
+    events: [{ type: "evolutionUndone", at: now, evolution, level: toLevel }],
+  };
+}
+
 /**
  * Ce que l'annulation retire de l'état : le chantier (la file est vide), l'évolution, ou les
  * dernières cellules ajoutées à la file des naissances (ADR 0096).
@@ -18,7 +28,7 @@ import { undoWindow } from "./undo-window";
 function withdraw(state: PlayerState, undo: UndoWindow): Step {
   if (undo.target === "construction")
     return { state: { ...state, construction: null }, events: [] };
-  if (undo.target === "research") return { state: { ...state, research: null }, events: [] };
+  if (undo.target === "research") return withdrawResearch(state);
   return { state: dropLastBirths(state, undo.level, undo.paid), events: [] };
 }
 

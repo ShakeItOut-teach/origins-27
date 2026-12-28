@@ -477,7 +477,7 @@ export function App({
                 }}
               />
             ),
-            chat: <ChatPanel lang={lang} community={community} now={state.now} />,
+            chat: <ChatPanel {...{ lang, community }} now={state.now} onQuest={store.refresh} />,
           }}
           incoming={<IncomingAttacks state={state} lang={lang} feeds={feeds} />}
           onOrder={(order) => {

@@ -46,6 +46,17 @@ export const enRanking = {
   "league.note": "League reward",
 
   "quest.spyRival": "Rivals to spy on: {n}",
+  "quest.openHeroChests": "Open {n} hero chests",
+  "quest.boostBuild": "Speed up a worksite",
+  "quest.startEvolution": "Start an evolution",
+  "quest.beatPredator": "Win a hunt against an ocean predator",
+  "quest.giveAlliance": "Donations to make to your alliance: {n}",
+  "quest.sayHello": "Say hello in your alliance chat",
+  "quest.sendEmoji": "Send an emoji in your alliance chat",
+  "quest.helpAllies": "Help your allies {n} times",
+  "quest.takeGift": "Take your alliance’s gift of the day",
+  "quest.nearAlly": "Move {n} cells closer to {name}",
+  "quest.seeAlly": "See on the map",
   "quest.challengeRaid": "Win an attack against a rival",
   "quest.challengeRaids": "Win {n} attacks against rivals",
 

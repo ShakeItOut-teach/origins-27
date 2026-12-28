@@ -87,6 +87,11 @@ Le serveur fait foi. Il reçoit des ordres, appelle `core`, écrit en base.
   que le client ne peut pas envoyer, 1000 cellules comptées par lot au plus).
 - `boostMeasure.ts` : la mesure des accélérateurs (règle C-17, ADR 0219) — à chaque `useBoost` accepté, une heure,
   « Finir » ou toute la réserve (`noter_gestes`, noms `BOOST_GESTURES` que le client ne peut pas envoyer).
+- `questMeasure.ts` : la mesure des quêtes (règle C-17, ADR 0244) — à chaque coffre de tâche pris (`claimQuest`), un nom par quête
+  nouvelle, un seul pour toutes les autres (`noter_gestes`, noms `QUEST_GESTURES` que le client ne peut pas envoyer).
+- `chatQuest.ts` : les quêtes « dites bonjour » et « envoyez un émoji » (ADR 0244) — appelé par `chat.ts` après un message accepté
+  seulement ; `chatWords.ts` reconnaît le bonjour et l'émoji, `handleSaid` (`service.ts`) fait avancer la quête. Seul l'avancement est
+  gardé, jamais le message ; une panne va au journal et le message part quand même (B-07). La réponse dit `quest: true` si elle a avancé.
 - `portraitMeasure.ts` : la mesure de la photo (règle C-17, ADR 0187) — à chaque `choosePortrait`
   accepté, la figure, l'eau et le contour qui changent (`noter_gestes`, sous les noms de
   `portraitGestures`, que le client ne peut pas envoyer). La partie d'avant et celle d'après

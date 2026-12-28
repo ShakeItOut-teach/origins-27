@@ -116,7 +116,7 @@ function withFirstRaid(former: string): string {
   );
 }
 
-export function inVersion46(former: string): string {
+export function inVersion47(former: string): string {
   return withoutJunctions(
     withFirstRaid(former).replace(/("sharedUpkeep":\d+)\}/, '$1,"donations":0,"helping":0}'),
   )
@@ -128,5 +128,5 @@ export function inVersion46(former: string): string {
 }
 
 export function renumbered(former: string, version: number): string {
-  return inVersion46(former).replace(`"version":${String(version)}`, '"version":46');
+  return inVersion47(former).replace(`"version":${String(version)}`, '"version":47');
 }

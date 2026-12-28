@@ -1,9 +1,23 @@
 import { QUEST_IDS } from "@o27/data";
 import { isCount, isRecord } from "./save-guards";
-import type { DailyQuests, Quest } from "./types";
+import { isCoord } from "./save-parts";
+import type { DailyQuests, Quest, QuestAlly } from "./types";
 
 function broken(): never {
   throw new TypeError("sauvegarde invalide : quête");
+}
+
+function writeAlly({ slot, x, y, fromX, fromY }: QuestAlly): QuestAlly {
+  return { slot, x, y, fromX, fromY };
+}
+
+function readAlly(value: unknown): QuestAlly {
+  if (!isRecord(value)) return broken();
+  const { slot, x, y, fromX, fromY } = value;
+  if (!isCount(slot) || !isCoord(x) || !isCoord(y) || !isCoord(fromX) || !isCoord(fromY)) {
+    return broken();
+  }
+  return { slot, x, y, fromX, fromY };
 }
 
 function readQuest(entry: unknown): Quest {
@@ -13,15 +27,17 @@ function readQuest(entry: unknown): Quest {
   if (id === undefined || !isCount(target) || target < 1) return broken();
   if (!isCount(progress) || progress > target) return broken();
   if (typeof challenge !== "boolean" || typeof claimed !== "boolean") return broken();
-  return { id, target, progress, challenge, claimed };
+  const quest = { id, target, progress, challenge, claimed };
+  return id === "nearAlly" ? { ...quest, toward: readAlly(entry.toward) } : quest;
 }
 
 export function writeQuests(quests: DailyQuests | null): DailyQuests | null {
   if (quests === null) return null;
   return {
     day: quests.day,
-    items: quests.items.map(({ id, target, progress, challenge, claimed }) => ({
+    items: quests.items.map(({ id, target, progress, challenge, claimed, toward }) => ({
       ...{ id, target, progress, challenge, claimed },
+      ...(toward === undefined ? {} : { toward: writeAlly(toward) }),
     })),
   };
 }

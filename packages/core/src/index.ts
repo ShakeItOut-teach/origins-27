@@ -115,7 +115,7 @@ export {
 export { birthSchedule, type BirthBatch } from "./birth-queue";
 export { trainingRefusal } from "./births";
 export type { Party } from "./hunt";
-export { drawQuests, questIsAmount, questReady, questsRenewAt } from "./quests";
+export * from "./quests-api";
 export { tutorialLoot } from "./tutorials";
 export { attackWarning, isNewcomer, nightEnd, protectedUntil } from "./protection";
 export { incomingRaid, type IncomingView } from "./incoming-raid";

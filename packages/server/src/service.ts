@@ -5,6 +5,8 @@
  */
 import {
   advance,
+  allianceSaid,
+  awaitsWords,
   applyOrder,
   createPlayer,
   deserializeState,
@@ -298,6 +300,37 @@ export async function handleOrder(
     }
   }
   return { status: "busy" };
+}
+
+export async function handleSaid(
+  deps: ServerDeps,
+  playerId: string,
+  said: Parameters<typeof allianceSaid>[1],
+): Promise<boolean> {
+  const stored = await deps.repo.load(playerId);
+  if (stored === null) return false;
+  if (!awaitsWords(deserializeState(stored.state), said, deps.clock())) return false;
+  await settleFirst(deps, playerId);
+  for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt += 1) {
+    const loaded = await loadOrCreate(deps, playerId, deps.clock(), null);
+    if (loaded === null || loaded.version === 0) return false;
+    const now = Math.max(deps.clock(), loaded.state.now);
+    if (now >= seasonEndsAt(loaded.state)) return false;
+    const step = advance(loaded.state, now);
+    const { state } = allianceSaid(step.state, said);
+    if (state.quests === step.state.quests) return false;
+    const written = await deps.repo.commit({
+      playerId,
+      expectedVersion: loaded.version,
+      state: serializeState(state),
+      order: null,
+    });
+    if (!written) continue;
+    await follow(deps, playerId, state, [], null);
+    if (step.events.length > 0) deps.onCatchUp?.(step.events);
+    return true;
+  }
+  return false;
 }
 
 /** Renvoie l'état à jour. Crée le joueur à sa première visite. */

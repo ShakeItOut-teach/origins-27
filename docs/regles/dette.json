@@ -895,7 +895,7 @@
       "packages/core/src/predators.ts": 17,
       "packages/core/src/protection.ts": 32,
       "packages/core/src/quests.test.ts": 9,
-      "packages/core/src/quests.ts": 39,
+      "packages/core/src/quests.ts": 38,
       "packages/core/src/queue.test.ts": 7,
       "packages/core/src/recall.ts": 4,
       "packages/core/src/reports.test.ts": 14,

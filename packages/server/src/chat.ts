@@ -178,6 +178,7 @@ export type ChatReply =
       readonly status: "done";
       readonly messages: readonly ChatMessage[];
       readonly hidden: readonly HiddenPlayer[];
+      readonly quest?: true;
     }
   /** Pas de banc : pas de discussion. */
   | { readonly status: "closed" }
@@ -194,16 +195,19 @@ export async function handleChat(
   chat: ChatRepository,
   playerId: string,
   body: unknown,
+  onSaid?: (text: string) => Promise<boolean>,
 ): Promise<ChatReply> {
   const parsed = ChatRequestSchema.safeParse(body ?? {});
   if (!parsed.success) return { status: "invalid" };
   const request = parsed.data;
+  let moved = false;
   if ("texte" in request) {
     const text = cleanMessage(request.texte);
     if (text === null) return { status: "invalid" };
     const written = await chat.write(playerId, text);
     if (written === "noBench") return { status: "closed" };
     if (written === "tooMany") return { status: "tooMany" };
+    moved = (await onSaid?.(text)) === true;
   } else if ("signaler" in request) {
     await chat.report(playerId, request.signaler);
   } else if ("masquer" in request) {
@@ -215,7 +219,8 @@ export async function handleChat(
   }
   const messages = await chat.read(playerId);
   if (messages === null) return { status: "closed" };
-  return { status: "done", messages, hidden: await chat.hidden(playerId) };
+  const hidden = await chat.hidden(playerId);
+  return { status: "done", messages, hidden, ...(moved ? { quest: true } : {}) };
 }
 
 /** Les masques de la discussion en mémoire (QV-14) : pour chacun, les auteurs qu'il a masqués. */

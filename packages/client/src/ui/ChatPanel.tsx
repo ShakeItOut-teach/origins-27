@@ -26,9 +26,10 @@ interface Props {
   readonly community: Community | null;
   readonly now: number;
   readonly titled?: boolean | undefined;
+  readonly onQuest?: () => void;
 }
 
-export function ChatPanel({ lang, community, now, titled = false }: Props) {
+export function ChatPanel({ lang, community, now, titled = false, onQuest }: Props) {
   const t = (key: TextKey): string => translate(lang, key);
   const [read, setLines] = useState<readonly ChatLine[] | null>(null);
   const [masked, setHidden] = useState<readonly HiddenLine[]>([]);
@@ -78,7 +79,9 @@ export function ChatPanel({ lang, community, now, titled = false }: Props) {
     void community.chat({ texte: text }).then((result) => {
       setSending(false);
       take(result);
-      if (result.status === "done") setDraft("");
+      if (result.status !== "done") return;
+      setDraft("");
+      if (result.quest === true) onQuest?.();
     });
   };
 

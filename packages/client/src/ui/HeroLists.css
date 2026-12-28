@@ -146,6 +146,11 @@
   font-size: var(--font-size-3);
 }
 
+.button.hero-task-see {
+  justify-self: start;
+  margin-top: var(--space-1);
+}
+
 .hero-task-count {
   color: var(--text-soft);
   font-family: var(--font-number);

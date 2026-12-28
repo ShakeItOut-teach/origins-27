@@ -11,6 +11,7 @@ import type { AuthClient, DbClient } from "./db";
 import { json, preflight, serverError, STATUS } from "./http";
 import type { GameRequest, GameResponse } from "./http";
 import { handleChat } from "./chat";
+import { questOfChat } from "./chatQuest";
 import { addressFrom, markOf } from "./mark";
 import type { Signer } from "./mark";
 import { handleFeedback } from "./community";
@@ -109,7 +110,12 @@ async function discuss(visit: Visit, season: Season): Promise<GameResponse> {
   const body = await visit.request.body();
   try {
     const game = gameOf(visit, season);
-    const reply = await handleChat(game.chat, visit.playerId, body);
+    const reply = await handleChat(
+      game.chat,
+      visit.playerId,
+      body,
+      questOfChat(game, visit.playerId),
+    );
     return json(STATUS[reply.status], reply);
   } catch (error) {
     visit.deps.log(error);

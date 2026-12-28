@@ -190,5 +190,8 @@ export function research(
     research: { evolution, toLevel: offer.toLevel, endsAt: state.now + offer.durationMs },
   };
   const launched = { target: "research", what: evolution, level: offer.toLevel } as const;
-  return { state: openUndo(started, launched, offer.cost), events: [] };
+  return {
+    state: openUndo(started, launched, offer.cost),
+    events: [{ type: "evolutionStarted", at: state.now, evolution, level: offer.toLevel }],
+  };
 }

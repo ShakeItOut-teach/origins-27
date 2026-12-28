@@ -32,6 +32,7 @@ export type {
   CellMove,
   Construction,
   DailyQuests,
+  QuestAlly,
   DailyRecord,
   Expedition,
   Sortie,
