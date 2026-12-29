@@ -58,6 +58,7 @@ import { Arrival, HelpSheet, LexiconSheet, MapView } from "./ui/OnDemandViews";
 import { QuestTrip } from "./ui/QuestTrip";
 import { QueuedWindows } from "./ui/QueuedWindows";
 import { useArrival } from "./game/useArrival";
+import { useContestNote } from "./game/useContestNote";
 import { CellLive } from "./ui/CellLive";
 import { LensBack } from "./ui/LensBack";
 import { useChestOpening } from "./ui/useChestOpening";
@@ -122,8 +123,6 @@ export function App({
   const [advancedOpen, setAdvancedOpen] = useState(false);
   /** La place obtenue en sortant des eaux, quand la lignée vient d'arriver. */
   const [landed, setLanded] = useState<number | null>(null);
-  /** Le rang obtenu au concours qui vient de finir. */
-  const [contestRank, setContestRank] = useState<number | null>(null);
   /** Instant de la dernière attaque subie : l'écran rougit quelques secondes. */
   const [hitAt, setHitAt] = useState(0);
   /** La bannière qui vient d'accueillir le joueur, et s'il a été recruté d'office. */
@@ -143,6 +142,7 @@ export function App({
   const [hunts, setHunts] = useState<readonly HuntNote[]>([]);
   const state = useSyncExternalStore(store.subscribe, store.getState);
   const doneNote = stillDone(lastDone, state);
+  const contest = useContestNote(store, state);
   /** Le coffre que le joueur est en train d'ouvrir, et sa scène. */
   const chest = useChestOpening(store, state, lang);
   /** La page « Aide » derrière la bouée (l'aide) : questions fréquentes et tutos (ADR 0068). */
@@ -162,7 +162,6 @@ export function App({
           setLosses((notes) => withLoss(notes, event));
           setHunts((notes) => withHunt(notes, event));
           if (event.type === "apexReached") setLanded(event.place);
-          if (event.type === "contestEnded") setContestRank(event.rank);
           if (event.type === "allianceJoined") {
             setEnlisted({ banner: event.banner, auto: event.auto });
           }
@@ -531,7 +530,7 @@ export function App({
             moments={{
               doneNote,
               starved,
-              contestRank,
+              contest: contest.note,
               landed,
               enlisted,
               beastNote,
@@ -545,9 +544,7 @@ export function App({
               starved: () => {
                 setStarved(0);
               },
-              contestRank: () => {
-                setContestRank(null);
-              },
+              contest: contest.close,
               landed: () => {
                 setLanded(null);
               },
