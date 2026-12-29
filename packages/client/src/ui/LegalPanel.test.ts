@@ -48,38 +48,49 @@ describe("la page de confidentialité", () => {
     }
   });
 
-  it("dit que le détail des actions part, quand, et que sans visite il attend (ADR 0267)", () => {
+  it("dit que la liste des actions part, ce qui reste plus longtemps, et que sans visite l'effacement attend (ADR 0267)", () => {
     const [fr, en] = (["fr", "en"] as const).map((lang) =>
       renderToStaticMarkup(createElement(LegalPanel, { lang })),
     );
     const days = String(ORDER_RECEIPTS.keepDays);
     expect(fr).toContain(
-      `Le détail de vos actions, avec l’heure de chacune, est effacé au bout de ${days} jours.`,
+      `La liste de vos actions, avec l’heure et le résultat de chacune, est effacée au bout de ${days} jours. Vos attaques, vos renforts et vos espionnages restent plus longtemps, avec leur heure\u00A0: ils partent au plus tard avec votre compte.`,
     );
     expect(en).toContain(
-      `The detail of your actions, with the time of each one, is deleted after ${days} days.`,
+      `The list of your actions, with the time and the result of each one, is deleted after ${days} days. Your attacks, your reinforcements and your spying stay longer, with their time: they go with your account at the latest.`,
     );
-    expect(fr).toContain("Le jeu fait ces effacements après la visite d’un joueur");
-    expect(fr).toContain("tant que personne ne vient, ils attendent.");
+    expect(fr).toContain("le jeu tire de cette liste un résumé par jour joué");
+    expect(en).toContain("the game draws one summary from this list for each day played");
+    expect(fr).toContain(
+      "Une fois ces délais passés, l’effacement se fait après une visite dans le jeu, la vôtre ou une autre\u00A0: tant que personne ne vient, il attend.",
+    );
     expect(en).toContain(
-      "The game does these deletions after a player’s visit: as long as nobody comes, they wait.",
+      "Once these times are up, the deletion happens after a visit to the game, yours or another: as long as nobody comes, it waits.",
     );
     for (const html of [fr, en]) {
       expect(html).not.toContain("{actionDays}");
       expect(html).not.toMatch(/gardée avec votre partie|kept with your game/);
+      expect(html).not.toMatch(/détail de vos actions|detail of your actions/);
+      expect(html).not.toMatch(/ces effacements|these deletions/);
     }
   });
 
-  it("dit tout ce qu'une ligne par jour de présence garde, heures comprises, et jusqu'à quand", () => {
+  it("dit tout ce que gardent la ligne d'un jour et celle de la première visite, et jusqu'à quand", () => {
     const [fr, en] = (["fr", "en"] as const).map((lang) =>
       renderToStaticMarkup(createElement(LegalPanel, { lang })),
     );
-    expect(fr).toContain("une ligne par jour où vous venez");
-    expect(fr).toContain("la première et la dernière heure où vous êtes là");
-    expect(fr).toContain("Ces lignes restent tant que votre compte existe.");
-    expect(en).toContain("one line for each day you come");
-    expect(en).toContain("the first and the last time you are there");
-    expect(en).toContain("These lines stay as long as your account exists.");
+    expect(fr).toContain(
+      "une ligne par jour où vous venez\u00A0: la première et la dernière heure où vous êtes là, le nombre de visites et d’actions, le temps passé, où en est votre partie, la sorte d’appareil, la langue, et si le jeu est installé.",
+    );
+    expect(fr).toContain(
+      "votre toute première visite\u00A0: sa date et son heure, la sorte d’appareil, la langue, et le lien ou le site d’où vous venez. Ces lignes restent tant que votre compte existe.",
+    );
+    expect(en).toContain(
+      "one line for each day you come: the time of day when you are first there and last there, the number of visits and actions, the time spent, how far your game has gone, the kind of device, the language, and whether the game is installed.",
+    );
+    expect(en).toContain(
+      "your very first visit: its date and time, the kind of device, the language, and the link or site you came from. These lines stay as long as your account exists.",
+    );
   });
 
   it("dit ce que le lien d'ami garde, combien de temps, et la triche entre amis (ADR 0216)", () => {
