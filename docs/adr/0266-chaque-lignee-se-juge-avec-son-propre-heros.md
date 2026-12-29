@@ -74,8 +74,19 @@ L'exemple de l'ADR 0236 (brachiosaure à 20/70) ne le fait plus rougir : 7,25 au
 
 - **À armée égale, une lignée qui défend perd presque toujours chez le grand pilleur**, et une lignée qui attaque chez le paisible. Chez le grand pilleur, cela vient de la limite du héros : elle additionne l'attaque et la
   défense de l'unité APEX, alors que la défense compte triple entre lignées. Une lignée qui attaque a donc droit à un plus gros héros. Avec le même héros pour toutes, c'est l'inverse : sur quarante mondes, l'ankylosaure passe
-  de 0,6 à près de 7 rencontres gagnées sur 8, et le tyrannosaure de 5,9 à moins de 1. Déplacer cette limite ne suffirait donc pas à égaliser les lignées : de 40 à 99 %, l'avantage passe d'un camp à l'autre. À 90 % avec les essences,
-  le grand pilleur est à 8 et le contrôle redevient rouge. C'est une règle du jeu : au propriétaire de dire si elle doit changer.
+  de 0,6 à près de 7 rencontres gagnées sur 8, et le tyrannosaure de 5,9 à moins de 1. De 40 à 99 %, chez les joueurs qui attaquent, déplacer cette limite fait passer l'avantage d'un camp à l'autre ; à 90 % avec les essences,
+  le grand pilleur est à 8 et le contrôle redevient rouge. **Plus bas, les lignées se rapprochent**, mais le héros pèse moins, et le contrôle de sa part (5 % de l'armée pour son unité, au moins) rougirait dès 40 %.
+  C'est une règle du jeu : au propriétaire de dire si elle doit changer.
+
+  Rencontres gagnées sur 8, de la lignée la plus faible à la plus forte, sur quarante mondes sans les essences ; elles déplacent ces nombres de 0,2 au plus. Part de l'unité du héros au milieu des huit mondes :
+
+  | Limite du héros | grand pilleur | dix visites | récolteur | paisible  | part du héros, grand pilleur et dix visites |
+  | --------------- | ------------- | ----------- | --------- | --------- | ------------------------------------------- |
+  | 50 % (le jeu)   | 0,6 à 7,0     | 1,0 à 6,7   | 0,6 à 5,8 | 0,1 à 6,0 | 6,5 et 5,5 %                                |
+  | 40 %            | 0,6 à 7,0     | 0,8 à 6,8   | 0,8 à 6,3 | 0,1 à 6,0 | 5,6 et 4,4 %                                |
+  | 25 %            | 3,0 à 4,6     | 3,0 à 4,6   | 2,1 à 5,0 | 0,7 à 5,8 | 3,6 et 2,8 %                                |
+  | 20 %            | 1,9 à 4,8     | 1,9 à 4,8   | 3,2 à 4,5 | 1,9 à 5,4 | 2,9 et 2,3 %                                |
+
 - **Face aux autres joueurs, la lignée ne pèse presque rien.** Contre les 15 autres robots actifs des huit mondes, le grand pilleur gagne 76 ou 77 rencontres sur 100 dans toutes les lignées sans les essences, 75 ou 76 avec ;
   le joueur à dix visites, 23 ou 24 sans, 23 à 25 avec. C'est ce que le propriétaire a voulu : « 30A : pas de contre » (ADR 0111). Rien ne presse donc.
 
