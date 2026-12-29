@@ -87,9 +87,12 @@ export function PlayerSheet({ state, lang, slot, toldName, friend, onClose }: Pr
               onEnded={onClose}
             />
           )}
-          {(friend !== undefined || link?.choice.act === "end") && !ending && (
-            <FriendFights {...{ state, lang }} className="account-note" />
-          )}
+          <FriendFights
+            {...{ state, lang, link }}
+            className="account-note"
+            isKnown={friend !== undefined}
+            isAway={ending}
+          />
           <ReportName key={slot} {...{ state, lang, slot }} isAway={ending} />
         </PlayerCard>
       </SheetFrame>

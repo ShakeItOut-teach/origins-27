@@ -100,7 +100,12 @@ describe("la fiche d'un rival à punir (ADR 0256)", () => {
   it("la phrase des amis n'existe pas avant le palier (F-03)", () => {
     const line = (tier: number): string =>
       html(
-        createElement(FriendFights, { state: fighter({}, { tier }), lang: "fr", className: "" }),
+        createElement(FriendFights, {
+          state: fighter({}, { tier }),
+          lang: "fr",
+          className: "",
+          isKnown: true,
+        }),
       );
     expect(line(7)).toBe("");
     expect(line(8)).toContain("friend-fights");

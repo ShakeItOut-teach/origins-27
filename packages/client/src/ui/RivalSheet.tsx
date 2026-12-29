@@ -85,7 +85,7 @@ export function RivalSheet({ state, rival, lang, onClose, onOrder }: Props) {
       facts={
         <>
           <RobotTag {...known} />
-          {!isFriend && <RevengeNote {...known} />}
+          <RevengeNote {...{ ...known, isFriend }} />
           {!choosing && !rival.human && (
             <SendFact
               lang={lang}
@@ -141,7 +141,7 @@ export function RivalSheet({ state, rival, lang, onClose, onOrder }: Props) {
         </div>
       )}
       <RivalNotes {...{ ...known, spying, choosing }} />
-      {isFriend && <FriendFights {...{ state, lang }} className="send-note" />}
+      <FriendFights {...{ state, lang }} className="send-note" isKnown={isFriend} />
     </SendSheet>
   );
 }

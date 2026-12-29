@@ -7,10 +7,11 @@ interface Props {
   readonly state: PlayerState;
   readonly lang: Lang;
   readonly rival: Rival;
+  readonly isFriend: boolean;
 }
 
-export function RevengeNote({ state, lang, rival }: Props) {
-  const offer = revengeOffer(state, rival);
+export function RevengeNote({ state, lang, rival, isFriend }: Props) {
+  const offer = isFriend ? null : revengeOffer(state, rival);
   if (offer === null) return null;
   const time = formatCountdown(offer.leftMs, lang);
   return (

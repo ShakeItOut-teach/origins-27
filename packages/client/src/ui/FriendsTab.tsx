@@ -174,9 +174,12 @@ function FriendView(
             onEnding={setAsked}
           />
         )}
-        {(isKnown || link?.choice.act === "end") && !asked && (
-          <FriendFights state={store.getState()} lang={lang} className="account-note" />
-        )}
+        <FriendFights
+          {...{ lang, link, isKnown }}
+          state={store.getState()}
+          className="account-note"
+          isAway={asked}
+        />
         {slot !== undefined && (
           <ReportName key={slot} {...{ lang, slot }} state={store.getState()} isAway={asked} />
         )}
