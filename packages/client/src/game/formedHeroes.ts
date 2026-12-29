@@ -7,55 +7,31 @@ import { isRecord } from "./read";
 import { readJson, writeJson } from "./shelf";
 import type { Shelf } from "./shelf";
 
-export const KNOWN_HEROES_KEY = "o27.heros-connus.v1";
+export const SEEN_PARTIES_KEY = "o27.fetes-vues.v1";
 
-export interface KnownHeroes {
+export interface SeenParties {
+  readonly game: string;
   readonly heroes: readonly HeroId[];
-  readonly at: number;
 }
 
-const gameOf = (state: PlayerState): string => `${String(state.seed)}/${String(state.seasonStart)}`;
+export const gameOf = (state: PlayerState): string =>
+  `${String(state.seed)}/${String(state.seasonStart)}`;
 
-export const ownedIn = (state: PlayerState): readonly HeroId[] =>
-  HERO_IDS.filter((hero) => state.heroes.owned[hero] !== undefined);
-
-export function readKnownHeroes(shelf: Shelf | null, state: PlayerState): KnownHeroes | null {
-  const kept = readJson(shelf, KNOWN_HEROES_KEY);
-  if (!isRecord(kept) || kept.game !== gameOf(state) || !Array.isArray(kept.heroes)) return null;
+export function readParties(shelf: Shelf | null, game: string): readonly HeroId[] | null {
+  const kept = readJson(shelf, SEEN_PARTIES_KEY);
+  if (!isRecord(kept) || kept.game !== game || !Array.isArray(kept.heroes)) return null;
   const found: readonly unknown[] = kept.heroes;
-  return {
-    heroes: HERO_IDS.filter((hero) => found.includes(hero)),
-    at: typeof kept.at === "number" ? kept.at : 0,
-  };
+  return HERO_IDS.filter((hero) => found.includes(hero));
 }
 
-export function saveKnownHeroes(
-  shelf: Shelf | null,
-  state: PlayerState,
-  heroes: readonly HeroId[],
-): void {
-  writeJson(shelf, KNOWN_HEROES_KEY, { game: gameOf(state), heroes, at: state.now });
+export function saveParties(shelf: Shelf | null, seen: SeenParties): void {
+  writeJson(shelf, SEEN_PARTIES_KEY, seen);
 }
 
-export function formedAway(state: PlayerState, known: KnownHeroes): readonly HeroId[] {
-  const paid = new Set(
-    state.reports.filter(({ at }) => at >= known.at).map(({ essences }) => essences?.hero),
+export const formedIn = (events: readonly GameEvent[]): readonly HeroId[] =>
+  events.flatMap((event) =>
+    event.type === "heroGained" && event.byFights === true ? [event.hero] : [],
   );
-  return ownedIn(state).filter((hero) => !known.heroes.includes(hero) && paid.has(hero));
-}
-
-export interface GainedHeroes {
-  readonly byFights: readonly HeroId[];
-  readonly byChests: readonly HeroId[];
-}
-
-export function gainedIn(events: readonly GameEvent[]): GainedHeroes {
-  const gained = events.filter((event) => event.type === "heroGained");
-  return {
-    byFights: gained.filter((event) => event.byFights === true).map(({ hero }) => hero),
-    byChests: gained.filter((event) => event.byFights !== true).map(({ hero }) => hero),
-  };
-}
 
 export function formedReveal(hero: HeroId): Reveal {
   const need = heroCellsNeeded(hero);

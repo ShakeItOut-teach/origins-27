@@ -93,18 +93,22 @@ palier 8 est le plus léger. Avant, rien n'est gagné, noté ni montré (B-23).
 **Les combats**
 
 - **La fiche d'un rival à punir** dit « Vengeance : encore 5 h 00, +4 essences ». « D'ici 5 h 00 » se lisait comme une heure de la journée.
-- **Le rapport d'une attaque reçue** propose « Se venger : +4 essences » et le temps qui reste. Il ouvre la fiche du rival sur la carte ; rien ne part sans choisir ses troupes. Un rival
-  hors de portée, un allié ou une vengeance déjà payée aujourd'hui : rien n'est proposé.
+- **Le rapport d'une attaque reçue** propose « Se venger : +4 essences » et le temps qui reste. Il ouvre la fiche du rival sur la carte ; rien ne part sans choisir ses troupes.
+  Rien n'est proposé quand `revengeDue` ne doit rien, ni contre un rival qu'on ne peut pas attaquer maintenant : hors de portée, allié, au repos,
+  à l'abri, trop faible ou trop attaqué. Dès qu'il se rouvre, la vengeance se propose à nouveau, si les 24 heures ne sont pas passées.
+- **Ami, pas ami, on ne sait pas** : l'écran le demande à la page des amis. Un ami : rien n'est promis. Page pas encore arrivée ou en panne : le temps
+  seul, jamais le gain. **Limite acceptée** : être attaqué, devenir amis puis rompre dans les 24 heures laisse la promesse à l'écran, alors que le
+  combat ne paie rien. L'appareil ne connaît pas les amitiés finies, et la perte est de 4 essences au plus.
 - **Le rapport et la carte courte** ajoutent les essences sous le butin : le héros, puis une ligne par gain. Sans héros suivi, le titre dit qu'elles attendent.
 - **Des mots, pas de pictogramme**, à ces endroits : celui des essences ressemble trop à celui des cellules filles, qui y est déjà.
 - **Un ami** : une phrase sur sa fiche, dans la page Amis et sur sa fiche de rival. Cette dernière demande la page des amis, au plus une fois toutes les 30 secondes.
 
-**La fête sans coffre.** Un héros formé par les combats a la fête des coffres (ADR 0139), sans l'œuf, avec « Formé par vos combats » et un seul bouton. Elle attend que les autres fenêtres
-soient fermées, et vient au retour du joueur s'il était absent. `game/formedHeroes.ts` compare les héros du joueur à ceux déjà vus sur l'appareil : un nouveau est fêté si un rapport plus récent le
-dit payé, ou si l'événement porte `byFights`. Au premier passage et à chaque saison, les héros présents sont tenus pour connus. **Limite** : la fête se
-revoit sur un autre appareil s'il connaissait déjà la partie.
+**La fête sans coffre.** Un héros formé par les combats a la fête des coffres (ADR 0139), sans l'œuf, avec « Formé par vos combats », la croix et un seul bouton. Un toucher la calme ;
+une fois posée et lue, un toucher la ferme (G-17). Elle attend que les autres fenêtres soient fermées, et vient au retour du joueur s'il était absent. À fêter : les héros de `formed`, dans la
+sauvegarde, moins ceux déjà fêtés sur cet appareil. Un héros sorti d'un coffre n'y est jamais. Au premier passage de la saison sur un appareil, les héros déjà formés sont tenus pour fêtés.
+**Limites** : la fête se revoit une fois sur un autre appareil qui connaissait déjà la partie ; si l'appareil ne peut plus écrire, elle revient une fois à chaque chargement de la page.
 
-Sur l'appareil, deux clés (F-19) : `o27.suivre-vu.v1` et `o27.heros-connus.v1`, chacune liée à la partie et à la saison. Deux gestes comptés de plus : `revengeGo` et `heroFormed`.
+Sur l'appareil, deux clés (F-19) : `o27.suivre-vu.v1` et `o27.fetes-vues.v1`, chacune liée à la partie et à la saison. Deux gestes comptés de plus : `revengeGo` et `heroFormed`.
 
 **L'essai** : `node scripts/essais/essences-au-combat.cjs <adresse> [dossier] [langue] [scène] [largeur]`, vingt-sept scènes dans un vrai navigateur, à 320, 375, 412 et 1280 px. Le jeu se lance avec
 `VITE_SERVER=on` ; le serveur est imité, et le site en ligne est bloqué.

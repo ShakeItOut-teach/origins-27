@@ -329,6 +329,7 @@ describe("chaque dessin de héros charge son style avec lui, d'où qu'on l'ouvre
     ["HeroPlate", PLATE],
     ["EssenceReveal", [".hero-paper", HIDDEN]],
     ["CapsuleScene", ACTIONS],
+    ["HeroFormedSheet", [...PLATE, ...ACTIONS]],
     ["HeroChests", ACTIONS],
     ["HeroDevour", ACTIONS],
     ["HeroSheetBody", ACTIONS],

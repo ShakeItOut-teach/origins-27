@@ -12,9 +12,10 @@ import { heroGainFact } from "../game/revealFacts";
 import { mountLive } from "../game/liveHooks.fixture";
 import type { Lang } from "../game/text";
 import { useFormedParty } from "../game/useFormedParty";
+import { Dialog } from "./Dialog";
 import { HeroFormedScene, HeroFormedSheet } from "./HeroFormedSheet";
 import { HeroTeam } from "./HeroTeam";
-import { walk } from "./heldHooks.fixture";
+import { propsOf, walk } from "./heldHooks.fixture";
 
 vi.mock("react", async (original) => {
   const real = await original<typeof React>();
@@ -55,6 +56,42 @@ describe("la fête d'un héros formé par ses combats (ADR 0256)", () => {
     expect(page("heros-mosasaure", "en")).not.toContain("Formé");
   });
 
+  it("la fête a sa croix (G-17), et le focus reste sur « Continuer »", () => {
+    const onDone = vi.fn();
+    const props = { hero: "heros-mosasaure" as const, lang: "fr" as const, onDone };
+    const view = mountLive(HeroFormedScene, props);
+    expect(page("heros-mosasaure")).toMatch(/<\/h2><button[^>]*data-testid="glyph-close"/);
+    const dialog = propsOf(view.tree(), Dialog);
+    const inside = dialog?.children as (titleId: string, textId: string) => unknown;
+    const next = walk(inside("titre", "texte")).find(
+      ({ props: held }) =>
+        (held as { "data-testid"?: string })["data-testid"] === "hero-formed-next",
+    );
+    expect((next?.props as { ref?: unknown }).ref).toBe(dialog?.initialFocus);
+    dialog?.close?.onClose();
+    expect(onDone).toHaveBeenCalledOnce();
+  });
+
+  it("la fête décrit le héros débloqué, jamais un compte d'essences", () => {
+    const html = page("heros-mosasaure");
+    const id = /aria-describedby="([^"]+)"/.exec(html)?.[1];
+    expect(id).toBeDefined();
+    expect(html).toContain(
+      `<p id="${String(id)}" class="voice-only">Héros débloqué\u00A0: Mosasaure, Légendaire.</p>`,
+    );
+    expect(html).not.toContain('role="status"');
+  });
+
+  it("la fête finie rend le focus au héros", () => {
+    const card = { focus: noop };
+    const querySelector = vi.fn(() => card);
+    vi.stubGlobal("document", { querySelector });
+    const props = { hero: "heros-mosasaure" as const, lang: "fr" as const, onDone: noop };
+    const dialog = propsOf(mountLive(HeroFormedScene, props).tree(), Dialog);
+    expect(dialog?.returnFocus?.()).toBe(card);
+    expect(querySelector).toHaveBeenCalledWith('[data-testid="hero-card-heros-mosasaure"]');
+  });
+
   it("chaque héros a sa fête, sans compte d'essences ni jauge", () => {
     for (const hero of HERO_IDS) {
       expect(page(hero)).toContain('data-testid="reveal-card"');
@@ -81,6 +118,22 @@ describe("la fête d'un héros formé par ses combats (ADR 0256)", () => {
     vi.runAllTimers();
     expect(cues).toHaveBeenCalledOnce();
     expect(noted).toHaveBeenCalledWith("heroPartySkip");
+  });
+
+  it("posée puis lue, un toucher la ferme", () => {
+    const reveal = formedReveal("heros-mosasaure");
+    const onDone = vi.fn();
+    const view = mountLive(() => useFormedParty(reveal, onDone), {});
+    const touch = () => {
+      (view.tree() as ReturnType<typeof useFormedParty>).touch();
+    };
+    touch();
+    touch();
+    expect(onDone).not.toHaveBeenCalled();
+    view.tree();
+    vi.advanceTimersByTime(100);
+    touch();
+    expect(onDone).toHaveBeenCalledOnce();
   });
 });
 

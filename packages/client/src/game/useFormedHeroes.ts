@@ -1,54 +1,33 @@
 import type { PlayerState } from "@o27/core";
+import { essencesOf } from "@o27/core/hero-page";
 import type { HeroId } from "@o27/data";
 import { useCallback, useEffect, useState } from "react";
-import { formedAway, gainedIn, ownedIn, readKnownHeroes, saveKnownHeroes } from "./formedHeroes";
+import { gameOf, readParties, saveParties } from "./formedHeroes";
+import type { SeenParties } from "./formedHeroes";
 import { deviceShelf } from "./shelf";
 import type { GameStore } from "./store";
 
-type Wanted = Pick<GameStore, "onEvents" | "isReady" | "getState">;
-
-const union = (some: readonly HeroId[], more: readonly HeroId[]): readonly HeroId[] => {
-  const added = more.filter((hero) => !some.includes(hero));
-  return added.length === 0 ? some : [...some, ...added];
-};
-
 export function useFormedHeroes(
-  store: Wanted,
+  store: Pick<GameStore, "isReady">,
   state: PlayerState,
 ): readonly [HeroId | null, () => void] {
-  const [waiting, setWaiting] = useState<readonly HeroId[]>([]);
   const ready = store.isReady();
-  useEffect(
-    () =>
-      store.onEvents((events) => {
-        const { byFights, byChests } = gainedIn(events);
-        if (byFights.length > 0) setWaiting((some) => union(some, byFights));
-        if (byChests.length === 0) return;
-        const now = store.getState();
-        const known = readKnownHeroes(deviceShelf(), now);
-        if (known !== null) saveKnownHeroes(deviceShelf(), now, union(known.heroes, byChests));
-      }),
-    [store],
-  );
-  const { owned } = state.heroes;
-  const { reports } = state;
+  const game = gameOf(state);
+  const { formed } = essencesOf(state.heroes);
+  const [seen, setSeen] = useState<SeenParties | null>(null);
+  const known = seen?.game === game ? seen.heroes : null;
   useEffect(() => {
-    if (!ready) return;
-    const now = store.getState();
-    const known = readKnownHeroes(deviceShelf(), now);
-    const formed = known === null ? [] : formedAway(now, known);
-    if (formed.length > 0) setWaiting((some) => union(some, formed));
-    const met = ownedIn(now).filter((hero) => !formed.includes(hero));
-    if (known === null || met.some((hero) => !known.heroes.includes(hero)))
-      saveKnownHeroes(deviceShelf(), now, met);
-  }, [ready, store, owned, reports]);
-  const first = waiting.find((hero) => owned[hero] !== undefined) ?? null;
-  const seen = useCallback(() => {
-    if (first === null) return;
-    const now = store.getState();
-    const known = readKnownHeroes(deviceShelf(), now)?.heroes ?? [];
-    saveKnownHeroes(deviceShelf(), now, union(known, [first]));
-    setWaiting((some) => some.filter((hero) => hero !== first));
-  }, [store, first]);
-  return [first, seen];
+    if (!ready || known !== null) return;
+    const first = { game, heroes: readParties(deviceShelf(), game) ?? formed };
+    saveParties(deviceShelf(), first);
+    setSeen(first);
+  }, [ready, game, known, formed]);
+  const hero = known === null ? null : (formed.find((one) => !known.includes(one)) ?? null);
+  const done = useCallback(() => {
+    if (hero === null || known === null) return;
+    const next = { game, heroes: [...known, hero] };
+    saveParties(deviceShelf(), next);
+    setSeen(next);
+  }, [game, hero, known]);
+  return [hero, done];
 }

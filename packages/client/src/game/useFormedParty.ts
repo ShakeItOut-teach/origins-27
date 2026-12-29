@@ -3,7 +3,7 @@ import { noteGesture } from "./gestures";
 import type { Reveal } from "./heroReveal";
 import { askCue } from "./soundAsk";
 import { revealCue } from "./soundCues";
-import { cueMs, showMs } from "./useCapsuleRun";
+import { cueMs, showMs, useReadPause } from "./useCapsuleRun";
 import { useStillness } from "./useStillness";
 
 export interface FormedParty {
@@ -16,6 +16,7 @@ export function useFormedParty(reveal: Reveal, onDone: () => void): FormedParty 
   const still = useStillness();
   const [settled, setSettled] = useState(false);
   const calm = still || settled;
+  const leave = useReadPause(calm, onDone);
   const rung = useRef(false);
   const ring = (): void => {
     if (rung.current) return;
@@ -46,6 +47,10 @@ export function useFormedParty(reveal: Reveal, onDone: () => void): FormedParty 
   return {
     calm,
     touch() {
+      if (calm) {
+        leave();
+        return;
+      }
       cutShort();
       setSettled(true);
     },

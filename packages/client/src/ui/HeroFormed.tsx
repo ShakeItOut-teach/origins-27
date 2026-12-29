@@ -11,7 +11,7 @@ const sheet = createPart(() =>
 
 export function HeroFormed(props: {
   readonly state: PlayerState;
-  readonly store: Pick<GameStore, "onEvents" | "isReady" | "getState">;
+  readonly store: Pick<GameStore, "isReady">;
   readonly lang: Lang;
   readonly isHeld: boolean;
 }) {

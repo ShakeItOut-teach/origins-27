@@ -9,11 +9,13 @@ import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { useFormedParty } from "../game/useFormedParty";
 import { Dialog } from "./Dialog";
+import { GlyphClose } from "./GlyphClose";
 import { HatchParty } from "./HatchParty";
 import { RevealCard } from "./RevealCard";
 import "./CapsuleOpening.css";
 import "./StageHead.css";
 import "./Hatch.css";
+import "./HeroActions.css";
 import "./HeroFormed.css";
 
 interface Props {
@@ -38,14 +40,16 @@ export function HeroFormedScene({ lang, hero, onDone }: Omit<Props, "isHeld">) {
       testId="hero-formed"
       close={close}
       initialFocus={next}
+      described
       returnFocus={() => document.querySelector<HTMLElement>(`[data-testid="hero-card-${hero}"]`)}
     >
-      {(titleId) => (
+      {(titleId, textId) => (
         <>
           <header className="stage-head">
             <h2 id={titleId}>{translate(lang, "essence.formed")}</h2>
+            <GlyphClose {...close} />
           </header>
-          <p className="voice-only" role="status">
+          <p id={textId} className="voice-only">
             {revealSaid(lang, reveal)}
           </p>
           <div

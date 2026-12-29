@@ -1,6 +1,5 @@
 .hero-formed .stage-head {
-  grid-template-columns: auto;
-  justify-content: center;
+  grid-template-columns: 1fr auto;
 }
 
 .hero-formed-rise {
