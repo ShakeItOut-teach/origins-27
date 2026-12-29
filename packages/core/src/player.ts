@@ -2,7 +2,6 @@
 import {
   ALLIANCE_TECH_IDS,
   BIRTH_ORGANELLES,
-  BANNER_IDS,
   BALANCE,
   COUNTER_IDS,
   DRILL_IDS,
@@ -13,6 +12,7 @@ import {
   TROOP_IDS,
 } from "@o27/data";
 import type { CounterId, MutationId, ResourceId } from "@o27/data";
+import { readAlliance } from "./save-alliance";
 import { readAuto, writeAuto } from "./save-auto";
 import { readBattle, writeBattle } from "./save-battle";
 import { isCount, isRecord, readCounts } from "./save-guards";
@@ -23,7 +23,7 @@ import { readPaths, writeIntels, writePaths, writeTroops } from "./save-paths";
 import { KNOWN_VERSIONS, readTraining, writeTraining } from "./save-births";
 import { migratedOrganelles, readOrganelles } from "./save-organelles";
 import { PLACE_ID, readReports, writeReports } from "./save-reports";
-import { readDonations, readResearch, writeDonations } from "./save-donations";
+import { writeDonations } from "./save-donations";
 import { noDuels } from "./duels";
 import { bornEnergy } from "./energy";
 import { readEnergy, writeEnergy } from "./save-first-hour";
@@ -43,7 +43,6 @@ import {
   writeWhere,
 } from "./save-parts";
 import type {
-  Alliance,
   DailyRecord,
   Escort,
   HumanIntel,
@@ -275,38 +274,6 @@ function readQueue(value: unknown): QueuedBuild[] {
     }
     return { organelle, toLevel, paid: { sugar, bricks } };
   });
-}
-
-function readAlliance(value: unknown, version: number): Alliance | null {
-  if (value === null) return null;
-  if (!isRecord(value)) throw new TypeError("sauvegarde invalide : alliance");
-  const banner = BANNER_IDS.find((id) => id === value.banner);
-  const { freeUntil, points, credits, day, helped, gift, syncedAt } = value;
-  if (
-    banner === undefined ||
-    !isCount(freeUntil) ||
-    !isCount(points) ||
-    !isCount(credits) ||
-    !isCount(day) ||
-    !isCount(helped) ||
-    typeof gift !== "boolean" ||
-    !isCount(syncedAt)
-  ) {
-    throw new TypeError("sauvegarde invalide : alliance");
-  }
-  return {
-    banner,
-    freeUntil,
-    points,
-    credits,
-    day,
-    ...readDonations(value, version),
-    helped,
-    gift,
-    ...readResearch(value, version),
-    syncedAt,
-    ...(isCount(value.vote) ? { vote: value.vote } : {}),
-  };
 }
 
 function readDaily(value: unknown): DailyRecord {
