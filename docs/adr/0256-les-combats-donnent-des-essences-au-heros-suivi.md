@@ -215,4 +215,5 @@ plafonds par jour se remplissent avec deux attaques. Conseil de Claude : garder 
 ## Ce qui reste ouvert
 
 - **La confirmation du choix des contrôles** par le propriétaire.
+- **Le contrôle des lignées du tournoi est rouge** pour le grand pilleur, 8 pour moins de 8 au milieu des huit mondes. Les essences n'y sont pour rien (+0,01 ± 0,05 sur cent soixante mondes) : l'ankylosaure est un peu trop fort depuis avant. Mesures et autres valeurs dans `docs/equilibrage/journal.md` ; le propriétaire tranche.
 - **L'essai de la base** ne tourne qu'en CI : la nouvelle `attaques_dues` n'a pas été jouée sur ce poste.

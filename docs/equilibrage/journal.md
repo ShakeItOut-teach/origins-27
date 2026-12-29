@@ -6751,6 +6751,27 @@ l'étoile suivante dans 15 parties, les essences dans 6.
 fois sur 80, pour les deux robots. En croisant les huit mondes : 64 sur 64 contre chaque rythme, sauf dix visites, 63 (62 pour le chasseur). L'avance la plus faible du chasseur est de 8 % sur dix visites et de 26 % sur qui
 n'attaque jamais.
 
+**Un contrôle rouge, sans rapport avec les essences.** « À armée égale, aucune lignée ne gagne toutes ses rencontres » demande une médiane sous 8 rencontres gagnées sur 8, dans les huit mondes.
+Le grand pilleur y donne 8 8 7 8 6 8 7,5 8, médiane 8. Cent soixante mondes (les huit, puis graines 101 à 252), meilleure lignée du grand pilleur :
+
+| Version                                      | huit mondes | médiane, tous | parties où une lignée gagne tout | lots de huit au rouge |
+| -------------------------------------------- | ----------- | ------------- | -------------------------------- | --------------------- |
+| `main` 114d2e96, quarante mondes             | 6,75        | 6,5           | 5 sur 40                         | 0 sur 5               |
+| `main` b50ca4ad, avec la quête d'un organite | 7,75        | 6,5           | 16 sur 160                       | 0 sur 20              |
+| avec les essences                            | 8           | 6,5           | 18 sur 160                       | 1 sur 20              |
+
+Dans le même monde, les essences changent ce nombre de +0,01 ± 0,05, et de −0,07 ± 0,04 à dix visites et deux attaques. Le rouge vient du tirage ; la cause de fond était là avant : l'ankylosaure
+(62/56) est la meilleure lignée dans les huit mondes. **Ni la borne ni le réglage n'ont bougé : la question attend le propriétaire.**
+
+**Autres valeurs de l'ankylosaure, calculées et pas codées.** Quarante mondes avec les essences, le grand pilleur puis dix visites et deux attaques :
+
+| Attaque / défense | une lignée gagne tout | l'ankylosaure est en tête | médianes des cinq lots, grand pilleur |
+| ----------------- | --------------------- | ------------------------- | ------------------------------------- |
+| 62 / 56, en ligne | 8 et 4 sur 40         | 36 et 31 sur 40           | 8 7,25 6,5 7 6,5                      |
+| 60 / 56           | 2 et 1                | 30 et 24                  | 7 6,5 6,5 6,5 6,25                    |
+| 62 / 55           | 0 et 0                | 22 et 21                  | 6,5 6,5 6 6,5 6,5                     |
+| 62 / 54           | 0 et 0                | 8 et 9                    | 6,5 6,5 6,25 6,5 6,25                 |
+
 **Autre valeur, calculée et pas codée :** vengeance à 3. Essences, robot d'avant la correction : 160, 146, 108 et 150 (grand pilleur, dix, quatre et deux visites).
 
 **Pas mesuré :** un océan plein d'humains, le joueur né en cours de saison.
