@@ -131,10 +131,13 @@ Tableaux avant et après dans `docs/equilibrage/journal.md`, « Le début sans a
 - **Dix visites au jour 21 ou avant**, contre la version en ligne le 28/12/2026 : 4 mondes sur 24 au lieu de 1 dans le premier lot, mais 22 sur 168 au lieu de 18 en tout. La date moyenne avance de
   0,2 à 0,3 jour. Au jour 20 : 3 mondes sur 168 au lieu de 1. La tolérance d'un monde sur huit (ADR 0250) tient dans les huit mondes du contrôle ; elle était déjà au bord avant.
 - **Le grand pilleur reste le plus puissant** dans les 24 mondes, devant dix visites et devant le récolteur. Il gagne aussi ses 96 duels sur 96 contre le joueur à dix visites, comme avant.
+- **Avec « Finir » sur la recherche des cellules filles (ADR 0255)** : les robots du dépôt ne s'en servent pas, leur saison est la même. Avec un robot d'essai qui s'en sert, aucune limite n'est franchie sur les huit mondes ; dans 24 autres,
+  dix visites arrive au jour 21 ou avant dans 5 mondes au lieu de 4 (1 dans la version du 28/12/2026). La marge avant le jour 21 est mangée.
 
 ## Contrôles
 
-- `packages/core/src/start-boost.test.ts` : l'heure offerte, les autres coffres, les parties d'avant.
+- `packages/core/src/start-boost.test.ts` : l'heure offerte, les autres coffres, les parties d'avant, la recherche des cellules filles fermée avant le palier 7.
+- `scripts/essais/finir-troupes.cjs` : `niveau-offerte` et `stock-offerte`, l'heure offerte au palier 6 n'y montre rien.
 - `packages/core/src/auto-resume.test.ts` : la réserve, chaque cause de relance, la récolte lancée par le joueur, la première heure jeu ouvert et jeu fermé, le déplacement, l'absence, le coût, d'un bond ou par petits pas.
 - `packages/core/src/save-auto.test.ts` : l'exemple figé de la sauvegarde 50.
 - `packages/core/src/sortie-slots.test.ts` : l'heure annoncée est la vraie.

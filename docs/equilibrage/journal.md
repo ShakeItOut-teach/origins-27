@@ -6781,4 +6781,33 @@ Sa puissance bouge de +0,2 % ± 0,2, celle du joueur à dix visites de +0,1 % ±
 
 Les étoiles viennent de 420 coffres de héros au lieu de 413 dans le monde 27 ; en moyenne, 420 au lieu de 416. Pour les lignées, la médiane des huit mondes tient (`pnpm test:mondes`, la mesure qui fait foi depuis l'ADR 0145).
 
+**Avec « Finir » sur la recherche des cellules filles (ADR 0255).** Les deux changements réunis, les robots du dépôt jouent exactement la même saison : 45 parties sur 45 identiques, parce qu'ils
+n'accélèrent pas cette recherche. Un robot d'essai, non gardé, le fait à partir du palier 7, dans l'ordre de l'ADR 0255. Il y met de 15 à 23 heures par saison (5 à deux visites).
+
+| Jour où tout est au rang 20 | robots du dépôt         | robot qui accélère aussi ses niveaux |
+| --------------------------- | ----------------------- | ------------------------------------ |
+| dix visites                 | 22 22 23 24 22 22 24 23 | 23 23 24 23 23 21 22 22              |
+| grand pilleur               | 23 22 23 23 24 22 22 22 | 22 22 24 24 24 22 21 22              |
+| quatre visites              | 23 22 23 23 21 22 22 23 | 23 22 23 23 22 23 22 23              |
+| récolteur                   | 26 26 26 26 27 25 25 26 | 26 26 26 27 27 25 25 26              |
+| deux visites                | 22 22 22 22 22 22 22 23 | 22 22 22 22 22 22 22 24              |
+
+Aucune limite n'est franchie avec ce robot : `pnpm test:mondes` 36 sur 36, et les 198 essais des robots passent, étoiles (39) et tournoi compris. Le tournoi redevient vert par le tirage du monde 27, pas par une
+correction. L'ADR 0255 avait mesuré trois contrôles rouges avec un robot pareil, sur la version d'avant : dans ce lot-ci, le hasard des mondes est tombé de l'autre côté.
+
+Dans 24 autres mondes (graines 100 à 123), écart dans le même monde ± erreur type :
+
+| Mesure                        | sans  | avec  | écart      |
+| ----------------------------- | ----- | ----- | ---------- |
+| dix visites, tout au rang 20  | 22,8  | 22,5  | −0,3 ± 0,2 |
+| dix visites, jour 21 ou avant | 4     | 5     |            |
+| grand pilleur                 | 22,4  | 22,4  | 0,0 ± 0,2  |
+| quatre visites                | 22,1  | 22,1  | 0,0 ± 0,1  |
+| récolteur                     | 26,0  | 25,6  | −0,4 ± 0,2 |
+| récolteur, jour 23            | 0     | 3     |            |
+| pilleur plus puissant         | 24/24 | 24/24 |            |
+
+Depuis 70e84f39, les deux changements ensemble avancent le joueur à dix visites de 0,5 jour ± 0,2, le grand pilleur de 0,5 ± 0,2, quatre visites de 0,3 ± 0,1. Cinq mondes sur 24 au jour 21 ou avant, un d'eux au jour 20, c'est plus que
+le huitième toléré : la marge est mangée. La prochaine récompense qui accélère la saison demandera un réglage.
+
 **Pas mesuré :** un océan plein d'humains, et de vrais joueurs dans leur première heure.
