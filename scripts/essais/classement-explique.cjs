@@ -26,9 +26,15 @@ const LOCAL = {
 };
 
 const RANKINGS = ["power", "cell", "troops", "loot", "defense", "duel"];
-const CONTESTS = { "concours-1": 4, "concours-2": 11, "concours-3": 18, "concours-4": 25 };
+const CONTESTS = {
+  "concours-1": 4,
+  "concours-2": 11,
+  "concours-3": 18,
+  "concours-4": 25,
+  "concours-depart": 8,
+};
 
-const change = (day) => `
+const change = (day, name) => `
   localStorage.removeItem("o27.essai.horloge");
   state.now = Date.now();
   state.worldSeed = 27;
@@ -48,7 +54,7 @@ const change = (day) => `
   state.troopRank = 3;
   state.counters.lootTaken = 184_250;
   state.counters.attacksRepelled = 7;
-  state.contest = { week: ${String(Math.floor((day - 1) / 7))}, base: 1 };
+  state.contest = { week: ${String(Math.floor((day - 1) / 7))}, base: ${name === "concours-depart" ? "1e15" : "1"} };
   state.chests = [];`;
 
 const SEEN = `(() => {
@@ -59,7 +65,9 @@ const SEEN = `(() => {
   return {
     title: title?.textContent ?? "",
     titleAt: title === null ? -1 : Math.round(box(title).bottom),
-    places: [...document.querySelectorAll(".rank-place")].map((one) => one.textContent),
+    places: [...document.querySelectorAll('.rank-place, ${byId("contest-list")} li > span:first-child')]
+      .map((one) => one.textContent),
+    own: document.querySelector('${byId("contest-own")}') !== null,
     text: view?.textContent ?? "",
     legend: legend?.textContent ?? null,
     legendEnd: legend === null ? 0 : Math.round(box(legend).bottom),
@@ -90,7 +98,7 @@ async function look(page, size, name, needsLegend) {
     ...problem(seen.titleAt < 0 || seen.titleAt > size.height, `${name} : le nom ne se voit pas`),
     ...problem(needsLegend && seen.legend === null, `${name} : le « ? » ne s'ouvre pas`),
     ...problem(
-      /duel/.test(name) && seen.places.some((one) => one !== "–"),
+      /duel|depart/.test(name) && (seen.own || seen.places.some((one) => one !== "–")),
       `${name} : un rang sans point`,
     ),
   ];
@@ -144,7 +152,12 @@ async function main() {
       for (const [name, day, scene] of SCENES.filter(([one]) => ONLY.test(one))) {
         const page = await browser.page({ ...size, mobile: size.width < 600 });
         const run = async () => {
-          await openTrial(page, { base: BASE, tier: TIER, change: change(day), local: LOCAL });
+          await openTrial(page, {
+            base: BASE,
+            tier: TIER,
+            change: change(day, name),
+            local: LOCAL,
+          });
           return [...(await tierProblems(page, TIER)), ...(await scene(page, size, name))];
         };
         const problems = await run().catch((error) => [String(error)]);

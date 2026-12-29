@@ -109,7 +109,7 @@ const SEEN = `(() => {
 const problem = (bad, text) => (bad ? [text] : []);
 
 const GAINS = `(() => {
-  const head = document.querySelector('${byId("contest-rewards")}').parentElement.querySelector(".contest-head");
+  const head = document.querySelector('${byId("contest-rewards")}').parentElement.querySelector(".contest-head:has(.sheet-title)");
   head.scrollIntoView({ block: "start" });
   scrollBy(0, -190);
 })()`;
