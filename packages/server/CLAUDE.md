@@ -119,6 +119,10 @@ Le serveur fait foi. Il reçoit des ordres, appelle `core`, écrit en base.
   (`purger_nouvelles_ami`) suit celle des sanctions.
 - `visitors.ts` : la purge des visiteurs qui n'ont jamais joué (`purger_visiteurs`, 30 jours, ADR 0214), après celle des nouvelles. Un
   appel de moins de 30 jours (`debits`) retient le compte, un plus vieux non ; toute autre ligne qui pointe vers lui le retient toujours : une table nouvelle qui nomme un joueur a donc une clé vers `auth.users`, et son index.
+- `rhythm.ts` : le rythme de jeu (ADR 0257) — `/stats` avec le corps `{ rythmes: true }` rend à un gardien des totaux sans aucun nom
+  (`statistiques_rythmes`) ; tout autre corps va à `stats.ts`. Le compte (`compter_rythmes`, lancé par `router.ts` après la purge des visiteurs)
+  résume un jour fini d'`ordres`, par compte, dans `rythmes_joueur`, gardé 30 jours. Un effacement d'`ordres` garde donc tout jour pas encore
+  compté, et la veille du premier d'entre eux (`passage_rythmes.jour`), que le compte relit.
 - `friendRaids.ts` : le pillage à sens unique entre amis (ADR 0211) — `friendRaidWarning` lit `avertissements_ami` à chaque visite dès le palier des
   amis, et `/etat` rend `friendRaids` (`raiding` : les places des amis à ne plus piller ; `raidedBy` : qui vous pille), absent s'il n'y a rien ; une
   panne va au journal et rend `friendRaids: null` (la base n'a pas répondu, l'appareil garde ce qu'il savait), la visite répond. `closeRaidWarning` (`voir_avertissement_ami`) note que la fenêtre est fermée, et la compte (`FRIEND_RAIDED_GESTURE`).
