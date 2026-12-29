@@ -132,7 +132,7 @@ describe("la première session, au rythme de ce que l'écran montre", () => {
     },
   );
 
-  it("sans récolte, jamais plus de 3 minutes sans chantier dans les 20 premières minutes", () => {
+  it("sans récolte ni « Finir », jamais plus de 3 minutes sans chantier dans les 20 premières minutes", () => {
     // Le prix du Noyau 2 vient du moteur (`levelCost`, ADR 0140) : 120 ATP et 40 lipides.
     for (const [seed, worldSeed, slot] of WORLDS) {
       const report = playFirstSession({
@@ -146,6 +146,26 @@ describe("la première session, au rythme de ce que l'écran montre", () => {
       });
       expect(report.longestWithoutWorkSeconds).toBeLessThanOrEqual(180);
       expect(report.nucleusSeconds[0]).toBeLessThanOrEqual(10 * 60);
+    }
+  });
+
+  it("sans récolte, « Finir » ne retarde aucun rang du Noyau dans la première heure (ADR 0236)", () => {
+    for (const [seed, worldSeed, slot] of WORLDS) {
+      const options = {
+        seed,
+        worldSeed,
+        slot,
+        seconds: 60 * 60,
+        harvests: false,
+        tapsWhenShort: 2,
+      };
+      const without = playFirstSession({ ...options, finishes: false }).nucleusSeconds;
+      const finished = playFirstSession({ ...options, finishes: true }).nucleusSeconds;
+      expect(without.length).toBeGreaterThan(1);
+      expect(finished.length).toBeGreaterThanOrEqual(without.length);
+      without.forEach((second, index) => {
+        expect(finished[index]).toBeLessThanOrEqual(second);
+      });
     }
   });
 });
