@@ -144,8 +144,10 @@ describe("les questions fréquentes", () => {
   });
 
   it("la récolte automatique : la première heure, l'absence, et comment la relancer", () => {
-    expect(french["faq.Auto.a"]).toMatch(/première heure.*après votre passage\. Rappelée/);
-    expect(english["faq.Auto.a"]).toMatch(/first hour.*after your visit\. Recalled/);
+    expect(french["faq.Auto.a"]).toMatch(
+      /première heure.*\{h:autoAwayHours\} sans vous\. Rappelée/,
+    );
+    expect(english["faq.Auto.a"]).toMatch(/first hour.*\{h:autoAwayHours\} without you\. Recalled/);
   });
 
   it("la page « Aide » a ses textes, en français et en anglais", () => {
