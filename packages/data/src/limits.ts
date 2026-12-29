@@ -45,12 +45,13 @@ export const RateLimitSchema = z.strictObject({
 export type RateLimit = z.infer<typeof RateLimitSchema>;
 
 const MINUTE = 60;
+const DAY = 24 * 60 * MINUTE;
 
 const LIMITS = {
   etat: { max: 120, windowSeconds: MINUTE },
   ordre: { max: 600, windowSeconds: MINUTE },
   reprendre: { max: 60, windowSeconds: MINUTE },
-  avis: { max: 10, windowSeconds: MINUTE },
+  avis: { max: 10, windowSeconds: DAY },
   musee: { max: 30, windowSeconds: MINUTE },
   fils: { max: 60, windowSeconds: MINUTE },
   discussion: { max: 90, windowSeconds: MINUTE },
