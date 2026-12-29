@@ -42,7 +42,7 @@ d'une partie (ils déplacent la session, pas les lignes).
 3. **20 000 lignes par appel, cinq appels au plus par passage** (choix de Claude, à confirmer). Un appel de plus ne part que si le précédent était plein.
    Les nombres vivent dans `ORDER_RECEIPTS` (`packages/data/src/order-receipts.ts`).
 4. **Un appareil cesse de renvoyer un ordre six jours après son premier essai** (accepté par le propriétaire le 29/12/2026, voir « Le livre de règles »). Il redemande la partie à la place, et
-   raconte l'absence comme au retour dans le jeu. L'ordre n'est pas dit refusé : l'appareil ne sait pas s'il a compté. **Une exception : la prise des
+   raconte l'absence comme au retour dans le jeu. L'ordre n'est pas dit refusé : l'appareil ne sait pas s'il a compté. **Une exception, acceptée elle aussi : la prise des
    coffres d'ami repart toujours.** Le serveur ne donne que les coffres qui restent, donc jamais deux fois les mêmes.
 5. **La page de confidentialité le dit** : la liste des actions part au bout de sept jours, les attaques, renforts et espionnages restent plus
    longtemps, et tant que personne ne vient, l'effacement attend.
@@ -91,10 +91,11 @@ Le serveur ne perd rien. Un retour ordinaire avec des actions en attente a déj�
 ## Le livre de règles
 
 B-05 (`docs/regles/backend.md`) disait sans limite de temps que rejouer un ordre rend la première réponse. Elle dit maintenant : sept jours au moins, et
-l'appareil cesse de renvoyer avant, sauf si rejouer ne peut rien donner deux fois. La page du serveur (`packages/server/CLAUDE.md`) le dit aussi. Le
+l'appareil cesse de renvoyer avant, sauf pour la prise des coffres d'ami. La page du serveur (`packages/server/CLAUDE.md`) le dit aussi. Le
 propriétaire, le 29/12/2026, à la question « Es-tu d'accord pour que […] j'ajoute ces lignes à la page de consignes du serveur et au livre de règles ? »,
 « ces lignes » disant que la trace d'une action est gardée 7 jours et qu'un appareil cesse de la renvoyer après 6 jours : « Ok pour le reste ».
-L'exception des coffres d'ami ne lui a pas été citée : elle est dans « À confirmer ».
+L'exception lui a été posée à part, le même jour : « Es-tu d'accord pour que j'écrive dans le livre de règles et dans la page de consignes du serveur que la
+prise des coffres d'ami est la seule action qu'un appareil peut renvoyer après 6 jours ? » Réponse : « Oui ».
 
 ## Débit, et l'arriéré du premier jour
 
@@ -184,6 +185,5 @@ les lignes parties ne reviennent pas.
 
 - Le silence du jeu quand un appareil oublie une action après six jours : il montre la partie du serveur et le bilan de l'absence, sans parler de
   l'action. Ce bilan peut manquer si une autre action attendait derrière. S'il veut une phrase : « Une action d'avant votre absence n'a peut-être pas compté. »
-- L'exception à cette règle : la prise des coffres d'ami repart toujours, parce que le serveur ne donne que ce qui reste (B-05).
 - L'effacement après une visite, donc jamais si personne ne vient ; la page de confidentialité le dit.
 - 20 000 lignes par appel et cinq appels au plus par heure et par instance, donc l'écart à B-12 (voir « Coût »).

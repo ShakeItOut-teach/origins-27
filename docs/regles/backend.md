@@ -47,8 +47,8 @@ base — vit dans `packages/server`, derrière des interfaces, et se teste sans 
 
 Chaque ordre porte un identifiant unique. Le rejouer renvoie la première réponse, sans rien
 refaire ni recompter. Un ordre refusé est enregistré comme un ordre accepté. La première réponse
-est gardée 7 jours au moins. Un appareil cesse de renvoyer un ordre avant ce délai, sauf si le
-rejouer ne peut rien donner deux fois (ADR 0267).
+est gardée 7 jours au moins. Un appareil cesse de renvoyer un ordre avant ce délai. Une seule
+exception : la prise des coffres d'ami, où le serveur ne donne que ce qui reste (ADR 0267).
 
 - **Pourquoi :** les réseaux coupent et les clients réessaient ; un ordre ne doit jamais compter
   deux fois.
