@@ -53,7 +53,9 @@ export type {
   Step,
 } from "./types";
 export { advance } from "./advance";
-export { BOOST_MS, boostChoices, boostedWork, boostsKept, type BoostChoice } from "./boost";
+export { BOOST_MS, boostChoices, boostedWork, boostsKept, boostsReady } from "./boost";
+export type { BoostChoice } from "./boost";
+export { allBoostsOpen } from "./start-boost";
 export { undoWindow } from "./undo-window";
 export {
   CROWD_MAX_TAKEN,

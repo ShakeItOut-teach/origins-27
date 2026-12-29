@@ -7,6 +7,9 @@ l'ADR 0219 (les boutons des accélérateurs). Aucun chiffre d'équilibre, aucune
 nouveau : l'écran envoie l'ordre `useBoost` qui existe déjà.
 Changé en partie par l'ADR 0251 (2026-12-28), point 6 : « Accélérer de 1 h » nomme désormais le travail visé, comme « Finir », et un
 accélérateur refusé parce que son travail n'est plus en cours se dit sous les boutons ouverts, au lieu de rester sans mot.
+Changé en partie par l'ADR 0236 (2026-12-29), points 3, 6 et 8 : sur un chantier, « Finir » et « Accélérer » paraissent
+dès le palier 1 avec l'heure du premier coffre, et les autres accélérateurs attendent toujours leur palier ; la phrase de
+refus, faute de réserve, renvoie aussi à l'aide, qui dit quand ils servent.
 
 ## Contexte
 

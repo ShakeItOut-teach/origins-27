@@ -1,5 +1,6 @@
 import { boostChoices } from "@o27/core";
 import type { PlayerState } from "@o27/core";
+import { boostLegend } from "./boostWords";
 import { organelleWaiting } from "./buildingHomes";
 import { queueLines, queueShown, runningLine } from "./buildQueue";
 import { nextStepFact } from "./cellFacts";
@@ -19,7 +20,8 @@ export function queueLegend(state: PlayerState, lang: Lang): LegendEntry[] {
   const boost = boostChoices(state, "construction").length > 0 ? [line("boost")] : [];
   const waiting = factIcons(lines.flatMap((one) => [one.what, ...one.costs, ...one.when]));
   const remove = lines.some((one) => one.removeLabel !== null) ? [line("remove")] : [];
-  return legendOf(lang, [line("queue"), ...head, ...boost, ...waiting, ...remove]);
+  const icons = [line("queue"), ...head, ...boost, ...waiting, ...remove];
+  return legendOf(lang, icons, undefined, boostLegend(state.tier));
 }
 
 export function cellLegend(

@@ -187,7 +187,7 @@ describe("un « Finir » refusé dit pourquoi (F-05, G-38)", () => {
     sheet.touch("boost-whole-construction", 1000);
     for (const listener of heard) listener({ type: "useBoost", target: "construction" }, "noBoost");
     expect(sheet.told()).toBe(
-      "Rien n’a été accéléré\u00A0: vos accélérateurs ne suffisent plus. Les coffres en donnent.",
+      "Rien n’a été accéléré\u00A0: vos accélérateurs ne suffisent plus. Les coffres en donnent, l’aide dit quand ils servent.",
     );
     expect(evolution.told()).toBeNull();
     expect(levels.told()).toBeNull();

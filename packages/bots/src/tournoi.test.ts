@@ -1,15 +1,9 @@
 import { APEX_ORGANELLES, tournamentEntry, tournamentMeeting } from "@o27/core";
 import type { PlayerState } from "@o27/core";
-import { APEX_LINEAGES, BALANCE } from "@o27/data";
+import { BALANCE } from "@o27/data";
 import type { HeroId } from "@o27/data";
 import { describe, expect, it } from "vitest";
-import {
-  bestLineageWins,
-  closedSeason,
-  entryOf,
-  heroShares,
-  simulatedBeatenPercent,
-} from "./equilibre";
+import { closedSeason, entryOf, heroShares, simulatedBeatenPercent } from "./equilibre";
 import { HUMAN_TEN_A_DAY } from "./profiles";
 import type { HumanProfile } from "./profiles";
 
@@ -105,14 +99,6 @@ describe("le tournoi des APEX joué par les robots (BP-05)", () => {
       expect(led(frozen, "heros-dunkleosteus", 5)).toBeLessThan(24);
       expect(led(frozen, "heros-mosasaure", 3)).toBeGreaterThan(24.5);
       expect(led(frozen, "heros-megalodon", 1)).toBeGreaterThan(24.5);
-    }
-  });
-
-  it("à armée égale, aucune lignée ne gagne toutes ses rencontres", () => {
-    // Dans ce monde-ci, à chaque `pnpm check` ; la médiane des huit mondes est vérifiée en CI
-    // (`packages/bots/mondes/equilibre.test.ts`, ADR 0145), avec le même seuil.
-    for (const { frozen } of [raider, present, farmer, peaceful]) {
-      expect(bestLineageWins(frozen)).toBeLessThan(APEX_LINEAGES.length - 1);
     }
   });
 

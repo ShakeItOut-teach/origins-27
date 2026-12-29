@@ -6,6 +6,9 @@ Branche `finir-troupes`, partie de `main` (70e84f39).
 Change en partie l'ADR 0219 : un accélérateur a une troisième cible, et ses mesures d'usage aussi. Complète l'ADR 0251 :
 l'heure nomme aussi le niveau visé. Ni sauvegarde nouvelle, ni migration, ni chiffre d'équilibre, ni palier, ni dépendance.
 
+Complété par l'ADR 0236 (29/12/2026) : `useBoost` s'ouvre désormais avec les chantiers, pour l'heure offerte ; la recherche des cellules filles attend toujours
+le palier 7, et l'ordre envoyé avant est toujours refusé (`locked`).
+
 ## Contexte
 
 Le propriétaire a demandé, mot pour mot, le 28/12/2026 :

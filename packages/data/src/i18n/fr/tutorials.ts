@@ -64,7 +64,7 @@ export const frTutorials = {
   "tuto.AutoHarvest.title": "Récolter sans y penser",
   "tuto.AutoHarvest.goal": "Activez la récolte automatique.",
   "tuto.AutoHarvest.know":
-    "Vos récoltes repartent seules tant qu’il reste assez d’énergie et de place.",
+    "Envoyez la première\u00A0: les autres s’enchaînent. Passé votre première heure, elles s’arrêtent à {energyKept} d’énergie et repartent à {energyMax}, si la place suffit.",
   "tuto.BuildQueue.title": "Enchaîner les chantiers",
   "tuto.BuildQueue.goal": "Lancez un chantier, puis un autre.",
   "tuto.BuildQueue.know": "Ils démarrent seuls l’un après l’autre, même en votre absence.",

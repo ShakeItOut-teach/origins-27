@@ -69,6 +69,7 @@ export function friendChestMeasure(
   reply: OrderReply,
 ): Readonly<Record<string, number>> {
   if (acceptedOrder(body, reply)?.order.type !== "takeFriendChests") return {};
-  const last = reply.status === "done" && reply.outcome.ok ? reply.outcome.events.at(-1) : null;
-  return last?.type === "heroChestsEarned" ? present({ friendChestsTaken: last.count }) : {};
+  const events = reply.status === "done" && reply.outcome.ok ? reply.outcome.events : [];
+  const taken = events.filter((event) => event.type === "heroChestsEarned").at(-1);
+  return taken === undefined ? {} : present({ friendChestsTaken: taken.count });
 }

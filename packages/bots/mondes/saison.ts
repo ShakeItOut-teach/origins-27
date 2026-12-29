@@ -81,6 +81,8 @@ export interface Measure {
   readonly bestLineage: number;
   readonly hero: HeroShares;
   readonly simulatedBeaten: number;
+  readonly rankedDays: number;
+  readonly firstDays: number;
 }
 
 /** Les mesures d'équilibre d'un monde, pour les médianes des huit (ADR 0145). */
@@ -91,10 +93,12 @@ export interface WorldMeasures {
   readonly present: Measure;
   readonly raider: Measure;
   readonly farmer: Measure;
+  readonly peaceful: Measure;
 }
 
 function measure(played: ReturnType<typeof season>): Measure {
   const closing = played.report.closing;
+  const ranked = played.report.days.filter(({ day }) => day >= 9);
   return {
     rank: closing.rank,
     power: closing.power,
@@ -103,6 +107,8 @@ function measure(played: ReturnType<typeof season>): Measure {
     bestLineage: bestLineageWins(played.frozen),
     hero: heroShares(played.frozen),
     simulatedBeaten: simulatedBeatenPercent(played.frozen),
+    rankedDays: ranked.length,
+    firstDays: ranked.filter(({ rank }) => rank === 1).length,
   };
 }
 
@@ -116,23 +122,15 @@ export function readMeasures(seed: number): WorldMeasures {
   return JSON.parse(text) as WorldMeasures;
 }
 
-/**
- * Le plus long qu'un monde peut prendre pour jouer ses quatre saisons : 10 à 25 secondes par
- * saison d'après l'ADR 0142, donc bien moins d'une minute et demie. Les saisons sont un calcul
- * d'un seul tenant, que ce délai n'interrompt pas : une saison trop longue fait échouer le test à
- * la fin de son calcul (vitest compare alors le temps passé au délai) ; une saison qui ne finit
- * jamais est arrêtée par la limite de 15 minutes du travail `mondes` de la CI
- * (`timeout-minutes`, `.github/workflows/ci.yml`), pas par ce délai (ADR 0145).
- */
 const WORLD_TIMEOUT_MS = 300_000;
 
-/** Les quatre saisons d'un monde, et ses mesures laissées pour les médianes. */
 function playWorld(world: World) {
   const watch = reserveWatch();
   const present = season(world, {}, watch.order);
   const raider = season(world, { raidsPerDay: 6 });
   const four = season(world, { sessionsPerDay: 4, raidsPerDay: 1 });
   const farmer = season(world, { raidsPerDay: 0 });
+  const peaceful = season(world, { sessionsPerDay: 2, sessionMinutes: 10, raidsPerDay: 0 });
   // Laissées avant les fourchettes : une date hors de la sienne ne cache pas les médianes.
   const measures: WorldMeasures = {
     seed: world.seed,
@@ -140,6 +138,7 @@ function playWorld(world: World) {
     present: measure(present),
     raider: measure(raider),
     farmer: measure(farmer),
+    peaceful: measure(peaceful),
   };
   writeMeasuresText(inject("mondesMesures"), measuresName(world.seed), JSON.stringify(measures));
   return { present, raider, four };

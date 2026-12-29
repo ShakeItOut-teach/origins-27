@@ -109,6 +109,13 @@ describe("les tutos", () => {
     }
   });
 
+  it("la récolte automatique dit que sa réserve commence après la première heure", () => {
+    for (const key of ["tuto.AutoHarvest.know", "faq.Auto.a"]) {
+      expect(french[key], key).toContain("Passé votre première heure");
+      expect(english[key], key).toContain("After your first hour");
+    }
+  });
+
   it("« Espionner » accorde sa phrase au nom de l'organite", () => {
     const know = french["tuto.Spy.know"]?.replace("{o:receptor}", fr["organelle.receptor.name"]);
     expect(know).toBe("Plus vos Récepteurs sont hauts, plus le rapport est précis.");

@@ -17,6 +17,7 @@ import { CHEST_RANKS, HEROES, HERO_IDS, HERO_RARITIES } from "@o27/data";
 import type { ChestRank, HeroId, HeroRarity } from "@o27/data";
 import { BOOST_MS } from "./boost";
 import { addCells, gainHero } from "./heroes";
+import { startPurse } from "./start-boost";
 import { createRng } from "./rng";
 import type { Rng } from "./rng";
 import type { GameEvent, Heroes, OrderErrorCode, PlayerState, Step } from "./types";
@@ -192,7 +193,10 @@ export function openHeroChests(
     0,
   );
   if (boosts > 0) events.push({ type: "boostGained", at: state.now, count: boosts });
-  return { state: { ...state, heroes, boostMs: state.boostMs + boosts * BOOST_MS }, events };
+  const gained = boosts * BOOST_MS;
+  const offered = state.heroes.opened === 0 ? startPurse(gained) : 0;
+  const purse = { boostMs: state.boostMs + gained, startBoostMs: state.startBoostMs + offered };
+  return { state: { ...state, heroes, ...purse }, events };
 }
 
 /**

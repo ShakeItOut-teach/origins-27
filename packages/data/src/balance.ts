@@ -95,6 +95,7 @@ export const BALANCE: Balance = BalanceSchema.parse({
     firstRefillSeconds: 3600,
     firstRefillPauseSeconds: 120,
     firstRefillWithinSeconds: 86_400,
+    autoKept: 6,
   },
   troops: TROOPS,
   paths: PATHS,
@@ -300,7 +301,7 @@ export const BALANCE: Balance = BalanceSchema.parse({
   crisis: CRISIS,
   contest: CONTEST,
   rewardChests: { kept: 30 },
-  boost: { minutes: 60 },
+  boost: { minutes: 60, startMinutes: 60, tier: 7 },
   buildQueue: { tier: 1, size: 5 },
   alliance: {
     tier: 9,
@@ -363,10 +364,11 @@ export const BALANCE: Balance = BalanceSchema.parse({
   },
   expedition: {
     cancelSpeedup: 10,
+    autoAwayHours: 24,
     placesPerBand: 2,
     bands: [
-      { energy: 1, seconds: 30, sugar: 60, bricks: 20, restSeconds: 120 },
-      { energy: 2, seconds: 180, sugar: 150, bricks: 50, restSeconds: 600 },
+      { energy: 1, seconds: 30, sugar: 60, bricks: 20, restSeconds: 60 },
+      { energy: 2, seconds: 60, sugar: 150, bricks: 50, restSeconds: 180 },
       { energy: 3, seconds: 600, sugar: 400, bricks: 120, restSeconds: 1800 },
     ],
   },

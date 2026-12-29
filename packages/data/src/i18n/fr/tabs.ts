@@ -30,7 +30,7 @@ export const frTabs = {
   "rub.politics": "Politique",
   "rub.chat": "Discussion",
   "stock.empty":
-    "Votre stock est vide. Les coffres gagnés aux quêtes, au concours et au classement y arrivent.",
+    "Aucun coffre n’attend ici. Les coffres gagnés aux quêtes, au concours et au classement y arrivent.",
   "rail.label": "Repères",
   "rail.alerts": "Alertes",
   "rail.alertsVoice": "Alertes : {n}",

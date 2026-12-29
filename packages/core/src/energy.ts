@@ -85,9 +85,13 @@ export function energyAt(state: PlayerState, now: number): Energy {
 }
 
 export function keptEnergy(state: PlayerState, at: number): number {
-  const { firstHour } = state;
-  if (firstHour === null || at < state.energyAt || at >= firstHour.endsBy) return 0;
-  return firstHour.leftMs > 0 ? COSTLIEST_SORTIE : 0;
+  return at < state.energyAt ? 0 : BALANCE.energy.autoKept;
+}
+
+export function enoughEnergyAt(state: PlayerState, needed: number): number {
+  const missing = needed - state.energy;
+  if (missing <= 0) return state.now;
+  return state.energyAt + missing * BALANCE.energy.regenSeconds * 1000;
 }
 
 export function filledEnergy(state: PlayerState, at: number): Energy {

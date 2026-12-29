@@ -2,6 +2,12 @@
 export const frUpdates = {
   "update.anyOrganelle":
     "Une quête du jour qui imposait l’organite à améliorer vous laisse maintenant le choisir. Le chantier terminé la valide, même pour un organite tout neuf.",
+  "update.offeredHour":
+    "Vos chantiers peuvent se finir sans attendre dès le début\u00A0: chaque saison, {boostStart} minutes d’accélérateurs de votre premier coffre servent tout de suite. Touchez «\u00A0Finir\u00A0».",
+  "update.shortTrips":
+    "Des récoltes proches reviennent bien plus vite, et leurs lieux se reposent moins longtemps.",
+  "update.steadyHarvest":
+    "La récolte automatique vous garde {energyKept} d’énergie. Passé votre première heure, elle repart seule quand l’énergie est pleine et qu’il y a de la place, pendant {autoAway}\u00A0h sans vous au plus. Allumée avant cette nouveauté\u00A0? Envoyez une récolte pour la lancer.",
   "update.pointsTold":
     "Un «\u00A0?\u00A0» à côté du nom de chaque classement, et du concours de la semaine, dit ce qui donne des points. Tant que personne n’a de point dans un classement, personne n’y a de rang.",
   "update.contestHours":

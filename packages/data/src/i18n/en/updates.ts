@@ -4,6 +4,12 @@ import type { UpdateTextKey } from "../fr/updates";
 export const enUpdates = {
   "update.anyOrganelle":
     "A daily quest that told you which organelle to upgrade now lets you choose. Finishing the worksite completes it, even for a brand new organelle.",
+  "update.offeredHour":
+    "Your worksites can finish without waiting from the start: each season, {boostStart} minutes of boosters from your first chest work right away. Tap “Finish”.",
+  "update.shortTrips":
+    "Some nearby harvests come back much sooner, and their places rest for less time.",
+  "update.steadyHarvest":
+    "The automatic harvest keeps {energyKept} energy for you. After your first hour, it leaves again on its own when energy is full and there is room, for up to {autoAway}\u00A0h without you. Was it already on? Send a harvest to start it.",
   "update.pointsTold":
     "A “?” next to the name of each ranking, and of the contest of the week, says what earns points. Until somebody scores in a ranking, nobody has a rank there.",
   "update.contestHours":
