@@ -42,4 +42,12 @@ describe("le titre du coffre ouvert", () => {
     const state = player([chest("league", 2)], true);
     expect(chestTitle(state, { kind: "reward" }, fr).title).toBe("Coffre de ligue · Chasseur");
   });
+
+  it("un coffre du concours dit le rang qui l'a gagné, même gagné avant (ADR 0259)", () => {
+    const state = player([chest("contest", 9)], false);
+    expect(chestTitle(state, { kind: "reward" }, fr)).toEqual({
+      title: "Coffre du concours · rang 9",
+      tone: "contest",
+    });
+  });
 });
