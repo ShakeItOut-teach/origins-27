@@ -310,6 +310,22 @@ describe("une saison au rythme humain (dix connexions par jour)", () => {
       expect(top.mythicByEssences).toBe(0);
     });
 
+    it("premier aussi aux trois concours qui servent : 517 coffres, dix garantis (ADR 0259)", () => {
+      const { days, topChests } = BALANCE.contest;
+      const contests = (day: number) => Math.min(3, Math.floor((day - 1) / days));
+      const top = seasonHeroes(400, {
+        ...rhythm,
+        chestsBy: (day) =>
+          rhythm.chestsBy(day) +
+          5 * Math.min(23, Math.max(0, day - 4)) +
+          (topChests[0] ?? 0) * contests(day),
+      });
+      expect(top.chests).toBe(517);
+      expect(top.guaranteedLegendaries + top.guaranteedMythics).toBe(10);
+      expect(top.legendaryByEssences).toBeLessThanOrEqual(5);
+      expect(top.mythicByEssences).toBe(0);
+    });
+
     it("un Légendaire ou un Mythique tous les 50 coffres : sept garantis dans la saison", () => {
       // « légendaire assuré au 50 ème », « Tous les 50 » (propriétaire, 19/12/2026).
       expect(guaranteed).toBe(7);
