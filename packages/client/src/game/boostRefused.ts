@@ -1,3 +1,4 @@
+import { boostedWork } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import type { BoostTarget, Order } from "@o27/data";
 import { useContext, useEffect, useEffectEvent, useState } from "react";
@@ -5,21 +6,24 @@ import { isSameObject } from "./orderQueue";
 import { OrderRefusals } from "./orderRefusals";
 
 export type BoostRefusal =
-  "boost.refused" | "boost.refusedShort" | "boost.refusedGone" | "boost.refusedGoneResearch";
+  | "boost.refused"
+  | "boost.refusedShort"
+  | "boost.refusedGone"
+  | "boost.refusedGoneResearch"
+  | "boost.refusedGoneRank";
 
 const GONE = {
   construction: "boost.refusedGone",
   research: "boost.refusedGoneResearch",
+  rankResearch: "boost.refusedGoneRank",
 } as const satisfies Record<BoostTarget, BoostRefusal>;
 
 export const boostRefusal = (code: string | null): BoostRefusal =>
   code === "noBoost" ? "boost.refusedShort" : "boost.refused";
 
 export function boostWork(state: PlayerState, target: BoostTarget): string | null {
-  const running = target === "construction" ? state.construction : state.research;
-  if (running === null) return null;
-  const what = "organelle" in running ? running.organelle : running.evolution;
-  return `${what}:${String(running.toLevel)}`;
+  const work = boostedWork(state, target);
+  return work === null ? null : `${work.what}:${String(work.level)}`;
 }
 
 const aimedAt = (order: Order, work: string | null): string | null =>

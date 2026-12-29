@@ -16,6 +16,12 @@ const SIZES = [
   { width: 1280, height: 800 },
 ];
 
+const CHEST_SIZES = [
+  { width: 320, height: 568 },
+  { width: 375, height: 667 },
+  { width: 1280, height: 800 },
+];
+
 const THIRTY = Array.from({ length: 30 }, (_, id) => friend(id));
 const FROM_HER = { ...PAGE, requests: [asker(1)] };
 const mine = { ...friend(0), slot: SLOTS[0], zone: 0 };
@@ -32,6 +38,12 @@ const HIS = { ...PAGE, friends: [mine] };
 const ends = (press, more) => ({ row: 0, page: HIS, press, grows: true, ...more });
 
 const link = (host, more) => ({ row: null, open: [], address: "/?ami=K7PM2Q", host, ...more });
+
+const chest = (gives, count, more) => ({
+  ...{ row: null, page: { ...PAGE, counted: 1, paid: 1, chests: count } },
+  ...{ open: ["account-open", "account-tab-friends"], press: ["friends-take"] },
+  ...{ chests: { count, gives }, sizes: CHEST_SIZES, ...more },
+});
 
 const SCENES = {
   "rien-demande": { row: 0, says: /Demander en ami|Ask to be friends/ },
@@ -110,6 +122,9 @@ const SCENES = {
     created: true,
     says: /vous attend dans son océan/,
   }),
+  "coffre-heros-inconnu": chest("cells", 3, { says: /Essences/, plate: { hidden: true } }),
+  "coffre-heros-gagne": chest("hero", 3, { says: /Héros débloqué/, plate: { hidden: false } }),
+  "coffre-bilan": chest("cells", 2, { ends: true }),
 };
 
 const problems = `(() => {
@@ -134,6 +149,64 @@ const area = `(() => {
   return area && [top(area), Math.round(area.offsetHeight), top(map)].join(" ");
 })()`;
 
+const openedChest = `new Promise((done, stop) => {
+  const late = Date.now() + 15_000;
+  const look = () => {
+    if (document.querySelector('[data-testid="capsule-scene"][data-calm="true"]') !== null) done(true);
+    else if (Date.now() > late) stop(new Error("le coffre ne s'ouvre pas"));
+    else setTimeout(look, 50);
+  };
+  look();
+})`;
+
+const isHidden = `(image) => {
+  const { filter } = getComputedStyle(image);
+  return /brightness\\(0\\)/.test(filter) && /blur\\([^0]/.test(filter);
+}`;
+
+const summary = `(() => {
+  const isHidden = ${isHidden};
+  const middle = (one) => { const b = one.getBoundingClientRect(); return [b.x + b.width / 2, b.y + b.height / 2]; };
+  const medals = [...document.querySelectorAll('[data-testid="capsule-summary"] li.is-toFind .hero-medal')];
+  if (medals.length === 0) return ["aucun héros à découvrir au bilan"];
+  return medals.flatMap((medal) => {
+    const [x, y] = middle(medal);
+    const [lockX, lockY] = middle(medal.querySelector('[data-testid="hero-lock"] svg'));
+    return [
+      ...(isHidden(medal.querySelector("img")) ? [] : ["médaillon net au bilan"]),
+      ...(Math.hypot(lockX - x, lockY - y) > 1 ? ["cadenas hors du médaillon"] : []),
+    ];
+  });
+})()`;
+
+const plate = ({ hidden }) => `(() => {
+  const found = [];
+  const box = (one) => one.getBoundingClientRect();
+  const scene = document.querySelector('[data-testid="capsule-scene"]');
+  const paper = scene.querySelector(".hero-paper");
+  const { width, height } = box(paper);
+  if (width < 100 || Math.abs(width - height) > 1) found.push("image " + width + " x " + height);
+  const seen = (${isHidden})(paper.querySelector("img")) ? "caché" : "net";
+  if ((seen === "caché") !== ${String(hidden)}) found.push("héros " + seen);
+  const tag = scene.querySelector(".hero-rarity-tag");
+  if (tag !== null && (box(tag).bottom > box(paper).bottom || box(tag).left < box(paper).left))
+    found.push("la rareté sort de l'image");
+  const [first, second] = scene.querySelectorAll(".hero-actions button");
+  if (second !== undefined && box(second).left - box(first).right < 8)
+    found.push("boutons collés : " + (box(second).left - box(first).right));
+  if (box(second ?? first).right > innerWidth) found.push("bouton hors de l'écran");
+  return found;
+})()`;
+
+async function openChest(page, { ends = false }) {
+  await touch(page, byId("capsule-egg"));
+  await page.evaluate(openedChest);
+  if (!ends) return;
+  await touch(page, byId("capsule-next"));
+  await page.evaluate(openedChest);
+  await touch(page, byId("capsule-next"));
+}
+
 async function play(page, scene, visit, lang) {
   await page.call("Network.enable");
   await page.call("Network.setBlockedURLs", { urls: ["*supabase.co*", "*origins27.com*"] });
@@ -156,6 +229,7 @@ async function play(page, scene, visit, lang) {
   if (scene.next !== undefined)
     await page.evaluate(`__monde.page = __monde.host = "${scene.next}"`);
   for (const id of scene.press ?? []) await touch(page, byId(id));
+  if (scene.chests !== undefined) await openChest(page, scene);
   await sleep(300);
   return before;
 }
@@ -173,6 +247,8 @@ async function check(page, scene, before) {
   for (const id of scene.dark ?? [])
     if (await has(`${byId(id)}.wait-dot, ${byId(id)} .wait-dot`))
       found.push(`${id} garde le point`);
+  if (scene.plate !== undefined) found.push(...(await page.evaluate(plate(scene.plate))));
+  if (scene.ends === true) found.push(...(await page.evaluate(summary)));
   const after = await page.evaluate(area);
   if (scene.press !== undefined && scene.grows !== true && before !== null && after !== before)
     found.push(`la fiche bouge : ${before} puis ${after}`);
@@ -182,9 +258,10 @@ async function check(page, scene, before) {
 async function main() {
   const server = await makeStates();
   const visits = new Map();
-  const visitOf = ({ tier = 9 }) => {
-    if (!visits.has(tier)) visits.set(tier, server.build(tier));
-    return visits.get(tier);
+  const visitOf = ({ tier = 9, chests }) => {
+    const key = JSON.stringify([tier, chests]);
+    if (!visits.has(key)) visits.set(key, server.build(tier, chests));
+    return visits.get(key);
   };
   const names = Object.keys(SCENES).filter((name) => new RegExp(ONLY).test(name));
   for (const name of names) visitOf(SCENES[name]);
@@ -193,7 +270,7 @@ async function main() {
   let wrong = 0;
   await alone(PORT, async (browser) => {
     for (const name of names)
-      for (const size of SIZES) {
+      for (const size of SCENES[name].sizes ?? SIZES) {
         const mobile = size.width < 600;
         const page = await browser.page({ ...size, scale: mobile ? 2 : 1, mobile });
         const scene = SCENES[name];

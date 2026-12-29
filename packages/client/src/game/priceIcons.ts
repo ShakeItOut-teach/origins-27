@@ -2,7 +2,7 @@
  * Les icônes d'une ligne de prix (`CostLine`) pour les légendes du « ? » (G-60) : chaque ressource
  * montrée, puis le chronomètre de la durée, seulement là où l'écran montre ce prix.
  */
-import { rankResearchOffer, researchOffer } from "@o27/core";
+import { boostChoices, rankResearchOffer, researchOffer } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { RESOURCE_IDS } from "@o27/data";
 import type { EvolutionId, ResourceId } from "@o27/data";
@@ -36,9 +36,9 @@ export function evolutionPriceIcons(state: PlayerState, lang: Lang, id: Evolutio
   return costLineIcons(researchOffer(state, id).cost, true);
 }
 
-/** Le prix du rang suivant des cellules filles, quand la page le propose. */
-export function rankPriceIcons(state: PlayerState): FactIcon[] {
-  if (state.rankResearch !== null) return [];
+export function rankIcons(state: PlayerState): FactIcon[] {
+  if (state.rankResearch !== null)
+    return boostChoices(state, "rankResearch").length > 0 ? [line("boost")] : [];
   const offer = rankResearchOffer(state);
   return offer.blocked === "maxLevel" ? [] : costLineIcons(offer.cost, true);
 }

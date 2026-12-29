@@ -9,7 +9,7 @@ import { DrillDetail } from "../ui/DrillDetail";
 import { DrillPanel } from "../ui/DrillPanel";
 import { drillFact, drillLegend, drillPriceShown } from "./drillFacts";
 import { factIcons, legendOf, line } from "./facts";
-import { rankPriceIcons } from "./priceIcons";
+import { rankIcons } from "./priceIcons";
 import { STAT_ICONS } from "./statFacts";
 import { translate } from "./text";
 
@@ -143,7 +143,7 @@ describe("un pouvoir militaire en icônes (G-60)", () => {
 
   it("le prix n'est nommé que montré ; le chronomètre du rang suivant, plus bas, l'est aussi", () => {
     const base = player({ fury: 2 });
-    const rank = rankPriceIcons(base);
+    const rank = rankIcons(base);
     expect(rank.at(-1)).toEqual(line("time"));
     const ids = drillLegend(base, "fr", "fury").map((entry) => entry.id);
     expect(ids).toEqual(expect.arrayContaining(["sugar", "bricks", "proteins", "time"]));
@@ -152,7 +152,7 @@ describe("un pouvoir militaire en icônes (G-60)", () => {
   it("sans Réticulum, la fiche cache le prix du pouvoir : la légende ne le nomme pas", () => {
     // Un rang en cours : le prix du rang suivant n'est pas montré non plus, rien ne nomme le sucre.
     const busy = { ...player({ fury: 2 }), rankResearch: { rank: 2, endsAt: NOW + 60_000 } };
-    expect(rankPriceIcons(busy)).toEqual([]);
+    expect(rankIcons(busy)).toEqual([]);
     expect(drillPriceShown(busy, "fury")).toBe(true);
     const priced = drillLegend(busy, "fr", "fury").map((entry) => entry.id);
     expect(priced).toEqual(expect.arrayContaining(["sugar", "bricks", "proteins"]));

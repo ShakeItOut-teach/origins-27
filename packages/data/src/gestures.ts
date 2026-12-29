@@ -86,6 +86,8 @@ export const GESTURES = [
   "stockNewSeen",
   "tooOldSeen",
   "crowdedSeen",
+  "emptyReload",
+  "emptyShown",
   "arrivalAccountKept",
   "keptGameSeen",
   "keptGameOpened",
@@ -304,7 +306,14 @@ export const SPLICING_GESTURES = [
   "spliceFarCells",
 ] as const;
 export type SplicingGesture = (typeof SPLICING_GESTURES)[number];
-export const BOOST_GESTURES = ["boostHour", "boostFinish", "boostAll"] as const;
+export const BOOST_GESTURES = [
+  "boostHour",
+  "boostFinish",
+  "boostAll",
+  "boostRankHour",
+  "boostRankFinish",
+  "boostRankAll",
+] as const;
 export type BoostGesture = (typeof BOOST_GESTURES)[number];
 export const FIRST_RAID_GESTURES = ["raidFirst", "raidFirstTired"] as const;
 export type FirstRaidGesture = (typeof FIRST_RAID_GESTURES)[number];

@@ -59,7 +59,8 @@ const mayReload = async ({ tab, answers }: Device, parts: LanguageParts): Promis
   readText(tab, RELOADED_KEY) !== "1" &&
   (await answers()) &&
   neither(parts) &&
-  writeText(tab, RELOADED_KEY, "1");
+  writeText(tab, RELOADED_KEY, "1") &&
+  readText(tab, RELOADED_KEY) === "1";
 
 export async function firstLanguage(
   device: Device,

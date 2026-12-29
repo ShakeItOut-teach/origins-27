@@ -48,8 +48,17 @@ async function makeStates() {
     const shown = { ...mine, tier, energy: 10, counters: { ...mine.counters, harvests } };
     return core.withCrowd(shown, { cards });
   };
-  const build = (tier) => {
-    const made = state(tier);
+  const withChests = (made, { count, gives }) => {
+    for (let opened = 20; opened < 400; opened++) {
+      const heroes = { ...made.heroes, chests: count, arrival: 0, opened, owned: {} };
+      const { events } = core.openHeroChests({ ...made, heroes }, 1);
+      const isWhole = events.some(({ type }) => type === "heroGained");
+      if (isWhole === (gives === "hero")) return { ...made, heroes };
+    }
+    throw new Error(`aucun coffre ne donne : ${gives}`);
+  };
+  const build = (tier, chests) => {
+    const made = chests === undefined ? state(tier) : withChests(state(tier), chests);
     return { state: made, absence: core.summarizeAbsence(made, made) };
   };
   return { build, load: (id) => vite.ssrLoadModule(id), close: () => vite.close() };

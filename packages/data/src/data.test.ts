@@ -311,6 +311,9 @@ describe("ordres", () => {
     expect(valid({ type: "claimGift" })).toBe(true);
     expect(valid({ type: "useBoost", target: "research" })).toBe(true);
     expect(valid({ type: "useBoost", target: "construction" })).toBe(true);
+    expect(valid({ type: "useBoost", target: "rankResearch" })).toBe(true);
+    const through = { goal: "finish", what: "troopRank", level: 3 };
+    expect(valid({ type: "useBoost", target: "rankResearch", through })).toBe(true);
     expect(valid({ type: "useBoost", target: "hunt" })).toBe(false);
     expect(valid({ type: "openReward", index: 0 })).toBe(true);
     expect(valid({ type: "drill", power: "fury" })).toBe(true);

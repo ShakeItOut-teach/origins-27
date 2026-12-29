@@ -24,6 +24,8 @@ export const frGuardGestures = {
   "gesture.passageArrived": "Passage d’une partie\u00A0: arrivée",
   "gesture.passageErased": "Passage d’une partie\u00A0: l’autre effacée",
   "gesture.crowdedSeen": "Trop de nouveaux comptes sur la connexion\u00A0: attente montrée",
+  "gesture.emptyReload": "Page vide à l’ouverture\u00A0: jeu rechargé tout seul",
+  "gesture.emptyShown": "Page vide à l’ouverture\u00A0: message montré",
   "gesture.foeAtSeen": "Position de l’autre camp vue dans un rapport",
   "gesture.foeAtMap": "« Voir sur la carte » depuis un rapport",
   "gesture.spotBack": "Page rouverte là où on l’avait laissée",
@@ -175,9 +177,15 @@ export const frGuardGestures = {
   "gesture.donationsGiven": "Alliance\u00A0: dons donnés, en tout",
   "gesture.givenToDonations": "Alliance\u00A0: dons donnés à Dons généreux",
   "gesture.givenToHelping": "Alliance\u00A0: dons donnés à Entraide vive",
-  "gesture.boostHour": "Accélérateurs\u00A0: une heure à la fois",
-  "gesture.boostFinish": "Accélérateurs\u00A0: «\u00A0Finir\u00A0», d’un coup",
-  "gesture.boostAll": "Accélérateurs\u00A0: toute la réserve d’un coup",
+  "gesture.boostHour": "Accélérateurs, chantier ou évolution\u00A0: une heure à la fois",
+  "gesture.boostFinish":
+    "Accélérateurs, chantier ou évolution\u00A0: «\u00A0Finir\u00A0», d’un coup",
+  "gesture.boostAll": "Accélérateurs, chantier ou évolution\u00A0: toute la réserve d’un coup",
+  "gesture.boostRankHour": "Accélérateurs, niveau des cellules filles\u00A0: une heure à la fois",
+  "gesture.boostRankFinish":
+    "Accélérateurs, niveau des cellules filles\u00A0: «\u00A0Finir\u00A0», d’un coup",
+  "gesture.boostRankAll":
+    "Accélérateurs, niveau des cellules filles\u00A0: toute la réserve d’un coup",
   "gesture.raidFirst": "Première attaque contre un rival, offerte",
   "gesture.raidFirstTired": "Première attaque offerte, sans l’énergie d’une attaque",
   "gesture.questOpenHeroChests": "Coffre de quête pris\u00A0: ouvrir des coffres de héros",

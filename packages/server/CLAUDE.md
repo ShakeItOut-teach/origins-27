@@ -87,7 +87,7 @@ Le serveur fait foi. Il reçoit des ordres, appelle `core`, écrit en base.
   accepté, un lot d'un niveau ou de plusieurs, et ses cellules (`noter_gestes`, noms `SPLICING_GESTURES`
   que le client ne peut pas envoyer, 1000 cellules comptées par lot au plus).
 - `boostMeasure.ts` : la mesure des accélérateurs (règle C-17, ADR 0219) — à chaque `useBoost` accepté, une heure,
-  « Finir » ou toute la réserve (`noter_gestes`, noms `BOOST_GESTURES` que le client ne peut pas envoyer).
+  « Finir » ou toute la réserve, à part pour la recherche des cellules filles (ADR 0255 ; `noter_gestes`, noms `BOOST_GESTURES` que le client ne peut pas envoyer).
 - `questMeasure.ts` : la mesure des quêtes (règle C-17, ADR 0247) — à chaque coffre de tâche pris le jour même (`claimQuest` ; ceux rangés à minuit ne sont pas comptés), un nom par quête
   nouvelle, un seul pour toutes les autres (`noter_gestes`, noms `QUEST_GESTURES` que le client ne peut pas envoyer).
 - `chatQuest.ts` : les quêtes « dites bonjour » et « envoyez un émoji » (ADR 0247) — appelé par `chat.ts` à chaque lecture seule de la

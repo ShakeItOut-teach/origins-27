@@ -157,8 +157,7 @@ export const FOSSIL_AGES = {
 export type FossilId = keyof typeof FOSSIL_AGES;
 export const FOSSIL_IDS = Object.keys(FOSSIL_AGES) as readonly FossilId[];
 
-/** Ce qu'un accélérateur peut hâter : le chantier en cours, ou l'évolution que le Noyau exprime. */
-export const BOOST_TARGETS = ["construction", "research"] as const;
+export const BOOST_TARGETS = ["construction", "research", "rankResearch"] as const;
 export type BoostTarget = (typeof BOOST_TARGETS)[number];
 export const BOOST_GOALS = ["hour", "finish", "all"] as const;
 export type BoostGoal = (typeof BOOST_GOALS)[number];

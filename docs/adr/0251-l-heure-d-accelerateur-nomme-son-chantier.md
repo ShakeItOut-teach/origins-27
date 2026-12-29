@@ -8,6 +8,8 @@ Change en partie l'ADR 0219, points 5 à 7 : l'ordre « une heure » nomme lui a
 cours se dit, sous les boutons ouverts. Aucun chiffre d'équilibre, aucune règle du livre, aucune
 dépendance, aucune migration ; la sauvegarde ne change pas de version.
 
+Complété par l'ADR 0255 (2026-12-28) : la recherche d'un niveau des cellules filles est une troisième cible, avec sa propre phrase.
+
 ## Contexte
 
 La revue de « Finir depuis la file » (ADR 0244) a relevé ce point (T1-10) : l'ordre « Accélérer de 1 h » (`useBoost` sans `through`) ne
@@ -48,7 +50,9 @@ C'est une réponse sur la façon de livrer, pas sur le contenu du correctif.
    - évolution : « Rien n’a été dépensé : cette évolution n’était plus en cours. » (« Nothing was spent: that evolution was no longer
      under way. »).
 
-   Elle s'efface au toucher suivant d'un de ces boutons. La phrase se choisit à l'affichage, pas à la réponse : la réponse du serveur
+   Elle s'efface au toucher suivant d'un de ces boutons, ou quand le joueur lance lui-même la recherche d'un niveau ou une évolution : sans
+   cela, il la lirait sous la recherche qu'il vient de payer (complété le 2026-12-29, revue de `finir-troupes`, T2-2). Un lancement refusé
+   sur l'appareil la garde. La phrase se choisit à l'affichage, pas à la réponse : la réponse du serveur
    arrive avant que l'écran montre le chantier suivant. Tant que les boutons montrent le travail nommé, c'est la phrase de l'ADR 0244 ;
    dès qu'ils en montrent un autre, celle-ci. La phrase de l'ADR 0244 (« ce travail a déjà avancé ou changé ») garde donc sa règle : elle
    ne paraît que sous le travail visé, jamais sous un autre chantier. **Choix de Claude** : « n’était plus en cours » plutôt que

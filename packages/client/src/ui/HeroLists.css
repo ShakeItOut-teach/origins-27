@@ -28,22 +28,6 @@
   height: auto;
 }
 
-.hero-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3);
-  align-items: center;
-}
-
-.hero-actions .button {
-  display: inline-flex;
-  flex: 1 1 140px;
-  gap: var(--space-2);
-  align-items: center;
-  justify-content: center;
-  min-width: 0;
-}
-
 /* Le garanti : la rosette, la rareté promise, dans combien de coffres ; dix crans. */
 .hero-guaranteed {
   display: grid;

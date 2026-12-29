@@ -6660,3 +6660,22 @@ reste plus puissant que le joueur à dix visites dans les 88 mondes.
 **Contre-épreuve :** avec les anciens nombres, `pnpm test:mondes` échoue cinq fois et `human.test.ts` trois ; avec 165, 129 et 129, une fois (récolteur au jour 24).
 
 **Pas mesuré :** le joueur né en cours de saison, un océan plein d'humains.
+
+## 2026-12-28 — « Finir » vaut aussi pour la recherche des cellules filles (ADR 0255, aucun chiffre changé)
+
+**Demande.** Le propriétaire, le 28/12/2026 : « Oui aux essences et oui à « Finir » pour les troupes ».
+
+**Changement.** Un accélérateur a une troisième cible, la recherche d'un niveau des cellules filles. Ni durée, ni prix, ni palier ne bougent. Les robots
+n'accélèrent pas cette recherche : leur saison est la même, et `pnpm test:mondes` passe sans qu'une borne ait bougé.
+
+**Essai non gardé**, huit mondes, quatre rythmes : un robot qui accélère aussi cette recherche. Son ordre : une évolution de plus de 20 minutes, un
+chantier de plus de 8, une évolution de plus de 8, puis un niveau de plus de 8 (`boostTarget`, `packages/bots/src/habits.ts`). Il y met de 9 à 20 h par
+saison, en médiane. Trois contrôles deviennent rouges : deux mondes où le présent a tout au rang 20 au jour 21 (un au plus), le monde 33 à quatre
+visites au jour 24 (23 au plus), 39 étoiles payées par les essences dans le monde 27 (38 au plus). Puissance finale : +0,1 à +1,6 % selon le rythme, sans
+erreur type. Les deux tableaux sont dans l'ADR 0255.
+
+**Plafond, par le calcul** : 33 h 15 d'attente en moins sur la saison pour les niveaux 3, 4 et 5, avec le Réticulum au niveau exigé.
+
+**Pas mesuré** : un joueur qui garde ses heures pour ses niveaux, et les duels du pilleur contre le présent avec ce robot.
+
+**À surveiller** : `boostRankHour`, `boostRankFinish` et `boostRankAll` par palier.
