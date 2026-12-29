@@ -11,6 +11,7 @@ import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { FactView } from "./FactView";
 import { PlanktonMark } from "./PlanktonMark";
+import "./HeroMedal.css";
 
 export function EssenceReveal({ reveal, lang }: { readonly reveal: Reveal; readonly lang: Lang }) {
   const rarity = rarityOf(reveal.hero);

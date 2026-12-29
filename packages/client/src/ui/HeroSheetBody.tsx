@@ -9,6 +9,7 @@ import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { FactView } from "./FactView";
 import { LineIcon } from "./LineIcon";
+import "./HeroActions.css";
 
 interface Props {
   readonly state: PlayerState;

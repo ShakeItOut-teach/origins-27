@@ -13,6 +13,7 @@ import { GoMark } from "./GoMark";
 import { HeroMedal } from "./HeroPlate";
 import { LineIcon } from "./LineIcon";
 import "../theme/buttons.css";
+import "./HeroActions.css";
 
 interface Props {
   readonly state: PlayerState;
