@@ -75,6 +75,7 @@ function answerTheRest(db: FakeDb, worlds: ReadonlyMap<string, number>): void {
     "noter_attaques",
     "noter_renfort",
     "noter_espionnage",
+    "porter_avis",
   ]) {
     db.answer(name, () => null);
   }

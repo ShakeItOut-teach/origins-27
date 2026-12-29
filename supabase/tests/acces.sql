@@ -11244,7 +11244,7 @@ $$;
 
 do $$
 declare
-  exacte constant timestamptz := '2027-01-12 17:42:13+00';
+  exacte constant timestamptz := '2027-01-14 17:42:13+00';
   la_saison bigint;
 begin
   select s.id into strict la_saison from public.saisons s order by s.debut desc limit 1;
@@ -11254,33 +11254,50 @@ begin
   perform public.enregistrer(u.un, la_saison, 0, '{"counters":{"harvests":1}}', null, null)
   from unnest(array[pg_temp.av(1), pg_temp.av(4), pg_temp.av(5)]) u (un);
   insert into public.avis (joueur, jour, jour_saison, palier, note, texte, langue, cree_le) values
-    (pg_temp.av(1), '2027-01-12', 12, 3, 2, 'Visiteur', 'en', exacte),
-    (pg_temp.av(2), '2027-01-12', 12, 3, 4, 'Compte', 'fr', exacte),
-    (pg_temp.av(3), '2027-01-12', 12, 3, 5, 'Voisin', 'fr', exacte),
-    (pg_temp.av(4), '2027-01-12', 12, 3, 1, 'Resté', 'fr', exacte);
+    (pg_temp.av(1), '2027-01-14', 14, 3, 2, 'Visiteur', 'en', exacte),
+    (pg_temp.av(2), '2027-01-14', 14, 3, 4, 'Compte', 'fr', exacte),
+    (pg_temp.av(3), '2027-01-14', 14, 3, 5, 'Voisin', 'fr', exacte),
+    (pg_temp.av(4), '2027-01-14', 14, 3, 1, 'Resté', 'fr', exacte);
 
   if public.reprendre_partie(pg_temp.av(1), pg_temp.av(2), 30, 30, 1, 10) is distinct from true
     or public.reprendre_partie(pg_temp.av(4), pg_temp.av(5), 30, 30, 1, 10) is distinct from false then
     raise exception 'ECHEC : les liaisons de l''essai des avis ne se passent pas comme prévu';
   end if;
-  if pg_temp.avis_du('2027-01-12') is distinct from
-    '2 2 [Visiteur] 2027-01-12 17:42:13, 2 4 [Compte] 2027-01-12 17:42:13, '
-    '3 5 [Voisin] 2027-01-12 17:42:13, 4 1 [Resté] 2027-01-12 17:42:13' then
-    raise exception 'ECHEC : les avis ne suivent pas la partie portée : %', pg_temp.avis_du('2027-01-12');
+  if not exists (
+    select 1 from pg_locks l
+    where l.locktype = 'advisory' and l.pid = pg_backend_pid() and l.objsubid = 2
+      and l.classid::text::bigint = 27001
+      and l.objid::text::bigint = (hashtext(pg_temp.av(1)::text)::bigint & 4294967295)
+  ) then
+    raise exception 'ECHEC : les avis suivent la partie sans le verrou de donner_avis';
+  end if;
+  if pg_temp.avis_du('2027-01-14') is distinct from
+    '2 2 [Visiteur] 2027-01-14 17:42:13, 2 4 [Compte] 2027-01-14 17:42:13, '
+    '3 5 [Voisin] 2027-01-14 17:42:13, 4 1 [Resté] 2027-01-14 17:42:13' then
+    raise exception 'ECHEC : les avis ne suivent pas la partie portée : %', pg_temp.avis_du('2027-01-14');
   end if;
 
+  perform public.porter_avis(pg_temp.av(4), pg_temp.av(5));
   delete from auth.users where id = pg_temp.av(2);
-  if pg_temp.avis_du('2027-01-12') is distinct from
-    '- 2 [] 2027-01-12 00:00:00, - 4 [] 2027-01-12 00:00:00, '
-    '3 5 [Voisin] 2027-01-12 17:42:13, 4 1 [Resté] 2027-01-12 17:42:13' then
+  if pg_temp.avis_du('2027-01-14') is distinct from
+    '- 2 [] 2027-01-14 00:00:00, - 4 [] 2027-01-14 00:00:00, '
+    '3 5 [Voisin] 2027-01-14 17:42:13, 5 1 [Resté] 2027-01-14 17:42:13' then
     raise exception 'ECHEC : un compte supprimé laisse des mots, ou un autre perd les siens : %',
-      pg_temp.avis_du('2027-01-12');
+      pg_temp.avis_du('2027-01-14');
   end if;
+end;
+$$;
 
-  insert into public.avis (joueur, jour, jour_saison, palier, note, texte, langue, cree_le) values
-    (null, '2027-01-13', 13, 3, 3, 'Ancien', 'fr', '2027-01-13 08:09:10+00'),
-    (pg_temp.av(3), '2027-01-13', 13, 3, 5, 'Vivant', 'fr', '2027-01-13 08:09:10+00');
-  update public.avis a set joueur = null where a.joueur is null;
+savepoint avant_les_anciens_avis;
+drop trigger avis_sans_compte on public.avis;
+drop trigger etats_joueur_porter_avis on public.etats_joueur;
+drop function public.rendre_avis_anonyme (), public.porter_les_avis (), public.porter_avis (uuid, uuid);
+insert into public.avis (joueur, jour, jour_saison, palier, note, texte, langue, cree_le) values
+  (null, '2027-01-13', 13, 3, 3, 'Ancien', 'fr', '2027-01-13 08:09:10+00'),
+  (pg_temp.av(3), '2027-01-13', 13, 3, 5, 'Vivant', 'fr', '2027-01-13 08:09:10+00');
+\ir ../migrations/20261230000000_rendre_anonymes_les_avis_sans_compte.sql
+do $$
+begin
   if pg_temp.avis_du('2027-01-13') is distinct from
     '- 3 [] 2027-01-13 00:00:00, 3 5 [Vivant] 2027-01-13 08:09:10' then
     raise exception 'ECHEC : les anciens avis sans compte gardent leurs mots : %',
@@ -11288,6 +11305,7 @@ begin
   end if;
 end;
 $$;
+rollback to savepoint avant_les_anciens_avis;
 
 do $$
 declare
@@ -11296,7 +11314,8 @@ declare
 begin
   foreach un_role in array array['authenticated', 'anon'] loop
     foreach demande in array array[
-      'select public.rendre_avis_anonyme()', 'select public.porter_les_avis()'
+      'select public.rendre_avis_anonyme()', 'select public.porter_les_avis()',
+      'select public.porter_avis(gen_random_uuid(), gen_random_uuid())'
     ] loop
       begin
         execute format('set local role %I', un_role);
@@ -11307,6 +11326,9 @@ begin
       reset role;
     end loop;
   end loop;
+  if not has_function_privilege('service_role', 'public.porter_avis(uuid, uuid)', 'execute') then
+    raise exception 'ECHEC : le serveur ne peut pas faire suivre les avis';
+  end if;
 end;
 $$;
 
