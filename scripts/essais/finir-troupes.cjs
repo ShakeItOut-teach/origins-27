@@ -55,6 +55,10 @@ const SCENES = {
   },
   "niveau-vide": { state: { ...LONG, boosts: 0 }, misses: [ONE, WHOLE] },
   "niveau-palier6": { state: { ...LONG, boosts: 40 * HOUR, tier: 6 }, misses: [ONE, WHOLE] },
+  "niveau-offerte": {
+    ...{ state: { ...LONG, boosts: 40 * HOUR, offered: HOUR, tier: 6 }, press: "legend-open" },
+    ...{ has: ["rank-running"], misses: [ONE, WHOLE] },
+  },
   "niveau-palier7": {
     ...{ state: { ...LONG, boosts: 40 * HOUR, tier: 7 }, press: "legend-open" },
     ...{ has: [ONE, WHOLE], misses: ["drills"] },
@@ -118,6 +122,11 @@ const SCENES = {
   "stock-assez": {
     ...{ state: { ...LONG, boosts: 40 * HOUR }, open: STOCK, root: "stock-boosts" },
     has: ["stock-boost-rankResearch", "stock-boost-whole-rankResearch"],
+  },
+  "stock-offerte": {
+    ...{ state: { ...LONG, boosts: 40 * HOUR, offered: HOUR, tier: 6 }, open: STOCK },
+    ...{ root: "stock-body", has: ["stock-empty"] },
+    misses: ["stock-boosts", "stock-boost-construction", "stock-boost-rankResearch"],
   },
   "stock-rien": {
     ...{ state: { rankResearch: null, boosts: 40 * HOUR }, open: STOCK, root: "stock-boosts" },
@@ -191,14 +200,29 @@ const purse = (sugar, bricks, proteins) => ({
 });
 
 function visitOf({ core, build }, scene) {
-  const { boosts, tier = 8, rankResearch, troopRank = 2, level = 8, rich = false } = scene;
+  const {
+    boosts,
+    offered = 0,
+    tier = 8,
+    rankResearch,
+    troopRank = 2,
+    level = 8,
+    rich = false,
+  } = scene;
   const { state } = build(tier);
   const { now } = state;
   const organelles = Object.fromEntries(Object.keys(state.organelles).map((id) => [id, level]));
   const made = {
     ...state,
     ...(tier < 8 && { seasonStart: now - (tier < 7 ? 50 : 80) * HOUR }),
-    ...{ organelles, boostMs: boosts, troopRank, chests: [], nextRaidAt: null },
+    ...{
+      organelles,
+      boostMs: boosts,
+      startBoostMs: offered,
+      troopRank,
+      chests: [],
+      nextRaidAt: null,
+    },
     resources: rich ? purse(20_000, 20_000, 2000) : purse(9000, 9000, 900),
     rankResearch: rankResearch && { ...rankResearch, endsAt: now + rankResearch.endsAt },
     research:
