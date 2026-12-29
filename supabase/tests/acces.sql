@@ -9249,7 +9249,7 @@ begin
       select 1 from pg_catalog.pg_constraint c
       where c.contype = 'f' and c.conrelid = r.oid and a.attnum = any (c.conkey)
     );
-  if lignes <> 'attaques.id, ordres.id, passage_visiteurs.dernier' then
+  if lignes <> 'attaques.id, ordres.id, passage_rythmes.dernier, passage_visiteurs.dernier' then
     raise exception 'ECHEC : la purge des visiteurs ne voit pas ces colonnes, sans clé vers auth.users : %',
       lignes;
   end if;
@@ -10866,6 +10866,267 @@ begin
 end;
 $$;
 
+create function pg_temp.ry (n integer) returns uuid
+language sql
+as $$ select ('ffffffff-ffff-4000-8000-' || lpad(n::text, 12, '0'))::uuid $$;
+
+create function pg_temp.jour_fini () returns date
+language sql
+as $$ select ((now() - interval '10 minutes') at time zone 'UTC')::date - 1 $$;
+
+create function pg_temp.compter_depuis (p_jour date, p_apres integer, p_limite integer)
+returns integer
+language plpgsql
+as $$
+begin
+  update public.passage_rythmes
+  set premier_jour = p_jour, jour = p_jour, dernier = pg_temp.ry(p_apres) where seul;
+  return public.compter_rythmes(p_limite, 30);
+end;
+$$;
+
+create function pg_temp.rythmes_lus () returns text
+language sql
+as $$
+  select string_agg(concat_ws(' ', right(r.joueur::text, 2), r.jour - pg_temp.jour_fini(), r.ordres,
+    r.pause_max, r.tranches, r.ecarts, r.ecarts_egaux), ', ' order by r.joueur, r.jour)
+  from public.rythmes_joueur r
+$$;
+
+do $$
+declare
+  depart public.passage_rythmes%rowtype;
+  comptes integer;
+begin
+  select * into strict depart from public.passage_rythmes;
+  if depart.premier_jour <= (now() at time zone 'UTC')::date
+    or depart.jour <> depart.premier_jour then
+    raise exception 'ECHEC : la mesure lit des actions d''avant sa mise en ligne : %', depart;
+  end if;
+  insert into public.gardiens (joueur)
+  select '00000000-0000-4000-8000-00000000000a' on conflict do nothing;
+  comptes := public.compter_rythmes(10000, 30);
+  if comptes <> 0 or exists (select 1 from public.rythmes_joueur)
+    or (select jour from public.passage_rythmes) <> depart.premier_jour then
+    raise exception 'ECHEC : la mesure compte un jour qui n''est pas fini';
+  end if;
+  if public.statistiques_rythmes('00000000-0000-4000-8000-00000000000a', 7, array[7200], array[50],
+      array[6], 10) is distinct from jsonb_build_object('attendu', depart.premier_jour + 1) then
+    raise exception 'ECHEC : avant le premier jour compté, le gardien ne sait pas quand revenir';
+  end if;
+end;
+$$;
+
+do $$
+declare
+  j constant date := pg_temp.jour_fini();
+  minuit constant timestamptz := j::timestamp at time zone 'UTC';
+  attendu constant text := '01 0 20 108000 10 19 19, 02 0 6 34200 4 2 1, '
+    '04 0 1 86400 1 0 0, 05 0 1 88200 1 0 0';
+  la_saison bigint;
+  essais integer[] := '{}';
+begin
+  select s.id into strict la_saison from public.saisons s order by s.debut desc limit 1;
+  insert into auth.users (id, is_anonymous) select pg_temp.ry(n), n = 6 from generate_series(1, 8) n;
+  insert into public.etats_joueur (joueur, saison, etat, version)
+  select pg_temp.ry(n), la_saison, '{}', 1 from generate_series(1, 5) n;
+  insert into public.ordres (joueur, id, resultat, recu_le)
+  select pg_temp.ry(1), gen_random_uuid(), '{}',
+    minuit + interval '6 hours' + make_interval(secs => i * 300 + i % 2 * 5)
+  from generate_series(0, 19) i;
+  insert into public.ordres (joueur, id, resultat, recu_le)
+  select pg_temp.ry(l.n), gen_random_uuid(), '{}', minuit + l.quand::interval
+  from (values
+    (2, '-14 hours'), (2, '-2 hours'), (2, '07:30:00'), (2, '07:30:05'), (2, '07:31:05'),
+    (2, '09:31:05'), (2, '12:31:05'), (2, '20:00:00'),
+    (3, '-1 second'), (3, '24 hours'),
+    (4, '0 seconds'), (4, '24 hours'),
+    (5, '-25 hours'), (5, '00:30:00')
+  ) as l (n, quand);
+
+  essais := essais || pg_temp.compter_depuis(j, 0, 2);
+  if (select p.dernier from public.passage_rythmes p) <> pg_temp.ry(2) then
+    raise exception 'ECHEC : le compte des rythmes ne reprend pas où il s''est arrêté';
+  end if;
+  essais := essais || public.compter_rythmes(2, 30);
+  essais := essais || public.compter_rythmes(2, 30);
+  if essais <> array[2, 1, 1] or not exists (
+    select 1 from public.passage_rythmes p
+    where p.jour = j + 1 and p.dernier = '00000000-0000-0000-0000-000000000000'
+  ) then
+    raise exception 'ECHEC : le compte des rythmes ne va pas par lots, jusqu''au jour suivant : %', essais;
+  end if;
+  if pg_temp.rythmes_lus() is distinct from attendu then
+    raise exception 'ECHEC : rythmes mal comptés : %, au lieu de %', pg_temp.rythmes_lus(), attendu;
+  end if;
+  essais := array[public.compter_rythmes(10000, 30)];
+  essais := essais || pg_temp.compter_depuis(j, 0, 10000);
+  if essais <> array[0, 4] or pg_temp.rythmes_lus() is distinct from attendu then
+    raise exception 'ECHEC : compter deux fois le même jour change les rythmes : %', pg_temp.rythmes_lus();
+  end if;
+end;
+$$;
+
+do $$
+declare
+  j constant date := pg_temp.jour_fini();
+begin
+  delete from public.rythmes_joueur;
+  insert into public.rythmes_joueur values
+    (pg_temp.ry(1), j - 28, 1, 0, 1, 0, 0), (pg_temp.ry(1), j - 29, 1, 0, 1, 0, 0),
+    (pg_temp.ry(1), j - 30, 1, 0, 1, 0, 0), (pg_temp.ry(2), j - 31, 1, 0, 1, 0, 0);
+  update public.passage_rythmes set jour = j + 1 where seul;
+  perform public.compter_rythmes(1, 30);
+  if pg_temp.rythmes_lus() <> '01 -30 1 0 1 0 0, 01 -29 1 0 1 0 0, 01 -28 1 0 1 0 0' then
+    raise exception 'ECHEC : l''effacement ne commence pas par le plus ancien, une ligne à la fois : %',
+      pg_temp.rythmes_lus();
+  end if;
+  perform public.compter_rythmes(10, 30);
+  if pg_temp.rythmes_lus() <> '01 -28 1 0 1 0 0' then
+    raise exception 'ECHEC : un rythme reste plus de trente jours : %', pg_temp.rythmes_lus();
+  end if;
+end;
+$$;
+
+do $$
+declare
+  j constant date := pg_temp.jour_fini();
+  la_saison bigint;
+begin
+  select s.id into strict la_saison from public.saisons s order by s.debut desc limit 1;
+  perform public.enregistrer(pg_temp.ry(6), la_saison, 0, '{"counters":{"harvests":1}}', null, null);
+  delete from public.rythmes_joueur;
+  insert into public.rythmes_joueur values
+    (pg_temp.ry(6), j, 5, 60, 3, 2, 1), (pg_temp.ry(6), j - 1, 4, 50, 2, 1, 1),
+    (pg_temp.ry(7), j - 1, 99, 9, 9, 9, 9), (pg_temp.ry(7), j - 2, 7, 6, 5, 4, 3);
+  if public.transferer(pg_temp.ry(6), pg_temp.ry(7)) is distinct from true then
+    raise exception 'ECHEC : la liaison de l''essai des rythmes n''a pas eu lieu';
+  end if;
+  if pg_temp.rythmes_lus() is distinct from '07 -2 7 6 5 4 3, 07 -1 4 50 2 1 1, 07 0 5 60 3 2 1' then
+    raise exception 'ECHEC : le rythme ne suit pas la partie portée : %', pg_temp.rythmes_lus();
+  end if;
+  delete from auth.users where id = pg_temp.ry(7);
+  if pg_temp.rythmes_lus() is not null then
+    raise exception 'ECHEC : le rythme reste après la suppression du compte : %', pg_temp.rythmes_lus();
+  end if;
+end;
+$$;
+
+do $$
+declare
+  j constant date := pg_temp.jour_fini();
+  gardien constant uuid := pg_temp.ry(8);
+  pauses constant integer[] := array[7200, 14400, 21600, 28800];
+  lu jsonb;
+begin
+  insert into public.rythmes_joueur values
+    (pg_temp.ry(1), j - 1, 9, 3600, 60, 10, 8), (pg_temp.ry(1), j, 9, 30000, 84, 10, 9),
+    (pg_temp.ry(2), j, 9, 100, 6, 3, 3),
+    (pg_temp.ry(3), j - 1, 9, 7199, 144, 5, 2), (pg_temp.ry(3), j, 9, 10, 144, 5, 0),
+    (pg_temp.ry(4), j - 2, 9, 10, 144, 50, 50);
+  update public.passage_rythmes set premier_jour = j - 1, jour = j + 1 where seul;
+  if public.statistiques_rythmes(gardien, 7, pauses, array[25, 50, 75], array[6, 12, 18], 10)
+    is not null then
+    raise exception 'ECHEC : un compte ordinaire lit le rythme des joueurs';
+  end if;
+  insert into public.gardiens (joueur) values (gardien);
+  lu := public.statistiques_rythmes(gardien, 7, pauses, array[25, 50, 75], array[6, 12, 18], 10);
+  if lu is distinct from jsonb_build_object('premier', j - 1, 'dernier', j, 'comptes', 3,
+    'absents', 1, 'pauses', '[1, 0, 0, 0, 1]'::jsonb, 'peu', 1, 'egaux', '[1, 0, 0, 1]'::jsonb,
+    'heures', '[1, 0, 1, 1]'::jsonb) then
+    raise exception 'ECHEC : rythme des joueurs mal compté : %', lu;
+  end if;
+  lu := public.statistiques_rythmes(gardien, 1, pauses, array[50], array[6], 10);
+  if lu is distinct from jsonb_build_object('premier', j, 'dernier', j, 'comptes', 3,
+    'absents', 0, 'pauses', '[2, 0, 0, 0, 1]'::jsonb, 'peu', 2, 'egaux', '[0, 1]'::jsonb,
+    'heures', '[1, 2]'::jsonb) then
+    raise exception 'ECHEC : la période affichée n''est pas bornée : %', lu;
+  end if;
+  delete from public.rythmes_joueur;
+  lu := public.statistiques_rythmes(gardien, 7, pauses, array[50], array[6], 10);
+  if lu is distinct from jsonb_build_object('premier', j - 1, 'dernier', j, 'comptes', 0,
+    'absents', 0, 'pauses', '[0, 0, 0, 0, 0]'::jsonb, 'peu', 0, 'egaux', '[0, 0]'::jsonb,
+    'heures', '[0, 0]'::jsonb) then
+    raise exception 'ECHEC : sans joueur, le rythme n''est pas à zéro : %', lu;
+  end if;
+end;
+$$;
+
+do $$
+declare
+  demande text;
+begin
+  foreach demande in array array[
+    'select public.compter_rythmes(0, 30)', 'select public.compter_rythmes(10001, 30)',
+    'select public.compter_rythmes(null, 30)', 'select public.compter_rythmes(1, 0)',
+    'select public.compter_rythmes(1, 31)', 'select public.compter_rythmes(1, null)',
+    'select public.statistiques_rythmes(pg_temp.ry(8), 0, array[1], array[1], array[1], 1)',
+    'select public.statistiques_rythmes(pg_temp.ry(8), 31, array[1], array[1], array[1], 1)',
+    'select public.statistiques_rythmes(pg_temp.ry(8), 1, null, array[1], array[1], 1)',
+    'select public.statistiques_rythmes(pg_temp.ry(8), 1, array[1], ''{}'', array[1], 1)',
+    'select public.statistiques_rythmes(pg_temp.ry(8), 1, array[1], array[1], null, 1)',
+    'select public.statistiques_rythmes(pg_temp.ry(8), 1, array[1], array[1], array[1], 0)'
+  ] loop
+    begin
+      execute demande;
+      raise exception 'ECHEC : la base accepte %', demande;
+    exception when invalid_parameter_value then null;
+    end;
+  end loop;
+end;
+$$;
+
+set local enable_seqscan = off;
+do $$
+declare
+  j constant date := pg_temp.jour_fini();
+begin
+  perform pg_temp.plan_par_index(format(
+    'select o.recu_le from public.ordres o where o.joueur = %L and o.recu_le >= %L '
+    'and o.recu_le < %L order by o.recu_le', pg_temp.ry(1), j, j + 1), 'ordres', 'ordres_par_heure');
+  perform pg_temp.plan_par_index(format(
+    'select v.joueur, v.jour from public.rythmes_joueur v where v.jour <= %L '
+    'order by v.jour limit 250', j - 29), 'rythmes_joueur', 'rythmes_par_jour');
+end;
+$$;
+set local enable_seqscan = on;
+
+do $$
+declare
+  un_role text;
+  demande text;
+begin
+  foreach un_role in array array['authenticated', 'anon'] loop
+    foreach demande in array array[
+      'select 1 from public.rythmes_joueur', 'delete from public.rythmes_joueur',
+      'select 1 from public.passage_rythmes',
+      'update public.passage_rythmes set jour = ''2000-01-01'' where seul',
+      'select public.compter_rythmes(1, 30)', 'select public.porter_les_rythmes()',
+      'select public.statistiques_rythmes(gen_random_uuid(), 1, array[1], array[1], array[1], 1)'
+    ] loop
+      begin
+        execute format('set local role %I', un_role);
+        execute demande;
+        raise exception 'ECHEC : % peut faire : %', un_role, demande;
+      exception when insufficient_privilege then null;
+      end;
+      reset role;
+    end loop;
+  end loop;
+end;
+$$;
+
+set local role service_role;
+do $$
+begin
+  if public.compter_rythmes(1, 30) is distinct from 0
+    or public.statistiques_rythmes(gen_random_uuid(), 1, array[1], array[1], array[1], 1) is not null then
+    raise exception 'ECHEC : le serveur ne tient pas la mesure des rythmes';
+  end if;
+end;
+$$;
+reset role;
+
 -- 9. Suppression d'un compte : tout ce qui est au joueur s'en va ; son avis reste, sans lui.
 reset role;
 do $$
@@ -10884,6 +11145,7 @@ begin
   -- Un déménagement en cours (ADR 0132) part aussi avec le compte.
   insert into public.demenagements (empreinte, joueur, appareil, secret, cree, expire)
   values (repeat('9', 64), alice, repeat('A', 43), 'S', 1, 2);
+  insert into public.rythmes_joueur values (alice, current_date, 1, 0, 1, 0, 0);
   delete from auth.users where id = alice;
   if exists (select 1 from public.etats_joueur e where e.joueur = alice)
     or exists (select 1 from public.presences p where p.joueur = alice)
@@ -10905,6 +11167,7 @@ begin
     or exists (select 1 from public.sanctions sa where sa.joueur = alice)
     or exists (select 1 from public.abonnements_push a where a.joueur = alice)
     or exists (select 1 from public.notifications_prevues n where n.joueur = alice)
+    or exists (select 1 from public.rythmes_joueur r where r.joueur = alice)
     or exists (select 1 from public.demenagements d where d.joueur = alice) then
     raise exception 'ECHEC : il reste des données du joueur après la suppression de son compte';
   end if;

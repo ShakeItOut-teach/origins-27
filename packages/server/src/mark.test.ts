@@ -97,6 +97,7 @@ function setup(markKey?: string, signer: Signer = SIGNER) {
   db.answer("purger_demandes_ami", () => 0);
   db.answer("demandes_ami_recues", () => 0);
   db.answer("purger_visiteurs", () => 0);
+  db.answer("compter_rythmes", () => 0);
   db.answer("purger_noms", () => 0);
   db.answer("purger_signalements_nom", () => 0);
   db.answer("noms_caches", () => []);

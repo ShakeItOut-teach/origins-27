@@ -3,6 +3,7 @@
  * La fonction Supabase ne fait que brancher la base et traduire la réponse en HTTP.
  */
 import { SERVER_ROUTES } from "@o27/data";
+import { RHYTHM_COUNT } from "@o27/data/rhythm";
 import type { ServerRoute } from "@o27/data";
 import { handleDelete, handleMuseum, handleResume } from "./account";
 import { readApexTitle } from "./apexTitle";
@@ -32,6 +33,7 @@ import type { PushCrypto } from "./push";
 import { createSupabaseRepositories } from "./repositories";
 import type { SupabaseRepositories } from "./repositories";
 import { takeToken } from "./rate";
+import { asksRhythms, handleRhythms } from "./rhythm";
 import { createCrowdCache, currentSeason } from "./season";
 import { createPurge } from "./freeze";
 import type { Purge } from "./freeze";
@@ -197,6 +199,8 @@ function purgeLater(visit: Visit): void {
       .then(() => deps.db.rpc("purger_signalements_nom", nameReportsPurge()))
       .then(report, fail)
       .then(() => deps.db.rpc("purger_visiteurs", visitorsPurge(deps.clock())))
+      .then(report, fail)
+      .then(() => deps.db.rpc("compter_rythmes", RHYTHM_COUNT))
       .then(report, fail),
   );
 }
@@ -232,7 +236,10 @@ const HANDLERS: Readonly<Record<ServerRoute, Handler>> = {
   musee: (v) => handleMuseum(v.deps, v.playerId),
   mutations: inSeason((v, season) => handleMutationShares(v.deps, season.id)),
   notifications: async (v) => handleNotifications(v.deps, v.playerId, await v.request.body()),
-  stats: (v) => handleStats(v.deps, v.playerId),
+  stats: async (v) =>
+    asksRhythms(await v.request.body())
+      ? handleRhythms(v.deps, v.playerId)
+      : handleStats(v.deps, v.playerId),
   triche: async (v) => handleCheat(v.deps, v.playerId, await v.request.body()),
   sanction: async (v) => handleSanction(v.deps, v.playerId, await v.request.body()),
   fils: inSeason(readFeeds),

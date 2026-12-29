@@ -90,6 +90,8 @@ async function main() {
     donner_code_ami: (a) => a.p_codes[0],
     purger_nouvelles_ami: () => 0,
     purger_visiteurs: () => 0,
+    compter_rythmes: () => 0,
+    statistiques_rythmes: () => (guardian ? { attendu: "2027-01-06" } : null),
     // Le joueur est dans le monde 2 : la foule lue doit être celle de ce monde-là.
     monde_de: () => 2,
     enregistrer(a) {
@@ -958,6 +960,12 @@ async function main() {
     "stats pour un gardien : les déménagements par issue",
     open.body.stats?.demenagements?.parti === 1,
     open.body.stats?.demenagements,
+  );
+  const rhythms = await post("stats", { rythmes: true });
+  check(
+    "stats pour un gardien : le rythme des joueurs, demandé à part",
+    rhythms.status === 200 && rhythms.body.rythmes?.attendu === "2027-01-06",
+    rhythms,
   );
 
   const unsure = await post("supprimer", {});

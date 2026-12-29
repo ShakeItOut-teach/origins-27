@@ -13,6 +13,7 @@
     "./legal": "./src/i18n/legal.ts",
     "./name-reports": "./src/name-reports.ts",
     "./profile-name": "./src/profile-name.ts",
+    "./rhythm": "./src/rhythm.ts",
     "./texts-en": "./src/texts-en.ts",
     "./texts-fr": "./src/texts-fr.ts",
     "./updates": "./src/updates.ts"
