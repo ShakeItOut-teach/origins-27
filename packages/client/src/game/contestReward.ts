@@ -6,7 +6,7 @@ import { chestGains } from "./chestGains";
 import type { ChestGain } from "./chestGains";
 import { factIcons, legendOf, line } from "./facts";
 import type { LegendEntry } from "./facts";
-import { fillText, translate } from "./text";
+import { fillText, formatCountdown, translate } from "./text";
 import type { Lang } from "./text";
 import { tutorialText } from "./tutorial";
 
@@ -79,8 +79,16 @@ export function contestPlaces(lang: Lang): string {
   return said(lang, "contest.places");
 }
 
-export function contestNumber(lang: Lang, week: number): string {
-  return fillText(translate(lang, "contest.number"), { n: week + 1, total: LAST_WEEK + 1 });
+export function contestWhen(
+  lang: Lang,
+  { week, endsAt }: Pick<ContestBoard, "week" | "endsAt">,
+  now: number,
+): string {
+  return fillText(translate(lang, "contest.when"), {
+    n: week + 1,
+    total: LAST_WEEK + 1,
+    t: formatCountdown(endsAt - now, lang),
+  });
 }
 
 export function contestNext(lang: Lang, { week }: Pick<ContestBoard, "week">): string | null {

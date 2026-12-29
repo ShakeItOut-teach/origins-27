@@ -11,18 +11,20 @@ import { humanCard } from "../game/human.fixture";
 import { allied } from "../game/neighbours.fixture";
 import { EdgeTabs } from "./EdgeTabs";
 import { forgetHooks, propsOf, renderHeld, walk } from "./heldHooks.fixture";
+import { heldLegend } from "./legend.fixture";
 import { PlayerSheet } from "./PlayerSheet";
 import { RankingSheet } from "./RankingSheet";
 import { RankLegend } from "./RankLegend";
 import { RankLine } from "./RankLine";
 
 const noted = vi.hoisted(() => vi.fn());
+const asked = vi.hoisted(() => vi.fn());
 vi.mock("../game/gestures", () => ({ noteGesture: noted }));
 vi.mock("../game/useLegend", () => ({
-  useLegend: () => ({
-    ...{ open: false, id: "legende", toggle: () => undefined },
-    ...{ button: { current: null }, panel: { current: null } },
-  }),
+  useLegend: (...about: unknown[]) => {
+    asked(...about);
+    return heldLegend(false);
+  },
 }));
 
 vi.mock("react", async (original) => {
@@ -94,8 +96,30 @@ describe("toucher un nom au classement (ADR 0187, ADR 0193)", () => {
       expect(propsOf(page, RankLegend)?.category).toBe(id);
       const best = ranking(state, id).rows[0]?.score ?? 0;
       expect(propsOf(page, RankLine)?.started).toBe(best > 0);
+      expect(asked).toHaveBeenLastCalledWith("legendRanking", id);
+      const { rows, mine } = ranking(state, id);
+      const said = walk(page).find(
+        ({ props: one }) => (one as { "data-testid"?: string })["data-testid"] === "ranking-mine",
+      )?.props.children;
+      expect(said).toBe(
+        best > 0
+          ? `n° ${String(mine.rank)} sur ${String(rows.length)}`
+          : "Personne n’a encore de point.",
+      );
     }
     expect(ranking(state, "duel").rows[0]?.score).toBe(0);
+  });
+
+  it("le « ? » du classement et son panneau s'appellent par ce qu'ils disent : les points", () => {
+    const aside = propsOf(renderHeld(RankingSheet, props), EdgeTabs<RankingId>)?.aside;
+    const name = 'aria-label="Ce qui donne des points"';
+    expect(renderToStaticMarkup(createElement("div", null, aside))).toContain(name);
+    const legend = heldLegend(true);
+    expect(
+      renderToStaticMarkup(
+        createElement(RankLegend, { state, lang: "fr", category: "cell", legend }),
+      ),
+    ).toContain(name);
   });
 
   it("chaque ligne porte le portrait et le nom de qui elle classe", () => {

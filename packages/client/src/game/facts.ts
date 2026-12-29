@@ -212,6 +212,7 @@ export interface LegendEntry {
   /** Une marque tapée plutôt qu'une icône (le « + » d'une case prête, G-07). */
   readonly mark?: string;
   readonly look?: string;
+  readonly spoken?: boolean;
 }
 
 function iconId(icon: FactIcon): string {

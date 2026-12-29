@@ -23,7 +23,7 @@ function plus(lang: Lang, points: number): string {
 
 const entry = (id: string, mark: string, text: string): LegendEntry => ({
   ...{ id, mark, text },
-  ...{ icon: null, look: "legend-count" },
+  ...{ icon: null, look: "legend-count", spoken: true },
 });
 
 function cellEntries(lang: Lang): LegendEntry[] {

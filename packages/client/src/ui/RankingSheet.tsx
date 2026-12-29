@@ -62,7 +62,7 @@ export function RankingSheet({ state, lang, onClose }: Props) {
         before={
           <LeagueCard {...{ lang, gain }} left={leaguePays(state) ? leagueClosesIn(state) : null} />
         }
-        aside={<LegendButton legend={legend} label={t("legend.open")} testId="ranking-legend" />}
+        aside={<LegendButton legend={legend} label={t("points.about")} testId="ranking-legend" />}
       >
         <RankLegend {...{ state, lang, category, legend }} />
         <ol className="rank-list" data-testid="ranking-list">

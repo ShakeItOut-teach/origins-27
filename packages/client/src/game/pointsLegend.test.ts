@@ -1,7 +1,7 @@
 import { createPlayer, playerScore, troopShown } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { TROOP_IDS } from "@o27/data";
-import type { RankingId } from "@o27/data";
+import type { RankingId, TroopId } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { atRank } from "./leagueRank.fixture";
 import { pointEntries, shareEntries, troopPoints } from "./pointsLegend";
@@ -38,10 +38,22 @@ describe("ce qui donne des points, dit par le « ? » (ADR 0263)", () => {
     const state = strong;
     const known = TROOP_IDS.filter((id) => troopShown(state, id));
     const shown = pointEntries(state, "fr", "troops").map(({ id }) => id.replace("troop-", ""));
-    expect([...shown].sort()).toEqual([...known].sort());
-    const [low, high] = [Math.min, Math.max].map((pick) => pick(...known.map(troopPoints)));
-    expect(low).toBeLessThan(high ?? 0);
-    expect(marks("power").at(-1)).toMatch(/^\+[\d,]+ à \+[\d,]+$/);
+    expect(new Set(shown)).toEqual(new Set(known));
+    const points = shown.map((id) => troopPoints(id as TroopId));
+    expect(points).toEqual([...points].sort((a, b) => a - b));
+    const written = (n = 0): string => `+${String(n).replace(".", ",")}`;
+    expect(points[0]).toBeLessThan(points.at(-1) ?? 0);
+    expect(marks("power").at(-1)).toBe(`${written(points[0])} à ${written(points.at(-1))}`);
+  });
+
+  it("une cellule fille a un type, jamais une espèce (G-34)", () => {
+    const said = (["fr", "en"] as const).map(
+      (lang) => pointEntries(strong, lang, "power").at(-1)?.text,
+    );
+    expect(said).toEqual([
+      "par cellule fille, selon son type",
+      "per daughter cell, depending on its type",
+    ]);
   });
 
   it.each(["loot", "defense", "duel"] as const)("%s : un point par fait", (id) => {

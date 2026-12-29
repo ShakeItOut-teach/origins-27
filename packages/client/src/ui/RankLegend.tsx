@@ -18,7 +18,7 @@ export function RankLegend(props: {
   return (
     <IconLegend
       legend={legend}
-      label={translate(lang, "legend.title")}
+      label={translate(lang, "points.about")}
       entries={[...shares, ...pointEntries(state, lang, category)]}
       lead={<p className="rank-about">{translate(lang, `ranking.${category}.text`)}</p>}
     />

@@ -1,5 +1,7 @@
 /** Textes français : les notes de mise à jour (ADR 0100, point 8). */
 export const frUpdates = {
+  "update.pointsTold":
+    "Un «\u00A0?\u00A0» à côté du nom de chaque classement, et du concours de la semaine, dit ce qui donne des points. Tant que personne n’a de point dans un classement, personne n’y a de rang.",
   "update.contestHours":
     "Les coffres de héros du classement passent au concours de la semaine\u00A0: les {contestChestTop} premiers en gagnent, {contestMost} au premier. Les {contestTop} premiers du concours gagnent aussi de {contestLow} à {contestHigh} heures de production de la cellule classée au milieu de l’océan. Le dernier concours de la saison ne donne rien.",
   "update.rankFinish":

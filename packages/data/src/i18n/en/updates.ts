@@ -2,6 +2,8 @@
 import type { UpdateTextKey } from "../fr/updates";
 
 export const enUpdates = {
+  "update.pointsTold":
+    "A “?” next to the name of each ranking, and of the contest of the week, says what earns points. Until somebody scores in a ranking, nobody has a rank there.",
   "update.contestHours":
     "The hero chests of the ranking move to the contest of the week: the top {contestChestTop} win some, {contestMost} for first place. The top {contestTop} of the contest also win {contestLow} to {contestHigh} hours of production of the cell ranked in the middle of the ocean. The last contest of the season gives nothing.",
   "update.rankFinish":
