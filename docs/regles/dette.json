@@ -16,7 +16,7 @@
     "C-03/fichier": {
       "packages/client/src/App.tsx": 173,
       "packages/client/src/cell/draw.ts": 189,
-      "packages/core/src/player.ts": 50
+      "packages/core/src/player.ts": 22
     },
     "C-03/fonction": {
       "packages/bots/src/human.ts › simulateHuman": 228,
@@ -56,7 +56,7 @@
       "packages/bots/src/deplacements.test.ts": 8,
       "packages/bots/src/equilibre.ts": 15,
       "packages/bots/src/first-session.test.ts": 4,
-      "packages/bots/src/first-session.ts": 50,
+      "packages/bots/src/first-session.ts": 34,
       "packages/bots/src/genes.test.ts": 2,
       "packages/bots/src/genes.ts": 13,
       "packages/bots/src/habits.test.ts": 2,
@@ -785,7 +785,7 @@
       "packages/client/src/ui/ZoomPanel.tsx": 9,
       "packages/core/src/absence.test.ts": 13,
       "packages/core/src/absence.ts": 44,
-      "packages/core/src/advance.ts": 45,
+      "packages/core/src/advance.ts": 37,
       "packages/core/src/alliance.test.ts": 10,
       "packages/core/src/alliance.ts": 33,
       "packages/core/src/apex-journal.test.ts": 4,

@@ -1,14 +1,3 @@
-/**
- * Le joueur de la première session (demande du propriétaire du 19/12/2026 : « les 20 mins du
- * debut doivent etre fluides ») : il fait ce que l'écran lui montre, rien de plus. Il ouvre ses
- * dix coffres d'arrivée d'abord (ADR 0147), bâtit le prochain pas, choisit ses gènes dès qu'il le peut, reçoit les récompenses des tutos qu'il vient
- * de faire, ouvre ses coffres et touche « Finir » tant qu'il lui reste de l'heure offerte. Il ne chasse pas et ne fait pas naître de cellules : le prochain
- * pas ne l'y mène pas.
- *
- * Il mesure ce que les robots de `simulate.ts` ne voient pas : là-bas, toucher la cellule compte
- * comme « faire quelque chose », même quand l'ATP ne sert à rien. Ici, on regarde quand le Noyau
- * monte, et combien de temps la cellule reste sans chantier.
- */
 import {
   MICRO,
   advance,
@@ -37,11 +26,6 @@ export interface FirstSessionOptions {
   readonly slot: number;
   /** Durée jouée, en secondes. */
   readonly seconds: number;
-  /**
-   * Il envoie aussi ses filaments sur la carte, comme l'a fait le propriétaire : les lieux des
-   * deux premières bandes (débris à 30 s, amas à 3 min), du côté de ce qui manque le plus au
-   * prochain rang du Noyau. Faux : la seule production de la cellule.
-   */
   readonly harvests: boolean;
   /** Touchers par seconde quand l'ATP manque au prochain rang du Noyau (et avant le palier 1). */
   readonly tapsWhenShort: number;

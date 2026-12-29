@@ -210,14 +210,6 @@ function settle(state: PlayerState, now: number): PlayerState {
   };
 }
 
-/**
- * Ce qui peut arriver pendant l'absence. À la même milliseconde, l'ordre est fixe : minuit,
- * chantier, recherche, recherche d'un rang, naissance, expédition, chasse, attaque envoyée,
- * renforts, arrivée d'un déplacement, attaque subie, APEX, Léviathan, famine, récolte
- * automatique qui repart. Minuit passe avant
- * tout le reste : ce qui arrive à minuit pile compte pour le nouveau jour. Le chantier d'abord
- * ensuite : la réserve agrandie accueille le butin.
- */
 const KINDS = [
   "midnight",
   "build",
