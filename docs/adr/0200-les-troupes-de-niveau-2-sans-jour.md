@@ -8,7 +8,7 @@ Changée en partie par l'ADR 0201 (25/12/2026) : le niveau 4 n'attend plus les J
 Changée en partie par l'ADR 0240 (28/12/2026) : dans un monde sur huit au plus, celui où le grand pilleur a tout au rang 20 au jour 25, il peut
 sortir des eaux au jour 26.
 Changée en partie par l'ADR 0250 (28/12/2026) : la sortie au jour 22 n'est plus réservée au monde 77, elle vaut dans un monde sur huit au plus.
-Changée en partie par l'ADR 0236 (28/12/2026) : avec l'heure offerte, les organites du niveau 2 peuvent être prêts dès 1 h 32 (voir « La première heure »).
+Changée en partie par l'ADR 0236 (29/12/2026) : avec l'heure offerte, les organites du niveau 2 peuvent être prêts dès 1 h 32 (voir « La première heure »).
 
 ## Contexte
 

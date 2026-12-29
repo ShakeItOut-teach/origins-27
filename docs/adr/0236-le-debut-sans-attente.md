@@ -3,6 +3,10 @@
 Date : 2026-12-29 · État : acceptée pour les quatre demandes du propriétaire ; les points marqués « choix de Claude » sont à
 confirmer. Branche `debut-sans-attente`, partie de l'heure de jeu réel et de la récompense de ligue réunies (70e84f39).
 **Change le point 5 de l'ADR 0248** (la réserve de 3 points), et l'ADR 0246 sur la récolte automatique après l'heure.
+Change en partie l'ADR 0219 (point 11 : l'heure offerte sert aux chantiers dès le palier 1), l'ADR 0161 (points 2 et 7 : la récolte automatique repart
+aussi sans retour, et l'heure d'une place libre suit la vraie partie), l'ADR 0200 (l'heure où les organites du niveau 2 sont prêts), l'ADR 0250 (39 étoiles
+de héros), l'ADR 0244 (points 3, 6 et 8 : ces boutons paraissent dans la file avant le palier des accélérateurs, et la phrase de refus) et l'ADR 0080
+(décision 2 : l'ordre des accélérateurs s'ouvre dès le palier 1). Complète l'ADR 0255.
 
 ## Contexte
 
@@ -29,7 +33,7 @@ La réserve de 6 seule rend la récolte automatique plus faible : elle s'arrête
 
 > « Es-tu d'accord pour que la récolte automatique reparte toute seule quand l'énergie revient, tout en gardant 6 d'énergie ? »
 
-Sa réponse, le 28/12/2026 : « Oui aux deux ».
+Sa réponse, le 28/12/2026 (l'autre question portait sur la sortie des eaux du grand pilleur, ADR 0247) : « Oui aux deux ».
 
 ## Décision
 
@@ -42,9 +46,10 @@ Sa réponse, le 28/12/2026 : « Oui aux deux ».
    Cette heure ne sert qu'aux chantiers : la recherche des cellules filles, possible dès le palier 4, attend le palier 7 comme le dit l'ADR 0255. `boostOpen`
    (`packages/core/src/start-boost.ts`) est la seule règle, pour l'écran comme pour le serveur, qui répond `locked` avant.
 4. **La récolte automatique garde 6 points, et repart seule** quand l'énergie est revenue, qu'un lieu est reposé et qu'il y a de la place.
+   Allumée sans sortie dehors, ou éteinte puis rallumée, elle attend de la même façon : elle part à la jauge pleine.
    **« Quand l'énergie revient » veut dire : jauge pleine** (choix de Claude, à confirmer). Voir « Pourquoi attendre la jauge pleine ».
-5. **Elle attend le joueur un jour au plus après son dernier signe** (choix de Claude), puis reprend à son premier ordre. Sans cette limite,
-   rattraper 26 jours d'absence demandait jusqu'à 3 800 tours de calcul et 4 secondes au serveur (règle B-22).
+5. **Elle attend le joueur un jour au plus après son dernier signe** (choix de Claude). Au-delà, un simple passage la relance dans les vingt minutes, et
+   son premier ordre tout de suite. Sans cette limite, rattraper 26 jours d'absence demandait jusqu'à 3 800 tours de calcul et 4 secondes au serveur (règle B-22).
 6. **Tant que la première heure remplit l'énergie, elle ne repart pas d'elle-même** (choix de Claude). Un retour de récolte la relance comme avant, mais rien ne la
    réveille entre deux : elle prenait les lieux proches avant le joueur, et l'attente de la première heure remontait de 14 min 32 à
    19 min 35. Dès que le joueur s'absente deux minutes, elle peut repartir.
@@ -57,7 +62,10 @@ fois finissait un demi-jour plus tôt. Un point gagné sous la jauge pleine n'es
 l'énergie qui allait se perdre : le joueur trouve 6 à 10 points, et la perte disparaît.
 
 Seule la relance sans lui attend. Une récolte qu'il lance part tout de suite, et ses suites s'enchaînent jusqu'à la réserve, comme quand il allume la récolte
-automatique pendant une sortie.
+automatique pendant une sortie. Rappelée par le joueur, elle attend qu'il en envoie une autre.
+
+Quand la cellule change de place, dans la goutte ou l'océan, elle n'attend plus l'ancien lieu : elle vise le gisement le plus proche d'où elle est. Rallumée après
+une remontée, de même.
 
 Ce que le joueur voit pendant l'attente : le bouton de la récolte automatique reste allumé, et le compteur dit l'énergie, avec le temps avant le point suivant quand il y a la largeur. Le tuto,
 l'aide et les nouveautés disent qu'elle repart seule quand l'énergie est pleine. Aucun bandeau nouveau.
@@ -81,8 +89,9 @@ Il n'y a pas deux réserves à additionner. Un essai vérifie que 6 paie la sort
   prochaine récolte.
 
 **La relance est un instant daté** (`packages/core/src/auto-resume.ts`), comme un retour ou un minuit : la même partie d'un bond ou par petits pas. Il se
-calcule sur ce qui ne dérive pas, la jauge pleine et le repos des lieux. La place, elle, ne se libère que par une dépense ou un pillage : on réessaie donc après chaque
-événement et après chaque ordre. Pendant un déplacement de la cellule, rien ne repart.
+calcule sur ce qui ne dérive pas, la jauge pleine et le repos des lieux. La place, elle, se libère par une dépense, un pillage, ou parce que les cellules filles
+mangent plus qu'on ne produit, et rien ne date ce moment. On réessaie donc après chaque événement, après chaque ordre, et toutes les vingt minutes à heure fixe, 72 fois au plus
+par absence. Pendant un déplacement de la cellule, rien ne repart.
 
 **Site resté ouvert** : il propose de recharger. **Retour arrière** : l'ancien moteur refuse ces parties ; on répare en avant (ADR 0241).
 
@@ -96,11 +105,19 @@ compare l'annonce au vrai instant, sur six mondes.
 ## À l'écran
 
 - « Finir » apparaît sur un chantier dès le palier 1, à qui a ouvert son premier coffre. Le Stock ne montre les accélérateurs qu'à leur palier, comme avant.
-- Tuto de la récolte automatique : « Vos récoltes s'arrêtent à {energyKept} d'énergie et repartent seules à {energyMax}. »
+- Tuto de la récolte automatique : « Envoyez la première : les autres s'enchaînent. Passé votre première heure, elles s'arrêtent à {energyKept} d'énergie et
+  repartent à {energyMax}, si la place suffit. »
+- Refus d'un accélérateur faute de réserve : « … Les coffres en donnent, l'aide dit quand ils servent. »
+- Le « ? » de la fiche et de la file, et l'aide, disent le jour où les autres accélérateurs servent au plus tôt (jour 4), calculé depuis les données.
 - Aide : deux questions, « À quoi sert "Finir" ? » et « Pourquoi ma récolte automatique attend-elle ? ».
-- Nouveautés : trois notes, chacune au palier de ce qu'elle dit. Phrases de l'aide et des notes : choix de Claude.
+- Nouveautés : trois notes, chacune au palier de ce qu'elle dit. Phrases du tuto, de l'aide et des notes : choix de Claude.
 
-Usage (C-17) : aucun geste nouveau. `boostFinish` porte déjà le palier du joueur : au-dessous du palier des accélérateurs, c'est l'heure offerte.
+**En attente du propriétaire.** Avant le jour 4, les coffres montrent des accélérateurs qui ne servent pas encore, et le Stock ne montre pas l'heure offerte. Rien ne change
+ici : faut-il ne montrer que les accélérateurs utilisables, et l'heure offerte dans le Stock avant le jour 4 ?
+
+Usage (C-17). `boostFinish` porte déjà le palier du joueur : au-dessous du palier des accélérateurs, c'est l'heure offerte. Pour la relance, deux comptes à chaque retour après
+plus de cinq minutes, récolte automatique allumée : `autoBack`, les retours, et `autoBackTrips`, les récoltes rentrées pendant l'absence. Leur rapport dit si la jauge pleine et les 24 h
+servent. Une absence qu'un combat entre joueurs a déjà fait avancer est sous-comptée, comme pour l'heure de jeu réel (ADR 0248).
 
 ## 39 étoiles de héros dans la partie témoin
 
@@ -138,9 +155,11 @@ Tableaux avant et après dans `docs/equilibrage/journal.md`, « Le début sans a
 
 - `packages/core/src/start-boost.test.ts` : l'heure offerte, les autres coffres, les parties d'avant, la recherche des cellules filles fermée avant le palier 7.
 - `scripts/essais/finir-troupes.cjs` : `niveau-offerte` et `stock-offerte`, l'heure offerte au palier 6 n'y montre rien.
-- `packages/core/src/auto-resume.test.ts` : la réserve, chaque cause de relance, la récolte lancée par le joueur, la première heure jeu ouvert et jeu fermé, le déplacement, l'absence, le coût, d'un bond ou par petits pas.
+- `packages/core/src/auto-resume.test.ts` : la réserve, chaque cause de relance, la récolte lancée par le joueur, la première heure jeu ouvert et jeu fermé, le déplacement, l'absence, le coût, d'un bond ou par petits pas,
+  l'allumage sans sortie, la place libérée par l'entretien, la remontée.
 - `packages/core/src/save-auto.test.ts` : l'exemple figé de la sauvegarde 50.
-- `packages/core/src/sortie-slots.test.ts` : l'heure annoncée est la vraie.
+- `packages/core/src/sortie-slots.test.ts` : l'heure annoncée est la vraie, et le calcul finit, saison ouverte ou fermée.
+- `packages/server/src/firstHour.test.ts` et `friendChests.test.ts` : les comptes d'un retour, et ceux des coffres d'ami quand une récolte repart sur le même ordre.
 - `packages/server/src/boost.test.ts` : « Finir » avant le palier des accélérateurs, par le serveur.
 - `packages/bots/src/first-session.test.ts` : les robots de la première heure touchent « Finir ». Celui qui ne récolte jamais ne le touche pas : il
   finirait tout d'un coup, puis manquerait de quoi bâtir pendant 4 min 09, au lieu de 2 min 16.
