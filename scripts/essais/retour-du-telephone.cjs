@@ -1,0 +1,233 @@
+const fs = require("node:fs");
+const path = require("node:path");
+const { open, sleep } = require("../video/navigateur.cjs");
+const { byId, FROZEN } = require("./gestes.cjs");
+const { NO_TUTORIAL, load, openTrial } = require("./partie.cjs");
+
+const BASE = process.argv[2] ?? "http://127.0.0.1:5173";
+const OUT = process.argv[3] ?? null;
+const LANG = process.argv[4] ?? "fr";
+const PORT = 9650 + (LANG === "en" ? 1 : 0);
+
+const SIZES = [
+  { width: 320, height: 568 },
+  { width: 375, height: 812 },
+  { width: 412, height: 900 },
+  { width: 1280, height: 800 },
+];
+const ANDROID =
+  "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36";
+
+const LOCAL = {
+  ...NO_TUTORIAL,
+  "o27.langue": LANG,
+  "o27.onglets.v2": JSON.stringify(["cell", "evolve", "map", "stories", "season", "alliance"]),
+  "o27.carte.v1": JSON.stringify({ zone: 0, world: true }),
+};
+
+const GAME = `
+  ${FROZEN}
+  state.now = Date.now();
+  state.worldSeed = 27;
+  state.slot = 4;
+  state.zone = 0;
+  state.energy = 10;
+  state.sorties = [];
+  state.seasonStart = state.now - 11 * 86_400_000;
+  state.counters.harvests = 40;
+  Object.assign(state.resources, { sugar: 24_600e6, bricks: 18_900e6, proteins: 940e6 });
+  for (const id of Object.keys(state.organelles)) state.organelles[id] = 7;
+  for (const troop of Object.keys(state.troops)) state.troops[troop] = 40;
+  state.heroes.chests = 0;
+  state.heroes.arrival = 0;
+  state.heroes.amber = 128;
+  state.heroes.owned = {
+    "heros-dunkleosteus": { level: 13, stars: 1, experience: 0 },
+    "heros-limule": { level: 8, stars: 1, experience: 0 },
+    "heros-ammonite": { level: 6, stars: 0, experience: 0 },
+  };
+  state.alliance = {
+    ...{ banner: "aby", freeUntil: 0, points: 0, credits: 0, day: 0, donations: 0, helped: 0 },
+    ...{ gift: false, recommended: null, syncedAt: state.now },
+    tech: {
+      ...{ network: 0, reserves: 0, worksites: 0, pack: 0, looting: 0, currents: 0 },
+      ...{ membrane: 0, reinforcements: 0, sharedUpkeep: 0, donations: 0, helping: 0 },
+    },
+  };`;
+
+const SEEN = `[...document.querySelectorAll('[data-testid="back-note"]')].map((note) => {
+  const box = note.getBoundingClientRect();
+  return {
+    text: note.textContent,
+    inside: box.left >= 0 && box.right <= innerWidth && box.bottom <= innerHeight,
+    front: getComputedStyle(note).zIndex,
+  };
+})[0] ?? null`;
+
+async function back(page) {
+  const key = { key: "ArrowLeft", code: "ArrowLeft", windowsVirtualKeyCode: 37 };
+  for (const type of ["rawKeyDown", "keyUp"])
+    await page.call("Input.dispatchKeyEvent", {
+      ...{ type, ...key, nativeVirtualKeyCode: 37, isSystemKey: true, modifiers: 1 },
+    });
+  await sleep(700);
+}
+
+async function hold(page, selector) {
+  const [x, y] = await page.evaluate(`(() => {
+    const box = document.querySelector('${selector}').getBoundingClientRect();
+    return [box.x + box.width / 2, box.y + box.height / 2];
+  })()`);
+  const at = { x, y, button: "left", clickCount: 1 };
+  await page.call("Input.dispatchMouseEvent", { type: "mousePressed", ...at });
+  await sleep(800);
+  await page.call("Input.dispatchMouseEvent", { type: "mouseReleased", ...at });
+}
+
+async function tap(page, step) {
+  const isHeld = step.startsWith("hold:");
+  const selector = byId(step.replace("hold:", ""));
+  await page.evaluate(
+    `document.querySelector('${selector}')?.scrollIntoView({ block: "center", inline: "center" })`,
+  );
+  await sleep(200);
+  if (isHeld) await hold(page, selector);
+  else if (!(await page.tap(selector))) throw new Error(`introuvable : ${selector}`);
+  await sleep(1100);
+}
+
+const WALKS = [
+  ["aide", ["help-open"]],
+  ["organite", ["slot-vacuole", "legend-open"]],
+  ["menu", ["hold:slot-nucleus"]],
+  ["reglage", ["hold:slot-nucleus", "nucleus-menu-stain"]],
+  ["souleve", ["hold:slot-wall"]],
+  ["profil", ["account-open", "account-tab-settings", "menu-legal"]],
+  ["proie", ["tab-map", "cut-target-prey"]],
+  ["carte-aller", ["tab-map", "cut-legend-open", "coords-go-open"]],
+  ["carte-tableau", ["tab-map", "cut-legend-open", "map-to-table"]],
+  ["onglets", ["tab-evolve", "tab-stories", "tab-season"]],
+  ["alliance", ["tab-alliance", "rubric-chat", "rubric-help"]],
+  ["classement", ["tab-season", "ranking-loot", "ranking-duel"]],
+  [
+    "heros",
+    [
+      "slot-symbiosome",
+      "hero-collection-door",
+      "hero-card-heros-dunkleosteus",
+      "hero-devour",
+      "hero-prey-heros-limule",
+    ],
+  ],
+];
+
+const LOOK = `(() => ({
+  open: [...document.querySelectorAll('[role=dialog], [role=menu], [data-testid="slide-sea"], [data-testid="tuto-know"], [data-testid="legend"], [data-testid="coords-go-form"], [data-testid="cut-table-back"], [data-testid="menu-back"], [data-testid="hero-back"]')]
+    .map((one) => one.dataset.testid ?? one.getAttribute("role")),
+  tab: document.querySelector('[data-testid^="tab-"][aria-selected="true"], [data-testid^="tab-"][aria-current]')?.dataset.testid ?? null,
+  part: [...document.querySelectorAll('[data-testid="page-tabs"] [aria-selected="true"], [data-testid="sheet-tabs"] [aria-selected="true"], [data-testid^="rubric-"][aria-selected="true"], [data-testid^="rubric-"][aria-pressed="true"]')].map((one) => one.dataset.testid),
+  depth: history.state,
+}))()`;
+
+async function walk(page, [name, taps], shot) {
+  const lines = [];
+  const say = async (what) => lines.push(`${what} ${JSON.stringify(await page.evaluate(LOOK))}`);
+  await tap(page, "tab-cell");
+  await say("départ");
+  for (const one of taps) {
+    await tap(page, one);
+    await say(`toucher ${one}`);
+  }
+  await shot(`${name}-ouvert`);
+  let note = null;
+  for (let step = 1; step <= 8 && note === null; step++) {
+    await back(page);
+    if (!(await page.evaluate(`location.origin === ${JSON.stringify(BASE)}`)))
+      throw new Error(`${name} : sorti du jeu sans prévenir au retour ${String(step)}`);
+    await say(`retour ${String(step)}`);
+    note = await page.evaluate(SEEN);
+    if (step === 1) await shot(`${name}-retour`);
+  }
+  if (note === null) throw new Error(`${name} : la phrase ne vient jamais`);
+  if (!note.inside) throw new Error(`${name} : la phrase déborde`);
+  if (!(await page.evaluate("document.querySelector('[role=dialog]') === null")))
+    throw new Error(`${name} : une fenêtre reste ouverte`);
+  return { lines, note };
+}
+
+async function leaves(page, shot) {
+  await tap(page, "tab-cell");
+  await page.evaluate("void (window.essaiMemePage = true)");
+  await back(page);
+  const note = await page.evaluate(SEEN);
+  const isKept = await page.evaluate("window.essaiMemePage === true");
+  await shot("phrase");
+  await back(page);
+  await sleep(1500);
+  return { note, isKept, isOut: !(await page.evaluate("window.essaiMemePage === true")) };
+}
+
+async function film(browser, size, shot) {
+  const page = await browser.page({ ...size, scale: 2, mobile: true });
+  await page.call("Emulation.setUserAgentOverride", { userAgent: ANDROID });
+  await page.before(`localStorage.clear(); localStorage.setItem("o27.langue", "${LANG}")`);
+  await load(page, `${BASE}/?vitesse=60`);
+  await sleep(2500);
+  await page.tapAt(size.width / 2, 12);
+  await page.evaluate("void (window.essaiMemePage = true)");
+  await back(page);
+  const note = await page.evaluate(SEEN);
+  const isKept = await page.evaluate("window.essaiMemePage === true");
+  await shot(page, "film");
+  await page.close();
+  return { note, isKept };
+}
+
+async function main() {
+  const browser = await open(PORT);
+  const wrong = [];
+  try {
+    for (const size of SIZES) {
+      const mobile = size.width < 700;
+      const page = await browser.page({ ...size, scale: 2, mobile });
+      if (mobile) await page.call("Emulation.setUserAgentOverride", { userAgent: ANDROID });
+      const shoot = async (from, name) => {
+        if (OUT === null) return;
+        const file = `${LANG}-${name}-${String(size.width)}.jpg`;
+        fs.writeFileSync(path.join(OUT, file), await from.shot(82));
+      };
+      const shot = (name) => shoot(page, name);
+      if (mobile) {
+        const seen = await film(browser, size, shoot);
+        console.log(`${String(size.width)} film : ${JSON.stringify(seen)}`);
+        if (!seen.isKept || seen.note === null) wrong.push(`${String(size.width)} : film`);
+      }
+      await openTrial(page, { base: BASE, tier: 12, change: GAME, local: LOCAL });
+      for (const one of WALKS) {
+        try {
+          const { lines, note } = await walk(page, one, shot);
+          console.log(`\n${String(size.width)} ${one[0]} : ${note.text}\n  ${lines.join("\n  ")}`);
+        } catch (error) {
+          wrong.push(`${String(size.width)} ${error.message}`);
+          await shot(`${one[0]}-echec`);
+          await load(page, `${BASE}/`);
+          await sleep(2500);
+        }
+      }
+      const end = await leaves(page, shot);
+      console.log(`${String(size.width)} sortie : ${JSON.stringify(end)}`);
+      if (!end.isKept || !end.isOut || end.note === null)
+        wrong.push(`${String(size.width)} : le second retour ne sort pas`);
+      await page.close();
+    }
+  } finally {
+    await browser.close();
+  }
+  if (wrong.length > 0) throw new Error(wrong.join("\n"));
+  console.log("\nTout revient en arrière, pas à pas.");
+}
+
+main().catch((error) => {
+  console.error(error.message);
+  process.exitCode = 1;
+});
