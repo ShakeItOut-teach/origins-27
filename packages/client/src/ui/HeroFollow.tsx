@@ -2,10 +2,11 @@ import type { OrderResult, PlayerState } from "@o27/core";
 import { essencesOf, essencesOpen, followRefusal } from "@o27/core/hero-page";
 import type { HeroId, Order } from "@o27/data";
 import { useEffect, useRef, useState } from "react";
-import { useFollowRefused } from "../game/followRefused";
+import { FOLLOW_REASONS, useFollowRefused } from "../game/followRefused";
 import { heroName } from "../game/heroView";
 import { fillText, translate } from "../game/text";
 import type { Lang } from "../game/text";
+import { LineIcon } from "./LineIcon";
 import { WaitBadge } from "./WaitBadge";
 
 interface Props {
@@ -23,6 +24,7 @@ function Followed({ lang, chosen }: { readonly lang: Lang; readonly chosen: bool
   }, [chosen]);
   return (
     <span ref={root} className="hero-followed" tabIndex={-1} data-testid="hero-followed">
+      <LineIcon name="done" size={20} />
       {translate(lang, "essence.followed")}
     </span>
   );
@@ -32,13 +34,26 @@ export function HeroFollow({ state, lang, hero, send, onSaid }: Props) {
   const [refused, tell] = useFollowRefused(hero);
   const [chosen, setChosen] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
+  const why = useRef<HTMLParagraphElement>(null);
+  const reason = followRefusal(state.heroes, hero);
   useEffect(() => {
-    if (refused) button.current?.focus({ preventScroll: true });
-  }, [refused]);
+    if (refused) (button.current ?? why.current)?.focus({ preventScroll: true });
+  }, [refused, reason]);
   if (!essencesOpen(state)) return null;
   const { followed, waiting } = essencesOf(state.heroes);
   if (followed === hero) return <Followed lang={lang} chosen={chosen} />;
-  if (followRefusal(state.heroes, hero) !== null) return null;
+  if (reason !== null)
+    return refused ? (
+      <p
+        ref={why}
+        className="hero-follow-full"
+        role="alert"
+        tabIndex={-1}
+        data-testid="follow-refused"
+      >
+        {translate(lang, FOLLOW_REASONS[reason])}
+      </p>
+    ) : null;
   const follow = (): void => {
     const accepted = send({ type: "followHero", hero }).ok;
     tell(hero, accepted);
@@ -51,7 +66,7 @@ export function HeroFollow({ state, lang, hero, send, onSaid }: Props) {
       <button
         ref={button}
         type="button"
-        className="button button-quiet button-small hero-follow"
+        className="button button-quiet hero-follow"
         data-testid="hero-follow"
         onClick={follow}
       >

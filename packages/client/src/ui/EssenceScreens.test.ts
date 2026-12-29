@@ -7,6 +7,7 @@ import type { ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { HOUR_MS, NOW, ago, essences, fighter } from "../game/essences.fixture";
+import { essenceTitle } from "../game/essenceReport";
 import { Friends } from "../game/friendDesk";
 import type { FriendDesk } from "../game/friendDesk";
 import { sharedFriendsBook } from "../game/friendsBook";
@@ -157,6 +158,13 @@ describe("les essences dans les rapports (ADR 0256)", () => {
     expect(waits).not.toContain('data-testid="essence-left"');
     const some = battle(story({ essences: { ...two, waiting: 1 } }));
     expect(some).toContain('data-testid="essence-left"');
+  });
+
+  it("sans héros suivi, le rapport et la carte disent où les essences attendent", () => {
+    const waits = { ...two, hero: null, waiting: 6 };
+    for (const page of [battle(story({ essences: waits })), card(waits)])
+      expect(page).toContain("Essences en attente au Symbiosome");
+    expect(essenceTitle("en", waits)).toBe("Essences waiting in the Symbiosome");
   });
 
   it("rien quand le combat n'en donne pas, ni quand le rapport se raconte à un autre", () => {

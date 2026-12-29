@@ -2,6 +2,8 @@ import type { HeroId } from "@o27/data";
 import { useContext, useEffect, useState } from "react";
 import { OrderRefusals } from "./orderRefusals";
 
+export const FOLLOW_REASONS = { tooRare: "essence.mythic", maxStars: "essence.full" } as const;
+
 export function useFollowRefused(
   hero: HeroId,
 ): readonly [boolean, (order: HeroId, accepted: boolean) => void] {

@@ -4,7 +4,7 @@ import { ESSENCE_SOURCES, FIGHT_ESSENCES } from "@o27/data";
 import type { EssenceSource, OrderType } from "@o27/data";
 import { essencesFact } from "./essenceReport";
 import type { Fact } from "./facts";
-import { fillText, translate } from "./text";
+import { countOf, fillText, translate } from "./text";
 import type { Lang } from "./text";
 import { isOrderOpen } from "./unlock";
 
@@ -35,7 +35,12 @@ export function essenceWays(lang: Lang, state: PlayerState): readonly EssenceWay
       gain: essencesFact(lang, essences),
       today: {
         label: fillText(translate(lang, "essence.today"), values),
-        parts: [{ name: fillText(translate(lang, "essence.todayShort"), values) }],
+        parts: [
+          {
+            name: translate(lang, "essence.todayShort"),
+            text: countOf(lang, values.n, values.max),
+          },
+        ],
       },
     };
   });

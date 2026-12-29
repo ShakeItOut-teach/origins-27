@@ -7,6 +7,7 @@ import { line } from "./facts";
 import type { Fact, FactIcon, LegendEntry } from "./facts";
 import {
   chanceFacts,
+  followedFacts,
   heroLegend,
   levelFact,
   roleFact,
@@ -32,6 +33,7 @@ function growthLegend(lang: Lang, state: PlayerState, hero: HeroId, owned: Owned
       : [
           ...starGains(lang, state, hero, owned),
           ...starGauges(lang, state.heroes, hero, cost).map((gauge) => gauge.fact),
+          ...followedFacts(lang, state, hero),
         ]),
     ...(table === "none" ? [] : [DEVOUR]),
     ...(typeof table === "object" ? [table.closed] : []),
@@ -64,6 +66,7 @@ export function sheetLegend(
   if (owned === undefined) {
     const cells = state.heroes.cells[hero];
     facts.push(...chanceFacts(lang, hero), cellsFact(lang, cells, cells));
+    facts.push(...followedFacts(lang, state, hero));
     return heroLegend(lang, facts, [line("lock")]);
   }
   facts.push(levelFact(lang, owned.level, HEROES.maxLevel));

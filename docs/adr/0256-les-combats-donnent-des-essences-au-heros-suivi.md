@@ -82,12 +82,14 @@ palier 8 est le plus léger. Avant, rien n'est gagné, noté ni montré (B-23).
 
 **Suivre un héros**
 
-- **Un bouton « Suivre » sur la fiche du héros**, sous ses essences : c'est là qu'elles se lisent. Une fois touché, « Suivi » prend sa place, même taille, et rien ne bouge.
+- **Un bouton « Suivre » sur la fiche du héros**, sous ses essences : c'est là qu'elles se lisent. Une fois touché, la coche et « Suivi »
+  prennent sa place, même taille, et rien ne bouge, que le héros soit trouvé ou à trouver.
 - **Pas de bouton pour arrêter de suivre** : en suivre un autre suffit. Aucune confirmation, puisque rien ne se perd.
-- **L'écran répond tout de suite**, sans attendre le serveur. S'il refuse, « Suivre » revient avec « Choix refusé. Réessayez. ».
+- **L'écran répond tout de suite**, sans attendre le serveur. S'il refuse, « Suivre » revient avec « Choix refusé. Réessayez. », sous
+  les boutons. Si le héros s'est rempli sur un autre appareil, la fiche dit qu'il a de quoi gagner toutes ses étoiles.
 - **Un point jaune quand des essences attendent** : sur la Cellule, la porte de la collection, puis « Suivre ». Celui du chemin s'éteint au toucher (`game/followWait.ts`) et ne
   revient que si d'autres essences arrivent. La phrase de la collection dit combien attendent ; après le choix elle nomme le héros, à la même place.
-- **Les quatre gains et leur compte du jour sont dans le « ? » de la fiche**, jamais dessus. Le Léviathan n'y paraît qu'au palier qui ouvre sa chasse (9).
+- **Les quatre gains et leur compte du jour ouvrent le « ? » de la fiche**, avant les icônes, jamais dessus. Le Léviathan n'y paraît qu'au palier qui ouvre sa chasse (9).
 - **Un Mythique** n'a ni bouton ni gains : son « ? » dit qu'il se trouve dans les coffres. Un héros plein dit d'en suivre un autre.
 
 **Les combats**

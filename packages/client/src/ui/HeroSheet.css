@@ -85,6 +85,10 @@
   text-align: right;
 }
 
+.hero-lines .fact-name {
+  font-family: var(--font-text);
+}
+
 .hero-lines dd.is-off {
   color: var(--text-soft);
   font-family: var(--font-text);
@@ -94,24 +98,56 @@
   flex-basis: 200px;
 }
 
-.hero-follow,
-.hero-followed {
-  display: grid;
-  place-items: center;
+.hero-follow {
   min-width: 0;
-  min-height: var(--touch);
   padding-inline: 0;
 }
 
 .hero-followed {
-  color: var(--text-soft);
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: var(--touch);
+  border-radius: var(--radius-pill);
+  background: var(--raised);
+  color: var(--text);
+  font-size: var(--font-size-3);
+}
+
+.hero-followed .line-icon {
+  color: var(--accent);
+}
+
+.hero-sheet .hero-actions .hero-followed {
+  flex: 1 1 200px;
+}
+
+.hero-follow-refused,
+.hero-follow-full {
+  align-self: center;
+  margin: 0;
+  color: var(--coral);
   font-size: var(--font-size-2);
 }
 
-.hero-follow-refused {
-  align-self: center;
-  color: var(--coral);
-  font-size: var(--font-size-2);
+.hero-follow-full {
+  grid-column: 1 / -1;
+}
+
+.hero-sheet .hero-actions .hero-follow-refused {
+  flex: 1 0 100%;
+  order: 1;
+  text-align: center;
+}
+
+.hero-sheet .legend > p:first-child {
+  margin-top: 0;
+}
+
+.hero-sheet .legend > :is(p, dl) + .legend-list {
+  margin-top: var(--space-3);
 }
 
 .hero-refusal {

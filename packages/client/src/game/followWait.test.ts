@@ -21,8 +21,17 @@ describe("des essences attendent un choix (ADR 0256)", () => {
     followSeen(state, device);
     expect(followWaits(state, device)).toBe(false);
     expect(followWaits({ ...state, now: NOW + 1000 }, device)).toBe(false);
-    expect(followWaits(fighter({ waiting: 6 }), device)).toBe(true);
+    expect(followWaits(fighter({ waiting: 6, paid: { newFoe: 1 } }), device)).toBe(true);
     expect(followWaits(fighter({ waiting: 4, day: 11 }), device)).toBe(true);
+  });
+
+  it("un choix qui laisse un reste ne rallume pas la pastille (T1-21)", () => {
+    const device = shelf();
+    followSeen(fighter({ waiting: 10, paid: { revenge: 1 } }), device);
+    expect(followWaits(fighter({ waiting: 4, paid: { revenge: 1 } }), device)).toBe(false);
+    expect(followWaits(fighter({ waiting: 6, paid: { revenge: 1, newFoe: 1 } }), device)).toBe(
+      true,
+    );
   });
 
   it("une autre partie, une autre saison : la pastille revient", () => {

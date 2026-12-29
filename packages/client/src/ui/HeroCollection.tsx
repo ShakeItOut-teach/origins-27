@@ -33,12 +33,17 @@ function Card({
   const facts = cardFacts(lang, state, hero);
   const followed = followedFact(lang, state, hero);
   const toFind = fillText(translate(lang, "hero.cardToFind"), { name: heroName(lang, hero) });
+  const said =
+    followed === null
+      ? toFind
+      : fillText(translate(lang, "purse.both"), { a: toFind, b: followed.label });
+  const look = `${unknown ? " is-unknown" : ""}${followed === null ? "" : " is-followed"}`;
   return (
     <li>
       <button
         type="button"
-        className={`button-quiet hero-card${unknown ? " is-unknown" : ""}`}
-        aria-label={unknown ? [toFind, followed?.label].filter(Boolean).join(", ") : undefined}
+        className={`button-quiet hero-card${look}`}
+        aria-label={unknown ? said : undefined}
         data-testid={`hero-card-${hero}`}
         onClick={() => {
           onOpenHero(hero);
@@ -50,7 +55,11 @@ function Card({
           <FactView key={fact.label} fact={fact} className="hero-card-fact" />
         ))}
         {followed !== null && (
-          <FactView fact={followed} className="hero-card-fact" testId="hero-card-followed" />
+          <FactView
+            fact={followed}
+            className="hero-card-fact hero-card-followed"
+            testId="hero-card-followed"
+          />
         )}
         <StarDot shown={starReady(state, hero)} lang={lang} on="page" />
       </button>

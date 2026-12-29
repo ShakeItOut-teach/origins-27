@@ -127,12 +127,13 @@ export function HeroSheet(props: Props) {
             <LegendButton legend={legend} label={t("legend.open")} />
             <GlyphClose label={t("action.close")} onClose={props.onClose} />
           </div>
-          <IconLegend legend={legend} label={t("legend.title")} entries={entries}>
+          <IconLegend
+            {...{ legend, entries }}
+            label={t("legend.title")}
+            lead={step.kind === "hero" && <FightEssences {...{ state, lang, hero }} />}
+          >
             {step.kind === "hero" ? (
-              <>
-                <FightEssences {...{ state, lang, hero }} />
-                <GrowthNotes {...{ state, lang, hero }} />
-              </>
+              <GrowthNotes {...{ state, lang, hero }} />
             ) : (
               <p>{fillText(t("hero.helpDevour"), { n: HEROES.devourLevelDivisor })}</p>
             )}

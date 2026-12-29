@@ -271,6 +271,14 @@
   background: transparent;
 }
 
+.hero-card.is-followed {
+  background: var(--raised);
+}
+
+.hero-card-followed .line-icon {
+  color: var(--accent);
+}
+
 @media (hover: hover) {
   .hero-card:hover {
     background: var(--raised);

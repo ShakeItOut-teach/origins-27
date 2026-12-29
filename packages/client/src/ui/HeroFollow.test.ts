@@ -1,5 +1,6 @@
-import { newHeroes } from "@o27/core";
+import { applyOrder, newHeroes } from "@o27/core";
 import type { Heroes, PlayerState } from "@o27/core";
+import { HEROES } from "@o27/data";
 import type { HeroId, Order } from "@o27/data";
 import { createElement } from "react";
 import type * as React from "react";
@@ -7,7 +8,10 @@ import type { ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { fighter } from "../game/essences.fixture";
+import { collectionLegend } from "../game/heroFacts";
+import { readSheet, ruleOf } from "../game/tokenSheet.fixture";
 import { mountLive } from "../game/liveHooks.fixture";
+import { rarityOf } from "../game/heroView";
 import { neverRefused } from "../game/orderQueue";
 import type { ListenRefusals } from "../game/orderQueue";
 import { OrderRefusals } from "../game/orderRefusals";
@@ -16,7 +20,9 @@ import { FollowLine } from "./FollowLine";
 import { HeroCollection } from "./HeroCollection";
 import { HeroFollow } from "./HeroFollow";
 import { HeroOverview } from "./HeroOverview";
-import { walk } from "./heldHooks.fixture";
+import { HeroSheet } from "./HeroSheet";
+import { HeroesView } from "./HeroesView";
+import { propsOf, walk } from "./heldHooks.fixture";
 import { grown, spy } from "./heroGrowth.fixture";
 
 vi.mock("react", async (original) => {
@@ -36,24 +42,39 @@ const full = having({ cells: { ...newHeroes().cells, [HERO]: 9999 } });
 type Node = ReactElement<{
   readonly "data-testid"?: string;
   readonly onClick?: () => void;
+  readonly ref?: { current: unknown };
   readonly children?: unknown;
 }>;
 const held = OrderRefusals as unknown as { _currentValue: ListenRefusals };
 
 afterEach(() => {
   held._currentValue = neverRefused;
+  vi.unstubAllGlobals();
 });
 
-function button(state: PlayerState, { hero = HERO, ok = true } = {}) {
+const watched = (focused: unknown[]) => {
+  const refs = new Set<{ current: unknown }>();
+  return (tree: unknown): void => {
+    for (const ref of refs) ref.current = null;
+    for (const { props } of walk(tree) as Node[]) {
+      if (props.ref === undefined) continue;
+      refs.add(props.ref);
+      props.ref.current = { focus: () => focused.push(props["data-testid"]) };
+    }
+  };
+};
+
+function button(state: PlayerState, { hero = HERO, ok = true, focused = [] as unknown[] } = {}) {
   const { sent, send } = spy(ok);
   const said: string[] = [];
   const onSaid = (one: string) => said.push(one);
   const props = { lang: "fr" as const, hero, send, onSaid };
-  const view = mountLive(HeroFollow, { ...props, state });
+  const view = mountLive(HeroFollow, { ...props, state }, watched(focused));
   const find = (id: string) =>
     (walk(view.tree()) as Node[]).find((one) => one.props["data-testid"] === id);
   return {
     ...{ sent, said },
+    text: (id: string) => find(id)?.props.children,
     has: (id: string) => find(id) !== undefined,
     touch: () => find("hero-follow")?.props.onClick?.(),
     become: (next: PlayerState) => {
@@ -92,7 +113,7 @@ describe("suivre un héros (ADR 0256)", () => {
   it("une fois suivi, le bouton laisse la place au mot « Suivi »", () => {
     const html = drawn(fighter({ followed: HERO }, having()));
     expect(html).not.toContain("<button");
-    expect(html).toMatch(/data-testid="hero-followed">Suivi</);
+    expect(html).toMatch(/data-testid="hero-followed"><svg[^>]*data-icon="done".*<\/svg>Suivi</);
   });
 
   it("un autre héros est suivi : le bouton reste, pour changer", () => {
@@ -119,15 +140,48 @@ describe("suivre un héros (ADR 0256)", () => {
     expect(shown.has("hero-follow")).toBe(true);
   });
 
-  it("refusé par le serveur : seule la fiche de ce héros le dit", () => {
-    let hear: ((order: Order, code: string | null) => unknown) | null = null;
-    held._currentValue = ((type: string, listener: typeof hear) => {
+  type Refusal = (order: Order, code: string | null) => unknown;
+  const refusing = (): Refusal => {
+    let hear: Refusal = () => undefined;
+    held._currentValue = ((type: string, listener: Refusal) => {
       expect(type).toBe("followHero");
       hear = listener;
       return () => undefined;
     }) as unknown as ListenRefusals;
+    return (order, code) => hear(order, code);
+  };
+
+  it("refusé parce que le héros s'est rempli ailleurs : la fiche dit pourquoi", () => {
+    const tell = refusing();
     const shown = button(fighter({}, having()));
-    const tell = hear as unknown as (order: Order, code: string | null) => unknown;
+    shown.become(fighter({}, full));
+    expect(shown.tree()).toBeNull();
+    tell({ type: "followHero", hero: HERO }, "maxStars");
+    expect(shown.has("hero-follow")).toBe(false);
+    expect(shown.text("follow-refused")).toContain("Il a de quoi gagner toutes ses étoiles.");
+  });
+
+  it("refusé ou accepté, le focus reste au choix", () => {
+    const tell = refusing();
+    const focused: unknown[] = [];
+    const shown = button(fighter({}, having()), { focused });
+    tell({ type: "followHero", hero: HERO }, null);
+    shown.tree();
+    expect(focused).toEqual(["hero-follow"]);
+    shown.become(fighter({}, full));
+    expect(focused).toEqual(["hero-follow", "follow-refused"]);
+    shown.become(fighter({}, having()));
+    shown.touch();
+    focused.length = 0;
+    shown.become(fighter({ followed: HERO }, having()));
+    const word = shown.tree() as ReactElement<never>;
+    mountLive(word.type as (props: never) => unknown, word.props, watched(focused));
+    expect(focused).toEqual(["hero-followed"]);
+  });
+
+  it("refusé par le serveur : seule la fiche de ce héros le dit", () => {
+    const tell = refusing();
+    const shown = button(fighter({}, having()));
     expect(tell({ type: "followHero", hero: OTHER }, "maxStars")).toBe(false);
     expect(shown.has("follow-refused")).toBe(false);
     expect(tell({ type: "followHero", hero: HERO }, "maxStars")).toBe(true);
@@ -146,9 +200,19 @@ describe("le « ? » d'un héros à suivre", () => {
     const html = help(fighter({ followed: HERO, paid: { newFoe: 1, revenge: 1 } }, having()));
     expect(html).toContain("Vos combats lui donnent des essences.");
     expect(html.match(/<dt>/g)).toHaveLength(4);
-    expect(html).toMatch(/Se venger dans les 24 heures.*\+4.*1\u00A0\/\u00A01/s);
+    expect(html).toMatch(
+      /Se venger dans les 24 heures.*\+4.*Aujourd’hui\u00A0:.*1\u00A0\/\u00A01/s,
+    );
     expect(html).toMatch(/Battre un ennemi nouveau.*\+2.*1\u00A0\/\u00A02/s);
     expect(html).toContain("Payé 0 fois sur 2 aujourd’hui");
+  });
+
+  it("le compte du jour : le mot en police de texte, le compte en chiffres", () => {
+    const html = help(fighter({ followed: HERO, paid: { revenge: 1 } }, having()));
+    expect(html).toContain('<span class="fact-name">Aujourd’hui\u00A0:</span>');
+    expect(html).toContain('<span class="fact-text">1\u00A0/\u00A01</span>');
+    const css = readSheet("../ui/HeroSheet.css");
+    expect(ruleOf(css, ".hero-lines .fact-name")).toContain("font-family: var(--font-text)");
   });
 
   it("le compte d'hier ne compte plus", () => {
@@ -179,8 +243,12 @@ describe("dans la collection", () => {
   it("le héros suivi porte son mot, à l'œil et à la voix, et lui seul", () => {
     const html = grid(fighter({ followed: OTHER }, having()));
     expect(html.match(/data-testid="hero-card-followed"/g)).toHaveLength(1);
-    expect(html).toContain('aria-label="Ichtyosaure, à découvrir, Suivi"');
+    expect(html).toContain('aria-label="Ichtyosaure, à découvrir. Suivi."');
+    expect(html.match(/is-followed/g)).toHaveLength(1);
     expect(grid(fighter({ followed: OTHER }, { ...having(), tier: 7 }))).not.toContain("Suivi");
+    const named = (state: PlayerState) => collectionLegend("fr", state).map(({ id }) => id);
+    expect(named(fighter({ followed: OTHER }, having()))).toContain("done");
+    expect(named(fighter({}, having()))).not.toContain("done");
   });
 
   it("une ligne dit ce qui attend, puis, le choix fait, qui le reçoit, sans disparaître", () => {
@@ -193,5 +261,26 @@ describe("dans la collection", () => {
     const calm = mountLive(FollowLine, { ...props, state: fighter({ waiting: 0 }) });
     calm.set({ ...props, state: fighter({ waiting: 2 }) });
     expect(calm.tree()).toBeNull();
+  });
+
+  it("un choix qui forme le héros ferme sa fiche ; un choix qui n'en forme pas la laisse", () => {
+    vi.stubGlobal("window", { innerHeight: 700 });
+    vi.stubGlobal("document", { querySelector: () => null, querySelectorAll: () => [] });
+    const need = HEROES.rarities[rarityOf(OTHER)].cells;
+    for (const [waiting, stays] of [
+      [1, true],
+      [need, false],
+    ] as const) {
+      const state = fighter({ waiting }, having());
+      const live = mountLive(HeroesView, {
+        ...{ state, lang: "fr" as const, view: "collection" as const, isHeld: false },
+        ...{ onView: nothing, onScene: nothing },
+        send: (order: Order) => applyOrder(state, order, state.now),
+      });
+      propsOf(live.tree(), HeroCollection)?.onOpenHero(OTHER);
+      const open = propsOf(live.tree(), HeroSheet);
+      expect(open?.send({ type: "followHero", hero: OTHER }).ok).toBe(true);
+      expect(propsOf(live.tree(), HeroSheet) !== null).toBe(stays);
+    }
   });
 });

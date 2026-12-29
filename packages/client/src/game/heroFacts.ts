@@ -263,7 +263,12 @@ export function heroLegend(
 export function followedFact(lang: Lang, state: PlayerState, hero: HeroId): Fact | null {
   if (!essencesOpen(state) || essencesOf(state.heroes).followed !== hero) return null;
   const name = t(lang, "essence.followed");
-  return { label: name, parts: [{ name }] };
+  return { label: name, parts: [{ icon: line("done") }, { name }] };
+}
+
+export function followedFacts(lang: Lang, state: PlayerState, hero: HeroId): readonly Fact[] {
+  const fact = followedFact(lang, state, hero);
+  return fact === null ? [] : [fact];
 }
 
 export function cardFacts(lang: Lang, state: PlayerState, hero: HeroId): Fact[] {
@@ -283,7 +288,10 @@ export function cardFacts(lang: Lang, state: PlayerState, hero: HeroId): Fact[] 
 export function collectionLegend(lang: Lang, state: PlayerState): LegendEntry[] {
   const { found, all } = collectionCount(state.heroes);
   const cards = collectionShelves(state.heroes).flatMap((shelf) =>
-    shelf.heroes.flatMap((hero) => cardFacts(lang, state, hero)),
+    shelf.heroes.flatMap((hero) => [
+      ...cardFacts(lang, state, hero),
+      ...followedFacts(lang, state, hero),
+    ]),
   );
   const facts = [collectionFact(lang, found, all), ...cards];
   return heroLegend(lang, facts, found < all ? [line("lock")] : []);

@@ -9,6 +9,7 @@ import { describe, expect, it } from "vitest";
 import { levelFact } from "../game/heroFacts";
 import { sheetLegend } from "../game/heroGrowthLegend";
 import { hunt, sent, troopPlayer } from "../game/sorties.fixture";
+import { essences } from "../game/essences.fixture";
 import { translate } from "../game/text";
 import { HeroOverview } from "./HeroOverview";
 import { HeroTable } from "./HeroTable";
@@ -113,10 +114,24 @@ describe("la légende de la fiche nomme ce que la fiche montre, et rien d'autre 
       owned: { [HERO]: grown(14, 1), ...COMPANY },
     }),
     "sans repas possible": growing({ owned: { [HERO]: grown(14, 1) } }),
+    "suivi, sans place": growing({
+      essences: essences({ followed: HERO }),
+      owned: { [HERO]: grown(14, 1), ...COMPANY },
+    }),
+    "suivi, pas encore trouvé": growing({
+      essences: essences({ followed: HERO }),
+      owned: { ...COMPANY },
+    }),
+    "suivi, toutes ses étoiles": growing({
+      essences: essences({ followed: HERO }),
+      owned: { [HERO]: grown(HEROES.maxLevel, HEROES.maxStars), ...COMPANY },
+    }),
     "niveau et étoiles au plus haut": growing({
       owned: { [HERO]: grown(HEROES.maxLevel, HEROES.maxStars), ...COMPANY },
     }),
   };
+
+  const HEAD = ["attack"];
 
   it.each(Object.entries(cases))("%s", (_, state) => {
     const html = sheet(state);
@@ -124,16 +139,11 @@ describe("la légende de la fiche nomme ce que la fiche montre, et rien d'autre 
     const sides = [...html.matchAll(/side-shape is-(\w+)/g)].map(
       ([, side]) => `side-${side ?? ""}`,
     );
-    const buttons = ["next"];
+    const buttons = ["next", "chest"];
     const shown = new Set([...lines, ...sides].filter((icon) => !buttons.includes(icon)));
     const named = sheetLegend("fr", state, HERO, "hero", null).map(({ id }) => id);
-    expect(new Set(named.filter((id) => id !== "level"))).toEqual(
-      new Set([...shown, ...sheetHead(state)]),
-    );
+    expect(new Set(named.filter((id) => id !== "level"))).toEqual(new Set([...shown, ...HEAD]));
   });
-
-  const sheetHead = (state: PlayerState): string[] =>
-    state.heroes.owned[HERO] === undefined ? [] : ["attack"];
 
   it("chaque héros a une fiche sans texte manquant", () => {
     for (const hero of HERO_IDS) {

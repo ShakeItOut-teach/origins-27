@@ -32,7 +32,10 @@ export function essenceLines(lang: Lang, { gains }: EssenceGain): readonly Essen
 }
 
 export function essenceTitle(lang: Lang, { hero }: EssenceGain): string {
-  if (hero === null) return translate(lang, "essence.forNone");
+  if (hero === null)
+    return fillText(translate(lang, "essence.forNone"), {
+      organelle: translate(lang, "organelle.symbiosome.name"),
+    });
   return fillText(translate(lang, "essence.for"), { name: heroName(lang, hero) });
 }
 
