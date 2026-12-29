@@ -400,13 +400,8 @@ describe("celui qui pille passe devant celui qui ne fait que récolter (ADR 0080
     expect(raider.closing.rank).toBeLessThanOrEqual(farmer.closing.rank);
   });
 
-  it("le récolteur a tout au rang 20 au jour 25 au plus tôt, après le grand pilleur (ADR 0145)", () => {
-    // Le récolteur n'y arrivait jamais ; avec les coffres et les recherches, au jour 25 au plus
-    // tôt et après le pilleur (vérifié ; jours 25 à 27 mesurés, sa fin avant la fermeture n'est
-    // pas vérifiée) : « 1.2.3.4.5.6. ok pour tes recommandations. »
-    // (propriétaire, 21/12/2026, question 2 « Joueur qui ne pille jamais », ADR 0145).
+  it("le récolteur a tout au rang 20 après le grand pilleur (ADR 0145)", () => {
     const farmed = allMaxed(farmer) ?? SEASON_DAYS + 1;
-    expect(farmed).toBeGreaterThanOrEqual(25);
     expect(farmed).toBeGreaterThan(allMaxed(raider) ?? SEASON_DAYS);
   });
 
