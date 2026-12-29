@@ -243,7 +243,7 @@ Une étape vers un bouton de fiche passe d'abord par l'organite qui la porte (`v
 | VII  | Migrer                              | Voyez où votre cellule peut monter.            | Plus haut : plus de richesses, mais des voisins plus forts.                                                                                       | Carte → Migrer                                                                                             |
 | VII  | Le calendrier                       | Ouvrez le calendrier.                          | Désormais, chaque ouverture a sa date : le calendrier la donne.                                                                                   | Carte · Calendrier                                                                                         |
 | VIII | Votre rang                          | Trouvez votre rang.                            | Chaque minuit sauf le dernier, votre ligue vous récompense. Aux {leagueTop} premiers de l’océan, des coffres de héros.                            | Saison · Classement                                                                                        |
-| VIII | Le concours                         | Ouvrez le concours de la semaine.              | Chaque semaine, un thème. Les meilleurs de la semaine gagnent un coffre.                                                                          | Saison · Concours                                                                                          |
+| VIII | Le concours                         | Ouvrez le concours de la semaine.              | Chaque semaine, un thème. Les {contestTop} premiers gagnent un coffre. Aux {contestChestTop} premiers, des coffres de héros en plus.              | Saison · Concours                                                                                          |
 | VIII | Un prédateur                        | Trouvez un prédateur dans l’océan.             | Durs à battre, ils rapportent gros.                                                                                                               | Carte → un prédateur                                                                                       |
 | VIII | Les évolutions                      | Exprimez une évolution.                        | Le {o:nucleus} exprime des bonus durables pour votre cellule.                                                                                     | Évoluer · Évolutions → Exprimer                                                                            |
 | IX   | Vos gènes                           | Ouvrez vos gènes.                              | Des gènes d’une même famille ouvrent une cellule fille de niveau 2, ce niveau une fois recherché. À {lineageGenes} : une lignée, et son avantage. | Évoluer · Gènes                                                                                            |
@@ -275,7 +275,8 @@ table de déblocage, jamais recopié. Première liste, et l'élément de chacune
 - « Peut-on m'attaquer ? » (`defense`) ;
 - « Et si je pille un rival ? » (`defense`, ADR 0249) ;
 - « Quand s'ouvre la suite ? » (`calendar`) ;
-- « Que gagne-t-on au classement ? » (`leagues`).
+- « Que gagne-t-on au classement ? » (`leagues`) ;
+- « Que gagne-t-on au concours ? » (`contest`).
 
 Elles sont dans `packages/data/src/faq.ts`, leurs textes `faq.<id>.q` et `faq.<id>.a` dans
 `i18n/fr/faq.ts` et `i18n/en/faq.ts`. Une réponse prend ses chiffres par les mêmes trous que

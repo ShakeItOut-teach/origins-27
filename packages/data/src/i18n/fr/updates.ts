@@ -1,5 +1,7 @@
 /** Textes français : les notes de mise à jour (ADR 0100, point 8). */
 export const frUpdates = {
+  "update.contestHours":
+    "Le concours de la semaine donne maintenant de {contestLow} à {contestHigh} heures de production de la cellule classée au milieu de l’océan. Les {contestChestTop} premiers gagnent aussi des coffres de héros\u00A0: {contestMost} au premier.",
   "update.rankFinish":
     "Vos accélérateurs raccourcissent aussi la recherche de vos cellules filles plus puissantes\u00A0: onglet Évoluer, page Cellules filles. «\u00A0Finir\u00A0» paraît quand ils suffisent.",
   "update.leagueHours":

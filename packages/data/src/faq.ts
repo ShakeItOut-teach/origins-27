@@ -23,6 +23,7 @@ export const FAQ_IDS = [
   "Revenge",
   "Next",
   "Rank",
+  "Contest",
 ] as const;
 export type FaqId = (typeof FAQ_IDS)[number];
 
@@ -53,6 +54,7 @@ export const FAQS: readonly Faq[] = z.array(FaqSchema).parse([
   { id: "Revenge", ui: "defense" },
   { id: "Next", ui: "calendar" },
   { id: "Rank", ui: "leagues" },
+  { id: "Contest", ui: "contest" },
 ]);
 
 /** Le palier où une question s'ouvre : celui de l'élément dont elle parle, ou le premier. */

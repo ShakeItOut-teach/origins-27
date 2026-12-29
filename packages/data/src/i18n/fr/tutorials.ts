@@ -104,7 +104,8 @@ export const frTutorials = {
     "Chaque minuit sauf le dernier, votre ligue vous récompense. Aux {leagueTop} premiers de l’océan, des coffres de héros.",
   "tuto.Contest.title": "Le concours",
   "tuto.Contest.goal": "Ouvrez le concours de la semaine.",
-  "tuto.Contest.know": "Chaque semaine, un thème. Les meilleurs de la semaine gagnent un coffre.",
+  "tuto.Contest.know":
+    "Chaque semaine, un thème. Les {contestTop} premiers gagnent un coffre. Aux {contestChestTop} premiers, des coffres de héros en plus.",
   "tuto.Predator.title": "Un prédateur",
   "tuto.Predator.goal": "Trouvez un prédateur dans l’océan.",
   "tuto.Predator.know": "Durs à battre, ils rapportent gros.",

@@ -47,4 +47,7 @@ export const frFaq = {
   "faq.Rank.q": "Que gagne-t-on au classement\u00A0?",
   "faq.Rank.a":
     "Chaque minuit sauf le dernier, {leagueHours} heures de production d’une cellule au milieu de votre ligue. Aux {leagueTop} premiers de l’océan, des coffres de héros.",
+  "faq.Contest.q": "Que gagne-t-on au concours\u00A0?",
+  "faq.Contest.a":
+    "De {contestLow} à {contestHigh} heures de production d’une cellule au milieu de l’océan. Aux {contestChestTop} premiers, des coffres de héros.",
 } as const;

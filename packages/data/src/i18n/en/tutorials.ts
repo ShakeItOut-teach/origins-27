@@ -106,7 +106,8 @@ export const enTutorials = {
     "Every midnight but the last, your league rewards you. The ocean’s top {leagueTop} win hero chests.",
   "tuto.Contest.title": "The contest",
   "tuto.Contest.goal": "Open this week’s contest.",
-  "tuto.Contest.know": "A theme each week. The week’s best win a chest.",
+  "tuto.Contest.know":
+    "A theme each week. The top {contestTop} win a chest. The top {contestChestTop} also win hero chests.",
   "tuto.Predator.title": "A predator",
   "tuto.Predator.goal": "Find a predator in the ocean.",
   "tuto.Predator.know": "Hard to beat, they pay well.",

@@ -111,6 +111,7 @@ describe("la page « Nouveautés »", () => {
 
   it("les nombres d'une note sont ceux des réglages, dans les deux langues (B-24)", () => {
     const { timesHuman, timesLeviathan } = HEROES.experience;
+    const { contestLow, contestHigh } = TUTORIAL_VALUES;
     const revenge = String(TUTORIAL_VALUES.revengeHours);
     const share = `1/${String(HEROES.devourLevelDivisor)}`;
     for (const [id, french, english] of [
@@ -136,6 +137,21 @@ describe("la page « Nouveautés »", () => {
         "leagueHours",
         `Les ${String(BALANCE.leagueReward.topChests.length)} premiers de l’océan`,
         `The ocean’s top ${String(BALANCE.leagueReward.topChests.length)}`,
+      ],
+      [
+        "contestHours",
+        `de ${String(contestLow)} à ${String(contestHigh)} heures de production`,
+        `${String(contestLow)} to ${String(contestHigh)} hours of production`,
+      ],
+      [
+        "contestHours",
+        `Les ${String(BALANCE.contest.topChests.length)} premiers gagnent`,
+        `The top ${String(BALANCE.contest.topChests.length)} also win`,
+      ],
+      [
+        "contestHours",
+        `${String(BALANCE.contest.topChests[0])} au premier`,
+        `${String(BALANCE.contest.topChests[0])} for first place`,
       ],
       [
         "higherLevels",
