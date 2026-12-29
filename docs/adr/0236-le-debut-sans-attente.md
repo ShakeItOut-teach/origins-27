@@ -8,6 +8,8 @@ aussi sans retour, et l'heure d'une place libre suit la vraie partie), l'ADR 020
 où le joueur à dix visites est premier), l'ADR 0240 (la date du récolteur), l'ADR 0145 (trois contrôles jugés au milieu de huit parties), l'ADR 0197 (le contrôle du premier du classement, au milieu des huit mondes), l'ADR 0073 (la cible du joueur paisible), l'ADR 0244 (points 3, 6 et 8 : ces boutons paraissent dans la file avant le palier des accélérateurs, et la phrase de refus) et l'ADR 0080
 (décision 2 : l'ordre des accélérateurs s'ouvre dès le palier 1). Complète l'ADR 0255.
 
+Changé en partie par l'ADR 0266 (29/12/2026) : le rouge du tournoi dans le monde 27 venait de l'outil de mesure, et l'exemple qui fait échouer ce contrôle est remplacé. Les huit mondes et la limite restent.
+
 ## Contexte
 
 Les demandes du propriétaire, mot pour mot :
