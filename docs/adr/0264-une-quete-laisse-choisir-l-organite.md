@@ -19,16 +19,16 @@ Lecture retenue : la quête demande un organite, n'importe lequel, et le termine
 
 1. **Tout chantier d'organite terminé finit la quête.** Elle dit « Améliorez l'organite de votre choix » (« Upgrade any organelle »). Le jeu dit « organite », jamais « bâtiment » (G-34).
 2. **Un organite tout neuf, au niveau 1, compte aussi** (choix de Claude) : c'est un chantier comme un autre, et le refuser surprendrait.
-3. **Elle sort tant qu'un organite peut encore monter**, comme « Chantiers à terminer ». Avant, elle disparaissait quand la seule Réserve était au maximum.
+3. **Elle sort tant qu'un organite peut encore monter** (conséquence du point 1), comme « Chantiers à terminer ». Avant, elle disparaissait quand la seule Réserve était au maximum.
 4. **Jamais le même jour que « Chantiers à terminer »** (choix de Claude) : les deux demandent maintenant la même chose, un seul chantier paierait deux coffres. Quand le tirage a pris l'une, il
    saute l'autre et continue. S'il manque alors une quête, il reprend une quête de la veille, jamais la jumelle. L'une peut suivre l'autre d'un jour au lendemain. Le tirage reste fixé par
    la graine et le jour, et les autres quêtes gardent leur ordre et leur objectif.
 
-**Parties en cours (C-16, B-20).** Pas de nouvelle version de la sauvegarde : la quête garde son identifiant, `upgradeStore`. Une quête déjà tirée suit la nouvelle règle dès la mise en ligne, pour les
-chantiers qui se terminent ensuite, même lancés avant ; un chantier déjà terminé le même jour ne compte pas après coup. Qui a déjà les deux quêtes ce jour-là les garde, et un chantier avance les deux jusqu'au
-prochain jour de saison.
+**Parties en cours (C-16, B-20).** Pas de nouvelle version de la sauvegarde : la quête garde son identifiant, `upgradeStore`. Une quête déjà tirée suit la nouvelle règle dès la mise en ligne
+(choix de Claude), pour tout chantier fini le jour de la quête que le serveur n'a pas encore traité, même lancé avant, ou fini avant pendant l'absence du joueur. Un chantier déjà traité par le serveur ne compte pas
+après coup. Qui a déjà les deux quêtes ce jour-là les garde (choix de Claude), et un chantier avance les deux jusqu'au prochain jour de saison.
 
-**Ce que l'écran ne fait pas.** Toucher cette quête ne menait nulle part, et aucun repère ne menait à la Réserve pour elle : rien à changer là. Seul un coffre prêt mène quelque part, à lui-même (ADR 0239).
+**Ce que l'écran ne fait pas.** Toucher cette quête ne menait nulle part, et aucun repère ne menait à la Réserve pour elle : rien à changer là. Pour elle, seul son coffre prêt mène quelque part, à lui-même (ADR 0239).
 
 **Empreintes refaites.** 13 des 108 empreintes figées de `births.test.ts` changent. Sans le point 4, toutes les anciennes passent. Comparé champ par champ, seules changent les quêtes du jour et, deux fois, le coffre d'une
 quête finie sans être prise. Les naissances sont identiques.
@@ -50,3 +50,4 @@ dates de fin de saison ne bougent pas de façon mesurable, et les huit mondes de
 
 - Un organite tout neuf finit la quête.
 - Jamais le même jour que « Chantiers à terminer ».
+- Une quête déjà tirée suit la nouvelle règle dès la mise en ligne ; qui a déjà les deux quêtes ce jour-là les garde.
