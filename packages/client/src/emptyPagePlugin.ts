@@ -1,6 +1,8 @@
 import { minifySync } from "vite";
 import type { Plugin } from "vite";
+import { enAlways } from "../../data/src/i18n/en/always";
 import { enDisplay } from "../../data/src/i18n/en/display";
+import { frAlways } from "../../data/src/i18n/fr/always";
 import { frDisplay } from "../../data/src/i18n/fr/display";
 import { EMPTY_PAGE_PARTS, guardEmptyPage } from "./emptyPage";
 import type { EmptyPageSetup, EmptyPageWords } from "./emptyPage";
@@ -19,15 +21,25 @@ interface Built {
   readonly source?: string | Uint8Array;
 }
 
-const wordsOf = (texts: typeof frDisplay | typeof enDisplay): EmptyPageWords => ({
-  title: texts["late.title"],
-  text: texts["late.text"],
-  retry: texts["action.retry"],
+const wordsOf = (
+  texts: typeof frDisplay | typeof enDisplay,
+  always: typeof frAlways | typeof enAlways,
+): EmptyPageWords => ({
+  late: {
+    title: texts["late.title"],
+    text: texts["late.text"],
+    button: texts["action.retry"],
+  },
+  crash: {
+    title: texts["crash.title"],
+    text: texts["crash.text"],
+    button: always["action.reload"],
+  },
   wait: texts["late.wait"],
 });
 
 export const EMPTY_PAGE_SETUP: EmptyPageSetup = {
-  words: { fr: wordsOf(frDisplay), en: wordsOf(enDisplay) },
+  words: { fr: wordsOf(frDisplay, frAlways), en: wordsOf(enDisplay, enAlways) },
   langKey: "o27.langue",
   reloadedKey: EMPTY_PAGE_RELOADED_KEY,
   marksKey: EMPTY_PAGE_MARKS_KEY,
@@ -36,6 +48,7 @@ export const EMPTY_PAGE_SETUP: EmptyPageSetup = {
   shownMark: SHOWN_MARK,
   quietSeconds: 15,
   answerMs: CALL_MS,
+  waitMs: 1000,
   renewMs: 30_000,
 };
 
@@ -45,7 +58,35 @@ export function emptyPageScript(): string {
   return `(() => {\n${parts}\n${start}\n})();`;
 }
 
-const LOOK = ["body", ".crash", ".crash-title", ".crash-text", ".button"];
+const LOOK: Readonly<Record<string, readonly string[]>> = {
+  body: ["font-family", "background-color"],
+  ".crash": [
+    "position",
+    "inset",
+    "display",
+    "flex-direction",
+    "align-items",
+    "justify-content",
+    "gap",
+    "overflow-y",
+    "padding",
+    "background",
+    "color",
+    "text-align",
+  ],
+  ".crash-title": ["font-size", "margin"],
+  ".crash-text": ["max-width", "font-size", "margin"],
+  ".button": [
+    "min-height",
+    "padding",
+    "border",
+    "border-radius",
+    "background",
+    "color",
+    "font-weight",
+    "font-size",
+  ],
+};
 
 export function emptyPageLook(css: string): string {
   const rules = new Map<string, string>();
@@ -60,11 +101,14 @@ export function emptyPageLook(css: string): string {
       if (value === undefined) throw new Error(`jeton introuvable : ${name}`);
       return plain(value);
     });
-  return LOOK.map((selector) => {
-    const body = rules.get(selector);
-    if (body === undefined) throw new Error(`style introuvable : ${selector}`);
-    return `${selector}{${plain(body)}}`;
-  }).join("");
+  return Object.entries(LOOK)
+    .map(([selector, kept]) => {
+      const body = rules.get(selector);
+      if (body === undefined) throw new Error(`style introuvable : ${selector}`);
+      const lines = body.split(";").filter((line) => kept.includes(line.split(":")[0] ?? ""));
+      return `${selector}{${plain(lines.join(";"))}}`;
+    })
+    .join("");
 }
 
 export function stylesOf(html: string, bundle: Readonly<Record<string, Built>>): string {

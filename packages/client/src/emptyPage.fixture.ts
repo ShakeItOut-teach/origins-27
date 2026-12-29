@@ -14,7 +14,10 @@ const { runInNewContext } = (
 export const ORIGIN = "https://origins27.com";
 export const ENTRY_FILE = `${ORIGIN}/assets/index-abc.js`;
 export const PART_FILE = `${ORIGIN}/assets/react-def.js`;
-const LOOK_FILE = `${ORIGIN}/assets/index-abc.css`;
+export const LOOK_FILE = `${ORIGIN}/assets/index-abc.css`;
+
+export const BAR = "#0a0d13";
+export const PANEL = "rgb(20, 26, 40)";
 
 type Heard = (event: unknown) => void;
 
@@ -24,6 +27,7 @@ class Node {
   readonly attributes = new Map<string, string>();
   readonly heard = new Map<string, Heard>();
   readonly tag: string;
+  onChange: () => void = () => undefined;
   textContent = "";
   isFocused = false;
   constructor(tag: string) {
@@ -34,6 +38,11 @@ class Node {
   }
   append(...nodes: Node[]): void {
     this.children.push(...nodes);
+    this.onChange();
+  }
+  replaceChildren(...nodes: Node[]): void {
+    this.children.splice(0, this.children.length, ...nodes);
+    this.onChange();
   }
   setAttribute(name: string, value: string): void {
     this.attributes.set(name, value);
@@ -60,6 +69,31 @@ class Script extends Node {
   constructor(src: string) {
     super("script");
     this.src = src;
+  }
+}
+class Sheet extends Node {
+  media = "all";
+  readonly sheet: object | null;
+  constructor(sheet: object | null) {
+    super("link");
+    this.sheet = sheet;
+  }
+}
+class Watcher {
+  readonly run: (changes: readonly object[], watch: Watcher) => void;
+  isOn = true;
+  constructor(run: Watcher["run"]) {
+    this.run = run;
+  }
+  observe(node: Node): void {
+    node.onChange = () => {
+      void Promise.resolve().then(() => {
+        if (this.isOn) this.run([], this);
+      });
+    };
+  }
+  disconnect(): void {
+    this.isOn = false;
   }
 }
 class FileError {
@@ -118,12 +152,22 @@ export const code = (text: string): Response =>
 export const page = (): Response =>
   new Response("<!doctype html>", { headers: { "content-type": "text/html" } });
 export const cut: Answer = () => Promise.reject(new Error("réseau coupé"));
+export const mute: Answer = () => new Promise(() => undefined);
+export const after =
+  (ms: number, file: () => Response): Answer =>
+  () =>
+    new Promise((resolve) => {
+      setTimeout(() => {
+        resolve(file());
+      }, ms);
+    });
 
 function emptyDevice() {
   return {
     tab: new Tab(),
     storage: new Tab(),
     reserve: new Reserve(),
+    address: new URL(ORIGIN),
     languages: ["fr-FR"] as readonly string[],
     site: (() => Promise.resolve(page())) as Answer,
     files: new Map<string, Answer>(),
@@ -134,24 +178,61 @@ function emptyDevice() {
 
 type Device = ReturnType<typeof emptyDevice>;
 
-async function answer(device: Device, url: string): Promise<Response> {
+async function answer(device: Device, url: string, cache: string): Promise<Response> {
   device.asked.push(url);
   if (url === "/") return device.site();
-  const kept = device.reserve.files.get(url);
+  const kept = cache === "reload" ? undefined : device.reserve.files.get(url);
   if (kept !== undefined) return kept.clone();
   const fresh = await (device.files.get(url) ?? (() => Promise.resolve(code("neuf"))))();
   if (fresh.ok) device.reserve.files.set(url, fresh.clone());
   return fresh;
 }
 
+function gameFetch(device: Device) {
+  return (url: string, { cache = "default", signal }: RequestInit) => {
+    device.caches.push(cache);
+    const stopped = new Promise<never>((_, reject) => {
+      signal?.addEventListener("abort", () => {
+        reject(new Error("demande coupée"));
+      });
+    });
+    return Promise.race([answer(device, url, cache), stopped]);
+  };
+}
+
+function placeOf(device: Device, seen: { reloads: number }) {
+  const { address } = device;
+  return {
+    location: {
+      origin: address.origin,
+      pathname: address.pathname,
+      search: address.search,
+      get hash() {
+        return address.hash;
+      },
+      reload: () => {
+        seen.reloads += 1;
+      },
+    },
+    history: {
+      replaceState: (_: unknown, __: string, to: string) => {
+        address.href = new URL(to, address).href;
+      },
+    },
+  };
+}
+
 function visitWith(device: Device) {
   const root = new Node("div");
   const html = { lang: "fr" };
   const heard = new Map<string, Heard>();
-  const seen = { reloads: 0, arrived: 0 };
+  const seen = { reloads: 0, arrived: 0, files: new Set<string>() };
+  const sheets = [new Sheet(null), new Sheet({})] as const;
+  const bar = { content: BAR };
   const linked: Readonly<Record<string, readonly object[]>> = {
     "script[src]": [{ src: ENTRY_FILE }],
     'link[rel="modulepreload"],link[rel="stylesheet"]': [{ href: PART_FILE }, { href: LOOK_FILE }],
+    'link[rel="stylesheet"]': sheets,
   };
   runInNewContext(emptyPageScript(), {
     ErrorEvent: CodeError,
@@ -161,30 +242,30 @@ function visitWith(device: Device) {
     setTimeout: globalThis.setTimeout,
     setInterval: globalThis.setInterval,
     clearInterval: globalThis.clearInterval,
+    clearTimeout: globalThis.clearTimeout,
+    MutationObserver: Watcher,
+    getComputedStyle: () => ({ backgroundColor: PANEL }),
+    ...placeOf(device, seen),
     sessionStorage: device.tab,
     localStorage: device.storage,
     navigator: { languages: device.languages },
-    performance: { getEntriesByType: () => ({ length: seen.arrived }) },
-    location: {
-      reload: () => {
-        seen.reloads += 1;
-      },
+    performance: {
+      getEntriesByType: () => ({ length: seen.arrived }),
+      getEntriesByName: (url: string) => (seen.files.has(url) ? [{}] : []),
     },
     caches: {
       keys: () => Promise.resolve(["o27-v3"]),
       open: () => Promise.resolve(device.reserve),
       match: (url: string) => Promise.resolve(device.reserve.files.get(url)),
     },
-    fetch: (url: string, { cache = "default" }: RequestInit) => {
-      device.caches.push(cache);
-      return answer(device, url);
-    },
+    fetch: gameFetch(device),
     addEventListener: (type: string, run: Heard) => heard.set(type, run),
     removeEventListener: (type: string) => heard.delete(type),
     document: {
       documentElement: html,
       getElementById: () => root,
       createElement: (tag: string) => new Node(tag),
+      querySelector: () => bar,
       querySelectorAll: (selector: string) => linked[selector] ?? [],
     },
   });
@@ -196,15 +277,20 @@ function visitWith(device: Device) {
   return {
     seen,
     html,
+    sheets,
+    bar,
     wait,
     lostFile: (src = ENTRY_FILE) => tell("error", new FileError(new Script(src))),
     brokenCode: (from = PART_FILE) => tell("error", new CodeError(from)),
     rejected: (reason: unknown) => tell("unhandledrejection", new Rejection(reason)),
     open: () => {
-      root.children.splice(0, root.children.length, new Node("main"));
+      root.replaceChildren(new Node("main"));
     },
     close: () => {
-      root.children.splice(0);
+      root.replaceChildren();
+    },
+    waitForLanguage: () => {
+      root.dataset.waitsLanguage = "true";
     },
     texts: () => root.children[0]?.children.map(({ textContent }) => textContent),
     shown: () => root.children.map(({ tag, dataset }) => dataset.testid ?? tag),

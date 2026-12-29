@@ -1,5 +1,18 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { ENTRY_FILE, ORIGIN, PART_FILE, code, createDevice, cut, page } from "./emptyPage.fixture";
+import {
+  BAR,
+  ENTRY_FILE,
+  LOOK_FILE,
+  ORIGIN,
+  PANEL,
+  PART_FILE,
+  after,
+  code,
+  createDevice,
+  cut,
+  mute,
+  page,
+} from "./emptyPage.fixture";
 import {
   EMPTY_PAGE_SETUP,
   emptyPageLook,
@@ -8,16 +21,26 @@ import {
   withEmptyPage,
 } from "./emptyPagePlugin";
 import { EMPTY_PAGE_MARKS_KEY, EMPTY_PAGE_RELOADED_KEY } from "./game/emptyPageKeys";
+import { friendsText } from "./game/friendsText";
 import { translate } from "./game/text";
 import { withPreload } from "./languagePreload";
 
-const { quietSeconds, renewMs } = EMPTY_PAGE_SETUP;
+const { quietSeconds, answerMs, renewMs, waitMs } = EMPTY_PAGE_SETUP;
 const SHOWN = ["empty-page"];
+const WAIT = ["empty-page-wait"];
+const MOVE = "#demenagement=un-code";
+const broken = () => Promise.resolve(new Response("", { status: 503 }));
 const wordsIn = (lang: "fr" | "en") => [
   translate(lang, "late.title"),
   translate(lang, "late.text"),
   translate(lang, "action.retry"),
 ];
+const crashIn = (lang: "fr" | "en") => [
+  translate(lang, "crash.title"),
+  translate(lang, "crash.text"),
+  translate(lang, "action.reload"),
+];
+const textOf = (file: Response | undefined) => file?.clone().text();
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -96,7 +119,7 @@ describe("un script du jeu n'arrive pas, la page est vide (F-05)", () => {
 
   it.each([
     ["coupé", cut],
-    ["en panne", () => Promise.resolve(new Response("", { status: 503 }))],
+    ["en panne", broken],
   ])(
     "site %s, rien en réserve : le message, sans recharger vers une page morte",
     async (_, site) => {
@@ -115,6 +138,142 @@ describe("un script du jeu n'arrive pas, la page est vide (F-05)", () => {
     const opened = visit();
     await opened.lostFile();
     expect(opened.seen.reloads).toBe(1);
+  });
+
+  it("site en panne (503), la page est en réserve : le message, sans recharger", async () => {
+    const { device, visit } = createDevice();
+    device.site = broken;
+    device.reserve.files.set("/", page()).set(ENTRY_FILE, code("gardé"));
+    const opened = visit();
+    await opened.lostFile();
+    opened.button()?.click();
+    await opened.wait(600);
+    expect([opened.seen.reloads, opened.shown()]).toEqual([0, SHOWN]);
+    expect(await textOf(device.reserve.files.get(ENTRY_FILE))).toBe("gardé");
+  });
+
+  it("un fichier tronqué en réserve est redemandé avant la relance", async () => {
+    const { device, visit } = createDevice();
+    device.reserve.files.set(ENTRY_FILE, code("abî")).set(PART_FILE, code("gardé"));
+    const opened = visit();
+    await opened.brokenCode(ENTRY_FILE);
+    expect(opened.seen.reloads).toBe(1);
+    expect(await textOf(device.reserve.files.get(ENTRY_FILE))).toBe("neuf");
+    expect(await textOf(device.reserve.files.get(PART_FILE))).toBe("gardé");
+    expect(device.asked).toEqual(["/", ENTRY_FILE]);
+  });
+
+  it("hors ligne, un fichier tronqué n'est pas redemandé : la page en réserve se recharge", async () => {
+    const { device, visit } = createDevice();
+    device.site = cut;
+    device.reserve.files.set("/", page()).set(ENTRY_FILE, code("abî"));
+    const opened = visit();
+    await opened.brokenCode(ENTRY_FILE);
+    expect([opened.seen.reloads, device.asked]).toEqual([1, ["/"]]);
+  });
+
+  it("le code plante deux fois : le message ne parle pas de la connexion", async () => {
+    for (const crash of ["brokenCode", "rejected"] as const) {
+      const { visit } = createDevice();
+      const play = async (opened: ReturnType<typeof visit>) =>
+        crash === "brokenCode"
+          ? opened.brokenCode()
+          : opened.rejected({ stack: `Error\n at ${ENTRY_FILE}:1:2` });
+      await play(visit());
+      const second = visit();
+      await play(second);
+      expect(second.texts()).toEqual(crashIn("fr"));
+      second.button()?.click();
+      expect(second.button()?.textContent).toBe(`${translate("fr", "action.reload")}…`);
+    }
+  });
+});
+
+describe("la question au site", () => {
+  it("elle dure : l'attente se dit, puis la relance", async () => {
+    const { device, visit } = createDevice();
+    device.site = after(5000, page);
+    const opened = visit();
+    await opened.lostFile();
+    await opened.wait(waitMs - 1);
+    expect(opened.shown()).toEqual([]);
+    await opened.wait(1);
+    expect([opened.shown(), opened.texts()]).toEqual([WAIT, [translate("fr", "late.wait")]]);
+    await opened.wait(5000 - waitMs);
+    expect([opened.seen.reloads, opened.shown()]).toEqual([1, WAIT]);
+    expect(device.storage.kept.get(EMPTY_PAGE_MARKS_KEY)).toBe("r");
+  });
+
+  it("le site se tait : elle s'arrête à son plafond, puis le message", async () => {
+    const { device, visit } = createDevice();
+    device.site = mute;
+    const opened = visit();
+    await opened.lostFile();
+    await opened.wait(answerMs - 1);
+    expect(opened.shown()).toEqual(WAIT);
+    await opened.wait(1);
+    expect([opened.seen.reloads, opened.shown()]).toEqual([0, SHOWN]);
+    expect(opened.button()?.isFocused).toBe(true);
+  });
+
+  it("le silence d'avant ne coupe pas la question ni la réparation en cours", async () => {
+    const { device, visit } = createDevice();
+    device.site = after(answerMs - 1, page);
+    device.files.set(
+      ENTRY_FILE,
+      after(answerMs - 1, () => code("neuf")),
+    );
+    const opened = visit();
+    await opened.wait((quietSeconds - 1) * 1000);
+    await opened.brokenCode(ENTRY_FILE);
+    await opened.wait(2 * answerMs - 3);
+    expect([opened.seen.reloads, opened.shown()]).toEqual([0, WAIT]);
+    await opened.wait(1);
+    expect(opened.seen.reloads).toBe(1);
+  });
+
+  it("la page ne part pas après la relance : le message finit par le dire", async () => {
+    const opened = createDevice().visit();
+    await opened.lostFile();
+    await opened.lostFile();
+    await opened.wait(waitMs);
+    expect([opened.seen.reloads, opened.shown()]).toEqual([1, WAIT]);
+    await opened.wait(quietSeconds * 1000);
+    expect([opened.seen.reloads, opened.shown()]).toEqual([1, SHOWN]);
+  });
+
+  it("le jeu arrive derrière l'attente : il garde sa place, sans relance", async () => {
+    const { device, visit } = createDevice();
+    device.site = after(5000, page);
+    const opened = visit();
+    await opened.lostFile();
+    await opened.wait(waitMs);
+    opened.open();
+    await opened.wait(60_000);
+    expect([opened.seen.reloads, opened.shown()]).toEqual([0, ["main"]]);
+  });
+});
+
+describe("le fragment effacé par le jeu revient avant de recharger", () => {
+  it.each([
+    ["relance automatique", MOVE, MOVE],
+    ["« Réessayer »", MOVE, MOVE],
+    ["relance automatique", "", ""],
+    ["« Réessayer »", "", ""],
+  ])("%s, adresse ouverte avec « %s »", async (way, hash, wanted) => {
+    const { device, visit } = createDevice();
+    device.address = new URL(`/?ami=abc${hash}`, ORIGIN);
+    device.site = after(500, page);
+    const opened = visit();
+    device.address.hash = "";
+    if (way === "relance automatique") await opened.lostFile();
+    else {
+      await opened.wait(quietSeconds * 1000);
+      opened.button()?.click();
+    }
+    await opened.wait(600);
+    expect(opened.seen.reloads).toBe(1);
+    expect(device.address.href).toBe(`${ORIGIN}/?ami=abc${wanted}`);
   });
 });
 
@@ -165,7 +324,11 @@ describe("ce qui n'est pas une page vide ne déclenche rien", () => {
   it("l'erreur d'une extension du navigateur est laissée de côté", async () => {
     const { visit } = createDevice();
     const opened = visit();
-    await opened.lostFile("chrome-extension://abc/ajout.js");
+    for (const from of ["chrome-extension://abc/ajout.js", "chrome-extension://abc/assets/a.js"]) {
+      await opened.lostFile(from);
+      await opened.brokenCode(from);
+      await opened.rejected({ stack: `Error\n at ${from}:1:2` });
+    }
     await opened.brokenCode("");
     for (const reason of [null, "refus", new Error("ailleurs"), { stack: 3 }])
       await opened.rejected(reason);
@@ -198,6 +361,62 @@ describe("l'attente", () => {
       opened.seen.arrived = file;
     }
     expect([opened.seen.reloads, opened.shown()]).toEqual([0, []]);
+  });
+
+  it("le jeu attend sa langue : le secours se tait", async () => {
+    const { device, visit } = createDevice();
+    const opened = visit();
+    opened.waitForLanguage();
+    await opened.wait(60_000);
+    expect([opened.seen.reloads, opened.shown()]).toEqual([0, []]);
+    expect(device.storage.kept.size).toBe(0);
+  });
+
+  it("il ne manque qu'une feuille de style : une relance, puis le message", async () => {
+    const { visit } = createDevice();
+    const first = visit();
+    first.seen.files.add(ENTRY_FILE).add(PART_FILE);
+    await first.wait(quietSeconds * 1000);
+    expect([first.seen.reloads, first.shown()]).toEqual([1, []]);
+    const second = visit();
+    second.seen.files.add(ENTRY_FILE).add(PART_FILE);
+    await second.wait(quietSeconds * 1000);
+    expect([second.seen.reloads, second.shown()]).toEqual([0, SHOWN]);
+  });
+
+  it("il ne manque qu'une feuille, le site tarde : rien ne la libère avant la relance", async () => {
+    const { device, visit } = createDevice();
+    device.site = after(5000, page);
+    const opened = visit();
+    opened.seen.files.add(ENTRY_FILE).add(PART_FILE);
+    await opened.wait(quietSeconds * 1000 + 4000);
+    expect([opened.shown(), opened.sheets[0].media]).toEqual([[], "all"]);
+    await opened.wait(1000);
+    expect(opened.seen.reloads).toBe(1);
+  });
+
+  it("le message n'attend pas une feuille en retard, qui s'applique en arrivant", async () => {
+    const opened = createDevice().visit();
+    await opened.wait(quietSeconds * 1000);
+    const [late, ready] = opened.sheets;
+    expect([late.media, ready.media]).toEqual(["print", "all"]);
+    late.heard.get("load")?.({});
+    expect(late.media).toBe("all");
+  });
+
+  it("le message peint la barre du navigateur, et le jeu qui arrive retrouve la sienne", async () => {
+    const { device, visit } = createDevice();
+    device.site = mute;
+    const opened = visit();
+    await opened.lostFile();
+    expect(opened.bar.content).toBe(BAR);
+    await opened.wait(waitMs);
+    expect([opened.shown(), opened.bar.content]).toEqual([WAIT, PANEL]);
+    await opened.wait(answerMs);
+    expect([opened.shown(), opened.bar.content]).toEqual([SHOWN, PANEL]);
+    opened.open();
+    await opened.wait(0);
+    expect(opened.bar.content).toBe(BAR);
   });
 
   it("le jeu qui arrive derrière le message garde sa place", async () => {
@@ -240,7 +459,6 @@ describe("« Réessayer »", () => {
     opened.button()?.click();
     await opened.wait(600);
   };
-  const textOf = (file: Response | undefined) => file?.clone().text();
 
   it("remplace les fichiers abîmés, laisse le reste, puis recharge", async () => {
     const made = createDevice();
@@ -295,17 +513,73 @@ describe("« Réessayer »", () => {
     expect(opened.seen.reloads).toBe(1);
   });
 
-  it("dit « Un instant… », n'entend pas un second toucher, et revient si la page ne part pas", async () => {
+  it("dit « Réessayer… », n'entend pas un second toucher, et revient si la page ne part pas", async () => {
     const made = createDevice();
     const opened = await stuck(made);
     opened.button()?.click();
     opened.button()?.click();
-    expect(opened.button()?.textContent).toBe(translate("fr", "late.wait"));
+    expect(opened.button()?.textContent).toBe(friendsText("fr", "friends.retry.wait"));
     expect(opened.button()?.getAttribute("aria-disabled")).toBe("true");
     await opened.wait(renewMs);
     expect(opened.seen.reloads).toBe(1);
     expect(opened.texts()).toEqual(wordsIn("fr"));
     expect(opened.button()?.getAttribute("aria-disabled")).toBeNull();
+  });
+
+  it("la page fermée pendant la réparation : les anciens fichiers sont encore en réserve", async () => {
+    const made = createDevice();
+    made.device.reserve.files.set(ENTRY_FILE, code("gardé"));
+    made.device.files.set(ENTRY_FILE, mute);
+    await press(await stuck(made));
+    expect(await textOf(made.device.reserve.files.get(ENTRY_FILE))).toBe("gardé");
+  });
+
+  it("un fichier muet pendant la réparation : coupé au plafond, l'ancien reste", async () => {
+    const made = createDevice();
+    made.device.reserve.files.set(ENTRY_FILE, code("gardé"));
+    made.device.files.set(ENTRY_FILE, mute);
+    const opened = await stuck(made);
+    await press(opened);
+    await opened.wait(renewMs - 1);
+    expect(opened.seen.reloads).toBe(0);
+    await opened.wait(1);
+    expect(opened.seen.reloads).toBe(1);
+    expect(await textOf(made.device.reserve.files.get(ENTRY_FILE))).toBe("gardé");
+  });
+
+  it("petit réseau : la réparation continue tant que des fichiers arrivent", async () => {
+    const made = createDevice();
+    const slowly = (ms: number) => after(ms, () => code("neuf"));
+    made.device.reserve.files.set(ENTRY_FILE, code("abî"));
+    made.device.files
+      .set(PART_FILE, slowly(20_000))
+      .set(LOOK_FILE, slowly(20_000))
+      .set(ENTRY_FILE, slowly(40_000));
+    const opened = await stuck(made);
+    await press(opened);
+    await opened.wait(35_000);
+    expect(opened.seen.reloads).toBe(0);
+    await opened.wait(6000);
+    expect(opened.seen.reloads).toBe(1);
+    expect(await textOf(made.device.reserve.files.get(ENTRY_FILE))).toBe("neuf");
+  });
+
+  it("rien n'a échoué : « Réessayer » ne redemande que le fichier qui manque", async () => {
+    const made = createDevice();
+    const opened = await stuck(made);
+    opened.seen.files.add(PART_FILE).add(LOOK_FILE);
+    await press(opened);
+    expect(made.device.asked).toEqual(["/", ENTRY_FILE]);
+  });
+
+  it("un fichier a échoué : « Réessayer » redemande tout, même ce qui est arrivé", async () => {
+    const made = createDevice();
+    made.device.tab.mode = "refused";
+    const opened = made.visit();
+    opened.seen.files.add(ENTRY_FILE).add(PART_FILE).add(LOOK_FILE);
+    await opened.lostFile();
+    await press(opened);
+    expect(made.device.asked).toEqual(["/", ENTRY_FILE, PART_FILE, LOOK_FILE]);
   });
 
   it("le jeu arrive pendant la réparation : la page ne se recharge pas", async () => {
@@ -331,13 +605,13 @@ describe("ce qui se compte (C-17)", () => {
 
 describe("la page construite", () => {
   const css =
-    ":root{--night:#000;--panel:var(--night);--gap:4px}body{color:var(--night)}" +
-    ".crash{gap:var(--gap);background:var(--panel)}.crash.crash-wait{z-index:auto}" +
-    ".crash-title{margin:0}.crash-text{margin:0}.button{border:0}.button{border:1px}";
+    ":root{--night:#000;--panel:var(--night);--gap:4px}body{margin:0;background-color:var(--night)}" +
+    ".crash{gap:var(--gap);z-index:9;background:var(--panel)}.crash.crash-wait{z-index:auto}" +
+    ".crash-title{margin:0}.crash-text{margin:0;font-style:italic}.button{border:0}.button{border:1px}";
 
-  it("le message porte les couleurs des jetons, sans attendre les feuilles de style", () => {
+  it("le message porte les couleurs des jetons, et rien que ce qui sert sans les feuilles", () => {
     expect(emptyPageLook(css)).toBe(
-      "body{color:#000}.crash{gap:4px;background:#000}.crash-title{margin:0}.crash-text{margin:0}.button{border:0}",
+      "body{background-color:#000}.crash{gap:4px;background:#000}.crash-title{margin:0}.crash-text{margin:0}.button{border:0}",
     );
   });
 

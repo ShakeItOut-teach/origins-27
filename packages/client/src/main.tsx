@@ -170,6 +170,7 @@ if (import.meta.env.PROD && "serviceWorker" in navigator) {
 }
 
 const language = deviceLanguage();
+rootElement.dataset.waitsLanguage = "true";
 await language.open((lang) => {
   root.render(<CrashScreen lang={lang} reason="silent" />);
 });
