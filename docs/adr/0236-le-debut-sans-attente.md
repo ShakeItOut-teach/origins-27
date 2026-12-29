@@ -121,13 +121,13 @@ servent. Une absence qu'un combat entre joueurs a déjà fait avancer est sous-c
 
 ## 39 étoiles de héros dans la partie témoin
 
-Dans le monde 27, le joueur à dix visites ouvre 420 coffres de héros au lieu de 413 et peut payer 39 étoiles, pour 38 permises (ADR 0250). Question posée au
+Dans le monde 27, le joueur à dix visites ouvre 424 coffres de héros au lieu de 413 et peut payer 39 étoiles, pour 38 permises (ADR 0250). Question posée au
 propriétaire :
 
 > « Es-tu d'accord pour que cette limite passe de 38 à 39 étoiles de héros par saison ? »
 
 Sa réponse, le 28/12/2026 : « Oui pour les 39 étoiles et oui à la détection des robots ». La borne de `packages/bots/src/human.test.ts` passe à 39 ; aucune autre
-ne bouge. Dans 25 mondes, la moyenne passe de 39,9 à 40,4 étoiles.
+ne bouge. Dans 25 mondes, la moyenne passe de 39,9 à 40,3 étoiles.
 
 ## Ce qui a été écarté
 
@@ -145,11 +145,15 @@ Tableaux avant et après dans `docs/equilibrage/journal.md`, « Le début sans a
 - **Première heure, qui joue bien** : 27 min 14 d'attente avant, 14 min 32 après ; la plus longue, 2 min 25 puis 1 min 44.
 - **Première heure, guidé** (une sortie à la fois) : 25 min 43, puis 15 min 45. Sa plus longue attente ne baisse pas : 2 min 31, puis 2 min 36.
 - **Les huit mondes du contrôle** : tout tient, sans changer une borne ni un prix.
-- **Dix visites au jour 21 ou avant**, contre la version en ligne le 28/12/2026 : 4 mondes sur 24 au lieu de 1 dans le premier lot, mais 22 sur 168 au lieu de 18 en tout. La date moyenne avance de
-  0,2 à 0,3 jour. Au jour 20 : 3 mondes sur 168 au lieu de 1. La tolérance d'un monde sur huit (ADR 0250) tient dans les huit mondes du contrôle ; elle était déjà au bord avant.
-- **Le grand pilleur reste le plus puissant** dans les 24 mondes, devant dix visites et devant le récolteur. Il gagne aussi ses 96 duels sur 96 contre le joueur à dix visites, comme avant.
-- **Avec « Finir » sur la recherche des cellules filles (ADR 0255)** : les robots du dépôt ne s'en servent pas, leur saison est la même. Avec un robot d'essai qui s'en sert, aucune limite n'est franchie sur les huit mondes ; dans 24 autres,
-  dix visites arrive au jour 21 ou avant dans 5 mondes au lieu de 4 (1 dans la version du 28/12/2026). La marge avant le jour 21 est mangée.
+- **Dans vingt-quatre autres mondes** que le contrôle ne joue pas, contre la version en ligne le 28/12/2026 : dix visites a tout au rang 20 avant le jour 22 dans 3 mondes au lieu de 1 ; le grand pilleur sort des eaux avant le jour 23 dans 4 au lieu
+  de 2 ; le récolteur a tout au rang 20 avant le jour 25 dans 2 au lieu de 4. La tolérance d'un monde sur huit (ADR 0250), jugée sur les huit mondes du contrôle, vaudrait ici 3 mondes, et aucun pour le récolteur.
+- **Le grand pilleur reste le plus puissant** dans les 24 mondes, devant dix visites et devant le récolteur. Il gagne aussi ses 96 duels sur 96 contre le joueur à dix visites, comme avant. Dans ces 96 mondes-là, dix visites a tout au rang 20 avant le jour 22 dans 8 au lieu
+  de 13.
+- **Deux visites par jour, un pillage** : 116 milliers de puissance en moyenne au lieu de 82, rang médian 12 au lieu de 36, sans dépasser aucun joueur plus présent. À la fermeture, il est plus souvent attaquable par un humain (la règle des 50 %) :
+  par dix visites dans 4 mondes sur 9 au lieu de 0, par quatre visites dans 9 au lieu de 3, par le grand pilleur dans 1 au lieu de 0.
+- **Qui vient encore moins gagne aussi** : deux visites sans pillage, 78 puis 102 milliers, rang médian 39 puis 21 ; une visite, 10 puis 38 milliers, rang médian 347 puis 150. L'ADR 0073 ne voulait pas du premier au-dessus du rang 50 : c'était déjà manqué.
+- **Avec « Finir » sur la recherche des cellules filles (ADR 0255)** : les robots du dépôt ne s'en servent pas. Avec un robot d'essai qui s'en sert, dans ces 24 mondes : dix visites avant le jour 22 dans 3, dont un au jour 20 ; grand pilleur sorti avant le
+  jour 23 dans 4 ; récolteur avant le jour 25 dans 2. Il n'y a plus de marge : la prochaine récompense qui accélère la saison demandera un réglage.
 
 ## Contrôles
 
@@ -161,6 +165,8 @@ Tableaux avant et après dans `docs/equilibrage/journal.md`, « Le début sans a
 - `packages/core/src/sortie-slots.test.ts` : l'heure annoncée est la vraie, et le calcul finit, saison ouverte ou fermée.
 - `packages/server/src/firstHour.test.ts` et `friendChests.test.ts` : les comptes d'un retour, et ceux des coffres d'ami quand une récolte repart sur le même ordre.
 - `packages/server/src/boost.test.ts` : « Finir » avant le palier des accélérateurs, par le serveur.
-- `packages/bots/src/first-session.test.ts` : les robots de la première heure touchent « Finir ». Celui qui ne récolte jamais ne le touche pas : il
-  finirait tout d'un coup, puis manquerait de quoi bâtir pendant 4 min 09, au lieu de 2 min 16.
+- `packages/bots/src/first-session.test.ts` : les robots de la première heure touchent « Finir ».
+  Celui qui ne récolte jamais est joué deux fois. Sans « Finir », jamais plus de 3 minutes sans chantier, comme avant. Avec « Finir », il attend une fois
+  5 min 02 vers la seizième minute ; dans la version d'avant, il attendait 4 min 12 à partir de 18 min 31, juste après la fin du contrôle. Entre les deux mêmes
+  chantiers, 5 min 03 dans les deux cas. Sur une heure, 55 min 52 sans rien à faire au lieu de 55 min 45, et 23 niveaux au lieu de 20.
 - `scripts/essais/debut-sans-attente.cjs` : les écrans, à trois largeurs, dans les deux langues.

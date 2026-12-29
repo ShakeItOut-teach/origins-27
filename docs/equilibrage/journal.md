@@ -6683,7 +6683,8 @@ erreur type. Les deux tableaux sont dans l'ADR 0255.
 ## 2026-12-29 — Le début sans attente (ADR 0236)
 
 **Intention :** dans la première heure, moitié moins d'attente, et jamais plus de deux minutes d'affilée ; la saison garde ses dates (tolérances de l'ADR 0250) et le grand pilleur
-reste devant. « Avant » : 70e84f39, en ligne le 28/12/2026.
+reste devant. « Avant » : 70e84f39, en ligne le 28/12/2026. « Après », dans les tableaux qui suivent : fc4a711ad, la version d'avant la revue. **La version finale est
+mesurée à la fin de l'entrée.**
 
 **Changements :** deuxième type de lieux en 1 minute au lieu de 3 ; repos 1 et 3 minutes au lieu de 2 et 10 ; l'heure du premier coffre sert dès le palier 1 ; la récolte automatique garde 6
 points et repart seule quand l'énergie est pleine, jusqu'à 24 h après le dernier signe du joueur.
@@ -6810,4 +6811,60 @@ Dans 24 autres mondes (graines 100 à 123), écart dans le même monde ± erreur
 Depuis 70e84f39, les deux changements ensemble avancent le joueur à dix visites de 0,5 jour ± 0,2, le grand pilleur de 0,5 ± 0,2, quatre visites de 0,3 ± 0,1. Cinq mondes sur 24 au jour 21 ou avant, un d'eux au jour 20, c'est plus que
 le huitième toléré : la marge est mangée. La prochaine récompense qui accélère la saison demandera un réglage.
 
-**Pas mesuré :** un océan plein d'humains, et de vrais joueurs dans leur première heure.
+**La version finale, après la revue.** La récolte automatique allumée sans sortie part désormais à la jauge pleine, elle réessaie toutes les vingt minutes quand la réserve était pleine, et elle
+suit la cellule qui change de place. Ni prix, ni durée, ni borne ne bougent. La première heure est la même à la seconde près, pour qui joue bien comme pour le guidé.
+
+| Jour où tout est au rang 20    | avant la revue          | version finale          |
+| ------------------------------ | ----------------------- | ----------------------- |
+| dix visites                    | 22 22 23 24 22 22 24 23 | 23 23 24 23 22 22 23 23 |
+| grand pilleur                  | 23 22 23 23 24 22 22 22 | 23 22 23 23 24 22 22 22 |
+| grand pilleur, sortie des eaux | 24 23 24 24 25 23 23 23 | 24 23 24 24 25 23 23 23 |
+| quatre visites                 | 23 22 23 23 21 22 22 23 | 22 22 22 23 21 22 21 23 |
+| récolteur                      | 26 26 26 26 27 25 25 26 | 26 26 26 27 26 25 26 26 |
+| deux visites                   | 22 22 22 22 22 22 22 23 | 22 22 22 22 22 22 22 22 |
+
+Monde 27, version finale : dix visites 24, grand pilleur 23, quatre visites 22, récolteur 25. Le grand pilleur vaut 135 % de la puissance du récolteur, en médiane.
+
+**Vingt-quatre autres mondes** (graines 100 à 123), écart avec la version du 28/12/2026 dans le même monde ± erreur type, version finale :
+
+| Rythme         | tout au rang 20 | sortie des eaux | puissance (milliers) |
+| -------------- | --------------- | --------------- | -------------------- |
+| dix visites    | −0,25 ± 0,18    | −0,21 ± 0,18    | +0,8 ± 0,6           |
+| grand pilleur  | −0,13 ± 0,18    | −0,08 ± 0,22    | 0,0 ± 0,8            |
+| quatre visites | −0,33 ± 0,13    | −0,17 ± 0,10    | +3,0 ± 1,4           |
+| récolteur      | +0,29 ± 0,24    | +0,38 ± 0,22    | +2,9 ± 1,3           |
+
+Le grand pilleur est plus puissant que dix visites et que le récolteur dans les 24. Mondes hors des dates du contrôle, sur ces 24 qu'il ne joue pas (3 au plus seraient permis, aucun pour le récolteur) :
+
+| Date                                  | le 28/12/2026 | avant la revue | version finale | finale, robot qui accélère aussi ses niveaux |
+| ------------------------------------- | ------------- | -------------- | -------------- | -------------------------------------------- |
+| dix visites, avant le jour 22         | 1             | 4              | 3              | 3                                            |
+| dix visites, avant le jour 21         | 0             | 0              | 0              | 1 (au jour 20)                               |
+| grand pilleur sorti, avant le jour 23 | 2             | 3              | 4              | 4                                            |
+| récolteur, avant le jour 25           | 4             | 3              | 2              | 2                                            |
+
+La marge est donc un peu moins mangée qu'avant la revue (5, 1, 5 et 7 avec le même robot d'essai, non gardé), mais il n'y en a plus : la prochaine récompense qui accélère la saison demandera un réglage.
+
+**Qui vient peu gagne le plus.** Sa jauge restait pleine pendant de longues absences, et cette énergie se perdait. Neuf mondes (les huit, puis le 27), puissance en milliers :
+
+| Rythme                     | le 28/12/2026                           | version finale                               | moyenne  | rang médian |
+| -------------------------- | --------------------------------------- | -------------------------------------------- | -------- | ----------- |
+| deux visites, un pillage   | 104 70 80 79 65 93 29 108 112           | 125 103 103 112 124 132 110 112 125          | 82 → 116 | 36 → 12     |
+| deux visites, sans pillage | 96 62 82 72 76 81 72 70 92              | 130 105 99 114 102 99 81 85 103              | 78 → 102 | 39 → 21     |
+| une visite, un pillage     | 11,7 7,5 8,8 7,8 8,6 11,0 8,4 14,7 13,0 | 53,8 11,1 33,5 52,9 33,0 24,6 27,3 49,5 59,7 | 10 → 38  | 347 → 150   |
+
+L'écart moyen est de +34 ± 8, +24 ± 4 et +28 ± 5. Avant la revue, il était de +33 ± 8, +22 ± 3 et +24 ± 4 : les corrections n'y changent presque rien. La cause est surtout la relance : dans les essais d'avant, à deux visites, 71 milliers sans elle et 122 avec. À une visite, il n'a jamais tout au rang 20, avant comme après.
+
+Celui qui vient deux fois et pille une fois ne dépasse personne de plus présent : en médiane, 61 % de la puissance de quatre visites, 58 % du récolteur, 50 % de dix visites, 44 % du grand pilleur. Il passe en revanche plus souvent les
+50 % qui interdisent une attaque entre humains : à la fermeture, dix visites pourrait l'attaquer dans 4 mondes sur 9 au lieu de 0, quatre visites dans 9 au lieu de 3, le grand pilleur dans 1 au lieu de 0. Sans pillage, dix visites dans 2
+au lieu de 0, quatre visites dans 5 au lieu de 0. À une visite, jamais.
+
+L'ADR 0073 voulait que deux visites sans pillage ne dépassent pas le rang 50 à 100. C'était déjà manqué avant (rang médian 39) ; ce l'est davantage (21). Aucun contrôle ne surveille ce rang.
+
+**Les duels du grand pilleur**, mêmes 96 mondes : 96 gagnés sur 96 par le grand pilleur, marge médiane 20,7 (20,5 le 28/12/2026), aucune sous 5. Dix visites y a tout au rang 20 avant le jour 22 dans 8 mondes (13 le 28/12/2026, 12 avant la revue). Avec les 24 mondes
+du dessus : 11 sur 120, contre 14 le 28/12/2026 et 16 avant la revue.
+
+**Le monde témoin (27) et 24 autres.** Étoiles à dix visites : 39 dans le monde 27 (39 au plus), 40,3 en moyenne. Coffres de héros : 424 dans le monde 27, 421 en moyenne. Dans le monde 27, une seule lignée gagne ses 8 rencontres, celle du récolteur, au lieu de
+deux ; dans les 25 mondes, 8 parties sur 100, comme avant la revue (3 le 28/12/2026). Ce contrôle attend toujours le propriétaire.
+
+**Pas mesuré :** un océan plein d'humains, les attaques subies en cours de saison par qui vient peu, et de vrais joueurs dans leur première heure.
