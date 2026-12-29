@@ -74,6 +74,9 @@ class Shelf {
     await response.text();
     this.entries.set(href(key), response);
   }
+  delete(key: Key): Promise<boolean> {
+    return Promise.resolve(this.entries.delete(href(key)));
+  }
 }
 
 class FullShelf extends Shelf {
@@ -378,6 +381,34 @@ describe("le site rend sa page à la place d'un fichier absent (sw.js, F-21)", (
     expect(await bodyOf(dispatch("fetch", again))).toBe("français");
     online.file = js("un autre");
     expect(await bodyOf(dispatch("fetch", file(path)))).toBe("français");
+  });
+
+  it("réserve pleine : un fichier abîmé redemandé en « reload » s'en va une fois le neuf arrivé entier, pas avant", async () => {
+    const { online, shelves, dispatch } = site();
+    const full = new FullShelf();
+    full.entries.set(url, js("abî"));
+    shelves.set(CACHE, full);
+    const again = { ...file(path), cache: "reload" };
+    for (const lost of [new Cut("français, à moitié", "application/javascript"), js("")]) {
+      online.file = lost;
+      await dispatch("fetch", again).catch(() => undefined);
+      expect(full.entries.get(url)?.body).toBe("abî");
+    }
+    online.file = js("français");
+    expect(await bodyOf(dispatch("fetch", again))).toBe("français");
+    expect(full.entries.has(url)).toBe(false);
+    expect(await bodyOf(dispatch("fetch", file(path)))).toBe("français");
+  });
+
+  it("réserve pleine : un fichier sain redemandé en « reload » reste en réserve", async () => {
+    const { online, shelves, dispatch } = site();
+    const full = new FullShelf();
+    full.entries.set(url, js("français"));
+    shelves.set(CACHE, full);
+    online.file = js("français");
+    const again = { ...file(path), cache: "reload" };
+    expect(await bodyOf(dispatch("fetch", again))).toBe("français");
+    expect(full.entries.get(url)?.body).toBe("français");
   });
 
   it("un fichier présent est demandé une seule fois, puis vient de la réserve", async () => {

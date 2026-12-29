@@ -2,7 +2,7 @@
 
 Date : 2026-12-29 · État : proposée. Aucune parole du propriétaire n'est citée ici : tous les choix sont ceux de Claude, à confirmer par lui.
 Branche `page-vide`, partie de `prochaine-version` (00baf24d). Complète l'ADR 0245, dont elle garde les écrans de langue. Applique F-05.
-Ni serveur, ni sauvegarde, ni dépendance, ni plafond changé. Une ligne de `sw.js` change (point 8).
+Ni serveur, ni sauvegarde, ni dépendance, ni plafond changé. `sw.js` change pour la réparation seulement (point 8).
 
 ## Contexte
 
@@ -41,6 +41,8 @@ service worker ou par le navigateur (4 heures). Le cas est rare et touche surtou
    - Rien n'est retiré de la réserve avant : fermer la page en pleine réparation ne coûte rien. Pour cela, `sw.js` va au réseau quand la demande porte
      `reload`. Tant que l'ancien `sw.js` est actif, à la première ouverture après la mise en ligne, il rend encore son fichier gardé : rien n'est perdu, mais
      un fichier abîmé dans la réserve n'est réparé qu'à l'appui suivant (essayé dans Edge).
+   - Réserve pleine : le fichier neuf ne peut pas être gardé. L'ancien n'est retiré que s'il est différent, donc abîmé (un nom = un contenu), et une fois le
+     neuf arrivé entier. Le jeu s'ouvre alors par le réseau, et le fichier revient en réserve quand il y a de la place (essayé dans Edge, quota réduit).
    - Un fichier coupé en route, refusé, vide ou remplacé par la page du jeu laisse l'ancien en place. Une moitié de fichier rendue en 200 comme une réponse
      complète ne se reconnaît pas : elle est gardée, et un nouvel appui la redemande.
    - La réparation du bouton s'arrête après 30 secondes sans qu'aucun fichier n'arrive ; celle de la relance, qui n'a qu'un fichier, après 10 secondes. Le
