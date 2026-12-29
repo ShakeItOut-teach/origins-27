@@ -200,6 +200,8 @@ export const enGuardGestures = {
   "gesture.hourBack": "First hour: returns with time left",
   "gesture.hourUsed": "First hour: played in full",
   "gesture.hourLost": "First hour: lost, deadline passed",
+  "gesture.autoBack": "Automatic harvest: returns with the button on",
+  "gesture.autoBackTrips": "Automatic harvest: harvests brought back while away",
   "gesture.spliceNext": "Transformation: single-level batches",
   "gesture.spliceFar": "Transformation: batches of several levels at once",
   "gesture.spliceCells": "Transformation: cells sent, in all",

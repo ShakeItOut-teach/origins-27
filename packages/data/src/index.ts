@@ -96,6 +96,7 @@ export {
 } from "./player-name";
 export type { PlayerNameGesture, PlayerNameRules } from "./player-name";
 export {
+  AUTO_BACK_GESTURES,
   BOOST_GESTURES,
   FIRST_HOUR_GESTURES,
   FIRST_HOUR_AWAY_MINUTES,
@@ -112,6 +113,7 @@ export {
   SPLICING_GESTURES,
 } from "./gestures";
 export type {
+  AutoBackGesture,
   BoostGesture,
   QuestGesture,
   FirstHourGesture,
