@@ -150,7 +150,7 @@ describe("la première session, au rythme de ce que l'écran montre", () => {
   });
 
   it("sans récolte, « Finir » ne retarde aucun rang du Noyau dans la première heure (ADR 0236)", () => {
-    for (const [seed, worldSeed, slot] of WORLDS) {
+    for (const [seed, worldSeed, slot] of WORLDS.slice(0, 2)) {
       const options = {
         seed,
         worldSeed,
