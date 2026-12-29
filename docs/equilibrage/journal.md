@@ -6732,7 +6732,7 @@ iraient aux concours et pas au classement général. »
 Les huit mondes de la CI tiennent toutes leurs bornes, sans aucun monde en avance. Le grand pilleur gagne tous ses duels. Monde 27 : dix visites au jour 22, sortie au jour 23, premier 4
 jours, 33 étoiles, 346 coffres.
 
-**La marge des essences est rendue** : qui gagne tout ouvre 402 coffres, et les essences seules lui paient un Légendaire dans 0,5 % des cas (7,1 % avec les deux). Le contrôle à 5 % est
+**La marge des essences est rendue** : qui fait toutes ses tâches et gagne les trois concours ouvre 402 coffres, sans ceux d'ami, et les essences seules lui paient un Légendaire dans 0,5 % des cas (7,1 % avec les deux). Le contrôle à 5 % est
 remis pour lui dans `human.test.ts`.
 
 **À surveiller** : Croissance et Armée vont encore aux gros producteurs. À deux visites par jour, seul le Pillage paie.

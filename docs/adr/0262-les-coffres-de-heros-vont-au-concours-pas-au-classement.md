@@ -17,12 +17,13 @@ Chaque nuit, les cinq premiers du classement de puissance gagnaient 5, 4, 3, 2 e
 ## Décision : la règle
 
 1. **Le classement ne donne plus aucun coffre de héros.** `leagueReward.topChests` disparaît des réglages, et le schéma le refuse.
-2. **La ligue garde ses deux heures de production et ses protéines** : la demande ne parle que des coffres.
-3. **Le concours garde 10, 8, 7, 6, 5, 4, 3, 2 et 1** (ADR 0259). Ceux du classement ne s'y ajoutent pas.
+2. **La ligue garde ses deux heures de production et ses protéines** (choix de Claude) : la demande ne parle que des coffres.
+3. **Le concours garde 10, 8, 7, 6, 5, 4, 3, 2 et 1** (ADR 0259 ; choix de Claude). Ceux du classement ne s'y ajoutent pas.
 
 **Parties en cours (C-16, B-20).** La sauvegarde reste la 49. Un coffre de ligue déjà dans le Stock garde les coffres de héros qu'il
 promettait, et les donne quand on l'ouvre. Une nuit déjà passée mais pas encore réglée suit la règle du moment de la visite : qui revient après la
-mise en ligne n'a plus de coffre de héros pour cette nuit-là.
+mise en ligne n'a plus de coffre de héros pour cette nuit-là (choix de Claude). **À mettre en ligne avant le 29/12/2026 à 15 h 54 UTC** (16 h 54 à
+Paris) : aucune nuit annoncée avec des coffres n'est alors finie. Après, chaque nuit finie et pas encore réglée en perd de 1 à 5.
 
 **Empreinte refaite.** Une des 48 empreintes figées de `births.test.ts` change. Comparé champ par champ avec l'ancien code, l'état ne diffère que par les
 5 coffres de héros d'un coffre de ligue, qui n'y sont plus ; les événements et les naissances sont identiques.
@@ -53,7 +54,7 @@ visites avant le jour 22, 7 → 6 ; pilleur sorti avant le jour 23, 4 → 1 ; r�
 coffres.
 
 **La marge des essences est rendue.** Qui fait toutes ses tâches et finit premier aux trois concours ouvre 402 coffres, au lieu de 517. Les essences seules lui
-paient un Légendaire dans 0,5 % des cas (4 000 tirages) : `human.test.ts` vérifie de nouveau les 5 % pour ce joueur, le plus gâté de tous.
+paient un Légendaire dans 0,5 % des cas (4 000 tirages) : `human.test.ts` vérifie de nouveau les 5 % pour ce joueur. Les coffres d'ami, 40 au plus la première saison (ADR 0205), ne sont pas comptés.
 
 ## Qui gagne chaque concours
 
@@ -75,6 +76,7 @@ visites par jour, on n'y est pas payé. Le Pillage récompense qui attaque, mêm
 
 ## À confirmer par le propriétaire
 
+- Une nuit finie avant la mise en ligne, mais réglée après, ne donne plus de coffre de héros.
 - Les ressources de la ligue gardées chaque jour.
 - Moins de coffres en tout : ceux du classement ne sont pas reversés au concours.
 - Deux des trois concours payés suivent la production. Les remplacer, par exemple par le Rempart (attaques repoussées), est une autre décision : rien n'est changé.
