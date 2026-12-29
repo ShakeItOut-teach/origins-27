@@ -1,8 +1,8 @@
 import { createPlayer, newHeroes, tournamentEntry, troopForce } from "@o27/core";
 import type { PlayerState } from "@o27/core";
-import { BALANCE, HEROES, ORGANELLE_IDS } from "@o27/data";
+import { APEX_LINEAGES, BALANCE, HEROES, ORGANELLE_IDS, TOURNAMENT } from "@o27/data";
 import { describe, expect, it } from "vitest";
-import { heroShares } from "./equilibre";
+import { asLineage, entryOf, heroShares } from "./equilibre";
 
 const T0 = 1_800_000_000_000;
 const STRONG = { level: 30, stars: 5, experience: 0 };
@@ -52,5 +52,27 @@ describe("ce que pèsent les héros au tournoi (ADR 0145, ADR 0170)", () => {
       const led = { ...state, heroes: { ...state.heroes, owned, offense: hero } };
       expect(heroShares(led).total, hero).toBeLessThan(24);
     }
+  });
+});
+
+describe("la même armée dans chaque lignée (ADR 0266)", () => {
+  const { troops, ...rest } = balancedArmy();
+  const state = { ...rest, troops: { ...troops, hunter: 5000, guardian: 5000 } };
+  const total = (unit: { attack: number; defense: number } | null) =>
+    (unit?.attack ?? 0) + (unit?.defense ?? 0);
+
+  it("à armée égale, le héros de chaque lignée reste sous la moitié de son propre APEX", () => {
+    for (const lineage of APEX_LINEAGES) {
+      const { hero, apex, ...entry } = asLineage(state, lineage, 1);
+      expect(entry.lineage).toBe(lineage);
+      const most = (total(apex) * TOURNAMENT.hero.maxApexPercent) / 100;
+      expect.soft(total(hero), lineage).toBeGreaterThan(0);
+      expect.soft(total(hero), lineage).toBeLessThanOrEqual(most);
+    }
+  });
+
+  it("dans sa propre lignée, un joueur garde l'entrée que le jeu lui donne", () => {
+    const own = entryOf(state, 1);
+    expect(asLineage(state, own.lineage, 1)).toEqual({ ...own, landedAt: 0 });
   });
 });

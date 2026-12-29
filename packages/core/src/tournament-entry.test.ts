@@ -1,10 +1,10 @@
 // L'entrée d'un APEX dans le tournoi (ADR 0111, décisions 2 et 6) et son unité APEX.
-import { MUTATION_IDS, TOURNAMENT } from "@o27/data";
+import { APEX_LINEAGES, MUTATION_IDS, TOURNAMENT } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { partyOf } from "./hunt";
 import { cellPower } from "./power";
 import { tournamentEntry } from "./tournament-entry";
-import { apexUnit } from "./tournament-units";
+import { apexUnit, tournamentLead } from "./tournament-units";
 import { apexLineage } from "./apex";
 import { apexPlayer } from "./tournament.fixture";
 import type { PlayerState } from "./types";
@@ -45,6 +45,22 @@ describe("l'entrée d'un APEX dans le tournoi", () => {
     expect(found?.banner).toBeNull();
     expect(found?.troops).toEqual(partyOf({ hunter: 200, guardian: 30 }));
     expect(found?.apex).toEqual(apexUnit(state));
+  });
+
+  it("sans lignée demandée, c'est celle de ses gènes ; une autre ne change que l'unité APEX et le héros (ADR 0266)", () => {
+    const state = apexPlayer();
+    const own = tournamentEntry(state);
+    expect(own?.lineage).toBe(apexLineage(state));
+    expect(tournamentEntry(state, apexLineage(state))).toEqual(own);
+    for (const lineage of APEX_LINEAGES) {
+      const { hero } = tournamentLead(state, lineage);
+      expect(tournamentEntry(state, lineage)).toEqual({
+        ...own,
+        lineage,
+        apex: apexUnit(state, lineage),
+        hero,
+      });
+    }
   });
 
   it("compte les cellules en route, sans les mortes", () => {

@@ -1,5 +1,5 @@
 import { HEROES, HERO_SLOTS, TOURNAMENT } from "@o27/data";
-import type { HeroId, HeroSlot } from "@o27/data";
+import type { ApexLineage, HeroId, HeroSlot } from "@o27/data";
 import { apexLineage } from "./apex";
 import { heroPower } from "./heroes";
 import { cellPower } from "./power";
@@ -9,8 +9,11 @@ import type { TournamentUnit } from "./tournament";
 import { troopForce } from "./troop-force";
 import type { OwnedHero, PlayerState } from "./types";
 
-export function apexUnit(state: PlayerState): TournamentUnit {
-  return splitUnit(cellPower(state), TOURNAMENT.lineages[apexLineage(state)]);
+export function apexUnit(
+  state: PlayerState,
+  lineage: ApexLineage = apexLineage(state),
+): TournamentUnit {
+  return splitUnit(cellPower(state), TOURNAMENT.lineages[lineage]);
 }
 
 interface PlacedHero {
@@ -69,9 +72,14 @@ function splitUnit(
 
 const PPM = 1_000_000;
 
-function wantedBase(state: PlayerState, army: TournamentUnit, { hero, owned }: PlacedHero): number {
+function wantedBase(
+  state: PlayerState,
+  army: TournamentUnit,
+  { hero, owned }: PlacedHero,
+  lineage: ApexLineage,
+): number {
   const rules = TOURNAMENT.hero;
-  const apex = apexUnit(state);
+  const apex = apexUnit(state, lineage);
   const ppm =
     heroPower(hero, owned) * rules.armyPpmPerPowerTenth +
     state.organelles.symbiosome * rules.armyPpmPerSymbiosomeLevel;
@@ -81,7 +89,10 @@ function wantedBase(state: PlayerState, army: TournamentUnit, { hero, owned }: P
   );
 }
 
-export function tournamentLead(state: PlayerState): TournamentLead {
+export function tournamentLead(
+  state: PlayerState,
+  lineage: ApexLineage = apexLineage(state),
+): TournamentLead {
   const led = hundredthsOf(state);
   const placed = placedHero(state);
   if (placed === null) return { hero: null, unit: null, percent: percentOf(led) };
@@ -98,7 +109,7 @@ export function tournamentLead(state: PlayerState): TournamentLead {
   const weight =
     split.attackPercent * (10_000 + least.attack) + split.defensePercent * (10_000 + least.defense);
   const room = Math.floor((Math.max(0, ceiling - strengthOf(army, least)) * 100) / weight);
-  const unit = splitUnit(Math.min(wantedBase(state, army, placed), room), split);
+  const unit = splitUnit(Math.min(wantedBase(state, army, placed, lineage), room), split);
   const full = { attack: army.attack + unit.attack, defense: army.defense + unit.defense };
   const left = Math.floor((ceiling - strengthOf(full, least)) / Math.max(1, full[boosted]));
   const bonus = { ...led, [boosted]: Math.min(led[boosted], least[boosted] + Math.max(0, left)) };

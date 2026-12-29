@@ -3,6 +3,7 @@
  * (décision 6) devient une armée qui ne bouge plus. L'APEX lui-même (décision 2) et son héros
  * (décision 11) y combattent comme des unités, à côté de ses cellules filles.
  */
+import type { ApexLineage } from "@o27/data";
 import { apexLineage } from "./apex";
 import { chosenPaths } from "./paths";
 import { defenseParts } from "./rivals";
@@ -18,14 +19,17 @@ import type { PlayerState } from "./types";
  * ferme. Les cellules en formation ne sont pas nées ; les voisins et les renforts ne comptent
  * pas : chacun combat avec sa propre armée.
  */
-export function tournamentEntry(state: PlayerState): TournamentEntry | null {
+export function tournamentEntry(
+  state: PlayerState,
+  lineage: ApexLineage = apexLineage(state),
+): TournamentEntry | null {
   if (state.apex === null || state.apex.place === 0) return null;
   const home = { ...state, sorties: [] };
-  const lead = tournamentLead(state);
+  const lead = tournamentLead(state, lineage);
   return {
     slot: state.slot,
     name: speciesOf(state).name,
-    lineage: apexLineage(state),
+    lineage,
     banner: state.alliance?.banner ?? null,
     human: true,
     landedAt: state.apex.endsAt,
@@ -35,7 +39,7 @@ export function tournamentEntry(state: PlayerState): TournamentEntry | null {
     defensePercent: lead.percent.defense,
     lossesPercent: modifierPercent(home, "losses"),
     wall: defenseParts(state).wall,
-    apex: apexUnit(state),
+    apex: apexUnit(state, lineage),
     hero: lead.unit,
     ...(lead.hero === null ? {} : { heroId: lead.hero }),
   };
