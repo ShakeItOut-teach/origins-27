@@ -146,12 +146,15 @@ Le serveur fait foi. Il reçoit des ordres, appelle `core`, écrit en base.
 - `landMeasure.ts` : la mesure de la terre ferme (règle C-17, ADR 0115) — après un ordre accepté
   d'un APEX, les rangs 21 lancés et les récoltes que les événements grossissent, en totaux par
   saison sans le joueur (`noter_terre`) ; un gardien les lit dans `/stats` (`statistiques_terre`).
-- `heroMeasure.ts` : la mesure des héros (règle C-17, ADR 0135, 0145, 0173) — après un ordre accepté,
+- `heroMeasure.ts` : la mesure des héros (règle C-17, ADR 0135, 0145, 0173, 0256) — après un ordre accepté,
   et hors d'un ordre accepté (`onCatchUp`) : une visite, un ordre refusé, un duel réglé, alliés en
-  renfort compris. Elle compte les coffres gagnés et ouverts, leurs rangs, ceux des coffres de ligue
-  (`chests:league`) et les coffres de ligue ouverts (`league:opened`, ADR 0250), les
-  accélérateurs, les raretés obtenues, les héros mis en place, les étoiles payées, les héros
-  dévorés, l'expérience gagnée (`experience:pve`, `leviathan`, `human`), les recherches des
+  renfort compris. Elle compte les coffres gagnés et ouverts, leurs rangs, les coffres de ligue
+  ouverts (`league:opened`, ADR 0250) et ceux du concours (`contest:opened`, ADR 0259), les coffres de
+  héros qu'ils donnent en s'ouvrant (`chests:contest` ; `chests:league`, seulement ceux d'avant
+  l'ADR 0262), les accélérateurs, les raretés obtenues, les héros mis en place, les étoiles payées,
+  les héros dévorés, les essences gagnées au combat (`essences:<source>`), celles gagnées sans héros
+  suivi, qui attendent un choix (`essences:waiting`), les choix d'un héros à suivre (`hero:followed`),
+  les héros formés par les combats (`hero:byFights`), l'expérience gagnée (`experience:pve`, `leviathan`, `human`), les recherches des
   héros, l'ambre gagnée et payée, en totaux par saison sans le joueur, toutes les mesures d'un
   ordre en un seul appel (`noter_heros_lot`) ; un gardien les lit dans `/stats`
   (`statistiques_heros`).
