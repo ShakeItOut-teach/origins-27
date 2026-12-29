@@ -89,8 +89,8 @@ L'exemple de l'ADR 0236 (brachiosaure à 20/70) ne le fait plus rougir : 7,25 au
   | 20 %          | 1,9 à 4,8     | 1,9 à 4,8   | 3,2 à 4,5 | 1,9 à 5,4 | 2,88 %                       | 2,27 %                     |
   | 10 %          | 0,4 à 6,2     | 0,2 à 6,2   | 0,8 à 5,4 | 0,3 à 5,5 | 1,46 %                       | 1,15 %                     |
 
-  Parmi les vingt-cinq limites essayées, de 0 à 99 %, l'écart le plus petit est à 25 % pour le grand pilleur et dix visites, et à 20 % pour le récolteur et le paisible. À 45 % et moins, le contrôle de la part du héros rougirait.
-  À 90 % avec les essences, c'est celui des lignées. C'est une règle du jeu : au propriétaire de dire si elle doit changer.
+  Parmi les trente-quatre limites essayées, de 0 à 99 %, l'écart le plus petit est à 25 % pour le grand pilleur et dix visites, et à 20 % pour le récolteur et le paisible. À 45 % et moins, le contrôle de la part du héros rougirait.
+  À 82 % et plus, avec les essences, c'est celui des lignées. C'est une règle du jeu : au propriétaire de dire si elle doit changer.
 
 - **Face aux autres joueurs, la lignée ne pèse presque rien.** Contre les 15 autres robots actifs des huit mondes, le grand pilleur gagne 76 ou 77 rencontres sur 100 dans toutes les lignées sans les essences, 75 ou 76 avec ;
   le joueur à dix visites, 23 ou 24 sans, 23 à 25 avec. Le propriétaire n'a pas voulu de contre entre lignées : « 30A : pas de contre » (ADR 0111).
