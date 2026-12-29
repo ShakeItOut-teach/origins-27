@@ -6680,6 +6680,63 @@ erreur type. Les deux tableaux sont dans l'ADR 0255.
 
 **À surveiller** : `boostRankHour`, `boostRankFinish` et `boostRankAll` par palier.
 
+## 2026-12-29 — Le concours donne des heures de production, et des coffres aux neuf premiers (ADR 0259)
+
+**Demande.** Le propriétaire, le 29/12/2026 : « Pareil, le concours doit donner des coffres. Donnons en 10 pour le top 1 jusqu'à 1 pour le 9eme », puis, pour les ressources :
+« D'accord oui pour les RSS du concours ».
+
+**Changement.** Au lieu de 1 500 sucres au premier toute la saison : 8, 7, 6, 4 et 2 heures de production de la cellule au milieu de l'océan (rangs 1, 3, 10, 25, 50). 10, 8, 7, 6, 5, 4,
+3, 2 et 1 coffres de héros aux neuf premiers. Accélérateurs et protéines inchangés. Le rang se lit au dernier instant du concours.
+
+**Mesure**, 48 mondes, moyenne, avant → après :
+
+| Rythme         | tout au rang 20 | puissance finale  | coffres de héros | étoiles     | premier Légendaire |
+| -------------- | --------------- | ----------------- | ---------------- | ----------- | ------------------ |
+| dix visites    | 22,7 → 22,4     | 229 500 → 229 600 | 416 → 438        | 39,9 → 41,3 | jour 1             |
+| grand pilleur  | 22,5 → 22,4     | 262 500 → 262 700 | 441 → 466        | 41,2 → 42,7 | jour 1             |
+| quatre visites | 22,4 → 22,1     | 183 200 → 186 600 | 358 → 370        | 36,5 → 37,4 | jour 2             |
+| récolteur      | 25,8 → 25,3     | 196 800 → 198 900 | 378 → 385        | 37,7 → 38,2 | jour 1             |
+| deux visites   | 22,6 → 22,5     | 42 900 → 44 300   | 324 → 334        | 34,4 → 35,0 | jour 3,4           |
+| une visite     | jamais          | 11 300 → 11 200   | 269 → 272        | 29,6 → 30,0 | jour 6,4           |
+
+Monde 27 : dix visites au jour 23, sortie au jour 24, premier 4 jours, 38 étoiles, 433 coffres. Le grand pilleur gagne tous ses duels, comme avant.
+
+**La saison finit un peu plus tôt**, de 0,1 à 0,4 jour. 25 réglages essayés, 4 dans toutes les bornes des mondes. Aucune borne n'a bougé, mais celle-ci est tenue de peu : même les coffres seuls en franchissaient
+une.
+
+**La marge des essences est dépassée** : premier chaque nuit et aux trois concours utiles, les essences seules paient un Légendaire dans 7,1 % des cas, au-dessus des 5 % que le test de Claude permet. Rien n'est forcé ; le propriétaire tranche (ADR 0259).
+
+**Pas mesuré** : un océan plein d'humains, un joueur né en cours de saison, un dernier concours fini un jour plus tôt.
+
+**À surveiller** : `contest:opened` et `chests:contest`, surtout à la semaine du pillage, où tous les robots qui pillent finissent premiers.
+
+## 2026-12-29 — Les coffres de héros vont au concours, pas au classement (ADR 0262)
+
+**Demande.** Le propriétaire, le 29/12/2026 : « Ce top récompense toutes les semaines les gros farmers. Ça ne va pas. On doit plutôt récompenser les concours. Donc les coffres
+iraient aux concours et pas au classement général. »
+
+**Changement.** Le classement de minuit ne donne plus 5, 4, 3, 2 et 1 coffres de héros. Ses deux heures de production et ses protéines restent. Le concours garde 10, 8, 7, 6, 5, 4,
+3, 2 et 1.
+
+**Mesure**, 48 mondes, moyenne, en ligne → maintenant (le concours de l'ADR 0259 compris) :
+
+| Rythme         | tout au rang 20 | puissance finale  | coffres de héros | étoiles     |
+| -------------- | --------------- | ----------------- | ---------------- | ----------- |
+| dix visites    | 22,7 → 22,4     | 229 500 → 229 200 | 416 → 357        | 39,9 → 36,3 |
+| grand pilleur  | 22,5 → 22,4     | 262 500 → 261 800 | 441 → 361        | 41,2 → 36,8 |
+| quatre visites | 22,4 → 22,1     | 183 200 → 182 800 | 358 → 347        | 36,5 → 35,5 |
+| récolteur      | 25,8 → 25,4     | 196 800 → 196 200 | 378 → 337        | 37,7 → 35,1 |
+| deux visites   | 22,6 → 22,5     | 42 900 → 44 000   | 324 → 331        | 34,4 → 34,7 |
+| une visite     | jamais          | 11 300 → 11 200   | 269 → 272        | 29,6 → 30,0 |
+
+Les huit mondes de la CI tiennent toutes leurs bornes, sans aucun monde en avance. Le grand pilleur gagne tous ses duels. Monde 27 : dix visites au jour 22, sortie au jour 23, premier 4
+jours, 33 étoiles, 346 coffres.
+
+**La marge des essences est rendue** : qui fait toutes ses tâches et gagne les trois concours ouvre 402 coffres, sans ceux d'ami, et les essences seules lui paient un Légendaire dans 0,5 % des cas (7,1 % avec les deux). Le contrôle à 5 % est
+remis pour lui dans `human.test.ts`.
+
+**À surveiller** : Croissance et Armée vont encore aux gros producteurs. À deux visites par jour, seul le Pillage paie.
+
 ## 2026-12-29 — Le début sans attente (ADR 0236)
 
 **Intention :** dans la première heure, moitié moins d'attente, et jamais plus de deux minutes d'affilée ; la saison garde ses dates (tolérances de l'ADR 0250) et le grand pilleur

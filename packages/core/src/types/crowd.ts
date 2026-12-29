@@ -18,6 +18,7 @@ export interface HumanCard {
   /** Sa progression au concours de la semaine `week` (0 : il n'y participe pas). */
   readonly week: number;
   readonly contest: number;
+  readonly ended?: Readonly<Record<number, number>>;
   /** L'instant de sa dernière visite. */
   readonly seenAt: number;
   /** Sa famille de gènes la plus travaillée ; `null` tant qu'il n'a aucun gène. */

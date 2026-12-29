@@ -29,7 +29,6 @@ export const enRanking = {
   "label.leagueReward": "At midnight",
   "league.middle":
     "{leagueHours} hours of production of the cell ranked in the middle of your league, plus proteins.",
-  "league.chests": "Hero chests, for the ocean’s top {leagueTop}",
   "ranking.power": "Power",
   "ranking.cell": "Cell",
   "ranking.troops": "Daughter cells",
@@ -78,6 +77,7 @@ export const enRanking = {
   "stock.rankIdle":
     "No level research running: tap “Research level” in the Evolve tab, Daughter cells page.",
   "chest.leagueName": "League chest · {league}",
+  "chest.contestName": "Contest chest · rank\u00A0{n}",
   "action.boostConstruction": "Speed up the worksite",
   "action.boostResearch": "Speed up the evolution",
   "action.boostRank": "Speed up the research",
@@ -91,7 +91,9 @@ export const enRanking = {
   "action.nextChest": "See the next chest ({n})",
   "contest.title": "Contest of the week",
   "contest.text":
-    "Every organism in the ocean is ranked on its progress this week. The top fifty win a chest.",
+    "Every organism in the ocean is ranked on its progress this week. The top {contestTop} win a chest.",
+  "contest.unpaid":
+    "Every organism in the ocean is ranked on its progress this week. This last contest gives nothing: the season closes when it ends.",
   "contest.theme.power": "Growth: power gained, cell and army",
   "contest.theme.cell": "Builders: cell power gained",
   "contest.theme.troops": "Army: troop power gained",
@@ -102,7 +104,11 @@ export const enRanking = {
   "contest.rewards": "Rewards",
   "contest.band": "Rank {a}",
   "contest.bandTo": "Ranks {a} to {b}",
-  "contest.boosts": "Boosters: {n}",
+  "contest.own": "Your reward at rank\u00A0{n}",
+  "contest.middle":
+    "{contestLow} to {contestHigh} hours of production of the cell ranked in the middle of the ocean, plus proteins. The gains follow its power until the contest ends.",
+  "contest.chests": "Hero chests: one number per rank, from rank 1 to rank {contestChestTop}",
+  "contest.chestsSaid": "Hero chests, from the first to the last of these ranks: {list}",
   "contest.top": "The top {n}",
   "contest.ended": "Contest over",
   "contest.endedRank": "You finish at rank {n}.",

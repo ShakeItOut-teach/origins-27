@@ -7,6 +7,10 @@ durée des niveaux 6 à 20), 0142 et 0200 (les dates des huit mondes), 0173 (les
 coffres), et 0015 (qui compte dans l'océan). Les dix invités de l'ADR 0192 comptent comme les autres.
 Changée en partie par l'ADR 0236 (29/12/2026) : 39 étoiles de héros au plus dans le monde 27, au lieu de 38.
 
+Complétée par l'ADR 0259 (29/12/2026) : le concours de la semaine donne aussi des heures de production et des coffres de héros, par la même courbe.
+
+**Remplacée en partie par l'ADR 0262** (29/12/2026) : le classement ne donne plus de coffres de héros. Les heures de production et les protéines restent.
+
 ## Contexte
 
 Au jour 6, en ligue Chasseur, minuit rapportait 150 sucres, 75 briques et 15 protéines à un joueur qui avait 74 066 sucres

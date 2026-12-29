@@ -27,7 +27,11 @@ Une page d'onglet commence par son contenu, sous l'en-tête ou sous la rangée d
 
 ### Classement
 
-La fiche de la ligue (ADR 0250) : son nom, « À minuit », puis les gains en icônes et en chiffres, sur deux colonnes au téléphone ; son « ? » dit d'où ils viennent. Le dernier jour, le nom seul. Page Puissance, les cinq premières lignes portent sous le score l'icône du coffre et leur nombre en `--gold` ; la ligne garde sa hauteur.
+La fiche de la ligue (ADR 0250) : son nom, « À minuit », puis les gains en icônes et en chiffres, sur deux colonnes au téléphone ; son « ? » dit d'où ils viennent. Le dernier jour, le nom seul.
+
+### Concours
+
+Une seule liste de gains (ADR 0259) : d'abord les coffres de héros, leur icône et un nombre par rang en `--gold` ; puis chaque tranche de rangs, ses gains en icônes et en chiffres, sur deux colonnes au téléphone, quatre à partir de 600 px. En tête, « Votre gain au rang N » : tout ce que gagne le joueur, coffres compris, sur le fond or de la ligne à soi (`--own-row`). Dans la liste, son nombre de coffres est souligné. Le « ? » près de « Récompenses » dit d'où viennent les ressources. La liste des 50 premiers garde un nom et un score par ligne. Le dernier concours : ni gain, ni « ? ».
 
 ### Bande de l'attaque
 

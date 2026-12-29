@@ -6,10 +6,12 @@ export const frUpdates = {
     "Des récoltes proches reviennent bien plus vite, et leurs lieux se reposent moins longtemps.",
   "update.steadyHarvest":
     "La récolte automatique vous garde {energyKept} d’énergie. Passé votre première heure, elle repart seule quand l’énergie est pleine et qu’il y a de la place, pendant {autoAway}\u00A0h sans vous au plus. Allumée avant cette nouveauté\u00A0? Envoyez une récolte pour la lancer.",
+  "update.contestHours":
+    "Les coffres de héros du classement passent au concours de la semaine\u00A0: les {contestChestTop} premiers en gagnent, {contestMost} au premier. Les {contestTop} premiers du concours gagnent aussi de {contestLow} à {contestHigh} heures de production de la cellule classée au milieu de l’océan. Le dernier concours de la saison ne donne rien.",
   "update.rankFinish":
     "Vos accélérateurs raccourcissent aussi la recherche de vos cellules filles plus puissantes\u00A0: onglet Évoluer, page Cellules filles. «\u00A0Finir\u00A0» paraît quand ils suffisent.",
   "update.leagueHours":
-    "Chaque minuit sauf le dernier de la saison, votre ligue donne maintenant {leagueHours} heures de production de la cellule classée en son milieu. Les {leagueTop} premiers de l’océan gagnent aussi des coffres de héros.",
+    "Chaque minuit sauf le dernier de la saison, votre ligue donne maintenant {leagueHours} heures de production de la cellule classée en son milieu.",
   "update.higherLevels":
     "Monter un organite coûte un peu plus à partir du niveau {dearFrom}, et peut prendre plus de temps à partir du niveau {slowFrom}. Vos niveaux et le chantier en cours ne changent pas. Un chantier en file garde son prix, mais peut durer plus longtemps.",
   "update.hourWaits":

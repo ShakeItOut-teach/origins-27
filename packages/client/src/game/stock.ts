@@ -55,6 +55,7 @@ export function stockItems(state: Pick<PlayerState, "tier" | "chests" | "boostMs
  * Léviathan est celui du grand prédateur (ADR 0115).
  */
 export function chestName(chest: RewardChest, t: (key: TextKey) => string, land: boolean): string {
+  if (chest.kind === "contest") return t("chest.contestName").replace("{n}", String(chest.level));
   if (chest.kind !== "league") return t(landWordKey(land, CHEST_KIND_KEYS[chest.kind]));
   return t("chest.leagueName").replace("{league}", t(leagueNameKey(chest.level)));
 }

@@ -36,6 +36,7 @@ import { NameReports } from "./game/reportDesk";
 import { OrderRefusals } from "./game/orderRefusals";
 import { SAVE_KEY, createStore } from "./game/store";
 import { forgetArrival } from "./game/arrival";
+import { noteEmptyPages } from "./game/emptyPageMarks";
 import { friendAddress, keepFriend } from "./game/friendLink";
 import { sanctionTexts } from "./game/sanction";
 import { ACCOUNT_RETRY_MS } from "./game/retry";
@@ -169,6 +170,7 @@ if (import.meta.env.PROD && "serviceWorker" in navigator) {
 }
 
 const language = deviceLanguage();
+rootElement.dataset.waitsLanguage = "true";
 await language.open((lang) => {
   root.render(<CrashScreen lang={lang} reason="silent" />);
 });
@@ -259,6 +261,7 @@ const api =
 // Les gestes faits à l'écran ne se comptent que s'ils peuvent partir au serveur (règle C-17).
 if (api !== null) {
   countGesturesOn(window.localStorage);
+  noteEmptyPages(window.localStorage);
   dropOrphanGame(window.localStorage);
 }
 

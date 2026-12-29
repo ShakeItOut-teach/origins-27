@@ -3,7 +3,7 @@ import type { PlayerState, RankRow } from "@o27/core";
 import { RANKING_IDS } from "@o27/data";
 import type { RankingId, TextKey } from "@o27/data";
 import { useState } from "react";
-import { leaguePays, shownChests } from "../game/leagueReward";
+import { leaguePays } from "../game/leagueReward";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { EdgeTabs } from "./EdgeTabs";
@@ -55,7 +55,7 @@ export function RankingSheet({ state, lang, onClose }: Props) {
         current={category}
         onPick={setCategory}
       >
-        <LeagueCard {...{ lang, gain, category }} pays={leaguePays(state)} />
+        <LeagueCard {...{ lang, gain }} pays={leaguePays(state)} />
         <p className="sheet-role">{t(`ranking.${category}.text`)}</p>
         <ol className="rank-list" data-testid="ranking-list">
           {shown.map((row, index) => (
@@ -63,7 +63,6 @@ export function RankingSheet({ state, lang, onClose }: Props) {
               key={row.slot}
               {...{ state, lang, row }}
               gap={index > 0 && row.rank - (shown[index - 1]?.rank ?? 0) > 1}
-              chests={shownChests(state, category, row.rank)}
               onOpen={setOpened}
             />
           ))}

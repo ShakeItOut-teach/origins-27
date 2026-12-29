@@ -60,8 +60,6 @@ export const frHeroes = {
   "questTrip.setting": "Me mener au coffre d’une quête finie",
   "hero.chestsWon.one": "{n} coffre de héros",
   "hero.chestsWon.other": "{n} coffres de héros",
-  "hero.chestsMidnight.one": "{n} coffre de héros à minuit",
-  "hero.chestsMidnight.other": "{n} coffres de héros à minuit",
   "hero.taskChest.one": "Un coffre de héros",
   "hero.taskChest.other": "{n} coffres de héros",
   "hero.tookChest": "Récompense prise",

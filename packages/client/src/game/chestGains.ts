@@ -21,14 +21,10 @@ export function boostsFact(lang: Lang, n: number): Fact {
   };
 }
 
-export function heroChestsFact(
-  lang: Lang,
-  count: number,
-  key: "hero.chestsWon" | "hero.chestsMidnight" = "hero.chestsWon",
-): Fact {
+function heroChestsFact(lang: Lang, count: number): Fact {
   const n = signed(lang, count);
   return {
-    label: fillText(translate(lang, `${key}.${pluralForm(count, lang)}`), { n }),
+    label: fillText(translate(lang, `hero.chestsWon.${pluralForm(count, lang)}`), { n }),
     parts: [{ icon: line("chest"), text: n }],
   };
 }

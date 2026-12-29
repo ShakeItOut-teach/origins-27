@@ -6,6 +6,10 @@ Changée en partie par l'ADR 0232 (27/12/2026) : un organisme simulé s'appelle 
 
 Complétée par l'ADR 0250 (28/12/2026) : la ligue de minuit se lit sur le jour qui s'achève.
 
+Complétée par l'ADR 0259 (29/12/2026) : le concours de la semaine aussi se juge à son dernier instant.
+
+Complétée par l'ADR 0261 (29/12/2026) : la vitrine garde aussi la progression aux concours finis.
+
 ## Contexte
 
 Le propriétaire a choisi le monde hybride (`docs/veille/2026-11-25-bilan-jeux-comparables.md`,
@@ -17,7 +21,8 @@ combattre (`docs/specs/2026-11-26-monde-partage-etape-1-design.md`). Le moteur d
 
 - **Une vitrine par joueur et par saison** (`HumanCard`, calculée par `core` avec
   `humanCard`) : place, nom d'espèce, teinte, palier, zone, cinq scores, progression au
-  concours, dernière visite. Aucun identifiant de compte. Table `vitrines`, écrite par la
+  concours, progression aux concours finis de la saison (`ended`, rangée par la base, ADR 0261),
+  dernière visite. Aucun identifiant de compte. Table `vitrines`, écrite par la
   fonction du serveur après chaque réponse (`montrer_vitrine`), lue par `lire_vitrines`.
 - **La foule est une entrée du calcul**, pas une partie de la sauvegarde : le serveur la pose
   sur l'état (`withCrowd`) avant d'avancer le temps ; `serializeState` ne l'écrit jamais.

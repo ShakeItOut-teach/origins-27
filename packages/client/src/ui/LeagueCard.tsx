@@ -1,6 +1,5 @@
 import type { LeagueGain } from "@o27/core";
 import { leagueNameKey } from "@o27/data";
-import type { RankingId } from "@o27/data";
 import { leagueGains, leagueLegend, leagueMiddle } from "../game/leagueReward";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
@@ -13,9 +12,8 @@ export function LeagueCard(props: {
   readonly lang: Lang;
   readonly gain: LeagueGain;
   readonly pays: boolean;
-  readonly category: RankingId;
 }) {
-  const { lang, gain, pays, category } = props;
+  const { lang, gain, pays } = props;
   const legend = useLegend("legendLeague");
   return (
     <div className="league" data-testid="league" data-league={gain.league}>
@@ -39,7 +37,7 @@ export function LeagueCard(props: {
           <IconLegend
             legend={legend}
             label={translate(lang, "legend.title")}
-            entries={legend.open ? leagueLegend(lang, gain, category) : []}
+            entries={legend.open ? leagueLegend(lang, gain) : []}
             lead={<p className="league-middle">{leagueMiddle(lang)}</p>}
           />
         </>

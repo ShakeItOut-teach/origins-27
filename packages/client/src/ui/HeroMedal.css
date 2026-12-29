@@ -59,3 +59,51 @@
   gap: var(--space-1);
   color: var(--gold);
 }
+
+.hero-frame {
+  position: relative;
+  padding: var(--space-1);
+  border-radius: var(--radius);
+  background: var(--rarity);
+}
+
+.hero-plate-card .hero-paper {
+  aspect-ratio: 4 / 5;
+}
+
+.hero-plate-big .hero-paper {
+  aspect-ratio: 1;
+}
+
+.hero-rarity-tag {
+  position: absolute;
+  right: var(--space-2);
+  bottom: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--rarity);
+  color: var(--on-light);
+  font-family: var(--font-caps);
+  font-size: var(--font-size-1);
+  font-weight: 600;
+}
+
+.essence-reveal[data-known="false"] .hero-paper img,
+.is-unknown .hero-paper img {
+  filter: brightness(0) blur(var(--hero-unknown-blur));
+  opacity: 0.7;
+}
+
+.hero-lock {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--on-light);
+  pointer-events: none;
+}
+
+.is-unknown .hero-rarity-tag,
+.hero-medal.is-unknown {
+  opacity: 0.6;
+}

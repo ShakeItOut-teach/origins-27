@@ -1,12 +1,12 @@
 import {
   levelCost,
-  levelDuration,
   isHigherLevel,
   maxLevelOf,
   nucleusFor,
   orderMissing,
   plannedLevel,
   queueHasRoom,
+  queuedDuration,
   upgradeBlock,
 } from "@o27/core";
 import type { OrganelleNeed, PlayerState } from "@o27/core";
@@ -81,7 +81,7 @@ function offerOf(state: PlayerState, id: OrganelleId, planned: number, site: Sit
     order,
     ...look(site, planned),
     ...{ toLevel, cost, lacks, missing, land },
-    durationMs: levelDuration(state, id, toLevel),
+    durationMs: queuedDuration(state, id, toLevel),
     waitMs: longestWait(lacks),
     blocked: site.held || lacks.length > 0 || missing.length > 0,
     further: !land && state.organelles[id] > 0 && isHigherLevel(id, toLevel),

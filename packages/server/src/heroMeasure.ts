@@ -33,8 +33,10 @@ export const researchMeasure = (id: EvolutionId): string => `research:${id}`;
 const MEASURES: readonly string[] = [
   "chests:earned",
   "chests:league",
+  "chests:contest",
   "chests:opened",
   "league:opened",
+  "contest:opened",
   ...CHEST_RANKS.map(rankMeasure),
   "boosts:chests",
   ...HERO_RARITIES.map(rarityMeasure),
@@ -56,9 +58,9 @@ function totals(events: readonly GameEvent[]): Map<string, number> {
   for (const event of events) {
     add("amber:earned", amberOf(event));
     if (event.type === "heroChestsEarned") add("chests:earned", event.count);
-    if (event.type === "rewardOpened" && event.kind === "league") {
-      add("league:opened", 1);
-      add("chests:league", event.loot.heroChests ?? 0);
+    if (event.type === "rewardOpened" && (event.kind === "league" || event.kind === "contest")) {
+      add(`${event.kind}:opened`, 1);
+      add(`chests:${event.kind}`, event.loot.heroChests ?? 0);
     }
     if (event.type === "heroChestOpened") {
       add("chests:opened", 1);

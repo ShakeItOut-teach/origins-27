@@ -81,7 +81,6 @@ const SEEN = `(() => {
   const rows = [...document.querySelectorAll('${byId("ranking-list")} > li')];
   const number = (text) => Number((text ?? "").replace(/[^\\d]/g, ""));
   const league = document.querySelector('${byId("league")}');
-  const chests = rows.map((row) => row.querySelector(".rank-chests")?.getAttribute("aria-label") ?? null);
   const gains = [...document.querySelectorAll('${byId("league-gains")} .fact')];
   return {
     rank: Number(document.querySelector('${byId("ranking-me")}')?.dataset.rank ?? 0),
@@ -90,7 +89,7 @@ const SEEN = `(() => {
       rank: Number(row.dataset.rank),
       score: number(row.querySelector(".rank-score").firstChild.textContent),
     })),
-    chests: chests.filter((one) => one !== null),
+    chests: document.querySelectorAll('${byId("ranking-sheet")} [data-icon="chest"]').length,
     gains: gains.map((one) => one.getAttribute("aria-label")),
     card: league === null ? 0 : Math.round(box(league).height),
     heights: [...new Set(rows.map((row) => Math.round(box(row).height)))],
@@ -143,11 +142,8 @@ async function ranked(page, size, name) {
       rank <= 6 && seen.rank !== rank,
       `rang ${String(seen.rank)} au lieu de ${String(rank)}`,
     ),
-    ...problem(seen.chests.length !== (last ? 0 : 5), `coffres lus : ${seen.chests.join(" | ")}`),
-    ...problem(
-      seen.gains.length !== (last ? 0 : rank <= 5 ? 4 : 3),
-      `gains : ${seen.gains.join(" | ")}`,
-    ),
+    ...problem(seen.chests > 0, `${String(seen.chests)} coffres au classement`),
+    ...problem(seen.gains.length !== (last ? 0 : 3), `gains : ${seen.gains.join(" | ")}`),
     ...problem(seen.sideways || seen.out.length > 0, `déborde : ${seen.out.join(", ")}`),
   ];
   if (last) return found;
@@ -159,7 +155,7 @@ async function ranked(page, size, name) {
   await page.evaluate("scrollTo(0, 0)");
   await shoot(page, OUT, size, `${LANG}-${name}-cellule`);
   const cell = await page.evaluate(SEEN);
-  return [...found, ...problem(cell.chests.length > 0, "des coffres hors de la page Puissance")];
+  return [...found, ...problem(cell.chests > 0, "des coffres page Cellule")];
 }
 
 const OPENED = `(() => {
@@ -199,8 +195,9 @@ async function chests(page, size, name) {
 
 const NEWS = `(() => {
   const notes = [...document.querySelectorAll('${byId("updates")} li')];
-  notes[0]?.scrollIntoView({ block: "center" });
-  return notes[0]?.textContent ?? "";
+  const note = notes.find((one) => /votre ligue|your league/.test(one.textContent));
+  note?.scrollIntoView({ block: "center" });
+  return note?.textContent ?? "";
 })()`;
 
 async function appears(page, id) {
@@ -240,7 +237,7 @@ async function texts(page, size) {
   const said = [answer, note];
   for (const one of [...said, told]) console.log(`      ${one}`);
   return [
-    ...problem(!/ 5 /.test(told) || /[{}]/.test(told), `le tuto dit : ${told}`),
+    ...problem(!/concours|contest/.test(told) || /[{}]/.test(told), `le tuto dit : ${told}`),
     ...problem(
       said.some(
         (one) => !/2 (heures de production|hours of production)/.test(one) || /[{}]/.test(one),

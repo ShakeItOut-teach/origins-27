@@ -15,6 +15,7 @@ import { FactView } from "./FactView";
 import { HatchParty } from "./HatchParty";
 import { RevealCard } from "./RevealCard";
 import "./ChestGain.css";
+import "./HeroActions.css";
 
 export function CapsuleScene(props: {
   readonly run: CapsuleRun;

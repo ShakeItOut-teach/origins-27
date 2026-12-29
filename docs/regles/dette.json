@@ -14,14 +14,14 @@
       "packages/core/src/quests.ts › gain": 69
     },
     "C-03/fichier": {
-      "packages/client/src/App.tsx": 173,
+      "packages/client/src/App.tsx": 171,
       "packages/client/src/cell/draw.ts": 189,
       "packages/core/src/player.ts": 22
     },
     "C-03/fonction": {
       "packages/bots/src/human.ts › simulateHuman": 228,
       "packages/bots/src/simulate.ts › simulate": 132,
-      "packages/client/src/App.tsx › App": 328,
+      "packages/client/src/App.tsx › App": 325,
       "packages/client/src/cell/draw.ts › drawScene": 380,
       "packages/client/src/game/store.ts › createStore": 39,
       "packages/client/src/ui/StatsPanel.tsx › StatsPanel": 42,
@@ -81,7 +81,7 @@
       "packages/client/src/addressBoot.test.ts": 5,
       "packages/client/src/addressBoot.ts": 35,
       "packages/client/src/adr.test.ts": 1,
-      "packages/client/src/App.tsx": 35,
+      "packages/client/src/App.tsx": 34,
       "packages/client/src/cell/angles.ts": 2,
       "packages/client/src/cell/arc.test.ts": 2,
       "packages/client/src/cell/arc.ts": 14,
@@ -431,7 +431,7 @@
       "packages/client/src/sound/useSound.test.ts": 3,
       "packages/client/src/sound/useSound.ts": 25,
       "packages/client/src/sound/voices.ts": 20,
-      "packages/client/src/theme/app.css": 99,
+      "packages/client/src/theme/app.css": 98,
       "packages/client/src/theme/browserBar.test.ts": 7,
       "packages/client/src/theme/buttons.css": 5,
       "packages/client/src/theme/charte.test.ts": 7,
@@ -585,7 +585,7 @@
       "packages/client/src/ui/HelpSheet.tsx": 9,
       "packages/client/src/ui/HeroChests.tsx": 1,
       "packages/client/src/ui/HeroCollection.tsx": 6,
-      "packages/client/src/ui/Heroes.css": 12,
+      "packages/client/src/ui/Heroes.css": 5,
       "packages/client/src/ui/HeroesView.test.ts": 2,
       "packages/client/src/ui/HeroesView.tsx": 1,
       "packages/client/src/ui/HeroLists.css": 7,
@@ -818,7 +818,7 @@
       "packages/core/src/closing.test.ts": 3,
       "packages/core/src/construction.ts": 5,
       "packages/core/src/contest.test.ts": 7,
-      "packages/core/src/contest.ts": 28,
+      "packages/core/src/contest.ts": 25,
       "packages/core/src/creature.ts": 7,
       "packages/core/src/crisis.ts": 18,
       "packages/core/src/crowd.test.ts": 3,
@@ -1072,7 +1072,7 @@
       "packages/data/src/report-ids.ts": 8,
       "packages/data/src/requests.ts": 13,
       "packages/data/src/rivals.ts": 70,
-      "packages/data/src/schema.ts": 168,
+      "packages/data/src/schema.ts": 160,
       "packages/data/src/sound.ts": 17,
       "packages/data/src/start-reserve.test.ts": 1,
       "packages/data/src/tournament.test.ts": 2,
@@ -1233,7 +1233,7 @@
       "packages/client/src/theme/app.css": 2
     },
     "F-09/taille": {
-      "packages/client/src/theme/app.css": 1032
+      "packages/client/src/theme/app.css": 1002
     }
   },
   "controles_a_construire": [

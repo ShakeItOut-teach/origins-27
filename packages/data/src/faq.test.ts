@@ -69,6 +69,18 @@ describe("les questions fréquentes", () => {
     }
   });
 
+  it("l'aide et le tuto du concours disent que le dernier ne donne rien", () => {
+    for (const key of ["faq.Contest.a", "tuto.Contest.know"]) {
+      expect(french[key], key).toContain("Sauf au dernier");
+      expect(english[key], key).toContain("Except in the last");
+    }
+  });
+
+  it("l'aide du concours dit combien de places gagnent", () => {
+    expect(TUTORIAL_VALUES.contestTop).toBe(BALANCE.contest.top);
+    for (const lang of texts) expect(lang["faq.Contest.a"]).toContain("{contestTop}");
+  });
+
   it("la réponse sur les attaques dit où choisir l'heure de sa nuit", () => {
     for (const lang of texts)
       for (const key of ["tab.stories", "rub.defense"])

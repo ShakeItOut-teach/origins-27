@@ -52,5 +52,8 @@ export const frFaq = {
     "Chaque chapitre s’ouvre à son jour, ou en jouant. Le calendrier, en haut, dit quand.",
   "faq.Rank.q": "Que gagne-t-on au classement\u00A0?",
   "faq.Rank.a":
-    "Chaque minuit sauf le dernier, {leagueHours} heures de production d’une cellule au milieu de votre ligue. Aux {leagueTop} premiers de l’océan, des coffres de héros.",
+    "Chaque minuit sauf le dernier, {leagueHours} heures de production d’une cellule au milieu de votre ligue.",
+  "faq.Contest.q": "Que gagne-t-on au concours\u00A0?",
+  "faq.Contest.a":
+    "Sauf au dernier, {contestLow} à {contestHigh} heures de production d’une cellule au milieu de l’océan aux {contestTop} premiers. Des coffres de héros aux {contestChestTop} premiers.",
 } as const;

@@ -33,6 +33,8 @@ grand pilleur sortir des eaux au jour 22, chacun dans un monde sur huit au plus.
 
 Complété par l'ADR 0250 (28/12/2026) : le coffre de ligue donne aussi deux heures de production, celle du milieu de la ligue.
 
+Complété par l'ADR 0259 (29/12/2026) : le coffre du concours donne aussi des heures de production, celle du milieu de l'océan.
+
 ## Contexte : les mots du propriétaire
 
 La session qui coordonne la refonte a posé trois questions le 19/12/2026 et a transmis ses
