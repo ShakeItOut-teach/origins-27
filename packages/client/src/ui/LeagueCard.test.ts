@@ -1,4 +1,4 @@
-import { leagueGain, ranking } from "@o27/core";
+import { DAY_MS, leagueGain, ranking } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { SEASON_DAYS } from "@o27/data";
 import { createElement } from "react";
@@ -61,9 +61,27 @@ describe("la fiche de la ligue et les lignes du classement (ADR 0250)", () => {
     expect(html).toContain('data-testid="league"');
     expect(html).toContain("Superprédateur");
     expect(html).not.toContain("league-gains");
-    expect(html).not.toContain("À minuit");
+    expect(html).not.toContain("league-when");
     expect(html).not.toContain("legend-open");
   });
+
+  it.each([
+    ["fr", "Dans"],
+    ["en", "In"],
+  ] as const)(
+    "le temps qui reste avant le gain, jamais « minuit » (%s, ADR 0263)",
+    (lang, word) => {
+      const state = atRank(6);
+      const said = (now: number): string | undefined =>
+        />([^<]*)<\/span>/.exec(
+          page({ ...state, now }, lang).split('data-testid="league-when"')[1] ?? "",
+        )?.[1];
+      const next = state.seasonStart + 6 * DAY_MS;
+      expect(said(next - 3 * 3_600_000 - 20 * 60_000)).toBe(`${word} 3 h 20`);
+      expect(said(next - 1)).toBe(`${word} 1 min`);
+      expect(page(state, lang)).not.toMatch(/minuit|midnight/i);
+    },
+  );
 
   it("le « ? » dit d'où vient le gain, et son ouverture est comptée (C-17)", () => {
     expect(page(atRank(6))).not.toContain("heures de production");

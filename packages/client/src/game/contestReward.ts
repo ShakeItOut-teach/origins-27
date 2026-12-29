@@ -1,6 +1,6 @@
-import { contestGain } from "@o27/core";
-import type { Ranking } from "@o27/core";
-import { BALANCE } from "@o27/data";
+import { contestGain, contestTheme, contestWeek } from "@o27/core";
+import type { ContestBoard, Ranking } from "@o27/core";
+import { BALANCE, SEASON_DAYS } from "@o27/data";
 import { listText } from "./battleWords";
 import { chestGains } from "./chestGains";
 import type { ChestGain } from "./chestGains";
@@ -70,13 +70,24 @@ export function contestTopChests(lang: Lang, rank: number | null): ContestChests
   };
 }
 
-const said = (
-  lang: Lang,
-  key: "contest.text" | "contest.unpaid" | "contest.middle" | "contest.chests",
-): string => tutorialText(translate(lang, key), (name) => translate(lang, name));
+const said = (lang: Lang, key: "contest.places" | "contest.middle" | "contest.chests"): string =>
+  tutorialText(translate(lang, key), (name) => translate(lang, name));
 
-export function contestText(lang: Lang, pays: boolean): string {
-  return said(lang, pays ? "contest.text" : "contest.unpaid");
+const LAST_WEEK = contestWeek(SEASON_DAYS);
+
+export function contestPlaces(lang: Lang): string {
+  return said(lang, "contest.places");
+}
+
+export function contestNumber(lang: Lang, week: number): string {
+  return fillText(translate(lang, "contest.number"), { n: week + 1, total: LAST_WEEK + 1 });
+}
+
+export function contestNext(lang: Lang, { week }: Pick<ContestBoard, "week">): string | null {
+  if (week >= LAST_WEEK) return null;
+  const name = translate(lang, `contest.theme.${contestTheme(week + 1)}`);
+  const key = week + 1 === LAST_WEEK ? "contest.nextLast" : "contest.next";
+  return fillText(translate(lang, key), { name, n: LAST_WEEK + 1 });
 }
 
 export function contestMiddle(lang: Lang): string {

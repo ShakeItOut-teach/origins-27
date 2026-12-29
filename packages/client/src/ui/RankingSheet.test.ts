@@ -14,6 +14,12 @@ import { RankLine } from "./RankLine";
 
 const noted = vi.hoisted(() => vi.fn());
 vi.mock("../game/gestures", () => ({ noteGesture: noted }));
+vi.mock("../game/useLegend", () => ({
+  useLegend: () => ({
+    ...{ open: false, id: "legende", toggle: () => undefined },
+    ...{ button: { current: null }, panel: { current: null } },
+  }),
+}));
 
 vi.mock("react", async (original) => {
   const { heldHooks } = await import("./heldHooks.fixture");
@@ -37,7 +43,15 @@ type LineProps = ComponentProps<typeof RankLine>;
 const row = (more: Partial<LineProps>): LineProps => {
   const [first] = ranking(state, "power").rows;
   if (first === undefined) throw new Error("un classement attendu");
-  return { state, lang: "fr", row: first, gap: false, onOpen: () => undefined, ...more };
+  return {
+    state,
+    lang: "fr",
+    row: first,
+    gap: false,
+    started: true,
+    onOpen: () => undefined,
+    ...more,
+  };
 };
 const drawn = (more: Partial<LineProps> = {}): string => {
   forgetHooks();
@@ -61,6 +75,12 @@ describe("toucher un nom au classement (ADR 0187, ADR 0193)", () => {
     expect(opened).toMatchObject({ slot: 503, lang: "fr" });
     opened?.onClose();
     expect(propsOf(renderHeld(RankingSheet, props), PlayerSheet)).toBeNull();
+  });
+
+  it("sans aucun point, personne n'a de rang ; au premier point, les rangs reviennent (ADR 0263)", () => {
+    expect(ranking(state, "power").rows[0]?.score).toBeGreaterThan(0);
+    expect(drawn()).toContain('<span class="rank-place">1</span>');
+    expect(drawn({ started: false })).toContain('<span class="rank-place">–</span>');
   });
 
   it("chaque ligne porte le portrait et le nom de qui elle classe", () => {

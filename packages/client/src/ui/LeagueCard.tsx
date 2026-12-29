@@ -1,7 +1,7 @@
 import type { LeagueGain } from "@o27/core";
 import { leagueNameKey } from "@o27/data";
 import { leagueGains, leagueLegend, leagueMiddle } from "../game/leagueReward";
-import { translate } from "../game/text";
+import { fillText, formatCountdown, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { useLegend } from "../game/useLegend";
 import { FactView } from "./FactView";
@@ -11,9 +11,9 @@ import "./LeagueCard.css";
 export function LeagueCard(props: {
   readonly lang: Lang;
   readonly gain: LeagueGain;
-  readonly pays: boolean;
+  readonly left: number | null;
 }) {
-  const { lang, gain, pays } = props;
+  const { lang, gain, left } = props;
   const legend = useLegend("legendLeague");
   return (
     <div className="league" data-testid="league" data-league={gain.league}>
@@ -22,11 +22,13 @@ export function LeagueCard(props: {
           {translate(lang, "label.league")}{" "}
           <strong>{translate(lang, leagueNameKey(gain.league))}</strong>
         </span>
-        {pays && <LegendButton legend={legend} label={translate(lang, "legend.open")} />}
+        {left !== null && <LegendButton legend={legend} label={translate(lang, "legend.open")} />}
       </div>
-      {pays && (
+      {left !== null && (
         <>
-          <span className="league-when">{translate(lang, "label.leagueReward")}</span>
+          <span className="league-when" data-testid="league-when">
+            {fillText(translate(lang, "label.leagueReward"), { t: formatCountdown(left, lang) })}
+          </span>
           <ul className="league-gains" data-testid="league-gains">
             {leagueGains(lang, gain).map(({ kind, fact }) => (
               <li key={kind}>

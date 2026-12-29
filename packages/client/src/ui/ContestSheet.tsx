@@ -1,12 +1,17 @@
 import { MICRO, contestBoard, contestPays } from "@o27/core";
-import type { PlayerState } from "@o27/core";
+import type { ContestBoard, PlayerState } from "@o27/core";
 import { BALANCE } from "@o27/data";
 import type { TextKey } from "@o27/data";
-import { contestText } from "../game/contestReward";
+import { contestNext, contestNumber, contestPlaces } from "../game/contestReward";
 import { organismName } from "../game/organismName";
+import { RANKING_ICONS } from "../game/pageIcons";
+import { pointEntries } from "../game/pointsLegend";
 import { formatAmount, formatCountdown, translate } from "../game/text";
 import type { Lang } from "../game/text";
+import { useLegend } from "../game/useLegend";
 import { ContestRewards } from "./ContestRewards";
+import { IconLegend, LegendButton } from "./IconLegend";
+import { LineIcon } from "./LineIcon";
 import { SheetFrame } from "./SheetFrame";
 
 interface Props {
@@ -18,6 +23,45 @@ interface Props {
 /** Un score de concours : le butin se compte en ressources, le reste en points. */
 function score(value: number, lang: Lang): string {
   return formatAmount(value * MICRO, lang);
+}
+
+function ContestHead(props: {
+  readonly state: PlayerState;
+  readonly lang: Lang;
+  readonly board: ContestBoard;
+  readonly pays: boolean;
+}) {
+  const { state, lang, board, pays } = props;
+  const t = (key: TextKey): string => translate(lang, key);
+  const legend = useLegend("legendContestPoints", String(board.week));
+  const next = contestNext(lang, board);
+  return (
+    <>
+      <div className="contest-head">
+        <h3 className="contest-name" data-testid="contest-theme">
+          <LineIcon name={RANKING_ICONS[board.theme]} />
+          {t(`contest.theme.${board.theme}`)}
+        </h3>
+        <LegendButton legend={legend} label={t("legend.open")} testId="contest-legend" />
+      </div>
+      <IconLegend
+        legend={legend}
+        label={t("legend.title")}
+        entries={legend.open ? pointEntries(state, lang, board.theme) : []}
+        lead={<p className="contest-middle">{t("contest.text")}</p>}
+      >
+        {next !== null && <p>{next}</p>}
+        {pays && <p>{contestPlaces(lang)}</p>}
+      </IconLegend>
+      <p className="sheet-role" data-testid="contest-counts">
+        {t(`contest.counts.${board.theme}`)}
+      </p>
+      <p className="sheet-building" data-testid="contest-left">
+        {contestNumber(lang, board.week)} · {t("label.endsIn")}{" "}
+        {formatCountdown(board.endsAt - state.now, lang)}
+      </p>
+    </>
+  );
 }
 
 /**
@@ -36,15 +80,9 @@ export function ContestSheet({ state, lang, onClose }: Props) {
       closeLabel={t("action.close")}
       onClose={onClose}
     >
-      <p className="sheet-role">{contestText(lang, pays)}</p>
       {board !== null && (
         <>
-          <p className="gazette-headline" data-testid="contest-theme">
-            {t(`contest.theme.${board.theme}`)}
-          </p>
-          <p className="sheet-building" data-testid="contest-left">
-            {t("label.endsIn")} {formatCountdown(board.endsAt - state.now, lang)}
-          </p>
+          <ContestHead {...{ state, lang, board, pays }} />
           <p className="sheet-level" data-testid="contest-mine">
             {t("contest.yours")} : <strong>+{score(board.mine.score, lang)}</strong> ·{" "}
             {t("contest.rank").replace("{n}", String(board.mine.rank))}
@@ -52,7 +90,15 @@ export function ContestSheet({ state, lang, onClose }: Props) {
         </>
       )}
 
-      {pays && <ContestRewards {...{ state, lang }} rank={board?.mine.rank ?? null} />}
+      {pays ? (
+        <ContestRewards
+          {...{ state, lang }}
+          rank={board?.mine.rank ?? null}
+          name={board === null ? null : t(`contest.theme.${board.theme}`)}
+        />
+      ) : (
+        <p className="sheet-role">{t("contest.unpaid")}</p>
+      )}
 
       {board !== null && (
         <>

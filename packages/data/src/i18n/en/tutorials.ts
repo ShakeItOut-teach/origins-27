@@ -59,7 +59,7 @@ export const enTutorials = {
   "tuto.Chest.title": "Opening a chest",
   "tuto.Chest.goal": "Complete a quest, open its chest.",
   "tuto.Chest.know":
-    "New quests every day. Their hero chests wait in the {o:symbiosome}; a chest forgotten at midnight, in the {o:vacuole}.",
+    "New quests every day. Their hero chests wait in the {o:symbiosome}; a chest forgotten the day before, in the {o:vacuole}.",
   "tuto.HeroGrowth.title": "Growing a hero",
   "tuto.HeroGrowth.goal": "Open your heroes’ team, in the {o:symbiosome}.",
   "tuto.HeroGrowth.know":
@@ -103,7 +103,7 @@ export const enTutorials = {
   "tuto.Rank.title": "Your rank",
   "tuto.Rank.goal": "Find your rank.",
   "tuto.Rank.know":
-    "Every midnight but the last, your league rewards you. Hero chests are won in the contest.",
+    "Every day but the last, your league rewards you. Hero chests are won in the contest.",
   "tuto.Contest.title": "The contest",
   "tuto.Contest.goal": "Open this week’s contest.",
   "tuto.Contest.know":

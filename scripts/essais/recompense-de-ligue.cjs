@@ -13,6 +13,7 @@ const MICRO = 1_000_000;
 const SIZES = [
   { width: 320, height: 568 },
   { width: 375, height: 667 },
+  { width: 412, height: 915 },
   { width: 1280, height: 800 },
 ];
 

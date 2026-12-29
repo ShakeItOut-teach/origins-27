@@ -197,11 +197,13 @@ describe("les icônes du bord droit (ADR 0172)", () => {
     }
   });
 
-  it("la ligue est dans la page, à côté des icônes", () => {
+  it("la ligue ouvre la page, puis le nom du classement ouvert, juste au-dessus de sa liste (ADR 0263)", () => {
     const html = page({ tab: "season", rubric: "power" }, 12);
-    expect(html.indexOf('data-testid="league"')).toBeGreaterThan(
-      html.indexOf('data-testid="edge-title"'),
+    const order = ["league", "edge-title", "ranking-list"].map((id) =>
+      html.indexOf(`data-testid="${id}"`),
     );
+    expect(order).not.toContain(-1);
+    expect(order).toEqual([...order].sort((one, other) => one - other));
   });
 
   it("dans un même groupe, deux pages n'ont jamais la même icône", () => {
