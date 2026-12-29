@@ -24,6 +24,10 @@ Le jeu ne sait pas reconnaître un programme qui joue seul. Le propriétaire, mo
 > 4. « Veut-on limiter ce que rapporte le toucher sans arrêt ? Je conseille de mesurer d'abord, puis de mettre une limite par jour
 >    assez haute pour qu'aucun humain ne l'atteigne. »
 
+> 29/12/2026, sur deux choix de cet ADR. « Le calcul se fait après la visite d'un joueur, pas à heure fixe. Si personne ne vient, il attend. »
+> et « Un compte doit revenir au moins dix fois dans la journée pour que sa régularité compte. Un joueur occasionnel ne peut donc pas passer
+> pour un robot. » Réponse : « Ça me va ».
+
 Sans mesure, tout seuil serait une devinette, et une devinette accuserait des joueurs assidus. On mesure donc d'abord.
 
 ## Décision
@@ -38,7 +42,7 @@ Sans mesure, tout seuil serait une devinette, et une devinette accuserait des jo
 4. **Deux retours sont « de la même durée » à 5 % près**, la fenêtre glissant sur les durées. La conception les rangeait dans des cases
    fixes : une minuterie dont l'attente tombe au bord d'une case y était coupée en deux, donc manquée. Les attentes de moins d'une minute
    (rafales) et de plus de deux heures (nuits, repas) ne comptent pas (choix de Claude, à confirmer). Un jour ne compte dans cette part que s'il
-   a au moins dix retours (`RHYTHM.fewReturns`).
+   a au moins dix retours (`RHYTHM.fewReturns`) : confirmé par le propriétaire le 29/12/2026.
 5. **Gardé 30 jours au plus**, durée lue dans `RHYTHM.keepDays` et refusée au-delà par le schéma et par la base. Effacé avec le compte.
    Porté avec la partie quand un visiteur la lie à un compte.
 6. **Rien d'avant la mise en ligne n'est lu.** Le premier jour compté est le troisième, en jours UTC, après la migration. La veille qu'il lit
@@ -48,7 +52,7 @@ Sans mesure, tout seuil serait une devinette, et une devinette accuserait des jo
    plus. Les tranches affichées servent à lire une courbe, pas à décider : 2, 4, 6 et 8 heures de pause ; 25, 50 et 75 % de retours de la même
    durée ; 6, 12 et 18 heures jouées, en moyenne par jour joué. Un compte dont aucun jour n'a dix retours va dans « Trop peu de ces retours pour le
    dire ». La conception regardait des fenêtres de quatre jours et demandait vingt retours par jour : ici sept jours, et dix retours par jour. Ces
-   nombres vivent dans `RHYTHM` (choix de Claude, à confirmer).
+   nombres vivent dans `RHYTHM`. Les dix retours sont confirmés (29/12/2026) ; les sept jours et les tranches restent un choix de Claude, à confirmer.
 8. **Aucun signalement, aucune sanction, aucun seuil.** Voir « Où vivront les seuils ».
 9. **Une note de nouveautés**, `privacyPage`, dit à tous que la page de confidentialité a changé. Le propriétaire, le 29/12/2026, à la question « Es-tu
    d'accord pour que j'ajoute les cinq lignes à la page de consignes du serveur et la phrase dans les nouveautés du jeu ? », la phrase étant présentée
@@ -70,7 +74,7 @@ Sans mesure, tout seuil serait une devinette, et une devinette accuserait des jo
 - Un compte en train de se supprimer est passé, sans faire échouer le lot.
 - Les lignes trop vieilles partent d'abord, 250 à la fois.
 
-**Écart avec la conception : pas de `pg_cron`** (choix de Claude, à confirmer). Elle prévoyait un appel chaque nuit par la base. Le compte
+**Écart avec la conception : pas de `pg_cron`** (le compte après une visite est confirmé par le propriétaire le 29/12/2026). Elle prévoyait un appel chaque nuit par la base. Le compte
 rejoint plutôt les huit purges qui partent déjà après une visite (`purgeLater`), pour ne rien monter de neuf : même période, même journal, mêmes
 essais, et des nombres qui viennent de `@o27/data`. D'autres purges partent autrement : celle des notifications suit une tâche `pg_cron`, qui
 appelle la fonction `pousser` quand une notification est due ; celle des passages part quand un passage s'ouvre. Une tâche de nuit marcherait
@@ -151,9 +155,9 @@ Fichiers de la barrière (C-02) : `packages/data/package.json` gagne l'entrée `
 
 ## À confirmer par le propriétaire
 
-- Le compte après une visite, plutôt qu'à heure fixe la nuit : sans aucune visite, l'effacement à 30 jours attend la suivante.
+- L'effacement du résumé à 30 jours, qui attend lui aussi une visite : la réponse du 29/12/2026 ne parle que du calcul.
 - Une attente comptée entre une minute et deux heures, et « la même durée » à 5 % près.
-- Les nombres du tableau : sept jours, dix retours au moins par jour, et les tranches du point 7.
+- Les nombres du tableau : sept jours, et les tranches du point 7.
 - Une journée découpée en tranches de dix minutes, une pause écrite 24 heures au plus, et rien de lu avant la mise en ligne.
 - Les comptes arrivés pendant la période, comptés à part.
 - Les réactions trop rapides à une fin de chantier, remises à une autre branche.
