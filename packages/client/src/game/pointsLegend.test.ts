@@ -1,6 +1,6 @@
 import { createPlayer, playerScore, troopShown } from "@o27/core";
 import type { PlayerState } from "@o27/core";
-import { BALANCE, TROOP_IDS } from "@o27/data";
+import { TROOP_IDS } from "@o27/data";
 import type { RankingId } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { atRank } from "./leagueRank.fixture";
@@ -49,9 +49,14 @@ describe("ce qui donne des points, dit par le « ? » (ADR 0263)", () => {
   });
 
   it("un demi-point s'écrit dans la langue du joueur", () => {
-    const id = TROOP_IDS.find((troop) => !Number.isInteger(troopPoints(troop)));
-    expect(id).toBeDefined();
-    expect(BALANCE.power.perTroop % 2).toBe(1);
+    const state: PlayerState = { ...strong, zone: 5 };
+    const known = TROOP_IDS.filter((troop) => troopShown(state, troop)).map(troopPoints);
+    const half = known.find((points) => !Number.isInteger(points)) ?? 0;
+    const written = (lang: "fr" | "en") =>
+      pointEntries(state, lang, "troops").map(({ mark }) => mark);
+    expect(half).toBeGreaterThan(0);
+    expect(written("fr")).toContain(`+${String(half).replace(".", ",")}`);
+    expect(written("en")).toContain(`+${String(half)}`);
   });
 
   it("les deux parts font ensemble la puissance affichée", () => {

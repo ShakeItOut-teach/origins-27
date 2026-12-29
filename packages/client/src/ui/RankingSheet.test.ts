@@ -1,5 +1,7 @@
 import { ranking, withCrowd } from "@o27/core";
 import type { PlayerState } from "@o27/core";
+import { RANKING_IDS } from "@o27/data";
+import type { RankingId } from "@o27/data";
 import { createElement } from "react";
 import type { ComponentProps } from "react";
 import type * as React from "react";
@@ -7,9 +9,11 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { humanCard } from "../game/human.fixture";
 import { allied } from "../game/neighbours.fixture";
+import { EdgeTabs } from "./EdgeTabs";
 import { forgetHooks, propsOf, renderHeld, walk } from "./heldHooks.fixture";
 import { PlayerSheet } from "./PlayerSheet";
 import { RankingSheet } from "./RankingSheet";
+import { RankLegend } from "./RankLegend";
 import { RankLine } from "./RankLine";
 
 const noted = vi.hoisted(() => vi.fn());
@@ -81,6 +85,17 @@ describe("toucher un nom au classement (ADR 0187, ADR 0193)", () => {
     expect(ranking(state, "power").rows[0]?.score).toBeGreaterThan(0);
     expect(drawn()).toContain('<span class="rank-place">1</span>');
     expect(drawn({ started: false })).toContain('<span class="rank-place">–</span>');
+  });
+
+  it("la page ouverte décide : son « ? », et le tiret tant que personne n'a de point (ADR 0263)", () => {
+    for (const id of RANKING_IDS) {
+      propsOf(renderHeld(RankingSheet, props), EdgeTabs<RankingId>)?.onPick(id);
+      const page = renderHeld(RankingSheet, props);
+      expect(propsOf(page, RankLegend)?.category).toBe(id);
+      const best = ranking(state, id).rows[0]?.score ?? 0;
+      expect(propsOf(page, RankLine)?.started).toBe(best > 0);
+    }
+    expect(ranking(state, "duel").rows[0]?.score).toBe(0);
   });
 
   it("chaque ligne porte le portrait et le nom de qui elle classe", () => {
