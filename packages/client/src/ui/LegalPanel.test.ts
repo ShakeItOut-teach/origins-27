@@ -1,4 +1,4 @@
-import { CHEAT, FRIENDS, PLAYER_NAME, VISITORS } from "@o27/data";
+import { CHEAT, FRIENDS, ORDER_RECEIPTS, PLAYER_NAME, VISITORS } from "@o27/data";
 import { NAME_REPORTS } from "@o27/data/name-reports";
 import { RHYTHM } from "@o27/data/rhythm";
 import { createElement } from "react";
@@ -45,8 +45,41 @@ describe("la page de confidentialité", () => {
     expect(en).not.toMatch(/number of actions|for now/);
     for (const html of [fr, en]) {
       expect(html).not.toContain("{rhythmDays}");
-      expect(html).not.toMatch(/7 (jours|days)[^.]*action/);
     }
+  });
+
+  it("dit que le détail des actions part, quand, et que sans visite il attend (ADR 0267)", () => {
+    const [fr, en] = (["fr", "en"] as const).map((lang) =>
+      renderToStaticMarkup(createElement(LegalPanel, { lang })),
+    );
+    const days = String(ORDER_RECEIPTS.keepDays);
+    expect(fr).toContain(
+      `Le détail de vos actions, avec l’heure de chacune, est effacé au bout de ${days} jours.`,
+    );
+    expect(en).toContain(
+      `The detail of your actions, with the time of each one, is deleted after ${days} days.`,
+    );
+    expect(fr).toContain("Le jeu fait ces effacements après la visite d’un joueur");
+    expect(fr).toContain("tant que personne ne vient, ils attendent.");
+    expect(en).toContain(
+      "The game does these deletions after a player’s visit: as long as nobody comes, they wait.",
+    );
+    for (const html of [fr, en]) {
+      expect(html).not.toContain("{actionDays}");
+      expect(html).not.toMatch(/gardée avec votre partie|kept with your game/);
+    }
+  });
+
+  it("dit tout ce qu'une ligne par jour de présence garde, heures comprises, et jusqu'à quand", () => {
+    const [fr, en] = (["fr", "en"] as const).map((lang) =>
+      renderToStaticMarkup(createElement(LegalPanel, { lang })),
+    );
+    expect(fr).toContain("une ligne par jour où vous venez");
+    expect(fr).toContain("la première et la dernière heure où vous êtes là");
+    expect(fr).toContain("Ces lignes restent tant que votre compte existe.");
+    expect(en).toContain("one line for each day you come");
+    expect(en).toContain("the first and the last time you are there");
+    expect(en).toContain("These lines stay as long as your account exists.");
   });
 
   it("dit ce que le lien d'ami garde, combien de temps, et la triche entre amis (ADR 0216)", () => {
