@@ -137,52 +137,83 @@ l'ancien serveur l'ignore.
 
 ## Mesures
 
-**À remesurer, le tableau et tout ce qui en découle.** Ces chiffres viennent d'un robot qui allait chercher des essences même quand aucune étoile ne les attendait, et qui ne chassait que le Léviathan
-qui le menace : 3 essences par saison, quand un joueur peut en vaincre un par jour où qu'il soit dans ses eaux. Le robot est corrigé depuis ; les endroits à remplir portent « [à mesurer] ».
+Refaites le 29/12/2026 avec le robot corrigé : les essences ne passent devant le butin que si elles seules manquent à l'étoile du héros placé qu'il suit.
+Huit mondes, six rythmes, saisons entières.
 
-Essences par saison. « Sans chercher » : le robot attaque comme avant. « En cherchant » : il va d'abord se venger, puis voir un ennemi nouveau, tant que
-le pillage paie.
+**Deux robots, deux questions.**
 
-| Rythme                     | sans chercher | en cherchant | 100 essences, en cherchant |
-| -------------------------- | ------------- | ------------ | -------------------------- |
-| grand pilleur (6 attaques) | 114           | 179          | jour 17                    |
-| dix visites (2 attaques)   | 74            | 165          | jour 18                    |
-| quatre visites (1 attaque) | 49            | 125          | jour 22                    |
-| deux visites (2 attaques)  | 70            | 168          | jour 18                    |
-| dix visites, jamais        | 21            | 21           | jamais                     |
-| une visite, jamais         | 19            | 19           | jamais                     |
+- **Le robot de référence** joue comme celui du jeu en ligne : il n'affronte qu'un Léviathan qui le menace, environ un par saison. Il mesure ce que les essences changent, toutes
+  choses égales par ailleurs. Les contrôles (`human.test.ts`, `deplacements.test.ts`, `pnpm test:mondes`) jouent avec lui.
+- **Le chasseur** affronte en plus le Léviathan du jour, avec juste assez de troupes : 19 par saison. Il mesure ce que gagne un joueur assidu. C'est une option du robot,
+  `dailyLeviathan`, éteinte par défaut.
 
-Huit mondes ; quarante pour « en cherchant » du grand pilleur, de dix et de deux visites. Le détail est dans `docs/equilibrage/journal.md`.
+Essences par saison :
 
-**L'objectif est tenu à moitié**, à redire avec le Léviathan du jour, que tous les joueurs peuvent chasser : dix visites sans se venger, [à mesurer]. Le gros attaquant réunit bien 100 essences. Le joueur normal en a la moitié **seulement s'il ne cherche pas** : dès qu'il pense à se
-venger, il fait presque comme le gros attaquant (92 %). Chacun reçoit une ou deux attaques par jour, et une seule vengeance par jour suffit : 75 essences
-sur la saison.
+| Rythme                     | robot de référence | chasseur | dont Léviathan | 100 essences, chasseur  |
+| -------------------------- | ------------------ | -------- | -------------- | ----------------------- |
+| grand pilleur (6 attaques) | 125                | 177      | 57             | 8 mondes sur 8, jour 18 |
+| dix visites (2 attaques)   | 85                 | 138      | 57             | 8 sur 8, jour 21        |
+| quatre visites (1 attaque) | 56                 | 108      | 57             | 5 sur 8, jour 24        |
+| deux visites (2 attaques)  | 79                 | 135      | 57             | 8 sur 8, jour 21        |
+| dix visites, jamais        | 21                 | 74       | 57             | jamais                  |
+| une visite, jamais         | 19                 | 59       | 42             | jamais                  |
+
+Le détail est dans `docs/equilibrage/journal.md`.
+
+**L'objectif est tenu à moitié.** Le gros attaquant réunit bien 100 essences. Le joueur normal en a plus que « la moitié » : 68 % du gros attaquant pour le robot de référence, 78 % pour le
+chasseur. Le Léviathan du jour est ouvert à tous : il resserre les écarts, et fait les trois quarts des essences de qui n'attaque jamais.
 
 **Former un Légendaire n'arrive presque jamais par les combats : les coffres sont passés avant.** Tous les robots ont leur premier Légendaire
-au jour 11 au plus tard, le plus souvent dès les premiers jours (le garanti du 50ᵉ coffre). Les essences paient donc des étoiles, où l'ambre manque avant elles, ou bien un Mythique tient
-la place : 0,3 à 0,4 étoile de plus avec deux attaques par jour ou plus, 0,1 avec une seule.
+au jour 11 au plus tard, le plus souvent dès les premiers jours (le garanti du 50ᵉ coffre). Les essences paient donc des étoiles, et peu : 0 à 0,1 de plus par saison pour le robot de
+référence, 0,1 à 0,4 pour le chasseur. Un robot qui étoile aussi ses Légendaires non placés en paie 0,5 de plus au mieux, comparé au même robot sans essences. Souvent l'ambre manque avant les
+essences, ou bien un Mythique tient la place, et il ne se suit pas.
 
-**Ce qui tient.** Le grand pilleur bat le joueur à dix visites dans toutes les rencontres et reste plus puissant dans les 40 mondes ; de même contre
-qui n'attaque jamais (8 mondes). Un héros pèse 19 % de l'armée au plus. `pnpm test:mondes` : 36 contrôles sur 36.
+**Ce qui tient.** Le grand pilleur bat chaque autre rythme dans toutes les rencontres (64 sur 64) et reste plus puissant dans les huit mondes, pour les deux robots. Un héros pèse 19 % de l'armée
+au plus.
 
-**Les fins tardives.** Les huit mondes du contrôle respectent les bornes « un monde sur huit au plus » (ADR 0145, 0240 et 0247), sans marge. Sur 40 mondes, le grand pilleur finit au jour 25
-dans [à mesurer], sort des eaux au jour 26 dans [à mesurer], et dix visites finissent au jour 25 dans [à mesurer] ; avant les essences : 3, 3 et 1.
+**Les deux dépassements viennent de la chasse, pas des essences.** Avec le chasseur, deux contrôles passent leur limite. Le jeu en ligne (`00baf24d`), sans aucune essence, les passe
+déjà dès que le robot chasse chaque jour :
+
+| Contrôle, monde 27                       | limite     | en ligne | en ligne, chasseur | essences, référence | essences, chasseur |
+| ---------------------------------------- | ---------- | -------- | ------------------ | ------------------- | ------------------ |
+| jours à la première place                | 4 au plus  | 4        | **5**              | 4                   | **5**              |
+| heures de sucre pour traverser la zone 3 | moins de 8 | 7,05     | **8,06**           | 6,30                | **8,06**           |
+
+La preuve : le chasseur qui ne suit aucun héros, donc ne dépense aucune essence, rejoue au chiffre près le chasseur du jeu en ligne, dans 24 saisons sur 24. Chasser chaque jour rapporte des
+protéines, de l'énergie et un accélérateur, et retarde la fin : tout au rang 20 au jour 23,5 au lieu de 22,6 à dix visites (58 saisons). La cause exacte n'est pas isolée ; son
+armée mange une part un peu plus grande du sucre.
+
+**Choix de Claude, à confirmer par le propriétaire : les contrôles gardent le robot de référence.** Leurs limites ont été acceptées sur ses chiffres, et aucune ne bouge. Le chasseur se mesure à
+part. **Ce que ce choix ne montre pas :** les essences donnent une raison de plus de chasser chaque jour, donc de vrais joueurs ressembleront au chasseur. Ses dates restent dans les bornes de
+`pnpm test:mondes`, sans marge.
+
+**Les fins tardives**, sur les huit mondes du contrôle, où les bornes demandent « un monde sur huit au plus » (ADR 0145, 0240 et 0247) :
+
+| Mondes sur huit où…               | en ligne | essences, référence | essences, chasseur |
+| --------------------------------- | -------- | ------------------- | ------------------ |
+| le grand pilleur finit au jour 25 | 1        | 0                   | 1                  |
+| le grand pilleur sort au jour 26  | 1        | 0                   | 1                  |
+| dix visites finissent au jour 25  | 0        | 0                   | 0                  |
+
+Sur quarante mondes, seul le robot d'avant la correction a joué : 7, 8 et 6 mondes, contre 3, 3 et 1 avant les essences, donc plus d'un sur huit. À rejouer avec les deux robots
+après la fusion avec `main`.
 
 **Un contrôle a cassé, et le propriétaire a tranché.** Dans la partie témoin (monde 27, dix visites), une saison permet de payer 39 étoiles de héros ;
 `packages/bots/src/human.test.ts`
-en permettait 38, une limite acceptée le même jour (ADR 0250) et déjà touchée sans les essences. 82 essences suffisent à la passer, comme 146 ou 164 : baisser une valeur ne la rend pas.
+en permettait 38, une limite acceptée le même jour (ADR 0250) et déjà touchée sans les essences. 82 essences suffisent à la passer, et le chasseur, avec 129, n'en paie pas plus : baisser une valeur ne la rend pas.
 Ce compte est celui du robot, qui suit surtout des Légendaires ; un joueur qui suit des héros moins rares, dont l'étoile coûte moins d'essences, peut en payer quelques-unes de plus.
-Dans les huit autres parties, 37 à 44 étoiles avant, 39 à 46 après. Question posée au propriétaire le
+Dans les huit autres parties, 37 à 44 étoiles avant, 37 à 45 après, 38 à 46 pour le chasseur. Question posée au propriétaire le
 28/12/2026 : « Es-tu d'accord pour que cette limite passe de 38 à 39 étoiles de héros par saison ? » Sa réponse :
 
 > « Oui pour les 39 étoiles et oui à la détection des robots »
 
 La seconde moitié de la phrase répond à une autre question. **La borne passe à 39 dans le monde 27, et elle seule.**
 
-**Une seule autre valeur proposée, pas codée : 3 essences pour une vengeance au lieu de 4.** Elle donnerait 160, 146, 108 et 150. Elle retire là où il y a trop,
+**Une seule autre valeur proposée, pas codée : 3 essences pour une vengeance au lieu de 4.** Avec le robot d'avant la correction, elle donnait 160, 146, 108 et 150. Elle retire là où il y a trop,
 mais la vengeance ne ferait alors qu'égaler le Léviathan, ce que le schéma refuse aujourd'hui. Elle n'atteint pas « la moitié » non plus, et aucune valeur seule ne le peut : les
 plafonds par jour se remplissent avec deux attaques. Conseil de Claude : garder 4, puisque la puissance ne bouge pas.
 
 ## Ce qui reste ouvert
 
+- **Quarante mondes** pour le robot de référence et le chasseur, et la confirmation du choix des contrôles.
 - **L'essai de la base** ne tourne qu'en CI : la nouvelle `attaques_dues` n'a pas été jouée sur ce poste.

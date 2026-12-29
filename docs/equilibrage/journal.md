@@ -6668,73 +6668,72 @@ pilleur au moins 8 fois sur 10 et reste devant qui n'attaque jamais.
 
 **Changement** (`FIGHT_ESSENCES`, nouveau) : vengeance 4 (1 par jour, 24 heures), Léviathan 3 (1), ennemi nouveau 2 (2), attaque repoussée 1 (2). Ouvert au palier 8. Valeurs du propriétaire.
 
-**Les robots :** ils suivent d'abord un héros placé dont la prochaine étoile manque d'essences, sinon le Légendaire le plus avancé. Pour attaquer, ils vont d'abord là où des
-essences les attendent, jamais à perte.
+**Les robots :** ils suivent d'abord un héros placé dont la prochaine étoile manque d'essences, sinon le Légendaire le plus avancé. Ils vont se venger ou voir un ennemi nouveau
+avant de piller le plus riche seulement si les essences seules manquent à l'étoile de ce héros, et jamais à perte. **Le robot de référence** n'affronte que le Léviathan qui le menace, comme
+en ligne. **Le chasseur** (option `dailyLeviathan`) affronte aussi celui du jour, avec juste assez de troupes.
 
-**Corrigé le 29/12/2026, à remesurer :** le robot ne met plus les essences devant le butin que si elles seules manquent à l'étoile du héros placé qu'il suit, et il chasse le Léviathan du
-jour avec juste assez de troupes. Les tableaux de cette entrée viennent du robot d'avant.
+**Mesure, huit mondes** (graines 1 à 8 de `test:mondes`), jouée le 29/12/2026. Essences, moyenne et écart entre mondes ; les sources sont celles du chasseur :
 
-Déjà joué, dix visites dans le monde 27, le robot corrigé sans puis avec le Léviathan du jour :
-
-| Mesure                                                             | sans    | avec    | limite         |
-| ------------------------------------------------------------------ | ------- | ------- | -------------- |
-| Léviathans payés dans la saison                                    | 1       | 19      |                |
-| étoiles de héros payables                                          | 39      | 39      | 39             |
-| jours au premier rang, du jour 9 au jour 27                        | 4       | 5       | **4**          |
-| tout au rang 20                                                    | jour 23 | jour 24 | jour 24        |
-| sortie des eaux                                                    | jour 24 | jour 26 | jour 27        |
-| puissance finale                                                   | 236 422 | 237 990 |                |
-| traverser la zone 3, heures de production de sucre (graines 1 à 3) | 6,30    | 8,06    | **moins de 8** |
-
-Deux limites sont dépassées, dans `human.test.ts` et `deplacements.test.ts` : elles restent rouges, le propriétaire tranche. Dans ce monde, chercher ou non des essences ne
-change plus aucun de ces chiffres.
-
-**Mesure, huit mondes** (graines 1 à 8 de `test:mondes`), moyenne et écart entre mondes :
-
-| Rythme, visites / attaques | sans chercher | en cherchant   | vengeance | Léviathan | ennemi nouveau | repoussée |
+| Rythme, visites / attaques | référence     | chasseur       | vengeance | Léviathan | ennemi nouveau | repoussée |
 | -------------------------- | ------------- | -------------- | --------- | --------- | -------------- | --------- |
-| grand pilleur, 10 / 6      | 114 [97, 128] | 182 [161, 198] | 31 → 77   | 4 → 3     | 60 → 82        | 19 → 20   |
-| 10 / 2                     | 74 [51, 100]  | 168 [148, 177] | 12 → 76   | 4 → 4     | 41 → 69        | 18 → 19   |
-| 4 / 1                      | 49 [37, 65]   | 125 [114, 132] | 6 → 71    | 3 → 3     | 22 → 34        | 19 → 18   |
-| 2 / 2                      | 70 [58, 88]   | 169 [151, 186] | 12 → 74   | 3 → 3     | 39 → 75        | 16 → 17   |
-| 10 / 0                     | 21 [18, 26]   | 21             | 0         | 3         | 0              | 17        |
-| 1 / 0                      | 19 [12, 23]   | 19             | 0         | 3         | 0              | 16        |
+| grand pilleur, 10 / 6      | 125 [97, 148] | 177 [154, 201] | 37        | 57        | 63             | 20        |
+| 10 / 2                     | 85 [51, 114]  | 138 [118, 156] | 18        | 57        | 44             | 20        |
+| 4 / 1                      | 56 [37, 79]   | 108 [99, 126]  | 10        | 57        | 22             | 19        |
+| 2 / 2                      | 79 [58, 101]  | 135 [117, 154] | 19        | 57        | 40             | 19        |
+| 10 / 0                     | 21 [18, 26]   | 74 [72, 77]    | 0         | 57        | 0              | 17        |
+| 1 / 0                      | 19 [12, 23]   | 59 [52, 65]    | 0         | 42        | 0              | 17        |
 
-**Avant et après, en cherchant.** Quarante mondes pour les trois premières lignes, huit pour les autres :
+**Avant et après.** « Avant » est le jeu en ligne (`00baf24d`) avec le même robot. Puissance finale, étoiles payées, jour où tout est au rang 20, jour de sortie :
 
-| Rythme        | puissance finale  | étoiles     | tout au rang 20 | sortie des eaux | 100 essences     | part du héros, au plus |
-| ------------- | ----------------- | ----------- | --------------- | --------------- | ---------------- | ---------------------- |
-| grand pilleur | 262 175 → 257 676 | 8,4 → 8,7   | 23,0 → 23,6     | 24,0 → 24,7     | 40 / 40, jour 17 | 19,1 % → 19,0 %        |
-| 10 / 2        | 229 459 → 225 502 | 8,2 → 8,6   | 22,8 → 23,4     | 23,8 → 24,4     | 40 / 40, jour 18 | 17,4 % → 17,3 %        |
-| 2 / 2         | 56 050 → 58 742   | 7,5 → 7,8   | 22,2 → 22,0     | 23,6 → 23,3     | 40 / 40, jour 18 | 18,1 % → 17,7 %        |
-| 4 / 1         | 187 010 → 183 272 | 8,5 → 8,6   | 22,5 → 22,6     | 23,6 → 23,8     | 8 / 8, jour 22   | 17,1 % → 17,3 %        |
-| 10 / 0        | 193 528, pareil   | 8,4, pareil | 25,9            | 26,9            | jamais           | 16,9 %                 |
-| 1 / 0         | 20 694, pareil    | 8,0 → 8,1   | jamais          | jamais          | jamais           | 13,8 %                 |
+| Rythme        | référence, avant → après                                  | chasseur, avant → après                                   |
+| ------------- | --------------------------------------------------------- | --------------------------------------------------------- |
+| grand pilleur | 261 932 → 261 128 ; 8,9 → 9,0 ; 22,8 → 22,8 ; 23,9 → 23,9 | 261 513 → 261 245 ; 8,9 → 9,1 ; 23,6 → 23,6 ; 24,8 → 24,6 |
+| 10 / 2        | 229 032 → 228 593 ; 8,8 → 8,9 ; 22,6 → 22,8 ; 23,6 → 23,8 | 228 939 → 228 999 ; 8,8 → 9,1 ; 23,4 → 23,4 ; 24,4 → 24,4 |
+| 4 / 1         | 187 010 → 187 491 ; 8,5 → 8,6 ; 22,5 → 22,5 ; 23,6 → 23,6 | 192 518 → 191 864 ; 8,5 → 8,6 ; 22,5 → 22,4 ; 23,5 → 23,4 |
+| 2 / 2         | 46 970 → 65 733 ; 8,0 → 8,1 ; 22,4 → 22,4 ; 23,9 → 23,9   | 98 954 → 95 334 ; 8,0 → 8,1 ; 22,1 → 22,3 ; 23,4 → 23,8   |
+| 10 / 0        | 193 528, pareil ; 8,4 ; 25,9 ; 26,9                       | 195 170, pareil ; 8,4 → 8,5 ; 26,3 ; 27,3                 |
+| 1 / 0         | 20 694, pareil ; 8,0 → 8,1 ; jamais                       | 42 255, pareil ; 8,0 → 8,3 ; jamais                       |
 
-Sans chercher, puissance et dates sont celles d'avant, au chiffre près : les essences seules ne changent rien. Les 1,7 % perdus et le demi-jour de plus viennent des cibles moins riches que le robot
-choisit pour ses essences. À deux visites, la puissance varie trop d'un monde à l'autre pour conclure.
+Les essences ne changent presque rien ; la chasse, elle, retarde la fin de presque un jour à dix visites. À deux visites, la puissance varie trop d'un monde à l'autre pour juger l'effet des
+essences ; la chasse la double en moyenne, comme à une visite, déjà en ligne. Part du héros au plus : 18,9 % pour la référence, 18,4 % pour le chasseur.
 
-**Le premier Légendaire** vient des coffres dans toutes les saisons, au jour 1,5 en moyenne à dix visites, 2,4 à quatre, 3,7 à deux et 7 à une. Une seule saison sur 144 en a formé un par les combats, au
-jour 25. Les robots finissent avec des centaines d'essences de Légendaire en trop : c'est l'ambre qui leur manque, ou bien leur Mythique qui tient la place.
+**Deux limites dépassées par le chasseur, avec ou sans essences.** Contrôles du monde 27, puis 58 saisons (26 dans le monde 27, 32 dans huit autres) :
 
-**Le cas le plus fort essayé :** un robot qui étoile aussi ses Légendaires non placés, huit mondes, sans chercher puis en cherchant : grand pilleur 11,5 → 12,0 étoiles
-(114 → 182 essences), dix visites 11,0 → 11,3 (73 → 168). Les deux robots gagnent des essences ; sans aucune, pas mesuré. Mêmes conclusions, part du héros 18,3 % au plus.
+| Mesure                                               | limite     | en ligne | en ligne, chasseur | essences, référence | essences, chasseur |
+| ---------------------------------------------------- | ---------- | -------- | ------------------ | ------------------- | ------------------ |
+| jours à la première place (graine 7, place 4)        | 4 au plus  | 4        | 5                  | 4                   | 5                  |
+| plus de 4 jours premier, monde 27                    |            | 5 / 26   | 11 / 26            | 7 / 26              | 10 / 26            |
+| plus de 4 jours premier, huit autres mondes          |            | 32 / 32  | 32 / 32            | 31 / 32             | 32 / 32            |
+| traverser la zone 3, heures de sucre (graines 1 à 3) | moins de 8 | 7,05     | 8,06               | 6,30                | 8,06               |
+| zone 3 à 8 heures ou plus, par trio de graines       |            | 1 / 13   | 9 / 13             | 1 / 13              | 7 / 13             |
 
-**Règle du propriétaire** (« Oui tant que le gros joueur pilleur reste globalement plus puissant ça me va. ») : grand pilleur contre dix visites, 1 600 rencontres gagnées sur 1 600 et devant dans les 40 mondes ; contre
-qui n'attaque jamais, 320 sur 320 et devant dans les 8. Pareil avant.
+Le chasseur qui ne suit aucun héros redonne celui du jeu en ligne dans 24 saisons sur 24 : la chasse seule fait les dépassements. Les contrôles gardent le robot de référence, choix de Claude à
+confirmer par le propriétaire (ADR 0256). « Quatre jours premier au plus » ne tient que dans le monde 27, et c'était déjà vrai en ligne.
+
+**Le premier Légendaire** vient des coffres, au jour 1,4 en moyenne à dix visites, 2,4 à quatre, 3,8 à deux et 7 à une. Sur 96 saisons avec essences, une seule en a formé un par les combats. Les
+robots finissent avec des centaines d'essences de Légendaire en trop. Dans quarante parties du grand pilleur, robot d'avant la correction, un Mythique menait 23 fois, et il ne se suit pas ; les 17 autres fois,
+l'ambre manquait à l'étoile suivante dans 15 parties, les essences dans 6.
+
+**Le cas le plus fort essayé :** un chasseur qui étoile aussi ses Légendaires non placés, huit mondes, comparé au même robot sans aucune essence : grand pilleur 11,5 → 12,0 étoiles, dix
+visites 11,1 → 11,4 (moyennes sur huit), deux visites 9,5 → 10,0. Mêmes conclusions, part du héros 18,2 % au plus.
+
+**Règle du propriétaire** (« Oui tant que le gros joueur pilleur reste globalement plus puissant ça me va. ») : contre chaque autre rythme, 64 rencontres gagnées sur 64 et devant dans les huit
+mondes, avant comme après, pour les deux robots. L'avance la plus faible du chasseur est de 12 % sur dix visites et de 24 % sur qui n'attaque jamais.
 
 **Contrôle cassé, borne passée de 38 à 39 par le propriétaire** (28/12/2026, sa réponse est dans l'ADR 0256) : `human.test.ts` compte les étoiles payables dans le monde 27. Étoiles payables à dix visites, monde 27 puis les huit mondes :
 
-| Essai                             | monde 27 | huit mondes             |
-| --------------------------------- | -------- | ----------------------- |
-| avant                             | 38       | 44 37 42 41 37 40 37 39 |
-| sans chercher (82 essences)       | 39       | 44 38 43 42 38 41 37 40 |
-| en cherchant (164)                | 39       | 44 39 46 44 39 42 39 40 |
-| en cherchant, vengeance à 3 (146) | 39       | 44 38 46 43 39 42 39 40 |
+| Essai               | monde 27 | huit mondes             |
+| ------------------- | -------- | ----------------------- |
+| en ligne            | 38       | 44 37 42 41 37 40 37 39 |
+| en ligne, chasseur  | 38       | 45 37 44 41 36 40 38 42 |
+| essences, référence | 39       | 45 38 45 42 37 41 37 40 |
+| essences, chasseur  | 39       | 45 38 46 43 39 42 39 42 |
 
-**Autre valeur, calculée et pas codée :** vengeance à 3. Essences en cherchant : 160, 146, 108 et 150 (grand pilleur, dix, quatre et deux visites).
+La borne ne vaut que pour cette partie (graine 7, place 4) : les autres graines du monde 27 en paient jusqu'à 46 en ligne, 47 avec les essences.
 
-**Pas mesuré :** un océan plein d'humains, le joueur né en cours de saison.
+**Autre valeur, calculée et pas codée :** vengeance à 3. Essences, robot d'avant la correction : 160, 146, 108 et 150 (grand pilleur, dix, quatre et deux visites).
+
+**Pas mesuré :** quarante mondes avec ces deux robots. Le robot d'avant la correction y finissait trop tard dans 7, 8 et 6 mondes (ADR 0256). Un océan plein d'humains, le joueur né en cours de saison.
 
 ## 2026-12-28 — « Finir » vaut aussi pour la recherche des cellules filles (ADR 0255, aucun chiffre changé)
 
