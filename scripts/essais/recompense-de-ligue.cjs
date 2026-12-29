@@ -199,8 +199,9 @@ async function chests(page, size, name) {
 
 const NEWS = `(() => {
   const notes = [...document.querySelectorAll('${byId("updates")} li')];
-  notes[0]?.scrollIntoView({ block: "center" });
-  return notes[0]?.textContent ?? "";
+  const note = notes.find((one) => /votre ligue|your league/.test(one.textContent));
+  note?.scrollIntoView({ block: "center" });
+  return note?.textContent ?? "";
 })()`;
 
 async function appears(page, id) {
