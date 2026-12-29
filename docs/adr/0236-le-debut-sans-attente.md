@@ -100,6 +100,16 @@ compare l'annonce au vrai instant, sur six mondes.
 
 Usage (C-17) : aucun geste nouveau. `boostFinish` porte déjà le palier du joueur : au-dessous du palier des accélérateurs, c'est l'heure offerte.
 
+## 39 étoiles de héros dans la partie témoin
+
+Dans le monde 27, le joueur à dix visites ouvre 420 coffres de héros au lieu de 413 et peut payer 39 étoiles, pour 38 permises (ADR 0250). Question posée au
+propriétaire :
+
+> « Es-tu d'accord pour que cette limite passe de 38 à 39 étoiles de héros par saison ? »
+
+Sa réponse, le 28/12/2026 : « Oui pour les 39 étoiles et oui à la détection des robots ». La borne de `packages/bots/src/human.test.ts` passe à 39 ; aucune autre
+ne bouge. Dans 25 mondes, la moyenne passe de 39,9 à 40,4 étoiles.
+
 ## Ce qui a été écarté
 
 - **Ouvrir tous les accélérateurs dès le début** : 45 heures à la vingtième minute.

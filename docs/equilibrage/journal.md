@@ -6752,7 +6752,7 @@ Une absence d'une demi-heure rapporte donc moins qu'avant : c'est le prix des 6 
 
 Sa puissance bouge de +0,2 % ± 0,2, celle du joueur à dix visites de +0,1 % ± 0,2.
 
-**Deux contrôles rouges dans le monde témoin (27), à trancher.** Aucune borne n'a bougé. Les mêmes mesures dans 25 mondes :
+**Deux contrôles rouges dans le monde témoin (27).** Le propriétaire a accepté 39 étoiles le 28/12/2026 ; les lignées restent à trancher. Les mêmes mesures dans 25 mondes :
 
 | Mesure                                                  | borne      | monde 27      | 25 mondes, avant  | 25 mondes, après  |
 | ------------------------------------------------------- | ---------- | ------------- | ----------------- | ----------------- |
