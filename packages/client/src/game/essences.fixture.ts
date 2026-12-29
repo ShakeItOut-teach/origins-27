@@ -9,7 +9,7 @@ export const HOUR_MS = DAY_MS / 24;
 export const ago = (hours: number): number => NOW - hours * HOUR_MS;
 
 export const essences = (patch: Partial<HeroEssences> = {}): HeroEssences => ({
-  ...{ followed: null, waiting: 0, day: TODAY, paid: {}, attackers: {}, repelled: [] },
+  ...{ followed: null, waiting: 0, day: TODAY, paid: {}, attackers: {}, repelled: [], formed: [] },
   ...patch,
 });
 

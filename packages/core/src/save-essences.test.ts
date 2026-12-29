@@ -11,6 +11,7 @@ const ESSENCES = {
   paid: { revenge: 1, newFoe: 2 },
   attackers: { "o:12@1800700000000": 1800780000000, "o:98": 1800779000000 },
   repelled: ["o:98"],
+  formed: ["heros-mosasaure"],
 };
 
 interface Save {
@@ -74,6 +75,10 @@ describe("l'exemple figé de la version 51 : les essences du combat (B-20, ADR 0
         { repelled: ["o:2", "o:1"] },
         { repelled: ["o:1", "o:1"] },
         { repelled: [1] },
+        { formed: undefined },
+        { formed: ["heros-dragon"] },
+        { formed: ["heros-mosasaure", "heros-ammonite"] },
+        { formed: ["heros-mosasaure", "heros-mosasaure"] },
       ].map((more) => ({ heroes: { ...heroes, essences: { ...ESSENCES, ...more } } })),
       { heroes: { ...heroes, essences: null } },
       ...[{ avenges: -1 }, { friend: false }, { foe: "" }, { foe: 3 }].map((more) => ({

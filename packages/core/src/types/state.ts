@@ -266,6 +266,7 @@ export interface HeroEssences {
   readonly paid: Readonly<Partial<Record<EssenceSource, number>>>;
   readonly attackers: Readonly<Record<string, number>>;
   readonly repelled: readonly string[];
+  readonly formed: readonly HeroId[];
 }
 
 /** Une case de l'océan. */

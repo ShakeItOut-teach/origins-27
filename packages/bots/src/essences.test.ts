@@ -29,7 +29,7 @@ function robot(heroes: Partial<Heroes> = {}, patch: Partial<PlayerState> = {}): 
 }
 
 const noted = (attackers: Record<string, number>, paid = {}) => ({
-  essences: { followed: null, waiting: 0, day: 10, paid, attackers, repelled: [] },
+  essences: { followed: null, waiting: 0, day: 10, paid, attackers, repelled: [], formed: [] },
 });
 
 describe("le héros que le robot suit (ADR 0256)", () => {

@@ -2,7 +2,8 @@ import { FIGHT_ESSENCES, HEROES } from "@o27/data";
 import type { EssenceSource, HeroId } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { trackFights } from "./amber";
-import { DAY_MS, applyOrder, createPlayer, orderTier } from "./index";
+import { essencesOf } from "./fight-essences";
+import { DAY_MS, applyOrder, createPlayer, newHeroes, orderTier } from "./index";
 import type { Battle, BattleSide, GameEvent, PlayerState } from "./index";
 import { trackReports } from "./reports";
 
@@ -61,6 +62,7 @@ function player(followed: HeroId | null = null, tier = orderTier("followHero")):
 
 const cells = (state: PlayerState, hero: HeroId = LEGEND) => state.heroes.cells[hero];
 const waiting = (state: PlayerState) => state.heroes.essences?.waiting ?? 0;
+const formed = (state: PlayerState) => essencesOf(state.heroes).formed;
 const play = (state: PlayerState, ...events: GameEvent[]) => trackFights(state, events).state;
 const paid = (state: PlayerState, ...events: GameEvent[]) =>
   trackFights(state, events).events.map((event) => ("essences" in event ? event.essences : null));
@@ -220,7 +222,9 @@ describe("le héros suivi", () => {
     expect(step.events[1]).toMatchObject({ type: "heroGained", hero: LEGEND, byFights: true });
     expect(step.state.heroes.owned[LEGEND]).toMatchObject({ level: 1, stars: 0 });
     expect(cells(step.state)).toBe(2);
-    expect(cells(play(step.state, hunt("e:2", T0 + DAY_MS)))).toBe(5);
+    expect(formed(step.state)).toEqual([LEGEND]);
+    const next = play(step.state, hunt("e:2", T0 + DAY_MS));
+    expect([cells(next), formed(next)]).toEqual([5, [LEGEND]]);
   });
 
   it("choisir peut suffire à former le héros", () => {
@@ -228,6 +232,19 @@ describe("le héros suivi", () => {
     const step = follow(state, LEGEND);
     expect(step.ok && step.events).toMatchObject([{ type: "heroGained", byFights: true }]);
     expect(step.ok && cells(step.state)).toBe(1);
+    expect(step.ok && formed(step.state)).toEqual([LEGEND]);
+  });
+
+  it("la partie retient les héros formés par les combats, rangés ; jamais un héros déjà là (T1-13)", () => {
+    const paidOnly = play(holding(player(LEGEND), 0, 0), hunt("e:2", T0));
+    expect([cells(paidOnly), formed(paidOnly)]).toEqual([3, []]);
+    const other: HeroId = "heros-ammonite";
+    const first = play(holding(player(LEGEND), NEED - 1, null), repelled("o:1"));
+    const need = HEROES.rarities[HEROES.heroes[other].rarity].cells;
+    const heroes = { ...first.heroes, cells: { ...first.heroes.cells, [other]: need - 1 } };
+    const second = play(followed({ ...first, heroes }, other), repelled("o:2"));
+    expect(formed(second)).toEqual([other, LEGEND]);
+    expect(formed({ ...second, heroes: newHeroes() })).toEqual([]);
   });
 
   it("jamais plus que ce qu'il faut à ses étoiles : le reste attend un autre héros", () => {

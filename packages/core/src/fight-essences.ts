@@ -24,6 +24,7 @@ const NONE: HeroEssences = {
   paid: {},
   attackers: {},
   repelled: [],
+  formed: [],
 };
 
 export function essencesOf(heroes: Heroes): HeroEssences {
@@ -113,10 +114,13 @@ export function poured(state: PlayerState, at: number): Step {
   const events: GameEvent[] = [];
   const left = withEssences(state, { waiting: waiting - given });
   const heroes = addCells(left.heroes, followed, given, { at, events });
-  const formed = events.map((event) =>
+  const next = { ...left, heroes };
+  if (events.length === 0) return { state: next, events };
+  const formed = [...essencesOf(heroes).formed, followed].sort();
+  const told = events.map((event) =>
     event.type === "heroGained" ? { ...event, byFights: true as const } : event,
   );
-  return { state: { ...left, heroes }, events: formed };
+  return { state: withEssences(next, { formed }), events: told };
 }
 
 function paidFor(state: PlayerState, event: GameEvent): Step {

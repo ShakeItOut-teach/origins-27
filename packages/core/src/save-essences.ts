@@ -50,9 +50,13 @@ function readMarks(value: unknown): readonly string[] {
     : invalid();
 }
 
+function readFormed(value: unknown): readonly HeroId[] {
+  return readMarks(value).map((mark) => HERO_IDS.find((id) => id === mark) ?? invalid());
+}
+
 export function writeEssences({ essences }: Heroes): Pick<Heroes, "essences"> {
   if (essences === undefined) return {};
-  const { followed, waiting, day, paid, attackers, repelled } = essences;
+  const { followed, waiting, day, paid, attackers, repelled, formed } = essences;
   return {
     essences: {
       ...{ followed, waiting, day, paid: writeSums(paid) },
@@ -60,6 +64,7 @@ export function writeEssences({ essences }: Heroes): Pick<Heroes, "essences"> {
         Object.entries(attackers).sort(([one], [other]) => (one < other ? -1 : 1)),
       ),
       repelled: [...repelled],
+      formed: [...formed],
     },
   };
 }
@@ -74,6 +79,7 @@ export function readEssences(value: unknown, version: number): Pick<Heroes, "ess
     paid: readSums(value.paid),
     attackers: readAttackers(value.attackers),
     repelled: readMarks(value.repelled),
+    formed: readFormed(value.formed),
   };
   return { essences };
 }

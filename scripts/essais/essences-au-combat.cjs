@@ -225,7 +225,7 @@ function heroesOf(state, { essences, formed }, rival, avenge) {
     },
     cells: { ...heroes.cells, [HERO]: 14, [OTHER]: 9, [UNFOUND]: formed === undefined ? 31 : 1 },
     essences: {
-      ...{ day, paid: today, repelled: [], attackers: {}, ...rest },
+      ...{ day, paid: today, repelled: [], formed: [], attackers: {}, ...rest },
       ...(avenge === undefined ? {} : { attackers: { [rival.mark]: now - (24 - avenge) * HOUR } }),
     },
   };
