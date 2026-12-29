@@ -34,7 +34,7 @@ function player(level: number, rich = true): PlayerState {
   };
 }
 
-const render = (state: PlayerState, onOrder: (order: Order) => void = () => undefined): string =>
+const render = (state: PlayerState, onOrder: (order: Order) => boolean = () => true): string =>
   renderToStaticMarkup(
     createElement(RankResearch, { state, lang: "fr", onOrder, onOpenStore: () => undefined }),
   );
@@ -86,6 +86,22 @@ describe("les rangs des cellules filles, au Réticulum", () => {
     expect(words(html)).toContain("Recherche du niveau 2 en cours");
     expect(html).toContain('class="rank-research-timer"');
     expect(html).not.toContain('data-testid="rank-research-go"');
+    expect(html).not.toContain('data-testid="boost');
+  });
+
+  it("une recherche en cours et une réserve : l'heure et « Finir », sous le temps qui reste", () => {
+    const start = { ...player(8), troopRank: 2, boostMs: 40 * HOUR_MS };
+    const result = applyOrder(start, { type: "researchRank" }, start.now);
+    if (!result.ok) throw new Error(result.error);
+    const html = render(result.state);
+    expect(html.indexOf('data-testid="boost-rankResearch"')).toBeGreaterThan(
+      html.indexOf('class="rank-research-timer"'),
+    );
+    expect(html).toContain('data-testid="boost-whole-rankResearch"');
+    expect(words(html)).toContain("Finir");
+    expect(html).not.toContain('data-testid="undo');
+    const offered = { tier: BALANCE.boost.tier - 1, startBoostMs: HOUR_MS };
+    expect(render({ ...result.state, ...offered })).not.toContain("boost");
   });
 
   it("tous les rangs acquis : il le dit, sans rien à rechercher", () => {

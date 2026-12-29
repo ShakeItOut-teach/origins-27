@@ -171,7 +171,7 @@ première alliance, la candidature et l'alliance créée par un joueur. Quitter 
 - **Les coffres** attendent dans `state.chests`. Depuis la tâche 2 (03/12/2026), ils s'ouvrent
   depuis le stock (`ui/Stock.tsx`), qui a pris la place du bouton « Coffres à ouvrir » ; le coffre
   s'ouvre toujours avec `ChestOverlay.tsx` et `SporeChest.tsx`. **Les accélérateurs** sont un
-  temps (`state.boostMs`, montré en heures arrondies depuis l'ADR 0219), montré sous un chantier ou une évolution en cours, et dans le
+  temps (`state.boostMs`, montré en heures arrondies depuis l'ADR 0219), montré sous un chantier, une évolution ou une recherche de cellules filles en cours (ADR 0255), et dans le
   stock.
 - **L'effet de vol** existe pour les ressources : des grains partent de l'endroit touché et
   volent jusqu'au compteur (`GainFlights.tsx`, charte section 8).
@@ -236,6 +236,7 @@ table côté moteur, serveur et écran (`B-23`, `F-03`).
   règle F-03). Les boutons d'accélérateur du chantier et de l'évolution restent aussi où ils
   étaient. Depuis l'ADR 0219, un second bouton finit le travail ou, si la réserve est trop
   courte, la dépense toute ; quand un seul geste suffit, il n'y a qu'un bouton (tableau de l'ADR, point 9).
+  Depuis l'ADR 0255, une troisième rangée, _Accélérer la recherche_, tant qu'il reste un niveau de cellules filles à acquérir.
 - Les objets qui viendront plus tard prendront une rangée de plus, sans changer la fiche.
 
 ## 5. Le point rouge et l'effet

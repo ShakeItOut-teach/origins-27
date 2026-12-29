@@ -10,7 +10,7 @@ import { BALANCE } from "@o27/data";
 import type { DrillId } from "@o27/data";
 import { factIcons, legendOf } from "./facts";
 import type { Fact, LegendEntry } from "./facts";
-import { costLineIcons, rankPriceIcons } from "./priceIcons";
+import { costLineIcons, rankIcons } from "./priceIcons";
 import { drillEffect, drillSteps, shownSteps, signedPercent } from "./researchTree";
 import { statFact } from "./statFacts";
 import type { Lang } from "./text";
@@ -44,6 +44,6 @@ export function drillLegend(state: PlayerState, lang: Lang, id: DrillId): Legend
   return legendOf(lang, [
     ...factIcons([drillFact(state, lang, id)]),
     ...(drillPriceShown(state, id) ? costLineIcons(drillOffer(state, id).cost, false) : []),
-    ...rankPriceIcons(state),
+    ...rankIcons(state),
   ]);
 }

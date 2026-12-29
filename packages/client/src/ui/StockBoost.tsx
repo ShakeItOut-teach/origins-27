@@ -1,27 +1,40 @@
-import { boostChoices } from "@o27/core";
+import { allBoostsOpen, boostChoices, rankResearchOffer } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import type { BoostTarget, Order, TextKey } from "@o27/data";
 import { useId } from "react";
+import { boostWork, useBoostRefused } from "../game/boostRefused";
 import { useBoostTap } from "../game/boostTap";
 import { boostWords } from "../game/boostWords";
 import { formatDuration, translate } from "../game/text";
 import type { Lang } from "../game/text";
+import "./SheetFacts.css";
 
 interface Props {
   readonly state: PlayerState;
   readonly lang: Lang;
   readonly target: BoostTarget;
-  readonly onOrder: (order: Order) => void;
+  readonly onOrder: (order: Order) => boolean | undefined;
 }
 
 const WORDS = {
   construction: ["action.boostConstruction", "action.finishConstruction", "stock.constructionIdle"],
   research: ["action.boostResearch", "action.finishResearch", "stock.researchIdle"],
+  rankResearch: ["action.boostRank", "action.finishRank", "stock.rankIdle"],
 } as const satisfies Record<BoostTarget, readonly TextKey[]>;
 
 export function StockBoost({ state, lang, target, onOrder }: Props) {
-  const tap = useBoostTap(onOrder);
+  const [refused, answered] = useBoostRefused(target, boostWork(state, target));
+  const tap = useBoostTap((order) => {
+    answered(order, onOrder(order) !== false);
+  });
   const why = useId();
+  const told = refused !== null && (
+    <p className="sheet-boost-refused" role="status" data-testid={`stock-refused-${target}`}>
+      {translate(lang, refused)}
+    </p>
+  );
+  const over = target === "rankResearch" && rankResearchOffer(state).blocked === "maxLevel";
+  if (over || state.boostMs <= 0 || !allBoostsOpen(state.tier)) return told;
   const [speedUp, finish, idle] = WORDS[target];
   const [first, whole] = boostChoices(state, target);
   const waiting = state[target] === null;
@@ -59,6 +72,7 @@ export function StockBoost({ state, lang, target, onOrder }: Props) {
           {translate(lang, idle)}
         </p>
       )}
+      {told}
     </div>
   );
 }

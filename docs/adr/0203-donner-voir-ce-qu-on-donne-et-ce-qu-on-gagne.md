@@ -5,7 +5,8 @@ Date : 2026-12-25 · État : le panneau et le curseur sont **décidés par le pr
 remplace le bouton « Donner ×5 » de la spécification `docs/specs/2026-12-01-arbre-d-alliance-design.md`.
 Branche `dons-lisibles`, partie de `prochaine-version`. Sauvegarde : version 40.
 Complété par l'ADR 0201 (25/12/2026) : deux recherches de plus, « Dons généreux » et « Entraide vive » ; le plus grand
-nombre de dons d'un jour passe de quarante à trente.
+nombre de dons d'un jour passe de quarante à trente. L'endroit du refus (point 9) est confirmé par le propriétaire le
+28/12/2026 (ADR 0254).
 
 ## Contexte
 
@@ -54,7 +55,7 @@ section 1). Question : « Les noms « L'arbre de l'alliance », « Symbiose » e
 7. **Un chantier ou un trajet plus court se dit en minutes gagnées par heure**, parce que la durée dépend de ce qu'on
    lance. Quand la durée est déjà au plancher du jeu, le gain est vraiment de 0 min/h et le panneau le dit.
 8. **Un officier conseille par une icône à côté du nom**, un mégaphone, pas par un second bouton.
-9. **Le refus prend la place du curseur.** S'il manque une ressource, son prix passe en corail et le panneau dit
+9. **Le refus prend la place du curseur** (endroit confirmé, ADR 0254). S'il manque une ressource, son prix passe en corail et le panneau dit
    combien il manque, dans combien de temps, et par où passer. Dons finis : le bouton dit dans combien de temps ils
    reviennent, sauf le dernier jour de la saison. Au maximum, il n'y a plus ni prix ni bouton. C'est un écart à la règle
    G-13, qui met la raison sous le bouton : comme au Centrosome (ADR 0163), elle est ici au-dessus, pour que le panneau

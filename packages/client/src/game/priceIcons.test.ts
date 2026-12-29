@@ -1,9 +1,9 @@
 import { MICRO, createPlayer, rankResearchOffer, researchOffer } from "@o27/core";
 import type { PlayerState } from "@o27/core";
-import { EVOLUTION_IDS } from "@o27/data";
+import { BALANCE, EVOLUTION_IDS } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { line } from "./facts";
-import { costLineIcons, evolutionPriceIcons, rankPriceIcons, shownResources } from "./priceIcons";
+import { costLineIcons, evolutionPriceIcons, rankIcons, shownResources } from "./priceIcons";
 import { evolutionBlockReason } from "./researchTree";
 
 /**
@@ -49,10 +49,14 @@ describe("les icônes d'un prix", () => {
     }
   });
 
-  it("le rang suivant : son prix et sa durée tant qu'il est proposé, rien pendant sa recherche", () => {
+  it("le rang suivant : son prix et sa durée tant qu'il est proposé, l'accélérateur seul pendant sa recherche", () => {
     const state = player();
-    expect(rankPriceIcons(state)).toEqual(costLineIcons(rankResearchOffer(state).cost, true));
+    expect(rankIcons(state)).toEqual(costLineIcons(rankResearchOffer(state).cost, true));
     const running = { ...state, rankResearch: { rank: 2, endsAt: NOW + 60_000 } };
-    expect(rankPriceIcons(running)).toEqual([]);
+    expect(rankIcons(running)).toEqual([]);
+    const boosted = { ...running, boostMs: 1, tier: BALANCE.boost.tier };
+    expect(rankIcons(boosted)).toEqual([line("boost")]);
+    const offered = { ...boosted, tier: BALANCE.boost.tier - 1, startBoostMs: 1 };
+    expect(rankIcons(offered)).toEqual([]);
   });
 });

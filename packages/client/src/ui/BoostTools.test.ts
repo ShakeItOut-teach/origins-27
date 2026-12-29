@@ -1,4 +1,4 @@
-import { applyOrder, createPlayer } from "@o27/core";
+import { MICRO, applyOrder, boostChoices, createPlayer } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { BALANCE } from "@o27/data";
 import type { BoostTarget, Order } from "@o27/data";
@@ -12,6 +12,7 @@ import { sheetLegend } from "../game/sheetLegend";
 import { readSheet, ruleOf } from "../game/tokenSheet.fixture";
 import { BoostTools } from "./BoostTools";
 import { walk } from "./heldHooks.fixture";
+import { RankResearch } from "./RankResearch";
 import { StockBoost } from "./StockBoost";
 
 vi.mock("react", async (original) => {
@@ -22,7 +23,7 @@ vi.mock("react", async (original) => {
 const NOW = 1_800_000_000_000;
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
-const TARGETS: readonly BoostTarget[] = ["construction", "research"];
+const TARGETS: readonly BoostTarget[] = ["construction", "research", "rankResearch"];
 
 const working = (leftMs: number, boostMs: number, more: Partial<PlayerState> = {}): PlayerState => {
   const base = createPlayer(7, NOW - 9 * 24 * HOUR, NOW, { worldSeed: 27, slot: 4 });
@@ -31,6 +32,7 @@ const working = (leftMs: number, boostMs: number, more: Partial<PlayerState> = {
     ...{ tier: 8, boostMs, nextRaidAt: null },
     construction: { organelle: "wall", toLevel: 4, endsAt: NOW + leftMs, helped: true },
     research: { evolution: "venom", toLevel: 2, endsAt: NOW + leftMs },
+    rankResearch: { rank: 3, endsAt: NOW + leftMs },
     ...more,
   };
 };
@@ -39,7 +41,9 @@ const ENOUGH = working(3 * HOUR + 20 * MINUTE, 135 * HOUR);
 const SHORT = working(30 * HOUR, 14 * HOUR + 5 * MINUTE);
 const LAST = working(40 * MINUTE, 135 * HOUR);
 const REST = working(5 * HOUR, 25 * MINUTE);
-const IDLE = working(HOUR, HOUR, { construction: null, research: null });
+const IDLE = working(HOUR, HOUR, {
+  ...{ construction: null, research: null, rankResearch: null },
+});
 
 type Tools = typeof BoostTools | typeof StockBoost;
 
@@ -56,7 +60,7 @@ function shown(tools: Tools, state: PlayerState, target: BoostTarget, lang: "fr"
   );
 }
 
-describe("accélérer et finir, sur le chantier et sur l'évolution (ADR 0219)", () => {
+describe("accélérer et finir, sur le chantier, l'évolution et la recherche d'un niveau", () => {
   it("assez de réserve : une heure, ou finir", () => {
     for (const target of TARGETS) {
       expect(shown(BoostTools, ENOUGH, target)).toEqual(["Accélérer de 1 h", "Finir"]);
@@ -72,7 +76,7 @@ describe("accélérer et finir, sur le chantier et sur l'évolution (ADR 0219)",
       ]);
   });
 
-  it("un seul bouton quand un seul geste suffit, aucun sans chantier ni évolution", () => {
+  it("un seul bouton quand un seul geste suffit, aucun sans rien en cours", () => {
     for (const target of TARGETS) {
       expect(shown(BoostTools, LAST, target)).toEqual(["Finir"]);
       expect(shown(BoostTools, REST, target)).toEqual(["Accélérer de 25 min"]);
@@ -130,6 +134,12 @@ describe("accélérer et finir, sur le chantier et sur l'évolution (ADR 0219)",
     const hour = { tier: 1, startBoostMs: HOUR };
     const state = working(5 * MINUTE, 10 * HOUR, hour);
     const long = working(3 * HOUR, 10 * HOUR, hour);
+    for (const target of ["research", "rankResearch"] as const)
+      expect(shown(BoostTools, { ...long, tier: BALANCE.boost.tier - 1 }, target)).toEqual([]);
+    for (const target of TARGETS) {
+      expect(shown(StockBoost, { ...long, tier: BALANCE.boost.tier - 1 }, target)).toEqual([]);
+      expect(shown(StockBoost, { ...long, tier: BALANCE.boost.tier }, target)).toHaveLength(2);
+    }
     for (const [lang, finish] of [
       ["fr", "Finir"],
       ["en", "Finish"],
@@ -155,6 +165,7 @@ describe("dans le stock", () => {
     expect(TARGETS.flatMap((target) => shown(StockBoost, ENOUGH, target))).toEqual([
       ...["Accélérer le chantier", "Finir · 3 h 20"],
       ...["Accélérer l’évolution", "Finir · 3 h 20"],
+      ...["Accélérer la recherche", "Finir · 3 h 20"],
     ]);
     expect(shown(StockBoost, SHORT, "research")).toEqual([
       "Accélérer l’évolution",
@@ -163,22 +174,35 @@ describe("dans le stock", () => {
     expect(TARGETS.flatMap((target) => shown(StockBoost, LAST, target))).toEqual([
       "Finir le chantier",
       "Finir l’évolution",
+      "Finir la recherche",
+    ]);
+    expect(TARGETS.flatMap((target) => shown(StockBoost, LAST, target, "en"))).toEqual([
+      "Finish the worksite",
+      "Finish the evolution",
+      "Finish the research",
     ]);
     expect(shown(StockBoost, REST, "construction")).toEqual(["Accélérer le chantier · 25 min"]);
   });
 
   it("rien en cours : un seul bouton, éteint, qui dit pourquoi (F-03)", () => {
-    const html = (state: PlayerState): string =>
+    const html = (state: PlayerState, target: BoostTarget): string =>
       renderToStaticMarkup(
         createElement(StockBoost, {
-          ...{ state, target: "construction", lang: "fr" },
+          ...{ state, target, lang: "fr" },
           onOrder: () => undefined,
         }),
       );
-    expect(shown(StockBoost, IDLE, "construction")).toEqual(["Accélérer le chantier"]);
-    expect(html(IDLE)).toMatch(/<button[^>]* disabled=""/);
-    expect(html(IDLE)).toContain("Aucun chantier en cours");
-    expect(html(ENOUGH)).not.toContain("Aucun chantier en cours");
+    for (const [target, label, why] of [
+      ["construction", "Accélérer le chantier", "Aucun chantier en cours"],
+      ["research", "Accélérer l’évolution", "Aucune évolution en cours"],
+      ["rankResearch", "Accélérer la recherche", "Aucune recherche de niveau en cours"],
+    ] as const) {
+      expect(shown(StockBoost, IDLE, target)).toEqual([label]);
+      expect(html(IDLE, target)).toMatch(/<button[^>]* disabled=""/);
+      expect(html(IDLE, target)).toContain(why);
+      expect(html(ENOUGH, target)).not.toContain(why);
+    }
+    expect(html(IDLE, "rankResearch")).toContain("Rechercher le niveau");
   });
 });
 
@@ -236,6 +260,43 @@ describe("un second toucher (ADR 0219)", () => {
       touch(hour, 2500);
       expect(state().boostMs).toBe(once.boostMs - HOUR);
     }
+  });
+
+  it("après « Finir », un toucher pressé ne lance pas la recherche du niveau suivant", () => {
+    const rich = { sugar: 90_000 * MICRO, bricks: 90_000 * MICRO, proteins: 90_000 * MICRO };
+    let state = working(3 * HOUR, 9 * HOUR, { troopRank: 2, resources: rich });
+    const organelles = Object.fromEntries(Object.keys(state.organelles).map((id) => [id, 12]));
+    state = { ...state, organelles: { ...state.organelles, ...organelles } };
+    const sent: Order[] = [];
+    const onOrder = (order: Order): boolean => {
+      sent.push(order);
+      const step = applyOrder(state, order, state.now);
+      if (step.ok) state = step.state;
+      return step.ok;
+    };
+    const props = () => ({ state, lang: "fr" as const, onOrder, onOpenStore: () => undefined });
+    const view = mountLive(RankResearch, props());
+    type Asked = ReactElement<{ onOrder: (order: Order, at: number) => void; step?: unknown }>;
+    const parts = () => walk(view.tree()) as Asked[];
+    const finish = boostChoices(state, "rankResearch").at(-1)?.order;
+    if (finish === undefined) throw new Error("pas de « Finir »");
+    parts()
+      .find((one) => one.type === BoostTools)
+      ?.props.onOrder(finish, 1000);
+    view.set(props());
+    expect(state).toMatchObject({ troopRank: 3, rankResearch: null });
+    const next = parts().find((one) => one.props.step !== undefined);
+    if (next === undefined) throw new Error("pas de niveau suivant");
+    const offer = mountLive(next.type as (props: object) => unknown, next.props);
+    const go = (walk(offer.tree()) as Pressed[]).find(
+      (one) => one.props["data-testid"] === "rank-research-go",
+    );
+    expect(go?.props).toMatchObject({ disabled: false });
+    go?.props.onClick({ timeStamp: 1200 });
+    expect(sent).toEqual([finish]);
+    go?.props.onClick({ timeStamp: 1700 });
+    expect(sent).toEqual([finish, { type: "researchRank" }]);
+    expect(state.rankResearch?.rank).toBe(4);
   });
 
   it("l'heure se touche aussi vite qu'avant", () => {

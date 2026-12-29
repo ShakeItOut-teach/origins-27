@@ -16,6 +16,7 @@ const UPDATE_IDS = [
   "offeredHour",
   "shortTrips",
   "steadyHarvest",
+  "rankFinish",
   "leagueHours",
   "higherLevels",
   "hourWaits",
@@ -137,9 +138,10 @@ export const UpdatesSchema = z
 export type Update = z.infer<typeof UpdatesSchema>[number];
 
 export const UPDATES: readonly Update[] = UpdatesSchema.parse([
-  { id: "offeredHour", date: "2026-12-28", shows: "buildSlots" },
-  { id: "shortTrips", date: "2026-12-28", shows: "map" },
-  { id: "steadyHarvest", date: "2026-12-28", shows: "autoHarvest" },
+  { id: "offeredHour", date: "2026-12-29", shows: "buildSlots" },
+  { id: "shortTrips", date: "2026-12-29", shows: "map" },
+  { id: "steadyHarvest", date: "2026-12-29", shows: "autoHarvest" },
+  { id: "rankFinish", date: "2026-12-29", shows: "evolutions" },
   { id: "leagueHours", date: "2026-12-28", shows: "leagues" },
   { id: "higherLevels", date: "2026-12-28", shows: "upgradeButton" },
   { id: "hourWaits", date: "2026-12-28", shows: "energy" },

@@ -39,6 +39,8 @@ Sa réponse, le 28/12/2026 : « Oui aux deux ».
 3. **Une heure d'accélérateurs sert dès qu'on peut bâtir.** C'est l'heure que le premier coffre d'arrivée donnait déjà, fermée jusqu'au
    jour 4 : elle n'est pas ajoutée (choix de Claude). Les autres accélérateurs, ceux des coffres suivants compris, gardent
    leur palier (choix de Claude) : ouverts tous ensemble, ils videraient les premiers jours de tout chantier.
+   Cette heure ne sert qu'aux chantiers : la recherche des cellules filles, possible dès le palier 4, attend le palier 7 comme le dit l'ADR 0255. `boostOpen`
+   (`packages/core/src/start-boost.ts`) est la seule règle, pour l'écran comme pour le serveur, qui répond `locked` avant.
 4. **La récolte automatique garde 6 points, et repart seule** quand l'énergie est revenue, qu'un lieu est reposé et qu'il y a de la place.
    **« Quand l'énergie revient » veut dire : jauge pleine** (choix de Claude, à confirmer). Voir « Pourquoi attendre la jauge pleine ».
 5. **Elle attend le joueur un jour au plus après son dernier signe** (choix de Claude), puis reprend à son premier ordre. Sans cette limite,

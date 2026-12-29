@@ -1,8 +1,10 @@
-import { createPlayer, serializeState } from "@o27/core";
+import { boostChoices, createPlayer, serializeState } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { BALANCE } from "@o27/data";
 import type { BoostTarget, Order, WaterId } from "@o27/data";
 import { describe, expect, it } from "vitest";
+import { doneNoteOf, stillDone } from "./doneNote";
+import type { DoneNote } from "./doneNote";
 import { isSameObject } from "./orderQueue";
 import { createStore } from "./store";
 import type { Remote } from "./store";
@@ -16,6 +18,7 @@ const WORKING: PlayerState = {
   ...{ tier: BALANCE.boost.tier, boostMs: 10 * HOUR },
   construction: { organelle: "wall", toLevel: 2, endsAt: 5 * HOUR, helped: false },
   research: { evolution: "venom", toLevel: 1, endsAt: 5 * HOUR },
+  rankResearch: { rank: 2, endsAt: 5 * HOUR },
 };
 
 const wear = (water: WaterId): Order => ({
@@ -165,6 +168,26 @@ describe("un refus d'accélérateur attend l'écouteur de sa cible (F-05)", () =
       });
     return { ...game, heard, hearing };
   }
+
+  it("un « Finir » refusé : la note née de la prévision se tait", async () => {
+    for (const [target, note] of [
+      ["research", { kind: "evolution", evolution: "venom", level: 1 }],
+      ["rankResearch", { kind: "rank", rank: 2 }],
+    ] as const) {
+      const { store, reply } = play(WORKING);
+      let last: DoneNote | null = null;
+      store.onEvents((events) => {
+        for (const event of events) last = doneNoteOf(event) ?? last;
+      });
+      const finish = boostChoices(store.getState(), target).at(-1)?.order;
+      if (finish === undefined) throw new Error("pas de « Finir »");
+      store.send(finish);
+      expect(stillDone(last, store.getState())).toEqual(note);
+      await reply(true, "noBoost");
+      expect(last).toEqual(note);
+      expect(stillDone(last, store.getState())).toBeNull();
+    }
+  });
 
   it("l'écouteur des évolutions seul monté ne l'emporte pas : le chantier le dit ensuite", async () => {
     const { store, heard, hearing, reply } = boosting();

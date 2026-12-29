@@ -45,7 +45,7 @@ export function tabPage(
   const stock = createElement(Stock, {
     ...{ state, lang: "fr", open: true, anchor: { current: null } },
     store: { onEvents: () => nothing },
-    ...{ onFresh: nothing, onOpenChest: nothing, onOrder: nothing },
+    ...{ onFresh: nothing, onOpenChest: nothing, onOrder: () => undefined },
   });
   return renderToStaticMarkup(
     createElement(TabPages, {

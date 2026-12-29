@@ -14,13 +14,13 @@ interface Props {
   readonly state: PlayerState;
   readonly lang: Lang;
   readonly target: BoostTarget;
-  readonly onOrder: (order: Order) => boolean | undefined;
+  readonly onOrder: (order: Order, at?: number) => boolean | undefined;
 }
 
 export function BoostTools({ state, lang, target, onOrder }: Props) {
   const [refused, answered] = useBoostRefused(target, boostWork(state, target));
-  const tap = useBoostTap((order) => {
-    answered(order, onOrder(order) !== false);
+  const tap = useBoostTap((order, at) => {
+    answered(order, onOrder(order, at) !== false);
   });
   const n = boostsReady(state);
   return (
@@ -47,7 +47,9 @@ export function BoostTools({ state, lang, target, onOrder }: Props) {
           </button>
         );
       })}
-      <UndoButton state={state} lang={lang} target={target} onOrder={onOrder} />
+      {target !== "rankResearch" && (
+        <UndoButton state={state} lang={lang} target={target} onOrder={onOrder} />
+      )}
       {refused !== null && (
         <p className="sheet-boost-refused" role="status" data-testid={`boost-refused-${target}`}>
           {translate(lang, refused)}

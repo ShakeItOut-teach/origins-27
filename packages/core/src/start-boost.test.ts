@@ -61,6 +61,24 @@ describe("l'heure offerte par le premier coffre (ADR 0236)", () => {
     expect(again.ok ? "accepté" : again.error).toBe("noBoost");
   });
 
+  it("elle ne sert qu'aux chantiers : la recherche des cellules filles attend le palier (ADR 0255)", () => {
+    const rank: PlayerState["rankResearch"] = { rank: 2, endsAt: NOW + 30 * MINUTE };
+    const at = (tier: number) => ({ ...building(opened(1), 5 * MINUTE), tier, rankResearch: rank });
+    const early = at(BALANCE.boost.tier - 1);
+    expect(boostChoices(early, "construction")).toHaveLength(1);
+    for (const goal of ["hour", "finish", "all", null] as const) {
+      const through = goal && { goal, what: "troopRank" as const, level: 2 };
+      const order: Order = {
+        ...{ type: "useBoost", target: "rankResearch" },
+        ...(through === null ? {} : { through }),
+      };
+      expect(applyOrder(early, order, NOW)).toEqual({ ok: false, error: "locked" });
+      expect(applyOrder(at(BALANCE.boost.tier), order, NOW).ok).toBe(true);
+    }
+    expect(boostChoices(early, "rankResearch")).toEqual([]);
+    expect(boostChoices(at(BALANCE.boost.tier), "rankResearch")).toHaveLength(1);
+  });
+
   it("au palier des accélérateurs, toute la réserve s'ouvre, l'heure entamée comprise", () => {
     const spent = boost(building(opened(HEROES.arrivalChests), 20 * MINUTE));
     if (!spent.ok) throw new Error(spent.error);

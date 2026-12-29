@@ -182,7 +182,12 @@ function served(first: PlayerState) {
           .find((one) => one.props["data-testid"] === "boost-whole-construction")
           ?.props.onClick({ timeStamp: 1000 });
       },
-      told: () => nodes().some((one) => one.props["data-testid"] === "boost-refused-construction"),
+      told: (): string | null => {
+        const line = nodes().find(
+          (one) => one.props["data-testid"] === "boost-refused-construction",
+        ) as ReactElement<{ readonly children?: unknown }> | undefined;
+        return line === undefined ? null : String(line.props.children);
+      },
       close: tools.unmount,
     };
   };
@@ -280,7 +285,7 @@ describe("le chantier en cours, en tête de la fiche de la file", () => {
     expect(player.told()).toBe(false);
   });
 
-  it("« Finir » refusé par le serveur, la fiche fermée : dit à sa réouverture, jamais sous le chantier suivant", async () => {
+  it("« Finir » refusé par le serveur, la fiche fermée : dit à sa réouverture, sans rien prêter au chantier suivant", async () => {
     const alone = working({ buildQueue: [] });
     const again = served(alone);
     const first = again.open();
@@ -288,7 +293,9 @@ describe("le chantier en cours, en tête de la fiche de la file", () => {
     expect(again.store.getState().construction).toBeNull();
     first.close();
     await again.refuse(alone, "noBoost");
-    expect(again.open().told()).toBe(true);
+    expect(again.open().told()).toBe(
+      "Rien n’a été accéléré\u00A0: vos accélérateurs ne suffisent plus. Les coffres en donnent.",
+    );
 
     const later = served(alone);
     const sheet = later.open();
@@ -299,7 +306,9 @@ describe("le chantier en cours, en tête de la fiche de la file", () => {
       buildQueue: [],
       construction: { organelle: "vacuole", toLevel: 7, endsAt: NOW + HOUR, helped: false },
     });
-    expect(later.open(next).told()).toBe(false);
+    expect(later.open(next).told()).toBe(
+      "Rien n’a été dépensé\u00A0: ce chantier n’était plus en cours.",
+    );
   });
 
   it("aucun bouton ni légende des accélérateurs avant leur palier (F-03)", () => {
