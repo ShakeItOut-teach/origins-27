@@ -1,7 +1,7 @@
 import { HEROES } from "@o27/data";
-import type { Order } from "@o27/data";
+import type { HeroId, Order } from "@o27/data";
 import { openHeroChests } from "./hero-chests";
-import { followHero } from "./fight-essences";
+import { followHero, poured } from "./fight-essences";
 import { devourHero } from "./hero-devour";
 import { starUpHero } from "./hero-stars";
 import { assignHero } from "./heroes";
@@ -21,6 +21,17 @@ export function isHeroOrder(order: Order): order is HeroOrder {
   return HERO_ORDERS.some((type) => type === order.type);
 }
 
+function devoured(
+  state: PlayerState,
+  eater: HeroId,
+  eaten: HeroId,
+): Step | { readonly error: OrderErrorCode } {
+  const meal = devourHero(state, eater, eaten);
+  if ("error" in meal) return meal;
+  const step = poured(meal.state, state.now);
+  return { state: step.state, events: [...meal.events, ...step.events] };
+}
+
 export function heroOrder(
   state: PlayerState,
   order: HeroOrder,
@@ -35,7 +46,7 @@ export function heroOrder(
     case "devourHero":
       return state.tier < HEROES.growTier
         ? { error: "locked" }
-        : devourHero(state, order.eater, order.eaten);
+        : devoured(state, order.eater, order.eaten);
     case "followHero":
       return followHero(state, order.hero);
   }

@@ -241,6 +241,20 @@ describe("le héros suivi", () => {
     expect(follow(full, LEGEND)).toMatchObject({ ok: false, error: "maxStars" });
   });
 
+  it("le héros suivi, dévoré, reçoit aussitôt les essences qui attendaient", () => {
+    const eater: HeroId = "heros-megalodon";
+    const full = play(holding(player(LEGEND), 0, HEROES.maxStars), hunt("e:2", T0));
+    expect([cells(full), waiting(full)]).toEqual([0, 3]);
+    const owned = {
+      [LEGEND]: { level: 30, stars: HEROES.maxStars, experience: 0 },
+      [eater]: { level: 1, stars: 0, experience: 0 },
+    };
+    const ready = { ...full, heroes: { ...full.heroes, owned } };
+    const step = applyOrder(ready, { type: "devourHero", eater, eaten: LEGEND }, ready.now);
+    if (!step.ok) throw new Error(step.error);
+    expect([cells(step.state), waiting(step.state)]).toEqual([3, 0]);
+  });
+
   it("un Mythique ne se suit pas ; un héros de chaque autre rareté, si", () => {
     const mythic = follow(player(), "heros-megalodon");
     expect(HEROES.heroes["heros-megalodon"].rarity).toBe("mythic");

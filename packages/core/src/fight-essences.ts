@@ -104,7 +104,7 @@ function settled(state: PlayerState, event: GameEvent): PlayerState {
   return withEssences(state, { attackers: Object.fromEntries(left) });
 }
 
-function poured(state: PlayerState, at: number): Step {
+export function poured(state: PlayerState, at: number): Step {
   const { followed, waiting } = essencesOf(state.heroes);
   if (followed === null) return { state, events: [] };
   const given = Math.min(waiting, essencesWanted(state.heroes, followed));
