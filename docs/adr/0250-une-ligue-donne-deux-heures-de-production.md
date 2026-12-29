@@ -13,8 +13,6 @@ Complétée par l'ADR 0259 (29/12/2026) : le concours de la semaine donne aussi 
 
 Changé en partie par l'ADR 0263 (29/12/2026) : la fiche de la ligue dit le temps qui reste, et non « À minuit » ; le classement ouvert a son nom et son « ? », qui dit les points.
 
-Changé en partie par l'ADR 0256 (28/12/2026) : la borne des étoiles de héros du monde 27 passe de 38 à 39.
-
 ## Contexte
 
 Au jour 6, en ligue Chasseur, minuit rapportait 150 sucres, 75 briques et 15 protéines à un joueur qui avait 74 066 sucres
@@ -151,7 +149,6 @@ plus et peuvent durer plus, et qu'un chantier en file garde son prix, pas sa dur
   sort des eaux au jour 23 au plus tôt, sauf dans un monde sur huit au plus, au jour 22 (monde 66 aujourd'hui). Chacun se compte à part : aucun ne peut être en avance dans deux mondes.
 - L'exception nommée du monde 77 (ADR 0200) disparaît dans ce compte : gardée à côté, elle aurait permis deux mondes au pilleur. Il y sort maintenant au jour 23.
 - `packages/bots/src/human.test.ts`, monde 27 : premier 4 jours au plus (3 avant), 38 étoiles de héros au plus (34 avant).
-  Le 28/12/2026, la borne des étoiles est passée à 39 : ADR 0256.
 
 Dans les huit mondes et le monde 27, rien d'autre ne bouge : jours 22 à 24 du monde 27, récolteur au jour 25 au plus tôt, 60 visites à court au plus.
 
