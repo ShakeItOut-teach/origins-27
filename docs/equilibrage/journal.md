@@ -6829,7 +6829,7 @@ Une absence d'une demi-heure rapporte donc moins qu'avant : c'est le prix des 6 
 
 Sa puissance bouge de +0,2 % ± 0,2, celle du joueur à dix visites de +0,1 % ± 0,2.
 
-**Deux contrôles rouges dans le monde témoin (27).** Le propriétaire a accepté 39 étoiles le 28/12/2026 ; les lignées restent à trancher. Les mêmes mesures dans 25 mondes :
+**Deux contrôles rouges dans le monde témoin (27).** Le propriétaire a accepté 39 étoiles le 28/12/2026, et le milieu de huit parties pour les lignées le 29/12/2026 (fin de l'entrée). Les mêmes mesures dans 25 mondes :
 
 | Mesure                                                  | borne      | monde 27      | 25 mondes, avant  | 25 mondes, après  |
 | ------------------------------------------------------- | ---------- | ------------- | ----------------- | ----------------- |
@@ -6916,12 +6916,50 @@ Celui qui vient deux fois et pille une fois ne dépasse personne de plus présen
 50 % qui interdisent une attaque entre humains : à la fermeture, dix visites pourrait l'attaquer dans 4 mondes sur 9 au lieu de 0, quatre visites dans 9 au lieu de 3, le grand pilleur dans 1 au lieu de 0. Sans pillage, dix visites dans 2
 au lieu de 0, quatre visites dans 5 au lieu de 0. À une visite, jamais.
 
-L'ADR 0073 voulait que deux visites sans pillage ne dépassent pas le rang 50 à 100. C'était déjà manqué avant (rang médian 39) ; ce l'est davantage (21). Aucun contrôle ne surveille ce rang.
+L'ADR 0073 voulait que deux visites sans pillage ne dépassent pas le rang 50 à 100. C'était déjà manqué avant (rang médian 39) ; ce l'est davantage (21). Aucun contrôle ne surveille ce rang ; le propriétaire garde les 24 heures (plus bas).
 
 **Les duels du grand pilleur**, mêmes 96 mondes : 96 gagnés sur 96 par le grand pilleur, marge médiane 20,7 (20,5 le 28/12/2026), aucune sous 5. Dix visites y a tout au rang 20 avant le jour 22 dans 8 mondes (13 le 28/12/2026, 12 avant la revue). Avec les 24 mondes
 du dessus : 11 sur 120, contre 14 le 28/12/2026 et 16 avant la revue.
 
 **Le monde témoin (27) et 24 autres.** Étoiles à dix visites : 39 dans le monde 27 (39 au plus), 40,3 en moyenne. Coffres de héros : 424 dans le monde 27, 421 en moyenne. Dans le monde 27, une seule lignée gagne ses 8 rencontres, celle du récolteur, au lieu de
-deux ; dans les 25 mondes, 8 parties sur 100, comme avant la revue (3 le 28/12/2026). Ce contrôle attend toujours le propriétaire.
+deux ; dans les 25 mondes, 8 parties sur 100, comme avant la revue (3 le 28/12/2026).
+
+**Et si la récolte automatique s'arrêtait plus tôt ?** Mesuré le 29/12/2026 sur les neuf mêmes mondes. Rang médian, puis puissance moyenne en milliers :
+
+| Limite d'absence                  | deux visites, sans pillage | deux visites, un pillage | une visite, un pillage |
+| --------------------------------- | -------------------------- | ------------------------ | ---------------------- |
+| le 28/12/2026, sans relance seule | 39 · 78                    | 36 · 82                  | 347 · 10               |
+| **24 heures (gardé)**             | **21 · 102**               | **12 · 116**             | **150 · 38**           |
+| 12 heures                         | 23 · 103                   | 13 · 113                 | 305 · 18               |
+| 8 heures                          | 26 · 98                    | 17 · 102                 | 296 · 16               |
+| 4 heures                          | 28 · 94                    | 14 · 102                 | 333 · 13               |
+| une seule relance par absence     | 28 · 92                    | 23 · 97                  | 330 · 12               |
+| 4 heures, moitié de butin         | 31 · 85                    | 22 · 91                  | 340 · 12               |
+| aucune relance                    | 35 · 85                    | 32 · 83                  | 330 · 12               |
+
+Toutes les limites de date tiennent dans les huit cas, et la première heure ne change pas. Dans 24 autres mondes, rangs médians le 28/12/2026 : 37, 40 et 332 ; avec 4 heures : 24, 18 et 305. Le propriétaire garde les 24 heures.
+
+**Réunie avec le concours de la semaine (ADR 0259 et 0262).** Avant : `main` ff357f31. Après : 26ab4322b. Huit mondes du contrôle, puis le 27 :
+
+| Mesure                                  | `main`                     | réunie                     |
+| --------------------------------------- | -------------------------- | -------------------------- |
+| récolteur, tout au rang 20              | 25 26 27 26 25 25 26 27 26 | 26 26 27 26 25 24 26 26 25 |
+| dix visites, jours premier, sur 19      | 6 5 9 6 9 9 7 6 4          | 9 4 6 8 15 9 6 6 5         |
+| dix visites, tout au rang 20, réunie    |                            | 23 22 23 23 22 22 22 24 23 |
+| grand pilleur, tout au rang 20, réunie  |                            | 22 22 23 22 25 22 22 22 23 |
+| quatre visites, tout au rang 20, réunie |                            | 22 22 22 22 22 22 22 23 22 |
+
+Deux contrôles y deviennent rouges : un récolteur au jour 24, et cinq jours premier dans le monde 27 pour quatre permis. Dans 48 autres mondes (graines 100 à 147), écart dans le même monde ± erreur type : récolteur +0,50 jour ± 0,18, et
+avant le jour 25 dans 6 mondes au lieu de 11 ; dix visites, +0,15 jour premier ± 0,18, et −0,17 jour ± 0,16 pour tout au rang 20. La branche n'accélère donc pas le récolteur : c'est le tirage. **Aucun réglage n'a été cherché pour faire passer ces
+parties-là.** Avec l'accord du propriétaire (ADR 0236), le récolteur, le premier du classement et les lignées se jugent au milieu des huit mondes.
+
+Étoiles à dix visites dans le monde 27 : 32 au lieu de 39, parce que le classement ne donne plus de coffres de héros. La limite reste à 38.
+
+**Contre-épreuves**, réglage faussé exprès puis remis : brachiosaure à 20/70, médiane de 8 rencontres gagnées sur 8, rouge ; armées des Spécimens à −15 % dès le jour 17, 10,5 jours premier, rouge ; niveaux 13 à 20 à 120 % et 115 %, récolteur au
+jour 20, rouge. Réglages qui ne suffisent pas à faire rougir le contrôle visé : ankylosaure à 50/60 ou 20/70 ; niveaux 13 à 20 à 127 % et 126 %.
+
+**Près de la limite :** parmi six lots de huit autres mondes, un dépasse les 9 jours premier (un aussi avant), et deux ont deux mondes au jour 21 à dix visites au lieu d'un permis (un avant).
+
+**Pour rejouer :** `C:/Users/thier/Desktop/origins-27/reports/debut-sans-attente/absence-et-48-mondes/LISEZ-MOI.txt`, hors du dépôt.
 
 **Pas mesuré :** un océan plein d'humains, les attaques subies en cours de saison par qui vient peu, et de vrais joueurs dans leur première heure.

@@ -4,8 +4,8 @@ Date : 2026-12-29 · État : acceptée pour les quatre demandes du propriétaire
 confirmer. Branche `debut-sans-attente`, partie de l'heure de jeu réel et de la récompense de ligue réunies (70e84f39).
 **Change le point 5 de l'ADR 0248** (la réserve de 3 points), et l'ADR 0246 sur la récolte automatique après l'heure.
 Change en partie l'ADR 0219 (point 11 : l'heure offerte sert aux chantiers dès le palier 1), l'ADR 0161 (points 2 et 7 : la récolte automatique repart
-aussi sans retour, et l'heure d'une place libre suit la vraie partie), l'ADR 0200 (l'heure où les organites du niveau 2 sont prêts), l'ADR 0250 (39 étoiles
-de héros), l'ADR 0244 (points 3, 6 et 8 : ces boutons paraissent dans la file avant le palier des accélérateurs, et la phrase de refus) et l'ADR 0080
+aussi sans retour, et l'heure d'une place libre suit la vraie partie), l'ADR 0200 (l'heure où les organites du niveau 2 sont prêts), l'ADR 0250 (les jours
+où le joueur à dix visites est premier), l'ADR 0240 (la date du récolteur), l'ADR 0145 (trois contrôles jugés au milieu de huit parties), l'ADR 0073 (la cible du joueur paisible), l'ADR 0244 (points 3, 6 et 8 : ces boutons paraissent dans la file avant le palier des accélérateurs, et la phrase de refus) et l'ADR 0080
 (décision 2 : l'ordre des accélérateurs s'ouvre dès le palier 1). Complète l'ADR 0255.
 
 ## Contexte
@@ -48,7 +48,7 @@ Sa réponse, le 28/12/2026 (l'autre question portait sur la sortie des eaux du g
 4. **La récolte automatique garde 6 points, et repart seule** quand l'énergie est revenue, qu'un lieu est reposé et qu'il y a de la place.
    Allumée sans sortie dehors, ou éteinte puis rallumée, elle attend de la même façon : elle part à la jauge pleine.
    **« Quand l'énergie revient » veut dire : jauge pleine** (choix de Claude, à confirmer). Voir « Pourquoi attendre la jauge pleine ».
-5. **Elle attend le joueur un jour au plus après son dernier signe** (choix de Claude). Au-delà, un simple passage la relance dans les vingt minutes, et
+5. **Elle attend le joueur un jour au plus après son dernier signe** (choix de Claude, gardé par le propriétaire : voir « 24 heures, mesurées puis gardées »). Au-delà, un simple passage la relance dans les vingt minutes, et
    son premier ordre tout de suite. Sans cette limite, rattraper 26 jours d'absence demandait jusqu'à 3 800 tours de calcul et 4 secondes au serveur (règle B-22).
 6. **Tant que la première heure remplit l'énergie, elle ne repart pas d'elle-même** (choix de Claude). Un retour de récolte la relance comme avant, mais rien ne la
    réveille entre deux : elle prenait les lieux proches avant le joueur, et l'attente de la première heure remontait de 14 min 32 à
@@ -72,6 +72,83 @@ l'aide et les nouveautés disent qu'elle repart seule quand l'énergie est plein
 
 Les chiffres sont dans `packages/data` : `expedition.bands`, `boost.startMinutes` (60), `energy.autoKept` (6) et
 `expedition.autoAwayHours` (24).
+
+## 24 heures, mesurées puis gardées
+
+La relance rend surtout service à qui vient peu. Une limite plus courte a donc été mesurée. Question posée au propriétaire le 29/12/2026 :
+
+> « Es-tu d'accord pour que la récolte automatique s'arrête 4 h après la dernière visite, au lieu de 24 h ? »
+
+Sa réponse : « La récolte me va laissons comme ça. » **Les 24 heures restent.** Il avait sous les yeux le rang de qui vient deux fois sans piller : 39 avant, 21 avec 24 heures, 28 avec 4 heures.
+
+Neuf mondes, les huit du contrôle et le 27. Rang médian, puis puissance moyenne en milliers :
+
+| Limite        | deux visites, sans pillage | deux visites, un pillage | une visite, un pillage |
+| ------------- | -------------------------- | ------------------------ | ---------------------- |
+| avant         | 39 · 78                    | 36 · 82                  | 347 · 10               |
+| **24 heures** | **21 · 102**               | **12 · 116**             | **150 · 38**           |
+| 12 heures     | 23 · 103                   | 13 · 113                 | 305 · 18               |
+| 8 heures      | 26 · 98                    | 17 · 102                 | 296 · 16               |
+| 4 heures      | 28 · 94                    | 14 · 102                 | 333 · 13               |
+
+Les joueurs plus présents ne changent presque pas, et toutes leurs dates restent dans les limites. La première heure est la même. Sans aucune relance pendant l'absence, qui ne pille pas
+resterait au rang 35 : la limite ne suffit donc pas à le ramener à sa place d'avant.
+
+**Écart assumé avec l'ADR 0073.** Le propriétaire y disait : « Ceux qui ne pillent pas et restent tranquillent ne peuvent pas atteindre plus que le top 50/100 ». Ce
+n'était déjà pas tenu avant (rang 39), ça l'est moins (21). Il lui a été dit que sa règle ne l'était déjà pas, et il a choisi de laisser ainsi. La ramener à 50 demanderait un autre réglage.
+
+Relevés et outils, hors du dépôt : `C:/Users/thier/Desktop/origins-27/reports/debut-sans-attente/absence-et-48-mondes/LISEZ-MOI.txt`.
+
+## Trois contrôles jugés au milieu de huit parties
+
+Trois contrôles d'équilibre sont devenus rouges sans que le jeu aille de travers : ils se jugeaient sur une seule partie, ou sur la pire des huit. Aucun prix ni aucun gain n'a été
+retouché pour faire passer ces parties-là : ce serait choisir un tirage.
+
+**Le tournoi.** « À armée égale, aucune lignée ne gagne toutes ses rencontres » se jugeait dans le monde 27 à chaque contrôle, et déjà en médiane sur les huit mondes. Question posée le 29/12/2026 :
+
+> « Es-tu d'accord pour que le contrôle du tournoi se juge sur le milieu de huit parties d'essai au lieu d'une seule, sans changer la limite ? »
+
+Sa réponse : « Oui pour la moyenne. » « Moyenne » est lu comme le milieu de la question, donc la médiane, comme les autres contrôles des huit mondes (ADR 0145). La limite ne bouge pas.
+`packages/bots/mondes/equilibre.test.ts` juge maintenant les quatre joueurs, le paisible compris, que seul le monde 27 regardait.
+
+**Le récolteur, et le premier du classement.** Rouges après la réunion avec le concours de la semaine (ADR 0259 et 0262), alors que chaque version passait seule : le récolteur finit au jour 24 dans un monde sur huit, et
+le joueur à dix visites est premier 5 jours dans le monde 27. Question posée le 29/12/2026 :
+
+> « Es-tu d'accord pour que ces deux contrôles, le récolteur et le joueur très présent, se jugent sur le milieu de huit parties, avec les limites de la colonne « Proposé » ? »
+>
+> | Contrôle                                                                | Aujourd'hui                                        | Proposé                                                                    |
+> | ----------------------------------------------------------------------- | -------------------------------------------------- | -------------------------------------------------------------------------- |
+> | Le récolteur a tout fini                                                | jour 25 au plus tôt, dans chacune des huit parties | jour 25 au plus tôt, au milieu des huit, et toujours après le gros pilleur |
+> | Un joueur très présent (dix visites par jour) est premier du classement | 4 jours au plus, dans une seule partie             | moins d'un jour sur deux, soit 9 jours sur 19 au plus, au milieu des huit  |
+
+Sa réponse : « Oui d'accord ». Il lui a été dit que la deuxième limite devient vraiment plus souple, et que le jeu en ligne est déjà à 6,5 jours au milieu.
+
+- **« Toujours après le gros pilleur »** reste jugé dans chaque monde, avec la clause déjà acceptée de l'ADR 0240 : ou le même jour, si celui-ci finit au jour 25.
+- **Les 4 jours** venaient de sa réponse du 28/12/2026 (ADR 0250) : c'est elle qui change. Le 25/12/2026, il acceptait déjà qu'un joueur très actif reste premier plus de trois jours en fin de
+  saison (ADR 0197, question 68). Les 19 jours vont du jour 9 au jour 27.
+- Aucune autre limite ne bouge.
+
+Dans 48 autres mondes, `main` (ff357f31) puis la branche réunie avec elle :
+
+| Mesure                                            | main           | réunie           | écart dans le même monde |
+| ------------------------------------------------- | -------------- | ---------------- | ------------------------ |
+| récolteur, tout au rang 20                        | jour 25,4      | jour 25,9        | +0,50 ± 0,18             |
+| récolteur, avant le jour 25                       | 11 mondes      | 6 mondes         |                          |
+| dix visites, jours premier                        | 7,7, médiane 7 | 7,8, médiane 7,5 | +0,15 ± 0,18             |
+| dix visites, premier plus de 4 jours              | 43 mondes      | 40 mondes        |                          |
+| dix visites, tout au rang 20                      | jour 22,7      | jour 22,6        | −0,17 ± 0,16             |
+| six lots de huit mondes, un récolteur avant le 25 | 5 lots rouges  | 4 lots rouges    |                          |
+| six lots de huit mondes, récolteur en médiane     | aucun rouge    | aucun rouge      |                          |
+| six lots de huit mondes, premier plus de 9 jours  | 1 lot rouge    | 1 lot rouge      |                          |
+
+La branche ralentit donc le récolteur, et `main` passait ses huit mondes par chance. **Le contrôle du premier du classement reste près de sa limite** : un lot de huit mondes sur six la dépasse, avant comme après.
+
+**Chacun peut encore échouer**, essayé avec un réglage faussé exprès puis remis :
+
+- le tournoi : un brachiosaure à 20/70, que le schéma accepte, gagne ses 8 rencontres au milieu des huit mondes. L'ancien ankylosaure (50/60), trop fort au 21/12/2026 (ADR 0145), ne le fait plus rougir ;
+- le premier du classement : des armées de Spécimens plus faibles de 15 % à partir du jour 17 donnent 10,5 jours, et seul ce contrôle rougit ;
+- le récolteur : des niveaux 13 à 20 à 120 % du prix et 115 % de la durée du précédent le font finir au jour 20. Avec ceux d'avant l'ADR 0250 (127 et 126 %), il reste au jour 25 et ce sont
+  les dates du joueur à dix visites et du grand pilleur qui rougissent.
 
 ## Une seule règle pour la réserve
 
@@ -121,13 +198,15 @@ servent. Une absence qu'un combat entre joueurs a déjà fait avancer est sous-c
 
 ## 39 étoiles de héros dans la partie témoin
 
-Dans le monde 27, le joueur à dix visites ouvre 424 coffres de héros au lieu de 413 et peut payer 39 étoiles, pour 38 permises (ADR 0250). Question posée au
+Avant la réunion avec le concours, le joueur à dix visites du monde 27 ouvrait 424 coffres de héros au lieu de 413 et pouvait payer 39 étoiles, pour 38 permises (ADR 0250). Question posée au
 propriétaire :
 
 > « Es-tu d'accord pour que cette limite passe de 38 à 39 étoiles de héros par saison ? »
 
-Sa réponse, le 28/12/2026 : « Oui pour les 39 étoiles et oui à la détection des robots ». La borne de `packages/bots/src/human.test.ts` passe à 39 ; aucune autre
-ne bouge. Dans 25 mondes, la moyenne passe de 39,9 à 40,3 étoiles.
+Sa réponse, le 28/12/2026 : « Oui pour les 39 étoiles et oui à la détection des robots ». Dans 25 mondes, la moyenne passait de 39,9 à 40,3 étoiles.
+
+**Cet accord n'a pas servi.** Depuis que le classement ne donne plus de coffres de héros (ADR 0262), ce joueur paie 32 étoiles dans le monde 27 : la borne de
+`packages/bots/src/human.test.ts` reste à 38, celle de l'ADR 0250.
 
 ## Ce qui a été écarté
 
@@ -144,7 +223,9 @@ Tableaux avant et après dans `docs/equilibrage/journal.md`, « Le début sans a
 
 - **Première heure, qui joue bien** : 27 min 14 d'attente avant, 14 min 32 après ; la plus longue, 2 min 25 puis 1 min 44.
 - **Première heure, guidé** (une sortie à la fois) : 25 min 43, puis 15 min 45. Sa plus longue attente ne baisse pas : 2 min 31, puis 2 min 36.
-- **Les huit mondes du contrôle** : tout tient, sans changer une borne ni un prix.
+- **Les huit mondes du contrôle** : aucun prix changé ; trois contrôles changés avec l'accord du propriétaire, voir « Trois contrôles jugés au milieu de huit parties ».
+- **Réunie avec le concours de la semaine** (ADR 0259 et 0262), les chiffres ci-dessous, mesurés avant, tiennent : deux visites sans pillage, rang médian 22 ; deux visites et un pillage, 13 ; grand pilleur à 135 % du
+  récolteur. Dans deux lots de huit mondes sur six, deux mondes au lieu d'un finissent avant le jour 22 à dix visites (un lot sur six dans `main`) : ce contrôle-là aussi est près de sa limite.
 - **Dans vingt-quatre autres mondes** que le contrôle ne joue pas, contre la version en ligne le 28/12/2026 : dix visites a tout au rang 20 avant le jour 22 dans 3 mondes au lieu de 1 ; le grand pilleur sort des eaux avant le jour 23 dans 4 au lieu
   de 2 ; le récolteur a tout au rang 20 avant le jour 25 dans 2 au lieu de 4. La tolérance d'un monde sur huit (ADR 0250), jugée sur les huit mondes du contrôle, vaudrait ici 3 mondes, et aucun pour le récolteur.
 - **Le grand pilleur reste le plus puissant** dans les 24 mondes, devant dix visites et devant le récolteur. Il gagne aussi ses 96 duels sur 96 contre le joueur à dix visites, comme avant. Dans ces 96 mondes-là, dix visites a tout au rang 20 avant le jour 22 dans 8 au lieu
@@ -169,4 +250,5 @@ Tableaux avant et après dans `docs/equilibrage/journal.md`, « Le début sans a
   Celui qui ne récolte jamais est joué deux fois. Sans « Finir », jamais plus de 3 minutes sans chantier, comme avant. Avec « Finir », il attend une fois
   5 min 02 vers la seizième minute ; dans la version d'avant, il attendait 4 min 12 à partir de 18 min 31, juste après la fin du contrôle. Entre les deux mêmes
   chantiers, 5 min 03 dans les deux cas. Sur une heure, 55 min 52 sans rien à faire au lieu de 55 min 45, et 23 niveaux au lieu de 20.
+- `packages/bots/mondes/equilibre.test.ts` : le récolteur, le premier du classement et les lignées du tournoi, au milieu des huit mondes ; le récolteur après le grand pilleur dans chacun.
 - `scripts/essais/debut-sans-attente.cjs` : les écrans, à trois largeurs, dans les deux langues.

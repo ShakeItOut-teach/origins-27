@@ -5,7 +5,7 @@ sont à confirmer. Branche `recompense-de-ligue`, partie de `heure-de-jeu-reel` 
 **Change l'ADR 0135** (d'où viennent les coffres de héros). **Change en partie** les ADR 0141 et 0145 (le prix et la
 durée des niveaux 6 à 20), 0142 et 0200 (les dates des huit mondes), 0173 (les étoiles d'une saison). **Complète** les ADR 0139 et 0145 (le contenu des
 coffres), et 0015 (qui compte dans l'océan). Les dix invités de l'ADR 0192 comptent comme les autres.
-Changée en partie par l'ADR 0236 (29/12/2026) : 39 étoiles de héros au plus dans le monde 27, au lieu de 38.
+Changée en partie par l'ADR 0236 (29/12/2026) : le joueur à dix visites est premier 9 jours sur 19 au plus au milieu des huit mondes, au lieu de 4 jours dans le monde 27.
 
 Complétée par l'ADR 0259 (29/12/2026) : le concours de la semaine donne aussi des heures de production et des coffres de héros, par la même courbe.
 
