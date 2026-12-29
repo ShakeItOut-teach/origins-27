@@ -4,7 +4,9 @@
  * identifiant, donc jamais compté deux fois. Ses tests sont ceux du jeu branché sur le serveur
  * (`remote.test.ts`).
  */
+import { DAY_MS } from "@o27/core";
 import type { PlayerState } from "@o27/core";
+import { ORDER_RECEIPTS } from "@o27/data";
 import type { Order, OrderType } from "@o27/data";
 import { subscriber } from "./subscriber";
 
@@ -177,17 +179,31 @@ export function createOrderQueue(deps: {
 }
 
 interface QueueDeps {
-  readonly remote?: { readonly sendOrder: (id: string, order: Order) => Promise<OrderReply> };
+  readonly remote?: {
+    readonly sendOrder: (id: string, order: Order) => Promise<OrderReply>;
+    readonly fetchState: () => Promise<Pick<OrderReply, "state">>;
+  };
   readonly newId?: () => string;
+  readonly clock: () => number;
+}
+
+function sendWhileKnown(remote: NonNullable<QueueDeps["remote"]>, clock: () => number) {
+  let first = { id: "", at: 0 };
+  return async (id: string, order: Order): Promise<OrderReply> => {
+    if (first.id !== id) first = { id, at: clock() };
+    if (clock() - first.at < ORDER_RECEIPTS.resendDays * DAY_MS) return remote.sendOrder(id, order);
+    const { state } = await remote.fetchState();
+    return { state, refused: true };
+  };
 }
 
 export function queueOf(
-  { remote, newId }: QueueDeps,
+  { remote, newId, clock }: QueueDeps,
   adopt: (server: PlayerState) => void,
 ): OrderQueue | null {
   if (remote === undefined) return null;
   return createOrderQueue({
-    send: (id, order) => remote.sendOrder(id, order),
+    send: sendWhileKnown(remote, clock),
     newId: newId ?? (() => crypto.randomUUID()),
     adopt,
   });
