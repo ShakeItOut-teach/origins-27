@@ -72,23 +72,28 @@ L'exemple de l'ADR 0236 (brachiosaure à 20/70) ne le fait plus rougir : 7,25 au
 
 ## Ce qui reste ouvert
 
-- **À armée égale, une lignée qui défend perd presque toujours chez le grand pilleur**, et une lignée qui attaque chez le paisible. Chez le grand pilleur, cela vient de la limite du héros : elle additionne l'attaque et la
-  défense de l'unité APEX, alors que la défense compte triple entre lignées. Une lignée qui attaque a donc droit à un plus gros héros. Avec le même héros pour toutes, c'est l'inverse : sur quarante mondes, l'ankylosaure passe
-  de 0,6 à près de 7 rencontres gagnées sur 8, et le tyrannosaure de 5,9 à moins de 1. De 40 à 99 %, chez les joueurs qui attaquent, déplacer cette limite fait passer l'avantage d'un camp à l'autre ; à 90 % avec les essences,
-  le grand pilleur est à 8 et le contrôle redevient rouge. **Plus bas, les lignées se rapprochent**, mais le héros pèse moins, et le contrôle de sa part (5 % de l'armée pour son unité, au moins) rougirait dès 40 %.
-  C'est une règle du jeu : au propriétaire de dire si elle doit changer.
+- **À armée égale, les lignées qui défendent gagnent peu chez le grand pilleur, et celles qui attaquent chez le paisible** (tableau plus haut). Chez le grand pilleur, cela vient de la limite du héros : elle additionne
+  l'attaque et la défense de l'unité APEX, alors que la défense compte triple entre lignées. Une lignée qui attaque a donc droit à un plus gros héros. Avec la même limite pour toutes, c'est l'inverse : sur quarante mondes,
+  l'ankylosaure passe de 0,6 à près de 7 rencontres gagnées sur 8, et le tyrannosaure de 5,9 à moins de 1.
 
-  Rencontres gagnées sur 8, de la lignée la plus faible à la plus forte, sur quarante mondes sans les essences ; elles déplacent ces nombres de 0,2 au plus. Part de l'unité du héros au milieu des huit mondes :
+  Ce que donnerait une autre limite : rencontres gagnées sur 8, de la lignée la plus faible à la plus forte, sur les mêmes quarante mondes, sans les essences (avec elles, 0,2 d'écart au plus) ; et part de l'unité du héros dans
+  l'armée, au milieu des huit mondes, que le contrôle veut à 5 % ou plus.
 
-  | Limite du héros | grand pilleur | dix visites | récolteur | paisible  | part du héros, grand pilleur et dix visites |
-  | --------------- | ------------- | ----------- | --------- | --------- | ------------------------------------------- |
-  | 50 % (le jeu)   | 0,6 à 7,0     | 1,0 à 6,7   | 0,6 à 5,8 | 0,1 à 6,0 | 6,5 et 5,5 %                                |
-  | 40 %            | 0,6 à 7,0     | 0,8 à 6,8   | 0,8 à 6,3 | 0,1 à 6,0 | 5,6 et 4,4 %                                |
-  | 25 %            | 3,0 à 4,6     | 3,0 à 4,6   | 2,1 à 5,0 | 0,7 à 5,8 | 3,6 et 2,8 %                                |
-  | 20 %            | 1,9 à 4,8     | 1,9 à 4,8   | 3,2 à 4,5 | 1,9 à 5,4 | 2,9 et 2,3 %                                |
+  | Limite        | grand pilleur | dix visites | récolteur | paisible  | part du héros, grand pilleur | part du héros, dix visites |
+  | ------------- | ------------- | ----------- | --------- | --------- | ---------------------------- | -------------------------- |
+  | 90 %          | 0,2 à 6,7     | 0,1 à 6,7   | 0,3 à 6,0 | 0,1 à 6,0 | 6,53 %                       | 6,56 %                     |
+  | 50 % (le jeu) | 0,6 à 7,0     | 1,0 à 6,7   | 0,6 à 5,8 | 0,1 à 6,0 | 6,53 %                       | 5,50 %                     |
+  | 46 %          | 0,6 à 7,4     | 0,7 à 6,7   | 1,2 à 6,2 | 0,1 à 6,0 | 6,38 %                       | 5,08 %                     |
+  | 45 %          | 0,5 à 7,5     | 0,7 à 6,8   | 1,4 à 6,2 | 0,1 à 6,0 | 6,26 %                       | 4,97 %                     |
+  | 25 %          | 3,0 à 4,6     | 3,0 à 4,6   | 2,1 à 5,0 | 0,7 à 5,8 | 3,58 %                       | 2,83 %                     |
+  | 20 %          | 1,9 à 4,8     | 1,9 à 4,8   | 3,2 à 4,5 | 1,9 à 5,4 | 2,88 %                       | 2,27 %                     |
+  | 10 %          | 0,4 à 6,2     | 0,2 à 6,2   | 0,8 à 5,4 | 0,3 à 5,5 | 1,46 %                       | 1,15 %                     |
+
+  Parmi les vingt-cinq limites essayées, de 0 à 99 %, l'écart le plus petit est à 25 % pour le grand pilleur et dix visites, et à 20 % pour le récolteur et le paisible. À 45 % et moins, le contrôle de la part du héros rougirait.
+  À 90 % avec les essences, c'est celui des lignées. C'est une règle du jeu : au propriétaire de dire si elle doit changer.
 
 - **Face aux autres joueurs, la lignée ne pèse presque rien.** Contre les 15 autres robots actifs des huit mondes, le grand pilleur gagne 76 ou 77 rencontres sur 100 dans toutes les lignées sans les essences, 75 ou 76 avec ;
-  le joueur à dix visites, 23 ou 24 sans, 23 à 25 avec. C'est ce que le propriétaire a voulu : « 30A : pas de contre » (ADR 0111). Rien ne presse donc.
+  le joueur à dix visites, 23 ou 24 sans, 23 à 25 avec. Le propriétaire n'a pas voulu de contre entre lignées : « 30A : pas de contre » (ADR 0111).
 
 ## Vérifier
 
