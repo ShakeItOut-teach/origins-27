@@ -6,6 +6,7 @@ import type { Arrival as ArrivalNow } from "./Arrival";
 import type { ApexSheet as ApexSheetNow, MuseumSheet as MuseumSheetNow } from "./ApexSheets";
 import type { CellCanvas as CellCanvasNow } from "../cell/CellCanvas";
 import type { CheatPanel as CheatPanelNow } from "./CheatPanel";
+import type { ContestSheet as ContestSheetNow } from "./ContestSheet";
 import type { EventsSheet as EventsSheetNow } from "./EventsSheet";
 import { createPart, failedAction } from "../game/lazyPart";
 import type { PartGap } from "../game/lazyPart";
@@ -59,6 +60,9 @@ const cellCanvas = createPart(() =>
   import("../cell/CellCanvas").then((module) => module.CellCanvas),
 );
 const cheatPanel = createPart(() => import("./CheatPanel").then((module) => module.CheatPanel));
+const contestSheet = createPart(() =>
+  import("./ContestSheet").then((module) => module.ContestSheet),
+);
 const eventsSheet = createPart(() => import("./EventsSheet").then((module) => module.EventsSheet));
 const feedbackPanel = createPart(() =>
   import("./FeedbackPanel").then((module) => module.FeedbackPanel),
@@ -153,6 +157,10 @@ export function MuseumSheet(props: ComponentProps<typeof MuseumSheetNow>) {
 /** L'onglet « Triche », ouvert depuis « Ma partie » par un gardien. */
 export function CheatPanel(props: ComponentProps<typeof CheatPanelNow>) {
   return <OnDemand part={cheatPanel} props={props} />;
+}
+
+export function ContestSheet(props: ComponentProps<typeof ContestSheetNow>) {
+  return <OnDemand part={contestSheet} props={props} />;
 }
 
 /** La fiche de l'alliance et ses légendes : rien de cela n'est au premier écran. */
