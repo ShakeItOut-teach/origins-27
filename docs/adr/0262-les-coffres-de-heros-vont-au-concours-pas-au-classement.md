@@ -24,6 +24,9 @@ Chaque nuit, les cinq premiers du classement de puissance gagnaient 5, 4, 3, 2 e
 promettait, et les donne quand on l'ouvre. Une nuit déjà passée mais pas encore réglée suit la règle du moment de la visite : qui revient après la
 mise en ligne n'a plus de coffre de héros pour cette nuit-là.
 
+**Empreinte refaite.** Une des 48 empreintes figées de `births.test.ts` change. Comparé champ par champ avec l'ancien code, l'état ne diffère que par les
+5 coffres de héros d'un coffre de ligue, qui n'y sont plus ; les événements et les naissances sont identiques.
+
 **Mesure d'usage (C-17).** `chests:league` reste compté tant que d'anciens coffres attendent, puis ne bougera plus.
 
 ## Mesures
