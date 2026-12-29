@@ -3,7 +3,7 @@
 Date : 2026-12-29 · État : acceptée pour ce que le propriétaire a dit (cité entre guillemets) ; tout le reste est « choix de Claude, à confirmer », et la fin de cet ADR liste ce qu'il doit trancher.
 Branche `purge-ordres`, partie de `prochaine-version` (`d13dd335`). Une part de la tâche R-12 du plan `docs/plans/2026-11-29-mise-aux-regles.md`.
 Change en partie l'ADR 0257 (l'effacement qu'il annonçait est là ; la page de confidentialité ne dit plus que l'heure de chaque action est gardée avec la partie).
-Suite des ADR 0018 (D3 : « Les reçus d'ordres traités (`ordres`) : 7 jours ») et 0214 (une purge bornée, après une visite). Précise l'ADR 0011 (un ordre rejoué rend sa première réponse).
+Suite des ADR 0018 (D3 : « Les reçus d'ordres traités (`ordres`) : 7 jours ») et 0214 (une purge bornée, après une visite). Précise l'ADR 0011 (un ordre rejoué rend sa première réponse, pendant sept jours au moins).
 Aucune sauvegarde changée, aucun chiffre d'équilibre, aucune dépendance. Aucun appel de plus par ordre, mais une écriture d'index de plus.
 
 **Cette branche ne sort pas avant que le premier compte du rythme ait réussi en ligne, le 2 janvier 2027 au plus tôt** (voir « Avant de mettre en ligne »).
@@ -41,8 +41,11 @@ d'une partie (ils déplacent la session, pas les lignes).
    rythme. Jamais après un ordre.
 3. **20 000 lignes par appel, cinq appels au plus par passage** (choix de Claude, à confirmer). Un appel de plus ne part que si le précédent était plein.
    Les nombres vivent dans `ORDER_RECEIPTS` (`packages/data/src/order-receipts.ts`).
-4. **Un appareil cesse de renvoyer un ordre six jours après son premier essai** (choix de Claude, à confirmer). Il redemande la partie à la place.
-5. **La page de confidentialité dit les deux** : le détail part au bout de sept jours, et tant que personne ne vient, l'effacement attend.
+4. **Un appareil cesse de renvoyer un ordre six jours après son premier essai** (choix de Claude, à confirmer). Il redemande la partie à la place, et
+   raconte l'absence comme au retour dans le jeu. L'ordre n'est pas dit refusé : l'appareil ne sait pas s'il a compté. **Une exception : la prise des
+   coffres d'ami repart toujours.** Le serveur ne donne que les coffres qui restent, donc jamais deux fois les mêmes.
+5. **La page de confidentialité le dit** : la liste des actions part au bout de sept jours, les attaques, renforts et espionnages restent plus
+   longtemps, et tant que personne ne vient, l'effacement attend.
 
 ## L'ordre entre compter et effacer
 
@@ -50,7 +53,10 @@ Le compte tient la ligne de `passage_rythmes` pendant tout son travail et avance
 sans attendre. Il lit donc soit le jour en train d'être compté, dont la veille est gardée, soit le suivant, et alors le compte est fini. `jour` ne
 recule jamais. Une lecture ancienne garde une ligne de trop, jamais une de moins. Deux effacements à la fois se partagent les lignes (`skip locked`).
 
-Si le compte prend du retard ou tombe en panne, l'effacement s'arrête à sa hauteur et le journal le dit.
+Si le compte prend du retard ou tombe en panne, l'effacement s'arrête à sa hauteur. Une panne va au journal, à chaque passage. **Un retard n'y écrit
+rien** : il se lit dans les Statistiques du gardien, où le bloc « Rythme des joueurs » donne le dernier jour compté. S'il date de plus de sept jours, des
+actions plus vieilles que promis attendent encore. Un passage compte 250 comptes : avec un passage par heure, ce retard ne grandit sans fin qu'à partir
+de 6 000 comptes environ (calculé, pas mesuré).
 
 ## Un ordre renvoyé après huit jours
 
@@ -62,9 +68,13 @@ là, 2 quand elle n'y est plus.
 Un tricheur n'y gagne rien : renvoyer un vieil ordre ou en envoyer un neuf revient au même, et le serveur le juge sur la partie du moment. Le tort est
 pour un joueur honnête, dont une action se ferait deux fois.
 
-`sendWhileKnown` (`packages/client/src/game/orderQueue.ts`) retient l'heure du premier essai de l'ordre en tête. Six jours après, il ne l'envoie plus : il
-redemande la partie, et l'ordre est rangé comme refusé, avec ceux qui dépendaient de lui. Les suivants partent. Le jour de marge couvre l'attente de la
-réponse et une horloge un peu fausse.
+`sendWhileKnown` (`packages/client/src/game/orderQueue.ts`) retient l'heure du premier essai de l'ordre en tête. Six jours après, il ne l'envoie plus :
+l'issue est inconnue, ni acceptée ni refusée. Aucun écran ne dit « refusé », ceux qui dépendaient de lui ne partent pas, les suivants partent. Le magasin
+(`store.ts`) refait la visite du retour : l'écran montre la partie du serveur et le bilan de l'absence. Sans réseau, c'est cette visite qui réessaie. Le
+jour de marge couvre l'attente de la réponse et une horloge un peu fausse.
+
+La prise des coffres d'ami échappe à cette limite : le serveur recompte ce qui reste, sous verrou (ADR 0205), et le jeu a promis que « la prise repart
+toute seule ». Déjà jouée, elle prend les coffres gagnés depuis. S'il n'y en a pas, elle est refusée, et la phrase « ils ont déjà été pris » est vraie.
 
 **Pourquoi pas côté serveur.** L'identifiant est tiré au hasard : il ne dit pas son âge. Le serveur devrait croire une heure envoyée par l'appareil
 (B-01), ou garder tous les identifiants, donc une table sans fin (B-13).
@@ -76,32 +86,48 @@ R-37, qui voudrait garder la file sur l'appareil, devra garder aussi l'heure du 
 ## Débit, et l'arriéré du premier jour
 
 Un passage efface 100 000 lignes au plus. Avec une seule instance et une visite par heure, cela fait 2 400 000 par jour. Un compte à 600 ordres par minute
-en écrit 36 000 par heure : le débit suffit pour deux comptes de ce genre à la fois, pas pour trois. Le toucher continu le plus simple en écrit
-1 200 par heure. Plusieurs instances vont plus vite. Sans aucune visite, rien ne part.
+en écrit 36 000 par heure : le débit suffit pour deux comptes de ce genre à la fois, pas pour trois. Un compte qui touche sans arrêt dans le jeu en écrit
+4 500 par heure au plus (un ordre toutes les 800 ms) ; un programme qui n'en envoie qu'un toutes les 3 secondes, 1 200. Plusieurs instances vont plus vite.
+Sans aucune visite, rien ne part.
 
 `ordres` a été vidée le 22/12/2026 (ADR 0153). Pour une sortie le 5 janvier, sept jours d'arriéré partent. Calculé, pas mesuré :
 
 | Ce qu'il y a dans la table                | Lignes trop vieilles | Visites, une par heure au plus et par instance |
 | ----------------------------------------- | -------------------: | ---------------------------------------------: |
 | 100 joueurs à 200 actions par jour        |              140 000 |                                              2 |
-| un compte qui touche sans arrêt en plus   |              341 600 |                                              4 |
+| un compte qui touche sans arrêt en plus   |              896 000 |                                             10 |
 | un compte à 600 ordres par minute en plus |            6 188 000 |                      environ 98 (quatre jours) |
 
 ## Coût
 
-- Le lot se choisit par l'index `ordres_par_age (recu_le)` et s'efface par l'adresse des lignes (`ctid`) : le coût suit la taille du lot, jamais celle de la
+- Le lot se choisit par l'index `ordres_par_age` et s'efface par l'adresse des lignes (`ctid`) : le coût suit la taille du lot, jamais celle de la
   table. Un `in (select …)` aurait laissé la base relire toute la table pour un gros lot.
+- **Cet index porte sur `(recu_le at time zone 'UTC')`, pas sur `recu_le` nu.** `compter_rythmes` cherche, compte par compte, un seul ordre rangé par
+  `recu_le`. Avec peu de joueurs dans la table, la base aurait pu juger l'index nu moins cher que `ordres_par_heure` : pour un compte absent, elle aurait
+  alors relu les ordres de tout le monde, et le compte, donc l'effacement, aurait pu ne plus avancer. Le compte n'emploie pas cette expression : il ne
+  peut pas se servir de cet index. Avant la première analyse automatique qui suit sa création, la base connaît mal cette expression : l'effacement
+  reste juste, il peut être plus lent.
 - Chaque appel est sa propre transaction. Les seuls verrous sont sur les lignes effacées, que personne ne relit après sept jours, sauf une partie portée
   ou un compte supprimé, qui attendent la fin du lot en cours.
 - L'index ajoute une écriture par ordre. Sa création fait attendre les ordres le temps de lire la table : il est seul dans sa migration, pour la
   raison écrite dans l'ADR 0257.
 - La place libérée est réemployée par les lignes suivantes ; le fichier de la table ne rétrécit pas.
+- **Écart à B-12 (« Pas de requête dans une boucle »), assumé** (choix de Claude, à confirmer) : un passage fait un à cinq appels, borne lue dans
+  `ORDER_RECEIPTS.purgePasses`. Ils partent après la réponse, une fois par heure et par instance ; ni le nombre de joueurs ni l'âge de la saison ne
+  relèvent cette borne. Un seul appel de 100 000 lignes risquerait d'être annulé en entier (voir « Écarté »). L'envoi des notifications fait de même
+  (`NOTIFY.rounds`, ADR 0083).
 
 ## Vie privée
 
 La page dit aussi, mieux qu'avant, ce que garde `presences`, une ligne par jour où l'on vient : la première et la dernière heure, le nombre de visites et
-d'actions, le temps passé, où en est la partie, l'appareil et la langue. Elle disait seulement « Les jours où vous venez ». La durée de garde de
-`presences` ne change pas ici : ces lignes restent tant que le compte existe. L'effacement à 400 jours, décidé (ADR 0018, D3), reste l'affaire de R-12.
+d'actions, le temps passé, où en est la partie, l'appareil, la langue, et si le jeu est installé. Elle disait seulement « Les jours où vous venez ». Elle dit
+aussi la ligne d'`arrivees`, écrite à la toute première visite : la date et l'heure, l'appareil, la langue, et le lien ou le site d'où l'on vient. Leur durée
+de garde ne change pas ici : ces lignes restent tant que le compte existe. L'effacement de `presences` à 400 jours, décidé (ADR 0018, D3), reste l'affaire
+de R-12.
+
+« Le détail des actions » est le mot du propriétaire pour `ordres`. La page dit « la liste de vos actions », parce que d'autres tables gardent plus
+longtemps l'heure et le détail : `attaques`, `renforts` et `espionnages`, jusqu'à la suppression du compte au plus tard. Leur effacement 30 jours après la
+saison, décidé (ADR 0018, 0020), reste aussi l'affaire de R-12.
 
 ## Avant de mettre en ligne
 
@@ -131,17 +157,19 @@ les lignes parties ne reviennent pas.
 ## Contrôles
 
 - `supabase/tests/acces.sql` : sept jours justes, à la seconde ; du plus ancien au plus récent, par lots ; un jour pas encore compté et sa veille restent, et le
-  compte du rythme lit alors la bonne pause ; le retard rattrapé, ils partent ; refus sans `passage_rythmes` ; paramètres refusés ; lignes lues ; plan ;
-  accès refusés.
+  compte du rythme lit alors la bonne pause ; un compte absent ne relit pas les ordres des autres ; le retard rattrapé, ils partent ;
+  refus sans `passage_rythmes` ; paramètres refusés ; lignes lues ; plan ; accès refusés.
 - `supabase/tests/deux-sessions-rythmes.cjs` : deux effacements à la fois ; un effacement pendant un compte.
 - `packages/server/src/orderReceipts.test.ts` : une fois par heure, jamais pour un ordre, un arriéré, une panne.
-- `packages/client/src/game/lateOrder.test.ts` : la page endormie huit jours, moins de six jours, l'ordre lié, toujours sans réseau.
+- `packages/client/src/game/lateOrder.test.ts` : la page endormie huit jours (ni double, ni faux refus, l'absence racontée), moins de six jours, l'ordre
+  lié, les coffres d'ami, toujours sans réseau.
 - `packages/data/src/order-receipts.test.ts`, `packages/client/src/ui/LegalPanel.test.ts`.
 
 **Le SQL n'a pas tourné sur ce poste** (ni Docker ni PostgreSQL) : il est relu à la main, la CI est la première à le jouer. Aucune durée n'a été mesurée.
 
 ## À confirmer par le propriétaire
 
-- Un appareil resté endormi plus de six jours sur une action sans réponse l'oublie, au lieu de la renvoyer.
+- Un appareil resté endormi plus de six jours sur une action sans réponse l'oublie, au lieu de la renvoyer. Le jeu ne le dit pas : il montre
+  la partie du serveur et le bilan de l'absence. S'il veut une phrase : « Une action d'avant votre absence n'a peut-être pas compté. »
 - L'effacement après une visite, donc jamais si personne ne vient ; la page de confidentialité le dit.
-- 20 000 lignes par appel et cinq appels au plus par heure.
+- 20 000 lignes par appel et cinq appels au plus par heure et par instance, donc l'écart à B-12 (voir « Coût »).

@@ -1,6 +1,8 @@
 # 0011 — Serveur : logique testable hors Supabase, écriture protégée par un numéro de version
 
 Date : 2026-11-23 · État : accepté
+Précisé par l'ADR 0267 (29/12/2026) : un ordre rejoué, accepté ou refusé, rend sa première réponse pendant au moins sept jours ; ensuite sa ligne est effacée, et
+l'appareil cesse de le renvoyer après six jours (sauf la prise des coffres d'ami, que le serveur recompte).
 
 ## Contexte
 
