@@ -2,9 +2,19 @@ import { FIGHT_ESSENCES } from "@o27/data";
 import type { HeroId } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { attackToAvenge, essencesOf } from "./fight-essences";
-import { DAY_MS, advance, applyOrder, partyOf, reachableRivals, resolveDuel } from "./index";
+import {
+  DAY_MS,
+  advance,
+  applyOrder,
+  partyOf,
+  raidOffer,
+  reachableRivals,
+  resolveDuel,
+  seasonEndsAt,
+} from "./index";
 import type { GameEvent, PlayerState, Raid } from "./index";
 import { amongFriends } from "./duel-raid";
+import { revengeDue } from "./hero-page";
 import { attackBy } from "./incoming";
 import { trackFights } from "./amber";
 import { NOW, pair, send } from "./versus.fixture";
@@ -72,6 +82,78 @@ describe("se venger d'un rival simulé (ADR 0256)", () => {
     const end = NOW + revengeHours * 3_600_000;
     expect(attackToAvenge(lost.state, foe.id, false, end)).toBe(NOW);
     expect(attackToAvenge(lost.state, foe.id, false, end + 1)).toBeNull();
+  });
+});
+
+describe("la vengeance payable, une seule réponse pour l'écran et le robot (T1-1, T1-4)", () => {
+  const HOUR = 3_600_000;
+  const PRICE = gains.revenge.essences;
+
+  function hitByTwo() {
+    const { a } = pair(60, 20);
+    const [first, second] = reachableRivals(following(a)).filter((rival) => !rival.human);
+    if (first === undefined || second === undefined) throw new Error("deux voisins attendus");
+    let state = following(a);
+    for (const foe of [first, second]) {
+      const step = attackBy(state, foe, NOW);
+      state = trackFights(step.state, step.events).state;
+    }
+    return { first, second, state: fed(state, 3000) };
+  }
+
+  it("dit jusqu'à quand et combien ; rien avant une attaque, ni une fois les 24 heures passées", () => {
+    const { first, second, state } = hitByTwo();
+    const until = NOW + revengeHours * HOUR;
+    expect(revengeDue(state, first, NOW, HOUR)).toEqual({ until, essences: PRICE });
+    expect(revengeDue(state, second, until, HOUR)).toEqual({ until, essences: PRICE });
+    expect(revengeDue(state, first, until + 1, HOUR)).toBeNull();
+    expect(revengeDue(following(pair(60, 20).a), first, NOW, HOUR)).toBeNull();
+    expect(revengeDue({ ...state, tier: 7 }, first, NOW, HOUR)).toBeNull();
+  });
+
+  it("une vengeance en route prend la place du jour, sans rien effacer : l'autre paie le lendemain", () => {
+    const { first, second, state } = hitByTwo();
+    const gone = sent(state, first.id, 1500, LATER);
+    const { durationMs } = raidOffer(gone, second, LATER);
+    expect(revengeDue(gone, first, LATER, durationMs)).toBeNull();
+    expect(revengeDue(gone, second, LATER, durationMs)).toBeNull();
+    expect(revengeDue(gone, second, LATER, DAY_MS)?.essences).toBe(PRICE);
+    const both = sent(gone, second.id, 1500, LATER);
+    const back = Math.max(...both.sorties.map((one) => one.returnsAt));
+    const home = advance(both, back).state;
+    expect(home.heroes.essences?.paid.revenge).toBe(1);
+    expect(Object.keys(home.heroes.essences?.attackers ?? {})).toHaveLength(1);
+    const paid = [first, second].map((foe) => revengeDue(home, foe, back, durationMs));
+    expect(paid).toEqual([null, null]);
+    const due = [first, second].filter((foe) => revengeDue(home, foe, back, DAY_MS) !== null);
+    expect(due).toHaveLength(1);
+  });
+
+  it("perdue ou rappelée, une vengeance en route ne prend plus la place", () => {
+    const { first, second, state } = hitByTwo();
+    const gone = sent(state, first.id, 1500, LATER);
+    const { durationMs } = raidOffer(gone, second, LATER);
+    const after = (more: Partial<Raid>): PlayerState => ({
+      ...gone,
+      sorties: gone.sorties.map((one) => ({ ...one, ...more }) as Raid),
+    });
+    const lost = { won: false, struck: false, losses: partyOf() };
+    for (const more of [{ cancelled: true }, { outcome: lost }, { friend: true }] as const) {
+      expect(revengeDue(after(more), second, LATER, durationMs)?.essences).toBe(PRICE);
+    }
+  });
+
+  it("payée aujourd'hui, elle se propose si le groupe rentre demain ; jamais après la saison", () => {
+    const { first, state } = hitByTwo();
+    const day = Math.floor((NOW - state.seasonStart) / DAY_MS) + 1;
+    const essences = { ...essencesOf(state.heroes), day, paid: { revenge: 1 } };
+    const paid = { ...state, heroes: { ...state.heroes, essences } };
+    const midnight = state.seasonStart + day * DAY_MS;
+    expect(revengeDue(paid, first, NOW, midnight - NOW - 1)).toBeNull();
+    expect(revengeDue(paid, first, NOW, midnight - NOW)?.essences).toBe(PRICE);
+    const end = seasonEndsAt(state);
+    expect(revengeDue(state, first, NOW, end - NOW)?.essences).toBe(PRICE);
+    expect(revengeDue(state, first, NOW, end - NOW + 1)).toBeNull();
   });
 });
 

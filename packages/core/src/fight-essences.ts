@@ -15,7 +15,7 @@ import type {
 } from "./types";
 import { orderTier, seasonDay } from "./unlock";
 
-const REVENGE_MS = FIGHT_ESSENCES.revengeHours * HOUR_MS;
+export const REVENGE_MS = FIGHT_ESSENCES.revengeHours * HOUR_MS;
 
 const NONE: HeroEssences = {
   followed: null,
@@ -88,7 +88,7 @@ function attacked(state: PlayerState, event: GameEvent): PlayerState {
   if (event.type !== "attackRepelled" && event.type !== "attackSuffered") return state;
   if (!meant(event)) return state;
   const { attackers } = essencesOf(state.heroes);
-  const recent = [...Object.entries(attackers), [markOf(state, event), event.at] as const]
+  const recent = Object.entries({ ...attackers, [markOf(state, event)]: event.at })
     .filter(([, at]) => event.at - at <= REVENGE_MS)
     .sort(([one], [other]) => (one < other ? -1 : 1));
   return withEssences(state, { attackers: Object.fromEntries(recent) });
@@ -96,6 +96,7 @@ function attacked(state: PlayerState, event: GameEvent): PlayerState {
 
 function settled(state: PlayerState, event: GameEvent): PlayerState {
   if (event.type !== "raidReturned" || !event.won || event.avenges === undefined) return state;
+  if (event.friend !== true && event.essences?.gains.revenge === undefined) return state;
   const mark = markOf(state, event);
   const { attackers } = essencesOf(state.heroes);
   if ((attackers[mark] ?? Infinity) > event.avenges) return state;
@@ -152,8 +153,8 @@ export function trackEssences(state: PlayerState, events: readonly GameEvent[]):
   let current = state;
   const told: GameEvent[] = [];
   for (const event of events) {
-    const step = paidFor(settled(attacked(current, event), event), event);
-    current = step.state;
+    const step = paidFor(attacked(current, event), event);
+    current = step.events.reduce<PlayerState>((known, one) => settled(known, one), step.state);
     told.push(...step.events);
   }
   return { state: current, events: told };

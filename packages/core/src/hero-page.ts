@@ -174,6 +174,8 @@ export function chestsToLegendary(heroes: Heroes): number {
   return heroes.arrival + (every - (ordinaryOpened(heroes) % every));
 }
 
+export { revengeDue } from "./revenge";
+export type { RevengeDue } from "./revenge";
 export {
   attackToAvenge,
   essencesOf,

@@ -153,6 +153,27 @@ describe("la liste des attaquants, pour la vengeance", () => {
     expect(settled.heroes.essences?.attackers).toEqual({ "o:2": T0 + HOUR });
   });
 
+  it("deux attaques du même rival : la plus récente reste à venger", () => {
+    const state = play(player(LEGEND), suffered("o:1"), suffered("o:1", T0 + 23 * HOUR));
+    expect(state.heroes.essences?.attackers).toEqual({ "o:1": T0 + 23 * HOUR });
+  });
+
+  it("une vengeance non payée reste due et paie le lendemain ; entre amis, elle s'efface", () => {
+    const open = play(player(LEGEND), suffered("o:1"), suffered("o:2", T0 + 2 * HOUR));
+    const day = play(
+      open,
+      raid("o:1", T0 + 3 * HOUR, { avenges: T0 }),
+      raid("o:2", T0 + 4 * HOUR, { avenges: T0 + 2 * HOUR, newFoe: true }),
+    );
+    expect(cells(day)).toBe(gains.revenge.essences + gains.newFoe.essences);
+    expect(day.heroes.essences?.attackers).toEqual({ "o:2": T0 + 2 * HOUR });
+    const next = play(day, raid("o:2", T0 + DAY_MS, { avenges: T0 + 2 * HOUR }));
+    expect(cells(next)).toBe(cells(day) + gains.revenge.essences);
+    expect(next.heroes.essences?.attackers).toEqual({});
+    const bond = raid("o:2", T0 + 5 * HOUR, { avenges: T0 + 2 * HOUR, friend: true });
+    expect(play(day, bond).heroes.essences?.attackers).toEqual({});
+  });
+
   it("une attaque arrivée pendant le trajet de la vengeance reste à venger", () => {
     const again = play(player(LEGEND), suffered("o:1", T0 + HOUR));
     const settled = play(again, raid("o:1", T0 + 2 * HOUR, { avenges: T0 }));
