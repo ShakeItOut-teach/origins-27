@@ -24,7 +24,7 @@ Lecture retenue : la quête demande un organite, n'importe lequel, et le termine
    saute l'autre et continue. S'il manque alors une quête, il reprend une quête de la veille, jamais la jumelle. L'une peut suivre l'autre d'un jour au lendemain. Le tirage reste fixé par
    la graine et le jour, et les autres quêtes gardent leur ordre et leur objectif.
 
-**Parties en cours (C-16, B-20).** La sauvegarde reste la 49 : la quête garde son identifiant, `upgradeStore`. Une quête déjà tirée suit la nouvelle règle dès la mise en ligne, pour les
+**Parties en cours (C-16, B-20).** Pas de nouvelle version de la sauvegarde : la quête garde son identifiant, `upgradeStore`. Une quête déjà tirée suit la nouvelle règle dès la mise en ligne, pour les
 chantiers qui se terminent ensuite, même lancés avant ; un chantier déjà terminé le même jour ne compte pas après coup. Qui a déjà les deux quêtes ce jour-là les garde, et un chantier avance les deux jusqu'au
 prochain jour de saison.
 
