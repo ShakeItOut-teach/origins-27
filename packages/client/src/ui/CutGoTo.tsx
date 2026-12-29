@@ -5,6 +5,7 @@ import { MAX_LENGTH, coordsHint, coordsRefusal, readCoords } from "../game/coord
 import { noteGesture } from "../game/gestures";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
+import { useBackKey } from "../game/useBackKey";
 import { LineIcon } from "./LineIcon";
 
 export function CutGoTo(props: { readonly lang: Lang; readonly onGo: (spot: OceanCell) => void }) {
@@ -12,6 +13,9 @@ export function CutGoTo(props: { readonly lang: Lang; readonly onGo: (spot: Ocea
   const [open, setOpen] = useState(false);
   const [text, setText] = useState("");
   const [wrong, setWrong] = useState<"unreadable" | "outside" | null>(null);
+  useBackKey(() => {
+    setOpen(false);
+  }, Number(open));
   const submit = (event: SubmitEvent<HTMLFormElement>): void => {
     event.preventDefault();
     const reading = readCoords(text);

@@ -93,6 +93,9 @@ function openPage(world: World, address: string) {
   const page = { url: new URL(address), reloads: 0 };
   const listening = { addEventListener: () => undefined, removeEventListener: () => undefined };
   const location = {
+    get href() {
+      return page.url.href;
+    },
     get hostname() {
       return page.url.hostname;
     },
@@ -113,6 +116,7 @@ function openPage(world: World, address: string) {
   const rootElement = { dataset: {} as Record<string, string> };
   const documentElement = {
     lang: "",
+    appendChild: (child: unknown) => child,
     classList: { add: () => undefined, toggle: () => undefined },
   };
   vi.stubGlobal("navigator", { languages: ["en"], userAgent: "essai", maxTouchPoints: 0 });
@@ -120,10 +124,12 @@ function openPage(world: World, address: string) {
     ...listening,
     ...{ body: documentElement, documentElement, referrer: "", visibilityState: "visible" },
     getElementById: () => rootElement,
+    createElement: () => ({}),
     querySelector: () => null,
   });
   vi.stubGlobal("window", {
     ...listening,
+    navigator: { userAgent: "essai" },
     ...{ location, crypto: globalThis.crypto, screen: { width: 375, height: 812 } },
     localStorage: browser.storage(),
     fetch: world.server.fetch,
@@ -132,6 +138,7 @@ function openPage(world: World, address: string) {
     matchMedia: () => ({ matches: false, ...listening }),
     history: {
       state: null,
+      length: 1,
       replaceState: (_: unknown, __: string, to: string) => {
         page.url = new URL(to, page.url);
       },

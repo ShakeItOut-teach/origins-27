@@ -3,6 +3,7 @@ import { SPEEDS } from "../game/speed";
 import type { Speed } from "../game/speed";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
+import { useBackKey } from "../game/useBackKey";
 
 interface Props {
   readonly speed: Exclude<Speed, 1>;
@@ -12,6 +13,9 @@ interface Props {
 /** Le rappel de l'essai accéléré, et de quoi changer de vitesse, recommencer ou en sortir. */
 export function SpeedBadge({ speed, lang }: Props) {
   const [open, setOpen] = useState(false);
+  useBackKey(() => {
+    setOpen(false);
+  }, Number(open));
   const n = (text: string, value: number): string => text.replace("{n}", String(value));
   return (
     <div className="speed-badge" data-testid="speed-badge">

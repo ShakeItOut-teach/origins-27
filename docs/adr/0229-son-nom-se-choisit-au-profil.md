@@ -5,6 +5,8 @@ Branche `nom-profil`, partie de `nom-serveur` (a86b8a32). Suite des ADR 0191, 01
 
 Changée en partie par l'ADR 0230 (27/12/2026) : « Signaler ce nom » en bas d'une fiche, et un nom retiré se dit au Profil.
 
+Changée en partie par l'ADR 0269 (29/12/2026) : la touche retour du téléphone vaut dans tout le jeu, et une page rechargée réemploie ses entrées.
+
 Change en partie l'ADR 0191 (le Profil commence par le nom), l'ADR 0193 (la fiche d'un joueur dit aussi son espèce) et l'ADR 0228 (l'écran, qu'il
 laissait à faire, est là). Change la charte : `docs/identite/charte-dessin.md` (le crayon), `docs/identite/charte-ecrans.md` (le nom au Profil et sur une fiche) et
 `docs/identite/charte-controles.md` (où il vit).

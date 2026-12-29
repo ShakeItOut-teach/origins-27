@@ -108,6 +108,7 @@ export const frGuardGestures = {
   "gesture.questTripOpen": "Quête finie\u00A0: coffre ouvert après avoir été mené",
   "gesture.questTripTold": "Quête finie\u00A0: explication du 3e coffre montrée",
   "gesture.questTripOff": "Quête finie\u00A0: ne plus mener au coffre",
+  "gesture.phoneBack": "Retour du téléphone, un pas en arrière dans le jeu",
   "gesture.questTripOn": "Quête finie\u00A0: mener au coffre de nouveau",
   "gesture.questAllyMap": "Quête d’allié\u00A0: «\u00A0Voir sur la carte\u00A0»",
   "gesture.chestAll": "Coffres ouverts d’un geste",

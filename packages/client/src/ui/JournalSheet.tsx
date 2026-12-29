@@ -11,6 +11,7 @@ import type { JournalEntry, JournalTab } from "../game/journal";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { FactView } from "./FactView";
+import { useBackKey } from "../game/useBackKey";
 import { useLegend } from "../game/useLegend";
 import { useUnreadReports } from "../game/unreadReports";
 import { IconLegend, LegendButton } from "./IconLegend";
@@ -47,6 +48,10 @@ export function JournalSheet({ state, lang, isNew, onClose, ...actions }: Props)
     setFoe(report);
     noteGesture("reportsFoe");
   };
+  const onAll = (): void => {
+    setFoe(null);
+  };
+  useBackKey(onAll, Number(foe !== null));
   const { unread, read } = useUnreadReports(isNew);
   const onRead = (report: Report): void => {
     read([report]);
@@ -87,16 +92,7 @@ export function JournalSheet({ state, lang, isNew, onClose, ...actions }: Props)
         {entries.length > 0 && <LegendButton legend={legend} label={t("legend.open")} />}
       </div>
       <IconLegend legend={legend} label={t("legend.title")} entries={legendEntries} />
-      {foe !== null && (
-        <FoeBar
-          state={state}
-          lang={lang}
-          foe={foe}
-          onAll={() => {
-            setFoe(null);
-          }}
-        />
-      )}
+      {foe !== null && <FoeBar {...{ state, lang, foe, onAll }} />}
       {entries.length === 0 && (
         <p className="story-none" data-testid="journal-none">
           {t("reports.none")}

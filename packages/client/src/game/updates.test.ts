@@ -226,7 +226,7 @@ describe("la page « Nouveautés »", () => {
   });
 
   it("la page de confidentialité qui change se dit à tous, par le nom de son bouton (ADR 0257)", () => {
-    expect(UPDATES[0]?.id).toBe("privacyPage");
+    expect(notesOf("2026-12-29", 0)[0]).toBe("privacyPage");
     expect(tiersShowing("privacyPage")).toEqual(TIERS);
     for (const [lang, harmless] of [
       ["fr", "sans accuser ni punir personne."],

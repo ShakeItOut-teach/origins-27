@@ -15,7 +15,8 @@ import type { AddressView } from "./ui/AddressMoveSheet";
 import { settlePassage } from "./passageBoot";
 import { bringsCode, createApi, isLinkReturn } from "./game/api";
 import type { ApiDeps } from "./game/api";
-import { leaveHeldPage } from "./game/backMark";
+import { openBackKey } from "./backBoot";
+import { tidyAddress } from "./game/backKey";
 import { isFormerHost, readArrival } from "./game/newAddress";
 import { SERVER } from "./game/config";
 import { Friends } from "./game/friendDesk";
@@ -103,9 +104,7 @@ async function passAddressGate(boot: AddressBoot | null): Promise<AddressView | 
 
 const addressBoot = await settleAddress(SERVER, browser);
 moving = false;
-leaveHeldPage(window.history);
 
-// D'où vient le joueur : on le lit avant de nettoyer l'adresse, et on ne retient que la première fois.
 const source = rememberSource(
   window.localStorage,
   sourceOf(window.location.search, document.referrer, window.location.hostname),
@@ -115,7 +114,7 @@ const friend = friendAddress(window.location.search);
 if (friend.given) {
   if (friend.code !== null) keepFriend(window.localStorage, friend.code);
   const { pathname, hash } = window.location;
-  window.history.replaceState(null, "", pathname + friend.search + hash);
+  tidyAddress(pathname + friend.search + hash);
 }
 
 // Installé sur l'écran d'accueil ? Android et ordinateur le disent par le mode d'affichage,
@@ -170,6 +169,7 @@ if (import.meta.env.PROD && "serviceWorker" in navigator) {
 }
 
 const language = deviceLanguage();
+openBackKey(language);
 rootElement.dataset.waitsLanguage = "true";
 await language.open((lang) => {
   root.render(<CrashScreen lang={lang} reason="silent" />);
@@ -183,7 +183,7 @@ if (params.has("vitesse")) {
   if (params.has("recommencer")) {
     resetTrial(window.localStorage);
   }
-  window.history.replaceState(null, "", window.location.pathname + window.location.hash);
+  tidyAddress(window.location.pathname + window.location.hash);
 }
 const trial = speed !== 1;
 // Un peu de place en bas de page : le rappel de l'essai ne cache rien.
@@ -246,7 +246,7 @@ const api =
           if (!document.hidden) window.location.reload();
         },
         onDeadLink: () => {
-          window.history.replaceState(null, "", window.location.pathname);
+          tidyAddress(window.location.pathname);
           window.location.reload();
         },
         played,
@@ -268,7 +268,7 @@ if (api !== null) {
 // Le jeu ouvert en touchant une notification (QV-20) : compté une fois, puis l'adresse nettoyée.
 if (openedFromNotification(window.location.search)) {
   noteGesture("notifyOpen");
-  window.history.replaceState(null, "", window.location.pathname + window.location.hash);
+  tidyAddress(window.location.pathname + window.location.hash);
 }
 // … ou ramené devant, déjà ouvert : le programme de mise en réserve prévient la page.
 if ("serviceWorker" in navigator) {
@@ -300,7 +300,7 @@ document.addEventListener("gesturestart", (event) => {
 // réessayer.
 void api?.link.then((arrival) => {
   if (linkReturn && arrival !== "failed") {
-    window.history.replaceState(null, "", window.location.pathname);
+    tidyAddress(window.location.pathname);
   }
 });
 

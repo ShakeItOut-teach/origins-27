@@ -11,6 +11,7 @@ import { capsuleOpening } from "../game/friendsTabParts";
 import { noteGesture } from "../game/gestures";
 import { translate } from "../game/text";
 import { isVisible } from "../game/unlock";
+import { useBackTrail } from "../game/useBackKey";
 import { useFriendWaiting } from "../game/useFriendWaiting";
 import { FriendOpening, FriendsTab, ProfileTab, SettingsTab } from "./AccountTabs";
 import { Dialog } from "./Dialog";
@@ -47,6 +48,7 @@ export function AccountSheet({ play, onClose, ...settings }: Props) {
   const desk = useContext(Friends);
   const book = desk === null || play === null ? null : sharedFriendsBook(desk);
   const friends = useFriendWaiting(play?.store);
+  useBackTrail(tab, setTab);
   const inTabs = tabbed && panel === "home";
   useEffect(() => {
     if (tabbed) noteGesture("profileOpen");

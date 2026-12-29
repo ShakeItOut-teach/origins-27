@@ -2,6 +2,7 @@ import type * as React from "react";
 import type { ComponentProps } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mountLive } from "../game/liveHooks.fixture";
+import { startBackKey } from "../game/backKey";
 import { readSheet } from "../game/tokenSheet.fixture";
 import { declared } from "../game/sheetRules";
 import { walk } from "./heldHooks.fixture";
@@ -14,7 +15,7 @@ vi.mock("react", async (original) => {
   return { ...real, ...(await import("../game/liveHooks.fixture")).liveHooks({ ...real }) };
 });
 
-type Listener = (event: unknown) => void;
+type Listener = (event: object) => void;
 
 function target() {
   const held = new Map<string, Listener>();
@@ -24,12 +25,26 @@ function target() {
       held.set(phase(type, isCapture), listener),
     removeEventListener: (type: string, _: Listener, isCapture?: boolean) =>
       held.delete(phase(type, isCapture)),
-    fire: (type: string, event: unknown = {}) =>
+    fire: (type: string, event: object = {}) =>
       (held.get(phase(type, true)) ?? held.get(phase(type)))?.(event),
   };
 }
 
-const page = { ...target(), visualViewport: null, history: { pushState: vi.fn(), back: vi.fn() } };
+const states: unknown[] = [null];
+const history = {
+  get state() {
+    return states.at(-1);
+  },
+  pushState: (state: unknown) => states.push(state),
+  replaceState: vi.fn(),
+  go: vi.fn(),
+};
+const page = {
+  ...target(),
+  visualViewport: null,
+  history,
+  location: { href: "https://jeu.test/" },
+};
 
 beforeEach(() => {
   vi.stubGlobal("window", page);
@@ -93,7 +108,10 @@ describe("sortir de l'écriture sans fermer la fiche", () => {
   });
 
   it("la touche retour du téléphone annule l'écriture", () => {
+    startBackKey(page, { step: vi.fn(), canQuit: true });
     const { naming: held } = shown();
+    page.fire("click");
+    states.pop();
     page.fire("popstate");
     expect(held.leave).toHaveBeenCalledOnce();
   });

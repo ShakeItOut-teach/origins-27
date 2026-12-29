@@ -46,6 +46,7 @@ export function PassageChoice(props: {
       title={t("passage.choice.title")}
       testId="passage-choice"
       onClose={null}
+      onBack={onLater}
     >
       <p className="passage-text">{t("passage.choice.text")}</p>
       <dl className="passage-games">
@@ -106,6 +107,7 @@ export function PassageErase(props: {
       title={passageText(words, "passage.erase.title", { name: nameOf(words, view[lost]) })}
       testId="passage-erase"
       onClose={null}
+      onBack={onBack}
     >
       <p className="passage-said is-wrong">
         <LineIcon name="warning" size={20} />

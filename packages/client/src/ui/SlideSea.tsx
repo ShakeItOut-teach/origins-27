@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { keepHeld } from "../game/slideHeld";
+import { useBackKey } from "../game/useBackKey";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import type { DragHandlers, Holding, PointerFacts } from "../game/useSlideDrag";
@@ -45,6 +46,7 @@ export function SlideSea(props: {
       }),
     [],
   );
+  useBackKey(onLeave);
   return (
     <>
       <button

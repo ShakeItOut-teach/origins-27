@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { friendsText } from "../game/friendsText";
+import { useBackKey } from "../game/useBackKey";
 import type { Lang } from "../game/text";
 import "../theme/buttons.css";
 import "./EndFriendship.css";
@@ -41,6 +42,12 @@ export function EndFriendship(props: {
     setStep(asked ? "asked" : "idle");
     onAsk?.(asked);
   };
+  useBackKey(
+    () => {
+      ask(false);
+    },
+    Number(step === "asked" || step === "failed"),
+  );
   const end = (): void => {
     if (step === "sending") return;
     setStep("sending");

@@ -6,6 +6,7 @@ import { useTakeFocus } from "../game/geneTakeFocus";
 import { noteGesture } from "../game/gestures";
 import { fillText, formatCount, translate } from "../game/text";
 import type { Lang } from "../game/text";
+import { useBackKey } from "../game/useBackKey";
 import { CostLine } from "./CostLine";
 import { MissingBuildings } from "./MissingBuildings";
 import { MissingHint } from "./MissingHint";
@@ -39,6 +40,10 @@ export function GeneRowTake(props: Props) {
   const ready = left <= 0 && geneRowReady(state);
   const sure = ready && sureFor === picks.join();
   if (sureFor !== null && !sure) setSureFor(null);
+  const back = (): void => {
+    setSureFor(null);
+  };
+  useBackKey(back, Number(sure));
   const buttons = useTakeFocus(sure ? "sure" : "take");
   const price = (
     <CostLine state={state} cost={offer.price} lang={lang} paidOnly testId="genes-price" />
@@ -77,9 +82,7 @@ export function GeneRowTake(props: Props) {
             ref={buttons.sure}
             className="button button-quiet"
             data-testid="genes-back"
-            onClick={() => {
-              setSureFor(null);
-            }}
+            onClick={back}
           >
             {t("genes.confirm.back")}
           </button>

@@ -158,7 +158,7 @@ export function showWithoutStyles(): void {
 
 export function reloadWith(hash: string): void {
   if (location.hash === "" && hash !== "")
-    history.replaceState(null, "", location.pathname + location.search + hash);
+    history.replaceState(history.state, "", location.pathname + location.search + hash);
   location.reload();
 }
 

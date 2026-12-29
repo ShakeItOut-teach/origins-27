@@ -2,6 +2,8 @@
 import type { UpdateTextKey } from "../fr/updates";
 
 export const enUpdates = {
+  "update.phoneBack":
+    "Your phone’s back gesture stays in the game: it closes what is open, then returns to the Cell. There, a second back leaves the game.",
   "update.privacyPage":
     "The “Rules and privacy” page, in “My game”, Settings tab, has changed: the game keeps a summary of your playing rhythm for {rhythmDays} days, without accusing or punishing anyone.",
   "update.fightEssences": "Follow a hero: your fights give it essences. Revenge pays the most.",

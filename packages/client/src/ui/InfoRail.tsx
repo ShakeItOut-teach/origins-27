@@ -10,6 +10,7 @@ import {
   toggleRail,
   wakeRail,
 } from "../game/infoRail";
+import { useBackKey } from "../game/useBackKey";
 import type { RailOpening, ScreenRect } from "../game/infoRail";
 import { useNameBubble } from "./NameBubble";
 import "./InfoRail.css";
@@ -122,6 +123,7 @@ export function InfoRail(props: {
   const leave = (): void => {
     closeToIcon(setOpened, rootRef);
   };
+  useBackKey(leave, Number(items.some(({ id }) => id === opened?.id)));
 
   if (items.length === 0) return null;
   return (

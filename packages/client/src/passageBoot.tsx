@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { Browser, Server } from "./addressBoot";
 import { CALL_MS } from "./game/callTime";
+import { tidyAddress } from "./game/backKey";
 import { recordCrash } from "./game/crash";
 import type { DeviceAgent } from "./game/deviceAgent";
 import { hasLeft, openPassage, passageDoor } from "./game/passageDoor";
@@ -65,7 +66,7 @@ export async function settlePassage(place: PassagePlace): Promise<PassageDoor | 
   const hasLocks = browser.locks !== undefined;
   const start = passageStart(storage, { newApp: iphoneApp && hasLocks, link });
   if (start === "resume" && link === "refused") {
-    window.history.replaceState(null, "", browser.location.pathname);
+    tidyAddress(browser.location.pathname);
     browser.reload();
     return new Promise<never>(() => undefined);
   }

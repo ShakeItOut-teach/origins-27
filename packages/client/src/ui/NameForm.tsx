@@ -1,7 +1,7 @@
 import { PLAYER_NAME, PLAYER_NAME_REQUEST_MAX } from "@o27/data";
 import { useEffect, useEffectEvent, useId, useLayoutEffect, useRef } from "react";
 import type { CSSProperties } from "react";
-import { useBackKey } from "../game/backKey";
+import { useBackKey } from "../game/useBackKey";
 import { keepKeyboard } from "../game/keyboardRoom";
 import {
   blamesName,

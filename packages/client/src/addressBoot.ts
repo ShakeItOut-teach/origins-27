@@ -9,6 +9,7 @@
  * s'affiche pendant le transfert, et une panne imprévue montre la fenêtre au lieu d'une page
  * blanche.
  */
+import { tidyAddress } from "./game/backKey";
 import { cutLate } from "./game/callTime";
 import { bringsCode, isLinkReturn, readLinkReturn } from "./game/linkAddress";
 import {
@@ -273,10 +274,10 @@ export function browserSide(wait: () => void, now: () => number): Browser {
     locks: tabLocks(),
     fetch: (input, init) => window.fetch(input, init),
     eraseHash: () => {
-      window.history.replaceState(null, "", page.pathname + page.search);
+      tidyAddress(page.pathname + page.search);
     },
     restoreHash: () => {
-      window.history.replaceState(null, "", page.pathname + page.search + hash);
+      tidyAddress(page.pathname + page.search + hash);
     },
     go: (url) => {
       page.replace(url);

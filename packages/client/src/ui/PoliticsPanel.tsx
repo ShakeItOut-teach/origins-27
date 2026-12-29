@@ -20,6 +20,7 @@ import type { BannerId, Order, TextKey } from "@o27/data";
 import { useState } from "react";
 import { formatCountdown, translate } from "../game/text";
 import type { Lang } from "../game/text";
+import { useBackKey } from "../game/useBackKey";
 import { bannerLabel } from "../game/banner";
 import { RelationLegend, RelationMark } from "./RelationMark";
 import "./PoliticsPanel.css";
@@ -33,6 +34,12 @@ interface Props {
 export function PoliticsPanel({ state, lang, onOrder }: Props) {
   const t = (key: TextKey): string => translate(lang, key);
   const [confirming, setConfirming] = useState<BannerId | null>(null);
+  useBackKey(
+    () => {
+      setConfirming(null);
+    },
+    Number(confirming !== null),
+  );
   const mine = state.alliance?.banner;
   if (mine === undefined) return null;
   const opensIn = voteOpensAt(state) - state.now;

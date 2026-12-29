@@ -31,6 +31,7 @@ vi.mock("react", async (original) => {
   const { heldHooks } = await import("./heldHooks.fixture");
   return { ...(await original<typeof React>()), useState: heldHooks.useState };
 });
+vi.mock("../game/useBackKey", () => ({ useBackKey: vi.fn(), useBackTrail: vi.fn() }));
 
 const card = {
   ...humanCard(503),

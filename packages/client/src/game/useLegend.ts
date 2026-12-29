@@ -2,6 +2,7 @@ import { useEffect, useId, useMemo, useRef, useState } from "react";
 import type { RefObject } from "react";
 import type { Gesture } from "@o27/data";
 import { noteGesture } from "./gestures";
+import { useBackKey } from "./useBackKey";
 
 /** Ce que la légende lit d'une touche. */
 export interface LegendKey {
@@ -28,14 +29,19 @@ export interface LegendWays {
 export function legendHandlers(ways: LegendWays): {
   readonly onKeyDown: (event: LegendKey) => void;
   readonly toggle: () => void;
+  readonly close: () => void;
 } {
+  const close = (): void => {
+    ways.setOpen(false);
+    ways.focusButton();
+  };
   return {
+    close,
     onKeyDown: (event) => {
       if (event.key !== "Escape") return;
       event.stopPropagation();
       event.preventDefault();
-      ways.setOpen(false);
-      ways.focusButton();
+      close();
     },
     toggle: () => {
       if (!ways.open && ways.gesture !== undefined) ways.note(ways.gesture);
@@ -94,6 +100,7 @@ export function useLegend(
       for (const target of targets) target.removeEventListener("keydown", onKeyDown);
     };
   }, [open, handlers]);
+  useBackKey(handlers.close, Number(open));
   return {
     open,
     toggle: handlers.toggle,

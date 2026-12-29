@@ -29,22 +29,19 @@ import type { Installer } from "./game/visit";
 import type { GameStore } from "./game/store";
 import { saveScience, savedScience, setScience, translate } from "./game/text";
 import type { Lang } from "./game/text";
-import { noteMove } from "./game/noteMove";
+import { usePlace } from "./game/usePlace";
 import { ALARM_FLASH_MS, screenAlarm } from "./game/attack";
 import {
   barShown,
-  moveTo,
   onSlide,
   readsFeeds,
   readsReports,
   HOMES,
   rubricsWaiting,
-  settlePlace,
   tabsOf,
   tabsWaiting,
 } from "./game/tabs";
 import { levelWays } from "./game/levelWays";
-import type { Place, Rubric, Tab } from "./game/tabs";
 import { TabBar } from "./ui/TabBar";
 import { TabPages } from "./ui/TabPages";
 import type { ResearchPart } from "./game/research";
@@ -110,7 +107,6 @@ export function App({
   clock,
 }: Props) {
   const [accountOpen, setAccountOpen] = useState(false);
-  const [place, setPlace] = useState<Place>({ tab: "cell", rubric: null });
   const [stockFresh, setStockFresh] = useState(0);
   const cellTab = useRef<HTMLButtonElement>(null);
   const [losses, setLosses] = useState<readonly Loss[]>([]);
@@ -214,13 +210,8 @@ export function App({
   const mutationReady = show("mutationChoice") && geneRowReady(state);
 
   const tabsContext = { tier: state.tier, inAlliance: state.alliance !== null };
-  const here = settlePlace(place, tabsContext);
+  const [here, go] = usePlace(tabsContext);
   const announcing = useFirstRowOpen(state, here, show("mutationChoice")) && !news.shown;
-  function go(tab: Tab, rubric: Rubric | null): void {
-    const move = moveTo(here, { tab, rubric }, tabsContext);
-    noteMove(move);
-    setPlace(move.place);
-  }
   const toSlide = (): void => {
     go("cell", "slide");
   };

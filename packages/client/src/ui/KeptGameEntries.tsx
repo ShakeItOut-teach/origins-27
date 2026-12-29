@@ -7,6 +7,7 @@ import type { KeptDesk } from "../game/keptDesk";
 import type { KeptGame } from "../game/keptGames";
 import { fillText, localeOf } from "../game/text";
 import type { Lang } from "../game/text";
+import { useBackKey } from "../game/useBackKey";
 import { useReopening } from "../game/useReopening";
 import { KeptGameTrouble } from "./KeptGameTrouble";
 import "../theme/buttons.css";
@@ -81,6 +82,7 @@ export function KeptGameEntry({ desk, game, lang, isAlone = false }: EntryProps)
   const ask = (asked: boolean) => (): void => {
     setRemoving(asked);
   };
+  useBackKey(ask(false), Number(isRemoving));
   return (
     <div className="install-entry" data-testid="kept-entry">
       {view === "gone" ? (

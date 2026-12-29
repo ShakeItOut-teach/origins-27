@@ -18,6 +18,7 @@ import { FightEssences } from "./FightEssences";
 import { HeroOverview } from "./HeroOverview";
 import { FactView } from "./FactView";
 import { IconLegend, LegendButton } from "./IconLegend";
+import { useBackKey } from "../game/useBackKey";
 import { useLegend } from "../game/useLegend";
 import { useSettled } from "../game/useSettled";
 import { isVisible } from "../game/unlock";
@@ -83,6 +84,8 @@ export function HeroSheet(props: Props) {
     setFed(false);
     setStep({ kind: "hero" });
   };
+  const toPrevious = step.kind === "preview" ? toPick : toHero;
+  useBackKey(toPrevious, Number(step.kind !== "hero"));
   const onFed = (level: number): void => {
     toHero();
     setFed(true);
@@ -116,7 +119,7 @@ export function HeroSheet(props: Props) {
                 type="button"
                 className="glyph-button hero-back"
                 aria-label={t("hero.back")}
-                onClick={step.kind === "preview" ? toPick : toHero}
+                onClick={toPrevious}
               >
                 <LineIcon name="previous" />
               </button>

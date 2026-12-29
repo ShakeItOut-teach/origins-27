@@ -19,6 +19,7 @@ import { useCellMoved } from "../game/useCellMoved";
 import { useDescentRefused } from "../game/useDescentRefused";
 import { useMapThread } from "../game/useMapThread";
 import type { MapThread } from "../game/useMapThread";
+import { useBackKey } from "../game/useBackKey";
 import type { WorldCamera } from "../game/worldView";
 import { AutoHarvestWindow } from "./AutoHarvestWindow";
 import { CutMomentCard } from "./CutMomentCard";
@@ -99,6 +100,11 @@ function MapViewNow(props: Props) {
     }, []),
     hidden,
   );
+  const leaveTable = (): void => {
+    setTable(false);
+    toLegend();
+  };
+  useBackKey(leaveTable, Number(table && !hidden));
   const pick = (cell: OceanCell): void => {
     setMark(cell);
     setOpen({ type: "cell", cell });
@@ -121,10 +127,7 @@ function MapViewNow(props: Props) {
               sort={sort}
               onSort={setSort}
               onOpen={setOpen}
-              onBack={() => {
-                setTable(false);
-                toLegend();
-              }}
+              onBack={leaveTable}
             />
           )
         ) : (
@@ -152,6 +155,7 @@ function MapViewNow(props: Props) {
               />
             )}
             <MapTools
+              key={String(hidden)}
               state={state}
               lang={lang}
               world={ocean}

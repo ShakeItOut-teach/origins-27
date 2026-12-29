@@ -49,6 +49,7 @@ vi.mock("react", async (original) => ({
     return slots[key];
   },
   useEffect: () => undefined,
+  useEffectEvent: (run: unknown) => run,
   useLayoutEffect: (run: () => void, needs: readonly unknown[]) => {
     const key = at++;
     const kept = slots[key] as readonly unknown[] | undefined;

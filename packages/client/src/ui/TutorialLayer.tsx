@@ -7,6 +7,7 @@ import type { Band } from "../game/tutorialRun";
 import { rewardGains } from "../game/tutorialReward";
 import type { TutorialReward } from "../game/tutorialReward";
 import type { TutorialView } from "../game/useTutorial";
+import { useBackKey } from "../game/useBackKey";
 import { fillText } from "../game/text";
 import type { Lang } from "../game/text";
 import { LineIcon } from "./LineIcon";
@@ -107,6 +108,7 @@ function rewardWords(t: Translate, lang: Lang, reward: TutorialReward): string {
 
 export function TutorialLayer({ t, lang, view }: { t: Translate; lang: Lang; view: TutorialView }) {
   const know = view.session.know;
+  useBackKey(view.gotIt, Number(know !== null), true);
   const text: TextKey | null = know === null ? null : `tuto.${know.id}.know`;
   return (
     <>

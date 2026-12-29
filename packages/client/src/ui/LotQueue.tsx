@@ -3,6 +3,7 @@ import type { BirthLine } from "../game/centrosome";
 import { centrosomeText } from "../game/centrosomeText";
 import { fillText, formatCount, formatShortCount } from "../game/text";
 import type { Lang } from "../game/text";
+import { useBackKey } from "../game/useBackKey";
 import { LineIcon } from "./LineIcon";
 import { TroopIcon } from "./icons";
 import "./BirthQueue.css";
@@ -53,6 +54,9 @@ export function LotQueue(props: {
   readonly children: ReactNode;
 }) {
   const { lang, lines, lastFirst, timed, open, onOpen } = props;
+  useBackKey(() => {
+    onOpen(false);
+  }, Number(open));
   const last = lines.at(-1);
   const [first, ...others] =
     lastFirst && last !== undefined ? [last, ...lines.slice(0, -1)] : lines;

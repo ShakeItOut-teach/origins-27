@@ -2,6 +2,7 @@ import { useEffect, useEffectEvent, useId, useRef } from "react";
 import type { ReactNode } from "react";
 import { useBrowserBar } from "../game/browserBar";
 import type { PassageMove } from "../game/passageDesk";
+import { useBackKey } from "../game/useBackKey";
 import { translate } from "../game/text";
 import type { PassageWords } from "../game/passageText";
 import { GlyphClose } from "./GlyphClose";
@@ -29,6 +30,7 @@ export function PassageFrame(props: {
   readonly testId: string;
   readonly waits: PassageMove | null;
   readonly onClose: (() => void) | null;
+  readonly onBack?: () => void;
   readonly children: ReactNode;
 }) {
   const { words, title, testId, waits, onClose, children } = props;
@@ -39,6 +41,7 @@ export function PassageFrame(props: {
   }, []);
   useBrowserBar("--night");
   useEscape(onClose);
+  useBackKey(waits === null ? (props.onBack ?? onClose ?? undefined) : undefined);
   return (
     <main
       className="passage-page"

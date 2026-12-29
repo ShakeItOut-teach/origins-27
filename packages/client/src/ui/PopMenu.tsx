@@ -3,6 +3,7 @@ import type { KeyboardEvent, ReactNode } from "react";
 import { KIND_CLASS } from "../game/buttonKind";
 import type { ButtonKind } from "../game/buttonKind";
 import { useCloseAway } from "../game/closeAway";
+import { useBackKey } from "../game/useBackKey";
 import { menuKey, menuSpot } from "../game/nucleusMenu";
 
 /** Une entrée du menu : déjà rendue, avec ce qu'elle fait. */
@@ -53,6 +54,11 @@ export function PopMenu(props: {
     if (placed) menu.current?.querySelector("button")?.focus();
   }, [placed]);
   useCloseAway(menu, onClose);
+  const leave = (): void => {
+    onClose();
+    anchor.focus();
+  };
+  useBackKey(leave);
   const onKeyDown = (event: KeyboardEvent<HTMLButtonElement>): void => {
     const items = [...(menu.current?.querySelectorAll("button") ?? [])];
     const at = items.findIndex((item) => item === document.activeElement);
@@ -60,9 +66,7 @@ export function PopMenu(props: {
     if (next === null) return;
     event.preventDefault();
     if (next === "close") {
-      // Échap comme Tab : le focus revient au bouton qui a ouvert le menu.
-      onClose();
-      anchor.focus();
+      leave();
       return;
     }
     items[next]?.focus();

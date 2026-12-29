@@ -8,6 +8,7 @@ import { friendsText } from "../game/friendsText";
 import type { NameOutcome, NamesView } from "../game/reportedNames";
 import { fillText } from "../game/text";
 import type { Lang } from "../game/text";
+import { useBackKey } from "../game/useBackKey";
 import { Voice } from "./Voice";
 import "../theme/buttons.css";
 import "./NamesPanel.css";
@@ -53,6 +54,12 @@ export function NameChoice({ name, lang, isBusy, isSending, onKeep, onWithdraw }
   const ask = (what: Decision, isAsking: boolean) => (): void => {
     setStep({ what, isAsking });
   };
+  useBackKey(
+    () => {
+      if (step !== null && !isBusy) setStep({ ...step, isAsking: false });
+    },
+    Number(step?.isAsking === true),
+  );
   if (step?.isAsking !== true)
     return (
       <div className="names-actions">

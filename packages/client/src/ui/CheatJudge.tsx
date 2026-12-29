@@ -5,6 +5,7 @@ import { judgmentOf, startChoices } from "../game/cheat-judge";
 import type { CheatChoices, CheatReportRead } from "../game/cheat-judge";
 import { guardScreenText } from "../game/guardText";
 import type { Lang } from "../game/text";
+import { useBackKey } from "../game/useBackKey";
 import { CheatJudgeChoose } from "./CheatJudgeChoose";
 import { CheatJudgeConfirm } from "./CheatJudgeConfirm";
 import "./CheatJudge.css";
@@ -44,6 +45,16 @@ export function CheatJudge({ report, lang, disabled, onJudge }: Props) {
     if (step === "closed") opener.current?.focus();
     else form.current?.querySelector<HTMLElement>("button:not(:disabled)")?.focus();
   }, [step]);
+  const back = (): void => {
+    if (step === "confirm") {
+      go("choose");
+      setOutcome(null);
+      return;
+    }
+    go("closed");
+    setChoices(startChoices(report));
+  };
+  useBackKey(busy ? undefined : back, ["closed", "choose", "confirm"].indexOf(step));
 
   if (step === "closed") {
     return (
@@ -83,10 +94,7 @@ export function CheatJudge({ report, lang, disabled, onJudge }: Props) {
           onNext={() => {
             go("confirm");
           }}
-          onBack={() => {
-            go("closed");
-            setChoices(startChoices(report));
-          }}
+          onBack={back}
         />
       ) : (
         <CheatJudgeConfirm
@@ -96,10 +104,7 @@ export function CheatJudge({ report, lang, disabled, onJudge }: Props) {
           waiting={busy || disabled}
           outcome={outcome}
           onConfirm={confirm}
-          onBack={() => {
-            go("choose");
-            setOutcome(null);
-          }}
+          onBack={back}
         />
       )}
     </div>

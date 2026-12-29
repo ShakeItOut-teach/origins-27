@@ -1,5 +1,6 @@
 // Le focus d'un dialogue (règle F-12) : qui le reçoit à l'ouverture, où va Tab, ce qui le ferme ; essayé
 // sans navigateur, avec des éléments factices.
+import { holdBack } from "./backKey";
 
 /** Ce qui peut recevoir le focus au clavier dans un dialogue. */
 export const FOCUSABLE = [
@@ -138,7 +139,9 @@ export function holdDialog(hold: DialogHold): () => void {
   };
   for (const ring of rings) ring.addEventListener("keydown", onKeyDown);
   if (!hold.modal) page.addEventListener("pointerdown", away, true);
+  const releaseBack = holdBack({ leave: hold.closer, steps: () => 1, isPage: false });
   return () => {
+    releaseBack();
     for (const ring of rings) ring.removeEventListener("keydown", onKeyDown);
     if (!hold.modal) page.removeEventListener("pointerdown", away, true);
     const target = hold.returnTo();

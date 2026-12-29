@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { startBackKey } from "./backKey";
 import {
   FOCUSABLE,
   dialogKey,
@@ -221,6 +222,39 @@ describe("un dialogue qui laisse la lame libre (F-12)", () => {
       closed: () => closed,
     };
   }
+
+  it("le retour du téléphone la ferme comme Échap, sauf si le joueur doit choisir (ADR 0269)", () => {
+    const heard = new Map<string, (event: object) => void>();
+    const states: unknown[] = [null];
+    startBackKey(
+      {
+        history: {
+          get state() {
+            return states.at(-1);
+          },
+          pushState: (state: unknown) => states.push(state),
+          replaceState: vi.fn(),
+          go: vi.fn(),
+        },
+        location: { href: "https://jeu.test/" },
+        addEventListener: (type, listener) => heard.set(type, listener),
+      },
+      { step: vi.fn(), canQuit: true },
+    );
+    const back = (): void => {
+      heard.get("click")?.({});
+      states.pop();
+      heard.get("popstate")?.({});
+    };
+    const sheet = open();
+    back();
+    expect(sheet.closed()).toBe(1);
+    const must = open({ closer: () => undefined });
+    back();
+    expect(sheet.closed()).toBe(1);
+    must.release();
+    sheet.release();
+  });
 
   it("garder Entrée enfoncée n'actionne aucun bouton d'un dialogue", () => {
     class FakeButton extends FakeElement {}

@@ -6,6 +6,7 @@ import { useState } from "react";
 import { leagueClosesIn, leaguePays } from "../game/leagueReward";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
+import { useBackTrail } from "../game/useBackKey";
 import { useLegend } from "../game/useLegend";
 import { EdgeTabs } from "./EdgeTabs";
 import { RANKING_ICONS } from "../game/pageIcons";
@@ -35,6 +36,7 @@ export function RankingSheet({ state, lang, onClose }: Props) {
   const t = (key: TextKey): string => translate(lang, key);
   const [category, setCategory] = useState<RankingId>("power");
   const [opened, setOpened] = useState<number | null>(null);
+  useBackTrail(category, setCategory);
   const { rows, mine } = ranking(state, category);
   const gain = leagueGain(ranking(state, "power"));
   const shown = shownRows(rows, mine);

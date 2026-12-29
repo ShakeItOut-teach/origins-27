@@ -5,6 +5,7 @@ import type { Account, LinkResult } from "../game/api";
 import type { KeptDesk } from "../game/keptDesk";
 import type { SessionStatus } from "../game/session";
 import { translate } from "../game/text";
+import { useBackKey } from "../game/useBackKey";
 import type { Lang } from "../game/text";
 import { Dialog } from "./Dialog";
 import { KeptGameBack } from "./OnDemandViews";
@@ -78,6 +79,9 @@ export function SessionLostSheet(props: Props) {
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<LinkResult | null>(null);
   const [confirming, setConfirming] = useState(false);
+  useBackKey(() => {
+    setConfirming(false);
+  }, Number(confirming));
   const emailRef = useRef<HTMLInputElement>(null);
   const sentRef = useRef<HTMLParagraphElement>(null);
   const noRef = useRef<HTMLButtonElement>(null);

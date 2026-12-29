@@ -1,5 +1,6 @@
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
+import { useBackKey } from "../game/useBackKey";
 import { GoMark } from "./GoMark";
 import "./BackLink.css";
 
@@ -8,6 +9,7 @@ export function BackLink(props: {
   readonly testId: string;
   readonly onBack: () => void;
 }) {
+  useBackKey(props.onBack);
   return (
     <button
       type="button"

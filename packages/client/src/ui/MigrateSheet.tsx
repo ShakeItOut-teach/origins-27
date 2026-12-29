@@ -20,6 +20,7 @@ import {
 import type { DescentRefused } from "../game/move";
 import { fillText, translate } from "../game/text";
 import type { Lang } from "../game/text";
+import { useBackKey } from "../game/useBackKey";
 import { CostLine } from "./CostLine";
 import { DescentPart } from "./DescentPart";
 import { SheetFrame } from "./SheetFrame";
@@ -44,6 +45,9 @@ export function MigrateSheet(props: Props) {
   const isAttacked = attackStands(state, props.refused);
   const isLeaving = isAsked && descentBlocked(state, isAttacked) === null;
   if (isAsked && !isLeaving) setAsked(false);
+  useBackKey(() => {
+    setAsked(false);
+  }, Number(isLeaving));
   const toward = (key: TextKey, zone: number): string =>
     fillText(translate(lang, key), { zone: translate(lang, zoneTowardKey(zone)) });
   const go = (order: Order, arrival: OceanCell | null): void => {
