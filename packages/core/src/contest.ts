@@ -93,8 +93,7 @@ function organismsProgress(state: PlayerState, week: number, day: number): reado
     if (slot === state.slot) continue;
     const human = humans.get(slot);
     if (human !== undefined) {
-      // Un humain a la progression de sa dernière visite, s'il joue ce concours-là.
-      const score = human.week === week ? human.contest : 0;
+      const score = human.week === week ? human.contest : (human.ended?.[week] ?? 0);
       found.push({ slot, name: human.name, hue: human.hue, score, human: true });
       continue;
     }

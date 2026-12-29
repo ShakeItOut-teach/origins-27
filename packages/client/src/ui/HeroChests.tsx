@@ -20,6 +20,7 @@ import { FactView } from "./FactView";
 import { HeroTasks } from "./HeroTasks";
 import { LineIcon } from "./LineIcon";
 import { WaitBadge } from "./WaitBadge";
+import "./HeroActions.css";
 
 interface Props {
   readonly state: PlayerState;

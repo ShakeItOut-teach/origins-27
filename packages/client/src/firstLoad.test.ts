@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { ruleOf } from "./game/tokenSheet.fixture";
 
 const disk = (
   globalThis as unknown as {
@@ -310,5 +311,37 @@ describe("le premier chargement (F-15)", () => {
 
   it("le classement charge la fiche d'un joueur avec lui, sans attente à son ouverture", () => {
     expect(loadedAtOnce("./ui/RankingSheet.tsx")).toContain("client/src/ui/PlayerSheet.tsx");
+  });
+});
+
+describe("chaque dessin de héros charge son style avec lui, d'où qu'on l'ouvre", () => {
+  const HIDDEN =
+    '.essence-reveal[data-known="false"] .hero-paper img,\n.is-unknown .hero-paper img';
+  const PLATE = [
+    ".hero-paper",
+    ".hero-frame",
+    ".hero-plate-card .hero-paper",
+    ".hero-plate-big .hero-paper",
+    ".hero-rarity-tag",
+    ".hero-lock",
+    ".is-unknown .hero-rarity-tag,\n.hero-medal.is-unknown",
+    HIDDEN,
+  ];
+  const ACTIONS = [".hero-actions", ".hero-actions .button"];
+
+  it.each([
+    ["HeroPlate", PLATE],
+    ["EssenceReveal", [".hero-paper", HIDDEN]],
+    ["CapsuleScene", ACTIONS],
+    ["HeroChests", ACTIONS],
+    ["HeroDevour", ACTIONS],
+    ["HeroSheetBody", ACTIONS],
+    ["CapsuleOpening", [...PLATE, ...ACTIONS]],
+  ])("%s", (component, selectors) => {
+    const sheets = [...loadedAtOnce(`./ui/${component}.tsx`)]
+      .filter((path) => path.endsWith(".css"))
+      .map((path) => textOf(new URL(path, PACKAGES)));
+    const missing = selectors.filter((one) => !sheets.some((css) => ruleOf(css, one) !== ""));
+    expect(missing).toEqual([]);
   });
 });

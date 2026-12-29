@@ -34,7 +34,7 @@ simulé partout où l'océan est compté. Un badge dit qu'il est humain. Aucun c
 
 - **La vitrine.** Ce que les autres voient d'un joueur tient sur une petite fiche : sa place,
   son nom d'espèce, sa teinte, son palier, sa zone, ses cinq scores, sa progression au concours
-  de la semaine, l'instant de sa dernière visite. Rien d'autre : ni identifiant de compte, ni
+  de la semaine et aux concours finis de la saison (ADR 0261), l'instant de sa dernière visite. Rien d'autre : ni identifiant de compte, ni
   ressources, ni troupes détaillées.
 - **Elle se met à jour à chaque visite et à chaque ordre**, après la réponse (comme la mesure
   d'audience), sans jamais retarder ni faire échouer le jeu.

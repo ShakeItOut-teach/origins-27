@@ -6,6 +6,7 @@ const FILES = [
   "Heroes.css",
   "HeroCaps.css",
   "HeroMedal.css",
+  "HeroActions.css",
   "HeroLists.css",
   "HeroSheet.css",
   "HeroGrowth.css",
@@ -107,7 +108,7 @@ describe("la fête d'une étoile, autour du portrait (ADR 0173)", () => {
 
 describe("le héros pas encore découvert (propriétaire, 20/12/2026)", () => {
   const rule =
-    /\.is-unknown \.hero-paper img \{([^}]*)\}/.exec(readSheet("../ui/Heroes.css"))?.[1] ?? "";
+    /\.is-unknown \.hero-paper img \{([^}]*)\}/.exec(readSheet("../ui/HeroMedal.css"))?.[1] ?? "";
 
   it("est noir et très flouté : on devine à peine sa forme", () => {
     expect(rule).toContain("brightness(0)");
