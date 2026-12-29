@@ -8,20 +8,27 @@ import {
   MICRO,
   advance,
   applyOrder,
+  capacity,
   cellDistance,
   createPlayer,
   deserializeState,
+  gatherOffer,
+  migrateArrival,
+  migrateOffer,
   partyOf,
   placeOffer,
   playerCell,
   playerDeposits,
+  resolveDuel,
   serializeState,
   sortiesOf,
   stampPresence,
   visiblePlaces,
   visiblePrey,
+  zoneOpenDay,
 } from "./index";
-import type { PlayerState } from "./index";
+import type { OceanCell, PlayerState, Report } from "./index";
+import { pair, send } from "./versus.fixture";
 
 const SEASON = 1_800_000_000_000;
 const NOW = SEASON + DAY_MS;
@@ -80,6 +87,16 @@ function waiting(state = gatherer()): PlayerState {
 }
 
 const fullAt = (state: PlayerState): number => state.energyAt + (MAX - state.energy) * REGEN;
+
+function turns(from: PlayerState, now: number): number {
+  let count = 0;
+  let state = from;
+  for (let turn = advanceTurn(state, now); turn !== null; turn = advanceTurn(state, now)) {
+    state = turn.state;
+    count += 1;
+  }
+  return count;
+}
 
 const nearestDeposit = (state: PlayerState): string => {
   const home = playerCell(state);
@@ -227,16 +244,18 @@ describe("la récolte automatique garde de l'énergie et repart seule (ADR 0236)
     expect(sortiesOf(back, "expedition")).toMatchObject([{ auto: true }]);
   });
 
+  it("allumée sans sortie, ou éteinte puis rallumée, elle repart énergie pleine", () => {
+    const on: Order = { type: "setAutoHarvest", on: true };
+    const first = ok(gatherer({ autoHarvest: false, energy: MAX }), on);
+    expect(sortiesOf(first, "expedition")).toMatchObject([{ auto: true }]);
+    const state = waiting();
+    const again = ok(ok(state, { type: "setAutoHarvest", on: false }), on);
+    const back = fullAt(state);
+    expect(departures(again, back - 1)).toEqual([]);
+    expect(departures(again, back)).toEqual([back]);
+  });
+
   it("une absence de vingt jours ne coûte pas plus de tours qu'une absence d'un jour", () => {
-    const turns = (from: PlayerState, now: number): number => {
-      let count = 0;
-      let state = from;
-      for (let turn = advanceTurn(state, now); turn !== null; turn = advanceTurn(state, now)) {
-        state = turn.state;
-        count += 1;
-      }
-      return count;
-    };
     const extra = (days: number): number => {
       const on = sent(gatherer());
       const off = { ...on, autoHarvest: false };
@@ -244,6 +263,157 @@ describe("la récolte automatique garde de l'énergie et repart seule (ADR 0236)
     };
     expect(extra(20)).toBeLessThanOrEqual(extra(2));
     expect(extra(20)).toBeLessThanOrEqual((5 * AWAY) / REGEN);
+  });
+});
+
+describe("une relance manquée se retente toutes les vingt minutes (ADR 0236)", () => {
+  const LATER = NOW + 1;
+  const FED = {
+    troops: partyOf({ hunter: 1 }),
+    resources: { sugar: 900 * MICRO, bricks: 0, proteins: 0 },
+  };
+  const stocked = (state: PlayerState): PlayerState => ({
+    ...state,
+    resources: {
+      sugar: capacity(state, "sugar"),
+      bricks: capacity(state, "bricks"),
+      proteins: capacity(state, "proteins"),
+    },
+  });
+  const ready = (more: Partial<PlayerState> = {}): PlayerState => {
+    const state = gatherer(more);
+    return stampPresence({ ...state, energy: MAX, autoNext: NEAR }, state.now);
+  };
+  const soon = (state: PlayerState): void => {
+    const [at] = departures(state, state.now + REGEN);
+    expect(at).toBeGreaterThan(state.now);
+  };
+
+  it("un palier ouvert à minuit remplit l'énergie : la récolte repart dans les vingt minutes", () => {
+    const midnight = SEASON + 2 * DAY_MS;
+    const eve = midnight - MINUTE;
+    const state = stampPresence(
+      { ...gatherer({ tier: 5, ...FED }), now: eve, energyAt: eve, energy: 8, autoNext: NEAR },
+      eve,
+    );
+    const opened = advance(state, midnight).state;
+    expect(opened).toMatchObject({ tier: 6, energy: MAX, autoNext: NEAR, sorties: [] });
+    soon(opened);
+  });
+
+  it("une naissance à l'instant de la jauge pleine ne fait pas perdre la relance", () => {
+    const state = waiting(advance(gatherer(FED), LATER).state);
+    const training = ok(state, { type: "trainTroop", troop: "hunter", count: 1 }).training;
+    if (training === null) throw new Error("naissance attendue");
+    const back = fullAt(state);
+    const born = { ...state, placeReadyAt: {}, training: { ...training, nextAt: back } };
+    const [at] = departures(born, back + REGEN);
+    expect(at).toBeGreaterThanOrEqual(back);
+  });
+
+  it("pillée par un autre joueur, la récolte en attente repart dans les vingt minutes", () => {
+    const { a, d } = pair();
+    const full = stocked({ ...d, energy: MAX, autoHarvest: true, autoNext: NEAR });
+    const sentRaid = send(a, full, 40);
+    if (!sentRaid.ok) throw new Error(sentRaid.error);
+    const duel = resolveDuel({
+      attack: "x",
+      attacker: sentRaid.state,
+      defender: full,
+      helpers: [],
+    });
+    expect(duel.summary?.attackerWon).toBe(true);
+    expect(duel.defender.state).toMatchObject({ autoNext: NEAR, sorties: [] });
+    soon(duel.defender.state);
+  });
+
+  it("le sucre mangé par les cellules filles rouvre la récolte, d'un bond ou par petits pas", () => {
+    const state = stocked(ready());
+    const whole = departures(state, NOW + HOUR);
+    expect(whole[0]).toBeLessThanOrEqual(NOW + REGEN);
+    let parts = state;
+    const steps: number[] = [];
+    for (let minute = 1; minute <= 60; minute += 1) {
+      steps.push(...departures(parts, NOW + minute * MINUTE));
+      parts = advance(parts, NOW + minute * MINUTE).state;
+    }
+    expect(steps).toEqual(whole);
+  });
+
+  it("réserves pleines, 24 h d'attente coûtent 72 tours de plus au plus, et pas davantage en vingt jours", () => {
+    const heap = 1_000_000 * MICRO;
+    const full = ready({ resources: { sugar: heap, bricks: heap, proteins: heap } });
+    const extra = (days: number): number =>
+      turns(full, NOW + days * DAY_MS) -
+      turns({ ...full, autoHarvest: false, autoNext: null }, NOW + days * DAY_MS);
+    expect(departures(full, NOW + DAY_MS)).toEqual([]);
+    expect(extra(1)).toBeLessThanOrEqual(AWAY / REGEN);
+    expect(extra(20)).toBe(extra(1));
+  });
+});
+
+describe("la récolte qui attend repart près de la cellule (ADR 0236)", () => {
+  const DAY = SEASON + (zoneOpenDay(1) - 1) * DAY_MS;
+  const RICH = 1_000_000 * MICRO;
+  const nearest = (state: PlayerState, home: OceanCell): readonly string[] =>
+    playerDeposits(state, state.now)
+      .filter((deposit) => deposit.zone <= state.zone)
+      .sort((one, other) => cellDistance(home, one) - cellDistance(home, other))
+      .slice(0, 6)
+      .map((deposit) => deposit.id);
+  const swimmer = (): PlayerState => {
+    const base = gatherer({ tier: 8 });
+    const state = stampPresence({ ...base, now: DAY, energyAt: DAY, energy: MAX }, DAY);
+    const cost = migrateOffer(state, DAY)?.cost.sugar ?? 0;
+    return { ...state, resources: { sugar: cost, bricks: RICH, proteins: RICH } };
+  };
+  const farSugar = (state: PlayerState, home: OceanCell): string => {
+    const near = [0, 1].flatMap((zone) => nearest({ ...state, zone }, home));
+    const found = playerDeposits(state, state.now).find((deposit) => {
+      const offer = gatherOffer(state, deposit, state.now);
+      const full = offer.drawn === deposit.load && offer.resource === "sugar";
+      return full && deposit.zone === 0 && !near.includes(deposit.id);
+    });
+    if (found === undefined) throw new Error("gisement lointain attendu");
+    return found.id;
+  };
+  const gone = (state: PlayerState): string | undefined => sortiesOf(state, "expedition")[0]?.place;
+  const risen = (): { readonly state: PlayerState; readonly far: string } => {
+    const start = swimmer();
+    const home = migrateArrival(start);
+    if (home === null) throw new Error("case d'arrivée attendue");
+    const far = farSugar(start, home);
+    return { state: ok({ ...start, autoNext: far }, { type: "migrate" }), far };
+  };
+
+  it("après une remontée, elle part vers un des six gisements les plus proches", () => {
+    const { state } = risen();
+    expect(state.zone).toBe(1);
+    expect(nearest(state, playerCell(state))).toContain(gone(state));
+  });
+
+  it("après un déplacement aussi, et l'attente se relit dans la sauvegarde", () => {
+    const start = swimmer();
+    const { x, y } = playerCell(start);
+    const far = farSugar(start, { x, y: y + 1 });
+    const move = { x, y: y + 1, startsAt: DAY, arrivesAt: DAY + MINUTE };
+    const landed = advance({ ...start, energy: 1, autoNext: far, move }, DAY + MINUTE).state;
+    expect(landed).toMatchObject({ move: null, sorties: [] });
+    expect(deserializeState(serializeState(landed))).toEqual(landed);
+    const left = ok({ ...landed, energy: MAX }, { type: "setNight", minute: 60 });
+    expect(nearest(left, playerCell(left))).toContain(gone(left));
+  });
+
+  it("remontée, éteinte puis rallumée, elle ne retourne pas à l'ancien gisement", () => {
+    const { state, far } = risen();
+    const report: Report = {
+      ...{ at: DAY, kind: "harvest", won: true, who: far },
+      ...{ sugar: 0, bricks: 0, proteins: 0, lost: 0, troops: 0 },
+    };
+    const home = { ...state, sorties: [], reports: [report], energy: MAX, taken: {} };
+    const off = ok(home, { type: "setAutoHarvest", on: false });
+    const on = ok(off, { type: "setAutoHarvest", on: true });
+    expect(nearest(on, playerCell(on))).toContain(gone(on));
   });
 });
 

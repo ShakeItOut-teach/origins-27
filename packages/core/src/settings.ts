@@ -1,4 +1,5 @@
 import type { PigmentId, Portrait } from "@o27/data";
+import { harvestToCome } from "./auto-resume";
 import { choosePortrait } from "./portrait";
 import { raidsBackAt } from "./sorties";
 import { goAway, setNight } from "./protection";
@@ -47,7 +48,14 @@ export function settingOrder(state: PlayerState, order: SettingOrder): Outcome {
     case "setNight":
       return chooseNight(state, order.minute);
     case "setAutoHarvest":
-      return { state: { ...state, autoHarvest: order.on, autoNext: null }, events: [] };
+      return {
+        state: {
+          ...state,
+          autoHarvest: order.on,
+          autoNext: order.on ? harvestToCome(state) : null,
+        },
+        events: [],
+      };
     // Gratuit, quand on veut, autant de fois qu'on veut (ADR 0075).
     case "choosePigment":
       return { state: { ...state, pigment: order.pigment }, events: [] };

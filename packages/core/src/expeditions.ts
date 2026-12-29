@@ -167,6 +167,16 @@ function markAuto(state: PlayerState): PlayerState {
   return trip === undefined ? state : updateSortie(state, { ...trip, auto: true });
 }
 
+export function nearDeposits(state: PlayerState): Deposit[] {
+  const home = playerCell(state);
+  return playerDeposits(state, state.now)
+    .filter((deposit) => depositInReach(state, deposit))
+    .sort(
+      (one, other) =>
+        cellDistance(home, one) - cellDistance(home, other) || (one.id < other.id ? -1 : 1),
+    );
+}
+
 /**
  * Récolte automatique : les cellules qui rentrent repartent aussitôt, vers ce dont la cellule
  * manque le plus (ADR 0099). Dans l'océan, parmi le gisement de la dernière récolte et les six
@@ -186,13 +196,8 @@ export function autoHarvest(state: PlayerState, last: Pick<Expedition, "place">)
     return { events, state: markAuto({ ...sent, energy: sent.energy + kept }) };
   };
   if (/^[dv]:/.test(last.place)) {
-    const home = playerCell(state);
-    const near = playerDeposits(state, state.now)
-      .filter((deposit) => depositInReach(state, deposit) && deposit.id !== last.place)
-      .sort(
-        (one, other) =>
-          cellDistance(home, one) - cellDistance(home, other) || (one.id < other.id ? -1 : 1),
-      )
+    const near = nearDeposits(state)
+      .filter((deposit) => deposit.id !== last.place)
       .slice(0, 6);
     const same = playerDeposit(state, last.place, state.now);
     const choices = same === null ? near : [same, ...near];

@@ -264,11 +264,10 @@ describe("l'énergie de la première heure", () => {
   });
 
   it("l'heure finie, la récolte automatique garde la même réserve", () => {
-    const start = ok(hunter({ energy: MAX, ...OVER }), { type: "setAutoHarvest", on: true });
-    const away = ok(start, harvest(0));
+    const on: Order = { type: "setAutoHarvest", on: true };
+    const away = ok(ok(hunter({ energy: MAX, ...OVER }), harvest(0)), on);
     expect(advance(away, BIRTH + REGEN - 1).state.energy).toBe(KEPT);
-    const low = ok(hunter({ energy: KEPT, ...OVER }), { type: "setAutoHarvest", on: true });
-    const sent = ok(low, harvest(0));
+    const sent = ok(ok(hunter({ energy: KEPT, ...OVER }), harvest(0)), on);
     expect(advance(sent, BIRTH + REGEN - 1).state).toMatchObject({ energy: KEPT - 1, sorties: [] });
   });
 
