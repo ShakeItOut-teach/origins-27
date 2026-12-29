@@ -89,7 +89,7 @@ async function pageFirstFromNetwork(request) {
 }
 
 async function assetFirstFromCache(request) {
-  const kept = await keptInReserve(request);
+  const kept = request.cache === "reload" ? undefined : await keptInReserve(request);
   if (kept !== undefined && !isPage(kept)) return kept;
   let fresh = await fetch(request);
   if (isAbsent(fresh)) fresh = await fetch(request, { cache: "reload" });
