@@ -12,6 +12,8 @@ Changé en partie par l'ADR 0201 (25/12/2026) : les Jonctions n'existent plus et
 Remplacé en partie par l'ADR 0177 (24/12/2026) : à la décision 7, le point du Symbiosome s'éteint
 au toucher ; et la pastille de la Vacuole.
 
+Complété par l'ADR 0263 (29/12/2026) : le nom du classement ou du concours ouvert, et son « ? » qui dit les points.
+
 ## Contexte
 
 Ce qui n'est pas entre guillemets n'est pas de lui.
