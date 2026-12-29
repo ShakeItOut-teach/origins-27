@@ -41,7 +41,7 @@ d'une partie (ils déplacent la session, pas les lignes).
    rythme. Jamais après un ordre.
 3. **20 000 lignes par appel, cinq appels au plus par passage** (choix de Claude, à confirmer). Un appel de plus ne part que si le précédent était plein.
    Les nombres vivent dans `ORDER_RECEIPTS` (`packages/data/src/order-receipts.ts`).
-4. **Un appareil cesse de renvoyer un ordre six jours après son premier essai** (choix de Claude, à confirmer). Il redemande la partie à la place, et
+4. **Un appareil cesse de renvoyer un ordre six jours après son premier essai** (accepté par le propriétaire le 29/12/2026, voir « Le livre de règles »). Il redemande la partie à la place, et
    raconte l'absence comme au retour dans le jeu. L'ordre n'est pas dit refusé : l'appareil ne sait pas s'il a compté. **Une exception : la prise des
    coffres d'ami repart toujours.** Le serveur ne donne que les coffres qui restent, donc jamais deux fois les mêmes.
 5. **La page de confidentialité le dit** : la liste des actions part au bout de sept jours, les attaques, renforts et espionnages restent plus
@@ -82,6 +82,11 @@ toute seule ». Déjà jouée, elle prend les coffres gagnés depuis. S'il n'y e
 **Ce qui reste** : une page ouverte avant cette mise en ligne, endormie plus de sept jours sur un ordre sans réponse, garde l'ancien code. Une horloge
 d'appareil reculée de plusieurs jours pendant la veille aussi. Dans les deux cas, une action se ferait deux fois, avec les ressources du joueur. La tâche
 R-37, qui voudrait garder la file sur l'appareil, devra garder aussi l'heure du premier essai.
+
+Si d'autres actions attendaient derrière l'ordre oublié, la première part en même temps que la visite. Servie avant elle, elle repose la présence : le
+bilan de l'absence peut manquer. Servie après, si sa réponse arrive la première, son effet quitte l'écran jusqu'à la réponse suivante (F-04, tâche R-36).
+Le serveur ne perd rien. Un retour ordinaire avec des actions en attente a déjà ces deux défauts. Faire attendre la file est écarté : une visite qui
+échoue ou qu'une autre remplace la bloquerait.
 
 ## Le livre de règles
 
@@ -177,8 +182,8 @@ les lignes parties ne reviennent pas.
 
 ## À confirmer par le propriétaire
 
-- Un appareil resté endormi plus de six jours sur une action sans réponse l'oublie, au lieu de la renvoyer. Le jeu ne le dit pas : il montre
-  la partie du serveur et le bilan de l'absence. S'il veut une phrase : « Une action d'avant votre absence n'a peut-être pas compté. »
+- Le silence du jeu quand un appareil oublie une action après six jours : il montre la partie du serveur et le bilan de l'absence, sans parler de
+  l'action. Ce bilan peut manquer si une autre action attendait derrière. S'il veut une phrase : « Une action d'avant votre absence n'a peut-être pas compté. »
 - L'exception à cette règle : la prise des coffres d'ami repart toujours, parce que le serveur ne donne que ce qui reste (B-05).
 - L'effacement après une visite, donc jamais si personne ne vient ; la page de confidentialité le dit.
 - 20 000 lignes par appel et cinq appels au plus par heure et par instance, donc l'écart à B-12 (voir « Coût »).
