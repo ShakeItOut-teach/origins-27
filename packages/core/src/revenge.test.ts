@@ -120,6 +120,7 @@ describe("la vengeance payable, une seule réponse pour l'écran et le robot (T1
     expect(revengeDue(gone, first, LATER, durationMs)).toBeNull();
     expect(revengeDue(gone, second, LATER, durationMs)).toBeNull();
     expect(revengeDue(gone, second, LATER, DAY_MS)?.essences).toBe(PRICE);
+    expect(revengeDue(gone, first, LATER, DAY_MS)).toBeNull();
     const both = sent(gone, second.id, 1500, LATER);
     const back = Math.max(...both.sorties.map((one) => one.returnsAt));
     const home = advance(both, back).state;
