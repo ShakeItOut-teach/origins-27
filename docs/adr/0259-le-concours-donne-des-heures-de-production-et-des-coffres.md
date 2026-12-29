@@ -51,7 +51,7 @@ récompenses la lisent par la même fonction, `middleProduction` (`packages/core
 ## Ce que cela change
 
 **Un rang meilleur au premier concours.** Lu un jour plus tôt, le joueur à dix visites passe du rang 15 au rang 5 (médiane de 48 mondes), et celui à
-quatre visites du rang 35 au rang 18. C'est le rang que l'écran leur montrait déjà.
+quatre visites du rang 37 au rang 18. C'est le rang que l'écran leur montrait déjà.
 
 **La semaine du pillage est facile.** Au troisième concours, chaque robot qui pille et vient au moins deux fois par jour finit premier, dans les
 48 mondes : les Spécimens y progressent peu. Les dix coffres y iront à l'humain qui pille le plus, sans grand effort s'il est seul. Ce n'est pas
@@ -64,7 +64,8 @@ dixième dans 24 mondes sur 48, et trois au plus : un à trois coffres de héros
 ## Le dernier concours ne sert à rien
 
 Il finit à l'instant où la saison ferme : son coffre ne s'ouvre jamais. C'était déjà le cas. Il y a donc **trois concours utiles** par
-saison, et 30 coffres au plus. L'écran montre pourtant ses gains jusqu'à la fin. La question « le finir un jour plus tôt ? » est posée au
+saison, et 30 coffres au plus. L'écran ne montre plus ses gains : ni
+récompenses, ni « ? », et une phrase dit que ce dernier concours ne donne rien (`contestPays`). L'aide, le tuto et la note de version le disent aussi. La question « le finir un jour plus tôt ? » est posée au
 propriétaire, sans réponse : **rien n'est fait**.
 
 - **Où ce serait** : `packages/core/src/contest.ts`, `closingDay` (`SEASON_DAYS + 1` devient `SEASON_DAYS`) et `contestWeek` (pas de concours le
@@ -78,6 +79,9 @@ propriétaire, sans réponse : **rien n'est fait**.
 **La sauvegarde reste la 49.** Elle garde déjà `heroChests` pour tout coffre, quel que soit son genre (ADR 0250). Un coffre du concours gagné
 avant garde son contenu et s'ouvre comme avant ; son titre dit maintenant son rang, déjà écrit dedans. Un site resté ouvert lit
 les nouveaux coffres, parce qu'il connaît la version 49. Le concours en cours à la mise en ligne paie selon la nouvelle règle.
+Un concours déjà fini à la mise en ligne paie selon la règle en place au moment de la visite : qui est revenu avant garde l'ancien coffre, qui
+revient après reçoit le nouveau, et les humains revenus avant la migration y comptent pour 0. Accepté : cela n'arrive qu'une fois, et personne ne
+reçoit moins que ce que son écran annonçait.
 
 ## Abus et limites
 
@@ -90,8 +94,10 @@ les nouveaux coffres, parce qu'il connaît la version 49. Le concours en cours �
 
 ## À l'écran (choix de Claude)
 
-- **La première ligne des récompenses** dit « Rangs 1 à 9 », l'icône du coffre et les neuf nombres en or ; le sien est en gras et souligné. Les
+- **La première ligne des récompenses** dit « Rangs 1 à 9 », l'icône du coffre et les neuf nombres en or ; le sien est souligné. Les
   lignes suivantes disent les gains de chaque tranche, en icônes et en chiffres. La liste des 50 premiers ne change pas.
+- **En tête, « Votre gain au rang N »** : tout ce que gagne le joueur, coffres compris, sur le fond or de la ligne à soi. Rien au-delà du rang 50.
+- **La note de fin** dit le rang du coffre rendu par le serveur, et attend sa réponse. Sans coffre, elle ne dit pas de rang.
 - **Le « ? »** près de « Récompenses » nomme chaque icône et dit d'où viennent les ressources, et qu'elles montent jusqu'à la fin. Ouverture
   comptée : `legendContest`.
 - **La page se charge à la demande** (F-15) : ses styles, comptés au premier chargement, le portaient à 20,3 Ko pour 20 permis. Il est à 19,6 Ko, le code à 354 Ko.
@@ -110,7 +116,7 @@ totaux par saison, sans le joueur. Aucune migration.
 
 ## Mesures
 
-48 mondes : les huit de la CI et 40 autres, qui n'ont servi qu'à départager les deux derniers réglages. Six rythmes, 288 saisons par réglage. « Seuls » : les coffres sans aucune ressource.
+48 mondes : les huit de la CI et 40 autres, où ont été mesurés l'état d'avant, les coffres seuls et cinq réglages. Six rythmes, 288 saisons par réglage. « Seuls » : les coffres sans aucune ressource.
 
 | Tout au rang 20, jour moyen ± erreur type | avant      | coffres seuls | règle      |
 | ----------------------------------------- | ---------- | ------------- | ---------- |
@@ -145,15 +151,18 @@ Qui finirait au même rang aux trois concours utiles, à côté de ce que sa cel
 | 25e  | 51 000, 113 000, 162 000    | 0                | 0,003 %                  | 0,91 % |
 | 50e  | 25 000, 57 000, 81 000      | 0                | 0,002 %                  | 0,53 % |
 
-**Comment les heures ont été choisies.** 24 réglages essayés sur les huit mondes et le monde 27, les coffres seuls compris. Les moyennes se valent, mais les bornes comptent des mondes un par un, et 20
+**Comment les heures ont été choisies.** 25 réglages essayés, les coffres seuls compris : 22 sur les huit mondes et le monde 27, trois sur les 48 mondes. Les moyennes se valent, mais les bornes comptent des mondes un par un, et 21
 en franchissaient une : même les coffres seuls (deux mondes où dix visites finissent au jour 21, pour un permis). Quatre passaient ; celui-ci a été
 préféré à 10, 8, 6, 4 et 2, qui avançait la fin un peu plus. **Il passe donc en partie par chance** : le prochain changement d'équilibre pourra faire sortir un monde de sa borne sans être en cause.
+Dans les 40 autres mondes, la règle ne sort pas plus souvent des bornes qu'avant : dix visites avant le jour 22, 7 → 6 ; récolteur avant le jour 25, 8 → 7 ;
+pilleur sorti avant le jour 23, 4 → 5.
 
-**Une borne n'est pas tenue, et rien n'est forcé.** Qui fait toutes ses tâches, finit premier chaque nuit et premier aux trois concours ouvre 517 coffres au lieu de
-487 : dix Légendaires ou Mythiques garantis au lieu de neuf. Les essences seules lui paient alors un Légendaire dans **7,1 %** des cas (4 000 tirages ; 6,3 % sur les 400 du test) ; la règle en permet 5 %, et
-c'était 4,1 % avec les nuits seules. Jamais un Mythique. `human.test.ts` garde les 5 % pour qui est premier chaque nuit ; pour ce joueur-ci, il vérifie le reste, et cet écart
+**La marge des essences est dépassée, et rien n'est forcé.** Qui fait toutes ses tâches, finit premier chaque nuit et premier aux trois concours ouvre 517 coffres au lieu de
+487 : dix Légendaires ou Mythiques garantis au lieu de neuf. Les essences seules lui paient alors un Légendaire dans **7,1 %** des cas (4 000 tirages ; 6,3 % sur les 400 du test) ; le test des nuits en
+permet 5 %, une marge posée par Claude le 19/12/2026 (ab0da3595), jamais fixée par le propriétaire, et c'était 4,1 % avec les nuits seules. Jamais un Mythique. `human.test.ts` garde les 5 % pour qui est premier chaque nuit ; pour ce joueur-ci, il vérifie le reste, et cet écart
 attend le propriétaire. Aucun robot ne s'en approche : 483 coffres au plus dans les 48 mondes. Avec 5 coffres au premier au lieu de 10, ce serait 5,9 % ; la part vient surtout de la ligue.
-Proposition : l'accepter pour ce seul joueur, jusqu'à 8 %. Sinon, demander plus d'essences pour un Légendaire.
+Proposition : l'accepter pour ce seul joueur, jusqu'à 8 %. Sinon, passer à environ 104 essences pour un Légendaire (4,8 % sur 4 000 tirages ;
+5,2 % à 103), ce qui change un nombre du propriétaire (100, ADR 0135) pour tous les joueurs.
 
 **Étoiles** : 38 dans le monde 27, pour 38 permises. La borne n'a pas bougé ; l'accord du propriétaire pour 39 n'a pas servi.
 
@@ -165,5 +174,7 @@ Proposition : l'accepter pour ce seul joueur, jusqu'à 8 %. Sinon, demander plus
 - 8, 7, 6, 4 et 2 heures de production.
 - Les protéines inchangées.
 - Le rang lu au dernier instant du concours, qui donne un meilleur rang que la veille de cette version.
-- 7,1 % au lieu de 5 % pour le joueur qui gagne tout.
+- 7,1 % pour le joueur qui gagne tout, au-dessus de la marge de 5 % de Claude.
 - Finir le dernier concours un jour plus tôt, ou non.
+- Le détour du concours (ADR 0243) : 300 points au plus, une fois par saison, qui valent maintenant un à trois coffres de héros au dixième. Le
+  laisser, ou le fermer ?

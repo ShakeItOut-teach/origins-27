@@ -6701,10 +6701,10 @@ erreur type. Les deux tableaux sont dans l'ADR 0255.
 
 Monde 27 : dix visites au jour 23, sortie au jour 24, premier 4 jours, 38 étoiles, 433 coffres. Le grand pilleur gagne tous ses duels, comme avant.
 
-**La saison finit un peu plus tôt**, de 0,1 à 0,4 jour. 24 réglages essayés, 4 dans toutes les bornes des mondes. Aucune borne n'a bougé, mais celle-ci est tenue de peu : même les coffres seuls en franchissaient
+**La saison finit un peu plus tôt**, de 0,1 à 0,4 jour. 25 réglages essayés, 4 dans toutes les bornes des mondes. Aucune borne n'a bougé, mais celle-ci est tenue de peu : même les coffres seuls en franchissaient
 une.
 
-**Une borne n'est pas tenue** : premier chaque nuit et aux trois concours utiles, les essences seules paient un Légendaire dans 7,1 % des cas, pour 5 % permis. Rien n'est forcé ; le propriétaire tranche (ADR 0259).
+**La marge des essences est dépassée** : premier chaque nuit et aux trois concours utiles, les essences seules paient un Légendaire dans 7,1 % des cas, au-dessus des 5 % que le test de Claude permet. Rien n'est forcé ; le propriétaire tranche (ADR 0259).
 
 **Pas mesuré** : un océan plein d'humains, un joueur né en cours de saison, un dernier concours fini un jour plus tôt.
 
