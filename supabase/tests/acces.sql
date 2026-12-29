@@ -649,21 +649,31 @@ begin
     raise exception 'ECHEC : renforts faux : %', public.renforts_de(attaque);
   end if;
 
-  if public.attaque_entre_amis(attaque) then
+  if public.attaques_dues(saison, maintenant + 2000, fred, 5) -> 0 ->> 'friends'
+    is distinct from 'false' then
     raise exception 'ECHEC : deux joueurs sans amitié passent pour des amis';
   end if;
   insert into public.amities (petit, grand) values (alice, bob);
-  if not public.attaque_entre_amis(attaque) then
+  if public.attaques_dues(saison, maintenant + 2000, fred, 5) -> 0 ->> 'friends'
+    is distinct from 'true' then
     raise exception 'ECHEC : une attaque entre amis n''est pas reconnue';
   end if;
+  update public.attaques a set attaquant = bob, defenseur = alice where a.id = attaque;
+  if public.attaques_dues(saison, maintenant + 2000, fred, 5) -> 0 ->> 'friends'
+    is distinct from 'true' then
+    raise exception 'ECHEC : une attaque entre amis n''est pas reconnue dans l''autre sens';
+  end if;
+  update public.attaques a set attaquant = alice, defenseur = bob where a.id = attaque;
   update public.amities a set finie_le = s.debut + interval '1 day'
     from public.saisons s where s.id = saison and a.petit = alice and a.grand = bob;
-  if not public.attaque_entre_amis(attaque) then
+  if public.attaques_dues(saison, maintenant + 2000, fred, 5) -> 0 ->> 'friends'
+    is distinct from 'true' then
     raise exception 'ECHEC : rompre dans la saison suffit pour se payer des essences';
   end if;
   update public.amities a set finie_le = s.debut - interval '1 day'
     from public.saisons s where s.id = saison and a.petit = alice and a.grand = bob;
-  if public.attaque_entre_amis(attaque) then
+  if public.attaques_dues(saison, maintenant + 2000, fred, 5) -> 0 ->> 'friends'
+    is distinct from 'false' then
     raise exception 'ECHEC : une amitié d''une saison finie compte encore';
   end if;
   delete from public.amities a where a.petit = alice and a.grand = bob;
@@ -850,6 +860,11 @@ begin
     raise exception 'ECHEC : un joueur demande si un autre est attaqué';
   exception when insufficient_privilege then null;
   end;
+  begin
+    perform public.attaques_dues(1, 0, '00000000-0000-4000-8000-00000000000a', 1);
+    raise exception 'ECHEC : un joueur lit la file des attaques et ses amitiés';
+  exception when insufficient_privilege then null;
+  end;
 end;
 $$;
 
@@ -866,6 +881,15 @@ begin
     raise exception 'ECHEC : un visiteur demande si un joueur est attaqué';
   exception when insufficient_privilege then null;
   end;
+end;
+$$;
+
+set local role service_role;
+do $$
+begin
+  if public.attaques_dues(1, 0, '00000000-0000-4000-8000-00000000000a', 1) is null then
+    raise exception 'ECHEC : le serveur ne lit pas la file des attaques';
+  end if;
 end;
 $$;
 

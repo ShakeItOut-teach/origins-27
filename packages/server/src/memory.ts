@@ -83,6 +83,7 @@ function dueRows(
   now: number,
   playerId: string,
   limit: number,
+  friendships: ReadonlySet<string>,
 ): AttackRow[] {
   const due = [...all].filter(
     (entry) => entry.status === "pending" && entry.record.resolveAt <= now,
@@ -109,6 +110,7 @@ function dueRows(
       attacker: entry.record.attacker,
       defender: entry.defender,
       resolveAt: entry.record.resolveAt,
+      friends: friendships.has(friendship(entry.record.attacker, entry.defender)),
     }));
 }
 
@@ -118,10 +120,6 @@ function awaitsBattle(all: Iterable<MemoryAttack>, playerId: string): boolean {
 }
 
 const friendship = (one: string, other: string): string => [one, other].sort().join("/");
-
-function isBetweenFriends(friendships: ReadonlySet<string>, entry?: MemoryAttack): boolean {
-  return entry !== undefined && friendships.has(friendship(entry.record.attacker, entry.defender));
-}
 
 export function createMemoryWar(repo: MemoryRepository): MemoryWar {
   const owners = new Map<number, string>();
@@ -175,14 +173,13 @@ export function createMemoryWar(repo: MemoryRepository): MemoryWar {
     },
     underAttack: (playerId) => Promise.resolve(awaitsBattle(attacks.values(), playerId)),
     dueAttacks: (now, playerId, limit) =>
-      Promise.resolve(dueRows(attacks.values(), now, playerId, limit)),
+      Promise.resolve(dueRows(attacks.values(), now, playerId, limit, friendships)),
     escortsOf: (attack) =>
       Promise.resolve(
         [...escorts.values()]
           .filter((entry) => entry.attack === attack)
           .map((entry) => entry.helper),
       ),
-    betweenFriends: (attack) => Promise.resolve(isBetweenFriends(friendships, attacks.get(attack))),
     async settle(settlement) {
       const entry = attacks.get(settlement.attack);
       if (entry?.status !== "pending") return false;
