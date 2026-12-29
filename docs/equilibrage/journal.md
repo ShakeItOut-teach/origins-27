@@ -6709,3 +6709,30 @@ une.
 **Pas mesuré** : un océan plein d'humains, un joueur né en cours de saison, un dernier concours fini un jour plus tôt.
 
 **À surveiller** : `contest:opened` et `chests:contest`, surtout à la semaine du pillage, où tous les robots qui pillent finissent premiers.
+
+## 2026-12-29 — Les coffres de héros vont au concours, pas au classement (ADR 0262)
+
+**Demande.** Le propriétaire, le 29/12/2026 : « Ce top récompense toutes les semaines les gros farmers. Ça ne va pas. On doit plutôt récompenser les concours. Donc les coffres
+iraient aux concours et pas au classement général. »
+
+**Changement.** Le classement de minuit ne donne plus 5, 4, 3, 2 et 1 coffres de héros. Ses deux heures de production et ses protéines restent. Le concours garde 10, 8, 7, 6, 5, 4,
+3, 2 et 1.
+
+**Mesure**, 48 mondes, moyenne, en ligne → maintenant (le concours de l'ADR 0259 compris) :
+
+| Rythme         | tout au rang 20 | puissance finale  | coffres de héros | étoiles     |
+| -------------- | --------------- | ----------------- | ---------------- | ----------- |
+| dix visites    | 22,7 → 22,4     | 229 500 → 229 200 | 416 → 357        | 39,9 → 36,3 |
+| grand pilleur  | 22,5 → 22,4     | 262 500 → 261 800 | 441 → 361        | 41,2 → 36,8 |
+| quatre visites | 22,4 → 22,1     | 183 200 → 182 800 | 358 → 347        | 36,5 → 35,5 |
+| récolteur      | 25,8 → 25,4     | 196 800 → 196 200 | 378 → 337        | 37,7 → 35,1 |
+| deux visites   | 22,6 → 22,5     | 42 900 → 44 000   | 324 → 331        | 34,4 → 34,7 |
+| une visite     | jamais          | 11 300 → 11 200   | 269 → 272        | 29,6 → 30,0 |
+
+Les huit mondes de la CI tiennent toutes leurs bornes, sans aucun monde en avance. Le grand pilleur gagne tous ses duels. Monde 27 : dix visites au jour 22, sortie au jour 23, premier 4
+jours, 33 étoiles, 346 coffres.
+
+**La marge des essences est rendue** : qui gagne tout ouvre 402 coffres, et les essences seules lui paient un Légendaire dans 0,5 % des cas (7,1 % avec les deux). Le contrôle à 5 % est
+remis pour lui dans `human.test.ts`.
+
+**À surveiller** : Croissance et Armée vont encore aux gros producteurs. À deux visites par jour, seul le Pillage paie.

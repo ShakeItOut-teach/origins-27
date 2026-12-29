@@ -5,6 +5,9 @@ sont à confirmer. Branche `coffres-du-concours`, partie de `main` (00baf24d, sa
 **Change en partie l'ADR 0135** (d'où viennent les coffres de héros) et l'ADR 0243 (ce que rapporte le détour du concours).
 **Complète** les ADR 0015 (qui compte dans l'océan), 0139 et 0145 (le contenu des coffres), et 0250, dont il reprend la courbe.
 
+**Complétée par l'ADR 0262** (29/12/2026) : ces coffres de héros sont les seuls qu'un classement donne ; celui de minuit n'en donne plus. Les mesures ci-dessous
+comptent encore les siens.
+
 ## Contexte
 
 Le premier du concours gagnait 1 500 sucres, 1 000 briques et 300 protéines, toute la saison. Au jour 21, une cellule du milieu de
@@ -157,12 +160,8 @@ préféré à 10, 8, 6, 4 et 2, qui avançait la fin un peu plus. **Il passe don
 Dans les 40 autres mondes, la règle ne sort pas plus souvent des bornes qu'avant : dix visites avant le jour 22, 7 → 6 ; récolteur avant le jour 25, 8 → 7 ;
 pilleur sorti avant le jour 23, 4 → 5.
 
-**La marge des essences est dépassée, et rien n'est forcé.** Qui fait toutes ses tâches, finit premier chaque nuit et premier aux trois concours ouvre 517 coffres au lieu de
-487 : dix Légendaires ou Mythiques garantis au lieu de neuf. Les essences seules lui paient alors un Légendaire dans **7,1 %** des cas (4 000 tirages ; 6,3 % sur les 400 du test) ; le test des nuits en
-permet 5 %, une marge posée par Claude le 19/12/2026 (ab0da3595), jamais fixée par le propriétaire, et c'était 4,1 % avec les nuits seules. Jamais un Mythique. `human.test.ts` garde les 5 % pour qui est premier chaque nuit ; pour ce joueur-ci, il vérifie le reste, et cet écart
-attend le propriétaire. Aucun robot ne s'en approche : 483 coffres au plus dans les 48 mondes. Avec 5 coffres au premier au lieu de 10, ce serait 5,9 % ; la part vient surtout de la ligue.
-Proposition : l'accepter pour ce seul joueur, jusqu'à 8 %. Sinon, passer à environ 104 essences pour un Légendaire (4,8 % sur 4 000 tirages ;
-5,2 % à 103), ce qui change un nombre du propriétaire (100, ADR 0135) pour tous les joueurs.
+**La marge des essences** (réglé par l'ADR 0262) : avec les coffres du classement en plus, qui gagnait tout ouvrait 517 coffres, et les essences seules lui payaient un
+Légendaire dans 7,1 % des cas, pour 5 % permis par `human.test.ts`. Le classement n'en donne plus : le contrôle à 5 % est rendu, et la question ne se pose plus.
 
 **Étoiles** : 38 dans le monde 27, pour 38 permises. La borne n'a pas bougé ; l'accord du propriétaire pour 39 n'a pas servi.
 
@@ -174,7 +173,6 @@ Proposition : l'accepter pour ce seul joueur, jusqu'à 8 %. Sinon, passer à env
 - 8, 7, 6, 4 et 2 heures de production.
 - Les protéines inchangées.
 - Le rang lu au dernier instant du concours, qui donne un meilleur rang que la veille de cette version.
-- 7,1 % pour le joueur qui gagne tout, au-dessus de la marge de 5 % de Claude.
 - Finir le dernier concours un jour plus tôt, ou non.
 - Le détour du concours (ADR 0243) : 300 points au plus, une fois par saison, qui valent maintenant un à trois coffres de héros au dixième. Le
   laisser, ou le fermer ?

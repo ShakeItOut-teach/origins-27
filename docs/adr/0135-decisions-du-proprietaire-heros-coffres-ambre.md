@@ -28,6 +28,8 @@ Remplacé en partie par l'ADR 0250 (28/12/2026) : le classement donne aussi des 
 
 Changé en partie par l'ADR 0259 (29/12/2026) : le concours de la semaine donne aussi des coffres, à ses neuf premiers.
 
+Changé en partie par l'ADR 0262 (29/12/2026) : le classement n'en donne plus.
+
 ## Contexte : les mots du propriétaire
 
 Recopiés de la conversation, mot pour mot, fautes comprises. Quand il a choisi une réponse
