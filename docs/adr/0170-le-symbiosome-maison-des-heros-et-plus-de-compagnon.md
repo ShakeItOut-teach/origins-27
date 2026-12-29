@@ -15,6 +15,7 @@ Remplacé en partie par l'ADR 0173 (23/12/2026) : le Symbiosome ajoute 1 % d'att
 l'unité du héros au tournoi est une part de l'armée, au plus 40 % de l'unité APEX.
 Remplacé en partie par l'ADR 0197 (25/12/2026) : ce plafond passe à
 50 % de l'unité APEX.
+Précisé par l'ADR 0266 (29/12/2026) : ce plafond dépend de la lignée, et des robots l'atteignent ; l'outil des lignées en tient compte.
 Remplacé en partie par l'ADR 0195 (25/12/2026) : au point 2, le bandeau de la page des coffres n'ouvre plus
 une fiche ; la page porte la tête du Symbiosome, avec son bouton de niveau.
 Complété par l'ADR 0172 (23/12/2026) : le Symbiosome est le seul chemin vers les héros et les coffres.

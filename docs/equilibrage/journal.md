@@ -6988,3 +6988,16 @@ Les dates et la puissance bougent moins que le hasard d'un monde à l'autre, sau
 3 → 5, et après le jour 25, 4 → 0 ; récolteur avant le jour 25, 5 → 7. Premier du classement à dix visites, au milieu des huit mondes de la CI : 7 → 7,5 jours, pour 9 permis.
 
 **Pas mesuré** : un joueur qui choisit un organite rapide exprès pour cette quête.
+
+## 2026-12-29 — Chaque lignée se juge avec son propre héros (ADR 0266, aucun chiffre changé)
+
+**L'outil se trompait depuis le 23/12/2026** (`cdd45843e`) : il donnait à chaque lignée le héros de la lignée du robot, alors que le jeu le limite à la moitié de l'APEX de chacune. Les phrases de ce journal sur la meilleure lignée,
+écrites depuis cette date, sont donc à relire avec l'ADR 0266, ainsi que ses tableaux.
+
+**Milieu des huit mondes**, grand pilleur, dix visites, récolteur, paisible : 7,75, 6,5, 6,75 et 6,25 avant ; **7,25, 6,75, 6,25 et 6,25** maintenant, pour moins de 8. Sur 160 parties, une lignée gagne tout 4 fois au lieu de 15.
+
+**Le passage de l'ankylosaure à 71/53, accepté par le propriétaire, n'est pas fait** : il corrigeait un défaut que le jeu n'a pas. L'ankylosaure reste à 62/56.
+
+**Contre-épreuve**, jouée puis remise : la défense comptée autant que l'attaque (100 au lieu de 300, chaque lignée à 118), médiane de 8 chez les quatre joueurs, rouge.
+
+**Pour rejouer :** `C:/Users/thier/Desktop/origins-27/reports/mesure-des-lignees/LISEZ-MOI.txt`, hors du dépôt.
