@@ -1,11 +1,11 @@
 /** Textes français : les notes de mise à jour (ADR 0100, point 8). */
 export const frUpdates = {
   "update.contestHours":
-    "Les {contestTop} premiers du concours de la semaine gagnent maintenant de {contestLow} à {contestHigh} heures de production de la cellule classée au milieu de l’océan, sauf au dernier concours de la saison. Les {contestChestTop} premiers gagnent aussi des coffres de héros\u00A0: {contestMost} au premier.",
+    "Les coffres de héros du classement passent au concours de la semaine\u00A0: les {contestChestTop} premiers en gagnent, {contestMost} au premier. Les {contestTop} premiers du concours gagnent aussi de {contestLow} à {contestHigh} heures de production de la cellule classée au milieu de l’océan. Le dernier concours de la saison ne donne rien.",
   "update.rankFinish":
     "Vos accélérateurs raccourcissent aussi la recherche de vos cellules filles plus puissantes\u00A0: onglet Évoluer, page Cellules filles. «\u00A0Finir\u00A0» paraît quand ils suffisent.",
   "update.leagueHours":
-    "Chaque minuit sauf le dernier de la saison, votre ligue donne maintenant {leagueHours} heures de production de la cellule classée en son milieu. Les {leagueTop} premiers de l’océan gagnent aussi des coffres de héros.",
+    "Chaque minuit sauf le dernier de la saison, votre ligue donne maintenant {leagueHours} heures de production de la cellule classée en son milieu. Les premiers de l’océan gagnent aussi des coffres de héros.",
   "update.higherLevels":
     "Monter un organite coûte un peu plus à partir du niveau {dearFrom}, et peut prendre plus de temps à partir du niveau {slowFrom}. Vos niveaux et le chantier en cours ne changent pas. Un chantier en file garde son prix, mais peut durer plus longtemps.",
   "update.hourWaits":

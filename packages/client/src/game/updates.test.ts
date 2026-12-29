@@ -134,11 +134,6 @@ describe("la page « Nouveautés »", () => {
         `${String(BALANCE.leagueReward.productionHours)} hours of production`,
       ],
       [
-        "leagueHours",
-        `Les ${String(BALANCE.leagueReward.topChests.length)} premiers de l’océan`,
-        `The ocean’s top ${String(BALANCE.leagueReward.topChests.length)}`,
-      ],
-      [
         "contestHours",
         `de ${String(contestLow)} à ${String(contestHigh)} heures de production`,
         `${String(contestLow)} to ${String(contestHigh)} hours of production`,
@@ -150,8 +145,8 @@ describe("la page « Nouveautés »", () => {
       ],
       [
         "contestHours",
-        `Les ${String(BALANCE.contest.topChests.length)} premiers gagnent`,
-        `The top ${String(BALANCE.contest.topChests.length)} also win`,
+        `les ${String(BALANCE.contest.topChests.length)} premiers en gagnent`,
+        `the top ${String(BALANCE.contest.topChests.length)} win some`,
       ],
       [
         "contestHours",

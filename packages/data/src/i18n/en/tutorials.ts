@@ -103,7 +103,7 @@ export const enTutorials = {
   "tuto.Rank.title": "Your rank",
   "tuto.Rank.goal": "Find your rank.",
   "tuto.Rank.know":
-    "Every midnight but the last, your league rewards you. The ocean’s top {leagueTop} win hero chests.",
+    "Every midnight but the last, your league rewards you. Hero chests are won in the contest.",
   "tuto.Contest.title": "The contest",
   "tuto.Contest.goal": "Open this week’s contest.",
   "tuto.Contest.know":

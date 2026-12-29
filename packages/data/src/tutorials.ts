@@ -275,7 +275,6 @@ export const TUTORIAL_VALUES: Readonly<Record<string, number>> = {
   energyFirstHours: BALANCE.energy.firstRefillWithinSeconds / 3600,
   nightHours: BALANCE.rivals.night.hours,
   leagueHours: BALANCE.leagueReward.productionHours,
-  leagueTop: BALANCE.leagueReward.topChests.length,
   contestTop: BALANCE.contest.top,
   contestChestTop: BALANCE.contest.topChests.length,
   contestHigh: Math.max(...BALANCE.contest.rewards.map((band) => band.productionHours)),

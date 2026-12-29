@@ -10,7 +10,6 @@ import { seasonEndsAt } from "./unlock";
 
 export interface LeagueGain extends Readonly<Record<ResourceId, number>> {
   readonly league: number;
-  readonly heroChests: number;
 }
 
 export function leagueOf(rank: number, total: number): number {
@@ -22,10 +21,6 @@ export function leagueOf(rank: number, total: number): number {
   return leagues.length - 1;
 }
 
-export function topChests(rank: number): number {
-  return BALANCE.leagueReward.topChests[rank - 1] ?? 0;
-}
-
 export function leagueGain({ rows, mine }: Ranking): LeagueGain {
   const league = leagueOf(mine.rank, rows.length);
   const inside = rows.filter(({ rank }) => leagueOf(rank, rows.length) === league);
@@ -33,21 +28,17 @@ export function leagueGain({ rows, mine }: Ranking): LeagueGain {
     league,
     ...middleProduction(inside, BALANCE.leagueReward.productionHours),
     proteins: (BALANCE.leagues[league]?.proteins ?? 0) * MICRO,
-    heroChests: topChests(mine.rank),
   };
 }
 
 export function leagueStep(state: PlayerState, at: number): Step {
   if (state.tier < BALANCE.ranking.tier || at >= seasonEndsAt(state)) return { state, events: [] };
   const eve = ranking({ ...state, now: at - 1 }, "power");
-  const { league, heroChests, ...loot } = leagueGain(eve);
+  const { league, ...loot } = leagueGain(eve);
   const counters = { ...state.counters, leagueEntered: state.counters.leagueEntered + 1 };
   const earned = earnChest(
     { ...state, counters },
-    {
-      ...{ kind: "league", at, level: league, ...loot, energy: 0, boosts: 0 },
-      ...(heroChests === 0 ? {} : { heroChests }),
-    },
+    { kind: "league", at, level: league, ...loot, energy: 0, boosts: 0 },
   );
   return {
     state: earned.state,

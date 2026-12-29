@@ -27,7 +27,7 @@ Une page d'onglet commence par son contenu, sous l'en-tête ou sous la rangée d
 
 ### Classement
 
-La fiche de la ligue (ADR 0250) : son nom, « À minuit », puis les gains en icônes et en chiffres, sur deux colonnes au téléphone ; son « ? » dit d'où ils viennent. Le dernier jour, le nom seul. Page Puissance, les cinq premières lignes portent sous le score l'icône du coffre et leur nombre en `--gold` ; la ligne garde sa hauteur.
+La fiche de la ligue (ADR 0250) : son nom, « À minuit », puis les gains en icônes et en chiffres, sur deux colonnes au téléphone ; son « ? » dit d'où ils viennent. Le dernier jour, le nom seul.
 
 ### Concours
 

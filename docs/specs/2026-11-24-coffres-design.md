@@ -32,7 +32,7 @@ d'événements ou de quêtes »).
 - **Rien ne s'ouvre sans le joueur.** Un coffre de quête gagné mais pas ouvert avant minuit
   n'est plus ouvert d'office : il rejoint les coffres en attente. Après une absence, les
   coffres de ligue de chaque nuit attendent tous.
-- **Les coffres de héros d’un des cinq premiers sont dans son coffre de ligue** : ils viennent quand il l’ouvre (ADR 0250).
+- **Un coffre de ligue ne contient plus de coffres de héros** ; un coffre gagné avant garde les siens (ADR 0262).
   Ceux d’un des neuf premiers du concours sont dans son coffre du concours (ADR 0259).
 - **Trente coffres en attente au plus.** Au-delà, le plus ancien s'ouvre tout seul : rien
   n'est jamais perdu.

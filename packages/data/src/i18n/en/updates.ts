@@ -3,11 +3,11 @@ import type { UpdateTextKey } from "../fr/updates";
 
 export const enUpdates = {
   "update.contestHours":
-    "The top {contestTop} of the contest of the week now win {contestLow} to {contestHigh} hours of production of the cell ranked in the middle of the ocean, except in the last contest of the season. The top {contestChestTop} also win hero chests: {contestMost} for first place.",
+    "The hero chests of the ranking move to the contest of the week: the top {contestChestTop} win some, {contestMost} for first place. The top {contestTop} of the contest also win {contestLow} to {contestHigh} hours of production of the cell ranked in the middle of the ocean. The last contest of the season gives nothing.",
   "update.rankFinish":
     "Your boosters now also shorten the research for more powerful daughter cells: Evolve tab, Daughter cells page. “Finish” appears when they are enough.",
   "update.leagueHours":
-    "Every midnight but the last of the season, your league now gives {leagueHours} hours of production of the cell ranked in its middle. The ocean’s top {leagueTop} also win hero chests.",
+    "Every midnight but the last of the season, your league now gives {leagueHours} hours of production of the cell ranked in its middle. The ocean’s best also win hero chests.",
   "update.higherLevels":
     "Upgrading an organelle costs a little more from level {dearFrom} on, and can take more time from level {slowFrom} on. Your levels and the current worksite do not change. A queued worksite keeps its price, but can take longer.",
   "update.hourWaits":

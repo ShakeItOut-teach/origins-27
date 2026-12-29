@@ -1,10 +1,10 @@
 import {
   DAY_MS,
   createPlayer,
+  leagueGain,
   ranking,
   readCrowd,
   serializeState,
-  topChests,
   withCrowd,
 } from "@o27/core";
 import type { PlayerState } from "@o27/core";
@@ -36,10 +36,17 @@ describe("minuit sans la foule (ADR 0015, ADR 0250)", () => {
     return { t, state, chests };
   }
 
+  function paid(state: PlayerState, cards: readonly object[]) {
+    const eve = { ...withCrowd(state, readCrowd({ cards })), now: MIDNIGHT - 1 };
+    const { league, ...loot } = leagueGain(ranking(eve, "power"));
+    return { level: league, ...loot };
+  }
+
   it("l'humain de cette partie change bien le rang, donc le coffre de minuit", () => {
     const { state } = strongGame();
     expect(ranking(state, "power").mine.rank).toBe(1);
     expect(ranking(withCrowd(state, readCrowd({ cards: [GIANT] })), "power").mine.rank).toBe(2);
+    expect(paid(state, [GIANT])).not.toEqual(paid(state, []));
   });
 
   it.each([
@@ -50,7 +57,7 @@ describe("minuit sans la foule (ADR 0015, ADR 0250)", () => {
   ])(
     "/%s, %s en panne : 500 et rien d'écrit ; la visite suivante paie ce minuit une seule fois",
     async (route, broken) => {
-      const { t, chests } = strongGame();
+      const { t, state, chests } = strongGame();
       t.time.now = MIDNIGHT + 3_600_000;
       const failure = { message: "foule" };
       t.db.fail(broken, failure);
@@ -65,7 +72,7 @@ describe("minuit sans la foule (ADR 0015, ADR 0250)", () => {
       expect((await t.post(route, route === "ordre" ? ORDER : null)).status).toBe(200);
       expect((await t.post("etat")).status).toBe(200);
       expect(chests()).toHaveLength(1);
-      expect(chests()[0]).toMatchObject({ at: MIDNIGHT, heroChests: topChests(2) });
+      expect(chests()[0]).toMatchObject({ at: MIDNIGHT, ...paid(state, [GIANT]) });
     },
   );
 
