@@ -1,6 +1,6 @@
 # ADR 0266 — Chaque lignée se juge avec son propre héros
 
-Date : 2026-12-29 · État : acceptée pour l'outil de mesure ; le jeu ne change pas. Branche `mesure-des-lignees`, partie de `main` (`b50ca4ad`).
+Date : 2026-12-29 · État : proposée. Corriger l'outil et ne pas faire le réglage 71/53 sont deux **choix de Claude, à confirmer** par le propriétaire ; le jeu ne change pas. Branche `mesure-des-lignees`, partie de `main` (`b50ca4ad`).
 
 Corrige l'outil du contrôle des lignées (ADR 0111, 0145 et 0236) et l'exemple que l'ADR 0236 donnait pour le voir échouer. Précise l'ADR 0170 : la limite du héros dépend de la lignée, et des robots l'atteignent.
 
@@ -27,7 +27,8 @@ Sur la foi de l'ancien outil, Claude a proposé un ankylosaure à 71/53. Questio
 
 > « Es-tu d'accord pour que l'Ankylosaure passe à 53 de défense et 71 d'attaque au tournoi final, puis que je mette ce réglage en ligne avec les essences au combat ? »
 
-Sa réponse : « Oui ». **Ce réglage n'est pas fait** : la question reposait sur une mesure fausse. L'ankylosaure n'est pas trop fort, il est le plus faible chez le grand pilleur. Le jeu reste comme il est.
+Sa réponse : « Oui ». **Ce réglage n'est pas fait** : la question reposait sur une mesure fausse. L'ankylosaure n'est pas trop fort, il est le plus faible chez le grand pilleur. Ne pas le faire est un choix de Claude, à confirmer. Le propriétaire a été prévenu que la
+mesure était fausse et que le jeu resterait à 62/56 ; il n'a rien ajouté, et ce silence n'est pas un accord.
 
 ## Mesure
 
@@ -71,15 +72,18 @@ L'exemple de l'ADR 0236 (brachiosaure à 20/70) ne le fait plus rougir : 7,25 au
 
 ## Ce qui reste ouvert
 
-- **À armée égale, une lignée qui défend perd presque toujours chez le grand pilleur**, et une lignée qui attaque chez le paisible. Chez le grand pilleur, une part vient de la limite du héros : elle additionne l'attaque et la
-  défense de l'unité APEX, alors que la défense compte triple entre lignées. Une lignée qui attaque a donc droit à un plus gros héros. C'est une règle du jeu : au propriétaire de dire si elle doit changer.
-- **Face aux autres joueurs, la lignée ne pèse presque rien.** Contre les 15 autres robots actifs des huit mondes, le grand pilleur gagne 76 ou 77 rencontres sur 100 dans toutes les lignées, et le joueur à dix visites 23 ou 24.
-  C'est ce que le propriétaire a voulu : « 30A : pas de contre » (ADR 0111). Rien ne presse donc.
+- **À armée égale, une lignée qui défend perd presque toujours chez le grand pilleur**, et une lignée qui attaque chez le paisible. Chez le grand pilleur, cela vient de la limite du héros : elle additionne l'attaque et la
+  défense de l'unité APEX, alors que la défense compte triple entre lignées. Une lignée qui attaque a donc droit à un plus gros héros. Avec le même héros pour toutes, c'est l'inverse : sur quarante mondes, l'ankylosaure passe
+  de 0,6 à près de 7 rencontres gagnées sur 8, et le tyrannosaure de 5,9 à moins de 1. Déplacer cette limite ne suffirait donc pas à égaliser les lignées : de 40 à 99 %, l'avantage passe d'un camp à l'autre. À 90 % avec les essences,
+  le grand pilleur est à 8 et le contrôle redevient rouge. C'est une règle du jeu : au propriétaire de dire si elle doit changer.
+- **Face aux autres joueurs, la lignée ne pèse presque rien.** Contre les 15 autres robots actifs des huit mondes, le grand pilleur gagne 76 ou 77 rencontres sur 100 dans toutes les lignées sans les essences, 75 ou 76 avec ;
+  le joueur à dix visites, 23 ou 24 sans, 23 à 25 avec. C'est ce que le propriétaire a voulu : « 30A : pas de contre » (ADR 0111). Rien ne presse donc.
 
 ## Vérifier
 
 - `packages/bots/src/equilibre.test.ts` : à armée égale, le héros de chaque lignée reste sous la moitié de son propre APEX. Avec l'ancien outil, l'ankylosaure échoue (héros 3 900 pour 3 540 permis).
-- `packages/core/src/tournament-entry.test.ts` et `tournament-hero.test.ts` : sans lignée demandée, l'entrée est celle d'avant ; une autre lignée ne change que l'unité APEX et le héros.
+- `packages/core/src/tournament-entry.test.ts` et `tournament-hero.test.ts` : sans lignée demandée, l'entrée est celle d'avant ; une autre lignée ne change que l'unité APEX, le héros et le bonus qu'il donne à l'armée. Ce bonus
+  change rarement : dans aucune des 320 parties figées.
 - `docs/regles/dette.json` : un commentaire de moins dans `packages/bots/src/equilibre.ts`.
 - Pour rejouer : `C:/Users/thier/Desktop/origins-27/reports/mesure-des-lignees/LISEZ-MOI.txt`, hors du dépôt.
 

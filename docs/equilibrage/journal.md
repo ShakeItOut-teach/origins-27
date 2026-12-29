@@ -6996,7 +6996,8 @@ Les dates et la puissance bougent moins que le hasard d'un monde à l'autre, sau
 
 **Milieu des huit mondes**, grand pilleur, dix visites, récolteur, paisible : 7,75, 6,5, 6,75 et 6,25 avant ; **7,25, 6,75, 6,25 et 6,25** maintenant, pour moins de 8. Sur 160 parties, une lignée gagne tout 4 fois au lieu de 15.
 
-**Le passage de l'ankylosaure à 71/53, accepté par le propriétaire, n'est pas fait** : il corrigeait un défaut que le jeu n'a pas. L'ankylosaure reste à 62/56.
+**Le passage de l'ankylosaure à 71/53, auquel le propriétaire avait répondu « Oui », n'est pas fait** : la question reposait sur une mesure fausse. C'est un choix de Claude, à confirmer ; le propriétaire en a été prévenu et n'a rien
+ajouté. L'ankylosaure reste à 62/56.
 
 **Contre-épreuve**, jouée puis remise : la défense comptée autant que l'attaque (100 au lieu de 300, chaque lignée à 118), médiane de 8 chez les quatre joueurs, rouge.
 
