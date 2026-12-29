@@ -5,6 +5,7 @@ import {
   essencesOpen,
   essencesWanted,
   followRefusal,
+  starUpCost,
   starUpRefusal,
 } from "@o27/core/hero-page";
 import type { Heroes, PlayerState } from "@o27/core";
@@ -50,6 +51,17 @@ function mealOrder(state: PlayerState): Order | null {
     }
   }
   return null;
+}
+
+export function starWaitsEssences({ heroes }: PlayerState): boolean {
+  const { followed } = essencesOf(heroes);
+  const owned = followed === null ? undefined : heroes.owned[followed];
+  if (followed === null || owned === undefined) return false;
+  const cost = starUpCost(followed, owned);
+  const placed = HERO_SLOTS.some((slot) => heroes[slot] === followed);
+  return (
+    placed && cost !== null && heroes.cells[followed] < cost.cells && heroes.amber >= cost.amber
+  );
 }
 
 export function followOrder(state: PlayerState): Order | null {

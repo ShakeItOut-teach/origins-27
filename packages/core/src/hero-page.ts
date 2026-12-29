@@ -13,7 +13,7 @@ import { heroSlotBonusIn } from "./stats";
 import type { Heroes, OwnedHero, PlayerState } from "./types";
 
 export type { DevourRefusal } from "./hero-devour";
-export { withStar } from "./hero-stars";
+export { starUpCost, withStar } from "./hero-stars";
 
 export interface HeroProgress {
   readonly level: number;

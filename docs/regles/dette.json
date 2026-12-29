@@ -71,7 +71,7 @@
       "packages/bots/src/paths.ts": 34,
       "packages/bots/src/profiles.ts": 19,
       "packages/bots/src/raider.test.ts": 5,
-      "packages/bots/src/raider.ts": 45,
+      "packages/bots/src/raider.ts": 35,
       "packages/bots/src/simulate.ts": 51,
       "packages/bots/src/tally.test.ts": 1,
       "packages/bots/src/tally.ts": 6,

@@ -1,9 +1,19 @@
-import { DAY_MS, advance, createPlayer, newHeroes, partyOf, reachableRivals } from "@o27/core";
-import type { Heroes, PlayerState } from "@o27/core";
+import {
+  DAY_MS,
+  advance,
+  applyOrder,
+  createPlayer,
+  isAlly,
+  newHeroes,
+  partyOf,
+  reachableRivals,
+} from "@o27/core";
+import type { Heroes, PlayerState, Raid } from "@o27/core";
 import { orderTier } from "@o27/core";
 import { FIGHT_ESSENCES, HEROES } from "@o27/data";
+import type { HeroId } from "@o27/data";
 import { describe, expect, it } from "vitest";
-import { followOrder } from "./heroes";
+import { followOrder, starWaitsEssences } from "./heroes";
 import { bestRaid, essencesFrom, raidTarget } from "./raider";
 
 const SEASON = 1_800_000_000_000;
@@ -28,8 +38,8 @@ function robot(heroes: Partial<Heroes> = {}, patch: Partial<PlayerState> = {}): 
   return advance(fed, NOW).state;
 }
 
-const noted = (attackers: Record<string, number>, paid = {}) => ({
-  essences: { followed: null, waiting: 0, day: 10, paid, attackers, repelled: [], formed: [] },
+const noted = (attackers: Record<string, number>, paid = {}, followed: HeroId | null = null) => ({
+  essences: { followed, waiting: 0, day: 10, paid, attackers, repelled: [], formed: [] },
 });
 
 describe("le héros que le robot suit (ADR 0256)", () => {
@@ -83,24 +93,66 @@ describe("le rival que le robot choisit pour ses essences", () => {
     expect(bestRaid([ruin])).toBeNull();
   });
 
+  const TRIP = 3_600_000;
+
   it("une revanche due vaut sa part, un ennemi nouveau la sienne, plus rien une fois payées", () => {
-    const foe = "o:12";
-    const due = robot(noted({ [foe]: NOW - 1 }));
-    expect(essencesFrom(due, foe, NOW)).toBe(revenge.essences + newFoe.essences);
-    expect(essencesFrom(due, "o:13", NOW)).toBe(newFoe.essences);
-    expect(essencesFrom({ ...due, beatenRivals: [foe] }, foe, NOW)).toBe(revenge.essences);
+    const [foe, other] = ["o:12", "o:13"].map((id) => ({ id, human: false }) as const);
+    if (foe === undefined || other === undefined) throw new Error("deux rivaux attendus");
+    const due = robot(noted({ [foe.id]: NOW - 1 }));
+    expect(essencesFrom(due, foe, NOW, TRIP)).toBe(revenge.essences + newFoe.essences);
+    expect(essencesFrom(due, other, NOW, TRIP)).toBe(newFoe.essences);
+    const beaten = { ...due, beatenRivals: [foe.id] };
+    expect(essencesFrom(beaten, foe, NOW, TRIP)).toBe(revenge.essences);
     const paid = { revenge: revenge.perDay, newFoe: newFoe.perDay };
-    expect(essencesFrom(robot(noted({ [foe]: NOW - 1 }, paid)), foe, NOW)).toBe(0);
-    expect(essencesFrom({ ...due, tier: OPEN - 1 }, foe, NOW)).toBe(0);
+    const done = robot(noted({ [foe.id]: NOW - 1 }, paid));
+    expect(essencesFrom(done, foe, NOW, TRIP)).toBe(0);
+    expect(essencesFrom({ ...due, tier: OPEN - 1 }, foe, NOW, TRIP)).toBe(0);
   });
 
-  it("il va se venger plutôt que piller le plus riche", () => {
-    const usual = raidTarget(robot(), NOW, new Set())?.id;
-    const other = reachableRivals(robot()).find(({ id, human }) => {
-      if (human || id === usual) return false;
-      return raidTarget(robot(noted({ [id]: NOW - 1 })), NOW, new Set())?.id === id;
+  it("une revanche déjà en route prend la part du jour, comme à l'écran (T1-4)", () => {
+    const start = robot();
+    const [near, far] = reachableRivals(start).filter((one) => !one.human && !isAlly(start, one));
+    if (near === undefined || far === undefined) throw new Error("deux rivaux attendus");
+    const state = robot(noted({ [near.id]: NOW - 1, [far.id]: NOW - 1 }));
+    const party = partyOf({ hunter: 1_000 });
+    const step = applyOrder(state, { type: "sendRaid", rival: near.id, party }, NOW);
+    if (!step.ok) throw new Error(step.error);
+    expect((step.state.sorties[0] as Raid).avenges).toBe(NOW - 1);
+    expect(essencesFrom(step.state, far, NOW, TRIP)).toBe(newFoe.essences);
+  });
+
+  const [LEGEND] = LEGENDS;
+  const STAR = HEROES.rarities.legendary;
+  const led = (cells: number, amber: number, owed: Record<string, number> = {}): PlayerState =>
+    robot({
+      ...{ offense: LEGEND, owned: { [LEGEND]: OWN }, amber },
+      cells: { ...newHeroes().cells, [LEGEND]: cells },
+      ...noted(owed, {}, LEGEND),
     });
-    expect(usual).toBeDefined();
-    expect(other).toBeDefined();
+  const wantsRevenge = (amber: number) =>
+    reachableRivals(led(0, amber)).some(({ id, human }) => {
+      if (human || id === raidTarget(led(0, amber), NOW, new Set())?.id) return false;
+      return raidTarget(led(0, amber, { [id]: NOW - 1 }), NOW, new Set())?.id === id;
+    });
+
+  it("les essences lui servent si elles seules manquent à l'étoile du héros placé qu'il suit", () => {
+    expect(starWaitsEssences(led(STAR.cells - 1, STAR.amberPerStar))).toBe(true);
+    expect(starWaitsEssences(led(STAR.cells, STAR.amberPerStar))).toBe(false);
+    expect(starWaitsEssences(led(STAR.cells - 1, STAR.amberPerStar - 1))).toBe(false);
+    const ready = led(0, STAR.amberPerStar);
+    const { heroes } = ready;
+    const patched = (patch: Partial<Heroes>) => ({ ...ready, heroes: { ...heroes, ...patch } });
+    expect(starWaitsEssences(patched({ offense: null }))).toBe(false);
+    expect(starWaitsEssences(patched({ owned: { [LEGEND]: FULL } }))).toBe(false);
+    expect(starWaitsEssences(patched(noted({})))).toBe(false);
+    expect(starWaitsEssences(patched({ owned: {} }))).toBe(false);
+  });
+
+  it("une étoile les attend : il va se venger plutôt que piller le plus riche", () => {
+    expect(wantsRevenge(STAR.amberPerStar)).toBe(true);
+  });
+
+  it("sans étoile à payer, il pille le plus riche, même s'il a une vengeance due (T1-34)", () => {
+    expect(wantsRevenge(STAR.amberPerStar - 1)).toBe(false);
   });
 });
