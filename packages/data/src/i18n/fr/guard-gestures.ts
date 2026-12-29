@@ -308,6 +308,7 @@ export const frGuardGestures = {
   "gesture.legendArrival": "Arrivée\u00A0: légende du «\u00A0?\u00A0» ouverte",
   "gesture.legendBattle": "Fiche d’un combat\u00A0: légende du «\u00A0?\u00A0» ouverte",
   "gesture.legendLeague": "Classement\u00A0: légende du «\u00A0?\u00A0» ouverte",
+  "gesture.legendContest": "Concours\u00A0: légende du «\u00A0?\u00A0» ouverte",
   "gesture.legendReports": "Récits\u00A0: légende du «\u00A0?\u00A0» ouverte",
   "gesture.legendStory": "Récit lu\u00A0: légende du «\u00A0?\u00A0» ouverte",
   "gesture.legendMap": "Carte\u00A0: légende du «\u00A0?\u00A0» ouverte",

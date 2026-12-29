@@ -78,6 +78,7 @@ export const enRanking = {
   "stock.rankIdle":
     "No level research running: tap “Research level” in the Evolve tab, Daughter cells page.",
   "chest.leagueName": "League chest · {league}",
+  "chest.contestName": "Contest chest · rank {n}",
   "action.boostConstruction": "Speed up the worksite",
   "action.boostResearch": "Speed up the evolution",
   "action.boostRank": "Speed up the research",
@@ -91,7 +92,7 @@ export const enRanking = {
   "action.nextChest": "See the next chest ({n})",
   "contest.title": "Contest of the week",
   "contest.text":
-    "Every organism in the ocean is ranked on its progress this week. The top fifty win a chest.",
+    "Every organism in the ocean is ranked on its progress this week. The top {contestTop} win a chest.",
   "contest.theme.power": "Growth: power gained, cell and army",
   "contest.theme.cell": "Builders: cell power gained",
   "contest.theme.troops": "Army: troop power gained",
@@ -102,7 +103,10 @@ export const enRanking = {
   "contest.rewards": "Rewards",
   "contest.band": "Rank {a}",
   "contest.bandTo": "Ranks {a} to {b}",
-  "contest.boosts": "Boosters: {n}",
+  "contest.middle":
+    "{contestLow} to {contestHigh} hours of production of the cell ranked in the middle of the ocean, plus proteins. The gains follow its power until the contest ends.",
+  "contest.chests": "Hero chests, for the top {contestChestTop}",
+  "contest.chestsSaid": "Hero chests, from the first to the last of these ranks: {list}",
   "contest.top": "The top {n}",
   "contest.ended": "Contest over",
   "contest.endedRank": "You finish at rank {n}.",

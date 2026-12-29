@@ -7,13 +7,14 @@ import {
   applyOrder,
   contestBoard,
   contestProgress,
-  contestRewardFor,
+  contestGain,
   contestTheme,
   contestWeek,
   createPlayer,
   deserializeState,
   partyOf,
   playerScore,
+  ranking,
   serializeState,
 } from "./index";
 import type { PlayerState } from "./index";
@@ -120,9 +121,9 @@ describe("le concours de la semaine", () => {
     const ended = step.events.find((event) => event.type === "contestEnded");
     expect(ended).toMatchObject({ at: midnight, week: 0, theme: "power", rank: 1 });
     const chest = step.state.chests.find((entry) => entry.kind === "contest");
-    const reward = contestRewardFor(1);
-    expect(chest).toMatchObject({ level: 1, at: midnight, energy: 0, ...reward });
-    expect(reward?.boosts).toBe(RULES.rewards[0]?.boosts);
+    const gain = contestGain(ranking({ ...step.state, now: midnight - 1 }, "power"), 1);
+    expect(chest).toEqual({ kind: "contest", level: 1, at: midnight, energy: 0, ...gain });
+    expect(gain?.boosts).toBe(RULES.rewards[0]?.boosts);
     // La deuxième semaine mesure autre chose, à partir du score de minuit.
     expect(step.state.contest).toEqual({
       week: 1,
@@ -139,17 +140,19 @@ describe("le concours de la semaine", () => {
     if (ended?.type !== "contestEnded") throw new Error("fin de concours attendue");
     expect(ended.rank).toBeGreaterThan(RULES.top);
     expect(step.state.chests.some((entry) => entry.kind === "contest")).toBe(false);
-    expect(contestRewardFor(RULES.top + 1)).toBeNull();
-    expect(contestRewardFor(0)).toBeNull();
+    const ocean = ranking(idle, "power");
+    expect(contestGain(ocean, RULES.top + 1)).toBeNull();
+    expect(contestGain(ocean, 0)).toBeNull();
     let last = Number.POSITIVE_INFINITY;
     for (const rank of [1, 2, 3, 4, 10, 11, 25, 26, 50]) {
-      const reward = contestRewardFor(rank);
-      if (reward === null) throw new Error("récompense attendue");
-      expect(reward.sugar).toBeLessThanOrEqual(last);
-      expect(reward.boosts).toBeGreaterThan(0);
-      last = reward.sugar;
+      const gain = contestGain(ocean, rank);
+      if (gain === null) throw new Error("récompense attendue");
+      expect(gain.sugar).toBeLessThanOrEqual(last);
+      expect(gain.sugar).toBeGreaterThan(0);
+      expect(gain.boosts).toBeGreaterThan(0);
+      last = gain.sugar;
     }
-    expect(contestRewardFor(1)?.boosts).toBeGreaterThan(contestRewardFor(50)?.boosts ?? 0);
+    expect(contestGain(ocean, 1)?.boosts).toBeGreaterThan(contestGain(ocean, 50)?.boosts ?? 0);
   });
 
   it("après une longue absence, chaque semaine a été jugée à son heure ; la saison finie, plus de concours", () => {

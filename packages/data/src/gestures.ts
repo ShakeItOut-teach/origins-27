@@ -262,6 +262,7 @@ export const GESTURES = [
   "legendBattle",
   "legendReports",
   "legendLeague",
+  "legendContest",
   "legendStory",
   "legendMap",
   "legendForecast",

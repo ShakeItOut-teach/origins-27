@@ -2,10 +2,11 @@ import { MICRO, contestBoard } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { BALANCE } from "@o27/data";
 import type { TextKey } from "@o27/data";
+import { contestText } from "../game/contestReward";
 import { organismName } from "../game/organismName";
 import { formatAmount, formatCountdown, translate } from "../game/text";
 import type { Lang } from "../game/text";
-import { ResourceIcon } from "./icons";
+import { ContestRewards } from "./ContestRewards";
 import { SheetFrame } from "./SheetFrame";
 
 interface Props {
@@ -27,12 +28,6 @@ export function ContestSheet({ state, lang, onClose }: Props) {
   const t = (key: TextKey): string => translate(lang, key);
   const board = contestBoard(state);
   const rules = BALANCE.contest;
-  let from = 1;
-  const bands = rules.rewards.map((band) => {
-    const first = from;
-    from = band.toRank + 1;
-    return { ...band, first };
-  });
   return (
     <SheetFrame
       title={t("contest.title")}
@@ -40,7 +35,7 @@ export function ContestSheet({ state, lang, onClose }: Props) {
       closeLabel={t("action.close")}
       onClose={onClose}
     >
-      <p className="sheet-role">{t("contest.text")}</p>
+      <p className="sheet-role">{contestText(lang)}</p>
       {board !== null && (
         <>
           <p className="gazette-headline" data-testid="contest-theme">
@@ -56,36 +51,7 @@ export function ContestSheet({ state, lang, onClose }: Props) {
         </>
       )}
 
-      <h3 className="sheet-title">{t("contest.rewards")}</h3>
-      <ul className="contest-bands" data-testid="contest-rewards">
-        {bands.map((band) => (
-          <li
-            key={band.toRank}
-            className={
-              board !== null && board.mine.rank >= band.first && board.mine.rank <= band.toRank
-                ? "is-mine"
-                : undefined
-            }
-          >
-            <strong>
-              {band.first === band.toRank
-                ? t("contest.band").replace("{a}", String(band.first))
-                : t("contest.bandTo")
-                    .replace("{a}", String(band.first))
-                    .replace("{b}", String(band.toRank))}
-            </strong>
-            <span className="contest-loot">
-              <span>{t("contest.boosts").replace("{n}", String(band.boosts))}</span>
-              {(["sugar", "bricks", "proteins"] as const).map((id) => (
-                <span key={id}>
-                  <ResourceIcon id={id} />
-                  {formatAmount(band[id] * MICRO, lang)}
-                </span>
-              ))}
-            </span>
-          </li>
-        ))}
-      </ul>
+      <ContestRewards {...{ state, lang }} rank={board?.mine.rank ?? null} />
 
       {board !== null && (
         <>

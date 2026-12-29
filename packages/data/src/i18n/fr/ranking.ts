@@ -79,6 +79,7 @@ export const frRanking = {
   "stock.rankIdle":
     "Aucune recherche de niveau en cours\u00A0: touchez «\u00A0Rechercher le niveau\u00A0» dans l’onglet Évoluer, page Cellules filles.",
   "chest.leagueName": "Coffre de ligue · {league}",
+  "chest.contestName": "Coffre du concours · rang {n}",
   "action.boostConstruction": "Accélérer le chantier",
   "action.boostResearch": "Accélérer l’évolution",
   "action.boostRank": "Accélérer la recherche",
@@ -92,7 +93,7 @@ export const frRanking = {
   "action.nextChest": "Voir le coffre suivant ({n})",
   "contest.title": "Concours de la semaine",
   "contest.text":
-    "Tous les organismes de l’océan sont classés sur leur progression de la semaine. Les cinquante premiers gagnent un coffre.",
+    "Tous les organismes de l’océan sont classés sur leur progression de la semaine. Les {contestTop} premiers gagnent un coffre.",
   "contest.theme.power": "Croissance : puissance gagnée, cellule et armée",
   "contest.theme.cell": "Bâtisseurs : puissance de la cellule gagnée",
   "contest.theme.troops": "Armée : puissance des troupes gagnée",
@@ -103,7 +104,10 @@ export const frRanking = {
   "contest.rewards": "Récompenses",
   "contest.band": "Rang {a}",
   "contest.bandTo": "Rangs {a} à {b}",
-  "contest.boosts": "Accélérateurs : {n}",
+  "contest.middle":
+    "De {contestLow} à {contestHigh} heures de production de la cellule classée au milieu de l’océan, et des protéines. Les gains suivent sa puissance jusqu’à la fin du concours.",
+  "contest.chests": "Coffres de héros, pour les {contestChestTop} premiers",
+  "contest.chestsSaid": "Coffres de héros, du premier au dernier de ces rangs\u00A0: {list}",
   "contest.top": "Les {n} premiers",
   "contest.ended": "Concours terminé",
   "contest.endedRank": "Vous finissez au rang {n}.",

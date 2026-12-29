@@ -305,6 +305,7 @@ export const enGuardGestures = {
   "gesture.legendArrival": "Arrival: “?” legend opened",
   "gesture.legendBattle": "Battle sheet: “?” legend opened",
   "gesture.legendLeague": "Ranking: “?” legend opened",
+  "gesture.legendContest": "Contest: “?” legend opened",
   "gesture.legendReports": "Reports: “?” legend opened",
   "gesture.legendStory": "Story being read: “?” legend opened",
   "gesture.legendMap": "Map: “?” legend opened",

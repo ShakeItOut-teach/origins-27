@@ -3,7 +3,7 @@ import { CurveSchema } from "./curve";
 
 const positiveInt = z.int().check(z.positive());
 
-function descends(values: readonly number[]): boolean {
+export function descends(values: readonly number[]): boolean {
   return values.every((value, index) => index === 0 || value <= (values[index - 1] ?? 0));
 }
 

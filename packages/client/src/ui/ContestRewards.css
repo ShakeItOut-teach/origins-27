@@ -1,0 +1,73 @@
+.contest-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.contest-head .sheet-title {
+  margin: 0;
+}
+
+.contest-head + .legend {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.legend .contest-middle {
+  margin: 0 0 var(--space-3);
+}
+
+.contest-bands {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--font-size-3);
+}
+
+.contest-bands li {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border-bottom: var(--line);
+}
+
+.contest-bands li.is-mine {
+  background: var(--level-gauge);
+}
+
+.contest-bands svg {
+  color: var(--icon);
+}
+
+.contest-gains {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2) var(--space-3);
+  color: var(--text-soft);
+  font-size: var(--font-size-2);
+}
+
+.contest-chests {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--gold);
+  font-family: var(--font-number);
+  font-size: var(--font-size-3);
+  line-height: 1;
+}
+
+.contest-chests .is-mine {
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+@media (min-width: 600px) {
+  .contest-gains {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

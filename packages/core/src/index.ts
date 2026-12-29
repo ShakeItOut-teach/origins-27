@@ -263,12 +263,14 @@ export { APEX_ORGANELLES, apexArrivals, apexLineage, apexNeeds, apexOffer, onLan
 export type { ApexOffer } from "./apex";
 export {
   contestBoard,
+  contestChests,
+  contestEndsAt,
+  contestGain,
   contestProgress,
-  contestRewardFor,
   contestTheme,
   contestWeek,
 } from "./contest";
-export type { ContestBoard, ContestReward, ContestRow } from "./contest";
+export type { ContestBoard, ContestGain, ContestRow } from "./contest";
 export { fossilOfDay, gazette } from "./gazette";
 export type { ApexEntry, Gazette, GazetteNews } from "./gazette";
 export { leagueGain, leagueOf, topChests } from "./league";
