@@ -6755,6 +6755,8 @@ n'attaque jamais.
 
 **Pas mesuré :** un océan plein d'humains, le joueur né en cours de saison.
 
+**Pour rejouer :** `C:/Users/thier/Desktop/origins-27/reports/essences-au-combat/jeu-reuni/LISEZ-MOI.txt`, hors du dépôt.
+
 ## 2026-12-28 — « Finir » vaut aussi pour la recherche des cellules filles (ADR 0255, aucun chiffre changé)
 
 **Demande.** Le propriétaire, le 28/12/2026 : « Oui aux essences et oui à « Finir » pour les troupes ».
