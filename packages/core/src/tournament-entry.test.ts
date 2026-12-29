@@ -1,5 +1,5 @@
 // L'entrée d'un APEX dans le tournoi (ADR 0111, décisions 2 et 6) et son unité APEX.
-import { APEX_LINEAGES, MUTATION_IDS, TOURNAMENT } from "@o27/data";
+import { APEX_LINEAGES, HEROES, MUTATION_IDS, TOURNAMENT } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { partyOf } from "./hunt";
 import { cellPower } from "./power";
@@ -47,20 +47,35 @@ describe("l'entrée d'un APEX dans le tournoi", () => {
     expect(found?.apex).toEqual(apexUnit(state));
   });
 
-  it("sans lignée demandée, c'est celle de ses gènes ; une autre ne change que l'unité APEX et le héros (ADR 0266)", () => {
-    const state = apexPlayer();
+  it("sans lignée demandée, c'est celle de ses gènes ; une autre ne change que l'unité APEX, le héros et son bonus (ADR 0266)", () => {
+    const { heroes } = apexPlayer();
+    const best = { level: HEROES.maxLevel, stars: HEROES.maxStars, experience: 0 };
+    const state = apexPlayer({
+      heroes: {
+        ...heroes,
+        owned: { "heros-megalodon": best, "heros-ammonite": best },
+        offense: "heros-megalodon",
+        defense: "heros-ammonite",
+      },
+      troops: partyOf({ hunter: 20_000 }),
+    });
     const own = tournamentEntry(state);
     expect(own?.lineage).toBe(apexLineage(state));
     expect(tournamentEntry(state, apexLineage(state))).toEqual(own);
-    for (const lineage of APEX_LINEAGES) {
-      const { hero } = tournamentLead(state, lineage);
+    const leads = APEX_LINEAGES.map((lineage) => {
+      const lead = tournamentLead(state, lineage);
       expect(tournamentEntry(state, lineage)).toEqual({
         ...own,
         lineage,
         apex: apexUnit(state, lineage),
-        hero,
+        hero: lead.unit,
+        attackPercent: lead.percent.attack,
+        defensePercent: lead.percent.defense,
       });
-    }
+      return lead;
+    });
+    expect(new Set(leads.map(({ unit }) => unit?.attack)).size).toBeGreaterThan(1);
+    expect(new Set(leads.map(({ percent }) => percent.attack)).size).toBeGreaterThan(1);
   });
 
   it("compte les cellules en route, sans les mortes", () => {
