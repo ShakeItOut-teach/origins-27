@@ -80,15 +80,15 @@ propriétaire, sans réponse : **rien n'est fait**.
 avant garde son contenu et s'ouvre comme avant ; son titre dit maintenant son rang, déjà écrit dedans. Un site resté ouvert lit
 les nouveaux coffres, parce qu'il connaît la version 49. Le concours en cours à la mise en ligne paie selon la nouvelle règle.
 Un concours déjà fini à la mise en ligne paie selon la règle en place au moment de la visite : qui est revenu avant garde l'ancien coffre, qui
-revient après reçoit le nouveau, et les humains revenus avant la migration y comptent pour 0. Accepté : cela n'arrive qu'une fois, et personne ne
+revient après reçoit le nouveau. La place des autres humains dans un tel concours suit l'ADR 0261. Accepté : cela n'arrive qu'une fois, et personne ne
 reçoit moins que ce que son écran annonçait.
 
 ## Abus et limites
 
 - **Finir exprès moins bien ne paie jamais** : le schéma refuse une tranche moins payée que la suivante.
 - **Gonfler le milieu de l'océan** : un joueur ne le déplace que d'un rang.
-- **Accepté**, comme à minuit : le concours se juge à la visite suivante, avec les autres humains tels qu'ils sont alors (ADR 0015). Deux
-  humains peuvent toucher les mêmes coffres.
+- **Accepté**, comme à minuit : le concours se juge à la visite suivante. Les autres humains y comptent avec leur progression gardée, qu'ils
+  soient déjà revenus ou non (ADR 0261, avec ses limites). Deux humains peuvent encore toucher les mêmes coffres.
 - **Jamais sans eux** : si le serveur ne peut pas lire les autres humains, il refuse la requête, sans rien écrire (ADR 0250).
 - **Aucun hasard** : la place et les gains se calculent ; seul le contenu d'un coffre de héros est tiré.
 

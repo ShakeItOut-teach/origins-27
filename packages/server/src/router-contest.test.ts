@@ -91,6 +91,17 @@ describe("le concours fini, jugé au retour du joueur (ADR 0261)", () => {
     expect(await comeBackAfter(back)).toMatchObject({ level: 2, boosts: 6 });
   });
 
+  it("un rival meilleur, revenu le premier, ne laisse ni son rang ni ses coffres (ADR 0259)", async () => {
+    const { t, saved, won } = game({
+      ...{ week: 1, contest: 0, ended: { 0: MORE_THAN_ME }, seenAt: END + 500 },
+    });
+    expect((await t.post("etat")).status).toBe(200);
+    expect(won()).toMatchObject({ level: 2, heroChests: 8 });
+    const { chests, heroes } = saved();
+    await t.post("ordre", OPEN(chests.findIndex(({ kind }) => kind === "contest")));
+    expect(saved().heroes.chests).toBe(heroes.chests + 8);
+  });
+
   it("revenu le premier avec une progression plus petite, il reste derrière", async () => {
     const back = { week: 1, contest: MORE_THAN_ME, ended: { 0: 1 }, seenAt: END + 500 };
     expect(await comeBackAfter(back)).toMatchObject({ level: 1, boosts: 10 });
