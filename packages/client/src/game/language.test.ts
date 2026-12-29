@@ -244,6 +244,10 @@ describe("aucune langue ne vient", () => {
   it.each([
     ["le site ne répond pas", { answers: false }],
     ["l'onglet ne garde rien", { answers: true, tab: refused }],
+    [
+      "l'onglet oublie ce qu'on y écrit",
+      { answers: true, tab: { getItem: () => null, setItem: () => undefined } },
+    ],
   ])("%s : aucun rechargement", async (_, options) => {
     const { language, reloads, nextRound } = device({ down: ["fr", "en"], ...options });
     void language.open(() => undefined);
