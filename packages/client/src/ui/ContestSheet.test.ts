@@ -64,23 +64,28 @@ describe("les gains du concours à l'écran (ADR 0259)", () => {
     const [row = ""] = rowsOf(page(atContestRank(20)));
     const counts = BALANCE.contest.topChests.map((_, index) => contestChests(index + 1));
     expect(plain(row).split("|").filter(Boolean)).toEqual(["Rangs 1 à 9", ...counts.map(String)]);
-    expect(row).toContain(`: ${counts.join(", ")}"`);
+    expect(row).toContain('3, 2 et 1"');
     expect(row).toContain('data-icon="chest"');
   });
 
-  it.each([
-    [1, ["Rangs 1 à 9", "Rang 1"], "10"],
-    [9, ["Rangs 1 à 9", "Rangs 4 à 10"], "1"],
-    [10, ["Rangs 4 à 10"], undefined],
-    [50, ["Rangs 26 à 50"], undefined],
-    [51, [], undefined],
-  ])("au rang %i, ses lignes et son nombre de coffres sont marqués", (rank, bands, chests) => {
+  it.each([1, 9, 10, 50, 51])("au rang %i, un seul bloc dit tout le gain du rang", (rank) => {
     const state = atContestRank(rank);
     expect(Math.min(51, contestBoard(state)?.mine.rank ?? 0)).toBe(rank);
-    const rows = rowsOf(page(state));
-    const marked = rows.filter((row) => /^[^>]*is-mine/.test(row));
-    expect(marked.map((row) => /<strong>([^<]*)</.exec(row)?.[1])).toEqual(bands);
-    expect(/<span class="is-mine">(\d+)</.exec(rows[0] ?? "")?.[1]).toBe(chests);
+    const html = page(state);
+    const own = html.split('data-testid="contest-own"')[1]?.split("</div>")[0];
+    const chests = contestChests(rank);
+    const marked = /<span class="is-mine">(\d+)</.exec(rowsOf(html)[0] ?? "")?.[1];
+    expect(marked).toBe(chests === 0 ? undefined : String(chests));
+    const gain = contestGain(ranking(state, "power"), rank);
+    if (gain === null) {
+      expect(own).toBeUndefined();
+      return;
+    }
+    const amounts = [gain.sugar, gain.bricks, gain.proteins].map((n) => formatAmount(n, "fr"));
+    const counts = [gain.boosts, ...(chests === 0 ? [] : [chests])].map(String);
+    const numbers = [...(own ?? "").matchAll(/class="fact-text">([^<]*)</g)].map(([, n]) => n);
+    expect(own).toContain(`<strong>Votre gain au rang\u00A0${String(rank)}</strong>`);
+    expect(numbers).toEqual([...amounts, ...counts].map((text) => `+${text}`));
   });
 
   it("les lignes de la liste gardent un nom et un score, sans coffre", () => {
@@ -98,6 +103,7 @@ describe("les gains du concours à l'écran (ADR 0259)", () => {
     );
     expect(named).toEqual([...new Set(shown)]);
     const middle = /class="contest-middle">([^<]*)</.exec(html)?.[1] ?? "";
+    expect(html).toMatch(/un nombre par rang|one number per rank/);
     expect(middle).toContain(String(first?.productionHours));
     expect(middle).toContain(String(last?.productionHours));
     expect(html).not.toMatch(/\{\w/);
@@ -124,6 +130,7 @@ describe("les gains du concours à l'écran (ADR 0259)", () => {
       expect(html).toContain(translate(lang, "contest.unpaid"));
       expect(html).not.toContain('data-testid="contest-rewards"');
       expect(html).not.toContain('data-testid="legend-open"');
+      expect(html).not.toContain('data-testid="contest-own"');
       expect(html).toContain('data-testid="contest-list"');
     }
   });
@@ -132,6 +139,7 @@ describe("les gains du concours à l'écran (ADR 0259)", () => {
     const html = page({ ...atRank(1), contest: null });
     expect(rowsOf(html)).toHaveLength(BALANCE.contest.rewards.length + 1);
     expect(html).not.toContain("is-mine");
+    expect(html).not.toContain('data-testid="contest-own"');
     expect(html).not.toContain('data-testid="contest-list"');
   });
 });

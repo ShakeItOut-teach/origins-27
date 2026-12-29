@@ -96,7 +96,8 @@ const SEEN = `(() => {
     mine: page.querySelector('${byId("contest-mine")}')?.textContent ?? "",
     text: page.textContent,
     bands: bands.map((row) => [row.querySelector("strong")?.textContent, ...shown(row)].join(" | ")),
-    held: bands.filter((row) => row.className.includes("is-mine")).length,
+    own: page.querySelector('${byId("contest-own")}')?.textContent ?? "",
+    legend: page.querySelector('${byId("legend-open")}') !== null,
     heights: [...new Set(bands.map((row) => Math.round(box(row).height)))],
     small: [...page.querySelectorAll("button")].filter((one) => box(one).height < 43.5).length,
     out: [...page.querySelectorAll("*")]
@@ -106,6 +107,12 @@ const SEEN = `(() => {
 })()`;
 
 const problem = (bad, text) => (bad ? [text] : []);
+
+const GAINS = `(() => {
+  const head = document.querySelector('${byId("contest-rewards")}').parentElement.querySelector(".contest-head");
+  head.scrollIntoView({ block: "start" });
+  scrollBy(0, -190);
+})()`;
 
 async function appears(page, id) {
   for (let turn = 0; turn < 40; turn += 1) {
@@ -123,7 +130,8 @@ async function openContest(page) {
 }
 
 async function ranked(page, size, name) {
-  const { rank } = RANKS[name];
+  const { rank, day } = RANKS[name];
+  const pays = day <= 21;
   const base = await page.evaluate(baseFor(rank));
   await page.evaluate(`localStorage.setItem("o27.essai-concours.v1", "${String(base)}")`);
   await load(page, `${BASE}/`);
@@ -132,25 +140,32 @@ async function ranked(page, size, name) {
   const seen = await page.evaluate(SEEN);
   await page.evaluate("scrollTo(0, 0)");
   await shoot(page, OUT, size, `${LANG}-${name}`);
-  await page.evaluate(
-    `document.querySelector('${byId("contest-rewards")}').scrollIntoView({ block: "center" })`,
-  );
-  await shoot(page, OUT, size, `${LANG}-${name}-gains`);
+  if (pays) {
+    await page.evaluate(GAINS);
+    await shoot(page, OUT, size, `${LANG}-${name}-gains`);
+  }
   console.log(`      ${seen.mine} ; lignes ${seen.heights.join("/")} px`);
-  for (const band of seen.bands) console.log(`      ${band}`);
+  for (const band of [seen.own, ...seen.bands]) console.log(`      ${band}`);
   const found = [
     ...problem(
       rank <= 50 && !new RegExp(`(rang|rank) ${String(rank)}$`).test(seen.mine),
       `au lieu du rang ${String(rank)} : ${seen.mine}`,
     ),
     ...problem(
-      seen.held !== (rank > 50 ? 0 : rank <= 9 ? 2 : 1),
-      `${String(seen.held)} lignes de gains à soi`,
+      pays && rank <= 50
+        ? !new RegExp(`(rang|rank)\\s${String(rank)}(?!\\d)`).test(seen.own)
+        : seen.own !== "",
+      `le gain à soi dit : ${seen.own}`,
+    ),
+    ...problem(
+      seen.legend !== pays || seen.bands.length !== (pays ? 6 : 0),
+      "gains en trop ou absents",
     ),
     ...problem(seen.small > 0, `${String(seen.small)} boutons trop petits`),
     ...problem(/[{}]/.test(seen.text), "un texte garde un trou"),
     ...problem(seen.sideways || seen.out.length > 0, `déborde : ${seen.out.join(", ")}`),
   ];
+  if (!pays) return found;
   if (!(await touch(page, byId("legend-open")))) return [...found, "pas de « ? »"];
   await page.evaluate(
     `document.querySelector('${byId("legend")}').scrollIntoView({ block: "center" })`,

@@ -79,7 +79,7 @@ export const frRanking = {
   "stock.rankIdle":
     "Aucune recherche de niveau en cours\u00A0: touchez «\u00A0Rechercher le niveau\u00A0» dans l’onglet Évoluer, page Cellules filles.",
   "chest.leagueName": "Coffre de ligue · {league}",
-  "chest.contestName": "Coffre du concours · rang {n}",
+  "chest.contestName": "Coffre du concours · rang\u00A0{n}",
   "action.boostConstruction": "Accélérer le chantier",
   "action.boostResearch": "Accélérer l’évolution",
   "action.boostRank": "Accélérer la recherche",
@@ -106,9 +106,11 @@ export const frRanking = {
   "contest.rewards": "Récompenses",
   "contest.band": "Rang {a}",
   "contest.bandTo": "Rangs {a} à {b}",
+  "contest.own": "Votre gain au rang\u00A0{n}",
   "contest.middle":
     "De {contestLow} à {contestHigh} heures de production de la cellule classée au milieu de l’océan, et des protéines. Les gains suivent sa puissance jusqu’à la fin du concours.",
-  "contest.chests": "Coffres de héros, pour les {contestChestTop} premiers",
+  "contest.chests":
+    "Coffres de héros\u00A0: un nombre par rang, du rang 1 au rang {contestChestTop}",
   "contest.chestsSaid": "Coffres de héros, du premier au dernier de ces rangs\u00A0: {list}",
   "contest.top": "Les {n} premiers",
   "contest.ended": "Concours terminé",

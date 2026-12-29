@@ -818,7 +818,7 @@ p {
 }
 
 .rank-row.is-me {
-  background: color-mix(in srgb, var(--iodine) 30%, transparent);
+  background: var(--own-row);
   font-weight: 600;
 }
 

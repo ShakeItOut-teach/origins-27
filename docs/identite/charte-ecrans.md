@@ -31,7 +31,7 @@ La fiche de la ligue (ADR 0250) : son nom, « À minuit », puis les gains en ic
 
 ### Concours
 
-Une seule liste de gains (ADR 0259) : d'abord les coffres de héros, leur icône et un nombre par rang en `--gold` ; puis chaque tranche de rangs, ses gains en icônes et en chiffres, sur deux colonnes au téléphone, quatre à partir de 600 px. La ligne à soi sur le fond or à 22 %, son nombre de coffres en gras et souligné. Le « ? » près de « Récompenses » dit d'où viennent les ressources. La liste des 50 premiers garde un nom et un score par ligne.
+Une seule liste de gains (ADR 0259) : d'abord les coffres de héros, leur icône et un nombre par rang en `--gold` ; puis chaque tranche de rangs, ses gains en icônes et en chiffres, sur deux colonnes au téléphone, quatre à partir de 600 px. En tête, « Votre gain au rang N » : tout ce que gagne le joueur, coffres compris, sur le fond or de la ligne à soi (`--own-row`). Dans la liste, son nombre de coffres est souligné. Le « ? » près de « Récompenses » dit d'où viennent les ressources. La liste des 50 premiers garde un nom et un score par ligne. Le dernier concours : ni gain, ni « ? ».
 
 ### Bande de l'attaque
 

@@ -78,7 +78,7 @@ export const enRanking = {
   "stock.rankIdle":
     "No level research running: tap “Research level” in the Evolve tab, Daughter cells page.",
   "chest.leagueName": "League chest · {league}",
-  "chest.contestName": "Contest chest · rank {n}",
+  "chest.contestName": "Contest chest · rank\u00A0{n}",
   "action.boostConstruction": "Speed up the worksite",
   "action.boostResearch": "Speed up the evolution",
   "action.boostRank": "Speed up the research",
@@ -105,9 +105,10 @@ export const enRanking = {
   "contest.rewards": "Rewards",
   "contest.band": "Rank {a}",
   "contest.bandTo": "Ranks {a} to {b}",
+  "contest.own": "Your reward at rank\u00A0{n}",
   "contest.middle":
     "{contestLow} to {contestHigh} hours of production of the cell ranked in the middle of the ocean, plus proteins. The gains follow its power until the contest ends.",
-  "contest.chests": "Hero chests, for the top {contestChestTop}",
+  "contest.chests": "Hero chests: one number per rank, from rank 1 to rank {contestChestTop}",
   "contest.chestsSaid": "Hero chests, from the first to the last of these ranks: {list}",
   "contest.top": "The top {n}",
   "contest.ended": "Contest over",

@@ -34,11 +34,8 @@
   border-bottom: var(--line);
 }
 
-.contest-bands li.is-mine {
-  background: var(--level-gauge);
-}
-
-.contest-bands svg {
+.contest-bands svg,
+.contest-own svg {
   color: var(--icon);
 }
 
@@ -48,6 +45,18 @@
   gap: var(--space-2) var(--space-3);
   color: var(--text-soft);
   font-size: var(--font-size-2);
+}
+
+.contest-own {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  background: var(--own-row);
+  font-size: var(--font-size-3);
+}
+
+.contest-own .contest-gains {
+  color: var(--text);
 }
 
 .contest-chests {
@@ -61,7 +70,6 @@
 }
 
 .contest-chests .is-mine {
-  font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 4px;
 }

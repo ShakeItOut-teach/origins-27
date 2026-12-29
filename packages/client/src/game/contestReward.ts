@@ -1,6 +1,7 @@
-import { contestGain, ranking } from "@o27/core";
-import type { PlayerState } from "@o27/core";
+import { contestGain } from "@o27/core";
+import type { Ranking } from "@o27/core";
 import { BALANCE } from "@o27/data";
+import { listText } from "./battleWords";
 import { chestGains } from "./chestGains";
 import type { ChestGain } from "./chestGains";
 import { factIcons, legendOf, line } from "./facts";
@@ -12,7 +13,11 @@ import { tutorialText } from "./tutorial";
 export interface ContestBand {
   readonly toRank: number;
   readonly label: string;
-  readonly mine: boolean;
+  readonly gains: readonly ChestGain[];
+}
+
+export interface ContestOwn {
+  readonly label: string;
   readonly gains: readonly ChestGain[];
 }
 
@@ -29,8 +34,16 @@ function ranks(lang: Lang, first: number, last: number): string {
     : fillText(translate(lang, "contest.bandTo"), { a: first, b: last });
 }
 
-export function contestBands(lang: Lang, state: PlayerState, rank: number | null): ContestBand[] {
-  const ocean = ranking(state, "power");
+export function contestOwn(lang: Lang, ocean: Ranking, rank: number | null): ContestOwn | null {
+  const gain = rank === null ? null : contestGain(ocean, rank);
+  if (rank === null || gain === null) return null;
+  return {
+    label: fillText(translate(lang, "contest.own"), { n: rank }),
+    gains: chestGains(lang, { ...gain, energy: 0 }),
+  };
+}
+
+export function contestBands(lang: Lang, ocean: Ranking): ContestBand[] {
   let first = 1;
   return BALANCE.contest.rewards.flatMap(({ toRank }) => {
     const gain = contestGain(ocean, toRank);
@@ -40,7 +53,6 @@ export function contestBands(lang: Lang, state: PlayerState, rank: number | null
     return {
       toRank,
       label: ranks(lang, from, toRank),
-      mine: rank !== null && rank >= from && rank <= toRank,
       gains: chestGains(lang, { ...gain, energy: 0, heroChests: 0 }),
     };
   });
@@ -50,7 +62,9 @@ export function contestTopChests(lang: Lang, rank: number | null): ContestChests
   const counts = BALANCE.contest.topChests;
   return {
     label: ranks(lang, 1, counts.length),
-    said: fillText(translate(lang, "contest.chestsSaid"), { list: counts.join(", ") }),
+    said: fillText(translate(lang, "contest.chestsSaid"), {
+      list: listText(lang, counts.map(String)),
+    }),
     counts,
     mine: rank !== null && rank <= counts.length ? rank : null,
   };
