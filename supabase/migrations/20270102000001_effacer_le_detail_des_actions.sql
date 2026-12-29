@@ -5,7 +5,7 @@ security definer
 set search_path = ''
 as $$
 declare
-  v_avant timestamptz;
+  v_avant timestamp;
   v_effaces integer;
 begin
   if p_limite is null or p_limite not between 1 and 50000
@@ -14,8 +14,8 @@ begin
   end if;
 
   select least(
-    now() - make_interval(days => p_garder_jours),
-    (p.jour - 1)::timestamp at time zone 'UTC'
+    (now() at time zone 'UTC') - make_interval(days => p_garder_jours),
+    (p.jour - 1)::timestamp
   ) into strict v_avant
   from public.passage_rythmes p
   where p.seul;
@@ -24,8 +24,8 @@ begin
   where o.ctid = any (array(
     select v.ctid
     from public.ordres v
-    where v.recu_le < v_avant
-    order by v.recu_le
+    where (v.recu_le at time zone 'UTC') < v_avant
+    order by v.recu_le at time zone 'UTC'
     limit p_limite
     for update skip locked
   ));

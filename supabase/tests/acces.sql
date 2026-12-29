@@ -11002,6 +11002,12 @@ begin
   if lus not between 1440 and 3000 then
     raise exception 'ECHEC : le rythme d''un compte très chargé se lit sans borne : % ordres lus', lus;
   end if;
+  avant := pg_temp.ordres_lus();
+  perform pg_temp.compter_depuis(j, 3, 1);
+  lus := pg_temp.ordres_lus() - avant;
+  if lus not between 2 and 20 then
+    raise exception 'ECHEC : le rythme d''un compte absent relit les ordres des autres : % ordres lus', lus;
+  end if;
 end;
 $$;
 
@@ -11190,10 +11196,12 @@ declare
 begin
   insert into public.ordres (joueur, id, resultat, recu_le)
   select pg_temp.ry(2), pg_temp.od(l.n), '{}', now() - l.age::interval
-  from (values (1, '20 days'), (2, '8 days'), (3, '7 days 1 second'), (4, '7 days'), (5, '1 hour'))
+  from (values (2, '8 days'), (3, '7 days 1 second'), (1, '20 days'), (4, '7 days'), (5, '1 hour'))
     as l (n, age);
   update public.passage_rythmes set jour = pg_temp.jour_fini() + 1 where seul;
+  perform set_config('enable_indexscan', 'off', true);
   essais[1] := public.purger_ordres(1, 7);
+  perform set_config('enable_indexscan', 'on', true);
   if pg_temp.actions_gardees() is distinct from '02 03 04 05' then
     raise exception 'ECHEC : le détail des actions ne part pas par lots, du plus ancien au plus récent : %',
       pg_temp.actions_gardees();
@@ -11270,8 +11278,9 @@ begin
     exception when invalid_parameter_value then null;
     end;
   end loop;
-  demande := format('select v.ctid from public.ordres v where v.recu_le < %L '
-    'order by v.recu_le limit 20000 for update skip locked', now() - interval '7 days');
+  demande := format('select v.ctid from public.ordres v '
+    'where (v.recu_le at time zone ''UTC'') < %L order by v.recu_le at time zone ''UTC'' '
+    'limit 20000 for update skip locked', (now() at time zone 'UTC') - interval '7 days');
   perform pg_temp.plan_par_index(demande, 'ordres', 'ordres_par_age');
   le_plan := pg_temp.plan_de(
     format('delete from public.ordres o where o.ctid = any (array(%s))', demande));
