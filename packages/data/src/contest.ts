@@ -49,11 +49,11 @@ export const CONTEST: z.infer<typeof ContestSchema> = {
   top: 50,
   themes: ["power", "troops", "loot", "power"],
   rewards: [
-    { toRank: 1, boosts: 10, productionHours: 7, proteins: 300 },
-    { toRank: 3, boosts: 6, productionHours: 4, proteins: 200 },
-    { toRank: 10, boosts: 4, productionHours: 3, proteins: 120 },
-    { toRank: 25, boosts: 2, productionHours: 2, proteins: 60 },
-    { toRank: 50, boosts: 1, productionHours: 1, proteins: 30 },
+    { toRank: 1, boosts: 10, productionHours: 8, proteins: 300 },
+    { toRank: 3, boosts: 6, productionHours: 7, proteins: 200 },
+    { toRank: 10, boosts: 4, productionHours: 6, proteins: 120 },
+    { toRank: 25, boosts: 2, productionHours: 4, proteins: 60 },
+    { toRank: 50, boosts: 1, productionHours: 2, proteins: 30 },
   ],
   topChests: [10, 8, 7, 6, 5, 4, 3, 2, 1],
 };
