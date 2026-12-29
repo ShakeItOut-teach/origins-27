@@ -27,11 +27,6 @@ describe("suivre un héros passe par le serveur (ADR 0256)", () => {
     expect(heroMeasures(body(1, FOLLOW), reply)).toEqual([{ measure: "hero:followed", amount: 1 }]);
     const again = await handleOrder(deps, ALICE, body(1, FOLLOW));
     expect(heroMeasures(body(1, FOLLOW), again)).toEqual([]);
-    const none = body(2, { type: "followHero", hero: null });
-    const left = await handleOrder(deps, ALICE, none);
-    expect(left).toMatchObject({ status: "done", outcome: { ok: true } });
-    expect(heroMeasures(none, left)).toEqual([]);
-    expect((await stateOf(repo, ALICE)).heroes.essences).toMatchObject({ followed: null });
   });
 
   it("refusé avant son palier, pour un Mythique, et pour un héros inconnu", async () => {

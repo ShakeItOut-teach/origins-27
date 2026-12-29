@@ -161,9 +161,9 @@ describe("la liste des attaquants, pour la vengeance", () => {
 });
 
 describe("le héros suivi", () => {
-  const follow = (state: PlayerState, hero: HeroId | null) =>
+  const follow = (state: PlayerState, hero: HeroId) =>
     applyOrder(state, { type: "followHero", hero }, state.now);
-  const followed = (state: PlayerState, hero: HeroId | null): PlayerState => {
+  const followed = (state: PlayerState, hero: HeroId): PlayerState => {
     const step = follow(state, hero);
     if (!step.ok) throw new Error(step.error);
     return step.state;
@@ -187,13 +187,11 @@ describe("le héros suivi", () => {
     expect([cells(chosen), waiting(chosen)]).toEqual([4, 0]);
   });
 
-  it("changer à tout moment ne reprend rien, et ne plus suivre personne fait attendre la suite", () => {
+  it("changer à tout moment ne reprend rien : la suite va au nouveau", () => {
     const other: HeroId = "heros-mosasaure";
     const first = play(player(LEGEND), repelled("o:1"));
     const second = play(followed(first, other), repelled("o:2"));
     expect([cells(second), cells(second, other)]).toEqual([1, 1]);
-    const none = play(followed(second, null), hunt("e:2", T0));
-    expect([cells(none), cells(none, other), waiting(none)]).toEqual([1, 1, 3]);
   });
 
   it("les dernières essences forment le héros, et les suivantes servent à ses étoiles", () => {

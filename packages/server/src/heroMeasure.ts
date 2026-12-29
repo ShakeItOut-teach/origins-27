@@ -114,7 +114,7 @@ export function heroMeasures(body: unknown, reply: OrderReply): HeroMeasure[] {
   const parsed = OrderRequestSchema.safeParse(body);
   const order = parsed.success ? parsed.data.order : null;
   if (order?.type === "assignHero" && order.hero !== null) sums.set("hero:placed", 1);
-  if (order?.type === "followHero" && order.hero !== null) sums.set("hero:followed", 1);
+  if (order?.type === "followHero") sums.set("hero:followed", 1);
   if (order?.type === "research" && HERO_RESEARCH.includes(order.evolution)) {
     sums.set(researchMeasure(order.evolution), 1);
   }

@@ -31,7 +31,7 @@ describe("les essences gagnées au combat (ADR 0256)", () => {
     expect(orderTier("followHero")).toBe(orderTier("useBoost") + 1);
     const ok = (order: unknown) => OrderSchema.safeParse(order).success;
     expect(ok({ type: "followHero", hero: "heros-liopleurodon" })).toBe(true);
-    expect(ok({ type: "followHero", hero: null })).toBe(true);
+    expect(ok({ type: "followHero", hero: null })).toBe(false);
     expect(ok({ type: "followHero" })).toBe(false);
     expect(ok({ type: "followHero", hero: "heros-dragon" })).toBe(false);
   });

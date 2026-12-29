@@ -171,9 +171,9 @@ export function followRefusal(
 
 export function followHero(
   state: PlayerState,
-  hero: HeroId | null,
+  hero: HeroId,
 ): Step | { readonly error: OrderErrorCode } {
-  const refused = hero === null ? null : followRefusal(state.heroes, hero);
+  const refused = followRefusal(state.heroes, hero);
   if (refused !== null) return { error: refused };
   return poured(withEssences(state, { followed: hero }), state.now);
 }
