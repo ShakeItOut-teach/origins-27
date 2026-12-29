@@ -31,8 +31,14 @@ const FAULTS = [
   "page HTML en 200",
   "jamais de réponse",
   "erreur du code",
+  "promesse refusée",
 ];
-const KEPT_BROKEN = new Set(["coupé en douce", "page HTML en 200", "erreur du code"]);
+const KEPT_BROKEN = new Set([
+  "coupé en douce",
+  "page HTML en 200",
+  "erreur du code",
+  "promesse refusée",
+]);
 const LANGUAGE_FILE = /\/assets\/texts-/;
 const SILENCE_MS = 24_000;
 const NO_NETWORK = ["--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1"];

@@ -66,7 +66,7 @@ paraissent pas. Le code cité passe de 354,1 à 354,2 Ko, pour le compte des mar
 ## Vérifier
 
 `packages/client/src/emptyPage.test.ts` joue le secours dans une page simulée. `node scripts/essais/page-vide.cjs <dist> <dossier d'images>` le joue dans un vrai
-navigateur : trois fichiers et huit pannes, la réserve abîmée, le cache abîmé, hors ligne, le petit réseau, la mémoire refusée, la politique stricte.
+navigateur : trois fichiers et neuf pannes, la réserve abîmée, le cache abîmé, hors ligne, le petit réseau, la mémoire refusée, la politique stricte.
 `scripts/essais/site.cjs` sait maintenant abîmer un fichier de chaque façon. Non vérifié : Safari, Firefox, un vrai téléphone.
 
 ## À confirmer par le propriétaire

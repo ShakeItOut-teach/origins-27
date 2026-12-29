@@ -118,4 +118,4 @@ async function serveSite(dist) {
   };
 }
 
-module.exports = { FAULTS, serveSite };
+module.exports = { serveSite };
