@@ -2,6 +2,12 @@
   grid-template-columns: 1fr auto;
 }
 
+@media (max-width: 359px) {
+  .hero-formed .stage-head h2 {
+    font-size: var(--font-size-4);
+  }
+}
+
 .hero-formed-rise {
   position: relative;
   z-index: var(--layer-hatch-card);

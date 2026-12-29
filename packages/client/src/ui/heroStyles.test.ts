@@ -98,10 +98,11 @@ describe("« Suivi » prend la place de « Suivre » (ADR 0256)", () => {
     expect(ruleOf(readSheet("../theme/app.css"), ".button")).toContain("min-height: var(--touch)");
   });
 
-  it("le refus se met sous les deux boutons, sans rien pousser", () => {
+  it("le refus se met sous les deux boutons, dans la marge, sans rien pousser", () => {
     const refused = ruleOf(css, ".hero-sheet .hero-actions .hero-follow-refused");
-    expect(refused).toContain("order: 1");
-    expect(refused).toContain("flex: 1 0 100%");
+    expect(refused).toContain("position: absolute");
+    expect(refused).toMatch(/inset: calc\(100% \+ [^;]*\) 0 auto;/);
+    expect(ruleOf(css, ".hero-sheet .hero-actions")).toContain("position: relative");
   });
 });
 

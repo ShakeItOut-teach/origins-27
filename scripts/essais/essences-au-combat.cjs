@@ -31,7 +31,9 @@ const MYTHIC = "heros-megalodon";
 const HOME = ["tab-cell", "slot-symbiosome"];
 const GRID = [...HOME, "hero-collection-door"];
 const sheetOf = (hero) => [...GRID, `hero-card-${hero}`];
+const REPORT = ["tab-stories", "rubric-reports", "journal-battle"];
 const RIVALS = ["tab-stories", "rubric-rivals"];
+const CHESTS = ".hero-sheet .hero-actions > .button:last-of-type";
 const FRIEND = ["account-open", "account-tab-friends", "friends-all", "friend-row-1"];
 
 const followed = (hero, more = {}) => ({ followed: hero, waiting: 0, ...more });
@@ -63,7 +65,7 @@ const SCENES = {
   },
   "aide-suivi": {
     essences: followed(HERO, { today: { revenge: 1, newFoe: 1 } }),
-    ...{ open: [...sheetOf(HERO), "legend-open"], has: ["essence-ways"], look: "essence-ways" },
+    ...{ open: [...sheetOf(HERO), "legend-open"], has: ["essence-ways"], seen: "essence-ways" },
     says: HAPPY,
   },
   "aide-mythique": {
@@ -95,6 +97,8 @@ const SCENES = {
       press: "hero-follow",
       word: "refus",
       focus: "hero-follow",
+      still: "hero-follow",
+      seen: "follow-refused",
     },
     ...{ has: ["hero-follow", "follow-refused"], misses: ["hero-followed"] },
   },
@@ -102,12 +106,39 @@ const SCENES = {
     ...{ essences: WAITS, open: sheetOf(OTHER), press: "hero-follow", word: "panne" },
     has: ["hero-followed"],
   },
+  "ordre-refus-rempli": {
+    ...{ essences: WAITS, open: sheetOf(OTHER), press: "hero-follow", word: "refus", fills: true },
+    ...{ focus: "follow-refused", has: ["follow-refused"], misses: ["hero-follow"] },
+    seen: "follow-refused",
+    says: { fr: /de quoi gagner toutes ses étoiles/, en: /enough for all its stars/ },
+  },
+  "a-trouver-suivi": {
+    ...{ essences: WAITS, open: sheetOf(UNFOUND), chosen: UNFOUND, press: "hero-follow" },
+    ...{ word: "bon", focus: "hero-followed", still: "hero-follow", stays: "hero-followed" },
+    ...{ firm: CHESTS, has: ["hero-followed"], misses: ["hero-follow"] },
+  },
+  "a-trouver-refus": {
+    ...{ essences: WAITS, open: sheetOf(UNFOUND), chosen: UNFOUND, press: "hero-follow" },
+    ...{ word: "refus", focus: "hero-follow", still: "hero-follow", firm: CHESTS },
+    ...{ seen: "follow-refused", over: [CHESTS, byId("follow-refused")] },
+    has: ["hero-follow", "follow-refused"],
+  },
+  "grille-a-trouver": {
+    ...{ essences: followed(UNFOUND), open: GRID, has: ["hero-card-followed"] },
+    look: "hero-card-followed",
+  },
   "rival-a-punir": {
     ...{ essences: followed(HERO), avenge: 5, open: RIVALS, rival: "robot", has: ["revenge"] },
     says: { fr: /Vengeance\s: encore [45]/, en: /Revenge: [45]/ },
   },
   "rival-a-punir-humain": {
     ...{ essences: followed(HERO), avenge: 23, open: RIVALS, rival: "human", has: ["revenge"] },
+    says: { fr: /Vengeance\s: encore 2[23] h \d\d, \+4/, en: /Revenge: 2[23] h \d\d left, \+4/ },
+  },
+  "rival-amis-inconnus": {
+    ...{ essences: followed(HERO), avenge: 23, open: RIVALS, rival: "human", has: ["revenge"] },
+    ...{ friends: "panne", hides: /\+4/ },
+    says: { fr: /Vengeance\s: encore 2[23]/, en: /Revenge: 2[23]/ },
   },
   "rival-deja-venge": {
     essences: followed(HERO, { today: { revenge: 1 } }),
@@ -123,15 +154,27 @@ const SCENES = {
   },
   "rapport-une": {
     ...{ essences: followed(HERO), report: { gains: { newFoe: 2 }, hero: HERO } },
-    ...{ has: ["essence-gains"], misses: ["essence-waits"] },
+    ...{ has: ["essence-paid"], misses: ["essence-waits"] },
   },
   "rapport-deux": {
     ...{ essences: followed(HERO), report: { gains: { revenge: 4, newFoe: 2 }, hero: HERO } },
-    ...{ has: ["essence-gains"], misses: ["essence-waits"] },
+    ...{ has: ["essence-paid"], misses: ["essence-waits", "essence-revenge"] },
+    hides: /Vengeance|Nouveau rival|Revenge|New rival/,
+  },
+  "rapport-reste": {
+    essences: followed(HERO, { waiting: 5 }),
+    report: { gains: { revenge: 4, newFoe: 2 }, hero: HERO, waiting: 5 },
+    has: ["essence-paid", "essence-left"],
+  },
+  "rapport-aide": {
+    ...{ essences: followed(HERO), legend: true, has: ["essence-paid", "legend"] },
+    report: { gains: { revenge: 4, newFoe: 2 }, hero: HERO },
+    says: { fr: /Essences gagnées pour un héros/, en: /Essences gained for a hero/ },
   },
   "rapport-attend": {
     ...{ essences: WAITS, report: { gains: { revenge: 4, newFoe: 2 }, hero: null, waiting: 6 } },
     ...{ has: ["essence-waits"], misses: ["essence-gains"] },
+    says: { fr: /en attente au Symbiosome/, en: /waiting in the Symbiosome/ },
   },
   "rapport-attaque": {
     ...{ essences: followed(HERO), avenge: 5, report: { attacked: true } },
@@ -148,6 +191,11 @@ const SCENES = {
   fete: {
     ...{ essences: followed(UNFOUND), formed: UNFOUND, card: true },
     ...{ report: { gains: { revenge: 4 }, hero: UNFOUND }, has: ["hero-formed", "reveal-card"] },
+    ...{
+      square: ".reveal-card .hero-paper",
+      apart: [".stage-head h2", ".stage-head .glyph-close"],
+    },
+    then: "glyph-close",
   },
   "fete-au-choix": {
     ...{ essences: followed(null, { waiting: 99 }), open: sheetOf(UNFOUND), chosen: UNFOUND },
@@ -187,10 +235,12 @@ const LAYOUT = `(() => {
   return found;
 })()`;
 
-const placeOf = (id) => `(() => {
-  const box = document.querySelector('${byId(id)}')?.getBoundingClientRect();
-  return box === undefined ? null : [box.left, box.top, box.width].map(Math.round).join(" ");
+const boxOf = (selector) => `(() => {
+  const box = document.querySelector('${selector}')?.getBoundingClientRect();
+  return box === undefined ? null : [box.left, box.top, box.width, box.height].map(Math.round);
 })()`;
+const placesOf = async (page, ids) =>
+  Promise.all(ids.map(async (one) => (await page.evaluate(boxOf(one)))?.join(" ") ?? "nulle part"));
 
 const side = (troops, hero) => ({
   ...{ troops, lines: [], total: 1200, lossPercent: 10 },
@@ -225,7 +275,8 @@ function heroesOf(state, { essences, formed }, rival, avenge) {
     },
     cells: { ...heroes.cells, [HERO]: 14, [OTHER]: 9, [UNFOUND]: formed === undefined ? 31 : 1 },
     essences: {
-      ...{ day, paid: today, repelled: [], formed: [], attackers: {}, ...rest },
+      ...{ day, paid: today, repelled: [], attackers: {}, ...rest },
+      formed: formed === undefined ? [] : [formed],
       ...(avenge === undefined ? {} : { attackers: { [rival.mark]: now - (24 - avenge) * HOUR } }),
     },
   };
@@ -261,7 +312,12 @@ function visitOf({ core, build }, scene) {
   return { visit: { state: seen, absence: core.summarizeAbsence(seen, seen) }, rival };
 }
 
-function answered(core, { state }, { word = "bon", chosen = OTHER }) {
+function answered(core, { state }, { word = "bon", chosen = OTHER, fills = false }) {
+  const { heroes } = state;
+  if (fills)
+    return {
+      state: { ...state, heroes: { ...heroes, cells: { ...heroes.cells, [chosen]: 999 } } },
+    };
   if (word !== "bon") return { state };
   const step = core.applyOrder(state, { type: "followHero", hero: chosen }, state.now);
   return { state: step.ok ? step.state : state };
@@ -272,8 +328,10 @@ const met = ({ id }) => {
   const at = Math.max(0, SLOTS.indexOf(slot));
   return { ...friend(at), id: 1, slot, zone: 0 };
 };
-const known = (visit, hero) =>
-  JSON.stringify({ game: `${visit.state.seed}/${visit.state.seasonStart}`, heroes: hero });
+const partiesSeen = ({ state }, heroes) =>
+  JSON.stringify({ game: `${state.seed}/${state.seasonStart}`, heroes });
+const friendsOf = ({ friends }, rival) =>
+  typeof friends === "string" ? friends : { ...PAGE, friends: friends ? [met(rival)] : [] };
 
 async function reachParty(page) {
   for (let round = 0; round < 12; round++) {
@@ -292,14 +350,16 @@ async function reachParty(page) {
 async function play(page, scene, { visit, after, rival }) {
   await page.call("Network.enable");
   await page.call("Network.setBlockedURLs", { urls: ["*supabase.co*", "*origins27.com*"] });
-  const page0 = { ...PAGE, friends: scene.friends === true ? [met(rival)] : [] };
-  const formed =
-    scene.formed === undefined
-      ? {}
-      : { "o27.heros-connus.v1": known(visit, [HERO, OTHER, "heros-ammonite"]) };
+  const formed = scene.formed === undefined ? {} : { "o27.fetes-vues.v1": partiesSeen(visit, []) };
   await page.before(
     stub({
-      ...{ lang: LANG, visit, page: page0, local: { ...LOCAL, ...formed }, told: {} },
+      ...{
+        lang: LANG,
+        visit,
+        page: friendsOf(scene, rival),
+        local: { ...LOCAL, ...formed },
+        told: {},
+      },
       word: { word: scene.word ?? "bon", after },
     }),
   );
@@ -309,7 +369,7 @@ async function play(page, scene, { visit, after, rival }) {
   if (scene.card !== true) await closeWindows(page);
   if (scene.formed !== undefined) await reachParty(page);
   const report = scene.report !== undefined && scene.card !== true;
-  const way = report ? ["tab-stories", "rubric-reports", "journal-battle"] : (scene.open ?? []);
+  const way = report ? [...REPORT, ...(scene.legend ? ["legend-open"] : [])] : (scene.open ?? []);
   for (const id of way) {
     await reveal(page, id);
     await touch(page, byId(id), await page.evaluate(`${count(byId(id))} - 1`));
@@ -320,7 +380,11 @@ async function play(page, scene, { visit, after, rival }) {
   }
   await sleep(700);
   if (scene.press !== undefined) await reveal(page, scene.press);
-  const from = scene.still === undefined ? null : await page.evaluate(placeOf(scene.still));
+  const firm = [
+    ...(scene.still === undefined ? [] : [byId(scene.still)]),
+    ...(scene.firm === undefined ? [] : [scene.firm]),
+  ];
+  const from = await placesOf(page, firm);
   if (scene.press !== undefined) await touch(page, byId(scene.press));
   await sleep(scene.rest ?? 600);
   if (scene.look !== undefined)
@@ -328,13 +392,42 @@ async function play(page, scene, { visit, after, rival }) {
       `document.querySelector('${byId(scene.look)}')?.scrollIntoView({ block: "center" })`,
     );
   await sleep(200);
-  const to =
-    scene.still === undefined ? null : await page.evaluate(placeOf(scene.stays ?? scene.still));
-  return from === to ? [] : [`${scene.still} bouge de ${String(from)} à ${String(to)}`];
+  const stays = scene.stays === undefined ? firm : [byId(scene.stays), ...firm.slice(1)];
+  const to = await placesOf(page, stays);
+  return firm.flatMap((one, index) =>
+    from[index] === to[index] ? [] : [`${one} bouge de ${from[index]} à ${to[index]}`],
+  );
+}
+
+async function shapes(page, { square, apart, over, seen }) {
+  const found = [];
+  if (square !== undefined) {
+    const [, , width = 0, height = 0] = (await page.evaluate(boxOf(square))) ?? [];
+    if (width < 40 || Math.abs(width - height) > 1)
+      found.push(`${square} : ${width} sur ${height}`);
+  }
+  if (apart !== undefined) {
+    const [first, second] = await Promise.all(apart.map((one) => page.evaluate(boxOf(one))));
+    if (!first || !second || first[0] + first[2] > second[0])
+      found.push("titre et croix se touchent");
+  }
+  if (over !== undefined) {
+    const [first, second] = await Promise.all(over.map((one) => page.evaluate(boxOf(one))));
+    if (!first || !second || first[1] + first[3] > second[1]) found.push(`${over[1]} recouvre`);
+  }
+  if (
+    seen !== undefined &&
+    !(await page.evaluate(`(() => {
+    const box = document.querySelector('${byId(seen)}')?.getBoundingClientRect();
+    return box !== undefined && box.top >= 0 && Math.min(box.bottom, box.top + 60) <= innerHeight;
+  })()`))
+  )
+    found.push(`${seen} hors de l'écran`);
+  return found;
 }
 
 async function check(page, scene) {
-  const found = await page.evaluate(LAYOUT);
+  const found = [...(await page.evaluate(LAYOUT)), ...(await shapes(page, scene))];
   const has = (id) => page.evaluate(`document.querySelector('${byId(id)}') !== null`);
   for (const id of scene.has ?? []) if (!(await has(id))) found.push(`${id} manque`);
   for (const id of scene.misses ?? []) if (await has(id)) found.push(`${id} est là`);
@@ -344,6 +437,7 @@ async function check(page, scene) {
   const text = await page.evaluate("document.body.innerText");
   if (scene.says !== undefined && !scene.says[LANG].test(text))
     found.push(`absent : ${String(scene.says[LANG])}`);
+  if (scene.hides?.test(text)) found.push(`de trop : ${String(scene.hides)}`);
   return found;
 }
 
@@ -352,7 +446,7 @@ async function leave(page, { then, back }) {
   await touch(page, byId(then));
   const held = await page.evaluate("document.activeElement?.dataset.testid ?? null");
   const open = await page.evaluate(count(".veil"));
-  return held === back && open === 0
+  return (back === undefined || held === back) && open === 0
     ? []
     : [`après : focus sur ${String(held)}, ${String(open)} voile`];
 }

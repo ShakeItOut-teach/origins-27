@@ -115,7 +115,7 @@ sauvegarde, moins ceux déjà fêtés sur cet appareil. Un héros sorti d'un cof
 
 Sur l'appareil, deux clés (F-19) : `o27.suivre-vu.v1` et `o27.fetes-vues.v1`, chacune liée à la partie et à la saison. Deux gestes comptés de plus : `revengeGo` et `heroFormed`.
 
-**L'essai** : `node scripts/essais/essences-au-combat.cjs <adresse> [dossier] [langue] [scène] [largeur]`, vingt-sept scènes dans un vrai navigateur, à 320, 375, 412 et 1280 px. Le jeu se lance avec
+**L'essai** : `node scripts/essais/essences-au-combat.cjs <adresse> [dossier] [langue] [scène] [largeur]`, trente-quatre scènes dans un vrai navigateur, à 320, 375, 412 et 1280 px. Le jeu se lance avec
 `VITE_SERVER=on` ; le serveur est imité, et le site en ligne est bloqué.
 
 ## Sauvegarde 51
