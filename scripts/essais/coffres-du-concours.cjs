@@ -84,7 +84,7 @@ const baseFor = (rank) => `(async () => {
   const others = rows.filter((row) => !row.me).map((row) => row.score);
   const ahead = others[${String(rank)} - 2] ?? others[0] * 1.1;
   const goal = Math.floor((ahead + (others[${String(rank)} - 1] ?? ahead * 0.9)) / 2);
-  return Math.max(0, mine.score - goal);
+  return Math.max(0, mine.score - (${String(rank)} > 50 ? 1 : goal));
 })()`;
 
 const SEEN = `(() => {
@@ -209,10 +209,10 @@ const NEWS = `(() => {
 
 async function texts(page, size) {
   if (!(await touch(page, byId("help-open")))) return ["l'aide ne s'ouvre pas"];
-  if (!(await appears(page, "faq-Rank"))) return ["la question du classement manque"];
-  await touch(page, byId("faq-Rank"));
+  if (!(await appears(page, "faq-Contest"))) return ["la question du concours manque"];
+  await touch(page, byId("faq-Contest"));
   const answer = await page.evaluate(
-    `document.querySelector('${byId("faq-answer-Rank")}')?.textContent ?? ""`,
+    `document.querySelector('${byId("faq-answer-Contest")}')?.textContent ?? ""`,
   );
   await shoot(page, OUT, size, `${LANG}-aide-question`);
   const told = await guide(page, size);

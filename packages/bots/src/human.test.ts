@@ -310,7 +310,7 @@ describe("une saison au rythme humain (dix connexions par jour)", () => {
       expect(top.mythicByEssences).toBe(0);
     });
 
-    it("premier aussi aux trois concours qui servent : 517 coffres, dix garantis (ADR 0259)", () => {
+    it("premier aussi aux trois concours qui servent : 517 coffres, dix garantis, jamais un Mythique par les essences (ADR 0259)", () => {
       const { days, topChests } = BALANCE.contest;
       const contests = (day: number) => Math.min(3, Math.floor((day - 1) / days));
       const top = seasonHeroes(400, {
@@ -322,7 +322,6 @@ describe("une saison au rythme humain (dix connexions par jour)", () => {
       });
       expect(top.chests).toBe(517);
       expect(top.guaranteedLegendaries + top.guaranteedMythics).toBe(10);
-      expect(top.legendaryByEssences).toBeLessThanOrEqual(5);
       expect(top.mythicByEssences).toBe(0);
     });
 

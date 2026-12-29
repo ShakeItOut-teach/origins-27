@@ -107,7 +107,7 @@ export const enTutorials = {
   "tuto.Contest.title": "The contest",
   "tuto.Contest.goal": "Open this week’s contest.",
   "tuto.Contest.know":
-    "A theme each week. The top {contestTop} win a chest. The top {contestChestTop} also win hero chests.",
+    "A theme each week. A chest for the top {contestTop}, hero chests for the top {contestChestTop}.",
   "tuto.Predator.title": "A predator",
   "tuto.Predator.goal": "Find a predator in the ocean.",
   "tuto.Predator.know": "Hard to beat, they pay well.",
