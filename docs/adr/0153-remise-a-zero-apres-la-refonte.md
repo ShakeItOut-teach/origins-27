@@ -191,7 +191,7 @@ Depuis le 25/12/2026 (ADR 0194, point 10), le bloc garde aussi `codes_ami`, `inv
 `nouvelles_ami` (ADR 0199, point 11). Depuis le 26/12/2026 (ADR 0214), il garde aussi `comptes_ayant_joue` et `passage_visiteurs`.
 Depuis le 27/12/2026, il garde aussi `demandes_ami` (ADR 0225), `noms` et `noms_precedents`, et efface `palmares_apex` avec `palmares` (ADR 0228, point 17). Il garde encore
 `signalements_nom`, `signalements_nom_joueurs` et `noms_retires` (ADR 0230, point 22) :
-26 tables partent.
+26 tables partent. Il garde aussi `passages` (ADR 0237) et, depuis le 29/12/2026, `rythmes_joueur` et `passage_rythmes` (ADR 0257).
 
 - **Les comptes et leurs connexions** : aucune donnée de `auth` n'est touchée (comptes,
   identités, sessions, jetons). Quand les tables du brouillon existent, les déclencheurs de leurs

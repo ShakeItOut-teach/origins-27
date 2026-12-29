@@ -1,9 +1,11 @@
 # ADR 0257 — Mesurer le rythme de jeu, sans signaler personne
 
-Date : 2026-12-29 · État : acceptée pour le cadre ; les points marqués « choix de Claude, à confirmer » attendent le propriétaire.
+Date : 2026-12-29 · État : acceptée pour ce que le propriétaire a dit (cité entre guillemets) ; tout le reste est « choix de Claude, à confirmer », et la fin de cet ADR liste ce qu'il doit trancher.
 Branche `rythmes-mesure`, partie de `prochaine-version` (`5cbee430`). Première étape de la détection des robots.
-Applique les ADR 0018 (combats jugés par le serveur), 0054 (aucune adresse en clair, rien d'automatique sans preuve) et 0211 (purge après une visite).
-Aucune sauvegarde changée, aucun ordre plus lent, aucune dépendance.
+Suite des ADR 0018 (D3 : « Les reçus d'ordres traités (`ordres`) : 7 jours » ; cet effacement vient dans une autre branche), 0054 (une donnée
+personnelle gardée 30 jours et dite dans la page de confidentialité ; « la même IP seule ne fait qu'un signalement, que le propriétaire
+regarde ») et 0214 (une purge bornée, après une visite).
+Aucune sauvegarde changée, aucune dépendance. Aucun appel de plus par ordre, mais une écriture d'index de plus (voir « Coût »).
 
 ## Contexte
 
@@ -25,22 +27,27 @@ Sans mesure, tout seuil serait une devinette, et une devinette accuserait des jo
 
 ## Décision
 
-1. **Un résumé par compte et par jour joué**, dans `rythmes_joueur` : le nombre d'actions, la plus longue pause, le nombre de tranches de
-   dix minutes jouées, le nombre de retours, et combien de retours sont espacés de la même durée. Aucune heure de jeu n'y est écrite.
+1. **Un résumé par compte et par jour joué**, dans `rythmes_joueur` : la plus longue pause, le nombre de tranches de dix minutes jouées, le
+   nombre de retours, et combien de retours sont espacés de la même durée. Aucune heure de jeu n'y est écrite. Le nombre d'actions n'y est pas :
+   rien ne le lirait, et `presences.ordres` le compte déjà.
 2. **On ne compte que les ordres reçus par le serveur** (`ordres.recu_le`), jamais les visites : une page laissée ouverte ne ressemble pas à
    quelqu'un qui joue. Aucune donnée nouvelle n'est demandée au joueur.
-3. **La plus longue pause traverse minuit.** Le calcul d'un jour lit aussi la veille. Sans ordre la veille, la pause compte depuis le
-   début de la veille : un manque de données ne raccourcit jamais une pause.
+3. **La plus longue pause traverse minuit, et s'écrit 24 heures au plus.** Le calcul d'un jour lit aussi la veille. Au-delà de 24 heures, la durée
+   exacte dirait l'heure du retour : elle n'est pas gardée.
 4. **Deux retours sont « de la même durée » à 5 % près**, la fenêtre glissant sur les durées. La conception les rangeait dans des cases
    fixes : une minuterie dont l'attente tombe au bord d'une case y était coupée en deux, donc manquée. Les attentes de moins d'une minute
-   (rafales) et de plus de deux heures (nuits, repas) ne comptent pas (choix de Claude, à confirmer).
+   (rafales) et de plus de deux heures (nuits, repas) ne comptent pas (choix de Claude, à confirmer). Un jour ne compte dans cette part que s'il
+   a au moins dix retours (`RHYTHM.fewReturns`).
 5. **Gardé 30 jours au plus**, durée lue dans `RHYTHM.keepDays` et refusée au-delà par le schéma et par la base. Effacé avec le compte.
    Porté avec la partie quand un visiteur la lie à un compte.
-6. **Rien d'avant la mise en ligne n'est lu.** Le premier jour compté est le surlendemain, en jours UTC, de la migration : la veille qu'il lit est donc
-   elle aussi postérieure. **Le site doit être en ligne avant le minuit UTC qui suit la migration**, pour que la page de confidentialité soit
-   vraie avant la première action lue.
-7. **Le gardien voit des totaux, sans aucun nom** : le bloc « Rythme des joueurs », en bas des Statistiques, sur sept jours au plus. Les tranches
-   affichées (2, 4, 6, 8 heures…) servent à lire une courbe, pas à décider.
+6. **Rien d'avant la mise en ligne n'est lu.** Le premier jour compté est le troisième, en jours UTC, après la migration. La veille qu'il lit
+   commence donc au moins 24 heures après elle : le site a ce temps pour être en ligne et annoncer la mesure. Les premiers chiffres se lisent
+   le lendemain de ce premier jour.
+7. **Le gardien voit des totaux, sans aucun nom** : le bloc « Rythme des joueurs », en bas des Statistiques, sur les sept derniers jours comptés au
+   plus. Les tranches affichées servent à lire une courbe, pas à décider : 2, 4, 6 et 8 heures de pause ; 25, 50 et 75 % de retours de la même
+   durée ; 6, 12 et 18 heures jouées, en moyenne par jour joué. Un compte dont aucun jour n'a dix retours va dans « Trop peu de ces retours pour le
+   dire ». La conception regardait des fenêtres de quatre jours et demandait vingt retours par jour : ici sept jours, et dix retours par jour. Ces
+   nombres vivent dans `RHYTHM` (choix de Claude, à confirmer).
 8. **Aucun signalement, aucune sanction, aucun seuil.** Voir « Où vivront les seuils ».
 
 ## Comment le compte se fait
@@ -49,13 +56,20 @@ Sans mesure, tout seuil serait une devinette, et une devinette accuserait des jo
 (`SEASON_CLOSING.purgeEveryMinutes`) et par instance. Un ordre n'en déclenche jamais. Une panne va au journal, et la visite a déjà répondu.
 
 - Une ligne, `passage_rythmes`, dit le jour à compter et le dernier compte vu. Deux visites à la fois : la seconde passe (`skip locked`).
-- 250 comptes par appel, dans l'ordre des identifiants, lus par l'index `ordres_par_heure`. Le jour avance quand il n'en reste plus.
+- 250 comptes par appel, dans l'ordre des identifiants. Le jour avance quand il n'en reste plus.
+- **Un compte se lit de minute jouée en minute jouée**, par l'index `ordres_par_heure` : le premier et le dernier ordre de chacune suffisent, puisqu'une
+  attente d'une minute ou plus relie toujours le dernier ordre d'une minute au premier d'une autre. Deux lectures par minute, donc 2 880 au plus
+  par compte et par jour, quel que soit son débit : un compte très rapide est mesuré comme les autres et ne peut pas bloquer le lot. Si un
+  compte ne s'arrête jamais une minute de tout un jour, sa plus longue pause peut s'écrire plus courte de moins d'une minute.
 - Un jour se compte dix minutes après sa fin. Le compter deux fois donne les mêmes lignes.
 - Un compte en train de se supprimer est passé, sans faire échouer le lot.
 - Les lignes trop vieilles partent d'abord, 250 à la fois.
 
-**Écart avec la conception : pas de `pg_cron`** (choix de Claude, à confirmer). Elle prévoyait un appel chaque nuit par la base. Toutes
-les purges du dépôt partent après une visite : les nombres viennent de `@o27/data`, l'erreur arrive au journal du serveur, et l'essai tourne sans base.
+**Écart avec la conception : pas de `pg_cron`** (choix de Claude, à confirmer). Elle prévoyait un appel chaque nuit par la base. Le compte
+rejoint plutôt les huit purges qui partent déjà après une visite (`purgeLater`), pour ne rien monter de neuf : même période, même journal, mêmes
+essais, et des nombres qui viennent de `@o27/data`. D'autres purges partent autrement : celle des notifications suit une tâche `pg_cron`, qui
+appelle la fonction `pousser` quand une notification est due ; celle des passages part quand un passage s'ouvre. Une tâche de nuit marcherait
+aussi. Il faudrait alors écrire ces nombres une seconde fois dans la base, ou ajouter une fonction du serveur qu'elle appelle.
 Le prix : sans aucune visite, rien ne se compte ni ne s'efface. Le compte reprend alors où il en était ; aucun jour n'est perdu tant que
 `ordres` les garde. Si le jeu se taisait des semaines, l'effacement à 30 jours attendrait la visite suivante.
 
@@ -66,8 +80,9 @@ change jamais la colonne `joueur` : aucun coût pour un ordre. Une liaison faite
 
 - **Les réactions trop rapides à une fin de chantier** : elles demandent un brouillon de plus, écrit après certains ordres. Séparées pour que
   chaque changement se relise en dix minutes. Leurs colonnes viendront avec elles.
-- **L'effacement du détail des actions après 7 jours**, promis en échange du résumé. La page de confidentialité ne l'annonce pas encore. Il devra n'effacer que
-  des jours déjà comptés : `passage_rythmes.jour` le dit.
+- **L'effacement du détail des actions après 7 jours** (ADR 0018, D3), promis en échange du résumé. La page de confidentialité ne l'annonce pas
+  encore. Il devra garder tout jour pas encore compté, et la veille du premier d'entre eux, que le compte relit : `passage_rythmes.jour` donne
+  ce premier jour.
 - **Les signalements, l'écran Triche, la limite du toucher.**
 
 ## Où vivront les seuils
@@ -82,48 +97,60 @@ colonne ne change jamais sans qu'on le voie. Quelqu'un qui la lit peut brouiller
 ## Vie privée
 
 Un résumé en dit moins que le détail déjà gardé dans `ordres`. La page de confidentialité, en français et en anglais, dit : l'heure de chaque action est
-gardée avec la partie, le résumé en est tiré, ce qu'il contient, pourquoi, 30 jours, effacé avec le compte. Les deux tables sont fermées à tous,
-sauf au serveur. Aucun journal ne nomme un joueur.
+gardée avec la partie, le résumé en est tiré, ce qu'il contient, pourquoi, 30 jours, effacé avec le compte. Elle dit aussi que ce résumé ne
+donne pas l'heure de jeu et ne punit personne. Les deux tables sont fermées à tous, sauf au serveur. Aucun journal ne nomme un joueur.
 
 ## Limites connues
 
 - **Deux personnes sur un même compte** ont de courtes pauses sans programme. Ce n'est pas de la triche (réponse 3).
 - **Un joueur qui dort peu, ou en équipes** a de courtes pauses. La plus longue pause sur sept jours l'atténue, sans le résoudre.
-- **Une pause réelle de plus de deux jours se lit plus courte** : seule la veille est lue. Cela ne change rien ici, où tout au-delà de huit heures se vaut.
+- **Toute pause de plus de 24 heures s'écrit 24 heures.** Cela ne change rien ici, où tout au-delà de huit heures se vaut.
+- **Un compte arrivé pendant la période est compté à part** : sa première pause n'a pas de début connu. Il rejoint les tranches quand son jour
+  d'arrivée sort de la période. Une partie portée vers un vieux compte jamais joué, ou un ancien visiteur sans action la veille du premier jour
+  mesuré, peut être mal rangé.
 - **Peu de joueurs** : avec trois comptes, un total désigne presque quelqu'un. Seul le gardien le lit.
 
 ## Coût
 
 Estimé, pas mesuré : 100 à 150 octets par compte et par jour joué, environ 2 Mo pour 500 comptes. L'index de plus sur `ordres` ajoute
-une écriture d'index par ordre. Sa création bloque les ordres le temps de lire la table : sa taille en ligne n'est pas connue d'ici.
+une écriture d'index par ordre. Sa création fait attendre les ordres le temps de lire la table, dont la taille en ligne n'est pas connue
+d'ici. Elle est seule dans sa migration : dans la même que le déclencheur sur `etats_joueur`, un ordre reçu à ce moment et la migration se
+bloqueraient l'un l'autre.
 
 ## Contrôles
 
-- `supabase/tests/acces.sql` : rien d'avant la mise en ligne ; jour pas fini ; pause à cheval sur minuit ; minuterie, humain, rafales ; jour sans ordre ;
-  lots ; compté deux fois ; effacement borné à 30 jours ; paramètres refusés ; partie portée ; compte supprimé ; totaux du gardien ;
-  accès refusés ; index employés.
+- `supabase/tests/acces.sql` : rien d'avant la mise en ligne ; jour pas fini ; pause à cheval sur minuit, bornée à 24 heures ; minuterie, humain,
+  rafales, bord des 5 % ; jour sans ordre ; compte de 57 600 ordres en un jour, dont l'essai compte les lignes lues ; lots ; compté deux fois ;
+  effacement borné à 30 jours ; paramètres refusés ; partie portée ; compte supprimé ; totaux du gardien, comptes arrivés à part ; accès
+  refusés ; index employés.
 - `supabase/tests/deux-sessions-rythmes.cjs` : deux visites à la fois ; compte supprimé pendant le compte.
-- `supabase/tests/remise-a-zero.sql` : une saison neuve garde les deux tables.
+- `supabase/tests/remise-a-zero.sql` : une saison neuve garde les deux tables, ajoutées à la liste gardée de
+  `supabase/operations/remise-a-zero-saison-1.sql`. Il ne tourne que dans le flux de la remise à zéro, lancé à la main (ADR 0153, point 5).
 - `packages/server/src/rhythm.test.ts` : une fois par période, jamais pour un ordre, panne sans effet sur la visite ; 403 pour qui n'est pas gardien.
 - `packages/data/src/rhythm.test.ts`, `packages/client/src/ui/RhythmStats.test.ts`, `LegalPanel.test.ts`.
 
-**Le SQL n'a pas tourné sur ce poste** (ni Docker ni PostgreSQL) : il est relu à la main, et seule la CI le joue.
+**Le SQL n'a pas tourné sur ce poste** (ni Docker ni PostgreSQL) : il est relu à la main. La CI joue les migrations, `acces.sql` et
+`deux-sessions-rythmes.cjs`. Elle ne joue pas `remise-a-zero.sql` : ses lignes nouvelles sont seulement relues.
 
 Fichiers de la barrière (C-02) : `packages/data/package.json` gagne l'entrée `./rhythm` ; `.github/workflows/ci.yml` gagne l'essai
 `deux-sessions-rythmes.cjs`. Rien n'y est retiré ni assoupli.
 
 ## Avant et après (C-16)
 
-|                                         | Avant | Après                                                   |
-| --------------------------------------- | ----- | ------------------------------------------------------- |
-| Rythme de jeu connu du gardien          | rien  | cinq mesures par compte et par jour, montrées en totaux |
-| Durée de garde du résumé                | –     | 30 jours                                                |
-| Appels de plus sur le chemin d'un ordre | 0     | 0                                                       |
-| Joueurs signalés ou punis               | –     | 0                                                       |
+|                                         | Avant | Après                                                     |
+| --------------------------------------- | ----- | --------------------------------------------------------- |
+| Rythme de jeu connu du gardien          | rien  | quatre mesures par compte et par jour, montrées en totaux |
+| Durée de garde du résumé                | –     | 30 jours                                                  |
+| Appels de plus sur le chemin d'un ordre | 0     | 0                                                         |
+| Joueurs signalés ou punis               | –     | 0                                                         |
 
 ## À confirmer par le propriétaire
 
-- Le compte après une visite, plutôt qu'à heure fixe la nuit.
+- Le compte après une visite, plutôt qu'à heure fixe la nuit : sans aucune visite, l'effacement à 30 jours attend la suivante.
 - Une attente comptée entre une minute et deux heures, et « la même durée » à 5 % près.
+- Les nombres du tableau : sept jours, dix retours au moins par jour, et les tranches du point 7.
+- Une journée découpée en tranches de dix minutes, une pause écrite 24 heures au plus, et rien de lu avant la mise en ligne.
+- Les comptes arrivés pendant la période, comptés à part.
+- Les réactions trop rapides à une fin de chantier, remises à une autre branche.
 - Les seuils, plus tard, dans la base et jamais dans le dépôt.
 - Une note de nouveautés pour dire que la page de confidentialité change, ou non.
