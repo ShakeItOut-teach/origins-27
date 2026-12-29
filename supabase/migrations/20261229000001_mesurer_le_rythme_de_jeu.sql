@@ -1,10 +1,7 @@
-create index ordres_par_heure on public.ordres (joueur, recu_le);
-
 create table public.rythmes_joueur (
   joueur uuid not null references auth.users (id) on delete cascade,
   jour date not null,
-  ordres integer not null check (ordres > 0),
-  pause_max integer not null check (pause_max between 0 and 172800),
+  pause_max integer not null check (pause_max between 0 and 86400),
   tranches integer not null check (tranches between 1 and 144),
   ecarts integer not null check (ecarts >= 0),
   ecarts_egaux integer not null check (ecarts_egaux between 0 and ecarts),
@@ -27,7 +24,7 @@ revoke all on table public.rythmes_joueur, public.passage_rythmes
 
 insert into public.passage_rythmes (premier_jour, jour)
 select d.jour, d.jour
-from (select (now() at time zone 'UTC')::date + 2 as jour) d;
+from (select (now() at time zone 'UTC')::date + 3 as jour) d;
 
 create function public.compter_rythmes (p_limite integer, p_garder_jours integer)
 returns integer
@@ -40,6 +37,7 @@ declare
   c_ecart_max constant double precision := 7200;
   c_ressemblance constant double precision := 0.05;
   c_tranche constant double precision := 600;
+  c_pause_max constant double precision := 86400;
   v_en_cours constant date := ((now() - interval '10 minutes') at time zone 'UTC')::date;
   v_jour date;
   v_dernier uuid;
@@ -85,21 +83,52 @@ begin
   );
 
   insert into public.rythmes_joueur
-    (joueur, jour, ordres, pause_max, tranches, ecarts, ecarts_egaux)
-  select l.joueur, v_jour, c.ordres, c.pause_max, c.tranches, c.ecarts, c.ecarts_egaux
+    (joueur, jour, pause_max, tranches, ecarts, ecarts_egaux)
+  select l.joueur, v_jour, c.pause_max, c.tranches, c.ecarts, c.ecarts_egaux
   from unnest(v_lot) as l (joueur)
   cross join lateral (
-    with lus as (
-      select o.recu_le,
-        extract(epoch from o.recu_le - lag(o.recu_le, 1, v_debut - interval '24 hours')
-          over (order by o.recu_le))::double precision as ecart
-      from public.ordres o
-      where o.joueur = l.joueur
-        and o.recu_le >= v_debut - interval '24 hours'
-        and o.recu_le < v_debut + interval '24 hours'
+    with recursive minutes (premier, dernier, suite) as (
+      select null::timestamptz,
+        coalesce((
+          select o.recu_le
+          from public.ordres o
+          where o.joueur = l.joueur
+            and o.recu_le >= v_debut - interval '24 hours'
+            and o.recu_le < v_debut
+          order by o.recu_le desc
+          limit 1
+        ), v_debut - interval '24 hours'),
+        v_debut
+      union all
+      select d.recu_le, f.recu_le, b.fin
+      from minutes m
+      cross join lateral (
+        select o.recu_le
+        from public.ordres o
+        where o.joueur = l.joueur
+          and o.recu_le >= m.suite
+          and o.recu_le < v_debut + interval '24 hours'
+        order by o.recu_le
+        limit 1
+      ) d
+      cross join lateral (
+        select date_bin(interval '1 minute', d.recu_le, v_debut) + interval '1 minute'
+      ) as b (fin)
+      cross join lateral (
+        select o.recu_le
+        from public.ordres o
+        where o.joueur = l.joueur
+          and o.recu_le >= d.recu_le
+          and o.recu_le < b.fin
+        order by o.recu_le desc
+        limit 1
+      ) f
     ),
     du_jour as (
-      select u.recu_le, u.ecart from lus u where u.recu_le >= v_debut
+      select m.premier,
+        extract(epoch from m.premier - lag(m.dernier) over (order by m.suite))::double precision
+          as ecart
+      from minutes m
     ),
     proches as (
       select count(*) over (
@@ -108,19 +137,17 @@ begin
       from du_jour j
       where j.ecart >= c_ecart_min and j.ecart <= c_ecart_max
     )
-    select count(*)::integer as ordres,
-      floor(max(j.ecart))::integer as pause_max,
+    select floor(least(max(j.ecart), c_pause_max))::integer as pause_max,
       count(distinct floor(
-        extract(epoch from j.recu_le - v_debut)::double precision / c_tranche
+        extract(epoch from j.premier - v_debut)::double precision / c_tranche
       ))::integer as tranches,
       (select count(*) from proches)::integer as ecarts,
       (select coalesce(max(p.nombre), 0) from proches p)::integer as ecarts_egaux
     from du_jour j
   ) c
-  where c.ordres > 0
+  where c.tranches > 0
   on conflict (joueur, jour) do update
-    set ordres = excluded.ordres,
-      pause_max = excluded.pause_max,
+    set pause_max = excluded.pause_max,
       tranches = excluded.tranches,
       ecarts = excluded.ecarts,
       ecarts_egaux = excluded.ecarts_egaux;
@@ -146,13 +173,12 @@ set search_path = ''
 as $$
 begin
   insert into public.rythmes_joueur
-    (joueur, jour, ordres, pause_max, tranches, ecarts, ecarts_egaux)
-  select new.joueur, r.jour, r.ordres, r.pause_max, r.tranches, r.ecarts, r.ecarts_egaux
+    (joueur, jour, pause_max, tranches, ecarts, ecarts_egaux)
+  select new.joueur, r.jour, r.pause_max, r.tranches, r.ecarts, r.ecarts_egaux
   from public.rythmes_joueur r
   where r.joueur = old.joueur
   on conflict (joueur, jour) do update
-    set ordres = excluded.ordres,
-      pause_max = excluded.pause_max,
+    set pause_max = excluded.pause_max,
       tranches = excluded.tranches,
       ecarts = excluded.ecarts,
       ecarts_egaux = excluded.ecarts_egaux;
@@ -207,17 +233,25 @@ begin
   with comptes as (
     select count(*) as venus,
       max(r.pause_max) as pause,
-      sum(r.ecarts) as ecarts,
-      sum(r.ecarts_egaux) as egaux,
-      avg(r.tranches) as tranches
+      sum(r.ecarts) filter (where r.ecarts >= p_minimum) as ecarts,
+      sum(r.ecarts_egaux) filter (where r.ecarts >= p_minimum) as egaux,
+      avg(r.tranches) as tranches,
+      exists (
+        select 1 from public.arrivees a where a.joueur = r.joueur and a.jour >= v_debut
+      ) and not exists (
+        select 1 from public.rythmes_joueur x
+        where x.joueur = r.joueur
+          and (x.jour < v_debut or (x.jour = v_debut and x.pause_max < 86400))
+      ) as nouveau
     from public.rythmes_joueur r
     where r.jour between v_debut and v_dernier
     group by r.joueur
   ),
   rangs as (
-    select
+    select c.nouveau,
       case
-        when c.venus = v_dernier - v_debut + 1 then width_bucket(c.pause, p_pauses)
+        when not c.nouveau and c.venus = v_dernier - v_debut + 1
+          then width_bucket(c.pause, p_pauses)
       end as pause,
       case
         when c.ecarts >= p_minimum then width_bucket((100 * c.egaux / c.ecarts)::integer, p_parts)
@@ -229,7 +263,8 @@ begin
     'premier', v_debut,
     'dernier', v_dernier,
     'comptes', (select count(*) from rangs),
-    'absents', (select count(*) from rangs r where r.pause is null),
+    'absents', (select count(*) from rangs r where r.pause is null and not r.nouveau),
+    'nouveaux', (select count(*) from rangs r where r.nouveau),
     'pauses', (
       select jsonb_agg((select count(*) from rangs r where r.pause = i.rang) order by i.rang)
       from generate_series(0, cardinality(p_pauses)) as i (rang)

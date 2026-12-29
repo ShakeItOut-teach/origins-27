@@ -59,18 +59,18 @@ async function ensemble(premiere, seconde, fin = "") {
 }
 
 const comptes = () =>
-  sql(`select string_agg(right(r.joueur::text, 1) || ':' || r.ordres, ' ' order by r.joueur)
+  sql(`select string_agg(right(r.joueur::text, 1) || ':' || r.tranches, ' ' order by r.joueur)
     from public.rythmes_joueur r where r.joueur in ${LES_DEUX};`);
 
 const ESSAIS = {
   "deux visites comptent en même temps : une seule compte, l'autre n'attend pas": {
-    ordres: [`${RECOMMENCER} ${COMPTER}`, COMPTER],
+    ordres: [COMPTER, COMPTER],
     voulu: "2 puis 0, 1:1 2:1",
   },
   "un compte se supprime pendant le compte : il est passé, l'autre est compté": {
     ordres: [
       `do $$ begin perform 1 from auth.users where id = '${PART}' for update; end; $$;`,
-      `${RECOMMENCER} ${COMPTER}`,
+      COMPTER,
       `delete from auth.users where id = '${PART}';`,
     ],
     voulu: " puis 1, 1:1",
@@ -94,6 +94,7 @@ async function lancer() {
   await sql(PREPARER);
   try {
     for (const [nom, { ordres, voulu }] of Object.entries(ESSAIS)) {
+      await sql(RECOMMENCER);
       const rendu = `${await ensemble(...ordres)}, ${await comptes()}`;
       if (rendu !== voulu) throw new Error(`ECHEC : ${nom} : ${rendu}, au lieu de ${voulu}`);
       console.log(`juste : ${nom}`);
