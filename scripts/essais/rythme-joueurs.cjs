@@ -8,6 +8,7 @@ const { NO_TUTORIAL, load } = require("./partie.cjs");
 const BASE = process.argv[2] ?? "http://127.0.0.1:5173";
 const OUT = process.argv[3] === "-" ? null : (process.argv[3] ?? null);
 const LANG = process.argv[4] ?? "fr";
+const ONLY = process.argv[5] ?? null;
 const PORT = 9479;
 const SIZES = [
   { width: 320, height: 568 },
@@ -54,6 +55,10 @@ const SCENES = {
   "page-legale": {
     legal: true,
     says: { fr: /effacé au bout de 30 jours/, en: /deleted after 30 days/ },
+  },
+  nouveautes: {
+    news: true,
+    says: { fr: /garde 30 jours un résumé/, en: /for 30 days, the game keeps a summary/ },
   },
 };
 
@@ -112,8 +117,9 @@ async function play(page, scene, visit) {
   await page.before(server(scene));
   await load(page, `${BASE}/`);
   await sleep(2500);
-  const block = scene.legal === true ? "legal" : "stats-rhythm";
-  const entry = scene.legal === true ? "menu-legal" : "menu-stats";
+  const isStats = scene.legal !== true && scene.news !== true;
+  const block = isStats ? "stats-rhythm" : scene.news === true ? "updates" : "legal";
+  const entry = `menu-${isStats ? "stats" : block}`;
   for (const id of ["account-open", "account-tab-settings", entry, block]) {
     if (!(await seen(page, id))) return [`${id} n'est jamais là`];
     if (id !== block) await touch(page, byId(id));
@@ -125,7 +131,7 @@ async function play(page, scene, visit) {
       : `document.querySelector('${byId(block)}').scrollIntoView({ block: "start" })`,
   );
   await sleep(300);
-  const found = scene.legal === true ? [] : await page.evaluate(problems(block));
+  const found = isStats ? await page.evaluate(problems(block)) : [];
   const text = await page.evaluate("document.body.innerText");
   if (!scene.says[LANG].test(text)) found.push(`absent : ${String(scene.says[LANG])}`);
   if (
@@ -141,9 +147,10 @@ async function main() {
   const visit = states.build(9);
   await states.close();
   if (OUT !== null) fs.mkdirSync(OUT, { recursive: true });
+  const played = Object.entries(SCENES).filter(([name]) => ONLY === null || ONLY === name);
   let wrong = 0;
   await alone(PORT, async (browser) => {
-    for (const [name, scene] of Object.entries(SCENES))
+    for (const [name, scene] of played)
       for (const size of SIZES) {
         const mobile = size.width < 600;
         const page = await browser.page({ ...size, scale: mobile ? 2 : 1, mobile });
@@ -162,7 +169,7 @@ async function main() {
         await page.close();
       }
   });
-  console.log(`${String(Object.keys(SCENES).length)} états, ${String(wrong)} écart(s)`);
+  console.log(`${String(played.length)} état(s), ${String(wrong)} écart(s)`);
   process.exit(wrong === 0 ? 0 : 1);
 }
 

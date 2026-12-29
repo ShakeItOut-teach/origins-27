@@ -1,5 +1,6 @@
 import { advance, createPlayer, levelDuration } from "@o27/core";
 import { BALANCE, HEROES, MAX_RELEASED_TIER, PORTRAIT, TUTORIAL_VALUES } from "@o27/data";
+import { RHYTHM } from "@o27/data/rhythm";
 import { UPDATES } from "@o27/data/updates";
 import type { UpdateId } from "@o27/data/updates";
 import { afterEach, describe, expect, it } from "vitest";
@@ -9,6 +10,7 @@ import { researchParts } from "./research";
 import { ARRANGE_OPENS_WITH } from "./slideLook";
 import { rubricsOf } from "./tabs";
 import { isVisible } from "./unlock";
+import { translate } from "./text";
 import { openUpdates, updateDayLabel, updateDays, updateText } from "./updates";
 
 function memory() {
@@ -116,6 +118,11 @@ describe("la page « Nouveautés »", () => {
     const share = `1/${String(HEROES.devourLevelDivisor)}`;
     for (const [id, french, english] of [
       [
+        "privacyPage",
+        `garde ${String(RHYTHM.keepDays)} jours un résumé`,
+        `for ${String(RHYTHM.keepDays)} days, the game keeps a summary`,
+      ],
+      [
         "threeMarches",
         `${String(BALANCE.sorties.places)} marches`,
         `${String(BALANCE.sorties.places)} marches`,
@@ -216,6 +223,18 @@ describe("la page « Nouveautés »", () => {
   it("la mise à jour du 28 décembre annonce le guide plus visible, dès la partie neuve", () => {
     for (const tier of TIERS)
       expect(notesOf("2026-12-28", tier), `palier ${String(tier)}`).toContain("brightGuide");
+  });
+
+  it("la page de confidentialité qui change se dit à tous, par le nom de son bouton (ADR 0257)", () => {
+    expect(UPDATES[0]?.id).toBe("privacyPage");
+    expect(tiersShowing("privacyPage")).toEqual(TIERS);
+    for (const [lang, harmless] of [
+      ["fr", "sans accuser ni punir personne."],
+      ["en", "without accusing or punishing anyone."],
+    ] as const) {
+      expect(updateText(lang, "privacyPage")).toContain(translate(lang, "menu.legal"));
+      expect(updateText(lang, "privacyPage")).toContain(harmless);
+    }
   });
 
   it("la rangée des héros attend la première chasse (F-03, ADR 0208)", () => {

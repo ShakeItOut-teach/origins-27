@@ -49,6 +49,10 @@ Sans mesure, tout seuil serait une devinette, et une devinette accuserait des jo
    dire ». La conception regardait des fenêtres de quatre jours et demandait vingt retours par jour : ici sept jours, et dix retours par jour. Ces
    nombres vivent dans `RHYTHM` (choix de Claude, à confirmer).
 8. **Aucun signalement, aucune sanction, aucun seuil.** Voir « Où vivront les seuils ».
+9. **Une note de nouveautés**, `privacyPage`, dit à tous que la page de confidentialité a changé. Le propriétaire, le 29/12/2026, à la question « Es-tu
+   d'accord pour que j'ajoute les cinq lignes à la page de consignes du serveur et la phrase dans les nouveautés du jeu ? », la phrase étant présentée
+   ainsi : « Elle dirait que la page de confidentialité a changé : le jeu garde 30 jours un résumé du rythme de chaque joueur, sans accuser ni punir
+   personne. » Réponse : « Oui ». La note écrit « votre rythme de jeu » : « joueur » est un mot banni des nouveautés (charte G-34).
 
 ## Comment le compte se fait
 
@@ -153,4 +157,3 @@ Fichiers de la barrière (C-02) : `packages/data/package.json` gagne l'entrée `
 - Les comptes arrivés pendant la période, comptés à part.
 - Les réactions trop rapides à une fin de chantier, remises à une autre branche.
 - Les seuils, plus tard, dans la base et jamais dans le dépôt.
-- Une note de nouveautés pour dire que la page de confidentialité change, ou non.

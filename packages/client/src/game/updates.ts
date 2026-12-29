@@ -6,6 +6,7 @@
 import { organelleOpen } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { BALANCE, HEROES, PORTRAIT, TUTORIAL_VALUES } from "@o27/data";
+import { RHYTHM } from "@o27/data/rhythm";
 import {
   UPDATES,
   enUpdates,
@@ -63,6 +64,7 @@ const NOTE_TEXTS: WordSets<UpdateTextKey> = {
 };
 
 const FIGURES = {
+  rhythmDays: RHYTHM.keepDays,
   marches: BALANCE.sorties.places,
   repelled: PORTRAIT.cuirassRepelled,
   revengeHours: BALANCE.rivals.raid.restHours + BALANCE.rivals.grudgeHours,
