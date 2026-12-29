@@ -7,10 +7,12 @@ import {
   advance,
   applyOrder,
   partyOf,
+  humanCard,
   raidOffer,
   reachableRivals,
   resolveDuel,
   seasonEndsAt,
+  withCrowd,
 } from "./index";
 import type { GameEvent, PlayerState, Raid } from "./index";
 import { amongFriends } from "./duel-raid";
@@ -189,6 +191,39 @@ describe("les essences entre humains", () => {
       friend: true,
     });
     expect([cells(back.state), essencesOf(back.state.heroes).waiting]).toEqual([0, 0]);
+  });
+});
+
+describe("la marque du rival humain, gardée au départ (T1-6)", () => {
+  const HOUR = 3_600_000;
+  const since = NOW - 3 * DAY_MS;
+
+  function wonAgainstKnown() {
+    const { a, d } = pair(60, 20);
+    const mark = `o:${String(d.slot)}@${String(since)}`;
+    const base = withCrowd(following(a), { cards: [{ ...humanCard(d), since }] });
+    const essences = { ...essencesOf(base.heroes), attackers: { [mark]: NOW - HOUR } };
+    const ready = { ...base, beatenRivals: [mark], heroes: { ...base.heroes, essences } };
+    const order = send(ready, d, 60);
+    if (!order.ok) throw new Error(order.error);
+    const duel = { attack: "x", attacker: order.state, defender: d, helpers: [] };
+    return { mark, d, state: resolveDuel(duel).attacker.state };
+  }
+
+  it("foule illisible ou place reprise au retour : vengeance soldée, et l'ennemi reste déjà battu", () => {
+    const { mark, d, state } = wonAgainstKnown();
+    const card = { ...humanCard(d), since };
+    const crowds = [[card], [], [{ ...card, since: NOW + 1 }]];
+    for (const cards of crowds) {
+      const back = home(withCrowd(state, { cards }));
+      const told = back.events.find((event) => event.type === "raidReturned");
+      expect(told).toMatchObject({ won: true, boosts: 0 });
+      expect(told?.type === "raidReturned" && told.essences?.gains).toEqual({
+        revenge: gains.revenge.essences,
+      });
+      expect(essencesOf(back.state.heroes).attackers).toEqual({});
+      expect(back.state.beatenRivals).toEqual([mark]);
+    }
   });
 });
 

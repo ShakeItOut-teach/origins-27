@@ -26,7 +26,8 @@ describe("l'exemple figé de la version 51 : les essences du combat (B-20, ADR 0
     const state = deserializeState(SAVE_V51);
     expect(state.heroes.essences).toEqual(ESSENCES);
     const raid = state.sorties.find((sortie) => sortie.type === "raid");
-    expect(raid).toMatchObject({ avenges: 1800779000000, friend: true });
+    const foe = "o:98@1800700000000";
+    expect(raid).toMatchObject({ avenges: 1800779000000, friend: true, foe });
     expect(state.reports[0]?.essences).toEqual({
       hero: "heros-mosasaure",
       gains: { revenge: 4, newFoe: 2 },
@@ -75,7 +76,7 @@ describe("l'exemple figé de la version 51 : les essences du combat (B-20, ADR 0
         { repelled: [1] },
       ].map((more) => ({ heroes: { ...heroes, essences: { ...ESSENCES, ...more } } })),
       { heroes: { ...heroes, essences: null } },
-      ...[{ avenges: -1 }, { friend: false }].map((more) => ({
+      ...[{ avenges: -1 }, { friend: false }, { foe: "" }, { foe: 3 }].map((more) => ({
         sorties: sorties.map((sortie) =>
           sortie.type === "raid" ? { ...sortie, ...more } : sortie,
         ),

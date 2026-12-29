@@ -59,6 +59,7 @@ type Foe = Extract<GameEvent, { readonly type: "attackRepelled" | "attackSuffere
 type Pillage = Extract<GameEvent, { readonly type: "raidReturned" }>;
 
 const markOf = (state: PlayerState, event: Foe | Pillage): string =>
+  (event.type === "raidReturned" ? event.foe : undefined) ??
   foeMark(state, event.rival, event.versus === true);
 
 const meant = (event: Foe): boolean =>

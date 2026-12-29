@@ -53,6 +53,7 @@ export interface FightNews {
 export interface RaidNews extends FightNews {
   readonly newFoe?: true;
   readonly avenges?: number;
+  readonly foe?: string;
 }
 
 export interface HeroTraining {
@@ -247,6 +248,7 @@ export interface Raid {
   readonly attackPercent?: number;
   readonly leader?: HeroId;
   readonly avenges?: number;
+  readonly foe?: string;
   readonly friend?: true;
 }
 

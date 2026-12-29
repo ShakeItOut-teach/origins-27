@@ -8,7 +8,8 @@ import { heroOf, writeHero } from "./save-battle";
 import { isCount } from "./save-guards";
 import type { Raid } from "./types";
 
-type RaidExtras = Pick<Raid, "versus" | "struck" | "hero" | "attackPercent" | "avenges" | "friend">;
+type Grudge = Pick<Raid, "avenges" | "friend" | "foe">;
+type RaidExtras = Pick<Raid, "versus" | "struck" | "hero" | "attackPercent"> & Grudge;
 
 /** Le bonus d'attaque du départ : un nombre fini ; absent d'une attaque d'avant la version 33. */
 function attackPercentOf(value: unknown, bad: () => never): Pick<Raid, "attackPercent"> {
@@ -16,22 +17,25 @@ function attackPercentOf(value: unknown, bad: () => never): Pick<Raid, "attackPe
   return typeof value === "number" && Number.isFinite(value) ? { attackPercent: value } : bad();
 }
 
-function writeRevenge(raid: Raid): Pick<Raid, "avenges" | "friend"> {
+function writeRevenge(raid: Raid): Grudge {
   return {
     ...(raid.avenges === undefined ? {} : { avenges: raid.avenges }),
     ...(raid.friend === true ? { friend: true } : {}),
+    ...(raid.foe === undefined ? {} : { foe: raid.foe }),
   };
 }
 
 function readRevenge(
-  { avenges, friend }: Readonly<Record<string, unknown>>,
+  { avenges, friend, foe }: Readonly<Record<string, unknown>>,
   bad: () => never,
-): Pick<Raid, "avenges" | "friend"> {
+): Grudge {
   if (avenges !== undefined && !isCount(avenges)) return bad();
   if (friend !== undefined && friend !== true) return bad();
+  if (foe !== undefined && (typeof foe !== "string" || foe === "")) return bad();
   return {
     ...(avenges === undefined ? {} : { avenges }),
     ...(friend === undefined ? {} : { friend }),
+    ...(foe === undefined ? {} : { foe }),
   };
 }
 

@@ -1,6 +1,7 @@
 import type { PreyKind } from "@o27/data";
 import { spentEnergy } from "./energy";
 import { restingMs } from "./expeditions";
+import { foeMark } from "./crowd";
 import { attackToAvenge } from "./fight-essences";
 import { sortieTimes } from "./hunt-orders";
 import { partyOf } from "./hunt";
@@ -46,7 +47,9 @@ function raidFrom(
     cancelled: false,
     ...leaderOf(state),
     ...(attackedAt === null ? {} : { avenges: attackedAt }),
-    ...(aim.slot === null ? atDeparture(state) : { versus: aim.slot }),
+    ...(aim.slot === null
+      ? atDeparture(state)
+      : { versus: aim.slot, foe: foeMark(state, aim.rival, true) }),
   };
 }
 

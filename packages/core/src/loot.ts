@@ -105,15 +105,16 @@ function isNewFoe(state: PlayerState, raid: Raid, won: boolean): boolean {
 }
 
 const raidMark = (state: PlayerState, raid: Raid): string =>
-  foeMark(state, raid.rival, raid.versus !== undefined);
+  raid.foe ?? foeMark(state, raid.rival, raid.versus !== undefined);
 
-function raidStory({ outcome, versus, leader, avenges, friend }: Raid) {
+function raidStory({ outcome, versus, leader, avenges, friend, foe }: Raid) {
   return {
     ...(outcome?.battle === undefined ? {} : { battle: outcome.battle }),
     ...(versus === undefined ? {} : { versus: true as const }),
     ...(leader === undefined ? {} : { leader }),
     ...(avenges === undefined ? {} : { avenges }),
     ...(friend === undefined ? {} : { friend }),
+    ...(foe === undefined ? {} : { foe }),
   };
 }
 
