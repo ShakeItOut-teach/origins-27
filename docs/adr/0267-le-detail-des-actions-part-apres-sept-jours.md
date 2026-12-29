@@ -83,6 +83,14 @@ toute seule ». Déjà jouée, elle prend les coffres gagnés depuis. S'il n'y e
 d'appareil reculée de plusieurs jours pendant la veille aussi. Dans les deux cas, une action se ferait deux fois, avec les ressources du joueur. La tâche
 R-37, qui voudrait garder la file sur l'appareil, devra garder aussi l'heure du premier essai.
 
+## Le livre de règles
+
+B-05 (`docs/regles/backend.md`) disait sans limite de temps que rejouer un ordre rend la première réponse. Elle dit maintenant : sept jours au moins, et
+l'appareil cesse de renvoyer avant, sauf si rejouer ne peut rien donner deux fois. La page du serveur (`packages/server/CLAUDE.md`) le dit aussi. Le
+propriétaire, le 29/12/2026, à la question « Es-tu d'accord pour que […] j'ajoute ces lignes à la page de consignes du serveur et au livre de règles ? »,
+« ces lignes » disant que la trace d'une action est gardée 7 jours et qu'un appareil cesse de la renvoyer après 6 jours : « Ok pour le reste ».
+L'exception des coffres d'ami ne lui a pas été citée : elle est dans « À confirmer ».
+
 ## Débit, et l'arriéré du premier jour
 
 Un passage efface 100 000 lignes au plus. Avec une seule instance et une visite par heure, cela fait 2 400 000 par jour. Un compte à 600 ordres par minute
@@ -171,5 +179,6 @@ les lignes parties ne reviennent pas.
 
 - Un appareil resté endormi plus de six jours sur une action sans réponse l'oublie, au lieu de la renvoyer. Le jeu ne le dit pas : il montre
   la partie du serveur et le bilan de l'absence. S'il veut une phrase : « Une action d'avant votre absence n'a peut-être pas compté. »
+- L'exception à cette règle : la prise des coffres d'ami repart toujours, parce que le serveur ne donne que ce qui reste (B-05).
 - L'effacement après une visite, donc jamais si personne ne vient ; la page de confidentialité le dit.
 - 20 000 lignes par appel et cinq appels au plus par heure et par instance, donc l'écart à B-12 (voir « Coût »).

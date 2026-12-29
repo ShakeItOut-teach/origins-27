@@ -121,8 +121,13 @@ Le serveur fait foi. Il reçoit des ordres, appelle `core`, écrit en base.
   appel de moins de 30 jours (`debits`) retient le compte, un plus vieux non ; toute autre ligne qui pointe vers lui le retient toujours : une table nouvelle qui nomme un joueur a donc une clé vers `auth.users`, et son index.
 - `rhythm.ts` : le rythme de jeu (ADR 0257) — `/stats` avec le corps `{ rythmes: true }` rend à un gardien des totaux sans aucun nom
   (`statistiques_rythmes`) ; tout autre corps va à `stats.ts`. Le compte (`compter_rythmes`, lancé par `router.ts` après la purge des visiteurs)
-  résume un jour fini d'`ordres`, par compte, dans `rythmes_joueur`, gardé 30 jours. Un effacement d'`ordres` garde donc tout jour pas encore
+  résume un jour fini d'`ordres`, par compte, dans `rythmes_joueur`, gardé 30 jours. `orderReceipts.ts` garde tout jour pas encore
   compté, et la veille du premier d'entre eux (`passage_rythmes.jour`), que le compte relit.
+- `orderReceipts.ts` : l'effacement du détail des actions (`purger_ordres`, 7 jours, ADR 0267), lancé par `router.ts` après le compte du
+  rythme : cinq lots de 20 000 au plus par passage (`ORDER_RECEIPTS`). Son index porte sur `(recu_le at time zone 'UTC')` : sur `recu_le` nu,
+  il pourrait détourner `compter_rythmes`. Un ordre dont la ligne est partie serait rejoué : l'appareil cesse donc de renvoyer un ordre après
+  6 jours, sans le dire refusé, et relit la partie (`sendWhileKnown`, `orderQueue.ts`). Seule `takeFriendChests` repart toujours : le serveur
+  recompte ce qui reste.
 - `friendRaids.ts` : le pillage à sens unique entre amis (ADR 0211) — `friendRaidWarning` lit `avertissements_ami` à chaque visite dès le palier des
   amis, et `/etat` rend `friendRaids` (`raiding` : les places des amis à ne plus piller ; `raidedBy` : qui vous pille), absent s'il n'y a rien ; une
   panne va au journal et rend `friendRaids: null` (la base n'a pas répondu, l'appareil garde ce qu'il savait), la visite répond. `closeRaidWarning` (`voir_avertissement_ami`) note que la fenêtre est fermée, et la compte (`FRIEND_RAIDED_GESTURE`).
