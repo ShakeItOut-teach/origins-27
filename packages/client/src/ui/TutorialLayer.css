@@ -166,6 +166,10 @@ body:has(.veil, [role="menu"]) .tuto-know {
   margin: 0;
 }
 
+.tuto-know .button {
+  min-width: 0;
+}
+
 .tuto-know-text {
   margin: 0;
   font-size: var(--font-size-4);

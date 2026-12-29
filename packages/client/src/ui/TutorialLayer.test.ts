@@ -100,6 +100,10 @@ describe("la carte « À savoir » (charte v3)", () => {
     expect(know).toContain("border-radius: var(--radius);");
     expect(css).not.toMatch(/\.tuto-(got-it|skip) \{/);
   });
+
+  it("son bouton ne prend que sa largeur : le texte garde le reste, sur un petit téléphone aussi", () => {
+    expect(css).toMatch(/\.tuto-know \.button \{\s*min-width: 0;\s*\}/);
+  });
 });
 
 describe("la bulle du tuto (charte v3)", () => {
