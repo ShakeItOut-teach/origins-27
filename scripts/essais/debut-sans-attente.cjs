@@ -16,15 +16,17 @@ const FINISH = byId("boost-construction");
 const SAID = {
   fr: {
     boosts: "60 minutes de votre premier coffre servent tout de suite",
-    auto: "Elle vous garde 6 d’énergie",
+    auto: "elle garde 6 d’énergie et repart à 10",
     news: ["60 minutes d’accélérateurs", "reviennent bien plus vite", "vous garde 6 d’énergie"],
-    tuto: "s’arrêtent à 6 d’énergie et repartent seules à 10",
+    tuto: "elles s’arrêtent à 6 d’énergie et repartent à 10",
+    hour: "pas avant le jour 4",
   },
   en: {
     boosts: "60 minutes from your first chest work right away",
-    auto: "It keeps 6 energy for you",
+    auto: "it keeps 6 energy and leaves again at 10",
     news: ["60 minutes of boosters", "come back much sooner", "keeps 6 energy for you"],
-    tuto: "stop at 6 energy and leave again on their own at 10",
+    tuto: "they stop at 6 energy and leave again at 10",
+    hour: "not before day 4",
   },
 };
 
@@ -45,6 +47,9 @@ const BUILDING = `${CLOCK}
   state.construction = { organelle: "mitochondrion", toLevel: 2, endsAt: state.now + 90_000, helped: true };
   state.organelles.mitochondrion = 1;`;
 
+const LONG = `${BUILDING}
+  state.construction.endsAt = state.now + 10_800_000;`;
+
 const HARVESTING = `${CLOCK}
   Object.assign(state, { construction: null, autoHarvest: true, autoNext: "0:0", energy: 9 });
   Object.assign(state.resources, { sugar: 0, bricks: 0 });
@@ -52,6 +57,10 @@ const HARVESTING = `${CLOCK}
 
 const RESTED = `${CLOCK}
   Object.assign(state, { construction: null, autoHarvest: false, energy: 10, energyAt: state.now });`;
+
+const PLAYING = `${RESTED}
+  state.firstHour = { leftMs: 3_000_000, endsBy: state.now + 80_000_000 };
+  state.energyAt = state.now + 120_000;`;
 
 const saved = `JSON.parse(localStorage.getItem("${SAVE}"))`;
 const problem = (bad, text) => (bad ? [text] : []);
@@ -76,6 +85,28 @@ async function finish(page, { photo }) {
     ...problem(state.organelles.mitochondrion !== 2, "le niveau n'a pas monté"),
     ...problem(!(state.startBoostMs < 3_600_000), "l'heure offerte n'a pas servi"),
     ...problem(await sideways(page), "la page dépasse en largeur"),
+  ];
+}
+
+async function hour(page, { photo, said }) {
+  await openBuilding(page, "mitochondrion");
+  await photo("8-heure");
+  const offered = await textOf(page, FINISH);
+  await touch(page, `.sheet ${byId("legend-open")}`);
+  await photo("8-heure-aide");
+  const sheet = await textOf(page, byId("sheet-legend"));
+  const wide = await sideways(page);
+  await touch(page, byId("glyph-close"));
+  await touch(page, byId("queue-open"));
+  await photo("8-file");
+  await touch(page, `${byId("queue-legend")} ${byId("legend-open")}`);
+  await photo("8-file-aide");
+  const queue = await textOf(page, byId("queue-legend"));
+  return [
+    ...problem(!offered.includes("1 h"), `bouton : « ${offered} »`),
+    ...problem(!sheet.includes(said.hour), `« ? » de la fiche : « ${sheet} »`),
+    ...problem(!queue.includes(said.hour), `« ? » de la file : « ${queue} »`),
+    ...problem(wide || (await sideways(page)), "la page dépasse en largeur"),
   ];
 }
 
@@ -139,22 +170,24 @@ async function help(page, { photo, said }) {
   return found;
 }
 
-async function tutorial(page, { photo, said }) {
-  await touch(page, byId("help-open"));
-  await sleep(800);
-  await touch(page, byId("help-go-AutoHarvest"));
-  await sleep(1200);
-  await touch(page, byId("tab-map"));
-  await sleep(1500);
-  await openTool(page, "auto-harvest");
-  await sleep(1200);
-  await touch(page, byId("auto-harvest-understood"));
-  await touch(page, `${byId("auto-harvest-notice")} ${byId("glyph-close")}`);
-  await sleep(1200);
-  await photo("6-tuto");
-  const know = await textOf(page, byId("tuto-know"));
-  return problem(!know.includes(said.tuto), `tuto : « ${know} »`);
-}
+const tutorial =
+  (shot) =>
+  async (page, { photo, said }) => {
+    await touch(page, byId("help-open"));
+    await sleep(800);
+    await touch(page, byId("help-go-AutoHarvest"));
+    await sleep(1200);
+    await touch(page, byId("tab-map"));
+    await sleep(1500);
+    await openTool(page, "auto-harvest");
+    await sleep(1200);
+    await touch(page, byId("auto-harvest-understood"));
+    await touch(page, `${byId("auto-harvest-notice")} ${byId("glyph-close")}`);
+    await sleep(1200);
+    await photo(shot);
+    const know = await textOf(page, byId("tuto-know"));
+    return problem(!know.includes(said.tuto), `tuto : « ${know} »`);
+  };
 
 async function news(page, { photo, said }) {
   for (const id of ["account-open", "account-tab-settings", "menu-updates"])
@@ -172,7 +205,9 @@ const SCENES = [
   ["trajets", 4, RESTED, trips],
   ["relance", 4, HARVESTING, leaves],
   ["aide", 4, RESTED, help],
-  ["tuto", 4, RESTED, tutorial],
+  ["tuto", 4, RESTED, tutorial("6-tuto")],
+  ["tuto-heure", 4, PLAYING, tutorial("6-tuto-heure")],
+  ["heure", 1, LONG, hour],
   ["nouveautes", 4, RESTED, news],
 ];
 const TABS = { "o27.onglets.v2": JSON.stringify(["cell", "evolve", "map", "stories"]) };
