@@ -137,8 +137,8 @@ sans les essences. Saisons entières, 576 parties : six rythmes sur huit mondes,
 
 **Deux robots, deux questions.**
 
-- **Le robot de référence** joue comme celui du jeu en ligne : il n'affronte qu'un Léviathan qui le menace, environ un par saison. Il mesure ce que les essences changent, toutes
-  choses égales par ailleurs. Les contrôles (`human.test.ts`, `deplacements.test.ts`, `pnpm test:mondes`) jouent avec lui.
+- **Le robot de référence** joue comme celui du jeu en ligne : il n'affronte qu'un Léviathan qui le menace, environ un par saison. Il mesure ce que les essences changent, y compris
+  quand il préfère un rival à essences au plus riche. Les contrôles (`human.test.ts`, `deplacements.test.ts`, `pnpm test:mondes`) jouent avec lui.
 - **Le chasseur** affronte en plus le Léviathan du jour, avec juste assez de troupes : 19 par saison. Il mesure ce que gagne un joueur assidu. C'est une option du robot,
   `dailyLeviathan`, éteinte par défaut.
 
@@ -167,7 +167,7 @@ suit pas. Les contrôles de `human.test.ts` qui disent « les essences seules ne
 **Ce qui tient.** Dans le même monde, le grand pilleur bat dix visites et quatre visites 80 fois sur 80, et reste toujours plus puissant, pour les deux robots. En croisant les huit mondes, il gagne
 toutes ses rencontres sauf 1 sur 64 contre dix visites (2 pour le chasseur). Un héros pèse 19,3 % de l'armée au plus, comme sans les essences.
 
-**Un dépassement, et il vient de la chasse, pas des essences.** Avec le chasseur, un contrôle passe sa limite. Le jeu sans aucune essence la passe déjà dès que le robot chasse chaque jour :
+**Les dépassements viennent de la chasse, pas des essences.** Avec le chasseur, un contrôle passe sa limite sur les mondes que la CI joue ; d'autres la passent sur quarante mondes (plus bas). Le jeu sans aucune essence passe déjà la première dès que le robot chasse chaque jour :
 
 | Contrôle                                                          | limite     | avant | avant, chasseur | essences, référence | essences, chasseur |
 | ----------------------------------------------------------------- | ---------- | ----- | --------------- | ------------------- | ------------------ |
@@ -177,13 +177,13 @@ toutes ses rencontres sauf 1 sur 64 contre dix visites (2 pour le chasseur). Un 
 La preuve : le chasseur qui ne suit aucun héros, donc ne dépense aucune essence, rejoue au chiffre près le chasseur du jeu sans essences, dans 24 saisons sur 24. Chasser chaque jour rapporte des
 protéines, de l'énergie et un accélérateur, et retarde la fin : tout au rang 20 au jour 23,3 au lieu de 22,7 à dix visites (quarante mondes). La cause exacte n'est pas isolée.
 
-La limite de « 4 jours à la première place » n'existe plus : ce contrôle se juge au milieu des huit mondes (ADR 0236), et les deux robots le tiennent.
+La limite de « 4 jours à la première place » n'existe plus : ce contrôle se juge au milieu des huit mondes (ADR 0236), et les deux robots le tiennent sur les huit de la CI. Sur les quarante, pris huit par huit, le chasseur le passe dans deux lots sur cinq, avec les essences (12 et 10 jours) comme sans (11 et 10) ; le robot de référence, dans aucun.
 
 **Choix de Claude, à confirmer par le propriétaire : les contrôles gardent le robot de référence.** Leurs limites ont été acceptées sur ses chiffres, et aucune ne bouge. Le chasseur se mesure à
 part. **Ce que ce choix ne montre pas :** les essences donnent une raison de plus de chasser chaque jour, donc de vrais joueurs ressembleront au chasseur. Aucun contrôle automatique ne surveille
 ses dates.
 
-**Les fins tardives et précoces, quarante mondes.** Les bornes demandent « un monde sur huit au plus » (ADR 0145, 0240, 0247 et 0250), donc 5 sur 40 :
+**Les fins tardives et précoces, quarante mondes.** Les bornes demandent « un monde sur huit au plus » (ADR 0145, 0240, 0247 et 0250), donc 5 sur 40, et aucun pour les deux dernières lignes :
 
 | Mondes sur quarante où…                 | avant | essences, référence | avant, chasseur | essences, chasseur |
 | --------------------------------------- | ----- | ------------------- | --------------- | ------------------ |
@@ -195,9 +195,11 @@ ses dates.
 | dix visites finissent après le jour 25  | 1     | 1                   | 0               | 0                  |
 | quatre visites finissent hors des dates | 0     | 0                   | 0               | 0                  |
 
-**Les essences ne déplacent pas ces dates** : à chaque rythme, l'écart moyen est de 0,13 jour au plus, dans le hasard. Le monde où dix visites finissent au jour 26, une date
-qu'aucun monde n'a le droit de dépasser, est le même avant et après ; il ne fait pas partie des huit que `pnpm test:mondes` joue. Avant la réunion, un robot depuis corrigé donnait 7, 8 et 6 mondes en retard, au lieu de 3, 3 et 1.
-L'excès a disparu avec la correction : ce robot-là faisait passer les essences avant le butin.
+Le chasseur passe donc la limite de 5 sans les essences (6 et 7) et l'atteint avec. Huit par huit, deux lots sur cinq ont 3 et 2 mondes où le grand pilleur finit au jour 25, pour 1 permis, et autant où il sort au jour 26, avec ou sans les essences.
+
+**Les essences ne déplacent pas ces dates** : à chaque rythme, l'écart moyen est de 0,13 jour au plus, dans le hasard. Le monde où dix visites finissent au jour 26 (graine 120),
+alors qu'aucun n'a le droit de finir après le jour 25 (ADR 0145), est le même avant et après ; il ne fait pas partie des huit que `pnpm test:mondes` joue. Avant la réunion, un robot depuis corrigé donnait 7, 8 et 6 mondes en retard, au lieu de 3, 3 et 1.
+L'excès a disparu avec la correction : ce robot-là faisait passer les essences avant le butin même quand elles ne payaient aucune étoile.
 
 **La borne des étoiles reste à 38 dans le monde 27.** Une première version de cette branche la passait de peu : ce joueur pouvait payer 39 étoiles. Question posée au propriétaire le
 28/12/2026 : « Es-tu d'accord pour que cette limite passe de 38 à 39 étoiles de héros par saison ? » Sa réponse :
@@ -210,10 +212,12 @@ en payer quelques-unes de plus. Dans les huit autres parties : 33 à 39 étoiles
 
 **Une seule autre valeur proposée, pas codée : 3 essences pour une vengeance au lieu de 4.** Avec le robot d'avant la correction, elle donnait 160, 146, 108 et 150. Elle retire là où il y a trop,
 mais la vengeance ne ferait alors qu'égaler le Léviathan, ce que le schéma refuse aujourd'hui. Elle n'atteint pas « la moitié » non plus, et aucune valeur seule ne le peut : les
-plafonds par jour se remplissent avec deux attaques. Conseil de Claude : garder 4, puisque la puissance ne bouge pas.
+plafonds par jour se remplissent avec deux attaques. Conseil de Claude : garder 4. Les essences ne retirent
+aucune puissance. Ce qui en coûte, c'est de préférer un rival à essences au plus riche : à deux visites et deux attaques, le chasseur finit 1,5 % moins puissant sur quarante mondes (−2 152 ± 1 613), et 4,5 % sur les huit
+premiers (−6 411 ± 2 528). Sans ce détour, la puissance est la même dans 310 parties sur 320, et l'écart moyen reste sous 0,1 % à chaque rythme. Passer à 3 n'y changerait rien : le robot classerait ses cibles dans le même ordre.
 
 ## Ce qui reste ouvert
 
 - **La confirmation du choix des contrôles** par le propriétaire.
-- **Le contrôle des lignées du tournoi est rouge** pour le grand pilleur, 8 pour moins de 8 au milieu des huit mondes. Les essences n'y sont pour rien (+0,01 ± 0,05 sur cent soixante mondes) : l'ankylosaure est un peu trop fort depuis avant. Mesures et autres valeurs dans `docs/equilibrage/journal.md` ; le propriétaire tranche.
+- **Le contrôle des lignées du tournoi est rouge** pour le grand pilleur, 8 pour moins de 8 au milieu des huit mondes. Les essences n'y sont pour rien (+0,01 ± 0,05 sur cent soixante mondes) : l'ankylosaure est un peu trop fort depuis avant. L'ADR 0266, sur sa propre branche, propose de le régler ; le propriétaire tranche.
 - **L'essai de la base** ne tourne qu'en CI : la nouvelle `attaques_dues` n'a pas été jouée sur ce poste.

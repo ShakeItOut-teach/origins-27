@@ -6697,16 +6697,27 @@ mondes ; les sources sont celles du chasseur :
 
 **Quarante mondes** (les huit, puis trente-deux autres), écart dans le même monde ± erreur type :
 
-| Rythme        | ce que font les essences : tout au rang 20 ; étoiles payées ; puissance | ce que fait la chasse du jour : tout au rang 20 ; puissance |
-| ------------- | ----------------------------------------------------------------------- | ----------------------------------------------------------- |
-| grand pilleur | +0,05 ± 0,09 ; +0,40 ± 0,11 ; +138 ± 401                                | +0,93 ± 0,18 ; +928 ± 648                                   |
-| 10 / 2        | +0,13 ± 0,11 ; +0,30 ± 0,07 ; −333 ± 166                                | +0,57 ± 0,18 ; +758 ± 460                                   |
-| 4 / 1         | +0,03 ± 0,06 ; +0,25 ± 0,07 ; −958 ± 683                                | +0,10 ± 0,07 ; +6 407 ± 1 070                               |
+| Rythme        | ce que font les essences, robot de référence : tout au rang 20 ; étoiles payées ; puissance | ce que fait la chasse du jour : tout au rang 20 ; puissance |
+| ------------- | ------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| grand pilleur | +0,05 ± 0,09 ; +0,40 ± 0,11 ; +138 ± 401                                                    | +0,93 ± 0,18 ; +928 ± 648                                   |
+| 10 / 2        | +0,13 ± 0,11 ; +0,30 ± 0,07 ; −333 ± 166                                                    | +0,57 ± 0,18 ; +758 ± 460                                   |
+| 4 / 1         | +0,03 ± 0,06 ; +0,25 ± 0,07 ; −958 ± 683                                                    | +0,10 ± 0,07 ; +6 407 ± 1 070                               |
 
-Les essences ne changent presque rien ; la chasse, elle, retarde la fin de presque un jour pour le grand pilleur, un peu plus d'une demi-journée à dix visites. Part du héros au plus : 19,3 % pour la référence, 18,5 % pour
+Avec le robot de référence, les essences ne changent presque rien. Avec le chasseur, la puissance baisse de 0,1 à 1,5 % selon le rythme, à peine plus que le hasard sauf pour le grand pilleur ; cela vient du robot, qui préfère les essences au butin (tableau suivant). La chasse, elle, retarde la fin de presque un jour pour le grand pilleur, un peu plus d'une demi-journée à dix visites. Part du héros au plus : 19,3 % pour la référence, 18,5 % pour
 le chasseur.
 
-**Les bornes de `test:mondes`, sur les quarante.** « Un monde sur huit au plus » fait 5 :
+**Le détour du robot, joué à part.** Même règle, mais le robot ne préfère plus un rival parce qu'il donne des essences. Puissance finale comparée au jeu sans essences, quarante mondes, écart dans le même monde ± erreur type :
+
+| Rythme        | référence, avec détour | sans détour | chasseur, avec détour | sans détour | essences du chasseur, avec → sans |
+| ------------- | ---------------------- | ----------- | --------------------- | ----------- | --------------------------------- |
+| grand pilleur | +138 ± 401             | −50 ± 83    | −1 089 ± 496          | −121 ± 178  | 178 → 170                         |
+| 10 / 2        | −333 ± 166             | 0           | −310 ± 179            | 0           | 141 → 130                         |
+| 4 / 1         | −958 ± 683             | 0           | −740 ± 600            | 0           | 116 → 105                         |
+| 2 / 2         | −2 120 ± 1 547         | +4 ± 4      | −2 152 ± 1 613        | +33 ± 30    | 133 → 122                         |
+
+Sans détour, la puissance est la même dans 310 parties sur 320. Sur les huit premiers mondes à 2 / 2, le chasseur perdait 6 411 ± 2 528, soit 4,5 %, et perd 1,5 % sur les quarante.
+
+**Les bornes de `test:mondes`, sur les quarante.** « Un monde sur huit au plus » fait 5, et les deux dernières lignes n'en permettent aucun :
 
 | Mondes où…                              | avant | essences, référence | avant, chasseur | essences, chasseur |
 | --------------------------------------- | ----- | ------------------- | --------------- | ------------------ |
@@ -6720,7 +6731,10 @@ le chasseur.
 
 Le monde fini au jour 26 (graine 120) est le même avant et après ; la CI ne le joue pas. Le récolteur n'a pas été joué sur les trente-deux : ses essences ne changent rien à ses dates dans les huit.
 
-**Une limite dépassée par le chasseur, avec ou sans essences.**
+Pris huit par huit, deux lots du chasseur sur cinq ont 3 et 2 mondes finis au jour 25, et autant sortis au jour 26, pour 1 permis, avec ou sans essences. Deux lots passent aussi les 9 jours à la première place : 12 et 10
+avec les essences, 11 et 10 sans.
+
+**Des limites dépassées par le chasseur, avec ou sans essences** (une sur les mondes de la CI, d'autres sur les quarante, tableau précédent).
 
 | Mesure                                                         | limite     | avant | avant, chasseur | essences, référence | essences, chasseur |
 | -------------------------------------------------------------- | ---------- | ----- | --------------- | ------------------- | ------------------ |
@@ -6729,7 +6743,7 @@ Le monde fini au jour 26 (graine 120) est le même avant et après ; la CI ne le
 | jours premier à dix visites, milieu des quarante               |            | 7     | 9               | 7                   | 9                  |
 | étoiles payables, monde 27 (graine 7, place 4)                 | 38         | 34    | 34              | 34                  | 36                 |
 
-Le chasseur qui ne suit aucun héros redonne celui du jeu sans essences dans 24 saisons sur 24 : la chasse seule fait le dépassement. Les contrôles gardent le robot de référence, choix de Claude à
+Le chasseur qui ne suit aucun héros redonne celui du jeu sans essences dans 24 saisons sur 24 : la chasse seule fait ces dépassements. Les contrôles gardent le robot de référence, choix de Claude à
 confirmer par le propriétaire (ADR 0256). La borne des étoiles, que le propriétaire avait acceptée à 39, reste à 38 : l'accord n'a pas servi (ADR 0236 et 0256).
 
 **Étoiles payables à dix visites, les huit mondes :**
@@ -6763,14 +6777,8 @@ Le grand pilleur y donne 8 8 7 8 6 8 7,5 8, médiane 8. Cent soixante mondes (le
 Dans le même monde, les essences changent ce nombre de +0,01 ± 0,05, et de −0,07 ± 0,04 à dix visites et deux attaques. Le rouge vient du tirage ; la cause de fond était là avant : l'ankylosaure
 (62/56) est la meilleure lignée dans les huit mondes. **Ni la borne ni le réglage n'ont bougé : la question attend le propriétaire.**
 
-**Autres valeurs de l'ankylosaure, calculées et pas codées.** Quarante mondes avec les essences, le grand pilleur puis dix visites et deux attaques :
-
-| Attaque / défense | une lignée gagne tout | l'ankylosaure est en tête | médianes des cinq lots, grand pilleur |
-| ----------------- | --------------------- | ------------------------- | ------------------------------------- |
-| 62 / 56, en ligne | 8 et 4 sur 40         | 36 et 31 sur 40           | 8 7,25 6,5 7 6,5                      |
-| 60 / 56           | 2 et 1                | 30 et 24                  | 7 6,5 6,5 6,5 6,25                    |
-| 62 / 55           | 0 et 0                | 22 et 21                  | 6,5 6,5 6 6,5 6,5                     |
-| 62 / 54           | 0 et 0                | 8 et 9                    | 6,5 6,5 6,25 6,5 6,25                 |
+**Le réglage proposé pour l'ankylosaure** est mesuré à part, dans l'ADR 0266 et son entrée du 29/12/2026, sur la branche `ankylosaure-moins-fort`. Les premiers essais écrits ici (60/56, 62/55 et 62/54) étaient impossibles :
+toutes les lignées doivent garder la même valeur, attaque + 3 × défense = 230.
 
 **Autre valeur, calculée et pas codée :** vengeance à 3. Essences, robot d'avant la correction : 160, 146, 108 et 150 (grand pilleur, dix, quatre et deux visites).
 
