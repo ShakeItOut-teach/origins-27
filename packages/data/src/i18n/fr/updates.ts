@@ -1,5 +1,7 @@
 /** Textes français : les notes de mise à jour (ADR 0100, point 8). */
 export const frUpdates = {
+  "update.anyOrganelle":
+    "Une quête du jour qui imposait l’organite à améliorer vous laisse maintenant le choisir. Le chantier terminé la valide, même pour un organite tout neuf.",
   "update.pointsTold":
     "Un «\u00A0?\u00A0» à côté du nom de chaque classement, et du concours de la semaine, dit ce qui donne des points. Tant que personne n’a de point dans un classement, personne n’y a de rang.",
   "update.contestHours":

@@ -2,6 +2,8 @@
 import type { UpdateTextKey } from "../fr/updates";
 
 export const enUpdates = {
+  "update.anyOrganelle":
+    "A daily quest that told you which organelle to upgrade now lets you choose. Finishing the worksite completes it, even for a brand new organelle.",
   "update.pointsTold":
     "A “?” next to the name of each ranking, and of the contest of the week, says what earns points. Until somebody scores in a ranking, nobody has a rank there.",
   "update.contestHours":

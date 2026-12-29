@@ -4,7 +4,7 @@ import type { frRanking } from "../fr/ranking";
 export const enRanking = {
   "quest.tapSugar": "Gather {n} sugar by tapping the cell",
   "quest.build": "Worksites to finish: {n}",
-  "quest.upgradeStore": "Upgrade the Store",
+  "quest.upgradeStore": "Upgrade any organelle",
   "quest.expeditions": "Bring back {n} harvests",
   "quest.bricksFromMap": "Harvest {n} bricks on the map",
   "quest.sugarFromMap": "Harvest {n} sugar on the map",
