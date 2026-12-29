@@ -264,7 +264,7 @@ export function simulateHuman(options: HumanOptions): HumanReport {
   const sortie = (now: number): void => {
     if (!canSendGroup(state)) return;
     const party = state.troops;
-    const leviathan = leviathanHunt(state, now);
+    const leviathan = leviathanHunt(state, now, options.dailyLeviathan);
     if (leviathan !== null && send(leviathan, now)) return;
     const target =
       state.tier >= 5 && raidsToday < options.raidsPerDay ? raidTarget(state, now, lostTo) : null;

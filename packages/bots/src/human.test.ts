@@ -3,6 +3,7 @@ import {
   createPlayer,
   evolutionBonus,
   inFirstHour,
+  leviathanThreat,
   nightEnd,
   nucleusHeroChests,
 } from "@o27/core";
@@ -111,6 +112,7 @@ describe("une saison au rythme humain (dix connexions par jour)", () => {
   /** Les coffres de héros gagnés sur la saison, d'arrivée compris. */
   let heroChestsEarned = 0;
   let leagueHeroChests = 0;
+  let lairs = 0;
   /** Le niveau du Noyau à la fin de chaque jour (le jour 0 : 1, à la naissance). */
   const nucleusByDay: number[] = [1];
   const report = simulateHuman({
@@ -119,7 +121,9 @@ describe("une saison au rythme humain (dix connexions par jour)", () => {
     worldSeed: 27,
     slot: 4,
     observe: {
-      order(order, result) {
+      order(order, result, before) {
+        if (order.type === "huntLeviathan" && order.event !== leviathanThreat(before)?.event.id)
+          lairs += 1;
         if (!OrderSchema.safeParse(order).success) refusedBySchema.push(JSON.stringify(order));
         for (const event of result.ok ? result.events : [])
           if (event.type === "rewardOpened") leagueHeroChests += event.loot.heroChests ?? 0;
@@ -210,6 +214,10 @@ describe("une saison au rythme humain (dix connexions par jour)", () => {
     // Les organismes simulés ne sortent pas avant les meilleurs joueurs : il garde un vrai coffre.
     expect(apexPlace).toBeGreaterThanOrEqual(1);
     expect(apexPlace).toBeLessThanOrEqual(50);
+  });
+
+  it("robot de référence des limites : il ne va que vers le Léviathan qui le menace (ADR 0256)", () => {
+    expect(lairs).toBe(0);
   });
 
   it("il n'est pas premier d'office : il tient le haut du classement, et rarement la tête", () => {

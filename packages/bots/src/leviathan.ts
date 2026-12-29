@@ -34,7 +34,7 @@ export function leviathanOfTheDay(state: PlayerState, now: number): RaidPlan | n
   return null;
 }
 
-export function leviathanHunt(state: PlayerState, now: number): Order | null {
+export function leviathanHunt(state: PlayerState, now: number, daily = false): Order | null {
   const threat = leviathanThreat(state);
   if (threat !== null) {
     const power = foePower(state, leviathanOffer(state, threat.event, now).power);
@@ -42,6 +42,6 @@ export function leviathanHunt(state: PlayerState, now: number): Order | null {
       return { type: "huntLeviathan", event: threat.event.id, party: state.troops };
     }
   }
-  const lair = leviathanOfTheDay(state, now);
+  const lair = daily ? leviathanOfTheDay(state, now) : null;
   return lair === null ? null : { type: "huntLeviathan", event: lair.id, party: lair.party };
 }
