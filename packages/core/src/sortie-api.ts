@@ -17,7 +17,7 @@ export {
   strikeOrder,
 } from "./sorties";
 export type { SortieOf, SortiePhase, SortieRoom, SortieType, SortieView } from "./sorties";
-export { sortieRefusal, sortieSlots } from "./sortie-slots";
+export { harvestLeavesAgain, sortieRefusal, sortieSlots } from "./sortie-slots";
 export type { SortieRefusal, SortieSlots } from "./sortie-slots";
 export { isHeroAway, leaderAway } from "./sortie-hero";
 export { awaitsDuel } from "./escort";

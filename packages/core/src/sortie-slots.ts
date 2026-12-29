@@ -1,5 +1,5 @@
 import { advance } from "./advance";
-import { sortieRefused, sortieRoom, sortieTo } from "./sorties";
+import { sortieRefused, sortieRoom, sortieTo, sortiesOf } from "./sorties";
 import type { SortieRoom } from "./sorties";
 import type { PlayerState } from "./types";
 
@@ -32,6 +32,19 @@ function nextFreeAt(state: PlayerState): number | null {
 
 export function sortieSlots(state: PlayerState): SortieSlots {
   return { ...sortieRoom(state), nextBackAt: nextFreeAt(state) };
+}
+
+export function harvestLeavesAgain(state: PlayerState): boolean {
+  const [next] = sortiesOf(state, "expedition")
+    .filter((trip) => !trip.cancelled)
+    .sort(
+      (one, other) =>
+        Number(other.auto === true) - Number(one.auto === true) || one.returnsAt - other.returnsAt,
+    );
+  if (!state.autoHarvest || next === undefined) return false;
+  return sortiesOf(advance(state, next.returnsAt).state, "expedition").some(
+    (trip) => trip.auto === true && trip.startedAt === next.returnsAt,
+  );
 }
 
 export function sortieRefusal(state: PlayerState, target: string): SortieRefusal | null {

@@ -1,5 +1,14 @@
-import { aliveParty, cellsMissing, groupsOut, partySize, sortieRefusal } from "@o27/core";
-import type { PlayerState } from "@o27/core";
+import {
+  aliveParty,
+  cellsMissing,
+  groupsOut,
+  partySize,
+  sortieRefusal,
+  sortieTarget,
+} from "@o27/core";
+import type { PlayerState, SortieRefusal } from "@o27/core";
+import { keptOne } from "./recheck";
+import type { Reading } from "./recheck";
 import { fillText, formatDuration, translate } from "./text";
 import type { Lang } from "./text";
 import { tutorialText } from "./tutorial";
@@ -15,8 +24,21 @@ export function sortiesFull(now: number, places: number, backAt: number, lang: L
   return fillText(translate(lang, key), { n: places, t: backIn(backAt, now, lang) });
 }
 
+const refusalKept = keptOne<SortieRefusal | null>();
+
+export const sortieReading = (state: PlayerState, asked: string): Reading => ({
+  key: [
+    asked,
+    state.autoHarvest,
+    ...state.sorties.flatMap((trip) => [sortieTarget(trip), trip.returnsAt, trip.cancelled]),
+  ].join(","),
+  amounts: [state.energy, ...Object.values(state.resources)],
+});
+
 export function sortieBlocked(state: PlayerState, target: string, lang: Lang): string | null {
-  const refusal = sortieRefusal(state, target);
+  const refusal = refusalKept(state.now, sortieReading(state, target), () =>
+    sortieRefusal(state, target),
+  );
   if (refusal === null) return null;
   if (refusal.reason === "sortiesFull") {
     return sortiesFull(state.now, refusal.places, refusal.backAt, lang);
