@@ -37,7 +37,13 @@ import {
   SAVE_V32,
   SAVE_V33,
 } from "./saves.fixture";
-import { renumbered, inThisVersion, withExperience, withoutCounter } from "./save-former.fixture";
+import {
+  renumbered,
+  inThisVersion,
+  withDuration,
+  withExperience,
+  withoutCounter,
+} from "./save-former.fixture";
 import { SAVE_V44 } from "./saves-amis.fixture";
 import { compoundPercent } from "./stats";
 import { LATER_BUILDINGS } from "./save-organelles";
@@ -57,8 +63,11 @@ function rewritten(former: string, version: number): string {
     version < 24
       ? ranked.replace(/("receptor":\d+)\}/g, `$1,${added},"spliceosome":0}`)
       : housed(ranked);
-  return withHeroResearch(
-    placed.replace(',"reports":', `,"heroes":${JSON.stringify(newHeroes())},"reports":`),
+  return withDuration(
+    withHeroResearch(
+      placed.replace(',"reports":', `,"heroes":${JSON.stringify(newHeroes())},"reports":`),
+    ),
+    deserializeState(former),
   );
 }
 
@@ -80,7 +89,7 @@ function withHeroResearch(save: string): string {
 
 function withoutBonus(save: string, version: number): string {
   return withHeroResearch(
-    renumbered(housed(withSorties(save)), version).replace(
+    renumbered(housed(withSorties(save)), version, deserializeState(save)).replace(
       /"arrival":(\d+),"opened":(\d+),/,
       '"arrival":$1,"bonus":0,"opened":$2,"bonusOpened":0,',
     ),
@@ -88,7 +97,10 @@ function withoutBonus(save: string, version: number): string {
 }
 
 function withBonusOpened(save: string): string {
-  return renumbered(housed(withSorties(save)), 32).replace(/"opened":\d+,/, '$&"bonusOpened":0,');
+  return renumbered(housed(withSorties(save)), 32, deserializeState(save)).replace(
+    /"opened":\d+,/,
+    '$&"bonusOpened":0,',
+  );
 }
 
 describe("les sauvegardes figées se relisent toujours (B-20)", () => {
@@ -376,7 +388,7 @@ describe("les sauvegardes figées se relisent toujours (B-20)", () => {
     expect(state.rankResearch).toEqual({ rank: 4, endsAt: 1800860400000 });
     expect(serializeState(state)).toBe(
       withHeroResearch(
-        renumbered(housed(withSorties(SAVE_V26)), 26).replace(
+        renumbered(housed(withSorties(SAVE_V26)), 26, deserializeState(SAVE_V26)).replace(
           ',"reports":',
           `,"heroes":${JSON.stringify(newHeroes())},"reports":`,
         ),
@@ -453,7 +465,7 @@ describe("les sauvegardes figées se relisent toujours (B-20)", () => {
     const state = deserializeState(SAVE_V33);
     expect(state.version).toBe(SAVE_VERSION);
     expect(state.heroes).toMatchObject({ opened: 6, bonus: 1, bonusOpened: 1 });
-    expect(serializeState(state)).toBe(renumbered(housed(withSorties(SAVE_V33)), 33));
+    expect(serializeState(state)).toBe(renumbered(housed(withSorties(SAVE_V33)), 33, state));
     // Dès la version 33, un compte absent, abîmé ou plus grand que les coffres ouverts est refusé.
     for (const broken of [
       SAVE_V33.replace('"bonusOpened":1,', ""),

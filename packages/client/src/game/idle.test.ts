@@ -30,6 +30,7 @@ describe("« rien ne tourne » (QV-02)", () => {
           organelle: "nucleus",
           toLevel: 1,
           endsAt: busy.now + 60_000,
+          durationMs: 60_000,
           helped: false,
         },
       }),
@@ -138,7 +139,13 @@ describe("« rien ne tourne », demandé moins souvent (QV-02 bis)", () => {
     const busy = {
       ...rich,
       now: 70_250,
-      construction: { organelle: "nucleus" as const, toLevel: 1, endsAt: 130_000, helped: false },
+      construction: {
+        organelle: "nucleus" as const,
+        toLevel: 1,
+        endsAt: 130_000,
+        durationMs: 60_000,
+        helped: false,
+      },
     };
     expect(constructionIdleKept(busy)).toBe(false);
     expect(constructionIdleKept(busy)).toBe(constructionIdle(busy));

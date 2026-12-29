@@ -38,6 +38,7 @@ function working(more: Partial<PlayerState> = {}): PlayerState {
       organelle: "mitochondrion",
       toLevel: 4,
       endsAt: NOW + 3 * HOUR + 20 * MINUTE,
+      durationMs: 3 * HOUR + 20 * MINUTE,
       helped: false,
     },
     buildQueue: [
@@ -277,7 +278,13 @@ describe("le chantier en cours, en tête de la fiche de la file", () => {
     const next = working().buildQueue;
     player.become(
       working({
-        construction: { organelle: "vacuole", toLevel: 7, endsAt: NOW + HOUR, helped: false },
+        construction: {
+          organelle: "vacuole",
+          toLevel: 7,
+          endsAt: NOW + HOUR,
+          durationMs: HOUR,
+          helped: false,
+        },
         buildQueue: next.slice(1),
       }),
     );
@@ -303,7 +310,13 @@ describe("le chantier en cours, en tête de la fiche de la file", () => {
     await later.refuse(working({ buildQueue: [], construction: null }), "nothingToBoost");
     const next = working({
       buildQueue: [],
-      construction: { organelle: "vacuole", toLevel: 7, endsAt: NOW + HOUR, helped: false },
+      construction: {
+        organelle: "vacuole",
+        toLevel: 7,
+        endsAt: NOW + HOUR,
+        durationMs: HOUR,
+        helped: false,
+      },
     });
     expect(later.open(next).told()).toBe(
       "Rien n’a été dépensé\u00A0: ce chantier n’était plus en cours.",
@@ -378,5 +391,11 @@ describe("le « ? » de la fiche de la file (G-60)", () => {
 });
 
 function ends(leftMs: number): PlayerState["construction"] {
-  return { organelle: "mitochondrion", toLevel: 4, endsAt: NOW + leftMs, helped: false };
+  return {
+    organelle: "mitochondrion",
+    toLevel: 4,
+    endsAt: NOW + leftMs,
+    durationMs: leftMs,
+    helped: false,
+  };
 }

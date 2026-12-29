@@ -66,7 +66,13 @@ describe("le « ? » d'une fiche dit ce que donne le niveau", () => {
   it("un chantier en cours : la flèche nomme le niveau que la fiche vend", () => {
     const state: PlayerState = {
       ...player({ vacuole: 6 }),
-      construction: { organelle: "vacuole", toLevel: 7, endsAt: NOW + 1000, helped: false },
+      construction: {
+        organelle: "vacuole",
+        toLevel: 7,
+        endsAt: NOW + 1000,
+        durationMs: 1000,
+        helped: false,
+      },
     };
     const html = sheet(state, "vacuole");
     expect(html).toContain("Au niveau 8");

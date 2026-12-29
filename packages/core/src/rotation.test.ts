@@ -72,7 +72,13 @@ describe("la rotation des prérequis du Noyau (lot 3)", () => {
     const building: PlayerState = {
       ...state,
       organelles: { ...state.organelles, wall: 7 },
-      construction: { organelle: "wall", toLevel: 8, endsAt: state.now + DAY_MS, helped: false },
+      construction: {
+        organelle: "wall",
+        toLevel: 8,
+        endsAt: state.now + DAY_MS,
+        durationMs: DAY_MS,
+        helped: false,
+      },
     };
     expect(nucleusNeeds(building)).toEqual([{ organelle: "wall", level: 8 }]);
     expect(applyOrder(building, UP, building.now)).toMatchObject({ error: "needsOrganelle" });
@@ -82,7 +88,13 @@ describe("la rotation des prérequis du Noyau (lot 3)", () => {
     const state = raise(player(8, 9), rotationRow(9), 8);
     const building: PlayerState = {
       ...state,
-      construction: { organelle: "nucleus", toLevel: 9, endsAt: state.now + DAY_MS, helped: false },
+      construction: {
+        organelle: "nucleus",
+        toLevel: 9,
+        endsAt: state.now + DAY_MS,
+        durationMs: DAY_MS,
+        helped: false,
+      },
     };
     const needs = nucleusNeeds(building);
     expect(needs.every((need) => need.level === 9)).toBe(true);

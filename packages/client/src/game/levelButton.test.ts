@@ -27,7 +27,7 @@ const levels = (state: PlayerState, more: Partial<Record<OrganelleId, number>>):
 });
 
 const site = (organelle: OrganelleId, toLevel: number, left = 59_000) => ({
-  construction: { organelle, toLevel, endsAt: NOW + left, helped: false },
+  construction: { organelle, toLevel, endsAt: NOW + left, durationMs: left, helped: false },
 });
 
 const fullQueue = {

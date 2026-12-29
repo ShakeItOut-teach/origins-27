@@ -29,7 +29,13 @@ const working = (leftMs: number, boostMs: number, more: Partial<PlayerState> = {
   return {
     ...base,
     ...{ tier: 8, boostMs, nextRaidAt: null },
-    construction: { organelle: "wall", toLevel: 4, endsAt: NOW + leftMs, helped: true },
+    construction: {
+      organelle: "wall",
+      toLevel: 4,
+      endsAt: NOW + leftMs,
+      durationMs: leftMs,
+      helped: true,
+    },
     research: { evolution: "venom", toLevel: 2, endsAt: NOW + leftMs },
     rankResearch: { rank: 3, endsAt: NOW + leftMs },
     ...more,
@@ -210,7 +216,13 @@ describe("un second toucher (ADR 0219)", () => {
   const queued: PlayerState = {
     ...ENOUGH,
     organelles: { ...ENOUGH.organelles, wall: 14 },
-    construction: { organelle: "wall", toLevel: 15, endsAt: NOW + 3 * HOUR, helped: true },
+    construction: {
+      organelle: "wall",
+      toLevel: 15,
+      endsAt: NOW + 3 * HOUR,
+      durationMs: 3 * HOUR,
+      helped: true,
+    },
     buildQueue: [{ organelle: "wall", toLevel: 16, paid: { sugar: 0, bricks: 0 } }],
   };
 

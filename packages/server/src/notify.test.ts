@@ -188,6 +188,7 @@ describe("après une visite ou un ordre", () => {
         organelle: "vacuole" as const,
         toLevel: 2,
         endsAt: start + DAY_MS + 60_000,
+        durationMs: DAY_MS + 60_000,
         helped: false,
       },
     };
@@ -237,6 +238,7 @@ describe("la crise de saison (RD-02)", () => {
         organelle: "vacuole" as const,
         toLevel: 2,
         endsAt: now + 60_000,
+        durationMs: 60_000,
         helped: false,
       },
       shieldUntil: now + 5 * 3_600_000,

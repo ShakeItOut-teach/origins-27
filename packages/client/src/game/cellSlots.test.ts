@@ -43,7 +43,13 @@ describe("les médaillons de la cellule (ADR 0104, complexité progressive)", ()
       ...start,
       tier: 9,
       organelles: { ...start.organelles, nucleus: 2, plasmid: 1 },
-      construction: { organelle: "reticulum" as const, toLevel: 1, endsAt: 5000, helped: false },
+      construction: {
+        organelle: "reticulum" as const,
+        toLevel: 1,
+        endsAt: 5000,
+        durationMs: 5000,
+        helped: false,
+      },
       buildQueue: [{ organelle: "plasmid" as const, toLevel: 2, paid: { sugar: 0, bricks: 0 } }],
     };
     const of = (id: string) => cellSlots(state).find((slot) => slot.id === id);

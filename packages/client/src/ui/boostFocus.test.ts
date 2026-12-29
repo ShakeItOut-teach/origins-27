@@ -25,7 +25,13 @@ const alone = (target: BoostTarget, boostMs: number): PlayerState => ({
   ...{ tier: 8, boostMs, nextRaidAt: null, chests: [] },
   construction:
     target === "construction"
-      ? { organelle: "wall", toLevel: 4, endsAt: NOW + 3 * HOUR, helped: true }
+      ? {
+          organelle: "wall",
+          toLevel: 4,
+          endsAt: NOW + 3 * HOUR,
+          durationMs: 3 * HOUR,
+          helped: true,
+        }
       : null,
   research:
     target === "research" ? { evolution: "venom", toLevel: 2, endsAt: NOW + 3 * HOUR } : null,

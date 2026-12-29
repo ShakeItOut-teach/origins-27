@@ -1,7 +1,7 @@
 import { HEROES } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { SAVE_VERSION, applyOrder, deserializeState, serializeState } from "./index";
-import { renumbered, inThisVersion, withoutCounter } from "./save-former.fixture";
+import { renumbered, inThisVersion, withDuration, withoutCounter } from "./save-former.fixture";
 import { SAVE_V43 } from "./saves-centiemes.fixture";
 import { SAVE_V35_FED, SAVE_V36, SAVE_V37, SAVE_V38 } from "./saves-heros.fixture";
 import { SAVE_V42 } from "./saves-spliceosome.fixture";
@@ -56,7 +56,9 @@ describe("les héros d'une partie de la version 35 (ADR 0173, B-20)", () => {
     const before = parsed(SAVE_V35_FED);
     const after = parsed(serializeState(deserializeState(SAVE_V35_FED)));
     expect([before.version, after.version]).toEqual([35, SAVE_VERSION]);
-    const former = parsed(inThisVersion(SAVE_V35_FED));
+    const former = parsed(
+      withDuration(inThisVersion(SAVE_V35_FED), deserializeState(SAVE_V35_FED)),
+    );
     expect(without(after, "heroes", "version")).toEqual(without(former, "heroes", "version"));
   });
 
@@ -83,7 +85,7 @@ describe("l'exemple figé de la version 36", () => {
     expect(SAVE_V36).toContain('"sinceGuaranteed":2,');
     expect(SAVE_V36).toContain('"trained":{"hero":"heros-mosasaure","experience":');
     const written = serializeState(deserializeState(SAVE_V36));
-    expect(written).toBe(renumbered(withoutCounter(SAVE_V36), 36));
+    expect(written).toBe(renumbered(withoutCounter(SAVE_V36), 36, deserializeState(SAVE_V36)));
     expect(written).not.toContain("sinceGuaranteed");
   });
 

@@ -3,7 +3,7 @@
  * Le site s'en sert pour reconnaître une partie écrite par un serveur plus récent que lui, et
  * proposer de recharger au lieu de réessayer sans fin (règle C-16, tâche R-06).
  */
-export const SAVE_VERSION = 49;
+export const SAVE_VERSION = 52;
 
 /** Une partie (déjà lue en JSON) écrite dans une version plus récente que ce moteur. */
 export function isNewerSave(value: unknown): boolean {

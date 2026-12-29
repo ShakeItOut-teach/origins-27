@@ -77,7 +77,13 @@ describe("un producteur en chantier", () => {
     const state: PlayerState = {
       ...base,
       organelles: { ...base.organelles, ribosome: 0 },
-      construction: { organelle: "ribosome", toLevel: 1, endsAt: NOW + 30_000, helped: false },
+      construction: {
+        organelle: "ribosome",
+        toLevel: 1,
+        endsAt: NOW + 30_000,
+        durationMs: 30_000,
+        helped: false,
+      },
     };
     expect(netRate(state, "bricks")).toBe(0);
     const cost = { sugar: 0, bricks: 80 * MICRO, proteins: 0 };
@@ -91,7 +97,13 @@ describe("un producteur en chantier", () => {
     const state: PlayerState = {
       ...base,
       organelles: { ...base.organelles, ribosome: 0 },
-      construction: { organelle: "cilia", toLevel: 1, endsAt: NOW + 30_000, helped: false },
+      construction: {
+        organelle: "cilia",
+        toLevel: 1,
+        endsAt: NOW + 30_000,
+        durationMs: 30_000,
+        helped: false,
+      },
     };
     const [bricks] = shortfalls(state, { sugar: 0, bricks: 80 * MICRO, proteins: 0 });
     expect(bricks?.waitMs).toBeNull();
@@ -101,7 +113,7 @@ describe("un producteur en chantier", () => {
 describe("ce que coûte l'attente annoncée, quatre fois par seconde (F-16)", () => {
   const DAY = 24 * 3_600_000;
   const site = (organelle: "nursery" | "mitochondrion", toLevel: number) => ({
-    construction: { organelle, toLevel, endsAt: NOW + DAY, helped: false },
+    construction: { organelle, toLevel, endsAt: NOW + DAY, durationMs: DAY, helped: false },
   });
   const price = { sugar: 0, bricks: 0, proteins: 0 };
 
@@ -153,7 +165,13 @@ describe("des troupes qui mangent plus que la production", () => {
     const hungry: PlayerState = {
       ...base,
       troops: { ...base.troops, hunter: 5000 },
-      construction: { organelle: "cilia", toLevel: 1, endsAt: NOW + 30_000, helped: false },
+      construction: {
+        organelle: "cilia",
+        toLevel: 1,
+        endsAt: NOW + 30_000,
+        durationMs: 30_000,
+        helped: false,
+      },
     };
     expect(netRate(hungry, "sugar")).toBeLessThanOrEqual(0);
     const [sugar] = shortfalls(hungry, { sugar: 70 * MICRO, bricks: 0, proteins: 0 });

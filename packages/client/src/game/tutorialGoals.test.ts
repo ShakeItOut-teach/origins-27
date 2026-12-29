@@ -184,5 +184,5 @@ describe("le premier coffre d'arrivée ouvert (ADR 0147)", () => {
 });
 
 function nucleusBuild(): NonNullable<PlayerState["construction"]> {
-  return { organelle: "nucleus", toLevel: 2, endsAt: 5000, helped: false };
+  return { organelle: "nucleus", toLevel: 2, endsAt: 5000, durationMs: 5000, helped: false };
 }

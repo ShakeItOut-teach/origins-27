@@ -35,7 +35,13 @@ describe("la file des chantiers, une rangée sous la lame (ADR 0179)", () => {
     const running: PlayerState = {
       ...queued(),
       buildQueue: [],
-      construction: { organelle: "vacuole", toLevel: 7, endsAt: 5000, helped: false },
+      construction: {
+        organelle: "vacuole",
+        toLevel: 7,
+        endsAt: 5000,
+        durationMs: 5000,
+        helped: false,
+      },
     };
     const html = shown(running);
     expect(html.match(/<button/g)).toHaveLength(1);

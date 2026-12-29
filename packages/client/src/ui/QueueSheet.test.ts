@@ -23,6 +23,7 @@ function queued(): PlayerState {
       organelle: "mitochondrion",
       toLevel: 4,
       endsAt: NOW + 1_800_000,
+      durationMs: 1_800_000,
       helped: false,
     },
     buildQueue: [

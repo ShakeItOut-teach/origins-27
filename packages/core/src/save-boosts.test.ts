@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { boostsKept } from "./boost";
-import { SAVE_VERSION, deserializeState, serializeState } from "./index";
-import { inThisVersion, renumbered } from "./save-former.fixture";
+import { deserializeState, serializeState } from "./index";
+import { renumbered } from "./save-former.fixture";
 import { SAVE_V45 } from "./saves-accelerateurs.fixture";
 import { SAVE_V44 } from "./saves-amis.fixture";
 
@@ -38,9 +38,7 @@ describe("une partie de la version 44 (B-20, C-16)", () => {
 
   it("ne change que de numéro et d'unité", () => {
     const state = deserializeState(SAVE_V44);
-    expect(serializeState(state)).toBe(
-      inThisVersion(SAVE_V44).replace('"version":44', `"version":${String(SAVE_VERSION)}`),
-    );
+    expect(serializeState(state)).toBe(renumbered(SAVE_V44, 44));
     expect(serializeState(state)).not.toContain('"boosts":10');
   });
 

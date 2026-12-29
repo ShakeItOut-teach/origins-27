@@ -63,7 +63,13 @@ describe("le Noyau, au cœur de la cellule", () => {
     const tier = Math.max(tierOf("constructionTimer"), tierOf("buildQueue"));
     const state = player(tier, {
       organelles: { ...createPlayer(3, 0, NOW).organelles, nucleus: 3 },
-      construction: { organelle: "nucleus", toLevel: 4, endsAt: NOW + 60_000, helped: false },
+      construction: {
+        organelle: "nucleus",
+        toLevel: 4,
+        endsAt: NOW + 60_000,
+        durationMs: 60_000,
+        helped: false,
+      },
       buildQueue: [{ organelle: "nucleus", toLevel: 5, paid: { sugar: 0, bricks: 0 } }],
     });
     const markup = core(state);

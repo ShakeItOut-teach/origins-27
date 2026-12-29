@@ -379,7 +379,11 @@ describe("l'entraide, le cadeau et la boutique", () => {
     const left = started.endsAt - NOW;
     const saved = Math.floor((left * allianceHelpPercent(state)) / 100);
     expect(step.events).toContainEqual({ type: "buildHelped", at: NOW, savedMs: saved });
-    expect(step.state.construction).toMatchObject({ endsAt: started.endsAt - saved, helped: true });
+    expect(step.state.construction).toMatchObject({
+      endsAt: started.endsAt - saved,
+      durationMs: left,
+      helped: true,
+    });
     // Le bouton n'a plus rien à faire : l'aide est déjà venue.
     expect(refusal(step.state, { type: "askHelp" })).toBe("alreadyHelped");
     expect(deserializeState(serializeState(step.state))).toEqual(step.state);

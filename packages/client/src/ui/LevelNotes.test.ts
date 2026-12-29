@@ -50,7 +50,7 @@ const notes = (state: PlayerState, id: OrganelleId): string =>
 const words = (html: string): string => html.replace(/<[^>]*>/g, "");
 
 const site = (organelle: OrganelleId, toLevel: number) => ({
-  construction: { organelle, toLevel, endsAt: NOW + 90_000, helped: false },
+  construction: { organelle, toLevel, endsAt: NOW + 90_000, durationMs: 90_000, helped: false },
 });
 const full = {
   buildQueue: Array.from({ length: BALANCE.buildQueue.size }, () => ({

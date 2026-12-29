@@ -97,7 +97,7 @@ describe("dix coffres de héros à chaque niveau du Noyau (ADR 0139)", () => {
     return {
       ...base,
       organelles: { ...base.organelles, [organelle]: toLevel - 1 },
-      construction: { organelle, toLevel, endsAt: T0 + 1000, helped: false },
+      construction: { organelle, toLevel, endsAt: T0 + 1000, durationMs: 1000, helped: false },
     };
   }
 

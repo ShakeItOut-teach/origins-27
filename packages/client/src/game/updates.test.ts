@@ -92,7 +92,13 @@ describe("la page « Nouveautés »", () => {
     const working = {
       ...born,
       organelles: { ...born.organelles, nucleus: 12, mitochondrion: 12 },
-      construction: { organelle: "mitochondrion" as const, toLevel: 13, endsAt, helped: false },
+      construction: {
+        organelle: "mitochondrion" as const,
+        toLevel: 13,
+        endsAt,
+        durationMs: 510 * minute,
+        helped: false,
+      },
       buildQueue: [{ organelle: "nucleus" as const, toLevel: 13, paid: { sugar: 1, bricks: 2 } }],
     };
     expect(advance(working, endsAt - 1).state.construction?.endsAt).toBe(endsAt);

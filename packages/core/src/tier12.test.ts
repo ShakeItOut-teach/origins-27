@@ -120,6 +120,7 @@ describe("palier 12 : la course à l'APEX", () => {
         organelle: "vacuole" as const,
         toLevel: TOP,
         endsAt: state.now + HOUR,
+        durationMs: HOUR,
         helped: false,
       },
     };

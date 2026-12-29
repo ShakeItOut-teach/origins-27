@@ -358,7 +358,13 @@ describe("d'où viennent les pastilles", () => {
         // La sortie des eaux est possible maintenant : rien ne la retient. Chantier et évolution
         // occupés : la cellule n'a rien à réclamer ici.
         state: readyToLeave({
-          construction: { organelle: "reticulum", toLevel: 20, endsAt: 5000, helped: false },
+          construction: {
+            organelle: "reticulum",
+            toLevel: 20,
+            endsAt: 5000,
+            durationMs: 5000,
+            helped: false,
+          },
           research: { evolution: EVOLUTION_IDS[0], toLevel: 1, endsAt: 5000 },
         }),
       }),

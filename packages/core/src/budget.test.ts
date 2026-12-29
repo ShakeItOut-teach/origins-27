@@ -114,6 +114,7 @@ describe("B-22 : le temps avance d'un bond, à coût borné", () => {
         organelle: "vacuole",
         toLevel: 19,
         endsAt: state.now + DAY_MS,
+        durationMs: DAY_MS,
         helped: false,
       },
       buildQueue: ids.slice(0, BALANCE.buildQueue.size).map((organelle) => ({

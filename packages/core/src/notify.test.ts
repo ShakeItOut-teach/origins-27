@@ -35,7 +35,13 @@ function at(tier: number, more: Partial<PlayerState> = {}): PlayerState {
   };
 }
 
-const building = { organelle: "vacuole", toLevel: 2, endsAt: T0 + 20 * MINUTE, helped: false };
+const building = {
+  organelle: "vacuole",
+  toLevel: 2,
+  endsAt: T0 + 20 * MINUTE,
+  durationMs: 20 * MINUTE,
+  helped: false,
+};
 
 describe("les instants où prévenir le joueur (QV-20)", () => {
   it("rien avant que la table de déblocage n'ouvre la sorte", () => {

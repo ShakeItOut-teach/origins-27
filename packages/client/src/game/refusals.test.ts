@@ -15,7 +15,13 @@ const HOUR = 3_600_000;
 const WORKING: PlayerState = {
   ...MINE,
   ...{ tier: orderTier("useBoost"), boostMs: 10 * HOUR },
-  construction: { organelle: "wall", toLevel: 2, endsAt: 5 * HOUR, helped: false },
+  construction: {
+    organelle: "wall",
+    toLevel: 2,
+    endsAt: 5 * HOUR,
+    durationMs: 5 * HOUR,
+    helped: false,
+  },
   research: { evolution: "venom", toLevel: 1, endsAt: 5 * HOUR },
   rankResearch: { rank: 2, endsAt: 5 * HOUR },
 };

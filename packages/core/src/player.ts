@@ -19,8 +19,8 @@ import { readQuests, writeQuests } from "./save-quests";
 import { readSorties, writeSorties } from "./save-sorties";
 import { readPaths, writeIntels, writePaths, writeTroops } from "./save-paths";
 import { KNOWN_VERSIONS, readTraining, writeTraining } from "./save-births";
-import { readConstruction, writeConstruction } from "./save-construction";
-import { migratedOrganelles, readOrganelles } from "./save-organelles";
+import { migratedWithConstruction, writeConstruction } from "./save-construction";
+import { readOrganelles } from "./save-organelles";
 import { PLACE_ID, readReports, writeReports } from "./save-reports";
 import { readDonations, readResearch, writeDonations } from "./save-donations";
 import { noDuels } from "./duels";
@@ -391,7 +391,7 @@ export function deserializeState(text: string, world?: WorldPlace): PlayerState 
     throw new TypeError("sauvegarde invalide : carte");
   }
   const extras = readExtras(raw);
-  return migratedOrganelles(version, {
+  return migratedWithConstruction(version, raw.construction, {
     version: SAVE_VERSION,
     ...readPaths(raw),
     // Avant les alliances : aucune bannière (le moteur en donnera une le moment venu).
@@ -447,7 +447,7 @@ export function deserializeState(text: string, world?: WorldPlace): PlayerState 
     resources: readCounts<ResourceId>(RESOURCE_IDS, raw.resources, beforeHunt ? ["proteins"] : []),
     // Les bâtiments : ceux venus depuis, et les quatre de la version 24 (ADR 0104).
     organelles: readOrganelles(raw.organelles, version, tier),
-    construction: readConstruction(raw.construction),
+    construction: null,
     mutations: readMutations(raw.mutations),
     mutationOffer: raw.mutationOffer === null ? null : readMutations(raw.mutationOffer),
     // Avant les classements : rien de pillé ni de repoussé n'avait été compté.

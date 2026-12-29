@@ -191,7 +191,13 @@ describe("rien de ce qui n'est pas débloqué (F-03)", () => {
   it("avant le premier niveau à monter, un premier chantier ne promet pas le niveau 2", () => {
     const state: PlayerState = {
       ...player(elementTier("upgradeButton") - 1, { mitochondrion: 0 }),
-      construction: { organelle: "mitochondrion", toLevel: 1, endsAt: NOW + 1000, helped: false },
+      construction: {
+        organelle: "mitochondrion",
+        toLevel: 1,
+        endsAt: NOW + 1000,
+        durationMs: 1000,
+        helped: false,
+      },
     };
     expect(gainLines(state, "mitochondrion", "fr")).toEqual([]);
   });

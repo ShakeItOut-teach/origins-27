@@ -59,7 +59,7 @@ describe("le prochain pas que suit le joueur de la première session", () => {
 describe("ce que mesure la première session", () => {
   it("le rang du Noyau se note quand son chantier part, pas quand il entre dans la file", () => {
     const fresh = createPlayer(1, SEASON, SEASON, { worldSeed: 10, slot: 4 });
-    const work = { endsAt: SEASON + 60_000, helped: false };
+    const work = { endsAt: SEASON + 60_000, durationMs: 60_000, helped: false };
     const queued: PlayerState = {
       ...fresh,
       construction: { organelle: "vacuole", toLevel: 2, ...work },

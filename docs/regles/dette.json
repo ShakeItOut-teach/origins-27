@@ -332,7 +332,7 @@
       "packages/client/src/game/slideLook.test.ts": 3,
       "packages/client/src/game/slideLook.ts": 17,
       "packages/client/src/game/slideSteps.test.ts": 2,
-      "packages/client/src/game/slideSteps.ts": 22,
+      "packages/client/src/game/slideSteps.ts": 17,
       "packages/client/src/game/soundCues.test.ts": 1,
       "packages/client/src/game/soundCues.ts": 27,
       "packages/client/src/game/soundMeasure.ts": 8,
