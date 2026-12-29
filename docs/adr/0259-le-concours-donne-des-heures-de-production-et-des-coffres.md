@@ -94,6 +94,7 @@ les nouveaux coffres, parce qu'il connaît la version 49. Le concours en cours �
   lignes suivantes disent les gains de chaque tranche, en icônes et en chiffres. La liste des 50 premiers ne change pas.
 - **Le « ? »** près de « Récompenses » nomme chaque icône et dit d'où viennent les ressources, et qu'elles montent jusqu'à la fin. Ouverture
   comptée : `legendContest`.
+- **La page se charge à la demande** (F-15) : ses styles, comptés au premier chargement, le portaient à 20,3 Ko pour 20 permis. Il est à 19,6 Ko, le code à 354 Ko.
 - **Le coffre** s'appelle « Coffre du concours · rang 3 ».
 - **L'aide** a une question de plus, « Que gagne-t-on au concours ? » ; le tuto et la note `contestHours` disent les nouveaux gains.
 
