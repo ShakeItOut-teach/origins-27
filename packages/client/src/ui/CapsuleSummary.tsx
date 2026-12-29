@@ -1,9 +1,8 @@
 import { heroStanding, summaryFacts } from "../game/heroFacts";
-import { cellsFact } from "../game/heroPurse";
+import { cellsFact, gainedCells } from "../game/heroPurse";
 import { summaryOf } from "../game/heroReveal";
 import type { Reveal, SummaryHero } from "../game/heroReveal";
 import { heroName, rarityName, rarityOf } from "../game/heroView";
-import { gainedCells } from "../game/revealFacts";
 import { fillText, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { ChestSummary } from "./ChestSummary";

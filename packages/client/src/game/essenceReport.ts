@@ -3,8 +3,8 @@ import { ESSENCE_SOURCES } from "@o27/data";
 import type { EssenceSource } from "@o27/data";
 import { line, signed } from "./facts";
 import type { Fact } from "./facts";
+import { gainedCells } from "./heroPurse";
 import { heroName } from "./heroView";
-import { gainedCells } from "./revealFacts";
 import { fillText, formatCount, pluralForm, translate } from "./text";
 import type { Lang } from "./text";
 

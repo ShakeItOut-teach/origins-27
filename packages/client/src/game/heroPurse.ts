@@ -1,5 +1,7 @@
 import { line, signed } from "./facts";
 import type { Fact } from "./facts";
+import type { Reveal } from "./heroReveal";
+import { heroName } from "./heroView";
 import { countOf, fillText, formatCount, translate } from "./text";
 import type { Lang } from "./text";
 
@@ -15,6 +17,13 @@ export function gainedAmberFact(lang: Lang, n: number): Fact {
   return {
     label: fillText(translate(lang, "hero.summaryAmber"), { n }),
     parts: [{ icon: line("amber"), text: signed(lang, n) }],
+  };
+}
+
+export function gainedCells(lang: Lang, { hero, cells }: Pick<Reveal, "hero" | "cells">): Fact {
+  return {
+    label: fillText(translate(lang, "hero.gotCells"), { n: cells, name: heroName(lang, hero) }),
+    parts: [{ icon: line("heroCells"), text: signed(lang, cells) }],
   };
 }
 

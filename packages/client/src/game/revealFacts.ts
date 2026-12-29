@@ -1,12 +1,11 @@
 import { CHEST_RANKS } from "@o27/data";
 import type { TextKey } from "@o27/data";
 import { boostsFact } from "./chestGains";
-import { factIcons, legendOf, line, signed } from "./facts";
+import { factIcons, legendOf, line } from "./facts";
 import type { Fact, LegendEntry, LegendWords } from "./facts";
 import { HERO_WORDS, heroLegend, summaryFacts } from "./heroFacts";
-import { cellsFact, gainedAmberFact } from "./heroPurse";
+import { cellsFact, gainedAmberFact, gainedCells } from "./heroPurse";
 import type { Reveal, RevealSummary } from "./heroReveal";
-import { heroName } from "./heroView";
 import { isToFind, isUnlocked } from "./revealKind";
 import { revealLoot } from "./revealLoot";
 import type { RevealLoot } from "./revealLoot";
@@ -27,13 +26,6 @@ function rankFact(lang: Lang, reveal: Reveal): Fact {
   return {
     label: fillText(t(lang, "hero.rankLine"), { n, max: CHEST_RANKS.length }),
     parts: [{ icon: line("rank"), text: String(n) }],
-  };
-}
-
-export function gainedCells(lang: Lang, { hero, cells }: Pick<Reveal, "hero" | "cells">): Fact {
-  return {
-    label: fillText(t(lang, "hero.gotCells"), { n: cells, name: heroName(lang, hero) }),
-    parts: [{ icon: line("heroCells"), text: signed(lang, cells) }],
   };
 }
 
