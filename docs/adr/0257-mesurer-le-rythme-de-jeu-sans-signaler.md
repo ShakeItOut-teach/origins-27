@@ -5,6 +5,7 @@ Branche `rythmes-mesure`, partie de `prochaine-version` (`5cbee430`). Première 
 Suite des ADR 0018 (D3 : « Les reçus d'ordres traités (`ordres`) : 7 jours » ; cet effacement vient dans une autre branche), 0054 (une donnée
 personnelle gardée 30 jours et dite dans la page de confidentialité ; « la même IP seule ne fait qu'un signalement, que le propriétaire
 regarde ») et 0214 (une purge bornée, après une visite).
+Changée en partie par l'ADR 0267 (29/12/2026) : le détail des actions part après sept jours, sans toucher aux jours pas encore comptés ; la page de confidentialité le dit.
 Aucune sauvegarde changée, aucune dépendance. Aucun appel de plus par ordre, mais une écriture d'index de plus (voir « Coût »).
 
 ## Contexte

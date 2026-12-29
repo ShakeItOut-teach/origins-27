@@ -565,6 +565,7 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
 - **Rôle :** backend-senior
 - **Fichiers :** nouvelle migration (`purger()`, `pg_cron`, index `ordres (recu_le)`),
   `supabase/tests/acces.sql`
+- **Avancement :** `ordres` est fait (ADR 0267, 29/12/2026), après une visite et sans `pg_cron`. Les autres tables restent.
 - **Constat :** aucune purge pour `ordres`, `presences`, `attaques`, `espionnages`, `renforts`,
   `prises`, `votes_chef`, `guerres`, `vitrines` (`mig/20261123000001`:20-26,
   `mig/20261127000001`:8-69). `ordres` seule atteindra des milliards de lignes.
@@ -1427,7 +1428,8 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
   grossit sans limite (un ordre de touchers toutes les 800 ms).
 - **Terminé quand :** file gardée sur l'appareil (clé versionnée de R-40) et rejouée au
   démarrage ; touchers fusionnés dans la limite du schéma ; test « file relue après
-  redémarrage ».
+  redémarrage ». La file gardée garde aussi l'heure du premier essai de chaque ordre : passé
+  `ORDER_RECEIPTS.resendDays`, il ne repart pas (ADR 0267).
 - **Attend :** R-40
 - **Écarts couverts :** socle n° 7
 

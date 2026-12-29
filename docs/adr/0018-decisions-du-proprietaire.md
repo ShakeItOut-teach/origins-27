@@ -5,6 +5,8 @@ Date : 2026-11-29 · État : acceptée (réponses du propriétaire du 29/11/2026
 D1 cite l'apprivoisement : il n'existe plus (ADR 0170, 23/12/2026) ; la règle vaut pour les
 chasses.
 
+D3 : l'effacement de `ordres` après 7 jours est construit par l'ADR 0267 (29/12/2026).
+
 ## Contexte
 
 Le plan de mise aux règles (`docs/plans/2026-11-29-mise-aux-regles.md`) posait sept questions
