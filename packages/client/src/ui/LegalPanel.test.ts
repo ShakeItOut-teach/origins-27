@@ -1,5 +1,6 @@
 import { CHEAT, FRIENDS, PLAYER_NAME, VISITORS } from "@o27/data";
 import { NAME_REPORTS } from "@o27/data/name-reports";
+import { RHYTHM } from "@o27/data/rhythm";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
@@ -25,6 +26,25 @@ describe("la page de confidentialité", () => {
     expect(html).toContain(">Against cheating</h3>");
     expect(html).toContain(`${String(CHEAT.markDays)} days`);
     expect(html).not.toContain("{days}");
+  });
+
+  it("dit le résumé du rythme de jeu : quoi, pourquoi, combien de temps (ADR 0257)", () => {
+    const [fr, en] = (["fr", "en"] as const).map((lang) =>
+      renderToStaticMarkup(createElement(LegalPanel, { lang })),
+    );
+    const days = String(RHYTHM.keepDays);
+    expect(fr).toContain("Pour repérer les robots qui jouent seuls");
+    expect(fr).toContain("la plus longue pause");
+    expect(fr).toContain(`Ce résumé est effacé au bout de ${days} jours, ou avec votre compte.`);
+    expect(fr).toContain("Il ne punit personne");
+    expect(en).toContain("To spot bots that play on their own");
+    expect(en).toContain("the longest break");
+    expect(en).toContain(`This summary is deleted after ${days} days, or with your account.`);
+    expect(en).toContain("It punishes no one");
+    for (const html of [fr, en]) {
+      expect(html).not.toContain("{rhythmDays}");
+      expect(html).not.toMatch(/7 (jours|days)[^.]*action/);
+    }
   });
 
   it("dit ce que le lien d'ami garde, combien de temps, et la triche entre amis (ADR 0216)", () => {

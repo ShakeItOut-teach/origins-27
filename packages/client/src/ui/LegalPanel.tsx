@@ -1,6 +1,7 @@
 import { CHEAT, FRIENDS, PLAYER_NAME, VISITORS } from "@o27/data";
 import { enLegal, frLegal } from "@o27/data/legal";
 import { NAME_REPORTS } from "@o27/data/name-reports";
+import { RHYTHM } from "@o27/data/rhythm";
 import type { LegalTextKey } from "@o27/data/legal";
 import { DISCORD_URL } from "../game/config";
 import { fillText, translate } from "../game/text";
@@ -17,6 +18,7 @@ const HOLES = {
   nameDays: PLAYER_NAME.formerDays,
   nameVisitorDays: PLAYER_NAME.visitorDays,
   reportDays: NAME_REPORTS.keepDays,
+  rhythmDays: RHYTHM.keepDays,
 };
 const PARTS = ["game", "fair", "age", "data", "names", "mark", "where", "rights"] as const;
 

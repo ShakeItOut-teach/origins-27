@@ -313,6 +313,7 @@ export interface Community {
   readonly friends: (request: FriendsRequest) => Promise<Response>;
   readonly playerName: (request: NameRequest) => Promise<Response>;
   readonly reportedNames: (request: NameJudgeRequest) => Promise<Response>;
+  readonly rhythms: () => Promise<Response>;
 }
 
 function shares(value: unknown): Share[] {
@@ -388,6 +389,7 @@ export function createCommunity(
     friends: (request) => call("amis", request),
     playerName: (request) => call("nom", request),
     reportedNames: (request) => call("noms", request),
+    rhythms: () => call("stats", { rythmes: true }),
     async sendFeedback(feedback) {
       try {
         const response = await call("avis", feedback);

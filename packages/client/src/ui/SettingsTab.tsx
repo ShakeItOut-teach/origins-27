@@ -70,7 +70,7 @@ export function SettingsTab(props: Props) {
         <PassageInstall lang={lang} door={installer.passage} />
       )}
       <NotifyPanel shown={panel === "notify"} {...{ lang, tier, community }} />
-      {panel === "stats" && stats !== null && <StatsPanel stats={stats} lang={lang} />}
+      {panel === "stats" && stats !== null && <StatsPanel {...{ stats, community, lang }} />}
       {panel === "cheat" && cheat !== null && (
         <CheatPanel
           view={cheat}

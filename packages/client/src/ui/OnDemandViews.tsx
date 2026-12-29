@@ -35,7 +35,7 @@ import type { RankingSheet as RankingSheetNow } from "./RankingSheet";
 import type { ResearchView as ResearchViewNow } from "./ResearchView";
 import type { RivalsView as RivalsViewNow } from "./RivalsView";
 import type { SanctionSheet as SanctionSheetNow } from "./SanctionSheet";
-import type { StatsPanel as StatsPanelNow } from "./StatsPanel";
+import type { GuardStats as GuardStatsNow } from "./GuardStats";
 import type { TournamentSection as TournamentSectionNow } from "./TournamentSection";
 import { StillPlate } from "./StillPlate";
 
@@ -112,7 +112,7 @@ const rivalsView = createPart(() => import("./RivalsView").then((module) => modu
 const sanctionSheet = createPart(() =>
   import("./SanctionSheet").then((module) => module.SanctionSheet),
 );
-const statsPanel = createPart(() => import("./StatsPanel").then((module) => module.StatsPanel));
+const statsPanel = createPart(() => import("./GuardStats").then((module) => module.GuardStats));
 const tournamentSection = createPart(() =>
   import("./TournamentSection").then((module) => module.TournamentSection),
 );
@@ -263,7 +263,7 @@ export function RankingSheet(props: ComponentProps<typeof RankingSheetNow>) {
 }
 
 /** Les statistiques du jeu, ouvertes depuis « Ma partie ». */
-export function StatsPanel(props: ComponentProps<typeof StatsPanelNow>) {
+export function StatsPanel(props: ComponentProps<typeof GuardStatsNow>) {
   return <OnDemand part={statsPanel} props={props} />;
 }
 
