@@ -323,6 +323,7 @@ describe("les coffres d'ami qui attendent", () => {
       const queue = createOrderQueue({
         newId: () => `ordre-${String(ids.length)}`,
         adopt: () => undefined,
+        lost: () => undefined,
         send: (id) => {
           ids.push(id);
           return ids.length === 1

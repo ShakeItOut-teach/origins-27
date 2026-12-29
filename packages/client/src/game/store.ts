@@ -1,11 +1,3 @@
-/**
- * Couche de jeu du client.
- *
- * Sans serveur (développement, tests) : la partie tourne sur le moteur dans le navigateur.
- * Avec serveur : le moteur local sert à prévoir l'effet d'un ordre tout de suite, puis
- * l'écran s'aligne sur la réponse du serveur, qui fait foi. Les ordres partent un par un,
- * dans l'ordre ; un envoi raté est réessayé avec le même identifiant, donc jamais compté deux fois.
- */
 import { advance, applyOrder, awaitsDuel, createPlayer, stampPresence, sortiesOf } from "@o27/core";
 import type { AbsenceNews, AbsenceSummary, GameEvent, OrderResult, PlayerState } from "@o27/core";
 import type { FriendRaidsRead, Order, RaidingFriendRead, SanctionNoticeRead } from "@o27/data";
@@ -357,11 +349,6 @@ export function createStore(deps: StoreDeps): GameStore {
     notify();
   };
 
-  const orders = queueOf(
-    deps,
-    follow.watching(() => duelsAwaited(state), adopt),
-  );
-
   /**
    * Une visite au serveur. `tell` : à l'ouverture et au retour de la page, elle raconte le bilan.
    * `leave` : la page se cache, elle ne pose que le cliché, et cesse au retour. `follow` : le
@@ -386,6 +373,11 @@ export function createStore(deps: StoreDeps): GameStore {
       },
     );
   };
+
+  const orders = queueOf(
+    { ...deps, visit },
+    follow.watching(() => duelsAwaited(state), adopt),
+  );
 
   return {
     getState: () => state,

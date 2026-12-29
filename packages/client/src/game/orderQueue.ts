@@ -1,9 +1,3 @@
-/**
- * La file des ordres vers le serveur, sortie telle quelle de `store.ts` : les touchers sont
- * regroupés, les ordres partent un par un, dans l'ordre ; un envoi raté est réessayé avec le même
- * identifiant, donc jamais compté deux fois. Ses tests sont ceux du jeu branché sur le serveur
- * (`remote.test.ts`).
- */
 import { DAY_MS } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { ORDER_RECEIPTS } from "@o27/data";
@@ -97,7 +91,8 @@ const changesZone = (order: Order | undefined): boolean =>
   order?.type === "migrate" || order?.type === "descend";
 
 export function createOrderQueue(deps: {
-  readonly send: (orderId: string, order: Order) => Promise<OrderReply>;
+  readonly send: (orderId: string, order: Order) => Promise<OrderReply | null>;
+  readonly lost: () => void;
   readonly newId: () => string;
   readonly adopt: (server: PlayerState) => void;
 }): OrderQueue {
@@ -120,10 +115,13 @@ export function createOrderQueue(deps: {
       (reply) => {
         inFlight = false;
         queue.shift();
-        while (reply.refused && queue[0]?.linked === true) queue.shift();
-        refusals.note(head.order, reply);
-        deps.adopt(reply.state);
-        head.answer?.(!reply.refused);
+        while (reply?.refused !== false && queue[0]?.linked === true) queue.shift();
+        if (reply === null) deps.lost();
+        else {
+          refusals.note(head.order, reply);
+          deps.adopt(reply.state);
+        }
+        head.answer?.(reply?.refused === false);
         refusals.tell();
         pump();
       },
@@ -179,31 +177,32 @@ export function createOrderQueue(deps: {
 }
 
 interface QueueDeps {
-  readonly remote?: {
-    readonly sendOrder: (id: string, order: Order) => Promise<OrderReply>;
-    readonly fetchState: () => Promise<Pick<OrderReply, "state">>;
-  };
+  readonly remote?: { readonly sendOrder: (id: string, order: Order) => Promise<OrderReply> };
   readonly newId?: () => string;
   readonly clock: () => number;
+  readonly visit: (kind: "tell") => void;
 }
 
 function sendWhileKnown(remote: NonNullable<QueueDeps["remote"]>, clock: () => number) {
   let first = { id: "", at: 0 };
-  return async (id: string, order: Order): Promise<OrderReply> => {
+  return (id: string, order: Order): Promise<OrderReply | null> => {
     if (first.id !== id) first = { id, at: clock() };
-    if (clock() - first.at < ORDER_RECEIPTS.resendDays * DAY_MS) return remote.sendOrder(id, order);
-    const { state } = await remote.fetchState();
-    return { state, refused: true };
+    const known = clock() - first.at < ORDER_RECEIPTS.resendDays * DAY_MS;
+    if (known || order.type === "takeFriendChests") return remote.sendOrder(id, order);
+    return Promise.resolve(null);
   };
 }
 
 export function queueOf(
-  { remote, newId, clock }: QueueDeps,
+  { remote, newId, clock, visit }: QueueDeps,
   adopt: (server: PlayerState) => void,
 ): OrderQueue | null {
   if (remote === undefined) return null;
   return createOrderQueue({
     send: sendWhileKnown(remote, clock),
+    lost: () => {
+      visit("tell");
+    },
     newId: newId ?? (() => crypto.randomUUID()),
     adopt,
   });
