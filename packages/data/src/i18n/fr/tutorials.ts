@@ -56,7 +56,7 @@ export const frTutorials = {
   "tuto.Chest.title": "Ouvrir un coffre",
   "tuto.Chest.goal": "Réussissez une quête, ouvrez son coffre.",
   "tuto.Chest.know":
-    "Chaque jour, de nouvelles quêtes. Leurs coffres de héros attendent dans le {o:symbiosome} ; un coffre oublié à minuit, dans la {o:vacuole}.",
+    "Chaque jour, de nouvelles quêtes. Leurs coffres de héros attendent dans le {o:symbiosome} ; un coffre oublié la veille, dans la {o:vacuole}.",
   "tuto.HeroGrowth.title": "Faire grandir un héros",
   "tuto.HeroGrowth.goal": "Ouvrez l’équipe de vos héros, dans le {o:symbiosome}.",
   "tuto.HeroGrowth.know":
@@ -101,7 +101,7 @@ export const frTutorials = {
   "tuto.Rank.title": "Votre rang",
   "tuto.Rank.goal": "Trouvez votre rang.",
   "tuto.Rank.know":
-    "Chaque minuit sauf le dernier, votre ligue vous récompense. Le concours, lui, peut donner des coffres de héros.",
+    "Chaque jour sauf le dernier, votre ligue vous récompense. Le concours, lui, peut donner des coffres de héros.",
   "tuto.Contest.title": "Le concours",
   "tuto.Contest.goal": "Ouvrez le concours de la semaine.",
   "tuto.Contest.know":

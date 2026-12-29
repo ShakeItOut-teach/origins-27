@@ -8,6 +8,8 @@ export const enUpdates = {
     "Some nearby harvests come back much sooner, and their places rest for less time.",
   "update.steadyHarvest":
     "The automatic harvest keeps {energyKept} energy for you. After your first hour, it leaves again on its own when energy is full and there is room, for up to {autoAway}\u00A0h without you. Was it already on? Send a harvest to start it.",
+  "update.pointsTold":
+    "A “?” next to the name of each ranking, and of the contest of the week, says what earns points. Until somebody scores in a ranking, nobody has a rank there.",
   "update.contestHours":
     "The hero chests of the ranking move to the contest of the week: the top {contestChestTop} win some, {contestMost} for first place. The top {contestTop} of the contest also win {contestLow} to {contestHigh} hours of production of the cell ranked in the middle of the ocean. The last contest of the season gives nothing.",
   "update.rankFinish":

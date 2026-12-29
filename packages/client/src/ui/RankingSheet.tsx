@@ -3,13 +3,16 @@ import type { PlayerState, RankRow } from "@o27/core";
 import { RANKING_IDS } from "@o27/data";
 import type { RankingId, TextKey } from "@o27/data";
 import { useState } from "react";
-import { leaguePays } from "../game/leagueReward";
+import { leagueClosesIn, leaguePays } from "../game/leagueReward";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
+import { useLegend } from "../game/useLegend";
 import { EdgeTabs } from "./EdgeTabs";
 import { RANKING_ICONS } from "../game/pageIcons";
+import { LegendButton } from "./IconLegend";
 import { LeagueCard } from "./LeagueCard";
 import { PlayerSheet } from "./PlayerSheet";
+import { RankLegend } from "./RankLegend";
 import { RankLine } from "./RankLine";
 import { SheetFrame } from "./SheetFrame";
 import "./RankingSheet.css";
@@ -35,6 +38,8 @@ export function RankingSheet({ state, lang, onClose }: Props) {
   const { rows, mine } = ranking(state, category);
   const gain = leagueGain(ranking(state, "power"));
   const shown = shownRows(rows, mine);
+  const started = (rows[0]?.score ?? 0) > 0;
+  const legend = useLegend("legendRanking", category);
 
   return (
     <SheetFrame
@@ -54,23 +59,28 @@ export function RankingSheet({ state, lang, onClose }: Props) {
         }))}
         current={category}
         onPick={setCategory}
+        before={
+          <LeagueCard {...{ lang, gain }} left={leaguePays(state) ? leagueClosesIn(state) : null} />
+        }
+        aside={<LegendButton legend={legend} label={t("points.about")} testId="ranking-legend" />}
       >
-        <LeagueCard {...{ lang, gain }} pays={leaguePays(state)} />
-        <p className="sheet-role">{t(`ranking.${category}.text`)}</p>
+        <RankLegend {...{ state, lang, category, legend }} />
         <ol className="rank-list" data-testid="ranking-list">
           {shown.map((row, index) => (
             <RankLine
               key={row.slot}
-              {...{ state, lang, row }}
+              {...{ state, lang, row, started }}
               gap={index > 0 && row.rank - (shown[index - 1]?.rank ?? 0) > 1}
               onOpen={setOpened}
             />
           ))}
         </ol>
         <p className="sheet-role" data-testid="ranking-mine">
-          {t("label.rank")
-            .replace("{n}", String(mine.rank))
-            .replace("{total}", String(rows.length))}
+          {started
+            ? t("label.rank")
+                .replace("{n}", String(mine.rank))
+                .replace("{total}", String(rows.length))
+            : t("ranking.nobody")}
         </p>
         {state.crowd !== undefined && (
           <p className="sheet-role" data-testid="ranking-humans">

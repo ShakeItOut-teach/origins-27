@@ -13,13 +13,14 @@ interface Props {
   readonly lang: Lang;
   readonly row: RankRow;
   readonly gap: boolean;
+  readonly started: boolean;
   readonly onOpen: (slot: number) => void;
 }
 
-function Cells({ state, lang, row }: Pick<Props, "state" | "lang" | "row">) {
+function Cells({ state, lang, row, started }: Omit<Props, "gap" | "onOpen">) {
   return (
     <>
-      <span className="rank-place">{row.rank}</span>
+      <span className="rank-place">{started ? row.rank : translate(lang, "ranking.unranked")}</span>
       <span className="rank-face">
         <PlayerFace look={rowLook(state, row)} size="icon" />
       </span>
@@ -32,9 +33,9 @@ function Cells({ state, lang, row }: Pick<Props, "state" | "lang" | "row">) {
   );
 }
 
-export function RankLine({ state, lang, row, gap, onOpen }: Props) {
+export function RankLine({ state, lang, row, gap, started, onOpen }: Props) {
   const look = `rank-row rank-line${row.me ? " is-me" : ""}${gap ? " has-gap" : ""}`;
-  const cells = <Cells {...{ state, lang, row }} />;
+  const cells = <Cells {...{ state, lang, row, started }} />;
   if (row.me) {
     return (
       <li className={look} data-testid="ranking-me" data-rank={row.rank}>

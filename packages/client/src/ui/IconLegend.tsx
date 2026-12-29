@@ -59,7 +59,7 @@ export function IconLegend(props: {
       <ul className="legend-list" data-testid="legend-entries">
         {props.entries.map((entry) => (
           <li key={entry.id} data-legend={entry.id}>
-            <span className="legend-icon" aria-hidden="true">
+            <span className="legend-icon" aria-hidden={entry.spoken === true ? undefined : true}>
               {entry.mark !== undefined ? (
                 <span className={entry.look ?? "legend-mark"}>{entry.mark}</span>
               ) : entry.icon === null ? (

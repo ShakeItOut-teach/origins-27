@@ -1,12 +1,23 @@
-import { contestBoard, contestChests, contestGain, contestProgress, ranking } from "@o27/core";
+import {
+  contestBoard,
+  contestChests,
+  contestGain,
+  contestProgress,
+  ranking,
+  withCrowd,
+} from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { BALANCE } from "@o27/data";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
+import type * as rewardTexts from "../game/contestReward";
+import { humanCard } from "../game/human.fixture";
 import { atRank } from "../game/leagueRank.fixture";
-import { formatAmount, translate } from "../game/text";
+import { fillText, formatAmount, formatCountdown, translate } from "../game/text";
 import type { Lang } from "../game/text";
+import { declared } from "../game/sheetRules";
+import { readSheet } from "../game/tokenSheet.fixture";
 import { ContestSheet } from "./ContestSheet";
 
 const held = { open: false, gestures: [] as string[] };
@@ -23,6 +34,22 @@ vi.mock("../game/useLegend", () => ({
     };
   },
 }));
+
+const prepared = vi.hoisted(() => vi.fn());
+vi.mock("../game/contestReward", async (original) => {
+  const real = await original<typeof rewardTexts>();
+  return {
+    ...real,
+    contestNext: (...about: Parameters<typeof real.contestNext>) => {
+      prepared("next");
+      return real.contestNext(...about);
+    },
+    contestPlaces: (lang: Lang) => {
+      prepared("places");
+      return real.contestPlaces(lang);
+    },
+  };
+});
 
 const LANGS: readonly Lang[] = ["fr", "en"];
 
@@ -96,13 +123,14 @@ describe("les gains du concours à l'écran (ADR 0259)", () => {
 
   it.each(LANGS)("le « ? » nomme chaque icône et dit d'où viennent les ressources (%s)", (lang) => {
     const html = page(atContestRank(1), lang, true);
+    const rewards = html.slice(html.lastIndexOf('class="legend"'));
     const [first, last] = [BALANCE.contest.rewards[0], BALANCE.contest.rewards.at(-1)];
-    const named = [...html.matchAll(/data-legend="(\w+)"/g)].map(([, icon]) => icon);
+    const named = [...rewards.matchAll(/data-legend="(\w+)"/g)].map(([, icon]) => icon);
     const shown = rowsOf(html).flatMap((row) =>
       [...row.matchAll(/data-icon="(\w+)"/g)].map(([, icon]) => icon),
     );
     expect(named).toEqual([...new Set(shown)]);
-    const middle = /class="contest-middle">([^<]*)</.exec(html)?.[1] ?? "";
+    const middle = /class="contest-middle">([^<]*)</.exec(rewards)?.[1] ?? "";
     expect(html).toMatch(/un nombre par rang|one number per rank/);
     expect(middle).toContain(String(first?.productionHours));
     expect(middle).toContain(String(last?.productionHours));
@@ -111,16 +139,66 @@ describe("les gains du concours à l'écran (ADR 0259)", () => {
   });
 
   it("légende fermée, rien n'est calculé pour elle (F-16)", () => {
+    prepared.mockClear();
     expect(page(atContestRank(1))).not.toContain("data-legend");
+    expect(prepared).not.toHaveBeenCalled();
+    page(atContestRank(1), "fr", true);
+    expect(prepared.mock.calls.flat()).toEqual(["next", "places"]);
   });
 
-  it.each(LANGS)("le texte dit combien de places gagnent (%s)", (lang) => {
-    const role = /class="sheet-role">([^<]*)</.exec(page(atContestRank(1), lang))?.[1] ?? "";
-    expect(role).toContain(String(BALANCE.contest.top));
-    expect(role).not.toMatch(/\{|cinquante|fifty/);
+  const during = (week: number, lang: Lang, open = false): string =>
+    page({ ...atRank(1, week * 7 + 1), contest: { week, base: 0 } }, lang, open);
+  const legendOf = (html: string): string =>
+    html.split('data-testid="contest-legend"')[1]?.split('data-testid="contest-counts"')[0] ?? "";
+
+  it.each(LANGS)(
+    "la page nomme le concours, son numéro et ce qu'il compte (%s, ADR 0263)",
+    (lang) => {
+      BALANCE.contest.themes.forEach((theme, week) => {
+        const html = during(week, lang);
+        expect(html).toContain(`${translate(lang, `contest.theme.${theme}`)}</h3>`);
+        expect(html).toContain(translate(lang, `contest.counts.${theme}`));
+        expect(html).toContain(
+          lang === "fr" ? `Concours ${String(week + 1)} sur 4` : `Contest ${String(week + 1)} of 4`,
+        );
+        expect(html).not.toContain("data-legend");
+      });
+    },
+  );
+
+  it.each(LANGS)(
+    "son « ? » dit les points, la différence avec le Classement et la suite (%s)",
+    (lang) => {
+      BALANCE.contest.themes.forEach((theme, week) => {
+        const said = legendOf(during(week, lang, true));
+        const name = translate(lang, "points.about");
+        expect(said).toContain(`role="region" aria-label="${name}"`);
+        expect(during(week, lang)).toMatch(
+          new RegExp(`aria-label="${name}"[^>]*data-testid="contest-legend"`),
+        );
+        expect(said).toContain('<span class="legend-icon"><span class="legend-count">+');
+        expect(said).not.toContain('aria-hidden="true"><span class="legend-count"');
+        expect(said.includes(translate(lang, "points.lost"))).toBe(theme !== "loot");
+        expect(said).toContain(translate(lang, "contest.text"));
+        expect(said).toContain("legend-count");
+        expect(said).not.toMatch(/\{\w/);
+        const next = BALANCE.contest.themes[week + 1];
+        const paid = next !== undefined;
+        expect(said.includes(String(BALANCE.contest.top))).toBe(paid);
+        expect(/ni coffre|no chest/.test(said)).toBe(paid);
+        if (next !== undefined) expect(said).toContain(translate(lang, `contest.theme.${next}`));
+      });
+      expect(held.gestures).toContain("legendContestPoints");
+    },
+  );
+
+  it("le « ? » des récompenses nomme aussi le concours", () => {
+    expect(during(1, "fr", true)).toContain(
+      '<strong>Cellules filles</strong><p class="contest-middle"',
+    );
   });
 
-  it.each(LANGS)("au dernier concours, ni gain ni « ? » : la page dit pourquoi (%s)", (lang) => {
+  it.each(LANGS)("au dernier concours, ni gain ni coffre : la page dit pourquoi (%s)", (lang) => {
     const last = (day: number) =>
       page({ ...atRank(1, day), contest: { week: Math.floor((day - 1) / 7), base: 0 } }, lang);
     expect(last(21)).toContain('data-testid="contest-rewards"');
@@ -133,6 +211,39 @@ describe("les gains du concours à l'écran (ADR 0259)", () => {
       expect(html).not.toContain('data-testid="contest-own"');
       expect(html).toContain('data-testid="contest-list"');
     }
+  });
+
+  it.each(LANGS)("le nom du concours domine, son numéro n'alerte de rien (%s)", (lang) => {
+    const state = { ...atRank(1, 8), contest: { week: 1, base: 0 } };
+    const html = page(state, lang);
+    const left = formatCountdown((contestBoard(state)?.endsAt ?? 0) - state.now, lang);
+    const when = fillText(translate(lang, "contest.when"), { n: 2, total: 4, t: left });
+    expect(html).toContain(`class="sheet-level" data-testid="contest-left">${when}</p>`);
+    expect(html.split('data-testid="contest-theme">')[1]?.split("</h3>")[0]).toContain(
+      'width="20"',
+    );
+    const sheet = readSheet("../ui/ContestSheet.css");
+    expect(declared(sheet, ".contest-name", "font-size")).toBe("var(--font-size-6)");
+    expect(declared(sheet, ".contest-name", "line-height")).toBe("1.1");
+  });
+
+  const atStart = (): PlayerState => ({ ...atRank(1, 8), contest: { week: 1, base: 1e12 } });
+
+  it.each(LANGS)("sans aucun point, ni rang ni gain à soi au concours (%s)", (lang) => {
+    expect(contestBoard(atStart())?.rows[0]?.score).toBe(0);
+    const html = page(atStart(), lang);
+    expect(html).toContain(translate(lang, "ranking.nobody"));
+    expect(html.split("<span>–</span>")).toHaveLength(BALANCE.contest.top + 1);
+    expect(html).not.toContain('data-testid="contest-own"');
+    expect(html).not.toContain("is-mine");
+    expect(html).toContain('data-testid="contest-rewards"');
+  });
+
+  it("au premier point d'un autre, le rang revient, mais aucun gain n'est annoncé à zéro", () => {
+    const card = { ...humanCard(9), week: 1, contest: 40 };
+    const html = page(withCrowd(atStart(), { cards: [card] }));
+    expect(html).toContain("rang 2");
+    expect(html).not.toContain('data-testid="contest-own"');
   });
 
   it("sans concours en cours, les gains restent lisibles, et aucune ligne n'est à soi", () => {

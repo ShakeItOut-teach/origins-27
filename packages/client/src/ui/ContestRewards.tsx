@@ -47,8 +47,9 @@ export function ContestRewards(props: {
   readonly state: PlayerState;
   readonly lang: Lang;
   readonly rank: number | null;
+  readonly name: string | null;
 }) {
-  const { state, lang, rank } = props;
+  const { state, lang, rank, name } = props;
   const legend = useLegend("legendContest");
   const ocean = ranking(state, "power");
   const own = contestOwn(lang, ocean, rank);
@@ -63,7 +64,12 @@ export function ContestRewards(props: {
         legend={legend}
         label={translate(lang, "legend.title")}
         entries={legend.open ? contestLegend(lang, bands) : []}
-        lead={<p className="contest-middle">{contestMiddle(lang)}</p>}
+        lead={
+          <>
+            {name !== null && <strong>{name}</strong>}
+            <p className="contest-middle">{contestMiddle(lang)}</p>
+          </>
+        }
       />
       {own !== null && (
         <div className="contest-own" data-testid="contest-own">

@@ -1,4 +1,4 @@
-import { seasonDay } from "@o27/core";
+import { DAY_MS, seasonDay } from "@o27/core";
 import type { LeagueGain, PlayerState } from "@o27/core";
 import { SEASON_DAYS } from "@o27/data";
 import { chestGains } from "./chestGains";
@@ -11,6 +11,10 @@ import { tutorialText } from "./tutorial";
 
 export function leaguePays(state: PlayerState): boolean {
   return seasonDay(state, state.now) < SEASON_DAYS;
+}
+
+export function leagueClosesIn(state: PlayerState): number {
+  return state.seasonStart + seasonDay(state, state.now) * DAY_MS - state.now;
 }
 
 export function leagueGains(lang: Lang, gain: LeagueGain): ChestGain[] {

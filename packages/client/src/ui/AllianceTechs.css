@@ -80,7 +80,7 @@
 }
 
 @media (max-height: 700px) {
-  .edge-page:has(.donation-panel) .edge-title {
+  .edge-page:has(.donation-panel) .edge-head {
     min-height: 32px;
   }
 

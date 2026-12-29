@@ -8,6 +8,8 @@ sont à confirmer. Branche `coffres-du-concours`, partie de `main` (00baf24d, sa
 **Complétée par l'ADR 0262** (29/12/2026) : ces coffres de héros sont les seuls qu'un classement donne ; celui de minuit n'en donne plus. Les mesures ci-dessous
 comptent encore les siens.
 
+Changé en partie par l'ADR 0263 (29/12/2026) : la page commence par le nom du concours et son « ? », qui dit les points ; ce « ? » reste au dernier concours, sans celui des récompenses.
+
 ## Contexte
 
 Le premier du concours gagnait 1 500 sucres, 1 000 briques et 300 protéines, toute la saison. Au jour 21, une cellule du milieu de

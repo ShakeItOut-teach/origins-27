@@ -109,7 +109,7 @@ const SEEN = `(() => {
 const problem = (bad, text) => (bad ? [text] : []);
 
 const GAINS = `(() => {
-  const head = document.querySelector('${byId("contest-rewards")}').parentElement.querySelector(".contest-head");
+  const head = document.querySelector('${byId("contest-rewards")}').parentElement.querySelector(".contest-head:has(.sheet-title)");
   head.scrollIntoView({ block: "start" });
   scrollBy(0, -190);
 })()`;
@@ -216,8 +216,11 @@ async function guide(page, size) {
   return said;
 }
 
+const CHESTS_TOLD = /(coffres de héros|hero chests)/i;
+
 const NEWS = `(() => {
-  const note = document.querySelector('${byId("updates")} li');
+  const list = [...document.querySelectorAll('${byId("updates")} li')];
+  const note = list.find((one) => ${String(CHESTS_TOLD)}.test(one.textContent));
   note?.scrollIntoView({ block: "center" });
   return note?.textContent ?? "";
 })()`;
@@ -239,7 +242,7 @@ async function texts(page, size) {
   const said = [answer, told, note];
   for (const one of said) console.log(`      ${one}`);
   return said.flatMap((one) =>
-    problem(!/(coffres de héros|hero chests)/i.test(one) || /[{}]/.test(one), `texte : ${one}`),
+    problem(!CHESTS_TOLD.test(one) || /[{}]/.test(one), `texte : ${one}`),
   );
 }
 
