@@ -2,7 +2,7 @@
 export const frRanking = {
   "quest.tapSugar": "Récoltez {n} sucres en touchant la cellule",
   "quest.build": "Chantiers à terminer : {n}",
-  "quest.upgradeStore": "Améliorez la Réserve",
+  "quest.upgradeStore": "Améliorez l’organite de votre choix",
   "quest.expeditions": "Ramenez {n} récoltes",
   "quest.bricksFromMap": "Récoltez {n} briques sur la carte",
   "quest.sugarFromMap": "Récoltez {n} sucres sur la carte",

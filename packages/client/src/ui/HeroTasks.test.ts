@@ -8,6 +8,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import type { ChestLoot } from "../game/chestLoot";
 import { mountLive } from "../game/liveHooks.fixture";
+import { isScience, setScience } from "../game/text";
 import { HeroSheet } from "./HeroSheet";
 import { HeroTasks } from "./HeroTasks";
 import { HeroesView } from "./HeroesView";
@@ -73,6 +74,30 @@ describe("les quêtes de longue sortie", () => {
       expect(html).toContain(`<strong>${harvest}</strong>`);
       expect(html).toContain(`<strong>${hunt}</strong>`);
     }
+  });
+});
+
+describe("la quête d'un organite au choix", () => {
+  it("ne nomme aucun organite, avec les mots simples comme avec ceux de la science", () => {
+    const quest = { target: 1, progress: 0, challenge: false, claimed: false };
+    const quests = { day: 1, items: [{ ...quest, id: "upgradeStore" }] as const };
+    const before = isScience();
+    for (const isTrueName of [false, true]) {
+      setScience(isTrueName);
+      for (const [lang, asked] of [
+        ["fr", "Améliorez l’organite de votre choix"],
+        ["en", "Upgrade any organelle"],
+      ] as const) {
+        const html = renderToStaticMarkup(
+          createElement(HeroTasks, {
+            state: { ...state, quests },
+            ...{ lang, taken: null, takes: 0, onClaim: () => null },
+          }),
+        );
+        expect(html).toContain(`<strong>${asked}</strong>`);
+      }
+    }
+    setScience(before);
   });
 });
 

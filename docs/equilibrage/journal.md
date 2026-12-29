@@ -7038,3 +7038,28 @@ jour 20, rouge. Réglages qui ne suffisent pas à faire rougir le contrôle vis�
 **Pour rejouer :** `C:/Users/thier/Desktop/origins-27/reports/debut-sans-attente/absence-et-48-mondes/LISEZ-MOI.txt`, hors du dépôt.
 
 **Pas mesuré :** un océan plein d'humains, les attaques subies en cours de saison par qui vient peu, et de vrais joueurs dans leur première heure.
+
+## 2026-12-29 — Une quête du jour laisse choisir l'organite (ADR 0264)
+
+**Demande.** Le propriétaire, le 29/12/2026 : « Au lieu de seulement la vacuole a augmenter, proposons un bâtiment et ça validera ».
+
+**Changement.** Aucun chiffre. Tout chantier d'organite terminé finit la quête qui demandait la Réserve, et elle ne sort jamais le même jour que « Chantiers à terminer ». Le tirage du jour change.
+
+**Mesure**, 48 mondes, moyenne, `main` (`114d2e96`) → maintenant. Quatre visites, deux visites : une attaque par jour au plus ; récolteur, une visite : aucune.
+
+| Rythme         | quête finie, par saison | coffres de héros | tout au rang 20 | sortie des eaux | puissance finale  |
+| -------------- | ----------------------- | ---------------- | --------------- | --------------- | ----------------- |
+| dix visites    | 3,5 → 6,8               | 358 → 360        | 22,6 → 22,5     | 23,7 → 23,5     | 229 100 → 229 000 |
+| grand pilleur  | 3,9 → 6,9               | 362 → 365        | 22,6 → 22,5     | 23,8 → 23,6     | 260 800 → 260 800 |
+| quatre visites | 3,5 → 6,8               | 348 → 351        | 22,0 → 22,0     | 23,2 → 23,2     | 189 800 → 190 500 |
+| récolteur      | 3,7 → 6,8               | 337 → 339        | 25,6 → 25,8     | 26,3 → 26,4     | 196 300 → 197 000 |
+| deux visites   | 3,7 → 6,5               | 342 → 343        | 21,8 → 21,9     | 23,2 → 23,1     | 115 600 → 114 000 |
+| une visite     | 1,9 → 6,1               | 293 → 297        | jamais          | jamais          | 48 400 → 49 800   |
+
+**La quête se finit presque chaque fois qu'elle sort**, et rapporte de 1 à 4 coffres de héros de plus par saison. Les deux quêtes sortaient ensemble de 1,2 à 1,6 jour par saison ; plus jamais maintenant.
+Les dates et la puissance bougent moins que le hasard d'un monde à l'autre, sauf la puissance à une visite par jour, à la limite. Le récolteur sort des eaux dans 30 mondes sur 48 au lieu de 34.
+
+**Les bornes** : les huit mondes de la CI les tiennent toutes. Dans les 48 : dix visites avant le jour 22, 3 → 3, et après le jour 24, 3 → 1 ; pilleur après le jour 24, 4 → 0 ; pilleur sorti avant le jour 23,
+3 → 5, et après le jour 25, 4 → 0 ; récolteur avant le jour 25, 5 → 7. Premier du classement à dix visites, au milieu des huit mondes de la CI : 7 → 7,5 jours, pour 9 permis.
+
+**Pas mesuré** : un joueur qui choisit un organite rapide exprès pour cette quête.

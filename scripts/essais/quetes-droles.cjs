@@ -45,6 +45,13 @@ const ASKED = {
     quest("boostBuild", 1, 0),
     quest("startEvolution", 1, 0),
   ],
+  organite: [
+    quest("upgradeStore", 1, 0),
+    quest("tapSugar", 8_000_000, 3_000_000),
+    quest("farExpedition", 1, 0),
+    quest("winHunts", 2, 2),
+    quest("trainCells", 5, 2),
+  ],
 };
 
 const finished = (items) => items.map((one) => ({ ...one, progress: one.target }));
@@ -53,6 +60,7 @@ const PAGES = {
   ...ASKED,
   "allie-faites": finished(ASKED.allie),
   "autres-faites": finished(ASKED.autres),
+  "organite-fait": finished(ASKED.organite),
 };
 
 const change = (items) => `
@@ -114,9 +122,22 @@ const NEWS = `(() => {
   return list;
 })()`;
 
+const FREE = {
+  fr: /^Améliorez l’organite de votre choix$/,
+  en: /^Upgrade any organelle$/,
+};
+
 const TOLD = {
-  fr: [/Des quêtes du jour se font avec votre alliance/, /De nouvelles quêtes du jour/],
-  en: [/Some daily quests are done with your alliance/, /New daily quests/],
+  fr: [
+    /le chantier terminé la valide/i,
+    /Des quêtes du jour se font avec votre alliance/,
+    /De nouvelles quêtes du jour/,
+  ],
+  en: [
+    /finishing the worksite completes it/i,
+    /Some daily quests are done with your alliance/,
+    /New daily quests/,
+  ],
 };
 
 async function news(page, size) {
@@ -126,7 +147,7 @@ async function news(page, size) {
   await sleep(300);
   await shoot(page, OUT, size, `${LANG}-quetes-nouveautes`);
   const told = TOLD[LANG].every((words) => list.some((note) => words.test(note)));
-  return problem(!told, `une des deux notes manque : ${list.join(" / ").slice(0, 300)}`);
+  return problem(!told, `une des notes manque : ${list.join(" / ").slice(0, 300)}`);
 }
 
 const problem = (bad, text) => (bad ? [text] : []);
@@ -153,6 +174,8 @@ async function look(page, size, name) {
     ),
     ...problem(seen.cut > 0 || seen.sideways, "un texte déborde"),
   ];
+  if (name === "organite" && !seen.named.some((text) => FREE[LANG].test(text)))
+    found.push("la quête d'un organite au choix manque");
   if (name === "autres") return [...found, ...(await news(page, size))];
   if (name !== "allie") return found;
   if (seen.see === null) return [...found, "pas de bouton vers l'allié"];

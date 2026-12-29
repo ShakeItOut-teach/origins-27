@@ -10,7 +10,7 @@ import { reachablePredators } from "./predators";
 import { foePower, maxLevelOf } from "./stats";
 import { aliveParty } from "./troop-force";
 import { HOUR_MS } from "./types";
-import type { PlayerState } from "./types";
+import type { PlayerState, Quest } from "./types";
 import { nextSeasonDayAt } from "./unlock";
 
 const allied = (state: PlayerState): boolean => state.alliance !== null;
@@ -48,7 +48,7 @@ function canBeatPredator(state: PlayerState): boolean {
 
 const RULES: Partial<Readonly<Record<QuestId, (state: PlayerState) => boolean>>> = {
   mutate: canChooseGenes,
-  upgradeStore: (state) => state.organelles.vacuole < maxLevelOf(state, "vacuole"),
+  upgradeStore: canBuild,
   build: canBuild,
   boostBuild: (state) => state.boostMs > 0 && canBuild(state),
   startEvolution: canStartEvolution,
@@ -64,4 +64,10 @@ const RULES: Partial<Readonly<Record<QuestId, (state: PlayerState) => boolean>>>
 export function feasible(state: PlayerState, id: QuestId): boolean {
   if (BALANCE.quests.pool[id].tier > state.tier) return false;
   return RULES[id]?.(state) ?? true;
+}
+
+const SAME_ACTION: readonly QuestId[] = ["build", "upgradeStore"];
+
+export function sameAsDrawn(id: QuestId, drawn: readonly Quest[]): boolean {
+  return SAME_ACTION.includes(id) && drawn.some((quest) => SAME_ACTION.includes(quest.id));
 }

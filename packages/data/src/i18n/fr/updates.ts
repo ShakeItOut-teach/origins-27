@@ -2,6 +2,8 @@
 export const frUpdates = {
   "update.fightEssences":
     "Suivez un héros\u00A0: vos combats lui donnent des essences. Se venger rapporte le plus.",
+  "update.anyOrganelle":
+    "Une quête du jour qui imposait l’organite à améliorer vous laisse maintenant le choisir. Le chantier terminé la valide, même pour un organite tout neuf.",
   "update.offeredHour":
     "Vos chantiers peuvent se finir sans attendre dès le début\u00A0: chaque saison, {boostStart} minutes d’accélérateurs de votre premier coffre servent tout de suite. Touchez «\u00A0Finir\u00A0».",
   "update.shortTrips":

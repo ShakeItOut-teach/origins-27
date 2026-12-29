@@ -6,6 +6,8 @@ Branche `quetes-plus-droles`, partie de `prochaine-version` (`28bbac63`).
 
 Complète l'ADR 0135 (les tâches du jour) et l'ADR 0242 (une quête dit ce qu'elle demande).
 
+Changée en partie par l'ADR 0264 (29/12/2026) : « Chantiers à terminer » et « Améliorez l'organite de votre choix » ne sortent jamais le même jour.
+
 Change en partie l'ADR 0082 : la minute d'« Annuler » d'une évolution se ferme quand le coffre de la quête
 qu'elle a finie est pris ou mis de côté à minuit.
 
