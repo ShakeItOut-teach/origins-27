@@ -1512,6 +1512,8 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
   (`index.html`). `sourcemap: true` publie le code source (`vite.config.ts:6`).
 - **Terminé quand :** règle à part pour `/decouvrir/*` et `/discover/*` ; sourcemaps cachées ;
   livre le contrôle **F-20 « en-têtes de sécurité du site et leur test »**.
+- **À savoir :** la page a deux scripts et un style écrits en elle (la langue, ADR 0245 ; le secours
+  d'une page vide, ADR 0260) : la politique les permet par leur empreinte, calculée à la construction.
 - **Attend :** rien
 - **Écarts couverts :** socle n° 18, 46
 
