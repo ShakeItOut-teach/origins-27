@@ -35,6 +35,7 @@ import type { SupabaseRepositories } from "./repositories";
 import { takeToken } from "./rate";
 import { asksRhythms, handleRhythms } from "./rhythm";
 import { createCrowdCache, currentSeason } from "./season";
+import { purgeOrders } from "./orderReceipts";
 import { createPurge } from "./freeze";
 import type { Purge } from "./freeze";
 import type { CrowdCache, Season } from "./season";
@@ -201,7 +202,9 @@ function purgeLater(visit: Visit): void {
       .then(() => deps.db.rpc("purger_visiteurs", visitorsPurge(deps.clock())))
       .then(report, fail)
       .then(() => deps.db.rpc("compter_rythmes", RHYTHM_COUNT))
-      .then(report, fail),
+      .then(report, fail)
+      .then(() => purgeOrders(deps))
+      .catch(fail),
   );
 }
 

@@ -11170,6 +11170,143 @@ end;
 $$;
 reset role;
 
+create function pg_temp.od (n integer) returns uuid
+language sql
+as $$ select ('eeeeeeee-0000-4000-8000-' || lpad(n::text, 12, '0'))::uuid $$;
+
+create function pg_temp.actions_gardees () returns text
+language sql
+as $$
+  select string_agg(right(o.id::text, 2), ' ' order by o.id)
+  from public.ordres o
+  where o.id between pg_temp.od(1) and pg_temp.od(99)
+$$;
+
+do $$
+declare
+  essais integer[] := '{}';
+  avant bigint;
+  lus bigint;
+begin
+  insert into public.ordres (joueur, id, resultat, recu_le)
+  select pg_temp.ry(2), pg_temp.od(l.n), '{}', now() - l.age::interval
+  from (values (1, '20 days'), (2, '8 days'), (3, '7 days 1 second'), (4, '7 days'), (5, '1 hour'))
+    as l (n, age);
+  update public.passage_rythmes set jour = pg_temp.jour_fini() + 1 where seul;
+  essais[1] := public.purger_ordres(1, 7);
+  if pg_temp.actions_gardees() is distinct from '02 03 04 05' then
+    raise exception 'ECHEC : le détail des actions ne part pas par lots, du plus ancien au plus récent : %',
+      pg_temp.actions_gardees();
+  end if;
+  avant := pg_temp.ordres_lus();
+  essais[2] := public.purger_ordres(10, 7);
+  lus := pg_temp.ordres_lus() - avant;
+  essais[3] := public.purger_ordres(10, 7);
+  if essais <> array[1, 2, 0] or pg_temp.actions_gardees() is distinct from '04 05' then
+    raise exception 'ECHEC : le détail des actions devait partir après sept jours, pas avant : %, restent %',
+      essais, pg_temp.actions_gardees();
+  end if;
+  if lus not between 2 and 20 then
+    raise exception 'ECHEC : effacer deux actions en lit % (B-12)', lus;
+  end if;
+end;
+$$;
+
+do $$
+declare
+  j constant date := pg_temp.jour_fini() - 9;
+  minuit constant timestamptz := j::timestamp at time zone 'UTC';
+  essais integer[] := '{}';
+begin
+  insert into public.ordres (joueur, id, resultat, recu_le)
+  select pg_temp.ry(2), pg_temp.od(l.n), '{}', minuit + l.quand::interval
+  from (values (11, '-24 hours -1 second'), (12, '-24 hours'), (13, '-4 hours'), (14, '6 hours'))
+    as l (n, quand);
+  update public.passage_rythmes set jour = j where seul;
+  essais[1] := public.purger_ordres(10, 7);
+  if pg_temp.actions_gardees() is distinct from '04 05 12 13 14' then
+    raise exception 'ECHEC : un jour pas encore compté, ou sa veille, est effacé : restent %',
+      pg_temp.actions_gardees();
+  end if;
+  perform pg_temp.compter_depuis(j, 1, 1);
+  if pg_temp.rythmes_lus() is distinct from '02 -9 36000 1 0 0' then
+    raise exception 'ECHEC : l''effacement change le compte du rythme : %', pg_temp.rythmes_lus();
+  end if;
+  update public.passage_rythmes set jour = j + 1 where seul;
+  essais[2] := public.purger_ordres(10, 7);
+  if pg_temp.actions_gardees() is distinct from '04 05 14' then
+    raise exception 'ECHEC : la veille d''un jour compté reste, ou ce jour part trop tôt : restent %',
+      pg_temp.actions_gardees();
+  end if;
+  update public.passage_rythmes set jour = pg_temp.jour_fini() + 1 where seul;
+  essais[3] := public.purger_ordres(10, 7);
+  if essais <> array[1, 2, 1] or pg_temp.actions_gardees() is distinct from '04 05' then
+    raise exception 'ECHEC : le retard du compte rattrapé, le détail reste : %, restent %',
+      essais, pg_temp.actions_gardees();
+  end if;
+  delete from public.rythmes_joueur;
+  begin
+    delete from public.passage_rythmes;
+    perform public.purger_ordres(10, 7);
+    raise exception 'ECHEC : le détail part sans savoir quels jours sont comptés';
+  exception when no_data_found then null;
+  end;
+end;
+$$;
+
+do $$
+declare
+  demande text;
+  le_plan text;
+begin
+  foreach demande in array array[
+    'select public.purger_ordres(0, 7)', 'select public.purger_ordres(50001, 7)',
+    'select public.purger_ordres(null, 7)', 'select public.purger_ordres(1, 6)',
+    'select public.purger_ordres(1, 31)', 'select public.purger_ordres(1, null)'
+  ] loop
+    begin
+      execute demande;
+      raise exception 'ECHEC : la base accepte %', demande;
+    exception when invalid_parameter_value then null;
+    end;
+  end loop;
+  demande := format('select v.ctid from public.ordres v where v.recu_le < %L '
+    'order by v.recu_le limit 20000 for update skip locked', now() - interval '7 days');
+  perform pg_temp.plan_par_index(demande, 'ordres', 'ordres_par_age');
+  le_plan := pg_temp.plan_de(
+    format('delete from public.ordres o where o.ctid = any (array(%s))', demande));
+  if le_plan !~ 'Tid Scan on ordres' or le_plan ~ 'Seq Scan' then
+    raise exception 'ECHEC : effacer un lot parcourt la table des ordres (B-12). Plan : %', le_plan;
+  end if;
+end;
+$$;
+
+do $$
+declare
+  un_role text;
+begin
+  foreach un_role in array array['authenticated', 'anon'] loop
+    begin
+      execute format('set local role %I', un_role);
+      perform public.purger_ordres(1, 7);
+      raise exception 'ECHEC : % efface le détail des actions', un_role;
+    exception when insufficient_privilege then null;
+    end;
+    reset role;
+  end loop;
+end;
+$$;
+
+set local role service_role;
+do $$
+begin
+  if public.purger_ordres(1, 7) is distinct from 0 then
+    raise exception 'ECHEC : le serveur n''efface pas le détail des actions';
+  end if;
+end;
+$$;
+reset role;
+
 -- 9. Suppression d'un compte : tout ce qui est au joueur s'en va ; son avis reste, sans lui.
 reset role;
 do $$

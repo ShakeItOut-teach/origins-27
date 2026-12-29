@@ -43,6 +43,14 @@ const RECOMMENCER = `
   update public.passage_rythmes set premier_jour = ${HIER}, jour = ${HIER},
     dernier = 'fffffff0-0000-4000-8000-000000000000' where seul;`;
 const COMPTER = "select public.compter_rythmes(10000, 30);";
+const effacer = (limite) => `select public.purger_ordres(${String(limite)}, 7);`;
+const LOIN = `(${HIER} - 20)`;
+const midi = (jour) => `(${jour} + interval '12 hours') at time zone 'UTC'`;
+const vieuxOrdres = (premierJour, reste, part) => `
+  update public.passage_rythmes set premier_jour = ${premierJour}, jour = ${premierJour} where seul;
+  insert into public.ordres (joueur, id, resultat, recu_le) values
+    ('${RESTE}', gen_random_uuid(), '{}', ${midi(reste)}),
+    ('${PART}', gen_random_uuid(), '{}', ${midi(part)});`;
 
 async function ensemble(premiere, seconde, fin = "") {
   const fins = await Promise.allSettled([
@@ -62,7 +70,23 @@ const comptes = () =>
   sql(`select string_agg(right(r.joueur::text, 1) || ':' || r.tranches, ' ' order by r.joueur)
     from public.rythmes_joueur r where r.joueur in ${LES_DEUX};`);
 
+const vieux = () =>
+  sql(`select string_agg(right(o.joueur::text, 1), ' ' order by o.joueur)
+    from public.ordres o where o.joueur in ${LES_DEUX} and o.recu_le < ${midi(`(${LOIN} + 9)`)};`);
+
 const ESSAIS = {
+  "deux visites effacent en même temps : chacune son ordre, aucune n'attend l'autre": {
+    avant: vieuxOrdres(HIER, LOIN, `${LOIN} + 1`),
+    ordres: [effacer(1), effacer(1)],
+    lire: vieux,
+    voulu: "1 puis 1, ",
+  },
+  "une visite compte un jour, une autre efface : la veille de ce jour reste": {
+    avant: vieuxOrdres(LOIN, `${LOIN} - 2`, `${LOIN} - 1`),
+    ordres: [COMPTER, effacer(10)],
+    lire: vieux,
+    voulu: "0 puis 1, 2",
+  },
   "deux visites comptent en même temps : une seule compte, l'autre n'attend pas": {
     ordres: [COMPTER, COMPTER],
     voulu: "2 puis 0, 1:1 2:1",
@@ -84,7 +108,7 @@ const PREPARER = `
   select u.id, s.id, '{}', 1 from auth.users u, public.saisons s
   where u.id in ${LES_DEUX} and s.debut = '2000-05-01';
   insert into public.ordres (joueur, id, resultat, recu_le)
-  select u.id, gen_random_uuid(), '{}', (${HIER} + interval '12 hours') at time zone 'UTC'
+  select u.id, gen_random_uuid(), '{}', ${midi(HIER)}
   from auth.users u where u.id in ${LES_DEUX};`;
 const NETTOYER = `
   delete from auth.users where id in ${LES_DEUX};
@@ -93,9 +117,9 @@ const NETTOYER = `
 async function lancer() {
   await sql(PREPARER);
   try {
-    for (const [nom, { ordres, voulu }] of Object.entries(ESSAIS)) {
-      await sql(RECOMMENCER);
-      const rendu = `${await ensemble(...ordres)}, ${await comptes()}`;
+    for (const [nom, { avant = "", ordres, lire = comptes, voulu }] of Object.entries(ESSAIS)) {
+      await sql(`${RECOMMENCER} ${avant}`);
+      const rendu = `${await ensemble(...ordres)}, ${await lire()}`;
       if (rendu !== voulu) throw new Error(`ECHEC : ${nom} : ${rendu}, au lieu de ${voulu}`);
       console.log(`juste : ${nom}`);
     }

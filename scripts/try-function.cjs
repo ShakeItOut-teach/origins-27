@@ -91,6 +91,7 @@ async function main() {
     purger_nouvelles_ami: () => 0,
     purger_visiteurs: () => 0,
     compter_rythmes: () => 0,
+    purger_ordres: () => 0,
     statistiques_rythmes: () => (guardian ? { attendu: "2027-01-06" } : null),
     // Le joueur est dans le monde 2 : la foule lue doit être celle de ce monde-là.
     monde_de: () => 2,
