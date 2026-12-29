@@ -6708,14 +6708,15 @@ essences ; la chasse la double en moyenne, comme à une visite, déjà en ligne.
 | zone 3 à 8 heures ou plus, par trio de graines       |            | 1 / 13   | 9 / 13             | 1 / 13              | 7 / 13             |
 
 Le chasseur qui ne suit aucun héros redonne celui du jeu en ligne dans 24 saisons sur 24 : la chasse seule fait les dépassements. Les contrôles gardent le robot de référence, choix de Claude à
-confirmer par le propriétaire (ADR 0256). « Quatre jours premier au plus » ne tient que dans le monde 27, et c'était déjà vrai en ligne.
+confirmer par le propriétaire (ADR 0256). « Quatre jours premier au plus » tient dans la partie du contrôle (graine 7, place 4), pas partout : en ligne déjà, 5 des
+26 parties du monde 27 le dépassent, et toutes celles des huit autres mondes.
 
 **Le premier Légendaire** vient des coffres, au jour 1,4 en moyenne à dix visites, 2,4 à quatre, 3,8 à deux et 7 à une. Sur 96 saisons avec essences, une seule en a formé un par les combats. Les
 robots finissent avec des centaines d'essences de Légendaire en trop. Dans quarante parties du grand pilleur, robot d'avant la correction, un Mythique menait 23 fois, et il ne se suit pas ; les 17 autres fois,
 l'ambre manquait à l'étoile suivante dans 15 parties, les essences dans 6.
 
 **Le cas le plus fort essayé :** un chasseur qui étoile aussi ses Légendaires non placés, huit mondes, comparé au même robot sans aucune essence : grand pilleur 11,5 → 12,0 étoiles, dix
-visites 11,1 → 11,4 (moyennes sur huit), deux visites 9,5 → 10,0. Mêmes conclusions, part du héros 18,2 % au plus.
+visites 11,1 → 11,4 (moyennes sur huit), deux visites 9,5 → 10,0. Ce robot gagne 174, 135 et 137 essences par saison, dans le même ordre. Mêmes conclusions, part du héros 18,2 % au plus.
 
 **Règle du propriétaire** (« Oui tant que le gros joueur pilleur reste globalement plus puissant ça me va. ») : contre chaque autre rythme, 64 rencontres gagnées sur 64 et devant dans les huit
 mondes, avant comme après, pour les deux robots. L'avance la plus faible du chasseur est de 12 % sur dix visites et de 24 % sur qui n'attaque jamais.

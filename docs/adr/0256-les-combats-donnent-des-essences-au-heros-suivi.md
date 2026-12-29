@@ -185,7 +185,7 @@ armée mange une part un peu plus grande du sucre.
 
 **Choix de Claude, à confirmer par le propriétaire : les contrôles gardent le robot de référence.** Leurs limites ont été acceptées sur ses chiffres, et aucune ne bouge. Le chasseur se mesure à
 part. **Ce que ce choix ne montre pas :** les essences donnent une raison de plus de chasser chaque jour, donc de vrais joueurs ressembleront au chasseur. Ses dates restent dans les bornes de
-`pnpm test:mondes`, sans marge.
+`pnpm test:mondes`, sans marge, et aucun contrôle automatique ne les surveille.
 
 **Les fins tardives**, sur les huit mondes du contrôle, où les bornes demandent « un monde sur huit au plus » (ADR 0145, 0240 et 0247) :
 
