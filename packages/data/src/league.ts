@@ -3,7 +3,7 @@ import { CurveSchema } from "./curve";
 
 const positiveInt = z.int().check(z.positive());
 
-function descends(values: readonly number[]): boolean {
+export function descends(values: readonly number[]): boolean {
   return values.every((value, index) => index === 0 || value <= (values[index - 1] ?? 0));
 }
 
@@ -34,9 +34,6 @@ export const LeagueRewardSchema = z.strictObject({
     }),
   ),
   bricksPercent: z.int().check(z.gte(1), z.lte(100)),
-  topChests: z
-    .array(positiveInt)
-    .check(z.refine(descends, { message: "un meilleur rang ne donne jamais moins de coffres" })),
 });
 
 export const LEAGUES: z.infer<typeof LeaguesSchema> = [
@@ -64,5 +61,4 @@ export const LEAGUE_REWARD: z.infer<typeof LeagueRewardSchema> = {
     [230_000, 115_000],
   ],
   bricksPercent: 38,
-  topChests: [5, 4, 3, 2, 1],
 };

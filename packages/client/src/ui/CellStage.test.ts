@@ -167,7 +167,7 @@ describe("la page de la Cellule tient dans l'écran, à tout palier (ADR 0149)",
     const moments: Moments = {
       doneNote: { kind: "rank", rank: 2 },
       starved: 3,
-      contestRank: 1,
+      contest: { rank: 1 },
       landed: 2,
       enlisted: { banner: "aby", auto: false },
       beastNote: { repelled: false, sugar: 1, bricks: 1, proteins: 1, troopsLost: 1 },

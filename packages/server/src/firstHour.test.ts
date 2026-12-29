@@ -14,6 +14,7 @@ import type { Order } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { createMemoryRepository } from "./memory";
 import { firstHourMeasure, refillMeasure } from "./firstHourMeasure";
+import { autoBackMeasure } from "./play";
 import { handleOrder, handleState } from "./service";
 import type { ServerDeps } from "./service";
 import { START, setup } from "./router-setup";
@@ -270,5 +271,43 @@ describe("la première heure, tenue par le serveur", () => {
     await handleState(deps, PLAYER);
     expect((await stateOf()).energy).toBe(3);
     expect(inFirstHour(advance(await stateOf(), time.now).state)).toBe(false);
+  });
+});
+
+describe("la récolte automatique d'une absence se compte (C-17, ADR 0236)", () => {
+  it("un retour, récolte automatique allumée, compte ses récoltes ; éteinte, ou sans absence, rien", () => {
+    const born = createPlayer(7, SEASON, BIRTH, { worldSeed: 27, slot: 4 });
+    const resources = { sugar: 0, bricks: 0, proteins: 0 };
+    const left = stampPresence(
+      {
+        ...born,
+        ...{ tier: 4, autoHarvest: true, autoNext: PLACE?.id ?? null, resources },
+        ...{ firstHour: null, energyAt: BIRTH },
+      },
+      BIRTH,
+    );
+    const back = advance(left, BIRTH + 8 * 3_600_000).state;
+    const trips = back.counters.mapHarvests - left.counters.mapHarvests;
+    expect(trips).toBeGreaterThan(BALANCE.energy.max - BALANCE.energy.autoKept);
+    expect(autoBackMeasure(left, back, true)).toEqual({ autoBack: 1, autoBackTrips: trips });
+    expect(autoBackMeasure(left, { ...left, now: back.now }, true)).toEqual({ autoBack: 1 });
+    expect(autoBackMeasure(left, back, false)).toEqual({});
+    expect(autoBackMeasure({ ...left, autoHarvest: false }, back, true)).toEqual({});
+    const soon = left.now + FIRST_HOUR_AWAY_MINUTES * MINUTE;
+    expect(autoBackMeasure(left, { ...back, now: soon }, true)).toEqual({});
+  });
+
+  it("la visite d'un retour l'envoie avec les autres comptes", async () => {
+    const at = START + 3 * DAY_MS + 3_600_000;
+    const player = "10000000-0000-4000-8000-000000000001";
+    const born = createPlayer(7, START, at - 60 * MINUTE, { worldSeed: 27, slot: 4 });
+    const home = stampPresence({ ...born, tier: 4, autoHarvest: true, firstHour: null }, born.now);
+    const etat = JSON.parse(serializeState({ ...home, energyAt: born.now })) as unknown;
+    const t = setup();
+    t.states.set(player, { etat, version: 1 });
+    expect((await t.post("etat", { retour: true })).status).toBe(200);
+    await t.settle();
+    const noted = t.db.argsOf("noter_gestes") as { p_gestes: object }[];
+    expect(noted.map(({ p_gestes }) => p_gestes)).toContainEqual({ autoBack: 1 });
   });
 });

@@ -10,7 +10,7 @@ import type { Party } from "./hunt";
 import { leviathanKind, leviathanOffer, leviathanRefusal } from "./leviathan";
 import { findPredator, predatorInReach, predatorOffer } from "./predators";
 import { leaderOf } from "./sortie-hero";
-import { addSortie, canStrikeSortie, pickSortie, sortieRefusal } from "./sorties";
+import { addSortie, canStrikeSortie, pickSortie, sortieRefused } from "./sorties";
 import { foePower } from "./stats";
 import type { GameEvent, OrderErrorCode, PlayerState } from "./types";
 import { preyOffer, visiblePrey } from "./world";
@@ -80,8 +80,8 @@ function launch(state: PlayerState, quarry: Quarry, party: Party): Outcome {
 }
 
 export function sendHunt(state: PlayerState, preyId: string, party: Party): Outcome {
-  const refused = sortieRefusal(state, preyId);
-  if (refused !== null) return { error: refused.reason };
+  const refused = sortieRefused(state, preyId);
+  if (refused !== null) return { error: refused };
   const prey = visiblePrey(state.worldSeed, state.slot).find((entry) => entry.id === preyId);
   if (prey === undefined) return { error: "unknownPrey" };
   if (restingMs(state, preyId) > 0) return { error: "placeResting" };
@@ -90,8 +90,8 @@ export function sendHunt(state: PlayerState, preyId: string, party: Party): Outc
 }
 
 export function huntPredator(state: PlayerState, predatorId: string, party: Party): Outcome {
-  const refused = sortieRefusal(state, predatorId);
-  if (refused !== null) return { error: refused.reason };
+  const refused = sortieRefused(state, predatorId);
+  if (refused !== null) return { error: refused };
   const predator = findPredator(state.worldSeed, predatorId, state.now);
   if (predator === null) return { error: "unknownPredator" };
   if (!predatorInReach(state, predator)) return { error: "zoneClosed" };
@@ -106,8 +106,8 @@ export function huntPredator(state: PlayerState, predatorId: string, party: Part
 }
 
 export function huntLeviathan(state: PlayerState, eventId: string, party: Party): Outcome {
-  const refused = sortieRefusal(state, eventId);
-  if (refused !== null) return { error: refused.reason };
+  const refused = sortieRefused(state, eventId);
+  if (refused !== null) return { error: refused };
   const event = findEvent(state.worldSeed, eventId, state.now);
   if (event === null || event.kind !== "leviathan") return { error: "unknownEvent" };
   const hidden = leviathanRefusal(state, event);

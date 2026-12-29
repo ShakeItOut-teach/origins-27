@@ -130,8 +130,10 @@ export const enRivals = {
   "attack.arrival": "Arrival",
 
   "ranking.duel": "Duels",
-  "ranking.duel.text": "Enemy cells destroyed while fighting other human species.",
-  "contest.theme.duel": "Duels: human cells destroyed",
+  "ranking.duel.text":
+    "The daughter cells you destroyed among other human species, attacking or defending. Against a Specimen, nothing counts.",
+  "contest.theme.duel": "Duels",
+  "contest.counts.duel": "Daughter cells destroyed among other human species.",
   "reports.escort.won": "Your reinforcements helped {name} hold",
   "reports.escort.lost": "{name} was looted despite your reinforcements",
   "battle.line.ally": "Reinforcements from {name}",

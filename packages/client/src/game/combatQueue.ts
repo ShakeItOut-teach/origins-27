@@ -7,12 +7,12 @@
  * avec l'état du serveur, sans événement. Un rapport est neuf à partir du repère des visites
  * (`GameStore.getFreshSince`) ; une carte montrée ne revient jamais.
  */
-import { MICRO } from "@o27/core";
+import { MICRO, allBoostsOpen } from "@o27/core";
 import type { Report } from "@o27/core";
 import { RESOURCE_IDS } from "@o27/data";
 import type { ResourceId } from "@o27/data";
 import { noteGesture } from "./gestures";
-import { isOrderOpen, isResourceShown } from "./unlock";
+import { isResourceShown } from "./unlock";
 
 /** Un rapport de combat : une attaque envoyée (`raid`) ou reçue (`defense`). */
 export type CombatReport = Report & { readonly kind: "raid" | "defense" };
@@ -92,7 +92,7 @@ export function combatLoot(report: CombatReport, tier: number): readonly CombatL
 
 /** Les accélérateurs gagnés contre un nouvel ennemi (ADR 0080) ; aucun avant leur palier. */
 export function shownBoosts(boosts: number, tier: number): number {
-  return isOrderOpen("useBoost", tier) ? boosts : 0;
+  return allBoostsOpen(tier) ? boosts : 0;
 }
 
 /** Une carte montrée, et les accélérateurs qu'elle annonce (mesure C-17, rien de personnel). */

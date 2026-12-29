@@ -2,7 +2,6 @@
 import {
   ALLIANCE_TECH_IDS,
   BIRTH_ORGANELLES,
-  BANNER_IDS,
   BALANCE,
   COUNTER_IDS,
   DRILL_IDS,
@@ -13,15 +12,18 @@ import {
   TROOP_IDS,
 } from "@o27/data";
 import type { CounterId, MutationId, ResourceId } from "@o27/data";
+import { readAlliance } from "./save-alliance";
+import { readAuto, writeAuto } from "./save-auto";
 import { readBattle, writeBattle } from "./save-battle";
-import { isCount, isRecord, readBoosts, readCounts } from "./save-guards";
+import { isCount, isRecord, readCounts } from "./save-guards";
+import { readBoosts, writeBoosts } from "./save-boosts";
 import { readQuests, writeQuests } from "./save-quests";
 import { readSorties, writeSorties } from "./save-sorties";
 import { readPaths, writeIntels, writePaths, writeTroops } from "./save-paths";
 import { KNOWN_VERSIONS, readTraining, writeTraining } from "./save-births";
 import { migratedOrganelles, readOrganelles } from "./save-organelles";
 import { PLACE_ID, readReports, writeReports } from "./save-reports";
-import { readDonations, readResearch, writeDonations } from "./save-donations";
+import { writeDonations } from "./save-donations";
 import { noDuels } from "./duels";
 import { bornEnergy } from "./energy";
 import { readEnergy, writeEnergy } from "./save-first-hour";
@@ -41,7 +43,6 @@ import {
   writeWhere,
 } from "./save-parts";
 import type {
-  Alliance,
   DailyRecord,
   Escort,
   HumanIntel,
@@ -74,8 +75,10 @@ export function createPlayer(
     alliance: null,
     daily: { day: 0, wins: 0, losses: 0 },
     boostMs: 0,
-    drills: fill(DRILL_IDS, 0),
+    startBoostMs: 0,
     autoHarvest: false,
+    autoNext: null,
+    drills: fill(DRILL_IDS, 0),
     buildQueue: [],
     apex: null,
     reports: [],
@@ -148,9 +151,9 @@ export function serializeState(state: PlayerState): string {
             ...(state.alliance.vote === undefined ? {} : { vote: state.alliance.vote }),
           },
     daily: { day: state.daily.day, wins: state.daily.wins, losses: state.daily.losses },
-    boostMs: state.boostMs,
+    ...writeBoosts(state),
     drills: pick(DRILL_IDS, state.drills),
-    autoHarvest: state.autoHarvest,
+    ...writeAuto(state),
     buildQueue: state.buildQueue.map((entry) => ({
       organelle: entry.organelle,
       toLevel: entry.toLevel,
@@ -277,38 +280,6 @@ function readQueue(value: unknown): QueuedBuild[] {
   });
 }
 
-function readAlliance(value: unknown, version: number): Alliance | null {
-  if (value === null) return null;
-  if (!isRecord(value)) throw new TypeError("sauvegarde invalide : alliance");
-  const banner = BANNER_IDS.find((id) => id === value.banner);
-  const { freeUntil, points, credits, day, helped, gift, syncedAt } = value;
-  if (
-    banner === undefined ||
-    !isCount(freeUntil) ||
-    !isCount(points) ||
-    !isCount(credits) ||
-    !isCount(day) ||
-    !isCount(helped) ||
-    typeof gift !== "boolean" ||
-    !isCount(syncedAt)
-  ) {
-    throw new TypeError("sauvegarde invalide : alliance");
-  }
-  return {
-    banner,
-    freeUntil,
-    points,
-    credits,
-    day,
-    ...readDonations(value, version),
-    helped,
-    gift,
-    ...readResearch(value, version),
-    syncedAt,
-    ...(isCount(value.vote) ? { vote: value.vote } : {}),
-  };
-}
-
 function readDaily(value: unknown): DailyRecord {
   if (!isRecord(value) || !isCount(value.day) || !isCount(value.wins) || !isCount(value.losses)) {
     throw new TypeError("sauvegarde invalide : bilan du jour");
@@ -424,10 +395,10 @@ export function deserializeState(text: string, world?: WorldPlace): PlayerState 
     // Avant les alliances : aucune bannière (le moteur en donnera une le moment venu).
     alliance: version < 11 ? null : readAlliance(raw.alliance, version),
     daily: version < 11 ? { day: 0, wins: 0, losses: 0 } : readDaily(raw.daily),
-    boostMs: readBoosts(raw, version),
+    ...readBoosts(raw, version, tier),
     // Avant la recherche militaire et la récolte automatique : rien d'acquis, rien d'enclenché.
     drills: raw.drills === undefined ? fill(DRILL_IDS, 0) : readCounts(DRILL_IDS, raw.drills),
-    autoHarvest: raw.autoHarvest === true,
+    ...readAuto(raw),
     // Avant la file de chantiers : rien n'attendait.
     buildQueue: raw.buildQueue === undefined ? [] : readQueue(raw.buildQueue),
     apex: readApex(raw.apex),

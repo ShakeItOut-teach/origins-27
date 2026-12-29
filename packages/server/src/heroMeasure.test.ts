@@ -173,8 +173,8 @@ describe("la mesure des héros", () => {
     expect(heroMeasures(placed, { status: "invalid" })).toEqual([]);
   });
 
-  it("un coffre de ligue ouvert compte, avec les coffres de héros qu'il donnait (ADR 0250)", () => {
-    const opened = (kind: "league" | "quest", heroChests?: number): GameEvent => ({
+  it("un coffre de ligue ou du concours ouvert compte, avec les coffres de héros qu'il donnait (ADR 0250, ADR 0259)", () => {
+    const opened = (kind: "league" | "contest" | "quest", heroChests?: number): GameEvent => ({
       ...{ type: "rewardOpened", at: AT, kind, level: 0, auto: false },
       loot: {
         ...{ sugar: 1, bricks: 1, proteins: 1, energy: 0, boosts: 0 },
@@ -185,12 +185,17 @@ describe("la mesure des héros", () => {
       opened("league", 5),
       { type: "heroChestsEarned", at: AT, count: 5 },
       opened("league"),
+      opened("contest", 10),
+      { type: "heroChestsEarned", at: AT, count: 10 },
+      opened("contest"),
       opened("quest"),
     ];
     const expected = [
-      { measure: "chests:earned", amount: 5 },
+      { measure: "chests:earned", amount: 15 },
       { measure: "chests:league", amount: 5 },
+      { measure: "chests:contest", amount: 10 },
       { measure: "league:opened", amount: 2 },
+      { measure: "contest:opened", amount: 2 },
     ];
     expect(heroMeasures(body({ type: "openReward", index: 0 }), done(events))).toEqual(expected);
     expect(catchUpMeasures(events)).toEqual(expected);
@@ -214,8 +219,10 @@ describe("la mesure des héros", () => {
     const names = [
       "chests:earned",
       "chests:league",
+      "chests:contest",
       "chests:opened",
       "league:opened",
+      "contest:opened",
       "hero:placed",
       "hero:starred",
       "hero:devoured",

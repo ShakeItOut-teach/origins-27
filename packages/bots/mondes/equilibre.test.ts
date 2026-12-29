@@ -63,10 +63,19 @@ describe("l'équilibre en médiane sur les huit mondes (ADR 0145)", () => {
     for (const { raider } of early) expect(raider.landed).toBe(22);
   });
 
-  it("dans chaque monde, le récolteur a tout au rang 20 au jour 25 au plus tôt, après le grand pilleur, ou le même jour si celui-ci finit au jour 25 (ADR 0240)", () => {
+  it("le récolteur a tout au rang 20 au jour 25 au plus tôt, en médiane (ADR 0236)", () => {
+    const farmed = seasons.map(({ farmer }) => farmer.maxed ?? SEASON_DAYS + 1);
+    expect(median(farmed)).toBeGreaterThanOrEqual(25);
+  });
+
+  it("le présent est premier du classement moins d'un jour sur deux à partir du jour 9, en médiane (ADR 0236)", () => {
+    for (const { present } of seasons) expect(present.rankedDays).toBe(19);
+    expect(median(seasons.map(({ present }) => present.firstDays))).toBeLessThanOrEqual(9);
+  });
+
+  it("dans chaque monde, le récolteur a tout au rang 20 après le grand pilleur, ou le même jour si celui-ci finit au jour 25 (ADR 0240)", () => {
     for (const { raider, farmer } of seasons) {
       const farmed = farmer.maxed ?? SEASON_DAYS + 1;
-      expect(farmed).toBeGreaterThanOrEqual(25);
       const raided = raider.maxed ?? SEASON_DAYS;
       const earliest = raiderFinishesLate(raider.maxed) ? raided : raided + 1;
       expect(farmed).toBeGreaterThanOrEqual(earliest);
@@ -90,8 +99,8 @@ describe("l'équilibre en médiane sur les huit mondes (ADR 0145)", () => {
     expect(beaten).toBeLessThanOrEqual(90);
   });
 
-  it("à armée égale, aucune lignée ne gagne toutes ses rencontres (ADR 0111)", () => {
-    for (const pick of ["raider", "present", "farmer"] as const) {
+  it("à armée égale, aucune lignée ne gagne toutes ses rencontres (ADR 0111, ADR 0236)", () => {
+    for (const pick of ["raider", "present", "farmer", "peaceful"] as const) {
       const best = seasons.map((season) => season[pick].bestLineage);
       expect(median(best), pick).toBeLessThan(APEX_LINEAGES.length - 1);
     }

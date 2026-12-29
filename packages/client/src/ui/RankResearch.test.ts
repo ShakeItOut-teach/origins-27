@@ -1,4 +1,4 @@
-import { DAY_MS, MICRO, applyOrder, createPlayer, orderTier } from "@o27/core";
+import { DAY_MS, MICRO, applyOrder, createPlayer } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { BALANCE, ORGANELLE_IDS } from "@o27/data";
 import type { Order, OrganelleId } from "@o27/data";
@@ -100,7 +100,8 @@ describe("les rangs des cellules filles, au Réticulum", () => {
     expect(html).toContain('data-testid="boost-whole-rankResearch"');
     expect(words(html)).toContain("Finir");
     expect(html).not.toContain('data-testid="undo');
-    expect(render({ ...result.state, tier: orderTier("useBoost") - 1 })).not.toContain("boost");
+    const offered = { tier: BALANCE.boost.tier - 1, startBoostMs: HOUR_MS };
+    expect(render({ ...result.state, ...offered })).not.toContain("boost");
   });
 
   it("tous les rangs acquis : il le dit, sans rien à rechercher", () => {

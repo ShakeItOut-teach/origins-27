@@ -23,7 +23,7 @@ export interface Moments {
   readonly doneNote: Done | null;
   /** Cellules filles mortes de faim depuis la dernière note. */
   readonly starved: number;
-  readonly contestRank: number | null;
+  readonly contest: { readonly rank: number | null } | null;
   /** La sortie des eaux : la place gagnée. */
   readonly landed: number | null;
   /** La bannière qui vient d'accueillir le joueur, et s'il a été recruté d'office. */
@@ -58,7 +58,7 @@ export function MomentNotes({
   readonly close: { readonly [K in keyof Moments]: () => void };
 }) {
   const t = (key: TextKey): string => translate(lang, key);
-  const { doneNote, starved, contestRank, landed, enlisted, beastNote, huntNote, loss } = moments;
+  const { doneNote, starved, contest, landed, enlisted, beastNote, huntNote, loss } = moments;
   return (
     <div className="notes" role="status" aria-atomic="false" data-testid="moment-notes">
       {doneNote !== null && <DoneNote note={doneNote} lang={lang} onClose={close.doneNote} />}
@@ -70,12 +70,14 @@ export function MomentNotes({
           <span>{fillText(t("fact.amount"), { what: t("starve.text"), n: starved })}</span>
         </MomentNote>
       )}
-      {contestRank !== null && (
+      {contest !== null && (
         <MomentNote
           {...{ lang, testId: "contest-note", good: true, title: t("contest.ended") }}
-          onClose={close.contestRank}
+          onClose={close.contest}
         >
-          <span>{fillText(t("contest.endedRank"), { n: String(contestRank) })}</span>
+          {contest.rank !== null && (
+            <span>{fillText(t("contest.endedRank"), { n: String(contest.rank) })}</span>
+          )}
         </MomentNote>
       )}
       {landed !== null && <ApexNote lang={lang} place={landed} onClose={close.landed} />}

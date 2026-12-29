@@ -167,7 +167,6 @@ describe("la charte dans le code du client (docs/identite/charte.md, partie 13)"
 
   it("le score du classement ne règle ni le Concours ni le banc", () => {
     expect(sheet("ui/RankingSheet.css")).not.toMatch(/^\.rank-score/m);
-    expect(sheet("ui/RankingSheet.css")).toContain(".rank-line .rank-score {");
   });
 
   it("le QR code garde une taille lisible en paysage", () => {

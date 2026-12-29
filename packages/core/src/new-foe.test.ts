@@ -8,7 +8,6 @@ import {
   applyOrder,
   createPlayer,
   deserializeState,
-  orderTier,
   partyOf,
   serializeState,
   reachableRivals,
@@ -22,7 +21,7 @@ const SEASON = 1_800_000_000_000;
 const T0 = SEASON + DAY_MS + HOUR;
 const WORLD = { worldSeed: 27, slot: 4 };
 const NEW_FOE = BALANCE.rivals.raid.newFoeBoosts;
-const BOOST_TIER = orderTier("useBoost");
+const BOOST_TIER = BALANCE.boost.tier;
 
 function party(values: Partial<Record<TroopId, number>>): Record<TroopId, number> {
   return { ...partyOf(), ...values };

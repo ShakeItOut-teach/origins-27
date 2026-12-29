@@ -59,8 +59,6 @@ export const enHeroes = {
   "questTrip.setting": "Take me to a finished quest’s chest",
   "hero.chestsWon.one": "{n} hero chest",
   "hero.chestsWon.other": "{n} hero chests",
-  "hero.chestsMidnight.one": "{n} hero chest at midnight",
-  "hero.chestsMidnight.other": "{n} hero chests at midnight",
   "hero.taskChest.one": "One hero chest",
   "hero.taskChest.other": "{n} hero chests",
   "hero.tookChest": "Reward taken",

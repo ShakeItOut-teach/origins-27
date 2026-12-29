@@ -94,6 +94,7 @@ describe("la première session, au rythme de ce que l'écran montre", () => {
       seconds: 900,
       harvests: true,
       tapsWhenShort: 2,
+      finishes: true,
     };
     expect(playFirstSession(options)).toEqual(playFirstSession(options));
   });
@@ -107,6 +108,7 @@ describe("la première session, au rythme de ce que l'écran montre", () => {
         seconds: FIRST_MINUTES_SECONDS,
         harvests: true,
         tapsWhenShort: 2,
+        finishes: true,
       });
       expect(report.fabriqueSeconds).not.toBeNull();
       expect(report.longestIdleSeconds).toBeLessThanOrEqual(180);
@@ -123,14 +125,14 @@ describe("la première session, au rythme de ce que l'écran montre", () => {
   it.each(WORLDS)(
     "en une heure sans pause, les organites du niveau 2 ne sont pas prêts : son tuto attend (graine %i, monde %i, place %i, ADR 0200)",
     (seed, worldSeed, slot) => {
-      const options = { seed, worldSeed, slot, harvests: true, tapsWhenShort: 2 };
+      const options = { seed, worldSeed, slot, harvests: true, tapsWhenShort: 2, finishes: true };
       const report = playFirstSession({ ...options, seconds: 60 * 60 });
       expect(report.rankOrganellesSeconds).toBeNull();
       expect(report.arrival.hunt).not.toBeNull();
     },
   );
 
-  it("sans récolte, jamais plus de 3 minutes sans chantier dans les 20 premières minutes", () => {
+  it("sans récolte ni « Finir », jamais plus de 3 minutes sans chantier dans les 20 premières minutes", () => {
     // Le prix du Noyau 2 vient du moteur (`levelCost`, ADR 0140) : 120 ATP et 40 lipides.
     for (const [seed, worldSeed, slot] of WORLDS) {
       const report = playFirstSession({
@@ -140,9 +142,30 @@ describe("la première session, au rythme de ce que l'écran montre", () => {
         seconds: FIRST_MINUTES_SECONDS,
         harvests: false,
         tapsWhenShort: 2,
+        finishes: false,
       });
       expect(report.longestWithoutWorkSeconds).toBeLessThanOrEqual(180);
       expect(report.nucleusSeconds[0]).toBeLessThanOrEqual(10 * 60);
+    }
+  });
+
+  it("sans récolte, « Finir » ne retarde aucun rang du Noyau dans la première heure (ADR 0236)", () => {
+    for (const [seed, worldSeed, slot] of WORLDS.slice(0, 2)) {
+      const options = {
+        seed,
+        worldSeed,
+        slot,
+        seconds: 60 * 60,
+        harvests: false,
+        tapsWhenShort: 2,
+      };
+      const without = playFirstSession({ ...options, finishes: false }).nucleusSeconds;
+      const finished = playFirstSession({ ...options, finishes: true }).nucleusSeconds;
+      expect(without.length).toBeGreaterThan(1);
+      expect(finished.length).toBeGreaterThanOrEqual(without.length);
+      without.forEach((second, index) => {
+        expect(finished[index]).toBeLessThanOrEqual(second);
+      });
     }
   });
 });

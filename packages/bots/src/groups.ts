@@ -8,7 +8,7 @@ import {
   partySize,
   playerCell,
   playerDeposits,
-  sortieSlots,
+  sortieRoom,
   sortieTo,
   sortiesOf,
   strikeOrder,
@@ -27,12 +27,12 @@ export function strikes(state: PlayerState): readonly Order[] {
 }
 
 export function canSendGroup(state: PlayerState): boolean {
-  return sortieSlots(state).free > 0 && partySize(state.troops) > 0;
+  return sortieRoom(state).free > 0 && partySize(state.troops) > 0;
 }
 
 export function canGather(state: PlayerState): boolean {
   const trips = sortiesOf(state, "expedition").length;
-  return sortieSlots(state).free > 0 && trips < BALANCE.sorties.places - 1;
+  return sortieRoom(state).free > 0 && trips < BALANCE.sorties.places - 1;
 }
 
 export function isOpenTarget(state: PlayerState, target: string, now: number): boolean {

@@ -131,8 +131,10 @@ export const frRivals = {
   "attack.arrival": "Arrivée",
 
   "ranking.duel": "Duels",
-  "ranking.duel.text": "Les cellules adverses détruites en combattant d’autres espèces humaines.",
-  "contest.theme.duel": "Duels : cellules humaines détruites",
+  "ranking.duel.text":
+    "Les cellules filles que vous avez détruites aux autres espèces humaines, en attaque comme en défense. Contre un Spécimen, rien ne compte.",
+  "contest.theme.duel": "Duels",
+  "contest.counts.duel": "Les cellules filles détruites aux autres espèces humaines.",
   "reports.escort.won": "Vos renforts ont aidé {name} à tenir",
   "reports.escort.lost": "{name} a été pillé malgré vos renforts",
   "battle.line.ally": "Renforts de {name}",

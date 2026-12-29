@@ -13,7 +13,7 @@ import { capacity, modifierPercent } from "./stats";
 import { ledBy } from "./sortie-hero";
 import { removeSortie, sortiesOf } from "./sorties";
 import { MICRO } from "./types";
-import { orderTier } from "./unlock";
+import { allBoostsOpen } from "./start-boost";
 import type { PlayerState, Raid, Step } from "./types";
 
 export interface Loot {
@@ -99,7 +99,7 @@ function isNewFoe(state: PlayerState, raid: Raid, won: boolean): boolean {
   return (
     won &&
     !raid.cancelled &&
-    orderTier("useBoost") <= state.tier &&
+    allBoostsOpen(state.tier) &&
     !state.beatenRivals.includes(raidMark(state, raid))
   );
 }

@@ -33,7 +33,7 @@ export const enTabs = {
   "rub.politics": "Politics",
   "rub.chat": "Chat",
   "stock.empty":
-    "Your stock is empty. Chests won from quests, the contest and the ranking land here.",
+    "No chest is waiting here. Chests won from quests, the contest and the ranking land here.",
   "rail.label": "Side notes",
   "rail.alerts": "Alerts",
   "rail.alertsVoice": "Alerts: {n}",

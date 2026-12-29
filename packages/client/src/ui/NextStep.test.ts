@@ -85,6 +85,7 @@ describe("une marque tapée dans la légende", () => {
     expect(html).toContain('<span class="legend-mark">+</span>');
     expect(html).toContain('<span class="wait-dot on-legend"></span>');
     expect(html).toContain('<span class="wait-badge">2</span>');
+    expect(html.match(/class="legend-icon" aria-hidden="true"/g)).toHaveLength(3);
     expect(html).not.toContain("fact-level");
   });
 });

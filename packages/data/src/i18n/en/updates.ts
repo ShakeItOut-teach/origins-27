@@ -3,10 +3,20 @@ import type { UpdateTextKey } from "../fr/updates";
 
 export const enUpdates = {
   "update.fightEssences": "Follow a hero: your fights give it essences. Revenge pays the most.",
+  "update.offeredHour":
+    "Your worksites can finish without waiting from the start: each season, {boostStart} minutes of boosters from your first chest work right away. Tap “Finish”.",
+  "update.shortTrips":
+    "Some nearby harvests come back much sooner, and their places rest for less time.",
+  "update.steadyHarvest":
+    "The automatic harvest keeps {energyKept} energy for you. After your first hour, it leaves again on its own when energy is full and there is room, for up to {autoAway}\u00A0h without you. Was it already on? Send a harvest to start it.",
+  "update.pointsTold":
+    "A “?” next to the name of each ranking, and of the contest of the week, says what earns points. Until somebody scores in a ranking, nobody has a rank there.",
+  "update.contestHours":
+    "The hero chests of the ranking move to the contest of the week: the top {contestChestTop} win some, {contestMost} for first place. The top {contestTop} of the contest also win {contestLow} to {contestHigh} hours of production of the cell ranked in the middle of the ocean. The last contest of the season gives nothing.",
   "update.rankFinish":
     "Your boosters now also shorten the research for more powerful daughter cells: Evolve tab, Daughter cells page. “Finish” appears when they are enough.",
   "update.leagueHours":
-    "Every midnight but the last of the season, your league now gives {leagueHours} hours of production of the cell ranked in its middle. The ocean’s top {leagueTop} also win hero chests.",
+    "Every midnight but the last of the season, your league now gives {leagueHours} hours of production of the cell ranked in its middle.",
   "update.higherLevels":
     "Upgrading an organelle costs a little more from level {dearFrom} on, and can take more time from level {slowFrom} on. Your levels and the current worksite do not change. A queued worksite keeps its price, but can take longer.",
   "update.hourWaits":

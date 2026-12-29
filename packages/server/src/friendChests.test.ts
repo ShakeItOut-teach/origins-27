@@ -1,4 +1,4 @@
-import { DAY_MS, createPlayer, deserializeState, serializeState } from "@o27/core";
+import { DAY_MS, createPlayer, deserializeState, serializeState, visiblePlaces } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { GESTURE_KEEP_DAYS, GESTURE_MAX, elementTier } from "@o27/data";
 import { describe, expect, it } from "vitest";
@@ -19,10 +19,11 @@ function player(tier: number): PlayerState {
   return { ...born, tier, heroes: { ...born.heroes, arrival: 0, chests: OWNED } };
 }
 
-function served(earned: number, tier: number = FRIENDS_TIER) {
+function served(earned: number, tier: number = FRIENDS_TIER, more: Partial<PlayerState> = {}) {
   const t = setup();
   const code = { earned, taken: 0 };
-  t.states.set(PLAYER, { etat: JSON.parse(serializeState(player(tier))) as unknown, version: 1 });
+  const etat = JSON.parse(serializeState({ ...player(tier), ...more })) as unknown;
+  t.states.set(PLAYER, { etat, version: 1 });
   t.db.answer("coffres_ami", () => code.earned - code.taken);
   const write = (args: Readonly<Record<string, unknown>>): boolean => {
     const chests = Number(args.p_coffres);
@@ -63,6 +64,16 @@ describe("prendre les coffres d'ami, par le serveur", () => {
       { p_joueur: PLAYER, p_saison: 1, p_version_attendue: 1, p_ordre: id(1), p_coffres: 12 },
     ]);
     expect(t.names()).not.toContain("enregistrer");
+    expect(await t.gestures()).toEqual([noted({ friendChestsTaken: 12 })]);
+  });
+
+  it("la récolte automatique qui repart sur le même ordre n'efface pas le compte", async () => {
+    const autoNext = visiblePlaces(27, 3)[0]?.id ?? null;
+    const waiting = { autoHarvest: true, autoNext, firstHour: null, energyAt: NOW };
+    const t = served(12, FRIENDS_TIER, waiting);
+    const reply = await t.take(1);
+    expect(reply).toMatchObject(DONE);
+    expect(JSON.stringify(reply)).toContain("expeditionSent");
     expect(await t.gestures()).toEqual([noted({ friendChestsTaken: 12 })]);
   });
 

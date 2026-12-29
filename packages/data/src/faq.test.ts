@@ -10,6 +10,7 @@ import {
   RESOURCE_IDS,
   TUTORIAL_VALUES,
   UNLOCKS,
+  chapterDay,
   en,
   faqTier,
   fr,
@@ -68,6 +69,18 @@ describe("les questions fréquentes", () => {
     }
   });
 
+  it("l'aide et le tuto du concours disent que le dernier ne donne rien", () => {
+    for (const key of ["faq.Contest.a", "tuto.Contest.know"]) {
+      expect(french[key], key).toContain("Sauf au dernier");
+      expect(english[key], key).toContain("Except in the last");
+    }
+  });
+
+  it("l'aide du concours dit combien de places gagnent", () => {
+    expect(TUTORIAL_VALUES.contestTop).toBe(BALANCE.contest.top);
+    for (const lang of texts) expect(lang["faq.Contest.a"]).toContain("{contestTop}");
+  });
+
   it("la réponse sur les attaques dit où choisir l'heure de sa nuit", () => {
     for (const lang of texts)
       for (const key of ["tab.stories", "rub.defense"])
@@ -121,6 +134,20 @@ describe("les questions fréquentes", () => {
     expect(french["faq.Energy.a"]).toMatch(/par saison.*vos \{energyFirstHours\} premières heures/);
     expect(english["faq.Energy.a"]).toMatch(/each season.*your first \{energyFirstHours\} hours/);
     expect(Number.isInteger(TUTORIAL_VALUES.energyFirstHours)).toBe(true);
+  });
+
+  it("la réponse sur « Finir » dit le jour où le reste sert", () => {
+    expect(TUTORIAL_VALUES.boostDay).toBe(chapterDay(BALANCE.boost.tier));
+    for (const lang of texts) expect(lang["faq.Boosts.a"]).toContain("{boostDay}");
+    expect(french["faq.Boosts.a"]).not.toContain("plus tard");
+    expect(english["faq.Boosts.a"]).not.toContain("later");
+  });
+
+  it("la récolte automatique : la première heure, l'absence, et comment la relancer", () => {
+    expect(french["faq.Auto.a"]).toMatch(
+      /première heure.*\{h:autoAwayHours\} sans vous\. Rappelée/,
+    );
+    expect(english["faq.Auto.a"]).toMatch(/first hour.*\{h:autoAwayHours\} without you\. Recalled/);
   });
 
   it("la page « Aide » a ses textes, en français et en anglais", () => {

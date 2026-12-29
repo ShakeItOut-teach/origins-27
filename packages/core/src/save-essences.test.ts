@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { advance, applyOrder, deserializeState, serializeState } from "./index";
 import { renumbered } from "./save-former.fixture";
+import { SAVE_V50 } from "./saves-debut-sans-attente.fixture";
 import { SAVE_V51 } from "./saves-essences.fixture";
 import { SAVE_V49 } from "./saves-ligue.fixture";
 
@@ -39,6 +40,7 @@ describe("l'exemple figé de la version 51 : les essences du combat (B-20, ADR 0
 
   it("une partie d'avant ne change que de numéro (C-16)", () => {
     expect(serializeState(deserializeState(SAVE_V49))).toBe(renumbered(SAVE_V49, 49));
+    expect(serializeState(deserializeState(SAVE_V50))).toBe(renumbered(SAVE_V50, 50));
   });
 
   it("une partie d'avant n'a ni héros suivi, ni essences, même si le champ y traîne", () => {

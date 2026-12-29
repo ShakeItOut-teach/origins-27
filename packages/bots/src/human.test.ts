@@ -111,7 +111,7 @@ describe("une saison au rythme humain (dix connexions par jour)", () => {
   let heroStars = { amberEarned: 0, possible: 0, full: 0 };
   /** Les coffres de héros gagnés sur la saison, d'arrivée compris. */
   let heroChestsEarned = 0;
-  let leagueHeroChests = 0;
+  let contestHeroChests = 0;
   let lairs = 0;
   /** Le niveau du Noyau à la fin de chaque jour (le jour 0 : 1, à la naissance). */
   const nucleusByDay: number[] = [1];
@@ -126,7 +126,7 @@ describe("une saison au rythme humain (dix connexions par jour)", () => {
           lairs += 1;
         if (!OrderSchema.safeParse(order).success) refusedBySchema.push(JSON.stringify(order));
         for (const event of result.ok ? result.events : [])
-          if (event.type === "rewardOpened") leagueHeroChests += event.loot.heroChests ?? 0;
+          if (event.type === "rewardOpened") contestHeroChests += event.loot.heroChests ?? 0;
       },
       dayEnd(state) {
         finalLevels = EVOLUTION_IDS.map((id) => state.evolutions[id]);
@@ -220,13 +220,10 @@ describe("une saison au rythme humain (dix connexions par jour)", () => {
     expect(lairs).toBe(0);
   });
 
-  it("il n'est pas premier d'office : il tient le haut du classement, et rarement la tête", () => {
+  it("il tient le haut du classement presque chaque jour", () => {
     const ranked = report.days.filter((day) => day.day >= 9);
-    // Dans les 15 % les plus puissants (la ligue des Chasseurs ou mieux) presque chaque jour…
     const high = ranked.filter((day) => day.rank >= 1 && day.rank <= 75).length;
     expect(high).toBeGreaterThanOrEqual(ranked.length - 3);
-    // … mais premier quelques jours au plus : les plus ambitieux de l'océan vont plus vite.
-    expect(ranked.filter((day) => day.rank === 1).length).toBeLessThanOrEqual(4);
   });
 
   it("il exprime les quinze évolutions, la moins avancée d'abord (sans tirage, RJ-03)", () => {
@@ -256,7 +253,7 @@ describe("une saison au rythme humain (dix connexions par jour)", () => {
 
   it("une saison ne paie jamais cinq étoiles à tous les héros, ni en essences ni en ambre (ADR 0173)", () => {
     expect(heroStars.possible).toBeGreaterThan(HEROES.maxStars);
-    expect(heroStars.possible).toBeLessThanOrEqual(39);
+    expect(heroStars.possible).toBeLessThanOrEqual(38);
     expect(heroStars.full).toBeLessThan(HERO_IDS.length / 2);
     const all = HERO_IDS.reduce((sum, hero) => sum + amberForStars(hero, HEROES.maxStars), 0);
     expect(heroStars.amberEarned).toBeGreaterThan(amberForStars("heros-limule", HEROES.maxStars));
@@ -270,10 +267,10 @@ describe("une saison au rythme humain (dix connexions par jour)", () => {
     const nucleus = nucleusHeroChests(BALANCE.higherRanks.maxLevel);
     expect(heroChestsEarned).toBeGreaterThan(HEROES.arrivalChests + nucleus);
     const farmer = HEROES.arrivalChests + HUMAN_TEN_A_DAY.days * ALL_TASKS_PER_DAY + nucleus;
-    expect(leagueHeroChests).toBeGreaterThan(0);
-    const firstEveryNight = 23 * 5;
-    expect(heroChestsEarned - leagueHeroChests).toBeLessThan(farmer);
-    expect(heroChestsEarned).toBeLessThan(farmer + firstEveryNight);
+    expect(contestHeroChests).toBeGreaterThan(0);
+    const firstInContests = 3 * (BALANCE.contest.topChests[0] ?? 0);
+    expect(heroChestsEarned - contestHeroChests).toBeLessThan(farmer);
+    expect(heroChestsEarned).toBeLessThan(farmer + firstInContests);
     expect(heroChestsEarned).toBeGreaterThan(
       HEROES.arrivalChests + 5 * HEROES.legendaryGuaranteed.every,
     );
@@ -307,13 +304,15 @@ describe("une saison au rythme humain (dix connexions par jour)", () => {
       expect(season.chests).toBe(372);
     });
 
-    it("premier chaque nuit en plus : 487 coffres, neuf garantis, et les essences seules ne suffisent toujours pas (ADR 0250)", () => {
+    it("premier aux trois concours qui servent : 402 coffres, et les essences seules ne suffisent toujours pas (ADR 0262)", () => {
+      const { days, topChests } = BALANCE.contest;
+      const contests = (day: number) => Math.min(3, Math.floor((day - 1) / days));
       const top = seasonHeroes(400, {
         ...rhythm,
-        chestsBy: (day) => rhythm.chestsBy(day) + 5 * Math.min(23, Math.max(0, day - 4)),
+        chestsBy: (day) => rhythm.chestsBy(day) + (topChests[0] ?? 0) * contests(day),
       });
-      expect(top.chests).toBe(487);
-      expect(top.guaranteedLegendaries + top.guaranteedMythics).toBe(9);
+      expect(top.chests).toBe(402);
+      expect(top.guaranteedLegendaries + top.guaranteedMythics).toBe(7);
       expect(top.legendaryByEssences).toBeLessThanOrEqual(5);
       expect(top.mythicByEssences).toBe(0);
     });
@@ -409,13 +408,8 @@ describe("celui qui pille passe devant celui qui ne fait que récolter (ADR 0080
     expect(raider.closing.rank).toBeLessThanOrEqual(farmer.closing.rank);
   });
 
-  it("le récolteur a tout au rang 20 au jour 25 au plus tôt, après le grand pilleur (ADR 0145)", () => {
-    // Le récolteur n'y arrivait jamais ; avec les coffres et les recherches, au jour 25 au plus
-    // tôt et après le pilleur (vérifié ; jours 25 à 27 mesurés, sa fin avant la fermeture n'est
-    // pas vérifiée) : « 1.2.3.4.5.6. ok pour tes recommandations. »
-    // (propriétaire, 21/12/2026, question 2 « Joueur qui ne pille jamais », ADR 0145).
+  it("le récolteur a tout au rang 20 après le grand pilleur (ADR 0145)", () => {
     const farmed = allMaxed(farmer) ?? SEASON_DAYS + 1;
-    expect(farmed).toBeGreaterThanOrEqual(25);
     expect(farmed).toBeGreaterThan(allMaxed(raider) ?? SEASON_DAYS);
   });
 

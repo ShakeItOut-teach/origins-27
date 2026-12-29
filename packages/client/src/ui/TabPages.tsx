@@ -15,11 +15,11 @@ import { isVisible } from "../game/unlock";
 import { BuildingHead } from "./BuildingHead";
 import type { AlliancePart } from "./AllianceSheet";
 import { CalendarSheet } from "./CalendarSheet";
-import { ContestSheet } from "./ContestSheet";
 import { DefensePanel } from "./DefensePanel";
 import {
   AllianceSheet,
   ApexSheet,
+  ContestSheet,
   EventsSheet,
   GazetteSheet,
   HeroesView,

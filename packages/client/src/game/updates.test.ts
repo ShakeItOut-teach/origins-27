@@ -111,6 +111,7 @@ describe("la page « Nouveautés »", () => {
 
   it("les nombres d'une note sont ceux des réglages, dans les deux langues (B-24)", () => {
     const { timesHuman, timesLeviathan } = HEROES.experience;
+    const { contestLow, contestHigh } = TUTORIAL_VALUES;
     const revenge = String(TUTORIAL_VALUES.revengeHours);
     const share = `1/${String(HEROES.devourLevelDivisor)}`;
     for (const [id, french, english] of [
@@ -133,9 +134,24 @@ describe("la page « Nouveautés »", () => {
         `${String(BALANCE.leagueReward.productionHours)} hours of production`,
       ],
       [
-        "leagueHours",
-        `Les ${String(BALANCE.leagueReward.topChests.length)} premiers de l’océan`,
-        `The ocean’s top ${String(BALANCE.leagueReward.topChests.length)}`,
+        "contestHours",
+        `de ${String(contestLow)} à ${String(contestHigh)} heures de production`,
+        `${String(contestLow)} to ${String(contestHigh)} hours of production`,
+      ],
+      [
+        "contestHours",
+        `Les ${String(BALANCE.contest.top)} premiers du concours`,
+        `The top ${String(BALANCE.contest.top)} of the contest`,
+      ],
+      [
+        "contestHours",
+        `les ${String(BALANCE.contest.topChests.length)} premiers en gagnent`,
+        `the top ${String(BALANCE.contest.topChests.length)} win some`,
+      ],
+      [
+        "contestHours",
+        `${String(BALANCE.contest.topChests[0])} au premier`,
+        `${String(BALANCE.contest.topChests[0])} for first place`,
       ],
       [
         "higherLevels",
@@ -204,6 +220,12 @@ describe("la page « Nouveautés »", () => {
 
   it("la rangée des héros attend la première chasse (F-03, ADR 0208)", () => {
     expect(tiersShowing("heroStrip")).toEqual(TIERS.filter((tier) => isVisible("hunt", tier)));
+  });
+
+  it("ce qui donne des points s'annonce avec les classements, pas avant (F-03)", () => {
+    expect(tiersShowing("pointsTold")).toEqual(
+      TIERS.filter((tier) => rubricsOf("season", { tier, inAlliance: false }).includes("power")),
+    );
   });
 
   it("la fiche d'un rival attend les classements, le contour de défense attend la Cuirasse (F-03)", () => {

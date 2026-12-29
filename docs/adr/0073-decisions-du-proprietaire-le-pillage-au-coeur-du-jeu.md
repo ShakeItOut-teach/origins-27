@@ -6,6 +6,8 @@ Date : 2026-12-07 · État : acceptée (réponses du propriétaire du 07/12/2026
 Remplacé en partie par l'ADR 0170 (23/12/2026) : la décision 8 (« Le compagnon devient le héros »)
 ne sera pas construite, le compagnon n'existe plus.
 
+Changé en partie par l'ADR 0236 (29/12/2026) : le joueur paisible dépasse le rang 50 visé par la décision 5 (rang médian 21), écart assumé par le propriétaire.
+
 ## Contexte
 
 L'audit du 07/12/2026 (`docs/audits/2026-12-07-audit-200-saisons.md`) a fait jouer 200 saisons

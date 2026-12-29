@@ -35,8 +35,10 @@ export const researchMeasure = (id: EvolutionId): string => `research:${id}`;
 const MEASURES: readonly string[] = [
   "chests:earned",
   "chests:league",
+  "chests:contest",
   "chests:opened",
   "league:opened",
+  "contest:opened",
   ...CHEST_RANKS.map(rankMeasure),
   "boosts:chests",
   ...HERO_RARITIES.map(rarityMeasure),
@@ -53,7 +55,16 @@ const MEASURES: readonly string[] = [
   ...HERO_RESEARCH.map(researchMeasure),
 ];
 
-function countEssences(event: GameEvent, add: (measure: string, amount: number) => void): void {
+type Add = (measure: string, amount: number) => void;
+
+function countReward(event: GameEvent, add: Add): void {
+  if (event.type !== "rewardOpened") return;
+  if (event.kind !== "league" && event.kind !== "contest") return;
+  add(`${event.kind}:opened`, 1);
+  add(`chests:${event.kind}`, event.loot.heroChests ?? 0);
+}
+
+function countEssences(event: GameEvent, add: Add): void {
   if (!("essences" in event)) return;
   for (const source of ESSENCE_SOURCES) {
     add(essencesMeasure(source), event.essences.gains[source] ?? 0);
@@ -70,10 +81,7 @@ function totals(events: readonly GameEvent[]): Map<string, number> {
   for (const event of events) {
     add("amber:earned", amberOf(event));
     if (event.type === "heroChestsEarned") add("chests:earned", event.count);
-    if (event.type === "rewardOpened" && event.kind === "league") {
-      add("league:opened", 1);
-      add("chests:league", event.loot.heroChests ?? 0);
-    }
+    countReward(event, add);
     if (event.type === "heroChestOpened") {
       add("chests:opened", 1);
       add(rankMeasure(event.rank), 1);

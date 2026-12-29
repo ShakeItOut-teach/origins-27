@@ -86,6 +86,8 @@ export const GESTURES = [
   "stockNewSeen",
   "tooOldSeen",
   "crowdedSeen",
+  "emptyReload",
+  "emptyShown",
   "arrivalAccountKept",
   "keptGameSeen",
   "keptGameOpened",
@@ -264,6 +266,9 @@ export const GESTURES = [
   "legendBattle",
   "legendReports",
   "legendLeague",
+  "legendRanking",
+  "legendContestPoints",
+  "legendContest",
   "legendStory",
   "legendMap",
   "legendForecast",
@@ -341,6 +346,8 @@ export const FIRST_HOUR_GESTURES = [
   "hourLost",
 ] as const;
 export type FirstHourGesture = (typeof FIRST_HOUR_GESTURES)[number];
+export const AUTO_BACK_GESTURES = ["autoBack", "autoBackTrips"] as const;
+export type AutoBackGesture = (typeof AUTO_BACK_GESTURES)[number];
 export const FIRST_HOUR_AWAY_MINUTES = 5;
 export const SPLICED_CELLS_MAX = 1000;
 /**

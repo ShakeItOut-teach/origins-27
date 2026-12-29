@@ -8,6 +8,9 @@ import { enUpdates as en, frUpdates as fr, UPDATES, UpdatesSchema } from "./upda
 import type { UpdateId } from "./updates";
 
 const NOTE_ORDERS: readonly (readonly [UpdateId, OrderType])[] = [
+  ["offeredHour", "useBoost"],
+  ["shortTrips", "sendExpedition"],
+  ["steadyHarvest", "setAutoHarvest"],
   ["backDown", "descend"],
   ["oceanAbove", "moveCell"],
   ["threeMarches", "sendExpedition"],
@@ -19,9 +22,6 @@ const NOTE_ORDERS: readonly (readonly [UpdateId, OrderType])[] = [
   ["earlyQueue", "unqueue"],
   ["genesPage", "chooseGenes"],
   ["evolutionPrice", "research"],
-  ["quickFinish", "useBoost"],
-  ["rankFinish", "useBoost"],
-  ["queueFinish", "useBoost"],
   ["strongerSooner", "researchRank"],
   ["bigTroop", "trainTroop"],
   ["readyBirths", "trainTroop"],
@@ -102,6 +102,14 @@ describe("les notes de mise à jour (ADR 0100, point 8)", () => {
     }
   });
 
+  it("les accélérateurs du concours se disent à leur palier, l'heure offerte dès qu'on bâtit (ADR 0236)", () => {
+    for (const { id, shows } of UPDATES)
+      if (/accélérateur/.test(fr[`update.${id}`]))
+        expect(elementTier(shows), id).toBe(
+          id === "offeredHour" ? orderTier("useBoost") : BALANCE.boost.tier,
+        );
+  });
+
   it("aucun nombre en lettres dans une note, dans les deux langues (B-24)", () => {
     for (const { id } of UPDATES) {
       for (const text of [fr[`update.${id}`], en[`update.${id}`]]) {
@@ -165,6 +173,7 @@ describe("les notes de mise à jour (ADR 0100, point 8)", () => {
       [/alliance|allié|\bdons?\b/i, /alliance|\bally\b|allies|donat/i, elementTier("alliances")],
       [/prédateur/i, /predator/i, elementTier("predators")],
       [/accélér/i, /speed up|booster/i, orderTier("useBoost")],
+      [/évolution/i, /evolution/i, elementTier("evolutions")],
     ] as const;
     for (const { id, shows } of UPDATES)
       for (const [french, english, tier] of told) {

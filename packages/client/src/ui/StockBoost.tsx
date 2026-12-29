@@ -1,4 +1,4 @@
-import { boostChoices, rankResearchOffer } from "@o27/core";
+import { allBoostsOpen, boostChoices, rankResearchOffer } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import type { BoostTarget, Order, TextKey } from "@o27/data";
 import { useId } from "react";
@@ -7,7 +7,6 @@ import { useBoostTap } from "../game/boostTap";
 import { boostWords } from "../game/boostWords";
 import { formatDuration, translate } from "../game/text";
 import type { Lang } from "../game/text";
-import { isOrderOpen } from "../game/unlock";
 import "./SheetFacts.css";
 
 interface Props {
@@ -35,7 +34,7 @@ export function StockBoost({ state, lang, target, onOrder }: Props) {
     </p>
   );
   const over = target === "rankResearch" && rankResearchOffer(state).blocked === "maxLevel";
-  if (over || state.boostMs <= 0 || !isOrderOpen("useBoost", state.tier)) return told;
+  if (over || state.boostMs <= 0 || !allBoostsOpen(state.tier)) return told;
   const [speedUp, finish, idle] = WORDS[target];
   const [first, whole] = boostChoices(state, target);
   const waiting = state[target] === null;

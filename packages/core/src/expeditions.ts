@@ -15,7 +15,7 @@ import {
   addSortie,
   canCancelSortie,
   pickSortie,
-  sortieRefusal,
+  sortieRefused,
   sortiesOf,
   updateSortie,
 } from "./sorties";
@@ -35,8 +35,8 @@ export function restingMs(state: PlayerState, id: string): number {
 }
 
 export function sendExpedition(state: PlayerState, placeId: string): Outcome {
-  const refused = sortieRefusal(state, placeId);
-  if (refused !== null) return { error: refused.reason };
+  const refused = sortieRefused(state, placeId);
+  if (refused !== null) return { error: refused };
   const place = visiblePlaces(state.worldSeed, state.slot).find((entry) => entry.id === placeId);
   if (place === undefined) return { error: "unknownPlace" };
   if (restingMs(state, placeId) > 0) return { error: "placeResting" };
@@ -97,8 +97,8 @@ export function cancelExpedition(state: PlayerState, target?: string): Outcome {
 
 /** Récolter un gisement commun : ce que l'on charge n'est plus là pour les autres. */
 export function gather(state: PlayerState, depositId: string): Outcome {
-  const refused = sortieRefusal(state, depositId);
-  if (refused !== null) return { error: refused.reason };
+  const refused = sortieRefused(state, depositId);
+  if (refused !== null) return { error: refused };
   const deposit = playerDeposit(state, depositId, state.now);
   if (deposit === null) return { error: "unknownPlace" };
   if (!depositInReach(state, deposit)) return { error: "zoneClosed" };
@@ -167,13 +167,23 @@ function markAuto(state: PlayerState): PlayerState {
   return trip === undefined ? state : updateSortie(state, { ...trip, auto: true });
 }
 
+export function nearDeposits(state: PlayerState): Deposit[] {
+  const home = playerCell(state);
+  return playerDeposits(state, state.now)
+    .filter((deposit) => depositInReach(state, deposit))
+    .sort(
+      (one, other) =>
+        cellDistance(home, one) - cellDistance(home, other) || (one.id < other.id ? -1 : 1),
+    );
+}
+
 /**
  * Récolte automatique : les cellules qui rentrent repartent aussitôt, vers ce dont la cellule
  * manque le plus (ADR 0099). Dans l'océan, parmi le gisement de la dernière récolte et les six
  * plus proches, les garnis d'abord ; dans la goutte, parmi les lieux disponibles, le plus proche
  * à besoin égal. Elles ne partent pas si la réserve est pleine, ni sans énergie.
  */
-export function autoHarvest(state: PlayerState, last: Expedition): Step {
+export function autoHarvest(state: PlayerState, last: Pick<Expedition, "place">): Step {
   const nothing: Step = { state, events: [] };
   if (!state.autoHarvest || sortiesOf(state, "expedition").some((trip) => trip.auto === true)) {
     return nothing;
@@ -186,13 +196,8 @@ export function autoHarvest(state: PlayerState, last: Expedition): Step {
     return { events, state: markAuto({ ...sent, energy: sent.energy + kept }) };
   };
   if (/^[dv]:/.test(last.place)) {
-    const home = playerCell(state);
-    const near = playerDeposits(state, state.now)
-      .filter((deposit) => depositInReach(state, deposit) && deposit.id !== last.place)
-      .sort(
-        (one, other) =>
-          cellDistance(home, one) - cellDistance(home, other) || (one.id < other.id ? -1 : 1),
-      )
+    const near = nearDeposits(state)
+      .filter((deposit) => deposit.id !== last.place)
       .slice(0, 6);
     const same = playerDeposit(state, last.place, state.now);
     const choices = same === null ? near : [same, ...near];

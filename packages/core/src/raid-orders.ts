@@ -11,7 +11,7 @@ import { dropShield } from "./protection";
 import { atDeparture, isAlly, raidOffer, reachableRivals, resolveRaid } from "./rivals";
 import type { RaidOffer, Rival } from "./rivals";
 import { leaderOf } from "./sortie-hero";
-import { addSortie, canStrikeSortie, pickSortie, sortieRefusal, updateSortie } from "./sorties";
+import { addSortie, canStrikeSortie, pickSortie, sortieRefused, updateSortie } from "./sorties";
 import { foePower } from "./stats";
 import { MICRO } from "./types";
 import type { GameEvent, OrderErrorCode, PlayerState, Raid } from "./types";
@@ -71,8 +71,8 @@ export function sendRaid(
   party: Party,
   context?: VersusContext,
 ): Outcome {
-  const refused = sortieRefusal(state, rivalId);
-  if (refused !== null) return { error: refused.reason };
+  const refused = sortieRefused(state, rivalId);
+  if (refused !== null) return { error: refused };
   const rival = reachableRivals(state).find((entry) => entry.id === rivalId);
   if (rival === undefined) return { error: "unknownRival" };
   if (isAlly(state, rival)) return { error: "ally" };

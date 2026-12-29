@@ -6,11 +6,13 @@ import {
   recallOrder,
   rivalFace,
   sortieAt,
+  sortieRefusal,
   sortieSlots,
 } from "@o27/core";
+import type * as Core from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { BALANCE } from "@o27/data";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { humanCard } from "./human.fixture";
 import * as list from "./marches";
 import { marchCount, marchesLeft, marchLegend } from "./marches";
@@ -37,6 +39,15 @@ import { sortieBlocked } from "./sortieText";
 import { awayFact, awayText } from "./heroAway";
 import { fillText, formatDuration, translate } from "./text";
 import type { Lang } from "./text";
+
+vi.mock("@o27/core", async (original) => {
+  const real = await original<typeof Core>();
+  return {
+    ...real,
+    sortieRefusal: vi.fn(real.sortieRefusal),
+    sortieSlots: vi.fn(real.sortieSlots),
+  };
+});
 
 const SHOW = { prey: true, world: true, predators: true };
 const marches = (state: PlayerState, show: CutShow, lang: Lang) =>
@@ -257,6 +268,19 @@ describe("mes marches : toutes les sorties en cours, dites une à une (ADR 0161)
         t: formatDuration(back, "fr"),
       }),
     );
+  });
+
+  it("la feuille des marches ne rejoue pas la partie à chaque rendu", () => {
+    const full = sent(troopPlayer(), ...MIXED);
+    const next = { ...full, now: full.now + 10_000 };
+    const lines = (state: PlayerState): string[] =>
+      [0, 250, 500, 750].map((ms) => marchesLeft({ ...state, now: state.now + ms }, "fr"));
+    vi.mocked(sortieRefusal).mockClear();
+    vi.mocked(sortieSlots).mockClear();
+    expect(new Set(lines(next)).size).toBe(1);
+    expect(sortieRefusal).toHaveBeenCalledTimes(1);
+    lines({ ...next, sorties: next.sorties.slice(1) });
+    expect(sortieSlots).not.toHaveBeenCalled();
   });
 
   it("un duel sans réponse après l'heure du retour : ni minuteur à zéro, ni retour promis", () => {

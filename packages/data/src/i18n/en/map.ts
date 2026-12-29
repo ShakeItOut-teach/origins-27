@@ -86,7 +86,6 @@ export const enMap = {
   "calendar.end": "End of the season",
 
   "label.events": "Events",
-  "label.endsIn": "Ends in",
   "label.youAreIn": "you are in it",
   "label.cellsAway": "{n} spots away",
   "state.noEvents": "Dead calm: no event under way in the zones you can reach.",

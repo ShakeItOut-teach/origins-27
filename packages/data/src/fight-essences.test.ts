@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { BALANCE } from "./balance";
 import { ESSENCE_SOURCES, FIGHT_ESSENCES, FightEssencesSchema } from "./fight-essences";
 import { OrderSchema } from "./orders";
 import { UNLOCKS } from "./unlocks";
@@ -27,8 +28,8 @@ describe("les essences gagnées au combat (ADR 0256)", () => {
     expect(FightEssencesSchema.safeParse(mythic).success).toBe(false);
   });
 
-  it("suivre un héros s'ouvre après l'accélérateur, qui paie aussi l'ennemi nouveau", () => {
-    expect(orderTier("followHero")).toBe(orderTier("useBoost") + 1);
+  it("suivre un héros s'ouvre juste après tous les accélérateurs, qui paient aussi l'ennemi nouveau", () => {
+    expect(orderTier("followHero")).toBe(BALANCE.boost.tier + 1);
     const ok = (order: unknown) => OrderSchema.safeParse(order).success;
     expect(ok({ type: "followHero", hero: "heros-liopleurodon" })).toBe(true);
     expect(ok({ type: "followHero", hero: null })).toBe(false);

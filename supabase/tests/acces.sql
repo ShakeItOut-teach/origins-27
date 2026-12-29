@@ -438,6 +438,44 @@ begin
 end;
 $$;
 
+do $$
+declare
+  alice constant uuid := '00000000-0000-4000-8000-00000000000a';
+  bob constant uuid := '00000000-0000-4000-8000-00000000000b';
+  la_saison bigint;
+  essai record;
+  vue jsonb;
+begin
+  select id into strict la_saison from public.saisons order by debut desc limit 1;
+  for essai in
+    select * from (values
+      (1, 'une première vitrine', alice, 0, 480, null::jsonb),
+      (2, 'une visite dans la même semaine', alice, 0, 500, null),
+      (3, 'la semaine suivante', alice, 1, 20, '{"0":500}'),
+      (4, 'une autre visite de cette semaine', alice, 1, 30, '{"0":500}'),
+      (5, 'une écriture en retard', alice, 0, 490, '{"0":500}'),
+      (6, 'la visite d''après', alice, 1, 30, '{"0":490}'),
+      (7, 'une semaine sautée', alice, 3, 7, '{"0":490,"1":30}'),
+      (8, 'la saison fermée', alice, 0, 0, '{"0":490,"1":30}'),
+      (9, 'un autre joueur à cette place', bob, 3, 9, null)
+    ) as e (rang, quoi, joueur, semaine, score, attendu)
+    order by rang
+  loop
+    perform public.montrer_vitrine(essai.joueur, la_saison, 40, jsonb_build_object(
+      'slot', 40, 'name', 'Concours', 'week', essai.semaine, 'contest', essai.score));
+    select c into strict vue
+    from jsonb_array_elements(public.lire_foule_du_monde(la_saison, 1, 500, 5000) -> 'cards') c
+    where c ->> 'slot' = '40';
+    if vue -> 'ended' is distinct from essai.attendu
+      or vue -> 'week' is distinct from to_jsonb(essai.semaine)
+      or vue -> 'contest' is distinct from to_jsonb(essai.score) then
+      raise exception 'ECHEC : concours fini, % : %', essai.quoi, vue;
+    end if;
+  end loop;
+  delete from public.vitrines where saison = la_saison and place = 40;
+end;
+$$;
+
 set local role authenticated;
 do $$
 declare

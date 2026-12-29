@@ -56,7 +56,7 @@ export const frTutorials = {
   "tuto.Chest.title": "Ouvrir un coffre",
   "tuto.Chest.goal": "Réussissez une quête, ouvrez son coffre.",
   "tuto.Chest.know":
-    "Chaque jour, de nouvelles quêtes. Leurs coffres de héros attendent dans le {o:symbiosome} ; un coffre oublié à minuit, dans la {o:vacuole}.",
+    "Chaque jour, de nouvelles quêtes. Leurs coffres de héros attendent dans le {o:symbiosome} ; un coffre oublié la veille, dans la {o:vacuole}.",
   "tuto.HeroGrowth.title": "Faire grandir un héros",
   "tuto.HeroGrowth.goal": "Ouvrez l’équipe de vos héros, dans le {o:symbiosome}.",
   "tuto.HeroGrowth.know":
@@ -64,7 +64,7 @@ export const frTutorials = {
   "tuto.AutoHarvest.title": "Récolter sans y penser",
   "tuto.AutoHarvest.goal": "Activez la récolte automatique.",
   "tuto.AutoHarvest.know":
-    "Vos récoltes repartent seules tant qu’il reste assez d’énergie et de place.",
+    "Envoyez la première\u00A0: les autres s’enchaînent. Passé votre première heure, elles s’arrêtent à {energyKept} d’énergie et repartent à {energyMax}, si la place suffit.",
   "tuto.BuildQueue.title": "Enchaîner les chantiers",
   "tuto.BuildQueue.goal": "Lancez un chantier, puis un autre.",
   "tuto.BuildQueue.know": "Ils démarrent seuls l’un après l’autre, même en votre absence.",
@@ -101,10 +101,11 @@ export const frTutorials = {
   "tuto.Rank.title": "Votre rang",
   "tuto.Rank.goal": "Trouvez votre rang.",
   "tuto.Rank.know":
-    "Chaque minuit sauf le dernier, votre ligue vous récompense. Aux {leagueTop} premiers de l’océan, des coffres de héros.",
+    "Chaque jour sauf le dernier, votre ligue vous récompense. Le concours, lui, peut donner des coffres de héros.",
   "tuto.Contest.title": "Le concours",
   "tuto.Contest.goal": "Ouvrez le concours de la semaine.",
-  "tuto.Contest.know": "Chaque semaine, un thème. Les meilleurs de la semaine gagnent un coffre.",
+  "tuto.Contest.know":
+    "Un thème par semaine. Sauf au dernier, un coffre aux {contestTop} premiers, des coffres de héros aux {contestChestTop} premiers.",
   "tuto.Predator.title": "Un prédateur",
   "tuto.Predator.goal": "Trouvez un prédateur dans l’océan.",
   "tuto.Predator.know": "Durs à battre, ils rapportent gros.",

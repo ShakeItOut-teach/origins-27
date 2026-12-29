@@ -87,7 +87,6 @@ export const frMap = {
   "calendar.end": "Fin de la saison",
 
   "label.events": "Événements",
-  "label.endsIn": "Fin dans",
   "label.youAreIn": "vous y êtes",
   "label.cellsAway": "à {n} cases",
   "state.noEvents":

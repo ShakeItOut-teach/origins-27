@@ -5,7 +5,7 @@
  */
 import { organelleOpen } from "@o27/core";
 import type { PlayerState } from "@o27/core";
-import { BALANCE, HEROES, PORTRAIT } from "@o27/data";
+import { BALANCE, HEROES, PORTRAIT, TUTORIAL_VALUES } from "@o27/data";
 import {
   UPDATES,
   enUpdates,
@@ -69,9 +69,16 @@ const FIGURES = {
   human: HEROES.experience.timesHuman,
   giant: HEROES.experience.timesLeviathan,
   leagueHours: BALANCE.leagueReward.productionHours,
-  leagueTop: BALANCE.leagueReward.topChests.length,
+  contestTop: BALANCE.contest.top,
+  contestLow: TUTORIAL_VALUES.contestLow ?? 0,
+  contestHigh: TUTORIAL_VALUES.contestHigh ?? 0,
+  contestChestTop: BALANCE.contest.topChests.length,
+  contestMost: BALANCE.contest.topChests[0] ?? 0,
   dearFrom: BALANCE.organelles.nucleus.maxLevel + 1,
   slowFrom: BALANCE.higherRanks.late?.fromLevel ?? BALANCE.higherRanks.maxLevel,
+  boostStart: BALANCE.boost.startMinutes,
+  energyKept: BALANCE.energy.autoKept,
+  autoAway: BALANCE.expedition.autoAwayHours,
   hourWithin: BALANCE.energy.firstRefillWithinSeconds / 3600,
   meal: `1/${String(HEROES.devourLevelDivisor)}`,
 };

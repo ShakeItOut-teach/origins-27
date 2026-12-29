@@ -1,4 +1,5 @@
 import type { ResourceId } from "@o27/data";
+import { awaitedFromHere } from "./auto-resume";
 import { arrivalIn, cellsOut, placeOnArrival } from "./moves";
 import { migrateOffer, playerCell } from "./ocean";
 import { attackWarning } from "./protection";
@@ -51,5 +52,8 @@ export function descend(
   const { zone } = offer;
   if (zone !== wanted) return { error: "otherZone" };
   const place = placeOnArrival(state, zone, arrivalIn(state, zone));
-  return { state: { ...state, zone, place }, events: [{ type: "migrated", at: state.now, zone }] };
+  return {
+    state: awaitedFromHere({ ...state, zone, place }),
+    events: [{ type: "migrated", at: state.now, zone }],
+  };
 }

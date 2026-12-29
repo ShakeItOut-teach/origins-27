@@ -24,6 +24,16 @@ function fichiersDesLangues() {
   return [...script.matchAll(/"(?:fr|en)":"\/(assets\/[^"]+\.js)"/g)].map(([, chemin]) => chemin);
 }
 
+function dansLaPage(page, balise) {
+  const ecrits = page.matchAll(
+    new RegExp(`<${balise}(?![^>]* src=)[^>]*>([\\s\\S]*?)</${balise}>`, "g"),
+  );
+  return [...ecrits].reduce(
+    (total, [, corps]) => total + zlib.gzipSync(corps, { level: 9 }).length,
+    0,
+  );
+}
+
 function principal() {
   if (!fs.existsSync(path.join(SITE, "index.html"))) {
     console.error("Le site n'est pas construit : lance `pnpm build` d'abord.");
@@ -44,16 +54,19 @@ function principal() {
     entree
       .filter((fichier) => fichier.genre === genre)
       .reduce((total, fichier) => total + compresse(path.join(SITE, fichier.chemin)), 0);
+  const page = fs.readFileSync(path.join(SITE, "index.html"), "utf8");
+  const code = poidsDe("js") + langue + dansLaPage(page, "script");
+  const styles = poidsDe("css") + dansLaPage(page, "style");
   const mesures = [
-    ["Code du premier chargement", poidsDe("js") + langue, BUDGETS.code_premier_chargement_ko],
-    ["Styles du premier chargement", poidsDe("css"), BUDGETS.styles_premier_chargement_ko],
+    ["Code du premier chargement", code, BUDGETS.code_premier_chargement_ko],
+    ["Styles du premier chargement", styles, BUDGETS.styles_premier_chargement_ko],
   ];
   let depasse = false;
   for (const [quoi, octets, plafondKo] of mesures) {
     const trop = octets > plafondKo * 1024;
     depasse ||= trop;
     console.log(
-      `${trop ? "✗" : "✓"} ${quoi.padEnd(30)} ${enKo(octets).padStart(10)}  (plafond ${String(plafondKo)} Ko)`,
+      `${trop ? "✗" : "✓"} ${quoi.padEnd(30)} ${enKo(octets).padStart(10)}  (${String(octets)} octets, plafond ${String(plafondKo)} Ko)`,
     );
   }
   console.log(`  dont les textes de la langue la plus lourde ${enKo(langue)}`);
@@ -63,4 +76,5 @@ function principal() {
   }
 }
 
-principal();
+module.exports = { dansLaPage };
+if (require.main === module) principal();

@@ -44,7 +44,7 @@ export const UNLOCKS: readonly Unlock[] = z.array(UnlockSchema).parse([
     condition: { counter: "harvests", atLeast: 10 },
     minDay: null,
     ui: ["buildSlots", "productionRate", "constructionTimer", "buildQueue"],
-    orders: ["build", "undoStart", "unqueue"],
+    orders: ["build", "undoStart", "unqueue", "useBoost"],
   },
   {
     tier: 2,
@@ -110,8 +110,7 @@ export const UNLOCKS: readonly Unlock[] = z.array(UnlockSchema).parse([
     condition: null,
     minDay: 4,
     ui: ["power", "ranking", "leagues", "contest", "predators", "evolutions"],
-    // Le concours donne ses premiers accélérateurs : on peut s'en servir aussitôt.
-    orders: ["huntPredator", "research", "useBoost"],
+    orders: ["huntPredator", "research"],
   },
   {
     tier: 8,

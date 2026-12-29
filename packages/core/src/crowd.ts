@@ -1,4 +1,11 @@
-import { APEX_LINEAGES, BANNER_IDS, GENE_FAMILIES, RANKING_IDS } from "@o27/data";
+import {
+  APEX_LINEAGES,
+  BALANCE,
+  BANNER_IDS,
+  GENE_FAMILIES,
+  RANKING_IDS,
+  SEASON_DAYS,
+} from "@o27/data";
 import type { BannerId, RankingId } from "@o27/data";
 import { readHallOfFame, readSpeciesName } from "./hall-of-fame";
 import { WORLD_PLACES, slotOf } from "./places";
@@ -7,6 +14,7 @@ import { isCount, isRecord } from "./save-guards";
 import type { Crowd, HumanCard, PlayerState, Politics } from "./types";
 
 const NAME_MAX = 60;
+const CONTESTS = Math.ceil(SEASON_DAYS / BALANCE.contest.days);
 /** Au plus autant de prises relues ; le serveur n'en demande pas plus à la base. */
 export const CROWD_MAX_TAKEN = 5000;
 const DEPOSIT_ID = /^d:-?\d{1,4}:-?\d{1,4}:\d{1,9}$/;
@@ -26,6 +34,10 @@ function portraitMark({ portrait }: HumanCard): string {
   return `~${portrait.figure}.${portrait.water}.${portrait.outline}`;
 }
 
+function endedMark({ ended }: HumanCard): string {
+  return ended === undefined ? "" : `^${JSON.stringify(ended)}`;
+}
+
 function refresh(state: PlayerState): void {
   const crowd = state.crowd;
   if (crowd === lastCrowd && state.slot === lastSlot) return;
@@ -42,7 +54,7 @@ function refresh(state: PlayerState): void {
   lastStamp = [...map.values()]
     .map(
       (card) =>
-        `${String(card.slot)}@${String(card.seenAt)}${card.name}/${card.banner ?? ""}${whereMark(card)}${portraitMark(card)}`,
+        `${String(card.slot)}@${String(card.seenAt)}${card.name}/${card.banner ?? ""}${whereMark(card)}${portraitMark(card)}${endedMark(card)}`,
     )
     .join();
 }
@@ -105,6 +117,16 @@ function readSince(raw: unknown): Pick<HumanCard, "since"> {
   return isCount(raw) ? { since: raw } : {};
 }
 
+function readEnded(raw: unknown): Pick<HumanCard, "ended"> {
+  if (!isRecord(raw)) return {};
+  const ended: Record<number, number> = {};
+  for (let week = 0; week < CONTESTS; week++) {
+    const score = raw[String(week)];
+    if (isCount(score)) ended[week] = score;
+  }
+  return Object.keys(ended).length === 0 ? {} : { ended };
+}
+
 function readCard(raw: unknown): HumanCard | null {
   if (!isRecord(raw)) return null;
   const { slot, name, hue, tier, zone, scores, week, contest, seenAt } = raw;
@@ -148,6 +170,7 @@ function readCard(raw: unknown): HumanCard | null {
     scores: read as Record<RankingId, number>,
     week,
     contest,
+    ...readEnded(raw.ended),
     seenAt,
     family,
     banner,
