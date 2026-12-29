@@ -2506,12 +2506,16 @@ ADR 0054, 0055, 0057 et 0058).
 - **Rôle :** backend-senior
 - **Fichiers :** migration (`transferer`), `supabase/tests/acces.sql`
 - **Constat :** `transferer` ne déplaçait que l'état et les ordres (`mig/20261123000003`:35-38).
-- **Terminé quand :** tout ce qui est au joueur suit sa partie. Aujourd'hui seuls
-  `etats_joueur`, `ordres`, `places`, `fins_de_saison`, `planches` (ADR 0187), `codes_ami`,
-  `invitations`, `amities`, `nouvelles_ami`, `marques_adresse`, `sanctions` (ADR 0209) et `avis` (ADR 0268)
-  suivent ; restent sur l'ancien compte `sauvegardes`, `presences`, `arrivees`, `vitrines`, `attaques`,
-  `renforts`, `espionnages`, `votes_chef`, `messages_alliance`, `signalements_messages`, `debits` et
-  `signalements_comptes`, qui suit en même temps que `attaques`, jamais avant. Pour
+- **Terminé quand :** tout ce qui est au joueur suit sa partie. Aujourd'hui suivent, par
+  `porter_la_partie` : `etats_joueur`, `ordres`, `places`, `fins_de_saison`, `planches` (ADR 0187), `codes_ami`,
+  `invitations`, `amities`, `nouvelles_ami`, `marques_adresse` et `sanctions` (ADR 0209) ; par `porter_le_nom`
+  (ADR 0228 et 0230) : `noms`, `noms_precedents`, `palmares_apex`, `vitrines`, `signalements_nom` et
+  `signalements_nom_joueurs` ; par un déclencheur sur `etats_joueur` : `rythmes_joueur` (ADR 0257) et `avis`
+  (ADR 0268). `demandes_ami` est effacée des deux côtés (ADR 0225). Restent sur l'ancien compte `sauvegardes`,
+  `presences`, `arrivees`, `gardiens`, `attaques`, `renforts`, `espionnages`, `votes_chef`,
+  `messages_alliance`, `signalements_messages`, `masques_discussion`, `debits`, `abonnements_push`,
+  `notifications_prevues`, `demenagements`, `passages` et `signalements_comptes`, qui suit en même temps que
+  `attaques`, jamais avant. Pour
   chaque table : elle suit, ou la raison pour laquelle elle ne suit pas est écrite. Puis, dans
   la même opération, l'ancien compte de visiteur est effacé seulement si plus aucune ligne ne
   lui est rattachée (ADR 0024) ; sinon il reste. La trace `comptes_ayant_joue` (ADR 0214) n'est pas
