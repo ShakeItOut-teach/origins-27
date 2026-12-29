@@ -38,61 +38,6 @@
   border-top: var(--line);
 }
 
-/* La planche : le cadre de la rareté, le papier, la gravure. */
-.hero-frame {
-  position: relative;
-  padding: var(--space-1);
-  border-radius: var(--radius);
-  background: var(--rarity);
-}
-
-.hero-plate-card .hero-paper {
-  aspect-ratio: 4 / 5;
-}
-
-.hero-plate-big .hero-paper {
-  aspect-ratio: 1;
-}
-
-.hero-rarity-tag {
-  position: absolute;
-  right: var(--space-2);
-  bottom: var(--space-2);
-  padding: var(--space-1) var(--space-2);
-  border-radius: var(--radius-pill);
-  background: var(--rarity);
-  color: var(--on-light);
-  font-family: var(--font-caps);
-  font-size: var(--font-size-1);
-  font-weight: 600;
-}
-
-/*
- * Un héros pas encore trouvé : sa silhouette noire, très floutée, dont on devine à peine la forme,
- * et le cadenas net par-dessus. « Un flou très fort et le héros en noir, on décrit a peine la futur
- * forme pour le héros non decouvert » (propriétaire, 20/12/2026), après « Tant qu'on a pas unlcok le héros, leurs images sont très floutees », puis « Non je veux qu'elles soient floues les images tant que c'est pas debloqué. Cadenas en plus c'est bien » (propriétaire, 20/12/2026).
- */
-.essence-reveal[data-known="false"] .hero-paper img,
-.is-unknown .hero-paper img {
-  filter: brightness(0) blur(var(--hero-unknown-blur));
-  opacity: 0.7;
-}
-
-/* Le cadenas, au centre de la silhouette : au trait, rien autour (G-07, G-30). */
-.hero-lock {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  color: var(--on-light);
-  pointer-events: none;
-}
-
-.is-unknown .hero-rarity-tag,
-.hero-medal.is-unknown {
-  opacity: 0.6;
-}
-
 /* L'équipe : deux places côte à côte, chacune un bouton qui ouvre la fiche. */
 .hero-places {
   display: grid;
