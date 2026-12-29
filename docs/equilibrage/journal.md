@@ -6671,6 +6671,24 @@ pilleur au moins 8 fois sur 10 et reste devant qui n'attaque jamais.
 **Les robots :** ils suivent d'abord un héros placé dont la prochaine étoile manque d'essences, sinon le Légendaire le plus avancé. Pour attaquer, ils vont d'abord là où des
 essences les attendent, jamais à perte.
 
+**Corrigé le 29/12/2026, à remesurer :** le robot ne met plus les essences devant le butin que si elles seules manquent à l'étoile du héros placé qu'il suit, et il chasse le Léviathan du
+jour avec juste assez de troupes. Les tableaux de cette entrée viennent du robot d'avant.
+
+Déjà joué, dix visites dans le monde 27, le robot corrigé sans puis avec le Léviathan du jour :
+
+| Mesure                                                             | sans    | avec    | limite         |
+| ------------------------------------------------------------------ | ------- | ------- | -------------- |
+| Léviathans payés dans la saison                                    | 1       | 19      |                |
+| étoiles de héros payables                                          | 39      | 39      | 39             |
+| jours au premier rang, du jour 9 au jour 27                        | 4       | 5       | **4**          |
+| tout au rang 20                                                    | jour 23 | jour 24 | jour 24        |
+| sortie des eaux                                                    | jour 24 | jour 26 | jour 27        |
+| puissance finale                                                   | 236 422 | 237 990 |                |
+| traverser la zone 3, heures de production de sucre (graines 1 à 3) | 6,30    | 8,06    | **moins de 8** |
+
+Deux limites sont dépassées, dans `human.test.ts` et `deplacements.test.ts` : elles restent rouges, le propriétaire tranche. Dans ce monde, chercher ou non des essences ne
+change plus aucun de ces chiffres.
+
 **Mesure, huit mondes** (graines 1 à 8 de `test:mondes`), moyenne et écart entre mondes :
 
 | Rythme, visites / attaques | sans chercher | en cherchant   | vengeance | Léviathan | ennemi nouveau | repoussée |
@@ -6699,7 +6717,8 @@ choisit pour ses essences. À deux visites, la puissance varie trop d'un monde �
 **Le premier Légendaire** vient des coffres dans toutes les saisons, au jour 1,5 en moyenne à dix visites, 2,4 à quatre, 3,7 à deux et 7 à une. Une seule saison sur 144 en a formé un par les combats, au
 jour 25. Les robots finissent avec des centaines d'essences de Légendaire en trop : c'est l'ambre qui leur manque, ou bien leur Mythique qui tient la place.
 
-**Le cas le plus fort essayé :** un robot qui étoile aussi ses Légendaires non placés, huit mondes. Grand pilleur 11,5 → 12,0 étoiles, dix visites 11,0 → 11,3 ; mêmes conclusions, part du héros 18,3 % au plus.
+**Le cas le plus fort essayé :** un robot qui étoile aussi ses Légendaires non placés, huit mondes, sans chercher puis en cherchant : grand pilleur 11,5 → 12,0 étoiles
+(114 → 182 essences), dix visites 11,0 → 11,3 (73 → 168). Les deux robots gagnent des essences ; sans aucune, pas mesuré. Mêmes conclusions, part du héros 18,3 % au plus.
 
 **Règle du propriétaire** (« Oui tant que le gros joueur pilleur reste globalement plus puissant ça me va. ») : grand pilleur contre dix visites, 1 600 rencontres gagnées sur 1 600 et devant dans les 40 mondes ; contre
 qui n'attaque jamais, 320 sur 320 et devant dans les 8. Pareil avant.
