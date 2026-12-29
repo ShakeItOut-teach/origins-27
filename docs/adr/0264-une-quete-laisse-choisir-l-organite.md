@@ -37,7 +37,8 @@ quête finie sans être prise. Les naissances sont identiques.
 
 ## Équilibrage
 
-Aucun chiffre ne change. Le tirage change, donc les robots aussi : mesures dans `docs/equilibrage/journal.md`, 29/12/2026.
+Aucun chiffre ne change, mais le tirage change, donc les robots aussi. Dans 48 mondes, la quête est finie de 6 à 7 fois par saison au lieu de 2 à 4, et donne de 1 à 4 coffres de héros de plus par saison. Les
+dates de fin de saison ne bougent pas de façon mesurable, et les huit mondes de la CI tiennent toutes leurs bornes. Détail dans `docs/equilibrage/journal.md`, 29/12/2026.
 
 ## Ce qu'on vérifie
 
