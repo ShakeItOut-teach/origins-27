@@ -3,7 +3,7 @@ import type { UpdateTextKey } from "../fr/updates";
 
 export const enUpdates = {
   "update.contestHours":
-    "The contest of the week now gives {contestLow} to {contestHigh} hours of production of the cell ranked in the middle of the ocean. The top {contestChestTop} also win hero chests: {contestMost} for first place.",
+    "The top {contestTop} of the contest of the week now win {contestLow} to {contestHigh} hours of production of the cell ranked in the middle of the ocean, except in the last contest of the season. The top {contestChestTop} also win hero chests: {contestMost} for first place.",
   "update.rankFinish":
     "Your boosters now also shorten the research for more powerful daughter cells: Evolve tab, Daughter cells page. “Finish” appears when they are enough.",
   "update.leagueHours":

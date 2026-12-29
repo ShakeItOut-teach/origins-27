@@ -94,6 +94,8 @@ export const frRanking = {
   "contest.title": "Concours de la semaine",
   "contest.text":
     "Tous les organismes de l’océan sont classés sur leur progression de la semaine. Les {contestTop} premiers gagnent un coffre.",
+  "contest.unpaid":
+    "Tous les organismes de l’océan sont classés sur leur progression de la semaine. Ce dernier concours ne donne rien\u00A0: la saison ferme quand il finit.",
   "contest.theme.power": "Croissance : puissance gagnée, cellule et armée",
   "contest.theme.cell": "Bâtisseurs : puissance de la cellule gagnée",
   "contest.theme.troops": "Armée : puissance des troupes gagnée",

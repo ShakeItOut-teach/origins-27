@@ -56,11 +56,13 @@ export function contestTopChests(lang: Lang, rank: number | null): ContestChests
   };
 }
 
-const said = (lang: Lang, key: "contest.text" | "contest.middle" | "contest.chests"): string =>
-  tutorialText(translate(lang, key), (name) => translate(lang, name));
+const said = (
+  lang: Lang,
+  key: "contest.text" | "contest.unpaid" | "contest.middle" | "contest.chests",
+): string => tutorialText(translate(lang, key), (name) => translate(lang, name));
 
-export function contestText(lang: Lang): string {
-  return said(lang, "contest.text");
+export function contestText(lang: Lang, pays: boolean): string {
+  return said(lang, pays ? "contest.text" : "contest.unpaid");
 }
 
 export function contestMiddle(lang: Lang): string {

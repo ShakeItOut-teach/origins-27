@@ -93,6 +93,8 @@ export const enRanking = {
   "contest.title": "Contest of the week",
   "contest.text":
     "Every organism in the ocean is ranked on its progress this week. The top {contestTop} win a chest.",
+  "contest.unpaid":
+    "Every organism in the ocean is ranked on its progress this week. This last contest gives nothing: the season closes when it ends.",
   "contest.theme.power": "Growth: power gained, cell and army",
   "contest.theme.cell": "Builders: cell power gained",
   "contest.theme.troops": "Army: troop power gained",

@@ -265,6 +265,7 @@ export {
   contestBoard,
   contestChests,
   contestEndsAt,
+  contestPays,
   contestGain,
   contestProgress,
   contestTheme,

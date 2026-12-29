@@ -1,4 +1,4 @@
-import { MICRO, contestBoard } from "@o27/core";
+import { MICRO, contestBoard, contestPays } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { BALANCE } from "@o27/data";
 import type { TextKey } from "@o27/data";
@@ -27,6 +27,7 @@ function score(value: number, lang: Lang): string {
 export function ContestSheet({ state, lang, onClose }: Props) {
   const t = (key: TextKey): string => translate(lang, key);
   const board = contestBoard(state);
+  const pays = contestPays(state);
   const rules = BALANCE.contest;
   return (
     <SheetFrame
@@ -35,7 +36,7 @@ export function ContestSheet({ state, lang, onClose }: Props) {
       closeLabel={t("action.close")}
       onClose={onClose}
     >
-      <p className="sheet-role">{contestText(lang)}</p>
+      <p className="sheet-role">{contestText(lang, pays)}</p>
       {board !== null && (
         <>
           <p className="gazette-headline" data-testid="contest-theme">
@@ -51,7 +52,7 @@ export function ContestSheet({ state, lang, onClose }: Props) {
         </>
       )}
 
-      <ContestRewards {...{ state, lang }} rank={board?.mine.rank ?? null} />
+      {pays && <ContestRewards {...{ state, lang }} rank={board?.mine.rank ?? null} />}
 
       {board !== null && (
         <>

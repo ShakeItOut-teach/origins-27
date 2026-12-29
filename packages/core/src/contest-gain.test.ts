@@ -9,6 +9,7 @@ import {
   contestChests,
   contestEndsAt,
   contestGain,
+  contestPays,
   contestProgress,
   createPlayer,
   deserializeState,
@@ -129,6 +130,15 @@ describe("les ressources du concours suivent la cellule au milieu de l'océan (A
 });
 
 describe("la fin du concours", () => {
+  it("le concours qui finit avec la saison ne paie pas, les trois autres paient", () => {
+    const base = player(1);
+    const paid = Array.from({ length: SEASON_DAYS + 1 }, (_, index) =>
+      contestPays({ ...base, now: SEASON + index * DAY_MS + HOUR }),
+    );
+    expect(paid.lastIndexOf(true) + 1).toBe(3 * RULES.days);
+    expect(paid.slice(0, 3 * RULES.days)).not.toContain(false);
+  });
+
   it("le coffre contient ce que l'écran montrait une seconde plus tôt, chaque semaine", () => {
     for (const [day, hunters] of [
       [7, 800],

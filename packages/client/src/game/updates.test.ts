@@ -145,6 +145,11 @@ describe("la page « Nouveautés »", () => {
       ],
       [
         "contestHours",
+        `Les ${String(BALANCE.contest.top)} premiers du concours`,
+        `The top ${String(BALANCE.contest.top)} of the contest`,
+      ],
+      [
+        "contestHours",
         `Les ${String(BALANCE.contest.topChests.length)} premiers gagnent`,
         `The top ${String(BALANCE.contest.topChests.length)} also win`,
       ],

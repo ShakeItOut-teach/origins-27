@@ -18,7 +18,7 @@ import { organismProfile } from "./rivals";
 import type { OrganismName } from "./specimen";
 import { DAY_MS, MICRO } from "./types";
 import type { GameEvent, PlayerState, Step } from "./types";
-import { seasonDay } from "./unlock";
+import { seasonDay, seasonEndsAt } from "./unlock";
 
 const RULES = BALANCE.contest;
 
@@ -134,6 +134,11 @@ export interface ContestBoard {
 
 export function contestEndsAt(state: PlayerState, week: number): number {
   return state.seasonStart + (closingDay(week) - 1) * DAY_MS;
+}
+
+export function contestPays(state: PlayerState): boolean {
+  const week = contestWeek(seasonDay(state, state.now));
+  return week >= 0 && contestEndsAt(state, week) < seasonEndsAt(state);
 }
 
 function board(state: PlayerState, week: number, score: number): ContestBoard {

@@ -5,7 +5,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { atRank } from "../game/leagueRank.fixture";
-import { formatAmount } from "../game/text";
+import { formatAmount, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { ContestSheet } from "./ContestSheet";
 
@@ -112,6 +112,20 @@ describe("les gains du concours à l'écran (ADR 0259)", () => {
     const role = /class="sheet-role">([^<]*)</.exec(page(atContestRank(1), lang))?.[1] ?? "";
     expect(role).toContain(String(BALANCE.contest.top));
     expect(role).not.toMatch(/\{|cinquante|fifty/);
+  });
+
+  it.each(LANGS)("au dernier concours, ni gain ni « ? » : la page dit pourquoi (%s)", (lang) => {
+    const last = (day: number) =>
+      page({ ...atRank(1, day), contest: { week: Math.floor((day - 1) / 7), base: 0 } }, lang);
+    expect(last(21)).toContain('data-testid="contest-rewards"');
+    expect(last(21)).toContain('data-testid="legend-open"');
+    for (const day of [22, 27]) {
+      const html = last(day);
+      expect(html).toContain(translate(lang, "contest.unpaid"));
+      expect(html).not.toContain('data-testid="contest-rewards"');
+      expect(html).not.toContain('data-testid="legend-open"');
+      expect(html).toContain('data-testid="contest-list"');
+    }
   });
 
   it("sans concours en cours, les gains restent lisibles, et aucune ligne n'est à soi", () => {

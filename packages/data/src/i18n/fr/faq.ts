@@ -49,5 +49,5 @@ export const frFaq = {
     "Chaque minuit sauf le dernier, {leagueHours} heures de production d’une cellule au milieu de votre ligue. Aux {leagueTop} premiers de l’océan, des coffres de héros.",
   "faq.Contest.q": "Que gagne-t-on au concours\u00A0?",
   "faq.Contest.a":
-    "De {contestLow} à {contestHigh} heures de production d’une cellule au milieu de l’océan. Aux {contestChestTop} premiers, des coffres de héros.",
+    "Sauf au dernier, {contestLow} à {contestHigh} heures de production d’une cellule au milieu de l’océan aux {contestTop} premiers. Des coffres de héros aux {contestChestTop} premiers.",
 } as const;

@@ -70,6 +70,7 @@ const FIGURES = {
   giant: HEROES.experience.timesLeviathan,
   leagueHours: BALANCE.leagueReward.productionHours,
   leagueTop: BALANCE.leagueReward.topChests.length,
+  contestTop: BALANCE.contest.top,
   contestLow: TUTORIAL_VALUES.contestLow ?? 0,
   contestHigh: TUTORIAL_VALUES.contestHigh ?? 0,
   contestChestTop: BALANCE.contest.topChests.length,
