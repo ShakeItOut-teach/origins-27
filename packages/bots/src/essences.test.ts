@@ -129,11 +129,15 @@ describe("le rival que le robot choisit pour ses essences", () => {
       cells: { ...newHeroes().cells, [LEGEND]: cells },
       ...noted(owed, {}, LEGEND),
     });
-  const wantsRevenge = (amber: number) =>
-    reachableRivals(led(0, amber)).some(({ id, human }) => {
-      if (human || id === raidTarget(led(0, amber), NOW, new Set())?.id) return false;
-      return raidTarget(led(0, amber, { [id]: NOW - 1 }), NOW, new Set())?.id === id;
+  const NEAREST = 12;
+  const wantsRevenge = (amber: number) => {
+    const rivals = reachableRivals(led(0, amber)).filter(({ human }) => !human);
+    const richest = raidTarget(led(0, amber), NOW, new Set())?.id;
+    return rivals.slice(0, NEAREST).some(({ id }) => {
+      const owed = led(0, amber, { [id]: NOW - 1 });
+      return id !== richest && raidTarget(owed, NOW, new Set())?.id === id;
     });
+  };
 
   it("les essences lui servent si elles seules manquent à l'étoile du héros placé qu'il suit", () => {
     expect(starWaitsEssences(led(STAR.cells - 1, STAR.amberPerStar))).toBe(true);
