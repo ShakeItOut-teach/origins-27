@@ -24,6 +24,8 @@ export const enGuardGestures = {
   "gesture.passageArrived": "Moving a game: arrived",
   "gesture.passageErased": "Moving a game: other game erased",
   "gesture.crowdedSeen": "Too many new accounts on the connection: wait shown",
+  "gesture.emptyReload": "Empty page on opening: game reloaded by itself",
+  "gesture.emptyShown": "Empty page on opening: “Try again” shown",
   "gesture.foeAtSeen": "Other side’s position seen in a report",
   "gesture.foeAtMap": "“See on the map” from a report",
   "gesture.spotBack": "Page reopened where it was left",
