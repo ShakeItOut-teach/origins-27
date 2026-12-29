@@ -12,6 +12,7 @@ import {
   orderTier,
   plannedLevel,
   queueSchedule,
+  queuedDuration,
   serializeState,
 } from "./index";
 import type { PlayerState } from "./index";
@@ -202,6 +203,26 @@ describe("la file de chantiers", () => {
         endsAt: entry.endsAt,
       });
     }
+  });
+
+  it("la durée d'un chantier mis en file : celle qu'il aura en démarrant, le Noyau d'avant monté", () => {
+    const base = player(UPGRADES);
+    const rich: PlayerState = {
+      ...base,
+      organelles: { ...base.organelles, vacuole: 4, cilia: 4, ribosome: 4 },
+      resources: { sugar: 100_000 * MICRO, bricks: 100_000 * MICRO, proteins: 0 },
+    };
+    const running = ok(rich, { type: "upgrade", organelle: "nucleus" });
+    const announced = queuedDuration(running, "vacuole", 5);
+    expect(announced).toBeLessThan(levelDuration(running, "vacuole", 5));
+    const queued = ok(running, { type: "upgrade", organelle: "vacuole" });
+    expect(queueSchedule(queued)[0]?.durationMs).toBe(announced);
+    const behind = ok(rich, { type: "upgrade", organelle: "mitochondrion" });
+    const waiting = ok(behind, { type: "upgrade", organelle: "nucleus" });
+    const last = queuedDuration(waiting, "vacuole", 5);
+    const plan = queueSchedule(ok(waiting, { type: "upgrade", organelle: "vacuole" }));
+    expect(plan[1]?.durationMs).toBe(last);
+    expect(queuedDuration(rich, "vacuole", 5)).toBe(levelDuration(rich, "vacuole", 5));
   });
 
   it("les Cils raccourcissent les trajets, jamais les chantiers en cours ou en file", () => {

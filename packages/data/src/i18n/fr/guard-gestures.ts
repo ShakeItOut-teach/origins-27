@@ -24,6 +24,8 @@ export const frGuardGestures = {
   "gesture.passageArrived": "Passage d’une partie\u00A0: arrivée",
   "gesture.passageErased": "Passage d’une partie\u00A0: l’autre effacée",
   "gesture.crowdedSeen": "Trop de nouveaux comptes sur la connexion\u00A0: attente montrée",
+  "gesture.emptyReload": "Page vide à l’ouverture\u00A0: jeu rechargé tout seul",
+  "gesture.emptyShown": "Page vide à l’ouverture\u00A0: message montré",
   "gesture.foeAtSeen": "Position de l’autre camp vue dans un rapport",
   "gesture.foeAtMap": "« Voir sur la carte » depuis un rapport",
   "gesture.spotBack": "Page rouverte là où on l’avait laissée",

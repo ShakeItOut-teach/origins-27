@@ -323,6 +323,13 @@ export interface QueuedPlan {
   readonly endsAt: number;
 }
 
+function afterCurrent(state: PlayerState): PlayerState["organelles"] {
+  const current = state.construction;
+  return current === null
+    ? state.organelles
+    : { ...state.organelles, [current.organelle]: current.toLevel };
+}
+
 /**
  * Ce que l'on prévoit de la file, dans l'ordre : chaque chantier démarre quand le précédent
  * s'achève, avec la durée qu'il aura alors, les chantiers d'avant faits (un Noyau monté rend la
@@ -330,12 +337,8 @@ export interface QueuedPlan {
  * l'alliance), c'est exactement ce que fera le moteur.
  */
 export function queueSchedule(state: PlayerState): QueuedPlan[] {
-  const current = state.construction;
-  let at = current?.endsAt ?? state.now;
-  let organelles =
-    current === null
-      ? state.organelles
-      : { ...state.organelles, [current.organelle]: current.toLevel };
+  let at = state.construction?.endsAt ?? state.now;
+  let organelles = afterCurrent(state);
   return state.buildQueue.map((entry) => {
     const durationMs = levelDuration({ ...state, organelles }, entry.organelle, entry.toLevel);
     const startsAt = at;
@@ -343,6 +346,18 @@ export function queueSchedule(state: PlayerState): QueuedPlan[] {
     organelles = { ...organelles, [entry.organelle]: entry.toLevel };
     return { ...entry, durationMs, startsAt, endsAt: at };
   });
+}
+
+export function queuedDuration(
+  state: PlayerState,
+  organelle: OrganelleId,
+  toLevel: number,
+): number {
+  let organelles = afterCurrent(state);
+  for (const entry of state.buildQueue) {
+    organelles = { ...organelles, [entry.organelle]: entry.toLevel };
+  }
+  return levelDuration({ ...state, organelles }, organelle, toLevel);
 }
 
 /** Vrai si un chantier de plus peut attendre dans la file. */
