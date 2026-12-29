@@ -18,6 +18,11 @@ const wall = (goal: BoostGoal, level = 4) => ({
   through: { goal, what: "wall", level },
 });
 
+const LONG_NEXT: Partial<PlayerState> = {
+  construction: { organelle: "wall", toLevel: 8, endsAt: AT + 3 * HOUR, helped: true },
+  buildQueue: [{ organelle: "wall", toLevel: 9, paid: { sugar: 0, bricks: 0 } }],
+};
+
 function served(hours: number, change: Partial<PlayerState> = {}) {
   const born = createPlayer(7, START, AT, { worldSeed: 27, slot: 3 });
   const state: PlayerState = {
@@ -55,6 +60,26 @@ describe("useBoost, par le serveur (ADR 0219)", () => {
     expect(await send(2, wall("finish"))).toMatchObject(refusal("nothingToBoost"));
     expect(kept().boostMs).toBe(once.boostMs);
     expect(kept().construction).toEqual(once.construction);
+  });
+
+  it("une heure touchée au moment où le chantier finit n'entame pas le suivant de la file", async () => {
+    const { t, send, kept } = served(135, LONG_NEXT);
+    t.time.now = AT + 3 * HOUR + 60_000;
+    expect(await send(1, wall("hour", 8))).toMatchObject(refusal("nothingToBoost"));
+    const after = kept();
+    expect(after.boostMs).toBe(135 * HOUR);
+    expect(after.construction).toMatchObject({ organelle: "wall", toLevel: 9 });
+    expect(await send(2, wall("hour", 9))).toMatchObject(DONE);
+    expect(kept().boostMs).toBe(134 * HOUR);
+    expect(kept().construction?.endsAt).toBe((after.construction?.endsAt ?? 0) - HOUR);
+  });
+
+  it("l'heure d'un site resté ouvert, sans chantier nommé, est toujours acceptée (C-16)", async () => {
+    const { t, send, kept } = served(135, LONG_NEXT);
+    t.time.now = AT + 3 * HOUR + 60_000;
+    expect(await send(1, HOUR_ORDER)).toMatchObject(DONE);
+    expect(kept().boostMs).toBe(134 * HOUR);
+    expect(kept().construction).toMatchObject({ organelle: "wall", toLevel: 9 });
   });
 
   it("refuse ce que le joueur n'a pas, et ne lui retire rien", async () => {
@@ -97,17 +122,123 @@ describe("useBoost, par le serveur (ADR 0219)", () => {
     const { t, send } = served(6, { buildQueue: [] });
     await send(1, HOUR_ORDER);
     await send(1, HOUR_ORDER);
-    await send(2, wall("finish"));
+    await send(2, wall("hour"));
     await send(3, wall("finish"));
+    await send(4, wall("finish"));
     const poor = served(1);
     await poor.send(1, wall("all"));
     await Promise.all([t.settle(), poor.t.settle()]);
     const counted = [t, poor.t].map(({ db }) =>
       (db.argsOf("noter_gestes") as { p_gestes: unknown }[]).map(({ p_gestes }) => p_gestes),
     );
-    expect(counted).toEqual([[{ boostHour: 1 }, { boostFinish: 1 }], [{ boostAll: 1 }]]);
+    expect(counted).toEqual([
+      [{ boostHour: 1 }, { boostHour: 1 }, { boostFinish: 1 }],
+      [{ boostAll: 1 }],
+    ]);
     expect(t.db.argsOf("noter_gestes")[0]).toMatchObject({
       ...{ p_palier: 9, p_plafond: GESTURE_MAX, p_garder_jours: GESTURE_KEEP_DAYS },
     });
+  });
+});
+
+const level = (goal: BoostGoal, rank = 3) => ({
+  ...{ type: "useBoost", target: "rankResearch" },
+  through: { goal, what: "troopRank", level: rank },
+});
+const searching = (leftMs: number, rank = 3): Partial<PlayerState> => ({
+  ...{ construction: null, buildQueue: [], troopRank: rank - 1 },
+  rankResearch: { rank, endsAt: AT + leftMs },
+});
+
+describe("useBoost sur la recherche d'un niveau des cellules filles, par le serveur", () => {
+  it("« Finir » acquiert le niveau et ne retire que le temps qui restait", async () => {
+    const { t, send, kept } = served(40, searching(23 * HOUR));
+    t.time.now = AT + 3 * HOUR;
+    expect(await send(1, level("finish"))).toMatchObject(DONE);
+    expect(kept()).toMatchObject({ troopRank: 3, boostMs: 20 * HOUR });
+    expect(kept().rankResearch ?? null).toBeNull();
+  });
+
+  it("rejoué, il rend la même réponse sans rien retirer ; touché de nouveau, il est refusé", async () => {
+    const { send, kept } = served(40, searching(3 * HOUR));
+    await send(1, level("finish"));
+    const once = kept();
+    expect(await send(1, level("finish"))).toMatchObject({ replayed: true });
+    expect(await send(2, level("finish"))).toMatchObject(refusal("nothingToBoost"));
+    expect(kept()).toMatchObject({ troopRank: 3, boostMs: once.boostMs });
+  });
+
+  it("la recherche finie entre-temps : le niveau est acquis et la réserve reste entière", async () => {
+    const { t, send } = served(40, searching(3 * HOUR));
+    t.time.now = AT + 4 * HOUR;
+    expect(await send(1, level("finish"))).toMatchObject(refusal("nothingToBoost"));
+    expect(await send(2, level("all"))).toMatchObject(refusal("nothingToBoost"));
+    expect(await send(4, level("hour"))).toMatchObject(refusal("nothingToBoost"));
+    expect(await send(3, { type: "useBoost", target: "rankResearch" })).toMatchObject(
+      refusal("nothingToBoost"),
+    );
+    expect((await t.post("etat", {})).body).toMatchObject({
+      state: { troopRank: 3, boostMs: 40 * HOUR },
+    });
+  });
+
+  it("un « Finir » en retard n'entame pas la recherche du niveau suivant", async () => {
+    const { send, kept } = served(90, searching(36 * HOUR, 4));
+    expect(await send(1, level("finish", 3))).toMatchObject(refusal("nothingToBoost"));
+    expect(kept()).toMatchObject({ troopRank: 3, boostMs: 90 * HOUR });
+    expect(kept().rankResearch).toEqual({ rank: 4, endsAt: AT + 36 * HOUR });
+  });
+
+  it("une heure en retard n'entame pas la recherche du niveau suivant, nommée elle l'accélère", async () => {
+    const { send, kept } = served(90, searching(36 * HOUR, 4));
+    expect(await send(1, level("hour", 3))).toMatchObject(refusal("nothingToBoost"));
+    expect(kept().boostMs).toBe(90 * HOUR);
+    expect(kept().rankResearch).toEqual({ rank: 4, endsAt: AT + 36 * HOUR });
+    expect(await send(2, level("hour", 4))).toMatchObject(DONE);
+    expect(kept().boostMs).toBe(89 * HOUR);
+    expect(kept().rankResearch).toEqual({ rank: 4, endsAt: AT + 35 * HOUR });
+  });
+
+  it("refusé quand la réserve ne suffit pas, et avant le palier des accélérateurs", async () => {
+    const poor = served(2, searching(3 * HOUR));
+    expect(await poor.send(1, level("finish"))).toMatchObject(refusal("noBoost"));
+    expect(poor.kept().boostMs).toBe(2 * HOUR);
+    const early = served(40, { ...searching(3 * HOUR), tier: 4 });
+    expect(await early.send(1, level("finish"))).toMatchObject(refusal("locked"));
+    expect(early.kept()).toMatchObject({ troopRank: 2, boostMs: 40 * HOUR });
+  });
+
+  it("un site resté ouvert : ses ordres laissent la recherche, et la partie garde sa forme (C-16)", async () => {
+    const { send, kept } = served(40, {
+      ...searching(23 * HOUR),
+      construction: { organelle: "wall", toLevel: 4, endsAt: AT + 3 * HOUR, helped: true },
+    });
+    expect(await send(1, HOUR_ORDER)).toMatchObject(DONE);
+    const before = kept();
+    expect(before.rankResearch).toEqual({ rank: 3, endsAt: AT + 23 * HOUR });
+    expect(await send(2, wall("finish"))).toMatchObject(DONE);
+    expect(kept().rankResearch).toEqual(before.rankResearch);
+    expect(await send(3, { type: "useBoost", target: "rankResearch" })).toMatchObject(DONE);
+    expect(kept().rankResearch).toEqual({ rank: 3, endsAt: AT + 22 * HOUR });
+    expect(kept().version).toBe(before.version);
+    expect(Object.keys(kept()).filter((key) => !(key in before))).toEqual([]);
+  });
+
+  it("compte à part ce qui accélère une recherche des cellules filles (C-17)", async () => {
+    const { t, send } = served(40, searching(23 * HOUR));
+    await send(1, { type: "useBoost", target: "rankResearch" });
+    await send(2, level("hour"));
+    await send(3, level("finish"));
+    await send(4, level("finish"));
+    const poor = served(1, searching(23 * HOUR));
+    await poor.send(1, level("all"));
+    await Promise.all([t.settle(), poor.t.settle()]);
+    const counted = [t, poor.t].map(({ db }) =>
+      (db.argsOf("noter_gestes") as { p_gestes: unknown }[]).map(({ p_gestes }) => p_gestes),
+    );
+    expect(counted).toEqual([
+      [{ boostRankHour: 1 }, { boostRankHour: 1 }, { boostRankFinish: 1 }],
+      [{ boostRankAll: 1 }],
+    ]);
   });
 });

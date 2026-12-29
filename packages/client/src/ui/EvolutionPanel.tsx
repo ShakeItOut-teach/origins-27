@@ -1,6 +1,6 @@
 import type { PlayerState } from "@o27/core";
 import type { Gesture, Order } from "@o27/data";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { evolutionLegend, runningFact } from "../game/evolutionFacts";
 import { useFocusBack } from "../game/focusBack";
 import { chosenNode, evolutionTree } from "../game/researchTree";
@@ -41,6 +41,7 @@ export function EvolutionPanel({ state, lang, onOrder, onOpenStore, title, help 
   const own = () => evolutionLegend(state, lang, chosen?.id ?? null);
   const text = help !== null && <p>{help.text}</p>;
   const [root, worked] = useFocusBack();
+  const [starts, setStarts] = useState(0);
   const runLine = useMemo(() => runningFact(state, lang), [state, lang]);
   return (
     <div className="evolutions" data-testid="evolutions" ref={root} tabIndex={-1}>
@@ -53,6 +54,7 @@ export function EvolutionPanel({ state, lang, onOrder, onOpenStore, title, help 
         </p>
       )}
       <BoostTools
+        key={starts}
         {...{ state, lang }}
         target="research"
         onOrder={(order) => {
@@ -73,7 +75,9 @@ export function EvolutionPanel({ state, lang, onOrder, onOpenStore, title, help 
           state={state}
           lang={lang}
           id={chosen.id}
-          onOrder={onOrder}
+          onOrder={(order) => {
+            if (onOrder(order) !== false) setStarts((n) => n + 1);
+          }}
           onOpenStore={onOpenStore}
           onChoose={(id) => {
             setTouched(id);

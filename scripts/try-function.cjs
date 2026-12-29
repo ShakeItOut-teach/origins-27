@@ -43,6 +43,11 @@ async function main() {
     family: "predation",
   };
   const calls = [];
+  const surprises = [];
+  const surprise = (message) => {
+    surprises.push(message);
+    return new Error(message);
+  };
   const states = new Map();
   const seasonStart = new Date(Date.now() - 3 * 86_400_000).toISOString();
   const outcomes = new Map();
@@ -67,6 +72,9 @@ async function main() {
     purger_demandes_ami: () => 0,
     purger_noms: () => 0,
     purger_signalements_nom: () => 0,
+    purger_signalements: () => 0,
+    purger_sanctions: () => 0,
+    sanction_a_voir: () => ({ id: 3, sorte: "avertissement" }),
     noms_caches: () => [{ name: "Vilain", species: "Lycozoon abyssalis" }],
     signaler_nom: () => ({ reponse: "fait", neuf: true, espece: "Lycozoon abyssalis" }),
     lire_noms_signales: () => (guardian ? [] : null),
@@ -96,6 +104,7 @@ async function main() {
       return true;
     },
     noter_visite: () => null,
+    noter_marque: () => null,
     noter_ordre: () => null,
     // Le compte des gestes faits à l'écran (R-141) : des totaux, sans le joueur.
     noter_gestes: () => null,
@@ -263,8 +272,11 @@ async function main() {
       friends: false,
     },
   ];
+  const tables = new Set(["saisons", "etats_joueur", "ordres"]);
   const builder = (table) => {
+    if (!tables.has(table)) throw surprise(`table inattendue : ${table}`);
     const filters = {};
+    let list = null;
     const api = {
       select: () => api,
       lte(column, value) {
@@ -279,12 +291,19 @@ async function main() {
       },
       in(column, values) {
         if (table !== "etats_joueur" || column !== "joueur") {
-          throw new Error(`liste inattendue : ${table}.${column}`);
+          throw surprise(`liste inattendue : ${table}.${column}`);
         }
-        const data = values.flatMap((joueur) =>
+        list = values.flatMap((joueur) =>
           states.has(joueur) ? [{ joueur, ...states.get(joueur) }] : [],
         );
-        return { limit: () => Promise.resolve({ data, error: null }) };
+        return api;
+      },
+      then(resolve, reject) {
+        const reply =
+          list === null
+            ? { data: null, error: surprise(`lecture de liste inattendue : ${table}`) }
+            : { data: list, error: null };
+        return Promise.resolve(reply).then(resolve, reject);
       },
       maybeSingle() {
         if (table === "saisons") {
@@ -304,7 +323,7 @@ async function main() {
             error: null,
           });
         }
-        throw new Error(`table inattendue : ${table}`);
+        throw surprise(`table inattendue : ${table}`);
       },
     };
     return api;
@@ -330,7 +349,7 @@ async function main() {
     from: builder,
     rpc(name, args) {
       calls.push([name, args]);
-      if (!(name in rpc)) throw new Error(`fonction inattendue : ${name}`);
+      if (!(name in rpc)) throw surprise(`fonction inattendue : ${name}`);
       // Comme le vrai client : un objet « thenable », qui ne part que si on l'attend.
       return {
         then: (resolve, reject) =>
@@ -352,11 +371,15 @@ async function main() {
   await import(pathToFileURL(out).href);
   if (handler === null) throw new Error("la fonction ne s'est pas branchée");
 
-  const post = async (route, body, token = JETON) => {
+  const post = async (route, body, token = JETON, extra = {}) => {
     const response = await handler(
       new Request(`https://faux.test/functions/v1/jeu/${route}`, {
         method: "POST",
-        headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+          ...extra,
+        },
         body: JSON.stringify(body),
       }),
     );
@@ -379,7 +402,7 @@ async function main() {
   );
 
   const info = { lang: "fr", device: "phone", installed: true, source: "discord" };
-  const visit = await post("etat", { info });
+  const visit = await post("etat", { info }, JETON, { "cf-connecting-ip": "203.0.113.7" });
   await Promise.all(waiting);
   check("etat : 200 et un état", visit.status === 200 && visit.body.state?.tier === 0, visit);
   const [first, token] = calls[0] ?? [];
@@ -392,6 +415,22 @@ async function main() {
       token.p_fenetre_ms > 0 &&
       typeof token.p_maintenant === "number",
     calls.slice(0, 3),
+  );
+  const marked = rpcCall("noter_marque");
+  const expectedMark = require("node:crypto")
+    .createHmac("sha256", "faux-IP_MARK_KEY")
+    .update("ip:203.0.113.7")
+    .digest("hex");
+  check(
+    "etat : la marque de l'adresse est notée, brouillée par la clé, sans l'adresse en clair",
+    marked?.p_joueur === "10000000-0000-4000-8000-000000000001" &&
+      /^\d{4}-\d\d-\d\d$/.test(marked.p_jour) &&
+      /^[0-9a-f]{64}$/.test(marked.p_marque) &&
+      marked.p_marque === expectedMark &&
+      !JSON.stringify(marked).includes("203.0.113.7") &&
+      marked.p_garder_jours > 0 &&
+      marked.p_saison === 1,
+    marked,
   );
   const noted = rpcCall("noter_visite");
   check(
@@ -425,6 +464,14 @@ async function main() {
       shown.p_carte.scores?.power >= 0 &&
       !JSON.stringify(shown.p_carte).includes("10000000-0000-4000-8000-000000000001"),
     shown,
+  );
+  check(
+    "etat : la sanction pas encore vue accompagne l'état, lue pour ce joueur et cette saison",
+    visit.body.sanction?.id === 3 &&
+      visit.body.sanction.sorte === "avertissement" &&
+      rpcCall("sanction_a_voir")?.p_joueur === "10000000-0000-4000-8000-000000000001" &&
+      rpcCall("sanction_a_voir").p_saison === 1,
+    { sanction: visit.body.sanction, lue: rpcCall("sanction_a_voir") },
   );
   const placed = rpcCall("accueillir_joueur");
   check(
@@ -985,6 +1032,12 @@ async function main() {
     { pushedBody, sentHeaders },
   );
   globalThis.fetch = realFetch;
+  await Promise.all(waiting);
+  check(
+    "la fausse base connaît chaque fonction, table et liste que le serveur lui demande",
+    surprises.length === 0,
+    [...new Set(surprises)],
+  );
   fs.unlinkSync(pusherOut);
   fs.unlinkSync(out);
   if (process.exitCode !== 1) {

@@ -1,19 +1,29 @@
+import { boostedWork } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import type { BoostTarget, Order } from "@o27/data";
 import { useContext, useEffect, useEffectEvent, useState } from "react";
 import { isSameObject } from "./orderQueue";
 import { OrderRefusals } from "./orderRefusals";
 
-export type BoostRefusal = "boost.refused" | "boost.refusedShort";
+export type BoostRefusal =
+  | "boost.refused"
+  | "boost.refusedShort"
+  | "boost.refusedGone"
+  | "boost.refusedGoneResearch"
+  | "boost.refusedGoneRank";
+
+const GONE = {
+  construction: "boost.refusedGone",
+  research: "boost.refusedGoneResearch",
+  rankResearch: "boost.refusedGoneRank",
+} as const satisfies Record<BoostTarget, BoostRefusal>;
 
 export const boostRefusal = (code: string | null): BoostRefusal =>
   code === "noBoost" ? "boost.refusedShort" : "boost.refused";
 
 export function boostWork(state: PlayerState, target: BoostTarget): string | null {
-  const running = target === "construction" ? state.construction : state.research;
-  if (running === null) return null;
-  const what = "organelle" in running ? running.organelle : running.evolution;
-  return `${what}:${String(running.toLevel)}`;
+  const work = boostedWork(state, target);
+  return work === null ? null : `${work.what}:${String(work.level)}`;
 }
 
 const aimedAt = (order: Order, work: string | null): string | null =>
@@ -22,8 +32,18 @@ const aimedAt = (order: Order, work: string | null): string | null =>
     : work;
 
 interface Told {
-  readonly refusal: BoostRefusal;
+  readonly code: string | null;
   readonly work: string | null;
+}
+
+function toldHere(
+  told: Told | null,
+  work: string | null,
+  target: BoostTarget,
+): BoostRefusal | null {
+  if (told === null) return null;
+  if (told.work === work) return boostRefusal(told.code);
+  return told.code === "nothingToBoost" ? GONE[target] : null;
 }
 
 export function useBoostRefused(
@@ -33,7 +53,7 @@ export function useBoostRefused(
   const listen = useContext(OrderRefusals);
   const [told, setTold] = useState<Told | null>(null);
   const hear = useEffectEvent((order: Order, code: string | null) => {
-    setTold({ refusal: boostRefusal(code), work: aimedAt(order, work) });
+    setTold({ code, work: aimedAt(order, work) });
   });
   useEffect(
     () =>
@@ -45,9 +65,9 @@ export function useBoostRefused(
     [listen, target],
   );
   return [
-    told !== null && told.work === work ? told.refusal : null,
+    toldHere(told, work, target),
     (order, accepted) => {
-      setTold(accepted ? null : { refusal: boostRefusal(null), work: aimedAt(order, work) });
+      setTold(accepted ? null : { code: null, work: aimedAt(order, work) });
     },
   ];
 }
