@@ -1,4 +1,4 @@
-import { BALANCE, HEROES, HERO_IDS, TOURNAMENT, TROOP_IDS } from "@o27/data";
+import { APEX_LINEAGES, BALANCE, HEROES, HERO_IDS, TOURNAMENT, TROOP_IDS } from "@o27/data";
 import type { HeroId } from "@o27/data";
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
@@ -147,6 +147,19 @@ describe("le héros du joueur comme unité du tournoi (ADR 0170)", () => {
         expect(total(tournamentLead(state).unit)).toBeLessThan(total(apexUnit(state)));
       }),
     );
+  });
+
+  it("dans une autre lignée, il se limite à la moitié de l'APEX de cette lignée (ADR 0266)", () => {
+    const owned = { level: HEROES.maxLevel, stars: HEROES.maxStars, experience: 0 };
+    const state = led({ offense: ["heros-megalodon", owned] }, ARMY);
+    const units = APEX_LINEAGES.map((lineage) => {
+      const unit = total(tournamentLead(state, lineage).unit);
+      const most = (total(apexUnit(state, lineage)) * HERO.maxApexPercent) / 100;
+      expect(unit, lineage).toBeLessThanOrEqual(most);
+      return unit;
+    });
+    expect(Math.min(...units)).toBeLessThan(total(tournamentLead(state).unit));
+    expect(Math.max(...units)).toBeGreaterThan(Math.min(...units));
   });
 
   it("unité et bonus ensemble, un héros seul ne dépasse jamais 25 % de l'armée, sans l'APEX (ADR 0145)", () => {

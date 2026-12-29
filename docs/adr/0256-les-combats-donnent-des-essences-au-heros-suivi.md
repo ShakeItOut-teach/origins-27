@@ -216,8 +216,10 @@ plafonds par jour se remplissent avec deux attaques. Conseil de Claude : garder 
 aucune puissance. Ce qui en coûte, c'est de préférer un rival à essences au plus riche : à deux visites et deux attaques, le chasseur finit 1,5 % moins puissant sur quarante mondes (−2 152 ± 1 613), et 4,5 % sur les huit
 premiers (−6 411 ± 2 528). Sans ce détour, la puissance est la même dans 310 parties sur 320, et l'écart moyen reste sous 0,1 % à chaque rythme. Passer à 3 n'y changerait rien : le robot classerait ses cibles dans le même ordre.
 
+**Les lignées du tournoi ne bougent pas.** Leur contrôle a été rouge sur cette branche, 8 pour moins de 8 chez le grand pilleur : l'outil de mesure se trompait depuis le 23/12/2026 (ADR 0266). Corrigé, il donne 7, 7, 6,25 et 6,25
+pour les quatre joueurs. Dans le même monde, sur quarante, les essences changent ce nombre de −0,05 ± 0,05 chez le grand pilleur.
+
 ## Ce qui reste ouvert
 
 - **La confirmation du choix des contrôles** par le propriétaire.
-- **Le contrôle des lignées du tournoi est rouge** pour le grand pilleur, 8 pour moins de 8 au milieu des huit mondes. Les essences n'y sont pour rien (+0,01 ± 0,05 sur cent soixante mondes) : l'ankylosaure est un peu trop fort depuis avant. L'ADR 0266, sur sa propre branche, propose de le régler ; le propriétaire tranche.
 - **L'essai de la base** ne tourne qu'en CI : la nouvelle `attaques_dues` n'a pas été jouée sur ce poste.

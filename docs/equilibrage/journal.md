@@ -6765,20 +6765,15 @@ l'étoile suivante dans 15 parties, les essences dans 6.
 fois sur 80, pour les deux robots. En croisant les huit mondes : 64 sur 64 contre chaque rythme, sauf dix visites, 63 (62 pour le chasseur). L'avance la plus faible du chasseur est de 8 % sur dix visites et de 26 % sur qui
 n'attaque jamais.
 
-**Un contrôle rouge, sans rapport avec les essences.** « À armée égale, aucune lignée ne gagne toutes ses rencontres » demande une médiane sous 8 rencontres gagnées sur 8, dans les huit mondes.
-Le grand pilleur y donne 8 8 7 8 6 8 7,5 8, médiane 8. Cent soixante mondes (les huit, puis graines 101 à 252), meilleure lignée du grand pilleur :
+**Un contrôle rouge à tort.** « À armée égale, aucune lignée ne gagne toutes ses rencontres » demande une médiane sous 8 rencontres gagnées sur 8, dans les huit mondes. Le grand pilleur y donnait 8. La cause est l'outil de mesure,
+qui donnait à chaque lignée le héros de la lignée du robot (ADR 0266). Ni la borne ni une lignée n'ont bougé. Meilleure lignée, outil corrigé :
 
-| Version                                      | huit mondes | médiane, tous | parties où une lignée gagne tout | lots de huit au rouge |
-| -------------------------------------------- | ----------- | ------------- | -------------------------------- | --------------------- |
-| `main` 114d2e96, quarante mondes             | 6,75        | 6,5           | 5 sur 40                         | 0 sur 5               |
-| `main` b50ca4ad, avec la quête d'un organite | 7,75        | 6,5           | 16 sur 160                       | 0 sur 20              |
-| avec les essences                            | 8           | 6,5           | 18 sur 160                       | 1 sur 20              |
-
-Dans le même monde, les essences changent ce nombre de +0,01 ± 0,05, et de −0,07 ± 0,04 à dix visites et deux attaques. Le rouge vient du tirage ; la cause de fond était là avant : l'ankylosaure
-(62/56) est la meilleure lignée dans les huit mondes. **Ni la borne ni le réglage n'ont bougé : la question attend le propriétaire.**
-
-**Le réglage proposé pour l'ankylosaure** est mesuré à part, dans l'ADR 0266 et son entrée du 29/12/2026, sur la branche `ankylosaure-moins-fort`. Les premiers essais écrits ici (60/56, 62/55 et 62/54) étaient impossibles :
-toutes les lignées doivent garder la même valeur, attaque + 3 × défense = 230.
+| Joueur        | huit mondes, sans les essences | huit mondes, avec | une lignée gagne tout, sans | avec     | écart dans le même monde, sur quarante |
+| ------------- | ------------------------------ | ----------------- | --------------------------- | -------- | -------------------------------------- |
+| grand pilleur | 7,25                           | 7                 | 2 sur 40                    | 3 sur 40 | −0,05 ± 0,05                           |
+| dix visites   | 6,75                           | 7                 | 1 sur 40                    | 0 sur 40 | −0,06 ± 0,09                           |
+| récolteur     | 6,25                           | 6,25              | 0 sur 40                    | 0 sur 40 | −0,01 ± 0,01                           |
+| paisible      | 6,25                           | 6,25              | 1 sur 40                    | 1 sur 40 | 0,00 ± 0,02                            |
 
 **Autre valeur, calculée et pas codée :** vengeance à 3. Essences, robot d'avant la correction : 160, 146, 108 et 150 (grand pilleur, dix, quatre et deux visites).
 
@@ -7113,3 +7108,16 @@ Les dates et la puissance bougent moins que le hasard d'un monde à l'autre, sau
 3 → 5, et après le jour 25, 4 → 0 ; récolteur avant le jour 25, 5 → 7. Premier du classement à dix visites, au milieu des huit mondes de la CI : 7 → 7,5 jours, pour 9 permis.
 
 **Pas mesuré** : un joueur qui choisit un organite rapide exprès pour cette quête.
+
+## 2026-12-29 — Chaque lignée se juge avec son propre héros (ADR 0266, aucun chiffre changé)
+
+**L'outil se trompait depuis le 23/12/2026** (`cdd45843e`) : il donnait à chaque lignée le héros de la lignée du robot, alors que le jeu le limite à la moitié de l'APEX de chacune. Les phrases de ce journal sur la meilleure lignée,
+écrites depuis cette date, sont donc à relire avec l'ADR 0266, ainsi que ses tableaux.
+
+**Milieu des huit mondes**, grand pilleur, dix visites, récolteur, paisible : 7,75, 6,5, 6,75 et 6,25 avant ; **7,25, 6,75, 6,25 et 6,25** maintenant, pour moins de 8. Sur 160 parties, une lignée gagne tout 4 fois au lieu de 15.
+
+**Le passage de l'ankylosaure à 71/53, accepté par le propriétaire, n'est pas fait** : il corrigeait un défaut que le jeu n'a pas. L'ankylosaure reste à 62/56.
+
+**Contre-épreuve**, jouée puis remise : la défense comptée autant que l'attaque (100 au lieu de 300, chaque lignée à 118), médiane de 8 chez les quatre joueurs, rouge.
+
+**Pour rejouer :** `C:/Users/thier/Desktop/origins-27/reports/mesure-des-lignees/LISEZ-MOI.txt`, hors du dépôt.

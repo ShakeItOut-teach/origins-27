@@ -54,7 +54,7 @@
       "packages/bots/src/cibles.test.ts": 23,
       "packages/bots/src/day-report.ts": 16,
       "packages/bots/src/deplacements.test.ts": 8,
-      "packages/bots/src/equilibre.ts": 15,
+      "packages/bots/src/equilibre.ts": 14,
       "packages/bots/src/first-session.test.ts": 4,
       "packages/bots/src/first-session.ts": 34,
       "packages/bots/src/genes.test.ts": 2,

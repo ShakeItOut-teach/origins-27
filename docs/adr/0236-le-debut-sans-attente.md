@@ -109,7 +109,7 @@ retouché pour faire passer ces parties-là : ce serait choisir un tirage.
 > « Es-tu d'accord pour que le contrôle du tournoi se juge sur le milieu de huit parties d'essai au lieu d'une seule, sans changer la limite ? »
 
 Sa réponse : « Oui pour la moyenne. » « Moyenne » est lu comme le milieu de la question, donc la médiane, comme les autres contrôles des huit mondes (ADR 0145). La limite ne bouge pas.
-`packages/bots/mondes/equilibre.test.ts` juge maintenant les quatre joueurs, le paisible compris, que seul le monde 27 regardait.
+`packages/bots/mondes/equilibre.test.ts` juge maintenant les quatre joueurs, le paisible compris, que seul le monde 27 regardait. Le rouge du monde 27 venait en fait de l'outil, corrigé par l'ADR 0266 ; le contrôle reste au milieu des huit.
 
 **Le récolteur, et le premier du classement.** Rouges après la réunion avec le concours de la semaine (ADR 0259 et 0262), alors que chaque version passait seule : le récolteur finit au jour 24 dans un monde sur huit, et
 le joueur à dix visites est premier 5 jours dans le monde 27. Question posée le 29/12/2026 :
@@ -146,7 +146,8 @@ La branche ralentit donc le récolteur, et `main` passait ses huit mondes par ch
 
 **Chacun peut encore échouer**, essayé avec un réglage faussé exprès puis remis :
 
-- le tournoi : un brachiosaure à 20/70, que le schéma accepte, gagne ses 8 rencontres au milieu des huit mondes. L'ancien ankylosaure (50/60), trop fort au 21/12/2026 (ADR 0145), ne le fait plus rougir ;
+- le tournoi : la défense des lignées comptée autant que l'attaque, que le schéma accepte, fait gagner ses 8 rencontres à l'ankylosaure au milieu des huit mondes (exemple remplacé par l'ADR 0266 : le premier, un brachiosaure à 20/70,
+  ne rougissait qu'avec un outil faux) ;
 - le premier du classement : des armées de Spécimens plus faibles de 15 % à partir du jour 17 donnent 10,5 jours, et seul ce contrôle rougit ;
 - le récolteur : des niveaux 13 à 20 à 120 % du prix et 115 % de la durée du précédent le font finir au jour 20. Avec ceux d'avant l'ADR 0250 (127 et 126 %), il reste au jour 25 et ce sont
   les dates du joueur à dix visites et du grand pilleur qui rougissent.
