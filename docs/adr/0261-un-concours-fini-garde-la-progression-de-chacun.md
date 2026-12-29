@@ -16,8 +16,8 @@ Les Spécimens ne sont pas touchés : leur progression se recalcule.
 
 ## Décision
 
-1. **Chaque joueur compte avec sa progression à sa dernière visite avant la fin, qu'il soit déjà revenu ou non.** L'ordre des
-   retours ne change plus rien à la progression des autres.
+1. **Chaque joueur compte avec sa progression à sa dernière visite enregistrée avant la fin, qu'il soit déjà revenu ou non.**
+   L'ordre des retours ne change plus rien à la progression des autres, sauf dans les cas rares acceptés plus bas.
 2. **La base la garde.** `montrer_vitrine` (migration `20261228000000`) remplace la vitrine en une seule instruction. Quand la
    nouvelle porte une semaine plus grande, elle range l'ancienne progression dans `ended`, un nombre par semaine finie :
    `{"0": 500, "1": 30}`. Sinon, `ended` passe tel quel. Même nom, mêmes paramètres, mêmes droits.
@@ -33,13 +33,22 @@ peut lire l'ancienne vitrine et écrire la nouvelle d'un seul coup (B-06).
 - **Absent pendant deux concours** : sa progression du premier est gardée ; il compte 0 au second, où il n'a pas joué. Et quand
   il est jugé, les deux semaines des autres se lisent encore : garder le dernier concours seulement ne suffirait pas.
 - **Jamais revenu** : sa vitrine reste, comme avant.
-- **La place change de joueur** : le nouveau n'hérite de rien. Une partie passée à un compte garde tout.
-- **Une écriture en retard** (semaine plus petite) ne range rien et n'efface pas `ended`.
+- **La place change de joueur** : le nouveau n'hérite de rien. Une partie passée à un compte garde tout, sauf si une vitrine
+  envoyée par l'ancien compte s'écrit après le passage : `ended` est alors perdu. Accepté : il faut une écriture plus lente que
+  tout le passage.
+- **Une écriture en retard** (semaine plus petite) ne range rien et n'efface pas `ended`, mais elle remet la vitrine à la semaine
+  finie. La visite suivante range alors la progression arrivée en retard, à la place de celle déjà gardée : c'est plus juste si elle
+  vient de la dernière visite avant la fin, moins juste sinon. **Une écriture perdue** laisse la progression de la visite d'avant.
+  Accepté : la vitrine part après la réponse (ADR 0015). Refuser une vitrine plus ancienne perdrait la dernière visite quand c'est
+  elle qui arrive en retard ; garder le plus grand nombre serait faux quand la progression a baissé (troupes perdues).
 - **Une fin de concours franchie avant la migration** : la progression était déjà effacée, on ne peut pas la retrouver. Qui est
   dans ce cas compte 0 pour ce concours-là, une seule fois. Le premier concours finit le 29/12/2026 à 15 h 54 UTC, d'après
   l'ouverture de la saison : en ligne avant, personne n'est dans ce cas.
-- **Le dernier concours**, qui finit avec la saison : la partie se ferme au même instant, sa vitrine ne dit plus de semaine et
-  sa progression n'est pas gardée. Le rang annoncé peut donc encore être trop bon. Accepté : le coffre ne s'ouvre plus.
+- **Après la fermeture de la saison**, plus aucune progression n'est sûre. Le dernier concours finit avec la saison : la vitrine
+  d'une partie fermée dit « semaine 0, progression 0 », et la progression de ce concours n'est pas gardée. Celles d'avant se
+  perdent aussi : ce « semaine 0 » cache celle du premier concours, et figer une partie (`ecrire_lot_fige`) réécrit sa vitrine
+  sans `ended`. Un joueur jugé après la fermeture peut donc avoir un rang trop bon à tous ses concours en attente. Accepté : il
+  ne peut plus ouvrir le coffre, et ce rang n'entre ni dans le résultat de la saison ni dans le podium.
 
 **Accepté, inchangé** : le joueur jugé compte tout jusqu'à la fin, les autres jusqu'à leur dernière visite. Deux joueurs peuvent donc
 encore se croire premiers, comme pour la ligue de minuit (ADR 0250).
@@ -52,7 +61,12 @@ sans `ended` compte 0, comme avant.
 ## Ce que les autres voient (B-18)
 
 Rien de neuf : `ended` ne porte que la progression au concours, que chaque appareil recevait déjà pour tous les joueurs de
-l'océan. Elle est seulement gardée plus longtemps. Quatre nombres au plus par vitrine, effacés avec la saison (B-13).
+l'océan. Elle est seulement gardée plus longtemps. Trois nombres au plus par vitrine (le dernier concours n'est jamais rangé),
+effacés au plus tard avec la saison (B-13).
+
+**Le coût** : ces nombres partent aussi vers l'appareil, à chaque réponse. Environ 6 Ko compressés de plus au pire (500 joueurs,
+quatrième semaine), mesurés sur des vitrines fabriquées. L'appareil n'en a presque jamais besoin, car le serveur juge le concours
+avant de répondre ; seul un ordre déjà traité, renvoyé juste après la fin, les lui fait lire. À retirer de la réponse plus tard.
 
 ## Écarté
 
