@@ -25,9 +25,6 @@ import {
   levelCost,
   maxLevelOf,
   nucleusCap,
-  leviathanKind,
-  leviathanOffer,
-  leviathanThreat,
   migrateOffer,
   oceanPredators,
   placeOffer,
@@ -63,6 +60,7 @@ import type { DayReport } from "./day-report";
 
 export type { DayReport } from "./day-report";
 import { pathOrder, previews, withPathTroop, type PathPreview } from "./paths";
+import { leviathanHunt } from "./leviathan";
 import { raidTarget, trainChoice, upkeepBudget } from "./raider";
 import { collectRewards } from "./heroes";
 import { plannedUpkeep, spliceOrders } from "./splicer";
@@ -263,20 +261,11 @@ export function simulateHuman(options: HumanOptions): HumanReport {
       );
   };
 
-  /** Envoie le groupe : Léviathan menaçant, rival à piller, prédateur, proie. */
   const sortie = (now: number): void => {
     if (!canSendGroup(state)) return;
     const party = state.troops;
-    const threat = leviathanThreat(state);
-    if (threat !== null) {
-      const power = foePower(state, leviathanOffer(state, threat.event, now).power);
-      if (
-        winChance(party, leviathanKind(threat.event), power) >= 40 &&
-        send({ type: "huntLeviathan", event: threat.event.id, party }, now)
-      ) {
-        return;
-      }
-    }
+    const leviathan = leviathanHunt(state, now);
+    if (leviathan !== null && send(leviathan, now)) return;
     const target =
       state.tier >= 5 && raidsToday < options.raidsPerDay ? raidTarget(state, now, lostTo) : null;
     if (target !== null && send({ type: "sendRaid", rival: target.id, party: target.party }, now)) {

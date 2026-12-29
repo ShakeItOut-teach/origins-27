@@ -3,7 +3,7 @@
     "C-03/chemins": {
       "packages/bots/src/human.ts › act": 21,
       "packages/bots/src/human.ts › build": 3,
-      "packages/bots/src/human.ts › sortie": 3,
+      "packages/bots/src/human.ts › sortie": 2,
       "packages/bots/src/simulate.ts › simulate": 65,
       "packages/client/src/App.tsx › App": 39,
       "packages/client/src/cell/draw.ts › drawScene": 54,
@@ -19,7 +19,7 @@
       "packages/core/src/player.ts": 50
     },
     "C-03/fonction": {
-      "packages/bots/src/human.ts › simulateHuman": 228,
+      "packages/bots/src/human.ts › simulateHuman": 220,
       "packages/bots/src/simulate.ts › simulate": 132,
       "packages/client/src/App.tsx › App": 328,
       "packages/client/src/cell/draw.ts › drawScene": 380,
@@ -66,7 +66,7 @@
       "packages/bots/src/heroes.test.ts": 4,
       "packages/bots/src/heroes.ts": 2,
       "packages/bots/src/human.test.ts": 56,
-      "packages/bots/src/human.ts": 52,
+      "packages/bots/src/human.ts": 51,
       "packages/bots/src/paths.test.ts": 15,
       "packages/bots/src/paths.ts": 34,
       "packages/bots/src/profiles.ts": 19,
