@@ -6891,7 +6891,7 @@ Monde 27, version finale : dix visites 24, grand pilleur 23, quatre visites 22, 
 | quatre visites | −0,33 ± 0,13    | −0,17 ± 0,10    | +3,0 ± 1,4           |
 | récolteur      | +0,29 ± 0,24    | +0,38 ± 0,22    | +2,9 ± 1,3           |
 
-Le grand pilleur est plus puissant que dix visites et que le récolteur dans les 24. Mondes hors des dates du contrôle, sur ces 24 qu'il ne joue pas (3 au plus seraient permis, aucun pour le récolteur) :
+Le grand pilleur est plus puissant que dix visites et que le récolteur dans les 24. Mondes hors des dates du contrôle, sur ces 24 qu'il ne joue pas (3 au plus seraient permis ; le récolteur, lui, se juge maintenant en médiane) :
 
 | Date                                  | le 28/12/2026 | avant la revue | version finale | finale, robot qui accélère aussi ses niveaux |
 | ------------------------------------- | ------------- | -------------- | -------------- | -------------------------------------------- |
@@ -6921,7 +6921,7 @@ L'ADR 0073 voulait que deux visites sans pillage ne dépassent pas le rang 50 à
 **Les duels du grand pilleur**, mêmes 96 mondes : 96 gagnés sur 96 par le grand pilleur, marge médiane 20,7 (20,5 le 28/12/2026), aucune sous 5. Dix visites y a tout au rang 20 avant le jour 22 dans 8 mondes (13 le 28/12/2026, 12 avant la revue). Avec les 24 mondes
 du dessus : 11 sur 120, contre 14 le 28/12/2026 et 16 avant la revue.
 
-**Le monde témoin (27) et 24 autres.** Étoiles à dix visites : 39 dans le monde 27 (39 au plus), 40,3 en moyenne. Coffres de héros : 424 dans le monde 27, 421 en moyenne. Dans le monde 27, une seule lignée gagne ses 8 rencontres, celle du récolteur, au lieu de
+**Le monde témoin (27) et 24 autres.** Étoiles à dix visites : 39 dans le monde 27 (38 au plus : voir la fin de l'entrée), 40,3 en moyenne. Coffres de héros : 424 dans le monde 27, 421 en moyenne. Dans le monde 27, une seule lignée gagne ses 8 rencontres, celle du récolteur, au lieu de
 deux ; dans les 25 mondes, 8 parties sur 100, comme avant la revue (3 le 28/12/2026).
 
 **Et si la récolte automatique s'arrêtait plus tôt ?** Mesuré le 29/12/2026 sur les neuf mêmes mondes. Rang médian, puis puissance moyenne en milliers :

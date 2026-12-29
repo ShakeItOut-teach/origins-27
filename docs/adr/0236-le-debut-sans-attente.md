@@ -5,7 +5,7 @@ confirmer. Branche `debut-sans-attente`, partie de l'heure de jeu réel et de la
 **Change le point 5 de l'ADR 0248** (la réserve de 3 points), et l'ADR 0246 sur la récolte automatique après l'heure.
 Change en partie l'ADR 0219 (point 11 : l'heure offerte sert aux chantiers dès le palier 1), l'ADR 0161 (points 2 et 7 : la récolte automatique repart
 aussi sans retour, et l'heure d'une place libre suit la vraie partie), l'ADR 0200 (l'heure où les organites du niveau 2 sont prêts), l'ADR 0250 (les jours
-où le joueur à dix visites est premier), l'ADR 0240 (la date du récolteur), l'ADR 0145 (trois contrôles jugés au milieu de huit parties), l'ADR 0073 (la cible du joueur paisible), l'ADR 0244 (points 3, 6 et 8 : ces boutons paraissent dans la file avant le palier des accélérateurs, et la phrase de refus) et l'ADR 0080
+où le joueur à dix visites est premier), l'ADR 0240 (la date du récolteur), l'ADR 0145 (trois contrôles jugés au milieu de huit parties), l'ADR 0197 (le contrôle du premier du classement, au milieu des huit mondes), l'ADR 0073 (la cible du joueur paisible), l'ADR 0244 (points 3, 6 et 8 : ces boutons paraissent dans la file avant le palier des accélérateurs, et la phrase de refus) et l'ADR 0080
 (décision 2 : l'ordre des accélérateurs s'ouvre dès le palier 1). Complète l'ADR 0255.
 
 ## Contexte
@@ -123,7 +123,8 @@ le joueur à dix visites est premier 5 jours dans le monde 27. Question posée l
 
 Sa réponse : « Oui d'accord ». Il lui a été dit que la deuxième limite devient vraiment plus souple, et que le jeu en ligne est déjà à 6,5 jours au milieu.
 
-- **« Toujours après le gros pilleur »** reste jugé dans chaque monde, avec la clause déjà acceptée de l'ADR 0240 : ou le même jour, si celui-ci finit au jour 25.
+- **« Toujours après le gros pilleur »** reste jugé dans chaque monde, avec la clause déjà acceptée de l'ADR 0240 : ou le même jour, si celui-ci finit au jour 25. Le monde 27, joué à chaque `pnpm check`, garde
+  seulement « après le grand pilleur », sans l'exception du jour 25 (`packages/bots/src/human.test.ts`).
 - **Les 4 jours** venaient de sa réponse du 28/12/2026 (ADR 0250) : c'est elle qui change. Le 25/12/2026, il acceptait déjà qu'un joueur très actif reste premier plus de trois jours en fin de
   saison (ADR 0197, question 68). Les 19 jours vont du jour 9 au jour 27.
 - Aucune autre limite ne bouge.
@@ -224,10 +225,11 @@ Tableaux avant et après dans `docs/equilibrage/journal.md`, « Le début sans a
 - **Première heure, qui joue bien** : 27 min 14 d'attente avant, 14 min 32 après ; la plus longue, 2 min 25 puis 1 min 44.
 - **Première heure, guidé** (une sortie à la fois) : 25 min 43, puis 15 min 45. Sa plus longue attente ne baisse pas : 2 min 31, puis 2 min 36.
 - **Les huit mondes du contrôle** : aucun prix changé ; trois contrôles changés avec l'accord du propriétaire, voir « Trois contrôles jugés au milieu de huit parties ».
-- **Réunie avec le concours de la semaine** (ADR 0259 et 0262), les chiffres ci-dessous, mesurés avant, tiennent : deux visites sans pillage, rang médian 22 ; deux visites et un pillage, 13 ; grand pilleur à 135 % du
-  récolteur. Dans deux lots de huit mondes sur six, deux mondes au lieu d'un finissent avant le jour 22 à dix visites (un lot sur six dans `main`) : ce contrôle-là aussi est près de sa limite.
+- **Réunie avec le concours de la semaine** (ADR 0259 et 0262), les chiffres ci-dessous ont été mesurés avant. Ceux qui ont été refaits tiennent : deux visites sans pillage, rang médian 22 ;
+  deux visites et un pillage, 13. Deux ont bougé : le grand pilleur vaut 133 % du récolteur au milieu des huit mondes, au lieu de 135 ; à la fermeture, qui vient deux fois et pille une fois
+  est attaquable par dix visites dans 6 mondes sur 9 au lieu de 4, et par le grand pilleur dans aucun au lieu de 1. Dans deux lots de huit mondes sur six, deux mondes au lieu d'un finissent avant le jour 22 à dix visites (un lot sur six dans `main`) : ce contrôle-là aussi est près de sa limite.
 - **Dans vingt-quatre autres mondes** que le contrôle ne joue pas, contre la version en ligne le 28/12/2026 : dix visites a tout au rang 20 avant le jour 22 dans 3 mondes au lieu de 1 ; le grand pilleur sort des eaux avant le jour 23 dans 4 au lieu
-  de 2 ; le récolteur a tout au rang 20 avant le jour 25 dans 2 au lieu de 4. La tolérance d'un monde sur huit (ADR 0250), jugée sur les huit mondes du contrôle, vaudrait ici 3 mondes, et aucun pour le récolteur.
+  de 2 ; le récolteur a tout au rang 20 avant le jour 25 dans 2 au lieu de 4. La tolérance d'un monde sur huit (ADR 0250), jugée sur les huit mondes du contrôle, vaudrait ici 3 mondes ; le récolteur, lui, se juge au milieu des mondes.
 - **Le grand pilleur reste le plus puissant** dans les 24 mondes, devant dix visites et devant le récolteur. Il gagne aussi ses 96 duels sur 96 contre le joueur à dix visites, comme avant. Dans ces 96 mondes-là, dix visites a tout au rang 20 avant le jour 22 dans 8 au lieu
   de 13.
 - **Deux visites par jour, un pillage** : 116 milliers de puissance en moyenne au lieu de 82, rang médian 12 au lieu de 36, sans dépasser aucun joueur plus présent. À la fermeture, il est plus souvent attaquable par un humain (la règle des 50 %) :
