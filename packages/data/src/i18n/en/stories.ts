@@ -92,7 +92,7 @@ export const enStories = {
   "legend.time": "Duration, or time left",
   "legend.boost": "Boosters: each one shortens a wait",
   "legend.boostStart":
-    "Boosters: the hour from your first chest works right away, the others open later",
+    "Boosters: {boostStart} minutes from your first chest already work, the rest not before day {boostDay}",
   "legend.rank": "Chest rank: the higher it is, the more the chest gives",
   "legend.guaranteed": "Guaranteed: within this many chests at most",
   "legend.unique": "The hero’s own bonus, while it holds a place",

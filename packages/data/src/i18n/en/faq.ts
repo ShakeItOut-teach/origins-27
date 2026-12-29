@@ -29,7 +29,7 @@ export const enFaq: Record<keyof typeof frFaq, string> = {
   "faq.Off.a": "Something is missing: it says so right next to it, with what produces it.",
   "faq.Boosts.q": "What is “Finish” for?",
   "faq.Boosts.a":
-    "It finishes a worksite with your boosters. {boostStart} minutes from your first chest work right away, the rest later.",
+    "It finishes a worksite with your boosters. {boostStart} minutes from your first chest work right away, the rest not before day {boostDay}.",
   "faq.Faster.q": "How do I go faster?",
   "faq.Faster.a":
     "Upgrade the organelles that produce. The green figure under each counter shows what you earn per minute.",
@@ -38,7 +38,7 @@ export const enFaq: Record<keyof typeof frFaq, string> = {
     "When empty, it refills instantly for {energyFirstMinutes} minutes of play each season, paused while away, in your first {energyFirstHours} hours. Then, 1 every {energyMinutes} min.",
   "faq.Auto.q": "Why is my automatic harvest waiting?",
   "faq.Auto.a":
-    "It keeps {energyKept} energy for you. It leaves again when energy is full and there is room, up to {h:autoAwayHours} after your visit.",
+    "After your first hour, it keeps {energyKept} energy and leaves again at {energyMax} if there is room, for {h:autoAwayHours} after your visit. Recalled? Send one.",
   "faq.Starve.q": "My daughter cells are dying. Why?",
   "faq.Starve.a": "Each one eats from your stores. When they run dry, the extra cells starve.",
   "faq.Attacked.q": "Can I be attacked?",

@@ -1,6 +1,6 @@
 import { MICRO, applyOrder, boostChoices, createPlayer } from "@o27/core";
 import type { PlayerState } from "@o27/core";
-import { BALANCE } from "@o27/data";
+import { BALANCE, chapterDay } from "@o27/data";
 import type { BoostTarget, Order } from "@o27/data";
 import type * as React from "react";
 import { createElement } from "react";
@@ -155,7 +155,11 @@ describe("accélérer et finir, sur le chantier, l'évolution et la recherche d'
     expect(html).toContain('aria-label="Finir, 1 en réserve"');
     const told = (now: PlayerState) =>
       sheetLegend(now, "wall", "fr").find(({ id }) => id === "boost")?.text;
-    expect(told(state)).toContain("premier coffre");
+    expect(told(state)).toContain(
+      `${String(BALANCE.boost.startMinutes)} minutes de votre premier coffre`,
+    );
+    expect(told(state)).toContain(`jour ${String(chapterDay(BALANCE.boost.tier))}`);
+    expect(told(state)).not.toMatch(/[{}]/);
     expect(told({ ...state, tier: BALANCE.boost.tier })).not.toContain("premier coffre");
   });
 });

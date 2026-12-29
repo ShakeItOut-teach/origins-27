@@ -50,6 +50,11 @@ const TOP_COST = Math.max(
   BALANCE.events.leviathan.energy,
 );
 
+const FED = {
+  troops: partyOf({ hunter: 1 }),
+  resources: { sugar: 900 * MICRO, bricks: 0, proteins: 0 },
+};
+
 function gatherer(more: Partial<PlayerState> = {}): PlayerState {
   const base = createPlayer(7, SEASON, NOW, WORLD);
   return stampPresence(
@@ -230,6 +235,14 @@ describe("la récolte automatique garde de l'énergie et repart seule (ADR 0236)
     },
   );
 
+  it("arrêtée après une longue absence, un simple passage la relance dans les vingt minutes", () => {
+    const home = advance(waiting(gatherer(FED)), NOW + 3 * DAY_MS).state;
+    expect(home).toMatchObject({ energy: MAX, sorties: [] });
+    expect(departures(home, home.now + DAY_MS)).toEqual([]);
+    const [at] = departures(stampPresence(home, home.now), home.now + REGEN);
+    expect(at).toBeGreaterThan(home.now);
+  });
+
   it("elle attend le joueur un temps borné, puis reprend à son premier ordre", () => {
     const state = waiting();
     const trips = departures(state, NOW + 20 * DAY_MS);
@@ -268,10 +281,6 @@ describe("la récolte automatique garde de l'énergie et repart seule (ADR 0236)
 
 describe("une relance manquée se retente toutes les vingt minutes (ADR 0236)", () => {
   const LATER = NOW + 1;
-  const FED = {
-    troops: partyOf({ hunter: 1 }),
-    resources: { sugar: 900 * MICRO, bricks: 0, proteins: 0 },
-  };
   const stocked = (state: PlayerState): PlayerState => ({
     ...state,
     resources: {

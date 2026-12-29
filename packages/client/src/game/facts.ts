@@ -4,7 +4,7 @@
  * légende de l'écran se tire des faits qu'il montre : chaque icône vue y est nommée, aucune autre.
  */
 import type { OceanCell, Report } from "@o27/core";
-import { RESOURCE_IDS } from "@o27/data";
+import { RESOURCE_IDS, TUTORIAL_VALUES } from "@o27/data";
 import type { OrganelleId, ResourceId, TextKey, TroopId } from "@o27/data";
 import { formatCoords } from "./coords";
 import type { CutSide } from "./cutTargets";
@@ -232,7 +232,7 @@ function iconText(
   if (icon.kind === "organelle") return t(`organelle.${icon.id}.name`);
   if (icon.kind === "side") return t(`cut.legend.${icon.side}`);
   if (isResource(icon.name)) return t(`resource.${icon.name}`);
-  return translate(lang, words[icon.name] ?? LEGEND[icon.name]);
+  return fillText(translate(lang, words[icon.name] ?? LEGEND[icon.name]), TUTORIAL_VALUES);
 }
 
 /**

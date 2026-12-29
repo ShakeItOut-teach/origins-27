@@ -7,7 +7,7 @@ export const enUpdates = {
   "update.shortTrips":
     "Some nearby harvests come back much sooner, and their places rest for less time.",
   "update.steadyHarvest":
-    "The automatic harvest keeps {energyKept} energy for you. It leaves again on its own when energy is full and there is room, up to {autoAway}\u00A0h after your visit.",
+    "The automatic harvest keeps {energyKept} energy for you. After your first hour, it leaves again on its own when energy is full and there is room, for up to {autoAway}\u00A0h without you. Was it already on? Send a harvest to start it.",
   "update.rankFinish":
     "Your boosters now also shorten the research for more powerful daughter cells: Evolve tab, Daughter cells page. “Finish” appears when they are enough.",
   "update.leagueHours":

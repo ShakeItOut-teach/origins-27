@@ -294,7 +294,7 @@ describe("le chantier en cours, en tête de la fiche de la file", () => {
     first.close();
     await again.refuse(alone, "noBoost");
     expect(again.open().told()).toBe(
-      "Rien n’a été accéléré\u00A0: vos accélérateurs ne suffisent plus. Les coffres en donnent.",
+      "Rien n’a été accéléré\u00A0: vos accélérateurs ne suffisent plus. Les coffres en donnent, l’aide dit quand ils servent.",
     );
 
     const later = served(alone);

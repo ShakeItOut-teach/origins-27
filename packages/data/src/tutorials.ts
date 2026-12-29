@@ -276,6 +276,7 @@ export const TUTORIAL_VALUES: Readonly<Record<string, number>> = {
   energyKept: BALANCE.energy.autoKept,
   autoAwayHours: BALANCE.expedition.autoAwayHours,
   boostStart: BALANCE.boost.startMinutes,
+  boostDay: chapterDay(BALANCE.boost.tier) ?? 1,
   nightHours: BALANCE.rivals.night.hours,
   leagueHours: BALANCE.leagueReward.productionHours,
   leagueTop: BALANCE.leagueReward.topChests.length,

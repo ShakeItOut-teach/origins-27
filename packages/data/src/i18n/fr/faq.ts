@@ -28,7 +28,7 @@ export const frFaq = {
   "faq.Off.a": "Il manque quelque chose : c’est écrit juste à côté, avec ce qui en produit.",
   "faq.Boosts.q": "À quoi sert «\u00A0Finir\u00A0»\u00A0?",
   "faq.Boosts.a":
-    "Il finit un chantier avec vos accélérateurs. {boostStart} minutes de votre premier coffre servent tout de suite, le reste plus tard.",
+    "Il finit un chantier avec vos accélérateurs. {boostStart} minutes de votre premier coffre servent tout de suite, le reste pas avant le jour {boostDay}.",
   "faq.Faster.q": "Comment aller plus vite ?",
   "faq.Faster.a":
     "Montez les organites qui produisent. Le chiffre vert sous chaque compteur dit ce que vous gagnez par minute.",
@@ -37,7 +37,7 @@ export const frFaq = {
     "Vide, elle se remplit aussitôt pendant {energyFirstMinutes} minutes jouées par saison, pas forcément d’affilée, dans vos {energyFirstHours} premières heures. Ensuite, 1 toutes les {energyMinutes} min.",
   "faq.Auto.q": "Pourquoi ma récolte automatique attend-elle\u00A0?",
   "faq.Auto.a":
-    "Elle vous garde {energyKept} d’énergie. Elle repart seule quand l’énergie est pleine et qu’il y a de la place, jusqu’à {h:autoAwayHours} après votre passage.",
+    "Passé votre première heure, elle garde {energyKept} d’énergie et repart à {energyMax}, si la place suffit, jusqu’à {h:autoAwayHours} après votre passage. Rappelée, relancez-la d’une récolte.",
   "faq.Starve.q": "Mes cellules filles meurent. Pourquoi ?",
   "faq.Starve.a":
     "Chacune mange sur vos réserves. Quand elles se vident, les cellules en trop meurent de faim.",

@@ -158,3 +158,9 @@ describe("la clé du stock vu sur l'appareil (règle F-19)", () => {
     expect(saveSeen(blocked, { chests: [], boosts: 1 })).toBe(false);
   });
 });
+
+it("sans coffre, la phrase ne parle que des coffres", () => {
+  expect(translate("fr", "stock.empty")).toContain("Aucun coffre");
+  expect(translate("fr", "stock.empty")).not.toContain("stock est vide");
+  expect(translate("en", "stock.empty")).not.toContain("stock is empty");
+});

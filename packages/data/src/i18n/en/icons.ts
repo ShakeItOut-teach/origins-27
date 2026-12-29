@@ -27,7 +27,7 @@ export const enIcons = {
   "boost.voice": "{what}, {n} in stock",
   "boost.refused": "Nothing was sped up: this work had already moved on or changed.",
   "boost.refusedShort":
-    "Nothing was sped up: you no longer have enough boosters. Chests give more.",
+    "Nothing was sped up: you no longer have enough boosters. Chests give more, and the help page tells you when they work.",
   "boost.refusedGone": "Nothing was spent: that worksite was no longer under way.",
   "boost.refusedGoneResearch": "Nothing was spent: that evolution was no longer under way.",
   "boost.refusedGoneRank": "Nothing was spent: that level research was no longer under way.",

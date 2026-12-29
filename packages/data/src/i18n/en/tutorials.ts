@@ -67,7 +67,7 @@ export const enTutorials = {
   "tuto.AutoHarvest.title": "Harvesting without thinking",
   "tuto.AutoHarvest.goal": "Turn on auto-harvest.",
   "tuto.AutoHarvest.know":
-    "Your harvests stop at {energyKept} energy and leave again on their own at {energyMax}.",
+    "Send the first one: the rest follow. After your first hour, they stop at {energyKept} energy and leave again at {energyMax}, if there is room.",
   "tuto.BuildQueue.title": "Chaining builds",
   "tuto.BuildQueue.goal": "Start one build, then another.",
   "tuto.BuildQueue.know": "They start on their own, one after the other, even while you are away.",
