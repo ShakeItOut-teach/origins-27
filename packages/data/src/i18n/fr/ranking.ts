@@ -106,10 +106,13 @@ export const frRanking = {
   "action.nextChest": "Voir le coffre suivant ({n})",
   "contest.title": "Concours de la semaine",
   "contest.text": "Ici comptent vos progrès de la semaine. Le Classement, lui, compte votre total.",
-  "contest.places": "Les {contestTop} premiers gagnent un coffre.",
+  "contest.places":
+    "Les {contestTop} premiers sont récompensés, les {contestChestTop} premiers aussi en coffres de héros.",
   "contest.number": "Concours {n} sur {total}",
-  "contest.next": "Ensuite\u00A0: {name}. Le concours {n}, le dernier, ne donne aucun coffre.",
-  "contest.nextLast": "Ensuite\u00A0: {name}, le dernier concours. Il ne donne aucun coffre.",
+  "contest.next":
+    "Ensuite\u00A0: {name}. Le concours {n}, le dernier, ne donne ni coffre ni ressource.",
+  "contest.nextLast":
+    "Ensuite\u00A0: {name}, le dernier concours. Il ne donne ni coffre ni ressource.",
   "contest.unpaid": "Ce dernier concours ne donne rien\u00A0: la saison ferme quand il finit.",
   "contest.theme.power": "Croissance",
   "contest.theme.cell": "Bâtisseurs",

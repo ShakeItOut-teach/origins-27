@@ -18,7 +18,7 @@ pour la saison 2) ; et le classement des duels plaçait premier un joueur qui n'
    cellule fille. Les nombres sont lus dans `BALANCE.power` et `BALANCE.troops`, jamais recopiés. Celui de la Puissance commence par les deux parts, la cellule et ses
    cellules filles : leur somme est la puissance affichée. Celui des Cellules filles donne la valeur de chaque espèce connue ; une espèce pas encore ouverte n'y est pas.
 3. **La page Concours commence par le nom du concours**, son numéro sur quatre, ce qu'il compte et le temps qui reste. Son « ? » dit les points, la différence avec le
-   Classement (la semaine, pas le total), le concours suivant, et que le dernier ne donne aucun coffre. Le « ? » des récompenses nomme aussi le concours.
+   Classement (la semaine, pas le total), le concours suivant, et que le dernier ne donne ni coffre ni ressource. Le « ? » des récompenses nomme aussi le concours.
 4. **Le temps qui reste remplace « minuit »** : « Dans 3 h 20 ». L'aide et les tutos disent « chaque jour ». Les notes déjà publiées ne changent pas.
 5. **Tant que personne n'a de point, personne n'a de rang** : « – », et « Personne n'a encore de point ». Cela vaut pour les six classements.
 

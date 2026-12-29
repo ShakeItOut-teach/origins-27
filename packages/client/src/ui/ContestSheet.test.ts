@@ -146,7 +146,7 @@ describe("les gains du concours à l'écran (ADR 0259)", () => {
         const next = BALANCE.contest.themes[week + 1];
         const paid = next !== undefined;
         expect(said.includes(String(BALANCE.contest.top))).toBe(paid);
-        expect(/aucun coffre|no chest/.test(said)).toBe(paid);
+        expect(/ni coffre|no chest/.test(said)).toBe(paid);
         if (next !== undefined) expect(said).toContain(translate(lang, `contest.theme.${next}`));
       });
       expect(held.gestures).toContain("legendContestPoints");

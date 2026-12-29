@@ -62,6 +62,7 @@ const SEEN = `(() => {
     places: [...document.querySelectorAll(".rank-place")].map((one) => one.textContent),
     text: view?.textContent ?? "",
     legend: legend?.textContent ?? null,
+    legendEnd: legend === null ? 0 : Math.round(box(legend).bottom),
     height: legend === null ? 0 : Math.round(box(legend).height),
     out: view === null ? [] : [...view.querySelectorAll("*")]
       .filter((one) => box(one).right > innerWidth + 0.5).map((one) => String(one.className)),
@@ -75,6 +76,10 @@ async function look(page, size, name, needsLegend) {
   await page.evaluate("scrollTo(0, 0)");
   await sleep(300);
   const seen = await page.evaluate(SEEN);
+  if (seen.legend !== null && seen.legendEnd > size.height - 70) {
+    await page.evaluate(`scrollTo(0, ${String(seen.titleAt - 230)})`);
+    await sleep(300);
+  }
   await shoot(page, OUT, size, `${LANG}-${name}`);
   console.log(
     `      ${name} : « ${seen.title} » à ${String(seen.titleAt)} px, légende ${String(seen.height)} px`,
