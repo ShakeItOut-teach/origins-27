@@ -23,7 +23,7 @@ function nextFreeAt(state: PlayerState): number | null {
   let back = firstBack(current);
   while (state.autoHarvest && back > current.now) {
     current = advance(current, back).state;
-    if (current.sorties.length < state.sorties.length) return back;
+    if (current.now < back || current.sorties.length < state.sorties.length) return back;
     if (leavesAgain(current)) return null;
     back = firstBack(current);
   }

@@ -6,6 +6,7 @@ import {
   applyOrder,
   createPlayer,
   partyOf,
+  seasonEndsAt,
   sortieSlots,
   visiblePlaces,
   visiblePrey,
@@ -49,6 +50,20 @@ function freedAt(state: PlayerState): number {
   return current.now;
 }
 
+const READS = 50;
+
+function readable(state: PlayerState): PlayerState {
+  let reads = 0;
+  return Object.defineProperty({ ...state }, "autoHarvest", {
+    enumerable: true,
+    get: () => {
+      reads += 1;
+      if (reads > READS) throw new Error("le calcul ne finit pas");
+      return true;
+    },
+  });
+}
+
 const quiet = ({ worldSeed, slot }: PlayerState): PlayerState["placeReadyAt"] =>
   Object.fromEntries(
     visiblePlaces(worldSeed, slot)
@@ -87,4 +102,27 @@ describe("la place promise est celle qui se libère vraiment (ADR 0236)", () => 
       }
     expect(seen).toBeGreaterThan(3);
   });
+});
+
+describe("la saison se ferme pendant que des groupes sont dehors", () => {
+  it.each(["ouverte", "fermée"])(
+    "une marche qui rentre après la fermeture a son heure, saison %s",
+    (season) => {
+      const [world] = WORLDS;
+      if (world === undefined) throw new Error("monde attendu");
+      const born = gatherer(world);
+      const end = seasonEndsAt(born);
+      const now = season === "ouverte" ? end - 60 * SECOND : end;
+      const sent = full({ ...born, now, energyAt: now, energy: BALANCE.energy.max }, 1);
+      if (sent === null) throw new Error("trois sorties attendues");
+      const sorties = sent.sorties.map((trip, index) => {
+        const late = { startedAt: now, returnsAt: end + (3 - index) * 60 * SECOND };
+        return trip.type === "hunt"
+          ? { ...trip, ...late, resolveAt: end + SECOND }
+          : { ...trip, ...late };
+      });
+      const { nextBackAt } = sortieSlots(readable({ ...sent, sorties }));
+      expect(nextBackAt).toBe(end + 60 * SECOND);
+    },
+  );
 });
