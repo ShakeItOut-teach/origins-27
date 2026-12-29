@@ -3,7 +3,7 @@ import type { UpdateTextKey } from "../fr/updates";
 
 export const enUpdates = {
   "update.privacyPage":
-    "The “Rules and privacy” page, Settings tab, has changed: for {rhythmDays} days, the game keeps a summary of your playing rhythm, without accusing or punishing anyone.",
+    "The “Rules and privacy” page, in “My game”, Settings tab, has changed: the game keeps a summary of your playing rhythm for {rhythmDays} days, without accusing or punishing anyone.",
   "update.fightEssences": "Follow a hero: your fights give it essences. Revenge pays the most.",
   "update.anyOrganelle":
     "A daily quest that told you which organelle to upgrade now lets you choose. Finishing the worksite completes it, even for a brand new organelle.",

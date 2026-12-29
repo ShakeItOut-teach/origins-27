@@ -120,7 +120,7 @@ describe("la page « Nouveautés »", () => {
       [
         "privacyPage",
         `garde ${String(RHYTHM.keepDays)} jours un résumé`,
-        `for ${String(RHYTHM.keepDays)} days, the game keeps a summary`,
+        `rhythm for ${String(RHYTHM.keepDays)} days, without accusing`,
       ],
       [
         "threeMarches",
@@ -235,6 +235,12 @@ describe("la page « Nouveautés »", () => {
       expect(updateText(lang, "privacyPage")).toContain(translate(lang, "menu.legal"));
       expect(updateText(lang, "privacyPage")).toContain(harmless);
     }
+    expect(updateText("fr", "privacyPage")).toContain(
+      `dans «\u00A0${translate("fr", "account.title")}\u00A0», onglet ${translate("fr", "account.settings")},`,
+    );
+    expect(updateText("en", "privacyPage")).toContain(
+      `in “${translate("en", "account.title")}”, ${translate("en", "account.settings")} tab,`,
+    );
   });
 
   it("la rangée des héros attend la première chasse (F-03, ADR 0208)", () => {

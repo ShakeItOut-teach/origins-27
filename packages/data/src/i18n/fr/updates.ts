@@ -1,7 +1,7 @@
 /** Textes français : les notes de mise à jour (ADR 0100, point 8). */
 export const frUpdates = {
   "update.privacyPage":
-    "La page «\u00A0Règles et confidentialité\u00A0», onglet Réglages, a changé\u00A0: le jeu garde {rhythmDays} jours un résumé de votre rythme de jeu, sans accuser ni punir personne.",
+    "La page «\u00A0Règles et confidentialité\u00A0», dans «\u00A0Ma partie\u00A0», onglet Réglages, a changé\u00A0: le jeu garde {rhythmDays} jours un résumé de votre rythme de jeu, sans accuser ni punir personne.",
   "update.fightEssences":
     "Suivez un héros\u00A0: vos combats lui donnent des essences. Se venger rapporte le plus.",
   "update.anyOrganelle":

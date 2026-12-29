@@ -58,7 +58,7 @@ const SCENES = {
   },
   nouveautes: {
     news: true,
-    says: { fr: /garde 30 jours un résumé/, en: /for 30 days, the game keeps a summary/ },
+    says: { fr: /garde 30 jours un résumé/, en: /rhythm for 30 days, without accusing/ },
   },
 };
 
