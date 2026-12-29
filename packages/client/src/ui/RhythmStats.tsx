@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import { friendsText } from "../game/friendsText";
 import { guardScreenText } from "../game/guardText";
 import { readRhythms, rhythmLists, rhythmSummary } from "../game/rhythm-stats";
 import type { AskRhythms, RhythmList, RhythmView } from "../game/rhythm-stats";
 import { percentText } from "../game/stats-text";
 import type { Lang } from "../game/text";
-import "../theme/buttons.css";
+import { Unread } from "./NamesPanel";
+import { Voice } from "./Voice";
 
 interface Props {
   readonly ask: AskRhythms;
@@ -38,38 +38,10 @@ function Ranges({
   );
 }
 
-function Failed({
-  lang,
-  isAsking,
-  onRetry,
-}: {
-  readonly lang: Lang;
-  readonly isAsking: boolean;
-  readonly onRetry: () => void;
-}) {
-  return (
-    <>
-      <p className="account-error" role="alert" data-testid="rhythm-failed">
-        {guardScreenText(lang, "names.failed")}
-      </p>
-      <button
-        type="button"
-        className="button button-small button-quiet"
-        aria-disabled={isAsking}
-        data-testid="rhythm-retry"
-        onClick={onRetry}
-      >
-        {isAsking ? friendsText(lang, "friends.retry.wait") : guardScreenText(lang, "action.retry")}
-      </button>
-    </>
-  );
-}
-
 export function RhythmStats({ ask, lang }: Props) {
   const [view, setView] = useState<RhythmView | null>(null);
-  const [isAsking, setAsking] = useState(false);
   const alive = useRef(true);
-  const root = useRef<HTMLElement>(null);
+  const title = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     alive.current = true;
     void readRhythms(ask).then((found) => {
@@ -79,25 +51,30 @@ export function RhythmStats({ ask, lang }: Props) {
       alive.current = false;
     };
   }, [ask]);
-  const retry = (): void => {
-    if (isAsking) return;
-    setAsking(true);
-    void readRhythms(ask).then((found) => {
-      if (!alive.current) return;
-      setAsking(false);
-      setView(found);
-      if (found !== "failed") root.current?.focus();
-    });
+  const retry = async (): Promise<void> => {
+    const found = await readRhythms(ask);
+    if (!alive.current) return;
+    setView(found);
+    if (found !== "failed") title.current?.focus();
   };
+  const wait = guardScreenText(lang, "rhythm.wait");
+  const summary = view === null || view === "failed" ? null : rhythmSummary(view, lang);
   return (
-    <section data-testid="stats-rhythm" ref={root} tabIndex={-1}>
-      <h3 className="sheet-title">{guardScreenText(lang, "rhythm.title")}</h3>
+    <section data-testid="stats-rhythm">
+      <h3 className="sheet-title" ref={title} tabIndex={-1}>
+        {guardScreenText(lang, "rhythm.title")}
+      </h3>
       <p className="sheet-note">{guardScreenText(lang, "rhythm.text")}</p>
-      {view === null && <p role="status">{guardScreenText(lang, "rhythm.wait")}</p>}
-      {view === "failed" && <Failed {...{ lang, isAsking }} onRetry={retry} />}
+      <Voice>{view === null ? wait : summary}</Voice>
+      {view === null && <p>{wait}</p>}
+      {view === "failed" && (
+        <div className="names-panel">
+          <Unread lang={lang} onRetry={retry} />
+        </div>
+      )}
       {view !== null && view !== "failed" && (
         <>
-          <p data-testid="rhythm-summary">{rhythmSummary(view, lang)}</p>
+          <p data-testid="rhythm-summary">{summary}</p>
           {"comptes" in view &&
             view.comptes > 0 &&
             rhythmLists(view, lang).map((list) => (

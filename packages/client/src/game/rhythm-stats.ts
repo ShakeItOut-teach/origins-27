@@ -73,6 +73,7 @@ export function rhythmLists(read: RhythmTable, lang: Lang): readonly RhythmList[
       rows: [
         ...ranges("hours", RHYTHM.pauseHours, read.pauses, lang),
         { name: t("rhythm.pauses.away"), count: read.absents },
+        { name: t("rhythm.pauses.new"), count: read.nouveaux },
       ],
     },
     {

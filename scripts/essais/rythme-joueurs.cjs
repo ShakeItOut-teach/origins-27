@@ -16,7 +16,8 @@ const SIZES = [
 ];
 
 const COUNTED = {
-  ...{ premier: "2027-01-03", dernier: "2027-01-09", comptes: 128, absents: 57 },
+  ...{ premier: "2027-01-03", dernier: "2027-01-09", comptes: 128, absents: 45 },
+  nouveaux: 12,
   ...{ pauses: [1, 3, 9, 21, 37], peu: 22, egaux: [81, 19, 4, 2], heures: [103, 20, 4, 1] },
 };
 const STATS = {
@@ -38,10 +39,10 @@ const SCENES = {
   panne: {
     word: "panne",
     says: { fr: /Pas de réponse du serveur/, en: /No answer from the server/ },
-    has: "rhythm-retry",
+    has: "names-retry",
   },
   "panne-puis-chiffres": {
-    ...{ word: "panne", answer: COUNTED, press: "rhythm-retry" },
+    ...{ word: "panne", answer: COUNTED, press: "names-retry" },
     says: { fr: /128 comptes ont joué/, en: /128 accounts played/ },
     has: "rhythm-played",
   },

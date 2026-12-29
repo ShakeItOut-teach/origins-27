@@ -43,6 +43,7 @@ export const RhythmTableSchema = z.object({
   dernier: Day,
   comptes: Count,
   absents: Count,
+  nouveaux: Count,
   pauses: ranges(RHYTHM.pauseHours),
   peu: Count,
   egaux: ranges(RHYTHM.equalShares),

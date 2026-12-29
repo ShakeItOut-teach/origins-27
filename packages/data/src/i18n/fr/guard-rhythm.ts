@@ -1,7 +1,6 @@
 export const frGuardRhythm = {
   "rhythm.title": "Rythme des joueurs",
-  "rhythm.text":
-    "Des comptes rangés par tranche, sans aucun nom. Rien ici n’accuse personne\u00A0: on mesure d’abord.",
+  "rhythm.text": "Des comptes rangés par tranche, sans aucun nom. Rien ici n’accuse personne.",
   "rhythm.wait": "Lecture en cours…",
   "rhythm.expected": "La mesure commence. Premiers chiffres à partir du {a}.",
   "rhythm.empty.days": "Personne n’a joué du {a} au {b}.",
@@ -13,11 +12,12 @@ export const frGuardRhythm = {
   "rhythm.pauses": "La plus longue pause sans jouer",
   "rhythm.pauses.text": "Une nuit de sommeil se voit ici.",
   "rhythm.pauses.away": "Au moins un jour sans jouer",
+  "rhythm.pauses.new": "Arrivé pendant cette période",
   "rhythm.equal": "Les retours espacés de la même durée",
   "rhythm.equal.text":
-    "La part des retours séparés par presque la même attente. Une minuterie approche 100\u00A0%.",
-  "rhythm.equal.few": "Trop peu de retours pour le dire",
-  "rhythm.played": "Les heures jouées par jour, en moyenne",
+    "La part des retours séparés par presque la même attente, entre une minute et deux heures. Une minuterie approche 100\u00A0%.",
+  "rhythm.equal.few": "Trop peu de ces retours pour le dire",
+  "rhythm.played": "Les heures jouées, en moyenne par jour joué",
   "rhythm.played.text": "Dix minutes comptent dès qu’une action y est faite.",
   "rhythm.hours.below": "Moins de {b}\u00A0h",
   "rhythm.hours.between": "De {a}\u00A0h à {b}\u00A0h",

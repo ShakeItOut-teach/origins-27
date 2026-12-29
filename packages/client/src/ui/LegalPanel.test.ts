@@ -33,14 +33,16 @@ describe("la page de confidentialité", () => {
       renderToStaticMarkup(createElement(LegalPanel, { lang })),
     );
     const days = String(RHYTHM.keepDays);
-    expect(fr).toContain("Pour repérer les robots qui jouent seuls");
+    expect(fr).toContain("Pour apprendre à repérer les robots qui jouent seuls");
     expect(fr).toContain("la plus longue pause");
-    expect(fr).toContain(`Ce résumé est effacé au bout de ${days} jours, ou avec votre compte.`);
-    expect(fr).toContain("Il ne punit personne");
-    expect(en).toContain("To spot bots that play on their own");
+    expect(fr).toContain("Ce résumé ne dit pas à quelle heure vous jouez. Il ne punit personne.");
+    expect(fr).toContain(`Il est effacé au bout de ${days} jours, ou avec votre compte.`);
+    expect(fr).not.toMatch(/nombre d’actions|pour l’instant/);
+    expect(en).toContain("To learn to spot bots that play on their own");
     expect(en).toContain("the longest break");
-    expect(en).toContain(`This summary is deleted after ${days} days, or with your account.`);
-    expect(en).toContain("It punishes no one");
+    expect(en).toContain("This summary does not say what time you play. It punishes no one.");
+    expect(en).toContain(`It is deleted after ${days} days, or with your account.`);
+    expect(en).not.toMatch(/number of actions|for now/);
     for (const html of [fr, en]) {
       expect(html).not.toContain("{rhythmDays}");
       expect(html).not.toMatch(/7 (jours|days)[^.]*action/);

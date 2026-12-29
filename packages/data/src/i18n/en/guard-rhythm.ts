@@ -2,8 +2,7 @@ import type { frGuardRhythm } from "../fr/guard-rhythm";
 
 export const enGuardRhythm = {
   "rhythm.title": "Player rhythm",
-  "rhythm.text":
-    "Accounts sorted into ranges, with no names. Nothing here accuses anyone: we measure first.",
+  "rhythm.text": "Accounts sorted into ranges, with no names. Nothing here accuses anyone.",
   "rhythm.wait": "Loading…",
   "rhythm.expected": "Measuring has begun. First figures from {a}.",
   "rhythm.empty.days": "Nobody played from {a} to {b}.",
@@ -15,11 +14,12 @@ export const enGuardRhythm = {
   "rhythm.pauses": "Longest break from playing",
   "rhythm.pauses.text": "A night’s sleep shows up here.",
   "rhythm.pauses.away": "At least one day without playing",
+  "rhythm.pauses.new": "Joined during this period",
   "rhythm.equal": "Returns spaced by the same time",
   "rhythm.equal.text":
-    "The share of returns separated by almost the same wait. A timer gets close to 100%.",
-  "rhythm.equal.few": "Too few returns to tell",
-  "rhythm.played": "Hours played per day, on average",
+    "The share of returns separated by almost the same wait, between one minute and two hours. A timer gets close to 100%.",
+  "rhythm.equal.few": "Too few such returns to tell",
+  "rhythm.played": "Hours played, on average per day played",
   "rhythm.played.text": "Ten minutes count as soon as one action is made in them.",
   "rhythm.hours.below": "Under {b}\u00A0h",
   "rhythm.hours.between": "{a}\u00A0h to {b}\u00A0h",
