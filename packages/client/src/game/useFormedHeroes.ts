@@ -38,10 +38,10 @@ export function useFormedHeroes(
     const known = readKnownHeroes(deviceShelf(), now);
     const formed = known === null ? [] : formedAway(now, known);
     if (formed.length > 0) setWaiting((some) => union(some, formed));
-    const met = ownedIn(now).filter((hero) => !formed.includes(hero) && !waiting.includes(hero));
+    const met = ownedIn(now).filter((hero) => !formed.includes(hero));
     if (known === null || met.some((hero) => !known.heroes.includes(hero)))
       saveKnownHeroes(deviceShelf(), now, met);
-  }, [ready, store, owned, reports, waiting]);
+  }, [ready, store, owned, reports]);
   const first = waiting.find((hero) => owned[hero] !== undefined) ?? null;
   const seen = useCallback(() => {
     if (first === null) return;

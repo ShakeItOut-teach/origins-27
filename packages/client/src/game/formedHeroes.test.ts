@@ -140,6 +140,24 @@ describe("la fête d'un héros formé par les combats, sans coffre (ADR 0256)", 
     expect(kept.size).toBe(0);
   });
 
+  it("une mémoire abîmée ou refusée ne fête rien et ne casse rien (F-19)", () => {
+    const now = having([OLD, FORMED], [paid(FORMED)]);
+    for (const broken of ["{", "[]", '{"game":3}', '{"game":"7/0","heroes":"tous"}']) {
+      kept.set(KNOWN_HEROES_KEY, broken);
+      expect(screen(now).hero()).toBeNull();
+      expect(JSON.parse(kept.get(KNOWN_HEROES_KEY) ?? "")).toMatchObject({ heroes: [OLD, FORMED] });
+    }
+    const refuse = (): never => {
+      throw new Error("refusé");
+    };
+    vi.stubGlobal("window", { localStorage: { getItem: refuse, setItem: refuse } });
+    const shown = screen(having([OLD]));
+    shown.become(having([OLD, FORMED]), [gained(FORMED, true)]);
+    expect(shown.hero()).toBe(FORMED);
+    shown.done();
+    expect(shown.hero()).toBeNull();
+  });
+
   it("l'ouverture des coffres ignore un héros venu des combats", () => {
     const before = { heroes: newHeroes(), tier: 9 };
     expect(revealsOf([gained(FORMED, true)], before)).toEqual([]);

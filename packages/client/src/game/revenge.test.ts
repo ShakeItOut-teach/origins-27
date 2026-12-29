@@ -1,9 +1,9 @@
-import { DAY_MS, isAlly, reachableRivals } from "@o27/core";
+import { DAY_MS, nearRivals, reachableRivals } from "@o27/core";
 import type { PlayerState, Report, Rival } from "@o27/core";
 import { FIGHT_ESSENCES } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { HOUR_MS, NOW, SEASON, ago, essences, fighter } from "./essences.fixture";
-import { allied, neighbour, withHuman } from "./neighbours.fixture";
+import { allied, withHuman } from "./neighbours.fixture";
 import { revengeFor, revengeOffer } from "./revenge";
 
 const hit = (state: PlayerState, mark: string, hours: number, more = {}): PlayerState => ({
@@ -43,10 +43,13 @@ describe("se venger (ADR 0256)", () => {
   it("ni un rival hors de portée, ni un allié", () => {
     const far = { ...rival, id: "o:9999" };
     expect(revengeOffer(hit(calm, far.id, 5), far)).toBeNull();
-    const state = allied();
-    const friend = neighbour(state, true);
-    expect(isAlly(state, friend)).toBe(true);
-    expect(revengeOffer({ ...hit(state, friend.id, 5), now: state.now }, friend)).toBeNull();
+    const { alliance } = allied();
+    const mate = nearRivals(calm).find(({ banner }) => banner !== null);
+    if (alliance === null || !mate?.banner) throw new Error("un voisin à bannière attendu");
+    const attacked = hit(calm, mate.id, 5);
+    expect(revengeOffer(attacked, mate)).not.toBeNull();
+    const state = { ...attacked, alliance: { ...alliance, banner: mate.banner } };
+    expect(revengeOffer(state, mate)).toBeNull();
   });
 
   it("un joueur arrivé à la place d'un Spécimen ne paie pas pour lui", () => {

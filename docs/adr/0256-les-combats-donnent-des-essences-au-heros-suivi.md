@@ -142,7 +142,8 @@ au jour 11 au plus tard, le plus souvent dès les premiers jours (le garanti du 
 **Ce qui tient.** Le grand pilleur bat le joueur à dix visites dans toutes les rencontres et reste plus puissant dans les 40 mondes ; de même contre
 qui n'attaque jamais (8 mondes). Un héros pèse 19 % de l'armée au plus. `pnpm test:mondes` : 36 contrôles sur 36.
 
-**Un contrôle a cassé, et le propriétaire a tranché.** Dans la partie témoin (monde 27, dix visites), une saison permet de payer 39 étoiles de héros ; `human.test.ts`
+**Un contrôle a cassé, et le propriétaire a tranché.** Dans la partie témoin (monde 27, dix visites), une saison permet de payer 39 étoiles de héros ;
+`packages/bots/src/human.test.ts`
 en permettait 38, une limite acceptée le même jour (ADR 0250) et déjà touchée sans les essences. 82 essences suffisent à la passer, comme 146 ou 164 : baisser une valeur ne la rend pas.
 Dans les huit autres parties, 37 à 44 étoiles avant, 39 à 46 après. Question posée au propriétaire le
 28/12/2026 : « Es-tu d'accord pour que cette limite passe de 38 à 39 étoiles de héros par saison ? » Sa réponse :
