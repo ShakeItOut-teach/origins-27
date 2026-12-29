@@ -24,3 +24,15 @@ test("B-08 : la passerelle vérifie le jeton avant la fonction du jeu", () => {
   const bloc = lire("supabase/config.toml").split("[functions.jeu]\n")[1]?.split("\n[")[0];
   assert.match(bloc ?? "", /^verify_jwt = true$/m);
 });
+
+test("F-15 : le poids compte le style et les scripts écrits dans la page", () => {
+  const zlib = require("node:zlib");
+  const { dansLaPage } = require("./poids.cjs");
+  const pese = (texte) => zlib.gzipSync(texte, { level: 9 }).length;
+  const page =
+    "<style data-empty-page>a{color:red}</style><script data-empty-page>un();</script>" +
+    '<script data-language>\ndeux();\n</script><script type="module" src="/assets/index-a.js"></script>';
+  assert.equal(dansLaPage(page, "style"), pese("a{color:red}"));
+  assert.equal(dansLaPage(page, "script"), pese("un();") + pese("\ndeux();\n"));
+  assert.equal(dansLaPage("<body></body>", "style"), 0);
+});
