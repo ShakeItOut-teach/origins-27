@@ -11170,11 +11170,11 @@ end;
 $$;
 reset role;
 
--- 9. Suppression d'un compte : tout ce qui est au joueur s'en va ; son avis reste, sans lui.
 reset role;
 do $$
 declare
   alice constant uuid := '00000000-0000-4000-8000-00000000000a';
+  restes text;
 begin
   -- Une partie figée d'alice, pour vérifier qu'elle part avec le compte (C-09).
   insert into public.fins_de_saison (saison, joueur, monde, place, pris_le)
@@ -11214,9 +11214,99 @@ begin
     or exists (select 1 from public.demenagements d where d.joueur = alice) then
     raise exception 'ECHEC : il reste des données du joueur après la suppression de son compte';
   end if;
-  if (select count(*) from public.avis a where a.joueur is null) <> 2 then
-    raise exception 'ECHEC : les avis du joueur parti ne sont pas gardés sans lui';
+  select string_agg(
+    concat_ws(' ', a.jour, a.jour_saison, a.palier, a.note, '[' || a.texte || ']', a.langue,
+      to_char(a.cree_le at time zone 'UTC', 'YYYY-MM-DD HH24:MI:SS')),
+    ', ' order by a.id
+  ) into restes
+  from public.avis a where a.joueur is null;
+  if restes is distinct from
+    '2027-01-10 10 9 4 [] fr 2027-01-10 00:00:00, 2027-01-10 10 9 [] fr 2027-01-10 00:00:00' then
+    raise exception 'ECHEC : les avis du joueur parti ne sont pas gardés sans lui ni ses mots : %', restes;
   end if;
+end;
+$$;
+
+create function pg_temp.av (n integer) returns uuid
+language sql
+as $$ select ('eeeeeeee-eeee-4000-8000-' || lpad(n::text, 12, '0'))::uuid $$;
+
+create function pg_temp.avis_du (p_jour date) returns text
+language sql
+as $$
+  select string_agg(
+    concat_ws(' ', coalesce(right(a.joueur::text, 1), '-'), a.note, '[' || a.texte || ']',
+      to_char(a.cree_le at time zone 'UTC', 'YYYY-MM-DD HH24:MI:SS')),
+    ', ' order by a.id
+  )
+  from public.avis a where a.jour = p_jour;
+$$;
+
+do $$
+declare
+  exacte constant timestamptz := '2027-01-12 17:42:13+00';
+  la_saison bigint;
+begin
+  select s.id into strict la_saison from public.saisons s order by s.debut desc limit 1;
+  insert into auth.users (id, is_anonymous) values
+    (pg_temp.av(1), true), (pg_temp.av(2), false), (pg_temp.av(3), false),
+    (pg_temp.av(4), true), (pg_temp.av(5), false);
+  perform public.enregistrer(u.un, la_saison, 0, '{"counters":{"harvests":1}}', null, null)
+  from unnest(array[pg_temp.av(1), pg_temp.av(4), pg_temp.av(5)]) u (un);
+  insert into public.avis (joueur, jour, jour_saison, palier, note, texte, langue, cree_le) values
+    (pg_temp.av(1), '2027-01-12', 12, 3, 2, 'Visiteur', 'en', exacte),
+    (pg_temp.av(2), '2027-01-12', 12, 3, 4, 'Compte', 'fr', exacte),
+    (pg_temp.av(3), '2027-01-12', 12, 3, 5, 'Voisin', 'fr', exacte),
+    (pg_temp.av(4), '2027-01-12', 12, 3, 1, 'Resté', 'fr', exacte);
+
+  if public.reprendre_partie(pg_temp.av(1), pg_temp.av(2), 30, 30, 1, 10) is distinct from true
+    or public.reprendre_partie(pg_temp.av(4), pg_temp.av(5), 30, 30, 1, 10) is distinct from false then
+    raise exception 'ECHEC : les liaisons de l''essai des avis ne se passent pas comme prévu';
+  end if;
+  if pg_temp.avis_du('2027-01-12') is distinct from
+    '2 2 [Visiteur] 2027-01-12 17:42:13, 2 4 [Compte] 2027-01-12 17:42:13, '
+    '3 5 [Voisin] 2027-01-12 17:42:13, 4 1 [Resté] 2027-01-12 17:42:13' then
+    raise exception 'ECHEC : les avis ne suivent pas la partie portée : %', pg_temp.avis_du('2027-01-12');
+  end if;
+
+  delete from auth.users where id = pg_temp.av(2);
+  if pg_temp.avis_du('2027-01-12') is distinct from
+    '- 2 [] 2027-01-12 00:00:00, - 4 [] 2027-01-12 00:00:00, '
+    '3 5 [Voisin] 2027-01-12 17:42:13, 4 1 [Resté] 2027-01-12 17:42:13' then
+    raise exception 'ECHEC : un compte supprimé laisse des mots, ou un autre perd les siens : %',
+      pg_temp.avis_du('2027-01-12');
+  end if;
+
+  insert into public.avis (joueur, jour, jour_saison, palier, note, texte, langue, cree_le) values
+    (null, '2027-01-13', 13, 3, 3, 'Ancien', 'fr', '2027-01-13 08:09:10+00'),
+    (pg_temp.av(3), '2027-01-13', 13, 3, 5, 'Vivant', 'fr', '2027-01-13 08:09:10+00');
+  update public.avis a set joueur = null where a.joueur is null;
+  if pg_temp.avis_du('2027-01-13') is distinct from
+    '- 3 [] 2027-01-13 00:00:00, 3 5 [Vivant] 2027-01-13 08:09:10' then
+    raise exception 'ECHEC : les anciens avis sans compte gardent leurs mots : %',
+      pg_temp.avis_du('2027-01-13');
+  end if;
+end;
+$$;
+
+do $$
+declare
+  un_role text;
+  demande text;
+begin
+  foreach un_role in array array['authenticated', 'anon'] loop
+    foreach demande in array array[
+      'select public.rendre_avis_anonyme()', 'select public.porter_les_avis()'
+    ] loop
+      begin
+        execute format('set local role %I', un_role);
+        execute demande;
+        raise exception 'ECHEC : % peut faire : %', un_role, demande;
+      exception when insufficient_privilege then null;
+      end;
+      reset role;
+    end loop;
+  end loop;
 end;
 $$;
 

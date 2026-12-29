@@ -78,7 +78,6 @@ export async function handleResume(
   return data === true ? json(200, { moved: true, kept: false }) : gameStays(deps, previous.id);
 }
 
-/** Supprime le compte `{ confirm: true }`. Tout ce qui est au joueur part avec ; ses avis restent. */
 export async function handleDelete(
   deps: AccountDeps & { readonly onDeleted: () => void },
   playerId: string,
