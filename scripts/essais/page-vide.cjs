@@ -13,8 +13,12 @@ const PHONE = { width: 375, height: 667 };
 const SIZES = [PHONE, { width: 320, height: 568 }, { width: 1280, height: 800 }];
 const DEVICE = { fr: "fr-FR,fr", en: "en-US,en" };
 const WORDS = {
-  fr: ["Le jeu ne répond pas", "Réessayer", "Un instant…"],
-  en: ["The game is not answering", "Try again", "One moment…"],
+  fr: ["Le jeu ne répond pas", "Réessayer", "Réessayer…"],
+  en: ["The game is not answering", "Try again", "Try again…"],
+};
+const CRASHED = {
+  fr: ["L’affichage s’est interrompu", "Recharger"],
+  en: ["The display stopped", "Reload"],
 };
 const FILES = {
   "script d'entrée": /\/assets\/index-[^/]+\.js$/,
@@ -39,6 +43,8 @@ const KEPT_BROKEN = new Set([
   "erreur du code",
   "promesse refusée",
 ]);
+const PLANTED = new Set(["erreur du code", "promesse refusée"]);
+const STYLE_FILE = /\/assets\/index-[^/]+\.css$/;
 const LANGUAGE_FILE = /\/assets\/texts-/;
 const SILENCE_MS = 24_000;
 const NO_NETWORK = ["--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1"];
@@ -54,6 +60,7 @@ const TEXTS = `[...(document.getElementById("root")?.querySelectorAll("h1,h2,but
 const LOOK = `(() => {
   const root = document.getElementById("root");
   if ((root?.childElementCount ?? 0) === 0) return "vide";
+  if (root.querySelector('[data-testid="empty-page-wait"]') !== null) return "attente";
   return root.querySelector('[data-testid="empty-page"]') === null ? "jeu" : "message";
 })()`;
 const RESERVE = `(async () => {
@@ -68,6 +75,13 @@ async function until(page, wanted, ms = 9000) {
     seen = await page.evaluate(LOOK).catch(() => null);
     if (seen === wanted) return seen;
   }
+  return seen;
+}
+
+async function lived(page, wanted, ms = 9000) {
+  const seen = new Set();
+  for (const end = Date.now() + ms; !seen.has(wanted) && Date.now() < end; await sleep(30))
+    seen.add(await page.evaluate(LOOK).catch(() => "vide"));
   return seen;
 }
 
@@ -116,6 +130,14 @@ async function installed(scene) {
   return page;
 }
 
+function atSecondOpening(site, run) {
+  let openings = 0;
+  site.rules.opened = () => {
+    openings += 1;
+    if (openings === 2) run();
+  };
+}
+
 const witness = (page) => page.evaluate(`localStorage.getItem("o27.essai-temoin")`);
 
 async function faults(scene) {
@@ -129,6 +151,10 @@ async function faults(scene) {
       await visit(page, site);
       const seen = await until(page, "message", isMute ? SILENCE_MS : 6000);
       check(`${name} : le message`, seen === "message", seen);
+      const [title] = await page.evaluate(TEXTS);
+      const said = (PLANTED.has(how) ? CRASHED : WORDS).fr[0];
+      if (!KEPT_BROKEN.has(how) || PLANTED.has(how))
+        check(`${name} : « ${said} »`, title === said, title);
       const opened = page.opened;
       check(
         `${name} : ${isMute ? "aucune relance" : "une seule relance"}`,
@@ -157,8 +183,8 @@ async function passing(scene) {
     )) {
       const page = await visitor(scene);
       site.rules.fault = { files, how };
-      page.on("Page.frameNavigated", () => {
-        if (page.opened === 2) site.rules.fault = null;
+      atSecondOpening(site, () => {
+        site.rules.fault = null;
       });
       await visit(page, site);
       const seen = await until(page, "jeu");
@@ -171,39 +197,102 @@ async function passing(scene) {
     }
 }
 
+const damage = (files) => `(async () => {
+  const cache = await caches.open((await caches.keys())[0]);
+  for (const request of await cache.keys())
+    if (${String(files)}.test(new URL(request.url).pathname)) {
+      const text = await (await cache.match(request)).text();
+      const headers = { "Content-Type": "text/javascript" };
+      await cache.put(request, new Response(text.slice(0, text.length >> 1), { headers }));
+    }
+})()`;
+const forget = (files) => `(async () => {
+  const cache = await caches.open((await caches.keys())[0]);
+  for (const request of await cache.keys())
+    if (${String(files)}.test(new URL(request.url).pathname)) await cache.delete(request);
+})()`;
+const RELAUNCHED = `sessionStorage.setItem("o27.ouverture-relancee.v1", "1")`;
+
 async function reserve(scene) {
-  for (const [file, files] of Object.entries(FILES)) {
-    const page = await installed(scene);
-    const before = await page.evaluate(RESERVE);
-    await page.evaluate(`(async () => {
-      const cache = await caches.open((await caches.keys())[0]);
-      for (const request of await cache.keys())
-        if (${String(files)}.test(new URL(request.url).pathname)) {
-          const text = await (await cache.match(request)).text();
-          const headers = { "Content-Type": "text/javascript" };
-          await cache.put(request, new Response(text.slice(0, text.length >> 1), { headers }));
-        }
-    })()`);
-    await page.call("Network.clearBrowserCache");
-    await visit(page, scene.site);
-    const seen = await until(page, "message", 6000);
-    check(`réserve abîmée, ${file} : le message`, seen === "message", seen);
-    await press(page);
-    const healed = await until(page, "jeu", 12_000);
-    check(`réserve abîmée, ${file} : « Réessayer » la répare`, healed === "jeu", healed);
-    const after = await page.evaluate(RESERVE);
-    check(`réserve abîmée, ${file} : rien d'autre n'est perdu`, after >= before, [before, after]);
-    check(
-      `réserve abîmée, ${file} : la partie est gardée`,
-      (await witness(page)) === "gardé",
-      null,
-    );
-    await visit(page, scene.site);
-    const again = await until(page, "jeu");
-    check(`réserve abîmée, ${file} : réparée pour de bon`, again === "jeu", again);
-    await page.close();
-  }
+  for (const [file, files] of Object.entries(FILES))
+    for (const isAlone of [true, false]) {
+      const name = `réserve abîmée, ${file}, ${isAlone ? "relance" : "« Réessayer »"}`;
+      const page = await installed(scene);
+      const before = await page.evaluate(RESERVE);
+      await page.evaluate(damage(files));
+      if (!isAlone) await page.evaluate(RELAUNCHED);
+      await page.call("Network.clearBrowserCache");
+      await visit(page, scene.site);
+      if (!isAlone) {
+        const seen = await until(page, "message", 6000);
+        check(`${name} : le message`, seen === "message", seen);
+        await press(page);
+      }
+      const seen = await lived(page, "jeu", 12_000);
+      check(`${name} : réparée`, seen.has("jeu"), [...seen]);
+      if (isAlone) check(`${name} : sans message`, !seen.has("message"), [...seen]);
+      check(`${name} : une seule relance`, page.opened === 2, page.opened);
+      const after = await page.evaluate(RESERVE);
+      check(`${name} : rien d'autre n'est perdu`, after >= before, [before, after]);
+      check(`${name} : la partie est gardée`, (await witness(page)) === "gardé", null);
+      await visit(page, scene.site);
+      const again = await until(page, "jeu");
+      check(`${name} : réparée pour de bon`, again === "jeu", again);
+      await page.close();
+    }
+  await closedWhileRenewing(scene);
 }
+
+async function closedWhileRenewing(scene) {
+  const { site } = scene;
+  const page = await installed(scene);
+  const whole = await page.evaluate(RESERVE);
+  await page.evaluate(forget(FILES["petit morceau"]));
+  await page.call("Network.clearBrowserCache");
+  site.rules.fault = { files: FILES["petit morceau"], how: "404" };
+  await visit(page, site);
+  await until(page, "message", 6000);
+  site.rules.fault = null;
+  site.rules.held = /^\/assets\//;
+  await press(page);
+  await sleep(2000);
+  const during = await page.evaluate(RESERVE);
+  check("réparation en cours : la réserve reste entière", during === whole - 1, [whole, during]);
+  await page.close();
+  site.release();
+}
+
+async function styleLate(scene) {
+  const { site } = scene;
+  const page = await visitor(scene);
+  site.rules.held = STYLE_FILE;
+  await visit(page, site);
+  const first = await lived(page, "jeu", 1000 * 13);
+  check("feuille muette : rien avant le délai", [...first].join() === "vide", [...first]);
+  const both = await lived(page, "jeu", 2 * SILENCE_MS);
+  check("feuille muette : le jeu finit par s'ouvrir", both.has("jeu"), [...both]);
+  check("feuille muette : une seule relance", page.opened === 2, page.opened);
+  site.release();
+  await page.close();
+
+  const healed = await visitor(scene);
+  site.rules.held = STYLE_FILE;
+  atSecondOpening(site, () => {
+    site.rules.held = null;
+  });
+  await visit(healed, site);
+  const seen = await lived(healed, "jeu", SILENCE_MS);
+  check("feuille muette une seule fois : le jeu, sans message", [...seen].join() === "vide,jeu", [
+    ...seen,
+  ]);
+  check("feuille muette une seule fois : deux ouvertures", healed.opened === 2, healed.opened);
+  const print = await healed.evaluate(PRINTED);
+  check("feuille muette une seule fois : tous les styles", print === 0, print);
+  site.release();
+  await healed.close();
+}
+
+const PRINTED = `[...document.querySelectorAll('link[rel="stylesheet"]')].filter((one) => one.media === "print").length`;
 
 async function browserCache(scene) {
   const { site } = scene;
@@ -232,11 +321,7 @@ async function offline(scene) {
   await visit(page, site);
   const alone = await until(page, "jeu");
   check("hors ligne, réserve entière : le jeu s'ouvre", alone === "jeu", alone);
-  await page.evaluate(`(async () => {
-    const cache = await caches.open((await caches.keys())[0]);
-    for (const request of await cache.keys())
-      if (${String(FILES["petit morceau"])}.test(new URL(request.url).pathname)) await cache.delete(request);
-  })()`);
+  await page.evaluate(forget(FILES["petit morceau"]));
   const before = await page.evaluate(RESERVE);
   await page.call("Network.clearBrowserCache");
   await visit(page, site);
@@ -306,26 +391,56 @@ async function slow(scene) {
   }
 }
 
+const BAR = `[
+  document.querySelector('meta[name="theme-color"]').content,
+  getComputedStyle(document.querySelector(".crash") ?? document.body).backgroundColor,
+]`;
+const OWN_BAR = /<meta name="theme-color" content="([^"]+)"/.exec(
+  fs.readFileSync(path.join(DIST, "index.html"), "utf8"),
+)[1];
+const PLAYED = `new Promise((done) => {
+  const look = () =>
+    document.querySelector('main.page:not([data-tier="loading"])') === null
+      ? setTimeout(look, 50)
+      : done(true);
+  look();
+})`;
+
 async function late(scene) {
   const { site } = scene;
   const page = await visitor(scene);
   site.rules.held = FILES["petit morceau"];
-  await visit(page, site);
+  await page.call("Page.navigate", { url: `${site.base}/?vitesse=60` });
   const seen = await until(page, "message", SILENCE_MS);
   check("fichier en retard : le message", seen === "message", seen);
+  const panel = await page.evaluate(BAR);
+  check("fichier en retard : la barre prend la couleur du message", panel[0] === panel[1], panel);
   site.release();
   const arrived = await until(page, "jeu");
   check("fichier en retard : le jeu prend sa place", arrived === "jeu", arrived);
   check("fichier en retard : sans recharger", page.opened === 1, page.opened);
+  await page.evaluate(PLAYED);
+  await sleep(2500);
+  for (const id of ["arrival-descend", "arrival-skip", "opening-start"]) {
+    await page.tap(`[data-testid="${id}"]`);
+    await sleep(500);
+  }
+  await sleep(1000);
+  const bar = (await page.evaluate(BAR))[0];
+  check("fichier en retard : la barre du jeu revient", bar === OWN_BAR, bar);
   await page.close();
 
   const mute = await visitor(scene);
   site.rules.held = LANGUAGE_FILE;
   await visit(mute, site);
-  const spoken = await until(mute, "message", SILENCE_MS);
-  check("les deux langues muettes : le message", spoken === "message", spoken);
-  const own = await until(mute, "jeu", 12_000);
-  check("les deux langues muettes : puis l'écran du jeu", own === "jeu", own);
+  const spoken = await lived(mute, "jeu", 1000 * 26);
+  check(
+    "les deux langues muettes : un seul écran, celui du jeu",
+    [...spoken].join() === "vide,jeu",
+    [...spoken],
+  );
+  const marks = await mute.evaluate(`localStorage.getItem("o27.ouverture-vide.v1")`);
+  check("les deux langues muettes : rien ne se compte", marks === null, marks);
   site.release();
   await mute.close();
 }
@@ -406,60 +521,84 @@ const BOX = `(() => {
   };
 })()`;
 
-async function looks(scene) {
+async function lateLook(scene, { size, lang, name }) {
   const { site } = scene;
+  const page = await visitor(scene, { size, lang });
+  site.rules.fault = { files: ENTRY, how: "404" };
+  page.on("Page.frameNavigated", () => {
+    if (page.opened === 1) site.rules.held = /^\/$/;
+  });
+  await visit(page, site);
+  const asking = await until(page, "attente", 6000);
+  await sleep(300);
+  await save(page, `attente-relance-${name}`);
+  check(`${name} : l'attente avant la relance`, asking === "attente", asking);
+  site.release();
+  await until(page, "message", 6000);
+  await sleep(300);
+  await save(page, `message-${name}`);
+  const texts = await page.evaluate(TEXTS);
+  check(`${name} : ses mots`, texts.join() === WORDS[lang].slice(0, 2).join(), texts);
+  const box = await page.evaluate(BOX);
+  const wanted = { tall: true, seen: true, still: true, focus: true, lang, alert: "alert" };
+  check(`${name} : bouton, focus, langue`, JSON.stringify(box) === JSON.stringify(wanted), box);
+  site.rules.held = /^\/$/;
+  await page.tap('[data-testid="empty-page"] button');
+  await sleep(400);
+  await save(page, `attente-${name}`);
+  const waiting = await page.evaluate(TEXTS);
+  check(`${name} : l'attente se dit`, waiting[1] === WORDS[lang][2], waiting);
+  site.rules.fault = null;
+  site.release();
+  const healed = await until(page, "jeu", 12_000);
+  check(`${name} : un toucher suffit`, healed === "jeu", healed);
+  await page.close();
+}
+
+async function crashLook(scene, { size, lang, name }) {
+  const { site } = scene;
+  const page = await visitor(scene, { size, lang });
+  site.rules.fault = { files: ENTRY, how: "erreur du code" };
+  await visit(page, site);
+  await until(page, "message", 6000);
+  await sleep(300);
+  await save(page, `message-neutre-${name}`);
+  const texts = await page.evaluate(TEXTS);
+  check(`${name} : les mots neutres`, texts.join() === CRASHED[lang].join(), texts);
+  site.rules.fault = null;
+  await page.close();
+}
+
+async function bareLook(scene, { size, lang, name }) {
+  const { site } = scene;
+  const page = await visitor(scene, { size, lang });
+  site.rules.held = /^\/assets\//;
+  await visit(page, site);
+  const seen = await until(page, "message", SILENCE_MS);
+  check(`${name}, rien n'arrive, styles compris : le message`, seen === "message", seen);
+  await sleep(300);
+  const shot = await Promise.race([page.shot(90), sleep(5000).then(() => null)]);
+  check(`${name}, rien n'arrive : il se voit`, shot !== null && shot.length > 9000, shot?.length);
+  if (OUT !== null && shot !== null)
+    fs.writeFileSync(path.join(OUT, `sans-styles-${name}.jpg`), shot);
+  site.release();
+  const styled = await until(page, "jeu", 12_000);
+  await sleep(500);
+  const late = await page.evaluate(PRINTED);
+  check(`${name}, tout arrive enfin : le jeu, avec ses styles`, styled === "jeu" && late === 0, [
+    styled,
+    late,
+  ]);
+  await page.close();
+}
+
+async function looks(scene) {
   for (const size of SIZES)
     for (const lang of ["fr", "en"]) {
-      const name = `${lang}-${String(size.width)}x${String(size.height)}`;
-      const page = await visitor(scene, { size, lang });
-      site.rules.fault = { files: ENTRY, how: "404" };
-      await visit(page, site);
-      await until(page, "message", 6000);
-      await sleep(300);
-      await save(page, `message-${name}`);
-      const texts = await page.evaluate(TEXTS);
-      check(`${name} : ses mots`, texts.join() === WORDS[lang].slice(0, 2).join(), texts);
-      const box = await page.evaluate(BOX);
-      const wanted = { tall: true, seen: true, still: true, focus: true, lang, alert: "alert" };
-      check(`${name} : bouton, focus, langue`, JSON.stringify(box) === JSON.stringify(wanted), box);
-      site.rules.held = /^\/$/;
-      await page.tap('[data-testid="empty-page"] button');
-      await sleep(400);
-      await save(page, `attente-${name}`);
-      const waiting = await page.evaluate(TEXTS);
-      check(`${name} : l'attente se dit`, waiting[1] === WORDS[lang][2], waiting);
-      site.rules.fault = null;
-      site.release();
-      const healed = await until(page, "jeu", 12_000);
-      check(`${name} : un toucher suffit`, healed === "jeu", healed);
-      await page.close();
-
-      const bare = await visitor(scene, { size, lang });
-      site.rules.held = /^\/assets\//;
-      await visit(bare, site);
-      const seen = await until(bare, "message", SILENCE_MS);
-      check(`${name}, rien n'arrive, styles compris : le message`, seen === "message", seen);
-      await sleep(300);
-      const shot = await Promise.race([bare.shot(90), sleep(5000).then(() => null)]);
-      check(
-        `${name}, rien n'arrive : il se voit`,
-        shot !== null && shot.length > 9000,
-        shot?.length,
-      );
-      if (OUT !== null && shot !== null)
-        fs.writeFileSync(path.join(OUT, `sans-styles-${name}.jpg`), shot);
-      site.release();
-      const styled = await until(bare, "jeu", 12_000);
-      await sleep(500);
-      const late = await bare.evaluate(
-        `[...document.querySelectorAll('link[rel="stylesheet"]')].filter((one) => one.media === "print").length`,
-      );
-      check(
-        `${name}, tout arrive enfin : le jeu, avec ses styles`,
-        styled === "jeu" && late === 0,
-        [styled, late],
-      );
-      await bare.close();
+      const look = { size, lang, name: `${lang}-${String(size.width)}x${String(size.height)}` };
+      await lateLook(scene, look);
+      await crashLook(scene, look);
+      await bareLook(scene, look);
     }
 }
 
@@ -472,6 +611,7 @@ const SCENES = {
   "hors-ligne": offline,
   lent: slow,
   retard: late,
+  feuille: styleLate,
   memoire: memory,
   politique: policy,
   images: looks,
@@ -484,7 +624,13 @@ async function main() {
   try {
     for (const [name, play] of Object.entries(SCENES)) {
       if (ONLY !== "tout" && ONLY !== name) continue;
-      Object.assign(site.rules, { held: null, down: false, fault: null, policy: null });
+      Object.assign(site.rules, {
+        held: null,
+        down: false,
+        fault: null,
+        policy: null,
+        opened: null,
+      });
       await play({ browser, site });
     }
   } finally {

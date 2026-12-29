@@ -1,6 +1,7 @@
 const fs = require("node:fs");
 const http = require("node:http");
 const path = require("node:path");
+const zlib = require("node:zlib");
 
 const TYPES = {
   ".html": "text/html; charset=utf-8",
@@ -12,6 +13,7 @@ const TYPES = {
   ".woff2": "font/woff2",
   ".webmanifest": "application/manifest+json",
 };
+const COMPRESSED = new Set([".html", ".js", ".css", ".svg", ".webmanifest"]);
 const KEPT_BY_BROWSER = "public, max-age=14400, must-revalidate";
 const GAME_SERVER = /https:\/\/[a-z]+\.supabase\.co/g;
 
@@ -57,12 +59,21 @@ const FAULTS = {
 };
 
 async function serveSite(dist) {
-  const rules = { gone: null, broken: null, held: null, down: false, fault: null, policy: null };
+  const rules = {
+    gone: null,
+    broken: null,
+    held: null,
+    down: false,
+    fault: null,
+    policy: null,
+    opened: null,
+  };
   const asked = [];
   const waiting = [];
   const server = http.createServer((request, response) => {
     const { pathname } = new URL(request.url, "http://127.0.0.1");
     asked.push(pathname);
+    if (request.headers["sec-fetch-mode"] === "navigate") rules.opened?.();
     if (rules.down) {
       request.socket.destroy();
       return;
@@ -87,17 +98,17 @@ async function serveSite(dist) {
         own === null ? missing(dist, pathname) : { status: 200, file: own, kept: KEPT_BY_BROWSER };
       const { status, kept } = found;
       const kind = path.extname(found.file);
+      const isCompressed = COMPRESSED.has(kind);
       response.writeHead(status, {
         "Content-Type": TYPES[kind] ?? "application/octet-stream",
+        ...(isCompressed ? { "Content-Encoding": "gzip" } : {}),
         ...(pathname === "/" ? {} : { "Cache-Control": kept }),
         ...(rules.policy === null ? {} : { "Content-Security-Policy": rules.policy }),
       });
-      if (kind !== ".js") {
-        response.end(fs.readFileSync(found.file));
-        return;
-      }
       const cut = `http://127.0.0.1:${String(server.address().port)}/serveur-coupe`;
-      response.end(fs.readFileSync(found.file, "utf8").replace(GAME_SERVER, cut));
+      const raw = fs.readFileSync(found.file);
+      const body = kind === ".js" ? raw.toString("utf8").replace(GAME_SERVER, cut) : raw;
+      response.end(isCompressed ? zlib.gzipSync(body, { level: 9 }) : body);
     };
     if (rules.held?.test(pathname) === true) waiting.push(answer);
     else answer();
