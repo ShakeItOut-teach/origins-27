@@ -4,10 +4,13 @@
   max-width: 440px;
 }
 
-.essence-gains h3 {
+.essence-gains-hero {
   display: flex;
   gap: var(--space-2);
   align-items: center;
+}
+
+.essence-gains h3 {
   margin: 0;
   font-weight: 400;
   font-size: var(--font-size-3);

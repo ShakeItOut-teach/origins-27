@@ -1,7 +1,9 @@
 import { reachableRivals } from "@o27/core";
 import type { EssenceGain, PlayerState, Report, Rival } from "@o27/core";
 import type * as Gestures from "../game/gestures";
+import { translate } from "../game/text";
 import type { Lang } from "../game/text";
+import type * as React from "react";
 import { createElement } from "react";
 import type { ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -11,15 +13,23 @@ import { essenceTitle } from "../game/essenceReport";
 import { Friends } from "../game/friendDesk";
 import type { FriendDesk } from "../game/friendDesk";
 import { sharedFriendsBook } from "../game/friendsBook";
+import { mountLive } from "../game/liveHooks.fixture";
 import { takeFreshFocus } from "../game/mapFocus";
 import { neighbour, withHuman } from "../game/neighbours.fixture";
 import { createPlayedLink } from "../game/playedLink";
 import { BattleSheet } from "./BattleSheet";
 import { CombatCard } from "./CombatCard";
 import { FriendFights } from "./FriendFights";
-import { walk } from "./heldHooks.fixture";
+import { IconLegend, LegendButton } from "./IconLegend";
+import { propsOf, walk } from "./heldHooks.fixture";
 import { RevengeGo } from "./RevengeGo";
 import { RivalSheet } from "./RivalSheet";
+
+vi.mock("react", async (original) => {
+  const real = await original<typeof React>();
+  return { ...real, ...(await import("../game/liveHooks.fixture")).liveHooks({ ...real }) };
+});
+type Inside = (titleId: string) => unknown;
 
 const noted = vi.hoisted(() => vi.fn());
 vi.mock("../game/gestures", async (original) => ({
@@ -144,12 +154,32 @@ describe("la fiche d'un rival à punir (ADR 0256)", () => {
 });
 
 describe("les essences dans les rapports (ADR 0256)", () => {
-  it("deux gains, deux lignes, et le héros nommé une fois", () => {
+  it("deux gains, une seule ligne : le héros, l'icône et le total (G-60)", () => {
     const page = battle(story({ essences: two }));
-    expect(ids(page, "essence-")).toEqual(["essence-gains", "essence-revenge", "essence-newFoe"]);
-    expect(page.match(/Mosasaure/g)?.length).toBeGreaterThan(0);
-    expect(page).toContain("+4");
-    expect(page).toContain("+2");
+    expect(ids(page, "essence-")).toEqual(["essence-gains", "essence-paid"]);
+    const line = page.slice(page.indexOf('data-testid="essence-gains"')).split("</section>")[0];
+    expect(line).toContain("hero-medal");
+    expect(line).toMatch(/aria-label="Essences pour Mosasaure\s: 6"/);
+    expect(line).toContain('data-icon="heroCells"');
+    expect(line).toContain('<span class="fact-text">+6</span>');
+    expect(page).not.toMatch(/Vengeance|Nouveau rival/);
+  });
+
+  it("le « ? » du rapport nomme l'icône des essences et celle du temps, si elles y sont", () => {
+    const named = (essencesGained?: EssenceGain) => {
+      const more = essencesGained === undefined ? {} : { essences: essencesGained };
+      const live = mountLive(BattleSheet, {
+        ...{ state: punished, lang: "fr" as const, known: true, names: undefined, onClose: noop },
+        ...{ report: story({ kind: "defense", ...more }), onOrder: () => true },
+      });
+      const inside = () => (live.tree() as ReactElement<{ children: Inside }>).props.children("t");
+      propsOf(inside(), LegendButton)?.legend.toggle();
+      return (propsOf(inside(), IconLegend)?.entries ?? []).map(({ id, text }) => [id, text]);
+    };
+    expect(named(two)).toContainEqual(["heroCells", "Essences gagnées pour un héros"]);
+    expect(named(two)).toContainEqual(["time", translate("fr", "legend.time")]);
+    expect(named().map(([id]) => id)).not.toContain("heroCells");
+    expect(named({ ...two, waiting: 6 }).map(([id]) => id)).not.toContain("heroCells");
   });
 
   it("sans héros suivi : elles attendent un choix ; le trop-plein aussi se dit", () => {
@@ -157,7 +187,8 @@ describe("les essences dans les rapports (ADR 0256)", () => {
     expect(ids(waits, "essence-")[0]).toBe("essence-waits");
     expect(waits).not.toContain('data-testid="essence-left"');
     const some = battle(story({ essences: { ...two, waiting: 1 } }));
-    expect(some).toContain('data-testid="essence-left"');
+    expect(ids(some, "essence-")).toEqual(["essence-gains", "essence-paid", "essence-left"]);
+    expect(some).toContain('<span class="fact-text">+5</span>');
   });
 
   it("sans héros suivi, le rapport et la carte disent où les essences attendent", () => {
@@ -174,6 +205,7 @@ describe("les essences dans les rapports (ADR 0256)", () => {
 
   it("la carte courte les montre aussi, sous le butin", () => {
     expect(ids(card(two), "essence-")).toEqual(["essence-revenge", "essence-newFoe"]);
+    expect(card(two)).toContain("Nouveau rival");
     expect(card(two)).toContain('data-testid="combat-card-essences"');
     expect(card()).not.toContain("essence");
   });

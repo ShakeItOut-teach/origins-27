@@ -43,7 +43,7 @@ export const frRivals = {
   "label.newcomer":
     "Nouveau joueur : personne ne vous attaque jusqu’au palier 6, tant que vous n’attaquez pas.",
 
-  "raid.newFoe": "Nouvel ennemi vaincu, accélérateurs : +{n}",
+  "raid.newFoe": "Nouveau rival vaincu, accélérateurs : +{n}",
 
   "state.leviathanNear": "Un Léviathan tient votre cellule à sa portée",
 

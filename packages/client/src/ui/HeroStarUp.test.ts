@@ -1,6 +1,7 @@
 import { starUpCost } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { HEROES } from "@o27/data";
+import type { HeroId } from "@o27/data";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
@@ -60,15 +61,29 @@ describe("ajouter une étoile (ADR 0173)", () => {
     }
   });
 
-  it("l'ambre des combats ne se dit que si l'ambre manque", () => {
+  it("avant les essences des combats, l'ambre ne se dit que si l'ambre manque", () => {
     for (const [cells, amber] of [
       [cost.cells - 1, cost.amber],
       [cost.cells, cost.amber - 1],
       [cost.cells - 1, cost.amber - 1],
     ] as const) {
-      const shown = html(rich(HERO, grown(1), cells, amber));
+      const shown = html({ ...rich(HERO, grown(1), cells, amber), tier: 7 });
       expect(shown.includes(translate("fr", "hero.starWhere"))).toBe(amber < cost.amber);
     }
+  });
+
+  it("les essences qui manquent se gagnent aussi au combat, sauf pour un Mythique", () => {
+    const fights = translate("fr", "hero.starFights");
+    const short = rich(HERO, grown(1), cost.cells - 1, cost.amber);
+    expect(html(short)).toContain(fights);
+    expect(html({ ...short, tier: 7 })).not.toContain(fights);
+    expect(html(rich(HERO, grown(1), cost.cells, cost.amber - 1))).not.toContain(fights);
+    const mythic: HeroId = "heros-megalodon";
+    const shown = renderToStaticMarkup(
+      createElement(HeroStarUp, { ...props(rich(mythic, grown(1), 0, 0)).shown, hero: mythic }),
+    );
+    expect(shown).not.toContain(fights);
+    expect(shown).toContain(translate("fr", "hero.starWhere"));
   });
 
   it("le prix qui manque est marqué, l'autre non (G-20)", () => {

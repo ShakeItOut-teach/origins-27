@@ -41,7 +41,7 @@ Au palier des étoiles (ADR 0207) : sur `--bar`, bordée du filet, elle pend sou
 
 ### Héros suivi
 
-Au palier 8 (ADR 0256). Sur la fiche, sous la jauge des essences : le bouton secondaire « Suivre », ou la coche et le mot « Suivi », fond levé, à la même place et à la même taille. Dans la collection, une ligne au-dessus des raretés, le fond levé et « Suivi » sous le héros. Les gains et leur compte du jour ouvrent le « ? ». Sur un rapport et la fiche d'un rival, les essences s'écrivent en mots : leur pictogramme ressemble à celui des cellules filles.
+Au palier 8 (ADR 0256). Sur la fiche, sous la jauge des essences : le bouton secondaire « Suivre », ou la coche et le mot « Suivi », fond levé, à la même place et à la même taille. Dans la collection, une ligne au-dessus des raretés, le fond levé et « Suivi » sous le héros. Les gains et leur compte du jour ouvrent le « ? ». Sur un rapport, le médaillon du héros, l'icône des essences et leur total, comme au bilan des coffres. La carte courte et la fiche d'un rival les écrivent en mots.
 
 La fête d'un héros formé par les combats reprend celle des coffres, sans l'œuf : le titre dans la pilule `--night` et la croix, la carte, un bouton.
 

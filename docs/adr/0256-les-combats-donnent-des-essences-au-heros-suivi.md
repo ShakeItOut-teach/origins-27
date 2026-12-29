@@ -101,8 +101,11 @@ palier 8 est le plus léger. Avant, rien n'est gagné, noté ni montré (B-23).
 - **Ami, pas ami, on ne sait pas** : l'écran le demande à la page des amis. Un ami : rien n'est promis. Page pas encore arrivée ou en panne : le temps
   seul, jamais le gain. **Limite acceptée** : être attaqué, devenir amis puis rompre dans les 24 heures laisse la promesse à l'écran, alors que le
   combat ne paie rien. L'appareil ne connaît pas les amitiés finies, et la perte est de 4 essences au plus.
-- **Le rapport et la carte courte** ajoutent les essences sous le butin : le héros, puis une ligne par gain. Sans héros suivi, le titre dit qu'elles attendent.
-- **Des mots, pas de pictogramme**, à ces endroits : celui des essences ressemble trop à celui des cellules filles, qui y est déjà.
+- **Le rapport** les montre sous le butin en une ligne, comme le bilan des coffres (G-60) : le médaillon du héros, l'icône des essences, le total. Le « ? » nomme l'icône, qui
+  ressemble à celle des cellules filles. **La carte courte**, écrite en mots, garde une ligne par gain : la raison s'y lit.
+- **Sans héros suivi**, les deux disent « Essences en attente au Symbiosome », puis les gains : c'est une absence dite.
+- **« Rival », jamais « ennemi »** (G-34), aussi pour l'accélérateur gagné contre un nouveau rival.
+- **Le « ? » d'un héros dit aussi ce qui ne paie pas** : un rival déjà repoussé, et l'attaque d'une espèce humaine sous la moitié de la défense.
 - **Un ami** : une phrase sur sa fiche, dans la page Amis et sur sa fiche de rival. Cette dernière demande la page des amis, au plus une fois toutes les 30 secondes.
 
 **La fête sans coffre.** Un héros formé par les combats a la fête des coffres (ADR 0139), sans l'œuf, avec « Formé par vos combats », la croix et un seul bouton. Un toucher la calme ;

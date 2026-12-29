@@ -43,7 +43,7 @@ export const enRivals = {
   "action.setNight": "Set my night",
   "label.newcomer": "New player: nobody attacks you until tier 6, as long as you do not attack.",
 
-  "raid.newFoe": "New enemy beaten, boosters: +{n}",
+  "raid.newFoe": "New rival beaten, boosters: +{n}",
 
   "state.leviathanNear": "A Leviathan has your cell within reach",
 

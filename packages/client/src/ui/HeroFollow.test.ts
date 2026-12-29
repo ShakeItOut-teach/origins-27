@@ -203,8 +203,19 @@ describe("le « ? » d'un héros à suivre", () => {
     expect(html).toMatch(
       /Se venger dans les 24 heures.*\+4.*Aujourd’hui\u00A0:.*1\u00A0\/\u00A01/s,
     );
-    expect(html).toMatch(/Battre un ennemi nouveau.*\+2.*1\u00A0\/\u00A02/s);
+    expect(html).toMatch(/Battre un nouveau rival.*\+2.*1\u00A0\/\u00A02/s);
     expect(html).toContain("Payé 0 fois sur 2 aujourd’hui");
+  });
+
+  it("l'aide dit quand une attaque repoussée ne paie pas", () => {
+    const state = fighter({}, having());
+    expect(help(state)).toContain("Repousser un rival pour la première fois");
+    expect(help(state)).toMatch(
+      /espèce humaine ne compte qu’à partir de 50\u00A0% de votre défense/,
+    );
+    const english = markup(createElement(FightEssences, { state, lang: "en", hero: HERO }));
+    expect(english).toContain("Repel a rival for the first time");
+    expect(english).toContain("only counts from 50% of your defence.");
   });
 
   it("le compte du jour : le mot en police de texte, le compte en chiffres", () => {

@@ -1,9 +1,10 @@
 import type { PlayerState } from "@o27/core";
 import { essencesOf, essencesOpen, followRefusal } from "@o27/core/hero-page";
+import { HEROES } from "@o27/data";
 import type { HeroId } from "@o27/data";
 import { essenceWays } from "../game/essenceGains";
 import { FOLLOW_REASONS } from "../game/followRefused";
-import { translate } from "../game/text";
+import { fillText, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { FactView } from "./FactView";
 
@@ -33,6 +34,11 @@ export function FightEssences({ state, lang, hero }: Props) {
           </div>
         ))}
       </dl>
+      <p>
+        {fillText(translate(lang, "essence.human"), {
+          percent: HEROES.experience.evenForcePercent,
+        })}
+      </p>
     </>
   );
 }

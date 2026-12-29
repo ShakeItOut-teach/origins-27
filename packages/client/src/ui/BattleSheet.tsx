@@ -13,10 +13,11 @@ import {
 import type { BattleNames, Spoils } from "../game/battleReport";
 import { battleRules, battleWhy, whyIcons } from "../game/battleWhy";
 import { factIcons, legendOf, line } from "../game/facts";
-import type { FactIcon } from "../game/facts";
+import type { FactIcon, LegendWords } from "../game/facts";
 import { noteGesture } from "../game/gestures";
 import { againChoiceKept } from "../game/journal";
 import { reportAgo } from "../game/reportFacts";
+import { essencePaid } from "../game/essenceReport";
 import { hasBattle, reportTitle } from "../game/reportText";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
@@ -44,6 +45,8 @@ interface Props extends StoryActions {
   readonly onClose: () => void;
 }
 
+const WORDS: LegendWords = { heroCells: "legend.heroCellsGained" };
+
 export function BattleSheet({ state, lang, report, known, names, onClose, ...actions }: Props) {
   const t = (key: TextKey): string => translate(lang, key);
   const fought = hasBattle(report) ? report : null;
@@ -57,6 +60,7 @@ export function BattleSheet({ state, lang, report, known, names, onClose, ...act
   const trained = known ? trainedFact(lang, report) : null;
   const losses = known ? ownLosses(lang, report) : null;
   const essences = known ? report.essences : undefined;
+  const paid = essences === undefined ? [] : essencePaid(lang, essences);
   const own = [trained, losses].filter((fact) => fact !== null);
   const foe = names === undefined ? battleFoe(state, report) : null;
   const revenge = useRevenge(state, known && actions.onOrder !== undefined ? report : null);
@@ -68,7 +72,7 @@ export function BattleSheet({ state, lang, report, known, names, onClose, ...act
     t(trained !== null && key === "label.level" ? "legend.experience" : key);
   const icons = (): (FactIcon | "level")[] => [
     line(won ? "won" : "beaten"),
-    ...factIcons([...(spoils?.facts ?? []), ...own]),
+    ...factIcons([...(spoils?.facts ?? []), ...paid, ...own]),
     ...(fight === null
       ? []
       : [
@@ -107,7 +111,7 @@ export function BattleSheet({ state, lang, report, known, names, onClose, ...act
           <IconLegend
             legend={legend}
             label={t("legend.title")}
-            entries={legend.open ? legendOf(lang, icons(), legendText) : []}
+            entries={legend.open ? legendOf(lang, icons(), legendText, WORDS) : []}
           >
             {legend.open &&
               fought !== null &&
