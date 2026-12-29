@@ -1,8 +1,10 @@
+import { line } from "../game/facts";
 import { noteGesture } from "../game/gestures";
 import { requestMapFocus } from "../game/mapFocus";
 import type { RevengeOffer } from "../game/revenge";
 import { fillText, formatCountdown, translate } from "../game/text";
 import type { Lang } from "../game/text";
+import { FactView } from "./FactView";
 import { LineIcon } from "./LineIcon";
 
 interface Props {
@@ -27,11 +29,18 @@ export function RevengeGo({ lang, offer, onClose }: Props) {
         }}
       >
         <LineIcon name="attack" size={20} />
-        {fillText(translate(lang, "essence.avenge"), { n: String(essences) })}
+        {essences === null
+          ? translate(lang, "essence.avengeGo")
+          : fillText(translate(lang, "essence.avenge"), { n: String(essences) })}
       </button>
-      <span className="story-refusal" data-testid="revenge-left">
-        {fillText(translate(lang, "essence.avengeLeft"), { time })}
-      </span>
+      <FactView
+        className="story-refusal"
+        fact={{
+          label: fillText(translate(lang, "essence.avengeLeft"), { time }),
+          parts: [{ icon: line("time"), text: time }],
+        }}
+        testId="revenge-left"
+      />
     </>
   );
 }

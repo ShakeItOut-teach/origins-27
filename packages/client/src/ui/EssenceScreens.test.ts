@@ -1,21 +1,30 @@
 import { reachableRivals } from "@o27/core";
 import type { EssenceGain, PlayerState, Report, Rival } from "@o27/core";
+import type * as Gestures from "../game/gestures";
 import type { Lang } from "../game/text";
 import { createElement } from "react";
 import type { ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { HOUR_MS, NOW, ago, essences, fighter } from "../game/essences.fixture";
 import { Friends } from "../game/friendDesk";
 import type { FriendDesk } from "../game/friendDesk";
 import { sharedFriendsBook } from "../game/friendsBook";
+import { takeFreshFocus } from "../game/mapFocus";
 import { neighbour, withHuman } from "../game/neighbours.fixture";
 import { createPlayedLink } from "../game/playedLink";
 import { BattleSheet } from "./BattleSheet";
 import { CombatCard } from "./CombatCard";
 import { FriendFights } from "./FriendFights";
+import { walk } from "./heldHooks.fixture";
+import { RevengeGo } from "./RevengeGo";
 import { RivalSheet } from "./RivalSheet";
-import { StoryNext } from "./StoryNext";
+
+const noted = vi.hoisted(() => vi.fn());
+vi.mock("../game/gestures", async (original) => ({
+  ...(await original<typeof Gestures>()),
+  noteGesture: noted,
+}));
 
 const noop = (): void => undefined;
 const html = (part: ReactElement): string => renderToStaticMarkup(part);
@@ -43,13 +52,18 @@ const two: EssenceGain = {
 
 const sheet = (state: PlayerState, who: Rival, lang: Lang = "fr"): ReactElement =>
   createElement(RivalSheet, { state, rival: who, lang, onOrder: () => false, onClose: noop });
-const battle = (report: Report, known = true, state = calm): string =>
-  html(
-    createElement(BattleSheet, {
-      ...{ state: { ...state, reports: [report] }, lang: "fr", report, known, onClose: noop },
-      ...{ names: undefined, onOrder: () => true },
-    }),
-  );
+const told = (
+  state: PlayerState,
+  report: Report,
+  onOrder: (() => boolean) | undefined,
+  known = true,
+): ReactElement =>
+  createElement(BattleSheet, {
+    ...{ state: { ...state, reports: [report] }, lang: "fr", report, known, onClose: noop },
+    ...{ names: undefined, onOrder },
+  });
+const battle = (report: Report, known = true): string =>
+  html(told(calm, report, () => true, known));
 const card = (essencesGained?: EssenceGain): string =>
   html(
     createElement(CombatCard, {
@@ -57,6 +71,28 @@ const card = (essencesGained?: EssenceGain): string =>
       report: story(essencesGained === undefined ? {} : { essences: essencesGained }),
     }),
   );
+
+const met = withHuman(calm, rival);
+const human = { met, state: hit(met.state, met.rival) };
+const deskOf = (slots: readonly number[]): FriendDesk => {
+  const friends = slots.map((slot) => ({ id: 4, name: "Ragophe", portrait: null, slot }));
+  const page = { code: "K7PM2Q", counted: 0, chests: 0, friends, news: [] };
+  return {
+    clock: () => 0,
+    ask: () => Promise.resolve(Response.json({ ...page, requests: [], sent: [] })),
+    store: {
+      ...{ friendPageAsked: () => noop, friendRequestSeen: noop, getFriendRequests: () => 0 },
+      ...{ getSeenRequests: () => new Set<number>(), getFriendChests: () => 0 },
+    },
+    link: createPlayedLink(),
+  };
+};
+const opened = async (desk: FriendDesk): Promise<FriendDesk> => {
+  await sharedFriendsBook(desk).open();
+  return desk;
+};
+const beside = (desk: FriendDesk, part: ReactElement): string =>
+  html(createElement(Friends.Provider, { value: desk }, part));
 
 describe("la fiche d'un rival à punir (ADR 0256)", () => {
   it("dit le temps qui reste et ce que la vengeance rapporte, en français et en anglais", () => {
@@ -74,27 +110,21 @@ describe("la fiche d'un rival à punir (ADR 0256)", () => {
   });
 
   it("un ami : la fiche dit que ses combats n'en donnent pas, sans promettre de vengeance", async () => {
-    const met = withHuman(calm, rival);
-    const state = hit(met.state, met.rival);
-    const slot = Number(met.rival.id.slice(2));
-    const friends = [{ id: 4, name: "Ragophe", portrait: null, slot }];
-    const page = { code: "K7PM2Q", counted: 0, chests: 0, friends, news: [] };
-    const desk: FriendDesk = {
-      clock: () => 0,
-      ask: () => Promise.resolve(Response.json({ ...page, requests: [], sent: [] })),
-      store: {
-        ...{ friendPageAsked: () => noop, friendRequestSeen: noop, getFriendRequests: () => 0 },
-        ...{ getSeenRequests: () => new Set<number>(), getFriendChests: () => 0 },
-      },
-      link: createPlayedLink(),
-    };
-    await sharedFriendsBook(desk).open();
-    const among = (known: PlayerState): string =>
-      html(createElement(Friends.Provider, { value: desk }, sheet(known, met.rival)));
+    const { met, state } = human;
+    const desk = await opened(deskOf([Number(met.rival.id.slice(2))]));
+    const among = (known: PlayerState): string => beside(desk, sheet(known, met.rival));
     expect(among(state)).toContain("Un combat entre amis ne donne pas d");
     expect(among(state)).not.toContain('data-testid="revenge"');
     expect(among({ ...state, tier: 7 })).not.toContain('data-testid="friend-fights"');
     expect(html(sheet(state, met.rival))).toContain('data-testid="revenge"');
+  });
+
+  it("tant que la page des amis n'a pas répondu : le temps, jamais le gain (T1-2)", async () => {
+    const { met, state } = human;
+    const page = beside(deskOf([]), sheet(state, met.rival));
+    expect(page).toMatch(/Vengeance\s: encore 19 h 00</);
+    expect(page).not.toContain("+4");
+    expect(beside(await opened(deskOf([])), sheet(state, met.rival))).toMatch(/\+4\sessences/);
   });
 
   it("la phrase des amis n'existe pas avant le palier (F-03)", () => {
@@ -143,7 +173,7 @@ describe("les essences dans les rapports (ADR 0256)", () => {
 
 describe("« Se venger » sous le rapport d'une attaque reçue (ADR 0256)", () => {
   const under = (state: PlayerState, report: Report, onOrder?: () => boolean): string =>
-    html(createElement(StoryNext, { state, lang: "fr", report, onClose: noop, onOrder }));
+    html(told(state, report, onOrder));
   const suffered = story({ kind: "defense", won: false });
 
   it("un seul bouton, avec le gain et le temps qui reste", () => {
@@ -167,5 +197,33 @@ describe("« Se venger » sous le rapport d'une attaque reçue (ADR 0256)", () =
         "revenge",
       ),
     ).toEqual([]);
+  });
+
+  it("un rival devenu ami ne propose pas de se venger ; sans réponse, le temps sans le gain", async () => {
+    const story = { ...suffered, who: met.rival.id };
+    const page = (desk: FriendDesk): string =>
+      beside(
+        desk,
+        told(human.state, story, () => true),
+      );
+    expect(ids(page(await opened(deskOf([Number(met.rival.id.slice(2))]))), "revenge")).toEqual([]);
+    const unknown = page(deskOf([]));
+    expect(ids(unknown, "revenge")).toEqual(["revenge-go", "revenge-left"]);
+    expect(unknown).toMatch(/Se venger<\/button>/);
+    expect(page(await opened(deskOf([])))).toMatch(/Se venger\s: \+4\sessences/);
+  });
+
+  it("Se venger ouvre le rival sur la carte et ferme le rapport", () => {
+    takeFreshFocus();
+    noted.mockClear();
+    const onClose = vi.fn();
+    const offer = { rival, leftMs: HOUR_MS, essences: 4 };
+    const go = walk(RevengeGo({ lang: "fr", offer, onClose })).find(
+      ({ props }) => (props as { "data-testid"?: string })["data-testid"] === "revenge-go",
+    );
+    (go?.props as { onClick: () => void }).onClick();
+    expect(takeFreshFocus()).toMatchObject({ spot: { x: rival.x, y: rival.y }, id: rival.id });
+    expect(noted.mock.calls).toEqual([["revengeGo"]]);
+    expect(onClose).toHaveBeenCalledOnce();
   });
 });

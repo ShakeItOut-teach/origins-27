@@ -138,17 +138,19 @@ describe("la fiche d'un joueur (ADR 0193)", () => {
     expect(close).toHaveBeenCalledOnce();
   });
 
+  const stranger = { state: at(9, card), lang: "fr" as const, slot: 12, onClose: noop };
   const met = (more: Partial<ComponentProps<typeof PlayerSheet>> = {}) => ({
-    ...{ state: at(9, card), lang: "fr" as const, slot: 12, onClose: noop },
-    ...{ friend: { id: 4 }, ...more },
+    ...{ ...stranger, friend: { id: 4 }, ...more },
   });
-  const desk = (up: () => boolean): FriendDesk => ({
+  const HIM = { id: 4, name: "Ragophe", portrait: null, slot: 12 };
+  const desk = (up: () => boolean, isAsking = false): FriendDesk => ({
     clock: () => 0,
     ask: (request) => {
-      const friends = [{ id: 4, name: "Ragophe", portrait: null, slot: 12 }];
-      const page = { code: "K7PM2Q", counted: 0, chests: 0, friends, news: [] };
+      const lists = { friends: isAsking ? [] : [HIM], requests: isAsking ? [HIM] : [] };
+      const page = { code: "K7PM2Q", counted: 0, chests: 0, news: [], sent: [], ...lists };
+      if ("repondre" in request) return Promise.resolve(Response.json({ answered: "friend" }));
       return "finir" in request || up()
-        ? Promise.resolve(Response.json({ ...page, requests: [], sent: [] }))
+        ? Promise.resolve(Response.json(page))
         : Promise.reject(new Error("coupure"));
     },
     store: {
@@ -172,6 +174,28 @@ describe("la fiche d'un joueur (ADR 0193)", () => {
     );
     expect(html).toContain("Ne plus être amis");
     expect(sheet(at(9, card))).not.toContain("Ne plus être amis");
+  });
+
+  const fights = 'data-testid="friend-fights"';
+  const framed = (live: { readonly tree: () => unknown }): string =>
+    renderToStaticMarkup(live.tree() as ReactElement);
+
+  it("la fiche d'un ami dit que ses combats ne donnent rien (ADR 0256)", () => {
+    expect(framed(mountLive(PlayerSheet, met()))).toContain(fights);
+    expect(framed(mountLive(PlayerSheet, stranger))).not.toContain(fights);
+    expect(framed(mountLive(PlayerSheet, met({ state: at(7, card) })))).not.toContain(fights);
+  });
+
+  it("accepter depuis la fiche montre aussitôt la phrase des combats entre amis", async () => {
+    const held = Friends as unknown as { _currentValue: FriendDesk | null };
+    held._currentValue = desk(() => true, true);
+    const live = mountLive(PlayerSheet, stranger);
+    await answersIn();
+    expect(framed(live)).not.toContain(fights);
+    propsOf(live.tree(), FriendAction)?.link.move("accept");
+    await answersIn();
+    expect(framed(live)).toContain(fights);
+    held._currentValue = null;
   });
 
   it("finie depuis la fenêtre de l'ami pillé : le carnet partagé l'oublie, et la fiche se ferme", async () => {

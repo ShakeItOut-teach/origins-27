@@ -11,9 +11,9 @@ const WAITING: FriendsView = { status: "waiting" };
 const never = () => () => undefined;
 const waiting = (): FriendsView => WAITING;
 
-export function useFriendRival(state: PlayerState, rival: Rival): boolean {
+export function useFriendRival(state: PlayerState, rival: Rival | null): boolean | null {
   const desk = useContext(Friends);
-  const slot = rival.human ? slotOf(rival.id) : null;
+  const slot = rival?.human === true ? slotOf(rival.id) : null;
   const met = slot !== null && canBeFriend(state, slot, true);
   const isAsked = met && isOrderOpen("followHero", state.tier);
   const book = desk === null || !isAsked ? null : sharedFriendsBook(desk);
@@ -22,5 +22,6 @@ export function useFriendRival(state: PlayerState, rival: Rival): boolean {
   useEffect(() => {
     book?.visit();
   }, [book]);
-  return slot !== null && isAsked && friendBond(slot, view).kind === "friend";
+  if (slot === null || book === null) return false;
+  return view.status === "ready" ? friendBond(slot, view).kind === "friend" : null;
 }

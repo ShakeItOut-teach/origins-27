@@ -3,7 +3,7 @@ import type { Order, OrganelleId, TextKey } from "@o27/data";
 import { noteGesture } from "../game/gestures";
 import { againChoiceKept, againRefusal, foeOf, missingForce } from "../game/journal";
 import { foeOnlyText } from "../game/reportText";
-import { revengeFor } from "../game/revenge";
+import type { RevengeOffer } from "../game/revenge";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { EnergyIcon } from "./icons";
@@ -22,15 +22,15 @@ interface Props extends StoryActions {
   readonly state: PlayerState;
   readonly lang: Lang;
   readonly report: Report;
+  readonly revenge?: RevengeOffer | null;
   readonly onClose: () => void;
 }
 
-export function StoryNext({ state, lang, report, onClose, ...actions }: Props) {
+export function StoryNext({ state, lang, report, revenge = null, onClose, ...actions }: Props) {
   const t = (key: TextKey): string => translate(lang, key);
   const missing = missingForce(report);
   const again = againChoiceKept(state, report, actions.onOrder !== undefined);
   const { onOrder, onOpenOrganelle, onFoe } = actions;
-  const revenge = onOrder === undefined ? null : revengeFor(state, report);
   return (
     <div className="story-next" data-testid="story-next">
       {again !== null && again.refusal !== null && (

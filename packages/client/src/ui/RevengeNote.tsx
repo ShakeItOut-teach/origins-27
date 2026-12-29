@@ -7,16 +7,18 @@ interface Props {
   readonly state: PlayerState;
   readonly lang: Lang;
   readonly rival: Rival;
-  readonly isFriend: boolean;
+  readonly isFriend: boolean | null;
 }
 
 export function RevengeNote({ state, lang, rival, isFriend }: Props) {
-  const offer = isFriend ? null : revengeOffer(state, rival);
+  const offer = revengeOffer(state, rival, isFriend);
   if (offer === null) return null;
   const time = formatCountdown(offer.leftMs, lang);
   return (
     <span className="send-note" data-testid="revenge">
-      {fillText(translate(lang, "essence.avengeWithin"), { time, n: String(offer.essences) })}
+      {offer.essences === null
+        ? fillText(translate(lang, "essence.avengeTime"), { time })
+        : fillText(translate(lang, "essence.avengeWithin"), { time, n: String(offer.essences) })}
     </span>
   );
 }

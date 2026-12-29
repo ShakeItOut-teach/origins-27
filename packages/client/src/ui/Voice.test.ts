@@ -204,7 +204,7 @@ describe("les zones vocales de l'ADR 0164 naissent vides", () => {
   it("la fiche d'un joueur, en attente : l'attente se voit, et se dit après ; un geste, non", () => {
     const choice = { act: null, text: "friends.taking", note: null, off: false } as const;
     const link = {
-      ...{ choice, moving: null, leads: false, isGone: false, hasMoved: false },
+      ...{ choice, isFriend: false, moving: null, leads: false, isGone: false, hasMoved: false },
       ...{ move: nothing, end: () => Promise.resolve(false) },
     } satisfies FriendLink;
     const view = (more: Partial<FriendLink> = {}) =>

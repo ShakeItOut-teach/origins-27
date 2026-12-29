@@ -9,6 +9,7 @@ export type FriendMove = "ask" | "accept" | "refuse" | "retry";
 
 export interface FriendLink {
   readonly choice: FriendChoice;
+  readonly isFriend: boolean;
   readonly moving: FriendMove | null;
   readonly leads: boolean;
   readonly isGone: boolean;
@@ -61,6 +62,7 @@ export function useFriendBond(asks: {
   if (book === null || bond === null) return null;
   return {
     choice: { ...friendChoice(bond, word), ...(isRetrying ? { note: null } : {}) },
+    isFriend: bond.kind === "friend" || word?.word === "friend",
     ...{ moving, hasMoved },
     leads: received || led,
     isGone: word?.word === "nobody",

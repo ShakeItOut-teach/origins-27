@@ -29,6 +29,8 @@ export const enEssences = {
   "essence.someWait.other": "{n} essences are waiting for a hero to follow.",
   "essence.avenge": "Take revenge: +{n}\u00A0essences",
   "essence.avengeWithin": "Revenge: {time} left, +{n}\u00A0essences",
+  "essence.avengeGo": "Take revenge",
+  "essence.avengeTime": "Revenge: {time} left",
   "essence.avengeLeft": "{time} left",
   "essence.friend": "A fight between friends gives no essences.",
   "essence.formed": "Formed by your fights",

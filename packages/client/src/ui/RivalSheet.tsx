@@ -141,7 +141,7 @@ export function RivalSheet({ state, rival, lang, onClose, onOrder }: Props) {
         </div>
       )}
       <RivalNotes {...{ ...known, spying, choosing }} />
-      <FriendFights {...{ state, lang }} className="send-note" isKnown={isFriend} />
+      <FriendFights {...{ state, lang }} className="send-note" isKnown={isFriend === true} />
     </SendSheet>
   );
 }

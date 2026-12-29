@@ -27,6 +27,8 @@ export const frEssences = {
   "essence.someWait.other": "{n} essences attendent un héros à suivre.",
   "essence.avenge": "Se venger\u00A0: +{n}\u00A0essences",
   "essence.avengeWithin": "Vengeance\u00A0: encore {time}, +{n}\u00A0essences",
+  "essence.avengeGo": "Se venger",
+  "essence.avengeTime": "Vengeance\u00A0: encore {time}",
   "essence.avengeLeft": "Encore {time}",
   "essence.friend": "Un combat entre amis ne donne pas d’essences.",
   "essence.formed": "Formé par vos combats",

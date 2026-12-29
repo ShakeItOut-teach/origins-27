@@ -21,6 +21,7 @@ import { hasBattle, reportTitle } from "../game/reportText";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { useLegend } from "../game/useLegend";
+import { useRevenge } from "../game/useRevenge";
 import { BattleFacing } from "./BattleFacing";
 import { BattleFoeAt } from "./BattleFoeAt";
 import { BattleWhy } from "./BattleWhy";
@@ -58,6 +59,7 @@ export function BattleSheet({ state, lang, report, known, names, onClose, ...act
   const essences = known ? report.essences : undefined;
   const own = [trained, losses].filter((fact) => fact !== null);
   const foe = names === undefined ? battleFoe(state, report) : null;
+  const revenge = useRevenge(state, known && actions.onOrder !== undefined ? report : null);
   const placed = names === undefined && fought?.battle.foeAt !== undefined;
   useEffect(() => {
     noteGesture("storyRead");
@@ -74,6 +76,7 @@ export function BattleSheet({ state, lang, report, known, names, onClose, ...act
           ...whyIcons(battleWhy(lang, state, fight.report, fight.facing.camps)),
         ]),
     ...(placed ? [line("place")] : []),
+    ...(revenge === null ? [] : [line("time")]),
     ...(known && canRedo(state, report, actions) ? [line("again"), line("energy")] : []),
   ];
   return (
@@ -134,9 +137,7 @@ export function BattleSheet({ state, lang, report, known, names, onClose, ...act
           {placed && (
             <BattleFoeAt lang={lang} battle={fought.battle} at={report.at} onClose={onClose} />
           )}
-          {known && (
-            <StoryNext state={state} lang={lang} report={report} onClose={onClose} {...actions} />
-          )}
+          {known && <StoryNext {...{ state, lang, report, revenge, onClose, ...actions }} />}
         </>
       )}
     </Dialog>
