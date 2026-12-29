@@ -7,7 +7,7 @@ export const enUpdates = {
   "update.rankFinish":
     "Your boosters now also shorten the research for more powerful daughter cells: Evolve tab, Daughter cells page. “Finish” appears when they are enough.",
   "update.leagueHours":
-    "Every midnight but the last of the season, your league now gives {leagueHours} hours of production of the cell ranked in its middle. The ocean’s best also win hero chests.",
+    "Every midnight but the last of the season, your league now gives {leagueHours} hours of production of the cell ranked in its middle.",
   "update.higherLevels":
     "Upgrading an organelle costs a little more from level {dearFrom} on, and can take more time from level {slowFrom} on. Your levels and the current worksite do not change. A queued worksite keeps its price, but can take longer.",
   "update.hourWaits":

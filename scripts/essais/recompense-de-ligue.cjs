@@ -237,7 +237,7 @@ async function texts(page, size) {
   const said = [answer, note];
   for (const one of [...said, told]) console.log(`      ${one}`);
   return [
-    ...problem(!/ 5 /.test(told) || /[{}]/.test(told), `le tuto dit : ${told}`),
+    ...problem(!/concours|contest/.test(told) || /[{}]/.test(told), `le tuto dit : ${told}`),
     ...problem(
       said.some(
         (one) => !/2 (heures de production|hours of production)/.test(one) || /[{}]/.test(one),
