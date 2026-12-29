@@ -85,8 +85,8 @@ palier 8 est le plus léger. Avant, rien n'est gagné, noté ni montré (B-23).
 - **Un bouton « Suivre » sur la fiche du héros**, sous ses essences : c'est là qu'elles se lisent. Une fois touché, la coche et « Suivi »
   prennent sa place, même taille, et rien ne bouge, que le héros soit trouvé ou à trouver.
 - **Pas de bouton pour arrêter de suivre** : en suivre un autre suffit. Aucune confirmation, puisque rien ne se perd.
-- **L'écran répond tout de suite**, sans attendre le serveur. S'il refuse, « Suivre » revient avec « Choix refusé. Réessayez. », sous
-  les boutons. Si le héros s'est rempli sur un autre appareil, la fiche dit qu'il a de quoi gagner toutes ses étoiles.
+- **L'écran répond tout de suite**, sans attendre le serveur. S'il refuse, « Suivre » revient avec « Choix refusé. Réessayez. » :
+  à côté du bouton pour un héros trouvé, sous les boutons pour un héros à trouver. S'il est caché, la fiche défile jusqu'à lui. Si le héros s'est rempli sur un autre appareil, la fiche dit qu'il a de quoi gagner toutes ses étoiles.
 - **Un point jaune quand des essences attendent** : sur la Cellule, la porte de la collection, puis « Suivre ». Celui du chemin s'éteint au toucher (`game/followWait.ts`) et ne
   revient que si d'autres essences arrivent. La phrase de la collection dit combien attendent ; après le choix elle nomme le héros, à la même place.
 - **Les quatre gains et leur compte du jour ouvrent le « ? » de la fiche**, avant les icônes, jamais dessus. Le Léviathan n'y paraît qu'au palier qui ouvre sa chasse (9).
@@ -115,7 +115,7 @@ sauvegarde, moins ceux déjà fêtés sur cet appareil. Un héros sorti d'un cof
 
 Sur l'appareil, deux clés (F-19) : `o27.suivre-vu.v1` et `o27.fetes-vues.v1`, chacune liée à la partie et à la saison. Deux gestes comptés de plus : `revengeGo` et `heroFormed`.
 
-**L'essai** : `node scripts/essais/essences-au-combat.cjs <adresse> [dossier] [langue] [scène] [largeur]`, trente-quatre scènes dans un vrai navigateur, à 320, 375, 412 et 1280 px. Le jeu se lance avec
+**L'essai** : `node scripts/essais/essences-au-combat.cjs <adresse> [dossier] [langue] [scène] [largeur]`, trente-cinq scènes dans un vrai navigateur, à 320, 375, 412 et 1280 px, et à 360 px pour le refus. Le jeu se lance avec
 `VITE_SERVER=on` ; le serveur est imité, et le site en ligne est bloqué.
 
 ## Sauvegarde 51

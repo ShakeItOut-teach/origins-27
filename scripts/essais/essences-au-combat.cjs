@@ -34,6 +34,7 @@ const sheetOf = (hero) => [...GRID, `hero-card-${hero}`];
 const REPORT = ["tab-stories", "rubric-reports", "journal-battle"];
 const RIVALS = ["tab-stories", "rubric-rivals"];
 const CHESTS = ".hero-sheet .hero-actions > .button:last-of-type";
+const NARROW = { width: 360, height: 640, keyboard: 260 };
 const FRIEND = ["account-open", "account-tab-friends", "friends-all", "friend-row-1"];
 
 const followed = (hero, more = {}) => ({ followed: hero, waiting: 0, ...more });
@@ -91,6 +92,7 @@ const SCENES = {
     ...{ has: ["hero-followed"], misses: ["hero-follow", "follow-refused"] },
   },
   "ordre-refus": {
+    also: NARROW,
     ...{
       essences: WAITS,
       open: sheetOf(OTHER),
@@ -107,6 +109,7 @@ const SCENES = {
     has: ["hero-followed"],
   },
   "ordre-refus-rempli": {
+    also: NARROW,
     ...{ essences: WAITS, open: sheetOf(OTHER), press: "hero-follow", word: "refus", fills: true },
     ...{ focus: "follow-refused", has: ["follow-refused"], misses: ["hero-follow"] },
     seen: "follow-refused",
@@ -118,9 +121,15 @@ const SCENES = {
     ...{ firm: CHESTS, has: ["hero-followed"], misses: ["hero-follow"] },
   },
   "a-trouver-refus": {
+    also: NARROW,
     ...{ essences: WAITS, open: sheetOf(UNFOUND), chosen: UNFOUND, press: "hero-follow" },
     ...{ word: "refus", focus: "hero-follow", still: "hero-follow", firm: CHESTS },
     ...{ seen: "follow-refused", over: [CHESTS, byId("follow-refused")] },
+    has: ["hero-follow", "follow-refused"],
+  },
+  "a-trouver-refus-sans-defiler": {
+    ...{ essences: WAITS, open: sheetOf(UNFOUND), chosen: UNFOUND, press: "hero-follow" },
+    ...{ word: "refus", asIs: true, focus: "hero-follow", seen: "follow-refused", also: NARROW },
     has: ["hero-follow", "follow-refused"],
   },
   "grille-a-trouver": {
@@ -379,13 +388,16 @@ async function play(page, scene, { visit, after, rival }) {
     await touch(page, byId(`rival-${rival.id}`));
   }
   await sleep(700);
-  if (scene.press !== undefined) await reveal(page, scene.press);
+  if (scene.press !== undefined && scene.asIs !== true) await reveal(page, scene.press);
   const firm = [
     ...(scene.still === undefined ? [] : [byId(scene.still)]),
     ...(scene.firm === undefined ? [] : [scene.firm]),
   ];
   const from = await placesOf(page, firm);
-  if (scene.press !== undefined) await touch(page, byId(scene.press));
+  if (scene.asIs === true) {
+    await page.tap(byId(scene.press));
+    await sleep(700);
+  } else if (scene.press !== undefined) await touch(page, byId(scene.press));
   await sleep(scene.rest ?? 600);
   if (scene.look !== undefined)
     await page.evaluate(
@@ -453,16 +465,20 @@ async function leave(page, { then, back }) {
 
 function asked() {
   const names = Object.keys(SCENES).filter((name) => ONLY === "tout" || name === ONLY);
-  const sizes = SIZES.filter(({ width }) => SIZE === "tout" || String(width) === SIZE);
+  const sizesOf = (name) =>
+    [...SIZES, SCENES[name].also ?? []]
+      .flat()
+      .filter(({ width }) => SIZE === "tout" || String(width) === SIZE);
   if (!LANGS.includes(LANG)) throw new Error(`langue inconnue : ${LANG} (${LANGS.join(", ")})`);
   if (names.length === 0)
     throw new Error(`scène inconnue : ${ONLY} (${Object.keys(SCENES).join(", ")})`);
-  if (sizes.length === 0) throw new Error(`taille inconnue : ${SIZE}`);
-  return { names, sizes };
+  if (names.every((name) => sizesOf(name).length === 0))
+    throw new Error(`taille inconnue : ${SIZE}`);
+  return { names, sizesOf };
 }
 
 async function main() {
-  const { names, sizes } = asked();
+  const { names, sizesOf } = asked();
   const out = OUT === "-" ? null : path.resolve(OUT);
   if (out !== null) fs.mkdirSync(out, { recursive: true });
   const states = await makeStates();
@@ -477,7 +493,7 @@ async function main() {
   let wrong = 0;
   await alone(PORT, async (browser) => {
     for (const name of names)
-      for (const size of sizes) {
+      for (const size of sizesOf(name)) {
         const mobile = size.width < 600;
         const page = await browser.page({ ...size, scale: mobile ? 2 : 1, mobile });
         const found = await play(page, SCENES[name], visits.get(name));

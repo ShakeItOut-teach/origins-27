@@ -101,7 +101,7 @@ describe("« Suivi » prend la place de « Suivre » (ADR 0256)", () => {
   it("le refus se met sous les deux boutons, dans la marge, sans rien pousser", () => {
     const refused = ruleOf(css, ".hero-sheet .hero-actions .hero-follow-refused");
     expect(refused).toContain("position: absolute");
-    expect(refused).toMatch(/inset: calc\(100% \+ [^;]*\) 0 auto;/);
+    expect(refused).toContain("inset: calc(100% + var(--space-1)) 0 auto;");
     expect(ruleOf(css, ".hero-sheet .hero-actions")).toContain("position: relative");
   });
 });

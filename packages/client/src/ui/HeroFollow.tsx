@@ -36,8 +36,11 @@ export function HeroFollow({ state, lang, hero, send, onSaid }: Props) {
   const button = useRef<HTMLButtonElement>(null);
   const why = useRef<HTMLParagraphElement>(null);
   const reason = followRefusal(state.heroes, hero);
+  const said = useRef<HTMLSpanElement>(null);
   useEffect(() => {
-    if (refused) (button.current ?? why.current)?.focus({ preventScroll: true });
+    if (!refused) return;
+    (button.current ?? why.current)?.focus({ preventScroll: true });
+    (said.current ?? why.current)?.scrollIntoView({ block: "nearest" });
   }, [refused, reason]);
   if (!essencesOpen(state)) return null;
   const { followed, waiting } = essencesOf(state.heroes);
@@ -78,7 +81,7 @@ export function HeroFollow({ state, lang, hero, send, onSaid }: Props) {
         />
       </button>
       {refused && (
-        <span className="hero-follow-refused" role="alert" data-testid="follow-refused">
+        <span ref={said} className="hero-follow-refused" role="alert" data-testid="follow-refused">
           {translate(lang, "essence.refused")}
         </span>
       )}

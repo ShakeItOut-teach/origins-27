@@ -52,24 +52,31 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-const watched = (focused: unknown[]) => {
+const watched = (focused: unknown[], shown: unknown[] = []) => {
   const refs = new Set<{ current: unknown }>();
   return (tree: unknown): void => {
     for (const ref of refs) ref.current = null;
     for (const { props } of walk(tree) as Node[]) {
       if (props.ref === undefined) continue;
       refs.add(props.ref);
-      props.ref.current = { focus: () => focused.push(props["data-testid"]) };
+      const id = props["data-testid"];
+      props.ref.current = {
+        focus: () => focused.push(id),
+        scrollIntoView: (how: unknown) => shown.push([id, how]),
+      };
     }
   };
 };
 
-function button(state: PlayerState, { hero = HERO, ok = true, focused = [] as unknown[] } = {}) {
+function button(
+  state: PlayerState,
+  { hero = HERO, ok = true, focused = [] as unknown[], shown = [] as unknown[] } = {},
+) {
   const { sent, send } = spy(ok);
   const said: string[] = [];
   const onSaid = (one: string) => said.push(one);
   const props = { lang: "fr" as const, hero, send, onSaid };
-  const view = mountLive(HeroFollow, { ...props, state }, watched(focused));
+  const view = mountLive(HeroFollow, { ...props, state }, watched(focused, shown));
   const find = (id: string) =>
     (walk(view.tree()) as Node[]).find((one) => one.props["data-testid"] === id);
   return {
@@ -177,6 +184,19 @@ describe("suivre un héros (ADR 0256)", () => {
     const word = shown.tree() as ReactElement<never>;
     mountLive(word.type as (props: never) => unknown, word.props, watched(focused));
     expect(focused).toEqual(["hero-followed"]);
+  });
+
+  it("refusé par le serveur : la fiche défile jusqu'à la raison, si elle est cachée", () => {
+    const tell = refusing();
+    const shown: unknown[] = [];
+    const view = button(fighter({}, having()), { shown });
+    view.tree();
+    expect(shown).toEqual([]);
+    tell({ type: "followHero", hero: HERO }, null);
+    view.tree();
+    expect(shown).toEqual([["follow-refused", { block: "nearest" }]]);
+    view.become(fighter({}, full));
+    expect(shown).toEqual(Array(2).fill(["follow-refused", { block: "nearest" }]));
   });
 
   it("refusé par le serveur : seule la fiche de ce héros le dit", () => {
