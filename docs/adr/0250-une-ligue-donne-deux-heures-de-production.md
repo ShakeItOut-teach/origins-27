@@ -10,7 +10,7 @@ Complétée par l'ADR 0259 (29/12/2026) : le concours de la semaine donne aussi 
 
 **Remplacée en partie par l'ADR 0262** (29/12/2026) : le classement ne donne plus de coffres de héros. Les heures de production et les protéines restent.
 
-Complété par l'ADR 0263 (29/12/2026) : le nom du classement ou du concours ouvert, et son « ? » qui dit les points.
+Changé en partie par l'ADR 0263 (29/12/2026) : la fiche de la ligue dit le temps qui reste, et non « À minuit » ; le classement ouvert a son nom et son « ? », qui dit les points.
 
 ## Contexte
 

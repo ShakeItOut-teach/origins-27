@@ -17,7 +17,8 @@ la biologie, et un dessin de la carte inspiré du réel.
 - **Puissance de la cellule** : 20 par niveau d'organite, 30 par mutation, 100 par zone
   remontée. **Puissance des troupes** : 5 par cellule fille, à la maison comme en sortie.
 - **Cinq classements** : puissance totale, cellule, troupes, pillards (tout ce qui a été pris
-  à des rivaux), défense (attaques repoussées). À score égal, le joueur passe devant.
+  à des rivaux), défense (attaques repoussées). À score égal, le joueur passe devant ; tant que
+  personne n'a de point, personne n'a de rang (ADR 0263).
 - **Organismes simulés** : comme de vrais joueurs, ils ne jouent pas tous autant. Chacun a son
   ambition : quelques-uns filent devant, beaucoup suivent, et les moins ambitieux (30 %)
   abandonnent en route, leur score figé. Certains partent vite puis ralentissent, d'autres
