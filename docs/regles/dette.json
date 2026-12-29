@@ -14,14 +14,14 @@
       "packages/core/src/quests.ts › gain": 67
     },
     "C-03/fichier": {
-      "packages/client/src/App.tsx": 171,
+      "packages/client/src/App.tsx": 162,
       "packages/client/src/cell/draw.ts": 189,
       "packages/core/src/player.ts": 22
     },
     "C-03/fonction": {
       "packages/bots/src/human.ts › simulateHuman": 220,
       "packages/bots/src/simulate.ts › simulate": 132,
-      "packages/client/src/App.tsx › App": 325,
+      "packages/client/src/App.tsx › App": 319,
       "packages/client/src/cell/draw.ts › drawScene": 380,
       "packages/client/src/game/store.ts › createStore": 39,
       "packages/client/src/ui/StatsPanel.tsx › StatsPanel": 42,
@@ -418,7 +418,7 @@
       "packages/client/src/game/visit.test.ts": 1,
       "packages/client/src/game/visit.ts": 20,
       "packages/client/src/index.ts": 1,
-      "packages/client/src/main.tsx": 32,
+      "packages/client/src/main.tsx": 31,
       "packages/client/src/sound/bank.test.ts": 4,
       "packages/client/src/sound/bank.ts": 21,
       "packages/client/src/sound/effects.ts": 8,
@@ -664,7 +664,7 @@
       "packages/client/src/ui/PlateCard.tsx": 1,
       "packages/client/src/ui/PoliticsPanel.tsx": 5,
       "packages/client/src/ui/PopMenu.test.ts": 1,
-      "packages/client/src/ui/PopMenu.tsx": 16,
+      "packages/client/src/ui/PopMenu.tsx": 15,
       "packages/client/src/ui/RaidBubble.tsx": 12,
       "packages/client/src/ui/RankingSheet.tsx": 2,
       "packages/client/src/ui/RankResearch.css": 9,
