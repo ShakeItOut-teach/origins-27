@@ -20,6 +20,7 @@ d'événements ou de quêtes »).
 | Coffre de quête     | quête du jour finie                           | celui de la quête (inchangé)                            |
 | Coffre de défi      | défi du jour fini                             | celui du défi (inchangé)                                |
 | Coffre de ligue     | chaque minuit, à partir du jour 4             | la récompense de la ligue (ADR 0250)                    |
+| Coffre du concours  | à la fin du concours, aux 50 premiers         | la récompense de son rang (ADR 0259)                    |
 | Coffre du Léviathan | Léviathan vaincu, au retour du groupe         | les protéines de la chasse, 5 d'énergie, 1 accélérateur |
 | Cadeau d'alliance   | une fois par jour, depuis la fiche d'alliance | le cadeau du jour (inchangé)                            |
 
@@ -32,6 +33,7 @@ d'événements ou de quêtes »).
   n'est plus ouvert d'office : il rejoint les coffres en attente. Après une absence, les
   coffres de ligue de chaque nuit attendent tous.
 - **Les coffres de héros d’un des cinq premiers sont dans son coffre de ligue** : ils viennent quand il l’ouvre (ADR 0250).
+  Ceux d’un des neuf premiers du concours sont dans son coffre du concours (ADR 0259).
 - **Trente coffres en attente au plus.** Au-delà, le plus ancien s'ouvre tout seul : rien
   n'est jamais perdu.
 - Le coffre d'une quête du jour et le cadeau d'alliance ne passent pas par la liste d'attente :

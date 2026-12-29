@@ -29,6 +29,10 @@ Une page d'onglet commence par son contenu, sous l'en-tête ou sous la rangée d
 
 La fiche de la ligue (ADR 0250) : son nom, « À minuit », puis les gains en icônes et en chiffres, sur deux colonnes au téléphone ; son « ? » dit d'où ils viennent. Le dernier jour, le nom seul. Page Puissance, les cinq premières lignes portent sous le score l'icône du coffre et leur nombre en `--gold` ; la ligne garde sa hauteur.
 
+### Concours
+
+Une seule liste de gains (ADR 0259) : d'abord les coffres de héros, leur icône et un nombre par rang en `--gold` ; puis chaque tranche de rangs, ses gains en icônes et en chiffres, sur deux colonnes au téléphone, quatre à partir de 600 px. La ligne à soi sur le fond or à 22 %, son nombre de coffres en gras et souligné. Le « ? » près de « Récompenses » dit d'où viennent les ressources. La liste des 50 premiers garde un nom et un score par ligne.
+
 ### Bande de l'attaque
 
 Une attaque annoncée (ADR 0102) : une rangée sous les pastilles, sur chaque écran. Panneau bordé d'un filet corail, l'icône d'alerte au trait en corail, « Une attaque approche », le temps qui reste en Plex Mono. Un toucher ouvre l'océan centré sur la cellule et sa fiche.

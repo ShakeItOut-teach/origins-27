@@ -7,6 +7,8 @@ Déroge à l'ADR 0069, décision 7 (« Aucun malus par branche. »), pour « Red
 seulement : l'Œil les ferme 30 minutes avant une attaque au lieu de 10, sinon il fuirait gratuitement une
 attaque déjà annoncée.
 
+Changé en partie par l'ADR 0259 (29/12/2026) : ce que rapporte le détour du concours.
+
 ## Contexte
 
 Le propriétaire, le 28/12/2026, mot pour mot :

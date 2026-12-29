@@ -26,6 +26,8 @@ Changé en partie par l'ADR 0177 (24/12/2026) : la façon de prendre le coffre d
 
 Remplacé en partie par l'ADR 0250 (28/12/2026) : le classement donne aussi des coffres, aux cinq premiers de l'océan.
 
+Changé en partie par l'ADR 0259 (29/12/2026) : le concours de la semaine donne aussi des coffres, à ses neuf premiers.
+
 ## Contexte : les mots du propriétaire
 
 Recopiés de la conversation, mot pour mot, fautes comprises. Quand il a choisi une réponse

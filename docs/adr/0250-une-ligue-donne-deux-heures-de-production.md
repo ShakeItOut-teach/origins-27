@@ -6,6 +6,8 @@ sont à confirmer. Branche `recompense-de-ligue`, partie de `heure-de-jeu-reel` 
 durée des niveaux 6 à 20), 0142 et 0200 (les dates des huit mondes), 0173 (les étoiles d'une saison). **Complète** les ADR 0139 et 0145 (le contenu des
 coffres), et 0015 (qui compte dans l'océan). Les dix invités de l'ADR 0192 comptent comme les autres.
 
+Complétée par l'ADR 0259 (29/12/2026) : le concours de la semaine donne aussi des heures de production et des coffres de héros, par la même courbe.
+
 ## Contexte
 
 Au jour 6, en ligue Chasseur, minuit rapportait 150 sucres, 75 briques et 15 protéines à un joueur qui avait 74 066 sucres

@@ -6679,3 +6679,33 @@ erreur type. Les deux tableaux sont dans l'ADR 0255.
 **Pas mesuré** : un joueur qui garde ses heures pour ses niveaux, et les duels du pilleur contre le présent avec ce robot.
 
 **À surveiller** : `boostRankHour`, `boostRankFinish` et `boostRankAll` par palier.
+
+## 2026-12-29 — Le concours donne des heures de production, et des coffres aux neuf premiers (ADR 0259)
+
+**Demande.** Le propriétaire, le 29/12/2026 : « Pareil, le concours doit donner des coffres. Donnons en 10 pour le top 1 jusqu'à 1 pour le 9eme », puis, pour les ressources :
+« D'accord oui pour les RSS du concours ».
+
+**Changement.** Au lieu de 1 500 sucres au premier toute la saison : 8, 7, 6, 4 et 2 heures de production de la cellule au milieu de l'océan (rangs 1, 3, 10, 25, 50). 10, 8, 7, 6, 5, 4,
+3, 2 et 1 coffres de héros aux neuf premiers. Accélérateurs et protéines inchangés. Le rang se lit au dernier instant du concours.
+
+**Mesure**, 48 mondes, moyenne, avant → après :
+
+| Rythme         | tout au rang 20 | puissance finale  | coffres de héros | étoiles     | premier Légendaire |
+| -------------- | --------------- | ----------------- | ---------------- | ----------- | ------------------ |
+| dix visites    | 22,7 → 22,4     | 229 500 → 229 600 | 416 → 438        | 39,9 → 41,3 | jour 1             |
+| grand pilleur  | 22,5 → 22,4     | 262 500 → 262 700 | 441 → 466        | 41,2 → 42,7 | jour 1             |
+| quatre visites | 22,4 → 22,1     | 183 200 → 186 600 | 358 → 370        | 36,5 → 37,4 | jour 2             |
+| récolteur      | 25,8 → 25,3     | 196 800 → 198 900 | 378 → 385        | 37,7 → 38,2 | jour 1             |
+| deux visites   | 22,6 → 22,5     | 42 900 → 44 300   | 324 → 334        | 34,4 → 35,0 | jour 3,4           |
+| une visite     | jamais          | 11 300 → 11 200   | 269 → 272        | 29,6 → 30,0 | jour 6,4           |
+
+Monde 27 : dix visites au jour 23, sortie au jour 24, premier 4 jours, 38 étoiles, 433 coffres. Le grand pilleur gagne tous ses duels, comme avant.
+
+**La saison finit un peu plus tôt**, de 0,1 à 0,4 jour. 24 réglages essayés, 4 dans toutes les bornes des mondes. Aucune borne n'a bougé, mais celle-ci est tenue de peu : même les coffres seuls en franchissaient
+une.
+
+**Une borne n'est pas tenue** : premier chaque nuit et aux trois concours utiles, les essences seules paient un Légendaire dans 7,1 % des cas, pour 5 % permis. Rien n'est forcé ; le propriétaire tranche (ADR 0259).
+
+**Pas mesuré** : un océan plein d'humains, un joueur né en cours de saison, un dernier concours fini un jour plus tôt.
+
+**À surveiller** : `contest:opened` et `chests:contest`, surtout à la semaine du pillage, où tous les robots qui pillent finissent premiers.
