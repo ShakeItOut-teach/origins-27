@@ -153,7 +153,8 @@ Le serveur fait foi. Il reçoit des ordres, appelle `core`, écrit en base.
 - `heroMeasure.ts` : la mesure des héros (règle C-17, ADR 0135, 0145, 0173, 0256) — après un ordre accepté,
   et hors d'un ordre accepté (`onCatchUp`) : une visite, un ordre refusé, un duel réglé, alliés en
   renfort compris. Elle compte les coffres gagnés et ouverts, leurs rangs, les coffres de ligue
-  ouverts (`league:opened`, ADR 0250) et ceux du concours (`contest:opened`, ADR 0259), les coffres de
+  ouverts (`league:opened`, ADR 0250) et ceux du concours (`contest:opened`, ADR 0259), les concours finis avec au moins un point, par thème
+  (`contest:<thème>`, ADR 0271), les coffres de
   héros qu'ils donnent en s'ouvrant (`chests:contest` ; `chests:league`, seulement ceux d'avant
   l'ADR 0262), les accélérateurs, les raretés obtenues, les héros mis en place, les étoiles payées,
   les héros dévorés, les essences gagnées au combat (`essences:<source>`), celles gagnées sans héros
