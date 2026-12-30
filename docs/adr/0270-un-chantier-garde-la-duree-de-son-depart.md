@@ -11,6 +11,9 @@ La part faite d'un chantier se calculait sur la durée qu'aurait le niveau s'il 
 Question posée au propriétaire : « un bonus pris pendant un chantier doit-il aussi raccourcir le chantier déjà lancé ? » Sa réponse, le 28/12/2026 : « Non, seulement
 les chantiers en attente ». La question et la réponse sont rapportées par le message du commit `04231c9f` ; aucun autre document ne les garde.
 
+Le propriétaire l'a confirmée le 30/12/2026. Question posée : « confirmes-tu ta réponse du 28 décembre ? À la question « un bonus pris pendant un chantier doit-il aussi
+raccourcir le chantier déjà lancé ? », tu aurais répondu « Non, seulement les chantiers en attente ». » Sa réponse : « Oui ».
+
 ## Décision
 
 1. **Un chantier lancé garde sa durée et sa fin.** Un chantier en file prend sa durée quand il démarre, bonus compris. Le moteur le faisait déjà ; seul l'écran se trompait.
