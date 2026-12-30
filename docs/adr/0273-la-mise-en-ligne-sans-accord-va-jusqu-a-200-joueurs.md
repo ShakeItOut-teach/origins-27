@@ -1,7 +1,8 @@
 # ADR 0273 — Décision du propriétaire : la mise en ligne sans accord va jusqu'à 200 joueurs
 
-Date : 2026-12-30 · État : décidé par le propriétaire (30/12/2026). Change l'ADR 0206 (décision 2 :
-le seuil passe de 100 à 200 joueurs actifs sur 7 jours).
+Date : 2026-12-30 · État : décidé par le propriétaire (30/12/2026) ; ce qui n'est pas entre
+guillemets est de Claude. Change l'ADR 0206 (décision 2 : le seuil passe de 100 à 200 joueurs actifs
+sur 7 jours).
 
 Fichiers de la barrière touchés :
 
