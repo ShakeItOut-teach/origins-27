@@ -2,7 +2,7 @@ import { MICRO, contestBoard } from "@o27/core";
 import type { ContestBoard, PlayerState } from "@o27/core";
 import { BALANCE } from "@o27/data";
 import type { TextKey } from "@o27/data";
-import { contestNext, contestPlaces, contestWhen } from "../game/contestReward";
+import { contestCounts, contestNext, contestPlaces, contestWhen } from "../game/contestReward";
 import { organismName } from "../game/organismName";
 import { CONTEST_ICONS } from "../game/pageIcons";
 import { pointEntries } from "../game/pointsLegend";
@@ -51,6 +51,7 @@ function ContestHead(props: {
           <>
             <p className="contest-middle">{t("contest.text")}</p>
             {losable && <p className="contest-middle">{t("points.lost")}</p>}
+            {board.theme === "slain" && <p className="contest-middle">{t("points.slainFoes")}</p>}
           </>
         }
       >
@@ -62,7 +63,7 @@ function ContestHead(props: {
         )}
       </IconLegend>
       <p className="sheet-role" data-testid="contest-counts">
-        {t(`contest.counts.${board.theme}`)}
+        {contestCounts(lang, board.theme)}
       </p>
       <p className="sheet-level" data-testid="contest-left">
         {contestWhen(lang, board, state)}

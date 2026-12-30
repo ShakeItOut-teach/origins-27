@@ -52,6 +52,8 @@ export const frRanking = {
   "points.defense": "par attaque repoussée",
   "points.duel": "par cellule fille détruite à une autre espèce humaine",
   "points.slain": "par point de force battu dans vos plus belles victoires",
+  "points.slainFoes":
+    "Une attaque compte à son retour. Chaque humain compte au plus une fois en attaque et une fois en défense, sans dépasser votre meilleure victoire contre un Spécimen. Amis, proies et Léviathan ne comptent pas.",
   "points.lost": "Une cellule fille perdue retire ses points.",
   "points.mineCell": "votre cellule",
   "points.mineTroops": "vos cellules filles",
@@ -124,7 +126,7 @@ export const frRanking = {
   "contest.counts.troops": "La puissance gagnée par les cellules filles.",
   "contest.counts.loot": "Le butin pris aux autres et rapporté.",
   "contest.counts.slain":
-    "La force que vous battez dans vos plus belles victoires, en attaque comme en défense.",
+    "La force que vous battez dans vos {n} plus belles victoires, en attaque comme en défense.",
   "contest.yours": "Votre progression\u00A0: {score} · rang {n}",
   "contest.rewards": "Récompenses",
   "contest.band": "Rang {a}",

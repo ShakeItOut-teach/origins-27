@@ -1,5 +1,7 @@
 /** Textes français : les notes de mise à jour (ADR 0100, point 8). */
 export const frUpdates = {
+  "update.bestSlayer":
+    "Le meilleur tueur arrive\u00A0: du {slainFrom} au {slainTo} janvier, à {contestEndHour}\u00A0h\u00A0{contestEndMinute}, heure de Paris, le concours compte la force que vous battez dans vos {slainWins} plus belles victoires, en attaque comme en défense. Il prend la place des Cellules filles. Le «\u00A0?\u00A0» de la page Concours dit ce qui compte.",
   "update.threeDays":
     "Les concours durent maintenant {contestDays} jours. Celui des Cellules filles finit donc le {contestEndDay}er janvier à {contestEndHour}\u00A0h\u00A0{contestEndMinute}, heure de Paris, au lieu du {contestFormerDay}, avec les mêmes récompenses. Ensuite viennent, à tour de rôle, le meilleur pilleur et le meilleur gain de puissance\u00A0: chacun donne moins de ressources et d’accélérateurs, mais ils reviennent plus souvent, et le dernier de la saison récompense aussi.",
   "update.boldSpecimens":
