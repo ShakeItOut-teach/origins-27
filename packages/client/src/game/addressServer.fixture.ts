@@ -1,7 +1,7 @@
 /**
  * Un faux serveur pour les essais du déménagement vers la nouvelle adresse (ADR 0132) : il fait
- * tourner les jetons comme Supabase, et tient les déménagements comme la migration
- * `20261218000001_demenagement_de_l_adresse.sql` (testée pour de bon dans `supabase/tests`).
+ * tourner les jetons comme Supabase, et tient les déménagements comme les migrations (testées
+ * pour de bon dans `supabase/tests`).
  * Un jeton de renouvellement déjà servi, présenté de nouveau, ferait tomber toute la session :
  * `reused` le note, et chaque essai vérifie qu'il reste vide.
  */
@@ -15,6 +15,7 @@ const { digest, secret } = deviceCrypto(globalThis.crypto);
 interface User {
   readonly anonymous: boolean;
   readonly harvests: number;
+  readonly named?: boolean;
   deleted: boolean;
 }
 
@@ -27,6 +28,7 @@ export interface Move {
   state: "attente" | "parti" | "annule";
   by: string | null;
   secret: boolean;
+  known: boolean;
 }
 
 type Answer = readonly [number, unknown];
@@ -99,23 +101,29 @@ function endOf(db: Db, move: Move): Answer {
   return close(move, "annule", move.expires > db.clock() ? "cancelled" : "expired");
 }
 
+const isKept = (user: User | undefined): boolean =>
+  user?.anonymous !== true || user.harvests > 0 || user.named === true;
+
+function takeAgain(db: Db, move: Move, caller: string, kept: boolean): Answer {
+  if (move.by === caller && move.secret && move.created > db.clock() - DAY) {
+    if (kept && !move.known) return ((move.by = null), close(move, "annule", "conflict"));
+    return [200, { status: "moved", session: move.session }];
+  }
+  return [200, { status: move.user === caller ? "same" : "gone" }];
+}
+
 /** `prendre_demenagement` : seul l'appareil attendu prend le code, une seule fois. */
 async function take(db: Db, body: Fields, caller: string): Promise<Answer> {
   const move = typeof body.prendre === "string" ? db.moves.get(body.prendre) : undefined;
   const device = typeof body.preuve === "string" ? await digest(body.preuve) : "";
   if (move === undefined) return [200, { status: "unknown" }];
   if (move.device !== device) return endOf(db, move);
-  if (move.state === "parti") {
-    if (move.by === caller && move.secret && move.created > db.clock() - DAY) {
-      return [200, { status: "moved", session: move.session }];
-    }
-    return [200, { status: move.user === caller ? "same" : "gone" }];
-  }
+  const kept = isKept(db.users.get(caller));
+  if (move.state === "parti") return takeAgain(db, move, caller, kept);
   if (move.state === "annule") return [200, { status: "cancelled" }];
   if (move.expires <= db.clock()) return close(move, "annule", "expired");
   if (move.user === caller) return ((move.by = caller), close(move, "parti", "same"));
-  const user = db.users.get(caller);
-  if (user?.anonymous !== true || user.harvests > 0) return close(move, "annule", "conflict");
+  if (kept) return close(move, "annule", "conflict");
   move.state = "parti";
   move.by = caller;
   return [200, { status: "moved", session: move.session }];
@@ -125,7 +133,7 @@ async function take(db: Db, body: Fields, caller: string): Promise<Answer> {
 function keep(db: Db, body: Fields, caller: string): Answer {
   const move = typeof body.reprendre === "string" ? db.moves.get(body.reprendre) : undefined;
   if (move?.user !== caller) return [200, { status: "unknown" }];
-  if (move.state === "parti") return [200, { status: "gone" }];
+  if (move.state === "parti") return ((move.known = true), [200, { status: "gone" }]);
   if (move.state === "attente" && move.expires > db.clock()) return [200, { status: "waiting" }];
   return close(move, "annule", "kept");
 }
@@ -145,6 +153,7 @@ function give(db: Db, body: Fields, caller: string, token: string): Answer {
     state: "attente",
     by: null,
     secret: true,
+    known: false,
   });
   return [200, { code }];
 }

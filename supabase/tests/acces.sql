@@ -5791,6 +5791,113 @@ begin
 end;
 $$;
 
+insert into auth.users (id, is_anonymous)
+select ('00000000-0000-4000-8000-0000000e27' || lpad(n::text, 2, '0'))::uuid, true
+from generate_series(6, 13) n;
+
+do $$
+declare
+  ancien constant uuid := '00000000-0000-4000-8000-0000000e2706';
+  rejoue constant uuid := '00000000-0000-4000-8000-0000000e2712';
+  trop_tard constant uuid := '00000000-0000-4000-8000-0000000e2713';
+  t constant bigint := 1800000000000;
+  ici constant text := repeat('A', 43);
+  a constant text := repeat('a', 64);
+  b constant text := repeat('b', 64);
+  v_saison bigint;
+  cas record;
+  rendu jsonb;
+begin
+  select z.id into strict v_saison from public.saisons z order by z.debut desc limit 1;
+  perform public.enregistrer(l.joueur::uuid, v_saison, 0, '{"counters":{"harvests":0}}', null, null)
+  from (values ('00000000-0000-4000-8000-0000000e2707'), ('00000000-0000-4000-8000-0000000e2708'))
+    as l (joueur);
+  insert into public.planches (joueur, saison, planche) values
+    ('00000000-0000-4000-8000-0000000e2707', 1, '{}'),
+    ('00000000-0000-4000-8000-0000000e2709', 1, '{}');
+  insert into public.noms (joueur, nom, forme) values
+    ('00000000-0000-4000-8000-0000000e2708', 'Essai garde un', 'essaigardeun'),
+    ('00000000-0000-4000-8000-0000000e2710', 'Essai garde deux', 'essaigardedeux');
+  insert into public.noms_precedents (joueur, nom, forme) values
+    ('00000000-0000-4000-8000-0000000e2711', 'Essai garde trois', 'essaigardetrois');
+  for cas in
+    select l.* from (values
+      (7, 'une planche et une partie sans récolte', 'conflit', 'garde'),
+      (8, 'un nom et une partie sans récolte', 'conflit', 'garde'),
+      (9, 'une planche et plus de partie', 'conflit', 'garde'),
+      (10, 'un nom et plus de partie', 'conflit', 'garde'),
+      (11, 'un nom quitté seulement', 'parti', 'parti')
+    ) as l (n, compte, pris, repris)
+    order by l.n
+  loop
+    perform public.donner_demenagement(ancien, lpad(cas.n::text, 64, '0'), ici, 'SECRET', t, 300000);
+    rendu := public.prendre_demenagement(lpad(cas.n::text, 64, '0'), ici,
+      ('00000000-0000-4000-8000-0000000e27' || lpad(cas.n::text, 2, '0'))::uuid, t + 1);
+    if rendu ->> 'etat' <> cas.pris then
+      raise exception 'ECHEC : un compte d''arrivée avec % : %, attendu %', cas.compte, rendu, cas.pris;
+    end if;
+    if public.reprendre_demenagement(lpad(cas.n::text, 64, '0'), ancien, t + 2) <> cas.repris then
+      raise exception 'ECHEC : la partie n''est pas où la base la dit, face à %', cas.compte;
+    end if;
+  end loop;
+
+  perform public.donner_demenagement(ancien, a, ici, 'SECRET-A', t, 300000);
+  rendu := public.prendre_demenagement(a, ici, rejoue, t + 1);
+  if rendu <> '{"etat":"parti","secret":"SECRET-A"}'::jsonb
+    or public.prendre_demenagement(a, ici, rejoue, t + 2) <> rendu then
+    raise exception 'ECHEC : un compte vide ne redemande plus la réponse perdue : %', rendu;
+  end if;
+  perform public.enregistrer(rejoue, v_saison, 0, '{"counters":{"harvests":1}}', null, null);
+  if public.prendre_demenagement(a, ici, rejoue, t + 3) <> '{"etat":"conflit"}'::jsonb then
+    raise exception 'ECHEC : une partie récoltée avant la réponse redemandée laisse sa place';
+  end if;
+  if (select etat <> 'annule' or secret <> '' or pris_par is not null
+      from public.demenagements where empreinte = a) then
+    raise exception 'ECHEC : le code redemandé trop tard n''est pas annulé pour de bon';
+  end if;
+  if public.reprendre_demenagement(a, ancien, t + 4) <> 'garde' then
+    raise exception 'ECHEC : le code annulé à la demande suivante ne rend pas sa partie à l''ancienne adresse';
+  end if;
+
+  perform public.donner_demenagement(ancien, b, ici, 'SECRET-B', t, 300000);
+  rendu := public.prendre_demenagement(b, ici, trop_tard, t + 1);
+  if public.reprendre_demenagement(b, ancien, t + 2) <> 'parti' then
+    raise exception 'ECHEC : l''ancienne adresse n''apprend pas que sa partie est partie';
+  end if;
+  insert into public.noms (joueur, nom, forme) values (trop_tard, 'Essai garde quatre', 'essaigardequatre');
+  if public.prendre_demenagement(b, ici, trop_tard, t + 3) <> rendu then
+    raise exception 'ECHEC : une partie que l''ancienne adresse a oubliée n''est plus donnée à personne';
+  end if;
+  if public.lire_stats_demenagements('2000-01-01')
+    <> '{"donne":7,"parti":3,"conflit":5}'::jsonb then
+    raise exception 'ECHEC : la mesure des comptes gardés est fausse : %',
+      public.lire_stats_demenagements('2000-01-01');
+  end if;
+  delete from public.demenagements;
+  delete from public.stats_demenagements;
+end;
+$$;
+
+savepoint avant_le_depart_su;
+alter table public.demenagements drop column depart_su;
+insert into public.demenagements (empreinte, joueur, appareil, secret, cree, expire, etat, pris_par)
+values (repeat('c', 64), '00000000-0000-4000-8000-0000000e2706', repeat('A', 43), 'SECRET-C',
+  1800000000000, 1800000300000, 'parti', '00000000-0000-4000-8000-0000000e2710');
+\ir ../migrations/20261231000000_garder_un_compte_nomme_ou_au_museum.sql
+do $$
+begin
+  if public.prendre_demenagement(repeat('c', 64), repeat('A', 43),
+      '00000000-0000-4000-8000-0000000e2710', 1800000000001)
+    <> '{"etat":"parti","secret":"SECRET-C"}'::jsonb then
+    raise exception 'ECHEC : un code pris avant la migration est annulé, sans savoir si sa partie est oubliée';
+  end if;
+end;
+$$;
+rollback to savepoint avant_le_depart_su;
+
+delete from auth.users
+where id between '00000000-0000-4000-8000-0000000e2706' and '00000000-0000-4000-8000-0000000e2713';
+
 -- Ni un joueur ni un visiteur ne lit les tables ou n'appelle ces fonctions sans le serveur.
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"00000000-0000-4000-8000-0000000e2702","role":"authenticated"}';
