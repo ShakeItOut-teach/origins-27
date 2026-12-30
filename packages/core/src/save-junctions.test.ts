@@ -9,7 +9,7 @@ import {
   seasonEndsAt,
   summarizeAbsence,
 } from "./index";
-import { renumbered } from "./save-former.fixture";
+import { inHalfPoints, renumbered } from "./save-former.fixture";
 import { SAVE_V24, SAVE_V27 } from "./saves.fixture";
 import { SAVE_V36 } from "./saves-heros.fixture";
 import { SAVE_V40_JUNCTIONS, SAVE_V41 } from "./saves-jonctions.fixture";
@@ -98,7 +98,7 @@ describe("les Jonctions quittent les sauvegardes (ADR 0201)", () => {
       Object.fromEntries(Object.entries(save).filter(([key]) => !changed.includes(key)));
     const before = raw();
     const after = raw(serializeState(read));
-    expect(rest(after)).toEqual(rest(before));
+    expect(rest(after)).toEqual(rest(raw(inHalfPoints(SAVE_V40_JUNCTIONS))));
     expect(after.boostMs).toBe(Number(before.boosts) * 3_600_000);
     expect(after.organelles).toEqual({ ...before.organelles, junctions: 0, spliceosome: 0 });
   });

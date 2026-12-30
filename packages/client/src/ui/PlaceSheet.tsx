@@ -2,6 +2,7 @@ import { harvestRoom, placeOffer, restingMs, sortieAt } from "@o27/core";
 import type { Place, PlayerState } from "@o27/core";
 import type { Order, TextKey } from "@o27/data";
 import { placeBlocked } from "../game/blocked";
+import { formatEnergy } from "../game/energyText";
 import { formatDuration, formatSigned, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { EnergyIcon, ResourceIcon } from "./icons";
@@ -46,7 +47,7 @@ export function PlaceSheet({
         <span className="cost cost-time">{formatDuration(offer.durationMs, lang)}</span>
         <span className={`cost${state.energy < offer.energy ? " is-missing" : ""}`}>
           <EnergyIcon />
-          {offer.energy}
+          {formatEnergy(offer.energy, lang)}
         </span>
       </div>
 

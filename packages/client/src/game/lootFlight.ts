@@ -6,6 +6,7 @@
  * écrit. Ce n'est que de l'affichage : le moteur a déjà tout compté à l'ouverture.
  */
 import { MICRO } from "@o27/core";
+import { energyShown } from "@o27/data";
 import type { ResourceId } from "@o27/data";
 import type { ChestLoot } from "./chestLoot";
 import { grainCount } from "./gains";
@@ -26,10 +27,6 @@ export interface LootLaunch {
 /** Les sortes de butin qui volent, dans l'ordre du coffre. Les accélérateurs vont au stock. */
 export const FLYING: readonly LootKind[] = ["sugar", "bricks", "proteins", "energy"];
 
-/**
- * Les envols d'un butin : un par gain, depuis l'endroit où il est écrit (`from`), s'il est
- * encore à l'écran. Les ressources comptent en millionièmes, l'énergie en unités.
- */
 export function lootLaunches(
   loot: ChestLoot,
   from: (kind: LootKind) => { readonly x: number; readonly y: number } | null,
@@ -40,7 +37,8 @@ export function lootLaunches(
     if (amount <= 0) continue;
     const place = from(kind);
     if (place === null) continue;
-    const grains = kind === "energy" ? grainCount(amount, 1) : grainCount(amount, MICRO);
+    const grains =
+      kind === "energy" ? grainCount(energyShown(amount), 1) : grainCount(amount, MICRO);
     launches.push({ kind, x: place.x, y: place.y, grains });
   }
   return launches;

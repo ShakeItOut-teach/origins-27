@@ -7122,3 +7122,34 @@ ajouté. L'ankylosaure reste à 62/56.
 **Contre-épreuve**, jouée puis remise : la défense comptée autant que l'attaque (100 au lieu de 300, chaque lignée à 118), médiane de 8 chez les quatre joueurs, rouge.
 
 **Pour rejouer :** `C:/Users/thier/Desktop/origins-27/reports/mesure-des-lignees/LISEZ-MOI.txt`, hors du dépôt.
+
+## 2026-12-30 — La chasse à un demi-point, l'attaque à un point (ADR 0272)
+
+**Intention.** Le propriétaire, le 30/12/2026 : « Passons la conso d'énergie à un plus faible taux. 0.5 pour la chasse 1 pour les ennemies robots ou humains », puis « Les événements, on laisse 2. »
+
+**Changement**, en points : chasse 1, 2, 3 → 0,5 partout ; attaque 2 → 1. Prédateurs, gisements, Léviathan, récoltes, coffres, jauge et réserve gardée : pareils. Dans `packages/data`, tout se compte en demi-points.
+
+**Mesure de l'étude**, faite sur `d13dd335` avant ce code, avec les mêmes prix. Jour où tout est au rang 20, 88 mondes :
+
+| Réglage                                                | dix visites | grand pilleur | grand pilleur sorti avant le 23 / après le 25 | huit mondes au hasard cassent une borne |
+| ------------------------------------------------------ | ----------- | ------------- | --------------------------------------------- | --------------------------------------- |
+| avant                                                  | 22,6        | 22,4          | 6 / 1                                         | 19 %                                    |
+| **énergie seule**                                      | **23,3**    | **23,5**      | **0 / 9**                                     | **53 %**                                |
+| avec le concours de trois jours, 10 coffres au premier | 23,5        | 23,8          | 0 / 6                                         | 45 %                                    |
+
+Trois robots « sans limite », qui attaquent tant qu'il reste de l'énergie, ont été ajoutés pour l'étude. Attaques par jour, jours 8 à 20, neuf mondes, et puissance finale, 17 mondes (neuf à quatre visites) :
+
+| Sans limite    | attaques par jour | puissance finale  |
+| -------------- | ----------------- | ----------------- |
+| dix visites    | 13,2 → 31,3       | 323 000 → 491 000 |
+| quatre visites | 11,8 → 22,9       | 265 000 → 333 000 |
+| deux visites   | 5,6 → 12,5        | 146 000 → 213 000 |
+
+Les robots habituels gardent leur nombre d'attaques et leur puissance : dix visites sans attaque, 197 000 → 198 000.
+
+**À surveiller.** Le grand pilleur finit un jour plus tard ; la cause n'est pas isolée. Les protéines dorment à la fin chez qui attaque sans limite (68 000 → 347 000).
+Un humain peut être pillé plus vite, avec la même limite par semaine.
+
+**Pas mesuré :** les pillages entre humains, un robot qui chasse d'abord pendant le premier jour, une armée géante dont le joueur s'arrête.
+
+**Pour rejouer :** `C:/Users/thier/Desktop/origins-27/reports/energie-moins-chere/mesures` et `…/concours-trois-jours/mesures/energie`, hors du dépôt.

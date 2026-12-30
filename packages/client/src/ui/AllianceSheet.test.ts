@@ -48,6 +48,10 @@ describe("la boutique de l'alliance", () => {
   const idle = translate("fr", "stock.constructionIdle");
   const { energy } = BALANCE.alliance.shop;
 
+  it("l'énergie de la boutique s'écrit en points (ADR 0272)", () => {
+    expect(item(render("shop", {}, 5000), "energy")).toContain("+5 énergie");
+  });
+
   it("la boutique : un article éteint dit ce qui manque", () => {
     const short = item(render("shop", {}, energy.price - 110), "energy");
     expect(short).toContain('disabled=""');

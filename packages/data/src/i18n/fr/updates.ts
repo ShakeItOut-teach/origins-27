@@ -1,5 +1,9 @@
 /** Textes français : les notes de mise à jour (ADR 0100, point 8). */
 export const frUpdates = {
+  "update.lightRaids":
+    "Attaquer un rival coûte moins d’énergie\u00A0: {raidEnergy} seulement, contre un humain comme contre un Spécimen. La première attaque de chaque saison reste offerte.",
+  "update.lightHunts":
+    "Chasser une proie ne coûte plus que {huntEnergy} d’énergie, qu’elle soit proche ou lointaine. Votre énergie va toujours jusqu’à {energyMax}, et revient aussi vite\u00A0: elle monte maintenant de {energyStep} en {energyStep}.",
   "update.phoneBack":
     "Le geste de retour du téléphone reste dans le jeu\u00A0: il ferme ce qui est ouvert, puis ramène à la Cellule. Là, quand le retour suivant quitte le jeu, une phrase vous prévient.",
   "update.steadyWorksite":

@@ -64,7 +64,7 @@ const stateOf = ({ owned = BAND, offense = LIMULE, defense = TIKTAALIK, more = "
   state.slot = 4;
   state.alliance = null;
   state.zone = 0;
-  state.energy = 10;
+  state.energy = 20;
   state.sorties = [];
   state.seasonStart = state.now - 11 * 86_400_000;
   for (const troop of Object.keys(state.troops)) state.troops[troop] = 0;

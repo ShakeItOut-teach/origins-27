@@ -1,8 +1,3 @@
-/**
- * Ce qu'un coffre a donné, lu dans les événements du moteur : un coffre gagné, le coffre d'une
- * quête, le cadeau d'alliance. Ressources en millionièmes d'unité, énergie et accélérateurs en
- * unités.
- */
 import { MICRO } from "@o27/core";
 import type { GameEvent, OrderResult } from "@o27/core";
 import type { Order } from "@o27/data";

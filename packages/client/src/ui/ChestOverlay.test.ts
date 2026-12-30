@@ -66,7 +66,7 @@ const THREE_CHESTS = {
   },
   count: 3,
 };
-const LOOT = { sugar: 0, bricks: 0, proteins: 40 * MICRO, energy: 5, boosts: 2 };
+const LOOT = { sugar: 0, bricks: 0, proteins: 40 * MICRO, energy: 10, boosts: 2 };
 
 const WRITTEN = { getBoundingClientRect: () => ({ x: 10, y: 20, width: 40, height: 20 }) };
 

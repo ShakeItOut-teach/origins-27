@@ -1,6 +1,7 @@
 import { CHEST_REWARDS } from "@o27/data";
 import { listText } from "./battleWords";
 import type { ChestLoot } from "./chestLoot";
+import { formatEnergy } from "./energyText";
 import { line, signed } from "./facts";
 import type { Fact } from "./facts";
 import type { FlightKind } from "./lootFlight";
@@ -32,7 +33,9 @@ function heroChestsFact(lang: Lang, count: number): Fact {
 export function chestGains(lang: Lang, loot: ChestLoot): ChestGain[] {
   const gains = CHEST_REWARDS.filter((kind) => loot[kind] > 0).map((kind): ChestGain => {
     const energy = kind === "energy";
-    const n = energy ? signed(lang, loot.energy) : formatSigned(loot[kind], lang);
+    const n = energy
+      ? signed(lang, loot.energy, formatEnergy(loot.energy, lang))
+      : formatSigned(loot[kind], lang);
     const resource = translate(lang, energy ? "label.energy" : `resource.${kind}`);
     return {
       kind,

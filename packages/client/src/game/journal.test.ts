@@ -165,6 +165,7 @@ describe("« Refaire » (QV-08)", () => {
       ...base,
       tier: 6,
       energy: 10,
+      firstRaidDone: true,
       resources: rich as typeof base.resources,
       organelles: organelles as typeof base.organelles,
       troops: { ...base.troops, hunter: 12, armored: 5 },
@@ -188,11 +189,7 @@ describe("« Refaire » (QV-08)", () => {
         onOrder: () => true,
       }),
     );
-    expect(html).toMatch(
-      new RegExp(
-        `data-testid="journal-again-energy">.*${String(raidOffer(state, rival as Rival, state.now).energy)}</span>`,
-      ),
-    );
+    expect(html).toMatch(/data-testid="journal-again-energy"><svg.*?<\/svg>1<\/span>/);
   });
 
   it.each([

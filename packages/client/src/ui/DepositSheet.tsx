@@ -3,6 +3,7 @@ import type { Deposit, PlayerState } from "@o27/core";
 import type { Order, TextKey } from "@o27/data";
 import { depositBlocked } from "../game/blocked";
 import { placeLine } from "../game/coords";
+import { formatEnergy } from "../game/energyText";
 import { landWordKey } from "../game/eventNames";
 import { fillText, formatAmount, formatDuration, formatSigned, translate } from "../game/text";
 import type { Lang } from "../game/text";
@@ -54,7 +55,7 @@ export function DepositSheet(props: {
         <span className="cost cost-time">{formatDuration(offer.durationMs, lang)}</span>
         <span className={`cost${state.energy < offer.energy ? " is-missing" : ""}`}>
           <EnergyIcon />
-          {offer.energy}
+          {formatEnergy(offer.energy, lang)}
         </span>
       </div>
       <p className="sheet-role" data-testid="deposit-left">

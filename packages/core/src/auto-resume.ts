@@ -6,7 +6,7 @@ import type { PlayerState, Step } from "./types";
 import { visiblePlaces } from "./world";
 
 const AWAY_MS = BALANCE.expedition.autoAwayHours * 3_600_000;
-const RETRY_MS = BALANCE.energy.regenSeconds * 1000;
+const RETRY_MS = BALANCE.energy.perPoint * BALANCE.energy.regenSeconds * 1000;
 const NEVER = Number.POSITIVE_INFINITY;
 
 const inOcean = (place: string): boolean => /^[dv]:/.test(place);

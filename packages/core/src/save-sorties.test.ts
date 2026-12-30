@@ -13,6 +13,8 @@ import {
 import type { PlayerState } from "./index";
 import { findPredator } from "./predators";
 import {
+  inHalfPoints,
+  inWholePoints,
   renumbered,
   inThisVersion,
   withExperience,
@@ -32,7 +34,7 @@ interface Former {
   readonly taming: number | null;
 }
 
-const former = (save: string): Former => JSON.parse(save) as Former;
+const former = (save: string): Former => JSON.parse(inHalfPoints(save)) as Former;
 
 function beastPrize(save: string, hunt: Record<string, unknown> | null): number {
   const { worldSeed } = JSON.parse(save) as PlayerState;
@@ -130,8 +132,8 @@ describe("la liste des sorties dans la sauvegarde (version 34)", () => {
   });
 
   it("une récolte rappelée garde l'heure de retour prévue au départ, absente avant la version 38", () => {
-    const current = renumbered(SAVE_V37, 37);
-    const save = current.replace('"sorties":[]', `"sorties":[${RECALLED_TRIP}]`);
+    const recalled = SAVE_V37.replace('"sorties":[]', `"sorties":[${RECALLED_TRIP}]`);
+    const save = renumbered(recalled, 37);
     const state = deserializeState(save);
     expect(serializeState(state)).toBe(save);
     const trip = firstSortie(state, "expedition");
@@ -142,7 +144,7 @@ describe("la liste des sorties dans la sauvegarde (version 34)", () => {
       .replace(',"donations":0,"helping":0}', "}")
       .replace(`"boostMs":${String(state.boostMs)}`, `"boosts":${String(boostsKept(state))}`);
     const old = deserializeState(
-      former.replace(`"version":${String(SAVE_VERSION)}`, '"version":37'),
+      inWholePoints(former).replace(`"version":${String(SAVE_VERSION)}`, '"version":37'),
     );
     expect(firstSortie(old, "expedition")).not.toHaveProperty("plannedReturnsAt");
     expect(serializeState(old)).toBe(written);

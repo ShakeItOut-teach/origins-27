@@ -4,6 +4,7 @@ import { BALANCE } from "@o27/data";
 import type { ResourceId, TextKey } from "@o27/data";
 import { openAttack } from "../game/attack";
 import { useBarThrough } from "../game/barThrough";
+import { formatEnergy } from "../game/energyText";
 import { noteGesture } from "../game/gestures";
 import { HOMES } from "../game/tabs";
 import { useRoom } from "../game/useRoom";
@@ -82,13 +83,16 @@ function EnergyCounter({
     <div className="counter counter-energy" data-testid="counter-energy">
       <EnergyIcon />
       <span className="counter-value">
-        {state.energy}
-        <small>{fillText(t("counter.of"), { n: BALANCE.energy.max })}</small>
+        {formatEnergy(state.energy, lang)}
+        <small>{fillText(t("counter.of"), { n: formatEnergy(BALANCE.energy.max, lang) })}</small>
       </span>
       <span className="counter-label">{t("label.energy")}</span>
       {next !== null && state.energy < BALANCE.energy.max && (
         <span className="counter-next" data-testid="energy-next">
-          {fillText(t("counter.energyNext"), { t: formatDuration(next, lang) })}
+          {fillText(t("counter.energyNext"), {
+            n: formatEnergy(1, lang),
+            t: formatDuration(next, lang),
+          })}
         </span>
       )}
     </div>

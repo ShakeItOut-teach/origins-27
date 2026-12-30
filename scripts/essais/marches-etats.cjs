@@ -24,7 +24,7 @@ const OUT = `
     outcome: null, cancelled: false,
   };
   const trip = {
-    type: "expedition", place: "-3:2", kind: "debris", loot: 20000000, energy: 1, restMs: 120000,
+    type: "expedition", place: "-3:2", kind: "debris", loot: 20000000, energy: 2, restMs: 120000,
     startedAt: now - 20 * MINUTE, returnsAt: now + 22 * MINUTE, cancelled: false,
   };
   const hunt = {

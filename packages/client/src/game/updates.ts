@@ -15,6 +15,7 @@ import {
   frUpdatesScience,
 } from "@o27/data/updates";
 import type { UpdateId, UpdateTextKey } from "@o27/data/updates";
+import { formatEnergy } from "./energyText";
 import { noteGesture } from "./gestures";
 import { fillText, isScience, pickText, translate } from "./text";
 import type { Lang, WordSets } from "./text";
@@ -79,18 +80,28 @@ const FIGURES = {
   dearFrom: BALANCE.organelles.nucleus.maxLevel + 1,
   slowFrom: BALANCE.higherRanks.late?.fromLevel ?? BALANCE.higherRanks.maxLevel,
   boostStart: BALANCE.boost.startMinutes,
-  energyKept: BALANCE.energy.autoKept,
   autoAway: BALANCE.expedition.autoAwayHours,
   hourWithin: BALANCE.energy.firstRefillWithinSeconds / 3600,
   meal: `1/${String(HEROES.devourLevelDivisor)}`,
 };
+
+const energyFigures = (lang: Lang): Readonly<Record<string, string>> => ({
+  energyKept: formatEnergy(BALANCE.energy.autoKept, lang),
+  energyMax: formatEnergy(BALANCE.energy.max, lang),
+  energyStep: formatEnergy(1, lang),
+  huntEnergy: formatEnergy(Math.max(...BALANCE.hunt.bands.map((band) => band.energy)), lang),
+  raidEnergy: formatEnergy(BALANCE.rivals.raid.energy, lang),
+});
 
 /**
  * Le texte d'une note. Celle qui présente un organite le nomme par sa clé `organelle.<id>.name`,
  * dans le mode de mots du joueur : « Réticulum » ou « Réticulum rugueux » (G-34).
  */
 export function updateText(lang: Lang, id: UpdateId, real: boolean = isScience()): string {
-  const text = fillText(pickText(NOTE_TEXTS, lang, `update.${id}`, real), FIGURES);
+  const text = fillText(pickText(NOTE_TEXTS, lang, `update.${id}`, real), {
+    ...FIGURES,
+    ...energyFigures(lang),
+  });
   const organelle = NOTES.get(id)?.organelle;
   if (organelle === undefined) return text;
   return text.replace("{organelle}", translate(lang, `organelle.${organelle}.name`, real));

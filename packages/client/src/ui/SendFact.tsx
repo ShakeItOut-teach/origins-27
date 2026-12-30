@@ -1,7 +1,8 @@
 import type { PlayerState } from "@o27/core";
 import type { ResourceId, TextKey } from "@o27/data";
+import { formatEnergy } from "../game/energyText";
 import { line } from "../game/facts";
-import { fillText, formatCount, formatDuration, translate } from "../game/text";
+import { fillText, formatDuration, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { LineFact } from "./LineFact";
 
@@ -49,7 +50,7 @@ export function TripFacts(props: {
           lang={lang}
           icon="energy"
           name="label.energy"
-          value={formatCount(energy, lang)}
+          value={formatEnergy(energy, lang)}
           tone={state.energy < energy ? "missing" : undefined}
         />
       )}

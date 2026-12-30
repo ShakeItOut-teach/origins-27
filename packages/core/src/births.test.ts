@@ -1,3 +1,4 @@
+import { BALANCE } from "@o27/data";
 import type { TroopId } from "@o27/data";
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
@@ -162,6 +163,7 @@ function withoutFoeAt(value: unknown): string {
     Object.fromEntries(Object.entries(entry).filter(([name]) => name !== dropped));
   return JSON.stringify(value, (key, entry: unknown) => {
     if (key === "foeAt" || key === "essences") return undefined;
+    if (key === "energy" && typeof entry === "number") return entry / BALANCE.energy.perPoint;
     if (typeof entry !== "object" || entry === null) return entry;
     if ("type" in entry && String(entry.type).startsWith("leviathan"))
       return without(entry, "battle");

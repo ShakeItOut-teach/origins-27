@@ -1,6 +1,6 @@
 import { MICRO, inFirstHour } from "@o27/core";
 import type { PlayerState } from "@o27/core";
-import { RESOURCE_IDS } from "@o27/data";
+import { RESOURCE_IDS, energyShown } from "@o27/data";
 import type { ResourceId } from "@o27/data";
 import { useEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
@@ -165,7 +165,7 @@ export function GainFlights({ state, rateOf, chestOpen }: Props) {
     const refill = energyRefill(previous.gauge, gauge, frame);
     const flying: { readonly id: FlightKind; readonly count: number }[] = [
       ...gains.map(({ id, gain }) => ({ id, count: grainCount(gain, MICRO) })),
-      ...(refill > 0 ? [{ id: "energy" as const, count: grainCount(refill, 1) }] : []),
+      ...(refill > 0 ? [{ id: "energy" as const, count: grainCount(energyShown(refill), 1) }] : []),
     ];
     for (const { id, count } of flying) {
       const counter = bump(id);

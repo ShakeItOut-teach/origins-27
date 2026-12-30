@@ -6,6 +6,7 @@
  */
 import { z } from "zod/mini";
 import { BALANCE } from "./balance";
+import { energyShown } from "./energy";
 import { SEASON_DAYS, TUTORIAL_IDS, UI_ELEMENT_IDS } from "./ids";
 import type { ResourceId, TutorialId, UiElementId } from "./ids";
 import { UNLOCKS, elementTier } from "./unlocks";
@@ -269,11 +270,11 @@ export function chapterDay(chapter: number): number | null {
 /** Les chiffres que citent les textes des tutos, `{harvests}` par exemple : jamais écrits en dur. */
 export const TUTORIAL_VALUES: Readonly<Record<string, number>> = {
   harvests: firstHarvests,
-  energyMax: BALANCE.energy.max,
-  energyMinutes: Math.round(BALANCE.energy.regenSeconds / 60),
+  energyMax: energyShown(BALANCE.energy.max),
+  energyMinutes: Math.round((BALANCE.energy.perPoint * BALANCE.energy.regenSeconds) / 60),
   energyFirstMinutes: Math.round(BALANCE.energy.firstRefillSeconds / 60),
   energyFirstHours: BALANCE.energy.firstRefillWithinSeconds / 3600,
-  energyKept: BALANCE.energy.autoKept,
+  energyKept: energyShown(BALANCE.energy.autoKept),
   autoAwayHours: BALANCE.expedition.autoAwayHours,
   boostStart: BALANCE.boost.startMinutes,
   boostDay: chapterDay(BALANCE.boost.tier) ?? 1,

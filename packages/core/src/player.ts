@@ -27,6 +27,7 @@ import { PLACE_ID, readReports, writeReports } from "./save-reports";
 import { writeDonations } from "./save-donations";
 import { noDuels } from "./duels";
 import { bornEnergy } from "./energy";
+import { withHalfPoints } from "./save-energy";
 import { readEnergy, writeEnergy } from "./save-first-hour";
 import { SAVE_VERSION } from "./save-version";
 import { readDuels, writeDuels } from "./save-duels";
@@ -338,7 +339,7 @@ export function needsWorldPlace(text: string): boolean {
  * une énergie pleine et la place `world` (ou, sans serveur, le centre de son propre monde).
  */
 export function deserializeState(text: string, world?: WorldPlace): PlayerState {
-  const raw: unknown = JSON.parse(text);
+  const raw = withHalfPoints(JSON.parse(text));
   const version = raw !== null && isRecord(raw) ? raw.version : undefined;
   if (!isRecord(raw) || typeof version !== "number" || !KNOWN_VERSIONS.includes(version)) {
     throw new TypeError("sauvegarde invalide : version");

@@ -51,12 +51,12 @@ const LONG = `${BUILDING}
   state.construction.endsAt = state.now + 10_800_000;`;
 
 const HARVESTING = `${CLOCK}
-  Object.assign(state, { construction: null, autoHarvest: true, autoNext: "0:0", energy: 9 });
+  Object.assign(state, { construction: null, autoHarvest: true, autoNext: "0:0", energy: 19 });
   Object.assign(state.resources, { sugar: 0, bricks: 0 });
-  state.energyAt = state.now - 1_200_000 + 12_000;`;
+  state.energyAt = state.now - 600_000 + 12_000;`;
 
 const RESTED = `${CLOCK}
-  Object.assign(state, { construction: null, autoHarvest: false, energy: 10, energyAt: state.now });`;
+  Object.assign(state, { construction: null, autoHarvest: false, energy: 20, energyAt: state.now });`;
 
 const PLAYING = `${RESTED}
   state.firstHour = { leftMs: 3_000_000, endsBy: state.now + 80_000_000 };
@@ -147,7 +147,7 @@ async function leaves(page, { photo }) {
     ...problem(!lit, "le bouton n'est pas allumé pendant l'attente"),
     ...problem(trip === undefined, "la récolte n'est pas repartie"),
     ...problem(trip !== undefined && trip.auto !== true, "la sortie n'est pas automatique"),
-    ...problem(after.energy !== 10 - (trip?.energy ?? 0), `énergie : ${String(after.energy)}`),
+    ...problem(after.energy !== 20 - (trip?.energy ?? 0), `énergie : ${String(after.energy)}`),
   ];
 }
 

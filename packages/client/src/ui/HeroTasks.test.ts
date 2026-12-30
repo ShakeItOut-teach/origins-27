@@ -103,7 +103,7 @@ describe("la quête d'un organite au choix", () => {
 
 describe("le coffre d'une quête pris", () => {
   it("un coffre qui donne de l'énergie la montre et la dit", () => {
-    const taken = { sugar: 0, bricks: 0, proteins: 0, energy: 2, boosts: 0 };
+    const taken = { sugar: 0, bricks: 0, proteins: 0, energy: 4, boosts: 0 };
     for (const [lang, name] of [
       ["fr", "Énergie\u00A0: +2"],
       ["en", "Energy: +2"],

@@ -4,7 +4,7 @@ Date : 2026-12-28 · État : acceptée pour la demande citée (propriétaire, 27
 confirmer. Branche `premiere-attaque-offerte`. Complète l'ADR 0068 (les tutos). S'appuie sur l'ADR 0070 (la récompense d'un tuto)
 et l'ADR 0235 (la petite cellule), qui ne changent pas. Change en partie l'ADR 0092 (point 2 : le cadre d'un rival fait 4 px, posé sur son
 filet ; au clavier, le cadre prend la couleur du focus et ne respire plus). La partie gardée passe de la version 45 à la 46
-(B-20, C-16) ; rien sur la base de données, aucune dépendance.
+(B-20, C-16) ; rien sur la base de données, aucune dépendance. Changée en partie par l'ADR 0272 (30/12/2026) : les attaques suivantes coûtent 1 énergie, plus 2.
 
 ## Contexte
 

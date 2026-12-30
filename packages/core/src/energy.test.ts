@@ -34,6 +34,7 @@ const PAUSE_MS = BALANCE.energy.firstRefillPauseSeconds * 1000;
 const WITHIN_MS = BALANCE.energy.firstRefillWithinSeconds * 1000;
 const MINUTE = 60_000;
 const REGEN = BALANCE.energy.regenSeconds * 1000;
+const POINT = BALANCE.energy.perPoint;
 const MAX = BALANCE.energy.max;
 const COSTS = [
   ...BALANCE.expedition.bands.map((band) => band.energy),
@@ -183,11 +184,11 @@ describe("l'énergie de la première heure", () => {
     const called = ok(away, { type: "cancelExpedition" }, BIRTH + 1000);
     expect(called.energy).toBe(MAX);
     expect(leftOf(called)).toBe(HOUR_MS - 1000);
-    const kept = ok(ok(hunter({ energy: 8 }), harvest(1)), { type: "cancelExpedition" });
-    expect(kept.energy).toBe(8);
+    const kept = ok(ok(hunter({ energy: 8 * POINT }), harvest(1)), { type: "cancelExpedition" });
+    expect(kept.energy).toBe(8 * POINT);
   });
 
-  it("jouée sans pause, l'heure finie, elle est pleine une dernière fois, puis un point à la fois", () => {
+  it("jouée sans pause, l'heure finie, elle est pleine une dernière fois, puis un demi-point à la fois", () => {
     let low = hunter({ energy: TOP_COST });
     for (let at = BIRTH; at < BIRTH + HOUR_MS; at += PAUSE_MS / 2) low = seen(low, at);
     const last = { ...low, energy: TOP_COST };
@@ -266,9 +267,12 @@ describe("l'énergie de la première heure", () => {
   it("l'heure finie, la récolte automatique garde la même réserve", () => {
     const on: Order = { type: "setAutoHarvest", on: true };
     const away = ok(ok(hunter({ energy: MAX, ...OVER }), harvest(0)), on);
-    expect(advance(away, BIRTH + REGEN - 1).state.energy).toBe(KEPT);
+    expect(advance(away, BIRTH + POINT * REGEN - 1).state.energy).toBe(KEPT + 1);
     const sent = ok(ok(hunter({ energy: KEPT, ...OVER }), harvest(0)), on);
-    expect(advance(sent, BIRTH + REGEN - 1).state).toMatchObject({ energy: KEPT - 1, sorties: [] });
+    expect(advance(sent, BIRTH + POINT * REGEN - 1).state).toMatchObject({
+      energy: KEPT - POINT + 1,
+      sorties: [],
+    });
   });
 
   it("la place d'une marche automatique n'est promise que si elle peut vraiment repartir", () => {
@@ -279,7 +283,8 @@ describe("l'énergie de la première heure", () => {
     const paused = { ...away, now: BIRTH + PAUSE_MS, energyAt: BIRTH + PAUSE_MS };
     for (const [energy, leaves] of [
       [KEPT, false],
-      [KEPT + 1, true],
+      [KEPT + POINT - 1, false],
+      [KEPT + POINT, true],
     ] as const) {
       const firstHour = { leftMs: MINUTE, endsBy: trip.returnsAt + 1 };
       const state = { ...paused, energy, firstHour };

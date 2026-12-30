@@ -13,7 +13,7 @@ const FULL: ChestLoot = {
   sugar: 120 * MICRO,
   bricks: 80 * MICRO,
   proteins: 40 * MICRO,
-  energy: 5,
+  energy: 10,
   boosts: 2,
 };
 const NOTHING: ChestLoot = { sugar: 0, bricks: 0, proteins: 0, energy: 0, boosts: 0 };

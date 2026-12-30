@@ -205,7 +205,11 @@ describe("palier 3 : expéditions", () => {
   });
 
   it("refuse l'envoi sans assez d'énergie, et rien ne change", () => {
-    const state = atTier3({ energy: 2, energyAt: T0, firstHour: null });
+    const state = atTier3({
+      energy: BALANCE.expedition.bands[1]?.energy ?? 0,
+      energyAt: T0,
+      firstHour: null,
+    });
     expect(refusal(state, send(place(2)), T0)).toBe("noEnergy");
     expect(ok(state, send(place(1)), T0).energy).toBe(0);
   });
@@ -326,9 +330,10 @@ describe("énergie", () => {
   it("une jauge pleine ne met rien de côté : le compte repart à la dépense", () => {
     const later = T0 + 50 * REGEN;
     const sent = ok(atTier3({ firstHour: null }), send(place(0)), later);
-    expect(sent.energy).toBe(BALANCE.energy.max - 1);
-    expect(advance(sent, later + REGEN - 1).state.energy).toBe(BALANCE.energy.max - 1);
-    expect(advance(sent, later + REGEN).state.energy).toBe(BALANCE.energy.max);
+    const cost = BALANCE.energy.perPoint;
+    expect(sent.energy).toBe(BALANCE.energy.max - cost);
+    expect(advance(sent, later + cost * REGEN - 1).state.energy).toBe(BALANCE.energy.max - 1);
+    expect(advance(sent, later + cost * REGEN).state.energy).toBe(BALANCE.energy.max);
   });
 });
 

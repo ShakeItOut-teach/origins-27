@@ -399,7 +399,6 @@ export interface PlayerState {
   readonly worldSeed: number;
   /** Numéro de place du joueur dans la goutte. */
   readonly slot: number;
-  /** Points d'énergie, et instant à partir duquel le prochain se regagne. */
   readonly energy: number;
   readonly energyAt: number;
   readonly firstHour: FirstHour | null;

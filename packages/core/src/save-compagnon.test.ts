@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { advance, applyOrder, deserializeState, partySize, serializeState } from "./index";
 import { SAVE_V34_COMPANION, SAVE_V34_TAMING, SAVE_V35 } from "./saves-compagnon.fixture";
-import { renumbered, withExperience, withoutCounter } from "./save-former.fixture";
+import { inHalfPoints, renumbered, withExperience, withoutCounter } from "./save-former.fixture";
 import { findPredator } from "./predators";
 import { firstSortie } from "./sorties";
 
@@ -12,7 +12,7 @@ const again = (save: string): Raw => parsed(serializeState(deserializeState(save
 
 describe("une partie d'avant, avec un compagnon (ADR 0170, B-20)", () => {
   it("se relit sans lui ; ses réserves, ses gènes, ses héros et ses troupes n'ont pas changé", () => {
-    const before = parsed(withExperience(withoutCounter(SAVE_V34_COMPANION)));
+    const before = parsed(inHalfPoints(withExperience(withoutCounter(SAVE_V34_COMPANION))));
     expect(before.companion).not.toBeNull();
     const after = again(SAVE_V34_COMPANION);
     expect(after).not.toHaveProperty("companion");
@@ -50,7 +50,7 @@ describe("un apprivoisement en cours devient une chasse ordinaire", () => {
   if (hunt === null) throw new Error("chasse attendue");
 
   it("mêmes horaires, même groupe, et les protéines de la bête au lieu d'un compagnon", () => {
-    const [before] = parsed(SAVE_V34_TAMING).sorties as readonly Raw[];
+    const [before] = parsed(inHalfPoints(SAVE_V34_TAMING)).sorties as readonly Raw[];
     if (before === undefined) throw new Error("sortie attendue");
     const { taming, proteins, ...rest } = before;
     expect(taming).toBe(1);

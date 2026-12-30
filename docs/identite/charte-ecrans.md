@@ -11,7 +11,7 @@ En haut de chaque écran, sur `--bar`, un filet dessous. Ligne 1 : « ABYSSES »
 
 ### Pastille de ressource
 
-Une pilule sur `--panel`, bordée du filet : l'icône au trait de 20 px, le nombre en Plex Mono. L'énergie s'écrit « 7/10 ». Une réserve pleine le dit d'un mot, « Plein », en corail. Le plafond et le gain par minute sont dans la fiche de la ressource, pas dans l'en-tête.
+Une pilule sur `--panel`, bordée du filet : l'icône au trait de 20 px, le nombre en Plex Mono. L'énergie s'écrit « 7/10 », et « 6,5/10 » à la demie (« 6.5/10 » en anglais, ADR 0272). Une réserve pleine le dit d'un mot, « Plein », en corail. Le plafond et le gain par minute sont dans la fiche de la ressource, pas dans l'en-tête.
 
 ### Barre des onglets
 

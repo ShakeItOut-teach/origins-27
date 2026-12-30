@@ -46,7 +46,7 @@ const COUNTED = [
   { geste: "hourUsed", nombre: 31 },
   { geste: "hourLost", nombre: 12 },
 ];
-const PREY = { id: "h:-5:1", energy: 2 };
+const PREY = { id: "h:-5:1", energy: { fr: "0,5", en: "0.5" } };
 const side = (total) => ({ troops: [], lines: [], total, lossPercent: 0 });
 const HUNT = {
   ...{
@@ -73,7 +73,7 @@ const CHANGE = `${SLOW}
   localStorage.setItem("o27.essai.horloge", JSON.stringify({ real: start, game: start, speed: 60 }));
   const scene = JSON.parse(sessionStorage.getItem("${SCENE}") ?? "{}");
   state.now = Date.now();
-  state.energy = scene.energy ?? 3;
+  state.energy = 2 * (scene.energy ?? 3);
   state.energyAt = state.now + (scene.windowMs ?? 120_000);
   state.firstHour = scene.windowMs < 0 ? null : { leftMs: scene.leftMs ?? 3_000_000, endsBy: state.now + 80_000_000 };
   state.sorties = [];
@@ -249,7 +249,7 @@ async function tutorial(page, { photo, lang }) {
   return problem(!text.includes(KNOW[lang]), `tuto : « ${text} »`);
 }
 
-async function again(page, { photo }) {
+async function again(page, { photo, lang }) {
   await play(page, { hunt: HUNT });
   await touch(page, byId("tab-stories"));
   await touch(page, byId("journal-battle"));
@@ -260,7 +260,7 @@ async function again(page, { photo }) {
   const cost = await textOf(page, "journal-again-energy");
   const gauge = await page.evaluate(GAUGE);
   return [
-    ...problem(cost !== String(PREY.energy), `refaire : prix « ${cost} »`),
+    ...problem(cost !== PREY.energy[lang], `refaire : prix « ${cost} »`),
     ...problem(gauge.value !== 3, `refaire : ${String(gauge.value)} d'énergie`),
   ];
 }
