@@ -18,10 +18,8 @@ const NOW = 1_800_000_000_000;
 const born = createPlayer(7, NOW, NOW, { worldSeed: 27, slot: 4 });
 const state = { ...born, tier: 9, firstHour: null, energyAt: NOW };
 const noop = (): void => undefined;
-const plain = (html: string): string => html.replace(/<svg.*?<\/svg>/g, "").replace(/<[^>]*>/g, "");
-
-const gauge = (energy: number, lang: Lang): string => {
-  const html = renderToStaticMarkup(
+const counters = (energy: number, lang: Lang): string =>
+  renderToStaticMarkup(
     createElement(Counters, {
       state: { ...state, energy },
       ...{ lang, ids: [], energy: true, power: false, fullFlash: 0, attack: null },
@@ -33,10 +31,12 @@ const gauge = (energy: number, lang: Lang): string => {
       },
     }),
   );
-  return plain(/data-testid="counter-energy">.*?<\/div>/.exec(html)?.[0] ?? "").replace(
-    /^.*?">/,
-    "",
-  );
+const plain = (html: string): string => html.replace(/<svg.*?<\/svg>/g, "").replace(/<[^>]*>/g, "");
+
+const gauge = (energy: number, lang: Lang): string => {
+  return plain(
+    /data-testid="counter-energy">.*?<\/div>/.exec(counters(energy, lang))?.[0] ?? "",
+  ).replace(/^.*?">/, "");
 };
 
 describe("les demi-points d'énergie à l'écran (ADR 0272)", () => {
@@ -49,9 +49,22 @@ describe("les demi-points d'énergie à l'écran (ADR 0272)", () => {
   it("le compteur : sur dix, à la demie près, et ce que donne la prochaine recharge", () => {
     expect(gauge(13, "fr")).toBe("6,5/10Énergie+0,5 · 10 min");
     expect(gauge(13, "en")).toBe("6.5/10Energy+0.5 · 10 min");
-    expect(gauge(14, "fr")).toBe("7/10Énergie+0,5 · 10 min");
-    expect(gauge(BALANCE.energy.max, "fr")).toBe("10/10Énergie");
+    expect(gauge(14, "fr")).toBe("\u00A0\u00A07/10Énergie+0,5 · 10 min");
+    expect(gauge(BALANCE.energy.max, "fr")).toBe("\u00A010/10Énergie");
   });
+
+  it.each(["fr", "en"] as const)(
+    "le compteur garde sa largeur d'une demie à l'autre (%s)",
+    (lang) => {
+      const signs = (energy: number): number =>
+        plain(/class="counter-value">.*?<\/span>/.exec(counters(energy, lang))?.[0] ?? "").replace(
+          /^.*?">/,
+          "",
+        ).length;
+      expect([0, 1, 13, 14, 19, 20].map(signs)).toEqual([6, 6, 6, 6, 6, 6]);
+      expect([21, 24, 25].map(signs)).toEqual([7, 7, 7]);
+    },
+  );
 
   it.each([
     [BALANCE.hunt.bands[0]?.energy ?? 0, "0,5", "0.5"],
@@ -122,6 +135,10 @@ describe("les demi-points d'énergie à l'écran (ADR 0272)", () => {
     expect(updateText("fr", "lightHunts")).toContain("plus que 0,5 d’énergie");
     expect(updateText("fr", "lightHunts")).toContain("jusqu’à 10,");
     expect(updateText("en", "lightHunts")).toContain("only 0.5 energy");
+    expect(updateText("fr", "lightHunts")).toContain("Chaque chasse affiche son prix avant");
+    expect(updateText("en", "lightHunts")).toContain("Each hunt shows its price before you send");
+    for (const lang of ["fr", "en"] as const)
+      expect(updateText(lang, "lightHunts")).not.toMatch(/prédateur|predator/i);
     expect(updateText("fr", "lightRaids")).toContain("1 seulement");
     expect(updateText("en", "lightRaids")).toContain("only 1,");
     expect(updateText("fr", "steadyHarvest")).toContain("garde 6 d’énergie");

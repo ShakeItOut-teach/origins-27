@@ -79,11 +79,12 @@ function EnergyCounter({
   readonly t: Translate;
 }) {
   const next = nextEnergyIn(state);
+  const room = state.energy > BALANCE.energy.max ? 4 : 3;
   return (
     <div className="counter counter-energy" data-testid="counter-energy">
       <EnergyIcon />
       <span className="counter-value">
-        {formatEnergy(state.energy, lang)}
+        {formatEnergy(state.energy, lang).padStart(room, "\u00A0")}
         <small>{fillText(t("counter.of"), { n: formatEnergy(BALANCE.energy.max, lang) })}</small>
       </span>
       <span className="counter-label">{t("label.energy")}</span>

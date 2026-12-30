@@ -39,8 +39,7 @@
 }
 
 /* Une pastille : une pilule sur un panneau, le signe au trait, le nombre en Plex Mono. Le pas de
-   l'échelle le plus serré (4 px) dedans comme dehors : quatre pastilles, deux d'entre elles
-   « PLEIN », tiennent sur une ligne à 375 px (361 px mesurés pour 367 de place). */
+   l'échelle le plus serré (4 px) dedans comme dehors. */
 .counter {
   display: inline-flex;
   align-items: center;

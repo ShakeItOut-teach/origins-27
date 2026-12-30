@@ -5,7 +5,7 @@ export const enUpdates = {
   "update.lightRaids":
     "Attacking a rival costs less energy: only {raidEnergy}, against a human or a Specimen alike. The first attack of each season is still free.",
   "update.lightHunts":
-    "Hunting prey now costs only {huntEnergy} energy, whether it is near or far. Your energy still goes up to {energyMax} and comes back just as fast: it now rises {energyStep} at a time.",
+    "Hunting prey now costs only {huntEnergy} energy, whether it is near or far. Each hunt shows its price before you send it. Your energy still goes up to {energyMax} and comes back just as fast: it now rises {energyStep} at a time.",
   "update.phoneBack":
     "Your phone’s back gesture stays in the game: it closes what is open, then returns to the Cell. There, when the next back leaves the game, a message warns you.",
   "update.steadyWorksite":

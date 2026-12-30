@@ -17,6 +17,7 @@ const BASE = process.argv[2] ?? "http://127.0.0.1:5173";
 const OUT = process.argv[3] ?? null;
 const LANGS = process.argv[4]?.split(",") ?? ["fr", "en"];
 const ONLY = process.argv[5] === undefined ? null : Number(process.argv[5]);
+const PART = process.argv[6] ?? "";
 const PORT = 9660 + (ONLY ?? 0);
 const TIER = 12;
 const SCENE = "essai-scene";
@@ -32,6 +33,11 @@ const CHANGE = `${FROZEN}
   });
   Object.assign(state.resources, { sugar: 324_600e6, bricks: 318_900e6, proteins: 98_940e6 });
   Object.assign(state.organelles, { nursery: 6, symbiosome: 1, receptor: 5, vacuole: 20 });
+  if (scene.full > 0) {
+    Object.assign(state.resources, { sugar: 45_120e6, bricks: 4_821e6, proteins: 4_821e6 });
+    if (scene.full > 1) state.resources.bricks = 45_230e6;
+    state.organelles.vacuole = 10;
+  }
   Object.assign(state.troops, { hunter: 36, swift: 12, guardian: 5, scout: 6, toxic: 9 });
   state.heroes.arrival = Math.max(0, state.heroes.arrival - 1);`;
 
@@ -53,7 +59,9 @@ const GAUGE = `(() => {
       other.top < box.bottom - 0.5 && other.bottom > box.top + 0.5;
   });
   return {
-    value: gauge.querySelector(".counter-value").textContent,
+    value: gauge.querySelector(".counter-value").textContent.trim(),
+    header: document.querySelector(".counters").offsetHeight,
+    full: document.querySelectorAll(".counters .counter-full").length,
     next: next?.textContent.replaceAll("\\u00A0", " ") ?? null,
     lines: gauge.querySelector(".counter-value").getClientRects().length,
     out: box.left < 0 || box.right > innerWidth || crosses,
@@ -73,9 +81,9 @@ const SHEET = `(() => {
   };
 })()`;
 
-async function play(page, parts) {
+async function play(page, parts, full = 0) {
   await page.evaluate(`(() => {
-    sessionStorage.setItem("${SCENE}", ${JSON.stringify(JSON.stringify({ parts }))});
+    sessionStorage.setItem("${SCENE}", ${JSON.stringify(JSON.stringify({ parts, full }))});
   })()`);
   await load(page, `${BASE}/`);
   await sleep(2500);
@@ -83,17 +91,36 @@ async function play(page, parts) {
   await openMap(page);
 }
 
-async function counter(page, { parts, shown, lang, name, photo }) {
-  await play(page, parts);
+async function counter(page, { parts, full = 0, shown, lang, name, photo }) {
+  await play(page, parts, full);
   const seen = await page.evaluate(GAUGE);
   await photo(name);
   const half = `+0${WORDS[lang].comma}5 · 10 min`;
   return [
     ...problem(seen.value !== `${shown}/10`, `compteur : « ${seen.value} »`),
     ...problem(parts < 20 && seen.next !== half, `la suite : « ${String(seen.next)} »`),
+    ...problem(seen.full !== full, `réserves pleines : ${String(seen.full)}`),
     ...problem(seen.lines > 1, "le compteur passe à la ligne"),
     ...problem(seen.out, "le compteur sort de l'écran ou touche son voisin"),
     ...problem(seen.sideways, "la page défile de côté"),
+  ];
+}
+
+async function steady(page, { full, lang, name, photo }) {
+  const heights = [];
+  const found = [];
+  for (const [parts, shown] of [
+    [14, "7"],
+    [13, `6${WORDS[lang].comma}5`],
+  ]) {
+    const shot = `${name}-${parts === 14 ? "entier" : "demie"}`;
+    found.push(...(await counter(page, { parts, full, shown, lang, name: shot, photo })));
+    heights.push((await page.evaluate(GAUGE)).header);
+  }
+  const [whole, half] = heights;
+  return [
+    ...found,
+    ...problem(whole !== half, `l'en-tête change de hauteur : ${String(whole)}, ${String(half)}`),
   ];
 }
 
@@ -144,8 +171,9 @@ async function news(page, { lang, photo }) {
 }
 
 const scenes = (comma) => [
-  { run: counter, name: "1-compteur-entier", parts: 14, shown: "7" },
-  { run: counter, name: "2-compteur-demie", parts: 13, shown: `6${comma}5` },
+  { run: steady, name: "1-sans-reserve-pleine", full: 0 },
+  { run: steady, name: "2-une-reserve-pleine", full: 1 },
+  { run: steady, name: "2-deux-reserves-pleines", full: 2 },
   { run: counter, name: "3-compteur-au-dela", parts: 25, shown: `12${comma}5` },
   { run: sending, name: "4-chasse", kind: "prey", parts: 13, price: `0${comma}5` },
   { run: sending, name: "5-attaque", kind: "rival", parts: 13, price: "1" },
@@ -172,7 +200,9 @@ alone(PORT, async (browser) => {
       };
       await openTrial(page, { base: BASE, tier: TIER, change: CHANGE, local });
       const photo = (shot) => shoot(page, OUT, size, `${lang}-${shot}`);
-      for (const { run, ...scene } of scenes(WORDS[lang].comma)) {
+      for (const { run, ...scene } of scenes(WORDS[lang].comma).filter(({ name }) =>
+        name.includes(PART),
+      )) {
         const problems = await run(page, { short: false, ...scene, lang, photo })
           .then(async (found) => [...found, ...(await tierProblems(page, TIER))])
           .catch((error) => [String(error)]);
