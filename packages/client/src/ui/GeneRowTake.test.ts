@@ -6,6 +6,8 @@ import { createElement } from "react";
 import type { ReactElement, ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { startBackKey } from "../game/backKey";
+import { phone } from "../game/backKey.fixture";
 import { geneGrid } from "../game/geneGrid";
 import { mountLive } from "../game/liveHooks.fixture";
 import { GeneGrid } from "./GeneGrid";
@@ -191,6 +193,19 @@ describe("la confirmation des gènes au clavier (F-11)", () => {
     view.set(takeProps(["swiftCilia", "digestivePouch"]));
     expect(part(view.tree(), "genes-take")).toBeDefined();
     expect(active).toBe("gene-digestivePouch");
+  });
+
+  it("devant « Choix définitif », le retour vaut « Revenir » : aucun gène n'est pris (ADR 0269)", () => {
+    const device = phone([], true, startBackKey);
+    device.touch();
+    const onTake = vi.fn();
+    const view = mountLive(GeneRowTake, { ...takeProps(), onTake }, attach);
+    press(view, "mutation-take");
+    expect(part(view.tree(), "mutation-confirm")).toBeDefined();
+    device.back();
+    expect(part(view.tree(), "mutation-confirm")).toBeUndefined();
+    expect(part(view.tree(), "mutation-take")).toBeDefined();
+    expect(onTake).not.toHaveBeenCalled();
   });
 
   it("la confirmation est un groupe nommé par son titre", () => {

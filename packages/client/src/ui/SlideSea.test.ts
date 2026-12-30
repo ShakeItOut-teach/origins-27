@@ -1,6 +1,8 @@
 import type * as React from "react";
 import type { ReactElement } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { startBackKey } from "../game/backKey";
+import { phone } from "../game/backKey.fixture";
 import { mountLive } from "../game/liveHooks.fixture";
 import { translate } from "../game/text";
 import type { PointerFacts } from "../game/useSlideDrag";
@@ -38,19 +40,20 @@ const at = (clientX: number, clientY: number): Pressed => ({
 function sea() {
   const calls: unknown[] = [];
   const none = (): void => undefined;
+  const onLeave = vi.fn();
   const mounted = mountLive(SlideSea, {
     lang: "fr",
     holding: { id: "cilia", swallow: () => false, release: none },
     handlers: { onPointerMove: none, onPointerUp: none, onPointerCancel: none },
     onGrip: (across: number, down: number) => calls.push(["grip", across, down]),
-    onLeave: none,
+    onLeave,
     onTouch: (across: number, down: number) => calls.push(["touch", across, down]),
     onNudge: (key: string) => calls.push(["nudge", key]),
   });
   const buttons = (walk(mounted.tree()) as ReactElement<Part>[]).filter(
     (one) => one.type === "button",
   );
-  return { calls, buttons };
+  return { calls, buttons, onLeave };
 }
 
 describe("la plaque qui se touche, un organite pris (ADR 0178, 0182)", () => {
@@ -84,6 +87,14 @@ describe("la plaque qui se touche, un organite pris (ADR 0178, 0182)", () => {
       button?.props.onClick(at(0, 0));
       expect(calls.at(-1), label).toEqual(["nudge", key]);
     }
+  });
+
+  it("le retour du téléphone repose l'organite soulevé (ADR 0269)", () => {
+    const device = phone([], true, startBackKey);
+    device.touch();
+    const { onLeave } = sea();
+    device.back();
+    expect(onLeave).toHaveBeenCalledOnce();
   });
 
   it("la plaque et les quatre boutons reçoivent le toucher sans reposer l'organite", () => {

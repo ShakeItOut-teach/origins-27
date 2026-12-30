@@ -17,6 +17,8 @@ import type * as React from "react";
 import type { ComponentProps, ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { startBackKey } from "../game/backKey";
+import { phone } from "../game/backKey.fixture";
 import { amountLabel } from "../game/cellFacts";
 import { mountLive } from "../game/liveHooks.fixture";
 import type { DescentRefused } from "../game/move";
@@ -191,6 +193,19 @@ describe("la fiche de la zone : « Redescendre » sous « Remonter » (ADR 0243)
     sheet.stay();
     expect(has(sheet.html(), "migrate-send")).toBe(true);
     expect(sheet.sent).toEqual([]);
+  });
+
+  it("devant « Redescendre », le retour vaut « Rester ici » (ADR 0269)", () => {
+    const device = phone([], true, startBackKey);
+    device.touch();
+    const sheet = open(player(2));
+    sheet.ask();
+    expect(has(sheet.html(), "descend-confirm")).toBe(true);
+    device.back();
+    expect(has(sheet.html(), "descend-confirm")).toBe(false);
+    expect(has(sheet.html(), "migrate-send")).toBe(true);
+    expect(sheet.sent).toEqual([]);
+    expect(sheet.closed).not.toHaveBeenCalled();
   });
 
   it("la confirmation dit qu'on perd la case où l'on s'est déplacé (F-13)", () => {

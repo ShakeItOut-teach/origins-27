@@ -4,6 +4,8 @@ import type { HeroId, Order } from "@o27/data";
 import type * as React from "react";
 import type { ReactElement } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { startBackKey } from "../game/backKey";
+import { phone } from "../game/backKey.fixture";
 import { mountLive } from "../game/liveHooks.fixture";
 import { reducedMotion } from "../game/motion";
 import { readTokens } from "../game/tokenSheet.fixture";
@@ -96,6 +98,18 @@ describe("la fiche garde le joueur d'un double appui (ADR 0173)", () => {
     expect(shown.hero()?.ready()).toBe(false);
     vi.advanceTimersByTime(ms("--dur-appear"));
     expect(shown.hero()?.ready()).toBe(true);
+  });
+
+  it("devant l'aperçu du héros dévoré, le retour revient au choix, puis à la fiche, sans rien dévorer (ADR 0269)", () => {
+    const device = phone([], true, startBackKey);
+    device.touch();
+    const shown = atPreview();
+    device.back();
+    expect(shown.preview()).toBeNull();
+    expect(shown.pick()).not.toBeNull();
+    device.back();
+    expect(shown.hero()).not.toBeNull();
+    expect(shown.sent).toEqual([]);
   });
 
   it("à l'ouverture de la fiche aussi, le premier appui attend qu'elle soit posée", () => {

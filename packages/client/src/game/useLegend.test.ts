@@ -3,6 +3,8 @@ import type * as React from "react";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
+import { startBackKey } from "./backKey";
+import { phone } from "./backKey.fixture";
 import { mountLive } from "./liveHooks.fixture";
 import { legendHandlers, useLegend } from "./useLegend";
 import type { LegendWays } from "./useLegend";
@@ -88,6 +90,17 @@ describe("la légende du « ? » (ADR 0146, G-60)", () => {
     renderToStaticMarkup(createElement(Probe));
     expect(seen.open).toBe(false);
     expect(seen.id).not.toBe("");
+  });
+
+  it("le retour du téléphone ferme le « ? » (ADR 0269)", () => {
+    const device = phone([], true, startBackKey);
+    device.touch();
+    const sheet = mountLive(() => useLegend(GESTURE), {});
+    const legend = () => sheet.tree() as ReturnType<typeof useLegend>;
+    legend().toggle();
+    expect(legend().open).toBe(true);
+    device.back();
+    expect(legend().open).toBe(false);
   });
 
   it("changer de fiche referme le « ? »", () => {

@@ -28,6 +28,13 @@ const ELSEWHERE: Readonly<Record<string, string>> = {
   "ui/TournamentMeetings.tsx": "un repli dans la page, pas une fenêtre",
 };
 
+const RED = /button-danger|pillButton\("danger"|kind: "danger"/;
+const CANCELS = /useBackKey\(|<PassageFrame\b/;
+const ASKED_BY: Readonly<Record<string, string>> = {
+  "../ui/DescentPart.tsx": "../ui/MigrateSheet.tsx",
+  "../ui/HeroDevour.tsx": "../ui/HeroSheet.tsx",
+};
+
 const uncovered = (sources: Readonly<Record<string, string>>): readonly string[] =>
   Object.entries(sources)
     .filter(([, text]) => OPENS.test(text) && !LEAVES.test(text))
@@ -51,6 +58,16 @@ describe("tout ce qui s'ouvre se ferme par le retour du téléphone (ADR 0269)",
       expect(uncovered({ "../ui/Neuve.tsx": text }), text).toEqual(["ui/Neuve.tsx"]);
       expect(uncovered({ "../ui/Neuve.tsx": `useBackKey(onClose);${text}` })).toEqual([]);
     }
+  });
+
+  it("une question rouge a sa propre fermeture, même dans une fiche déjà couverte", () => {
+    const red = Object.entries(files).filter(
+      ([path, text]) => path !== "./buttonKind.ts" && RED.test(text),
+    );
+    const closes = ([path]: readonly [string, string]): boolean =>
+      CANCELS.test(files[ASKED_BY[path] ?? path] ?? "");
+    expect(red.length).toBeGreaterThan(5);
+    expect(red.filter((one) => !closes(one)).map(([path]) => path)).toEqual([]);
   });
 
   it("seuls game/backKey.ts et la page de secours touchent à l'historique du navigateur", () => {

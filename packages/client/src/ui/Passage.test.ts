@@ -4,17 +4,20 @@ import type { ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { en, enLink, enPassage, fr, frLink, frPassage } from "@o27/data";
+import { startBackKey } from "../game/backKey";
+import { phone } from "../game/backKey.fixture";
 import type { KeptDesk } from "../game/keptDesk";
 import { mountLive } from "../game/liveHooks.fixture";
-import type { PassageDesk, PassageMove, PassageView } from "../game/passageDesk";
+import type { EraseView, PassageDesk, PassageMove, PassageView } from "../game/passageDesk";
 import type { PassageDoor } from "../game/passageDoor";
 import type { PassageSide } from "../game/passageText";
 import type { Lang } from "../game/text";
 import { declared } from "../game/sheetRules";
 import { readSheet } from "../game/tokenSheet.fixture";
-import { walk } from "./heldHooks.fixture";
+import { propsOf, walk } from "./heldHooks.fixture";
 import { InstallEntry } from "./InstallEntry";
 import { PassageEntry } from "./PassageEntry";
+import { PassageChoice, PassageErase } from "./PassageChoice";
 import { PassageCode } from "./PassageCode";
 import { PassageFrame } from "./PassageFrame";
 import { PassageInstall } from "./PassageInstall";
@@ -733,5 +736,35 @@ describe("l'entrée des Réglages", () => {
     expect(steps("other")).toContain("Ouvrez origins27.com dans Safari.");
     expect(steps("other")).toContain("Ouvrir comme app web");
     expect(steps("safari")).not.toContain("dans Safari");
+  });
+});
+
+describe("le retour du téléphone pendant le passage", () => {
+  const words = { lang: "fr", side: "app" } as const;
+  const erase: EraseView = { kind: "erase", keep: "here", coming: COMING, here: HERE };
+  const backOn = (part: { readonly tree: () => unknown }) => {
+    const device = phone([], true, startBackKey);
+    device.touch();
+    const frame = propsOf(part.tree(), PassageFrame);
+    if (frame === null) throw new Error("cadre absent");
+    left.push(mountLive(PassageFrame, frame).unmount);
+    device.back();
+    return device;
+  };
+
+  it("au passage, le retour vaut « Plus tard » devant le choix, et ne garde rien devant l'effacement (ADR 0269)", () => {
+    const [onKeep, onLater, onBack, onErase] = [vi.fn(), vi.fn(), vi.fn(), vi.fn()];
+    backOn(mountLive(PassageChoice, { words, games: erase, waits: null, onKeep, onLater }));
+    expect([onLater.mock.calls.length, onKeep.mock.calls.length]).toEqual([1, 0]);
+    backOn(mountLive(PassageErase, { words, view: erase, waits: null, onBack, onErase }));
+    expect([onBack.mock.calls.length, onErase.mock.calls.length]).toEqual([1, 0]);
+  });
+
+  it("pendant l'envoi, le retour n'annule ni n'efface : il prévient (ADR 0269)", () => {
+    const [onBack, onErase] = [vi.fn(), vi.fn()];
+    const sending = { words, view: erase, waits: "erase", onBack, onErase } as const;
+    const device = backOn(mountLive(PassageErase, sending));
+    expect([onBack.mock.calls.length, onErase.mock.calls.length]).toEqual([0, 0]);
+    expect(device.key.isLast()).toBe(true);
   });
 });
