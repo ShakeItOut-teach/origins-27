@@ -1,7 +1,7 @@
 /** Textes français : les notes de mise à jour (ADR 0100, point 8). */
 export const frUpdates = {
   "update.phoneBack":
-    "Le geste de retour du téléphone reste dans le jeu\u00A0: il ferme ce qui est ouvert, puis ramène à la Cellule. Là, un second retour quitte le jeu.",
+    "Le geste de retour du téléphone reste dans le jeu\u00A0: il ferme ce qui est ouvert, puis ramène à la Cellule. Là, quand le retour suivant quitte le jeu, une phrase vous prévient.",
   "update.privacyPage":
     "La page «\u00A0Règles et confidentialité\u00A0», dans «\u00A0Ma partie\u00A0», onglet Réglages, a changé\u00A0: le jeu garde {rhythmDays} jours un résumé de votre rythme de jeu, sans accuser ni punir personne.",
   "update.fightEssences":

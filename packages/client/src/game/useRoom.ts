@@ -24,7 +24,7 @@ export function useRoom(
     };
     write();
     const watch = new ResizeObserver(write);
-    watch.observe(node);
+    watch.observe(node, { box: "border-box" });
     return () => {
       watch.disconnect();
       root.style.removeProperty(name);

@@ -54,6 +54,13 @@ describe("les notes de mise à jour (ADR 0100, point 8)", () => {
     expect(en["update.leagueHours"]).toContain("but the last");
   });
 
+  it("le retour du téléphone : la note ne promet pas la sortie à tous (ADR 0269)", () => {
+    expect(fr["update.phoneBack"]).toContain("une phrase vous prévient");
+    expect(fr["update.phoneBack"]).not.toContain("un second retour quitte");
+    expect(en["update.phoneBack"]).toContain("a message warns you");
+    expect(en["update.phoneBack"]).not.toContain("a second back leaves");
+  });
+
   it("les hauts niveaux : plus chers, parfois plus longs ; la file garde son prix (ADR 0250)", () => {
     expect(fr["update.higherLevels"]).toMatch(
       /coûte un peu plus.*peut prendre plus de temps.*le chantier en cours ne changent pas.*en file garde son prix, mais peut durer plus longtemps/,

@@ -1,0 +1,10 @@
+.back-note {
+  position: fixed;
+  inset: env(safe-area-inset-top) 0 auto;
+  z-index: var(--layer-top);
+  width: fit-content;
+  margin: 0 auto;
+  padding: 0 var(--space-1);
+  background: var(--bar);
+  font: 600 var(--font-size-1) / var(--space-4) var(--font-text);
+}

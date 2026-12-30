@@ -672,11 +672,6 @@ p {
   gap: 4px;
 }
 
-.loss.is-chest {
-  border-color: var(--iodine);
-  color: var(--ink);
-}
-
 /* Palier 5 : les rivaux */
 .rivals {
   display: grid;
@@ -861,11 +856,6 @@ p {
 
 .season-next.is-danger strong {
   color: var(--eosin);
-}
-
-.event-tag {
-  font-family: var(--font-text);
-  font-weight: 600;
 }
 
 .banner-list,
@@ -1142,7 +1132,6 @@ a.button {
   max-height: 88dvh;
   overflow-y: auto;
   overscroll-behavior: contain;
-  -webkit-overflow-scrolling: touch;
 }
 
 /* Recherche militaire, espèce */
