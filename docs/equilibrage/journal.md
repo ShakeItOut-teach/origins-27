@@ -7233,7 +7233,7 @@ Les 31 attaques par jour ne sont donc pas un maximum. Ni les pillages entre huma
 
 **Le prix en jours de protéines gagnées**, de 4 000 à 10 000 puis 20 000 : dix visites 0,4 → 1,1 → 2,2 ; deux visites sans attaque 1,2 → 2,9 → 5,9.
 
-**Puissance finale du robot économe**, contre le même à 4 000 : quatre visites −3 %, deux visites −4 %, une visite −40 %, dix visites −2 % au pire. À 20 000 : −11 %, −15 %, −56 %. En attendant la recherche (jours 17 et 18), l'armée à deux visites tombe aux trois quarts à 10 000, à la moitié à 20 000.
+**Puissance finale du robot économe**, contre le même, dans le même monde, à 4 000 (médiane des 17 écarts) : quatre visites −3 %, deux visites −1 à −5 %, une visite −18 %, dix visites pareil. À 20 000 : −9 %, −4 à −15 %, −49 %, et −1 % au pire à dix visites. En attendant la recherche, l'armée du robot économe à deux visites tombe aux trois quarts à 10 000 (jours 15 et 16), à la moitié à 20 000 (jours 17 et 18).
 
 **Tout au rang 20**, 64 mondes, dix visites / grand pilleur / récolteur :
 

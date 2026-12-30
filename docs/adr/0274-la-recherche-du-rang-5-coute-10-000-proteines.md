@@ -12,12 +12,12 @@ Pas de nouvelle sauvegarde, pas de migration, aucune dépendance.
 Le propriétaire, le 30/12/2026, mot pour mot :
 
 - « Mets 20000 protéines pour les t5, la recherche je veux dire »
-- « Ok pour 10k », après le conseil ci-dessous.
+- « Ok pour 10k ». Il répondait à cette question, posée le même jour après le conseil ci-dessous, mot pour mot : « On met la recherche T5 à 10 000 ou à 20 000 protéines ? »
 
 La recherche coûtait 100 000 ATP, 100 000 lipides et 4 000 protéines. Il a raison sur le fond : 4 000 protéines, c'est moins d'une demi-journée de gains pour qui joue dix visites par jour, et ce prix n'arrêtait personne.
 Du rang 4 au rang 5, l'ATP et les lipides étaient multipliés par cinq, les protéines par deux.
 
-**Le conseil donné : 10 000 plutôt que 20 000.** À 20 000, les joueurs présents ne sentent presque rien, et ceux qui viennent une ou deux fois par jour perdent le rang 5 pour la saison ou l'ont trop tard pour s'en servir.
+**Le conseil donné : 10 000 plutôt que 20 000.** À 20 000, qui vient dix fois par jour ne sent presque rien. À deux visites, avec une attaque ou aucune, le rang 5 arrive quatre à cinq jours plus tard pour qui garde ses protéines, et parfois jamais pour qui les dépense. À une visite, il arrive vers le jour 24, ou jamais.
 
 ## Décision
 
@@ -27,7 +27,7 @@ Du rang 4 au rang 5, l'ATP et les lipides étaient multipliés par cinq, les pro
 
 ## Les mesures
 
-Deux robots, 17 mondes, jour où la recherche finit (médiane). Le robot du dépôt dépense ses protéines en cellules filles sans compter ; le robot économe les garde pour la recherche dès qu'elle est ouverte. Un humain est entre les deux.
+Deux robots dans les tableaux, 17 mondes, jour où la recherche finit (médiane). Le robot du dépôt dépense ses protéines en cellules filles sans compter ; le robot économe les garde pour la recherche dès qu'elle est ouverte. Un troisième robot, joué à 20 000 seulement, garde ses protéines plus tôt, dès que les quatre organites sont au niveau 14 : il finit jusqu'à deux jours avant le robot économe. Un humain peut faire autrement que les trois.
 
 | Joueur                            | ouverte | 4 000       | **10 000**      | 20 000           |
 | --------------------------------- | ------- | ----------- | --------------- | ---------------- |
@@ -50,14 +50,14 @@ Robot du dépôt / robot économe. Il ne finit jamais la recherche, sur 17 monde
 | une visite, une attaque    | 4 / 0    | 13 / 1   |
 | tous les autres            | 0 / 0    | 0 / 0    |
 
-**Puissance finale du robot économe**, comparée au même robot à 4 000 : à 10 000, 3 % de moins à quatre visites, 4 % à deux visites, **40 % à une visite** ; à 20 000, 11 %, 15 % et 56 %. À dix visites, 2 % de moins au pire, aux deux prix.
+**Puissance finale du robot économe**, comparée au même robot, dans le même monde, à 4 000 (médiane des 17 écarts) : à 10 000, 3 % de moins à quatre visites, 1 à 5 % à deux visites, **18 % à une visite** ; à 20 000, 9 %, 4 à 15 % et 49 %. À dix visites, rien ne change à 10 000, et 1 % de moins au pire à 20 000.
 
 **Les bornes de la saison tiennent.** Les 38 essais de `vitest.mondes.config.ts` et la suite complète ont été joués avec 10 000 : tout est vert. Avec 20 000, un essai de chaque rougit : dans deux mondes, le récolteur finit le même jour que le grand pilleur.
 
 ## Ce qui n'est pas prouvé
 
 - **Le pillage entre humains.** Les robots ne sont jamais pillés, et une attaque emporte jusqu'à 30 % des protéines. Garder 10 000 protéines plusieurs jours expose à les perdre ; ce n'est pas mesuré.
-- **Les vrais joueurs.** Aucune vraie partie n'a été lue. Les deux robots encadrent un humain, ils ne le remplacent pas.
+- **Les vrais joueurs.** Aucune vraie partie n'a été lue. Les robots donnent un ordre de grandeur, ils ne remplacent pas un humain.
 - **La saison en cours.** Les robots partent du jour 1 avec les règles d'aujourd'hui, pas du jour 8 des parties réelles.
 - **Les rations de la boutique d'alliance.** Elles donnent des protéines, et aucun robot n'en achète.
 
@@ -67,8 +67,8 @@ Robot du dépôt / robot économe. Il ne finit jamais la recherche, sur 17 monde
 
 - **Une recherche déjà lancée** à 4 000 finit à son heure et donne le rang 5. La partie ne garde que le rang et l'heure de fin, jamais le prix : rien n'est repris.
 - **Un rang 5 déjà acquis** reste acquis.
-- **Un joueur qui a entre 4 000 et 10 000 protéines** et n'a pas lancé la recherche doit attendre d'en avoir 10 000. Le 30/12/2026 est le jour 8 de la saison, et le robot le plus rapide n'ouvre cette recherche qu'au jour 11,3, le 1er janvier au soir : si le prix sort le 31 décembre, personne ne devrait être dans ce cas.
-- **Un site resté ouvert** garde l'ancien prix et peut allumer le bouton entre 4 000 et 10 000 protéines. Le serveur refuse, et la recherche disparaît de l'écran sans un mot. **On ne code rien pour cela** : la sauvegarde 55 du concours « Meilleur tueur » (`concours-tueur`) sort en même temps et fait proposer de recharger. **Ce prix ne sort donc pas sans elle.** Si l'ordre change, il faut d'abord dire ce refus à l'écran.
+- **Un joueur qui a entre 4 000 et 10 000 protéines** et n'a pas lancé la recherche doit attendre d'en avoir 10 000. Le 30/12/2026 est le jour 8 de la saison, et le robot le plus rapide n'ouvre cette recherche qu'au jour 10,5, le 1er janvier vers 4 h 40 à Paris : si le prix sort le 31 décembre, personne ne devrait être dans ce cas.
+- **Un site resté ouvert** garde l'ancien prix et peut allumer le bouton dès 4 000 protéines. L'ordre ne dit pas son prix : le serveur applique le sien, et le site n'apprend qu'il est trop vieux qu'à la réponse. Entre 4 000 et 10 000, le serveur refuse et ne prend rien ; à partir de 10 000, la recherche part et **10 000 protéines sont prises, alors que l'écran en annonçait 4 000**. Dans les deux cas, la sauvegarde 55 du concours « Meilleur tueur » (`concours-tueur`), qui sort en même temps, fait alors proposer de recharger. Elle arrête aussi ce site à sa première visite : au retour sur la page, ou au changement de jour. **On ne code rien pour cela**, et **ce prix ne sort pas sans elle** : sans la 55, le refus ferait disparaître la recherche sans un mot, et le site garderait l'ancien prix jusqu'à son rechargement. Si l'ordre change, il faut d'abord dire ce refus à l'écran.
 - **Un ordre gardé par un appareil hors ligne** ne dit jamais son prix : il est payé 10 000, ou refusé.
 
 ## La nouveauté
@@ -83,7 +83,7 @@ Une note datée du 31 décembre 2026, dans les deux langues : la recherche deman
 
 ## Mesurer (C-17)
 
-Rien à ajouter. L'ordre `researchRank` est déjà compté par jour, et le refus `insufficient` aussi. On regarde, autour du jour 15 et à la fin de la saison, combien de joueurs actifs ont le rang 5.
+Aucune mesure nouvelle : c'est un prix, pas une mécanique. Les compteurs existants ne disent pas combien de joueurs ont le rang 5 : `researchRank` est compté tous rangs mêlés, et le refus `insufficient` tous ordres mêlés. Aucune page de statistiques ne donne ce nombre. Autour du jour 15 et à la fin de la saison, il se lit à la main dans la base : `etat ->> 'troopRank'` dans `etats_joueur`, pour les joueurs vus dans `presences` les sept derniers jours.
 
 ## Preuves
 
