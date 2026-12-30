@@ -4,7 +4,7 @@ import { victoryOf } from "./experience";
 import { markOf } from "./fight-essences";
 import type { ContestWins, GameEvent, PlayerState } from "./types";
 
-const { bestWins } = BALANCE.contest.slain;
+const { bestWins, humanWins } = BALANCE.contest.slain;
 
 const NONE: ContestWins = { specimens: [], humans: {} };
 
@@ -31,7 +31,7 @@ function withHuman(
 ): ContestWins["humans"] {
   const kept = Object.entries({ ...humans, [side]: Math.max(force, humans[side] ?? 0) })
     .sort(([one, first], [other, second]) => second - first || (one < other ? -1 : 1))
-    .slice(0, bestWins)
+    .slice(0, humanWins)
     .sort(([one], [other]) => (one < other ? -1 : 1));
   return Object.fromEntries(kept);
 }

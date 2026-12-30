@@ -96,6 +96,14 @@ describe("le meilleur tueur compte les six plus belles victoires (ADR 0271)", ()
     expect(score(...Array.from({ length: 40 }, () => raid("o:1", 1000)))).toBe(6 * one);
   });
 
+  it("contre un Spécimen, la force envoyée compte autant que la garde", () => {
+    const sent = (own: number, foe: number) =>
+      score(raid("o:1", foe, { battle: { ...battle("attacker", foe, foe), attacker: side(own) } }));
+    expect(sent(5000, 4000)).toBe(775);
+    expect(sent(10_000, 8000)).toBe(1550);
+    expect(sent(25_000, 4000)).toBe(3600);
+  });
+
   it("une défaite, une attaque annulée, une proie ou le Léviathan ne comptent pas", () => {
     const lost = raid("o:1", 1000, { won: false });
     const told = { at: START, won: true, gained: 0, lost: 0, losses: 0, cancelled: false };
@@ -151,11 +159,13 @@ describe("un complice ne fait pas gagner (ADR 0271)", () => {
     expect(contestProgress(play(met, raid("o:3", 1500)))).toBe(base + 2 * 1.5 * base);
   });
 
-  it("un même humain compte une fois en attaque et une fois en défense, à son meilleur", () => {
+  it("contre les humains, une seule victoire compte, la plus belle, en attaque ou en défense", () => {
+    expect(BALANCE.contest.slain.humanWins).toBe(1);
     const again = (foe: number) => raid("o:2", foe, HUMAN);
     expect(score(specimen, again(100), again(300), again(200))).toBe(base + 300);
     const both = [again(100), repelled("o:2", 40, HUMAN), repelled("o:2", 30, HUMAN)];
-    expect(score(specimen, ...both)).toBe(base + 140);
+    expect(score(specimen, ...both)).toBe(base + 100);
+    expect(score(specimen, again(100), repelled("o:3", 200, HUMAN))).toBe(base + 200);
   });
 
   it("un ami ne rapporte rien, ni en attaque ni en défense", () => {
@@ -164,22 +174,24 @@ describe("un complice ne fait pas gagner (ADR 0271)", () => {
     expect(score(specimen, ...events)).toBe(base);
   });
 
-  it("douze complices n'apportent pas plus que les six places, et la partie n'en garde que six", () => {
-    const crowd = Array.from({ length: 12 }, (_, index) =>
+  it("douze complices n'apportent pas plus qu'une seule victoire humaine", () => {
+    const crowd = Array.from({ length: 12 }, (_, index) => [
       raid(`o:${String(index + 20)}`, 2000 + index, HUMAN),
-    );
+      repelled(`o:${String(index + 20)}`, 2000 + index, HUMAN),
+    ]).flat();
     const state = play(player(), specimen, ...crowd);
-    expect(contestProgress(state)).toBe(6 * base);
+    expect(contestProgress(state)).toBe(2 * base);
+    expect(contestProgress(state)).toBe(score(specimen, raid("o:20", 2000, HUMAN)));
     const { wins } = state.contest ?? {};
-    expect(Object.keys(wins?.humans ?? {})).toHaveLength(6);
-    expect(slainByHumans(wins)).toBe(5 * base);
+    expect(Object.keys(wins?.humans ?? {})).toHaveLength(1);
+    expect(slainByHumans(wins)).toBe(base);
   });
 
-  it("au-delà de six humains, la partie garde les plus forts, dans n'importe quel ordre", () => {
+  it("la partie garde la plus belle victoire humaine, dans n'importe quel ordre", () => {
     const foes = [10, 80, 30, 70, 20, 60, 50, 40];
     const events = foes.map((foe) => raid(`o:${String(foe)}`, foe, HUMAN));
-    expect(score(specimen, ...events)).toBe(base + 80 + 70 + 60 + 50 + 40);
-    expect(score(...[...events].reverse(), specimen)).toBe(base + 80 + 70 + 60 + 50 + 40);
+    expect(score(specimen, ...events)).toBe(base + 80);
+    expect(score(...[...events].reverse(), specimen)).toBe(base + 80);
   });
 });
 
@@ -268,9 +280,9 @@ describe("les victoires dans la sauvegarde (B-20)", () => {
     const read = deserializeState(SAVE_V55);
     expect(read.contest).toEqual({
       ...{ week: SLAIN, base: 0 },
-      wins: { specimens: [135, 80], humans: { "attack:o:11": 64, "defense:o:11": 240 } },
+      wins: { specimens: [135, 80], humans: { "defense:o:11": 240 } },
     });
-    expect(contestProgress(read)).toBe(135 + 80 + 64 + 135);
+    expect(contestProgress(read)).toBe(135 + 80 + 135);
     expect(serializeState(read)).toBe(SAVE_V55);
   });
 
