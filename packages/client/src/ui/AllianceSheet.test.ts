@@ -58,7 +58,15 @@ describe("la boutique de l'alliance", () => {
     expect(item(still, "instant")).toContain(idle);
     const working = render(
       "shop",
-      { construction: { organelle: "nursery", toLevel: 2, endsAt: NOW + 60_000, helped: false } },
+      {
+        construction: {
+          organelle: "nursery",
+          toLevel: 2,
+          endsAt: NOW + 60_000,
+          durationMs: 60_000,
+          helped: false,
+        },
+      },
       5000,
     );
     expect(working).toContain('data-testid="shop-instant"');

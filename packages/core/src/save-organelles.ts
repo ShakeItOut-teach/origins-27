@@ -3,7 +3,8 @@ import type { OrganelleId, ResourceId } from "@o27/data";
 import { contestTheme } from "./contest";
 import { playerScore } from "./power";
 import { isCount, isRecord } from "./save-guards";
-import { levelCost, levelDuration, topLevel } from "./stats";
+import { startedConstruction } from "./construction";
+import { levelCost, topLevel } from "./stats";
 import type { Construction, PlayerState } from "./types";
 import { seasonEndsAt } from "./unlock";
 
@@ -173,12 +174,7 @@ function levelsPaid(state: PlayerState, organelle: OrganelleId): Price {
 function startQueued(state: PlayerState): PlayerState {
   const [next, ...rest] = state.buildQueue;
   if (state.construction !== null || next === undefined) return state;
-  const endsAt = state.now + levelDuration(state, next.organelle, next.toLevel);
-  return {
-    ...state,
-    buildQueue: rest,
-    construction: { organelle: next.organelle, toLevel: next.toLevel, endsAt, helped: false },
-  };
+  return { ...state, buildQueue: rest, construction: startedConstruction(state, next, state.now) };
 }
 
 /** Une réserve et ce qui y est rendu, sans dépasser un entier sûr (règle B-31). */

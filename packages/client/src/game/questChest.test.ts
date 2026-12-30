@@ -75,6 +75,7 @@ describe("toucher le coffre d'une quête l'ouvre pour de bon (ADR 0177)", () => 
       organelle: "nucleus",
       toLevel: nucleus,
       endsAt: ready.now + 1,
+      durationMs: 1,
       helped: false,
     };
     const { sent, box, send } = desk({ ...ready, construction }, () => false, 1000);

@@ -156,7 +156,13 @@ describe("la durée des premiers rangs du Noyau (ADR 0140)", () => {
     const fresh = bare();
     const state: PlayerState = {
       ...fresh,
-      construction: { organelle: "nucleus", toLevel: 2, endsAt: T0 + 270_000, helped: false },
+      construction: {
+        organelle: "nucleus",
+        toLevel: 2,
+        endsAt: T0 + 270_000,
+        durationMs: 270_000,
+        helped: false,
+      },
     };
     const midway = advance(state, T0 + 200_000).state;
     expect(midway.organelles.nucleus).toBe(1);

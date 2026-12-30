@@ -71,6 +71,7 @@ export interface Construction {
   readonly organelle: OrganelleId;
   readonly toLevel: number;
   readonly endsAt: number;
+  readonly durationMs: number;
   /** Les alliés sont déjà venus aider : on ne les rappelle pas pour le même chantier. */
   readonly helped: boolean;
 }

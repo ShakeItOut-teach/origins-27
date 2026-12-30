@@ -24,7 +24,7 @@ const V51 = JSON.parse(SAVE_V51) as Save;
 const opened = (save: object) => deserializeState(JSON.stringify(save));
 
 describe("l'exemple figé de la version 51 : les essences du combat (B-20, ADR 0256)", () => {
-  it("se relit et se réécrit à l'identique", () => {
+  it("se relit, prend la durée de son chantier, et rien d'autre ne change", () => {
     const state = deserializeState(SAVE_V51);
     expect(state.heroes.essences).toEqual(ESSENCES);
     const raid = state.sorties.find((sortie) => sortie.type === "raid");
@@ -35,7 +35,8 @@ describe("l'exemple figé de la version 51 : les essences du combat (B-20, ADR 0
       gains: { revenge: 4, newFoe: 2 },
       waiting: 1,
     });
-    expect(serializeState(state)).toBe(SAVE_V51);
+    expect(state.construction?.durationMs).toBe(168_075);
+    expect(serializeState(state)).toBe(renumbered(SAVE_V51, 51));
   });
 
   it("une partie d'avant ne change que de numéro (C-16)", () => {

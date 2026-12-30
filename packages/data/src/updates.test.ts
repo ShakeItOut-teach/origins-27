@@ -43,6 +43,7 @@ const NOTE_ORDERS: readonly (readonly [UpdateId, OrderType])[] = [
   ["fightEssences", "followHero"],
   ["raidRevenge", "sendRaid"],
   ["higherLevels", "upgrade"],
+  ["steadyWorksite", "research"],
 ];
 
 const orderTier = (order: OrderType) =>

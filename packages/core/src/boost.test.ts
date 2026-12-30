@@ -15,7 +15,13 @@ const working = (leftMs: number, boostMs: number, more: Partial<PlayerState> = {
   return {
     ...base,
     ...{ tier: 8, boostMs, nextRaidAt: null },
-    construction: { organelle: "wall", toLevel: 4, endsAt: NOW + leftMs, helped: true },
+    construction: {
+      organelle: "wall",
+      toLevel: 4,
+      endsAt: NOW + leftMs,
+      durationMs: leftMs,
+      helped: true,
+    },
     research: { evolution: "venom", toLevel: 2, endsAt: NOW + leftMs },
     ...{ troopRank: 2, rankResearch: { rank: 3, endsAt: NOW + leftMs } },
     ...more,
@@ -147,7 +153,13 @@ describe("finir d'un coup", () => {
     const state: PlayerState = {
       ...base,
       organelles: { ...base.organelles, wall: 7 },
-      construction: { organelle: "wall", toLevel: 8, endsAt: NOW + 3 * HOUR, helped: true },
+      construction: {
+        organelle: "wall",
+        toLevel: 8,
+        endsAt: NOW + 3 * HOUR,
+        durationMs: 3 * HOUR,
+        helped: true,
+      },
       buildQueue: [{ organelle: "wall", toLevel: 9, paid: { sugar: 0, bricks: 0 } }],
     };
     const [hour] = boostChoices(state, "construction");

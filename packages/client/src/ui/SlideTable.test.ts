@@ -171,7 +171,13 @@ describe("le tableau en grille d'icônes (ADR 0150)", () => {
     const base = player();
     const state: PlayerState = {
       ...base,
-      construction: { organelle: "mitochondrion", toLevel: 5, endsAt: NOW + 90_000, helped: false },
+      construction: {
+        organelle: "mitochondrion",
+        toLevel: 5,
+        endsAt: NOW + 90_000,
+        durationMs: 90_000,
+        helped: false,
+      },
     };
     const markup = tile(grid(state), "mitochondrion");
     expect(markup).toContain(`class="slide-tile-level">${formatTimer(90_000, "fr")}<`);

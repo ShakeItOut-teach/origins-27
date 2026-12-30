@@ -193,7 +193,7 @@ describe("ce que donne un niveau d'un organite", () => {
 
   it("un chantier ou une file : le gain annoncé est celui du niveau que la fiche vend", () => {
     const building = (organelle: OrganelleId, toLevel: number): Partial<PlayerState> => ({
-      construction: { organelle, toLevel, endsAt: NOW + 1000, helped: false },
+      construction: { organelle, toLevel, endsAt: NOW + 1000, durationMs: 1000, helped: false },
     });
     const core = player({}, building("nucleus", 7));
     expect(soldLevel(core, "nucleus")).toBe(8);
@@ -241,7 +241,10 @@ describe("ce que donne un niveau d'un organite", () => {
   it("le dernier niveau en chantier : son gain, rien au-delà", () => {
     const top = maxLevelOf(player(), "mitochondrion");
     const last = { organelle: "mitochondrion", toLevel: top, endsAt: NOW + 1000 } as const;
-    const state = player({ mitochondrion: top - 1 }, { construction: { ...last, helped: false } });
+    const state = player(
+      { mitochondrion: top - 1 },
+      { construction: { ...last, durationMs: 1000, helped: false } },
+    );
     expect(soldLevel(state, "mitochondrion")).toBe(top);
     expect(steps(state, "mitochondrion")["production:sugar"]?.[1]).toBe(
       productionRate(player({ mitochondrion: top }), "sugar"),

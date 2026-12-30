@@ -114,7 +114,13 @@ describe("les accélérateurs du robot (ADR 0200)", () => {
     research: { evolution: EVOLUTION_IDS[0], toLevel: 2, endsAt: minutes(count) },
   });
   const construction = (count: number): Partial<PlayerState> => ({
-    construction: { organelle: "vacuole", toLevel: 2, helped: false, endsAt: minutes(count) },
+    construction: {
+      organelle: "vacuole",
+      toLevel: 2,
+      helped: false,
+      endsAt: minutes(count),
+      durationMs: minutes(count) - START,
+    },
   });
   const target = (...running: Partial<PlayerState>[]) =>
     boostTarget(

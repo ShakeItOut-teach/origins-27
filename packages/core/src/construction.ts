@@ -3,8 +3,19 @@ import { RESOURCE_IDS } from "@o27/data";
 import type { OrganelleId } from "@o27/data";
 import { organelleOpen } from "./open-organelles";
 import { levelCost, levelDuration, plannedLevel, queueHasRoom, upgradeBlock } from "./stats";
-import type { GameEvent, OrderErrorCode, PlayerState } from "./types";
+import type { Construction, GameEvent, OrderErrorCode, PlayerState } from "./types";
 import { openUndo } from "./undo-window";
+
+interface Works {
+  readonly organelle: OrganelleId;
+  readonly toLevel: number;
+}
+
+export function startedConstruction(state: PlayerState, works: Works, at: number): Construction {
+  const durationMs = levelDuration(state, works.organelle, works.toLevel);
+  const { organelle, toLevel } = works;
+  return { organelle, toLevel, endsAt: at + durationMs, durationMs, helped: false };
+}
 
 type Outcome =
   | { readonly state: PlayerState; readonly events: readonly GameEvent[] }
@@ -32,7 +43,8 @@ function startConstruction(state: PlayerState, organelle: OrganelleId, toLevel: 
       events: [{ type: "constructionQueued", at: state.now, organelle, toLevel }],
     };
   }
-  const endsAt = state.now + levelDuration(state, organelle, toLevel);
+  const construction = startedConstruction(state, { organelle, toLevel }, state.now);
+  const { endsAt } = construction;
   const started: PlayerState = {
     ...state,
     resources: {
@@ -40,7 +52,7 @@ function startConstruction(state: PlayerState, organelle: OrganelleId, toLevel: 
       sugar: state.resources.sugar - cost.sugar,
       bricks: state.resources.bricks - cost.bricks,
     },
-    construction: { organelle, toLevel, endsAt, helped: false },
+    construction,
   };
   const paid = { sugar: cost.sugar, bricks: cost.bricks, proteins: 0 };
   return {

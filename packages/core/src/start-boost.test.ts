@@ -25,7 +25,13 @@ const opened = (count: number, state = born()): PlayerState => {
 
 const building = (state: PlayerState, leftMs: number): PlayerState => ({
   ...state,
-  construction: { organelle: "nucleus", toLevel: 2, endsAt: state.now + leftMs, helped: true },
+  construction: {
+    organelle: "nucleus",
+    toLevel: 2,
+    endsAt: state.now + leftMs,
+    durationMs: leftMs,
+    helped: true,
+  },
 });
 
 const HOUR_ORDER: Order = { type: "useBoost", target: "construction" };

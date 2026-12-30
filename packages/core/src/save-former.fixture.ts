@@ -1,7 +1,8 @@
+import type { OrganelleId } from "@o27/data";
 import { SAVE_VERSION } from "./save-version";
-import { createPlayer } from "./player";
+import { createPlayer, deserializeState } from "./player";
 import type { PlayerState } from "./types";
-import { levelCost } from "./stats";
+import { levelCost, levelDuration } from "./stats";
 
 type Raw = Record<string, unknown>;
 
@@ -117,6 +118,23 @@ function withFirstRaid(former: string): string {
   );
 }
 
+interface Works extends Raw {
+  readonly organelle: OrganelleId;
+  readonly toLevel: number;
+  readonly endsAt: number;
+}
+
+export function withDuration(text: string, read: PlayerState): string {
+  const save = JSON.parse(text) as Raw & { readonly construction: Works | null };
+  if (save.construction === null) return text;
+  const { organelle, toLevel, endsAt, ...rest } = save.construction;
+  const durationMs = Math.max(levelDuration(read, organelle, toLevel), endsAt - read.now);
+  return JSON.stringify({
+    ...save,
+    construction: { organelle, toLevel, endsAt, durationMs, ...rest },
+  });
+}
+
 export function inThisVersion(former: string): string {
   return withoutJunctions(
     withFirstRaid(former).replace(/("sharedUpkeep":\d+)\}/, '$1,"donations":0,"helping":0}'),
@@ -128,9 +146,16 @@ export function inThisVersion(former: string): string {
     );
 }
 
-export function renumbered(former: string, version: number): string {
-  return inThisVersion(former).replace(
-    `"version":${String(version)}`,
-    `"version":${String(SAVE_VERSION)}`,
+export function renumbered(
+  former: string,
+  version: number,
+  read: PlayerState = deserializeState(former),
+): string {
+  return withDuration(
+    inThisVersion(former).replace(
+      `"version":${String(version)}`,
+      `"version":${String(SAVE_VERSION)}`,
+    ),
+    read,
   );
 }

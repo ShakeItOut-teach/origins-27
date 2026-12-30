@@ -282,7 +282,13 @@ describe("la mesure des héros passe par le serveur", () => {
   function building(): unknown {
     const base = createPlayer(42, START, AT, { worldSeed: 27, slot: 0 });
     const toLevel = base.organelles.nucleus + 1;
-    const construction = { organelle: "nucleus", toLevel, endsAt: AT + 1000, helped: true };
+    const construction = {
+      organelle: "nucleus",
+      toLevel,
+      endsAt: AT + 1000,
+      durationMs: 1000,
+      helped: true,
+    };
     return JSON.parse(JSON.stringify({ ...base, construction })) as unknown;
   }
 

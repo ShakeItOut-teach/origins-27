@@ -6,6 +6,7 @@ import {
   createPlayer,
   deserializeState,
   heroArmyPercent,
+  levelDuration,
   heroHousePercent,
   heroSlotBonusIn,
   modifierPercent,
@@ -139,7 +140,8 @@ describe("une partie de la version 34 reçoit son Symbiosome (B-20)", () => {
     const before = JSON.parse(SAVE_V34_TAMING) as PlayerState;
     const state = deserializeState(SAVE_V34_TAMING);
     expect(state.organelles.symbiosome).toBe(1);
-    expect(state.construction).toEqual(before.construction);
+    const durationMs = levelDuration(state, "symbiosome", 2);
+    expect(state.construction).toEqual({ ...before.construction, durationMs });
     expect(state.undo).toEqual(before.undo);
   });
 

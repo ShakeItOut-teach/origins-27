@@ -19,7 +19,13 @@ const wall = (goal: BoostGoal, level = 4) => ({
 });
 
 const LONG_NEXT: Partial<PlayerState> = {
-  construction: { organelle: "wall", toLevel: 8, endsAt: AT + 3 * HOUR, helped: true },
+  construction: {
+    organelle: "wall",
+    toLevel: 8,
+    endsAt: AT + 3 * HOUR,
+    durationMs: 3 * HOUR,
+    helped: true,
+  },
   buildQueue: [{ organelle: "wall", toLevel: 9, paid: { sugar: 0, bricks: 0 } }],
 };
 
@@ -28,7 +34,13 @@ function served(hours: number, change: Partial<PlayerState> = {}) {
   const state: PlayerState = {
     ...born,
     ...{ tier: 9, boostMs: hours * HOUR, nextRaidAt: AT + 30 * DAY_MS },
-    construction: { organelle: "wall", toLevel: 4, endsAt: AT + 3 * HOUR, helped: true },
+    construction: {
+      organelle: "wall",
+      toLevel: 4,
+      endsAt: AT + 3 * HOUR,
+      durationMs: 3 * HOUR,
+      helped: true,
+    },
     buildQueue: [{ organelle: "wall", toLevel: 5, paid: { sugar: 0, bricks: 0 } }],
     ...change,
   };
@@ -56,7 +68,13 @@ describe("useBoost, par le serveur (ADR 0219)", () => {
     store({
       ...JSON.parse(serializeState(createPlayer(7, AT, AT, { worldSeed: 27, slot: 3 }))),
       ...{ tier: 1, counters: { ...createPlayer(7, AT, AT).counters, harvests: 10 } },
-      construction: { organelle: "nucleus", toLevel: 2, endsAt: AT + 10 * 60_000, helped: true },
+      construction: {
+        organelle: "nucleus",
+        toLevel: 2,
+        endsAt: AT + 10 * 60_000,
+        durationMs: 10 * 60_000,
+        helped: true,
+      },
     });
     const finish = { ...HOUR_ORDER, through: { goal: "finish", what: "nucleus", level: 2 } };
     expect(await send(1, finish)).toMatchObject(refusal("noBoost"));
@@ -228,7 +246,13 @@ describe("useBoost sur la recherche d'un niveau des cellules filles, par le serv
   it("un site resté ouvert : ses ordres laissent la recherche, et la partie garde sa forme (C-16)", async () => {
     const { send, kept } = served(40, {
       ...searching(23 * HOUR),
-      construction: { organelle: "wall", toLevel: 4, endsAt: AT + 3 * HOUR, helped: true },
+      construction: {
+        organelle: "wall",
+        toLevel: 4,
+        endsAt: AT + 3 * HOUR,
+        durationMs: 3 * HOUR,
+        helped: true,
+      },
     });
     expect(await send(1, HOUR_ORDER)).toMatchObject(DONE);
     const before = kept();

@@ -18,6 +18,8 @@ const prepare = ({ tier, change, lang }) => `(() => {
       const state = JSON.parse(raw);
       state.tier = ${String(tier)};
       ${change}
+      if (state.construction)
+        state.construction.durationMs ??= Math.max(0, 2 * (state.construction.endsAt - state.now));
       localStorage.setItem("o27.partie-essai.v1", JSON.stringify(state));
     }
     return;

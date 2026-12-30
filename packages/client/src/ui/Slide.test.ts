@@ -244,7 +244,13 @@ describe("la lame de la cellule (ADR 0134)", () => {
     const paid = { sugar: 0, bricks: 0 };
     const markup = layer({
       ...player(tier),
-      construction: { organelle: "nucleus", toLevel: 3, endsAt: NOW + 90_000, helped: false },
+      construction: {
+        organelle: "nucleus",
+        toLevel: 3,
+        endsAt: NOW + 90_000,
+        durationMs: 90_000,
+        helped: false,
+      },
       buildQueue: [{ organelle: "nucleus", toLevel: 4, paid }],
     });
     expect(markup).toMatch(/data-testid="slide-core"><span[^>]*data-testid="slot-timer"/);
@@ -257,7 +263,13 @@ describe("la lame de la cellule (ADR 0134)", () => {
     expect(
       layer({
         ...early,
-        construction: { organelle: "nucleus", toLevel: 3, endsAt: NOW + 90_000, helped: false },
+        construction: {
+          organelle: "nucleus",
+          toLevel: 3,
+          endsAt: NOW + 90_000,
+          durationMs: 90_000,
+          helped: false,
+        },
       }),
     ).not.toContain('data-testid="slide-core"');
   });

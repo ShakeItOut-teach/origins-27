@@ -102,7 +102,15 @@ describe("ce que chaque bâtiment abrite (ADR 0104, décision 3A)", () => {
   it("un bâtiment en chantier ne suffit pas : il faut qu'il soit bâti", () => {
     const building = player(
       {},
-      { construction: { organelle: "plasmid", toLevel: 1, endsAt: NOW + HOUR, helped: true } },
+      {
+        construction: {
+          organelle: "plasmid",
+          toLevel: 1,
+          endsAt: NOW + HOUR,
+          durationMs: HOUR,
+          helped: true,
+        },
+      },
     );
     expect(refusal(building, { type: "buyMutation" })).toEqual(missing("plasmid"));
   });

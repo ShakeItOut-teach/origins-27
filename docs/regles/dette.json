@@ -15,8 +15,7 @@
     },
     "C-03/fichier": {
       "packages/client/src/App.tsx": 162,
-      "packages/client/src/cell/draw.ts": 189,
-      "packages/core/src/player.ts": 22
+      "packages/client/src/cell/draw.ts": 189
     },
     "C-03/fonction": {
       "packages/bots/src/human.ts › simulateHuman": 220,
@@ -26,7 +25,7 @@
       "packages/client/src/game/store.ts › createStore": 39,
       "packages/client/src/ui/StatsPanel.tsx › StatsPanel": 42,
       "packages/core/src/player.ts › deserializeState": 2,
-      "packages/core/src/player.ts › serializeState": 34,
+      "packages/core/src/player.ts › serializeState": 26,
       "packages/core/src/versus.ts › resolveDuel": 106
     },
     "C-03/parametres": {
@@ -332,7 +331,7 @@
       "packages/client/src/game/slideLook.test.ts": 3,
       "packages/client/src/game/slideLook.ts": 17,
       "packages/client/src/game/slideSteps.test.ts": 2,
-      "packages/client/src/game/slideSteps.ts": 22,
+      "packages/client/src/game/slideSteps.ts": 17,
       "packages/client/src/game/soundCues.test.ts": 1,
       "packages/client/src/game/soundCues.ts": 27,
       "packages/client/src/game/soundMeasure.ts": 8,
@@ -885,7 +884,7 @@
       "packages/core/src/paths.test.ts": 27,
       "packages/core/src/paths.ts": 78,
       "packages/core/src/pigment.test.ts": 1,
-      "packages/core/src/player.ts": 25,
+      "packages/core/src/player.ts": 24,
       "packages/core/src/politics.test.ts": 3,
       "packages/core/src/politics.ts": 26,
       "packages/core/src/power.test.ts": 8,

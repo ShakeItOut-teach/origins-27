@@ -36,7 +36,7 @@ const linesOf = (sheet: Parameters<typeof QueueSheet>[0]): (string | undefined)[
 };
 const running: PlayerState = {
   ...empty,
-  construction: { organelle: "vacuole", toLevel: 7, endsAt: 5000, helped: false },
+  construction: { organelle: "vacuole", toLevel: 7, endsAt: 5000, durationMs: 5000, helped: false },
 };
 
 const items = new Map<string, string>();

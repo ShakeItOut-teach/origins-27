@@ -44,6 +44,7 @@ describe("l'Emballeur et l'Estomac quittent les sauvegardes (ADR 0136)", () => {
       organelle: "plasmid",
       toLevel: 4,
       endsAt: before.now + levelDuration(state, "plasmid", 4),
+      durationMs: levelDuration(state, "plasmid", 4),
       helped: false,
     });
     expect(state.buildQueue).toEqual([]);
@@ -180,7 +181,8 @@ describe("l'Emballeur et l'Estomac quittent les sauvegardes (ADR 0136)", () => {
     });
     const before = raw();
     const state = deserializeState(text);
-    expect(state.construction).toEqual(construction);
+    const durationMs = 3_600_000;
+    expect(state.construction).toEqual({ ...construction, durationMs });
     expect(state.buildQueue).toEqual([
       { organelle: "receptor", toLevel: 6, paid: { sugar: 30_000, bricks: 40_000 } },
     ]);

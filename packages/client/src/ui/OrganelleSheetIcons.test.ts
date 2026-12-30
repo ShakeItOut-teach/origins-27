@@ -56,6 +56,7 @@ const building = {
   organelle: "mitochondrion" as const,
   toLevel: 4,
   endsAt: NOW + 24 * MINUTE,
+  durationMs: 24 * MINUTE,
   helped: false,
 };
 
@@ -176,7 +177,13 @@ describe("le « ? » de la fiche", () => {
       ...{ tier: 8, troopRank: 2 },
       organelles: { ...base.organelles, nursery: 2 },
       resources: { sugar: amount, bricks: amount, proteins: amount },
-      construction: { organelle: "nursery", toLevel: 3, endsAt: NOW + 24 * MINUTE, helped: false },
+      construction: {
+        organelle: "nursery",
+        toLevel: 3,
+        endsAt: NOW + 24 * MINUTE,
+        durationMs: 24 * MINUTE,
+        helped: false,
+      },
     };
     const born = (from: PlayerState, troop: TroopId): PlayerState => {
       const step = applyOrder(from, { type: "trainTroop", troop, count: 2 }, from.now);
@@ -254,7 +261,13 @@ describe("le « ? » de la fiche", () => {
     // L'unique « ? » du Centrosome nomme aussi la partie organite : niveau, chantier, file, prix.
     const busy: PlayerState = {
       ...{ ...nursery, ...BOOSTS_OPEN },
-      construction: { organelle: "nursery", toLevel: 3, endsAt: NOW + 24 * MINUTE, helped: false },
+      construction: {
+        organelle: "nursery",
+        toLevel: 3,
+        endsAt: NOW + 24 * MINUTE,
+        durationMs: 24 * MINUTE,
+        helped: false,
+      },
       boostMs: 2 * BOOST_MS,
     };
     const help = helpOf(busy);

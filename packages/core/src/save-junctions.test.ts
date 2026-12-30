@@ -76,6 +76,7 @@ describe("les Jonctions quittent les sauvegardes (ADR 0201)", () => {
       organelle: "mitochondrion",
       toLevel: 7,
       endsAt: now + levelDuration(read, "mitochondrion", 7),
+      durationMs: levelDuration(read, "mitochondrion", 7),
       helped: false,
     });
     expect(read.buildQueue).toEqual([buildQueue[2]]);
@@ -151,7 +152,9 @@ describe("les Jonctions quittent les sauvegardes (ADR 0201)", () => {
     const other = variant((save) => {
       save.construction = construction;
     });
-    expect(deserializeState(other).construction).toEqual(construction);
+    const kept = deserializeState(other);
+    const durationMs = 404_800;
+    expect(kept.construction).toEqual({ ...construction, durationMs });
     const none = variant((save) => {
       save.organelles.junctions = 0;
       save.presence.organelles.junctions = 0;

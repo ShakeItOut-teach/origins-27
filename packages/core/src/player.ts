@@ -21,7 +21,8 @@ import { readQuests, writeQuests } from "./save-quests";
 import { readSorties, writeSorties } from "./save-sorties";
 import { readPaths, writeIntels, writePaths, writeTroops } from "./save-paths";
 import { KNOWN_VERSIONS, readTraining, writeTraining } from "./save-births";
-import { migratedOrganelles, readOrganelles } from "./save-organelles";
+import { migratedWithConstruction, writeConstruction } from "./save-construction";
+import { readOrganelles } from "./save-organelles";
 import { PLACE_ID, readReports, writeReports } from "./save-reports";
 import { writeDonations } from "./save-donations";
 import { noDuels } from "./duels";
@@ -42,14 +43,7 @@ import {
   writeExtras,
   writeWhere,
 } from "./save-parts";
-import type {
-  DailyRecord,
-  Escort,
-  HumanIntel,
-  Construction,
-  QueuedBuild,
-  PlayerState,
-} from "./types";
+import type { DailyRecord, Escort, HumanIntel, QueuedBuild, PlayerState } from "./types";
 
 function fill<K extends string>(keys: readonly K[], value: number): Record<K, number> {
   return Object.fromEntries(keys.map((key) => [key, value])) as Record<K, number>;
@@ -169,15 +163,7 @@ export function serializeState(state: PlayerState): string {
     now: state.now,
     resources: pick(RESOURCE_IDS, state.resources),
     organelles: pick(ORGANELLE_IDS, state.organelles),
-    construction:
-      state.construction === null
-        ? null
-        : {
-            organelle: state.construction.organelle,
-            toLevel: state.construction.toLevel,
-            endsAt: state.construction.endsAt,
-            helped: state.construction.helped,
-          },
+    construction: writeConstruction(state.construction),
     mutations: state.mutations,
     mutationOffer: state.mutationOffer,
     counters: pick(COUNTER_IDS, state.counters),
@@ -250,18 +236,6 @@ function readMutations(value: unknown): MutationId[] {
     if (found === undefined) throw new TypeError("sauvegarde invalide : mutation inconnue");
     return found;
   });
-}
-
-function readConstruction(value: unknown): Construction | null {
-  if (value === null) return null;
-  if (!isRecord(value)) throw new TypeError("sauvegarde invalide : chantier");
-  const organelle = ORGANELLE_IDS.find((id) => id === value.organelle);
-  const { toLevel, endsAt } = value;
-  if (organelle === undefined || !isCount(toLevel) || !isCount(endsAt)) {
-    throw new TypeError("sauvegarde invalide : chantier");
-  }
-  // Une sauvegarde d'avant les alliances : personne n'était encore venu aider.
-  return { organelle, toLevel, endsAt, helped: value.helped === true };
 }
 
 function readQueue(value: unknown): QueuedBuild[] {
@@ -389,7 +363,7 @@ export function deserializeState(text: string, world?: WorldPlace): PlayerState 
     throw new TypeError("sauvegarde invalide : carte");
   }
   const extras = readExtras(raw);
-  return migratedOrganelles(version, {
+  return migratedWithConstruction(version, raw.construction, {
     version: SAVE_VERSION,
     ...readPaths(raw),
     // Avant les alliances : aucune bannière (le moteur en donnera une le moment venu).
@@ -445,7 +419,7 @@ export function deserializeState(text: string, world?: WorldPlace): PlayerState 
     resources: readCounts<ResourceId>(RESOURCE_IDS, raw.resources, beforeHunt ? ["proteins"] : []),
     // Les bâtiments : ceux venus depuis, et les quatre de la version 24 (ADR 0104).
     organelles: readOrganelles(raw.organelles, version, tier),
-    construction: readConstruction(raw.construction),
+    construction: null,
     mutations: readMutations(raw.mutations),
     mutationOffer: raw.mutationOffer === null ? null : readMutations(raw.mutationOffer),
     // Avant les classements : rien de pillé ni de repoussé n'avait été compté.

@@ -582,8 +582,8 @@ describe("une visite règle la file sans se bloquer (B-12, B-28, B-29, ADR 0161)
     if (stored === null) throw new Error("partie attendue");
     const carol = deserializeState(stored.state);
     const toLevel = carol.organelles.nucleus + 1;
-    const construction = { organelle: "nucleus", toLevel, endsAt: carol.now + 1, helped: true };
-    const state = JSON.stringify({ ...carol, construction });
+    const works = { organelle: "nucleus", toLevel, endsAt: carol.now + 1, durationMs: 1 };
+    const state = JSON.stringify({ ...carol, construction: { ...works, helped: true } });
     await repo.commit({
       playerId: CAROL,
       expectedVersion: stored.version,

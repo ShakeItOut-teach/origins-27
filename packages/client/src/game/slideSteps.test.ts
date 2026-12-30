@@ -34,6 +34,7 @@ describe("le chantier vivant (ADR 0134) : la gravure s'encre au rythme du minute
             organelle: "mitochondrion",
             toLevel: 1,
             endsAt: base.now + left,
+            durationMs: total,
             helped: false,
           },
         },
@@ -45,6 +46,18 @@ describe("le chantier vivant (ADR 0134) : la gravure s'encre au rythme du minute
     expect(at(total * 3)).toBe(0);
     // Un autre organite n'est pas en chantier.
     expect(buildProgress(base, "vacuole")).toBeNull();
+  });
+
+  it("un bonus de durée pris en plein chantier ne fait pas reculer la gravure", () => {
+    const base = player(1);
+    const started = applyOrder(base, { type: "build", organelle: "mitochondrion" }, base.now);
+    if (!started.ok) throw new Error(started.error);
+    const total = levelDuration(base, "mitochondrion", 1);
+    const halfway = { ...started.state, now: base.now + total / 2 };
+    const quicker = { ...halfway, mutations: [...halfway.mutations, "quickDivision" as const] };
+    expect(levelDuration(quicker, "mitochondrion", 1)).toBeLessThan(total);
+    expect(buildProgress(halfway, "mitochondrion")).toBeCloseTo(0.5);
+    expect(buildProgress(quicker, "mitochondrion")).toBe(buildProgress(halfway, "mitochondrion"));
   });
 });
 

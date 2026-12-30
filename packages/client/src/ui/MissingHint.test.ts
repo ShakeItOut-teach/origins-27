@@ -42,7 +42,13 @@ describe("ce qui manque, et quand ce sera prêt", () => {
   it("le Réticulum en chantier : tout arrive seul, « prêt dans … »", () => {
     const text = words(
       player({
-        construction: { organelle: "ribosome", toLevel: 1, endsAt: 31_000, helped: false },
+        construction: {
+          organelle: "ribosome",
+          toLevel: 1,
+          endsAt: 31_000,
+          durationMs: 31_000,
+          helped: false,
+        },
       }),
     );
     expect(text).toContain("prêt dans");

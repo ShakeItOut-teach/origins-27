@@ -28,7 +28,13 @@ const HOUR = 3_600_000;
 const working: PlayerState = {
   ...createPlayer(7, NOW - 9 * 24 * HOUR, NOW, { worldSeed: 27, slot: 4 }),
   ...{ tier: 8, boostMs: 135 * HOUR, nextRaidAt: null },
-  construction: { organelle: "wall", toLevel: 4, endsAt: NOW + 3 * HOUR, helped: true },
+  construction: {
+    organelle: "wall",
+    toLevel: 4,
+    endsAt: NOW + 3 * HOUR,
+    durationMs: 3 * HOUR,
+    helped: true,
+  },
   research: { evolution: "venom", toLevel: 2, endsAt: NOW + 3 * HOUR },
   rankResearch: { rank: 3, endsAt: NOW + 3 * HOUR },
 };
@@ -288,7 +294,13 @@ describe("un « Finir » refusé dit pourquoi (F-05, G-38)", () => {
     for (const listener of heard) listener(finish, "nothingToBoost");
     sheet.become({
       ...working,
-      construction: { organelle: "wall", toLevel: 5, endsAt: NOW + 9 * HOUR, helped: true },
+      construction: {
+        organelle: "wall",
+        toLevel: 5,
+        endsAt: NOW + 9 * HOUR,
+        durationMs: 9 * HOUR,
+        helped: true,
+      },
     });
     expect(sheet.told()).toBe("Rien n’a été dépensé\u00A0: ce chantier n’était plus en cours.");
   });

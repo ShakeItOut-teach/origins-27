@@ -19,7 +19,8 @@ import { moveArrives } from "./moves";
 import { leagueStep } from "./league";
 import { trackReports } from "./reports";
 import { BALANCE, PLACE_RESOURCE, SEASON_DAYS, TROOP_IDS } from "@o27/data";
-import { capacity, levelDuration, modifierPercent } from "./stats";
+import { capacity, modifierPercent } from "./stats";
+import { startedConstruction } from "./construction";
 import { partyOf, partySize, resolveHunt } from "./hunt";
 import { ensureQuests, renewQuests, trackQuests } from "./quests";
 import { announceRaid, resolveIncoming } from "./incoming";
@@ -42,13 +43,10 @@ import { rankResearchDone } from "./troop-ranks";
 function startNext(state: PlayerState, at: number, done: GameEvent): Step {
   const [next, ...rest] = state.buildQueue;
   if (next === undefined) return { state, events: [done] };
-  const endsAt = at + levelDuration(state, next.organelle, next.toLevel);
+  const construction = startedConstruction(state, next, at);
+  const { endsAt } = construction;
   return {
-    state: {
-      ...state,
-      buildQueue: rest,
-      construction: { organelle: next.organelle, toLevel: next.toLevel, endsAt, helped: false },
-    },
+    state: { ...state, buildQueue: rest, construction },
     events: [
       done,
       { type: "constructionStarted", at, organelle: next.organelle, toLevel: next.toLevel, endsAt },

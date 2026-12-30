@@ -19,7 +19,13 @@ function former(version: number) {
       tier: 9,
       resources: STOCK,
       organelles: { ...born.organelles, nucleus: 6, junctions: 1 },
-      construction: { organelle: "junctions", toLevel: 2, endsAt: AT + DAY_MS, helped: true },
+      construction: {
+        organelle: "junctions",
+        toLevel: 2,
+        endsAt: AT + DAY_MS,
+        durationMs: DAY_MS,
+        helped: true,
+      },
       buildQueue: [
         { organelle: "junctions", toLevel: 3, paid: PAID },
         { organelle: "vacuole", toLevel: 5, paid: { sugar: 1, bricks: 1 } },

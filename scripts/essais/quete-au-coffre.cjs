@@ -76,7 +76,8 @@ async function restart(page, { trip, finished = [], building = null }) {
     for (const index of ${JSON.stringify(finished)})
       state.quests.items[index].progress = state.quests.items[index].target;
     if (${String(building)} !== null) state.construction = {
-      organelle: "mitochondrion", toLevel: 8, endsAt: state.now + ${String(building)}, helped: true,
+      organelle: "mitochondrion", toLevel: 8, endsAt: state.now + ${String(building)},
+      durationMs: ${String(building)}, helped: true,
     };
     sessionStorage.setItem("essai-partie", JSON.stringify(state));
     sessionStorage.setItem("essai-voyage", JSON.stringify(${JSON.stringify(trip)}));
