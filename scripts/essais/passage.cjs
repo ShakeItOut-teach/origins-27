@@ -2,7 +2,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { sleep } = require("../video/navigateur.cjs");
 const { makeStates } = require("./amis-serveur.cjs");
-const { alone, byId, keyboard, shoot, touch } = require("./gestes.cjs");
+const { NOTE, alone, back, byId, keyboard, noteWrong, shoot, touch } = require("./gestes.cjs");
 const { NO_TUTORIAL, load } = require("./partie.cjs");
 const { CODE, SAFARI, SCENES, TEXT, USUAL } = require("./passage-etats.cjs");
 
@@ -141,6 +141,7 @@ async function play(page, scene, visit) {
   await page.before(
     server({ ...scene, ...{ passage, replies, agent, visit, lang: LANG, local: NO_TUTORIAL } }),
   );
+  if (scene.back === true) await page.goto("about:blank");
   if (scene.game === true) await load(page, `${BASE}/`);
   else await page.goto(`${BASE}/`);
   const { is: expected = "passage-type" } = scene;
@@ -162,6 +163,9 @@ async function play(page, scene, visit) {
   await page.evaluate(
     `document.querySelector('${byId("passage-entry")}')?.scrollIntoView({ block: "center" })`,
   );
+  if (scene.back !== true) return;
+  await page.tapAt(100, 12);
+  await back(page);
 }
 
 async function check(page, scene) {
@@ -174,6 +178,7 @@ async function check(page, scene) {
   for (const word of words) if (!text.includes(word)) found.push(`« ${word} » manque`);
   const has = (selector) => page.evaluate(`document.querySelector('${selector}') !== null`);
   if (also !== null && !(await has(byId(also)))) found.push(`${also} manque`);
+  if (scene.back === true) found.push(...noteWrong(await page.evaluate(NOTE)));
   if (alert && !(await has('[role="alert"]'))) found.push("le refus ne se dit pas");
   const pressed = `(({ disabled, innerText }) => disabled && innerText.endsWith("…"))(document.querySelector('${byId(waits)}') ?? {})`;
   if (waits !== null && !(await page.evaluate(pressed)))

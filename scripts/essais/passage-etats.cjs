@@ -158,6 +158,10 @@ const BROWSER_SCENES = {
   "10b-navigateur-envoi-en-attente": {
     ...{ ...SENDING, replies: { donner: "never" }, is: "passage-confirm", waits: "passage-yes" },
   },
+  "10c-navigateur-envoi-en-attente-retour": {
+    ...{ ...SENDING, replies: { donner: "never" }, is: "passage-confirm", waits: "passage-yes" },
+    ...{ back: true, also: "back-note" },
+  },
   "11-navigateur-prete": { ...SENDING, is: "passage-ready" },
   "11b-navigateur-prete-sans-reponse": {
     ...{ ...SENDING, replies: { reprendre: 500 }, is: "passage-lost" },

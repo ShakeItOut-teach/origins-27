@@ -1,12 +1,14 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { open, sleep } = require("../video/navigateur.cjs");
-const { byId, FROZEN } = require("./gestes.cjs");
+const { PAGE, makeStates, stub } = require("./amis-serveur.cjs");
+const { FROZEN, NOTE, back, byId, noteWrong } = require("./gestes.cjs");
 const { NO_TUTORIAL, load, openTrial } = require("./partie.cjs");
 
 const BASE = process.argv[2] ?? "http://127.0.0.1:5173";
 const OUT = process.argv[3] ?? null;
 const LANG = process.argv[4] ?? "fr";
+const ONLY = process.argv[5] ?? "";
 const PORT = 9650 + (LANG === "en" ? 1 : 0);
 
 const SIZES = [
@@ -54,24 +56,6 @@ const GAME = `
       ...{ membrane: 0, reinforcements: 0, sharedUpkeep: 0, donations: 0, helping: 0 },
     },
   };`;
-
-const SEEN = `[...document.querySelectorAll('[data-testid="back-note"]')].map((note) => {
-  const box = note.getBoundingClientRect();
-  return {
-    text: note.textContent,
-    inside: box.left >= 0 && box.right <= innerWidth && box.bottom <= innerHeight,
-    front: getComputedStyle(note).zIndex,
-  };
-})[0] ?? null`;
-
-async function back(page) {
-  const key = { key: "ArrowLeft", code: "ArrowLeft", windowsVirtualKeyCode: 37 };
-  for (const type of ["rawKeyDown", "keyUp"])
-    await page.call("Input.dispatchKeyEvent", {
-      ...{ type, ...key, nativeVirtualKeyCode: 37, isSystemKey: true, modifiers: 1 },
-    });
-  await sleep(700);
-}
 
 async function hold(page, selector) {
   const [x, y] = await page.evaluate(`(() => {
@@ -145,21 +129,54 @@ async function walk(page, [name, taps], shot) {
     if (!(await page.evaluate(`location.origin === ${JSON.stringify(BASE)}`)))
       throw new Error(`${name} : sorti du jeu sans prévenir au retour ${String(step)}`);
     await say(`retour ${String(step)}`);
-    note = await page.evaluate(SEEN);
+    note = await page.evaluate(NOTE);
     if (step === 1) await shot(`${name}-retour`);
   }
-  if (note === null) throw new Error(`${name} : la phrase ne vient jamais`);
-  if (!note.inside) throw new Error(`${name} : la phrase déborde`);
+  const wrong = noteWrong(note);
+  if (wrong.length > 0) throw new Error(`${name} : ${wrong.join(" ; ")}`);
   if (!(await page.evaluate("document.querySelector('[role=dialog]') === null")))
     throw new Error(`${name} : une fenêtre reste ouverte`);
   return { lines, note };
+}
+
+async function reading(page, shot) {
+  const height = () => page.evaluate("Math.round(scrollY)");
+  const wrong = [];
+  await tap(page, "tab-season");
+  await tap(page, "rubric-contest");
+  await tap(page, "help-open");
+  await tap(page, "glyph-close");
+  await page.evaluate("scrollTo(0, 900)");
+  await sleep(300);
+  const read = await height();
+  if (read < 100) return ["la page du Concours ne défile pas assez pour l'essai"];
+  await page.evaluate(
+    `document.querySelector('${byId("help-open")}').focus({ preventScroll: true })`,
+  );
+  await page.tap(byId("help-open"));
+  await sleep(900);
+  await back(page);
+  if ((await height()) !== read)
+    wrong.push(`fiche fermée : ${String(read)} devient ${String(await height())}`);
+  await page.evaluate(
+    `document.querySelector('${byId("rubric-gazette")}').scrollIntoView({ block: "center" })`,
+  );
+  await sleep(300);
+  const left = await height();
+  await page.tap(byId("rubric-gazette"));
+  await sleep(900);
+  await back(page);
+  const found = await height();
+  if (found !== left) wrong.push(`rubrique d'avant : ${String(left)} devient ${String(found)}`);
+  await shot("concours-relu");
+  return wrong;
 }
 
 async function leaves(page, shot) {
   await tap(page, "tab-cell");
   await page.evaluate("void (window.essaiMemePage = true)");
   await back(page);
-  const note = await page.evaluate(SEEN);
+  const note = await page.evaluate(NOTE);
   const isKept = await page.evaluate("window.essaiMemePage === true");
   await shot("phrase");
   await back(page);
@@ -167,57 +184,100 @@ async function leaves(page, shot) {
   return { note, isKept, isOut: !(await page.evaluate("window.essaiMemePage === true")) };
 }
 
-async function film(browser, size, shot) {
-  const page = await browser.page({ ...size, scale: 2, mobile: true });
-  await page.call("Emulation.setUserAgentOverride", { userAgent: ANDROID });
-  await page.before(`localStorage.clear(); localStorage.setItem("o27.langue", "${LANG}")`);
-  await load(page, `${BASE}/?vitesse=60`);
-  await sleep(2500);
-  await page.tapAt(size.width / 2, 12);
+async function newPage(browser, size) {
+  const mobile = size.width < 700;
+  const page = await browser.page({ ...size, scale: 2, mobile });
+  if (mobile) await page.call("Emulation.setUserAgentOverride", { userAgent: ANDROID });
+  await page.call("Network.enable");
+  await page.call("Network.setBlockedURLs", { urls: ["*supabase.co*", "*origins27.com*"] });
+  return page;
+}
+
+async function pressBack(page) {
+  await page.tapAt(100, 12);
   await page.evaluate("void (window.essaiMemePage = true)");
   await back(page);
-  const note = await page.evaluate(SEEN);
+  const note = await page.evaluate(NOTE);
   const isKept = await page.evaluate("window.essaiMemePage === true");
+  return isKept ? noteWrong(note) : ["sorti du jeu sans prévenir"];
+}
+
+async function film(browser, size, shot) {
+  const page = await newPage(browser, size);
+  await page.before(`localStorage.clear(); localStorage.setItem("o27.langue", "${LANG}")`);
+  await page.goto("about:blank");
+  await load(page, `${BASE}/?vitesse=60`);
+  await sleep(2500);
+  const wrong = (await pressBack(page)).map((one) => `film : ${one}`);
   await shot(page, "film");
+  await page.tap(byId("arrival-descend"));
+  await sleep(600);
+  await page.tap(byId("arrival-skip"));
+  await sleep(900);
+  if (!(await page.evaluate(`document.querySelector('${byId("opening-start")}') !== null`)))
+    wrong.push("la naissance ne paraît pas");
+  wrong.push(...(await pressBack(page)).map((one) => `naissance : ${one}`));
+  await shot(page, "naissance");
   await page.close();
-  return { note, isKept };
+  return wrong;
+}
+
+async function sanction(browser, size, { shot, visit }) {
+  const page = await newPage(browser, size);
+  const told = { sanction: { id: 1, sorte: "avertissement" } };
+  const scene = { lang: LANG, visit, page: PAGE, word: null, local: NO_TUTORIAL, told };
+  await page.before(stub(scene));
+  await page.goto("about:blank");
+  await load(page, `${BASE}/`);
+  await sleep(2500);
+  const wrong = await pressBack(page);
+  if (!(await page.evaluate(`document.querySelector('${byId("sanction")}') !== null`)))
+    wrong.push("la fenêtre manque");
+  await shot(page, "sanction");
+  await page.close();
+  return wrong.map((one) => `sanction : ${one}`);
 }
 
 async function main() {
+  const states = await makeStates();
+  const visit = states.build(9);
+  await states.close();
   const browser = await open(PORT);
   const wrong = [];
   try {
-    for (const size of SIZES) {
-      const mobile = size.width < 700;
-      const page = await browser.page({ ...size, scale: 2, mobile });
-      if (mobile) await page.call("Emulation.setUserAgentOverride", { userAgent: ANDROID });
+    for (const size of SIZES.filter(({ width }) => ONLY === "" || String(width) === ONLY)) {
+      const page = await newPage(browser, size);
       const shoot = async (from, name) => {
         if (OUT === null) return;
         const file = `${LANG}-${name}-${String(size.width)}.jpg`;
         fs.writeFileSync(path.join(OUT, file), await from.shot(82));
       };
       const shot = (name) => shoot(page, name);
-      if (mobile) {
-        const seen = await film(browser, size, shoot);
-        console.log(`${String(size.width)} film : ${JSON.stringify(seen)}`);
-        if (!seen.isKept || seen.note === null) wrong.push(`${String(size.width)} : film`);
-      }
+      const early = [
+        ...(await film(browser, size, shoot)),
+        ...(await sanction(browser, size, { shot: shoot, visit })),
+      ];
+      wrong.push(...early.map((one) => `${String(size.width)} ${one}`));
       await openTrial(page, { base: BASE, tier: 12, change: GAME, local: LOCAL });
       for (const one of WALKS) {
         try {
           const { lines, note } = await walk(page, one, shot);
           console.log(`\n${String(size.width)} ${one[0]} : ${note.text}\n  ${lines.join("\n  ")}`);
         } catch (error) {
+          console.log(`${String(size.width)} ${error.message}`);
           wrong.push(`${String(size.width)} ${error.message}`);
           await shot(`${one[0]}-echec`);
           await load(page, `${BASE}/`);
           await sleep(2500);
         }
       }
+      const read = await reading(page, shot);
+      wrong.push(...read.map((one) => `${String(size.width)} lecture : ${one}`));
       const end = await leaves(page, shot);
       console.log(`${String(size.width)} sortie : ${JSON.stringify(end)}`);
-      if (!end.isKept || !end.isOut || end.note === null)
+      if (!end.isKept || !end.isOut)
         wrong.push(`${String(size.width)} : le second retour ne sort pas`);
+      wrong.push(...noteWrong(end.note).map((one) => `${String(size.width)} sortie : ${one}`));
       await page.close();
     }
   } finally {

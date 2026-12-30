@@ -2,7 +2,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { sleep } = require("../video/navigateur.cjs");
 const { makeStates } = require("./amis-serveur.cjs");
-const { alone, byId, shoot, touch } = require("./gestes.cjs");
+const { NOTE, alone, back, byId, noteWrong, shoot, touch } = require("./gestes.cjs");
 const { NO_TUTORIAL, load } = require("./partie.cjs");
 
 const BASE = process.argv[2] ?? "http://127.0.0.1:5173";
@@ -64,6 +64,7 @@ const SCENES = {
     ...{ arrives: false, open: SETTINGS, show: "account-email", tier: HERE },
     ...{ locks: false, has: ["account-email"] },
   },
+  "18-session-perdue-retour": { ...LOST, back: true, has: ["session-lost", "back-note"] },
 };
 
 const server = (scene) => `(() => {
@@ -128,6 +129,7 @@ async function play(page, scene, visits) {
   await page.call("Network.setBlockedURLs", { urls: ["*supabase.co*", "*origins27.com*"] });
   const { lost = false, arrives = !lost, locks = true, path: at = "" } = scene;
   await page.before(server({ arrives, lost, locks, visits, lang: LANG, local: NO_TUTORIAL }));
+  if (scene.back === true) await page.goto("about:blank");
   if (lost) await page.goto(`${BASE}/`);
   else await load(page, `${BASE}/${at}`);
   await sleep(2500);
@@ -142,6 +144,9 @@ async function play(page, scene, visits) {
       `document.querySelector('${byId(scene.show)}')?.scrollIntoView({ block: "center" })`,
     );
   await sleep(scene.word === undefined ? 300 : 2000);
+  if (scene.back !== true) return;
+  await page.tapAt(100, 12);
+  await back(page);
 }
 
 async function check(page, scene) {
@@ -150,6 +155,7 @@ async function check(page, scene) {
   for (const id of scene.has ?? []) if ((await count(id)) === 0) found.push(`${id} manque`);
   for (const id of scene.misses ?? []) if ((await count(id)) > 0) found.push(`${id} est là`);
   const tier = await page.evaluate(`document.querySelector("main.page")?.dataset.tier`);
+  if (scene.back === true) found.push(...noteWrong(await page.evaluate(NOTE)));
   if (scene.tier !== null && tier !== String(scene.tier)) found.push(`palier ${String(tier)}`);
   return found;
 }

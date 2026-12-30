@@ -58,6 +58,61 @@ async function touch(page, selector, index = 0) {
   return found;
 }
 
+async function back(page) {
+  const arrow = { ...key("ArrowLeft", 37), nativeVirtualKeyCode: 37 };
+  for (const type of ["rawKeyDown", "keyUp"])
+    await page.call("Input.dispatchKeyEvent", {
+      ...{ type, ...arrow, isSystemKey: true, modifiers: 1 },
+    });
+  await sleep(700);
+}
+
+const NOTE = `(() => {
+  const note = document.querySelector('[data-testid="back-note"]');
+  if (note === null) return null;
+  const at = note.getBoundingClientRect();
+  const crosses = (box) => box.width > 0 && box.height > 0 &&
+    box.left < at.right - 2 && box.right > at.left + 2 && box.top < at.bottom - 2 && box.bottom > at.top + 2;
+  const room = note.parentElement.closest('[aria-modal="true"], .passage-page') ?? document;
+  const isSeen = (one) => note !== one && !note.contains(one) && one.closest(".sr-only, [hidden]") === null &&
+    getComputedStyle(one).clipPath === "none" &&
+    one.checkVisibility({ opacityProperty: true, visibilityProperty: true });
+  const isRound = (one) => one.offsetWidth === one.offsetHeight &&
+    parseFloat(getComputedStyle(one).borderTopLeftRadius) * 2 >= one.offsetWidth;
+  const meets = (one) => {
+    const box = one.getBoundingClientRect();
+    if (!isRound(one)) return crosses(box);
+    const [x, y] = [box.left + box.width / 2, box.top + box.height / 2];
+    const far = [x - Math.min(Math.max(x, at.left), at.right), y - Math.min(Math.max(y, at.top), at.bottom)];
+    return Math.hypot(...far) < box.width / 2;
+  };
+  const covers = [...room.querySelectorAll("button, a, input")].filter((one) => isSeen(one) && meets(one))
+    .map((one) => one.dataset.testid ?? one.className);
+  const words = document.createTreeWalker(room === document ? document.body : room, NodeFilter.SHOW_TEXT);
+  for (let text = words.nextNode(); text !== null; text = words.nextNode()) {
+    if (text.data.trim() === "" || !isSeen(text.parentElement)) continue;
+    const range = document.createRange();
+    range.selectNodeContents(text);
+    if ([...range.getClientRects()].some(crosses)) covers.push("« " + text.data.trim().slice(0, 40) + " »");
+  }
+  const { lineHeight, height } = getComputedStyle(note);
+  return {
+    text: note.textContent,
+    inside: at.left >= 0 && at.right <= innerWidth && at.top >= 0 && at.bottom <= innerHeight && height === lineHeight,
+    room: room === document ? "page" : (room.dataset.testid ?? room.className),
+    place: [at.left, at.top, at.right, at.bottom].map(Math.round),
+    covers,
+  };
+})()`;
+
+const noteWrong = (note) => {
+  if (note === null) return ["la phrase ne vient pas"];
+  return [
+    ...(note.inside ? [] : ["la phrase déborde ou va à la ligne"]),
+    ...note.covers.map((one) => `la phrase couvre ${one}`),
+  ];
+};
+
 async function reveal(page, id) {
   await page.evaluate(`document.querySelector('${byId(id)}')
     ?.scrollIntoView({ block: "center" })`);
@@ -201,6 +256,8 @@ const cropped = `(() => {
 })()`;
 
 module.exports = {
+  NOTE,
+  back,
   cropped,
   FROZEN,
   SIZES,
@@ -218,6 +275,7 @@ module.exports = {
   key,
   keyboard,
   layout,
+  noteWrong,
   openBuilding,
   reveal,
   shoot,

@@ -156,11 +156,13 @@ const state = `(() => {
 
 async function reload(page) {
   const entry = "[navigation.currentEntry.index, history.state]";
-  const [writing] = await page.evaluate(entry);
+  const [writing, held] = await page.evaluate(entry);
   await page.evaluate("void setTimeout(() => location.reload(), 0)");
   await sleep(4000);
   const [index, mark] = await page.evaluate(entry);
-  return index === writing - 1 && mark === null ? [] : ["un retour de trop après rechargement"];
+  return held !== null && index === writing && mark === held
+    ? []
+    : ["les entrées changent après rechargement"];
 }
 
 async function touchThrough(page, selector) {
