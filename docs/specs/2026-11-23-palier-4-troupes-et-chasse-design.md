@@ -126,9 +126,9 @@ toucher double la force du groupe, et la plus forte l'emporte.
 | Chasseuse          | 30 sucres, 20 s                                                |
 | Cuirassée          | 20 sucres + 10 briques, 20 s                                   |
 | Rapide             | 25 sucres + 5 briques, 20 s                                    |
-| Proie proche       | force 6, 5 protéines, 1 minute, 0,5 énergie                    |
-| Proie moyenne      | force 15, 15 protéines, 3 minutes, 0,5 énergie                 |
-| Proie lointaine    | force 35, 40 protéines, 10 minutes, 0,5 énergie                |
+| Proie proche       | force 6, 5 protéines, 1 minute, 1 énergie                      |
+| Proie moyenne      | force 15, 15 protéines, 3 minutes, 2 énergies                  |
+| Proie lointaine    | force 35, 40 protéines, 10 minutes, 3 énergies                 |
 | Fenêtre du toucher | 8 secondes                                                     |
 | Mutation suivante  | 20 protéines, puis 50, puis 100                                |
 

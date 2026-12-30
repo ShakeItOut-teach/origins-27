@@ -7131,11 +7131,16 @@ ajouté. L'ankylosaure reste à 62/56.
 
 **Mesure de l'étude**, faite sur `d13dd335` avant ce code, avec les mêmes prix. Jour où tout est au rang 20, 88 mondes :
 
-| Réglage                                                | dix visites | grand pilleur | grand pilleur sorti avant le 23 / après le 25 | huit mondes au hasard cassent une borne |
-| ------------------------------------------------------ | ----------- | ------------- | --------------------------------------------- | --------------------------------------- |
-| avant                                                  | 22,6        | 22,4          | 6 / 1                                         | 19 %                                    |
-| **énergie seule**                                      | **23,3**    | **23,5**      | **0 / 9**                                     | **53 %**                                |
-| avec le concours de trois jours, 10 coffres au premier | 23,5        | 23,8          | 0 / 6                                         | 45 %                                    |
+| Réglage                                                      | dix visites | grand pilleur | grand pilleur sorti avant le 23 / après le 25 | huit mondes au hasard cassent une borne |
+| ------------------------------------------------------------ | ----------- | ------------- | --------------------------------------------- | --------------------------------------- |
+| avant                                                        | 22,6        | 22,4          | 6 / 1                                         | 19 %                                    |
+| **énergie seule**                                            | **23,3**    | **23,5**      | **0 / 9**                                     | **53 %**                                |
+| énergie, et concours de trois jours avec ses lots (ADR 0271) | 23,4        | 23,7          | 2 / 2                                         | 14 %                                    |
+
+**L'énergie seule casse aussi une borne des huit mondes de la CI** : dix visites, tout au rang 20 au jour 26 dans l'un d'eux, pour 25 au plus. Avec le concours, les huit mondes tiennent. L'énergie ne sort donc pas sans lui.
+
+Lots du concours : 10 coffres et 5 heures de production au premier, puis 4, 4, 3 et 2 heures. **Les 14 % sont en partie de la chance** : 88 autres mondes donnent 49 %. Sur les 176 réunis : 32 %, contre 22 % avant ; tout au rang 20 aux
+jours 23,3 et 23,7. L'énergie seule n'a pas été jouée sur les 88 autres. Ces mesures paient le « meilleur tueur », que la première étape du concours ne paie pas encore.
 
 Trois robots « sans limite », qui attaquent tant qu'il reste de l'énergie, ont été ajoutés pour l'étude. Attaques par jour, jours 8 à 20, neuf mondes, et puissance finale, 17 mondes (neuf à quatre visites) :
 
@@ -7147,9 +7152,22 @@ Trois robots « sans limite », qui attaquent tant qu'il reste de l'énergie, on
 
 Les robots habituels gardent leur nombre d'attaques et leur puissance : dix visites sans attaque, 197 000 → 198 000.
 
-**À surveiller.** Le grand pilleur finit un jour plus tard ; la cause n'est pas isolée. Les protéines dorment à la fin chez qui attaque sans limite (68 000 → 347 000).
-Un humain peut être pillé plus vite, avec la même limite par semaine.
+Autres effets, mêmes robots sans limite, neuf mondes, avant → maintenant ; pillage aux jours 8 à 20 :
 
-**Pas mesuré :** les pillages entre humains, un robot qui chasse d'abord pendant le premier jour, une armée géante dont le joueur s'arrête.
+| Sans limite                    | dix visites        | quatre visites     | deux visites      |
+| ------------------------------ | ------------------ | ------------------ | ----------------- |
+| ATP et lipides pillés par jour | 1,4 → 3,2 millions | 1,2 → 2,0 millions | 0,5 → 1,0 million |
+| niveau du meilleur héros       | 12,1 → 15,7        | 8,9 → 12,8         | 5,9 → 9,1         |
+| essences de combat, par saison | 128 → 163          | 123 → 148          | 118 → 143         |
+| rivaux différents attaqués     | 57 → 89            | 49 → 77            | 47 → 82           |
+
+Chaque rival battu pour la première fois donne un accélérateur. Le grand pilleur, à six attaques : essences 114 → 126, même butin à peu près.
+**Deux visites tout en attaques battent dix visites sans attaque dans 84 % des duels, au lieu de 5 %.**
+
+**À surveiller.** Le grand pilleur finit un jour plus tard ; la cause n'est pas isolée. Les protéines dorment à la fin chez qui attaque sans limite à dix visites (68 000 → 347 000). Dix visites sans attaque : la faim touche 2 parties
+sur 17 au lieu de 0, trop peu pour conclure. Un humain peut être pillé plus vite : la limite par semaine ne change pas pour ses ressources, et ses troupes perdues n'en ont pas.
+
+**Pas mesuré :** l'énergie achetée à la boutique d'alliance, qu'aucun robot n'achète : 150 crédits pour 5 points, sans limite, soit 35 à 50 points par jour avec les dons et les aides, et jusqu'à 70 avec la recherche des dons au plus haut.
+Les 31 attaques par jour ne sont donc pas un maximum. Ni les pillages entre humains, un robot qui chasse d'abord pendant le premier jour, une armée géante dont le joueur s'arrête.
 
 **Pour rejouer :** `C:/Users/thier/Desktop/origins-27/reports/energie-moins-chere/mesures` et `…/concours-trois-jours/mesures/energie`, hors du dépôt.

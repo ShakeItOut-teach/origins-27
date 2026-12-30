@@ -13,9 +13,11 @@ d'un gain d'énergie : l'énergie monte d'un demi-point toutes les dix minutes).
 Le propriétaire, le 30/12/2026, mot pour mot :
 
 - « Passons la conso d'énergie à un plus faible taux. 0.5 pour la chasse 1 pour les ennemies robots ou humains »
-- « Les événements, on laisse 2. » Il répondait à la question : laisser à 2 les prédateurs de l'océan, que le jeu appelle aussi « chasse ».
+- « Les événements, on laisse 2. » Il répondait à cette question, mot pour mot : « Prédateurs de l'océan : le jeu les appelle aussi « chasse », mais ils coûtent 2. On les laisse à 2 ? Mon conseil : oui, sinon ceux qui n'attaquent jamais
+  grimpent trop facilement au classement. » Reposée en court juste avant sa réponse : « Prédateurs de l'océan : on les laisse à 2 d'énergie ? » Claude lit « les événements » comme les prédateurs et les événements, et le lui a redit.
 
-L'étude lui avait conseillé la chasse à 1, pour éviter les demi-points. Il a gardé 0,5.
+La demande sur la chasse et l'attaque est venue avant l'étude. L'étude conseillait la chasse à 1, pour éviter les demi-points ; sa relecture a montré qu'elle ne prouvait pas que cela revenait au même. Claude est donc resté à la demande, 0,5,
+et le lui a dit le même jour, sans lui poser la question.
 
 ## Décision
 
@@ -65,14 +67,18 @@ Le facteur 2 et la version 54 sont écrits en dur dans ce module : ils décriven
 - **La récolte automatique** garde 6 points et repart jauge pleine. Essayé avec les anciens et les nouveaux chiffres, sur douze parties de quarante heures (trois places, deux paliers, avec et sans première
   heure, récoltes à la main et rappels compris) : mêmes départs à la même seconde, mêmes points entiers toutes les sept minutes.
 - **La relance manquée** se retente toutes les vingt minutes (choix de Claude). Son délai était le temps d'un gain : laissé tel quel, il serait tombé à dix minutes, et une absence aurait coûté deux fois plus de calcul.
-- **La mesure de l'attaque offerte** (`raidFirstTired`) compte toujours les joueurs qui n'avaient pas de quoi payer une attaque ; ce prix est maintenant de 1.
+- **La mesure de l'attaque offerte** (`raidFirstTired`) compte toujours les joueurs qui n'avaient pas de quoi payer une attaque. Ce prix passe de 2 points à 1, donc son seuil aussi : ses chiffres d'avant et d'après ne se comparent pas.
 
 ## Équilibre
 
-Les chiffres sont dans `docs/equilibrage/journal.md`, à l'entrée du 30/12/2026. En bref : qui attaque sans limite fait plus de deux fois plus d'attaques, et finit avec jusqu'à moitié plus de puissance. Qui
-n'attaque pas garde la sienne. Un humain peut être pillé plus vite ; la limite par semaine ne change pas.
+Les chiffres sont dans `docs/equilibrage/journal.md`, à l'entrée du 30/12/2026. En bref : qui attaque sans limite fait environ deux fois plus d'attaques, et finit avec un quart à moitié plus de puissance. Qui n'attaque pas garde la sienne.
+Deux visites par jour tout en attaques battent maintenant dix visites sans attaque dans 84 % des duels, au lieu de 5 %. Un humain peut être pillé plus vite ; la limite par semaine ne change pas pour ses ressources, et ses troupes n'en ont pas.
 
-Avec l'énergie seule, le grand pilleur finit un jour plus tard, et une borne des huit mondes casse dans 53 % des tirages. Le concours tous les trois jours sort dans la même version et compense en partie.
+**L'énergie ne sort pas sans le concours tous les trois jours (ADR 0271).** Seule, elle casse une borne des huit mondes de la CI : dans l'un d'eux, le joueur à dix visites a tout au rang 20 au jour 26, pour 25 au plus. Sur 88 mondes, il finit
+0,7 jour plus tard et le grand pilleur un jour plus tard ; huit mondes au hasard cassent une borne dans 53 % des cas, contre 19 % avant.
+
+Avec le concours et ses lots (5, 4, 4, 3 et 2 heures de production), les huit mondes de la CI tiennent dans l'étude, mais les deux joueurs finissent toujours aussi tard. Huit mondes au hasard cassent une borne dans 32 % des cas, sur 176 mondes, contre 22 % avant.
+**La marge est mince.** `pnpm test:mondes` doit être vert sur le code qui réunit les deux ; sinon on change les lots du concours, jamais la borne.
 
 ## Mesurer (C-17)
 
@@ -84,8 +90,9 @@ Rien à ajouter. Chaque ordre est déjà compté par jour et par type : `sendHun
 - `packages/core/src/save-energy.test.ts` : une partie 52 et une 53, une seule fois, l'exemple figé `SAVE_V54`, les sorties d'avant la version 34, les valeurs abîmées, le temps déjà attendu.
 - `packages/core/src/energy-costs.test.ts` : les prix par les ordres, robot et humain.
 - `packages/server/src/energy.test.ts` : une ancienne partie ouverte par un ordre, l'ordre rejoué, deux chasses au même instant pour un demi-point.
-- `packages/client/src/ui/energyHalves.test.ts` : chaque écran, dans les deux langues, à la vue et à la voix.
-- `node scripts/essais/energie-moins-chere.cjs <adresse> <dossier> <langues> <largeur>` : le compteur, les envois et les refus, à 320, 375 et 1280 px.
+- `packages/client/src/ui/energyHalves.test.ts` : le compteur et sa largeur, l'envoi (à la vue et à la voix) et les nouveautés, dans les deux langues ; un lieu, un gisement, un coffre et l'aide, en français.
+- `packages/client/src/game/journal.test.ts` (« Refaire ») et `packages/client/src/ui/AllianceSheet.test.ts` (la boutique), en français. `packages/client/src/ui/GainFlights.test.ts` : les grains qui volent vers le compteur.
+- `node scripts/essais/energie-moins-chere.cjs <adresse> <dossier> <langues> <largeur>` : le compteur, l'en-tête qui garde sa hauteur avec zéro, une et deux réserves pleines, les envois et les refus, à 320, 375 et 1280 px.
 
 ## À confirmer par le propriétaire
 
@@ -94,6 +101,7 @@ Rien à ajouter. Chaque ordre est déjà compté par jour et par type : `sendHun
 3. Deux nouveautés au lieu d'une : la chasse au palier 4, l'attaque au palier 5. Personne n'entend parler d'attaque avant de pouvoir attaquer.
 4. Les prédateurs restent à 2 sans que rien ne le rappelle à l'écran, sauf leur fiche.
 5. La récolte automatique garde toujours 6 points, qui paient maintenant 6 attaques au lieu de 3.
-6. **Le compteur à la demie est plus large de 18 px** (« 9,5/10 » contre « 9/10 »). Rien ne déborde ni ne se coupe. Mais sur un téléphone étroit ou quand une réserve est pleine, il passe plus souvent sur une
-   deuxième ligne, et l'en-tête gagne 36 px à chaque demie. À 375 px, avec des réserves de 999 à 340 207 : 1 cas sur 64 sans réserve pleine, 18 sur 64 avec une. Le passage de 9 à 10 le faisait déjà, dans 9 cas sur 64.
-   Resserrer l'en-tête demande des styles, et il ne reste que 4 octets sous le plafond du premier chargement.
+6. **La pastille d'énergie garde la même largeur de l'entier à la demie** : « 7/10 » prend la place de « 6,5/10 », avec un vide devant le 7. Sans cela, elle changeait de 18 px à chaque demi-point, et sur un téléphone l'en-tête passait d'une à
+   deux lignes puis revenait. Le prix : à 375 px, l'énergie reste plus souvent sur une deuxième ligne, 36 px plus bas. Sur 64 combinaisons de réserves, avec zéro, une et deux réserves pleines : 1, 35 et 63 en français, 10, 45 et 63 en anglais.
+   À « 7/10 » avant : 0, 17 et 57 en français, 1, 26 et 57 en anglais. Au-delà de 10, la pastille s'élargit une fois, de 9 px. Retirer « /10 » serait plus étroit, mais changerait la charte.
+7. **La boutique d'alliance vend toujours 5 points d'énergie pour 150 crédits, sans limite par jour** (choix de Claude). Avec les dons et les aides, on peut en acheter 35 à 50 points par jour, et jusqu'à 70. Ils paient maintenant autant d'attaques, au lieu de moitié moins. Aucun robot n'en achète : l'effet n'est pas mesuré. On laisse ainsi ?

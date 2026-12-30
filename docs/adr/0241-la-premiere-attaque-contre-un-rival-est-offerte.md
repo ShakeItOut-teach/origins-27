@@ -44,7 +44,7 @@ Le petit cadeau du tuto (ADR 0070) n'en dépend pas et ne change pas : il vient 
 | -------------------------------------------------- | ------------------------------------------------- |
 | Nouveau                                            | offerte                                           |
 | En cours de partie, jamais attaqué                 | offerte                                           |
-| En cours de partie, tuto récompensé ou attaque vue | 2 énergie                                         |
+| En cours de partie, tuto récompensé ou attaque vue | 2 énergie (1 depuis l'ADR 0272)                   |
 | « Non merci », ou tuto passé, jamais attaqué       | offerte, sans cadeau (ADR 0235)                   |
 | « J'ai déjà joué » (une saison d'avant)            | offerte, comme à tout le monde ; le cadeau à part |
 | Saison nouvelle                                    | offerte de nouveau : la partie repart de zéro     |
@@ -76,9 +76,9 @@ La règle tient en une phrase pour le joueur : **la première attaque de la sais
 Le serveur compte deux gestes, par jour et par palier, sans le joueur (`server/firstRaidMeasure.ts`, C-17) :
 
 - `raidFirst` : une attaque offerte est partie ;
-- `raidFirstTired` : elle est partie avec moins de 2 points d'énergie. L'ancien prix l'aurait bloquée.
+- `raidFirstTired` : elle est partie sans de quoi payer une attaque ordinaire, soit moins de 2 points avant l'ADR 0272 et moins de 1 depuis. Sans l'offre, elle aurait été bloquée.
 
-La part de `raidFirstTired` dit si l'énergie bloquait vraiment. Celle des tutos finis (`tutoGoAttack`, `tutoOkAttack`, `tutoNoAttack`) ne le dit pas : elle
+La part de `raidFirstTired` dit si l'énergie bloquait vraiment. Son seuil a changé avec l'ADR 0272 : les chiffres d'avant et d'après ne se comparent pas. Celle des tutos finis (`tutoGoAttack`, `tutoOkAttack`, `tutoNoAttack`) ne le dit pas : elle
 monte aussi parce qu'une attaque déjà rentrée finit maintenant le tuto. Les refus `noEnergy` ne disent rien non plus : le bouton éteint n'envoyait aucun ordre.
 
 ## Écarté
