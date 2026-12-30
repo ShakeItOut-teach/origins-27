@@ -251,10 +251,10 @@ mondes (`B-12`, `B-14`).
      réservées un moment ;
    - le serveur avance chaque partie à `F` avec la foule de ce monde, calcule son résultat, sa
      vitrine et sa planche, puis écrit tout le lot en un seul appel : la partie (avec son
-     numéro de version, `B-06`), sa ligne de `fins_de_saison`, sa vitrine et sa planche. Une
-     partie dont la version a bougé entre-temps est reprise au lot suivant. L'écriture
-     verrouille la partie avant sa ligne de `fins_de_saison`, dans le même ordre que
-     `transferer` (`B-29`). Si la foule de ce monde ne peut pas être lue, le lot n'est pas
+     numéro de version, `B-06`), sa ligne de `fins_de_saison`, sa vitrine et sa planche (aucune
+     planche pour une partie sans récolte). Une partie dont la version a bougé entre-temps est
+     reprise au lot suivant. L'écriture verrouille la partie avant sa ligne de
+     `fins_de_saison`, dans le même ordre que `transferer` (`B-29`). Si la foule de ce monde ne peut pas être lue, le lot n'est pas
      écrit : une partie figée seule au monde aurait un faux rang ; il reste réservé, puis il est
      repris ;
    - une ligne qui échoue plusieurs fois est mise de côté (`B-28`) : elle ne bloque pas les

@@ -88,7 +88,9 @@ prêt »**.
    - Une vraie partie déjà ouverte à la nouvelle adresse (un courriel, une récolte, une planche du
      Muséum ou un nom choisi) n'est jamais écrasée : le code est annulé (`conflit`), et chacune
      reste où elle est. La planche et le nom comptent même sans partie : ils survivent à une remise
-     à zéro des parties (ADR 0027, 0228), et la suppression du compte les emporterait.
+     à zéro des parties (ADR 0027, 0228), et la suppression du compte les emporterait. Une partie
+     sans récolte n'a pas de planche à la clôture (`freeze.ts`) : une planche dit donc toujours une
+     partie jouée.
    - **Ce qui ne suffit pas à garder un compte d'arrivée** (choix de Claude, à confirmer) :
      - **un ami**, à la différence du passage par code (ADR 0237, point 7) : là, le joueur choisit
        entre deux parties ; ici, un conflit bloque son vrai jeu à l'ancienne adresse. Or un compte
