@@ -7236,7 +7236,7 @@ finissent entre la 1re et la 32e place au concours 3.
 
 **Ces mondes n'ont aucun autre humain** : la règle sur les humains n'y joue pas. Une première règle, un humain compté une fois en attaque et une fois en défense, y donne donc les mêmes chiffres.
 
-**Les complices**, calculés sur les combats relevés, pas dans des parties jouées : avec cette première règle, un complice rapportait 23 à 50 %, deux 34 à 102 %. Avec une seule victoire humaine, 15 à 28 %, quel que soit leur nombre (ADR 0271, scripts dans
+**Les complices**, calculés sur les combats relevés, pas dans des parties jouées : avec cette première règle, un complice rapportait 23 à 50 %, deux 34 à 102 %. Avec une seule victoire humaine, 15 à 28 %, quel que soit leur nombre : 15 à 25 % sur seize mondes, 28 % sur huit (ADR 0271, scripts dans
 `C:/Users/thier/Desktop/origins-27/reports/concours-trois-jours/mesures/complices/`, hors du dépôt).
 
 **Pas mesuré** : un océan avec plusieurs humains actifs, puisque la courbe ne décrit que des Spécimens ; un joueur qui garde ses attaques pour ce concours.

@@ -104,7 +104,7 @@ camps : 90 % de sa force au plus, et au plus 15,5 % de la vôtre en attaque, 30 
 - **Un ami ne rapporte rien**, ni à l'attaquant ni au défenseur. Un membre de l'alliance ne s'attaque pas.
 
 Ces deux limites tiennent la promesse faite avec la version A : « J'ajoute une protection pour que deux amis ne puissent pas s'offrir des morts. » **Elles réduisent la triche, elles ne la suppriment pas.** Ce qu'un complice
-non déclaré ami ajoute au score d'un joueur à dix visites, selon les jours :
+non déclaré ami ajoute au score d'un joueur à dix visites, sur huit ou seize mondes selon les jours :
 
 | Règle                                                                | un complice   | deux complices | six complices |
 | -------------------------------------------------------------------- | ------------- | -------------- | ------------- |
@@ -113,10 +113,10 @@ non déclaré ami ajoute au score d'un joueur à dix visites, selon les jours :
 
 Un complice rapporte donc autant qu'une belle victoire honnête contre un humain, et en ajouter d'autres ne sert à rien. Le joueur aidé garde un avantage sur qui ne bat aucun humain.
 
-**Le prix de cette règle** : battre un vrai joueur bien plus fort ne rapporte pas plus que battre un gros Spécimen, et une deuxième victoire contre un humain ne compte pas. Un joueur honnête qui n'attaque que des humains marque environ un quart de moins qu'avec la règle
-essayée d'abord (14 à 28 %), et 6 à 55 % de moins que s'il attaquait des Spécimens.
+**Le prix de cette règle** : battre un vrai joueur bien plus fort ne rapporte pas plus que battre un gros Spécimen, et une deuxième victoire contre un humain ne compte pas. Un joueur honnête qui n'attaque que des humains marque moins qu'avec la règle
+essayée d'abord : 14 à 28 % de moins si toutes ces victoires sont belles, 1 à 24 % si elles sont ordinaires. Et 6 à 55 % de moins que s'il attaquait des Spécimens.
 
-**D'où viennent ces chiffres** : d'un calcul sur les combats relevés dans seize mondes joués par des robots, où l'on ajoute ou remplace des victoires. Ce ne sont pas des parties jouées avec des complices. Les scripts et leurs sorties sont hors du dépôt, dans
+**D'où viennent ces chiffres** : d'un calcul sur les combats relevés dans seize mondes joués par des robots, où l'on ajoute ou remplace des victoires. Un seul bloc n'en prend que huit, aux jours 12 à 14 : c'est de lui que vient le 28 % de la règle retenue. Sur les seize, elle donne 15 à 25 %. Ce ne sont pas des parties jouées avec des complices. Les scripts et leurs sorties sont hors du dépôt, dans
 `C:/Users/thier/Desktop/origins-27/reports/concours-trois-jours/mesures/complices/`.
 
 **Les Spécimens** suivent leur propre courbe, comptée depuis la veille comme aux autres concours. Les deux nombres de victoires et la courbe sont dans `CONTEST.slain` (`packages/data/src/contest.ts`). Ce thème n'est pas un classement.
@@ -208,7 +208,7 @@ jamais la borne.
   de 10. Il gagnait faute d'adversaires.
 - Un Spécimen compté depuis la veille du concours (règle 8) : sans cela, il reste à zéro tout le premier jour.
 - Ce que compte le « meilleur tueur » : « La force que vous détruisez dans vos 6 plus belles victoires, en attaque comme en défense. » Donc six victoires et non toutes, et **une seule victoire contre un humain**, qui ne vaut jamais plus que la meilleure contre un
-  Spécimen. Un complice caché rapporte encore 15 à 28 %, autant qu'une victoire honnête ; en contrepartie, chasser les vrais joueurs ne paie qu'une fois. Changer ce nombre se fait dans `CONTEST.slain.humanWins`, et dans la phrase du « ? » qui le dit.
+  Spécimen. Un complice caché rapporte encore 15 à 28 % (15 à 25 % sur seize mondes, 28 % sur huit), autant qu'une victoire honnête ; en contrepartie, chasser les vrais joueurs ne paie qu'une fois. Changer ce nombre se fait dans `CONTEST.slain.humanWins`, et dans la phrase du « ? » qui le dit.
 - Aucun gain sans un seul point.
 - Les noms : « Meilleur pilleur », « Meilleur gain de puissance », « Meilleur tueur », et « Concours » au lieu de « Concours de la semaine ».
 - L'icône du « meilleur tueur » : un crâne, celle des Duels disant autre chose. Une cellule brisée a été essayée ; à 20 px, elle se brouillait.
