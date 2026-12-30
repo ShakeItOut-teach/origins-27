@@ -7127,7 +7127,7 @@ ajouté. L'ankylosaure reste à 62/56.
 
 **Demande.** Le propriétaire, le 30/12/2026 : « Concours tous les 3 j pas 7. », puis « Oui spécimens plus forts » et « Oui 10 » (coffres au premier).
 
-**Changement.** Huit concours de trois jours par saison, tous payés, au lieu de quatre dont trois payés. Lots par concours, du premier rang au dernier payé : 3, 3, 2, 2 et 1 heures de production au lieu de 8, 7, 6, 4 et 2 ;
+**Changement.** Huit concours de trois jours par saison, tous payés, au lieu de quatre dont trois payés. Lots par concours, du premier rang au dernier payé : 5, 4, 4, 3 et 2 heures de production au lieu de 8, 7, 6, 4 et 2 ;
 4, 2, 2, 1 et 1 accélérateurs au lieu de 10, 6, 4, 2 et 1 ; 110, 75, 45, 20 et 10 protéines au lieu de 300, 200, 120, 60 et 30. Coffres de héros inchangés. Pillage médian des Spécimens :
 2 000, 15 000, 40 000, 110 000 et 260 000 aux jours 4, 9, 13, 19 et 27, au lieu de 300, 2 000, 5 000, 13 000 et 30 000 ; dans la saison en cours, la même pente à partir du jour 10.
 
@@ -7141,13 +7141,21 @@ ajouté. L'ankylosaure reste à 62/56.
 | dix visites    | 17,8 → 22,9 |
 | grand pilleur  | 22,6 → 27,1 |
 
-Avec 10 coffres au premier, calculé d'après les mêmes rangs : 4, 41, 35, 58 et 69. **Celui qui vient une fois par jour y perd dans tous les cas** : il gagnait faute d'adversaires.
+Avec 10 coffres au premier, ces lots et l'énergie moins chère, seize mondes par rythme : 3, 42, 37, 60 et 69 en saison neuve ; 3, 33, 33, 55 et 63 dans la saison en cours. **Celui qui vient une fois par jour y perd dans tous les cas** : il gagnait faute d'adversaires.
 
-**Le grand pilleur**, 88 mondes : il sort avant le jour 23 dans 12 mondes au lieu de 6, et huit mondes au hasard cassent sa borne dans 30 % des cas au lieu de 10 %, sans l'énergie. Avec l'énergie moins chère (ADR 0272), ces lots-ci et
-10 coffres : tout au rang 20 aux jours 23,5 (dix visites) et 23,8 (grand pilleur), sorti trop tôt dans 0 monde, trop tard dans 6 ; huit mondes au hasard cassent une borne dans 45 % des cas. **La marge est mince.**
+**Le grand pilleur seul, sans l'énergie**, 88 mondes, avec 4 coffres, 2 heures et 1 accélérateur au premier : il sort avant le jour 23 dans 12 mondes au lieu de 6, et huit mondes au hasard cassent sa borne dans 30 % des cas au lieu de 10 %.
+**Avec ces lots-ci et 10 coffres, toujours sans l'énergie**, 88 mondes, saison neuve : il sort trop tôt dans 18 mondes, dont deux des huit de la CI (au jour 22, pour un permis), et huit mondes au hasard cassent une borne dans 74 % des cas
+(57 à 87) ; 49 % dans la saison en cours. Avec 2, 2, 1, 1 et 1 heures et un accélérateur partout : bornes de la CI tenues de justesse, 61 % (41 à 78). **Le concours et l'énergie sortent donc ensemble** (ADR 0271).
+
+**Avec l'énergie moins chère (ADR 0272), ces lots-ci et 10 coffres**, saison neuve, 176 mondes : tout au rang 20 aux jours 23,3 (dix visites) et 23,7 (grand pilleur), au lieu de 22,5 et 22,4 ; grand pilleur sorti trop tôt dans 3 mondes, trop
+tard dans 7. Huit mondes au hasard cassent une borne dans 32 % des cas, contre 22 % avant ; 14 % sur les 88 premiers mondes, 49 % sur les 88 autres. Avec 3, 3, 2, 2 et 1 heures, essayé d'abord : 45 % sur les 88 premiers. **La marge est mince.**
+La saison en cours, avec sa grille et l'énergie changée au jour 10, 88 mondes : 23,0 et 23,1, et 40 % des cas.
+
+Ce risque ne compte que les dates de deux rythmes, dix visites et grand pilleur. Et ces mesures paient le « meilleur tueur », que l'étape 1 ne paie pas encore.
 
 **Le joueur qui fait tout et finit premier aux huit concours** ouvre 452 coffres au lieu de 402, et reçoit huit Légendaires garantis au lieu de sept. Les essences seules lui en paient un dans moins de 5 % des cas (`human.test.ts`).
 
-**Pas mesuré** : la saison en cours avec sa propre grille, en parties complètes ; un océan plein d'humains ; 10 coffres pour tous les rythmes.
+**Pas mesuré** : un « meilleur tueur » qui ne paie personne ; « Cellules filles » à sa place, cette saison ; ces lots sans l'énergie pour les autres rythmes ; un océan plein d'humains ;
+un joueur arrivé en cours de saison ; un joueur qui vise un concours, par exemple en gardant ses gains pour le bon thème.
 
 **Pour rejouer :** `C:/Users/thier/Desktop/origins-27/reports/concours-trois-jours/`, hors du dépôt.

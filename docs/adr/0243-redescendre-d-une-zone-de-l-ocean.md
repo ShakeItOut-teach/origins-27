@@ -9,7 +9,7 @@ attaque déjà annoncée.
 
 Changé en partie par l'ADR 0259 (29/12/2026) : ce que rapporte le détour du concours.
 
-Complétée par l'ADR 0271 (30/12/2026) : le détour rapporte plus souvent, un concours du pilleur tous les neuf jours ; il reste ouvert.
+Complétée par l'ADR 0271 (30/12/2026) : le détour sert à chaque concours de puissance, trois fois dans une saison neuve au lieu d'une ; il reste ouvert.
 
 ## Contexte
 

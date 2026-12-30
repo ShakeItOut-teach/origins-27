@@ -23,7 +23,7 @@ simulé partout où l'océan est compté. Un badge dit qu'il est humain. Aucun c
 1. **Les classements** (cinq catégories) et **les ligues** mêlent humains et organismes
    simulés. Une ligne humaine porte le badge « humain ». La ligue, donc le coffre de minuit,
    tient compte des humains.
-2. **Le concours de la semaine** aussi : la progression d'un humain est la sienne.
+2. **Le concours** (trois jours, ADR 0271) aussi : la progression d'un humain est la sienne.
 3. **La Gazette** cite les humains quand ils sont en tête.
 4. **L'océan et Les rivaux** : à la place d'un humain, on voit son nom et le badge. On ne
    l'espionne pas et on ne l'attaque pas (« Un autre joueur : pas d'attaque entre joueurs pour
@@ -34,7 +34,7 @@ simulé partout où l'océan est compté. Un badge dit qu'il est humain. Aucun c
 
 - **La vitrine.** Ce que les autres voient d'un joueur tient sur une petite fiche : sa place,
   son nom d'espèce, sa teinte, son palier, sa zone, ses cinq scores, sa progression au concours
-  de la semaine et aux concours finis de la saison (ADR 0261), l'instant de sa dernière visite. Rien d'autre : ni identifiant de compte, ni
+  en cours et aux concours finis de la saison (ADR 0261), l'instant de sa dernière visite. Rien d'autre : ni identifiant de compte, ni
   ressources, ni troupes détaillées.
 - **Elle se met à jour à chaque visite et à chaque ordre**, après la réponse (comme la mesure
   d'audience), sans jamais retarder ni faire échouer le jeu.
