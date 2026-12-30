@@ -101,7 +101,7 @@ describe("les Jonctions quittent les sauvegardes (ADR 0201)", () => {
     const before = raw();
     const after = raw(serializeState(read));
     expect(rest(after)).toEqual(rest(before));
-    expect(after.contest).toEqual({ ...before.contest, base: 650 - 4 * 20, wins: [] });
+    expect(after.contest).toEqual({ ...before.contest, base: 650 - 4 * 20 });
     expect(after.boostMs).toBe(Number(before.boosts) * 3_600_000);
     expect(after.organelles).toEqual({ ...before.organelles, junctions: 0, spliceosome: 0 });
   });
@@ -174,13 +174,13 @@ describe("les Jonctions quittent les sauvegardes (ADR 0201)", () => {
       variant((save) => {
         save.contest = { week: 1, base };
       });
-    expect(deserializeState(power(lost + 500)).contest).toEqual({ week: 1, base: 500, wins: [] });
-    expect(deserializeState(power(lost - 1)).contest).toEqual({ week: 1, base: 0, wins: [] });
-    expect(read.contest).toEqual({ week: 1, base: 650 - lost, wins: [] });
+    expect(deserializeState(power(lost + 500)).contest).toEqual({ week: 1, base: 500 });
+    expect(deserializeState(power(lost - 1)).contest).toEqual({ week: 1, base: 0 });
+    expect(read.contest).toEqual({ week: 1, base: 650 - lost });
     const loot = variant((save) => {
       save.contest = { week: 0, base: 650 };
     });
-    expect(deserializeState(loot).contest).toEqual({ week: 0, base: 650, wins: [] });
+    expect(deserializeState(loot).contest).toEqual({ week: 0, base: 650 });
   });
 
   it("une saison déjà fermée garde sa partie telle quelle : le classement figé ne bouge pas", () => {

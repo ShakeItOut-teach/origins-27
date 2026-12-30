@@ -135,7 +135,7 @@ describe("la fin du concours", () => {
   it("le dernier concours paie, et son coffre s'ouvre avant la fermeture", () => {
     const week = calendar.openings.length - 1;
     const end = contestEndsAt({ seasonStart: SEASON }, week);
-    const contest = { week, base: 0, wins: [] };
+    const contest = { week, base: 0 };
     const last = { ...player(26, 900_000), contest, now: end - 1000 };
     expect(end).toBe(SEASON + (SEASON_DAYS - 1) * DAY_MS);
     const { state } = advance(last, end);
@@ -148,22 +148,25 @@ describe("la fin du concours", () => {
   });
 
   it("le coffre contient ce que l'écran montrait une seconde plus tôt, à chaque thème", () => {
-    for (const [day, hunters] of [
-      [5, 800],
-      [8, 9000],
-      [14, 60_000],
-      [26, 200_000],
+    for (const [day, hunters, lootTaken, paid] of [
+      [5, 800, 1_000_000, true],
+      [8, 9000, 0, true],
+      [11, 800, 0, false],
+      [14, 60_000, 100_000, true],
+      [26, 200_000, 0, true],
     ] as const) {
-      const state = player(day, hunters);
+      const born = player(day, hunters);
+      const state = { ...born, counters: { ...born.counters, lootTaken } };
       const week = contestNumber(SEASON, day);
       const end = contestEndsAt(state, week);
-      const eve = advance({ ...state, contest: { week, base: 0, wins: [] } }, end - 1000).state;
+      const eve = advance({ ...state, contest: { week, base: 0 } }, end - 1000).state;
       const shown = contestBoard(eve)?.mine;
       const step = advance(eve, end);
       const ended = step.events.find(({ type }) => type === "contestEnded");
       expect(ended).toMatchObject({ at: end, rank: shown?.rank, score: shown?.score });
       const gain = contestGain(ranking(eve, "power"), shown?.rank ?? 0, PRIZES);
-      if (gain === null || shown?.score === 0) {
+      expect(gain !== null && shown?.score !== 0).toBe(paid);
+      if (gain === null || !paid) {
         expect(contestChest(step)).toBeUndefined();
         continue;
       }

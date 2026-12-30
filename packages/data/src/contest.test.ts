@@ -33,6 +33,20 @@ describe("la récompense du concours (ADR 0259)", () => {
     expect(CONTEST.prizes.rewards.map(({ toRank }) => toRank)).toEqual([1, 3, 10, 25, 50]);
   });
 
+  it("un concours de trois jours donne 5, 4, 4, 3 et 2 heures de production (ADR 0271)", () => {
+    expect(
+      CONTEST.prizes.rewards.map(({ toRank, boosts, productionHours, proteins }) => [
+        ...[toRank, boosts, productionHours, proteins],
+      ]),
+    ).toEqual([
+      [1, 4, 5, 110],
+      [3, 2, 4, 75],
+      [10, 2, 4, 45],
+      [25, 1, 3, 20],
+      [50, 1, 2, 10],
+    ]);
+  });
+
   it("un meilleur rang ne reçoit jamais moins d'heures de production", () => {
     for (const prizes of [CONTEST.prizes, former]) {
       const hours = prizes?.rewards.map(({ productionHours }) => productionHours) ?? [];
@@ -87,7 +101,7 @@ describe("le calendrier des concours (ADR 0271)", () => {
     const fallback = {
       ...CONTEST.earlier[0],
       openings: [1, 8, 14, 17, 20, 23],
-      themes: ["power", "troops", "loot", "power", "slain", "loot"],
+      themes: ["power", "troops", "loot", "power", "troops", "loot"],
       loot: Object.entries({ 1: 0, 4: 300, 9: 2000, 13: 5000, 19: 75_000, 27: 225_000 }).map(
         ([day, loot]) => [Number(day), loot],
       ),

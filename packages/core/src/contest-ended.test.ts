@@ -14,7 +14,7 @@ function player(): PlayerState {
   return {
     ...born,
     tier: 7,
-    contest: { week: 0, base: 0, wins: [] },
+    contest: { week: 0, base: 0 },
     counters: { ...born.counters, lootTaken: 500_000 },
     troops: partyOf({ toxic: 4000 }),
     shieldUntil: now + 40 * DAY_MS,

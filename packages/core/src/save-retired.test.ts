@@ -210,18 +210,16 @@ describe("l'Emballeur et l'Estomac quittent les sauvegardes (ADR 0136)", () => {
     expect(deserializeState(power(lost + 500)).contest).toEqual({
       week: 1,
       base: 500 + house - junctions,
-      wins: [],
     });
     // Une base plus basse que ce qui est retiré s'arrête à zéro.
     expect(deserializeState(power(lost - 1)).contest).toEqual({
       week: 1,
       base: house - junctions,
-      wins: [],
     });
     const loot = variant((save) => {
       save.contest = { week: 0, base: 900 };
     });
-    expect(deserializeState(loot).contest).toEqual({ week: 0, base: 900, wins: [] });
+    expect(deserializeState(loot).contest).toEqual({ week: 0, base: 900 });
   });
 
   it("une partie abîmée ne fait ni tourner le moteur sans fin, ni dépasser un entier sûr (B-31)", () => {

@@ -105,11 +105,11 @@ export const CONTEST: z.infer<typeof ContestSchema> = {
   },
   prizes: {
     rewards: [
-      { toRank: 1, boosts: 4, productionHours: 3, proteins: 110 },
-      { toRank: 3, boosts: 2, productionHours: 3, proteins: 75 },
-      { toRank: 10, boosts: 2, productionHours: 2, proteins: 45 },
-      { toRank: 25, boosts: 1, productionHours: 2, proteins: 20 },
-      { toRank: 50, boosts: 1, productionHours: 1, proteins: 10 },
+      { toRank: 1, boosts: 4, productionHours: 5, proteins: 110 },
+      { toRank: 3, boosts: 2, productionHours: 4, proteins: 75 },
+      { toRank: 10, boosts: 2, productionHours: 4, proteins: 45 },
+      { toRank: 25, boosts: 1, productionHours: 3, proteins: 20 },
+      { toRank: 50, boosts: 1, productionHours: 2, proteins: 10 },
     ],
     topChests: [10, 8, 7, 6, 5, 4, 3, 2, 1],
   },
@@ -118,7 +118,7 @@ export const CONTEST: z.infer<typeof ContestSchema> = {
       before: Date.UTC(2026, 11, 23),
       openings: [1, 8, 11, 14, 17, 20, 23],
       restFrom: 26,
-      themes: ["power", "troops", "loot", "power", "slain", "loot", "power"],
+      themes: ["power", "troops", "loot", "power", "troops", "loot", "power"],
       eveFrom: 2,
       former: {
         until: 2,

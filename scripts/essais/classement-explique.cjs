@@ -30,7 +30,7 @@ const CONTESTS = {
   "concours-cellules-filles": 9,
   "concours-pilleur": 12,
   "concours-puissance": 15,
-  "concours-tueur-depart": 18,
+  "concours-cinquieme": 18,
   "concours-dernier": 24,
   "concours-depart": 8,
   "concours-repos": 26,
@@ -41,7 +41,7 @@ const startOf = (day) => Date.now() - day * DAY_MS + 12_000_000;
 const contestAt = (day, name) => {
   const week = contestOn(startOf(day), day);
   const base = name === "concours-depart" ? 1e15 : 1;
-  return JSON.stringify(week < 0 ? null : { week, base, wins: [] });
+  return JSON.stringify(week < 0 ? null : { week, base });
 };
 
 const change = (day, name) => `

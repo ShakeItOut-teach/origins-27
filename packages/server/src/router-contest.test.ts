@@ -1,4 +1,4 @@
-import { DAY_MS, createPlayer, partyOf, serializeState } from "@o27/core";
+import { DAY_MS, SAVE_VERSION, createPlayer, partyOf, serializeState } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { BALANCE, SEASON_DAYS } from "@o27/data";
 import { describe, expect, it } from "vitest";
@@ -39,7 +39,7 @@ function game(
   const state: PlayerState = {
     ...born,
     tier: 7,
-    contest: { week, base: 0, wins: [] },
+    contest: { week, base: 0 },
     organelles: { ...born.organelles, nucleus: 9, mitochondrion: 9, vacuole: 9 },
     resources: { ...born.resources, sugar: 1e15 },
     troops: partyOf({ hunter: 500_000 }),
@@ -139,7 +139,7 @@ describe("les concours de trois jours, par le serveur (ADR 0271)", () => {
     const { t, saved, won } = game({ week: 1, contest: 0, seenAt: CURRENT.end }, CURRENT, former);
     expect((await t.post("etat")).status).toBe(200);
     expect(won()).toMatchObject({ at: CURRENT.end, level: 1, boosts: 10, heroChests: 10 });
-    expect(saved()).toMatchObject({ version: 53, contest: { week: 2, wins: [] } });
+    expect(saved()).toMatchObject({ version: SAVE_VERSION, contest: { week: 2 } });
   });
 
   it("un humain déjà passé au concours suivant garde sa place dans celui qui finit", async () => {

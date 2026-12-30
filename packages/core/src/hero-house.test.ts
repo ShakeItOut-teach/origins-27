@@ -133,7 +133,7 @@ describe("une partie de la version 34 reçoit son Symbiosome (B-20)", () => {
     expect(state.organelles).toEqual({ ...before.organelles, spliceosome: 0 });
     expect(state.organelles.symbiosome).toBe(3);
     expect(state.resources).toEqual(before.resources);
-    expect(state.contest).toEqual({ ...before.contest, wins: [] });
+    expect(state.contest).toEqual(before.contest);
   });
 
   it("en chantier vers le niveau 2, le chantier continue", () => {
@@ -166,7 +166,6 @@ describe("une partie de la version 34 reçoit son Symbiosome (B-20)", () => {
     expect(deserializeState(save).contest).toEqual({
       week,
       base: 650 + BALANCE.power.perOrganelleLevel,
-      wins: [],
     });
   });
 

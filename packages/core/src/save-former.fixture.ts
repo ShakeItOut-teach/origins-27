@@ -135,16 +135,9 @@ export function withDuration(text: string, read: PlayerState): string {
   });
 }
 
-export function withContestWins(former: string): string {
-  return former.replace(/("contest":\{"week":\d+,"base":\d+)\}/, '$1,"wins":[]}');
-}
-
 export function inThisVersion(former: string): string {
   return withoutJunctions(
-    withFirstRaid(withContestWins(former)).replace(
-      /("sharedUpkeep":\d+)\}/,
-      '$1,"donations":0,"helping":0}',
-    ),
+    withFirstRaid(former).replace(/("sharedUpkeep":\d+)\}/, '$1,"donations":0,"helping":0}'),
   )
     .replace(/("junctions":\d+)\}/g, '$1,"spliceosome":0}')
     .replace(

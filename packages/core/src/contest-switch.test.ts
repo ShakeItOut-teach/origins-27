@@ -16,8 +16,17 @@ import {
   withCrowd,
 } from "./index";
 import type { GameEvent, HumanCard, PlayerState } from "./index";
-import { contestNumber, contestPrizes, contestTheme } from "./contest-calendar";
+import {
+  contestNumber,
+  contestPrizes,
+  contestTheme,
+  lootCurve,
+  openingDay,
+} from "./contest-calendar";
+import { along } from "./curve";
 import { organismScore } from "./power";
+import { renumbered } from "./save-former.fixture";
+import { SAVE_V53 } from "./saves-concours.fixture";
 
 const SEASON = Date.UTC(2026, 11, 22, 15, 54);
 const NEXT_SEASON = SEASON + 28 * DAY_MS;
@@ -55,22 +64,14 @@ describe("la bascule du concours en cours (ADR 0271)", () => {
   it("une partie de la version 52 garde son concours, son numéro et sa progression", () => {
     const state = before();
     expect(state.version).toBe(SAVE_VERSION);
-    expect(state.contest).toEqual({ week: 1, base: 40, wins: [] });
+    expect(state.contest).toEqual({ week: 1, base: 40 });
     const later = advance(state, DECEMBER_30 + HOUR);
     expect(ends(later.events)).toEqual([]);
-    expect(later.state.contest).toEqual({ week: 1, base: 40, wins: [] });
+    expect(later.state.contest).toEqual({ week: 1, base: 40 });
     const board = contestBoard(later.state);
     expect(board).toMatchObject({ week: 1, theme: "troops", endsAt: JANUARY_1 });
     expect(board?.mine.score).toBe(contestProgress(state));
     expect(contestProgress(state)).toBeGreaterThan(800_000);
-  });
-
-  it("un champ venu trop tôt dans la sauvegarde ne compte pour rien", () => {
-    const odd = savedBefore(calm(DECEMBER_30, 10), 40).replace(
-      '"base":40}',
-      '"base":40,"wins":[{"n":9}]}',
-    );
-    expect(deserializeState(odd).contest).toEqual({ week: 1, base: 40, wins: [] });
   });
 
   it("il finit le 1er janvier avec ses anciens lots, puis celui du pilleur commence", () => {
@@ -81,7 +82,7 @@ describe("la bascule du concours en cours (ADR 0271)", () => {
     expect(prizesWon(done.state)).toEqual([
       expect.objectContaining({ at: JANUARY_1, boosts: 10, heroChests: 10, proteins: 300 * MICRO }),
     ]);
-    expect(done.state.contest).toEqual({ week: 2, base: 50_000, wins: [] });
+    expect(done.state.contest).toEqual({ week: 2, base: 50_000 });
     expect(contestBoard(done.state)).toMatchObject({
       ...{ theme: "loot", endsAt: Date.UTC(2027, 0, 4, 15, 54) },
       mine: expect.objectContaining({ score: 0 }) as unknown,
@@ -116,7 +117,7 @@ describe("la bascule du concours en cours (ADR 0271)", () => {
       ...[-1, -1, -1],
     ]);
     const themes = [0, 1, 2, 3, 4, 5, 6].map((contest) => contestTheme(SEASON, contest));
-    expect(themes).toEqual(["power", "troops", "loot", "power", "slain", "loot", "power"]);
+    expect(themes).toEqual(["power", "troops", "loot", "power", "troops", "loot", "power"]);
     expect(contestPrizes(SEASON, 1)).not.toBe(contestPrizes(SEASON, 2));
   });
 
@@ -130,6 +131,51 @@ describe("la bascule du concours en cours (ADR 0271)", () => {
     );
     expect(leader?.score).toBe(Math.max(...gains));
     expect(leader?.score).toBeGreaterThan(0);
+  });
+
+  it("le butin des Spécimens ne bouge pas jusqu'au jour 10, puis suit la pente d'une saison neuve", () => {
+    const former = [
+      [1, 0],
+      [4, 300],
+      [9, 2000],
+      [13, 5000],
+    ] as const;
+    const loot = (season: number, day: number) => along(lootCurve(season), day);
+    for (let day = 1; day <= 10; day += 1) expect(loot(SEASON, day)).toBe(along(former, day));
+    for (const day of [11, 13, 19, 27])
+      expect(loot(SEASON, day) - loot(SEASON, 10)).toBe(
+        loot(NEXT_SEASON, day) - loot(NEXT_SEASON, 10),
+      );
+  });
+
+  it.each([2, 3, 4, 5, 6])("au concours %i, les Spécimens comptent depuis la veille", (week) => {
+    const day = openingDay(SEASON, week);
+    const theme = contestTheme(SEASON, week);
+    if (theme === "slain") throw new Error("thème sans Spécimen");
+    const state = {
+      ...calm(SEASON + (day - 1) * DAY_MS + HOUR, 10),
+      contest: { week, base: 0 },
+    };
+    const gains = Array.from({ length: BALANCE.world.organisms }, (_, slot) =>
+      slot === WORLD.slot
+        ? 0
+        : organismScore(state, slot, day, theme) - organismScore(state, slot, day - 1, theme),
+    );
+    const leader = contestBoard(state)?.rows.find(({ me }) => !me);
+    expect(leader?.score).toBe(Math.max(...gains));
+    expect(leader?.score).toBeGreaterThan(0);
+  });
+
+  it("en attendant le calcul du tueur, la cinquième place de cette saison compte et paie", () => {
+    const start = SEASON + 16 * DAY_MS;
+    const entered = advance(calm(start + HOUR, 10), start + 2 * HOUR).state;
+    const end = contestEndsAt(entered, 4);
+    const eve = advance(entered, end - HOUR).state;
+    const done = advance({ ...eve, troops: partyOf({ hunter: 900_000 }) }, end);
+    expect(ends(done.events)).toEqual([
+      expect.objectContaining({ week: 4, theme: "troops", rank: 1 }),
+    ]);
+    expect(prizesWon(done.state)).toEqual([expect.objectContaining({ heroChests: 10 })]);
   });
 });
 
@@ -161,7 +207,7 @@ describe("les jours de repos (ADR 0271)", () => {
     const eve = lastEnd - 1000;
     const state: PlayerState = {
       ...calm(eve, 900_000),
-      contest: { week: 6, base: 0, wins: [] },
+      contest: { week: 6, base: 0 },
     };
     const rival = (progress: number): HumanCard => ({
       ...humanCard({ ...calm(eve, 5), slot: 11 }),
@@ -178,14 +224,14 @@ describe("les jours de repos (ADR 0271)", () => {
 
 describe("le meilleur tueur, avant son calcul (ADR 0271)", () => {
   it("personne n'a de point, et personne n'est payé", () => {
-    const start = SEASON + 16 * DAY_MS;
-    const state = advance(calm(start + HOUR, 900_000), start + 2 * HOUR).state;
-    expect(contestBoard(state)).toMatchObject({ week: 4, theme: "slain", mine: { score: 0 } });
+    const start = NEXT_SEASON + 8 * DAY_MS;
+    const state = advance(calm(start + HOUR, 900_000, NEXT_SEASON), start + 2 * HOUR).state;
+    expect(contestBoard(state)).toMatchObject({ week: 2, theme: "slain", mine: { score: 0 } });
     expect(contestBoard(state)?.rows.every(({ score }) => score === 0)).toBe(true);
-    const done = advance(state, contestEndsAt(state, 4) + HOUR);
+    const done = advance(state, contestEndsAt(state, 2) + HOUR);
     expect(ends(done.events)).toEqual([expect.objectContaining({ theme: "slain", score: 0 })]);
     expect(prizesWon(done.state)).toEqual([]);
-    expect(done.state.contest?.week).toBe(5);
+    expect(done.state.contest?.week).toBe(3);
   });
 });
 
@@ -204,11 +250,20 @@ describe("la saison suivante (ADR 0271)", () => {
       const now = seasonStart + 12 * DAY_MS + HOUR;
       return contestBoard({
         ...calm(now, 10, seasonStart),
-        contest: { week: 2, base: 0, wins: [] },
+        contest: { week: 2, base: 0 },
       })?.rows[0]?.score;
     };
     const [first, other] = [at(SEASON), at(NEXT_SEASON)];
     expect(other).not.toBe(first);
     expect(at(SEASON)).toBe(first);
+  });
+});
+
+describe("l'exemple figé de la version 53 (B-20, ADR 0271)", () => {
+  it("se relit avec son concours, et se réécrit au format d'aujourd'hui", () => {
+    expect(SAVE_V53).toContain('"version":53');
+    const state = deserializeState(SAVE_V53);
+    expect(state.contest).toEqual({ week: 2, base: 0 });
+    expect(serializeState(state)).toBe(renumbered(SAVE_V53, 53));
   });
 });

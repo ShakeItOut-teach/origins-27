@@ -192,5 +192,5 @@ export function contestStep(state: PlayerState, at: number): Step {
     state.contest === null ? { state, events: [] } : endContest(state, state.contest, at);
   if (week < 0) return step;
   const base = contestScore(step.state, contestTheme(seasonStart, week));
-  return { ...step, state: { ...step.state, contest: { week, base, wins: [] } } };
+  return { ...step, state: { ...step.state, contest: { week, base } } };
 }

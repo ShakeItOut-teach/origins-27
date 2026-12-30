@@ -75,7 +75,6 @@ const change = (day, chests = []) => `
   state.contest = {
     week: ${String(contestOn(startOf(day), day))},
     base: Number(localStorage.getItem("o27.essai-concours.v1") ?? 0),
-    wins: [],
   };
   state.chests = ${JSON.stringify(chests)};`;
 

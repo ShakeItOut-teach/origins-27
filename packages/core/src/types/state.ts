@@ -347,11 +347,7 @@ export interface PlayerState {
   readonly startBoostMs: number;
   /** Le journal, du plus récent au plus ancien. */
   readonly reports: readonly Report[];
-  readonly contest: {
-    readonly week: number;
-    readonly base: number;
-    readonly wins: readonly never[];
-  } | null;
+  readonly contest: { readonly week: number; readonly base: number } | null;
   /** Les coffres de récompense à ouvrir, du plus ancien au plus récent. */
   readonly chests: readonly RewardChest[];
   /** Les tutos dont la récompense a été reçue cette saison, dans l’ordre (ADR 0070). */

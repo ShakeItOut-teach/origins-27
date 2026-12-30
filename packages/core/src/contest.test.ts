@@ -77,9 +77,9 @@ describe("le concours de trois jours", () => {
     // Les classements s'ouvrent au jour 4 : la veille, pas de concours.
     expect(player(3, {}, 6).contest).toBeNull();
     const first = player(4);
-    expect(first.contest).toEqual({ week: 0, base: playerScore(first, "loot"), wins: [] });
+    expect(first.contest).toEqual({ week: 0, base: playerScore(first, "loot") });
     const state = player(7);
-    expect(state.contest).toEqual({ week: 1, base: playerScore(state, "power"), wins: [] });
+    expect(state.contest).toEqual({ week: 1, base: playerScore(state, "power") });
     expect(contestProgress(state)).toBe(0);
     expect(deserializeState(serializeState(state))).toEqual(state);
   });
@@ -132,7 +132,7 @@ describe("le concours de trois jours", () => {
     const gain = contestGain(ranking({ ...step.state, now: midnight - 1 }, "power"), 1, PRIZES);
     expect(chest).toEqual({ kind: "contest", level: 1, at: midnight, energy: 0, ...gain });
     expect(gain?.boosts).toBe(PRIZES.rewards[0]?.boosts);
-    expect(step.state.contest).toEqual({ week: 2, base: 0, wins: [] });
+    expect(step.state.contest).toEqual({ week: 2, base: 0 });
     expect(contestProgress(step.state)).toBe(0);
     expect(deserializeState(serializeState(step.state))).toEqual(step.state);
   });
