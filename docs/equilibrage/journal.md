@@ -7213,31 +7213,44 @@ Les 31 attaques par jour ne sont donc pas un maximum. Ni les pillages entre huma
 
 **Intention.** Le troisième thème des concours, promis dans la version A : « les troupes ennemies tuées en attaque et en défense, robots et humains », avec une protection contre deux amis qui s'offrent des morts.
 
-**Changement** (`CONTEST.slain`, `packages/data/src/contest.ts`) : la force détruite dans les six plus belles victoires du concours. Une seule victoire contre un humain compte, la plus belle, sans dépasser la meilleure contre un Spécimen. Total d'un Spécimen de force
-moyenne, depuis le début, par jour : 1 → 0 ; 4 → 40 ; 9 → 320 ; 13 → 950 ; 19 → 3 300 ; 27 → 9 000. La cinquième place de la saison en cours passe de « Cellules filles » à « Meilleur tueur ».
+**Changement** (`CONTEST.slain`, `packages/data/src/contest.ts`) : la force détruite dans les cinq plus grosses tueries du concours, humains compris. Un même humain compte une seule fois, sans dépasser la plus grosse contre un Spécimen. Total d'un Spécimen de force
+moyenne, depuis le début, par jour : 1 → 0 ; 4 → 35 ; 9 → 290 ; 13 → 860 ; 19 → 3 000 ; 27 → 8 200. La cinquième place de la saison en cours passe de « Cellules filles » à « Meilleur tueur ».
 
-**Mesure**, sur le code final, huit mondes, le dernier soir de chaque concours de ce thème. Scores : médianes. Coffres : moyenne par concours, au barème du concours, si la place du soir était gardée.
+**De six à cinq**, à la demande du propriétaire (« Pour les attaques on peut dire 5 plus grosses tueries ? »), avant toute mise en ligne. La courbe était 40, 320, 950, 3 300 et 9 000, calée sur six. Coffres par concours, sur seize mondes, en rejouant le calcul sur les combats relevés :
 
-| Rythme                 | attaques par jour | score, concours 3 | coffres | score, concours 6 | coffres |
-| ---------------------- | ----------------- | ----------------- | ------- | ----------------- | ------- |
-| une visite             | 1                 | 1 630             | 0       | 7 707             | 0       |
-| deux visites           | 2                 | 2 618             | 2,3     | 17 276            | 6,6     |
-| quatre visites         | 1                 | 2 326             | 3,3     | 15 512            | 5,3     |
-| dix visites            | 2                 | 2 448             | 3,5     | 15 965            | 6,3     |
-| grand pilleur          | 6                 | 5 289             | 6,6     | 19 182            | 8,4     |
-| récolteur, dix visites | 0                 | 1 193             | 0       | 7 457             | 0,6     |
-| premier Spécimen       |                   | 4 889             |         | 18 124            |         |
-| neuvième Spécimen      |                   | 2 830             |         | 11 462            |         |
+| Rythme                 | perte de score | concours 3 : six, cinq, cinq recalé | concours 6      | cette saison, jours 17 à 19 |
+| ---------------------- | -------------- | ----------------------------------- | --------------- | --------------------------- |
+| une visite             | 9 à 13 %       | 0 ; 0 ; 0                           | 0 ; 0 ; 0       | 0 ; 0 ; 0                   |
+| deux visites           | 10 à 11 %      | 3,3 ; 2,5 ; 3,1                     | 5,3 ; 3,8 ; 4,9 | 6,5 ; 5,3 ; 6,1             |
+| quatre visites         | 9 à 10 %       | 2,2 ; 1,8 ; 2,3                     | 4,9 ; 4,2 ; 4,9 | 6,8 ; 5,4 ; 6,9             |
+| dix visites            | 9 à 11 %       | 4,4 ; 3,4 ; 4,5                     | 5,9 ; 4,9 ; 5,9 | 7,1 ; 5,8 ; 7,1             |
+| grand pilleur          | 11 à 14 %      | 7,4 ; 6,3 ; 7,2                     | 8,3 ; 7,5 ; 8,1 | 9,4 ; 8,4 ; 9,4             |
+| récolteur, dix visites | 0 %            | 0 ; 0 ; 0                           | 1,1 ; 1,0 ; 1,9 | 0,9 ; 0,9 ; 1,5             |
+
+Sans toucher la courbe, chaque attaquant perdrait 0,4 à 1,4 coffre par concours dès deux visites. Avec elle, les places médianes reviennent à une près, sauf celles du récolteur, qui en gagne deux à dix : il ne se bat qu'en défense et gagne rarement plus de cinq combats, donc cinq ne lui enlèvent rien.
+
+**Mesure**, sur le code final, huit mondes, le dernier soir de chaque concours de ce thème. Scores : médianes. Coffres : moyenne par concours, au barème du concours, si la place du soir était gardée. Entre parenthèses, avec six.
+
+| Rythme                 | attaques par jour | score, concours 3 | coffres   | score, concours 6 | coffres   |
+| ---------------------- | ----------------- | ----------------- | --------- | ----------------- | --------- |
+| une visite             | 1                 | 1 524 (1 630)     | 0 (0)     | 6 795 (7 707)     | 0 (0)     |
+| deux visites           | 2                 | 2 306 (2 618)     | 2,0 (2,3) | 15 746 (17 276)   | 6,3 (6,6) |
+| quatre visites         | 1                 | 2 095 (2 326)     | 3,4 (3,3) | 14 036 (15 512)   | 5,3 (5,3) |
+| dix visites            | 2                 | 2 131 (2 448)     | 3,5 (3,5) | 14 896 (15 965)   | 6,4 (6,3) |
+| grand pilleur          | 6                 | 4 730 (5 289)     | 6,5 (6,6) | 16 916 (19 182)   | 8,3 (8,4) |
+| récolteur, dix visites | 0                 | 1 193 (1 193)     | 0 (0)     | 7 457 (7 457)     | 1,0 (0,6) |
+| premier Spécimen       |                   | 4 428 (4 889)     |           | 16 519 (18 124)   |           |
+| neuvième Spécimen      |                   | 2 563 (2 830)     |           | 10 447 (11 462)   |           |
 
 **Ce que ça dit.** Le thème récompense ceux qui attaquent, comme voulu. Le nombre de visites compte peu : deux font jeu égal avec dix. Qui n'attaque jamais marque des points en se défendant, mais ne gagne presque pas de coffres. D'un monde à l'autre, la place change beaucoup : dix visites
-finissent entre la 1re et la 32e place au concours 3.
+finissent entre la 1re et la 33e place au concours 3.
 
 **Les huit mondes de la CI tiennent** (`pnpm test:mondes`), sans toucher une borne.
 
-**Ces mondes n'ont aucun autre humain** : la règle sur les humains n'y joue pas. Une première règle, un humain compté une fois en attaque et une fois en défense, y donne donc les mêmes chiffres.
+**Ces mondes n'ont aucun autre humain** : la règle sur les humains n'y joue pas.
 
-**Les complices**, calculés sur les combats relevés, pas dans des parties jouées : avec cette première règle, un complice rapportait 23 à 50 %, deux 34 à 102 %. Avec une seule victoire humaine, 15 à 28 %, quel que soit leur nombre : 15 à 25 % sur seize mondes, 28 % sur huit (ADR 0271, scripts dans
-`C:/Users/thier/Desktop/origins-27/reports/concours-trois-jours/mesures/complices/`, hors du dépôt).
+**Les complices**, calculés sur les combats de seize mondes, pas dans des parties jouées. À deux ou dix visites, un complice ajoute 12 à 27 % au score, deux 23 à 54 %, trois 31 à 81 %, cinq 35 à 108 %. Dès deux, dix visites finissent premières (médiane) aux trois concours calculés. Avec une seule victoire humaine, essayée puis refusée par le
+propriétaire (« Non humains aussi »), c'était 13 à 25 %, quel que soit leur nombre (ADR 0271, scripts dans `C:/Users/thier/Desktop/origins-27/reports/concours-trois-jours/mesures/complices/`, hors du dépôt ; ceux de la courbe dans `tueur-final/`, à côté).
 
 **Pas mesuré** : un océan avec plusieurs humains actifs, puisque la courbe ne décrit que des Spécimens ; un joueur qui garde ses attaques pour ce concours.
 
