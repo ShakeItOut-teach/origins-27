@@ -72,7 +72,7 @@ const NOTE = `(() => {
   if (note === null) return null;
   const at = note.getBoundingClientRect();
   const crosses = (box) => box.width > 0 && box.height > 0 &&
-    box.left < at.right - 2 && box.right > at.left + 2 && box.top < at.bottom - 2 && box.bottom > at.top + 2;
+    box.left < at.right - 0.5 && box.right > at.left + 0.5 && box.top < at.bottom - 0.5 && box.bottom > at.top + 0.5;
   const room = note.parentElement.closest('[aria-modal="true"], .passage-page') ?? document;
   const isSeen = (one) => note !== one && !note.contains(one) && one.closest(".sr-only, [hidden]") === null &&
     getComputedStyle(one).clipPath === "none" &&

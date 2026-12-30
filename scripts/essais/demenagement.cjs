@@ -3,7 +3,7 @@ const path = require("node:path");
 const { sleep } = require("../video/navigateur.cjs");
 const { makeStates } = require("./amis-serveur.cjs");
 const { CUT_OFF, NEW, OLD, createWorld, plug } = require("./demenagement-serveur.cjs");
-const { alone, byId, key, shoot, touch } = require("./gestes.cjs");
+const { NOTE, alone, back, byId, key, noteWrong, shoot, touch } = require("./gestes.cjs");
 const { NO_TUTORIAL } = require("./partie.cjs");
 
 const BASE = process.argv[2] ?? "http://127.0.0.1:4173";
@@ -112,6 +112,10 @@ const SCENES = {
       await t.shot("temoin", [LOST], { host: NEW, misses: [WAITS] });
       await t.go(OLD);
       await t.shot("demenagement-attend", [LOST, WAITS], { host: NEW });
+      await t.page.tapAt(100, 12);
+      await back(t.page);
+      t.problems.push(...noteWrong(await t.page.evaluate(NOTE)));
+      await t.shot("retour", [LOST, WAITS], { host: NEW });
       await touch(t.page, byId("session-lost-new"));
       await t.shot("confirmer", [byId("session-lost-yes"), WAITS], { host: NEW });
     },
@@ -261,7 +265,7 @@ function guide(page, made, { size, name, lang, problems, program }) {
   };
   return {
     ...made,
-    ...{ page, size, see },
+    ...{ page, size, see, problems },
     go: async (host, tail = "") => {
       await page.goto("about:blank");
       let timer;

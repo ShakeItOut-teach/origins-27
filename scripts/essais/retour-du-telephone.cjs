@@ -1,7 +1,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { open, sleep } = require("../video/navigateur.cjs");
-const { PAGE, makeStates, stub } = require("./amis-serveur.cjs");
+const { PAGE, face, makeStates, stub } = require("./amis-serveur.cjs");
 const { FROZEN, NOTE, back, byId, noteWrong } = require("./gestes.cjs");
 const { NO_TUTORIAL, load, openTrial } = require("./partie.cjs");
 
@@ -222,25 +222,45 @@ async function film(browser, size, shot) {
   return wrong;
 }
 
-async function sanction(browser, size, { shot, visit }) {
+async function served(browser, size, { name, show, address = "/", scene }) {
   const page = await newPage(browser, size);
-  const told = { sanction: { id: 1, sorte: "avertissement" } };
-  const scene = { lang: LANG, visit, page: PAGE, word: null, local: NO_TUTORIAL, told };
-  await page.before(stub(scene));
+  await page.before(stub({ lang: LANG, page: PAGE, word: null, local: NO_TUTORIAL, ...scene }));
   await page.goto("about:blank");
-  await load(page, `${BASE}/`);
+  await load(page, `${BASE}${address}`);
   await sleep(2500);
   const wrong = await pressBack(page);
-  if (!(await page.evaluate(`document.querySelector('${byId("sanction")}') !== null`)))
-    wrong.push("la fenêtre manque");
-  await shot(page, "sanction");
-  await page.close();
-  return wrong.map((one) => `sanction : ${one}`);
+  if (!(await page.evaluate(`document.querySelector('${byId(show)}') !== null`)))
+    wrong.push(`${show} manque`);
+  return { page, wrong: wrong.map((one) => `${name} : ${one}`) };
+}
+
+const fronts = (visits) => [
+  {
+    ...{ name: "sanction", show: "sanction" },
+    scene: { visit: visits.known, told: { sanction: { id: 1, sorte: "avertissement" } } },
+  },
+  {
+    ...{ name: "film-invite", show: "invited-by", address: "/?ami=K7PM2Q" },
+    scene: { visit: visits.fresh, created: true, host: face(1) },
+  },
+];
+
+async function table(page, shot) {
+  await tap(page, "tab-cell");
+  await tap(page, "hold:slot-nucleus");
+  await tap(page, "nucleus-menu-table");
+  await back(page);
+  const wrong = noteWrong(await page.evaluate(NOTE));
+  if (!(await page.evaluate(`document.querySelector('${byId("slide-table")}') !== null`)))
+    wrong.push("le tableau manque");
+  await shot("tableau");
+  await tap(page, "table-to-slide");
+  return wrong.map((one) => `tableau : ${one}`);
 }
 
 async function main() {
   const states = await makeStates();
-  const visit = states.build(9);
+  const visits = { known: states.build(9), fresh: states.build(1) };
   await states.close();
   const browser = await open(PORT);
   const wrong = [];
@@ -253,10 +273,13 @@ async function main() {
         fs.writeFileSync(path.join(OUT, file), await from.shot(82));
       };
       const shot = (name) => shoot(page, name);
-      const early = [
-        ...(await film(browser, size, shoot)),
-        ...(await sanction(browser, size, { shot: shoot, visit })),
-      ];
+      const early = await film(browser, size, shoot);
+      for (const one of fronts(visits)) {
+        const front = await served(browser, size, one);
+        early.push(...front.wrong);
+        await shoot(front.page, one.name);
+        await front.page.close();
+      }
       wrong.push(...early.map((one) => `${String(size.width)} ${one}`));
       await openTrial(page, { base: BASE, tier: 12, change: GAME, local: LOCAL });
       for (const one of WALKS) {
@@ -273,6 +296,7 @@ async function main() {
       }
       const read = await reading(page, shot);
       wrong.push(...read.map((one) => `${String(size.width)} lecture : ${one}`));
+      wrong.push(...(await table(page, shot)).map((one) => `${String(size.width)} ${one}`));
       const end = await leaves(page, shot);
       console.log(`${String(size.width)} sortie : ${JSON.stringify(end)}`);
       if (!end.isKept || !end.isOut)
