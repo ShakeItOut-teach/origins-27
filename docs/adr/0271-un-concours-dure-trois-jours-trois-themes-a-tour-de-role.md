@@ -100,7 +100,8 @@ Le concours en cours finirait le 4 janvier. La note de nouveautés dirait 4 au l
 - **Pas de retour en arrière** une fois en ligne : la version d'avant refuserait la sauvegarde 53. Un défaut se répare par une version de plus.
 - **Injuste pour qui comptait sur le 5 janvier** : la note de nouveautés le dit, on ne peut pas l'éviter.
 
-**Empreintes refaites.** Celles de `births.test.ts` changent toutes : le champ `wins` et le numéro de version sont dans la partie, et les dates des concours dans les événements.
+**Empreintes refaites.** Presque toutes celles de `births.test.ts` changent. Comparées champ par champ avec le code d'avant, les 193 parties du test ne diffèrent que par le concours (son numéro, son départ, `wins`) et par ses fins dans les
+événements ; ressources, troupes, coffres et naissances sont identiques.
 
 ## Le détour de la zone (ADR 0243)
 
