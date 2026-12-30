@@ -79,6 +79,11 @@ const SCENES = [
     of: (id) => ({ change: `${building(id, LEVELS[id] + 1)} state.boostMs = 7_200_000;` }),
   },
   {
+    name: "bonus-en-chantier",
+    ids: ["mitochondrion"],
+    change: `${building("mitochondrion", 18)} state.mutations = ["swiftCilia", "quickDivision"];`,
+  },
+  {
     name: "mettre-en-file",
     ids: ["mitochondrion", "nursery", "reticulum"],
     change: building("cilia", 17),
