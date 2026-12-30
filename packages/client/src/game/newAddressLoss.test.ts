@@ -121,6 +121,35 @@ describe("à l'arrivée, le serveur n'a pas dit où est la partie", () => {
     expect(world.server.state.reused).toEqual([]);
   });
 
+  it("réponse perdue, puis une récolte dans un autre onglet : les deux parties restent", async () => {
+    const { world, me } = withGame();
+    const arrival = await departFrom(world);
+    world.server.state.loseNextReply = true;
+    const { retried } = await stuckOn(world, arrival);
+    const { player } = await harvestOn(world, `https://${NEW}/`);
+    expect(viewOf(await world.visit(await retried()))).toMatchObject({ reason: "conflict" });
+    expect(playerAt(world, NEW)).toBe(player);
+    expect(world.server.users.get(player)?.deleted).toBe(false);
+    expect(viewOf(await world.visit(`https://${OLD}/`))).toEqual({ kind: "stay" });
+    expect(playerAt(world, OLD)).toBe(me);
+    expect(world.server.state.reused).toEqual([]);
+  });
+
+  it("un compte d'arrivée sans récolte mais qui a un nom : les deux parties restent", async () => {
+    const { world, me } = withGame();
+    const arrival = await departFrom(world);
+    const there = world.server.player();
+    const player = world.server.userOf(there.access) ?? "";
+    world.server.users.set(player, { anonymous: true, harvests: 0, named: true, deleted: false });
+    world.storageOf(NEW).setItem(SESSION_KEY, JSON.stringify(there));
+    expect(viewOf(await world.visit(arrival))).toMatchObject({ reason: "conflict" });
+    expect(playerAt(world, NEW)).toBe(player);
+    expect(world.server.users.get(player)?.deleted).toBe(false);
+    expect(viewOf(await world.visit(`https://${OLD}/`))).toEqual({ kind: "stay" });
+    expect(playerAt(world, OLD)).toBe(me);
+    expect(world.server.state.reused).toEqual([]);
+  });
+
   it("le compte d'arrivée est refusé : le jeu s'ouvre et le dit, sans boucle", async () => {
     const { world, me } = withGame();
     const arrival = await departFrom(world);

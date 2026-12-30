@@ -1111,7 +1111,7 @@
       "packages/server/src/mark.test.ts": 9,
       "packages/server/src/mark.ts": 23,
       "packages/server/src/memory.ts": 7,
-      "packages/server/src/move.test.ts": 24,
+      "packages/server/src/move.test.ts": 23,
       "packages/server/src/move.ts": 34,
       "packages/server/src/mutationShare.test.ts": 4,
       "packages/server/src/mutationShare.ts": 17,

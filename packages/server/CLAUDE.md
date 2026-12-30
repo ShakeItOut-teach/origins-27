@@ -172,8 +172,9 @@ Le serveur fait foi. Il reçoit des ordres, appelle `core`, écrit en base.
 - `move.ts` : `/demenagement` (ADR 0132), le déménagement d'une partie vers la nouvelle adresse
   du jeu — l'ancienne adresse confie sa session, liée à l'empreinte du secret de l'appareil
   d'arrivée, contre un code à usage unique (`donner`) ; la nouvelle l'échange en présentant ce
-  secret (`prendre`), et redemande une réponse perdue ; l'ancienne reprend la main s'il n'a
-  jamais été pris (`reprendre`). La base n'a que les empreintes du code et du secret, et la
+  secret (`prendre`), et redemande une réponse perdue ; un compte d'arrivée qui a un courriel, une
+  récolte, une planche ou un nom choisi ne laisse pas sa place (`conflit`) ; l'ancienne reprend
+  la main s'il n'a pas été pris, ou s'il a été annulé depuis (`reprendre`). La base n'a que les empreintes du code et du secret, et la
   session chiffrée par le code ; le calcul (`crypto.subtle`) est branché par la fonction. Les
   issues sont comptées par jour (`stats_demenagements`), lues dans `/stats` (`stats.ts`).
 - `passage.ts` : `/passage` et `/passage-code` (ADR 0237), le passage d'une partie dans

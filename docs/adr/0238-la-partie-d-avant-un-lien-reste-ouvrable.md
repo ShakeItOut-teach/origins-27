@@ -4,7 +4,7 @@ Date : 2026-12-27 · État : proposée ; sauf les deux réponses citées au poin
 `partie-d-avant-gardee`, partie de `prochaine-version` (62aee8d3).
 
 Changée en partie par l'ADR 0237 (28/12/2026) : une cinquième condition au point 11 ; et par l'ADR 0132, points 5 et 9, complétés le même jour : deux des
-pertes du déménagement citées dans « Coûts acceptés ».
+pertes du déménagement citées dans « Coûts acceptés » ; puis le 30/12/2026, point 5 : la première de ces pertes.
 
 Suite des ADR 0018, 0209, 0218 et 0222. Aucune migration, aucune règle du livre changée, aucune dépendance.
 
@@ -87,8 +87,8 @@ Même perte quand le serveur ne reconnaît plus la session de A, **400 `{ "error
 - **Une session perdue pendant une arrivée en attente** : la fiche ne propose la partie gardée qu'une fois l'arrivée soldée. « Nouvelle partie » la
   débloque.
 - **Des pertes restent possibles.** Aucune ne vient de la réouverture seule :
-  - à la nouvelle adresse, l'arrivée d'une autre partie supprime au serveur un compte sans courriel ni récolte, même s'il a des planches ou un nom choisi ;
-    une partie gardée de ce type y est exposée une fois rouverte. Déjà en ligne, à corriger au serveur ;
+  - à la nouvelle adresse, l'arrivée d'une autre partie supprimait au serveur un compte sans courriel ni récolte, même s'il avait des planches ou un nom
+    choisi. Corrigé par l'ADR 0132, point 5, complété le 30/12/2026 ;
   - une partie qui déménage, si la réponse se perd et que plus d'un jour passe, ou si le compte d'arrivée est refusé après avoir pris le code. Tant que la
     réponse manque, le jeu ne s'ouvre plus : ce compte ne change plus parce qu'on y joue (ADR 0132, « Ce qui reste ouvert ») ;
   - un compte neuf déjà ouvert à l'ancienne adresse par un lien refusé, pendant un déménagement, avant que l'ADR 0132 (point 9) ne règle le déménagement
