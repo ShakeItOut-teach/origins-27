@@ -97,13 +97,25 @@ Premier de tout pendant une saison neuve : 80 coffres de héros au lieu de 30, 4
 **Ce qu'il compte : la force détruite dans les cinq plus grosses tueries du concours**, en attaque comme en défense. C'est la force que lisent déjà l'expérience et l'ambre des héros (`defeatedForce`), à la même échelle. Contre un Spécimen, elle dépend des deux
 camps : 90 % de sa force au plus, et au plus 15,5 % de la vôtre en attaque, 30 % en défense.
 
-La première version, jamais mise en ligne, comptait les six plus belles victoires, dont une seule contre un humain. Le propriétaire l'a changée deux fois le 30/12/2026. Mot pour mot :
+La version d'avant, jamais mise en ligne, comptait les six plus belles victoires, dont une seule contre un humain. Le propriétaire l'a changée deux fois le 30/12/2026.
+
+La première question, mot pour mot : « Au concours « Meilleur tueur », on compte tes six plus belles victoires : es-tu d'accord pour qu'une seule d'entre elles puisse être contre un humain ? » Sa réponse, mot pour mot :
 
 > « Pour les attaques on peut dire 5 plus grosses tueries ? »
 
+Trois points lui ont alors été soumis, mot pour mot, puis « Est-ce que ces trois points te vont ? » :
+
+1. « on compte tes 5 plus grosses tueries du concours, au lieu de 6 ; »
+2. « attaque et défense comptent toutes les deux : une attaque que tu repousses peut faire partie des 5 ; »
+3. « une seule des 5 peut être contre un humain, pour qu'un complice ne puisse pas t'en offrir plusieurs. »
+
+Sa réponse, mot pour mot :
+
 > « Non humains aussi »
 
-Compris ainsi : cinq au lieu de six, attaque et défense ensemble, appelées « tueries » ; et les humains comptent dans les cinq comme les Spécimens, sans nombre maximum. Ces deux lectures sont à confirmer.
+C'est un « non » à la limite d'un seul humain, que portaient la première question et le troisième point : les humains comptent dans les cinq comme les Spécimens, sans nombre maximum, et cette limite est refusée. « Les non-humains aussi » ne répondrait à rien : avec elle, les autres places revenaient déjà aux Spécimens.
+Sa réponse est arrivée deux secondes après les trois points : il ne les avait peut-être pas lus. Il lui a donc été redit aussitôt « Compris : les humains comptent aussi, autant que les Spécimens. J'enlève la limite à un seul. », et il ne l'a pas contredit.
+Il n'a rien dit des deux premiers points : cinq en tout, attaque et défense ensemble, reste à confirmer.
 
 - **Seuls les combats gagnés comptent** : une attaque réussie, à son retour comme au pillage, ou une attaque repoussée. Ni les proies, ni le Léviathan.
 - **Cinq tueries, pas toutes** : le grand pilleur gagne deux fois plus de combats que qui vient deux fois par jour. Si tout comptait, il marquerait 1,8 à 2,5 fois plus que ce joueur ; avec cinq, 1,25 à 1,7 fois. Compter chaque Spécimen une seule fois ne suffit pas : il suffit de changer de cible.
@@ -128,13 +140,16 @@ Ce sont les joueurs de deux et dix visites. Le grand pilleur, déjà premier ou 
 | dix visites  | 6e ou 7e, 4,5 coffres | 2e, 6,1 coffres | 1er, 6,7 coffres | 1er, 7,3 coffres | 1er, 7,6 coffres |
 | deux visites | 9e, 3,1 coffres       | 6e ou 7e, 4,5   | 3e ou 4e, 6,0    | 3e, 6,4          | 3e, 7,0          |
 
-Aux deux autres concours, deux complices suffisent à finir premier ou deuxième, et cinq donnent 8,6 à 9,4 coffres au lieu de 4,9 à 7,1. **Avec une seule victoire contre un Spécimen, quatre humains peuvent faire jusqu'à 80 % du score** ; c'est aussi le prix honnête :
+Aux deux autres concours, en place médiane, un seul complice suffit dans trois cas sur quatre à finir premier ou deuxième : 2e au concours 6, à deux comme à dix visites ; cette saison, 1er à dix visites, 2e ou 3e à deux. Un complice donne 6,9 à 8,1 coffres au lieu de 4,9 à 7,1, deux 7,8 à 8,9, et cinq 8,6 à 9,4. **Avec une seule victoire contre un Spécimen, quatre humains peuvent faire jusqu'à 80 % du score** ; c'est aussi le prix honnête :
 qui bat un Spécimen et quatre vrais joueurs plus forts marque autant que s'il avait battu cinq fois ce Spécimen, pas plus.
 
-**D'où viennent ces chiffres** : d'un calcul sur les combats relevés dans seize mondes joués par des robots, où l'on ajoute des victoires (5 580 en attaque, 3 350 en défense). Ce ne sont pas des parties jouées avec des complices. Places : médianes ; coffres : moyennes. Le script `cinq.test.ts`, sa sortie `cinq.txt` et le compte des combats `nombre.txt` sont hors du dépôt, dans
+**Qui n'attaque jamais en profite aussi, et parfois plus.** Il suffit que ses complices viennent se faire repousser. Au récolteur, un complice ajoute 18 à 45 %, deux 34 à 92 %, trois 48 à 123 %, cinq 50 à 135 %. Au concours 3, il reste loin (28e ou 29e au mieux, aucun coffre). Au concours 6, il passe de la 18e place à la 7e
+avec un complice, 3e avec deux, 2e avec trois, et de 1,9 coffre à 3,4, 5,7 et 7,1. Cette saison, de la 19e à la 9e, puis 4e ou 5e, puis 2e ou 3e, et de 1,5 coffre à 3,3, 5,1 et 6,1.
+
+**D'où viennent ces chiffres** : d'un calcul sur les combats relevés dans seize mondes joués par des robots, où l'on ajoute des victoires (5 580 en attaque, 3 350 en défense ; au récolteur, seulement celle en défense). Ce ne sont pas des parties jouées avec des complices. Places : médianes ; coffres : moyennes. Le script `cinq.test.ts`, sa sortie `cinq.txt` et le compte des combats `nombre.txt` sont hors du dépôt, dans
 `C:/Users/thier/Desktop/origins-27/reports/concours-trois-jours/mesures/complices/`.
 
-**Les Spécimens** suivent leur propre courbe, comptée depuis la veille comme aux autres concours. Calée d'abord sur six victoires, elle a été baissée d'environ un dixième avec cinq, pour que chaque rythme garde à peu près ses places et ses coffres (tableau dans le journal d'équilibrage). Le nombre de tueries et la courbe sont dans `CONTEST.slain`
+**Les Spécimens** suivent leur propre courbe, comptée depuis la veille comme aux autres concours. Calée d'abord sur six victoires, elle a été baissée d'environ un dixième avec cinq, pour que chaque rythme qui attaque garde à peu près ses places et ses coffres (tableau dans le journal d'équilibrage). Qui n'attaque jamais y gagne : deux à dix places, et 1,9 coffre au lieu de 1,1 au concours 6, 1,5 au lieu de 0,9 cette saison. Il reste loin derrière deux visites (4,9 et 6,1). Le nombre de tueries et la courbe sont dans `CONTEST.slain`
 (`packages/data/src/contest.ts`). Ce thème n'est pas un classement.
 
 **La sauvegarde passe à la version 55** : le concours garde `wins`, au plus cinq victoires contre des Spécimens et cinq humains, vidés à chaque concours (`contest-wins.ts`, `save-contest.ts`). Un humain y est écrit par sa place et sa date d'arrivée, sans dire si c'était en attaque ou en défense. Sa force y est gardée entière ;
@@ -224,7 +239,7 @@ jamais la borne.
   de 10. Il gagnait faute d'adversaires.
 - Un Spécimen compté depuis la veille du concours (règle 8) : sans cela, il reste à zéro tout le premier jour.
 - Ce que compte le « meilleur tueur » : « La force que vous détruisez dans vos 5 plus grosses tueries, en attaque comme en défense. » Donc cinq en tout, et non cinq en attaque et cinq en défense.
-- **Les trois garde-fous sur les humains** : un même humain compte une seule fois, jamais plus que votre plus grosse tuerie contre un Spécimen, et un ami de la saison ne compte pas. Un complice caché rapporte encore 12 à 27 %, deux 23 à 54 %, cinq 35 à 108 %. La limite d'une seule victoire humaine, qui ramenait tout à
+- **Les trois garde-fous sur les humains** : un même humain compte une seule fois, jamais plus que votre plus grosse tuerie contre un Spécimen, et un ami de la saison ne compte pas. À deux ou dix visites, un complice caché rapporte encore 12 à 27 %, deux 23 à 54 %, cinq 35 à 108 % ; à qui n'attaque jamais, 18 à 45 %, 34 à 92 % et 50 à 135 %. La limite d'une seule victoire humaine, qui ramenait tout à
   13 à 25 %, a été essayée puis refusée (« Non humains aussi »).
 - Aucun gain sans un seul point.
 - Les noms : « Meilleur pilleur », « Meilleur gain de puissance », « Meilleur tueur », et « Concours » au lieu de « Concours de la semaine ».

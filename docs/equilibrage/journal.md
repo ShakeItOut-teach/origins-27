@@ -7216,7 +7216,7 @@ Les 31 attaques par jour ne sont donc pas un maximum. Ni les pillages entre huma
 **Changement** (`CONTEST.slain`, `packages/data/src/contest.ts`) : la force détruite dans les cinq plus grosses tueries du concours, humains compris. Un même humain compte une seule fois, sans dépasser la plus grosse contre un Spécimen. Total d'un Spécimen de force
 moyenne, depuis le début, par jour : 1 → 0 ; 4 → 35 ; 9 → 290 ; 13 → 860 ; 19 → 3 000 ; 27 → 8 200. La cinquième place de la saison en cours passe de « Cellules filles » à « Meilleur tueur ».
 
-**De six à cinq**, à la demande du propriétaire (« Pour les attaques on peut dire 5 plus grosses tueries ? »), avant toute mise en ligne. La courbe était 40, 320, 950, 3 300 et 9 000, calée sur six. Coffres par concours, sur seize mondes, en rejouant le calcul sur les combats relevés :
+**De six à cinq**, à la demande du propriétaire, avant toute mise en ligne. À la question « Au concours « Meilleur tueur », on compte tes six plus belles victoires : es-tu d'accord pour qu'une seule d'entre elles puisse être contre un humain ? », il a répondu « Pour les attaques on peut dire 5 plus grosses tueries ? ». La courbe était 40, 320, 950, 3 300 et 9 000, calée sur six. Coffres par concours, sur seize mondes, en rejouant le calcul sur les combats relevés :
 
 | Rythme                 | perte de score | concours 3 : six, cinq, cinq recalé | concours 6      | cette saison, jours 17 à 19 |
 | ---------------------- | -------------- | ----------------------------------- | --------------- | --------------------------- |
@@ -7242,15 +7242,15 @@ Sans toucher la courbe, chaque attaquant perdrait 0,4 à 1,4 coffre par concours
 | premier Spécimen       |                   | 4 428 (4 889)     |           | 16 519 (18 124)   |           |
 | neuvième Spécimen      |                   | 2 563 (2 830)     |           | 10 447 (11 462)   |           |
 
-**Ce que ça dit.** Le thème récompense ceux qui attaquent, comme voulu. Le nombre de visites compte peu : deux font jeu égal avec dix. Qui n'attaque jamais marque des points en se défendant, mais ne gagne presque pas de coffres. D'un monde à l'autre, la place change beaucoup : dix visites
+**Ce que ça dit.** Le thème récompense ceux qui attaquent, comme voulu, dès deux visites par jour ; une seule visite, avec une attaque, ne rapporte aucun coffre. Le nombre de visites compte peu : deux font jeu égal avec dix. Qui n'attaque jamais marque des points en se défendant, mais gagne peu de coffres : aucun au concours 3, 1,0 à 1,9 au concours 6, 1,5 cette saison, contre 4,9 au moins pour qui attaque dès deux visites à ces deux concours. D'un monde à l'autre, la place change beaucoup : dix visites
 finissent entre la 1re et la 33e place au concours 3.
 
 **Les huit mondes de la CI tiennent** (`pnpm test:mondes`), sans toucher une borne.
 
 **Ces mondes n'ont aucun autre humain** : la règle sur les humains n'y joue pas.
 
-**Les complices**, calculés sur les combats de seize mondes, pas dans des parties jouées. À deux ou dix visites, un complice ajoute 12 à 27 % au score, deux 23 à 54 %, trois 31 à 81 %, cinq 35 à 108 %. Dès deux, dix visites finissent premières (médiane) aux trois concours calculés. Avec une seule victoire humaine, essayée puis refusée par le
-propriétaire (« Non humains aussi »), c'était 13 à 25 %, quel que soit leur nombre (ADR 0271, scripts dans `C:/Users/thier/Desktop/origins-27/reports/concours-trois-jours/mesures/complices/`, hors du dépôt ; ceux de la courbe dans `tueur-final/`, à côté).
+**Les complices**, calculés sur les combats de seize mondes, pas dans des parties jouées. À deux ou dix visites, un complice ajoute 12 à 27 % au score, deux 23 à 54 %, trois 31 à 81 %, cinq 35 à 108 %. À qui n'attaque jamais, 18 à 45 %, 34 à 92 %, 48 à 123 % et 50 à 135 %. En place médiane, dix visites finissent 2e au concours 3, 2e au concours 6 et 1re cette saison avec un seul complice, et premières aux trois dès deux.
+Avec une seule victoire humaine, essayée puis refusée par le propriétaire (après « une seule des 5 peut être contre un humain, pour qu'un complice ne puisse pas t'en offrir plusieurs. », puis « Est-ce que ces trois points te vont ? », il a répondu « Non humains aussi »), c'était 13 à 25 %, quel que soit leur nombre (ADR 0271, scripts dans `C:/Users/thier/Desktop/origins-27/reports/concours-trois-jours/mesures/complices/`, hors du dépôt ; ceux de la courbe dans `tueur-final/`, à côté).
 
 **Pas mesuré** : un océan avec plusieurs humains actifs, puisque la courbe ne décrit que des Spécimens ; un joueur qui garde ses attaques pour ce concours.
 
