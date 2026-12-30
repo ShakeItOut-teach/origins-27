@@ -7,6 +7,8 @@ Change les règles C-13 (d'où part une branche) et C-14.
 
 Changé en partie par l'ADR 0213 (26/12/2026) : l'essai du tri est fini, le tri est gardé (décision 3).
 
+Changé en partie par l'ADR 0273 (30/12/2026) : le seuil de la décision 2 passe de 100 à 200 joueurs actifs.
+
 Fichiers de la barrière touchés :
 
 - `.claude/skills/revue/SKILL.md` : la portée d'un point, la liste du rangement, l'essai ;
