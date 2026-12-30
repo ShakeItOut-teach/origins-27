@@ -237,8 +237,8 @@ prêt »**.
 12. **La mesure** (règle C-17) : `stats_demenagements` compte, par jour et sans joueur, les codes
     donnés, les parties parties, les « déjà ce compte », les conflits et les codes périmés. Le
     gardien les lit dans `/stats` (30 derniers jours) ; l'écran des statistiques de saison les
-    montre. Un code pris puis annulé à la demande suivante (point 5) compte dans les deux totaux,
-    partie et conflit.
+    montre. Un code pris puis annulé à la demande suivante (point 5) ne compte plus que comme
+    conflit : la base le retire du jour où il a été pris (`pris_le`), jamais d'un autre.
 
 ## Ce qui est gardé, et combien de temps
 

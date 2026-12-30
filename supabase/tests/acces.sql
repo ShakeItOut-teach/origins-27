@@ -5793,17 +5793,22 @@ $$;
 
 insert into auth.users (id, is_anonymous)
 select ('00000000-0000-4000-8000-0000000e27' || lpad(n::text, 2, '0'))::uuid, true
-from generate_series(6, 13) n;
+from generate_series(6, 15) n;
 
 do $$
 declare
   ancien constant uuid := '00000000-0000-4000-8000-0000000e2706';
   rejoue constant uuid := '00000000-0000-4000-8000-0000000e2712';
   trop_tard constant uuid := '00000000-0000-4000-8000-0000000e2713';
+  a_minuit constant uuid := '00000000-0000-4000-8000-0000000e2714';
+  sans_mesure constant uuid := '00000000-0000-4000-8000-0000000e2715';
   t constant bigint := 1800000000000;
+  minuit constant bigint := 1800057600000;
   ici constant text := repeat('A', 43);
   a constant text := repeat('a', 64);
   b constant text := repeat('b', 64);
+  c constant text := repeat('c', 64);
+  d constant text := repeat('d', 64);
   v_saison bigint;
   cas record;
   rendu jsonb;
@@ -5869,9 +5874,28 @@ begin
     raise exception 'ECHEC : une partie que l''ancienne adresse a oubliée n''est plus donnée à personne';
   end if;
   if public.lire_stats_demenagements('2000-01-01')
-    <> '{"donne":7,"parti":3,"conflit":5}'::jsonb then
+    <> '{"donne":7,"parti":2,"conflit":5}'::jsonb then
     raise exception 'ECHEC : la mesure des comptes gardés est fausse : %',
       public.lire_stats_demenagements('2000-01-01');
+  end if;
+
+  perform public.donner_demenagement(ancien, c, ici, 'SECRET-C', minuit - 60000, 300000);
+  perform public.prendre_demenagement(c, ici, a_minuit, minuit + 60000);
+  perform public.enregistrer(a_minuit, v_saison, 0, '{"counters":{"harvests":1}}', null, null);
+  perform public.prendre_demenagement(c, ici, a_minuit, minuit + 60001);
+  if (select jsonb_object_agg(l.jour || ' ' || l.issue, l.nombre) from public.stats_demenagements l)
+    <> '{"2027-01-15 donne":8,"2027-01-15 parti":2,"2027-01-15 conflit":5,"2027-01-16 parti":0,"2027-01-16 conflit":1}'::jsonb then
+    raise exception 'ECHEC : un départ annulé se retire d''un autre jour que celui de sa prise : %',
+      (select jsonb_object_agg(l.jour || ' ' || l.issue, l.nombre) from public.stats_demenagements l);
+  end if;
+
+  perform public.donner_demenagement(ancien, d, ici, 'SECRET-D', t, 300000);
+  perform public.prendre_demenagement(d, ici, sans_mesure, t + 1);
+  update public.stats_demenagements set nombre = 0 where issue = 'parti';
+  perform public.enregistrer(sans_mesure, v_saison, 0, '{"counters":{"harvests":1}}', null, null);
+  if public.prendre_demenagement(d, ici, sans_mesure, t + 2) <> '{"etat":"conflit"}'::jsonb
+    or exists (select 1 from public.stats_demenagements where issue = 'parti' and nombre <> 0) then
+    raise exception 'ECHEC : un départ annulé fait passer la mesure sous zéro';
   end if;
   delete from public.demenagements;
   delete from public.stats_demenagements;
@@ -5879,10 +5903,13 @@ end;
 $$;
 
 savepoint avant_le_depart_su;
-alter table public.demenagements drop column depart_su;
+alter table public.demenagements drop column depart_su, drop column pris_le;
 insert into public.demenagements (empreinte, joueur, appareil, secret, cree, expire, etat, pris_par)
 values (repeat('c', 64), '00000000-0000-4000-8000-0000000e2706', repeat('A', 43), 'SECRET-C',
   1800000000000, 1800000300000, 'parti', '00000000-0000-4000-8000-0000000e2710');
+insert into public.demenagements (empreinte, joueur, appareil, secret, cree, expire)
+values (repeat('d', 64), '00000000-0000-4000-8000-0000000e2706', repeat('A', 43), 'SECRET-D',
+  1800000000000, 1800000300000);
 \ir ../migrations/20261231000000_garder_un_compte_nomme_ou_au_museum.sql
 do $$
 begin
@@ -5891,12 +5918,23 @@ begin
     <> '{"etat":"parti","secret":"SECRET-C"}'::jsonb then
     raise exception 'ECHEC : un code pris avant la migration est annulé, sans savoir si sa partie est oubliée';
   end if;
+  if public.prendre_demenagement(repeat('d', 64), repeat('A', 43),
+      '00000000-0000-4000-8000-0000000e2711', 1800000000001)
+    <> '{"etat":"parti","secret":"SECRET-D"}'::jsonb then
+    raise exception 'ECHEC : un code en attente à la migration ne se prend plus';
+  end if;
+  insert into public.planches (joueur, saison, planche)
+  values ('00000000-0000-4000-8000-0000000e2711', 1, '{}');
+  if public.prendre_demenagement(repeat('d', 64), repeat('A', 43),
+      '00000000-0000-4000-8000-0000000e2711', 1800000000002) <> '{"etat":"conflit"}'::jsonb then
+    raise exception 'ECHEC : un code en attente à la migration échappe à la garde';
+  end if;
 end;
 $$;
 rollback to savepoint avant_le_depart_su;
 
 delete from auth.users
-where id between '00000000-0000-4000-8000-0000000e2706' and '00000000-0000-4000-8000-0000000e2713';
+where id between '00000000-0000-4000-8000-0000000e2706' and '00000000-0000-4000-8000-0000000e2715';
 
 -- Ni un joueur ni un visiteur ne lit les tables ou n'appelle ces fonctions sans le serveur.
 set local role authenticated;

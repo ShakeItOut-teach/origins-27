@@ -1,5 +1,7 @@
-alter table public.demenagements add column depart_su boolean not null default true;
-alter table public.demenagements alter column depart_su set default false;
+alter table public.demenagements
+  add column depart_su boolean not null default false,
+  add column pris_le bigint;
+update public.demenagements set depart_su = true where etat = 'parti' and secret <> '';
 
 create or replace function public.prendre_demenagement (
   p_empreinte text,
@@ -47,8 +49,12 @@ begin
   if v.etat = 'parti' then
     if v.pris_par = p_joueur and v.secret <> '' and v.cree > p_maintenant - 86400000 then
       if v_a_garder and not v.depart_su then
-        update public.demenagements d set etat = 'annule', pris_par = null, secret = ''
+        update public.demenagements d
+        set etat = 'annule', pris_par = null, pris_le = null, secret = ''
         where d.empreinte = p_empreinte;
+        update public.stats_demenagements s set nombre = s.nombre - 1
+        where s.issue = 'parti' and s.nombre > 0
+          and s.jour = (to_timestamp(v.pris_le / 1000.0) at time zone 'UTC')::date;
         perform public.compter_demenagement(p_maintenant, 'conflit');
         return jsonb_build_object('etat', 'conflit');
       end if;
@@ -78,7 +84,8 @@ begin
     perform public.compter_demenagement(p_maintenant, 'conflit');
     return jsonb_build_object('etat', 'conflit');
   end if;
-  update public.demenagements d set etat = 'parti', pris_par = p_joueur
+  update public.demenagements d
+  set etat = 'parti', pris_par = p_joueur, pris_le = p_maintenant
   where d.empreinte = p_empreinte;
   perform public.compter_demenagement(p_maintenant, 'parti');
   return jsonb_build_object('etat', 'parti', 'secret', v.secret);
