@@ -96,6 +96,7 @@ describe("l'énergie d'une partie passe en demi-points (ADR 0272, B-20, C-16)", 
     expect(SAVE_V54).toContain('"version":54');
     const state = deserializeState(SAVE_V54);
     expect(heldBy(state)).toEqual({ gauge: 13, sorties: [1, 2], chests: [10, 0] });
+    expect(state.contest).toEqual({ week: 2, base: 0 });
     expect(serializeState(state)).toBe(SAVE_V54);
   });
 
