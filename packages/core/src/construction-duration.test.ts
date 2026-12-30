@@ -79,6 +79,8 @@ describe("l'exemple figé de la version 52 : la durée du chantier (B-20)", () =
     const state = deserializeState(SAVE_V52);
     expect(state.construction?.durationMs).toBe(168_075);
     expect(levelDuration(state, "plasmid", 3)).toBeLessThan(168_075);
+    expect(state).toMatchObject({ startBoostMs: 2_700_000, autoNext: "-2:3" });
+    expect(state.heroes.essences?.followed).toBe("heros-mosasaure");
     expect(serializeState(state)).toBe(SAVE_V52);
     expect(deserializeState(serializeState(state))).toEqual(state);
   });
