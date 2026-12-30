@@ -5793,14 +5793,13 @@ $$;
 
 insert into auth.users (id, is_anonymous)
 select ('00000000-0000-4000-8000-0000000e27' || lpad(n::text, 2, '0'))::uuid, true
-from generate_series(6, 15) n;
+from generate_series(6, 16) n;
 
 do $$
 declare
   ancien constant uuid := '00000000-0000-4000-8000-0000000e2706';
   rejoue constant uuid := '00000000-0000-4000-8000-0000000e2712';
   trop_tard constant uuid := '00000000-0000-4000-8000-0000000e2713';
-  a_minuit constant uuid := '00000000-0000-4000-8000-0000000e2714';
   sans_mesure constant uuid := '00000000-0000-4000-8000-0000000e2715';
   t constant bigint := 1800000000000;
   minuit constant bigint := 1800057600000;
@@ -5809,6 +5808,7 @@ declare
   b constant text := repeat('b', 64);
   c constant text := repeat('c', 64);
   d constant text := repeat('d', 64);
+  e constant text := repeat('e', 64);
   v_saison bigint;
   cas record;
   rendu jsonb;
@@ -5879,12 +5879,20 @@ begin
       public.lire_stats_demenagements('2000-01-01');
   end if;
 
-  perform public.donner_demenagement(ancien, c, ici, 'SECRET-C', minuit - 60000, 300000);
-  perform public.prendre_demenagement(c, ici, a_minuit, minuit + 60000);
-  perform public.enregistrer(a_minuit, v_saison, 0, '{"counters":{"harvests":1}}', null, null);
-  perform public.prendre_demenagement(c, ici, a_minuit, minuit + 60001);
+  for cas in
+    select l.* from (values
+      ('00000000-0000-4000-8000-0000000e2714'::uuid, c, minuit - 30000),
+      ('00000000-0000-4000-8000-0000000e2716'::uuid, e, minuit + 60000)
+    ) as l (arrivee, code, prise)
+    order by l.prise
+  loop
+    perform public.donner_demenagement(ancien, cas.code, ici, 'SECRET-MINUIT', minuit - 60000, 300000);
+    perform public.prendre_demenagement(cas.code, ici, cas.arrivee, cas.prise);
+    perform public.enregistrer(cas.arrivee, v_saison, 0, '{"counters":{"harvests":1}}', null, null);
+    perform public.prendre_demenagement(cas.code, ici, cas.arrivee, minuit + 60001);
+  end loop;
   if (select jsonb_object_agg(l.jour || ' ' || l.issue, l.nombre) from public.stats_demenagements l)
-    <> '{"2027-01-15 donne":8,"2027-01-15 parti":2,"2027-01-15 conflit":5,"2027-01-16 parti":0,"2027-01-16 conflit":1}'::jsonb then
+    <> '{"2027-01-15 donne":9,"2027-01-15 parti":2,"2027-01-15 conflit":5,"2027-01-16 parti":0,"2027-01-16 conflit":2}'::jsonb then
     raise exception 'ECHEC : un départ annulé se retire d''un autre jour que celui de sa prise : %',
       (select jsonb_object_agg(l.jour || ' ' || l.issue, l.nombre) from public.stats_demenagements l);
   end if;
@@ -5934,7 +5942,7 @@ $$;
 rollback to savepoint avant_le_depart_su;
 
 delete from auth.users
-where id between '00000000-0000-4000-8000-0000000e2706' and '00000000-0000-4000-8000-0000000e2715';
+where id between '00000000-0000-4000-8000-0000000e2706' and '00000000-0000-4000-8000-0000000e2716';
 
 -- Ni un joueur ni un visiteur ne lit les tables ou n'appelle ces fonctions sans le serveur.
 set local role authenticated;
