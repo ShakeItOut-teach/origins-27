@@ -3,7 +3,7 @@ import {
   isPlayerId,
   occupantSince,
   recallOrder,
-  sortieSlots,
+  sortieRoom,
   sortieTo,
   sortieViews,
 } from "@o27/core";
@@ -20,7 +20,7 @@ import { line } from "./facts";
 import type { LegendEntry } from "./facts";
 import { playerLook } from "./playerLook";
 import { raidFoe, raidTime, rivalOrUnknown } from "./reportText";
-import { sortiesFull } from "./sortieText";
+import { sortieBlocked } from "./sortieText";
 import { fillText, pluralForm, translate } from "./text";
 import type { Lang } from "./text";
 
@@ -114,14 +114,14 @@ export function marches(state: PlayerState, targetOf: TargetOf, lang: Lang): Mar
 }
 
 export function marchCount(state: PlayerState, lang: Lang): string | null {
-  const { used, total } = sortieSlots(state);
+  const { used, total } = sortieRoom(state);
   return used === 0 ? null : fillText(translate(lang, "map.filterMark"), { n: used, m: total });
 }
 
 export function marchesLeft(state: PlayerState, lang: Lang): string {
-  const { free, total, nextBackAt } = sortieSlots(state);
-  if (free === 0 && nextBackAt !== null) return sortiesFull(state.now, total, nextBackAt, lang);
-  return fillText(translate(lang, `march.left.${pluralForm(free, lang)}`), { n: free });
+  const { free } = sortieRoom(state);
+  const full = sortieBlocked(state, "", lang);
+  return full ?? fillText(translate(lang, `march.left.${pluralForm(free, lang)}`), { n: free });
 }
 
 export function marchLegend(lang: Lang, tier: number): LegendEntry[] {

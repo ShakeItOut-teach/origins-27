@@ -31,7 +31,14 @@ au jour 24 ou 25, jamais après.
 Changé en partie par l'ADR 0250 (28/12/2026) : les rangs 13 à 20 coûtent 128 % du précédent et durent 129 % ; le présent peut avoir tout au rang 20 au jour 21, et le
 grand pilleur sortir des eaux au jour 22, chacun dans un monde sur huit au plus.
 
+Changé en partie par l'ADR 0236 (29/12/2026) : le récolteur au jour 25 au plus tôt, les jours du présent en tête du classement et les lignées du tournoi se jugent en médiane des huit mondes seulement ;
+chaque monde joue aussi le joueur paisible, donc cinq saisons.
+
+Précisé par l'ADR 0266 (29/12/2026) : l'ankylosaure reste à 62/56 ; l'outil qui le disait trop fort depuis le 23/12/2026 lui donnait un héros interdit.
+
 Complété par l'ADR 0250 (28/12/2026) : le coffre de ligue donne aussi deux heures de production, celle du milieu de la ligue.
+
+Complété par l'ADR 0259 (29/12/2026) : le coffre du concours donne aussi des heures de production, celle du milieu de l'océan.
 
 ## Contexte : les mots du propriétaire
 

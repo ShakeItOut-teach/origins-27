@@ -1,5 +1,11 @@
 import { heroArmyHundredths, heroSlotBonusIn, starUpCost } from "@o27/core";
-import { chestChances, chestsToLegendary, slotBonusWith } from "@o27/core/hero-page";
+import {
+  chestChances,
+  chestsToLegendary,
+  essencesOf,
+  essencesOpen,
+  slotBonusWith,
+} from "@o27/core/hero-page";
 import type { Heroes, PlayerState } from "@o27/core";
 import { CHEST_RANKS, HEROES, HERO_SLOTS, HERO_SLOT_KEYS, SEASON_DAYS } from "@o27/data";
 import type { HeroId, HeroRole, HeroSlot, TextKey } from "@o27/data";
@@ -254,6 +260,17 @@ export function heroLegend(
   return legendOf(lang, [...factIcons(facts), ...extra], (key) => t(lang, key), HERO_WORDS);
 }
 
+export function followedFact(lang: Lang, state: PlayerState, hero: HeroId): Fact | null {
+  if (!essencesOpen(state) || essencesOf(state.heroes).followed !== hero) return null;
+  const name = t(lang, "essence.followed");
+  return { label: name, parts: [{ icon: line("done") }, { name }] };
+}
+
+export function followedFacts(lang: Lang, state: PlayerState, hero: HeroId): readonly Fact[] {
+  const fact = followedFact(lang, state, hero);
+  return fact === null ? [] : [fact];
+}
+
 export function cardFacts(lang: Lang, state: PlayerState, hero: HeroId): Fact[] {
   const owned = state.heroes.owned[hero];
   const slot = slotOf(state.heroes, hero);
@@ -271,7 +288,10 @@ export function cardFacts(lang: Lang, state: PlayerState, hero: HeroId): Fact[] 
 export function collectionLegend(lang: Lang, state: PlayerState): LegendEntry[] {
   const { found, all } = collectionCount(state.heroes);
   const cards = collectionShelves(state.heroes).flatMap((shelf) =>
-    shelf.heroes.flatMap((hero) => cardFacts(lang, state, hero)),
+    shelf.heroes.flatMap((hero) => [
+      ...cardFacts(lang, state, hero),
+      ...followedFacts(lang, state, hero),
+    ]),
   );
   const facts = [collectionFact(lang, found, all), ...cards];
   return heroLegend(lang, facts, found < all ? [line("lock")] : []);

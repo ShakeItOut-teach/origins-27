@@ -1,4 +1,13 @@
-import { DAY_MS, ZONE_COUNT, createPlayer, migrateBlocked, zoneAt, zoneOpenDay } from "@o27/core";
+import {
+  DAY_MS,
+  ZONE_COUNT,
+  createPlayer,
+  migrateBlocked,
+  stampPresence,
+  visiblePlaces,
+  zoneAt,
+  zoneOpenDay,
+} from "@o27/core";
 import type { MoveOffer, MoveRefusal, PlayerState } from "@o27/core";
 import { BALANCE } from "@o27/data";
 import { describe, expect, it } from "vitest";
@@ -16,6 +25,7 @@ import { translate } from "./text";
 
 const SEASON = 1_800_000_000_000;
 const STATE = createPlayer(7, SEASON, SEASON);
+const { max: MAX, autoKept: KEPT } = BALANCE.energy;
 
 describe("les refus d'un déplacement", () => {
   it("chaque refus du moteur a son texte, qui dit quoi faire", () => {
@@ -48,18 +58,22 @@ describe("les refus d'un déplacement", () => {
 describe("des cellules filles dehors (T1-17)", () => {
   const now = SEASON + 26 * DAY_MS;
   const born = createPlayer(7, SEASON, now, { worldSeed: 27, slot: 4 });
-  const trip = {
-    type: "expedition",
-    id: "e",
-    ...{ place: "d:0:0:1", party: { ...born.troops } },
-    ...{ startedAt: now, returnsAt: now + 60_000, loot: born.resources, cancelled: false },
-  } as unknown as PlayerState["sorties"][number];
-  const out = (autoHarvest: boolean, cancelled = false): PlayerState => ({
-    ...born,
-    ...{ tier: 9, zone: 1, autoHarvest },
-    nextRaidAt: now + 9 * DAY_MS,
-    sorties: [{ ...trip, cancelled }],
-  });
+  const [place] = visiblePlaces(27, 4);
+  if (place === undefined) throw new Error("lieu attendu");
+  const trip: PlayerState["sorties"][number] = {
+    ...{ type: "expedition", place: place.id, kind: place.kind, auto: true },
+    ...{ loot: 1, energy: 1, restMs: 0, startedAt: now, returnsAt: now + 60_000, cancelled: false },
+  };
+  const out = (autoHarvest: boolean, cancelled = false, energy: number = MAX): PlayerState =>
+    stampPresence(
+      {
+        ...born,
+        ...{ tier: 9, zone: 1, autoHarvest, energy, energyAt: now, firstHour: null },
+        nextRaidAt: now + 9 * DAY_MS,
+        sorties: [{ ...trip, cancelled }],
+      },
+      now,
+    );
   const told = (state: PlayerState): readonly (string | null)[] => [
     translate("fr", descentRefusalKey(state, false) ?? "state.missing"),
     migrateRefusal(state, "fr"),
@@ -72,6 +86,11 @@ describe("des cellules filles dehors (T1-17)", () => {
     expect(told(out(true))).toEqual(three("state.busyAuto"));
     expect(translate("fr", "state.busyAuto")).toContain("La récolte automatique");
     expect(translate("fr", "state.busyAuto")).not.toContain("attendez");
+  });
+
+  it("à la réserve gardée, la récolte ne repart pas : le refus dit d'attendre le retour", () => {
+    expect(told(out(true, false, KEPT + 2))).toEqual(three("state.busyAuto"));
+    expect(told(out(true, false, KEPT))).toEqual(three("state.migrateBusy"));
   });
 
   it("éteinte, ou la récolte déjà rappelée : on attend le retour", () => {

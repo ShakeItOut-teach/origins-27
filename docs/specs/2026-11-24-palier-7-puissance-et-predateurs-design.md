@@ -17,7 +17,8 @@ la biologie, et un dessin de la carte inspiré du réel.
 - **Puissance de la cellule** : 20 par niveau d'organite, 30 par mutation, 100 par zone
   remontée. **Puissance des troupes** : 5 par cellule fille, à la maison comme en sortie.
 - **Cinq classements** : puissance totale, cellule, troupes, pillards (tout ce qui a été pris
-  à des rivaux), défense (attaques repoussées). À score égal, le joueur passe devant.
+  à des rivaux), défense (attaques repoussées). À score égal, le joueur passe devant ; tant que
+  personne n'a de point, personne n'a de rang (ADR 0263).
 - **Organismes simulés** : comme de vrais joueurs, ils ne jouent pas tous autant. Chacun a son
   ambition : quelques-uns filent devant, beaucoup suivent, et les moins ambitieux (30 %)
   abandonnent en route, leur score figé. Certains partent vite puis ralentissent, d'autres
@@ -26,8 +27,8 @@ la biologie, et un dessin de la carte inspiré du réel.
 - **Six ligues**, d'après le rang de puissance : Superprédateur (1 % des organismes),
   Prédateur (5 %), Chasseur (15 %), Brouteur (35 %), Filtreur (65 %), Plancton (le reste).
 - **Chaque minuit**, la ligue donne deux heures de production du joueur classé au milieu de la ligue, en
-  sucre et en briques, et 30, 20, 15, 11, 8 ou 5 protéines selon la ligue. Les cinq premiers de l’océan
-  gagnent aussi 5, 4, 3, 2 et 1 coffres de héros. Rien au dernier minuit (ADR 0250).
+  sucre et en briques, et 30, 20, 15, 11, 8 ou 5 protéines selon la ligue. Rien au
+  dernier minuit (ADR 0250). La ligue ne donne pas de coffres de héros ; le concours en donne (ADR 0262).
 - **Prédateurs** : environ 130 sur la carte, visibles par tous, remplacés toutes les
   12 heures. Trois animaux réels du Cambrien, du plus faible au plus fort : Ottoia,
   Opabinia, Anomalocaris. Force 30, 80 et 180 dans les abysses, pour 72, 210 et 528

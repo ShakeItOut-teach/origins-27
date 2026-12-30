@@ -1,4 +1,11 @@
-import { BALANCE, MUTATION_IDS, QUEST_IDS, STRONG_AGAINST, TROOP_IDS } from "@o27/data";
+import {
+  BALANCE,
+  MUTATION_IDS,
+  ORGANELLE_IDS,
+  QUEST_IDS,
+  STRONG_AGAINST,
+  TROOP_IDS,
+} from "@o27/data";
 import type { Order, QuestId } from "@o27/data";
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
@@ -167,13 +174,13 @@ describe("tirage des quêtes du jour", () => {
   it("ne propose jamais une quête impossible à faire", () => {
     for (let seed = 1; seed <= 80; seed++) {
       const maxed = atTier4(seed, { mutations: [...MUTATION_IDS] });
-      const full: PlayerState = {
-        ...maxed,
-        organelles: { ...maxed.organelles, vacuole: BALANCE.higherRanks.maxLevel },
-      };
+      const organelles = { ...maxed.organelles };
+      for (const id of ORGANELLE_IDS) organelles[id] = BALANCE.higherRanks.maxLevel;
+      const full: PlayerState = { ...maxed, organelles };
       const drawn = ids(drawQuests({ ...full, quests: null }, 3));
       expect(drawn).not.toContain("mutate");
       expect(drawn).not.toContain("upgradeStore");
+      expect(drawn).not.toContain("build");
     }
   });
 
@@ -195,19 +202,17 @@ describe("progression des quêtes", () => {
     expect(quest(more).progress).toBe(5 * MICRO);
   });
 
-  it("construire : compte à la fin du chantier ; améliorer la Réserve a sa propre quête", () => {
-    const start = withQuests(atTier4(), ["build", 2], ["upgradeStore", 1]);
+  it("construire : compte à la fin de chaque chantier", () => {
+    const start = withQuests(atTier4(), ["build", 2]);
     const started = ok(start, { type: "upgrade", organelle: "mitochondrion" }, T0);
     expect(quest(started).progress).toBe(0);
     const done = advance(started, T0 + 3_600_000).state;
-    expect(quest(done, 0).progress).toBe(1);
-    expect(quest(done, 1).progress).toBe(0);
+    expect(quest(done).progress).toBe(1);
     const store = advance(
       ok(done, { type: "upgrade", organelle: "vacuole" }, T0 + 3_600_000),
       T0 + 7_200_000,
     ).state;
-    expect(quest(store, 0).progress).toBe(2);
-    expect(quest(store, 1).progress).toBe(1);
+    expect(quest(store).progress).toBe(2);
   });
 
   it("expéditions : nombre, butin par ressource, et expédition lointaine", () => {

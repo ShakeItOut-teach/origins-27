@@ -18,7 +18,7 @@ récolte repartent aussitôt, vers le besoin le plus fort de la cellule (ADR 009
   garnis d'abord (au moins la moitié d'un chargement, QV-13), puis la ressource la moins
   remplie ; à besoin égal, le gisement de la dernière récolte, puis le plus proche.
 
-Une réserve pleine n'est jamais visée. Elles s'arrêtent quand l'énergie manque. Tant qu'il reste de la première heure, elles gardent pendant l'absence de quoi payer la sortie la plus chère (ADR 0248). Le moteur la
+Une réserve pleine n'est jamais visée. Elles s'arrêtent à 6 points d'énergie, sauf tant que la première heure remplit l'énergie. Arrêtées, elles repartent seules quand la jauge est pleine, qu'un lieu est reposé et qu'il y a de la place, jusqu'à 24 h après le dernier signe du joueur ; jamais pendant un déplacement de la cellule ni pendant que la première heure remplit l'énergie. Allumée sans sortie dehors, la récolte automatique attend de la même façon (ADR 0236). Le moteur la
 fait tourner pendant l'absence du joueur.
 
 ## Recherche militaire (jour 5, dans le Centrosome)

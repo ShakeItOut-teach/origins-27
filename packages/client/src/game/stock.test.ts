@@ -1,5 +1,6 @@
-import { orderTier, BOOST_MS } from "@o27/core";
+import { BOOST_MS } from "@o27/core";
 import type { RewardChest } from "@o27/core";
+import { BALANCE } from "@o27/data";
 import { translate } from "./text";
 import { describe, expect, it } from "vitest";
 import {
@@ -38,7 +39,7 @@ function chest(kind: RewardChest["kind"], at: number, level = 0): RewardChest {
   return { kind, at, level, sugar: 0, bricks: 0, proteins: 0, energy: 0, boosts: 0 };
 }
 
-const BOOST_TIER = orderTier("useBoost");
+const BOOST_TIER = BALANCE.boost.tier;
 
 describe("ce que le stock contient", () => {
   it("chaque coffre a son identifiant, même deux coffres pareils", () => {
@@ -156,4 +157,10 @@ describe("la clé du stock vu sur l'appareil (règle F-19)", () => {
     expect(readSeen(blocked)).toEqual({ chests: [], boosts: 0 });
     expect(saveSeen(blocked, { chests: [], boosts: 1 })).toBe(false);
   });
+});
+
+it("sans coffre, la phrase ne parle que des coffres", () => {
+  expect(translate("fr", "stock.empty")).toContain("Aucun coffre");
+  expect(translate("fr", "stock.empty")).not.toContain("stock est vide");
+  expect(translate("en", "stock.empty")).not.toContain("stock is empty");
 });

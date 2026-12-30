@@ -26,7 +26,6 @@ export const enScience = {
   "state.overflow": "Vacuole too full: part of the loot will be lost. Upgrade the Vacuole.",
   "loss.text": "The vacuole was full. Upgrade the Vacuole to keep everything.",
   "quest.tapSugar": "Gather {n} ATP by tapping the cell",
-  "quest.upgradeStore": "Upgrade the Vacuole",
   "quest.bricksFromMap": "Harvest {n} lipids on the map",
   "quest.sugarFromMap": "Harvest {n} ATP on the map",
   "label.upkeepText":

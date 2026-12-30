@@ -119,6 +119,10 @@ Le serveur fait foi. Il reçoit des ordres, appelle `core`, écrit en base.
   (`purger_nouvelles_ami`) suit celle des sanctions.
 - `visitors.ts` : la purge des visiteurs qui n'ont jamais joué (`purger_visiteurs`, 30 jours, ADR 0214), après celle des nouvelles. Un
   appel de moins de 30 jours (`debits`) retient le compte, un plus vieux non ; toute autre ligne qui pointe vers lui le retient toujours : une table nouvelle qui nomme un joueur a donc une clé vers `auth.users`, et son index.
+- `rhythm.ts` : le rythme de jeu (ADR 0257) — `/stats` avec le corps `{ rythmes: true }` rend à un gardien des totaux sans aucun nom
+  (`statistiques_rythmes`) ; tout autre corps va à `stats.ts`. Le compte (`compter_rythmes`, lancé par `router.ts` après la purge des visiteurs)
+  résume un jour fini d'`ordres`, par compte, dans `rythmes_joueur`, gardé 30 jours. Un effacement d'`ordres` garde donc tout jour pas encore
+  compté, et la veille du premier d'entre eux (`passage_rythmes.jour`), que le compte relit.
 - `friendRaids.ts` : le pillage à sens unique entre amis (ADR 0211) — `friendRaidWarning` lit `avertissements_ami` à chaque visite dès le palier des
   amis, et `/etat` rend `friendRaids` (`raiding` : les places des amis à ne plus piller ; `raidedBy` : qui vous pille), absent s'il n'y a rien ; une
   panne va au journal et rend `friendRaids: null` (la base n'a pas répondu, l'appareil garde ce qu'il savait), la visite répond. `closeRaidWarning` (`voir_avertissement_ami`) note que la fenêtre est fermée, et la compte (`FRIEND_RAIDED_GESTURE`).
@@ -146,12 +150,15 @@ Le serveur fait foi. Il reçoit des ordres, appelle `core`, écrit en base.
 - `landMeasure.ts` : la mesure de la terre ferme (règle C-17, ADR 0115) — après un ordre accepté
   d'un APEX, les rangs 21 lancés et les récoltes que les événements grossissent, en totaux par
   saison sans le joueur (`noter_terre`) ; un gardien les lit dans `/stats` (`statistiques_terre`).
-- `heroMeasure.ts` : la mesure des héros (règle C-17, ADR 0135, 0145, 0173) — après un ordre accepté,
+- `heroMeasure.ts` : la mesure des héros (règle C-17, ADR 0135, 0145, 0173, 0256) — après un ordre accepté,
   et hors d'un ordre accepté (`onCatchUp`) : une visite, un ordre refusé, un duel réglé, alliés en
-  renfort compris. Elle compte les coffres gagnés et ouverts, leurs rangs, ceux des coffres de ligue
-  (`chests:league`) et les coffres de ligue ouverts (`league:opened`, ADR 0250), les
-  accélérateurs, les raretés obtenues, les héros mis en place, les étoiles payées, les héros
-  dévorés, l'expérience gagnée (`experience:pve`, `leviathan`, `human`), les recherches des
+  renfort compris. Elle compte les coffres gagnés et ouverts, leurs rangs, les coffres de ligue
+  ouverts (`league:opened`, ADR 0250) et ceux du concours (`contest:opened`, ADR 0259), les coffres de
+  héros qu'ils donnent en s'ouvrant (`chests:contest` ; `chests:league`, seulement ceux d'avant
+  l'ADR 0262), les accélérateurs, les raretés obtenues, les héros mis en place, les étoiles payées,
+  les héros dévorés, les essences gagnées au combat (`essences:<source>`), celles gagnées sans héros
+  suivi, qui attendent un choix (`essences:waiting`), les choix d'un héros à suivre (`hero:followed`),
+  les héros formés par les combats (`hero:byFights`), l'expérience gagnée (`experience:pve`, `leviathan`, `human`), les recherches des
   héros, l'ambre gagnée et payée, en totaux par saison sans le joueur, toutes les mesures d'un
   ordre en un seul appel (`noter_heros_lot`) ; un gardien les lit dans `/stats`
   (`statistiques_heros`).

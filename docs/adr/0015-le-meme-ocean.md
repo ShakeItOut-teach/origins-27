@@ -6,6 +6,8 @@ Changée en partie par l'ADR 0232 (27/12/2026) : un organisme simulé s'appelle 
 
 Complétée par l'ADR 0250 (28/12/2026) : la ligue de minuit se lit sur le jour qui s'achève.
 
+Complétée par l'ADR 0259 (29/12/2026) : le concours de la semaine aussi se juge à son dernier instant.
+
 Complétée par l'ADR 0261 (29/12/2026) : la vitrine garde aussi la progression aux concours finis.
 
 ## Contexte

@@ -6,6 +6,7 @@ import type { Lang } from "../game/text";
 import type { ReturnNews } from "../game/useReturnNews";
 import type { TutorialView } from "../game/useTutorial";
 import { GenesOpen } from "./GenesOpen";
+import { HeroFormed } from "./HeroFormed";
 import { FriendLink } from "./LazyFriendLink";
 import { GuideWelcome } from "./LazyGuideWelcome";
 
@@ -21,13 +22,15 @@ export function QueuedWindows(props: {
 }) {
   const { news, announcing, state, store, lang, arrival, tutorial, onGo } = props;
   const { welcome } = arrival;
+  const isHeld = news.pending || announcing || arrival.busy;
   return (
     <>
       {announcing && <GenesOpen {...{ lang, onGo }} season={state.seasonStart} />}
       {welcome.due && !arrival.covered && (
         <GuideWelcome {...{ lang }} answer={welcome.answer} refuse={tutorial.refuseAll} />
       )}
-      <FriendLink {...{ lang, store }} isHeld={news.pending || announcing || arrival.busy} />
+      <FriendLink {...{ lang, store, isHeld }} />
+      <HeroFormed {...{ lang, store, state, isHeld }} />
     </>
   );
 }

@@ -33,6 +33,7 @@ import { frGenes } from "./fr/genes";
 import { frSlide } from "./fr/slide";
 import { frCut } from "./fr/cut";
 import { frHeroes } from "./fr/heroes";
+import { frEssences } from "./fr/essences";
 import { frStories } from "./fr/stories";
 import { frIcons } from "./fr/icons";
 import { frArrival } from "./fr/arrival";
@@ -70,6 +71,7 @@ export const fr = {
   ...frSlide,
   ...frCut,
   ...frHeroes,
+  ...frEssences,
   ...frStories,
   ...frIcons,
   ...frArrival,

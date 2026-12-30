@@ -271,6 +271,14 @@
   background: transparent;
 }
 
+.hero-card.is-followed {
+  background: var(--raised);
+}
+
+.hero-card-followed .line-icon {
+  color: var(--accent);
+}
+
 @media (hover: hover) {
   .hero-card:hover {
     background: var(--raised);
@@ -295,4 +303,9 @@
   .hero-grid {
     grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
   }
+}
+
+.hero-follow-line {
+  margin: 0;
+  font-size: var(--font-size-2);
 }

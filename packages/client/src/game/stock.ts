@@ -4,12 +4,11 @@
  * quand le joueur l'a vu dans la fiche (ADR 0042, section 10). Ce qui a été vu est gardé sur
  * l'appareil : sur un autre appareil, les points reviennent une fois.
  */
-import { boostsKept } from "@o27/core";
+import { allBoostsOpen, boostsKept } from "@o27/core";
 import type { PlayerState, RewardChest } from "@o27/core";
 import { CHEST_KIND_KEYS, leagueNameKey } from "@o27/data";
 import type { TextKey } from "@o27/data";
 import { landWordKey } from "./eventNames";
-import { isOrderOpen } from "./unlock";
 
 /** Où l'appareil garde ce qui a été vu dans le stock. */
 export const STOCK_SEEN_KEY = "o27.stockSeen.v1";
@@ -47,7 +46,7 @@ export function chestIds(chests: readonly RewardChest[]): string[] {
 export function stockItems(state: Pick<PlayerState, "tier" | "chests" | "boostMs">): StockItems {
   return {
     chests: chestIds(state.chests),
-    boosts: isOrderOpen("useBoost", state.tier) ? boostsKept(state) : 0,
+    boosts: allBoostsOpen(state.tier) ? boostsKept(state) : 0,
   };
 }
 
@@ -56,6 +55,7 @@ export function stockItems(state: Pick<PlayerState, "tier" | "chests" | "boostMs
  * Léviathan est celui du grand prédateur (ADR 0115).
  */
 export function chestName(chest: RewardChest, t: (key: TextKey) => string, land: boolean): string {
+  if (chest.kind === "contest") return t("chest.contestName").replace("{n}", String(chest.level));
   if (chest.kind !== "league") return t(landWordKey(land, CHEST_KIND_KEYS[chest.kind]));
   return t("chest.leagueName").replace("{league}", t(leagueNameKey(chest.level)));
 }

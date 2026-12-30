@@ -8,6 +8,7 @@ import { friendsText } from "../game/friendsText";
 import type { NameOutcome, NamesView } from "../game/reportedNames";
 import { fillText } from "../game/text";
 import type { Lang } from "../game/text";
+import { Voice } from "./Voice";
 import "../theme/buttons.css";
 import "./NamesPanel.css";
 
@@ -99,8 +100,15 @@ function NameFacts({ one, lang }: { readonly one: ReportedName; readonly lang: L
   );
 }
 
-function Unread({ lang, onRetry }: { readonly lang: Lang; readonly onRetry: () => Promise<void> }) {
+export function Unread({
+  lang,
+  onRetry,
+}: {
+  readonly lang: Lang;
+  readonly onRetry: () => Promise<void>;
+}) {
   const [isAsking, setAsking] = useState(false);
+  const text = guardScreenText(lang, "names.failed");
   const retry = (): void => {
     if (isAsking) return;
     setAsking(true);
@@ -110,9 +118,10 @@ function Unread({ lang, onRetry }: { readonly lang: Lang; readonly onRetry: () =
   };
   return (
     <>
-      <p className="account-error" role="alert" data-testid="names-unread">
-        {guardScreenText(lang, "names.failed")}
+      <p className="account-error" data-testid="names-unread">
+        {text}
       </p>
+      <Voice>{!isAsking && text}</Voice>
       <div className="names-actions">
         <button
           type="button"

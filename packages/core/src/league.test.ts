@@ -13,7 +13,6 @@ import {
   ranking,
   seasonEndsAt,
   totalPower,
-  topChests,
   withCrowd,
 } from "./index";
 import type { PlayerState, RankRow, RewardChest, Step } from "./index";
@@ -56,6 +55,9 @@ function strong(hunters: number, slot = 4): PlayerState {
 
 const leagueChests = (step: Step): readonly RewardChest[] =>
   step.state.chests.filter(({ kind }) => kind === "league");
+
+const rankAt = ({ events }: Step): number | undefined =>
+  events.find((event) => event.type === "leagueReward")?.rank;
 
 function rowsOf(scores: readonly number[]): RankRow[] {
   const [model] = ranking(player(7, 5), "power").rows;
@@ -130,53 +132,47 @@ describe("deux heures de la production du milieu de la ligue (ADR 0250)", () => 
   });
 });
 
-describe("les coffres de héros des cinq premiers de l'océan", () => {
-  it("cinq, quatre, trois, deux, un, puis plus rien", () => {
-    expect([1, 2, 3, 4, 5, 6, 500].map(topChests)).toEqual([5, 4, 3, 2, 1, 0, 0]);
-    expect(gainAt(falling(500), 2).heroChests).toBe(4);
-    expect(gainAt(falling(500), 6).heroChests).toBe(0);
+describe("les coffres de héros ne viennent plus du classement (ADR 0262)", () => {
+  it("le premier de l'océan n'en reçoit aucun", () => {
+    const step = advance(strong(5_000_000), midnightOf(5));
+    expect(rankAt(step)).toBe(1);
+    const [chest] = leagueChests(step);
+    expect(chest).toMatchObject({ level: 0 });
+    expect(chest?.sugar).toBeGreaterThan(0);
+    expect(chest).not.toHaveProperty("heroChests");
   });
 
-  it("ils attendent dans le coffre de ligue, et viennent quand on l'ouvre", () => {
-    const step = advance(strong(5_000_000), midnightOf(5));
-    const [chest] = leagueChests(step);
-    expect(chest).toMatchObject({ level: 0, heroChests: 5 });
-    const before = step.state.heroes.chests;
-    expect(step.events.some(({ type }) => type === "heroChestsEarned")).toBe(false);
-    const index = step.state.chests.findIndex(({ kind }) => kind === "league");
-    const opened = applyOrder(step.state, { type: "openReward", index }, step.state.now);
+  it("un coffre de ligue gagné avant garde les siens, et les donne quand on l'ouvre (C-16)", () => {
+    const old = { kind: "league", at: 1, level: 0, heroChests: 5 } as const;
+    const gains = { sugar: 0, bricks: 0, proteins: 0, energy: 0, boosts: 0 };
+    const settled = advance(player(7, 5), midnightOf(5) - HOUR).state;
+    const state = { ...settled, chests: [{ ...old, ...gains }] };
+    const opened = applyOrder(state, { type: "openReward", index: 0 }, state.now);
     if (!opened.ok) throw new Error(opened.error);
-    expect(opened.state.heroes.chests).toBe(before + 5);
-    expect(opened.state.heroes.bonus).toBe(step.state.heroes.bonus);
+    expect(opened.state.heroes.chests).toBe(state.heroes.chests + 5);
+    expect(opened.state.heroes.bonus).toBe(state.heroes.bonus);
     expect(opened.events).toMatchObject([
       { type: "rewardOpened", kind: "league", loot: { heroChests: 5 } },
       { type: "heroChestsEarned", count: 5 },
     ]);
   });
+});
 
-  it("un joueur hors des cinq premiers n'en reçoit aucun, et son coffre n'en parle pas", () => {
-    const step = advance(player(7, 5), midnightOf(5));
-    const [chest] = leagueChests(step);
-    expect(chest?.sugar).toBeGreaterThan(0);
-    expect(chest).not.toHaveProperty("heroChests");
-  });
-
+describe("le rang de la nuit", () => {
   it("deux joueurs à égalité : chacun garde le rang que son écran lui montre", () => {
     const one = strong(5_000_000);
     const other = strong(5_000_000, 9);
     expect(totalPower(one)).toBe(totalPower(other));
     const mine = withCrowd(one, { cards: [humanCard(other)] });
     const theirs = withCrowd(other, { cards: [humanCard(one)] });
-    for (const state of [mine, theirs]) {
-      const shown = leagueGain(ranking(state, "power")).heroChests;
-      expect(leagueChests(advance(state, midnightOf(5)))[0]?.heroChests).toBe(shown);
-    }
+    for (const state of [mine, theirs])
+      expect(rankAt(advance(state, midnightOf(5)))).toBe(ranking(state, "power").mine.rank);
   });
 
-  it("derrière un joueur plus fort, le deuxième en reçoit quatre", () => {
+  it("derrière un joueur plus fort, on est deuxième", () => {
     const first = strong(9_000_000, 9);
     const state = withCrowd(strong(5_000_000), { cards: [humanCard(first)] });
-    expect(leagueChests(advance(state, midnightOf(5)))[0]?.heroChests).toBe(4);
+    expect(rankAt(advance(state, midnightOf(5)))).toBe(2);
   });
 });
 
@@ -187,11 +183,9 @@ describe("chaque minuit", () => {
       const eve = advance(player(7, day, 400), midnight - 1000).state;
       const { league, ...loot } = leagueGain(ranking(eve, "power"));
       const step = advance(eve, midnight);
-      const { heroChests, ...paid } = loot;
       expect(leagueChests(step)[0]).toEqual({
         ...{ kind: "league", at: midnight, level: league, energy: 0, boosts: 0 },
-        ...paid,
-        ...(heroChests === 0 ? {} : { heroChests }),
+        ...loot,
       });
       expect(step.state.counters.leagueEntered).toBe(eve.counters.leagueEntered + 1);
     }

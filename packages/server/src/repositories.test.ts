@@ -81,13 +81,15 @@ describe("la file des combats", () => {
   it("une attaque trouvée, des attaques dues et des renforts : nombres et textes vérifiés", async () => {
     const t = setup();
     t.db.answer("trouver_attaque", () => ({ slot: "4", resolveAt: "90" }));
-    t.db.answer("attaques_dues", () => [{ id: "x", attacker: "a", defender: "b", resolveAt: "5" }]);
+    t.db.answer("attaques_dues", () => [
+      { id: "x", attacker: "a", defender: "b", resolveAt: "5", friends: false },
+    ]);
     t.db.answer("renforts_de", () => ["h"]);
     expect(await t.war.findAttack("x")).toEqual({ slot: 4, resolveAt: 90 });
     // L'attaque se cherche dans le monde de celui qui demande.
     expect(t.db.argsOf("trouver_attaque")).toEqual([{ p_attaque: "x", p_joueur: "visiteur" }]);
     expect(await t.war.dueAttacks(10, "a", 3)).toEqual([
-      { id: "x", attacker: "a", defender: "b", resolveAt: 5 },
+      { id: "x", attacker: "a", defender: "b", resolveAt: 5, friends: false },
     ]);
     expect(await t.war.escortsOf("x")).toEqual(["h"]);
     t.db.answer("trouver_attaque", () => null);
@@ -108,6 +110,19 @@ describe("la file des combats", () => {
     expect(await t.war.underAttack("b")).toBe(false);
     t.db.answer("attaque_en_attente", () => "true");
     await expect(t.war.underAttack("b")).rejects.toThrow("attaque_en_attente");
+  });
+
+  it("les attaques dues disent lesquelles opposent deux amis ; sans ce mot, c'est une panne (B-12)", async () => {
+    const t = setup();
+    const row = { id: "x", attacker: "a", defender: "b", resolveAt: "5" };
+    const said = (friends: unknown) => ({ ...row, friends });
+    t.db.answer("attaques_dues", () => [said(true), said(false)]);
+    const due = await t.war.dueAttacks(10, "a", 3);
+    expect(due.map(({ friends }) => friends)).toEqual([true, false]);
+    for (const broken of [row, said(null), said("true")]) {
+      t.db.answer("attaques_dues", () => [broken]);
+      await expect(t.war.dueAttacks(10, "a", 3)).rejects.toThrow("attaques_dues");
+    }
   });
 
   it("une réponse de la base qui n'a pas la forme attendue est une panne", async () => {

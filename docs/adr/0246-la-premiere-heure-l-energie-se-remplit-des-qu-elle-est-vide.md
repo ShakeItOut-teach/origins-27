@@ -2,7 +2,7 @@
 
 Date : 2026-12-28 · État : acceptée (demande du propriétaire du 28/12/2026) ; les points marqués « choix de
 Claude » sont à confirmer. **Les points 3, 4 et 5, la partie sur la sauvegarde et les mesures d'usage sont
-changés par l'ADR 0248.**
+changés par l'ADR 0248.** Changée en partie par l'ADR 0236 (29/12/2026) : la récolte automatique garde 6 points après l'heure.
 Branche `energie-premiere-heure`, partie de `prochaine-version`.
 
 ## Contexte
@@ -24,7 +24,7 @@ attend 20 minutes pour chaque point. Sur 43 minutes d'attente dans sa première 
 3. _(Changé par l'ADR 0248 : elle ne compte que le temps joué, dans les 24 premières heures.)_ **L'heure se compte depuis la naissance de la partie**, à l'heure du serveur. Elle revient à chaque partie
    neuve et à chaque saison. Sa durée est `BALANCE.energy.firstRefillSeconds`.
 4. _(Changé par l'ADR 0248 : elle est pleine à chaque pause, et à la fin de l'heure.)_ **À la fin de l'heure, l'énergie est pleine une dernière fois** (choix de Claude), puis reprend son rythme : 1 point toutes les 20 minutes.
-5. _(Changé par l'ADR 0248 : en pause, elle garde 3 points.)_ **La récolte automatique en profite** (choix de Claude) : ses départs suivent la même règle.
+5. _(Changé par l'ADR 0248 : en pause, elle garde 3 points ; par l'ADR 0236 : 6 points, en pause comme après l'heure.)_ **La récolte automatique en profite** (choix de Claude) : ses départs suivent la même règle.
 6. **À l'écran, rien de plus à lire** : la jauge se remplit avec les grains qui volent déjà pour un gain. Le
    temps avant le prochain point ne s'écrit pas pendant l'heure, puisqu'il ne veut rien dire. Le « ? » de
    l'énergie l'explique en une phrase. Le premier tuto de récolte ne donne plus le chiffre de 20 minutes :

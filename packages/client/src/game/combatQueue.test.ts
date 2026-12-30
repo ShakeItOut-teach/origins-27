@@ -1,6 +1,6 @@
-import { MICRO, orderTier } from "@o27/core";
+import { MICRO } from "@o27/core";
 import type { Report } from "@o27/core";
-import { FIRST_ATTACKABLE_TIER } from "@o27/data";
+import { BALANCE, FIRST_ATTACKABLE_TIER } from "@o27/data";
 import { afterEach, describe, expect, it } from "vitest";
 import {
   NO_COMBATS,
@@ -19,7 +19,7 @@ import { countGesturesOn, pendingGestures } from "./gestures";
  * Les cartes de combat (demande du propriétaire du 11/12/2026) : chaque combat, attaque reçue
  * ou attaque envoyée, s'ouvre seul en une carte courte, un par un, du plus ancien au plus récent.
  */
-const BOOST_TIER = orderTier("useBoost");
+const BOOST_TIER = BALANCE.boost.tier;
 
 function report(over: Partial<Report> & Pick<Report, "at" | "kind">): Report {
   return {

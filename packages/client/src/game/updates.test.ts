@@ -1,5 +1,6 @@
 import { advance, createPlayer, levelDuration } from "@o27/core";
 import { BALANCE, HEROES, MAX_RELEASED_TIER, PORTRAIT, TUTORIAL_VALUES } from "@o27/data";
+import { RHYTHM } from "@o27/data/rhythm";
 import { UPDATES } from "@o27/data/updates";
 import type { UpdateId } from "@o27/data/updates";
 import { afterEach, describe, expect, it } from "vitest";
@@ -9,6 +10,7 @@ import { researchParts } from "./research";
 import { ARRANGE_OPENS_WITH } from "./slideLook";
 import { rubricsOf } from "./tabs";
 import { isVisible } from "./unlock";
+import { translate } from "./text";
 import { openUpdates, updateDayLabel, updateDays, updateText } from "./updates";
 
 function memory() {
@@ -117,9 +119,15 @@ describe("la page « Nouveautés »", () => {
 
   it("les nombres d'une note sont ceux des réglages, dans les deux langues (B-24)", () => {
     const { timesHuman, timesLeviathan } = HEROES.experience;
+    const { contestLow, contestHigh } = TUTORIAL_VALUES;
     const revenge = String(TUTORIAL_VALUES.revengeHours);
     const share = `1/${String(HEROES.devourLevelDivisor)}`;
     for (const [id, french, english] of [
+      [
+        "privacyPage",
+        `garde ${String(RHYTHM.keepDays)} jours un résumé`,
+        `rhythm for ${String(RHYTHM.keepDays)} days, without accusing`,
+      ],
       [
         "threeMarches",
         `${String(BALANCE.sorties.places)} marches`,
@@ -139,9 +147,24 @@ describe("la page « Nouveautés »", () => {
         `${String(BALANCE.leagueReward.productionHours)} hours of production`,
       ],
       [
-        "leagueHours",
-        `Les ${String(BALANCE.leagueReward.topChests.length)} premiers de l’océan`,
-        `The ocean’s top ${String(BALANCE.leagueReward.topChests.length)}`,
+        "contestHours",
+        `de ${String(contestLow)} à ${String(contestHigh)} heures de production`,
+        `${String(contestLow)} to ${String(contestHigh)} hours of production`,
+      ],
+      [
+        "contestHours",
+        `Les ${String(BALANCE.contest.top)} premiers du concours`,
+        `The top ${String(BALANCE.contest.top)} of the contest`,
+      ],
+      [
+        "contestHours",
+        `les ${String(BALANCE.contest.topChests.length)} premiers en gagnent`,
+        `the top ${String(BALANCE.contest.topChests.length)} win some`,
+      ],
+      [
+        "contestHours",
+        `${String(BALANCE.contest.topChests[0])} au premier`,
+        `${String(BALANCE.contest.topChests[0])} for first place`,
       ],
       [
         "higherLevels",
@@ -208,8 +231,32 @@ describe("la page « Nouveautés »", () => {
       expect(notesOf("2026-12-28", tier), `palier ${String(tier)}`).toContain("brightGuide");
   });
 
+  it("la page de confidentialité qui change se dit à tous, par le nom de son bouton (ADR 0257)", () => {
+    expect(UPDATES[0]?.id).toBe("privacyPage");
+    expect(tiersShowing("privacyPage")).toEqual(TIERS);
+    for (const [lang, harmless] of [
+      ["fr", "sans accuser ni punir personne."],
+      ["en", "without accusing or punishing anyone."],
+    ] as const) {
+      expect(updateText(lang, "privacyPage")).toContain(translate(lang, "menu.legal"));
+      expect(updateText(lang, "privacyPage")).toContain(harmless);
+    }
+    expect(updateText("fr", "privacyPage")).toContain(
+      `dans «\u00A0${translate("fr", "account.title")}\u00A0», onglet ${translate("fr", "account.settings")},`,
+    );
+    expect(updateText("en", "privacyPage")).toContain(
+      `in “${translate("en", "account.title")}”, ${translate("en", "account.settings")} tab,`,
+    );
+  });
+
   it("la rangée des héros attend la première chasse (F-03, ADR 0208)", () => {
     expect(tiersShowing("heroStrip")).toEqual(TIERS.filter((tier) => isVisible("hunt", tier)));
+  });
+
+  it("ce qui donne des points s'annonce avec les classements, pas avant (F-03)", () => {
+    expect(tiersShowing("pointsTold")).toEqual(
+      TIERS.filter((tier) => rubricsOf("season", { tier, inAlliance: false }).includes("power")),
+    );
   });
 
   it("la fiche d'un rival attend les classements, le contour de défense attend la Cuirasse (F-03)", () => {

@@ -7,6 +7,8 @@ Change en partie l'ADR 0201 (le niveau 4 des cellules filles et la sortie des ea
 l'ADR 0082 (la minute d'« Annuler »), l'ADR 0096 (la file de cinq lots), l'ADR 0196 (la page du Centrosome) et l'ADR 0200 (aucun
 jour attendu).
 
+Changé en partie par l'ADR 0236 (29/12/2026) : le contrôle « rarement la tête du classement » quitte le monde du test pour le milieu des huit mondes, 9 jours sur 19 au plus.
+
 **Les quatre contrôles restés rouges sont verts** depuis quatre réglages : voir « Équilibre ». Aucun seuil n'a bougé.
 
 ## Contexte

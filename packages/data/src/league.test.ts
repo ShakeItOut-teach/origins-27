@@ -5,11 +5,11 @@ import { LEAGUES, LEAGUE_REWARD, LeagueRewardSchema, LeaguesSchema } from "./lea
 const reward = (change: object) => LeagueRewardSchema.safeParse({ ...LEAGUE_REWARD, ...change });
 
 describe("les ligues et leur récompense (ADR 0250)", () => {
-  it("deux heures de production, et cinq, quatre, trois, deux, un coffres aux cinq premiers", () => {
+  it("deux heures de production, et aucun coffre de héros (ADR 0262)", () => {
     expect(BALANCE.leagues).toEqual(LEAGUES);
     expect(BALANCE.leagueReward).toEqual(LEAGUE_REWARD);
     expect(LEAGUE_REWARD.productionHours).toBe(2);
-    expect(LEAGUE_REWARD.topChests).toEqual([5, 4, 3, 2, 1]);
+    expect(LEAGUE_REWARD).not.toHaveProperty("topChests");
   });
 
   it("les protéines de chaque ligue n'ont pas changé", () => {
@@ -26,10 +26,8 @@ describe("les ligues et leur récompense (ADR 0250)", () => {
     expect(reward({ sugarPerHour: falling }).success).toBe(false);
   });
 
-  it("refuse des coffres qui montent avec le rang, ou un rang sans coffre", () => {
-    expect(reward({ topChests: [3, 4] }).success).toBe(false);
-    expect(reward({ topChests: [3, 0] }).success).toBe(false);
-    expect(reward({ topChests: [] }).success).toBe(true);
+  it("refuse des coffres de héros : ils vont au concours (ADR 0262)", () => {
+    expect(reward({ topChests: [3, 2] }).success).toBe(false);
   });
 
   it("refuse des ligues en désordre, incomplètes, ou mieux payées en protéines plus bas", () => {

@@ -41,7 +41,7 @@ declare
     'stats_demenagements', 'appels_pousser', 'codes_ami', 'invitations', 'amities',
     'nouvelles_ami', 'demandes_ami', 'comptes_ayant_joue', 'passage_visiteurs',
     'noms', 'noms_precedents', 'signalements_nom', 'signalements_nom_joueurs', 'noms_retires',
-    'passages'
+    'passages', 'rythmes_joueur', 'passage_rythmes'
   ];
   -- Ce qui est retiré s'il est là (3 tables du premier brouillon) : aucune ne pointe vers une
   -- autre, toutes pointent vers `auth.users`, et aucune table du jeu ne pointe vers elles.

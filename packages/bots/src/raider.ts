@@ -21,11 +21,13 @@ import {
   winChance,
   groupsOut,
 } from "@o27/core";
-import type { Party, PlayerState } from "@o27/core";
-import { BALANCE, TROOP_IDS } from "@o27/data";
+import { essencesOpen, paidToday, revengeDue } from "@o27/core/hero-page";
+import type { Party, PlayerState, Rival } from "@o27/core";
+import { BALANCE, FIGHT_ESSENCES, TROOP_IDS } from "@o27/data";
 import type { PreyKind, TroopId } from "@o27/data";
 import { RAIDER_RAIDS_PER_DAY } from "./genes";
 import { isOpenTarget } from "./groups";
+import { starWaitsEssences } from "./heroes";
 
 /** Chances qu'il exige avant d'attaquer, en pourcentage. */
 export const SURE_PERCENT = 60;
@@ -104,33 +106,39 @@ export interface RaidCandidate {
   readonly plan: RaidPlan;
   readonly loot: number;
   readonly cost: number;
+  readonly essences?: number;
 }
 
-/**
- * Le choix avisé : la cible au meilleur gain (butin moins pertes), pas au plus gros butin. Si
- * aucune ne rapporte plus qu'elle ne coûte, il ne pille pas.
- */
 export function bestRaid(candidates: readonly RaidCandidate[]): RaidPlan | null {
-  let best: { gain: number; plan: RaidPlan } | null = null;
-  for (const candidate of candidates) {
-    const gain = candidate.loot - candidate.cost;
-    if (gain > 0 && (best === null || gain > best.gain)) best = { gain, plan: candidate.plan };
-  }
-  return best?.plan ?? null;
+  const paying = candidates
+    .map(({ plan, loot, cost, essences = 0 }) => ({ plan, gain: loot - cost, essences }))
+    .filter(({ gain }) => gain > 0)
+    .sort((one, other) => other.essences - one.essences || other.gain - one.gain);
+  return paying[0]?.plan ?? null;
 }
 
-/**
- * Le rival qu'un joueur avisé choisit de piller. Parmi ceux qu'il pense battre, il vise le
- * meilleur gain : le butin moins les cellules que le combat lui coûtera. Sans espionnage, il ne
- * connaît pas leur caractère (ADR 0073) : il les estime comme un organisme moyen, et peut donc
- * tomber sur un défensif mieux gardé que prévu. Celui qui l'a battu une fois, il ne l'attaque plus.
- */
+export function essencesFrom(
+  state: PlayerState,
+  rival: Pick<Rival, "id" | "human">,
+  now: number,
+  durationMs: number,
+): number {
+  if (!essencesOpen(state)) return 0;
+  const { newFoe } = FIGHT_ESSENCES.gains;
+  const fresh = !state.beatenRivals.includes(rival.id);
+  return (
+    (revengeDue(state, rival, now, durationMs)?.essences ?? 0) +
+    (fresh && paidToday(state, "newFoe", now) < newFoe.perDay ? newFoe.essences : 0)
+  );
+}
+
 export function raidTarget(
   state: PlayerState,
   now: number,
   lostTo: ReadonlySet<string>,
 ): RaidPlan | null {
   const candidates: RaidCandidate[] = [];
+  const useful = starWaitsEssences(state);
   for (const rival of reachableRivals(state).slice(0, 20)) {
     if (isAlly(state, rival) || lostTo.has(rival.id)) continue;
     if (!isOpenTarget(state, rival.id, now)) continue;
@@ -142,7 +150,8 @@ export function raidTarget(
     const loot = offer.sugar + 2 * offer.bricks + 4 * offer.proteins;
     const party = raidParty(state, rival.kind, guard, loot);
     const cost = lossCost(party, rival.kind, guard);
-    candidates.push({ plan: { id: rival.id, party }, loot, cost });
+    const essences = useful ? essencesFrom(state, rival, now, offer.durationMs) : 0;
+    candidates.push({ plan: { id: rival.id, party }, loot, cost, essences });
   }
   return bestRaid(candidates);
 }

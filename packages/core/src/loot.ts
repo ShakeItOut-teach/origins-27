@@ -5,7 +5,7 @@
 import { BALANCE, PLACE_RESOURCE, TROOP_IDS } from "@o27/data";
 import type { ResourceId, TroopId } from "@o27/data";
 import { BOOST_MS } from "./boost";
-import { occupantSince } from "./crowd";
+import { foeMark } from "./crowd";
 import { partyOf, partySize } from "./hunt";
 import type { Party } from "./hunt";
 import { pathWonLoot } from "./paths";
@@ -13,7 +13,7 @@ import { capacity, modifierPercent } from "./stats";
 import { ledBy } from "./sortie-hero";
 import { removeSortie, sortiesOf } from "./sorties";
 import { MICRO } from "./types";
-import { orderTier } from "./unlock";
+import { allBoostsOpen } from "./start-boost";
 import type { PlayerState, Raid, Step } from "./types";
 
 export interface Loot {
@@ -99,14 +99,23 @@ function isNewFoe(state: PlayerState, raid: Raid, won: boolean): boolean {
   return (
     won &&
     !raid.cancelled &&
-    orderTier("useBoost") <= state.tier &&
-    !state.beatenRivals.includes(foeMark(state, raid))
+    allBoostsOpen(state.tier) &&
+    !state.beatenRivals.includes(raidMark(state, raid))
   );
 }
 
-function foeMark(state: PlayerState, raid: Raid): string {
-  const since = raid.versus === undefined ? 0 : occupantSince(state, raid.rival);
-  return since === 0 ? raid.rival : `${raid.rival}@${String(since)}`;
+const raidMark = (state: PlayerState, raid: Raid): string =>
+  raid.foe ?? foeMark(state, raid.rival, raid.versus !== undefined);
+
+function raidStory({ outcome, versus, leader, avenges, friend, foe }: Raid) {
+  return {
+    ...(outcome?.battle === undefined ? {} : { battle: outcome.battle }),
+    ...(versus === undefined ? {} : { versus: true as const }),
+    ...(leader === undefined ? {} : { leader }),
+    ...(avenges === undefined ? {} : { avenges }),
+    ...(friend === undefined ? {} : { friend }),
+    ...(foe === undefined ? {} : { foe }),
+  };
 }
 
 /** Le groupe d'attaque est rentré : survivantes à la maison, butin dans la réserve. */
@@ -159,7 +168,7 @@ export function raidBack(
       troops,
       boostMs: state.boostMs + boosts * BOOST_MS,
       beatenRivals: newFoe
-        ? [...state.beatenRivals, foeMark(state, raid)].sort()
+        ? [...state.beatenRivals, raidMark(state, raid)].sort()
         : state.beatenRivals,
       resources: {
         sugar: state.resources.sugar + gained.sugar,
@@ -191,9 +200,8 @@ export function raidBack(
         losses: partySize(losses),
         boosts,
         cancelled: raid.cancelled,
-        ...(raid.outcome?.battle === undefined ? {} : { battle: raid.outcome.battle }),
-        ...(raid.versus === undefined ? {} : { versus: true as const }),
-        ...(raid.leader === undefined ? {} : { leader: raid.leader }),
+        ...raidStory(raid),
+        ...(newFoe ? { newFoe } : {}),
       },
       ...(boosts > 0 ? [{ type: "boostGained" as const, at: raid.returnsAt, count: boosts }] : []),
     ],

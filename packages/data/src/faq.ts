@@ -15,14 +15,17 @@ export const FAQ_IDS = [
   "Season",
   "Offline",
   "Off",
+  "Boosts",
   "Full",
   "Faster",
   "Energy",
+  "Auto",
   "Starve",
   "Attacked",
   "Revenge",
   "Next",
   "Rank",
+  "Contest",
 ] as const;
 export type FaqId = (typeof FAQ_IDS)[number];
 
@@ -45,14 +48,17 @@ export const FAQS: readonly Faq[] = z.array(FaqSchema).parse([
   { id: "Season", ui: null },
   { id: "Offline", ui: "productionRate" },
   { id: "Off", ui: "buildSlots" },
+  { id: "Boosts", ui: "buildSlots" },
   { id: "Full", ui: "upgradeButton" },
   { id: "Faster", ui: "upgradeButton" },
   { id: "Energy", ui: "energy" },
+  { id: "Auto", ui: "autoHarvest" },
   { id: "Starve", ui: "troops" },
   { id: "Attacked", ui: "defense" },
   { id: "Revenge", ui: "defense" },
   { id: "Next", ui: "calendar" },
   { id: "Rank", ui: "leagues" },
+  { id: "Contest", ui: "contest" },
 ]);
 
 /** Le palier où une question s'ouvre : celui de l'élément dont elle parle, ou le premier. */

@@ -23,7 +23,8 @@ async function helped() {
 it("sans la foule, l'allié attend même si dix combats des autres remplissent la file lue", async () => {
   const { repo, war, time, deps, queued } = await helped();
   const others = Array.from({ length: 10 }, (_, n): AttackRow => {
-    return { id: id(100 + n), attacker: "un-autre", defender: "un-tiers", resolveAt: NOW };
+    const row = { id: id(100 + n), attacker: "un-autre", defender: "un-tiers" };
+    return { ...row, resolveAt: NOW, friends: false };
   });
   const crowd = (must = false) =>
     must ? Promise.reject(new Error("foule illisible")) : Promise.resolve({ cards: [] });

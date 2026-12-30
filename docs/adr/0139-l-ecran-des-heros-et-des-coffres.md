@@ -26,6 +26,10 @@ Changé en partie par l'ADR 0207 (26/12/2026) : l'affichage des forces d'un hér
 
 Complété par l'ADR 0250 (28/12/2026) : un coffre de ligue peut contenir des coffres de héros.
 
+Complété par l'ADR 0259 (29/12/2026) : un coffre du concours aussi, et son titre dit le rang gagné.
+
+Changé en partie par l'ADR 0262 (29/12/2026) : un nouveau coffre de ligue n'en contient plus ; un ancien garde les siens.
+
 ## Contexte : les mots du propriétaire
 
 Recopiés mot pour mot, fautes comprises, tels que la session qui coordonne la refonte les a

@@ -1,5 +1,6 @@
-import { MICRO, applyOrder, boostChoices, createPlayer, orderTier } from "@o27/core";
+import { MICRO, applyOrder, boostChoices, createPlayer } from "@o27/core";
 import type { PlayerState } from "@o27/core";
+import { BALANCE, chapterDay } from "@o27/data";
 import type { BoostTarget, Order } from "@o27/data";
 import type * as React from "react";
 import { createElement } from "react";
@@ -125,7 +126,7 @@ describe("accélérer et finir, sur le chantier, l'évolution et la recherche d'
   });
 
   it("aucun bouton ni légende avant le palier des accélérateurs", () => {
-    const opens = orderTier("useBoost");
+    const opens = BALANCE.boost.tier;
     const at = (tier: number): PlayerState => ({ ...ENOUGH, tier });
     const named = (state: PlayerState) => sheetLegend(state, "wall", "fr").map(({ id }) => id);
     expect(shown(BoostTools, at(opens - 1), "construction")).toEqual([]);
@@ -133,6 +134,39 @@ describe("accélérer et finir, sur le chantier, l'évolution et la recherche d'
     expect(named(at(opens - 1))).toContain("time");
     expect(shown(BoostTools, at(opens), "construction")).toEqual(["Accélérer de 1 h", "Finir"]);
     expect(named(at(opens))).toContain("boost");
+  });
+
+  it("l'heure offerte se sert avant ce palier, seule comptée, et le « ? » le dit (ADR 0236)", () => {
+    const hour = { tier: 1, startBoostMs: HOUR };
+    const state = working(5 * MINUTE, 10 * HOUR, hour);
+    const long = working(3 * HOUR, 10 * HOUR, hour);
+    for (const target of ["research", "rankResearch"] as const)
+      expect(shown(BoostTools, { ...long, tier: BALANCE.boost.tier - 1 }, target)).toEqual([]);
+    for (const target of TARGETS) {
+      expect(shown(StockBoost, { ...long, tier: BALANCE.boost.tier - 1 }, target)).toEqual([]);
+      expect(shown(StockBoost, { ...long, tier: BALANCE.boost.tier }, target)).toHaveLength(2);
+    }
+    for (const [lang, finish] of [
+      ["fr", "Finir"],
+      ["en", "Finish"],
+    ] as const)
+      expect(shown(BoostTools, state, "construction", lang)).toEqual([finish]);
+    expect(shown(BoostTools, long, "construction")).toEqual(["Accélérer de 1 h"]);
+    const html = renderToStaticMarkup(
+      createElement(BoostTools, {
+        ...{ state, target: "construction", lang: "fr" },
+        onOrder: () => undefined,
+      }),
+    );
+    expect(html).toContain('aria-label="Finir, 1 en réserve"');
+    const told = (now: PlayerState) =>
+      sheetLegend(now, "wall", "fr").find(({ id }) => id === "boost")?.text;
+    expect(told(state)).toContain(
+      `${String(BALANCE.boost.startMinutes)} minutes de votre premier coffre`,
+    );
+    expect(told(state)).toContain(`jour ${String(chapterDay(BALANCE.boost.tier))}`);
+    expect(told(state)).not.toMatch(/[{}]/);
+    expect(told({ ...state, tier: BALANCE.boost.tier })).not.toContain("premier coffre");
   });
 });
 

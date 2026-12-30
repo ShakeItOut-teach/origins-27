@@ -1,4 +1,4 @@
-import { leagueGain, ranking } from "@o27/core";
+import { DAY_MS, leagueGain, ranking } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { SEASON_DAYS } from "@o27/data";
 import { createElement } from "react";
@@ -34,10 +34,6 @@ function page(state: PlayerState, lang: Lang = "fr", open = false): string {
 const gainsOf = (html: string): string =>
   html.split('data-testid="league-gains"')[1]?.split("</ul>")[0] ?? "";
 const linesOf = (html: string): string => html.split('data-testid="ranking-list"')[1] ?? "";
-const chestsOf = (html: string): number[] =>
-  [...linesOf(html).matchAll(/aria-label="\+(\d) coffres? de héros à minuit"/g)].map(([, n]) =>
-    Number(n),
-  );
 
 describe("la fiche de la ligue et les lignes du classement (ADR 0250)", () => {
   it("les montants sont ceux que le moteur versera", () => {
@@ -49,36 +45,43 @@ describe("la fiche de la ligue et les lignes du classement (ADR 0250)", () => {
     );
   });
 
-  it.each([
-    [1, "+5 coffres de héros"],
-    [5, "+1 coffre de héros"],
-  ])("au rang %i, le gain dit aussi « %s »", (rank, label) => {
-    expect(ranking(atRank(rank), "power").mine.rank).toBe(rank);
-    expect(gainsOf(page(atRank(rank)))).toContain(`aria-label="${label}"`);
-  });
-
-  it("au rang 6, le gain n'a pas de coffre, mais les cinq premières lignes gardent les leurs", () => {
-    const html = page(atRank(6));
-    expect(gainsOf(html)).not.toContain('data-icon="chest"');
-    expect(chestsOf(html)).toEqual([5, 4, 3, 2, 1]);
-  });
-
-  it("un Spécimen parmi les premiers porte les coffres que gagnerait qui le dépasse", () => {
-    const html = page(atRank(1));
-    expect(chestsOf(html)).toEqual([5, 4, 3, 2, 1]);
-    expect(linesOf(html)).toMatch(/Spécimen[^<]*<\/span>.*?\+4 coffres de héros à minuit/);
-    expect(linesOf(page(atRank(1), "en"))).toContain('aria-label="+1 hero chest at midnight"');
-  });
+  it.each(["fr", "en"] as const)(
+    "aucun coffre de héros, ni dans le gain ni sur une ligne, même au premier (%s, ADR 0262)",
+    (lang) => {
+      expect(ranking(atRank(1), "power").mine.rank).toBe(1);
+      const html = page(atRank(1), lang, true);
+      expect(linesOf(html)).toContain('data-rank="5"');
+      expect(html).not.toContain('data-icon="chest"');
+      expect(html).not.toMatch(/coffres? de héros|hero chests?/i);
+    },
+  );
 
   it("le dernier jour, ni gain, ni coffre, ni « ? » : seulement le nom de la ligue", () => {
     const html = page(atRank(1, SEASON_DAYS));
     expect(html).toContain('data-testid="league"');
     expect(html).toContain("Superprédateur");
     expect(html).not.toContain("league-gains");
-    expect(html).not.toContain("À minuit");
+    expect(html).not.toContain("league-when");
     expect(html).not.toContain("legend-open");
-    expect(chestsOf(html)).toEqual([]);
   });
+
+  it.each([
+    ["fr", "Dans"],
+    ["en", "In"],
+  ] as const)(
+    "le temps qui reste avant le gain, jamais « minuit » (%s, ADR 0263)",
+    (lang, word) => {
+      const state = atRank(6);
+      const said = (now: number): string | undefined =>
+        />([^<]*)<\/span>/.exec(
+          page({ ...state, now }, lang).split('data-testid="league-when"')[1] ?? "",
+        )?.[1];
+      const next = state.seasonStart + 6 * DAY_MS;
+      expect(said(next - 3 * 3_600_000 - 20 * 60_000)).toBe(`${word} 3 h 20`);
+      expect(said(next - 1)).toBe(`${word} 1 min`);
+      expect(page(state, lang)).not.toMatch(/minuit|midnight/i);
+    },
+  );
 
   it("le « ? » dit d'où vient le gain, et son ouverture est comptée (C-17)", () => {
     expect(page(atRank(6))).not.toContain("heures de production");

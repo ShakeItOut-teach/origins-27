@@ -63,6 +63,7 @@ export function createMemoryRepository(): MemoryRepository {
 export interface MemoryWar extends WarRepository {
   /** Un humain prend une place dans l'océan (la vitrine, côté base). */
   readonly place: (slot: number, playerId: string) => void;
+  readonly befriend: (one: string, other: string) => void;
   readonly attacks: () => readonly MemoryAttack[];
   readonly spies: () => readonly SpyRecord[];
 }
@@ -82,6 +83,7 @@ function dueRows(
   now: number,
   playerId: string,
   limit: number,
+  friendships: ReadonlySet<string>,
 ): AttackRow[] {
   const due = [...all].filter(
     (entry) => entry.status === "pending" && entry.record.resolveAt <= now,
@@ -108,6 +110,7 @@ function dueRows(
       attacker: entry.record.attacker,
       defender: entry.defender,
       resolveAt: entry.record.resolveAt,
+      friends: friendships.has(friendship(entry.record.attacker, entry.defender)),
     }));
 }
 
@@ -116,11 +119,14 @@ function awaitsBattle(all: Iterable<MemoryAttack>, playerId: string): boolean {
   return [...all].some((entry) => entry.status === "pending" && entry.defender === playerId);
 }
 
+const friendship = (one: string, other: string): string => [one, other].sort().join("/");
+
 export function createMemoryWar(repo: MemoryRepository): MemoryWar {
   const owners = new Map<number, string>();
   const attacks = new Map<string, MemoryAttack>();
   const escorts = new Map<string, EscortRecord>();
   const spies: SpyRecord[] = [];
+  const friendships = new Set<string>();
   let next = 1;
   const keyOf = (record: RaidRecord): string =>
     [record.attacker, record.startedAt, record.defenderSlot].join("/");
@@ -143,6 +149,9 @@ export function createMemoryWar(repo: MemoryRepository): MemoryWar {
     place: (slot, playerId) => {
       owners.set(slot, playerId);
     },
+    befriend: (one, other) => {
+      friendships.add(friendship(one, other));
+    },
     attacks: () => [...attacks.values()],
     spies: () => spies,
     ownerOf: (slot) => Promise.resolve(owners.get(slot) ?? null),
@@ -164,7 +173,7 @@ export function createMemoryWar(repo: MemoryRepository): MemoryWar {
     },
     underAttack: (playerId) => Promise.resolve(awaitsBattle(attacks.values(), playerId)),
     dueAttacks: (now, playerId, limit) =>
-      Promise.resolve(dueRows(attacks.values(), now, playerId, limit)),
+      Promise.resolve(dueRows(attacks.values(), now, playerId, limit, friendships)),
     escortsOf: (attack) =>
       Promise.resolve(
         [...escorts.values()]

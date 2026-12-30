@@ -1,9 +1,25 @@
 /** Textes français : les notes de mise à jour (ADR 0100, point 8). */
 export const frUpdates = {
+  "update.privacyPage":
+    "La page «\u00A0Règles et confidentialité\u00A0», dans «\u00A0Ma partie\u00A0», onglet Réglages, a changé\u00A0: le jeu garde {rhythmDays} jours un résumé de votre rythme de jeu, sans accuser ni punir personne.",
+  "update.fightEssences":
+    "Suivez un héros\u00A0: vos combats lui donnent des essences. Se venger rapporte le plus.",
+  "update.anyOrganelle":
+    "Une quête du jour qui imposait l’organite à améliorer vous laisse maintenant le choisir. Le chantier terminé la valide, même pour un organite tout neuf.",
+  "update.offeredHour":
+    "Vos chantiers peuvent se finir sans attendre dès le début\u00A0: chaque saison, {boostStart} minutes d’accélérateurs de votre premier coffre servent tout de suite. Touchez «\u00A0Finir\u00A0».",
+  "update.shortTrips":
+    "Des récoltes proches reviennent bien plus vite, et leurs lieux se reposent moins longtemps.",
+  "update.steadyHarvest":
+    "La récolte automatique vous garde {energyKept} d’énergie. Passé votre première heure, elle repart seule quand l’énergie est pleine et qu’il y a de la place, pendant {autoAway}\u00A0h sans vous au plus. Allumée avant cette nouveauté\u00A0? Envoyez une récolte pour la lancer.",
+  "update.pointsTold":
+    "Un «\u00A0?\u00A0» à côté du nom de chaque classement, et du concours de la semaine, dit ce qui donne des points. Tant que personne n’a de point dans un classement, personne n’y a de rang.",
+  "update.contestHours":
+    "Les coffres de héros du classement passent au concours de la semaine\u00A0: les {contestChestTop} premiers en gagnent, {contestMost} au premier. Les {contestTop} premiers du concours gagnent aussi de {contestLow} à {contestHigh} heures de production de la cellule classée au milieu de l’océan. Le dernier concours de la saison ne donne rien.",
   "update.rankFinish":
     "Vos accélérateurs raccourcissent aussi la recherche de vos cellules filles plus puissantes\u00A0: onglet Évoluer, page Cellules filles. «\u00A0Finir\u00A0» paraît quand ils suffisent.",
   "update.leagueHours":
-    "Chaque minuit sauf le dernier de la saison, votre ligue donne maintenant {leagueHours} heures de production de la cellule classée en son milieu. Les {leagueTop} premiers de l’océan gagnent aussi des coffres de héros.",
+    "Chaque minuit sauf le dernier de la saison, votre ligue donne maintenant {leagueHours} heures de production de la cellule classée en son milieu.",
   "update.higherLevels":
     "Monter un organite coûte un peu plus à partir du niveau {dearFrom}, et peut prendre plus de temps à partir du niveau {slowFrom}. Vos niveaux et le chantier en cours ne changent pas. Un chantier en file garde son prix, mais peut durer plus longtemps.",
   "update.hourWaits":

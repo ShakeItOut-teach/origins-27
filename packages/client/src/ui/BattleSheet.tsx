@@ -13,18 +13,21 @@ import {
 import type { BattleNames, Spoils } from "../game/battleReport";
 import { battleRules, battleWhy, whyIcons } from "../game/battleWhy";
 import { factIcons, legendOf, line } from "../game/facts";
-import type { FactIcon } from "../game/facts";
+import type { FactIcon, LegendWords } from "../game/facts";
 import { noteGesture } from "../game/gestures";
 import { againChoiceKept } from "../game/journal";
 import { reportAgo } from "../game/reportFacts";
+import { essencePaid } from "../game/essenceReport";
 import { hasBattle, reportTitle } from "../game/reportText";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { useLegend } from "../game/useLegend";
+import { useRevenge } from "../game/useRevenge";
 import { BattleFacing } from "./BattleFacing";
 import { BattleFoeAt } from "./BattleFoeAt";
 import { BattleWhy } from "./BattleWhy";
 import { Dialog } from "./Dialog";
+import { EssenceGains } from "./EssenceGains";
 import { FactGlyph, FactView } from "./FactView";
 import { FoeFace } from "./FoeFace";
 import { GlyphClose } from "./GlyphClose";
@@ -42,6 +45,8 @@ interface Props extends StoryActions {
   readonly onClose: () => void;
 }
 
+const WORDS: LegendWords = { heroCells: "legend.heroCellsGained" };
+
 export function BattleSheet({ state, lang, report, known, names, onClose, ...actions }: Props) {
   const t = (key: TextKey): string => translate(lang, key);
   const fought = hasBattle(report) ? report : null;
@@ -54,8 +59,11 @@ export function BattleSheet({ state, lang, report, known, names, onClose, ...act
   const spoils = known ? battleSpoils(lang, report) : null;
   const trained = known ? trainedFact(lang, report) : null;
   const losses = known ? ownLosses(lang, report) : null;
+  const essences = known ? report.essences : undefined;
+  const paid = essences === undefined ? [] : essencePaid(lang, essences);
   const own = [trained, losses].filter((fact) => fact !== null);
   const foe = names === undefined ? battleFoe(state, report) : null;
+  const revenge = useRevenge(state, known && actions.onOrder !== undefined ? report : null);
   const placed = names === undefined && fought?.battle.foeAt !== undefined;
   useEffect(() => {
     noteGesture("storyRead");
@@ -64,7 +72,7 @@ export function BattleSheet({ state, lang, report, known, names, onClose, ...act
     t(trained !== null && key === "label.level" ? "legend.experience" : key);
   const icons = (): (FactIcon | "level")[] => [
     line(won ? "won" : "beaten"),
-    ...factIcons([...(spoils?.facts ?? []), ...own]),
+    ...factIcons([...(spoils?.facts ?? []), ...paid, ...own]),
     ...(fight === null
       ? []
       : [
@@ -72,6 +80,7 @@ export function BattleSheet({ state, lang, report, known, names, onClose, ...act
           ...whyIcons(battleWhy(lang, state, fight.report, fight.facing.camps)),
         ]),
     ...(placed ? [line("place")] : []),
+    ...(revenge === null ? [] : [line("time")]),
     ...(known && canRedo(state, report, actions) ? [line("again"), line("energy")] : []),
   ];
   return (
@@ -102,13 +111,14 @@ export function BattleSheet({ state, lang, report, known, names, onClose, ...act
           <IconLegend
             legend={legend}
             label={t("legend.title")}
-            entries={legend.open ? legendOf(lang, icons(), legendText) : []}
+            entries={legend.open ? legendOf(lang, icons(), legendText, WORDS) : []}
           >
             {legend.open &&
               fought !== null &&
               battleRules(lang, fought).map((rule) => <p key={rule}>{rule}</p>)}
           </IconLegend>
           {spoils !== null && <SpoilsView spoils={spoils} />}
+          {essences !== undefined && <EssenceGains {...{ lang }} gain={essences} />}
           {trained !== null && <FactView fact={trained} testId="battle-trained" />}
           {losses !== null && (
             <FactView className="battle-own" fact={losses} testId="battle-own-losses" />
@@ -131,9 +141,7 @@ export function BattleSheet({ state, lang, report, known, names, onClose, ...act
           {placed && (
             <BattleFoeAt lang={lang} battle={fought.battle} at={report.at} onClose={onClose} />
           )}
-          {known && (
-            <StoryNext state={state} lang={lang} report={report} onClose={onClose} {...actions} />
-          )}
+          {known && <StoryNext {...{ state, lang, report, revenge, onClose, ...actions }} />}
         </>
       )}
     </Dialog>

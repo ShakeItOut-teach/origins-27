@@ -355,14 +355,13 @@ export function resolveDuel(input: DuelInput): DuelResult {
   for (const id of RESOURCE_IDS) lost[id] += taken[id];
   const attackerLost = partySize(attackerLosses);
   const defenderLost = partySize(defenderLosses);
-  const rival = `o:${String(a.slot)}`;
   const defenderEvent = duelDefenderEvent({
     won,
     at: when,
-    rival,
+    rival: `o:${String(a.slot)}`,
     taken,
     troopsLost: defenderLost,
-    battle: asDefender,
+    ...{ battle: asDefender, friend: raid.friend },
   });
   const defended: PlayerState = {
     ...d,

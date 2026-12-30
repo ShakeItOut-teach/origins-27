@@ -1,6 +1,8 @@
 import type { PreyKind } from "@o27/data";
 import { spentEnergy } from "./energy";
 import { restingMs } from "./expeditions";
+import { foeMark } from "./crowd";
+import { attackToAvenge } from "./fight-essences";
 import { sortieTimes } from "./hunt-orders";
 import { partyOf } from "./hunt";
 import { missingTroops, troopsLeft } from "./party";
@@ -9,7 +11,7 @@ import { dropShield } from "./protection";
 import { atDeparture, isAlly, raidOffer, reachableRivals, resolveRaid } from "./rivals";
 import type { RaidOffer, Rival } from "./rivals";
 import { leaderOf } from "./sortie-hero";
-import { addSortie, canStrikeSortie, pickSortie, sortieRefusal, updateSortie } from "./sorties";
+import { addSortie, canStrikeSortie, pickSortie, sortieRefused, updateSortie } from "./sorties";
 import { foePower } from "./stats";
 import { MICRO } from "./types";
 import type { GameEvent, OrderErrorCode, PlayerState, Raid } from "./types";
@@ -28,6 +30,7 @@ function raidFrom(
   party: Party,
 ): Raid {
   const human = aim.slot !== null;
+  const attackedAt = attackToAvenge(state, aim.rival, human, state.now);
   return {
     type: "raid",
     rival: aim.rival,
@@ -43,7 +46,10 @@ function raidFrom(
     outcome: null,
     cancelled: false,
     ...leaderOf(state),
-    ...(aim.slot === null ? atDeparture(state) : { versus: aim.slot }),
+    ...(attackedAt === null ? {} : { avenges: attackedAt }),
+    ...(aim.slot === null
+      ? atDeparture(state)
+      : { versus: aim.slot, foe: foeMark(state, aim.rival, true) }),
   };
 }
 
@@ -65,8 +71,8 @@ export function sendRaid(
   party: Party,
   context?: VersusContext,
 ): Outcome {
-  const refused = sortieRefusal(state, rivalId);
-  if (refused !== null) return { error: refused.reason };
+  const refused = sortieRefused(state, rivalId);
+  if (refused !== null) return { error: refused };
   const rival = reachableRivals(state).find((entry) => entry.id === rivalId);
   if (rival === undefined) return { error: "unknownRival" };
   if (isAlly(state, rival)) return { error: "ally" };

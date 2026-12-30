@@ -7,16 +7,18 @@
  * concours). Les organismes simulés progressent d'après la graine du monde et le jour.
  */
 import { BALANCE, SEASON_DAYS } from "@o27/data";
-import type { RankingId } from "@o27/data";
+import type { RankingId, ResourceId } from "@o27/data";
 import { earnChest } from "./chests";
 import { crowdStamp, humansBySlot } from "./crowd";
+import { middleProduction } from "./middle-production";
 import { WORLD_PLACES, isGuestPlace } from "./places";
-import { organismScore, playerScore } from "./power";
+import { organismScore, playerScore, ranking } from "./power";
+import type { Ranking } from "./power";
 import { organismProfile } from "./rivals";
 import type { OrganismName } from "./specimen";
 import { DAY_MS, MICRO } from "./types";
 import type { GameEvent, PlayerState, Step } from "./types";
-import { seasonDay } from "./unlock";
+import { seasonDay, seasonEndsAt } from "./unlock";
 
 const RULES = BALANCE.contest;
 
@@ -41,24 +43,23 @@ function closingDay(week: number): number {
   return Math.min(firstDay(week + 1), SEASON_DAYS + 1);
 }
 
-export interface ContestReward {
+export interface ContestGain extends Readonly<Record<ResourceId, number>> {
   readonly boosts: number;
-  /** Ressources, en millionièmes d'unité. */
-  readonly sugar: number;
-  readonly bricks: number;
-  readonly proteins: number;
+  readonly heroChests: number;
 }
 
-/** Ce que rapporte un rang ; `null` au-delà des places récompensées. */
-export function contestRewardFor(rank: number): ContestReward | null {
-  if (rank < 1 || rank > RULES.top) return null;
-  const band = RULES.rewards.find((entry) => rank <= entry.toRank);
-  if (band === undefined) return null;
+export function contestChests(rank: number): number {
+  return RULES.topChests[rank - 1] ?? 0;
+}
+
+export function contestGain({ rows }: Pick<Ranking, "rows">, rank: number): ContestGain | null {
+  const band = RULES.rewards.find(({ toRank }) => rank <= toRank);
+  if (rank < 1 || band === undefined) return null;
   return {
-    boosts: band.boosts,
-    sugar: band.sugar * MICRO,
-    bricks: band.bricks * MICRO,
+    ...middleProduction(rows, band.productionHours),
     proteins: band.proteins * MICRO,
+    boosts: band.boosts,
+    heroChests: contestChests(rank),
   };
 }
 
@@ -130,8 +131,17 @@ export interface ContestBoard {
   readonly mine: ContestRow;
 }
 
-function board(state: PlayerState, week: number, day: number, score: number): ContestBoard {
-  const list = organismsProgress(state, week, day);
+export function contestEndsAt(state: PlayerState, week: number): number {
+  return state.seasonStart + (closingDay(week) - 1) * DAY_MS;
+}
+
+export function contestPays(state: PlayerState): boolean {
+  const week = contestWeek(seasonDay(state, state.now));
+  return week >= 0 && contestEndsAt(state, week) < seasonEndsAt(state);
+}
+
+function board(state: PlayerState, week: number, score: number): ContestBoard {
+  const list = organismsProgress(state, week, seasonDay(state, state.now));
   // À progression égale, le joueur passe devant.
   const ahead = list.filter((entry) => entry.score > score).length;
   const mine: ContestRow = { rank: ahead + 1, name: "", hue: 0, score, me: true, human: true };
@@ -152,7 +162,7 @@ function board(state: PlayerState, week: number, day: number, score: number): Co
   return {
     week,
     theme: contestTheme(week),
-    endsAt: state.seasonStart + (closingDay(week) - 1) * DAY_MS,
+    endsAt: contestEndsAt(state, week),
     rows,
     mine,
   };
@@ -162,7 +172,7 @@ function board(state: PlayerState, week: number, day: number, score: number): Co
 export function contestBoard(state: PlayerState): ContestBoard | null {
   const contest = state.contest;
   if (contest === null) return null;
-  return board(state, contest.week, seasonDay(state, state.now), contestProgress(state));
+  return board(state, contest.week, contestProgress(state));
 }
 
 /**
@@ -180,21 +190,17 @@ export function contestStep(state: PlayerState, at: number): Step {
   const ended = state.contest;
   if (ended !== null) {
     const theme = contestTheme(ended.week);
-    const score = Math.max(0, playerScore(state, theme) - ended.base);
-    const { mine } = board(state, ended.week, closingDay(ended.week), score);
-    events.push({ type: "contestEnded", at, week: ended.week, theme, rank: mine.rank, score });
+    const eve = { ...state, now: contestEndsAt(state, ended.week) - 1 };
+    const { mine } = board(eve, ended.week, contestProgress(state));
+    const { rank, score } = mine;
+    events.push({ type: "contestEnded", at, week: ended.week, theme, rank, score });
     current = { ...current, contest: null };
-    const reward = contestRewardFor(mine.rank);
-    if (reward !== null) {
+    const gain = contestGain(ranking(eve, "power"), rank);
+    if (gain !== null) {
+      const { heroChests, ...loot } = gain;
       const chest = earnChest(current, {
-        kind: "contest",
-        at,
-        level: mine.rank,
-        sugar: reward.sugar,
-        bricks: reward.bricks,
-        proteins: reward.proteins,
-        energy: 0,
-        boosts: reward.boosts,
+        ...{ kind: "contest", at, level: rank, ...loot, energy: 0 },
+        ...(heroChests === 0 ? {} : { heroChests }),
       });
       current = chest.state;
       events.push(...chest.events);

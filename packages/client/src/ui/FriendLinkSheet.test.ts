@@ -15,6 +15,7 @@ import type { GameStore } from "../game/store";
 import { Dialog } from "./Dialog";
 import { FriendLinkSheet } from "./FriendLinkSheet";
 import { GenesOpen } from "./GenesOpen";
+import { HeroFormed } from "./HeroFormed";
 import { propsOf, walk } from "./heldHooks.fixture";
 import { FriendLink } from "./LazyFriendLink";
 import { OnDemand } from "./OnDemand";
@@ -304,8 +305,10 @@ describe("le lien d'un ami, chargé à la demande", () => {
       [false, true, true],
     ] as const) {
       expect(propsOf(shown(pending, announcing), FriendLink)?.isHeld).toBe(isHeld);
+      expect(propsOf(shown(pending, announcing), HeroFormed)?.isHeld).toBe(isHeld);
       expect(propsOf(shown(pending, announcing), GenesOpen) !== null).toBe(announcing);
     }
     expect(propsOf(shown(false, false, true), FriendLink)?.isHeld).toBe(true);
+    expect(propsOf(shown(false, false, true), HeroFormed)?.isHeld).toBe(true);
   });
 });

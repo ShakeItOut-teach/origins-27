@@ -1,7 +1,8 @@
 import { starUpCost } from "@o27/core";
-import { starUpRefusal } from "@o27/core/hero-page";
+import { essencesOpen, followRefusal, starUpRefusal } from "@o27/core/hero-page";
 import type { OrderResult, PlayerState } from "@o27/core";
 import type { HeroId, Order, TextKey } from "@o27/data";
+import type { ReactNode } from "react";
 import { line, signed } from "../game/facts";
 import { starGains, starGauges, starMissing } from "../game/heroGrowthFacts";
 import { translate } from "../game/text";
@@ -19,7 +20,11 @@ interface Props {
   readonly ready: () => boolean;
   readonly onStar: () => void;
   readonly onChests: () => void;
+  readonly children?: ReactNode;
 }
+
+const canFollow = (state: PlayerState, hero: HeroId): boolean =>
+  essencesOpen(state) && followRefusal(state.heroes, hero) === null;
 
 export function HeroStarUp(props: Props) {
   const { state, lang, hero } = props;
@@ -34,6 +39,7 @@ export function HeroStarUp(props: Props) {
         {t("hero.starsMax")}
       </p>
     );
+  const byFights = state.heroes.cells[hero] < cost.cells && canFollow(state, hero);
   const short = starUpRefusal(state.heroes, hero) !== null;
   return (
     <section className="hero-star" data-testid="hero-star">
@@ -50,6 +56,7 @@ export function HeroStarUp(props: Props) {
         {starGauges(lang, state.heroes, hero, cost).map((gauge) => (
           <HeroGauge key={gauge.fact.label} gauge={gauge} testId="hero-star-gauge" price />
         ))}
+        {props.children}
       </div>
       <button
         type="button"
@@ -76,7 +83,11 @@ export function HeroStarUp(props: Props) {
               <FactView key={fact.label} fact={fact} />
             ))}
           </p>
-          {state.heroes.amber < cost.amber && <p>{t("hero.starWhere")}</p>}
+          {byFights ? (
+            <p>{t("hero.starFights")}</p>
+          ) : (
+            state.heroes.amber < cost.amber && <p>{t("hero.starWhere")}</p>
+          )}
           <button type="button" className="link-button" onClick={props.onChests}>
             {t("hero.toChests")}
           </button>

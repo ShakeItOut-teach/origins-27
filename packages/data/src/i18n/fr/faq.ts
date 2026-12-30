@@ -26,12 +26,18 @@ export const frFaq = {
     "Votre réserve est pleine : ce qui dépasse est perdu. Montez la {o:vacuole} pour garder davantage.",
   "faq.Off.q": "Un bouton est éteint. Pourquoi ?",
   "faq.Off.a": "Il manque quelque chose : c’est écrit juste à côté, avec ce qui en produit.",
+  "faq.Boosts.q": "À quoi sert «\u00A0Finir\u00A0»\u00A0?",
+  "faq.Boosts.a":
+    "Il finit un chantier avec vos accélérateurs. {boostStart} minutes de votre premier coffre servent tout de suite, le reste pas avant le jour {boostDay}.",
   "faq.Faster.q": "Comment aller plus vite ?",
   "faq.Faster.a":
     "Montez les organites qui produisent. Le chiffre vert sous chaque compteur dit ce que vous gagnez par minute.",
   "faq.Energy.q": "Je n’ai plus d’énergie.",
   "faq.Energy.a":
     "Vide, elle se remplit aussitôt pendant {energyFirstMinutes} minutes jouées par saison, pas forcément d’affilée, dans vos {energyFirstHours} premières heures. Ensuite, 1 toutes les {energyMinutes} min.",
+  "faq.Auto.q": "Pourquoi ma récolte automatique attend-elle\u00A0?",
+  "faq.Auto.a":
+    "Passé votre première heure, elle garde {energyKept} d’énergie et repart à {energyMax}, si la place suffit, jusqu’à {h:autoAwayHours} sans vous. Rappelée, relancez-la d’une récolte.",
   "faq.Starve.q": "Mes cellules filles meurent. Pourquoi ?",
   "faq.Starve.a":
     "Chacune mange sur vos réserves. Quand elles se vident, les cellules en trop meurent de faim.",
@@ -46,5 +52,8 @@ export const frFaq = {
     "Chaque chapitre s’ouvre à son jour, ou en jouant. Le calendrier, en haut, dit quand.",
   "faq.Rank.q": "Que gagne-t-on au classement\u00A0?",
   "faq.Rank.a":
-    "Chaque minuit sauf le dernier, {leagueHours} heures de production d’une cellule au milieu de votre ligue. Aux {leagueTop} premiers de l’océan, des coffres de héros.",
+    "Chaque jour sauf le dernier, {leagueHours} heures de production d’une cellule au milieu de votre ligue.",
+  "faq.Contest.q": "Que gagne-t-on au concours\u00A0?",
+  "faq.Contest.a":
+    "Sauf au dernier, {contestLow} à {contestHigh} heures de production d’une cellule au milieu de l’océan aux {contestTop} premiers. Des coffres de héros aux {contestChestTop} premiers.",
 } as const;

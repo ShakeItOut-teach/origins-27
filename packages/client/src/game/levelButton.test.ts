@@ -95,6 +95,23 @@ describe("le bouton de niveau pendant un chantier", () => {
     expect(view.step).toMatchObject({ kind: "offer", verb: "action.queue", toLevel: 6 });
   });
 
+  it("en file derrière le Noyau en chantier ou en file : la durée qu'il aura, le Noyau monté", () => {
+    const running = player(site("nucleus", 10));
+    const soon = levels(running, { nucleus: 10 });
+    expect(offer(running, "mitochondrion").durationMs).toBe(
+      levelDuration(soon, "mitochondrion", 5),
+    );
+    expect(levelDuration(soon, "mitochondrion", 5)).toBeLessThan(
+      levelDuration(running, "mitochondrion", 5),
+    );
+    const buildQueue = [{ organelle: "nucleus" as const, toLevel: 10, paid: FREE }];
+    const waiting = player({ ...site("ribosome", 5), buildQueue });
+    const after = levels(waiting, { nucleus: 10, ribosome: 5 });
+    expect(offer(waiting, "mitochondrion").durationMs).toBe(
+      levelDuration(after, "mitochondrion", 5),
+    );
+  });
+
   it("la file pleine : éteint, et c'est la file pleine qui parle", () => {
     const state = player({ ...site("ribosome", 5), ...fullQueue });
     const view = levelView(state, "mitochondrion");

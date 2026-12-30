@@ -5,6 +5,7 @@
  */
 import { BALANCE, RESOURCE_IDS } from "@o27/data";
 import type { OrderType } from "@o27/data";
+import { awaitedFromHere } from "./auto-resume";
 import { clearOfOthers, nearestCell } from "./nearest";
 import {
   ZONE_COUNT,
@@ -181,7 +182,7 @@ export function moveArrives(ready: PlayerState, at: number): Step {
   if (move === null) return { state: ready, events: [] };
   const landed = nearestFree({ ...ready, move: null }, move, at) ?? { x: move.x, y: move.y };
   const event: GameEvent = { type: "cellMoved", at, x: landed.x, y: landed.y };
-  return { state: { ...ready, move: null, place: landed }, events: [event] };
+  return { state: awaitedFromHere({ ...ready, move: null, place: landed }), events: [event] };
 }
 
 /** Les refus de « Remonter ». */
@@ -235,7 +236,7 @@ export function migrate(state: PlayerState): Outcome {
     return { error: blocked ?? "surface" };
   }
   return {
-    state: {
+    state: awaitedFromHere({
       ...state,
       zone: offer.zone,
       place: placeOnArrival(state, offer.zone, arrival),
@@ -244,7 +245,7 @@ export function migrate(state: PlayerState): Outcome {
         bricks: state.resources.bricks - offer.cost.bricks,
         proteins: state.resources.proteins - offer.cost.proteins,
       },
-    },
+    }),
     events: [{ type: "migrated", at: state.now, zone: offer.zone }],
   };
 }

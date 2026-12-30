@@ -237,6 +237,7 @@
   --cut-pill: rgba(20, 26, 40, 0.9);
 
   --level-gauge: color-mix(in srgb, var(--gold) 22%, transparent);
+  --own-row: color-mix(in srgb, var(--gold) 30%, transparent);
 
   --dock-fade: linear-gradient(transparent, var(--panel));
   --film-shade: linear-gradient(transparent 34%, var(--cut-water-0) 58%);

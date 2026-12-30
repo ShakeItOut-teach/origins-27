@@ -8,6 +8,8 @@ import { mountLive } from "../game/liveHooks.fixture";
 import { reducedMotion } from "../game/motion";
 import { readTokens } from "../game/tokenSheet.fixture";
 import { DevourPick, DevourPreview } from "./HeroDevour";
+import { FightEssences } from "./FightEssences";
+import { IconLegend } from "./IconLegend";
 import { HatchParty } from "./HatchParty";
 import { HeroOverview } from "./HeroOverview";
 import { HeroSheet } from "./HeroSheet";
@@ -56,6 +58,7 @@ function sheet(state: PlayerState) {
     become: (next: PlayerState) => {
       held.set({ ...props, state: next });
     },
+    lead: () => propsOf(inside(), IconLegend)?.lead,
     hero: () => propsOf(step(), HeroOverview),
     pick: () => propsOf(step(), DevourPick),
     preview: () => propsOf(step(), DevourPreview),
@@ -126,6 +129,15 @@ describe("la fiche garde le joueur d'un double appui (ADR 0173)", () => {
       press();
       expect(shown.sent).toEqual([order, order]);
     }
+  });
+});
+
+describe("le « ? » d'un héros (ADR 0256)", () => {
+  it("commence par ce qu'on gagne à le suivre, et seulement sur sa fiche", () => {
+    const shown = sheet(owning(4, 7));
+    expect((shown.lead() as Body | null)?.type).toBe(FightEssences);
+    shown.hero()?.onDevour();
+    expect(shown.lead()).toBe(false);
   });
 });
 

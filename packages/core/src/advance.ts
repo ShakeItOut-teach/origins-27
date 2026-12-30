@@ -12,7 +12,7 @@ import { earnChest } from "./chests";
 import { contestStep } from "./contest";
 import { energyAt, firstHourEnd, windowClosed } from "./energy";
 import { earnHeroChests, nucleusHeroChests } from "./hero-chests";
-import { autoHarvest } from "./expeditions";
+import { harvestAgain, harvestResumesAt, resumedAfter } from "./auto-resume";
 import { anoxiaEdge } from "./events";
 import { leviathanDue, leviathanStrike } from "./leviathan";
 import { moveArrives } from "./moves";
@@ -208,13 +208,6 @@ function settle(state: PlayerState, now: number): PlayerState {
   };
 }
 
-/**
- * Ce qui peut arriver pendant l'absence. À la même milliseconde, l'ordre est fixe : minuit,
- * chantier, recherche, recherche d'un rang, naissance, expédition, chasse, attaque envoyée,
- * renforts, arrivée d'un déplacement, attaque subie, APEX, Léviathan, famine. Minuit passe avant
- * tout le reste : ce qui arrive à minuit pile compte pour le nouveau jour. Le chantier d'abord
- * ensuite : la réserve agrandie accueille le butin.
- */
 const KINDS = [
   "midnight",
   "build",
@@ -232,6 +225,7 @@ const KINDS = [
   "apex",
   "leviathan",
   "hunger",
+  "again",
 ] as const;
 type Kind = (typeof KINDS)[number];
 
@@ -269,6 +263,7 @@ function dueTimes(current: PlayerState): Due {
     apex: apexDue(current),
     leviathan: leviathanDue(current),
     hunger: hungerAt(current),
+    again: inSeason(current, harvestResumesAt(current)),
     edge: Math.min(allianceDue(current), anoxiaEdge(current), firstHourEnd(current)),
   };
 }
@@ -321,9 +316,9 @@ function tripBack(ready: PlayerState, at: number): Step {
   const expedition = nextSortie(ready, "expedition");
   if (expedition === null) return idle(ready);
   const back = comeBack({ ...ready, ...energyAt(ready, at) }, expedition);
-  // Récolte automatique : sitôt rentrées, les cellules repartent.
-  const again = expedition.cancelled ? null : autoHarvest(back.state, expedition);
-  return again === null ? back : { state: again.state, events: [...back.events, ...again.events] };
+  if (expedition.cancelled) return back;
+  const again = harvestAgain(back.state, expedition.place);
+  return { state: again.state, events: [...back.events, ...again.events] };
 }
 
 function huntStep(ready: PlayerState, at: number): Step {
@@ -365,6 +360,7 @@ const HANDLERS: Readonly<Record<Kind, (ready: PlayerState, at: number) => Step>>
   apex: apexLand,
   leviathan: leviathanStrike,
   hunger: starve,
+  again: idle,
 };
 
 /** Après chaque événement : paliers, alliance, concours, quêtes, bilans et rapports à jour. */
@@ -406,7 +402,8 @@ export function advanceTurn(current: PlayerState, now: number): Step | null {
   const batch = kind === "birth" || kind === "splice" ? grown(current, due, now) : null;
   if (batch !== null) return batch;
   const ready = produce(rested(current, at), at);
-  return settleTurn(kind === undefined ? idle(ready) : HANDLERS[kind](ready, at), at);
+  const step = kind === undefined ? idle(ready) : HANDLERS[kind](ready, at);
+  return settleTurn(kind === "birth" || kind === "splice" ? step : resumedAfter(step), at);
 }
 
 /**
@@ -419,8 +416,9 @@ function settled(current: PlayerState, at: number): boolean {
 }
 
 function grown(current: PlayerState, due: Due, now: number): Step | null {
-  const { trip, hunt, raid, escort, move, announce, attack, apex, leviathan } = due;
-  const until = Math.min(now, trip, hunt, raid, escort, move, announce, attack, apex, leviathan);
+  const { trip, hunt, raid, escort, move, announce, attack, apex, leviathan, again } = due;
+  const groups = Math.min(trip, hunt, raid, escort, move, announce, attack);
+  const until = Math.min(now, groups, apex, leviathan, again);
   const before = Math.min(due.midnight, due.build, due.research, due.rank, due.edge);
   const limits = { until, before };
   const first = Math.min(due.birth, due.splice);

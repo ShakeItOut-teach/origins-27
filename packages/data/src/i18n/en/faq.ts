@@ -27,12 +27,18 @@ export const enFaq: Record<keyof typeof frFaq, string> = {
   "faq.Full.a": "Your store is full: anything more is lost. Upgrade the {o:vacuole} to keep more.",
   "faq.Off.q": "A button is off. Why?",
   "faq.Off.a": "Something is missing: it says so right next to it, with what produces it.",
+  "faq.Boosts.q": "What is “Finish” for?",
+  "faq.Boosts.a":
+    "It finishes a worksite with your boosters. {boostStart} minutes from your first chest work right away, the rest not before day {boostDay}.",
   "faq.Faster.q": "How do I go faster?",
   "faq.Faster.a":
     "Upgrade the organelles that produce. The green figure under each counter shows what you earn per minute.",
   "faq.Energy.q": "I’m out of energy.",
   "faq.Energy.a":
     "When empty, it refills instantly for {energyFirstMinutes} minutes of play each season, paused while away, in your first {energyFirstHours} hours. Then, 1 every {energyMinutes} min.",
+  "faq.Auto.q": "Why is my automatic harvest waiting?",
+  "faq.Auto.a":
+    "After your first hour, it keeps {energyKept} energy and leaves again at {energyMax} if there is room, up to {h:autoAwayHours} without you. Recalled? Send one.",
   "faq.Starve.q": "My daughter cells are dying. Why?",
   "faq.Starve.a": "Each one eats from your stores. When they run dry, the extra cells starve.",
   "faq.Attacked.q": "Can I be attacked?",
@@ -46,5 +52,8 @@ export const enFaq: Record<keyof typeof frFaq, string> = {
     "Each chapter opens on its day, or as you play. The calendar, at the top, tells you when.",
   "faq.Rank.q": "What does the ranking give?",
   "faq.Rank.a":
-    "Every midnight but the last, {leagueHours} hours of production of the middle cell of your league. The ocean’s top {leagueTop} also win hero chests.",
+    "Every day but the last, {leagueHours} hours of production of the middle cell of your league.",
+  "faq.Contest.q": "What does the contest give?",
+  "faq.Contest.a":
+    "Except in the last, the top {contestTop} win {contestLow} to {contestHigh} hours of production of the ocean’s middle cell. The top {contestChestTop} win hero chests.",
 };

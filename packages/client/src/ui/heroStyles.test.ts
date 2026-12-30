@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { PARTIES } from "../game/hatchParty";
-import { readSheet, readTokens, sheetPaths } from "../game/tokenSheet.fixture";
+import { readSheet, readTokens, ruleOf, sheetPaths } from "../game/tokenSheet.fixture";
 
 const FILES = [
   "Heroes.css",
@@ -18,6 +18,8 @@ const FILES = [
   "CapsuleSummary.css",
   "ChestSummary.css",
   "Hatch.css",
+  "HeroFormed.css",
+  "EssenceGains.css",
   "Essence.css",
 ];
 const GLOW =
@@ -84,20 +86,40 @@ describe("ce qui se touche répond, dans les pages des héros (G-12, G-15)", () 
   });
 });
 
+describe("« Suivi » prend la place de « Suivre » (ADR 0256)", () => {
+  const css = readSheet("../ui/HeroSheet.css");
+
+  it("« Suivi » garde la place et la taille de « Suivre »", () => {
+    const followed = ruleOf(css, ".hero-followed");
+    expect(followed).toContain("min-height: var(--touch)");
+    expect(followed).toContain("background: var(--raised)");
+    expect(ruleOf(css, ".hero-sheet .hero-actions .hero-followed")).toContain("flex: 1 1 200px");
+    expect(ruleOf(css, ".hero-sheet .hero-actions .button")).toContain("flex-basis: 200px");
+    expect(ruleOf(readSheet("../theme/app.css"), ".button")).toContain("min-height: var(--touch)");
+  });
+
+  it("le refus se met sous les deux boutons, dans la marge, sans rien pousser", () => {
+    const refused = ruleOf(css, ".hero-sheet .hero-actions .hero-follow-refused");
+    expect(refused).toContain("position: absolute");
+    expect(refused).toContain("inset: calc(100% + var(--space-1)) 0 auto;");
+    expect(ruleOf(css, ".hero-sheet .hero-actions")).toContain("position: relative");
+  });
+});
+
 describe("la fête d'une étoile, autour du portrait (ADR 0173)", () => {
   const css = readSheet("../ui/HeroGrowth.css");
-  const ruleOf = (selector: string): string => {
+  const block = (selector: string): string => {
     const start = css.indexOf(`${selector} {`);
     if (start < 0) throw new Error(`règle absente : ${selector}`);
     return css.slice(start, css.indexOf("}", start));
   };
 
   it("la couronne d'une étoile reste effacée une fois la fête finie", () => {
-    expect(ruleOf(".hero-portrait .hatch-party")).toMatch(/animation: hero-party [^;]*forwards;/);
+    expect(block(".hero-portrait .hatch-party")).toMatch(/animation: hero-party [^;]*forwards;/);
   });
 
   it("le portrait revient à l'écran avec la place de sa couronne", () => {
-    const margin = /scroll-margin-top: ([^;]+);/.exec(ruleOf(".hero-portrait"))?.[1] ?? "";
+    const margin = /scroll-margin-top: ([^;]+);/.exec(block(".hero-portrait"))?.[1] ?? "";
     const room = [...margin.matchAll(/var\((--[\w-]+)\)/g)]
       .map(([, name]) => Number.parseFloat(readTokens().value(name ?? "")))
       .reduce((sum, one) => sum + one, 0);

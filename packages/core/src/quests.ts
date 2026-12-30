@@ -9,7 +9,7 @@ import type { ChestReward, QuestId } from "@o27/data";
 import { earnChest } from "./chests";
 import { earnHeroChests, taskHeroChests } from "./hero-chests";
 import { aimAgain, allyToApproach } from "./quest-approach";
-import { feasible } from "./quest-feasible";
+import { feasible, sameAsDrawn } from "./quest-feasible";
 import { evolved, launchedBy, playfulProgress } from "./quest-gains";
 import { productionRate } from "./stats";
 import { createRng } from "./rng";
@@ -71,7 +71,7 @@ export function drawQuests(state: PlayerState, day: number): DailyQuests {
         const id = pick(pool, rng);
         if (id === undefined) break;
         const quest = makeQuest(state, id, rng);
-        if (quest !== null) quests.push(quest);
+        if (quest !== null && !sameAsDrawn(id, quests)) quests.push(quest);
       }
     }
     return quests;
@@ -147,8 +147,7 @@ function gain(id: QuestId, event: QuestEvent): number {
     case "harvested":
       return id === "tapSugar" ? event.amount : 0;
     case "constructionDone":
-      if (id === "build") return 1;
-      return id === "upgradeStore" && event.organelle === "vacuole" && event.level > 1 ? 1 : 0;
+      return id === "build" || id === "upgradeStore" ? 1 : 0;
     case "expeditionReturned": {
       if (event.cancelled) return 0;
       if (id === "expeditions" || id === "challengeExpeditions") return 1;

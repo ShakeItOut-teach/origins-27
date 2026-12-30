@@ -8,6 +8,7 @@ Changée en partie par l'ADR 0201 (25/12/2026) : le niveau 4 n'attend plus les J
 Changée en partie par l'ADR 0240 (28/12/2026) : dans un monde sur huit au plus, celui où le grand pilleur a tout au rang 20 au jour 25, il peut
 sortir des eaux au jour 26.
 Changée en partie par l'ADR 0250 (28/12/2026) : la sortie au jour 22 n'est plus réservée au monde 77, elle vaut dans un monde sur huit au plus.
+Changée en partie par l'ADR 0236 (29/12/2026) : avec l'heure offerte, les organites du niveau 2 peuvent être prêts dès 1 h 32 (voir « La première heure »).
 
 ## Contexte
 
@@ -78,7 +79,7 @@ Le palier 4 ouvre déjà les cellules filles, la chasse, les quêtes, les coffre
 minutes après l'arrivée. Vérifié :
 
 - **le tuto du niveau 2 n'y tombe pas** : en jouant dix heures sans pause, les organites demandés sont prêts au plus tôt après
-  2 h 06, et entre 2 h 34 et 3 h 10 dans sept mondes sur huit. Un test le garde pour la première heure
+  2 h 06, et entre 2 h 34 et 3 h 10 dans sept mondes sur huit (depuis l'ADR 0236 : entre 1 h 32 et 2 h 50). Un test le garde pour la première heure
   (`first-session.test.ts`). Le robot très présent, à dix visites par jour, peut lancer la recherche 6 h 24 après son arrivée ;
 - **les notes ne s'ouvrent jamais d'elles-mêmes** : elles se lisent dans Profil, Réglages, « Nouveautés ». Celles du Réticulum y
   sont dès le palier 4 (F-03), sans rien annoncer ;

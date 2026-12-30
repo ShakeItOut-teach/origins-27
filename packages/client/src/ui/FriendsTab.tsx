@@ -33,6 +33,7 @@ import { FriendQr } from "./FriendQr";
 import { FriendRequests } from "./FriendRequests";
 import { FriendShare } from "./FriendShare";
 import { GoMark } from "./GoMark";
+import { FriendFights } from "./FriendFights";
 import { PlayerCard, PlayerSpecies } from "./PlayerCard";
 import { ReportName } from "./ReportName";
 import { WaitBadge } from "./WaitBadge";
@@ -173,6 +174,12 @@ function FriendView(
             onEnding={setAsked}
           />
         )}
+        <FriendFights
+          {...{ lang, link, isKnown }}
+          state={store.getState()}
+          className="account-note"
+          isAway={asked}
+        />
         {slot !== undefined && (
           <ReportName key={slot} {...{ lang, slot }} state={store.getState()} isAway={asked} />
         )}

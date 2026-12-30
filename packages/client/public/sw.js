@@ -66,13 +66,26 @@ async function keptInReserve(key) {
   }
 }
 
+async function dropIfDamaged(key, whole) {
+  try {
+    const cache = await caches.open(CACHE);
+    const kept = await cache.match(key);
+    if (kept === undefined) return;
+    const text = await kept.text().catch(() => "");
+    if (text !== whole) await cache.delete(key);
+  } catch {
+    return;
+  }
+}
+
 async function keepIfPossible(key, fresh) {
   if (!fresh.ok) return;
   try {
     const cache = await caches.open(CACHE);
     await cache.put(key, fresh.clone());
   } catch {
-    await fresh.clone().text();
+    const whole = await fresh.clone().text();
+    if (key.cache === "reload" && whole !== "") await dropIfDamaged(key, whole);
   }
 }
 
@@ -89,7 +102,7 @@ async function pageFirstFromNetwork(request) {
 }
 
 async function assetFirstFromCache(request) {
-  const kept = await keptInReserve(request);
+  const kept = request.cache === "reload" ? undefined : await keptInReserve(request);
   if (kept !== undefined && !isPage(kept)) return kept;
   let fresh = await fetch(request);
   if (isAbsent(fresh)) fresh = await fetch(request, { cache: "reload" });

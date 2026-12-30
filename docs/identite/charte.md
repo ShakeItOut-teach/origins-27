@@ -308,13 +308,13 @@ code neuf. Seule la question 5 reste ouverte : un son pour un ordre refusé (G-2
   combat écrit aussi (propriétaire, ADR 0168) « Victoire » ou « Défaite », « Attaque » et « Défense »,
   « Vous », « La proie » ou « Un rival » à la place d'un nom que le jeu n'a pas, la rareté d'un héros, et
   une absence dite (« Aucun butin », « Sans héros », « Sans cellules filles », un détail qui n'a pas été
-  gardé) ; au-dessus de « Refaire », une phrase dit pourquoi l'attaque ne peut pas partir (ADR 0144), ou
-  ce qu'elle risque entre amis (ADR 0211).
+  gardé, essences en attente) ; au-dessus de « Refaire », une phrase dit pourquoi l'attaque
+  ne peut pas partir (ADR 0144), ou ce qu'elle risque entre amis (ADR 0211).
   - Chaque fait garde sa phrase entière pour les lecteurs d'écran (`aria-label`), jamais affichée.
   - Un « ? » discret, bouton icône, ouvre sur place la légende de toutes les icônes de l'écran, et
-    d'aucune autre. Une exception : celui de la fiche d'un organite commence par ce que l'organite donne
-    aujourd'hui et au niveau suivant (propriétaire, ADR 0188). La légende n'est pas une fenêtre de plus
-    (G-18) : Échap la referme et rend le focus au « ? ».
+    d'aucune autre. Deux exceptions : celui d'un organite commence par ce qu'il donne aujourd'hui et au
+    niveau suivant (propriétaire, ADR 0188), celui d'un héros par ses gains (ADR 0256). La légende n'est
+    pas une fenêtre de plus (G-18) : Échap la referme et rend le focus au « ? ».
   - Rien ne disparaît : chaque chiffre d'avant reste. Les autres écrans y viendront avec le lot qui les
     refait.
 

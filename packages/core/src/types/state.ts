@@ -5,6 +5,7 @@ import type {
   BannerId,
   CounterId,
   DrillId,
+  EssenceSource,
   EvolutionId,
   HeroId,
   MutationId,
@@ -256,6 +257,17 @@ export interface Heroes {
   /** Le héros qui mène les attaques, et celui qui garde la cellule ; `null` : place vide. */
   readonly offense: HeroId | null;
   readonly defense: HeroId | null;
+  readonly essences?: HeroEssences;
+}
+
+export interface HeroEssences {
+  readonly followed: HeroId | null;
+  readonly waiting: number;
+  readonly day: number;
+  readonly paid: Readonly<Partial<Record<EssenceSource, number>>>;
+  readonly attackers: Readonly<Record<string, number>>;
+  readonly repelled: readonly string[];
+  readonly formed: readonly HeroId[];
 }
 
 /** Une case de l'océan. */
@@ -328,9 +340,11 @@ export interface PlayerState {
   readonly drills: Readonly<Record<DrillId, number>>;
   /** Récolte automatique : au retour d'une récolte, les cellules repartent toutes seules. */
   readonly autoHarvest: boolean;
+  readonly autoNext: string | null;
   /** Les chantiers qui attendent derrière celui en cours, dans l'ordre. */
   readonly buildQueue: readonly QueuedBuild[];
   readonly boostMs: number;
+  readonly startBoostMs: number;
   /** Le journal, du plus récent au plus ancien. */
   readonly reports: readonly Report[];
   /**

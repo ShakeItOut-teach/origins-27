@@ -6661,6 +6661,126 @@ reste plus puissant que le joueur à dix visites dans les 88 mondes.
 
 **Pas mesuré :** le joueur né en cours de saison, un océan plein d'humains.
 
+## 2026-12-28 — Des essences de héros gagnées au combat (ADR 0256)
+
+**Intention :** un gros attaquant réunit 100 essences dans la saison, un joueur normal environ la moitié ; la puissance et la fin de saison ne bougent pas ; le grand pilleur bat un moins gros
+pilleur au moins 8 fois sur 10 et reste devant qui n'attaque jamais.
+
+**Changement** (`FIGHT_ESSENCES`, nouveau) : vengeance 4 (1 par jour, 24 heures), Léviathan 3 (1), ennemi nouveau 2 (2), attaque repoussée 1 (2). Ouvert au palier 8. Valeurs du propriétaire.
+
+**Les robots :** ils suivent d'abord un héros placé dont la prochaine étoile manque d'essences, sinon le Légendaire le plus avancé. Ils vont se venger ou voir un ennemi nouveau
+avant de piller le plus riche seulement si les essences seules manquent à l'étoile de ce héros, et jamais à perte. **Le robot de référence** n'affronte que le Léviathan qui le menace, comme
+en ligne. **Le chasseur** (option `dailyLeviathan`) affronte aussi celui du jour, avec juste assez de troupes.
+
+**Mesure, le jeu réuni** (concours ADR 0262, début sans attente ADR 0236, quête au choix ADR 0264), jouée le 29/12/2026, huit mondes (graines 1 à 8 de `test:mondes`). Essences, moyenne et écart entre
+mondes ; les sources sont celles du chasseur :
+
+| Rythme, visites / attaques | référence     | chasseur       | vengeance | Léviathan | ennemi nouveau | repoussée |
+| -------------------------- | ------------- | -------------- | --------- | --------- | -------------- | --------- |
+| grand pilleur, 10 / 6      | 113 [97, 132] | 170 [154, 185] | 33        | 57        | 61             | 19        |
+| 10 / 2                     | 83 [62, 105]  | 138 [114, 158] | 17        | 57        | 45             | 19        |
+| 4 / 1                      | 60 [39, 83]   | 112 [98, 135]  | 13        | 57        | 23             | 19        |
+| 2 / 2                      | 79 [55, 101]  | 128 [112, 154] | 12        | 57        | 40             | 20        |
+| 10 / 0                     | 21 [18, 26]   | 74 [70, 77]    | 0         | 57        | 0              | 17        |
+| 1 / 0                      | 21 [14, 26]   | 56 [42, 71]    | 0         | 38        | 0              | 18        |
+
+**Avant et après.** « Avant » est le même jeu sans les essences (`f84ef119d`). Huit mondes : puissance finale, étoiles payées, jour où tout est au rang 20, jour de sortie :
+
+| Rythme        | référence, avant → après                                  | chasseur, avant → après                                   |
+| ------------- | --------------------------------------------------------- | --------------------------------------------------------- |
+| grand pilleur | 259 796 → 259 274 ; 8,8 → 8,8 ; 22,0 → 22,1 ; 23,1 → 23,3 | 259 316 → 257 955 ; 8,8 → 8,9 ; 23,1 → 22,9 ; 24,3 → 24,0 |
+| 10 / 2        | 228 636 → 228 379 ; 8,4 → 8,5 ; 22,6 → 22,6 ; 23,6 → 23,6 | 228 407 → 227 896 ; 8,5 → 8,6 ; 23,3 → 23,4 ; 24,3 → 24,4 |
+| 4 / 1         | 190 516 → 190 443 ; 8,4 → 8,5 ; 22,1 → 22,0 ; 23,4 → 23,5 | 192 876 → 193 865 ; 8,4 → 8,5 ; 22,1 → 22,1 ; 23,1 → 23,1 |
+| 2 / 2         | 121 405 → 120 034 ; 8,4 → 8,5 ; 21,4 → 21,4 ; 22,6 → 22,5 | 141 088 → 134 678 ; 8,4 → 8,5 ; 21,5 → 21,3 ; 22,6 → 22,6 |
+| 10 / 0        | 194 942, pareil ; 8,4 ; 26,4 ; 27,5                       | 194 806, pareil ; 8,4 → 8,5 ; 26,5 ; 27,6                 |
+| 1 / 0         | 46 130, pareil ; 7,9 ; jamais                             | 54 220, pareil ; 8,0 ; jamais                             |
+
+**Quarante mondes** (les huit, puis trente-deux autres), écart dans le même monde ± erreur type :
+
+| Rythme        | ce que font les essences, robot de référence : tout au rang 20 ; étoiles payées ; puissance | ce que fait la chasse du jour : tout au rang 20 ; puissance |
+| ------------- | ------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| grand pilleur | +0,05 ± 0,09 ; +0,40 ± 0,11 ; +138 ± 401                                                    | +0,93 ± 0,18 ; +928 ± 648                                   |
+| 10 / 2        | +0,13 ± 0,11 ; +0,30 ± 0,07 ; −333 ± 166                                                    | +0,57 ± 0,18 ; +758 ± 460                                   |
+| 4 / 1         | +0,03 ± 0,06 ; +0,25 ± 0,07 ; −958 ± 683                                                    | +0,10 ± 0,07 ; +6 407 ± 1 070                               |
+
+Avec le robot de référence, les essences ne changent presque rien. Avec le chasseur, la puissance baisse de 0,1 à 1,5 % selon le rythme, à peine plus que le hasard sauf pour le grand pilleur ; cela vient du robot, qui préfère les essences au butin (tableau suivant). La chasse, elle, retarde la fin de presque un jour pour le grand pilleur, un peu plus d'une demi-journée à dix visites. Part du héros au plus : 19,3 % pour la référence, 18,5 % pour
+le chasseur.
+
+**Le détour du robot, joué à part.** Même règle, mais le robot ne préfère plus un rival parce qu'il donne des essences. Puissance finale comparée au jeu sans essences, quarante mondes, écart dans le même monde ± erreur type :
+
+| Rythme        | référence, avec détour | sans détour | chasseur, avec détour | sans détour | essences du chasseur, avec → sans |
+| ------------- | ---------------------- | ----------- | --------------------- | ----------- | --------------------------------- |
+| grand pilleur | +138 ± 401             | −50 ± 83    | −1 089 ± 496          | −121 ± 178  | 178 → 170                         |
+| 10 / 2        | −333 ± 166             | 0           | −310 ± 179            | 0           | 141 → 130                         |
+| 4 / 1         | −958 ± 683             | 0           | −740 ± 600            | 0           | 116 → 105                         |
+| 2 / 2         | −2 120 ± 1 547         | +4 ± 4      | −2 152 ± 1 613        | +33 ± 30    | 133 → 122                         |
+
+Sans détour, la puissance est la même dans 310 parties sur 320. Sur les huit premiers mondes à 2 / 2, le chasseur perdait 6 411 ± 2 528, soit 4,5 %, et perd 1,5 % sur les quarante.
+
+**Les bornes de `test:mondes`, sur les quarante.** « Un monde sur huit au plus » fait 5, et les deux dernières lignes n'en permettent aucun :
+
+| Mondes où…                              | avant | essences, référence | avant, chasseur | essences, chasseur |
+| --------------------------------------- | ----- | ------------------- | --------------- | ------------------ |
+| le grand pilleur finit au jour 25       | 1     | 1                   | 6               | 5                  |
+| le grand pilleur sort au jour 26        | 1     | 1                   | 7               | 5                  |
+| le grand pilleur sort au jour 22        | 3     | 3                   | 0               | 0                  |
+| dix visites finissent au jour 21        | 2     | 2                   | 0               | 1                  |
+| dix visites finissent au jour 25        | 1     | 2                   | 2               | 3                  |
+| dix visites finissent après le jour 25  | 1     | 1                   | 0               | 0                  |
+| quatre visites finissent hors des dates | 0     | 0                   | 0               | 0                  |
+
+Le monde fini au jour 26 (graine 120) est le même avant et après ; la CI ne le joue pas. Le récolteur n'a pas été joué sur les trente-deux : ses essences ne changent rien à ses dates dans les huit.
+
+Pris huit par huit, deux lots du chasseur sur cinq ont 3 et 2 mondes finis au jour 25, et autant sortis au jour 26, pour 1 permis, avec ou sans essences. Deux lots passent aussi les 9 jours à la première place : 12 et 10
+avec les essences, 11 et 10 sans.
+
+**Des limites dépassées par le chasseur, avec ou sans essences** (une sur les mondes de la CI, d'autres sur les quarante, tableau précédent).
+
+| Mesure                                                         | limite     | avant | avant, chasseur | essences, référence | essences, chasseur |
+| -------------------------------------------------------------- | ---------- | ----- | --------------- | ------------------- | ------------------ |
+| traverser la zone 3, heures de sucre (monde 27, trois parties) | moins de 8 | 6,90  | 8,16            | 6,30                | 8,27               |
+| jours premier à dix visites, milieu des huit mondes            | 9 sur 19   | 7,5   | 8,5             | 7,5                 | 8,5                |
+| jours premier à dix visites, milieu des quarante               |            | 7     | 9               | 7                   | 9                  |
+| étoiles payables, monde 27 (graine 7, place 4)                 | 38         | 34    | 34              | 34                  | 36                 |
+
+Le chasseur qui ne suit aucun héros redonne celui du jeu sans essences dans 24 saisons sur 24 : la chasse seule fait ces dépassements. Les contrôles gardent le robot de référence, choix de Claude à
+confirmer par le propriétaire (ADR 0256). La borne des étoiles, que le propriétaire avait acceptée à 39, reste à 38 : l'accord n'a pas servi (ADR 0236 et 0256).
+
+**Étoiles payables à dix visites, les huit mondes :**
+
+| Essai               | huit mondes             |
+| ------------------- | ----------------------- |
+| avant               | 39 34 38 36 33 37 35 38 |
+| avant, chasseur     | 39 34 39 36 33 37 34 39 |
+| essences, référence | 41 35 38 37 34 38 34 38 |
+| essences, chasseur  | 40 35 40 37 34 39 35 40 |
+
+**Le premier Légendaire** vient des coffres, au jour 1,4 en moyenne à dix visites, 1,5 à quatre, 2,5 à deux et 4,6 à une. Sur 288 parties avec essences, aucune n'en a formé un par les combats.
+
+**Mesuré avant la réunion seulement** (`00baf24d`, ligue à coffres) : un chasseur qui étoile aussi ses Légendaires non placés, comparé au même robot sans aucune essence, passe de 11,5 à 12,0 étoiles (grand
+pilleur), de 11,1 à 11,4 (dix visites), de 9,5 à 10,0 (deux visites). Dans quarante parties du grand pilleur, un Mythique menait 23 fois, et il ne se suit pas ; les 17 autres fois, l'ambre manquait à
+l'étoile suivante dans 15 parties, les essences dans 6.
+
+**Règle du propriétaire** (« Oui tant que le gros joueur pilleur reste globalement plus puissant ça me va. ») : dans le même monde, 80 rencontres gagnées sur 80 contre dix et quatre visites, et devant 80
+fois sur 80, pour les deux robots. En croisant les huit mondes : 64 sur 64 contre chaque rythme, sauf dix visites, 63 (62 pour le chasseur). L'avance la plus faible du chasseur est de 8 % sur dix visites et de 26 % sur qui
+n'attaque jamais.
+
+**Un contrôle rouge à tort.** « À armée égale, aucune lignée ne gagne toutes ses rencontres » demande une médiane sous 8 rencontres gagnées sur 8, dans les huit mondes. Le grand pilleur y donnait 8. La cause est l'outil de mesure,
+qui donnait à chaque lignée le héros de la lignée du robot (ADR 0266). Ni la borne ni une lignée n'ont bougé. Meilleure lignée, outil corrigé :
+
+| Joueur        | huit mondes, sans les essences | huit mondes, avec | une lignée gagne tout, sans | avec     | écart dans le même monde, sur quarante |
+| ------------- | ------------------------------ | ----------------- | --------------------------- | -------- | -------------------------------------- |
+| grand pilleur | 7,25                           | 7                 | 2 sur 40                    | 3 sur 40 | −0,05 ± 0,05                           |
+| dix visites   | 6,75                           | 7                 | 1 sur 40                    | 0 sur 40 | −0,06 ± 0,09                           |
+| récolteur     | 6,25                           | 6,25              | 0 sur 40                    | 0 sur 40 | −0,01 ± 0,01                           |
+| paisible      | 6,25                           | 6,25              | 1 sur 40                    | 1 sur 40 | 0,00 ± 0,02                            |
+
+**Autre valeur, calculée et pas codée :** vengeance à 3. Essences, robot d'avant la correction : 160, 146, 108 et 150 (grand pilleur, dix, quatre et deux visites).
+
+**Pas mesuré :** un océan plein d'humains, le joueur né en cours de saison.
+
+**Pour rejouer :** `C:/Users/thier/Desktop/origins-27/reports/essences-au-combat/jeu-reuni/LISEZ-MOI.txt`, hors du dépôt.
+
 ## 2026-12-28 — « Finir » vaut aussi pour la recherche des cellules filles (ADR 0255, aucun chiffre changé)
 
 **Demande.** Le propriétaire, le 28/12/2026 : « Oui aux essences et oui à « Finir » pour les troupes ».
@@ -6679,3 +6799,326 @@ erreur type. Les deux tableaux sont dans l'ADR 0255.
 **Pas mesuré** : un joueur qui garde ses heures pour ses niveaux, et les duels du pilleur contre le présent avec ce robot.
 
 **À surveiller** : `boostRankHour`, `boostRankFinish` et `boostRankAll` par palier.
+
+## 2026-12-29 — Le concours donne des heures de production, et des coffres aux neuf premiers (ADR 0259)
+
+**Demande.** Le propriétaire, le 29/12/2026 : « Pareil, le concours doit donner des coffres. Donnons en 10 pour le top 1 jusqu'à 1 pour le 9eme », puis, pour les ressources :
+« D'accord oui pour les RSS du concours ».
+
+**Changement.** Au lieu de 1 500 sucres au premier toute la saison : 8, 7, 6, 4 et 2 heures de production de la cellule au milieu de l'océan (rangs 1, 3, 10, 25, 50). 10, 8, 7, 6, 5, 4,
+3, 2 et 1 coffres de héros aux neuf premiers. Accélérateurs et protéines inchangés. Le rang se lit au dernier instant du concours.
+
+**Mesure**, 48 mondes, moyenne, avant → après :
+
+| Rythme         | tout au rang 20 | puissance finale  | coffres de héros | étoiles     | premier Légendaire |
+| -------------- | --------------- | ----------------- | ---------------- | ----------- | ------------------ |
+| dix visites    | 22,7 → 22,4     | 229 500 → 229 600 | 416 → 438        | 39,9 → 41,3 | jour 1             |
+| grand pilleur  | 22,5 → 22,4     | 262 500 → 262 700 | 441 → 466        | 41,2 → 42,7 | jour 1             |
+| quatre visites | 22,4 → 22,1     | 183 200 → 186 600 | 358 → 370        | 36,5 → 37,4 | jour 2             |
+| récolteur      | 25,8 → 25,3     | 196 800 → 198 900 | 378 → 385        | 37,7 → 38,2 | jour 1             |
+| deux visites   | 22,6 → 22,5     | 42 900 → 44 300   | 324 → 334        | 34,4 → 35,0 | jour 3,4           |
+| une visite     | jamais          | 11 300 → 11 200   | 269 → 272        | 29,6 → 30,0 | jour 6,4           |
+
+Monde 27 : dix visites au jour 23, sortie au jour 24, premier 4 jours, 38 étoiles, 433 coffres. Le grand pilleur gagne tous ses duels, comme avant.
+
+**La saison finit un peu plus tôt**, de 0,1 à 0,4 jour. 25 réglages essayés, 4 dans toutes les bornes des mondes. Aucune borne n'a bougé, mais celle-ci est tenue de peu : même les coffres seuls en franchissaient
+une.
+
+**La marge des essences est dépassée** : premier chaque nuit et aux trois concours utiles, les essences seules paient un Légendaire dans 7,1 % des cas, au-dessus des 5 % que le test de Claude permet. Rien n'est forcé ; le propriétaire tranche (ADR 0259).
+
+**Pas mesuré** : un océan plein d'humains, un joueur né en cours de saison, un dernier concours fini un jour plus tôt.
+
+**À surveiller** : `contest:opened` et `chests:contest`, surtout à la semaine du pillage, où tous les robots qui pillent finissent premiers.
+
+## 2026-12-29 — Les coffres de héros vont au concours, pas au classement (ADR 0262)
+
+**Demande.** Le propriétaire, le 29/12/2026 : « Ce top récompense toutes les semaines les gros farmers. Ça ne va pas. On doit plutôt récompenser les concours. Donc les coffres
+iraient aux concours et pas au classement général. »
+
+**Changement.** Le classement de minuit ne donne plus 5, 4, 3, 2 et 1 coffres de héros. Ses deux heures de production et ses protéines restent. Le concours garde 10, 8, 7, 6, 5, 4,
+3, 2 et 1.
+
+**Mesure**, 48 mondes, moyenne, en ligne → maintenant (le concours de l'ADR 0259 compris) :
+
+| Rythme         | tout au rang 20 | puissance finale  | coffres de héros | étoiles     |
+| -------------- | --------------- | ----------------- | ---------------- | ----------- |
+| dix visites    | 22,7 → 22,4     | 229 500 → 229 200 | 416 → 357        | 39,9 → 36,3 |
+| grand pilleur  | 22,5 → 22,4     | 262 500 → 261 800 | 441 → 361        | 41,2 → 36,8 |
+| quatre visites | 22,4 → 22,1     | 183 200 → 182 800 | 358 → 347        | 36,5 → 35,5 |
+| récolteur      | 25,8 → 25,4     | 196 800 → 196 200 | 378 → 337        | 37,7 → 35,1 |
+| deux visites   | 22,6 → 22,5     | 42 900 → 44 000   | 324 → 331        | 34,4 → 34,7 |
+| une visite     | jamais          | 11 300 → 11 200   | 269 → 272        | 29,6 → 30,0 |
+
+Les huit mondes de la CI tiennent toutes leurs bornes, sans aucun monde en avance. Le grand pilleur gagne tous ses duels. Monde 27 : dix visites au jour 22, sortie au jour 23, premier 4
+jours, 33 étoiles, 346 coffres.
+
+**La marge des essences est rendue** : qui fait toutes ses tâches et gagne les trois concours ouvre 402 coffres, sans ceux d'ami, et les essences seules lui paient un Légendaire dans 0,5 % des cas (7,1 % avec les deux). Le contrôle à 5 % est
+remis pour lui dans `human.test.ts`.
+
+**À surveiller** : Croissance et Armée vont encore aux gros producteurs. À deux visites par jour, seul le Pillage paie.
+
+## 2026-12-29 — Le début sans attente (ADR 0236)
+
+**Intention :** dans la première heure, moitié moins d'attente, et jamais plus de deux minutes d'affilée ; la saison garde ses dates (tolérances de l'ADR 0250) et le grand pilleur
+reste devant. « Avant » : 70e84f39, en ligne le 28/12/2026. « Après », dans les tableaux qui suivent : fc4a711ad, la version d'avant la revue. **La version finale est
+mesurée à la fin de l'entrée.**
+
+**Changements :** deuxième type de lieux en 1 minute au lieu de 3 ; repos 1 et 3 minutes au lieu de 2 et 10 ; l'heure du premier coffre sert dès le palier 1 ; la récolte automatique garde 6
+points et repart seule quand l'énergie est pleine, jusqu'à 24 h après le dernier signe du joueur.
+
+**La première heure.** Huit mondes, un joueur qui touche tout ce qu'il peut (« joue bien ») et un qui n'envoie qu'une sortie à la fois, comme le tuto (« guidé »). L'attente compte les moments d'une
+minute ou plus sans aucun geste utile. Médiane, et pire monde entre parenthèses :
+
+| Première heure                 | avant                 | après                 |
+| ------------------------------ | --------------------- | --------------------- |
+| joue bien, attente totale      | 27 min 14 (30 min 39) | 14 min 32 (20 min 03) |
+| joue bien, plus longue attente | 2 min 25 (3 min 07)   | 1 min 44 (2 min 01)   |
+| joue bien, 20 premières min    | 4 min 56              | 1 min 15              |
+| joue bien, niveaux bâtis       | 28                    | 36                    |
+| guidé, attente totale          | 25 min 43 (30 min 16) | 15 min 45 (28 min 45) |
+| guidé, plus longue attente     | 2 min 31 (3 min 56)   | 2 min 36 (4 min 57)   |
+| guidé, 20 premières min        | 4 min 58              | 1 min 03              |
+| arrivé au jour 9, joue bien    | 21 min 42 (27 min 23) | 16 min 44 (29 min 42) |
+
+**Cible manquée pour le guidé :** sa plus longue attente ne baisse pas, dans la deuxième demi-heure, quand sa seule sortie est partie pour 10 minutes et que l'heure offerte est dépensée. Dans la deuxième heure,
+l'énergie ne revient plus que d'un point par 20 minutes : 77 à 83 minutes d'attente en deux heures, avant comme après.
+
+**Mesuré puis corrigé :** la relance de la récolte automatique, active pendant la première heure, prenait les lieux proches avant le joueur : 19 min 35 d'attente au lieu de 14 min 32. Elle attend donc
+la fin de l'heure.
+
+**La saison, huit mondes du contrôle** (11 à 88) :
+
+| Jour où tout est au rang 20    | avant                   | après                   |
+| ------------------------------ | ----------------------- | ----------------------- |
+| dix visites                    | 21 23 24 22 23 22 22 24 | 22 22 23 24 22 22 24 23 |
+| grand pilleur                  | 22 22 24 23 25 21 22 23 | 23 22 23 23 24 22 22 22 |
+| grand pilleur, sortie des eaux | 23 23 25 25 26 22 23 24 | 24 23 24 24 25 23 23 23 |
+| quatre visites                 | 23 23 23 23 22 22 21 23 | 23 22 23 23 21 22 22 23 |
+| récolteur                      | 25 27 26 25 25 26 27 26 | 26 26 26 26 27 25 25 26 |
+| deux visites                   | 22 23 22 23 22 22 23 23 | 22 22 22 22 22 22 22 23 |
+
+`pnpm test:mondes` : 36 contrôles sur 36, aucune borne changée. Monde 27 : dix visites 23 → 23, grand pilleur 22 → 24, quatre visites 22 → 22, récolteur 25 → 27 (il ne sort plus des eaux).
+
+**24 autres mondes** (graines 100 à 123), moyenne « avant », puis écart dans le même monde ± erreur type :
+
+| Mesure                                 | avant | sans relance | relance dès 7 points | **relance jauge pleine (retenu)** |
+| -------------------------------------- | ----- | ------------ | -------------------- | --------------------------------- |
+| dix visites, tout au rang 20           | 23,0  | +0,5 ± 0,2   | −0,5 ± 0,2           | −0,2 ± 0,2                        |
+| dix visites, mondes au jour 21         | 1     | 2            | 5                    | 4                                 |
+| grand pilleur, tout au rang 20         | 22,9  | +0,3 ± 0,2   | −0,6 ± 0,2           | −0,5 ± 0,2                        |
+| quatre visites, tout au rang 20        | 22,4  | +0,1 ± 0,1   | −0,3 ± 0,1           | −0,3 ± 0,1                        |
+| quatre visites, puissance (milliers)   | 188   | −4 ± 2       | −19 ± 3              | +2 ± 1                            |
+| récolteur, tout au rang 20             | 25,8  | +0,4 ± 0,2   | −0,2 ± 0,2           | +0,3 ± 0,2                        |
+| pilleur plus puissant que dix visites  | 24/24 | 24/24        | 24/24                | 24/24                             |
+| pilleur plus puissant que le récolteur | 24/24 | 24/24        | 24/24                | 24/24                             |
+
+**Le jour 21 arrive-t-il plus souvent ?** Dix visites, tout au rang 20 avant le jour 22 :
+
+| Lot de mondes                  | avant  | après  |
+| ------------------------------ | ------ | ------ |
+| 24 mondes, graines 100 à 123   | 1      | 4      |
+| 48 mondes, graines 124 à 171   | 4      | 6      |
+| 96 mondes des duels (plus bas) | 13     | 12     |
+| **les 168 mondes**             | **18** | **22** |
+
+Le « 4 contre 1 » du premier lot vient surtout du tirage : sur 168 mondes, 11 % puis 13 %. La date moyenne avance de 0,2 à 0,3 jour (± 0,1). Au jour 20 : 1 monde avant, 3 après ; le grand pilleur, 0 puis 1 sur 120. La tolérance
+d'un monde sur huit (12,5 %) tient dans les huit mondes du contrôle, mais elle était déjà juste au bord avant : un autre lot de huit peut la dépasser.
+
+**Écarté :** prix des rangs 13 à 20 à 129 au lieu de 128, avec la jauge pleine. Le récolteur finit 0,9 jour plus tard, et ne sort plus des eaux dans 5 mondes du contrôle sur 8 (1 avec le réglage retenu) ; dix visites au jour 26 dans un monde.
+
+**La récolte automatique pendant une absence.** Huit cellules au palier 6, réserve vide et énergie pleine au départ :
+
+| Absence        | avant                  | relance dès 7 points   | relance jauge pleine   |
+| -------------- | ---------------------- | ---------------------- | ---------------------- |
+| goutte, 30 min | 7 récoltes, énergie 1  | 4 récoltes, énergie 6  | 3 récoltes, énergie 7  |
+| goutte, 4 h    | 7 récoltes, énergie 10 | 14 récoltes, énergie 6 | 8 récoltes, énergie 9  |
+| goutte, 8 h 30 | 7 récoltes, énergie 10 | 28 récoltes, énergie 6 | 20 récoltes, énergie 7 |
+| océan, 8 h 30  | 5 récoltes, énergie 10 | 14 récoltes, énergie 7 | 14 récoltes, énergie 7 |
+
+Une absence d'une demi-heure rapporte donc moins qu'avant : c'est le prix des 6 points gardés, demandés par le propriétaire.
+
+**Les duels du grand pilleur contre le joueur à dix visites, au dernier jour, 96 mondes :**
+
+| 96 mondes                                       | avant     | après     |
+| ----------------------------------------------- | --------- | --------- |
+| duels gagnés par le pilleur                     | 96        | 96        |
+| marge médiane (log du rapport des restes × 100) | 20,5      | 20,9      |
+| marges sous 5                                   | 1         | 1         |
+| pilleur, tout au rang 20                        | jour 22,8 | jour 22,7 |
+| dix visites, tout au rang 20                    | jour 22,8 | jour 22,6 |
+
+Sa puissance bouge de +0,2 % ± 0,2, celle du joueur à dix visites de +0,1 % ± 0,2.
+
+**Deux contrôles rouges dans le monde témoin (27).** Le propriétaire a accepté 39 étoiles le 28/12/2026, et le milieu de huit parties pour les lignées le 29/12/2026 (fin de l'entrée). Les mêmes mesures dans 25 mondes :
+
+| Mesure                                                  | borne      | monde 27      | 25 mondes, avant  | 25 mondes, après  |
+| ------------------------------------------------------- | ---------- | ------------- | ----------------- | ----------------- |
+| étoiles de héros possibles, dix visites                 | 38 au plus | 38 → 39       | 39,9 en moyenne   | 40,4 en moyenne   |
+| mondes au-dessus de 38                                  |            |               | 17 sur 25         | 20 sur 25         |
+| une lignée du tournoi gagne ses 8 rencontres, 4 joueurs | jamais     | 0 → 2 joueurs | 3 parties sur 100 | 8 parties sur 100 |
+
+Les étoiles viennent de 420 coffres de héros au lieu de 413 dans le monde 27 ; en moyenne, 420 au lieu de 416. Pour les lignées, la médiane des huit mondes tient (`pnpm test:mondes`, la mesure qui fait foi depuis l'ADR 0145).
+
+**Avec « Finir » sur la recherche des cellules filles (ADR 0255).** Les deux changements réunis, les robots du dépôt jouent exactement la même saison : 45 parties sur 45 identiques, parce qu'ils
+n'accélèrent pas cette recherche. Un robot d'essai, non gardé, le fait à partir du palier 7, dans l'ordre de l'ADR 0255. Il y met de 15 à 23 heures par saison (5 à deux visites).
+
+| Jour où tout est au rang 20 | robots du dépôt         | robot qui accélère aussi ses niveaux |
+| --------------------------- | ----------------------- | ------------------------------------ |
+| dix visites                 | 22 22 23 24 22 22 24 23 | 23 23 24 23 23 21 22 22              |
+| grand pilleur               | 23 22 23 23 24 22 22 22 | 22 22 24 24 24 22 21 22              |
+| quatre visites              | 23 22 23 23 21 22 22 23 | 23 22 23 23 22 23 22 23              |
+| récolteur                   | 26 26 26 26 27 25 25 26 | 26 26 26 27 27 25 25 26              |
+| deux visites                | 22 22 22 22 22 22 22 23 | 22 22 22 22 22 22 22 24              |
+
+Aucune limite n'est franchie avec ce robot : `pnpm test:mondes` 36 sur 36, et les 198 essais des robots passent, étoiles (39) et tournoi compris. Le tournoi redevient vert par le tirage du monde 27, pas par une
+correction. L'ADR 0255 avait mesuré trois contrôles rouges avec un robot pareil, sur la version d'avant : dans ce lot-ci, le hasard des mondes est tombé de l'autre côté.
+
+Dans 24 autres mondes (graines 100 à 123), écart dans le même monde ± erreur type :
+
+| Mesure                        | sans  | avec  | écart      |
+| ----------------------------- | ----- | ----- | ---------- |
+| dix visites, tout au rang 20  | 22,8  | 22,5  | −0,3 ± 0,2 |
+| dix visites, jour 21 ou avant | 4     | 5     |            |
+| grand pilleur                 | 22,4  | 22,4  | 0,0 ± 0,2  |
+| quatre visites                | 22,1  | 22,1  | 0,0 ± 0,1  |
+| récolteur                     | 26,0  | 25,6  | −0,4 ± 0,2 |
+| récolteur, jour 23            | 0     | 3     |            |
+| pilleur plus puissant         | 24/24 | 24/24 |            |
+
+Depuis 70e84f39, les deux changements ensemble avancent le joueur à dix visites de 0,5 jour ± 0,2, le grand pilleur de 0,5 ± 0,2, quatre visites de 0,3 ± 0,1. Cinq mondes sur 24 au jour 21 ou avant, un d'eux au jour 20, c'est plus que
+le huitième toléré : la marge est mangée. La prochaine récompense qui accélère la saison demandera un réglage.
+
+**La version finale, après la revue.** La récolte automatique allumée sans sortie part désormais à la jauge pleine, elle réessaie toutes les vingt minutes quand la réserve était pleine, et elle
+suit la cellule qui change de place. Ni prix, ni durée, ni borne ne bougent. La première heure est la même à la seconde près, pour qui joue bien comme pour le guidé.
+
+| Jour où tout est au rang 20    | avant la revue          | version finale          |
+| ------------------------------ | ----------------------- | ----------------------- |
+| dix visites                    | 22 22 23 24 22 22 24 23 | 23 23 24 23 22 22 23 23 |
+| grand pilleur                  | 23 22 23 23 24 22 22 22 | 23 22 23 23 24 22 22 22 |
+| grand pilleur, sortie des eaux | 24 23 24 24 25 23 23 23 | 24 23 24 24 25 23 23 23 |
+| quatre visites                 | 23 22 23 23 21 22 22 23 | 22 22 22 23 21 22 21 23 |
+| récolteur                      | 26 26 26 26 27 25 25 26 | 26 26 26 27 26 25 26 26 |
+| deux visites                   | 22 22 22 22 22 22 22 23 | 22 22 22 22 22 22 22 22 |
+
+Monde 27, version finale : dix visites 24, grand pilleur 23, quatre visites 22, récolteur 25. Le grand pilleur vaut 135 % de la puissance du récolteur, en médiane.
+
+**Vingt-quatre autres mondes** (graines 100 à 123), écart avec la version du 28/12/2026 dans le même monde ± erreur type, version finale :
+
+| Rythme         | tout au rang 20 | sortie des eaux | puissance (milliers) |
+| -------------- | --------------- | --------------- | -------------------- |
+| dix visites    | −0,25 ± 0,18    | −0,21 ± 0,18    | +0,8 ± 0,6           |
+| grand pilleur  | −0,13 ± 0,18    | −0,08 ± 0,22    | 0,0 ± 0,8            |
+| quatre visites | −0,33 ± 0,13    | −0,17 ± 0,10    | +3,0 ± 1,4           |
+| récolteur      | +0,29 ± 0,24    | +0,38 ± 0,22    | +2,9 ± 1,3           |
+
+Le grand pilleur est plus puissant que dix visites et que le récolteur dans les 24. Mondes hors des dates du contrôle, sur ces 24 qu'il ne joue pas (3 au plus seraient permis ; le récolteur, lui, se juge maintenant en médiane) :
+
+| Date                                  | le 28/12/2026 | avant la revue | version finale | finale, robot qui accélère aussi ses niveaux |
+| ------------------------------------- | ------------- | -------------- | -------------- | -------------------------------------------- |
+| dix visites, avant le jour 22         | 1             | 4              | 3              | 3                                            |
+| dix visites, avant le jour 21         | 0             | 0              | 0              | 1 (au jour 20)                               |
+| grand pilleur sorti, avant le jour 23 | 2             | 3              | 4              | 4                                            |
+| récolteur, avant le jour 25           | 4             | 3              | 2              | 2                                            |
+
+La marge est donc un peu moins mangée qu'avant la revue (5, 1, 5 et 7 avec le même robot d'essai, non gardé), mais il n'y en a plus : la prochaine récompense qui accélère la saison demandera un réglage.
+
+**Qui vient peu gagne le plus.** Sa jauge restait pleine pendant de longues absences, et cette énergie se perdait. Neuf mondes (les huit, puis le 27), puissance en milliers :
+
+| Rythme                     | le 28/12/2026                           | version finale                               | moyenne  | rang médian |
+| -------------------------- | --------------------------------------- | -------------------------------------------- | -------- | ----------- |
+| deux visites, un pillage   | 104 70 80 79 65 93 29 108 112           | 125 103 103 112 124 132 110 112 125          | 82 → 116 | 36 → 12     |
+| deux visites, sans pillage | 96 62 82 72 76 81 72 70 92              | 130 105 99 114 102 99 81 85 103              | 78 → 102 | 39 → 21     |
+| une visite, un pillage     | 11,7 7,5 8,8 7,8 8,6 11,0 8,4 14,7 13,0 | 53,8 11,1 33,5 52,9 33,0 24,6 27,3 49,5 59,7 | 10 → 38  | 347 → 150   |
+
+L'écart moyen est de +34 ± 8, +24 ± 4 et +28 ± 5. Avant la revue, il était de +33 ± 8, +22 ± 3 et +24 ± 4 : les corrections n'y changent presque rien. La cause est surtout la relance : dans les essais d'avant, à deux visites, 71 milliers sans elle et 122 avec. À une visite, il n'a jamais tout au rang 20, avant comme après.
+
+Celui qui vient deux fois et pille une fois ne dépasse personne de plus présent : en médiane, 61 % de la puissance de quatre visites, 58 % du récolteur, 50 % de dix visites, 44 % du grand pilleur. Il passe en revanche plus souvent les
+50 % qui interdisent une attaque entre humains : à la fermeture, dix visites pourrait l'attaquer dans 4 mondes sur 9 au lieu de 0, quatre visites dans 9 au lieu de 3, le grand pilleur dans 1 au lieu de 0. Sans pillage, dix visites dans 2
+au lieu de 0, quatre visites dans 5 au lieu de 0. À une visite, jamais.
+
+L'ADR 0073 voulait que deux visites sans pillage ne dépassent pas le rang 50 à 100. C'était déjà manqué avant (rang médian 39) ; ce l'est davantage (21). Aucun contrôle ne surveille ce rang ; le propriétaire garde les 24 heures (plus bas).
+
+**Les duels du grand pilleur**, mêmes 96 mondes : 96 gagnés sur 96 par le grand pilleur, marge médiane 20,7 (20,5 le 28/12/2026), aucune sous 5. Dix visites y a tout au rang 20 avant le jour 22 dans 8 mondes (13 le 28/12/2026, 12 avant la revue). Avec les 24 mondes
+du dessus : 11 sur 120, contre 14 le 28/12/2026 et 16 avant la revue.
+
+**Le monde témoin (27) et 24 autres.** Étoiles à dix visites : 39 dans le monde 27 (38 au plus : voir la fin de l'entrée), 40,3 en moyenne. Coffres de héros : 424 dans le monde 27, 421 en moyenne. Dans le monde 27, une seule lignée gagne ses 8 rencontres, celle du récolteur, au lieu de
+deux ; dans les 25 mondes, 8 parties sur 100, comme avant la revue (3 le 28/12/2026).
+
+**Et si la récolte automatique s'arrêtait plus tôt ?** Mesuré le 29/12/2026 sur les neuf mêmes mondes. Rang médian, puis puissance moyenne en milliers :
+
+| Limite d'absence                  | deux visites, sans pillage | deux visites, un pillage | une visite, un pillage |
+| --------------------------------- | -------------------------- | ------------------------ | ---------------------- |
+| le 28/12/2026, sans relance seule | 39 · 78                    | 36 · 82                  | 347 · 10               |
+| **24 heures (gardé)**             | **21 · 102**               | **12 · 116**             | **150 · 38**           |
+| 12 heures                         | 23 · 103                   | 13 · 113                 | 305 · 18               |
+| 8 heures                          | 26 · 98                    | 17 · 102                 | 296 · 16               |
+| 4 heures                          | 28 · 94                    | 14 · 102                 | 333 · 13               |
+| une seule relance par absence     | 28 · 92                    | 23 · 97                  | 330 · 12               |
+| 4 heures, moitié de butin         | 31 · 85                    | 22 · 91                  | 340 · 12               |
+| aucune relance                    | 35 · 85                    | 32 · 83                  | 330 · 12               |
+
+Toutes les limites de date tiennent dans les huit cas, et la première heure ne change pas. Dans 24 autres mondes, rangs médians le 28/12/2026 : 37, 40 et 332 ; avec 4 heures : 24, 18 et 305. Le propriétaire garde les 24 heures.
+
+**Réunie avec le concours de la semaine (ADR 0259 et 0262).** Avant : `main` ff357f31. Après : 26ab4322b. Huit mondes du contrôle, puis le 27 :
+
+| Mesure                                  | `main`                     | réunie                     |
+| --------------------------------------- | -------------------------- | -------------------------- |
+| récolteur, tout au rang 20              | 25 26 27 26 25 25 26 27 26 | 26 26 27 26 25 24 26 26 25 |
+| dix visites, jours premier, sur 19      | 6 5 9 6 9 9 7 6 4          | 9 4 6 8 15 9 6 6 5         |
+| dix visites, tout au rang 20, réunie    |                            | 23 22 23 23 22 22 22 24 23 |
+| grand pilleur, tout au rang 20, réunie  |                            | 22 22 23 22 25 22 22 22 23 |
+| quatre visites, tout au rang 20, réunie |                            | 22 22 22 22 22 22 22 23 22 |
+
+Deux contrôles y deviennent rouges : un récolteur au jour 24, et cinq jours premier dans le monde 27 pour quatre permis. Dans 48 autres mondes (graines 100 à 147), écart dans le même monde ± erreur type : récolteur +0,50 jour ± 0,18, et
+avant le jour 25 dans 6 mondes au lieu de 11 ; dix visites, +0,15 jour premier ± 0,18, et −0,17 jour ± 0,16 pour tout au rang 20. La branche n'accélère donc pas le récolteur : c'est le tirage. **Aucun réglage n'a été cherché pour faire passer ces
+parties-là.** Avec l'accord du propriétaire (ADR 0236), le récolteur, le premier du classement et les lignées se jugent au milieu des huit mondes.
+
+Étoiles à dix visites dans le monde 27 : 32 au lieu de 39, parce que le classement ne donne plus de coffres de héros. La limite reste à 38.
+
+**Contre-épreuves**, réglage faussé exprès puis remis : brachiosaure à 20/70, médiane de 8 rencontres gagnées sur 8, rouge ; armées des Spécimens à −15 % dès le jour 17, 10,5 jours premier, rouge ; niveaux 13 à 20 à 120 % et 115 %, récolteur au
+jour 20, rouge. Réglages qui ne suffisent pas à faire rougir le contrôle visé : ankylosaure à 50/60 ou 20/70 ; niveaux 13 à 20 à 127 % et 126 %.
+
+**Près de la limite :** parmi six lots de huit autres mondes, un dépasse les 9 jours premier (un aussi avant), et deux ont deux mondes au jour 21 à dix visites au lieu d'un permis (un avant).
+
+**Pour rejouer :** `C:/Users/thier/Desktop/origins-27/reports/debut-sans-attente/absence-et-48-mondes/LISEZ-MOI.txt`, hors du dépôt.
+
+**Pas mesuré :** un océan plein d'humains, les attaques subies en cours de saison par qui vient peu, et de vrais joueurs dans leur première heure.
+
+## 2026-12-29 — Une quête du jour laisse choisir l'organite (ADR 0264)
+
+**Demande.** Le propriétaire, le 29/12/2026 : « Au lieu de seulement la vacuole a augmenter, proposons un bâtiment et ça validera ».
+
+**Changement.** Aucun chiffre. Tout chantier d'organite terminé finit la quête qui demandait la Réserve, et elle ne sort jamais le même jour que « Chantiers à terminer ». Le tirage du jour change.
+
+**Mesure**, 48 mondes, moyenne, `main` (`114d2e96`) → maintenant. Quatre visites, deux visites : une attaque par jour au plus ; récolteur, une visite : aucune.
+
+| Rythme         | quête finie, par saison | coffres de héros | tout au rang 20 | sortie des eaux | puissance finale  |
+| -------------- | ----------------------- | ---------------- | --------------- | --------------- | ----------------- |
+| dix visites    | 3,5 → 6,8               | 358 → 360        | 22,6 → 22,5     | 23,7 → 23,5     | 229 100 → 229 000 |
+| grand pilleur  | 3,9 → 6,9               | 362 → 365        | 22,6 → 22,5     | 23,8 → 23,6     | 260 800 → 260 800 |
+| quatre visites | 3,5 → 6,8               | 348 → 351        | 22,0 → 22,0     | 23,2 → 23,2     | 189 800 → 190 500 |
+| récolteur      | 3,7 → 6,8               | 337 → 339        | 25,6 → 25,8     | 26,3 → 26,4     | 196 300 → 197 000 |
+| deux visites   | 3,7 → 6,5               | 342 → 343        | 21,8 → 21,9     | 23,2 → 23,1     | 115 600 → 114 000 |
+| une visite     | 1,9 → 6,1               | 293 → 297        | jamais          | jamais          | 48 400 → 49 800   |
+
+**La quête se finit presque chaque fois qu'elle sort**, et rapporte de 1 à 4 coffres de héros de plus par saison. Les deux quêtes sortaient ensemble de 1,2 à 1,6 jour par saison ; plus jamais maintenant.
+Les dates et la puissance bougent moins que le hasard d'un monde à l'autre, sauf la puissance à une visite par jour, à la limite. Le récolteur sort des eaux dans 30 mondes sur 48 au lieu de 34.
+
+**Les bornes** : les huit mondes de la CI les tiennent toutes. Dans les 48 : dix visites avant le jour 22, 3 → 3, et après le jour 24, 3 → 1 ; pilleur après le jour 24, 4 → 0 ; pilleur sorti avant le jour 23,
+3 → 5, et après le jour 25, 4 → 0 ; récolteur avant le jour 25, 5 → 7. Premier du classement à dix visites, au milieu des huit mondes de la CI : 7 → 7,5 jours, pour 9 permis.
+
+**Pas mesuré** : un joueur qui choisit un organite rapide exprès pour cette quête.
+
+## 2026-12-29 — Chaque lignée se juge avec son propre héros (ADR 0266, aucun chiffre changé)
+
+**L'outil se trompait depuis le 23/12/2026** (`cdd45843e`) : il donnait à chaque lignée le héros de la lignée du robot, alors que le jeu le limite à la moitié de l'APEX de chacune. Les phrases de ce journal sur la meilleure lignée,
+écrites depuis cette date, sont donc à relire avec l'ADR 0266, ainsi que ses tableaux.
+
+**Milieu des huit mondes**, grand pilleur, dix visites, récolteur, paisible : 7,75, 6,5, 6,75 et 6,25 avant ; **7,25, 6,75, 6,25 et 6,25** maintenant, pour moins de 8. Sur 160 parties, une lignée gagne tout 4 fois au lieu de 15.
+
+**Le passage de l'ankylosaure à 71/53, auquel le propriétaire avait répondu « Oui », n'est pas fait** : la question reposait sur une mesure fausse. C'est un choix de Claude, à confirmer ; le propriétaire en a été prévenu et n'a rien
+ajouté. L'ankylosaure reste à 62/56.
+
+**Contre-épreuve**, jouée puis remise : la défense comptée autant que l'attaque (100 au lieu de 300, chaque lignée à 118), médiane de 8 chez les quatre joueurs, rouge.
+
+**Pour rejouer :** `C:/Users/thier/Desktop/origins-27/reports/mesure-des-lignees/LISEZ-MOI.txt`, hors du dépôt.

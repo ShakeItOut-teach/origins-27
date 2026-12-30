@@ -53,7 +53,9 @@ export type {
   Step,
 } from "./types";
 export { advance } from "./advance";
-export { BOOST_MS, boostChoices, boostedWork, boostsKept, type BoostChoice } from "./boost";
+export { BOOST_MS, boostChoices, boostedWork, boostsKept, boostsReady } from "./boost";
+export type { BoostChoice } from "./boost";
+export { allBoostsOpen } from "./start-boost";
 export { undoWindow } from "./undo-window";
 export {
   CROWD_MAX_TAKEN,
@@ -263,15 +265,18 @@ export { APEX_ORGANELLES, apexArrivals, apexLineage, apexNeeds, apexOffer, onLan
 export type { ApexOffer } from "./apex";
 export {
   contestBoard,
+  contestChests,
+  contestEndsAt,
+  contestPays,
+  contestGain,
   contestProgress,
-  contestRewardFor,
   contestTheme,
   contestWeek,
 } from "./contest";
-export type { ContestBoard, ContestReward, ContestRow } from "./contest";
+export type { ContestBoard, ContestGain, ContestRow } from "./contest";
 export { fossilOfDay, gazette } from "./gazette";
 export type { ApexEntry, Gazette, GazetteNews } from "./gazette";
-export { leagueGain, leagueOf, topChests } from "./league";
+export { leagueGain, leagueOf } from "./league";
 export type { LeagueGain } from "./league";
 export { cellPower, playerScore, ranking, totalPower, troopPower } from "./power";
 export type { RankRow, Ranking } from "./power";
@@ -293,6 +298,7 @@ export {
   plannedLevel,
   queueHasRoom,
   queueSchedule,
+  queuedDuration,
   modifierPercent,
   productionRate,
   tapYield,

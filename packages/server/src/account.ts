@@ -26,7 +26,11 @@ async function outlivesSeason({ db }: AccountDeps, playerId: string): Promise<bo
   return isRecord(name) && typeof name.nom === "string";
 }
 
-async function gameStays(deps: AccountDeps, playerId: string): Promise<GameResponse> {
+async function gameStays(
+  deps: AccountDeps,
+  playerId: string,
+  heir: string | null,
+): Promise<GameResponse> {
   const rows = deps.db.from("etats_joueur").select("etat").eq("joueur", playerId);
   const { data: row, error } = await rows.maybeSingle();
   if (error !== null) {
@@ -35,7 +39,11 @@ async function gameStays(deps: AccountDeps, playerId: string): Promise<GameRespo
   }
   if (row !== null && harvestsOf(row) !== 0) return json(200, { moved: false, kept: true });
   try {
-    return json(200, { moved: false, kept: await outlivesSeason(deps, playerId) });
+    const kept = await outlivesSeason(deps, playerId);
+    if (!kept && heir !== null) {
+      await mustCall(deps.db, "porter_avis", { p_de: playerId, p_vers: heir });
+    }
+    return json(200, { moved: false, kept });
   } catch (failure) {
     deps.log(failure);
     return serverError();
@@ -62,7 +70,7 @@ export async function handleResume(
   if (reading.kind === "refused") return json(400, { error: "ancien" });
   const previous = reading.account;
   if (previous.id === playerId) return json(200, { moved: false, kept: false });
-  if (!previous.anonymous || account.anonymous) return gameStays(deps, previous.id);
+  if (!previous.anonymous || account.anonymous) return gameStays(deps, previous.id, null);
   const { data, error } = await deps.db.rpc("reprendre_partie", {
     p_de: previous.id,
     p_vers: playerId,
@@ -75,10 +83,10 @@ export async function handleResume(
     deps.log(error);
     return serverError();
   }
-  return data === true ? json(200, { moved: true, kept: false }) : gameStays(deps, previous.id);
+  if (data === true) return json(200, { moved: true, kept: false });
+  return gameStays(deps, previous.id, playerId);
 }
 
-/** Supprime le compte `{ confirm: true }`. Tout ce qui est au joueur part avec ; ses avis restent. */
 export async function handleDelete(
   deps: AccountDeps & { readonly onDeleted: () => void },
   playerId: string,

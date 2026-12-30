@@ -27,7 +27,13 @@ Une page d'onglet commence par son contenu, sous l'en-tête ou sous la rangée d
 
 ### Classement
 
-La fiche de la ligue (ADR 0250) : son nom, « À minuit », puis les gains en icônes et en chiffres, sur deux colonnes au téléphone ; son « ? » dit d'où ils viennent. Le dernier jour, le nom seul. Page Puissance, les cinq premières lignes portent sous le score l'icône du coffre et leur nombre en `--gold` ; la ligne garde sa hauteur.
+La fiche de la ligue (ADR 0250) : son nom, le temps qui reste (« Dans 3 h 20 »), puis les gains en icônes et en chiffres, sur deux colonnes au téléphone ; son « ? » dit d'où ils viennent. Le dernier jour, le nom seul. Dessous, le nom du classement ouvert et son « ? » : ce qui donne des points, un nombre par ligne ; puis la liste (ADR 0263). Tant que personne n'a de point, « – » à la place du rang.
+
+### Concours
+
+D'abord le nom du concours, son icône et son « ? » : ce qui donne des points, la différence avec le Classement, le concours suivant ; dessous, ce qu'il compte, son numéro et le temps qui reste (ADR 0263). Le nom prend la taille de celui de la ligue. Tant que personne n'a de point, « – » à la place du rang ; aucun gain n'est annoncé à qui n'a aucun point.
+
+Une seule liste de gains (ADR 0259) : d'abord les coffres de héros, leur icône et un nombre par rang en `--gold` ; puis chaque tranche de rangs, ses gains en icônes et en chiffres, sur deux colonnes au téléphone, quatre à partir de 600 px. En tête, « Votre gain au rang N » : tout ce que gagne le joueur, coffres compris, sur le fond or de la ligne à soi (`--own-row`). Dans la liste, son nombre de coffres est souligné. Le « ? » près de « Récompenses » dit d'où viennent les ressources. La liste des 50 premiers garde un nom et un score par ligne. Le dernier concours : ni gain, ni « ? » des récompenses ; une phrase le dit.
 
 ### Bande de l'attaque
 
@@ -38,6 +44,12 @@ Une attaque annoncée (ADR 0102) : une rangée sous les pastilles, sur chaque é
 ### Languette des héros
 
 Au palier des étoiles (ADR 0207) : sur `--bar`, bordée du filet, elle pend sous l'en-tête à droite, 22 px de haut, 48 px pour le doigt. L'ambre au trait et son nombre ; puis l'étoile pleine en or et le nombre d'étoiles payables ensemble, ou le médaillon de 20 px du héros le plus proche et ses essences (« 7/10 »). À partir de 1100 px, une pastille au bout de la rangée. Jamais vide, et rien ne se décale autour d'elle.
+
+### Héros suivi
+
+Au palier 8 (ADR 0256). Sur la fiche, sous la jauge des essences : le bouton secondaire « Suivre », ou la coche et le mot « Suivi », fond levé, à la même place et à la même taille. Dans la collection, une ligne au-dessus des raretés, le fond levé et « Suivi » sous le héros. Les gains et leur compte du jour ouvrent le « ? ». Sur un rapport, le médaillon du héros, l'icône des essences et leur total, comme au bilan des coffres. La carte courte et la fiche d'un rival les écrivent en mots.
+
+La fête d'un héros formé par les combats reprend celle des coffres, sans l'œuf : le titre dans la pilule `--night` et la croix, la carte, un bouton.
 
 ### Rangée des héros
 

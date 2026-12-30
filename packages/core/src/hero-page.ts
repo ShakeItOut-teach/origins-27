@@ -13,7 +13,7 @@ import { heroSlotBonusIn } from "./stats";
 import type { Heroes, OwnedHero, PlayerState } from "./types";
 
 export type { DevourRefusal } from "./hero-devour";
-export { withStar } from "./hero-stars";
+export { starUpCost, withStar } from "./hero-stars";
 
 export interface HeroProgress {
   readonly level: number;
@@ -173,3 +173,14 @@ export function chestsToLegendary(heroes: Heroes): number {
   const every = HEROES.legendaryGuaranteed.every;
   return heroes.arrival + (every - (ordinaryOpened(heroes) % every));
 }
+
+export { revengeDue } from "./revenge";
+export type { RevengeDue } from "./revenge";
+export {
+  attackToAvenge,
+  essencesOf,
+  essencesOpen,
+  essencesWanted,
+  followRefusal,
+  paidToday,
+} from "./fight-essences";

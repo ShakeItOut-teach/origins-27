@@ -14,6 +14,7 @@ import type { Lang } from "../game/text";
 import { useFriendBond } from "../game/useFriendBond";
 import { EndFriendship } from "./EndFriendship";
 import { FriendAction } from "./FriendAction";
+import { FriendFights } from "./FriendFights";
 import { PlayerCard, PlayerSpecies } from "./PlayerCard";
 import { ReportName } from "./ReportName";
 import { SheetFrame } from "./SheetFrame";
@@ -86,6 +87,12 @@ export function PlayerSheet({ state, lang, slot, toldName, friend, onClose }: Pr
               onEnded={onClose}
             />
           )}
+          <FriendFights
+            {...{ state, lang, link }}
+            className="account-note"
+            isKnown={friend !== undefined}
+            isAway={ending}
+          />
           <ReportName key={slot} {...{ state, lang, slot }} isAway={ending} />
         </PlayerCard>
       </SheetFrame>

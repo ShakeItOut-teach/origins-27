@@ -10,6 +10,7 @@
  * Aucune règle ici : tout le combat est dans `core`.
  */
 import {
+  amongFriends,
   chosenPaths,
   deserializeState,
   withCrowd,
@@ -51,6 +52,7 @@ export interface AttackRow {
   readonly attacker: string;
   readonly defender: string;
   readonly resolveAt: number;
+  readonly friends: boolean;
 }
 
 /** Ce que la file garde d'une attaque, tiré de la partie de l'attaquant. */
@@ -197,7 +199,9 @@ async function settleOne(
     }
     const result = resolveDuel({
       attack: row.id,
-      attacker: attacker.state,
+      attacker: row.friends
+        ? amongFriends(attacker.state, defender.state.slot, row.resolveAt)
+        : attacker.state,
       defender: defender.state,
       helpers: helpers.map((entry) => entry.loaded.state),
       resolveAt: row.resolveAt,

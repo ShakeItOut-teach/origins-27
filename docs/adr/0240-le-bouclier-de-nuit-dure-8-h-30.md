@@ -7,6 +7,9 @@ Change en partie l'ADR 0080 (décision 4, le bouclier de nuit seulement). Change
 
 Changé en partie par l'ADR 0247 (28/12/2026) : le grand pilleur peut sortir des eaux au jour 26 dans un monde sur huit au plus, même s'il a tout fini au jour 24.
 
+Changé en partie par l'ADR 0236 (29/12/2026) : le récolteur a tout au rang 20 au jour 25 au plus tôt au milieu des huit mondes, et plus dans chacun ; il finit toujours après le grand pilleur, avec
+la même exception.
+
 Fichier de la barrière touché (C-02) : `docs/regles/dette.json`, à la baisse seulement. Aucun format de sauvegarde changé, aucune migration, aucune
 dépendance. Une seule borne de contrôle change, avec l'accord du propriétaire : voir « La borne du grand pilleur ».
 

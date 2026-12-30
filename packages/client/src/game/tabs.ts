@@ -1,6 +1,7 @@
 import type { PlayerState } from "@o27/core";
 import type { Gesture } from "@o27/data";
 import { apexReady } from "./apexRace";
+import { followWaits } from "./followWait";
 import type { GuardKey } from "./guardText";
 import { constructionIdleKept, researchIdleKept } from "./idle";
 import { researchParts } from "./research";
@@ -268,7 +269,11 @@ export function rubricsWaiting(facts: WaitingFacts): Partial<Record<Rubric, Wait
   const found: Partial<Record<Rubric, Waiting>> = {};
   if (facts.mutationReady) found.genes = { count: 1, tone: "reward" };
   // Les coffres de héros à ouvrir et les tâches du jour à prendre (ADR 0139).
-  const chests = facts.chestsReady + facts.state.heroes.chests + starsReady(facts.state);
+  const chests =
+    facts.chestsReady +
+    facts.state.heroes.chests +
+    starsReady(facts.state) +
+    Number(followWaits(facts.state));
   if (isVisible("heroes", facts.state.tier) && chests > 0) {
     found.chests = { count: chests, tone: "reward" };
   }

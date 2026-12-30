@@ -4,9 +4,15 @@
  * visite porte aussi la sanction que le joueur n'a pas encore vue (`sanction`, R-142d).
  */
 import { humanCard } from "@o27/core";
-import { CHEAT, FRIEND_ARRIVAL_GESTURES, SPLICED_CELLS_MAX } from "@o27/data";
+import {
+  CHEAT,
+  FIRST_HOUR_AWAY_MINUTES,
+  FRIEND_ARRIVAL_GESTURES,
+  GESTURE_MAX,
+  SPLICED_CELLS_MAX,
+} from "@o27/data";
 import type { GameEvent, PlayerState } from "@o27/core";
-import type { FriendArrival } from "@o27/data";
+import type { AutoBackGesture, FriendArrival } from "@o27/data";
 import { dayOf, describeOrder, describeReturn, describeTake, describeVisit } from "./community";
 import type { FeedbackDeps } from "./community";
 import { freezeFirst } from "./freeze";
@@ -72,10 +78,24 @@ function stepNotes(deps: NoteDeps): (before: PlayerState, after: PlayerState) =>
   };
 }
 
+export function autoBackMeasure(
+  before: PlayerState,
+  after: PlayerState,
+  back: boolean,
+): Readonly<Partial<Record<AutoBackGesture, number>>> {
+  const away = after.now - (before.presence?.at ?? after.now);
+  if (!back || !before.autoHarvest || away <= FIRST_HOUR_AWAY_MINUTES * 60_000) return {};
+  const trips = Math.min(after.counters.mapHarvests - before.counters.mapHarvests, GESTURE_MAX);
+  return trips > 0 ? { autoBack: 1, autoBackTrips: trips } : { autoBack: 1 };
+}
+
 export function keptNotes(deps: NoteDeps, back: boolean): Pick<ServerDeps, "onKept"> {
   return {
     onKept: (before, after) => {
-      noteGestures(deps, dayOf(after.now), after.tier, firstHourMeasure(before, after, back));
+      noteGestures(deps, dayOf(after.now), after.tier, {
+        ...firstHourMeasure(before, after, back),
+        ...autoBackMeasure(before, after, back),
+      });
     },
   };
 }

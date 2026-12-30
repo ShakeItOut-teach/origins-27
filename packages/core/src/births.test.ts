@@ -161,7 +161,7 @@ function withoutFoeAt(value: unknown): string {
   const without = (entry: object, dropped: string): object =>
     Object.fromEntries(Object.entries(entry).filter(([name]) => name !== dropped));
   return JSON.stringify(value, (key, entry: unknown) => {
-    if (key === "foeAt") return undefined;
+    if (key === "foeAt" || key === "essences") return undefined;
     if (typeof entry !== "object" || entry === null) return entry;
     if ("type" in entry && String(entry.type).startsWith("leviathan"))
       return without(entry, "battle");
@@ -323,11 +323,11 @@ describe("rattraper les naissances : le résultat d'avant, figé", () => {
           "e633c73b 741638a5 32",
           "4d94c68d 195f989b 2565",
           "da4a303d d0b9fec5 2625",
-          "b264779c a9effad9 2993",
+          "d8801b02 a9effad9 2993",
           "488e05ca 741638a5 0",
           "83ac2b5c 741638a5 67",
           "c8d60195 741638a5 134",
-          "6f820b66 19a9543a 2146",
+          "37559910 19a9543a 2146",
           "f6c068fb 741638a5 37",
           "61a0385e 2fcf41e3 195",
           "4e43a5a3 741638a5 144",
@@ -336,16 +336,16 @@ describe("rattraper les naissances : le résultat d'avant, figé", () => {
           "61a435e2 b2848be4 1798",
           "f3900be9 e520275d 2996",
           "2c79de55 f23f6440 2",
-          "0510ee76 b5316204 1479",
+          "a93b9874 b5316204 1479",
           "4665fc36 330c21cb 204",
           "b741db70 09cdc046 10",
           "4fc3a4de d25ed62f 2869",
           "2fe70be2 741638a5 123",
-          "8bb7f544 f682749b 2345",
+          "cd76cf1c f682749b 2345",
           "3452a55f 741638a5 116",
           "0f912504 741638a5 0",
           "d7c10044 95a85a10 1070",
-          "f7868e14 be2cbc39 2741",
+          "52a53b9a be2cbc39 2741",
           "db083593 741638a5 190",
           "13264900 741638a5 0",
           "6c4ac60b 741638a5 23",
@@ -375,10 +375,10 @@ describe("rattraper les naissances : le résultat d'avant, figé", () => {
       expect(cases.map(([absence, extra]) => digest(caught(absence, extra))))
         .toMatchInlineSnapshot(`
           [
-            "85dc9528 3bae2e78 280",
-            "bc7f9f27 93ba81e6 1079",
+            "94ae6f1a 3bae2e78 280",
+            "26d02bd4 93ba81e6 1079",
             "c639ffa1 89ee45e7 1417",
-            "5d6ce0af ae0b28da 2",
+            "52b1fca4 ae0b28da 2",
             "0ecd0c22 189470b0 482",
             "c14ec0d9 741638a5 94",
             "9a45b372 19ede040 1137",
@@ -389,7 +389,7 @@ describe("rattraper les naissances : le résultat d'avant, figé", () => {
             "c82a6c38 741638a5 138",
             "0e150271 a470eb84 1",
             "4f21805c bbce7b0c 7",
-            "81d0d74c 0972338b 364",
+            "9aa2e3ad 0972338b 364",
             "c978f3d8 b4d9bcf3 0",
             "b9d9e9de f31aa459 0",
             "43120572 84413d9b 579",
@@ -421,20 +421,20 @@ describe("rattraper les naissances : le résultat d'avant, figé", () => {
             "a68d10ab 741638a5 0",
             "2615aa97 741638a5 9",
             "5916060b ad863985 760",
-            "be8bdbb0 7ae96e46 567",
+            "49514e4b 7ae96e46 567",
             "391b71ba 794a05bf 1490",
             "fa1d69a1 df91e6f9 710",
             "5c1471eb f01ba297 101",
             "e1d5b154 ea1a4be5 69",
             "d277e15e 741638a5 183",
-            "01deccbb d3c26d1d 1105",
+            "3f570729 d3c26d1d 1105",
             "36283d72 070f26a8 134",
             "a759e5e2 fb41bc0d 1014",
             "7a9a6a7b 11566723 3",
             "0d590d6e 741638a5 0",
             "e00a8134 6372f989 523",
-            "b39f7c28 79cb5de9 1084",
-            "027cd96c 9375f434 866",
+            "6691ce80 4f956f63 1084",
+            "0462c462 00ca5a89 866",
           ]
         `);
     },

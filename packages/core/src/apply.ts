@@ -5,6 +5,7 @@ import { advance } from "./advance";
 import { allianceOrder, autoHelp } from "./alliance";
 import { declareWar, makePeace, voteLeader } from "./politics";
 import { leaveWater } from "./apex";
+import { resumeHarvest } from "./auto-resume";
 import { playerSeen } from "./energy";
 import { rewardOrder } from "./chests";
 import { drill } from "./drills";
@@ -209,7 +210,9 @@ export function applyOrder(
   if ("error" in executed) return { ok: false, ...executed };
   // Un chantier lancé dans une alliance : l'aide part toute seule.
   const helped = autoHelp(executed.state, now);
-  const outcome = { state: helped.state, events: [...executed.events, ...helped.events] };
+  const again = resumeHarvest(helped.state);
+  const events = [...executed.events, ...helped.events, ...again.events];
+  const outcome = { state: again.state, events };
   // Une expédition rappelée tout près de la cellule peut rentrer dans la même milliseconde.
   const fights = trackFights(trackQuests(outcome.state, outcome.events), outcome.events);
   const after = advance(trackReports(fights.state, fights.events), now);

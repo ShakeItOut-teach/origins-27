@@ -140,4 +140,12 @@ describe("les accélérateurs du robot (ADR 0200)", () => {
     expect(target()).toBeNull();
     expect(target(research(60), { boostMs: 0 })).toBeNull();
   });
+
+  it("l'heure offerte finit chaque chantier, même court, avant le palier des accélérateurs", () => {
+    const early = { ...at(3, 0), boostMs: 10 * 3_600_000, startBoostMs: 60_000 };
+    const running = { ...early, ...construction(1) };
+    expect(boostTarget(running, START)).toBe("construction");
+    expect(boostTarget({ ...early, ...research(60) }, START)).toBeNull();
+    expect(boostTarget({ ...running, startBoostMs: 0 }, START)).toBeNull();
+  });
 });

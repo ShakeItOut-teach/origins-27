@@ -83,7 +83,8 @@ function readAttack(row: unknown): AttackRow {
     !isRecord(row) ||
     typeof row.id !== "string" ||
     typeof row.attacker !== "string" ||
-    typeof row.defender !== "string"
+    typeof row.defender !== "string" ||
+    typeof row.friends !== "boolean"
   ) {
     throw unreadable("attaques_dues");
   }
@@ -92,6 +93,7 @@ function readAttack(row: unknown): AttackRow {
     attacker: row.attacker,
     defender: row.defender,
     resolveAt: Number(row.resolveAt),
+    friends: row.friends,
   };
 }
 

@@ -79,7 +79,7 @@ describe("la zone vocale commune (F-11)", () => {
 const QUIET: Moments = {
   doneNote: null,
   starved: 0,
-  contestRank: null,
+  contest: null,
   landed: null,
   enlisted: null,
   beastNote: null,
@@ -109,7 +109,7 @@ describe("les zones vocales de l'ADR 0164 naissent vides", () => {
     const notes = (moments: Moments): string =>
       draw(createElement(MomentNotes, { lang: "fr", state, moments, close: CLOSE }));
     expect(regions(notes(QUIET))).toEqual(["</"]);
-    const two = notes({ ...QUIET, starved: 3, contestRank: 2 });
+    const two = notes({ ...QUIET, starved: 3, contest: { rank: 2 } });
     expect(two.match(/role="status"/g)).toHaveLength(1);
     expect(two).toMatch(/^<div[^>]*role="status" aria-atomic="false"/);
     expect(two).toMatch(/aria-atomic="true"[^>]*data-testid="starve-note"/);
@@ -204,7 +204,7 @@ describe("les zones vocales de l'ADR 0164 naissent vides", () => {
   it("la fiche d'un joueur, en attente : l'attente se voit, et se dit après ; un geste, non", () => {
     const choice = { act: null, text: "friends.taking", note: null, off: false } as const;
     const link = {
-      ...{ choice, moving: null, leads: false, isGone: false, hasMoved: false },
+      ...{ choice, isFriend: false, moving: null, leads: false, isGone: false, hasMoved: false },
       ...{ move: nothing, end: () => Promise.resolve(false) },
     } satisfies FriendLink;
     const view = (more: Partial<FriendLink> = {}) =>

@@ -79,6 +79,7 @@ begin
 
   -- Ce qui reste : les connexions, les avis et les mesures sans partie.
   insert into public.gardiens (joueur) values (c);
+  insert into public.rythmes_joueur values (a, current_date, 0, 1, 0, 0);
   insert into public.arrivees (joueur, jour) values (a, current_date), (b, current_date);
   insert into public.presences (joueur, jour, jour_saison, palier) values (a, current_date, 1, 0);
   insert into public.avis (joueur, jour, jour_saison, palier, note) values (a, current_date, 1, 0, 5);
@@ -152,7 +153,7 @@ from (values
   ('comptes_ayant_joue', 'garde'), ('passage_visiteurs', 'garde'),
   ('noms', 'garde'), ('noms_precedents', 'garde'), ('signalements_nom', 'garde'),
   ('signalements_nom_joueurs', 'garde'), ('noms_retires', 'garde'),
-  ('passages', 'garde')
+  ('passages', 'garde'), ('rythmes_joueur', 'garde'), ('passage_rythmes', 'garde')
 ) as t(nom, sort);
 
 do $$

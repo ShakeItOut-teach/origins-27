@@ -6,6 +6,7 @@ import type { Arrival as ArrivalNow } from "./Arrival";
 import type { ApexSheet as ApexSheetNow, MuseumSheet as MuseumSheetNow } from "./ApexSheets";
 import type { CellCanvas as CellCanvasNow } from "../cell/CellCanvas";
 import type { CheatPanel as CheatPanelNow } from "./CheatPanel";
+import type { ContestSheet as ContestSheetNow } from "./ContestSheet";
 import type { EventsSheet as EventsSheetNow } from "./EventsSheet";
 import { createPart, failedAction } from "../game/lazyPart";
 import type { PartGap } from "../game/lazyPart";
@@ -34,7 +35,7 @@ import type { RankingSheet as RankingSheetNow } from "./RankingSheet";
 import type { ResearchView as ResearchViewNow } from "./ResearchView";
 import type { RivalsView as RivalsViewNow } from "./RivalsView";
 import type { SanctionSheet as SanctionSheetNow } from "./SanctionSheet";
-import type { StatsPanel as StatsPanelNow } from "./StatsPanel";
+import type { GuardStats as GuardStatsNow } from "./GuardStats";
 import type { TournamentSection as TournamentSectionNow } from "./TournamentSection";
 import { StillPlate } from "./StillPlate";
 
@@ -59,6 +60,9 @@ const cellCanvas = createPart(() =>
   import("../cell/CellCanvas").then((module) => module.CellCanvas),
 );
 const cheatPanel = createPart(() => import("./CheatPanel").then((module) => module.CheatPanel));
+const contestSheet = createPart(() =>
+  import("./ContestSheet").then((module) => module.ContestSheet),
+);
 const eventsSheet = createPart(() => import("./EventsSheet").then((module) => module.EventsSheet));
 const feedbackPanel = createPart(() =>
   import("./FeedbackPanel").then((module) => module.FeedbackPanel),
@@ -108,7 +112,7 @@ const rivalsView = createPart(() => import("./RivalsView").then((module) => modu
 const sanctionSheet = createPart(() =>
   import("./SanctionSheet").then((module) => module.SanctionSheet),
 );
-const statsPanel = createPart(() => import("./StatsPanel").then((module) => module.StatsPanel));
+const statsPanel = createPart(() => import("./GuardStats").then((module) => module.GuardStats));
 const tournamentSection = createPart(() =>
   import("./TournamentSection").then((module) => module.TournamentSection),
 );
@@ -153,6 +157,10 @@ export function MuseumSheet(props: ComponentProps<typeof MuseumSheetNow>) {
 /** L'onglet « Triche », ouvert depuis « Ma partie » par un gardien. */
 export function CheatPanel(props: ComponentProps<typeof CheatPanelNow>) {
   return <OnDemand part={cheatPanel} props={props} />;
+}
+
+export function ContestSheet(props: ComponentProps<typeof ContestSheetNow>) {
+  return <OnDemand part={contestSheet} props={props} />;
 }
 
 /** La fiche de l'alliance et ses légendes : rien de cela n'est au premier écran. */
@@ -255,7 +263,7 @@ export function RankingSheet(props: ComponentProps<typeof RankingSheetNow>) {
 }
 
 /** Les statistiques du jeu, ouvertes depuis « Ma partie ». */
-export function StatsPanel(props: ComponentProps<typeof StatsPanelNow>) {
+export function StatsPanel(props: ComponentProps<typeof GuardStatsNow>) {
   return <OnDemand part={statsPanel} props={props} />;
 }
 

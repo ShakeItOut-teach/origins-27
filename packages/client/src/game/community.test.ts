@@ -180,6 +180,16 @@ describe("les statistiques, pour un gardien", () => {
     expect(await api.community.stats()).toBeNull();
   });
 
+  it("le rythme des joueurs part au même chemin, avec sa propre demande (ADR 0257)", async () => {
+    const { api, calls } = setup(() => [200, { rythmes: null }]);
+    expect((await api.community.rhythms()).status).toBe(200);
+    expect(calls.at(-1)).toEqual({
+      path: "/functions/v1/jeu/stats",
+      body: { rythmes: true },
+      token: "Bearer A",
+    });
+  });
+
   it("relit les chiffres du serveur, y compris ceux envoyés sous forme de texte", () => {
     const stats = readStats({
       stats: {

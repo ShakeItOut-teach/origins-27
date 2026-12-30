@@ -23,6 +23,14 @@ describe("le panneau du don sur la page (ADR 0203)", () => {
     expect(short).toMatch(/z-index: auto;/);
   });
 
+  it("écran bas : la règle qui resserre le titre vise la rangée qui porte sa hauteur", () => {
+    const [, row = ""] =
+      /\.edge-page:has\(\.donation-panel\) (\.edge-\w+) \{\s*min-height: 32px;/.exec(
+        under("max-height: 700px"),
+      ) ?? [];
+    expect(ruleOf(readSheet("../ui/EdgeTabs.css"), row)).toContain("min-height: var(--touch);");
+  });
+
   it("un filet et l'ombre des choses qui flottent le séparent de la page (G-46, G-47)", () => {
     expect(rule(".donation-panel")).toContain("border-top: var(--line);");
     expect(rule(".donation-panel")).toContain("box-shadow: var(--float);");

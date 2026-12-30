@@ -16,23 +16,20 @@ export function revealWord(lang: Lang, reveal: Reveal): string {
 
 export function revealSaid(lang: Lang, reveal: Reveal): string {
   const name = heroName(lang, reveal.hero);
+  if (isUnlocked(reveal))
+    return fillText(translate(lang, "hero.saidUnlocked"), {
+      name,
+      rarity: rarityName(lang, rarityOf(reveal.hero)),
+    });
   if (reveal.full || !reveal.gauged)
     return fillText(translate(lang, reveal.full ? "hero.gotFull" : "hero.gotCells"), {
       n: reveal.cells,
       name,
     });
-  if (!isUnlocked(reveal))
-    return fillText(
-      translate(lang, reveal.known ? "hero.saidEssencesKnown" : "hero.saidEssences"),
-      {
-        n: reveal.cells,
-        name,
-        gathered: reveal.gathered,
-        max: reveal.need,
-      },
-    );
-  return fillText(translate(lang, "hero.saidUnlocked"), {
+  return fillText(translate(lang, reveal.known ? "hero.saidEssencesKnown" : "hero.saidEssences"), {
+    n: reveal.cells,
     name,
-    rarity: rarityName(lang, rarityOf(reveal.hero)),
+    gathered: reveal.gathered,
+    max: reveal.need,
   });
 }

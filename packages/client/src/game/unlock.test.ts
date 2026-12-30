@@ -11,9 +11,9 @@ import {
 describe("les ordres permis à chaque palier", () => {
   it("un ordre est permis à partir de son palier, pas avant", () => {
     expect(isOrderOpen("harvest", 0)).toBe(true);
-    expect(isOrderOpen("useBoost", 6)).toBe(false);
-    expect(isOrderOpen("useBoost", 7)).toBe(true);
-    expect(isOrderOpen("useBoost", 12)).toBe(true);
+    expect(isOrderOpen("huntPredator", 6)).toBe(false);
+    expect(isOrderOpen("huntPredator", 7)).toBe(true);
+    expect(isOrderOpen("huntPredator", 12)).toBe(true);
   });
 });
 

@@ -1,4 +1,4 @@
-import { MICRO, applyOrder, createPlayer, orderTier, BOOST_MS } from "@o27/core";
+import { MICRO, applyOrder, createPlayer, BOOST_MS } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { BALANCE } from "@o27/data";
 import type { OrganelleId, TroopId } from "@o27/data";
@@ -60,7 +60,7 @@ const building = {
   helped: false,
 };
 
-const BOOSTS_OPEN = { tier: orderTier("useBoost") };
+const BOOSTS_OPEN = { tier: BALANCE.boost.tier };
 
 /** Le texte vu à l'écran, balises retirées. */
 const seen = (markup: string): string => markup.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ");

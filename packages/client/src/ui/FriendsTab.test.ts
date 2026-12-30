@@ -1,4 +1,4 @@
-import { withCrowd } from "@o27/core";
+import { withCrowd, orderTier } from "@o27/core";
 import type { HumanCard, PlayerState } from "@o27/core";
 import { FRIENDS, elementTier, zoneNameKey } from "@o27/data";
 import type { FriendsRequest } from "@o27/data";
@@ -550,11 +550,11 @@ describe("les vues de l'onglet", () => {
 
   const NAMED = { name: "Vilain", species: "Lycocaris pelagica" };
 
-  async function named() {
+  async function named(tier: number = elementTier("friends")) {
     const held = friend(7, true, { slot: 12, name: NAMED.name });
     const { props } = stage(page({ friends: [held], counted: 1, paid: 1 }));
     const cards = [{ ...humanCard(12), ...NAMED }];
-    let seen = { ...withCrowd(allied(), { cards }), tier: elementTier("friends") };
+    let seen = { ...withCrowd(allied(), { cards }), tier };
     const { inner } = open({ ...props, store: { ...props.store, getState: () => seen } });
     await answersIn();
     const view = inner();
@@ -587,6 +587,16 @@ describe("les vues de l'onglet", () => {
     expect(seen()).toContain(">Signaler ce nom</button>");
     propsOf(card.tree(), EndFriendship)?.onAsk?.(true);
     expect(seen()).not.toContain("Signaler ce nom");
+  });
+
+  it("la fiche d'un ami dit que ses combats ne donnent pas d'essences, dès leur palier (ADR 0256)", async () => {
+    const said = 'data-testid="friend-fights"';
+    const { card } = await named(orderTier("followHero"));
+    expect(html(card.tree())).toContain(said);
+    propsOf(card.tree(), EndFriendship)?.onAsk?.(true);
+    expect(html(card.tree())).not.toContain(said);
+    const early = await named(orderTier("followHero") - 1);
+    expect(html(early.card.tree())).not.toContain(said);
   });
 
   it("un nom qu'on cache change aussitôt dans la liste ouverte", async () => {

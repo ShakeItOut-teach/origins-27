@@ -22,6 +22,7 @@ export interface HumanProfile {
   readonly lastDay?: number;
   readonly firstDay?: number;
   readonly firstVisitMinutes?: number;
+  readonly dailyLeviathan?: boolean;
 }
 
 /** La partie figée à la fermeture : sa puissance et son rang. */

@@ -43,7 +43,7 @@ export const enRivals = {
   "action.setNight": "Set my night",
   "label.newcomer": "New player: nobody attacks you until tier 6, as long as you do not attack.",
 
-  "raid.newFoe": "New enemy beaten, boosters: +{n}",
+  "raid.newFoe": "New rival beaten, boosters: +{n}",
 
   "state.leviathanNear": "A Leviathan has your cell within reach",
 
@@ -130,8 +130,10 @@ export const enRivals = {
   "attack.arrival": "Arrival",
 
   "ranking.duel": "Duels",
-  "ranking.duel.text": "Enemy cells destroyed while fighting other human species.",
-  "contest.theme.duel": "Duels: human cells destroyed",
+  "ranking.duel.text":
+    "The daughter cells you destroyed among other human species, attacking or defending. Against a Specimen, nothing counts.",
+  "contest.theme.duel": "Duels",
+  "contest.counts.duel": "Daughter cells destroyed among other human species.",
   "reports.escort.won": "Your reinforcements helped {name} hold",
   "reports.escort.lost": "{name} was looted despite your reinforcements",
   "battle.line.ally": "Reinforcements from {name}",

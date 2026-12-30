@@ -26,6 +26,7 @@ import {
   tabsOf,
   tabsWaiting,
 } from "./tabs";
+import { fighter } from "./essences.fixture";
 import type { Rubric, Tab } from "./tabs";
 
 const at = (tier: number, inAlliance = true) => ({ tier, inAlliance });
@@ -344,6 +345,16 @@ describe("d'où viennent les pastilles", () => {
     };
     expect(rubricsWaiting({ ...calm, state: ready(9) }).chests?.tone).toBe("reward");
     expect(rubricsWaiting({ ...calm, state: ready(3) }).chests).toBeUndefined();
+  });
+
+  it("des essences sans héros à suivre attendent au Symbiosome, à partir de leur palier (ADR 0256)", () => {
+    const waiting = (tier: number) => fighter({ waiting: 3 }, { tier });
+    expect(rubricsWaiting({ ...calm, state: waiting(8) }).chests).toEqual({
+      count: 1,
+      tone: "reward",
+    });
+    expect(rubricsWaiting({ ...calm, state: waiting(7) }).chests).toBeUndefined();
+    expect(rubricsWaiting({ ...calm, state: fighter() }).chests).toBeUndefined();
   });
 
   it("chaque chose attend dans sa rubrique, avec sa teinte", () => {

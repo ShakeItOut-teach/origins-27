@@ -113,6 +113,7 @@ export type OrderErrorCode =
   | "heroAway"
   | "tooSmallMeal"
   | "maxStars"
+  | "tooRare"
   | "noCells"
   | "noBoost"
   /** Ni chantier ni évolution en cours : rien à hâter. */

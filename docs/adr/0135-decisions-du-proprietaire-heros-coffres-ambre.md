@@ -12,6 +12,8 @@ Elle complète l'ADR 0018 (combats sans hasard), l'ADR 0069 (rejouabilité), l'A
 construit avant d'être ouvert) et l'ADR 0108 (décision 3, le compagnon devient le héros ; plan
 BP-07). Les cinq onglets de la refonte, dont « Héros », sont l'ADR 0134.
 
+Changé en partie par l'ADR 0256 (28/12/2026) : les essences viennent aussi des combats, pour le héros que le joueur suit.
+
 Remplacé en partie par l'ADR 0175 (24/12/2026) : le garanti du centième coffre devient un héros Peu commun
 ou mieux tous les 25 coffres, que l'écran ne dit pas.
 
@@ -25,6 +27,10 @@ l'apprivoisement sont retirés.
 Changé en partie par l'ADR 0177 (24/12/2026) : la façon de prendre le coffre d'une quête.
 
 Remplacé en partie par l'ADR 0250 (28/12/2026) : le classement donne aussi des coffres, aux cinq premiers de l'océan.
+
+Changé en partie par l'ADR 0259 (29/12/2026) : le concours de la semaine donne aussi des coffres, à ses neuf premiers.
+
+Changé en partie par l'ADR 0262 (29/12/2026) : le classement n'en donne plus.
 
 ## Contexte : les mots du propriétaire
 

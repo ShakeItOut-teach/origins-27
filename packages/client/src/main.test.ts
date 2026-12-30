@@ -3,6 +3,7 @@ import type { ReactElement, ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createWorld } from "./game/addressWorld.fixture";
+import { EMPTY_PAGE_MARKS_KEY } from "./game/emptyPageKeys";
 import { pendingGestures } from "./game/gestures";
 import type { mountLive } from "./game/liveHooks.fixture";
 import { loadSession, LINK_KEY, SESSION_KEY } from "./game/session";
@@ -109,6 +110,7 @@ function openPage(world: World, address: string) {
       page.reloads += 1;
     },
   };
+  const rootElement = { dataset: {} as Record<string, string> };
   const documentElement = {
     lang: "",
     classList: { add: () => undefined, toggle: () => undefined },
@@ -117,7 +119,7 @@ function openPage(world: World, address: string) {
   vi.stubGlobal("document", {
     ...listening,
     ...{ body: documentElement, documentElement, referrer: "", visibilityState: "visible" },
-    getElementById: () => ({}),
+    getElementById: () => rootElement,
     querySelector: () => null,
   });
   vi.stubGlobal("window", {
@@ -135,7 +137,7 @@ function openPage(world: World, address: string) {
       },
     },
   });
-  return { page, documentElement };
+  return { page, documentElement, rootElement };
 }
 
 const settled = (): Promise<unknown> => new Promise((resolve) => setTimeout(resolve, 20));
@@ -223,6 +225,15 @@ describe("au démarrage, tant que le serveur n'a pas dit où est la partie", () 
     expect(world.storageOf(OLD).getItem(LINK_KEY)).toBe("");
   }, 30_000);
 
+  it("les pages vides d'avant se comptent dès que le jeu démarre (ADR 0260)", async () => {
+    const world = createWorld();
+    world.storageOf(NEW).setItem(EMPTY_PAGE_MARKS_KEY, "rm");
+    const game = await boot(world, `https://${NEW}/`);
+    expect(game.ran()).toBe(true);
+    expect(world.storageOf(NEW).getItem(EMPTY_PAGE_MARKS_KEY)).toBe("");
+    expect(pendingGestures(world.storageOf(NEW))).toEqual({ emptyReload: 1, emptyShown: 1 });
+  }, 30_000);
+
   it.each([
     ["un déménagement attend", true],
     ["rien n'attend", false],
@@ -239,6 +250,12 @@ describe("au démarrage, tant que le serveur n'a pas dit où est la partie", () 
     },
     30_000,
   );
+
+  it("le jeu prévient le secours de la page vide qu'il attend sa langue (ADR 0260)", async () => {
+    const { world } = withGame();
+    const game = await boot(world, await departFrom(world));
+    expect(game.rootElement.dataset.waitsLanguage).toBe("true");
+  }, 30_000);
 
   it("un lien refusé et une partie qui arrive : une fenêtre, puis l'autre", async () => {
     const { world, me } = withGame();

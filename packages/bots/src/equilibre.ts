@@ -3,14 +3,13 @@ import {
   DAY_MS,
   advance,
   capacity,
-  cellPower,
   seasonEndsAt,
   simulatedEntries,
   tournamentEntry,
   tournamentMeeting,
 } from "@o27/core";
 import type { OrderResult, PlayerState, TournamentEntry } from "@o27/core";
-import { APEX_LINEAGES, BALANCE, TOURNAMENT, TROOP_IDS } from "@o27/data";
+import { APEX_LINEAGES, BALANCE, TROOP_IDS } from "@o27/data";
 import type { ApexLineage, Order } from "@o27/data";
 import { simulateHuman } from "./human";
 import type { HumanOptions, HumanReport } from "./human";
@@ -70,10 +69,10 @@ export function closedSeason(options: HumanOptions): {
 }
 
 /** L'entrée d'une partie figée ; « s'il était APEX » pour une partie restée dans l'eau. */
-export function entryOf(state: PlayerState, slot: number): TournamentEntry {
+export function entryOf(state: PlayerState, slot: number, lineage?: ApexLineage): TournamentEntry {
   const apex = state.apex ?? { endsAt: seasonEndsAt(state), place: 0 };
   const landed = { ...state, apex: { ...apex, place: Math.max(1, apex.place) } };
-  const found = tournamentEntry(landed);
+  const found = tournamentEntry(landed, lineage);
   if (found === null) throw new Error("entrée attendue");
   return { ...found, slot, landedAt: slot };
 }
@@ -109,20 +108,8 @@ export function heroShares(frozen: PlayerState): HeroShares {
   };
 }
 
-/** La même armée dans une autre lignée : seule l'unité APEX change. */
-function asLineage(state: PlayerState, entry: TournamentEntry, lineage: ApexLineage, slot: number) {
-  const split = TOURNAMENT.lineages[lineage];
-  const base = cellPower(state);
-  return {
-    ...entry,
-    lineage,
-    slot,
-    landedAt: 0,
-    apex: {
-      attack: Math.floor((base * split.attackPercent) / 100),
-      defense: Math.floor((base * split.defensePercent) / 100),
-    },
-  };
+export function asLineage(state: PlayerState, lineage: ApexLineage, slot: number): TournamentEntry {
+  return { ...entryOf(state, slot, lineage), landedAt: 0 };
 }
 
 /**
@@ -130,19 +117,12 @@ function asLineage(state: PlayerState, entry: TournamentEntry, lineage: ApexLine
  * rencontre se joue dans les deux ordres : une rencontre que seul le départage décide compte ½.
  */
 export function bestLineageWins(frozen: PlayerState): number {
-  const entry = entryOf(frozen, 0);
   const wins = APEX_LINEAGES.map(() => 0);
   APEX_LINEAGES.forEach((one, i) => {
     APEX_LINEAGES.forEach((other, j) => {
       if (j <= i) return;
-      const ahead = tournamentMeeting(
-        asLineage(frozen, entry, one, 1),
-        asLineage(frozen, entry, other, 2),
-      );
-      const behind = tournamentMeeting(
-        asLineage(frozen, entry, other, 1),
-        asLineage(frozen, entry, one, 2),
-      );
+      const ahead = tournamentMeeting(asLineage(frozen, one, 1), asLineage(frozen, other, 2));
+      const behind = tournamentMeeting(asLineage(frozen, other, 1), asLineage(frozen, one, 2));
       const first = (ahead.points[0] >= 2 ? 0.5 : 0) + (behind.points[1] >= 2 ? 0.5 : 0);
       wins[i] = (wins[i] ?? 0) + first;
       wins[j] = (wins[j] ?? 0) + 1 - first;

@@ -30,7 +30,7 @@ export function waitMs(steps: CapsuleSteps, reveal: Reveal, still: boolean): num
   return (still ? 0 : showMs(reveal)) + tokenMs("--dur-read");
 }
 
-function useReadPause(shown: boolean, onEnd: () => void): () => void {
+export function useReadPause(shown: boolean, onEnd: () => void): () => void {
   const [read, setRead] = useState(false);
   useEffect(() => {
     if (!shown) return undefined;

@@ -24,7 +24,7 @@ export const frIcons = {
   "boost.voice": "{what}, {n} en réserve",
   "boost.refused": "Rien n’a été accéléré\u00A0: ce travail a déjà avancé ou changé.",
   "boost.refusedShort":
-    "Rien n’a été accéléré\u00A0: vos accélérateurs ne suffisent plus. Les coffres en donnent.",
+    "Rien n’a été accéléré\u00A0: vos accélérateurs ne suffisent plus. Les coffres en donnent, l’aide dit quand ils servent.",
   "boost.refusedGone": "Rien n’a été dépensé\u00A0: ce chantier n’était plus en cours.",
   "boost.refusedGoneResearch": "Rien n’a été dépensé\u00A0: cette évolution n’était plus en cours.",
   "boost.refusedGoneRank":

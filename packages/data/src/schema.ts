@@ -7,7 +7,6 @@ import {
   DRILL_IDS,
   GENE_FAMILIES,
   QUEST_IDS,
-  RANKING_IDS,
   SEASON_DAYS,
   STAT_IDS,
   TRAIT_IDS,
@@ -15,6 +14,7 @@ import {
 import { CurveSchema } from "./curve";
 import { GeneGridSchema, GeneRowSchema, gridIsFull } from "./gene-grid";
 import { CrisisSchema, EventsSchema } from "./events";
+import { ContestSchema } from "./contest";
 import { LeagueRewardSchema, LeaguesSchema } from "./league";
 import { OceanSchema } from "./ocean";
 import { RivalsSchema } from "./rivals";
@@ -99,6 +99,7 @@ const BalanceFields = z.strictObject({
       firstRefillSeconds: positiveInt,
       firstRefillPauseSeconds: positiveInt,
       firstRefillWithinSeconds: positiveInt,
+      autoKept: positiveInt,
     })
     .check(
       z.refine(
@@ -109,6 +110,7 @@ const BalanceFields = z.strictObject({
       ),
     ),
   expedition: z.strictObject({
+    autoAwayHours: positiveInt,
     /** Une expédition annulée revient ce nombre de fois plus vite qu'à l'aller. */
     cancelSpeedup: positiveInt,
     /** Nombre de lieux visibles dans chaque bande de distance. */
@@ -383,35 +385,11 @@ const BalanceFields = z.strictObject({
     ),
   }),
   crisis: CrisisSchema,
-  /**
-   * Le concours de la semaine : tous les organismes sont classés sur leur progression, et les
-   * premiers reçoivent un coffre. Les récompenses vont du premier rang au dernier rang primé.
-   */
-  contest: z.strictObject({
-    tier: positiveInt,
-    /** Durée d'un concours, en jours. */
-    days: positiveInt,
-    /** Nombre de places récompensées. */
-    top: positiveInt,
-    /** Ce que l'on mesure, semaine après semaine. */
-    themes: z.array(z.enum(RANKING_IDS)).check(z.minLength(1)),
-    rewards: z
-      .array(
-        z.strictObject({
-          /** Cette ligne vaut jusqu'à ce rang compris. */
-          toRank: positiveInt,
-          boosts: nonNegativeInt,
-          sugar: nonNegativeInt,
-          bricks: nonNegativeInt,
-          proteins: nonNegativeInt,
-        }),
-      )
-      .check(z.minLength(1)),
-  }),
+  contest: ContestSchema,
   /** Coffres de récompense : au-delà de ce nombre en attente, le plus ancien s'ouvre tout seul. */
   rewardChests: z.strictObject({ kept: positiveInt }),
   /** Un accélérateur retire ce temps-là au chantier ou à l'évolution en cours. */
-  boost: z.strictObject({ minutes: positiveInt }),
+  boost: z.strictObject({ minutes: positiveInt, startMinutes: positiveInt, tier: positiveInt }),
   /**
    * La file de chantiers : derrière le chantier en cours, d'autres attendent, payés d'avance,
    * et démarrent tout seuls l'un après l'autre.

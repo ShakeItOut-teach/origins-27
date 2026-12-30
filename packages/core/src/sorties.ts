@@ -1,7 +1,6 @@
 import { BALANCE } from "@o27/data";
 import type { HeroId, Order, OrderType, TroopId } from "@o27/data";
 import type { OrderErrorCode, PlayerState, Sortie } from "./types";
-import { energyAt, keptEnergy } from "./energy";
 
 export const SORTIE_ORDERS: readonly OrderType[] = [
   "sendExpedition",
@@ -36,16 +35,11 @@ export interface SortieView {
   readonly canStrike: boolean;
 }
 
-export interface SortieSlots {
+export interface SortieRoom {
   readonly total: number;
   readonly used: number;
   readonly free: number;
-  readonly nextBackAt: number | null;
 }
-
-export type SortieRefusal =
-  | { readonly reason: "sameTarget"; readonly backAt: number }
-  | { readonly reason: "sortiesFull"; readonly places: number; readonly backAt: number };
 
 export function sortieTarget(sortie: Sortie): string {
   if (sortie.type === "expedition") return sortie.place;
@@ -165,43 +159,18 @@ export function sortieViews(state: PlayerState): readonly SortieView[] {
   return state.sorties.map((sortie) => sortieView(sortie, state.now));
 }
 
-function relaunchCost(trip: SortieOf<"expedition">): number {
-  return /^[dv]:/.test(trip.place)
-    ? BALANCE.ocean.deposit.energy
-    : Math.min(...BALANCE.expedition.bands.map((band) => band.energy));
-}
-
-function relaunched(state: PlayerState): Sortie | null {
-  if (!state.autoHarvest) return null;
-  const trips = [...sortiesOf(state, "expedition")].sort(
-    (one, other) => one.returnsAt - other.returnsAt,
-  );
-  const next =
-    trips.find((trip) => trip.auto === true) ?? trips.find((trip) => !trip.cancelled) ?? null;
-  if (next === null || next.cancelled) return null;
-  const spare = energyAt(state, next.returnsAt).energy - keptEnergy(state, next.returnsAt);
-  return spare < relaunchCost(next) ? null : next;
-}
-
-export function sortieSlots(state: PlayerState): SortieSlots {
+export function sortieRoom({ sorties }: Pick<PlayerState, "sorties">): SortieRoom {
   const total = BALANCE.sorties.places;
-  const used = state.sorties.length;
-  const kept = relaunched(state);
-  const backs = state.sorties.filter((sortie) => sortie !== kept).map((sortie) => sortie.returnsAt);
-  return {
-    total,
-    used,
-    free: Math.max(0, total - used),
-    nextBackAt: backs.length === 0 ? null : Math.min(...backs),
-  };
+  const used = sorties.length;
+  return { total, used, free: Math.max(0, total - used) };
 }
 
-export function sortieRefusal(state: PlayerState, target: string): SortieRefusal | null {
-  const same = sortieTo(state, target);
-  if (same !== null) return { reason: "sameTarget", backAt: same.returnsAt };
-  const slots = sortieSlots(state);
-  if (slots.free > 0 || slots.nextBackAt === null) return null;
-  return { reason: "sortiesFull", places: slots.total, backAt: slots.nextBackAt };
+export function sortieRefused(
+  state: Pick<PlayerState, "sorties">,
+  target: string,
+): "sameTarget" | "sortiesFull" | null {
+  if (sortieTo(state, target) !== null) return "sameTarget";
+  return sortieRoom(state).free > 0 ? null : "sortiesFull";
 }
 
 const NOT_OUT = { expedition: "noExpedition", hunt: "noHunt", raid: "noRaid" } as const;

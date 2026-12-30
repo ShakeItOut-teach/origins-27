@@ -1,6 +1,6 @@
-import { MICRO, createPlayer, orderTier, rankResearchOffer, researchOffer } from "@o27/core";
+import { MICRO, createPlayer, rankResearchOffer, researchOffer } from "@o27/core";
 import type { PlayerState } from "@o27/core";
-import { EVOLUTION_IDS } from "@o27/data";
+import { BALANCE, EVOLUTION_IDS } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { line } from "./facts";
 import { costLineIcons, evolutionPriceIcons, rankIcons, shownResources } from "./priceIcons";
@@ -54,8 +54,9 @@ describe("les icônes d'un prix", () => {
     expect(rankIcons(state)).toEqual(costLineIcons(rankResearchOffer(state).cost, true));
     const running = { ...state, rankResearch: { rank: 2, endsAt: NOW + 60_000 } };
     expect(rankIcons(running)).toEqual([]);
-    const boosted = { ...running, boostMs: 1, tier: orderTier("useBoost") };
+    const boosted = { ...running, boostMs: 1, tier: BALANCE.boost.tier };
     expect(rankIcons(boosted)).toEqual([line("boost")]);
-    expect(rankIcons({ ...boosted, tier: orderTier("useBoost") - 1 })).toEqual([]);
+    const offered = { ...boosted, tier: BALANCE.boost.tier - 1, startBoostMs: 1 };
+    expect(rankIcons(offered)).toEqual([]);
   });
 });

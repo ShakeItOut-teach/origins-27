@@ -6,6 +6,7 @@
 import {
   ZONE_COUNT,
   descentBlocked,
+  harvestLeavesAgain,
   migrateBlocked,
   migrateOffer,
   richWaters,
@@ -21,6 +22,8 @@ import type {
 } from "@o27/core";
 import { BALANCE } from "@o27/data";
 import type { TextKey } from "@o27/data";
+import { keptOne } from "./recheck";
+import { sortieReading } from "./sortieText";
 import { formatCountdown, translate, fillText } from "./text";
 import type { Lang } from "./text";
 import { isVisible } from "./unlock";
@@ -34,11 +37,11 @@ const REFUSALS: Readonly<Record<Exclude<MoveRefusal, "busy">, TextKey>> = {
   insufficient: "state.missing",
 };
 
+const againKept = keptOne<boolean>();
+
 function busyKey(state: PlayerState): TextKey {
-  const goesAgain =
-    state.autoHarvest &&
-    state.sorties.some(({ type, cancelled }) => type === "expedition" && !cancelled);
-  if (goesAgain) return "state.busyAuto";
+  const again = againKept(state.now, sortieReading(state, ""), () => harvestLeavesAgain(state));
+  if (again) return "state.busyAuto";
   return state.sorties.length > 0 ? "state.migrateBusy" : "state.busyHelping";
 }
 

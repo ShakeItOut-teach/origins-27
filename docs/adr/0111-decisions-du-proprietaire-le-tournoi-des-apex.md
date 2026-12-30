@@ -10,6 +10,8 @@ coffres ; le compagnon n'existe plus.
 Complété par l'ADR 0228 (27/12/2026) : le classement, le Hall of Fame et le podium montrent le nom choisi, ajouté à la lecture ; la ligne gardée ne
 porte que l'espèce.
 
+Précisé par l'ADR 0266 (29/12/2026) : à armée égale, chaque lignée se juge avec le héros que le jeu lui permet ; ce que gagne chacune y est mesuré.
+
 ## Contexte
 
 Le cahier du 14/12/2026 cite le propriétaire, mot pour mot :

@@ -21,7 +21,7 @@ import type {
   TutorialId,
   TurnbackReason,
 } from "@o27/data";
-import type { Battle, HeroTraining, SpySeen } from "./combat";
+import type { Battle, FightNews, RaidNews, SpySeen } from "./combat";
 
 export type GameEvent =
   /** Un coffre de héros ouvert (ADR 0135) : un héros entier (`cells` à 0) ou de ses cellules. */
@@ -41,7 +41,12 @@ export type GameEvent =
       /** Les cellules du héros qui restent réunies après ce coffre, comptées par le moteur. */
       readonly gathered: number;
     }
-  | { readonly type: "heroGained"; readonly at: number; readonly hero: HeroId }
+  | {
+      readonly type: "heroGained";
+      readonly at: number;
+      readonly hero: HeroId;
+      readonly byFights?: true;
+    }
   | {
       readonly type: "heroDoubled";
       readonly at: number;
@@ -166,7 +171,7 @@ export type GameEvent =
       readonly struck: boolean;
       readonly losses: Readonly<Record<TroopId, number>>;
     }
-  | {
+  | (FightNews & {
       readonly type: "huntReturned";
       readonly at: number;
       readonly prey: string;
@@ -179,8 +184,7 @@ export type GameEvent =
       readonly tripMs?: number;
       readonly battle?: Battle;
       readonly leader?: HeroId;
-      readonly trained?: HeroTraining;
-    }
+    })
   | {
       readonly type: "chestOpened";
       readonly at: number;
@@ -241,7 +245,7 @@ export type GameEvent =
       readonly losses: Readonly<Record<TroopId, number>>;
       readonly battle: Battle;
     }
-  | {
+  | (RaidNews & {
       readonly type: "raidReturned";
       readonly at: number;
       readonly rival: string;
@@ -256,8 +260,7 @@ export type GameEvent =
       readonly battle?: Battle;
       readonly versus?: true;
       readonly leader?: HeroId;
-      readonly trained?: HeroTraining;
-    }
+    })
   /** Un rival a attaqué le joueur et a été repoussé. */
   | { readonly type: "migrated"; readonly at: number; readonly zone: number }
   /** Un petit déplacement part vers la case x:y ; il y arrivera à `arrivesAt` (R-141). */
@@ -328,7 +331,7 @@ export type GameEvent =
     }
   | { readonly type: "allianceBought"; readonly at: number; readonly item: AllianceShopId }
   /** Le Léviathan a frappé la cellule : la défense a cédé. */
-  | {
+  | (FightNews & {
       readonly type: "leviathanStruck";
       readonly at: number;
       readonly event: string;
@@ -337,15 +340,13 @@ export type GameEvent =
       readonly proteins: number;
       readonly troopsLost: number;
       readonly battle: Battle;
-      readonly trained?: HeroTraining;
-    }
-  | {
+    })
+  | (FightNews & {
       readonly type: "leviathanRepelled";
       readonly at: number;
       readonly event: string;
       readonly battle: Battle;
-      readonly trained?: HeroTraining;
-    }
+    })
   | { readonly type: "boostGained"; readonly at: number; readonly count: number }
   /** La lignée du joueur a pris pied sur la terre ferme. */
   | {
@@ -405,7 +406,7 @@ export type GameEvent =
       readonly target: BoostTarget;
       readonly savedMs: number;
     }
-  | {
+  | (FightNews & {
       readonly type: "attackRepelled";
       readonly at: number;
       readonly rival: string;
@@ -413,8 +414,7 @@ export type GameEvent =
       readonly troopsLost: number;
       readonly battle: Battle;
       readonly versus?: true;
-      readonly trained?: HeroTraining;
-    }
+    })
   /** Le rival annoncé n’est pas venu : son groupe a fait demi-tour, sans combat (ADR 0105). */
   | {
       readonly type: "attackTurnedBack";
@@ -423,7 +423,7 @@ export type GameEvent =
       readonly reason: TurnbackReason;
     }
   /** Un rival a attaqué le joueur et a pris une part de ses réserves. */
-  | {
+  | (FightNews & {
       readonly type: "attackSuffered";
       readonly at: number;
       readonly rival: string;
@@ -433,5 +433,4 @@ export type GameEvent =
       readonly troopsLost: number;
       readonly battle: Battle;
       readonly versus?: true;
-      readonly trained?: HeroTraining;
-    };
+    });
