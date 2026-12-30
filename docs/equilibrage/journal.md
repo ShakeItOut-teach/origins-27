@@ -7122,3 +7122,89 @@ ajouté. L'ankylosaure reste à 62/56.
 **Contre-épreuve**, jouée puis remise : la défense comptée autant que l'attaque (100 au lieu de 300, chaque lignée à 118), médiane de 8 chez les quatre joueurs, rouge.
 
 **Pour rejouer :** `C:/Users/thier/Desktop/origins-27/reports/mesure-des-lignees/LISEZ-MOI.txt`, hors du dépôt.
+
+## 2026-12-30 — Un concours tous les trois jours, trois thèmes (ADR 0271)
+
+**Demande.** Le propriétaire, le 30/12/2026 : « Concours tous les 3 j pas 7. », puis « Oui spécimens plus forts » et « Oui 10 » (coffres au premier).
+
+**Changement.** Huit concours de trois jours par saison, tous payés, au lieu de quatre dont trois payés. Lots par concours, du premier rang au dernier payé : 5, 4, 4, 3 et 2 heures de production au lieu de 8, 7, 6, 4 et 2 ;
+4, 2, 2, 1 et 1 accélérateurs au lieu de 10, 6, 4, 2 et 1 ; 110, 75, 45, 20 et 10 protéines au lieu de 300, 200, 120, 60 et 30. Coffres de héros inchangés. Pillage médian des Spécimens :
+2 000, 15 000, 40 000, 110 000 et 260 000 aux jours 4, 9, 13, 19 et 27, au lieu de 300, 2 000, 5 000, 13 000 et 30 000 ; dans la saison en cours, la même pente à partir du jour 10.
+
+**Mesure de l'étude, avec 4 coffres au premier et sans l'énergie**, donc pas exactement ces lots. Coffres gagnés aux concours en une saison, moyenne de seize mondes, un robot seul face aux Spécimens, avant → après :
+
+| Rythme         | Coffres     |
+| -------------- | ----------- |
+| une visite     | 9,6 → 1,3   |
+| deux visites   | 10,0 → 15,8 |
+| quatre visites | 10,6 → 13,4 |
+| dix visites    | 17,8 → 22,9 |
+| grand pilleur  | 22,6 → 27,1 |
+
+Avec 10 coffres au premier, ces lots et l'énergie moins chère, seize mondes par rythme : 3, 42, 37, 60 et 69 en saison neuve ; 3, 33, 33, 55 et 63 dans la saison en cours. **Celui qui vient une fois par jour y perd dans tous les cas** : il gagnait faute d'adversaires.
+
+**Le grand pilleur seul, sans l'énergie**, 88 mondes, avec 4 coffres, 2 heures et 1 accélérateur au premier : il sort avant le jour 23 dans 12 mondes au lieu de 6, et huit mondes au hasard cassent sa borne dans 30 % des cas au lieu de 10 %.
+**Avec ces lots-ci et 10 coffres, toujours sans l'énergie**, 88 mondes, saison neuve : il sort trop tôt dans 18 mondes, dont deux des huit de la CI (au jour 22, pour un permis), et huit mondes au hasard cassent une borne dans 74 % des cas
+(57 à 87) ; 49 % dans la saison en cours. Avec 2, 2, 1, 1 et 1 heures et un accélérateur partout : bornes de la CI tenues de justesse, 61 % (41 à 78). **Le concours et l'énergie sortent donc ensemble** (ADR 0271).
+
+**Avec l'énergie moins chère (ADR 0272), ces lots-ci et 10 coffres**, saison neuve, 176 mondes : tout au rang 20 aux jours 23,3 (dix visites) et 23,7 (grand pilleur), au lieu de 22,5 et 22,4 ; grand pilleur sorti trop tôt dans 3 mondes, trop
+tard dans 7. Huit mondes au hasard cassent une borne dans 32 % des cas, contre 22 % avant ; 14 % sur les 88 premiers mondes, 49 % sur les 88 autres. Avec 3, 3, 2, 2 et 1 heures, essayé d'abord : 45 % sur les 88 premiers. **La marge est mince.**
+La saison en cours, avec sa grille et l'énergie changée au jour 10, 88 mondes : 23,0 et 23,1, et 40 % des cas.
+
+Ce risque ne compte que les dates de deux rythmes, dix visites et grand pilleur. Et ces mesures paient le « meilleur tueur », que l'étape 1 ne paie pas encore.
+
+**Le joueur qui fait tout et finit premier aux huit concours** ouvre 452 coffres au lieu de 402, et reçoit huit Légendaires garantis au lieu de sept. Les essences seules lui en paient un dans moins de 5 % des cas (`human.test.ts`).
+
+**Pas mesuré** : un « meilleur tueur » qui ne paie personne ; « Cellules filles » à sa place, cette saison ; ces lots sans l'énergie pour les autres rythmes ; un océan plein d'humains ;
+un joueur arrivé en cours de saison ; un joueur qui vise un concours, par exemple en gardant ses gains pour le bon thème.
+
+**Pour rejouer :** `C:/Users/thier/Desktop/origins-27/reports/concours-trois-jours/`, hors du dépôt.
+
+## 2026-12-30 — La chasse à un demi-point, l'attaque à un point (ADR 0272)
+
+**Intention.** Le propriétaire, le 30/12/2026 : « Passons la conso d'énergie à un plus faible taux. 0.5 pour la chasse 1 pour les ennemies robots ou humains », puis « Les événements, on laisse 2. »
+
+**Changement**, en points : chasse 1, 2, 3 → 0,5 partout ; attaque 2 → 1. Prédateurs, gisements, Léviathan, récoltes, coffres, jauge et réserve gardée : pareils. Dans `packages/data`, tout se compte en demi-points.
+
+**Mesure de l'étude**, faite sur `d13dd335` avant ce code, avec les mêmes prix. Jour où tout est au rang 20, 88 mondes :
+
+| Réglage                                                      | dix visites | grand pilleur | grand pilleur sorti avant le 23 / après le 25 | huit mondes au hasard cassent une borne |
+| ------------------------------------------------------------ | ----------- | ------------- | --------------------------------------------- | --------------------------------------- |
+| avant                                                        | 22,6        | 22,4          | 6 / 1                                         | 19 %                                    |
+| **énergie seule**                                            | **23,3**    | **23,5**      | **0 / 9**                                     | **53 %**                                |
+| énergie, et concours de trois jours avec ses lots (ADR 0271) | 23,4        | 23,7          | 2 / 2                                         | 14 %                                    |
+
+**L'énergie seule casse aussi une borne des huit mondes de la CI** : dix visites, tout au rang 20 au jour 26 dans l'un d'eux, pour 25 au plus. Avec le concours, les huit mondes tiennent. L'énergie ne sort donc pas sans lui.
+
+Lots du concours : 10 coffres et 5 heures de production au premier, puis 4, 4, 3 et 2 heures. **Les 14 % sont en partie de la chance** : 88 autres mondes donnent 49 %. Sur les 176 réunis : 32 %, contre 22 % avant ; tout au rang 20 aux
+jours 23,3 et 23,7. L'énergie seule n'a pas été jouée sur les 88 autres. Ces mesures paient le « meilleur tueur », que la première étape du concours ne paie pas encore.
+
+Trois robots « sans limite », qui attaquent tant qu'il reste de l'énergie, ont été ajoutés pour l'étude. Attaques par jour, jours 8 à 20, neuf mondes, et puissance finale, 17 mondes (neuf à quatre visites) :
+
+| Sans limite    | attaques par jour | puissance finale  |
+| -------------- | ----------------- | ----------------- |
+| dix visites    | 13,2 → 31,3       | 323 000 → 491 000 |
+| quatre visites | 11,8 → 22,9       | 265 000 → 333 000 |
+| deux visites   | 5,6 → 12,5        | 146 000 → 213 000 |
+
+Les robots habituels gardent leur nombre d'attaques et leur puissance : dix visites sans attaque, 197 000 → 198 000.
+
+Autres effets, mêmes robots sans limite, neuf mondes, avant → maintenant ; pillage aux jours 8 à 20 :
+
+| Sans limite                    | dix visites        | quatre visites     | deux visites      |
+| ------------------------------ | ------------------ | ------------------ | ----------------- |
+| ATP et lipides pillés par jour | 1,4 → 3,2 millions | 1,2 → 2,0 millions | 0,5 → 1,0 million |
+| niveau du meilleur héros       | 12,1 → 15,7        | 8,9 → 12,8         | 5,9 → 9,1         |
+| essences de combat, par saison | 128 → 163          | 123 → 148          | 118 → 143         |
+| rivaux différents attaqués     | 57 → 89            | 49 → 77            | 47 → 82           |
+
+Chaque rival battu pour la première fois donne un accélérateur. Le grand pilleur, à six attaques : essences 114 → 126, même butin à peu près.
+**Deux visites tout en attaques battent dix visites sans attaque dans 84 % des duels, au lieu de 5 %.**
+
+**À surveiller.** Le grand pilleur finit un jour plus tard ; la cause n'est pas isolée. Les protéines dorment à la fin chez qui attaque sans limite à dix visites (68 000 → 347 000). Dix visites sans attaque : la faim touche 2 parties
+sur 17 au lieu de 0, trop peu pour conclure. Un humain peut être pillé plus vite : la limite par semaine ne change pas pour ses ressources, et ses troupes perdues n'en ont pas.
+
+**Pas mesuré :** l'énergie achetée à la boutique d'alliance, qu'aucun robot n'achète : 150 crédits pour 5 points, sans limite, soit 35 à 50 points par jour avec les dons et les aides, et jusqu'à 70 avec la recherche des dons au plus haut.
+Les 31 attaques par jour ne sont donc pas un maximum. Ni les pillages entre humains, un robot qui chasse d'abord pendant le premier jour, une armée géante dont le joueur s'arrête.
+
+**Pour rejouer :** `C:/Users/thier/Desktop/origins-27/reports/energie-moins-chere/mesures` et `…/concours-trois-jours/mesures/energie`, hors du dépôt.

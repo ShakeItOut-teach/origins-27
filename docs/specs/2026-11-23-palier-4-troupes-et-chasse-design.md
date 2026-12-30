@@ -64,7 +64,7 @@ les combats entre joueurs du palier 5.
 - Elles apparaissent sur la goutte comme les lieux : proches, moyennes, lointaines. Plus c'est
   loin, plus la proie est grosse et plus elle rapporte.
 - Comme les lieux, une proie chassée met un moment à revenir _pour vous_.
-- Une chasse coûte de l'énergie, comme une expédition.
+- Une chasse coûte un demi-point d'énergie, proche ou lointaine (ADR 0272).
 - **Trois sorties en même temps**, récoltes, chasses et attaques mélangées librement, jamais deux
   vers la même proie (ADR 0161).
 

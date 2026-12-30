@@ -26,7 +26,7 @@ const CHANGE = `${SLOW}
   state.move = more.move ? { ...more.move.cell, ...soon(more.move.hours) } : state.move;
   state.alliance = null;
   state.zone = 0;
-  state.energy = 10;
+  state.energy = 20;
   state.sorties = JSON.parse(localStorage.getItem("essai-sorties") ?? "[]").map(({ hours = {}, ...sortie }) => ({
     outcome: null,
     cancelled: false,

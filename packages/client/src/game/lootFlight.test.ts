@@ -18,6 +18,11 @@ describe("le butin d'un coffre qui vole vers les compteurs", () => {
     ]);
   });
 
+  it("cinq points d'énergie lancent quatre grains, comme avant les demi-points (ADR 0272)", () => {
+    const chest = { ...loot, sugar: 0, proteins: 0, energy: 10 };
+    expect(lootLaunches(chest, () => ({ x: 0, y: 0 })).map(({ grains }) => grains)).toEqual([4]);
+  });
+
   it("prévient ceux qui écoutent, et plus après qu'ils ont cessé", () => {
     const heard: number[] = [];
     const stop = onLootHome((launches) => heard.push(launches.length));

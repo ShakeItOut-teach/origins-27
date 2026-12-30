@@ -36,7 +36,7 @@ const CHESTS = {
   "coffre-sans": [chest("league", 1)],
   "coffres-ensemble": [
     chest("league", 0, { heroChests: 5 }),
-    chest("quest", 0, { energy: 3, boosts: 2 }),
+    chest("quest", 0, { energy: 6, boosts: 2 }),
     chest("league", 0, { heroChests: 3 }),
     chest("league", 1),
   ],

@@ -104,7 +104,7 @@ export const enCell = {
   "counter.cap": "max {n}",
   "counter.of": "/{n}",
   "count.outOf": "{n}\u00A0/\u00A0{max}",
-  "counter.energyNext": "+1 · {t}",
+  "counter.energyNext": "+{n} · {t}",
   "label.cell": "Your cell",
 
   "unit.seconds": "s",

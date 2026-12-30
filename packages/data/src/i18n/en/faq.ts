@@ -55,5 +55,5 @@ export const enFaq: Record<keyof typeof frFaq, string> = {
     "Every day but the last, {leagueHours} hours of production of the middle cell of your league.",
   "faq.Contest.q": "What does the contest give?",
   "faq.Contest.a":
-    "Except in the last, the top {contestTop} win {contestLow} to {contestHigh} hours of production of the ocean’s middle cell. The top {contestChestTop} win hero chests.",
+    "With at least one point: resources and boosters for the top {contestTop}, hero chests for the top {contestChestTop}. The contest page gives the amounts.",
 };

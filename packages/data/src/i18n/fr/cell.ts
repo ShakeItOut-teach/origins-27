@@ -105,7 +105,7 @@ export const frCell = {
   "counter.cap": "max {n}",
   "counter.of": "/{n}",
   "count.outOf": "{n}\u00A0/\u00A0{max}",
-  "counter.energyNext": "+1 · {t}",
+  "counter.energyNext": "+{n} · {t}",
   "label.cell": "Votre cellule",
 
   "unit.seconds": "s",

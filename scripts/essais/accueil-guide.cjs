@@ -186,7 +186,7 @@ async function still(browser) {
 
 const GAME_DAY = `${FROZEN}
   state.now = Date.now();
-  Object.assign(state, { worldSeed: 27, slot: 4, alliance: null, zone: 0, energy: 10, sorties: [] });
+  Object.assign(state, { worldSeed: 27, slot: 4, alliance: null, zone: 0, energy: 20, sorties: [] });
   Object.assign(state.troops, { hunter: 60, armored: 60, swift: 60 });
   Object.assign(state.organelles, { nursery: 6, symbiosome: 1, receptor: 3, reticulum: 2, ribosome: 3, plasmid: 6, vacuole: 6 });
   Object.assign(state.resources, { sugar: 3e9, bricks: 3e9, proteins: 3e8 });

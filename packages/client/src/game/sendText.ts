@@ -1,7 +1,8 @@
 import { nextSpyAt, raidEnergy } from "@o27/core";
 import type { PlayerState } from "@o27/core";
+import { formatEnergy } from "./energyText";
 import type { Guard } from "./targetForecast";
-import { fillText, formatCount, formatDuration, translate } from "./text";
+import { fillText, formatDuration, translate } from "./text";
 import type { Lang } from "./text";
 import { tutorialText } from "./tutorial";
 
@@ -27,7 +28,7 @@ export function firstRaidOffer(state: PlayerState, lang: Lang): SendOffer | unde
     ? undefined
     : {
         word: translate(lang, "action.raidOffered"),
-        energy: formatCount(raidEnergy(state), lang),
+        energy: formatEnergy(raidEnergy(state), lang),
       };
 }
 

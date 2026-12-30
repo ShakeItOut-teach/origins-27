@@ -3,6 +3,7 @@ import type { PlayerState } from "@o27/core";
 import { ALLIANCE_SHOP_IDS, BALANCE } from "@o27/data";
 import type { AllianceShopId, Order, TextKey } from "@o27/data";
 import { DISCORD_URL } from "../game/config";
+import { formatEnergy } from "../game/energyText";
 import { formatCountdown, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { bannerLabel } from "../game/banner";
@@ -14,7 +15,7 @@ function shopLabel(lang: Lang, item: AllianceShopId): string {
   const text = translate(lang, `alliance.shop.${item}`);
   switch (item) {
     case "energy":
-      return text.replace("{n}", String(RULES.shop.energy.amount));
+      return text.replace("{n}", formatEnergy(RULES.shop.energy.amount, lang));
     case "ration":
       return text.replace("{n}", String(RULES.shop.ration.proteins));
     case "shield":

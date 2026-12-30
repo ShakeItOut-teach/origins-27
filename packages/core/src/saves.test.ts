@@ -38,6 +38,7 @@ import {
   SAVE_V33,
 } from "./saves.fixture";
 import {
+  inHalfPoints,
   renumbered,
   inThisVersion,
   withDuration,
@@ -110,7 +111,7 @@ describe("les sauvegardes figées se relisent toujours (B-20)", () => {
     expect(state.place).toBeNull();
     expect(state.move).toBeNull();
     const again = JSON.parse(serializeState(state)) as Record<string, unknown>;
-    const before = JSON.parse(SAVE_V11) as Record<string, unknown>;
+    const before = JSON.parse(inHalfPoints(SAVE_V11)) as Record<string, unknown>;
     const { expedition, hunt, taming, raid, companion, boosts, ...kept } = before;
     expect([expedition, hunt, taming, raid, companion, boosts]).toEqual([
       null,

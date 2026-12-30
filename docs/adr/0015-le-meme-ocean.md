@@ -10,6 +10,8 @@ Complétée par l'ADR 0259 (29/12/2026) : le concours de la semaine aussi se jug
 
 Complétée par l'ADR 0261 (29/12/2026) : la vitrine garde aussi la progression aux concours finis.
 
+Complétée par l'ADR 0271 (30/12/2026) : un concours dure trois jours ; pendant les jours sans concours, la vitrine porte le numéro du suivant.
+
 ## Contexte
 
 Le propriétaire a choisi le monde hybride (`docs/veille/2026-11-25-bilan-jeux-comparables.md`,

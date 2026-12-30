@@ -369,7 +369,6 @@ function settleTurn(step: Step, at: number): Step {
   const enlisted = ensureAlliance(tiers.state, at);
   // Un chantier qui démarre dans une alliance : l'aide part toute seule.
   const joined = autoHelp(enlisted.state, at);
-  // Le concours de la semaine : on y entre, et chaque semaine qui s'achève est jugée à minuit.
   const allied = contestStep(joined.state, at);
   const events = [
     ...step.events,

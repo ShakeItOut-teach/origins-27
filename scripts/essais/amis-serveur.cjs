@@ -45,7 +45,7 @@ async function makeStates() {
       return { ...card, ...face(index), scores, tier: 9 };
     });
     const harvests = { 1: 0, 3: 2, 4: 5 }[tier] ?? 200;
-    const shown = { ...mine, tier, energy: 10, counters: { ...mine.counters, harvests } };
+    const shown = { ...mine, tier, energy: 20, counters: { ...mine.counters, harvests } };
     return core.withCrowd(shown, { cards });
   };
   const withChests = (made, { count, gives }) => {

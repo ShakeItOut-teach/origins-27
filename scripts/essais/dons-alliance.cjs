@@ -40,7 +40,7 @@ const stateOf = ({ stock = [8640, 6180], tech = {}, given = 5, points = 460, cha
   ${FROZEN}
   state.now = Date.now();
   state.seasonStart = state.now - 13 * 86_400_000 - 67_680_000;
-  Object.assign(state, { zone: 0, energy: 10, worldSeed: 27, slot: 120, troopRank: 3 });
+  Object.assign(state, { zone: 0, energy: 20, worldSeed: 27, slot: 120, troopRank: 3 });
   Object.assign(state, { construction: null, buildQueue: [], rankResearch: null, training: null });
   Object.assign(state.organelles, {
     ...{ nucleus: 12, mitochondrion: 11, vacuole: 11, cilia: 10, ribosome: 11, nursery: 10 },

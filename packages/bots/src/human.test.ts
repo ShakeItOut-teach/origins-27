@@ -44,6 +44,9 @@ function starsOf(heroes: Heroes) {
   return { amberEarned, possible, full };
 }
 
+const { openings, restFrom } = BALANCE.contest.calendar;
+const CONTEST_ENDS = [...openings.slice(1), restFrom];
+
 describe("les évolutions comptées au maximum par les jalons du robot", () => {
   it("une réduction au plancher compte, une évolution sous le maximum non", () => {
     const base = createPlayer(7, 1_800_000_000_000, 1_800_000_000_000, { worldSeed: 27, slot: 4 });
@@ -268,7 +271,7 @@ describe("une saison au rythme humain (dix connexions par jour)", () => {
     expect(heroChestsEarned).toBeGreaterThan(HEROES.arrivalChests + nucleus);
     const farmer = HEROES.arrivalChests + HUMAN_TEN_A_DAY.days * ALL_TASKS_PER_DAY + nucleus;
     expect(contestHeroChests).toBeGreaterThan(0);
-    const firstInContests = 3 * (BALANCE.contest.topChests[0] ?? 0);
+    const firstInContests = CONTEST_ENDS.length * (BALANCE.contest.prizes.topChests[0] ?? 0);
     expect(heroChestsEarned - contestHeroChests).toBeLessThan(farmer);
     expect(heroChestsEarned).toBeLessThan(farmer + firstInContests);
     expect(heroChestsEarned).toBeGreaterThan(
@@ -304,15 +307,15 @@ describe("une saison au rythme humain (dix connexions par jour)", () => {
       expect(season.chests).toBe(372);
     });
 
-    it("premier aux trois concours qui servent : 402 coffres, et les essences seules ne suffisent toujours pas (ADR 0262)", () => {
-      const { days, topChests } = BALANCE.contest;
-      const contests = (day: number) => Math.min(3, Math.floor((day - 1) / days));
+    it("premier aux huit concours : 452 coffres, et les essences seules ne suffisent toujours pas (ADR 0262)", () => {
+      const { topChests } = BALANCE.contest.prizes;
+      const contests = (day: number) => CONTEST_ENDS.filter((end) => end <= day).length;
       const top = seasonHeroes(400, {
         ...rhythm,
         chestsBy: (day) => rhythm.chestsBy(day) + (topChests[0] ?? 0) * contests(day),
       });
-      expect(top.chests).toBe(402);
-      expect(top.guaranteedLegendaries + top.guaranteedMythics).toBe(7);
+      expect(top.chests).toBe(452);
+      expect(top.guaranteedLegendaries + top.guaranteedMythics).toBe(8);
       expect(top.legendaryByEssences).toBeLessThanOrEqual(5);
       expect(top.mythicByEssences).toBe(0);
     });

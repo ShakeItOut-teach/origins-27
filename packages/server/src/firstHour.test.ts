@@ -25,6 +25,7 @@ const HOUR_MS = BALANCE.energy.firstRefillSeconds * 1000;
 const PAUSE_MS = BALANCE.energy.firstRefillPauseSeconds * 1000;
 const WITHIN_MS = BALANCE.energy.firstRefillWithinSeconds * 1000;
 const MINUTE = 60_000;
+const LOW = 3 * BALANCE.energy.perPoint;
 const PLAYER = "joueur-alice";
 const [PLACE] = visiblePlaces(27, 0);
 
@@ -72,10 +73,10 @@ describe("la première heure, tenue par le serveur", () => {
     await handleState(deps, PLAYER);
     expect((await stateOf()).energyAt).toBe(BIRTH + PAUSE_MS);
     expect(leftOf(await stateOf())).toBe(HOUR_MS);
-    await put({ tier: 4, energy: 3 });
+    await put({ tier: 4, energy: LOW });
     const reply = await order(1, harvest);
     expect(reply).toMatchObject({ outcome: { ok: true } });
-    expect((await stateOf()).energy).toBe(COST > 0 ? BALANCE.energy.max : 3);
+    expect((await stateOf()).energy).toBe(COST > 0 ? BALANCE.energy.max : LOW);
     const once = await stateOf();
     expect(await order(1, harvest)).toMatchObject({ replayed: true });
     expect(await stateOf()).toEqual(once);
@@ -194,13 +195,13 @@ describe("la première heure, tenue par le serveur", () => {
   });
 
   it("compte un remplissage au départ d'une sortie, jamais un rappel ni après l'heure", () => {
-    const before = { ...createPlayer(7, SEASON, BIRTH, { worldSeed: 27, slot: 0 }), energy: 3 };
+    const before = { ...createPlayer(7, SEASON, BIRTH, { worldSeed: 27, slot: 0 }), energy: LOW };
     const trip = { type: "expedition" } as unknown as PlayerState["sorties"][number];
     const full = { ...before, energy: BALANCE.energy.max };
     const away = { ...full, sorties: [trip] };
     expect(refillMeasure(before, away)).toEqual({ hourRefill: 1 });
     expect(refillMeasure({ ...before, sorties: [trip] }, away)).toEqual({});
-    expect(refillMeasure(before, { ...away, energy: 2 })).toEqual({});
+    expect(refillMeasure(before, { ...away, energy: LOW - 1 })).toEqual({});
     const later = { ...before, energyAt: before.now, firstHour: null };
     expect(refillMeasure(later, away)).toEqual({});
   });
@@ -218,7 +219,7 @@ describe("la première heure, tenue par le serveur", () => {
       [{ energyAt: at - 1, firstHour: { leftMs: 1, endsBy: at } }, ["hourLost"]],
       [{ energyAt: at - 1, presence }, []],
     ] as const) {
-      const ready = { ...born, tier: 4, energy: 3, ...change };
+      const ready = { ...born, tier: 4, energy: LOW, ...change };
       const etat = JSON.parse(serializeState(ready)) as unknown;
       const t = setup();
       t.states.set(player, { etat, version: 1 });
@@ -288,7 +289,9 @@ describe("la récolte automatique d'une absence se compte (C-17, ADR 0236)", () 
     );
     const back = advance(left, BIRTH + 8 * 3_600_000).state;
     const trips = back.counters.mapHarvests - left.counters.mapHarvests;
-    expect(trips).toBeGreaterThan(BALANCE.energy.max - BALANCE.energy.autoKept);
+    expect(trips).toBeGreaterThan(
+      (BALANCE.energy.max - BALANCE.energy.autoKept) / BALANCE.energy.perPoint,
+    );
     expect(autoBackMeasure(left, back, true)).toEqual({ autoBack: 1, autoBackTrips: trips });
     expect(autoBackMeasure(left, { ...left, now: back.now }, true)).toEqual({ autoBack: 1 });
     expect(autoBackMeasure(left, back, false)).toEqual({});

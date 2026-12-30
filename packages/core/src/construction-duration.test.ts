@@ -73,7 +73,7 @@ describe("un chantier garde la durée qu'il avait au démarrage", () => {
 });
 
 describe("l'exemple figé de la version 52 : la durée du chantier (B-20)", () => {
-  it("se relit et se réécrit à l'identique, même quand un gène pris depuis raccourcit le niveau", () => {
+  it("se relit et ne change que d'unité d'énergie, même quand un gène pris depuis raccourcit le niveau", () => {
     expect(SAVE_V52).toContain('"version":52');
     expect(SAVE_V52).toContain(WORKS);
     const state = deserializeState(SAVE_V52);
@@ -81,7 +81,7 @@ describe("l'exemple figé de la version 52 : la durée du chantier (B-20)", () =
     expect(levelDuration(state, "plasmid", 3)).toBeLessThan(168_075);
     expect(state).toMatchObject({ startBoostMs: 2_700_000, autoNext: "-2:3" });
     expect(state.heroes.essences?.followed).toBe("heros-mosasaure");
-    expect(serializeState(state)).toBe(SAVE_V52);
+    expect(serializeState(state)).toBe(renumbered(SAVE_V52, 52));
     expect(deserializeState(serializeState(state))).toEqual(state);
   });
 

@@ -24,7 +24,7 @@ import {
   sortiesOf,
 } from "@o27/core";
 import type { PlayerState } from "@o27/core";
-import { BALANCE, ORGANELLE_IDS, STRONG_AGAINST, TROOP_IDS } from "@o27/data";
+import { BALANCE, energyShown, ORGANELLE_IDS, STRONG_AGAINST, TROOP_IDS } from "@o27/data";
 import type { Order, OrganelleId } from "@o27/data";
 import { countEvents, emptyTally } from "./tally";
 import { genesToChoose } from "./genes";
@@ -379,7 +379,7 @@ export function simulate(
     huntsWon: state.counters.huntsWon,
     firstRaidSeconds,
     fewestTroopsAfterHunt: fewestTroops,
-    energyLeft: state.energy,
+    energyLeft: energyShown(state.energy),
     lootGained: Math.floor(lootGained / 1_000_000),
     lootLost: Math.floor(lootLost / 1_000_000),
     longestStuckSeconds: longestStuck,

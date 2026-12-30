@@ -155,7 +155,7 @@ describe("un invité présent se voit comme un vrai joueur", () => {
     }
   });
 
-  it("au concours de la semaine, jusqu'au dernier des dix", () => {
+  it("au concours, jusqu'au dernier des dix", () => {
     const week = contestBoard(host)?.week;
     if (week === undefined) throw new Error("concours attendu");
     const cards = GUEST_SLOTS.map((slot) => ({ ...humanCard(guest(slot)), week, contest: 1e12 }));

@@ -1,5 +1,6 @@
 import type { PlayerState, Report } from "@o27/core";
 import type { Order, OrganelleId, TextKey } from "@o27/data";
+import { formatEnergy } from "../game/energyText";
 import { noteGesture } from "../game/gestures";
 import { againChoiceKept, againRefusal, foeOf, missingForce } from "../game/journal";
 import { foeOnlyText } from "../game/reportText";
@@ -58,7 +59,7 @@ export function StoryNext({ state, lang, report, revenge = null, onClose, ...act
           {t("reports.again")}
           <span className="cost" data-testid="journal-again-energy">
             <EnergyIcon />
-            {again.energy}
+            {formatEnergy(again.energy, lang)}
           </span>
         </button>
       )}

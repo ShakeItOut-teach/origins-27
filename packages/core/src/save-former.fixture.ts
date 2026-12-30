@@ -135,9 +135,24 @@ export function withDuration(text: string, read: PlayerState): string {
   });
 }
 
+const LAST_IN_WHOLE_POINTS = 53;
+
+const energyTimes = (save: string, factor: number): string =>
+  save.replace(/"energy":(\d+)/g, (_, held) => `"energy":${String(Number(held) * factor)}`);
+
+export function inHalfPoints(former: string): string {
+  const { version } = JSON.parse(former) as { readonly version: number };
+  return version > LAST_IN_WHOLE_POINTS ? former : energyTimes(former, 2);
+}
+
+export const inWholePoints = (save: string): string => energyTimes(save, 0.5);
+
 export function inThisVersion(former: string): string {
   return withoutJunctions(
-    withFirstRaid(former).replace(/("sharedUpkeep":\d+)\}/, '$1,"donations":0,"helping":0}'),
+    withFirstRaid(inHalfPoints(former)).replace(
+      /("sharedUpkeep":\d+)\}/,
+      '$1,"donations":0,"helping":0}',
+    ),
   )
     .replace(/("junctions":\d+)\}/g, '$1,"spliceosome":0}')
     .replace(

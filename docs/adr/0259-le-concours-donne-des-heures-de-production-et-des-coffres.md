@@ -10,6 +10,8 @@ comptent encore les siens.
 
 Changé en partie par l'ADR 0263 (29/12/2026) : la page commence par le nom du concours et son « ? », qui dit les points ; ce « ? » reste au dernier concours, sans celui des récompenses.
 
+Changée en partie par l'ADR 0271 (30/12/2026) : un concours dure trois jours, donne moins de ressources et d'accélérateurs, et le dernier paie aussi ; les coffres de héros ne changent pas. Le détour du concours sert trois fois dans une saison neuve, au lieu d'une.
+
 ## Contexte
 
 Le premier du concours gagnait 1 500 sucres, 1 000 briques et 300 protéines, toute la saison. Au jour 21, une cellule du milieu de

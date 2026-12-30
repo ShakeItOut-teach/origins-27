@@ -15,6 +15,7 @@ import {
   frUpdatesScience,
 } from "@o27/data/updates";
 import type { UpdateId, UpdateTextKey } from "@o27/data/updates";
+import { formatEnergy } from "./energyText";
 import { noteGesture } from "./gestures";
 import { fillText, isScience, pickText, translate } from "./text";
 import type { Lang, WordSets } from "./text";
@@ -71,18 +72,28 @@ const FIGURES = {
   human: HEROES.experience.timesHuman,
   giant: HEROES.experience.timesLeviathan,
   leagueHours: BALANCE.leagueReward.productionHours,
-  contestTop: BALANCE.contest.top,
-  contestLow: TUTORIAL_VALUES.contestLow ?? 0,
-  contestHigh: TUTORIAL_VALUES.contestHigh ?? 0,
-  contestChestTop: BALANCE.contest.topChests.length,
-  contestMost: BALANCE.contest.topChests[0] ?? 0,
+  contestDays: TUTORIAL_VALUES.contestDays ?? 0,
+  ...{ contestTop: 50, contestLow: 2, contestHigh: 8, contestChestTop: 9, contestMost: 10 },
+  ...{ contestEndDay: 1, contestEndHour: 16, contestEndMinute: 54, contestFormerDay: 5 },
   dearFrom: BALANCE.organelles.nucleus.maxLevel + 1,
   slowFrom: BALANCE.higherRanks.late?.fromLevel ?? BALANCE.higherRanks.maxLevel,
   boostStart: BALANCE.boost.startMinutes,
-  energyKept: BALANCE.energy.autoKept,
   autoAway: BALANCE.expedition.autoAwayHours,
   hourWithin: BALANCE.energy.firstRefillWithinSeconds / 3600,
   meal: `1/${String(HEROES.devourLevelDivisor)}`,
+};
+
+const energyFigures = (lang: Lang): Readonly<Record<string, string>> => ({
+  energyKept: formatEnergy(BALANCE.energy.autoKept, lang),
+  energyMax: formatEnergy(BALANCE.energy.max, lang),
+  energyStep: formatEnergy(1, lang),
+  huntEnergy: formatEnergy(Math.max(...BALANCE.hunt.bands.map((band) => band.energy)), lang),
+  raidEnergy: formatEnergy(BALANCE.rivals.raid.energy, lang),
+});
+
+const ENERGY_FIGURES: Readonly<Record<Lang, Readonly<Record<string, string>>>> = {
+  fr: energyFigures("fr"),
+  en: energyFigures("en"),
 };
 
 /**
@@ -90,7 +101,10 @@ const FIGURES = {
  * dans le mode de mots du joueur : « Réticulum » ou « Réticulum rugueux » (G-34).
  */
 export function updateText(lang: Lang, id: UpdateId, real: boolean = isScience()): string {
-  const text = fillText(pickText(NOTE_TEXTS, lang, `update.${id}`, real), FIGURES);
+  const text = fillText(pickText(NOTE_TEXTS, lang, `update.${id}`, real), {
+    ...FIGURES,
+    ...ENERGY_FIGURES[lang],
+  });
   const organelle = NOTES.get(id)?.organelle;
   if (organelle === undefined) return text;
   return text.replace("{organelle}", translate(lang, `organelle.${organelle}.name`, real));

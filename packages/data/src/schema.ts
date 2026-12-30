@@ -91,9 +91,9 @@ const BalanceFields = z.strictObject({
     swarming: MutationSchema,
   } satisfies Record<(typeof MUTATION_IDS)[number], unknown>),
   geneGrid: GeneGridSchema,
-  /** L'énergie limite les expéditions. Elle se regagne toute seule, un point à la fois. */
   energy: z
     .strictObject({
+      perPoint: positiveInt,
       max: positiveInt,
       regenSeconds: positiveInt,
       firstRefillSeconds: positiveInt,
@@ -108,6 +108,9 @@ const BalanceFields = z.strictObject({
           energy.firstRefillSeconds <= energy.firstRefillWithinSeconds,
         { message: "énergie : la pause tient dans l'heure, et l'heure dans son délai" },
       ),
+      z.refine((energy) => [energy.max, energy.autoKept].every((n) => n % energy.perPoint === 0), {
+        message: "énergie : la jauge et la réserve gardée sont des points entiers",
+      }),
     ),
   expedition: z.strictObject({
     autoAwayHours: positiveInt,

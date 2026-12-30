@@ -4,7 +4,7 @@ Date : 2026-12-28 · État : acceptée pour la demande citée (propriétaire, 27
 confirmer. Branche `premiere-attaque-offerte`. Complète l'ADR 0068 (les tutos). S'appuie sur l'ADR 0070 (la récompense d'un tuto)
 et l'ADR 0235 (la petite cellule), qui ne changent pas. Change en partie l'ADR 0092 (point 2 : le cadre d'un rival fait 4 px, posé sur son
 filet ; au clavier, le cadre prend la couleur du focus et ne respire plus). La partie gardée passe de la version 45 à la 46
-(B-20, C-16) ; rien sur la base de données, aucune dépendance.
+(B-20, C-16) ; rien sur la base de données, aucune dépendance. Changée en partie par l'ADR 0272 (30/12/2026) : les attaques suivantes coûtent 1 énergie, plus 2.
 
 ## Contexte
 
@@ -44,7 +44,7 @@ Le petit cadeau du tuto (ADR 0070) n'en dépend pas et ne change pas : il vient 
 | -------------------------------------------------- | ------------------------------------------------- |
 | Nouveau                                            | offerte                                           |
 | En cours de partie, jamais attaqué                 | offerte                                           |
-| En cours de partie, tuto récompensé ou attaque vue | 2 énergie                                         |
+| En cours de partie, tuto récompensé ou attaque vue | 2 énergie (1 depuis l'ADR 0272)                   |
 | « Non merci », ou tuto passé, jamais attaqué       | offerte, sans cadeau (ADR 0235)                   |
 | « J'ai déjà joué » (une saison d'avant)            | offerte, comme à tout le monde ; le cadeau à part |
 | Saison nouvelle                                    | offerte de nouveau : la partie repart de zéro     |
@@ -76,9 +76,9 @@ La règle tient en une phrase pour le joueur : **la première attaque de la sais
 Le serveur compte deux gestes, par jour et par palier, sans le joueur (`server/firstRaidMeasure.ts`, C-17) :
 
 - `raidFirst` : une attaque offerte est partie ;
-- `raidFirstTired` : elle est partie avec moins de 2 points d'énergie. L'ancien prix l'aurait bloquée.
+- `raidFirstTired` : elle est partie sans de quoi payer une attaque ordinaire, soit moins de 2 points avant l'ADR 0272 et moins de 1 depuis. Sans l'offre, elle aurait été bloquée.
 
-La part de `raidFirstTired` dit si l'énergie bloquait vraiment. Celle des tutos finis (`tutoGoAttack`, `tutoOkAttack`, `tutoNoAttack`) ne le dit pas : elle
+La part de `raidFirstTired` dit si l'énergie bloquait vraiment. Son seuil a changé avec l'ADR 0272 : les chiffres d'avant et d'après ne se comparent pas. Celle des tutos finis (`tutoGoAttack`, `tutoOkAttack`, `tutoNoAttack`) ne le dit pas : elle
 monte aussi parce qu'une attaque déjà rentrée finit maintenant le tuto. Les refus `noEnergy` ne disent rien non plus : le bouton éteint n'envoyait aucun ordre.
 
 ## Écarté

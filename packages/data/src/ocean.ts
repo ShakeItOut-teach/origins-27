@@ -160,7 +160,7 @@ export const OCEAN = {
     load: { sugarCluster: 300, debris: 100, carcass: 20 },
     sugarPercent: 45,
     bricksPercent: 40,
-    energy: 2,
+    energy: 4,
     secondsPerCell: 12,
     minSeconds: 60,
     /**

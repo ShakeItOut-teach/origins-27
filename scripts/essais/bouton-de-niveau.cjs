@@ -36,7 +36,7 @@ const stateOf = ({ levels = {}, amounts = RICH, change = "", day = 19 }) => `${S
   state.now = Date.now();
   state.seasonStart = state.now - ${String(day)} * 86_400_000 - ${String(5 * HOUR)};
   state.zone = 0;
-  state.energy = 10;
+  state.energy = 20;
   state.troopRank = 5;
   state.mutations = ["swiftCilia", "thickWall"];
   state.construction = null;

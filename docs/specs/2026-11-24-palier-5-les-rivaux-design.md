@@ -55,8 +55,8 @@ de la saison** : un voisin facile le jour 2 ne l'est plus le jour 10.
 
 ### Attaquer
 
-- Même mécanique que la chasse : groupe choisi, trajet, combat, retour. 2 points d'énergie, 0 pour la
-  première attaque de la saison (ADR 0241).
+- Même mécanique que la chasse : groupe choisi, trajet, combat, retour. 1 point d'énergie (ADR 0272), 0 pour
+  la première attaque de la saison (ADR 0241).
 - Les chances se calculent comme à la chasse ; la cellule du bon type compte double.
 - **Toucher pendant le combat ajoute 15 points de chance. Il ne rend pas la victoire certaine**
   (c'est la différence avec la chasse, annoncée lors du palier 4).

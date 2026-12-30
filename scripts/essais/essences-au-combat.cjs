@@ -309,7 +309,7 @@ function visitOf({ core, build }, scene) {
   const rival = rivalOf(core, state, scene.rival === "human" || scene.friends === true);
   const since = card ? 10 * 60_000 : 0;
   const made = {
-    ...{ ...state, nextRaidAt: null, chests: [], energy: 10 },
+    ...{ ...state, nextRaidAt: null, chests: [], energy: 20 },
     troops: { ...state.troops, hunter: 60, armored: 40 },
     organelles: { ...state.organelles, symbiosome: 3, nursery: 8, receptor: 4 },
     resources: { sugar: 9000 * MICRO, bricks: 9000 * MICRO, proteins: 900 * MICRO },

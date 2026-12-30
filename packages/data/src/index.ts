@@ -4,6 +4,8 @@ export * from "./orders";
 export * from "./requests";
 export { AbsenceReadSchema } from "./absence";
 export { BALANCE } from "./balance";
+export type { ContestPrizes } from "./contest";
+export { energyShown } from "./energy";
 export { STRONG_AGAINST } from "./troops";
 export { RIVAL_CHARACTERS } from "./rivals";
 export type { RivalCharacter } from "./rivals";

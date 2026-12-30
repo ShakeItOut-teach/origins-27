@@ -37,6 +37,8 @@ const HOUR = 60 * MINUTE;
 const KEPT = BALANCE.energy.autoKept;
 const MAX = BALANCE.energy.max;
 const REGEN = BALANCE.energy.regenSeconds * 1000;
+const POINT = BALANCE.energy.perPoint;
+const RETRY = 20 * MINUTE;
 const AWAY = BALANCE.expedition.autoAwayHours * HOUR;
 const WORLD = { worldSeed: 27, slot: 4 };
 const PLACES = visiblePlaces(WORLD.worldSeed, WORLD.slot);
@@ -161,8 +163,8 @@ describe("la récolte automatique garde de l'énergie et repart seule (ADR 0236)
 
   it("le joueur récolte dès qu'il a l'énergie, et la suite s'enchaîne jusqu'à la réserve gardée", () => {
     const state = waiting();
-    const later = advance(state, state.energyAt + 2 * REGEN).state;
-    expect(later.energy).toBe(KEPT + 2);
+    const later = advance(state, state.energyAt + 2 * POINT * REGEN).state;
+    expect(later.energy).toBe(KEPT + 2 * POINT);
     expect(later.sorties).toEqual([]);
     const gone = sent(later);
     const [trip] = sortiesOf(gone, "expedition");
@@ -172,7 +174,7 @@ describe("la récolte automatique garde de l'énergie et repart seule (ADR 0236)
   });
 
   it("allumée pendant une récolte, elle s'enchaîne au retour sans attendre l'énergie pleine", () => {
-    const off = sent(gatherer({ autoHarvest: false, energy: KEPT + 2 }));
+    const off = sent(gatherer({ autoHarvest: false, energy: KEPT + 2 * POINT }));
     const on = ok(off, { type: "setAutoHarvest", on: true });
     const [trip] = sortiesOf(on, "expedition");
     const back = trip?.returnsAt ?? 0;
@@ -239,7 +241,7 @@ describe("la récolte automatique garde de l'énergie et repart seule (ADR 0236)
     const home = advance(waiting(gatherer(FED)), NOW + 3 * DAY_MS).state;
     expect(home).toMatchObject({ energy: MAX, sorties: [] });
     expect(departures(home, home.now + DAY_MS)).toEqual([]);
-    const [at] = departures(stampPresence(home, home.now), home.now + REGEN);
+    const [at] = departures(stampPresence(home, home.now), home.now + RETRY);
     expect(at).toBeGreaterThan(home.now);
   });
 
@@ -275,7 +277,7 @@ describe("la récolte automatique garde de l'énergie et repart seule (ADR 0236)
       return turns(on, NOW + days * DAY_MS) - turns(off, NOW + days * DAY_MS);
     };
     expect(extra(20)).toBeLessThanOrEqual(extra(2));
-    expect(extra(20)).toBeLessThanOrEqual((5 * AWAY) / REGEN);
+    expect(extra(20)).toBeLessThanOrEqual((5 * AWAY) / RETRY);
   });
 });
 
@@ -294,7 +296,7 @@ describe("une relance manquée se retente toutes les vingt minutes (ADR 0236)", 
     return stampPresence({ ...state, energy: MAX, autoNext: NEAR }, state.now);
   };
   const soon = (state: PlayerState): void => {
-    const [at] = departures(state, state.now + REGEN);
+    const [at] = departures(state, state.now + RETRY);
     expect(at).toBeGreaterThan(state.now);
   };
 
@@ -316,7 +318,7 @@ describe("une relance manquée se retente toutes les vingt minutes (ADR 0236)", 
     if (training === null) throw new Error("naissance attendue");
     const back = fullAt(state);
     const born = { ...state, placeReadyAt: {}, training: { ...training, nextAt: back } };
-    const [at] = departures(born, back + REGEN);
+    const [at] = departures(born, back + RETRY);
     expect(at).toBeGreaterThanOrEqual(back);
   });
 
@@ -339,7 +341,7 @@ describe("une relance manquée se retente toutes les vingt minutes (ADR 0236)", 
   it("le sucre mangé par les cellules filles rouvre la récolte, d'un bond ou par petits pas", () => {
     const state = stocked(ready());
     const whole = departures(state, NOW + HOUR);
-    expect(whole[0]).toBeLessThanOrEqual(NOW + REGEN);
+    expect(whole[0]).toBeLessThanOrEqual(NOW + RETRY);
     let parts = state;
     const steps: number[] = [];
     for (let minute = 1; minute <= 60; minute += 1) {
@@ -356,7 +358,7 @@ describe("une relance manquée se retente toutes les vingt minutes (ADR 0236)", 
       turns(full, NOW + days * DAY_MS) -
       turns({ ...full, autoHarvest: false, autoNext: null }, NOW + days * DAY_MS);
     expect(departures(full, NOW + DAY_MS)).toEqual([]);
-    expect(extra(1)).toBeLessThanOrEqual(AWAY / REGEN);
+    expect(extra(1)).toBeLessThanOrEqual(AWAY / RETRY);
     expect(extra(20)).toBe(extra(1));
   });
 });

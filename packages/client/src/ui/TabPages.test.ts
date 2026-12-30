@@ -5,7 +5,7 @@ import { createElement } from "react";
 import type { ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
-import { RANKING_ICONS, ALLIANCE_ICONS, TAB_ICONS } from "../game/pageIcons";
+import { ALLIANCE_ICONS, CONTEST_ICONS, RANKING_ICONS, TAB_ICONS } from "../game/pageIcons";
 import { ALLIANCE_PARTS } from "../game/tabs";
 import type { Place } from "../game/tabs";
 import { translate } from "../game/text";
@@ -211,6 +211,11 @@ describe("les icônes du bord droit (ADR 0172)", () => {
       const icons = Object.values(group);
       expect(new Set(icons).size).toBe(icons.length);
     }
+  });
+
+  it("un concours n'a jamais l'icône d'un autre classement (G-04)", () => {
+    const icons = Object.values({ ...RANKING_ICONS, ...CONTEST_ICONS });
+    expect(new Set(icons).size).toBe(icons.length);
   });
 
   it("ce qui attend se dit et se voit sur l'icône", () => {

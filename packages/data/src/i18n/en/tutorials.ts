@@ -105,9 +105,9 @@ export const enTutorials = {
   "tuto.Rank.know":
     "Every day but the last, your league rewards you. The contest, however, can give hero chests.",
   "tuto.Contest.title": "The contest",
-  "tuto.Contest.goal": "Open this week’s contest.",
+  "tuto.Contest.goal": "Open the contest.",
   "tuto.Contest.know":
-    "A theme each week. Except in the last, a chest for the top {contestTop}, hero chests for the top {contestChestTop}.",
+    "A new theme every {contestDays} days. With at least one point: a chest for the top {contestTop}, hero chests for the top {contestChestTop}.",
   "tuto.Predator.title": "A predator",
   "tuto.Predator.goal": "Find a predator in the ocean.",
   "tuto.Predator.know": "Hard to beat, they pay well.",

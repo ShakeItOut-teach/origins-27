@@ -1,6 +1,7 @@
 import { FIGHT_FOES, advance, createPlayer, serializeState } from "@o27/core";
 import type { GameEvent, PlayerState } from "@o27/core";
-import { CHEST_RANKS, ESSENCE_SOURCES, HEROES, HERO_RARITIES } from "@o27/data";
+import { CHEST_RANKS, CONTEST_THEME_IDS, ESSENCE_SOURCES, HEROES, HERO_RARITIES } from "@o27/data";
+import type { ContestTheme } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import {
   HERO_RESEARCH,
@@ -11,6 +12,7 @@ import {
   rankMeasure,
   rarityMeasure,
   researchMeasure,
+  themeMeasure,
 } from "./heroMeasure";
 import { catchUpNotes } from "./play";
 import { ORDER_ID, START, setup } from "./router-setup";
@@ -201,6 +203,20 @@ describe("la mesure des héros", () => {
     expect(catchUpMeasures(events)).toEqual(expected);
   });
 
+  it("un concours fini avec au moins un point compte pour son thème, à zéro non (ADR 0271)", () => {
+    const over = (theme: ContestTheme, score: number): GameEvent => ({
+      ...{ type: "contestEnded", at: AT, week: 0, rank: 1 },
+      ...{ theme, score },
+    });
+    const events = [over("loot", 1), over("power", 40), over("troops", 0), over("loot", 9)];
+    const expected = [
+      { measure: "contest:power", amount: 1 },
+      { measure: "contest:loot", amount: 2 },
+    ];
+    expect(catchUpMeasures(events)).toEqual(expected);
+    expect(heroMeasures(body({ type: "harvest", taps: 1 }), done(events))).toEqual(expected);
+  });
+
   it("une des trois recherches des héros lancée compte ; une autre recherche, non (ADR 0145)", () => {
     expect(HERO_RESEARCH).toEqual(["ferocity", "rampart", "current"]);
     for (const evolution of HERO_RESEARCH) {
@@ -223,6 +239,7 @@ describe("la mesure des héros", () => {
       "chests:opened",
       "league:opened",
       "contest:opened",
+      ...CONTEST_THEME_IDS.map(themeMeasure),
       "hero:placed",
       "hero:starred",
       "hero:devoured",

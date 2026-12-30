@@ -3,6 +3,8 @@
 Date : 2026-12-29 · État : acceptée (demande du propriétaire du 29/12/2026) ; les choix d'écran sont de Claude. Branche `classement-explique`.
 **Change en partie** l'ADR 0250 (sur la fiche de la ligue, le temps qui reste remplace « À minuit ») et l'ADR 0259 (la page Concours commence par le nom du concours ; le dernier a lui aussi un « ? », celui des points). **Complète** les ADR 0172 (les pages en icônes) et 0262, qui cite la demande en entier.
 
+Changée en partie par l'ADR 0271 (30/12/2026) : les concours s'appellent « Meilleur pilleur », « Meilleur gain de puissance » et « Meilleur tueur » ; le dernier paie comme les autres.
+
 ## Contexte
 
 > « Dans le ? Des pages on ne voit pas de quel concours il s'agit d'ailleurs.

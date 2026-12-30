@@ -114,7 +114,7 @@ function bannerPowers(state: PlayerState): Readonly<Record<BannerId, number>> {
   const totals: Record<BannerId, number> = { aby: 0, krk: 0, mer: 0, tox: 0, lum: 0, nox: 0 };
   for (let slot = 0; slot < BALANCE.world.organisms; slot++) {
     if (slot === state.slot) continue;
-    totals[bannerOf(state.worldSeed, slot)] += organismScore(state.worldSeed, slot, day, "power");
+    totals[bannerOf(state.worldSeed, slot)] += organismScore(state, slot, day, "power");
   }
   powers = totals;
   powerKey = key;

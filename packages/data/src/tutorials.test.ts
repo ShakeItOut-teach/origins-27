@@ -161,7 +161,7 @@ describe("les tutos", () => {
 
   it("les minutes d'énergie tombent juste : un arrondi rendrait le texte faux", () => {
     expect(BALANCE.energy.regenSeconds % 60).toBe(0);
-    expect(TUTORIAL_VALUES.energyMinutes).toBe(BALANCE.energy.regenSeconds / 60);
+    expect(TUTORIAL_VALUES).toMatchObject({ energyMinutes: 20, energyMax: 10, energyKept: 6 });
   });
 
   it("aucun chiffre écrit en dur dans un objectif ou « À savoir » : il passe par un trou", () => {

@@ -48,7 +48,7 @@ const purse = ({ amber, heroes, more = "", tier = 12 }) => ({
     state.counters.harvests = 40;
     Object.assign(state.resources, { sugar: 24_600e6, bricks: 18_900e6, proteins: 940e6 });
     state.zone = 0;
-    state.energy = 7;
+    state.energy = 14;
     state.sorties = [];
     for (const id of Object.keys(state.organelles)) state.organelles[id] = 7;
     Object.assign(state.organelles, { nursery: 6, symbiosome: 3, vacuole: 16 });

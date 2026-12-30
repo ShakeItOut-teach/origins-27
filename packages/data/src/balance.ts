@@ -90,12 +90,13 @@ export const BALANCE: Balance = BalanceSchema.parse({
     resilience: { stat: "defense", percent: 30 },
   },
   energy: {
-    max: 10,
-    regenSeconds: 1200,
+    perPoint: 2,
+    max: 20,
+    regenSeconds: 600,
     firstRefillSeconds: 3600,
     firstRefillPauseSeconds: 120,
     firstRefillWithinSeconds: 86_400,
-    autoKept: 6,
+    autoKept: 12,
   },
   troops: TROOPS,
   paths: PATHS,
@@ -109,8 +110,8 @@ export const BALANCE: Balance = BalanceSchema.parse({
     preyLossPercent: 10,
     bands: [
       { energy: 1, seconds: 60, power: 6, proteins: 5, restSeconds: 180 },
-      { energy: 2, seconds: 180, power: 25, proteins: 25, restSeconds: 600 },
-      { energy: 3, seconds: 600, power: 70, proteins: 70, restSeconds: 1800 },
+      { energy: 1, seconds: 180, power: 25, proteins: 25, restSeconds: 600 },
+      { energy: 1, seconds: 600, power: 70, proteins: 70, restSeconds: 1800 },
     ],
   },
   quests: {
@@ -152,8 +153,8 @@ export const BALANCE: Balance = BalanceSchema.parse({
     },
   },
   chests: {
-    normal: { sugar: 80, bricks: 40, proteins: 6, energy: 2 },
-    challenge: { sugar: 200, bricks: 100, proteins: 15, energy: 4 },
+    normal: { sugar: 80, bricks: 40, proteins: 6, energy: 4 },
+    challenge: { sugar: 200, bricks: 100, proteins: 15, energy: 8 },
     challengeDraws: 2,
     // « Mettons 2h alors » (propriétaire, 19/12/2026, ADR 0145) : deux heures de production au moins.
     productionHours: 2,
@@ -195,11 +196,11 @@ export const BALANCE: Balance = BalanceSchema.parse({
       ],
       loot: [
         [1, 0],
-        [4, 300],
-        [9, 2000],
-        [13, 5000],
-        [19, 13000],
-        [27, 30000],
+        [4, 2000],
+        [9, 15000],
+        [13, 40000],
+        [19, 110000],
+        [27, 260000],
       ],
       defense: [
         [1, 0],
@@ -228,7 +229,7 @@ export const BALANCE: Balance = BalanceSchema.parse({
     sector: 14,
     chancePercent: 55,
     epochHours: 12,
-    energy: 2,
+    energy: 4,
     levels: [
       { power: 30, proteins: 72 },
       { power: 80, proteins: 210 },
@@ -347,7 +348,7 @@ export const BALANCE: Balance = BalanceSchema.parse({
       sugar: 80,
       bricks: 50,
       proteins: 10,
-      energy: 2,
+      energy: 4,
       levels: [
         { from: 1, percent: 100 },
         { from: 5, percent: 150 },
@@ -356,7 +357,7 @@ export const BALANCE: Balance = BalanceSchema.parse({
       ],
     },
     shop: {
-      energy: { price: 150, amount: 5 },
+      energy: { price: 150, amount: 10 },
       ration: { price: 450, proteins: 60 },
       shield: { price: 700, hours: 4 },
       instant: { price: 1600 },
@@ -367,9 +368,9 @@ export const BALANCE: Balance = BalanceSchema.parse({
     autoAwayHours: 24,
     placesPerBand: 2,
     bands: [
-      { energy: 1, seconds: 30, sugar: 60, bricks: 20, restSeconds: 60 },
-      { energy: 2, seconds: 60, sugar: 150, bricks: 50, restSeconds: 180 },
-      { energy: 3, seconds: 600, sugar: 400, bricks: 120, restSeconds: 1800 },
+      { energy: 2, seconds: 30, sugar: 60, bricks: 20, restSeconds: 60 },
+      { energy: 4, seconds: 60, sugar: 150, bricks: 50, restSeconds: 180 },
+      { energy: 6, seconds: 600, sugar: 400, bricks: 120, restSeconds: 1800 },
     ],
   },
   sorties: { places: 3 },

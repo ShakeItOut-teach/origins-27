@@ -11,7 +11,7 @@ En haut de chaque écran, sur `--bar`, un filet dessous. Ligne 1 : « ABYSSES »
 
 ### Pastille de ressource
 
-Une pilule sur `--panel`, bordée du filet : l'icône au trait de 20 px, le nombre en Plex Mono. L'énergie s'écrit « 7/10 ». Une réserve pleine le dit d'un mot, « Plein », en corail. Le plafond et le gain par minute sont dans la fiche de la ressource, pas dans l'en-tête.
+Une pilule sur `--panel`, bordée du filet : l'icône au trait de 20 px, le nombre en Plex Mono. L'énergie s'écrit « 7/10 », et « 6,5/10 » à la demie (« 6.5/10 » en anglais, ADR 0272) : la pastille garde la même largeur de l'entier à la demie. Une réserve pleine le dit d'un mot, « Plein », en corail. Le plafond et le gain par minute sont dans la fiche de la ressource, pas dans l'en-tête.
 
 ### Barre des onglets
 
@@ -31,9 +31,9 @@ La fiche de la ligue (ADR 0250) : son nom, le temps qui reste (« Dans 3 h 20 »
 
 ### Concours
 
-D'abord le nom du concours, son icône et son « ? » : ce qui donne des points, la différence avec le Classement, le concours suivant ; dessous, ce qu'il compte, son numéro et le temps qui reste (ADR 0263). Le nom prend la taille de celui de la ligue. Tant que personne n'a de point, « – » à la place du rang ; aucun gain n'est annoncé à qui n'a aucun point.
+D'abord le nom du concours, son icône et son « ? » : ce qui donne des points, la différence avec le Classement, le concours suivant ; dessous, ce qu'il compte, son numéro et le temps qui reste (ADR 0263). Au dernier, le « ? » dit d'ouvrir son coffre avant la fermeture. Les jours sans concours, une seule phrase dit d'ouvrir ses coffres (ADR 0271). Le nom prend la taille de celui de la ligue. Tant que personne n'a de point, « – » à la place du rang ; aucun gain n'est annoncé à qui n'a aucun point.
 
-Une seule liste de gains (ADR 0259) : d'abord les coffres de héros, leur icône et un nombre par rang en `--gold` ; puis chaque tranche de rangs, ses gains en icônes et en chiffres, sur deux colonnes au téléphone, quatre à partir de 600 px. En tête, « Votre gain au rang N » : tout ce que gagne le joueur, coffres compris, sur le fond or de la ligne à soi (`--own-row`). Dans la liste, son nombre de coffres est souligné. Le « ? » près de « Récompenses » dit d'où viennent les ressources. La liste des 50 premiers garde un nom et un score par ligne. Le dernier concours : ni gain, ni « ? » des récompenses ; une phrase le dit.
+Une seule liste de gains (ADR 0259) : d'abord les coffres de héros, leur icône et un nombre par rang en `--gold` ; puis chaque tranche de rangs, ses gains en icônes et en chiffres, sur deux colonnes au téléphone, quatre à partir de 600 px. En tête, « Votre gain au rang N » : tout ce que gagne le joueur, coffres compris, sur le fond or de la ligne à soi (`--own-row`). Dans la liste, son nombre de coffres est souligné. Le « ? » près de « Récompenses » dit d'où viennent les ressources. La liste des 50 premiers garde un nom et un score par ligne. Le dernier concours paie comme les autres (ADR 0271).
 
 ### Bande de l'attaque
 
