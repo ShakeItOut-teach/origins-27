@@ -19,6 +19,7 @@ export interface SeasonRow {
   readonly id: number;
   readonly debut: string;
   readonly graine: number;
+  readonly interrompue?: boolean;
 }
 
 export interface FakeDb extends DbClient {
@@ -110,7 +111,11 @@ export function createFakeDb(): FakeDb {
     seasons: (list) =>
       rows.set("saisons", (filters) => {
         const limit = Date.parse(String(filters["debut <="]));
-        const started = list().filter((season) => Date.parse(season.debut) <= limit);
+        const started = list().filter(
+          (season) =>
+            Date.parse(season.debut) <= limit &&
+            (filters.interrompue === undefined || season.interrompue !== true),
+        );
         started.sort((one, other) => Date.parse(other.debut) - Date.parse(one.debut));
         return { data: started[0] ?? null, error: null };
       }),

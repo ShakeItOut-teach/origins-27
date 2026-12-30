@@ -18,6 +18,9 @@ une fin d'amitié entre Q et quelqu'un que P lui rend.
 Changée en partie par l'ADR 0215 (26/12/2026) : `prendre_place_ami` relit à qui est le code après avoir obtenu le verrou d'amis, donc un ami né pendant le
 transfert suit le compte lui aussi (« Ce qui reste », deuxième point).
 
+Complétée par l'ADR 0275 (30/12/2026) : la remise à zéro suivante est écrite, et elle compte les amis en attente comme demandé ici. L'ancienne
+et son test sont retirés.
+
 ## Contexte
 
 Un visiteur qui se connecte à un compte par courriel y amène sa partie (`transferer`). Ses amis, son code, ses invitations et ses coffres

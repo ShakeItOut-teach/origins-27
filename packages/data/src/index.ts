@@ -16,6 +16,7 @@ export type { Tournament } from "./tournament";
 export { PASSAGE_PACE, RATE_LIMITS, RateLimitSchema, SERVER_ROUTES } from "./limits";
 export type { RateLimit, ServerRoute } from "./limits";
 export { VISITORS, VisitorsSchema } from "./visitors";
+export { SEASON_OPENING, SeasonOpeningSchema } from "./season-opening";
 export {
   CHEAT,
   CHEAT_REPORT_ACCOUNTS,

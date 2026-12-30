@@ -1222,10 +1222,7 @@
       "supabase/migrations/20261219000002_mesure_de_la_reserve_de_depart.sql": 32,
       "supabase/migrations/20261219000005_notification_de_crise.sql": 18,
       "supabase/migrations/20261221000001_mesure_des_heros_en_un_appel.sql": 18,
-      "supabase/operations/remise-a-zero-comptes.sql": 9,
-      "supabase/operations/remise-a-zero-saison-1.sql": 70,
-      "supabase/tests/acces.sql": 446,
-      "supabase/tests/remise-a-zero.sql": 48
+      "supabase/tests/acces.sql": 446
     },
     "F-09/important": {
       "packages/client/src/theme/app.css": 2

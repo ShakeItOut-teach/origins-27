@@ -11,7 +11,7 @@ import {
 } from "@o27/core";
 import type { Crowd, HallOfFameLine } from "@o27/core";
 import { isRecord, unreadable } from "./db";
-import type { DbClient, DbResult } from "./db";
+import type { DbClient, DbQuery, DbResult } from "./db";
 
 export interface Season {
   readonly id: number;
@@ -21,15 +21,16 @@ export interface Season {
   readonly seed: number;
 }
 
-/** La dernière saison commencée : sa ligne, avec les colonnes demandées. */
-export function latestSeason(db: DbClient, columns: string, now: number): PromiseLike<DbResult> {
-  return db
-    .from("saisons")
-    .select(columns)
+const newestOf = (seasons: DbQuery, now: number): PromiseLike<DbResult> =>
+  seasons
     .lte("debut", new Date(now).toISOString())
     .order("debut", { ascending: false })
     .limit(1)
     .maybeSingle();
+
+/** La dernière saison commencée : sa ligne, avec les colonnes demandées. */
+export function latestSeason(db: DbClient, columns: string, now: number): PromiseLike<DbResult> {
+  return newestOf(db.from("saisons").select(columns), now);
 }
 
 /** Un nombre de la base : un entier `bigint` peut arriver en nombre ou en texte. */
@@ -55,8 +56,18 @@ export type SeasonReply =
   | { readonly status: "closed" }
   | { readonly status: "error"; readonly error: unknown };
 
+const COLUMNS = "id, debut, graine";
+
 export async function currentSeason(db: DbClient, now: number): Promise<SeasonReply> {
-  const { data, error } = await latestSeason(db, "id, debut, graine", now);
+  return seasonReply(await latestSeason(db, COLUMNS, now));
+}
+
+export async function lastWholeSeason(db: DbClient, before: number): Promise<SeasonReply> {
+  const whole = db.from("saisons").select(COLUMNS).eq("interrompue", false);
+  return seasonReply(await newestOf(whole, before - 1));
+}
+
+function seasonReply({ data, error }: DbResult): SeasonReply {
   if (error !== null) return { status: "error", error };
   if (data === null) return { status: "closed" };
   const season = readSeason(data);

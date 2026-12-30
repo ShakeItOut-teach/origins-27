@@ -110,6 +110,23 @@ jobs:
         run: node supabase/tests/deux-sessions-passage.cjs "postgresql://postgres:postgres@127.0.0.1:54322/postgres"
       - name: Deux sessions en même temps, le rythme de jeu
         run: node supabase/tests/deux-sessions-rythmes.cjs "postgresql://postgres:postgres@127.0.0.1:54322/postgres"
+      - name: Ouvrir une saison neuve en gardant les comptes
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: "54322"
+          PGUSER: postgres
+          PGPASSWORD: postgres
+          PGDATABASE: postgres
+        run: |
+          {
+            psql -X -v ON_ERROR_STOP=1 -f supabase/tests/ouvrir-saison.sql &&
+              node supabase/tests/deux-sessions-ouverture.cjs "postgresql://postgres:postgres@127.0.0.1:54322/postgres" &&
+              bash supabase/tests/ouvrir-saison-essai.sh
+          } 2> erreurs.txt || {
+            cat erreurs.txt
+            echo "::error title=Ouvrir une saison::$(tr '\n' ' ' < erreurs.txt)"
+            exit 1
+          }
 
   # Règle C-14 : rien ne sort sans le verdict du gardien. Le verdict est un commit vide qui nomme
   # l'empreinte exacte de ce qui a été relu (`pnpm gardien bon`). Sur une PR, ce contrôle reste

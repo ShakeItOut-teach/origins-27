@@ -2,7 +2,7 @@ import type { ApexTitle } from "@o27/core";
 import { APEX_LINEAGES } from "@o27/data";
 import { DbFailure, dataOf, isRecord } from "./db";
 import type { DbClient } from "./db";
-import { currentSeason } from "./season";
+import { lastWholeSeason } from "./season";
 
 export interface ApexTitleDeps {
   readonly db: DbClient;
@@ -10,7 +10,7 @@ export interface ApexTitleDeps {
 }
 
 async function lookUp(db: DbClient, seasonStart: number, playerId: string): Promise<ApexTitle> {
-  const before = await currentSeason(db, seasonStart - 1);
+  const before = await lastWholeSeason(db, seasonStart);
   if (before.status === "error") throw new DbFailure(before.error);
   if (before.status === "closed") return "none";
   const row = dataOf(

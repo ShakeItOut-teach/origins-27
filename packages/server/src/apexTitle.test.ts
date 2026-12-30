@@ -40,6 +40,7 @@ describe("le titre d'APEX, lu dans les planches (ADR 0187)", () => {
         name: "saisons",
         args: [
           ["select", "id, debut, graine"],
+          ["eq", "interrompue", false],
           ["lte", "debut", new Date(START - 1).toISOString()],
           ["order", "debut", { ascending: false }],
           ["limit", 1],
@@ -66,6 +67,12 @@ describe("le titre d'APEX, lu dans les planches (ADR 0187)", () => {
       [OLDER, PREVIOUS, START],
     );
     expect(await t.read()).toBe("none");
+  });
+
+  it("une saison interrompue ne compte pas : la planche de celle d'avant donne le titre", async () => {
+    const t = reading({ [`${PLAYER}/${String(OLDER)}`]: { lineage: "stegosaur" } });
+    t.db.seasons(() => [row(1, OLDER), { ...row(2, PREVIOUS), interrompue: true }, row(3, START)]);
+    expect(await t.read()).toBe("stegosaur");
   });
 
   it("la première saison du jeu : aucun titre, sans regarder les planches", async () => {

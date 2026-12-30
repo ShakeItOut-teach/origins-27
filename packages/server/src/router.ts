@@ -7,6 +7,7 @@ import { RHYTHM_COUNT } from "@o27/data/rhythm";
 import type { ServerRoute } from "@o27/data";
 import { handleDelete, handleMuseum, handleResume } from "./account";
 import { readApexTitle } from "./apexTitle";
+import { archivesPurge } from "./archives";
 import { journalOf, readAccount } from "./db";
 import type { AuthClient, DbClient } from "./db";
 import { json, preflight, serverError, STATUS } from "./http";
@@ -199,6 +200,8 @@ function purgeLater(visit: Visit): void {
       .then(() => deps.db.rpc("purger_signalements_nom", nameReportsPurge()))
       .then(report, fail)
       .then(() => deps.db.rpc("purger_visiteurs", visitorsPurge(deps.clock())))
+      .then(report, fail)
+      .then(() => deps.db.rpc("purger_archives", archivesPurge(deps.clock())))
       .then(report, fail)
       .then(() => deps.db.rpc("compter_rythmes", RHYTHM_COUNT))
       .then(report, fail),

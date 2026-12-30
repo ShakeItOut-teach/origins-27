@@ -1,0 +1,119 @@
+name: Ouvrir une saison
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "Essayer ne touche jamais à la base en ligne"
+        required: true
+        type: choice
+        default: Essayer
+        options:
+          - Essayer
+          - Ouvrir maintenant
+          - Recommencer
+      phrase:
+        description: "Ouvrir : OUVRIR-APRES-SAISON-2. Recommencer : EFFACER-LES-PARTIES-DE-LA-SAISON-2-EN-COURS (avec le bon numéro)"
+        required: false
+        type: string
+      graine:
+        description: "La carte du nouvel océan (vide : la prochaine carte jamais jouée)"
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  essai:
+    name: Essai sur une base jetable
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      ACTION: ${{ inputs.action }}
+      PHRASE_ECRITE: ${{ inputs.phrase }}
+      GRAINE: ${{ inputs.graine }}
+      PGHOST: 127.0.0.1
+      PGPORT: "54322"
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: postgres
+    steps:
+      - name: La demande est-elle bien écrite ?
+        run: |
+          refuser() {
+            echo "::error::$1 Rien n'est lancé."
+            exit 1
+          }
+          [ "$GITHUB_REF" = "refs/heads/main" ] || refuser "Ce bouton ne se lance que depuis main."
+          [[ "$GRAINE" =~ ^([1-9][0-9]{0,9})?$ ]] || refuser "La graine est un nombre, ou rien."
+          case "$ACTION" in
+            "Essayer") ;;
+            "Ouvrir maintenant")
+              [[ "$PHRASE_ECRITE" =~ ^OUVRIR-APRES-SAISON-[0-9]+$ ]] ||
+                refuser "La phrase n'est pas celle de « Ouvrir maintenant »." ;;
+            "Recommencer")
+              [[ "$PHRASE_ECRITE" =~ ^EFFACER-LES-PARTIES-DE-LA-SAISON-[0-9]+-EN-COURS$ ]] ||
+                refuser "La phrase n'est pas celle de « Recommencer »." ;;
+            *) refuser "Action inconnue." ;;
+          esac
+      - uses: actions/checkout@v4.4.0
+      - name: Base jetable, migrations rejouées
+        run: npx --yes supabase@2.122.1 db start
+      - name: Le test du bloc
+        run: psql -X -v ON_ERROR_STOP=1 -f supabase/tests/ouvrir-saison.sql
+      - name: Les commandes d'en ligne, sur la base jetable
+        run: bash supabase/tests/ouvrir-saison-essai.sh
+
+  en-ligne:
+    name: Ouverture en ligne
+    needs: essai
+    if: ${{ inputs.action == 'Ouvrir maintenant' || inputs.action == 'Recommencer' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: supabase
+      cancel-in-progress: false
+    env:
+      USAGE: ${{ inputs.action == 'Ouvrir maintenant' && 'suivante' || 'recommencer' }}
+      PHRASE: ${{ inputs.phrase }}
+      GRAINE: ${{ inputs.graine }}
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      PGPASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      SUPABASE_PROJECT: dzotlvwbmjiqyfiymmlz
+    steps:
+      - name: La branche et les secrets
+        run: |
+          if [ "$GITHUB_REF" != "refs/heads/main" ]; then
+            echo "::error::Lancé hors de main : rien n'est lancé."
+            exit 1
+          fi
+          if [ -z "$SUPABASE_ACCESS_TOKEN" ] || [ -z "$PGPASSWORD" ]; then
+            echo "::error::Secrets SUPABASE_ACCESS_TOKEN et SUPABASE_DB_PASSWORD absents : rien n'est lancé."
+            exit 1
+          fi
+      - uses: actions/checkout@v4.4.0
+      - name: Trouver la base en ligne
+        run: |
+          config=$(curl -sf --max-time 30 -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
+            "https://api.supabase.com/v1/projects/$SUPABASE_PROJECT/config/database/pooler")
+          base=$(echo "$config" | jq -c 'map(select(.database_type == "PRIMARY")) | first')
+          if [ "$base" = "null" ] || [ -z "$base" ]; then
+            echo "::error::Base principale introuvable dans la configuration du pooler."
+            exit 1
+          fi
+          {
+            echo "PGHOST=$(echo "$base" | jq -r .db_host)"
+            echo "PGPORT=$(echo "$base" | jq -r .db_port)"
+            echo "PGUSER=$(echo "$base" | jq -r .db_user)"
+            echo "PGDATABASE=$(echo "$base" | jq -r .db_name)"
+            echo "PGSSLMODE=require"
+          } >> "$GITHUB_ENV"
+          echo "Pooler en mode $(echo "$base" | jq -r .pool_mode)."
+      - name: Ouvrir la saison neuve
+        run: bash supabase/operations/ouvrir-saison.sh "$USAGE"
+      - name: La fonction du jeu répond
+        run: |
+          code=$(curl -s --max-time 30 -o /dev/null -w "%{http_code}" -X POST "https://$SUPABASE_PROJECT.supabase.co/functions/v1/jeu/etat")
+          echo "Réponse sans jeton : $code"
+          test "$code" = "401"

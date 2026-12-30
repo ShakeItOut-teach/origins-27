@@ -8,6 +8,9 @@ Construit et complète l'**ADR 0115** (décisions 2 et 3 : le contour et l'icôn
 construites. Suit l'**ADR 0111** (un monde, sa clôture) et l'**ADR 0183** (« Ma partie » se charge à son ouverture). Change ce que
 les autres voient d'un joueur (règle B-18). Les onglets sont ceux de l'ADR 0186.
 
+Changée en partie par l'ADR 0275 (30/12/2026) : une saison interrompue ne compte pas ; le titre se lit dans la planche de la dernière saison
+jouée en entier.
+
 ## Contexte
 
 Le propriétaire a écrit, le 24/12/2026 :

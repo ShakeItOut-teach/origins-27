@@ -6,6 +6,9 @@ effacement de données de joueurs. Il fait une exception, pour la saison d'essai
 l'ADR 0027 (« sont gardés pour toujours : le compte, la planche du Muséum, la médaille, le podium
 et le récapitulatif ») : ici, seuls les comptes restent.
 
+Changée en partie par l'ADR 0275 (30/12/2026) : le flux et les fichiers décrits ici, à usage unique, sont retirés du dépôt. Un bouton
+réutilisable les remplace ; il garde les souvenirs et la table `ordres`.
+
 Fichiers de la barrière touchés :
 
 - `.github/workflows/remise-a-zero.yml` (ajouté) : le bouton de la remise à zéro ;

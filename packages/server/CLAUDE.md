@@ -119,8 +119,10 @@ Le serveur fait foi. Il reçoit des ordres, appelle `core`, écrit en base.
   (`purger_nouvelles_ami`) suit celle des sanctions.
 - `visitors.ts` : la purge des visiteurs qui n'ont jamais joué (`purger_visiteurs`, 30 jours, ADR 0214), après celle des nouvelles. Un
   appel de moins de 30 jours (`debits`) retient le compte, un plus vieux non ; toute autre ligne qui pointe vers lui le retient toujours : une table nouvelle qui nomme un joueur a donc une clé vers `auth.users`, et son index.
+- `archives.ts` : la purge des copies faites à l'ouverture d'une saison (`purger_archives`, 30 jours, ADR 0275), après celle des visiteurs.
+  Toute table nouvelle de `public` dit ce qu'elle devient à l'ouverture d'une saison : une ligne dans `sort_des_tables`, par sa migration.
 - `rhythm.ts` : le rythme de jeu (ADR 0257) — `/stats` avec le corps `{ rythmes: true }` rend à un gardien des totaux sans aucun nom
-  (`statistiques_rythmes`) ; tout autre corps va à `stats.ts`. Le compte (`compter_rythmes`, lancé par `router.ts` après la purge des visiteurs)
+  (`statistiques_rythmes`) ; tout autre corps va à `stats.ts`. Le compte (`compter_rythmes`, lancé par `router.ts` après la purge des copies)
   résume un jour fini d'`ordres`, par compte, dans `rythmes_joueur`, gardé 30 jours. Un effacement d'`ordres` garde donc tout jour pas encore
   compté, et la veille du premier d'entre eux (`passage_rythmes.jour`), que le compte relit.
 - `friendRaids.ts` : le pillage à sens unique entre amis (ADR 0211) — `friendRaidWarning` lit `avertissements_ami` à chaque visite dès le palier des
@@ -143,8 +145,8 @@ Le serveur fait foi. Il reçoit des ordres, appelle `core`, écrit en base.
   chiffres envoyés à la base et la lecture de sa réponse. L'ordre `takeFriendChests`, ouvert au palier 4 (ADR 0216), lit _n_ (`coffres_ami`) dans `service.ts` ;
   `repositories.ts` l'écrit avec la partie (`enregistrer_coffres_ami`). `/etat` rend `friendChests`, les coffres à prendre, absent s'il n'y en a pas,
   `null` si la base n'a pas répondu (l'appareil garde le compte qu'il savait).
-- `apexTitle.ts` : le titre d'APEX (ADR 0187) — la lignée de la planche du joueur pour la saison juste
-  avant, ou « aucun », lu à la naissance de sa partie, puis à une visite suivante si la lecture a
+- `apexTitle.ts` : le titre d'APEX (ADR 0187) — la lignée de la planche du joueur pour la dernière
+  saison jouée en entier (`lastWholeSeason`, ADR 0275), ou « aucun », lu à la naissance de sa partie, puis à une visite suivante si la lecture a
   échoué. Une erreur de la base va au journal et la visite répond ; une base qui ne répond pas la
   retient, comme pour tout autre appel (tâche R-19).
 - `landMeasure.ts` : la mesure de la terre ferme (règle C-17, ADR 0115) — après un ordre accepté

@@ -1,0 +1,11 @@
+{
+  "jours": 27,
+  "palier": 4,
+  "payes": 30,
+  "coffres": 1,
+  "dixieme": 10,
+  "bonus": 10,
+  "plafond_gestes": 100,
+  "garder_gestes": 400,
+  "graines": [22, 44, 55, 11, 66, 88, 77, 33]
+}
