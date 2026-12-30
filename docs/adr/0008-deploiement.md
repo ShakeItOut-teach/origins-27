@@ -2,8 +2,8 @@
 
 Date : 2026-11-23 · État : acceptée
 
-Remplacé en partie par l'ADR 0206 (25/12/2026) : au-delà de 100 joueurs actifs sur 7 jours, plus rien
-ne part sans l'accord du propriétaire.
+Remplacé en partie par l'ADR 0206 (25/12/2026), puis par l'ADR 0273 (30/12/2026) : au-delà de 200
+joueurs actifs sur 7 jours (100 avant l'ADR 0273), plus rien ne part sans l'accord du propriétaire.
 
 ## Décision
 

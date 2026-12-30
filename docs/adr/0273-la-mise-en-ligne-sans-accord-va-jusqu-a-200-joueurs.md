@@ -5,9 +5,10 @@ le seuil passe de 100 à 200 joueurs actifs sur 7 jours).
 
 Fichiers de la barrière touchés :
 
-- `CLAUDE.md` racine, règle « Mettre en ligne » : « 100 » devient « 200 », avec le renvoi à cet
-  ADR ;
-- `.claude/skills/revue/SKILL.md`, la clôture : le même chiffre.
+- `.claude/skills/revue/SKILL.md`, la clôture : « 100 » devient « 200 ».
+
+Hors barrière : `CLAUDE.md` racine, règle « Mettre en ligne » : « 100 » devient « 200 », avec le
+renvoi à cet ADR.
 
 ## Contexte
 
@@ -31,7 +32,8 @@ avant, sans son accord.
 ## Décision
 
 1. **Jusqu'à 200 joueurs actifs sur 7 jours**, tout part en ligne sans son accord, nouveautés et
-   changements d'équilibre compris, comme avant.
+   changements d'équilibre compris (lecture de Claude, dite au propriétaire le jour même), comme
+   avant.
 2. **Au-delà de 200**, plus rien ne part sans lui, et la règle est revue avec lui.
 3. Tout le reste de l'ADR 0206 est inchangé : gros lots avec leur note de nouveautés, revue close,
    `pnpm check` et CI au vert, accord exigé pour une dépense, un effacement de données de joueurs
@@ -40,9 +42,9 @@ avant, sans son accord.
 
 ## Ce qu'on risque
 
-- Le chiffre se lit à la main, à l'écran du gardien, et personne d'autre ne peut le lire : il peut
-  être dépassé sans qu'on le sache, comme le 30/12/2026. Chaque compte rendu de mise en ligne le
-  lui rappelle.
+- Le chiffre se lit à la main, par le propriétaire seulement (l'écran du gardien ou la base) ; les
+  agents ne peuvent pas le lire : il peut être dépassé sans qu'ils le sachent, comme le 30/12/2026.
+  Chaque compte rendu de mise en ligne le lui rappelle.
 - Sans accord, une nouveauté ou un équilibre que les joueurs n'aiment pas sort sans qu'il l'ait
   vu : on le défait ou on le corrige ensuite.
 - Plus il y a de joueurs, plus une erreur coûte : d'où la limite à 200.
