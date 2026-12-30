@@ -3,7 +3,7 @@ import type { UpdateTextKey } from "../fr/updates";
 
 export const enUpdates = {
   "update.bestSlayer":
-    "The best slayer contest is coming: from {slainFrom} to {slainTo} January, at {contestEndHour}:{contestEndMinute}, Paris time, it counts the strength you destroy in your {slainWins} biggest kills, attacking or defending. It takes the place of the Daughter cells contest. During those days, the “?” on the Contest page says what counts.",
+    "The best slayer contest is coming: from {slainFrom} to {slainTo} January, at {contestEndHour}:{contestEndMinute}, Paris time, it counts the strength you destroy in your {slainWins} best victories, attacking or defending. It takes the place of the Daughter cells contest. During those days, the “?” on the Contest page says what counts.",
   "update.threeDays":
     "Contests now last {contestDays} days. The Daughter cells contest therefore ends on {contestEndDay} January at {contestEndHour}:{contestEndMinute}, Paris time, instead of {contestFormerDay} January, with the same rewards. Then come, in turn, the best raider and the biggest power gain: each gives fewer resources and boosters, but they come more often, and even the last of the season gives a reward.",
   "update.boldSpecimens":

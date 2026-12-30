@@ -210,7 +210,11 @@ describe("les gains du concours à l'écran (ADR 0259)", () => {
     [
       "fr",
       "La force que vous détruisez dans vos 5 plus grosses tueries",
-      ["Plus les deux camps sont forts", "Les humains comptent aussi, chacun une seule fois"],
+      [
+        "Seul un combat gagné compte.",
+        "Plus les deux camps sont forts",
+        "Les humains comptent aussi, chacun une seule fois",
+      ],
       [
         "Sans victoire contre un Spécimen",
         "Amis de la saison, chasses et Léviathan ne comptent pas",
@@ -218,7 +222,7 @@ describe("les gains du concours à l'écran (ADR 0259)", () => {
     ],
     [
       "en",
-      "The strength you destroy in your 5 biggest kills",
+      "The strength you destroy in your 5 best victories",
       ["The stronger both sides are", "Humans count too, each only once"],
       [
         "Without a victory against a Specimen",
