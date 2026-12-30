@@ -108,7 +108,7 @@ function rewardWords(t: Translate, lang: Lang, reward: TutorialReward): string {
 
 export function TutorialLayer({ t, lang, view }: { t: Translate; lang: Lang; view: TutorialView }) {
   const know = view.session.know;
-  useBackKey(view.gotIt, Number(know !== null), true);
+  useBackKey(view.gotIt, Number(know !== null), { isPage: true });
   const text: TextKey | null = know === null ? null : `tuto.${know.id}.know`;
   return (
     <>

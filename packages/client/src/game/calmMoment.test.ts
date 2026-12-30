@@ -152,7 +152,8 @@ describe("attendre le moment calme", () => {
 
   it("chaque geste relance l'attente : on ne change pas de page sous un doigt qui joue", () => {
     const { page, arrive } = wait();
-    for (const name of ["pointerdown", "touchmove", "keydown", "wheel", "scroll", "pointermove"]) {
+    const gestures = ["pointerdown", "touchmove", "keydown", "wheel", "scroll", "pointermove"];
+    for (const name of [...gestures, "popstate"]) {
       vi.advanceTimersByTime(900);
       page.dispatchEvent(new Event(name));
     }

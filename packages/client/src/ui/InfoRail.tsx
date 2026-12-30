@@ -10,6 +10,7 @@ import {
   toggleRail,
   wakeRail,
 } from "../game/infoRail";
+import { panelOpen } from "../game/screenBusy";
 import { useBackKey } from "../game/useBackKey";
 import type { RailOpening, ScreenRect } from "../game/infoRail";
 import { useNameBubble } from "./NameBubble";
@@ -52,6 +53,7 @@ type SetOpened = (opened: Opened) => void;
 function useWake(items: readonly RailItem[], opened: Opened, setOpened: SetOpened) {
   const seen = useRef<ReadonlyMap<string, string>>(new Map());
   useEffect(() => {
+    if (panelOpen(document)) return;
     const open = opened?.id ?? null;
     const woken = wakeRail(seen.current, items, open);
     seen.current = woken.seen;

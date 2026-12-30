@@ -1,12 +1,12 @@
 import { createElement, isValidElement } from "react";
 import type * as React from "react";
-import type { ReactElement, ReactNode } from "react";
+import type { ComponentProps, ReactElement, ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { CARDLESS_TUTORIALS, TUTORIALS, chapterDay, tutorialChapter } from "@o27/data";
 import type { TutorialId } from "@o27/data";
 import { newHeroes, starUpCost } from "@o27/core";
-import type { PlayerState } from "@o27/core";
+import type { PlayerState, Report } from "@o27/core";
 import type { LegendEntry } from "../game/facts";
 import { translate } from "../game/text";
 import { mountLive } from "../game/liveHooks.fixture";
@@ -21,8 +21,10 @@ import { HelpTutorialRow } from "./HelpTutorialRow";
 import { growing, grown, rich } from "./heroGrowth.fixture";
 import { propsOf, walk } from "./heldHooks.fixture";
 import { ScreenLegend } from "./ScreenLegend";
-import type { OnDemand } from "./OnDemand";
-import { HelpSheet as HelpOnDemand } from "./OnDemandViews";
+import { BattleSheet as BattleOnDemand } from "./LazyBattleSheet";
+import { OnDemand } from "./OnDemand";
+import { Dialog } from "./Dialog";
+import { HelpSheet as HelpOnDemand, LexiconSheet as LexiconOnDemand } from "./OnDemandViews";
 
 const noted = vi.hoisted(() => [] as string[]);
 vi.mock("../game/gestures", () => ({ noteGesture: (gesture: string) => noted.push(gesture) }));
@@ -136,6 +138,33 @@ describe("l'aide, chargée à son ouverture (F-15)", () => {
     const node = HelpOnDemand(props) as ReactElement<Parameters<typeof OnDemand>[0]>;
     expect(node.props.sheet).toBe(true);
     expect(node.props.onDismiss).toBe(props.onClose);
+  });
+
+  it("pendant l'attente, l'aide, les mots et le rapport de combat se voient et se ferment", () => {
+    const closed = vi.fn();
+    const help = { ...sheetProps(1, []), onClose: closed };
+    const report: Report = {
+      ...{ at: 0, kind: "hunt", won: true, who: "", troops: 0, lost: 0 },
+      ...{ sugar: 0, bricks: 0, proteins: 0 },
+    };
+    const fight = { state: help.state, lang: "fr" as const, report, known: true, onClose: closed };
+    for (const asked of [
+      HelpOnDemand(help),
+      LexiconOnDemand({ lang: "fr", onClose: closed, onChoose: noop }),
+      BattleOnDemand(fight),
+    ]) {
+      closed.mockClear();
+      vi.stubGlobal("window", new EventTarget());
+      const { props } = asked as ReactElement<Parameters<typeof OnDemand>[0]>;
+      const waiting = mountLive(OnDemand, props).tree() as ReactElement<
+        ComponentProps<typeof Dialog>
+      >;
+      vi.unstubAllGlobals();
+      expect(waiting.type).toBe(Dialog);
+      expect(waiting.props.testId).toBe("on-demand-wait");
+      waiting.props.close?.onClose();
+      expect(closed).toHaveBeenCalledOnce();
+    }
   });
 });
 

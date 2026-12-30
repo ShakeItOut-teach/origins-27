@@ -34,6 +34,7 @@ const HAND_EVENTS = [
   "keydown",
   "wheel",
   "scroll",
+  "popstate",
 ] as const;
 
 export interface Hand {

@@ -34,13 +34,17 @@ interface Props {
 export function PoliticsPanel({ state, lang, onOrder }: Props) {
   const t = (key: TextKey): string => translate(lang, key);
   const [confirming, setConfirming] = useState<BannerId | null>(null);
-  useBackKey(
-    () => {
-      setConfirming(null);
-    },
-    Number(confirming !== null),
-  );
   const mine = state.alliance?.banner;
+  const isAsked =
+    confirming !== null &&
+    mine !== undefined &&
+    confirming !== mine &&
+    isLeader(state) &&
+    !atWar(state, mine, confirming);
+  if (confirming !== null && !isAsked) setConfirming(null);
+  useBackKey(() => {
+    setConfirming(null);
+  }, Number(isAsked));
   if (mine === undefined) return null;
   const opensIn = voteOpensAt(state) - state.now;
   const leader = leaderOf(state, mine);

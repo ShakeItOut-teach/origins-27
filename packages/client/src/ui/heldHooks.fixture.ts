@@ -83,6 +83,7 @@ export const heldHooks = {
   },
   useSyncExternalStore: (_: unknown, read: () => unknown) => read(),
   useEffectEvent: (run: unknown) => run,
+  useContext: (context: { readonly _currentValue: unknown }) => context._currentValue,
   useRef: (first: unknown) => slots[slot(() => ({ current: first }))],
   useEffect: heldEffect(true),
   useLayoutEffect: heldEffect(false),

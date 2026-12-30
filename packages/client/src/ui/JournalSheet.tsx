@@ -11,7 +11,7 @@ import type { JournalEntry, JournalTab } from "../game/journal";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { FactView } from "./FactView";
-import { useBackKey } from "../game/useBackKey";
+import { useBackKey, useBackTrail } from "../game/useBackKey";
 import { useLegend } from "../game/useLegend";
 import { useUnreadReports } from "../game/unreadReports";
 import { IconLegend, LegendButton } from "./IconLegend";
@@ -51,6 +51,7 @@ export function JournalSheet({ state, lang, isNew, onClose, ...actions }: Props)
   const onAll = (): void => {
     setFoe(null);
   };
+  useBackTrail(tab, setTab, { tabs: "journal-tab" });
   useBackKey(onAll, Number(foe !== null));
   const { unread, read } = useUnreadReports(isNew);
   const onRead = (report: Report): void => {

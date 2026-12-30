@@ -31,7 +31,8 @@ vi.mock("react", async (original) => {
   const { heldHooks } = await import("./heldHooks.fixture");
   return { ...(await original<typeof React>()), useState: heldHooks.useState };
 });
-vi.mock("../game/useBackKey", () => ({ useBackKey: vi.fn(), useBackTrail: vi.fn() }));
+const trail = vi.hoisted(() => vi.fn());
+vi.mock("../game/useBackKey", () => ({ useBackKey: vi.fn(), useBackTrail: trail }));
 
 const card = {
   ...humanCard(503),
@@ -109,6 +110,12 @@ describe("toucher un nom au classement (ADR 0187, ADR 0193)", () => {
       );
     }
     expect(ranking(state, "duel").rows[0]?.score).toBe(0);
+  });
+
+  it("les catégories se remontent par le retour du téléphone (ADR 0269)", () => {
+    propsOf(renderHeld(RankingSheet, props), EdgeTabs<RankingId>)?.onPick("loot");
+    renderHeld(RankingSheet, props);
+    expect(trail).toHaveBeenLastCalledWith("loot", expect.any(Function), { tabs: "ranking" });
   });
 
   it("le « ? » du classement et son panneau s'appellent par ce qu'ils disent : les points", () => {

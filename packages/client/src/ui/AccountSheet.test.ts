@@ -6,8 +6,11 @@ import type { ComponentProps, ReactElement, ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import type { AccountTab } from "../game/accountPanels";
+import { startBackKey } from "../game/backKey";
+import { phone } from "../game/backKey.fixture";
 import { countGesturesOn, pendingGestures } from "../game/gestures";
 import { mountLive } from "../game/liveHooks.fixture";
+import { OnScreen } from "../game/useBackKey";
 import { AccountSheet } from "./AccountSheet";
 import { FriendOpening, FriendsTab, ProfileTab, SettingsTab } from "./AccountTabs";
 import { Dialog } from "./Dialog";
@@ -16,6 +19,7 @@ import { OnDemand } from "./OnDemand";
 import { PageTabs } from "./PageTabs";
 import { AccountSheet as AccountOnDemand } from "./LazyAccountSheet";
 
+vi.mock("../game/refocus", () => ({ refocus: vi.fn() }));
 vi.mock("react", async (original) => {
   const real = await original<typeof React>();
   return { ...real, ...(await import("../game/liveHooks.fixture")).liveHooks({ ...real }) };
@@ -113,6 +117,28 @@ describe("« Ma partie » en onglets (ADR 0191)", () => {
     expect(propsOf(sheet.tree(), ProfileTab)?.hidden).toBe(false);
     press(sheet, "settings");
     expect(propsOf(sheet.tree(), ProfileTab)?.hidden).toBe(true);
+  });
+
+  it("le retour du téléphone ramène à l'onglet d'avant, la fiche reste (ADR 0269)", () => {
+    const device = phone([], true, startBackKey);
+    device.touch();
+    const onClose = vi.fn();
+    const sheet = mountLive(AccountSheet, { ...props, play, onClose });
+    press(sheet, "settings");
+    sheet.tree();
+    device.back();
+    expect(propsOf(sheet.tree(), ProfileTab)?.hidden).toBe(false);
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it("Réglages caché ne prend plus de retour", () => {
+    const sheet = mountLive(AccountSheet, { ...props, play });
+    const isOnScreen = () =>
+      propsOf(sheet.tree(), OnScreen as unknown as (its: { value: boolean }) => unknown)?.value;
+    press(sheet, "settings");
+    expect(isOnScreen()).toBe(true);
+    press(sheet, "profile");
+    expect(isOnScreen()).toBe(false);
   });
 
   it("dans un écran des Réglages, son titre remplace « Ma partie » et les onglets s'effacent", () => {
@@ -260,6 +286,22 @@ describe("l'onglet Amis de « Ma partie » (ADR 0216)", () => {
     node.props.onClose();
     expect((sheet.tree() as ReactElement).type).not.toBe(FriendOpening);
     expect(tabs()?.current).toBe("friends");
+  });
+
+  it("après les coffres d'ami, le retour ramène à l'onglet d'avant", () => {
+    const device = phone([], true, startBackKey);
+    device.touch();
+    const { sheet, tabs } = stage(elementTier("friends"), 2);
+    tabs()?.onPick("friends");
+    propsOf(sheet.tree(), FriendsTab)?.onScene({ reveals: [], left: 0 });
+    const node = sheet.tree() as ReactElement<ComponentProps<typeof FriendOpening>>;
+    node.props.onClose();
+    const closeSheet = vi.fn();
+    device.key.hold({ leave: () => closeSheet, steps: () => 1, isPage: false });
+    sheet.tree();
+    device.back();
+    expect(tabs()?.current).toBe("profile");
+    expect(closeSheet).not.toHaveBeenCalled();
   });
 
   it("onze coffres pris : la fermeture des dix premiers ouvre le dernier", () => {

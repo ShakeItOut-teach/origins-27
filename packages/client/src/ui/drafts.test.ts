@@ -1,9 +1,13 @@
 import { DAY_MS, MICRO, advance, createPlayer, politicsOf } from "@o27/core";
 import type { PlayerState } from "@o27/core";
+import { BANNER_IDS } from "@o27/data";
+import type { BannerId } from "@o27/data";
 import type * as React from "react";
 import type { ReactElement } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createCommunity } from "../game/community";
+import { startBackKey } from "../game/backKey";
+import { phone } from "../game/backKey.fixture";
 import { mountLive } from "../game/liveHooks.fixture";
 import type { Live } from "../game/liveHooks.fixture";
 import { SLIDE_LOOK_DEFAULT } from "../game/slideLook";
@@ -116,6 +120,33 @@ describe("un choix pas encore envoyé se signale : le voyage au coffre l'attend 
     expect(drafted(live)).toBe(true);
     declare();
     expect(drafted(live)).toBe(false);
+  });
+
+  it("une guerre qui n'est plus à déclarer ne se confirme plus", () => {
+    const device = phone([], true, startBackKey);
+    device.touch();
+    const state = player();
+    const mine = state.alliance?.banner;
+    const foe = BANNER_IDS.find((id) => id !== mine);
+    if (mine === undefined || foe === undefined) throw new Error("alliances attendues");
+    const seen = (wars: readonly (readonly [BannerId, BannerId])[]) => ({
+      state: {
+        ...state,
+        crowd: {
+          cards: [],
+          politics: { ...politicsOf(state), leaders: { [mine]: state.slot }, wars },
+        },
+      },
+      lang: "fr" as const,
+      onOrder: () => true,
+    });
+    const live = mountLive(PoliticsPanel, seen([]));
+    part(live, `declare-${foe}`)?.onClick?.();
+    expect(drafted(live)).toBe(true);
+    live.set(seen([[foe, mine]]));
+    expect(drafted(live)).toBe(false);
+    device.back();
+    expect(device.key.isLast()).toBe(true);
   });
 
   it("une heure de nuit changée, pas encore posée", () => {

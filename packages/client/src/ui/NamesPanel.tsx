@@ -55,9 +55,7 @@ export function NameChoice({ name, lang, isBusy, isSending, onKeep, onWithdraw }
     setStep({ what, isAsking });
   };
   useBackKey(
-    () => {
-      if (step !== null && !isBusy) setStep({ ...step, isAsking: false });
-    },
+    step === null || isBusy ? undefined : ask(step.what, false),
     Number(step?.isAsking === true),
   );
   if (step?.isAsking !== true)

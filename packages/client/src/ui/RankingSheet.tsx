@@ -36,7 +36,7 @@ export function RankingSheet({ state, lang, onClose }: Props) {
   const t = (key: TextKey): string => translate(lang, key);
   const [category, setCategory] = useState<RankingId>("power");
   const [opened, setOpened] = useState<number | null>(null);
-  useBackTrail(category, setCategory);
+  useBackTrail(category, setCategory, { tabs: "ranking" });
   const { rows, mine } = ranking(state, category);
   const gain = leagueGain(ranking(state, "power"));
   const shown = shownRows(rows, mine);

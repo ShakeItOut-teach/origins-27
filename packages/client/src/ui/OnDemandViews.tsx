@@ -340,9 +340,9 @@ export function KnowFacts(props: ComponentProps<typeof KnowFactsNow>) {
 }
 
 export function HelpSheet(props: ComponentProps<typeof HelpSheetNow>) {
-  return <OnDemand part={helpSheet} props={props} sheet onDismiss={props.onClose} />;
+  return <OnDemand part={helpSheet} props={props} sheet showWait onDismiss={props.onClose} />;
 }
 
 export function LexiconSheet(props: ComponentProps<typeof LexiconNow>) {
-  return <OnDemand part={lexiconSheet} props={props} sheet onDismiss={props.onClose} />;
+  return <OnDemand part={lexiconSheet} props={props} sheet showWait onDismiss={props.onClose} />;
 }

@@ -3,6 +3,7 @@ import { useState } from "react";
 import type { SubmitEvent } from "react";
 import { MAX_LENGTH, coordsHint, coordsRefusal, readCoords } from "../game/coords";
 import { noteGesture } from "../game/gestures";
+import { refocus } from "../game/refocus";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { useBackKey } from "../game/useBackKey";
@@ -15,6 +16,7 @@ export function CutGoTo(props: { readonly lang: Lang; readonly onGo: (spot: Ocea
   const [wrong, setWrong] = useState<"unreadable" | "outside" | null>(null);
   useBackKey(() => {
     setOpen(false);
+    refocus('[data-testid="coords-go-open"]', { preventScroll: true });
   }, Number(open));
   const submit = (event: SubmitEvent<HTMLFormElement>): void => {
     event.preventDefault();

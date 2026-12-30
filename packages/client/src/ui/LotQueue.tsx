@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { BirthLine } from "../game/centrosome";
 import { centrosomeText } from "../game/centrosomeText";
+import { refocus } from "../game/refocus";
 import { fillText, formatCount, formatShortCount } from "../game/text";
 import type { Lang } from "../game/text";
 import { useBackKey } from "../game/useBackKey";
@@ -56,6 +57,7 @@ export function LotQueue(props: {
   const { lang, lines, lastFirst, timed, open, onOpen } = props;
   useBackKey(() => {
     onOpen(false);
+    refocus('[data-testid="births-line"]', { preventScroll: true });
   }, Number(open));
   const last = lines.at(-1);
   const [first, ...others] =

@@ -6,5 +6,5 @@ import { OnDemand } from "./OnDemand";
 const battleSheet = createPart(() => import("./BattleSheet").then((module) => module.BattleSheet));
 
 export function BattleSheet(props: ComponentProps<typeof BattleSheetNow>) {
-  return <OnDemand part={battleSheet} props={props} sheet onDismiss={props.onClose} />;
+  return <OnDemand part={battleSheet} props={props} sheet showWait onDismiss={props.onClose} />;
 }
