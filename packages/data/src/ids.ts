@@ -346,6 +346,9 @@ export type { QuestId } from "./quest-ids";
 export const RANKING_IDS = ["power", "cell", "troops", "loot", "defense", "duel"] as const;
 export type RankingId = (typeof RANKING_IDS)[number];
 
+export const CONTEST_THEME_IDS = ["power", "troops", "loot", "slain"] as const;
+export type ContestTheme = (typeof CONTEST_THEME_IDS)[number];
+
 /** Ce qu'un coffre peut contenir. */
 export const CHEST_REWARDS = ["sugar", "bricks", "proteins", "energy"] as const;
 export type ChestReward = (typeof CHEST_REWARDS)[number];

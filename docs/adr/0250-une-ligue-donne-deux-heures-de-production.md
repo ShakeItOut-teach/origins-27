@@ -13,6 +13,8 @@ Complétée par l'ADR 0259 (29/12/2026) : le concours de la semaine donne aussi 
 
 Changé en partie par l'ADR 0263 (29/12/2026) : la fiche de la ligue dit le temps qui reste, et non « À minuit » ; le classement ouvert a son nom et son « ? », qui dit les points.
 
+Complétée par l'ADR 0271 (30/12/2026) : les Spécimens pillent plus, et remontent au classement Pillards.
+
 ## Contexte
 
 Au jour 6, en ligue Chasseur, minuit rapportait 150 sucres, 75 briques et 15 protéines à un joueur qui avait 74 066 sucres

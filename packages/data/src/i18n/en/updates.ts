@@ -2,6 +2,10 @@
 import type { UpdateTextKey } from "../fr/updates";
 
 export const enUpdates = {
+  "update.threeDays":
+    "Contests now last {contestDays} days. The Daughter cells contest therefore ends on {contestEndDay} January at {contestEndHour}:{contestEndMinute}, Paris time, instead of {contestFormerDay} January, with the same rewards. Then come, in turn, the best raider and the biggest power gain: each gives fewer resources and boosters, but they come more often, and even the last of the season gives a reward.",
+  "update.boldSpecimens":
+    "What Specimens take from rivals grows faster: they slowly climb back up the Raiders ranking, and it takes more attacks to beat them in the best raider contest. They do not attack you more than before.",
   "update.lightRaids":
     "Attacking a rival costs less energy: only {raidEnergy}, against a human or a Specimen alike. The first attack of each season is still free.",
   "update.lightHunts":

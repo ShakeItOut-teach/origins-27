@@ -1,7 +1,7 @@
 import { cellPower, troopPower, troopShown } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { BALANCE, TROOP_IDS } from "@o27/data";
-import type { RankingId, TextKey, TroopId } from "@o27/data";
+import type { ContestTheme, RankingId, TextKey, TroopId } from "@o27/data";
 import type { LegendEntry } from "./facts";
 import { fillText, formatCount, formatTenths, translate } from "./text";
 import type { Lang } from "./text";
@@ -56,7 +56,11 @@ function troopRange(state: PlayerState, lang: Lang): LegendEntry[] {
   return [entry("troop", low === high ? plus(lang, low) : range, translate(lang, "points.troop"))];
 }
 
-export function pointEntries(state: PlayerState, lang: Lang, id: RankingId): LegendEntry[] {
+export function pointEntries(
+  state: PlayerState,
+  lang: Lang,
+  id: RankingId | ContestTheme,
+): LegendEntry[] {
   switch (id) {
     case "power":
       return [...cellEntries(lang), ...troopRange(state, lang)];
@@ -67,6 +71,7 @@ export function pointEntries(state: PlayerState, lang: Lang, id: RankingId): Leg
     case "loot":
     case "defense":
     case "duel":
+    case "slain":
       return [entry(id, plus(lang, 1), translate(lang, `points.${id}`))];
   }
 }

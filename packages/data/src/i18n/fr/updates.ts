@@ -1,5 +1,9 @@
 /** Textes français : les notes de mise à jour (ADR 0100, point 8). */
 export const frUpdates = {
+  "update.threeDays":
+    "Les concours durent maintenant {contestDays} jours. Celui des Cellules filles finit donc le {contestEndDay}er janvier à {contestEndHour}\u00A0h\u00A0{contestEndMinute}, heure de Paris, au lieu du {contestFormerDay}, avec les mêmes récompenses. Ensuite viennent, à tour de rôle, le meilleur pilleur et le meilleur gain de puissance\u00A0: chacun donne moins de ressources et d’accélérateurs, mais ils reviennent plus souvent, et le dernier de la saison récompense aussi.",
+  "update.boldSpecimens":
+    "Les Spécimens pillent plus\u00A0: ils remontent peu à peu au classement Pillards, et il faut attaquer plus souvent pour les battre au concours du meilleur pilleur. Ils ne vous attaquent pas plus qu’avant.",
   "update.lightRaids":
     "Attaquer un rival coûte moins d’énergie\u00A0: {raidEnergy} seulement, contre un humain comme contre un Spécimen. La première attaque de chaque saison reste offerte.",
   "update.lightHunts":

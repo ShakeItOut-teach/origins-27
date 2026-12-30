@@ -267,12 +267,10 @@ export {
   contestBoard,
   contestChests,
   contestEndsAt,
-  contestPays,
   contestGain,
   contestProgress,
-  contestTheme,
-  contestWeek,
 } from "./contest";
+export { contestCalendar, contestPrizes } from "./contest-calendar";
 export type { ContestBoard, ContestGain, ContestRow } from "./contest";
 export { fossilOfDay, gazette } from "./gazette";
 export type { ApexEntry, Gazette, GazetteNews } from "./gazette";

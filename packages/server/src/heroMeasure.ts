@@ -6,8 +6,15 @@
  */
 import { FIGHT_FOES, HERO_RESEARCH, amberOf, experienceOf } from "@o27/core";
 import type { FightFoe, GameEvent } from "@o27/core";
-import { CHEST_RANKS, ESSENCE_SOURCES, HEROES, HERO_RARITIES, OrderRequestSchema } from "@o27/data";
-import type { ChestRank, EssenceSource, EvolutionId, HeroRarity } from "@o27/data";
+import {
+  CHEST_RANKS,
+  CONTEST_THEME_IDS,
+  ESSENCE_SOURCES,
+  HEROES,
+  HERO_RARITIES,
+  OrderRequestSchema,
+} from "@o27/data";
+import type { ChestRank, ContestTheme, EssenceSource, EvolutionId, HeroRarity } from "@o27/data";
 import type { OrderReply } from "./service";
 
 /** Une mesure à ajouter : son nom, et la quantité qui s'ajoute à son total. */
@@ -29,6 +36,8 @@ export const essencesMeasure = (source: EssenceSource): string => `essences:${so
 
 export const experienceMeasure = (foe: FightFoe): string => `experience:${foe}`;
 
+export const themeMeasure = (theme: ContestTheme): string => `contest:${theme}`;
+
 /** Le nom d'une recherche des héros lancée. */
 export const researchMeasure = (id: EvolutionId): string => `research:${id}`;
 
@@ -39,6 +48,7 @@ const MEASURES: readonly string[] = [
   "chests:opened",
   "league:opened",
   "contest:opened",
+  ...CONTEST_THEME_IDS.map(themeMeasure),
   ...CHEST_RANKS.map(rankMeasure),
   "boosts:chests",
   ...HERO_RARITIES.map(rarityMeasure),
@@ -82,6 +92,7 @@ function totals(events: readonly GameEvent[]): Map<string, number> {
     add("amber:earned", amberOf(event));
     if (event.type === "heroChestsEarned") add("chests:earned", event.count);
     countReward(event, add);
+    if (event.type === "contestEnded" && event.score > 0) add(themeMeasure(event.theme), 1);
     if (event.type === "heroChestOpened") {
       add("chests:opened", 1);
       add(rankMeasure(event.rank), 1);

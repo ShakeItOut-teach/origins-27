@@ -1,7 +1,7 @@
 import { BALANCE, ORGANELLE_IDS } from "@o27/data";
 import type { OrganelleId, ResourceId } from "@o27/data";
-import { contestTheme } from "./contest";
-import { playerScore } from "./power";
+import { contestScore } from "./contest";
+import { contestTheme } from "./contest-calendar";
 import { isCount, isRecord } from "./save-guards";
 import { startedConstruction } from "./construction";
 import { levelCost, topLevel } from "./stats";
@@ -190,12 +190,11 @@ function withRefund(
   };
 }
 
-/** Le concours de la semaine garde la progression du joueur : sa base baisse d'autant (≥ 0). */
 function keptContest(before: PlayerState, after: PlayerState): PlayerState["contest"] {
   const contest = before.contest;
   if (contest === null) return null;
-  const theme = contestTheme(contest.week);
-  const lost = playerScore(before, theme) - playerScore(after, theme);
+  const theme = contestTheme(before.seasonStart, contest.week);
+  const lost = contestScore(before, theme) - contestScore(after, theme);
   return { ...contest, base: Math.max(0, contest.base - lost) };
 }
 

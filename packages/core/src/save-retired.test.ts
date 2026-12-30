@@ -199,26 +199,27 @@ describe("l'Emballeur et l'Estomac quittent les sauvegardes (ADR 0136)", () => {
     expect(state.buildQueue).toEqual([]);
   });
 
-  it("le concours de la semaine garde la progression du joueur", () => {
+  it("le concours garde la progression du joueur", () => {
     const level = BALANCE.power.perOrganelleLevel;
     const lost = (4 + 3) * level;
     const [house, junctions] = [level, level];
-    // Semaine 0 : le concours de la puissance, où comptent les organites.
     const power = (base: number): string =>
       variant((save) => {
-        save.contest = { week: 0, base };
+        save.contest = { week: 1, base };
       });
     expect(deserializeState(power(lost + 500)).contest).toEqual({
-      week: 0,
+      week: 1,
       base: 500 + house - junctions,
     });
     // Une base plus basse que ce qui est retiré s'arrête à zéro.
-    expect(deserializeState(power(lost - 1)).contest).toEqual({ week: 0, base: house - junctions });
-    // Semaine 1 : le concours des cellules filles, que les organites ne touchent pas.
-    const troops = variant((save) => {
-      save.contest = { week: 1, base: 900 };
+    expect(deserializeState(power(lost - 1)).contest).toEqual({
+      week: 1,
+      base: house - junctions,
     });
-    expect(deserializeState(troops).contest).toEqual({ week: 1, base: 900 });
+    const loot = variant((save) => {
+      save.contest = { week: 0, base: 900 };
+    });
+    expect(deserializeState(loot).contest).toEqual({ week: 0, base: 900 });
   });
 
   it("une partie abîmée ne fait ni tourner le moteur sans fin, ni dépasser un entier sûr (B-31)", () => {

@@ -12,19 +12,21 @@ export function useContestNote(
   store: Pick<GameStore, "subscribe" | "onEvents" | "awaitsNews">,
   state: Chests,
 ) {
-  const [endedAt, setEndedAt] = useState<number | null>(null);
+  const [ended, setEnded] = useState<readonly number[]>([]);
   const asking = useSyncExternalStore(store.subscribe, store.awaitsNews, store.awaitsNews);
   useEffect(
     () =>
       store.onEvents((events) => {
-        for (const event of events) if (event.type === "contestEnded") setEndedAt(event.at);
+        const ends = events.flatMap((event) => (event.type === "contestEnded" ? [event.at] : []));
+        if (ends.length > 0) setEnded(ends);
       }),
     [store],
   );
+  const rank = ended.reduce<number | null>((last, at) => wonRank(state, at) ?? last, null);
   return {
-    note: endedAt === null || asking ? null : { rank: wonRank(state, endedAt) },
+    note: ended.length === 0 || asking ? null : { rank },
     close: () => {
-      setEndedAt(null);
+      setEnded([]);
     },
   };
 }

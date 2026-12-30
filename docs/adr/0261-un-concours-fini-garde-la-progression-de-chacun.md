@@ -5,6 +5,10 @@ Branche `concours-juste`, partie de `main`. Répare un défaut déjà en ligne, 
 Complète l'ADR 0015 : la vitrine garde un champ de plus, `ended`. Une migration, aucun écran, aucun chiffre d'équilibre,
 aucun format de partie : la sauvegarde reste en version 49.
 
+Changée en partie par l'ADR 0271 (30/12/2026) : une vitrine garde jusqu'à huit progressions finies (sept cette saison) au lieu de trois, celle du dernier concours comprise ; au pire, environ 15 Ko compressés de plus par réponse au lieu de 6.
+Pendant les jours sans concours et après la fermeture, elle dit le numéro qui suit le dernier concours, et non plus « semaine 0 » : la progression du dernier est gardée jusqu'à ce que la partie soit figée.
+Figer une partie efface toujours `ended` : un rang trop bon après la fermeture reste possible, et accepté.
+
 ## Contexte
 
 Le concours de la semaine se juge joueur par joueur, à la première visite de chacun après la fin. Le serveur compare alors sa

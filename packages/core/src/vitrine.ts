@@ -6,6 +6,7 @@ import { GENE_FAMILIES, PIGMENT_HUES, RANKING_IDS } from "@o27/data";
 import type { GeneFamily, RankingId } from "@o27/data";
 import { apexLineage } from "./apex";
 import { contestProgress } from "./contest";
+import { nextContestNumber } from "./contest-calendar";
 import { humansBySlot } from "./crowd";
 import { familyGenes } from "./genes";
 import { organismHue } from "./ocean";
@@ -14,6 +15,7 @@ import { playerScore } from "./power";
 import { protectedUntil } from "./protection";
 import { speciesOf } from "./species";
 import type { HumanCard, PlayerState } from "./types";
+import { seasonDay } from "./unlock";
 
 /** La famille la plus travaillée ; à égalité, l'ordre des familles départage. */
 export function topFamily(state: PlayerState): HumanCard["family"] {
@@ -51,7 +53,7 @@ export function humanCard(state: PlayerState): HumanCard {
     tier: state.tier,
     zone: state.zone,
     scores,
-    week: state.contest?.week ?? 0,
+    week: state.contest?.week ?? nextContestNumber(state.seasonStart, seasonDay(state, state.now)),
     contest: contestProgress(state),
     seenAt: state.now,
     family: topFamily(state),

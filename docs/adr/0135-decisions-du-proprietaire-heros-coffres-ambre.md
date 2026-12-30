@@ -32,6 +32,8 @@ Changé en partie par l'ADR 0259 (29/12/2026) : le concours de la semaine donne 
 
 Changé en partie par l'ADR 0262 (29/12/2026) : le classement n'en donne plus.
 
+Changé en partie par l'ADR 0271 (30/12/2026) : huit concours de trois jours par saison donnent des coffres de héros, au lieu de trois.
+
 ## Contexte : les mots du propriétaire
 
 Recopiés de la conversation, mot pour mot, fautes comprises. Quand il a choisi une réponse

@@ -160,8 +160,8 @@ describe("une partie de la version 34 reçoit son Symbiosome (B-20)", () => {
     expect(state.buildQueue).toEqual(before.buildQueue.slice(1));
   });
 
-  it("le concours de la semaine ne compte pas le niveau reçu comme une progression", () => {
-    const week = BALANCE.contest.themes.indexOf("power");
+  it("le concours ne compte pas le niveau reçu comme une progression", () => {
+    const week = BALANCE.contest.calendar.themes.indexOf("power");
     const save = JSON.stringify({ ...JSON.parse(SAVE_V34_SITE), contest: { week, base: 650 } });
     expect(deserializeState(save).contest).toEqual({
       week,

@@ -9,6 +9,7 @@ import type { BannerId, Portrait, RankingId } from "@o27/data";
 import { groupsOut } from "./sorties";
 import { lockedIn } from "./splice-lots";
 import { bannerOf } from "./banners";
+import { lootCurve } from "./contest-calendar";
 import { crowdStamp, humansBySlot } from "./crowd";
 import { evolutionLevels } from "./evolutions";
 import { perSlot } from "./memo";
@@ -125,7 +126,7 @@ const habitsOf = perSlot((worldSeed: number, slot: number): OrganismHabits => {
  * garde le score de son dernier jour.
  */
 export function organismScore(
-  worldSeed: number,
+  { worldSeed, seasonStart }: Pick<PlayerState, "worldSeed" | "seasonStart">,
   slot: number,
   day: number,
   category: RankingId,
@@ -150,7 +151,7 @@ export function organismScore(
     case "troops":
       return troops;
     case "loot":
-      return Math.round((grown(data.median.loot, data.spread.loot) * habits.raider) / 100);
+      return Math.round((grown(lootCurve(seasonStart), data.spread.loot) * habits.raider) / 100);
     case "defense":
       return Math.floor(
         (along(data.median.defense, last) * lean(data.spread.defense) * habits.defender) / 10_000,
@@ -197,7 +198,8 @@ const kept = new Map<RankingId, { readonly key: string; readonly others: readonl
 
 function othersIn(state: PlayerState, category: RankingId): readonly Other[] {
   const day = seasonDay(state, state.now);
-  const key = [state.worldSeed, state.slot, day, crowdStamp(state)].join("/");
+  const { worldSeed, seasonStart } = state;
+  const key = [worldSeed, seasonStart, state.slot, day, crowdStamp(state)].join("/");
   const known = kept.get(category);
   if (known?.key === key) return known.others;
   const humans = humansBySlot(state);
@@ -213,7 +215,7 @@ function othersIn(state: PlayerState, category: RankingId): readonly Other[] {
     }
     if (isGuestPlace(slot)) continue;
     const { name, hue } = organismProfile(state.worldSeed, slot);
-    const score = organismScore(state.worldSeed, slot, day, category);
+    const score = organismScore(state, slot, day, category);
     const banner = bannerOf(state.worldSeed, slot);
     const portrait = PLAIN_PORTRAIT;
     found.push({ slot, name, hue, score, human: false, banner, portrait });
