@@ -1,10 +1,18 @@
 import { BALANCE } from "@o27/data";
 import { describe, expect, it } from "vitest";
-import { advance, applyOrder, createPlayer, deserializeState, serializeState } from "./index";
+import {
+  advance,
+  applyOrder,
+  contestEndsAt,
+  createPlayer,
+  deserializeState,
+  serializeState,
+} from "./index";
 import type { PlayerState } from "./index";
 import { SAVE_V54 } from "./saves-demi-energie.fixture";
 import { renumbered } from "./save-former.fixture";
 import { SAVE_V11 } from "./saves.fixture";
+import { SAVE_V53 } from "./saves-concours.fixture";
 import { SAVE_V52 } from "./saves-gravure.fixture";
 import { SAVE_V33_RAID, SAVE_V33_TAMING } from "./saves-sorties.fixture";
 import { firstSortie } from "./sorties";
@@ -45,6 +53,43 @@ describe("l'énergie d'une partie passe en demi-points (ADR 0272, B-20, C-16)", 
     const twice = serializeState(deserializeState(once));
     expect(serializeState(deserializeState(twice))).toBe(once);
     expect(heldBy(deserializeState(once)).gauge).toBe(10);
+  });
+
+  it("l'exemple figé de la version 53, celle du concours : seuls le numéro et l'énergie changent, une fois", () => {
+    const before = raw(SAVE_V53);
+    expect(before).toMatchObject({
+      ...{ version: 53, energy: 5, contest: { week: 2, base: 0 } },
+      sorties: [
+        { type: "hunt", energy: 2 },
+        { type: "raid", energy: 2 },
+      ],
+      chests: [
+        { kind: "quest", energy: 5 },
+        { kind: "league", energy: 0 },
+      ],
+    });
+    const once = serializeState(deserializeState(SAVE_V53));
+    expect(raw(once)).toEqual({
+      ...before,
+      ...{ version: 54, energy: 10 },
+      sorties: before.sorties.map((sortie) => ({ ...sortie, energy: 4 })),
+      chests: before.chests.map((chest, index) => ({ ...chest, energy: [10, 0][index] })),
+    });
+    expect(serializeState(deserializeState(once))).toBe(once);
+  });
+
+  it("la même partie 53, jouée ensuite : l'attaque rappelée et le coffre rendent leurs points, le concours suit", () => {
+    const state = deserializeState(SAVE_V53);
+    const back = applyOrder(state, { type: "cancelRaid" }, state.now);
+    if (!back.ok) throw new Error(back.error);
+    expect(back.state.energy).toBe(14);
+    const opened = applyOrder(back.state, { type: "openReward", index: 0 }, state.now);
+    if (!opened.ok) throw new Error(opened.error);
+    expect(opened.state.energy).toBe(24);
+    const end = contestEndsAt(state, 2);
+    const eve = advance(opened.state, end - 1).state;
+    expect(eve.contest).toEqual({ week: 2, base: 0 });
+    expect(advance(eve, end).state.contest?.week).toBe(3);
   });
 
   it("l'exemple figé de la version 54 se relit et se réécrit à l'identique, une demie comprise", () => {

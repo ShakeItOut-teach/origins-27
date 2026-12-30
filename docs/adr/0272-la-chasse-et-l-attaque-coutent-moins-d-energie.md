@@ -6,7 +6,7 @@ Branche `energie-moins-chere`, partie de `prochaine-version` (`9c819ece`).
 Change en partie l'ADR 0241 (point 1 : les attaques suivantes coûtent 1 point, plus 2) et l'ADR 0236 (la relance manquée se retente toujours toutes les vingt minutes, mais ce n'est plus le temps
 d'un gain d'énergie : l'énergie monte d'un demi-point toutes les dix minutes). Suit les ADR 0246 et 0248, dont l'effet ne change pas.
 
-**La sauvegarde passe à la version 54** (B-20, C-16). La 53 est celle du concours tous les trois jours, écrite sur une autre branche. Pas de migration de la base, aucune dépendance.
+**La sauvegarde passe à la version 54** (B-20, C-16). La 53 est celle du concours tous les trois jours (ADR 0271), réuni ici : les deux sortent ensemble. Pas de migration de la base, aucune dépendance.
 
 ## Contexte
 
@@ -87,7 +87,7 @@ Rien à ajouter. Chaque ordre est déjà compté par jour et par type : `sendHun
 ## Preuves
 
 - `packages/data/src/energy.test.ts` : chaque prix, en points.
-- `packages/core/src/save-energy.test.ts` : une partie 52 et une 53, une seule fois, l'exemple figé `SAVE_V54`, les sorties d'avant la version 34, les valeurs abîmées, le temps déjà attendu.
+- `packages/core/src/save-energy.test.ts` : une partie 52 et une 53, une seule fois, les exemples figés `SAVE_V53` (le concours gardé) et `SAVE_V54`, les sorties d'avant la version 34, les valeurs abîmées, le temps déjà attendu.
 - `packages/core/src/energy-costs.test.ts` : les prix par les ordres, robot et humain.
 - `packages/server/src/energy.test.ts` : une ancienne partie ouverte par un ordre, l'ordre rejoué, deux chasses au même instant pour un demi-point.
 - `packages/client/src/ui/energyHalves.test.ts` : le compteur et sa largeur, l'envoi (à la vue et à la voix) et les nouveautés, dans les deux langues ; un lieu, un gisement, un coffre et l'aide, en français.

@@ -24,7 +24,8 @@ const POWER: Moment = { start: START, end: END, week: 1 };
 
 function former(state: PlayerState): unknown {
   const save = JSON.parse(serializeState(state)) as Record<string, unknown>;
-  return { ...save, version: 52, contest: { week: state.contest?.week, base: 0 } };
+  const energy = state.energy / BALANCE.energy.perPoint;
+  return { ...save, version: 52, energy, contest: { week: state.contest?.week, base: 0 } };
 }
 
 function game(
@@ -139,7 +140,9 @@ describe("les concours de trois jours, par le serveur (ADR 0271)", () => {
     const { t, saved, won } = game({ week: 1, contest: 0, seenAt: CURRENT.end }, CURRENT, former);
     expect((await t.post("etat")).status).toBe(200);
     expect(won()).toMatchObject({ at: CURRENT.end, level: 1, boosts: 10, heroChests: 10 });
-    expect(saved()).toMatchObject({ version: SAVE_VERSION, contest: { week: 2 } });
+    expect(saved()).toMatchObject({
+      ...{ version: SAVE_VERSION, contest: { week: 2 }, energy: BALANCE.energy.max },
+    });
   });
 
   it("un humain déjà passé au concours suivant garde sa place dans celui qui finit", async () => {

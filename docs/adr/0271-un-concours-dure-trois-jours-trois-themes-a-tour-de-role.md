@@ -1,7 +1,7 @@
 # ADR 0271 — Un concours dure trois jours, trois thèmes à tour de rôle
 
 Date : 2026-12-30 · État : acceptée (demandes du propriétaire du 30/12/2026) ; les points de la liste « À confirmer » sont des choix de Claude.
-Branche `concours-trois-jours`, partie de `prochaine-version` (9c819ece). Sauvegarde 53. Aucune migration.
+Branche `concours-trois-jours`, partie de `prochaine-version` (9c819ece). Sauvegarde 53, puis 54 avec l'énergie moins chère (ADR 0272), sortie en même temps. Aucune migration.
 **Change en partie** l'ADR 0135 et l'ADR 0262 (combien de coffres de héros une saison donne), l'ADR 0259 (durée, ressources, et dernier concours, qui paie maintenant),
 l'ADR 0261 (combien de progressions finies une vitrine garde, leur poids, et le numéro qu'elle dit sans concours), l'ADR 0263 (le nom des concours, et leur suite).
 **Complète** l'ADR 0015 (les jours sans concours), l'ADR 0250 (les Spécimens pillent plus et remontent au classement Pillards), et l'ADR 0243, dont elle décrit le détour sans le fermer.
@@ -100,7 +100,7 @@ En attendant, la cinquième place de cette saison porte « Cellules filles », u
 **Le thème d'un concours ouvert ne change jamais** : son départ est compté dans l'ancien thème, et la progression serait fausse. Une saison neuve ouvre son premier « Meilleur tueur » au jour 9 : l'étape 2 doit être en ligne avant, sinon
 on change cette place avant le jour 9.
 
-L'étape 2 ajoutera sa partie de sauvegarde et doit monter la version : un site resté ouvert en 53 effacerait les victoires inscrites sans le dire.
+L'étape 2 ajoutera sa partie de sauvegarde et doit monter la version : un site resté ouvert dans la version d'avant effacerait les victoires inscrites sans le dire.
 
 ## Si la mise en ligne passe le 1er janvier à 15 h 54 UTC
 
@@ -121,7 +121,7 @@ Changent avec elle les essais qui figent ces dates : `contest-switch.test.ts`, `
 - Qui s'absente jusqu'au 6 janvier est jugé à son retour, sur sa progression du 1er janvier à 15 h 54 UTC. Les Spécimens comptent jusqu'au dernier jour du concours, les autres joueurs jusqu'à leur dernière visite avant sa fin (ADR 0261).
   Deux joueurs peuvent donc encore se croire premiers et gagner chacun dix coffres. C'était déjà accepté ; cela peut maintenant arriver à huit concours payés par saison, au lieu de trois.
 - La base ne change pas : `montrer_vitrine` range déjà tout numéro qui monte.
-- **Pas de retour en arrière** une fois en ligne : la version d'avant refuserait la sauvegarde 53. Un défaut se répare par une version de plus.
+- **Pas de retour en arrière** une fois en ligne : la version d'avant refuserait la nouvelle sauvegarde. Un défaut se répare par une version de plus.
 - **Injuste pour qui comptait sur le 5 janvier** : la note de nouveautés le dit, on ne peut pas l'éviter.
 
 **Empreintes refaites.** Presque toutes celles de `births.test.ts` changent. Comparées champ par champ avec le code d'avant, les 193 parties du test ne diffèrent que par le concours (son numéro et son départ) et par ses fins dans les

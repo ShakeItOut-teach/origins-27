@@ -25,7 +25,7 @@ import {
 } from "./contest-calendar";
 import { along } from "./curve";
 import { organismScore } from "./power";
-import { renumbered } from "./save-former.fixture";
+import { inWholePoints, renumbered } from "./save-former.fixture";
 import { SAVE_V53 } from "./saves-concours.fixture";
 
 const SEASON = Date.UTC(2026, 11, 22, 15, 54);
@@ -49,7 +49,7 @@ function calm(now: number, hunters: number, seasonStart = SEASON): PlayerState {
 }
 
 function savedBefore(state: PlayerState, base: number): string {
-  const save = JSON.parse(serializeState(state)) as Record<string, unknown>;
+  const save = JSON.parse(inWholePoints(serializeState(state))) as Record<string, unknown>;
   return JSON.stringify({ ...save, version: 52, contest: { week: 1, base } });
 }
 
@@ -64,6 +64,7 @@ describe("la bascule du concours en cours (ADR 0271)", () => {
   it("une partie de la version 52 garde son concours, son numéro et sa progression", () => {
     const state = before();
     expect(state.version).toBe(SAVE_VERSION);
+    expect(state.energy).toBe(BALANCE.energy.max);
     expect(state.contest).toEqual({ week: 1, base: 40 });
     const later = advance(state, DECEMBER_30 + HOUR);
     expect(ends(later.events)).toEqual([]);
