@@ -80,7 +80,7 @@ Ouvertures aux jours 3, 6, 9, 12, 15, 18, 21 et 24 ; repos au jour 27. Pilleur, 
 
 ### Les lots, provisoires
 
-Les mesures continuent, avec l'énergie moins chère (ADR 0272). Une seule source : `CONTEST.prizes`.
+Mesurés avec l'énergie moins chère (voir « Mesures »). Une seule source : `CONTEST.prizes`.
 
 | Rangs   | Coffres de héros      | Heures de production | Accélérateurs | Protéines | Avant             |
 | ------- | --------------------- | -------------------- | ------------- | --------- | ----------------- |
@@ -117,7 +117,7 @@ Changent avec elle les essais qui figent ces dates : `contest-switch.test.ts`, `
 
 ## Parties en cours (C-16)
 
-- La sauvegarde passe en 53, sans changer de forme : un site resté ouvert dirait les anciennes dates, il affiche « rechargez ».
+- La sauvegarde passe de 52 à 54 en une fois : la 53, celle du concours, garde la même forme ; la 54 compte l'énergie en demi-points (ADR 0272). Un site resté ouvert dirait les anciennes dates, il affiche « rechargez ».
 - Qui s'absente jusqu'au 6 janvier est jugé à son retour, sur sa progression du 1er janvier à 15 h 54 UTC. Les Spécimens comptent jusqu'au dernier jour du concours, les autres joueurs jusqu'à leur dernière visite avant sa fin (ADR 0261).
   Deux joueurs peuvent donc encore se croire premiers et gagner chacun dix coffres. C'était déjà accepté ; cela peut maintenant arriver à huit concours payés par saison, au lieu de trois.
 - La base ne change pas : `montrer_vitrine` range déjà tout numéro qui monte.

@@ -82,7 +82,7 @@ Avec le concours et ses lots (5, 4, 4, 3 et 2 heures de production), les huit mo
 
 ## Mesurer (C-17)
 
-Rien à ajouter. Chaque ordre est déjà compté par jour et par type : `sendHunt`, `sendRaid`, `huntPredator`, et le refus `noEnergy`. On compare la semaine d'avant et celle d'après.
+Rien à ajouter. Chaque ordre est déjà compté par jour et par type : `sendHunt`, `sendRaid`, `huntPredator`, et le refus `noEnergy`. On compare la semaine d'avant et celle d'après, sans les jours du concours du pilleur (1er au 4 et 10 au 13 janvier), qui pousse aussi à attaquer (ADR 0271).
 
 ## Preuves
 
