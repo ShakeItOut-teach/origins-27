@@ -93,6 +93,11 @@ const energyFigures = (lang: Lang): Readonly<Record<string, string>> => ({
   raidEnergy: formatEnergy(BALANCE.rivals.raid.energy, lang),
 });
 
+const ENERGY_FIGURES: Readonly<Record<Lang, Readonly<Record<string, string>>>> = {
+  fr: energyFigures("fr"),
+  en: energyFigures("en"),
+};
+
 /**
  * Le texte d'une note. Celle qui présente un organite le nomme par sa clé `organelle.<id>.name`,
  * dans le mode de mots du joueur : « Réticulum » ou « Réticulum rugueux » (G-34).
@@ -100,7 +105,7 @@ const energyFigures = (lang: Lang): Readonly<Record<string, string>> => ({
 export function updateText(lang: Lang, id: UpdateId, real: boolean = isScience()): string {
   const text = fillText(pickText(NOTE_TEXTS, lang, `update.${id}`, real), {
     ...FIGURES,
-    ...energyFigures(lang),
+    ...ENERGY_FIGURES[lang],
   });
   const organelle = NOTES.get(id)?.organelle;
   if (organelle === undefined) return text;

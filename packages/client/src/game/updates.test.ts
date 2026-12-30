@@ -3,7 +3,7 @@ import { BALANCE, HEROES, MAX_RELEASED_TIER, PORTRAIT, TUTORIAL_VALUES } from "@
 import { RHYTHM } from "@o27/data/rhythm";
 import { UPDATES } from "@o27/data/updates";
 import type { UpdateId } from "@o27/data/updates";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { countGesturesOn, pendingGestures } from "./gestures";
 import { portraitChoices } from "./portraitChoice";
 import { researchParts } from "./research";
@@ -80,6 +80,18 @@ describe("la page « Nouveautés »", () => {
       expect(updateText("fr", note.id, true), note.id).not.toContain("{");
       expect(updateText("en", note.id, false), note.id).not.toContain("{");
     }
+  });
+
+  it("une note ne remet pas l'énergie en forme à chaque lecture (F-16, ADR 0272)", () => {
+    const local = vi.spyOn(Number.prototype, "toLocaleString");
+    const made = vi.spyOn(Intl, "NumberFormat");
+    const texts = [updateText("fr", "lightHunts"), updateText("en", "lightHunts")];
+    expect(local).not.toHaveBeenCalled();
+    expect(made).not.toHaveBeenCalled();
+    local.mockRestore();
+    made.mockRestore();
+    expect(texts[0]).toContain("0,5");
+    expect(texts[1]).toContain("0.5");
   });
 
   it("la note des hauts niveaux dit ce que fait le moteur (ADR 0250)", () => {
