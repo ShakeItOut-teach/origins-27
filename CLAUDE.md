@@ -105,7 +105,8 @@ Chaque palier est livré complet avant de commencer le suivant.
   le pourquoi va dans les ADR et les spécifications. Seules les consignes aux outils restent
   (`/// <reference … />`, `#!`). Les commentaires d'avant sont en dette et ne font que baisser.
 - **Mettre en ligne** ne demande pas l'accord du propriétaire tant que le jeu a peu de joueurs
-  (ADR 0206), une fois la revue close, `pnpm check` et la CI au vert. Au-delà de 100 joueurs actifs
+  (ADR 0206, seuil porté à 200 par l'ADR 0273), une fois la revue close, `pnpm check` et la CI au
+  vert. Au-delà de 200 joueurs actifs
   sur 7 jours (écran du gardien, « Actifs sur 7 jours »), ne mets plus rien en ligne sans son
   accord et demande-lui de revoir la règle. Seule exception : si une mise en ligne casse, reviens
   d'abord à la version précédente, sans attendre son accord (B-27), et préviens-le aussitôt. Tu ne peux pas lire ce chiffre : rappelle-le-lui dans

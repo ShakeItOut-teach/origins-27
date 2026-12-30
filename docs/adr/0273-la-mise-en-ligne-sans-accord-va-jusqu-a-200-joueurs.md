@@ -14,7 +14,7 @@ Fichiers de la barrière touchés :
 L'ADR 0206 dit que mettre en ligne ne demande pas l'accord du propriétaire sous 100 joueurs actifs
 sur 7 jours, et qu'au-delà la règle est revue avec lui.
 
-Le 30/12/2026, sa capture de l'écran du gardien montrait 101 actifs sur 7 jours : le seuil était
+Le 30/12/2026, sa capture de la base montrait 101 actifs sur 7 jours : le seuil était
 dépassé. Claude lui a posé la question, mot pour mot :
 
 > « Es-tu d'accord pour que je mette les réparations en ligne sans attendre ton accord, et que je te

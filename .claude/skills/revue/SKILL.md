@@ -487,7 +487,7 @@ Elle se fait avec l'accord de la session qui tient le dossier de la branche (rè
   avec la sortie, sans écrire `clos` ; un contrôle qui échoue est un blocage. Après son succès,
   `git -C <dossier> rev-parse HEAD~1` doit donner `<sha>` ; sinon, ne rien pousser et le dire.
   Avant de pousser, suivre la règle « Mettre en ligne » du `CLAUDE.md` racine (l'accord du
-  propriétaire au-delà de 100 joueurs actifs).
+  propriétaire au-delà de 200 joueurs actifs).
   Puis pousser la branche ou la fusionner sur `main` par avance rapide ou commit de fusion,
   jamais en écrasant les commits. Push refusé : le dire, avec la sortie, sans écrire `clos` ;
   refusé sur un contrôle, c'est un blocage. Push réussi : attendre la CI « CI » du commit en tête de `main`
