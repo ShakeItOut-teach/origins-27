@@ -78,7 +78,7 @@ const play = (state: PlayerState, ...events: GameEvent[]) => trackFights(state, 
 const score = (...events: GameEvent[]) => contestProgress(play(player(), ...events));
 const against = (...foes: number[]) => foes.map((foe, index) => raid(`o:${String(index)}`, foe));
 
-describe("le meilleur tueur compte les six plus belles victoires (ADR 0271)", () => {
+describe("le meilleur tueur compte les cinq plus grosses tueries (ADR 0271)", () => {
   const one = score(raid("o:1", 1000));
 
   it("une victoire compte la force battue, à l'attaque comme en défense", () => {
@@ -87,13 +87,13 @@ describe("le meilleur tueur compte les six plus belles victoires (ADR 0271)", ()
     expect(score(raid("o:1", 1000), repelled("o:1", 1000))).toBe(2 * one);
   });
 
-  it("six comptent, et une septième ne remplace que la plus petite", () => {
-    expect(BALANCE.contest.slain.bestWins).toBe(6);
-    const six = score(...against(1000, 1000, 1000, 1000, 1000, 100));
-    expect(six).toBe(5 * one + one / 10);
-    expect(score(...against(1000, 1000, 1000, 1000, 1000, 100, 50))).toBe(six);
-    expect(score(...against(100, 1000, 1000, 1000, 1000, 1000, 1000))).toBe(6 * one);
-    expect(score(...Array.from({ length: 40 }, () => raid("o:1", 1000)))).toBe(6 * one);
+  it("cinq comptent, et une sixième ne remplace que la plus petite", () => {
+    expect(BALANCE.contest.slain.bestWins).toBe(5);
+    const five = score(...against(1000, 1000, 1000, 1000, 100));
+    expect(five).toBe(4 * one + one / 10);
+    expect(score(...against(1000, 1000, 1000, 1000, 100, 50))).toBe(five);
+    expect(score(...against(100, 1000, 1000, 1000, 1000, 1000))).toBe(5 * one);
+    expect(score(...Array.from({ length: 40 }, () => raid("o:1", 1000)))).toBe(5 * one);
   });
 
   it("contre un Spécimen, la force envoyée compte autant que la garde", () => {
@@ -143,7 +143,7 @@ describe("le meilleur tueur compte les six plus belles victoires (ADR 0271)", ()
   });
 });
 
-describe("un complice ne fait pas gagner (ADR 0271)", () => {
+describe("les humains comptent aussi, avec trois garde-fous (ADR 0271)", () => {
   const specimen = raid("o:1", 1000);
   const base = score(specimen);
 
@@ -159,13 +159,14 @@ describe("un complice ne fait pas gagner (ADR 0271)", () => {
     expect(contestProgress(play(met, raid("o:3", 1500)))).toBe(base + 2 * 1.5 * base);
   });
 
-  it("contre les humains, une seule victoire compte, la plus belle, en attaque ou en défense", () => {
-    expect(BALANCE.contest.slain.humanWins).toBe(1);
+  it("un même humain compte une seule fois, sa plus grosse tuerie, en attaque ou en défense", () => {
     const again = (foe: number) => raid("o:2", foe, HUMAN);
     expect(score(specimen, again(100), again(300), again(200))).toBe(base + 300);
     const both = [again(100), repelled("o:2", 40, HUMAN), repelled("o:2", 30, HUMAN)];
     expect(score(specimen, ...both)).toBe(base + 100);
-    expect(score(specimen, again(100), repelled("o:3", 200, HUMAN))).toBe(base + 200);
+    expect(score(specimen, again(100), repelled("o:2", 200, HUMAN))).toBe(base + 200);
+    expect(score(specimen, again(100), repelled("o:3", 200, HUMAN))).toBe(base + 300);
+    expect(score(specimen, ...Array.from({ length: 10 }, () => again(5000)))).toBe(2 * base);
   });
 
   it("un ami ne rapporte rien, ni en attaque ni en défense", () => {
@@ -174,24 +175,28 @@ describe("un complice ne fait pas gagner (ADR 0271)", () => {
     expect(score(specimen, ...events)).toBe(base);
   });
 
-  it("douze complices n'apportent pas plus qu'une seule victoire humaine", () => {
+  it("douze complices remplissent au plus les places libres, chacun une fois", () => {
     const crowd = Array.from({ length: 12 }, (_, index) => [
       raid(`o:${String(index + 20)}`, 2000 + index, HUMAN),
       repelled(`o:${String(index + 20)}`, 2000 + index, HUMAN),
     ]).flat();
     const state = play(player(), specimen, ...crowd);
-    expect(contestProgress(state)).toBe(2 * base);
-    expect(contestProgress(state)).toBe(score(specimen, raid("o:20", 2000, HUMAN)));
+    expect(contestProgress(state)).toBe(5 * base);
     const { wins } = state.contest ?? {};
-    expect(Object.keys(wins?.humans ?? {})).toHaveLength(1);
-    expect(slainByHumans(wins)).toBe(base);
+    expect(Object.keys(wins?.humans ?? {})).toHaveLength(5);
+    expect(slainByHumans(wins)).toBe(4 * base);
+    const full = play(state, ...Array.from({ length: 5 }, () => specimen));
+    expect(contestProgress(full)).toBe(5 * base);
+    expect(slainByHumans(full.contest?.wins)).toBe(0);
   });
 
-  it("la partie garde la plus belle victoire humaine, dans n'importe quel ordre", () => {
+  it("la partie garde les cinq humains les plus forts, dans n'importe quel ordre", () => {
     const foes = [10, 80, 30, 70, 20, 60, 50, 40];
     const events = foes.map((foe) => raid(`o:${String(foe)}`, foe, HUMAN));
-    expect(score(specimen, ...events)).toBe(base + 80);
-    expect(score(...[...events].reverse(), specimen)).toBe(base + 80);
+    expect(score(specimen, ...events)).toBe(base + 80 + 70 + 60 + 50);
+    expect(score(...[...events].reverse(), specimen)).toBe(base + 80 + 70 + 60 + 50);
+    const kept = play(player(), ...events).contest?.wins?.humans;
+    expect(kept).toEqual({ "o:40": 40, "o:50": 50, "o:60": 60, "o:70": 70, "o:80": 80 });
   });
 });
 
@@ -210,7 +215,7 @@ describe("le concours du meilleur tueur, du départ aux lots (ADR 0271)", () => 
 
   it("à la fin, le premier est payé, sa part prise aux humains est dite, et tout repart de zéro", () => {
     const end = contestEndsAt({ seasonStart: SEASON }, SLAIN);
-    const won = play(player(), ...against(...Array.from({ length: 5 }, () => 9e6)));
+    const won = play(player(), ...against(...Array.from({ length: 4 }, () => 9e6)));
     const ready = play(won, raid("o:2", 40, HUMAN));
     const eve = advance(ready, end - 1).state;
     expect(contestProgress(eve)).toBe(contestProgress(ready));
@@ -280,7 +285,7 @@ describe("les victoires dans la sauvegarde (B-20)", () => {
     const read = deserializeState(SAVE_V55);
     expect(read.contest).toEqual({
       ...{ week: SLAIN, base: 0 },
-      wins: { specimens: [135, 80], humans: { "defense:o:11": 240 } },
+      wins: { specimens: [135, 80], humans: { "o:11": 240 } },
     });
     expect(contestProgress(read)).toBe(135 + 80 + 135);
     expect(serializeState(read)).toBe(SAVE_V55);
@@ -294,8 +299,8 @@ describe("les victoires dans la sauvegarde (B-20)", () => {
       { ...wins, specimens: [-1] },
       { ...wins, specimens: [0] },
       { ...wins, humans: [3] },
-      { ...wins, humans: { "attack:o:1": 1.5 } },
-      { ...wins, humans: { "o:1": 5 } },
+      { ...wins, humans: { "o:1": 1.5 } },
+      { ...wins, humans: { "attack:o:1": 5 } },
     ];
     for (const bad of damaged) {
       const broken = { ...JSON.parse(text), contest: { ...state.contest, wins: bad } } as unknown;

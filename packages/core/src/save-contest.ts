@@ -3,7 +3,7 @@ import { sortedByKey } from "./save-parts";
 import type { Contest, ContestWins } from "./types";
 
 const FIRST_VERSION_WITH_WINS = 55;
-const SIDE = /^(attack|defense):./;
+const HUMAN = /^o:\d/;
 
 function invalid(): never {
   throw new TypeError("sauvegarde invalide : concours");
@@ -18,8 +18,8 @@ function readWins(value: unknown): ContestWins {
   return {
     specimens: value.specimens.map(force),
     humans: Object.fromEntries(
-      Object.entries(value.humans).map(([side, won]) => [
-        SIDE.test(side) ? side : invalid(),
+      Object.entries(value.humans).map(([mark, won]) => [
+        HUMAN.test(mark) ? mark : invalid(),
         force(won),
       ]),
     ),

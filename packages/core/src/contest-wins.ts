@@ -4,7 +4,7 @@ import { victoryOf } from "./experience";
 import { markOf } from "./fight-essences";
 import type { ContestWins, GameEvent, PlayerState } from "./types";
 
-const { bestWins, humanWins } = BALANCE.contest.slain;
+const { bestWins } = BALANCE.contest.slain;
 
 const NONE: ContestWins = { specimens: [], humans: {} };
 
@@ -26,12 +26,12 @@ export function slainByHumans(wins: ContestWins = NONE): number {
 
 function withHuman(
   humans: ContestWins["humans"],
-  side: string,
+  mark: string,
   force: number,
 ): ContestWins["humans"] {
-  const kept = Object.entries({ ...humans, [side]: Math.max(force, humans[side] ?? 0) })
+  const kept = Object.entries({ ...humans, [mark]: Math.max(force, humans[mark] ?? 0) })
     .sort(([one, first], [other, second]) => second - first || (one < other ? -1 : 1))
-    .slice(0, humanWins)
+    .slice(0, bestWins)
     .sort(([one], [other]) => (one < other ? -1 : 1));
   return Object.fromEntries(kept);
 }
@@ -42,8 +42,7 @@ function added(state: PlayerState, wins: ContestWins, event: GameEvent): Contest
   if (force === 0) return wins;
   if (event.versus !== true) return { ...wins, specimens: best([...wins.specimens, force]) };
   if (event.friend === true) return wins;
-  const side = `${event.type === "raidReturned" ? "attack" : "defense"}:${markOf(state, event)}`;
-  return { ...wins, humans: withHuman(wins.humans, side, force) };
+  return { ...wins, humans: withHuman(wins.humans, markOf(state, event), force) };
 }
 
 export function trackWins(state: PlayerState, events: readonly GameEvent[]): PlayerState {

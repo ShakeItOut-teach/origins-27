@@ -43,7 +43,7 @@ describe("le meilleur tueur entre humains, joué par le serveur (ADR 0271)", () 
     expect(contestProgress(beforeReturn)).toBe(SPECIMEN);
     const { specimens, humans } = alice.contest?.wins ?? { specimens: [], humans: {} };
     expect(specimens).toEqual([SPECIMEN]);
-    expect(Object.keys(humans)).toEqual([`attack:${rival}`]);
+    expect(Object.keys(humans)).toEqual([rival]);
     const [force = 0] = Object.values(humans);
     expect(force).toBeGreaterThan(0);
     expect(contestProgress(alice)).toBe(SPECIMEN + force);
@@ -55,7 +55,7 @@ describe("le meilleur tueur entre humains, joué par le serveur (ADR 0271)", () 
   it("l'attaque repoussée compte pour qui se défend, rien pour l'attaquant", async () => {
     const { alice, bob, home } = await fought({ sent: 60, guards: 4000 });
     expect(contestProgress(alice)).toBe(SPECIMEN);
-    expect(Object.keys(bob.contest?.wins?.humans ?? {})).toEqual([`defense:${home}`]);
+    expect(Object.keys(bob.contest?.wins?.humans ?? {})).toEqual([home]);
     expect(contestProgress(bob)).toBeGreaterThan(SPECIMEN);
   });
 
@@ -65,5 +65,40 @@ describe("le meilleur tueur entre humains, joué par le serveur (ADR 0271)", () 
       expect(contestProgress(alice)).toBe(SPECIMEN);
       expect(contestProgress(bob)).toBe(SPECIMEN);
     }
+  });
+
+  it("le même humain, battu en attaque puis repoussé, n'occupe qu'une place", async () => {
+    const dress = {
+      alice: (state: PlayerState) => ({ ...slayer(state), troops: partyOf({ hunter: 100 }) }),
+      bob: (state: PlayerState) => ({ ...slayer(state), troops: partyOf({ hunter: 30 }) }),
+    };
+    const { deps, repo, time, alice0, bob0 } = await world(undefined, null, dress);
+    const { crowd } = deps;
+    if (crowd === undefined) throw new Error("foule attendue");
+    const dated: typeof deps = {
+      ...deps,
+      crowd: async () => {
+        const seen = await crowd();
+        return { ...seen, cards: seen.cards.map((card) => ({ ...card, since: 5000 })) };
+      },
+    };
+    const attack = async (player: string, foe: PlayerState, hunters: number, order: number) => {
+      const rival = `o:${String(foe.slot)}`;
+      const raid: Order = { type: "sendRaid", rival, party: partyOf({ hunter: hunters }) };
+      const sent = await handleOrder(dated, player, { orderId: id(order), order: raid });
+      expect(sent).toMatchObject({ outcome: { ok: true } });
+      const sortie = (await stateOf(repo, player)).sorties.find((one) => one.type === "raid");
+      if (sortie?.type !== "raid") throw new Error("attaque attendue");
+      time.now = sortie.returnsAt;
+      await handleState(dated, player);
+      await handleState(dated, ALICE);
+      return (await stateOf(repo, ALICE)).contest?.wins?.humans ?? {};
+    };
+    const once = await attack(ALICE, bob0, 90, 1);
+    const twice = await attack(BOB, alice0, 5, 2);
+    const mark = `o:${String(bob0.slot)}@5000`;
+    expect(Object.keys(once)).toEqual([mark]);
+    expect((await stateOf(repo, ALICE)).counters.attacksRepelled).toBe(1);
+    expect(twice).toEqual({ [mark]: Math.max(...Object.values(once)) });
   });
 });

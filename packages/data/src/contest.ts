@@ -63,7 +63,6 @@ export const ContestSchema = z
     prizes: PRIZES,
     slain: z.strictObject({
       bestWins: positiveInt,
-      humanWins: positiveInt,
       specimens: CurveSchema,
     }),
     earlier: z.array(
@@ -119,15 +118,14 @@ export const CONTEST: z.infer<typeof ContestSchema> = {
     topChests: [10, 8, 7, 6, 5, 4, 3, 2, 1],
   },
   slain: {
-    bestWins: 6,
-    humanWins: 1,
+    bestWins: 5,
     specimens: [
       [1, 0],
-      [4, 40],
-      [9, 320],
-      [13, 950],
-      [19, 3300],
-      [27, 9000],
+      [4, 35],
+      [9, 290],
+      [13, 860],
+      [19, 3000],
+      [27, 8200],
     ],
   },
   earlier: [
