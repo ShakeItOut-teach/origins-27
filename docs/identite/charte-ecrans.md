@@ -39,6 +39,10 @@ Une seule liste de gains (ADR 0259) : d'abord les coffres de héros, leur icône
 
 Une attaque annoncée (ADR 0102) : une rangée sous les pastilles, sur chaque écran. Panneau bordé d'un filet corail, l'icône d'alerte au trait en corail, « Une attaque approche », le temps qui reste en Plex Mono. Un toucher ouvre l'océan centré sur la cellule et sa fiche.
 
+### Phrase de sortie
+
+« Encore un retour pour quitter le jeu. » (ADR 0269) : une ligne de 16 px, texte de 12 px gras, centrée. Sur une page, elle s'ajoute au bas de l'en-tête, qui grandit d'autant ; devant une fenêtre, elle se pose au bord haut de l'écran, sur `--bar`. Elle ne couvre ni bouton ni texte, et reste jusqu'au prochain toucher.
+
 ## Les héros
 
 ### Languette des héros
