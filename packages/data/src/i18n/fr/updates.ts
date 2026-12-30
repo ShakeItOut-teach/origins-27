@@ -1,9 +1,9 @@
 /** Textes français : les notes de mise à jour (ADR 0100, point 8). */
 export const frUpdates = {
   "update.threeDays":
-    "Les concours durent maintenant {contestDays} jours. Celui des Cellules filles finit donc le {contestEndDay}er janvier à {contestEndHour}\u00A0h\u00A0{contestEndMinute}, heure de Paris, au lieu du {contestFormerDay}, avec les mêmes récompenses. Ensuite viennent, à tour de rôle, le meilleur pilleur, le meilleur gain de puissance et le meilleur tueur\u00A0: chacun donne moins de ressources et d’accélérateurs, mais ils reviennent plus souvent, et le dernier de la saison récompense aussi.",
+    "Les concours durent maintenant {contestDays} jours. Celui des Cellules filles finit donc le {contestEndDay}er janvier à {contestEndHour}\u00A0h\u00A0{contestEndMinute}, heure de Paris, au lieu du {contestFormerDay}, avec les mêmes récompenses. Ensuite viennent, à tour de rôle, le meilleur pilleur et le meilleur gain de puissance\u00A0: chacun donne moins de ressources et d’accélérateurs, mais ils reviennent plus souvent, et le dernier de la saison récompense aussi.",
   "update.boldSpecimens":
-    "Le butin des Spécimens grandit plus vite\u00A0: ils remontent peu à peu au classement Pillards, et il faut attaquer plus souvent pour les battre au concours du meilleur pilleur. Ils ne vous attaquent pas plus qu’avant.",
+    "Les Spécimens pillent plus\u00A0: ils remontent peu à peu au classement Pillards, et il faut attaquer plus souvent pour les battre au concours du meilleur pilleur. Ils ne vous attaquent pas plus qu’avant.",
   "update.phoneBack":
     "Le geste de retour du téléphone reste dans le jeu\u00A0: il ferme ce qui est ouvert, puis ramène à la Cellule. Là, quand le retour suivant quitte le jeu, une phrase vous prévient.",
   "update.steadyWorksite":

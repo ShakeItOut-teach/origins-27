@@ -105,7 +105,7 @@ export const frTutorials = {
   "tuto.Contest.title": "Le concours",
   "tuto.Contest.goal": "Ouvrez le concours.",
   "tuto.Contest.know":
-    "Un thème tous les {contestDays} jours. Un coffre aux {contestTop} premiers, des coffres de héros aux {contestChestTop} premiers.",
+    "Un thème tous les {contestDays} jours. Avec au moins un point\u00A0: un coffre aux {contestTop} premiers, des coffres de héros aux {contestChestTop} premiers.",
   "tuto.Predator.title": "Un prédateur",
   "tuto.Predator.goal": "Trouvez un prédateur dans l’océan.",
   "tuto.Predator.know": "Durs à battre, ils rapportent gros.",

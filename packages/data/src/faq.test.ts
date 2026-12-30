@@ -78,6 +78,13 @@ describe("les questions fréquentes", () => {
     expect(TUTORIAL_VALUES.contestDays).toBe(3);
   });
 
+  it("la page, l'aide et le tuto du concours disent qu'il faut au moins un point (ADR 0271)", () => {
+    for (const key of ["contest.places", "faq.Contest.a", "tuto.Contest.know"]) {
+      expect(french[key], key).toContain("Avec au moins un point");
+      expect(english[key], key).toContain("With at least one point");
+    }
+  });
+
   it("l'aide du concours dit combien de places gagnent", () => {
     expect(TUTORIAL_VALUES.contestTop).toBe(BALANCE.contest.top);
     for (const lang of texts) expect(lang["faq.Contest.a"]).toContain("{contestTop}");

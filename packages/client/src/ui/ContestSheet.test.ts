@@ -1,5 +1,6 @@
 import {
   DAY_MS,
+  MICRO,
   contestBoard,
   contestChests,
   contestGain,
@@ -56,7 +57,7 @@ const LANGS: readonly Lang[] = ["fr", "en"];
 const { calendar, prizes: PRIZES } = BALANCE.contest;
 const TOTAL = calendar.openings.length;
 const openingOf = (week: number): number => calendar.openings[week] ?? calendar.restFrom;
-const at = (week: number, base = 0) => ({ week, base, wins: [] });
+const at = (week: number, base = 0) => ({ week, base });
 
 function atContestRank(rank: number): PlayerState {
   const state = { ...atRank(1), contest: at(1) };
@@ -261,6 +262,19 @@ describe("les gains du concours à l'écran (ADR 0259)", () => {
   });
 
   const atStart = (): PlayerState => ({ ...atRank(1, openingOf(0)), contest: at(0, 1e12) });
+
+  it.each([
+    ["fr", "Votre progression\u00A0: +", " · rang 1"],
+    ["en", "Your progress: +", " · rank 1"],
+  ] as const)(
+    "la progression est une seule phrase, ponctuée par sa langue (%s)",
+    (lang, yours, rank) => {
+      const state = atContestRank(1);
+      const line = page(state, lang).split('data-testid="contest-mine">')[1]?.split("</p>")[0];
+      const score = formatAmount((contestBoard(state)?.mine.score ?? 0) * MICRO, lang);
+      expect(line?.replace(/<[^>]*>/g, "")).toBe(`${yours}${score}${rank}`);
+    },
+  );
 
   it.each(LANGS)("sans aucun point, ni rang ni gain à soi au concours (%s)", (lang) => {
     expect(contestBoard(atStart())?.rows[0]?.score).toBe(0);

@@ -80,14 +80,18 @@ function ContestPage(props: {
   const { week, theme, rows, mine } = board;
   const t = (key: TextKey): string => translate(lang, key);
   const started = (rows[0]?.score ?? 0) > 0;
+  const [before = "", after = ""] = t("contest.yours")
+    .replace("{n}", String(mine.rank))
+    .split("{score}");
   return (
     <>
       <ContestHead {...{ state, lang, board }} />
       <p className="sheet-level" data-testid="contest-mine">
         {started ? (
           <>
-            {t("contest.yours")} : <strong>+{score(mine.score, lang)}</strong> ·{" "}
-            {t("contest.rank").replace("{n}", String(mine.rank))}
+            {before}
+            <strong>+{score(mine.score, lang)}</strong>
+            {after}
           </>
         ) : (
           t("ranking.nobody")

@@ -58,9 +58,16 @@ function play(asking: boolean) {
     chests: (...chests: readonly RewardChest[]) => {
       live.set({ ...born, chests });
     },
-    end: (rank: number) => {
-      const event = { type: "contestEnded", at: END, week: 0, theme: "power", rank, score: 9 };
-      for (const listen of heard) listen([event as GameEvent]);
+    end: (rank: number, ...ends: readonly number[]) => {
+      const over = (ends.length === 0 ? [END] : ends).map((at): GameEvent => ({
+        type: "contestEnded",
+        at,
+        week: 0,
+        theme: "power",
+        rank,
+        score: 9,
+      }));
+      for (const listen of heard) listen(over);
     },
     answered: () => {
       news.asking = false;
@@ -92,7 +99,7 @@ describe("la note de fin du concours (ADR 0259)", () => {
     const eve = start + 8 * DAY_MS - 1000;
     const born = createPlayer(7, start, eve, { worldSeed: 27, slot: 4 });
     const kept: PlayerState = {
-      ...advance({ ...born, tier: 7, contest: { week: 1, base: 0, wins: [] } }, eve).state,
+      ...advance({ ...born, tier: 7, contest: { week: 1, base: 0 } }, eve).state,
       troops: partyOf({ hunter: 900_000 }),
       nextRaidAt: eve + 40 * DAY_MS,
     };
@@ -133,6 +140,18 @@ describe("la note de fin du concours (ADR 0259)", () => {
     expect(live.tree()).toEqual({ rank: 2 });
     expect(real.chests.find(({ kind }) => kind === "contest")?.level).toBe(2);
     stop();
+  });
+
+  it("deux fins dans la même absence : la note dit le rang du coffre gagné à la première", () => {
+    const game = play(false);
+    game.chests(won(1, END - 3 * DAY_MS));
+    game.end(1, END - 3 * DAY_MS, END);
+    expect(game.note()).toEqual({ rank: 1 });
+    game.chests(won(1, END - 3 * DAY_MS), won(4));
+    expect(game.note()).toEqual({ rank: 4 });
+    game.chests(won(1, END - 3 * DAY_MS));
+    game.end(80);
+    expect(game.note()).toEqual({ rank: null });
   });
 
   it("sans coffre, la note ne dit pas de rang ; fermée, elle disparaît", () => {

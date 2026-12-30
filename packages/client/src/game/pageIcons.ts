@@ -31,5 +31,5 @@ export const RANKING_ICONS: Readonly<Record<RankingId, LineIconName>> = {
 
 export const CONTEST_ICONS: Readonly<Record<ContestTheme, LineIconName>> = {
   ...RANKING_ICONS,
-  slain: "clash",
+  slain: "slain",
 };

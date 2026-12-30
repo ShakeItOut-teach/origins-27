@@ -51,7 +51,7 @@ export const frRanking = {
   "points.loot": "par ressource pillée et rapportée",
   "points.defense": "par attaque repoussée",
   "points.duel": "par cellule fille détruite à une autre espèce humaine",
-  "points.slain": "par point de force battu dans une victoire",
+  "points.slain": "par point de force battu dans vos plus belles victoires",
   "points.lost": "Une cellule fille perdue retire ses points.",
   "points.mineCell": "votre cellule",
   "points.mineTroops": "vos cellules filles",
@@ -109,9 +109,9 @@ export const frRanking = {
   "action.nextChest": "Voir le coffre suivant ({n})",
   "contest.title": "Concours",
   "contest.text":
-    "Ici comptent vos progrès depuis le début du concours. Le Classement, lui, compte votre total.",
+    "Ici comptent vos progrès dans ce concours. Le Classement, lui, compte votre total.",
   "contest.places":
-    "Les {contestTop} premiers sont récompensés, les {contestChestTop} premiers aussi en coffres de héros.",
+    "Avec au moins un point, les {contestTop} premiers sont récompensés, les {contestChestTop} premiers aussi en coffres de héros.",
   "contest.when": "Concours {n} sur {total} · Fin dans {t}",
   "contest.next": "Ensuite\u00A0: {name}.",
   "contest.last": "C’est le dernier concours de la saison. Ouvrez votre coffre avant la fermeture.",
@@ -125,8 +125,7 @@ export const frRanking = {
   "contest.counts.loot": "Le butin pris aux autres et rapporté.",
   "contest.counts.slain":
     "La force que vous battez dans vos plus belles victoires, en attaque comme en défense.",
-  "contest.yours": "Votre progression",
-  "contest.rank": "rang {n}",
+  "contest.yours": "Votre progression\u00A0: {score} · rang {n}",
   "contest.rewards": "Récompenses",
   "contest.band": "Rang {a}",
   "contest.bandTo": "Rangs {a} à {b}",
