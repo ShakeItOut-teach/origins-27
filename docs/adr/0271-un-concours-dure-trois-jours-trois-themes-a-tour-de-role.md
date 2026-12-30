@@ -152,6 +152,9 @@ avec un complice, 3e avec deux, 2e avec trois, et de 1,9 coffre à 3,4, 5,7 et 7
 **Les Spécimens** suivent leur propre courbe, comptée depuis la veille comme aux autres concours. Calée d'abord sur six victoires, elle a été baissée d'environ un dixième avec cinq, pour que chaque rythme qui attaque garde à peu près ses places et ses coffres (tableau dans le journal d'équilibrage). Qui n'attaque jamais y gagne : deux à dix places, et 1,9 coffre au lieu de 1,1 au concours 6, 1,5 au lieu de 0,9 cette saison. Il reste loin derrière deux visites (4,9 et 6,1). Le nombre de tueries et la courbe sont dans `CONTEST.slain`
 (`packages/data/src/contest.ts`). Ce thème n'est pas un classement.
 
+**Ces chiffres datent d'avant la recherche du rang 5 à 10 000 protéines (ADR 0274)** : ils ont été mesurés à 4 000, complices compris. Les parties du code final ont été rejouées avec les deux changements réunis, sur les mêmes huit mondes : rien ne bouge au concours 3 ; au concours 6, chaque rythme garde ses coffres à 0,4 près et sa place médiane à une demi-place près. La courbe reste donc la même.
+Le calcul des complices et celui de cette saison n'ont pas été refaits.
+
 **La sauvegarde passe à la version 55** : le concours garde `wins`, au plus cinq victoires contre des Spécimens et cinq humains, vidés à chaque concours (`contest-wins.ts`, `save-contest.ts`). Un humain y est écrit par sa place et sa date d'arrivée, sans dire si c'était en attaque ou en défense. Sa force y est gardée entière ;
 la limite s'applique au calcul. Un autre thème n'écrit rien. Une partie 54 se relit sans rien perdre. Un site resté ouvert dans la version 54 ne sait pas lire la 55 : il affiche « rechargez ».
 

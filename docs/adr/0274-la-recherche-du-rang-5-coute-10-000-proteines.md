@@ -54,12 +54,15 @@ Robot du dépôt / robot économe. Il ne finit jamais la recherche, sur 17 monde
 
 **Les bornes de la saison tiennent.** Les 38 essais de `vitest.mondes.config.ts` et la suite complète ont été joués avec 10 000 : tout est vert. Avec 20 000, un essai de chaque rougit : dans deux mondes, le récolteur finit le même jour que le grand pilleur.
 
+**Ces tableaux datent d'avant le « Meilleur tueur »** (ADR 0271), qui paie maintenant deux des huit concours. Rejoués avec les deux changements réunis, sur les mêmes 17 mondes, à 4 000 et à 10 000 : à 10 000, les jours bougent de 0,7 au plus, et seule la visite unique manque encore le rang 5, dans 6 mondes sur 17 au lieu de 4 pour le robot du dépôt, jamais pour l'économe. Le robot économe perd 2 % de puissance à quatre visites, 2 à 5 % à deux visites, 15 % à une visite. Le conseil et le prix restent les mêmes.
+
 ## Ce qui n'est pas prouvé
 
 - **Le pillage entre humains.** Les robots ne sont jamais pillés, et une attaque emporte jusqu'à 30 % des protéines. Garder 10 000 protéines plusieurs jours expose à les perdre ; ce n'est pas mesuré.
 - **Les vrais joueurs.** Aucune vraie partie n'a été lue. Les robots donnent un ordre de grandeur, ils ne remplacent pas un humain.
 - **La saison en cours.** Les robots partent du jour 1 avec les règles d'aujourd'hui, pas du jour 8 des parties réelles.
 - **Les rations de la boutique d'alliance.** Elles donnent des protéines, et aucun robot n'en achète.
+- **20 000 protéines avec le « Meilleur tueur ».** Pas rejoué : ces chiffres datent d'avant.
 
 **Le joueur d'une visite par jour y perd.** C'est le prix du choix : il a le rang 5 deux à quatre jours plus tard, ou pas du tout s'il dépense tout en cellules filles. À ce rythme il l'avait déjà très tard. Il garde les rangs 2 à 4, dont le prix ne bouge pas.
 

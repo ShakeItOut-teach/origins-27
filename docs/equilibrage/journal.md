@@ -7252,7 +7252,10 @@ finissent entre la 1re et la 33e place au concours 3.
 **Les complices**, calculés sur les combats de seize mondes, pas dans des parties jouées. À deux ou dix visites, un complice ajoute 12 à 27 % au score, deux 23 à 54 %, trois 31 à 81 %, cinq 35 à 108 %. À qui n'attaque jamais, 18 à 45 %, 34 à 92 %, 48 à 123 % et 50 à 135 %. En place médiane, dix visites finissent 2e au concours 3, 2e au concours 6 et 1re cette saison avec un seul complice, et premières aux trois dès deux.
 Avec une seule victoire humaine, essayée puis refusée par le propriétaire (après « une seule des 5 peut être contre un humain, pour qu'un complice ne puisse pas t'en offrir plusieurs. », puis « Est-ce que ces trois points te vont ? », il a répondu « Non humains aussi »), c'était 13 à 25 %, quel que soit leur nombre (ADR 0271, scripts dans `C:/Users/thier/Desktop/origins-27/reports/concours-trois-jours/mesures/complices/`, hors du dépôt ; ceux de la courbe dans `tueur-final/`, à côté).
 
-**Pas mesuré** : un océan avec plusieurs humains actifs, puisque la courbe ne décrit que des Spécimens ; un joueur qui garde ses attaques pour ce concours.
+**Avec la recherche du rang 5 à 10 000 protéines (ADR 0274).** Tous les tableaux de cette entrée ont été mesurés à 4 000. La mesure du code final, rejouée avec les deux changements réunis, retrouve exactement ces chiffres à 4 000. À 10 000, le concours 3 ne bouge pas ; au concours 6, en coffres : deux visites 6,3 → 5,9, quatre visites 5,3 → 5,4, dix visites 6,4 → 6,0, grand pilleur 8,3 → 8,4, une visite et récolteur pareils.
+Relevés dans `C:/Users/thier/Desktop/origins-27/reports/recherche-t5/reuni/`, hors du dépôt.
+
+**Pas mesuré** : à 10 000 protéines, la comparaison de six à cinq, les complices et cette saison ; un océan avec plusieurs humains actifs, puisque la courbe ne décrit que des Spécimens ; un joueur qui garde ses attaques pour ce concours.
 
 **À surveiller** : `slain:human` et `contest:slain` dans `/stats`, après le 10 janvier.
 
@@ -7292,6 +7295,24 @@ Avec une seule victoire humaine, essayée puis refusée par le propriétaire (ap
 
 Les trois prix sont proches ; ces écarts sont peut-être de la chance. **La marge reste mince**, avant comme après. Les huit mondes de la CI et la suite complète sont verts à 10 000 ; à 20 000, un essai de chaque rougit (mondes 66 et 27 : le récolteur finit le même jour que le grand pilleur).
 
-**Pas mesuré :** le pillage entre humains (les robots ne sont jamais pillés, une attaque emporte jusqu'à 30 % des protéines), les vraies parties, la saison en cours reprise à son jour 8, les rations de la boutique d'alliance.
+**Avec le « Meilleur tueur » (ADR 0271).** Tous les tableaux de cette entrée datent d'avant : ce thème ne payait encore personne, il paie maintenant deux concours sur huit. Rejoué avec les deux changements réunis, à 4 000 et à 10 000, mêmes mondes :
 
-**Pour rejouer :** `C:/Users/thier/Desktop/origins-27/reports/recherche-t5/`, hors du dépôt.
+| À 10 000 protéines, avant → réuni                      | robot du dépôt | robot économe |
+| ------------------------------------------------------ | -------------- | ------------- |
+| dix visites, attaque sans limite                       | 12,8 → 12,8    | 12,8 → 12,8   |
+| grand pilleur                                          | 15,8 → 15,4    | 15,8 → 15,4   |
+| dix visites, deux attaques                             | 15,8 → 15,3    | 15,8 → 15,3   |
+| récolteur                                              | 16,3 → 16,3    | 16,3 → 16,3   |
+| deux visites, attaque sans limite                      | 14,3 → 14,3    | 14,0 → 14,0   |
+| quatre visites, une attaque                            | 16,3 → 16,3    | 14,8 → 14,8   |
+| deux visites, une attaque                              | 20,0 → 20,3    | 16,0 → 16,0   |
+| deux visites, sans attaque                             | 23,0 → 22,3    | 17,3 → 17,0   |
+| une visite, une attaque                                | 25,0 → 25,0    | 22,0 → 22,0   |
+| une visite, rang 5 jamais atteint, sur dix-sept mondes | 4 → 6          | 0 → 0         |
+
+Puissance du robot économe contre le même à 4 000 : quatre visites −2 %, deux visites −2 à −5 %, une visite −15 %. Tout au rang 20, 64 mondes : 23,44 / 23,69 / 25,98 à 4 000, 23,22 / 23,55 / 25,83 à 10 000 ; huit mondes au hasard cassent une borne dans 65 % des cas à 4 000, 56 % à 10 000.
+Le prix n'aggrave donc pas la marge, mais le concours touche une borne : dans trois mondes sur 64, aux deux prix, le récolteur a tout au rang 20 le même jour que le grand pilleur (avant : un à 4 000, aucun à 10 000). Le grand pilleur reste plus puissant que lui dans tous.
+
+**Pas mesuré :** 20 000 protéines avec le « Meilleur tueur » ; le pillage entre humains (les robots ne sont jamais pillés, une attaque emporte jusqu'à 30 % des protéines), les vraies parties, la saison en cours reprise à son jour 8, les rations de la boutique d'alliance.
+
+**Pour rejouer :** `C:/Users/thier/Desktop/origins-27/reports/recherche-t5/`, et `reuni/` dedans pour les deux changements réunis, hors du dépôt.
