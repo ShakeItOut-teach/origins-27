@@ -6,7 +6,7 @@ Branche `concours-trois-jours`, partie de `prochaine-version` (9c819ece). Sauveg
 l'ADR 0261 (combien de progressions finies une vitrine garde, leur poids, et le numéro qu'elle dit sans concours), l'ADR 0263 (le nom des concours, et leur suite).
 **Complète** l'ADR 0015 (les jours sans concours), l'ADR 0250 (les Spécimens pillent plus et remontent au classement Pillards), et l'ADR 0243, dont elle décrit le détour sans le fermer.
 
-Cette décision couvre l'**étape 1** : le calendrier, les lots, les noms, les Spécimens. Le calcul du « meilleur tueur » est l'étape 2, une autre branche.
+L'**étape 1** (le calendrier, les lots, les noms, les Spécimens) est en ligne depuis le 30/12/2026, avec l'ADR 0272. L'**étape 2**, branche `concours-tueur`, partie de `578d8be8`, ajoute le calcul du « meilleur tueur », et la sauvegarde 55.
 
 ## Contexte
 
@@ -67,12 +67,12 @@ Donc : dix coffres au premier de chaque concours, des Spécimens plus forts, et 
 | 2, en cours    | 8 à 10  | 1er janvier       | Cellules filles            | anciens  |
 | 3              | 11 à 13 | 4 janvier         | Meilleur pilleur           | nouveaux |
 | 4              | 14 à 16 | 7 janvier         | Meilleur gain de puissance | nouveaux |
-| 5              | 17 à 19 | 10 janvier        | Cellules filles            | nouveaux |
+| 5              | 17 à 19 | 10 janvier        | Meilleur tueur             | nouveaux |
 | 6              | 20 à 22 | 13 janvier        | Meilleur pilleur           | nouveaux |
 | 7              | 23 à 25 | 16 janvier        | Meilleur gain de puissance | nouveaux |
 | repos          | 26, 27  | 18 janvier        |                            |          |
 
-La cinquième place est « Cellules filles », remplacé par « Meilleur tueur » si l'étape 2 est en ligne avant le 7 janvier 2027 à 15 h 54 UTC.
+La cinquième place était « Cellules filles » à l'étape 1, qui ne savait pas encore compter les victoires. L'étape 2 y met « Meilleur tueur ».
 
 ### Une saison neuve
 
@@ -92,15 +92,27 @@ Mesurés avec l'énergie moins chère (voir « Mesures »). Une seule source : `
 
 Premier de tout pendant une saison neuve : 80 coffres de héros au lieu de 30, 40 heures de production au lieu de 24, et 32 accélérateurs au lieu de 30.
 
-## Avant le calcul du « meilleur tueur »
+## Le « meilleur tueur » (étape 2, sauvegarde 55)
 
-Le thème, son nom et ce qu'il compte existent dès maintenant ; la sauvegarde ne garde encore rien pour lui. Un concours ouvert sous ce thème laisserait tout le monde à zéro, et **personne ne serait payé**.
-En attendant, la cinquième place de cette saison porte « Cellules filles », un thème qui compte et qui paie. L'étape 2 y remet `slain` seulement si elle est en ligne avant le 7 janvier 2027 à 15 h 54 UTC. Passé cette heure, on n'y touche plus.
+**Ce qu'il compte : la force battue dans les six plus belles victoires du concours**, en attaque comme en défense. C'est la force que lisent déjà l'expérience et l'ambre des héros (`defeatedForce`), à la même échelle.
 
-**Le thème d'un concours ouvert ne change jamais** : son départ est compté dans l'ancien thème, et la progression serait fausse. Une saison neuve ouvre son premier « Meilleur tueur » au jour 9 : l'étape 2 doit être en ligne avant, sinon
-on change cette place avant le jour 9.
+- **Seuls les combats gagnés comptent** : une attaque réussie, à son retour comme au pillage, ou une attaque repoussée. Ni les proies, ni le Léviathan.
+- **Six victoires, pas toutes** : à douze attaques par jour, tout compter donnerait trois à quatre fois plus qu'à deux ; avec six, 1,4 à 2,3 fois. Compter chaque Spécimen une seule fois ne suffit pas : il suffit de changer de cible.
+- **Un humain compte au plus une fois en attaque et une fois en défense**, à son meilleur combat.
+- **Un humain ne vaut jamais plus que la meilleure victoire du concours contre un Spécimen.** Sans victoire contre un Spécimen, il vaut donc zéro. Une plus belle victoire relève les humains déjà battus.
+- **Un ami ne rapporte rien**, ni à l'attaquant ni au défenseur. Un membre de l'alliance ne s'attaque pas.
 
-L'étape 2 ajoutera sa partie de sauvegarde et doit monter la version : un site resté ouvert dans la version d'avant effacerait les victoires inscrites sans le dire.
+Ces deux limites tiennent la promesse faite avec la version A : « J'ajoute une protection pour que deux amis ne puissent pas s'offrir des morts. » **Elles réduisent la triche, elles ne la suppriment pas** : un complice qui ne s'est pas déclaré
+ami fait encore gagner une moitié de points, deux ou trois à peine plus, et en ajouter d'autres ne rapporte plus rien. **Leur prix** : battre un vrai joueur bien plus fort ne rapporte pas plus que battre un gros Spécimen.
+
+**Les Spécimens** suivent leur propre courbe, comptée depuis la veille comme aux autres concours. Le nombre de victoires et la courbe sont dans `CONTEST.slain` (`packages/data/src/contest.ts`). Ce thème n'est pas un classement.
+
+**La sauvegarde passe à la version 55** : le concours garde `wins`, au plus six victoires contre des Spécimens et six contre des humains, vidées à chaque concours (`contest-wins.ts`, `save-contest.ts`). La force de chaque humain y est gardée entière ;
+la limite s'applique au calcul. Un autre thème n'écrit rien. Une partie 54 se relit sans rien perdre. Un site resté ouvert dans la version 54 ne sait pas lire la 55 : il affiche « rechargez ».
+
+**L'heure limite : en ligne avant le 7 janvier 2027 à 15 h 54 UTC.** Le thème d'un concours ouvert ne change jamais : son départ est compté dans l'ancien thème, et la progression serait fausse. Si la version risque de sortir après, on remet
+`"troops"` à la cinquième place du bloc `earlier` **avant** de la mettre en ligne, on retire la note `bestSlayer`, et on remet l'essai de la cinquième place de `contest-switch.test.ts`. Le reste peut sortir : une saison neuve ouvre son premier
+« meilleur tueur » au jour 9.
 
 ## Si la mise en ligne passe le 1er janvier à 15 h 54 UTC
 
@@ -142,6 +154,9 @@ L'étude conseille de le fermer, en comptant la zone la plus haute atteinte. **I
 `heroMeasure.ts` compte, pour chaque thème, les concours finis avec au moins un point : `contest:power`, `contest:troops`, `contest:loot` et `contest:slain`, en totaux par saison, sans le joueur. À lire avec `contest:opened` et
 `chests:contest` (ADR 0259) : ils disent quel thème attire. Aucune migration : la base prend tout nom de cette forme.
 
+`slain:human` ajoute, pour chaque premier du « meilleur tueur », la part de son score prise aux humains, en pourcentage. Elle dira quelle place prennent les combats entre humains, complices compris ; elle ne peut pas dépasser 83 %, soit cinq places sur six. Une seule mesure, parce
+que la base en accepte quarante par ordre et que la liste en compte maintenant quarante.
+
 ## Mesures
 
 Dans le journal d'équilibrage, à la même date.
@@ -158,12 +173,12 @@ jamais la borne.
 ## À confirmer par le propriétaire
 
 - Les lots hors coffres de héros (tableau), provisoires.
-- La grille : huit concours du jour 3 au jour 26 pour une saison neuve ; six et deux jours de repos pour celle-ci, avec « Cellules filles » à la cinquième place, remplacé par « Meilleur tueur » si l'étape 2 est en ligne avant le 7 janvier.
+- La grille : huit concours du jour 3 au jour 26 pour une saison neuve ; six et deux jours de repos pour celle-ci, avec « Meilleur tueur » à la cinquième place.
 - Le concours en cours fini le 1er janvier, avec ses récompenses d'avant.
 - De combien les Spécimens pillent plus : 7 à 9 fois plus qu'avant dans une saison neuve, et qu'ils remontent aussi au classement Pillards. **Y perd : qui ne vient qu'une fois par jour**, environ 3 coffres de concours par saison au lieu
   de 10. Il gagnait faute d'adversaires.
 - Un Spécimen compté depuis la veille du concours (règle 8) : sans cela, il reste à zéro tout le premier jour.
-- Ce que compte le « meilleur tueur », déjà écrit dans le jeu : « La force que vous battez dans vos plus belles victoires, en attaque comme en défense. »
+- Ce que compte le « meilleur tueur » : « La force que vous battez dans vos 6 plus belles victoires, en attaque comme en défense. » Donc six victoires et non toutes, et un humain qui ne vaut jamais plus que le plus gros Spécimen battu.
 - Aucun gain sans un seul point.
 - Les noms : « Meilleur pilleur », « Meilleur gain de puissance », « Meilleur tueur », et « Concours » au lieu de « Concours de la semaine ».
 - L'icône du « meilleur tueur » : un crâne, celle des Duels disant autre chose. Une cellule brisée a été essayée ; à 20 px, elle se brouillait.

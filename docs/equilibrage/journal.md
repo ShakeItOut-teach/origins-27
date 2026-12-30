@@ -7208,3 +7208,32 @@ sur 17 au lieu de 0, trop peu pour conclure. Un humain peut être pillé plus vi
 Les 31 attaques par jour ne sont donc pas un maximum. Ni les pillages entre humains, un robot qui chasse d'abord pendant le premier jour, une armée géante dont le joueur s'arrête.
 
 **Pour rejouer :** `C:/Users/thier/Desktop/origins-27/reports/energie-moins-chere/mesures` et `…/concours-trois-jours/mesures/energie`, hors du dépôt.
+
+## 2026-12-30 — Le calcul du « meilleur tueur » (ADR 0271, étape 2)
+
+**Intention.** Le troisième thème des concours, promis dans la version A : « les troupes ennemies tuées en attaque et en défense, robots et humains », avec une protection contre deux amis qui s'offrent des morts.
+
+**Changement** (`CONTEST.slain`, `packages/data/src/contest.ts`) : la force battue dans les six plus belles victoires du concours. Un humain compte une fois en attaque et une fois en défense, sans dépasser la meilleure victoire contre un Spécimen. Force d'un Spécimen de force
+moyenne, au total depuis le début, par jour : 1 → 0 ; 4 → 40 ; 9 → 320 ; 13 → 950 ; 19 → 3 300 ; 27 → 9 000. La cinquième place de la saison en cours passe de « Cellules filles » à « Meilleur tueur ».
+
+**Mesure**, sur le code final, huit mondes, le dernier soir de chaque concours de ce thème. Scores : médianes. Coffres : moyenne par concours, au barème du concours, si la place du soir était gardée.
+
+| Rythme                 | attaques par jour | score, concours 3 | coffres | score, concours 6 | coffres |
+| ---------------------- | ----------------- | ----------------- | ------- | ----------------- | ------- |
+| une visite             | 1                 | 1 630             | 0       | 7 707             | 0       |
+| deux visites           | 2                 | 2 618             | 2,3     | 17 276            | 6,6     |
+| quatre visites         | 1                 | 2 326             | 3,3     | 15 512            | 5,3     |
+| dix visites            | 2                 | 2 448             | 3,5     | 15 965            | 6,3     |
+| grand pilleur          | 6                 | 5 289             | 6,6     | 19 182            | 8,4     |
+| récolteur, dix visites | 0                 | 1 193             | 0       | 7 457             | 0,6     |
+| premier Spécimen       |                   | 4 889             |         | 18 124            |         |
+| neuvième Spécimen      |                   | 2 830             |         | 11 462            |         |
+
+**Ce que ça dit.** Le thème récompense ceux qui attaquent, comme voulu. Le nombre de visites compte peu : deux font jeu égal avec dix. Qui n'attaque jamais marque des points en se défendant, mais ne gagne presque pas de coffres. D'un monde à l'autre, la place change beaucoup : dix visites
+finissent entre la 1re et la 32e place au concours 3.
+
+**Les huit mondes de la CI tiennent** (`pnpm test:mondes`), sans toucher une borne.
+
+**Pas mesuré** : un océan avec plusieurs humains actifs, puisque la courbe ne décrit que des Spécimens ; des complices, étudiés sur le papier seulement (ADR 0271) ; un joueur qui garde ses attaques pour ce concours.
+
+**À surveiller** : `slain:human` et `contest:slain` dans `/stats`, après le 10 janvier.
