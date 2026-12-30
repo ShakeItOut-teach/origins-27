@@ -94,25 +94,46 @@ Premier de tout pendant une saison neuve : 80 coffres de héros au lieu de 30, 4
 
 ## Le « meilleur tueur » (étape 2, sauvegarde 55)
 
-**Ce qu'il compte : la force battue dans les six plus belles victoires du concours**, en attaque comme en défense. C'est la force que lisent déjà l'expérience et l'ambre des héros (`defeatedForce`), à la même échelle.
+**Ce qu'il compte : la force détruite dans les six plus belles victoires du concours**, en attaque comme en défense. C'est la force que lisent déjà l'expérience et l'ambre des héros (`defeatedForce`), à la même échelle. Contre un Spécimen, elle dépend des deux
+camps : 90 % de sa force au plus, et au plus 15,5 % de la vôtre en attaque, 30 % en défense.
 
 - **Seuls les combats gagnés comptent** : une attaque réussie, à son retour comme au pillage, ou une attaque repoussée. Ni les proies, ni le Léviathan.
 - **Six victoires, pas toutes** : à douze attaques par jour, tout compter donnerait trois à quatre fois plus qu'à deux ; avec six, 1,4 à 2,3 fois. Compter chaque Spécimen une seule fois ne suffit pas : il suffit de changer de cible.
-- **Un humain compte au plus une fois en attaque et une fois en défense**, à son meilleur combat.
-- **Un humain ne vaut jamais plus que la meilleure victoire du concours contre un Spécimen.** Sans victoire contre un Spécimen, il vaut donc zéro. Une plus belle victoire relève les humains déjà battus.
+- **Une seule victoire contre un humain compte**, la plus belle, en attaque ou en défense (`humanWins`). Cinq places sur six reviennent donc aux Spécimens.
+- **Un humain ne vaut jamais plus que la meilleure victoire du concours contre un Spécimen.** Sans victoire contre un Spécimen, il vaut donc zéro. Une plus belle victoire relève l'humain déjà battu.
 - **Un ami ne rapporte rien**, ni à l'attaquant ni au défenseur. Un membre de l'alliance ne s'attaque pas.
 
-Ces deux limites tiennent la promesse faite avec la version A : « J'ajoute une protection pour que deux amis ne puissent pas s'offrir des morts. » **Elles réduisent la triche, elles ne la suppriment pas** : un complice qui ne s'est pas déclaré
-ami fait encore gagner une moitié de points, deux ou trois à peine plus, et en ajouter d'autres ne rapporte plus rien. **Leur prix** : battre un vrai joueur bien plus fort ne rapporte pas plus que battre un gros Spécimen.
+Ces deux limites tiennent la promesse faite avec la version A : « J'ajoute une protection pour que deux amis ne puissent pas s'offrir des morts. » **Elles réduisent la triche, elles ne la suppriment pas.** Ce qu'un complice
+non déclaré ami ajoute au score d'un joueur à dix visites, selon les jours :
 
-**Les Spécimens** suivent leur propre courbe, comptée depuis la veille comme aux autres concours. Le nombre de victoires et la courbe sont dans `CONTEST.slain` (`packages/data/src/contest.ts`). Ce thème n'est pas un classement.
+| Règle                                                                | un complice   | deux complices | six complices |
+| -------------------------------------------------------------------- | ------------- | -------------- | ------------- |
+| essayée d'abord : chaque humain, une fois en attaque, une en défense | 23 à 50 %     | 34 à 102 %     | 46 à 127 %    |
+| **retenue : une seule victoire humaine**                             | **15 à 28 %** | **15 à 28 %**  | **15 à 28 %** |
 
-**La sauvegarde passe à la version 55** : le concours garde `wins`, au plus six victoires contre des Spécimens et six contre des humains, vidées à chaque concours (`contest-wins.ts`, `save-contest.ts`). La force de chaque humain y est gardée entière ;
+Un complice rapporte donc autant qu'une belle victoire honnête contre un humain, et en ajouter d'autres ne sert à rien. Le joueur aidé garde un avantage sur qui ne bat aucun humain.
+
+**Le prix de cette règle** : battre un vrai joueur bien plus fort ne rapporte pas plus que battre un gros Spécimen, et une deuxième victoire contre un humain ne compte pas. Un joueur honnête qui n'attaque que des humains marque environ un quart de moins qu'avec la règle
+essayée d'abord (14 à 28 %), et 6 à 55 % de moins que s'il attaquait des Spécimens.
+
+**D'où viennent ces chiffres** : d'un calcul sur les combats relevés dans seize mondes joués par des robots, où l'on ajoute ou remplace des victoires. Ce ne sont pas des parties jouées avec des complices. Les scripts et leurs sorties sont hors du dépôt, dans
+`C:/Users/thier/Desktop/origins-27/reports/concours-trois-jours/mesures/complices/`.
+
+**Les Spécimens** suivent leur propre courbe, comptée depuis la veille comme aux autres concours. Les deux nombres de victoires et la courbe sont dans `CONTEST.slain` (`packages/data/src/contest.ts`). Ce thème n'est pas un classement.
+
+**La sauvegarde passe à la version 55** : le concours garde `wins`, au plus six victoires contre des Spécimens et `humanWins` contre des humains, vidées à chaque concours (`contest-wins.ts`, `save-contest.ts`). La force de l'humain y est gardée entière ;
 la limite s'applique au calcul. Un autre thème n'écrit rien. Une partie 54 se relit sans rien perdre. Un site resté ouvert dans la version 54 ne sait pas lire la 55 : il affiche « rechargez ».
 
 **L'heure limite : en ligne avant le 7 janvier 2027 à 15 h 54 UTC.** Le thème d'un concours ouvert ne change jamais : son départ est compté dans l'ancien thème, et la progression serait fausse. Si la version risque de sortir après, on remet
-`"troops"` à la cinquième place du bloc `earlier` **avant** de la mettre en ligne, on retire la note `bestSlayer`, et on remet l'essai de la cinquième place de `contest-switch.test.ts`. Le reste peut sortir : une saison neuve ouvre son premier
-« meilleur tueur » au jour 9.
+`"troops"` à la cinquième place du bloc `earlier` **avant** de la mettre en ligne, et on change avec elle, liste vérifiée en essayant ce repli :
+
+- la note `bestSlayer`, retirée partout : `packages/data/src/updates.ts`, ses textes FR et EN (`i18n/{fr,en}/updates.ts`), ses chiffres (`slainFrom`, `slainTo`, `slainWins`, `packages/client/src/game/updates.ts`), et son essai « la note du meilleur tueur dit quand il
+  commence et finit… » (`updates.test.ts`) ;
+- dans `contest-switch.test.ts`, la liste des thèmes de « jusqu'à la fin de la saison : sept concours, puis deux jours de repos » : `"troops"` en cinquième ;
+- l'essai « la cinquième place de cette saison est le meilleur tueur… », remplacé par l'ancien, « en attendant le calcul du tueur, la cinquième place de cette saison compte et paie » (il est dans `578d8be8`) ;
+- l'essai « une troupe rentrée avant la fin compte… », passé sur `NEXT_SEASON` et le concours 5. Il y réussit ; laissé sur la saison en cours, il échoue.
+
+Le reste peut sortir : une saison neuve ouvre son premier « meilleur tueur » au jour 9.
 
 ## Si la mise en ligne passe le 1er janvier à 15 h 54 UTC
 
@@ -139,6 +160,13 @@ Changent avec elle les essais qui figent ces dates : `contest-switch.test.ts`, `
 **Empreintes refaites.** Presque toutes celles de `births.test.ts` changent. Comparées champ par champ avec le code d'avant, les 193 parties du test ne diffèrent que par le concours (son numéro et son départ) et par ses fins dans les
 événements ; ressources, troupes, coffres et naissances sont identiques.
 
+**À l'étape 2, neuf empreintes changent encore**, pour deux raisons, vérifiées en neutralisant chacune :
+
+- **la vingt-troisième partie tirée au sort** (`12d1d06c 5626d39e 2993` avant), dans son état : elle gagne un combat pendant un « meilleur tueur », et la partie garde maintenant `wins`. Sans `wins`, l'ancienne empreinte revient ;
+- **huit autres**, dans leurs événements : un « meilleur tueur » y finit, et les Spécimens y ont maintenant des points, donc le rang annoncé change. Avec des Spécimens à zéro, les huit anciennes empreintes reviennent.
+
+Avec les deux, les neuf reviennent : rien d'autre ne bouge. Le numéro de la sauvegarde n'y est pour rien, l'essai le retire avant de comparer.
+
 ## Le détour de la zone (ADR 0243)
 
 Redescendre avant l'ouverture d'un concours de **puissance**, puis remonter, ajoute 100 points par zone (ADR 0243, ADR 0259). Ce détour servait une fois par saison. Il sert maintenant trois fois dans une saison neuve, aux jours 6, 15 et 24,
@@ -154,7 +182,8 @@ L'étude conseille de le fermer, en comptant la zone la plus haute atteinte. **I
 `heroMeasure.ts` compte, pour chaque thème, les concours finis avec au moins un point : `contest:power`, `contest:troops`, `contest:loot` et `contest:slain`, en totaux par saison, sans le joueur. À lire avec `contest:opened` et
 `chests:contest` (ADR 0259) : ils disent quel thème attire. Aucune migration : la base prend tout nom de cette forme.
 
-`slain:human` ajoute, pour chaque premier du « meilleur tueur », la part de son score prise aux humains, en pourcentage. Elle dira quelle place prennent les combats entre humains, complices compris ; elle ne peut pas dépasser 83 %, soit cinq places sur six. Une seule mesure, parce
+`slain:human` ajoute, pour chaque premier du « meilleur tueur », ce que les humains ajoutent à son score, en pourcentage de ce score. Un premier qui ne leur doit rien compte pour zéro. La moyenne est `quantite` divisée par `nombre`. Elle
+dira quelle place prennent les combats entre humains, complices compris ; elle ne peut pas dépasser 50 %. Une seule mesure, parce
 que la base en accepte quarante par ordre et que la liste en compte maintenant quarante.
 
 ## Mesures
@@ -178,7 +207,8 @@ jamais la borne.
 - De combien les Spécimens pillent plus : 7 à 9 fois plus qu'avant dans une saison neuve, et qu'ils remontent aussi au classement Pillards. **Y perd : qui ne vient qu'une fois par jour**, environ 3 coffres de concours par saison au lieu
   de 10. Il gagnait faute d'adversaires.
 - Un Spécimen compté depuis la veille du concours (règle 8) : sans cela, il reste à zéro tout le premier jour.
-- Ce que compte le « meilleur tueur » : « La force que vous battez dans vos 6 plus belles victoires, en attaque comme en défense. » Donc six victoires et non toutes, et un humain qui ne vaut jamais plus que le plus gros Spécimen battu.
+- Ce que compte le « meilleur tueur » : « La force que vous détruisez dans vos 6 plus belles victoires, en attaque comme en défense. » Donc six victoires et non toutes, et **une seule victoire contre un humain**, qui ne vaut jamais plus que la meilleure contre un
+  Spécimen. Un complice caché rapporte encore 15 à 28 %, autant qu'une victoire honnête ; en contrepartie, chasser les vrais joueurs ne paie qu'une fois. Changer ce nombre se fait dans `CONTEST.slain.humanWins`, et dans la phrase du « ? » qui le dit.
 - Aucun gain sans un seul point.
 - Les noms : « Meilleur pilleur », « Meilleur gain de puissance », « Meilleur tueur », et « Concours » au lieu de « Concours de la semaine ».
 - L'icône du « meilleur tueur » : un crâne, celle des Duels disant autre chose. Une cellule brisée a été essayée ; à 20 px, elle se brouillait.

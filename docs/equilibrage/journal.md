@@ -7213,8 +7213,8 @@ Les 31 attaques par jour ne sont donc pas un maximum. Ni les pillages entre huma
 
 **Intention.** Le troisième thème des concours, promis dans la version A : « les troupes ennemies tuées en attaque et en défense, robots et humains », avec une protection contre deux amis qui s'offrent des morts.
 
-**Changement** (`CONTEST.slain`, `packages/data/src/contest.ts`) : la force battue dans les six plus belles victoires du concours. Un humain compte une fois en attaque et une fois en défense, sans dépasser la meilleure victoire contre un Spécimen. Force d'un Spécimen de force
-moyenne, au total depuis le début, par jour : 1 → 0 ; 4 → 40 ; 9 → 320 ; 13 → 950 ; 19 → 3 300 ; 27 → 9 000. La cinquième place de la saison en cours passe de « Cellules filles » à « Meilleur tueur ».
+**Changement** (`CONTEST.slain`, `packages/data/src/contest.ts`) : la force détruite dans les six plus belles victoires du concours. Une seule victoire contre un humain compte, la plus belle, sans dépasser la meilleure contre un Spécimen. Total d'un Spécimen de force
+moyenne, depuis le début, par jour : 1 → 0 ; 4 → 40 ; 9 → 320 ; 13 → 950 ; 19 → 3 300 ; 27 → 9 000. La cinquième place de la saison en cours passe de « Cellules filles » à « Meilleur tueur ».
 
 **Mesure**, sur le code final, huit mondes, le dernier soir de chaque concours de ce thème. Scores : médianes. Coffres : moyenne par concours, au barème du concours, si la place du soir était gardée.
 
@@ -7234,6 +7234,11 @@ finissent entre la 1re et la 32e place au concours 3.
 
 **Les huit mondes de la CI tiennent** (`pnpm test:mondes`), sans toucher une borne.
 
-**Pas mesuré** : un océan avec plusieurs humains actifs, puisque la courbe ne décrit que des Spécimens ; des complices, étudiés sur le papier seulement (ADR 0271) ; un joueur qui garde ses attaques pour ce concours.
+**Ces mondes n'ont aucun autre humain** : la règle sur les humains n'y joue pas. Une première règle, un humain compté une fois en attaque et une fois en défense, y donne donc les mêmes chiffres.
+
+**Les complices**, calculés sur les combats relevés, pas dans des parties jouées : avec cette première règle, un complice rapportait 23 à 50 %, deux 34 à 102 %. Avec une seule victoire humaine, 15 à 28 %, quel que soit leur nombre (ADR 0271, scripts dans
+`C:/Users/thier/Desktop/origins-27/reports/concours-trois-jours/mesures/complices/`, hors du dépôt).
+
+**Pas mesuré** : un océan avec plusieurs humains actifs, puisque la courbe ne décrit que des Spécimens ; un joueur qui garde ses attaques pour ce concours.
 
 **À surveiller** : `slain:human` et `contest:slain` dans `/stats`, après le 10 janvier.
