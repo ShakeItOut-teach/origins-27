@@ -5,12 +5,14 @@ import {
   MICRO,
   SAVE_VERSION,
   advance,
+  applyOrder,
   contestBoard,
   contestEndsAt,
   contestProgress,
   createPlayer,
   deserializeState,
   humanCard,
+  oceanRivals,
   partyOf,
   serializeState,
   withCrowd,
@@ -118,7 +120,7 @@ describe("la bascule du concours en cours (ADR 0271)", () => {
       ...[-1, -1, -1],
     ]);
     const themes = [0, 1, 2, 3, 4, 5, 6].map((contest) => contestTheme(SEASON, contest));
-    expect(themes).toEqual(["power", "troops", "loot", "power", "troops", "loot", "power"]);
+    expect(themes).toEqual(["power", "troops", "loot", "power", "slain", "loot", "power"]);
     expect(contestPrizes(SEASON, 1)).not.toBe(contestPrizes(SEASON, 2));
   });
 
@@ -152,7 +154,6 @@ describe("la bascule du concours en cours (ADR 0271)", () => {
   it.each([2, 3, 4, 5, 6])("au concours %i, les Spécimens comptent depuis la veille", (week) => {
     const day = openingDay(SEASON, week);
     const theme = contestTheme(SEASON, week);
-    if (theme === "slain") throw new Error("thème sans Spécimen");
     const state = {
       ...calm(SEASON + (day - 1) * DAY_MS + HOUR, 10),
       contest: { week, base: 0 },
@@ -167,16 +168,52 @@ describe("la bascule du concours en cours (ADR 0271)", () => {
     expect(leader?.score).toBeGreaterThan(0);
   });
 
-  it("en attendant le calcul du tueur, la cinquième place de cette saison compte et paie", () => {
+  it("la cinquième place de cette saison est le meilleur tueur : une vraie attaque y compte et paie", () => {
     const start = SEASON + 16 * DAY_MS;
-    const entered = advance(calm(start + HOUR, 10), start + 2 * HOUR).state;
+    const entered = advance(calm(start - HOUR, 5000), start + HOUR).state;
+    expect(entered.contest).toEqual({ week: 4, base: 0 });
+    const rival = oceanRivals(entered).find(({ human }) => !human);
+    if (rival === undefined) throw new Error("aucun rival");
+    const order = { type: "sendRaid", rival: rival.id, party: partyOf({ hunter: 4000 }) } as const;
+    const sent = applyOrder(entered, order, entered.now);
+    if (!sent.ok) throw new Error(sent.error);
+    const back = advance(sent.state, sent.state.sorties[0]?.returnsAt ?? 0);
+    expect(back.events).toContainEqual(
+      expect.objectContaining({ type: "raidReturned", won: true }),
+    );
+    expect(contestProgress(sent.state)).toBe(0);
+    const score = contestProgress(back.state);
+    expect(back.state.contest?.wins).toEqual({ specimens: [score], humans: {} });
+    expect(score).toBeGreaterThan(0);
     const end = contestEndsAt(entered, 4);
-    const eve = advance(entered, end - HOUR).state;
-    const done = advance({ ...eve, troops: partyOf({ hunter: 900_000 }) }, end);
+    const champion = { specimens: [1e8], humans: {} };
+    const calmed = { shieldUntil: end + DAY_MS, nextRaidAt: end + DAY_MS };
+    const eve = { ...back.state, ...calmed, contest: { week: 4, base: 0, wins: champion } };
+    const done = advance(eve, end);
     expect(ends(done.events)).toEqual([
-      expect.objectContaining({ week: 4, theme: "troops", rank: 1 }),
+      expect.objectContaining({ week: 4, theme: "slain", rank: 1, score: 1e8 }),
     ]);
     expect(prizesWon(done.state)).toEqual([expect.objectContaining({ heroChests: 10 })]);
+  });
+
+  it("une troupe rentrée avant la fin compte, même lue bien après ; rentrée après la fin, non", () => {
+    const end = contestEndsAt({ seasonStart: SEASON }, 4);
+    const scoreWhenBack = (returnsAt: number) => {
+      const ready = calm(end - DAY_MS, 5000);
+      const rival = oceanRivals(ready).find(({ human }) => !human);
+      if (rival === undefined) throw new Error("aucun rival");
+      const party = partyOf({ hunter: 4000 });
+      const order = { type: "sendRaid", rival: rival.id, party } as const;
+      const sent = applyOrder({ ...ready, contest: { week: 4, base: 0 } }, order, ready.now);
+      if (!sent.ok) throw new Error(sent.error);
+      const [sortie] = sent.state.sorties;
+      if (sortie?.type !== "raid") throw new Error("attaque attendue");
+      const late = { ...sent.state, sorties: [{ ...sortie, returnsAt }] };
+      const { events } = advance({ ...late, nextRaidAt: end + 3 * DAY_MS }, end + 2 * DAY_MS);
+      return ends(events).find(({ week }) => week === 4)?.score;
+    };
+    expect(scoreWhenBack(end - 1)).toBeGreaterThan(0);
+    expect(scoreWhenBack(end + 1)).toBe(0);
   });
 });
 
@@ -220,19 +257,6 @@ describe("les jours de repos (ADR 0271)", () => {
     };
     expect(rankAgainst(rival(1e13))).toEqual([[6, 2]]);
     expect(rankAgainst(rival(3))).toEqual([[6, 1]]);
-  });
-});
-
-describe("le meilleur tueur, avant son calcul (ADR 0271)", () => {
-  it("personne n'a de point, et personne n'est payé", () => {
-    const start = NEXT_SEASON + 8 * DAY_MS;
-    const state = advance(calm(start + HOUR, 900_000, NEXT_SEASON), start + 2 * HOUR).state;
-    expect(contestBoard(state)).toMatchObject({ week: 2, theme: "slain", mine: { score: 0 } });
-    expect(contestBoard(state)?.rows.every(({ score }) => score === 0)).toBe(true);
-    const done = advance(state, contestEndsAt(state, 2) + HOUR);
-    expect(ends(done.events)).toEqual([expect.objectContaining({ theme: "slain", score: 0 })]);
-    expect(prizesWon(done.state)).toEqual([]);
-    expect(done.state.contest?.week).toBe(3);
   });
 });
 

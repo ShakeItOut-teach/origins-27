@@ -61,6 +61,7 @@ export const ContestSchema = z
     top: positiveInt,
     calendar: z.strictObject(CALENDAR).check(z.refine(holds, HOLDS)),
     prizes: PRIZES,
+    slain: z.strictObject({ bestWins: positiveInt, specimens: CurveSchema }),
     earlier: z.array(
       z
         .strictObject({
@@ -113,12 +114,23 @@ export const CONTEST: z.infer<typeof ContestSchema> = {
     ],
     topChests: [10, 8, 7, 6, 5, 4, 3, 2, 1],
   },
+  slain: {
+    bestWins: 6,
+    specimens: [
+      [1, 0],
+      [4, 40],
+      [9, 320],
+      [13, 950],
+      [19, 3300],
+      [27, 9000],
+    ],
+  },
   earlier: [
     {
       before: Date.UTC(2026, 11, 23),
       openings: [1, 8, 11, 14, 17, 20, 23],
       restFrom: 26,
-      themes: ["power", "troops", "loot", "power", "troops", "loot", "power"],
+      themes: ["power", "troops", "loot", "power", "slain", "loot", "power"],
       eveFrom: 2,
       former: {
         until: 2,

@@ -8,6 +8,7 @@ import {
   contestTheme,
   specimensCountFrom,
 } from "./contest-calendar";
+import { slainByHumans, slainForce } from "./contest-wins";
 import { crowdStamp, humansBySlot } from "./crowd";
 import { middleProduction } from "./middle-production";
 import { WORLD_PLACES, isGuestPlace } from "./places";
@@ -46,7 +47,7 @@ export function contestGain(
 }
 
 export function contestScore(state: PlayerState, theme: ContestTheme): number {
-  return theme === "slain" ? 0 : playerScore(state, theme);
+  return theme === "slain" ? slainForce(state.contest?.wins) : playerScore(state, theme);
 }
 
 export function contestProgress(state: PlayerState): number {
@@ -70,7 +71,6 @@ let others: readonly Other[] = [];
 function specimenProgress(state: PlayerState, slot: number, week: number, day: number): number {
   const { worldSeed, seasonStart } = state;
   const theme = contestTheme(seasonStart, week);
-  if (theme === "slain") return 0;
   const scoreOn = (on: number) => organismScore({ worldSeed, seasonStart }, slot, on, theme);
   return Math.max(0, scoreOn(day) - scoreOn(specimensCountFrom(seasonStart, week)));
 }
@@ -170,7 +170,11 @@ function endContest(
   const theme = contestTheme(seasonStart, ended.week);
   const eve = { ...state, now: contestEndsAt(state, ended.week) - 1 };
   const { rank, score } = board(eve, ended.week, contestProgress(state)).mine;
-  const over: GameEvent = { type: "contestEnded", at, week: ended.week, theme, rank, score };
+  const human = slainByHumans(ended.wins);
+  const over: GameEvent = {
+    ...{ type: "contestEnded", at, week: ended.week, theme, rank, score },
+    ...(human === 0 ? {} : { human }),
+  };
   const left = { ...state, contest: null };
   const prizes = contestPrizes(seasonStart, ended.week);
   const gain = score === 0 ? null : contestGain(ranking(eve, "power"), rank, prizes);

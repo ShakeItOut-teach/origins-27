@@ -24,6 +24,7 @@ import { KNOWN_VERSIONS, readTraining, writeTraining } from "./save-births";
 import { migratedWithConstruction, writeConstruction } from "./save-construction";
 import { readOrganelles } from "./save-organelles";
 import { PLACE_ID, readReports, writeReports } from "./save-reports";
+import { readContest, writeContest } from "./save-contest";
 import { writeDonations } from "./save-donations";
 import { noDuels } from "./duels";
 import { bornEnergy } from "./energy";
@@ -155,7 +156,7 @@ export function serializeState(state: PlayerState): string {
       paid: { sugar: entry.paid.sugar, bricks: entry.paid.bricks },
     })),
     apex: state.apex === null ? null : { endsAt: state.apex.endsAt, place: state.apex.place },
-    contest: state.contest === null ? null : { week: state.contest.week, base: state.contest.base },
+    contest: writeContest(state.contest),
     ...writeExtras(state),
     reports: writeReports(state.reports),
     seed: state.seed,
@@ -380,10 +381,7 @@ export function deserializeState(text: string, world?: WorldPlace): PlayerState 
     reports: raw.reports === undefined ? [] : readReports(raw.reports),
     ...extras,
     // Avant les concours : le joueur y entrera au prochain passage du temps.
-    contest:
-      isRecord(raw.contest) && isCount(raw.contest.week) && isCount(raw.contest.base)
-        ? { week: raw.contest.week, base: raw.contest.base }
-        : null,
+    contest: readContest(raw.contest, version),
     // Avant les évolutions : rien d'exprimé, et trois organites de moins.
     ...readEvolutions(raw, version),
     // Avant l'océan : le joueur est dans les abysses et n'a touché à aucun gisement.

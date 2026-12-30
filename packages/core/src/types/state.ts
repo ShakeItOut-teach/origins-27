@@ -302,6 +302,17 @@ export interface IncomingRaid {
 
 export type ApexTitle = ApexLineage | "none";
 
+export interface ContestWins {
+  readonly specimens: readonly number[];
+  readonly humans: Readonly<Record<string, number>>;
+}
+
+export interface Contest {
+  readonly week: number;
+  readonly base: number;
+  readonly wins?: ContestWins;
+}
+
 export interface FirstHour {
   readonly leftMs: number;
   readonly endsBy: number;
@@ -347,7 +358,7 @@ export interface PlayerState {
   readonly startBoostMs: number;
   /** Le journal, du plus récent au plus ancien. */
   readonly reports: readonly Report[];
-  readonly contest: { readonly week: number; readonly base: number } | null;
+  readonly contest: Contest | null;
   /** Les coffres de récompense à ouvrir, du plus ancien au plus récent. */
   readonly chests: readonly RewardChest[];
   /** Les tutos dont la récompense a été reçue cette saison, dans l’ordre (ADR 0070). */
