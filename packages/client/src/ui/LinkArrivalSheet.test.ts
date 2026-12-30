@@ -37,7 +37,7 @@ describe("la fiche du lien laisse la place à la suivante", () => {
     "quelque chose à dire (%s) : quand le joueur la ferme, et pas avant",
     async (arrival) => {
       const { onDone, tree } = await openSheet(arrival);
-      expect(tree()).not.toBeNull();
+      expect(tree()?.props.isFront).toBe(true);
       expect(onDone).not.toHaveBeenCalled();
       tree()?.props.close?.onClose();
       expect(onDone).toHaveBeenCalledTimes(1);

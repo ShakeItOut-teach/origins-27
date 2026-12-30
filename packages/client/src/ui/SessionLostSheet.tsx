@@ -79,9 +79,14 @@ export function SessionLostSheet(props: Props) {
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<LinkResult | null>(null);
   const [confirming, setConfirming] = useState(false);
-  useBackKey(() => {
-    setConfirming(false);
-  }, Number(confirming));
+  if (confirming && !lost) setConfirming(false);
+  useBackKey(
+    () => {
+      setConfirming(false);
+    },
+    Number(confirming && lost),
+    { isFront: true },
+  );
   const emailRef = useRef<HTMLInputElement>(null);
   const sentRef = useRef<HTMLParagraphElement>(null);
   const noRef = useRef<HTMLButtonElement>(null);
@@ -122,6 +127,7 @@ export function SessionLostSheet(props: Props) {
       veilClassName="veil veil-bottom session-lost"
       className="sheet"
       testId="session-lost"
+      isFront
       initialFocus={emailRef}
     >
       {(titleId) => (

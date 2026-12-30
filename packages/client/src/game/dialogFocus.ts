@@ -90,6 +90,7 @@ export interface DialogHold {
   /** Non modal : la région de la page qu'il laisse libre (la lame), ou `null`. */
   readonly around: HTMLElement | null;
   readonly modal: boolean;
+  readonly isFront?: boolean;
   /** L'élément qui reçoit le focus à l'ouverture, ou `null`. */
   readonly designated: HTMLElement | null;
   /** Ce qui le ferme, lu à chaque geste ; `undefined` : le joueur doit choisir. */
@@ -139,7 +140,12 @@ export function holdDialog(hold: DialogHold): () => void {
   };
   for (const ring of rings) ring.addEventListener("keydown", onKeyDown);
   if (!hold.modal) page.addEventListener("pointerdown", away, true);
-  const releaseBack = holdBack({ leave: hold.closer, steps: () => 1, isPage: false });
+  const releaseBack = holdBack({
+    leave: hold.closer,
+    steps: () => 1,
+    isPage: false,
+    isFront: hold.isFront === true,
+  });
   return () => {
     releaseBack();
     for (const ring of rings) ring.removeEventListener("keydown", onKeyDown);

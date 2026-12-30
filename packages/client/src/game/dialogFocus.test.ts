@@ -229,6 +229,7 @@ describe("un dialogue qui laisse la lame libre (F-12)", () => {
     startBackKey(
       {
         history: {
+          scrollRestoration: "auto",
           get state() {
             return states.at(-1);
           },

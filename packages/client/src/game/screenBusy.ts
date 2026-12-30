@@ -28,6 +28,13 @@ export function panelOpen(root: Pick<ParentNode, "querySelector">): boolean {
   return root.querySelector(PANEL_SELECTOR) !== null;
 }
 
+const FRONTS = ["[data-front]", '[aria-modal="true"], .passage-page'] as const;
+
+export function frontWindow(root: Pick<ParentNode, "querySelectorAll">): Element | null {
+  const [front, usual] = FRONTS.map((selector) => [...root.querySelectorAll(selector)].at(-1));
+  return front ?? usual ?? null;
+}
+
 /**
  * Suivi tant que `watching` : vrai tant qu'une fenêtre est ouverte. Sans suivi, on la suppose
  * ouverte : rien ne passe devant avant d'avoir regardé.

@@ -140,6 +140,22 @@ describe("la mémoire des hauteurs, dans la page", () => {
     expect(state.notes).toBe(1);
   });
 
+  it("revenir par le retour du téléphone rouvre où on lisait", () => {
+    const { state, scroll, tapTab, memory } = fakePage();
+    memory.open("cell/");
+    scroll(300);
+    tapTab("season/contest");
+    scroll(400);
+    tapTab("season/gazette");
+    scroll(120);
+    memory.comeBack();
+    memory.open("season/contest");
+    expect(state.y).toBe(400);
+    memory.comeBack();
+    memory.open("cell/");
+    expect(state.y).toBe(0);
+  });
+
   it("la hauteur retenue est la dernière lue, pas celle du navigateur au changement", () => {
     const { state, scroll, fire, memory } = fakePage();
     memory.open("evolve/genes");

@@ -72,6 +72,7 @@ export interface ScrollPage {
 export interface ScrollMemory {
   /** Une page s'ouvre : à sa hauteur si l'on y revient par ses onglets, en haut sinon. */
   open(key: string): void;
+  comeBack(): void;
   /** La page a grandi : une hauteur qu'elle était trop courte pour atteindre est redemandée. */
   grew(): void;
   /** Retire tous les écouteurs. */
@@ -146,6 +147,9 @@ export function scrollMemory(page: ScrollPage, note: () => void): ScrollMemory {
       shown = key;
       reach(back ? spotAt(spots, key) : 0);
     },
+    comeBack() {
+      viaTabs = true;
+    },
     grew() {
       if (pending !== null) reach(pending);
     },
@@ -159,6 +163,12 @@ export function scrollMemory(page: ScrollPage, note: () => void): ScrollMemory {
   };
 }
 
+let ofWindow: ScrollMemory | null = null;
+
+export function comeBackToPage(): void {
+  ofWindow?.comeBack();
+}
+
 /** Branche la mémoire sur la fenêtre : la page ouverte, et la page qui grandit. */
 export function useRememberedScroll(here: Place): void {
   const memory = useRef<ScrollMemory | null>(null);
@@ -168,6 +178,7 @@ export function useRememberedScroll(here: Place): void {
       noteGesture("spotBack");
     });
     memory.current = made;
+    ofWindow = made;
     const watch =
       typeof ResizeObserver === "undefined"
         ? null
@@ -179,6 +190,7 @@ export function useRememberedScroll(here: Place): void {
       watch?.disconnect();
       made.stop();
       memory.current = null;
+      ofWindow = null;
     };
   }, []);
   useLayoutEffect(() => {

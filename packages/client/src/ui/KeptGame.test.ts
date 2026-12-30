@@ -4,6 +4,8 @@ import type { ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Account } from "../game/api";
+import { startBackKey } from "../game/backKey";
+import { phone } from "../game/backKey.fixture";
 import { noteGesture } from "../game/gestures";
 import { Kept } from "../game/keptDesk";
 import type { KeptDesk } from "../game/keptDesk";
@@ -117,6 +119,7 @@ function sheet(outcomes: readonly Reopening[] = [], lang: "fr" | "en" = "fr") {
 
 describe("la fenêtre de la partie gardée (ADR 0238)", () => {
   it("dit ce qui s'est passé, que rien n'est effacé, et où la retrouver", () => {
+    expect(sheet().dialog().isFront).toBe(true);
     const fr = sheet().html();
     expect(fr).toContain("Votre partie d’avant est gardée");
     expect(fr).toContain("n’est pas effacée");
@@ -387,6 +390,18 @@ describe("la partie gardée dans les Réglages (ADR 0238)", () => {
     one.press("kept-forget");
     one.press("kept-forget-yes");
     expect(one.told).toEqual(["drop"]);
+  });
+
+  it("devant « Retirer », le retour garde la partie (ADR 0269)", () => {
+    const device = phone([], true, startBackKey);
+    device.touch();
+    const one = entry([]);
+    one.press("kept-forget");
+    expect(one.button("kept-forget-yes")).toBeDefined();
+    device.back();
+    expect(one.button("kept-forget-yes")).toBeUndefined();
+    expect(one.button("kept-open")).toBeDefined();
+    expect(one.told).toEqual([]);
   });
 
   it("la partie disparue est dite à voix haute, dans la fenêtre et dans les Réglages", async () => {

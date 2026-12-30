@@ -1,16 +1,21 @@
 import { describe, expect, it, vi } from "vitest";
-import { backDepth } from "./backKey";
+import { backDepth, canQuit } from "./backKey";
 import type { BackWay } from "./backKey";
 import { HOME, phone } from "./backKey.fixture";
 import { trailAfter } from "./backTrail";
 import { pagesAfter } from "./usePlace";
 
-function windowOf(key: ReturnType<typeof phone>["key"], steps = 1, isPage = false) {
+function windowOf(
+  key: ReturnType<typeof phone>["key"],
+  steps = 1,
+  isPage = false,
+  isFront = false,
+) {
   const release = { now: (): void => undefined };
   const leave = vi.fn(() => {
     release.now();
   });
-  const way: BackWay = { leave: () => leave, steps: () => steps, isPage };
+  const way: BackWay = { leave: () => leave, steps: () => steps, isPage, isFront };
   release.now = key.hold(way);
   return { leave, close: release.now };
 }
@@ -129,6 +134,61 @@ describe("le retour du téléphone, un pas à la fois", () => {
     expect(sheet.leave).toHaveBeenCalledOnce();
   });
 
+  function menuOverSheet() {
+    const device = phone();
+    device.touch();
+    const sheet = windowOf(device.key);
+    const menu = windowOf(device.key);
+    device.tell("pointerdown");
+    menu.close();
+    device.tell("pointercancel");
+    return { ...device, sheet };
+  }
+
+  it("un défilement qui a fermé un menu ne mange pas le retour suivant", () => {
+    const { tell, page, back, sheet } = menuOverSheet();
+    tell("touchend");
+    page.now += 5_000;
+    back();
+    expect(sheet.leave).toHaveBeenCalledOnce();
+  });
+
+  it("le glissé que le téléphone prend ne ferme que le menu", () => {
+    const { tell, page, back, sheet } = menuOverSheet();
+    tell("touchcancel");
+    page.now += 3_000;
+    back();
+    expect(sheet.leave).not.toHaveBeenCalled();
+  });
+
+  it("une fenêtre de devant passe avant ce qui s'inscrit après elle, dessous", () => {
+    const closable = phone();
+    closable.touch();
+    const front = windowOf(closable.key, 1, false, true);
+    closable.key.hold({ leave: () => undefined, steps: () => 1, isPage: false });
+    closable.back();
+    expect(front.leave).toHaveBeenCalledOnce();
+    expect(closable.key.isLast()).toBe(false);
+
+    const mustRead = phone();
+    mustRead.touch();
+    mustRead.key.hold({ leave: () => undefined, steps: () => 1, isPage: false, isFront: true });
+    const under = windowOf(mustRead.key);
+    mustRead.back();
+    expect(under.leave).not.toHaveBeenCalled();
+    expect(mustRead.key.isLast()).toBe(true);
+  });
+
+  it("fermer une fiche par le retour laisse la page où on lisait", () => {
+    const { key, touch, back, page } = phone();
+    touch();
+    page.height = 1_500;
+    touch();
+    windowOf(key);
+    back();
+    expect(page.height).toBe(1_500);
+  });
+
   it("une page rechargée réemploie les entrées déjà posées, sans rester enfermée", () => {
     const { key, back, out } = phone([
       { state: "o27-back:1", href: HOME },
@@ -169,10 +229,42 @@ describe("le retour du téléphone, un pas à la fois", () => {
     expect(key.isLast()).toBe(false);
   });
 
+  it("première page de l'onglet : elle le reste après un retour et un rechargement", () => {
+    const reopened = ({ stack, depth }: ReturnType<typeof phone>, agent: string): boolean => {
+      const entry = stack[depth()];
+      if (entry === undefined) throw new Error("entrée attendue");
+      const history = {
+        ...{ state: entry.state, length: stack.length },
+        replaceState: (state: unknown) => {
+          entry.state = state;
+        },
+      };
+      return canQuit(history, agent);
+    };
+    const first = phone([], false);
+    expect(reopened(first, "iPhone")).toBe(false);
+    expect(reopened(first, "Android")).toBe(true);
+    first.touch();
+    const sheet = windowOf(first.key);
+    first.back();
+    expect(sheet.leave).toHaveBeenCalledOnce();
+    expect(first.depth()).toBeGreaterThan(0);
+    expect(reopened(first, "iPhone")).toBe(false);
+    first.back();
+    expect(first.depth()).toBe(0);
+    expect(reopened(first, "iPhone")).toBe(false);
+    expect(reopened(first, "Android")).toBe(true);
+
+    const second = phone([{ state: null, href: HOME }]);
+    expect(reopened(second, "iPhone")).toBe(true);
+    second.touch();
+    second.back();
+    expect(reopened(second, "iPhone")).toBe(true);
+  });
+
   it("lit la marque d'avant comme une entrée, et rien d'autre", () => {
-    expect(["o27-back", "o27-back:4", null, "autre", { n: 1 }].map(backDepth)).toEqual([
-      1, 4, 0, 0, 0,
-    ]);
+    const marks = ["o27-back", "o27-back:4", "o27-back:4:first", null, "autre", { n: 1 }];
+    expect(marks.map(backDepth)).toEqual([1, 4, 4, 0, 0, 0]);
   });
 });
 

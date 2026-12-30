@@ -32,6 +32,7 @@ export function Dialog(props: {
   readonly described?: boolean;
   readonly titleId?: string;
   readonly modal?: boolean;
+  readonly isFront?: boolean;
   readonly around?: RefObject<HTMLElement | null> | undefined;
   /** À qui rendre le focus à la fermeture, quand ce n'est pas l'élément qui l'avait à l'ouverture. */
   readonly returnFocus?: (() => HTMLElement | null) | undefined;
@@ -49,6 +50,7 @@ export function Dialog(props: {
   });
   const initialFocus = props.initialFocus;
   const modal = props.modal !== false;
+  const isFront = props.isFront === true;
   const around = modal ? undefined : props.around;
 
   useEffect(() => {
@@ -58,12 +60,13 @@ export function Dialog(props: {
       panel,
       around: around?.current ?? null,
       modal,
+      isFront,
       designated: initialFocus?.current ?? null,
       closer: () => onCloseRef.current,
       returnTo: () => returnRef.current?.() ?? null,
       page: document,
     });
-  }, [initialFocus, around, modal]);
+  }, [initialFocus, around, modal, isFront]);
 
   useEffect(() => {
     if (panelRef.current !== null) keepFocus(panelRef.current, document);
@@ -91,6 +94,7 @@ export function Dialog(props: {
         className={`dialog ${props.className}`}
         role={props.role ?? "dialog"}
         aria-modal={modal ? true : undefined}
+        data-front={isFront ? "" : undefined}
         aria-labelledby={titleId}
         aria-describedby={props.described === true ? textId : undefined}
         tabIndex={-1}

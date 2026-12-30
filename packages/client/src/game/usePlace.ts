@@ -1,11 +1,15 @@
 import { useState } from "react";
 import { trailAfter } from "./backTrail";
 import { noteMove } from "./noteMove";
+import { comeBackToPage, PAGE_TAB } from "./placeScroll";
+import { refocus } from "./refocus";
 import { moveTo, onSlide, settlePlace } from "./tabs";
 import type { Place, Rubric, Tab, TabsContext } from "./tabs";
+import { SYMBIOSOME } from "./tutorialMarks";
 import { useBackKey } from "./useBackKey";
 
 const SLIDE: Place = { tab: "cell", rubric: "slide" };
+const OPEN_PAGE = `${PAGE_TAB}[aria-selected="true"]`;
 
 const isSame = (one: Place, other: Place): boolean =>
   one.tab === other.tab && one.rubric === other.rubric;
@@ -30,10 +34,12 @@ export function usePlace(
   const { tab, rubric } = trail.at(-1) ?? SLIDE;
   useBackKey(
     () => {
+      comeBackToPage();
       go(tab, rubric);
+      refocus(onSlide({ tab, rubric }) ? SYMBIOSOME : OPEN_PAGE, { preventScroll: true });
     },
     onSlide(here) ? 0 : trail.length + 1,
-    true,
+    { isPage: true },
   );
   return [here, go];
 }

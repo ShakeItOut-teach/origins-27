@@ -139,7 +139,7 @@ function openPage(world: World, address: string) {
     history: {
       state: null,
       length: 1,
-      replaceState: (_: unknown, __: string, to: string) => {
+      replaceState: (_: unknown, __: string, to = page.url.href) => {
         page.url = new URL(to, page.url);
       },
     },

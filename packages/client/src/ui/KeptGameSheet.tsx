@@ -38,6 +38,7 @@ export function KeptGameSheet(props: {
       veilClassName="veil veil-bottom link-arrival"
       className="sheet"
       testId="kept-game"
+      isFront
       close={{ label: close, onClose: leave }}
       initialFocus={goOn}
     >

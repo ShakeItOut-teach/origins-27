@@ -108,6 +108,7 @@ export function AddressMoveSheet({ view, lang, onRetry, onMoveAgain }: Props) {
       veilClassName="veil veil-bottom address-move"
       className="sheet"
       testId="address-move"
+      isFront
       close={{ label: translate(lang, "action.close"), onClose: close }}
     >
       {(titleId) => (

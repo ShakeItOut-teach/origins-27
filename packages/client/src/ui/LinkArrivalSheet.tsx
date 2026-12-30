@@ -61,6 +61,7 @@ export function LinkArrivalSheet({ link, lang, onDone, onRetry }: Props) {
       veilClassName="veil veil-bottom link-arrival"
       className="sheet"
       testId="link-arrival"
+      isFront
       close={{ label: translate(lang, "action.close"), onClose: onDone }}
     >
       {(titleId) => (

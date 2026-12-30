@@ -91,6 +91,7 @@ function layers(css: string): { selector: string; layer: number }[] {
 /** Les fiches posées à la racine (main.tsx), devant tout ; l'ordre de la racine les départage. */
 const ROOT_SHEETS = [
   "ui/AddressMoveSheet.css",
+  "ui/BackNote.css",
   "ui/CrashScreen.css",
   "ui/LinkArrivalSheet.css",
   "ui/OnDemand.css",
@@ -103,6 +104,7 @@ describe("la fenêtre d'une sanction est la fiche du dessus", () => {
 
   it("elle est sur la couche du dessus", () => {
     expect(render("avertissement")).toContain("sanction-veil");
+    expect(render("avertissement")).toContain("data-front");
     expect(layers(read("ui/SanctionSheet.css"))).toEqual([
       { selector: expect.stringContaining(".veil.sanction-veil") as string, layer: top },
     ]);

@@ -32,6 +32,7 @@ function target() {
 
 const states: unknown[] = [null];
 const history = {
+  scrollRestoration: "auto" as const,
   get state() {
     return states.at(-1);
   },

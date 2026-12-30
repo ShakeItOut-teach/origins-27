@@ -3,6 +3,8 @@ import type { ComponentProps, ReactElement, ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import type { Account } from "../game/api";
+import { startBackKey } from "../game/backKey";
+import { phone } from "../game/backKey.fixture";
 import type { KeptDesk } from "../game/keptDesk";
 import type { KeptGame } from "../game/keptGames";
 import { mountLive } from "../game/liveHooks.fixture";
@@ -40,7 +42,7 @@ function openSheet(given: Partial<Props>) {
     ) as ReactElement<{ onClick: () => void }> | undefined;
     button?.props.onClick();
   };
-  return { body, press };
+  return { body, press, tree: live.tree };
 }
 
 function lostWith(games: readonly KeptGame[]) {
@@ -73,6 +75,59 @@ describe("la fiche de la session perdue", () => {
     const one = lostWith([GAME]);
     one.press("session-lost-new");
     expect(one.offered()).toBeNull();
+  });
+
+  it("elle est devant tout : la question aussi passe avant ce qui s'ouvre dessous (ADR 0269)", () => {
+    const device = phone([], true, startBackKey);
+    device.touch();
+    const sheet = openSheet({});
+    expect(propsOf(sheet.tree(), Dialog)?.isFront).toBe(true);
+    sheet.press("session-lost-new");
+    expect(renderToStaticMarkup(sheet.body())).toContain("session-lost-yes");
+    const under = vi.fn();
+    device.key.hold({ leave: () => under, steps: () => 1, isPage: false });
+    device.back();
+    expect(under).not.toHaveBeenCalled();
+    expect(renderToStaticMarkup(sheet.body())).not.toContain("session-lost-yes");
+  });
+
+  it("devant « nouvelle partie ? », le retour vaut « Non, revenir » (ADR 0269)", () => {
+    const device = phone([], true, startBackKey);
+    device.touch();
+    const onStartOver = vi.fn();
+    const sheet = openSheet({ onStartOver });
+    const html = (): string => renderToStaticMarkup(sheet.body());
+    sheet.press("session-lost-new");
+    expect(html()).toContain("session-lost-yes");
+    device.back();
+    expect(html()).not.toContain("session-lost-yes");
+    expect(html()).toContain("session-lost-new");
+    expect(onStartOver).not.toHaveBeenCalled();
+  });
+
+  it("la session retrouvée oublie la question posée", () => {
+    const device = phone([], true, startBackKey);
+    device.touch();
+    let isLost = true;
+    let tell = (): void => undefined;
+    const session = {
+      lost: () => isLost,
+      subscribe: (listener: () => void) => {
+        tell = listener;
+        return () => undefined;
+      },
+    } as unknown as Props["session"];
+    const sheet = openSheet({ session });
+    sheet.press("session-lost-new");
+    expect(renderToStaticMarkup(sheet.body())).toContain("session-lost-yes");
+    isLost = false;
+    tell();
+    expect(sheet.tree()).toBeNull();
+    device.back();
+    expect(device.key.isLast()).toBe(true);
+    isLost = true;
+    tell();
+    expect(renderToStaticMarkup(sheet.body())).toContain("session-lost-email");
   });
 });
 

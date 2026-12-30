@@ -25,6 +25,7 @@ const render = (view: AddressView, lang: "fr" | "en" = "fr"): string =>
 describe("la fenêtre du déménagement", () => {
   it("la partie a suivi : la nouvelle adresse, et quoi rallumer", () => {
     const html = render({ kind: "moved" });
+    expect(html).toContain("data-front");
     expect(html).toContain("Origins\u00a027 a une nouvelle adresse");
     expect(html).toContain("origins27.com");
     expect(html).toContain("address.moved.again");

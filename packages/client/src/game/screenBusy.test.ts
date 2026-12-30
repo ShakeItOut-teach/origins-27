@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { WINDOW_SELECTOR, nextPhase, pageCovered, panelOpen, screenBusy } from "./screenBusy";
+import {
+  WINDOW_SELECTOR,
+  frontWindow,
+  nextPhase,
+  pageCovered,
+  panelOpen,
+  screenBusy,
+} from "./screenBusy";
 
 /** Un écran de test : il ne connaît que les sélecteurs qu'on lui donne. */
 function screen(present: readonly string[], hidden = false) {
@@ -29,6 +36,20 @@ describe("une fenêtre à la fois (G-18) : l'annonce de l'APEX attend son tour",
     expect(pageCovered(screen([".loss"]))).toBe(false);
     expect(pageCovered(screen([]))).toBe(false);
     expect(pageCovered(screen([], true))).toBe(true);
+  });
+
+  it("la fenêtre du dessus : la dernière de devant, sinon la dernière ouverte (ADR 0269)", () => {
+    const top = (sheets: readonly { readonly name: string; readonly isFront?: boolean }[]) => {
+      const seen = {
+        querySelectorAll: (selector: string) =>
+          sheets.filter(({ isFront }) => isFront === true || selector !== "[data-front]"),
+      };
+      return frontWindow(seen as unknown as Parameters<typeof frontWindow>[0]);
+    };
+    expect(top([])).toBeNull();
+    expect(top([{ name: "fiche" }, { name: "question" }])).toEqual({ name: "question" });
+    const lost = { name: "session perdue", isFront: true };
+    expect(top([{ name: "lien", isFront: true }, lost, { name: "film" }])).toBe(lost);
   });
 
   it("une annonce due attend que l'écran soit libre, puis se montre et y reste", () => {

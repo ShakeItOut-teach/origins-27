@@ -43,6 +43,7 @@ export function SanctionSheet({ notice, lang, onSeen }: Props) {
       veilClassName="veil veil-bottom sanction-veil"
       className="sheet"
       testId="sanction"
+      isFront
     >
       {(titleId) => (
         <>
