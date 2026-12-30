@@ -89,14 +89,14 @@ describe("la note de fin du concours (ADR 0259)", () => {
 
   it("jeu fermé avant minuit, un humain devant : le rang de la note est celui du coffre", async () => {
     const start = 1_800_000_000_000;
-    const eve = start + 7 * DAY_MS - 1000;
+    const eve = start + 8 * DAY_MS - 1000;
     const born = createPlayer(7, start, eve, { worldSeed: 27, slot: 4 });
     const kept: PlayerState = {
-      ...advance({ ...born, tier: 7, contest: { week: 0, base: 0 } }, eve).state,
+      ...advance({ ...born, tier: 7, contest: { week: 1, base: 0, wins: [] } }, eve).state,
       troops: partyOf({ hunter: 900_000 }),
       nextRaidAt: eve + 40 * DAY_MS,
     };
-    const ahead = { ...humanCard(9), week: 0, contest: contestProgress(kept) * 2, seenAt: eve };
+    const ahead = { ...humanCard(9), week: 1, contest: contestProgress(kept) * 2, seenAt: eve };
     const now = eve + 3_600_000;
     const real = advance(withCrowd(kept, { cards: [ahead] }), now).state;
     let answer = (): void => undefined;

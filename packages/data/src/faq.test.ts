@@ -69,11 +69,13 @@ describe("les questions fréquentes", () => {
     }
   });
 
-  it("l'aide et le tuto du concours disent que le dernier ne donne rien", () => {
+  it("tous les concours paient : ni l'aide ni le tuto ne mettent le dernier à part (ADR 0271)", () => {
     for (const key of ["faq.Contest.a", "tuto.Contest.know"]) {
-      expect(french[key], key).toContain("Sauf au dernier");
-      expect(english[key], key).toContain("Except in the last");
+      expect(french[key], key).not.toMatch(/dernier|semaine/i);
+      expect(english[key], key).not.toMatch(/last|week/i);
     }
+    expect(french["tuto.Contest.know"]).toContain("{contestDays}");
+    expect(TUTORIAL_VALUES.contestDays).toBe(3);
   });
 
   it("l'aide du concours dit combien de places gagnent", () => {

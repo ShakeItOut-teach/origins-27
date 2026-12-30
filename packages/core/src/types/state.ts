@@ -347,11 +347,11 @@ export interface PlayerState {
   readonly startBoostMs: number;
   /** Le journal, du plus récent au plus ancien. */
   readonly reports: readonly Report[];
-  /**
-   * Le concours de la semaine auquel le joueur participe : sa semaine, et son score au départ
-   * (sa progression se mesure à partir de là). `null` hors concours.
-   */
-  readonly contest: { readonly week: number; readonly base: number } | null;
+  readonly contest: {
+    readonly week: number;
+    readonly base: number;
+    readonly wins: readonly never[];
+  } | null;
   /** Les coffres de récompense à ouvrir, du plus ancien au plus récent. */
   readonly chests: readonly RewardChest[];
   /** Les tutos dont la récompense a été reçue cette saison, dans l’ordre (ADR 0070). */

@@ -7,6 +7,7 @@ import type {
   BoostTarget,
   ChestRank,
   ChestReward,
+  ContestTheme,
   DrillId,
   EvolutionId,
   PathFork,
@@ -14,7 +15,6 @@ import type {
   HeroId,
   MutationId,
   OrganelleId,
-  RankingId,
   ResourceId,
   RewardChestKind,
   TroopId,
@@ -380,7 +380,7 @@ export type GameEvent =
       readonly type: "contestEnded";
       readonly at: number;
       readonly week: number;
-      readonly theme: RankingId;
+      readonly theme: ContestTheme;
       readonly rank: number;
       readonly score: number;
     }

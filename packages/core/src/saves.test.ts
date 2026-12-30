@@ -123,6 +123,7 @@ describe("les sauvegardes figées se relisent toujours (B-20)", () => {
     expect({ ...again, version: 11, place: undefined, move: undefined }).toEqual({
       ...kept,
       ...{ sorties: [], boostMs: 0 },
+      contest: { ...(before.contest as object), wins: [] },
       place: undefined,
       move: undefined,
       // Palier 8 : le rang 2 des cellules filles, qu'il avait déjà (version 26, lot 3).

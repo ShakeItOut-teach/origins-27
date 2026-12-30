@@ -4,6 +4,8 @@ Date : 2026-12-29 · État : acceptée (demande du propriétaire du 29/12/2026) 
 Branche `coffres-au-concours`, partie de `coffres-du-concours`. **Remplace la partie « coffres » de l'ADR 0250** : son point 2, ses lignes
 « +5 » et son compte de 487 coffres. **Change en partie** l'ADR 0135 (d'où viennent les coffres de héros). **Complète** l'ADR 0259.
 
+Changée en partie par l'ADR 0271 (30/12/2026) : huit concours payés par saison, 80 coffres de héros au premier de tous au lieu de 30.
+
 ## Contexte
 
 Chaque nuit, les cinq premiers du classement de puissance gagnaient 5, 4, 3, 2 et 1 coffres de héros. Le propriétaire, mot pour mot, le

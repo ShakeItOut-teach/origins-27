@@ -1,6 +1,6 @@
-import { contestGain, contestTheme, contestWeek } from "@o27/core";
-import type { ContestBoard, Ranking } from "@o27/core";
-import { BALANCE, SEASON_DAYS } from "@o27/data";
+import { contestCalendar, contestGain } from "@o27/core";
+import type { ContestBoard, PlayerState, Ranking } from "@o27/core";
+import type { ContestPrizes } from "@o27/data";
 import { listText } from "./battleWords";
 import { chestGains } from "./chestGains";
 import type { ChestGain } from "./chestGains";
@@ -34,8 +34,13 @@ function ranks(lang: Lang, first: number, last: number): string {
     : fillText(translate(lang, "contest.bandTo"), { a: first, b: last });
 }
 
-export function contestOwn(lang: Lang, ocean: Ranking, rank: number | null): ContestOwn | null {
-  const gain = rank === null ? null : contestGain(ocean, rank);
+export function contestOwn(
+  lang: Lang,
+  ocean: Ranking,
+  prizes: ContestPrizes,
+  rank: number | null,
+): ContestOwn | null {
+  const gain = rank === null ? null : contestGain(ocean, rank, prizes);
   if (rank === null || gain === null) return null;
   return {
     label: fillText(translate(lang, "contest.own"), { n: rank }),
@@ -43,10 +48,10 @@ export function contestOwn(lang: Lang, ocean: Ranking, rank: number | null): Con
   };
 }
 
-export function contestBands(lang: Lang, ocean: Ranking): ContestBand[] {
+export function contestBands(lang: Lang, ocean: Ranking, prizes: ContestPrizes): ContestBand[] {
   let first = 1;
-  return BALANCE.contest.rewards.flatMap(({ toRank }) => {
-    const gain = contestGain(ocean, toRank);
+  return prizes.rewards.flatMap(({ toRank }) => {
+    const gain = contestGain(ocean, toRank, prizes);
     const from = first;
     first = toRank + 1;
     if (gain === null) return [];
@@ -58,8 +63,11 @@ export function contestBands(lang: Lang, ocean: Ranking): ContestBand[] {
   });
 }
 
-export function contestTopChests(lang: Lang, rank: number | null): ContestChests {
-  const counts = BALANCE.contest.topChests;
+export function contestTopChests(
+  lang: Lang,
+  { topChests: counts }: ContestPrizes,
+  rank: number | null,
+): ContestChests {
   return {
     label: ranks(lang, 1, counts.length),
     said: fillText(translate(lang, "contest.chestsSaid"), {
@@ -70,36 +78,45 @@ export function contestTopChests(lang: Lang, rank: number | null): ContestChests
   };
 }
 
-const said = (lang: Lang, key: "contest.places" | "contest.middle" | "contest.chests"): string =>
+const said = (lang: Lang, key: "contest.places" | "contest.chests"): string =>
   tutorialText(translate(lang, key), (name) => translate(lang, name));
-
-const LAST_WEEK = contestWeek(SEASON_DAYS);
 
 export function contestPlaces(lang: Lang): string {
   return said(lang, "contest.places");
 }
 
+const themesOf = (seasonStart: number) => contestCalendar(seasonStart).themes;
+
 export function contestWhen(
   lang: Lang,
   { week, endsAt }: Pick<ContestBoard, "week" | "endsAt">,
-  now: number,
+  { now, seasonStart }: Pick<PlayerState, "now" | "seasonStart">,
 ): string {
   return fillText(translate(lang, "contest.when"), {
     n: week + 1,
-    total: LAST_WEEK + 1,
+    total: themesOf(seasonStart).length,
     t: formatCountdown(endsAt - now, lang),
   });
 }
 
-export function contestNext(lang: Lang, { week }: Pick<ContestBoard, "week">): string | null {
-  if (week >= LAST_WEEK) return null;
-  const name = translate(lang, `contest.theme.${contestTheme(week + 1)}`);
-  const key = week + 1 === LAST_WEEK ? "contest.nextLast" : "contest.next";
-  return fillText(translate(lang, key), { name, n: LAST_WEEK + 1 });
+export function contestNext(
+  lang: Lang,
+  { week }: Pick<ContestBoard, "week">,
+  seasonStart: number,
+): string {
+  const theme = themesOf(seasonStart)[week + 1];
+  if (theme === undefined) return translate(lang, "contest.last");
+  return fillText(translate(lang, "contest.next"), {
+    name: translate(lang, `contest.theme.${theme}`),
+  });
 }
 
-export function contestMiddle(lang: Lang): string {
-  return said(lang, "contest.middle");
+export function contestMiddle(lang: Lang, { rewards }: ContestPrizes): string {
+  const hours = rewards.map(({ productionHours }) => productionHours);
+  return fillText(translate(lang, "contest.middle"), {
+    contestLow: Math.min(...hours),
+    contestHigh: Math.max(...hours),
+  });
 }
 
 export function contestLegend(lang: Lang, bands: readonly ContestBand[]): LegendEntry[] {

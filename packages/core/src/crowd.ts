@@ -1,12 +1,6 @@
-import {
-  APEX_LINEAGES,
-  BALANCE,
-  BANNER_IDS,
-  GENE_FAMILIES,
-  RANKING_IDS,
-  SEASON_DAYS,
-} from "@o27/data";
+import { APEX_LINEAGES, BANNER_IDS, GENE_FAMILIES, RANKING_IDS } from "@o27/data";
 import type { BannerId, RankingId } from "@o27/data";
+import { CONTESTS_MAX } from "./contest-calendar";
 import { readHallOfFame, readSpeciesName } from "./hall-of-fame";
 import { WORLD_PLACES, slotOf } from "./places";
 import { readShownPortrait } from "./portrait";
@@ -14,7 +8,6 @@ import { isCount, isRecord } from "./save-guards";
 import type { Crowd, HumanCard, PlayerState, Politics } from "./types";
 
 const NAME_MAX = 60;
-const CONTESTS = Math.ceil(SEASON_DAYS / BALANCE.contest.days);
 /** Au plus autant de prises relues ; le serveur n'en demande pas plus à la base. */
 export const CROWD_MAX_TAKEN = 5000;
 const DEPOSIT_ID = /^d:-?\d{1,4}:-?\d{1,4}:\d{1,9}$/;
@@ -120,7 +113,7 @@ function readSince(raw: unknown): Pick<HumanCard, "since"> {
 function readEnded(raw: unknown): Pick<HumanCard, "ended"> {
   if (!isRecord(raw)) return {};
   const ended: Record<number, number> = {};
-  for (let week = 0; week < CONTESTS; week++) {
+  for (let week = 0; week < CONTESTS_MAX; week++) {
     const score = raw[String(week)];
     if (isCount(score)) ended[week] = score;
   }

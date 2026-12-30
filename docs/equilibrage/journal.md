@@ -7122,3 +7122,32 @@ ajouté. L'ankylosaure reste à 62/56.
 **Contre-épreuve**, jouée puis remise : la défense comptée autant que l'attaque (100 au lieu de 300, chaque lignée à 118), médiane de 8 chez les quatre joueurs, rouge.
 
 **Pour rejouer :** `C:/Users/thier/Desktop/origins-27/reports/mesure-des-lignees/LISEZ-MOI.txt`, hors du dépôt.
+
+## 2026-12-30 — Un concours tous les trois jours, trois thèmes (ADR 0271)
+
+**Demande.** Le propriétaire, le 30/12/2026 : « Concours tous les 3 j pas 7. », puis « Oui spécimens plus forts » et « Oui 10 » (coffres au premier).
+
+**Changement.** Huit concours de trois jours par saison, tous payés, au lieu de quatre dont trois payés. Lots par concours, du premier rang au dernier payé : 3, 3, 2, 2 et 1 heures de production au lieu de 8, 7, 6, 4 et 2 ;
+4, 2, 2, 1 et 1 accélérateurs au lieu de 10, 6, 4, 2 et 1 ; 110, 75, 45, 20 et 10 protéines au lieu de 300, 200, 120, 60 et 30. Coffres de héros inchangés. Pillage médian des Spécimens :
+2 000, 15 000, 40 000, 110 000 et 260 000 aux jours 4, 9, 13, 19 et 27, au lieu de 300, 2 000, 5 000, 13 000 et 30 000 ; dans la saison en cours, la même pente à partir du jour 10.
+
+**Mesure de l'étude, avec 4 coffres au premier et sans l'énergie**, donc pas exactement ces lots. Coffres gagnés aux concours en une saison, moyenne de seize mondes, un robot seul face aux Spécimens, avant → après :
+
+| Rythme         | Coffres     |
+| -------------- | ----------- |
+| une visite     | 9,6 → 1,3   |
+| deux visites   | 10,0 → 15,8 |
+| quatre visites | 10,6 → 13,4 |
+| dix visites    | 17,8 → 22,9 |
+| grand pilleur  | 22,6 → 27,1 |
+
+Avec 10 coffres au premier, calculé d'après les mêmes rangs : 4, 41, 35, 58 et 69. **Celui qui vient une fois par jour y perd dans tous les cas** : il gagnait faute d'adversaires.
+
+**Le grand pilleur**, 88 mondes : il sort avant le jour 23 dans 12 mondes au lieu de 6, et huit mondes au hasard cassent sa borne dans 30 % des cas au lieu de 10 %, sans l'énergie. Avec l'énergie moins chère (ADR 0272), ces lots-ci et
+10 coffres : tout au rang 20 aux jours 23,5 (dix visites) et 23,8 (grand pilleur), sorti trop tôt dans 0 monde, trop tard dans 6 ; huit mondes au hasard cassent une borne dans 45 % des cas. **La marge est mince.**
+
+**Le joueur qui fait tout et finit premier aux huit concours** ouvre 452 coffres au lieu de 402, et reçoit huit Légendaires garantis au lieu de sept. Les essences seules lui en paient un dans moins de 5 % des cas (`human.test.ts`).
+
+**Pas mesuré** : la saison en cours avec sa propre grille, en parties complètes ; un océan plein d'humains ; 10 coffres pour tous les rythmes.
+
+**Pour rejouer :** `C:/Users/thier/Desktop/origins-27/reports/concours-trois-jours/`, hors du dépôt.

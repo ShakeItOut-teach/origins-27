@@ -15,7 +15,6 @@ export interface HumanCard {
   readonly zone: number;
   /** Ses scores dans les cinq classements, à sa dernière visite. */
   readonly scores: Readonly<Record<RankingId, number>>;
-  /** Sa progression au concours de la semaine `week` (0 : il n'y participe pas). */
   readonly week: number;
   readonly contest: number;
   readonly ended?: Readonly<Record<number, number>>;

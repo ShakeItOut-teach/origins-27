@@ -4,15 +4,18 @@ import { DAY_MS, advance, createPlayer, partyOf, readCrowd, withCrowd } from "./
 import type { HumanCard, PlayerState } from "./index";
 
 const SEASON = 1_800_000_000_000;
-const WEEK = BALANCE.contest.days * DAY_MS;
+const { openings } = BALANCE.contest.calendar;
+const [START = 0, SECOND = 0, THIRD = 0] = openings.map((day) => SEASON + (day - 1) * DAY_MS);
 const MORE_THAN_ME = 900_000_000_000;
 
 function player(): PlayerState {
-  const now = SEASON + WEEK - 1000;
+  const now = SECOND - 1000;
+  const born = createPlayer(7, SEASON, now, { worldSeed: 27, slot: 4 });
   return {
-    ...createPlayer(7, SEASON, now, { worldSeed: 27, slot: 4 }),
+    ...born,
     tier: 7,
-    contest: { week: 0, base: 0 },
+    contest: { week: 0, base: 0, wins: [] },
+    counters: { ...born.counters, lootTaken: 500_000 },
     troops: partyOf({ toxic: 4000 }),
     shieldUntil: now + 40 * DAY_MS,
     nextRaidAt: now + 40 * DAY_MS,
@@ -29,7 +32,7 @@ function rival(patch: Partial<HumanCard>): HumanCard {
     scores: { power: 1, cell: 1, troops: 0, loot: 0, defense: 0, duel: 0 },
     week: 0,
     contest: 0,
-    seenAt: SEASON,
+    seenAt: START,
     family: null,
     banner: null,
     given: 0,
@@ -45,8 +48,8 @@ function ranks(card: HumanCard, until: number): readonly number[] {
 }
 
 describe("la progression d'un humain dans un concours fini (ADR 0261)", () => {
-  const after = SEASON + WEEK + 1000;
-  const later = SEASON + 2 * WEEK + 1000;
+  const after = SECOND + 1000;
+  const later = THIRD + 1000;
 
   it("ne change pas quand il revient avant le joueur", () => {
     const away = rival({ contest: MORE_THAN_ME, seenAt: SEASON + 1 });
@@ -55,7 +58,7 @@ describe("la progression d'un humain dans un concours fini (ADR 0261)", () => {
     expect(ranks(back, after)).toEqual([2]);
   });
 
-  it("compte dans chacun des deux concours manqués par un joueur absent deux semaines", () => {
+  it("compte dans chacun des deux concours manqués par un joueur absent six jours", () => {
     const back = { week: 2, contest: 0, seenAt: SEASON + 3 };
     const [first = 0, second = 0] = ranks(rival({ ...back, ended: { 0: 0, 1: 0 } }), later);
     expect(first).toBe(1);
@@ -87,8 +90,8 @@ describe("relire les concours finis d'une vitrine", () => {
   );
 
   it("garde ce qui se lit, et rien au-delà des concours de la saison", () => {
-    expect(read({ 0: 7, 1: -1, 3: 9, 4: 5, x: 1 })).toEqual([
-      rival({ week: 2, ended: { 0: 7, 3: 9 } }),
+    expect(read({ 0: 7, 1: -1, 7: 9, 8: 5, x: 1 })).toEqual([
+      rival({ week: 2, ended: { 0: 7, 7: 9 } }),
     ]);
   });
 });

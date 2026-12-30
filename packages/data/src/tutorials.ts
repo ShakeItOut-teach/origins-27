@@ -266,6 +266,8 @@ export function chapterDay(chapter: number): number | null {
   return unlock.minDay ?? (chapter > 0 ? chapterDay(chapter - 1) : null);
 }
 
+const [firstOpening = 0, nextOpening = 0] = BALANCE.contest.calendar.openings;
+
 /** Les chiffres que citent les textes des tutos, `{harvests}` par exemple : jamais écrits en dur. */
 export const TUTORIAL_VALUES: Readonly<Record<string, number>> = {
   harvests: firstHarvests,
@@ -280,9 +282,8 @@ export const TUTORIAL_VALUES: Readonly<Record<string, number>> = {
   nightHours: BALANCE.rivals.night.hours,
   leagueHours: BALANCE.leagueReward.productionHours,
   contestTop: BALANCE.contest.top,
-  contestChestTop: BALANCE.contest.topChests.length,
-  contestHigh: Math.max(...BALANCE.contest.rewards.map((band) => band.productionHours)),
-  contestLow: Math.min(...BALANCE.contest.rewards.map((band) => band.productionHours)),
+  contestChestTop: BALANCE.contest.prizes.topChests.length,
+  contestDays: nextOpening - firstOpening,
   revengeHours: BALANCE.rivals.raid.restHours + BALANCE.rivals.grudgeHours,
   lineageGenes: BALANCE.genes.lineageGenes,
   evolutionOpens: BALANCE.research.openLevel,

@@ -31,6 +31,7 @@ import { withSingleSorties } from "./save-former.fixture";
 const HOUR = 3_600_000;
 const SEASON = 1_800_000_000_000;
 const WORLD = { worldSeed: 27, slot: 4 };
+const OCEAN = { worldSeed: 27, seasonStart: SEASON };
 const ORGANISMS = BALANCE.world.organisms;
 
 /** Un joueur du palier demandé, au jour demandé, que personne ne vient déranger. */
@@ -150,7 +151,7 @@ describe("les classements", () => {
 
 describe("l'océan des organismes simulés", () => {
   const scores = (day: number): number[] =>
-    Array.from({ length: ORGANISMS }, (_, slot) => organismScore(27, slot, day, "power")).sort(
+    Array.from({ length: ORGANISMS }, (_, slot) => organismScore(OCEAN, slot, day, "power")).sort(
       (one, other) => other - one,
     );
   const place = (list: readonly number[], rank: number): number => list[rank - 1] ?? 0;
@@ -187,13 +188,15 @@ describe("l'océan des organismes simulés", () => {
     expect(share).toBeLessThan(BALANCE.ranking.quit.belowPercentile + 2);
     for (const slot of quitters) {
       const day = habits[slot]?.quitDay ?? 0;
-      expect(organismScore(27, slot, 27, "power")).toBe(organismScore(27, slot, day, "power"));
+      expect(organismScore(OCEAN, slot, 27, "power")).toBe(
+        organismScore(OCEAN, slot, day, "power"),
+      );
       expect(habits[slot]?.percentile).toBeLessThan(BALANCE.ranking.quit.belowPercentile);
     }
     // Les autres grandissent jusqu'au bout.
     const keeper = habits.findIndex((entry) => entry.quitDay === null);
-    expect(organismScore(27, keeper, 27, "power")).toBeGreaterThan(
-      organismScore(27, keeper, 20, "power"),
+    expect(organismScore(OCEAN, keeper, 27, "power")).toBeGreaterThan(
+      organismScore(OCEAN, keeper, 20, "power"),
     );
   });
 
@@ -202,7 +205,7 @@ describe("l'océan des organismes simulés", () => {
       Array.from({ length: ORGANISMS }, (_, slot) => slot)
         .sort(
           (one, other) =>
-            organismScore(27, other, day, "power") - organismScore(27, one, day, "power"),
+            organismScore(OCEAN, other, day, "power") - organismScore(OCEAN, one, day, "power"),
         )
         .slice(0, 10);
     const early = top(7);
@@ -213,11 +216,11 @@ describe("l'océan des organismes simulés", () => {
   it("chaque classement suit sa catégorie : la puissance est la cellule plus les troupes", () => {
     for (const slot of [0, 17, 250, 499]) {
       for (const day of [4, 13, 27]) {
-        expect(organismScore(27, slot, day, "power")).toBe(
-          organismScore(27, slot, day, "cell") + organismScore(27, slot, day, "troops"),
+        expect(organismScore(OCEAN, slot, day, "power")).toBe(
+          organismScore(OCEAN, slot, day, "cell") + organismScore(OCEAN, slot, day, "troops"),
         );
         for (const category of RANKING_IDS) {
-          expect(organismScore(27, slot, day, category)).toBeGreaterThanOrEqual(0);
+          expect(organismScore(OCEAN, slot, day, category)).toBeGreaterThanOrEqual(0);
         }
       }
     }

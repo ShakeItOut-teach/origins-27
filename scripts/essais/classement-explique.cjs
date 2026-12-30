@@ -1,7 +1,7 @@
 const fs = require("node:fs");
 const { open, sleep } = require("../video/navigateur.cjs");
 const { byId, shoot, touch } = require("./gestes.cjs");
-const { NO_TUTORIAL, openTrial, tierProblems } = require("./partie.cjs");
+const { NO_TUTORIAL, contestOn, openTrial, tierProblems } = require("./partie.cjs");
 
 const BASE = process.argv[2] ?? "http://127.0.0.1:5173";
 const OUT = process.argv[3] ?? null;
@@ -27,11 +27,21 @@ const LOCAL = {
 
 const RANKINGS = ["power", "cell", "troops", "loot", "defense", "duel"];
 const CONTESTS = {
-  "concours-1": 4,
-  "concours-2": 11,
-  "concours-3": 18,
-  "concours-4": 25,
+  "concours-cellules-filles": 9,
+  "concours-pilleur": 12,
+  "concours-puissance": 15,
+  "concours-tueur-depart": 18,
+  "concours-dernier": 24,
   "concours-depart": 8,
+  "concours-repos": 26,
+};
+
+const startOf = (day) => Date.now() - day * DAY_MS + 12_000_000;
+
+const contestAt = (day, name) => {
+  const week = contestOn(startOf(day), day);
+  const base = name === "concours-depart" ? 1e15 : 1;
+  return JSON.stringify(week < 0 ? null : { week, base, wins: [] });
 };
 
 const change = (day, name) => `
@@ -44,7 +54,7 @@ const change = (day, name) => `
   state.construction = null;
   state.queue = [];
   state.quests = null;
-  state.seasonStart = ${String(Date.now() - day * DAY_MS + 12_000_000)};
+  state.seasonStart = ${String(startOf(day))};
   state.nextRaidAt = state.now + 40 * ${String(DAY_MS)};
   state.shieldUntil = state.now + 40 * ${String(DAY_MS)};
   state.zone = 1;
@@ -54,7 +64,7 @@ const change = (day, name) => `
   state.troopRank = 3;
   state.counters.lootTaken = 184_250;
   state.counters.attacksRepelled = 7;
-  state.contest = { week: ${String(Math.floor((day - 1) / 7))}, base: ${name === "concours-depart" ? "1e15" : "1"} };
+  state.contest = ${contestAt(day, name)};
   state.chests = [];`;
 
 const SEEN = `(() => {
@@ -126,16 +136,21 @@ async function contest(page, size, name) {
   await sleep(900);
   await touch(page, byId("rubric-contest"));
   await sleep(900);
+  if (name === "concours-repos") {
+    await shoot(page, OUT, size, `${LANG}-${name}`);
+    const said = await page.evaluate(
+      `document.querySelector('${byId("contest-rest")}')?.textContent ?? ""`,
+    );
+    console.log(`      ${said}`);
+    return problem(said === "", "les jours de repos ne se disent pas");
+  }
   const found = await look(page, size, name, false);
   if (await touch(page, byId("contest-legend")))
     found.push(...(await look(page, size, `${name}-aide`, true)));
   else found.push("pas de « ? »");
   await touch(page, byId("contest-legend"));
-  if (name !== "concours-4") {
-    await touch(page, byId("legend-open"));
-    found.push(...(await look(page, size, `${name}-gains-aide`, true)));
-  }
-  return found;
+  await touch(page, byId("legend-open"));
+  return [...found, ...(await look(page, size, `${name}-gains-aide`, true))];
 }
 
 const SCENES = [

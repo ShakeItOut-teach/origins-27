@@ -1,4 +1,5 @@
 import {
+  DAY_MS,
   contestBoard,
   contestChests,
   contestGain,
@@ -52,13 +53,17 @@ vi.mock("../game/contestReward", async (original) => {
 });
 
 const LANGS: readonly Lang[] = ["fr", "en"];
+const { calendar, prizes: PRIZES } = BALANCE.contest;
+const TOTAL = calendar.openings.length;
+const openingOf = (week: number): number => calendar.openings[week] ?? calendar.restFrom;
+const at = (week: number, base = 0) => ({ week, base, wins: [] });
 
 function atContestRank(rank: number): PlayerState {
-  const state = { ...atRank(1), contest: { week: 0, base: 0 } };
+  const state = { ...atRank(1), contest: at(1) };
   const others = (contestBoard(state)?.rows ?? []).filter((row) => !row.me);
   const ahead = rank === 1 ? 1e8 : (others[rank - 2]?.score ?? 2);
   const goal = ahead - 1;
-  return { ...state, contest: { week: 0, base: contestProgress(state) - goal } };
+  return { ...state, contest: at(1, contestProgress(state) - goal) };
 }
 
 function page(state: PlayerState, lang: Lang = "fr", open = false): string {
@@ -77,9 +82,9 @@ describe("les gains du concours à l'écran (ADR 0259)", () => {
     const state = atContestRank(1);
     const ocean = ranking(state, "power");
     const rows = rowsOf(page(state)).slice(1);
-    expect(rows).toHaveLength(BALANCE.contest.rewards.length);
+    expect(rows).toHaveLength(PRIZES.rewards.length);
     rows.forEach((row, index) => {
-      const gain = contestGain(ocean, BALANCE.contest.rewards[index]?.toRank ?? 0);
+      const gain = contestGain(ocean, PRIZES.rewards[index]?.toRank ?? 0, PRIZES);
       if (gain === null) throw new Error("gain attendu");
       const shown = [gain.sugar, gain.bricks, gain.proteins].map((n) => formatAmount(n, "fr"));
       const numbers = [...row.matchAll(/class="fact-text">([^<]*)</g)].map(([, text]) => text);
@@ -89,7 +94,7 @@ describe("les gains du concours à l'écran (ADR 0259)", () => {
 
   it("la première ligne dit les coffres de héros, un nombre par rang", () => {
     const [row = ""] = rowsOf(page(atContestRank(20)));
-    const counts = BALANCE.contest.topChests.map((_, index) => contestChests(index + 1));
+    const counts = PRIZES.topChests.map((_, index) => contestChests(PRIZES, index + 1));
     expect(plain(row).split("|").filter(Boolean)).toEqual(["Rangs 1 à 9", ...counts.map(String)]);
     expect(row).toContain('3, 2 et 1"');
     expect(row).toContain('data-icon="chest"');
@@ -100,10 +105,10 @@ describe("les gains du concours à l'écran (ADR 0259)", () => {
     expect(Math.min(51, contestBoard(state)?.mine.rank ?? 0)).toBe(rank);
     const html = page(state);
     const own = html.split('data-testid="contest-own"')[1]?.split("</div>")[0];
-    const chests = contestChests(rank);
+    const chests = contestChests(PRIZES, rank);
     const marked = /<span class="is-mine">(\d+)</.exec(rowsOf(html)[0] ?? "")?.[1];
     expect(marked).toBe(chests === 0 ? undefined : String(chests));
-    const gain = contestGain(ranking(state, "power"), rank);
+    const gain = contestGain(ranking(state, "power"), rank, PRIZES);
     if (gain === null) {
       expect(own).toBeUndefined();
       return;
@@ -124,7 +129,7 @@ describe("les gains du concours à l'écran (ADR 0259)", () => {
   it.each(LANGS)("le « ? » nomme chaque icône et dit d'où viennent les ressources (%s)", (lang) => {
     const html = page(atContestRank(1), lang, true);
     const rewards = html.slice(html.lastIndexOf('class="legend"'));
-    const [first, last] = [BALANCE.contest.rewards[0], BALANCE.contest.rewards.at(-1)];
+    const [first, last] = [PRIZES.rewards[0], PRIZES.rewards.at(-1)];
     const named = [...rewards.matchAll(/data-legend="(\w+)"/g)].map(([, icon]) => icon);
     const shown = rowsOf(html).flatMap((row) =>
       [...row.matchAll(/data-icon="(\w+)"/g)].map(([, icon]) => icon),
@@ -147,19 +152,21 @@ describe("les gains du concours à l'écran (ADR 0259)", () => {
   });
 
   const during = (week: number, lang: Lang, open = false): string =>
-    page({ ...atRank(1, week * 7 + 1), contest: { week, base: 0 } }, lang, open);
+    page({ ...atRank(1, openingOf(week)), contest: at(week) }, lang, open);
   const legendOf = (html: string): string =>
     html.split('data-testid="contest-legend"')[1]?.split('data-testid="contest-counts"')[0] ?? "";
 
   it.each(LANGS)(
     "la page nomme le concours, son numéro et ce qu'il compte (%s, ADR 0263)",
     (lang) => {
-      BALANCE.contest.themes.forEach((theme, week) => {
+      calendar.themes.forEach((theme, week) => {
         const html = during(week, lang);
         expect(html).toContain(`${translate(lang, `contest.theme.${theme}`)}</h3>`);
         expect(html).toContain(translate(lang, `contest.counts.${theme}`));
         expect(html).toContain(
-          lang === "fr" ? `Concours ${String(week + 1)} sur 4` : `Contest ${String(week + 1)} of 4`,
+          lang === "fr"
+            ? `Concours ${String(week + 1)} sur ${String(TOTAL)}`
+            : `Contest ${String(week + 1)} of ${String(TOTAL)}`,
         );
         expect(html).not.toContain("data-legend");
       });
@@ -169,7 +176,7 @@ describe("les gains du concours à l'écran (ADR 0259)", () => {
   it.each(LANGS)(
     "son « ? » dit les points, la différence avec le Classement et la suite (%s)",
     (lang) => {
-      BALANCE.contest.themes.forEach((theme, week) => {
+      calendar.themes.forEach((theme, week) => {
         const said = legendOf(during(week, lang, true));
         const name = translate(lang, "points.about");
         expect(said).toContain(`role="region" aria-label="${name}"`);
@@ -178,15 +185,19 @@ describe("les gains du concours à l'écran (ADR 0259)", () => {
         );
         expect(said).toContain('<span class="legend-icon"><span class="legend-count">+');
         expect(said).not.toContain('aria-hidden="true"><span class="legend-count"');
-        expect(said.includes(translate(lang, "points.lost"))).toBe(theme !== "loot");
+        expect(said.includes(translate(lang, "points.lost"))).toBe(theme === "power");
         expect(said).toContain(translate(lang, "contest.text"));
         expect(said).toContain("legend-count");
         expect(said).not.toMatch(/\{\w/);
-        const next = BALANCE.contest.themes[week + 1];
-        const paid = next !== undefined;
-        expect(said.includes(String(BALANCE.contest.top))).toBe(paid);
-        expect(/ni coffre|no chest/.test(said)).toBe(paid);
-        if (next !== undefined) expect(said).toContain(translate(lang, `contest.theme.${next}`));
+        expect(said).toContain(String(BALANCE.contest.top));
+        const next = calendar.themes[week + 1];
+        const then =
+          next === undefined
+            ? translate(lang, "contest.last")
+            : fillText(translate(lang, "contest.next"), {
+                name: translate(lang, `contest.theme.${next}`),
+              });
+        expect(said).toContain(then);
       });
       expect(held.gestures).toContain("legendContestPoints");
     },
@@ -194,30 +205,52 @@ describe("les gains du concours à l'écran (ADR 0259)", () => {
 
   it("le « ? » des récompenses nomme aussi le concours", () => {
     expect(during(1, "fr", true)).toContain(
-      '<strong>Cellules filles</strong><p class="contest-middle"',
+      '<strong>Meilleur gain de puissance</strong><p class="contest-middle"',
     );
   });
 
-  it.each(LANGS)("au dernier concours, ni gain ni coffre : la page dit pourquoi (%s)", (lang) => {
-    const last = (day: number) =>
-      page({ ...atRank(1, day), contest: { week: Math.floor((day - 1) / 7), base: 0 } }, lang);
-    expect(last(21)).toContain('data-testid="contest-rewards"');
-    expect(last(21)).toContain('data-testid="legend-open"');
-    for (const day of [22, 27]) {
-      const html = last(day);
-      expect(html).toContain(translate(lang, "contest.unpaid"));
-      expect(html).not.toContain('data-testid="contest-rewards"');
-      expect(html).not.toContain('data-testid="legend-open"');
-      expect(html).not.toContain('data-testid="contest-own"');
-      expect(html).toContain('data-testid="contest-list"');
-    }
+  it.each(LANGS)("le dernier concours paie comme les autres (%s, ADR 0271)", (lang) => {
+    const html = during(TOTAL - 1, lang);
+    expect(html).toContain('data-testid="contest-rewards"');
+    expect(html).toContain('data-testid="contest-own"');
   });
 
+  it.each(LANGS)(
+    "les jours de repos, la page dit d'ouvrir ses coffres, sans liste ni gain (%s)",
+    (lang) => {
+      const html = page({ ...atRank(1, calendar.restFrom), contest: null }, lang);
+      expect(html).toContain(translate(lang, "contest.rest"));
+      for (const part of ["contest-rewards", "contest-list", "contest-left", "legend-open"])
+        expect(html).not.toContain(`data-testid="${part}"`);
+    },
+  );
+
+  it.each(LANGS)(
+    "le concours en cours garde ses récompenses, le suivant prend les nouvelles (%s)",
+    (lang) => {
+      const ongoing = (day: number, week: number): PlayerState => {
+        const seasonStart = Date.UTC(2026, 11, 22, 15, 54);
+        const state = atRank(1, day);
+        return { ...state, seasonStart, now: seasonStart + (day - 1) * DAY_MS, contest: at(week) };
+      };
+      const kept = page(ongoing(9, 1), lang, true);
+      expect(kept).toContain(`${translate(lang, "contest.theme.troops")}</h3>`);
+      expect(kept).toContain(translate(lang, "contest.theme.loot"));
+      expect(kept).toMatch(/De 2 à 8|2 to 8/);
+      expect(rowsOf(kept)[1]).toContain('class="fact-text">+300<');
+      expect(rowsOf(kept)[1]).toContain('class="fact-text">+10<');
+      const [best] = PRIZES.rewards;
+      const after = rowsOf(page(ongoing(12, 2), lang))[1];
+      expect(after).toContain(`class="fact-text">+${String(best?.proteins)}<`);
+      expect(after).toContain(`class="fact-text">+${String(best?.boosts)}<`);
+    },
+  );
+
   it.each(LANGS)("le nom du concours domine, son numéro n'alerte de rien (%s)", (lang) => {
-    const state = { ...atRank(1, 8), contest: { week: 1, base: 0 } };
+    const state = { ...atRank(1, 8), contest: at(1) };
     const html = page(state, lang);
     const left = formatCountdown((contestBoard(state)?.endsAt ?? 0) - state.now, lang);
-    const when = fillText(translate(lang, "contest.when"), { n: 2, total: 4, t: left });
+    const when = fillText(translate(lang, "contest.when"), { n: 2, total: TOTAL, t: left });
     expect(html).toContain(`class="sheet-level" data-testid="contest-left">${when}</p>`);
     expect(html.split('data-testid="contest-theme">')[1]?.split("</h3>")[0]).toContain(
       'width="20"',
@@ -227,7 +260,7 @@ describe("les gains du concours à l'écran (ADR 0259)", () => {
     expect(declared(sheet, ".contest-name", "line-height")).toBe("1.1");
   });
 
-  const atStart = (): PlayerState => ({ ...atRank(1, 8), contest: { week: 1, base: 1e12 } });
+  const atStart = (): PlayerState => ({ ...atRank(1, openingOf(0)), contest: at(0, 1e12) });
 
   it.each(LANGS)("sans aucun point, ni rang ni gain à soi au concours (%s)", (lang) => {
     expect(contestBoard(atStart())?.rows[0]?.score).toBe(0);
@@ -240,17 +273,9 @@ describe("les gains du concours à l'écran (ADR 0259)", () => {
   });
 
   it("au premier point d'un autre, le rang revient, mais aucun gain n'est annoncé à zéro", () => {
-    const card = { ...humanCard(9), week: 1, contest: 40 };
+    const card = { ...humanCard(9), week: 0, contest: 40 };
     const html = page(withCrowd(atStart(), { cards: [card] }));
     expect(html).toContain("rang 2");
     expect(html).not.toContain('data-testid="contest-own"');
-  });
-
-  it("sans concours en cours, les gains restent lisibles, et aucune ligne n'est à soi", () => {
-    const html = page({ ...atRank(1), contest: null });
-    expect(rowsOf(html)).toHaveLength(BALANCE.contest.rewards.length + 1);
-    expect(html).not.toContain("is-mine");
-    expect(html).not.toContain('data-testid="contest-own"');
-    expect(html).not.toContain('data-testid="contest-list"');
   });
 });

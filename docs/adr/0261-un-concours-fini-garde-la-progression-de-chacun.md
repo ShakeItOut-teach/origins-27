@@ -5,6 +5,8 @@ Branche `concours-juste`, partie de `main`. Répare un défaut déjà en ligne, 
 Complète l'ADR 0015 : la vitrine garde un champ de plus, `ended`. Une migration, aucun écran, aucun chiffre d'équilibre,
 aucun format de partie : la sauvegarde reste en version 49.
 
+Complétée par l'ADR 0271 (30/12/2026) : pendant les jours sans concours, la vitrine passe au numéro suivant, pour que la progression du dernier soit gardée.
+
 ## Contexte
 
 Le concours de la semaine se juge joueur par joueur, à la première visite de chacun après la fin. Le serveur compare alors sa

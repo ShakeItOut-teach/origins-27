@@ -154,7 +154,7 @@ export function serializeState(state: PlayerState): string {
       paid: { sugar: entry.paid.sugar, bricks: entry.paid.bricks },
     })),
     apex: state.apex === null ? null : { endsAt: state.apex.endsAt, place: state.apex.place },
-    contest: state.contest === null ? null : { week: state.contest.week, base: state.contest.base },
+    contest: state.contest && { week: state.contest.week, base: state.contest.base, wins: [] },
     ...writeExtras(state),
     reports: writeReports(state.reports),
     seed: state.seed,
@@ -381,7 +381,7 @@ export function deserializeState(text: string, world?: WorldPlace): PlayerState 
     // Avant les concours : le joueur y entrera au prochain passage du temps.
     contest:
       isRecord(raw.contest) && isCount(raw.contest.week) && isCount(raw.contest.base)
-        ? { week: raw.contest.week, base: raw.contest.base }
+        ? { week: raw.contest.week, base: raw.contest.base, wins: [] }
         : null,
     // Avant les évolutions : rien d'exprimé, et trois organites de moins.
     ...readEvolutions(raw, version),

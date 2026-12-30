@@ -1,5 +1,6 @@
-import { ranking } from "@o27/core";
+import { contestPrizes, ranking } from "@o27/core";
 import type { PlayerState } from "@o27/core";
+import type { ContestPrizes } from "@o27/data";
 import type { ChestGain } from "../game/chestGains";
 import {
   contestBands,
@@ -26,8 +27,12 @@ function Gains({ gains }: { readonly gains: readonly ChestGain[] }) {
   );
 }
 
-function TopChests({ lang, rank }: { readonly lang: Lang; readonly rank: number | null }) {
-  const { label, said, counts, mine } = contestTopChests(lang, rank);
+function TopChests(props: {
+  readonly lang: Lang;
+  readonly prizes: ContestPrizes;
+  readonly rank: number | null;
+}) {
+  const { label, said, counts, mine } = contestTopChests(props.lang, props.prizes, props.rank);
   return (
     <li data-testid="contest-chests">
       <strong>{label}</strong>
@@ -46,14 +51,16 @@ function TopChests({ lang, rank }: { readonly lang: Lang; readonly rank: number 
 export function ContestRewards(props: {
   readonly state: PlayerState;
   readonly lang: Lang;
+  readonly week: number;
   readonly rank: number | null;
-  readonly name: string | null;
+  readonly name: string;
 }) {
-  const { state, lang, rank, name } = props;
+  const { state, lang, week, rank, name } = props;
+  const prizes = contestPrizes(state.seasonStart, week);
   const legend = useLegend("legendContest");
   const ocean = ranking(state, "power");
-  const own = contestOwn(lang, ocean, rank);
-  const bands = contestBands(lang, ocean);
+  const own = contestOwn(lang, ocean, prizes, rank);
+  const bands = contestBands(lang, ocean, prizes);
   return (
     <>
       <div className="contest-head">
@@ -66,8 +73,8 @@ export function ContestRewards(props: {
         entries={legend.open ? contestLegend(lang, bands) : []}
         lead={
           <>
-            {name !== null && <strong>{name}</strong>}
-            <p className="contest-middle">{contestMiddle(lang)}</p>
+            <strong>{name}</strong>
+            <p className="contest-middle">{contestMiddle(lang, prizes)}</p>
           </>
         }
       />
@@ -78,7 +85,7 @@ export function ContestRewards(props: {
         </div>
       )}
       <ul className="contest-bands" data-testid="contest-rewards">
-        <TopChests lang={lang} rank={rank} />
+        <TopChests {...{ lang, prizes, rank }} />
         {bands.map(({ toRank, label, gains }) => (
           <li key={toRank}>
             <strong>{label}</strong>

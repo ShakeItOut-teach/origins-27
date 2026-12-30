@@ -1,7 +1,7 @@
 const fs = require("node:fs");
 const { open, sleep } = require("../video/navigateur.cjs");
 const { byId, shoot, touch } = require("./gestes.cjs");
-const { NO_TUTORIAL, load, openTrial, tierProblems } = require("./partie.cjs");
+const { NO_TUTORIAL, contestOn, load, openTrial, tierProblems } = require("./partie.cjs");
 
 const BASE = process.argv[2] ?? "http://127.0.0.1:5173";
 const OUT = process.argv[3] ?? null;
@@ -48,8 +48,10 @@ const RANKS = {
   "rang-9": { day: 6, rank: 9 },
   "rang-10": { day: 6, rank: 10 },
   "hors-des-places": { day: 6, rank: 51 },
-  "jour-26-rang-1": { day: 26, rank: 1 },
+  "dernier-concours-rang-1": { day: 23, rank: 1 },
 };
+
+const startOf = (day) => Date.now() - (day - 1) * 86_400_000 - 36_000_000;
 
 const change = (day, chests = []) => `
   localStorage.removeItem("o27.essai.horloge");
@@ -62,7 +64,7 @@ const change = (day, chests = []) => `
   state.construction = null;
   state.queue = [];
   state.quests = null;
-  state.seasonStart = ${String(Date.now() - (day - 1) * 86_400_000 - 36_000_000)};
+  state.seasonStart = ${String(startOf(day))};
   state.nextRaidAt = state.now + 40 * 86_400_000;
   state.shieldUntil = state.now + 40 * 86_400_000;
   for (const id of Object.keys(state.resources)) state.resources[id] = 9e11;
@@ -71,8 +73,9 @@ const change = (day, chests = []) => `
   state.heroes.arrival = 0;
   state.troops.hunter = 400_000;
   state.contest = {
-    week: ${String(Math.floor((day - 1) / 7))},
+    week: ${String(contestOn(startOf(day), day))},
     base: Number(localStorage.getItem("o27.essai-concours.v1") ?? 0),
+    wins: [],
   };
   state.chests = ${JSON.stringify(chests)};`;
 
@@ -130,8 +133,7 @@ async function openContest(page) {
 }
 
 async function ranked(page, size, name) {
-  const { rank, day } = RANKS[name];
-  const pays = day <= 21;
+  const { rank } = RANKS[name];
   const base = await page.evaluate(baseFor(rank));
   await page.evaluate(`localStorage.setItem("o27.essai-concours.v1", "${String(base)}")`);
   await load(page, `${BASE}/`);
@@ -140,10 +142,8 @@ async function ranked(page, size, name) {
   const seen = await page.evaluate(SEEN);
   await page.evaluate("scrollTo(0, 0)");
   await shoot(page, OUT, size, `${LANG}-${name}`);
-  if (pays) {
-    await page.evaluate(GAINS);
-    await shoot(page, OUT, size, `${LANG}-${name}-gains`);
-  }
+  await page.evaluate(GAINS);
+  await shoot(page, OUT, size, `${LANG}-${name}-gains`);
   console.log(`      ${seen.mine} ; lignes ${seen.heights.join("/")} px`);
   for (const band of [seen.own, ...seen.bands]) console.log(`      ${band}`);
   const found = [
@@ -152,20 +152,16 @@ async function ranked(page, size, name) {
       `au lieu du rang ${String(rank)} : ${seen.mine}`,
     ),
     ...problem(
-      pays && rank <= 50
+      rank <= 50
         ? !new RegExp(`(rang|rank)\\s${String(rank)}(?!\\d)`).test(seen.own)
         : seen.own !== "",
       `le gain à soi dit : ${seen.own}`,
     ),
-    ...problem(
-      seen.legend !== pays || seen.bands.length !== (pays ? 6 : 0),
-      "gains en trop ou absents",
-    ),
+    ...problem(!seen.legend || seen.bands.length !== 6, "gains en trop ou absents"),
     ...problem(seen.small > 0, `${String(seen.small)} boutons trop petits`),
     ...problem(/[{}]/.test(seen.text), "un texte garde un trou"),
     ...problem(seen.sideways || seen.out.length > 0, `déborde : ${seen.out.join(", ")}`),
   ];
-  if (!pays) return found;
   if (!(await touch(page, byId("legend-open")))) return [...found, "pas de « ? »"];
   await page.evaluate(
     `document.querySelector('${byId("legend")}').scrollIntoView({ block: "center" })`,

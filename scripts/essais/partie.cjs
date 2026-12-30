@@ -7,6 +7,18 @@ const TUTORIALS = fs
   .match(/TUTORIAL_IDS = \[([^\]]*)\]/)[1]
   .match(/\w+/g);
 
+const CONTEST = fs.readFileSync(path.join(__dirname, "../../packages/data/src/contest.ts"), "utf8");
+const numbers = (text) => text.match(/\d+/g).map(Number);
+const GRIDS = [...CONTEST.matchAll(/openings: \[([\d, ]+)\],\s+restFrom: (\d+)/g)].map(
+  ([, openings, restFrom]) => ({ openings: numbers(openings), restFrom: Number(restFrom) }),
+);
+const EARLIER_UNTIL = Date.UTC(...numbers(CONTEST.match(/before: Date\.UTC\(([\d, ]+)\)/)[1]));
+
+function contestOn(seasonStart, day) {
+  const { openings, restFrom } = GRIDS[seasonStart < EARLIER_UNTIL ? 1 : 0];
+  return day >= restFrom ? -1 : openings.filter((opening) => opening <= day).length - 1;
+}
+
 const NO_TUTORIAL = {
   "o27.tutos.v1": JSON.stringify({ done: TUTORIALS, skipped: [] }),
 };
@@ -115,6 +127,7 @@ module.exports = {
   BLOCKS,
   NO_TUTORIAL,
   closeWindows,
+  contestOn,
   load,
   loadWithout,
   openTrial,

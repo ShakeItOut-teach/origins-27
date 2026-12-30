@@ -31,9 +31,9 @@ La fiche de la ligue (ADR 0250) : son nom, le temps qui reste (« Dans 3 h 20 »
 
 ### Concours
 
-D'abord le nom du concours, son icône et son « ? » : ce qui donne des points, la différence avec le Classement, le concours suivant ; dessous, ce qu'il compte, son numéro et le temps qui reste (ADR 0263). Le nom prend la taille de celui de la ligue. Tant que personne n'a de point, « – » à la place du rang ; aucun gain n'est annoncé à qui n'a aucun point.
+D'abord le nom du concours, son icône et son « ? » : ce qui donne des points, la différence avec le Classement, le concours suivant ; dessous, ce qu'il compte, son numéro et le temps qui reste (ADR 0263). Au dernier, le « ? » dit d'ouvrir son coffre avant la fermeture. Les jours sans concours, une seule phrase dit d'ouvrir ses coffres (ADR 0271). Le nom prend la taille de celui de la ligue. Tant que personne n'a de point, « – » à la place du rang ; aucun gain n'est annoncé à qui n'a aucun point.
 
-Une seule liste de gains (ADR 0259) : d'abord les coffres de héros, leur icône et un nombre par rang en `--gold` ; puis chaque tranche de rangs, ses gains en icônes et en chiffres, sur deux colonnes au téléphone, quatre à partir de 600 px. En tête, « Votre gain au rang N » : tout ce que gagne le joueur, coffres compris, sur le fond or de la ligne à soi (`--own-row`). Dans la liste, son nombre de coffres est souligné. Le « ? » près de « Récompenses » dit d'où viennent les ressources. La liste des 50 premiers garde un nom et un score par ligne. Le dernier concours : ni gain, ni « ? » des récompenses ; une phrase le dit.
+Une seule liste de gains (ADR 0259) : d'abord les coffres de héros, leur icône et un nombre par rang en `--gold` ; puis chaque tranche de rangs, ses gains en icônes et en chiffres, sur deux colonnes au téléphone, quatre à partir de 600 px. En tête, « Votre gain au rang N » : tout ce que gagne le joueur, coffres compris, sur le fond or de la ligne à soi (`--own-row`). Dans la liste, son nombre de coffres est souligné. Le « ? » près de « Récompenses » dit d'où viennent les ressources. La liste des 50 premiers garde un nom et un score par ligne. Le dernier concours paie comme les autres (ADR 0271).
 
 ### Bande de l'attaque
 

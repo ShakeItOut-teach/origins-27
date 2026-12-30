@@ -1,4 +1,4 @@
-import type { RankingId } from "@o27/data";
+import type { ContestTheme, RankingId } from "@o27/data";
 import type { AlliancePart, Tab } from "./tabs";
 import type { LineIconName } from "../ui/LineIcon";
 
@@ -27,4 +27,9 @@ export const RANKING_ICONS: Readonly<Record<RankingId, LineIconName>> = {
   loot: "loot",
   defense: "defense",
   duel: "clash",
+};
+
+export const CONTEST_ICONS: Readonly<Record<ContestTheme, LineIconName>> = {
+  ...RANKING_ICONS,
+  slain: "clash",
 };
