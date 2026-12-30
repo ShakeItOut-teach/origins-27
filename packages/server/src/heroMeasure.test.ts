@@ -217,7 +217,7 @@ describe("la mesure des héros", () => {
     expect(heroMeasures(body({ type: "harvest", taps: 1 }), done(events))).toEqual(expected);
   });
 
-  it("au meilleur tueur, la part du score du premier prise aux humains, en pourcentage (ADR 0271)", () => {
+  it("au meilleur tueur, ce que les humains ajoutent au score du premier, en pourcentage de ce score (ADR 0271)", () => {
     const over = (rank: number, human?: number): GameEvent => ({
       ...{ type: "contestEnded", at: AT, week: 4, theme: "slain", rank, score: 900 },
       ...(human === undefined ? {} : { human }),
@@ -227,6 +227,16 @@ describe("la mesure des héros", () => {
       { measure: "slain:human", amount: 33 },
     ]);
     expect(catchUpMeasures([over(2, 300)])).toEqual([{ measure: "contest:slain", amount: 1 }]);
+  });
+
+  it("un premier qui ne doit rien aux humains compte pour zéro (ADR 0271)", () => {
+    const alone: GameEvent = {
+      ...{ type: "contestEnded", at: AT, week: 4, theme: "slain", rank: 1, score: 900 },
+    };
+    expect(catchUpMeasures([alone])).toEqual([
+      { measure: "contest:slain", amount: 1 },
+      { measure: "slain:human", amount: 0 },
+    ]);
   });
 
   it("une des trois recherches des héros lancée compte ; une autre recherche, non (ADR 0145)", () => {
