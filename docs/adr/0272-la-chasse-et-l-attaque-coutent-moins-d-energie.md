@@ -78,7 +78,7 @@ Deux visites par jour tout en attaques battent maintenant dix visites sans attaq
 0,7 jour plus tard et le grand pilleur un jour plus tard ; huit mondes au hasard cassent une borne dans 53 % des cas, contre 19 % avant.
 
 Avec le concours et ses lots (5, 4, 4, 3 et 2 heures de production), les huit mondes de la CI tiennent dans l'étude, mais les deux joueurs finissent toujours aussi tard. Huit mondes au hasard cassent une borne dans 32 % des cas, sur 176 mondes, contre 22 % avant.
-**La marge est mince.** `pnpm test:mondes` doit être vert sur le code qui réunit les deux ; sinon on change les lots du concours, jamais la borne.
+**La marge est mince.** `pnpm test:mondes` est vert sur le code qui réunit les deux (30/12/2026). S'il rougit un jour, on change les lots du concours, jamais la borne.
 
 ## Mesurer (C-17)
 
