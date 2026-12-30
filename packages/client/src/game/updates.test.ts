@@ -279,6 +279,8 @@ describe("la page « Nouveautés »", () => {
     expect(updateText("fr", "bestSlayer")).toContain(`dans vos ${wins} plus belles victoires`);
     expect(updateText("en", "bestSlayer")).toContain(`from ${days.join(" to ")} January, at 16:54`);
     expect(updateText("en", "bestSlayer")).toContain(`in your ${wins} best victories`);
+    expect(updateText("fr", "bestSlayer")).toContain("Pendant ces jours-là, le «");
+    expect(updateText("en", "bestSlayer")).toContain("During those days, the “?”");
     expect(tiersShowing("bestSlayer")).toEqual(TIERS.filter((tier) => isVisible("contest", tier)));
   });
 

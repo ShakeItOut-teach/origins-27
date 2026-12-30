@@ -207,13 +207,32 @@ describe("les gains du concours à l'écran (ADR 0259)", () => {
   );
 
   it.each([
-    ["fr", "dans vos 6 plus belles victoires"],
-    ["en", "in your 6 best victories"],
+    [
+      "fr",
+      "La force que vous détruisez dans vos 6 plus belles victoires",
+      ["Plus les deux camps sont forts", "Une seule victoire contre un humain compte"],
+      [
+        "Sans victoire contre un Spécimen",
+        "Amis de la saison, chasses et Léviathan ne comptent pas",
+      ],
+    ],
+    [
+      "en",
+      "The strength you destroy in your 6 best victories",
+      ["The stronger both sides are", "Only one victory against a human counts"],
+      [
+        "Without a victory against a Specimen",
+        "This season’s friends, hunts and the Leviathan do not count",
+      ],
+    ],
   ] as const)(
     "le meilleur tueur dit combien de victoires comptent, et lesquelles non (%s, ADR 0271)",
-    (lang, wins) => {
+    (lang, wins, counted, left) => {
       const week = calendar.themes.indexOf("slain");
       expect(during(week, lang)).toContain(wins);
+      expect(BALANCE.contest.slain.humanWins).toBe(1);
+      const rules = legendOf(during(week, lang, true));
+      for (const rule of [...counted, ...left]) expect(rules).toContain(rule);
       calendar.themes.forEach((theme, index) => {
         const said = legendOf(during(index, lang, true));
         expect(said.includes(translate(lang, "points.slainFoes"))).toBe(theme === "slain");

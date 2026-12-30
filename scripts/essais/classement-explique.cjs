@@ -44,7 +44,7 @@ const contestAt = (day, name) => {
   const base = name === "concours-depart" ? 1e15 : 1;
   const wins = {
     specimens: [2140, 1980, 1510, 1210, 640],
-    humans: { "attack:o:11": 1730, "defense:o:31": 300 },
+    humans: { "attack:o:11": 1730 },
   };
   const beaten = name === "concours-tueur" ? { base: 0, wins } : { base };
   return JSON.stringify(week < 0 ? null : { week, ...beaten });
