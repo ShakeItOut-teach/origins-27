@@ -68,7 +68,13 @@ describe("useBoost, par le serveur (ADR 0219)", () => {
     store({
       ...JSON.parse(serializeState(createPlayer(7, AT, AT, { worldSeed: 27, slot: 3 }))),
       ...{ tier: 1, counters: { ...createPlayer(7, AT, AT).counters, harvests: 10 } },
-      construction: { organelle: "nucleus", toLevel: 2, endsAt: AT + 10 * 60_000, helped: true },
+      construction: {
+        organelle: "nucleus",
+        toLevel: 2,
+        endsAt: AT + 10 * 60_000,
+        durationMs: 10 * 60_000,
+        helped: true,
+      },
     });
     const finish = { ...HOUR_ORDER, through: { goal: "finish", what: "nucleus", level: 2 } };
     expect(await send(1, finish)).toMatchObject(refusal("noBoost"));
