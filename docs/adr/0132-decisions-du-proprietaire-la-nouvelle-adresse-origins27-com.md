@@ -70,8 +70,10 @@ prêt »**.
       empreintes du code et du secret, et la session chiffrée par le code (AES-GCM) : sans le code,
       ce qu'elle garde ne s'ouvre pas. Le secret ne quitte jamais l'appareil d'arrivée.
 
-5. **Un code est pris OU repris, jamais les deux** : la base en décide sous un verrou. La
-   session ne sert jamais aux deux adresses à la fois, donc jamais de jeton présenté deux fois.
+5. **Un code est pris OU repris, jamais les deux à la fois** : la base en décide sous un verrou.
+   Un code pris puis annulé par un conflit (plus bas) compte ensuite comme jamais pris. La session
+   ne sert jamais aux deux adresses à la fois, donc jamais de jeton présenté deux fois, sauf le cas
+   sans verrous d'onglets dit dans « Ce qui reste ouvert ».
    - Pris : la nouvelle adresse a la partie. Le compte vide qu'elle avait ouvert est supprimé
      (il garderait une place dans un monde). Si cette suppression échoue, la partie arrive quand
      même et le compte vide reste : l'appareil n'en a plus la session. L'échec est compté
@@ -95,6 +97,9 @@ prêt »**.
      - **un ami**, à la différence du passage par code (ADR 0237, point 7) : là, le joueur choisit
        entre deux parties ; ici, un conflit bloque son vrai jeu à l'ancienne adresse. Or un compte
        né par le lien d'un ami en a un avant toute récolte, et une amitié se refait ;
+     - **avoir eu une partie, effacée depuis** (`comptes_ayant_joue`, ADR 0214), à la différence
+       aussi du passage par code : sans planche ni nom, ce compte n'a plus de partie à perdre, et un
+       conflit bloquerait le vrai jeu du joueur à l'ancienne adresse ;
      - **les coffres d'ami** : qui en a gagné a joué, donc a une récolte pendant la saison et une
        planche après sa clôture ;
      - **un nom quitté ou retiré** (`noms_precedents`) : il n'est plus à lui ;
@@ -128,8 +133,9 @@ prêt »**.
      (`gone`) ou reprise (`kept`).
    - Pas de réseau : rien n'est décidé. À l'ancienne adresse, la fenêtre bloque le jeu et propose
      de réessayer ; à la nouvelle, aussi, et le code reste gardé. Ni « Continuer », ni compte à
-     jouer en attendant : une partie commencée là serait remplacée, puis supprimée, par la
-     réponse suivante. **Réessayer recharge toujours la page**, et le fragment du déménagement
+     jouer en attendant : une partie commencée là ferait annuler le code, et la partie resterait à
+     l'ancienne adresse ; ou, si celle-ci la sait déjà partie, elle serait remplacée, puis
+     supprimée. **Réessayer recharge toujours la page**, et le fragment du déménagement
      revient dans l'adresse dès que la fenêtre bloque : au chargement suivant, tout est représenté
      comme la première fois, les codes gardés d'abord, puis celui de l'adresse. L'attente se voit de
      nouveau, bornée comme au premier essai, et un code qui n'a pas eu le temps d'être gardé n'est
@@ -274,14 +280,17 @@ point.
 - **Un second onglet déjà ouvert** à la nouvelle adresse, sur le compte provisoire : s'il récolte
   entre la réponse de la base et la suppression de ce compte, cette récolte part avec lui. De même
   s'il récolte avant que le code soit redemandé, quand l'ancienne adresse sait déjà la partie partie.
-- **Sans verrous d'onglets** (vieux navigateur), un onglet qui redemande le code après une récolte
-  dans un deuxième, pendant qu'un troisième vient de recevoir la session : le code est annulé, et
-  les deux adresses gardent la même session, que la rotation des jetons ferait tomber. Il faut
-  trois onglets et une réponse à cet instant.
+- **Sans verrous d'onglets** (vieux navigateur), un onglet déjà ouvert sur le compte provisoire, qui
+  récolte puis se recharge pendant qu'un autre attend encore la réponse de la base : le code est
+  annulé, l'autre onglet reçoit quand même la session, et les deux adresses gardent la même, que la
+  rotation des jetons ferait tomber. Il faut deux onglets et une réponse en route à cet instant. Une
+  récolte demande `crypto.randomUUID`, que presque aucun navigateur sans verrous ne connaît.
 - **Une réponse perdue, puis plus d'un jour sans revenir**, ou un compte d'arrivée refusé après
   avoir pris le code : la base répond que la partie est partie, et plus aucun appareil n'en a la
   session. Seul un courriel la rouvre. Si le refus du compte n'était que passager, la partie est
-  redonnée à la visite suivante, et ce que ce compte aurait récolté entre-temps est remplacé.
+  redonnée à la visite suivante, sauf si ce compte a récolté entre-temps : le code est alors annulé
+  et la partie reste à l'ancienne adresse. Si l'ancienne adresse la sait déjà partie, elle est
+  redonnée quand même, et cette récolte est remplacée.
 - **Un lien par courriel ouvert à l'ancienne adresse à l'instant même où un autre onglet emporte
   la partie** : la page a pu lire « aucun déménagement noté » juste avant qu'il ne le soit.
 - **Une partie ramenée ou gardée ici par un second onglet, pendant qu'une arrivée attend sa
